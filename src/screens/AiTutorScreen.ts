@@ -34,7 +34,9 @@ export async function renderAiTutorScreen(root: HTMLElement, forcedLang?: Active
   const skillLabel: Record<string, string> = { listen: 'Nghe', read: 'Đọc', write: 'Viết', speak: 'Nói' };
 
   let micNotice = '';
+  let micNoticeIsErr = false;
   let testingMic = false;
+  let micAbort: AbortController | null = null;
   const hasAsr = Boolean(getSpeechRecognitionCtor());
 
   const render = () => {
@@ -72,26 +74,35 @@ export async function renderAiTutorScreen(root: HTMLElement, forcedLang?: Active
               : ''
           }
         </div>
-        ${micNotice ? `<div style="margin-top:12px;font-size:13px;font-weight:700;color:var(--ac-err-deep);">${escapeHtml(micNotice)}</div>` : ''}
+        ${micNotice ? `<div style="margin-top:12px;font-size:13px;font-weight:700;color:${micNoticeIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};">${escapeHtml(micNotice)}</div>` : ''}
       </section>
     `;
 
     body.querySelector('[data-ai-mic]')?.addEventListener('click', async () => {
       if (testingMic) return;
       stopLangSpeech();
+      micAbort?.abort();
+      micAbort = new AbortController();
       testingMic = true;
       micNotice = '';
+      micNoticeIsErr = false;
       render();
       try {
         const bcp = lang === 'en' ? getEnglishAccent() : lang === 'ja' ? 'ja-JP' : 'zh-CN';
-        const res = await recognizeOnce({ lang: bcp, timeoutMs: 8000 });
+        const res = await recognizeOnce({ lang: bcp, timeoutMs: 8000, signal: micAbort.signal });
+        micAbort = null;
         testingMic = false;
+        micNoticeIsErr = !res.transcript.trim();
         micNotice = res.transcript.trim()
           ? `Micro hoạt động tốt! Hệ thống nghe được: "${res.transcript.trim()}".`
           : 'Chưa nghe rõ tiếng — hãy nói gần micro hơn nhé.';
         render();
       } catch (err) {
+        micAbort = null;
         testingMic = false;
+        const kind = err instanceof RecognizeError ? err.kind : 'unknown';
+        if (kind === 'aborted') return;
+        micNoticeIsErr = true;
         micNotice =
           err instanceof RecognizeError
             ? recognizeErrorMessage(err.kind)
@@ -102,5 +113,8 @@ export async function renderAiTutorScreen(root: HTMLElement, forcedLang?: Active
   };
 
   render();
-  return () => stopLangSpeech();
+  return () => {
+    micAbort?.abort();
+    stopLangSpeech();
+  };
 }

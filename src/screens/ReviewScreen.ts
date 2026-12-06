@@ -3,7 +3,7 @@ import { State } from 'ts-fsrs';
 import { renderAppShell } from '../components/AppShell';
 import { audioService } from '../services/audioPlayer';
 import type { SrsCardRecord } from '../services/db';
-import { speakLangText, stopLangSpeech } from '../services/langSpeech';
+import { speakChineseTts, speakLangText, stopLangSpeech } from '../services/langSpeech';
 import {
   ensureProgress,
   ensureSettings,
@@ -16,6 +16,7 @@ import {
 import type { ReviewRating } from '../types/curriculum';
 import { formatHanziForDisplay } from '../utils/hanziScript';
 import { escapeHtml } from '../utils/html';
+import { colorizeTonePinyin } from '../utils/pinyinLookup';
 
 function cardLang(c: SrsCardRecord): 'zh' | 'en' | 'ja' {
   if (c.tags.some((t) => t.startsWith('en-'))) return 'en';
@@ -52,11 +53,19 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   const playCard = (rate = 0.96) => {
     const cur = queue[idx];
     if (!cur) return;
+    stopLangSpeech();
     const cl = cardLang(cur);
     if (cur.audio) {
-      audioService.play(cur.audio, rate);
+      void audioService.play(cur.audio, rate).then((ok) => {
+        if (!ok) {
+          if (cl === 'zh') speakChineseTts(cur.hanzi, rate);
+          else speakLangText(cl, cur.hanzi, rate);
+        }
+      });
     } else if (cl === 'en' || cl === 'ja') {
       speakLangText(cl, cur.hanzi, rate);
+    } else {
+      speakChineseTts(cur.hanzi, rate);
     }
   };
 
@@ -191,7 +200,15 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
         ${
           flipped
             ? `<div style="margin-top:8px;padding:16px 20px;border-radius:16px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);width:100%;max-width:480px;">
-                 <div class="pinyin" style="font-size:17px;color:var(--ac-brand-text);margin-bottom:4px;">${escapeHtml(cur.pinyin)}</div>
+                 <div class="pinyin" style="font-size:17px;color:var(--ac-brand-text);margin-bottom:4px;">${
+                   cl === 'zh'
+                     ? colorizeTonePinyin(cur.pinyin)
+                     : escapeHtml(
+                         cl === 'ja' && !/[\u4E00-\u9FFF]/.test(cur.hanzi) && cur.pinyin.includes(' · ')
+                           ? cur.pinyin.split(' · ').slice(1).join(' · ')
+                           : cur.pinyin,
+                       )
+                 }</div>
                  <div style="font-size:20px;font-weight:800;color:var(--ac-ink);">${escapeHtml(cur.meaningVi)}</div>
                  ${cur.example ? `<div style="font-size:13.5px;color:var(--ac-muted);margin-top:8px;">${escapeHtml(cur.example.hanzi)} — ${escapeHtml(cur.example.vi)}</div>` : ''}
                </div>

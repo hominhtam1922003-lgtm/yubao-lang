@@ -407,9 +407,17 @@ export function pickSmartDistractors(
   const targetFirstPy = normalizePinyinInput(target.pinyin.split(/\s+/)[0] ?? '');
   const targetInit = targetFirstPy.slice(0, 2);
 
-  const candidates = stagePool.filter(
-    (w) => w.id !== target.id && w.hanzi !== target.hanzi && w.meaningVi !== target.meaningVi,
-  );
+  const targetExactPy = target.pinyin.trim().toLowerCase();
+  const candidates = stagePool.filter((w) => {
+    if (w.id === target.id || w.hanzi === target.hanzi || w.meaningVi.trim().toLowerCase() === target.meaningVi.trim().toLowerCase()) {
+      return false;
+    }
+    // Ở bài Nghe thuần (`preferPhonetic = true`), TUYỆT ĐỐI loại bỏ từ đồng âm cả thanh điệu (vd: 他 tā / 她 tā, 在 zài / 再 zài, 做 zuò / 坐 zuò) để câu nghe không có 2 đáp án đọc giống hệt nhau!
+    if (preferPhonetic && w.pinyin.trim().toLowerCase() === targetExactPy) {
+      return false;
+    }
+    return true;
+  });
 
   const scored = candidates.map((w, idx) => {
     let score = 0;
@@ -429,11 +437,12 @@ export function pickSmartDistractors(
 
   scored.sort((a, b) => b.score - a.score);
   const picked: WordItem[] = [];
-  const usedMeaning = new Set<string>([target.meaningVi]);
+  const usedMeaning = new Set<string>([target.meaningVi.trim().toLowerCase()]);
   for (const item of scored) {
     if (picked.length >= count) break;
-    if (usedMeaning.has(item.w.meaningVi)) continue;
-    usedMeaning.add(item.w.meaningVi);
+    const mk = item.w.meaningVi.trim().toLowerCase();
+    if (usedMeaning.has(mk)) continue;
+    usedMeaning.add(mk);
     picked.push(item.w);
   }
   return picked;

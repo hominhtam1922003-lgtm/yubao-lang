@@ -5,12 +5,13 @@ import { audioService } from '../services/audioPlayer';
 import { loadLangCourse, loadLangProgress, loadLangStageWords, mergeUnitWords, saveLangMatchBest } from '../services/langCourseEngine';
 import { recordDailyQuestProgress } from '../services/langProgressStore';
 import { speakLangText, stopLangSpeech } from '../services/langSpeech';
-import { ensureProgress, getGems, recordStudyActivity } from '../services/srsEngine';
+import { ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
 import { escapeHtml } from '../utils/html';
 import { shuffleWithSeed } from '../utils/shuffle';
 
 export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: LangCode): Promise<() => void> {
-  const [course, s1, s2, s3, s4] = await Promise.all([
+  const [settings, course, s1, s2, s3, s4] = await Promise.all([
+    ensureSettings(),
     loadLangCourse(lang),
     loadLangStageWords(lang, 1),
     loadLangStageWords(lang, 2),
@@ -35,7 +36,8 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
   }
 
   let phase: 'ready' | 'playing' | 'summary' = 'ready';
-  let stageFilter: 1 | 2 | 3 | 4 | 'all' = 'all';
+  const lv = settings.startingLevel ?? 1;
+  let stageFilter: 1 | 2 | 3 | 4 | 'all' = lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 'all';
   let timeLeft = 60;
   let score = 0;
   let combo = 0;
@@ -69,7 +71,19 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
             .filter((u) => u.stage === stageFilter)
             .flatMap((u) => mergeUnitWords(u, stageExtras[u.stage]));
     roundSeq += 1;
-    const picked = shuffleWithSeed(pool, Date.now() % 10000 + roundSeq * 37).slice(0, 5);
+    const shuffled = shuffleWithSeed(pool, Date.now() % 10000 + roundSeq * 37);
+    const picked: LangVocabItem[] = [];
+    const usedText = new Set<string>();
+    const usedMean = new Set<string>();
+    for (const w of shuffled) {
+      const tk = w.text.trim().toLowerCase();
+      const mk = w.meaningVi.trim().toLowerCase();
+      if (usedText.has(tk) || usedMean.has(mk)) continue;
+      usedText.add(tk);
+      usedMean.add(mk);
+      picked.push(w);
+      if (picked.length >= 5) break;
+    }
     roundLeft = shuffleWithSeed(picked, roundSeq * 13 + 3);
     roundRight = shuffleWithSeed(picked, roundSeq * 29 + 7);
     selL = null;
@@ -231,7 +245,7 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
                 const cls = m ? 'is-matched' : wrong?.l === w.id ? 'is-wrong' : selL === w.id ? 'is-selected' : '';
                 return `
                   <button type="button" class="yw-match-card ${cls}" data-mm-l="${escapeHtml(w.id)}" ${m ? 'disabled' : ''}>
-                    ${w.reading && w.reading !== w.text ? `<span style="font-size:11.5px;color:var(--ac-brand-text);">${escapeHtml(w.reading)}</span>` : ''}
+                    ${lang === 'ja' && w.reading && w.reading !== w.text && /[\u4E00-\u9FFF]/.test(w.text) ? `<span style="font-size:11.5px;color:var(--ac-brand-text);">${escapeHtml(w.reading)}</span>` : ''}
                     <span style="font-size:18px;font-weight:800;">${escapeHtml(w.text)}</span>
                   </button>
                 `;

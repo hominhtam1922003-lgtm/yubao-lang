@@ -3,9 +3,11 @@ import { renderFocusShell } from '../components/AppShell';
 import { audioService } from '../services/audioPlayer';
 import { loadStageWords } from '../services/contentLoader';
 import { isGuestMode } from '../services/authService';
+import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import { getMatchMadnessBest, saveMatchMadnessRun } from '../services/mistakeBank';
 import { ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
 import type { WordItem } from '../types/curriculum';
+import { formatHanziForDisplay } from '../utils/hanziScript';
 import { escapeHtml } from '../utils/html';
 import { colorizeTonePinyin } from '../utils/pinyinLookup';
 import { shuffleWithSeed } from '../utils/shuffle';
@@ -36,7 +38,8 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
     accentVar: '#7C3AED',
   });
 
-  let selectedStage: 'all' | 1 | 2 | 3 | 4 = 1;
+  const lv = settings.startingLevel ?? 1;
+  let selectedStage: 'all' | 1 | 2 | 3 | 4 = lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
   let showPinyin = settings.pinyinMode !== 'off';
   let phase: 'ready' | 'playing' | 'summary' = 'ready';
   let timeLeft = ROUND_SECONDS;
@@ -81,8 +84,13 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
     return stageCache.get(selectedStage) ?? stage1;
   };
 
-  const takeNextWord = (excludeIds: Set<string>): WordItem | null => {
+  const takeNextWord = (excludeIds: Set<string>, excludeMeanings: Set<string>): WordItem | null => {
     if (pool.length === 0) return null;
+    for (let tries = 0; tries < pool.length; tries++) {
+      const w = pool[poolCursor % pool.length];
+      poolCursor = (poolCursor + 1) % pool.length;
+      if (!excludeIds.has(w.id) && !excludeMeanings.has(w.meaningVi.trim().toLowerCase())) return w;
+    }
     for (let tries = 0; tries < pool.length; tries++) {
       const w = pool[poolCursor % pool.length];
       poolCursor = (poolCursor + 1) % pool.length;
@@ -93,8 +101,19 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
 
   const refillBoard = () => {
     const activeIds = new Set<string>();
-    leftSlots.forEach((s) => s && activeIds.add(s.word.id));
-    rightSlots.forEach((s) => s && activeIds.add(s.word.id));
+    const activeMeanings = new Set<string>();
+    leftSlots.forEach((s) => {
+      if (s) {
+        activeIds.add(s.word.id);
+        activeMeanings.add(s.word.meaningVi.trim().toLowerCase());
+      }
+    });
+    rightSlots.forEach((s) => {
+      if (s) {
+        activeIds.add(s.word.id);
+        activeMeanings.add(s.word.meaningVi.trim().toLowerCase());
+      }
+    });
 
     const emptyLeft: number[] = [];
     const emptyRight: number[] = [];
@@ -107,9 +126,10 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
 
     const fresh: WordItem[] = [];
     for (let i = 0; i < count; i++) {
-      const w = takeNextWord(activeIds);
+      const w = takeNextWord(activeIds, activeMeanings);
       if (!w) break;
       activeIds.add(w.id);
+      activeMeanings.add(w.meaningVi.trim().toLowerCase());
       fresh.push(w);
     }
     const rightShuffled = shuffleWithSeed(fresh, Date.now() + matchedPairs * 17);
@@ -356,7 +376,7 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
                 return `
                   <button type="button" class="yw-match-card ${cls}" data-mm-left="${i}">
                     ${showPinyin ? `<span class="pinyin" style="font-size:12.5px;">${colorizeTonePinyin(slot.word.pinyin)}</span>` : ''}
-                    <span class="hanzi" style="font-size:22px;">${escapeHtml(slot.word.hanzi)}</span>
+                    <span class="hanzi" style="font-size:22px;">${escapeHtml(formatHanziForDisplay(slot.word.hanzi))}</span>
                   </button>
                 `;
               })
@@ -400,7 +420,14 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
         const slot = leftSlots[idx];
         if (!slot) return;
         pickedLeftIdx = idx;
-        if (slot.word.audio) audioService.play(slot.word.audio, 1.08);
+        stopLangSpeech();
+        if (slot.word.audio) {
+          void audioService.play(slot.word.audio, 1.08).then((ok) => {
+            if (!ok) speakChineseTts(slot.word.hanzi, 1.02);
+          });
+        } else {
+          speakChineseTts(slot.word.hanzi, 1.02);
+        }
         if (pickedRightIdx !== null) {
           tryResolvePair();
         } else {
