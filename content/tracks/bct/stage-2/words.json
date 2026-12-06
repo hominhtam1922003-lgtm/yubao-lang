@@ -1,1122 +1,1121 @@
 [
-  {
-    "id": "w-bc-t9-1",
-    "hanzi": "条件",
-    "pinyin": "tiáo jiàn",
-    "meaningVi": "điều kiện",
-    "radical": "条",
-    "level": 3,
-    "frequency": 336,
-    "mnemonic": "Nhớ 条件 (tiáo jiàn) = điều kiện — từ khóa của chủ đề 9.",
-    "examples": [
-      {
-        "hanzi": "双方先确认条件。",
-        "pinyin": "shuāng fāng xiān què rèn tiáo jiàn.",
-        "vi": "Hai bên xác nhận điều kiện trước.",
-        "audio": "audio/teacher-9c60bd5e7cb9.mp3"
-      },
-      {
-        "hanzi": "条件好，我们可以合作。",
-        "pinyin": "tiáo jiàn hǎo, wǒ men kě yǐ hé zuò.",
-        "vi": "Điều kiện tốt thì chúng ta có thể hợp tác.",
-        "audio": "audio/teacher-ef99408a2246.mp3"
-      }
-    ],
-    "literalVi": "Điều (条) + kiện (件) — điều kiện đi kèm mỗi thỏa thuận.",
-    "usageNoteVi": "Trong đàm phán, hai bên nói rõ điều kiện trước khi ký.",
-    "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-abbd16d013fa.mp3"
-  },
-  {
-    "id": "w-bc-t9-2",
-    "hanzi": "让步",
-    "pinyin": "ràng bù",
-    "meaningVi": "nhượng bộ",
-    "radical": "讠",
-    "level": 3,
-    "frequency": 373,
-    "mnemonic": "Nhớ 让步 (ràng bù) = nhượng bộ — từ khóa của chủ đề 9.",
-    "examples": [
-      {
-        "hanzi": "如果您让步，我们也可以让步。",
-        "pinyin": "rú guǒ nín ràng bù, wǒ men yě kě yǐ ràng bù.",
-        "vi": "Nếu ngài nhượng bộ, chúng tôi cũng có thể nhượng bộ.",
-        "audio": "audio/teacher-f033edbde460.mp3"
-      },
-      {
-        "hanzi": "双方都让步，合作很好。",
-        "pinyin": "shuāng fāng dōu ràng bù, hé zuò hěn hǎo.",
-        "vi": "Hai bên đều nhượng bộ, hợp tác rất tốt.",
-        "audio": "audio/teacher-3d5edf32e1ac.mp3"
-      }
-    ],
-    "literalVi": "Nhường (让) một bước (步) để hai bên cùng tiến.",
-    "usageNoteVi": "Nhượng bộ không phải thua, mà để chốt được thỏa thuận.",
-    "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-8955fd9f2b5c.mp3"
-  },
-  {
-    "id": "w-bc-t9-3",
-    "hanzi": "底线",
-    "pinyin": "dǐ xiàn",
-    "meaningVi": "giới hạn cuối, lằn ranh cuối",
-    "radical": "氵",
-    "level": 3,
-    "frequency": 410,
-    "mnemonic": "Nhớ 底线 (dǐ xiàn) = giới hạn cuối, lằn ranh cuối — từ khóa của chủ đề 9.",
-    "examples": [
-      {
-        "hanzi": "单价是我们的底线。",
-        "pinyin": "dān jià shì wǒ men de dǐ xiàn.",
-        "vi": "Đơn giá là giới hạn cuối của chúng tôi.",
-        "audio": "audio/teacher-89865364d298.mp3"
-      },
-      {
-        "hanzi": "我们有底线。",
-        "pinyin": "wǒ men yǒu dǐ xiàn.",
-        "vi": "Chúng tôi có giới hạn cuối.",
-        "audio": "audio/teacher-3b1a4933bbfb.mp3"
-      }
-    ],
-    "literalVi": "Đáy (底) + đường (线): mức cuối cùng không thể xuống thêm.",
-    "usageNoteVi": "Biết底线 của mình trước khi vào bàn đàm phán.",
-    "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-f858164d40bf.mp3"
-  },
-  {
-    "id": "w-bc-t9-4",
-    "hanzi": "双方",
-    "pinyin": "shuāng fāng",
-    "meaningVi": "hai bên, song phương",
-    "radical": "一",
-    "level": 3,
-    "frequency": 447,
-    "mnemonic": "Nhớ 双方 (shuāng fāng) = hai bên, song phương — từ khóa của chủ đề 9.",
-    "examples": [
-      {
-        "hanzi": "双方都满意。",
-        "pinyin": "shuāng fāng dōu mǎn yì.",
-        "vi": "Hai bên đều hài lòng.",
-        "audio": "audio/teacher-97718b64f363.mp3"
-      },
-      {
-        "hanzi": "双方合作很好。",
-        "pinyin": "shuāng fāng hé zuò hěn hǎo.",
-        "vi": "Hai bên hợp tác rất tốt.",
-        "audio": "audio/teacher-ffaac00a44e0.mp3"
-      }
-    ],
-    "literalVi": "Đôi (双) + phía (方): cả hai phía trong giao dịch.",
-    "usageNoteVi": "Dùng双方 thay cho 'chúng tôi và các ngài' cho trang trọng.",
-    "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-574591f0adc9.mp3"
-  },
-  {
-    "id": "w-bc-t9-5",
-    "hanzi": "协议",
-    "pinyin": "xié yì",
-    "meaningVi": "thỏa thuận, hiệp định",
-    "radical": "讠",
-    "level": 3,
-    "frequency": 484,
-    "mnemonic": "Nhớ 协议 (xié yì) = thỏa thuận, hiệp định — từ khóa của chủ đề 9.",
-    "examples": [
-      {
-        "hanzi": "我们签字。",
-        "pinyin": "wǒ men qiān zì.",
-        "vi": "Chúng ta ký tên.",
-        "audio": "audio/teacher-14fbdfc15d4c.mp3"
-      },
-      {
-        "hanzi": "协议在这里。",
-        "pinyin": "xié yì zài zhè lǐ.",
-        "vi": "Thỏa thuận ở đây.",
-        "audio": "audio/teacher-59a82ca6787f.mp3"
-      }
-    ],
-    "literalVi": "Cùng bàn (协) và nghị (议) thành văn bản chung.",
-    "usageNoteVi": "协议 là thỏa thuận đã thống nhất, trước bước hợp đồng.",
-    "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-0e8cd206be9c.mp3"
-  },
-  {
-    "id": "w-bc-t10-1",
-    "hanzi": "定金",
-    "pinyin": "dìng jīn",
-    "meaningVi": "tiền đặt cọc",
-    "radical": "宀",
-    "level": 3,
-    "frequency": 347,
-    "mnemonic": "Nhớ 定金 (dìng jīn) = tiền đặt cọc — từ khóa của chủ đề 10.",
-    "examples": [
-      {
-        "hanzi": "我们先给经理定金。",
-        "pinyin": "wǒ men xiān gěi jīng lǐ dìng jīn.",
-        "vi": "Chúng ta đưa quản lý tiền cọc trước.",
-        "audio": "audio/teacher-acbbe0f764cf.mp3"
-      },
-      {
-        "hanzi": "定金是多少？",
-        "pinyin": "dìng jīn shì duō shao?",
-        "vi": "Tiền cọc là bao nhiêu?",
-        "audio": "audio/teacher-7cc61a081d2f.mp3"
-      }
-    ],
-    "literalVi": "Khoản tiền (金) chốt (定) đơn trước.",
-    "usageNoteVi": "Đặt cọc để nhà máy giữ hàng và bắt đầu sản xuất.",
-    "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-8bcad81dede8.mp3"
-  },
-  {
-    "id": "w-bc-t10-2",
-    "hanzi": "尾款",
-    "pinyin": "wěi kuǎn",
-    "meaningVi": "tiền còn lại (thanh toán cuối)",
-    "radical": "尸",
-    "level": 3,
-    "frequency": 384,
-    "mnemonic": "Nhớ 尾款 (wěi kuǎn) = tiền còn lại (thanh toán cuối) — từ khóa của chủ đề 10.",
-    "examples": [
-      {
-        "hanzi": "交货后，我们给尾款。",
-        "pinyin": "jiāo huò hòu, wǒ men gěi wěi kuǎn.",
-        "vi": "Sau khi giao hàng, chúng ta trả tiền còn lại.",
-        "audio": "audio/teacher-b3f553042991.mp3"
-      },
-      {
-        "hanzi": "尾款和发票在一起。",
-        "pinyin": "wěi kuǎn hé fā piào zài yì qǐ.",
-        "vi": "Tiền còn lại và hóa đơn ở cùng nhau.",
-        "audio": "audio/teacher-e6dd84bb4260.mp3"
-      }
-    ],
-    "literalVi": "Phần tiền (款) ở đuôi (尾) của đơn hàng.",
-    "usageNoteVi": "尾款 thường trả sau khi giao hàng xong.",
-    "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-59b2f986f1da.mp3"
-  },
-  {
-    "id": "w-bc-t10-3",
-    "hanzi": "折扣",
-    "pinyin": "zhé kòu",
-    "meaningVi": "chiết khấu, giảm giá",
-    "radical": "扌",
-    "level": 3,
-    "frequency": 421,
-    "mnemonic": "Nhớ 折扣 (zhé kòu) = chiết khấu, giảm giá — từ khóa của chủ đề 10.",
-    "examples": [
-      {
-        "hanzi": "折扣是多少？",
-        "pinyin": "zhé kòu shì duō shao?",
-        "vi": "Chiết khấu là bao nhiêu?",
-        "audio": "audio/teacher-4cf9e3bea650.mp3"
-      },
-      {
-        "hanzi": "有折扣，总价最低。",
-        "pinyin": "yǒu zhé kòu, zǒng jià zuì dī.",
-        "vi": "Có chiết khấu, tổng giá rất thấp.",
-        "audio": "audio/teacher-77c9827b1f47.mp3"
-      }
-    ],
-    "literalVi": "Phần giảm trừ trên giá khi mua số lượng lớn.",
-    "usageNoteVi": "Hỏi折扣 khác với mặc cả chợ: đây là chính sách giá chính thức.",
-    "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-ef7a2ad28e88.mp3"
-  },
-  {
-    "id": "w-bc-t10-4",
-    "hanzi": "到期",
-    "pinyin": "dào qī",
-    "meaningVi": "đến hạn",
-    "radical": "至",
-    "level": 3,
-    "frequency": 458,
-    "mnemonic": "Nhớ 到期 (dào qī) = đến hạn — từ khóa của chủ đề 10.",
-    "examples": [
-      {
-        "hanzi": "收款时间到期了吗？",
-        "pinyin": "shōu kuǎn shí jiān dào qī le ma?",
-        "vi": "Thời hạn收款 đã đến chưa?",
-        "audio": "audio/teacher-52ccfdfa8072.mp3"
-      },
-      {
-        "hanzi": "明天到期。",
-        "pinyin": "míng tiān dào qī.",
-        "vi": "Ngày mai đến hạn.",
-        "audio": "audio/teacher-4b0b1e77ca57.mp3"
-      }
-    ],
-    "literalVi": "Tới (到) kỳ hạn (期) đã hẹn.",
-    "usageNoteVi": "Dùng cho hạn thanh toán, hạn giao hàng.",
-    "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-78164cca44d9.mp3"
-  },
-  {
-    "id": "w-bc-t10-5",
-    "hanzi": "收据",
-    "pinyin": "shōu jù",
-    "meaningVi": "biên lai, giấy biên nhận",
-    "radical": "扌",
-    "level": 3,
-    "frequency": 495,
-    "mnemonic": "Nhớ 收据 (shōu jù) = biên lai, giấy biên nhận — từ khóa của chủ đề 10.",
-    "examples": [
-      {
-        "hanzi": "发票和收据都在这里。",
-        "pinyin": "fā piào hé shōu jù dōu zài zhè lǐ.",
-        "vi": "Hóa đơn và biên lai đều ở đây.",
-        "audio": "audio/teacher-6a1923c6d4d4.mp3"
-      },
-      {
-        "hanzi": "请给我收据。",
-        "pinyin": "qǐng gěi wǒ shōu jù.",
-        "vi": "Xin cho tôi biên lai.",
-        "audio": "audio/teacher-be061d6a4c1e.mp3"
-      }
-    ],
-    "literalVi": "Giấy (据) chứng nhận đã thu (收) tiền.",
-    "usageNoteVi": "Giữ收据 để đối chiếu với发票 sau này.",
-    "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-6aacc5e5f371.mp3"
-  },
-  {
-    "id": "w-bc-t11-1",
-    "hanzi": "物流",
-    "pinyin": "wù liú",
-    "meaningVi": "logistics, vận chuyển hàng hóa",
-    "radical": "牛",
-    "level": 3,
-    "frequency": 358,
-    "mnemonic": "Nhớ 物流 (wù liú) = logistics, vận chuyển hàng hóa — từ khóa của chủ đề 11.",
-    "examples": [
-      {
-        "hanzi": "物流延迟了。",
-        "pinyin": "wù liú yán chí le.",
-        "vi": "Vận chuyển bị chậm rồi.",
-        "audio": "audio/teacher-ff386efa4738.mp3"
-      },
-      {
-        "hanzi": "我们看物流。",
-        "pinyin": "wǒ men kàn wù liú.",
-        "vi": "Chúng ta xem tình hình vận chuyển.",
-        "audio": "audio/teacher-4f2f0b547dc3.mp3"
-      }
-    ],
-    "literalVi": "Dòng chảy (流) của hàng hóa (物) từ kho tới khách.",
-    "usageNoteVi": "物流 chậm thì cả đơn hàng chậm theo.",
-    "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-c92d1d52fa0d.mp3"
-  },
-  {
-    "id": "w-bc-t11-2",
-    "hanzi": "发货",
-    "pinyin": "fā huò",
-    "meaningVi": "gửi hàng, xuất hàng đi",
-    "radical": "又",
-    "level": 3,
-    "frequency": 395,
-    "mnemonic": "Nhớ 发货 (fā huò) = gửi hàng, xuất hàng đi — từ khóa của chủ đề 11.",
-    "examples": [
-      {
-        "hanzi": "产品已经发货了。",
-        "pinyin": "chǎn pǐn yǐ jīng fā huò le.",
-        "vi": "Sản phẩm đã được gửi đi rồi.",
-        "audio": "audio/teacher-86c65d1c405e.mp3"
-      },
-      {
-        "hanzi": "今天发货，明天到货。",
-        "pinyin": "jīn tiān fā huò, míng tiān dào huò.",
-        "vi": "Hôm nay gửi hàng, ngày mai hàng tới.",
-        "audio": "audio/teacher-5ce410ef237e.mp3"
-      }
-    ],
-    "literalVi": "Phát (发) hàng (货) đi khỏi kho.",
-    "usageNoteVi": "发货 xong mới tính thời gian到货.",
-    "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-2ab2bcdd9781.mp3"
-  },
-  {
-    "id": "w-bc-t11-3",
-    "hanzi": "到货",
-    "pinyin": "dào huò",
-    "meaningVi": "hàng tới nơi",
-    "radical": "至",
-    "level": 3,
-    "frequency": 432,
-    "mnemonic": "Nhớ 到货 (dào huò) = hàng tới nơi — từ khóa của chủ đề 11.",
-    "examples": [
-      {
-        "hanzi": "明天可以到货。",
-        "pinyin": "míng tiān kě yǐ dào huò.",
-        "vi": "Ngày mai hàng có thể tới.",
-        "audio": "audio/teacher-55b0ac7baa39.mp3"
-      },
-      {
-        "hanzi": "产品到货了吗？",
-        "pinyin": "chǎn pǐn dào huò le ma?",
-        "vi": "Sản phẩm đã tới chưa?",
-        "audio": "audio/teacher-88540f42aac6.mp3"
-      }
-    ],
-    "literalVi": "Hàng (货) tới (到) nơi nhận.",
-    "usageNoteVi": "Đến kho thì báo ngay cho khách.",
-    "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-a46c75a17ec8.mp3"
-  },
-  {
-    "id": "w-bc-t11-4",
-    "hanzi": "延迟",
-    "pinyin": "yán chí",
-    "meaningVi": "trì hoãn, chậm trễ",
-    "radical": "辶",
-    "level": 3,
-    "frequency": 469,
-    "mnemonic": "Nhớ 延迟 (yán chí) = trì hoãn, chậm trễ — từ khóa của chủ đề 11.",
-    "examples": [
-      {
-        "hanzi": "物流延迟了。",
-        "pinyin": "wù liú yán chí le.",
-        "vi": "Vận chuyển bị chậm rồi.",
-        "audio": "audio/teacher-ff386efa4738.mp3"
-      },
-      {
-        "hanzi": "发货延迟，经理说对不起。",
-        "pinyin": "fā huò yán chí, jīng lǐ shuō duì bu qǐ.",
-        "vi": "Gửi hàng chậm, quản lý nói xin lỗi.",
-        "audio": "audio/teacher-c98f5511add0.mp3"
-      }
-    ],
-    "literalVi": "Kéo dài (延) và tới trễ (迟).",
-    "usageNoteVi": "Nói延迟 kèm lý do và thời gian mới nghe chuyên nghiệp.",
-    "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-6bc2862d0e7c.mp3"
-  },
-  {
-    "id": "w-bc-t11-5",
-    "hanzi": "快递员",
-    "pinyin": "kuài dì yuán",
-    "meaningVi": "nhân viên giao hàng nhanh (shipper)",
-    "radical": "辶",
-    "level": 3,
-    "frequency": 506,
-    "mnemonic": "Nhớ 快递员 (kuài dì yuán) = nhân viên giao hàng nhanh (shipper) — từ khóa của chủ đề 11.",
-    "examples": [
-      {
-        "hanzi": "快递员在仓库。",
-        "pinyin": "kuài dì yuán zài cāng kù.",
-        "vi": "Nhân viên giao hàng đang ở kho.",
-        "audio": "audio/teacher-d3677dcb62e4.mp3"
-      },
-      {
-        "hanzi": "快递员给我们产品。",
-        "pinyin": "kuài dì yuán gěi wǒ men chǎn pǐn.",
-        "vi": "Nhân viên giao hàng đưa sản phẩm cho chúng ta.",
-        "audio": "audio/teacher-a415f396746d.mp3"
-      }
-    ],
-    "literalVi": "Người (员) chuyển phát nhanh (快递).",
-    "usageNoteVi": "快递员 là người giao kiện hàng cuối cùng tới tay khách.",
-    "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-5f768e5d941a.mp3"
-  },
-  {
-    "id": "w-bc-t12-1",
-    "hanzi": "库存",
-    "pinyin": "kù cún",
-    "meaningVi": "hàng tồn kho",
-    "radical": "广",
-    "level": 3,
-    "frequency": 369,
-    "mnemonic": "Nhớ 库存 (kù cún) = hàng tồn kho — từ khóa của chủ đề 12.",
-    "examples": [
-      {
-        "hanzi": "仓库里还有库存。",
-        "pinyin": "cāng kù lǐ hái yǒu kù cún.",
-        "vi": "Trong kho vẫn còn hàng tồn.",
-        "audio": "audio/teacher-f525e3b8d6ef.mp3"
-      },
-      {
-        "hanzi": "库存很多。",
-        "pinyin": "kù cún hěn duō.",
-        "vi": "Hàng tồn kho rất nhiều.",
-        "audio": "audio/teacher-2ad4a7478fa7.mp3"
-      }
-    ],
-    "literalVi": "Hàng còn lưu (存) trong kho (库).",
-    "usageNoteVi": "Kiểm库存 trước khi nhận đơn lớn.",
-    "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-052c1e7d4d11.mp3"
-  },
-  {
-    "id": "w-bc-t12-2",
-    "hanzi": "检验",
-    "pinyin": "jiǎn yàn",
-    "meaningVi": "kiểm tra, kiểm nghiệm",
-    "radical": "木",
-    "level": 3,
-    "frequency": 406,
-    "mnemonic": "Nhớ 检验 (jiǎn yàn) = kiểm tra, kiểm nghiệm — từ khóa của chủ đề 12.",
-    "examples": [
-      {
-        "hanzi": "工人检验产品。",
-        "pinyin": "gōng rén jiǎn yàn chǎn pǐn.",
-        "vi": "Công nhân kiểm tra sản phẩm.",
-        "audio": "audio/teacher-9d17833ef98b.mp3"
-      },
-      {
-        "hanzi": "我们检验样品。",
-        "pinyin": "wǒ men jiǎn yàn yàng pǐn.",
-        "vi": "Chúng ta kiểm tra hàng mẫu.",
-        "audio": "audio/teacher-a8d4da71eb21.mp3"
-      }
-    ],
-    "literalVi": "Kiểm (检) và nghiệm (验) từng sản phẩm.",
-    "usageNoteVi": "检验 làm theo清单, không kiểm qua loa.",
-    "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-cc8a4372c55a.mp3"
-  },
-  {
-    "id": "w-bc-t12-3",
-    "hanzi": "合格",
-    "pinyin": "hé gé",
-    "meaningVi": "đạt chuẩn, hợp lệ",
-    "radical": "口",
-    "level": 3,
-    "frequency": 443,
-    "mnemonic": "Nhớ 合格 (hé gé) = đạt chuẩn, hợp lệ — từ khóa của chủ đề 12.",
-    "examples": [
-      {
-        "hanzi": "产品都合格。",
-        "pinyin": "chǎn pǐn dōu hé gé.",
-        "vi": "Sản phẩm đều đạt chuẩn.",
-        "audio": "audio/teacher-c1259f52cb40.mp3"
-      },
-      {
-        "hanzi": "样品合格了吗？",
-        "pinyin": "yàng pǐn hé gé le ma?",
-        "vi": "Hàng mẫu đã đạt chuẩn chưa?",
-        "audio": "audio/teacher-2b9bf2a4e3be.mp3"
-      }
-    ],
-    "literalVi": "Hợp (合) với quy cách (格) đã định.",
-    "usageNoteVi": "Ngược với合格 là不合格 — hàng không đạt phải退回.",
-    "partOfSpeech": "Tính từ",
-    "audio": "audio/teacher-e2fe7b11e4b2.mp3"
-  },
-  {
-    "id": "w-bc-t12-4",
-    "hanzi": "清单",
-    "pinyin": "qīng dān",
-    "meaningVi": "danh sách kiểm kê",
-    "radical": "氵",
-    "level": 3,
-    "frequency": 480,
-    "mnemonic": "Nhớ 清单 (qīng dān) = danh sách kiểm kê — từ khóa của chủ đề 12.",
-    "examples": [
-      {
-        "hanzi": "我们先看清单。",
-        "pinyin": "wǒ men xiān kàn qīng dān.",
-        "vi": "Chúng ta xem danh sách trước.",
-        "audio": "audio/teacher-04be82e2cd75.mp3"
-      },
-      {
-        "hanzi": "清单在这里。",
-        "pinyin": "qīng dān zài zhè lǐ.",
-        "vi": "Danh sách ở đây.",
-        "audio": "audio/teacher-6860d412ae3f.mp3"
-      }
-    ],
-    "literalVi": "Bản kê rõ ràng (清) từng mục (单).",
-    "usageNoteVi": "Đối chiếu清单 với库存 thực tế trong kho.",
-    "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-1ae75da1b8ea.mp3"
-  },
-  {
-    "id": "w-bc-t12-5",
-    "hanzi": "退回",
-    "pinyin": "tuì huí",
-    "meaningVi": "trả lại, gửi trả về",
-    "radical": "辶",
-    "level": 3,
-    "frequency": 517,
-    "mnemonic": "Nhớ 退回 (tuì huí) = trả lại, gửi trả về — từ khóa của chủ đề 12.",
-    "examples": [
-      {
-        "hanzi": "不合格的产品退回。",
-        "pinyin": "bù hé gé de chǎn pǐn tuì huí.",
-        "vi": "Sản phẩm không đạt chuẩn thì trả lại.",
-        "audio": "audio/teacher-a4363552670d.mp3"
-      },
-      {
-        "hanzi": "我们退回样品。",
-        "pinyin": "wǒ men tuì huí yàng pǐn.",
-        "vi": "Chúng ta trả lại hàng mẫu.",
-        "audio": "audio/teacher-5c6030dc84b5.mp3"
-      }
-    ],
-    "literalVi": "Đưa quay (回) trả (退) về nơi gửi.",
-    "usageNoteVi": "Hàng không đạt chuẩn thì退回 cho nhà máy.",
-    "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-c368abd3cf76.mp3"
-  },
-  {
-    "id": "w-bc-t13-1",
-    "hanzi": "投诉",
-    "pinyin": "tóu sù",
-    "meaningVi": "khiếu nại, phàn nàn",
-    "radical": "扌",
-    "level": 3,
-    "frequency": 900,
-    "mnemonic": "Khách không hài lòng thì 投诉 — nói ra vấn đề để công ty xử lý.",
-    "examples": [
-      {
-        "hanzi": "客户投诉了。",
-        "pinyin": "kè hù tóu sù le.",
-        "vi": "Khách hàng đã khiếu nại.",
-        "audio": "audio/teacher-c1f36f4d6c03.mp3"
-      },
-      {
-        "hanzi": "我们要看客户的投诉。",
-        "pinyin": "wǒ men yào kàn kè hù de tóu sù.",
-        "vi": "Chúng ta phải xem khiếu nại của khách hàng.",
-        "audio": "audio/teacher-d7f4e611207c.mp3"
-      }
-    ],
-    "literalVi": "Chữ 投 có bộ thủ (扌) — hành động đưa ra, nêu lên.",
-    "usageNoteVi": "Khách khiếu nại thì phải trả lời nhanh và lịch sự.",
-    "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-fd63515bddf4.mp3"
-  },
-  {
-    "id": "w-bc-t13-2",
-    "hanzi": "处理",
-    "pinyin": "chǔ lǐ",
-    "meaningVi": "xử lý",
-    "radical": "夂",
-    "level": 3,
-    "frequency": 300,
-    "mnemonic": "Có vấn đề là phải 处理 ngay — đừng để khách chờ lâu.",
-    "examples": [
-      {
-        "hanzi": "我们会处理这个问题。",
-        "pinyin": "wǒ men huì chǔ lǐ zhè gè wèn tí.",
-        "vi": "Chúng tôi sẽ xử lý vấn đề này.",
-        "audio": "audio/teacher-ec132b692bd2.mp3"
-      },
-      {
-        "hanzi": "请尽快处理。",
-        "pinyin": "qǐng jǐn kuài chǔ lǐ.",
-        "vi": "Xin hãy xử lý càng sớm càng tốt.",
-        "audio": "audio/teacher-b1dd8dc4977b.mp3"
-      }
-    ],
-    "literalVi": "Chữ 处 có bộ 夂 — lo liệu, giải quyết công việc.",
-    "usageNoteVi": "Dùng cho cả xử lý việc, xử lý đơn hàng và xử lý khiếu nại.",
-    "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-39fcbbc76544.mp3"
-  },
-  {
-    "id": "w-bc-t13-3",
-    "hanzi": "退换",
-    "pinyin": "tuì huàn",
-    "meaningVi": "đổi trả (hàng)",
-    "radical": "辶",
-    "level": 3,
-    "frequency": 1500,
-    "mnemonic": "退 là trả lại, 换 là đổi cái khác — gộp lại thành đổi trả.",
-    "examples": [
-      {
-        "hanzi": "产品有问题，可以退换。",
-        "pinyin": "chǎn pǐn yǒu wèn tí, kě yǐ tuì huàn.",
-        "vi": "Sản phẩm có vấn đề thì có thể đổi trả.",
-        "audio": "audio/teacher-f27d4c0ec712.mp3"
-      },
-      {
-        "hanzi": "客户想退换产品。",
-        "pinyin": "kè hù xiǎng tuì huàn chǎn pǐn.",
-        "vi": "Khách hàng muốn đổi trả sản phẩm.",
-        "audio": "audio/teacher-0e789cb7385e.mp3"
-      }
-    ],
-    "literalVi": "Chữ 退 có bộ 辶 (chuyển động đi) — mang hàng quay lại.",
-    "usageNoteVi": "Thường nói cùng lúc: hàng lỗi thì được đổi hoặc trả.",
-    "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-26703c77f9c6.mp3"
-  },
-  {
-    "id": "w-bc-t13-4",
-    "hanzi": "赔偿",
-    "pinyin": "péi cháng",
-    "meaningVi": "bồi thường",
-    "radical": "贝",
-    "level": 3,
-    "frequency": 1100,
-    "mnemonic": "Làm sai, làm hỏng thì phải 赔偿 cho khách.",
-    "examples": [
-      {
-        "hanzi": "我们会赔偿客户。",
-        "pinyin": "wǒ men huì péi cháng kè hù.",
-        "vi": "Chúng tôi sẽ bồi thường cho khách hàng.",
-        "audio": "audio/teacher-0a61346c817b.mp3"
-      },
-      {
-        "hanzi": "如果产品有问题，我们赔偿。",
-        "pinyin": "rú guǒ chǎn pǐn yǒu wèn tí, wǒ men péi cháng.",
-        "vi": "Nếu sản phẩm có vấn đề, chúng tôi sẽ bồi thường.",
-        "audio": "audio/teacher-0783c93a98ef.mp3"
-      }
-    ],
-    "literalVi": "Chữ 赔 có bộ 贝 (vỏ sò = tiền) — đền bằng tiền.",
-    "usageNoteVi": "Thường đi với số tiền hoặc với khách hàng bị thiệt hại.",
-    "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-e3e3802b3757.mp3"
-  },
-  {
-    "id": "w-bc-t13-5",
-    "hanzi": "改进",
-    "pinyin": "gǎi jìn",
-    "meaningVi": "cải tiến, cải thiện",
-    "radical": "攴",
-    "level": 3,
-    "frequency": 800,
-    "mnemonic": "改 là sửa, 进 là tiến lên — sửa cho tốt hơn là 改进.",
-    "examples": [
-      {
-        "hanzi": "我们要改进包装。",
-        "pinyin": "wǒ men yào gǎi jìn bāo zhuāng.",
-        "vi": "Chúng ta phải cải tiến bao bì.",
-        "audio": "audio/teacher-130d62031c5d.mp3"
-      },
-      {
-        "hanzi": "服务要改进，客户才满意。",
-        "pinyin": "fú wù yào gǎi jìn, kè hù cái mǎn yì.",
-        "vi": "Dịch vụ phải cải thiện thì khách mới hài lòng.",
-        "audio": "audio/teacher-45430404ca54.mp3"
-      }
-    ],
-    "literalVi": "Chữ 改 có bộ 攴 — tay cầm gậy sửa đổi.",
-    "usageNoteVi": "Đi với dịch vụ, bao bì, sản phẩm: cải tiến để khách hài lòng hơn.",
-    "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-45f39b78c142.mp3"
-  },
-  {
-    "id": "w-bc-t14-1",
-    "hanzi": "条款",
-    "pinyin": "tiáo kuǎn",
-    "meaningVi": "điều khoản",
-    "radical": "木",
-    "level": 3,
-    "frequency": 1000,
-    "mnemonic": "Hợp đồng dài mấy trang, phần quan trọng nhất nằm ở 条款.",
-    "examples": [
-      {
-        "hanzi": "请看合同的条款。",
-        "pinyin": "qǐng kàn hé tong de tiáo kuǎn.",
-        "vi": "Xin hãy xem các điều khoản của hợp đồng.",
-        "audio": "audio/teacher-8c4e54406f07.mp3"
-      },
-      {
-        "hanzi": "条款很清楚。",
-        "pinyin": "tiáo kuǎn hěn qīng chu.",
-        "vi": "Các điều khoản rất rõ ràng.",
-        "audio": "audio/teacher-b95c2bfb2cec.mp3"
-      }
-    ],
-    "literalVi": "Chữ 条 có bộ 木 — từng mục, từng điều xếp thành hàng.",
-    "usageNoteVi": "Đọc kỹ điều khoản trước khi ký bất kỳ hợp đồng nào.",
-    "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-3c7ed114af89.mp3"
-  },
-  {
-    "id": "w-bc-t14-2",
-    "hanzi": "签订",
-    "pinyin": "qiān dìng",
-    "meaningVi": "ký kết (hợp đồng)",
-    "radical": "竹",
-    "level": 3,
-    "frequency": 900,
-    "mnemonic": "签 là ký tên, 订 là chốt, đặt — ký kết là 签订.",
-    "examples": [
-      {
-        "hanzi": "今天签订合同。",
-        "pinyin": "jīn tiān qiān dìng hé tong.",
-        "vi": "Hôm nay ký kết hợp đồng.",
-        "audio": "audio/teacher-2246e728afbd.mp3"
-      },
-      {
-        "hanzi": "双方签订了合同。",
-        "pinyin": "shuāng fāng qiān dìng le hé tong.",
-        "vi": "Hai bên đã ký kết hợp đồng.",
-        "audio": "audio/teacher-f70667e1cb67.mp3"
-      }
-    ],
-    "literalVi": "Chữ 签 có bộ 竹 (tre) — xưa ký tên trên thẻ tre.",
-    "usageNoteVi": "Chỉ dùng cho hợp đồng, thỏa thuận — trang trọng hơn động từ ký thường.",
-    "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-6678f72e3630.mp3"
-  },
-  {
-    "id": "w-bc-t14-3",
-    "hanzi": "生效",
-    "pinyin": "shēng xiào",
-    "meaningVi": "có hiệu lực",
-    "radical": "生",
-    "level": 3,
-    "frequency": 1200,
-    "mnemonic": "Ký xong chưa đủ — hợp đồng phải 生效 mới tính.",
-    "examples": [
-      {
-        "hanzi": "合同明天生效。",
-        "pinyin": "hé tong míng tiān shēng xiào.",
-        "vi": "Hợp đồng có hiệu lực từ ngày mai.",
-        "audio": "audio/teacher-ba70e38f80ff.mp3"
-      },
-      {
-        "hanzi": "签订以后，合同生效。",
-        "pinyin": "qiān dìng yǐ hòu, hé tong shēng xiào.",
-        "vi": "Sau khi ký kết, hợp đồng có hiệu lực.",
-        "audio": "audio/teacher-8cabfa180221.mp3"
-      }
-    ],
-    "literalVi": "Chữ 生 là sinh ra, bắt đầu — hiệu lực bắt đầu từ đây.",
-    "usageNoteVi": "Thường nói: hợp đồng có hiệu lực từ ngày nào.",
-    "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-60cf96d42e93.mp3"
-  },
-  {
-    "id": "w-bc-t14-4",
-    "hanzi": "违约",
-    "pinyin": "wéi yuē",
-    "meaningVi": "vi phạm hợp đồng, vỡ cam kết",
-    "radical": "辶",
-    "level": 3,
-    "frequency": 1600,
-    "mnemonic": "Đã hứa trong hợp đồng mà không làm là 违约.",
-    "examples": [
-      {
-        "hanzi": "违约要赔偿。",
-        "pinyin": "wéi yuē yào péi cháng.",
-        "vi": "Vi phạm hợp đồng thì phải bồi thường.",
-        "audio": "audio/teacher-081186b8238b.mp3"
-      },
-      {
-        "hanzi": "我们不能违约。",
-        "pinyin": "wǒ men bù néng wéi yuē.",
-        "vi": "Chúng ta không được vi phạm hợp đồng.",
-        "audio": "audio/teacher-754827f4059c.mp3"
-      }
-    ],
-    "literalVi": "Chữ 违 có bộ 辶 — đi ngược lại lời hứa.",
-    "usageNoteVi": "Vi phạm hợp đồng thường phải bồi thường.",
-    "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-148c3c57db49.mp3"
-  },
-  {
-    "id": "w-bc-t14-5",
-    "hanzi": "盖章",
-    "pinyin": "gài zhāng",
-    "meaningVi": "đóng dấu",
-    "radical": "立",
-    "level": 3,
-    "frequency": 1400,
-    "mnemonic": "Ở công ty, chữ ký chưa đủ — phải 盖章 mới chính thức.",
-    "examples": [
-      {
-        "hanzi": "请在这里盖章。",
-        "pinyin": "qǐng zài zhè lǐ gài zhāng.",
-        "vi": "Xin hãy đóng dấu ở đây.",
-        "audio": "audio/teacher-c8ede8993e5e.mp3"
-      },
-      {
-        "hanzi": "经理盖章了。",
-        "pinyin": "jīng lǐ gài zhāng le.",
-        "vi": "Quản lý đã đóng dấu.",
-        "audio": "audio/teacher-4eed25efbd36.mp3"
-      }
-    ],
-    "literalVi": "Chữ 章 có bộ 立 — con dấu của công ty, của cơ quan.",
-    "usageNoteVi": "Đóng dấu công ty là bước cuối khi ký hợp đồng.",
-    "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-ca0a7bd3c610.mp3"
-  },
-  {
-    "id": "w-bc-t15-1",
-    "hanzi": "推广",
-    "pinyin": "tuī guǎng",
-    "meaningVi": "quảng bá, đẩy mạnh tiêu thụ",
-    "radical": "扌",
-    "level": 3,
-    "frequency": 900,
-    "mnemonic": "推 là đẩy ra xa, 广 là rộng — đưa sản phẩm ra cho nhiều người biết.",
-    "examples": [
-      {
-        "hanzi": "我们要推广新产品。",
-        "pinyin": "wǒ men yào tuī guǎng xīn chǎn pǐn.",
-        "vi": "Chúng ta phải quảng bá sản phẩm mới.",
-        "audio": "audio/teacher-43a20327c801.mp3"
-      },
-      {
-        "hanzi": "推广以后，销售很好。",
-        "pinyin": "tuī guǎng yǐ hòu, xiāo shòu hěn hǎo.",
-        "vi": "Sau khi quảng bá, doanh số bán rất tốt.",
-        "audio": "audio/teacher-90f63b76574e.mp3"
-      }
-    ],
-    "literalVi": "Chữ 推 có bộ thủ (扌) — dùng tay đẩy.",
-    "usageNoteVi": "Đi với sản phẩm, thương hiệu mới: quảng bá để nhiều người biết.",
-    "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-320637ee8867.mp3"
-  },
-  {
-    "id": "w-bc-t15-2",
-    "hanzi": "渠道",
-    "pinyin": "qú dào",
-    "meaningVi": "kênh (phân phối, bán hàng)",
-    "radical": "氵",
-    "level": 3,
-    "frequency": 1100,
-    "mnemonic": "Sản phẩm tới tay khách qua đường nào — đường đó là 渠道.",
-    "examples": [
-      {
-        "hanzi": "这个渠道很好。",
-        "pinyin": "zhè gè qú dào hěn hǎo.",
-        "vi": "Kênh này rất tốt.",
-        "audio": "audio/teacher-4823c61648ea.mp3"
-      },
-      {
-        "hanzi": "我们有两个渠道。",
-        "pinyin": "wǒ men yǒu liǎng gè qú dào.",
-        "vi": "Chúng ta có hai kênh.",
-        "audio": "audio/teacher-d5ffe479fc1b.mp3"
-      }
-    ],
-    "literalVi": "Hai chữ đều có nghĩa đường đi của nước — kênh dẫn hàng.",
-    "usageNoteVi": "Có kênh ở cửa hàng và kênh trên mạng.",
-    "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-2b70e50506f6.mp3"
-  },
-  {
-    "id": "w-bc-t15-3",
-    "hanzi": "消费者",
-    "pinyin": "xiāo fèi zhě",
-    "meaningVi": "người tiêu dùng",
-    "radical": "氵",
-    "level": 3,
-    "frequency": 1000,
-    "mnemonic": "Người mua về để dùng là 消费者 — khác với người mua đi bán lại.",
-    "examples": [
-      {
-        "hanzi": "消费者喜欢这个产品。",
-        "pinyin": "xiāo fèi zhě xǐ huan zhè gè chǎn pǐn.",
-        "vi": "Người tiêu dùng thích sản phẩm này.",
-        "audio": "audio/teacher-3713c45f1c62.mp3"
-      },
-      {
-        "hanzi": "消费者很满意。",
-        "pinyin": "xiāo fèi zhě hěn mǎn yì.",
-        "vi": "Người tiêu dùng rất hài lòng.",
-        "audio": "audio/teacher-f587d4c8a592.mp3"
-      }
-    ],
-    "literalVi": "Chữ 消 có bộ 氵 (nước) — tiêu dùng như nước chảy đi.",
-    "usageNoteVi": "Từ trang trọng, hay dùng trong văn bản và tin tức kinh doanh.",
-    "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-a235f439e84e.mp3"
-  },
-  {
-    "id": "w-bc-t15-4",
-    "hanzi": "促销",
-    "pinyin": "cù xiāo",
-    "meaningVi": "khuyến mãi",
-    "radical": "亻",
-    "level": 3,
-    "frequency": 1000,
-    "mnemonic": "Giảm giá, tặng quà để bán nhanh hơn là 促销.",
-    "examples": [
-      {
-        "hanzi": "今天有促销。",
-        "pinyin": "jīn tiān yǒu cù xiāo.",
-        "vi": "Hôm nay có khuyến mãi.",
-        "audio": "audio/teacher-966954ce4917.mp3"
-      },
-      {
-        "hanzi": "促销的时候，产品很便宜。",
-        "pinyin": "cù xiāo de shí hou, chǎn pǐn hěn pián yi.",
-        "vi": "Khi khuyến mãi, sản phẩm rất rẻ.",
-        "audio": "audio/teacher-cefc50c5683c.mp3"
-      }
-    ],
-    "literalVi": "Chữ 促 có bộ 亻 (người) — thúc người ta mua ngay.",
-    "usageNoteVi": "Hay gặp ở cửa hàng và trên mạng vào dịp lễ.",
-    "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-9de09a8fe062.mp3"
-  },
-  {
-    "id": "w-bc-t15-5",
-    "hanzi": "口碑",
-    "pinyin": "kǒu bēi",
-    "meaningVi": "tiếng tăm truyền miệng, uy tín",
-    "radical": "口",
-    "level": 3,
-    "frequency": 1300,
-    "mnemonic": "Khách khen nhau miệng truyền miệng — đó là 口碑, quý hơn mọi quảng cáo.",
-    "examples": [
-      {
-        "hanzi": "产品的口碑很好。",
-        "pinyin": "chǎn pǐn de kǒu bēi hěn hǎo.",
-        "vi": "Tiếng tăm của sản phẩm rất tốt.",
-        "audio": "audio/teacher-0dccdca61d4e.mp3"
-      },
-      {
-        "hanzi": "口碑好，客户就多。",
-        "pinyin": "kǒu bēi hǎo, kè hù jiù duō.",
-        "vi": "Tiếng tăm tốt thì khách hàng sẽ nhiều.",
-        "audio": "audio/teacher-db5a918fdbcf.mp3"
-      }
-    ],
-    "literalVi": "Chữ 口 là cái miệng — tiếng tốt đi từ miệng người này sang người khác.",
-    "usageNoteVi": "Danh tiếng tốt thì khách tự tìm tới.",
-    "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-2d50f2950729.mp3"
-  },
-  {
-    "id": "w-bc-t16-1",
-    "hanzi": "主播",
-    "pinyin": "zhǔ bō",
-    "meaningVi": "người dẫn chương trình livestream",
-    "radical": "丶",
-    "level": 3,
-    "frequency": 900,
-    "mnemonic": "Người ngồi trước điện thoại giới thiệu hàng trực tiếp là 主播.",
-    "examples": [
-      {
-        "hanzi": "今天Yubao做主播。",
-        "pinyin": "jīn tiān Yubao zuò zhǔ bō.",
-        "vi": "Hôm nay Yubao làm người dẫn livestream.",
-        "audio": "audio/teacher-817edecda470.mp3"
-      },
-      {
-        "hanzi": "主播介绍产品。",
-        "pinyin": "zhǔ bō jiè shào chǎn pǐn.",
-        "vi": "Người dẫn livestream giới thiệu sản phẩm.",
-        "audio": "audio/teacher-f119a24e8518.mp3"
-      }
-    ],
-    "literalVi": "Chữ 主 là chính, chủ — người chủ trì buổi phát.",
-    "usageNoteVi": "Nghề rất phổ biến trong bán hàng trực tuyến.",
-    "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-f591b39dae24.mp3"
-  },
-  {
-    "id": "w-bc-t16-2",
-    "hanzi": "下单",
-    "pinyin": "xià dān",
-    "meaningVi": "đặt hàng (trực tuyến)",
-    "radical": "一",
-    "level": 3,
-    "frequency": 800,
-    "mnemonic": "Bấm nút mua trên mạng là 下单 — đặt đơn xuống hệ thống.",
-    "examples": [
-      {
-        "hanzi": "请马上下单。",
-        "pinyin": "qǐng mǎ shàng xià dān.",
-        "vi": "Xin hãy đặt hàng ngay.",
-        "audio": "audio/teacher-4f94932ca66c.mp3"
-      },
-      {
-        "hanzi": "消费者下单了。",
-        "pinyin": "xiāo fèi zhě xià dān le.",
-        "vi": "Người tiêu dùng đã đặt hàng.",
-        "audio": "audio/teacher-3fa6e2a77869.mp3"
-      }
-    ],
-    "literalVi": "Chữ 单 cũng nằm trong từ đơn hàng — đặt hàng là gửi đơn đi.",
-    "usageNoteVi": "Hay nói: mau đặt hàng, đã đặt hàng rồi.",
-    "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-3e67190c680f.mp3"
-  },
-  {
-    "id": "w-bc-t16-3",
-    "hanzi": "链接",
-    "pinyin": "liàn jiē",
-    "meaningVi": "đường liên kết, link",
-    "radical": "钅",
-    "level": 3,
-    "frequency": 900,
-    "mnemonic": "Muốn mua thì bấm vào 链接 — đường dẫn tới trang sản phẩm.",
-    "examples": [
-      {
-        "hanzi": "链接在手机上。",
-        "pinyin": "liàn jiē zài shǒu jī shàng.",
-        "vi": "Đường link ở trên điện thoại.",
-        "audio": "audio/teacher-26f96a993684.mp3"
-      },
-      {
-        "hanzi": "请看链接。",
-        "pinyin": "qǐng kàn liàn jiē.",
-        "vi": "Xin hãy xem đường link.",
-        "audio": "audio/teacher-5f6df608aef6.mp3"
-      }
-    ],
-    "literalVi": "Chữ 链 có bộ 钅 (kim loại) — như sợi xích nối hai đầu.",
-    "usageNoteVi": "Trong buổi livestream, link thường nằm ngay trên điện thoại.",
-    "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-d0ada1d10c1d.mp3"
-  },
-  {
-    "id": "w-bc-t16-4",
-    "hanzi": "销量",
-    "pinyin": "xiāo liàng",
-    "meaningVi": "doanh số bán ra, lượng bán",
-    "radical": "钅",
-    "level": 3,
-    "frequency": 1100,
-    "mnemonic": "Bán được bao nhiêu trong một ngày — con số đó là 销量.",
-    "examples": [
-      {
-        "hanzi": "今天的销量很好。",
-        "pinyin": "jīn tiān de xiāo liàng hěn hǎo.",
-        "vi": "Doanh số hôm nay rất tốt.",
-        "audio": "audio/teacher-a101aa303680.mp3"
-      },
-      {
-        "hanzi": "销量多，经理很高兴。",
-        "pinyin": "xiāo liàng duō, jīng lǐ hěn gāo xìng.",
-        "vi": "Doanh số nhiều, quản lý rất vui.",
-        "audio": "audio/teacher-42da5d2d739b.mp3"
-      }
-    ],
-    "literalVi": "Chữ 销 có bộ 钅 — bán hàng thu tiền về.",
-    "usageNoteVi": "Doanh số tốt là tin vui nhất của đội bán hàng.",
-    "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-225eae00b486.mp3"
-  },
-  {
-    "id": "w-bc-t16-5",
-    "hanzi": "秒杀",
-    "pinyin": "miǎo shā",
-    "meaningVi": "săn sale chớp nhoáng (giá sốc trong vài giây)",
-    "radical": "禾",
-    "level": 3,
-    "frequency": 1500,
-    "mnemonic": "秒 là giây — hàng giá sốc hết trong vài giây là 秒杀.",
-    "examples": [
-      {
-        "hanzi": "晚上有秒杀。",
-        "pinyin": "wǎn shang yǒu miǎo shā.",
-        "vi": "Buổi tối có chương trình săn sale chớp nhoáng.",
-        "audio": "audio/teacher-3e9811b5263d.mp3"
-      },
-      {
-        "hanzi": "秒杀开始了，快下单！",
-        "pinyin": "miǎo shā kāi shǐ le, kuài xià dān!",
-        "vi": "Chương trình săn sale bắt đầu rồi, mau đặt hàng!",
-        "audio": "audio/teacher-87f973a0c4a5.mp3"
-      }
-    ],
-    "literalVi": "Chữ 秒 có bộ 禾 — đơn vị thời gian nhỏ nhất trong buổi bán hàng.",
-    "usageNoteVi": "Chỉ diễn ra trong thời gian rất ngắn, phải đặt hàng thật nhanh.",
-    "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-8647827b6497.mp3"
-  }
+    {
+        "id":  "w-bc-t9-1",
+        "hanzi":  "条件",
+        "pinyin":  "tiáo jiàn",
+        "meaningVi":  "điều kiện",
+        "radical":  "条",
+        "level":  3,
+        "frequency":  336,
+        "mnemonic":  "Nhớ 条件 (tiáo jiàn) = điều kiện — từ khóa của chủ đề 9.",
+        "examples":  [
+                         {
+                             "hanzi":  "双方先确认条件。",
+                             "pinyin":  "shuāng fāng xiān què rèn tiáo jiàn.",
+                             "vi":  "Hai bên xác nhận điều kiện trước.",
+                             "audio":  "audio/teacher-9c60bd5e7cb9.mp3"
+                         },
+                         {
+                             "hanzi":  "条件好，我们可以合作。",
+                             "pinyin":  "tiáo jiàn hǎo, wǒ men kě yǐ hé zuò.",
+                             "vi":  "Điều kiện tốt thì chúng ta có thể hợp tác.",
+                             "audio":  "audio/teacher-ef99408a2246.mp3"
+                         }
+                     ],
+        "literalVi":  "Điều (条) + kiện (件) — điều kiện đi kèm mỗi thỏa thuận.",
+        "usageNoteVi":  "Trong đàm phán, hai bên nói rõ điều kiện trước khi ký.",
+        "partOfSpeech":  "Danh từ",
+        "audio":  "audio/teacher-abbd16d013fa.mp3"
+    },
+    {
+        "id":  "w-bc-t9-2",
+        "hanzi":  "让步",
+        "pinyin":  "ràng bù",
+        "meaningVi":  "nhượng bộ",
+        "radical":  "讠",
+        "level":  3,
+        "frequency":  373,
+        "mnemonic":  "Nhớ 让步 (ràng bù) = nhượng bộ — từ khóa của chủ đề 9.",
+        "examples":  [
+                         {
+                             "hanzi":  "如果您让步，我们也可以让步。",
+                             "pinyin":  "rú guǒ nín ràng bù, wǒ men yě kě yǐ ràng bù.",
+                             "vi":  "Nếu ngài nhượng bộ, chúng tôi cũng có thể nhượng bộ.",
+                             "audio":  "audio/teacher-f033edbde460.mp3"
+                         },
+                         {
+                             "hanzi":  "双方都让步，合作很好。",
+                             "pinyin":  "shuāng fāng dōu ràng bù, hé zuò hěn hǎo.",
+                             "vi":  "Hai bên đều nhượng bộ, hợp tác rất tốt.",
+                             "audio":  "audio/teacher-3d5edf32e1ac.mp3"
+                         }
+                     ],
+        "literalVi":  "Nhường (让) một bước (步) để hai bên cùng tiến.",
+        "usageNoteVi":  "Nhượng bộ không phải thua, mà để chốt được thỏa thuận.",
+        "partOfSpeech":  "Động từ",
+        "audio":  "audio/teacher-8955fd9f2b5c.mp3"
+    },
+    {
+        "id":  "w-bc-t9-3",
+        "hanzi":  "底线",
+        "pinyin":  "dǐ xiàn",
+        "meaningVi":  "giới hạn cuối, lằn ranh cuối",
+        "radical":  "氵",
+        "level":  3,
+        "frequency":  410,
+        "mnemonic":  "Nhớ 底线 (dǐ xiàn) = giới hạn cuối, lằn ranh cuối — từ khóa của chủ đề 9.",
+        "examples":  [
+                         {
+                             "hanzi":  "单价是我们的底线。",
+                             "pinyin":  "dān jià shì wǒ men de dǐ xiàn.",
+                             "vi":  "Đơn giá là giới hạn cuối của chúng tôi.",
+                             "audio":  "audio/teacher-89865364d298.mp3"
+                         },
+                         {
+                             "hanzi":  "我们有底线。",
+                             "pinyin":  "wǒ men yǒu dǐ xiàn.",
+                             "vi":  "Chúng tôi có giới hạn cuối.",
+                             "audio":  "audio/teacher-3b1a4933bbfb.mp3"
+                         }
+                     ],
+        "literalVi":  "Đáy (底) + đường (线): mức cuối cùng không thể xuống thêm.",
+        "usageNoteVi":  "Biết底线 của mình trước khi vào bàn đàm phán.",
+        "partOfSpeech":  "Danh từ",
+        "audio":  "audio/teacher-f858164d40bf.mp3"
+    },
+    {
+        "id":  "w-bc-t9-4",
+        "hanzi":  "双方",
+        "pinyin":  "shuāng fāng",
+        "meaningVi":  "hai bên, song phương",
+        "radical":  "一",
+        "level":  3,
+        "frequency":  447,
+        "mnemonic":  "Nhớ 双方 (shuāng fāng) = hai bên, song phương — từ khóa của chủ đề 9.",
+        "examples":  [
+                         {
+                             "hanzi":  "双方都满意。",
+                             "pinyin":  "shuāng fāng dōu mǎn yì.",
+                             "vi":  "Hai bên đều hài lòng.",
+                             "audio":  "audio/teacher-97718b64f363.mp3"
+                         },
+                         {
+                             "hanzi":  "双方合作很好。",
+                             "pinyin":  "shuāng fāng hé zuò hěn hǎo.",
+                             "vi":  "Hai bên hợp tác rất tốt.",
+                             "audio":  "audio/teacher-ffaac00a44e0.mp3"
+                         }
+                     ],
+        "literalVi":  "Đôi (双) + phía (方): cả hai phía trong giao dịch.",
+        "usageNoteVi":  "Dùng双方 thay cho \u0027chúng tôi và các ngài\u0027 cho trang trọng.",
+        "partOfSpeech":  "Danh từ",
+        "audio":  "audio/teacher-574591f0adc9.mp3"
+    },
+    {
+        "id":  "w-bc-t9-5",
+        "hanzi":  "协议",
+        "pinyin":  "xié yì",
+        "meaningVi":  "thỏa thuận, hiệp định",
+        "radical":  "讠",
+        "level":  3,
+        "frequency":  484,
+        "mnemonic":  "Nhớ 协议 (xié yì) = thỏa thuận, hiệp định — từ khóa của chủ đề 9.",
+        "examples":  [
+                         {
+                             "hanzi":  "请看这份协议。",
+                             "pinyin":  "qǐng kàn zhè fèn xié yì.",
+                             "vi":  "Xin hãy xem bản thỏa thuận này."
+                         },
+                         {
+                             "hanzi":  "协议在这里。",
+                             "pinyin":  "xié yì zài zhè lǐ.",
+                             "vi":  "Thỏa thuận ở đây.",
+                             "audio":  "audio/teacher-59a82ca6787f.mp3"
+                         }
+                     ],
+        "literalVi":  "Cùng bàn (协) và nghị (议) thành văn bản chung.",
+        "usageNoteVi":  "协议 là thỏa thuận đã thống nhất, trước bước hợp đồng.",
+        "partOfSpeech":  "Danh từ",
+        "audio":  "audio/teacher-0e8cd206be9c.mp3"
+    },
+    {
+        "id":  "w-bc-t10-1",
+        "hanzi":  "定金",
+        "pinyin":  "dìng jīn",
+        "meaningVi":  "tiền đặt cọc",
+        "radical":  "宀",
+        "level":  3,
+        "frequency":  347,
+        "mnemonic":  "Nhớ 定金 (dìng jīn) = tiền đặt cọc — từ khóa của chủ đề 10.",
+        "examples":  [
+                         {
+                             "hanzi":  "我们先给经理定金。",
+                             "pinyin":  "wǒ men xiān gěi jīng lǐ dìng jīn.",
+                             "vi":  "Chúng ta đưa quản lý tiền cọc trước.",
+                             "audio":  "audio/teacher-acbbe0f764cf.mp3"
+                         },
+                         {
+                             "hanzi":  "定金是多少？",
+                             "pinyin":  "dìng jīn shì duō shao?",
+                             "vi":  "Tiền cọc là bao nhiêu?",
+                             "audio":  "audio/teacher-7cc61a081d2f.mp3"
+                         }
+                     ],
+        "literalVi":  "Khoản tiền (金) chốt (定) đơn trước.",
+        "usageNoteVi":  "Đặt cọc để nhà máy giữ hàng và bắt đầu sản xuất.",
+        "partOfSpeech":  "Danh từ",
+        "audio":  "audio/teacher-8bcad81dede8.mp3"
+    },
+    {
+        "id":  "w-bc-t10-2",
+        "hanzi":  "尾款",
+        "pinyin":  "wěi kuǎn",
+        "meaningVi":  "tiền còn lại (thanh toán cuối)",
+        "radical":  "尸",
+        "level":  3,
+        "frequency":  384,
+        "mnemonic":  "Nhớ 尾款 (wěi kuǎn) = tiền còn lại (thanh toán cuối) — từ khóa của chủ đề 10.",
+        "examples":  [
+                         {
+                             "hanzi":  "交货后，我们给尾款。",
+                             "pinyin":  "jiāo huò hòu, wǒ men gěi wěi kuǎn.",
+                             "vi":  "Sau khi giao hàng, chúng ta trả tiền còn lại.",
+                             "audio":  "audio/teacher-b3f553042991.mp3"
+                         },
+                         {
+                             "hanzi":  "尾款和发票在一起。",
+                             "pinyin":  "wěi kuǎn hé fā piào zài yì qǐ.",
+                             "vi":  "Tiền còn lại và hóa đơn ở cùng nhau.",
+                             "audio":  "audio/teacher-e6dd84bb4260.mp3"
+                         }
+                     ],
+        "literalVi":  "Phần tiền (款) ở đuôi (尾) của đơn hàng.",
+        "usageNoteVi":  "尾款 thường trả sau khi giao hàng xong.",
+        "partOfSpeech":  "Danh từ",
+        "audio":  "audio/teacher-59b2f986f1da.mp3"
+    },
+    {
+        "id":  "w-bc-t10-3",
+        "hanzi":  "折扣",
+        "pinyin":  "zhé kòu",
+        "meaningVi":  "chiết khấu, giảm giá",
+        "radical":  "扌",
+        "level":  3,
+        "frequency":  421,
+        "mnemonic":  "Nhớ 折扣 (zhé kòu) = chiết khấu, giảm giá — từ khóa của chủ đề 10.",
+        "examples":  [
+                         {
+                             "hanzi":  "折扣是多少？",
+                             "pinyin":  "zhé kòu shì duō shao?",
+                             "vi":  "Chiết khấu là bao nhiêu?",
+                             "audio":  "audio/teacher-4cf9e3bea650.mp3"
+                         },
+                         {
+                             "hanzi":  "有折扣，总价最低。",
+                             "pinyin":  "yǒu zhé kòu, zǒng jià zuì dī.",
+                             "vi":  "Có chiết khấu, tổng giá rất thấp.",
+                             "audio":  "audio/teacher-77c9827b1f47.mp3"
+                         }
+                     ],
+        "literalVi":  "Phần giảm trừ trên giá khi mua số lượng lớn.",
+        "usageNoteVi":  "Hỏi折扣 khác với mặc cả chợ: đây là chính sách giá chính thức.",
+        "partOfSpeech":  "Danh từ",
+        "audio":  "audio/teacher-ef7a2ad28e88.mp3"
+    },
+    {
+        "id":  "w-bc-t10-4",
+        "hanzi":  "到期",
+        "pinyin":  "dào qī",
+        "meaningVi":  "đến hạn",
+        "radical":  "至",
+        "level":  3,
+        "frequency":  458,
+        "mnemonic":  "Nhớ 到期 (dào qī) = đến hạn — từ khóa của chủ đề 10.",
+        "examples":  [
+                         {
+                             "hanzi":  "收款时间到期了吗？",
+                             "pinyin":  "shōu kuǎn shí jiān dào qī le ma?",
+                             "vi":  "Thời hạn收款 đã đến chưa?",
+                             "audio":  "audio/teacher-52ccfdfa8072.mp3"
+                         },
+                         {
+                             "hanzi":  "明天到期。",
+                             "pinyin":  "míng tiān dào qī.",
+                             "vi":  "Ngày mai đến hạn.",
+                             "audio":  "audio/teacher-4b0b1e77ca57.mp3"
+                         }
+                     ],
+        "literalVi":  "Tới (到) kỳ hạn (期) đã hẹn.",
+        "usageNoteVi":  "Dùng cho hạn thanh toán, hạn giao hàng.",
+        "partOfSpeech":  "Động từ",
+        "audio":  "audio/teacher-78164cca44d9.mp3"
+    },
+    {
+        "id":  "w-bc-t10-5",
+        "hanzi":  "收据",
+        "pinyin":  "shōu jù",
+        "meaningVi":  "biên lai, giấy biên nhận",
+        "radical":  "扌",
+        "level":  3,
+        "frequency":  495,
+        "mnemonic":  "Nhớ 收据 (shōu jù) = biên lai, giấy biên nhận — từ khóa của chủ đề 10.",
+        "examples":  [
+                         {
+                             "hanzi":  "发票和收据都在这里。",
+                             "pinyin":  "fā piào hé shōu jù dōu zài zhè lǐ.",
+                             "vi":  "Hóa đơn và biên lai đều ở đây.",
+                             "audio":  "audio/teacher-6a1923c6d4d4.mp3"
+                         },
+                         {
+                             "hanzi":  "请给我收据。",
+                             "pinyin":  "qǐng gěi wǒ shōu jù.",
+                             "vi":  "Xin cho tôi biên lai.",
+                             "audio":  "audio/teacher-be061d6a4c1e.mp3"
+                         }
+                     ],
+        "literalVi":  "Giấy (据) chứng nhận đã thu (收) tiền.",
+        "usageNoteVi":  "Giữ收据 để đối chiếu với发票 sau này.",
+        "partOfSpeech":  "Danh từ",
+        "audio":  "audio/teacher-6aacc5e5f371.mp3"
+    },
+    {
+        "id":  "w-bc-t11-1",
+        "hanzi":  "物流",
+        "pinyin":  "wù liú",
+        "meaningVi":  "logistics, vận chuyển hàng hóa",
+        "radical":  "牛",
+        "level":  3,
+        "frequency":  358,
+        "mnemonic":  "Nhớ 物流 (wù liú) = logistics, vận chuyển hàng hóa — từ khóa của chủ đề 11.",
+        "examples":  [
+                         {
+                             "hanzi":  "物流延迟了。",
+                             "pinyin":  "wù liú yán chí le.",
+                             "vi":  "Vận chuyển bị chậm rồi.",
+                             "audio":  "audio/teacher-ff386efa4738.mp3"
+                         },
+                         {
+                             "hanzi":  "我们看物流。",
+                             "pinyin":  "wǒ men kàn wù liú.",
+                             "vi":  "Chúng ta xem tình hình vận chuyển.",
+                             "audio":  "audio/teacher-4f2f0b547dc3.mp3"
+                         }
+                     ],
+        "literalVi":  "Dòng chảy (流) của hàng hóa (物) từ kho tới khách.",
+        "usageNoteVi":  "物流 chậm thì cả đơn hàng chậm theo.",
+        "partOfSpeech":  "Danh từ",
+        "audio":  "audio/teacher-c92d1d52fa0d.mp3"
+    },
+    {
+        "id":  "w-bc-t11-2",
+        "hanzi":  "发货",
+        "pinyin":  "fā huò",
+        "meaningVi":  "gửi hàng, xuất hàng đi",
+        "radical":  "又",
+        "level":  3,
+        "frequency":  395,
+        "mnemonic":  "Nhớ 发货 (fā huò) = gửi hàng, xuất hàng đi — từ khóa của chủ đề 11.",
+        "examples":  [
+                         {
+                             "hanzi":  "产品已经发货了。",
+                             "pinyin":  "chǎn pǐn yǐ jīng fā huò le.",
+                             "vi":  "Sản phẩm đã được gửi đi rồi.",
+                             "audio":  "audio/teacher-86c65d1c405e.mp3"
+                         },
+                         {
+                             "hanzi":  "今天发货，明天到货。",
+                             "pinyin":  "jīn tiān fā huò, míng tiān dào huò.",
+                             "vi":  "Hôm nay gửi hàng, ngày mai hàng tới.",
+                             "audio":  "audio/teacher-5ce410ef237e.mp3"
+                         }
+                     ],
+        "literalVi":  "Phát (发) hàng (货) đi khỏi kho.",
+        "usageNoteVi":  "发货 xong mới tính thời gian到货.",
+        "partOfSpeech":  "Động từ",
+        "audio":  "audio/teacher-2ab2bcdd9781.mp3"
+    },
+    {
+        "id":  "w-bc-t11-3",
+        "hanzi":  "到货",
+        "pinyin":  "dào huò",
+        "meaningVi":  "hàng tới nơi",
+        "radical":  "至",
+        "level":  3,
+        "frequency":  432,
+        "mnemonic":  "Nhớ 到货 (dào huò) = hàng tới nơi — từ khóa của chủ đề 11.",
+        "examples":  [
+                         {
+                             "hanzi":  "明天可以到货。",
+                             "pinyin":  "míng tiān kě yǐ dào huò.",
+                             "vi":  "Ngày mai hàng có thể tới.",
+                             "audio":  "audio/teacher-55b0ac7baa39.mp3"
+                         },
+                         {
+                             "hanzi":  "产品到货了吗？",
+                             "pinyin":  "chǎn pǐn dào huò le ma?",
+                             "vi":  "Sản phẩm đã tới chưa?",
+                             "audio":  "audio/teacher-88540f42aac6.mp3"
+                         }
+                     ],
+        "literalVi":  "Hàng (货) tới (到) nơi nhận.",
+        "usageNoteVi":  "Đến kho thì báo ngay cho khách.",
+        "partOfSpeech":  "Động từ",
+        "audio":  "audio/teacher-a46c75a17ec8.mp3"
+    },
+    {
+        "id":  "w-bc-t11-4",
+        "hanzi":  "延迟",
+        "pinyin":  "yán chí",
+        "meaningVi":  "trì hoãn, chậm trễ",
+        "radical":  "辶",
+        "level":  3,
+        "frequency":  469,
+        "mnemonic":  "Nhớ 延迟 (yán chí) = trì hoãn, chậm trễ — từ khóa của chủ đề 11.",
+        "examples":  [
+                         {
+                             "hanzi":  "物流延迟了。",
+                             "pinyin":  "wù liú yán chí le.",
+                             "vi":  "Vận chuyển bị chậm rồi.",
+                             "audio":  "audio/teacher-ff386efa4738.mp3"
+                         },
+                         {
+                             "hanzi":  "发货延迟，经理说对不起。",
+                             "pinyin":  "fā huò yán chí, jīng lǐ shuō duì bu qǐ.",
+                             "vi":  "Gửi hàng chậm, quản lý nói xin lỗi.",
+                             "audio":  "audio/teacher-c98f5511add0.mp3"
+                         }
+                     ],
+        "literalVi":  "Kéo dài (延) và tới trễ (迟).",
+        "usageNoteVi":  "Nói延迟 kèm lý do và thời gian mới nghe chuyên nghiệp.",
+        "partOfSpeech":  "Động từ",
+        "audio":  "audio/teacher-6bc2862d0e7c.mp3"
+    },
+    {
+        "id":  "w-bc-t11-5",
+        "hanzi":  "快递员",
+        "pinyin":  "kuài dì yuán",
+        "meaningVi":  "nhân viên giao hàng nhanh (shipper)",
+        "radical":  "辶",
+        "level":  3,
+        "frequency":  506,
+        "mnemonic":  "Nhớ 快递员 (kuài dì yuán) = nhân viên giao hàng nhanh (shipper) — từ khóa của chủ đề 11.",
+        "examples":  [
+                         {
+                             "hanzi":  "快递员在仓库。",
+                             "pinyin":  "kuài dì yuán zài cāng kù.",
+                             "vi":  "Nhân viên giao hàng đang ở kho.",
+                             "audio":  "audio/teacher-d3677dcb62e4.mp3"
+                         },
+                         {
+                             "hanzi":  "快递员给我们产品。",
+                             "pinyin":  "kuài dì yuán gěi wǒ men chǎn pǐn.",
+                             "vi":  "Nhân viên giao hàng đưa sản phẩm cho chúng ta.",
+                             "audio":  "audio/teacher-a415f396746d.mp3"
+                         }
+                     ],
+        "literalVi":  "Người (员) chuyển phát nhanh (快递).",
+        "usageNoteVi":  "快递员 là người giao kiện hàng cuối cùng tới tay khách.",
+        "partOfSpeech":  "Danh từ",
+        "audio":  "audio/teacher-5f768e5d941a.mp3"
+    },
+    {
+        "id":  "w-bc-t12-1",
+        "hanzi":  "库存",
+        "pinyin":  "kù cún",
+        "meaningVi":  "hàng tồn kho",
+        "radical":  "广",
+        "level":  3,
+        "frequency":  369,
+        "mnemonic":  "Nhớ 库存 (kù cún) = hàng tồn kho — từ khóa của chủ đề 12.",
+        "examples":  [
+                         {
+                             "hanzi":  "仓库里还有库存。",
+                             "pinyin":  "cāng kù lǐ hái yǒu kù cún.",
+                             "vi":  "Trong kho vẫn còn hàng tồn.",
+                             "audio":  "audio/teacher-f525e3b8d6ef.mp3"
+                         },
+                         {
+                             "hanzi":  "库存很多。",
+                             "pinyin":  "kù cún hěn duō.",
+                             "vi":  "Hàng tồn kho rất nhiều.",
+                             "audio":  "audio/teacher-2ad4a7478fa7.mp3"
+                         }
+                     ],
+        "literalVi":  "Hàng còn lưu (存) trong kho (库).",
+        "usageNoteVi":  "Kiểm库存 trước khi nhận đơn lớn.",
+        "partOfSpeech":  "Danh từ",
+        "audio":  "audio/teacher-052c1e7d4d11.mp3"
+    },
+    {
+        "id":  "w-bc-t12-2",
+        "hanzi":  "检验",
+        "pinyin":  "jiǎn yàn",
+        "meaningVi":  "kiểm tra, kiểm nghiệm",
+        "radical":  "木",
+        "level":  3,
+        "frequency":  406,
+        "mnemonic":  "Nhớ 检验 (jiǎn yàn) = kiểm tra, kiểm nghiệm — từ khóa của chủ đề 12.",
+        "examples":  [
+                         {
+                             "hanzi":  "工人检验产品。",
+                             "pinyin":  "gōng rén jiǎn yàn chǎn pǐn.",
+                             "vi":  "Công nhân kiểm tra sản phẩm.",
+                             "audio":  "audio/teacher-9d17833ef98b.mp3"
+                         },
+                         {
+                             "hanzi":  "我们检验样品。",
+                             "pinyin":  "wǒ men jiǎn yàn yàng pǐn.",
+                             "vi":  "Chúng ta kiểm tra hàng mẫu.",
+                             "audio":  "audio/teacher-a8d4da71eb21.mp3"
+                         }
+                     ],
+        "literalVi":  "Kiểm (检) và nghiệm (验) từng sản phẩm.",
+        "usageNoteVi":  "检验 làm theo清单, không kiểm qua loa.",
+        "partOfSpeech":  "Động từ",
+        "audio":  "audio/teacher-cc8a4372c55a.mp3"
+    },
+    {
+        "id":  "w-bc-t12-3",
+        "hanzi":  "合格",
+        "pinyin":  "hé gé",
+        "meaningVi":  "đạt chuẩn, hợp lệ",
+        "radical":  "口",
+        "level":  3,
+        "frequency":  443,
+        "mnemonic":  "Nhớ 合格 (hé gé) = đạt chuẩn, hợp lệ — từ khóa của chủ đề 12.",
+        "examples":  [
+                         {
+                             "hanzi":  "产品都合格。",
+                             "pinyin":  "chǎn pǐn dōu hé gé.",
+                             "vi":  "Sản phẩm đều đạt chuẩn.",
+                             "audio":  "audio/teacher-c1259f52cb40.mp3"
+                         },
+                         {
+                             "hanzi":  "样品合格了吗？",
+                             "pinyin":  "yàng pǐn hé gé le ma?",
+                             "vi":  "Hàng mẫu đã đạt chuẩn chưa?",
+                             "audio":  "audio/teacher-2b9bf2a4e3be.mp3"
+                         }
+                     ],
+        "literalVi":  "Hợp (合) với quy cách (格) đã định.",
+        "usageNoteVi":  "Ngược với合格 là不合格 — hàng không đạt phải退回.",
+        "partOfSpeech":  "Tính từ",
+        "audio":  "audio/teacher-e2fe7b11e4b2.mp3"
+    },
+    {
+        "id":  "w-bc-t12-4",
+        "hanzi":  "清单",
+        "pinyin":  "qīng dān",
+        "meaningVi":  "danh sách kiểm kê",
+        "radical":  "氵",
+        "level":  3,
+        "frequency":  480,
+        "mnemonic":  "Nhớ 清单 (qīng dān) = danh sách kiểm kê — từ khóa của chủ đề 12.",
+        "examples":  [
+                         {
+                             "hanzi":  "我们先看清单。",
+                             "pinyin":  "wǒ men xiān kàn qīng dān.",
+                             "vi":  "Chúng ta xem danh sách trước.",
+                             "audio":  "audio/teacher-04be82e2cd75.mp3"
+                         },
+                         {
+                             "hanzi":  "清单在这里。",
+                             "pinyin":  "qīng dān zài zhè lǐ.",
+                             "vi":  "Danh sách ở đây.",
+                             "audio":  "audio/teacher-6860d412ae3f.mp3"
+                         }
+                     ],
+        "literalVi":  "Bản kê rõ ràng (清) từng mục (单).",
+        "usageNoteVi":  "Đối chiếu清单 với库存 thực tế trong kho.",
+        "partOfSpeech":  "Danh từ",
+        "audio":  "audio/teacher-1ae75da1b8ea.mp3"
+    },
+    {
+        "id":  "w-bc-t12-5",
+        "hanzi":  "退回",
+        "pinyin":  "tuì huí",
+        "meaningVi":  "trả lại, gửi trả về",
+        "radical":  "辶",
+        "level":  3,
+        "frequency":  517,
+        "mnemonic":  "Nhớ 退回 (tuì huí) = trả lại, gửi trả về — từ khóa của chủ đề 12.",
+        "examples":  [
+                         {
+                             "hanzi":  "不合格的产品退回。",
+                             "pinyin":  "bù hé gé de chǎn pǐn tuì huí.",
+                             "vi":  "Sản phẩm không đạt chuẩn thì trả lại.",
+                             "audio":  "audio/teacher-a4363552670d.mp3"
+                         },
+                         {
+                             "hanzi":  "我们退回样品。",
+                             "pinyin":  "wǒ men tuì huí yàng pǐn.",
+                             "vi":  "Chúng ta trả lại hàng mẫu.",
+                             "audio":  "audio/teacher-5c6030dc84b5.mp3"
+                         }
+                     ],
+        "literalVi":  "Đưa quay (回) trả (退) về nơi gửi.",
+        "usageNoteVi":  "Hàng không đạt chuẩn thì退回 cho nhà máy.",
+        "partOfSpeech":  "Động từ",
+        "audio":  "audio/teacher-c368abd3cf76.mp3"
+    },
+    {
+        "id":  "w-bc-t13-1",
+        "hanzi":  "投诉",
+        "pinyin":  "tóu sù",
+        "meaningVi":  "khiếu nại, phàn nàn",
+        "radical":  "扌",
+        "level":  3,
+        "frequency":  900,
+        "mnemonic":  "Khách không hài lòng thì 投诉 — nói ra vấn đề để công ty xử lý.",
+        "examples":  [
+                         {
+                             "hanzi":  "客户投诉了。",
+                             "pinyin":  "kè hù tóu sù le.",
+                             "vi":  "Khách hàng đã khiếu nại.",
+                             "audio":  "audio/teacher-c1f36f4d6c03.mp3"
+                         },
+                         {
+                             "hanzi":  "我们要看客户的投诉。",
+                             "pinyin":  "wǒ men yào kàn kè hù de tóu sù.",
+                             "vi":  "Chúng ta phải xem khiếu nại của khách hàng.",
+                             "audio":  "audio/teacher-d7f4e611207c.mp3"
+                         }
+                     ],
+        "literalVi":  "Chữ 投 có bộ thủ (扌) — hành động đưa ra, nêu lên.",
+        "usageNoteVi":  "Khách khiếu nại thì phải trả lời nhanh và lịch sự.",
+        "partOfSpeech":  "Động từ",
+        "audio":  "audio/teacher-fd63515bddf4.mp3"
+    },
+    {
+        "id":  "w-bc-t13-2",
+        "hanzi":  "处理",
+        "pinyin":  "chǔ lǐ",
+        "meaningVi":  "xử lý",
+        "radical":  "夂",
+        "level":  3,
+        "frequency":  300,
+        "mnemonic":  "Có vấn đề là phải 处理 ngay — đừng để khách chờ lâu.",
+        "examples":  [
+                         {
+                             "hanzi":  "我们会处理这个问题。",
+                             "pinyin":  "wǒ men huì chǔ lǐ zhè gè wèn tí.",
+                             "vi":  "Chúng tôi sẽ xử lý vấn đề này.",
+                             "audio":  "audio/teacher-ec132b692bd2.mp3"
+                         },
+                         {
+                             "hanzi":  "请尽快处理。",
+                             "pinyin":  "qǐng jǐn kuài chǔ lǐ.",
+                             "vi":  "Xin hãy xử lý càng sớm càng tốt.",
+                             "audio":  "audio/teacher-b1dd8dc4977b.mp3"
+                         }
+                     ],
+        "literalVi":  "Chữ 处 có bộ 夂 — lo liệu, giải quyết công việc.",
+        "usageNoteVi":  "Dùng cho cả xử lý việc, xử lý đơn hàng và xử lý khiếu nại.",
+        "partOfSpeech":  "Động từ",
+        "audio":  "audio/teacher-39fcbbc76544.mp3"
+    },
+    {
+        "id":  "w-bc-t13-3",
+        "hanzi":  "退换",
+        "pinyin":  "tuì huàn",
+        "meaningVi":  "đổi trả (hàng)",
+        "radical":  "辶",
+        "level":  3,
+        "frequency":  1500,
+        "mnemonic":  "退 là trả lại, 换 là đổi cái khác — gộp lại thành đổi trả.",
+        "examples":  [
+                         {
+                             "hanzi":  "产品有问题，可以退换。",
+                             "pinyin":  "chǎn pǐn yǒu wèn tí, kě yǐ tuì huàn.",
+                             "vi":  "Sản phẩm có vấn đề thì có thể đổi trả.",
+                             "audio":  "audio/teacher-f27d4c0ec712.mp3"
+                         },
+                         {
+                             "hanzi":  "客户想退换产品。",
+                             "pinyin":  "kè hù xiǎng tuì huàn chǎn pǐn.",
+                             "vi":  "Khách hàng muốn đổi trả sản phẩm.",
+                             "audio":  "audio/teacher-0e789cb7385e.mp3"
+                         }
+                     ],
+        "literalVi":  "Chữ 退 có bộ 辶 (chuyển động đi) — mang hàng quay lại.",
+        "usageNoteVi":  "Thường nói cùng lúc: hàng lỗi thì được đổi hoặc trả.",
+        "partOfSpeech":  "Động từ",
+        "audio":  "audio/teacher-26703c77f9c6.mp3"
+    },
+    {
+        "id":  "w-bc-t13-4",
+        "hanzi":  "赔偿",
+        "pinyin":  "péi cháng",
+        "meaningVi":  "bồi thường",
+        "radical":  "贝",
+        "level":  3,
+        "frequency":  1100,
+        "mnemonic":  "Làm sai, làm hỏng thì phải 赔偿 cho khách.",
+        "examples":  [
+                         {
+                             "hanzi":  "我们会赔偿客户。",
+                             "pinyin":  "wǒ men huì péi cháng kè hù.",
+                             "vi":  "Chúng tôi sẽ bồi thường cho khách hàng.",
+                             "audio":  "audio/teacher-0a61346c817b.mp3"
+                         },
+                         {
+                             "hanzi":  "如果产品有问题，我们赔偿。",
+                             "pinyin":  "rú guǒ chǎn pǐn yǒu wèn tí, wǒ men péi cháng.",
+                             "vi":  "Nếu sản phẩm có vấn đề, chúng tôi sẽ bồi thường.",
+                             "audio":  "audio/teacher-0783c93a98ef.mp3"
+                         }
+                     ],
+        "literalVi":  "Chữ 赔 có bộ 贝 (vỏ sò = tiền) — đền bằng tiền.",
+        "usageNoteVi":  "Thường đi với số tiền hoặc với khách hàng bị thiệt hại.",
+        "partOfSpeech":  "Động từ",
+        "audio":  "audio/teacher-e3e3802b3757.mp3"
+    },
+    {
+        "id":  "w-bc-t13-5",
+        "hanzi":  "改进",
+        "pinyin":  "gǎi jìn",
+        "meaningVi":  "cải tiến, cải thiện",
+        "radical":  "攴",
+        "level":  3,
+        "frequency":  800,
+        "mnemonic":  "改 là sửa, 进 là tiến lên — sửa cho tốt hơn là 改进.",
+        "examples":  [
+                         {
+                             "hanzi":  "我们要改进包装。",
+                             "pinyin":  "wǒ men yào gǎi jìn bāo zhuāng.",
+                             "vi":  "Chúng ta phải cải tiến bao bì.",
+                             "audio":  "audio/teacher-130d62031c5d.mp3"
+                         },
+                         {
+                             "hanzi":  "服务要改进，客户才满意。",
+                             "pinyin":  "fú wù yào gǎi jìn, kè hù cái mǎn yì.",
+                             "vi":  "Dịch vụ phải cải thiện thì khách mới hài lòng.",
+                             "audio":  "audio/teacher-45430404ca54.mp3"
+                         }
+                     ],
+        "literalVi":  "Chữ 改 có bộ 攴 — tay cầm gậy sửa đổi.",
+        "usageNoteVi":  "Đi với dịch vụ, bao bì, sản phẩm: cải tiến để khách hài lòng hơn.",
+        "partOfSpeech":  "Động từ",
+        "audio":  "audio/teacher-45f39b78c142.mp3"
+    },
+    {
+        "id":  "w-bc-t14-1",
+        "hanzi":  "条款",
+        "pinyin":  "tiáo kuǎn",
+        "meaningVi":  "điều khoản",
+        "radical":  "木",
+        "level":  3,
+        "frequency":  1000,
+        "mnemonic":  "Hợp đồng dài mấy trang, phần quan trọng nhất nằm ở 条款.",
+        "examples":  [
+                         {
+                             "hanzi":  "请看合同的条款。",
+                             "pinyin":  "qǐng kàn hé tong de tiáo kuǎn.",
+                             "vi":  "Xin hãy xem các điều khoản của hợp đồng.",
+                             "audio":  "audio/teacher-8c4e54406f07.mp3"
+                         },
+                         {
+                             "hanzi":  "条款很清楚。",
+                             "pinyin":  "tiáo kuǎn hěn qīng chu.",
+                             "vi":  "Các điều khoản rất rõ ràng.",
+                             "audio":  "audio/teacher-b95c2bfb2cec.mp3"
+                         }
+                     ],
+        "literalVi":  "Chữ 条 có bộ 木 — từng mục, từng điều xếp thành hàng.",
+        "usageNoteVi":  "Đọc kỹ điều khoản trước khi ký bất kỳ hợp đồng nào.",
+        "partOfSpeech":  "Danh từ",
+        "audio":  "audio/teacher-3c7ed114af89.mp3"
+    },
+    {
+        "id":  "w-bc-t14-2",
+        "hanzi":  "签订",
+        "pinyin":  "qiān dìng",
+        "meaningVi":  "ký kết (hợp đồng)",
+        "radical":  "竹",
+        "level":  3,
+        "frequency":  900,
+        "mnemonic":  "签 là ký tên, 订 là chốt, đặt — ký kết là 签订.",
+        "examples":  [
+                         {
+                             "hanzi":  "今天签订合同。",
+                             "pinyin":  "jīn tiān qiān dìng hé tong.",
+                             "vi":  "Hôm nay ký kết hợp đồng.",
+                             "audio":  "audio/teacher-2246e728afbd.mp3"
+                         },
+                         {
+                             "hanzi":  "双方签订了合同。",
+                             "pinyin":  "shuāng fāng qiān dìng le hé tong.",
+                             "vi":  "Hai bên đã ký kết hợp đồng.",
+                             "audio":  "audio/teacher-f70667e1cb67.mp3"
+                         }
+                     ],
+        "literalVi":  "Chữ 签 có bộ 竹 (tre) — xưa ký tên trên thẻ tre.",
+        "usageNoteVi":  "Chỉ dùng cho hợp đồng, thỏa thuận — trang trọng hơn động từ ký thường.",
+        "partOfSpeech":  "Động từ",
+        "audio":  "audio/teacher-6678f72e3630.mp3"
+    },
+    {
+        "id":  "w-bc-t14-3",
+        "hanzi":  "生效",
+        "pinyin":  "shēng xiào",
+        "meaningVi":  "có hiệu lực",
+        "radical":  "生",
+        "level":  3,
+        "frequency":  1200,
+        "mnemonic":  "Ký xong chưa đủ — hợp đồng phải 生效 mới tính.",
+        "examples":  [
+                         {
+                             "hanzi":  "合同明天生效。",
+                             "pinyin":  "hé tong míng tiān shēng xiào.",
+                             "vi":  "Hợp đồng có hiệu lực từ ngày mai.",
+                             "audio":  "audio/teacher-ba70e38f80ff.mp3"
+                         },
+                         {
+                             "hanzi":  "签订以后，合同生效。",
+                             "pinyin":  "qiān dìng yǐ hòu, hé tong shēng xiào.",
+                             "vi":  "Sau khi ký kết, hợp đồng có hiệu lực.",
+                             "audio":  "audio/teacher-8cabfa180221.mp3"
+                         }
+                     ],
+        "literalVi":  "Chữ 生 là sinh ra, bắt đầu — hiệu lực bắt đầu từ đây.",
+        "usageNoteVi":  "Thường nói: hợp đồng có hiệu lực từ ngày nào.",
+        "partOfSpeech":  "Động từ",
+        "audio":  "audio/teacher-60cf96d42e93.mp3"
+    },
+    {
+        "id":  "w-bc-t14-4",
+        "hanzi":  "违约",
+        "pinyin":  "wéi yuē",
+        "meaningVi":  "vi phạm hợp đồng, vỡ cam kết",
+        "radical":  "辶",
+        "level":  3,
+        "frequency":  1600,
+        "mnemonic":  "Đã hứa trong hợp đồng mà không làm là 违约.",
+        "examples":  [
+                         {
+                             "hanzi":  "违约要赔偿。",
+                             "pinyin":  "wéi yuē yào péi cháng.",
+                             "vi":  "Vi phạm hợp đồng thì phải bồi thường.",
+                             "audio":  "audio/teacher-081186b8238b.mp3"
+                         },
+                         {
+                             "hanzi":  "我们不能违约。",
+                             "pinyin":  "wǒ men bù néng wéi yuē.",
+                             "vi":  "Chúng ta không được vi phạm hợp đồng.",
+                             "audio":  "audio/teacher-754827f4059c.mp3"
+                         }
+                     ],
+        "literalVi":  "Chữ 违 có bộ 辶 — đi ngược lại lời hứa.",
+        "usageNoteVi":  "Vi phạm hợp đồng thường phải bồi thường.",
+        "partOfSpeech":  "Động từ",
+        "audio":  "audio/teacher-148c3c57db49.mp3"
+    },
+    {
+        "id":  "w-bc-t14-5",
+        "hanzi":  "盖章",
+        "pinyin":  "gài zhāng",
+        "meaningVi":  "đóng dấu",
+        "radical":  "立",
+        "level":  3,
+        "frequency":  1400,
+        "mnemonic":  "Ở công ty, chữ ký chưa đủ — phải 盖章 mới chính thức.",
+        "examples":  [
+                         {
+                             "hanzi":  "请在这里盖章。",
+                             "pinyin":  "qǐng zài zhè lǐ gài zhāng.",
+                             "vi":  "Xin hãy đóng dấu ở đây.",
+                             "audio":  "audio/teacher-c8ede8993e5e.mp3"
+                         },
+                         {
+                             "hanzi":  "经理盖章了。",
+                             "pinyin":  "jīng lǐ gài zhāng le.",
+                             "vi":  "Quản lý đã đóng dấu.",
+                             "audio":  "audio/teacher-4eed25efbd36.mp3"
+                         }
+                     ],
+        "literalVi":  "Chữ 章 có bộ 立 — con dấu của công ty, của cơ quan.",
+        "usageNoteVi":  "Đóng dấu công ty là bước cuối khi ký hợp đồng.",
+        "partOfSpeech":  "Động từ",
+        "audio":  "audio/teacher-ca0a7bd3c610.mp3"
+    },
+    {
+        "id":  "w-bc-t15-1",
+        "hanzi":  "推广",
+        "pinyin":  "tuī guǎng",
+        "meaningVi":  "quảng bá, đẩy mạnh tiêu thụ",
+        "radical":  "扌",
+        "level":  3,
+        "frequency":  900,
+        "mnemonic":  "推 là đẩy ra xa, 广 là rộng — đưa sản phẩm ra cho nhiều người biết.",
+        "examples":  [
+                         {
+                             "hanzi":  "我们要推广新产品。",
+                             "pinyin":  "wǒ men yào tuī guǎng xīn chǎn pǐn.",
+                             "vi":  "Chúng ta phải quảng bá sản phẩm mới.",
+                             "audio":  "audio/teacher-43a20327c801.mp3"
+                         },
+                         {
+                             "hanzi":  "推广以后，销售很好。",
+                             "pinyin":  "tuī guǎng yǐ hòu, xiāo shòu hěn hǎo.",
+                             "vi":  "Sau khi quảng bá, doanh số bán rất tốt.",
+                             "audio":  "audio/teacher-90f63b76574e.mp3"
+                         }
+                     ],
+        "literalVi":  "Chữ 推 có bộ thủ (扌) — dùng tay đẩy.",
+        "usageNoteVi":  "Đi với sản phẩm, thương hiệu mới: quảng bá để nhiều người biết.",
+        "partOfSpeech":  "Động từ",
+        "audio":  "audio/teacher-320637ee8867.mp3"
+    },
+    {
+        "id":  "w-bc-t15-2",
+        "hanzi":  "渠道",
+        "pinyin":  "qú dào",
+        "meaningVi":  "kênh (phân phối, bán hàng)",
+        "radical":  "氵",
+        "level":  3,
+        "frequency":  1100,
+        "mnemonic":  "Sản phẩm tới tay khách qua đường nào — đường đó là 渠道.",
+        "examples":  [
+                         {
+                             "hanzi":  "这个渠道很好。",
+                             "pinyin":  "zhè gè qú dào hěn hǎo.",
+                             "vi":  "Kênh này rất tốt.",
+                             "audio":  "audio/teacher-4823c61648ea.mp3"
+                         },
+                         {
+                             "hanzi":  "我们有两个渠道。",
+                             "pinyin":  "wǒ men yǒu liǎng gè qú dào.",
+                             "vi":  "Chúng ta có hai kênh.",
+                             "audio":  "audio/teacher-d5ffe479fc1b.mp3"
+                         }
+                     ],
+        "literalVi":  "Hai chữ đều có nghĩa đường đi của nước — kênh dẫn hàng.",
+        "usageNoteVi":  "Có kênh ở cửa hàng và kênh trên mạng.",
+        "partOfSpeech":  "Danh từ",
+        "audio":  "audio/teacher-2b70e50506f6.mp3"
+    },
+    {
+        "id":  "w-bc-t15-3",
+        "hanzi":  "消费者",
+        "pinyin":  "xiāo fèi zhě",
+        "meaningVi":  "người tiêu dùng",
+        "radical":  "氵",
+        "level":  3,
+        "frequency":  1000,
+        "mnemonic":  "Người mua về để dùng là 消费者 — khác với người mua đi bán lại.",
+        "examples":  [
+                         {
+                             "hanzi":  "消费者喜欢这个产品。",
+                             "pinyin":  "xiāo fèi zhě xǐ huan zhè gè chǎn pǐn.",
+                             "vi":  "Người tiêu dùng thích sản phẩm này.",
+                             "audio":  "audio/teacher-3713c45f1c62.mp3"
+                         },
+                         {
+                             "hanzi":  "消费者很满意。",
+                             "pinyin":  "xiāo fèi zhě hěn mǎn yì.",
+                             "vi":  "Người tiêu dùng rất hài lòng.",
+                             "audio":  "audio/teacher-f587d4c8a592.mp3"
+                         }
+                     ],
+        "literalVi":  "Chữ 消 có bộ 氵 (nước) — tiêu dùng như nước chảy đi.",
+        "usageNoteVi":  "Từ trang trọng, hay dùng trong văn bản và tin tức kinh doanh.",
+        "partOfSpeech":  "Danh từ",
+        "audio":  "audio/teacher-a235f439e84e.mp3"
+    },
+    {
+        "id":  "w-bc-t15-4",
+        "hanzi":  "促销",
+        "pinyin":  "cù xiāo",
+        "meaningVi":  "khuyến mãi",
+        "radical":  "亻",
+        "level":  3,
+        "frequency":  1000,
+        "mnemonic":  "Giảm giá, tặng quà để bán nhanh hơn là 促销.",
+        "examples":  [
+                         {
+                             "hanzi":  "今天有促销。",
+                             "pinyin":  "jīn tiān yǒu cù xiāo.",
+                             "vi":  "Hôm nay có khuyến mãi.",
+                             "audio":  "audio/teacher-966954ce4917.mp3"
+                         },
+                         {
+                             "hanzi":  "促销的时候，产品很便宜。",
+                             "pinyin":  "cù xiāo de shí hou, chǎn pǐn hěn pián yi.",
+                             "vi":  "Khi khuyến mãi, sản phẩm rất rẻ.",
+                             "audio":  "audio/teacher-cefc50c5683c.mp3"
+                         }
+                     ],
+        "literalVi":  "Chữ 促 có bộ 亻 (người) — thúc người ta mua ngay.",
+        "usageNoteVi":  "Hay gặp ở cửa hàng và trên mạng vào dịp lễ.",
+        "partOfSpeech":  "Danh từ",
+        "audio":  "audio/teacher-9de09a8fe062.mp3"
+    },
+    {
+        "id":  "w-bc-t15-5",
+        "hanzi":  "口碑",
+        "pinyin":  "kǒu bēi",
+        "meaningVi":  "tiếng tăm truyền miệng, uy tín",
+        "radical":  "口",
+        "level":  3,
+        "frequency":  1300,
+        "mnemonic":  "Khách khen nhau miệng truyền miệng — đó là 口碑, quý hơn mọi quảng cáo.",
+        "examples":  [
+                         {
+                             "hanzi":  "产品的口碑很好。",
+                             "pinyin":  "chǎn pǐn de kǒu bēi hěn hǎo.",
+                             "vi":  "Tiếng tăm của sản phẩm rất tốt.",
+                             "audio":  "audio/teacher-0dccdca61d4e.mp3"
+                         },
+                         {
+                             "hanzi":  "口碑好，客户就多。",
+                             "pinyin":  "kǒu bēi hǎo, kè hù jiù duō.",
+                             "vi":  "Tiếng tăm tốt thì khách hàng sẽ nhiều.",
+                             "audio":  "audio/teacher-db5a918fdbcf.mp3"
+                         }
+                     ],
+        "literalVi":  "Chữ 口 là cái miệng — tiếng tốt đi từ miệng người này sang người khác.",
+        "usageNoteVi":  "Danh tiếng tốt thì khách tự tìm tới.",
+        "partOfSpeech":  "Danh từ",
+        "audio":  "audio/teacher-2d50f2950729.mp3"
+    },
+    {
+        "id":  "w-bc-t16-1",
+        "hanzi":  "主播",
+        "pinyin":  "zhǔ bō",
+        "meaningVi":  "người dẫn chương trình livestream",
+        "radical":  "丶",
+        "level":  3,
+        "frequency":  900,
+        "mnemonic":  "Người ngồi trước điện thoại giới thiệu hàng trực tiếp là 主播.",
+        "examples":  [
+                         {
+                             "hanzi":  "今天Yubao做主播。",
+                             "pinyin":  "jīn tiān Yubao zuò zhǔ bō.",
+                             "vi":  "Hôm nay Yubao làm người dẫn livestream.",
+                             "audio":  "audio/teacher-817edecda470.mp3"
+                         },
+                         {
+                             "hanzi":  "主播介绍产品。",
+                             "pinyin":  "zhǔ bō jiè shào chǎn pǐn.",
+                             "vi":  "Người dẫn livestream giới thiệu sản phẩm.",
+                             "audio":  "audio/teacher-f119a24e8518.mp3"
+                         }
+                     ],
+        "literalVi":  "Chữ 主 là chính, chủ — người chủ trì buổi phát.",
+        "usageNoteVi":  "Nghề rất phổ biến trong bán hàng trực tuyến.",
+        "partOfSpeech":  "Danh từ",
+        "audio":  "audio/teacher-f591b39dae24.mp3"
+    },
+    {
+        "id":  "w-bc-t16-2",
+        "hanzi":  "下单",
+        "pinyin":  "xià dān",
+        "meaningVi":  "đặt hàng (trực tuyến)",
+        "radical":  "一",
+        "level":  3,
+        "frequency":  800,
+        "mnemonic":  "Bấm nút mua trên mạng là 下单 — đặt đơn xuống hệ thống.",
+        "examples":  [
+                         {
+                             "hanzi":  "请马上下单。",
+                             "pinyin":  "qǐng mǎ shàng xià dān.",
+                             "vi":  "Xin hãy đặt hàng ngay.",
+                             "audio":  "audio/teacher-4f94932ca66c.mp3"
+                         },
+                         {
+                             "hanzi":  "消费者下单了。",
+                             "pinyin":  "xiāo fèi zhě xià dān le.",
+                             "vi":  "Người tiêu dùng đã đặt hàng.",
+                             "audio":  "audio/teacher-3fa6e2a77869.mp3"
+                         }
+                     ],
+        "literalVi":  "Chữ 单 cũng nằm trong từ đơn hàng — đặt hàng là gửi đơn đi.",
+        "usageNoteVi":  "Hay nói: mau đặt hàng, đã đặt hàng rồi.",
+        "partOfSpeech":  "Động từ",
+        "audio":  "audio/teacher-3e67190c680f.mp3"
+    },
+    {
+        "id":  "w-bc-t16-3",
+        "hanzi":  "链接",
+        "pinyin":  "liàn jiē",
+        "meaningVi":  "đường liên kết, link",
+        "radical":  "钅",
+        "level":  3,
+        "frequency":  900,
+        "mnemonic":  "Muốn mua thì bấm vào 链接 — đường dẫn tới trang sản phẩm.",
+        "examples":  [
+                         {
+                             "hanzi":  "链接在手机上。",
+                             "pinyin":  "liàn jiē zài shǒu jī shàng.",
+                             "vi":  "Đường link ở trên điện thoại.",
+                             "audio":  "audio/teacher-26f96a993684.mp3"
+                         },
+                         {
+                             "hanzi":  "请看链接。",
+                             "pinyin":  "qǐng kàn liàn jiē.",
+                             "vi":  "Xin hãy xem đường link.",
+                             "audio":  "audio/teacher-5f6df608aef6.mp3"
+                         }
+                     ],
+        "literalVi":  "Chữ 链 có bộ 钅 (kim loại) — như sợi xích nối hai đầu.",
+        "usageNoteVi":  "Trong buổi livestream, link thường nằm ngay trên điện thoại.",
+        "partOfSpeech":  "Danh từ",
+        "audio":  "audio/teacher-d0ada1d10c1d.mp3"
+    },
+    {
+        "id":  "w-bc-t16-4",
+        "hanzi":  "销量",
+        "pinyin":  "xiāo liàng",
+        "meaningVi":  "doanh số bán ra, lượng bán",
+        "radical":  "钅",
+        "level":  3,
+        "frequency":  1100,
+        "mnemonic":  "Bán được bao nhiêu trong một ngày — con số đó là 销量.",
+        "examples":  [
+                         {
+                             "hanzi":  "今天的销量很好。",
+                             "pinyin":  "jīn tiān de xiāo liàng hěn hǎo.",
+                             "vi":  "Doanh số hôm nay rất tốt.",
+                             "audio":  "audio/teacher-a101aa303680.mp3"
+                         },
+                         {
+                             "hanzi":  "销量多，经理很高兴。",
+                             "pinyin":  "xiāo liàng duō, jīng lǐ hěn gāo xìng.",
+                             "vi":  "Doanh số nhiều, quản lý rất vui.",
+                             "audio":  "audio/teacher-42da5d2d739b.mp3"
+                         }
+                     ],
+        "literalVi":  "Chữ 销 có bộ 钅 — bán hàng thu tiền về.",
+        "usageNoteVi":  "Doanh số tốt là tin vui nhất của đội bán hàng.",
+        "partOfSpeech":  "Danh từ",
+        "audio":  "audio/teacher-225eae00b486.mp3"
+    },
+    {
+        "id":  "w-bc-t16-5",
+        "hanzi":  "秒杀",
+        "pinyin":  "miǎo shā",
+        "meaningVi":  "săn sale chớp nhoáng (giá sốc trong vài giây)",
+        "radical":  "禾",
+        "level":  3,
+        "frequency":  1500,
+        "mnemonic":  "秒 là giây — hàng giá sốc hết trong vài giây là 秒杀.",
+        "examples":  [
+                         {
+                             "hanzi":  "晚上有秒杀。",
+                             "pinyin":  "wǎn shang yǒu miǎo shā.",
+                             "vi":  "Buổi tối có chương trình săn sale chớp nhoáng.",
+                             "audio":  "audio/teacher-3e9811b5263d.mp3"
+                         },
+                         {
+                             "hanzi":  "秒杀开始了，快下单！",
+                             "pinyin":  "miǎo shā kāi shǐ le, kuài xià dān!",
+                             "vi":  "Chương trình săn sale bắt đầu rồi, mau đặt hàng!",
+                             "audio":  "audio/teacher-87f973a0c4a5.mp3"
+                         }
+                     ],
+        "literalVi":  "Chữ 秒 có bộ 禾 — đơn vị thời gian nhỏ nhất trong buổi bán hàng.",
+        "usageNoteVi":  "Chỉ diễn ra trong thời gian rất ngắn, phải đặt hàng thật nhanh.",
+        "partOfSpeech":  "Danh từ",
+        "audio":  "audio/teacher-8647827b6497.mp3"
+    }
 ]

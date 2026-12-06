@@ -5419,13 +5419,13 @@
         "pos":  "v",
         "meaningVi":  "trì hoãn chần chừ",
         "example":  {
-                        "target":  "Start with two minutes so you stop procrastinating.",
-                        "vi":  "Bắt đầu chỉ 2 phút để phá vỡ sự trì hoãn."
+                        "target":  "Do not procrastinate when you have a deadline.",
+                        "vi":  "Đừng trì hoãn khi bạn đã có hạn chót."
                     },
         "examples":  [
                          {
-                             "target":  "Start with two minutes so you stop procrastinating.",
-                             "vi":  "Bắt đầu chỉ 2 phút để phá vỡ sự trì hoãn."
+                             "target":  "Do not procrastinate when you have a deadline.",
+                             "vi":  "Đừng trì hoãn khi bạn đã có hạn chót."
                          },
                          {
                              "target":  "We try to procrastinate well every single day.",

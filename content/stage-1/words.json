@@ -4779,10 +4779,9 @@
         "mnemonic":  "Gắn với bộ 身, ghi nhớ cụm 「身上」 (shēn shang) = trên người, mang theo.",
         "examples":  [
                          {
-                             "hanzi":  "我也想要和你身上那件同样的外套。",
-                             "pinyin":  "wǒ yě xiǎng yào hé nǐ shēn shàng nà jiàn tóng yàng de wài tào.",
-                             "vi":  "Mình cũng muốn một chiếc áo khoác giống cái bạn đang mặc.",
-                             "audio":  "audio/teacher-243e11f196ae.mp3"
+                             "hanzi":  "他身上有十块钱。",
+                             "pinyin":  "tā shēn shang yǒu shí kuài qián.",
+                             "vi":  "Trên người anh ấy có mười tệ."
                          }
                      ],
         "audio":  "audio/teacher-b14ecba118cb.mp3",
@@ -4998,9 +4997,9 @@
         "mnemonic":  "Gắn với bộ 儿, ghi nhớ cụm 「先生」 (xiān sheng) = thầy giáo, tiên sinh, ông.",
         "examples":  [
                          {
-                             "hanzi":  "这是我的好朋友。",
-                             "pinyin":  "zhè shì wǒ de hǎo péng you.",
-                             "vi":  "Đây là bạn tốt của tôi."
+                             "hanzi":  "这是王先生，我的老师。",
+                             "pinyin":  "zhè shì Wáng xiān sheng, wǒ de lǎo shī.",
+                             "vi":  "Đây là ông Vương, thầy giáo của tôi."
                          }
                      ],
         "audio":  "audio/teacher-f06807adf688.mp3",
@@ -5671,10 +5670,9 @@
         "mnemonic":  "Gắn với bộ 厶, ghi nhớ cụm 「去年」 (qù nián) = năm ngoái.",
         "examples":  [
                          {
-                             "hanzi":  "今年我系的学生人数是去年的三倍。",
-                             "pinyin":  "jīn nián wǒ xì de xué shēng rén shù shì qù nián de sān bèi.",
-                             "vi":  "Số học sinh khoa chúng tôi năm nay nhiều gấp 3 năm ngoái.",
-                             "audio":  "audio/teacher-8e048af96e8a.mp3"
+                             "hanzi":  "去年我在北京学中文。",
+                             "pinyin":  "qù nián wǒ zài Běi jīng xué Zhōng wén.",
+                             "vi":  "Năm ngoái tôi học tiếng Trung ở Bắc Kinh."
                          }
                      ],
         "audio":  "audio/teacher-62f3b8831b88.mp3",
@@ -5691,10 +5689,9 @@
         "mnemonic":  "Gắn với bộ mộc (cây gỗ), ghi nhớ cụm 「来到」 (lái dào) = đến, đi đến.",
         "examples":  [
                          {
-                             "hanzi":  "三年前我来到东京并一直住在这儿。",
-                             "pinyin":  "sān nián qián wǒ lái dào dōng jīng bìng yì zhí zhù zài zhè ér.",
-                             "vi":  "Ba năm trước mình đến Tokyo và ở đây từ đó đến nay.",
-                             "audio":  "audio/teacher-94261794c7a6.mp3"
+                             "hanzi":  "欢迎你来到我们学校！",
+                             "pinyin":  "huān yíng nǐ lái dào wǒ men xué xiào!",
+                             "vi":  "Chào mừng bạn đến trường của chúng tôi!"
                          }
                      ],
         "audio":  "audio/teacher-87e7a6135835.mp3",
@@ -6487,10 +6484,9 @@
         "mnemonic":  "Gắn với bộ ngôn (lời nói), ghi nhớ cụm 「记住」 (jì zhu) = ghi nhớ, nhớ kỹ.",
         "examples":  [
                          {
-                             "hanzi":  "我发现有明确定义的词最容易记住。",
-                             "pinyin":  "wǒ fā xiàn yǒu míng què dìng yì de cí zuì róng yì jì zhù.",
-                             "vi":  "Mình thấy những từ có định nghĩa rõ ràng là dễ nhớ nhất.",
-                             "audio":  "audio/teacher-1a6ce279868c.mp3"
+                             "hanzi":  "请记住他的名字！",
+                             "pinyin":  "qǐng jì zhù tā de míng zi!",
+                             "vi":  "Hãy nhớ kỹ tên của anh ấy!"
                          }
                      ],
         "audio":  "audio/teacher-86219ef9e70f.mp3",

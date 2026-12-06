@@ -706,16 +706,16 @@
                       "phonetic":  "kotoba",
                       "meaningVi":  "từ ngữ / ngôn từ",
                       "example":  {
-                                      "target":  "新しい言葉を覚えました。",
-                                      "reading":  "あたらしいことばをおぼえました。",
-                                      "vi":  "Tôi đã nhớ thêm từ mới."
+                                      "target":  "やさしい日本語の言葉を使います。",
+                                      "reading":  "やさしいにほんごのことばをつかいます。",
+                                      "vi":  "Tôi dùng những từ tiếng Nhật dễ hiểu."
                                   },
                       "hanViet":  "Ngôn Diệp",
                       "examples":  [
                                        {
-                                           "target":  "新しい言葉を覚えました。",
-                                           "reading":  "あたらしいことばをおぼえました。",
-                                           "vi":  "Tôi đã nhớ thêm từ mới."
+                                           "target":  "やさしい日本語の言葉を使います。",
+                                           "reading":  "やさしいにほんごのことばをつかいます。",
+                                           "vi":  "Tôi dùng những từ tiếng Nhật dễ hiểu."
                                        },
                                        {
                                            "target":  "会話で「言葉」をよく使います。",
@@ -6651,15 +6651,15 @@
                       "phonetic":  "yobikata",
                       "meaningVi":  "cách gọi tên/xưng hô",
                       "example":  {
-                                      "target":  "自然な呼び方を覚えました。",
-                                      "reading":  "しぜんなよびかたをおぼえました。",
-                                      "vi":  "Tôi đã nhớ cách xưng hô tự nhiên."
+                                      "target":  "日本での呼び方を教えてください。",
+                                      "reading":  "にほんでのよびかたをおしえてください。",
+                                      "vi":  "Hãy chỉ cho tôi cách xưng hô ở Nhật với."
                                   },
                       "examples":  [
                                        {
-                                           "target":  "自然な呼び方を覚えました。",
-                                           "reading":  "しぜんなよびかたをおぼえました。",
-                                           "vi":  "Tôi đã nhớ cách xưng hô tự nhiên."
+                                           "target":  "日本での呼び方を教えてください。",
+                                           "reading":  "にほんでのよびかたをおしえてください。",
+                                           "vi":  "Hãy chỉ cho tôi cách xưng hô ở Nhật với."
                                        },
                                        {
                                            "target":  "会話で「呼び方」をよく使います。",

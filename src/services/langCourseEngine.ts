@@ -761,8 +761,13 @@ export function buildLangLessonSession(params: {
     });
   }
 
+  const isNaturalExTarget = (t?: string) =>
+    Boolean(t && !/Understanding "|You will often hear "|helps you communicate naturally/.test(t));
+
   // 5: Nghe cả câu -> Xếp thẻ — bỏ qua ở 2 bài đầu của người mới hoàn toàn (tránh quá tải khi mới quen từ)
-  const ltWord = isGentleBeginner ? undefined : (chosen[1] ?? chosen[0]);
+  const ltWord = isGentleBeginner
+    ? undefined
+    : (chosen.find((w) => isNaturalExTarget(w.example?.target)) ?? chosen[1] ?? chosen[0]);
   const ltEx = ltWord ? pickExampleForWord(ltWord, seed + 5) : undefined;
   if (ltWord && ltEx?.target) {
     const tiles = splitLangTargetTiles(lang, ltEx.target, pool);
@@ -807,7 +812,9 @@ export function buildLangLessonSession(params: {
   }
 
   // 7: Dịch Ngoại ngữ -> Việt — bỏ qua ở 3 bài đầu người mới tinh để 100% bài học xoay quanh đúng 4 từ lõi
-  const wToVi = isGentleBeginner ? undefined : (chosen.find((w) => w.example?.target) ?? chosen[0]);
+  const wToVi = isGentleBeginner
+    ? undefined
+    : (chosen.find((w) => isNaturalExTarget(w.example?.target)) ?? chosen.find((w) => w.example?.target) ?? chosen[0]);
   if (wToVi) {
     const exViObj = pickExampleForWord(wToVi, seed + 19);
     const viToks = splitViTiles(exViObj.vi);
@@ -833,7 +840,9 @@ export function buildLangLessonSession(params: {
   }
 
   // 8: Dịch Việt -> Ngoại ngữ — bỏ qua ở 2 bài đầu của người mới hoàn toàn (Duolingo chỉ mở sau khi quen từ)
-  const wToTarget = isGentleBeginner ? undefined : (chosen[3] ?? chosen[1] ?? chosen[0]);
+  const wToTarget = isGentleBeginner
+    ? undefined
+    : ([...chosen].reverse().find((w) => isNaturalExTarget(w.example?.target)) ?? chosen[3] ?? chosen[1] ?? chosen[0]);
   if (wToTarget) {
     const exTgtObj = pickExampleForWord(wToTarget, seed + 29);
     const targetToks = splitLangTargetTiles(lang, exTgtObj.target, pool);
@@ -856,7 +865,10 @@ export function buildLangLessonSession(params: {
   }
 
   // 9: Nói to chấm điểm — người mới tinh chỉ đọc 1 từ đơn/cụm ngắn vừa học, không ép đọc cả câu dài!
-  const spW = chosen[chosen.length - 1] ?? chosen[0];
+  const spW =
+    isGentleBeginner
+      ? (chosen[chosen.length - 1] ?? chosen[0])
+      : ([...chosen].reverse().find((w) => isNaturalExTarget(w.example?.target)) ?? chosen[chosen.length - 1] ?? chosen[0]);
   if (spW) {
     const speakTarget = isGentleBeginner ? spW.text : spW.example.target;
     const speakReading = isGentleBeginner ? spW.reading : spW.example.reading;

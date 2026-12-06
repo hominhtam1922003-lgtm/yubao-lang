@@ -1107,13 +1107,13 @@
         "pos":  "v",
         "meaningVi":  "bắt tay",
         "example":  {
-                        "target":  "They shook hands politely at the meeting.",
-                        "vi":  "Họ bắt tay nhau lịch sự tại cuộc họp."
+                        "target":  "Please shake hands to greet our guest.",
+                        "vi":  "Vui lòng bắt tay để chào đón khách của chúng ta."
                     },
         "examples":  [
                          {
-                             "target":  "They shook hands politely at the meeting.",
-                             "vi":  "Họ bắt tay nhau lịch sự tại cuộc họp."
+                             "target":  "Please shake hands to greet our guest.",
+                             "vi":  "Vui lòng bắt tay để chào đón khách của chúng ta."
                          },
                          {
                              "target":  "We try to shake hands well every single day.",

@@ -4781,13 +4781,13 @@
         "pos":  "n",
         "meaningVi":  "sự nhã nhặn lịch thiệp",
         "example":  {
-                        "target":  "Small courtesies make teamwork enjoyable.",
-                        "vi":  "Những cử chỉ nhã nhặn giúp làm việc nhóm vui hơn."
+                        "target":  "Showing courtesy builds respect at work.",
+                        "vi":  "Thể hiện sự lịch thiệp giúp xây dựng sự tôn trọng trong công việc."
                     },
         "examples":  [
                          {
-                             "target":  "Small courtesies make teamwork enjoyable.",
-                             "vi":  "Những cử chỉ nhã nhặn giúp làm việc nhóm vui hơn."
+                             "target":  "Showing courtesy builds respect at work.",
+                             "vi":  "Thể hiện sự lịch thiệp giúp xây dựng sự tôn trọng trong công việc."
                          },
                          {
                              "target":  "You will often hear \"courtesy\" in natural conversation.",
@@ -5177,13 +5177,13 @@
         "pos":  "v",
         "meaningVi":  "vượt qua chinh phục",
         "example":  {
-                        "target":  "She overcame her fear of speaking aloud.",
-                        "vi":  "Cô ấy đã vượt qua nỗi ngại nói to tiếng Anh."
+                        "target":  "Good teamwork helps us overcome difficult bugs.",
+                        "vi":  "Làm việc nhóm tốt giúp chúng ta vượt qua các lỗi khó."
                     },
         "examples":  [
                          {
-                             "target":  "She overcame her fear of speaking aloud.",
-                             "vi":  "Cô ấy đã vượt qua nỗi ngại nói to tiếng Anh."
+                             "target":  "Good teamwork helps us overcome difficult bugs.",
+                             "vi":  "Làm việc nhóm tốt giúp chúng ta vượt qua các lỗi khó."
                          },
                          {
                              "target":  "We try to overcome well every single day.",

@@ -1177,28 +1177,54 @@ export function buildPlacementTestSession(
           stageLevel: stageNum,
         });
       } else {
-        const ex = w.examples[0];
-        const blanked = ex.hanzi.includes(w.hanzi) ? ex.hanzi.replace(w.hanzi, '＿＿') : `${ex.hanzi} (chọn từ "${w.meaningVi}")`;
-        out.push({
-          id: `place-s${stageNum}-cl-${w.id}`,
-          kind: 'cloze-blank',
-          badge: `🧭 Xếp cấp · Ngữ cảnh ${stageTitle}`,
-          promptVi: 'Chọn từ thích hợp điền vào câu:',
-          hanzi: blanked,
-          pinyin: stageNum <= 2 ? blankTargetInPinyin(ex.pinyin, w.pinyin) : undefined,
-          sentenceHanzi: ex.hanzi,
-          sentenceVi: ex.vi,
-          audio: ex.audio,
-          options: shuffleWithSeed([w, ...others], seed + stageNum * 29).map((x) => ({
-            label: x.hanzi,
-            sub: x.pinyin,
-            value: x.hanzi,
-          })),
-          answer: w.hanzi,
-          explainVi: `${ex.hanzi} (${ex.pinyin}) — ${ex.vi}`,
-          hidePinyinBeforeAnswer: stageNum >= 2,
-          stageLevel: stageNum,
-        });
+        const clozeWord =
+          w.examples?.[0]?.hanzi.includes(w.hanzi)
+            ? w
+            : words.find((cand) => cand.examples?.[0]?.hanzi.includes(cand.hanzi) && !sample.some((s) => s.id === cand.id)) ?? w;
+        const ex = clozeWord.examples[0];
+        if (ex?.hanzi.includes(clozeWord.hanzi)) {
+          const clozeDist = pickSmartDistractors(clozeWord, words, words, 3, seed + stageNum * 13 + j * 7, false);
+          const blanked = ex.hanzi.replace(clozeWord.hanzi, '＿＿');
+          out.push({
+            id: `place-s${stageNum}-cl-${clozeWord.id}`,
+            kind: 'cloze-blank',
+            badge: `🧭 Xếp cấp · Ngữ cảnh ${stageTitle}`,
+            promptVi: 'Chọn từ thích hợp điền vào câu:',
+            hanzi: blanked,
+            pinyin: stageNum <= 2 ? blankTargetInPinyin(ex.pinyin, clozeWord.pinyin) : undefined,
+            sentenceHanzi: ex.hanzi,
+            sentenceVi: ex.vi,
+            audio: ex.audio,
+            options: shuffleWithSeed([clozeWord, ...clozeDist], seed + stageNum * 29).map((x) => ({
+              label: x.hanzi,
+              sub: x.pinyin,
+              value: x.hanzi,
+            })),
+            answer: clozeWord.hanzi,
+            explainVi: `${ex.hanzi} (${ex.pinyin}) — ${ex.vi}`,
+            hidePinyinBeforeAnswer: stageNum >= 2,
+            stageLevel: stageNum,
+          });
+        } else {
+          out.push({
+            id: `place-s${stageNum}-m2-${w.id}`,
+            kind: 'listen-meaning',
+            badge: `🧭 Xếp cấp · ${stageTitle}`,
+            promptVi: 'Chọn nghĩa tiếng Việt đúng của từ sau:',
+            hanzi: w.hanzi,
+            pinyin: w.pinyin,
+            meaningVi: w.meaningVi,
+            audio: w.audio,
+            options: shuffleWithSeed([w, ...others], seed + stageNum * 29).map((x) => ({
+              label: x.meaningVi,
+              value: x.id,
+            })),
+            answer: w.id,
+            explainVi: `${w.hanzi} (${w.pinyin}) = ${w.meaningVi}`,
+            hidePinyinBeforeAnswer: stageNum >= 2,
+            stageLevel: stageNum,
+          });
+        }
       }
     });
   });
