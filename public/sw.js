@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yubao-lang-v8';
+const CACHE_NAME = 'yubao-lang-v9';
 const AUDIO_CACHE = 'yubao-lang-audio-v1';
 
 self.addEventListener('install', () => {

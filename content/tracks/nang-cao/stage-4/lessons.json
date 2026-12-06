@@ -20,7 +20,7 @@
       "examples": [
         {
           "hanzi": "我将来想做老师。",
-          "pinyin": "wǒ jiāng lái xiǎng chéng wéi lǎo shī.",
+          "pinyin": "wǒ jiāng lái xiǎng zuò lǎo shī.",
           "vi": "Sau này mình muốn trở thành giáo viên.",
           "audio": "audio/teacher-ab37db98c85c.mp3"
         },
@@ -149,14 +149,14 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我将来想做老师，教中文。",
-        "pinyin": "wǒ jiāng lái xiǎng chéng wéi lǎo shī, jiào Zhōng wén.",
+        "pinyin": "wǒ jiāng lái xiǎng zuò lǎo shī, jiào Zhōng wén.",
         "vi": "Sau này mình muốn trở thành giáo viên, dạy tiếng Trung.",
         "mode": "choice",
         "goalLabel": "Nói ước mơ nghề nghiệp",
         "choices": [
           {
             "hanzi": "我将来想做老师，教中文。",
-            "pinyin": "wǒ jiāng lái xiǎng chéng wéi lǎo shī, jiào Zhōng wén.",
+            "pinyin": "wǒ jiāng lái xiǎng zuò lǎo shī, jiào Zhōng wén.",
             "vi": "Sau này mình muốn trở thành giáo viên, dạy tiếng Trung.",
             "correct": true
           },
@@ -370,7 +370,7 @@
         "kind": "sentence-tiles",
         "promptVi": "Ghép các thẻ thành câu đúng:",
         "hanziPrompt": "我将来想做老师，教中文。",
-        "pinyinPrompt": "wǒ jiāng lái xiǎng chéng wéi lǎo shī, jiào Zhōng wén.",
+        "pinyinPrompt": "wǒ jiāng lái xiǎng zuò lǎo shī, jiào Zhōng wén.",
         "tiles": [
           "我将来想",
           "做老师教中文"
@@ -381,13 +381,13 @@
     "roleplay": [
       {
         "npcHanzi": "你将来想做什么？",
-        "npcPinyin": "nǐ jiāng lái xiǎng chéng wéi shén me?",
+        "npcPinyin": "nǐ jiāng lái xiǎng zuò shén me?",
         "npcVi": "Sau này bạn muốn trở thành gì?",
         "promptVi": "Nói ước mơ của bạn:",
         "options": [
           {
             "hanzi": "我将来想做老师。",
-            "pinyin": "wǒ jiāng lái xiǎng chéng wéi lǎo shī.",
+            "pinyin": "wǒ jiāng lái xiǎng zuò lǎo shī.",
             "vi": "Mình muốn trở thành giáo viên.",
             "correct": true
           },
@@ -509,7 +509,7 @@
         "id": "lt-nc-t25-2",
         "speaker": "Yubao",
         "hanzi": "我将来想做老师，教中文。",
-        "pinyin": "wǒ jiāng lái xiǎng chéng wéi lǎo shī, jiào Zhōng wén.",
+        "pinyin": "wǒ jiāng lái xiǎng zuò lǎo shī, jiào Zhōng wén.",
         "vi": "Sau này mình muốn trở thành giáo viên, dạy tiếng Trung.",
         "voiceRole": "male",
         "audio": "audio/male-52017f716ea9.mp3",

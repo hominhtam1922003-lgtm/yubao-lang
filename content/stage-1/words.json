@@ -489,7 +489,7 @@
                          }
                      ],
         "audio":  "audio/teacher-a8677e6d6fb5.mp3",
-        "literalVi":  "Mặt trời (日) ngay thẳng (正) = chân lý, là",
+        "literalVi":  "là, đúng vậy (động từ phán đoán)",
         "usageNoteVi":  "Phủ định của 是 là 不是 (bú shì). Không dùng 是 trước tính từ đơn (nói 我很好, không nói 我是好).",
         "partOfSpeech":  "Động từ",
         "topicId":  1
@@ -542,7 +542,7 @@
                          }
                      ],
         "audio":  "audio/teacher-af76467120dc.mp3",
-        "literalVi":  "没 (không có) + 关系 (vấn đề/liên hệ)",
+        "literalVi":  "没 (không có) + 关系 (quan hệ, liên quan — không sao đâu)",
         "usageNoteVi":  "Luôn đi cặp tự nhiên với 对不起: 对不起！— 没关系！",
         "partOfSpeech":  "Cụm giao tiếp",
         "topicId":  1
@@ -571,7 +571,7 @@
                          }
                      ],
         "audio":  "audio/teacher-ac26cfed72a0.mp3",
-        "literalVi":  "对 (đối diện) + 不起 (không xứng đáng)",
+        "literalVi":  "对 (đối diện) + 不起 (không nổi — áy náy, xin lỗi)",
         "usageNoteVi":  "Dùng khi bạn thực sự có lỗi (đến muộn, va phải ai). Chữ 不 ở giữa đọc nhẹ.",
         "partOfSpeech":  "Cụm giao tiếp",
         "topicId":  1
@@ -1117,7 +1117,7 @@
         "id":  "w-047",
         "hanzi":  "您",
         "pinyin":  "nín",
-        "meaningVi":  "ngài, bạn (kính ngữ)",
+        "meaningVi":  "ngài, ông/bà, anh/chị (kính ngữ)",
         "radical":  "心",
         "level":  1,
         "frequency":  357,
@@ -4755,7 +4755,7 @@
         "id":  "w-202",
         "hanzi":  "们",
         "pinyin":  "men",
-        "meaningVi":  "hậu tố chỉ số nhiều",
+        "meaningVi":  "hậu tố chỉ số nhiều (dùng cho người)",
         "radical":  "亻",
         "level":  1,
         "frequency":  457,

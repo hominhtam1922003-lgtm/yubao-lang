@@ -61,6 +61,7 @@ const VI_SYNONYM_RULES: [RegExp, string][] = [
   [/(?<!\p{L})(thưa thầy|thầy)(?!\p{L})/gu, 'thầy giáo'],
   [/(?<!\p{L})(thưa cô|cô)(?!\p{L})/gu, 'cô giáo'],
   [/(?<!\p{L})rất vui được gặp(?!\p{L})/gu, 'rất vui gặp'],
+  [/(?<!\p{L})xin lỗi cho(?: tôi)? hỏi(?!\p{L})/gu, 'xin lỗi'],
   [/(?<!\p{L})xin hỏi(?!\p{L})/gu, 'cho hỏi'],
   // Động từ & tính từ phổ biến
   [/(?<!\p{L})(quá|lắm)(?!\p{L})/gu, 'rất'],

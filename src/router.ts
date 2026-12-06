@@ -5,6 +5,26 @@ import { escapeHtml } from './utils/html';
 let currentCleanup: (() => void) | null = null;
 let navSeq = 0;
 
+async function safeDynamicImport<T>(loader: () => Promise<T>): Promise<T> {
+  try {
+    return await loader();
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    if (/Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk/i.test(msg)) {
+      try {
+        const key = 'yubao-chunk-reload-v1';
+        if (sessionStorage.getItem(key) !== '1') {
+          sessionStorage.setItem(key, '1');
+          window.location.reload();
+        }
+      } catch {
+        // ignore
+      }
+    }
+    throw err;
+  }
+}
+
 export function parseHashRoute(hash: string): { parts: string[]; query: URLSearchParams } {
   const raw = (hash || '#/').replace(/^#/, '');
   const qIdx = raw.indexOf('?');
@@ -46,7 +66,7 @@ export async function startRouter(root: HTMLElement): Promise<void> {
 
       if (parts.length === 0) {
         if (needsOnboarding) {
-          const { renderOnboardingScreen } = await import('./screens/OnboardingScreen');
+          const { renderOnboardingScreen } = await safeDynamicImport(() => import('./screens/OnboardingScreen'));
           if (seq !== navSeq) return;
           cleanup = await renderOnboardingScreen(root);
         } else if (curSettings.activeLang === 'en' || curSettings.activeLang === 'ja') {
@@ -65,7 +85,7 @@ export async function startRouter(root: HTMLElement): Promise<void> {
         if (seq !== navSeq) return;
         cleanup = await renderLeaderboardScreen(root);
       } else if (parts[0] === 'profile') {
-        const { renderProfileScreen } = await import('./screens/ProfileScreen');
+        const { renderProfileScreen } = await safeDynamicImport(() => import('./screens/ProfileScreen'));
         if (seq !== navSeq) return;
         cleanup = await renderProfileScreen(root);
       } else if (parts[0] === 'review') {
@@ -77,7 +97,7 @@ export async function startRouter(root: HTMLElement): Promise<void> {
         if (seq !== navSeq) return;
         cleanup = await renderAiTutorScreen(root, 'zh');
       } else if (parts[0] === 'mock-test') {
-        const { renderMockTestScreen } = await import('./screens/MockTestScreen');
+        const { renderMockTestScreen } = await safeDynamicImport(() => import('./screens/MockTestScreen'));
         if (seq !== navSeq) return;
         cleanup = await renderMockTestScreen(root, 'zh');
       } else if (parts[0] === 'en' || parts[0] === 'ja') {
@@ -117,7 +137,7 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           if (seq !== navSeq) return;
           cleanup = await renderAiTutorScreen(root, lang);
         } else if (sub === 'mock-test') {
-          const { renderMockTestScreen } = await import('./screens/MockTestScreen');
+          const { renderMockTestScreen } = await safeDynamicImport(() => import('./screens/MockTestScreen'));
           if (seq !== navSeq) return;
           cleanup = await renderMockTestScreen(root, lang);
         } else {
@@ -128,7 +148,7 @@ export async function startRouter(root: HTMLElement): Promise<void> {
       } else if (parts[0] === 'path') {
         // Chặn trình duyệt tự điền #/path từ lịch sử cũ bỏ qua màn hình chào & phễu 6 bước
         if (needsOnboarding) {
-          const { renderOnboardingScreen } = await import('./screens/OnboardingScreen');
+          const { renderOnboardingScreen } = await safeDynamicImport(() => import('./screens/OnboardingScreen'));
           if (seq !== navSeq) return;
           cleanup = await renderOnboardingScreen(root);
         } else {
@@ -159,12 +179,12 @@ export async function startRouter(root: HTMLElement): Promise<void> {
         cleanup = await renderPinyinLabScreen(root);
       } else if (parts[0] === 'stories') {
         if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }).catch(() => {});
-        const { renderStoriesScreen } = await import('./screens/StoriesScreen');
+        const { renderStoriesScreen } = await safeDynamicImport(() => import('./screens/StoriesScreen'));
         if (seq !== navSeq) return;
         cleanup = await renderStoriesScreen(root, parts[1] ? Number(parts[1]) || undefined : undefined);
       } else if (parts[0] === 'radio') {
         if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }).catch(() => {});
-        const { renderRadioScreen } = await import('./screens/RadioScreen');
+        const { renderRadioScreen } = await safeDynamicImport(() => import('./screens/RadioScreen'));
         if (seq !== navSeq) return;
         cleanup = await renderRadioScreen(root, parts[1] ? Number(parts[1]) || undefined : undefined);
       } else if (parts[0] === 'match-madness') {
@@ -195,5 +215,16 @@ export async function startRouter(root: HTMLElement): Promise<void> {
   };
 
   window.addEventListener('hashchange', navigate);
+  window.addEventListener('popstate', navigate);
+  document.addEventListener('click', (ev) => {
+    const target = ev.target as HTMLElement | null;
+    const anchor = target?.closest?.('a[href^="#/"]') as HTMLAnchorElement | null;
+    if (!anchor) return;
+    const href = anchor.getAttribute('href');
+    if (href && href === window.location.hash) {
+      ev.preventDefault();
+      void navigate();
+    }
+  });
   await navigate();
 }

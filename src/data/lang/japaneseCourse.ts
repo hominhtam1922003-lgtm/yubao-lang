@@ -65,7 +65,7 @@ const JAPANESE_UNITS: LangUnit[] = [
       ['こんばんは', 'こんばんは', 'konbanwa', 'chào buổi tối', 'こんばんは、いい天気ですね。', 'こんばんは、いいてんきですね。', 'Chào buổi tối, thời tiết đẹp quá nhỉ.'],
       ['はじめまして', 'はじめまして', 'hajimemashite', 'rất hân hạnh lần đầu gặp', 'はじめまして、わたしはミンです。', 'はじめまして、わたしはミンです。', 'Lần đầu gặp mặt, mình là Minh.'],
       ['ありがとう', 'ありがとう', 'arigatou', 'cảm ơn', 'ありがとうございます。', 'ありがとうございます。', 'Xin cảm ơn rất nhiều ạ.'],
-      ['すみません', 'すみません', 'sumimasen', 'xin lỗi / cho tôi hỏi', 'すみません、駅はどこですか。', 'すみません、えきはどこですか。', 'Xin lỗi cho hỏi, nhà ga ở đâu vậy ạ?'],
+      ['すみません', 'すみません', 'sumimasen', 'xin lỗi / làm phiền', 'すみません、駅はどこですか。', 'すみません、えきはどこですか。', 'Xin lỗi, nhà ga ở đâu ạ?'],
       ['さようなら', 'さようなら', 'sayounara', 'tạm biệt', 'さようなら、また明日。', 'さようなら、またあした。', 'Tạm biệt, hẹn gặp lại ngày mai.'],
       ['わたし', 'わたし', 'watashi', 'tôi / mình', 'わたしは日本が好きです。', 'わたしはにほんがすきです。', 'Tôi thích Nhật Bản.'],
       ['学生', 'がくせい', 'gakusei', 'học sinh / sinh viên', 'わたしは大学生です。', 'わたしはだいがくせいです。', 'Tôi là sinh viên đại học.', 'Học Sinh'],
@@ -74,7 +74,7 @@ const JAPANESE_UNITS: LangUnit[] = [
       ['日本語', 'にほんご', 'nihongo', 'tiếng Nhật', '日本語は楽しいです。', 'にほんごはたのしいです。', 'Tiếng Nhật rất thú vị.', 'Nhật Bản Ngữ'],
       ['名前', 'なまえ', 'namae', 'tên', 'お名前は何ですか。', 'おなまえはなんですか。', 'Tên của bạn là gì vậy ạ?', 'Danh Tiền'],
       ['元気', 'げんき', 'genki', 'khỏe mạnh / tràn đầy năng lượng', 'はい、元気です。', 'はい、げんきです。', 'Vâng, tôi khỏe ạ.', 'Nguyên Khí'],
-      ['よろしく', 'よろしく', 'yoroshiku', 'rất mong được giúp đỡ', 'よろしくお願いします。', 'よろしくおねがいします。', 'Rất mong nhận được sự giúp đỡ ạ.'],
+      ['よろしく', 'よろしく', 'yoroshiku', 'nhờ bạn giúp đỡ / vui được làm quen', 'よろしくお願いします。', 'よろしくおねがいします。', 'Rất mong nhận được sự giúp đỡ ạ.'],
     ]),
     story: {
       unitId: 1,

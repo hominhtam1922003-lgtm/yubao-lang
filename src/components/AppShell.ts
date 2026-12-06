@@ -241,7 +241,7 @@ export function renderAppShell(opts: {
           <div class="ac-rail-card" style="padding:16px 18px;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
               <div>
-                <div style="font-size:11px;font-weight:800;color:var(--ac-muted);text-transform:uppercase;letter-spacing:0.05em;">Yubao Score · ${yScore.cefrBand}</div>
+                <div style="font-size:11px;font-weight:800;color:var(--ac-muted);text-transform:uppercase;letter-spacing:0.05em;">Yubao Score · ${escapeHtml(yScore.levelBand)}</div>
                 <div style="font-size:15px;font-weight:800;color:var(--ac-ink);">${escapeHtml(yScore.certLabel)}</div>
               </div>
               <div style="padding:6px 11px;border-radius:12px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);font-size:17px;font-weight:800;color:var(--ac-brand-text);">

@@ -117,7 +117,7 @@ export const VIETNAMESE_EN_TRAPS: VietnameseEnglishTrap[] = [
   {
     id: 's-vs-sh',
     title: '3. Phân biệt /s/ (cười nhẹ) vs /ʃ/ (chu môi)',
-    tipVi: 'Nhầm /s/ với /ʃ/ rất dễ gây hiểu lầm khi giao tiếp hàng ngày.',
+    tipVi: 'Nhầm /s/ với /ʃ/ rất dễ gây hiểu lầm khi giao tiếp hằng ngày.',
     pairs: [
       { a: 'see', aIpa: '/siː/', aVi: 'nhìn thấy', b: 'she', bIpa: '/ʃiː/', bVi: 'cô ấy' },
       { a: 'seat', aIpa: '/siːt/', aVi: 'chỗ ngồi', b: 'sheet', bIpa: '/ʃiːt/', bVi: 'tờ giấy' },

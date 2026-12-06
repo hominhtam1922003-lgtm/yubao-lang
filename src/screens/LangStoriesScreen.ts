@@ -151,7 +151,7 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
                     <button type="button" class="btn btn-sm btn-soft" data-lst-slow="${i}">Chậm</button>
                   </div>
                 </div>
-                ${lang === 'ja' && showFuri && ln.reading && ln.reading !== ln.target ? `<div style="font-size:13.5px;color:var(--ac-muted);font-weight:600;margin-bottom:2px;">${escapeHtml(ln.reading)}</div>` : ''}
+                ${lang === 'ja' && showFuri && ln.reading && ln.reading !== ln.target && /[\u4E00-\u9FFF]/.test(ln.target) ? `<div style="font-size:13.5px;color:var(--ac-muted);font-weight:600;margin-bottom:2px;">${escapeHtml(ln.reading)}</div>` : ''}
                 <div style="font-size:21px;font-weight:700;color:var(--ac-ink);line-height:1.45;">${escapeHtml(ln.target)}</div>
                 ${showVi ? `<div style="font-size:14px;color:var(--ac-muted);margin-top:6px;">${escapeHtml(ln.vi)}</div>` : ''}
               </article>

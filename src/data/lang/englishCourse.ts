@@ -148,7 +148,7 @@ const ENGLISH_UNITS: LangUnit[] = [
     grammar: {
       title: 'Mạo từ a / an & Câu gọi món "I would like..."',
       formula: 'I would like (I\'d like) + a/an + Danh từ đếm được',
-      explainVi: 'Dùng "an" trước âm nguyên âm (an apple, an orange), "a" trước phụ âm (a coffee). "I would like" lịch sự hơn nhiều so với "I want".',
+      explainVi: 'Dùng "an" trước âm nguyên âm (an apple, an orange), "a" trước phụ âm (a sandwich, a cup of coffee). "I would like" lịch sự hơn nhiều so với "I want".',
       vsVietnameseVi: 'Tiếng Việt không có mạo từ bắt buộc trước danh từ đếm được số ít, nhưng tiếng Anh bắt buộc nói "a tea" hoặc "an egg".',
       commonMistakeVi: 'Nói "I want water" hơi cụt với phục vụ → nên nói "I would like some water, please".',
       example: { target: 'I would like a cup of hot tea, please.', phonetic: '/aɪ wʊd laɪk ə kʌp ʌv hɑːt tiː pliːz/', vi: 'Cho tôi một tách trà nóng nhé.' },
@@ -1268,7 +1268,7 @@ const ENGLISH_UNITS: LangUnit[] = [
     grammar: {
       title: 'Cụm động từ (Phrasal Verbs — Động từ + Giới từ)',
       formula: 'figure out (tìm ra) · carry on (tiếp tục) · look forward to + V-ing',
-      explainVi: 'Người bản xứ dùng cụm động từ cực nhiều trong giao tiếp hàng ngày. Chú ý "look forward to" đi với V-ing!',
+      explainVi: 'Người bản xứ dùng cụm động từ cực nhiều trong giao tiếp hằng ngày. Chú ý "look forward to" đi với V-ing!',
       vsVietnameseVi: 'Không dịch từng từ lẻ (vd "break a leg" nghĩa là "chúc may mắn", không phải gãy chân!).',
       commonMistakeVi: 'Sai "I look forward to see you" → Đúng "I look forward to seeing you".',
       example: { target: 'I really look forward to seeing you next week.', phonetic: '/aɪ ˈriːəli lʊk ˈfɔːrwərd tuː ˈsiːɪŋ juː/', vi: 'Tôi thực sự mong chờ được gặp bạn vào tuần tới.' },

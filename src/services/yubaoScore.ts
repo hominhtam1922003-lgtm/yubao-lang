@@ -68,6 +68,8 @@ export interface YubaoScoreSummary {
   lang: ActiveLanguage;
   score: number; // 0..120
   cefrBand: 'A1' | 'A2' | 'B1' | 'B2';
+  /** Nhãn cấp độ đúng theo từng chứng chỉ: HSK 1–4 (Trung), CEFR A1–B2 (Anh), JLPT N5–N3 (Nhật). */
+  levelBand: string;
   certLabel: string;
   nextMilestone: number;
   mockBestPct: number;
@@ -116,12 +118,32 @@ export function calculateYubaoScoreFromMetrics(opts: {
               ? 'JLPT N5+ · Giao tiếp'
               : 'JLPT N5 · Nhập môn';
 
+  const levelBand =
+    opts.lang === 'zh'
+      ? score >= 90
+        ? 'HSK 4'
+        : score >= 60
+          ? 'HSK 3'
+          : score >= 30
+            ? 'HSK 2'
+            : 'HSK 1'
+      : opts.lang === 'en'
+        ? `CEFR ${cefrBand}`
+        : score >= 90
+          ? 'JLPT N3'
+          : score >= 60
+            ? 'JLPT N4'
+            : score >= 30
+              ? 'JLPT N5+'
+              : 'JLPT N5';
+
   const nextMilestone = score < 30 ? 30 : score < 60 ? 60 : score < 90 ? 90 : 120;
 
   return {
     lang: opts.lang,
     score,
     cefrBand,
+    levelBand,
     certLabel,
     nextMilestone,
     mockBestPct: opts.mockBestPct,

@@ -167,7 +167,7 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
                       (tr, idx) => `
                       <button type="button" class="yw-match-card ${playingIdx === idx ? 'is-selected' : ''}" data-lrd-one="${idx}" style="text-align:left;align-items:flex-start;padding:13px 16px;">
                         <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);">${escapeHtml(tr.speaker)}</div>
-                        ${tr.reading && tr.reading !== tr.target ? `<div style="font-size:13px;color:var(--ac-muted);">${escapeHtml(tr.reading)}</div>` : ''}
+                        ${lang === 'ja' && tr.reading && tr.reading !== tr.target && /[\u4E00-\u9FFF]/.test(tr.target) ? `<div style="font-size:13px;color:var(--ac-muted);">${escapeHtml(tr.reading)}</div>` : ''}
                         <div style="font-size:19px;font-weight:800;color:var(--ac-ink);">${escapeHtml(tr.target)}</div>
                         <div style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(tr.vi)}</div>
                       </button>
@@ -242,7 +242,7 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
             .map(
               (o) => `
               <button type="button" class="yw-match-card ${rpAns && o.correct ? 'is-correct' : rpAns && rpAns.picked === o.target && !rpAns.ok ? 'is-wrong' : ''}" data-lrp-pick="${escapeHtml(o.target)}" data-lrp-ok="${o.correct ? '1' : '0'}" style="text-align:left;align-items:flex-start;padding:13px 16px;" ${rpAns ? 'disabled' : ''}>
-                ${o.reading && o.reading !== o.target ? `<span style="font-size:12.5px;color:var(--ac-brand-text);">${escapeHtml(o.reading)}</span>` : ''}
+                ${lang === 'ja' && o.reading && o.reading !== o.target && /[\u4E00-\u9FFF]/.test(o.target) ? `<span style="font-size:12.5px;color:var(--ac-brand-text);">${escapeHtml(o.reading)}</span>` : ''}
                 <span style="font-size:18px;font-weight:800;">${escapeHtml(o.target)}</span>
                 <span style="font-size:13px;color:var(--ac-muted);">${escapeHtml(o.vi)}</span>
               </button>

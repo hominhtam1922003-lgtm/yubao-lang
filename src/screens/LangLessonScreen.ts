@@ -621,7 +621,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                     .map(
                       (w, idx) => `
                     <button type="button" class="yw-match-card" data-ls-intro-word="${idx}" style="min-height:80px;padding:10px 12px;text-align:left;align-items:flex-start;">
-                      ${lang === 'ja' && w.reading && w.reading !== w.text ? `<span style="font-size:12px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(w.reading)}</span>` : ''}
+                      ${lang === 'ja' && w.reading && w.reading !== w.text && /[\u4E00-\u9FFF]/.test(w.text) ? `<span style="font-size:12px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(w.reading)}</span>` : ''}
                       <span style="font-size:19px;font-weight:800;color:var(--ac-ink);">${escapeHtml(w.text)}</span>
                       <span style="font-size:12px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(w.phonetic)}</span>
                       <span style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(w.meaningVi)}</span>
@@ -641,7 +641,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                   </div>
                   <p style="margin:0 0 8px;font-size:14px;line-height:1.55;color:var(--ac-ink-2);">${escapeHtml(g.explainVi)}</p>
                   <div style="padding:9px 12px;border-radius:10px;background:var(--ac-surface);border:1.5px solid var(--ac-border);">
-                    ${g.example.reading && g.example.reading !== g.example.target ? `<div style="font-size:13px;color:var(--ac-brand-text);font-weight:700;">${escapeHtml(g.example.reading)}</div>` : ''}
+                    ${lang === 'ja' && g.example.reading && g.example.reading !== g.example.target && /[\u4E00-\u9FFF]/.test(g.example.target) ? `<div style="font-size:13px;color:var(--ac-brand-text);font-weight:700;">${escapeHtml(g.example.reading)}</div>` : ''}
                     <div style="font-size:19px;font-weight:800;color:var(--ac-ink);margin:2px 0;">${escapeHtml(g.example.target)}</div>
                     <div style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(g.example.vi)}</div>
                   </div>
@@ -687,7 +687,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           <div class="yw-transcript-box" style="width:100%;box-sizing:border-box;flex-direction:row;align-items:center;gap:16px;flex-wrap:wrap;">
             ${renderUnitVisualBadgeHtml(q.sourceWord?.unitId ?? unit.id)}
             <div style="flex:1;min-width:190px;">
-              ${effHints && q.reading && q.reading !== q.targetText ? `<div style="font-size:14.5px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(q.reading)}</div>` : ''}
+              ${effHints && q.reading && q.reading !== q.targetText && (lang !== 'ja' || /[\u4E00-\u9FFF]/.test(q.targetText ?? '')) ? `<div style="font-size:14.5px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(q.reading)}</div>` : ''}
               <div style="font-size:32px;font-weight:800;color:var(--ac-ink);">${escapeHtml(q.targetText ?? '')}</div>
               ${effHints && q.phonetic ? `<div style="font-size:14.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(q.phonetic)}${q.hanViet ? ` · Hán–Việt: ${escapeHtml(q.hanViet)}` : ''}</div>` : ''}
               <div style="display:flex;gap:8px;margin-top:8px;">
@@ -779,7 +779,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                 const cls = m ? 'is-matched' : mpWrong?.l === it.id ? 'is-wrong' : mpSelL === it.id ? 'is-selected' : '';
                 return `
                   <button type="button" class="yw-match-card ${cls}" data-lmp-l="${escapeHtml(it.id)}" ${m || feedback ? 'disabled' : ''}>
-                    ${effHints && it.reading && it.reading !== it.target ? `<span style="font-size:12px;color:var(--ac-brand-text);">${escapeHtml(it.reading)}</span>` : ''}
+                    ${effHints && it.reading && it.reading !== it.target && (lang !== 'ja' || /[\u4E00-\u9FFF]/.test(it.target)) ? `<span style="font-size:12px;color:var(--ac-brand-text);">${escapeHtml(it.reading)}</span>` : ''}
                     <span style="font-size:19px;font-weight:800;">${escapeHtml(it.target)}</span>
                   </button>
                 `;
@@ -858,7 +858,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     } else if (q.kind === 'quick-speak') {
       bodyHtml = `
         <div class="yw-transcript-box" style="width:100%;box-sizing:border-box;margin:14px 0 18px;">
-          ${effHints && q.reading && q.reading !== q.targetText ? `<div style="font-size:14.5px;color:var(--ac-brand-text);font-weight:700;">${escapeHtml(q.reading)}</div>` : ''}
+          ${effHints && q.reading && q.reading !== q.targetText && (lang !== 'ja' || /[\u4E00-\u9FFF]/.test(q.targetText ?? '')) ? `<div style="font-size:14.5px;color:var(--ac-brand-text);font-weight:700;">${escapeHtml(q.reading)}</div>` : ''}
           <div style="font-size:26px;font-weight:800;color:var(--ac-ink);">${escapeHtml(q.targetText ?? '')}</div>
           <div style="font-size:14.5px;color:var(--ac-muted);">${escapeHtml(q.meaningVi ?? '')}</div>
         </div>

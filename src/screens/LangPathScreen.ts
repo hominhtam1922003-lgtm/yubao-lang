@@ -88,7 +88,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
             <strong>Lỗi hay gặp:</strong> ${escapeHtml(g.commonMistakeVi)}
           </div>
           <div style="margin-top:10px;padding:10px 14px;border-radius:11px;background:var(--ac-surface);border:1.5px solid var(--ac-border);">
-            ${g.example.reading ? `<div style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(g.example.reading)}</div>` : ''}
+            ${lang === 'ja' && g.example.reading && g.example.reading !== g.example.target && /[\u4E00-\u9FFF]/.test(g.example.target) ? `<div style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(g.example.reading)}</div>` : ''}
             <div style="font-size:19px;font-weight:800;color:var(--ac-ink);margin:2px 0;">${escapeHtml(g.example.target)}</div>
             <div style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(g.example.vi)}</div>
           </div>
@@ -107,9 +107,9 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
             .map(
               (w) => `
               <button type="button" class="yw-match-card" data-gb-speak="${escapeHtml(w.text)}" style="min-height:78px;padding:10px 12px;text-align:left;align-items:flex-start;">
-                ${w.reading && w.reading !== w.text ? `<span style="font-size:12px;color:${course.accentText};font-weight:700;">${escapeHtml(w.reading)}</span>` : ''}
+                ${lang === 'ja' && w.reading && w.reading !== w.text && /[\u4E00-\u9FFF]/.test(w.text) ? `<span style="font-size:12px;color:${course.accentText};font-weight:700;">${escapeHtml(w.reading)}</span>` : ''}
                 <span style="font-size:19px;font-weight:800;color:var(--ac-ink);">${escapeHtml(w.text)}</span>
-                <span style="font-size:12px;color:var(--ac-muted);font-weight:600;">${escapeHtml(w.phonetic)}${w.hanViet ? ` · ${escapeHtml(w.hanViet)}` : ''}</span>
+                <span style="font-size:12px;color:var(--ac-muted);font-weight:600;">${escapeHtml(w.phonetic)}${w.hanViet ? ` · Hán–Việt: ${escapeHtml(w.hanViet)}` : ''}</span>
                 <span style="font-size:13px;color:var(--ac-ink-2);font-weight:600;">${escapeHtml(w.meaningVi)}</span>
               </button>
             `,
@@ -238,8 +238,8 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                              .map(
                                (w) => `
                              <button type="button" class="yw-match-card" data-search-speak="${escapeHtml(w.text)}" style="min-height:66px;padding:8px 10px;align-items:flex-start;text-align:left;">
-                               <span style="font-size:16px;font-weight:800;color:var(--ac-ink);">${escapeHtml(w.text)} ${w.reading && w.reading !== w.text ? `<small style="color:${course.accentText};font-weight:700;">(${escapeHtml(w.reading)})</small>` : ''}</span>
-                               <span style="font-size:11.5px;color:var(--ac-muted);">${escapeHtml(w.phonetic)}${w.hanViet ? ` · ${escapeHtml(w.hanViet)}` : ''}</span>
+                               <span style="font-size:16px;font-weight:800;color:var(--ac-ink);">${escapeHtml(w.text)} ${lang === 'ja' && w.reading && w.reading !== w.text && /[\u4E00-\u9FFF]/.test(w.text) ? `<small style="color:${course.accentText};font-weight:700;">(${escapeHtml(w.reading)})</small>` : ''}</span>
+                               <span style="font-size:11.5px;color:var(--ac-muted);">${escapeHtml(w.phonetic)}${w.hanViet ? ` · Hán–Việt: ${escapeHtml(w.hanViet)}` : ''}</span>
                                <span style="font-size:12.5px;color:var(--ac-ink-2);font-weight:600;">${escapeHtml(w.meaningVi)}</span>
                              </button>
                            `,

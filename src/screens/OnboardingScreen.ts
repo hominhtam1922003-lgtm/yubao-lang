@@ -75,7 +75,7 @@ const REASONS = [
 ];
 
 const LEVELS = [
-  { bars: 1, title: 'Mới bắt đầu hoàn toàn', sub: 'Chưa biết chữ cái, thanh điệu hay phát âm nào' },
+  { bars: 1, title: 'Mới bắt đầu hoàn toàn', sub: 'Chưa từng học qua ngôn ngữ này, bắt đầu từ những từ đơn đầu tiên' },
   { bars: 2, title: 'Biết vài từ & câu chào cơ bản', sub: 'Hiểu chào hỏi, số đếm, tự giới thiệu ngắn' },
   { bars: 3, title: 'Giao tiếp được tình huống quen thuộc', sub: 'Gọi món, mua sắm, hỏi đường, lịch trình hằng ngày' },
   { bars: 4, title: 'Đọc hiểu & trò chuyện nhiều chủ đề', sub: 'Công sở, du lịch, kể chuyện, bày tỏ quan điểm' },

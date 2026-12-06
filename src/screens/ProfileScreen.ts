@@ -151,19 +151,22 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;">
           <div style="padding:14px;border-radius:14px;background:rgba(15,118,110,0.1);border:1.5px solid rgba(15,118,110,0.35);">
-            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#0F766E;"><span>TIẾNG TRUNG</span><span>${zhScore.score}/120</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#0F766E;"><span>TIẾNG TRUNG · ${escapeHtml(zhScore.levelBand)}</span><span>${zhScore.score}/120</span></div>
             <div style="font-size:15px;font-weight:800;color:var(--ac-ink);margin-top:4px;">${escapeHtml(zhScore.certLabel)}</div>
-            <div style="font-size:12px;color:var(--ac-ink-2);margin-top:2px;">${zhDone} chặng · ${zhHanzi} Hán tự · Thi thử ${zhScore.mockBestPct}%</div>
+            <div style="font-size:12px;color:var(--ac-ink-2);margin-top:2px;">${zhDone} bài · ${zhHanzi} Hán tự · Thi thử ${zhScore.mockBestPct}%</div>
+            ${zhScore.mockBestPct >= 70 ? `<div style="margin-top:6px;"><span class="yw-room-pill" style="padding:2px 8px;font-size:11px;">✓ Đạt Chứng nhận HSK (${zhScore.mockBestPct}%)</span></div>` : ''}
           </div>
           <div style="padding:14px;border-radius:14px;background:rgba(37,99,235,0.1);border:1.5px solid rgba(37,99,235,0.35);">
-            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#2563EB;"><span>TIẾNG ANH</span><span>${enScore.score}/120</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#2563EB;"><span>TIẾNG ANH · ${escapeHtml(enScore.levelBand)}</span><span>${enScore.score}/120</span></div>
             <div style="font-size:15px;font-weight:800;color:var(--ac-ink);margin-top:4px;">${escapeHtml(enScore.certLabel)}</div>
-            <div style="font-size:12px;color:var(--ac-ink-2);margin-top:2px;">${enP.completedSteps.length} chặng · ${enP.masteredSymbols.length}/44 IPA · Thi thử ${enScore.mockBestPct}%</div>
+            <div style="font-size:12px;color:var(--ac-ink-2);margin-top:2px;">${enP.completedSteps.length} bài · ${enP.masteredSymbols.length}/44 IPA · Thi thử ${enScore.mockBestPct}%</div>
+            ${enScore.mockBestPct >= 70 ? `<div style="margin-top:6px;"><span class="yw-room-pill" style="padding:2px 8px;font-size:11px;">✓ Đạt Chứng nhận CEFR (${enScore.mockBestPct}%)</span></div>` : ''}
           </div>
           <div style="padding:14px;border-radius:14px;background:rgba(190,18,60,0.1);border:1.5px solid rgba(190,18,60,0.35);">
-            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#BE123C;"><span>TIẾNG NHẬT</span><span>${jaScore.score}/120</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#BE123C;"><span>TIẾNG NHẬT · ${escapeHtml(jaScore.levelBand)}</span><span>${jaScore.score}/120</span></div>
             <div style="font-size:15px;font-weight:800;color:var(--ac-ink);margin-top:4px;">${escapeHtml(jaScore.certLabel)}</div>
-            <div style="font-size:12px;color:var(--ac-ink-2);margin-top:2px;">${jaP.completedSteps.length} chặng · ${jaP.masteredSymbols.length} Kana/Kanji · Thi thử ${jaScore.mockBestPct}%</div>
+            <div style="font-size:12px;color:var(--ac-ink-2);margin-top:2px;">${jaP.completedSteps.length} bài · ${jaP.masteredSymbols.length} Kana/Kanji · Thi thử ${jaScore.mockBestPct}%</div>
+            ${jaScore.mockBestPct >= 70 ? `<div style="margin-top:6px;"><span class="yw-room-pill" style="padding:2px 8px;font-size:11px;">✓ Đạt Chứng nhận JLPT (${jaScore.mockBestPct}%)</span></div>` : ''}
           </div>
         </div>
       </section>
