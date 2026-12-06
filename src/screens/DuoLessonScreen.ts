@@ -296,6 +296,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       : learnerLevel >= 5 && settings.pinyinMode === 'off'
         ? false
         : shouldShowPinyinForStage(stageId, settings.pinyinMode, isLegendary);
+  let userPinnedPinyin: boolean | null = stageId === 1 && !isLegendary && learnerLevel <= 2 ? true : null;
   let feedback: { ok: boolean; msg: string; coach?: string; deepExplain?: string[] } | null = null;
   let duoExplainBusy = false;
   let done = false;
@@ -393,6 +394,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     isRecording = false;
     isListeningAsr = false;
     speakStatus = '';
+    speakStatusIsErr = false;
     lastSpeechScore = null;
     lastHeardText = '';
     strokeDone = false;
@@ -824,9 +826,22 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         ? `<span style="color:var(--ac-sky-deep);font-weight:800;">Không giới hạn Tim</span>`
         : Array.from({ length: maxHearts }, (_, i) => (i < hearts ? UI_SVG.heartFull : UI_SVG.heartEmpty)).join('');
 
+    const isToneQuiz = q.kind === 'tone-identify' || q.kind === 'tone-pair';
     const hideByNewMode =
-      settings.pinyinMode === 'new' && !q.isNewWord && q.kind !== 'listen-meaning' && q.kind !== 'meaning-to-hanzi';
-    const effectiveShowPy = feedback ? true : showPinyin && !q.hidePinyinBeforeAnswer && !hideByNewMode;
+      userPinnedPinyin === null &&
+      settings.pinyinMode === 'new' &&
+      !q.isNewWord &&
+      q.kind !== 'listen-meaning' &&
+      q.kind !== 'meaning-to-hanzi';
+    const effectiveShowPy = feedback
+      ? true
+      : !showPinyin
+        ? false
+        : isToneQuiz
+          ? false
+          : userPinnedPinyin === true
+            ? true
+            : !q.hidePinyinBeforeAnswer && !hideByNewMode;
     const retryBanner = q.isRetry
       ? `<div style="padding:10px 14px;border-radius:14px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.4);font-size:13.5px;font-weight:700;color:var(--ac-gold-deep);margin-bottom:14px;">Ôn lại câu vừa nhầm — hoàn thành đúng để ghi nhớ chắc chắn.</div>`
       : '';
@@ -891,7 +906,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     } else if (q.kind === 'listen-hanzi') {
       bodyHtml = `
         <div style="padding:20px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);margin:16px 0 22px;">
-          <div style="font-size:14px;font-weight:600;color:var(--ac-muted);margin-bottom:12px;">Nghe kỹ âm thanh — Pinyin được ẩn để luyện nhận diện mặt chữ Hán thật.</div>
+          <div style="font-size:14px;font-weight:600;color:var(--ac-muted);margin-bottom:12px;">${effectiveShowPy ? 'Nghe kỹ âm thanh rồi chọn đúng từ tương ứng bên dưới.' : 'Nghe kỹ âm thanh — Pinyin được ẩn để luyện nhận diện mặt chữ Hán thật.'}</div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <button type="button" class="btn btn-listen" data-duo-play="1">${UI_SVG.speaker} Nghe âm thanh</button>
             <button type="button" class="btn btn-soft" data-duo-play="0.72">${UI_SVG.slow} Nghe chậm</button>
@@ -903,8 +918,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
               const isRight = feedback && opt.value === q.answer;
               return `
                 <button type="button" class="yw-match-card ${isRight ? 'is-correct' : ''}" data-duo-opt="${escapeHtml(opt.value)}" ${feedback ? 'disabled' : ''}>
+                  ${(feedback || effectiveShowPy) && opt.sub ? `<span class="pinyin" style="font-size:14.5px;">${colorizeTonePinyin(opt.sub)}</span>` : ''}
                   <span class="hanzi" style="font-size:34px;">${escapeHtml(formatHanziForDisplay(opt.label))}</span>
-                  ${feedback && opt.sub ? `<span class="pinyin" style="font-size:14.5px;">${colorizeTonePinyin(opt.sub)}</span>` : ''}
                 </button>
               `;
             })
@@ -1377,6 +1392,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     // Core Bindings
     shell.body.querySelector('[data-duo-toggle-py]')?.addEventListener('click', () => {
       showPinyin = !showPinyin;
+      userPinnedPinyin = showPinyin;
       render();
     });
 
@@ -1608,6 +1624,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     const typingInField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
     if (!typingInField && !isLegendary && (e.key === 'p' || e.key === 'P')) {
       showPinyin = !showPinyin;
+      userPinnedPinyin = showPinyin;
       render();
       return;
     }
@@ -1636,7 +1653,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     }
     if (typingInField) return;
     const q = queue[qIdx];
-    const mcqKinds = ['listen-meaning', 'listen-hanzi', 'tone-identify', 'tone-pair', 'cloze-blank', 'radical-build'];
+    const mcqKinds = ['listen-meaning', 'meaning-to-hanzi', 'listen-hanzi', 'tone-identify', 'tone-pair', 'cloze-blank', 'radical-build'];
     if (!feedback && mcqKinds.includes(q.kind) && q.options) {
       const n = Number(e.key);
       if (n >= 1 && n <= q.options.length) {

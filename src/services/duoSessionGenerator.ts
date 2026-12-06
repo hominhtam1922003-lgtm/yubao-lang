@@ -586,22 +586,22 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
   // BẬC 2 (Câu 4): NGHE THUẦN -> CHỌN HÁN TỰ (Ẩn hoàn toàn Pinyin & Hán tự!)
   const pureListenWord = focusWords[2] ?? focusWords[0];
   if (pureListenWord) {
-    qs.push({
-      id: `duo-lh-${pureListenWord.id}`,
-      kind: 'listen-hanzi',
-      badge: 'Nghe thuần · Không Pinyin',
-      promptVi: 'Nghe kỹ phát âm (tốc độ chuẩn hoặc chậm) và chọn đúng chữ Hán:',
-      hanzi: pureListenWord.hanzi,
-      pinyin: pureListenWord.pinyin,
-      meaningVi: pureListenWord.meaningVi,
-      audio: pureListenWord.audio,
-      options: pickHanziOpts(pureListenWord, 25),
-      answer: pureListenWord.hanzi,
-      explainVi: `${pureListenWord.hanzi} (${pureListenWord.pinyin}) = ${pureListenWord.meaningVi}`,
-      coachTipVi: buildSmartMistakeCoach({ kind: 'listen-hanzi', word: pureListenWord, grammar }),
-      sourceWord: pureListenWord,
-      hidePinyinBeforeAnswer: true,
-    });
+      qs.push({
+        id: `duo-lh-${pureListenWord.id}`,
+        kind: 'listen-hanzi',
+        badge: isGentleBeginner ? 'Luyện nghe · Chọn từ' : 'Nghe thuần · Không Pinyin',
+        promptVi: 'Nghe kỹ phát âm (tốc độ chuẩn hoặc chậm) và chọn đúng chữ Hán:',
+        hanzi: pureListenWord.hanzi,
+        pinyin: pureListenWord.pinyin,
+        meaningVi: pureListenWord.meaningVi,
+        audio: pureListenWord.audio,
+        options: pickHanziOpts(pureListenWord, 25),
+        answer: pureListenWord.hanzi,
+        explainVi: `${pureListenWord.hanzi} (${pureListenWord.pinyin}) = ${pureListenWord.meaningVi}`,
+        coachTipVi: buildSmartMistakeCoach({ kind: 'listen-hanzi', word: pureListenWord, grammar }),
+        sourceWord: pureListenWord,
+        hidePinyinBeforeAnswer: !isGentleBeginner,
+      });
   }
 
   // BẬC 2 (Câu 5): Thanh điệu — chỉ bật từ mức biết cơ bản / bài nâng cao (bỏ qua ở bài đầu cho người mới tinh)

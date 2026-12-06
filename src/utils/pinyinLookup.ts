@@ -25,8 +25,10 @@ export function hasHanzi(text: string): boolean {
   return /[\u4e00-\u9fff]/.test(text);
 }
 
+const pinyinMemo = new Map<string, string>();
+
 /**
- * Tra Pinyin chuẩn cho bất kỳ chữ Hán / cụm từ / câu hoàn chỉnh nào:
+ * Tra Pinyin chuẩn cho bất kỳ chữ Hán / cụm từ / câu hoàn chỉnh nào (có bộ nhớ đệm tức thì tránh lag khi render nhiều thẻ):
  * 1) Ưu tiên từ điển của chặng học (`map`) & bảng ngoại lệ (`FALLBACK_PINYIN`).
  * 2) Nếu là câu ghép dài (VD: `老师早上好`) hoặc thẻ từ chưa khớp nguyên cụm → tự động sinh Pinyin chuẩn qua `pinyin-pro` (`resolveDisplayPinyin`).
  */
@@ -35,8 +37,12 @@ export function pinyinForHanzi(label: string, map?: Map<string, string>): string
   if (!clean || !hasHanzi(clean)) return undefined;
   const direct = map?.get(clean) ?? FALLBACK_PINYIN[clean];
   if (direct) return direct;
-  const generated = resolveDisplayPinyin(clean);
-  return generated ? generated : undefined;
+  const cached = pinyinMemo.get(clean);
+  if (cached !== undefined) return cached || undefined;
+  const generated = resolveDisplayPinyin(clean) || '';
+  if (pinyinMemo.size > 4000) pinyinMemo.clear();
+  pinyinMemo.set(clean, generated);
+  return generated || undefined;
 }
 
 /** Chuẩn hóa khoảng trắng & dấu câu Pinyin (xóa khoảng trắng thừa trước dấu câu như "lái 。", "a ？"). */

@@ -10,11 +10,11 @@ import { safeJsonParse } from './securityGuard';
 const MAGIC = [0x59, 0x42, 0x43, 0x31]; // "YBC1"
 const VAULT_SEED = 'yb-atelier-vault-2026-v1';
 
-function deriveStreamByte(pathKey: string, index: number): number {
+function buildKeyCodes(pathKey: string): Uint16Array {
   const k = `${VAULT_SEED}:${pathKey}`;
-  const c1 = k.charCodeAt(index % k.length);
-  const c2 = k.charCodeAt((index * 7 + 3) % k.length);
-  return ((c1 ^ ((c2 + index * 31) & 0xff)) + ((index * 13) & 0xff)) & 0xff;
+  const codes = new Uint16Array(k.length);
+  for (let i = 0; i < k.length; i++) codes[i] = k.charCodeAt(i);
+  return codes;
 }
 
 export function sealContentJsonToBytes(pathKey: string, jsonText: string): Uint8Array {
@@ -22,8 +22,13 @@ export function sealContentJsonToBytes(pathKey: string, jsonText: string): Uint8
   const out = new Uint8Array(MAGIC.length + raw.length);
   out.set(MAGIC, 0);
   const normKey = pathKey.replace(/^\/+/, '').replace(/\.ybc$/, '.json');
+  const codes = buildKeyCodes(normKey);
+  const kLen = codes.length;
   for (let i = 0; i < raw.length; i++) {
-    out[MAGIC.length + i] = raw[i] ^ deriveStreamByte(normKey, i);
+    const c1 = codes[i % kLen];
+    const c2 = codes[(i * 7 + 3) % kLen];
+    const b = ((c1 ^ ((c2 + i * 31) & 0xff)) + ((i * 13) & 0xff)) & 0xff;
+    out[MAGIC.length + i] = raw[i] ^ b;
   }
   return out;
 }
@@ -34,9 +39,14 @@ export function unsealContentBytesToJson(pathKey: string, bytes: Uint8Array): st
     if (bytes[i] !== MAGIC[i]) return null;
   }
   const normKey = pathKey.replace(/^\/+/, '').replace(/\.ybc$/, '.json');
+  const codes = buildKeyCodes(normKey);
+  const kLen = codes.length;
   const plain = new Uint8Array(bytes.length - MAGIC.length);
   for (let i = 0; i < plain.length; i++) {
-    plain[i] = bytes[MAGIC.length + i] ^ deriveStreamByte(normKey, i);
+    const c1 = codes[i % kLen];
+    const c2 = codes[(i * 7 + 3) % kLen];
+    const b = ((c1 ^ ((c2 + i * 31) & 0xff)) + ((i * 13) & 0xff)) & 0xff;
+    plain[i] = bytes[MAGIC.length + i] ^ b;
   }
   return new TextDecoder().decode(plain);
 }
@@ -73,7 +83,7 @@ export async function fetchSealedContentJson<T>(relJsonPath: string): Promise<T 
 
   const tryYbc = async (): Promise<T | null> => {
     const ybcRel = cleanRel.replace(/\.json$/, '.ybc');
-    const res = await fetch(`${base}${ybcRel}?v=${CONTENT_VAULT_VER}`, { cache: 'no-cache' });
+    const res = await fetch(`${base}${ybcRel}?v=${CONTENT_VAULT_VER}`);
     if (!res.ok) return null;
     const buf = new Uint8Array(await res.arrayBuffer());
     const text = unsealContentBytesToJson(cleanRel, buf);
@@ -81,7 +91,7 @@ export async function fetchSealedContentJson<T>(relJsonPath: string): Promise<T 
   };
 
   const tryJson = async (): Promise<T | null> => {
-    const res = await fetch(`${base}${cleanRel}?v=${CONTENT_VAULT_VER}`, { cache: 'no-cache' });
+    const res = await fetch(`${base}${cleanRel}?v=${CONTENT_VAULT_VER}`);
     if (!res.ok) return null;
     const text = await res.text();
     return safeJsonParse<T>(text, 4 * 1024 * 1024);

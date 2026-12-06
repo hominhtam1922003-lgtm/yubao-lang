@@ -241,7 +241,12 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   let correctCount = 0;
   let attemptCount = 0;
   let earnedXp = 0;
-  let showHints = !isLegendary && !brainPlan.hideHintsByDefault && (lang === 'en' ? true : getJapaneseFuriganaEnabled());
+  let showHints =
+    !isLegendary &&
+    (unit.stage === 1 && (settings.startingLevel ?? 1) <= 2
+      ? true
+      : !brainPlan.hideHintsByDefault && (lang === 'en' ? true : getJapaneseFuriganaEnabled()));
+  let userPinnedHints: boolean | null = unit.stage === 1 && !isLegendary && (settings.startingLevel ?? 1) <= 2 ? true : null;
   let qStartedAt = Date.now();
   let showGrammarIntro = opts.mode === 'unit' && (stepIndex === 1 || introWords.length > 0);
   let peekWord: { text: string; sub: string; vi: string } | null = null;
@@ -318,6 +323,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     useKeyboard = false;
     typedAnswer = '';
     speakStatus = '';
+    speakStatusIsErr = false;
     pronReport = null;
     explainingBusy = false;
     if (recordedUrl) {
@@ -664,8 +670,14 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     const pct = Math.min(98, Math.max(6, Math.round(((qIdx + (feedback ? 1 : 0)) / Math.max(1, queue.length)) * 100)));
     shell.setProgress(pct, `${qIdx + 1}/${queue.length}`);
     // Mini-Birdbrain Adaptive Hard Mode: chỉ ẩn gợi ý ở cấp >= 2 để người mới Cấp 1 luôn giữ Pinyin/Furigana/IPA
-    const isHardBirdbrain = combo >= 4 && !q.isRetry && unit.stage >= 2;
-    const effHints = feedback ? true : showHints && !q.hideHintsBeforeAnswer && !isHardBirdbrain;
+    const isHardBirdbrain = combo >= 4 && !q.isRetry && unit.stage >= 2 && userPinnedHints !== true;
+    const effHints = feedback
+      ? true
+      : !showHints
+        ? false
+        : userPinnedHints === true
+          ? true
+          : !q.hideHintsBeforeAnswer && !isHardBirdbrain;
 
     let bodyHtml = '';
 
@@ -731,7 +743,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
               (o) => `
               <button type="button" class="yw-match-card ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${feedback ? 'disabled' : ''}>
                 <span style="font-size:21px;font-weight:800;">${escapeHtml(o.label)}</span>
-                ${feedback && o.sub ? `<span style="font-size:12.5px;color:var(--ac-muted);">${escapeHtml(o.sub)}</span>` : ''}
+                ${(feedback || effHints) && o.sub ? `<span style="font-size:12.5px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(o.sub)}</span>` : ''}
               </button>
             `,
             )
@@ -967,6 +979,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
 
     shell.body.querySelector('[data-ls-hints]')?.addEventListener('click', () => {
       showHints = !showHints;
+      userPinnedHints = showHints;
       render();
     });
     shell.body.querySelectorAll<HTMLElement>('[data-ls-play]').forEach((b) => {
@@ -1168,6 +1181,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     }
     if (!typing && !isLegendary && (e.key === 'p' || e.key === 'P')) {
       showHints = !showHints;
+      userPinnedHints = showHints;
       render();
       return;
     }
@@ -1178,7 +1192,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     }
     if (!typing && !feedback) {
       const q = queue[qIdx];
-      if ((q.kind === 'listen-meaning' || q.kind === 'listen-target' || q.kind === 'pattern-cloze') && q.options) {
+      if ((q.kind === 'listen-meaning' || q.kind === 'meaning-to-target' || q.kind === 'listen-target' || q.kind === 'pattern-cloze') && q.options) {
         const n = Number(e.key);
         if (n >= 1 && n <= q.options.length) {
           const val = q.options[n - 1].value;
