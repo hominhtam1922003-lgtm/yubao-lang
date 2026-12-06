@@ -217,6 +217,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         patterns: topicPatterns,
         radicalsBundle,
         isLegendary,
+        startingLevel: settings.startingLevel ?? 1,
+        lessonIndex,
       });
     }
   } else if (opts.mode === 'mistakes') {
@@ -282,7 +284,9 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   let correctCount = 0;
   let attemptCount = 0;
   let earnedXp = 0;
-  let showPinyin = shouldShowPinyinForStage(stageId, settings.pinyinMode, isLegendary);
+  // Cấp 1 (người mới) luôn mặc định BẬT Pinyin trừ chế độ Huyền Thoại
+  let showPinyin =
+    stageId === 1 && !isLegendary ? true : shouldShowPinyinForStage(stageId, settings.pinyinMode, isLegendary);
   let feedback: { ok: boolean; msg: string; coach?: string; deepExplain?: string[] } | null = null;
   let duoExplainBusy = false;
   let done = false;
@@ -836,11 +840,10 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
           ${(q.options ?? [])
-            .map((opt, idx) => {
+            .map((opt) => {
               const isRight = feedback && opt.value === q.answer;
               return `
                 <button type="button" class="yw-match-card ${isRight ? 'is-correct' : ''}" data-duo-opt="${escapeHtml(opt.value)}" ${feedback ? 'disabled' : ''}>
-                  <span style="font-size:11.5px;color:var(--ac-muted);font-weight:700;">Phím ${idx + 1}</span>
                   <span style="font-size:16px;">${escapeHtml(opt.label)}</span>
                 </button>
               `;
@@ -860,11 +863,10 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;">
           ${(q.options ?? [])
-            .map((opt, idx) => {
+            .map((opt) => {
               const isRight = feedback && opt.value === q.answer;
               return `
                 <button type="button" class="yw-match-card ${isRight ? 'is-correct' : ''}" data-duo-opt="${escapeHtml(opt.value)}" ${feedback ? 'disabled' : ''}>
-                  <span style="font-size:11.5px;color:var(--ac-muted);font-weight:700;">Phím ${idx + 1}</span>
                   <span class="hanzi" style="font-size:34px;">${escapeHtml(formatHanziForDisplay(opt.label))}</span>
                   ${feedback && opt.sub ? `<span class="pinyin" style="font-size:14.5px;">${colorizeTonePinyin(opt.sub)}</span>` : ''}
                 </button>
@@ -964,9 +966,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         <div class="yw-tone-grid">
           ${(q.options ?? [])
             .map(
-              (opt, idx) => `
+              (opt) => `
               <button type="button" class="yw-tone-card ${feedback && opt.value === q.answer ? 'is-selected' : ''}" data-duo-opt="${escapeHtml(opt.value)}" ${feedback ? 'disabled' : ''}>
-                <span style="font-size:11px;color:var(--ac-muted);font-weight:700;">Phím ${idx + 1}</span>
                 ${q.kind === 'tone-pair' ? renderTonePairSvg(opt.value) : (TONE_SVG_MINI[opt.value] ?? '')}
                 <strong style="font-size:15px;">${escapeHtml(opt.label)}</strong>
                 ${q.kind === 'tone-identify' ? `<span style="font-size:12px;color:var(--ac-muted);">${escapeHtml(opt.sub ?? '')}</span>` : ''}
@@ -1001,9 +1002,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;">
           ${(q.options ?? [])
             .map(
-              (opt, idx) => `
+              (opt) => `
               <button type="button" class="yw-match-card ${feedback && opt.value === q.answer ? 'is-correct' : ''}" data-duo-opt="${escapeHtml(opt.value)}" ${feedback ? 'disabled' : ''}>
-                <span style="font-size:11px;color:var(--ac-muted);font-weight:700;">Phím ${idx + 1}</span>
                 <span class="hanzi" style="font-size:32px;">${escapeHtml(opt.label)}</span>
                 <span style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(opt.sub ?? '')}</span>
               </button>
@@ -1023,9 +1023,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;">
           ${(q.options ?? [])
             .map(
-              (opt, idx) => `
+              (opt) => `
               <button type="button" class="yw-match-card ${feedback && opt.value === q.answer ? 'is-correct' : ''}" data-duo-opt="${escapeHtml(opt.value)}" ${feedback ? 'disabled' : ''}>
-                <span style="font-size:11.5px;color:var(--ac-muted);font-weight:700;">Phím ${idx + 1}</span>
                 ${effectiveShowPy && opt.sub ? `<span class="pinyin" style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(opt.sub)}</span>` : ''}
                 <span class="hanzi" style="font-size:28px;">${escapeHtml(formatHanziForDisplay(opt.label))}</span>
               </button>
@@ -1102,7 +1101,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         ${
           !feedback
             ? `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1.5px solid var(--ac-border);">
-                <button type="button" class="btn btn-comm" data-duo-speak-done>Tôi đã đọc theo rõ ràng</button>
+                ${!hasAsr && recordedUrl ? `<button type="button" class="btn btn-comm" data-duo-speak-done>Xác nhận đã thu âm luyện nói</button>` : ''}
                 <button type="button" class="btn btn-soft" data-duo-speak-skip>Hiện không nói được (bỏ qua)</button>
               </div>`
             : ''
@@ -1490,7 +1489,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           speakStatus = `Phát âm chuẩn (${sc.scorePct}%)!`;
           finishQuestion(true, q, `Phát âm đạt ${sc.scorePct}% (${sc.correctCount}/${sc.targetChars.length} chữ chuẩn)!`);
         } else {
-          speakStatus = `Đạt ${sc.scorePct}% — bấm "Nghe mẫu" rồi đọc lại hoặc thu WAV để tự đối chiếu.`;
+          speakStatus = `Chưa đạt (${sc.scorePct}% / cần ≥70%) — nghe mẫu rồi bấm "Nói để chấm điểm" đọc lại các chữ màu đỏ nhé.`;
           render();
         }
       } catch (err) {

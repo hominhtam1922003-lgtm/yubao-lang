@@ -572,23 +572,26 @@ export function buildLangLessonSession(params: {
   allCourseWords: LangVocabItem[];
   extraStageWords?: LangVocabItem[];
   isLegendary?: boolean;
+  startingLevel?: number;
   seed?: number;
 }): LangQuestion[] {
-  const { lang, unit, stepIndex, allCourseWords, extraStageWords = [], isLegendary = false } = params;
+  const { lang, unit, stepIndex, allCourseWords, extraStageWords = [], isLegendary = false, startingLevel = 3 } = params;
   const mergedWords = mergeUnitWords(unit, extraStageWords);
   const micro = buildLangMicroLessons(unit, extraStageWords, lang);
   const seed = params.seed ?? (unit.id * 97 + stepIndex * 31);
-  const chosen = isLegendary
+  const isGentleBeginner = !isLegendary && unit.stage === 1 && startingLevel <= 1 && stepIndex <= 2;
+  const baseChosen = isLegendary
     ? shuffleWithSeed(mergedWords, seed + 5).slice(0, 8)
     : (micro[Math.min(micro.length - 1, Math.max(0, stepIndex - 1))]?.words ?? mergedWords.slice(0, 5));
+  const chosen = isGentleBeginner ? baseChosen.slice(0, 4) : baseChosen;
   const pool = allCourseWords.length >= 8 ? allCourseWords : mergedWords;
   const qs: LangQuestion[] = [];
 
   const pickDistractors = (target: LangVocabItem, salt: number, count = 3): LangVocabItem[] =>
     pickSmartLangDistractors(target, chosen, mergedWords.length >= 6 ? mergedWords : pool, count, seed + salt);
 
-  // 1-2: Nạp từ mới (hoặc Nghe thuần nếu Legendary)
-  chosen.slice(0, 2).forEach((w, idx) => {
+  // 1-2 (người mới hoàn toàn: 3 câu nhận diện nhẹ có IPA/Furigana; chuẩn: 2 câu)
+  chosen.slice(0, isGentleBeginner ? Math.min(3, chosen.length) : 2).forEach((w, idx) => {
     const dist = pickDistractors(w, 11 + idx * 17);
     if (isLegendary) {
       qs.push({
@@ -682,8 +685,8 @@ export function buildLangLessonSession(params: {
     });
   }
 
-  // 5: Nghe cả câu -> Xếp thẻ (Listen & Tap chuẩn Duolingo!)
-  const ltWord = chosen[1] ?? chosen[0];
+  // 5: Nghe cả câu -> Xếp thẻ — bỏ qua ở 2 bài đầu của người mới hoàn toàn (tránh quá tải khi mới quen từ)
+  const ltWord = isGentleBeginner ? undefined : (chosen[1] ?? chosen[0]);
   const ltEx = ltWord ? pickExampleForWord(ltWord, seed + 5) : undefined;
   if (ltWord && ltEx?.target) {
     const tiles = splitLangTargetTiles(lang, ltEx.target, pool);
@@ -753,8 +756,8 @@ export function buildLangLessonSession(params: {
     });
   }
 
-  // 8: Dịch Việt -> Ngoại ngữ
-  const wToTarget = chosen[3] ?? chosen[1] ?? chosen[0];
+  // 8: Dịch Việt -> Ngoại ngữ — bỏ qua ở 2 bài đầu của người mới hoàn toàn (Duolingo chỉ mở sau khi quen từ)
+  const wToTarget = isGentleBeginner ? undefined : (chosen[3] ?? chosen[1] ?? chosen[0]);
   if (wToTarget) {
     const exTgtObj = pickExampleForWord(wToTarget, seed + 29);
     const targetToks = splitLangTargetTiles(lang, exTgtObj.target, pool);

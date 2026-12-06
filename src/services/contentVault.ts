@@ -55,8 +55,11 @@ export function checkVaultFetchAllowed(nowMs = Date.now()): boolean {
   return true;
 }
 
+const CONTENT_VAULT_VER = '20261206-v8';
+
 /**
  * Tải nội dung an toàn: ưu tiên file nhị phân `.ybc` ở production, rơi về `.json` ở dev/test.
+ * Gắn `?v=` + `cache: 'no-cache'` để iPad Safari / CDN không bao giờ trả lại file `.ybc` cũ.
  */
 export async function fetchSealedContentJson<T>(relJsonPath: string): Promise<T | null> {
   if (typeof fetch !== 'function') return null;
@@ -70,7 +73,7 @@ export async function fetchSealedContentJson<T>(relJsonPath: string): Promise<T 
 
   const tryYbc = async (): Promise<T | null> => {
     const ybcRel = cleanRel.replace(/\.json$/, '.ybc');
-    const res = await fetch(`${base}${ybcRel}`);
+    const res = await fetch(`${base}${ybcRel}?v=${CONTENT_VAULT_VER}`, { cache: 'no-cache' });
     if (!res.ok) return null;
     const buf = new Uint8Array(await res.arrayBuffer());
     const text = unsealContentBytesToJson(cleanRel, buf);
@@ -78,7 +81,7 @@ export async function fetchSealedContentJson<T>(relJsonPath: string): Promise<T 
   };
 
   const tryJson = async (): Promise<T | null> => {
-    const res = await fetch(`${base}${cleanRel}`);
+    const res = await fetch(`${base}${cleanRel}?v=${CONTENT_VAULT_VER}`, { cache: 'no-cache' });
     if (!res.ok) return null;
     const text = await res.text();
     return safeJsonParse<T>(text, 4 * 1024 * 1024);

@@ -433,6 +433,10 @@ export interface BuildSessionParams {
   patterns?: PatternItem[];
   radicalsBundle?: RadicalsBundle | null;
   isLegendary?: boolean;
+  /** Mức trình độ tự chọn ở Onboarding (1 = Mới bắt đầu hoàn toàn .. 5 = Khá vững). */
+  startingLevel?: number;
+  /** Số thứ tự bài nhỏ trong Chủ đề (1, 2, 3...). */
+  lessonIndex?: number;
   seed?: number;
 }
 
@@ -453,30 +457,39 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     patterns = [],
     radicalsBundle,
     isLegendary = false,
+    startingLevel = 3,
+    lessonIndex = 1,
   } = params;
   const seed = params.seed ?? (topicId * 97 + (Date.now() % 1000));
   const pool = stagePool.length >= 6 ? stagePool : lessonWords;
 
-  // Chọn 5-6 từ trọng tâm của bài + 2 từ ôn xen kẽ (tỷ lệ vàng 70% mới / 30% cũ!)
-  const focusWords = shuffleWithSeed(lessonWords, seed + 3).slice(0, Math.min(6, lessonWords.length));
+  // Chế độ Siêu Nhẹ Chuẩn Duolingo cho người mới bắt đầu hoàn toàn (startingLevel = 1) ở các bài đầu Cấp 1
+  const isGentleBeginner = !isLegendary && stage === 1 && startingLevel <= 1 && lessonIndex <= 2;
+  const isSoftStarter = !isLegendary && stage === 1 && startingLevel === 2 && lessonIndex === 1;
+
+  // Người mới tinh: chỉ học tập trung 4 từ lõi trong 1 bài; trình độ cao hơn: 5–6 từ + 2 từ ôn xen kẽ
+  const maxFocus = isGentleBeginner ? 4 : isSoftStarter ? 5 : 6;
+  const focusWords = shuffleWithSeed(lessonWords, seed + 3).slice(0, Math.min(maxFocus, lessonWords.length));
   const focusIds = new Set(focusWords.map((w) => w.id));
-  const interleave = shuffleWithSeed(
-    recapWords.filter((w) => !focusIds.has(w.id)),
-    seed + 5,
-  ).slice(0, 2);
+  const interleave = isGentleBeginner
+    ? []
+    : shuffleWithSeed(
+        recapWords.filter((w) => !focusIds.has(w.id)),
+        seed + 5,
+      ).slice(0, 2);
   const sessionWords = [...focusWords, ...interleave];
   if (sessionWords.length === 0) return [];
 
   const qs: DuoQuestion[] = [];
   const pickMeaningOpts = (target: WordItem, salt: number): DuoOption[] => {
-    const others = pickSmartDistractors(target, lessonWords, pool, 3, seed + salt, false);
+    const others = pickSmartDistractors(target, focusWords, isGentleBeginner ? lessonWords : pool, 3, seed + salt, false);
     return shuffleWithSeed([target, ...others], seed + salt + 7).map((w) => ({
       label: w.meaningVi,
       value: w.id,
     }));
   };
   const pickHanziOpts = (target: WordItem, salt: number): DuoOption[] => {
-    const others = pickSmartDistractors(target, lessonWords, pool, 3, seed + salt, true);
+    const others = pickSmartDistractors(target, focusWords, isGentleBeginner ? lessonWords : pool, 3, seed + salt, true);
     return shuffleWithSeed([target, ...others], seed + salt + 11).map((w) => ({
       label: w.hanzi,
       sub: w.pinyin,
@@ -484,8 +497,8 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     }));
   };
 
-  // BẬC 1 (Câu 1-2): Nạp từ mới (trừ Legendary thì nhảy thẳng vào Nghe thuần)
-  const introWords = focusWords.slice(0, isLegendary ? 1 : 2);
+  // BẬC 1: Nạp từ mới (người mới hoàn toàn: 3 câu nhận diện nhẹ có Pinyin; chuẩn: 2 câu)
+  const introWords = focusWords.slice(0, isLegendary ? 1 : isGentleBeginner ? Math.min(3, focusWords.length) : 2);
   introWords.forEach((w, i) => {
     if (isLegendary) {
       qs.push({
@@ -566,70 +579,72 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     });
   }
 
-  // BẬC 2 (Câu 5): Thanh điệu (2 âm tiết -> Cặp thanh điệu Tone Pair; 1 âm tiết -> Thanh đơn 1..5)
-  const twoSylWord = sessionWords.find((w) => detectAllTones(w.pinyin).length === 2);
-  if (twoSylWord) {
-    const [t1, t2] = detectAllTones(twoSylWord.pinyin);
-    const correctPair = `${t1}-${t2}`;
-    const allPairs = ['1-1', '1-2', '1-4', '2-1', '2-3', '2-4', '3-1', '3-2', '3-3', '3-4', '4-1', '4-2', '4-4', '1-5', '2-5', '4-5'];
-    const distractorPairs = shuffleWithSeed(
-      allPairs.filter((p) => p !== correctPair),
-      seed + 37,
-    ).slice(0, 3);
-    const toneName = (t: string) => (t === '5' ? 'Nhẹ' : `T${t}`);
-    const opts = shuffleWithSeed([correctPair, ...distractorPairs], seed + 41).map((p) => {
-      const [a, b] = p.split('-');
-      return { label: `${toneName(a)} + ${toneName(b)}`, sub: p, value: p };
-    });
-    qs.push({
-      id: `duo-tp-${twoSylWord.id}`,
-      kind: 'tone-pair',
-      badge: 'Luyện tai · Cặp thanh điệu',
-      promptVi: `Nghe từ 2 âm tiết "${twoSylWord.hanzi}" và chọn đúng cặp thanh điệu:`,
-      hanzi: twoSylWord.hanzi,
-      pinyin: twoSylWord.pinyin,
-      meaningVi: twoSylWord.meaningVi,
-      audio: twoSylWord.audio,
-      options: opts,
-      answer: correctPair,
-      explainVi: `"${twoSylWord.hanzi}" đọc là ${twoSylWord.pinyin} (${toneName(String(t1))} + ${toneName(String(t2))}).`,
-      coachTipVi: buildSmartMistakeCoach({
+  // BẬC 2 (Câu 5): Thanh điệu — chỉ bật từ mức biết cơ bản / bài nâng cao (bỏ qua ở bài đầu cho người mới tinh)
+  if (!isGentleBeginner && !isSoftStarter) {
+    const twoSylWord = sessionWords.find((w) => detectAllTones(w.pinyin).length === 2);
+    if (twoSylWord) {
+      const [t1, t2] = detectAllTones(twoSylWord.pinyin);
+      const correctPair = `${t1}-${t2}`;
+      const allPairs = ['1-1', '1-2', '1-4', '2-1', '2-3', '2-4', '3-1', '3-2', '3-3', '3-4', '4-1', '4-2', '4-4', '1-5', '2-5', '4-5'];
+      const distractorPairs = shuffleWithSeed(
+        allPairs.filter((p) => p !== correctPair),
+        seed + 37,
+      ).slice(0, 3);
+      const toneName = (t: string) => (t === '5' ? 'Nhẹ' : `T${t}`);
+      const opts = shuffleWithSeed([correctPair, ...distractorPairs], seed + 41).map((p) => {
+        const [a, b] = p.split('-');
+        return { label: `${toneName(a)} + ${toneName(b)}`, sub: p, value: p };
+      });
+      qs.push({
+        id: `duo-tp-${twoSylWord.id}`,
         kind: 'tone-pair',
-        targetHanzi: twoSylWord.hanzi,
-        targetPinyin: twoSylWord.pinyin,
-        word: twoSylWord,
-      }),
-      sourceWord: twoSylWord,
-      hidePinyinBeforeAnswer: true,
-    });
-  } else {
-    const toneWord = sessionWords[0];
-    const tones = detectAllTones(toneWord.pinyin);
-    const t1 = tones[0] ?? 1;
-    qs.push({
-      id: `duo-tone-${toneWord.id}`,
-      kind: 'tone-identify',
-      badge: 'Luyện tai · Thanh điệu',
-      promptVi: `Nghe và chọn đúng thanh điệu của "${toneWord.hanzi}":`,
-      hanzi: toneWord.hanzi,
-      pinyin: toneWord.pinyin,
-      meaningVi: toneWord.meaningVi,
-      audio: toneWord.audio,
-      options: [
-        { label: 'Thanh 1 (ˉ)', sub: 'Cao bằng · 55', value: '1' },
-        { label: 'Thanh 2 (ˊ)', sub: 'Đi lên · 35', value: '2' },
-        { label: 'Thanh 3 (ˇ)', sub: 'Trầm thấp · 214', value: '3' },
-        { label: 'Thanh 4 (ˋ)', sub: 'Dốc xuống · 51', value: '4' },
-      ],
-      answer: String(t1 === 5 ? 1 : t1),
-      explainVi: `"${toneWord.hanzi}" đọc là ${toneWord.pinyin} — mang Thanh ${t1}.`,
-      sourceWord: toneWord,
-      hidePinyinBeforeAnswer: true,
-    });
+        badge: 'Luyện tai · Cặp thanh điệu',
+        promptVi: `Nghe từ 2 âm tiết "${twoSylWord.hanzi}" và chọn đúng cặp thanh điệu:`,
+        hanzi: twoSylWord.hanzi,
+        pinyin: twoSylWord.pinyin,
+        meaningVi: twoSylWord.meaningVi,
+        audio: twoSylWord.audio,
+        options: opts,
+        answer: correctPair,
+        explainVi: `"${twoSylWord.hanzi}" đọc là ${twoSylWord.pinyin} (${toneName(String(t1))} + ${toneName(String(t2))}).`,
+        coachTipVi: buildSmartMistakeCoach({
+          kind: 'tone-pair',
+          targetHanzi: twoSylWord.hanzi,
+          targetPinyin: twoSylWord.pinyin,
+          word: twoSylWord,
+        }),
+        sourceWord: twoSylWord,
+        hidePinyinBeforeAnswer: true,
+      });
+    } else {
+      const toneWord = sessionWords[0];
+      const tones = detectAllTones(toneWord.pinyin);
+      const t1 = tones[0] ?? 1;
+      qs.push({
+        id: `duo-tone-${toneWord.id}`,
+        kind: 'tone-identify',
+        badge: 'Luyện tai · Thanh điệu',
+        promptVi: `Nghe và chọn đúng thanh điệu của "${toneWord.hanzi}":`,
+        hanzi: toneWord.hanzi,
+        pinyin: toneWord.pinyin,
+        meaningVi: toneWord.meaningVi,
+        audio: toneWord.audio,
+        options: [
+          { label: 'Thanh 1 (ˉ)', sub: 'Cao bằng · 55', value: '1' },
+          { label: 'Thanh 2 (ˊ)', sub: 'Đi lên · 35', value: '2' },
+          { label: 'Thanh 3 (ˇ)', sub: 'Trầm thấp · 214', value: '3' },
+          { label: 'Thanh 4 (ˋ)', sub: 'Dốc xuống · 51', value: '4' },
+        ],
+        answer: String(t1 === 5 ? 1 : t1),
+        explainVi: `"${toneWord.hanzi}" đọc là ${toneWord.pinyin} — mang Thanh ${t1}.`,
+        sourceWord: toneWord,
+        hidePinyinBeforeAnswer: true,
+      });
+    }
   }
 
-  // BẬC 2 (Câu 6): Chiết tự Bộ thủ (từ `radicals.json`) nếu tìm được chữ phù hợp
-  if (radicalsBundle) {
+  // BẬC 2 (Câu 6): Chiết tự Bộ thủ — chỉ bật khi đã làm quen mặt chữ (không ép ở bài đầu người mới tinh)
+  if (radicalsBundle && !isGentleBeginner && !isSoftStarter) {
     const radChallenge = buildRadicalAssemblyChallenge(focusWords, radicalsBundle, seed + 47);
     if (radChallenge) {
       const radOpts = shuffleWithSeed(
@@ -711,12 +726,15 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     });
   }
 
-  // BẬC 2-3 (Câu 8): NGHE CÂU -> XẾP THẺ HÁN TỰ (Cấp 1 bật Pinyin trên thẻ + chỉ chọn câu & thẻ nhiễu từ đã học!)
-  const listenTapWord = withExamples.find((w) => {
-    if (w.id === zhViWord?.id && withExamples.length > 1) return false;
-    const toks = splitSentenceTokens(w.examples[0].hanzi, pool);
-    return toks.length >= 2 && toks.length <= 6 && (stage === 1 || Boolean(w.examples[0].audio));
-  });
+  // BẬC 2-3 (Câu 8): NGHE CÂU -> XẾP THẺ HÁN TỰ — bỏ qua ở 2 bài đầu cho người mới hoàn toàn (Duolingo chỉ mở sau khi quen từ)
+  const listenTapWord =
+    isGentleBeginner || isSoftStarter
+      ? undefined
+      : withExamples.find((w) => {
+          if (w.id === zhViWord?.id && withExamples.length > 1) return false;
+          const toks = splitSentenceTokens(w.examples[0].hanzi, pool);
+          return toks.length >= 2 && toks.length <= 6 && (stage === 1 || Boolean(w.examples[0].audio));
+        });
   if (listenTapWord) {
     const ex = listenTapWord.examples[0];
     const toks = splitSentenceTokens(ex.hanzi, pool);
@@ -805,13 +823,14 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     }
   }
 
-  // BẬC 3 (Câu 10): Dịch Việt → Trung (Word Bank / Gõ Hán tự hoặc Pinyin — chỉ dùng câu ngắn & thẻ nhiễu đã dạy)
-  const wbWord =
-    withExamples.find((w) => {
-      if (w.id === listenTapWord?.id && withExamples.length > 2) return false;
-      const toks = splitSentenceTokens(w.examples[0].hanzi, pool);
-      return toks.length >= 2 && toks.length <= 6;
-    }) ?? withExamples[0];
+  // BẬC 3 (Câu 10): Dịch Việt → Trung — người mới hoàn toàn bỏ qua ở 2 bài đầu để tránh quá tải sản xuất câu ngược
+  const wbWord = isGentleBeginner
+    ? undefined
+    : (withExamples.find((w) => {
+        if (w.id === listenTapWord?.id && withExamples.length > 2) return false;
+        const toks = splitSentenceTokens(w.examples[0].hanzi, pool);
+        return toks.length >= 2 && toks.length <= 6;
+      }) ?? withExamples[0]);
   if (wbWord) {
     const ex = wbWord.examples[0];
     const toks = splitSentenceTokens(ex.hanzi, pool);
@@ -840,21 +859,25 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     });
   }
 
-  // BẬC 3 (Câu 11): Đọc to có chấm điểm từng chữ (`speechScore.ts` + WAV chuẩn iPadOS)
-  const speakWord = focusWords[0] ?? sessionWords[0];
+  // BẬC 3 (Câu 11): Đọc to có chấm điểm từng chữ — ưu tiên từ/câu thuần chữ Hán (không trộn tên Latin làm nhiễu ASR zh-CN)
+  const speakWord =
+    focusWords.find((w) => !/[A-Za-z]/.test(w.examples?.[0]?.hanzi ?? w.hanzi)) ?? focusWords[0] ?? sessionWords[0];
   if (speakWord) {
-    const ex = speakWord.examples?.[0];
+    const rawEx = speakWord.examples?.[0];
+    const useWordOnly = isGentleBeginner || (rawEx && /[A-Za-z]/.test(rawEx.hanzi));
     qs.push({
       id: `duo-speak-${speakWord.id}`,
       kind: 'quick-speak',
       badge: 'Đọc to · Chấm điểm từng chữ',
       promptVi: 'Nghe mẫu rồi bấm micro đọc to để chấm điểm từng chữ Hán:',
-      hanzi: ex?.hanzi ?? speakWord.hanzi,
-      pinyin: ex?.pinyin ?? speakWord.pinyin,
-      meaningVi: ex?.vi ?? speakWord.meaningVi,
-      audio: ex?.audio ?? speakWord.audio,
+      hanzi: useWordOnly ? speakWord.hanzi : (rawEx?.hanzi ?? speakWord.hanzi),
+      pinyin: useWordOnly ? speakWord.pinyin : (rawEx?.pinyin ?? speakWord.pinyin),
+      meaningVi: useWordOnly ? speakWord.meaningVi : (rawEx?.vi ?? speakWord.meaningVi),
+      audio: useWordOnly ? speakWord.audio : (rawEx?.audio ?? speakWord.audio),
       answer: 'SPOKEN',
-      explainVi: `${ex?.hanzi ?? speakWord.hanzi} (${ex?.pinyin ?? speakWord.pinyin})`,
+      explainVi: useWordOnly
+        ? `${speakWord.hanzi} (${speakWord.pinyin}) = ${speakWord.meaningVi}`
+        : `${rawEx?.hanzi ?? speakWord.hanzi} (${rawEx?.pinyin ?? speakWord.pinyin})`,
       sourceWord: speakWord,
     });
   }

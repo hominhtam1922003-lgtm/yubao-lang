@@ -116,6 +116,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       allCourseWords: allWords,
       extraStageWords: stageExtraWords,
       isLegendary,
+      startingLevel: settings.startingLevel ?? 1,
     });
     // Yubao Brain (FSRS-5 R(t)): tự tiêm 1–2 thẻ sắp quên đúng cửa sổ R ∈ [0.50, 0.86] vào bài học mới
     if (opts.mode === 'unit') {
@@ -677,9 +678,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
           ${(q.options ?? [])
             .map(
-              (o, i) => `
+              (o) => `
               <button type="button" class="yw-match-card ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${feedback ? 'disabled' : ''}>
-                <span style="font-size:11.5px;color:var(--ac-muted);font-weight:700;">Phím ${i + 1}</span>
                 <span style="font-size:16px;">${escapeHtml(o.label)}</span>
               </button>
             `,
@@ -699,9 +699,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
           ${(q.options ?? [])
             .map(
-              (o, i) => `
+              (o) => `
               <button type="button" class="yw-match-card ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${feedback ? 'disabled' : ''}>
-                <span style="font-size:11.5px;color:var(--ac-muted);font-weight:700;">Phím ${i + 1}</span>
                 <span style="font-size:21px;font-weight:800;">${escapeHtml(o.label)}</span>
                 ${feedback && o.sub ? `<span style="font-size:12.5px;color:var(--ac-muted);">${escapeHtml(o.sub)}</span>` : ''}
               </button>
@@ -719,9 +718,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;">
           ${(q.options ?? [])
             .map(
-              (o, i) => `
+              (o) => `
               <button type="button" class="yw-match-card ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${feedback ? 'disabled' : ''}>
-                <span style="font-size:11.5px;color:var(--ac-muted);font-weight:700;">Phím ${i + 1}</span>
                 <span style="font-size:22px;font-weight:800;">${escapeHtml(o.label)}</span>
                 ${o.sub ? `<span style="font-size:12.5px;color:var(--ac-muted);">${escapeHtml(o.sub)}</span>` : ''}
               </button>
@@ -835,8 +833,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         ${
           !feedback
             ? `<div style="display:flex;gap:10px;padding-top:12px;border-top:1.5px solid var(--ac-border);">
-                <button type="button" class="btn btn-comm" data-ls-spdone>Tôi đã đọc theo rõ ràng</button>
-                <button type="button" class="btn btn-soft" data-ls-spskip>Bỏ qua lúc này</button>
+                ${!hasAsr && recordedUrl ? `<button type="button" class="btn btn-comm" data-ls-spdone>Xác nhận đã thu âm luyện nói</button>` : ''}
+                <button type="button" class="btn btn-soft" data-ls-spskip>Hiện không nói được (bỏ qua)</button>
               </div>`
             : ''
         }
@@ -1066,15 +1064,15 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           speakStatus = `Máy nhận diện: “${res.transcript}” (Khớp ${pronReport.scorePct}%)`;
           finishQ(true, q, `Phát âm tốt (${pronReport.scorePct}%)! Máy nhận diện: "${res.transcript}".`);
         } else {
-          speakStatus = `Máy nghe được: “${res.transcript}” — xem phân tích từng từ bên dưới rồi thử lại nhé.`;
+          speakStatus = `Chưa đạt (${pronReport.scorePct}% / cần ≥70%) — máy nghe được “${res.transcript}”. Hãy nghe mẫu và đọc lại các từ báo đỏ bên dưới.`;
           render();
         }
       } catch (err) {
         isListeningAsr = false;
         speakStatus =
           err instanceof RecognizeError
-            ? `${recognizeErrorMessage(err.kind)} Bạn có thể thu WAV tự nghe hoặc bấm xác nhận.`
-            : 'Chưa nhận diện được giọng — bạn có thể thu WAV tự nghe hoặc bấm xác nhận.';
+            ? `${recognizeErrorMessage(err.kind)} Bạn hãy bấm "Nói để chấm điểm" thử lại hoặc bấm bỏ qua.`
+            : 'Chưa nhận diện được giọng — hãy nói to rõ hơn hoặc bấm bỏ qua lúc này.';
         render();
       }
     });

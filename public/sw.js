@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yubao-lang-v7';
+const CACHE_NAME = 'yubao-lang-v8';
 const AUDIO_CACHE = 'yubao-lang-audio-v1';
 
 self.addEventListener('install', () => {
@@ -41,7 +41,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-cache' })
       .then((res) => {
         if (
           res.ok &&
