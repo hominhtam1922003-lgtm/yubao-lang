@@ -152,7 +152,7 @@ export async function buyStreakFreezeWithGems(): Promise<{ ok: boolean; error?: 
   const db = await getDb();
   const cur = await ensureProgress();
   if (cur.freezesLeft >= MAX_STREAK_FREEZES) {
-    return { ok: false, error: `Bạn đã có tối đa ${MAX_STREAK_FREEZES} lá chắn Đóng băng chuỗi.` };
+    return { ok: false, error: `Bạn đã có tối đa ${MAX_STREAK_FREEZES} lượt Bảo vệ chuỗi.` };
   }
   if (cur.gems < STREAK_FREEZE_GEM_PRICE) {
     return { ok: false, error: `Cần ${STREAK_FREEZE_GEM_PRICE} Ngọc để mua (bạn hiện có ${cur.gems} Ngọc).` };

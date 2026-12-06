@@ -1,3 +1,4 @@
+import { CURRENT_ONBOARDING_VERSION } from './services/db';
 import { ensureSettings, saveSettings } from './services/srsEngine';
 import { escapeHtml } from './utils/html';
 
@@ -41,7 +42,7 @@ export async function startRouter(root: HTMLElement): Promise<void> {
       const curSettings = await ensureSettings();
 
       if (parts.length === 0) {
-        if (!curSettings.onboardingDone) {
+        if (!curSettings.onboardingDone || (curSettings.onboardingVersion ?? 0) < CURRENT_ONBOARDING_VERSION) {
           const { renderOnboardingScreen } = await import('./screens/OnboardingScreen');
           if (seq !== navSeq) return;
           cleanup = await renderOnboardingScreen(root);
@@ -78,7 +79,7 @@ export async function startRouter(root: HTMLElement): Promise<void> {
         cleanup = await renderMockTestScreen(root, 'zh');
       } else if (parts[0] === 'en' || parts[0] === 'ja') {
         const lang = parts[0];
-        if (curSettings.activeLang !== lang) void saveSettings({ activeLang: lang });
+        if (curSettings.activeLang !== lang) await saveSettings({ activeLang: lang }).catch(() => {});
         const sub = parts[1] ?? 'path';
         if (sub === 'path') {
           const { renderLangPathScreen } = await import('./screens/LangPathScreen');
@@ -122,11 +123,12 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           cleanup = await renderLangPathScreen(root, lang);
         }
       } else if (parts[0] === 'path') {
-        if (curSettings.activeLang !== 'zh') void saveSettings({ activeLang: 'zh' });
+        if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }).catch(() => {});
         const { renderLearningPathScreen } = await import('./screens/LearningPathScreen');
         if (seq !== navSeq) return;
         cleanup = await renderLearningPathScreen(root);
       } else if (parts[0] === 'duo') {
+        if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }).catch(() => {});
         const { renderDuoLessonScreen } = await import('./screens/DuoLessonScreen');
         if (seq !== navSeq) return;
         if (parts[1] === 'mistakes') cleanup = await renderDuoLessonScreen(root, { mode: 'mistakes' });
@@ -136,22 +138,27 @@ export async function startRouter(root: HTMLElement): Promise<void> {
         else if (parts[1] === 'components') cleanup = await renderDuoLessonScreen(root, { mode: 'components', topicId: Number(parts[2]) || 1 });
         else cleanup = await renderDuoLessonScreen(root, { mode: 'unit', topicId: Number(parts[2] ?? parts[1]) || 1, lessonIndex: Number(parts[3]) || 1 });
       } else if (parts[0] === 'hanzi-lab') {
+        if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }).catch(() => {});
         const { renderHanziLabScreen } = await import('./screens/HanziLabScreen');
         if (seq !== navSeq) return;
         cleanup = await renderHanziLabScreen(root);
       } else if (parts[0] === 'pinyin-lab') {
+        if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }).catch(() => {});
         const { renderPinyinLabScreen } = await import('./screens/PinyinLabScreen');
         if (seq !== navSeq) return;
         cleanup = await renderPinyinLabScreen(root);
       } else if (parts[0] === 'stories') {
+        if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }).catch(() => {});
         const { renderStoriesScreen } = await import('./screens/StoriesScreen');
         if (seq !== navSeq) return;
         cleanup = await renderStoriesScreen(root, parts[1] ? Number(parts[1]) || undefined : undefined);
       } else if (parts[0] === 'radio') {
+        if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }).catch(() => {});
         const { renderRadioScreen } = await import('./screens/RadioScreen');
         if (seq !== navSeq) return;
         cleanup = await renderRadioScreen(root, parts[1] ? Number(parts[1]) || undefined : undefined);
       } else if (parts[0] === 'match-madness') {
+        if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }).catch(() => {});
         const { renderMatchMadnessScreen } = await import('./screens/MatchMadnessScreen');
         if (seq !== navSeq) return;
         cleanup = await renderMatchMadnessScreen(root);

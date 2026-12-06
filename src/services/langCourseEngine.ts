@@ -341,32 +341,172 @@ export function buildLangMistakeCoach(opts: {
   return fallbackTip;
 }
 
-export function splitLangTargetTiles(lang: LangCode, sentence: string): string[] {
+const JA_FIXED_LEXICON: string[] = [
+  'よろしくお願いします',
+  'よろしくおねがいします',
+  'おはようございます',
+  'ありがとうございます',
+  'ごちそうさまでした',
+  'はじめまして',
+  'いただきます',
+  'お疲れ様です',
+  'こんにちは',
+  'こんばんは',
+  'すみません',
+  'さようなら',
+  'ありがとう',
+  'おはよう',
+  'よろしく',
+  'ベトナム人',
+  'わたしたち',
+  'わたし',
+  'あなた',
+  'お元気',
+  'お名前',
+  'ました',
+  'ません',
+  'でした',
+  'ですか',
+  'ますか',
+  'ください',
+  'ています',
+  'ていました',
+  'たいです',
+  'ましょう',
+  'でしょう',
+  'です',
+  'ます',
+  'から',
+  'まで',
+  'より',
+  'けれど',
+  'でも',
+  'そして',
+  'だから',
+  'とても',
+  'どこ',
+  'いつ',
+  'だれ',
+  'なに',
+  'なん',
+  'これ',
+  'それ',
+  'あれ',
+  'ここ',
+  'そこ',
+  'あそこ',
+  'はい',
+  'いいえ',
+  'また',
+  'さん',
+  'いい',
+];
+
+const JA_SINGLE_PARTICLES = new Set(['は', 'が', 'を', 'に', 'で', 'へ', 'と', 'の', 'も', 'か', 'ね', 'よ']);
+const JA_CLAUSE_ENDINGS = ['ていました', 'ています', 'ください', 'たいです', 'ましょう', 'でしょう', 'ました', 'ません', 'でした', 'ですか', 'ますか', 'です', 'ます'];
+
+export function splitLangTargetTiles(lang: LangCode, sentence: string, vocabPool: LangVocabItem[] = []): string[] {
   if (lang === 'en') {
     return sentence
       .replace(/[.,!?;:"“”]/g, '')
       .split(/\s+/)
       .filter(Boolean);
   }
-  const clean = sentence.replace(/[。、！？「」\s]/g, '');
-  const particles = new Set(['は', 'が', 'を', 'に', 'で', 'へ', 'と', 'の', 'も', 'か', 'ね', 'よ']);
-  const out: string[] = [];
-  let buf = '';
-  for (const ch of Array.from(clean)) {
-    if (particles.has(ch) && buf.length >= 1) {
-      out.push(buf);
-      out.push(ch);
-      buf = '';
-    } else {
-      buf += ch;
-      if (buf.length >= 4) {
-        out.push(buf);
-        buf = '';
-      }
-    }
+
+  // Tách tiếng Nhật theo ranh giới mệnh đề + từ điển khóa học + cụm Katakana/Kanji (TUYỆT ĐỐI không cắt vỡ giữa từ!)
+  const dictSet = new Set<string>(JA_FIXED_LEXICON);
+  for (const w of vocabPool) {
+    const t = w.text.trim();
+    if (t.length >= 2) dictSet.add(t);
   }
-  if (buf) out.push(buf);
-  return out.length >= 2 ? out : Array.from(clean);
+  const dict = Array.from(dictSet).sort((a, b) => b.length - a.length);
+
+  const clauses = sentence
+    .split(/[。、！？「」『』・,.!?\u3000\s]+/)
+    .map((c) => c.trim())
+    .filter(Boolean);
+
+  const out: string[] = [];
+  for (const clause of clauses) {
+    let i = 0;
+    let hiraBuf = '';
+    const flushHira = () => {
+      if (hiraBuf) {
+        out.push(hiraBuf);
+        hiraBuf = '';
+      }
+    };
+
+    while (i < clause.length) {
+      const rest = clause.slice(i);
+
+      // 1. Khớp dài nhất trong từ điển từ vựng + cụm cố định (VD: おはようございます, はじめまして, 先生, ベトナム人)
+      let dictHit = '';
+      for (const w of dict) {
+        if (rest.startsWith(w)) {
+          dictHit = w;
+          break;
+        }
+      }
+      if (dictHit) {
+        flushHira();
+        out.push(dictHit);
+        i += dictHit.length;
+        continue;
+      }
+
+      // 2. Giữ nguyên cả cụm Katakana (VD: ミン, ベトナム, コーヒー, ホテル)
+      const kataMatch = /^[\u30A1-\u30FA\u30FC]+/.exec(rest);
+      if (kataMatch) {
+        flushHira();
+        out.push(kataMatch[0]);
+        i += kataMatch[0].length;
+        continue;
+      }
+
+      // 3. Giữ nguyên số / Latin nếu có
+      const latinMatch = /^[A-Za-z0-9０-９]+/.exec(rest);
+      if (latinMatch) {
+        flushHira();
+        out.push(latinMatch[0]);
+        i += latinMatch[0].length;
+        continue;
+      }
+
+      // 4. Giữ nguyên cụm Kanji (VD: 大学生, 図書館)
+      const kanjiMatch = /^[\u4E00-\u9FFF々]+/.exec(rest);
+      if (kanjiMatch) {
+        flushHira();
+        out.push(kanjiMatch[0]);
+        i += kanjiMatch[0].length;
+        continue;
+      }
+
+      // 5. Đuôi lịch sự / chia động từ ở cuối vế
+      const endHit = JA_CLAUSE_ENDINGS.find((e) => rest.startsWith(e));
+      if (endHit) {
+        flushHira();
+        out.push(endHit);
+        i += endHit.length;
+        continue;
+      }
+
+      // 6. Trợ từ đơn lẻ (chỉ tách sau khi đã có thành phần đứng trước, không tách giữa từ điển)
+      const ch = clause[i];
+      if (JA_SINGLE_PARTICLES.has(ch) && (hiraBuf.length > 0 || out.length > 0)) {
+        flushHira();
+        out.push(ch);
+        i += 1;
+        continue;
+      }
+
+      hiraBuf += ch;
+      i += 1;
+    }
+    flushHira();
+  }
+
+  return out.length >= 1 ? out : [sentence.trim()].filter(Boolean);
 }
 
 function splitViTiles(sentenceVi: string): string[] {
@@ -380,6 +520,49 @@ function pickExampleForWord(w: LangVocabItem, seed: number) {
   const all = [w.example, ...(w.examples ?? [])].filter((ex) => Boolean(ex?.target));
   if (all.length <= 1) return w.example;
   return all[Math.abs(seed) % all.length];
+}
+
+export function pickSmartLangDistractors(
+  target: LangVocabItem,
+  preferredPool: LangVocabItem[],
+  fallbackPool: LangVocabItem[],
+  count: number,
+  seed: number,
+): LangVocabItem[] {
+  const prefIds = new Set(preferredPool.map((w) => w.id));
+  const targetStage = Math.ceil(target.unitId / 4);
+  const seenKey = new Set<string>([target.id, target.text.toLowerCase(), target.meaningVi.toLowerCase()]);
+  const combined: LangVocabItem[] = [];
+  for (const w of [...preferredPool, ...fallbackPool]) {
+    if (w.id === target.id || w.text === target.text || w.meaningVi === target.meaningVi) continue;
+    if (seenKey.has(w.id)) continue;
+    seenKey.add(w.id);
+    combined.push(w);
+  }
+  const scored = combined.map((w, idx) => {
+    let score = 0;
+    if (prefIds.has(w.id)) score += 45;
+    if (w.unitId === target.unitId) score += 35;
+    else if (Math.ceil(w.unitId / 4) === targetStage) score += 18;
+    if (w.pos && target.pos && w.pos === target.pos) score += 16;
+    if (Math.abs(w.text.length - target.text.length) <= 3) score += 8;
+    const jitter = (seed * 31 + idx * 17) % 11;
+    return { w, score: score + jitter };
+  });
+  scored.sort((a, b) => b.score - a.score);
+  const out: LangVocabItem[] = [];
+  const usedMean = new Set<string>([target.meaningVi.toLowerCase()]);
+  const usedText = new Set<string>([target.text.toLowerCase()]);
+  for (const item of scored) {
+    if (out.length >= count) break;
+    const mKey = item.w.meaningVi.toLowerCase();
+    const tKey = item.w.text.toLowerCase();
+    if (usedMean.has(mKey) || usedText.has(tKey)) continue;
+    usedMean.add(mKey);
+    usedText.add(tKey);
+    out.push(item.w);
+  }
+  return out;
 }
 
 export function buildLangLessonSession(params: {
@@ -401,13 +584,8 @@ export function buildLangLessonSession(params: {
   const pool = allCourseWords.length >= 8 ? allCourseWords : mergedWords;
   const qs: LangQuestion[] = [];
 
-  const pickDistractors = (target: LangVocabItem, salt: number, count = 3): LangVocabItem[] => {
-    const others = pool.filter((w) => w.id !== target.id && w.meaningVi !== target.meaningVi && w.text !== target.text);
-    const sameUnit = others.filter((w) => w.unitId === target.unitId);
-    const otherUnits = others.filter((w) => w.unitId !== target.unitId);
-    const ranked = [...shuffleWithSeed(sameUnit, seed + salt), ...shuffleWithSeed(otherUnits, seed + salt + 7)];
-    return ranked.slice(0, count);
-  };
+  const pickDistractors = (target: LangVocabItem, salt: number, count = 3): LangVocabItem[] =>
+    pickSmartLangDistractors(target, chosen, mergedWords.length >= 6 ? mergedWords : pool, count, seed + salt);
 
   // 1-2: Nạp từ mới (hoặc Nghe thuần nếu Legendary)
   chosen.slice(0, 2).forEach((w, idx) => {
@@ -432,7 +610,7 @@ export function buildLangLessonSession(params: {
         explainVi: `${w.text} (${w.reading ? `${w.reading} · ` : ''}${w.phonetic}) = ${w.meaningVi}`,
         coachTipVi: w.noteVi || unit.grammar.vsVietnameseVi,
         sourceWord: w,
-        hideHintsBeforeAnswer: true,
+        hideHintsBeforeAnswer: isLegendary || unit.stage >= 2,
       });
     } else {
       qs.push({
@@ -500,7 +678,7 @@ export function buildLangLessonSession(params: {
       explainVi: `${pureW.text} (${pureW.phonetic}) = ${pureW.meaningVi}`,
       coachTipVi: pureW.noteVi,
       sourceWord: pureW,
-      hideHintsBeforeAnswer: true,
+      hideHintsBeforeAnswer: isLegendary || unit.stage >= 2,
     });
   }
 
@@ -508,7 +686,7 @@ export function buildLangLessonSession(params: {
   const ltWord = chosen[1] ?? chosen[0];
   const ltEx = ltWord ? pickExampleForWord(ltWord, seed + 5) : undefined;
   if (ltWord && ltEx?.target) {
-    const tiles = splitLangTargetTiles(lang, ltEx.target);
+    const tiles = splitLangTargetTiles(lang, ltEx.target, pool);
     const extra = pickDistractors(ltWord, 53, 2).map((d) => d.text);
     qs.push({
       id: `${lang}-ltap-${ltWord.id}`,
@@ -523,7 +701,7 @@ export function buildLangLessonSession(params: {
       explainVi: `${ltEx.target} — ${ltEx.vi}`,
       coachTipVi: unit.grammar.vsVietnameseVi,
       sourceWord: ltWord,
-      hideHintsBeforeAnswer: true,
+      hideHintsBeforeAnswer: isLegendary || unit.stage >= 2,
     });
   }
 
@@ -554,8 +732,9 @@ export function buildLangLessonSession(params: {
   if (wToVi) {
     const exViObj = pickExampleForWord(wToVi, seed + 19);
     const viToks = splitViTiles(exViObj.vi);
-    const extraVi = ['tôi', 'bạn', 'rất', 'hôm nay', 'không', 'đi', 'thích'].filter(
-      (x) => !viToks.some((t) => t.toLowerCase() === x),
+    const viLower = new Set(viToks.map((t) => t.toLowerCase()));
+    const extraVi = ['tôi', 'bạn', 'rất', 'không', 'đi', 'thích', 'vui', 'khỏe'].filter(
+      (x) => !viLower.has(x),
     );
     qs.push({
       id: `${lang}-tovi-${wToVi.id}`,
@@ -578,7 +757,7 @@ export function buildLangLessonSession(params: {
   const wToTarget = chosen[3] ?? chosen[1] ?? chosen[0];
   if (wToTarget) {
     const exTgtObj = pickExampleForWord(wToTarget, seed + 29);
-    const targetToks = splitLangTargetTiles(lang, exTgtObj.target);
+    const targetToks = splitLangTargetTiles(lang, exTgtObj.target, pool);
     const distractors = pickDistractors(wToTarget, 83, 2).map((d) => d.text);
     qs.push({
       id: `${lang}-totarget-${wToTarget.id}`,
@@ -627,10 +806,7 @@ export function buildLangPlacementSession(course: LangCourseBundle): LangQuestio
     const stWords = stUnits.flatMap((u) => u.words);
     const sample = shuffleWithSeed(stWords, st.id * 41 + 7).slice(0, 2);
     sample.forEach((w, idx) => {
-      const others = shuffleWithSeed(
-        allWords.filter((x) => x.id !== w.id && x.meaningVi !== w.meaningVi),
-        st.id * 19 + idx * 11,
-      ).slice(0, 3);
+      const others = pickSmartLangDistractors(w, stWords.filter((x) => x.unitId === w.unitId), stWords, 3, st.id * 19 + idx * 11);
       qs.push({
         id: `${lang}-place-s${st.id}-${idx}`,
         kind: idx === 0 ? 'listen-meaning' : 'listen-target',
@@ -661,10 +837,7 @@ export function buildLangHeartRecoverySession(course: LangCourseBundle): LangQue
   const sample = shuffleWithSeed(allWords, (Date.now() % 997) + 13).slice(0, 5);
   const qs: LangQuestion[] = [];
   sample.slice(0, 4).forEach((w, idx) => {
-    const dist = shuffleWithSeed(
-      allWords.filter((x) => x.id !== w.id && x.meaningVi !== w.meaningVi),
-      idx * 31 + 5,
-    ).slice(0, 3);
+    const dist = pickSmartLangDistractors(w, allWords.filter((x) => x.unitId === w.unitId), allWords, 3, idx * 31 + 5);
     qs.push({
       id: `${lang}-heal-${w.id}-${idx}`,
       kind: 'listen-meaning',

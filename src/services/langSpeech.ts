@@ -40,6 +40,7 @@ const VOICE_SCORES: Record<string, Record<SpeakerRole, RegExp[]>> = {
 const mp3ManifestCache = new Map<LangCode, Record<string, string> | null>();
 let activeUtteranceRef: SpeechSynthesisUtterance | null = null;
 let speechWatchdog: ReturnType<typeof setTimeout> | null = null;
+let speakDelayTimer: ReturnType<typeof setTimeout> | null = null;
 
 export interface AudioEnvDiagnostics {
   hasSpeechSynthesis: boolean;
@@ -197,6 +198,10 @@ export function setJapaneseFuriganaEnabled(enabled: boolean): void {
 
 export function stopLangSpeech(): void {
   audioService.stop();
+  if (speakDelayTimer !== null) {
+    clearTimeout(speakDelayTimer);
+    speakDelayTimer = null;
+  }
   if (speechWatchdog !== null) {
     clearTimeout(speechWatchdog);
     speechWatchdog = null;
@@ -245,11 +250,19 @@ export function speakLangText(
       onEnd?.();
       return;
     }
+    audioService.stop();
+    if (speakDelayTimer !== null) {
+      clearTimeout(speakDelayTimer);
+      speakDelayTimer = null;
+    }
     if (speechWatchdog !== null) {
       clearTimeout(speechWatchdog);
       speechWatchdog = null;
     }
-    window.speechSynthesis.cancel();
+    const wasBusy = Boolean(window.speechSynthesis.speaking || window.speechSynthesis.pending);
+    if (wasBusy) {
+      window.speechSynthesis.cancel();
+    }
     if (window.speechSynthesis.paused) {
       try {
         window.speechSynthesis.resume();
@@ -285,7 +298,17 @@ export function speakLangText(
       // Watchdog ngăn lỗi treo onend trên một số bản Chrome/WebView
       speechWatchdog = setTimeout(done, Math.max(4500, Math.min(25000, clean.length * 260)));
     }
-    window.speechSynthesis.speak(u);
+    // Tránh lỗi Chrome nuốt câu nói khi gọi cancel() + speak() trong cùng 1 tick
+    if (wasBusy) {
+      speakDelayTimer = setTimeout(() => {
+        speakDelayTimer = null;
+        if (!ended && activeUtteranceRef === u) {
+          window.speechSynthesis.speak(u);
+        }
+      }, 40);
+    } else {
+      window.speechSynthesis.speak(u);
+    }
   } catch {
     onEnd?.();
   }

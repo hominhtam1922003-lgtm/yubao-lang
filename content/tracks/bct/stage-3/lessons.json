@@ -20,13 +20,13 @@
       "examples": [
         {
           "hanzi": "你负责客户，我负责产品。",
-          "pinyin": "nǐ fù zé kè hù， wǒ fù zé chǎn pǐn。",
+          "pinyin": "nǐ fù zé kè hù, wǒ fù zé chǎn pǐn.",
           "vi": "Bạn phụ trách khách hàng, mình phụ trách sản phẩm.",
           "audio": "audio/teacher-465514c07c38.mp3"
         },
         {
           "hanzi": "Yubao负责记录。",
-          "pinyin": "Yubao fù zé jì lù。",
+          "pinyin": "Yubao fù zé jì lù.",
           "vi": "Yubao phụ trách ghi chép.",
           "audio": "audio/teacher-b0bd2eee09c2.mp3"
         }
@@ -44,10 +44,10 @@
       {
         "id": "p-bc-t17-1",
         "frame": "你负责___，我负责产品。",
-        "pinyin": "nǐ fù zé ___ ， wǒ fù zé chǎn pǐn。",
+        "pinyin": "nǐ fù zé ___, wǒ fù zé chǎn pǐn.",
         "meaningVi": "Bạn phụ trách ___, mình phụ trách sản phẩm.",
         "exampleHanzi": "你负责客户，我负责产品。",
-        "examplePinyin": "nǐ fù zé kè hù， wǒ fù zé chǎn pǐn。",
+        "examplePinyin": "nǐ fù zé kè hù, wǒ fù zé chǎn pǐn.",
         "exampleVi": "Bạn phụ trách khách hàng, mình phụ trách sản phẩm.",
         "slots": {
           "promptVi": "Điền từ 'khách hàng':",
@@ -75,10 +75,10 @@
       {
         "id": "p-bc-t17-2",
         "frame": "请大家___。",
-        "pinyin": "qǐng dà jiā ___ 。",
+        "pinyin": "qǐng dà jiā ___.",
         "meaningVi": "Mời mọi người ___.",
         "exampleHanzi": "请大家发言。",
-        "examplePinyin": "qǐng dà jiā fā yán。",
+        "examplePinyin": "qǐng dà jiā fā yán.",
         "exampleVi": "Mời mọi người phát biểu.",
         "slots": {
           "promptVi": "Điền từ 'phát biểu':",
@@ -106,10 +106,10 @@
       {
         "id": "p-bc-t17-3",
         "frame": "经理___今天的会议。",
-        "pinyin": "jīng lǐ ___ jīn tiān de huì yì。",
+        "pinyin": "jīng lǐ ___ jīn tiān de huì yì.",
         "meaningVi": "Quản lý ___ cuộc họp hôm nay.",
         "exampleHanzi": "经理主持今天的会议。",
-        "examplePinyin": "jīng lǐ zhǔ chí jīn tiān de huì yì。",
+        "examplePinyin": "jīng lǐ zhǔ chí jīn tiān de huì yì.",
         "exampleVi": "Quản lý chủ trì cuộc họp hôm nay.",
         "slots": {
           "promptVi": "Điền từ 'chủ trì':",
@@ -140,7 +140,7 @@
         "speaker": "经理",
         "voiceRole": "formal",
         "hanzi": "大家好，今天我们开会。",
-        "pinyin": "dà jiā hǎo， jīn tiān wǒ men kāi huì。",
+        "pinyin": "dà jiā hǎo, jīn tiān wǒ men kāi huì.",
         "vi": "Chào mọi người, hôm nay chúng ta họp.",
         "mode": "npc",
         "goalLabel": "formal",
@@ -150,7 +150,7 @@
         "speaker": "经理",
         "voiceRole": "formal",
         "hanzi": "我主持会议，Yubao负责记录。",
-        "pinyin": "wǒ zhǔ chí huì yì， Yubao fù zé jì lù。",
+        "pinyin": "wǒ zhǔ chí huì yì, Yubao fù zé jì lù.",
         "vi": "Mình chủ trì cuộc họp, Yubao phụ trách ghi chép.",
         "mode": "npc",
         "goalLabel": "formal",
@@ -160,26 +160,26 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "好的，我记录大家的发言。",
-        "pinyin": "hǎo de， wǒ jì lù dà jiā de fā yán。",
+        "pinyin": "hǎo de, wǒ jì lù dà jiā de fā yán.",
         "vi": "Vâng, mình ghi chép phần phát biểu của mọi người.",
         "mode": "choice",
         "goalLabel": "Ghi chép phát biểu",
         "choices": [
           {
             "hanzi": "好的，我记录大家的发言。",
-            "pinyin": "hǎo de， wǒ jì lù dà jiā de fā yán。",
+            "pinyin": "hǎo de, wǒ jì lù dà jiā de fā yán.",
             "vi": "Vâng, mình ghi chép phần phát biểu của mọi người.",
             "correct": true
           },
           {
             "hanzi": "我想喝水。",
-            "pinyin": "wǒ xiǎng hē shuǐ。",
+            "pinyin": "wǒ xiǎng hē shuǐ.",
             "vi": "Mình muốn uống nước.",
             "correct": false
           },
           {
             "hanzi": "今天天气很好。",
-            "pinyin": "jīn tiān tiān qì hěn hǎo。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
             "vi": "Hôm nay thời tiết rất tốt.",
             "correct": false
           }
@@ -190,7 +190,7 @@
         "speaker": "Hà",
         "voiceRole": "female",
         "hanzi": "我们先分工，再做任务。",
-        "pinyin": "wǒ men xiān fēn gōng， zài zuò rèn wu。",
+        "pinyin": "wǒ men xiān fēn gōng, zài zuò rèn wu.",
         "vi": "Chúng mình phân công trước, rồi mới làm nhiệm vụ.",
         "mode": "npc",
         "goalLabel": "female",
@@ -200,7 +200,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "你负责客户，我负责产品。",
-        "pinyin": "nǐ fù zé kè hù， wǒ fù zé chǎn pǐn。",
+        "pinyin": "nǐ fù zé kè hù, wǒ fù zé chǎn pǐn.",
         "vi": "Bạn phụ trách khách hàng, mình phụ trách sản phẩm.",
         "mode": "tiles",
         "goalLabel": "Nói phần phân công",
@@ -214,7 +214,7 @@
         "speaker": "经理",
         "voiceRole": "formal",
         "hanzi": "今天的任务很多，请大家发言。",
-        "pinyin": "jīn tiān de rèn wu hěn duō， qǐng dà jiā fā yán。",
+        "pinyin": "jīn tiān de rèn wu hěn duō, qǐng dà jiā fā yán.",
         "vi": "Nhiệm vụ hôm nay rất nhiều, mời mọi người phát biểu.",
         "mode": "npc",
         "goalLabel": "formal",
@@ -224,7 +224,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我的任务是记录和分工。",
-        "pinyin": "wǒ de rèn wu shì jì lù hé fēn gōng。",
+        "pinyin": "wǒ de rèn wu shì jì lù hé fēn gōng.",
         "vi": "Nhiệm vụ của mình là ghi chép và phân công.",
         "mode": "shadow",
         "goalLabel": "Nhắc lại nhiệm vụ",
@@ -234,7 +234,7 @@
         "speaker": "Hà",
         "voiceRole": "female",
         "hanzi": "分工好了，我们开始做吧。",
-        "pinyin": "fēn gōng hǎo le， wǒ men kāi shǐ zuò ba。",
+        "pinyin": "fēn gōng hǎo le, wǒ men kāi shǐ zuò ba.",
         "vi": "Phân công xong rồi, chúng mình bắt đầu làm nhé.",
         "mode": "npc",
         "goalLabel": "female",
@@ -244,26 +244,26 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "好，我先记录，再去做任务。",
-        "pinyin": "hǎo， wǒ xiān jì lù， zài qù zuò rèn wu。",
+        "pinyin": "hǎo, wǒ xiān jì lù, zài qù zuò rèn wu.",
         "vi": "Được, mình ghi chép trước, rồi đi làm nhiệm vụ.",
         "mode": "choice",
         "goalLabel": "Chốt việc của mình",
         "choices": [
           {
             "hanzi": "好，我先记录，再去做任务。",
-            "pinyin": "hǎo， wǒ xiān jì lù， zài qù zuò rèn wu。",
+            "pinyin": "hǎo, wǒ xiān jì lù, zài qù zuò rèn wu.",
             "vi": "Được, mình ghi chép trước, rồi đi làm nhiệm vụ.",
             "correct": true
           },
           {
             "hanzi": "我想喝水。",
-            "pinyin": "wǒ xiǎng hē shuǐ。",
+            "pinyin": "wǒ xiǎng hē shuǐ.",
             "vi": "Mình muốn uống nước.",
             "correct": false
           },
           {
             "hanzi": "今天天气很好。",
-            "pinyin": "jīn tiān tiān qì hěn hǎo。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
             "vi": "Hôm nay thời tiết rất tốt.",
             "correct": false
           }
@@ -357,7 +357,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ còn thiếu vào câu:",
         "hanziPrompt": "请大家___。",
-        "pinyinPrompt": "qǐng dà jiā ___ 。",
+        "pinyinPrompt": "qǐng dà jiā ___.",
         "options": [
           {
             "label": "发言",
@@ -395,7 +395,7 @@
         "kind": "meaning-choice",
         "promptVi": "Câu sau có nghĩa là gì?",
         "hanziPrompt": "经理主持会议，Yubao负责记录。",
-        "pinyinPrompt": "jīng lǐ zhǔ chí huì yì， Yubao fù zé jì lù。",
+        "pinyinPrompt": "jīng lǐ zhǔ chí huì yì, Yubao fù zé jì lù.",
         "options": [
           {
             "label": "Quản lý chủ trì cuộc họp, Yubao phụ trách ghi chép.",
@@ -420,25 +420,25 @@
     "roleplay": [
       {
         "npcHanzi": "今天你负责什么？",
-        "npcPinyin": "jīn tiān nǐ fù zé shén me？",
+        "npcPinyin": "jīn tiān nǐ fù zé shén me?",
         "npcVi": "Hôm nay bạn phụ trách việc gì?",
         "promptVi": "Nói việc ghi chép của mình:",
         "options": [
           {
             "hanzi": "我负责记录。",
-            "pinyin": "wǒ fù zé jì lù。",
+            "pinyin": "wǒ fù zé jì lù.",
             "vi": "Mình phụ trách ghi chép.",
             "correct": true
           },
           {
             "hanzi": "我想喝水。",
-            "pinyin": "wǒ xiǎng hē shuǐ。",
+            "pinyin": "wǒ xiǎng hē shuǐ.",
             "vi": "Mình muốn uống nước.",
             "correct": false
           },
           {
             "hanzi": "今天天气很好。",
-            "pinyin": "jīn tiān tiān qì hěn hǎo。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
             "vi": "Hôm nay thời tiết rất tốt.",
             "correct": false
           }
@@ -449,25 +449,25 @@
       },
       {
         "npcHanzi": "请你发言。",
-        "npcPinyin": "qǐng nǐ fā yán。",
+        "npcPinyin": "qǐng nǐ fā yán.",
         "npcVi": "Mời bạn phát biểu.",
         "promptVi": "Phát biểu ngắn về nhiệm vụ:",
         "options": [
           {
             "hanzi": "我的任务是记录。",
-            "pinyin": "wǒ de rèn wu shì jì lù。",
+            "pinyin": "wǒ de rèn wu shì jì lù.",
             "vi": "Nhiệm vụ của mình là ghi chép.",
             "correct": true
           },
           {
             "hanzi": "我想喝水。",
-            "pinyin": "wǒ xiǎng hē shuǐ。",
+            "pinyin": "wǒ xiǎng hē shuǐ.",
             "vi": "Mình muốn uống nước.",
             "correct": false
           },
           {
             "hanzi": "今天天气很好。",
-            "pinyin": "jīn tiān tiān qì hěn hǎo。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
             "vi": "Hôm nay thời tiết rất tốt.",
             "correct": false
           }
@@ -478,25 +478,25 @@
       },
       {
         "npcHanzi": "分工好了吗？",
-        "npcPinyin": "fēn gōng hǎo le ma？",
+        "npcPinyin": "fēn gōng hǎo le ma?",
         "npcVi": "Phân công xong chưa?",
         "promptVi": "Trả lời đã phân công xong:",
         "options": [
           {
             "hanzi": "分工好了，我们开始做任务。",
-            "pinyin": "fēn gōng hǎo le， wǒ men kāi shǐ zuò rèn wu。",
+            "pinyin": "fēn gōng hǎo le, wǒ men kāi shǐ zuò rèn wu.",
             "vi": "Phân công xong rồi, chúng mình bắt đầu làm nhiệm vụ.",
             "correct": true
           },
           {
             "hanzi": "我想喝水。",
-            "pinyin": "wǒ xiǎng hē shuǐ。",
+            "pinyin": "wǒ xiǎng hē shuǐ.",
             "vi": "Mình muốn uống nước.",
             "correct": false
           },
           {
             "hanzi": "今天天气很好。",
-            "pinyin": "jīn tiān tiān qì hěn hǎo。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
             "vi": "Hôm nay thời tiết rất tốt.",
             "correct": false
           }
@@ -538,7 +538,7 @@
         "id": "lt-bc-t17-1",
         "speaker": "经理",
         "hanzi": "今天我们开会，我主持会议。",
-        "pinyin": "jīn tiān wǒ men kāi huì， wǒ zhǔ chí huì yì。",
+        "pinyin": "jīn tiān wǒ men kāi huì, wǒ zhǔ chí huì yì.",
         "vi": "Hôm nay chúng ta họp, mình chủ trì cuộc họp.",
         "voiceRole": "formal",
         "audio": "audio/formal-08edb24a998d.mp3",
@@ -548,7 +548,7 @@
         "id": "lt-bc-t17-2",
         "speaker": "Yubao",
         "hanzi": "我负责记录大家的发言。",
-        "pinyin": "wǒ fù zé jì lù dà jiā de fā yán。",
+        "pinyin": "wǒ fù zé jì lù dà jiā de fā yán.",
         "vi": "Mình phụ trách ghi chép phần phát biểu của mọi người.",
         "voiceRole": "male",
         "audio": "audio/male-b88aa52b0fbf.mp3",
@@ -558,7 +558,7 @@
         "id": "lt-bc-t17-3",
         "speaker": "Hà",
         "hanzi": "你负责客户，我负责产品。",
-        "pinyin": "nǐ fù zé kè hù， wǒ fù zé chǎn pǐn。",
+        "pinyin": "nǐ fù zé kè hù, wǒ fù zé chǎn pǐn.",
         "vi": "Bạn phụ trách khách hàng, mình phụ trách sản phẩm.",
         "voiceRole": "female",
         "audio": "audio/female-1f0a2e25e6cb.mp3",
@@ -568,7 +568,7 @@
         "id": "lt-bc-t17-4",
         "speaker": "经理",
         "hanzi": "请大家发言，说说任务。",
-        "pinyin": "qǐng dà jiā fā yán， shuō shuō rèn wu。",
+        "pinyin": "qǐng dà jiā fā yán, shuō shuō rèn wu.",
         "vi": "Mời mọi người phát biểu, nói về nhiệm vụ.",
         "voiceRole": "formal",
         "audio": "audio/formal-d0220cd0dc93.mp3",
@@ -811,13 +811,13 @@
       "examples": [
         {
           "hanzi": "订单增长了，客户也多了。",
-          "pinyin": "dìng dān zēng zhǎng le， kè hù yě duō le。",
+          "pinyin": "dìng dān zēng zhǎng le, kè hù yě duō le.",
           "vi": "Đơn hàng tăng lên, khách hàng cũng nhiều hơn.",
           "audio": "audio/teacher-6d63fb290716.mp3"
         },
         {
           "hanzi": "这个月下降了一点儿。",
-          "pinyin": "zhè gè yuè xià jiàng le yī diǎn r。",
+          "pinyin": "zhè gè yuè xià jiàng le yī diǎn r.",
           "vi": "Tháng này giảm một chút.",
           "audio": "audio/teacher-56dda8d317df.mp3"
         }
@@ -835,10 +835,10 @@
       {
         "id": "p-bc-t18-1",
         "frame": "订单___了。",
-        "pinyin": "dìng dān ___ le。",
+        "pinyin": "dìng dān ___ le.",
         "meaningVi": "Đơn hàng ___ rồi.",
         "exampleHanzi": "订单增长了。",
-        "examplePinyin": "dìng dān zēng zhǎng le。",
+        "examplePinyin": "dìng dān zēng zhǎng le.",
         "exampleVi": "Đơn hàng tăng lên rồi.",
         "slots": {
           "promptVi": "Điền từ 'tăng lên':",
@@ -866,10 +866,10 @@
       {
         "id": "p-bc-t18-2",
         "frame": "我们看___。",
-        "pinyin": "wǒ men kàn ___ 。",
+        "pinyin": "wǒ men kàn ___.",
         "meaningVi": "Chúng mình xem ___.",
         "exampleHanzi": "我们看图表。",
-        "examplePinyin": "wǒ men kàn tú biǎo。",
+        "examplePinyin": "wǒ men kàn tú biǎo.",
         "exampleVi": "Chúng mình xem biểu đồ.",
         "slots": {
           "promptVi": "Điền từ 'biểu đồ':",
@@ -897,10 +897,10 @@
       {
         "id": "p-bc-t18-3",
         "frame": "___是增长。",
-        "pinyin": "___ shì zēng zhǎng。",
+        "pinyin": "___ shì zēng zhǎng.",
         "meaningVi": "___ là tăng lên.",
         "exampleHanzi": "趋势是增长。",
-        "examplePinyin": "qū shì shì zēng zhǎng。",
+        "examplePinyin": "qū shì shì zēng zhǎng.",
         "exampleVi": "Xu hướng là tăng lên.",
         "slots": {
           "promptVi": "Điền từ 'xu hướng':",
@@ -931,7 +931,7 @@
         "speaker": "Hà",
         "voiceRole": "female",
         "hanzi": "今天我们看数据。",
-        "pinyin": "jīn tiān wǒ men kàn shù jù。",
+        "pinyin": "jīn tiān wǒ men kàn shù jù.",
         "vi": "Hôm nay chúng mình xem số liệu.",
         "mode": "npc",
         "goalLabel": "female",
@@ -941,26 +941,26 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我统计了订单和客户。",
-        "pinyin": "wǒ tǒng jì le dìng dān hé kè hù。",
+        "pinyin": "wǒ tǒng jì le dìng dān hé kè hù.",
         "vi": "Mình đã thống kê đơn hàng và khách hàng.",
         "mode": "choice",
         "goalLabel": "Báo phần thống kê",
         "choices": [
           {
             "hanzi": "我统计了订单和客户。",
-            "pinyin": "wǒ tǒng jì le dìng dān hé kè hù。",
+            "pinyin": "wǒ tǒng jì le dìng dān hé kè hù.",
             "vi": "Mình đã thống kê đơn hàng và khách hàng.",
             "correct": true
           },
           {
             "hanzi": "我想喝水。",
-            "pinyin": "wǒ xiǎng hē shuǐ。",
+            "pinyin": "wǒ xiǎng hē shuǐ.",
             "vi": "Mình muốn uống nước.",
             "correct": false
           },
           {
             "hanzi": "今天天气很好。",
-            "pinyin": "jīn tiān tiān qì hěn hǎo。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
             "vi": "Hôm nay thời tiết rất tốt.",
             "correct": false
           }
@@ -971,7 +971,7 @@
         "speaker": "经理",
         "voiceRole": "formal",
         "hanzi": "请看图表，图表很清楚。",
-        "pinyin": "qǐng kàn tú biǎo， tú biǎo hěn qīng chu。",
+        "pinyin": "qǐng kàn tú biǎo, tú biǎo hěn qīng chu.",
         "vi": "Mời xem biểu đồ, biểu đồ rất rõ ràng.",
         "mode": "npc",
         "goalLabel": "formal",
@@ -981,7 +981,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "订单增长了，客户也增长了。",
-        "pinyin": "dìng dān zēng zhǎng le， kè hù yě zēng zhǎng le。",
+        "pinyin": "dìng dān zēng zhǎng le, kè hù yě zēng zhǎng le.",
         "vi": "Đơn hàng tăng lên, khách hàng cũng tăng lên.",
         "mode": "tiles",
         "goalLabel": "Nói số liệu tăng",
@@ -995,7 +995,7 @@
         "speaker": "Hà",
         "voiceRole": "female",
         "hanzi": "什么下降了？",
-        "pinyin": "shén me xià jiàng le？",
+        "pinyin": "shén me xià jiàng le?",
         "vi": "Cái gì đã giảm?",
         "mode": "npc",
         "goalLabel": "female",
@@ -1005,7 +1005,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "这个下降了一点儿，下个月会好。",
-        "pinyin": "zhè gè xià jiàng le yī diǎn r， xià gè yuè huì hǎo。",
+        "pinyin": "zhè gè xià jiàng le yī diǎn r, xià gè yuè huì hǎo.",
         "vi": "Cái này giảm một chút, tháng sau sẽ tốt hơn.",
         "mode": "shadow",
         "goalLabel": "Nói phần giảm",
@@ -1015,7 +1015,7 @@
         "speaker": "经理",
         "voiceRole": "formal",
         "hanzi": "趋势怎么样？",
-        "pinyin": "qū shì zěn me yàng？",
+        "pinyin": "qū shì zěn me yàng?",
         "vi": "Xu hướng thế nào?",
         "mode": "npc",
         "goalLabel": "formal",
@@ -1025,26 +1025,26 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "趋势是增长，我们可以做新计划。",
-        "pinyin": "qū shì shì zēng zhǎng， wǒ men kě yǐ zuò xīn jì huà。",
+        "pinyin": "qū shì shì zēng zhǎng, wǒ men kě yǐ zuò xīn jì huà.",
         "vi": "Xu hướng là tăng lên, chúng mình có thể làm kế hoạch mới.",
         "mode": "choice",
         "goalLabel": "Chốt xu hướng",
         "choices": [
           {
             "hanzi": "趋势是增长，我们可以做新计划。",
-            "pinyin": "qū shì shì zēng zhǎng， wǒ men kě yǐ zuò xīn jì huà。",
+            "pinyin": "qū shì shì zēng zhǎng, wǒ men kě yǐ zuò xīn jì huà.",
             "vi": "Xu hướng là tăng lên, chúng mình có thể làm kế hoạch mới.",
             "correct": true
           },
           {
             "hanzi": "我想喝水。",
-            "pinyin": "wǒ xiǎng hē shuǐ。",
+            "pinyin": "wǒ xiǎng hē shuǐ.",
             "vi": "Mình muốn uống nước.",
             "correct": false
           },
           {
             "hanzi": "今天天气很好。",
-            "pinyin": "jīn tiān tiān qì hěn hǎo。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
             "vi": "Hôm nay thời tiết rất tốt.",
             "correct": false
           }
@@ -1138,7 +1138,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ còn thiếu vào câu:",
         "hanziPrompt": "我们看___，再说趋势。",
-        "pinyinPrompt": "wǒ men kàn ___ ， zài shuō qū shì。",
+        "pinyinPrompt": "wǒ men kàn ___, zài shuō qū shì.",
         "options": [
           {
             "label": "图表",
@@ -1175,7 +1175,7 @@
         "kind": "meaning-choice",
         "promptVi": "Câu sau có nghĩa là gì?",
         "hanziPrompt": "订单增长了，客户也多了。",
-        "pinyinPrompt": "dìng dān zēng zhǎng le， kè hù yě duō le。",
+        "pinyinPrompt": "dìng dān zēng zhǎng le, kè hù yě duō le.",
         "options": [
           {
             "label": "Đơn hàng tăng lên, khách hàng cũng nhiều hơn.",
@@ -1200,25 +1200,25 @@
     "roleplay": [
       {
         "npcHanzi": "订单怎么样？",
-        "npcPinyin": "dìng dān zěn me yàng？",
+        "npcPinyin": "dìng dān zěn me yàng?",
         "npcVi": "Đơn hàng thế nào?",
         "promptVi": "Báo số liệu đơn hàng tăng:",
         "options": [
           {
             "hanzi": "订单增长了。",
-            "pinyin": "dìng dān zēng zhǎng le。",
+            "pinyin": "dìng dān zēng zhǎng le.",
             "vi": "Đơn hàng tăng lên rồi.",
             "correct": true
           },
           {
             "hanzi": "我想喝水。",
-            "pinyin": "wǒ xiǎng hē shuǐ。",
+            "pinyin": "wǒ xiǎng hē shuǐ.",
             "vi": "Mình muốn uống nước.",
             "correct": false
           },
           {
             "hanzi": "今天天气很好。",
-            "pinyin": "jīn tiān tiān qì hěn hǎo。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
             "vi": "Hôm nay thời tiết rất tốt.",
             "correct": false
           }
@@ -1229,25 +1229,25 @@
       },
       {
         "npcHanzi": "你统计了什么？",
-        "npcPinyin": "nǐ tǒng jì le shén me？",
+        "npcPinyin": "nǐ tǒng jì le shén me?",
         "npcVi": "Bạn đã thống kê gì?",
         "promptVi": "Trả lời đã thống kê đơn hàng:",
         "options": [
           {
             "hanzi": "我统计了订单和客户。",
-            "pinyin": "wǒ tǒng jì le dìng dān hé kè hù。",
+            "pinyin": "wǒ tǒng jì le dìng dān hé kè hù.",
             "vi": "Mình đã thống kê đơn hàng và khách hàng.",
             "correct": true
           },
           {
             "hanzi": "我想喝水。",
-            "pinyin": "wǒ xiǎng hē shuǐ。",
+            "pinyin": "wǒ xiǎng hē shuǐ.",
             "vi": "Mình muốn uống nước.",
             "correct": false
           },
           {
             "hanzi": "今天天气很好。",
-            "pinyin": "jīn tiān tiān qì hěn hǎo。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
             "vi": "Hôm nay thời tiết rất tốt.",
             "correct": false
           }
@@ -1258,25 +1258,25 @@
       },
       {
         "npcHanzi": "趋势怎么样？",
-        "npcPinyin": "qū shì zěn me yàng？",
+        "npcPinyin": "qū shì zěn me yàng?",
         "npcVi": "Xu hướng thế nào?",
         "promptVi": "Nói xu hướng tăng:",
         "options": [
           {
             "hanzi": "趋势是增长。",
-            "pinyin": "qū shì shì zēng zhǎng。",
+            "pinyin": "qū shì shì zēng zhǎng.",
             "vi": "Xu hướng là tăng lên.",
             "correct": true
           },
           {
             "hanzi": "我想喝水。",
-            "pinyin": "wǒ xiǎng hē shuǐ。",
+            "pinyin": "wǒ xiǎng hē shuǐ.",
             "vi": "Mình muốn uống nước.",
             "correct": false
           },
           {
             "hanzi": "今天天气很好。",
-            "pinyin": "jīn tiān tiān qì hěn hǎo。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
             "vi": "Hôm nay thời tiết rất tốt.",
             "correct": false
           }
@@ -1318,7 +1318,7 @@
         "id": "lt-bc-t18-1",
         "speaker": "Yubao",
         "hanzi": "我统计了这个月的订单。",
-        "pinyin": "wǒ tǒng jì le zhè gè yuè de dìng dān。",
+        "pinyin": "wǒ tǒng jì le zhè gè yuè de dìng dān.",
         "vi": "Mình đã thống kê đơn hàng tháng này.",
         "voiceRole": "male",
         "audio": "audio/male-bbaeccce476b.mp3",
@@ -1328,7 +1328,7 @@
         "id": "lt-bc-t18-2",
         "speaker": "Hà",
         "hanzi": "请看图表，图表很清楚。",
-        "pinyin": "qǐng kàn tú biǎo， tú biǎo hěn qīng chu。",
+        "pinyin": "qǐng kàn tú biǎo, tú biǎo hěn qīng chu.",
         "vi": "Mời xem biểu đồ, biểu đồ rất rõ ràng.",
         "voiceRole": "female",
         "audio": "audio/female-435eeb2e4e28.mp3",
@@ -1338,7 +1338,7 @@
         "id": "lt-bc-t18-3",
         "speaker": "经理",
         "hanzi": "订单增长了，客户也多了。",
-        "pinyin": "dìng dān zēng zhǎng le， kè hù yě duō le。",
+        "pinyin": "dìng dān zēng zhǎng le, kè hù yě duō le.",
         "vi": "Đơn hàng tăng lên, khách hàng cũng nhiều hơn.",
         "voiceRole": "formal",
         "audio": "audio/formal-b0ebd74e7160.mp3",
@@ -1348,7 +1348,7 @@
         "id": "lt-bc-t18-4",
         "speaker": "Yubao",
         "hanzi": "趋势是增长，不是下降。",
-        "pinyin": "qū shì shì zēng zhǎng， bù shì xià jiàng。",
+        "pinyin": "qū shì shì zēng zhǎng, bù shì xià jiàng.",
         "vi": "Xu hướng là tăng lên, không phải giảm xuống.",
         "voiceRole": "male",
         "audio": "audio/male-c6e2bab21faa.mp3",
@@ -1591,13 +1591,13 @@
       "examples": [
         {
           "hanzi": "待遇怎么样？",
-          "pinyin": "dài yù zěn me yàng？",
+          "pinyin": "dài yù zěn me yàng?",
           "vi": "Đãi ngộ thế nào?",
           "audio": "audio/teacher-ce6ce06ffedb.mp3"
         },
         {
           "hanzi": "明天可以上班吗？",
-          "pinyin": "míng tiān kě yǐ shàng bān ma？",
+          "pinyin": "míng tiān kě yǐ shàng bān ma?",
           "vi": "Ngày mai đi làm được không?",
           "audio": "audio/teacher-3ab5632bc653.mp3"
         }
@@ -1615,10 +1615,10 @@
       {
         "id": "p-bc-t19-1",
         "frame": "你来应聘什么___？",
-        "pinyin": "nǐ lái yìng pìn shén me ___ ？",
+        "pinyin": "nǐ lái yìng pìn shén me ___?",
         "meaningVi": "Bạn tới ứng tuyển ___ nào?",
         "exampleHanzi": "你来应聘什么岗位？",
-        "examplePinyin": "nǐ lái yìng pìn shén me gǎng wèi？",
+        "examplePinyin": "nǐ lái yìng pìn shén me gǎng wèi?",
         "exampleVi": "Bạn tới ứng tuyển vị trí nào?",
         "slots": {
           "promptVi": "Điền từ 'vị trí công việc':",
@@ -1646,10 +1646,10 @@
       {
         "id": "p-bc-t19-2",
         "frame": "___怎么样？",
-        "pinyin": "___ zěn me yàng？",
+        "pinyin": "___ zěn me yàng?",
         "meaningVi": "___ thế nào?",
         "exampleHanzi": "待遇怎么样？",
-        "examplePinyin": "dài yù zěn me yàng？",
+        "examplePinyin": "dài yù zěn me yàng?",
         "exampleVi": "Đãi ngộ thế nào?",
         "slots": {
           "promptVi": "Điền từ 'đãi ngộ':",
@@ -1677,10 +1677,10 @@
       {
         "id": "p-bc-t19-3",
         "frame": "明天可以___吗？",
-        "pinyin": "míng tiān kě yǐ ___ ma？",
+        "pinyin": "míng tiān kě yǐ ___ ma?",
         "meaningVi": "Ngày mai ___ được không?",
         "exampleHanzi": "明天可以上班吗？",
-        "examplePinyin": "míng tiān kě yǐ shàng bān ma？",
+        "examplePinyin": "míng tiān kě yǐ shàng bān ma?",
         "exampleVi": "Ngày mai đi làm được không?",
         "slots": {
           "promptVi": "Điền từ 'đi làm':",
@@ -1711,7 +1711,7 @@
         "speaker": "经理",
         "voiceRole": "formal",
         "hanzi": "你好，你来应聘什么岗位？",
-        "pinyin": "nǐ hǎo， nǐ lái yìng pìn shén me gǎng wèi？",
+        "pinyin": "nǐ hǎo, nǐ lái yìng pìn shén me gǎng wèi?",
         "vi": "Chào bạn, bạn tới ứng tuyển vị trí nào?",
         "mode": "npc",
         "goalLabel": "formal",
@@ -1721,26 +1721,26 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我想应聘这个岗位。",
-        "pinyin": "wǒ xiǎng yìng pìn zhè gè gǎng wèi。",
+        "pinyin": "wǒ xiǎng yìng pìn zhè gè gǎng wèi.",
         "vi": "Mình muốn ứng tuyển vị trí này.",
         "mode": "choice",
         "goalLabel": "Nói vị trí ứng tuyển",
         "choices": [
           {
             "hanzi": "我想应聘这个岗位。",
-            "pinyin": "wǒ xiǎng yìng pìn zhè gè gǎng wèi。",
+            "pinyin": "wǒ xiǎng yìng pìn zhè gè gǎng wèi.",
             "vi": "Mình muốn ứng tuyển vị trí này.",
             "correct": true
           },
           {
             "hanzi": "我想喝水。",
-            "pinyin": "wǒ xiǎng hē shuǐ。",
+            "pinyin": "wǒ xiǎng hē shuǐ.",
             "vi": "Mình muốn uống nước.",
             "correct": false
           },
           {
             "hanzi": "今天天气很好。",
-            "pinyin": "jīn tiān tiān qì hěn hǎo。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
             "vi": "Hôm nay thời tiết rất tốt.",
             "correct": false
           }
@@ -1751,7 +1751,7 @@
         "speaker": "经理",
         "voiceRole": "formal",
         "hanzi": "这个岗位负责客户和产品。",
-        "pinyin": "zhè gè gǎng wèi fù zé kè hù hé chǎn pǐn。",
+        "pinyin": "zhè gè gǎng wèi fù zé kè hù hé chǎn pǐn.",
         "vi": "Vị trí này phụ trách khách hàng và sản phẩm.",
         "mode": "npc",
         "goalLabel": "formal",
@@ -1761,7 +1761,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "待遇怎么样？",
-        "pinyin": "dài yù zěn me yàng？",
+        "pinyin": "dài yù zěn me yàng?",
         "vi": "Đãi ngộ thế nào?",
         "mode": "tiles",
         "goalLabel": "Hỏi đãi ngộ",
@@ -1775,7 +1775,7 @@
         "speaker": "经理",
         "voiceRole": "formal",
         "hanzi": "待遇很好，上班时间是九点。",
-        "pinyin": "dài yù hěn hǎo， shàng bān shí jiān shì jiǔ diǎn。",
+        "pinyin": "dài yù hěn hǎo, shàng bān shí jiān shì jiǔ diǎn.",
         "vi": "Đãi ngộ rất tốt, giờ đi làm là 9 giờ.",
         "mode": "npc",
         "goalLabel": "formal",
@@ -1785,7 +1785,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我什么时候可以上班？",
-        "pinyin": "wǒ shén me shí hou kě yǐ shàng bān？",
+        "pinyin": "wǒ shén me shí hou kě yǐ shàng bān?",
         "vi": "Khi nào mình có thể đi làm?",
         "mode": "shadow",
         "goalLabel": "Hỏi ngày đi làm",
@@ -1795,7 +1795,7 @@
         "speaker": "经理",
         "voiceRole": "formal",
         "hanzi": "我们录用你，明天可以上班。",
-        "pinyin": "wǒ men lù yòng nǐ， míng tiān kě yǐ shàng bān。",
+        "pinyin": "wǒ men lù yòng nǐ, míng tiān kě yǐ shàng bān.",
         "vi": "Chúng tôi tuyển nhận bạn, ngày mai bạn có thể đi làm.",
         "mode": "npc",
         "goalLabel": "formal",
@@ -1805,26 +1805,26 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "谢谢，我明天九点来上班。",
-        "pinyin": "xiè xie， wǒ míng tiān jiǔ diǎn lái shàng bān。",
+        "pinyin": "xiè xie, wǒ míng tiān jiǔ diǎn lái shàng bān.",
         "vi": "Cảm ơn, ngày mai 9 giờ mình tới đi làm.",
         "mode": "choice",
         "goalLabel": "Chốt ngày đi làm",
         "choices": [
           {
             "hanzi": "谢谢，我明天九点来上班。",
-            "pinyin": "xiè xie， wǒ míng tiān jiǔ diǎn lái shàng bān。",
+            "pinyin": "xiè xie, wǒ míng tiān jiǔ diǎn lái shàng bān.",
             "vi": "Cảm ơn, ngày mai 9 giờ mình tới đi làm.",
             "correct": true
           },
           {
             "hanzi": "我想喝水。",
-            "pinyin": "wǒ xiǎng hē shuǐ。",
+            "pinyin": "wǒ xiǎng hē shuǐ.",
             "vi": "Mình muốn uống nước.",
             "correct": false
           },
           {
             "hanzi": "今天天气很好。",
-            "pinyin": "jīn tiān tiān qì hěn hǎo。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
             "vi": "Hôm nay thời tiết rất tốt.",
             "correct": false
           }
@@ -1918,7 +1918,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ còn thiếu vào câu:",
         "hanziPrompt": "你来应聘什么___？",
-        "pinyinPrompt": "nǐ lái yìng pìn shén me ___ ？",
+        "pinyinPrompt": "nǐ lái yìng pìn shén me ___?",
         "options": [
           {
             "label": "岗位",
@@ -1955,7 +1955,7 @@
         "kind": "meaning-choice",
         "promptVi": "Câu sau có nghĩa là gì?",
         "hanziPrompt": "我们录用你，明天可以上班。",
-        "pinyinPrompt": "wǒ men lù yòng nǐ， míng tiān kě yǐ shàng bān。",
+        "pinyinPrompt": "wǒ men lù yòng nǐ, míng tiān kě yǐ shàng bān.",
         "options": [
           {
             "label": "Chúng tôi tuyển nhận bạn, ngày mai bạn có thể đi làm.",
@@ -1980,25 +1980,25 @@
     "roleplay": [
       {
         "npcHanzi": "你来应聘什么岗位？",
-        "npcPinyin": "nǐ lái yìng pìn shén me gǎng wèi？",
+        "npcPinyin": "nǐ lái yìng pìn shén me gǎng wèi?",
         "npcVi": "Bạn tới ứng tuyển vị trí nào?",
         "promptVi": "Trả lời vị trí muốn ứng tuyển:",
         "options": [
           {
             "hanzi": "我想应聘这个岗位。",
-            "pinyin": "wǒ xiǎng yìng pìn zhè gè gǎng wèi。",
+            "pinyin": "wǒ xiǎng yìng pìn zhè gè gǎng wèi.",
             "vi": "Mình muốn ứng tuyển vị trí này.",
             "correct": true
           },
           {
             "hanzi": "我想喝水。",
-            "pinyin": "wǒ xiǎng hē shuǐ。",
+            "pinyin": "wǒ xiǎng hē shuǐ.",
             "vi": "Mình muốn uống nước.",
             "correct": false
           },
           {
             "hanzi": "今天天气很好。",
-            "pinyin": "jīn tiān tiān qì hěn hǎo。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
             "vi": "Hôm nay thời tiết rất tốt.",
             "correct": false
           }
@@ -2009,25 +2009,25 @@
       },
       {
         "npcHanzi": "你想问什么？",
-        "npcPinyin": "nǐ xiǎng wèn shén me？",
+        "npcPinyin": "nǐ xiǎng wèn shén me?",
         "npcVi": "Bạn muốn hỏi gì?",
         "promptVi": "Hỏi về đãi ngộ:",
         "options": [
           {
             "hanzi": "待遇怎么样？",
-            "pinyin": "dài yù zěn me yàng？",
+            "pinyin": "dài yù zěn me yàng?",
             "vi": "Đãi ngộ thế nào?",
             "correct": true
           },
           {
             "hanzi": "我想喝水。",
-            "pinyin": "wǒ xiǎng hē shuǐ。",
+            "pinyin": "wǒ xiǎng hē shuǐ.",
             "vi": "Mình muốn uống nước.",
             "correct": false
           },
           {
             "hanzi": "今天天气很好。",
-            "pinyin": "jīn tiān tiān qì hěn hǎo。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
             "vi": "Hôm nay thời tiết rất tốt.",
             "correct": false
           }
@@ -2038,25 +2038,25 @@
       },
       {
         "npcHanzi": "明天可以上班吗？",
-        "npcPinyin": "míng tiān kě yǐ shàng bān ma？",
+        "npcPinyin": "míng tiān kě yǐ shàng bān ma?",
         "npcVi": "Ngày mai đi làm được không?",
         "promptVi": "Đồng ý đi làm ngày mai:",
         "options": [
           {
             "hanzi": "可以，我明天上班。",
-            "pinyin": "kě yǐ， wǒ míng tiān shàng bān。",
+            "pinyin": "kě yǐ, wǒ míng tiān shàng bān.",
             "vi": "Được, ngày mai mình đi làm.",
             "correct": true
           },
           {
             "hanzi": "我想喝水。",
-            "pinyin": "wǒ xiǎng hē shuǐ。",
+            "pinyin": "wǒ xiǎng hē shuǐ.",
             "vi": "Mình muốn uống nước.",
             "correct": false
           },
           {
             "hanzi": "今天天气很好。",
-            "pinyin": "jīn tiān tiān qì hěn hǎo。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
             "vi": "Hôm nay thời tiết rất tốt.",
             "correct": false
           }
@@ -2098,7 +2098,7 @@
         "id": "lt-bc-t19-1",
         "speaker": "经理",
         "hanzi": "你来应聘什么岗位？",
-        "pinyin": "nǐ lái yìng pìn shén me gǎng wèi？",
+        "pinyin": "nǐ lái yìng pìn shén me gǎng wèi?",
         "vi": "Bạn tới ứng tuyển vị trí nào?",
         "voiceRole": "formal",
         "audio": "audio/formal-52d837111b3a.mp3",
@@ -2108,7 +2108,7 @@
         "id": "lt-bc-t19-2",
         "speaker": "Yubao",
         "hanzi": "我想应聘这个岗位，待遇怎么样？",
-        "pinyin": "wǒ xiǎng yìng pìn zhè gè gǎng wèi， dài yù zěn me yàng？",
+        "pinyin": "wǒ xiǎng yìng pìn zhè gè gǎng wèi, dài yù zěn me yàng?",
         "vi": "Mình muốn ứng tuyển vị trí này, đãi ngộ thế nào?",
         "voiceRole": "male",
         "audio": "audio/male-26e12109a70b.mp3",
@@ -2118,7 +2118,7 @@
         "id": "lt-bc-t19-3",
         "speaker": "经理",
         "hanzi": "我们录用你，明天上班。",
-        "pinyin": "wǒ men lù yòng nǐ， míng tiān shàng bān。",
+        "pinyin": "wǒ men lù yòng nǐ, míng tiān shàng bān.",
         "vi": "Chúng tôi tuyển nhận bạn, ngày mai đi làm.",
         "voiceRole": "formal",
         "audio": "audio/formal-7a1b8fd74f76.mp3",
@@ -2128,7 +2128,7 @@
         "id": "lt-bc-t19-4",
         "speaker": "Yubao",
         "hanzi": "谢谢，我明天九点来上班。",
-        "pinyin": "xiè xie， wǒ míng tiān jiǔ diǎn lái shàng bān。",
+        "pinyin": "xiè xie, wǒ míng tiān jiǔ diǎn lái shàng bān.",
         "vi": "Cảm ơn, ngày mai 9 giờ mình tới đi làm.",
         "voiceRole": "male",
         "audio": "audio/male-f0da56c4e62c.mp3",
@@ -2371,13 +2371,13 @@
       "examples": [
         {
           "hanzi": "新人先熟悉制度。",
-          "pinyin": "xīn rén xiān shú xī zhì dù。",
+          "pinyin": "xīn rén xiān shú xī zhì dù.",
           "vi": "Người mới làm quen với quy định trước.",
           "audio": "audio/teacher-758bac600dee.mp3"
         },
         {
           "hanzi": "有问题问师傅。",
-          "pinyin": "yǒu wèn tí wèn shī fu。",
+          "pinyin": "yǒu wèn tí wèn shī fu.",
           "vi": "Có vấn đề thì hỏi sư phụ.",
           "audio": "audio/teacher-7c997a8ffa72.mp3"
         }
@@ -2395,10 +2395,10 @@
       {
         "id": "p-bc-t20-1",
         "frame": "新人先熟悉___。",
-        "pinyin": "xīn rén xiān shú xī ___ 。",
+        "pinyin": "xīn rén xiān shú xī ___.",
         "meaningVi": "Người mới làm quen với ___ trước.",
         "exampleHanzi": "新人先熟悉制度。",
-        "examplePinyin": "xīn rén xiān shú xī zhì dù。",
+        "examplePinyin": "xīn rén xiān shú xī zhì dù.",
         "exampleVi": "Người mới làm quen với quy định trước.",
         "slots": {
           "promptVi": "Điền từ 'quy định':",
@@ -2426,10 +2426,10 @@
       {
         "id": "p-bc-t20-2",
         "frame": "___负责培训新人。",
-        "pinyin": "___ fù zé péi xùn xīn rén。",
+        "pinyin": "___ fù zé péi xùn xīn rén.",
         "meaningVi": "___ phụ trách đào tạo người mới.",
         "exampleHanzi": "师傅负责培训新人。",
-        "examplePinyin": "shī fu fù zé péi xùn xīn rén。",
+        "examplePinyin": "shī fu fù zé péi xùn xīn rén.",
         "exampleVi": "Sư phụ phụ trách đào tạo người mới.",
         "slots": {
           "promptVi": "Điền từ 'sư phụ':",
@@ -2457,10 +2457,10 @@
       {
         "id": "p-bc-t20-3",
         "frame": "今天___新人。",
-        "pinyin": "jīn tiān ___ xīn rén。",
+        "pinyin": "jīn tiān ___ xīn rén.",
         "meaningVi": "Hôm nay ___ người mới.",
         "exampleHanzi": "今天培训新人。",
-        "examplePinyin": "jīn tiān péi xùn xīn rén。",
+        "examplePinyin": "jīn tiān péi xùn xīn rén.",
         "exampleVi": "Hôm nay đào tạo người mới.",
         "slots": {
           "promptVi": "Điền từ 'đào tạo':",
@@ -2491,7 +2491,7 @@
         "speaker": "经理",
         "voiceRole": "formal",
         "hanzi": "欢迎新人！今天培训新人。",
-        "pinyin": "huān yíng xīn rén！ jīn tiān péi xùn xīn rén。",
+        "pinyin": "huān yíng xīn rén! jīn tiān péi xùn xīn rén.",
         "vi": "Chào đón người mới! Hôm nay đào tạo người mới.",
         "mode": "npc",
         "goalLabel": "formal",
@@ -2501,7 +2501,7 @@
         "speaker": "师傅",
         "voiceRole": "male",
         "hanzi": "我负责培训，你先熟悉制度。",
-        "pinyin": "wǒ fù zé péi xùn， nǐ xiān shú xī zhì dù。",
+        "pinyin": "wǒ fù zé péi xùn, nǐ xiān shú xī zhì dù.",
         "vi": "Mình phụ trách đào tạo, bạn làm quen với quy định trước.",
         "mode": "npc",
         "goalLabel": "male",
@@ -2511,26 +2511,26 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "好的，我先看制度，再熟悉产品。",
-        "pinyin": "hǎo de， wǒ xiān kàn zhì dù， zài shú xī chǎn pǐn。",
+        "pinyin": "hǎo de, wǒ xiān kàn zhì dù, zài shú xī chǎn pǐn.",
         "vi": "Vâng, mình xem quy định trước, rồi làm quen với sản phẩm.",
         "mode": "choice",
         "goalLabel": "Nói thứ tự làm quen",
         "choices": [
           {
             "hanzi": "好的，我先看制度，再熟悉产品。",
-            "pinyin": "hǎo de， wǒ xiān kàn zhì dù， zài shú xī chǎn pǐn。",
+            "pinyin": "hǎo de, wǒ xiān kàn zhì dù, zài shú xī chǎn pǐn.",
             "vi": "Vâng, mình xem quy định trước, rồi làm quen với sản phẩm.",
             "correct": true
           },
           {
             "hanzi": "我想喝水。",
-            "pinyin": "wǒ xiǎng hē shuǐ。",
+            "pinyin": "wǒ xiǎng hē shuǐ.",
             "vi": "Mình muốn uống nước.",
             "correct": false
           },
           {
             "hanzi": "今天天气很好。",
-            "pinyin": "jīn tiān tiān qì hěn hǎo。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
             "vi": "Hôm nay thời tiết rất tốt.",
             "correct": false
           }
@@ -2541,7 +2541,7 @@
         "speaker": "师傅",
         "voiceRole": "male",
         "hanzi": "还要熟悉客户和市场。",
-        "pinyin": "hái yào shú xī kè hù hé shì chǎng。",
+        "pinyin": "hái yào shú xī kè hù hé shì chǎng.",
         "vi": "Còn cần làm quen với khách hàng và thị trường.",
         "mode": "npc",
         "goalLabel": "male",
@@ -2551,7 +2551,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "有问题，我问师傅。",
-        "pinyin": "yǒu wèn tí， wǒ wèn shī fu。",
+        "pinyin": "yǒu wèn tí, wǒ wèn shī fu.",
         "vi": "Có vấn đề, mình hỏi sư phụ.",
         "mode": "tiles",
         "goalLabel": "Dặn cách hỏi",
@@ -2565,7 +2565,7 @@
         "speaker": "经理",
         "voiceRole": "formal",
         "hanzi": "培训以后，大家一起做任务。",
-        "pinyin": "péi xùn yǐ hòu， dà jiā yī qǐ zuò rèn wu。",
+        "pinyin": "péi xùn yǐ hòu, dà jiā yī qǐ zuò rèn wu.",
         "vi": "Sau đào tạo, mọi người cùng làm nhiệm vụ.",
         "mode": "npc",
         "goalLabel": "formal",
@@ -2575,7 +2575,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我熟悉了制度，也知道任务了。",
-        "pinyin": "wǒ shú xī le zhì dù， yě zhī dào rèn wu le。",
+        "pinyin": "wǒ shú xī le zhì dù, yě zhī dào rèn wu le.",
         "vi": "Mình đã quen với quy định, cũng biết nhiệm vụ rồi.",
         "mode": "shadow",
         "goalLabel": "Báo đã làm quen xong",
@@ -2585,7 +2585,7 @@
         "speaker": "师傅",
         "voiceRole": "male",
         "hanzi": "很好，明天开始上班做任务。",
-        "pinyin": "hěn hǎo， míng tiān kāi shǐ shàng bān zuò rèn wu。",
+        "pinyin": "hěn hǎo, míng tiān kāi shǐ shàng bān zuò rèn wu.",
         "vi": "Rất tốt, ngày mai bắt đầu đi làm và làm nhiệm vụ.",
         "mode": "npc",
         "goalLabel": "male",
@@ -2595,26 +2595,26 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "谢谢师傅，我会好好做。",
-        "pinyin": "xiè xie shī fu， wǒ huì hǎo hǎo zuò。",
+        "pinyin": "xiè xie shī fu, wǒ huì hǎo hǎo zuò.",
         "vi": "Cảm ơn sư phụ, mình sẽ làm thật tốt.",
         "mode": "choice",
         "goalLabel": "Cảm ơn sư phụ",
         "choices": [
           {
             "hanzi": "谢谢师傅，我会好好做。",
-            "pinyin": "xiè xie shī fu， wǒ huì hǎo hǎo zuò。",
+            "pinyin": "xiè xie shī fu, wǒ huì hǎo hǎo zuò.",
             "vi": "Cảm ơn sư phụ, mình sẽ làm thật tốt.",
             "correct": true
           },
           {
             "hanzi": "我想喝水。",
-            "pinyin": "wǒ xiǎng hē shuǐ。",
+            "pinyin": "wǒ xiǎng hē shuǐ.",
             "vi": "Mình muốn uống nước.",
             "correct": false
           },
           {
             "hanzi": "今天天气很好。",
-            "pinyin": "jīn tiān tiān qì hěn hǎo。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
             "vi": "Hôm nay thời tiết rất tốt.",
             "correct": false
           }
@@ -2708,7 +2708,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ còn thiếu vào câu:",
         "hanziPrompt": "___负责培训新人。",
-        "pinyinPrompt": "___ fù zé péi xùn xīn rén。",
+        "pinyinPrompt": "___ fù zé péi xùn xīn rén.",
         "options": [
           {
             "label": "师傅",
@@ -2746,7 +2746,7 @@
         "kind": "meaning-choice",
         "promptVi": "Câu sau có nghĩa là gì?",
         "hanziPrompt": "师傅负责培训新人。",
-        "pinyinPrompt": "shī fu fù zé péi xùn xīn rén。",
+        "pinyinPrompt": "shī fu fù zé péi xùn xīn rén.",
         "options": [
           {
             "label": "Sư phụ phụ trách đào tạo người mới.",
@@ -2771,25 +2771,25 @@
     "roleplay": [
       {
         "npcHanzi": "你先熟悉什么？",
-        "npcPinyin": "nǐ xiān shú xī shén me？",
+        "npcPinyin": "nǐ xiān shú xī shén me?",
         "npcVi": "Bạn làm quen với gì trước?",
         "promptVi": "Trả lời làm quen quy định trước:",
         "options": [
           {
             "hanzi": "我先熟悉制度。",
-            "pinyin": "wǒ xiān shú xī zhì dù。",
+            "pinyin": "wǒ xiān shú xī zhì dù.",
             "vi": "Mình làm quen với quy định trước.",
             "correct": true
           },
           {
             "hanzi": "我想喝水。",
-            "pinyin": "wǒ xiǎng hē shuǐ。",
+            "pinyin": "wǒ xiǎng hē shuǐ.",
             "vi": "Mình muốn uống nước.",
             "correct": false
           },
           {
             "hanzi": "今天天气很好。",
-            "pinyin": "jīn tiān tiān qì hěn hǎo。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
             "vi": "Hôm nay thời tiết rất tốt.",
             "correct": false
           }
@@ -2800,25 +2800,25 @@
       },
       {
         "npcHanzi": "有问题怎么办？",
-        "npcPinyin": "yǒu wèn tí zěn me bàn？",
+        "npcPinyin": "yǒu wèn tí zěn me bàn?",
         "npcVi": "Có vấn đề thì làm sao?",
         "promptVi": "Trả lời hỏi sư phụ:",
         "options": [
           {
             "hanzi": "有问题问师傅。",
-            "pinyin": "yǒu wèn tí wèn shī fu。",
+            "pinyin": "yǒu wèn tí wèn shī fu.",
             "vi": "Có vấn đề thì hỏi sư phụ.",
             "correct": true
           },
           {
             "hanzi": "我想喝水。",
-            "pinyin": "wǒ xiǎng hē shuǐ。",
+            "pinyin": "wǒ xiǎng hē shuǐ.",
             "vi": "Mình muốn uống nước.",
             "correct": false
           },
           {
             "hanzi": "今天天气很好。",
-            "pinyin": "jīn tiān tiān qì hěn hǎo。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
             "vi": "Hôm nay thời tiết rất tốt.",
             "correct": false
           }
@@ -2829,25 +2829,25 @@
       },
       {
         "npcHanzi": "培训好了吗？",
-        "npcPinyin": "péi xùn hǎo le ma？",
+        "npcPinyin": "péi xùn hǎo le ma?",
         "npcVi": "Đào tạo xong chưa?",
         "promptVi": "Trả lời đã quen việc:",
         "options": [
           {
             "hanzi": "好了，我熟悉制度了。",
-            "pinyin": "hǎo le， wǒ shú xī zhì dù le。",
+            "pinyin": "hǎo le, wǒ shú xī zhì dù le.",
             "vi": "Xong rồi, mình đã quen với quy định.",
             "correct": true
           },
           {
             "hanzi": "我想喝水。",
-            "pinyin": "wǒ xiǎng hē shuǐ。",
+            "pinyin": "wǒ xiǎng hē shuǐ.",
             "vi": "Mình muốn uống nước.",
             "correct": false
           },
           {
             "hanzi": "今天天气很好。",
-            "pinyin": "jīn tiān tiān qì hěn hǎo。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
             "vi": "Hôm nay thời tiết rất tốt.",
             "correct": false
           }
@@ -2889,7 +2889,7 @@
         "id": "lt-bc-t20-1",
         "speaker": "经理",
         "hanzi": "欢迎新人，今天培训新人。",
-        "pinyin": "huān yíng xīn rén， jīn tiān péi xùn xīn rén。",
+        "pinyin": "huān yíng xīn rén, jīn tiān péi xùn xīn rén.",
         "vi": "Chào đón người mới, hôm nay đào tạo người mới.",
         "voiceRole": "formal",
         "audio": "audio/formal-06d474301b95.mp3",
@@ -2899,7 +2899,7 @@
         "id": "lt-bc-t20-2",
         "speaker": "师傅",
         "hanzi": "新人先熟悉制度，有问题问我。",
-        "pinyin": "xīn rén xiān shú xī zhì dù， yǒu wèn tí wèn wǒ。",
+        "pinyin": "xīn rén xiān shú xī zhì dù, yǒu wèn tí wèn wǒ.",
         "vi": "Người mới làm quen với quy định trước, có vấn đề thì hỏi mình.",
         "voiceRole": "male",
         "audio": "audio/male-429d2bdf920d.mp3",
@@ -2909,7 +2909,7 @@
         "id": "lt-bc-t20-3",
         "speaker": "Yubao",
         "hanzi": "我先熟悉产品，再熟悉客户。",
-        "pinyin": "wǒ xiān shú xī chǎn pǐn， zài shú xī kè hù。",
+        "pinyin": "wǒ xiān shú xī chǎn pǐn, zài shú xī kè hù.",
         "vi": "Mình làm quen với sản phẩm trước, rồi làm quen với khách hàng.",
         "voiceRole": "male",
         "audio": "audio/male-bf56e6c77983.mp3",
@@ -2919,7 +2919,7 @@
         "id": "lt-bc-t20-4",
         "speaker": "师傅",
         "hanzi": "培训以后，我们一起做任务。",
-        "pinyin": "péi xùn yǐ hòu， wǒ men yī qǐ zuò rèn wu。",
+        "pinyin": "péi xùn yǐ hòu, wǒ men yī qǐ zuò rèn wu.",
         "vi": "Sau đào tạo, chúng mình cùng làm nhiệm vụ.",
         "voiceRole": "male",
         "audio": "audio/male-08aebe710ede.mp3",

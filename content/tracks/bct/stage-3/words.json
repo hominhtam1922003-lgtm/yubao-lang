@@ -11,13 +11,13 @@
     "examples": [
       {
         "hanzi": "我们先分工，再做任务。",
-        "pinyin": "wǒ men xiān fēn gōng， zài zuò rèn wu。",
+        "pinyin": "wǒ men xiān fēn gōng, zài zuò rèn wu.",
         "vi": "Chúng mình phân công trước, rồi mới làm nhiệm vụ.",
         "audio": "audio/teacher-16be2a7e823d.mp3"
       },
       {
         "hanzi": "分工以后，大家都知道自己的任务。",
-        "pinyin": "fēn gōng yǐ hòu， dà jiā dōu zhī dào zì jǐ de rèn wu。",
+        "pinyin": "fēn gōng yǐ hòu, dà jiā dōu zhī dào zì jǐ de rèn wu.",
         "vi": "Sau khi phân công, mọi người đều biết nhiệm vụ của mình.",
         "audio": "audio/teacher-52c1bdd16ffd.mp3"
       }
@@ -39,13 +39,13 @@
     "examples": [
       {
         "hanzi": "今天的任务很多。",
-        "pinyin": "jīn tiān de rèn wu hěn duō。",
+        "pinyin": "jīn tiān de rèn wu hěn duō.",
         "vi": "Nhiệm vụ hôm nay rất nhiều.",
         "audio": "audio/teacher-3682850399c7.mp3"
       },
       {
         "hanzi": "Yubao负责这个任务。",
-        "pinyin": "Yubao fù zé zhè gè rèn wu。",
+        "pinyin": "Yubao fù zé zhè gè rèn wu.",
         "vi": "Yubao phụ trách nhiệm vụ này.",
         "audio": "audio/teacher-db99acfe1982.mp3"
       }
@@ -67,13 +67,13 @@
     "examples": [
       {
         "hanzi": "经理主持今天的会议。",
-        "pinyin": "jīng lǐ zhǔ chí jīn tiān de huì yì。",
+        "pinyin": "jīng lǐ zhǔ chí jīn tiān de huì yì.",
         "vi": "Quản lý chủ trì cuộc họp hôm nay.",
         "audio": "audio/teacher-3e0658fa8695.mp3"
       },
       {
         "hanzi": "谁主持会议？",
-        "pinyin": "shéi zhǔ chí huì yì？",
+        "pinyin": "shéi zhǔ chí huì yì?",
         "vi": "Ai chủ trì cuộc họp?",
         "audio": "audio/teacher-595614e79667.mp3"
       }
@@ -95,13 +95,13 @@
     "examples": [
       {
         "hanzi": "Yubao负责记录。",
-        "pinyin": "Yubao fù zé jì lù。",
+        "pinyin": "Yubao fù zé jì lù.",
         "vi": "Yubao phụ trách ghi chép.",
         "audio": "audio/teacher-b0bd2eee09c2.mp3"
       },
       {
         "hanzi": "请你记录大家的发言。",
-        "pinyin": "qǐng nǐ jì lù dà jiā de fā yán。",
+        "pinyin": "qǐng nǐ jì lù dà jiā de fā yán.",
         "vi": "Mời bạn ghi chép phần phát biểu của mọi người.",
         "audio": "audio/teacher-477739f90839.mp3"
       }
@@ -123,13 +123,13 @@
     "examples": [
       {
         "hanzi": "请大家发言。",
-        "pinyin": "qǐng dà jiā fā yán。",
+        "pinyin": "qǐng dà jiā fā yán.",
         "vi": "Mời mọi người phát biểu.",
         "audio": "audio/teacher-a114a79cb0a1.mp3"
       },
       {
         "hanzi": "你先发言，我记录。",
-        "pinyin": "nǐ xiān fā yán， wǒ jì lù。",
+        "pinyin": "nǐ xiān fā yán, wǒ jì lù.",
         "vi": "Bạn phát biểu trước, mình ghi chép.",
         "audio": "audio/teacher-332644419ebb.mp3"
       }
@@ -151,13 +151,13 @@
     "examples": [
       {
         "hanzi": "我们统计这个月的订单。",
-        "pinyin": "wǒ men tǒng jì zhè gè yuè de dìng dān。",
+        "pinyin": "wǒ men tǒng jì zhè gè yuè de dìng dān.",
         "vi": "Chúng mình thống kê đơn hàng tháng này.",
         "audio": "audio/teacher-379118d26d71.mp3"
       },
       {
         "hanzi": "Yubao负责统计数据。",
-        "pinyin": "Yubao fù zé tǒng jì shù jù。",
+        "pinyin": "Yubao fù zé tǒng jì shù jù.",
         "vi": "Yubao phụ trách thống kê số liệu.",
         "audio": "audio/teacher-66755b1806cd.mp3"
       }
@@ -179,13 +179,13 @@
     "examples": [
       {
         "hanzi": "订单增长了。",
-        "pinyin": "dìng dān zēng zhǎng le。",
+        "pinyin": "dìng dān zēng zhǎng le.",
         "vi": "Đơn hàng đã tăng lên.",
         "audio": "audio/teacher-3044cfbfb53b.mp3"
       },
       {
         "hanzi": "客户也增长了。",
-        "pinyin": "kè hù yě zēng zhǎng le。",
+        "pinyin": "kè hù yě zēng zhǎng le.",
         "vi": "Khách hàng cũng tăng lên.",
         "audio": "audio/teacher-f337a6bbaa89.mp3"
       }
@@ -207,13 +207,13 @@
     "examples": [
       {
         "hanzi": "这个月下降了一点儿。",
-        "pinyin": "zhè gè yuè xià jiàng le yī diǎn r。",
+        "pinyin": "zhè gè yuè xià jiàng le yī diǎn r.",
         "vi": "Tháng này giảm một chút.",
         "audio": "audio/teacher-56dda8d317df.mp3"
       },
       {
         "hanzi": "什么下降了？",
-        "pinyin": "shén me xià jiàng le？",
+        "pinyin": "shén me xià jiàng le?",
         "vi": "Cái gì đã giảm?",
         "audio": "audio/teacher-fd53c88bca75.mp3"
       }
@@ -235,13 +235,13 @@
     "examples": [
       {
         "hanzi": "我们看图表。",
-        "pinyin": "wǒ men kàn tú biǎo。",
+        "pinyin": "wǒ men kàn tú biǎo.",
         "vi": "Chúng mình xem biểu đồ.",
         "audio": "audio/teacher-a33eaeb8a947.mp3"
       },
       {
         "hanzi": "图表很清楚。",
-        "pinyin": "tú biǎo hěn qīng chu。",
+        "pinyin": "tú biǎo hěn qīng chu.",
         "vi": "Biểu đồ rất rõ ràng.",
         "audio": "audio/teacher-5d0fa152040c.mp3"
       }
@@ -263,13 +263,13 @@
     "examples": [
       {
         "hanzi": "趋势是增长。",
-        "pinyin": "qū shì shì zēng zhǎng。",
+        "pinyin": "qū shì shì zēng zhǎng.",
         "vi": "Xu hướng là tăng lên.",
         "audio": "audio/teacher-fb28b97862cb.mp3"
       },
       {
         "hanzi": "我们看趋势，再做计划。",
-        "pinyin": "wǒ men kàn qū shì， zài zuò jì huà。",
+        "pinyin": "wǒ men kàn qū shì, zài zuò jì huà.",
         "vi": "Chúng mình xem xu hướng rồi mới làm kế hoạch.",
         "audio": "audio/teacher-9353a33b8f6c.mp3"
       }
@@ -291,13 +291,13 @@
     "examples": [
       {
         "hanzi": "你来应聘什么岗位？",
-        "pinyin": "nǐ lái yìng pìn shén me gǎng wèi？",
+        "pinyin": "nǐ lái yìng pìn shén me gǎng wèi?",
         "vi": "Bạn tới ứng tuyển vị trí nào?",
         "audio": "audio/teacher-a99d16388630.mp3"
       },
       {
         "hanzi": "我想应聘这个岗位。",
-        "pinyin": "wǒ xiǎng yìng pìn zhè gè gǎng wèi。",
+        "pinyin": "wǒ xiǎng yìng pìn zhè gè gǎng wèi.",
         "vi": "Mình muốn ứng tuyển vị trí này.",
         "audio": "audio/teacher-7defb3dace63.mp3"
       }
@@ -319,13 +319,13 @@
     "examples": [
       {
         "hanzi": "这个岗位负责客户。",
-        "pinyin": "zhè gè gǎng wèi fù zé kè hù。",
+        "pinyin": "zhè gè gǎng wèi fù zé kè hù.",
         "vi": "Vị trí này phụ trách khách hàng.",
         "audio": "audio/teacher-83ed99feb13c.mp3"
       },
       {
         "hanzi": "岗位的任务很多。",
-        "pinyin": "gǎng wèi de rèn wu hěn duō。",
+        "pinyin": "gǎng wèi de rèn wu hěn duō.",
         "vi": "Nhiệm vụ của vị trí này rất nhiều.",
         "audio": "audio/teacher-27f11a9456a3.mp3"
       }
@@ -347,13 +347,13 @@
     "examples": [
       {
         "hanzi": "待遇怎么样？",
-        "pinyin": "dài yù zěn me yàng？",
+        "pinyin": "dài yù zěn me yàng?",
         "vi": "Đãi ngộ thế nào?",
         "audio": "audio/teacher-ce6ce06ffedb.mp3"
       },
       {
         "hanzi": "这个岗位的待遇很好。",
-        "pinyin": "zhè gè gǎng wèi de dài yù hěn hǎo。",
+        "pinyin": "zhè gè gǎng wèi de dài yù hěn hǎo.",
         "vi": "Đãi ngộ của vị trí này rất tốt.",
         "audio": "audio/teacher-2ab5ed2dadb1.mp3"
       }
@@ -375,13 +375,13 @@
     "examples": [
       {
         "hanzi": "我们录用你。",
-        "pinyin": "wǒ men lù yòng nǐ。",
+        "pinyin": "wǒ men lù yòng nǐ.",
         "vi": "Chúng tôi tuyển nhận bạn.",
         "audio": "audio/teacher-1c8fed18a82e.mp3"
       },
       {
         "hanzi": "录用以后，经理会告诉你上班时间。",
-        "pinyin": "lù yòng yǐ hòu， jīng lǐ huì gào su nǐ shàng bān shí jiān。",
+        "pinyin": "lù yòng yǐ hòu, jīng lǐ huì gào su nǐ shàng bān shí jiān.",
         "vi": "Sau khi được tuyển nhận, quản lý sẽ cho bạn biết giờ đi làm.",
         "audio": "audio/teacher-2dea9af3c526.mp3"
       }
@@ -403,13 +403,13 @@
     "examples": [
       {
         "hanzi": "明天可以上班吗？",
-        "pinyin": "míng tiān kě yǐ shàng bān ma？",
+        "pinyin": "míng tiān kě yǐ shàng bān ma?",
         "vi": "Ngày mai bạn đi làm được không?",
         "audio": "audio/teacher-3ab5632bc653.mp3"
       },
       {
         "hanzi": "上班时间是九点。",
-        "pinyin": "shàng bān shí jiān shì jiǔ diǎn。",
+        "pinyin": "shàng bān shí jiān shì jiǔ diǎn.",
         "vi": "Giờ đi làm là 9 giờ.",
         "audio": "audio/teacher-7109f9a76d30.mp3"
       }
@@ -431,13 +431,13 @@
     "examples": [
       {
         "hanzi": "今天培训新人。",
-        "pinyin": "jīn tiān péi xùn xīn rén。",
+        "pinyin": "jīn tiān péi xùn xīn rén.",
         "vi": "Hôm nay đào tạo nhân viên mới.",
         "audio": "audio/teacher-f8bb9c4f9e5a.mp3"
       },
       {
         "hanzi": "师傅负责培训。",
-        "pinyin": "shī fu fù zé péi xùn。",
+        "pinyin": "shī fu fù zé péi xùn.",
         "vi": "Sư phụ phụ trách đào tạo.",
         "audio": "audio/teacher-ed09c10ae029.mp3"
       }
@@ -459,13 +459,13 @@
     "examples": [
       {
         "hanzi": "新人先熟悉制度。",
-        "pinyin": "xīn rén xiān shú xī zhì dù。",
+        "pinyin": "xīn rén xiān shú xī zhì dù.",
         "vi": "Người mới làm quen với quy định trước.",
         "audio": "audio/teacher-758bac600dee.mp3"
       },
       {
         "hanzi": "我们欢迎新人。",
-        "pinyin": "wǒ men huān yíng xīn rén。",
+        "pinyin": "wǒ men huān yíng xīn rén.",
         "vi": "Chúng mình chào đón người mới.",
         "audio": "audio/teacher-8fc2729d7a1d.mp3"
       }
@@ -487,13 +487,13 @@
     "examples": [
       {
         "hanzi": "新人要熟悉产品。",
-        "pinyin": "xīn rén yào shú xī chǎn pǐn。",
+        "pinyin": "xīn rén yào shú xī chǎn pǐn.",
         "vi": "Người mới cần làm quen với sản phẩm.",
         "audio": "audio/teacher-f59a69da104e.mp3"
       },
       {
         "hanzi": "你熟悉客户吗？",
-        "pinyin": "nǐ shú xī kè hù ma？",
+        "pinyin": "nǐ shú xī kè hù ma?",
         "vi": "Bạn quen với khách hàng chưa?",
         "audio": "audio/teacher-5966d64f0ab3.mp3"
       }
@@ -515,13 +515,13 @@
     "examples": [
       {
         "hanzi": "请大家熟悉制度。",
-        "pinyin": "qǐng dà jiā shú xī zhì dù。",
+        "pinyin": "qǐng dà jiā shú xī zhì dù.",
         "vi": "Mời mọi người làm quen với quy định.",
         "audio": "audio/teacher-47168ebcd428.mp3"
       },
       {
         "hanzi": "制度很清楚。",
-        "pinyin": "zhì dù hěn qīng chu。",
+        "pinyin": "zhì dù hěn qīng chu.",
         "vi": "Quy định rất rõ ràng.",
         "audio": "audio/teacher-c5d983bf312a.mp3"
       }
@@ -543,13 +543,13 @@
     "examples": [
       {
         "hanzi": "有问题问师傅。",
-        "pinyin": "yǒu wèn tí wèn shī fu。",
+        "pinyin": "yǒu wèn tí wèn shī fu.",
         "vi": "Có vấn đề thì hỏi sư phụ.",
         "audio": "audio/teacher-7c997a8ffa72.mp3"
       },
       {
         "hanzi": "师傅负责培训新人。",
-        "pinyin": "shī fu fù zé péi xùn xīn rén。",
+        "pinyin": "shī fu fù zé péi xùn xīn rén.",
         "vi": "Sư phụ phụ trách đào tạo người mới.",
         "audio": "audio/teacher-3d6081e96a4a.mp3"
       }

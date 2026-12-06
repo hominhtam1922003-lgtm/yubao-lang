@@ -289,7 +289,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   let recordedSummary = false;
   let resolvedMistakesCount = 0;
   let heartEmptyPrompt = false;
-  let showGrammarIntro = opts.mode === 'unit' && lessonIndex === 1 && Boolean(topicGrammar);
+  let showGrammarIntro = opts.mode === 'unit' && lessonWords.length > 0;
   let peekToken: { hanzi: string; pinyin: string; vi: string; audio?: string } | null = null;
   const startedAt = Date.now();
   const boostMult = getXpBoostMultiplier();
@@ -679,7 +679,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           <a href="${escapeHtml(nextSubHref)}" class="btn btn-comm">${escapeHtml(nextSubLabel)}</a>
           <a href="#/path" class="btn btn-soft">Về Lộ trình</a>
           <button type="button" class="btn btn-soft" data-duo-toggle-review>
-            ${showLessonReview ? 'Ẩn bảng xem lại' : `Xem lại (${reviewLog.length} câu)`}
+            ${showLessonReview ? 'Ẩn bảng xem lại' : `Xem lại (${reviewLog.length}/${queue.length} câu đã làm)`}
           </button>
         </div>
 
@@ -723,33 +723,46 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       return;
     }
 
-    // THẺ NGỮ PHÁP NHANH 15 GIÂY (CHUẨN HELLOCHINESE) TRƯỚC PHẦN 1 CỦA CHỦ ĐỀ
-    if (showGrammarIntro && topicGrammar) {
-      shell.setProgress(4, 'Ngữ pháp');
+    // BẬC 0 (P0 BẬC THANG NGƯỜI MỚI): THẺ GIỚI THIỆU TỪ MỚI (HÁN TỰ + PINYIN + AUDIO) + GHI CHÚ NGỮ PHÁP TRƯỚC KHI LUYỆN TẬP
+    if (showGrammarIntro) {
+      shell.setProgress(4, 'Từ mới');
       shell.body.innerHTML = `
-        <section class="clay-card" style="padding:28px 26px;max-width:620px;margin:12px auto 0;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
-            <span class="yw-room-pill is-sky">Ghi chú nhanh · 15 giây</span>
+        <section class="clay-card" style="padding:26px 24px;max-width:660px;margin:12px auto 0;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+            <span class="yw-room-pill is-sky">Làm quen từ mới · Chạm để nghe</span>
             <span style="font-size:13px;font-weight:700;color:var(--ac-muted);">${escapeHtml(subtitleLabel)}</span>
           </div>
-          <h2 style="margin:0 0 8px;font-size:23px;font-weight:800;color:var(--ac-ink);">${escapeHtml(topicGrammar.title)}</h2>
-          <div style="padding:12px 16px;border-radius:14px;background:var(--ac-sky-soft);border:1.5px solid rgba(14,165,233,0.3);font-weight:800;font-size:15.5px;color:var(--ac-sky-deep);margin-bottom:14px;">
-            ${escapeHtml(topicGrammar.formula)}
+          <h2 style="margin:0 0 6px;font-size:21px;font-weight:800;color:var(--ac-ink);">Từ vựng trong bài (${lessonWords.length} từ)</h2>
+          <div style="font-size:13.5px;color:var(--ac-muted);margin-bottom:12px;">Xem nhanh mặt chữ, Pinyin và chạm từng thẻ để nghe phát âm trước khi bắt đầu luyện tập:</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px;margin-bottom:18px;">
+            ${lessonWords
+              .map(
+                (w, idx) => `
+              <button type="button" class="yw-match-card" data-intro-word="${idx}" style="min-height:82px;padding:11px 13px;text-align:left;align-items:flex-start;">
+                <span class="pinyin" style="font-size:13.5px;">${colorizeTonePinyin(w.pinyin)}</span>
+                <span class="hanzi" style="font-size:25px;">${escapeHtml(formatHanziForDisplay(w.hanzi))}</span>
+                <span style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(w.meaningVi)}</span>
+              </button>
+            `,
+              )
+              .join('')}
           </div>
-          <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:var(--ac-ink-2);">${escapeHtml(topicGrammar.explainVi)}</p>
           ${
-            topicGrammar.vsVietnameseVi
-              ? `<div style="padding:12px 14px;border-radius:13px;background:var(--ac-bg-soft);border-left:4px solid var(--ac-brand);font-size:14px;color:var(--ac-ink-2);margin-bottom:12px;">
-                  <strong>So sánh Việt–Trung:</strong> ${escapeHtml(topicGrammar.vsVietnameseVi)}
-                </div>`
-              : ''
-          }
-          ${
-            topicGrammar.examples?.[0]
-              ? `<div style="padding:14px 16px;border-radius:14px;background:var(--ac-surface);border:1.5px solid var(--ac-border);margin-bottom:20px;">
-                  <div class="pinyin" style="font-size:15px;">${colorizeTonePinyin(topicGrammar.examples[0].pinyin)}</div>
-                  <div class="hanzi" style="font-size:26px;margin:3px 0;">${escapeHtml(formatHanziForDisplay(topicGrammar.examples[0].hanzi))}</div>
-                  <div style="font-size:14px;color:var(--ac-muted);">${escapeHtml(topicGrammar.examples[0].vi)}</div>
+            lessonIndex === 1 && topicGrammar
+              ? `<div style="padding:14px 16px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:18px;">
+                  <div style="font-size:12px;font-weight:800;color:var(--ac-sky-deep);text-transform:uppercase;margin-bottom:4px;">Ghi chú ngữ pháp nhanh</div>
+                  <div style="font-weight:800;font-size:16px;color:var(--ac-ink);margin-bottom:6px;">${escapeHtml(topicGrammar.title)}</div>
+                  <div style="padding:8px 12px;border-radius:10px;background:var(--ac-sky-soft);font-weight:800;font-size:14px;color:var(--ac-sky-deep);margin-bottom:8px;">${escapeHtml(topicGrammar.formula)}</div>
+                  <div style="font-size:14px;line-height:1.55;color:var(--ac-ink-2);">${escapeHtml(topicGrammar.explainVi)}</div>
+                  ${
+                    topicGrammar.examples?.[0]
+                      ? `<div style="margin-top:10px;padding:10px 12px;border-radius:11px;background:var(--ac-surface);border:1.5px solid var(--ac-border);">
+                          <div class="pinyin" style="font-size:14px;">${colorizeTonePinyin(topicGrammar.examples[0].pinyin)}</div>
+                          <div class="hanzi" style="font-size:22px;margin:2px 0;">${escapeHtml(formatHanziForDisplay(topicGrammar.examples[0].hanzi))}</div>
+                          <div style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(topicGrammar.examples[0].vi)}</div>
+                        </div>`
+                      : ''
+                  }
                 </div>`
               : ''
           }
@@ -758,10 +771,16 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           </div>
         </section>
       `;
+      shell.body.querySelectorAll<HTMLElement>('[data-intro-word]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const w = lessonWords[Number(b.dataset.introWord)];
+          if (w) playWordAudio(w.audio, w.hanzi, 1);
+        });
+      });
       shell.body.querySelector('[data-start-after-grammar]')?.addEventListener('click', () => {
         showGrammarIntro = false;
         render();
-        if (queue[0]?.audio) {
+        if (queue[0]?.audio || queue[0]?.hanzi || queue[0]?.sentenceHanzi) {
           window.setTimeout(() => playWordAudio(queue[0].audio, queue[0].sentenceHanzi ?? queue[0].hanzi, 1), 180);
         }
       });
@@ -801,7 +820,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           <div style="display:flex;flex-direction:column;gap:12px;flex:1;min-width:220px;">
             <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
               <button type="button" class="btn btn-listen" data-duo-play="1">${UI_SVG.speaker} Nghe mẫu</button>
-              <button type="button" class="btn btn-soft" data-duo-play="0.72">${UI_SVG.slow} Chậm 0.72×</button>
+              <button type="button" class="btn btn-soft" data-duo-play="0.72">${UI_SVG.slow} Nghe chậm</button>
             </div>
             ${
               q.hanzi
@@ -836,7 +855,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           <div style="font-size:14px;font-weight:600;color:var(--ac-muted);margin-bottom:12px;">Nghe kỹ âm thanh — Pinyin được ẩn để luyện nhận diện mặt chữ Hán thật.</div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <button type="button" class="btn btn-listen" data-duo-play="1">${UI_SVG.speaker} Nghe âm thanh</button>
-            <button type="button" class="btn btn-soft" data-duo-play="0.72">${UI_SVG.slow} Nghe chậm 0.72×</button>
+            <button type="button" class="btn btn-soft" data-duo-play="0.72">${UI_SVG.slow} Nghe chậm</button>
           </div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;">
@@ -938,7 +957,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             <div style="font-size:14px;color:var(--ac-muted);">${escapeHtml(q.meaningVi ?? '')}</div>
             <div style="display:flex;gap:8px;margin-top:8px;">
               <button type="button" class="btn btn-sm btn-listen" data-duo-play="1">${UI_SVG.speaker} Nghe thanh điệu</button>
-              <button type="button" class="btn btn-sm btn-soft" data-duo-play="0.72">${UI_SVG.slow} Chậm 0.72×</button>
+              <button type="button" class="btn btn-sm btn-soft" data-duo-play="0.72">${UI_SVG.slow} Nghe chậm</button>
             </div>
           </div>
         </div>

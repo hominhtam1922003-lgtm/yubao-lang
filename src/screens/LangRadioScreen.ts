@@ -151,10 +151,10 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
             <div style="font-weight:800;font-size:16.5px;color:var(--ac-ink);margin-bottom:4px;">
               ${playingIdx >= 0 ? `Đang phát lượt ${playingIdx + 1}/${ep.tracks.length} · ${escapeHtml(ep.tracks[playingIdx]?.speaker ?? '')}` : 'Bấm Phát để nghe liền mạch toàn bộ hội thoại'}
             </div>
-            <div style="font-size:13px;color:var(--ac-muted);margin-bottom:16px;">Tốc độ: ${speed === 1 ? 'Chuẩn bản xứ (1.0×)' : 'Chậm rõ ràng (0.72×)'}</div>
+            <div style="font-size:13px;color:var(--ac-muted);margin-bottom:16px;">Tốc độ: ${speed === 1 ? 'Chuẩn bản xứ' : 'Nghe chậm rõ ràng'}</div>
             <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
               <button type="button" class="btn btn-comm" data-lrd-play>${playingIdx >= 0 ? 'Dừng phát' : 'Phát toàn bộ Radio'}</button>
-              <button type="button" class="btn btn-soft" data-lrd-spd>${speed === 1 ? 'Chuyển 0.72×' : 'Chuyển 1.0×'}</button>
+              <button type="button" class="btn btn-soft" data-lrd-spd>${speed === 1 ? 'Chuyển sang chậm' : 'Chuyển tốc độ chuẩn'}</button>
               <button type="button" class="btn btn-soft" data-lrd-tr>${showTranscript ? 'Ẩn bản chép lời' : 'Hiện bản chép lời'}</button>
             </div>
           </div>

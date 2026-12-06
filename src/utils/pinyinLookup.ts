@@ -39,12 +39,27 @@ export function pinyinForHanzi(label: string, map?: Map<string, string>): string
   return generated ? generated : undefined;
 }
 
+/** Chuẩn hóa khoảng trắng & dấu câu Pinyin (xóa khoảng trắng thừa trước dấu câu như "lái 。", "a ？"). */
+export function formatPinyinDisplay(py: string): string {
+  return String(py ?? '')
+    .replace(/\s+([。？！，、：；,.!?;:])/g, '$1')
+    .replace(/。/g, '.')
+    .replace(/？/g, '?')
+    .replace(/！/g, '!')
+    .replace(/，/g, ',')
+    .replace(/、/g, ',')
+    .replace(/([,;:!?])([^\s"”’)\]])/g, '$1 $2')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 /** Tô màu 4 thanh điệu + thanh nhẹ cho chuỗi Pinyin để dễ nhận diện dấu khi học. */
 export function colorizeTonePinyin(py: string): string {
-  return py
-    .split(/(\s+)/)
+  const clean = formatPinyinDisplay(py);
+  if (!clean) return '';
+  return clean
+    .split(/\s+/)
     .map((tok) => {
-      if (!tok.trim()) return tok;
       let cls = 'tone-5';
       if (/[āēīōūǖ]/.test(tok)) cls = 'tone-1';
       else if (/[áéíóúǘ]/.test(tok)) cls = 'tone-2';
@@ -52,5 +67,5 @@ export function colorizeTonePinyin(py: string): string {
       else if (/[àèìòùǜ]/.test(tok)) cls = 'tone-4';
       return `<span class="${cls}">${escapeHtml(tok)}</span>`;
     })
-    .join('');
+    .join(' ');
 }

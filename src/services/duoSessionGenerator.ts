@@ -266,8 +266,17 @@ export function buildSmartMistakeCoach(opts: {
     if (targetHanzi.includes('在') && userAnswer.includes('在')) {
       const tIdx = targetHanzi.indexOf('在');
       const uIdx = userAnswer.indexOf('在');
-      if (uIdx > tIdx) {
-        return '💡 Bẫy ngược Việt→Trung (Địa điểm): Cụm "在 + địa điểm" luôn đặt TRƯỚC động từ (S + 在 đâu + làm gì).';
+      if (uIdx !== tIdx) {
+        const isProgressive =
+          /正在|在(干|做|吃|喝|看|学|说|听|写|读|玩|睡|等|想|找|买|工作|休息|跑步|打|游泳|开车|聊天|画|唱|哭|笑|准备)/.test(
+            targetHanzi,
+          );
+        if (isProgressive) {
+          return '💡 Thì tiếp diễn (在 / 正在 + Động từ): Đặt "在" ngay TRƯỚC động từ để diễn tả hành động đang diễn ra (vd: 你在干什么 = Bạn đang làm gì?).';
+        }
+        if (uIdx > tIdx) {
+          return '💡 Bẫy ngược Việt→Trung (Địa điểm): Cụm "在 + địa điểm" luôn đặt TRƯỚC động từ (S + 在 đâu + làm gì).';
+        }
       }
     }
     if (userAnswer.includes('是') && !targetHanzi.includes('是') && targetHanzi.includes('很')) {
@@ -290,7 +299,7 @@ export function buildSmartMistakeCoach(opts: {
   // 3. Mẹo nhớ & cách dùng từ dữ liệu sẵn có của WordItem
   if (word) {
     const bits: string[] = [];
-    if (word.literalVi) bits.push(`Chiết nghĩa: ${word.literalVi}`);
+    if (word.literalVi) bits.push(`Giải nghĩa: ${word.literalVi}`);
     if (word.usageNoteVi) bits.push(word.usageNoteVi);
     else if (word.mnemonic) bits.push(`Mẹo nhớ: ${word.mnemonic}`);
     if (bits.length > 0) return `💡 ${bits.join(' · ')}`;
@@ -328,7 +337,7 @@ function splitViTokens(sentenceVi: string): string[] {
 }
 
 export function splitSentenceTokens(sentence: string, vocabList: WordItem[]): string[] {
-  const clean = sentence.replace(/[，。！？、,.!?“”"'：:\s]/g, '');
+  const clean = sentence.replace(/[，。！？、,.!?“”"'：:]/g, ' ').trim();
   if (!clean) return [];
   const dict = vocabList
     .map((w) => w.hanzi.trim())
@@ -337,6 +346,17 @@ export function splitSentenceTokens(sentence: string, vocabList: WordItem[]): st
   const out: string[] = [];
   let i = 0;
   while (i < clean.length) {
+    if (/\s/.test(clean[i])) {
+      i += 1;
+      continue;
+    }
+    // Giữ nguyên tên riêng Latin / số nguyên thành 1 thẻ duy nhất (tránh tách Y-u-b-a-o, B-i-l-l)
+    const latinOrNum = /^[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/.exec(clean.slice(i));
+    if (latinOrNum) {
+      out.push(latinOrNum[0]);
+      i += latinOrNum[0].length;
+      continue;
+    }
     let matched = '';
     for (const w of dict) {
       if (clean.startsWith(w, i)) {
@@ -598,7 +618,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
       options: [
         { label: 'Thanh 1 (ˉ)', sub: 'Cao bằng · 55', value: '1' },
         { label: 'Thanh 2 (ˊ)', sub: 'Đi lên · 35', value: '2' },
-        { label: 'Thanh 3 (ˇ)', sub: 'Trầm thấp · 21(4)', value: '3' },
+        { label: 'Thanh 3 (ˇ)', sub: 'Trầm thấp · 214', value: '3' },
         { label: 'Thanh 4 (ˋ)', sub: 'Dốc xuống · 51', value: '4' },
       ],
       answer: String(t1 === 5 ? 1 : t1),
@@ -636,8 +656,29 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     }
   }
 
-  // BẬC 2 (Câu 7): Dịch Trung → Việt (có kho từ + gõ bàn phím đồng nghĩa)
-  const withExamples = sessionWords.filter((w) => w.examples && w.examples.length > 0);
+  // BẬC 2 (Câu 7): Dịch Trung → Việt (ưu tiên câu ngắn & dùng từ đã học trong bài cho cấp Sơ cấp)
+  const allowedBeginnerChars = new Set<string>(
+    Array.from('我你他她们是不的吗呢好很了在有没请谢再见叫老师朋友学生人个一二三四五六七八九十两这那什么谁对起客气早上下午晚上兴开进坐问给帮听读说要吃喝茶水来去家'),
+  );
+  for (const w of [...lessonWords, ...recapWords]) {
+    for (const ch of Array.from(w.hanzi)) allowedBeginnerChars.add(ch);
+  }
+  const scoreBeginnerSentence = (hanzi: string): number => {
+    const chars = Array.from(hanzi.replace(/[^\u4e00-\u9fff]/g, ''));
+    if (chars.length === 0) return -100;
+    const unknown = chars.filter((c) => !allowedBeginnerChars.has(c)).length;
+    // Ưu tiên tuyệt đối câu 100% nằm trong vốn từ đã học và ngắn gọn 3–8 chữ Hán
+    return -unknown * 40 - Math.abs(chars.length - 5) * 3;
+  };
+
+  const withExamples = sessionWords
+    .filter((w) => w.examples && w.examples.length > 0)
+    .sort((a, b) =>
+      stage === 1
+        ? scoreBeginnerSentence(b.examples[0].hanzi) - scoreBeginnerSentence(a.examples[0].hanzi)
+        : 0,
+    );
+
   const zhViWord = withExamples.find((w) => {
     const toks = splitViTokens(w.examples[0].vi);
     return toks.length >= 2 && toks.length <= 9;
@@ -645,9 +686,10 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
   if (zhViWord) {
     const ex = zhViWord.examples[0];
     const viTokens = splitViTokens(ex.vi);
+    const viLower = new Set(viTokens.map((v) => v.toLowerCase()));
     const extraVi = shuffleWithSeed(
-      ['tôi', 'bạn', 'rất', 'không', 'uống', 'ăn', 'hôm nay', 'cảm ơn', 'xin chào', 'đẹp', 'đi', 'mua'].filter(
-        (t) => !viTokens.some((v) => v.toLowerCase() === t),
+      ['tôi', 'bạn', 'rất', 'không', 'uống', 'ăn', 'đẹp', 'đi', 'mua', 'vui', 'khỏe', 'nhà'].filter(
+        (t) => !viLower.has(t),
       ),
       seed + 61,
     ).slice(0, 3);
@@ -669,16 +711,22 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     });
   }
 
-  // BẬC 2-3 (Câu 8): NGHE CÂU -> XẾP THẺ HÁN TỰ (Listen & Tap — không hiện chữ mẫu!)
+  // BẬC 2-3 (Câu 8): NGHE CÂU -> XẾP THẺ HÁN TỰ (Cấp 1 bật Pinyin trên thẻ + chỉ chọn câu & thẻ nhiễu từ đã học!)
   const listenTapWord = withExamples.find((w) => {
     if (w.id === zhViWord?.id && withExamples.length > 1) return false;
     const toks = splitSentenceTokens(w.examples[0].hanzi, pool);
-    return toks.length >= 3 && toks.length <= 7 && Boolean(w.examples[0].audio);
+    return toks.length >= 2 && toks.length <= 6 && (stage === 1 || Boolean(w.examples[0].audio));
   });
   if (listenTapWord) {
     const ex = listenTapWord.examples[0];
     const toks = splitSentenceTokens(ex.hanzi, pool);
-    const distractors = pickSmartDistractors(listenTapWord, lessonWords, pool, 2, seed + 71, true).map((d) => d.hanzi);
+    const tokSet = new Set(toks);
+    const taughtPool = [...lessonWords, ...recapWords].filter((w) => !tokSet.has(w.hanzi));
+    const distractors = (
+      taughtPool.length >= 2
+        ? shuffleWithSeed(taughtPool, seed + 71).slice(0, 2)
+        : pickSmartDistractors(listenTapWord, lessonWords, pool, 2, seed + 71, true)
+    ).map((d) => d.hanzi);
     qs.push({
       id: `duo-ltap-${listenTapWord.id}`,
       kind: 'listen-tap',
@@ -693,7 +741,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
       explainVi: `${ex.hanzi} (${ex.pinyin}) — ${ex.vi}`,
       coachTipVi: buildSmartMistakeCoach({ kind: 'listen-tap', targetHanzi: ex.hanzi, word: listenTapWord, grammar }),
       sourceWord: listenTapWord,
-      hidePinyinBeforeAnswer: true,
+      hidePinyinBeforeAnswer: isLegendary || stage >= 3,
     });
   }
 
@@ -757,17 +805,23 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     }
   }
 
-  // BẬC 3 (Câu 10): Dịch Việt → Trung (Word Bank / Gõ Hán tự hoặc Pinyin)
+  // BẬC 3 (Câu 10): Dịch Việt → Trung (Word Bank / Gõ Hán tự hoặc Pinyin — chỉ dùng câu ngắn & thẻ nhiễu đã dạy)
   const wbWord =
     withExamples.find((w) => {
       if (w.id === listenTapWord?.id && withExamples.length > 2) return false;
       const toks = splitSentenceTokens(w.examples[0].hanzi, pool);
-      return toks.length >= 3 && toks.length <= 7;
+      return toks.length >= 2 && toks.length <= 6;
     }) ?? withExamples[0];
   if (wbWord) {
     const ex = wbWord.examples[0];
     const toks = splitSentenceTokens(ex.hanzi, pool);
-    const distractors = pickSmartDistractors(wbWord, lessonWords, pool, 2, seed + 89, false).map((d) => d.hanzi);
+    const tokSet = new Set(toks);
+    const taughtPool = [...lessonWords, ...recapWords].filter((w) => !tokSet.has(w.hanzi));
+    const distractors = (
+      taughtPool.length >= 2
+        ? shuffleWithSeed(taughtPool, seed + 89).slice(0, 2)
+        : pickSmartDistractors(wbWord, lessonWords, pool, 2, seed + 89, false)
+    ).map((d) => d.hanzi);
     qs.push({
       id: `duo-wb-${wbWord.id}`,
       kind: 'word-bank',

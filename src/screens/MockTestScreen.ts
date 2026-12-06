@@ -12,6 +12,7 @@ import {
   loadLangCourse,
   loadLangStageWords,
   mergeUnitWords,
+  pickSmartLangDistractors,
 } from '../services/langCourseEngine';
 import { speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { ensureProgress, ensureSettings, recordStudyActivity } from '../services/srsEngine';
@@ -106,7 +107,7 @@ async function buildMockExamQuestions(lang: ActiveLanguage, targetStage: 1 | 2 |
 
   // 4 câu Nghe hiểu
   picked.slice(0, 4).forEach((w, i) => {
-    const dist = shuffleWithSeed(allWords.filter((x) => x.id !== w.id && x.meaningVi !== w.meaningVi), seed + i * 19).slice(0, 3);
+    const dist = pickSmartLangDistractors(w, allWords.filter((x) => x.unitId === w.unitId), allWords, 3, seed + i * 19);
     out.push({
       id: `mock-${lang}-l-${i}`,
       section: 'Nghe hiểu',
@@ -120,7 +121,7 @@ async function buildMockExamQuestions(lang: ActiveLanguage, targetStage: 1 | 2 |
 
   // 4 câu Từ vựng
   picked.slice(4, 8).forEach((w, i) => {
-    const dist = shuffleWithSeed(allWords.filter((x) => x.id !== w.id && x.text !== w.text), seed + i * 23).slice(0, 3);
+    const dist = pickSmartLangDistractors(w, allWords.filter((x) => x.unitId === w.unitId), allWords, 3, seed + i * 23);
     out.push({
       id: `mock-${lang}-v-${i}`,
       section: 'Từ vựng',
@@ -193,8 +194,17 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
   };
 
   const playStimulus = (q: MockQ) => {
+    stopLangSpeech();
     if (q.audioPath) {
-      void audioService.play(q.audioPath, 0.96);
+      void audioService.play(q.audioPath, 0.96).then((ok) => {
+        if (!ok && q.speakText && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(q.speakText);
+          u.lang = 'zh-CN';
+          u.rate = 0.92;
+          window.speechSynthesis.speak(u);
+        }
+      });
     } else if (q.speakText) {
       if (lang === 'en' || lang === 'ja') {
         speakLangText(lang, q.speakText, 0.95);
@@ -379,15 +389,20 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
       });
     });
     shell.body.querySelector('[data-mt-prev]')?.addEventListener('click', () => {
+      stopLangSpeech();
       qIdx = Math.max(0, qIdx - 1);
       render();
     });
     shell.body.querySelector('[data-mt-next]')?.addEventListener('click', () => {
+      stopLangSpeech();
       qIdx = Math.min(questions.length - 1, qIdx + 1);
       render();
       if (questions[qIdx]?.section === 'Nghe hiểu') playStimulus(questions[qIdx]);
     });
-    shell.body.querySelector('[data-mt-submit]')?.addEventListener('click', () => void finishExam());
+    shell.body.querySelector('[data-mt-submit]')?.addEventListener('click', () => {
+      stopLangSpeech();
+      void finishExam();
+    });
   };
 
   render();

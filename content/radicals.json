@@ -5813,7 +5813,7 @@
     },
     "在": {
       "radical": "土",
-      "decomposition": "⿸才土",
+      "decomposition": "⿱才土",
       "etymology": {
         "type": "pictophonetic",
         "phonetic": "才",
@@ -7966,10 +7966,10 @@
     },
     "我": {
       "radical": "戈",
-      "decomposition": "⿰扌戈",
+      "decomposition": "？",
       "etymology": {
-        "type": "ideographic",
-        "hint": "A hand 扌 holding a weapon 戈"
+        "type": "pictographic",
+        "hint": "Cây qua (戈) cổ, mượn âm chỉ ngôi thứ nhất"
       },
       "definition": "I, me, my; our, us"
     },

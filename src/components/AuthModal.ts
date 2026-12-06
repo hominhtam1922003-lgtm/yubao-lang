@@ -7,6 +7,7 @@
  */
 
 import {
+  resetPhoneRecaptcha,
   sendPasswordReset,
   sendPhoneSmsOtp,
   signInWithEmail,
@@ -24,6 +25,7 @@ export function closeAuthModal(): void {
     window.clearInterval(activeTimer);
     activeTimer = null;
   }
+  resetPhoneRecaptcha(false);
   activeModal?.remove();
   activeModal = null;
 }
@@ -40,6 +42,7 @@ export function openAuthModal(opts?: {
   let emailMode: 'login' | 'signup' = 'signup';
   let showPass = false;
   let phoneDraft = '';
+  let otpDraft = '';
   let phoneSentTo = '';
   let smsCooldown = 0;
   let emailDraft = '';
@@ -53,6 +56,16 @@ export function openAuthModal(opts?: {
   backdrop.className = 'yw-guidebook-modal';
   backdrop.setAttribute('role', 'dialog');
   backdrop.setAttribute('aria-modal', 'true');
+
+  // Container tách riêng để render() không phá hủy RecaptchaVerifier đang hoạt động
+  const cardHost = document.createElement('div');
+  cardHost.style.width = '100%';
+  cardHost.style.display = 'flex';
+  cardHost.style.justifyContent = 'center';
+  const recaptchaHost = document.createElement('div');
+  recaptchaHost.setAttribute('data-recaptcha-box', 'true');
+  backdrop.appendChild(cardHost);
+  backdrop.appendChild(recaptchaHost);
 
   const startSmsCooldown = () => {
     if (activeTimer !== null) window.clearInterval(activeTimer);
@@ -72,7 +85,7 @@ export function openAuthModal(opts?: {
   };
 
   const render = () => {
-    backdrop.innerHTML = `
+    cardHost.innerHTML = `
       <div class="yw-guidebook-card" style="max-width:460px;padding:26px;">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px;">
           <div>
@@ -103,14 +116,12 @@ export function openAuthModal(opts?: {
                   ${
                     !phoneSentTo
                       ? `<label style="font-size:13px;font-weight:700;color:var(--ac-ink);">Số điện thoại Việt Nam (+84)</label>
-                         <input type="tel" data-phone-input value="${escapeHtml(phoneDraft)}" placeholder="Ví dụ: 0912 345 678" style="width:100%;box-sizing:border-box;padding:11px 14px;border-radius:13px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:15px;font-weight:700;" />
-                         <div data-recaptcha-box></div>
+                         <input type="tel" autocomplete="tel" data-phone-input value="${escapeHtml(phoneDraft)}" placeholder="Ví dụ: 0912 345 678" style="width:100%;box-sizing:border-box;padding:11px 14px;border-radius:13px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:15px;font-weight:700;" />
                          <button type="button" class="btn btn-comm" data-send-sms ${busy ? 'disabled' : ''} style="width:100%;">
                            ${busy ? 'Đang gửi mã SMS…' : 'Gửi mã xác minh SMS'}
                          </button>`
                       : `<div style="font-size:13.5px;color:var(--ac-ink-2);">Đã gửi mã 6 chữ số tới <strong>${escapeHtml(phoneSentTo)}</strong>. Nhập mã để hoàn tất đăng nhập:</div>
-                         <input type="text" inputmode="numeric" maxlength="6" data-otp-input placeholder="Nhập 6 chữ số OTP" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:13px;border:2px solid var(--ac-brand);background:var(--ac-surface);color:var(--ac-ink);font-size:20px;font-weight:800;letter-spacing:0.25em;text-align:center;" />
-                         <div data-recaptcha-box></div>
+                         <input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" data-otp-input value="${escapeHtml(otpDraft)}" placeholder="Nhập 6 chữ số OTP" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:13px;border:2px solid var(--ac-brand);background:var(--ac-surface);color:var(--ac-ink);font-size:20px;font-weight:800;letter-spacing:0.25em;text-align:center;" />
                          <div style="display:flex;gap:8px;flex-wrap:wrap;">
                            <button type="button" class="btn btn-comm" data-verify-sms ${busy ? 'disabled' : ''} style="flex:1;">${busy ? 'Đang xác minh…' : 'Xác minh & Đăng nhập'}</button>
                            <button type="button" class="btn btn-sm btn-soft" data-resend-sms ${smsCooldown > 0 || busy ? 'disabled' : ''}>${smsCooldown > 0 ? `Gửi lại sau ${smsCooldown}s` : 'Gửi lại mã SMS'}</button>
@@ -180,8 +191,26 @@ export function openAuthModal(opts?: {
       });
     });
 
-    backdrop.querySelector<HTMLInputElement>('[data-phone-input]')?.addEventListener('input', (e) => {
+    cardHost.querySelector<HTMLInputElement>('[data-phone-input]')?.addEventListener('input', (e) => {
       phoneDraft = (e.target as HTMLInputElement).value;
+    });
+    cardHost.querySelector<HTMLInputElement>('[data-phone-input]')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !busy) {
+        e.preventDefault();
+        cardHost.querySelector<HTMLButtonElement>('[data-send-sms]')?.click();
+      }
+    });
+    cardHost.querySelector<HTMLInputElement>('[data-otp-input]')?.addEventListener('input', (e) => {
+      const inp = e.target as HTMLInputElement;
+      const digits = inp.value.replace(/\D/g, '').slice(0, 6);
+      if (inp.value !== digits) inp.value = digits;
+      otpDraft = digits;
+    });
+    cardHost.querySelector<HTMLInputElement>('[data-otp-input]')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !busy) {
+        e.preventDefault();
+        cardHost.querySelector<HTMLButtonElement>('[data-verify-sms]')?.click();
+      }
     });
     backdrop.querySelector<HTMLInputElement>('[data-em-name]')?.addEventListener('input', (e) => {
       nameDraft = (e.target as HTMLInputElement).value;
@@ -205,8 +234,11 @@ export function openAuthModal(opts?: {
       busy = false;
       if (res.ok) {
         closeAuthModal();
-        opts?.onSuccess?.();
-        window.dispatchEvent(new HashChangeEvent('hashchange'));
+        if (opts?.onSuccess) {
+          opts.onSuccess();
+        } else {
+          window.dispatchEvent(new HashChangeEvent('hashchange'));
+        }
       } else {
         statusErr = true;
         statusMsg = res.error ?? 'Đăng nhập Google thất bại.';
@@ -215,16 +247,14 @@ export function openAuthModal(opts?: {
     });
 
     const triggerSmsSend = async (rawNumber: string) => {
-      const recBox = backdrop.querySelector<HTMLElement>('[data-recaptcha-box]');
-      if (!recBox) return;
       busy = true;
       statusMsg = '';
       render();
-      const recAfter = backdrop.querySelector<HTMLElement>('[data-recaptcha-box]') ?? recBox;
-      const res = await sendPhoneSmsOtp(rawNumber, recAfter);
+      const res = await sendPhoneSmsOtp(rawNumber, recaptchaHost);
       busy = false;
       if (res.ok && res.phoneE164) {
         phoneSentTo = res.phoneE164;
+        otpDraft = '';
         statusErr = false;
         statusMsg = 'Đã gửi mã SMS thành công!';
         render();
@@ -236,39 +266,45 @@ export function openAuthModal(opts?: {
       }
     };
 
-    backdrop.querySelector('[data-send-sms]')?.addEventListener('click', () => {
-      const phone = backdrop.querySelector<HTMLInputElement>('[data-phone-input]')?.value ?? phoneDraft;
+    cardHost.querySelector('[data-send-sms]')?.addEventListener('click', () => {
+      const phone = cardHost.querySelector<HTMLInputElement>('[data-phone-input]')?.value ?? phoneDraft;
       phoneDraft = phone;
       void triggerSmsSend(phone);
     });
 
-    backdrop.querySelector('[data-resend-sms]')?.addEventListener('click', () => {
+    cardHost.querySelector('[data-resend-sms]')?.addEventListener('click', () => {
       if (smsCooldown > 0 || !phoneSentTo) return;
       void triggerSmsSend(phoneSentTo);
     });
 
-    backdrop.querySelector('[data-reset-phone]')?.addEventListener('click', () => {
+    cardHost.querySelector('[data-reset-phone]')?.addEventListener('click', () => {
       if (activeTimer !== null) {
         window.clearInterval(activeTimer);
         activeTimer = null;
       }
+      resetPhoneRecaptcha(true);
       smsCooldown = 0;
       phoneSentTo = '';
+      otpDraft = '';
       statusMsg = '';
       render();
     });
 
-    backdrop.querySelector('[data-verify-sms]')?.addEventListener('click', async () => {
-      const code = backdrop.querySelector<HTMLInputElement>('[data-otp-input]')?.value ?? '';
+    cardHost.querySelector('[data-verify-sms]')?.addEventListener('click', async () => {
+      const code = cardHost.querySelector<HTMLInputElement>('[data-otp-input]')?.value ?? otpDraft;
+      otpDraft = code.replace(/\D/g, '').slice(0, 6);
       busy = true;
       statusMsg = '';
       render();
-      const res = await verifyPhoneSmsOtp(code);
+      const res = await verifyPhoneSmsOtp(otpDraft);
       busy = false;
       if (res.ok) {
         closeAuthModal();
-        opts?.onSuccess?.();
-        window.dispatchEvent(new HashChangeEvent('hashchange'));
+        if (opts?.onSuccess) {
+          opts.onSuccess();
+        } else {
+          window.dispatchEvent(new HashChangeEvent('hashchange'));
+        }
       } else {
         statusErr = true;
         statusMsg = res.error ?? 'Mã xác minh chưa đúng.';
@@ -287,8 +323,11 @@ export function openAuthModal(opts?: {
       busy = false;
       if (res.ok) {
         closeAuthModal();
-        opts?.onSuccess?.();
-        window.dispatchEvent(new HashChangeEvent('hashchange'));
+        if (opts?.onSuccess) {
+          opts.onSuccess();
+        } else {
+          window.dispatchEvent(new HashChangeEvent('hashchange'));
+        }
       } else {
         statusErr = true;
         statusMsg = res.error ?? 'Không thể xác thực tài khoản.';
@@ -315,7 +354,7 @@ export function openAuthModal(opts?: {
   };
 
   backdrop.addEventListener('click', (e) => {
-    if (e.target === backdrop) closeAuthModal();
+    if (e.target === backdrop || e.target === cardHost) closeAuthModal();
   });
 
   render();

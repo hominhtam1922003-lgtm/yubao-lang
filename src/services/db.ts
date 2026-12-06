@@ -38,12 +38,15 @@ export interface ProgressRecord {
   updatedAt: string;
 }
 
+export const CURRENT_ONBOARDING_VERSION = 2;
+
 export interface SettingsRecord {
   id: 'user';
   learnerName: string;
   activeLang: ActiveLanguage;
   track: CurriculumTrack;
   onboardingDone: boolean;
+  onboardingVersion?: number;
   reason?: string;
   startingLevel?: number; // 1..5
   dailyGoalMinutes: 5 | 10 | 15 | 20;

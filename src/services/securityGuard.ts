@@ -184,6 +184,7 @@ export function validateAndSanitizeBackup(
       activeLang,
       track,
       onboardingDone: Boolean(s.onboardingDone),
+      onboardingVersion: typeof s.onboardingVersion === 'number' ? clampInt(s.onboardingVersion, 0, 99, 0) : undefined,
       reason: typeof s.reason === 'string' ? s.reason.slice(0, 40) : undefined,
       startingLevel: clampInt(s.startingLevel, 1, 5, 1),
       dailyGoalMinutes: goal,

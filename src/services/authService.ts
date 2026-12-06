@@ -80,27 +80,60 @@ export function onAuthState(fn: (s: AuthState) => void): () => void {
 /** Chuẩn hóa số điện thoại Việt Nam sang chuẩn quốc tế E.164 (`0912345678` -> `+84912345678`). */
 export function normalizeVietnamPhoneE164(raw: string): string | null {
   const cleaned = raw.replace(/[\s\-().]/g, '');
-  if (/^\+[1-9]\d{7,14}$/.test(cleaned)) return cleaned;
+  if (/^\+840[35789]\d{8}$/.test(cleaned)) return `+84${cleaned.slice(4)}`;
+  if (/^840[35789]\d{8}$/.test(cleaned)) return `+84${cleaned.slice(3)}`;
+  if (/^\+84[35789]\d{8}$/.test(cleaned)) return cleaned;
   if (/^0[35789]\d{8}$/.test(cleaned)) return `+84${cleaned.slice(1)}`;
   if (/^84[35789]\d{8}$/.test(cleaned)) return `+${cleaned}`;
+  if (/^[35789]\d{8}$/.test(cleaned)) return `+84${cleaned}`;
+  if (/^\+(?!84)[1-9]\d{7,14}$/.test(cleaned)) return cleaned;
   return null;
+}
+
+export function resetPhoneRecaptcha(clearPendingConfirm = false): void {
+  if (activeRecaptcha) {
+    try {
+      activeRecaptcha.clear();
+    } catch {
+      // ignore
+    }
+    activeRecaptcha = null;
+  }
+  if (clearPendingConfirm) {
+    pendingPhoneConfirm = null;
+  }
 }
 
 function mapFirebaseError(err: unknown): string {
   const code = (err as { code?: string })?.code ?? '';
   switch (code) {
     case 'auth/invalid-phone-number':
+    case 'auth/missing-phone-number':
       return 'Số điện thoại chưa đúng định dạng (vd: 0912345678 hoặc +84912345678).';
     case 'auth/invalid-verification-code':
       return 'Mã xác minh SMS 6 số chưa đúng. Vui lòng kiểm tra lại tin nhắn.';
     case 'auth/code-expired':
+    case 'auth/session-expired':
       return 'Mã xác minh đã hết hạn. Vui lòng bấm gửi lại mã mới.';
     case 'auth/too-many-requests':
       return 'Bạn thao tác hơi nhanh. Vui lòng đợi ít phút rồi thử lại.';
+    case 'auth/quota-exceeded':
+      return 'Đã vượt hạn mức gửi SMS hôm nay. Vui lòng thử đăng nhập bằng Google hoặc Email.';
     case 'auth/operation-not-allowed':
-      return 'Phương thức đăng nhập này chưa bật trong Firebase Console (Authentication → Sign-in method).';
+      return 'Phương thức đăng nhập bằng SĐT chưa bật trong Firebase Console (Authentication → Sign-in method → Phone).';
     case 'auth/billing-not-enabled':
       return 'Xác minh SMS thực tế cần bật gói Blaze trên Firebase Console (hoặc dùng số điện thoại test trong Firebase Auth).';
+    case 'auth/unauthorized-domain':
+    case 'auth/app-not-authorized':
+      return 'Tên miền hiện tại chưa được cấp phép trong Firebase Console (Authentication → Settings → Authorized domains).';
+    case 'auth/captcha-check-failed':
+    case 'auth/invalid-app-credential':
+    case 'auth/missing-client-identifier':
+      return 'Không thể xác minh reCAPTCHA cho số điện thoại. Hãy tắt trình chặn quảng cáo hoặc kiểm tra tên miền được cấp phép trên Firebase Console rồi thử lại.';
+    case 'auth/network-request-failed':
+      return 'Lỗi kết nối mạng. Vui lòng kiểm tra Internet rồi thử lại.';
+    case 'auth/internal-error':
+      return 'Dịch vụ xác minh SMS gặp lỗi kết nối reCAPTCHA hoặc cấu hình Firebase. Vui lòng thử lại hoặc đăng nhập bằng Google / Email.';
     case 'auth/popup-closed-by-user':
       return 'Bạn đã đóng cửa sổ đăng nhập Google trước khi hoàn tất.';
     case 'auth/email-already-in-use':
@@ -110,8 +143,10 @@ function mapFirebaseError(err: unknown): string {
       return 'Email hoặc mật khẩu chưa chính xác.';
     case 'auth/weak-password':
       return 'Mật khẩu cần tối thiểu 6 ký tự.';
-    default:
-      return err instanceof Error ? err.message : 'Không thể kết nối dịch vụ tài khoản lúc này.';
+    default: {
+      const msg = err instanceof Error ? err.message : 'Không thể kết nối dịch vụ tài khoản lúc này.';
+      return code ? `${msg} (${code})` : msg;
+    }
   }
 }
 
@@ -188,10 +223,23 @@ export function mergeFullBackups(local: LangCloudBackup, cloud: LangCloudBackup)
     totalReviews: Math.max(pA.totalReviews, pB.totalReviews),
     updatedAt: new Date().toISOString(),
   };
-  const mergedSettings: SettingsRecord =
-    local.settings.updatedAt >= cloud.settings.updatedAt
-      ? { ...cloud.settings, ...local.settings, onboardingDone: local.settings.onboardingDone || cloud.settings.onboardingDone }
-      : { ...local.settings, ...cloud.settings, onboardingDone: local.settings.onboardingDone || cloud.settings.onboardingDone };
+  const localIsFresh = pA.xp === 0 && pA.completedLessons.length === 0 && pA.totalReviews === 0;
+  const cloudHasData = pB.xp > 0 || pB.completedLessons.length > 0 || pB.totalReviews > 0;
+  const preferCloudSettings = (localIsFresh && cloudHasData) || cloud.settings.updatedAt > local.settings.updatedAt;
+  const maxObVer = Math.max(local.settings.onboardingVersion ?? 0, cloud.settings.onboardingVersion ?? 0);
+  const mergedSettings: SettingsRecord = preferCloudSettings
+    ? {
+        ...local.settings,
+        ...cloud.settings,
+        onboardingDone: local.settings.onboardingDone || cloud.settings.onboardingDone,
+        onboardingVersion: maxObVer > 0 ? maxObVer : undefined,
+      }
+    : {
+        ...cloud.settings,
+        ...local.settings,
+        onboardingDone: local.settings.onboardingDone || cloud.settings.onboardingDone,
+        onboardingVersion: maxObVer > 0 ? maxObVer : undefined,
+      };
 
   return {
     version: 2,
@@ -222,7 +270,8 @@ export async function syncCloudProgress(): Promise<{ ok: boolean; error?: string
   try {
     const { db } = await ensureFirebase();
     const { doc, getDoc, setDoc } = await import('firebase/firestore');
-    const ref = doc(db, 'users', state.user.uid, 'yubao_lang', 'backup_v2');
+    // Dùng namespace backup_v3 để tách hoàn toàn dữ liệu cũ trước đợt chuẩn hóa lộ trình onboarding mới
+    const ref = doc(db, 'users', state.user.uid, 'yubao_lang', 'backup_v3');
     const local = await exportFullBackup();
     const snap = await getDoc(ref);
     let finalData = local;
@@ -290,20 +339,31 @@ export async function sendPhoneSmsOtp(
   }
   try {
     const { auth } = await ensureFirebase();
+    auth.languageCode = 'vi';
     const { RecaptchaVerifier, signInWithPhoneNumber } = await import('firebase/auth');
-    if (activeRecaptcha) {
-      try {
-        activeRecaptcha.clear();
-      } catch {
-        // ignore
-      }
-      activeRecaptcha = null;
-    }
+    resetPhoneRecaptcha(false);
     recaptchaContainer.innerHTML = '';
-    activeRecaptcha = new RecaptchaVerifier(auth, recaptchaContainer, { size: 'invisible' });
+    // Tạo phần tử con mới tinh mỗi lần gửi để tránh lỗi "reCAPTCHA has already been rendered in this element"
+    const freshSlot = document.createElement('div');
+    freshSlot.id = `yb-recaptcha-${Date.now()}`;
+    recaptchaContainer.appendChild(freshSlot);
+    activeRecaptcha = new RecaptchaVerifier(auth, freshSlot, {
+      size: 'invisible',
+      'expired-callback': () => {
+        resetPhoneRecaptcha(false);
+      },
+      'error-callback': () => {
+        resetPhoneRecaptcha(false);
+      },
+    });
+    if (typeof activeRecaptcha.render === 'function') {
+      await activeRecaptcha.render();
+    }
     pendingPhoneConfirm = await signInWithPhoneNumber(auth, e164, activeRecaptcha);
     return { ok: true, phoneE164: e164 };
   } catch (err) {
+    resetPhoneRecaptcha(false);
+    recaptchaContainer.innerHTML = '';
     return { ok: false, error: mapFirebaseError(err) };
   }
 }
@@ -312,13 +372,13 @@ export async function verifyPhoneSmsOtp(code: string): Promise<{ ok: boolean; er
   if (!pendingPhoneConfirm) {
     return { ok: false, error: 'Phiên gửi mã SMS đã hết. Vui lòng bấm gửi lại mã.' };
   }
-  const trimmed = code.replace(/\s+/g, '');
+  const trimmed = code.replace(/\D/g, '');
   if (!/^\d{6}$/.test(trimmed)) {
     return { ok: false, error: 'Mã xác minh SMS gồm đúng 6 chữ số.' };
   }
   try {
     const cred = await pendingPhoneConfirm.confirm(trimmed);
-    pendingPhoneConfirm = null;
+    resetPhoneRecaptcha(true);
     notify({ kind: 'signed-in', user: toUserView(cred.user), lastSyncAt: null });
     await syncCloudProgress();
     return { ok: true };

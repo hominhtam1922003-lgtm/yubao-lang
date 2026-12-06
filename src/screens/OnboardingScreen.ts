@@ -8,9 +8,12 @@
  */
 
 import { openAuthModal } from '../components/AuthModal';
-import type { ActiveLanguage } from '../services/db';
+import { syncCloudProgress } from '../services/authService';
+import { CURRENT_ONBOARDING_VERSION, type ActiveLanguage } from '../services/db';
+import { exportMultiLangCloudSnapshot } from '../services/langProgressStore';
 import { speakLangText, stopLangSpeech } from '../services/langSpeech';
-import { ensureSettings, saveSettings } from '../services/srsEngine';
+import { exportDuoCloudSnapshot } from '../services/mistakeBank';
+import { ensureProgress, ensureSettings, saveSettings } from '../services/srsEngine';
 import { escapeHtml } from '../utils/html';
 
 const LANG_CARDS: {
@@ -54,7 +57,7 @@ const LANG_CARDS: {
     badge: '日',
     name: 'Tiếng Nhật',
     sub: 'JLPT N5–N3 · 92 Kana · 100 Kanji Hán–Việt',
-    stats: '1.500+ từ N5–N2 · 100 Kanji Hán–Việt · Radio & Truyện · Thi thử JLPT',
+    stats: '1.500+ từ N5–N3 · 100 Kanji Hán–Việt · Radio & Truyện · Thi thử JLPT',
     samplePhrase: 'こんにちは！はじめまして。',
     sampleVi: 'Konnichiwa! Rất vui được gặp bạn.',
     brand: '#E11D48',
@@ -113,8 +116,12 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
       reason: selectedReason,
       startingLevel: selectedLevel,
       dailyGoalMinutes: selectedGoal,
+      track: 'co-ban',
+      pinyinMode: 'all',
       onboardingDone: true,
+      onboardingVersion: CURRENT_ONBOARDING_VERSION,
     });
+    void syncCloudProgress();
     if (target === 'lesson1') {
       window.location.hash =
         selectedLang === 'zh' ? '#/duo/unit/1/1' : selectedLang === 'en' ? '#/en/lesson/1/1' : '#/ja/lesson/1/1';
@@ -198,10 +205,10 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
       `;
     } else if (step === 1) {
       contentHtml = `
-        <div style="max-width:680px;margin:0 auto;">
+        <div style="max-width:780px;margin:0 auto;">
           <h1 style="margin:0 0 6px;font-size:26px;font-weight:800;color:var(--ac-ink);">Bạn muốn học ngôn ngữ nào?</h1>
           <p style="margin:0 0 22px;font-size:14.5px;color:var(--ac-muted);">Bạn có thể chuyển đổi qua lại cả 3 ngôn ngữ bất kỳ lúc nào trong ứng dụng.</p>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:26px;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:26px;">
             ${LANG_CARDS.map((l) => {
               const active = selectedLang === l.id;
               return `
@@ -321,7 +328,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
               <div style="width:40px;height:40px;border-radius:12px;background:#F59E0B;color:#FFF;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none;">3</div>
               <div>
                 <div style="font-weight:800;font-size:15.5px;color:var(--ac-ink);">Duy trì thói quen 90 ngày không bỏ cuộc</div>
-                <div style="font-size:13.5px;color:var(--ac-muted);margin-top:2px;">3 Nhiệm vụ ngày, Chuỗi ngày học, Lá chắn Đóng băng & Bảng xếp hạng tuần.</div>
+                <div style="font-size:13.5px;color:var(--ac-muted);margin-top:2px;">3 Nhiệm vụ ngày, Chuỗi ngày học, Bảo vệ chuỗi & Bảng xếp hạng tuần.</div>
               </div>
             </div>
           </div>
@@ -332,21 +339,21 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
       `;
     } else {
       contentHtml = `
-        <div style="max-width:680px;margin:0 auto;">
+        <div style="max-width:740px;margin:0 auto;">
           <h1 style="margin:0 0 6px;font-size:26px;font-weight:800;color:var(--ac-ink);">Bạn muốn bắt đầu ${escapeHtml(langMeta.name)} từ đâu?</h1>
           <p style="margin:0 0 22px;font-size:14.5px;color:var(--ac-muted);">Học thử ngay bây giờ — không cần đăng nhập. Bạn có thể lưu tài khoản bất cứ lúc nào.</p>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:24px;">
-            <button type="button" class="yw-match-card ${entryMode === 'scratch' ? 'is-selected' : ''}" data-ob-entry="scratch" style="padding:22px 20px;align-items:flex-start;text-align:left;${entryMode === 'scratch' ? 'border-color:var(--ac-brand);border-bottom-color:var(--ac-brand-deep);background:var(--ac-brand-soft);' : ''}">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:24px;">
+            <button type="button" class="yw-match-card ${entryMode === 'scratch' ? 'is-selected' : ''}" data-ob-entry="scratch" style="padding:22px 20px;align-items:flex-start;text-align:left;white-space:normal;overflow:visible;${entryMode === 'scratch' ? 'border-color:var(--ac-brand);border-bottom-color:var(--ac-brand-deep);background:var(--ac-brand-soft);' : ''}">
               <div style="width:48px;height:48px;border-radius:14px;background:var(--ac-brand);color:#FFF;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;margin-bottom:10px;">★</div>
               <div style="font-size:17px;font-weight:800;color:var(--ac-ink);">Bắt đầu từ cơ bản</div>
-              <div style="font-size:13.5px;color:var(--ac-muted);font-weight:600;margin-top:4px;line-height:1.5;">Vào ngay Bài 1 siêu nhẹ nhàng trong 3 phút — làm quen phát âm và những câu giao tiếp đầu tiên.</div>
+              <div style="font-size:13.5px;color:var(--ac-muted);font-weight:600;margin-top:4px;line-height:1.5;white-space:normal;word-break:break-word;">Vào ngay Bài 1 nhẹ nhàng trong 3 phút — làm quen phát âm và những câu giao tiếp đầu tiên.</div>
               ${selectedLevel <= 2 ? `<span class="yw-room-pill" style="margin-top:10px;">Phù hợp với bạn</span>` : ''}
             </button>
 
-            <button type="button" class="yw-match-card ${entryMode === 'placement' ? 'is-selected' : ''}" data-ob-entry="placement" style="padding:22px 20px;align-items:flex-start;text-align:left;${entryMode === 'placement' ? 'border-color:#8B5CF6;border-bottom-color:#6D28D9;background:var(--ac-purple-soft);' : ''}">
+            <button type="button" class="yw-match-card ${entryMode === 'placement' ? 'is-selected' : ''}" data-ob-entry="placement" style="padding:22px 20px;align-items:flex-start;text-align:left;white-space:normal;overflow:visible;${entryMode === 'placement' ? 'border-color:#8B5CF6;border-bottom-color:#6D28D9;background:var(--ac-purple-soft);' : ''}">
               <div style="width:48px;height:48px;border-radius:14px;background:#8B5CF6;color:#FFF;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;margin-bottom:10px;">⚡</div>
               <div style="font-size:17px;font-weight:800;color:var(--ac-ink);">Kiểm tra xếp cấp nhanh</div>
-              <div style="font-size:13.5px;color:var(--ac-muted);font-weight:600;margin-top:4px;line-height:1.5;">Làm nhanh bài kiểm tra thích ứng để mở khóa thẳng Cấp 2 / Cấp 3 / Cấp 4 mà không phải học lại.</div>
+              <div style="font-size:13.5px;color:var(--ac-muted);font-weight:600;margin-top:4px;line-height:1.5;white-space:normal;word-break:break-word;">Làm nhanh bài kiểm tra thích ứng để mở khóa thẳng Cấp 2 / Cấp 3 / Cấp 4 mà không phải học lại.</div>
               ${selectedLevel >= 3 ? `<span class="yw-room-pill is-legendary" style="margin-top:10px;">Gợi ý cho bạn</span>` : ''}
             </button>
           </div>
@@ -376,8 +383,35 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
       b.addEventListener('click', () => {
         openAuthModal({
           titleVi: 'Đăng nhập tài khoản Yubao Lang',
-          subtitleVi: 'Chọn Google, Số điện thoại (SMS OTP) hoặc Email để khôi phục toàn bộ tiến độ.',
-          onSuccess: () => void commitAndGo('path'),
+          subtitleVi: 'Chọn Google, Số điện thoại (SMS OTP) hoặc Email để đồng bộ tiến độ.',
+          onSuccess: () => {
+            void (async () => {
+              const [freshSettings, freshProgress] = await Promise.all([ensureSettings(), ensureProgress()]);
+              const duoSnap = exportDuoCloudSnapshot();
+              const langSnap = exportMultiLangCloudSnapshot();
+              const hasLangProgress =
+                (langSnap.en?.completedSteps?.length ?? 0) > 0 ||
+                (langSnap.ja?.completedSteps?.length ?? 0) > 0;
+              const hasExistingProgress =
+                freshProgress.xp > 0 ||
+                freshProgress.completedLessons.length > 0 ||
+                freshProgress.totalReviews > 0 ||
+                duoSnap.completedNodeKeys.length > 0 ||
+                hasLangProgress;
+              const hasCompletedNewOnboarding =
+                freshSettings.onboardingDone &&
+                (freshSettings.onboardingVersion ?? 0) >= CURRENT_ONBOARDING_VERSION;
+              if (hasCompletedNewOnboarding && hasExistingProgress) {
+                const lang = freshSettings.activeLang ?? 'zh';
+                window.location.hash = lang === 'zh' ? '#/path' : `#/${lang}/path`;
+              } else {
+                // Mọi tài khoản mới hoặc tài khoản cũ trước bản chuẩn hóa đều đi chung 1 quy chuẩn chọn ngôn ngữ, trình độ & mục tiêu!
+                selectedLang = freshSettings.activeLang ?? selectedLang;
+                step = 1;
+                render();
+              }
+            })();
+          },
         });
       });
     });

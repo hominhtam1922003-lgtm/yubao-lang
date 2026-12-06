@@ -5,6 +5,7 @@ const base = import.meta.env.BASE_URL;
 
 class AudioService {
   private current: HTMLAudioElement | null = null;
+  private playSeq = 0;
   private audioCtx: AudioContext | null = null;
   private sfxEnabled = true;
 
@@ -26,6 +27,7 @@ class AudioService {
   }
 
   stop() {
+    this.playSeq += 1;
     if (this.current) {
       this.current.pause();
       this.current.currentTime = 0;
@@ -35,6 +37,7 @@ class AudioService {
 
   async play(relPath: string, rate = 1, onEnd?: () => void): Promise<boolean> {
     this.stop();
+    const seq = this.playSeq;
     if (typeof Audio === 'undefined' || !relPath || !isSafeInternalAssetPath(relPath)) {
       onEnd?.();
       return false;
@@ -48,12 +51,16 @@ class AudioService {
       if (finished) return;
       finished = true;
       if (this.current === audio) this.current = null;
-      onEnd?.();
+      if (seq === this.playSeq) onEnd?.();
     };
     audio.addEventListener('ended', finish, { once: true });
     audio.addEventListener('error', finish, { once: true });
     try {
       await audio.play();
+      if (seq !== this.playSeq) {
+        audio.pause();
+        return false;
+      }
       return true;
     } catch {
       finish();

@@ -39,10 +39,10 @@ const JAPANESE_UNITS: LangUnit[] = [
     grammar: {
       title: 'Cấu trúc nền tảng "A は B です" (A là B)',
       formula: 'Chủ ngữ + は (đọc "wa") + Danh từ + です (desu)',
-      explainVi: 'Trợ từ は viết là "ha" nhưng khi đánh dấu chủ đề câu LUÔN đọc là "wa". Động từ/kết câu です nằm ở CUỐI câu.',
-      vsVietnameseVi: 'Tiếng Việt nói "Tôi là học sinh", tiếng Nhật đảo thành "Tôi (wa) học sinh (là)" — động từ luôn đứng cuối!',
+      explainVi: 'Trợ từ は viết là "ha" nhưng khi đánh dấu chủ đề câu LUÔN đọc là "wa". Trợ động từ lịch sự です nằm ở CUỐI câu.',
+      vsVietnameseVi: 'Tiếng Việt nói "Tôi là học sinh", tiếng Nhật đảo thành "Tôi (wa) học sinh (です)" — trợ động từ/động từ kết câu luôn đứng cuối!',
       commonMistakeVi: 'Nhầm đọc trợ từ は thành "ha" → đúng phải đọc là "wa" (watashi wa gakusei desu).',
-      example: { target: 'わたしはベトナム人です。', reading: 'わたしはべとなむじんです。', phonetic: 'Watashi wa Betonamu-jin desu.', vi: 'Tôi là người Việt Nam.' },
+      example: { target: 'わたしはベトナム人です。', reading: 'わたしはベトナムじんです。', phonetic: 'Watashi wa Betonamu-jin desu.', vi: 'Tôi là người Việt Nam.' },
     },
     patterns: [
       {
@@ -63,7 +63,7 @@ const JAPANESE_UNITS: LangUnit[] = [
       ['こんにちは', 'こんにちは', 'konnichiwa', 'xin chào (ban ngày)', 'こんにちは、お元気ですか。', 'こんにちは、おげんきですか。', 'Xin chào, bạn có khỏe không?'],
       ['おはようございます', 'おはようございます', 'ohayou gozaimasu', 'chào buổi sáng (lịch sự)', '先生、おはようございます。', 'せんせい、おはようございます。', 'Em chào buổi sáng thầy/cô ạ.'],
       ['こんばんは', 'こんばんは', 'konbanwa', 'chào buổi tối', 'こんばんは、いい天気ですね。', 'こんばんは、いいてんきですね。', 'Chào buổi tối, thời tiết đẹp quá nhỉ.'],
-      ['はじめまして', 'はじめまして', 'hajimemashite', 'rất hân hạnh lần đầu gặp', 'はじめまして、ミンです。', 'はじめまして、みんです。', 'Lần đầu gặp mặt, mình là Minh.'],
+      ['はじめまして', 'はじめまして', 'hajimemashite', 'rất hân hạnh lần đầu gặp', 'はじめまして、わたしはミンです。', 'はじめまして、わたしはミンです。', 'Lần đầu gặp mặt, mình là Minh.'],
       ['ありがとう', 'ありがとう', 'arigatou', 'cảm ơn', 'ありがとうございます。', 'ありがとうございます。', 'Xin cảm ơn rất nhiều ạ.'],
       ['すみません', 'すみません', 'sumimasen', 'xin lỗi / cho tôi hỏi', 'すみません、駅はどこですか。', 'すみません、えきはどこですか。', 'Xin lỗi cho hỏi, nhà ga ở đâu vậy ạ?'],
       ['さようなら', 'さようなら', 'sayounara', 'tạm biệt', 'さようなら、また明日。', 'さようなら、またあした。', 'Tạm biệt, hẹn gặp lại ngày mai.'],
@@ -78,12 +78,12 @@ const JAPANESE_UNITS: LangUnit[] = [
     ]),
     story: {
       unitId: 1,
-      title: 'Buổi gặp đầu tiên tại Trường Sakura',
+      title: 'Buổi gặp đầu tiên tại lớp học Nhật ngữ',
       subtitleVi: 'Luyện chào hỏi tự nhiên và làm quen trợ từ は · か',
       lines: [
         { speaker: 'Sakura', target: 'おはようございます！はじめまして、さくらです。', reading: 'おはようございます！はじめまして、さくらです。', vi: 'Chào buổi sáng! Rất vui lần đầu gặp, cô là Sakura.' },
-        { speaker: 'Minh', target: 'はじめまして、ミンです。ベトナム人です。', reading: 'はじめまして、みんです。べとなむじんです。', vi: 'Lần đầu gặp mặt, em là Minh. Em là người Việt Nam.' },
-        { speaker: 'Sakura', target: 'ミンさんは学生ですか。', reading: 'みんさんはがくせいですか。', vi: 'Minh là sinh viên phải không?' },
+        { speaker: 'Minh', target: 'はじめまして、ミンです。ベトナム人です。', reading: 'はじめまして、ミンです。ベトナムじんです。', vi: 'Lần đầu gặp mặt, em là Minh. Em là người Việt Nam.' },
+        { speaker: 'Sakura', target: 'ミンさんは学生ですか。', reading: 'ミンさんはがくせいですか。', vi: 'Minh là sinh viên phải không?' },
         { speaker: 'Minh', target: 'はい、学生です。よろしくお願いします！', reading: 'はい、がくせいです。よろしくおねがいします！', vi: 'Vâng, em là sinh viên ạ. Rất mong được cô chỉ bảo!' },
       ],
       questions: [
@@ -102,7 +102,7 @@ const JAPANESE_UNITS: LangUnit[] = [
       subtitleVi: 'Nghe mẫu giới thiệu chuẩn giọng Tokyo và nhập vai đáp lại',
       tracks: [
         { speaker: 'Kenji', target: 'こんにちは、けんじです。', reading: 'こんにちは、けんじです。', vi: 'Xin chào, mình là Kenji.' },
-        { speaker: 'Lan', target: 'はじめまして、ランです。日本語を勉強しています。', reading: 'はじめまして、らんです。にほんごをべんきょうしています。', vi: 'Rất hân hạnh, mình là Lan. Mình đang học tiếng Nhật.' },
+        { speaker: 'Lan', target: 'はじめまして、ランです。日本語を勉強しています。', reading: 'はじめまして、ランです。にほんごをべんきょうしています。', vi: 'Rất hân hạnh, mình là Lan. Mình đang học tiếng Nhật.' },
         { speaker: 'Kenji', target: 'よろしくお願いします！', reading: 'よろしくおねがいします！', vi: 'Rất mong được làm quen nhé!' },
       ],
       roleplay: [
@@ -112,7 +112,7 @@ const JAPANESE_UNITS: LangUnit[] = [
           npcVi: 'Rất vui lần đầu gặp, cô là Sakura. Bạn tên là gì?',
           promptVi: 'Hãy giới thiệu tên mình là An và nói mong được giúp đỡ:',
           options: [
-            { target: 'はじめまして、アンです。よろしくお願いします。', reading: 'はじめまして、あんです。よろしくおねがいします。', vi: 'Rất vui lần đầu gặp, em là An. Mong được giúp đỡ ạ.', correct: true },
+            { target: 'はじめまして、アンです。よろしくお願いします。', reading: 'はじめまして、アンです。よろしくおねがいします。', vi: 'Rất vui lần đầu gặp, em là An. Mong được giúp đỡ ạ.', correct: true },
             { target: 'さようなら、また明日。', reading: 'さようなら、またあした。', vi: 'Tạm biệt, hẹn ngày mai.', correct: false },
           ],
         },
@@ -337,7 +337,7 @@ const JAPANESE_UNITS: LangUnit[] = [
       title: 'Kể về gia đình & chú mèo nhỏ',
       subtitleVi: 'Luyện dùng の và が好きです trong hội thoại đời thường',
       lines: [
-        { speaker: 'Kenji', target: 'ミンさんの趣味は何ですか。', reading: 'みんさんのしゅみはなんですか。', vi: 'Sở thích của Minh là gì vậy?' },
+        { speaker: 'Kenji', target: 'ミンさんの趣味は何ですか。', reading: 'ミンさんのしゅみはなんですか。', vi: 'Sở thích của Minh là gì vậy?' },
         { speaker: 'Minh', target: 'わたしは写真と音楽が好きです。', reading: 'わたしはしゃしんとおんがくがすきです。', vi: 'Mình thích chụp ảnh và âm nhạc.' },
         { speaker: 'Kenji', target: 'いいですね！わたしの家族もねこが大好きです。', reading: 'いいですね！わたしのかぞくもねこがだいすきです。', vi: 'Hay quá! Gia đình mình cũng cực kỳ thích mèo.' },
       ],
@@ -839,7 +839,7 @@ const JAPANESE_UNITS: LangUnit[] = [
       title: 'Kỷ niệm lần đầu đi suối nước nóng',
       subtitleVi: 'Luyện mẫu Vたことがある và Vたいです',
       lines: [
-        { speaker: 'Kenji', target: 'ミンさんは温泉に入ったことがありますか。', reading: 'みんさんはおんせんにはいったことがありますか。', vi: 'Minh đã từng tắm suối nước nóng Onsen bao giờ chưa?' },
+        { speaker: 'Kenji', target: 'ミンさんは温泉に入ったことがありますか。', reading: 'ミンさんはおんせんにはいったことがありますか。', vi: 'Minh đã từng tắm suối nước nóng Onsen bao giờ chưa?' },
         { speaker: 'Minh', target: 'いいえ、まだありません。冬の箱根へ行ってみたいです！', reading: 'いいえ、まだありません。ふゆのはこねへいってみたいです！', vi: 'Chưa đâu. Mình muốn thử đi Hakone vào mùa đông lắm!' },
       ],
       questions: [
@@ -1090,7 +1090,7 @@ const JAPANESE_UNITS: LangUnit[] = [
       title: 'Bí quyết đọc hiểu tiếng Nhật không cần dịch',
       subtitleVi: 'Luyện Thể Khả năng và mẫu 〜ようになる (trở nên có thể)',
       lines: [
-        { speaker: 'Sakura', target: 'ミンさん、本当に日本語が上手になりましたね！', reading: 'みんさん、ほんとうににほんごがじょうずになりましたね！', vi: 'Minh thực sự giỏi tiếng Nhật lên hẳn rồi đấy!' },
+        { speaker: 'Sakura', target: 'ミンさん、本当に日本語が上手になりましたね！', reading: 'ミンさん、ほんとうににほんごがじょうずになりましたね！', vi: 'Minh thực sự giỏi tiếng Nhật lên hẳn rồi đấy!' },
         { speaker: 'Minh', target: 'ありがとうございます！毎日声に出して練習したので、自然に話せるようになりました。', reading: 'ありがとうございます！まいにちこえにだしてれんしゅうしたので、しぜんにはなせるようになりました。', vi: 'Cảm ơn cô ạ! Nhờ luyện nói thành tiếng mỗi ngày nên em đã nói tự nhiên hơn được.' },
       ],
       questions: [
@@ -1159,7 +1159,7 @@ const JAPANESE_UNITS: LangUnit[] = [
       ['いらっしゃる', 'いらっしゃる', 'irassharu', 'đi / đến / ở (Tôn kính)', 'ようこそいらっしゃいました。', 'ようこそいらっしゃいました。', 'Nhiệt liệt chào mừng quý khách đã đến.'],
       ['召し上がる', 'めしあがる', 'meshiagaru', 'ăn / uống (Tôn kính)', 'どうぞ召し上がってください。', 'どうぞめしあがってください。', 'Xin mời quý khách dùng bữa ạ.', 'Triệu Thượng'],
       ['いただく', 'いただく', 'itadaku', 'nhận / ăn uống (Khiêm nhường)', 'ご意見をいただきました。', 'ごいけんをいただきました。', 'Tôi xin chân thành tiếp nhận ý kiến ạ.'],
-      ['申す', 'もうす', 'mousu', 'tên là / nói (Khiêm nhường)', 'ミンと申します。', 'みんともうします。', 'Tôi xin tự giới thiệu tên là Minh.', 'Thân'],
+      ['申す', 'もうす', 'mousu', 'tên là / nói (Khiêm nhường)', 'ミンと申します。', 'ミンともうします。', 'Tôi xin tự giới thiệu tên là Minh.', 'Thân'],
       ['少々', 'しょうしょう', 'shoushou', 'một chút (trang trọng)', '少々お待ちください。', 'しょうしょうおまちください。', 'Xin vui lòng chờ một lát ạ.', 'Thiểu Thiểu'],
       ['承知しました', 'しょうちしました', 'shouchi shimashita', 'tôi đã rõ / xin tuân lệnh', '承知いたしました。すぐに対応します。', 'しょうちいたしました。すぐにたいおうします。', 'Tôi đã rõ ạ. Tôi sẽ xử lý ngay.', 'Thừa Tri'],
       ['失礼します', 'しつれいします', 'shitsurei shimasu', 'xin phép (khi vào phòng/về trước)', 'お先に失礼します。', 'おさきにしつれいします。', 'Em xin phép về trước ạ.', 'Thất Lễ'],
@@ -1356,7 +1356,7 @@ const JAPANESE_UNITS: LangUnit[] = [
       subtitleVi: 'Nghe mẫu trả lời mục tiêu nghề nghiệp chuẩn N3',
       tracks: [
         { speaker: 'Interviewer', target: '将来の目標を教えてください。', reading: 'しょうらいのもくひょうをおしえてください。', vi: 'Hãy chia sẻ mục tiêu tương lai của bạn.' },
-        { speaker: 'Candidate', target: 'ベトナムと日本の架け橋として活躍するために、毎日努力を続けています。', reading: 'べとなむとにほんのかけはしとしてかつやくするために、まいにちどりょくをつづけています。', vi: 'Để trở thành cầu nối giữa Việt Nam và Nhật Bản, em nỗ lực học hỏi mỗi ngày.' },
+        { speaker: 'Candidate', target: 'ベトナムと日本の架け橋として活躍するために、毎日努力を続けています。', reading: 'ベトナムとにほんのかけはしとしてかつやくするために、まいにちどりょくをつづけています。', vi: 'Để trở thành cầu nối giữa Việt Nam và Nhật Bản, em nỗ lực học hỏi mỗi ngày.' },
       ],
       roleplay: [
         {
@@ -1376,7 +1376,7 @@ const JAPANESE_UNITS: LangUnit[] = [
 
 export const JAPANESE_COURSE: LangCourseBundle = {
   lang: 'ja',
-  schoolNameVi: 'Trường Nhật Ngữ Sakura',
+  schoolNameVi: 'Yubao Nhật Ngữ',
   schoolSubVi: 'JLPT N5–N3 · Kana & Kanji',
   accentColor: '#E11D48',
   accentDeep: '#BE123C',

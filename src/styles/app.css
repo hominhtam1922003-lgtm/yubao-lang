@@ -100,26 +100,29 @@ html[data-theme='dark'] {
   color: var(--ac-ink);
 }
 
-.yw-study-stage .pinyin {
+.yw-study-stage .pinyin,
+.yw-guidebook-modal .pinyin {
   font-family: var(--ac-font-ui);
   font-weight: 600;
-  letter-spacing: 0.015em;
-  line-height: 1.38;
+  letter-spacing: 0.02em;
+  word-spacing: 0.2em;
+  line-height: 1.4;
+  white-space: normal;
   font-variant-ligatures: none;
 }
 
-/* Màu 4 thanh điệu + thanh nhẹ rõ nét chuẩn WCAG */
-.yw-study-stage .tone-1 { color: #0284C7; }
-.yw-study-stage .tone-2 { color: #D97706; }
-.yw-study-stage .tone-3 { color: #059669; }
-.yw-study-stage .tone-4 { color: #E11D48; }
-.yw-study-stage .tone-5 { color: #64748B; }
+/* Màu 4 thanh điệu + thanh nhẹ rõ nét chuẩn WCAG (dùng chung cả màn học & Sổ tay) */
+.yw-study-stage .tone-1, .yw-guidebook-modal .tone-1 { color: #0284C7; }
+.yw-study-stage .tone-2, .yw-guidebook-modal .tone-2 { color: #D97706; }
+.yw-study-stage .tone-3, .yw-guidebook-modal .tone-3 { color: #059669; }
+.yw-study-stage .tone-4, .yw-guidebook-modal .tone-4 { color: #E11D48; }
+.yw-study-stage .tone-5, .yw-guidebook-modal .tone-5 { color: #64748B; }
 
-html[data-theme='dark'] .yw-study-stage .tone-1 { color: #38BDF8; }
-html[data-theme='dark'] .yw-study-stage .tone-2 { color: #FBBF24; }
-html[data-theme='dark'] .yw-study-stage .tone-3 { color: #34D399; }
-html[data-theme='dark'] .yw-study-stage .tone-4 { color: #FB7185; }
-html[data-theme='dark'] .yw-study-stage .tone-5 { color: #94A3B8; }
+html[data-theme='dark'] .yw-study-stage .tone-1, html[data-theme='dark'] .yw-guidebook-modal .tone-1 { color: #38BDF8; }
+html[data-theme='dark'] .yw-study-stage .tone-2, html[data-theme='dark'] .yw-guidebook-modal .tone-2 { color: #FBBF24; }
+html[data-theme='dark'] .yw-study-stage .tone-3, html[data-theme='dark'] .yw-guidebook-modal .tone-3 { color: #34D399; }
+html[data-theme='dark'] .yw-study-stage .tone-4, html[data-theme='dark'] .yw-guidebook-modal .tone-4 { color: #FB7185; }
+html[data-theme='dark'] .yw-study-stage .tone-5, html[data-theme='dark'] .yw-guidebook-modal .tone-5 { color: #94A3B8; }
 
 /* --- Bố cục 3 cột toàn chiều cao (Full-height Sticky Sidebar · Main · Right Rail) --- */
 .ac-layout {
@@ -1136,6 +1139,7 @@ html[data-theme='dark'] .yw-path-node.is-duo {
 
 .yw-match-card {
   width: 100%;
+  box-sizing: border-box;
   min-height: 66px;
   padding: 13px 16px;
   border-radius: 15px;

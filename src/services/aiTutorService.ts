@@ -213,7 +213,7 @@ export const AI_SCENARIOS: AiScenario[] = [
         npcReading: 'ありがとうございます。しょうらいのもくひょうをおしえていただけますか。',
         npcVi: 'Cảm ơn bạn. Bạn có thể chia sẻ mục tiêu tương lai của mình không?',
         suggestions: [
-          { target: 'ベトナムと日本の架け橋として活躍したいです。', reading: 'べとなむとにほんのかけはしとしてかつやくしたいです。', vi: 'Em muốn tỏa sáng như cầu nối giữa Việt Nam và Nhật Bản.' },
+          { target: 'ベトナムと日本の架け橋として活躍したいです。', reading: 'ベトナムとにほんのかけはしとしてかつやくしたいです。', vi: 'Em muốn tỏa sáng như cầu nối giữa Việt Nam và Nhật Bản.' },
         ],
       },
       {

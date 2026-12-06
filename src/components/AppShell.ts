@@ -70,9 +70,25 @@ export function renderAppShell(opts: {
   settings: SettingsRecord;
 }): HTMLElement {
   const hash = (typeof window !== 'undefined' ? window.location.hash : '#/path') || '#/path';
+  const isZhRoute =
+    hash.startsWith('#/path') ||
+    hash.startsWith('#/hanzi-lab') ||
+    hash.startsWith('#/pinyin-lab') ||
+    hash.startsWith('#/stories') ||
+    hash.startsWith('#/radio') ||
+    hash.startsWith('#/match-madness') ||
+    hash.startsWith('#/duo') ||
+    hash.startsWith('#/mock-test') ||
+    hash.startsWith('#/ai-tutor');
   const lang: ActiveLanguage =
     opts.lang ??
-    (hash.startsWith('#/en') ? 'en' : hash.startsWith('#/ja') ? 'ja' : opts.settings.activeLang ?? 'zh');
+    (hash.startsWith('#/en')
+      ? 'en'
+      : hash.startsWith('#/ja')
+        ? 'ja'
+        : isZhRoute
+          ? 'zh'
+          : opts.settings.activeLang ?? 'zh');
   const theme = LANG_THEME[lang];
   const auth = getAuthState();
   const gems = getGems(opts.progress);
@@ -208,7 +224,7 @@ export function renderAppShell(opts: {
         <aside class="ac-rail" aria-label="Tiến độ & Nhiệm vụ">
           <div class="ac-stats-bar">
             <span class="ac-stat-chip" title="Chuỗi ngày học liên tiếp">${NAV_ICONS.flame}<span>${opts.progress.streak}</span></span>
-            <span class="ac-stat-chip" title="Lá chắn Đóng băng chuỗi">${NAV_ICONS.freeze}<span>${opts.progress.freezesLeft}</span></span>
+            <span class="ac-stat-chip" title="Bảo vệ chuỗi ngày (giữ chuỗi nếu bỏ lỡ 1 ngày)">${NAV_ICONS.freeze}<span>${opts.progress.freezesLeft}</span></span>
             <span class="ac-stat-chip" title="Ngọc học tập">${NAV_ICONS.gem}<span>${gems.toLocaleString('en-US')}</span></span>
           </div>
 
@@ -250,7 +266,7 @@ export function renderAppShell(opts: {
               <div class="progress-fill" style="--p:${goalPct / 100};background:var(--ac-brand);"></div>
             </div>
             <div style="font-size:12.5px;color:var(--ac-muted);display:flex;justify-content:space-between;margin-bottom:12px;">
-              <span>Hoàn thành ${goalPct}%</span>
+              <span>${todayXp > dailyGoal ? `Vượt mục tiêu (+${todayXp - dailyGoal} XP)` : goalPct >= 100 ? 'Đạt mục tiêu hôm nay' : `Hoàn thành ${goalPct}%`}</span>
               ${boostSec > 0 ? `<strong style="color:var(--ac-gold-deep);">XP ×2 · ${Math.ceil(boostSec / 60)}p</strong>` : `<span>${opts.progress.streak} ngày liên tiếp</span>`}
             </div>
             <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:14px;">
@@ -275,7 +291,7 @@ export function renderAppShell(opts: {
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:12px;border-top:1.5px solid var(--ac-border);">
               <div style="padding:9px 11px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
-                <div style="font-size:11px;color:var(--ac-muted);font-weight:700;">Chặng xong</div>
+                <div style="font-size:11px;color:var(--ac-muted);font-weight:700;">Bài đã xong</div>
                 <div style="font-size:18px;font-weight:800;color:var(--ac-ink);">${completedCount}</div>
               </div>
               <div style="padding:9px 11px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
@@ -285,7 +301,7 @@ export function renderAppShell(opts: {
             </div>
             ${
               opts.progress.freezesLeft < MAX_STREAK_FREEZES
-                ? `<button type="button" class="btn btn-sm btn-soft" data-buy-freeze style="width:100%;margin-top:10px;">Mua Đóng băng (${STREAK_FREEZE_GEM_PRICE} Ngọc)</button>`
+                ? `<button type="button" class="btn btn-sm btn-soft" data-buy-freeze style="width:100%;margin-top:10px;">Mua Bảo vệ chuỗi (${STREAK_FREEZE_GEM_PRICE} Ngọc)</button>`
                 : ''
             }
             <div data-freeze-msg style="font-size:12px;display:none;margin-top:6px;"></div>
@@ -368,7 +384,7 @@ export function renderAppShell(opts: {
     if (el) {
       el.style.display = 'block';
       el.style.color = res.ok ? 'var(--ac-brand-text)' : 'var(--ac-err)';
-      el.textContent = res.ok ? 'Đã mua thêm +1 lá chắn Đóng băng chuỗi!' : (res.error ?? '');
+      el.textContent = res.ok ? 'Đã mua thêm +1 lượt Bảo vệ chuỗi!' : (res.error ?? '');
     }
     if (res.ok) window.setTimeout(() => window.dispatchEvent(new HashChangeEvent('hashchange')), 500);
   });

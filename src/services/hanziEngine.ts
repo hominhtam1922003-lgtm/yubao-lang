@@ -272,6 +272,8 @@ export function analyzeHanziVietnamese(
     ety?.phonetic ||
     (typeVi === 'Hình thanh' && parsed && semanticPart ? parsed.parts.find((p) => p !== semanticPart) : undefined);
 
+  const isStrokeOnlyRadical = radical === '亅' || radical === '丨' || radical === '丿' || radical === '丶';
+  const radicalLabelVi = isStrokeOnlyRadical ? 'nét chính' : 'bộ thủ';
   let explainVi = '';
   if (typeVi === 'Hình thanh' && semanticPart && phoneticPart) {
     const semMeaning = bundle.radicals[semanticPart]?.meaning || radicalMeaningVi;
@@ -282,9 +284,9 @@ export function analyzeHanziVietnamese(
       const m = bundle.radicals[p]?.meaning || wordByHanzi?.get(p)?.meaningVi;
       return m ? `"${p}" (${m})` : `"${p}"`;
     });
-    explainVi = `Cấu trúc ${parsed.structureVi}: ghép từ ${partDescs.join(' + ')}. Bộ thủ chính: "${radical}" (${radicalMeaningVi}).`;
+    explainVi = `Cấu trúc ${parsed.structureVi}: ghép từ ${partDescs.join(' + ')}. ${isStrokeOnlyRadical ? 'Nét chính' : 'Bộ thủ chính'}: "${radical}" (${radicalMeaningVi}).`;
   } else if (radical) {
-    explainVi = `Chữ ${typeVi.toLowerCase()} gắn với bộ thủ "${radical}" (${radicalMeaningVi}).`;
+    explainVi = `Chữ ${typeVi.toLowerCase()} gắn với ${radicalLabelVi} "${radical}" (${radicalMeaningVi}).`;
   } else {
     explainVi = 'Chữ Hán đơn thể nền tảng cần nhớ mặt chữ và thứ tự nét.';
   }

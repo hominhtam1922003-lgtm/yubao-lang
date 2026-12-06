@@ -20,13 +20,13 @@
       "examples": [
         {
           "hanzi": "我的看法是,学习汉语要多说话,多交流。",
-          "pinyin": "wǒ de kàn fǎ shì, xué xí Hàn yǔ yào duō shuō huà, duō jiāo liú。",
+          "pinyin": "wǒ de kàn fǎ shì, xué xí Hàn yǔ yào duō shuō huà, duō jiāo liú.",
           "vi": "Quan điểm của mình là: học tiếng Trung phải nói nhiều, trao đổi nhiều.",
           "audio": "audio/teacher-c7e8d20f0109.mp3"
         },
         {
           "hanzi": "比如,他常常练习说话,所以进步很快。",
-          "pinyin": "bǐ rú, tā cháng cháng liàn xí shuō huà, suǒ yǐ jìn bù hěn kuài。",
+          "pinyin": "bǐ rú, tā cháng cháng liàn xí shuō huà, suǒ yǐ jìn bù hěn kuài.",
           "vi": "Ví dụ như: anh ấy thường xuyên luyện nói, nên tiến bộ rất nhanh.",
           "audio": "audio/teacher-6a2f3d5d3830.mp3"
         }
@@ -44,10 +44,10 @@
       {
         "id": "p-nc-t17-1",
         "frame": "我的看法是,___。",
-        "pinyin": "wǒ de kàn fǎ shì, ___。",
+        "pinyin": "wǒ de kàn fǎ shì, ___.",
         "meaningVi": "Quan điểm của mình là …",
         "exampleHanzi": "我的看法是,学习汉语要多交流。",
-        "examplePinyin": "wǒ de kàn fǎ shì, xué xí Hàn yǔ yào duō jiāo liú。",
+        "examplePinyin": "wǒ de kàn fǎ shì, xué xí Hàn yǔ yào duō jiāo liú.",
         "exampleVi": "Quan điểm của mình là: học tiếng Trung phải trao đổi nhiều.",
         "slots": {
           "promptVi": "Chọn phần hợp lý để hoàn thành câu nêu quan điểm:",
@@ -75,10 +75,10 @@
       {
         "id": "p-nc-t17-2",
         "frame": "我的理由是,___。",
-        "pinyin": "wǒ de lǐ yóu shì, ___。",
+        "pinyin": "wǒ de lǐ yóu shì, ___.",
         "meaningVi": "Lý do của mình là …",
         "exampleHanzi": "我的理由是,这样做对大家都好。",
-        "examplePinyin": "wǒ de lǐ yóu shì, zhè yàng zuò duì dà jiā dōu hǎo。",
+        "examplePinyin": "wǒ de lǐ yóu shì, zhè yàng zuò duì dà jiā dōu hǎo.",
         "exampleVi": "Lý do của mình là: làm như vậy tốt cho mọi người.",
         "slots": {
           "promptVi": "Chọn lý do hợp lý nhất:",
@@ -106,10 +106,10 @@
       {
         "id": "p-nc-t17-3",
         "frame": "我们应该多___。",
-        "pinyin": "wǒ men yīng gāi duō ___。",
+        "pinyin": "wǒ men yīng gāi duō ___.",
         "meaningVi": "Chúng mình nên … nhiều hơn.",
         "exampleHanzi": "我们应该多交流。",
-        "examplePinyin": "wǒ men yīng gāi duō jiāo liú。",
+        "examplePinyin": "wǒ men yīng gāi duō jiāo liú.",
         "exampleVi": "Chúng mình nên trao đổi nhiều hơn.",
         "slots": {
           "promptVi": "Điền từ \"trao đổi\":",
@@ -149,26 +149,26 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我的看法是,在线学习很方便,但是交流太少。",
-        "pinyin": "wǒ de kàn fǎ shì, zài xiàn xué xí hěn fāng biàn, dàn shì jiāo liú tài shǎo。",
+        "pinyin": "wǒ de kàn fǎ shì, zài xiàn xué xí hěn fāng biàn, dàn shì jiāo liú tài shǎo.",
         "vi": "Quan điểm của mình là: học trực tuyến rất tiện, nhưng trao đổi quá ít.",
         "mode": "choice",
         "goalLabel": "Nêu quan điểm của mình",
         "choices": [
           {
             "hanzi": "我的看法是,在线学习很方便,但是交流太少。",
-            "pinyin": "wǒ de kàn fǎ shì, zài xiàn xué xí hěn fāng biàn, dàn shì jiāo liú tài shǎo。",
+            "pinyin": "wǒ de kàn fǎ shì, zài xiàn xué xí hěn fāng biàn, dàn shì jiāo liú tài shǎo.",
             "vi": "Quan điểm của mình là: học trực tuyến rất tiện, nhưng trao đổi quá ít.",
             "correct": true
           },
           {
             "hanzi": "我要一杯奶茶。",
-            "pinyin": "wǒ yào yī bēi nǎi chá。",
+            "pinyin": "wǒ yào yī bēi nǎi chá.",
             "vi": "Cho mình một ly trà sữa.",
             "correct": false
           },
           {
             "hanzi": "今天海边很冷。",
-            "pinyin": "jīn tiān hǎi biān hěn lěng。",
+            "pinyin": "jīn tiān hǎi biān hěn lěng.",
             "vi": "Hôm nay bờ biển rất lạnh.",
             "correct": false
           }
@@ -179,7 +179,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "我有别的看法。在线学习也可以交流。",
-        "pinyin": "wǒ yǒu bié de kàn fǎ。 zài xiàn xué xí yě kě yǐ jiāo liú。",
+        "pinyin": "wǒ yǒu bié de kàn fǎ. zài xiàn xué xí yě kě yǐ jiāo liú.",
         "vi": "Mình có cách nhìn khác. Học trực tuyến cũng có thể trao đổi mà.",
         "mode": "npc",
         "audio": "audio/female-3f6c1ef43983.mp3"
@@ -188,7 +188,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我的理由是,在学校学习可以常常和同学说话。",
-        "pinyin": "wǒ de lǐ yóu shì, zài xué xiào xué xí kě yǐ cháng cháng hé tóng xué shuō huà。",
+        "pinyin": "wǒ de lǐ yóu shì, zài xué xiào xué xí kě yǐ cháng cháng hé tóng xué shuō huà.",
         "vi": "Lý do của mình là: học ở trường có thể thường xuyên nói chuyện với bạn học.",
         "mode": "tiles",
         "goalLabel": "Đưa lý do của mình",
@@ -213,7 +213,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "比如,我去年在学校学习,考试分数进步了很多。",
-        "pinyin": "bǐ rú, wǒ qù nián zài xué xiào xué xí, kǎo shì fēn shù jìn bù le hěn duō。",
+        "pinyin": "bǐ rú, wǒ qù nián zài xué xiào xué xí, kǎo shì fēn shù jìn bù le hěn duō.",
         "vi": "Ví dụ như: năm ngoái mình học ở trường, điểm thi tiến bộ rất nhiều.",
         "mode": "shadow",
         "audio": "audio/male-94775c998efc.mp3"
@@ -222,7 +222,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "看来,你的事很有用。",
-        "pinyin": "kàn lai, nǐ de shì hěn yǒu yòng。",
+        "pinyin": "kàn lai, nǐ de shì hěn yǒu yòng.",
         "vi": "Xem ra ví dụ của bạn rất thuyết phục.",
         "mode": "npc",
         "audio": "audio/female-76b4cfaadb65.mp3"
@@ -231,7 +231,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "总之,我们要多交流,多练习。",
-        "pinyin": "zǒng zhī, wǒ men yào duō jiāo liú, duō liàn xí。",
+        "pinyin": "zǒng zhī, wǒ men yào duō jiāo liú, duō liàn xí.",
         "vi": "Tóm lại, chúng mình phải trao đổi nhiều, luyện tập nhiều.",
         "mode": "pinyin",
         "audio": "audio/male-449899328715.mp3"
@@ -240,7 +240,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "你说得对。我们总结一下今天的看法吧。",
-        "pinyin": "nǐ shuō de duì。 wǒ men zǒng jié yī xià jīn tiān de kàn fǎ ba。",
+        "pinyin": "nǐ shuō de duì. wǒ men zǒng jié yī xià jīn tiān de kàn fǎ ba.",
         "vi": "Bạn nói đúng. Chúng mình tổng kết lại quan điểm hôm nay nhé.",
         "mode": "npc",
         "audio": "audio/female-3374747f59e4.mp3"
@@ -351,7 +351,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ còn thiếu vào câu:",
         "hanziPrompt": "我的看法是,学习汉语要多说话,多交流。",
-        "pinyinPrompt": "wǒ de kàn fǎ shì, xué xí Hàn yǔ yào duō shuō huà, duō jiāo liú。",
+        "pinyinPrompt": "wǒ de kàn fǎ shì, xué xí Hàn yǔ yào duō shuō huà, duō jiāo liú.",
         "answer": "看法"
       },
       {
@@ -359,7 +359,7 @@
         "kind": "sentence-tiles",
         "promptVi": "Ghép các thẻ thành câu đúng:",
         "hanziPrompt": "我的理由是,在学校学习可以常常和同学说话。",
-        "pinyinPrompt": "wǒ de lǐ yóu shì, zài xué xiào xué xí kě yǐ cháng cháng hé tóng xué shuō huà。",
+        "pinyinPrompt": "wǒ de lǐ yóu shì, zài xué xiào xué xí kě yǐ cháng cháng hé tóng xué shuō huà.",
         "tiles": [
           "我的理由是",
           "在学校学习",
@@ -378,19 +378,19 @@
         "options": [
           {
             "hanzi": "我的看法是,住在海边很好,因为海边很漂亮,天气也很好。",
-            "pinyin": "wǒ de kàn fǎ shì, zhù zài hǎi biān hěn hǎo, yīn wèi hǎi biān hěn piào liang, tiān qì yě hěn hǎo。",
+            "pinyin": "wǒ de kàn fǎ shì, zhù zài hǎi biān hěn hǎo, yīn wèi hǎi biān hěn piào liang, tiān qì yě hěn hǎo.",
             "vi": "Quan điểm của mình là sống ở bờ biển rất tốt, vì bờ biển đẹp, thời tiết cũng đẹp.",
             "correct": true
           },
           {
             "hanzi": "我想吃鱼。",
-            "pinyin": "wǒ xiǎng chī yú。",
+            "pinyin": "wǒ xiǎng chī yú.",
             "vi": "Mình muốn ăn cá.",
             "correct": false
           },
           {
             "hanzi": "海边有很多人。",
-            "pinyin": "hǎi biān yǒu hěn duō rén。",
+            "pinyin": "hǎi biān yǒu hěn duō rén.",
             "vi": "Bờ biển có rất nhiều người.",
             "correct": false
           }
@@ -407,19 +407,19 @@
         "options": [
           {
             "hanzi": "比如,我常常在海边跑步,身体越来越健康。",
-            "pinyin": "bǐ rú, wǒ cháng cháng zài hǎi biān pǎo bù, shēn tǐ yuè lái yuè jiàn kāng。",
+            "pinyin": "bǐ rú, wǒ cháng cháng zài hǎi biān pǎo bù, shēn tǐ yuè lái yuè jiàn kāng.",
             "vi": "Ví dụ: mình thường chạy bộ ở bờ biển, cơ thể ngày càng khỏe.",
             "correct": true
           },
           {
             "hanzi": "我喜欢游泳。",
-            "pinyin": "wǒ xǐ huan yóu yǒng。",
+            "pinyin": "wǒ xǐ huan yóu yǒng.",
             "vi": "Mình thích bơi.",
             "correct": false
           },
           {
             "hanzi": "今天不下雨。",
-            "pinyin": "jīn tiān bù xià yǔ。",
+            "pinyin": "jīn tiān bù xià yǔ.",
             "vi": "Hôm nay không mưa.",
             "correct": false
           }
@@ -430,25 +430,25 @@
       },
       {
         "npcHanzi": "我们总结一下吧。",
-        "npcPinyin": "wǒ men zǒng jié yī xià ba。",
+        "npcPinyin": "wǒ men zǒng jié yī xià ba.",
         "npcVi": "Chúng mình tổng kết lại nhé.",
         "promptVi": "Chốt lại buổi thảo luận:",
         "options": [
           {
             "hanzi": "总之,住在海边很好,但是东西有点儿贵。",
-            "pinyin": "zǒng zhī, zhù zài hǎi biān hěn hǎo, dàn shì dōng xi yǒu diǎn r guì。",
+            "pinyin": "zǒng zhī, zhù zài hǎi biān hěn hǎo, dàn shì dōng xi yǒu diǎn r guì.",
             "vi": "Tóm lại, sống ở bờ biển rất tốt, nhưng đồ đạc hơi đắt.",
             "correct": true
           },
           {
             "hanzi": "再见。",
-            "pinyin": "zài jiàn。",
+            "pinyin": "zài jiàn.",
             "vi": "Tạm biệt.",
             "correct": false
           },
           {
             "hanzi": "我饿了。",
-            "pinyin": "wǒ è le。",
+            "pinyin": "wǒ è le.",
             "vi": "Mình đói rồi.",
             "correct": false
           }
@@ -490,7 +490,7 @@
         "id": "lt-nc-t17-1",
         "speaker": "Linh",
         "hanzi": "我的看法是,学习汉语要多说话。",
-        "pinyin": "wǒ de kàn fǎ shì, xué xí Hàn yǔ yào duō shuō huà。",
+        "pinyin": "wǒ de kàn fǎ shì, xué xí Hàn yǔ yào duō shuō huà.",
         "vi": "Quan điểm của mình là: học tiếng Trung phải nói nhiều.",
         "voiceRole": "female",
         "audio": "audio/female-27c874c43627.mp3",
@@ -500,7 +500,7 @@
         "id": "lt-nc-t17-2",
         "speaker": "Yubao",
         "hanzi": "多交流,汉语就会进步很快。",
-        "pinyin": "duō jiāo liú, Hàn yǔ jiù huì jìn bù hěn kuài。",
+        "pinyin": "duō jiāo liú, Hàn yǔ jiù huì jìn bù hěn kuài.",
         "vi": "Trao đổi nhiều thì tiếng Trung sẽ tiến bộ rất nhanh.",
         "voiceRole": "male",
         "audio": "audio/male-3284ff2183ea.mp3",
@@ -520,7 +520,7 @@
         "id": "lt-nc-t17-4",
         "speaker": "Yubao",
         "hanzi": "总之,我们总结一下,然后去海边走走。",
-        "pinyin": "zǒng zhī, wǒ men zǒng jié yī xià, rán hòu qù hǎi biān zǒu zǒu。",
+        "pinyin": "zǒng zhī, wǒ men zǒng jié yī xià, rán hòu qù hǎi biān zǒu zǒu.",
         "vi": "Tóm lại, chúng mình tổng kết lại, rồi ra bờ biển đi dạo.",
         "voiceRole": "male",
         "audio": "audio/male-b2b3ba34740d.mp3",
@@ -763,13 +763,13 @@
       "examples": [
         {
           "hanzi": "当时,我差点儿迟到了,幸好老师开车送我。",
-          "pinyin": "dāng shí, wǒ chà diǎnr chí dào le, xìng hǎo lǎo shī kāi chē sòng wǒ。",
+          "pinyin": "dāng shí, wǒ chà diǎnr chí dào le, xìng hǎo lǎo shī kāi chē sòng wǒ.",
           "vi": "Lúc đó, mình suýt thì muộn, may mà thầy cô lái xe đưa mình đi.",
           "audio": "audio/teacher-62967d169c6c.mp3"
         },
         {
           "hanzi": "他差点儿丢了手机,幸好朋友找到了。",
-          "pinyin": "tā chà diǎnr diū le shǒu jī, xìng hǎo péng you zhǎo dào le。",
+          "pinyin": "tā chà diǎnr diū le shǒu jī, xìng hǎo péng you zhǎo dào le.",
           "vi": "Anh ấy suýt làm mất điện thoại, may mà bạn đã tìm thấy.",
           "audio": "audio/teacher-e3ead196aa44.mp3"
         }
@@ -787,10 +787,10 @@
       {
         "id": "p-nc-t18-1",
         "frame": "当时,我___。",
-        "pinyin": "dāng shí, wǒ ___。",
+        "pinyin": "dāng shí, wǒ ___.",
         "meaningVi": "Lúc đó, mình …",
         "exampleHanzi": "当时,我很紧张。",
-        "examplePinyin": "dāng shí, wǒ hěn jǐn zhāng。",
+        "examplePinyin": "dāng shí, wǒ hěn jǐn zhāng.",
         "exampleVi": "Lúc đó, mình rất hồi hộp.",
         "slots": {
           "promptVi": "Chọn phần hợp lý để kể tiếp:",
@@ -818,10 +818,10 @@
       {
         "id": "p-nc-t18-2",
         "frame": "我差点儿___了。",
-        "pinyin": "wǒ chà diǎnr ___ le。",
+        "pinyin": "wǒ chà diǎnr ___ le.",
         "meaningVi": "Mình suýt thì … rồi.",
         "exampleHanzi": "我差点儿迟到了。",
-        "examplePinyin": "wǒ chà diǎnr chí dào le。",
+        "examplePinyin": "wǒ chà diǎnr chí dào le.",
         "exampleVi": "Mình suýt thì muộn rồi.",
         "slots": {
           "promptVi": "Điền việc xấu suýt xảy ra \"đi muộn\":",
@@ -849,10 +849,10 @@
       {
         "id": "p-nc-t18-3",
         "frame": "幸好,___。",
-        "pinyin": "xìng hǎo, ___。",
+        "pinyin": "xìng hǎo, ___.",
         "meaningVi": "May mà …",
         "exampleHanzi": "幸好,朋友找到了我的手机。",
-        "examplePinyin": "xìng hǎo, péng you zhǎo dào le wǒ de shǒu jī。",
+        "examplePinyin": "xìng hǎo, péng you zhǎo dào le wǒ de shǒu jī.",
         "exampleVi": "May mà bạn đã tìm thấy điện thoại của mình.",
         "slots": {
           "promptVi": "Chọn cái kết may mắn hợp lý:",
@@ -892,26 +892,26 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "有。我常常回忆那天的事,印象很好。",
-        "pinyin": "yǒu。 wǒ cháng cháng huí yì nà tiān de shì, yìn xiàng hěn hǎo。",
+        "pinyin": "yǒu. wǒ cháng cháng huí yì nà tiān de shì, yìn xiàng hěn hǎo.",
         "vi": "Có chứ. Mình thường nhớ lại chuyện hôm đó, ấn tượng rất sâu sắc.",
         "mode": "choice",
         "goalLabel": "Bắt đầu kể chuyện đáng nhớ",
         "choices": [
           {
             "hanzi": "有。我常常回忆那天的事,印象很好。",
-            "pinyin": "yǒu。 wǒ cháng cháng huí yì nà tiān de shì, yìn xiàng hěn hǎo。",
+            "pinyin": "yǒu. wǒ cháng cháng huí yì nà tiān de shì, yìn xiàng hěn hǎo.",
             "vi": "Có chứ. Mình thường nhớ lại chuyện hôm đó, ấn tượng rất sâu sắc.",
             "correct": true
           },
           {
             "hanzi": "我想买一件新衣服。",
-            "pinyin": "wǒ xiǎng mǎi yī jiàn xīn yī fu。",
+            "pinyin": "wǒ xiǎng mǎi yī jiàn xīn yī fu.",
             "vi": "Mình muốn mua một bộ quần áo mới.",
             "correct": false
           },
           {
             "hanzi": "今天的茶很好喝。",
-            "pinyin": "jīn tiān de chá hěn hǎo hē。",
+            "pinyin": "jīn tiān de chá hěn hǎo hē.",
             "vi": "Trà hôm nay rất ngon.",
             "correct": false
           }
@@ -931,7 +931,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "当时,我在车站差点儿迟到了。",
-        "pinyin": "dāng shí, wǒ zài chē zhàn chà diǎnr chí dào le。",
+        "pinyin": "dāng shí, wǒ zài chē zhàn chà diǎnr chí dào le.",
         "vi": "Lúc đó, mình ở ga tàu suýt thì bị muộn.",
         "mode": "tiles",
         "goalLabel": "Kể đoạn hú vía",
@@ -955,7 +955,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "幸好,一位老师开车送我,我没有迟到。",
-        "pinyin": "xìng hǎo, yī wèi lǎo shī kāi chē sòng wǒ, wǒ méi yǒu chí dào。",
+        "pinyin": "xìng hǎo, yī wèi lǎo shī kāi chē sòng wǒ, wǒ méi yǒu chí dào.",
         "vi": "May mà một thầy cô lái xe đưa mình đi, mình đã không bị muộn.",
         "mode": "shadow",
         "audio": "audio/male-9fdfbd6d3231.mp3"
@@ -964,7 +964,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "真是难忘的一天。",
-        "pinyin": "zhēn shì nán wàng de yī tiān。",
+        "pinyin": "zhēn shì nán wàng de yī tiān.",
         "vi": "Đúng là một ngày khó quên.",
         "mode": "npc",
         "audio": "audio/female-56dc06febd7d.mp3"
@@ -973,7 +973,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "是啊,我到现在还常常回忆那天。",
-        "pinyin": "shì a, wǒ dào xiàn zài hái cháng cháng huí yì nà tiān。",
+        "pinyin": "shì a, wǒ dào xiàn zài hái cháng cháng huí yì nà tiān.",
         "vi": "Đúng vậy, đến giờ mình vẫn thường nhớ lại hôm đó.",
         "mode": "pinyin",
         "audio": "audio/male-759f6839ed7a.mp3"
@@ -1084,7 +1084,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ còn thiếu vào câu:",
         "hanziPrompt": "去年旅游的事,我到现在还常常回忆。",
-        "pinyinPrompt": "qù nián lǚ yóu de shì, wǒ dào xiàn zài hái cháng cháng huí yì。",
+        "pinyinPrompt": "qù nián lǚ yóu de shì, wǒ dào xiàn zài hái cháng cháng huí yì.",
         "answer": "回忆"
       },
       {
@@ -1092,7 +1092,7 @@
         "kind": "sentence-tiles",
         "promptVi": "Ghép các thẻ thành câu đúng:",
         "hanziPrompt": "当时,我在车站差点儿迟到了。",
-        "pinyinPrompt": "dāng shí, wǒ zài chē zhàn chà diǎnr chí dào le。",
+        "pinyinPrompt": "dāng shí, wǒ zài chē zhàn chà diǎnr chí dào le.",
         "tiles": [
           "当时",
           "我在车站",
@@ -1110,19 +1110,19 @@
         "options": [
           {
             "hanzi": "有。我对去年的一件事印象很好。",
-            "pinyin": "yǒu。 wǒ duì qù nián de yī jiàn shì yìn xiàng hěn hǎo。",
+            "pinyin": "yǒu. wǒ duì qù nián de yī jiàn shì yìn xiàng hěn hǎo.",
             "vi": "Có. Một chuyện năm ngoái để lại cho mình ấn tượng rất sâu sắc.",
             "correct": true
           },
           {
             "hanzi": "我想喝水。",
-            "pinyin": "wǒ xiǎng hē shuǐ。",
+            "pinyin": "wǒ xiǎng hē shuǐ.",
             "vi": "Mình muốn uống nước.",
             "correct": false
           },
           {
             "hanzi": "今天星期五。",
-            "pinyin": "jīn tiān xīng qī wǔ。",
+            "pinyin": "jīn tiān xīng qī wǔ.",
             "vi": "Hôm nay là thứ Sáu.",
             "correct": false
           }
@@ -1139,19 +1139,19 @@
         "options": [
           {
             "hanzi": "当时,我差点儿丢了手机。",
-            "pinyin": "dāng shí, wǒ chà diǎnr diū le shǒu jī。",
+            "pinyin": "dāng shí, wǒ chà diǎnr diū le shǒu jī.",
             "vi": "Lúc đó, mình suýt làm mất điện thoại.",
             "correct": true
           },
           {
             "hanzi": "我买了一个新手机。",
-            "pinyin": "wǒ mǎi le yī gè xīn shǒu jī。",
+            "pinyin": "wǒ mǎi le yī gè xīn shǒu jī.",
             "vi": "Mình mua một chiếc điện thoại mới.",
             "correct": false
           },
           {
             "hanzi": "手机很贵。",
-            "pinyin": "shǒu jī hěn guì。",
+            "pinyin": "shǒu jī hěn guì.",
             "vi": "Điện thoại rất đắt.",
             "correct": false
           }
@@ -1168,19 +1168,19 @@
         "options": [
           {
             "hanzi": "幸好,朋友找到了,我很开心。",
-            "pinyin": "xìng hǎo, péng you zhǎo dào le, wǒ hěn kāi xīn。",
+            "pinyin": "xìng hǎo, péng you zhǎo dào le, wǒ hěn kāi xīn.",
             "vi": "May mà bạn tìm thấy rồi, mình rất vui.",
             "correct": true
           },
           {
             "hanzi": "我很难过。",
-            "pinyin": "wǒ hěn nán guò。",
+            "pinyin": "wǒ hěn nán guò.",
             "vi": "Mình rất buồn.",
             "correct": false
           },
           {
             "hanzi": "再见。",
-            "pinyin": "zài jiàn。",
+            "pinyin": "zài jiàn.",
             "vi": "Tạm biệt.",
             "correct": false
           }
@@ -1222,7 +1222,7 @@
         "id": "lt-nc-t18-1",
         "speaker": "Yubao",
         "hanzi": "去年旅游的事,我到现在还常常回忆。",
-        "pinyin": "qù nián lǚ yóu de shì, wǒ dào xiàn zài hái cháng cháng huí yì。",
+        "pinyin": "qù nián lǚ yóu de shì, wǒ dào xiàn zài hái cháng cháng huí yì.",
         "vi": "Chuyện chuyến đi năm ngoái, đến giờ mình vẫn thường nhớ lại.",
         "voiceRole": "male",
         "audio": "audio/male-d2d24c65c7c0.mp3",
@@ -1242,7 +1242,7 @@
         "id": "lt-nc-t18-3",
         "speaker": "Yubao",
         "hanzi": "幸好,老师开车送我去车站。",
-        "pinyin": "xìng hǎo, lǎo shī kāi chē sòng wǒ qù chē zhàn。",
+        "pinyin": "xìng hǎo, lǎo shī kāi chē sòng wǒ qù chē zhàn.",
         "vi": "May mà thầy cô lái xe đưa mình ra ga.",
         "voiceRole": "male",
         "audio": "audio/male-b86befe8eb90.mp3",
@@ -1252,7 +1252,7 @@
         "id": "lt-nc-t18-4",
         "speaker": "Linh",
         "hanzi": "我对那天的印象很好。",
-        "pinyin": "wǒ duì nà tiān de yìn xiàng hěn hǎo。",
+        "pinyin": "wǒ duì nà tiān de yìn xiàng hěn hǎo.",
         "vi": "Ngày hôm đó để lại cho mình ấn tượng rất sâu sắc.",
         "voiceRole": "female",
         "audio": "audio/female-b2a838384e2d.mp3",
@@ -1495,13 +1495,13 @@
       "examples": [
         {
           "hanzi": "以前,这里没有地铁。现在,这里有地铁了。",
-          "pinyin": "yǐ qián, zhè lǐ méi yǒu dì tiě。 xiàn zài, zhè lǐ yǒu dì tiě le。",
+          "pinyin": "yǐ qián, zhè lǐ méi yǒu dì tiě. xiàn zài, zhè lǐ yǒu dì tiě le.",
           "vi": "Ngày xưa, ở đây không có tàu điện ngầm. Bây giờ, ở đây có tàu điện ngầm rồi.",
           "audio": "audio/teacher-23b643b17b57.mp3"
         },
         {
           "hanzi": "这几年,城市建设得很快,变化很大。",
-          "pinyin": "zhè jǐ nián, chéng shì jiàn shè de hěn kuài, biàn huà hěn dà。",
+          "pinyin": "zhè jǐ nián, chéng shì jiàn shè de hěn kuài, biàn huà hěn dà.",
           "vi": "Mấy năm nay, thành phố xây dựng rất nhanh, thay đổi rất lớn.",
           "audio": "audio/teacher-068d38b71b90.mp3"
         }
@@ -1519,10 +1519,10 @@
       {
         "id": "p-nc-t19-1",
         "frame": "以前,这里___。",
-        "pinyin": "yǐ qián, zhè lǐ ___。",
+        "pinyin": "yǐ qián, zhè lǐ ___.",
         "meaningVi": "Ngày xưa, ở đây …",
         "exampleHanzi": "以前,这里没有地铁。",
-        "examplePinyin": "yǐ qián, zhè lǐ méi yǒu dì tiě。",
+        "examplePinyin": "yǐ qián, zhè lǐ méi yǒu dì tiě.",
         "exampleVi": "Ngày xưa, ở đây không có tàu điện ngầm.",
         "slots": {
           "promptVi": "Chọn phần đúng để tả ngày xưa:",
@@ -1550,10 +1550,10 @@
       {
         "id": "p-nc-t19-2",
         "frame": "现在,这里___多了。",
-        "pinyin": "xiàn zài, zhè lǐ ___ duō le。",
+        "pinyin": "xiàn zài, zhè lǐ ___ duō le.",
         "meaningVi": "Bây giờ, ở đây … nhiều hơn rồi.",
         "exampleHanzi": "现在,这里的商店比以前多了。",
-        "examplePinyin": "xiàn zài, zhè lǐ de shāng diàn bǐ yǐ qián duō le。",
+        "examplePinyin": "xiàn zài, zhè lǐ de shāng diàn bǐ yǐ qián duō le.",
         "exampleVi": "Bây giờ, cửa hàng ở đây nhiều hơn trước rồi.",
         "slots": {
           "promptVi": "Chọn phần so sánh hợp lý:",
@@ -1581,10 +1581,10 @@
       {
         "id": "p-nc-t19-3",
         "frame": "老房子应该___。",
-        "pinyin": "lǎo fáng zi yīng gāi ___。",
+        "pinyin": "lǎo fáng zi yīng gāi ___.",
         "meaningVi": "Nhà cũ nên …",
         "exampleHanzi": "老房子应该保留。",
-        "examplePinyin": "lǎo fáng zi yīng gāi bǎo liú。",
+        "examplePinyin": "lǎo fáng zi yīng gāi bǎo liú.",
         "exampleVi": "Nhà cũ nên được giữ lại.",
         "slots": {
           "promptVi": "Điền từ \"giữ lại\":",
@@ -1624,26 +1624,26 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "不一样了。这几年,这里变化很大。",
-        "pinyin": "bù yī yàng le。 zhè jǐ nián, zhè lǐ biàn huà hěn dà。",
+        "pinyin": "bù yī yàng le. zhè jǐ nián, zhè lǐ biàn huà hěn dà.",
         "vi": "Không giống nữa. Mấy năm nay, ở đây thay đổi rất lớn.",
         "mode": "choice",
         "goalLabel": "Nói thành phố đã thay đổi nhiều",
         "choices": [
           {
             "hanzi": "不一样了。这几年,这里变化很大。",
-            "pinyin": "bù yī yàng le。 zhè jǐ nián, zhè lǐ biàn huà hěn dà。",
+            "pinyin": "bù yī yàng le. zhè jǐ nián, zhè lǐ biàn huà hěn dà.",
             "vi": "Không giống nữa. Mấy năm nay, ở đây thay đổi rất lớn.",
             "correct": true
           },
           {
             "hanzi": "我想去买茶。",
-            "pinyin": "wǒ xiǎng qù mǎi chá。",
+            "pinyin": "wǒ xiǎng qù mǎi chá.",
             "vi": "Mình muốn đi mua trà.",
             "correct": false
           },
           {
             "hanzi": "今天很热。",
-            "pinyin": "jīn tiān hěn rè。",
+            "pinyin": "jīn tiān hěn rè.",
             "vi": "Hôm nay rất nóng.",
             "correct": false
           }
@@ -1663,7 +1663,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "以前,这里没有地铁,商店也很少。",
-        "pinyin": "yǐ qián, zhè lǐ méi yǒu dì tiě, shāng diàn yě hěn shǎo。",
+        "pinyin": "yǐ qián, zhè lǐ méi yǒu dì tiě, shāng diàn yě hěn shǎo.",
         "vi": "Ngày xưa, ở đây không có tàu điện ngầm, cửa hàng cũng rất ít.",
         "mode": "tiles",
         "goalLabel": "Tả cảnh ngày xưa",
@@ -1687,7 +1687,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "现在,城市建设了地铁和很多现代商店,生活很方便。",
-        "pinyin": "xiàn zài, chéng shì jiàn shè le dì tiě hé hěn duō xiàn dài shāng diàn, shēng huó hěn fāng biàn。",
+        "pinyin": "xiàn zài, chéng shì jiàn shè le dì tiě hé hěn duō xiàn dài shāng diàn, shēng huó hěn fāng biàn.",
         "vi": "Bây giờ, thành phố đã xây tàu điện ngầm và nhiều cửa hàng hiện đại, cuộc sống rất tiện.",
         "mode": "shadow",
         "audio": "audio/male-0a6dbf42fe95.mp3"
@@ -1705,7 +1705,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "没有。老房子改造了一些,有历史的保留了。",
-        "pinyin": "méi yǒu。 lǎo fáng zi gǎi zào le yī xiē, yǒu lì shǐ de bǎo liú le。",
+        "pinyin": "méi yǒu. lǎo fáng zi gǎi zào le yī xiē, yǒu lì shǐ de bǎo liú le.",
         "vi": "Không. Nhà cũ cải tạo một số, những căn có lịch sử thì giữ lại rồi.",
         "mode": "pinyin",
         "audio": "audio/male-7de2a475c51e.mp3"
@@ -1714,7 +1714,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "真好,新的和老的都有。",
-        "pinyin": "zhēn hǎo, xīn de hé lǎo de dōu yǒu。",
+        "pinyin": "zhēn hǎo, xīn de hé lǎo de dōu yǒu.",
         "vi": "Hay thật, cái mới và cái cũ đều có.",
         "mode": "npc",
         "audio": "audio/female-7816428b21ba.mp3"
@@ -1825,7 +1825,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ còn thiếu vào câu:",
         "hanziPrompt": "这几年,城市建设得很快,变化很大。",
-        "pinyinPrompt": "zhè jǐ nián, chéng shì jiàn shè de hěn kuài, biàn huà hěn dà。",
+        "pinyinPrompt": "zhè jǐ nián, chéng shì jiàn shè de hěn kuài, biàn huà hěn dà.",
         "answer": "变化"
       },
       {
@@ -1833,7 +1833,7 @@
         "kind": "sentence-tiles",
         "promptVi": "Ghép các thẻ thành câu đúng:",
         "hanziPrompt": "以前,这里没有地铁,商店也很少。",
-        "pinyinPrompt": "yǐ qián, zhè lǐ méi yǒu dì tiě, shāng diàn yě hěn shǎo。",
+        "pinyinPrompt": "yǐ qián, zhè lǐ méi yǒu dì tiě, shāng diàn yě hěn shǎo.",
         "tiles": [
           "以前",
           "这里没有地铁",
@@ -1851,19 +1851,19 @@
         "options": [
           {
             "hanzi": "很大。这几年,建设得很快。",
-            "pinyin": "hěn dà。 zhè jǐ nián, jiàn shè de hěn kuài。",
+            "pinyin": "hěn dà. zhè jǐ nián, jiàn shè de hěn kuài.",
             "vi": "Rất lớn. Mấy năm nay xây dựng rất nhanh.",
             "correct": true
           },
           {
             "hanzi": "我饿了。",
-            "pinyin": "wǒ è le。",
+            "pinyin": "wǒ è le.",
             "vi": "Mình đói rồi.",
             "correct": false
           },
           {
             "hanzi": "城市很大。",
-            "pinyin": "chéng shì hěn dà。",
+            "pinyin": "chéng shì hěn dà.",
             "vi": "Thành phố rất lớn.",
             "correct": false
           }
@@ -1880,19 +1880,19 @@
         "options": [
           {
             "hanzi": "以前没有地铁,现在有地铁了,去上班很方便。",
-            "pinyin": "yǐ qián méi yǒu dì tiě, xiàn zài yǒu dì tiě le, qù shàng bān hěn fāng biàn。",
+            "pinyin": "yǐ qián méi yǒu dì tiě, xiàn zài yǒu dì tiě le, qù shàng bān hěn fāng biàn.",
             "vi": "Trước đây không có tàu điện ngầm, bây giờ có rồi, đi làm rất tiện.",
             "correct": true
           },
           {
             "hanzi": "我喜欢地铁。",
-            "pinyin": "wǒ xǐ huan dì tiě。",
+            "pinyin": "wǒ xǐ huan dì tiě.",
             "vi": "Mình thích tàu điện ngầm.",
             "correct": false
           },
           {
             "hanzi": "现在是下午。",
-            "pinyin": "xiàn zài shì xià wǔ。",
+            "pinyin": "xiàn zài shì xià wǔ.",
             "vi": "Bây giờ là buổi chiều.",
             "correct": false
           }
@@ -1909,19 +1909,19 @@
         "options": [
           {
             "hanzi": "应该改造不方便的地方,但是有历史的应该保留。",
-            "pinyin": "yīng gāi gǎi zào bù fāng biàn de dì fāng, dàn shì yǒu lì shǐ de yīng gāi bǎo liú。",
+            "pinyin": "yīng gāi gǎi zào bù fāng biàn de dì fāng, dàn shì yǒu lì shǐ de yīng gāi bǎo liú.",
             "vi": "Nên cải tạo chỗ bất tiện, nhưng chỗ có lịch sử thì nên giữ lại.",
             "correct": true
           },
           {
             "hanzi": "都不要了。",
-            "pinyin": "dōu bù yào le。",
+            "pinyin": "dōu bù yào le.",
             "vi": "Bỏ hết đi.",
             "correct": false
           },
           {
             "hanzi": "我不知道。",
-            "pinyin": "wǒ bù zhī dào。",
+            "pinyin": "wǒ bù zhī dào.",
             "vi": "Mình không biết.",
             "correct": false
           }
@@ -1963,7 +1963,7 @@
         "id": "lt-nc-t19-1",
         "speaker": "Linh",
         "hanzi": "这几年,这个城市变化很大。",
-        "pinyin": "zhè jǐ nián, zhè gè chéng shì biàn huà hěn dà。",
+        "pinyin": "zhè jǐ nián, zhè gè chéng shì biàn huà hěn dà.",
         "vi": "Mấy năm nay, thành phố này thay đổi rất lớn.",
         "voiceRole": "female",
         "audio": "audio/female-6dacf7a8591b.mp3",
@@ -1973,7 +1973,7 @@
         "id": "lt-nc-t19-2",
         "speaker": "Yubao",
         "hanzi": "以前,这里没有地铁。现在,有了。",
-        "pinyin": "yǐ qián, zhè lǐ méi yǒu dì tiě。 xiàn zài, yǒu le。",
+        "pinyin": "yǐ qián, zhè lǐ méi yǒu dì tiě. xiàn zài, yǒu le.",
         "vi": "Ngày xưa ở đây không có tàu điện ngầm. Bây giờ có rồi.",
         "voiceRole": "male",
         "audio": "audio/male-da46fd242bcf.mp3",
@@ -1983,7 +1983,7 @@
         "id": "lt-nc-t19-3",
         "speaker": "Linh",
         "hanzi": "老房子改造以后,比以前漂亮多了。",
-        "pinyin": "lǎo fáng zi gǎi zào yǐ hòu, bǐ yǐ qián piào liang duō le。",
+        "pinyin": "lǎo fáng zi gǎi zào yǐ hòu, bǐ yǐ qián piào liang duō le.",
         "vi": "Nhà cũ sau khi cải tạo đẹp hơn trước nhiều.",
         "voiceRole": "female",
         "audio": "audio/female-13202a852b22.mp3",
@@ -1993,7 +1993,7 @@
         "id": "lt-nc-t19-4",
         "speaker": "Yubao",
         "hanzi": "有历史的老房子,我们应该保留。",
-        "pinyin": "yǒu lì shǐ de lǎo fáng zi, wǒ men yīng gāi bǎo liú。",
+        "pinyin": "yǒu lì shǐ de lǎo fáng zi, wǒ men yīng gāi bǎo liú.",
         "vi": "Nhà cũ có lịch sử, chúng mình nên giữ lại.",
         "voiceRole": "male",
         "audio": "audio/male-4ca35823b6b5.mp3",
@@ -2236,13 +2236,13 @@
       "examples": [
         {
           "hanzi": "为了我们的城市,我们应该把垃圾分类。",
-          "pinyin": "wèi le wǒ men de chéng shì, wǒ men yīng gāi bǎ lā jī fēn lèi。",
+          "pinyin": "wèi le wǒ men de chéng shì, wǒ men yīng gāi bǎ lā jī fēn lèi.",
           "vi": "Vì thành phố của chúng mình, chúng mình nên phân loại rác.",
           "audio": "audio/teacher-49acbac08a5b.mp3"
         },
         {
           "hanzi": "为了孩子,我们应该节约水,节约电。",
-          "pinyin": "wèi le hái zi, wǒ men yīng gāi jié yuē shuǐ, jié yuē diàn。",
+          "pinyin": "wèi le hái zi, wǒ men yīng gāi jié yuē shuǐ, jié yuē diàn.",
           "vi": "Vì các em nhỏ, chúng mình nên tiết kiệm nước, tiết kiệm điện.",
           "audio": "audio/teacher-6c70f8404b13.mp3"
         }
@@ -2260,10 +2260,10 @@
       {
         "id": "p-nc-t20-1",
         "frame": "为了城市,我们应该___。",
-        "pinyin": "wèi le chéng shì, wǒ men yīng gāi ___。",
+        "pinyin": "wèi le chéng shì, wǒ men yīng gāi ___.",
         "meaningVi": "Vì thành phố, chúng mình nên …",
         "exampleHanzi": "为了城市,我们应该把垃圾分类。",
-        "examplePinyin": "wèi le chéng shì, wǒ men yīng gāi bǎ lā jī fēn lèi。",
+        "examplePinyin": "wèi le chéng shì, wǒ men yīng gāi bǎ lā jī fēn lèi.",
         "exampleVi": "Vì thành phố, chúng mình nên phân loại rác.",
         "slots": {
           "promptVi": "Chọn hành động bảo vệ môi trường:",
@@ -2291,10 +2291,10 @@
       {
         "id": "p-nc-t20-2",
         "frame": "我们应该节约___。",
-        "pinyin": "wǒ men yīng gāi jié yuē ___。",
+        "pinyin": "wǒ men yīng gāi jié yuē ___.",
         "meaningVi": "Chúng mình nên tiết kiệm …",
         "exampleHanzi": "我们应该节约水。",
-        "examplePinyin": "wǒ men yīng gāi jié yuē shuǐ。",
+        "examplePinyin": "wǒ men yīng gāi jié yuē shuǐ.",
         "exampleVi": "Chúng mình nên tiết kiệm nước.",
         "slots": {
           "promptVi": "Điền thứ cần tiết kiệm \"nước\":",
@@ -2322,10 +2322,10 @@
       {
         "id": "p-nc-t20-3",
         "frame": "___会污染环境。",
-        "pinyin": "___ huì wū rǎn huán jìng。",
+        "pinyin": "___ huì wū rǎn huán jìng.",
         "meaningVi": "… sẽ làm ô nhiễm môi trường.",
         "exampleHanzi": "垃圾太多会污染环境。",
-        "examplePinyin": "lā jī tài duō huì wū rǎn huán jìng。",
+        "examplePinyin": "lā jī tài duō huì wū rǎn huán jìng.",
         "exampleVi": "Rác quá nhiều sẽ làm ô nhiễm môi trường.",
         "slots": {
           "promptVi": "Chọn chủ ngữ hợp lý:",
@@ -2356,7 +2356,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "Yubao,你看,路上的垃圾真多。",
-        "pinyin": "Yubao, nǐ kàn, lù shàng de lā jī zhēn duō。",
+        "pinyin": "Yubao, nǐ kàn, lù shàng de lā jī zhēn duō.",
         "vi": "Yubao này, bạn nhìn xem, rác trên đường thật nhiều.",
         "mode": "npc",
         "audio": "audio/female-08b96b703e77.mp3"
@@ -2365,26 +2365,26 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "是啊。垃圾太多,会污染环境,城市也不干净了。",
-        "pinyin": "shì a。 lā jī tài duō, huì wū rǎn huán jìng, chéng shì yě bù gān jìng le。",
+        "pinyin": "shì a. lā jī tài duō, huì wū rǎn huán jìng, chéng shì yě bù gān jìng le.",
         "vi": "Đúng vậy. Rác quá nhiều sẽ làm ô nhiễm môi trường, thành phố cũng không sạch nữa.",
         "mode": "choice",
         "goalLabel": "Nhận ra vấn đề môi trường",
         "choices": [
           {
             "hanzi": "是啊。垃圾太多,会污染环境,城市也不干净了。",
-            "pinyin": "shì a。 lā jī tài duō, huì wū rǎn huán jìng, chéng shì yě bù gān jìng le。",
+            "pinyin": "shì a. lā jī tài duō, huì wū rǎn huán jìng, chéng shì yě bù gān jìng le.",
             "vi": "Đúng vậy. Rác quá nhiều sẽ làm ô nhiễm môi trường, thành phố cũng không sạch nữa.",
             "correct": true
           },
           {
             "hanzi": "我想买一杯咖啡。",
-            "pinyin": "wǒ xiǎng mǎi yī bēi kā fēi。",
+            "pinyin": "wǒ xiǎng mǎi yī bēi kā fēi.",
             "vi": "Mình muốn mua một ly cà phê.",
             "correct": false
           },
           {
             "hanzi": "今天的天气真好。",
-            "pinyin": "jīn tiān de tiān qì zhēn hǎo。",
+            "pinyin": "jīn tiān de tiān qì zhēn hǎo.",
             "vi": "Thời tiết hôm nay đẹp thật.",
             "correct": false
           }
@@ -2404,7 +2404,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "首先,我们应该把垃圾分类。",
-        "pinyin": "shǒu xiān, wǒ men yīng gāi bǎ lā jī fēn lèi。",
+        "pinyin": "shǒu xiān, wǒ men yīng gāi bǎ lā jī fēn lèi.",
         "vi": "Trước hết, chúng mình nên phân loại rác.",
         "mode": "tiles",
         "goalLabel": "Đề xuất phân loại rác",
@@ -2428,7 +2428,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "在家,我们应该节约水,也应该节约电。",
-        "pinyin": "zài jiā, wǒ men yīng gāi jié yuē shuǐ, yě yīng gāi jié yuē diàn。",
+        "pinyin": "zài jiā, wǒ men yīng gāi jié yuē shuǐ, yě yīng gāi jié yuē diàn.",
         "vi": "Ở nhà, chúng mình nên tiết kiệm nước, cũng nên tiết kiệm điện.",
         "mode": "shadow",
         "audio": "audio/male-4a6d661d87d3.mp3"
@@ -2437,7 +2437,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "我同意。环保是大家的事。",
-        "pinyin": "wǒ tóng yì。 huán bǎo shì dà jiā de shì。",
+        "pinyin": "wǒ tóng yì. huán bǎo shì dà jiā de shì.",
         "vi": "Mình đồng ý. Bảo vệ môi trường là việc của mọi người.",
         "mode": "npc",
         "audio": "audio/female-cf40f197bf7b.mp3"
@@ -2446,7 +2446,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "为了我们的城市,我们从今天开始做环保吧。",
-        "pinyin": "wèi le wǒ men de chéng shì, wǒ men cóng jīn tiān kāi shǐ zuò huán bǎo ba。",
+        "pinyin": "wèi le wǒ men de chéng shì, wǒ men cóng jīn tiān kāi shǐ zuò huán bǎo ba.",
         "vi": "Vì thành phố của chúng mình, chúng mình bắt đầu bảo vệ môi trường từ hôm nay nhé.",
         "mode": "pinyin",
         "audio": "audio/male-99a070e71370.mp3"
@@ -2455,7 +2455,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "好。我先把这里的垃圾分类好。",
-        "pinyin": "hǎo。 wǒ xiān bǎ zhè lǐ de lā jī fēn lèi hǎo。",
+        "pinyin": "hǎo. wǒ xiān bǎ zhè lǐ de lā jī fēn lèi hǎo.",
         "vi": "Được. Mình phân loại chỗ rác ở đây trước đã.",
         "mode": "npc",
         "audio": "audio/female-7a2b3a5184f6.mp3"
@@ -2566,7 +2566,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ còn thiếu vào câu:",
         "hanziPrompt": "为了我们的城市,我们应该把垃圾分类。",
-        "pinyinPrompt": "wèi le wǒ men de chéng shì, wǒ men yīng gāi bǎ lā jī fēn lèi。",
+        "pinyinPrompt": "wèi le wǒ men de chéng shì, wǒ men yīng gāi bǎ lā jī fēn lèi.",
         "answer": "垃圾"
       },
       {
@@ -2574,7 +2574,7 @@
         "kind": "sentence-tiles",
         "promptVi": "Ghép các thẻ thành câu đúng:",
         "hanziPrompt": "首先,我们应该把垃圾分类。",
-        "pinyinPrompt": "shǒu xiān, wǒ men yīng gāi bǎ lā jī fēn lèi。",
+        "pinyinPrompt": "shǒu xiān, wǒ men yīng gāi bǎ lā jī fēn lèi.",
         "tiles": [
           "首先",
           "我们应该",
@@ -2592,19 +2592,19 @@
         "options": [
           {
             "hanzi": "首先,我们应该把垃圾分类,不要把垃圾放在路上。",
-            "pinyin": "shǒu xiān, wǒ men yīng gāi bǎ lā jī fēn lèi, bù yào bǎ lā jī fàng zài lù shàng。",
+            "pinyin": "shǒu xiān, wǒ men yīng gāi bǎ lā jī fēn lèi, bù yào bǎ lā jī fàng zài lù shàng.",
             "vi": "Trước hết, chúng mình nên phân loại rác, đừng để rác trên đường.",
             "correct": true
           },
           {
             "hanzi": "没关系。",
-            "pinyin": "méi guān xi。",
+            "pinyin": "méi guān xi.",
             "vi": "Không sao đâu.",
             "correct": false
           },
           {
             "hanzi": "我不知道。",
-            "pinyin": "wǒ bù zhī dào。",
+            "pinyin": "wǒ bù zhī dào.",
             "vi": "Mình không biết.",
             "correct": false
           }
@@ -2621,19 +2621,19 @@
         "options": [
           {
             "hanzi": "我们应该节约水,节约电,出门骑自行车。",
-            "pinyin": "wǒ men yīng gāi jié yuē shuǐ, jié yuē diàn, chū mén qí zì xíng chē。",
+            "pinyin": "wǒ men yīng gāi jié yuē shuǐ, jié yuē diàn, chū mén qí zì xíng chē.",
             "vi": "Chúng mình nên tiết kiệm nước, tiết kiệm điện, ra ngoài thì đạp xe.",
             "correct": true
           },
           {
             "hanzi": "看电视。",
-            "pinyin": "kàn diàn shì。",
+            "pinyin": "kàn diàn shì.",
             "vi": "Xem ti vi.",
             "correct": false
           },
           {
             "hanzi": "买很多东西。",
-            "pinyin": "mǎi hěn duō dōng xi。",
+            "pinyin": "mǎi hěn duō dōng xi.",
             "vi": "Mua thật nhiều đồ.",
             "correct": false
           }
@@ -2650,19 +2650,19 @@
         "options": [
           {
             "hanzi": "为了我们的城市,我们应该从今天开始做环保。",
-            "pinyin": "wèi le wǒ men de chéng shì, wǒ men yīng gāi cóng jīn tiān kāi shǐ zuò huán bǎo。",
+            "pinyin": "wèi le wǒ men de chéng shì, wǒ men yīng gāi cóng jīn tiān kāi shǐ zuò huán bǎo.",
             "vi": "Vì thành phố của chúng mình, chúng mình nên bắt đầu bảo vệ môi trường từ hôm nay.",
             "correct": true
           },
           {
             "hanzi": "再见。",
-            "pinyin": "zài jiàn。",
+            "pinyin": "zài jiàn.",
             "vi": "Tạm biệt.",
             "correct": false
           },
           {
             "hanzi": "我累了。",
-            "pinyin": "wǒ lèi le。",
+            "pinyin": "wǒ lèi le.",
             "vi": "Mình mệt rồi.",
             "correct": false
           }
@@ -2704,7 +2704,7 @@
         "id": "lt-nc-t20-1",
         "speaker": "Yubao",
         "hanzi": "垃圾太多,会污染环境。",
-        "pinyin": "lā jī tài duō, huì wū rǎn huán jìng。",
+        "pinyin": "lā jī tài duō, huì wū rǎn huán jìng.",
         "vi": "Rác quá nhiều sẽ làm ô nhiễm môi trường.",
         "voiceRole": "male",
         "audio": "audio/male-2baefeb3587b.mp3",
@@ -2714,7 +2714,7 @@
         "id": "lt-nc-t20-2",
         "speaker": "Linh",
         "hanzi": "我们应该把垃圾分类,放好。",
-        "pinyin": "wǒ men yīng gāi bǎ lā jī fēn lèi, fàng hǎo。",
+        "pinyin": "wǒ men yīng gāi bǎ lā jī fēn lèi, fàng hǎo.",
         "vi": "Chúng mình nên phân loại rác và để gọn.",
         "voiceRole": "female",
         "audio": "audio/female-03679abddc19.mp3",
@@ -2724,7 +2724,7 @@
         "id": "lt-nc-t20-3",
         "speaker": "Yubao",
         "hanzi": "在家,要节约水,也要节约电。",
-        "pinyin": "zài jiā, yào jié yuē shuǐ, yě yào jié yuē diàn。",
+        "pinyin": "zài jiā, yào jié yuē shuǐ, yě yào jié yuē diàn.",
         "vi": "Ở nhà phải tiết kiệm nước, cũng phải tiết kiệm điện.",
         "voiceRole": "male",
         "audio": "audio/male-9a392b5890a1.mp3",
@@ -2734,7 +2734,7 @@
         "id": "lt-nc-t20-4",
         "speaker": "Linh",
         "hanzi": "为了城市,我们从今天开始做环保。",
-        "pinyin": "wèi le chéng shì, wǒ men cóng jīn tiān kāi shǐ zuò huán bǎo。",
+        "pinyin": "wèi le chéng shì, wǒ men cóng jīn tiān kāi shǐ zuò huán bǎo.",
         "vi": "Vì thành phố, chúng mình bắt đầu bảo vệ môi trường từ hôm nay.",
         "voiceRole": "female",
         "audio": "audio/female-3d77d953b021.mp3",

@@ -30,6 +30,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
 
     const body = renderAppShell({
       root,
+      lang: 'zh',
       progress,
       settings,
     });
@@ -184,10 +185,10 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
             <div style="font-weight:800;font-size:16.5px;color:var(--ac-ink);margin-bottom:4px;">
               ${playingIdx >= 0 ? `Đang phát lượt ${playingIdx + 1}/${tracks.length} · ${escapeHtml(tracks[playingIdx]?.speaker ?? 'Phát thanh viên')}` : 'Bấm Phát Radio để nghe toàn bộ cuộc trò chuyện'}
             </div>
-            <div style="font-size:13px;color:var(--ac-muted);margin-bottom:16px;">Tốc độ hiện tại: ${speed === 1 ? 'Chuẩn bản xứ (1.0×)' : 'Chậm rõ thanh điệu (0.75×)'}</div>
+            <div style="font-size:13px;color:var(--ac-muted);margin-bottom:16px;">Tốc độ hiện tại: ${speed === 1 ? 'Chuẩn bản xứ' : 'Nghe chậm rõ thanh điệu'}</div>
             <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
               <button type="button" class="btn btn-comm" data-rd-play-all>${playingIdx >= 0 ? 'Dừng phát' : 'Phát toàn bộ Radio'}</button>
-              <button type="button" class="btn btn-soft" data-rd-speed>${speed === 1 ? 'Chuyển 0.75×' : 'Chuyển 1.0×'}</button>
+              <button type="button" class="btn btn-soft" data-rd-speed>${speed === 1 ? 'Chuyển sang chậm' : 'Chuyển tốc độ chuẩn'}</button>
               <button type="button" class="btn btn-soft" data-rd-toggle-tr>${showTranscript ? 'Ẩn bản chép lời' : 'Hiện bản chép lời'}</button>
             </div>
           </div>

@@ -18,6 +18,7 @@ import {
   loadLangStageWords,
   markLangLegendaryDone,
   markLangStepDone,
+  pickSmartLangDistractors,
   recordLangMistake,
   resolveLangMistake,
   splitLangTargetTiles,
@@ -99,6 +100,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
 
   let stepIndex = 1;
   let totalSteps = 1;
+  let introWords: LangVocabItem[] = [];
   let questions: LangQuestion[] = [];
 
   const brainPlan = getAdaptiveSessionPlan(lang);
@@ -106,6 +108,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     const micros = buildLangMicroLessons(unit, stageExtraWords, lang);
     totalSteps = Math.max(1, micros.length);
     stepIndex = opts.mode === 'unit' ? Math.max(1, Math.min(totalSteps, opts.stepIndex)) : 1;
+    introWords = opts.mode === 'unit' ? (micros[Math.min(micros.length - 1, Math.max(0, stepIndex - 1))]?.words ?? unit.words.slice(0, 5)) : [];
     questions = buildLangLessonSession({
       lang,
       unit,
@@ -127,10 +130,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         for (const item of atRisk) {
           const w = allWords.find((x) => x.id === item.card.itemId);
           if (!w) continue;
-          const dist = shuffleWithSeed(
-            allWords.filter((o) => o.id !== w.id && o.meaningVi !== w.meaningVi),
-            w.id.length * 37 + stepIndex,
-          ).slice(0, 3);
+          const dist = pickSmartLangDistractors(w, introWords, allWords, 3, w.id.length * 37 + stepIndex);
           const pct = Math.round(item.retrievability * 100);
           questions.splice(Math.min(2, questions.length), 0, {
             id: `${lang}-brain-fsrs-${w.id}`,
@@ -165,10 +165,16 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   } else {
     const lp = loadLangProgress(lang);
     questions = lp.mistakes.slice(0, 6).map((m, idx) => {
-      const others = shuffleWithSeed(
-        allWords.filter((w) => w.id !== m.id && w.meaningVi !== m.meaningVi),
-        idx * 23 + 7,
-      ).slice(0, 3);
+      const mWord: LangVocabItem = allWords.find((w) => w.id === m.id) ?? {
+        id: m.id,
+        unitId: 1,
+        text: m.text,
+        reading: m.reading,
+        phonetic: m.phonetic,
+        meaningVi: m.meaningVi,
+        example: { target: m.text, vi: m.meaningVi },
+      };
+      const others = pickSmartLangDistractors(mWord, [], allWords, 3, idx * 23 + 7);
       return {
         id: `${lang}-mist-${m.id}`,
         kind: 'listen-meaning',
@@ -227,7 +233,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   let earnedXp = 0;
   let showHints = !isLegendary && !brainPlan.hideHintsByDefault && (lang === 'en' ? true : getJapaneseFuriganaEnabled());
   let qStartedAt = Date.now();
-  let showGrammarIntro = opts.mode === 'unit' && stepIndex === 1;
+  let showGrammarIntro = opts.mode === 'unit' && (stepIndex === 1 || introWords.length > 0);
   let peekWord: { text: string; sub: string; vi: string } | null = null;
   let feedback: { ok: boolean; msg: string; coach?: string; userRaw?: string; deepExplain?: string[] } | null = null;
   let explainingBusy = false;
@@ -507,7 +513,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           <a href="#/${lang}/path" class="btn btn-soft">Về Lộ trình</a>
           ${
             reviewLog.length > 0
-              ? `<button type="button" class="btn btn-soft" data-ls-toggle-review>${showLessonReview ? 'Ẩn xem lại' : `Xem lại (${reviewLog.length} câu)`}</button>`
+              ? `<button type="button" class="btn btn-soft" data-ls-toggle-review>${showLessonReview ? 'Ẩn xem lại' : `Xem lại (${reviewLog.length}/${queue.length} câu đã làm)`}</button>`
               : ''
           }
         </div>
@@ -584,29 +590,56 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
 
     if (showGrammarIntro) {
       const g = unit.grammar;
-      shell.setProgress(4, 'Ngữ pháp');
+      shell.setProgress(4, 'Từ mới');
       shell.body.innerHTML = `
-        <section class="clay-card" style="padding:28px 26px;max-width:620px;margin:12px auto 0;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-            <span class="yw-room-pill">Ghi chú nhanh · 15 giây</span>
+        <section class="clay-card" style="padding:26px 24px;max-width:650px;margin:12px auto 0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <span class="yw-room-pill">Làm quen từ mới · Chạm để nghe</span>
             <span style="font-size:13px;font-weight:700;color:var(--ac-muted);">${escapeHtml(unit.levelBadge)} · ${escapeHtml(unit.title)}</span>
           </div>
-          <h2 style="margin:0 0 8px;font-size:22px;color:var(--ac-ink);">${escapeHtml(g.title)}</h2>
-          <div style="padding:12px 16px;border-radius:14px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);font-weight:800;font-size:15px;color:var(--ac-brand-text);margin-bottom:14px;">
-            ${escapeHtml(g.formula)}
-          </div>
-          <p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:var(--ac-ink-2);">${escapeHtml(g.explainVi)}</p>
-          <div style="padding:11px 14px;border-radius:12px;background:var(--ac-bg-soft);border-left:4px solid var(--ac-brand);font-size:14px;color:var(--ac-ink-2);margin-bottom:12px;">
-            <strong>So sánh với tiếng Việt:</strong> ${escapeHtml(g.vsVietnameseVi)}
-          </div>
-          <div style="padding:13px 16px;border-radius:14px;background:var(--ac-surface);border:1.5px solid var(--ac-border);margin-bottom:20px;">
-            ${g.example.reading ? `<div style="font-size:13.5px;color:var(--ac-brand-text);font-weight:700;">${escapeHtml(g.example.reading)}</div>` : ''}
-            <div style="font-size:22px;font-weight:800;color:var(--ac-ink);margin:2px 0;">${escapeHtml(g.example.target)}</div>
-            <div style="font-size:14px;color:var(--ac-muted);">${escapeHtml(g.example.vi)}</div>
-          </div>
+          ${
+            introWords.length > 0
+              ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px;margin-bottom:16px;">
+                  ${introWords
+                    .map(
+                      (w, idx) => `
+                    <button type="button" class="yw-match-card" data-ls-intro-word="${idx}" style="min-height:80px;padding:10px 12px;text-align:left;align-items:flex-start;">
+                      ${lang === 'ja' && w.reading && w.reading !== w.text ? `<span style="font-size:12px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(w.reading)}</span>` : ''}
+                      <span style="font-size:19px;font-weight:800;color:var(--ac-ink);">${escapeHtml(w.text)}</span>
+                      <span style="font-size:12px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(w.phonetic)}</span>
+                      <span style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(w.meaningVi)}</span>
+                    </button>
+                  `,
+                    )
+                    .join('')}
+                </div>`
+              : ''
+          }
+          ${
+            stepIndex === 1
+              ? `<div style="padding:14px 16px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:18px;">
+                  <div style="font-weight:800;font-size:17px;color:var(--ac-ink);margin-bottom:6px;">${escapeHtml(g.title)}</div>
+                  <div style="padding:9px 12px;border-radius:11px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);font-weight:800;font-size:14px;color:var(--ac-brand-text);margin-bottom:10px;">
+                    ${escapeHtml(g.formula)}
+                  </div>
+                  <p style="margin:0 0 8px;font-size:14px;line-height:1.55;color:var(--ac-ink-2);">${escapeHtml(g.explainVi)}</p>
+                  <div style="padding:9px 12px;border-radius:10px;background:var(--ac-surface);border:1.5px solid var(--ac-border);">
+                    ${g.example.reading && g.example.reading !== g.example.target ? `<div style="font-size:13px;color:var(--ac-brand-text);font-weight:700;">${escapeHtml(g.example.reading)}</div>` : ''}
+                    <div style="font-size:19px;font-weight:800;color:var(--ac-ink);margin:2px 0;">${escapeHtml(g.example.target)}</div>
+                    <div style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(g.example.vi)}</div>
+                  </div>
+                </div>`
+              : ''
+          }
           <button type="button" class="btn btn-comm" data-lang-start style="width:100%;">Bắt đầu luyện tập →</button>
         </section>
       `;
+      shell.body.querySelectorAll<HTMLElement>('[data-ls-intro-word]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const w = introWords[Number(b.dataset.lsIntroWord)];
+          if (w) speakLangText(lang, w.text, 0.96);
+        });
+      });
       shell.body.querySelector('[data-lang-start]')?.addEventListener('click', () => {
         showGrammarIntro = false;
         render();
@@ -619,8 +652,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     const q = queue[qIdx];
     const pct = Math.min(98, Math.max(6, Math.round(((qIdx + (feedback ? 1 : 0)) / Math.max(1, queue.length)) * 100)));
     shell.setProgress(pct, `${qIdx + 1}/${queue.length}`);
-    // Mini-Birdbrain Adaptive Hard Mode: khi đúng liên tiếp >= 4 câu, tự nâng độ khó & thưởng +20 XP!
-    const isHardBirdbrain = combo >= 4 && !q.isRetry;
+    // Mini-Birdbrain Adaptive Hard Mode: chỉ ẩn gợi ý ở cấp >= 2 để người mới Cấp 1 luôn giữ Pinyin/Furigana/IPA
+    const isHardBirdbrain = combo >= 4 && !q.isRetry && unit.stage >= 2;
     const effHints = feedback ? true : showHints && !q.hideHintsBeforeAnswer && !isHardBirdbrain;
 
     let bodyHtml = '';
@@ -636,7 +669,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
               ${effHints && q.phonetic ? `<div style="font-size:14.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(q.phonetic)}${q.hanViet ? ` · Hán–Việt: ${escapeHtml(q.hanViet)}` : ''}</div>` : ''}
               <div style="display:flex;gap:8px;margin-top:8px;">
                 <button type="button" class="btn btn-sm btn-listen" data-ls-play="1">Nghe mẫu (R)</button>
-                <button type="button" class="btn btn-sm btn-soft" data-ls-play="0.72">Chậm 0.72×</button>
+                <button type="button" class="btn btn-sm btn-soft" data-ls-play="0.72">Nghe chậm</button>
               </div>
             </div>
           </div>
@@ -660,7 +693,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           <div style="font-size:14px;color:var(--ac-muted);font-weight:600;margin-bottom:12px;">Nghe kỹ âm thanh bản xứ rồi chọn đúng từ tương ứng.</div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <button type="button" class="btn btn-listen" data-ls-play="1">Nghe âm thanh</button>
-            <button type="button" class="btn btn-soft" data-ls-play="0.72">Nghe chậm 0.72×</button>
+            <button type="button" class="btn btn-soft" data-ls-play="0.72">Nghe chậm</button>
           </div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
@@ -740,7 +773,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                 ? `<div style="font-size:13.5px;font-weight:700;color:var(--ac-muted);">Nghe kỹ cả câu (Nghĩa: “${escapeHtml(q.sentenceVi ?? '')}”)</div>
                    <div style="display:flex;gap:8px;margin-top:8px;">
                      <button type="button" class="btn btn-sm btn-listen" data-ls-play="1">Nghe cả câu</button>
-                     <button type="button" class="btn btn-sm btn-soft" data-ls-play="0.72">Chậm 0.72×</button>
+                     <button type="button" class="btn btn-sm btn-soft" data-ls-play="0.72">Nghe chậm</button>
                    </div>`
                 : toVi
                   ? `${effHints && q.sentenceReading && q.sentenceReading !== q.sentenceTarget ? `<div style="font-size:14px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(q.sentenceReading)}</div>` : ''}
@@ -748,7 +781,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                      <div style="font-size:12px;color:var(--ac-muted);margin-top:2px;">Chạm từng từ gạch chấm để nghe & tra nghĩa nhanh</div>
                      <div style="display:flex;gap:8px;margin-top:8px;">
                        <button type="button" class="btn btn-sm btn-listen" data-ls-play="1">Nghe chuẩn</button>
-                       <button type="button" class="btn btn-sm btn-soft" data-ls-play="0.72">Chậm 0.72×</button>
+                       <button type="button" class="btn btn-sm btn-soft" data-ls-play="0.72">Nghe chậm</button>
                      </div>`
                   : `<div style="font-size:12px;font-weight:800;color:var(--ac-muted);text-transform:uppercase;">Dịch sang ${lang === 'en' ? 'Tiếng Anh' : 'Tiếng Nhật'}</div>
                      <div style="font-size:20px;font-weight:800;color:var(--ac-ink);">“${escapeHtml(q.sentenceVi ?? '')}”</div>
