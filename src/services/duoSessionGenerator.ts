@@ -26,6 +26,7 @@ export { levenshtein, normalizePinyinInput, normalizeViAnswer };
 
 export type DuoQuestionKind =
   | 'listen-meaning'
+  | 'meaning-to-hanzi'
   | 'listen-hanzi'
   | 'listen-tap'
   | 'match-pairs'
@@ -463,8 +464,8 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
   const seed = params.seed ?? (topicId * 97 + (Date.now() % 1000));
   const pool = stagePool.length >= 6 ? stagePool : lessonWords;
 
-  // Chế độ Siêu Nhẹ Chuẩn Duolingo cho người mới bắt đầu hoàn toàn (startingLevel = 1) ở các bài đầu Cấp 1
-  const isGentleBeginner = !isLegendary && stage === 1 && startingLevel <= 1 && lessonIndex <= 2;
+  // Chế độ Siêu Nhẹ Chuẩn Duolingo cho người mới bắt đầu hoàn toàn (startingLevel = 1) ở 3 bài đầu Cấp 1
+  const isGentleBeginner = !isLegendary && stage === 1 && startingLevel <= 1 && lessonIndex <= 3;
   const isSoftStarter = !isLegendary && stage === 1 && startingLevel === 2 && lessonIndex === 1;
 
   // Người mới tinh: chỉ học tập trung 4 từ lõi trong 1 bài; trình độ cao hơn: 5–6 từ + 2 từ ôn xen kẽ
@@ -555,6 +556,28 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
       answer: 'ALL_MATCHED',
       explainVi: `Chuẩn xác! Đã củng cố ${pairWords.length} từ trong cụm bài học.`,
       hidePinyinBeforeAnswer: isLegendary || stage >= 2,
+    });
+  }
+
+  // BẬC 2 (Người mới tinh): Đảo chiều Nghĩa Việt -> Chọn Từ Hán (lặp lại chính từ vừa học ở ngữ cảnh mới!)
+  if (isGentleBeginner && focusWords.length >= 2) {
+    [focusWords[0], focusWords[1]].forEach((rw, idx) => {
+      qs.push({
+        id: `duo-m2h-${rw.id}-${idx}`,
+        kind: 'meaning-to-hanzi',
+        badge: 'Ngữ cảnh đảo chiều · Việt → Trung',
+        promptVi: 'Chọn từ tiếng Trung đúng với nghĩa tiếng Việt sau:',
+        hanzi: rw.hanzi,
+        pinyin: rw.pinyin,
+        meaningVi: rw.meaningVi,
+        audio: rw.audio,
+        options: pickHanziOpts(rw, 18 + idx * 11),
+        answer: rw.hanzi,
+        explainVi: `${rw.hanzi} (${rw.pinyin}) = ${rw.meaningVi}`,
+        coachTipVi: buildSmartMistakeCoach({ kind: 'listen-meaning', word: rw, grammar }),
+        sourceWord: rw,
+        hidePinyinBeforeAnswer: false,
+      });
     });
   }
 

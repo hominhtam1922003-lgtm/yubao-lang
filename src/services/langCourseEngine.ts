@@ -160,6 +160,7 @@ export function groupLangMicroLessons(micros: LangMicroLesson[]): LangMicroGroup
 
 export type LangQuestionKind =
   | 'listen-meaning'
+  | 'meaning-to-target'
   | 'listen-target'
   | 'listen-tap'
   | 'match-pairs'
@@ -579,7 +580,7 @@ export function buildLangLessonSession(params: {
   const mergedWords = mergeUnitWords(unit, extraStageWords);
   const micro = buildLangMicroLessons(unit, extraStageWords, lang);
   const seed = params.seed ?? (unit.id * 97 + stepIndex * 31);
-  const isGentleBeginner = !isLegendary && unit.stage === 1 && startingLevel <= 1 && stepIndex <= 2;
+  const isGentleBeginner = !isLegendary && unit.stage === 1 && startingLevel <= 1 && stepIndex <= 3;
   const baseChosen = isLegendary
     ? shuffleWithSeed(mergedWords, seed + 5).slice(0, 8)
     : (micro[Math.min(micro.length - 1, Math.max(0, stepIndex - 1))]?.words ?? mergedWords.slice(0, 5));
@@ -656,6 +657,33 @@ export function buildLangLessonSession(params: {
       answer: 'ALL_MATCHED',
       explainVi: `Đã ghép chuẩn ${pairList.length} từ trọng tâm trong chặng.`,
       hideHintsBeforeAnswer: isLegendary || unit.stage >= 3,
+    });
+  }
+
+  // 3b (Người mới tinh): Đảo chiều Nghĩa Việt -> Chọn Từ Ngoại Ngữ (lặp lại chính từ vừa học ở ngữ cảnh mới!)
+  if (isGentleBeginner && chosen.length >= 2) {
+    [chosen[0], chosen[1]].forEach((rw, idx) => {
+      const dist = pickDistractors(rw, 29 + idx * 13);
+      qs.push({
+        id: `${lang}-m2t-${rw.id}-${idx}`,
+        kind: 'meaning-to-target',
+        badge: lang === 'en' ? 'Ngữ cảnh đảo chiều · Việt → Anh' : 'Ngữ cảnh đảo chiều · Việt → Nhật',
+        promptVi: `Chọn cách nói ${lang === 'en' ? 'tiếng Anh' : 'tiếng Nhật'} đúng cho nghĩa sau:`,
+        targetText: rw.text,
+        reading: rw.reading,
+        phonetic: rw.phonetic,
+        meaningVi: rw.meaningVi,
+        options: shuffleWithSeed([rw, ...dist], seed + 33 + idx).map((x) => ({
+          label: x.text,
+          sub: x.reading && x.reading !== x.text ? x.reading : x.phonetic,
+          value: x.text,
+        })),
+        answer: rw.text,
+        explainVi: `${rw.text} (${rw.reading ? `${rw.reading} · ` : ''}${rw.phonetic}) = ${rw.meaningVi}`,
+        coachTipVi: rw.noteVi,
+        sourceWord: rw,
+        hideHintsBeforeAnswer: false,
+      });
     });
   }
 
@@ -779,20 +807,23 @@ export function buildLangLessonSession(params: {
     });
   }
 
-  // 9: Nói to chấm điểm
+  // 9: Nói to chấm điểm — người mới tinh chỉ đọc 1 từ đơn/cụm ngắn vừa học, không ép đọc cả câu dài!
   const spW = chosen[chosen.length - 1] ?? chosen[0];
   if (spW) {
+    const speakTarget = isGentleBeginner ? spW.text : spW.example.target;
+    const speakReading = isGentleBeginner ? spW.reading : spW.example.reading;
+    const speakVi = isGentleBeginner ? spW.meaningVi : spW.example.vi;
     qs.push({
       id: `${lang}-speak-${spW.id}`,
       kind: 'quick-speak',
       badge: 'Luyện nói · Chấm phát âm',
       promptVi: 'Nghe mẫu bản xứ rồi bấm micro đọc to để kiểm tra phát âm:',
-      targetText: spW.example.target,
-      reading: spW.example.reading,
+      targetText: speakTarget,
+      reading: speakReading,
       phonetic: spW.phonetic,
-      meaningVi: spW.example.vi,
+      meaningVi: speakVi,
       answer: 'SPOKEN',
-      explainVi: `${spW.example.target} — ${spW.example.vi}`,
+      explainVi: `${speakTarget} — ${speakVi}`,
       sourceWord: spW,
     });
   }

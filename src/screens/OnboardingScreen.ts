@@ -11,7 +11,7 @@ import { openAuthModal } from '../components/AuthModal';
 import { syncCloudProgress } from '../services/authService';
 import { CURRENT_ONBOARDING_VERSION, type ActiveLanguage } from '../services/db';
 import { exportMultiLangCloudSnapshot } from '../services/langProgressStore';
-import { speakLangText, stopLangSpeech } from '../services/langSpeech';
+import { setJapaneseFuriganaEnabled, speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { exportDuoCloudSnapshot } from '../services/mistakeBank';
 import { ensureProgress, ensureSettings, saveSettings } from '../services/srsEngine';
 import { escapeHtml } from '../utils/html';
@@ -111,13 +111,24 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
   let entryMode: 'scratch' | 'placement' = 'scratch';
 
   const commitAndGo = async (target: 'lesson1' | 'placement' | 'path') => {
+    // Khớp thực sự lựa chọn trình độ & lý do vào cài đặt lộ trình (mức 1-2 luôn Cơ bản + Bật phiên âm; mức 5 ẩn phiên âm)
+    const chosenTrack =
+      selectedLang === 'zh' && selectedLevel >= 3 && selectedReason === 'career'
+        ? 'bct'
+        : selectedLang === 'zh' && selectedLevel >= 4 && selectedReason === 'exam'
+          ? 'nang-cao'
+          : 'co-ban';
+    const chosenPinyinMode = selectedLevel >= 5 ? 'off' : 'all';
+    if (selectedLang === 'ja') {
+      setJapaneseFuriganaEnabled(selectedLevel < 5);
+    }
     await saveSettings({
       activeLang: selectedLang,
       reason: selectedReason,
       startingLevel: selectedLevel,
       dailyGoalMinutes: selectedGoal,
-      track: 'co-ban',
-      pinyinMode: 'all',
+      track: chosenTrack,
+      pinyinMode: chosenPinyinMode,
       onboardingDone: true,
       onboardingVersion: CURRENT_ONBOARDING_VERSION,
     });
@@ -184,7 +195,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
                 Cách học ngoại ngữ miễn phí, bài bản và gây nghiện cho người Việt!
               </h1>
               <p style="margin:0 0 24px;font-size:15.5px;color:var(--ac-muted);line-height:1.6;">
-                Lộ trình chuẩn Duolingo kết hợp thuật toán trí nhớ FSRS, viết nét Hán tự Mễ Tự Cách, 44 âm IPA, bảng Kana & Kanji Hán–Việt và luyện nói chấm điểm.
+                Lộ trình từng bước khoa học kết hợp thuật toán trí nhớ FSRS, viết nét Hán tự Mễ Tự Cách, 44 âm IPA, bảng Kana & Kanji Hán–Việt và luyện nói chấm điểm.
               </p>
               <div style="display:flex;flex-direction:column;gap:12px;max-width:340px;">
                 <button type="button" class="btn btn-comm" data-ob-start style="width:100%;padding:14px 20px;font-size:15.5px;text-transform:uppercase;letter-spacing:0.03em;">
@@ -263,7 +274,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
       contentHtml = `
         <div style="max-width:680px;margin:0 auto;">
           <h1 style="margin:0 0 6px;font-size:26px;font-weight:800;color:var(--ac-ink);">Trình độ ${escapeHtml(langMeta.name)} hiện tại của bạn?</h1>
-          <p style="margin:0 0 20px;font-size:14.5px;color:var(--ac-muted);">Chọn mức gần đúng nhất theo 5 bậc trình độ chuẩn Duolingo.</p>
+          <p style="margin:0 0 20px;font-size:14.5px;color:var(--ac-muted);">Chọn mức gần đúng nhất để hệ thống tự điều chỉnh độ khó bài học cho bạn.</p>
           <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px;">
             ${LEVELS.map(
               (lv) => `

@@ -617,7 +617,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
               : ''
           }
           ${
-            stepIndex === 1
+            stepIndex === 1 && (settings.startingLevel ?? 1) >= 2
               ? `<div style="padding:14px 16px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:18px;">
                   <div style="font-weight:800;font-size:17px;color:var(--ac-ink);margin-bottom:6px;">${escapeHtml(g.title)}</div>
                   <div style="padding:9px 12px;border-radius:11px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);font-weight:800;font-size:14px;color:var(--ac-brand-text);margin-bottom:10px;">
@@ -681,6 +681,25 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
               (o) => `
               <button type="button" class="yw-match-card ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${feedback ? 'disabled' : ''}>
                 <span style="font-size:16px;">${escapeHtml(o.label)}</span>
+              </button>
+            `,
+            )
+            .join('')}
+        </div>
+      `;
+    } else if (q.kind === 'meaning-to-target') {
+      bodyHtml = `
+        <div style="padding:22px 24px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);margin:14px 0 20px;text-align:center;">
+          <div style="font-size:12px;font-weight:800;color:var(--ac-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Nghĩa tiếng Việt</div>
+          <div style="font-size:25px;font-weight:800;color:var(--ac-ink);">“${escapeHtml(q.meaningVi ?? '')}”</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
+          ${(q.options ?? [])
+            .map(
+              (o) => `
+              <button type="button" class="yw-match-card ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${feedback ? 'disabled' : ''}>
+                <span style="font-size:21px;font-weight:800;">${escapeHtml(o.label)}</span>
+                ${effHints && o.sub ? `<span style="font-size:12.5px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(o.sub)}</span>` : ''}
               </button>
             `,
             )

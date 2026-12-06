@@ -284,9 +284,14 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   let correctCount = 0;
   let attemptCount = 0;
   let earnedXp = 0;
-  // Cấp 1 (người mới) luôn mặc định BẬT Pinyin trừ chế độ Huyền Thoại
+  // Cấp 1 cho người mới (mức 1-2) luôn mặc định BẬT Pinyin; mức 5 tôn trọng lựa chọn "không cần phiên âm"
+  const learnerLevel = settings.startingLevel ?? 1;
   let showPinyin =
-    stageId === 1 && !isLegendary ? true : shouldShowPinyinForStage(stageId, settings.pinyinMode, isLegendary);
+    stageId === 1 && !isLegendary && learnerLevel <= 2
+      ? true
+      : learnerLevel >= 5 && settings.pinyinMode === 'off'
+        ? false
+        : shouldShowPinyinForStage(stageId, settings.pinyinMode, isLegendary);
   let feedback: { ok: boolean; msg: string; coach?: string; deepExplain?: string[] } | null = null;
   let duoExplainBusy = false;
   let done = false;
@@ -752,7 +757,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
               .join('')}
           </div>
           ${
-            lessonIndex === 1 && topicGrammar
+            lessonIndex === 1 && topicGrammar && (settings.startingLevel ?? 1) >= 2
               ? `<div style="padding:14px 16px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:18px;">
                   <div style="font-size:12px;font-weight:800;color:var(--ac-sky-deep);text-transform:uppercase;margin-bottom:4px;">Ghi chú ngữ pháp nhanh</div>
                   <div style="font-weight:800;font-size:16px;color:var(--ac-ink);margin-bottom:6px;">${escapeHtml(topicGrammar.title)}</div>
@@ -851,6 +856,26 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             .join('')}
         </div>
         ${!feedback ? `<div style="margin-top:14px;text-align:right;"><button type="button" class="btn btn-sm btn-soft" data-duo-cant-listen>Hiện không nghe được (bỏ qua)</button></div>` : ''}
+      `;
+    } else if (q.kind === 'meaning-to-hanzi') {
+      bodyHtml = `
+        <div style="padding:22px 24px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);margin:16px 0 22px;text-align:center;">
+          <div style="font-size:12px;font-weight:800;color:var(--ac-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Nghĩa tiếng Việt</div>
+          <div style="font-size:26px;font-weight:800;color:var(--ac-ink);">“${escapeHtml(q.meaningVi ?? '')}”</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;">
+          ${(q.options ?? [])
+            .map((opt) => {
+              const isRight = feedback && opt.value === q.answer;
+              return `
+                <button type="button" class="yw-match-card ${isRight ? 'is-correct' : ''}" data-duo-opt="${escapeHtml(opt.value)}" ${feedback ? 'disabled' : ''}>
+                  ${effectiveShowPy && opt.sub ? `<span class="pinyin" style="font-size:14.5px;">${colorizeTonePinyin(opt.sub)}</span>` : ''}
+                  <span class="hanzi" style="font-size:32px;">${escapeHtml(formatHanziForDisplay(opt.label))}</span>
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
       `;
     } else if (q.kind === 'listen-hanzi') {
       bodyHtml = `

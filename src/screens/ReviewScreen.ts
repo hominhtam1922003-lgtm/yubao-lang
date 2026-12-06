@@ -185,7 +185,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
         <div class="${cl === 'zh' ? 'hanzi' : ''}" style="font-size:44px;font-weight:800;color:var(--ac-ink);">${escapeHtml(displayFront)}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
           <button type="button" class="btn btn-sm btn-listen" data-rv-play="0.96">Nghe phát âm (R)</button>
-          <button type="button" class="btn btn-sm btn-soft" data-rv-play="0.72">Chậm 0.72×</button>
+          <button type="button" class="btn btn-sm btn-soft" data-rv-play="0.72">Nghe chậm</button>
         </div>
 
         ${
