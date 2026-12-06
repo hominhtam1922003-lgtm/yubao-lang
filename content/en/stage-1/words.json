@@ -883,7 +883,7 @@
         "id":  "en-s1-u1-42",
         "unitId":  1,
         "text":  "lesson",
-        "phonetic":  "/ˈlesn/",
+        "phonetic":  "/ˈlesən/",
         "pos":  "n",
         "meaningVi":  "bài học",
         "example":  {
@@ -1257,7 +1257,7 @@
         "id":  "en-s1-u1-59",
         "unitId":  1,
         "text":  "capital",
-        "phonetic":  "/ˈkæpɪtl/",
+        "phonetic":  "/ˈkæpɪtəl/",
         "pos":  "n",
         "meaningVi":  "thủ đô",
         "example":  {
@@ -1609,7 +1609,7 @@
         "id":  "en-s1-u2-15",
         "unitId":  2,
         "text":  "apple",
-        "phonetic":  "/ˈæpl/",
+        "phonetic":  "/ˈæpəl/",
         "pos":  "n",
         "meaningVi":  "quả táo",
         "example":  {
@@ -1697,7 +1697,7 @@
         "id":  "en-s1-u2-19",
         "unitId":  2,
         "text":  "vegetable",
-        "phonetic":  "/ˈvedʒtəbl/",
+        "phonetic":  "/ˈvedʒtəbəl/",
         "pos":  "n",
         "meaningVi":  "rau củ",
         "example":  {
@@ -2115,7 +2115,7 @@
         "id":  "en-s1-u2-39",
         "unitId":  2,
         "text":  "restaurant",
-        "phonetic":  "/ˈrestrɑːnt/",
+        "phonetic":  "/ˈrestərɑːnt/",
         "pos":  "n",
         "meaningVi":  "nhà hàng",
         "example":  {
@@ -2269,7 +2269,7 @@
         "id":  "en-s1-u2-46",
         "unitId":  2,
         "text":  "table",
-        "phonetic":  "/ˈteɪbl/",
+        "phonetic":  "/ˈteɪbəl/",
         "pos":  "n",
         "meaningVi":  "cái bàn",
         "example":  {
@@ -2379,7 +2379,7 @@
         "id":  "en-s1-u2-51",
         "unitId":  2,
         "text":  "bottle",
-        "phonetic":  "/ˈbɑːtl/",
+        "phonetic":  "/ˈbɑːtəl/",
         "pos":  "n",
         "meaningVi":  "chai / bình",
         "example":  {
@@ -2513,7 +2513,7 @@
         "text":  "vegetarian",
         "phonetic":  "/ˌvedʒəˈteriən/",
         "pos":  "adj",
-        "meaningVi":  "ăn chay",
+        "meaningVi":  "người ăn chay; (món) chay",
         "example":  {
                         "target":  "Do you have any vegetarian options?",
                         "vi":  "Quán có món chay nào không?"
@@ -2522,10 +2522,6 @@
                          {
                              "target":  "Do you have any vegetarian options?",
                              "vi":  "Quán có món chay nào không?"
-                         },
-                         {
-                             "target":  "Everyone agrees that it feels very vegetarian.",
-                             "vi":  "Ai cũng công nhận điều đó thật ăn chay."
                          }
                      ]
     },
@@ -2775,7 +2771,7 @@
         "id":  "en-s1-u3-9",
         "unitId":  3,
         "text":  "uncle",
-        "phonetic":  "/ˈʌŋkl/",
+        "phonetic":  "/ˈʌŋkəl/",
         "pos":  "n",
         "meaningVi":  "chú / bác / cậu",
         "example":  {
@@ -2819,7 +2815,7 @@
         "id":  "en-s1-u3-11",
         "unitId":  3,
         "text":  "cousin",
-        "phonetic":  "/ˈkʌzn/",
+        "phonetic":  "/ˈkʌzən/",
         "pos":  "n",
         "meaningVi":  "anh chị em họ",
         "example":  {
@@ -3017,7 +3013,7 @@
         "id":  "en-s1-u3-20",
         "unitId":  3,
         "text":  "garden",
-        "phonetic":  "/ˈɡɑːrdn/",
+        "phonetic":  "/ˈɡɑːrdən/",
         "pos":  "n",
         "meaningVi":  "khu vườn",
         "example":  {
@@ -3325,7 +3321,7 @@
         "id":  "en-s1-u3-34",
         "unitId":  3,
         "text":  "listen",
-        "phonetic":  "/ˈlɪsn/",
+        "phonetic":  "/ˈlɪsən/",
         "pos":  "v",
         "meaningVi":  "lắng nghe",
         "example":  {
@@ -3677,7 +3673,7 @@
         "id":  "en-s1-u3-50",
         "unitId":  3,
         "text":  "often",
-        "phonetic":  "/ˈɔːfn/",
+        "phonetic":  "/ˈɔːfən/",
         "pos":  "adv",
         "meaningVi":  "hay / thường",
         "example":  {
@@ -3918,7 +3914,7 @@
     {
         "id":  "en-s1-u4-1",
         "unitId":  4,
-        "text":  "monday",
+        "text":  "Monday",
         "phonetic":  "/ˈmʌndeɪ/",
         "pos":  "n",
         "meaningVi":  "thứ Hai",
@@ -3940,7 +3936,7 @@
     {
         "id":  "en-s1-u4-2",
         "unitId":  4,
-        "text":  "tuesday",
+        "text":  "Tuesday",
         "phonetic":  "/ˈtuːzdeɪ/",
         "pos":  "n",
         "meaningVi":  "thứ Ba",
@@ -3962,7 +3958,7 @@
     {
         "id":  "en-s1-u4-3",
         "unitId":  4,
-        "text":  "wednesday",
+        "text":  "Wednesday",
         "phonetic":  "/ˈwenzdeɪ/",
         "pos":  "n",
         "meaningVi":  "thứ Tư",
@@ -3984,7 +3980,7 @@
     {
         "id":  "en-s1-u4-4",
         "unitId":  4,
-        "text":  "thursday",
+        "text":  "Thursday",
         "phonetic":  "/ˈθɜːrzdeɪ/",
         "pos":  "n",
         "meaningVi":  "thứ Năm",
@@ -4006,7 +4002,7 @@
     {
         "id":  "en-s1-u4-5",
         "unitId":  4,
-        "text":  "friday",
+        "text":  "Friday",
         "phonetic":  "/ˈfraɪdeɪ/",
         "pos":  "n",
         "meaningVi":  "thứ Sáu",
@@ -4028,7 +4024,7 @@
     {
         "id":  "en-s1-u4-6",
         "unitId":  4,
-        "text":  "saturday",
+        "text":  "Saturday",
         "phonetic":  "/ˈsætərdeɪ/",
         "pos":  "n",
         "meaningVi":  "thứ Bảy",
@@ -4050,7 +4046,7 @@
     {
         "id":  "en-s1-u4-7",
         "unitId":  4,
-        "text":  "sunday",
+        "text":  "Sunday",
         "phonetic":  "/ˈsʌndeɪ/",
         "pos":  "n",
         "meaningVi":  "Chủ Nhật",
@@ -5283,7 +5279,7 @@
         "id":  "en-s1-u1-b4",
         "unitId":  1,
         "text":  "conversation",
-        "phonetic":  "/ˌkɑːnvərˈseɪʃn/",
+        "phonetic":  "/ˌkɑːnvərˈseɪʃən/",
         "pos":  "n",
         "meaningVi":  "cuộc trò chuyện",
         "example":  {
@@ -5349,7 +5345,7 @@
         "id":  "en-s1-u1-b7",
         "unitId":  1,
         "text":  "respectful",
-        "phonetic":  "/rɪˈspektfl/",
+        "phonetic":  "/rɪˈspektfəl/",
         "pos":  "adj",
         "meaningVi":  "lễ phép / tôn trọng",
         "example":  {
@@ -5415,7 +5411,7 @@
         "id":  "en-s1-u1-b10",
         "unitId":  1,
         "text":  "reliable",
-        "phonetic":  "/rɪˈlaɪəbl/",
+        "phonetic":  "/rɪˈlaɪəbəl/",
         "pos":  "adj",
         "meaningVi":  "đáng tin cậy",
         "example":  {
@@ -5459,7 +5455,7 @@
         "id":  "en-s1-u1-b12",
         "unitId":  1,
         "text":  "humble",
-        "phonetic":  "/ˈhʌmbl/",
+        "phonetic":  "/ˈhʌmbəl/",
         "pos":  "adj",
         "meaningVi":  "khiêm tốn",
         "example":  {
@@ -5547,7 +5543,7 @@
         "id":  "en-s1-u1-b16",
         "unitId":  1,
         "text":  "citizen",
-        "phonetic":  "/ˈsɪtɪzn/",
+        "phonetic":  "/ˈsɪtɪzən/",
         "pos":  "n",
         "meaningVi":  "công dân",
         "example":  {
@@ -5657,7 +5653,7 @@
         "id":  "en-s1-u1-b21",
         "unitId":  1,
         "text":  "impression",
-        "phonetic":  "/ɪmˈpreʃn/",
+        "phonetic":  "/ɪmˈpreʃən/",
         "pos":  "n",
         "meaningVi":  "ấn tượng",
         "example":  {
@@ -5789,7 +5785,7 @@
         "id":  "en-s1-u2-b27",
         "unitId":  2,
         "text":  "flavorful",
-        "phonetic":  "/ˈfleɪvərfl/",
+        "phonetic":  "/ˈfleɪvərfəl/",
         "pos":  "adj",
         "meaningVi":  "đậm đà hương vị",
         "example":  {
@@ -5921,7 +5917,7 @@
         "id":  "en-s1-u2-b33",
         "unitId":  2,
         "text":  "portion",
-        "phonetic":  "/ˈpɔːrʃn/",
+        "phonetic":  "/ˈpɔːrʃən/",
         "pos":  "n",
         "meaningVi":  "khẩu phần ăn",
         "example":  {
@@ -5943,7 +5939,7 @@
         "id":  "en-s1-u2-b34",
         "unitId":  2,
         "text":  "utensil",
-        "phonetic":  "/juːˈtensl/",
+        "phonetic":  "/juːˈtensəl/",
         "pos":  "n",
         "meaningVi":  "dụng cụ ăn uống",
         "example":  {
@@ -6097,7 +6093,7 @@
         "id":  "en-s1-u2-b41",
         "unitId":  2,
         "text":  "buffet",
-        "phonetic":  "/ˈbʊfeɪ/",
+        "phonetic":  "/bəˈfeɪ/",
         "pos":  "n",
         "meaningVi":  "tiệc tự chọn (buffet)",
         "example":  {
@@ -6163,7 +6159,7 @@
         "id":  "en-s1-u3-b44",
         "unitId":  3,
         "text":  "affordable",
-        "phonetic":  "/əˈfɔːrdəbl/",
+        "phonetic":  "/əˈfɔːrdəbəl/",
         "pos":  "adj",
         "meaningVi":  "giá cả phải chăng",
         "example":  {
@@ -6451,7 +6447,7 @@
         "text":  "fortnight",
         "phonetic":  "/ˈfɔːrtnaɪt/",
         "pos":  "n",
-        "meaningVi":  "hai tuần lễ",
+        "meaningVi":  "hai tuần lễ (Anh–Anh)",
         "example":  {
                         "target":  "We will stay in London for a fortnight.",
                         "vi":  "Chúng tôi sẽ ở London trong hai tuần."
@@ -6515,7 +6511,7 @@
         "id":  "en-s1-u3-b60",
         "unitId":  3,
         "text":  "duration",
-        "phonetic":  "/djuˈreɪʃn/",
+        "phonetic":  "/djuˈreɪʃən/",
         "pos":  "n",
         "meaningVi":  "khoảng thời lượng",
         "example":  {
@@ -6581,7 +6577,7 @@
         "id":  "en-s1-u4-b63",
         "unitId":  4,
         "text":  "generation",
-        "phonetic":  "/ˌdʒenəˈreɪʃn/",
+        "phonetic":  "/ˌdʒenəˈreɪʃən/",
         "pos":  "n",
         "meaningVi":  "thế hệ",
         "example":  {
@@ -6691,7 +6687,7 @@
         "id":  "en-s1-u4-b68",
         "unitId":  4,
         "text":  "celebration",
-        "phonetic":  "/ˌselɪˈbreɪʃn/",
+        "phonetic":  "/ˌselɪˈbreɪʃən/",
         "pos":  "n",
         "meaningVi":  "lễ kỷ niệm / ăn mừng",
         "example":  {

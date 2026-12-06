@@ -45,9 +45,10 @@ export function pinyinForHanzi(label: string, map?: Map<string, string>): string
   return generated || undefined;
 }
 
-/** Chuẩn hóa khoảng trắng & dấu câu Pinyin (xóa khoảng trắng thừa trước dấu câu như "lái 。", "a ？"). */
+/** Chuẩn hóa khoảng trắng, nhi hóa (-r) & dấu câu Pinyin (xóa khoảng trắng thừa trước dấu câu và nối âm cuốn lưỡi "yī diǎn r" -> "yī diǎnr"). */
 export function formatPinyinDisplay(py: string): string {
   return String(py ?? '')
+    .replace(/([a-züāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ])\s+r(?=$|[\s.,!?;:。？！，、])/gi, '$1r')
     .replace(/\s+([。？！，、：；,.!?;:])/g, '$1')
     .replace(/。/g, '.')
     .replace(/？/g, '?')

@@ -123,17 +123,14 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
   const wordByHanzi = new Map(stageWords.map((w) => [w.hanzi, w]));
   const wordById = new Map(stageWords.map((w) => [w.id, w]));
 
-  // Xây chuỗi nhịp truyện: xen kẽ từng đoạn thoại với câu hỏi hiểu ý + vòng ghép cặp cuối truyện!
+  // Xây chuỗi nhịp truyện: mở tuần tự hết các đoạn thoại trước, rồi mới tới câu hỏi hiểu ý & vòng ghép cặp
+  // (tránh tuyệt đối lỗi hỏi về nội dung của đoạn n+1 khi người học mới đọc tới đoạn n!)
   const steps: StoryStep[] = [];
-  const qQueue = [...reading.questions];
   reading.paragraphs.forEach((_, pIdx) => {
     steps.push({ kind: 'para', idx: pIdx });
-    if (qQueue.length > 0 && (pIdx < reading.paragraphs.length - 1 || qQueue.length === 1)) {
-      steps.push({ kind: 'question', q: qQueue.shift()! });
-    }
   });
-  while (qQueue.length > 0) {
-    steps.push({ kind: 'question', q: qQueue.shift()! });
+  for (const q of reading.questions) {
+    steps.push({ kind: 'question', q });
   }
 
   const storyWords: WordItem[] = [];
@@ -192,7 +189,22 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
 
   const playParaAudio = (idx: number, rate = 1) => {
     const src = reading.paragraphs[idx]?.audio ?? reading.audioSentences?.[idx];
-    if (src) audioService.play(src, rate);
+    if (src) {
+      audioService.play(src, rate);
+      return;
+    }
+    const text = reading.paragraphs[idx]?.hanzi;
+    if (text && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'zh-CN';
+        u.rate = rate;
+        window.speechSynthesis.speak(u);
+      } catch {
+        // ignore
+      }
+    }
   };
 
   const render = () => {

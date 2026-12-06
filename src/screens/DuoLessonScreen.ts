@@ -92,14 +92,37 @@ const UI_SVG = {
   trophy: '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
 };
 
+let activeZhUtterance: SpeechSynthesisUtterance | null = null;
+
 function speakFallbackZh(text: string, rate = 1): void {
   try {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    if (synth.paused) {
+      try {
+        synth.resume();
+      } catch {
+        // ignore
+      }
+    }
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'zh-CN';
-    u.rate = rate;
-    window.speechSynthesis.speak(u);
+    u.rate = Math.max(0.55, Math.min(1.25, rate));
+    const voices = synth.getVoices ? synth.getVoices() : [];
+    const zhVoice =
+      voices.find((v) => /zh[-_]?CN/i.test(v.lang) && /Ting|Xiaoxiao|Google|Meijia|Sinji|Natural|Online/i.test(v.name)) ??
+      voices.find((v) => /zh[-_]?CN/i.test(v.lang)) ??
+      voices.find((v) => /^zh/i.test(v.lang));
+    if (zhVoice) u.voice = zhVoice;
+    activeZhUtterance = u;
+    u.onend = () => {
+      if (activeZhUtterance === u) activeZhUtterance = null;
+    };
+    u.onerror = () => {
+      if (activeZhUtterance === u) activeZhUtterance = null;
+    };
+    synth.speak(u);
   } catch {
     // ignore Web Speech fallback errors
   }
@@ -289,15 +312,19 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   let attemptCount = 0;
   let skippedCount = 0;
   let earnedXp = 0;
-  // Cấp 1 cho người mới (mức 1-2) luôn mặc định BẬT Pinyin; mức 5 tôn trọng lựa chọn "không cần phiên âm"
+  // Cấp 1 ở chế độ bài học thường (unit) cho người mới (mức 1-2) luôn mặc định BẬT Pinyin;
+  // Bài Kiểm tra Xếp cấp (placement) tuân thủ chặt ẩn/hiện Pinyin theo từng cấp độ để tránh lộ đáp án!
+  const isPlacement = opts.mode === 'placement';
   const learnerLevel = settings.startingLevel ?? 1;
-  let showPinyin =
-    stageId === 1 && !isLegendary && learnerLevel <= 2
+  let showPinyin = isPlacement
+    ? true
+    : stageId === 1 && !isLegendary && learnerLevel <= 2
       ? true
       : learnerLevel >= 5 && settings.pinyinMode === 'off'
         ? false
         : shouldShowPinyinForStage(stageId, settings.pinyinMode, isLegendary);
-  let userPinnedPinyin: boolean | null = stageId === 1 && !isLegendary && learnerLevel <= 2 ? true : null;
+  let userPinnedPinyin: boolean | null =
+    opts.mode === 'unit' && stageId === 1 && !isLegendary && learnerLevel <= 2 ? true : null;
   let feedback: { ok: boolean; msg: string; coach?: string; deepExplain?: string[] } | null = null;
   let duoExplainBusy = false;
   let done = false;
@@ -330,11 +357,30 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   const hasAsr = Boolean(getSpeechRecognitionCtor());
   let isRecording = false;
   let isListeningAsr = false;
+  let asrFailedOnce = false;
+  let activeAsrAbort: AbortController | null = null;
+  let questionToken = 0;
   let recordedUrl: string | null = null;
   let speakStatus = '';
   let speakStatusIsErr = false;
   let lastSpeechScore: PronunciationScore | null = null;
   let lastHeardText = '';
+
+  const stopAllMicCapture = () => {
+    if (activeAsrAbort) {
+      try {
+        activeAsrAbort.abort();
+      } catch {
+        // ignore
+      }
+      activeAsrAbort = null;
+    }
+    isListeningAsr = false;
+    if (isRecording) {
+      isRecording = false;
+      void recorder.stop().catch(() => null);
+    }
+  };
 
   // State cho stroke-mini
   let activeWriter: HanziWriter | null = null;
@@ -381,6 +427,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   };
 
   const initQuestionState = (q: DuoQuestion) => {
+    questionToken += 1;
+    stopAllMicCapture();
     destroyWriter();
     feedback = null;
     peekToken = null;
@@ -394,6 +442,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     typedAnswer = '';
     isRecording = false;
     isListeningAsr = false;
+    asrFailedOnce = false;
     speakStatus = '';
     speakStatusIsErr = false;
     lastSpeechScore = null;
@@ -514,6 +563,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   };
 
   const goNext = () => {
+    questionToken += 1;
+    stopAllMicCapture();
     document.querySelector('.feedback-bar')?.remove();
     audioService.stop();
     stopRecordedPlayback();
@@ -528,7 +579,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     render();
     const nextQ = queue[qIdx];
     if (
-      nextQ?.audio &&
+      (nextQ?.audio || nextQ?.sentenceHanzi || nextQ?.hanzi) &&
       (nextQ.kind === 'listen-hanzi' ||
         nextQ.kind === 'listen-tap' ||
         nextQ.kind === 'listen-meaning' ||
@@ -837,13 +888,15 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       q.kind !== 'meaning-to-hanzi';
     const effectiveShowPy = feedback
       ? true
-      : !showPinyin
-        ? false
-        : isToneQuiz
+      : isPlacement
+        ? !q.hidePinyinBeforeAnswer
+        : !showPinyin
           ? false
-          : userPinnedPinyin === true
-            ? true
-            : !q.hidePinyinBeforeAnswer && !hideByNewMode;
+          : isToneQuiz
+            ? false
+            : userPinnedPinyin === true
+              ? true
+              : !q.hidePinyinBeforeAnswer && !hideByNewMode;
     const retryBanner = q.isRetry
       ? `<div style="padding:10px 14px;border-radius:14px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.4);font-size:13.5px;font-weight:700;color:var(--ac-gold-deep);margin-bottom:14px;">Ôn lại câu vừa nhầm — hoàn thành đúng để ghi nhớ chắc chắn.</div>`
       : '';
@@ -1071,7 +1124,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           ${effectiveShowPy && q.pinyin ? `<div class="pinyin" style="font-size:16.5px;margin-bottom:4px;">${colorizeTonePinyin(q.pinyin)}</div>` : ''}
           <div class="hanzi" style="font-size:32px;margin-bottom:8px;">${escapeHtml(formatHanziForDisplay(q.hanzi ?? ''))}</div>
           <div style="font-size:15px;color:var(--ac-muted);font-weight:600;">Nghĩa: ${escapeHtml(q.sentenceVi ?? '')}</div>
-          ${q.audio ? `<button type="button" class="btn btn-sm btn-listen" data-duo-play="1" style="margin-top:10px;">${UI_SVG.speaker} Nghe câu mẫu</button>` : ''}
+          ${q.audio || q.sentenceHanzi ? `<button type="button" class="btn btn-sm btn-listen" data-duo-play="1" style="margin-top:10px;">${UI_SVG.speaker} Nghe câu mẫu</button>` : ''}
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;">
           ${(q.options ?? [])
@@ -1135,14 +1188,18 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           <button type="button" class="btn btn-soft" data-duo-play="0.72">${UI_SVG.slow} Đọc chậm</button>
           ${
             hasAsr
-              ? `<button type="button" class="btn btn-comm" data-duo-asr ${isListeningAsr || feedback ? 'disabled' : ''}>
-                  ${UI_SVG.mic} ${isListeningAsr ? 'Đang nghe & chấm điểm...' : 'Nói để chấm điểm'}
-                </button>`
+              ? isListeningAsr
+                ? `<button type="button" class="btn btn-write" data-duo-asr-stop>
+                    ${UI_SVG.mic} Đang nghe… (Bấm để dừng)
+                  </button>`
+                : `<button type="button" class="btn btn-comm" data-duo-asr ${feedback || isRecording ? 'disabled' : ''}>
+                    ${UI_SVG.mic} ${lastSpeechScore ? 'Nói lại để chấm điểm' : 'Nói để chấm điểm'}
+                  </button>`
               : ''
           }
           ${
             canRec
-              ? `<button type="button" class="btn ${isRecording ? 'btn-write' : 'btn-soft'}" data-duo-rec>
+              ? `<button type="button" class="btn ${isRecording ? 'btn-write' : 'btn-soft'}" data-duo-rec ${isListeningAsr || feedback ? 'disabled' : ''}>
                   ${UI_SVG.mic} ${isRecording ? 'Dừng thu WAV' : recordedUrl ? 'Thu lại WAV' : 'Thu âm tự nghe'}
                 </button>`
               : ''
@@ -1154,7 +1211,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         ${
           !feedback
             ? `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1.5px solid var(--ac-border);">
-                ${!hasAsr && recordedUrl ? `<button type="button" class="btn btn-comm" data-duo-speak-done>Xác nhận đã thu âm luyện nói</button>` : ''}
+                ${(!hasAsr || asrFailedOnce) && recordedUrl ? `<button type="button" class="btn btn-comm" data-duo-speak-done>Xác nhận đã thu âm luyện nói</button>` : ''}
                 <button type="button" class="btn btn-soft" data-duo-speak-skip>Hiện không nói được (tắt bài nói 1 giờ)</button>
               </div>`
             : ''
@@ -1227,11 +1284,13 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             ${
-              !isLegendary
+              !isLegendary && !isPlacement
                 ? `<button type="button" class="btn btn-sm ${showPinyin ? 'btn-comm' : 'btn-soft'}" data-duo-toggle-py>
                     Pinyin: ${showPinyin ? 'Bật' : 'Tắt'}
                   </button>`
-                : `<span class="yw-room-pill is-legendary">Ẩn Pinyin · Huyền Thoại</span>`
+                : isPlacement
+                  ? `<span class="yw-room-pill is-sky">Xếp cấp · Chấm chuẩn</span>`
+                  : `<span class="yw-room-pill is-legendary">Ẩn Pinyin · Huyền Thoại</span>`
             }
           </div>
         </div>
@@ -1530,69 +1589,108 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     });
 
     // ASR + WAV Speaking
+    shell.body.querySelector('[data-duo-asr-stop]')?.addEventListener('click', () => {
+      stopAllMicCapture();
+      speakStatusIsErr = false;
+      speakStatus = 'Đã dừng lắng nghe — bấm "Nói để chấm điểm" khi bạn sẵn sàng đọc lại.';
+      render();
+    });
+
     shell.body.querySelector('[data-duo-asr]')?.addEventListener('click', async () => {
       if (isListeningAsr || feedback) return;
+      stopAllMicCapture();
       audioService.stop();
       stopRecordedPlayback();
+      const myToken = questionToken;
       isListeningAsr = true;
       speakStatusIsErr = false;
-      speakStatus = 'Đang lắng nghe câu tiếng Trung của bạn… hãy đọc rõ ràng nhé.';
+      speakStatus = 'Đang mở micro… hãy đọc rõ ràng câu tiếng Trung nhé.';
       render();
+      // Chờ 180ms để loa tắt hẳn tiếng mẫu, tránh micro thu nhầm giọng máy rồi chấm sai/nhảy sớm
+      await new Promise((r) => window.setTimeout(r, 180));
+      if (myToken !== questionToken || feedback || !isListeningAsr) return;
+      const controller = new AbortController();
+      activeAsrAbort = controller;
       try {
-        const res = await recognizeOnce({ target: q.hanzi, lang: 'zh-CN', timeoutMs: 12000 });
+        const res = await recognizeOnce({ target: q.hanzi, lang: 'zh-CN', timeoutMs: 12000, signal: controller.signal });
+        if (activeAsrAbort === controller) activeAsrAbort = null;
+        if (myToken !== questionToken || queue[qIdx]?.id !== q.id || feedback) return;
         isListeningAsr = false;
         lastHeardText = res.transcript;
         const sc = scorePronunciation(q.hanzi ?? '', res.transcript);
         lastSpeechScore = sc;
         if (sc.scorePct >= 75) {
           speakStatusIsErr = false;
-          speakStatus = `Phát âm chuẩn (${sc.scorePct}%)!`;
+          speakStatus = `Phát âm chuẩn (${sc.scorePct}%)! Bấm "Tiếp tục" bên dưới để sang câu tiếp theo.`;
           finishQuestion(true, q, `Phát âm đạt ${sc.scorePct}% (${sc.correctCount}/${sc.targetChars.length} chữ chuẩn)!`);
         } else {
           speakStatusIsErr = true;
-          speakStatus = `Chưa đạt (${sc.scorePct}% / cần ≥75%) — nghe mẫu rồi bấm "Nói để chấm điểm" đọc lại rõ các chữ màu đỏ nhé.`;
+          speakStatus = `Chưa đạt (${sc.scorePct}% / cần ≥75%) — nghe mẫu rồi bấm "Nói lại để chấm điểm" đọc rõ các chữ màu đỏ nhé.`;
           render();
         }
       } catch (err) {
+        if (activeAsrAbort === controller) activeAsrAbort = null;
+        if (myToken !== questionToken || queue[qIdx]?.id !== q.id) return;
         isListeningAsr = false;
         const kind = err instanceof RecognizeError ? err.kind : 'unknown';
-        if (kind === 'not-allowed') {
-          snoozeSpeakingExercises(60);
+        if (kind === 'aborted') {
+          render();
+          return;
         }
+        asrFailedOnce = true;
         speakStatusIsErr = true;
-        speakStatus = `${recognizeErrorMessage(kind)} Bạn có thể thử nói lại hoặc bấm "Hiện không nói được (tắt bài nói 1 giờ)".`;
+        speakStatus = `${recognizeErrorMessage(kind)} Bạn có thể thử nói lại, dùng "Thu âm tự nghe" để tự đối chiếu, hoặc bấm tắt bài nói 1 giờ.`;
         render();
       }
     });
 
     shell.body.querySelector('[data-duo-rec]')?.addEventListener('click', async () => {
+      if (feedback) return;
+      const myToken = questionToken;
       if (isRecording) {
         try {
           const url = await recorder.stop();
           isRecording = false;
+          if (myToken !== questionToken || queue[qIdx]?.id !== q.id) {
+            if (url) revokeRecordedAudio(url);
+            return;
+          }
           if (url) {
             if (recordedUrl) revokeRecordedAudio(recordedUrl);
             recordedUrl = url;
-            speakStatus = 'Đã thu xong — bấm "Nghe lại giọng mình" để đối chiếu với giọng mẫu.';
+            speakStatusIsErr = false;
+            speakStatus =
+              !hasAsr || asrFailedOnce
+                ? 'Đã thu xong — bấm "Nghe lại giọng mình" để tự kiểm tra, sau đó bấm "Xác nhận đã thu âm luyện nói".'
+                : 'Đã thu xong — bấm "Nghe lại giọng mình" để đối chiếu, rồi bấm "Nói để chấm điểm" để máy chấm điểm từng chữ.';
           } else {
-            speakStatus = 'Chưa thu được tiếng — bạn thử đọc rõ hơn rồi bấm dừng.';
+            speakStatusIsErr = true;
+            speakStatus = recorder.getLastErrorMessage();
           }
         } catch {
           isRecording = false;
+          speakStatusIsErr = true;
           speakStatus = 'Không lưu được bản thu — bạn thử bấm thu lại.';
         }
         render();
         return;
       }
+      stopAllMicCapture();
       audioService.stop();
       stopRecordedPlayback();
       const okStart = await recorder.start();
+      if (myToken !== questionToken || queue[qIdx]?.id !== q.id) {
+        if (okStart) void recorder.stop().catch(() => null);
+        return;
+      }
       if (okStart) {
         isRecording = true;
-        speakStatus = 'Đang thu âm… đọc to câu mẫu rồi bấm Dừng.';
+        speakStatusIsErr = false;
+        speakStatus = 'Đang thu âm… đọc to câu mẫu rồi bấm "Dừng thu WAV".';
       } else {
         isRecording = false;
-        speakStatus = 'Chưa mở được micro — bạn có thể bấm bỏ qua phần nói.';
+        speakStatusIsErr = true;
+        speakStatus = recorder.getLastErrorMessage();
       }
       render();
     });
@@ -1629,7 +1727,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     }
     const tag = document.activeElement?.tagName;
     const typingInField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
-    if (!typingInField && !isLegendary && (e.key === 'p' || e.key === 'P')) {
+    if (!typingInField && !isLegendary && !isPlacement && (e.key === 'p' || e.key === 'P')) {
       showPinyin = !showPinyin;
       userPinnedPinyin = showPinyin;
       render();
@@ -1677,12 +1775,13 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   }
 
   return () => {
+    questionToken += 1;
+    stopAllMicCapture();
     destroyWriter();
     document.removeEventListener('keydown', onKey);
     document.querySelector('.feedback-bar')?.remove();
     audioService.stop();
     stopRecordedPlayback();
-    if (isRecording) void recorder.stop();
     if (recordedUrl) {
       revokeRecordedAudio(recordedUrl);
       recordedUrl = null;

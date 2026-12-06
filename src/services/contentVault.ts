@@ -65,7 +65,7 @@ export function checkVaultFetchAllowed(nowMs = Date.now()): boolean {
   return true;
 }
 
-const CONTENT_VAULT_VER = '20261206-v9';
+const CONTENT_VAULT_VER = '20261206-v10';
 
 /**
  * Tải nội dung an toàn: ưu tiên file nhị phân `.ybc` ở production, rơi về `.json` ở dev/test.

@@ -47,7 +47,7 @@
         "id":  "en-s3-u9-3",
         "unitId":  9,
         "text":  "application",
-        "phonetic":  "/ˌæplɪˈkeɪʃn/",
+        "phonetic":  "/ˌæplɪˈkeɪʃən/",
         "pos":  "n",
         "meaningVi":  "đơn ứng tuyển",
         "example":  {
@@ -311,7 +311,7 @@
         "id":  "en-s3-u9-15",
         "unitId":  9,
         "text":  "presentation",
-        "phonetic":  "/ˌpreznˈteɪʃn/",
+        "phonetic":  "/ˌpreznˈteɪʃən/",
         "pos":  "n",
         "meaningVi":  "bài thuyết trình",
         "example":  {
@@ -509,7 +509,7 @@
         "id":  "en-s3-u9-26",
         "unitId":  9,
         "text":  "vacation",
-        "phonetic":  "/veɪˈkeɪʃn/",
+        "phonetic":  "/veɪˈkeɪʃən/",
         "pos":  "n",
         "meaningVi":  "kỳ nghỉ phép",
         "example":  {
@@ -839,7 +839,7 @@
         "id":  "en-s3-u9-47",
         "unitId":  9,
         "text":  "flexible",
-        "phonetic":  "/ˈfleksəbl/",
+        "phonetic":  "/ˈfleksəbəl/",
         "pos":  "adj",
         "meaningVi":  "linh hoạt",
         "example":  {
@@ -1345,7 +1345,7 @@
         "id":  "en-s3-u10-15",
         "unitId":  10,
         "text":  "verification",
-        "phonetic":  "/ˌverɪfɪˈkeɪʃn/",
+        "phonetic":  "/ˌverɪfɪˈkeɪʃən/",
         "pos":  "n",
         "meaningVi":  "xác minh tài khoản",
         "example":  {
@@ -1367,7 +1367,7 @@
         "id":  "en-s3-u10-16",
         "unitId":  10,
         "text":  "notification",
-        "phonetic":  "/ˌnoʊtɪfɪˈkeɪʃn/",
+        "phonetic":  "/ˌnoʊtɪfɪˈkeɪʃən/",
         "pos":  "n",
         "meaningVi":  "thông báo",
         "example":  {
@@ -1917,7 +1917,7 @@
         "id":  "en-s3-u10-41",
         "unitId":  10,
         "text":  "artificial intelligence",
-        "phonetic":  "/ˌɑːrtɪˈfɪʃl ɪnˈtelɪdʒəns/",
+        "phonetic":  "/ˌɑːrtɪˈfɪʃəl ɪnˈtelɪdʒəns/",
         "pos":  "n",
         "meaningVi":  "trí tuệ nhân tạo",
         "example":  {
@@ -1939,7 +1939,7 @@
         "id":  "en-s3-u10-42",
         "unitId":  10,
         "text":  "automation",
-        "phonetic":  "/ˌɔːtəˈmeɪʃn/",
+        "phonetic":  "/ˌɔːtəˈmeɪʃən/",
         "pos":  "n",
         "meaningVi":  "tự động hóa",
         "example":  {
@@ -1961,7 +1961,7 @@
         "id":  "en-s3-u10-43",
         "unitId":  10,
         "text":  "digital",
-        "phonetic":  "/ˈdɪdʒɪtl/",
+        "phonetic":  "/ˈdɪdʒɪtəl/",
         "pos":  "adj",
         "meaningVi":  "kỹ thuật số",
         "example":  {
@@ -2049,7 +2049,7 @@
         "id":  "en-s3-u10-47",
         "unitId":  10,
         "text":  "portable",
-        "phonetic":  "/ˈpɔːrtəbl/",
+        "phonetic":  "/ˈpɔːrtəbəl/",
         "pos":  "adj",
         "meaningVi":  "gọn nhẹ di động",
         "example":  {
@@ -2379,7 +2379,7 @@
         "id":  "en-s3-u11-4",
         "unitId":  11,
         "text":  "discussion",
-        "phonetic":  "/dɪˈskʌʃn/",
+        "phonetic":  "/dɪˈskʌʃən/",
         "pos":  "n",
         "meaningVi":  "thảo luận",
         "example":  {
@@ -2401,7 +2401,7 @@
         "id":  "en-s3-u11-5",
         "unitId":  11,
         "text":  "conclusion",
-        "phonetic":  "/kənˈkluːʒn/",
+        "phonetic":  "/kənˈkluːʒən/",
         "pos":  "n",
         "meaningVi":  "kết luận",
         "example":  {
@@ -2445,7 +2445,7 @@
         "id":  "en-s3-u11-7",
         "unitId":  11,
         "text":  "example",
-        "phonetic":  "/ɪɡˈzæmpl/",
+        "phonetic":  "/ɪɡˈzæmpəl/",
         "pos":  "n",
         "meaningVi":  "ví dụ minh họa",
         "example":  {
@@ -2467,7 +2467,7 @@
         "id":  "en-s3-u11-8",
         "unitId":  11,
         "text":  "comparison",
-        "phonetic":  "/kəmˈpærɪsn/",
+        "phonetic":  "/kəmˈpærɪsən/",
         "pos":  "n",
         "meaningVi":  "sự so sánh",
         "example":  {
@@ -2577,7 +2577,7 @@
         "id":  "en-s3-u11-14",
         "unitId":  11,
         "text":  "solution",
-        "phonetic":  "/səˈluːʃn/",
+        "phonetic":  "/səˈluːʃən/",
         "pos":  "n",
         "meaningVi":  "giải pháp",
         "example":  {
@@ -2665,7 +2665,7 @@
         "id":  "en-s3-u11-20",
         "unitId":  11,
         "text":  "decision",
-        "phonetic":  "/dɪˈsɪʒn/",
+        "phonetic":  "/dɪˈsɪʒən/",
         "pos":  "n",
         "meaningVi":  "quyết định",
         "example":  {
@@ -2951,7 +2951,7 @@
         "id":  "en-s3-u11-33",
         "unitId":  11,
         "text":  "mention",
-        "phonetic":  "/ˈmenʃn/",
+        "phonetic":  "/ˈmenʃən/",
         "pos":  "v",
         "meaningVi":  "nhắc tới",
         "example":  {
@@ -3303,7 +3303,7 @@
         "id":  "en-s3-u11-49",
         "unitId":  11,
         "text":  "reasonable",
-        "phonetic":  "/ˈriːznəbl/",
+        "phonetic":  "/ˈriːznəbəl/",
         "pos":  "adj",
         "meaningVi":  "hợp lý",
         "example":  {
@@ -3325,7 +3325,7 @@
         "id":  "en-s3-u11-50",
         "unitId":  11,
         "text":  "logical",
-        "phonetic":  "/ˈlɑːdʒɪkl/",
+        "phonetic":  "/ˈlɑːdʒɪkəl/",
         "pos":  "adj",
         "meaningVi":  "có lý lẽ chặt chẽ",
         "example":  {
@@ -3413,7 +3413,7 @@
         "id":  "en-s3-u11-54",
         "unitId":  11,
         "text":  "meaningful",
-        "phonetic":  "/ˈmiːnɪŋfl/",
+        "phonetic":  "/ˈmiːnɪŋfəl/",
         "pos":  "adj",
         "meaningVi":  "giàu ý nghĩa",
         "example":  {
@@ -3435,7 +3435,7 @@
         "id":  "en-s3-u11-55",
         "unitId":  11,
         "text":  "valuable",
-        "phonetic":  "/ˈvæljuəbl/",
+        "phonetic":  "/ˈvæljuəbəl/",
         "pos":  "adj",
         "meaningVi":  "quý giá",
         "example":  {
@@ -3611,7 +3611,7 @@
         "id":  "en-s3-u12-6",
         "unitId":  12,
         "text":  "temple",
-        "phonetic":  "/ˈtempl/",
+        "phonetic":  "/ˈtempəl/",
         "pos":  "n",
         "meaningVi":  "ngôi đền / chùa",
         "example":  {
@@ -4051,7 +4051,7 @@
         "id":  "en-s3-u12-33",
         "unitId":  12,
         "text":  "symbol",
-        "phonetic":  "/ˈsɪmbl/",
+        "phonetic":  "/ˈsɪmbəl/",
         "pos":  "n",
         "meaningVi":  "biểu tượng",
         "example":  {
@@ -4381,7 +4381,7 @@
         "id":  "en-s3-u12-55",
         "unitId":  12,
         "text":  "education",
-        "phonetic":  "/ˌedʒuˈkeɪʃn/",
+        "phonetic":  "/ˌedʒuˈkeɪʃən/",
         "pos":  "n",
         "meaningVi":  "giáo dục",
         "example":  {
@@ -4447,7 +4447,7 @@
         "id":  "en-s3-u12-58",
         "unitId":  12,
         "text":  "graduation",
-        "phonetic":  "/ˌɡrædʒuˈeɪʃn/",
+        "phonetic":  "/ˌɡrædʒuˈeɪʃən/",
         "pos":  "n",
         "meaningVi":  "lễ tốt nghiệp",
         "example":  {
@@ -4821,7 +4821,7 @@
         "id":  "en-s3-u9-b15",
         "unitId":  9,
         "text":  "tactful",
-        "phonetic":  "/ˈtæktfl/",
+        "phonetic":  "/ˈtæktfəl/",
         "pos":  "adj",
         "meaningVi":  "tinh tế khéo ứng xử",
         "example":  {
@@ -4887,7 +4887,7 @@
         "id":  "en-s3-u10-b18",
         "unitId":  10,
         "text":  "ambition",
-        "phonetic":  "/æmˈbɪʃn/",
+        "phonetic":  "/æmˈbɪʃən/",
         "pos":  "n",
         "meaningVi":  "hoài bão khát vọng",
         "example":  {
@@ -4909,7 +4909,7 @@
         "id":  "en-s3-u10-b19",
         "unitId":  10,
         "text":  "aspiration",
-        "phonetic":  "/ˌæspəˈreɪʃn/",
+        "phonetic":  "/ˌæspəˈreɪʃən/",
         "pos":  "n",
         "meaningVi":  "ước vọng vươn lên",
         "example":  {
@@ -4997,7 +4997,7 @@
         "id":  "en-s3-u10-b23",
         "unitId":  10,
         "text":  "determination",
-        "phonetic":  "/dɪˌtɜːrmɪˈneɪʃn/",
+        "phonetic":  "/dɪˌtɜːrmɪˈneɪʃən/",
         "pos":  "n",
         "meaningVi":  "sự quyết tâm bền bỉ",
         "example":  {
@@ -5107,7 +5107,7 @@
         "id":  "en-s3-u10-b28",
         "unitId":  10,
         "text":  "reflection",
-        "phonetic":  "/rɪˈflekʃn/",
+        "phonetic":  "/rɪˈflekʃən/",
         "pos":  "n",
         "meaningVi":  "sự nhìn lại chiêm nghiệm",
         "example":  {
@@ -5283,7 +5283,7 @@
         "id":  "en-s3-u10-b36",
         "unitId":  10,
         "text":  "horizon-broadening",
-        "phonetic":  "/həˈraɪzn ˈbrɔːdnɪŋ/",
+        "phonetic":  "/həˈraɪzən ˈbrɔːdnɪŋ/",
         "pos":  "adj",
         "meaningVi":  "mở mang tầm mắt",
         "example":  {
@@ -5393,7 +5393,7 @@
         "id":  "en-s3-u11-b41",
         "unitId":  11,
         "text":  "hydration",
-        "phonetic":  "/haɪˈdreɪʃn/",
+        "phonetic":  "/haɪˈdreɪʃən/",
         "pos":  "n",
         "meaningVi":  "cung cấp đủ nước",
         "example":  {
@@ -5459,7 +5459,7 @@
         "id":  "en-s3-u11-b44",
         "unitId":  11,
         "text":  "prevention",
-        "phonetic":  "/prɪˈvenʃn/",
+        "phonetic":  "/prɪˈvenʃən/",
         "pos":  "n",
         "meaningVi":  "phòng bệnh hơn chữa bệnh",
         "example":  {
@@ -5723,7 +5723,7 @@
         "id":  "en-s3-u12-b56",
         "unitId":  12,
         "text":  "deliverable",
-        "phonetic":  "/dɪˈlɪvərəbl/",
+        "phonetic":  "/dɪˈlɪvərəbəl/",
         "pos":  "n",
         "meaningVi":  "hạng mục bàn giao",
         "example":  {
@@ -5833,7 +5833,7 @@
         "id":  "en-s3-u12-b61",
         "unitId":  12,
         "text":  "promotion",
-        "phonetic":  "/prəˈmoʊʃn/",
+        "phonetic":  "/prəˈmoʊʃən/",
         "pos":  "n",
         "meaningVi":  "thăng chức / khuyến mãi",
         "example":  {
@@ -5855,7 +5855,7 @@
         "id":  "en-s3-u12-b62",
         "unitId":  12,
         "text":  "delegation",
-        "phonetic":  "/ˌdelɪˈɡeɪʃn/",
+        "phonetic":  "/ˌdelɪˈɡeɪʃən/",
         "pos":  "n",
         "meaningVi":  "phân quyền giao việc",
         "example":  {
@@ -6031,7 +6031,7 @@
         "id":  "en-s3-u12-b70",
         "unitId":  12,
         "text":  "scalable",
-        "phonetic":  "/ˈskeɪləbl/",
+        "phonetic":  "/ˈskeɪləbəl/",
         "pos":  "adj",
         "meaningVi":  "có khả năng mở rộng tốt",
         "example":  {
@@ -6141,7 +6141,7 @@
         "id":  "en-s3-u9-t1",
         "unitId":  9,
         "text":  "mediation",
-        "phonetic":  "/ˌmiːdiˈeɪʃn/",
+        "phonetic":  "/ˌmiːdiˈeɪʃən/",
         "pos":  "n",
         "meaningVi":  "sự hòa giải trung gian",
         "example":  {
@@ -6383,7 +6383,7 @@
         "id":  "en-s3-u9-t12",
         "unitId":  9,
         "text":  "amicable",
-        "phonetic":  "/ˈæmɪkəbl/",
+        "phonetic":  "/ˈæmɪkəbəl/",
         "pos":  "adj",
         "meaningVi":  "hòa nhã thiện chí",
         "example":  {
@@ -6603,7 +6603,7 @@
         "id":  "en-s3-u10-t22",
         "unitId":  10,
         "text":  "vocation",
-        "phonetic":  "/voʊˈkeɪʃn/",
+        "phonetic":  "/voʊˈkeɪʃən/",
         "pos":  "n",
         "meaningVi":  "thiên chức nghề nghiệp",
         "example":  {
@@ -6779,7 +6779,7 @@
         "id":  "en-s3-u10-t30",
         "unitId":  10,
         "text":  "rekindle",
-        "phonetic":  "/ˌriːˈkɪndl/",
+        "phonetic":  "/ˌriːˈkɪndəl/",
         "pos":  "v",
         "meaningVi":  "thắp sáng lại ngọn lửa",
         "example":  {
@@ -7153,7 +7153,7 @@
         "id":  "en-s3-u11-t47",
         "unitId":  11,
         "text":  "dehydration",
-        "phonetic":  "/ˌdiːhaɪˈdreɪʃn/",
+        "phonetic":  "/ˌdiːhaɪˈdreɪʃən/",
         "pos":  "n",
         "meaningVi":  "tình trạng mất nước",
         "example":  {

@@ -114,11 +114,19 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
 
   const completedSet = new Set(progress.completedLessons);
   const duoDoneSet = new Set(getDuoCompletedUnitIds());
+  const lv = settings.startingLevel ?? 1;
+  const preferredStageFromLevel = lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
   const allTopicsInit = curriculum.stages.flatMap((s) => s.topics);
   const firstUnfinishedTopic =
+    allTopicsInit.find(
+      (t) => t.stage >= preferredStageFromLevel && (!duoDoneSet.has(t.id) || t.lessonIds.some((id) => !completedSet.has(id))),
+    ) ??
     allTopicsInit.find((t) => !duoDoneSet.has(t.id) || t.lessonIds.some((id) => !completedSet.has(id))) ??
     allTopicsInit[0];
-  activeStageId = firstUnfinishedTopic?.stage ?? 1;
+  activeStageId =
+    duoDoneSet.size === 0 && completedSet.size === 0
+      ? preferredStageFromLevel
+      : (firstUnfinishedTopic?.stage ?? preferredStageFromLevel);
 
   await ensureStageData(activeStageId);
 

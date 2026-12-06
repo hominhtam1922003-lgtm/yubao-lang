@@ -242,12 +242,15 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   let correctCount = 0;
   let attemptCount = 0;
   let earnedXp = 0;
-  let showHints =
-    !isLegendary &&
-    (unit.stage === 1 && (settings.startingLevel ?? 1) <= 2
-      ? true
-      : !brainPlan.hideHintsByDefault && (lang === 'en' ? true : getJapaneseFuriganaEnabled()));
-  let userPinnedHints: boolean | null = unit.stage === 1 && !isLegendary && (settings.startingLevel ?? 1) <= 2 ? true : null;
+  const isPlacement = opts.mode === 'placement';
+  let showHints = isPlacement
+    ? true
+    : !isLegendary &&
+      (unit.stage === 1 && (settings.startingLevel ?? 1) <= 2
+        ? true
+        : !brainPlan.hideHintsByDefault && (lang === 'en' ? true : getJapaneseFuriganaEnabled()));
+  let userPinnedHints: boolean | null =
+    opts.mode === 'unit' && unit.stage === 1 && !isLegendary && (settings.startingLevel ?? 1) <= 2 ? true : null;
   let qStartedAt = Date.now();
   let showGrammarIntro = opts.mode === 'unit' && (stepIndex === 1 || introWords.length > 0);
   let peekWord: { text: string; sub: string; vi: string } | null = null;
@@ -280,9 +283,28 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   const hasAsr = Boolean(getSpeechRecognitionCtor());
   let isRecording = false;
   let isListeningAsr = false;
+  let asrFailedOnce = false;
+  let activeAsrAbort: AbortController | null = null;
+  let questionToken = 0;
   let recordedUrl: string | null = null;
   let speakStatus = '';
   let speakStatusIsErr = false;
+
+  const stopAllMicCapture = () => {
+    if (activeAsrAbort) {
+      try {
+        activeAsrAbort.abort();
+      } catch {
+        // ignore
+      }
+      activeAsrAbort = null;
+    }
+    isListeningAsr = false;
+    if (isRecording) {
+      isRecording = false;
+      void recorder.stop().catch(() => null);
+    }
+  };
 
   const renderPeekableTarget = (sentence: string, fontSizePx = 24): string => {
     const tokens = splitLangTargetTiles(lang, sentence, allWords);
@@ -313,6 +335,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   };
 
   const initQ = (q: LangQuestion) => {
+    questionToken += 1;
+    stopAllMicCapture();
     feedback = null;
     peekWord = null;
     mpSelL = null;
@@ -323,6 +347,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     wbPool = (q.bankTiles ?? []).map((text, idx) => ({ idx, text }));
     useKeyboard = false;
     typedAnswer = '';
+    asrFailedOnce = false;
     speakStatus = '';
     speakStatusIsErr = false;
     pronReport = null;
@@ -401,6 +426,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   };
 
   const goNext = () => {
+    questionToken += 1;
+    stopAllMicCapture();
     document.querySelector('.feedback-bar')?.remove();
     stopLangSpeech();
     stopRecordedPlayback();
@@ -866,16 +893,22 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
           <button type="button" class="btn btn-listen" data-ls-play="1">Nghe mẫu</button>
           <button type="button" class="btn btn-soft" data-ls-play="0.72">Đọc chậm</button>
-          ${hasAsr ? `<button type="button" class="btn btn-comm" data-ls-asr ${isListeningAsr || feedback ? 'disabled' : ''}>${isListeningAsr ? 'Đang nghe...' : 'Nói để chấm điểm'}</button>` : ''}
-          ${recorder.supported ? `<button type="button" class="btn btn-soft" data-ls-rec>${isRecording ? 'Dừng thu WAV' : 'Thu âm tự nghe'}</button>` : ''}
+          ${
+            hasAsr
+              ? isListeningAsr
+                ? `<button type="button" class="btn btn-write" data-ls-asr-stop>Đang nghe… (Bấm để dừng)</button>`
+                : `<button type="button" class="btn btn-comm" data-ls-asr ${feedback || isRecording ? 'disabled' : ''}>${pronReport ? 'Nói lại để chấm điểm' : 'Nói để chấm điểm'}</button>`
+              : ''
+          }
+          ${recorder.supported ? `<button type="button" class="btn ${isRecording ? 'btn-write' : 'btn-soft'}" data-ls-rec ${isListeningAsr || feedback ? 'disabled' : ''}>${isRecording ? 'Dừng thu WAV' : recordedUrl ? 'Thu lại WAV' : 'Thu âm tự nghe'}</button>` : ''}
           ${recordedUrl ? `<button type="button" class="btn btn-soft" data-ls-playrec>Nghe lại giọng mình</button>` : ''}
         </div>
         ${speakStatus ? `<div style="padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:700;background:${speakStatusIsErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};color:${speakStatusIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};margin-bottom:10px;">${escapeHtml(speakStatus)}</div>` : ''}
         ${pronReport ? renderPronunciationReportHtml(pronReport, lang) : ''}
         ${
           !feedback
-            ? `<div style="display:flex;gap:10px;padding-top:12px;border-top:1.5px solid var(--ac-border);">
-                ${!hasAsr && recordedUrl ? `<button type="button" class="btn btn-comm" data-ls-spdone>Xác nhận đã thu âm luyện nói</button>` : ''}
+            ? `<div style="display:flex;gap:10px;padding-top:12px;border-top:1.5px solid var(--ac-border);flex-wrap:wrap;">
+                ${(!hasAsr || asrFailedOnce) && recordedUrl ? `<button type="button" class="btn btn-comm" data-ls-spdone>Xác nhận đã thu âm luyện nói</button>` : ''}
                 <button type="button" class="btn btn-soft" data-ls-spskip>Hiện không nói được (tắt bài nói 1 giờ)</button>
               </div>`
             : ''
@@ -892,11 +925,13 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             ${isHardBirdbrain ? `<span class="yw-room-pill is-legendary">Thử thách nâng cao ×2 XP</span>` : ''}
           </div>
           ${
-            !isLegendary
+            !isLegendary && !isPlacement
               ? `<button type="button" class="btn btn-sm ${showHints ? 'btn-comm' : 'btn-soft'}" data-ls-hints>
                   ${lang === 'en' ? 'IPA' : 'Furigana'}: ${showHints ? 'Bật' : 'Tắt'}
                 </button>`
-              : `<span class="yw-room-pill is-legendary">Huyền Thoại</span>`
+              : isPlacement
+                ? `<span class="yw-room-pill is-sky">Xếp cấp · Chấm chuẩn</span>`
+                : `<span class="yw-room-pill is-legendary">Huyền Thoại</span>`
           }
         </div>
         <div style="margin-bottom:10px;"><span class="yw-room-pill ${isLegendary ? 'is-legendary' : ''}">${escapeHtml(q.badge)}</span></div>
@@ -1088,19 +1123,36 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       }
     });
 
+    shell.body.querySelector('[data-ls-asr-stop]')?.addEventListener('click', () => {
+      stopAllMicCapture();
+      speakStatusIsErr = false;
+      speakStatus = 'Đã dừng lắng nghe — bấm "Nói để chấm điểm" khi bạn sẵn sàng đọc lại.';
+      render();
+    });
+
     shell.body.querySelector('[data-ls-asr]')?.addEventListener('click', async () => {
       if (isListeningAsr || feedback) return;
+      stopAllMicCapture();
       stopLangSpeech();
+      stopRecordedPlayback();
+      const myToken = questionToken;
       isListeningAsr = true;
       speakStatusIsErr = false;
-      speakStatus = 'Đang lắng nghe giọng đọc của bạn…';
+      speakStatus = 'Đang mở micro… hãy đọc rõ ràng nhé.';
       render();
+      await new Promise((r) => window.setTimeout(r, 180));
+      if (myToken !== questionToken || feedback || !isListeningAsr) return;
+      const controller = new AbortController();
+      activeAsrAbort = controller;
       try {
         const res = await recognizeOnce({
           target: q.targetText,
           lang: lang === 'en' ? getEnglishAccent() : 'ja-JP',
           timeoutMs: 11000,
+          signal: controller.signal,
         });
+        if (activeAsrAbort === controller) activeAsrAbort = null;
+        if (myToken !== questionToken || queue[qIdx]?.id !== q.id || feedback) return;
         isListeningAsr = false;
         const primaryReport = evaluatePronunciation(lang, q.targetText ?? '', res.transcript);
         const readingReport =
@@ -1111,44 +1163,67 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         const g = gradeLangTargetAnswer(lang, res.transcript, q.targetText ?? '', q.reading, q.phonetic);
         if (g.ok || pronReport.scorePct >= 75) {
           speakStatusIsErr = false;
-          speakStatus = `Máy nhận diện: “${res.transcript}” (Khớp ${pronReport.scorePct}%)`;
+          speakStatus = `Máy nhận diện: “${res.transcript}” (Khớp ${pronReport.scorePct}%) — bấm "Tiếp tục" bên dưới.`;
           finishQ(true, q, `Phát âm tốt (${pronReport.scorePct}%)! Máy nhận diện: "${res.transcript}".`);
         } else {
           speakStatusIsErr = true;
-          speakStatus = `Chưa đạt (${pronReport.scorePct}% / cần ≥75%) — máy nghe được “${res.transcript}”. Hãy nghe mẫu và đọc lại các từ báo đỏ bên dưới.`;
+          speakStatus = `Chưa đạt (${pronReport.scorePct}% / cần ≥75%) — máy nghe được “${res.transcript}”. Hãy nghe mẫu và bấm "Nói lại để chấm điểm".`;
           render();
         }
       } catch (err) {
+        if (activeAsrAbort === controller) activeAsrAbort = null;
+        if (myToken !== questionToken || queue[qIdx]?.id !== q.id) return;
         isListeningAsr = false;
         const kind = err instanceof RecognizeError ? err.kind : 'unknown';
-        if (kind === 'not-allowed') {
-          snoozeSpeakingExercises(60);
+        if (kind === 'aborted') {
+          render();
+          return;
         }
+        asrFailedOnce = true;
         speakStatusIsErr = true;
         speakStatus =
           err instanceof RecognizeError
-            ? `${recognizeErrorMessage(err.kind)} Bạn hãy thử lại hoặc bấm "Hiện không nói được (tắt bài nói 1 giờ)".`
-            : 'Chưa nhận diện được giọng — hãy nói to rõ hơn hoặc bấm tắt bài nói 1 giờ.';
+            ? `${recognizeErrorMessage(err.kind)} Bạn hãy thử lại, dùng "Thu âm tự nghe", hoặc bấm tắt bài nói 1 giờ.`
+            : 'Chưa nhận diện được giọng — hãy nói to rõ hơn hoặc dùng "Thu âm tự nghe".';
         render();
       }
     });
     shell.body.querySelector('[data-ls-rec]')?.addEventListener('click', async () => {
+      if (feedback) return;
+      const myToken = questionToken;
       if (isRecording) {
         const url = await recorder.stop().catch(() => null);
         isRecording = false;
+        if (myToken !== questionToken || queue[qIdx]?.id !== q.id) {
+          if (url) revokeRecordedAudio(url);
+          return;
+        }
         if (url) {
           if (recordedUrl) revokeRecordedAudio(recordedUrl);
           recordedUrl = url;
-          speakStatus = 'Đã thu xong — bấm "Nghe lại giọng mình" để so với giọng mẫu.';
+          speakStatusIsErr = false;
+          speakStatus =
+            !hasAsr || asrFailedOnce
+              ? 'Đã thu xong — bấm "Nghe lại giọng mình" để tự kiểm tra, rồi bấm "Xác nhận đã thu âm luyện nói".'
+              : 'Đã thu xong — bấm "Nghe lại giọng mình" để đối chiếu, rồi bấm "Nói để chấm điểm" để chấm tự động.';
         } else {
+          speakStatusIsErr = true;
           speakStatus = recorder.getLastErrorMessage();
         }
         render();
         return;
       }
+      stopAllMicCapture();
+      stopLangSpeech();
+      stopRecordedPlayback();
       const ok = await recorder.start();
+      if (myToken !== questionToken || queue[qIdx]?.id !== q.id) {
+        if (ok) void recorder.stop().catch(() => null);
+        return;
+      }
       isRecording = ok;
-      speakStatus = ok ? 'Đang thu âm… đọc to rồi bấm Dừng.' : recorder.getLastErrorMessage();
+      speakStatusIsErr = !ok;
+      speakStatus = ok ? 'Đang thu âm… đọc to rồi bấm "Dừng thu WAV".' : recorder.getLastErrorMessage();
       render();
     });
     shell.body.querySelector('[data-ls-playrec]')?.addEventListener('click', () => {
@@ -1180,7 +1255,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       }
       return;
     }
-    if (!typing && !isLegendary && (e.key === 'p' || e.key === 'P')) {
+    if (!typing && !isLegendary && !isPlacement && (e.key === 'p' || e.key === 'P')) {
       showHints = !showHints;
       userPinnedHints = showHints;
       render();
@@ -1206,11 +1281,12 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   render();
 
   return () => {
+    questionToken += 1;
+    stopAllMicCapture();
     document.removeEventListener('keydown', onKey);
     document.querySelector('.feedback-bar')?.remove();
     stopLangSpeech();
     stopRecordedPlayback();
-    if (isRecording) void recorder.stop();
     if (recordedUrl) revokeRecordedAudio(recordedUrl);
   };
 }

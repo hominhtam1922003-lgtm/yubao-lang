@@ -44,7 +44,9 @@ function renderMilestoneRing(fraction: number, color: string): string {
 export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): Promise<() => void> {
   const [progress, settings, course] = await Promise.all([ensureProgress(), ensureSettings(), loadLangCourse(lang)]);
   const initLp = loadLangProgress(lang);
-  let activeStage: 1 | 2 | 3 | 4 = initLp.lastActiveStage ?? initLp.placedStage ?? 1;
+  const lv = settings.startingLevel ?? 1;
+  const preferredStageFromLevel: 1 | 2 | 3 | 4 = lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
+  let activeStage: 1 | 2 | 3 | 4 = initLp.lastActiveStage ?? initLp.placedStage ?? preferredStageFromLevel;
   let stageExtraWords: LangVocabItem[] = await loadLangStageWords(lang, activeStage);
   let toastMsg = '';
   let searchQuery = '';

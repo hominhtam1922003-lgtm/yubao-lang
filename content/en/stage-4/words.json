@@ -223,7 +223,7 @@
         "id":  "en-s4-u13-17",
         "unitId":  13,
         "text":  "conversion",
-        "phonetic":  "/kənˈvɜːrʒn/",
+        "phonetic":  "/kənˈvɜːrʒən/",
         "pos":  "n",
         "meaningVi":  "tỷ lệ chuyển đổi",
         "example":  {
@@ -245,7 +245,7 @@
         "id":  "en-s4-u13-18",
         "unitId":  13,
         "text":  "retention",
-        "phonetic":  "/rɪˈtenʃn/",
+        "phonetic":  "/rɪˈtenʃən/",
         "pos":  "n",
         "meaningVi":  "tỷ lệ giữ chân người dùng",
         "example":  {
@@ -289,7 +289,7 @@
         "id":  "en-s4-u13-22",
         "unitId":  13,
         "text":  "feasible",
-        "phonetic":  "/ˈfiːzəbl/",
+        "phonetic":  "/ˈfiːzəbəl/",
         "pos":  "adj",
         "meaningVi":  "khả thi",
         "example":  {
@@ -311,7 +311,7 @@
         "id":  "en-s4-u13-23",
         "unitId":  13,
         "text":  "viable",
-        "phonetic":  "/ˈvaɪəbl/",
+        "phonetic":  "/ˈvaɪəbəl/",
         "pos":  "adj",
         "meaningVi":  "bền vững khả thi",
         "example":  {
@@ -333,7 +333,7 @@
         "id":  "en-s4-u13-25",
         "unitId":  13,
         "text":  "accountable",
-        "phonetic":  "/əˈkaʊntəbl/",
+        "phonetic":  "/əˈkaʊntəbəl/",
         "pos":  "adj",
         "meaningVi":  "chịu trách nhiệm giải trình",
         "example":  {
@@ -1059,7 +1059,7 @@
         "id":  "en-s4-u14-6",
         "unitId":  14,
         "text":  "correlation",
-        "phonetic":  "/ˌkɔːrəˈleɪʃn/",
+        "phonetic":  "/ˌkɔːrəˈleɪʃən/",
         "pos":  "n",
         "meaningVi":  "mối tương quan",
         "example":  {
@@ -1191,7 +1191,7 @@
         "id":  "en-s4-u14-12",
         "unitId":  14,
         "text":  "variable",
-        "phonetic":  "/ˈveriəbl/",
+        "phonetic":  "/ˈveriəbəl/",
         "pos":  "n",
         "meaningVi":  "biến số",
         "example":  {
@@ -1235,7 +1235,7 @@
         "id":  "en-s4-u14-15",
         "unitId":  14,
         "text":  "emission",
-        "phonetic":  "/ɪˈmɪʃn/",
+        "phonetic":  "/ɪˈmɪʃən/",
         "pos":  "n",
         "meaningVi":  "khí thải",
         "example":  {
@@ -1257,7 +1257,7 @@
         "id":  "en-s4-u14-16",
         "unitId":  14,
         "text":  "pollution",
-        "phonetic":  "/pəˈluːʃn/",
+        "phonetic":  "/pəˈluːʃən/",
         "pos":  "n",
         "meaningVi":  "ô nhiễm môi trường",
         "example":  {
@@ -1279,7 +1279,7 @@
         "id":  "en-s4-u14-17",
         "unitId":  14,
         "text":  "conservation",
-        "phonetic":  "/ˌkɑːnsərˈveɪʃn/",
+        "phonetic":  "/ˌkɑːnsərˈveɪʃən/",
         "pos":  "n",
         "meaningVi":  "bảo tồn thiên nhiên",
         "example":  {
@@ -1345,7 +1345,7 @@
         "id":  "en-s4-u14-20",
         "unitId":  14,
         "text":  "urbanization",
-        "phonetic":  "/ˌɜːrbənaɪˈzeɪʃn/",
+        "phonetic":  "/ˌɜːrbənaɪˈzeɪʃən/",
         "pos":  "n",
         "meaningVi":  "đô thị hóa",
         "example":  {
@@ -1389,7 +1389,7 @@
         "id":  "en-s4-u14-22",
         "unitId":  14,
         "text":  "globalization",
-        "phonetic":  "/ˌɡloʊbəlaɪˈzeɪʃn/",
+        "phonetic":  "/ˌɡloʊbəlaɪˈzeɪʃən/",
         "pos":  "n",
         "meaningVi":  "toàn cầu hóa",
         "example":  {
@@ -1411,7 +1411,7 @@
         "id":  "en-s4-u14-24",
         "unitId":  14,
         "text":  "inflation",
-        "phonetic":  "/ɪnˈfleɪʃn/",
+        "phonetic":  "/ɪnˈfleɪʃən/",
         "pos":  "n",
         "meaningVi":  "lạm phát",
         "example":  {
@@ -1521,7 +1521,7 @@
         "id":  "en-s4-u14-29",
         "unitId":  14,
         "text":  "regulation",
-        "phonetic":  "/ˌreɡjuˈleɪʃn/",
+        "phonetic":  "/ˌreɡjuˈleɪʃən/",
         "pos":  "n",
         "meaningVi":  "quy định pháp lý",
         "example":  {
@@ -1609,7 +1609,7 @@
         "id":  "en-s4-u14-34",
         "unitId":  14,
         "text":  "transition",
-        "phonetic":  "/trænˈzɪʃn/",
+        "phonetic":  "/trænˈzɪʃən/",
         "pos":  "n",
         "meaningVi":  "quá trình chuyển dịch",
         "example":  {
@@ -1631,7 +1631,7 @@
         "id":  "en-s4-u14-35",
         "unitId":  14,
         "text":  "transformation",
-        "phonetic":  "/ˌtrænsfərˈmeɪʃn/",
+        "phonetic":  "/ˌtrænsfərˈmeɪʃən/",
         "pos":  "n",
         "meaningVi":  "sự chuyển đổi sâu rộng",
         "example":  {
@@ -1917,7 +1917,7 @@
         "id":  "en-s4-u14-50",
         "unitId":  14,
         "text":  "crucial",
-        "phonetic":  "/ˈkruːʃl/",
+        "phonetic":  "/ˈkruːʃəl/",
         "pos":  "adj",
         "meaningVi":  "mang tính then chốt",
         "example":  {
@@ -1939,7 +1939,7 @@
         "id":  "en-s4-u14-51",
         "unitId":  14,
         "text":  "fundamental",
-        "phonetic":  "/ˌfʌndəˈmentl/",
+        "phonetic":  "/ˌfʌndəˈmentəl/",
         "pos":  "adj",
         "meaningVi":  "căn bản cốt lõi",
         "example":  {
@@ -1961,7 +1961,7 @@
         "id":  "en-s4-u14-52",
         "unitId":  14,
         "text":  "inevitable",
-        "phonetic":  "/ɪnˈevɪtəbl/",
+        "phonetic":  "/ɪnˈevɪtəbəl/",
         "pos":  "adj",
         "meaningVi":  "tất yếu khó tránh",
         "example":  {
@@ -1983,7 +1983,7 @@
         "id":  "en-s4-u14-54",
         "unitId":  14,
         "text":  "credible",
-        "phonetic":  "/ˈkredəbl/",
+        "phonetic":  "/ˈkredəbəl/",
         "pos":  "adj",
         "meaningVi":  "đáng tin cậy",
         "example":  {
@@ -2005,7 +2005,7 @@
         "id":  "en-s4-u14-55",
         "unitId":  14,
         "text":  "substantial",
-        "phonetic":  "/səbˈstænʃl/",
+        "phonetic":  "/səbˈstænʃəl/",
         "pos":  "adj",
         "meaningVi":  "đáng kể lớn lao",
         "example":  {
@@ -3237,7 +3237,7 @@
         "id":  "en-s4-u15-51",
         "unitId":  15,
         "text":  "speak of the devil",
-        "phonetic":  "/spiːk ʌv ðə ˈdevl/",
+        "phonetic":  "/spiːk ʌv ðə ˈdevəl/",
         "pos":  "idiom",
         "meaningVi":  "vừa nhắc Tào Tháo thì Tào Tháo đến",
         "example":  {
@@ -3611,7 +3611,7 @@
         "id":  "en-s4-u16-10",
         "unitId":  16,
         "text":  "intonation",
-        "phonetic":  "/ˌɪntəˈneɪʃn/",
+        "phonetic":  "/ˌɪntəˈneɪʃən/",
         "pos":  "n",
         "meaningVi":  "ngữ điệu lên xuống",
         "example":  {
@@ -3787,7 +3787,7 @@
         "id":  "en-s4-u16-21",
         "unitId":  16,
         "text":  "potential",
-        "phonetic":  "/pəˈtenʃl/",
+        "phonetic":  "/pəˈtenʃəl/",
         "pos":  "n",
         "meaningVi":  "tiềm năng",
         "example":  {
@@ -3853,7 +3853,7 @@
         "id":  "en-s4-u16-25",
         "unitId":  16,
         "text":  "recognition",
-        "phonetic":  "/ˌrekəɡˈnɪʃn/",
+        "phonetic":  "/ˌrekəɡˈnɪʃən/",
         "pos":  "n",
         "meaningVi":  "sự công nhận",
         "example":  {
@@ -4161,7 +4161,7 @@
         "id":  "en-s4-u16-41",
         "unitId":  16,
         "text":  "broaden",
-        "phonetic":  "/ˈbrɔːdn/",
+        "phonetic":  "/ˈbrɔːdən/",
         "pos":  "v",
         "meaningVi":  "mở rộng tầm nhìn",
         "example":  {
@@ -4205,7 +4205,7 @@
         "id":  "en-s4-u16-44",
         "unitId":  16,
         "text":  "resourceful",
-        "phonetic":  "/rɪˈsɔːrsfl/",
+        "phonetic":  "/rɪˈsɔːrsfəl/",
         "pos":  "adj",
         "meaningVi":  "tháo vát nhanh trí",
         "example":  {
@@ -4249,7 +4249,7 @@
         "id":  "en-s4-u16-46",
         "unitId":  16,
         "text":  "insightful",
-        "phonetic":  "/ˈɪnsaɪtfl/",
+        "phonetic":  "/ˈɪnsaɪtfəl/",
         "pos":  "adj",
         "meaningVi":  "sâu sắc tinh tường",
         "example":  {
@@ -4403,7 +4403,7 @@
         "id":  "en-s4-u16-55",
         "unitId":  16,
         "text":  "thoughtful",
-        "phonetic":  "/ˈθɔːtfl/",
+        "phonetic":  "/ˈθɔːtfəl/",
         "pos":  "adj",
         "meaningVi":  "chu đáo sâu sắc",
         "example":  {
@@ -4425,7 +4425,7 @@
         "id":  "en-s4-u16-57",
         "unitId":  16,
         "text":  "global",
-        "phonetic":  "/ˈɡloʊbl/",
+        "phonetic":  "/ˈɡloʊbəl/",
         "pos":  "adj",
         "meaningVi":  "toàn cầu",
         "example":  {
@@ -4491,7 +4491,7 @@
         "id":  "en-s4-u13-b2",
         "unitId":  13,
         "text":  "comprehension",
-        "phonetic":  "/ˌkɑːmprɪˈhenʃn/",
+        "phonetic":  "/ˌkɑːmprɪˈhenʃən/",
         "pos":  "n",
         "meaningVi":  "khả năng đọc/nghe hiểu",
         "example":  {
@@ -4601,7 +4601,7 @@
         "id":  "en-s4-u13-b7",
         "unitId":  13,
         "text":  "analytical",
-        "phonetic":  "/ˌænəˈlɪtɪkl/",
+        "phonetic":  "/ˌænəˈlɪtɪkəl/",
         "pos":  "adj",
         "meaningVi":  "có tư duy phân tích",
         "example":  {
@@ -4689,7 +4689,7 @@
         "id":  "en-s4-u13-b11",
         "unitId":  13,
         "text":  "empirical",
-        "phonetic":  "/ɪmˈpɪrɪkl/",
+        "phonetic":  "/ɪmˈpɪrɪkəl/",
         "pos":  "adj",
         "meaningVi":  "dựa trên thực nghiệm",
         "example":  {
@@ -4755,7 +4755,7 @@
         "id":  "en-s4-u13-b14",
         "unitId":  13,
         "text":  "citation",
-        "phonetic":  "/saɪˈteɪʃn/",
+        "phonetic":  "/saɪˈteɪʃən/",
         "pos":  "n",
         "meaningVi":  "trích dẫn nguồn",
         "example":  {
@@ -5041,7 +5041,7 @@
         "id":  "en-s4-u14-b27",
         "unitId":  14,
         "text":  "arbitration",
-        "phonetic":  "/ˌɑːrbɪˈtreɪʃn/",
+        "phonetic":  "/ˌɑːrbɪˈtreɪʃən/",
         "pos":  "n",
         "meaningVi":  "trọng tài hòa giải",
         "example":  {
@@ -5261,7 +5261,7 @@
         "id":  "en-s4-u15-b37",
         "unitId":  15,
         "text":  "encryption",
-        "phonetic":  "/ɪnˈkrɪpʃn/",
+        "phonetic":  "/ɪnˈkrɪpʃən/",
         "pos":  "n",
         "meaningVi":  "mã hóa dữ liệu",
         "example":  {
@@ -5327,7 +5327,7 @@
         "id":  "en-s4-u15-b40",
         "unitId":  15,
         "text":  "digitalization",
-        "phonetic":  "/ˌdɪdʒɪtəlaɪˈzeɪʃn/",
+        "phonetic":  "/ˌdɪdʒɪtəlaɪˈzeɪʃən/",
         "pos":  "n",
         "meaningVi":  "số hóa chuyển đổi số",
         "example":  {
@@ -5415,7 +5415,7 @@
         "id":  "en-s4-u15-b44",
         "unitId":  15,
         "text":  "ethical",
-        "phonetic":  "/ˈeθɪkl/",
+        "phonetic":  "/ˈeθɪkəl/",
         "pos":  "adj",
         "meaningVi":  "có đạo đức trách nhiệm",
         "example":  {
@@ -5723,7 +5723,7 @@
         "id":  "en-s4-u16-b58",
         "unitId":  16,
         "text":  "certification",
-        "phonetic":  "/ˌsɜːrtɪfɪˈkeɪʃn/",
+        "phonetic":  "/ˌsɜːrtɪfɪˈkeɪʃən/",
         "pos":  "n",
         "meaningVi":  "chứng chỉ chứng nhận",
         "example":  {
@@ -5965,7 +5965,7 @@
         "id":  "en-s4-u13-t8",
         "unitId":  13,
         "text":  "collocation",
-        "phonetic":  "/ˌkɑːləˈkeɪʃn/",
+        "phonetic":  "/ˌkɑːləˈkeɪʃən/",
         "pos":  "n",
         "meaningVi":  "cụm từ đi kèm tự nhiên",
         "example":  {
@@ -6009,7 +6009,7 @@
         "id":  "en-s4-u13-t10",
         "unitId":  13,
         "text":  "dissertation",
-        "phonetic":  "/ˌdɪsərˈteɪʃn/",
+        "phonetic":  "/ˌdɪsərˈteɪʃən/",
         "pos":  "n",
         "meaningVi":  "luận án nghiên cứu",
         "example":  {
@@ -6493,7 +6493,7 @@
         "id":  "en-s4-u14-t32",
         "unitId":  14,
         "text":  "impeccable",
-        "phonetic":  "/ɪmˈpekəbl/",
+        "phonetic":  "/ɪmˈpekəbəl/",
         "pos":  "adj",
         "meaningVi":  "hoàn hảo không tì vết",
         "example":  {
@@ -6647,7 +6647,7 @@
         "id":  "en-s4-u14-t39",
         "unitId":  14,
         "text":  "ratification",
-        "phonetic":  "/ˌrætɪfɪˈkeɪʃn/",
+        "phonetic":  "/ˌrætɪfɪˈkeɪʃən/",
         "pos":  "n",
         "meaningVi":  "sự phê chuẩn thông qua",
         "example":  {
@@ -6779,7 +6779,7 @@
         "id":  "en-s4-u15-t45",
         "unitId":  15,
         "text":  "reforestation",
-        "phonetic":  "/ˌriːˌfɔːrɪˈsteɪʃn/",
+        "phonetic":  "/ˌriːˌfɔːrɪˈsteɪʃən/",
         "pos":  "n",
         "meaningVi":  "tái trồng rừng phủ xanh",
         "example":  {
@@ -6889,7 +6889,7 @@
         "id":  "en-s4-u15-t50",
         "unitId":  15,
         "text":  "biodegradable",
-        "phonetic":  "/ˌbaɪoʊdɪˈɡreɪdəbl/",
+        "phonetic":  "/ˌbaɪoʊdɪˈɡreɪdəbəl/",
         "pos":  "adj",
         "meaningVi":  "phân hủy sinh học",
         "example":  {
@@ -7021,7 +7021,7 @@
         "id":  "en-s4-u15-t56",
         "unitId":  15,
         "text":  "equitable",
-        "phonetic":  "/ˈekwɪtəbl/",
+        "phonetic":  "/ˈekwɪtəbəl/",
         "pos":  "adj",
         "meaningVi":  "công bằng bình đẳng",
         "example":  {
@@ -7131,7 +7131,7 @@
         "id":  "en-s4-u16-t61",
         "unitId":  16,
         "text":  "mettle",
-        "phonetic":  "/ˈmetl/",
+        "phonetic":  "/ˈmetəl/",
         "pos":  "n",
         "meaningVi":  "bản lĩnh khí chất",
         "example":  {
@@ -7219,7 +7219,7 @@
         "id":  "en-s4-u16-t65",
         "unitId":  16,
         "text":  "unflappable",
-        "phonetic":  "/ʌnˈflæpəbl/",
+        "phonetic":  "/ʌnˈflæpəbəl/",
         "pos":  "adj",
         "meaningVi":  "vững vàng không hề nao núng",
         "example":  {
@@ -7417,7 +7417,7 @@
         "id":  "en-s4-u16-t74",
         "unitId":  16,
         "text":  "pinnacle",
-        "phonetic":  "/ˈpɪnəkl/",
+        "phonetic":  "/ˈpɪnəkəl/",
         "pos":  "n",
         "meaningVi":  "đỉnh cao nhất",
         "example":  {

@@ -103,7 +103,8 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
     accentVar: '#0284C7',
   });
 
-  let mode: 'radio' | 'roleplay' | 'done' = tracks.length > 0 ? 'radio' : roleplayTurns.length > 0 ? 'roleplay' : 'done';
+  let mode: 'radio' | 'roleplay' | 'done' | 'empty' =
+    tracks.length > 0 ? 'radio' : roleplayTurns.length > 0 ? 'roleplay' : 'empty';
   let playingIdx = -1;
   let speed: 1 | 0.75 = 1;
   let showTranscript = false;
@@ -124,6 +125,25 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
     const tr = tracks[idx];
     const src = speed === 0.75 && tr.audioSlow ? tr.audioSlow : tr.audio;
     if (!src) {
+      if (tr.hanzi && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(tr.hanzi);
+          u.lang = 'zh-CN';
+          u.rate = speed === 0.75 ? 0.75 : 1;
+          u.onend = () => {
+            if (playingIdx === idx) {
+              window.setTimeout(() => {
+                if (playingIdx === idx) playTrackSeq(idx + 1);
+              }, 350);
+            }
+          };
+          window.speechSynthesis.speak(u);
+          return;
+        } catch {
+          // ignore
+        }
+      }
       playTrackSeq(idx + 1);
       return;
     }
@@ -137,6 +157,22 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
   };
 
   const render = () => {
+    if (mode === 'empty') {
+      shell.setProgress(0);
+      shell.body.innerHTML = `
+        <section class="clay-card" style="padding:32px 26px;text-align:center;max-width:560px;margin:16px auto 0;">
+          <div style="margin-bottom:12px;"><span class="yw-room-pill is-sky">Đài Radio Yubao · Tập ${topicId}</span></div>
+          <h1 style="margin:0 0 8px;font-size:22px;color:var(--ac-ink);">Tập Radio này chưa có nội dung</h1>
+          <p style="color:var(--ac-muted);margin:0 0 20px;font-size:14.5px;">Chủ đề ${topicId} hiện chưa có bản ghi âm Radio hoặc kịch bản nhập vai. Hãy chọn một tập khác trong thư viện nhé.</p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <a href="#/radio" class="btn btn-listen">Về thư viện Radio</a>
+            <a href="#/path" class="btn btn-soft">Về Lộ trình</a>
+          </div>
+        </section>
+      `;
+      return;
+    }
+
     if (mode === 'done') {
       shell.setProgress(100);
       if (!recorded) {

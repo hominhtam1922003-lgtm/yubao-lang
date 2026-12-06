@@ -10,7 +10,7 @@
 import { openAuthModal } from '../components/AuthModal';
 import { syncCloudProgress } from '../services/authService';
 import { CURRENT_ONBOARDING_VERSION, type ActiveLanguage } from '../services/db';
-import { exportMultiLangCloudSnapshot } from '../services/langProgressStore';
+import { exportMultiLangCloudSnapshot, saveLangActiveStage } from '../services/langProgressStore';
 import { setJapaneseFuriganaEnabled, speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { exportDuoCloudSnapshot } from '../services/mistakeBank';
 import { ensureProgress, ensureSettings, saveSettings } from '../services/srsEngine';
@@ -101,6 +101,55 @@ function renderSignalBars(bars: number, color: string): string {
   </div>`;
 }
 
+function resolveLevelStartPlan(
+  lang: ActiveLanguage,
+  level: number,
+): { stage: 1 | 2 | 3 | 4; lessonHref: string; shortTitle: string; descVi: string } {
+  if (level >= 5) {
+    return {
+      stage: 4,
+      lessonHref: lang === 'zh' ? '#/duo/unit/25/1' : `#/${lang}/lesson/13/1`,
+      shortTitle: lang === 'zh' ? 'Cấp 4 · HSK 4' : lang === 'en' ? 'Cấp 4 · CEFR B2' : 'Cấp 4 · JLPT N3',
+      descVi:
+        lang === 'zh'
+          ? 'vào thẳng Chặng 4 giao tiếp chuyên sâu, ẩn Pinyin mặc định'
+          : lang === 'en'
+            ? 'vào thẳng Chặng 4 B2 chuyên sâu, luyện phản xạ tự nhiên'
+            : 'vào thẳng Chặng 4 N3 chuyên sâu, ẩn Furigana mặc định',
+    };
+  }
+  if (level === 4) {
+    return {
+      stage: 3,
+      lessonHref: lang === 'zh' ? '#/duo/unit/17/1' : `#/${lang}/lesson/9/1`,
+      shortTitle: lang === 'zh' ? 'Cấp 3 · HSK 3' : lang === 'en' ? 'Cấp 3 · CEFR B1' : 'Cấp 3 · JLPT N4–N3',
+      descVi: 'vào thẳng Chặng 3 đọc hiểu & trò chuyện nhiều chủ đề',
+    };
+  }
+  if (level === 3) {
+    return {
+      stage: 2,
+      lessonHref: lang === 'zh' ? '#/duo/unit/9/1' : `#/${lang}/lesson/5/1`,
+      shortTitle: lang === 'zh' ? 'Cấp 2 · HSK 2' : lang === 'en' ? 'Cấp 2 · CEFR A2' : 'Cấp 2 · JLPT N4',
+      descVi: 'vào thẳng Chặng 2 giao tiếp đời sống hằng ngày, bỏ qua phần nhập môn',
+    };
+  }
+  if (level === 2) {
+    return {
+      stage: 1,
+      lessonHref: lang === 'zh' ? '#/duo/unit/2/1' : `#/${lang}/lesson/2/1`,
+      shortTitle: 'Cấp 1 · Chủ đề 2',
+      descVi: 'bỏ qua chào hỏi mở đầu, vào ngay Chủ đề 2 kèm đủ bài ghép câu & phiên âm',
+    };
+  }
+  return {
+    stage: 1,
+    lessonHref: lang === 'zh' ? '#/duo/unit/1/1' : `#/${lang}/lesson/1/1`,
+    shortTitle: 'Cấp 1 · Bài 1 nhập môn',
+    descVi: 'học từng từ đơn 1 chữ → 2 chữ → cụm ngắn cực dễ trong 3 phút, luôn bật phiên âm',
+  };
+}
+
 export async function renderOnboardingScreen(root: HTMLElement): Promise<() => void> {
   const settings = await ensureSettings();
   let step: 0 | 1 | 2 | 3 | 4 | 5 | 6 = 0;
@@ -111,6 +160,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
   let entryMode: 'scratch' | 'placement' = 'scratch';
 
   const commitAndGo = async (target: 'lesson1' | 'placement' | 'path') => {
+    const startPlan = resolveLevelStartPlan(selectedLang, selectedLevel);
     // Khớp thực sự lựa chọn trình độ & lý do vào cài đặt lộ trình (mức 1-2 luôn Cơ bản + Bật phiên âm; mức 5 ẩn phiên âm)
     const chosenTrack =
       selectedLang === 'zh' && selectedLevel >= 3 && selectedReason === 'career'
@@ -121,6 +171,9 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
     const chosenPinyinMode = selectedLevel >= 5 ? 'off' : selectedLevel === 4 ? 'new' : 'all';
     if (selectedLang === 'ja') {
       setJapaneseFuriganaEnabled(selectedLevel < 5);
+    }
+    if (selectedLang === 'en' || selectedLang === 'ja') {
+      saveLangActiveStage(selectedLang, startPlan.stage);
     }
     await saveSettings({
       activeLang: selectedLang,
@@ -134,8 +187,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
     });
     void syncCloudProgress();
     if (target === 'lesson1') {
-      window.location.hash =
-        selectedLang === 'zh' ? '#/duo/unit/1/1' : selectedLang === 'en' ? '#/en/lesson/1/1' : '#/ja/lesson/1/1';
+      window.location.hash = startPlan.lessonHref;
     } else if (target === 'placement') {
       window.location.hash =
         selectedLang === 'zh' ? '#/duo/placement' : selectedLang === 'en' ? '#/en/placement' : '#/ja/placement';
@@ -355,30 +407,30 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
         </div>
       `;
     } else {
+      const startPlan = resolveLevelStartPlan(selectedLang, selectedLevel);
       contentHtml = `
         <div style="max-width:740px;margin:0 auto;">
           <h1 style="margin:0 0 6px;font-size:26px;font-weight:800;color:var(--ac-ink);">Bạn muốn bắt đầu ${escapeHtml(langMeta.name)} từ đâu?</h1>
-          <p style="margin:0 0 22px;font-size:14.5px;color:var(--ac-muted);">Học thử ngay bây giờ — không cần đăng nhập. Bạn có thể lưu tài khoản bất cứ lúc nào.</p>
+          <p style="margin:0 0 22px;font-size:14.5px;color:var(--ac-muted);">Giáo trình đã được tự động sắp xếp theo trình độ bậc <strong>${selectedLevel}/5</strong> bạn vừa chọn.</p>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:24px;">
             <button type="button" class="yw-match-card ${entryMode === 'scratch' ? 'is-selected' : ''}" data-ob-entry="scratch" style="padding:22px 20px;align-items:flex-start;text-align:left;white-space:normal;overflow:visible;${entryMode === 'scratch' ? 'border-color:var(--ac-brand);border-bottom-color:var(--ac-brand-deep);background:var(--ac-brand-soft);' : ''}">
               <div style="width:48px;height:48px;border-radius:14px;background:var(--ac-brand);color:#FFF;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;margin-bottom:10px;">★</div>
-              <div style="font-size:17px;font-weight:800;color:var(--ac-ink);">Bắt đầu từ cơ bản</div>
-              <div style="font-size:13.5px;color:var(--ac-muted);font-weight:600;margin-top:4px;line-height:1.5;white-space:normal;word-break:break-word;">Vào ngay Bài 1 nhẹ nhàng trong 3 phút — làm quen phát âm và những câu giao tiếp đầu tiên.</div>
-              ${selectedLevel <= 2 ? `<span class="yw-room-pill" style="margin-top:10px;">Phù hợp với bạn</span>` : ''}
+              <div style="font-size:17px;font-weight:800;color:var(--ac-ink);">${selectedLevel <= 1 ? 'Bắt đầu từ cơ bản' : `Vào thẳng ${escapeHtml(startPlan.shortTitle)}`}</div>
+              <div style="font-size:13.5px;color:var(--ac-muted);font-weight:600;margin-top:4px;line-height:1.5;white-space:normal;word-break:break-word;">${escapeHtml(startPlan.descVi.charAt(0).toUpperCase() + startPlan.descVi.slice(1))}.</div>
+              <span class="yw-room-pill" style="margin-top:10px;">Khớp trình độ bậc ${selectedLevel}/5</span>
             </button>
 
             <button type="button" class="yw-match-card ${entryMode === 'placement' ? 'is-selected' : ''}" data-ob-entry="placement" style="padding:22px 20px;align-items:flex-start;text-align:left;white-space:normal;overflow:visible;${entryMode === 'placement' ? 'border-color:#8B5CF6;border-bottom-color:#6D28D9;background:var(--ac-purple-soft);' : ''}">
               <div style="width:48px;height:48px;border-radius:14px;background:#8B5CF6;color:#FFF;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;margin-bottom:10px;">⚡</div>
               <div style="font-size:17px;font-weight:800;color:var(--ac-ink);">Kiểm tra xếp cấp nhanh</div>
-              <div style="font-size:13.5px;color:var(--ac-muted);font-weight:600;margin-top:4px;line-height:1.5;white-space:normal;word-break:break-word;">Làm nhanh bài kiểm tra thích ứng để mở khóa thẳng Cấp 2 / Cấp 3 / Cấp 4 mà không phải học lại.</div>
-              ${selectedLevel >= 3 ? `<span class="yw-room-pill is-legendary" style="margin-top:10px;">Gợi ý cho bạn</span>` : ''}
+              <div style="font-size:13.5px;color:var(--ac-muted);font-weight:600;margin-top:4px;line-height:1.5;white-space:normal;word-break:break-word;">${selectedLevel <= 1 ? 'Chỉ dành cho người đã học trước — bài thi gồm cả câu Cấp 2–4 để mở khóa vượt cấp.' : 'Làm nhanh bài kiểm tra 4 cấp để hệ thống tự chấm và mở khóa chứng nhận vượt cấp.'}</div>
             </button>
           </div>
 
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
             <button type="button" class="btn btn-sm btn-soft" data-ob-skip-path>Vào thẳng Lộ trình xem trước</button>
             <button type="button" class="btn ${entryMode === 'placement' ? 'btn-write' : 'btn-comm'}" data-ob-launch style="min-width:220px;padding:13px 22px;">
-              ${entryMode === 'placement' ? 'Làm bài xếp cấp ngay →' : 'Học thử Bài 1 ngay →'}
+              ${entryMode === 'placement' ? 'Làm bài xếp cấp ngay →' : `Bắt đầu ${escapeHtml(startPlan.shortTitle)} →`}
             </button>
           </div>
         </div>
@@ -490,7 +542,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
     root.querySelectorAll<HTMLElement>('[data-ob-level]').forEach((b) => {
       b.addEventListener('click', () => {
         selectedLevel = Number(b.dataset.obLevel) || 1;
-        entryMode = selectedLevel >= 3 ? 'placement' : 'scratch';
+        entryMode = 'scratch';
         render();
       });
     });

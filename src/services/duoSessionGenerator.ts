@@ -141,7 +141,22 @@ export function buildTopicMicroLessons(
     return out;
   };
 
-  const effectiveCore = coreWords.length > 0 ? coreWords : stageWords.slice(topicPos * 6, topicPos * 6 + 6);
+  // Sắp từ cốt lõi tăng dần theo độ dài chữ (1 chữ đơn -> 2 chữ -> 3 chữ) và ưu tiên các từ giao tiếp siêu phổ biến ở Chủ đề 1
+  // (你, 我, 好, 是, 不, 很, 他, 人, 吗, 在, 要, 请...) trước các hậu tố/số đếm trừu tượng như "们"
+  const STARTER_PRIORITY = [
+    '你', '我', '好', '是', '不', '很', '他', '人', '吗', '在', '要', '请', '见', '您', '的', '了', '太',
+    '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '两', '个', '半', '冰', '们',
+  ];
+  const priorityRank = (hanzi: string): number => {
+    if (topicId !== 1) return 999;
+    const idx = STARTER_PRIORITY.indexOf(hanzi);
+    return idx >= 0 ? idx : 500;
+  };
+  const sortedCore = [...coreWords].sort((a, b) => {
+    if (a.hanzi.length !== b.hanzi.length) return a.hanzi.length - b.hanzi.length;
+    return priorityRank(a.hanzi) - priorityRank(b.hanzi);
+  });
+  const effectiveCore = sortedCore.length > 0 ? sortedCore : stageWords.slice(topicPos * 6, topicPos * 6 + 6);
   const coreSlices = chunkBalanced(effectiveCore);
   const coreSplitAt = Math.ceil(coreSlices.length / 2);
 
@@ -422,6 +437,16 @@ export function pickSmartDistractors(
     picked.push(item.w);
   }
   return picked;
+}
+
+/** Ẩn phần Pinyin của từ cần điền trong câu Cloze (tránh lộ đáp án ngay phía trên chỗ trống ＿＿). */
+function blankTargetInPinyin(sentencePinyin: string | undefined, targetPinyin: string | undefined): string | undefined {
+  if (!sentencePinyin || !targetPinyin) return undefined;
+  const escaped = targetPinyin.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+  if (!escaped) return undefined;
+  const re = new RegExp(escaped, 'i');
+  if (!re.test(sentencePinyin)) return undefined;
+  return sentencePinyin.replace(re, '___');
 }
 
 export interface BuildSessionParams {
@@ -744,7 +769,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
       sentenceHanzi: ex.hanzi,
       sentencePinyin: ex.pinyin,
       sentenceVi: ex.vi,
-      audio: ex.audio ?? zhViWord.audio,
+      audio: ex.audio,
       bankTiles: shuffleWithSeed([...viTokens, ...extraVi], seed + 63),
       answer: normalizeViAnswer(ex.vi),
       explainVi: `${ex.hanzi} (${ex.pinyin}) → "${ex.vi}"`,
@@ -781,7 +806,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
       sentenceHanzi: ex.hanzi,
       sentencePinyin: ex.pinyin,
       sentenceVi: ex.vi,
-      audio: ex.audio ?? listenTapWord.audio,
+      audio: ex.audio,
       bankTiles: shuffleWithSeed([...toks, ...distractors], seed + 73),
       answer: toks.join(''),
       explainVi: `${ex.hanzi} (${ex.pinyin}) — ${ex.vi}`,
@@ -837,10 +862,10 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
         badge: 'Điền từ vào ngữ cảnh',
         promptVi: 'Chọn từ thích hợp nhất điền vào chỗ trống:',
         hanzi: blanked,
-        pinyin: ex.pinyin,
+        pinyin: blankTargetInPinyin(ex.pinyin, clozeWord.pinyin),
         sentenceHanzi: ex.hanzi,
         sentenceVi: ex.vi,
-        audio: ex.audio ?? clozeWord.audio,
+        audio: ex.audio,
         options: opts,
         answer: clozeWord.hanzi,
         explainVi: `${ex.hanzi} (${ex.pinyin}) — ${ex.vi}`,
@@ -877,7 +902,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
       sentenceHanzi: ex.hanzi,
       sentencePinyin: ex.pinyin,
       sentenceVi: ex.vi,
-      audio: ex.audio ?? wbWord.audio,
+      audio: ex.audio,
       bankTiles: shuffleWithSeed([...toks, ...distractors], seed + 91),
       answer: toks.join(''),
       explainVi: `${ex.hanzi} (${ex.pinyin}) — ${ex.vi}`,
@@ -901,7 +926,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
       hanzi: useWordOnly ? speakWord.hanzi : (rawEx?.hanzi ?? speakWord.hanzi),
       pinyin: useWordOnly ? speakWord.pinyin : (rawEx?.pinyin ?? speakWord.pinyin),
       meaningVi: useWordOnly ? speakWord.meaningVi : (rawEx?.vi ?? speakWord.meaningVi),
-      audio: useWordOnly ? speakWord.audio : (rawEx?.audio ?? speakWord.audio),
+      audio: useWordOnly ? speakWord.audio : rawEx?.audio,
       answer: 'SPOKEN',
       explainVi: useWordOnly
         ? `${speakWord.hanzi} (${speakWord.pinyin}) = ${speakWord.meaningVi}`
@@ -1149,10 +1174,10 @@ export function buildPlacementTestSession(
           badge: `🧭 Xếp cấp · Ngữ cảnh ${stageTitle}`,
           promptVi: 'Chọn từ thích hợp điền vào câu:',
           hanzi: blanked,
-          pinyin: ex.pinyin,
+          pinyin: stageNum <= 2 ? blankTargetInPinyin(ex.pinyin, w.pinyin) : undefined,
           sentenceHanzi: ex.hanzi,
           sentenceVi: ex.vi,
-          audio: ex.audio ?? w.audio,
+          audio: ex.audio,
           options: shuffleWithSeed([w, ...others], seed + stageNum * 29).map((x) => ({
             label: x.hanzi,
             sub: x.pinyin,
@@ -1160,7 +1185,7 @@ export function buildPlacementTestSession(
           })),
           answer: w.hanzi,
           explainVi: `${ex.hanzi} (${ex.pinyin}) — ${ex.vi}`,
-          hidePinyinBeforeAnswer: stageNum >= 3,
+          hidePinyinBeforeAnswer: stageNum >= 2,
           stageLevel: stageNum,
         });
       }

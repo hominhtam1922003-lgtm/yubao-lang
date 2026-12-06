@@ -149,7 +149,7 @@ const ENGLISH_UNITS: LangUnit[] = [
       title: 'Mạo từ a / an & Câu gọi món "I would like..."',
       formula: 'I would like (I\'d like) + a/an + Danh từ đếm được',
       explainVi: 'Dùng "an" trước âm nguyên âm (an apple, an orange), "a" trước phụ âm (a sandwich, a cup of coffee). "I would like" lịch sự hơn nhiều so với "I want".',
-      vsVietnameseVi: 'Tiếng Việt không có mạo từ bắt buộc trước danh từ đếm được số ít, nhưng tiếng Anh bắt buộc nói "a tea" hoặc "an egg".',
+      vsVietnameseVi: 'Tiếng Việt không có mạo từ bắt buộc trước danh từ đếm được số ít, nhưng tiếng Anh bắt buộc nói "a cup of tea" (hoặc "a sandwich") và "an egg".',
       commonMistakeVi: 'Nói "I want water" hơi cụt với phục vụ → nên nói "I would like some water, please".',
       example: { target: 'I would like a cup of hot tea, please.', phonetic: '/aɪ wʊd laɪk ə kʌp ʌv hɑːt tiː pliːz/', vi: 'Cho tôi một tách trà nóng nhé.' },
     },
@@ -1022,7 +1022,7 @@ const ENGLISH_UNITS: LangUnit[] = [
       explainVi: 'Rất hay dùng khi giới thiệu món ăn, lễ hội hoặc công trình văn hóa (is celebrated, is made from, was built).',
       vsVietnameseVi: 'Tương đương "được tổ chức / được làm từ / được xây dựng".',
       commonMistakeVi: 'Thiếu động từ to-be trong bị động: sai "Tet celebrated in spring" → đúng "Tet is celebrated in spring".',
-      example: { target: 'Pho is made from rice noodles and slow-cooked broth.', phonetic: '/fɜː ɪz meɪd frʌm raɪs ˈnuːdlz/', vi: 'Phở được làm từ bánh phở gạo và nước dùng ninh chậm.' },
+      example: { target: 'Pho is made from rice noodles and slow-cooked broth.', phonetic: '/fɜːr ɪz meɪd frʌm raɪs ˈnuːdəlz/', vi: 'Phở được làm từ bánh phở gạo và nước dùng ninh chậm.' },
     },
     patterns: [
       {
@@ -1115,7 +1115,7 @@ const ENGLISH_UNITS: LangUnit[] = [
         frame: 'Would it be ___ to finalize the proposal today?',
         promptVi: 'Chọn tính từ cho mẫu đề nghị lịch sự chuẩn thương mại:',
         choices: [
-          { text: 'possible', sub: '/ˈpɑːsəbl/', vi: 'có thể / khả thi' },
+          { text: 'possible', sub: '/ˈpɑːsəbəl/', vi: 'có thể / khả thi' },
           { text: 'hungry', sub: '/ˈhʌŋɡri/', vi: 'đói' },
           { text: 'rainy', sub: '/ˈreɪni/', vi: 'có mưa' },
         ],

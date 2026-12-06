@@ -250,9 +250,11 @@ export function recognizeOnce(opts: {
   lang?: string;
   timeoutMs?: number;
   ctor?: SpeechRecognitionCtor | null;
+  signal?: AbortSignal;
 }): Promise<RecognizeOutcome> {
   const ctor = opts.ctor !== undefined ? opts.ctor : getSpeechRecognitionCtor();
   if (!ctor) return Promise.reject(new RecognizeError('not-supported'));
+  if (opts.signal?.aborted) return Promise.reject(new RecognizeError('aborted'));
   const timeoutMs = opts.timeoutMs ?? 20000;
 
   return new Promise<RecognizeOutcome>((resolve, reject) => {
@@ -269,9 +271,22 @@ export function recognizeOnce(opts: {
     rec.continuous = false;
     rec.maxAlternatives = 3;
 
+    const onAbort = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      try {
+        rec.abort();
+      } catch {
+        /* bỏ qua */
+      }
+      reject(new RecognizeError('aborted', 'aborted-by-caller'));
+    };
+
     const timer = setTimeout(() => {
       if (settled) return;
       settled = true;
+      opts.signal?.removeEventListener('abort', onAbort);
       try {
         rec.abort();
       } catch {
@@ -280,10 +295,15 @@ export function recognizeOnce(opts: {
       reject(new RecognizeError('no-speech', 'timeout'));
     }, timeoutMs);
 
+    if (opts.signal) {
+      opts.signal.addEventListener('abort', onAbort, { once: true });
+    }
+
     const finish = (fn: () => void) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      opts.signal?.removeEventListener('abort', onAbort);
       fn();
     };
 

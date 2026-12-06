@@ -39,16 +39,14 @@
         "mnemonic":  "Gắn với bộ nhân đứng (người), ghi nhớ cụm 「你们」 (nǐ men) = các bạn.",
         "examples":  [
                          {
-                             "hanzi":  "既然你们这么说，那让我再想想。",
-                             "pinyin":  "jì rán nǐ men zhè me shuō, nà ràng wǒ zài xiǎng xiǎng.",
-                             "vi":  "Các cậu đã nói thế, để tớ nghĩ xem đã.",
-                             "audio":  "audio/teacher-8959360c40f8.mp3"
+                             "hanzi":  "你们好！",
+                             "pinyin":  "nǐ men hǎo!",
+                             "vi":  "Xin chào các bạn!"
                          },
                          {
-                             "hanzi":  "我们努力向你们学习。",
-                             "pinyin":  "wǒ men nǔ lì xiàng nǐ men xué xí.",
-                             "vi":  "Chúng tôi cố gắng học tập các đồng chí.",
-                             "audio":  "audio/teacher-817743a52505.mp3"
+                             "hanzi":  "你们是学生吗？",
+                             "pinyin":  "nǐ men shì xué sheng ma?",
+                             "vi":  "Các bạn là học sinh phải không?"
                          }
                      ],
         "audio":  "audio/teacher-a724614bedb6.mp3",
@@ -1522,7 +1520,7 @@
         "radical":  "月",
         "level":  1,
         "frequency":  280,
-        "mnemonic":  "朋 có hai chữ 月 đi cùng nhau — bạn bè luôn đồng hành!",
+        "mnemonic":  "朋 vốn là hình hai xâu vỏ sò (tiền cổ) đi cùng nhau — biểu trưng cho bạn bè gắn bó đồng hành!",
         "examples":  [
                          {
                              "hanzi":  "小明是我的好朋友。",
@@ -3226,7 +3224,7 @@
         "radical":  "一",
         "level":  1,
         "frequency":  226,
-        "mnemonic":  "Chợ Đông (东) và chợ Tây (西) bán đủ mọi món đồ — gọi chung là 东西!",
+        "mnemonic":  "Giai thoại dân gian: chợ Đông (东) và chợ Tây (西) bán đủ mọi món đồ — mẹo nhớ nhanh 东西 = đồ đạc.",
         "examples":  [
                          {
                              "hanzi":  "这里的东西很便宜。",
@@ -3826,11 +3824,11 @@
         "id":  "w-156",
         "hanzi":  "吧",
         "pinyin":  "ba",
-        "meaningVi":  "quán bar, nhé, đi",
+        "meaningVi":  "nhé, đi (trợ từ ngữ khí cuối câu)",
         "radical":  "口",
         "level":  1,
         "frequency":  58,
-        "mnemonic":  "Gắn với bộ khẩu (miệng / lời nói), ghi nhớ cụm 「吧」 (ba) = quán bar, nhé, đi.",
+        "mnemonic":  "Gắn với bộ khẩu (miệng / lời nói), dùng cuối câu để gợi ý/rủ rê nhẹ nhàng (chú ý: quán bar nói là 酒吧).",
         "examples":  [
                          {
                              "hanzi":  "你应该去睡觉了吧。",
@@ -6841,11 +6839,11 @@
         "id":  "w-307",
         "hanzi":  "奶",
         "pinyin":  "nǎi",
-        "meaningVi":  "sữa, bà nội",
+        "meaningVi":  "sữa (lưu ý: bà nội nói là 奶奶)",
         "radical":  "女",
         "level":  1,
         "frequency":  2758,
-        "mnemonic":  "Gắn với bộ nữ (phụ nữ), ghi nhớ cụm 「奶」 (nǎi) = sữa, bà nội.",
+        "mnemonic":  "Gắn với bộ nữ (phụ nữ), 「奶」 (nǎi) = sữa; khi gọi bà nội phải lặp hai chữ 「奶奶」 (nǎi nai).",
         "examples":  [
                          {
                              "hanzi":  "孩子们应该每天喝牛奶。",
@@ -7639,11 +7637,11 @@
         "id":  "w-347",
         "hanzi":  "楼上",
         "pinyin":  "lóu shàng",
-        "meaningVi":  "lầu trên, tầng trên, bạn bên trên",
+        "meaningVi":  "lầu trên, tầng trên",
         "radical":  "木",
         "level":  1,
         "frequency":  5267,
-        "mnemonic":  "Gắn với bộ mộc (cây gỗ), ghi nhớ cụm 「楼上」 (lóu shàng) = lầu trên, tầng trên, bạn bên trên.",
+        "mnemonic":  "Gắn với bộ mộc (cây gỗ), ghi nhớ cụm 「楼上」 (lóu shàng) = lầu trên, tầng trên.",
         "examples":  [
                          {
                              "hanzi":  "阁楼上积了灰。",

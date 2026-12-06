@@ -47,7 +47,7 @@
         "id":  "en-s2-u5-3",
         "unitId":  5,
         "text":  "arrival",
-        "phonetic":  "/əˈraɪvl/",
+        "phonetic":  "/əˈraɪvəl/",
         "pos":  "n",
         "meaningVi":  "giờ đến nơi",
         "example":  {
@@ -289,7 +289,7 @@
         "id":  "en-s2-u5-14",
         "unitId":  5,
         "text":  "shuttle",
-        "phonetic":  "/ˈʃʌtl/",
+        "phonetic":  "/ˈʃʌtəl/",
         "pos":  "n",
         "meaningVi":  "xe trung chuyển",
         "example":  {
@@ -355,7 +355,7 @@
         "id":  "en-s2-u5-18",
         "unitId":  5,
         "text":  "reception",
-        "phonetic":  "/rɪˈsepʃn/",
+        "phonetic":  "/rɪˈsepʃən/",
         "pos":  "n",
         "meaningVi":  "quầy lễ tân",
         "example":  {
@@ -487,7 +487,7 @@
         "id":  "en-s2-u5-25",
         "unitId":  5,
         "text":  "breakfast buffet",
-        "phonetic":  "/ˈbrekfəst bʊˈfeɪ/",
+        "phonetic":  "/ˈbrekfəst bəˈfeɪ/",
         "pos":  "n",
         "meaningVi":  "tiệc sáng tự chọn",
         "example":  {
@@ -663,7 +663,7 @@
         "id":  "en-s2-u5-33",
         "unitId":  5,
         "text":  "destination",
-        "phonetic":  "/ˌdestɪˈneɪʃn/",
+        "phonetic":  "/ˌdestɪˈneɪʃən/",
         "pos":  "n",
         "meaningVi":  "điểm đến",
         "example":  {
@@ -993,7 +993,7 @@
         "id":  "en-s2-u5-48",
         "unitId":  5,
         "text":  "cancel",
-        "phonetic":  "/ˈkænsl/",
+        "phonetic":  "/ˈkænsəl/",
         "pos":  "v",
         "meaningVi":  "hủy đặt chỗ",
         "example":  {
@@ -1147,7 +1147,7 @@
         "id":  "en-s2-u5-55",
         "unitId":  5,
         "text":  "comfortable",
-        "phonetic":  "/ˈkʌmftəbl/",
+        "phonetic":  "/ˈkʌmftəbəl/",
         "pos":  "adj",
         "meaningVi":  "thoải mái",
         "example":  {
@@ -1235,7 +1235,7 @@
         "id":  "en-s2-u5-59",
         "unitId":  5,
         "text":  "peaceful",
-        "phonetic":  "/ˈpiːsfl/",
+        "phonetic":  "/ˈpiːsfəl/",
         "pos":  "adj",
         "meaningVi":  "yên bình",
         "example":  {
@@ -1257,7 +1257,7 @@
         "id":  "en-s2-u5-60",
         "unitId":  5,
         "text":  "unforgettable",
-        "phonetic":  "/ˌʌnfərˈɡetəbl/",
+        "phonetic":  "/ˌʌnfərˈɡetəbəl/",
         "pos":  "adj",
         "meaningVi":  "khó quên",
         "example":  {
@@ -1345,7 +1345,7 @@
         "id":  "en-s2-u6-4",
         "unitId":  6,
         "text":  "intersection",
-        "phonetic":  "/ˌɪntərˈsekʃn/",
+        "phonetic":  "/ˌɪntərˈsekʃən/",
         "pos":  "n",
         "meaningVi":  "ngã tư",
         "example":  {
@@ -1369,7 +1369,7 @@
         "text":  "roundabout",
         "phonetic":  "/ˈraʊndəbaʊt/",
         "pos":  "n",
-        "meaningVi":  "vòng xuyến",
+        "meaningVi":  "vòng xuyến (Anh–Anh)",
         "example":  {
                         "target":  "Understanding \"roundabout\" helps you communicate naturally.",
                         "vi":  "Nắm vững từ \"roundabout\" (vòng xuyến) giúp bạn giao tiếp tự nhiên hơn."
@@ -1543,7 +1543,7 @@
         "id":  "en-s2-u6-13",
         "unitId":  6,
         "text":  "station",
-        "phonetic":  "/ˈsteɪʃn/",
+        "phonetic":  "/ˈsteɪʃən/",
         "pos":  "n",
         "meaningVi":  "nhà ga",
         "example":  {
@@ -1653,7 +1653,7 @@
         "id":  "en-s2-u6-18",
         "unitId":  6,
         "text":  "bicycle",
-        "phonetic":  "/ˈbaɪsɪkl/",
+        "phonetic":  "/ˈbaɪsɪkəl/",
         "pos":  "n",
         "meaningVi":  "xe đạp",
         "example":  {
@@ -1895,7 +1895,7 @@
         "id":  "en-s2-u6-29",
         "unitId":  6,
         "text":  "direction",
-        "phonetic":  "/dəˈrekʃn/",
+        "phonetic":  "/dəˈrekʃən/",
         "pos":  "n",
         "meaningVi":  "phương hướng",
         "example":  {
@@ -2093,7 +2093,7 @@
         "id":  "en-s2-u6-38",
         "unitId":  6,
         "text":  "hospital",
-        "phonetic":  "/ˈhɑːspɪtl/",
+        "phonetic":  "/ˈhɑːspɪtəl/",
         "pos":  "n",
         "meaningVi":  "bệnh viện",
         "example":  {
@@ -2181,7 +2181,7 @@
         "id":  "en-s2-u6-42",
         "unitId":  6,
         "text":  "police station",
-        "phonetic":  "/pəˈliːs ˈsteɪʃn/",
+        "phonetic":  "/pəˈliːs ˈsteɪʃən/",
         "pos":  "n",
         "meaningVi":  "đồn cảnh sát",
         "example":  {
@@ -2863,7 +2863,7 @@
         "id":  "en-s2-u7-13",
         "unitId":  7,
         "text":  "prescription",
-        "phonetic":  "/prɪˈskrɪpʃn/",
+        "phonetic":  "/prɪˈskrɪpʃən/",
         "pos":  "n",
         "meaningVi":  "đơn thuốc",
         "example":  {
@@ -3083,7 +3083,7 @@
         "id":  "en-s2-u7-23",
         "unitId":  7,
         "text":  "nutrition",
-        "phonetic":  "/njuˈtrɪʃn/",
+        "phonetic":  "/njuˈtrɪʃən/",
         "pos":  "n",
         "meaningVi":  "dinh dưỡng",
         "example":  {
@@ -3853,7 +3853,7 @@
         "id":  "en-s2-u7-59",
         "unitId":  7,
         "text":  "muscle",
-        "phonetic":  "/ˈmʌsl/",
+        "phonetic":  "/ˈmʌsəl/",
         "pos":  "n",
         "meaningVi":  "cơ bắp",
         "example":  {
@@ -3943,7 +3943,7 @@
         "text":  "football",
         "phonetic":  "/ˈfʊtbɔːl/",
         "pos":  "n",
-        "meaningVi":  "bóng đá",
+        "meaningVi":  "bóng đá (Anh–Anh; tiếng Anh Mỹ gọi là soccer)",
         "example":  {
                         "target":  "Understanding \"football\" helps you communicate naturally.",
                         "vi":  "Nắm vững từ \"football\" (bóng đá) giúp bạn giao tiếp tự nhiên hơn."
@@ -4359,7 +4359,7 @@
         "id":  "en-s2-u8-24",
         "unitId":  8,
         "text":  "subtitle",
-        "phonetic":  "/ˈsʌbtaɪtl/",
+        "phonetic":  "/ˈsʌbtaɪtəl/",
         "pos":  "n",
         "meaningVi":  "phụ đề phim",
         "example":  {
@@ -4381,7 +4381,7 @@
         "id":  "en-s2-u8-25",
         "unitId":  8,
         "text":  "novel",
-        "phonetic":  "/ˈnɑːvl/",
+        "phonetic":  "/ˈnɑːvəl/",
         "pos":  "n",
         "meaningVi":  "tiểu thuyết",
         "example":  {
@@ -4557,7 +4557,7 @@
         "id":  "en-s2-u8-35",
         "unitId":  8,
         "text":  "puzzle",
-        "phonetic":  "/ˈpʌzl/",
+        "phonetic":  "/ˈpʌzəl/",
         "pos":  "n",
         "meaningVi":  "trò xếp hình / câu đố",
         "example":  {
@@ -4667,7 +4667,7 @@
         "id":  "en-s2-u8-41",
         "unitId":  8,
         "text":  "exhibition",
-        "phonetic":  "/ˌeksɪˈbɪʃn/",
+        "phonetic":  "/ˌeksɪˈbɪʃən/",
         "pos":  "n",
         "meaningVi":  "triển lãm",
         "example":  {
@@ -5107,7 +5107,7 @@
         "id":  "en-s2-u5-b3",
         "unitId":  5,
         "text":  "accommodation",
-        "phonetic":  "/əˌkɑːməˈdeɪʃn/",
+        "phonetic":  "/əˌkɑːməˈdeɪʃən/",
         "pos":  "n",
         "meaningVi":  "chỗ ở / lưu trú",
         "example":  {
@@ -5129,7 +5129,7 @@
         "id":  "en-s2-u5-b4",
         "unitId":  5,
         "text":  "excursion",
-        "phonetic":  "/ɪkˈskɜːrʒn/",
+        "phonetic":  "/ɪkˈskɜːrʒən/",
         "pos":  "n",
         "meaningVi":  "chuyến tham quan ngắn",
         "example":  {
@@ -5349,7 +5349,7 @@
         "id":  "en-s2-u6-b14",
         "unitId":  6,
         "text":  "distraction",
-        "phonetic":  "/dɪˈstrækʃn/",
+        "phonetic":  "/dɪˈstrækʃən/",
         "pos":  "n",
         "meaningVi":  "sự xao nhãng",
         "example":  {
@@ -5767,7 +5767,7 @@
         "id":  "en-s2-u7-b33",
         "unitId":  7,
         "text":  "drizzle",
-        "phonetic":  "/ˈdrɪzl/",
+        "phonetic":  "/ˈdrɪzəl/",
         "pos":  "n",
         "meaningVi":  "mưa phùn nhẹ",
         "example":  {
@@ -5943,7 +5943,7 @@
         "id":  "en-s2-u7-b41",
         "unitId":  7,
         "text":  "horizon",
-        "phonetic":  "/həˈraɪzn/",
+        "phonetic":  "/həˈraɪzən/",
         "pos":  "n",
         "meaningVi":  "đường chân trời",
         "example":  {
@@ -6229,7 +6229,7 @@
         "id":  "en-s2-u8-b54",
         "unitId":  8,
         "text":  "subtle",
-        "phonetic":  "/ˈsʌtl/",
+        "phonetic":  "/ˈsʌtəl/",
         "pos":  "adj",
         "meaningVi":  "tinh tế nhẹ nhàng",
         "example":  {
@@ -6295,7 +6295,7 @@
         "id":  "en-s2-u8-b57",
         "unitId":  8,
         "text":  "remarkable",
-        "phonetic":  "/rɪˈmɑːrkəbl/",
+        "phonetic":  "/rɪˈmɑːrkəbəl/",
         "pos":  "adj",
         "meaningVi":  "đáng chú ý xuất sắc",
         "example":  {
@@ -6383,7 +6383,7 @@
         "id":  "en-s2-u8-b61",
         "unitId":  8,
         "text":  "durable",
-        "phonetic":  "/ˈdʊrəbl/",
+        "phonetic":  "/ˈdʊrəbəl/",
         "pos":  "adj",
         "meaningVi":  "bền bỉ chắc chắn",
         "example":  {
@@ -6537,7 +6537,7 @@
         "id":  "en-s2-u8-b68",
         "unitId":  8,
         "text":  "practical",
-        "phonetic":  "/ˈpræktɪkl/",
+        "phonetic":  "/ˈpræktɪkəl/",
         "pos":  "adj",
         "meaningVi":  "thực tế hữu dụng",
         "example":  {
@@ -6559,7 +6559,7 @@
         "id":  "en-s2-u8-b69",
         "unitId":  8,
         "text":  "versatile",
-        "phonetic":  "/ˈvɜːrsətl/",
+        "phonetic":  "/ˈvɜːrsətəl/",
         "pos":  "adj",
         "meaningVi":  "đa năng linh hoạt",
         "example":  {

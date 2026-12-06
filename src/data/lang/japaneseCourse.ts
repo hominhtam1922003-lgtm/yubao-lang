@@ -132,7 +132,7 @@ const JAPANESE_UNITS: LangUnit[] = [
       explainVi: 'Trợ từ を (đọc là "o") đứng ngay sau đối tượng bị tác động (ví dụ: ラーメンを食べます = ăn mì ramen).',
       vsVietnameseVi: 'Ngược hoàn toàn trật tự tiếng Việt: "ăn cơm" → "cơm (o) ăn" (ごはんを食べます)!',
       commonMistakeVi: 'Đặt động từ trước tân ngữ theo thói quen tiếng Việt → luôn đưa động từ xuống CUỐI câu.',
-      example: { target: 'ラーメンとお茶をください。', reading: 'らーめんとおちゃをください。', phonetic: 'Raamen to ocha o kudasai.', vi: 'Cho tôi một bát ramen và một ly trà ạ.' },
+      example: { target: 'ラーメンとお茶をください。', reading: 'らーめんとおちゃをください。', phonetic: 'Rāmen to ocha o kudasai.', vi: 'Cho tôi một bát ramen và một ly trà ạ.' },
     },
     patterns: [
       {
@@ -150,12 +150,12 @@ const JAPANESE_UNITS: LangUnit[] = [
       },
     ],
     words: makeJaWords(2, [
-      ['ラーメン', 'らーめん', 'raamen', 'mì Ramen', 'このラーメンはおいしいです。', 'このらーめんはおいしいです。', 'Bát ramen này ngon quá.'],
+      ['ラーメン', 'らーめん', 'rāmen', 'mì Ramen', 'このラーメンはおいしいです。', 'このらーめんはおいしいです。', 'Bát ramen này ngon quá.'],
       ['すし', 'すし', 'sushi', 'sushi', 'すしが大好きです。', 'すしがだいすきです。', 'Tôi cực kỳ thích sushi.'],
       ['ごはん', 'ごはん', 'gohan', 'cơm / bữa ăn', '朝ごはんを食べます。', 'あさごはんをたべます。', 'Tôi ăn bữa sáng.'],
       ['お茶', 'おちゃ', 'ocha', 'trà xanh', 'あついお茶をください。', 'あついおちゃをください。', 'Cho tôi trà nóng nhé.', 'Trà'],
       ['水', 'みず', 'mizu', 'nước lọc', 'お水をください。', 'おみずをください。', 'Cho tôi xin nước lọc ạ.', 'Thủy'],
-      ['コーヒー', 'こーひー', 'koohii', 'cà phê', '毎朝コーヒーを飲みます。', 'まいあさこーひーをのみます。', 'Mỗi sáng tôi uống cà phê.'],
+      ['コーヒー', 'こーひー', 'kōhī', 'cà phê', '毎朝コーヒーを飲みます。', 'まいあさこーひーをのみます。', 'Mỗi sáng tôi uống cà phê.'],
       ['パン', 'ぱん', 'pan', 'bánh mì', 'パンとミルクを買います。', 'ぱんとみるくをかいます。', 'Tôi mua bánh mì và sữa.'],
       ['食べる', 'たべる', 'taberu', 'ăn', 'いっしょに食べましょう。', 'いっしょにたべましょう。', 'Chúng ta cùng ăn nhé.', 'Thực'],
       ['飲む', 'のむ', 'nomu', 'uống', '冷たいお茶を飲みます。', 'つめたいおちゃをのみます。', 'Tôi uống trà lạnh.', 'Ẩm'],
@@ -660,10 +660,10 @@ const JAPANESE_UNITS: LangUnit[] = [
       ['きれい', 'きれい', 'kirei', 'đẹp / sạch sẽ (tính từ な)', 'きれいな花ですね。', 'きれいなはなですね。', 'Bông hoa đẹp quá.', '', 'Bẫy kinh điển: きれい là tính từ な!'],
       ['静か', 'しずか', 'shizuka', 'yên tĩnh (tính từ な)', '静かなカフェで勉強します。', 'しずかなかふぇでべんきょうします。', 'Tôi học bài ở quán cà phê yên tĩnh.', 'Tĩnh'],
       ['便利', 'べんり', 'benri', 'tiện lợi (tính từ な)', '日本の電車はとても便利です。', 'にほんのでんしゃはとてもべんりです。', 'Tàu điện Nhật Bản rất tiện lợi.', 'Tiện Lợi'],
-      ['有名', 'ゆうめい', 'yuumei', 'nổi tiếng (tính từ な)', 'ここは有名なラーメン屋です。', 'ここはゆうめいならーめんやです。', 'Đây là quán ramen nổi tiếng.', 'Hữu Danh'],
+      ['有名', 'ゆうめい', 'yūmei', 'nổi tiếng (tính từ な)', 'ここは有名なラーメン屋です。', 'ここはゆうめいならーめんやです。', 'Đây là quán ramen nổi tiếng.', 'Hữu Danh'],
       ['楽しい', 'たのしい', 'tanoshii', 'vui vẻ / thú vị', '日本語のクラスは楽しいです。', 'にほんごのくらすはたのしいです。', 'Lớp học tiếng Nhật rất vui.', 'Lạc'],
       ['難しい', 'むずかしい', 'muzukashii', 'khó', '漢字は少し難しいですが面白いです。', 'かんじはすこしむずかしいですがおもしろいです。', 'Kanji hơi khó nhưng rất thú vị.', 'Nan'],
-      ['やさしい', 'やさしい', 'yasashii', 'dễ / tốt bụng', 'この問題は易しいです。', 'このもんだいはやさしいです。', 'Câu hỏi này dễ lắm.'],
+      ['易しい', 'やさしい', 'yasashii', 'dễ dàng (phân biệt với 優しい: dịu dàng, tốt bụng)', 'この問題は易しいです。', 'このもんだいはやさしいです。', 'Câu hỏi này dễ lắm.', 'Dị'],
       ['忙しい', 'いそがしい', 'isogashii', 'bận rộn', '今週はとても忙しいです。', 'こんしゅうはとてもいそがしいです。', 'Tuần này tôi rất bận.', 'Mang'],
     ]),
     story: {
