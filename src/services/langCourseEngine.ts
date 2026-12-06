@@ -555,13 +555,21 @@ export function pickSmartLangDistractors(
   fallbackPool: LangVocabItem[],
   count: number,
   seed: number,
+  avoidHomophones = false,
 ): LangVocabItem[] {
   const prefIds = new Set(preferredPool.map((w) => w.id));
   const targetStage = Math.ceil(target.unitId / 4);
+  const targetPhonetic = target.phonetic.trim().toLowerCase();
+  const targetReading = (target.reading ?? '').trim().toLowerCase();
   const seenKey = new Set<string>([target.id, target.text.toLowerCase(), target.meaningVi.toLowerCase()]);
   const combined: LangVocabItem[] = [];
   for (const w of [...preferredPool, ...fallbackPool]) {
     if (w.id === target.id || w.text === target.text || w.meaningVi === target.meaningVi) continue;
+    if (avoidHomophones) {
+      const wp = w.phonetic.trim().toLowerCase();
+      const wr = (w.reading ?? '').trim().toLowerCase();
+      if ((wp && wp === targetPhonetic) || (wr && targetReading && wr === targetReading)) continue;
+    }
     if (seenKey.has(w.id)) continue;
     seenKey.add(w.id);
     combined.push(w);
@@ -628,8 +636,8 @@ export function buildLangLessonSession(params: {
   const pool = allCourseWords.length >= 8 ? allCourseWords : mergedWords;
   const qs: LangQuestion[] = [];
 
-  const pickDistractors = (target: LangVocabItem, salt: number, count = 3): LangVocabItem[] =>
-    pickSmartLangDistractors(target, chosen, mergedWords.length >= 6 ? mergedWords : pool, count, seed + salt);
+  const pickDistractors = (target: LangVocabItem, salt: number, count = 3, avoidHomophones = false): LangVocabItem[] =>
+    pickSmartLangDistractors(target, chosen, mergedWords.length >= 6 ? mergedWords : pool, count, seed + salt, avoidHomophones);
 
   // 1-2 (người mới hoàn toàn: giới thiệu ĐỦ CẢ 4 từ lõi có IPA/Furigana; chuẩn: 2 câu)
   chosen.slice(0, isGentleBeginner ? chosen.length : 2).forEach((w, idx) => {
@@ -730,7 +738,7 @@ export function buildLangLessonSession(params: {
   // 4: Nghe thuần chọn từ
   const pureW = chosen[2] ?? chosen[0];
   if (pureW) {
-    const dist = pickDistractors(pureW, 43);
+    const dist = pickDistractors(pureW, 43, 3, true);
     qs.push({
       id: `${lang}-lt-${pureW.id}`,
       kind: 'listen-target',
