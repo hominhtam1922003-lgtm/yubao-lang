@@ -1,0 +1,75 @@
+name: Deploy Yubao Lang to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - name: Install dependencies
+        run: npm ci
+      - name: Run 4-Gate Content Dictionary QA
+        run: npm run qa:content
+      - name: Run full test suite (Unit + AppSec + DOM Chaos E2E)
+        run: npm test
+      - name: Build sealed static bundle (.ybc + Zero-Key Guard)
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
+        run: npm run build
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Checkout for post-deploy verification
+        uses: actions/checkout@v4
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Post-deploy live verification (sw.js + .ybc sealed vault)
+        env:
+          LIVE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          EXPECTED=$(grep -oE "yubao-lang-v[0-9]+" public/sw.js | head -n 1)
+          echo "Expected CACHE_NAME: $EXPECTED"
+          for i in 1 2 3 4 5 6; do
+            BODY=$(curl -fsSL "${LIVE_URL%/}/sw.js?t=$(date +%s)" || true)
+            if echo "$BODY" | grep -q "$EXPECTED"; then
+              echo "Verified live sw.js matches $EXPECTED"
+              JSON_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${LIVE_URL%/}/content/en/stage-1/words.json")
+              YBC_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${LIVE_URL%/}/content/en/stage-1/words.ybc")
+              echo "Sealed vault check: words.json=$JSON_STATUS words.ybc=$YBC_STATUS"
+              test "$JSON_STATUS" = "404" && test "$YBC_STATUS" = "200"
+              exit 0
+            fi
+            echo "Attempt $i: waiting 10s for Pages CDN..."
+            sleep 10
+          done
+          echo "ERROR: Live sw.js did not match $EXPECTED"
+          exit 1

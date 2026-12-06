@@ -1,0 +1,629 @@
+{
+  "stages": [
+    {
+      "id": 1,
+      "title": "Chặng 1 — Làm quen công việc",
+      "subtitle": "Chào hỏi đối tác, giới thiệu công ty, báo giá, đơn hàng và tiếp khách",
+      "colorToken": "comm",
+      "grammarNotes": [
+        {
+          "title": "Đổi lịch họp: 改期、提前、推迟",
+          "pattern": "会议 + 改期/推迟 + 到 + ngày mới | 提前 + 到 + giờ mới",
+          "explainVi": "改期 là đổi sang ngày khác, 提前 là dời lên sớm hơn, 推迟 là hoãn xuống muộn hơn. Luôn nói rõ mốc thời gian mới sau chữ 到。",
+          "exampleHanzi": "会议改期到星期五，可以吗？",
+          "exampleVi": "Cuộc họp đổi sang thứ Sáu, được không?"
+        },
+        {
+          "title": "Email chuẩn mực: 附件是…，请查收",
+          "pattern": "附件 + 是 + tên tài liệu ，请查收",
+          "explainVi": "Cuối email thương mại, ghi rõ tệp đính kèm là gì và kết bằng 请查收 (xin kiểm tra và nhận giúp); cần phản hồi sớm thì thêm 请尽快回复。",
+          "exampleHanzi": "附件是目录，请查收。",
+          "exampleVi": "Tệp đính kèm là danh mục, xin kiểm nhận."
+        },
+        {
+          "title": "Mời rượu trang trọng: 给您敬酒",
+          "pattern": "Tôi + 给 + 您/经理 + 敬酒 ，干杯！",
+          "explainVi": "Nâng ly hướng về khách và dùng 敬酒 để mời rượu một cách kính trọng; cả bàn cùng hô 干杯 (cạn ly). Với khách, luôn dùng 您 thay cho 你。",
+          "exampleHanzi": "经理，我给您敬酒，干杯！",
+          "exampleVi": "Quản lý, tôi xin mời rượu ngài, cạn ly!"
+        },
+        {
+          "title": "Hỏi năng suất: 这条生产线一天能生产…",
+          "pattern": "这条 + 生产线 + 一天 + 能 + 生产 + số lượng + 产品",
+          "explainVi": "生产线 đi với lượng từ 条. Hỏi năng suất bằng mẫu 'một ngày sản xuất được bao nhiêu', động từ năng lực 能 đứng trước 生产。",
+          "exampleHanzi": "这条生产线一天能生产五百个产品。",
+          "exampleVi": "Dây chuyền này một ngày sản xuất được năm trăm sản phẩm."
+        }
+      ],
+      "storyChapter": {
+        "title": "Chương 1: Đơn hàng đầu tiên của đoàn",
+        "teaserVi": "Sau những ngày làm quen đối tác, giới thiệu công ty, hỏi giá và thăm nhà máy, đoàn của chị Hà nhận được cuộc gọi mong đợi nhất chặng: khách muốn đặt đơn hàng đầu tiên!",
+        "readingId": "story-bc-c1"
+      },
+      "stageTestId": "bc-stage-1-test",
+      "topics": [
+        {
+          "id": 1,
+          "stage": 1,
+          "title": "Chào hỏi đối tác & trao danh thiếp",
+          "subtitle": "Chào đối tác, trao danh thiếp, hỏi chức vụ và bộ phận phụ trách",
+          "storyTagVi": "Ngày 1 · Quảng Châu — Chào hỏi đối tác & trao danh thiếp",
+          "connectsFromVi": "Tiếp nối Bài 0: đã có 30 từ công sở cốt lõi, giờ dùng ngay trong buổi gặp đầu tiên.",
+          "ready": true,
+          "lessonIds": [
+            "bc-t0-nen-tang",
+            "bc-t1-giao-tiep",
+            "bc-t1-doc",
+            "bc-t1-nghe",
+            "bc-t1-viet"
+          ],
+          "readingId": "r-bc-t1"
+        },
+        {
+          "id": 2,
+          "stage": 1,
+          "title": "Giới thiệu công ty & sản phẩm",
+          "subtitle": "Nghe giới thiệu năm thành lập, quy mô và sản phẩm chủ yếu",
+          "storyTagVi": "Ngày 2 · Thâm Quyến — Giới thiệu công ty & sản phẩm",
+          "connectsFromVi": "Tiếp nối chủ đề 1 ở Quảng Châu: đã biết chào hỏi và hỏi chức vụ, giờ nghe giới thiệu công ty.",
+          "ready": true,
+          "lessonIds": [
+            "bc-t2-giao-tiep",
+            "bc-t2-doc",
+            "bc-t2-nghe",
+            "bc-t2-viet"
+          ],
+          "readingId": "r-bc-t2"
+        },
+        {
+          "id": 3,
+          "stage": 1,
+          "title": "Hỏi giá & báo giá",
+          "subtitle": "Hỏi đơn giá, tổng giá, xin ưu đãi và xem catalogue",
+          "storyTagVi": "Ngày 3 · Quế Lâm — Hỏi giá & báo giá",
+          "connectsFromVi": "Tiếp nối chủ đề 2 ở Thâm Quyến: đã biết đối tác sản xuất gì, giờ tới phần quan trọng nhất — giá.",
+          "ready": true,
+          "lessonIds": [
+            "bc-t3-giao-tiep",
+            "bc-t3-doc",
+            "bc-t3-nghe",
+            "bc-t3-viet"
+          ],
+          "readingId": "r-bc-t3"
+        },
+        {
+          "id": 4,
+          "stage": 1,
+          "title": "Đặt hàng & xác nhận đơn",
+          "subtitle": "Chốt đơn: xác nhận số lượng, quy cách, kích thước, đóng gói",
+          "storyTagVi": "Ngày 4 · Dương Sóc — Đặt hàng & xác nhận đơn",
+          "connectsFromVi": "Tiếp nối chủ đề 3 ở Quế Lâm: giá và ưu đãi đã rõ, giờ chốt đơn cho chắc chắn.",
+          "ready": true,
+          "lessonIds": [
+            "bc-t4-giao-tiep",
+            "bc-t4-doc",
+            "bc-t4-nghe",
+            "bc-t4-viet"
+          ],
+          "readingId": "r-bc-t4"
+        },
+        {
+          "id": 5,
+          "stage": 1,
+          "title": "Hẹn lịch & đổi lịch họp",
+          "subtitle": "Đổi lịch họp, dời sớm hay hoãn lại đều nói rõ ràng",
+          "storyTagVi": "Ngày 6 · Côn Minh — cuộc họp đổi lịch",
+          "connectsFromVi": "Từ Dương Sóc sang Côn Minh, đoàn khớp lịch họp với phía đối tác",
+          "ready": true,
+          "lessonIds": [
+            "bc-t5-giao-tiep",
+            "bc-t5-doc",
+            "bc-t5-nghe",
+            "bc-t5-viet"
+          ],
+          "readingId": "r-bc-t5"
+        },
+        {
+          "id": 6,
+          "stage": 1,
+          "title": "Điện thoại & email công việc",
+          "subtitle": "Gửi tệp đính kèm, viết tiêu đề rõ ràng, nhờ đối tác kiểm nhận",
+          "storyTagVi": "Ngày 7 · Đại Lý — hộp thư đầy email công việc",
+          "connectsFromVi": "Lịch họp vừa chốt, đoàn chuyển sang xử lý điện thoại và email",
+          "ready": true,
+          "lessonIds": [
+            "bc-t6-giao-tiep",
+            "bc-t6-doc",
+            "bc-t6-nghe",
+            "bc-t6-viet"
+          ],
+          "readingId": "r-bc-t6"
+        },
+        {
+          "id": 7,
+          "stage": 1,
+          "title": "Tiếp khách & tiệc chiêu đãi",
+          "subtitle": "Chiêu đãi khách, mời rượu và cạn ly đúng phép lịch sự",
+          "storyTagVi": "Ngày 8 · Lệ Giang — bữa tiệc chiêu đãi khách",
+          "connectsFromVi": "Email xong xuôi, đoàn lên Lệ Giang gặp khách trực tiếp",
+          "ready": true,
+          "lessonIds": [
+            "bc-t7-giao-tiep",
+            "bc-t7-doc",
+            "bc-t7-nghe",
+            "bc-t7-viet"
+          ],
+          "readingId": "r-bc-t7"
+        },
+        {
+          "id": 8,
+          "stage": 1,
+          "title": "Thăm nhà máy & dây chuyền",
+          "subtitle": "Vào phân xưởng, xem thiết bị và dây chuyền sản xuất",
+          "storyTagVi": "Ngày 9 · Thành Đô — tham quan nhà máy của đối tác",
+          "connectsFromVi": "Khách hài lòng sau bữa tiệc, đoàn đi thăm tận nhà máy",
+          "ready": true,
+          "lessonIds": [
+            "bc-t8-giao-tiep",
+            "bc-t8-doc",
+            "bc-t8-nghe",
+            "bc-t8-viet"
+          ],
+          "readingId": "r-bc-t8"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Chặng 2 — Giao dịch",
+      "subtitle": "Đàm phán, thanh toán, vận chuyển, kiểm hàng, hợp đồng và marketing",
+      "colorToken": "read",
+      "grammarNotes": [
+        {
+          "title": "Mặc cả chuyên nghiệp",
+          "pattern": "如果___，我们可以让步",
+          "explainVi": "Đặt điều kiện trước rồi mới hứa nhượng bộ: nếu điều kiện tốt, hai bên có thể nhượng bộ.",
+          "exampleHanzi": "如果条件好，双方可以让步。",
+          "exampleVi": "Nếu điều kiện tốt, hai bên có thể nhượng bộ."
+        },
+        {
+          "title": "Xử lý phàn nàn",
+          "pattern": "我们会处理，给您赔偿",
+          "explainVi": "Nhận xử lý trước, đưa cách giải quyết sau: đổi trả hoặc bồi thường, rồi hứa cải tiến.",
+          "exampleHanzi": "客户投诉了，我们会处理。",
+          "exampleVi": "Khách hàng đã khiếu nại, chúng tôi sẽ xử lý."
+        },
+        {
+          "title": "Ngôn ngữ hợp đồng",
+          "pattern": "签订___以后，合同生效",
+          "explainVi": "Thứ tự cố định trong hợp đồng: đọc điều khoản, ký kết, đóng dấu, rồi hợp đồng mới có hiệu lực.",
+          "exampleHanzi": "签订合同以后，合同生效。",
+          "exampleVi": "Sau khi ký kết hợp đồng, hợp đồng có hiệu lực."
+        },
+        {
+          "title": "Chốt đơn trực tuyến",
+          "pattern": "___开始了，请马上下单",
+          "explainVi": "Ngôn ngữ livestream ngắn và nhanh: mở màn chương trình giá sốc rồi kêu gọi đặt hàng ngay.",
+          "exampleHanzi": "秒杀开始了，请马上下单。",
+          "exampleVi": "Chương trình săn sale bắt đầu rồi, xin hãy đặt hàng ngay."
+        }
+      ],
+      "storyChapter": {
+        "title": "Chương 2: Hợp đồng lớn ký xong",
+        "teaserVi": "Buổi livestream ở Nam Kinh chốt lại Chặng 2 trọn vẹn: hợp đồng lớn đã ký và có hiệu lực, khiếu nại đã xử lý êm, sản phẩm bán chạy. Nhưng cuộc gọi lúc nửa đêm về một đơn hàng lớn bất ngờ kéo cả đoàn vào Chặng 3 — vận hành.",
+        "readingId": "story-bc-c2"
+      },
+      "stageTestId": "bc-stage-2-test",
+      "topics": [
+        {
+          "id": 9,
+          "stage": 2,
+          "title": "Đàm phán giá & điều kiện",
+          "subtitle": "Mặc cả chuyên nghiệp: đặt điều kiện, nhượng bộ và giữ底线",
+          "storyTagVi": "Ngày 11 · Đàm phán trên núi đá",
+          "connectsFromVi": "Chặng 1 đã chốt báo giá và thăm nhà máy ở Thành Đô — giờ là lúc dùng những con số đó để đàm phán thật.",
+          "ready": true,
+          "lessonIds": [
+            "bc-t9-giao-tiep",
+            "bc-t9-doc",
+            "bc-t9-nghe",
+            "bc-t9-viet"
+          ],
+          "readingId": "r-bc-t9"
+        },
+        {
+          "id": 10,
+          "stage": 2,
+          "title": "Thanh toán & hóa đơn",
+          "subtitle": "Trả cọc trước, giao hàng xong trả nốt — hóa đơn biên lai đủ cả",
+          "storyTagVi": "Ngày 12 · Thanh toán bên sông lớn",
+          "connectsFromVi": "Đàm phán ở Trương Gia Giới đã chốt: hai bên cùng nhượng bộ và ký thỏa thuận — giờ tới phần tiền.",
+          "ready": true,
+          "lessonIds": [
+            "bc-t10-giao-tiep",
+            "bc-t10-doc",
+            "bc-t10-nghe",
+            "bc-t10-viet"
+          ],
+          "readingId": "r-bc-t10"
+        },
+        {
+          "id": 11,
+          "stage": 2,
+          "title": "Vận chuyển & giao hàng",
+          "subtitle": "Hàng đã đi, mai tới kho — theo dõi物流 từng chặng",
+          "storyTagVi": "Ngày 13 · Chờ lô hàng đầu tiên",
+          "connectsFromVi": "Ở Vũ Hán đã chốt cách thanh toán: cọc trước, giao xong trả nốt — hàng bắt đầu lăn bánh từ đây.",
+          "ready": true,
+          "lessonIds": [
+            "bc-t11-giao-tiep",
+            "bc-t11-doc",
+            "bc-t11-nghe",
+            "bc-t11-viet"
+          ],
+          "readingId": "r-bc-t11"
+        },
+        {
+          "id": 12,
+          "stage": 2,
+          "title": "Kho bãi & kiểm hàng",
+          "subtitle": "Đối chiếu清单, kiểm từng kiện — đạt giữ lại, lỗi trả về",
+          "storyTagVi": "Ngày 14 · Kiểm lô hàng đầu tiên",
+          "connectsFromVi": "Ở Trường Sa, hàng đã发货 và hẹn mai tới kho — hôm nay hàng nằm ngay trước mắt để kiểm.",
+          "ready": true,
+          "lessonIds": [
+            "bc-t12-giao-tiep",
+            "bc-t12-doc",
+            "bc-t12-nghe",
+            "bc-t12-viet"
+          ],
+          "readingId": "r-bc-t12"
+        },
+        {
+          "id": 13,
+          "stage": 2,
+          "title": "Chất lượng & khiếu nại",
+          "subtitle": "Xử lý phàn nàn: 我们会处理，给您赔偿",
+          "storyTagVi": "Đoàn tới Hàng Châu. Ngay buổi sáng, một khách hàng gọi điện khiếu nại vì bao bì sản phẩm bị lỗi. Chị Hà giao cho Yubao cùng quản lý Vương xử lý vụ việc cho êm đẹp trước khi đoàn đi tiếp.",
+          "connectsFromVi": "Ở chặng trước, đoàn vừa kiểm hàng xong ở kho. Giờ Yubao học cách đối mặt với lời phàn nàn của khách một cách chuyên nghiệp.",
+          "ready": true,
+          "lessonIds": [
+            "bc-t13-giao-tiep",
+            "bc-t13-doc",
+            "bc-t13-nghe",
+            "bc-t13-viet"
+          ],
+          "readingId": "r-bc-t13"
+        },
+        {
+          "id": 14,
+          "stage": 2,
+          "title": "Hợp đồng & điều khoản",
+          "subtitle": "Ngôn ngữ hợp đồng: 合同生效、违约责任",
+          "storyTagVi": "Đoàn tới Tô Châu cho buổi làm việc quan trọng nhất chặng: ký hợp đồng lớn với phía đối tác. Yubao được giao đọc kỹ từng điều khoản trước khi quản lý Vương đóng dấu.",
+          "connectsFromVi": "Khiếu nại ở Hàng Châu đã xử lý êm. Giờ là lúc biến thỏa thuận miệng thành văn bản có giá trị pháp lý.",
+          "ready": true,
+          "lessonIds": [
+            "bc-t14-giao-tiep",
+            "bc-t14-doc",
+            "bc-t14-nghe",
+            "bc-t14-viet"
+          ],
+          "readingId": "r-bc-t14"
+        },
+        {
+          "id": 15,
+          "stage": 2,
+          "title": "Marketing & quảng bá sản phẩm",
+          "subtitle": "Nói về thị trường: 通过广告推广、口碑很好",
+          "storyTagVi": "Đoàn tới Thượng Hải — thị trường lớn nhất chuyến đi. Hợp đồng đã ký, giờ phải đưa sản phẩm tới tay người tiêu dùng. Quản lý Vương giao cho Yubao phụ trách phần quảng bá và khuyến mãi.",
+          "connectsFromVi": "Hợp đồng lớn ở Tô Châu đã có hiệu lực. Có hàng rồi, giờ đoàn phải bán được hàng.",
+          "ready": true,
+          "lessonIds": [
+            "bc-t15-giao-tiep",
+            "bc-t15-doc",
+            "bc-t15-nghe",
+            "bc-t15-viet"
+          ],
+          "readingId": "r-bc-t15"
+        },
+        {
+          "id": 16,
+          "stage": 2,
+          "title": "Bán hàng livestream",
+          "subtitle": "Chốt đơn trực tuyến: 马上下单、销量不错",
+          "storyTagVi": "Đoàn tới Nam Kinh — điểm cuối của Chặng 2. Tối nay Yubao lần đầu làm người dẫn trong một buổi bán hàng livestream. Nếu buổi phát thành công, hợp đồng lớn coi như khép lại trọn vẹn.",
+          "connectsFromVi": "Ở Thượng Hải, đoàn đã quảng bá sản phẩm qua các kênh truyền thống. Giờ thử kênh bán hàng trực tuyến đang rất nóng.",
+          "ready": true,
+          "lessonIds": [
+            "bc-t16-giao-tiep",
+            "bc-t16-doc",
+            "bc-t16-nghe",
+            "bc-t16-viet"
+          ],
+          "readingId": "r-bc-t16"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Chặng 3 — Vận hành & quan hệ",
+      "subtitle": "Họp hành, báo cáo, tuyển dụng, đào tạo, hậu mãi và văn hóa công sở",
+      "colorToken": "review",
+      "grammarNotes": [
+        {
+          "title": "Giao việc và phân công (chủ đề 17)",
+          "pattern": "你负责 ___，他负责 ___",
+          "explainVi": "Chia việc rõ người rõ mảng bằng cấu trúc 负责: mỗi người phụ trách một phần, tránh chồng chéo khi họp nhóm.",
+          "exampleHanzi": "你负责记录，他负责发言。",
+          "exampleVi": "Bạn phụ trách ghi chép, anh ấy phụ trách phát biểu."
+        },
+        {
+          "title": "Đọc số liệu báo cáo (chủ đề 18)",
+          "pattern": "___ 增长了百分之 ___",
+          "explainVi": "Báo cáo tiến độ bằng số liệu: nêu chỉ số, nói tăng (增长) hay giảm (下降) bao nhiêu phần trăm, rồi nhận xét xu hướng (趋势).",
+          "exampleHanzi": "销量增长了，趋势很好。",
+          "exampleVi": "Lượng bán đã tăng, xu hướng rất tốt."
+        },
+        {
+          "title": "Hậu mãi chuẩn mực (chủ đề 21)",
+          "pattern": "售后服务 + 好，客户 + 满意度 + 高",
+          "explainVi": "Chuỗi hậu mãi hoàn chỉnh: làm tốt dịch vụ sau bán, giải quyết kịp thời, hỏi thăm lại — mức độ hài lòng của khách tự khắc cao.",
+          "exampleHanzi": "我们及时回访客户，满意度很高。",
+          "exampleVi": "Chúng tôi kịp thời hỏi thăm lại khách hàng, mức độ hài lòng rất cao."
+        },
+        {
+          "title": "Ứng phó sự cố (chủ đề 23)",
+          "pattern": "先沟通，再解释，最后做方案",
+          "explainVi": "Trình tự xử lý sự cố với đối tác: trao đổi trước, giải thích nguyên nhân, cuối cùng mới chốt phương án — không giấu, không đổ lỗi.",
+          "exampleHanzi": "有突发情况，我们先沟通，再解释。",
+          "exampleVi": "Có tình huống đột xuất, chúng ta trao đổi trước, rồi giải thích."
+        }
+      ],
+      "storyChapter": {
+        "title": "Chương 3: Từ hậu mãi tới thị trường mới",
+        "teaserVi": "Yubao khép lại chặng 3 bằng hậu mãi tận tâm, một hội chợ đông khách, một sự cố được xử lý gọn và một món quà kỷ niệm — phía trước là thị trường lớn hơn đang chờ đoàn ở chặng cuối.",
+        "readingId": "story-bc-c3"
+      },
+      "stageTestId": "bc-stage-3-test",
+      "topics": [
+        {
+          "id": 17,
+          "stage": 3,
+          "title": "Họp nhóm & phân công",
+          "subtitle": "Giao việc: 你负责…，他负责…",
+          "storyTagVi": "Ngày 21 · Thanh Đảo — Họp nhóm & phân công",
+          "connectsFromVi": "Chặng 2 khép lại ở Nam Kinh với đơn hàng chốt qua livestream — sang Chặng 3, đoàn bắt đầu vận hành như một nhóm làm việc thật sự.",
+          "ready": true,
+          "lessonIds": [
+            "bc-t17-giao-tiep",
+            "bc-t17-doc",
+            "bc-t17-nghe",
+            "bc-t17-viet"
+          ],
+          "readingId": "r-bc-t17"
+        },
+        {
+          "id": 18,
+          "stage": 3,
+          "title": "Báo cáo tiến độ & số liệu",
+          "subtitle": "Đọc số liệu: 增长了百分之…，趋势是…",
+          "storyTagVi": "Ngày 22 · Tế Nam — Báo cáo tiến độ & số liệu",
+          "connectsFromVi": "Ở Thanh Đảo đoàn vừa phân công việc rõ ràng (Bài 17) — nay Yubao dùng đúng phần việc được giao để thống kê số liệu cho buổi báo cáo.",
+          "ready": true,
+          "lessonIds": [
+            "bc-t18-giao-tiep",
+            "bc-t18-doc",
+            "bc-t18-nghe",
+            "bc-t18-viet"
+          ],
+          "readingId": "r-bc-t18"
+        },
+        {
+          "id": 19,
+          "stage": 3,
+          "title": "Phỏng vấn & tuyển dụng",
+          "subtitle": "Hỏi đáp phỏng vấn: 待遇怎么样？什么时候能上班？",
+          "storyTagVi": "Ngày 23 · Thiên Tân — Phỏng vấn & tuyển dụng",
+          "connectsFromVi": "Số liệu ở Tế Nam cho thấy đơn hàng tăng (Bài 18) — vì vậy đối tác mở buổi tuyển dụng ở Thiên Tân và đoàn tới dự cùng.",
+          "ready": true,
+          "lessonIds": [
+            "bc-t19-giao-tiep",
+            "bc-t19-doc",
+            "bc-t19-nghe",
+            "bc-t19-viet"
+          ],
+          "readingId": "r-bc-t19"
+        },
+        {
+          "id": 20,
+          "stage": 3,
+          "title": "Đào tạo nhân viên mới",
+          "subtitle": "Hướng dẫn người mới: 先熟悉…，有问题问师傅",
+          "storyTagVi": "Ngày 24 · Bắc Kinh — Đào tạo nhân viên mới",
+          "connectsFromVi": "Người mới được tuyển ở Thiên Tân (Bài 19) hôm nay chính thức đi làm — cả đoàn cùng dự buổi đào tạo đầu tiên ở Bắc Kinh.",
+          "ready": true,
+          "lessonIds": [
+            "bc-t20-giao-tiep",
+            "bc-t20-doc",
+            "bc-t20-nghe",
+            "bc-t20-viet"
+          ],
+          "readingId": "r-bc-t20"
+        },
+        {
+          "id": 21,
+          "stage": 3,
+          "title": "Chăm sóc khách hàng & hậu mãi",
+          "subtitle": "Hậu mãi: nghe khách, giải quyết kịp thời, hỏi thăm lại",
+          "storyTagVi": "Thẩm Dương — Yubao phụ trách hậu mãi, giữ mức độ hài lòng của khách thật cao.",
+          "connectsFromVi": "Từ đào tạo nhân viên mới ở Bắc Kinh, Yubao chuyển sang mảng chăm sóc khách hàng sau bán.",
+          "ready": true,
+          "lessonIds": [
+            "bc-t21-giao-tiep",
+            "bc-t21-doc",
+            "bc-t21-nghe",
+            "bc-t21-viet"
+          ],
+          "readingId": "r-bc-t21"
+        },
+        {
+          "id": 22,
+          "stage": 3,
+          "title": "Hội chợ & triển lãm thương mại",
+          "subtitle": "Tại gian hàng: giới thiệu sản phẩm trưng bày, ghi khách tiềm năng",
+          "storyTagVi": "Đại Liên — đoàn dự hội chợ, Yubao đón khách tại gian hàng.",
+          "connectsFromVi": "Từ hậu mãi ở Thẩm Dương, đoàn mang uy tín tới hội chợ để tìm khách mới.",
+          "ready": true,
+          "lessonIds": [
+            "bc-t22-giao-tiep",
+            "bc-t22-doc",
+            "bc-t22-nghe",
+            "bc-t22-viet"
+          ],
+          "readingId": "r-bc-t22"
+        },
+        {
+          "id": 23,
+          "stage": 3,
+          "title": "Xử lý sự cố với đối tác",
+          "subtitle": "Ứng phó khẩn: trao đổi trước, giải thích rõ, chốt phương án",
+          "storyTagVi": "Cáp Nhĩ Tân — hàng không tới kịp, cả đoàn cùng xử lý sự cố.",
+          "connectsFromVi": "Sau hội chợ ở Đại Liên, sự cố đầu tiên của chặng thử thách uy tín của đoàn.",
+          "ready": true,
+          "lessonIds": [
+            "bc-t23-giao-tiep",
+            "bc-t23-doc",
+            "bc-t23-nghe",
+            "bc-t23-viet"
+          ],
+          "readingId": "r-bc-t23"
+        },
+        {
+          "id": 24,
+          "stage": 3,
+          "title": "Văn hóa công sở & quà tặng",
+          "subtitle": "Tặng quà tinh tế: đúng mực, đúng tấm lòng, tránh điều kiêng kỵ",
+          "storyTagVi": "Hô Hòa Hạo Đặc — món quà kỷ niệm khép lại chặng 3.",
+          "connectsFromVi": "Từ sự cố ở Cáp Nhĩ Tân, món quà là lời cảm ơn đối tác đã thông cảm.",
+          "ready": true,
+          "lessonIds": [
+            "bc-t24-giao-tiep",
+            "bc-t24-doc",
+            "bc-t24-nghe",
+            "bc-t24-viet"
+          ],
+          "readingId": "r-bc-t24"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Chặng 4 — Mở rộng & hợp tác",
+      "subtitle": "Kế hoạch kinh doanh, thị trường mới, hợp tác chiến lược và tổng kết",
+      "colorToken": "write",
+      "grammarNotes": [
+        {
+          "title": "Kế hoạch quý: mục tiêu và ngân sách",
+          "pattern": "本季度的目标是 ___，预算里有 ___",
+          "explainVi": "Trình bày kế hoạch quý theo thứ tự: mục tiêu trước, chỉ tiêu phải hoàn thành, rồi ngân sách và chi phí.",
+          "exampleHanzi": "本季度的目标是销量增长。",
+          "exampleVi": "Mục tiêu của quý này là doanh số tăng trưởng."
+        },
+        {
+          "title": "Phân tích cơ hội: nhu cầu và cạnh tranh",
+          "pattern": "___ 很大，___ 也很大",
+          "explainVi": "Báo cáo khảo sát thị trường luôn nói cả hai mặt: nhu cầu là cơ hội, cạnh tranh và đối thủ là khó khăn.",
+          "exampleHanzi": "这里需求很大，竞争也很大。",
+          "exampleVi": "Ở đây nhu cầu rất lớn, cạnh tranh cũng rất lớn."
+        },
+        {
+          "title": "Cam kết hợp tác: lâu dài, cùng thắng",
+          "pattern": "___ 合作，双方 ___",
+          "explainVi": "Hai cụm trang trọng để chốt đàm phán chiến lược: hợp tác lâu dài và hai bên cùng thắng.",
+          "exampleHanzi": "长期合作，双方共赢。",
+          "exampleVi": "Hợp tác lâu dài, hai bên cùng thắng."
+        },
+        {
+          "title": "Tổng kết năm và hướng tới năm mới",
+          "pattern": "今年的 ___ 很好，展望明年",
+          "explainVi": "Tổng kết mở bằng thành tích của năm và chốt bằng hướng tới năm sau để mở ra mục tiêu mới.",
+          "exampleHanzi": "今年的业绩很好，展望明年。",
+          "exampleVi": "Thành tích năm nay rất tốt, hướng tới năm sau."
+        }
+      ],
+      "storyChapter": {
+        "title": "Chương 4: Đối tác chiến lược và tiệc tất niên ở Lhasa",
+        "teaserVi": "Ngày cuối của hành trình ở Lhasa: hai bên ký kết đối tác chiến lược, tổng kết một năm thắng lợi và nâng ly tất niên — khép lại hành trình thương mại trọn vẹn.",
+        "readingId": "story-bc-c4"
+      },
+      "stageTestId": "bc-stage-4-test",
+      "topics": [
+        {
+          "id": 25,
+          "stage": 4,
+          "title": "Kế hoạch kinh doanh & ngân sách",
+          "subtitle": "Mục tiêu quý, chỉ tiêu, ngân sách, lợi nhuận và chi phí",
+          "storyTagVi": "Ngày 30 · Ngân Xuyên — chốt kế hoạch quý mới",
+          "connectsFromVi": "Tiếp nối Chặng 3: Vận hành & quan hệ",
+          "ready": true,
+          "lessonIds": [
+            "bc-t25-giao-tiep",
+            "bc-t25-doc",
+            "bc-t25-nghe",
+            "bc-t25-viet"
+          ],
+          "readingId": "r-bc-t25"
+        },
+        {
+          "id": 26,
+          "stage": 4,
+          "title": "Khảo sát & mở thị trường mới",
+          "subtitle": "Khảo sát nhu cầu, phân tích cạnh tranh và tìm cơ hội kinh doanh",
+          "storyTagVi": "Ngày 31 · Lan Châu — một ngày khảo sát thị trường",
+          "connectsFromVi": "Tiếp nối Bài 25: Kế hoạch kinh doanh & ngân sách",
+          "ready": true,
+          "lessonIds": [
+            "bc-t26-giao-tiep",
+            "bc-t26-doc",
+            "bc-t26-nghe",
+            "bc-t26-viet"
+          ],
+          "readingId": "r-bc-t26"
+        },
+        {
+          "id": 27,
+          "stage": 4,
+          "title": "Hợp tác lâu dài & đối tác chiến lược",
+          "subtitle": "Cam kết hợp tác lâu dài, hai bên cùng thắng",
+          "storyTagVi": "Ngày 33 · Tây Ninh — nâng tầm quan hệ đối tác",
+          "connectsFromVi": "Tiếp nối Bài 26: Khảo sát & mở thị trường mới",
+          "ready": true,
+          "lessonIds": [
+            "bc-t27-giao-tiep",
+            "bc-t27-doc",
+            "bc-t27-nghe",
+            "bc-t27-viet"
+          ],
+          "readingId": "r-bc-t27"
+        },
+        {
+          "id": 28,
+          "stage": 4,
+          "title": "Tổng kết năm & tiệc tất niên",
+          "subtitle": "Tổng kết thành tích năm, trao giải, bốc thăm và hướng tới năm mới",
+          "storyTagVi": "Ngày 34 · Lhasa — ký kết chiến lược và tiệc tất niên khép lại hành trình",
+          "connectsFromVi": "Tiếp nối Bài 27: Hợp tác lâu dài & đối tác chiến lược",
+          "ready": true,
+          "lessonIds": [
+            "bc-t28-giao-tiep",
+            "bc-t28-doc",
+            "bc-t28-nghe",
+            "bc-t28-viet"
+          ],
+          "readingId": "r-bc-t28"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,889 @@
+import confetti from 'canvas-confetti';
+import HanziWriter from 'hanzi-writer';
+import { renderLangAppShell } from '../components/LangShell';
+import {
+  ENGLISH_CORE_TENSES,
+  ENGLISH_IPA_GROUPS,
+  ENGLISH_IRREGULAR_VERBS,
+  VIETNAMESE_EN_TRAPS,
+} from '../data/lang/englishIpaData';
+import {
+  HIRAGANA_46,
+  JAPANESE_KANJI_CARDS,
+  JAPANESE_VERB_CONJUGATIONS,
+  KANA_MODIFIERS,
+  KATAKANA_46,
+  type KanaCharItem,
+} from '../data/lang/japaneseKanaData';
+import { audioService } from '../services/audioPlayer';
+import { loadLangProgress, markLangSymbolMastered } from '../services/langCourseEngine';
+import { speakLangText, stopLangSpeech } from '../services/langSpeech';
+import { ensureProgress, ensureSettings, recordStudyActivity } from '../services/srsEngine';
+import { escapeHtml } from '../utils/html';
+import { shuffleWithSeed } from '../utils/shuffle';
+
+export type LangLabKind = 'en-phonics' | 'ja-kana' | 'ja-kanji';
+
+export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind): Promise<() => void> {
+  const lang = kind === 'en-phonics' ? 'en' : 'ja';
+  const [progress, settings] = await Promise.all([ensureProgress(), ensureSettings()]);
+  const body = renderLangAppShell({ root, lang, progress, settings });
+
+  // =========================================================================
+  // 1. PHÒNG 44 ÂM IPA TIẾNG ANH (`#/en/phonics`)
+  // =========================================================================
+  if (kind === 'en-phonics') {
+    let tab: 'ipa' | 'traps' | 'tenses' | 'quiz' = 'ipa';
+    let selectedIpa = ENGLISH_IPA_GROUPS[0].items[0];
+    const allIpa = ENGLISH_IPA_GROUPS.flatMap((g) => g.items);
+    let quizItems = shuffleWithSeed(allIpa, 73).slice(0, 8);
+    let qIdx = 0;
+    let qScore = 0;
+    let qAns: { picked: string; ok: boolean } | null = null;
+    let qDone = false;
+
+    const renderEn = () => {
+      const lp = loadLangProgress('en');
+      const masteredSet = new Set(lp.masteredSymbols);
+      let mainHtml = '';
+
+      if (tab === 'ipa') {
+        mainHtml = `
+          <div class="clay-card" style="padding:20px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:16px;">
+              <div style="width:74px;height:74px;border-radius:18px;background:var(--ac-brand-soft);border:2px solid var(--ac-brand);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:var(--ac-brand-text);">
+                /${escapeHtml(selectedIpa.ipa)}/
+              </div>
+              <div>
+                <div style="font-size:20px;font-weight:800;color:var(--ac-ink);">${escapeHtml(selectedIpa.example)} <span style="font-size:15px;color:var(--ac-brand-text);font-weight:700;">${escapeHtml(selectedIpa.wordIpa)}</span></div>
+                <div style="font-size:14px;color:var(--ac-muted);font-weight:600;">Nghĩa: ${escapeHtml(selectedIpa.vi)}</div>
+                <div style="font-size:14px;color:var(--ac-ink-2);margin-top:4px;">${escapeHtml(selectedIpa.tipVi)}</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-sm btn-listen" data-ipa-play="1">Nghe chuẩn</button>
+              <button type="button" class="btn btn-sm btn-soft" data-ipa-play="0.7">Chậm 0.7×</button>
+            </div>
+          </div>
+
+          ${ENGLISH_IPA_GROUPS.map(
+            (g) => `
+            <section class="clay-card" style="padding:18px;margin-bottom:16px;">
+              <h2 style="margin:0 0 4px;font-size:17px;color:var(--ac-ink);">${escapeHtml(g.title)}</h2>
+              <div style="font-size:13.5px;color:var(--ac-muted);margin-bottom:12px;">${escapeHtml(g.subtitleVi)}</div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px;">
+                ${g.items
+                  .map(
+                    (it) => `
+                    <button type="button" class="yw-match-card ${it.ipa === selectedIpa.ipa ? 'is-selected' : ''}" data-pick-ipa="${escapeHtml(it.ipa)}" style="min-height:70px;padding:8px;">
+                      <span style="font-size:18px;font-weight:800;color:var(--ac-brand-text);">/${escapeHtml(it.ipa)}/</span>
+                      <span style="font-size:13px;font-weight:700;color:var(--ac-ink);">${escapeHtml(it.example)}</span>
+                      ${masteredSet.has(it.ipa) ? `<span style="font-size:10px;color:#059669;">Đã nghe</span>` : ''}
+                    </button>
+                  `,
+                  )
+                  .join('')}
+              </div>
+            </section>
+          `,
+          ).join('')}
+        `;
+      } else if (tab === 'traps') {
+        mainHtml = `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            ${VIETNAMESE_EN_TRAPS.map(
+              (tr) => `
+              <section class="clay-card" style="padding:18px;">
+                <h2 style="margin:0 0 4px;font-size:17px;color:var(--ac-ink);">${escapeHtml(tr.title)}</h2>
+                <p style="margin:0 0 12px;font-size:14px;color:var(--ac-muted);">${escapeHtml(tr.tipVi)}</p>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;">
+                  ${tr.pairs
+                    .map(
+                      (p) => `
+                      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
+                        <button type="button" class="yw-match-card" data-speak-en="${escapeHtml(p.a)}" style="min-height:66px;padding:8px;">
+                          <span style="font-size:17px;font-weight:800;">${escapeHtml(p.a)}</span>
+                          <span style="font-size:12px;color:var(--ac-brand-text);">${escapeHtml(p.aIpa)}</span>
+                          <span style="font-size:12px;color:var(--ac-muted);">${escapeHtml(p.aVi)}</span>
+                        </button>
+                        <button type="button" class="yw-match-card" data-speak-en="${escapeHtml(p.b)}" style="min-height:66px;padding:8px;">
+                          <span style="font-size:17px;font-weight:800;">${escapeHtml(p.b)}</span>
+                          <span style="font-size:12px;color:#E11D48;">${escapeHtml(p.bIpa)}</span>
+                          <span style="font-size:12px;color:var(--ac-muted);">${escapeHtml(p.bVi)}</span>
+                        </button>
+                      </div>
+                    `,
+                    )
+                    .join('')}
+                </div>
+              </section>
+            `,
+            ).join('')}
+          </div>
+        `;
+      } else if (tab === 'tenses') {
+        mainHtml = `
+          <section class="clay-card" style="padding:18px;margin-bottom:16px;">
+            <h2 style="margin:0 0 12px;font-size:17px;color:var(--ac-ink);">8 Thì Cốt Lõi Tiếng Anh (chạm ví dụ để nghe)</h2>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px;">
+              ${ENGLISH_CORE_TENSES.map(
+                (t) => `
+                <button type="button" class="yw-match-card" data-speak-en="${escapeHtml(t.example)}" style="align-items:flex-start;text-align:left;padding:13px 15px;">
+                  <span style="font-size:14.5px;font-weight:800;color:var(--ac-ink);">${escapeHtml(t.name)}</span>
+                  <span style="font-size:13px;font-weight:800;color:var(--ac-brand-text);">${escapeHtml(t.formula)}</span>
+                  <span style="font-size:12.5px;color:var(--ac-muted);">${escapeHtml(t.whenVi)}</span>
+                  <span style="font-size:13.5px;font-weight:700;color:var(--ac-ink-2);margin-top:4px;">“${escapeHtml(t.example)}”</span>
+                  <span style="font-size:12px;color:var(--ac-muted);">${escapeHtml(t.exampleVi)}</span>
+                </button>
+              `,
+              ).join('')}
+            </div>
+          </section>
+          <section class="clay-card" style="padding:18px;">
+            <h2 style="margin:0 0 12px;font-size:17px;color:var(--ac-ink);">20 Động Từ Bất Quy Tắc Hay Dùng Nhất (V1 · V2 · V3)</h2>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;">
+              ${ENGLISH_IRREGULAR_VERBS.map(
+                (v) => `
+                <button type="button" class="yw-match-card" data-speak-en="${escapeHtml(`${v.v1}, ${v.v2.split('/')[0]}, ${v.v3.split('/')[0]}`)}" style="align-items:flex-start;text-align:left;padding:10px 13px;min-height:60px;">
+                  <span style="font-size:14.5px;font-weight:800;color:var(--ac-brand-text);">${escapeHtml(v.v1)} → ${escapeHtml(v.v2)} → ${escapeHtml(v.v3)}</span>
+                  <span style="font-size:12.5px;color:var(--ac-muted);">${escapeHtml(v.vi)}</span>
+                </button>
+              `,
+              ).join('')}
+            </div>
+          </section>
+        `;
+      } else {
+        if (qDone) {
+          mainHtml = `
+            <section class="clay-card" style="padding:28px;text-align:center;max-width:540px;margin:0 auto;">
+              <div style="margin-bottom:10px;"><span class="yw-room-pill">Hoàn thành</span></div>
+              <h2 style="margin:0 0 8px;">Hoàn thành Luyện tai 44 âm IPA</h2>
+              <p style="font-size:16px;font-weight:700;color:var(--ac-ink-2);margin:0 0 18px;">Đúng ${qScore}/${quizItems.length} câu · +${qScore * 5} XP</p>
+              <button type="button" class="btn btn-comm" data-ipa-restart>Luyện bộ 8 âm mới</button>
+            </section>
+          `;
+        } else {
+          const cur = quizItems[qIdx];
+          const opts = shuffleWithSeed(
+            [cur, ...shuffleWithSeed(allIpa.filter((x) => x.ipa !== cur.ipa), qIdx * 17 + 3).slice(0, 3)],
+            qIdx * 29 + 11,
+          );
+          mainHtml = `
+            <section class="clay-card" style="padding:24px;max-width:600px;margin:0 auto;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
+                <span class="yw-room-pill">Câu ${qIdx + 1}/${quizItems.length}</span>
+                <span style="font-weight:800;color:var(--ac-brand-text);">Đúng: ${qScore}</span>
+              </div>
+              <h2 style="margin:0 0 14px;font-size:19px;">Nghe từ mẫu và chọn ký hiệu âm IPA trọng tâm:</h2>
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px;">
+                <button type="button" class="btn btn-listen" data-ipa-qplay="1">Nghe chuẩn</button>
+                <button type="button" class="btn btn-soft" data-ipa-qplay="0.72">Nghe chậm</button>
+                <span style="font-size:22px;font-weight:800;color:var(--ac-ink);">${escapeHtml(cur.example)}</span>
+                <span style="font-size:14px;color:var(--ac-muted);">(${escapeHtml(cur.vi)})</span>
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
+                ${opts
+                  .map(
+                    (o) => `
+                    <button type="button" class="yw-match-card ${qAns && o.ipa === cur.ipa ? 'is-correct' : qAns && qAns.picked === o.ipa && !qAns.ok ? 'is-wrong' : ''}" data-ipa-qpick="${escapeHtml(o.ipa)}" ${qAns ? 'disabled' : ''}>
+                      <span style="font-size:24px;font-weight:800;">/${escapeHtml(o.ipa)}/</span>
+                    </button>
+                  `,
+                  )
+                  .join('')}
+              </div>
+              ${
+                qAns
+                  ? `<div style="margin-top:16px;padding:12px 14px;border-radius:14px;background:${qAns.ok ? 'var(--ac-brand-soft)' : 'var(--ac-err-soft)'};display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                      <div style="font-size:14px;font-weight:700;">${qAns.ok ? 'Chuẩn xác!' : 'Đáp án:'} ${escapeHtml(cur.example)} ${escapeHtml(cur.wordIpa)}</div>
+                      <button type="button" class="btn btn-sm btn-comm" data-ipa-qnext>${qIdx + 1 >= quizItems.length ? 'Xem kết quả' : 'Câu tiếp →'}</button>
+                    </div>`
+                  : ''
+              }
+            </section>
+          `;
+        }
+      }
+
+      body.innerHTML = `
+        <div style="margin-bottom:16px;">
+          <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Phòng Phát Âm 44 Âm IPA</h1>
+          <div style="font-size:14px;color:var(--ac-muted);">12 nguyên âm đơn · 8 nguyên âm đôi · 24 phụ âm & 4 bẫy phát âm đặc thù của người Việt.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+          <button type="button" class="btn btn-sm ${tab === 'ipa' ? 'btn-comm' : 'btn-soft'}" data-ipa-tab="ipa">1. Đủ 44 âm IPA</button>
+          <button type="button" class="btn btn-sm ${tab === 'traps' ? 'btn-comm' : 'btn-soft'}" data-ipa-tab="traps">2. Bẫy phát âm Việt–Anh</button>
+          <button type="button" class="btn btn-sm ${tab === 'tenses' ? 'btn-comm' : 'btn-soft'}" data-ipa-tab="tenses">3. 8 Thì & Bất quy tắc</button>
+          <button type="button" class="btn btn-sm ${tab === 'quiz' ? 'btn-comm' : 'btn-soft'}" data-ipa-tab="quiz">4. Luyện tai 8 câu</button>
+        </div>
+        ${mainHtml}
+      `;
+
+      body.querySelectorAll<HTMLElement>('[data-ipa-tab]').forEach((b) => {
+        b.addEventListener('click', () => {
+          tab = b.dataset.ipaTab as typeof tab;
+          renderEn();
+        });
+      });
+      body.querySelectorAll<HTMLElement>('[data-pick-ipa]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const found = allIpa.find((x) => x.ipa === b.dataset.pickIpa);
+          if (found) {
+            selectedIpa = found;
+            markLangSymbolMastered('en', found.ipa);
+            speakLangText('en', found.example, 0.92);
+            renderEn();
+          }
+        });
+      });
+      body.querySelectorAll<HTMLElement>('[data-ipa-play]').forEach((b) => {
+        b.addEventListener('click', () => speakLangText('en', selectedIpa.example, Number(b.dataset.ipaPlay) || 1));
+      });
+      body.querySelectorAll<HTMLElement>('[data-speak-en]').forEach((b) => {
+        b.addEventListener('click', () => speakLangText('en', b.dataset.speakEn ?? '', 0.92));
+      });
+      body.querySelectorAll<HTMLElement>('[data-ipa-qplay]').forEach((b) => {
+        b.addEventListener('click', () => speakLangText('en', quizItems[qIdx].example, Number(b.dataset.ipaQplay) || 1));
+      });
+      body.querySelectorAll<HTMLElement>('[data-ipa-qpick]').forEach((b) => {
+        b.addEventListener('click', () => {
+          if (qAns) return;
+          const picked = b.dataset.ipaQpick ?? '';
+          const ok = picked === quizItems[qIdx].ipa;
+          if (ok) {
+            qScore += 1;
+            markLangSymbolMastered('en', picked);
+            audioService.playSfx('ok');
+          } else {
+            audioService.playSfx('err');
+          }
+          qAns = { picked, ok };
+          renderEn();
+        });
+      });
+      body.querySelector('[data-ipa-qnext]')?.addEventListener('click', () => {
+        if (qIdx + 1 >= quizItems.length) {
+          qDone = true;
+          confetti({ particleCount: 60, spread: 70, origin: { y: 0.65 } });
+          void recordStudyActivity({ xpEarned: Math.max(15, qScore * 5) });
+          renderEn();
+          return;
+        }
+        qIdx += 1;
+        qAns = null;
+        renderEn();
+      });
+      body.querySelector('[data-ipa-restart]')?.addEventListener('click', () => {
+        quizItems = shuffleWithSeed(allIpa, Date.now() % 1000).slice(0, 8);
+        qIdx = 0;
+        qScore = 0;
+        qAns = null;
+        qDone = false;
+        renderEn();
+      });
+    };
+
+    renderEn();
+    return () => stopLangSpeech();
+  }
+
+  // =========================================================================
+  // 2. BẢNG CHỮ KANA TIẾNG NHẬT: ĐỦ 46 HIRAGANA + 46 KATAKANA + BIẾN ÂM + QUIZ (`#/ja/kana`)
+  // =========================================================================
+  if (kind === 'ja-kana') {
+    let tab: 'hiragana' | 'katakana' | 'modifiers' | 'verbs' | 'quiz' = 'hiragana';
+    let selectedKana: KanaCharItem = HIRAGANA_46[0];
+    const allKana = [...HIRAGANA_46, ...KATAKANA_46];
+    let quizItems = shuffleWithSeed(HIRAGANA_46, 41).slice(0, 10);
+    let qIdx = 0;
+    let qScore = 0;
+    let qAns: { picked: string; ok: boolean } | null = null;
+    let qDone = false;
+
+    const renderKana = () => {
+      const lp = loadLangProgress('ja');
+      const masteredSet = new Set(lp.masteredSymbols);
+      let mainHtml = '';
+
+      if (tab === 'hiragana' || tab === 'katakana') {
+        const list = tab === 'hiragana' ? HIRAGANA_46 : KATAKANA_46;
+        mainHtml = `
+          <div class="clay-card" style="padding:20px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:16px;">
+              <div style="width:76px;height:76px;border-radius:18px;background:var(--ac-brand-soft);border:2px solid var(--ac-brand);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;color:var(--ac-brand-text);">
+                ${escapeHtml(selectedKana.kana)}
+              </div>
+              <div>
+                <div style="font-size:21px;font-weight:800;color:var(--ac-ink);">${escapeHtml(selectedKana.romaji.toUpperCase())} <span style="font-size:14.5px;color:var(--ac-muted);font-weight:600;">· Ví dụ: ${escapeHtml(selectedKana.example)} (${escapeHtml(selectedKana.exampleVi)})</span></div>
+                <div style="font-size:14px;color:var(--ac-ink-2);margin-top:4px;">Mẹo nhớ: ${escapeHtml(selectedKana.tipVi)}</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-listen" data-kana-speak="${escapeHtml(selectedKana.kana)}">Nghe phát âm</button>
+          </div>
+
+          <section class="clay-card" style="padding:18px;">
+            <div style="font-size:13.5px;color:var(--ac-muted);margin-bottom:12px;">Chạm từng chữ để nghe phát âm giọng Tokyo và xem mẹo ghi nhớ hình ảnh:</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:8px;">
+              ${list
+                .map(
+                  (it) => `
+                  <button type="button" class="yw-match-card ${it.kana === selectedKana.kana ? 'is-selected' : ''}" data-pick-kana="${escapeHtml(it.kana)}" style="min-height:68px;padding:8px 6px;">
+                    <span style="font-size:26px;font-weight:800;color:var(--ac-ink);">${escapeHtml(it.kana)}</span>
+                    <span style="font-size:12px;color:var(--ac-brand-text);font-weight:700;">${escapeHtml(it.romaji)}</span>
+                    ${masteredSet.has(it.kana) ? `<span style="width:6px;height:6px;border-radius:50%;background:#10B981;"></span>` : ''}
+                  </button>
+                `,
+                )
+                .join('')}
+            </div>
+          </section>
+        `;
+      } else if (tab === 'modifiers') {
+        mainHtml = `
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            ${KANA_MODIFIERS.map(
+              (m) => `
+              <section class="clay-card" style="padding:18px;">
+                <h2 style="margin:0 0 12px;font-size:17px;color:var(--ac-ink);">${escapeHtml(m.title)}</h2>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;">
+                  ${m.items
+                    .map(
+                      (it) => `
+                      <button type="button" class="yw-match-card" data-kana-speak="${escapeHtml(it.kana.replace(/\s+/g, ''))}" style="align-items:flex-start;text-align:left;padding:12px 14px;">
+                        <span style="font-size:21px;font-weight:800;color:var(--ac-ink);">${escapeHtml(it.kana)}</span>
+                        <span style="font-size:13px;color:var(--ac-brand-text);font-weight:700;">${escapeHtml(it.romaji)}</span>
+                        <span style="font-size:12.5px;color:var(--ac-muted);">${escapeHtml(it.ex)}</span>
+                      </button>
+                    `,
+                    )
+                    .join('')}
+                </div>
+              </section>
+            `,
+            ).join('')}
+          </div>
+        `;
+      } else if (tab === 'verbs') {
+        mainHtml = `
+          <section class="clay-card" style="padding:18px;overflow-x:auto;">
+            <h2 style="margin:0 0 6px;font-size:17px;color:var(--ac-ink);">Bảng Chia Thể Động Từ Tiếng Nhật (3 Nhóm Chuẩn N5–N3)</h2>
+            <p style="margin:0 0 14px;font-size:13.5px;color:var(--ac-muted);">Chạm bất kỳ dạng động từ nào để nghe giọng Tokyo chuẩn — nắm trọn ます · て · た · ない · Khả năng trong 1 bảng!</p>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${JAPANESE_VERB_CONJUGATIONS.map(
+                (v) => `
+                <div style="padding:12px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                    <div>
+                      <strong style="font-size:17px;color:var(--ac-ink);">${escapeHtml(v.dict)}</strong>
+                      <span style="font-size:13px;color:var(--ac-brand-text);font-weight:700;margin:0 6px;">(${escapeHtml(v.reading)})</span>
+                      <span style="font-size:13.5px;color:var(--ac-muted);">= ${escapeHtml(v.vi)}</span>
+                    </div>
+                    <span class="chip" style="font-size:11px;">${escapeHtml(v.group)}</span>
+                  </div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    ${[
+                      ['ます', v.masu],
+                      ['て', v.te],
+                      ['た', v.ta],
+                      ['ない', v.nai],
+                      ['Khả năng', v.potential],
+                    ]
+                      .map(
+                        ([lbl, form]) => `
+                      <button type="button" class="btn btn-sm btn-soft" data-kana-speak="${escapeHtml(form.split(' ')[0])}" style="padding:5px 10px;font-size:12.5px;">
+                        <span style="color:var(--ac-muted);">${lbl}:</span> <strong>${escapeHtml(form)}</strong>
+                      </button>
+                    `,
+                      )
+                      .join('')}
+                  </div>
+                </div>
+              `,
+              ).join('')}
+            </div>
+          </section>
+        `;
+      } else {
+        if (qDone) {
+          mainHtml = `
+            <section class="clay-card" style="padding:28px;text-align:center;max-width:540px;margin:0 auto;">
+              <div style="margin-bottom:10px;"><span class="yw-room-pill">Hoàn thành</span></div>
+              <h2 style="margin:0 0 8px;">Hoàn thành Luyện bảng chữ Kana</h2>
+              <p style="font-size:16px;font-weight:700;color:var(--ac-ink-2);margin:0 0 18px;">Đúng ${qScore}/${quizItems.length} chữ · +${qScore * 4} XP</p>
+              <button type="button" class="btn btn-comm" data-kana-restart>Chơi bộ 10 chữ mới</button>
+            </section>
+          `;
+        } else {
+          const cur = quizItems[qIdx];
+          const opts = shuffleWithSeed(
+            [cur, ...shuffleWithSeed(allKana.filter((x) => x.romaji !== cur.romaji), qIdx * 19 + 5).slice(0, 3)],
+            qIdx * 31 + 7,
+          );
+          mainHtml = `
+            <section class="clay-card" style="padding:24px;max-width:580px;margin:0 auto;text-align:center;">
+              <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
+                <span class="yw-room-pill">Chữ ${qIdx + 1}/${quizItems.length}</span>
+                <span style="font-weight:800;color:var(--ac-brand-text);">Đúng: ${qScore}</span>
+              </div>
+              <div style="font-size:64px;font-weight:800;color:var(--ac-ink);margin:8px 0;">${escapeHtml(cur.kana)}</div>
+              <button type="button" class="btn btn-sm btn-listen" data-kana-speak="${escapeHtml(cur.kana)}" style="margin-bottom:18px;">Nghe âm đọc</button>
+              <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
+                ${opts
+                  .map(
+                    (o) => `
+                    <button type="button" class="yw-match-card ${qAns && o.romaji === cur.romaji ? 'is-correct' : qAns && qAns.picked === o.romaji && !qAns.ok ? 'is-wrong' : ''}" data-kana-qpick="${escapeHtml(o.romaji)}" ${qAns ? 'disabled' : ''}>
+                      <span style="font-size:22px;font-weight:800;">${escapeHtml(o.romaji)}</span>
+                    </button>
+                  `,
+                  )
+                  .join('')}
+              </div>
+              ${
+                qAns
+                  ? `<div style="margin-top:16px;padding:12px 14px;border-radius:14px;background:${qAns.ok ? 'var(--ac-brand-soft)' : 'var(--ac-err-soft)'};display:flex;justify-content:space-between;align-items:center;">
+                      <strong style="font-size:14px;">${qAns.ok ? 'Chính xác!' : `Đáp án: ${cur.kana} = ${cur.romaji}`}</strong>
+                      <button type="button" class="btn btn-sm btn-comm" data-kana-qnext>${qIdx + 1 >= quizItems.length ? 'Xem kết quả' : 'Chữ tiếp →'}</button>
+                    </div>`
+                  : ''
+              }
+            </section>
+          `;
+        }
+      }
+
+      body.innerHTML = `
+        <div style="margin-bottom:16px;">
+          <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Bảng Chữ Tiếng Nhật (Hiragana & Katakana)</h1>
+          <div style="font-size:14px;color:var(--ac-muted);">Trọn bộ 46 Hiragana · 46 Katakana · Biến âm đục/bán đục · Âm ghép Yoon & Luyện phản xạ.</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+          <button type="button" class="btn btn-sm ${tab === 'hiragana' ? 'btn-comm' : 'btn-soft'}" data-k-tab="hiragana">1. 46 Hiragana (あ)</button>
+          <button type="button" class="btn btn-sm ${tab === 'katakana' ? 'btn-comm' : 'btn-soft'}" data-k-tab="katakana">2. 46 Katakana (ア)</button>
+          <button type="button" class="btn btn-sm ${tab === 'modifiers' ? 'btn-comm' : 'btn-soft'}" data-k-tab="modifiers">3. Biến âm & Âm ghép</button>
+          <button type="button" class="btn btn-sm ${tab === 'verbs' ? 'btn-comm' : 'btn-soft'}" data-k-tab="verbs">4. Chia thể động từ</button>
+          <button type="button" class="btn btn-sm ${tab === 'quiz' ? 'btn-comm' : 'btn-soft'}" data-k-tab="quiz">5. Kiểm tra 10 chữ</button>
+        </div>
+        ${mainHtml}
+      `;
+
+      body.querySelectorAll<HTMLElement>('[data-k-tab]').forEach((b) => {
+        b.addEventListener('click', () => {
+          tab = b.dataset.kTab as typeof tab;
+          if (tab === 'katakana' && HIRAGANA_46.includes(selectedKana)) selectedKana = KATAKANA_46[0];
+          if (tab === 'hiragana' && KATAKANA_46.includes(selectedKana)) selectedKana = HIRAGANA_46[0];
+          renderKana();
+        });
+      });
+      body.querySelectorAll<HTMLElement>('[data-pick-kana]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const found = allKana.find((x) => x.kana === b.dataset.pickKana);
+          if (found) {
+            selectedKana = found;
+            markLangSymbolMastered('ja', found.kana);
+            speakLangText('ja', found.kana, 0.9);
+            renderKana();
+          }
+        });
+      });
+      body.querySelectorAll<HTMLElement>('[data-kana-speak]').forEach((b) => {
+        b.addEventListener('click', () => speakLangText('ja', b.dataset.kanaSpeak ?? '', 0.9));
+      });
+      body.querySelectorAll<HTMLElement>('[data-kana-qpick]').forEach((b) => {
+        b.addEventListener('click', () => {
+          if (qAns) return;
+          const picked = b.dataset.kanaQpick ?? '';
+          const ok = picked === quizItems[qIdx].romaji;
+          if (ok) {
+            qScore += 1;
+            markLangSymbolMastered('ja', quizItems[qIdx].kana);
+            audioService.playSfx('ok');
+          } else {
+            audioService.playSfx('err');
+          }
+          qAns = { picked, ok };
+          renderKana();
+        });
+      });
+      body.querySelector('[data-kana-qnext]')?.addEventListener('click', () => {
+        if (qIdx + 1 >= quizItems.length) {
+          qDone = true;
+          confetti({ particleCount: 60, spread: 70, origin: { y: 0.65 } });
+          void recordStudyActivity({ xpEarned: Math.max(15, qScore * 4) });
+          renderKana();
+          return;
+        }
+        qIdx += 1;
+        qAns = null;
+        renderKana();
+      });
+      body.querySelector('[data-kana-restart]')?.addEventListener('click', () => {
+        quizItems = shuffleWithSeed(allKana, Date.now() % 1000).slice(0, 10);
+        qIdx = 0;
+        qScore = 0;
+        qAns = null;
+        qDone = false;
+        renderKana();
+      });
+    };
+
+    renderKana();
+    return () => stopLangSpeech();
+  }
+
+  // =========================================================================
+  // 3. PHÒNG 100 KANJI HÁN–VIỆT + Ô MỄ TỰ CÁCH + TÌM KIẾM + QUIZ (`#/ja/kanji`)
+  // =========================================================================
+  let kanjiMode: 'study' | 'quiz' = 'study';
+  let kanjiFilter: 'all' | 'N5' | 'N4' | 'todo' = 'all';
+  let kanjiQuery = '';
+  let selectedKanji = JAPANESE_KANJI_CARDS[0];
+  let writerInst: HanziWriter | null = null;
+  let writeMsg = 'Tô theo nét mờ để nhớ mặt chữ Kanji & âm Hán–Việt';
+
+  let kjQuiz = shuffleWithSeed(JAPANESE_KANJI_CARDS, 97).slice(0, 10);
+  let kjQIdx = 0;
+  let kjQScore = 0;
+  let kjQAns: { picked: string; ok: boolean } | null = null;
+  let kjQDone = false;
+
+  const renderKanji = () => {
+    writerInst = null;
+    const lp = loadLangProgress('ja');
+    const masteredSet = new Set(lp.masteredSymbols);
+    const masteredKanjiCount = JAPANESE_KANJI_CARDS.filter((k) => masteredSet.has(k.char)).length;
+    const qLower = kanjiQuery.trim().toLowerCase();
+    const filteredKanji = JAPANESE_KANJI_CARDS.filter((k) => {
+      if (kanjiFilter === 'N5' && k.jlpt !== 'N5') return false;
+      if (kanjiFilter === 'N4' && k.jlpt !== 'N4') return false;
+      if (kanjiFilter === 'todo' && masteredSet.has(k.char)) return false;
+      if (!qLower) return true;
+      return (
+        k.char.includes(qLower) ||
+        k.hanViet.toLowerCase().includes(qLower) ||
+        k.meaningVi.toLowerCase().includes(qLower) ||
+        k.onyomi.toLowerCase().includes(qLower) ||
+        k.kunyomi.toLowerCase().includes(qLower)
+      );
+    });
+
+    const topHeader = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+        <div>
+          <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Phòng 100 Kanji & Âm Hán–Việt (JLPT N5–N4)</h1>
+          <div style="font-size:14px;color:var(--ac-muted);">Học Kanji nhanh gấp 3 lần bằng âm Hán–Việt kết hợp Onyomi, Kunyomi, ô Mễ Tự Cách và kiểm tra phản xạ.</div>
+        </div>
+        <span class="yw-room-pill">Đã nắm ${masteredKanjiCount}/${JAPANESE_KANJI_CARDS.length} chữ</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+        <button type="button" class="btn btn-sm ${kanjiMode === 'study' ? 'btn-comm' : 'btn-soft'}" data-kj-mode="study">1. Học & Viết 100 chữ</button>
+        <button type="button" class="btn btn-sm ${kanjiMode === 'quiz' ? 'btn-comm' : 'btn-soft'}" data-kj-mode="quiz">2. Kiểm tra Kanji – Hán Việt (10 câu)</button>
+      </div>
+    `;
+
+    if (kanjiMode === 'quiz') {
+      let quizHtml = '';
+      if (kjQDone) {
+        quizHtml = `
+          <section class="clay-card" style="padding:30px;text-align:center;max-width:540px;margin:0 auto;">
+            <div style="margin-bottom:10px;"><span class="yw-room-pill">Hoàn thành</span></div>
+            <h2 style="margin:0 0 8px;">Hoàn thành Kiểm tra 10 chữ Kanji!</h2>
+            <p style="font-size:16px;font-weight:700;color:var(--ac-ink-2);margin:0 0 18px;">Đúng ${kjQScore}/${kjQuiz.length} chữ · +${Math.max(15, kjQScore * 5)} XP</p>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+              <button type="button" class="btn btn-comm" data-kj-qrestart>Làm bộ 10 chữ mới</button>
+              <button type="button" class="btn btn-soft" data-kj-mode="study">Về bảng 100 chữ</button>
+            </div>
+          </section>
+        `;
+      } else {
+        const cur = kjQuiz[kjQIdx];
+        const opts = shuffleWithSeed(
+          [cur, ...shuffleWithSeed(JAPANESE_KANJI_CARDS.filter((x) => x.char !== cur.char), kjQIdx * 23 + 7).slice(0, 3)],
+          kjQIdx * 37 + 11,
+        );
+        quizHtml = `
+          <section class="clay-card" style="padding:26px;max-width:600px;margin:0 auto;text-align:center;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
+              <span class="yw-room-pill">Chữ ${kjQIdx + 1}/${kjQuiz.length} · JLPT ${cur.jlpt}</span>
+              <span style="font-weight:800;color:var(--ac-brand-text);">Đúng: ${kjQScore}</span>
+            </div>
+            <div class="hanzi" style="font-size:78px;line-height:1.15;color:var(--ac-ink);margin:8px 0;">${escapeHtml(cur.char)}</div>
+            <div style="font-size:13.5px;color:var(--ac-muted);margin-bottom:10px;">${escapeHtml(cur.radicalVi)} · On: ${escapeHtml(cur.onyomi)}</div>
+            <button type="button" class="btn btn-sm btn-listen" data-kj-speak="${escapeHtml(cur.compounds[0]?.word ?? cur.char)}" style="margin-bottom:18px;">Nghe từ mẫu</button>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
+              ${opts
+                .map(
+                  (o) => `
+                  <button type="button" class="yw-match-card ${kjQAns && o.char === cur.char ? 'is-correct' : kjQAns && kjQAns.picked === o.char && !kjQAns.ok ? 'is-wrong' : ''}" data-kj-qpick="${escapeHtml(o.char)}" ${kjQAns ? 'disabled' : ''}>
+                    <span style="font-size:15px;font-weight:800;color:var(--ac-brand-text);">${escapeHtml(o.hanViet)}</span>
+                    <span style="font-size:14px;font-weight:700;color:var(--ac-ink);">${escapeHtml(o.meaningVi)}</span>
+                  </button>
+                `,
+                )
+                .join('')}
+            </div>
+            ${
+              kjQAns
+                ? `<div style="margin-top:16px;padding:12px 14px;border-radius:14px;background:${kjQAns.ok ? 'var(--ac-brand-soft)' : 'var(--ac-err-soft)'};display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;">
+                    <div style="font-size:13.5px;font-weight:700;">${kjQAns.ok ? 'Chính xác!' : 'Đáp án:'} ${escapeHtml(cur.char)} (${escapeHtml(cur.hanViet)}) = ${escapeHtml(cur.meaningVi)}</div>
+                    <button type="button" class="btn btn-sm btn-comm" data-kj-qnext>${kjQIdx + 1 >= kjQuiz.length ? 'Xem kết quả' : 'Chữ tiếp →'}</button>
+                  </div>`
+                : ''
+            }
+          </section>
+        `;
+      }
+
+      body.innerHTML = `${topHeader}${quizHtml}`;
+      body.querySelectorAll<HTMLElement>('[data-kj-mode]').forEach((b) => {
+        b.addEventListener('click', () => {
+          kanjiMode = b.dataset.kjMode as 'study' | 'quiz';
+          renderKanji();
+        });
+      });
+      body.querySelectorAll<HTMLElement>('[data-kj-speak]').forEach((b) => {
+        b.addEventListener('click', () => speakLangText('ja', b.dataset.kjSpeak ?? '', 0.92));
+      });
+      body.querySelectorAll<HTMLElement>('[data-kj-qpick]').forEach((b) => {
+        b.addEventListener('click', () => {
+          if (kjQAns) return;
+          const picked = b.dataset.kjQpick ?? '';
+          const ok = picked === kjQuiz[kjQIdx].char;
+          if (ok) {
+            kjQScore += 1;
+            markLangSymbolMastered('ja', kjQuiz[kjQIdx].char);
+            audioService.playSfx('ok');
+          } else {
+            audioService.playSfx('err');
+          }
+          kjQAns = { picked, ok };
+          renderKanji();
+        });
+      });
+      body.querySelector('[data-kj-qnext]')?.addEventListener('click', () => {
+        if (kjQIdx + 1 >= kjQuiz.length) {
+          kjQDone = true;
+          confetti({ particleCount: 65, spread: 72, origin: { y: 0.65 } });
+          void recordStudyActivity({ xpEarned: Math.max(15, kjQScore * 5) });
+          renderKanji();
+          return;
+        }
+        kjQIdx += 1;
+        kjQAns = null;
+        renderKanji();
+      });
+      body.querySelector('[data-kj-qrestart]')?.addEventListener('click', () => {
+        kjQuiz = shuffleWithSeed(JAPANESE_KANJI_CARDS, Date.now() % 10000).slice(0, 10);
+        kjQIdx = 0;
+        kjQScore = 0;
+        kjQAns = null;
+        kjQDone = false;
+        renderKanji();
+      });
+      return;
+    }
+
+    body.innerHTML = `
+      ${topHeader}
+
+      <section class="clay-card" style="padding:22px;margin-bottom:18px;">
+        <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start;">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+            <div data-ja-hw class="ac-mizige"></div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn btn-sm btn-listen" data-kj-speak="${escapeHtml(selectedKanji.compounds[0]?.word ?? selectedKanji.char)}">Nghe âm</button>
+              <button type="button" class="btn btn-sm btn-soft" data-kj-anim>Xem nét</button>
+              <button type="button" class="btn btn-sm btn-soft" data-kj-reset>Viết lại</button>
+            </div>
+          </div>
+
+          <div style="flex:1;min-width:240px;">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <span class="yw-room-pill">JLPT ${selectedKanji.jlpt}</span>
+              <span class="chip">Hán–Việt: <strong>${escapeHtml(selectedKanji.hanViet)}</strong></span>
+              <span class="chip">${escapeHtml(selectedKanji.radicalVi)}</span>
+            </div>
+            <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:8px;">
+              <span class="hanzi" style="font-size:48px;">${escapeHtml(selectedKanji.char)}</span>
+              <span style="font-size:19px;font-weight:800;color:var(--ac-ink);">${escapeHtml(selectedKanji.meaningVi)}</span>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+              <div style="padding:9px 12px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+                <div style="font-size:11.5px;font-weight:700;color:var(--ac-muted);">Âm On (Onyomi)</div>
+                <div style="font-size:15px;font-weight:800;color:var(--ac-ink);">${escapeHtml(selectedKanji.onyomi)}</div>
+              </div>
+              <div style="padding:9px 12px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+                <div style="font-size:11.5px;font-weight:700;color:var(--ac-muted);">Âm Kun (Kunyomi)</div>
+                <div style="font-size:15px;font-weight:800;color:var(--ac-ink);">${escapeHtml(selectedKanji.kunyomi)}</div>
+              </div>
+            </div>
+            <div style="font-size:13px;font-weight:700;color:var(--ac-muted);margin-bottom:6px;">Từ ghép thông dụng (chạm để nghe):</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+              ${selectedKanji.compounds
+                .map(
+                  (c) => `
+                  <button type="button" class="btn btn-sm btn-soft" data-kj-speak="${escapeHtml(c.word)}">
+                    <strong>${escapeHtml(c.word)}</strong> (${escapeHtml(c.reading)}) · ${escapeHtml(c.vi)}
+                  </button>
+                `,
+                )
+                .join('')}
+            </div>
+            <div data-kj-status style="padding:10px 12px;border-radius:11px;background:var(--ac-brand-soft);border-left:3.5px solid var(--ac-brand);font-size:13.5px;font-weight:700;color:var(--ac-brand-text);">
+              ${escapeHtml(writeMsg)}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="clay-card" style="padding:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <h2 style="margin:0;font-size:16.5px;color:var(--ac-ink);">Kho Kanji cốt lõi (${filteredKanji.length}/${JAPANESE_KANJI_CARDS.length} chữ)</h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${(
+              [
+                ['all', 'Tất cả'],
+                ['N5', 'JLPT N5'],
+                ['N4', 'JLPT N4'],
+                ['todo', 'Chưa thuộc'],
+              ] as const
+            )
+              .map(
+                ([fId, fLbl]) =>
+                  `<button type="button" class="btn btn-sm ${kanjiFilter === fId ? 'btn-comm' : 'btn-soft'}" data-kj-filter="${fId}" style="padding:4px 10px;font-size:12px;">${fLbl}</button>`,
+              )
+              .join('')}
+          </div>
+        </div>
+        <input type="search" data-kj-search value="${escapeHtml(kanjiQuery)}" placeholder="Tìm theo chữ Kanji, âm Hán–Việt (vd: NHẬT, HỌC) hoặc nghĩa Việt…" style="width:100%;box-sizing:border-box;padding:9px 13px;border-radius:12px;border:2px solid var(--ac-border);background:var(--ac-surface);color:var(--ac-ink);font-size:13.5px;font-weight:600;margin-bottom:12px;" />
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;">
+          ${filteredKanji
+            .map(
+              (k) => `
+            <button type="button" class="yw-match-card ${k.char === selectedKanji.char ? 'is-selected' : ''}" data-pick-kj="${escapeHtml(k.char)}" style="min-height:74px;padding:8px 6px;">
+              <span class="hanzi" style="font-size:28px;">${escapeHtml(k.char)}</span>
+              <span style="font-size:11px;font-weight:800;color:var(--ac-brand-text);">${escapeHtml(k.hanViet)}</span>
+              ${masteredSet.has(k.char) ? `<span style="width:6px;height:6px;border-radius:50%;background:#10B981;"></span>` : ''}
+            </button>
+          `,
+            )
+            .join('')}
+        </div>
+      </section>
+    `;
+
+    // Mount HanziWriter dùng kho stroke cục bộ `/strokes/<char>.json` (có fallback Shinjitai & lỗi async!)
+    const KANJI_STROKE_FALLBACK: Record<string, string> = {
+      '飲': '饮',
+      '聞': '闻',
+      '読': '读',
+      '書': '书',
+      '電': '电',
+      '気': '气',
+    };
+    const hwEl = body.querySelector<HTMLElement>('[data-ja-hw]');
+    if (hwEl) {
+      const base = import.meta.env.BASE_URL;
+      const strokeChar = KANJI_STROKE_FALLBACK[selectedKanji.char] ?? selectedKanji.char;
+      const renderStaticFallback = () => {
+        hwEl.innerHTML = `
+          <div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;">
+            <span style="font-size:112px;line-height:1;font-weight:700;color:var(--ac-ink);" class="hanzi">${escapeHtml(selectedKanji.char)}</span>
+            <button type="button" class="btn btn-sm btn-comm" data-kj-mark-done style="padding:4px 10px;font-size:11.5px;">Đánh dấu đã nhớ</button>
+          </div>
+        `;
+        hwEl.querySelector('[data-kj-mark-done]')?.addEventListener('click', () => {
+          markLangSymbolMastered('ja', selectedKanji.char);
+          writeMsg = `Đã ghi nhận thuộc chữ "${selectedKanji.char}" (${selectedKanji.hanViet})!`;
+          audioService.playSfx('ok');
+          renderKanji();
+        });
+      };
+      try {
+        writerInst = HanziWriter.create(hwEl, strokeChar, {
+          width: 244,
+          height: 244,
+          padding: 18,
+          showOutline: true,
+          showCharacter: false,
+          strokeColor: '#0F172A',
+          radicalColor: '#BE123C',
+          outlineColor: '#CBD5E1',
+          highlightColor: '#BE123C',
+          drawingColor: '#2563EB',
+          drawingWidth: 16,
+          charDataLoader: (char, onComplete, onError) => {
+            void fetch(`${base}strokes/${encodeURIComponent(char)}.json`)
+              .then((res) => {
+                if (!res.ok) throw new Error('no local stroke');
+                return res.json();
+              })
+              .then((data) => onComplete(data))
+              .catch((e) => onError(e));
+          },
+          onLoadCharDataError: () => {
+            writerInst = null;
+            renderStaticFallback();
+          },
+        });
+        writerInst.quiz({
+          onComplete: () => {
+            markLangSymbolMastered('ja', selectedKanji.char);
+            writeMsg = `Xuất sắc! Đã viết hoàn chỉnh chữ "${selectedKanji.char}" (${selectedKanji.hanViet}).`;
+            audioService.playSfx('ok');
+            const stEl = body.querySelector<HTMLElement>('[data-kj-status]');
+            if (stEl) stEl.textContent = writeMsg;
+          },
+        });
+      } catch {
+        renderStaticFallback();
+      }
+    }
+
+    body.querySelectorAll<HTMLElement>('[data-kj-mode]').forEach((b) => {
+      b.addEventListener('click', () => {
+        kanjiMode = b.dataset.kjMode as 'study' | 'quiz';
+        renderKanji();
+      });
+    });
+    body.querySelectorAll<HTMLElement>('[data-kj-filter]').forEach((b) => {
+      b.addEventListener('click', () => {
+        kanjiFilter = b.dataset.kjFilter as typeof kanjiFilter;
+        renderKanji();
+      });
+    });
+    const kjInput = body.querySelector<HTMLInputElement>('[data-kj-search]');
+    kjInput?.addEventListener('input', (e) => {
+      kanjiQuery = (e.target as HTMLInputElement).value;
+      const pos = kjInput.selectionStart ?? kanjiQuery.length;
+      renderKanji();
+      const refocused = body.querySelector<HTMLInputElement>('[data-kj-search]');
+      if (refocused) {
+        refocused.focus();
+        refocused.setSelectionRange(pos, pos);
+      }
+    });
+    body.querySelectorAll<HTMLElement>('[data-pick-kj]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const found = JAPANESE_KANJI_CARDS.find((x) => x.char === b.dataset.pickKj);
+        if (found) {
+          selectedKanji = found;
+          writeMsg = `Sẵn sàng viết chữ "${found.char}" (${found.hanViet})!`;
+          speakLangText('ja', found.compounds[0]?.word ?? found.char, 0.92);
+          renderKanji();
+        }
+      });
+    });
+    body.querySelectorAll<HTMLElement>('[data-kj-speak]').forEach((b) => {
+      b.addEventListener('click', () => speakLangText('ja', b.dataset.kjSpeak ?? '', 0.92));
+    });
+    body.querySelector('[data-kj-anim]')?.addEventListener('click', () => writerInst?.animateCharacter());
+    body.querySelector('[data-kj-reset]')?.addEventListener('click', () => renderKanji());
+  };
+
+  renderKanji();
+  return () => {
+    writerInst = null;
+    stopLangSpeech();
+  };
+}

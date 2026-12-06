@@ -1,0 +1,473 @@
+import confetti from 'canvas-confetti';
+import { renderAppShell, renderFocusShell } from '../components/AppShell';
+import { audioService } from '../services/audioPlayer';
+import {
+  currentTrack,
+  loadCurriculum,
+  loadStageReadings,
+  loadStageWords,
+  resolveStageForTopic,
+} from '../services/contentLoader';
+import { getDuoCompletedNodeKeys, markDuoNodeCompleted } from '../services/mistakeBank';
+import {
+  addCardToSrs,
+  ensureProgress,
+  ensureSettings,
+  getGems,
+  recordStudyActivity,
+} from '../services/srsEngine';
+import type { ReadingItem, ReadingQuestion, WordItem } from '../types/curriculum';
+import { formatHanziForDisplay } from '../utils/hanziScript';
+import { escapeHtml } from '../utils/html';
+import { colorizeTonePinyin } from '../utils/pinyinLookup';
+import { shuffleWithSeed } from '../utils/shuffle';
+
+type StoryStep =
+  | { kind: 'para'; idx: number }
+  | { kind: 'question'; q: ReadingQuestion }
+  | { kind: 'match'; pairs: { id: string; hanzi: string; pinyin: string; vi: string; audio?: string }[] };
+
+export async function renderStoriesScreen(root: HTMLElement, topicId?: number): Promise<() => void> {
+  const [curriculum, progress, settings, track] = await Promise.all([
+    loadCurriculum(),
+    ensureProgress(),
+    ensureSettings(),
+    currentTrack(),
+  ]);
+
+  if (!topicId) {
+    // THƯ VIỆN TRUYỆN TƯƠNG TÁC (32 bài đọc chia 4 Cấp)
+    const [r1, r2, r3, r4] = await Promise.all([
+      loadStageReadings(1).catch(() => [] as ReadingItem[]),
+      loadStageReadings(2).catch(() => [] as ReadingItem[]),
+      loadStageReadings(3).catch(() => [] as ReadingItem[]),
+      loadStageReadings(4).catch(() => [] as ReadingItem[]),
+    ]);
+    const byStage = [r1, r2, r3, r4];
+    const doneNodes = new Set(getDuoCompletedNodeKeys());
+    let activeStage = 1;
+
+    const body = renderAppShell({
+      root,
+      progress,
+      settings,
+    });
+
+    const renderLib = () => {
+      const list = byStage[activeStage - 1] ?? [];
+      body.innerHTML = `
+        <div style="margin-bottom:16px;">
+          <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Truyện Tương Tác</h1>
+          <div style="font-size:14px;color:var(--ac-muted);">Mở từng câu thoại kèm âm thanh thật, chạm bất kỳ chữ Hán nào để tra nghĩa & lưu FSRS, trả lời câu hỏi xen giữa truyện.</div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+          ${curriculum.stages
+            .map(
+              (st) => `
+              <button type="button" class="btn btn-sm ${st.id === activeStage ? 'btn-comm' : 'btn-soft'}" data-st-stage="${st.id}">
+                Cấp ${st.id}: ${escapeHtml(st.title)} (${byStage[st.id - 1]?.length ?? 0} truyện)
+              </button>
+            `,
+            )
+            .join('')}
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:12px;">
+          ${list
+            .map((r) => {
+              const isDone = doneNodes.has(`${track}:t${r.topicId}:story`);
+              return `
+                <article class="clay-card" style="padding:16px;display:flex;flex-direction:column;gap:8px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                    <span class="chip" style="font-size:11.5px;">
+                      ${r.isStoryChapter ? `Chương ${r.chapterNumber ?? activeStage}` : `Chủ đề ${r.topicId}`}
+                    </span>
+                    ${isDone ? `<span style="font-size:12px;font-weight:800;color:var(--ac-brand-text);">Đã đọc</span>` : ''}
+                  </div>
+                  <h3 style="margin:0;font-size:16.5px;">${escapeHtml(r.title)}</h3>
+                  <div style="font-size:13px;color:var(--ac-muted);">
+                    ${r.paragraphs.length} đoạn thoại · ${r.questions.length} câu hỏi xen giữa · ${r.knownPercent}% quen thuộc
+                  </div>
+                  <a href="#/stories/${r.topicId}" class="btn btn-sm btn-comm" style="margin-top:auto;">Mở truyện →</a>
+                </article>
+              `;
+            })
+            .join('')}
+        </div>
+      `;
+      body.querySelectorAll<HTMLElement>('[data-st-stage]').forEach((b) => {
+        b.addEventListener('click', () => {
+          activeStage = Number(b.dataset.stStage) || 1;
+          renderLib();
+        });
+      });
+    };
+
+    renderLib();
+    return () => audioService.stop();
+  }
+
+  // TRÌNH PHÁT TRUYỆN TƯƠNG TÁC TỪNG DÒNG (DUOLINGO STORIES)
+  const stage = resolveStageForTopic(topicId);
+  const [readings, stageWords] = await Promise.all([
+    loadStageReadings(stage).catch(() => [] as ReadingItem[]),
+    loadStageWords(stage).catch(() => [] as WordItem[]),
+  ]);
+  const reading = readings.find((r) => r.topicId === topicId) ?? readings[0];
+  if (!reading) {
+    root.innerHTML = `<div style="padding:40px;text-align:center;"><h2>Chưa có truyện cho chủ đề này</h2><a href="#/stories" class="btn btn-comm">Về thư viện truyện</a></div>`;
+    return () => {};
+  }
+
+  const wordByHanzi = new Map(stageWords.map((w) => [w.hanzi, w]));
+  const wordById = new Map(stageWords.map((w) => [w.id, w]));
+
+  // Xây chuỗi nhịp truyện: xen kẽ từng đoạn thoại với câu hỏi hiểu ý + vòng ghép cặp cuối truyện!
+  const steps: StoryStep[] = [];
+  const qQueue = [...reading.questions];
+  reading.paragraphs.forEach((_, pIdx) => {
+    steps.push({ kind: 'para', idx: pIdx });
+    if (qQueue.length > 0 && (pIdx < reading.paragraphs.length - 1 || qQueue.length === 1)) {
+      steps.push({ kind: 'question', q: qQueue.shift()! });
+    }
+  });
+  while (qQueue.length > 0) {
+    steps.push({ kind: 'question', q: qQueue.shift()! });
+  }
+
+  const storyWords: WordItem[] = [];
+  for (const wid of reading.newWords ?? []) {
+    const w = wordById.get(wid) ?? wordByHanzi.get(wid);
+    if (w && !storyWords.some((x) => x.id === w.id)) storyWords.push(w);
+  }
+  if (storyWords.length < 4) {
+    for (const p of reading.paragraphs) {
+      for (const tok of p.tokens ?? []) {
+        const w = wordByHanzi.get(tok.w);
+        if (w && !storyWords.some((x) => x.id === w.id)) storyWords.push(w);
+        if (storyWords.length >= 4) break;
+      }
+      if (storyWords.length >= 4) break;
+    }
+  }
+  if (storyWords.length >= 3) {
+    steps.push({
+      kind: 'match',
+      pairs: storyWords.slice(0, 4).map((w) => ({
+        id: w.id,
+        hanzi: w.hanzi,
+        pinyin: w.pinyin,
+        vi: w.meaningVi,
+        audio: w.audio,
+      })),
+    });
+  }
+
+  const shell = renderFocusShell({
+    root,
+    progressPct: 10,
+    accentVar: '#DB2777',
+  });
+
+  let revealedStep = 0; // Chỉ số bước hiện tại đang mở
+  let showPinyin = stage <= 2 && settings.pinyinMode !== 'off';
+  let showVi = false;
+  let peekWord: { w: string; py: string; vi: string; audio?: string; saved?: boolean } | null = null;
+  const qAnswered = new Map<string, { picked: number; ok: boolean }>();
+  let mpLeft: { id: string; hanzi: string; pinyin: string; audio?: string }[] = [];
+  let mpRight: { id: string; vi: string }[] = [];
+  let mpSelL: string | null = null;
+  let mpSelR: string | null = null;
+  let mpMatched = new Set<string>();
+  let done = false;
+  let recorded = false;
+  let coinsDelta = 0;
+
+  const matchStep = steps.find((s): s is Extract<StoryStep, { kind: 'match' }> => s.kind === 'match');
+  if (matchStep) {
+    mpLeft = shuffleWithSeed(matchStep.pairs, topicId * 17 + 3);
+    mpRight = shuffleWithSeed(matchStep.pairs.map((p) => ({ id: p.id, vi: p.vi })), topicId * 29 + 5);
+  }
+
+  const playParaAudio = (idx: number, rate = 1) => {
+    const src = reading.paragraphs[idx]?.audio ?? reading.audioSentences?.[idx];
+    if (src) audioService.play(src, rate);
+  };
+
+  const render = () => {
+    const pct = done ? 100 : Math.min(96, Math.max(8, Math.round(((revealedStep + 1) / Math.max(1, steps.length)) * 100)));
+    shell.setProgress(pct);
+
+    if (done) {
+      if (!recorded) {
+        recorded = true;
+        confetti({ particleCount: 70, spread: 70, origin: { y: 0.65 } });
+        audioService.playSfx('cheer');
+        markDuoNodeCompleted(`${track}:t${topicId}:story`);
+        void (async () => {
+          const before = await ensureProgress();
+          const after = await recordStudyActivity({ xpEarned: 40, completedLessonId: reading.id });
+          coinsDelta = Math.max(0, getGems(after) - getGems(before));
+          render();
+        })();
+      }
+      shell.body.innerHTML = `
+        <section class="clay-card" style="padding:32px 26px;text-align:center;max-width:560px;margin:16px auto 0;">
+          <div style="margin-bottom:12px;"><span class="yw-room-pill">Hoàn thành Truyện tương tác</span></div>
+          <h1 style="margin:0 0 8px;font-size:24px;color:var(--ac-ink);">${escapeHtml(reading.title)}</h1>
+          <p style="color:var(--ac-muted);margin:0 0 20px;font-size:14.5px;">+40 XP Đọc hiểu ${coinsDelta > 0 ? `· +${coinsDelta} Ngọc` : ''} ${reading.cliffhangerVi ? `· ${escapeHtml(reading.cliffhangerVi)}` : ''}</p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <a href="#/radio/${topicId}" class="btn btn-comm">Sang Đài Radio Chủ đề ${topicId} →</a>
+            <a href="#/stories" class="btn btn-soft">Đọc truyện khác</a>
+            <a href="#/path" class="btn btn-soft">Về Lộ trình</a>
+          </div>
+        </section>
+      `;
+      return;
+    }
+
+    const activeStep = steps[revealedStep];
+    const canAdvance =
+      activeStep.kind === 'para' ||
+      (activeStep.kind === 'question' && qAnswered.has(activeStep.q.id)) ||
+      (activeStep.kind === 'match' && mpMatched.size >= activeStep.pairs.length);
+
+    const visibleSteps = steps.slice(0, revealedStep + 1);
+
+    shell.body.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm ${showPinyin ? 'btn-comm' : 'btn-soft'}" data-st-py>Pinyin: ${showPinyin ? 'Bật' : 'Tắt'}</button>
+          <button type="button" class="btn btn-sm ${showVi ? 'btn-listen' : 'btn-soft'}" data-st-vi>Dịch Việt: ${showVi ? 'Hiện' : 'Ẩn'}</button>
+        </div>
+      </div>
+
+      ${
+        peekWord
+          ? `<div class="ac-peek-popover" style="margin-bottom:14px;">
+              <div>
+                <span class="hanzi" style="font-size:23px;">${escapeHtml(formatHanziForDisplay(peekWord.w))}</span>
+                <span class="pinyin" style="font-size:15px;margin:0 8px;">${colorizeTonePinyin(peekWord.py)}</span>
+                <strong style="font-size:14.5px;color:var(--ac-ink);">= ${escapeHtml(peekWord.vi)}</strong>
+              </div>
+              <div style="display:flex;gap:6px;">
+                ${peekWord.audio ? `<button type="button" class="btn btn-sm btn-listen" data-st-peek-audio>Nghe</button>` : ''}
+                <button type="button" class="btn btn-sm btn-comm" data-st-peek-save ${peekWord.saved ? 'disabled' : ''}>${peekWord.saved ? 'Đã lưu FSRS' : '+ Lưu FSRS'}</button>
+              </div>
+            </div>`
+          : ''
+      }
+
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:18px;">
+        ${visibleSteps
+          .map((st) => {
+            if (st.kind === 'para') {
+              const p = reading.paragraphs[st.idx];
+              const isEven = st.idx % 2 === 0;
+              return `
+                <article class="clay-card" style="padding:18px 20px;display:flex;flex-direction:column;gap:8px;${isEven ? '' : 'background:var(--ac-surface-soft);'}">
+                  <div style="flex:1;">
+                    <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap;">
+                      <span class="chip" style="font-size:11.5px;">Đoạn ${st.idx + 1}/${reading.paragraphs.length}</span>
+                      <button type="button" class="btn btn-sm btn-listen" data-st-play="${st.idx}">Nghe đoạn</button>
+                      <button type="button" class="btn btn-sm btn-soft" data-st-play-slow="${st.idx}">Chậm</button>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px 4px;line-height:1.5;margin-bottom:6px;">
+                      ${(p.tokens ?? [])
+                        .map((tk) => {
+                          const isHan = /[\u4e00-\u9fff]/.test(tk.w);
+                          if (!isHan) return `<span style="font-size:20px;align-self:flex-end;">${escapeHtml(tk.w)}</span>`;
+                          return `
+                            <button type="button" data-st-tok="${escapeHtml(tk.w)}" data-st-tok-py="${escapeHtml(tk.pinyin)}" style="border:none;background:${tk.isNew ? '#FEF3C7' : 'transparent'};border-bottom:2px dotted #94A3B8;border-radius:8px;padding:2px 4px;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;">
+                              ${showPinyin && tk.pinyin ? `<span class="pinyin" style="font-size:11.5px;font-weight:800;">${colorizeTonePinyin(tk.pinyin)}</span>` : ''}
+                              <span class="hanzi" style="font-size:22px;font-weight:800;">${escapeHtml(formatHanziForDisplay(tk.w))}</span>
+                            </button>
+                          `;
+                        })
+                        .join('')}
+                    </div>
+                    ${showVi ? `<div style="font-size:13.5px;color:var(--ink-muted);margin-top:4px;">🇻🇳 ${escapeHtml(p.vi)}</div>` : ''}
+                  </div>
+                </article>
+              `;
+            }
+            if (st.kind === 'question') {
+              const ans = qAnswered.get(st.q.id);
+              const qSeed =
+                topicId * 53 +
+                Array.from(st.q.id).reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 7);
+              const shuffledOpts = shuffleWithSeed(
+                st.q.options.map((opt, origIdx) => ({ opt, origIdx })),
+                Math.abs(qSeed),
+              );
+              return `
+                <article class="clay-card" style="padding:18px 20px;border-color:var(--ac-gold);">
+                  <div class="yw-room-pill" style="background:var(--ac-gold-soft);color:var(--ac-gold-deep);border-color:rgba(245,158,11,0.35);margin-bottom:8px;">Câu hỏi hiểu truyện</div>
+                  <div style="font-weight:800;font-size:16.5px;margin-bottom:12px;color:var(--ac-ink);">${escapeHtml(st.q.q)}</div>
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;">
+                    ${shuffledOpts
+                      .map(
+                        ({ opt, origIdx }) => `
+                        <button type="button" class="yw-match-card ${ans && origIdx === st.q.answer ? 'is-correct' : ans && ans.picked === origIdx && !ans.ok ? 'is-wrong' : ''}" data-st-q="${escapeHtml(st.q.id)}" data-st-opt="${origIdx}" ${ans ? 'disabled' : ''}>
+                          <span style="font-size:15px;">${escapeHtml(opt)}</span>
+                        </button>
+                      `,
+                      )
+                      .join('')}
+                  </div>
+                  ${ans ? `<div style="margin-top:10px;font-size:13.5px;font-weight:700;color:${ans.ok ? 'var(--ac-brand-text)' : 'var(--ac-err-deep)'};">${ans.ok ? 'Chuẩn xác!' : 'Giải thích:'} ${escapeHtml(st.q.explainVi)}</div>` : ''}
+                </article>
+              `;
+            }
+            // Final Vocab Match
+            return `
+              <article class="clay-card" style="padding:18px 20px;border-color:var(--ac-brand);">
+                <div class="yw-room-pill" style="margin-bottom:8px;">Chốt truyện · Ghép cặp từ mới</div>
+                <div style="font-weight:700;font-size:15px;margin-bottom:10px;color:var(--ac-ink);">Ghép lại các từ vừa gặp trong truyện:</div>
+                <div class="yw-match-grid">
+                  <div class="yw-match-col">
+                    ${mpLeft
+                      .map(
+                        (it) => `
+                        <button type="button" class="yw-match-card ${mpMatched.has(it.id) ? 'is-matched' : mpSelL === it.id ? 'is-selected' : ''}" data-st-mpl="${escapeHtml(it.id)}" ${mpMatched.has(it.id) ? 'disabled' : ''}>
+                          ${showPinyin ? `<span class="pinyin" style="font-size:12.5px;">${colorizeTonePinyin(it.pinyin)}</span>` : ''}
+                          <span class="hanzi" style="font-size:22px;">${escapeHtml(formatHanziForDisplay(it.hanzi))}</span>
+                        </button>
+                      `,
+                      )
+                      .join('')}
+                  </div>
+                  <div class="yw-match-col">
+                    ${mpRight
+                      .map(
+                        (it) => `
+                        <button type="button" class="yw-match-card ${mpMatched.has(it.id) ? 'is-matched' : mpSelR === it.id ? 'is-selected' : ''}" data-st-mpr="${escapeHtml(it.id)}" ${mpMatched.has(it.id) ? 'disabled' : ''}>
+                          <span style="font-size:15px;">${escapeHtml(it.vi)}</span>
+                        </button>
+                      `,
+                      )
+                      .join('')}
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join('')}
+      </div>
+
+      <div style="display:flex;justify-content:center;padding-bottom:24px;">
+        <button type="button" class="btn btn-comm" style="min-width:220px;font-size:16px;" data-st-continue ${canAdvance ? '' : 'disabled'}>
+          ${revealedStep + 1 >= steps.length ? 'Hoàn thành truyện' : 'Tiếp tục diễn biến →'}
+        </button>
+      </div>
+    `;
+
+    shell.body.querySelector('[data-st-py]')?.addEventListener('click', () => {
+      showPinyin = !showPinyin;
+      render();
+    });
+    shell.body.querySelector('[data-st-vi]')?.addEventListener('click', () => {
+      showVi = !showVi;
+      render();
+    });
+    shell.body.querySelectorAll<HTMLElement>('[data-st-play]').forEach((b) => {
+      b.addEventListener('click', () => playParaAudio(Number(b.dataset.stPlay), 1));
+    });
+    shell.body.querySelectorAll<HTMLElement>('[data-st-play-slow]').forEach((b) => {
+      b.addEventListener('click', () => playParaAudio(Number(b.dataset.stPlaySlow), 0.72));
+    });
+    shell.body.querySelectorAll<HTMLElement>('[data-st-tok]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const w = b.dataset.stTok ?? '';
+        const found = wordByHanzi.get(w);
+        peekWord = {
+          w,
+          py: found?.pinyin || b.dataset.stTokPy || '',
+          vi: found?.meaningVi ?? 'Từ trong mạch truyện',
+          audio: found?.audio,
+        };
+        if (found?.audio) audioService.play(found.audio, 0.95);
+        render();
+      });
+    });
+    shell.body.querySelector('[data-st-peek-audio]')?.addEventListener('click', () => {
+      if (peekWord?.audio) audioService.play(peekWord.audio, 0.95);
+    });
+    shell.body.querySelector('[data-st-peek-save]')?.addEventListener('click', async () => {
+      if (!peekWord || peekWord.saved) return;
+      const found = wordByHanzi.get(peekWord.w);
+      await addCardToSrs({
+        itemId: found?.id ?? `story-${peekWord.w}`,
+        facet: 'vocab',
+        hanzi: peekWord.w,
+        pinyin: peekWord.py,
+        meaningVi: peekWord.vi,
+        audio: peekWord.audio,
+        tags: ['story'],
+      }).catch(() => {});
+      peekWord.saved = true;
+      audioService.playSfx('ok');
+      render();
+    });
+
+    shell.body.querySelectorAll<HTMLElement>('[data-st-q]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const qId = b.dataset.stQ ?? '';
+        const optIdx = Number(b.dataset.stOpt);
+        const qObj = reading.questions.find((x) => x.id === qId);
+        if (!qObj || qAnswered.has(qId)) return;
+        const ok = optIdx === qObj.answer;
+        qAnswered.set(qId, { picked: optIdx, ok });
+        audioService.playSfx(ok ? 'ok' : 'err');
+        render();
+      });
+    });
+
+    const checkMp = () => {
+      if (!mpSelL || !mpSelR) return;
+      if (mpSelL === mpSelR) {
+        mpMatched.add(mpSelL);
+        mpSelL = null;
+        mpSelR = null;
+        audioService.playSfx('ok');
+      } else {
+        mpSelL = null;
+        mpSelR = null;
+        audioService.playSfx('err');
+      }
+      render();
+    };
+    shell.body.querySelectorAll<HTMLElement>('[data-st-mpl]').forEach((b) => {
+      b.addEventListener('click', () => {
+        mpSelL = b.dataset.stMpl ?? null;
+        const item = mpLeft.find((x) => x.id === mpSelL);
+        if (item?.audio) audioService.play(item.audio, 1);
+        checkMp();
+      });
+    });
+    shell.body.querySelectorAll<HTMLElement>('[data-st-mpr]').forEach((b) => {
+      b.addEventListener('click', () => {
+        mpSelR = b.dataset.stMpr ?? null;
+        checkMp();
+      });
+    });
+
+    shell.body.querySelector('[data-st-continue]')?.addEventListener('click', () => {
+      if (!canAdvance) return;
+      if (revealedStep + 1 >= steps.length) {
+        done = true;
+        render();
+        return;
+      }
+      revealedStep += 1;
+      render();
+      const next = steps[revealedStep];
+      if (next.kind === 'para') playParaAudio(next.idx, 1);
+    });
+  };
+
+  render();
+  playParaAudio(0, 1);
+  return () => audioService.stop();
+}

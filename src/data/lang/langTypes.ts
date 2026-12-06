@@ -1,0 +1,125 @@
+/**
+ * Kiến trúc dữ liệu thống nhất cho Học Viện Đa Ngôn Ngữ (Tiếng Anh CEFR A1–B2 & Tiếng Nhật JLPT N5–N3).
+ */
+
+export type LangCode = 'en' | 'ja';
+
+export interface LangExample {
+  target: string;
+  reading?: string; // Hiragana / Furigana cho tiếng Nhật
+  phonetic?: string; // IPA cho tiếng Anh · Romaji cho tiếng Nhật
+  vi: string;
+}
+
+export interface LangVocabItem {
+  id: string;
+  unitId: number;
+  text: string;
+  reading?: string; // Furigana cho tiếng Nhật
+  phonetic: string; // IPA (EN) hoặc Romaji (JA)
+  hanViet?: string; // Âm Hán-Việt cho từ có Kanji (siêu lợi thế cho người Việt!)
+  meaningVi: string;
+  pos?: string;
+  noteVi?: string;
+  audio?: string; // Đường dẫn MP3 bản xứ tùy chọn (ưu tiên phát trước TTS)
+  example: LangExample;
+  examples?: LangExample[]; // Câu ví dụ mở rộng đa ngữ cảnh tránh học vẹt
+}
+
+export interface LangPatternItem {
+  id: string;
+  frame: string;
+  promptVi: string;
+  choices: { text: string; sub?: string; vi: string }[];
+  answer: string;
+  exampleTarget: string;
+  exampleVi: string;
+}
+
+export interface LangGrammarSpotlight {
+  title: string;
+  formula: string;
+  explainVi: string;
+  vsVietnameseVi: string;
+  commonMistakeVi: string;
+  example: LangExample;
+}
+
+export interface LangStoryLine {
+  speaker: string;
+  target: string;
+  reading?: string;
+  phonetic?: string;
+  vi: string;
+}
+
+export interface LangStoryQuestion {
+  id: string;
+  q: string;
+  options: string[];
+  answer: number;
+  explainVi: string;
+}
+
+export interface LangStory {
+  unitId: number;
+  title: string;
+  subtitleVi: string;
+  lines: LangStoryLine[];
+  questions: LangStoryQuestion[];
+}
+
+export interface LangRoleplayTurn {
+  npcTarget: string;
+  npcReading?: string;
+  npcPhonetic?: string;
+  npcVi: string;
+  promptVi: string;
+  options: {
+    target: string;
+    reading?: string;
+    phonetic?: string;
+    vi: string;
+    correct: boolean;
+  }[];
+}
+
+export interface LangRadioEpisode {
+  unitId: number;
+  title: string;
+  subtitleVi: string;
+  tracks: LangStoryLine[];
+  roleplay: LangRoleplayTurn[];
+}
+
+export interface LangUnit {
+  id: number;
+  stage: 1 | 2 | 3 | 4;
+  levelBadge: string;
+  title: string;
+  subtitle: string;
+  grammar: LangGrammarSpotlight;
+  patterns: LangPatternItem[];
+  words: LangVocabItem[];
+  story: LangStory;
+  radio: LangRadioEpisode;
+}
+
+export interface LangStageMeta {
+  id: 1 | 2 | 3 | 4;
+  shortLabel: string;
+  title: string;
+  levelRange: string;
+}
+
+export interface LangCourseBundle {
+  lang: LangCode;
+  schoolNameVi: string;
+  schoolSubVi: string;
+  accentColor: string;
+  accentDeep: string;
+  accentSoft: string;
+  accentText: string;
+  stages: LangStageMeta[];
+  units: LangUnit[];
+}

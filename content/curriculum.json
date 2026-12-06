@@ -1,0 +1,608 @@
+{
+  "stages": [
+    {
+      "id": 1,
+      "title": "Chặng 1 — Sinh tồn",
+      "subtitle": "Chào hỏi, giới thiệu, ăn uống, mua sắm và hỏi đường hằng ngày",
+      "colorToken": "comm",
+      "grammarNotes": [
+        {
+          "title": "Câu hỏi Có/Không với 吗 (ma)",
+          "pattern": "Chủ ngữ + Động từ + Tân ngữ + 吗？",
+          "explainVi": "Chỉ cần thêm 吗 vào cuối câu trần thuật để tạo câu hỏi Có/Không.",
+          "exampleHanzi": "你喝奶茶吗？",
+          "exampleVi": "Bạn uống trà sữa không?"
+        },
+        {
+          "title": "Muốn hoặc định làm gì với 想 (xiǎng)",
+          "pattern": "Chủ ngữ + 想 + Động từ + Tân ngữ",
+          "explainVi": "想 đứng trước động từ để diễn đạt mong muốn lịch sự khi gọi món hay rủ bạn.",
+          "exampleHanzi": "我想喝一杯热茶。",
+          "exampleVi": "Mình muốn uống một ly trà nóng."
+        },
+        {
+          "title": "Lượng từ 杯 (bēi) cho đồ uống",
+          "pattern": "Số từ + 杯 + (Tính từ) + Đồ uống",
+          "explainVi": "Dùng 一杯, 两杯 (không dùng 二杯) khi gọi trà sữa hoặc cà phê.",
+          "exampleHanzi": "我要两杯冰咖啡。",
+          "exampleVi": "Cho mình hai ly cà phê đá."
+        },
+        {
+          "title": "Hỏi vị trí với 在哪儿 / 在哪里",
+          "pattern": "Danh từ + 在哪里 / 在哪儿？",
+          "explainVi": "Dùng để hỏi đường tới nhà ga, cửa hàng hoặc hỏi người thân đang ở đâu.",
+          "exampleHanzi": "请问，地铁站在哪里？",
+          "exampleVi": "Xin hỏi, ga tàu điện ngầm ở đâu ạ?"
+        }
+      ],
+      "storyChapter": {
+        "title": "Chương 1: Ngày đầu Yubao tới phố cổ",
+        "teaserVi": "Yubao lần đầu tự đi phố cổ làm quen bạn mới và gọi ly trà sữa đúng gu — cậu sẽ xoay xở ra sao?",
+        "readingId": "story-c1"
+      },
+      "stageTestId": "stage-1-test",
+      "topics": [
+        {
+          "id": 1,
+          "stage": 1,
+          "title": "Chào hỏi & tạm biệt",
+          "subtitle": "Làm quen, cảm ơn, xin lỗi tự nhiên ngay ngày đầu",
+          "ready": true,
+          "lessonIds": [
+            "t0-nen-tang",
+            "t1-giao-tiep",
+            "t1-doc",
+            "t1-nghe",
+            "t1-viet"
+          ],
+          "readingId": "r-t1",
+          "storyTagVi": "Ngày 1 · Bước vào lớp tiếng Trung",
+          "connectsFromVi": "Khởi đầu hành trình cùng gấu trúc Yubao"
+        },
+        {
+          "id": 2,
+          "stage": 1,
+          "title": "Giới thiệu bản thân",
+          "subtitle": "Hỏi tên, giới thiệu quốc tịch Việt Nam và làm quen bạn mới",
+          "ready": true,
+          "lessonIds": [
+            "t2-giao-tiep",
+            "t2-doc",
+            "t2-nghe",
+            "t2-viet"
+          ],
+          "readingId": "r-t2",
+          "storyTagVi": "Ngày 1 · Làm quen bạn cùng bàn",
+          "connectsFromVi": "Tiếp nối Bài 1: Chào hỏi & tạm biệt"
+        },
+        {
+          "id": 3,
+          "stage": 1,
+          "title": "Số đếm, tuổi & ngày tháng",
+          "subtitle": "Hỏi tuổi, nói ngày tháng và chúc mừng sinh nhật",
+          "ready": true,
+          "lessonIds": [
+            "t3-giao-tiep",
+            "t3-doc",
+            "t3-nghe",
+            "t3-viet"
+          ],
+          "readingId": "r-t3",
+          "storyTagVi": "Ngày 2 · Sinh nhật sắp tới của Linh",
+          "connectsFromVi": "Tiếp nối Bài 2: Giới thiệu bản thân"
+        },
+        {
+          "id": 4,
+          "stage": 1,
+          "title": "Gia đình & bạn bè",
+          "subtitle": "Kể về người thân trong nhà và bạn thân Tiểu Minh",
+          "ready": true,
+          "lessonIds": [
+            "t4-giao-tiep",
+            "t4-doc",
+            "t4-nghe",
+            "t4-viet"
+          ],
+          "readingId": "r-t4",
+          "storyTagVi": "Ngày 3 · Khoe ảnh gia đình cùng Linh",
+          "connectsFromVi": "Tiếp nối Bài 3: Số đếm, tuổi & sinh nhật"
+        },
+        {
+          "id": 5,
+          "stage": 1,
+          "title": "Thời gian & hẹn gặp",
+          "subtitle": "Hỏi mấy giờ, nói sáng/chiều/tối và đặt lịch hẹn bạn",
+          "ready": true,
+          "lessonIds": [
+            "t5-giao-tiep",
+            "t5-doc",
+            "t5-nghe",
+            "t5-viet"
+          ],
+          "readingId": "r-t5",
+          "storyTagVi": "Ngày 4 · Chốt giờ đi uống trà sữa",
+          "connectsFromVi": "Tiếp nối Bài 4: Gia đình & bạn bè"
+        },
+        {
+          "id": 6,
+          "stage": 1,
+          "title": "Ăn uống: gọi món, trà sữa & cà phê",
+          "subtitle": "Gọi đồ uống đúng gu ít đường, nóng/đá và gọi tính tiền",
+          "ready": true,
+          "lessonIds": [
+            "t6-giao-tiep",
+            "t6-doc",
+            "t6-nghe",
+            "t6-viet"
+          ],
+          "readingId": "r-t6",
+          "storyTagVi": "Ngày 4 · Quán trà sữa phố cổ",
+          "connectsFromVi": "Tiếp nối Bài 5: Thời gian & hẹn gặp"
+        },
+        {
+          "id": 7,
+          "stage": 1,
+          "title": "Mua sắm & mặc cả",
+          "subtitle": "Hỏi giá tiền, chê đắt/khen rẻ và trả giá vui vẻ ở chợ phố cổ",
+          "ready": true,
+          "lessonIds": [
+            "t7-giao-tiep",
+            "t7-doc",
+            "t7-nghe",
+            "t7-viet"
+          ],
+          "readingId": "r-t7",
+          "storyTagVi": "Ngày 5 · Chọn quà ở chợ phố cổ",
+          "connectsFromVi": "Tiếp nối Bài 6: Ăn uống & tính tiền"
+        },
+        {
+          "id": 8,
+          "stage": 1,
+          "title": "Hỏi đường & đi lại",
+          "subtitle": "Hỏi đường ra ga tàu điện ngầm, rẽ trái/phải và đi lại tự tin",
+          "ready": true,
+          "lessonIds": [
+            "t8-giao-tiep",
+            "t8-doc",
+            "t8-nghe",
+            "t8-viet"
+          ],
+          "readingId": "r-t8",
+          "storyTagVi": "Ngày 5 · Tìm đường ra ga tàu điện ngầm",
+          "connectsFromVi": "Tiếp nối Bài 7: Mua sắm ở chợ phố cổ"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Chặng 2 — Đời sống",
+      "subtitle": "Sở thích, thời tiết, công việc, nhà ở và mua sắm online",
+      "colorToken": "read",
+      "grammarNotes": [
+        {
+          "title": "So sánh hơn với 比 (bǐ)",
+          "pattern": "A + 比 + B + Tính từ",
+          "explainVi": "Đặt 比 giữa hai đối tượng để so sánh (nóng hơn, đắt hơn, nhanh hơn).",
+          "exampleHanzi": "今天比昨天热得多。",
+          "exampleVi": "Hôm nay nóng hơn hôm qua nhiều."
+        },
+        {
+          "title": "Nhấn mạnh cặp tương phản 虽然……但是……",
+          "pattern": "虽然 + Vế 1，但是 + Vế 2",
+          "explainVi": "Nghĩa là 'Tuy... nhưng...' dùng để diễn tả hai ý trái ngược tự nhiên.",
+          "exampleHanzi": "虽然有点儿累，但是我很开心。",
+          "exampleVi": "Tuy hơi mệt một chút nhưng mình rất vui."
+        },
+        {
+          "title": "Diễn tả hành động đang diễn ra với 正在 / 着",
+          "pattern": "Chủ ngữ + 正在 + Động từ / Động từ + 着",
+          "explainVi": "正在 nhấn mạnh đang làm gì lúc này; 着 gắn sau động từ chỉ trạng thái duy trì.",
+          "exampleHanzi": "外面正在下着小雨。",
+          "exampleVi": "Bên ngoài trời đang mưa nhỏ."
+        }
+      ],
+      "storyChapter": {
+        "title": "Chương 2: Căn phòng mới của Yubao",
+        "teaserVi": "Yubao chuyển vào phòng trọ mới, tự đặt đồ online và trải qua cơn mưa đầu mùa cùng hàng xóm mới.",
+        "readingId": "story-c2"
+      },
+      "stageTestId": "stage-2-test",
+      "topics": [
+        {
+          "id": 9,
+          "stage": 2,
+          "title": "Sở thích & thời gian rảnh",
+          "subtitle": "Kể sở thích cuối tuần, ra công viên vận động cùng nhóm bạn",
+          "ready": true,
+          "lessonIds": [
+            "t9-giao-tiep",
+            "t9-doc",
+            "t9-nghe",
+            "t9-viet"
+          ],
+          "readingId": "r-t9",
+          "storyTagVi": "Tuần 2 · Cuối tuần ở công viên",
+          "connectsFromVi": "Tiếp nối Chặng 1: Đã tự tin đi lại & hẹn gặp"
+        },
+        {
+          "id": 10,
+          "stage": 2,
+          "title": "Thời tiết & bốn mùa",
+          "subtitle": "Hỏi thời tiết hôm nay, nắng mưa, mát mẻ và so sánh các mùa",
+          "ready": true,
+          "lessonIds": [
+            "t10-giao-tiep",
+            "t10-doc",
+            "t10-nghe",
+            "t10-viet"
+          ],
+          "readingId": "r-t10",
+          "storyTagVi": "Tuần 2 · Xem thời tiết trước khi ra ngoài",
+          "connectsFromVi": "Tiếp nối Bài 9: Sở thích & đi công viên"
+        },
+        {
+          "id": 11,
+          "stage": 2,
+          "title": "Trường học & học tập",
+          "subtitle": "Hỏi bài thầy cô, ôn tập và tự tin bước vào kỳ thi",
+          "ready": true,
+          "lessonIds": [
+            "t11-giao-tiep",
+            "t11-doc",
+            "t11-nghe",
+            "t11-viet"
+          ],
+          "readingId": "r-t11",
+          "storyTagVi": "Tuần 3 · Ôn thi ở lớp cô Vương",
+          "connectsFromVi": "Tiếp nối Bài 10: Hết cuối tuần quay lại lớp"
+        },
+        {
+          "id": 12,
+          "stage": 2,
+          "title": "Công việc & nghề nghiệp",
+          "subtitle": "Hỏi nghề nghiệp, nói chuyện cùng đồng nghiệp và hoàn thành việc",
+          "ready": true,
+          "lessonIds": [
+            "t12-giao-tiep",
+            "t12-doc",
+            "t12-nghe",
+            "t12-viet"
+          ],
+          "readingId": "r-t12",
+          "storyTagVi": "Tuần 3 · Ngày đầu đi thực tập",
+          "connectsFromVi": "Tiếp nối Bài 11: Thi tốt ở lớp học"
+        },
+        {
+          "id": 13,
+          "stage": 2,
+          "title": "Sức khỏe: đi khám, mua thuốc",
+          "subtitle": "Nói triệu chứng cảm sốt, đi bệnh viện, uống thuốc và nghỉ ngơi",
+          "ready": true,
+          "lessonIds": [
+            "t13-giao-tiep",
+            "t13-doc",
+            "t13-nghe",
+            "t13-viet"
+          ],
+          "readingId": "r-t13",
+          "storyTagVi": "Tuần 4 · Yubao bị cảm nhẹ và đi khám",
+          "connectsFromVi": "Tiếp nối Bài 12: Tuần đầu đi làm hơi bận"
+        },
+        {
+          "id": 14,
+          "stage": 2,
+          "title": "Nhà ở: thuê nhà & hỏi tiện nghi",
+          "subtitle": "Xem phòng trọ mới, hỏi tầng mấy, điều hòa và không gian trong/ngoài",
+          "ready": true,
+          "lessonIds": [
+            "t14-giao-tiep",
+            "t14-doc",
+            "t14-nghe",
+            "t14-viet"
+          ],
+          "readingId": "r-t14",
+          "storyTagVi": "Tuần 5 · Chuyển vào căn phòng mới",
+          "connectsFromVi": "Tiếp nối Bài 13: Khỏe lại và muốn ở gần công ty"
+        },
+        {
+          "id": 15,
+          "stage": 2,
+          "title": "Điện thoại, mạng xã hội & internet",
+          "subtitle": "Lên mạng, nhắn tin, gửi ảnh chụp và hỏi mật khẩu Wi-Fi",
+          "ready": true,
+          "lessonIds": [
+            "t15-giao-tiep",
+            "t15-doc",
+            "t15-nghe",
+            "t15-viet"
+          ],
+          "readingId": "r-t15",
+          "storyTagVi": "Tuần 5 · Chụp ảnh phòng mới gửi bố mẹ",
+          "connectsFromVi": "Tiếp nối Bài 14: Vừa chuyển vào phòng trọ mới"
+        },
+        {
+          "id": 16,
+          "stage": 2,
+          "title": "Mua sắm online & nhận hàng",
+          "subtitle": "Đặt hàng qua mạng, thanh toán thẻ và nhận bưu kiện từ shipper",
+          "ready": true,
+          "lessonIds": [
+            "t16-giao-tiep",
+            "t16-doc",
+            "t16-nghe",
+            "t16-viet"
+          ],
+          "readingId": "r-t16",
+          "storyTagVi": "Tuần 6 · Nhận đơn hàng trang trí phòng",
+          "connectsFromVi": "Tiếp nối Bài 15: Lên mạng & Wi-Fi phòng mới"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Chặng 3 — Xã hội & giải trí",
+      "subtitle": "Kết bạn, hẹn đi chơi, phim nhạc, du lịch và lễ tết",
+      "colorToken": "review",
+      "grammarNotes": [
+        {
+          "title": "Trải nghiệm đã từng với 过 (guo)",
+          "pattern": "Chủ ngữ + Động từ + 过 + Tân ngữ",
+          "explainVi": "Đặt 过 ngay sau động từ để nói mình từng trải nghiệm một món ăn, bộ phim hay chuyến đi.",
+          "exampleHanzi": "我看过这部中国电影。",
+          "exampleVi": "Mình đã từng xem bộ phim Trung Quốc này rồi."
+        },
+        {
+          "title": "Mức độ ngày càng tăng với 越来越",
+          "pattern": "Chủ ngữ + 越来越 + Tính từ / Động từ tâm lý",
+          "explainVi": "Diễn tả sự thay đổi tăng tiến theo thời gian ('ngày càng...').",
+          "exampleHanzi": "我们的关系越来越好了。",
+          "exampleVi": "Mối quan hệ của chúng mình ngày càng tốt hơn."
+        },
+        {
+          "title": "Ngoại trừ / Ngoài ra với 除了……以外",
+          "pattern": "除了 + A + 以外，……都 / 还……",
+          "explainVi": "Dùng kèm 都 để loại trừ A, hoặc kèm 还 để bổ sung thêm ý ngoài A.",
+          "exampleHanzi": "除了唱歌以外，他还喜欢踢足球。",
+          "exampleVi": "Ngoài ca hát ra, bạn ấy còn thích đá bóng nữa."
+        }
+      ],
+      "storyChapter": {
+        "title": "Chương 3: Chuyến tàu cuối tuần",
+        "teaserVi": "Nhóm bạn rủ Yubao bắt chuyến tàu sớm đi du lịch cuối tuần và đón lễ hội đèn lồng rực rỡ.",
+        "readingId": "story-c3"
+      },
+      "stageTestId": "stage-3-test",
+      "topics": [
+        {
+          "id": 17,
+          "stage": 3,
+          "title": "Kết bạn mới & giữ liên lạc",
+          "subtitle": "Làm quen hàng xóm mới, trò chuyện thân thiết và mời bạn tới chơi",
+          "ready": true,
+          "lessonIds": [
+            "t17-giao-tiep",
+            "t17-doc",
+            "t17-nghe",
+            "t17-viet"
+          ],
+          "readingId": "r-t17",
+          "storyTagVi": "Tháng 2 · Làm quen hàng xóm mới Tiểu An",
+          "connectsFromVi": "Tiếp nối Chặng 2: Đã dọn vào phòng mới & ổn định cuộc sống"
+        },
+        {
+          "id": 18,
+          "stage": 3,
+          "title": "Hẹn gặp & lên kế hoạch đi chơi",
+          "subtitle": "Bàn dự định, đưa ra quyết định và nhắc nhau đến đúng giờ",
+          "ready": true,
+          "lessonIds": [
+            "t18-giao-tiep",
+            "t18-doc",
+            "t18-nghe",
+            "t18-viet"
+          ],
+          "readingId": "r-t18",
+          "storyTagVi": "Tháng 2 · Lên lịch đi chơi nhóm 4 người",
+          "connectsFromVi": "Tiếp nối Bài 17: Vừa kết bạn với hàng xóm Tiểu An"
+        },
+        {
+          "id": 19,
+          "stage": 3,
+          "title": "Phim, nhạc & thần tượng",
+          "subtitle": "Kể chuyện bộ phim đã từng xem, khen giọng hát và chương trình hay",
+          "ready": true,
+          "lessonIds": [
+            "t19-giao-tiep",
+            "t19-doc",
+            "t19-nghe",
+            "t19-viet"
+          ],
+          "readingId": "r-t19",
+          "storyTagVi": "Tháng 2 · Buổi chiều ở rạp chiếu phim",
+          "connectsFromVi": "Tiếp nối Bài 18: Chốt lịch đi xem phim cuối tuần"
+        },
+        {
+          "id": 20,
+          "stage": 3,
+          "title": "Thể thao & vận động",
+          "subtitle": "Tới nhà thi đấu xem bóng rổ, chạy bộ và cổ vũ 'Cố lên!'",
+          "ready": true,
+          "lessonIds": [
+            "t20-giao-tiep",
+            "t20-doc",
+            "t20-nghe",
+            "t20-viet"
+          ],
+          "readingId": "r-t20",
+          "storyTagVi": "Tháng 2 · Cổ vũ trận bóng rổ ở nhà thi đấu",
+          "connectsFromVi": "Tiếp nối Bài 19: Sau buổi xem phim thứ Bảy"
+        },
+        {
+          "id": 21,
+          "stage": 3,
+          "title": "Du lịch: khách sạn, vé & điểm tham quan",
+          "subtitle": "Chuẩn bị hành lý, đặt khách sạn, xem bản đồ và chọn thành phố đẹp",
+          "ready": true,
+          "lessonIds": [
+            "t21-giao-tiep",
+            "t21-doc",
+            "t21-nghe",
+            "t21-viet"
+          ],
+          "readingId": "r-t21",
+          "storyTagVi": "Tháng 3 · Chuyến tàu du lịch thành phố cổ",
+          "connectsFromVi": "Tiếp nối Bài 20: Ăn mừng thắng trận bóng rổ"
+        },
+        {
+          "id": 22,
+          "stage": 3,
+          "title": "Lễ tết & phong tục",
+          "subtitle": "Đón Tết Trung Thu, ngắm đèn lồng, tặng quà và trải nghiệm văn hóa",
+          "ready": true,
+          "lessonIds": [
+            "t22-giao-tiep",
+            "t22-doc",
+            "t22-nghe",
+            "t22-viet"
+          ],
+          "readingId": "r-t22",
+          "storyTagVi": "Tháng 3 · Đêm hội đèn lồng phố cổ",
+          "connectsFromVi": "Tiếp nối Bài 21: Chuyến du lịch tới thành phố cổ"
+        },
+        {
+          "id": 23,
+          "stage": 3,
+          "title": "Cảm xúc & tính cách",
+          "subtitle": "Chia sẻ tâm trạng vui/lo lắng và khen ngợi tính cách đáng yêu của bạn bè",
+          "ready": true,
+          "lessonIds": [
+            "t23-giao-tiep",
+            "t23-doc",
+            "t23-nghe",
+            "t23-viet"
+          ],
+          "readingId": "r-t23",
+          "storyTagVi": "Tháng 3 · Tâm sự tối muộn ở khách sạn",
+          "connectsFromVi": "Tiếp nối Bài 22: Sau đêm hội đèn lồng ấm áp"
+        },
+        {
+          "id": 24,
+          "stage": 3,
+          "title": "Kể chuyện đã qua",
+          "subtitle": "Thuật lại kỷ niệm bất ngờ trên tàu, sự cố quên đồ và cách giải quyết",
+          "ready": true,
+          "lessonIds": [
+            "t24-giao-tiep",
+            "t24-doc",
+            "t24-nghe",
+            "t24-viet"
+          ],
+          "readingId": "r-t24",
+          "storyTagVi": "Tháng 3 · Kỷ niệm đáng nhớ trên chuyến tàu về",
+          "connectsFromVi": "Tiếp nối Bài 23: Kết thúc chuyến du lịch đầy cảm xúc"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Chặng 4 — Tự tin giao tiếp",
+      "subtitle": "Bày tỏ quan điểm, dự định tương lai, công nghệ & tình huống khó",
+      "colorToken": "write",
+      "grammarNotes": [
+        {
+          "title": "Câu chữ 把 (bǎ) nhấn mạnh tác động",
+          "pattern": "Chủ ngữ + 把 + Tân ngữ + Động từ + Bổ ngữ",
+          "explainVi": "Đưa đối tượng chịu tác động lên trước động từ để nêu rõ kết quả xử lý sự việc.",
+          "exampleHanzi": "请把你的问题写下来。",
+          "exampleVi": "Xin hãy viết vấn đề của bạn xuống giấy."
+        },
+        {
+          "title": "Nêu quan điểm nhẹ nhàng với 在我看来 / 我认为",
+          "pattern": "我认为 / 对我来说 + Mệnh đề",
+          "explainVi": "Giúp bày tỏ ý kiến cá nhân lịch sự khi thảo luận công việc hay đời sống.",
+          "exampleHanzi": "我认为这个办法既简单又安全。",
+          "exampleVi": "Mình cho rằng cách này vừa đơn giản vừa an toàn."
+        },
+        {
+          "title": "Điều kiện & mục đích với 只要……就…… / 为了",
+          "pattern": "只要 + Điều kiện + 就 + Kết quả",
+          "explainVi": "只要...就... = 'Chỉ cần... thì...'; 为了... = 'Vì để...' giúp câu lập luận mạch lạc.",
+          "exampleHanzi": "只要坚持练习，就一定能做到。",
+          "exampleVi": "Chỉ cần kiên trì luyện tập thì nhất định làm được."
+        }
+      ],
+      "storyChapter": {
+        "title": "Chương 4: Hội chợ mùa thu",
+        "teaserVi": "Ngày hội lớn cuối hành trình: Yubao tự tin thuyết trình ý tưởng và giúp khách xử lý sự cố bất ngờ.",
+        "readingId": "story-c4"
+      },
+      "stageTestId": "stage-4-test",
+      "topics": [
+        {
+          "id": 25,
+          "stage": 4,
+          "title": "Bày tỏ ý kiến & đồng ý/phản đối nhẹ nhàng",
+          "subtitle": "Nêu quan điểm lịch sự, đưa lý do thuyết phục và thảo luận hòa nhã",
+          "ready": true,
+          "lessonIds": [
+            "t25-giao-tiep",
+            "t25-doc",
+            "t25-nghe",
+            "t25-viet"
+          ],
+          "readingId": "r-t25",
+          "storyTagVi": "Tháng 4 · Buổi thảo luận câu lạc bộ sinh viên",
+          "connectsFromVi": "Tiếp nối Chặng 3: Tự tin kể chuyện và giao tiếp sâu"
+        },
+        {
+          "id": 26,
+          "stage": 4,
+          "title": "Dự định & ước mơ tương lai",
+          "subtitle": "Chia sẻ ước mơ, đặt mục tiêu nghề nghiệp và kiên trì thực hiện",
+          "ready": true,
+          "lessonIds": [
+            "t26-giao-tiep",
+            "t26-doc",
+            "t26-nghe",
+            "t26-viet"
+          ],
+          "readingId": "r-t26",
+          "storyTagVi": "Tháng 4 · Ước mơ tương lai của Yubao & Linh",
+          "connectsFromVi": "Tiếp nối Bài 25: Sau buổi thảo luận câu lạc bộ"
+        },
+        {
+          "id": 27,
+          "stage": 4,
+          "title": "Công nghệ & AI trong đời sống",
+          "subtitle": "Nói về trí tuệ nhân tạo, phần mềm thông minh và nâng cao hiệu suất học",
+          "ready": true,
+          "lessonIds": [
+            "t27-giao-tiep",
+            "t27-doc",
+            "t27-nghe",
+            "t27-viet"
+          ],
+          "readingId": "r-t27",
+          "storyTagVi": "Tháng 5 · Khám phá AI hỗ trợ học tiếng Trung",
+          "connectsFromVi": "Tiếp nối Bài 26: Ước mơ làm ứng dụng giáo dục của Linh"
+        },
+        {
+          "id": 28,
+          "stage": 4,
+          "title": "Tình huống khó: nhờ giúp đỡ, khẩn cấp & xin lỗi",
+          "subtitle": "Giữ bình tĩnh xử lý sự cố, nhờ giúp đỡ lịch sự và xin lỗi chân thành",
+          "ready": true,
+          "lessonIds": [
+            "t28-giao-tiep",
+            "t28-doc",
+            "t28-nghe",
+            "t28-viet"
+          ],
+          "readingId": "r-t28",
+          "storyTagVi": "Đích đến · Hội chợ Mùa Thu tỏa sáng!",
+          "connectsFromVi": "Tiếp nối Bài 27: Ngày hội lớn cuối hành trình!"
+        }
+      ]
+    }
+  ]
+}

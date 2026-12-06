@@ -1,0 +1,3992 @@
+[
+  {
+    "id": "r-nc-t17",
+    "stage": 3,
+    "topicId": 17,
+    "title": "Bày tỏ ý kiến & lý lẽ",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "看法",
+      "交流"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "Yubao和Linh在海边说话。Linh问Yubao:你对学习汉语有什么看法?Yubao说:我的看法是,学习汉语要多说话,多交流。",
+        "vi": "Yubao và Linh nói chuyện ở bờ biển. Linh hỏi Yubao: bạn có quan điểm gì về việc học tiếng Trung? Yubao nói: quan điểm của mình là học tiếng Trung phải nói nhiều, trao đổi nhiều.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "Linh",
+            "pinyin": "Linh"
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "海边",
+            "pinyin": "hǎi biān"
+          },
+          {
+            "w": "说话",
+            "pinyin": "shuō huà"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Linh",
+            "pinyin": "Linh"
+          },
+          {
+            "w": "问",
+            "pinyin": "wèn"
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": ":",
+            "pinyin": ""
+          },
+          {
+            "w": "你",
+            "pinyin": "nǐ"
+          },
+          {
+            "w": "对",
+            "pinyin": "duì"
+          },
+          {
+            "w": "学习",
+            "pinyin": "xué xí"
+          },
+          {
+            "w": "汉语",
+            "pinyin": "Hàn yǔ"
+          },
+          {
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "什么",
+            "pinyin": "shén me"
+          },
+          {
+            "w": "看法",
+            "pinyin": "kàn fǎ",
+            "isNew": true
+          },
+          {
+            "w": "?",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": ":",
+            "pinyin": ""
+          },
+          {
+            "w": "我",
+            "pinyin": "wǒ"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "看法",
+            "pinyin": "kàn fǎ",
+            "isNew": true
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "学习",
+            "pinyin": "xué xí"
+          },
+          {
+            "w": "汉语",
+            "pinyin": "Hàn yǔ"
+          },
+          {
+            "w": "要",
+            "pinyin": "yào"
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "说话",
+            "pinyin": "shuō huà"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "交流",
+            "pinyin": "jiāo liú",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-739846b24326.mp3"
+      },
+      {
+        "hanzi": "Linh有别的看法。她说:在线学习也可以交流,而且很方便。Yubao说:我的理由是,在学校可以常常和同学说话。",
+        "vi": "Linh có cách nhìn khác. Cô ấy nói: học trực tuyến cũng có thể trao đổi, hơn nữa rất tiện. Yubao nói: lý do của mình là ở trường có thể thường xuyên nói chuyện với bạn học.",
+        "tokens": [
+          {
+            "w": "Linh",
+            "pinyin": "Linh"
+          },
+          {
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "别",
+            "pinyin": "bié"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "看法",
+            "pinyin": "kàn fǎ",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "她",
+            "pinyin": "tā"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": ":",
+            "pinyin": ""
+          },
+          {
+            "w": "在线",
+            "pinyin": "zài xiàn"
+          },
+          {
+            "w": "学习",
+            "pinyin": "xué xí"
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "可以",
+            "pinyin": "kě yǐ"
+          },
+          {
+            "w": "交流",
+            "pinyin": "jiāo liú",
+            "isNew": true
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "而且",
+            "pinyin": "ér qiě"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "方便",
+            "pinyin": "fāng biàn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": ":",
+            "pinyin": ""
+          },
+          {
+            "w": "我",
+            "pinyin": "wǒ"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "理由",
+            "pinyin": "lǐ yóu"
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "学校",
+            "pinyin": "xué xiào"
+          },
+          {
+            "w": "可以",
+            "pinyin": "kě yǐ"
+          },
+          {
+            "w": "常常",
+            "pinyin": "cháng cháng"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "同学",
+            "pinyin": "tóng xué"
+          },
+          {
+            "w": "说话",
+            "pinyin": "shuō huà"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-b1999f48bf3b.mp3"
+      },
+      {
+        "hanzi": "最后,他们都笑了。Yubao说:总之,多交流就会进步。他们总结了今天的看法,然后一起去喝茶。",
+        "vi": "Cuối cùng, hai bạn đều cười. Yubao nói: tóm lại, trao đổi nhiều sẽ tiến bộ. Hai bạn tổng kết lại quan điểm hôm nay, rồi cùng đi uống trà.",
+        "tokens": [
+          {
+            "w": "最后",
+            "pinyin": "zuì hòu"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "笑了",
+            "pinyin": "xiào le"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": ":",
+            "pinyin": ""
+          },
+          {
+            "w": "总之",
+            "pinyin": "zǒng zhī"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "交流",
+            "pinyin": "jiāo liú",
+            "isNew": true
+          },
+          {
+            "w": "就",
+            "pinyin": "jiù"
+          },
+          {
+            "w": "会",
+            "pinyin": "huì"
+          },
+          {
+            "w": "进步",
+            "pinyin": "jìn bù"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "总结",
+            "pinyin": "zǒng jié"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "看法",
+            "pinyin": "kàn fǎ",
+            "isNew": true
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "然后",
+            "pinyin": "rán hòu"
+          },
+          {
+            "w": "一起",
+            "pinyin": "yì qǐ"
+          },
+          {
+            "w": "去",
+            "pinyin": "qù"
+          },
+          {
+            "w": "喝",
+            "pinyin": "hē"
+          },
+          {
+            "w": "茶",
+            "pinyin": "chá"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-591810f56877.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-nc-t17-1",
+        "type": "mcq",
+        "q": "Theo Yubao, học tiếng Trung cần làm gì nhiều?",
+        "options": [
+          "Nói nhiều và trao đổi nhiều",
+          "Xem ti vi nhiều",
+          "Ngủ nhiều"
+        ],
+        "answer": 0,
+        "explainVi": "Yubao nói học tiếng Trung phải nói nhiều, trao đổi nhiều."
+      },
+      {
+        "id": "q-r-nc-t17-2",
+        "type": "detail",
+        "q": "Linh có đồng ý ngay với Yubao không?",
+        "options": [
+          "Có, đồng ý ngay",
+          "Không, Linh đưa ý kiến khác",
+          "Linh không trả lời"
+        ],
+        "answer": 1,
+        "explainVi": "Linh có cách nhìn khác, vì học trực tuyến cũng trao đổi được."
+      },
+      {
+        "id": "q-r-nc-t17-3",
+        "type": "tf",
+        "q": "Cuối cùng hai bạn làm gì sau khi tổng kết?",
+        "options": [
+          "Đi uống trà cùng nhau",
+          "Đi thi ngay",
+          "Về nhà ngủ"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn cuối: tổng kết xong, hai bạn cùng đi uống trà."
+      }
+    ],
+    "audioFull": "audio/story-b18a7bb1ea9c.mp3",
+    "audioSentences": [
+      "audio/story-739846b24326.mp3",
+      "audio/story-b1999f48bf3b.mp3",
+      "audio/story-591810f56877.mp3"
+    ]
+  },
+  {
+    "id": "r-nc-t18",
+    "stage": 3,
+    "topicId": 18,
+    "title": "Kể lại trải nghiệm đáng nhớ",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "回忆",
+      "印象"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "去年,Yubao和Linh一起去旅游。那天的事,Yubao到现在还常常回忆。他说,那是他最难忘的一天。",
+        "vi": "Năm ngoái, Yubao và Linh cùng đi du lịch. Chuyện hôm đó, đến giờ Yubao vẫn thường nhớ lại. Anh ấy nói, đó là ngày khó quên nhất của anh ấy.",
+        "tokens": [
+          {
+            "w": "去年",
+            "pinyin": "qù nián"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "Linh",
+            "pinyin": "Linh"
+          },
+          {
+            "w": "一起",
+            "pinyin": "yì qǐ"
+          },
+          {
+            "w": "去",
+            "pinyin": "qù"
+          },
+          {
+            "w": "旅游",
+            "pinyin": "lǚ yóu"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "那",
+            "pinyin": "nà"
+          },
+          {
+            "w": "天",
+            "pinyin": "tiān"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "事",
+            "pinyin": "shì"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "到",
+            "pinyin": "dào"
+          },
+          {
+            "w": "现在",
+            "pinyin": "xiàn zài"
+          },
+          {
+            "w": "还",
+            "pinyin": "hái"
+          },
+          {
+            "w": "常常",
+            "pinyin": "cháng cháng"
+          },
+          {
+            "w": "回忆",
+            "pinyin": "huí yì",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "那",
+            "pinyin": "nà"
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "最",
+            "pinyin": "zuì"
+          },
+          {
+            "w": "难忘",
+            "pinyin": "nán wàng"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "一天",
+            "pinyin": "yī tiān"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-c8fe5157aed7.mp3"
+      },
+      {
+        "hanzi": "当时,他们在车站等火车。Yubao差点儿丢了手机,他很紧张。Linh也帮他找手机。",
+        "vi": "Lúc đó, hai bạn đang ở ga chờ tàu. Yubao suýt làm mất điện thoại, anh ấy rất lo lắng. Linh cũng giúp anh ấy tìm điện thoại.",
+        "tokens": [
+          {
+            "w": "当时",
+            "pinyin": "dāng shí"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "车站",
+            "pinyin": "chē zhàn"
+          },
+          {
+            "w": "等",
+            "pinyin": "děng"
+          },
+          {
+            "w": "火车",
+            "pinyin": "huǒ chē"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "差点儿",
+            "pinyin": "chà diǎnr"
+          },
+          {
+            "w": "丢",
+            "pinyin": "diū"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "手机",
+            "pinyin": "shǒu jī"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "紧张",
+            "pinyin": "jǐn zhāng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Linh",
+            "pinyin": "Linh"
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "帮",
+            "pinyin": "bāng"
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "找",
+            "pinyin": "zhǎo"
+          },
+          {
+            "w": "手机",
+            "pinyin": "shǒu jī"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-43e8093a2534.mp3"
+      },
+      {
+        "hanzi": "幸好,一位老师找到了手机。Yubao对这件事的印象很好。他说:以后旅游,我要更小心。",
+        "vi": "May mà một thầy cô đã tìm thấy điện thoại. Chuyện này để lại cho Yubao ấn tượng rất sâu sắc. Anh ấy nói: sau này đi du lịch, mình phải cẩn thận hơn.",
+        "tokens": [
+          {
+            "w": "幸好",
+            "pinyin": "xìng hǎo"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "一位",
+            "pinyin": "yī wèi"
+          },
+          {
+            "w": "老师",
+            "pinyin": "lǎo shī"
+          },
+          {
+            "w": "找到",
+            "pinyin": "zhǎo dào"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "手机",
+            "pinyin": "shǒu jī"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "对",
+            "pinyin": "duì"
+          },
+          {
+            "w": "这",
+            "pinyin": "zhè"
+          },
+          {
+            "w": "件",
+            "pinyin": "jiàn"
+          },
+          {
+            "w": "事",
+            "pinyin": "shì"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "印象",
+            "pinyin": "yìn xiàng",
+            "isNew": true
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": ":",
+            "pinyin": ""
+          },
+          {
+            "w": "以后",
+            "pinyin": "yǐ hòu"
+          },
+          {
+            "w": "旅游",
+            "pinyin": "lǚ yóu"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "我",
+            "pinyin": "wǒ"
+          },
+          {
+            "w": "要",
+            "pinyin": "yào"
+          },
+          {
+            "w": "更",
+            "pinyin": "gèng"
+          },
+          {
+            "w": "小心",
+            "pinyin": "xiǎo xīn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-576088f2bded.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-nc-t18-1",
+        "type": "mcq",
+        "q": "Chuyện trong bài đọc xảy ra khi nào?",
+        "options": [
+          "Năm ngoái, trong chuyến du lịch",
+          "Sáng nay, ở trường",
+          "Ngày mai"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn đầu nói rõ: năm ngoái hai bạn cùng đi du lịch."
+      },
+      {
+        "id": "q-r-nc-t18-2",
+        "type": "detail",
+        "q": "Yubao suýt gặp chuyện gì ở ga?",
+        "options": [
+          "Suýt làm mất điện thoại",
+          "Suýt mất vé xem phim",
+          "Suýt quên mang sách"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn hai: Yubao suýt làm mất điện thoại và rất lo lắng."
+      },
+      {
+        "id": "q-r-nc-t18-3",
+        "type": "tf",
+        "q": "Ai đã tìm thấy điện thoại?",
+        "options": [
+          "Một thầy/cô",
+          "Linh mua cái mới",
+          "Không ai tìm thấy"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn ba: may mà một thầy cô đã tìm thấy điện thoại."
+      }
+    ],
+    "audioFull": "audio/story-db4d7d992bbf.mp3",
+    "audioSentences": [
+      "audio/story-c8fe5157aed7.mp3",
+      "audio/story-43e8093a2534.mp3",
+      "audio/story-576088f2bded.mp3"
+    ]
+  },
+  {
+    "id": "r-nc-t19",
+    "stage": 3,
+    "topicId": 19,
+    "title": "Thành phố xưa & nay",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "变化",
+      "保留"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "Yubao和Linh来到一个老城市。Linh问:这里和以前一样吗?Yubao说:不一样了,变化很大。",
+        "vi": "Yubao và Linh đến một thành phố cổ. Linh hỏi: ở đây có giống như trước không? Yubao nói: không giống nữa, thay đổi rất lớn.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "Linh",
+            "pinyin": "Linh"
+          },
+          {
+            "w": "来到",
+            "pinyin": "lái dào"
+          },
+          {
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "个",
+            "pinyin": "gè"
+          },
+          {
+            "w": "老",
+            "pinyin": "lǎo"
+          },
+          {
+            "w": "城市",
+            "pinyin": "chéng shì"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Linh",
+            "pinyin": "Linh"
+          },
+          {
+            "w": "问",
+            "pinyin": "wèn"
+          },
+          {
+            "w": ":",
+            "pinyin": ""
+          },
+          {
+            "w": "这里",
+            "pinyin": "zhè lǐ"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "以前",
+            "pinyin": "yǐ qián"
+          },
+          {
+            "w": "一样",
+            "pinyin": "yī yàng"
+          },
+          {
+            "w": "吗",
+            "pinyin": "ma"
+          },
+          {
+            "w": "?",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": ":",
+            "pinyin": ""
+          },
+          {
+            "w": "不",
+            "pinyin": "bù"
+          },
+          {
+            "w": "一样",
+            "pinyin": "yī yàng"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "变化",
+            "pinyin": "biàn huà",
+            "isNew": true
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "大",
+            "pinyin": "dà"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-856aa1a8e5d5.mp3"
+      },
+      {
+        "hanzi": "以前,这里没有地铁,商店也很少。现在,城市建设了地铁,还改造了老路。现在的生活很现代,也很方便。",
+        "vi": "Ngày xưa, ở đây không có tàu điện ngầm, cửa hàng cũng rất ít. Bây giờ, thành phố đã xây tàu điện ngầm, còn cải tạo cả phố cũ. Cuộc sống bây giờ rất hiện đại, cũng rất tiện.",
+        "tokens": [
+          {
+            "w": "以前",
+            "pinyin": "yǐ qián"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "这里",
+            "pinyin": "zhè lǐ"
+          },
+          {
+            "w": "没有",
+            "pinyin": "méi yǒu"
+          },
+          {
+            "w": "地铁",
+            "pinyin": "dì tiě"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "商店",
+            "pinyin": "shāng diàn"
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "少",
+            "pinyin": "shǎo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "现在",
+            "pinyin": "xiàn zài"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "城市",
+            "pinyin": "chéng shì"
+          },
+          {
+            "w": "建设",
+            "pinyin": "jiàn shè"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "地铁",
+            "pinyin": "dì tiě"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "还",
+            "pinyin": "hái"
+          },
+          {
+            "w": "改造",
+            "pinyin": "gǎi zào"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "老",
+            "pinyin": "lǎo"
+          },
+          {
+            "w": "路",
+            "pinyin": "lù"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "现在",
+            "pinyin": "xiàn zài"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "生活",
+            "pinyin": "shēng huó"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "现代",
+            "pinyin": "xiàn dài"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "方便",
+            "pinyin": "fāng biàn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-6b4a0e458d14.mp3"
+      },
+      {
+        "hanzi": "但是,有历史的老房子没有变。城市保留了老房子,因为老房子是城市的历史。Yubao说:新的和老的都很好。",
+        "vi": "Nhưng nhà cũ có lịch sử thì không thay đổi. Thành phố giữ lại chúng, vì chúng là lịch sử của thành phố. Yubao nói: cái mới và cái cũ đều rất tốt.",
+        "tokens": [
+          {
+            "w": "但是",
+            "pinyin": "dàn shì"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "历史",
+            "pinyin": "lì shǐ"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "老",
+            "pinyin": "lǎo"
+          },
+          {
+            "w": "房子",
+            "pinyin": "fáng zi"
+          },
+          {
+            "w": "没有",
+            "pinyin": "méi yǒu"
+          },
+          {
+            "w": "变",
+            "pinyin": "biàn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "城市",
+            "pinyin": "chéng shì"
+          },
+          {
+            "w": "保留",
+            "pinyin": "bǎo liú",
+            "isNew": true
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "老",
+            "pinyin": "lǎo"
+          },
+          {
+            "w": "房子",
+            "pinyin": "fáng zi"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "因为",
+            "pinyin": "yīn wèi"
+          },
+          {
+            "w": "老",
+            "pinyin": "lǎo"
+          },
+          {
+            "w": "房子",
+            "pinyin": "fáng zi"
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": "城市",
+            "pinyin": "chéng shì"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "历史",
+            "pinyin": "lì shǐ"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": ":",
+            "pinyin": ""
+          },
+          {
+            "w": "新",
+            "pinyin": "xīn"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "老",
+            "pinyin": "lǎo"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-1771d1e46132.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-nc-t19-1",
+        "type": "mcq",
+        "q": "Thành phố trong bài thay đổi thế nào?",
+        "options": [
+          "Thay đổi rất lớn",
+          "Không thay đổi gì",
+          "Nhỏ đi nhiều"
+        ],
+        "answer": 0,
+        "explainVi": "Yubao nói ngay ở đoạn đầu: thay đổi rất lớn."
+      },
+      {
+        "id": "q-r-nc-t19-2",
+        "type": "detail",
+        "q": "Ngày xưa ở đây thiếu những gì?",
+        "options": [
+          "Không có tàu điện ngầm, cửa hàng rất ít",
+          "Không có trường học",
+          "Không có sông"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn hai: ngày xưa không có tàu điện ngầm, cửa hàng cũng rất ít."
+      },
+      {
+        "id": "q-r-nc-t19-3",
+        "type": "tf",
+        "q": "Vì sao thành phố giữ lại nhà cũ có lịch sử?",
+        "options": [
+          "Vì chúng là lịch sử của thành phố",
+          "Vì không có tiền xây mới",
+          "Vì nhà cũ rẻ hơn"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn ba nói rõ: vì chúng là lịch sử của thành phố."
+      }
+    ],
+    "audioFull": "audio/story-4bf803da3f40.mp3",
+    "audioSentences": [
+      "audio/story-856aa1a8e5d5.mp3",
+      "audio/story-6b4a0e458d14.mp3",
+      "audio/story-1771d1e46132.mp3"
+    ]
+  },
+  {
+    "id": "r-nc-t20",
+    "stage": 3,
+    "topicId": 20,
+    "title": "Môi trường & sống xanh",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "垃圾",
+      "环保"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "Yubao和Linh在公园里走。公园里有很多垃圾,Yubao说:这样不好。垃圾太多,会污染环境,公园也不漂亮了。",
+        "vi": "Yubao và Linh đi dạo trong công viên. Trong công viên có rất nhiều rác, Yubao nói: như vậy không tốt. Rác quá nhiều sẽ làm ô nhiễm môi trường, công viên cũng không đẹp nữa.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "Linh",
+            "pinyin": "Linh"
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "公园",
+            "pinyin": "gōng yuán"
+          },
+          {
+            "w": "里",
+            "pinyin": "lǐ"
+          },
+          {
+            "w": "走",
+            "pinyin": "zǒu"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "公园",
+            "pinyin": "gōng yuán"
+          },
+          {
+            "w": "里",
+            "pinyin": "lǐ"
+          },
+          {
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "很多",
+            "pinyin": "hěn duō"
+          },
+          {
+            "w": "垃圾",
+            "pinyin": "lā jī",
+            "isNew": true
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": ":",
+            "pinyin": ""
+          },
+          {
+            "w": "这样",
+            "pinyin": "zhè yàng"
+          },
+          {
+            "w": "不",
+            "pinyin": "bù"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "垃圾",
+            "pinyin": "lā jī",
+            "isNew": true
+          },
+          {
+            "w": "太多",
+            "pinyin": "tài duō"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "会",
+            "pinyin": "huì"
+          },
+          {
+            "w": "污染",
+            "pinyin": "wū rǎn"
+          },
+          {
+            "w": "环境",
+            "pinyin": "huán jìng"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "公园",
+            "pinyin": "gōng yuán"
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "不",
+            "pinyin": "bù"
+          },
+          {
+            "w": "漂亮",
+            "pinyin": "piào liang"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-b862def7fb24.mp3"
+      },
+      {
+        "hanzi": "Linh说:我们把垃圾分类,放好吧。他们先分类,然后把垃圾放好。公园很快就干净了,大家都很开心。",
+        "vi": "Linh nói: chúng mình phân loại rác và để gọn nhé. Hai bạn phân loại trước, rồi để rác gọn gàng. Công viên nhanh chóng sạch sẽ, mọi người đều rất vui.",
+        "tokens": [
+          {
+            "w": "Linh",
+            "pinyin": "Linh"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": ":",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "把",
+            "pinyin": "bǎ"
+          },
+          {
+            "w": "垃圾",
+            "pinyin": "lā jī",
+            "isNew": true
+          },
+          {
+            "w": "分类",
+            "pinyin": "fēn lèi"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "放",
+            "pinyin": "fàng"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "吧",
+            "pinyin": "ba"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "先",
+            "pinyin": "xiān"
+          },
+          {
+            "w": "分类",
+            "pinyin": "fēn lèi"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "然后",
+            "pinyin": "rán hòu"
+          },
+          {
+            "w": "把",
+            "pinyin": "bǎ"
+          },
+          {
+            "w": "垃圾",
+            "pinyin": "lā jī",
+            "isNew": true
+          },
+          {
+            "w": "放",
+            "pinyin": "fàng"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "公园",
+            "pinyin": "gōng yuán"
+          },
+          {
+            "w": "很快",
+            "pinyin": "hěn kuài"
+          },
+          {
+            "w": "就",
+            "pinyin": "jiù"
+          },
+          {
+            "w": "干净",
+            "pinyin": "gān jìng"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "大家",
+            "pinyin": "dà jiā"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "开心",
+            "pinyin": "kāi xīn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-770c12706cd4.mp3"
+      },
+      {
+        "hanzi": "Yubao说:在家,我们也应该节约水,节约电。环保是大家的事,不是一个人的事。为了我们的城市,我们从今天开始做环保。",
+        "vi": "Yubao nói: ở nhà, chúng mình cũng nên tiết kiệm nước, tiết kiệm điện. Bảo vệ môi trường là việc của mọi người, không phải việc của một người. Vì thành phố của chúng mình, chúng mình bắt đầu bảo vệ môi trường từ hôm nay.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": ":",
+            "pinyin": ""
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "家",
+            "pinyin": "jiā"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "应该",
+            "pinyin": "yīng gāi"
+          },
+          {
+            "w": "节约",
+            "pinyin": "jié yuē"
+          },
+          {
+            "w": "水",
+            "pinyin": "shuǐ"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "节约",
+            "pinyin": "jié yuē"
+          },
+          {
+            "w": "电",
+            "pinyin": "diàn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "环保",
+            "pinyin": "huán bǎo",
+            "isNew": true
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": "大家",
+            "pinyin": "dà jiā"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "事",
+            "pinyin": "shì"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "不",
+            "pinyin": "bù"
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": "一个",
+            "pinyin": "yī gè"
+          },
+          {
+            "w": "人",
+            "pinyin": "rén"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "事",
+            "pinyin": "shì"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "为了",
+            "pinyin": "wèi le"
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "城市",
+            "pinyin": "chéng shì"
+          },
+          {
+            "w": ",",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "从",
+            "pinyin": "cóng"
+          },
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "开始",
+            "pinyin": "kāi shǐ"
+          },
+          {
+            "w": "做",
+            "pinyin": "zuò"
+          },
+          {
+            "w": "环保",
+            "pinyin": "huán bǎo",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-32d4c749439e.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-nc-t20-1",
+        "type": "mcq",
+        "q": "Vấn đề ở công viên là gì?",
+        "options": [
+          "Rác quá nhiều, làm ô nhiễm môi trường",
+          "Công viên quá nhỏ",
+          "Không có hoa"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn đầu: công viên có rất nhiều rác, rác nhiều sẽ làm ô nhiễm môi trường."
+      },
+      {
+        "id": "q-r-nc-t20-2",
+        "type": "detail",
+        "q": "Hai bạn đã làm gì với rác ở công viên?",
+        "options": [
+          "Phân loại rồi để gọn",
+          "Để nguyên như cũ",
+          "Mang về nhà"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn hai: hai bạn phân loại trước, rồi để rác gọn gàng."
+      },
+      {
+        "id": "q-r-nc-t20-3",
+        "type": "tf",
+        "q": "Thông điệp cuối bài là gì?",
+        "options": [
+          "Bảo vệ môi trường là việc của mọi người, bắt đầu từ hôm nay",
+          "Chỉ một người làm là đủ",
+          "Để mai rồi làm"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn ba chốt: bảo vệ môi trường là việc của mọi người, bắt đầu từ hôm nay."
+      }
+    ],
+    "audioFull": "audio/story-6ea6ce15d261.mp3",
+    "audioSentences": [
+      "audio/story-b862def7fb24.mp3",
+      "audio/story-770c12706cd4.mp3",
+      "audio/story-32d4c749439e.mp3"
+    ]
+  },
+  {
+    "id": "r-nc-t21",
+    "stage": 3,
+    "topicId": 21,
+    "title": "Một bộ phim khiến Yubao cảm động",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "情节",
+      "感动"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "Yubao和Linh一起去看电影。这个电影的情节很好，主角是一个学生。",
+        "vi": "Yubao và Linh cùng đi xem phim. Tình tiết của bộ phim này rất hay, nhân vật chính là một học sinh.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "Linh",
+            "pinyin": "Linh"
+          },
+          {
+            "w": "一起",
+            "pinyin": "yì qǐ"
+          },
+          {
+            "w": "去",
+            "pinyin": "qù"
+          },
+          {
+            "w": "看",
+            "pinyin": "kàn"
+          },
+          {
+            "w": "电影",
+            "pinyin": "diàn yǐng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "这个",
+            "pinyin": "zhè gè"
+          },
+          {
+            "w": "电影",
+            "pinyin": "diàn yǐng"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "情节",
+            "pinyin": "qíng jié",
+            "isNew": true
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "主角",
+            "pinyin": "zhǔ jué"
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "个",
+            "pinyin": "gè"
+          },
+          {
+            "w": "学生",
+            "pinyin": "xué sheng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-df7d690bf204.mp3"
+      },
+      {
+        "hanzi": "主角最后回家了。他说的话让我很感动，我差一点儿哭了。",
+        "vi": "Nhân vật chính cuối cùng đã về nhà. Lời anh ấy nói khiến mình rất cảm động, mình suýt khóc.",
+        "tokens": [
+          {
+            "w": "主角",
+            "pinyin": "zhǔ jué"
+          },
+          {
+            "w": "最后",
+            "pinyin": "zuì hòu"
+          },
+          {
+            "w": "回家",
+            "pinyin": "huí jiā"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "的话",
+            "pinyin": "de huà"
+          },
+          {
+            "w": "让",
+            "pinyin": "ràng"
+          },
+          {
+            "w": "我",
+            "pinyin": "wǒ"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "感动",
+            "pinyin": "gǎn dòng",
+            "isNew": true
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我",
+            "pinyin": "wǒ"
+          },
+          {
+            "w": "差",
+            "pinyin": "chà"
+          },
+          {
+            "w": "一点儿",
+            "pinyin": "yī diǎn r"
+          },
+          {
+            "w": "哭",
+            "pinyin": "kū"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-807ea6de67f2.mp3"
+      },
+      {
+        "hanzi": "结局很好，大家都很高兴。Yubao推荐Linh也看这个电影，还推荐她看这本书。",
+        "vi": "Kết cục rất đẹp, mọi người đều rất vui. Yubao giới thiệu Linh cũng xem bộ phim này, còn giới thiệu cô ấy đọc cuốn sách này.",
+        "tokens": [
+          {
+            "w": "结局",
+            "pinyin": "jié jú"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "大家",
+            "pinyin": "dà jiā"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "高兴",
+            "pinyin": "gāo xìng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "推荐",
+            "pinyin": "tuī jiàn"
+          },
+          {
+            "w": "Linh",
+            "pinyin": "Linh"
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "看",
+            "pinyin": "kàn"
+          },
+          {
+            "w": "这个",
+            "pinyin": "zhè gè"
+          },
+          {
+            "w": "电影",
+            "pinyin": "diàn yǐng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "还",
+            "pinyin": "hái"
+          },
+          {
+            "w": "推荐",
+            "pinyin": "tuī jiàn"
+          },
+          {
+            "w": "她",
+            "pinyin": "tā"
+          },
+          {
+            "w": "看",
+            "pinyin": "kàn"
+          },
+          {
+            "w": "这",
+            "pinyin": "zhè"
+          },
+          {
+            "w": "本",
+            "pinyin": "běn"
+          },
+          {
+            "w": "书",
+            "pinyin": "shū"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-a1c3aacbbb5d.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-nc-t21-1",
+        "type": "mcq",
+        "q": "Yubao và Linh cùng nhau làm gì?",
+        "options": [
+          "Đi xem phim",
+          "Đi dự đám cưới",
+          "Đi học"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 1: Yubao和Linh一起去看电影。"
+      },
+      {
+        "id": "q-r-nc-t21-2",
+        "type": "tf",
+        "q": "Nhân vật chính cuối cùng không về nhà.",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 1,
+        "explainVi": "Đoạn 2: 主角最后回家了。"
+      },
+      {
+        "id": "q-r-nc-t21-3",
+        "type": "detail",
+        "q": "Yubao giới thiệu Linh làm gì?",
+        "options": [
+          "Xem phim và đọc sách này",
+          "Đi ngủ sớm",
+          "Mua quảng cáo"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 3: Yubao推荐Linh也看这个电影，还推荐她看这本书。"
+      }
+    ],
+    "audioFull": "audio/story-1a7106cca447.mp3",
+    "audioSentences": [
+      "audio/story-df7d690bf204.mp3",
+      "audio/story-807ea6de67f2.mp3",
+      "audio/story-a1c3aacbbb5d.mp3"
+    ]
+  },
+  {
+    "id": "r-nc-t22",
+    "stage": 3,
+    "topicId": 22,
+    "title": "Đám cưới của một người bạn",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "婚礼",
+      "祝福"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "今天Yubao和Linh去参加朋友的婚礼。新娘很漂亮，大家都很高兴。",
+        "vi": "Hôm nay Yubao và Linh đi dự đám cưới của bạn. Cô dâu rất xinh đẹp, mọi người đều rất vui.",
+        "tokens": [
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "Linh",
+            "pinyin": "Linh"
+          },
+          {
+            "w": "去",
+            "pinyin": "qù"
+          },
+          {
+            "w": "参加",
+            "pinyin": "cān jiā"
+          },
+          {
+            "w": "朋友",
+            "pinyin": "péng you"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "婚礼",
+            "pinyin": "hūn lǐ",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "新娘",
+            "pinyin": "xīn niáng"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "漂亮",
+            "pinyin": "piào liang"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "大家",
+            "pinyin": "dà jiā"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "高兴",
+            "pinyin": "gāo xìng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-73a26b3642b0.mp3"
+      },
+      {
+        "hanzi": "这里的风俗很有意思。大家唱歌跳舞，送花给新娘，一起庆祝。",
+        "vi": "Phong tục ở đây rất thú vị. Mọi người hát múa, tặng hoa cho cô dâu, cùng nhau chúc mừng.",
+        "tokens": [
+          {
+            "w": "这里",
+            "pinyin": "zhè lǐ"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "风俗",
+            "pinyin": "fēng sú"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "有意思",
+            "pinyin": "yǒu yì si"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "大家",
+            "pinyin": "dà jiā"
+          },
+          {
+            "w": "唱歌",
+            "pinyin": "chàng gē"
+          },
+          {
+            "w": "跳舞",
+            "pinyin": "tiào wǔ"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "送",
+            "pinyin": "sòng"
+          },
+          {
+            "w": "花",
+            "pinyin": "huā"
+          },
+          {
+            "w": "给",
+            "pinyin": "gěi"
+          },
+          {
+            "w": "新娘",
+            "pinyin": "xīn niáng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "一起",
+            "pinyin": "yì qǐ"
+          },
+          {
+            "w": "庆祝",
+            "pinyin": "qìng zhù"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-41185a76d87d.mp3"
+      },
+      {
+        "hanzi": "Yubao说：祝福你们，身体健康，大家都很高兴！大家听了都很感动。",
+        "vi": "Yubao nói: chúc phúc cho các bạn, luôn khỏe mạnh, mọi người đều vui vẻ! Mọi người nghe xong đều rất cảm động.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "：",
+            "pinyin": ""
+          },
+          {
+            "w": "祝福",
+            "pinyin": "zhù fú",
+            "isNew": true
+          },
+          {
+            "w": "你们",
+            "pinyin": "nǐ men"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "身体",
+            "pinyin": "shēn tǐ"
+          },
+          {
+            "w": "健康",
+            "pinyin": "jiàn kāng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "大家",
+            "pinyin": "dà jiā"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "高兴",
+            "pinyin": "gāo xìng"
+          },
+          {
+            "w": "！",
+            "pinyin": ""
+          },
+          {
+            "w": "大家",
+            "pinyin": "dà jiā"
+          },
+          {
+            "w": "听",
+            "pinyin": "tīng"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "感动",
+            "pinyin": "gǎn dòng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-4434d40500e6.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-nc-t22-1",
+        "type": "mcq",
+        "q": "Yubao và Linh đi dự sự kiện gì?",
+        "options": [
+          "Đám cưới của bạn",
+          "Một bộ phim",
+          "Một buổi học"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 1: 去参加朋友的婚礼。"
+      },
+      {
+        "id": "q-r-nc-t22-2",
+        "type": "tf",
+        "q": "Mọi người buồn và không hát múa.",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 1,
+        "explainVi": "Đoạn 2: 大家唱歌跳舞，一起庆祝。"
+      },
+      {
+        "id": "q-r-nc-t22-3",
+        "type": "detail",
+        "q": "Yubao chúc cô dâu và chú rể điều gì?",
+        "options": [
+          "Luôn khỏe mạnh và vui vẻ",
+          "Sớm về nhà ngủ",
+          "Có nhiều người hâm mộ"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 3: 祝福你们，身体健康，大家都很高兴！"
+      }
+    ],
+    "audioFull": "audio/story-d46c89bb9aaa.mp3",
+    "audioSentences": [
+      "audio/story-73a26b3642b0.mp3",
+      "audio/story-41185a76d87d.mp3",
+      "audio/story-4434d40500e6.mp3"
+    ]
+  },
+  {
+    "id": "r-nc-t23",
+    "stage": 3,
+    "topicId": 23,
+    "title": "Một hiểu lầm nhỏ giữa mùa đông",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "误会",
+      "道歉"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "冬天很冷，Yubao和Linh一起去看雪。Linh说她很冷，Yubao笑了。",
+        "vi": "Mùa đông rất lạnh, Yubao và Linh cùng đi ngắm tuyết. Linh nói cô ấy rất lạnh, Yubao bật cười.",
+        "tokens": [
+          {
+            "w": "冬天",
+            "pinyin": "dōng tiān"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "冷",
+            "pinyin": "lěng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "Linh",
+            "pinyin": "Linh"
+          },
+          {
+            "w": "一起",
+            "pinyin": "yì qǐ"
+          },
+          {
+            "w": "去",
+            "pinyin": "qù"
+          },
+          {
+            "w": "看",
+            "pinyin": "kàn"
+          },
+          {
+            "w": "雪",
+            "pinyin": "xuě"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Linh",
+            "pinyin": "Linh"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "她",
+            "pinyin": "tā"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "冷",
+            "pinyin": "lěng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "笑",
+            "pinyin": "xiào"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-1769c01f6c42.mp3"
+      },
+      {
+        "hanzi": "Linh很难过，她觉得Yubao不喜欢她。其实这是误会，Yubao不是那个意思。",
+        "vi": "Linh rất buồn, cô ấy cảm thấy Yubao không thích mình. Thật ra đây là hiểu lầm, Yubao không có ý đó.",
+        "tokens": [
+          {
+            "w": "Linh",
+            "pinyin": "Linh"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "难过",
+            "pinyin": "nán guò"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "她",
+            "pinyin": "tā"
+          },
+          {
+            "w": "觉得",
+            "pinyin": "jué de"
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "不",
+            "pinyin": "bù"
+          },
+          {
+            "w": "喜欢",
+            "pinyin": "xǐ huan"
+          },
+          {
+            "w": "她",
+            "pinyin": "tā"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "其实",
+            "pinyin": "qí shí"
+          },
+          {
+            "w": "这",
+            "pinyin": "zhè"
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": "误会",
+            "pinyin": "wù huì",
+            "isNew": true
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "不",
+            "pinyin": "bù"
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": "那",
+            "pinyin": "nà"
+          },
+          {
+            "w": "个",
+            "pinyin": "gè"
+          },
+          {
+            "w": "意思",
+            "pinyin": "yì si"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-645e5a114aa1.mp3"
+      },
+      {
+        "hanzi": "Yubao向Linh道歉，说：请你谅解。Linh笑了，说：没关系，我们和好吧。他们的矛盾不大，很快就好了。",
+        "vi": "Yubao xin lỗi Linh, nói: mong bạn thông cảm. Linh cười, nói: không sao, chúng mình làm hòa nhé. Mâu thuẫn của họ không lớn, rất nhanh đã ổn.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "向",
+            "pinyin": "xiàng"
+          },
+          {
+            "w": "Linh",
+            "pinyin": "Linh"
+          },
+          {
+            "w": "道歉",
+            "pinyin": "dào qiàn",
+            "isNew": true
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "：",
+            "pinyin": ""
+          },
+          {
+            "w": "请",
+            "pinyin": "qǐng"
+          },
+          {
+            "w": "你",
+            "pinyin": "nǐ"
+          },
+          {
+            "w": "谅解",
+            "pinyin": "liàng jiě"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Linh",
+            "pinyin": "Linh"
+          },
+          {
+            "w": "笑",
+            "pinyin": "xiào"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "：",
+            "pinyin": ""
+          },
+          {
+            "w": "没关系",
+            "pinyin": "méi guān xi"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "和好",
+            "pinyin": "hé hǎo"
+          },
+          {
+            "w": "吧",
+            "pinyin": "ba"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "矛盾",
+            "pinyin": "máo dùn"
+          },
+          {
+            "w": "不大",
+            "pinyin": "bù dà"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "快",
+            "pinyin": "kuài"
+          },
+          {
+            "w": "就",
+            "pinyin": "jiù"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-cabba332cdd5.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-nc-t23-1",
+        "type": "mcq",
+        "q": "Vì sao Linh buồn?",
+        "options": [
+          "Cô ấy thấy Yubao cười khi mình nói lạnh",
+          "Trời không lạnh",
+          "Yubao không đi ngắm tuyết"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 1 và 2: Linh说她很冷，Yubao笑了；Linh很难过。"
+      },
+      {
+        "id": "q-r-nc-t23-2",
+        "type": "tf",
+        "q": "Yubao thật sự không thích Linh.",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 1,
+        "explainVi": "Đoạn 2: 其实这是误会，Yubao不是那个意思。"
+      },
+      {
+        "id": "q-r-nc-t23-3",
+        "type": "detail",
+        "q": "Cuối cùng hai bạn làm gì?",
+        "options": [
+          "Làm hòa với nhau",
+          "Không nói chuyện nữa",
+          "Đi xem quảng cáo"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 3: 我们和好吧。"
+      }
+    ],
+    "audioFull": "audio/story-10473b7009ff.mp3",
+    "audioSentences": [
+      "audio/story-1769c01f6c42.mp3",
+      "audio/story-645e5a114aa1.mp3",
+      "audio/story-cabba332cdd5.mp3"
+    ]
+  },
+  {
+    "id": "r-nc-t24",
+    "stage": 3,
+    "topicId": 24,
+    "title": "Một tin đồn trên mạng",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "谣言",
+      "转发"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "Linh在网上看到一个新闻，很多人转发。她问Yubao：这是真的吗？",
+        "vi": "Linh thấy một tin tức trên mạng, rất nhiều người chuyển tiếp. Cô ấy hỏi Yubao: đây có thật không?",
+        "tokens": [
+          {
+            "w": "Linh",
+            "pinyin": "Linh"
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "网上",
+            "pinyin": "wǎng shàng"
+          },
+          {
+            "w": "看到",
+            "pinyin": "kàn dào"
+          },
+          {
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "个",
+            "pinyin": "gè"
+          },
+          {
+            "w": "新闻",
+            "pinyin": "xīn wén"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "人",
+            "pinyin": "rén"
+          },
+          {
+            "w": "转发",
+            "pinyin": "zhuǎn fā",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "她",
+            "pinyin": "tā"
+          },
+          {
+            "w": "问",
+            "pinyin": "wèn"
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "：",
+            "pinyin": ""
+          },
+          {
+            "w": "这",
+            "pinyin": "zhè"
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": "真的",
+            "pinyin": "zhēn de"
+          },
+          {
+            "w": "吗",
+            "pinyin": "ma"
+          },
+          {
+            "w": "？",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-a824b4ca79d3.mp3"
+      },
+      {
+        "hanzi": "Yubao说：先看新闻再说。谣言不一定是真的，不要很快转发。",
+        "vi": "Yubao nói: xem tin tức trước rồi hãy nói. Tin đồn chưa chắc là thật, đừng chuyển tiếp quá nhanh.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "：",
+            "pinyin": ""
+          },
+          {
+            "w": "先",
+            "pinyin": "xiān"
+          },
+          {
+            "w": "看",
+            "pinyin": "kàn"
+          },
+          {
+            "w": "新闻",
+            "pinyin": "xīn wén"
+          },
+          {
+            "w": "再",
+            "pinyin": "zài"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "谣言",
+            "pinyin": "yáo yán",
+            "isNew": true
+          },
+          {
+            "w": "不一定",
+            "pinyin": "bù yī dìng"
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": "真的",
+            "pinyin": "zhēn de"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "不要",
+            "pinyin": "bù yào"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "快",
+            "pinyin": "kuài"
+          },
+          {
+            "w": "转发",
+            "pinyin": "zhuǎn fā",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-0a414026e08f.mp3"
+      },
+      {
+        "hanzi": "后来新闻说，这是谣言。Yubao还说：隐私很重要，网上广告很多，我们要小心。Linh说：我明白了。",
+        "vi": "Sau đó tin tức nói đây là tin đồn. Yubao còn nói: sự riêng tư rất quan trọng, trên mạng quảng cáo rất nhiều, chúng mình phải cẩn thận. Linh nói: mình hiểu rồi.",
+        "tokens": [
+          {
+            "w": "后来",
+            "pinyin": "hòu lái"
+          },
+          {
+            "w": "新闻",
+            "pinyin": "xīn wén"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "这",
+            "pinyin": "zhè"
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": "谣言",
+            "pinyin": "yáo yán",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "还",
+            "pinyin": "hái"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "：",
+            "pinyin": ""
+          },
+          {
+            "w": "隐私",
+            "pinyin": "yǐn sī"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "重要",
+            "pinyin": "zhòng yào"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "网上",
+            "pinyin": "wǎng shàng"
+          },
+          {
+            "w": "广告",
+            "pinyin": "guǎng gào"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "要",
+            "pinyin": "yào"
+          },
+          {
+            "w": "小心",
+            "pinyin": "xiǎo xīn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Linh",
+            "pinyin": "Linh"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "：",
+            "pinyin": ""
+          },
+          {
+            "w": "我",
+            "pinyin": "wǒ"
+          },
+          {
+            "w": "明白",
+            "pinyin": "míng bai"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-8e0cf417ef4c.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-nc-t24-1",
+        "type": "mcq",
+        "q": "Linh thấy gì trên mạng?",
+        "options": [
+          "Một tin tức được nhiều người chuyển tiếp",
+          "Một đám cưới",
+          "Một bộ phim mới"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 1: 在网上看到一个新闻，很多人转发。"
+      },
+      {
+        "id": "q-r-nc-t24-2",
+        "type": "tf",
+        "q": "Yubao bảo Linh chuyển tiếp tin đó ngay.",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 1,
+        "explainVi": "Đoạn 2: 不要很快转发。"
+      },
+      {
+        "id": "q-r-nc-t24-3",
+        "type": "detail",
+        "q": "Cuối cùng tin tức nói gì?",
+        "options": [
+          "Đó là tin đồn",
+          "Đó là quảng cáo hay",
+          "Đó là chuyện riêng tư"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 3: 新闻说，这是谣言。"
+      }
+    ],
+    "audioFull": "audio/story-b13806eb9b34.mp3",
+    "audioSentences": [
+      "audio/story-a824b4ca79d3.mp3",
+      "audio/story-0a414026e08f.mp3",
+      "audio/story-8e0cf417ef4c.mp3"
+    ]
+  },
+  {
+    "id": "story-nc-c3",
+    "stage": 3,
+    "topicId": 100,
+    "title": "Chương 3: Những ngày cuối ở phía Đông Bắc",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "isStoryChapter": true,
+    "chapterNumber": 3,
+    "cliffhangerVi": "Tối cuối cùng ở thảo nguyên, Linh nhận được một tin nhắn lạ về một lễ hội ở phía Tây Bắc xa xôi — nơi chặng cuối đang chờ. Nhưng người gửi tin nhắn đó là ai, và vì sao họ biết rõ hành trình của hai bạn?",
+    "newWords": [
+      "感动",
+      "谣言"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "这一站，Yubao和Linh先说看法，举例证明，还总结了很多故事。他们回忆当时去过的地方，印象很好。",
+        "vi": "Ở chặng này, Yubao và Linh đầu tiên bày tỏ quan điểm, lấy ví dụ chứng minh, còn tổng kết rất nhiều câu chuyện. Họ nhớ lại những nơi đã đi qua lúc đó, ấn tượng rất tốt.",
+        "tokens": [
+          {
+            "w": "这",
+            "pinyin": "zhè"
+          },
+          {
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "站",
+            "pinyin": "zhàn"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "Linh",
+            "pinyin": "Linh"
+          },
+          {
+            "w": "先",
+            "pinyin": "xiān"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "看法",
+            "pinyin": "kàn fǎ"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "举例",
+            "pinyin": "jǔ lì"
+          },
+          {
+            "w": "证明",
+            "pinyin": "zhèng míng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "还",
+            "pinyin": "hái"
+          },
+          {
+            "w": "总结",
+            "pinyin": "zǒng jié"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "故事",
+            "pinyin": "gù shi"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "回忆",
+            "pinyin": "huí yì"
+          },
+          {
+            "w": "当时",
+            "pinyin": "dāng shí"
+          },
+          {
+            "w": "去",
+            "pinyin": "qù"
+          },
+          {
+            "w": "过",
+            "pinyin": "guò"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "地方",
+            "pinyin": "dì fāng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "印象",
+            "pinyin": "yìn xiàng"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-460aba9c48ad.mp3"
+      },
+      {
+        "hanzi": "城市变化很大，有的老地方保留了，有的建设得更现代了。大家分类垃圾，节约用水，一起环保，生活越来越好。",
+        "vi": "Thành phố thay đổi rất lớn, có nơi cũ được giữ lại, có nơi được xây dựng hiện đại hơn. Mọi người phân loại rác, tiết kiệm nước, cùng nhau bảo vệ môi trường, cuộc sống ngày càng tốt hơn.",
+        "tokens": [
+          {
+            "w": "城市",
+            "pinyin": "chéng shì"
+          },
+          {
+            "w": "变化",
+            "pinyin": "biàn huà"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "大",
+            "pinyin": "dà"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "有的",
+            "pinyin": "yǒu de"
+          },
+          {
+            "w": "老",
+            "pinyin": "lǎo"
+          },
+          {
+            "w": "地方",
+            "pinyin": "dì fāng"
+          },
+          {
+            "w": "保留",
+            "pinyin": "bǎo liú"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "有的",
+            "pinyin": "yǒu de"
+          },
+          {
+            "w": "建设",
+            "pinyin": "jiàn shè"
+          },
+          {
+            "w": "得",
+            "pinyin": "de"
+          },
+          {
+            "w": "更",
+            "pinyin": "gèng"
+          },
+          {
+            "w": "现代",
+            "pinyin": "xiàn dài"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "大家",
+            "pinyin": "dà jiā"
+          },
+          {
+            "w": "分类",
+            "pinyin": "fēn lèi"
+          },
+          {
+            "w": "垃圾",
+            "pinyin": "lā jī"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "节约",
+            "pinyin": "jié yuē"
+          },
+          {
+            "w": "用",
+            "pinyin": "yòng"
+          },
+          {
+            "w": "水",
+            "pinyin": "shuǐ"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "一起",
+            "pinyin": "yì qǐ"
+          },
+          {
+            "w": "环保",
+            "pinyin": "huán bǎo"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "生活",
+            "pinyin": "shēng huó"
+          },
+          {
+            "w": "越来越",
+            "pinyin": "yuè lái yuè"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-79d028af6b3a.mp3"
+      },
+      {
+        "hanzi": "后来他们看电影，情节让Yubao很感动；又参加婚礼，祝福新娘。路上有一点儿误会，Yubao道歉了，他们很快和好了。",
+        "vi": "Sau đó họ xem phim, tình tiết khiến Yubao rất cảm động; rồi dự đám cưới, chúc phúc cho cô dâu. Trên đường có một chút hiểu lầm, Yubao đã xin lỗi, họ rất nhanh đã làm hòa.",
+        "tokens": [
+          {
+            "w": "后来",
+            "pinyin": "hòu lái"
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "看",
+            "pinyin": "kàn"
+          },
+          {
+            "w": "电影",
+            "pinyin": "diàn yǐng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "情节",
+            "pinyin": "qíng jié"
+          },
+          {
+            "w": "让",
+            "pinyin": "ràng"
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "感动",
+            "pinyin": "gǎn dòng",
+            "isNew": true
+          },
+          {
+            "w": "；",
+            "pinyin": ""
+          },
+          {
+            "w": "又",
+            "pinyin": "yòu"
+          },
+          {
+            "w": "参加",
+            "pinyin": "cān jiā"
+          },
+          {
+            "w": "婚礼",
+            "pinyin": "hūn lǐ"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "祝福",
+            "pinyin": "zhù fú"
+          },
+          {
+            "w": "新娘",
+            "pinyin": "xīn niáng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "路上",
+            "pinyin": "lù shang"
+          },
+          {
+            "w": "有一点儿",
+            "pinyin": "yǒu yī diǎn r"
+          },
+          {
+            "w": "误会",
+            "pinyin": "wù huì"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "道歉",
+            "pinyin": "dào qiàn"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "快",
+            "pinyin": "kuài"
+          },
+          {
+            "w": "和好",
+            "pinyin": "hé hǎo"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-87a296702bca.mp3"
+      },
+      {
+        "hanzi": "最后，他们学会了看新闻：谣言不一定是真的，不要转发，要先看清楚。明天，他们要去西边和北边更远的地方，新的故事就要开始了。",
+        "vi": "Cuối cùng, họ học được cách xem tin tức: tin đồn chưa chắc là thật, đừng chuyển tiếp, phải xem rõ trước. Ngày mai, họ sẽ đi tới những nơi xa hơn ở phía tây và phía bắc, câu chuyện mới sắp bắt đầu.",
+        "tokens": [
+          {
+            "w": "最后",
+            "pinyin": "zuì hòu"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "学",
+            "pinyin": "xué"
+          },
+          {
+            "w": "会",
+            "pinyin": "huì"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "看",
+            "pinyin": "kàn"
+          },
+          {
+            "w": "新闻",
+            "pinyin": "xīn wén"
+          },
+          {
+            "w": "：",
+            "pinyin": ""
+          },
+          {
+            "w": "谣言",
+            "pinyin": "yáo yán",
+            "isNew": true
+          },
+          {
+            "w": "不一定",
+            "pinyin": "bù yī dìng"
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": "真的",
+            "pinyin": "zhēn de"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "不要",
+            "pinyin": "bù yào"
+          },
+          {
+            "w": "转发",
+            "pinyin": "zhuǎn fā"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "要",
+            "pinyin": "yào"
+          },
+          {
+            "w": "先",
+            "pinyin": "xiān"
+          },
+          {
+            "w": "看",
+            "pinyin": "kàn"
+          },
+          {
+            "w": "清楚",
+            "pinyin": "qīng chu"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "明天",
+            "pinyin": "míng tiān"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "要",
+            "pinyin": "yào"
+          },
+          {
+            "w": "去",
+            "pinyin": "qù"
+          },
+          {
+            "w": "西边",
+            "pinyin": "xī biān"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "北边",
+            "pinyin": "běi biān"
+          },
+          {
+            "w": "更",
+            "pinyin": "gèng"
+          },
+          {
+            "w": "远",
+            "pinyin": "yuǎn"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "地方",
+            "pinyin": "dì fāng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "新",
+            "pinyin": "xīn"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "故事",
+            "pinyin": "gù shi"
+          },
+          {
+            "w": "就要",
+            "pinyin": "jiù yào"
+          },
+          {
+            "w": "开始",
+            "pinyin": "kāi shǐ"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-3414e7baad4d.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-story-nc-c3-1",
+        "type": "mcq",
+        "q": "Ở chặng 3, Yubao và Linh học được điều gì về tin trên mạng?",
+        "options": [
+          "Tin đồn chưa chắc là thật, đừng chuyển tiếp vội",
+          "Tin nào đông người chuyển tiếp cũng đúng",
+          "Quảng cáo nào cũng đáng tin"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 4: 谣言不一定是真的，不要转发。"
+      },
+      {
+        "id": "q-story-nc-c3-2",
+        "type": "tf",
+        "q": "Khi có hiểu lầm, Yubao đã xin lỗi và hai bạn làm hòa.",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 3: Yubao道歉了，他们很快和好了。"
+      },
+      {
+        "id": "q-story-nc-c3-3",
+        "type": "detail",
+        "q": "Chặng cuối, hai bạn sẽ đi về hướng nào?",
+        "options": [
+          "Phía tây và phía bắc xa hơn",
+          "Quay về nhà ngay",
+          "Đi ra biển phía nam"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 4: 明天，他们要去西边和北边更远的地方。"
+      },
+      {
+        "id": "q-story-nc-c3-4",
+        "type": "mcq",
+        "q": "Điều gì khiến Yubao cảm động ở chặng này?",
+        "options": [
+          "Tình tiết của bộ phim",
+          "Một tin đồn trên mạng",
+          "Một quảng cáo"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 3: 情节让Yubao很感动。"
+      }
+    ],
+    "audioFull": "audio/story-54bfb0b41bf3.mp3",
+    "audioSentences": [
+      "audio/story-460aba9c48ad.mp3",
+      "audio/story-79d028af6b3a.mp3",
+      "audio/story-87a296702bca.mp3",
+      "audio/story-3414e7baad4d.mp3"
+    ]
+  }
+]

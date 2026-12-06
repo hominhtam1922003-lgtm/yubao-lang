@@ -1,0 +1,3422 @@
+[
+  {
+    "id": "r-nc-t9",
+    "stage": 2,
+    "topicId": 9,
+    "title": "Yubao đi ngân hàng chuyển tiền",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "转账",
+      "手续费"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "我和朋友今天去银行。我想转账给妈妈。妈妈在越南，她需要钱。",
+        "vi": "Tôi và bạn hôm nay ra ngân hàng. Tôi muốn chuyển khoản cho mẹ. Mẹ ở Việt Nam, mẹ cần tiền.",
+        "tokens": [
+          {
+            "w": "我",
+            "pinyin": "wǒ"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "朋友",
+            "pinyin": "péng you"
+          },
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "去",
+            "pinyin": "qù"
+          },
+          {
+            "w": "银行",
+            "pinyin": "yín háng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "我",
+            "pinyin": "wǒ"
+          },
+          {
+            "w": "想",
+            "pinyin": "xiǎng"
+          },
+          {
+            "w": "转账",
+            "pinyin": "zhuǎn zhàng",
+            "isNew": true
+          },
+          {
+            "w": "给",
+            "pinyin": "gěi"
+          },
+          {
+            "w": "妈妈",
+            "pinyin": "mā ma"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "妈妈",
+            "pinyin": "mā ma"
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "越南",
+            "pinyin": "Yuè nán"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "她",
+            "pinyin": "tā"
+          },
+          {
+            "w": "需要",
+            "pinyin": "xū yào"
+          },
+          {
+            "w": "钱",
+            "pinyin": "qián"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-36b75174a63f.mp3"
+      },
+      {
+        "hanzi": "银行的人说，转账需要带银行卡和护照。今天的汇率很好，手续费是十块钱，不贵。",
+        "vi": "Người ở ngân hàng nói chuyển khoản cần mang thẻ ngân hàng và hộ chiếu. Tỷ giá hôm nay rất tốt, phí thủ tục là mười tệ, không đắt.",
+        "tokens": [
+          {
+            "w": "银行",
+            "pinyin": "yín háng"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "人",
+            "pinyin": "rén"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "转账",
+            "pinyin": "zhuǎn zhàng",
+            "isNew": true
+          },
+          {
+            "w": "需要",
+            "pinyin": "xū yào"
+          },
+          {
+            "w": "带",
+            "pinyin": "dài"
+          },
+          {
+            "w": "银行卡",
+            "pinyin": "yín háng kǎ"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "护照",
+            "pinyin": "hù zhào"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "汇率",
+            "pinyin": "huì lǜ"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "手续费",
+            "pinyin": "shǒu xù fèi",
+            "isNew": true
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": "十",
+            "pinyin": "shí"
+          },
+          {
+            "w": "块",
+            "pinyin": "kuài"
+          },
+          {
+            "w": "钱",
+            "pinyin": "qián"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "不",
+            "pinyin": "bù"
+          },
+          {
+            "w": "贵",
+            "pinyin": "guì"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-78150b38bd36.mp3"
+      },
+      {
+        "hanzi": "我用账户转账，不用现金。通过手机，妈妈说钱明天就到。我们都很高兴。",
+        "vi": "Tôi chuyển khoản bằng tài khoản, không dùng tiền mặt. Qua điện thoại, mẹ nói tiền ngày mai sẽ tới. Chúng tôi đều rất vui.",
+        "tokens": [
+          {
+            "w": "我",
+            "pinyin": "wǒ"
+          },
+          {
+            "w": "用",
+            "pinyin": "yòng"
+          },
+          {
+            "w": "账户",
+            "pinyin": "zhàng hù"
+          },
+          {
+            "w": "转账",
+            "pinyin": "zhuǎn zhàng",
+            "isNew": true
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "不",
+            "pinyin": "bù"
+          },
+          {
+            "w": "用",
+            "pinyin": "yòng"
+          },
+          {
+            "w": "现金",
+            "pinyin": "xiàn jīn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "通过",
+            "pinyin": "tōng guò"
+          },
+          {
+            "w": "手机",
+            "pinyin": "shǒu jī"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "妈妈",
+            "pinyin": "mā ma"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "钱",
+            "pinyin": "qián"
+          },
+          {
+            "w": "明天",
+            "pinyin": "míng tiān"
+          },
+          {
+            "w": "就",
+            "pinyin": "jiù"
+          },
+          {
+            "w": "到",
+            "pinyin": "dào"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "高兴",
+            "pinyin": "gāo xìng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-fa2c4c56520e.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-nc-t9-1",
+        "type": "mcq",
+        "q": "Yubao ra ngân hàng để làm gì?",
+        "options": [
+          "Chuyển khoản cho mẹ",
+          "Mua điện thoại mới",
+          "Đổi vé tàu",
+          "Học tiếng Trung"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 1 nói rõ: 我想转账给妈妈 — Yubao muốn chuyển khoản cho mẹ."
+      },
+      {
+        "id": "q-r-nc-t9-2",
+        "type": "detail",
+        "q": "Chuyển khoản cần mang theo những gì?",
+        "options": [
+          "Chỉ cần tiền mặt",
+          "Thẻ ngân hàng và hộ chiếu",
+          "Chỉ cần điện thoại",
+          "Vé tàu và hộ chiếu"
+        ],
+        "answer": 1,
+        "explainVi": "Đoạn 2: 转账需要带银行卡和护照 — cần thẻ ngân hàng và hộ chiếu."
+      },
+      {
+        "id": "q-r-nc-t9-3",
+        "type": "tf",
+        "q": "Phí thủ tục chuyển tiền rất đắt — đúng hay sai?",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 1,
+        "explainVi": "Đoạn 2 nói 手续费是十块钱，不贵 — phí là mười tệ, không đắt nên câu 'rất đắt' là sai."
+      }
+    ],
+    "audioFull": "audio/story-3592e9c5dad2.mp3",
+    "audioSentences": [
+      "audio/story-36b75174a63f.mp3",
+      "audio/story-78150b38bd36.mp3",
+      "audio/story-fa2c4c56520e.mp3"
+    ]
+  },
+  {
+    "id": "r-nc-t10",
+    "stage": 2,
+    "topicId": 10,
+    "title": "Điện thoại hỏng ở Vũ Hán",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "屏幕",
+      "维修"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "我的手机昨天坏了。屏幕坏了，不能开机。我很着急，因为手机里有很多照片。",
+        "vi": "Điện thoại của tôi hôm qua hỏng rồi. Màn hình hỏng, không mở máy được. Tôi rất sốt ruột vì trong điện thoại có nhiều ảnh.",
+        "tokens": [
+          {
+            "w": "我",
+            "pinyin": "wǒ"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "手机",
+            "pinyin": "shǒu jī"
+          },
+          {
+            "w": "昨天",
+            "pinyin": "zuó tiān"
+          },
+          {
+            "w": "坏",
+            "pinyin": "huài"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "屏幕",
+            "pinyin": "píng mù",
+            "isNew": true
+          },
+          {
+            "w": "坏",
+            "pinyin": "huài"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "不能",
+            "pinyin": "bù néng"
+          },
+          {
+            "w": "开机",
+            "pinyin": "kāi jī"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "我",
+            "pinyin": "wǒ"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "着急",
+            "pinyin": "zháo jí"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "因为",
+            "pinyin": "yīn wèi"
+          },
+          {
+            "w": "手机",
+            "pinyin": "shǒu jī"
+          },
+          {
+            "w": "里",
+            "pinyin": "lǐ"
+          },
+          {
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "照片",
+            "pinyin": "zhào piàn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-fc299bbdcdf5.mp3"
+      },
+      {
+        "hanzi": "我和朋友去手机店。店里的人看了一下，说配件要换新的，维修大概要三天。",
+        "vi": "Tôi và bạn đến tiệm điện thoại. Người trong tiệm xem qua một chút rồi nói linh kiện phải thay cái mới, sửa chữa khoảng ba ngày.",
+        "tokens": [
+          {
+            "w": "我",
+            "pinyin": "wǒ"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "朋友",
+            "pinyin": "péng you"
+          },
+          {
+            "w": "去",
+            "pinyin": "qù"
+          },
+          {
+            "w": "手机",
+            "pinyin": "shǒu jī"
+          },
+          {
+            "w": "店",
+            "pinyin": "diàn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "店里",
+            "pinyin": "diàn lǐ"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "人",
+            "pinyin": "rén"
+          },
+          {
+            "w": "看",
+            "pinyin": "kàn"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "一下",
+            "pinyin": "yí xià"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "配件",
+            "pinyin": "pèi jiàn"
+          },
+          {
+            "w": "要",
+            "pinyin": "yào"
+          },
+          {
+            "w": "换",
+            "pinyin": "huàn"
+          },
+          {
+            "w": "新",
+            "pinyin": "xīn"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "维修",
+            "pinyin": "wéi xiū",
+            "isNew": true
+          },
+          {
+            "w": "大概",
+            "pinyin": "dà gài"
+          },
+          {
+            "w": "要",
+            "pinyin": "yào"
+          },
+          {
+            "w": "三",
+            "pinyin": "sān"
+          },
+          {
+            "w": "天",
+            "pinyin": "tiān"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-5b493ea16b98.mp3"
+      },
+      {
+        "hanzi": "还好，手机还在保修，所以维修免费。三天以后，手机好了，我很高兴。",
+        "vi": "May là điện thoại còn bảo hành nên sửa chữa miễn phí. Ba ngày sau, điện thoại dùng tốt rồi, tôi rất vui.",
+        "tokens": [
+          {
+            "w": "还",
+            "pinyin": "hái"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "手机",
+            "pinyin": "shǒu jī"
+          },
+          {
+            "w": "还",
+            "pinyin": "hái"
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "保修",
+            "pinyin": "bǎo xiū"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "所以",
+            "pinyin": "suǒ yǐ"
+          },
+          {
+            "w": "维修",
+            "pinyin": "wéi xiū",
+            "isNew": true
+          },
+          {
+            "w": "免费",
+            "pinyin": "miǎn fèi"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "三",
+            "pinyin": "sān"
+          },
+          {
+            "w": "天",
+            "pinyin": "tiān"
+          },
+          {
+            "w": "以后",
+            "pinyin": "yǐ hòu"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "手机",
+            "pinyin": "shǒu jī"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我",
+            "pinyin": "wǒ"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "高兴",
+            "pinyin": "gāo xìng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-5b91cc8aa168.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-nc-t10-1",
+        "type": "mcq",
+        "q": "Điện thoại của Yubao bị hỏng thế nào?",
+        "options": [
+          "Mất tiếng",
+          "Màn hình hỏng, không mở máy được",
+          "Hết tiền trong tài khoản",
+          "Không chụp được ảnh"
+        ],
+        "answer": 1,
+        "explainVi": "Đoạn 1: 屏幕坏了，不能开机 — màn hình hỏng, không mở máy được."
+      },
+      {
+        "id": "q-r-nc-t10-2",
+        "type": "detail",
+        "q": "Việc sửa chữa mất khoảng bao lâu?",
+        "options": [
+          "Một ngày",
+          "Hai ngày",
+          "Ba ngày",
+          "Một tuần"
+        ],
+        "answer": 2,
+        "explainVi": "Đoạn 2 nói 维修大概要三天 — sửa khoảng ba ngày."
+      },
+      {
+        "id": "q-r-nc-t10-3",
+        "type": "tf",
+        "q": "Yubao phải trả nhiều tiền sửa điện thoại — đúng hay sai?",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 1,
+        "explainVi": "Đoạn 3: 手机还在保修，所以维修免费 — còn bảo hành nên sửa miễn phí, câu trên là sai."
+      }
+    ],
+    "audioFull": "audio/story-abb4c1c71027.mp3",
+    "audioSentences": [
+      "audio/story-fc299bbdcdf5.mp3",
+      "audio/story-5b493ea16b98.mp3",
+      "audio/story-5b91cc8aa168.mp3"
+    ]
+  },
+  {
+    "id": "r-nc-t11",
+    "stage": 2,
+    "topicId": 11,
+    "title": "Đội chạy của Yubao",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "训练",
+      "冠军"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "我喜欢运动。我每周训练三次，和队员们一起跑步、打球。训练很累，但是我们很开心。",
+        "vi": "Tôi thích vận động. Mỗi tuần tôi tập luyện ba lần, cùng các đội viên chạy bộ và chơi bóng. Tập luyện rất mệt nhưng chúng tôi rất vui.",
+        "tokens": [
+          {
+            "w": "我",
+            "pinyin": "wǒ"
+          },
+          {
+            "w": "喜欢",
+            "pinyin": "xǐ huan"
+          },
+          {
+            "w": "运动",
+            "pinyin": "yùn dòng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "我",
+            "pinyin": "wǒ"
+          },
+          {
+            "w": "每周",
+            "pinyin": "měi zhōu"
+          },
+          {
+            "w": "训练",
+            "pinyin": "xùn liàn",
+            "isNew": true
+          },
+          {
+            "w": "三",
+            "pinyin": "sān"
+          },
+          {
+            "w": "次",
+            "pinyin": "cì"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "队员",
+            "pinyin": "duì yuán"
+          },
+          {
+            "w": "们",
+            "pinyin": "men"
+          },
+          {
+            "w": "一起",
+            "pinyin": "yì qǐ"
+          },
+          {
+            "w": "跑步",
+            "pinyin": "pǎo bù"
+          },
+          {
+            "w": "、",
+            "pinyin": ""
+          },
+          {
+            "w": "打球",
+            "pinyin": "dǎ qiú"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "训练",
+            "pinyin": "xùn liàn",
+            "isNew": true
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "累",
+            "pinyin": "lèi"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "但是",
+            "pinyin": "dàn shì"
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "开心",
+            "pinyin": "kāi xīn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-9097e3a1d70c.mp3"
+      },
+      {
+        "hanzi": "上次比赛，一个队员受伤了。他休息了一个星期，现在好多了。我们都很关心他。",
+        "vi": "Giải lần trước, một đội viên bị thương. Anh ấy nghỉ một tuần, giờ đỡ nhiều rồi. Chúng tôi đều rất quan tâm anh ấy.",
+        "tokens": [
+          {
+            "w": "上次",
+            "pinyin": "shàng cì"
+          },
+          {
+            "w": "比赛",
+            "pinyin": "bǐ sài"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "一个",
+            "pinyin": "yí gè"
+          },
+          {
+            "w": "队员",
+            "pinyin": "duì yuán"
+          },
+          {
+            "w": "受伤",
+            "pinyin": "shòu shāng"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "休息",
+            "pinyin": "xiū xi"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "一个",
+            "pinyin": "yí gè"
+          },
+          {
+            "w": "星期",
+            "pinyin": "xīng qī"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "现在",
+            "pinyin": "xiàn zài"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "关心",
+            "pinyin": "guān xīn"
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-33df80b65056.mp3"
+      },
+      {
+        "hanzi": "这次比赛，我们配合得很好。结果，我们是冠军！大家都说，配合比一个人快更重要。",
+        "vi": "Giải lần này, chúng tôi phối hợp rất tốt. Kết quả, chúng tôi là nhà vô địch! Mọi người đều nói phối hợp quan trọng hơn một người chạy nhanh.",
+        "tokens": [
+          {
+            "w": "这次",
+            "pinyin": "zhè cì"
+          },
+          {
+            "w": "比赛",
+            "pinyin": "bǐ sài"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "配合",
+            "pinyin": "pèi hé"
+          },
+          {
+            "w": "得",
+            "pinyin": "de"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "结果",
+            "pinyin": "jié guǒ"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": "冠军",
+            "pinyin": "guàn jūn",
+            "isNew": true
+          },
+          {
+            "w": "！",
+            "pinyin": ""
+          },
+          {
+            "w": "大家",
+            "pinyin": "dà jiā"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "配合",
+            "pinyin": "pèi hé"
+          },
+          {
+            "w": "比",
+            "pinyin": "bǐ"
+          },
+          {
+            "w": "一个",
+            "pinyin": "yí gè"
+          },
+          {
+            "w": "人",
+            "pinyin": "rén"
+          },
+          {
+            "w": "快",
+            "pinyin": "kuài"
+          },
+          {
+            "w": "更",
+            "pinyin": "gèng"
+          },
+          {
+            "w": "重要",
+            "pinyin": "zhòng yào"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-f8e9b55b3e4f.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-nc-t11-1",
+        "type": "mcq",
+        "q": "Yubao tập luyện mấy lần mỗi tuần?",
+        "options": [
+          "Một lần",
+          "Hai lần",
+          "Ba lần",
+          "Năm lần"
+        ],
+        "answer": 2,
+        "explainVi": "Đoạn 1: 我每周训练三次 — mỗi tuần tập ba lần."
+      },
+      {
+        "id": "q-r-nc-t11-2",
+        "type": "detail",
+        "q": "Đội viên bị thương đã nghỉ bao lâu?",
+        "options": [
+          "Hai ngày",
+          "Một tuần",
+          "Một tháng",
+          "Ba ngày"
+        ],
+        "answer": 1,
+        "explainVi": "Đoạn 2: 他休息了一个星期 — anh ấy nghỉ một tuần."
+      },
+      {
+        "id": "q-r-nc-t11-3",
+        "type": "tf",
+        "q": "Theo bài đọc, phối hợp quan trọng hơn một người chạy nhanh — đúng hay sai?",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 3 nói rõ: 配合比一个人快更重要 — phối hợp quan trọng hơn một người nhanh."
+      }
+    ],
+    "audioFull": "audio/story-cd4bbaaa4ee2.mp3",
+    "audioSentences": [
+      "audio/story-9097e3a1d70c.mp3",
+      "audio/story-33df80b65056.mp3",
+      "audio/story-f8e9b55b3e4f.mp3"
+    ]
+  },
+  {
+    "id": "r-nc-t12",
+    "stage": 2,
+    "topicId": 12,
+    "title": "Một ngày đi đoàn ở Tây An",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "集合",
+      "纪念品"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "今天我和朋友跟团队在一起。导游是一个很好的人。他说，团队一共二十个人。",
+        "vi": "Hôm nay tôi và bạn ở cùng đoàn. Hướng dẫn viên là một người rất tốt. Anh ấy nói đoàn có tổng cộng hai mươi người.",
+        "tokens": [
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "我",
+            "pinyin": "wǒ"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "朋友",
+            "pinyin": "péng you"
+          },
+          {
+            "w": "跟",
+            "pinyin": "gēn"
+          },
+          {
+            "w": "团队",
+            "pinyin": "tuán duì"
+          },
+          {
+            "w": "在一起",
+            "pinyin": "zài yì qǐ"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "导游",
+            "pinyin": "dǎo yóu"
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": "一个",
+            "pinyin": "yí gè"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "人",
+            "pinyin": "rén"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "团队",
+            "pinyin": "tuán duì"
+          },
+          {
+            "w": "一共",
+            "pinyin": "yī gòng"
+          },
+          {
+            "w": "二十",
+            "pinyin": "èr shí"
+          },
+          {
+            "w": "个",
+            "pinyin": "gè"
+          },
+          {
+            "w": "人",
+            "pinyin": "rén"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-306e91ef1e56.mp3"
+      },
+      {
+        "hanzi": "导游说，明天早上八点集合，请按时到，不要迟到。我们都说好。",
+        "vi": "Hướng dẫn viên nói sáng mai tám giờ tập trung, xin đến đúng giờ, đừng đến muộn. Chúng tôi đều đồng ý.",
+        "tokens": [
+          {
+            "w": "导游",
+            "pinyin": "dǎo yóu"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "明天",
+            "pinyin": "míng tiān"
+          },
+          {
+            "w": "早上",
+            "pinyin": "zǎo shang"
+          },
+          {
+            "w": "八",
+            "pinyin": "bā"
+          },
+          {
+            "w": "点",
+            "pinyin": "diǎn"
+          },
+          {
+            "w": "集合",
+            "pinyin": "jí hé",
+            "isNew": true
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "请",
+            "pinyin": "qǐng"
+          },
+          {
+            "w": "按时",
+            "pinyin": "àn shí"
+          },
+          {
+            "w": "到",
+            "pinyin": "dào"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "不要",
+            "pinyin": "bù yào"
+          },
+          {
+            "w": "迟到",
+            "pinyin": "chí dào"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-193409960733.mp3"
+      },
+      {
+        "hanzi": "下午，我们买了纪念品。我买了一个纪念品送给妈妈。大家都很高兴。",
+        "vi": "Buổi chiều, chúng tôi mua quà lưu niệm. Tôi mua một món quà lưu niệm tặng mẹ. Mọi người đều rất vui.",
+        "tokens": [
+          {
+            "w": "下午",
+            "pinyin": "xià wǔ"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "买",
+            "pinyin": "mǎi"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "纪念品",
+            "pinyin": "jì niàn pǐn",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "我",
+            "pinyin": "wǒ"
+          },
+          {
+            "w": "买",
+            "pinyin": "mǎi"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "一个",
+            "pinyin": "yí gè"
+          },
+          {
+            "w": "纪念品",
+            "pinyin": "jì niàn pǐn",
+            "isNew": true
+          },
+          {
+            "w": "送给",
+            "pinyin": "sòng gěi"
+          },
+          {
+            "w": "妈妈",
+            "pinyin": "mā ma"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "大家",
+            "pinyin": "dà jiā"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "高兴",
+            "pinyin": "gāo xìng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-1183ce321748.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-nc-t12-1",
+        "type": "mcq",
+        "q": "Đoàn của Yubao có bao nhiêu người?",
+        "options": [
+          "Mười người",
+          "Mười hai người",
+          "Hai mươi người",
+          "Tám người"
+        ],
+        "answer": 2,
+        "explainVi": "Đoạn 1: 团队一共二十个人 — đoàn có tổng cộng hai mươi người."
+      },
+      {
+        "id": "q-r-nc-t12-2",
+        "type": "detail",
+        "q": "Sáng mai cả đoàn tập trung lúc mấy giờ?",
+        "options": [
+          "Bảy giờ",
+          "Tám giờ",
+          "Chín giờ",
+          "Tám giờ tối"
+        ],
+        "answer": 1,
+        "explainVi": "Đoạn 2: 明天早上八点集合 — sáng mai tám giờ tập trung."
+      },
+      {
+        "id": "q-r-nc-t12-3",
+        "type": "tf",
+        "q": "Yubao mua quà lưu niệm tặng hướng dẫn viên — đúng hay sai?",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 1,
+        "explainVi": "Đoạn 3 nói Yubao mua 纪念品送给妈妈 — tặng mẹ, không phải tặng hướng dẫn viên."
+      }
+    ],
+    "audioFull": "audio/story-43dbf7d559bc.mp3",
+    "audioSentences": [
+      "audio/story-306e91ef1e56.mp3",
+      "audio/story-193409960733.mp3",
+      "audio/story-1183ce321748.mp3"
+    ]
+  },
+  {
+    "id": "r-nc-t13",
+    "stage": 2,
+    "topicId": 13,
+    "title": "Ngày bão bên hồ",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "台风",
+      "暴雨"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "今天有台风，还有暴雨。Yubao和Linh在家休息，不出门。",
+        "vi": "Hôm nay có bão, còn có mưa lớn. Yubao và Linh nghỉ ở nhà, không ra ngoài.",
+        "tokens": [
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "台风",
+            "pinyin": "tái fēng",
+            "isNew": true
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "还有",
+            "pinyin": "hái yǒu"
+          },
+          {
+            "w": "暴雨",
+            "pinyin": "bào yǔ",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "Linh",
+            "pinyin": "Linh"
+          },
+          {
+            "w": "在家",
+            "pinyin": "zài jiā"
+          },
+          {
+            "w": "休息",
+            "pinyin": "xiū xi"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "不",
+            "pinyin": "bù"
+          },
+          {
+            "w": "出门",
+            "pinyin": "chū mén"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-8e5e9f7603f5.mp3"
+      },
+      {
+        "hanzi": "Linh说，台风的时候要注意安全。她看了看天气，说明天还会降温。",
+        "vi": "Linh nói, lúc có bão phải chú ý an toàn. Cô xem thời tiết, nói ngày mai trời còn lạnh xuống nữa.",
+        "tokens": [
+          {
+            "w": "Linh",
+            "pinyin": "Linh"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "台风",
+            "pinyin": "tái fēng",
+            "isNew": true
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "时候",
+            "pinyin": "shí hou"
+          },
+          {
+            "w": "要",
+            "pinyin": "yào"
+          },
+          {
+            "w": "注意",
+            "pinyin": "zhù yì"
+          },
+          {
+            "w": "安全",
+            "pinyin": "ān quán"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "她",
+            "pinyin": "tā"
+          },
+          {
+            "w": "看",
+            "pinyin": "kàn"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "看",
+            "pinyin": "kàn"
+          },
+          {
+            "w": "天气",
+            "pinyin": "tiān qì"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "明天",
+            "pinyin": "míng tiān"
+          },
+          {
+            "w": "还",
+            "pinyin": "hái"
+          },
+          {
+            "w": "会",
+            "pinyin": "huì"
+          },
+          {
+            "w": "降温",
+            "pinyin": "jiàng wēn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-03241aaa4718.mp3"
+      },
+      {
+        "hanzi": "后天没有台风了，但是高温，出门要防晒。Yubao很高兴，他想去公园看看花。",
+        "vi": "Ngày kia hết bão rồi, nhưng nắng nóng, ra ngoài phải chống nắng. Yubao rất vui, cậu muốn ra công viên ngắm hoa.",
+        "tokens": [
+          {
+            "w": "后天",
+            "pinyin": "hòu tiān"
+          },
+          {
+            "w": "没有",
+            "pinyin": "méi yǒu"
+          },
+          {
+            "w": "台风",
+            "pinyin": "tái fēng",
+            "isNew": true
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "但是",
+            "pinyin": "dàn shì"
+          },
+          {
+            "w": "高温",
+            "pinyin": "gāo wēn"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "出门",
+            "pinyin": "chū mén"
+          },
+          {
+            "w": "要",
+            "pinyin": "yào"
+          },
+          {
+            "w": "防晒",
+            "pinyin": "fáng shài"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "高兴",
+            "pinyin": "gāo xìng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "想",
+            "pinyin": "xiǎng"
+          },
+          {
+            "w": "去",
+            "pinyin": "qù"
+          },
+          {
+            "w": "公园",
+            "pinyin": "gōng yuán"
+          },
+          {
+            "w": "看",
+            "pinyin": "kàn"
+          },
+          {
+            "w": "看",
+            "pinyin": "kàn"
+          },
+          {
+            "w": "花",
+            "pinyin": "huā"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-31fb32f101e3.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-nc-t13-1",
+        "type": "mcq",
+        "q": "Hôm nay Yubao và Linh làm gì?",
+        "options": [
+          "Nghỉ ở nhà, không ra ngoài",
+          "Ra công viên ngắm hoa",
+          "Đi học qua mạng"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn đầu nói rõ hôm nay có bão và mưa lớn nên hai bạn nghỉ ở nhà."
+      },
+      {
+        "id": "q-r-nc-t13-2",
+        "type": "tf",
+        "q": "Ngày mai trời sẽ lạnh xuống.",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 0,
+        "explainVi": "Linh xem thời tiết và nói ngày mai còn lạnh xuống nữa."
+      },
+      {
+        "id": "q-r-nc-t13-3",
+        "type": "detail",
+        "q": "Ngày kia ra ngoài cần chú ý điều gì?",
+        "options": [
+          "Phải chống nắng vì nắng nóng",
+          "Phải mang nhiều áo vì lạnh",
+          "Phải ở nhà vì có bão"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn cuối nói ngày kia nắng nóng, ra ngoài phải chống nắng."
+      }
+    ],
+    "audioFull": "audio/story-881181a3b2ef.mp3",
+    "audioSentences": [
+      "audio/story-8e5e9f7603f5.mp3",
+      "audio/story-03241aaa4718.mp3",
+      "audio/story-31fb32f101e3.mp3"
+    ]
+  },
+  {
+    "id": "r-nc-t14",
+    "stage": 2,
+    "topicId": 14,
+    "title": "Con mèo ngoan",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "照顾",
+      "乖"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "Yubao的朋友有一只猫。朋友去外边几天，Yubao帮朋友照顾猫。",
+        "vi": "Bạn của Yubao có một con mèo. Người bạn đi ra ngoài mấy ngày, Yubao giúp bạn chăm sóc mèo.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "朋友",
+            "pinyin": "péng you"
+          },
+          {
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "只",
+            "pinyin": "zhǐ"
+          },
+          {
+            "w": "猫",
+            "pinyin": "māo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "朋友",
+            "pinyin": "péng you"
+          },
+          {
+            "w": "去",
+            "pinyin": "qù"
+          },
+          {
+            "w": "外边",
+            "pinyin": "wài bian"
+          },
+          {
+            "w": "几",
+            "pinyin": "jǐ"
+          },
+          {
+            "w": "天",
+            "pinyin": "tiān"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "帮",
+            "pinyin": "bāng"
+          },
+          {
+            "w": "朋友",
+            "pinyin": "péng you"
+          },
+          {
+            "w": "照顾",
+            "pinyin": "zhào gu",
+            "isNew": true
+          },
+          {
+            "w": "猫",
+            "pinyin": "māo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-7c6368d8185e.mp3"
+      },
+      {
+        "hanzi": "这只猫很乖，毛很长。它喜欢在家睡觉，也喜欢和Yubao玩儿。",
+        "vi": "Con mèo này rất ngoan, lông rất dài. Nó thích ngủ ở nhà, cũng thích chơi với Yubao.",
+        "tokens": [
+          {
+            "w": "这",
+            "pinyin": "zhè"
+          },
+          {
+            "w": "只",
+            "pinyin": "zhǐ"
+          },
+          {
+            "w": "猫",
+            "pinyin": "māo"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "乖",
+            "pinyin": "guāi",
+            "isNew": true
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "毛",
+            "pinyin": "máo"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "长",
+            "pinyin": "cháng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "它",
+            "pinyin": "tā"
+          },
+          {
+            "w": "喜欢",
+            "pinyin": "xǐ huan"
+          },
+          {
+            "w": "在家",
+            "pinyin": "zài jiā"
+          },
+          {
+            "w": "睡觉",
+            "pinyin": "shuì jiào"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "喜欢",
+            "pinyin": "xǐ huan"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "玩儿",
+            "pinyin": "wán r"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-f9b99e52e026.mp3"
+      },
+      {
+        "hanzi": "Yubao每天早上和晚上喂猫。他说，照顾小猫很有意思。",
+        "vi": "Yubao mỗi ngày cho mèo ăn vào buổi sáng và buổi tối. Cậu nói, chăm sóc mèo con rất thú vị.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "每",
+            "pinyin": "měi"
+          },
+          {
+            "w": "天",
+            "pinyin": "tiān"
+          },
+          {
+            "w": "早上",
+            "pinyin": "zǎo shang"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "晚上",
+            "pinyin": "wǎn shang"
+          },
+          {
+            "w": "喂",
+            "pinyin": "wèi"
+          },
+          {
+            "w": "猫",
+            "pinyin": "māo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "照顾",
+            "pinyin": "zhào gu",
+            "isNew": true
+          },
+          {
+            "w": "小",
+            "pinyin": "xiǎo"
+          },
+          {
+            "w": "猫",
+            "pinyin": "māo"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "有意思",
+            "pinyin": "yǒu yì si"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-72926fb7b17b.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-nc-t14-1",
+        "type": "mcq",
+        "q": "Yubao chăm mèo giúp ai?",
+        "options": [
+          "Giúp bạn của mình",
+          "Giúp thầy cô",
+          "Giúp hàng xóm mới"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn đầu nói Yubao giúp bạn chăm sóc mèo khi bạn đi vắng."
+      },
+      {
+        "id": "q-r-nc-t14-2",
+        "type": "tf",
+        "q": "Con mèo rất ngoan và lông rất dài.",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn hai tả con mèo ngoan, lông dài."
+      },
+      {
+        "id": "q-r-nc-t14-3",
+        "type": "detail",
+        "q": "Yubao cho mèo ăn vào lúc nào?",
+        "options": [
+          "Buổi sáng và buổi tối",
+          "Chỉ buổi trưa",
+          "Chỉ khi mèo ngủ dậy"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn cuối nói Yubao cho mèo ăn sáng và tối mỗi ngày."
+      }
+    ],
+    "audioFull": "audio/story-0950e596cfa3.mp3",
+    "audioSentences": [
+      "audio/story-7c6368d8185e.mp3",
+      "audio/story-f9b99e52e026.mp3",
+      "audio/story-72926fb7b17b.mp3"
+    ]
+  },
+  {
+    "id": "r-nc-t15",
+    "stage": 2,
+    "topicId": 15,
+    "title": "Khóa học qua mạng",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "在线",
+      "提交"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "Yubao报名了一个中文课。这个课在线上，老师直播讲课。",
+        "vi": "Yubao đăng ký một khóa tiếng Trung. Khóa học này trực tuyến, thầy cô giảng bài qua phát trực tiếp.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "报名",
+            "pinyin": "bào míng"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "个",
+            "pinyin": "gè"
+          },
+          {
+            "w": "中文",
+            "pinyin": "Zhōng wén"
+          },
+          {
+            "w": "课",
+            "pinyin": "kè"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "这个",
+            "pinyin": "zhè gè"
+          },
+          {
+            "w": "课",
+            "pinyin": "kè"
+          },
+          {
+            "w": "在线",
+            "pinyin": "zài xiàn",
+            "isNew": true
+          },
+          {
+            "w": "上",
+            "pinyin": "shàng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "老师",
+            "pinyin": "lǎo shī"
+          },
+          {
+            "w": "直播",
+            "pinyin": "zhí bō"
+          },
+          {
+            "w": "讲",
+            "pinyin": "jiǎng"
+          },
+          {
+            "w": "课",
+            "pinyin": "kè"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-7ae481a57e38.mp3"
+      },
+      {
+        "hanzi": "上课的时候，Yubao好好听课。有问题，他就提问。听不懂的地方，他下课以后听录音。",
+        "vi": "Trong giờ học, Yubao chăm chú nghe bài. Có thắc mắc, cậu đặt câu hỏi ngay. Chỗ nào nghe không hiểu, tan học cậu nghe bản ghi âm.",
+        "tokens": [
+          {
+            "w": "上课",
+            "pinyin": "shàng kè"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "时候",
+            "pinyin": "shí hou"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "好听",
+            "pinyin": "hǎo tīng"
+          },
+          {
+            "w": "课",
+            "pinyin": "kè"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "问题",
+            "pinyin": "wèn tí"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "就",
+            "pinyin": "jiù"
+          },
+          {
+            "w": "提问",
+            "pinyin": "tí wèn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "听",
+            "pinyin": "tīng"
+          },
+          {
+            "w": "不",
+            "pinyin": "bù"
+          },
+          {
+            "w": "懂",
+            "pinyin": "dǒng"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "地方",
+            "pinyin": "dì fāng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "下课",
+            "pinyin": "xià kè"
+          },
+          {
+            "w": "以后",
+            "pinyin": "yǐ hòu"
+          },
+          {
+            "w": "听",
+            "pinyin": "tīng"
+          },
+          {
+            "w": "录音",
+            "pinyin": "lù yīn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-ba5362e1e6b9.mp3"
+      },
+      {
+        "hanzi": "每天晚上，Yubao都按时提交作业。他的中文越来越好了。",
+        "vi": "Mỗi tối, Yubao đều nộp bài tập đúng giờ. Tiếng Trung của cậu ngày càng tốt hơn.",
+        "tokens": [
+          {
+            "w": "每",
+            "pinyin": "měi"
+          },
+          {
+            "w": "天",
+            "pinyin": "tiān"
+          },
+          {
+            "w": "晚上",
+            "pinyin": "wǎn shang"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "按时",
+            "pinyin": "àn shí"
+          },
+          {
+            "w": "提交",
+            "pinyin": "tí jiāo",
+            "isNew": true
+          },
+          {
+            "w": "作业",
+            "pinyin": "zuò yè"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "中文",
+            "pinyin": "Zhōng wén"
+          },
+          {
+            "w": "越来越",
+            "pinyin": "yuè lái yuè"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-3acab313a0ef.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-nc-t15-1",
+        "type": "mcq",
+        "q": "Khóa học của Yubao diễn ra ở đâu?",
+        "options": [
+          "Trực tuyến qua mạng",
+          "Ở công viên",
+          "Ở nhà bạn"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn đầu nói khóa học trực tuyến, thầy cô phát trực tiếp giảng bài."
+      },
+      {
+        "id": "q-r-nc-t15-2",
+        "type": "tf",
+        "q": "Nghe không hiểu, Yubao nghe lại bản ghi âm sau giờ học.",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn hai nói chỗ nghe không hiểu thì tan học Yubao nghe bản ghi âm."
+      },
+      {
+        "id": "q-r-nc-t15-3",
+        "type": "detail",
+        "q": "Mỗi tối Yubao làm gì?",
+        "options": [
+          "Nộp bài tập đúng giờ",
+          "Dắt chó đi dạo",
+          "Đóng gói sách"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn cuối nói mỗi tối Yubao nộp bài tập đúng giờ."
+      }
+    ],
+    "audioFull": "audio/story-2f09d7c33a69.mp3",
+    "audioSentences": [
+      "audio/story-7ae481a57e38.mp3",
+      "audio/story-ba5362e1e6b9.mp3",
+      "audio/story-3acab313a0ef.mp3"
+    ]
+  },
+  {
+    "id": "r-nc-t16",
+    "stage": 2,
+    "topicId": 16,
+    "title": "Ngày chuyển nhà",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "打包",
+      "纸箱"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "今天Yubao和Linh搬家。他们先打包，把书放在纸箱里。",
+        "vi": "Hôm nay Yubao và Linh chuyển nhà. Họ đóng gói trước, để sách vào thùng giấy.",
+        "tokens": [
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "Linh",
+            "pinyin": "Linh"
+          },
+          {
+            "w": "搬家",
+            "pinyin": "bān jiā"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "先",
+            "pinyin": "xiān"
+          },
+          {
+            "w": "打包",
+            "pinyin": "dǎ bāo",
+            "isNew": true
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "把",
+            "pinyin": "bǎ"
+          },
+          {
+            "w": "书",
+            "pinyin": "shū"
+          },
+          {
+            "w": "放",
+            "pinyin": "fàng"
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "纸箱",
+            "pinyin": "zhǐ xiāng",
+            "isNew": true
+          },
+          {
+            "w": "里",
+            "pinyin": "lǐ"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-401a558c8c81.mp3"
+      },
+      {
+        "hanzi": "纸箱很多，也很大，搬运的时候要小心。他们不用楼梯，坐电梯下楼。",
+        "vi": "Thùng giấy rất nhiều, cũng rất to, khi khuân vác phải cẩn thận. Họ không dùng cầu thang bộ, đi thang máy xuống lầu.",
+        "tokens": [
+          {
+            "w": "纸箱",
+            "pinyin": "zhǐ xiāng",
+            "isNew": true
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "大",
+            "pinyin": "dà"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "搬运",
+            "pinyin": "bān yùn"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "时候",
+            "pinyin": "shí hou"
+          },
+          {
+            "w": "要",
+            "pinyin": "yào"
+          },
+          {
+            "w": "小心",
+            "pinyin": "xiǎo xīn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "不用",
+            "pinyin": "bù yòng"
+          },
+          {
+            "w": "楼梯",
+            "pinyin": "lóu tī"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "坐",
+            "pinyin": "Zuò"
+          },
+          {
+            "w": "电梯",
+            "pinyin": "diàn tī"
+          },
+          {
+            "w": "下",
+            "pinyin": "xià"
+          },
+          {
+            "w": "楼",
+            "pinyin": "lóu"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-5ca6dda08824.mp3"
+      },
+      {
+        "hanzi": "新家很安静，离学校很近。Yubao和Linh都很开心，他们在家喝茶休息。",
+        "vi": "Nhà mới rất yên tĩnh, rất gần trường. Yubao và Linh đều rất vui, họ uống trà nghỉ ngơi ở nhà.",
+        "tokens": [
+          {
+            "w": "新",
+            "pinyin": "xīn"
+          },
+          {
+            "w": "家",
+            "pinyin": "jiā"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "安静",
+            "pinyin": "ān jìng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "离",
+            "pinyin": "lí"
+          },
+          {
+            "w": "学校",
+            "pinyin": "xué xiào"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "近",
+            "pinyin": "jìn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "Linh",
+            "pinyin": "Linh"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "开心",
+            "pinyin": "kāi xīn"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "在家",
+            "pinyin": "zài jiā"
+          },
+          {
+            "w": "喝",
+            "pinyin": "hē"
+          },
+          {
+            "w": "茶",
+            "pinyin": "chá"
+          },
+          {
+            "w": "休息",
+            "pinyin": "xiū xi"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-02baf46f5a6b.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-nc-t16-1",
+        "type": "mcq",
+        "q": "Hai bạn để sách vào đâu khi đóng gói?",
+        "options": [
+          "Thùng giấy",
+          "Thang máy",
+          "Túi trà"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn đầu nói họ để sách vào thùng giấy."
+      },
+      {
+        "id": "q-r-nc-t16-2",
+        "type": "tf",
+        "q": "Hai bạn đi cầu thang bộ xuống lầu.",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 1,
+        "explainVi": "Đoạn hai nói họ không dùng cầu thang bộ mà đi thang máy."
+      },
+      {
+        "id": "q-r-nc-t16-3",
+        "type": "detail",
+        "q": "Nhà mới của hai bạn thế nào?",
+        "options": [
+          "Yên tĩnh và gần trường",
+          "Ồn và xa trường",
+          "Nhỏ và tối"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn cuối tả nhà mới yên tĩnh, gần trường."
+      }
+    ],
+    "audioFull": "audio/story-6feae271c782.mp3",
+    "audioSentences": [
+      "audio/story-401a558c8c81.mp3",
+      "audio/story-5ca6dda08824.mp3",
+      "audio/story-02baf46f5a6b.mp3"
+    ]
+  },
+  {
+    "id": "story-nc-c2",
+    "stage": 2,
+    "topicId": 16,
+    "title": "Khép lại miền Đông, hướng về biển",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "isStoryChapter": true,
+    "chapterNumber": 2,
+    "newWords": [
+      "台风",
+      "提交"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "这一路，Yubao和Linh做了很多事。他们在银行转账，在学校修理电脑，还和团队一起去旅游。",
+        "vi": "Chặng đường này, Yubao và Linh đã làm rất nhiều việc. Họ chuyển khoản ở ngân hàng, sửa máy tính ở trường, còn cùng đoàn đi du lịch.",
+        "tokens": [
+          {
+            "w": "这",
+            "pinyin": "zhè"
+          },
+          {
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "路",
+            "pinyin": "lù"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "Linh",
+            "pinyin": "Linh"
+          },
+          {
+            "w": "做",
+            "pinyin": "zuò"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "事",
+            "pinyin": "shì"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "银行",
+            "pinyin": "yín háng"
+          },
+          {
+            "w": "转账",
+            "pinyin": "zhuǎn zhàng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "学校",
+            "pinyin": "xué xiào"
+          },
+          {
+            "w": "修理",
+            "pinyin": "xiū lǐ"
+          },
+          {
+            "w": "电脑",
+            "pinyin": "diàn nǎo"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "还",
+            "pinyin": "hái"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "团队",
+            "pinyin": "tuán duì"
+          },
+          {
+            "w": "一起",
+            "pinyin": "yī qǐ"
+          },
+          {
+            "w": "去",
+            "pinyin": "qù"
+          },
+          {
+            "w": "旅游",
+            "pinyin": "lǚ yóu"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-71e02a69f34f.mp3"
+      },
+      {
+        "hanzi": "有一天，台风来了，他们在家休息了两天。后来，Yubao照顾朋友的猫，又在线上课，每天按时提交作业。",
+        "vi": "Một hôm, bão kéo tới, họ nghỉ ở nhà hai ngày. Sau đó, Yubao chăm mèo giúp bạn, lại học qua mạng, mỗi ngày nộp bài tập đúng giờ.",
+        "tokens": [
+          {
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "天",
+            "pinyin": "tiān"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "台风",
+            "pinyin": "tái fēng",
+            "isNew": true
+          },
+          {
+            "w": "来",
+            "pinyin": "lái"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "在家",
+            "pinyin": "zài jiā"
+          },
+          {
+            "w": "休息",
+            "pinyin": "xiū xi"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "两",
+            "pinyin": "liǎng"
+          },
+          {
+            "w": "天",
+            "pinyin": "tiān"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "后来",
+            "pinyin": "hòu lái"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "照顾",
+            "pinyin": "zhào gu"
+          },
+          {
+            "w": "朋友",
+            "pinyin": "péng you"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "猫",
+            "pinyin": "māo"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "又",
+            "pinyin": "yòu"
+          },
+          {
+            "w": "在线",
+            "pinyin": "zài xiàn"
+          },
+          {
+            "w": "上课",
+            "pinyin": "shàng kè"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "每",
+            "pinyin": "měi"
+          },
+          {
+            "w": "天",
+            "pinyin": "tiān"
+          },
+          {
+            "w": "按时",
+            "pinyin": "àn shí"
+          },
+          {
+            "w": "提交",
+            "pinyin": "tí jiāo",
+            "isNew": true
+          },
+          {
+            "w": "作业",
+            "pinyin": "zuò yè"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-1fce94af6d58.mp3"
+      },
+      {
+        "hanzi": "最后，他们打包东西，把纸箱带上电梯，住进了安静的新家。Linh说，我们真的像住在这里的人了。",
+        "vi": "Cuối cùng, họ đóng gói đồ đạc, mang thùng giấy lên thang máy, dọn vào căn nhà mới yên tĩnh. Linh nói, chúng mình thật sự giống người sống ở đây rồi.",
+        "tokens": [
+          {
+            "w": "最后",
+            "pinyin": "zuì hòu"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "打包",
+            "pinyin": "dǎ bāo"
+          },
+          {
+            "w": "东西",
+            "pinyin": "dōng xi"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "把",
+            "pinyin": "bǎ"
+          },
+          {
+            "w": "纸箱",
+            "pinyin": "zhǐ xiāng"
+          },
+          {
+            "w": "带",
+            "pinyin": "dài"
+          },
+          {
+            "w": "上",
+            "pinyin": "shàng"
+          },
+          {
+            "w": "电梯",
+            "pinyin": "diàn tī"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "住",
+            "pinyin": "zhù"
+          },
+          {
+            "w": "进",
+            "pinyin": "jìn"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "安静",
+            "pinyin": "ān jìng"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "新",
+            "pinyin": "xīn"
+          },
+          {
+            "w": "家",
+            "pinyin": "jiā"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Linh",
+            "pinyin": "Linh"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "真的",
+            "pinyin": "zhēn de"
+          },
+          {
+            "w": "像",
+            "pinyin": "xiàng"
+          },
+          {
+            "w": "住",
+            "pinyin": "zhù"
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "这里",
+            "pinyin": "zhè lǐ"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "人",
+            "pinyin": "rén"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-37e677b42c38.mp3"
+      },
+      {
+        "hanzi": "晚上，Yubao看手机。老师说，下一个地方在海边。Yubao很高兴，他说，好，我们去！",
+        "vi": "Buổi tối, Yubao xem điện thoại. Thầy cô nói, điểm đến tiếp theo ở bên biển. Yubao rất vui, cậu nói, được, chúng mình đi!",
+        "tokens": [
+          {
+            "w": "晚上",
+            "pinyin": "wǎn shang"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "看",
+            "pinyin": "kàn"
+          },
+          {
+            "w": "手机",
+            "pinyin": "shǒu jī"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "老师",
+            "pinyin": "lǎo shī"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "下",
+            "pinyin": "xià"
+          },
+          {
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "个",
+            "pinyin": "gè"
+          },
+          {
+            "w": "地方",
+            "pinyin": "dì fāng"
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "海边",
+            "pinyin": "hǎi biān"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "高兴",
+            "pinyin": "gāo xìng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "去",
+            "pinyin": "qù"
+          },
+          {
+            "w": "！",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-31134710dec6.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-story-nc-c2-1",
+        "type": "mcq",
+        "q": "Ở chặng này, Yubao và Linh đã làm việc nào sau đây?",
+        "options": [
+          "Chuyển khoản, sửa máy tính và đi du lịch cùng đoàn",
+          "Mở một cửa hàng bán trà",
+          "Thi lái xe"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn đầu liệt kê các việc hai bạn đã làm trong chặng."
+      },
+      {
+        "id": "q-story-nc-c2-2",
+        "type": "tf",
+        "q": "Khi bão tới, hai bạn nghỉ ở nhà hai ngày.",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn hai nói bão tới, họ nghỉ ở nhà hai ngày."
+      },
+      {
+        "id": "q-story-nc-c2-3",
+        "type": "detail",
+        "q": "Cuối chặng, hai bạn dọn vào nơi ở thế nào?",
+        "options": [
+          "Căn nhà mới yên tĩnh",
+          "Một phòng khách sạn ồn ào",
+          "Nhà của bạn ở xa trường"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn ba nói họ dọn vào căn nhà mới yên tĩnh."
+      },
+      {
+        "id": "q-story-nc-c2-4",
+        "type": "mcq",
+        "q": "Tin nhắn cuối chương hé lộ điều gì?",
+        "options": [
+          "Điểm đến tiếp theo ở bên biển, sẽ học nói lên ý kiến của mình",
+          "Hai bạn phải quay về nhà ngay",
+          "Khóa học qua mạng đã kết thúc"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn cuối hé lộ hành trình tới: bên biển, học bày tỏ ý kiến."
+      }
+    ],
+    "cliffhangerVi": "Tin nhắn từ thầy cô báo điểm đến tiếp theo ở bên biển — nơi Yubao sẽ phải học cách nói lên ý kiến của chính mình trước mọi người. Yubao sẽ dám mở lời chứ?",
+    "audioFull": "audio/story-02bdd2507276.mp3",
+    "audioSentences": [
+      "audio/story-71e02a69f34f.mp3",
+      "audio/story-1fce94af6d58.mp3",
+      "audio/story-37e677b42c38.mp3",
+      "audio/story-31134710dec6.mp3"
+    ]
+  }
+]

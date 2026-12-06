@@ -1,0 +1,6673 @@
+[
+  {
+    "id": "t9-giao-tiep",
+    "stage": 2,
+    "topicId": 9,
+    "title": "Sở thích & thời gian rảnh",
+    "type": "giao-tiep",
+    "xp": 35,
+    "coinReward": 45,
+    "storyContextVi": "Bắt đầu Chặng 2! Sáng thứ Bảy, giữa những cột đá sa thạch dựng đứng đẹp như núi bay ở Trương Gia Giới, Yubao hẹn Linh và Tiểu Minh leo núi, chụp ảnh và kể cho nhau nghe về sở thích cuối tuần!",
+    "bridgeFromPrevVi": "Xong Chặng 1 sinh tồn rồi! Giờ bạn sẽ mở rộng câu nói dài hơn để kể sở thích và thói quen cuối tuần.",
+    "bridgeToNextVi": "Muốn hẹn đi công viên cuối tuần thì phải xem trời nắng hay mưa — sang Bài 10 học Thời tiết & 4 mùa nhé!",
+    "recapWordIds": [
+      "w-064",
+      "w1-c004",
+      "w-131"
+    ],
+    "grammarSpotlight": {
+      "title": "Nói sở thích với 「喜欢」",
+      "formula": "Chủ ngữ + 喜欢 + Động từ · 周末 đứng đầu câu",
+      "explainVi": "喜欢 (xǐ huan = thích) đứng trước động từ hoặc danh từ để bày tỏ sở thích: 我喜欢唱歌. Từ chỉ thời gian như 周末 thường đứng ở đầu câu hoặc ngay sau chủ ngữ.",
+      "vsVietnameseVi": "Giống tiếng Việt: 'Cuối tuần tôi thích đi công viên' = 周末我喜欢去公园.",
+      "commonMistakeVi": "Quên cấu trúc động-tân: 画画 (vẽ tranh), 唱歌 (ca hát), 跳舞 (nhảy múa) — khi đứng một mình nên dùng đủ 2 chữ cho tự nhiên!",
+      "examples": [
+        {
+          "hanzi": "周末我喜欢去公园运动。",
+          "pinyin": "zhōu mò wǒ xǐ huan qù gōng yuán yùn dòng.",
+          "vi": "Cuối tuần mình thích ra công viên vận động.",
+          "audio": "audio/teacher-398a07927856.mp3"
+        },
+        {
+          "hanzi": "Linh周末在家画画。",
+          "pinyin": "Linh zhōu mò zài jiā huà huà.",
+          "vi": "Linh cuối tuần vẽ tranh ở nhà.",
+          "audio": "audio/teacher-dcc5518ea0c2.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Cuối tuần ở các công viên Trung Quốc cực vui: người trẻ chạy bộ, đánh cầu lông, còn các cô chú nhảy quảng trường (广场舞) và viết thư pháp bằng nước trên nền gạch!",
+    "newWords": [
+      "w2-044",
+      "w2-c001",
+      "w2-025",
+      "w2-046",
+      "w2-036",
+      "w2-c002",
+      "w2-c003",
+      "w2-c004"
+    ],
+    "patterns": [
+      {
+        "id": "p-t9-1",
+        "frame": "周末我喜欢___。",
+        "pinyin": "zhōu mò wǒ xǐ huan ___.",
+        "meaningVi": "Cuối tuần mình thích ___.",
+        "exampleHanzi": "周末我喜欢跳舞。",
+        "examplePinyin": "zhōu mò wǒ xǐ huan tiào wǔ.",
+        "exampleVi": "Cuối tuần mình thích nhảy múa.",
+        "slots": {
+          "promptVi": "Nói 'Cuối tuần mình thích vẽ tranh':",
+          "choices": [
+            {
+              "hanzi": "画画",
+              "pinyin": "huà huà",
+              "vi": "vẽ tranh"
+            },
+            {
+              "hanzi": "公园",
+              "pinyin": "gōng yuán",
+              "vi": "công viên"
+            },
+            {
+              "hanzi": "周末",
+              "pinyin": "zhōu mò",
+              "vi": "cuối tuần"
+            }
+          ],
+          "answerHanzi": "画画"
+        },
+        "audio": "audio/teacher-8263d5a0f57d.mp3"
+      },
+      {
+        "id": "p-t9-2",
+        "frame": "我们去公园___，好吗？",
+        "pinyin": "wǒ men qù gōng yuán ___, hǎo ma?",
+        "meaningVi": "Chúng mình ra công viên ___ nhé?",
+        "exampleHanzi": "我们去公园散步，好吗？",
+        "examplePinyin": "wǒ men qù gōng yuán sàn bù, hǎo ma?",
+        "exampleVi": "Chúng mình ra công viên đi dạo nhé?",
+        "slots": {
+          "promptVi": "Rủ bạn đi dạo ở công viên:",
+          "choices": [
+            {
+              "hanzi": "散步",
+              "pinyin": "sàn bù",
+              "vi": "đi dạo"
+            },
+            {
+              "hanzi": "喜欢",
+              "pinyin": "xǐ huan",
+              "vi": "thích"
+            },
+            {
+              "hanzi": "时间",
+              "pinyin": "shí jiān",
+              "vi": "thời gian"
+            }
+          ],
+          "answerHanzi": "散步"
+        },
+        "audio": "audio/teacher-b8623de606f2.mp3"
+      },
+      {
+        "id": "p-t9-3",
+        "frame": "你喜欢___吗？",
+        "pinyin": "nǐ xǐ huan ___ ma?",
+        "meaningVi": "Bạn có thích ___ không?",
+        "exampleHanzi": "你喜欢唱歌吗？",
+        "examplePinyin": "nǐ xǐ huan chàng gē ma?",
+        "exampleVi": "Bạn có thích hát không?",
+        "slots": {
+          "promptVi": "Hỏi xem bạn có thích ca hát không:",
+          "choices": [
+            {
+              "hanzi": "唱歌",
+              "pinyin": "chàng gē",
+              "vi": "ca hát"
+            },
+            {
+              "hanzi": "公园",
+              "pinyin": "gōng yuán",
+              "vi": "công viên"
+            },
+            {
+              "hanzi": "便宜",
+              "pinyin": "pián yi",
+              "vi": "rẻ"
+            }
+          ],
+          "answerHanzi": "唱歌"
+        },
+        "audio": "audio/teacher-2cef3aabef66.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "Yubao，周末你喜欢什么？",
+        "pinyin": "Yubao, zhōu mò nǐ xǐ huan shén me?",
+        "vi": "Yubao ơi, cuối tuần bạn thích gì?",
+        "mode": "npc",
+        "audio": "audio/female-4c83102b5eab.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我喜欢去公园运动，喜欢散步。",
+        "pinyin": "wǒ xǐ huan qù gōng yuán yùn dòng, xǐ huan sàn bù.",
+        "vi": "Mình thích ra công viên vận động và đi dạo.",
+        "mode": "choice",
+        "goalLabel": "Kể sở thích",
+        "choices": [
+          {
+            "hanzi": "我喜欢去公园运动，喜欢散步。",
+            "pinyin": "wǒ xǐ huan qù gōng yuán yùn dòng, xǐ huan sàn bù.",
+            "vi": "Mình thích ra công viên vận động và đi dạo.",
+            "correct": true
+          },
+          {
+            "hanzi": "我喜欢周末公园。",
+            "pinyin": "wǒ xǐ huan zhōu mò gōng yuán.",
+            "vi": "Mình thích công viên cuối tuần.",
+            "correct": false
+          },
+          {
+            "hanzi": "这个二十块。",
+            "pinyin": "zhè gè èr shí kuài.",
+            "vi": "Cái này 20 tệ.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-de11c24e7935.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "你喜欢画画吗？我周末喜欢画画。",
+        "pinyin": "nǐ xǐ huan huà huà ma? wǒ zhōu mò xǐ huan huà huà.",
+        "vi": "Bạn có thích vẽ tranh không? Cuối tuần mình thích vẽ tranh.",
+        "mode": "npc",
+        "audio": "audio/female-e5e99829cf2c.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我喜欢唱歌跳舞！",
+        "pinyin": "wǒ xǐ huan chàng gē tiào wǔ!",
+        "vi": "Mình thích hát và nhảy múa!",
+        "mode": "tiles",
+        "goalLabel": "Kể hai sở thích",
+        "tilePrompt": [
+          "我喜欢",
+          "唱歌",
+          "跳舞"
+        ],
+        "audio": "audio/male-6204718d16a3.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "太好了！我们周末去公园，好吗？",
+        "pinyin": "tài hǎo le! wǒ men zhōu mò qù gōng yuán, hǎo ma?",
+        "vi": "Tuyệt quá! Cuối tuần chúng mình ra công viên nhé?",
+        "mode": "npc",
+        "audio": "audio/female-34974aa37d8a.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "好，周末见！",
+        "pinyin": "hǎo, zhōu mò jiàn!",
+        "vi": "Được, hẹn cuối tuần gặp!",
+        "mode": "choice",
+        "goalLabel": "Đồng ý hẹn cuối tuần",
+        "audio": "audio/male-5575397a4367.mp3",
+        "choices": [
+          {
+            "hanzi": "好，周末见！",
+            "pinyin": "hǎo, zhōu mò jiàn!",
+            "vi": "Được, hẹn cuối tuần gặp!",
+            "correct": true
+          },
+          {
+            "hanzi": "我不喜欢散步。",
+            "pinyin": "wǒ bù xǐ huan sàn bù.",
+            "vi": "Mình không thích đi dạo.",
+            "correct": false
+          },
+          {
+            "hanzi": "现在三点。",
+            "pinyin": "xiàn zài sān diǎn.",
+            "vi": "Bây giờ là 3 giờ.",
+            "correct": false
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-t9-1",
+        "kind": "meaning-choice",
+        "promptVi": "「周末我去公园运动」 có nghĩa là gì?",
+        "hanziPrompt": "周末我去公园运动",
+        "pinyinPrompt": "zhōu mò wǒ qù gōng yuán yùn dòng",
+        "options": [
+          {
+            "label": "Cuối tuần mình ra công viên vận động",
+            "value": "Cuối tuần mình ra công viên vận động"
+          },
+          {
+            "label": "Hôm nay mình không thích vận động",
+            "value": "Hôm nay mình không thích vận động"
+          },
+          {
+            "label": "Mình ở nhà vẽ tranh cả ngày",
+            "value": "Mình ở nhà vẽ tranh cả ngày"
+          },
+          {
+            "label": "Công viên này cách đây rất xa",
+            "value": "Công viên này cách đây rất xa"
+          }
+        ],
+        "answer": "Cuối tuần mình ra công viên vận động"
+      },
+      {
+        "id": "ex-t9-2",
+        "kind": "hanzi-choice",
+        "promptVi": "Nghe và chọn chữ Hán có nghĩa 'nhảy múa'",
+        "audioText": "跳舞",
+        "options": [
+          {
+            "label": "跳舞",
+            "value": "跳舞"
+          },
+          {
+            "label": "唱歌",
+            "value": "唱歌"
+          },
+          {
+            "label": "画画",
+            "value": "画画"
+          },
+          {
+            "label": "散步",
+            "value": "散步"
+          }
+        ],
+        "answer": "跳舞",
+        "audio": "audio/teacher-0e87035b398e.mp3"
+      },
+      {
+        "id": "ex-t9-3",
+        "kind": "match-pairs",
+        "promptVi": "Ghép 4 cặp từ sở thích:",
+        "pairs": [
+          {
+            "hanzi": "周末",
+            "pinyin": "zhōu mò",
+            "vi": "Cuối tuần"
+          },
+          {
+            "hanzi": "公园",
+            "pinyin": "gōng yuán",
+            "vi": "Công viên"
+          },
+          {
+            "hanzi": "唱歌",
+            "pinyin": "chàng gē",
+            "vi": "Ca hát"
+          },
+          {
+            "hanzi": "散步",
+            "pinyin": "sàn bù",
+            "vi": "Đi dạo"
+          }
+        ],
+        "answer": "matched"
+      },
+      {
+        "id": "ex-t9-4",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ đúng: 「Linh很___画画。」",
+        "hanziPrompt": "Linh很___画画。",
+        "pinyinPrompt": "Linh hěn ___ huà huà.",
+        "options": [
+          {
+            "label": "喜欢",
+            "value": "喜欢"
+          },
+          {
+            "label": "公园",
+            "value": "公园"
+          },
+          {
+            "label": "周末",
+            "value": "周末"
+          },
+          {
+            "label": "时间",
+            "value": "时间"
+          }
+        ],
+        "answer": "喜欢"
+      },
+      {
+        "id": "ex-t9-5",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép câu: 'Cuối tuần mình ra công viên đi dạo.'",
+        "tiles": [
+          "散步",
+          "周末",
+          "去公园",
+          "我"
+        ],
+        "answer": "周末我去公园散步",
+        "pinyinPrompt": "zhōu mò wǒ qù gōng yuán sàn bù"
+      },
+      {
+        "id": "ex-t9-6",
+        "kind": "meaning-choice",
+        "promptVi": "「Yubao唱歌很好！」 nghĩa là gì?",
+        "hanziPrompt": "Yubao唱歌很好！",
+        "pinyinPrompt": "Yubao chàng gē hěn hǎo!",
+        "options": [
+          {
+            "label": "Yubao hát rất hay!",
+            "value": "Yubao hát rất hay!"
+          },
+          {
+            "label": "Yubao vẽ tranh rất đẹp!",
+            "value": "Yubao vẽ tranh rất đẹp!"
+          },
+          {
+            "label": "Yubao không thích đi công viên.",
+            "value": "Yubao không thích đi công viên."
+          },
+          {
+            "label": "Yubao đang ngủ.",
+            "value": "Yubao đang ngủ."
+          }
+        ],
+        "answer": "Yubao hát rất hay!"
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "周末你喜欢什么？",
+        "npcPinyin": "zhōu mò nǐ xǐ huan shén me?",
+        "npcVi": "Cuối tuần bạn thích gì?",
+        "promptVi": "Trả lời mình thích đi công viên vận động:",
+        "options": [
+          {
+            "hanzi": "我喜欢去公园运动。",
+            "pinyin": "wǒ xǐ huan qù gōng yuán yùn dòng.",
+            "vi": "Mình thích ra công viên vận động.",
+            "correct": true
+          },
+          {
+            "hanzi": "现在下午三点。",
+            "pinyin": "xiàn zài xià wǔ sān diǎn.",
+            "vi": "Bây giờ là 3 giờ chiều.",
+            "correct": false
+          },
+          {
+            "hanzi": "我要一杯奶茶。",
+            "pinyin": "wǒ yào yì bēi nǎi chá.",
+            "vi": "Cho mình một ly trà sữa.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我喜欢去公园运动。",
+        "npcAudio": "audio/female-0b4a75ad7af3.mp3",
+        "replyAudio": "audio/male-1633dfa1cb95.mp3"
+      },
+      {
+        "npcHanzi": "你喜欢画画吗？",
+        "npcPinyin": "nǐ xǐ huan huà huà ma?",
+        "npcVi": "Bạn có thích vẽ tranh không?",
+        "promptVi": "Đáp mình thích hát:",
+        "options": [
+          {
+            "hanzi": "我喜欢唱歌。",
+            "pinyin": "wǒ xǐ huan chàng gē.",
+            "vi": "Mình thích hát.",
+            "correct": true
+          },
+          {
+            "hanzi": "对不起，太贵了。",
+            "pinyin": "duì bu qǐ, tài guì le.",
+            "vi": "Xin lỗi, đắt quá.",
+            "correct": false
+          },
+          {
+            "hanzi": "我家有四个人。",
+            "pinyin": "wǒ jiā yǒu sì gè rén.",
+            "vi": "Nhà mình có 4 người.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我喜欢唱歌。",
+        "npcAudio": "audio/female-564019aa5e32.mp3",
+        "replyAudio": "audio/male-2577c65938a4.mp3"
+      },
+      {
+        "npcHanzi": "周末去公园散步，好吗？",
+        "npcPinyin": "zhōu mò qù gōng yuán sàn bù, hǎo ma?",
+        "npcVi": "Cuối tuần ra công viên đi dạo nhé?",
+        "promptVi": "Đồng ý vui vẻ:",
+        "options": [
+          {
+            "hanzi": "好！周末见！",
+            "pinyin": "hǎo! zhōu mò jiàn!",
+            "vi": "Được! Cuối tuần gặp nhé!",
+            "correct": true
+          },
+          {
+            "hanzi": "不客气！",
+            "pinyin": "bú kè qi!",
+            "vi": "Không có gì!",
+            "correct": false
+          },
+          {
+            "hanzi": "我不认识。",
+            "pinyin": "wǒ bú rèn shi.",
+            "vi": "Mình không quen.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "好！周末见！",
+        "npcAudio": "audio/female-b90154171be8.mp3",
+        "replyAudio": "audio/male-2208e694a5b0.mp3"
+      }
+    ]
+  },
+  {
+    "id": "t9-doc",
+    "stage": 2,
+    "topicId": 9,
+    "title": "Đọc: 周末的爱好",
+    "type": "doc",
+    "xp": 30,
+    "coinReward": 35,
+    "newWords": [],
+    "readingId": "r-t9"
+  },
+  {
+    "id": "t9-nghe",
+    "stage": 2,
+    "topicId": 9,
+    "title": "Nghe: Sở thích & thời gian rảnh",
+    "type": "nghe",
+    "xp": 30,
+    "coinReward": 35,
+    "newWords": [
+      "w2-044",
+      "w2-c001",
+      "w2-025",
+      "w2-046",
+      "w2-036",
+      "w2-c002",
+      "w2-c003",
+      "w2-c004"
+    ],
+    "listeningTracks": [
+      {
+        "id": "tr-9-1",
+        "speaker": "Linh",
+        "hanzi": "Yubao，周末你喜欢做什么？",
+        "pinyin": "Yubao, zhōu mò nǐ xǐ huan zuò shén me?",
+        "vi": "Yubao ơi, cuối tuần bạn thích làm gì?",
+        "voiceRole": "female",
+        "audio": "audio/female-af5aa57c8cb0.mp3",
+        "audioSlow": "audio/slow-16b1f4aae104.mp3"
+      },
+      {
+        "id": "tr-9-2",
+        "speaker": "Yubao",
+        "hanzi": "我喜欢去公园运动和散步。",
+        "pinyin": "wǒ xǐ huan qù gōng yuán yùn dòng hé sàn bù.",
+        "vi": "Mình thích ra công viên vận động và đi dạo.",
+        "voiceRole": "male",
+        "audio": "audio/male-a9ea35210cf3.mp3",
+        "audioSlow": "audio/slow-44f17cc42ad1.mp3"
+      },
+      {
+        "id": "tr-9-3",
+        "speaker": "Linh",
+        "hanzi": "你会画画吗？我周末常常画画。",
+        "pinyin": "nǐ huì huà huà ma? wǒ zhōu mò cháng cháng huà huà.",
+        "vi": "Bạn biết vẽ tranh không? Cuối tuần mình hay vẽ tranh lắm.",
+        "voiceRole": "female",
+        "audio": "audio/female-9e11f7b2d491.mp3",
+        "audioSlow": "audio/slow-3c0017e53f3e.mp3"
+      },
+      {
+        "id": "tr-9-4",
+        "speaker": "Yubao",
+        "hanzi": "我不会画画，但是我喜欢唱歌！",
+        "pinyin": "wǒ bú huì huà huà, dàn shì wǒ xǐ huan chàng gē!",
+        "vi": "Mình không biết vẽ, nhưng mình thích hát!",
+        "voiceRole": "male",
+        "audio": "audio/male-6da677c64b63.mp3",
+        "audioSlow": "audio/slow-d91a816d9ee6.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ng9-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe từ vựng sau và chọn nghĩa tiếng Việt đúng:",
+        "audioText": "周末",
+        "options": [
+          {
+            "label": "Cuối tuần",
+            "value": "Cuối tuần"
+          },
+          {
+            "label": "Thích, yêu thích",
+            "value": "Thích, yêu thích"
+          },
+          {
+            "label": "Vận động, thể thao",
+            "value": "Vận động, thể thao"
+          },
+          {
+            "label": "Công viên",
+            "value": "Công viên"
+          }
+        ],
+        "answer": "Cuối tuần",
+        "explainVi": "周末 (zhōu mò) = cuối tuần.",
+        "audio": "audio/teacher-8b0e9014450b.mp3",
+        "audioSlow": "audio/slow-7f9f133f5f6f.mp3"
+      },
+      {
+        "id": "ng9-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe âm thanh và chọn đúng chữ Hán:",
+        "audioText": "运动",
+        "options": [
+          {
+            "label": "喜欢",
+            "value": "喜欢"
+          },
+          {
+            "label": "运动",
+            "value": "运动"
+          },
+          {
+            "label": "公园",
+            "value": "公园"
+          },
+          {
+            "label": "跳舞",
+            "value": "跳舞"
+          }
+        ],
+        "answer": "运动",
+        "explainVi": "运动 (yùn dòng) = vận động, thể thao.",
+        "audio": "audio/teacher-8aa65e63d8dd.mp3",
+        "audioSlow": "audio/slow-f81e1d31d36c.mp3"
+      },
+      {
+        "id": "ng9-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu hoàn chỉnh và chạm thẻ theo đúng thứ tự:",
+        "audioText": "周末我去公园散步",
+        "tiles": [
+          "散步",
+          "周末",
+          "去公园",
+          "我"
+        ],
+        "answer": "周末我去公园散步",
+        "explainVi": "Câu đúng: 周末我去公园散步.",
+        "audio": "audio/teacher-63824b32306f.mp3",
+        "audioSlow": "audio/slow-4d7706dadebd.mp3"
+      },
+      {
+        "id": "ng9-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu: 「周末我喜欢___。」",
+        "audioText": "周末我喜欢画画。",
+        "options": [
+          {
+            "label": "画画",
+            "value": "画画"
+          },
+          {
+            "label": "公园",
+            "value": "公园"
+          },
+          {
+            "label": "周末",
+            "value": "周末"
+          },
+          {
+            "label": "喜欢",
+            "value": "喜欢"
+          }
+        ],
+        "answer": "画画",
+        "explainVi": "Câu đầy đủ: 周末我喜欢画画。 (Cuối tuần mình thích nhảy múa.).",
+        "audio": "audio/teacher-d0c0060535ef.mp3",
+        "audioSlow": "audio/slow-aa55a446995f.mp3"
+      },
+      {
+        "id": "ng9-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại trong bài và chọn ý nghĩa chính xác:",
+        "audioText": "我喜欢去公园运动和散步。",
+        "options": [
+          {
+            "label": "Mình thích ra công viên vận động và đi dạo.",
+            "value": "Mình thích ra công viên vận động và đi dạo."
+          },
+          {
+            "label": "Vận động mỗi ngày rất tốt cho sức khỏe.",
+            "value": "Vận động mỗi ngày rất tốt cho sức khỏe."
+          },
+          {
+            "label": "Chị gái rất thích nhảy múa.",
+            "value": "Chị gái rất thích nhảy múa."
+          }
+        ],
+        "answer": "Mình thích ra công viên vận động và đi dạo.",
+        "explainVi": "我喜欢去公园运动和散步。 (wǒ xǐ huan qù gōng yuán yùn dòng hé sàn bù.)",
+        "audio": "audio/teacher-f5190294a3be.mp3",
+        "audioSlow": "audio/slow-44f17cc42ad1.mp3"
+      },
+      {
+        "id": "ng9-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả nhanh: gõ pinyin không dấu (hoặc bấm thẻ chữ) theo âm thanh:",
+        "audioText": "周末，喜欢",
+        "tiles": [
+          "周末",
+          "喜欢"
+        ],
+        "answer": "zhoumoxihuan",
+        "explainVi": "周末，喜欢 (zhōu mò, xǐ huan)",
+        "audio": "audio/teacher-2cb93176740a.mp3",
+        "audioSlow": "audio/slow-4179d5f0682d.mp3"
+      }
+    ]
+  },
+  {
+    "id": "t9-viet",
+    "stage": 2,
+    "topicId": 9,
+    "title": "Viết: Sở thích & thời gian rảnh",
+    "type": "viet",
+    "xp": 30,
+    "coinReward": 35,
+    "newWords": [
+      "w2-044",
+      "w2-c001",
+      "w2-025",
+      "w2-046",
+      "w2-036",
+      "w2-c002",
+      "w2-c003",
+      "w2-c004"
+    ],
+    "writingChars": [
+      {
+        "char": "跳",
+        "pinyin": "tiào",
+        "meaningVi": "nhảy",
+        "radical": "足",
+        "radicalNoteVi": "Bộ túc (足) chỉ đôi chân nhún nhảy.",
+        "lookalikes": [
+          {
+            "hanzi": "跳",
+            "pinyin": "tiào",
+            "vi": "nhảy"
+          },
+          {
+            "hanzi": "跑",
+            "pinyin": "pǎo",
+            "vi": "chạy"
+          },
+          {
+            "hanzi": "路",
+            "pinyin": "lù",
+            "vi": "đường"
+          },
+          {
+            "hanzi": "桃",
+            "pinyin": "táo",
+            "vi": "đào"
+          }
+        ]
+      },
+      {
+        "char": "舞",
+        "pinyin": "wǔ",
+        "meaningVi": "múa",
+        "radical": "夕",
+        "radicalNoteVi": "Hình người giơ tay múa uyển chuyển.",
+        "lookalikes": [
+          {
+            "hanzi": "舞",
+            "pinyin": "wǔ",
+            "vi": "múa"
+          },
+          {
+            "hanzi": "无",
+            "pinyin": "wú",
+            "vi": "không"
+          },
+          {
+            "hanzi": "午",
+            "pinyin": "wǔ",
+            "vi": "trưa"
+          },
+          {
+            "hanzi": "五",
+            "pinyin": "wǔ",
+            "vi": "năm"
+          }
+        ]
+      },
+      {
+        "char": "画",
+        "pinyin": "huà",
+        "meaningVi": "vẽ, tranh",
+        "radical": "田",
+        "radicalNoteVi": "Khung vuông bao lấy nét vẽ (田) ở giữa.",
+        "lookalikes": [
+          {
+            "hanzi": "画",
+            "pinyin": "huà",
+            "vi": "vẽ"
+          },
+          {
+            "hanzi": "田",
+            "pinyin": "tián",
+            "vi": "ruộng"
+          },
+          {
+            "hanzi": "面",
+            "pinyin": "miàn",
+            "vi": "mặt"
+          },
+          {
+            "hanzi": "图",
+            "pinyin": "tú",
+            "vi": "hình"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t10-giao-tiep",
+    "stage": 2,
+    "topicId": 10,
+    "title": "Thời tiết & bốn mùa",
+    "type": "giao-tiep",
+    "xp": 35,
+    "coinReward": 45,
+    "storyContextVi": "Chuẩn bị ra ngắm Hoàng Hạc Lâu và hoa anh đào ở Vũ Hán (Bài 9), Yubao mở cửa sổ xem trời hôm nay có mưa hay gió lớn không và trò chuyện với Linh về 4 mùa!",
+    "bridgeFromPrevVi": "Đã hẹn đi công viên ở Bài 9 — giờ học cách hỏi thời tiết, so sánh hôm nay với hôm qua và nói về mùa mình yêu thích!",
+    "bridgeToNextVi": "Hết cuối tuần vui vẻ, sang Bài 11 thứ Hai Yubao quay lại lớp học chuẩn bị cho bài kiểm tra!",
+    "recapWordIds": [
+      "w2-044",
+      "w2-046",
+      "w-110"
+    ],
+    "grammarSpotlight": {
+      "title": "Nói thời tiết bằng tính từ",
+      "formula": "Thời gian/Mùa + 很/不 + Tính từ thời tiết · Động từ + 吗？",
+      "explainVi": "Câu thời tiết tiếng Trung đi thẳng vào tính từ, không cần động từ 'là': 今天很凉快 (hôm nay rất mát). Phủ định bằng 不: 今天不热. Hỏi trời mưa chỉ cần thêm 吗 ở cuối: 下雨吗?",
+      "vsVietnameseVi": "Giống tiếng Việt: từ chỉ thời gian đứng đầu câu — 'Mùa thu rất mát' = 秋天很凉快.",
+      "commonMistakeVi": "Dùng 很 trong câu phủ định nghe gượng: nói 今天不热, tránh nói 今天不很热 trong giao tiếp thường ngày.",
+      "examples": [
+        {
+          "hanzi": "今天很凉快，不下雨。",
+          "pinyin": "jīn tiān hěn liáng kuai, bú xià yǔ.",
+          "vi": "Hôm nay rất mát, không mưa.",
+          "audio": "audio/teacher-b66811bc9f24.mp3"
+        },
+        {
+          "hanzi": "秋天有风，天气很好。",
+          "pinyin": "qiū tiān yǒu fēng, tiān qì hěn hǎo.",
+          "vi": "Mùa thu có gió, thời tiết rất tốt.",
+          "audio": "audio/teacher-c7299f733a94.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Mùa thu ở Bắc Kinh được khen là 「秋高气爽」(trời cao khí mát) — rất nhiều người thích đi dạo công viên ngắm lá vàng mùa thu!",
+    "newWords": [
+      "w2-c005",
+      "w2-050",
+      "w2-048",
+      "w2-052",
+      "w2-049",
+      "w2-c006",
+      "w2-043",
+      "w2-c007"
+    ],
+    "patterns": [
+      {
+        "id": "p-t10-1",
+        "frame": "秋天天气很___。",
+        "pinyin": "qiū tiān tiān qì hěn ___.",
+        "meaningVi": "Thời tiết mùa thu rất ___.",
+        "exampleHanzi": "秋天天气很凉快。",
+        "examplePinyin": "qiū tiān tiān qì hěn liáng kuai.",
+        "exampleVi": "Thời tiết mùa thu rất mát mẻ.",
+        "slots": {
+          "promptVi": "Chọn tính từ miêu tả mùa thu mát mẻ:",
+          "choices": [
+            {
+              "hanzi": "凉快",
+              "pinyin": "liáng kuai",
+              "vi": "mát mẻ"
+            },
+            {
+              "hanzi": "下雨",
+              "pinyin": "xià yǔ",
+              "vi": "trời mưa"
+            },
+            {
+              "hanzi": "风",
+              "pinyin": "fēng",
+              "vi": "gió"
+            }
+          ],
+          "answerHanzi": "凉快"
+        },
+        "audio": "audio/teacher-5697e5974e2e.mp3"
+      },
+      {
+        "id": "p-t10-2",
+        "frame": "今天天气很___。",
+        "pinyin": "jīn tiān tiān qì hěn ___.",
+        "meaningVi": "Thời tiết hôm nay rất ___.",
+        "exampleHanzi": "今天天气很凉快。",
+        "examplePinyin": "jīn tiān tiān qì hěn liáng kuai.",
+        "exampleVi": "Thời tiết hôm nay rất mát mẻ.",
+        "slots": {
+          "promptVi": "Nói hôm nay rất mát mẻ:",
+          "choices": [
+            {
+              "hanzi": "热",
+              "pinyin": "rè",
+              "vi": "nóng"
+            },
+            {
+              "hanzi": "冬天",
+              "pinyin": "dōng tiān",
+              "vi": "mùa đông"
+            },
+            {
+              "hanzi": "天气",
+              "pinyin": "tiān qì",
+              "vi": "thời tiết"
+            }
+          ],
+          "answerHanzi": "热"
+        },
+        "audio": "audio/teacher-ccbe40c5599a.mp3"
+      },
+      {
+        "id": "p-t10-3",
+        "frame": "今天___吗？",
+        "pinyin": "jīn tiān ___ ma?",
+        "meaningVi": "Hôm nay trời có ___ không?",
+        "exampleHanzi": "今天下雨吗？",
+        "examplePinyin": "jīn tiān xià yǔ ma?",
+        "exampleVi": "Hôm nay trời có mưa không?",
+        "slots": {
+          "promptVi": "Hỏi hôm nay có mưa không:",
+          "choices": [
+            {
+              "hanzi": "下雨",
+              "pinyin": "xià yǔ",
+              "vi": "trời mưa"
+            },
+            {
+              "hanzi": "春天",
+              "pinyin": "chūn tiān",
+              "vi": "mùa xuân"
+            },
+            {
+              "hanzi": "凉快",
+              "pinyin": "liáng kuai",
+              "vi": "mát mẻ"
+            }
+          ],
+          "answerHanzi": "下雨"
+        },
+        "audio": "audio/teacher-b49f8d603f1b.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "Yubao，今天天气好吗？下雨吗？",
+        "pinyin": "Yubao, jīn tiān tiān qì hǎo ma? xià yǔ ma?",
+        "vi": "Yubao ơi, thời tiết hôm nay tốt không? Có mưa không?",
+        "mode": "npc",
+        "audio": "audio/female-0f663a5f6d6d.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "不下雨！今天很凉快。",
+        "pinyin": "bú xià yǔ! jīn tiān hěn liáng kuai.",
+        "vi": "Không mưa đâu! Hôm nay rất mát.",
+        "mode": "choice",
+        "goalLabel": "Báo thời tiết",
+        "choices": [
+          {
+            "hanzi": "不下雨！今天很凉快。",
+            "pinyin": "bú xià yǔ! jīn tiān hěn liáng kuai.",
+            "vi": "Không mưa đâu! Hôm nay rất mát.",
+            "correct": true
+          },
+          {
+            "hanzi": "今天五月十号。",
+            "pinyin": "jīn tiān wǔ yuè shí hào.",
+            "vi": "Hôm nay 10 tháng 5.",
+            "correct": false
+          },
+          {
+            "hanzi": "我喜欢喝咖啡。",
+            "pinyin": "wǒ xǐ huan hē kā fēi.",
+            "vi": "Mình thích uống cà phê.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-997516098b10.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "太好了！你喜欢秋天吗？",
+        "pinyin": "tài hǎo le! nǐ xǐ huan qiū tiān ma?",
+        "vi": "Tuyệt quá! Bạn có thích mùa thu không?",
+        "mode": "npc",
+        "audio": "audio/female-db5aceec25ba.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我喜欢秋天，天气很凉快。",
+        "pinyin": "wǒ xǐ huan qiū tiān, tiān qì hěn liáng kuai.",
+        "vi": "Mình thích mùa thu, thời tiết rất mát mẻ.",
+        "mode": "tiles",
+        "goalLabel": "Nói mùa yêu thích",
+        "tilePrompt": [
+          "我喜欢",
+          "秋天",
+          "天气",
+          "很凉快"
+        ],
+        "audio": "audio/male-6df777e38611.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "夏天太热，秋天很凉快，我喜欢秋天！",
+        "pinyin": "xià tiān tài rè, qiū tiān hěn liáng kuai, wǒ xǐ huan qiū tiān!",
+        "vi": "Mùa hè nóng quá, mùa thu rất mát, mình thích mùa thu!",
+        "mode": "npc",
+        "audio": "audio/female-ca388e4d418f.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "好，我们去公园！",
+        "pinyin": "hǎo, wǒ men qù gōng yuán!",
+        "vi": "Được, chúng mình ra công viên nào!",
+        "mode": "choice",
+        "goalLabel": "Rủ lên đường",
+        "audio": "audio/male-b4ecfa4755a2.mp3",
+        "choices": [
+          {
+            "hanzi": "好，我们去公园！",
+            "pinyin": "hǎo, wǒ men qù gōng yuán!",
+            "vi": "Được, chúng mình ra công viên nào!",
+            "correct": true
+          },
+          {
+            "hanzi": "我不喜欢公园。",
+            "pinyin": "wǒ bù xǐ huan gōng yuán.",
+            "vi": "Mình không thích công viên.",
+            "correct": false
+          },
+          {
+            "hanzi": "现在十点。",
+            "pinyin": "xiàn zài shí diǎn.",
+            "vi": "Bây giờ là 10 giờ.",
+            "correct": false
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-t10-1",
+        "kind": "meaning-choice",
+        "promptVi": "Câu 「秋天很凉快」 có nghĩa là gì?",
+        "hanziPrompt": "秋天很凉快",
+        "pinyinPrompt": "qiū tiān hěn liáng kuai",
+        "options": [
+          {
+            "label": "Mùa thu rất mát mẻ",
+            "value": "Mùa thu rất mát mẻ"
+          },
+          {
+            "label": "Mùa hè rất mát mẻ",
+            "value": "Mùa hè rất mát mẻ"
+          },
+          {
+            "label": "Mùa đông rất nóng",
+            "value": "Mùa đông rất nóng"
+          },
+          {
+            "label": "Hôm nay trời đang mưa",
+            "value": "Hôm nay trời đang mưa"
+          }
+        ],
+        "answer": "Mùa thu rất mát mẻ"
+      },
+      {
+        "id": "ex-t10-2",
+        "kind": "hanzi-choice",
+        "promptVi": "Nghe và chọn chữ Hán có nghĩa 'trời mưa'",
+        "audioText": "下雨",
+        "options": [
+          {
+            "label": "下雨",
+            "value": "下雨"
+          },
+          {
+            "label": "天气",
+            "value": "天气"
+          },
+          {
+            "label": "凉快",
+            "value": "凉快"
+          },
+          {
+            "label": "冬天",
+            "value": "冬天"
+          }
+        ],
+        "answer": "下雨",
+        "audio": "audio/teacher-b1e545d25ad3.mp3"
+      },
+      {
+        "id": "ex-t10-3",
+        "kind": "match-pairs",
+        "promptVi": "Ghép 4 mùa trong năm:",
+        "pairs": [
+          {
+            "hanzi": "春天",
+            "pinyin": "chūn tiān",
+            "vi": "Mùa xuân"
+          },
+          {
+            "hanzi": "夏天",
+            "pinyin": "xià tiān",
+            "vi": "Mùa hè"
+          },
+          {
+            "hanzi": "秋天",
+            "pinyin": "qiū tiān",
+            "vi": "Mùa thu"
+          },
+          {
+            "hanzi": "冬天",
+            "pinyin": "dōng tiān",
+            "vi": "Mùa đông"
+          }
+        ],
+        "answer": "matched"
+      },
+      {
+        "id": "ex-t10-4",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ đúng: 「今天很___，不下雨。」",
+        "hanziPrompt": "今天很___，不下雨。",
+        "pinyinPrompt": "jīn tiān hěn ___, bú xià yǔ.",
+        "options": [
+          {
+            "label": "凉快",
+            "value": "凉快"
+          },
+          {
+            "label": "风",
+            "value": "风"
+          },
+          {
+            "label": "天气",
+            "value": "天气"
+          },
+          {
+            "label": "公园",
+            "value": "公园"
+          }
+        ],
+        "answer": "凉快"
+      },
+      {
+        "id": "ex-t10-5",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép câu: 'Mùa thu có gió, rất mát mẻ.'",
+        "tiles": [
+          "很凉快",
+          "秋天",
+          "有风"
+        ],
+        "answer": "秋天有风很凉快",
+        "pinyinPrompt": "qiū tiān yǒu fēng hěn liáng kuai"
+      },
+      {
+        "id": "ex-t10-6",
+        "kind": "meaning-choice",
+        "promptVi": "「今天下雨吗？」 hỏi điều gì?",
+        "hanziPrompt": "今天下雨吗？",
+        "pinyinPrompt": "jīn tiān xià yǔ ma?",
+        "options": [
+          {
+            "label": "Hôm nay trời có mưa không?",
+            "value": "Hôm nay trời có mưa không?"
+          },
+          {
+            "label": "Hôm nay là thứ mấy?",
+            "value": "Hôm nay là thứ mấy?"
+          },
+          {
+            "label": "Bạn thích mùa thu không?",
+            "value": "Bạn thích mùa thu không?"
+          },
+          {
+            "label": "Công viên có xa không?",
+            "value": "Công viên có xa không?"
+          }
+        ],
+        "answer": "Hôm nay trời có mưa không?"
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "今天天气好吗？",
+        "npcPinyin": "jīn tiān tiān qì hǎo ma?",
+        "npcVi": "Thời tiết hôm nay tốt không?",
+        "promptVi": "Nói hôm nay mát mẻ và không mưa:",
+        "options": [
+          {
+            "hanzi": "今天很凉快，不下雨。",
+            "pinyin": "jīn tiān hěn liáng kuai, bú xià yǔ.",
+            "vi": "Hôm nay rất mát, không mưa.",
+            "correct": true
+          },
+          {
+            "hanzi": "今天是我的生日。",
+            "pinyin": "jīn tiān shì wǒ de shēng rì.",
+            "vi": "Hôm nay là sinh nhật mình.",
+            "correct": false
+          },
+          {
+            "hanzi": "这个三十块。",
+            "pinyin": "zhè gè sān shí kuài.",
+            "vi": "Cái này 30 tệ.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "今天很凉快，不下雨。",
+        "npcAudio": "audio/female-5e13b652d9e6.mp3",
+        "replyAudio": "audio/male-acdaaf9b09c5.mp3"
+      },
+      {
+        "npcHanzi": "你喜欢夏天吗？",
+        "npcPinyin": "nǐ xǐ huan xià tiān ma?",
+        "npcVi": "Bạn có thích mùa hè không?",
+        "promptVi": "Trả lời mình thích mùa thu vì mát mẻ:",
+        "options": [
+          {
+            "hanzi": "我喜欢秋天，秋天很凉快。",
+            "pinyin": "wǒ xǐ huan qiū tiān, qiū tiān hěn liáng kuai.",
+            "vi": "Mình thích mùa thu, mùa thu rất mát mẻ.",
+            "correct": true
+          },
+          {
+            "hanzi": "我喜欢喝奶茶。",
+            "pinyin": "wǒ xǐ huan hē nǎi chá.",
+            "vi": "Mình thích uống trà sữa.",
+            "correct": false
+          },
+          {
+            "hanzi": "车站很远。",
+            "pinyin": "chē zhàn hěn yuǎn.",
+            "vi": "Nhà ga rất xa.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我喜欢秋天，秋天很凉快。",
+        "npcAudio": "audio/female-f7428c726f3b.mp3",
+        "replyAudio": "audio/male-e38aca4f28f3.mp3"
+      },
+      {
+        "npcHanzi": "今天有风，热吗？",
+        "npcPinyin": "jīn tiān yǒu fēng, rè ma?",
+        "npcVi": "Hôm nay có gió, nóng không?",
+        "promptVi": "Nói hôm nay có gió và rất mát mẻ:",
+        "options": [
+          {
+            "hanzi": "有风，很凉快！",
+            "pinyin": "yǒu fēng, hěn liáng kuai!",
+            "vi": "Có gió, rất mát mẻ!",
+            "correct": true
+          },
+          {
+            "hanzi": "我今年二十岁。",
+            "pinyin": "wǒ jīn nián èr shí suì.",
+            "vi": "Năm nay mình 20 tuổi.",
+            "correct": false
+          },
+          {
+            "hanzi": "不客气！",
+            "pinyin": "bú kè qi!",
+            "vi": "Không có gì!",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "有风，很凉快！",
+        "npcAudio": "audio/female-a73d874f6df6.mp3",
+        "replyAudio": "audio/male-d180fbb6180d.mp3"
+      }
+    ]
+  },
+  {
+    "id": "t10-doc",
+    "stage": 2,
+    "topicId": 10,
+    "title": "Đọc: 中国的四季",
+    "type": "doc",
+    "xp": 30,
+    "coinReward": 35,
+    "newWords": [],
+    "readingId": "r-t10"
+  },
+  {
+    "id": "t10-nghe",
+    "stage": 2,
+    "topicId": 10,
+    "title": "Nghe: Thời tiết & bốn mùa",
+    "type": "nghe",
+    "xp": 30,
+    "coinReward": 35,
+    "newWords": [
+      "w2-c005",
+      "w2-050",
+      "w2-048",
+      "w2-052",
+      "w2-049",
+      "w2-c006",
+      "w2-043",
+      "w2-c007"
+    ],
+    "listeningTracks": [
+      {
+        "id": "tr-10-1",
+        "speaker": "Linh",
+        "hanzi": "Yubao，今天天气怎么样？会下雨吗？",
+        "pinyin": "Yubao, jīn tiān tiān qì zěn me yàng? huì xià yǔ ma?",
+        "vi": "Yubao ơi, thời tiết hôm nay thế nào? Có mưa không?",
+        "voiceRole": "female",
+        "audio": "audio/female-9601a38e4720.mp3",
+        "audioSlow": "audio/slow-0cac9a8c4d5f.mp3"
+      },
+      {
+        "id": "tr-10-2",
+        "speaker": "Yubao",
+        "hanzi": "不下雨！今天比昨天凉快。",
+        "pinyin": "bú xià yǔ! jīn tiān bǐ zuó tiān liáng kuai.",
+        "vi": "Không mưa đâu! Hôm nay mát hơn hôm qua.",
+        "voiceRole": "male",
+        "audio": "audio/male-ee9602d84af5.mp3",
+        "audioSlow": "audio/slow-3054debaa370.mp3"
+      },
+      {
+        "id": "tr-10-3",
+        "speaker": "Linh",
+        "hanzi": "太好了！你最喜欢哪个季节？",
+        "pinyin": "tài hǎo le! nǐ zuì xǐ huan nǎ gè jì jié?",
+        "vi": "Tuyệt quá! Bạn thích mùa nào nhất?",
+        "voiceRole": "female",
+        "audio": "audio/female-0bc7d563ad39.mp3",
+        "audioSlow": "audio/slow-c8978b502969.mp3"
+      },
+      {
+        "id": "tr-10-4",
+        "speaker": "Yubao",
+        "hanzi": "我最喜欢秋天，风很舒服。",
+        "pinyin": "wǒ zuì xǐ huan qiū tiān, fēng hěn shū fu.",
+        "vi": "Mình thích mùa thu nhất, gió rất dễ chịu.",
+        "voiceRole": "male",
+        "audio": "audio/male-031c1d8ad9c2.mp3",
+        "audioSlow": "audio/slow-131e6e14a78c.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ng10-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe từ vựng sau và chọn nghĩa tiếng Việt đúng:",
+        "audioText": "天气",
+        "options": [
+          {
+            "label": "Thời tiết",
+            "value": "Thời tiết"
+          },
+          {
+            "label": "Mùa xuân",
+            "value": "Mùa xuân"
+          },
+          {
+            "label": "Mùa hè",
+            "value": "Mùa hè"
+          },
+          {
+            "label": "Mùa thu",
+            "value": "Mùa thu"
+          }
+        ],
+        "answer": "Thời tiết",
+        "explainVi": "天气 (tiān qì) = thời tiết.",
+        "audio": "audio/teacher-4985ea3e9bbc.mp3",
+        "audioSlow": "audio/slow-711342e1e35a.mp3"
+      },
+      {
+        "id": "ng10-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe âm thanh và chọn đúng chữ Hán:",
+        "audioText": "夏天",
+        "options": [
+          {
+            "label": "春天",
+            "value": "春天"
+          },
+          {
+            "label": "夏天",
+            "value": "夏天"
+          },
+          {
+            "label": "秋天",
+            "value": "秋天"
+          },
+          {
+            "label": "冬天",
+            "value": "冬天"
+          }
+        ],
+        "answer": "夏天",
+        "explainVi": "夏天 (xià tiān) = mùa hè.",
+        "audio": "audio/teacher-ea264dc84054.mp3",
+        "audioSlow": "audio/slow-84e2f37039f5.mp3"
+      },
+      {
+        "id": "ng10-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu hoàn chỉnh và chạm thẻ theo đúng thứ tự:",
+        "audioText": "秋天风很大",
+        "tiles": [
+          "很大",
+          "秋天",
+          "风"
+        ],
+        "answer": "秋天风很大",
+        "explainVi": "Câu đúng: 秋天风很大.",
+        "audio": "audio/teacher-d128663feece.mp3",
+        "audioSlow": "audio/slow-d5bc46fc1598.mp3"
+      },
+      {
+        "id": "ng10-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu: 「秋天天气很___。」",
+        "audioText": "秋天天气很凉快。",
+        "options": [
+          {
+            "label": "凉快",
+            "value": "凉快"
+          },
+          {
+            "label": "下雨",
+            "value": "下雨"
+          },
+          {
+            "label": "风",
+            "value": "风"
+          },
+          {
+            "label": "天气",
+            "value": "天气"
+          }
+        ],
+        "answer": "凉快",
+        "explainVi": "Câu đầy đủ: 秋天天气很凉快。 (Thời tiết mùa thu rất mát mẻ.).",
+        "audio": "audio/teacher-5697e5974e2e.mp3",
+        "audioSlow": "audio/slow-a3e1889ce7ad.mp3"
+      },
+      {
+        "id": "ng10-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại trong bài và chọn ý nghĩa chính xác:",
+        "audioText": "不下雨！今天比昨天凉快。",
+        "options": [
+          {
+            "label": "Không mưa đâu! Hôm nay mát hơn hôm qua.",
+            "value": "Không mưa đâu! Hôm nay mát hơn hôm qua."
+          },
+          {
+            "label": "Mùa hè nóng quá, mình muốn uống trà sữa đá.",
+            "value": "Mùa hè nóng quá, mình muốn uống trà sữa đá."
+          },
+          {
+            "label": "Mùa đông Bắc Kinh rất lạnh, có tuyết rơi.",
+            "value": "Mùa đông Bắc Kinh rất lạnh, có tuyết rơi."
+          }
+        ],
+        "answer": "Không mưa đâu! Hôm nay mát hơn hôm qua.",
+        "explainVi": "不下雨！今天比昨天凉快。 (bú xià yǔ! jīn tiān bǐ zuó tiān liáng kuai.)",
+        "audio": "audio/teacher-7455212e8d88.mp3",
+        "audioSlow": "audio/slow-3054debaa370.mp3"
+      },
+      {
+        "id": "ng10-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả nhanh: gõ pinyin không dấu (hoặc bấm thẻ chữ) theo âm thanh:",
+        "audioText": "天气，春天",
+        "tiles": [
+          "天气",
+          "春天"
+        ],
+        "answer": "tianqichuntian",
+        "explainVi": "天气，春天 (tiān qì, chūn tiān)",
+        "audio": "audio/teacher-f417b31eec17.mp3",
+        "audioSlow": "audio/slow-b8cc0d4c290d.mp3"
+      }
+    ]
+  },
+  {
+    "id": "t10-viet",
+    "stage": 2,
+    "topicId": 10,
+    "title": "Viết: Thời tiết & bốn mùa",
+    "type": "viet",
+    "xp": 30,
+    "coinReward": 35,
+    "newWords": [
+      "w2-c005",
+      "w2-050",
+      "w2-048",
+      "w2-052",
+      "w2-049",
+      "w2-c006",
+      "w2-043",
+      "w2-c007"
+    ],
+    "writingChars": [
+      {
+        "char": "风",
+        "pinyin": "fēng",
+        "meaningVi": "gió",
+        "radical": "风",
+        "radicalNoteVi": "Khung bao gió lùa — chữ độc thể rất dễ nhớ.",
+        "lookalikes": [
+          {
+            "hanzi": "风",
+            "pinyin": "fēng",
+            "vi": "gió"
+          },
+          {
+            "hanzi": "几",
+            "pinyin": "jǐ",
+            "vi": "mấy"
+          },
+          {
+            "hanzi": "见",
+            "pinyin": "jiàn",
+            "vi": "gặp"
+          },
+          {
+            "hanzi": "凤",
+            "pinyin": "fèng",
+            "vi": "phượng"
+          }
+        ]
+      },
+      {
+        "char": "春",
+        "pinyin": "chūn",
+        "meaningVi": "mùa xuân",
+        "radical": "日",
+        "radicalNoteVi": "Mặt trời (日) bên dưới sưởi ấm cây cỏ mùa xuân.",
+        "lookalikes": [
+          {
+            "hanzi": "春",
+            "pinyin": "chūn",
+            "vi": "xuân"
+          },
+          {
+            "hanzi": "看",
+            "pinyin": "kàn",
+            "vi": "nhìn"
+          },
+          {
+            "hanzi": "夏",
+            "pinyin": "xià",
+            "vi": "hè"
+          },
+          {
+            "hanzi": "秋",
+            "pinyin": "qiū",
+            "vi": "thu"
+          }
+        ]
+      },
+      {
+        "char": "夏",
+        "pinyin": "xià",
+        "meaningVi": "mùa hè",
+        "radical": "夂",
+        "radicalNoteVi": "Mùa hạ nắng rực rỡ, bộ truy (夂) ở đáy.",
+        "lookalikes": [
+          {
+            "hanzi": "夏",
+            "pinyin": "xià",
+            "vi": "hè"
+          },
+          {
+            "hanzi": "冬",
+            "pinyin": "dōng",
+            "vi": "đông"
+          },
+          {
+            "hanzi": "春",
+            "pinyin": "chūn",
+            "vi": "xuân"
+          },
+          {
+            "hanzi": "复",
+            "pinyin": "fù",
+            "vi": "ôn lại"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t11-giao-tiep",
+    "stage": 2,
+    "topicId": 11,
+    "title": "Trường học & học tập",
+    "type": "giao-tiep",
+    "xp": 35,
+    "coinReward": 45,
+    "storyContextVi": "Hết cuối tuần trời mát (Bài 10), thứ Hai Yubao tới một trường đại học ở Trường Sa, gần đảo Quất Tử, để tham gia lớp học trao đổi và chuẩn bị cho bài kiểm tra đầu tiên!",
+    "bridgeFromPrevVi": "Nghỉ cuối tuần nạp năng lượng xong rồi — hôm nay cùng Yubao học các câu hỏi bài, ôn thi cực thực tế trong lớp học!",
+    "bridgeToNextVi": "Thi tốt ở trường xong, sang Bài 12 Yubao thử đi thực tập bán thời gian và làm quen các anh chị đồng nghiệp!",
+    "recapWordIds": [
+      "w-003",
+      "w-065",
+      "w-067"
+    ],
+    "grammarSpotlight": {
+      "title": "Nói đã hiểu hay chưa với 「懂」",
+      "formula": "Chủ ngữ + 懂 / 不懂  |  我懂了 · 我不懂",
+      "explainVi": "懂 (dǒng = hiểu) cho biết kết quả 'hiểu được hay chưa' của một việc nghe/đọc: 我懂了 (mình hiểu rồi). Phủ định chỉ cần thêm 不 ở trước: 我不懂 (mình chưa hiểu).",
+      "vsVietnameseVi": "Giống hệt tiếng Việt: 'Em hiểu rồi' = 我懂了, 'Em chưa hiểu' = 我不懂!",
+      "commonMistakeVi": "Đọc đúng 教: trong 教室 (phòng học) đọc là jiào (thanh 4), còn khi là động từ 'dạy học' đọc là jiāo (thanh 1) — ví dụ 老师教我们.",
+      "examples": [
+        {
+          "hanzi": "老师，这个问题我懂了！",
+          "pinyin": "lǎo shī, zhè gè wèn tí wǒ dǒng le!",
+          "vi": "Thưa cô, câu hỏi này em hiểu rồi ạ!",
+          "audio": "audio/teacher-004b08558111.mp3"
+        },
+        {
+          "hanzi": "明天有考试，我在教室复习。",
+          "pinyin": "míng tiān yǒu kǎo shì, wǒ zài jiào shì fù xí.",
+          "vi": "Ngày mai có kỳ thi, mình ôn bài ở phòng học.",
+          "audio": "audio/teacher-87d1e639ac3c.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Khi nghe chưa rõ trong lớp, chỉ cần giơ tay nói 「老师，这个问题我没听懂，请再说一遍！」(Cô ơi, câu này em chưa nghe hiểu, cô nói lại một lần nữa ạ!) — thầy cô sẽ rất quý tinh thần cầu tiến!",
+    "newWords": [
+      "w2-038",
+      "w2-c008",
+      "w2-c009",
+      "w2-014",
+      "w2-c010",
+      "w2-006",
+      "w2-031",
+      "w2-023"
+    ],
+    "patterns": [
+      {
+        "id": "p-t11-1",
+        "frame": "老师，这个问题我___。",
+        "pinyin": "lǎo shī, zhè gè wèn tí wǒ ___.",
+        "meaningVi": "Thưa cô, câu hỏi này em ___.",
+        "exampleHanzi": "老师，这个问题我不懂。",
+        "examplePinyin": "lǎo shī, zhè gè wèn tí wǒ bù dǒng.",
+        "exampleVi": "Thưa cô, câu hỏi này em chưa hiểu.",
+        "slots": {
+          "promptVi": "Nói em chưa hiểu:",
+          "choices": [
+            {
+              "hanzi": "不懂",
+              "pinyin": "bù dǒng",
+              "vi": "không hiểu"
+            },
+            {
+              "hanzi": "教室",
+              "pinyin": "jiào shì",
+              "vi": "phòng học"
+            },
+            {
+              "hanzi": "考试",
+              "pinyin": "kǎo shì",
+              "vi": "kỳ thi"
+            }
+          ],
+          "answerHanzi": "不懂"
+        },
+        "audio": "audio/teacher-cab7adc3528e.mp3"
+      },
+      {
+        "id": "p-t11-2",
+        "frame": "老师___我们。",
+        "pinyin": "lǎo shī ___ wǒ men.",
+        "meaningVi": "Cô giáo ___ chúng mình.",
+        "exampleHanzi": "老师教我们。",
+        "examplePinyin": "lǎo shī jiāo wǒ men.",
+        "exampleVi": "Cô giáo dạy chúng mình.",
+        "slots": {
+          "promptVi": "Chọn động từ 'dạy':",
+          "choices": [
+            {
+              "hanzi": "教",
+              "pinyin": "jiāo",
+              "vi": "dạy"
+            },
+            {
+              "hanzi": "懂",
+              "pinyin": "dǒng",
+              "vi": "hiểu"
+            },
+            {
+              "hanzi": "课",
+              "pinyin": "kè",
+              "vi": "tiết học"
+            }
+          ],
+          "answerHanzi": "教"
+        },
+        "audio": "audio/teacher-da0950d19d92.mp3"
+      },
+      {
+        "id": "p-t11-3",
+        "frame": "我___好了！",
+        "pinyin": "wǒ ___ hǎo le!",
+        "meaningVi": "Mình ___ sẵn sàng rồi!",
+        "exampleHanzi": "我准备好了！",
+        "examplePinyin": "wǒ zhǔn bèi hǎo le!",
+        "exampleVi": "Mình chuẩn bị sẵn sàng rồi!",
+        "slots": {
+          "promptVi": "Điền từ 'chuẩn bị':",
+          "choices": [
+            {
+              "hanzi": "准备",
+              "pinyin": "zhǔn bèi",
+              "vi": "chuẩn bị"
+            },
+            {
+              "hanzi": "教室",
+              "pinyin": "jiào shì",
+              "vi": "phòng học"
+            },
+            {
+              "hanzi": "问题",
+              "pinyin": "wèn tí",
+              "vi": "câu hỏi"
+            }
+          ],
+          "answerHanzi": "准备"
+        },
+        "audio": "audio/teacher-2e674d05cdee.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Cô Vương",
+        "voiceRole": "formal",
+        "hanzi": "同学们，明天有考试，你们准备好了吗？",
+        "pinyin": "tóng xué men, míng tiān yǒu kǎo shì, nǐ men zhǔn bèi hǎo le ma?",
+        "vi": "Các em ơi, ngày mai có bài kiểm tra, các em chuẩn bị xong chưa?",
+        "mode": "npc",
+        "audio": "audio/formal-97a00506485f.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "老师，我在复习，这个问题我不懂。",
+        "pinyin": "lǎo shī, wǒ zài fù xí, zhè gè wèn tí wǒ bù dǒng.",
+        "vi": "Thưa cô, em đang ôn bài, câu hỏi này em chưa hiểu ạ.",
+        "mode": "choice",
+        "goalLabel": "Hỏi bài cô giáo",
+        "choices": [
+          {
+            "hanzi": "老师，我在复习，这个问题我不懂。",
+            "pinyin": "lǎo shī, wǒ zài fù xí, zhè gè wèn tí wǒ bù dǒng.",
+            "vi": "Thưa cô, em đang ôn bài, câu hỏi này em chưa hiểu ạ.",
+            "correct": true
+          },
+          {
+            "hanzi": "老师，今天下雨。",
+            "pinyin": "lǎo shī, jīn tiān xià yǔ.",
+            "vi": "Thưa cô, hôm nay trời mưa.",
+            "correct": false
+          },
+          {
+            "hanzi": "老师，买单！",
+            "pinyin": "lǎo shī, mǎi dān!",
+            "vi": "Thưa cô, tính tiền!",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-fe1693f173be.mp3"
+      },
+      {
+        "speaker": "Cô Vương",
+        "voiceRole": "formal",
+        "hanzi": "好，我教你。现在你懂了吗？",
+        "pinyin": "hǎo, wǒ jiāo nǐ. xiàn zài nǐ dǒng le ma?",
+        "vi": "Được, cô dạy em. Bây giờ em hiểu chưa?",
+        "mode": "npc",
+        "audio": "audio/formal-f38d676292fb.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我懂了！谢谢老师！",
+        "pinyin": "wǒ dǒng le! xiè xie lǎo shī!",
+        "vi": "Em hiểu rồi! Em cảm ơn cô ạ!",
+        "mode": "tiles",
+        "goalLabel": "Xác nhận đã hiểu",
+        "tilePrompt": [
+          "我懂了",
+          "谢谢",
+          "老师"
+        ],
+        "audio": "audio/male-8d1d9c2878f7.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "我们在教室复习，好吗？",
+        "pinyin": "wǒ men zài jiào shì fù xí, hǎo ma?",
+        "vi": "Chúng mình ôn bài ở phòng học nhé?",
+        "mode": "npc",
+        "audio": "audio/female-9119750095b3.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "好，谢谢老师！",
+        "pinyin": "hǎo, xiè xie lǎo shī!",
+        "vi": "Được ạ, em cảm ơn cô!",
+        "mode": "choice",
+        "goalLabel": "Nhận lời ôn bài",
+        "audio": "audio/male-66faa5637a93.mp3",
+        "choices": [
+          {
+            "hanzi": "好，谢谢老师！",
+            "pinyin": "hǎo, xiè xie lǎo shī!",
+            "vi": "Được ạ, em cảm ơn cô!",
+            "correct": true
+          },
+          {
+            "hanzi": "我不喜欢复习。",
+            "pinyin": "wǒ bù xǐ huan fù xí.",
+            "vi": "Em không thích ôn bài.",
+            "correct": false
+          },
+          {
+            "hanzi": "现在十点。",
+            "pinyin": "xiàn zài shí diǎn.",
+            "vi": "Bây giờ là 10 giờ.",
+            "correct": false
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-t11-1",
+        "kind": "meaning-choice",
+        "promptVi": "「教室」 có nghĩa là gì?",
+        "hanziPrompt": "教室",
+        "pinyinPrompt": "jiào shì",
+        "options": [
+          {
+            "label": "Phòng học",
+            "value": "Phòng học"
+          },
+          {
+            "label": "Bài kiểm tra",
+            "value": "Bài kiểm tra"
+          },
+          {
+            "label": "Câu hỏi",
+            "value": "Câu hỏi"
+          },
+          {
+            "label": "Thư viện",
+            "value": "Thư viện"
+          }
+        ],
+        "answer": "Phòng học"
+      },
+      {
+        "id": "ex-t11-2",
+        "kind": "hanzi-choice",
+        "promptVi": "Nghe và chọn chữ Hán có nghĩa 'ôn tập'",
+        "audioText": "复习",
+        "options": [
+          {
+            "label": "复习",
+            "value": "复习"
+          },
+          {
+            "label": "考试",
+            "value": "考试"
+          },
+          {
+            "label": "准备",
+            "value": "准备"
+          },
+          {
+            "label": "问题",
+            "value": "问题"
+          }
+        ],
+        "answer": "复习",
+        "audio": "audio/teacher-c10fd9ad4151.mp3"
+      },
+      {
+        "id": "ex-t11-3",
+        "kind": "match-pairs",
+        "promptVi": "Ghép 4 cặp từ lớp học:",
+        "pairs": [
+          {
+            "hanzi": "问题",
+            "pinyin": "wèn tí",
+            "vi": "Câu hỏi"
+          },
+          {
+            "hanzi": "懂",
+            "pinyin": "dǒng",
+            "vi": "Hiểu"
+          },
+          {
+            "hanzi": "准备",
+            "pinyin": "zhǔn bèi",
+            "vi": "Chuẩn bị"
+          },
+          {
+            "hanzi": "考试",
+            "pinyin": "kǎo shì",
+            "vi": "Kỳ thi"
+          }
+        ],
+        "answer": "matched"
+      },
+      {
+        "id": "ex-t11-4",
+        "kind": "fill-blank",
+        "promptVi": "Chọn từ đúng: 「老师___我们。」",
+        "hanziPrompt": "老师___我们。",
+        "pinyinPrompt": "lǎo shī ___ wǒ men.",
+        "options": [
+          {
+            "label": "教",
+            "value": "教"
+          },
+          {
+            "label": "懂",
+            "value": "懂"
+          },
+          {
+            "label": "课",
+            "value": "课"
+          },
+          {
+            "label": "考试",
+            "value": "考试"
+          }
+        ],
+        "answer": "教"
+      },
+      {
+        "id": "ex-t11-5",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép câu: 'Ngày mai chúng mình có bài kiểm tra.'",
+        "tiles": [
+          "考试",
+          "明天",
+          "有",
+          "我们"
+        ],
+        "answer": "明天我们有考试",
+        "pinyinPrompt": "míng tiān wǒ men yǒu kǎo shì"
+      },
+      {
+        "id": "ex-t11-6",
+        "kind": "meaning-choice",
+        "promptVi": "Câu 「我懂了！」 có nghĩa là gì?",
+        "hanziPrompt": "我懂了！",
+        "pinyinPrompt": "wǒ dǒng le!",
+        "options": [
+          {
+            "label": "Em hiểu rồi!",
+            "value": "Em hiểu rồi!"
+          },
+          {
+            "label": "Em chưa hiểu ạ!",
+            "value": "Em chưa hiểu ạ!"
+          },
+          {
+            "label": "Hôm nay không có tiết học.",
+            "value": "Hôm nay không có tiết học."
+          },
+          {
+            "label": "Chúc bạn thi tốt!",
+            "value": "Chúc bạn thi tốt!"
+          }
+        ],
+        "answer": "Em hiểu rồi!"
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "这个问题你们懂了吗？",
+        "npcPinyin": "zhè gè wèn tí nǐ men dǒng le ma?",
+        "npcVi": "Câu hỏi này các em hiểu chưa?",
+        "promptVi": "Nói em nghe hiểu rồi và cảm ơn cô:",
+        "options": [
+          {
+            "hanzi": "懂了，谢谢老师！",
+            "pinyin": "dǒng le, xiè xie lǎo shī!",
+            "vi": "Em hiểu rồi, cảm ơn cô ạ!",
+            "correct": true
+          },
+          {
+            "hanzi": "太贵了！",
+            "pinyin": "tài guì le!",
+            "vi": "Đắt quá!",
+            "correct": false
+          },
+          {
+            "hanzi": "现在两点。",
+            "pinyin": "xiàn zài liǎng diǎn.",
+            "vi": "Bây giờ 2 giờ.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "懂了，谢谢老师！",
+        "npcAudio": "audio/female-18da51d8a970.mp3",
+        "replyAudio": "audio/male-e2a21949deee.mp3"
+      },
+      {
+        "npcHanzi": "明天考试，你准备好了吗？",
+        "npcPinyin": "míng tiān kǎo shì, nǐ zhǔn bèi hǎo le ma?",
+        "npcVi": "Mai thi rồi, bạn chuẩn bị xong chưa?",
+        "promptVi": "Trả lời đã ôn bài xong rồi:",
+        "options": [
+          {
+            "hanzi": "我复习好了！",
+            "pinyin": "wǒ fù xí hǎo le!",
+            "vi": "Mình ôn bài xong rồi!",
+            "correct": true
+          },
+          {
+            "hanzi": "今天有风。",
+            "pinyin": "jīn tiān yǒu fēng.",
+            "vi": "Hôm nay có gió.",
+            "correct": false
+          },
+          {
+            "hanzi": "我去买奶茶。",
+            "pinyin": "wǒ qù mǎi nǎi chá.",
+            "vi": "Mình đi mua trà sữa.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我复习好了！",
+        "npcAudio": "audio/female-d144006c1d47.mp3",
+        "replyAudio": "audio/male-fa6ad2ca2cce.mp3"
+      },
+      {
+        "npcHanzi": "你教我，好吗？",
+        "npcPinyin": "nǐ jiāo wǒ, hǎo ma?",
+        "npcVi": "Bạn dạy mình nhé, được không?",
+        "promptVi": "Vui vẻ đồng ý giúp bạn:",
+        "options": [
+          {
+            "hanzi": "好，我教你！",
+            "pinyin": "hǎo, wǒ jiāo nǐ!",
+            "vi": "Được, mình dạy bạn!",
+            "correct": true
+          },
+          {
+            "hanzi": "对不起，再见。",
+            "pinyin": "duì bu qǐ, zài jiàn.",
+            "vi": "Xin lỗi, tạm biệt.",
+            "correct": false
+          },
+          {
+            "hanzi": "我今年二十岁。",
+            "pinyin": "wǒ jīn nián èr shí suì.",
+            "vi": "Năm nay mình 20 tuổi.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "好，我教你！",
+        "npcAudio": "audio/female-48c8f161e5a1.mp3",
+        "replyAudio": "audio/male-9101348bbfcf.mp3"
+      }
+    ]
+  },
+  {
+    "id": "t11-doc",
+    "stage": 2,
+    "topicId": 11,
+    "title": "Đọc: 学校生活与考试",
+    "type": "doc",
+    "xp": 30,
+    "coinReward": 35,
+    "newWords": [],
+    "readingId": "r-t11"
+  },
+  {
+    "id": "t11-nghe",
+    "stage": 2,
+    "topicId": 11,
+    "title": "Nghe: Trường học & học tập",
+    "type": "nghe",
+    "xp": 30,
+    "coinReward": 35,
+    "newWords": [
+      "w2-038",
+      "w2-c008",
+      "w2-c009",
+      "w2-014",
+      "w2-c010",
+      "w2-006",
+      "w2-031",
+      "w2-023"
+    ],
+    "listeningTracks": [
+      {
+        "id": "tr-11-1",
+        "speaker": "Cô Vương",
+        "hanzi": "同学们，明天有考试，你们准备好了吗？",
+        "pinyin": "tóng xué men, míng tiān yǒu kǎo shì, nǐ men zhǔn bèi hǎo le ma?",
+        "vi": "Các em ơi, ngày mai có bài kiểm tra, các em chuẩn bị xong chưa?",
+        "voiceRole": "formal",
+        "audio": "audio/formal-97a00506485f.mp3",
+        "audioSlow": "audio/slow-7a6b6fce4e3c.mp3"
+      },
+      {
+        "id": "tr-11-2",
+        "speaker": "Yubao",
+        "hanzi": "老师，我每天都在复习，但是这个问题我听不懂。",
+        "pinyin": "lǎo shī, wǒ měi tiān dōu zài fù xí, dàn shì zhè gè wèn tí wǒ tīng bù dǒng.",
+        "vi": "Thưa cô, ngày nào em cũng ôn bài, nhưng câu hỏi này em nghe chưa hiểu ạ.",
+        "voiceRole": "male",
+        "audio": "audio/male-ee1989cede2b.mp3",
+        "audioSlow": "audio/slow-e97f01280efd.mp3"
+      },
+      {
+        "id": "tr-11-3",
+        "speaker": "Cô Vương",
+        "hanzi": "没关系，我再教你一遍。现在听懂了吗？",
+        "pinyin": "méi guān xi, wǒ zài jiāo nǐ yí biàn. xiàn zài tīng dǒng le ma?",
+        "vi": "Không sao, cô dạy em thêm lần nữa. Giờ nghe hiểu chưa?",
+        "voiceRole": "formal",
+        "audio": "audio/formal-b160b2f69b2d.mp3",
+        "audioSlow": "audio/slow-e31ba8a85112.mp3"
+      },
+      {
+        "id": "tr-11-4",
+        "speaker": "Yubao",
+        "hanzi": "听懂了！谢谢老师！",
+        "pinyin": "tīng dǒng le! xiè xie lǎo shī!",
+        "vi": "Em nghe hiểu rồi! Em cảm ơn cô ạ!",
+        "voiceRole": "male",
+        "audio": "audio/male-6ced59adf8e1.mp3",
+        "audioSlow": "audio/slow-7734c7ebfbff.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ng11-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe từ vựng sau và chọn nghĩa tiếng Việt đúng:",
+        "audioText": "教室",
+        "options": [
+          {
+            "label": "Phòng học, lớp học",
+            "value": "Phòng học, lớp học"
+          },
+          {
+            "label": "Tiết học, bài học",
+            "value": "Tiết học, bài học"
+          },
+          {
+            "label": "Câu hỏi, vấn đề",
+            "value": "Câu hỏi, vấn đề"
+          },
+          {
+            "label": "Hiểu, nắm rõ",
+            "value": "Hiểu, nắm rõ"
+          }
+        ],
+        "answer": "Phòng học, lớp học",
+        "explainVi": "教室 (jiào shì) = phòng học, lớp học.",
+        "audio": "audio/teacher-624ff89e2abe.mp3",
+        "audioSlow": "audio/slow-268032705472.mp3"
+      },
+      {
+        "id": "ng11-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe âm thanh và chọn đúng chữ Hán:",
+        "audioText": "问题",
+        "options": [
+          {
+            "label": "课",
+            "value": "课"
+          },
+          {
+            "label": "问题",
+            "value": "问题"
+          },
+          {
+            "label": "懂",
+            "value": "懂"
+          },
+          {
+            "label": "复习",
+            "value": "复习"
+          }
+        ],
+        "answer": "问题",
+        "explainVi": "问题 (wèn tí) = câu hỏi, vấn đề.",
+        "audio": "audio/teacher-ae8dfe267339.mp3",
+        "audioSlow": "audio/slow-af0cad9be00a.mp3"
+      },
+      {
+        "id": "ng11-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu hoàn chỉnh và chạm thẻ theo đúng thứ tự:",
+        "audioText": "明天我们有考试",
+        "tiles": [
+          "考试",
+          "明天",
+          "有",
+          "我们"
+        ],
+        "answer": "明天我们有考试",
+        "explainVi": "Câu đúng: 明天我们有考试.",
+        "audio": "audio/teacher-124c84f7474d.mp3",
+        "audioSlow": "audio/slow-8d43a0c149a3.mp3"
+      },
+      {
+        "id": "ng11-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu: 「老师，这个问题我听___。」",
+        "audioText": "老师，这个问题我听不懂。",
+        "options": [
+          {
+            "label": "不懂",
+            "value": "不懂"
+          },
+          {
+            "label": "教室",
+            "value": "教室"
+          },
+          {
+            "label": "考试",
+            "value": "考试"
+          },
+          {
+            "label": "课",
+            "value": "课"
+          }
+        ],
+        "answer": "不懂",
+        "explainVi": "Câu đầy đủ: 老师，这个问题我听不懂。 (Thưa cô, câu hỏi này em nghe không hiểu.).",
+        "audio": "audio/teacher-9ed96d24c7e3.mp3",
+        "audioSlow": "audio/slow-87ecc613f4a2.mp3"
+      },
+      {
+        "id": "ng11-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại trong bài và chọn ý nghĩa chính xác:",
+        "audioText": "老师，我每天都在复习，但是这个问题我听不懂。",
+        "options": [
+          {
+            "label": "Thưa cô, ngày nào em cũng ôn bài, nhưng câu hỏi này em nghe chưa hiểu ạ.",
+            "value": "Thưa cô, ngày nào em cũng ôn bài, nhưng câu hỏi này em nghe chưa hiểu ạ."
+          },
+          {
+            "label": "Thưa cô, em có một câu hỏi ạ!",
+            "value": "Thưa cô, em có một câu hỏi ạ!"
+          },
+          {
+            "label": "Tối nào mình cũng ôn tập tiếng Trung.",
+            "value": "Tối nào mình cũng ôn tập tiếng Trung."
+          }
+        ],
+        "answer": "Thưa cô, ngày nào em cũng ôn bài, nhưng câu hỏi này em nghe chưa hiểu ạ.",
+        "explainVi": "老师，我每天都在复习，但是这个问题我听不懂。 (lǎo shī, wǒ měi tiān dōu zài fù xí, dàn shì zhè gè wèn tí wǒ tīng bù dǒng.)",
+        "audio": "audio/teacher-c57f28a52026.mp3",
+        "audioSlow": "audio/slow-e97f01280efd.mp3"
+      },
+      {
+        "id": "ng11-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả nhanh: gõ pinyin không dấu (hoặc bấm thẻ chữ) theo âm thanh:",
+        "audioText": "教室，课",
+        "tiles": [
+          "教室",
+          "课"
+        ],
+        "answer": "jiaoshike",
+        "explainVi": "教室，课 (jiào shì, kè)",
+        "audio": "audio/teacher-bd59b27044c0.mp3",
+        "audioSlow": "audio/slow-da78bd6e91fb.mp3"
+      }
+    ]
+  },
+  {
+    "id": "t11-viet",
+    "stage": 2,
+    "topicId": 11,
+    "title": "Viết: Trường học & học tập",
+    "type": "viet",
+    "xp": 30,
+    "coinReward": 35,
+    "newWords": [
+      "w2-038",
+      "w2-c008",
+      "w2-c009",
+      "w2-014",
+      "w2-c010",
+      "w2-006",
+      "w2-031",
+      "w2-023"
+    ],
+    "writingChars": [
+      {
+        "char": "教",
+        "pinyin": "jiāo",
+        "meaningVi": "dạy học",
+        "radical": "攵",
+        "radicalNoteVi": "Người lớn hướng dẫn trẻ nhỏ (子) học tập.",
+        "lookalikes": [
+          {
+            "hanzi": "教",
+            "pinyin": "jiāo",
+            "vi": "dạy"
+          },
+          {
+            "hanzi": "学",
+            "pinyin": "xué",
+            "vi": "học"
+          },
+          {
+            "hanzi": "放",
+            "pinyin": "fàng",
+            "vi": "đặt/thả"
+          },
+          {
+            "hanzi": "考",
+            "pinyin": "kǎo",
+            "vi": "thi"
+          }
+        ]
+      },
+      {
+        "char": "室",
+        "pinyin": "shì",
+        "meaningVi": "căn phòng",
+        "radical": "宀",
+        "radicalNoteVi": "Bộ miên (宀 - mái nhà) trên chữ 至 (đến) — nơi dừng chân nghỉ/học.",
+        "lookalikes": [
+          {
+            "hanzi": "室",
+            "pinyin": "shì",
+            "vi": "phòng"
+          },
+          {
+            "hanzi": "家",
+            "pinyin": "jiā",
+            "vi": "nhà"
+          },
+          {
+            "hanzi": "安",
+            "pinyin": "ān",
+            "vi": "an lành"
+          },
+          {
+            "hanzi": "字",
+            "pinyin": "zì",
+            "vi": "chữ"
+          }
+        ]
+      },
+      {
+        "char": "题",
+        "pinyin": "tí",
+        "meaningVi": "đề bài, câu hỏi",
+        "radical": "页",
+        "radicalNoteVi": "Chữ 是 ghép bộ 页 (trang giấy/đầu) — đề mục đầu trang.",
+        "lookalikes": [
+          {
+            "hanzi": "题",
+            "pinyin": "tí",
+            "vi": "đề bài"
+          },
+          {
+            "hanzi": "是",
+            "pinyin": "shì",
+            "vi": "là"
+          },
+          {
+            "hanzi": "页",
+            "pinyin": "yè",
+            "vi": "trang"
+          },
+          {
+            "hanzi": "超",
+            "pinyin": "chāo",
+            "vi": "vượt"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t12-giao-tiep",
+    "stage": 2,
+    "topicId": 12,
+    "title": "Công việc & nghề nghiệp",
+    "type": "giao-tiep",
+    "xp": 35,
+    "coinReward": 45,
+    "storyContextVi": "Đạt điểm cao kỳ thi (Bài 11), tới Tây An Yubao xin vào thực tập bán thời gian tại công ty sách văn hóa gần tường thành cổ — vùng đất của đội quân đất nung — và làm quen với các anh chị đồng nghiệp dễ mến!",
+    "bridgeFromPrevVi": "Học tốt trong phòng học (Bài 11) giúp Yubao tự tin bước ra môi trường công sở — học ngay từ vựng công việc và bổ ngữ 「做完」(làm xong)!",
+    "bridgeToNextVi": "Tuần đầu đi làm hơi bận rộn lại gặp mưa (Bài 10), sang Bài 13 Yubao bị cảm nhẹ và cần đi khám bác sĩ!",
+    "recapWordIds": [
+      "w2-c009",
+      "w2-006",
+      "w-131"
+    ],
+    "grammarSpotlight": {
+      "title": "Hoàn thành việc với 「完成」 & mong muốn với 「希望」",
+      "formula": "Chủ ngữ + 完成 + Việc  |  希望 + Câu mong muốn",
+      "explainVi": "完成 (wán chéng = hoàn thành) dùng khi một việc đã xong hẳn, luôn đi kèm việc cụ thể: 我完成工作了. 希望 (xī wàng = hy vọng) mở đầu một mong muốn: 我希望在公司工作.",
+      "vsVietnameseVi": "Giống tiếng Việt: 'Mình hoàn thành việc rồi' = 我完成工作了 — 完成 đứng ngay trước việc được làm.",
+      "commonMistakeVi": "完成 cần tân ngữ là việc cụ thể: nói 完成工作, 完成事情 — đừng dùng 完成 cho người.",
+      "examples": [
+        {
+          "hanzi": "我完成今天的工作了。",
+          "pinyin": "wǒ wán chéng jīn tiān de gōng zuò le.",
+          "vi": "Mình hoàn thành công việc hôm nay rồi.",
+          "audio": "audio/teacher-fe3f8910f249.mp3"
+        },
+        {
+          "hanzi": "我希望在公司工作。",
+          "pinyin": "wǒ xī wàng zài gōng sī gōng zuò.",
+          "vi": "Mình hy vọng được làm việc ở công ty.",
+          "audio": "audio/teacher-76b74ee0f8df.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Ở công sở Trung Quốc, đồng nghiệp hay hỏi nhau 「辛苦了！」(Xīnkǔ le! = Bạn vất vả rồi!) khi xong việc để động viên nhau rất ấm áp!",
+    "newWords": [
+      "w2-c011",
+      "w2-c012",
+      "w2-047",
+      "w2-005",
+      "w2-003",
+      "w2-c013",
+      "w2-c014",
+      "w2-c015"
+    ],
+    "patterns": [
+      {
+        "id": "p-t12-1",
+        "frame": "我___工作了。",
+        "pinyin": "wǒ ___ gōng zuò le.",
+        "meaningVi": "Mình ___ công việc rồi.",
+        "exampleHanzi": "我完成工作了。",
+        "examplePinyin": "wǒ wán chéng gōng zuò le.",
+        "exampleVi": "Mình hoàn thành công việc rồi.",
+        "slots": {
+          "promptVi": "Điền động từ 'hoàn thành':",
+          "choices": [
+            {
+              "hanzi": "完成",
+              "pinyin": "wán chéng",
+              "vi": "hoàn thành"
+            },
+            {
+              "hanzi": "忙",
+              "pinyin": "máng",
+              "vi": "bận"
+            },
+            {
+              "hanzi": "懂",
+              "pinyin": "dǒng",
+              "vi": "hiểu"
+            }
+          ],
+          "answerHanzi": "完成"
+        },
+        "audio": "audio/teacher-8180ffac736d.mp3"
+      },
+      {
+        "id": "p-t12-2",
+        "frame": "工作很___，我很喜欢。",
+        "pinyin": "gōng zuò hěn ___, wǒ hěn xǐ huan.",
+        "meaningVi": "Công việc rất ___, mình rất thích.",
+        "exampleHanzi": "工作很忙，我很喜欢。",
+        "examplePinyin": "gōng zuò hěn máng, wǒ hěn xǐ huan.",
+        "exampleVi": "Công việc rất bận, mình rất thích.",
+        "slots": {
+          "promptVi": "Điền tính từ 'bận rộn':",
+          "choices": [
+            {
+              "hanzi": "忙",
+              "pinyin": "máng",
+              "vi": "bận"
+            },
+            {
+              "hanzi": "公司",
+              "pinyin": "gōng sī",
+              "vi": "công ty"
+            },
+            {
+              "hanzi": "老板",
+              "pinyin": "lǎo bǎn",
+              "vi": "sếp"
+            }
+          ],
+          "answerHanzi": "忙"
+        },
+        "audio": "audio/teacher-bc02aeff1ba9.mp3"
+      },
+      {
+        "id": "p-t12-3",
+        "frame": "我___在公司工作。",
+        "pinyin": "wǒ ___ zài gōng sī gōng zuò.",
+        "meaningVi": "Mình ___ làm việc ở công ty.",
+        "exampleHanzi": "我希望在公司工作。",
+        "examplePinyin": "wǒ xī wàng zài gōng sī gōng zuò.",
+        "exampleVi": "Mình hy vọng làm việc ở công ty.",
+        "slots": {
+          "promptVi": "Chọn động từ 'hy vọng':",
+          "choices": [
+            {
+              "hanzi": "希望",
+              "pinyin": "xī wàng",
+              "vi": "hy vọng"
+            },
+            {
+              "hanzi": "完成",
+              "pinyin": "wán chéng",
+              "vi": "hoàn thành"
+            },
+            {
+              "hanzi": "同事",
+              "pinyin": "tóng shì",
+              "vi": "đồng nghiệp"
+            }
+          ],
+          "answerHanzi": "希望"
+        },
+        "audio": "audio/teacher-76b74ee0f8df.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Đồng nghiệp",
+        "voiceRole": "female",
+        "hanzi": "Yubao，你工作忙吗？",
+        "pinyin": "Yubao, nǐ gōng zuò máng ma?",
+        "vi": "Yubao ơi, công việc của bạn có bận không?",
+        "mode": "npc",
+        "audio": "audio/female-27abd37288cf.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "工作很忙，我很喜欢这个工作。",
+        "pinyin": "gōng zuò hěn máng, wǒ hěn xǐ huan zhè gè gōng zuò.",
+        "vi": "Công việc rất bận, mình rất thích công việc này.",
+        "mode": "choice",
+        "goalLabel": "Chia sẻ cảm nhận công việc",
+        "choices": [
+          {
+            "hanzi": "工作很忙，我很喜欢这个工作。",
+            "pinyin": "gōng zuò hěn máng, wǒ hěn xǐ huan zhè gè gōng zuò.",
+            "vi": "Công việc rất bận, mình rất thích công việc này.",
+            "correct": true
+          },
+          {
+            "hanzi": "今天下雨。",
+            "pinyin": "jīn tiān xià yǔ.",
+            "vi": "Hôm nay trời mưa.",
+            "correct": false
+          },
+          {
+            "hanzi": "这个十块。",
+            "pinyin": "zhè gè shí kuài.",
+            "vi": "Cái này 10 tệ.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-d97b0fa1708e.mp3"
+      },
+      {
+        "speaker": "Đồng nghiệp",
+        "voiceRole": "female",
+        "hanzi": "今天的事情你完成了吗？",
+        "pinyin": "jīn tiān de shì qing nǐ wán chéng le ma?",
+        "vi": "Việc hôm nay bạn hoàn thành chưa?",
+        "mode": "npc",
+        "audio": "audio/female-b702037db9c4.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我完成了！",
+        "pinyin": "wǒ wán chéng le!",
+        "vi": "Mình hoàn thành rồi!",
+        "mode": "tiles",
+        "goalLabel": "Báo cáo đã xong",
+        "tilePrompt": [
+          "我",
+          "完成了"
+        ],
+        "audio": "audio/male-666d58f91107.mp3"
+      },
+      {
+        "speaker": "Đồng nghiệp",
+        "voiceRole": "female",
+        "hanzi": "太好了！我们去喝咖啡，好吗？",
+        "pinyin": "tài hǎo le! wǒ men qù hē kā fēi, hǎo ma?",
+        "vi": "Tuyệt quá! Chúng mình đi uống cà phê nhé?",
+        "mode": "npc",
+        "audio": "audio/female-0f5fc9786eae.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "谢谢你，我们去喝咖啡！",
+        "pinyin": "xiè xie nǐ, wǒ men qù hē kā fēi!",
+        "vi": "Cảm ơn bạn, chúng mình đi uống cà phê!",
+        "mode": "choice",
+        "goalLabel": "Cảm ơn đồng nghiệp",
+        "audio": "audio/male-0767dc506146.mp3",
+        "choices": [
+          {
+            "hanzi": "谢谢你，我们去喝咖啡！",
+            "pinyin": "xiè xie nǐ, wǒ men qù hē kā fēi!",
+            "vi": "Cảm ơn bạn, chúng mình đi uống cà phê!",
+            "correct": true
+          },
+          {
+            "hanzi": "我不喜欢工作。",
+            "pinyin": "wǒ bù xǐ huan gōng zuò.",
+            "vi": "Mình không thích công việc.",
+            "correct": false
+          },
+          {
+            "hanzi": "现在十点半。",
+            "pinyin": "xiàn zài shí diǎn bàn.",
+            "vi": "Bây giờ là 10 giờ rưỡi.",
+            "correct": false
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-t12-1",
+        "kind": "meaning-choice",
+        "promptVi": "「同事」 có nghĩa là gì?",
+        "hanziPrompt": "同事",
+        "pinyinPrompt": "tóng shì",
+        "options": [
+          {
+            "label": "Đồng nghiệp",
+            "value": "Đồng nghiệp"
+          },
+          {
+            "label": "Bạn học",
+            "value": "Bạn học"
+          },
+          {
+            "label": "Sếp",
+            "value": "Sếp"
+          },
+          {
+            "label": "Công ty",
+            "value": "Công ty"
+          }
+        ],
+        "answer": "Đồng nghiệp"
+      },
+      {
+        "id": "ex-t12-2",
+        "kind": "hanzi-choice",
+        "promptVi": "Nghe và chọn chữ Hán có nghĩa 'hoàn thành'",
+        "audioText": "完成",
+        "options": [
+          {
+            "label": "完成",
+            "value": "完成"
+          },
+          {
+            "label": "希望",
+            "value": "希望"
+          },
+          {
+            "label": "公司",
+            "value": "公司"
+          },
+          {
+            "label": "事情",
+            "value": "事情"
+          }
+        ],
+        "answer": "完成",
+        "audio": "audio/teacher-90b8693b159c.mp3"
+      },
+      {
+        "id": "ex-t12-3",
+        "kind": "match-pairs",
+        "promptVi": "Ghép 4 cặp từ công sở:",
+        "pairs": [
+          {
+            "hanzi": "工作",
+            "pinyin": "gōng zuò",
+            "vi": "Công việc"
+          },
+          {
+            "hanzi": "公司",
+            "pinyin": "gōng sī",
+            "vi": "Công ty"
+          },
+          {
+            "hanzi": "忙",
+            "pinyin": "máng",
+            "vi": "Bận rộn"
+          },
+          {
+            "hanzi": "希望",
+            "pinyin": "xī wàng",
+            "vi": "Hy vọng"
+          }
+        ],
+        "answer": "matched"
+      },
+      {
+        "id": "ex-t12-4",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ đúng: 「我___今天的工作了。」",
+        "hanziPrompt": "我___今天的工作了。",
+        "pinyinPrompt": "wǒ ___ jīn tiān de gōng zuò le.",
+        "options": [
+          {
+            "label": "完成",
+            "value": "完成"
+          },
+          {
+            "label": "希望",
+            "value": "希望"
+          },
+          {
+            "label": "同事",
+            "value": "同事"
+          },
+          {
+            "label": "老板",
+            "value": "老板"
+          }
+        ],
+        "answer": "完成"
+      },
+      {
+        "id": "ex-t12-5",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép câu: 'Mình đã hoàn thành công việc.'",
+        "tiles": [
+          "工作",
+          "我",
+          "完成了"
+        ],
+        "answer": "我完成了工作",
+        "pinyinPrompt": "wǒ wán chéng le gōng zuò"
+      },
+      {
+        "id": "ex-t12-6",
+        "kind": "meaning-choice",
+        "promptVi": "「我们公司的同事很好。」 nghĩa là gì?",
+        "hanziPrompt": "我们公司的同事很好。",
+        "pinyinPrompt": "wǒ men gōng sī de tóng shì hěn hǎo.",
+        "options": [
+          {
+            "label": "Đồng nghiệp ở công ty mình rất tốt.",
+            "value": "Đồng nghiệp ở công ty mình rất tốt."
+          },
+          {
+            "label": "Công ty mình rất xa nhà ga.",
+            "value": "Công ty mình rất xa nhà ga."
+          },
+          {
+            "label": "Sếp mình rất bận.",
+            "value": "Sếp mình rất bận."
+          },
+          {
+            "label": "Hôm nay công ty được nghỉ.",
+            "value": "Hôm nay công ty được nghỉ."
+          }
+        ],
+        "answer": "Đồng nghiệp ở công ty mình rất tốt."
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "你在公司工作吗？",
+        "npcPinyin": "nǐ zài gōng sī gōng zuò ma?",
+        "npcVi": "Bạn làm việc ở công ty à?",
+        "promptVi": "Nói mình làm việc ở công ty, sếp rất tốt:",
+        "options": [
+          {
+            "hanzi": "我在公司工作，老板很好。",
+            "pinyin": "wǒ zài gōng sī gōng zuò, lǎo bǎn hěn hǎo.",
+            "vi": "Mình làm việc ở công ty, sếp rất tốt.",
+            "correct": true
+          },
+          {
+            "hanzi": "今天很凉快。",
+            "pinyin": "jīn tiān hěn liáng kuai.",
+            "vi": "Hôm nay rất mát.",
+            "correct": false
+          },
+          {
+            "hanzi": "我要一杯奶茶。",
+            "pinyin": "wǒ yào yì bēi nǎi chá.",
+            "vi": "Cho mình một ly trà sữa.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我在公司工作，老板很好。",
+        "npcAudio": "audio/female-9c16101d9689.mp3",
+        "replyAudio": "audio/male-0a56e1b5116f.mp3"
+      },
+      {
+        "npcHanzi": "今天的事情完成了吗？",
+        "npcPinyin": "jīn tiān de shì qing wán chéng le ma?",
+        "npcVi": "Việc hôm nay hoàn thành chưa?",
+        "promptVi": "Báo cáo đã làm xong rồi:",
+        "options": [
+          {
+            "hanzi": "我完成了！",
+            "pinyin": "wǒ wán chéng le!",
+            "vi": "Mình hoàn thành rồi!",
+            "correct": true
+          },
+          {
+            "hanzi": "生日快乐！",
+            "pinyin": "shēng rì kuài lè!",
+            "vi": "Chúc mừng sinh nhật!",
+            "correct": false
+          },
+          {
+            "hanzi": "我家有四个人。",
+            "pinyin": "wǒ jiā yǒu sì gè rén.",
+            "vi": "Nhà mình có 4 người.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我完成了！",
+        "npcAudio": "audio/female-e8bc76cfd9a1.mp3",
+        "replyAudio": "audio/male-666d58f91107.mp3"
+      },
+      {
+        "npcHanzi": "你工作忙吗？",
+        "npcPinyin": "nǐ gōng zuò máng ma?",
+        "npcVi": "Công việc của bạn có bận không?",
+        "promptVi": "Trả lời công việc bận nhưng đồng nghiệp rất tốt:",
+        "options": [
+          {
+            "hanzi": "工作很忙，同事很好！",
+            "pinyin": "gōng zuò hěn máng, tóng shì hěn hǎo!",
+            "vi": "Công việc rất bận, đồng nghiệp rất tốt!",
+            "correct": true
+          },
+          {
+            "hanzi": "太贵了！",
+            "pinyin": "tài guì le!",
+            "vi": "Đắt quá!",
+            "correct": false
+          },
+          {
+            "hanzi": "明天有考试。",
+            "pinyin": "míng tiān yǒu kǎo shì.",
+            "vi": "Mai có bài kiểm tra.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "工作很忙，同事很好！",
+        "npcAudio": "audio/female-47a496fb7762.mp3",
+        "replyAudio": "audio/male-5fbd74927fed.mp3"
+      }
+    ]
+  },
+  {
+    "id": "t12-doc",
+    "stage": 2,
+    "topicId": 12,
+    "title": "Đọc: 王老师的工作",
+    "type": "doc",
+    "xp": 30,
+    "coinReward": 35,
+    "newWords": [],
+    "readingId": "r-t12"
+  },
+  {
+    "id": "t12-nghe",
+    "stage": 2,
+    "topicId": 12,
+    "title": "Nghe: Công việc & nghề nghiệp",
+    "type": "nghe",
+    "xp": 30,
+    "coinReward": 35,
+    "newWords": [
+      "w2-c011",
+      "w2-c012",
+      "w2-047",
+      "w2-005",
+      "w2-003",
+      "w2-c013",
+      "w2-c014",
+      "w2-c015"
+    ],
+    "listeningTracks": [
+      {
+        "id": "tr-12-1",
+        "speaker": "Đồng nghiệp",
+        "hanzi": "Yubao，你最近工作忙吗？",
+        "pinyin": "Yubao, nǐ zuì jìn gōng zuò máng ma?",
+        "vi": "Yubao ơi, dạo này công việc của bạn có bận không?",
+        "voiceRole": "female",
+        "audio": "audio/female-d9dda577a042.mp3",
+        "audioSlow": "audio/slow-99c694b687ed.mp3"
+      },
+      {
+        "id": "tr-12-2",
+        "speaker": "Yubao",
+        "hanzi": "虽然有点儿忙，但是我很喜欢这份工作。",
+        "pinyin": "suī rán yǒu diǎnr máng, dàn shì wǒ hěn xǐ huan zhè fèn gōng zuò.",
+        "vi": "Tuy hơi bận một chút, nhưng mình rất thích công việc này.",
+        "voiceRole": "male",
+        "audio": "audio/male-f7ac1e1c1a51.mp3",
+        "audioSlow": "audio/slow-8c08d0d3d723.mp3"
+      },
+      {
+        "id": "tr-12-3",
+        "speaker": "Đồng nghiệp",
+        "hanzi": "今天的事情你做完了吗？",
+        "pinyin": "jīn tiān de shì qing nǐ zuò wán le ma?",
+        "vi": "Công việc hôm nay bạn làm xong chưa?",
+        "voiceRole": "female",
+        "audio": "audio/female-43e82e244a0e.mp3",
+        "audioSlow": "audio/slow-8f4db2d9bc58.mp3"
+      },
+      {
+        "id": "tr-12-4",
+        "speaker": "Yubao",
+        "hanzi": "我已经完成了！",
+        "pinyin": "wǒ yǐ jīng wán chéng le!",
+        "vi": "Mình đã hoàn thành rồi!",
+        "voiceRole": "male",
+        "audio": "audio/male-654bde7881f7.mp3",
+        "audioSlow": "audio/slow-59f67b469561.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ng12-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe từ vựng sau và chọn nghĩa tiếng Việt đúng:",
+        "audioText": "工作",
+        "options": [
+          {
+            "label": "Công việc, làm việc",
+            "value": "Công việc, làm việc"
+          },
+          {
+            "label": "Công ty",
+            "value": "Công ty"
+          },
+          {
+            "label": "Đồng nghiệp",
+            "value": "Đồng nghiệp"
+          },
+          {
+            "label": "Sự việc, công chuyện",
+            "value": "Sự việc, công chuyện"
+          }
+        ],
+        "answer": "Công việc, làm việc",
+        "explainVi": "工作 (gōng zuò) = công việc, làm việc.",
+        "audio": "audio/teacher-c749c17ee227.mp3",
+        "audioSlow": "audio/slow-b476081cd136.mp3"
+      },
+      {
+        "id": "ng12-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe âm thanh và chọn đúng chữ Hán:",
+        "audioText": "同事",
+        "options": [
+          {
+            "label": "公司",
+            "value": "公司"
+          },
+          {
+            "label": "同事",
+            "value": "同事"
+          },
+          {
+            "label": "事情",
+            "value": "事情"
+          },
+          {
+            "label": "希望",
+            "value": "希望"
+          }
+        ],
+        "answer": "同事",
+        "explainVi": "同事 (tóng shì) = đồng nghiệp.",
+        "audio": "audio/teacher-c18a4f6e525e.mp3",
+        "audioSlow": "audio/slow-b4152906b6f0.mp3"
+      },
+      {
+        "id": "ng12-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu hoàn chỉnh và chạm thẻ theo đúng thứ tự:",
+        "audioText": "我已经做完工作了",
+        "tiles": [
+          "工作了",
+          "做完",
+          "我",
+          "已经"
+        ],
+        "answer": "我已经做完工作了",
+        "explainVi": "Câu đúng: 我已经做完工作了.",
+        "audio": "audio/teacher-5aef009052f7.mp3",
+        "audioSlow": "audio/slow-3826bc550bae.mp3"
+      },
+      {
+        "id": "ng12-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu: 「我已经做___工作了。」",
+        "audioText": "我已经做完工作了。",
+        "options": [
+          {
+            "label": "完",
+            "value": "完"
+          },
+          {
+            "label": "忙",
+            "value": "忙"
+          },
+          {
+            "label": "懂",
+            "value": "懂"
+          },
+          {
+            "label": "工作",
+            "value": "工作"
+          }
+        ],
+        "answer": "完",
+        "explainVi": "Câu đầy đủ: 我已经做完工作了。 (Mình đã làm xong việc rồi.).",
+        "audio": "audio/teacher-4127b6024b4d.mp3",
+        "audioSlow": "audio/slow-a95d295ca464.mp3"
+      },
+      {
+        "id": "ng12-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại trong bài và chọn ý nghĩa chính xác:",
+        "audioText": "虽然有点儿忙，但是我很喜欢这份工作。",
+        "options": [
+          {
+            "label": "Tuy hơi bận một chút, nhưng mình rất thích công việc này.",
+            "value": "Tuy hơi bận một chút, nhưng mình rất thích công việc này."
+          },
+          {
+            "label": "Các đồng nghiệp của mình đều rất nhiệt tình.",
+            "value": "Các đồng nghiệp của mình đều rất nhiệt tình."
+          },
+          {
+            "label": "Mình hy vọng hoàn thành công việc sớm.",
+            "value": "Mình hy vọng hoàn thành công việc sớm."
+          }
+        ],
+        "answer": "Tuy hơi bận một chút, nhưng mình rất thích công việc này.",
+        "explainVi": "虽然有点儿忙，但是我很喜欢这份工作。 (suī rán yǒu diǎnr máng, dàn shì wǒ hěn xǐ huan zhè fèn gōng zuò.)",
+        "audio": "audio/teacher-95d0fefb95d8.mp3",
+        "audioSlow": "audio/slow-8c08d0d3d723.mp3"
+      },
+      {
+        "id": "ng12-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả nhanh: gõ pinyin không dấu (hoặc bấm thẻ chữ) theo âm thanh:",
+        "audioText": "工作，公司",
+        "tiles": [
+          "工作",
+          "公司"
+        ],
+        "answer": "gongzuogongsi",
+        "explainVi": "工作，公司 (gōng zuò, gōng sī)",
+        "audio": "audio/teacher-a3531d700d91.mp3",
+        "audioSlow": "audio/slow-e21bac443581.mp3"
+      }
+    ]
+  },
+  {
+    "id": "t12-viet",
+    "stage": 2,
+    "topicId": 12,
+    "title": "Viết: Công việc & nghề nghiệp",
+    "type": "viet",
+    "xp": 30,
+    "coinReward": 35,
+    "newWords": [
+      "w2-c011",
+      "w2-c012",
+      "w2-047",
+      "w2-005",
+      "w2-003",
+      "w2-c013",
+      "w2-c014",
+      "w2-c015"
+    ],
+    "writingChars": [
+      {
+        "char": "同",
+        "pinyin": "tóng",
+        "meaningVi": "cùng nhau",
+        "radical": "口",
+        "radicalNoteVi": "Cùng chung một mái (冂) và một tiếng nói (口).",
+        "lookalikes": [
+          {
+            "hanzi": "同",
+            "pinyin": "tóng",
+            "vi": "cùng"
+          },
+          {
+            "hanzi": "问",
+            "pinyin": "wèn",
+            "vi": "hỏi"
+          },
+          {
+            "hanzi": "司",
+            "pinyin": "sī",
+            "vi": "công ty"
+          },
+          {
+            "hanzi": "周",
+            "pinyin": "zhōu",
+            "vi": "tuần"
+          }
+        ]
+      },
+      {
+        "char": "事",
+        "pinyin": "shì",
+        "meaningVi": "sự việc",
+        "radical": "一",
+        "radicalNoteVi": "Bàn tay cầm bút ghi chép công việc.",
+        "lookalikes": [
+          {
+            "hanzi": "事",
+            "pinyin": "shì",
+            "vi": "việc"
+          },
+          {
+            "hanzi": "书",
+            "pinyin": "shū",
+            "vi": "sách"
+          },
+          {
+            "hanzi": "画",
+            "pinyin": "huà",
+            "vi": "tranh"
+          },
+          {
+            "hanzi": "车",
+            "pinyin": "chē",
+            "vi": "xe"
+          }
+        ]
+      },
+      {
+        "char": "准",
+        "pinyin": "zhǔn",
+        "meaningVi": "chuẩn, sẵn sàng",
+        "radical": "冫",
+        "radicalNoteVi": "Bộ băng (冫) bên trái, 隹 bên phải — chuẩn xác như nước cân bằng.",
+        "lookalikes": [
+          {
+            "hanzi": "准",
+            "pinyin": "zhǔn",
+            "vi": "chuẩn"
+          },
+          {
+            "hanzi": "难",
+            "pinyin": "nán",
+            "vi": "khó"
+          },
+          {
+            "hanzi": "谁",
+            "pinyin": "shéi",
+            "vi": "ai"
+          },
+          {
+            "hanzi": "推",
+            "pinyin": "tuī",
+            "vi": "đẩy"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t13-giao-tiep",
+    "stage": 2,
+    "topicId": 13,
+    "title": "Sức khỏe: đi khám, mua thuốc",
+    "type": "giao-tiep",
+    "xp": 35,
+    "coinReward": 45,
+    "storyContextVi": "Vì tuần đầu đi làm khá bận (Bài 12) lại dầm mưa nhẹ (Bài 10), sáng nay ở Hàng Châu Yubao hơi đau đầu và sốt — Linh đưa Yubao đi khám bác sĩ ngay để còn kịp dạo Tây Hồ!",
+    "bridgeFromPrevVi": "Biết chăm sóc sức khỏe khi ở nước ngoài cực kỳ quan trọng! Hôm nay học cách miêu tả chỗ đau, mua thuốc và nhắc nhau uống nước ấm.",
+    "bridgeToNextVi": "Nghỉ ngơi khỏe lại rồi, sang Bài 14 Yubao quyết định tìm thuê một căn phòng mới rộng rãi, có điều hòa ấm áp ở Tô Châu!",
+    "recapWordIds": [
+      "w2-c013",
+      "w2-c006",
+      "w-110"
+    ],
+    "grammarSpotlight": {
+      "title": "Nói bị đau chỗ nào: 「头疼 / 发烧」",
+      "formula": "头疼 = đau đầu  |  感冒 · 发烧 · 累",
+      "explainVi": "头疼 (tóu téng = đau đầu) là mẫu câu nói chỗ đau: tên bộ phận cơ thể đứng trước. Uống thuốc trong tiếng Trung dùng động từ 吃 (ăn): 吃药! Khi bị cảm, việc quan trọng nhất là nghỉ ngơi: 吃药，好好休息!",
+      "vsVietnameseVi": "Đặc biệt chú ý: 'uống thuốc' trong tiếng Trung dùng động từ 吃 (ăn) → 「吃药」(chī yào)!",
+      "commonMistakeVi": "Nói 喝药 là SAI cho thuốc viên — luôn nhớ 「吃药」(uống thuốc); mệt thì nói 我累了, đừng quên 了 ở cuối câu!",
+      "examples": [
+        {
+          "hanzi": "我头疼，我发烧。",
+          "pinyin": "wǒ tóu téng, wǒ fā shāo.",
+          "vi": "Mình đau đầu, mình bị sốt.",
+          "audio": "audio/teacher-58e836fc9662.mp3"
+        },
+        {
+          "hanzi": "吃药，好好休息！",
+          "pinyin": "chī yào, hǎo hǎo xiū xi!",
+          "vi": "Uống thuốc và nghỉ ngơi thật tốt nhé!",
+          "audio": "audio/teacher-e758abe257f8.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Câu quan tâm số 1 của người Trung Quốc khi thấy bạn ốm luôn là 「多喝热水！」(Duō hē rè shuǐ! = Nhớ uống nhiều nước ấm nhé!). Và nhớ: tiếng Trung nói 「吃药」(ăn thuốc) chứ KHÔNG nói 喝药 cho thuốc viên!",
+    "newWords": [
+      "w2-017",
+      "w2-c016",
+      "w2-c017",
+      "w2-c018",
+      "w2-c019",
+      "w2-016",
+      "w2-026",
+      "w2-c020"
+    ],
+    "patterns": [
+      {
+        "id": "p-t13-1",
+        "frame": "我___，我去医院。",
+        "pinyin": "wǒ ___, wǒ qù yī yuàn.",
+        "meaningVi": "Mình ___, mình đi bệnh viện.",
+        "exampleHanzi": "我发烧，我去医院。",
+        "examplePinyin": "wǒ fā shāo, wǒ qù yī yuàn.",
+        "exampleVi": "Mình bị sốt, mình đi bệnh viện.",
+        "slots": {
+          "promptVi": "Điền triệu chứng 'bị sốt':",
+          "choices": [
+            {
+              "hanzi": "发烧",
+              "pinyin": "fā shāo",
+              "vi": "bị sốt"
+            },
+            {
+              "hanzi": "休息",
+              "pinyin": "xiū xi",
+              "vi": "nghỉ ngơi"
+            },
+            {
+              "hanzi": "医院",
+              "pinyin": "yī yuàn",
+              "vi": "bệnh viện"
+            }
+          ],
+          "answerHanzi": "发烧"
+        },
+        "audio": "audio/teacher-c4ada1d9a2a0.mp3"
+      },
+      {
+        "id": "p-t13-2",
+        "frame": "感冒了要___药。",
+        "pinyin": "gǎn mào le yào ___ yào.",
+        "meaningVi": "Bị cảm thì phải ___ thuốc.",
+        "exampleHanzi": "感冒了要吃药。",
+        "examplePinyin": "gǎn mào le yào chī yào.",
+        "exampleVi": "Bị cảm thì phải uống thuốc.",
+        "slots": {
+          "promptVi": "Động từ ĐÚNG đi với 药 (thuốc viên):",
+          "choices": [
+            {
+              "hanzi": "吃",
+              "pinyin": "chī",
+              "vi": "ăn / uống (thuốc)"
+            },
+            {
+              "hanzi": "买",
+              "pinyin": "mǎi",
+              "vi": "mua"
+            },
+            {
+              "hanzi": "喝",
+              "pinyin": "hē",
+              "vi": "uống (nước)"
+            }
+          ],
+          "answerHanzi": "吃"
+        },
+        "audio": "audio/teacher-a80c52bfdf3a.mp3"
+      },
+      {
+        "id": "p-t13-3",
+        "frame": "吃药，好好___！",
+        "pinyin": "chī yào, hǎo hǎo ___!",
+        "meaningVi": "Uống thuốc và ___ thật tốt nhé!",
+        "exampleHanzi": "吃药，好好休息！",
+        "examplePinyin": "chī yào, hǎo hǎo xiū xi!",
+        "exampleVi": "Uống thuốc và nghỉ ngơi thật tốt nhé!",
+        "slots": {
+          "promptVi": "Điền động từ 'nghỉ ngơi':",
+          "choices": [
+            {
+              "hanzi": "休息",
+              "pinyin": "xiū xi",
+              "vi": "nghỉ ngơi"
+            },
+            {
+              "hanzi": "感冒",
+              "pinyin": "gǎn mào",
+              "vi": "bị cảm"
+            },
+            {
+              "hanzi": "头疼",
+              "pinyin": "tóu téng",
+              "vi": "đau đầu"
+            }
+          ],
+          "answerHanzi": "休息"
+        },
+        "audio": "audio/teacher-e758abe257f8.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Bác sĩ",
+        "voiceRole": "formal",
+        "hanzi": "你好！你身体好吗？",
+        "pinyin": "nǐ hǎo! nǐ shēn tǐ hǎo ma?",
+        "vi": "Chào cháu! Cháu thấy trong người thế nào?",
+        "mode": "npc",
+        "audio": "audio/formal-0d0b838c9c86.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我头疼，我发烧。",
+        "pinyin": "wǒ tóu téng, wǒ fā shāo.",
+        "vi": "Cháu bị đau đầu và bị sốt ạ.",
+        "mode": "choice",
+        "goalLabel": "Kể triệu chứng",
+        "choices": [
+          {
+            "hanzi": "我头疼，我发烧。",
+            "pinyin": "wǒ tóu téng, wǒ fā shāo.",
+            "vi": "Cháu bị đau đầu và bị sốt ạ.",
+            "correct": true
+          },
+          {
+            "hanzi": "我要喝咖啡。",
+            "pinyin": "wǒ yào hē kā fēi.",
+            "vi": "Cháu muốn uống cà phê.",
+            "correct": false
+          },
+          {
+            "hanzi": "今天天气很凉快。",
+            "pinyin": "jīn tiān tiān qì hěn liáng kuai.",
+            "vi": "Hôm nay thời tiết rất mát.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-850d10e01610.mp3"
+      },
+      {
+        "speaker": "Bác sĩ",
+        "voiceRole": "formal",
+        "hanzi": "你感冒了。吃药，好好休息！",
+        "pinyin": "nǐ gǎn mào le. chī yào, hǎo hǎo xiū xi!",
+        "vi": "Cháu bị cảm rồi. Uống thuốc và nghỉ ngơi thật tốt nhé!",
+        "mode": "npc",
+        "audio": "audio/formal-6ecc8984ad5e.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "谢谢！我休息，好吗？",
+        "pinyin": "xiè xie! wǒ xiū xi, hǎo ma?",
+        "vi": "Cháu cảm ơn! Cháu nghỉ ngơi nhé, được không ạ?",
+        "mode": "tiles",
+        "goalLabel": "Hỏi lời khuyên",
+        "tilePrompt": [
+          "谢谢",
+          "我休息",
+          "好吗"
+        ],
+        "audio": "audio/male-30a84033d223.mp3"
+      },
+      {
+        "speaker": "Bác sĩ",
+        "voiceRole": "formal",
+        "hanzi": "好，吃药，好好休息！",
+        "pinyin": "hǎo, chī yào, hǎo hǎo xiū xi!",
+        "vi": "Được rồi, uống thuốc và nghỉ ngơi thật tốt nhé!",
+        "mode": "npc",
+        "audio": "audio/formal-28c1fea6be48.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "好，谢谢！",
+        "pinyin": "hǎo, xiè xie!",
+        "vi": "Vâng, cháu cảm ơn ạ!",
+        "mode": "choice",
+        "goalLabel": "Ghi nhớ dặn dò",
+        "audio": "audio/male-f9e57ed3cb44.mp3",
+        "choices": [
+          {
+            "hanzi": "好，谢谢！",
+            "pinyin": "hǎo, xiè xie!",
+            "vi": "Vâng, cháu cảm ơn ạ!",
+            "correct": true
+          },
+          {
+            "hanzi": "我不休息。",
+            "pinyin": "wǒ bù xiū xi.",
+            "vi": "Cháu không nghỉ ngơi.",
+            "correct": false
+          },
+          {
+            "hanzi": "现在十点。",
+            "pinyin": "xiàn zài shí diǎn.",
+            "vi": "Bây giờ là 10 giờ.",
+            "correct": false
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-t13-1",
+        "kind": "meaning-choice",
+        "promptVi": "「吃药，好好休息！」 có nghĩa là gì?",
+        "hanziPrompt": "吃药，好好休息！",
+        "pinyinPrompt": "chī yào, hǎo hǎo xiū xi!",
+        "options": [
+          {
+            "label": "Uống thuốc, nghỉ ngơi thật tốt nhé!",
+            "value": "Uống thuốc, nghỉ ngơi thật tốt nhé!"
+          },
+          {
+            "label": "Hôm nay công việc rất bận.",
+            "value": "Hôm nay công việc rất bận."
+          },
+          {
+            "label": "Bệnh viện ở bên trái.",
+            "value": "Bệnh viện ở bên trái."
+          },
+          {
+            "label": "Mình muốn mua hai viên thuốc.",
+            "value": "Mình muốn mua hai viên thuốc."
+          }
+        ],
+        "answer": "Uống thuốc, nghỉ ngơi thật tốt nhé!"
+      },
+      {
+        "id": "ex-t13-2",
+        "kind": "hanzi-choice",
+        "promptVi": "Nghe và chọn chữ Hán có nghĩa 'bệnh viện'",
+        "audioText": "医院",
+        "options": [
+          {
+            "label": "医院",
+            "value": "医院"
+          },
+          {
+            "label": "感冒",
+            "value": "感冒"
+          },
+          {
+            "label": "休息",
+            "value": "休息"
+          },
+          {
+            "label": "身体",
+            "value": "身体"
+          }
+        ],
+        "answer": "医院",
+        "audio": "audio/teacher-2753c83390e4.mp3"
+      },
+      {
+        "id": "ex-t13-3",
+        "kind": "match-pairs",
+        "promptVi": "Ghép 4 cặp từ sức khỏe:",
+        "pairs": [
+          {
+            "hanzi": "感冒",
+            "pinyin": "gǎn mào",
+            "vi": "Bị cảm"
+          },
+          {
+            "hanzi": "头疼",
+            "pinyin": "tóu téng",
+            "vi": "Đau đầu"
+          },
+          {
+            "hanzi": "发烧",
+            "pinyin": "fā shāo",
+            "vi": "Bị sốt"
+          },
+          {
+            "hanzi": "累",
+            "pinyin": "lèi",
+            "vi": "Mệt mỏi"
+          }
+        ],
+        "answer": "matched"
+      },
+      {
+        "id": "ex-t13-4",
+        "kind": "fill-blank",
+        "promptVi": "Điền động từ đúng: 「感冒了要___药。」",
+        "hanziPrompt": "感冒了要___药。",
+        "pinyinPrompt": "gǎn mào le yào ___ yào.",
+        "options": [
+          {
+            "label": "吃",
+            "value": "吃"
+          },
+          {
+            "label": "喝",
+            "value": "喝"
+          },
+          {
+            "label": "买",
+            "value": "买"
+          },
+          {
+            "label": "去",
+            "value": "去"
+          }
+        ],
+        "answer": "吃",
+        "explainVi": "Uống thuốc viên dùng 吃药 (chī yào)!"
+      },
+      {
+        "id": "ex-t13-5",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép câu: 'Hôm nay mình rất mệt.'",
+        "tiles": [
+          "很累",
+          "今天",
+          "我"
+        ],
+        "answer": "我今天很累",
+        "pinyinPrompt": "wǒ jīn tiān hěn lèi"
+      },
+      {
+        "id": "ex-t13-6",
+        "kind": "meaning-choice",
+        "promptVi": "Vì sao từ 休息 (nghỉ ngơi) dễ nhớ?",
+        "hanziPrompt": "休息",
+        "pinyinPrompt": "xiū xi",
+        "options": [
+          {
+            "label": "Hình người tựa vào thân cây để nghỉ mát",
+            "value": "Hình người tựa vào thân cây để nghỉ mát"
+          },
+          {
+            "label": "Có nét lửa vì đang bị sốt",
+            "value": "Có nét lửa vì đang bị sốt"
+          },
+          {
+            "label": "Có nét cỏ vì thuốc làm từ thảo dược",
+            "value": "Có nét cỏ vì thuốc làm từ thảo dược"
+          },
+          {
+            "label": "Có hình cái miệng đang nói chuyện",
+            "value": "Có hình cái miệng đang nói chuyện"
+          }
+        ],
+        "answer": "Hình người tựa vào thân cây để nghỉ mát"
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "你好吗？你累吗？",
+        "npcPinyin": "nǐ hǎo ma? nǐ lèi ma?",
+        "npcVi": "Bạn khỏe không? Bạn có mệt không?",
+        "promptVi": "Nói mình bị cảm và đau đầu:",
+        "options": [
+          {
+            "hanzi": "我感冒了，我头疼。",
+            "pinyin": "wǒ gǎn mào le, wǒ tóu téng.",
+            "vi": "Mình bị cảm rồi, mình đau đầu.",
+            "correct": true
+          },
+          {
+            "hanzi": "我今天很高兴。",
+            "pinyin": "wǒ jīn tiān hěn gāo xìng.",
+            "vi": "Hôm nay mình rất vui.",
+            "correct": false
+          },
+          {
+            "hanzi": "我去买东西。",
+            "pinyin": "wǒ qù mǎi dōng xi.",
+            "vi": "Mình đi mua đồ.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我感冒了，我头疼。",
+        "npcAudio": "audio/female-5f0f0cf26c47.mp3",
+        "replyAudio": "audio/male-5b142dd18f37.mp3"
+      },
+      {
+        "npcHanzi": "你去医院了吗？",
+        "npcPinyin": "nǐ qù yī yuàn le ma?",
+        "npcVi": "Bạn đi bệnh viện chưa?",
+        "promptVi": "Nói đã đi và mua thuốc cảm rồi:",
+        "options": [
+          {
+            "hanzi": "去了，我买了感冒药。",
+            "pinyin": "qù le, wǒ mǎi le gǎn mào yào.",
+            "vi": "Đi rồi, mình mua thuốc cảm rồi.",
+            "correct": true
+          },
+          {
+            "hanzi": "我要两杯奶茶。",
+            "pinyin": "wǒ yào liǎng bēi nǎi chá.",
+            "vi": "Cho mình hai ly trà sữa.",
+            "correct": false
+          },
+          {
+            "hanzi": "明天有考试。",
+            "pinyin": "míng tiān yǒu kǎo shì.",
+            "vi": "Mai có bài thi.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "去了，我买了感冒药。",
+        "npcAudio": "audio/female-8fa9eb50aac4.mp3",
+        "replyAudio": "audio/male-9117f2d139b1.mp3"
+      },
+      {
+        "npcHanzi": "你吃药，好好休息！",
+        "npcPinyin": "nǐ chī yào, hǎo hǎo xiū xi!",
+        "npcVi": "Bạn uống thuốc và nghỉ ngơi thật tốt nhé!",
+        "promptVi": "Cảm ơn bạn đã quan tâm:",
+        "options": [
+          {
+            "hanzi": "谢谢你，我好好休息！",
+            "pinyin": "xiè xie nǐ, wǒ hǎo hǎo xiū xi!",
+            "vi": "Cảm ơn bạn, mình sẽ nghỉ ngơi thật tốt!",
+            "correct": true
+          },
+          {
+            "hanzi": "太贵了！",
+            "pinyin": "tài guì le!",
+            "vi": "Đắt quá!",
+            "correct": false
+          },
+          {
+            "hanzi": "去车站怎么走？",
+            "pinyin": "qù chē zhàn zěn me zǒu?",
+            "vi": "Đi ra nhà ga đi thế nào?",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "谢谢你，我好好休息！",
+        "npcAudio": "audio/female-7ab99eda085c.mp3",
+        "replyAudio": "audio/male-97579b9874dd.mp3"
+      }
+    ]
+  },
+  {
+    "id": "t13-doc",
+    "stage": 2,
+    "topicId": 13,
+    "title": "Đọc: 身体不舒服",
+    "type": "doc",
+    "xp": 30,
+    "coinReward": 35,
+    "newWords": [],
+    "readingId": "r-t13"
+  },
+  {
+    "id": "t13-nghe",
+    "stage": 2,
+    "topicId": 13,
+    "title": "Nghe: Sức khỏe: đi khám, mua thuốc",
+    "type": "nghe",
+    "xp": 30,
+    "coinReward": 35,
+    "newWords": [
+      "w2-017",
+      "w2-c016",
+      "w2-c017",
+      "w2-c018",
+      "w2-c019",
+      "w2-016",
+      "w2-026",
+      "w2-c020"
+    ],
+    "listeningTracks": [
+      {
+        "id": "tr-13-1",
+        "speaker": "Bác sĩ",
+        "hanzi": "你好，请问哪里不舒服？",
+        "pinyin": "nǐ hǎo, qǐng wèn nǎ lǐ bù shū fu?",
+        "vi": "Chào cháu, cháu thấy khó chịu ở đâu?",
+        "voiceRole": "formal",
+        "audio": "audio/formal-2d982d8235ef.mp3",
+        "audioSlow": "audio/slow-77dd2fa61242.mp3"
+      },
+      {
+        "id": "tr-13-2",
+        "speaker": "Yubao",
+        "hanzi": "医生，我头疼，也有点儿发烧。",
+        "pinyin": "yī shēng, wǒ tóu téng, yě yǒu diǎnr fā shāo.",
+        "vi": "Thưa bác sĩ, cháu bị đau đầu và cũng hơi sốt ạ.",
+        "voiceRole": "male",
+        "audio": "audio/male-daf0114b6a55.mp3",
+        "audioSlow": "audio/slow-3f9d311c4522.mp3"
+      },
+      {
+        "id": "tr-13-3",
+        "speaker": "Bác sĩ",
+        "hanzi": "你是感冒了。我给你开点感冒药。",
+        "pinyin": "nǐ shì gǎn mào le. wǒ gěi nǐ kāi diǎn gǎn mào yào.",
+        "vi": "Cháu bị cảm rồi. Bác kê cho cháu ít thuốc cảm nhé.",
+        "voiceRole": "formal",
+        "audio": "audio/formal-78c63be0a5a2.mp3",
+        "audioSlow": "audio/slow-059fe2092699.mp3"
+      },
+      {
+        "id": "tr-13-4",
+        "speaker": "Yubao",
+        "hanzi": "谢谢医生！我要多休息吗？",
+        "pinyin": "xiè xie yī shēng! wǒ yào duō xiū xi ma?",
+        "vi": "Cháu cảm ơn bác sĩ! Cháu có cần nghỉ nhiều không ạ?",
+        "voiceRole": "male",
+        "audio": "audio/male-f7cff819c876.mp3",
+        "audioSlow": "audio/slow-80da9267503c.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ng13-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe từ vựng sau và chọn nghĩa tiếng Việt đúng:",
+        "audioText": "身体",
+        "options": [
+          {
+            "label": "Cơ thể, sức khỏe",
+            "value": "Cơ thể, sức khỏe"
+          },
+          {
+            "label": "Bị cảm cúm",
+            "value": "Bị cảm cúm"
+          },
+          {
+            "label": "Đau đầu",
+            "value": "Đau đầu"
+          },
+          {
+            "label": "Bị sốt",
+            "value": "Bị sốt"
+          }
+        ],
+        "answer": "Cơ thể, sức khỏe",
+        "explainVi": "身体 (shēn tǐ) = cơ thể, sức khỏe.",
+        "audio": "audio/teacher-9d6109412deb.mp3",
+        "audioSlow": "audio/slow-73c743a53c18.mp3"
+      },
+      {
+        "id": "ng13-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe âm thanh và chọn đúng chữ Hán:",
+        "audioText": "头疼",
+        "options": [
+          {
+            "label": "感冒",
+            "value": "感冒"
+          },
+          {
+            "label": "头疼",
+            "value": "头疼"
+          },
+          {
+            "label": "发烧",
+            "value": "发烧"
+          },
+          {
+            "label": "医院",
+            "value": "医院"
+          }
+        ],
+        "answer": "头疼",
+        "explainVi": "头疼 (tóu téng) = đau đầu.",
+        "audio": "audio/teacher-6830e2f3ce3c.mp3",
+        "audioSlow": "audio/slow-3ef274fdf8ce.mp3"
+      },
+      {
+        "id": "ng13-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu hoàn chỉnh và chạm thẻ theo đúng thứ tự:",
+        "audioText": "我今天有点儿累",
+        "tiles": [
+          "有点儿累",
+          "今天",
+          "我"
+        ],
+        "answer": "我今天有点儿累",
+        "explainVi": "Câu đúng: 我今天有点儿累.",
+        "audio": "audio/teacher-a8864d642bab.mp3",
+        "audioSlow": "audio/slow-fbc4c6fbc9d6.mp3"
+      },
+      {
+        "id": "ng13-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu: 「我有点儿___，想去医院。」",
+        "audioText": "我有点儿发烧，想去医院。",
+        "options": [
+          {
+            "label": "发烧",
+            "value": "发烧"
+          },
+          {
+            "label": "休息",
+            "value": "休息"
+          },
+          {
+            "label": "医院",
+            "value": "医院"
+          },
+          {
+            "label": "身体",
+            "value": "身体"
+          }
+        ],
+        "answer": "发烧",
+        "explainVi": "Câu đầy đủ: 我有点儿发烧，想去医院。 (Mình hơi đau đầu, muốn đi bệnh viện.).",
+        "audio": "audio/teacher-c5b2382a8ec1.mp3",
+        "audioSlow": "audio/slow-2b365361b31a.mp3"
+      },
+      {
+        "id": "ng13-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại trong bài và chọn ý nghĩa chính xác:",
+        "audioText": "医生，我头疼，也有点儿发烧。",
+        "options": [
+          {
+            "label": "Thưa bác sĩ, cháu bị đau đầu và cũng hơi sốt ạ.",
+            "value": "Thưa bác sĩ, cháu bị đau đầu và cũng hơi sốt ạ."
+          },
+          {
+            "label": "Hôm nay mình thấy hơi đau đầu.",
+            "value": "Hôm nay mình thấy hơi đau đầu."
+          },
+          {
+            "label": "Tiểu Linh đi cùng Yubao tới bệnh viện khám bệnh.",
+            "value": "Tiểu Linh đi cùng Yubao tới bệnh viện khám bệnh."
+          }
+        ],
+        "answer": "Thưa bác sĩ, cháu bị đau đầu và cũng hơi sốt ạ.",
+        "explainVi": "医生，我头疼，也有点儿发烧。 (yī shēng, wǒ tóu téng, yě yǒu diǎnr fā shāo.)",
+        "audio": "audio/teacher-ea62e0f8606d.mp3",
+        "audioSlow": "audio/slow-3f9d311c4522.mp3"
+      },
+      {
+        "id": "ng13-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả nhanh: gõ pinyin không dấu (hoặc bấm thẻ chữ) theo âm thanh:",
+        "audioText": "身体，感冒",
+        "tiles": [
+          "身体",
+          "感冒"
+        ],
+        "answer": "shentiganmao",
+        "explainVi": "身体，感冒 (shēn tǐ, gǎn mào)",
+        "audio": "audio/teacher-d3492947bc2d.mp3",
+        "audioSlow": "audio/slow-e304594be4d1.mp3"
+      }
+    ]
+  },
+  {
+    "id": "t13-viet",
+    "stage": 2,
+    "topicId": 13,
+    "title": "Viết: Sức khỏe: đi khám, mua thuốc",
+    "type": "viet",
+    "xp": 30,
+    "coinReward": 35,
+    "newWords": [
+      "w2-017",
+      "w2-c016",
+      "w2-c017",
+      "w2-c018",
+      "w2-c019",
+      "w2-016",
+      "w2-026",
+      "w2-c020"
+    ],
+    "writingChars": [
+      {
+        "char": "身",
+        "pinyin": "shēn",
+        "meaningVi": "thân thể",
+        "radical": "身",
+        "radicalNoteVi": "Hình dáng thân người đứng thẳng.",
+        "lookalikes": [
+          {
+            "hanzi": "身",
+            "pinyin": "shēn",
+            "vi": "thân"
+          },
+          {
+            "hanzi": "自",
+            "pinyin": "zì",
+            "vi": "tự"
+          },
+          {
+            "hanzi": "目",
+            "pinyin": "mù",
+            "vi": "mắt"
+          },
+          {
+            "hanzi": "谢",
+            "pinyin": "xiè",
+            "vi": "cảm ơn"
+          }
+        ]
+      },
+      {
+        "char": "体",
+        "pinyin": "tǐ",
+        "meaningVi": "cơ thể",
+        "radical": "亻",
+        "radicalNoteVi": "Người (亻) + gốc rễ (本) — cơ thể là gốc của sức khỏe.",
+        "lookalikes": [
+          {
+            "hanzi": "体",
+            "pinyin": "tǐ",
+            "vi": "cơ thể"
+          },
+          {
+            "hanzi": "休",
+            "pinyin": "xiū",
+            "vi": "nghỉ"
+          },
+          {
+            "hanzi": "本",
+            "pinyin": "běn",
+            "vi": "gốc/quyển"
+          },
+          {
+            "hanzi": "你",
+            "pinyin": "nǐ",
+            "vi": "bạn"
+          }
+        ]
+      },
+      {
+        "char": "疼",
+        "pinyin": "téng",
+        "meaningVi": "đau nhức",
+        "radical": "疒",
+        "radicalNoteVi": "Bộ nạch (疒) chỉ bệnh tật bao ngoài chữ 冬.",
+        "lookalikes": [
+          {
+            "hanzi": "疼",
+            "pinyin": "téng",
+            "vi": "đau"
+          },
+          {
+            "hanzi": "病",
+            "pinyin": "bìng",
+            "vi": "bệnh"
+          },
+          {
+            "hanzi": "冬",
+            "pinyin": "dōng",
+            "vi": "đông"
+          },
+          {
+            "hanzi": "瘦",
+            "pinyin": "shòu",
+            "vi": "gầy"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t14-giao-tiep",
+    "stage": 2,
+    "topicId": 14,
+    "title": "Nhà ở: thuê nhà & hỏi tiện nghi",
+    "type": "giao-tiep",
+    "xp": 35,
+    "coinReward": 45,
+    "storyContextVi": "Khỏe hẳn sau trận cảm (Bài 13), Yubao quyết định thuê căn phòng mới sạch sẽ, có điều hòa, nhìn ra kênh đào và gần những khu vườn cổ thanh bình ở Tô Châu!",
+    "bridgeFromPrevVi": "Đã học cách nói vị trí trái/phải ở Bài 8 — hôm nay mở rộng thêm 「里面」(bên trong), 「外面」(bên ngoài) và hỏi tiện nghi khi đi thuê phòng!",
+    "bridgeToNextVi": "Thuê được phòng xinh rồi! Sang Bài 15 Yubao sẽ lắp Wi-Fi và chụp ảnh căn phòng mới gửi khoe bố mẹ & bạn bè!",
+    "recapWordIds": [
+      "w1-c004",
+      "w1-c005",
+      "w-120"
+    ],
+    "grammarSpotlight": {
+      "title": "Miêu tả không gian với 「[Nơi chốn] + 有 + [Đồ vật]」",
+      "formula": "房间里面有 + Đồ vật  |  这个房间在几楼？",
+      "explainVi": "Đặt vị trí (房间里面 = bên trong phòng, 外面 = bên ngoài) lên đầu câu, theo sau là 有 (có) để tả tiện nghi phòng ốc!",
+      "vsVietnameseVi": "Giống tiếng Việt: 'Trong phòng có điều hòa, có giường' = 房间里面有空调，有床.",
+      "commonMistakeVi": "Đừng nhầm 里面 (bên trong) với 外面 (bên ngoài): hỏi đồ trong phòng thì nói 「房间里面有床吗？」!",
+      "examples": [
+        {
+          "hanzi": "房间里面有床、空调。",
+          "pinyin": "fáng jiān lǐ miàn yǒu chuáng, kōng tiáo.",
+          "vi": "Trong phòng có giường và điều hòa.",
+          "audio": "audio/teacher-f22ac74c5f7d.mp3"
+        },
+        {
+          "hanzi": "这个房子在三楼。",
+          "pinyin": "zhè gè fáng zi zài sān lóu.",
+          "vi": "Căn nhà này ở tầng 3.",
+          "audio": "audio/teacher-26be546d7f9a.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Lưu ý tầng lầu ở Trung Quốc: 「一楼」 là tầng trệt (giống miền Bắc Việt Nam), 「三楼」 là tầng 3! Khi đi xem phòng, luôn hỏi xem tiền thuê có bao gồm Wi-Fi và điện nước chưa nhé.",
+    "newWords": [
+      "w2-c021",
+      "w2-c022",
+      "w2-019",
+      "w2-010",
+      "w2-022",
+      "w2-051",
+      "w2-013",
+      "w2-028"
+    ],
+    "patterns": [
+      {
+        "id": "p-t14-1",
+        "frame": "房间里面有___吗？",
+        "pinyin": "fáng jiān lǐ miàn yǒu ___ ma?",
+        "meaningVi": "Bên trong phòng có ___ không?",
+        "exampleHanzi": "房间里面有空调吗？",
+        "examplePinyin": "fáng jiān lǐ miàn yǒu kōng tiáo ma?",
+        "exampleVi": "Bên trong phòng có điều hòa không?",
+        "slots": {
+          "promptVi": "Hỏi xem phòng có điều hòa không:",
+          "choices": [
+            {
+              "hanzi": "空调",
+              "pinyin": "kōng tiáo",
+              "vi": "điều hòa"
+            },
+            {
+              "hanzi": "外面",
+              "pinyin": "wài miàn",
+              "vi": "bên ngoài"
+            },
+            {
+              "hanzi": "楼",
+              "pinyin": "lóu",
+              "vi": "tầng lầu"
+            }
+          ],
+          "answerHanzi": "空调"
+        },
+        "audio": "audio/teacher-c5dc8c4c6d53.mp3"
+      },
+      {
+        "id": "p-t14-2",
+        "frame": "这个房间在几___？",
+        "pinyin": "zhè gè fáng jiān zài jǐ ___?",
+        "meaningVi": "Căn phòng này ở tầng mấy?",
+        "exampleHanzi": "这个房间在几楼？",
+        "examplePinyin": "zhè gè fáng jiān zài jǐ lóu?",
+        "exampleVi": "Căn phòng này ở tầng mấy?",
+        "slots": {
+          "promptVi": "Điền từ chỉ tầng lầu:",
+          "choices": [
+            {
+              "hanzi": "楼",
+              "pinyin": "lóu",
+              "vi": "tầng"
+            },
+            {
+              "hanzi": "床",
+              "pinyin": "chuáng",
+              "vi": "giường"
+            },
+            {
+              "hanzi": "门",
+              "pinyin": "mén",
+              "vi": "cửa"
+            }
+          ],
+          "answerHanzi": "楼"
+        },
+        "audio": "audio/teacher-fe8927aa69e1.mp3"
+      },
+      {
+        "id": "p-t14-3",
+        "frame": "这个房间在___楼。",
+        "pinyin": "zhè gè fáng jiān zài ___ lóu.",
+        "meaningVi": "Căn phòng này ở tầng ___.",
+        "exampleHanzi": "这个房间在三楼。",
+        "examplePinyin": "zhè gè fáng jiān zài sān lóu.",
+        "exampleVi": "Căn phòng này ở tầng 3.",
+        "slots": {
+          "promptVi": "Điền số tầng 'ba':",
+          "choices": [
+            {
+              "hanzi": "三",
+              "pinyin": "sān",
+              "vi": "ba"
+            },
+            {
+              "hanzi": "门",
+              "pinyin": "mén",
+              "vi": "cửa"
+            },
+            {
+              "hanzi": "床",
+              "pinyin": "chuáng",
+              "vi": "giường"
+            }
+          ],
+          "answerHanzi": "三"
+        },
+        "audio": "audio/teacher-31550da3e245.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Chủ nhà",
+        "voiceRole": "female",
+        "hanzi": "你好！房间在三楼，里面有床。",
+        "pinyin": "nǐ hǎo! fáng jiān zài sān lóu, lǐ miàn yǒu chuáng.",
+        "vi": "Xin chào! Phòng ở tầng 3, bên trong có giường.",
+        "mode": "npc",
+        "audio": "audio/female-92cc65343e22.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "这个房间很好！里面有空调吗？",
+        "pinyin": "zhè gè fáng jiān hěn hǎo! lǐ miàn yǒu kōng tiáo ma?",
+        "vi": "Căn phòng này rất tốt! Bên trong có điều hòa không ạ?",
+        "mode": "choice",
+        "goalLabel": "Hỏi tiện nghi phòng",
+        "choices": [
+          {
+            "hanzi": "这个房间很好！里面有空调吗？",
+            "pinyin": "zhè gè fáng jiān hěn hǎo! lǐ miàn yǒu kōng tiáo ma?",
+            "vi": "Căn phòng này rất tốt! Bên trong có điều hòa không ạ?",
+            "correct": true
+          },
+          {
+            "hanzi": "我头疼。",
+            "pinyin": "wǒ tóu téng.",
+            "vi": "Mình đau đầu.",
+            "correct": false
+          },
+          {
+            "hanzi": "今天几月几号？",
+            "pinyin": "jīn tiān jǐ yuè jǐ hào?",
+            "vi": "Hôm nay ngày mấy?",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-6037ef291ee9.mp3"
+      },
+      {
+        "speaker": "Chủ nhà",
+        "voiceRole": "female",
+        "hanzi": "有！房间里面有床，有空调。",
+        "pinyin": "yǒu! fáng jiān lǐ miàn yǒu chuáng, yǒu kōng tiáo.",
+        "vi": "Có! Trong phòng có giường, có điều hòa.",
+        "mode": "npc",
+        "audio": "audio/female-33fceb510711.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "外面有公园吗？",
+        "pinyin": "wài miàn yǒu gōng yuán ma?",
+        "vi": "Bên ngoài có công viên không ạ?",
+        "mode": "tiles",
+        "goalLabel": "Hỏi môi trường xung quanh",
+        "tilePrompt": [
+          "外面",
+          "有",
+          "公园",
+          "吗"
+        ],
+        "audio": "audio/male-75614131a278.mp3"
+      },
+      {
+        "speaker": "Chủ nhà",
+        "voiceRole": "female",
+        "hanzi": "有，外面有公园。",
+        "pinyin": "yǒu, wài miàn yǒu gōng yuán.",
+        "vi": "Có, bên ngoài có công viên.",
+        "mode": "npc",
+        "audio": "audio/female-6d7ab3d3a043.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "太好了，我要这个房间！",
+        "pinyin": "tài hǎo le, wǒ yào zhè gè fáng jiān!",
+        "vi": "Tuyệt quá, cháu lấy căn phòng này ạ!",
+        "mode": "choice",
+        "goalLabel": "Chốt lấy phòng",
+        "audio": "audio/male-30f2d146d56c.mp3",
+        "choices": [
+          {
+            "hanzi": "太好了，我要这个房间！",
+            "pinyin": "tài hǎo le, wǒ yào zhè gè fáng jiān!",
+            "vi": "Tuyệt quá, cháu lấy căn phòng này ạ!",
+            "correct": true
+          },
+          {
+            "hanzi": "我不喜欢这个房间。",
+            "pinyin": "wǒ bù xǐ huan zhè gè fáng jiān.",
+            "vi": "Cháu không thích căn phòng này.",
+            "correct": false
+          },
+          {
+            "hanzi": "房间在几楼？",
+            "pinyin": "fáng jiān zài jǐ lóu?",
+            "vi": "Phòng ở tầng mấy?",
+            "correct": false
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-t14-1",
+        "kind": "meaning-choice",
+        "promptVi": "「空调」 có nghĩa là gì?",
+        "hanziPrompt": "空调",
+        "pinyinPrompt": "kōng tiáo",
+        "options": [
+          {
+            "label": "Điều hòa, máy lạnh",
+            "value": "Điều hòa, máy lạnh"
+          },
+          {
+            "label": "Cái giường",
+            "value": "Cái giường"
+          },
+          {
+            "label": "Cánh cửa",
+            "value": "Cánh cửa"
+          },
+          {
+            "label": "Thang máy",
+            "value": "Thang máy"
+          }
+        ],
+        "answer": "Điều hòa, máy lạnh"
+      },
+      {
+        "id": "ex-t14-2",
+        "kind": "hanzi-choice",
+        "promptVi": "Nghe và chọn chữ Hán có nghĩa 'bên trong'",
+        "audioText": "里面",
+        "options": [
+          {
+            "label": "里面",
+            "value": "里面"
+          },
+          {
+            "label": "外面",
+            "value": "外面"
+          },
+          {
+            "label": "房间",
+            "value": "房间"
+          },
+          {
+            "label": "房子",
+            "value": "房子"
+          }
+        ],
+        "answer": "里面",
+        "audio": "audio/teacher-d5790c46986f.mp3"
+      },
+      {
+        "id": "ex-t14-3",
+        "kind": "match-pairs",
+        "promptVi": "Ghép 4 cặp từ nhà ở:",
+        "pairs": [
+          {
+            "hanzi": "房间",
+            "pinyin": "fáng jiān",
+            "vi": "Căn phòng"
+          },
+          {
+            "hanzi": "楼",
+            "pinyin": "lóu",
+            "vi": "Tầng lầu"
+          },
+          {
+            "hanzi": "床",
+            "pinyin": "chuáng",
+            "vi": "Cái giường"
+          },
+          {
+            "hanzi": "外面",
+            "pinyin": "wài miàn",
+            "vi": "Bên ngoài"
+          }
+        ],
+        "answer": "matched"
+      },
+      {
+        "id": "ex-t14-4",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ đúng: 「房间___有床。」",
+        "hanziPrompt": "房间___有床。",
+        "pinyinPrompt": "fáng jiān ___ yǒu chuáng.",
+        "options": [
+          {
+            "label": "里面",
+            "value": "里面"
+          },
+          {
+            "label": "外面",
+            "value": "外面"
+          },
+          {
+            "label": "空调",
+            "value": "空调"
+          },
+          {
+            "label": "多少",
+            "value": "多少"
+          }
+        ],
+        "answer": "里面"
+      },
+      {
+        "id": "ex-t14-5",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép câu: 'Phòng của Yubao ở tầng bốn.'",
+        "tiles": [
+          "四楼",
+          "在",
+          "房间",
+          "Yubao的"
+        ],
+        "answer": "Yubao的房间在四楼",
+        "pinyinPrompt": "Yubao de fáng jiān zài sì lóu"
+      },
+      {
+        "id": "ex-t14-6",
+        "kind": "meaning-choice",
+        "promptVi": "Câu 「外面有公园。」 nghĩa là gì?",
+        "hanziPrompt": "外面有公园。",
+        "pinyinPrompt": "wài miàn yǒu gōng yuán.",
+        "options": [
+          {
+            "label": "Bên ngoài có công viên.",
+            "value": "Bên ngoài có công viên."
+          },
+          {
+            "label": "Bên trong phòng có giường.",
+            "value": "Bên trong phòng có giường."
+          },
+          {
+            "label": "Tòa nhà này có 4 tầng.",
+            "value": "Tòa nhà này có 4 tầng."
+          },
+          {
+            "label": "Cửa phòng ở bên ngoài.",
+            "value": "Cửa phòng ở bên ngoài."
+          }
+        ],
+        "answer": "Bên ngoài có công viên."
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "你喜欢这个房子吗？",
+        "npcPinyin": "nǐ xǐ huan zhè gè fáng zi ma?",
+        "npcVi": "Bạn có thích căn nhà này không?",
+        "promptVi": "Nói mình thích phòng có điều hòa:",
+        "options": [
+          {
+            "hanzi": "我喜欢有空调的房间。",
+            "pinyin": "wǒ xǐ huan yǒu kōng tiáo de fáng jiān.",
+            "vi": "Mình thích phòng có điều hòa.",
+            "correct": true
+          },
+          {
+            "hanzi": "我要一杯少糖奶茶。",
+            "pinyin": "wǒ yào yì bēi shǎo táng nǎi chá.",
+            "vi": "Cho mình một ly trà sữa ít đường.",
+            "correct": false
+          },
+          {
+            "hanzi": "我不懂。",
+            "pinyin": "wǒ bù dǒng.",
+            "vi": "Mình không hiểu.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我喜欢有空调的房间。",
+        "npcAudio": "audio/female-ca8c57f61afb.mp3",
+        "replyAudio": "audio/male-ede1c3813052.mp3"
+      },
+      {
+        "npcHanzi": "这个房间在三楼。",
+        "npcPinyin": "zhè gè fáng jiān zài sān lóu.",
+        "npcVi": "Phòng này ở tầng 3.",
+        "promptVi": "Hỏi xem bên trong có giường không:",
+        "options": [
+          {
+            "hanzi": "请问，房间里面有床吗？",
+            "pinyin": "qǐng wèn, fáng jiān lǐ miàn yǒu chuáng ma?",
+            "vi": "Xin hỏi, bên trong phòng có giường không ạ?",
+            "correct": true
+          },
+          {
+            "hanzi": "你今年几岁？",
+            "pinyin": "nǐ jīn nián jǐ suì?",
+            "vi": "Năm nay bạn mấy tuổi?",
+            "correct": false
+          },
+          {
+            "hanzi": "今天天气很好！",
+            "pinyin": "jīn tiān tiān qì hěn hǎo!",
+            "vi": "Hôm nay thời tiết rất tốt!",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "请问，房间里面有床吗？",
+        "npcAudio": "audio/female-dfff2d9012cc.mp3",
+        "replyAudio": "audio/male-4123639a333a.mp3"
+      },
+      {
+        "npcHanzi": "有床，有空调！",
+        "npcPinyin": "yǒu chuáng, yǒu kōng tiáo!",
+        "npcVi": "Có giường, có điều hòa!",
+        "promptVi": "Vui mừng và cảm ơn chủ nhà:",
+        "options": [
+          {
+            "hanzi": "太好了，谢谢你！",
+            "pinyin": "tài hǎo le, xiè xie nǐ!",
+            "vi": "Tuyệt quá, cảm ơn bạn!",
+            "correct": true
+          },
+          {
+            "hanzi": "对不起，我感冒了。",
+            "pinyin": "duì bu qǐ, wǒ gǎn mào le.",
+            "vi": "Xin lỗi, cháu bị cảm rồi.",
+            "correct": false
+          },
+          {
+            "hanzi": "明天有考试。",
+            "pinyin": "míng tiān yǒu kǎo shì.",
+            "vi": "Mai có bài thi.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "太好了，谢谢你！",
+        "npcAudio": "audio/female-82654f8bf8a0.mp3",
+        "replyAudio": "audio/male-569021e99e24.mp3"
+      }
+    ]
+  },
+  {
+    "id": "t14-doc",
+    "stage": 2,
+    "topicId": 14,
+    "title": "Đọc: 看房间",
+    "type": "doc",
+    "xp": 30,
+    "coinReward": 35,
+    "newWords": [],
+    "readingId": "r-t14"
+  },
+  {
+    "id": "t14-nghe",
+    "stage": 2,
+    "topicId": 14,
+    "title": "Nghe: Nhà ở: thuê nhà & hỏi tiện nghi",
+    "type": "nghe",
+    "xp": 30,
+    "coinReward": 35,
+    "newWords": [
+      "w2-c021",
+      "w2-c022",
+      "w2-019",
+      "w2-010",
+      "w2-022",
+      "w2-051",
+      "w2-013",
+      "w2-028"
+    ],
+    "listeningTracks": [
+      {
+        "id": "tr-14-1",
+        "speaker": "Chủ nhà",
+        "hanzi": "你好！欢迎来看房子，请进里面看看！",
+        "pinyin": "nǐ hǎo! huān yíng lái kàn fáng zi, qǐng jìn lǐ miàn kàn kan!",
+        "vi": "Xin chào! Chào mừng đến xem nhà, mời vào trong xem thử!",
+        "voiceRole": "female",
+        "audio": "audio/female-990d9fbec360.mp3",
+        "audioSlow": "audio/slow-7b93e33cd4e5.mp3"
+      },
+      {
+        "id": "tr-14-2",
+        "speaker": "Yubao",
+        "hanzi": "这个房间很大！里面有空调和床吗？",
+        "pinyin": "zhè gè fáng jiān hěn dà! lǐ miàn yǒu kōng tiáo hé chuáng ma?",
+        "vi": "Căn phòng này rộng quá! Bên trong có điều hòa và giường không ạ?",
+        "voiceRole": "male",
+        "audio": "audio/male-ec9e470a77d5.mp3",
+        "audioSlow": "audio/slow-9cbc00dc120c.mp3"
+      },
+      {
+        "id": "tr-14-3",
+        "speaker": "Chủ nhà",
+        "hanzi": "都有！而且这栋楼离地铁站很近。",
+        "pinyin": "dōu yǒu! ér qiě zhè dòng lóu lí dì tiě zhàn hěn jìn.",
+        "vi": "Có đủ cả! Mà tòa nhà này gần ga tàu điện ngầm lắm.",
+        "voiceRole": "female",
+        "audio": "audio/female-3fded37e0bfd.mp3",
+        "audioSlow": "audio/slow-d6816479449c.mp3"
+      },
+      {
+        "id": "tr-14-4",
+        "speaker": "Yubao",
+        "hanzi": "楼外面安静吗？",
+        "pinyin": "lóu wài miàn ān jìng ma?",
+        "vi": "Bên ngoài tòa nhà có yên tĩnh không ạ?",
+        "voiceRole": "male",
+        "audio": "audio/male-c863a090f0c2.mp3",
+        "audioSlow": "audio/slow-5d702f0103f4.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ng14-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe từ vựng sau và chọn nghĩa tiếng Việt đúng:",
+        "audioText": "房子",
+        "options": [
+          {
+            "label": "Ngôi nhà, căn hộ",
+            "value": "Ngôi nhà, căn hộ"
+          },
+          {
+            "label": "Căn phòng",
+            "value": "Căn phòng"
+          },
+          {
+            "label": "Tầng, tòa nhà",
+            "value": "Tầng, tòa nhà"
+          },
+          {
+            "label": "Cánh cửa, cổng",
+            "value": "Cánh cửa, cổng"
+          }
+        ],
+        "answer": "Ngôi nhà, căn hộ",
+        "explainVi": "房子 (fáng zi) = ngôi nhà, căn hộ.",
+        "audio": "audio/teacher-e3ef281c725f.mp3",
+        "audioSlow": "audio/slow-2dfd0e1316ff.mp3"
+      },
+      {
+        "id": "ng14-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe âm thanh và chọn đúng chữ Hán:",
+        "audioText": "楼",
+        "options": [
+          {
+            "label": "房间",
+            "value": "房间"
+          },
+          {
+            "label": "楼",
+            "value": "楼"
+          },
+          {
+            "label": "门",
+            "value": "门"
+          },
+          {
+            "label": "床",
+            "value": "床"
+          }
+        ],
+        "answer": "楼",
+        "explainVi": "楼 (lóu) = tầng, tòa nhà.",
+        "audio": "audio/teacher-abd33db3482e.mp3",
+        "audioSlow": "audio/slow-5956a8452668.mp3"
+      },
+      {
+        "id": "ng14-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu hoàn chỉnh và chạm thẻ theo đúng thứ tự:",
+        "audioText": "Yubao的新房间在四楼",
+        "tiles": [
+          "四楼",
+          "在",
+          "新房间",
+          "Yubao的"
+        ],
+        "answer": "Yubao的新房间在四楼",
+        "explainVi": "Câu đúng: Yubao的新房间在四楼.",
+        "audio": "audio/teacher-ff939a6e43c9.mp3",
+        "audioSlow": "audio/slow-396204fd037e.mp3"
+      },
+      {
+        "id": "ng14-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu: 「房间里面有___吗？」",
+        "audioText": "房间里面有空调吗？",
+        "options": [
+          {
+            "label": "空调",
+            "value": "空调"
+          },
+          {
+            "label": "外面",
+            "value": "外面"
+          },
+          {
+            "label": "楼",
+            "value": "楼"
+          },
+          {
+            "label": "房子",
+            "value": "房子"
+          }
+        ],
+        "answer": "空调",
+        "explainVi": "Câu đầy đủ: 房间里面有空调吗？ (Bên trong phòng có điều hòa không?).",
+        "audio": "audio/teacher-c5dc8c4c6d53.mp3",
+        "audioSlow": "audio/slow-28e9c3b01f10.mp3"
+      },
+      {
+        "id": "ng14-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại trong bài và chọn ý nghĩa chính xác:",
+        "audioText": "这个房间很大！里面有空调和床吗？",
+        "options": [
+          {
+            "label": "Căn phòng này rộng quá! Bên trong có điều hòa và giường không ạ?",
+            "value": "Căn phòng này rộng quá! Bên trong có điều hòa và giường không ạ?"
+          },
+          {
+            "label": "Phòng mới của Yubao ở tầng 4.",
+            "value": "Phòng mới của Yubao ở tầng 4."
+          },
+          {
+            "label": "Trong phòng có một chiếc giường lớn.",
+            "value": "Trong phòng có một chiếc giường lớn."
+          }
+        ],
+        "answer": "Căn phòng này rộng quá! Bên trong có điều hòa và giường không ạ?",
+        "explainVi": "这个房间很大！里面有空调和床吗？ (zhè gè fáng jiān hěn dà! lǐ miàn yǒu kōng tiáo hé chuáng ma?)",
+        "audio": "audio/teacher-5c831c565984.mp3",
+        "audioSlow": "audio/slow-9cbc00dc120c.mp3"
+      },
+      {
+        "id": "ng14-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả nhanh: gõ pinyin không dấu (hoặc bấm thẻ chữ) theo âm thanh:",
+        "audioText": "房子，房间",
+        "tiles": [
+          "房子",
+          "房间"
+        ],
+        "answer": "fangzifangjian",
+        "explainVi": "房子，房间 (fáng zi, fáng jiān)",
+        "audio": "audio/teacher-1f79aa35649c.mp3",
+        "audioSlow": "audio/slow-5740b66b7c9a.mp3"
+      }
+    ]
+  },
+  {
+    "id": "t14-viet",
+    "stage": 2,
+    "topicId": 14,
+    "title": "Viết: Nhà ở: thuê nhà & hỏi tiện nghi",
+    "type": "viet",
+    "xp": 30,
+    "coinReward": 35,
+    "newWords": [
+      "w2-c021",
+      "w2-c022",
+      "w2-019",
+      "w2-010",
+      "w2-022",
+      "w2-051",
+      "w2-013",
+      "w2-028"
+    ],
+    "writingChars": [
+      {
+        "char": "楼",
+        "pinyin": "lóu",
+        "meaningVi": "tầng, tòa nhà",
+        "radical": "木",
+        "radicalNoteVi": "Bộ mộc (木) bên trái — nhà lầu xưa dựng bằng gỗ.",
+        "lookalikes": [
+          {
+            "hanzi": "楼",
+            "pinyin": "lóu",
+            "vi": "lầu/tầng"
+          },
+          {
+            "hanzi": "数",
+            "pinyin": "shù",
+            "vi": "số"
+          },
+          {
+            "hanzi": "杯",
+            "pinyin": "bēi",
+            "vi": "cốc"
+          },
+          {
+            "hanzi": "椅",
+            "pinyin": "yǐ",
+            "vi": "ghế"
+          }
+        ]
+      },
+      {
+        "char": "门",
+        "pinyin": "mén",
+        "meaningVi": "cánh cửa",
+        "radical": "门",
+        "radicalNoteVi": "Hình khung cửa lớn, làm bộ thủ cho 问 (hỏi), 间 (gian phòng).",
+        "lookalikes": [
+          {
+            "hanzi": "门",
+            "pinyin": "mén",
+            "vi": "cửa"
+          },
+          {
+            "hanzi": "问",
+            "pinyin": "wèn",
+            "vi": "hỏi"
+          },
+          {
+            "hanzi": "间",
+            "pinyin": "jiān",
+            "vi": "khoảng"
+          },
+          {
+            "hanzi": "们",
+            "pinyin": "men",
+            "vi": "các"
+          }
+        ]
+      },
+      {
+        "char": "床",
+        "pinyin": "chuáng",
+        "meaningVi": "cái giường",
+        "radical": "广",
+        "radicalNoteVi": "Gỗ (木) đặt dưới mái nhà (广) tạo thành chiếc giường.",
+        "lookalikes": [
+          {
+            "hanzi": "床",
+            "pinyin": "chuáng",
+            "vi": "giường"
+          },
+          {
+            "hanzi": "店",
+            "pinyin": "diàn",
+            "vi": "cửa hàng"
+          },
+          {
+            "hanzi": "座",
+            "pinyin": "zuò",
+            "vi": "chỗ ngồi"
+          },
+          {
+            "hanzi": "庆",
+            "pinyin": "qìng",
+            "vi": "mừng"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t15-giao-tiep",
+    "stage": 2,
+    "topicId": 15,
+    "title": "Điện thoại, mạng xã hội & internet",
+    "type": "giao-tiep",
+    "xp": 35,
+    "coinReward": 45,
+    "storyContextVi": "Dọn vào căn phòng mới ở Thượng Hải (Bài 14), Yubao kết nối Wi-Fi siêu nhanh, ngắm tháp Đông Phương Minh Châu ngoài cửa sổ để chụp ảnh phòng gửi cho bố mẹ và nhắn tin khoe Linh!",
+    "bridgeFromPrevVi": "Đã dọn vào phòng mới (Bài 14) — nay học cách dùng điện thoại, gửi tin nhắn, chia sẻ ảnh và hỏi mật khẩu Wi-Fi cực tiện!",
+    "bridgeToNextVi": "Có Wi-Fi nhanh rồi, sang Bài 16 Yubao mở app mua sắm online đặt đồ trang trí phòng và nhận gói hàng từ anh shipper!",
+    "recapWordIds": [
+      "w2-c022",
+      "w-139",
+      "w-064"
+    ],
+    "grammarSpotlight": {
+      "title": "Dùng điện thoại với 「用」 & gửi tin với 「发」",
+      "formula": "我用手机 + 上网 / 发照片  |  发 + 短信 / 照片",
+      "explainVi": "用 (yòng = dùng) đặt trước công cụ rồi mới tới hành động: 我用手机上网. 发 (fā = gửi) đi với thứ được gửi: 发短信 (nhắn tin), 发照片 (gửi ảnh).",
+      "vsVietnameseVi": "Giống tiếng Việt: 'Mình dùng điện thoại lên mạng' = 我用手机上网 — công cụ đứng ngay sau 用.",
+      "commonMistakeVi": "Đừng nhầm 发短信 (gửi tin nhắn) với 告诉 (nói cho biết): muốn ai biết một tin thì nói 「请告诉我」!",
+      "examples": [
+        {
+          "hanzi": "我用手机发照片。",
+          "pinyin": "wǒ yòng shǒu jī fā zhào piàn.",
+          "vi": "Mình dùng điện thoại gửi ảnh.",
+          "audio": "audio/teacher-a351b8b55d33.mp3"
+        },
+        {
+          "hanzi": "上网很快！",
+          "pinyin": "shàng wǎng hěn kuài!",
+          "vi": "Lên mạng nhanh lắm!",
+          "audio": "audio/teacher-c81a61dff321.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Ở Trung Quốc, WeChat (微信 - Wēixìn) là ứng dụng tất cả trong một: nhắn tin, gọi video, gửi ảnh và thanh toán! Câu làm quen phổ biến nhất là 「加个微信吧！」(Kết bạn WeChat nhé!).",
+    "newWords": [
+      "w2-c023",
+      "w2-037",
+      "w2-042",
+      "w2-041",
+      "w2-c024",
+      "w2-004",
+      "w2-040",
+      "w2-001"
+    ],
+    "patterns": [
+      {
+        "id": "p-t15-1",
+        "frame": "我用手机___。",
+        "pinyin": "wǒ yòng shǒu jī ___.",
+        "meaningVi": "Mình dùng điện thoại ___.",
+        "exampleHanzi": "我用手机上网。",
+        "examplePinyin": "wǒ yòng shǒu jī shàng wǎng.",
+        "exampleVi": "Mình dùng điện thoại lên mạng.",
+        "slots": {
+          "promptVi": "Điền hành động 'lên mạng':",
+          "choices": [
+            {
+              "hanzi": "上网",
+              "pinyin": "shàng wǎng",
+              "vi": "lên mạng"
+            },
+            {
+              "hanzi": "照片",
+              "pinyin": "zhào piàn",
+              "vi": "bức ảnh"
+            },
+            {
+              "hanzi": "快",
+              "pinyin": "kuài",
+              "vi": "nhanh"
+            }
+          ],
+          "answerHanzi": "上网"
+        },
+        "audio": "audio/teacher-fab7b99d357e.mp3"
+      },
+      {
+        "id": "p-t15-2",
+        "frame": "我用手机___照片。",
+        "pinyin": "wǒ yòng shǒu jī ___ zhào piàn.",
+        "meaningVi": "Mình dùng điện thoại ___ ảnh.",
+        "exampleHanzi": "我用手机发照片。",
+        "examplePinyin": "wǒ yòng shǒu jī fā zhào piàn.",
+        "exampleVi": "Mình dùng điện thoại gửi ảnh.",
+        "slots": {
+          "promptVi": "Chọn động từ 'gửi':",
+          "choices": [
+            {
+              "hanzi": "发",
+              "pinyin": "fā",
+              "vi": "gửi"
+            },
+            {
+              "hanzi": "吃",
+              "pinyin": "chī",
+              "vi": "ăn"
+            },
+            {
+              "hanzi": "走",
+              "pinyin": "zǒu",
+              "vi": "đi bộ"
+            }
+          ],
+          "answerHanzi": "发"
+        },
+        "audio": "audio/teacher-a351b8b55d33.mp3"
+      },
+      {
+        "id": "p-t15-3",
+        "frame": "请___我。",
+        "pinyin": "qǐng ___ wǒ.",
+        "meaningVi": "Làm ơn ___ cho mình.",
+        "exampleHanzi": "请告诉我。",
+        "examplePinyin": "qǐng gào su wǒ.",
+        "exampleVi": "Làm ơn nói cho mình biết.",
+        "slots": {
+          "promptVi": "Điền động từ 'nói cho biết':",
+          "choices": [
+            {
+              "hanzi": "告诉",
+              "pinyin": "gào su",
+              "vi": "nói cho biết"
+            },
+            {
+              "hanzi": "上网",
+              "pinyin": "shàng wǎng",
+              "vi": "lên mạng"
+            },
+            {
+              "hanzi": "短信",
+              "pinyin": "duǎn xìn",
+              "vi": "tin nhắn"
+            }
+          ],
+          "answerHanzi": "告诉"
+        },
+        "audio": "audio/teacher-999b9c018838.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "Yubao，你的房间好吗？",
+        "pinyin": "Yubao, nǐ de fáng jiān hǎo ma?",
+        "vi": "Yubao ơi, phòng của bạn tốt không?",
+        "mode": "npc",
+        "audio": "audio/female-0c72a7ccdcdf.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "很好！我用手机发照片！",
+        "pinyin": "hěn hǎo! wǒ yòng shǒu jī fā zhào piàn!",
+        "vi": "Rất tốt! Mình dùng điện thoại gửi ảnh nhé!",
+        "mode": "choice",
+        "goalLabel": "Gửi ảnh khoe phòng",
+        "choices": [
+          {
+            "hanzi": "很好！我用手机发照片！",
+            "pinyin": "hěn hǎo! wǒ yòng shǒu jī fā zhào piàn!",
+            "vi": "Rất tốt! Mình dùng điện thoại gửi ảnh nhé!",
+            "correct": true
+          },
+          {
+            "hanzi": "我今天发烧了。",
+            "pinyin": "wǒ jīn tiān fā shāo le.",
+            "vi": "Hôm nay mình bị sốt.",
+            "correct": false
+          },
+          {
+            "hanzi": "这个很贵。",
+            "pinyin": "zhè gè hěn guì.",
+            "vi": "Cái này đắt lắm.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-573fcf5a741c.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "房间很好！上网快吗？",
+        "pinyin": "fáng jiān hěn hǎo! shàng wǎng kuài ma?",
+        "vi": "Phòng đẹp quá! Lên mạng có nhanh không?",
+        "mode": "npc",
+        "audio": "audio/female-ce9ae08c2727.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "上网很快！",
+        "pinyin": "shàng wǎng hěn kuài!",
+        "vi": "Lên mạng nhanh lắm!",
+        "mode": "tiles",
+        "goalLabel": "Khen tốc độ mạng",
+        "tilePrompt": [
+          "上网",
+          "很",
+          "快"
+        ],
+        "audio": "audio/male-5a8aa5660c74.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "请告诉我你的房间在几楼？",
+        "pinyin": "qǐng gào su wǒ nǐ de fáng jiān zài jǐ lóu?",
+        "vi": "Cho mình biết phòng bạn ở tầng mấy nhé?",
+        "mode": "npc",
+        "audio": "audio/female-7f8c2b7a9ff3.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "好，我发短信！",
+        "pinyin": "hǎo, wǒ fā duǎn xìn!",
+        "vi": "Được, mình nhắn tin ngay!",
+        "mode": "choice",
+        "goalLabel": "Hẹn gửi tin nhắn",
+        "audio": "audio/male-0e500965ec7d.mp3",
+        "choices": [
+          {
+            "hanzi": "好，我发短信！",
+            "pinyin": "hǎo, wǒ fā duǎn xìn!",
+            "vi": "Được, mình nhắn tin ngay!",
+            "correct": true
+          },
+          {
+            "hanzi": "我不用手机。",
+            "pinyin": "wǒ bú yòng shǒu jī.",
+            "vi": "Mình không dùng điện thoại.",
+            "correct": false
+          },
+          {
+            "hanzi": "现在十点。",
+            "pinyin": "xiàn zài shí diǎn.",
+            "vi": "Bây giờ là 10 giờ.",
+            "correct": false
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-t15-1",
+        "kind": "meaning-choice",
+        "promptVi": "「上网」 có nghĩa là gì?",
+        "hanziPrompt": "上网",
+        "pinyinPrompt": "shàng wǎng",
+        "options": [
+          {
+            "label": "Lên mạng, truy cập internet",
+            "value": "Lên mạng, truy cập internet"
+          },
+          {
+            "label": "Lên tầng",
+            "value": "Lên tầng"
+          },
+          {
+            "label": "Vào lớp",
+            "value": "Vào lớp"
+          },
+          {
+            "label": "Chụp ảnh",
+            "value": "Chụp ảnh"
+          }
+        ],
+        "answer": "Lên mạng, truy cập internet"
+      },
+      {
+        "id": "ex-t15-2",
+        "kind": "hanzi-choice",
+        "promptVi": "Nghe và chọn chữ Hán có nghĩa 'bức ảnh'",
+        "audioText": "照片",
+        "options": [
+          {
+            "label": "照片",
+            "value": "照片"
+          },
+          {
+            "label": "手机",
+            "value": "手机"
+          },
+          {
+            "label": "短信",
+            "value": "短信"
+          },
+          {
+            "label": "告诉",
+            "value": "告诉"
+          }
+        ],
+        "answer": "照片",
+        "audio": "audio/teacher-3ce85b9a409a.mp3"
+      },
+      {
+        "id": "ex-t15-3",
+        "kind": "match-pairs",
+        "promptVi": "Ghép 4 cặp từ điện thoại & internet:",
+        "pairs": [
+          {
+            "hanzi": "手机",
+            "pinyin": "shǒu jī",
+            "vi": "Điện thoại"
+          },
+          {
+            "hanzi": "发",
+            "pinyin": "fā",
+            "vi": "Gửi đi"
+          },
+          {
+            "hanzi": "告诉",
+            "pinyin": "gào su",
+            "vi": "Nói cho biết"
+          },
+          {
+            "hanzi": "快",
+            "pinyin": "kuài",
+            "vi": "Nhanh"
+          }
+        ],
+        "answer": "matched"
+      },
+      {
+        "id": "ex-t15-4",
+        "kind": "fill-blank",
+        "promptVi": "Trật tự chuẩn: 「我用手机___照片。」",
+        "hanziPrompt": "我用手机___照片。",
+        "pinyinPrompt": "wǒ yòng shǒu jī ___ zhào piàn.",
+        "options": [
+          {
+            "label": "发",
+            "value": "发"
+          },
+          {
+            "label": "在",
+            "value": "在"
+          },
+          {
+            "label": "是",
+            "value": "是"
+          },
+          {
+            "label": "去",
+            "value": "去"
+          }
+        ],
+        "answer": "发",
+        "explainVi": "发 đứng trước thứ được gửi: 我用手机发照片 (mình dùng điện thoại gửi ảnh)!"
+      },
+      {
+        "id": "ex-t15-5",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép câu: 'Mình dùng điện thoại gửi ảnh.'",
+        "tiles": [
+          "发照片",
+          "用手机",
+          "我"
+        ],
+        "answer": "我用手机发照片",
+        "pinyinPrompt": "wǒ yòng shǒu jī fā zhào piàn"
+      },
+      {
+        "id": "ex-t15-6",
+        "kind": "meaning-choice",
+        "promptVi": "Câu 「请告诉我。」 nghĩa là gì?",
+        "hanziPrompt": "请告诉我。",
+        "pinyinPrompt": "qǐng gào su wǒ.",
+        "options": [
+          {
+            "label": "Làm ơn nói cho mình biết.",
+            "value": "Làm ơn nói cho mình biết."
+          },
+          {
+            "label": "Điện thoại của mình hết pin rồi.",
+            "value": "Điện thoại của mình hết pin rồi."
+          },
+          {
+            "label": "Bức ảnh này rất đẹp.",
+            "value": "Bức ảnh này rất đẹp."
+          },
+          {
+            "label": "Mạng ở đây hơi chậm.",
+            "value": "Mạng ở đây hơi chậm."
+          }
+        ],
+        "answer": "Làm ơn nói cho mình biết."
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "你有照片吗？",
+        "npcPinyin": "nǐ yǒu zhào piàn ma?",
+        "npcVi": "Bạn có ảnh không?",
+        "promptVi": "Nói có và sẽ gửi ảnh cho bạn:",
+        "options": [
+          {
+            "hanzi": "有，我发照片！",
+            "pinyin": "yǒu, wǒ fā zhào piàn!",
+            "vi": "Có, mình gửi ảnh nhé!",
+            "correct": true
+          },
+          {
+            "hanzi": "我今天感冒了。",
+            "pinyin": "wǒ jīn tiān gǎn mào le.",
+            "vi": "Hôm nay mình bị cảm.",
+            "correct": false
+          },
+          {
+            "hanzi": "房间在四楼。",
+            "pinyin": "fáng jiān zài sì lóu.",
+            "vi": "Phòng ở tầng 4.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "有，我发照片！",
+        "npcAudio": "audio/female-1a4b154131ce.mp3",
+        "replyAudio": "audio/male-e80bfcf03d2a.mp3"
+      },
+      {
+        "npcHanzi": "上网快吗？",
+        "npcPinyin": "shàng wǎng kuài ma?",
+        "npcVi": "Lên mạng có nhanh không?",
+        "promptVi": "Trả lời mạng rất nhanh:",
+        "options": [
+          {
+            "hanzi": "很快！我用手机上网。",
+            "pinyin": "hěn kuài! wǒ yòng shǒu jī shàng wǎng.",
+            "vi": "Nhanh lắm! Mình dùng điện thoại lên mạng.",
+            "correct": true
+          },
+          {
+            "hanzi": "太贵了！",
+            "pinyin": "tài guì le!",
+            "vi": "Đắt quá!",
+            "correct": false
+          },
+          {
+            "hanzi": "明天有考试。",
+            "pinyin": "míng tiān yǒu kǎo shì.",
+            "vi": "Mai có kỳ thi.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "很快！我用手机上网。",
+        "npcAudio": "audio/female-6ff7cd63dcf4.mp3",
+        "replyAudio": "audio/male-ffb3df774b9a.mp3"
+      },
+      {
+        "npcHanzi": "我发短信，好吗？",
+        "npcPinyin": "wǒ fā duǎn xìn, hǎo ma?",
+        "npcVi": "Mình nhắn tin nhé, được không?",
+        "promptVi": "Đồng ý để bạn nhắn tin:",
+        "options": [
+          {
+            "hanzi": "好，你发短信！",
+            "pinyin": "hǎo, nǐ fā duǎn xìn!",
+            "vi": "Được, bạn nhắn tin nhé!",
+            "correct": true
+          },
+          {
+            "hanzi": "我要一杯冰咖啡。",
+            "pinyin": "wǒ yào yì bēi bīng kā fēi.",
+            "vi": "Cho mình một ly cà phê đá.",
+            "correct": false
+          },
+          {
+            "hanzi": "再见！",
+            "pinyin": "zài jiàn!",
+            "vi": "Tạm biệt!",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "好，你发短信！",
+        "npcAudio": "audio/female-913fb1041d38.mp3",
+        "replyAudio": "audio/male-cdb9f7bb324c.mp3"
+      }
+    ]
+  },
+  {
+    "id": "t15-doc",
+    "stage": 2,
+    "topicId": 15,
+    "title": "Đọc: 小明上网",
+    "type": "doc",
+    "xp": 30,
+    "coinReward": 35,
+    "newWords": [],
+    "readingId": "r-t15"
+  },
+  {
+    "id": "t15-nghe",
+    "stage": 2,
+    "topicId": 15,
+    "title": "Nghe: Điện thoại, mạng xã hội & internet",
+    "type": "nghe",
+    "xp": 30,
+    "coinReward": 35,
+    "newWords": [
+      "w2-c023",
+      "w2-037",
+      "w2-042",
+      "w2-041",
+      "w2-c024",
+      "w2-004",
+      "w2-040",
+      "w2-001"
+    ],
+    "listeningTracks": [
+      {
+        "id": "tr-15-1",
+        "speaker": "Linh",
+        "hanzi": "Yubao，你搬进新房间了吗？",
+        "pinyin": "Yubao, nǐ bān jìn xīn fáng jiān le ma?",
+        "vi": "Yubao ơi, bạn chuyển vào phòng mới chưa?",
+        "voiceRole": "female",
+        "audio": "audio/female-6b89c62c4937.mp3",
+        "audioSlow": "audio/slow-237fd64de1da.mp3"
+      },
+      {
+        "id": "tr-15-2",
+        "speaker": "Yubao",
+        "hanzi": "搬进来了！我用手机给你发照片！",
+        "pinyin": "bān jìn lái le! wǒ yòng shǒu jī gěi nǐ fā zhào piàn!",
+        "vi": "Chuyển vào rồi! Mình dùng điện thoại gửi ảnh cho bạn xem nhé!",
+        "voiceRole": "male",
+        "audio": "audio/male-8d62dc14690c.mp3",
+        "audioSlow": "audio/slow-08f89270c985.mp3"
+      },
+      {
+        "id": "tr-15-3",
+        "speaker": "Linh",
+        "hanzi": "哇，房间真干净！那里的网络快吗？",
+        "pinyin": "wa, fáng jiān zhēn gān jìng! nà lǐ de wǎng luò kuài ma?",
+        "vi": "Oa, phòng sạch đẹp quá! Mạng ở đó có nhanh không?",
+        "voiceRole": "female",
+        "audio": "audio/female-77739f22d38f.mp3",
+        "audioSlow": "audio/slow-38b457cf337e.mp3"
+      },
+      {
+        "id": "tr-15-4",
+        "speaker": "Yubao",
+        "hanzi": "上网很快！",
+        "pinyin": "shàng wǎng hěn kuài!",
+        "vi": "Lên mạng nhanh lắm!",
+        "voiceRole": "male",
+        "audio": "audio/male-5a8aa5660c74.mp3",
+        "audioSlow": "audio/slow-c9a15563e797.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ng15-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe từ vựng sau và chọn nghĩa tiếng Việt đúng:",
+        "audioText": "手机",
+        "options": [
+          {
+            "label": "Điện thoại di động",
+            "value": "Điện thoại di động"
+          },
+          {
+            "label": "Lên mạng, truy cập internet",
+            "value": "Lên mạng, truy cập internet"
+          },
+          {
+            "label": "Bức ảnh, tấm hình",
+            "value": "Bức ảnh, tấm hình"
+          },
+          {
+            "label": "Gửi đi (tin nhắn, ảnh, email)",
+            "value": "Gửi đi (tin nhắn, ảnh, email)"
+          }
+        ],
+        "answer": "Điện thoại di động",
+        "explainVi": "手机 (shǒu jī) = điện thoại di động.",
+        "audio": "audio/teacher-a9a1de21997a.mp3",
+        "audioSlow": "audio/slow-7a4c434f46ee.mp3"
+      },
+      {
+        "id": "ng15-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe âm thanh và chọn đúng chữ Hán:",
+        "audioText": "照片",
+        "options": [
+          {
+            "label": "上网",
+            "value": "上网"
+          },
+          {
+            "label": "照片",
+            "value": "照片"
+          },
+          {
+            "label": "发",
+            "value": "发"
+          },
+          {
+            "label": "短信",
+            "value": "短信"
+          }
+        ],
+        "answer": "照片",
+        "explainVi": "照片 (zhào piàn) = bức ảnh, tấm hình.",
+        "audio": "audio/teacher-3ce85b9a409a.mp3",
+        "audioSlow": "audio/slow-9dd9579dfd31.mp3"
+      },
+      {
+        "id": "ng15-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu hoàn chỉnh và chạm thẻ theo đúng thứ tự:",
+        "audioText": "我用手机发照片",
+        "tiles": [
+          "发照片",
+          "用手机",
+          "我"
+        ],
+        "answer": "我用手机发照片",
+        "explainVi": "Câu đúng: 我用手机发照片.",
+        "audio": "audio/teacher-cbbc76325c4f.mp3",
+        "audioSlow": "audio/slow-bef50fa105ad.mp3"
+      },
+      {
+        "id": "ng15-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu: 「我用手机___。」",
+        "audioText": "我用手机上网。",
+        "options": [
+          {
+            "label": "上网",
+            "value": "上网"
+          },
+          {
+            "label": "照片",
+            "value": "照片"
+          },
+          {
+            "label": "快",
+            "value": "快"
+          },
+          {
+            "label": "手机",
+            "value": "手机"
+          }
+        ],
+        "answer": "上网",
+        "explainVi": "Câu đầy đủ: 我用手机上网。 (Mình dùng điện thoại lên mạng.).",
+        "audio": "audio/teacher-fab7b99d357e.mp3",
+        "audioSlow": "audio/slow-ea0bc478b7e0.mp3"
+      },
+      {
+        "id": "ng15-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại trong bài và chọn ý nghĩa chính xác:",
+        "audioText": "搬进来了！我用手机给你发照片！",
+        "options": [
+          {
+            "label": "Chuyển vào rồi! Mình dùng điện thoại gửi ảnh cho bạn xem nhé!",
+            "value": "Chuyển vào rồi! Mình dùng điện thoại gửi ảnh cho bạn xem nhé!"
+          },
+          {
+            "label": "Tấm ảnh này chụp đẹp thật đấy!",
+            "value": "Tấm ảnh này chụp đẹp thật đấy!"
+          },
+          {
+            "label": "Bạn nhận được tin nhắn của mình chưa?",
+            "value": "Bạn nhận được tin nhắn của mình chưa?"
+          }
+        ],
+        "answer": "Chuyển vào rồi! Mình dùng điện thoại gửi ảnh cho bạn xem nhé!",
+        "explainVi": "搬进来了！我用手机给你发照片！ (bān jìn lái le! wǒ yòng shǒu jī gěi nǐ fā zhào piàn!)",
+        "audio": "audio/teacher-6adadfa02750.mp3",
+        "audioSlow": "audio/slow-08f89270c985.mp3"
+      },
+      {
+        "id": "ng15-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả nhanh: gõ pinyin không dấu (hoặc bấm thẻ chữ) theo âm thanh:",
+        "audioText": "手机，上网",
+        "tiles": [
+          "手机",
+          "上网"
+        ],
+        "answer": "shoujishangwang",
+        "explainVi": "手机，上网 (shǒu jī, shàng wǎng)",
+        "audio": "audio/teacher-6533ee693c58.mp3",
+        "audioSlow": "audio/slow-353e92731de0.mp3"
+      }
+    ]
+  },
+  {
+    "id": "t15-viet",
+    "stage": 2,
+    "topicId": 15,
+    "title": "Viết: Điện thoại, mạng xã hội & internet",
+    "type": "viet",
+    "xp": 30,
+    "coinReward": 35,
+    "newWords": [
+      "w2-c023",
+      "w2-037",
+      "w2-042",
+      "w2-041",
+      "w2-c024",
+      "w2-004",
+      "w2-040",
+      "w2-001"
+    ],
+    "writingChars": [
+      {
+        "char": "上",
+        "pinyin": "shàng",
+        "meaningVi": "trên, lên",
+        "radical": "一",
+        "radicalNoteVi": "Nét đứng vươn lên trên đường chân trời — nghĩa là lên trên.",
+        "lookalikes": [
+          {
+            "hanzi": "上",
+            "pinyin": "shàng",
+            "vi": "lên/trên"
+          },
+          {
+            "hanzi": "下",
+            "pinyin": "xià",
+            "vi": "xuống/dưới"
+          },
+          {
+            "hanzi": "土",
+            "pinyin": "tǔ",
+            "vi": "đất"
+          },
+          {
+            "hanzi": "止",
+            "pinyin": "zhǐ",
+            "vi": "dừng"
+          }
+        ]
+      },
+      {
+        "char": "网",
+        "pinyin": "wǎng",
+        "meaningVi": "mạng lưới, internet",
+        "radical": "冂",
+        "radicalNoteVi": "Hình tấm lưới đan chéo (××) trong khung — cực dễ nhận ra!",
+        "lookalikes": [
+          {
+            "hanzi": "网",
+            "pinyin": "wǎng",
+            "vi": "mạng"
+          },
+          {
+            "hanzi": "同",
+            "pinyin": "tóng",
+            "vi": "cùng"
+          },
+          {
+            "hanzi": "冈",
+            "pinyin": "gāng",
+            "vi": "đồi"
+          },
+          {
+            "hanzi": "周",
+            "pinyin": "zhōu",
+            "vi": "tuần"
+          }
+        ]
+      },
+      {
+        "char": "照",
+        "pinyin": "zhào",
+        "meaningVi": "chụp ảnh, chiếu sáng",
+        "radical": "灬",
+        "radicalNoteVi": "Ánh mặt trời (日) và ánh đèn flash (灬) chiếu sáng khi chụp ảnh.",
+        "lookalikes": [
+          {
+            "hanzi": "照",
+            "pinyin": "zhào",
+            "vi": "chụp/chiếu"
+          },
+          {
+            "hanzi": "热",
+            "pinyin": "rè",
+            "vi": "nóng"
+          },
+          {
+            "hanzi": "点",
+            "pinyin": "diǎn",
+            "vi": "giờ/chấm"
+          },
+          {
+            "hanzi": "黑",
+            "pinyin": "hēi",
+            "vi": "đen"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t16-giao-tiep",
+    "stage": 2,
+    "topicId": 16,
+    "title": "Mua sắm online & nhận hàng",
+    "type": "giao-tiep",
+    "xp": 35,
+    "coinReward": 45,
+    "storyContextVi": "Đã có Wi-Fi siêu nhanh (Bài 15), ở Nam Kinh Yubao lên app đặt chiếc đèn bàn và thảm xinh cho phòng mới rồi háo hức xuống sảnh nhận hàng từ anh shipper, dưới hàng cây ngô đồng rợp bóng!",
+    "bridgeFromPrevVi": "Kết nối hoàn hảo từ Bài 14 (phòng mới) và Bài 15 (lên mạng) — bài cuối Chặng 2 này dạy bạn tự tin đặt hàng online và nhận bưu kiện!",
+    "bridgeToNextVi": "Chúc mừng hoàn thành Chặng 2! Đừng quên đọc Chương 2 truyện dài kỳ và vượt qua Kiểm tra Chặng 2 để bước sang Chặng 3 — Xã hội & giải trí!",
+    "recapWordIds": [
+      "w2-c023",
+      "w2-037",
+      "w2-c022"
+    ],
+    "grammarSpotlight": {
+      "title": "Nhận & giao hàng: 「收到」 & 「送」",
+      "formula": "我收到 + 包裹了  |  快递 + 送 + 包裹",
+      "explainVi": "收到 (shōu dào = nhận được) nói khi gói hàng đã về tay mình: 我收到包裹了. 送 (sòng = giao, mang tới) là việc của người giao hàng: 快递送包裹.",
+      "vsVietnameseVi": "Dễ nhớ: 收到 gói gọn cả cụm 'nhận được' trong một từ — 'Mình nhận được gói hàng rồi' = 我收到包裹了!",
+      "commonMistakeVi": "Đừng nói dài dòng: thích mua sắm online chỉ cần nói 「我喜欢网购」 là đủ!",
+      "examples": [
+        {
+          "hanzi": "快递送我的包裹了。",
+          "pinyin": "kuài dì sòng wǒ de bāo guǒ le.",
+          "vi": "Shipper đã giao gói hàng của mình rồi.",
+          "audio": "audio/teacher-832743c1276b.mp3"
+        },
+        {
+          "hanzi": "网购很方便，东西不贵！",
+          "pinyin": "wǎng gòu hěn fāng biàn, dōng xi bú guì!",
+          "vi": "Mua sắm online rất tiện, đồ lại không đắt!",
+          "audio": "audio/teacher-14833a55d583.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Giao hàng (快递 - kuàidì) ở Trung Quốc cực nhanh, nhiều khi đặt sáng chiều tới! Nếu bạn không có nhà, shipper sẽ để hàng vào tủ thông minh (快递柜) hoặc gửi ở lễ tân (门口)!",
+    "newWords": [
+      "w2-305",
+      "w2-306",
+      "w2-008",
+      "w2-c025",
+      "w2-053",
+      "w2-045",
+      "w2-c026",
+      "w2-c027"
+    ],
+    "patterns": [
+      {
+        "id": "p-t16-1",
+        "frame": "用手机___很方便。",
+        "pinyin": "yòng shǒu jī ___ hěn fāng biàn.",
+        "meaningVi": "Dùng điện thoại ___ rất tiện lợi.",
+        "exampleHanzi": "用手机网购很方便。",
+        "examplePinyin": "yòng shǒu jī wǎng gòu hěn fāng biàn.",
+        "exampleVi": "Dùng điện thoại mua sắm online rất tiện lợi.",
+        "slots": {
+          "promptVi": "Điền động từ 'mua sắm online':",
+          "choices": [
+            {
+              "hanzi": "网购",
+              "pinyin": "wǎng gòu",
+              "vi": "mua sắm online"
+            },
+            {
+              "hanzi": "包裹",
+              "pinyin": "bāo guǒ",
+              "vi": "gói hàng"
+            },
+            {
+              "hanzi": "银行卡",
+              "pinyin": "yín háng kǎ",
+              "vi": "thẻ ngân hàng"
+            }
+          ],
+          "answerHanzi": "网购"
+        },
+        "audio": "audio/teacher-f42e4a8716eb.mp3"
+      },
+      {
+        "id": "p-t16-2",
+        "frame": "快递___包裹了。",
+        "pinyin": "kuài dì ___ bāo guǒ le.",
+        "meaningVi": "Chuyển phát nhanh đã ___ gói hàng rồi.",
+        "exampleHanzi": "快递送包裹了。",
+        "examplePinyin": "kuài dì sòng bāo guǒ le.",
+        "exampleVi": "Chuyển phát nhanh đã giao gói hàng rồi.",
+        "slots": {
+          "promptVi": "Điền động từ 'giao':",
+          "choices": [
+            {
+              "hanzi": "送",
+              "pinyin": "sòng",
+              "vi": "giao"
+            },
+            {
+              "hanzi": "买",
+              "pinyin": "mǎi",
+              "vi": "mua"
+            },
+            {
+              "hanzi": "喝",
+              "pinyin": "hē",
+              "vi": "uống"
+            }
+          ],
+          "answerHanzi": "送"
+        },
+        "audio": "audio/teacher-04b49b047198.mp3"
+      },
+      {
+        "id": "p-t16-3",
+        "frame": "我___你的包裹了。",
+        "pinyin": "wǒ ___ nǐ de bāo guǒ le.",
+        "meaningVi": "Mình đã ___ gói hàng của bạn rồi.",
+        "exampleHanzi": "我收到你的包裹了。",
+        "examplePinyin": "wǒ shōu dào nǐ de bāo guǒ le.",
+        "exampleVi": "Mình đã nhận được gói hàng của bạn rồi.",
+        "slots": {
+          "promptVi": "Điền từ 'nhận được':",
+          "choices": [
+            {
+              "hanzi": "收到",
+              "pinyin": "shōu dào",
+              "vi": "nhận được"
+            },
+            {
+              "hanzi": "方便",
+              "pinyin": "fāng biàn",
+              "vi": "tiện lợi"
+            },
+            {
+              "hanzi": "快递",
+              "pinyin": "kuài dì",
+              "vi": "chuyển phát nhanh"
+            }
+          ],
+          "answerHanzi": "收到"
+        },
+        "audio": "audio/teacher-a3d06425d8fe.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Shipper",
+        "voiceRole": "male",
+        "hanzi": "你好！我送快递。包裹是你的吗？",
+        "pinyin": "nǐ hǎo! wǒ sòng kuài dì. bāo guǒ shì nǐ de ma?",
+        "vi": "Xin chào! Tôi giao hàng đây. Gói hàng là của bạn phải không?",
+        "mode": "npc",
+        "audio": "audio/male-4484062e651d.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "好快！谢谢你！",
+        "pinyin": "hǎo kuài! xiè xie nǐ!",
+        "vi": "Nhanh quá! Cảm ơn bạn!",
+        "mode": "choice",
+        "goalLabel": "Hẹn xuống nhận hàng",
+        "choices": [
+          {
+            "hanzi": "好快！谢谢你！",
+            "pinyin": "hǎo kuài! xiè xie nǐ!",
+            "vi": "Nhanh quá! Cảm ơn bạn!",
+            "correct": true
+          },
+          {
+            "hanzi": "我要一杯热奶茶。",
+            "pinyin": "wǒ yào yì bēi rè nǎi chá.",
+            "vi": "Cho mình một ly trà sữa nóng.",
+            "correct": false
+          },
+          {
+            "hanzi": "今天很热。",
+            "pinyin": "jīn tiān hěn rè.",
+            "vi": "Hôm nay trời nóng.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-e4ce40661978.mp3"
+      },
+      {
+        "speaker": "Shipper",
+        "voiceRole": "male",
+        "hanzi": "包裹是你的！",
+        "pinyin": "bāo guǒ shì nǐ de!",
+        "vi": "Gói hàng là của bạn đây!",
+        "mode": "npc",
+        "audio": "audio/male-ed1bf0a83817.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "收到了，谢谢你！",
+        "pinyin": "shōu dào le, xiè xie nǐ!",
+        "vi": "Mình nhận được rồi, cảm ơn anh!",
+        "mode": "tiles",
+        "goalLabel": "Xác nhận đã nhận hàng",
+        "tilePrompt": [
+          "收到了",
+          "谢谢",
+          "你"
+        ],
+        "audio": "audio/male-a4339f10f623.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "Yubao，你网购的东西送了吗？用银行卡付款方便吗？",
+        "pinyin": "Yubao, nǐ wǎng gòu de dōng xi sòng le ma? yòng yín háng kǎ fù kuǎn fāng biàn ma?",
+        "vi": "Yubao ơi, đồ bạn mua online giao tới chưa? Trả bằng thẻ ngân hàng tiện không?",
+        "mode": "npc",
+        "audio": "audio/female-0e2cbe89b627.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "很方便，包裹收到了！",
+        "pinyin": "hěn fāng biàn, bāo guǒ shōu dào le!",
+        "vi": "Rất tiện, gói hàng nhận được rồi!",
+        "mode": "choice",
+        "goalLabel": "Khen mua sắm tiện lợi",
+        "audio": "audio/male-1a7b5a965292.mp3",
+        "choices": [
+          {
+            "hanzi": "很方便，包裹收到了！",
+            "pinyin": "hěn fāng biàn, bāo guǒ shōu dào le!",
+            "vi": "Rất tiện, gói hàng nhận được rồi!",
+            "correct": true
+          },
+          {
+            "hanzi": "网购不方便。",
+            "pinyin": "wǎng gòu bù fāng biàn.",
+            "vi": "Mua online không tiện.",
+            "correct": false
+          },
+          {
+            "hanzi": "我不喜欢网购。",
+            "pinyin": "wǒ bù xǐ huan wǎng gòu.",
+            "vi": "Mình không thích mua online.",
+            "correct": false
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-t16-1",
+        "kind": "meaning-choice",
+        "promptVi": "「方便」 có nghĩa là gì?",
+        "hanziPrompt": "方便",
+        "pinyinPrompt": "fāng biàn",
+        "options": [
+          {
+            "label": "Tiện lợi, thuận tiện",
+            "value": "Tiện lợi, thuận tiện"
+          },
+          {
+            "label": "Rất rẻ",
+            "value": "Rất rẻ"
+          },
+          {
+            "label": "Bưu kiện",
+            "value": "Bưu kiện"
+          },
+          {
+            "label": "Chuyển phát nhanh",
+            "value": "Chuyển phát nhanh"
+          }
+        ],
+        "answer": "Tiện lợi, thuận tiện"
+      },
+      {
+        "id": "ex-t16-2",
+        "kind": "hanzi-choice",
+        "promptVi": "Nghe và chọn chữ Hán có nghĩa 'chuyển phát nhanh'",
+        "audioText": "快递",
+        "options": [
+          {
+            "label": "快递",
+            "value": "快递"
+          },
+          {
+            "label": "网购",
+            "value": "网购"
+          },
+          {
+            "label": "包裹",
+            "value": "包裹"
+          },
+          {
+            "label": "付款",
+            "value": "付款"
+          }
+        ],
+        "answer": "快递",
+        "audio": "audio/teacher-9ee77fc5d53c.mp3"
+      },
+      {
+        "id": "ex-t16-3",
+        "kind": "match-pairs",
+        "promptVi": "Ghép 4 cặp từ mua sắm online:",
+        "pairs": [
+          {
+            "hanzi": "网购",
+            "pinyin": "wǎng gòu",
+            "vi": "Mua sắm online"
+          },
+          {
+            "hanzi": "包裹",
+            "pinyin": "bāo guǒ",
+            "vi": "Gói hàng"
+          },
+          {
+            "hanzi": "付款",
+            "pinyin": "fù kuǎn",
+            "vi": "Thanh toán"
+          },
+          {
+            "hanzi": "收到",
+            "pinyin": "shōu dào",
+            "vi": "Nhận được"
+          }
+        ],
+        "answer": "matched"
+      },
+      {
+        "id": "ex-t16-4",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ đúng: 「我用___付款，很方便。」",
+        "hanziPrompt": "我用___付款，很方便。",
+        "pinyinPrompt": "wǒ yòng ___ fù kuǎn, hěn fāng biàn.",
+        "options": [
+          {
+            "label": "银行卡",
+            "value": "银行卡"
+          },
+          {
+            "label": "空调",
+            "value": "空调"
+          },
+          {
+            "label": "公园",
+            "value": "公园"
+          },
+          {
+            "label": "感冒",
+            "value": "感冒"
+          }
+        ],
+        "answer": "银行卡"
+      },
+      {
+        "id": "ex-t16-5",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép câu: 'Shipper giao gói hàng.'",
+        "tiles": [
+          "包裹",
+          "送",
+          "快递"
+        ],
+        "answer": "快递送包裹",
+        "pinyinPrompt": "kuài dì sòng bāo guǒ"
+      },
+      {
+        "id": "ex-t16-6",
+        "kind": "meaning-choice",
+        "promptVi": "Câu 「网购很方便。」 nghĩa là gì?",
+        "hanziPrompt": "网购很方便。",
+        "pinyinPrompt": "wǎng gòu hěn fāng biàn.",
+        "options": [
+          {
+            "label": "Mua sắm online rất tiện lợi.",
+            "value": "Mua sắm online rất tiện lợi."
+          },
+          {
+            "label": "Mua sắm online rất đắt.",
+            "value": "Mua sắm online rất đắt."
+          },
+          {
+            "label": "Gói hàng đã tới rồi.",
+            "value": "Gói hàng đã tới rồi."
+          },
+          {
+            "label": "Mình không thích mua online.",
+            "value": "Mình không thích mua online."
+          }
+        ],
+        "answer": "Mua sắm online rất tiện lợi."
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "你好，你的包裹送了，你在家吗？",
+        "npcPinyin": "nǐ hǎo, nǐ de bāo guǒ sòng le, nǐ zài jiā ma?",
+        "npcVi": "Xin chào, gói hàng của bạn giao tới rồi, bạn có ở nhà không?",
+        "promptVi": "Nói mình có ở nhà và cảm ơn:",
+        "options": [
+          {
+            "hanzi": "我在家！谢谢你！",
+            "pinyin": "wǒ zài jiā! xiè xie nǐ!",
+            "vi": "Mình ở nhà! Cảm ơn bạn!",
+            "correct": true
+          },
+          {
+            "hanzi": "我喜欢画画。",
+            "pinyin": "wǒ xǐ huan huà huà.",
+            "vi": "Mình thích vẽ tranh.",
+            "correct": false
+          },
+          {
+            "hanzi": "现在下午三点。",
+            "pinyin": "xiàn zài xià wǔ sān diǎn.",
+            "vi": "Bây giờ 3 giờ chiều.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我在家！谢谢你！",
+        "npcAudio": "audio/female-4ab43bd71b24.mp3",
+        "replyAudio": "audio/male-304eacb7298e.mp3"
+      },
+      {
+        "npcHanzi": "你用银行卡付款吗？",
+        "npcPinyin": "nǐ yòng yín háng kǎ fù kuǎn ma?",
+        "npcVi": "Bạn thanh toán bằng thẻ ngân hàng à?",
+        "promptVi": "Chọn thanh toán bằng điện thoại cho tiện:",
+        "options": [
+          {
+            "hanzi": "我用手机付款，很方便。",
+            "pinyin": "wǒ yòng shǒu jī fù kuǎn, hěn fāng biàn.",
+            "vi": "Mình thanh toán bằng điện thoại, rất tiện.",
+            "correct": true
+          },
+          {
+            "hanzi": "外面有风。",
+            "pinyin": "wài miàn yǒu fēng.",
+            "vi": "Bên ngoài có gió.",
+            "correct": false
+          },
+          {
+            "hanzi": "我今年二十岁。",
+            "pinyin": "wǒ jīn nián èr shí suì.",
+            "vi": "Năm nay mình 20 tuổi.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我用手机付款，很方便。",
+        "npcAudio": "audio/female-42919f1e3b1d.mp3",
+        "replyAudio": "audio/male-6aa55d5f5c56.mp3"
+      },
+      {
+        "npcHanzi": "你的包裹收到了吗？",
+        "npcPinyin": "nǐ de bāo guǒ shōu dào le ma?",
+        "npcVi": "Bạn nhận được gói hàng chưa?",
+        "promptVi": "Báo đã nhận được hàng:",
+        "options": [
+          {
+            "hanzi": "收到了，谢谢！",
+            "pinyin": "shōu dào le, xiè xie!",
+            "vi": "Nhận được rồi, cảm ơn!",
+            "correct": true
+          },
+          {
+            "hanzi": "我不懂。",
+            "pinyin": "wǒ bù dǒng.",
+            "vi": "Mình không hiểu.",
+            "correct": false
+          },
+          {
+            "hanzi": "车站很远。",
+            "pinyin": "chē zhàn hěn yuǎn.",
+            "vi": "Nhà ga rất xa.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "收到了，谢谢！",
+        "npcAudio": "audio/female-127e0d2d7c91.mp3",
+        "replyAudio": "audio/male-b77a55c240dd.mp3"
+      }
+    ]
+  },
+  {
+    "id": "t16-doc",
+    "stage": 2,
+    "topicId": 16,
+    "title": "Đọc: 小美网购",
+    "type": "doc",
+    "xp": 30,
+    "coinReward": 35,
+    "newWords": [],
+    "readingId": "r-t16"
+  },
+  {
+    "id": "t16-nghe",
+    "stage": 2,
+    "topicId": 16,
+    "title": "Nghe: Mua sắm online & nhận hàng",
+    "type": "nghe",
+    "xp": 30,
+    "coinReward": 35,
+    "newWords": [
+      "w2-305",
+      "w2-306",
+      "w2-008",
+      "w2-c025",
+      "w2-053",
+      "w2-045",
+      "w2-c026",
+      "w2-c027"
+    ],
+    "listeningTracks": [
+      {
+        "id": "tr-16-1",
+        "speaker": "Shipper",
+        "hanzi": "喂，你好！你的快递到了，我现在在楼门口。",
+        "pinyin": "wéi, nǐ hǎo! nǐ de kuài dì dào le, wǒ xiàn zài zài lóu mén kǒu.",
+        "vi": "Alo, xin chào! Đơn hàng của bạn tới rồi, tôi đang ở cổng tòa nhà.",
+        "voiceRole": "male",
+        "audio": "audio/male-c555560ff4f6.mp3",
+        "audioSlow": "audio/slow-cd2c661f1a4d.mp3"
+      },
+      {
+        "id": "tr-16-2",
+        "speaker": "Yubao",
+        "hanzi": "太快了！我马上就下来拿包裹。",
+        "pinyin": "tài kuài le! wǒ mǎ shàng jiù xià lái ná bāo guǒ.",
+        "vi": "Nhanh quá! Mình xuống lấy gói hàng ngay đây.",
+        "voiceRole": "male",
+        "audio": "audio/male-4eaf4c6559e1.mp3",
+        "audioSlow": "audio/slow-39e5054a15ff.mp3"
+      },
+      {
+        "id": "tr-16-3",
+        "speaker": "Shipper",
+        "hanzi": "这是你的包裹，请检查一下！",
+        "pinyin": "zhè shì nǐ de bāo guǒ, qǐng jiǎn chá yí xià!",
+        "vi": "Đây là gói hàng của bạn, mời bạn kiểm tra nhé!",
+        "voiceRole": "male",
+        "audio": "audio/male-7f98499cc6ac.mp3",
+        "audioSlow": "audio/slow-094f91d1cfb9.mp3"
+      },
+      {
+        "id": "tr-16-4",
+        "speaker": "Yubao",
+        "hanzi": "收到了，谢谢你！",
+        "pinyin": "shōu dào le, xiè xie nǐ!",
+        "vi": "Mình nhận được rồi, cảm ơn anh!",
+        "voiceRole": "male",
+        "audio": "audio/male-a4339f10f623.mp3",
+        "audioSlow": "audio/slow-77421cf63503.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ng16-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe từ vựng sau và chọn nghĩa tiếng Việt đúng:",
+        "audioText": "网购",
+        "options": [
+          {
+            "label": "Mua sắm online",
+            "value": "Mua sắm online"
+          },
+          {
+            "label": "Chuyển phát nhanh, đơn hàng / shipper",
+            "value": "Chuyển phát nhanh, đơn hàng / shipper"
+          },
+          {
+            "label": "Giao hàng, tặng quà, tiễn",
+            "value": "Giao hàng, tặng quà, tiễn"
+          },
+          {
+            "label": "Gói hàng, bưu kiện",
+            "value": "Gói hàng, bưu kiện"
+          }
+        ],
+        "answer": "Mua sắm online",
+        "explainVi": "网购 (wǎng gòu) = mua sắm online.",
+        "audio": "audio/teacher-634ba51c19a8.mp3",
+        "audioSlow": "audio/slow-5e92ecab4ee2.mp3"
+      },
+      {
+        "id": "ng16-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe âm thanh và chọn đúng chữ Hán:",
+        "audioText": "送",
+        "options": [
+          {
+            "label": "快递",
+            "value": "快递"
+          },
+          {
+            "label": "送",
+            "value": "送"
+          },
+          {
+            "label": "包裹",
+            "value": "包裹"
+          },
+          {
+            "label": "银行卡",
+            "value": "银行卡"
+          }
+        ],
+        "answer": "送",
+        "explainVi": "送 (sòng) = giao hàng, tặng quà, tiễn.",
+        "audio": "audio/teacher-0b0fb1cbe5b2.mp3",
+        "audioSlow": "audio/slow-6d41987daf6b.mp3"
+      },
+      {
+        "id": "ng16-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu hoàn chỉnh và chạm thẻ theo đúng thứ tự:",
+        "audioText": "快递送到门口了",
+        "tiles": [
+          "门口了",
+          "送到",
+          "快递"
+        ],
+        "answer": "快递送到门口了",
+        "explainVi": "Câu đúng: 快递送到门口了.",
+        "audio": "audio/teacher-b75bc31f8b94.mp3",
+        "audioSlow": "audio/slow-08d9c3e3913e.mp3"
+      },
+      {
+        "id": "ng16-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu: 「用手机___非常方便。」",
+        "audioText": "用手机网购非常方便。",
+        "options": [
+          {
+            "label": "网购",
+            "value": "网购"
+          },
+          {
+            "label": "包裹",
+            "value": "包裹"
+          },
+          {
+            "label": "银行卡",
+            "value": "银行卡"
+          },
+          {
+            "label": "快递",
+            "value": "快递"
+          }
+        ],
+        "answer": "网购",
+        "explainVi": "Câu đầy đủ: 用手机网购非常方便。 (Dùng điện thoại mua sắm online rất tiện lợi.).",
+        "audio": "audio/teacher-bb2fa929ab6d.mp3",
+        "audioSlow": "audio/slow-d61cbcd6a8ee.mp3"
+      },
+      {
+        "id": "ng16-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại trong bài và chọn ý nghĩa chính xác:",
+        "audioText": "太快了！我马上就下来拿包裹。",
+        "options": [
+          {
+            "label": "Nhanh quá! Mình xuống lấy gói hàng ngay đây.",
+            "value": "Nhanh quá! Mình xuống lấy gói hàng ngay đây."
+          },
+          {
+            "label": "Anh shipper đã giao gói hàng tới trước cửa rồi.",
+            "value": "Anh shipper đã giao gói hàng tới trước cửa rồi."
+          },
+          {
+            "label": "Mình thanh toán bằng thẻ ngân hàng.",
+            "value": "Mình thanh toán bằng thẻ ngân hàng."
+          }
+        ],
+        "answer": "Nhanh quá! Mình xuống lấy gói hàng ngay đây.",
+        "explainVi": "太快了！我马上就下来拿包裹。 (tài kuài le! wǒ mǎ shàng jiù xià lái ná bāo guǒ.)",
+        "audio": "audio/teacher-624eee5b6d67.mp3",
+        "audioSlow": "audio/slow-39e5054a15ff.mp3"
+      },
+      {
+        "id": "ng16-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả nhanh: gõ pinyin không dấu (hoặc bấm thẻ chữ) theo âm thanh:",
+        "audioText": "网购，快递",
+        "tiles": [
+          "网购",
+          "快递"
+        ],
+        "answer": "wanggoukuaidi",
+        "explainVi": "网购，快递 (wǎng gòu, kuài dì)",
+        "audio": "audio/teacher-f3891b921e1d.mp3",
+        "audioSlow": "audio/slow-90ac447195f3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "t16-viet",
+    "stage": 2,
+    "topicId": 16,
+    "title": "Viết: Mua sắm online & nhận hàng",
+    "type": "viet",
+    "xp": 30,
+    "coinReward": 35,
+    "newWords": [
+      "w2-305",
+      "w2-306",
+      "w2-008",
+      "w2-c025",
+      "w2-053",
+      "w2-045",
+      "w2-c026",
+      "w2-c027"
+    ],
+    "writingChars": [
+      {
+        "char": "购",
+        "pinyin": "gòu",
+        "meaningVi": "mua sắm",
+        "radical": "贝",
+        "radicalNoteVi": "Bộ bối (贝 - vỏ sò/tiền) bên trái chỉ hoạt động mua bán.",
+        "lookalikes": [
+          {
+            "hanzi": "购",
+            "pinyin": "gòu",
+            "vi": "mua"
+          },
+          {
+            "hanzi": "贵",
+            "pinyin": "guì",
+            "vi": "đắt"
+          },
+          {
+            "hanzi": "货",
+            "pinyin": "huò",
+            "vi": "hàng hóa"
+          },
+          {
+            "hanzi": "勾",
+            "pinyin": "gōu",
+            "vi": "móc"
+          }
+        ]
+      },
+      {
+        "char": "快",
+        "pinyin": "kuài",
+        "meaningVi": "nhanh, vui",
+        "radical": "忄",
+        "radicalNoteVi": "Bộ tâm đứng (忄) kết hợp 夬 — nhanh nhẹn, vui tươi.",
+        "lookalikes": [
+          {
+            "hanzi": "快",
+            "pinyin": "kuài",
+            "vi": "nhanh"
+          },
+          {
+            "hanzi": "块",
+            "pinyin": "kuài",
+            "vi": "tệ/miếng"
+          },
+          {
+            "hanzi": "决",
+            "pinyin": "jué",
+            "vi": "quyết"
+          },
+          {
+            "hanzi": "慢",
+            "pinyin": "màn",
+            "vi": "chậm"
+          }
+        ]
+      },
+      {
+        "char": "递",
+        "pinyin": "dì",
+        "meaningVi": "chuyển giao",
+        "radical": "辶",
+        "radicalNoteVi": "Bộ xước (辶) — di chuyển để giao tận tay.",
+        "lookalikes": [
+          {
+            "hanzi": "递",
+            "pinyin": "dì",
+            "vi": "chuyển giao"
+          },
+          {
+            "hanzi": "弟",
+            "pinyin": "dì",
+            "vi": "em trai"
+          },
+          {
+            "hanzi": "第",
+            "pinyin": "dì",
+            "vi": "thứ tự"
+          },
+          {
+            "hanzi": "远",
+            "pinyin": "yuǎn",
+            "vi": "xa"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "stage-2-test",
+    "stage": 2,
+    "topicId": 200,
+    "title": "Kiểm tra tổng hợp Chặng 2 — Đời sống",
+    "type": "stage-test",
+    "xp": 60,
+    "newWords": [],
+    "stageTestItems": [
+      {
+        "id": "st2-q1",
+        "skill": "giao-tiep",
+        "promptVi": "Tiểu Minh và Tiểu Mỹ đang bàn về việc ăn trưa. Hãy chọn câu trả lời đúng của Tiểu Mỹ.",
+        "passageHanzi": "小明：小美，中午我们去吃饭吗？小美：好啊，你想吃什么？小明：我想吃小笼包。小美：__________",
+        "passagePinyin": "xiǎo míng ： xiǎo měi ， zhōng wǔ wǒ men qù chī fàn ma ？ xiǎo měi ： hǎo a ， nǐ xiǎng chī shén me ？ xiǎo míng ： wǒ xiǎng chī xiǎo lóng bāo 。 xiǎo měi ：__________",
+        "passageVi": "Tiểu Minh: Tiểu Mỹ, trưa nay chúng ta đi ăn cơm không? Tiểu Mỹ: Được chứ, bạn muốn ăn gì? Tiểu Minh: Tôi muốn ăn tiểu long bao. Tiểu Mỹ: _________",
+        "audioText": "",
+        "options": [
+          {
+            "label": "我不喜欢吃东西。",
+            "value": "我不喜欢吃东西。"
+          },
+          {
+            "label": "好，我们一起去吧。",
+            "value": "好，我们一起去吧。"
+          },
+          {
+            "label": "现在是下午。",
+            "value": "现在是下午。"
+          },
+          {
+            "label": "我不认识他。",
+            "value": "我不认识他。"
+          }
+        ],
+        "answer": "好，我们一起去吧。",
+        "explainVi": "Câu hỏi hỏi về việc đi ăn, lựa chọn 'Được, chúng ta cùng đi thôi' là phản hồi hợp lý nhất về mặt ngữ nghĩa.",
+        "audio": "audio/female-28d1a2d58a25.mp3"
+      },
+      {
+        "id": "st2-q2",
+        "skill": "giao-tiep",
+        "promptVi": "Yubao và Vương lão sư đang nói về thời gian gặp mặt. Hãy chọn câu trả lời đúng của Vương lão sư.",
+        "passageHanzi": "王老师：包，你什么时候去学校？包：我上午十点去。王老师：__________",
+        "passagePinyin": "wáng lǎo shī ： bāo ， nǐ shén me shí hòu qù xué xiào ？ bāo ： wǒ shàng wǔ shí diǎn qù 。 wáng lǎo shī ：__________",
+        "passageVi": "Vương lão sư: Yubao, khi nào em đến trường? Yubao: Em mười giờ sáng đến. Vương lão sư: _________",
+        "audioText": "",
+        "options": [
+          {
+            "label": "我也去吃饭。",
+            "value": "我也去吃饭。"
+          },
+          {
+            "label": "好的，学校见。",
+            "value": "好的，学校见。"
+          },
+          {
+            "label": "我不喝茶。",
+            "value": "我不喝茶。"
+          },
+          {
+            "label": "你是谁？",
+            "value": "你是谁？"
+          }
+        ],
+        "answer": "好的，学校见。",
+        "explainVi": "Khi Yubao trả lời thời gian đến trường, Vương lão sư phản hồi bằng 'Được, hẹn gặp ở trường' là phù hợp nhất.",
+        "audio": "audio/female-b2ff3781db38.mp3"
+      },
+      {
+        "id": "st2-q3",
+        "skill": "doc",
+        "promptVi": "Đọc đoạn văn sau và trả lời câu hỏi.",
+        "passageHanzi": "小明家有四个人。爸爸、妈妈、姐姐和我。今天下午，我们一家去公园。天气很好，不冷也不热。我们在公园里看花，也喝茶。我们都非常高兴。明天是星期天，我也想去公园。",
+        "passagePinyin": "xiǎo míng jiā yǒu sì gè rén 。 bà bà 、 mā mā 、 jiě jiě hé wǒ 。 jīn tiān xià wǔ ， wǒ men yī jiā qù gōng yuán 。 tiān qì hěn hǎo ， bù lěng yě bù rè 。 wǒ men zài gōng yuán lǐ kàn huā ， yě hē chá 。 wǒ men dōu fēi cháng gāo xìng 。 míng tiān shì xīng qī tiān ， wǒ yě xiǎng qù gōng yuán 。",
+        "passageVi": "Nhà Tiểu Minh có bốn người. Bố, mẹ, chị gái và tôi. Chiều hôm nay, cả nhà chúng tôi đi công viên. Thời tiết rất tốt, không lạnh cũng không nóng. Chúng tôi ngắm hoa và uống trà trong công viên. Chúng tôi đều rất vui. Ngày mai là chủ nhật, tôi cũng muốn đi công viên.",
+        "audioText": "",
+        "options": [
+          {
+            "label": "今天天气冷。",
+            "value": "今天天气冷。"
+          },
+          {
+            "label": "小明一家去公园喝茶。",
+            "value": "小明一家去公园喝茶。"
+          },
+          {
+            "label": "小明家里有三个人。",
+            "value": "小明家里有三个人。"
+          }
+        ],
+        "answer": "小明一家去公园喝茶。",
+        "explainVi": "Dựa vào câu '我们在公园里看花，也喝茶' (Chúng tôi ngắm hoa và uống trà trong công viên), đáp án này hoàn toàn chính xác."
+      },
+      {
+        "id": "st2-q4",
+        "skill": "doc",
+        "promptVi": "Đọc đoạn văn sau và trả lời câu hỏi.",
+        "passageHanzi": "王老师是我们的中文老师。他今年五十岁。王老师很高，他的眼睛大大的。他非常喜欢看书。有时候，他下午在学校教我们写汉字。我们都很喜欢王老师。",
+        "passagePinyin": "wáng lǎo shī shì wǒ men de zhōng wén lǎo shī 。 tā jīn nián wǔ shí suì 。 wáng lǎo shī hěn gāo ， tā de yǎn jīng dà dà de 。 tā fēi cháng xǐ huān kàn shū 。 yǒu shí hòu ， tā xià wǔ zài xué xiào jiào wǒ men xiě hàn zì 。 wǒ men dōu hěn xǐ huān wáng lǎo shī 。",
+        "passageVi": "Vương lão sư là giáo viên tiếng Trung của chúng tôi. Thầy ấy năm nay 50 tuổi. Vương lão sư rất cao, mắt thầy to. Thầy rất thích đọc sách. Thỉnh thoảng, buổi chiều thầy ở trường dạy chúng tôi viết chữ Hán. Chúng tôi đều rất thích Vương lão sư.",
+        "audioText": "",
+        "options": [
+          {
+            "label": "王老师不喜欢看书。",
+            "value": "王老师不喜欢看书。"
+          },
+          {
+            "label": "王老师在医院工作。",
+            "value": "王老师在医院工作。"
+          },
+          {
+            "label": "王老师教学生写汉字。",
+            "value": "王老师教学生写汉字。"
+          }
+        ],
+        "answer": "王老师教学生写汉字。",
+        "explainVi": "Đoạn văn có nhắc đến '王老师...教我们写汉字' (Vương lão sư dạy chúng tôi viết chữ Hán), nên đáp án này đúng."
+      },
+      {
+        "id": "st2-q5",
+        "skill": "nghe",
+        "promptVi": "Nghe đoạn hội thoại và chọn đáp án đúng.",
+        "passageHanzi": "",
+        "passagePinyin": "",
+        "passageVi": "",
+        "audioText": "小美，你下午想不想去买东西？",
+        "options": [
+          {
+            "label": "Tiểu Mỹ muốn đi học.",
+            "value": "Tiểu Mỹ muốn đi học."
+          },
+          {
+            "label": "Tiểu Mỹ được hỏi về việc đi mua đồ vào buổi chiều.",
+            "value": "Tiểu Mỹ được hỏi về việc đi mua đồ vào buổi chiều."
+          },
+          {
+            "label": "Tiểu Mỹ đang ở trong công viên.",
+            "value": "Tiểu Mỹ đang ở trong công viên."
+          },
+          {
+            "label": "Tiểu Mỹ đang ăn tiểu long bao.",
+            "value": "Tiểu Mỹ đang ăn tiểu long bao."
+          }
+        ],
+        "answer": "Tiểu Mỹ được hỏi về việc đi mua đồ vào buổi chiều.",
+        "explainVi": "Câu '你下午想不想去买东西' nghĩa là 'Chiều nay bạn có muốn đi mua đồ không', khớp với nội dung đáp án.",
+        "audio": "audio/teacher-8ae818bc4f90.mp3",
+        "audioSlow": "audio/slow-c1279fdfae77.mp3"
+      },
+      {
+        "id": "st2-q6",
+        "skill": "nghe",
+        "promptVi": "Nghe câu sau và chọn câu trả lời đúng.",
+        "passageHanzi": "",
+        "passagePinyin": "",
+        "passageVi": "",
+        "audioText": "我哥哥在公司工作，他很忙。",
+        "options": [
+          {
+            "label": "Anh trai tôi làm việc ở công ty.",
+            "value": "Anh trai tôi làm việc ở công ty."
+          },
+          {
+            "label": "Anh trai tôi đang đi học.",
+            "value": "Anh trai tôi đang đi học."
+          },
+          {
+            "label": "Anh trai tôi rất rảnh rỗi.",
+            "value": "Anh trai tôi rất rảnh rỗi."
+          },
+          {
+            "label": "Anh trai tôi là bác sĩ.",
+            "value": "Anh trai tôi là bác sĩ."
+          }
+        ],
+        "answer": "Anh trai tôi làm việc ở công ty.",
+        "explainVi": "Câu nghe được là 'Anh trai tôi làm việc ở công ty, anh ấy rất bận', đáp án thứ nhất là chính xác.",
+        "audio": "audio/teacher-766a776611c2.mp3",
+        "audioSlow": "audio/slow-6b09ba19189f.mp3"
+      },
+      {
+        "id": "st2-q7",
+        "skill": "viet",
+        "promptVi": "Viết đúng thứ tự nét chữ 'nhảy' (tiào)",
+        "writingChar": {
+          "char": "跳",
+          "pinyin": "tiào",
+          "meaningVi": "nhảy",
+          "radical": "足",
+          "radicalNoteVi": "Dùng chân để nhảy lên cao.",
+          "lookalikes": [
+            {
+              "hanzi": "路",
+              "pinyin": "lù",
+              "vi": "họ Lộ, đường"
+            },
+            {
+              "hanzi": "跳",
+              "pinyin": "tiào",
+              "vi": "nhảy"
+            },
+            {
+              "hanzi": "跑",
+              "pinyin": "pǎo",
+              "vi": "chạy"
+            },
+            {
+              "hanzi": "跟",
+              "pinyin": "gēn",
+              "vi": "cùng, với, theo"
+            }
+          ]
+        },
+        "answer": "跳",
+        "explainVi": "Dùng chân để nhảy lên cao."
+      },
+      {
+        "id": "st2-q8",
+        "skill": "viet",
+        "promptVi": "Nhận diện mặt chữ: Đâu là chữ 'chuyển phát nhanh, shipper' (dì)?",
+        "options": [
+          {
+            "label": "过",
+            "value": "过"
+          },
+          {
+            "label": "近",
+            "value": "近"
+          },
+          {
+            "label": "递",
+            "value": "递"
+          },
+          {
+            "label": "边",
+            "value": "边"
+          }
+        ],
+        "answer": "递",
+        "explainVi": "Bộ Sước chỉ sự di chuyển, shipper đi nhanh để giao hàng."
+      }
+    ],
+    "coinReward": 100
+  }
+]

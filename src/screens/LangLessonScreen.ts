@@ -1,0 +1,1125 @@
+import confetti from 'canvas-confetti';
+import { renderFocusShell } from '../components/AppShell';
+import { openAuthModal } from '../components/AuthModal';
+import type { LangCode, LangUnit, LangVocabItem } from '../data/lang/langTypes';
+import { explainAnswerWithAi } from '../services/aiTutorService';
+import { audioService } from '../services/audioPlayer';
+import { isGuestMode } from '../services/authService';
+import {
+  buildLangHeartRecoverySession,
+  buildLangLessonSession,
+  buildLangMicroLessons,
+  buildLangMistakeCoach,
+  buildLangPlacementSession,
+  gradeLangTargetAnswer,
+  gradeLangViAnswer,
+  loadLangCourse,
+  loadLangProgress,
+  loadLangStageWords,
+  markLangLegendaryDone,
+  markLangStepDone,
+  recordLangMistake,
+  resolveLangMistake,
+  splitLangTargetTiles,
+  type LangQuestion,
+} from '../services/langCourseEngine';
+import {
+  applyLangPlacementStage,
+  computePlacedStageFromScores,
+  recordDailyQuestProgress,
+  saveLangActiveStage,
+} from '../services/langProgressStore';
+import {
+  getEnglishAccent,
+  getJapaneseFuriganaEnabled,
+  speakLangText,
+  stopLangSpeech,
+} from '../services/langSpeech';
+import { activateXpBoost, getXpBoostMultiplier } from '../services/mistakeBank';
+import {
+  createShadowRecorder,
+  playRecordedAudio,
+  revokeRecordedAudio,
+  stopRecordedPlayback,
+  type ShadowRecorder,
+} from '../services/recorder';
+import {
+  evaluatePronunciation,
+  renderPronunciationReportHtml,
+  type PronunciationReport,
+} from '../services/pronunciationCoach';
+import {
+  getSpeechRecognitionCtor,
+  RecognizeError,
+  recognizeErrorMessage,
+  recognizeOnce,
+} from '../services/speechScore';
+import {
+  addCardToSrs,
+  ensureProgress,
+  getAllCards,
+  getGems,
+  HEART_REFILL_GEM_PRICE,
+  recordStudyActivity,
+  spendGems,
+} from '../services/srsEngine';
+import {
+  getAdaptiveSessionPlan,
+  pickCardsAtRiskOfForgetting,
+  recordBrainAttempt,
+} from '../services/yubaoBrain';
+import { escapeHtml } from '../utils/html';
+import { shuffleWithSeed } from '../utils/shuffle';
+import { renderUnitVisualBadgeHtml } from '../utils/vocabVisuals';
+
+export type LangLessonRouteOpts =
+  | { lang: LangCode; mode: 'unit'; unitId: number; stepIndex: number }
+  | { lang: LangCode; mode: 'legendary'; unitId: number }
+  | { lang: LangCode; mode: 'mistakes' }
+  | { lang: LangCode; mode: 'recover-heart' }
+  | { lang: LangCode; mode: 'placement' };
+
+export async function renderLangLessonScreen(root: HTMLElement, opts: LangLessonRouteOpts): Promise<() => void> {
+  const { lang } = opts;
+  const course = await loadLangCourse(lang);
+  let unit: LangUnit = course.units[0];
+  let stageExtraWords: LangVocabItem[] = [];
+  if (opts.mode === 'unit' || opts.mode === 'legendary') {
+    unit = course.units.find((u) => u.id === opts.unitId) ?? course.units[0];
+    stageExtraWords = await loadLangStageWords(lang, unit.stage);
+  }
+  const allWords = [...course.units.flatMap((u) => u.words), ...stageExtraWords];
+  const wordIndex = new Map<string, LangVocabItem>();
+  for (const w of allWords) {
+    wordIndex.set(w.text.toLowerCase(), w);
+    if (w.reading) wordIndex.set(w.reading, w);
+  }
+  const isLegendary = opts.mode === 'legendary';
+  const maxHearts = isLegendary ? 3 : 5;
+
+  let stepIndex = 1;
+  let totalSteps = 1;
+  let questions: LangQuestion[] = [];
+
+  const brainPlan = getAdaptiveSessionPlan(lang);
+  if (opts.mode === 'unit' || opts.mode === 'legendary') {
+    const micros = buildLangMicroLessons(unit, stageExtraWords, lang);
+    totalSteps = Math.max(1, micros.length);
+    stepIndex = opts.mode === 'unit' ? Math.max(1, Math.min(totalSteps, opts.stepIndex)) : 1;
+    questions = buildLangLessonSession({
+      lang,
+      unit,
+      stepIndex,
+      allCourseWords: allWords,
+      extraStageWords: stageExtraWords,
+      isLegendary,
+    });
+    // Yubao Brain (FSRS-5 R(t)): tự tiêm 1–2 thẻ sắp quên đúng cửa sổ R ∈ [0.50, 0.86] vào bài học mới
+    if (opts.mode === 'unit') {
+      try {
+        const srsCards = await getAllCards();
+        const inSessionIds = new Set(questions.map((q) => q.sourceWord?.id).filter((x): x is string => Boolean(x)));
+        const atRisk = pickCardsAtRiskOfForgetting(srsCards, {
+          lang,
+          excludeIds: inSessionIds,
+          limit: brainPlan.injectReviewCount,
+        });
+        for (const item of atRisk) {
+          const w = allWords.find((x) => x.id === item.card.itemId);
+          if (!w) continue;
+          const dist = shuffleWithSeed(
+            allWords.filter((o) => o.id !== w.id && o.meaningVi !== w.meaningVi),
+            w.id.length * 37 + stepIndex,
+          ).slice(0, 3);
+          const pct = Math.round(item.retrievability * 100);
+          questions.splice(Math.min(2, questions.length), 0, {
+            id: `${lang}-brain-fsrs-${w.id}`,
+            kind: brainPlan.promoteHardProduction ? 'listen-target' : 'listen-meaning',
+            badge: `Yubao Brain · Sắp quên (${pct}% trí nhớ)`,
+            promptVi: brainPlan.promoteHardProduction
+              ? 'Từ bạn sắp quên — nghe kỹ và chọn đúng từ tương ứng:'
+              : 'Ôn đúng lúc sắp quên — nghe và chọn đúng nghĩa tiếng Việt:',
+            targetText: w.text,
+            reading: w.reading,
+            phonetic: w.phonetic,
+            meaningVi: w.meaningVi,
+            options: shuffleWithSeed([w, ...dist], stepIndex * 19 + pct).map((x) =>
+              brainPlan.promoteHardProduction
+                ? { label: x.text, sub: x.reading || x.phonetic, value: x.text }
+                : { label: x.meaningVi, value: x.id },
+            ),
+            answer: brainPlan.promoteHardProduction ? w.text : w.id,
+            explainVi: `${w.text} (${w.phonetic}) = ${w.meaningVi}`,
+            sourceWord: w,
+            hideHintsBeforeAnswer: brainPlan.hideHintsByDefault,
+          });
+        }
+      } catch {
+        // Bỏ qua nếu IndexedDB không khả dụng
+      }
+    }
+  } else if (opts.mode === 'placement') {
+    questions = buildLangPlacementSession(course);
+  } else if (opts.mode === 'recover-heart') {
+    questions = buildLangHeartRecoverySession(course);
+  } else {
+    const lp = loadLangProgress(lang);
+    questions = lp.mistakes.slice(0, 6).map((m, idx) => {
+      const others = shuffleWithSeed(
+        allWords.filter((w) => w.id !== m.id && w.meaningVi !== m.meaningVi),
+        idx * 23 + 7,
+      ).slice(0, 3);
+      return {
+        id: `${lang}-mist-${m.id}`,
+        kind: 'listen-meaning',
+        badge: `Sửa lỗi sai · Nhầm ${m.misses} lần`,
+        promptVi: 'Nghe phát âm và chọn nghĩa tiếng Việt đúng:',
+        targetText: m.text,
+        reading: m.reading,
+        phonetic: m.phonetic,
+        meaningVi: m.meaningVi,
+        options: shuffleWithSeed(
+          [{ label: m.meaningVi, value: m.id }, ...others.map((o) => ({ label: o.meaningVi, value: o.id }))],
+          idx * 31 + 11,
+        ),
+        answer: m.id,
+        explainVi: `${m.text} (${m.phonetic}) = ${m.meaningVi}`,
+      };
+    });
+  }
+
+  const shell = renderFocusShell({
+    root,
+    progressPct: 6,
+    accentVar: isLegendary ? '#8B5CF6' : course.accentColor,
+    backHref: `#/${lang}/path`,
+  });
+
+  const stageEl = root.querySelector<HTMLElement>('.yw-study-stage');
+  if (stageEl) {
+    stageEl.style.setProperty('--ac-brand', course.accentColor);
+    stageEl.style.setProperty('--ac-brand-deep', course.accentDeep);
+    stageEl.style.setProperty('--ac-brand-soft', course.accentSoft);
+    stageEl.style.setProperty('--ac-brand-text', course.accentText);
+  }
+
+  if (questions.length === 0) {
+    shell.body.innerHTML = `
+      <section class="clay-card" style="padding:34px 26px;text-align:center;max-width:540px;margin:20px auto 0;">
+        <h2 style="margin:0 0 8px;font-size:22px;">Kho lỗi sai đang trống sạch</h2>
+        <p style="color:var(--ac-muted);margin:0 0 20px;">Bạn chưa có lỗi nào cần sửa. Quay lại Lộ trình hoặc thử thách Ghép cặp 60 giây nhé.</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <a href="#/${lang}/path" class="btn btn-comm">Về Lộ trình</a>
+          <a href="#/${lang}/match-madness" class="btn btn-listen">Ghép cặp 60 giây</a>
+        </div>
+      </section>
+    `;
+    return () => stopLangSpeech();
+  }
+
+  const queue: LangQuestion[] = [...questions];
+  let qIdx = 0;
+  let hearts = maxHearts;
+  let combo = 0;
+  let maxCombo = 0;
+  let correctCount = 0;
+  let attemptCount = 0;
+  let earnedXp = 0;
+  let showHints = !isLegendary && !brainPlan.hideHintsByDefault && (lang === 'en' ? true : getJapaneseFuriganaEnabled());
+  let qStartedAt = Date.now();
+  let showGrammarIntro = opts.mode === 'unit' && stepIndex === 1;
+  let peekWord: { text: string; sub: string; vi: string } | null = null;
+  let feedback: { ok: boolean; msg: string; coach?: string; userRaw?: string; deepExplain?: string[] } | null = null;
+  let explainingBusy = false;
+  let pronReport: PronunciationReport | null = null;
+  let done = false;
+  let recordedSummary = false;
+  let outOfHeartsNotice = '';
+  let showLessonReview = false;
+  let placedStageResult: 1 | 2 | 3 | 4 = 1;
+  const placementStageCorrect: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0 };
+  const reviewLog: Array<{ ok: boolean; title: string; answer: string }> = [];
+  const startedAt = Date.now();
+  const boostMult = getXpBoostMultiplier();
+
+  let mpLeft: { id: string; target: string; reading?: string; phonetic?: string }[] = [];
+  let mpRight: { id: string; vi: string }[] = [];
+  let mpSelL: string | null = null;
+  let mpSelR: string | null = null;
+  let mpMatched = new Set<string>();
+  let mpWrong: { l?: string; r?: string } | null = null;
+
+  let wbChosen: { idx: number; text: string }[] = [];
+  let wbPool: { idx: number; text: string }[] = [];
+  let useKeyboard = false;
+  let typedAnswer = '';
+
+  const recorder: ShadowRecorder = createShadowRecorder();
+  const hasAsr = Boolean(getSpeechRecognitionCtor());
+  let isRecording = false;
+  let isListeningAsr = false;
+  let recordedUrl: string | null = null;
+  let speakStatus = '';
+
+  const renderPeekableTarget = (sentence: string, fontSizePx = 24): string => {
+    const tokens = splitLangTargetTiles(lang, sentence);
+    return `<div class="ac-peek-wrap" style="font-size:${fontSizePx}px;font-weight:800;">
+      ${tokens
+        .map((tok) => {
+          const isOpen = peekWord?.text === tok;
+          return `<button type="button" class="ac-peek-token ${isOpen ? 'is-open' : ''}" data-lpeek="${escapeHtml(tok)}" title="Chạm để nghe & xem nghĩa">${escapeHtml(tok)}</button>`;
+        })
+        .join(lang === 'en' ? ' ' : '')}
+    </div>`;
+  };
+
+  const renderPeekHtml = (): string => {
+    if (!peekWord) return '';
+    return `
+      <div class="ac-peek-popover">
+        <div>
+          <div style="font-size:19px;font-weight:800;color:var(--ac-ink);">${escapeHtml(peekWord.text)} <span style="font-size:13.5px;color:var(--ac-brand-text);font-weight:700;">${escapeHtml(peekWord.sub)}</span></div>
+          <div style="font-size:13.5px;color:var(--ac-ink-2);font-weight:600;margin-top:2px;">${escapeHtml(peekWord.vi)}</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-sm btn-listen" data-lpeek-play>Nghe</button>
+          <button type="button" class="btn btn-sm btn-soft" data-lpeek-close>Đóng</button>
+        </div>
+      </div>
+    `;
+  };
+
+  const initQ = (q: LangQuestion) => {
+    feedback = null;
+    peekWord = null;
+    mpSelL = null;
+    mpSelR = null;
+    mpMatched = new Set();
+    mpWrong = null;
+    wbChosen = [];
+    wbPool = (q.bankTiles ?? []).map((text, idx) => ({ idx, text }));
+    useKeyboard = false;
+    typedAnswer = '';
+    speakStatus = '';
+    pronReport = null;
+    explainingBusy = false;
+    if (recordedUrl) {
+      revokeRecordedAudio(recordedUrl);
+      recordedUrl = null;
+    }
+    if (q.kind === 'match-pairs' && q.pairs) {
+      mpLeft = shuffleWithSeed(
+        q.pairs.map((p) => ({ id: p.id, target: p.target, reading: p.reading, phonetic: p.phonetic })),
+        qIdx * 17 + 3,
+      );
+      mpRight = shuffleWithSeed(
+        q.pairs.map((p) => ({ id: p.id, vi: p.vi })),
+        qIdx * 23 + 7,
+      );
+    }
+  };
+
+  initQ(queue[0]);
+
+  const finishQ = (ok: boolean, q: LangQuestion, msg?: string, userRaw?: string) => {
+    if (feedback) return;
+    attemptCount += 1;
+    const brainRes = recordBrainAttempt({
+      lang,
+      questionKind: q.kind,
+      ok,
+      responseMs: Date.now() - qStartedAt,
+      isHardVariant: Boolean(q.hideHintsBeforeAnswer || isLegendary),
+    });
+    // Nếu người học sai 2 câu liên tiếp -> tự bật lại gợi ý phiên âm/Furigana để kéo về vùng 80–85%
+    if (brainRes.band === 'support' && !isLegendary) {
+      showHints = true;
+    }
+    const isHardBirdbrain = combo >= 4 || brainRes.band === 'challenge';
+    if (ok) {
+      correctCount += 1;
+      combo += 1;
+      maxCombo = Math.max(maxCombo, combo);
+      if (opts.mode === 'placement' && q.stageLevel) {
+        placementStageCorrect[q.stageLevel] = (placementStageCorrect[q.stageLevel] ?? 0) + 1;
+      }
+      const pts = (isHardBirdbrain ? 20 : combo >= 3 ? 15 : 10) * (isLegendary ? 2 : 1) * boostMult;
+      earnedXp += pts;
+      audioService.playSfx(combo >= 3 ? 'cheer' : 'ok');
+      if (opts.mode === 'mistakes' && q.answer) {
+        resolveLangMistake(lang, q.answer);
+      }
+      feedback = { ok: true, msg: msg ?? q.explainVi };
+    } else {
+      combo = 0;
+      if (opts.mode !== 'placement' && opts.mode !== 'recover-heart') hearts = Math.max(0, hearts - 1);
+      audioService.playSfx('err');
+      if (q.sourceWord) recordLangMistake(lang, q.sourceWord);
+      if (!q.isRetry && opts.mode !== 'placement') {
+        queue.push({ ...q, id: `${q.id}-retry`, badge: 'Ôn lại câu vừa nhầm', isRetry: true });
+      }
+      const coach = buildLangMistakeCoach({
+        lang,
+        userRaw,
+        expectedTarget: q.sentenceTarget ?? q.targetText,
+        fallbackTip: q.coachTipVi,
+      });
+      feedback = { ok: false, msg: msg ?? q.explainVi, coach, userRaw };
+    }
+    if (!q.isRetry) {
+      reviewLog.push({
+        ok,
+        title: q.sentenceTarget ?? q.targetText ?? q.badge,
+        answer: q.explainVi,
+      });
+    }
+    render();
+  };
+
+  const goNext = () => {
+    document.querySelector('.feedback-bar')?.remove();
+    stopLangSpeech();
+    stopRecordedPlayback();
+    if (qIdx + 1 >= queue.length) {
+      done = true;
+      render();
+      return;
+    }
+    qIdx += 1;
+    qStartedAt = Date.now();
+    initQ(queue[qIdx]);
+    render();
+    const nq = queue[qIdx];
+    const speakSample = nq?.sentenceTarget ?? nq?.targetText;
+    if (speakSample && (nq.kind === 'listen-meaning' || nq.kind === 'listen-target' || nq.kind === 'listen-tap')) {
+      window.setTimeout(() => speakLangText(lang, speakSample, 0.96), 200);
+    }
+  };
+
+  const renderSummary = async () => {
+    document.querySelector('.feedback-bar')?.remove();
+    shell.setProgress(100, '100%');
+    const acc = attemptCount > 0 ? Math.round((correctCount / attemptCount) * 100) : 100;
+    const elapsedSec = Math.max(5, Math.round((Date.now() - startedAt) / 1000));
+    const minStr = `${Math.floor(elapsedSec / 60)}:${String(elapsedSec % 60).padStart(2, '0')}`;
+    const totalXp = Math.max(25, earnedXp + (acc === 100 ? 15 * boostMult : 0));
+    let coinsDelta = 0;
+
+    if (!recordedSummary) {
+      recordedSummary = true;
+      confetti({ particleCount: 75, spread: 75, origin: { y: 0.65 } });
+      audioService.playSfx('cheer');
+      if (opts.mode === 'unit') {
+        markLangStepDone(lang, `u${unit.id}:s${stepIndex}`);
+        saveLangActiveStage(lang, unit.stage);
+        if (acc >= 90) recordDailyQuestProgress({ highAcc: 1 });
+        if (stepIndex >= totalSteps) activateXpBoost(15);
+        for (const w of buildLangMicroLessons(unit, stageExtraWords, lang)[stepIndex - 1]?.words ?? []) {
+          await addCardToSrs({
+            itemId: w.id,
+            facet: 'vocab',
+            hanzi: w.text,
+            pinyin: w.reading && w.reading !== w.text ? `${w.reading} · ${w.phonetic}` : w.phonetic,
+            meaningVi: w.meaningVi,
+            tags: [`${lang}-u${unit.id}`],
+          }).catch(() => {});
+        }
+      } else if (opts.mode === 'legendary') {
+        markLangLegendaryDone(lang, unit.id);
+        saveLangActiveStage(lang, unit.stage);
+        activateXpBoost(15);
+      } else if (opts.mode === 'placement') {
+        placedStageResult = computePlacedStageFromScores(placementStageCorrect);
+        const priorUnits = course.units.filter((u) => u.stage < placedStageResult);
+        const unlockKeys: string[] = [];
+        for (const pu of priorUnits) {
+          for (let s = 1; s <= 14; s++) unlockKeys.push(`u${pu.id}:s${s}`);
+        }
+        applyLangPlacementStage(lang, placedStageResult, unlockKeys);
+        recordDailyQuestProgress({ lessons: 1, highAcc: acc >= 90 ? 1 : 0 });
+      } else {
+        recordDailyQuestProgress({ lessons: 1, highAcc: acc >= 90 ? 1 : 0 });
+      }
+      const before = await ensureProgress();
+      const after = await recordStudyActivity({ xpEarned: totalXp});
+      coinsDelta = Math.max(0, getGems(after) - getGems(before));
+    }
+
+    const nextHref =
+      opts.mode === 'unit' && stepIndex < totalSteps
+        ? `#/${lang}/lesson/${unit.id}/${stepIndex + 1}`
+        : `#/${lang}/path`;
+    const nextLabel =
+      opts.mode === 'unit' && stepIndex < totalSteps
+        ? `Sang Phần ${stepIndex + 1}/${totalSteps} →`
+        : `Về Lộ trình ${lang === 'en' ? 'Tiếng Anh' : 'Tiếng Nhật'}`;
+
+    const placedMeta = course.stages.find((s) => s.id === placedStageResult) ?? course.stages[0];
+
+    shell.body.innerHTML = `
+      <section class="clay-card" style="padding:32px 26px;max-width:600px;margin:16px auto 0;text-align:center;">
+        <div style="margin-bottom:10px;"><span class="yw-room-pill ${isLegendary ? 'is-legendary' : ''}">${isLegendary ? 'Huy chương Huyền Thoại' : opts.mode === 'placement' ? `Xếp thẳng vào ${escapeHtml(placedMeta.shortLabel)}` : opts.mode === 'recover-heart' ? 'Đã hồi đầy Tim' : 'Hoàn thành chặng học'}</span></div>
+        <h1 style="margin:0 0 8px;font-size:24px;color:var(--ac-ink);">
+          ${opts.mode === 'placement' ? `Chúc mừng! Bạn bắt đầu từ ${escapeHtml(placedMeta.title)}` : opts.mode === 'recover-heart' ? 'Đã hồi lại đầy Tim học tập' : `${escapeHtml(unit.title)} · Phần ${stepIndex}/${totalSteps}`}
+        </h1>
+        <p style="margin:0 0 20px;color:var(--ac-muted);font-size:14.5px;">
+          ${
+            opts.mode === 'placement'
+              ? `Kết quả từng cấp: C1 (${placementStageCorrect[1]}/2) · C2 (${placementStageCorrect[2]}/2) · C3 (${placementStageCorrect[3]}/2) · C4 (${placementStageCorrect[4]}/2). ${placedStageResult > 1 ? `Đã mở khóa sẵn ${course.units.filter((u) => u.stage < placedStageResult).length} chủ đề nền tảng!` : 'Bắt đầu vững chắc từ Cấp 1.'}`
+              : 'Từ mới đã tự động đưa vào FSRS và sẵn sàng đồng bộ đa thiết bị.'
+          }
+        </p>
+
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;">
+          <div style="padding:15px 10px;border-radius:16px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.35);">
+            <div style="font-size:11.5px;font-weight:800;color:var(--ac-gold-deep);">TỔNG XP</div>
+            <div style="font-size:25px;font-weight:800;color:var(--ac-ink);">+${totalXp}</div>
+          </div>
+          <div style="padding:15px 10px;border-radius:16px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);">
+            <div style="font-size:11.5px;font-weight:800;color:var(--ac-brand-text);">CHÍNH XÁC</div>
+            <div style="font-size:25px;font-weight:800;color:var(--ac-ink);">${acc}%</div>
+          </div>
+          <div style="padding:15px 10px;border-radius:16px;background:var(--ac-sky-soft);border:1.5px solid rgba(14,165,233,0.35);">
+            <div style="font-size:11.5px;font-weight:800;color:var(--ac-sky-deep);">THỜI GIAN</div>
+            <div style="font-size:25px;font-weight:800;color:var(--ac-ink);">${minStr}</div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
+          <span class="yw-combo-pill">Combo tối đa ×${maxCombo}</span>
+          ${coinsDelta > 0 ? `<span class="yw-room-pill">+${coinsDelta} Ngọc</span>` : ''}
+        </div>
+
+        ${
+          isGuestMode()
+            ? `<div style="margin-bottom:18px;padding:14px 16px;border-radius:16px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                 <div style="flex:1;min-width:200px;">
+                   <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);">Lưu Chuỗi ngày & Đồng bộ đám mây</div>
+                   <div style="font-size:12.5px;color:var(--ac-muted);">Đăng nhập Google, SĐT SMS hoặc Email để không mất tiến độ khi đổi máy.</div>
+                 </div>
+                 <button type="button" class="btn btn-sm btn-comm" data-ls-guest-auth>Tạo tài khoản / Đăng nhập</button>
+               </div>`
+            : ''
+        }
+
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;">
+          <a href="${escapeHtml(nextHref)}" class="btn btn-comm">${escapeHtml(opts.mode === 'placement' ? `Vào ngay ${placedMeta.shortLabel} →` : nextLabel)}</a>
+          <a href="#/${lang}/path" class="btn btn-soft">Về Lộ trình</a>
+          ${
+            reviewLog.length > 0
+              ? `<button type="button" class="btn btn-soft" data-ls-toggle-review>${showLessonReview ? 'Ẩn xem lại' : `Xem lại (${reviewLog.length} câu)`}</button>`
+              : ''
+          }
+        </div>
+
+        ${
+          showLessonReview && reviewLog.length > 0
+            ? `<div style="margin-top:14px;text-align:left;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;">
+                ${reviewLog
+                  .map(
+                    (r, i) => `
+                    <div style="padding:12px 14px;border-radius:14px;border:1.5px solid ${r.ok ? 'rgba(16,185,129,0.4)' : 'rgba(239,68,68,0.4)'};background:${r.ok ? 'var(--ac-brand-soft)' : 'var(--ac-err-soft)'};">
+                      <div style="font-size:11.5px;font-weight:800;color:${r.ok ? 'var(--ac-brand-text)' : 'var(--ac-err-deep)'};">Câu ${i + 1} · ${r.ok ? 'Đúng' : 'Cần ôn'}</div>
+                      <div style="font-size:15.5px;font-weight:800;color:var(--ac-ink);margin-top:2px;">${escapeHtml(r.title)}</div>
+                      <div style="font-size:12.5px;color:var(--ac-ink-2);margin-top:2px;">${escapeHtml(r.answer)}</div>
+                    </div>
+                  `,
+                  )
+                  .join('')}
+              </div>`
+            : ''
+        }
+      </section>
+    `;
+    shell.body.querySelector('[data-ls-toggle-review]')?.addEventListener('click', () => {
+      showLessonReview = !showLessonReview;
+      void renderSummary();
+    });
+    shell.body.querySelector('[data-ls-guest-auth]')?.addEventListener('click', () => {
+      openAuthModal({
+        onSuccess: () => {
+          window.location.hash = `#/${lang}/path`;
+        },
+      });
+    });
+  };
+
+  const render = () => {
+    if (done) {
+      void renderSummary();
+      return;
+    }
+
+    if (hearts <= 0 && !feedback && opts.mode !== 'placement' && opts.mode !== 'recover-heart') {
+      document.querySelector('.feedback-bar')?.remove();
+      shell.body.innerHTML = `
+        <section class="clay-card" style="padding:32px 26px;max-width:520px;margin:20px auto 0;text-align:center;">
+          <div style="width:64px;height:64px;border-radius:20px;background:var(--ac-err-soft);border:2px solid var(--ac-err);color:var(--ac-err);display:inline-flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;margin-bottom:12px;">♥</div>
+          <h2 style="margin:0 0 8px;font-size:23px;color:var(--ac-ink);">Hết Tim rồi!</h2>
+          <p style="margin:0 0 20px;font-size:14.5px;color:var(--ac-muted);line-height:1.55;">
+            Bạn có thể nạp đầy <strong>${maxHearts} Tim</strong> bằng Ngọc để tiếp tục ngay câu hiện tại (không mất tiến độ), hoặc ôn nhanh 5 câu để hồi Tim hoàn toàn miễn phí.
+          </p>
+          ${outOfHeartsNotice ? `<div style="margin-bottom:14px;padding:10px 12px;border-radius:12px;background:var(--ac-err-soft);color:var(--ac-err-deep);font-size:13px;font-weight:700;">${escapeHtml(outOfHeartsNotice)}</div>` : ''}
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button type="button" class="btn btn-comm" data-ls-refill-gems style="width:100%;">Nạp đầy ${maxHearts} Tim ngay (${HEART_REFILL_GEM_PRICE} Ngọc)</button>
+            <a href="#/${lang}/recover-heart" class="btn btn-listen" style="width:100%;box-sizing:border-box;">Ôn 5 câu hồi Tim miễn phí</a>
+            <a href="#/${lang}/path" class="btn btn-soft" style="width:100%;box-sizing:border-box;">Tạm dừng · Về Lộ trình</a>
+          </div>
+        </section>
+      `;
+      shell.body.querySelector('[data-ls-refill-gems]')?.addEventListener('click', async () => {
+        const res = await spendGems(HEART_REFILL_GEM_PRICE);
+        if (res.ok) {
+          hearts = maxHearts;
+          outOfHeartsNotice = '';
+          audioService.playSfx('cheer');
+          render();
+        } else {
+          outOfHeartsNotice = res.error ?? 'Chưa đủ Ngọc — hãy chọn Ôn 5 câu hồi Tim miễn phí nhé!';
+          render();
+        }
+      });
+      return;
+    }
+
+    if (showGrammarIntro) {
+      const g = unit.grammar;
+      shell.setProgress(4, 'Ngữ pháp');
+      shell.body.innerHTML = `
+        <section class="clay-card" style="padding:28px 26px;max-width:620px;margin:12px auto 0;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <span class="yw-room-pill">Ghi chú nhanh · 15 giây</span>
+            <span style="font-size:13px;font-weight:700;color:var(--ac-muted);">${escapeHtml(unit.levelBadge)} · ${escapeHtml(unit.title)}</span>
+          </div>
+          <h2 style="margin:0 0 8px;font-size:22px;color:var(--ac-ink);">${escapeHtml(g.title)}</h2>
+          <div style="padding:12px 16px;border-radius:14px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);font-weight:800;font-size:15px;color:var(--ac-brand-text);margin-bottom:14px;">
+            ${escapeHtml(g.formula)}
+          </div>
+          <p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:var(--ac-ink-2);">${escapeHtml(g.explainVi)}</p>
+          <div style="padding:11px 14px;border-radius:12px;background:var(--ac-bg-soft);border-left:4px solid var(--ac-brand);font-size:14px;color:var(--ac-ink-2);margin-bottom:12px;">
+            <strong>So sánh với tiếng Việt:</strong> ${escapeHtml(g.vsVietnameseVi)}
+          </div>
+          <div style="padding:13px 16px;border-radius:14px;background:var(--ac-surface);border:1.5px solid var(--ac-border);margin-bottom:20px;">
+            ${g.example.reading ? `<div style="font-size:13.5px;color:var(--ac-brand-text);font-weight:700;">${escapeHtml(g.example.reading)}</div>` : ''}
+            <div style="font-size:22px;font-weight:800;color:var(--ac-ink);margin:2px 0;">${escapeHtml(g.example.target)}</div>
+            <div style="font-size:14px;color:var(--ac-muted);">${escapeHtml(g.example.vi)}</div>
+          </div>
+          <button type="button" class="btn btn-comm" data-lang-start style="width:100%;">Bắt đầu luyện tập →</button>
+        </section>
+      `;
+      shell.body.querySelector('[data-lang-start]')?.addEventListener('click', () => {
+        showGrammarIntro = false;
+        render();
+        const firstText = queue[0]?.sentenceTarget ?? queue[0]?.targetText;
+        if (firstText) window.setTimeout(() => speakLangText(lang, firstText, 0.96), 180);
+      });
+      return;
+    }
+
+    const q = queue[qIdx];
+    const pct = Math.min(98, Math.max(6, Math.round(((qIdx + (feedback ? 1 : 0)) / Math.max(1, queue.length)) * 100)));
+    shell.setProgress(pct, `${qIdx + 1}/${queue.length}`);
+    // Mini-Birdbrain Adaptive Hard Mode: khi đúng liên tiếp >= 4 câu, tự nâng độ khó & thưởng +20 XP!
+    const isHardBirdbrain = combo >= 4 && !q.isRetry;
+    const effHints = feedback ? true : showHints && !q.hideHintsBeforeAnswer && !isHardBirdbrain;
+
+    let bodyHtml = '';
+
+    if (q.kind === 'listen-meaning') {
+      bodyHtml = `
+        <div style="margin:14px 0 20px;">
+          <div class="yw-transcript-box" style="width:100%;box-sizing:border-box;flex-direction:row;align-items:center;gap:16px;flex-wrap:wrap;">
+            ${renderUnitVisualBadgeHtml(q.sourceWord?.unitId ?? unit.id)}
+            <div style="flex:1;min-width:190px;">
+              ${effHints && q.reading && q.reading !== q.targetText ? `<div style="font-size:14.5px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(q.reading)}</div>` : ''}
+              <div style="font-size:32px;font-weight:800;color:var(--ac-ink);">${escapeHtml(q.targetText ?? '')}</div>
+              ${effHints && q.phonetic ? `<div style="font-size:14.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(q.phonetic)}${q.hanViet ? ` · Hán–Việt: ${escapeHtml(q.hanViet)}` : ''}</div>` : ''}
+              <div style="display:flex;gap:8px;margin-top:8px;">
+                <button type="button" class="btn btn-sm btn-listen" data-ls-play="1">Nghe mẫu (R)</button>
+                <button type="button" class="btn btn-sm btn-soft" data-ls-play="0.72">Chậm 0.72×</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+          ${(q.options ?? [])
+            .map(
+              (o, i) => `
+              <button type="button" class="yw-match-card ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${feedback ? 'disabled' : ''}>
+                <span style="font-size:11.5px;color:var(--ac-muted);font-weight:700;">Phím ${i + 1}</span>
+                <span style="font-size:16px;">${escapeHtml(o.label)}</span>
+              </button>
+            `,
+            )
+            .join('')}
+        </div>
+      `;
+    } else if (q.kind === 'listen-target') {
+      bodyHtml = `
+        <div style="padding:20px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);margin:14px 0 20px;">
+          <div style="font-size:14px;color:var(--ac-muted);font-weight:600;margin-bottom:12px;">Nghe kỹ âm thanh bản xứ rồi chọn đúng từ tương ứng.</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-listen" data-ls-play="1">Nghe âm thanh</button>
+            <button type="button" class="btn btn-soft" data-ls-play="0.72">Nghe chậm 0.72×</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
+          ${(q.options ?? [])
+            .map(
+              (o, i) => `
+              <button type="button" class="yw-match-card ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${feedback ? 'disabled' : ''}>
+                <span style="font-size:11.5px;color:var(--ac-muted);font-weight:700;">Phím ${i + 1}</span>
+                <span style="font-size:21px;font-weight:800;">${escapeHtml(o.label)}</span>
+                ${feedback && o.sub ? `<span style="font-size:12.5px;color:var(--ac-muted);">${escapeHtml(o.sub)}</span>` : ''}
+              </button>
+            `,
+            )
+            .join('')}
+        </div>
+      `;
+    } else if (q.kind === 'pattern-cloze') {
+      bodyHtml = `
+        <div style="padding:20px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);margin:14px 0 20px;">
+          <div style="font-size:28px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">${escapeHtml(q.targetText ?? '')}</div>
+          <div style="font-size:14.5px;color:var(--ac-muted);font-weight:600;">Nghĩa: ${escapeHtml(q.sentenceVi ?? '')}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;">
+          ${(q.options ?? [])
+            .map(
+              (o, i) => `
+              <button type="button" class="yw-match-card ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${feedback ? 'disabled' : ''}>
+                <span style="font-size:11.5px;color:var(--ac-muted);font-weight:700;">Phím ${i + 1}</span>
+                <span style="font-size:22px;font-weight:800;">${escapeHtml(o.label)}</span>
+                ${o.sub ? `<span style="font-size:12.5px;color:var(--ac-muted);">${escapeHtml(o.sub)}</span>` : ''}
+              </button>
+            `,
+            )
+            .join('')}
+        </div>
+      `;
+    } else if (q.kind === 'match-pairs') {
+      bodyHtml = `
+        <div class="yw-match-grid">
+          <div class="yw-match-col">
+            ${mpLeft
+              .map((it) => {
+                const m = mpMatched.has(it.id);
+                const cls = m ? 'is-matched' : mpWrong?.l === it.id ? 'is-wrong' : mpSelL === it.id ? 'is-selected' : '';
+                return `
+                  <button type="button" class="yw-match-card ${cls}" data-lmp-l="${escapeHtml(it.id)}" ${m || feedback ? 'disabled' : ''}>
+                    ${effHints && it.reading && it.reading !== it.target ? `<span style="font-size:12px;color:var(--ac-brand-text);">${escapeHtml(it.reading)}</span>` : ''}
+                    <span style="font-size:19px;font-weight:800;">${escapeHtml(it.target)}</span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+          <div class="yw-match-col">
+            ${mpRight
+              .map((it) => {
+                const m = mpMatched.has(it.id);
+                const cls = m ? 'is-matched' : mpWrong?.r === it.id ? 'is-wrong' : mpSelR === it.id ? 'is-selected' : '';
+                return `
+                  <button type="button" class="yw-match-card ${cls}" data-lmp-r="${escapeHtml(it.id)}" ${m || feedback ? 'disabled' : ''}>
+                    <span style="font-size:15px;">${escapeHtml(it.vi)}</span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
+      `;
+    } else if (q.kind === 'translate-to-vi' || q.kind === 'translate-to-target' || q.kind === 'listen-tap') {
+      const toVi = q.kind === 'translate-to-vi';
+      const isListenTap = q.kind === 'listen-tap';
+      bodyHtml = `
+        <div style="margin:14px 0 18px;">
+          <div class="yw-transcript-box" style="width:100%;box-sizing:border-box;">
+            ${
+              isListenTap
+                ? `<div style="font-size:13.5px;font-weight:700;color:var(--ac-muted);">Nghe kỹ cả câu (Nghĩa: “${escapeHtml(q.sentenceVi ?? '')}”)</div>
+                   <div style="display:flex;gap:8px;margin-top:8px;">
+                     <button type="button" class="btn btn-sm btn-listen" data-ls-play="1">Nghe cả câu</button>
+                     <button type="button" class="btn btn-sm btn-soft" data-ls-play="0.72">Chậm 0.72×</button>
+                   </div>`
+                : toVi
+                  ? `${effHints && q.sentenceReading && q.sentenceReading !== q.sentenceTarget ? `<div style="font-size:14px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(q.sentenceReading)}</div>` : ''}
+                     ${renderPeekableTarget(q.sentenceTarget ?? '', 24)}
+                     <div style="font-size:12px;color:var(--ac-muted);margin-top:2px;">Chạm từng từ gạch chấm để nghe & tra nghĩa nhanh</div>
+                     <div style="display:flex;gap:8px;margin-top:8px;">
+                       <button type="button" class="btn btn-sm btn-listen" data-ls-play="1">Nghe chuẩn</button>
+                       <button type="button" class="btn btn-sm btn-soft" data-ls-play="0.72">Chậm 0.72×</button>
+                     </div>`
+                  : `<div style="font-size:12px;font-weight:800;color:var(--ac-muted);text-transform:uppercase;">Dịch sang ${lang === 'en' ? 'Tiếng Anh' : 'Tiếng Nhật'}</div>
+                     <div style="font-size:20px;font-weight:800;color:var(--ac-ink);">“${escapeHtml(q.sentenceVi ?? '')}”</div>
+                     <button type="button" class="btn btn-sm btn-soft" data-ls-play="1" style="margin-top:8px;">Nghe gợi ý</button>`
+            }
+          </div>
+          ${toVi ? renderPeekHtml() : ''}
+        </div>
+        ${
+          useKeyboard
+            ? `<textarea data-ls-typed rows="2" placeholder="${toVi ? 'Nhập câu dịch tiếng Việt...' : lang === 'en' ? 'Nhập câu tiếng Anh...' : 'Nhập Kanji, Hiragana hoặc Romaji...'}" style="width:100%;box-sizing:border-box;padding:14px 16px;border-radius:16px;border:2px solid var(--ac-border-strong);font-size:18px;font-weight:600;background:var(--ac-surface);color:var(--ac-ink);margin-bottom:14px;" ${feedback ? 'disabled' : ''}>${escapeHtml(typedAnswer)}</textarea>`
+            : `<div style="min-height:70px;padding:12px 14px;border-radius:16px;border:2px dashed var(--ac-border-strong);background:var(--ac-surface);display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;">
+                ${
+                  wbChosen.length === 0
+                    ? `<span style="color:var(--ac-muted);font-size:14px;">Chạm các thẻ bên dưới để xếp thành câu…</span>`
+                    : wbChosen.map((t) => `<button type="button" class="btn btn-soft" data-lwb-rm="${t.idx}" ${feedback ? 'disabled' : ''}>${escapeHtml(t.text)}</button>`).join('')
+                }
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:9px;margin-bottom:16px;">
+                ${wbPool.map((t) => `<button type="button" class="btn btn-soft" data-lwb-add="${t.idx}" ${feedback ? 'disabled' : ''}>${escapeHtml(t.text)}</button>`).join('')}
+              </div>`
+        }
+        ${
+          !feedback
+            ? `<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                <div style="display:flex;gap:8px;">
+                  <button type="button" class="btn btn-comm" data-lwb-check ${(!useKeyboard && wbChosen.length === 0) || (useKeyboard && !typedAnswer.trim()) ? 'disabled' : ''}>Kiểm tra đáp án</button>
+                  ${!useKeyboard ? `<button type="button" class="btn btn-soft" data-lwb-clear ${wbChosen.length === 0 ? 'disabled' : ''}>Xếp lại</button>` : ''}
+                </div>
+                <button type="button" class="btn btn-sm btn-soft" data-ls-kb>${useKeyboard ? 'Dùng thẻ từ' : 'Dùng bàn phím'}</button>
+              </div>`
+            : ''
+        }
+      `;
+    } else if (q.kind === 'quick-speak') {
+      bodyHtml = `
+        <div class="yw-transcript-box" style="width:100%;box-sizing:border-box;margin:14px 0 18px;">
+          ${effHints && q.reading && q.reading !== q.targetText ? `<div style="font-size:14.5px;color:var(--ac-brand-text);font-weight:700;">${escapeHtml(q.reading)}</div>` : ''}
+          <div style="font-size:26px;font-weight:800;color:var(--ac-ink);">${escapeHtml(q.targetText ?? '')}</div>
+          <div style="font-size:14.5px;color:var(--ac-muted);">${escapeHtml(q.meaningVi ?? '')}</div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+          <button type="button" class="btn btn-listen" data-ls-play="1">Nghe mẫu</button>
+          <button type="button" class="btn btn-soft" data-ls-play="0.72">Đọc chậm</button>
+          ${hasAsr ? `<button type="button" class="btn btn-comm" data-ls-asr ${isListeningAsr || feedback ? 'disabled' : ''}>${isListeningAsr ? 'Đang nghe...' : 'Nói để chấm điểm'}</button>` : ''}
+          ${recorder.supported ? `<button type="button" class="btn btn-soft" data-ls-rec>${isRecording ? 'Dừng thu WAV' : 'Thu âm tự nghe'}</button>` : ''}
+          ${recordedUrl ? `<button type="button" class="btn btn-soft" data-ls-playrec>Nghe lại giọng mình</button>` : ''}
+        </div>
+        ${speakStatus ? `<div style="font-size:13.5px;font-weight:700;color:var(--ac-brand-text);margin-bottom:10px;">${escapeHtml(speakStatus)}</div>` : ''}
+        ${pronReport ? renderPronunciationReportHtml(pronReport, lang) : ''}
+        ${
+          !feedback
+            ? `<div style="display:flex;gap:10px;padding-top:12px;border-top:1.5px solid var(--ac-border);">
+                <button type="button" class="btn btn-comm" data-ls-spdone>Tôi đã đọc theo rõ ràng</button>
+                <button type="button" class="btn btn-soft" data-ls-spskip>Bỏ qua lúc này</button>
+              </div>`
+            : ''
+        }
+      `;
+    }
+
+    shell.body.innerHTML = `
+      <div class="ac-question-stage">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="yw-hearts-pill">${opts.mode === 'placement' || opts.mode === 'recover-heart' ? 'Không giới hạn' : `${hearts}/${maxHearts} Tim`}</span>
+            ${combo >= 2 ? `<span class="yw-combo-pill">Combo ×${combo}</span>` : ''}
+            ${isHardBirdbrain ? `<span class="yw-room-pill is-legendary">Thử thách nâng cao ×2 XP</span>` : ''}
+          </div>
+          ${
+            !isLegendary
+              ? `<button type="button" class="btn btn-sm ${showHints ? 'btn-comm' : 'btn-soft'}" data-ls-hints>
+                  ${lang === 'en' ? 'IPA' : 'Furigana'}: ${showHints ? 'Bật' : 'Tắt'}
+                </button>`
+              : `<span class="yw-room-pill is-legendary">Huyền Thoại</span>`
+          }
+        </div>
+        <div style="margin-bottom:10px;"><span class="yw-room-pill ${isLegendary ? 'is-legendary' : ''}">${escapeHtml(q.badge)}</span></div>
+        <h2 style="margin:0 0 14px;font-size:22px;font-weight:800;color:var(--ac-ink);">${escapeHtml(q.promptVi)}</h2>
+        ${bodyHtml}
+      </div>
+    `;
+
+    document.querySelector('.feedback-bar')?.remove();
+    if (feedback) {
+      const bar = document.createElement('div');
+      bar.className = `feedback-bar ${feedback.ok ? 'is-ok' : 'is-err'}`;
+      bar.innerHTML = `
+        <div class="feedback-bar-inner">
+          <div style="flex:1;min-width:220px;">
+            <strong style="font-size:18px;">${feedback.ok ? (isHardBirdbrain ? 'Xuất sắc · Thử thách ×2 XP!' : 'Chính xác!') : 'Xem lại đáp án nhé'}</strong>
+            <div style="font-size:14.5px;font-weight:600;margin-top:3px;">${escapeHtml(feedback.msg)}</div>
+            ${feedback.coach ? `<div style="margin-top:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.78);color:#0F172A;font-size:13px;font-weight:600;">${escapeHtml(feedback.coach)}</div>` : ''}
+            ${
+              feedback.deepExplain
+                ? `<ul style="margin:8px 0 0;padding:8px 14px 8px 26px;border-radius:10px;background:rgba(255,255,255,0.92);color:#0F172A;font-size:12.5px;font-weight:600;">${feedback.deepExplain
+                    .map((b) => `<li style="margin:2px 0;">${escapeHtml(b)}</li>`)
+                    .join('')}</ul>`
+                : ''
+            }
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            ${
+              !feedback.ok && !feedback.deepExplain
+                ? `<button type="button" class="btn btn-sm btn-soft" data-ls-explain ${explainingBusy ? 'disabled' : ''}>${explainingBusy ? 'Đang phân tích…' : 'Giải thích lỗi sâu'}</button>`
+                : ''
+            }
+            <button type="button" class="btn ${feedback.ok ? 'btn-comm' : 'btn-soft'}" data-ls-next style="min-width:150px;">Tiếp tục (Enter)</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(bar);
+      bar.querySelector('[data-ls-next]')?.addEventListener('click', goNext);
+      bar.querySelector('[data-ls-explain]')?.addEventListener('click', async () => {
+        if (!feedback || explainingBusy) return;
+        explainingBusy = true;
+        render();
+        const res = await explainAnswerWithAi({
+          lang,
+          userRaw: feedback.userRaw ?? '',
+          expectedTarget: q.sentenceTarget ?? q.targetText ?? q.answer,
+          meaningVi: q.sentenceVi ?? q.meaningVi,
+        });
+        explainingBusy = false;
+        if (feedback) feedback.deepExplain = res.bulletsVi;
+        render();
+      });
+    }
+
+    // Tap-to-Peek bindings
+    shell.body.querySelectorAll<HTMLElement>('[data-lpeek]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const tok = b.dataset.lpeek ?? '';
+        if (peekWord?.text === tok) {
+          peekWord = null;
+          render();
+          return;
+        }
+        const found = wordIndex.get(tok.toLowerCase()) ?? wordIndex.get(tok);
+        peekWord = {
+          text: tok,
+          sub: found ? (found.reading && found.reading !== found.text ? `${found.reading} · ${found.phonetic}` : found.phonetic) : '',
+          vi: found?.meaningVi ?? 'Từ trong câu mẫu',
+        };
+        speakLangText(lang, tok, 0.92);
+        render();
+      });
+    });
+    shell.body.querySelector('[data-lpeek-play]')?.addEventListener('click', () => {
+      if (peekWord) speakLangText(lang, peekWord.text, 0.9);
+    });
+    shell.body.querySelector('[data-lpeek-close]')?.addEventListener('click', () => {
+      peekWord = null;
+      render();
+    });
+
+    shell.body.querySelector('[data-ls-hints]')?.addEventListener('click', () => {
+      showHints = !showHints;
+      render();
+    });
+    shell.body.querySelectorAll<HTMLElement>('[data-ls-play]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const txt = q.sentenceTarget ?? q.targetText ?? '';
+        speakLangText(lang, txt, Number(b.dataset.lsPlay) || 1);
+      });
+    });
+    shell.body.querySelectorAll<HTMLElement>('[data-ls-opt]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const val = b.dataset.lsOpt ?? '';
+        finishQ(val === q.answer, q, undefined, val);
+      });
+    });
+
+    const checkPair = () => {
+      if (!mpSelL || !mpSelR) return;
+      if (mpSelL === mpSelR) {
+        mpMatched.add(mpSelL);
+        mpSelL = null;
+        mpSelR = null;
+        mpWrong = null;
+        audioService.playSfx('ok');
+        if (q.pairs && mpMatched.size >= q.pairs.length) {
+          finishQ(true, q);
+          return;
+        }
+        render();
+      } else {
+        mpWrong = { l: mpSelL, r: mpSelR };
+        audioService.playSfx('err');
+        render();
+        window.setTimeout(() => {
+          mpWrong = null;
+          mpSelL = null;
+          mpSelR = null;
+          render();
+        }, 360);
+      }
+    };
+    shell.body.querySelectorAll<HTMLElement>('[data-lmp-l]').forEach((b) => {
+      b.addEventListener('click', () => {
+        mpSelL = b.dataset.lmpL ?? '';
+        const found = mpLeft.find((x) => x.id === mpSelL);
+        if (found) speakLangText(lang, found.target, 0.96);
+        checkPair();
+        if (!feedback && !mpWrong) render();
+      });
+    });
+    shell.body.querySelectorAll<HTMLElement>('[data-lmp-r]').forEach((b) => {
+      b.addEventListener('click', () => {
+        mpSelR = b.dataset.lmpR ?? '';
+        checkPair();
+        if (!feedback && !mpWrong) render();
+      });
+    });
+
+    shell.body.querySelectorAll<HTMLElement>('[data-lwb-add]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const idx = Number(b.dataset.lwbAdd);
+        const pos = wbPool.findIndex((x) => x.idx === idx);
+        if (pos < 0) return;
+        const [item] = wbPool.splice(pos, 1);
+        wbChosen.push(item);
+        audioService.playSfx('pop');
+        if (q.kind !== 'translate-to-vi') speakLangText(lang, item.text, 1.05);
+        render();
+      });
+    });
+    shell.body.querySelectorAll<HTMLElement>('[data-lwb-rm]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const idx = Number(b.dataset.lwbRm);
+        const pos = wbChosen.findIndex((x) => x.idx === idx);
+        if (pos < 0) return;
+        const [item] = wbChosen.splice(pos, 1);
+        wbPool.push(item);
+        audioService.playSfx('pop');
+        render();
+      });
+    });
+    shell.body.querySelector('[data-lwb-clear]')?.addEventListener('click', () => {
+      wbPool = [...wbPool, ...wbChosen];
+      wbChosen = [];
+      render();
+    });
+    shell.body.querySelector('[data-ls-kb]')?.addEventListener('click', () => {
+      useKeyboard = !useKeyboard;
+      render();
+    });
+    shell.body.querySelector<HTMLTextAreaElement>('[data-ls-typed]')?.addEventListener('input', (e) => {
+      typedAnswer = (e.target as HTMLTextAreaElement).value;
+      const btn = shell.body.querySelector<HTMLButtonElement>('[data-lwb-check]');
+      if (btn) btn.disabled = !typedAnswer.trim();
+    });
+    shell.body.querySelector('[data-lwb-check]')?.addEventListener('click', () => {
+      if (q.kind === 'translate-to-vi') {
+        const raw = useKeyboard ? typedAnswer : wbChosen.map((x) => x.text).join(' ');
+        const g = gradeLangViAnswer(raw, q.sentenceVi ?? q.answer);
+        finishQ(g.ok, q, g.typoNotice ?? q.explainVi, raw);
+      } else {
+        const joiner = lang === 'en' ? ' ' : '';
+        const raw = useKeyboard ? typedAnswer : wbChosen.map((x) => x.text).join(joiner);
+        const g = gradeLangTargetAnswer(lang, raw, q.sentenceTarget ?? q.answer, q.sentenceReading, q.phonetic);
+        finishQ(g.ok, q, g.note ?? q.explainVi, raw);
+      }
+    });
+
+    shell.body.querySelector('[data-ls-asr]')?.addEventListener('click', async () => {
+      if (isListeningAsr || feedback) return;
+      stopLangSpeech();
+      isListeningAsr = true;
+      speakStatus = 'Đang lắng nghe giọng đọc của bạn…';
+      render();
+      try {
+        const res = await recognizeOnce({
+          target: q.targetText,
+          lang: lang === 'en' ? getEnglishAccent() : 'ja-JP',
+          timeoutMs: 11000,
+        });
+        isListeningAsr = false;
+        pronReport = evaluatePronunciation(lang, q.targetText ?? '', res.transcript);
+        const g = gradeLangTargetAnswer(lang, res.transcript, q.targetText ?? '', q.reading, q.phonetic);
+        if (g.ok || pronReport.scorePct >= 70) {
+          speakStatus = `Máy nhận diện: “${res.transcript}” (Khớp ${pronReport.scorePct}%)`;
+          finishQ(true, q, `Phát âm tốt (${pronReport.scorePct}%)! Máy nhận diện: "${res.transcript}".`);
+        } else {
+          speakStatus = `Máy nghe được: “${res.transcript}” — xem phân tích từng từ bên dưới rồi thử lại nhé.`;
+          render();
+        }
+      } catch (err) {
+        isListeningAsr = false;
+        speakStatus =
+          err instanceof RecognizeError
+            ? `${recognizeErrorMessage(err.kind)} Bạn có thể thu WAV tự nghe hoặc bấm xác nhận.`
+            : 'Chưa nhận diện được giọng — bạn có thể thu WAV tự nghe hoặc bấm xác nhận.';
+        render();
+      }
+    });
+    shell.body.querySelector('[data-ls-rec]')?.addEventListener('click', async () => {
+      if (isRecording) {
+        const url = await recorder.stop().catch(() => null);
+        isRecording = false;
+        if (url) {
+          if (recordedUrl) revokeRecordedAudio(recordedUrl);
+          recordedUrl = url;
+          speakStatus = 'Đã thu xong — bấm "Nghe lại giọng mình" để so với giọng mẫu.';
+        } else {
+          speakStatus = recorder.getLastErrorMessage();
+        }
+        render();
+        return;
+      }
+      const ok = await recorder.start();
+      isRecording = ok;
+      speakStatus = ok ? 'Đang thu âm… đọc to rồi bấm Dừng.' : recorder.getLastErrorMessage();
+      render();
+    });
+    shell.body.querySelector('[data-ls-playrec]')?.addEventListener('click', () => {
+      if (recordedUrl) void playRecordedAudio(recordedUrl);
+    });
+    shell.body.querySelector('[data-ls-spdone]')?.addEventListener('click', () => finishQ(true, q));
+    shell.body.querySelector('[data-ls-spskip]')?.addEventListener('click', goNext);
+  };
+
+  const onKey = (e: KeyboardEvent) => {
+    if (done) return;
+    if (showGrammarIntro && e.key === 'Enter') {
+      e.preventDefault();
+      showGrammarIntro = false;
+      render();
+      return;
+    }
+    const tag = document.activeElement?.tagName;
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA';
+    if (!typing && (e.key === 'r' || e.key === 'R')) {
+      const q = queue[qIdx];
+      const txt = q?.sentenceTarget ?? q?.targetText;
+      if (txt) {
+        e.preventDefault();
+        speakLangText(lang, txt, 0.95);
+      }
+      return;
+    }
+    if (!typing && !isLegendary && (e.key === 'p' || e.key === 'P')) {
+      showHints = !showHints;
+      render();
+      return;
+    }
+    if (e.key === 'Enter' && feedback) {
+      e.preventDefault();
+      goNext();
+      return;
+    }
+    if (!typing && !feedback) {
+      const q = queue[qIdx];
+      if ((q.kind === 'listen-meaning' || q.kind === 'listen-target' || q.kind === 'pattern-cloze') && q.options) {
+        const n = Number(e.key);
+        if (n >= 1 && n <= q.options.length) {
+          const val = q.options[n - 1].value;
+          finishQ(val === q.answer, q, undefined, val);
+        }
+      }
+    }
+  };
+  document.addEventListener('keydown', onKey);
+  render();
+
+  return () => {
+    document.removeEventListener('keydown', onKey);
+    document.querySelector('.feedback-bar')?.remove();
+    stopLangSpeech();
+    stopRecordedPlayback();
+    if (isRecording) void recorder.stop();
+    if (recordedUrl) revokeRecordedAudio(recordedUrl);
+  };
+}

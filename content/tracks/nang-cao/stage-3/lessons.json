@@ -1,0 +1,6295 @@
+[
+  {
+    "id": "nc-t17-giao-tiep",
+    "stage": 3,
+    "topicId": 17,
+    "title": "Bày tỏ ý kiến & lý lẽ",
+    "type": "giao-tiep",
+    "xp": 40,
+    "coinReward": 55,
+    "storyContextVi": "Yubao và Linh tới Thanh Đảo, thành phố biển có bia nổi tiếng và cầu Trạm Kiều. Ở lớp học thêm buổi tối, cả lớp mở buổi thảo luận đầu tiên của Chặng 3: mỗi người phải nêu quan điểm, đưa lý do và ví dụ — Yubao xung phong nói trước, Linh ngồi cạnh sẵn sàng phản biện nhẹ.",
+    "bridgeFromPrevVi": "Chặng 2 khép lại ở Nam Kinh với việc chuyển nhà xong xuôi — sang Chặng 3, Yubao và Linh bắt đầu học cách nói ý kiến và kể chuyện như người lớn.",
+    "bridgeToNextVi": "Thảo luận xong, Linh rủ Yubao ngày mai kể lại một trải nghiệm đáng nhớ nhất của chuyến đi năm ngoái.",
+    "recapWordIds": [],
+    "grammarSpotlight": {
+      "title": "Trình bày quan điểm: nêu看法, đưa理由,举例 để证明",
+      "formula": "我的看法是___,我的理由是___。",
+      "explainVi": "Khi bày tỏ ý kiến, đi ba bước: nêu quan điểm (khung đầu câu), nói lý do, rồi nêu một ví dụ cụ thể để chứng minh. Linh có thể không đồng ý — cứ bình tĩnh đưa ví dụ.",
+      "vsVietnameseVi": "Giống tiếng Việt: quan điểm của mình là…, lý do của mình là…, ví dụ như… — thứ tự ba bước giống hệt.",
+      "commonMistakeVi": "Chỉ nói quan điểm mà không đưa lý do và ví dụ thì lý lẽ rất yếu; cũng đừng quên tổng kết lại ở cuối buổi thảo luận.",
+      "examples": [
+        {
+          "hanzi": "我的看法是,学习汉语要多说话,多交流。",
+          "pinyin": "wǒ de kàn fǎ shì, xué xí Hàn yǔ yào duō shuō huà, duō jiāo liú。",
+          "vi": "Quan điểm của mình là: học tiếng Trung phải nói nhiều, trao đổi nhiều.",
+          "audio": "audio/teacher-c7e8d20f0109.mp3"
+        },
+        {
+          "hanzi": "比如,他常常练习说话,所以进步很快。",
+          "pinyin": "bǐ rú, tā cháng cháng liàn xí shuō huà, suǒ yǐ jìn bù hěn kuài。",
+          "vi": "Ví dụ như: anh ấy thường xuyên luyện nói, nên tiến bộ rất nhanh.",
+          "audio": "audio/teacher-6a2f3d5d3830.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Ở Trung Quốc, khi thảo luận trong lớp, học sinh thường nêu quan điểm theo đúng ba bước: quan điểm, lý do, ví dụ — nói có thứ tự được coi là tôn trọng người nghe.",
+    "newWords": [
+      "w-nc-t17-1",
+      "w-nc-t17-2",
+      "w-nc-t17-3",
+      "w-nc-t17-4",
+      "w-nc-t17-5"
+    ],
+    "patterns": [
+      {
+        "id": "p-nc-t17-1",
+        "frame": "我的看法是,___。",
+        "pinyin": "wǒ de kàn fǎ shì, ___。",
+        "meaningVi": "Quan điểm của mình là …",
+        "exampleHanzi": "我的看法是,学习汉语要多交流。",
+        "examplePinyin": "wǒ de kàn fǎ shì, xué xí Hàn yǔ yào duō jiāo liú。",
+        "exampleVi": "Quan điểm của mình là: học tiếng Trung phải trao đổi nhiều.",
+        "slots": {
+          "promptVi": "Chọn phần hợp lý để hoàn thành câu nêu quan điểm:",
+          "choices": [
+            {
+              "hanzi": "学习汉语要多交流",
+              "pinyin": "xué xí Hàn yǔ yào duō jiāo liú",
+              "vi": "học tiếng Trung phải trao đổi nhiều"
+            },
+            {
+              "hanzi": "我要一杯奶茶",
+              "pinyin": "wǒ yào yī bēi nǎi chá",
+              "vi": "mình muốn một ly trà sữa"
+            },
+            {
+              "hanzi": "今天海边很冷",
+              "pinyin": "jīn tiān hǎi biān hěn lěng",
+              "vi": "hôm nay bờ biển rất lạnh"
+            }
+          ],
+          "answerHanzi": "学习汉语要多交流"
+        },
+        "audio": "audio/teacher-dc614e266d09.mp3"
+      },
+      {
+        "id": "p-nc-t17-2",
+        "frame": "我的理由是,___。",
+        "pinyin": "wǒ de lǐ yóu shì, ___。",
+        "meaningVi": "Lý do của mình là …",
+        "exampleHanzi": "我的理由是,这样做对大家都好。",
+        "examplePinyin": "wǒ de lǐ yóu shì, zhè yàng zuò duì dà jiā dōu hǎo。",
+        "exampleVi": "Lý do của mình là: làm như vậy tốt cho mọi người.",
+        "slots": {
+          "promptVi": "Chọn lý do hợp lý nhất:",
+          "choices": [
+            {
+              "hanzi": "这样做对大家都好",
+              "pinyin": "zhè yàng zuò duì dà jiā dōu hǎo",
+              "vi": "làm vậy tốt cho mọi người"
+            },
+            {
+              "hanzi": "我喜欢红色",
+              "pinyin": "wǒ xǐ huan hóng sè",
+              "vi": "mình thích màu đỏ"
+            },
+            {
+              "hanzi": "昨天下雨了",
+              "pinyin": "zuó tiān xià yǔ le",
+              "vi": "hôm qua trời mưa rồi"
+            }
+          ],
+          "answerHanzi": "这样做对大家都好"
+        },
+        "audio": "audio/teacher-bebbdfbcdd8f.mp3"
+      },
+      {
+        "id": "p-nc-t17-3",
+        "frame": "我们应该多___。",
+        "pinyin": "wǒ men yīng gāi duō ___。",
+        "meaningVi": "Chúng mình nên … nhiều hơn.",
+        "exampleHanzi": "我们应该多交流。",
+        "examplePinyin": "wǒ men yīng gāi duō jiāo liú。",
+        "exampleVi": "Chúng mình nên trao đổi nhiều hơn.",
+        "slots": {
+          "promptVi": "Điền từ \"trao đổi\":",
+          "choices": [
+            {
+              "hanzi": "交流",
+              "pinyin": "jiāo liú",
+              "vi": "trao đổi"
+            },
+            {
+              "hanzi": "看法",
+              "pinyin": "kàn fǎ",
+              "vi": "quan điểm"
+            },
+            {
+              "hanzi": "总结",
+              "pinyin": "zǒng jié",
+              "vi": "tổng kết"
+            }
+          ],
+          "answerHanzi": "交流"
+        },
+        "audio": "audio/teacher-80055f5fa4a0.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "Yubao,你对学习汉语有什么看法?",
+        "pinyin": "Yubao, nǐ duì xué xí Hàn yǔ yǒu shén me kàn fǎ?",
+        "vi": "Yubao này, bạn có quan điểm gì về việc học tiếng Trung?",
+        "mode": "npc",
+        "audio": "audio/female-4e34f68b36d8.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我的看法是,在线学习很方便,但是交流太少。",
+        "pinyin": "wǒ de kàn fǎ shì, zài xiàn xué xí hěn fāng biàn, dàn shì jiāo liú tài shǎo。",
+        "vi": "Quan điểm của mình là: học trực tuyến rất tiện, nhưng trao đổi quá ít.",
+        "mode": "choice",
+        "goalLabel": "Nêu quan điểm của mình",
+        "choices": [
+          {
+            "hanzi": "我的看法是,在线学习很方便,但是交流太少。",
+            "pinyin": "wǒ de kàn fǎ shì, zài xiàn xué xí hěn fāng biàn, dàn shì jiāo liú tài shǎo。",
+            "vi": "Quan điểm của mình là: học trực tuyến rất tiện, nhưng trao đổi quá ít.",
+            "correct": true
+          },
+          {
+            "hanzi": "我要一杯奶茶。",
+            "pinyin": "wǒ yào yī bēi nǎi chá。",
+            "vi": "Cho mình một ly trà sữa.",
+            "correct": false
+          },
+          {
+            "hanzi": "今天海边很冷。",
+            "pinyin": "jīn tiān hǎi biān hěn lěng。",
+            "vi": "Hôm nay bờ biển rất lạnh.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-09d046305827.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "我有别的看法。在线学习也可以交流。",
+        "pinyin": "wǒ yǒu bié de kàn fǎ。 zài xiàn xué xí yě kě yǐ jiāo liú。",
+        "vi": "Mình có cách nhìn khác. Học trực tuyến cũng có thể trao đổi mà.",
+        "mode": "npc",
+        "audio": "audio/female-3f6c1ef43983.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我的理由是,在学校学习可以常常和同学说话。",
+        "pinyin": "wǒ de lǐ yóu shì, zài xué xiào xué xí kě yǐ cháng cháng hé tóng xué shuō huà。",
+        "vi": "Lý do của mình là: học ở trường có thể thường xuyên nói chuyện với bạn học.",
+        "mode": "tiles",
+        "goalLabel": "Đưa lý do của mình",
+        "tilePrompt": [
+          "我的理由是",
+          "在学校学习",
+          "可以常常",
+          "和同学说话"
+        ],
+        "audio": "audio/male-50b06fcfdaae.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "你能举例证明你的看法吗?",
+        "pinyin": "nǐ néng jǔ lì zhèng míng nǐ de kàn fǎ ma?",
+        "vi": "Bạn có thể nêu ví dụ để chứng minh quan điểm của mình không?",
+        "mode": "npc",
+        "audio": "audio/female-e2518edc9fa0.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "比如,我去年在学校学习,考试分数进步了很多。",
+        "pinyin": "bǐ rú, wǒ qù nián zài xué xiào xué xí, kǎo shì fēn shù jìn bù le hěn duō。",
+        "vi": "Ví dụ như: năm ngoái mình học ở trường, điểm thi tiến bộ rất nhiều.",
+        "mode": "shadow",
+        "audio": "audio/male-94775c998efc.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "看来,你的事很有用。",
+        "pinyin": "kàn lai, nǐ de shì hěn yǒu yòng。",
+        "vi": "Xem ra ví dụ của bạn rất thuyết phục.",
+        "mode": "npc",
+        "audio": "audio/female-76b4cfaadb65.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "总之,我们要多交流,多练习。",
+        "pinyin": "zǒng zhī, wǒ men yào duō jiāo liú, duō liàn xí。",
+        "vi": "Tóm lại, chúng mình phải trao đổi nhiều, luyện tập nhiều.",
+        "mode": "pinyin",
+        "audio": "audio/male-449899328715.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "你说得对。我们总结一下今天的看法吧。",
+        "pinyin": "nǐ shuō de duì。 wǒ men zǒng jié yī xià jīn tiān de kàn fǎ ba。",
+        "vi": "Bạn nói đúng. Chúng mình tổng kết lại quan điểm hôm nay nhé.",
+        "mode": "npc",
+        "audio": "audio/female-3374747f59e4.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-nc-t17g-1",
+        "kind": "meaning-choice",
+        "promptVi": "Từ \"看法\" (kàn fǎ) nghĩa là gì?",
+        "options": [
+          {
+            "label": "quan điểm, cách nhìn",
+            "value": "quan điểm, cách nhìn"
+          },
+          {
+            "label": "chứng minh",
+            "value": "chứng minh"
+          },
+          {
+            "label": "nêu ví dụ",
+            "value": "nêu ví dụ"
+          },
+          {
+            "label": "tổng kết, tóm lại",
+            "value": "tổng kết, tóm lại"
+          }
+        ],
+        "answer": "quan điểm, cách nhìn"
+      },
+      {
+        "id": "ex-nc-t17g-2",
+        "kind": "meaning-choice",
+        "promptVi": "Từ \"总结\" (zǒng jié) nghĩa là gì?",
+        "options": [
+          {
+            "label": "tổng kết, tóm lại",
+            "value": "tổng kết, tóm lại"
+          },
+          {
+            "label": "trao đổi, giao lưu",
+            "value": "trao đổi, giao lưu"
+          },
+          {
+            "label": "quan điểm, cách nhìn",
+            "value": "quan điểm, cách nhìn"
+          },
+          {
+            "label": "chứng minh",
+            "value": "chứng minh"
+          }
+        ],
+        "answer": "tổng kết, tóm lại"
+      },
+      {
+        "id": "ex-nc-t17g-3",
+        "kind": "hanzi-choice",
+        "promptVi": "Chữ Hán của \"zhèng míng\" (chứng minh) là gì?",
+        "options": [
+          {
+            "label": "证明",
+            "value": "证明"
+          },
+          {
+            "label": "举例",
+            "value": "举例"
+          },
+          {
+            "label": "总结",
+            "value": "总结"
+          },
+          {
+            "label": "交流",
+            "value": "交流"
+          }
+        ],
+        "answer": "证明"
+      },
+      {
+        "id": "ex-nc-t17g-4",
+        "kind": "match-pairs",
+        "promptVi": "Nối từ với nghĩa đúng:",
+        "pairs": [
+          {
+            "hanzi": "看法",
+            "pinyin": "kàn fǎ",
+            "vi": "quan điểm, cách nhìn"
+          },
+          {
+            "hanzi": "证明",
+            "pinyin": "zhèng míng",
+            "vi": "chứng minh"
+          },
+          {
+            "hanzi": "举例",
+            "pinyin": "jǔ lì",
+            "vi": "nêu ví dụ"
+          },
+          {
+            "hanzi": "交流",
+            "pinyin": "jiāo liú",
+            "vi": "trao đổi, giao lưu"
+          }
+        ]
+      },
+      {
+        "id": "ex-nc-t17g-5",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ còn thiếu vào câu:",
+        "hanziPrompt": "我的看法是,学习汉语要多说话,多交流。",
+        "pinyinPrompt": "wǒ de kàn fǎ shì, xué xí Hàn yǔ yào duō shuō huà, duō jiāo liú。",
+        "answer": "看法"
+      },
+      {
+        "id": "ex-nc-t17g-6",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép các thẻ thành câu đúng:",
+        "hanziPrompt": "我的理由是,在学校学习可以常常和同学说话。",
+        "pinyinPrompt": "wǒ de lǐ yóu shì, zài xué xiào xué xí kě yǐ cháng cháng hé tóng xué shuō huà。",
+        "tiles": [
+          "我的理由是",
+          "在学校学习",
+          "可以常常",
+          "和同学说话"
+        ],
+        "answer": "我的理由是,在学校学习可以常常和同学说话。"
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "你觉得住在海边好吗?为什么?",
+        "npcPinyin": "nǐ jué de zhù zài hǎi biān hǎo ma? wèi shén me?",
+        "npcVi": "Bạn thấy sống ở bờ biển có tốt không? Vì sao?",
+        "promptVi": "Nêu quan điểm kèm lý do:",
+        "options": [
+          {
+            "hanzi": "我的看法是,住在海边很好,因为海边很漂亮,天气也很好。",
+            "pinyin": "wǒ de kàn fǎ shì, zhù zài hǎi biān hěn hǎo, yīn wèi hǎi biān hěn piào liang, tiān qì yě hěn hǎo。",
+            "vi": "Quan điểm của mình là sống ở bờ biển rất tốt, vì bờ biển đẹp, thời tiết cũng đẹp.",
+            "correct": true
+          },
+          {
+            "hanzi": "我想吃鱼。",
+            "pinyin": "wǒ xiǎng chī yú。",
+            "vi": "Mình muốn ăn cá.",
+            "correct": false
+          },
+          {
+            "hanzi": "海边有很多人。",
+            "pinyin": "hǎi biān yǒu hěn duō rén。",
+            "vi": "Bờ biển có rất nhiều người.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我的看法是,住在海边很好,因为海边很漂亮,天气也很好。",
+        "npcAudio": "audio/female-e45f326fc4ac.mp3",
+        "replyAudio": "audio/male-02179d3258fc.mp3"
+      },
+      {
+        "npcHanzi": "你能举例证明吗?",
+        "npcPinyin": "nǐ néng jǔ lì zhèng míng ma?",
+        "npcVi": "Bạn nêu ví dụ chứng minh được không?",
+        "promptVi": "Đưa một ví dụ cụ thể:",
+        "options": [
+          {
+            "hanzi": "比如,我常常在海边跑步,身体越来越健康。",
+            "pinyin": "bǐ rú, wǒ cháng cháng zài hǎi biān pǎo bù, shēn tǐ yuè lái yuè jiàn kāng。",
+            "vi": "Ví dụ: mình thường chạy bộ ở bờ biển, cơ thể ngày càng khỏe.",
+            "correct": true
+          },
+          {
+            "hanzi": "我喜欢游泳。",
+            "pinyin": "wǒ xǐ huan yóu yǒng。",
+            "vi": "Mình thích bơi.",
+            "correct": false
+          },
+          {
+            "hanzi": "今天不下雨。",
+            "pinyin": "jīn tiān bù xià yǔ。",
+            "vi": "Hôm nay không mưa.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "比如,我常常在海边跑步,身体越来越健康。",
+        "npcAudio": "audio/female-ac490bbee53f.mp3",
+        "replyAudio": "audio/male-4156f4ca423f.mp3"
+      },
+      {
+        "npcHanzi": "我们总结一下吧。",
+        "npcPinyin": "wǒ men zǒng jié yī xià ba。",
+        "npcVi": "Chúng mình tổng kết lại nhé.",
+        "promptVi": "Chốt lại buổi thảo luận:",
+        "options": [
+          {
+            "hanzi": "总之,住在海边很好,但是东西有点儿贵。",
+            "pinyin": "zǒng zhī, zhù zài hǎi biān hěn hǎo, dàn shì dōng xi yǒu diǎn r guì。",
+            "vi": "Tóm lại, sống ở bờ biển rất tốt, nhưng đồ đạc hơi đắt.",
+            "correct": true
+          },
+          {
+            "hanzi": "再见。",
+            "pinyin": "zài jiàn。",
+            "vi": "Tạm biệt.",
+            "correct": false
+          },
+          {
+            "hanzi": "我饿了。",
+            "pinyin": "wǒ è le。",
+            "vi": "Mình đói rồi.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "总之,住在海边很好,但是东西有点儿贵。",
+        "npcAudio": "audio/female-90e98058d1cb.mp3",
+        "replyAudio": "audio/male-6c42ca99a1f0.mp3"
+      }
+    ]
+  },
+  {
+    "id": "nc-t17-doc",
+    "stage": 3,
+    "topicId": 17,
+    "title": "Đọc: Bày tỏ ý kiến & lý lẽ",
+    "type": "doc",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [],
+    "readingId": "r-nc-t17"
+  },
+  {
+    "id": "nc-t17-nghe",
+    "stage": 3,
+    "topicId": 17,
+    "title": "Nghe: Bày tỏ ý kiến & lý lẽ",
+    "type": "nghe",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-nc-t17-1",
+      "w-nc-t17-2",
+      "w-nc-t17-3",
+      "w-nc-t17-4",
+      "w-nc-t17-5"
+    ],
+    "listeningTracks": [
+      {
+        "id": "lt-nc-t17-1",
+        "speaker": "Linh",
+        "hanzi": "我的看法是,学习汉语要多说话。",
+        "pinyin": "wǒ de kàn fǎ shì, xué xí Hàn yǔ yào duō shuō huà。",
+        "vi": "Quan điểm của mình là: học tiếng Trung phải nói nhiều.",
+        "voiceRole": "female",
+        "audio": "audio/female-27c874c43627.mp3",
+        "audioSlow": "audio/slow-5f2fbef48289.mp3"
+      },
+      {
+        "id": "lt-nc-t17-2",
+        "speaker": "Yubao",
+        "hanzi": "多交流,汉语就会进步很快。",
+        "pinyin": "duō jiāo liú, Hàn yǔ jiù huì jìn bù hěn kuài。",
+        "vi": "Trao đổi nhiều thì tiếng Trung sẽ tiến bộ rất nhanh.",
+        "voiceRole": "male",
+        "audio": "audio/male-3284ff2183ea.mp3",
+        "audioSlow": "audio/slow-72d41cb14195.mp3"
+      },
+      {
+        "id": "lt-nc-t17-3",
+        "speaker": "Linh",
+        "hanzi": "你的理由是什么?你能举例吗?",
+        "pinyin": "nǐ de lǐ yóu shì shén me? nǐ néng jǔ lì ma?",
+        "vi": "Lý do của bạn là gì? Bạn nêu ví dụ được không?",
+        "voiceRole": "female",
+        "audio": "audio/female-945d9146e89a.mp3",
+        "audioSlow": "audio/slow-53e1012791b1.mp3"
+      },
+      {
+        "id": "lt-nc-t17-4",
+        "speaker": "Yubao",
+        "hanzi": "总之,我们总结一下,然后去海边走走。",
+        "pinyin": "zǒng zhī, wǒ men zǒng jié yī xià, rán hòu qù hǎi biān zǒu zǒu。",
+        "vi": "Tóm lại, chúng mình tổng kết lại, rồi ra bờ biển đi dạo.",
+        "voiceRole": "male",
+        "audio": "audio/male-b2b3ba34740d.mp3",
+        "audioSlow": "audio/slow-ec7dffb7ab53.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-nc-t17n-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe và chọn nghĩa đúng:",
+        "audioText": "看法",
+        "options": [
+          {
+            "label": "quan điểm, cách nhìn",
+            "value": "quan điểm, cách nhìn"
+          },
+          {
+            "label": "nêu ví dụ",
+            "value": "nêu ví dụ"
+          },
+          {
+            "label": "chứng minh",
+            "value": "chứng minh"
+          },
+          {
+            "label": "tổng kết, tóm lại",
+            "value": "tổng kết, tóm lại"
+          }
+        ],
+        "answer": "quan điểm, cách nhìn",
+        "explainVi": "看法 (kàn fǎ) = quan điểm, cách nhìn.",
+        "audio": "audio/teacher-edefeadf75d4.mp3",
+        "audioSlow": "audio/slow-601a24aefbe2.mp3"
+      },
+      {
+        "id": "ex-nc-t17n-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe và chọn chữ Hán đúng:",
+        "audioText": "证明",
+        "options": [
+          {
+            "label": "证明",
+            "value": "证明"
+          },
+          {
+            "label": "看法",
+            "value": "看法"
+          },
+          {
+            "label": "总结",
+            "value": "总结"
+          },
+          {
+            "label": "举例",
+            "value": "举例"
+          }
+        ],
+        "answer": "证明",
+        "explainVi": "证明 (zhèng míng) = chứng minh.",
+        "audio": "audio/teacher-fff8a1518672.mp3",
+        "audioSlow": "audio/slow-b46891dc2e39.mp3"
+      },
+      {
+        "id": "ex-nc-t17n-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu và chạm thẻ theo đúng thứ tự:",
+        "audioText": "我的看法是,学习汉语要多说话。",
+        "tiles": [
+          "是学习汉语",
+          "要多说话",
+          "我的看法"
+        ],
+        "answer": "我的看法是,学习汉语要多说话。",
+        "explainVi": "Câu đúng: Quan điểm của mình là: học tiếng Trung phải nói nhiều.",
+        "audio": "audio/teacher-9dd9f3cd0ec4.mp3",
+        "audioSlow": "audio/slow-5f2fbef48289.mp3"
+      },
+      {
+        "id": "ex-nc-t17n-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu:",
+        "audioText": "我的看法是,学习汉语要多说话。",
+        "options": [
+          {
+            "label": "看法",
+            "value": "看法"
+          },
+          {
+            "label": "证明",
+            "value": "证明"
+          },
+          {
+            "label": "举例",
+            "value": "举例"
+          },
+          {
+            "label": "总结",
+            "value": "总结"
+          }
+        ],
+        "answer": "看法",
+        "explainVi": "Câu đầy đủ: Quan điểm của mình là: học tiếng Trung phải nói nhiều.",
+        "audio": "audio/teacher-9dd9f3cd0ec4.mp3",
+        "audioSlow": "audio/slow-5f2fbef48289.mp3"
+      },
+      {
+        "id": "ex-nc-t17n-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại và chọn ý nghĩa chính xác:",
+        "audioText": "你的理由是什么?你能举例吗?",
+        "options": [
+          {
+            "label": "Lý do của bạn là gì? Bạn nêu ví dụ được không?",
+            "value": "Lý do của bạn là gì? Bạn nêu ví dụ được không?"
+          },
+          {
+            "label": "Một ý khác không có trong bài",
+            "value": "Một ý khác không có trong bài"
+          },
+          {
+            "label": "Ý ngược lại với câu vừa nghe",
+            "value": "Ý ngược lại với câu vừa nghe"
+          }
+        ],
+        "answer": "Lý do của bạn là gì? Bạn nêu ví dụ được không?",
+        "explainVi": "Câu nghe được: Lý do của bạn là gì? Bạn nêu ví dụ được không?",
+        "audio": "audio/teacher-a3b2b50ac5b2.mp3",
+        "audioSlow": "audio/slow-53e1012791b1.mp3"
+      },
+      {
+        "id": "ex-nc-t17n-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả: ghép thẻ theo âm thanh:",
+        "audioText": "看法，证明",
+        "tiles": [
+          "证明",
+          "看法"
+        ],
+        "answer": "看法，证明",
+        "explainVi": "看法 (kàn fǎ), 证明 (zhèng míng).",
+        "audio": "audio/teacher-e49f0f992e3c.mp3",
+        "audioSlow": "audio/slow-af726ccde092.mp3"
+      }
+    ]
+  },
+  {
+    "id": "nc-t17-viet",
+    "stage": 3,
+    "topicId": 17,
+    "title": "Viết: Bày tỏ ý kiến & lý lẽ",
+    "type": "viet",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-nc-t17-1",
+      "w-nc-t17-2",
+      "w-nc-t17-3",
+      "w-nc-t17-4",
+      "w-nc-t17-5"
+    ],
+    "writingChars": [
+      {
+        "char": "看",
+        "pinyin": "kàn",
+        "meaningVi": "nhìn, xem",
+        "radical": "目",
+        "radicalNoteVi": "Bộ mục (目 - mắt): nhìn là việc của mắt, quan điểm cũng bắt đầu từ cách nhìn.",
+        "lookalikes": [
+          {
+            "hanzi": "天",
+            "pinyin": "tiān",
+            "vi": "trời"
+          },
+          {
+            "hanzi": "大",
+            "pinyin": "dà",
+            "vi": "to, lớn"
+          }
+        ]
+      },
+      {
+        "char": "证",
+        "pinyin": "zhèng",
+        "meaningVi": "chứng, bằng chứng",
+        "radical": "讠",
+        "radicalNoteVi": "Bộ ngôn (讠 - lời nói): chứng minh là dùng lời nói có căn cứ.",
+        "lookalikes": [
+          {
+            "hanzi": "让",
+            "pinyin": "ràng",
+            "vi": "để, nhường"
+          },
+          {
+            "hanzi": "说",
+            "pinyin": "shuō",
+            "vi": "nói"
+          }
+        ]
+      },
+      {
+        "char": "总",
+        "pinyin": "zǒng",
+        "meaningVi": "tổng, gộp lại",
+        "radical": "心",
+        "radicalNoteVi": "Chữ tổng kết gộp mọi ý lại một chỗ — nhớ tới lúc chốt buổi thảo luận.",
+        "lookalikes": [
+          {
+            "hanzi": "天",
+            "pinyin": "tiān",
+            "vi": "trời"
+          },
+          {
+            "hanzi": "人",
+            "pinyin": "rén",
+            "vi": "người"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nc-t18-giao-tiep",
+    "stage": 3,
+    "topicId": 18,
+    "title": "Kể lại trải nghiệm đáng nhớ",
+    "type": "giao-tiep",
+    "xp": 40,
+    "coinReward": 55,
+    "storyContextVi": "Ở Tế Nam, thành phố của những dòng suối trong, Yubao và Linh ngồi bên hồ Đại Minh kể cho nhau nghe chuyện cũ. Linh hỏi về chuyến đi năm ngoái — và Yubao bắt đầu kể lại ngày suýt lỡ tàu đáng nhớ nhất đời.",
+    "bridgeFromPrevVi": "Hôm qua ở Thanh Đảo hai bạn vừa tập nêu quan điểm — hôm nay chuyển sang kể chuyện quá khứ với ấn tượng và những phen hú vía.",
+    "bridgeToNextVi": "Kể xong chuyện cũ, hai bạn lên đường tới thành phố tiếp theo, nơi Yubao sẽ so sánh phố xưa và phố nay.",
+    "recapWordIds": [],
+    "grammarSpotlight": {
+      "title": "Kể chuyện quá khứ: mở chuyện bằng当时, hú vía bằng差点儿, kết tốt bằng幸好",
+      "formula": "当时___,差点儿___,幸好___。",
+      "explainVi": "Khi kể một trải nghiệm đáng nhớ: mở đầu bằng từ chỉ lúc đó, kể đoạn suýt xảy ra chuyện xấu, rồi chốt bằng phần may mắn ở cuối. Ba từ này làm câu chuyện có đầu, có cao trào, có kết.",
+      "vsVietnameseVi": "Giống tiếng Việt: lúc đó…, suýt thì…, may mà… — đặt đúng vị trí đầu từng vế là câu chuyện trôi ngay.",
+      "commonMistakeVi": "Đừng dùng từ \"suýt thì\" cho chuyện tốt; nó chỉ đi với việc xấu suýt xảy ra, và sau đó nên có phần \"may mà\" để chốt.",
+      "examples": [
+        {
+          "hanzi": "当时,我差点儿迟到了,幸好老师开车送我。",
+          "pinyin": "dāng shí, wǒ chà diǎnr chí dào le, xìng hǎo lǎo shī kāi chē sòng wǒ。",
+          "vi": "Lúc đó, mình suýt thì muộn, may mà thầy cô lái xe đưa mình đi.",
+          "audio": "audio/teacher-62967d169c6c.mp3"
+        },
+        {
+          "hanzi": "他差点儿丢了手机,幸好朋友找到了。",
+          "pinyin": "tā chà diǎnr diū le shǒu jī, xìng hǎo péng you zhǎo dào le。",
+          "vi": "Anh ấy suýt làm mất điện thoại, may mà bạn đã tìm thấy.",
+          "audio": "audio/teacher-e3ead196aa44.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Người Trung Quốc rất thích kể chuyện xưa bên bàn trà; mở đầu bằng một câu \"lúc đó…\" và chốt bằng \"may mà…\" là cách kể chuyện quen thuộc trong gia đình.",
+    "newWords": [
+      "w-nc-t18-1",
+      "w-nc-t18-2",
+      "w-nc-t18-3",
+      "w-nc-t18-4",
+      "w-nc-t18-5"
+    ],
+    "patterns": [
+      {
+        "id": "p-nc-t18-1",
+        "frame": "当时,我___。",
+        "pinyin": "dāng shí, wǒ ___。",
+        "meaningVi": "Lúc đó, mình …",
+        "exampleHanzi": "当时,我很紧张。",
+        "examplePinyin": "dāng shí, wǒ hěn jǐn zhāng。",
+        "exampleVi": "Lúc đó, mình rất hồi hộp.",
+        "slots": {
+          "promptVi": "Chọn phần hợp lý để kể tiếp:",
+          "choices": [
+            {
+              "hanzi": "很紧张",
+              "pinyin": "hěn jǐn zhāng",
+              "vi": "rất hồi hộp"
+            },
+            {
+              "hanzi": "一杯茶",
+              "pinyin": "yī bēi chá",
+              "vi": "một ly trà"
+            },
+            {
+              "hanzi": "明天见",
+              "pinyin": "míng tiān jiàn",
+              "vi": "mai gặp nhé"
+            }
+          ],
+          "answerHanzi": "很紧张"
+        },
+        "audio": "audio/teacher-23ddd9134b34.mp3"
+      },
+      {
+        "id": "p-nc-t18-2",
+        "frame": "我差点儿___了。",
+        "pinyin": "wǒ chà diǎnr ___ le。",
+        "meaningVi": "Mình suýt thì … rồi.",
+        "exampleHanzi": "我差点儿迟到了。",
+        "examplePinyin": "wǒ chà diǎnr chí dào le。",
+        "exampleVi": "Mình suýt thì muộn rồi.",
+        "slots": {
+          "promptVi": "Điền việc xấu suýt xảy ra \"đi muộn\":",
+          "choices": [
+            {
+              "hanzi": "迟到",
+              "pinyin": "chí dào",
+              "vi": "đi muộn"
+            },
+            {
+              "hanzi": "开心",
+              "pinyin": "kāi xīn",
+              "vi": "vui vẻ"
+            },
+            {
+              "hanzi": "喝茶",
+              "pinyin": "hē chá",
+              "vi": "uống trà"
+            }
+          ],
+          "answerHanzi": "迟到"
+        },
+        "audio": "audio/teacher-6066f73d8c7e.mp3"
+      },
+      {
+        "id": "p-nc-t18-3",
+        "frame": "幸好,___。",
+        "pinyin": "xìng hǎo, ___。",
+        "meaningVi": "May mà …",
+        "exampleHanzi": "幸好,朋友找到了我的手机。",
+        "examplePinyin": "xìng hǎo, péng you zhǎo dào le wǒ de shǒu jī。",
+        "exampleVi": "May mà bạn đã tìm thấy điện thoại của mình.",
+        "slots": {
+          "promptVi": "Chọn cái kết may mắn hợp lý:",
+          "choices": [
+            {
+              "hanzi": "朋友找到了我的手机",
+              "pinyin": "péng you zhǎo dào le wǒ de shǒu jī",
+              "vi": "bạn đã tìm thấy điện thoại của mình"
+            },
+            {
+              "hanzi": "我丢了手机",
+              "pinyin": "wǒ diū le shǒu jī",
+              "vi": "mình làm mất điện thoại"
+            },
+            {
+              "hanzi": "天气很冷",
+              "pinyin": "tiān qì hěn lěng",
+              "vi": "trời rất lạnh"
+            }
+          ],
+          "answerHanzi": "朋友找到了我的手机"
+        },
+        "audio": "audio/teacher-100f6c8b620f.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "Yubao,去年旅游的时候,有什么难忘的事吗?",
+        "pinyin": "Yubao, qù nián lǚ yóu de shí hou, yǒu shén me nán wàng de shì ma?",
+        "vi": "Yubao này, trong chuyến đi năm ngoái, có chuyện gì khó quên không?",
+        "mode": "npc",
+        "audio": "audio/female-02d3442878e4.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "有。我常常回忆那天的事,印象很好。",
+        "pinyin": "yǒu。 wǒ cháng cháng huí yì nà tiān de shì, yìn xiàng hěn hǎo。",
+        "vi": "Có chứ. Mình thường nhớ lại chuyện hôm đó, ấn tượng rất sâu sắc.",
+        "mode": "choice",
+        "goalLabel": "Bắt đầu kể chuyện đáng nhớ",
+        "choices": [
+          {
+            "hanzi": "有。我常常回忆那天的事,印象很好。",
+            "pinyin": "yǒu。 wǒ cháng cháng huí yì nà tiān de shì, yìn xiàng hěn hǎo。",
+            "vi": "Có chứ. Mình thường nhớ lại chuyện hôm đó, ấn tượng rất sâu sắc.",
+            "correct": true
+          },
+          {
+            "hanzi": "我想买一件新衣服。",
+            "pinyin": "wǒ xiǎng mǎi yī jiàn xīn yī fu。",
+            "vi": "Mình muốn mua một bộ quần áo mới.",
+            "correct": false
+          },
+          {
+            "hanzi": "今天的茶很好喝。",
+            "pinyin": "jīn tiān de chá hěn hǎo hē。",
+            "vi": "Trà hôm nay rất ngon.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-7dda8e84af5f.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "当时发生了什么事?",
+        "pinyin": "dāng shí fā shēng le shén me shì?",
+        "vi": "Lúc đó đã xảy ra chuyện gì?",
+        "mode": "npc",
+        "audio": "audio/female-53165b3b76cc.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "当时,我在车站差点儿迟到了。",
+        "pinyin": "dāng shí, wǒ zài chē zhàn chà diǎnr chí dào le。",
+        "vi": "Lúc đó, mình ở ga tàu suýt thì bị muộn.",
+        "mode": "tiles",
+        "goalLabel": "Kể đoạn hú vía",
+        "tilePrompt": [
+          "当时",
+          "我在车站",
+          "差点儿迟到了"
+        ],
+        "audio": "audio/male-a1a8ccd45b89.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "后来呢?你上火车了吗?",
+        "pinyin": "hòu lái ne? nǐ shàng huǒ chē le ma?",
+        "vi": "Sau đó thì sao? Bạn có kịp chuyến tàu không?",
+        "mode": "npc",
+        "audio": "audio/female-1d1ea3877fdc.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "幸好,一位老师开车送我,我没有迟到。",
+        "pinyin": "xìng hǎo, yī wèi lǎo shī kāi chē sòng wǒ, wǒ méi yǒu chí dào。",
+        "vi": "May mà một thầy cô lái xe đưa mình đi, mình đã không bị muộn.",
+        "mode": "shadow",
+        "audio": "audio/male-9fdfbd6d3231.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "真是难忘的一天。",
+        "pinyin": "zhēn shì nán wàng de yī tiān。",
+        "vi": "Đúng là một ngày khó quên.",
+        "mode": "npc",
+        "audio": "audio/female-56dc06febd7d.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "是啊,我到现在还常常回忆那天。",
+        "pinyin": "shì a, wǒ dào xiàn zài hái cháng cháng huí yì nà tiān。",
+        "vi": "Đúng vậy, đến giờ mình vẫn thường nhớ lại hôm đó.",
+        "mode": "pinyin",
+        "audio": "audio/male-759f6839ed7a.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-nc-t18g-1",
+        "kind": "meaning-choice",
+        "promptVi": "Từ \"回忆\" (huí yì) nghĩa là gì?",
+        "options": [
+          {
+            "label": "hồi tưởng, nhớ lại",
+            "value": "hồi tưởng, nhớ lại"
+          },
+          {
+            "label": "ấn tượng",
+            "value": "ấn tượng"
+          },
+          {
+            "label": "lúc đó, khi đó",
+            "value": "lúc đó, khi đó"
+          },
+          {
+            "label": "suýt thì, suýt nữa",
+            "value": "suýt thì, suýt nữa"
+          }
+        ],
+        "answer": "hồi tưởng, nhớ lại"
+      },
+      {
+        "id": "ex-nc-t18g-2",
+        "kind": "meaning-choice",
+        "promptVi": "Từ \"差点儿\" (chà diǎnr) nghĩa là gì?",
+        "options": [
+          {
+            "label": "suýt thì, suýt nữa",
+            "value": "suýt thì, suýt nữa"
+          },
+          {
+            "label": "may mà, may thay",
+            "value": "may mà, may thay"
+          },
+          {
+            "label": "hồi tưởng, nhớ lại",
+            "value": "hồi tưởng, nhớ lại"
+          },
+          {
+            "label": "ấn tượng",
+            "value": "ấn tượng"
+          }
+        ],
+        "answer": "suýt thì, suýt nữa"
+      },
+      {
+        "id": "ex-nc-t18g-3",
+        "kind": "hanzi-choice",
+        "promptVi": "Chữ Hán của \"yìn xiàng\" (ấn tượng) là gì?",
+        "options": [
+          {
+            "label": "印象",
+            "value": "印象"
+          },
+          {
+            "label": "当时",
+            "value": "当时"
+          },
+          {
+            "label": "差点儿",
+            "value": "差点儿"
+          },
+          {
+            "label": "幸好",
+            "value": "幸好"
+          }
+        ],
+        "answer": "印象"
+      },
+      {
+        "id": "ex-nc-t18g-4",
+        "kind": "match-pairs",
+        "promptVi": "Nối từ với nghĩa đúng:",
+        "pairs": [
+          {
+            "hanzi": "回忆",
+            "pinyin": "huí yì",
+            "vi": "hồi tưởng, nhớ lại"
+          },
+          {
+            "hanzi": "印象",
+            "pinyin": "yìn xiàng",
+            "vi": "ấn tượng"
+          },
+          {
+            "hanzi": "当时",
+            "pinyin": "dāng shí",
+            "vi": "lúc đó, khi đó"
+          },
+          {
+            "hanzi": "幸好",
+            "pinyin": "xìng hǎo",
+            "vi": "may mà, may thay"
+          }
+        ]
+      },
+      {
+        "id": "ex-nc-t18g-5",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ còn thiếu vào câu:",
+        "hanziPrompt": "去年旅游的事,我到现在还常常回忆。",
+        "pinyinPrompt": "qù nián lǚ yóu de shì, wǒ dào xiàn zài hái cháng cháng huí yì。",
+        "answer": "回忆"
+      },
+      {
+        "id": "ex-nc-t18g-6",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép các thẻ thành câu đúng:",
+        "hanziPrompt": "当时,我在车站差点儿迟到了。",
+        "pinyinPrompt": "dāng shí, wǒ zài chē zhàn chà diǎnr chí dào le。",
+        "tiles": [
+          "当时",
+          "我在车站",
+          "差点儿迟到了"
+        ],
+        "answer": "当时,我在车站差点儿迟到了。"
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "你有什么难忘的事吗?",
+        "npcPinyin": "nǐ yǒu shén me nán wàng de shì ma?",
+        "npcVi": "Bạn có chuyện gì khó quên không?",
+        "promptVi": "Mở đầu câu chuyện bằng ấn tượng sâu sắc:",
+        "options": [
+          {
+            "hanzi": "有。我对去年的一件事印象很好。",
+            "pinyin": "yǒu。 wǒ duì qù nián de yī jiàn shì yìn xiàng hěn hǎo。",
+            "vi": "Có. Một chuyện năm ngoái để lại cho mình ấn tượng rất sâu sắc.",
+            "correct": true
+          },
+          {
+            "hanzi": "我想喝水。",
+            "pinyin": "wǒ xiǎng hē shuǐ。",
+            "vi": "Mình muốn uống nước.",
+            "correct": false
+          },
+          {
+            "hanzi": "今天星期五。",
+            "pinyin": "jīn tiān xīng qī wǔ。",
+            "vi": "Hôm nay là thứ Sáu.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "有。我对去年的一件事印象很好。",
+        "npcAudio": "audio/female-29178822205e.mp3",
+        "replyAudio": "audio/male-3d5431bcb5f9.mp3"
+      },
+      {
+        "npcHanzi": "当时发生了什么?",
+        "npcPinyin": "dāng shí fā shēng le shén me?",
+        "npcVi": "Lúc đó đã xảy ra chuyện gì?",
+        "promptVi": "Kể đoạn suýt gặp chuyện xấu:",
+        "options": [
+          {
+            "hanzi": "当时,我差点儿丢了手机。",
+            "pinyin": "dāng shí, wǒ chà diǎnr diū le shǒu jī。",
+            "vi": "Lúc đó, mình suýt làm mất điện thoại.",
+            "correct": true
+          },
+          {
+            "hanzi": "我买了一个新手机。",
+            "pinyin": "wǒ mǎi le yī gè xīn shǒu jī。",
+            "vi": "Mình mua một chiếc điện thoại mới.",
+            "correct": false
+          },
+          {
+            "hanzi": "手机很贵。",
+            "pinyin": "shǒu jī hěn guì。",
+            "vi": "Điện thoại rất đắt.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "当时,我差点儿丢了手机。",
+        "npcAudio": "audio/female-3f88fdb74b08.mp3",
+        "replyAudio": "audio/male-9e405716a72b.mp3"
+      },
+      {
+        "npcHanzi": "后来怎么样了?",
+        "npcPinyin": "hòu lái zěn me yàng le?",
+        "npcVi": "Sau đó thế nào rồi?",
+        "promptVi": "Chốt bằng cái kết may mắn:",
+        "options": [
+          {
+            "hanzi": "幸好,朋友找到了,我很开心。",
+            "pinyin": "xìng hǎo, péng you zhǎo dào le, wǒ hěn kāi xīn。",
+            "vi": "May mà bạn tìm thấy rồi, mình rất vui.",
+            "correct": true
+          },
+          {
+            "hanzi": "我很难过。",
+            "pinyin": "wǒ hěn nán guò。",
+            "vi": "Mình rất buồn.",
+            "correct": false
+          },
+          {
+            "hanzi": "再见。",
+            "pinyin": "zài jiàn。",
+            "vi": "Tạm biệt.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "幸好,朋友找到了,我很开心。",
+        "npcAudio": "audio/female-fbd3cce06cad.mp3",
+        "replyAudio": "audio/male-b5d39c8c852e.mp3"
+      }
+    ]
+  },
+  {
+    "id": "nc-t18-doc",
+    "stage": 3,
+    "topicId": 18,
+    "title": "Đọc: Kể lại trải nghiệm đáng nhớ",
+    "type": "doc",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [],
+    "readingId": "r-nc-t18"
+  },
+  {
+    "id": "nc-t18-nghe",
+    "stage": 3,
+    "topicId": 18,
+    "title": "Nghe: Kể lại trải nghiệm đáng nhớ",
+    "type": "nghe",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-nc-t18-1",
+      "w-nc-t18-2",
+      "w-nc-t18-3",
+      "w-nc-t18-4",
+      "w-nc-t18-5"
+    ],
+    "listeningTracks": [
+      {
+        "id": "lt-nc-t18-1",
+        "speaker": "Yubao",
+        "hanzi": "去年旅游的事,我到现在还常常回忆。",
+        "pinyin": "qù nián lǚ yóu de shì, wǒ dào xiàn zài hái cháng cháng huí yì。",
+        "vi": "Chuyện chuyến đi năm ngoái, đến giờ mình vẫn thường nhớ lại.",
+        "voiceRole": "male",
+        "audio": "audio/male-d2d24c65c7c0.mp3",
+        "audioSlow": "audio/slow-3b1d6df20713.mp3"
+      },
+      {
+        "id": "lt-nc-t18-2",
+        "speaker": "Linh",
+        "hanzi": "当时,你差点儿迟到,对吗?",
+        "pinyin": "dāng shí, nǐ chà diǎnr chí dào, duì ma?",
+        "vi": "Lúc đó bạn suýt bị muộn, đúng không?",
+        "voiceRole": "female",
+        "audio": "audio/female-0cfc82409ec9.mp3",
+        "audioSlow": "audio/slow-10186cd48bc0.mp3"
+      },
+      {
+        "id": "lt-nc-t18-3",
+        "speaker": "Yubao",
+        "hanzi": "幸好,老师开车送我去车站。",
+        "pinyin": "xìng hǎo, lǎo shī kāi chē sòng wǒ qù chē zhàn。",
+        "vi": "May mà thầy cô lái xe đưa mình ra ga.",
+        "voiceRole": "male",
+        "audio": "audio/male-b86befe8eb90.mp3",
+        "audioSlow": "audio/slow-59fba879e18e.mp3"
+      },
+      {
+        "id": "lt-nc-t18-4",
+        "speaker": "Linh",
+        "hanzi": "我对那天的印象很好。",
+        "pinyin": "wǒ duì nà tiān de yìn xiàng hěn hǎo。",
+        "vi": "Ngày hôm đó để lại cho mình ấn tượng rất sâu sắc.",
+        "voiceRole": "female",
+        "audio": "audio/female-b2a838384e2d.mp3",
+        "audioSlow": "audio/slow-a7d960ad5663.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-nc-t18n-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe và chọn nghĩa đúng:",
+        "audioText": "回忆",
+        "options": [
+          {
+            "label": "hồi tưởng, nhớ lại",
+            "value": "hồi tưởng, nhớ lại"
+          },
+          {
+            "label": "lúc đó, khi đó",
+            "value": "lúc đó, khi đó"
+          },
+          {
+            "label": "ấn tượng",
+            "value": "ấn tượng"
+          },
+          {
+            "label": "suýt thì, suýt nữa",
+            "value": "suýt thì, suýt nữa"
+          }
+        ],
+        "answer": "hồi tưởng, nhớ lại",
+        "explainVi": "回忆 (huí yì) = hồi tưởng, nhớ lại.",
+        "audio": "audio/teacher-cd71035e7982.mp3",
+        "audioSlow": "audio/slow-41c3d371191f.mp3"
+      },
+      {
+        "id": "ex-nc-t18n-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe và chọn chữ Hán đúng:",
+        "audioText": "印象",
+        "options": [
+          {
+            "label": "印象",
+            "value": "印象"
+          },
+          {
+            "label": "回忆",
+            "value": "回忆"
+          },
+          {
+            "label": "差点儿",
+            "value": "差点儿"
+          },
+          {
+            "label": "当时",
+            "value": "当时"
+          }
+        ],
+        "answer": "印象",
+        "explainVi": "印象 (yìn xiàng) = ấn tượng.",
+        "audio": "audio/teacher-3eb95100433b.mp3",
+        "audioSlow": "audio/slow-f08a2c8ffe8e.mp3"
+      },
+      {
+        "id": "ex-nc-t18n-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu và chạm thẻ theo đúng thứ tự:",
+        "audioText": "去年旅游的事,我到现在还常常回忆。",
+        "tiles": [
+          "事我到",
+          "现在还常常回忆",
+          "去年旅游的"
+        ],
+        "answer": "去年旅游的事,我到现在还常常回忆。",
+        "explainVi": "Câu đúng: Chuyện chuyến đi năm ngoái, đến giờ mình vẫn thường nhớ lại.",
+        "audio": "audio/teacher-a7cd77d48efe.mp3",
+        "audioSlow": "audio/slow-3b1d6df20713.mp3"
+      },
+      {
+        "id": "ex-nc-t18n-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu:",
+        "audioText": "去年旅游的事,我到现在还常常回忆。",
+        "options": [
+          {
+            "label": "回忆",
+            "value": "回忆"
+          },
+          {
+            "label": "印象",
+            "value": "印象"
+          },
+          {
+            "label": "当时",
+            "value": "当时"
+          },
+          {
+            "label": "差点儿",
+            "value": "差点儿"
+          }
+        ],
+        "answer": "回忆",
+        "explainVi": "Câu đầy đủ: Chuyện chuyến đi năm ngoái, đến giờ mình vẫn thường nhớ lại.",
+        "audio": "audio/teacher-a7cd77d48efe.mp3",
+        "audioSlow": "audio/slow-3b1d6df20713.mp3"
+      },
+      {
+        "id": "ex-nc-t18n-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại và chọn ý nghĩa chính xác:",
+        "audioText": "幸好,老师开车送我去车站。",
+        "options": [
+          {
+            "label": "May mà thầy cô lái xe đưa mình ra ga.",
+            "value": "May mà thầy cô lái xe đưa mình ra ga."
+          },
+          {
+            "label": "Một ý khác không có trong bài",
+            "value": "Một ý khác không có trong bài"
+          },
+          {
+            "label": "Ý ngược lại với câu vừa nghe",
+            "value": "Ý ngược lại với câu vừa nghe"
+          }
+        ],
+        "answer": "May mà thầy cô lái xe đưa mình ra ga.",
+        "explainVi": "Câu nghe được: May mà thầy cô lái xe đưa mình ra ga.",
+        "audio": "audio/teacher-596f468bb5f9.mp3",
+        "audioSlow": "audio/slow-59fba879e18e.mp3"
+      },
+      {
+        "id": "ex-nc-t18n-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả: ghép thẻ theo âm thanh:",
+        "audioText": "回忆，印象",
+        "tiles": [
+          "印象",
+          "回忆"
+        ],
+        "answer": "回忆，印象",
+        "explainVi": "回忆 (huí yì), 印象 (yìn xiàng).",
+        "audio": "audio/teacher-3a75e7506284.mp3",
+        "audioSlow": "audio/slow-fdbe2fa6bd0b.mp3"
+      }
+    ]
+  },
+  {
+    "id": "nc-t18-viet",
+    "stage": 3,
+    "topicId": 18,
+    "title": "Viết: Kể lại trải nghiệm đáng nhớ",
+    "type": "viet",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-nc-t18-1",
+      "w-nc-t18-2",
+      "w-nc-t18-3",
+      "w-nc-t18-4",
+      "w-nc-t18-5"
+    ],
+    "writingChars": [
+      {
+        "char": "回",
+        "pinyin": "huí",
+        "meaningVi": "quay lại, trở về",
+        "radical": "囗",
+        "radicalNoteVi": "Bộ vi (囗 - vòng quanh): quay vòng trở lại — nhớ lại chuyện cũ cũng là quay về quá khứ.",
+        "lookalikes": [
+          {
+            "hanzi": "日",
+            "pinyin": "rì",
+            "vi": "ngày, mặt trời"
+          },
+          {
+            "hanzi": "国",
+            "pinyin": "guó",
+            "vi": "nước, quốc gia"
+          }
+        ]
+      },
+      {
+        "char": "印",
+        "pinyin": "yìn",
+        "meaningVi": "ấn, dấu ấn",
+        "radical": "卩",
+        "radicalNoteVi": "Dấu ấn đóng xuống là ở lại rất lâu — như ấn tượng sâu sắc về một ngày khó quên.",
+        "lookalikes": [
+          {
+            "hanzi": "日",
+            "pinyin": "rì",
+            "vi": "ngày, mặt trời"
+          },
+          {
+            "hanzi": "月",
+            "pinyin": "yuè",
+            "vi": "tháng, mặt trăng"
+          }
+        ]
+      },
+      {
+        "char": "当",
+        "pinyin": "dāng",
+        "meaningVi": "lúc, khi; đương",
+        "radical": "彡",
+        "radicalNoteVi": "Chữ mở đầu mọi câu chuyện quá khứ: lúc đó…",
+        "lookalikes": [
+          {
+            "hanzi": "小",
+            "pinyin": "xiǎo",
+            "vi": "nhỏ"
+          },
+          {
+            "hanzi": "大",
+            "pinyin": "dà",
+            "vi": "to, lớn"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nc-t19-giao-tiep",
+    "stage": 3,
+    "topicId": 19,
+    "title": "Thành phố xưa & nay",
+    "type": "giao-tiep",
+    "xp": 40,
+    "coinReward": 55,
+    "storyContextVi": "Tới Thiên Tân, thành phố cảng có khu phố cổ và những tòa nhà kiểu xưa bên sông Hải Hà, Yubao đứng giữa con phố vừa được cải tạo mà ngỡ ngàng: nơi này mấy năm trước Linh từng chụp ảnh, nay đã khác hẳn. Hai bạn vừa đi vừa so sánh xưa và nay.",
+    "bridgeFromPrevVi": "Từ câu chuyện cá nhân ở Tế Nam, hôm nay hai bạn mở rộng sang câu chuyện của cả một thành phố: cái gì đổi thay, cái gì được giữ lại.",
+    "bridgeToNextVi": "Đi hết phố cổ, hai bạn tới thủ đô — nơi một buổi dọn công viên sẽ mở ra chủ đề môi trường và sống xanh.",
+    "recapWordIds": [],
+    "grammarSpotlight": {
+      "title": "So sánh xưa và nay: 以前…，现在… + thay đổi lớn",
+      "formula": "以前___,现在___,变化很大。",
+      "explainVi": "Muốn nói một nơi thay đổi thế nào: tả cảnh ngày xưa, tả cảnh ngày nay, rồi chốt bằng cụm \"thay đổi rất lớn\". Cái cũ có giá trị thì giữ lại, nơi cần tiện hơn thì cải tạo và xây dựng mới.",
+      "vsVietnameseVi": "Giống tiếng Việt: ngày xưa…, bây giờ…, thay đổi rất nhiều — cấu trúc đối chiếu hai thời điểm giống hệt.",
+      "commonMistakeVi": "Đừng nói mọi thứ cũ đều nên bỏ: nhà cũ có lịch sử thì dùng từ \"giữ lại\", còn phố bất tiện mới dùng \"cải tạo\".",
+      "examples": [
+        {
+          "hanzi": "以前,这里没有地铁。现在,这里有地铁了。",
+          "pinyin": "yǐ qián, zhè lǐ méi yǒu dì tiě。 xiàn zài, zhè lǐ yǒu dì tiě le。",
+          "vi": "Ngày xưa, ở đây không có tàu điện ngầm. Bây giờ, ở đây có tàu điện ngầm rồi.",
+          "audio": "audio/teacher-23b643b17b57.mp3"
+        },
+        {
+          "hanzi": "这几年,城市建设得很快,变化很大。",
+          "pinyin": "zhè jǐ nián, chéng shì jiàn shè de hěn kuài, biàn huà hěn dà。",
+          "vi": "Mấy năm nay, thành phố xây dựng rất nhanh, thay đổi rất lớn.",
+          "audio": "audio/teacher-068d38b71b90.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Nhiều thành phố ở Trung Quốc giữ lại phố cổ và nhà cũ có lịch sử ngay giữa khu hiện đại: cái mới xây nhanh, cái cũ có giá trị thì được giữ lại nguyên vẹn.",
+    "newWords": [
+      "w-nc-t19-1",
+      "w-nc-t19-2",
+      "w-nc-t19-3",
+      "w-nc-t19-4",
+      "w-nc-t19-5"
+    ],
+    "patterns": [
+      {
+        "id": "p-nc-t19-1",
+        "frame": "以前,这里___。",
+        "pinyin": "yǐ qián, zhè lǐ ___。",
+        "meaningVi": "Ngày xưa, ở đây …",
+        "exampleHanzi": "以前,这里没有地铁。",
+        "examplePinyin": "yǐ qián, zhè lǐ méi yǒu dì tiě。",
+        "exampleVi": "Ngày xưa, ở đây không có tàu điện ngầm.",
+        "slots": {
+          "promptVi": "Chọn phần đúng để tả ngày xưa:",
+          "choices": [
+            {
+              "hanzi": "没有地铁",
+              "pinyin": "méi yǒu dì tiě",
+              "vi": "không có tàu điện ngầm"
+            },
+            {
+              "hanzi": "很现代",
+              "pinyin": "hěn xiàn dài",
+              "vi": "rất hiện đại"
+            },
+            {
+              "hanzi": "一杯茶",
+              "pinyin": "yī bēi chá",
+              "vi": "một ly trà"
+            }
+          ],
+          "answerHanzi": "没有地铁"
+        },
+        "audio": "audio/teacher-f2842ca113f1.mp3"
+      },
+      {
+        "id": "p-nc-t19-2",
+        "frame": "现在,这里___多了。",
+        "pinyin": "xiàn zài, zhè lǐ ___ duō le。",
+        "meaningVi": "Bây giờ, ở đây … nhiều hơn rồi.",
+        "exampleHanzi": "现在,这里的商店比以前多了。",
+        "examplePinyin": "xiàn zài, zhè lǐ de shāng diàn bǐ yǐ qián duō le。",
+        "exampleVi": "Bây giờ, cửa hàng ở đây nhiều hơn trước rồi.",
+        "slots": {
+          "promptVi": "Chọn phần so sánh hợp lý:",
+          "choices": [
+            {
+              "hanzi": "的商店比以前",
+              "pinyin": "de shāng diàn bǐ yǐ qián",
+              "vi": "cửa hàng … so với trước"
+            },
+            {
+              "hanzi": "昨天晚上",
+              "pinyin": "zuó tiān wǎn shang",
+              "vi": "tối hôm qua"
+            },
+            {
+              "hanzi": "我的书",
+              "pinyin": "wǒ de shū",
+              "vi": "sách của mình"
+            }
+          ],
+          "answerHanzi": "的商店比以前"
+        },
+        "audio": "audio/teacher-77ca1d0d181d.mp3"
+      },
+      {
+        "id": "p-nc-t19-3",
+        "frame": "老房子应该___。",
+        "pinyin": "lǎo fáng zi yīng gāi ___。",
+        "meaningVi": "Nhà cũ nên …",
+        "exampleHanzi": "老房子应该保留。",
+        "examplePinyin": "lǎo fáng zi yīng gāi bǎo liú。",
+        "exampleVi": "Nhà cũ nên được giữ lại.",
+        "slots": {
+          "promptVi": "Điền từ \"giữ lại\":",
+          "choices": [
+            {
+              "hanzi": "保留",
+              "pinyin": "bǎo liú",
+              "vi": "giữ lại"
+            },
+            {
+              "hanzi": "改造",
+              "pinyin": "gǎi zào",
+              "vi": "cải tạo"
+            },
+            {
+              "hanzi": "现代",
+              "pinyin": "xiàn dài",
+              "vi": "hiện đại"
+            }
+          ],
+          "answerHanzi": "保留"
+        },
+        "audio": "audio/teacher-5ad3443a2979.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "Yubao,这个城市和以前一样吗?",
+        "pinyin": "Yubao, zhè gè chéng shì hé yǐ qián yī yàng ma?",
+        "vi": "Yubao này, thành phố này có giống như trước không?",
+        "mode": "npc",
+        "audio": "audio/female-3e113e78210b.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "不一样了。这几年,这里变化很大。",
+        "pinyin": "bù yī yàng le。 zhè jǐ nián, zhè lǐ biàn huà hěn dà。",
+        "vi": "Không giống nữa. Mấy năm nay, ở đây thay đổi rất lớn.",
+        "mode": "choice",
+        "goalLabel": "Nói thành phố đã thay đổi nhiều",
+        "choices": [
+          {
+            "hanzi": "不一样了。这几年,这里变化很大。",
+            "pinyin": "bù yī yàng le。 zhè jǐ nián, zhè lǐ biàn huà hěn dà。",
+            "vi": "Không giống nữa. Mấy năm nay, ở đây thay đổi rất lớn.",
+            "correct": true
+          },
+          {
+            "hanzi": "我想去买茶。",
+            "pinyin": "wǒ xiǎng qù mǎi chá。",
+            "vi": "Mình muốn đi mua trà.",
+            "correct": false
+          },
+          {
+            "hanzi": "今天很热。",
+            "pinyin": "jīn tiān hěn rè。",
+            "vi": "Hôm nay rất nóng.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-8d95d9a69b52.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "以前这里怎么样?",
+        "pinyin": "yǐ qián zhè lǐ zěn me yàng?",
+        "vi": "Ngày xưa ở đây thế nào?",
+        "mode": "npc",
+        "audio": "audio/female-682ac2894c69.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "以前,这里没有地铁,商店也很少。",
+        "pinyin": "yǐ qián, zhè lǐ méi yǒu dì tiě, shāng diàn yě hěn shǎo。",
+        "vi": "Ngày xưa, ở đây không có tàu điện ngầm, cửa hàng cũng rất ít.",
+        "mode": "tiles",
+        "goalLabel": "Tả cảnh ngày xưa",
+        "tilePrompt": [
+          "以前",
+          "这里没有地铁",
+          "商店也很少"
+        ],
+        "audio": "audio/male-69d66b677d70.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "现在呢?建设得怎么样?",
+        "pinyin": "xiàn zài ne? jiàn shè de zěn me yàng?",
+        "vi": "Bây giờ thì sao? Xây dựng thế nào rồi?",
+        "mode": "npc",
+        "audio": "audio/female-695f5db0b126.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "现在,城市建设了地铁和很多现代商店,生活很方便。",
+        "pinyin": "xiàn zài, chéng shì jiàn shè le dì tiě hé hěn duō xiàn dài shāng diàn, shēng huó hěn fāng biàn。",
+        "vi": "Bây giờ, thành phố đã xây tàu điện ngầm và nhiều cửa hàng hiện đại, cuộc sống rất tiện.",
+        "mode": "shadow",
+        "audio": "audio/male-0a6dbf42fe95.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "那老房子呢?都没有了吗?",
+        "pinyin": "nà lǎo fáng zi ne? dōu méi yǒu le ma?",
+        "vi": "Thế nhà cũ thì sao? Không còn nữa à?",
+        "mode": "npc",
+        "audio": "audio/female-accaafff7a46.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "没有。老房子改造了一些,有历史的保留了。",
+        "pinyin": "méi yǒu。 lǎo fáng zi gǎi zào le yī xiē, yǒu lì shǐ de bǎo liú le。",
+        "vi": "Không. Nhà cũ cải tạo một số, những căn có lịch sử thì giữ lại rồi.",
+        "mode": "pinyin",
+        "audio": "audio/male-7de2a475c51e.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "真好,新的和老的都有。",
+        "pinyin": "zhēn hǎo, xīn de hé lǎo de dōu yǒu。",
+        "vi": "Hay thật, cái mới và cái cũ đều có.",
+        "mode": "npc",
+        "audio": "audio/female-7816428b21ba.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-nc-t19g-1",
+        "kind": "meaning-choice",
+        "promptVi": "Từ \"变化\" (biàn huà) nghĩa là gì?",
+        "options": [
+          {
+            "label": "thay đổi, biến đổi",
+            "value": "thay đổi, biến đổi"
+          },
+          {
+            "label": "cải tạo, sửa sang lại",
+            "value": "cải tạo, sửa sang lại"
+          },
+          {
+            "label": "xây dựng",
+            "value": "xây dựng"
+          },
+          {
+            "label": "giữ lại, bảo lưu",
+            "value": "giữ lại, bảo lưu"
+          }
+        ],
+        "answer": "thay đổi, biến đổi"
+      },
+      {
+        "id": "ex-nc-t19g-2",
+        "kind": "meaning-choice",
+        "promptVi": "Từ \"保留\" (bǎo liú) nghĩa là gì?",
+        "options": [
+          {
+            "label": "giữ lại, bảo lưu",
+            "value": "giữ lại, bảo lưu"
+          },
+          {
+            "label": "hiện đại",
+            "value": "hiện đại"
+          },
+          {
+            "label": "thay đổi, biến đổi",
+            "value": "thay đổi, biến đổi"
+          },
+          {
+            "label": "cải tạo, sửa sang lại",
+            "value": "cải tạo, sửa sang lại"
+          }
+        ],
+        "answer": "giữ lại, bảo lưu"
+      },
+      {
+        "id": "ex-nc-t19g-3",
+        "kind": "hanzi-choice",
+        "promptVi": "Chữ Hán của \"gǎi zào\" (cải tạo, sửa sang lại) là gì?",
+        "options": [
+          {
+            "label": "改造",
+            "value": "改造"
+          },
+          {
+            "label": "建设",
+            "value": "建设"
+          },
+          {
+            "label": "保留",
+            "value": "保留"
+          },
+          {
+            "label": "现代",
+            "value": "现代"
+          }
+        ],
+        "answer": "改造"
+      },
+      {
+        "id": "ex-nc-t19g-4",
+        "kind": "match-pairs",
+        "promptVi": "Nối từ với nghĩa đúng:",
+        "pairs": [
+          {
+            "hanzi": "变化",
+            "pinyin": "biàn huà",
+            "vi": "thay đổi, biến đổi"
+          },
+          {
+            "hanzi": "改造",
+            "pinyin": "gǎi zào",
+            "vi": "cải tạo, sửa sang lại"
+          },
+          {
+            "hanzi": "建设",
+            "pinyin": "jiàn shè",
+            "vi": "xây dựng"
+          },
+          {
+            "hanzi": "现代",
+            "pinyin": "xiàn dài",
+            "vi": "hiện đại"
+          }
+        ]
+      },
+      {
+        "id": "ex-nc-t19g-5",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ còn thiếu vào câu:",
+        "hanziPrompt": "这几年,城市建设得很快,变化很大。",
+        "pinyinPrompt": "zhè jǐ nián, chéng shì jiàn shè de hěn kuài, biàn huà hěn dà。",
+        "answer": "变化"
+      },
+      {
+        "id": "ex-nc-t19g-6",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép các thẻ thành câu đúng:",
+        "hanziPrompt": "以前,这里没有地铁,商店也很少。",
+        "pinyinPrompt": "yǐ qián, zhè lǐ méi yǒu dì tiě, shāng diàn yě hěn shǎo。",
+        "tiles": [
+          "以前",
+          "这里没有地铁",
+          "商店也很少"
+        ],
+        "answer": "以前,这里没有地铁,商店也很少。"
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "这个城市变化大吗?",
+        "npcPinyin": "zhè gè chéng shì biàn huà dà ma?",
+        "npcVi": "Thành phố này thay đổi có lớn không?",
+        "promptVi": "Trả lời kèm nhận xét chung:",
+        "options": [
+          {
+            "hanzi": "很大。这几年,建设得很快。",
+            "pinyin": "hěn dà。 zhè jǐ nián, jiàn shè de hěn kuài。",
+            "vi": "Rất lớn. Mấy năm nay xây dựng rất nhanh.",
+            "correct": true
+          },
+          {
+            "hanzi": "我饿了。",
+            "pinyin": "wǒ è le。",
+            "vi": "Mình đói rồi.",
+            "correct": false
+          },
+          {
+            "hanzi": "城市很大。",
+            "pinyin": "chéng shì hěn dà。",
+            "vi": "Thành phố rất lớn.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "很大。这几年,建设得很快。",
+        "npcAudio": "audio/female-f9006389dd89.mp3",
+        "replyAudio": "audio/male-a1e58ed7b02d.mp3"
+      },
+      {
+        "npcHanzi": "以前和现在,什么不一样?",
+        "npcPinyin": "yǐ qián hé xiàn zài, shén me bù yī yàng?",
+        "npcVi": "Trước đây và bây giờ, điều gì khác nhau?",
+        "promptVi": "So sánh một điểm xưa — nay:",
+        "options": [
+          {
+            "hanzi": "以前没有地铁,现在有地铁了,去上班很方便。",
+            "pinyin": "yǐ qián méi yǒu dì tiě, xiàn zài yǒu dì tiě le, qù shàng bān hěn fāng biàn。",
+            "vi": "Trước đây không có tàu điện ngầm, bây giờ có rồi, đi làm rất tiện.",
+            "correct": true
+          },
+          {
+            "hanzi": "我喜欢地铁。",
+            "pinyin": "wǒ xǐ huan dì tiě。",
+            "vi": "Mình thích tàu điện ngầm.",
+            "correct": false
+          },
+          {
+            "hanzi": "现在是下午。",
+            "pinyin": "xiàn zài shì xià wǔ。",
+            "vi": "Bây giờ là buổi chiều.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "以前没有地铁,现在有地铁了,去上班很方便。",
+        "npcAudio": "audio/female-27162294be3d.mp3",
+        "replyAudio": "audio/male-b9dd7504744c.mp3"
+      },
+      {
+        "npcHanzi": "老路应该改造吗?",
+        "npcPinyin": "lǎo lù yīng gāi gǎi zào ma?",
+        "npcVi": "Phố cũ có nên cải tạo không?",
+        "promptVi": "Nêu ý kiến cân bằng xưa — nay:",
+        "options": [
+          {
+            "hanzi": "应该改造不方便的地方,但是有历史的应该保留。",
+            "pinyin": "yīng gāi gǎi zào bù fāng biàn de dì fāng, dàn shì yǒu lì shǐ de yīng gāi bǎo liú。",
+            "vi": "Nên cải tạo chỗ bất tiện, nhưng chỗ có lịch sử thì nên giữ lại.",
+            "correct": true
+          },
+          {
+            "hanzi": "都不要了。",
+            "pinyin": "dōu bù yào le。",
+            "vi": "Bỏ hết đi.",
+            "correct": false
+          },
+          {
+            "hanzi": "我不知道。",
+            "pinyin": "wǒ bù zhī dào。",
+            "vi": "Mình không biết.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "应该改造不方便的地方,但是有历史的应该保留。",
+        "npcAudio": "audio/female-0c5a80c7e23f.mp3",
+        "replyAudio": "audio/male-c6628dd5f42f.mp3"
+      }
+    ]
+  },
+  {
+    "id": "nc-t19-doc",
+    "stage": 3,
+    "topicId": 19,
+    "title": "Đọc: Thành phố xưa & nay",
+    "type": "doc",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [],
+    "readingId": "r-nc-t19"
+  },
+  {
+    "id": "nc-t19-nghe",
+    "stage": 3,
+    "topicId": 19,
+    "title": "Nghe: Thành phố xưa & nay",
+    "type": "nghe",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-nc-t19-1",
+      "w-nc-t19-2",
+      "w-nc-t19-3",
+      "w-nc-t19-4",
+      "w-nc-t19-5"
+    ],
+    "listeningTracks": [
+      {
+        "id": "lt-nc-t19-1",
+        "speaker": "Linh",
+        "hanzi": "这几年,这个城市变化很大。",
+        "pinyin": "zhè jǐ nián, zhè gè chéng shì biàn huà hěn dà。",
+        "vi": "Mấy năm nay, thành phố này thay đổi rất lớn.",
+        "voiceRole": "female",
+        "audio": "audio/female-6dacf7a8591b.mp3",
+        "audioSlow": "audio/slow-bdd3acb850a2.mp3"
+      },
+      {
+        "id": "lt-nc-t19-2",
+        "speaker": "Yubao",
+        "hanzi": "以前,这里没有地铁。现在,有了。",
+        "pinyin": "yǐ qián, zhè lǐ méi yǒu dì tiě。 xiàn zài, yǒu le。",
+        "vi": "Ngày xưa ở đây không có tàu điện ngầm. Bây giờ có rồi.",
+        "voiceRole": "male",
+        "audio": "audio/male-da46fd242bcf.mp3",
+        "audioSlow": "audio/slow-61d691307d33.mp3"
+      },
+      {
+        "id": "lt-nc-t19-3",
+        "speaker": "Linh",
+        "hanzi": "老房子改造以后,比以前漂亮多了。",
+        "pinyin": "lǎo fáng zi gǎi zào yǐ hòu, bǐ yǐ qián piào liang duō le。",
+        "vi": "Nhà cũ sau khi cải tạo đẹp hơn trước nhiều.",
+        "voiceRole": "female",
+        "audio": "audio/female-13202a852b22.mp3",
+        "audioSlow": "audio/slow-b9c43fbb6fd2.mp3"
+      },
+      {
+        "id": "lt-nc-t19-4",
+        "speaker": "Yubao",
+        "hanzi": "有历史的老房子,我们应该保留。",
+        "pinyin": "yǒu lì shǐ de lǎo fáng zi, wǒ men yīng gāi bǎo liú。",
+        "vi": "Nhà cũ có lịch sử, chúng mình nên giữ lại.",
+        "voiceRole": "male",
+        "audio": "audio/male-4ca35823b6b5.mp3",
+        "audioSlow": "audio/slow-209ca22acc6b.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-nc-t19n-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe và chọn nghĩa đúng:",
+        "audioText": "变化",
+        "options": [
+          {
+            "label": "thay đổi, biến đổi",
+            "value": "thay đổi, biến đổi"
+          },
+          {
+            "label": "xây dựng",
+            "value": "xây dựng"
+          },
+          {
+            "label": "cải tạo, sửa sang lại",
+            "value": "cải tạo, sửa sang lại"
+          },
+          {
+            "label": "giữ lại, bảo lưu",
+            "value": "giữ lại, bảo lưu"
+          }
+        ],
+        "answer": "thay đổi, biến đổi",
+        "explainVi": "变化 (biàn huà) = thay đổi, biến đổi.",
+        "audio": "audio/teacher-0bba5e6b1609.mp3",
+        "audioSlow": "audio/slow-ae8160dca04d.mp3"
+      },
+      {
+        "id": "ex-nc-t19n-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe và chọn chữ Hán đúng:",
+        "audioText": "改造",
+        "options": [
+          {
+            "label": "改造",
+            "value": "改造"
+          },
+          {
+            "label": "变化",
+            "value": "变化"
+          },
+          {
+            "label": "保留",
+            "value": "保留"
+          },
+          {
+            "label": "建设",
+            "value": "建设"
+          }
+        ],
+        "answer": "改造",
+        "explainVi": "改造 (gǎi zào) = cải tạo, sửa sang lại.",
+        "audio": "audio/teacher-75351f37b758.mp3",
+        "audioSlow": "audio/slow-06331f7a27d4.mp3"
+      },
+      {
+        "id": "ex-nc-t19n-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu và chạm thẻ theo đúng thứ tự:",
+        "audioText": "这几年,这个城市变化很大。",
+        "tiles": [
+          "这个城市",
+          "变化很大",
+          "这几年"
+        ],
+        "answer": "这几年,这个城市变化很大。",
+        "explainVi": "Câu đúng: Mấy năm nay, thành phố này thay đổi rất lớn.",
+        "audio": "audio/teacher-96a07c1d7b3a.mp3",
+        "audioSlow": "audio/slow-bdd3acb850a2.mp3"
+      },
+      {
+        "id": "ex-nc-t19n-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu:",
+        "audioText": "这几年,这个城市变化很大。",
+        "options": [
+          {
+            "label": "变化",
+            "value": "变化"
+          },
+          {
+            "label": "改造",
+            "value": "改造"
+          },
+          {
+            "label": "建设",
+            "value": "建设"
+          },
+          {
+            "label": "保留",
+            "value": "保留"
+          }
+        ],
+        "answer": "变化",
+        "explainVi": "Câu đầy đủ: Mấy năm nay, thành phố này thay đổi rất lớn.",
+        "audio": "audio/teacher-96a07c1d7b3a.mp3",
+        "audioSlow": "audio/slow-bdd3acb850a2.mp3"
+      },
+      {
+        "id": "ex-nc-t19n-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại và chọn ý nghĩa chính xác:",
+        "audioText": "老房子改造以后,比以前漂亮多了。",
+        "options": [
+          {
+            "label": "Nhà cũ sau khi cải tạo đẹp hơn trước nhiều.",
+            "value": "Nhà cũ sau khi cải tạo đẹp hơn trước nhiều."
+          },
+          {
+            "label": "Một ý khác không có trong bài",
+            "value": "Một ý khác không có trong bài"
+          },
+          {
+            "label": "Ý ngược lại với câu vừa nghe",
+            "value": "Ý ngược lại với câu vừa nghe"
+          }
+        ],
+        "answer": "Nhà cũ sau khi cải tạo đẹp hơn trước nhiều.",
+        "explainVi": "Câu nghe được: Nhà cũ sau khi cải tạo đẹp hơn trước nhiều.",
+        "audio": "audio/teacher-bee4c5eadc98.mp3",
+        "audioSlow": "audio/slow-b9c43fbb6fd2.mp3"
+      },
+      {
+        "id": "ex-nc-t19n-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả: ghép thẻ theo âm thanh:",
+        "audioText": "变化，改造",
+        "tiles": [
+          "改造",
+          "变化"
+        ],
+        "answer": "变化，改造",
+        "explainVi": "变化 (biàn huà), 改造 (gǎi zào).",
+        "audio": "audio/teacher-99ef5d0bb2fc.mp3",
+        "audioSlow": "audio/slow-93760f6c0b26.mp3"
+      }
+    ]
+  },
+  {
+    "id": "nc-t19-viet",
+    "stage": 3,
+    "topicId": 19,
+    "title": "Viết: Thành phố xưa & nay",
+    "type": "viet",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-nc-t19-1",
+      "w-nc-t19-2",
+      "w-nc-t19-3",
+      "w-nc-t19-4",
+      "w-nc-t19-5"
+    ],
+    "writingChars": [
+      {
+        "char": "变",
+        "pinyin": "biàn",
+        "meaningVi": "thay đổi, biến đổi",
+        "radical": "言",
+        "radicalNoteVi": "Thay đổi bắt đầu từ những điều nhỏ — nhớ tới thành phố thay đổi từng ngày.",
+        "lookalikes": [
+          {
+            "hanzi": "大",
+            "pinyin": "dà",
+            "vi": "to, lớn"
+          },
+          {
+            "hanzi": "天",
+            "pinyin": "tiān",
+            "vi": "trời"
+          }
+        ]
+      },
+      {
+        "char": "建",
+        "pinyin": "jiàn",
+        "meaningVi": "xây, dựng",
+        "radical": "廴",
+        "radicalNoteVi": "Bộ dẫn (廴 - bước dài): xây dựng là việc đi từng bước dài.",
+        "lookalikes": [
+          {
+            "hanzi": "走",
+            "pinyin": "zǒu",
+            "vi": "đi bộ"
+          },
+          {
+            "hanzi": "长",
+            "pinyin": "cháng",
+            "vi": "dài"
+          }
+        ]
+      },
+      {
+        "char": "保",
+        "pinyin": "bǎo",
+        "meaningVi": "giữ, bảo vệ",
+        "radical": "亻",
+        "radicalNoteVi": "Bộ nhân (亻 - người): có người đứng ra giữ gìn thì cái cũ mới còn lại.",
+        "lookalikes": [
+          {
+            "hanzi": "人",
+            "pinyin": "rén",
+            "vi": "người"
+          },
+          {
+            "hanzi": "休",
+            "pinyin": "xiū",
+            "vi": "nghỉ"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nc-t20-giao-tiep",
+    "stage": 3,
+    "topicId": 20,
+    "title": "Môi trường & sống xanh",
+    "type": "giao-tiep",
+    "xp": 40,
+    "coinReward": 55,
+    "storyContextVi": "Ở Bắc Kinh, ngày cuối của chặng tại miền Bắc, Yubao và Linh tham gia buổi dọn công viên cùng các bạn trong lớp. Nhìn rác vứt bừa trên đường, Yubao quyết định tập kêu gọi mọi người: phân loại rác, tiết kiệm nước điện, bắt đầu ngay từ hôm nay.",
+    "bridgeFromPrevVi": "Sau khi học cách so sánh xưa — nay ở Thiên Tân, hôm nay hai bạn dùng tiếng Trung để kêu gọi hành động vì môi trường.",
+    "bridgeToNextVi": "Chặng 3 còn bốn chủ đề nữa: phim và sách, đám cưới, hiểu lầm và làm hòa, rồi mạng xã hội — hành trình ý kiến và câu chuyện vẫn tiếp tục.",
+    "recapWordIds": [],
+    "grammarSpotlight": {
+      "title": "Kêu gọi hành động: 为了…，我们应该…",
+      "formula": "为了___,我们应该___。",
+      "explainVi": "Muốn kêu gọi mọi người cùng làm một việc tốt: nêu mục đích ở vế đầu, rồi nêu hành động cụ thể ở vế sau. Hành động càng cụ thể — phân loại rác, tiết kiệm nước điện — lời kêu gọi càng mạnh.",
+      "vsVietnameseVi": "Giống tiếng Việt: vì…, chúng ta nên… — mục đích đứng trước, hành động đứng sau.",
+      "commonMistakeVi": "Chỉ kêu gọi chung chung mà không nêu việc cụ thể thì không ai làm theo; luôn gắn lời kêu gọi với một việc làm được ngay hôm nay.",
+      "examples": [
+        {
+          "hanzi": "为了我们的城市,我们应该把垃圾分类。",
+          "pinyin": "wèi le wǒ men de chéng shì, wǒ men yīng gāi bǎ lā jī fēn lèi。",
+          "vi": "Vì thành phố của chúng mình, chúng mình nên phân loại rác.",
+          "audio": "audio/teacher-49acbac08a5b.mp3"
+        },
+        {
+          "hanzi": "为了孩子,我们应该节约水,节约电。",
+          "pinyin": "wèi le hái zi, wǒ men yīng gāi jié yuē shuǐ, jié yuē diàn。",
+          "vi": "Vì các em nhỏ, chúng mình nên tiết kiệm nước, tiết kiệm điện.",
+          "audio": "audio/teacher-6c70f8404b13.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Ở nhiều thành phố lớn của Trung Quốc, rác sinh hoạt được phân loại thành các nhóm riêng ngay tại khu dân cư, và tiết kiệm nước điện là khẩu hiệu quen thuộc trong trường học.",
+    "newWords": [
+      "w-nc-t20-1",
+      "w-nc-t20-2",
+      "w-nc-t20-3",
+      "w-nc-t20-4",
+      "w-nc-t20-5"
+    ],
+    "patterns": [
+      {
+        "id": "p-nc-t20-1",
+        "frame": "为了城市,我们应该___。",
+        "pinyin": "wèi le chéng shì, wǒ men yīng gāi ___。",
+        "meaningVi": "Vì thành phố, chúng mình nên …",
+        "exampleHanzi": "为了城市,我们应该把垃圾分类。",
+        "examplePinyin": "wèi le chéng shì, wǒ men yīng gāi bǎ lā jī fēn lèi。",
+        "exampleVi": "Vì thành phố, chúng mình nên phân loại rác.",
+        "slots": {
+          "promptVi": "Chọn hành động bảo vệ môi trường:",
+          "choices": [
+            {
+              "hanzi": "把垃圾分类",
+              "pinyin": "bǎ lā jī fēn lèi",
+              "vi": "phân loại rác"
+            },
+            {
+              "hanzi": "买新手机",
+              "pinyin": "mǎi xīn shǒu jī",
+              "vi": "mua điện thoại mới"
+            },
+            {
+              "hanzi": "看电视",
+              "pinyin": "kàn diàn shì",
+              "vi": "xem ti vi"
+            }
+          ],
+          "answerHanzi": "把垃圾分类"
+        },
+        "audio": "audio/teacher-77457bea82f3.mp3"
+      },
+      {
+        "id": "p-nc-t20-2",
+        "frame": "我们应该节约___。",
+        "pinyin": "wǒ men yīng gāi jié yuē ___。",
+        "meaningVi": "Chúng mình nên tiết kiệm …",
+        "exampleHanzi": "我们应该节约水。",
+        "examplePinyin": "wǒ men yīng gāi jié yuē shuǐ。",
+        "exampleVi": "Chúng mình nên tiết kiệm nước.",
+        "slots": {
+          "promptVi": "Điền thứ cần tiết kiệm \"nước\":",
+          "choices": [
+            {
+              "hanzi": "水",
+              "pinyin": "shuǐ",
+              "vi": "nước"
+            },
+            {
+              "hanzi": "垃圾",
+              "pinyin": "lā jī",
+              "vi": "rác"
+            },
+            {
+              "hanzi": "污染",
+              "pinyin": "wū rǎn",
+              "vi": "ô nhiễm"
+            }
+          ],
+          "answerHanzi": "水"
+        },
+        "audio": "audio/teacher-0ffd0b2b8642.mp3"
+      },
+      {
+        "id": "p-nc-t20-3",
+        "frame": "___会污染环境。",
+        "pinyin": "___ huì wū rǎn huán jìng。",
+        "meaningVi": "… sẽ làm ô nhiễm môi trường.",
+        "exampleHanzi": "垃圾太多会污染环境。",
+        "examplePinyin": "lā jī tài duō huì wū rǎn huán jìng。",
+        "exampleVi": "Rác quá nhiều sẽ làm ô nhiễm môi trường.",
+        "slots": {
+          "promptVi": "Chọn chủ ngữ hợp lý:",
+          "choices": [
+            {
+              "hanzi": "垃圾太多",
+              "pinyin": "lā jī tài duō",
+              "vi": "rác quá nhiều"
+            },
+            {
+              "hanzi": "天气很好",
+              "pinyin": "tiān qì hěn hǎo",
+              "vi": "thời tiết rất đẹp"
+            },
+            {
+              "hanzi": "大家很开心",
+              "pinyin": "dà jiā hěn kāi xīn",
+              "vi": "mọi người rất vui"
+            }
+          ],
+          "answerHanzi": "垃圾太多"
+        },
+        "audio": "audio/teacher-d85b3356293d.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "Yubao,你看,路上的垃圾真多。",
+        "pinyin": "Yubao, nǐ kàn, lù shàng de lā jī zhēn duō。",
+        "vi": "Yubao này, bạn nhìn xem, rác trên đường thật nhiều.",
+        "mode": "npc",
+        "audio": "audio/female-08b96b703e77.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "是啊。垃圾太多,会污染环境,城市也不干净了。",
+        "pinyin": "shì a。 lā jī tài duō, huì wū rǎn huán jìng, chéng shì yě bù gān jìng le。",
+        "vi": "Đúng vậy. Rác quá nhiều sẽ làm ô nhiễm môi trường, thành phố cũng không sạch nữa.",
+        "mode": "choice",
+        "goalLabel": "Nhận ra vấn đề môi trường",
+        "choices": [
+          {
+            "hanzi": "是啊。垃圾太多,会污染环境,城市也不干净了。",
+            "pinyin": "shì a。 lā jī tài duō, huì wū rǎn huán jìng, chéng shì yě bù gān jìng le。",
+            "vi": "Đúng vậy. Rác quá nhiều sẽ làm ô nhiễm môi trường, thành phố cũng không sạch nữa.",
+            "correct": true
+          },
+          {
+            "hanzi": "我想买一杯咖啡。",
+            "pinyin": "wǒ xiǎng mǎi yī bēi kā fēi。",
+            "vi": "Mình muốn mua một ly cà phê.",
+            "correct": false
+          },
+          {
+            "hanzi": "今天的天气真好。",
+            "pinyin": "jīn tiān de tiān qì zhēn hǎo。",
+            "vi": "Thời tiết hôm nay đẹp thật.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-f3160f4c2c2e.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "我们应该怎么做呢?",
+        "pinyin": "wǒ men yīng gāi zěn me zuò ne?",
+        "vi": "Chúng mình nên làm thế nào nhỉ?",
+        "mode": "npc",
+        "audio": "audio/female-662278080173.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "首先,我们应该把垃圾分类。",
+        "pinyin": "shǒu xiān, wǒ men yīng gāi bǎ lā jī fēn lèi。",
+        "vi": "Trước hết, chúng mình nên phân loại rác.",
+        "mode": "tiles",
+        "goalLabel": "Đề xuất phân loại rác",
+        "tilePrompt": [
+          "首先",
+          "我们应该",
+          "把垃圾分类"
+        ],
+        "audio": "audio/male-bcaec62d6745.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "还有呢?在家可以做什么?",
+        "pinyin": "hái yǒu ne? zài jiā kě yǐ zuò shén me?",
+        "vi": "Còn gì nữa? Ở nhà có thể làm gì?",
+        "mode": "npc",
+        "audio": "audio/female-81e5f4852216.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "在家,我们应该节约水,也应该节约电。",
+        "pinyin": "zài jiā, wǒ men yīng gāi jié yuē shuǐ, yě yīng gāi jié yuē diàn。",
+        "vi": "Ở nhà, chúng mình nên tiết kiệm nước, cũng nên tiết kiệm điện.",
+        "mode": "shadow",
+        "audio": "audio/male-4a6d661d87d3.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "我同意。环保是大家的事。",
+        "pinyin": "wǒ tóng yì。 huán bǎo shì dà jiā de shì。",
+        "vi": "Mình đồng ý. Bảo vệ môi trường là việc của mọi người.",
+        "mode": "npc",
+        "audio": "audio/female-cf40f197bf7b.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "为了我们的城市,我们从今天开始做环保吧。",
+        "pinyin": "wèi le wǒ men de chéng shì, wǒ men cóng jīn tiān kāi shǐ zuò huán bǎo ba。",
+        "vi": "Vì thành phố của chúng mình, chúng mình bắt đầu bảo vệ môi trường từ hôm nay nhé.",
+        "mode": "pinyin",
+        "audio": "audio/male-99a070e71370.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "好。我先把这里的垃圾分类好。",
+        "pinyin": "hǎo。 wǒ xiān bǎ zhè lǐ de lā jī fēn lèi hǎo。",
+        "vi": "Được. Mình phân loại chỗ rác ở đây trước đã.",
+        "mode": "npc",
+        "audio": "audio/female-7a2b3a5184f6.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-nc-t20g-1",
+        "kind": "meaning-choice",
+        "promptVi": "Từ \"垃圾\" (lā jī) nghĩa là gì?",
+        "options": [
+          {
+            "label": "rác",
+            "value": "rác"
+          },
+          {
+            "label": "phân loại",
+            "value": "phân loại"
+          },
+          {
+            "label": "tiết kiệm",
+            "value": "tiết kiệm"
+          },
+          {
+            "label": "ô nhiễm; làm ô nhiễm",
+            "value": "ô nhiễm; làm ô nhiễm"
+          }
+        ],
+        "answer": "rác"
+      },
+      {
+        "id": "ex-nc-t20g-2",
+        "kind": "meaning-choice",
+        "promptVi": "Từ \"污染\" (wū rǎn) nghĩa là gì?",
+        "options": [
+          {
+            "label": "ô nhiễm; làm ô nhiễm",
+            "value": "ô nhiễm; làm ô nhiễm"
+          },
+          {
+            "label": "bảo vệ môi trường; thân thiện môi trường",
+            "value": "bảo vệ môi trường; thân thiện môi trường"
+          },
+          {
+            "label": "rác",
+            "value": "rác"
+          },
+          {
+            "label": "phân loại",
+            "value": "phân loại"
+          }
+        ],
+        "answer": "ô nhiễm; làm ô nhiễm"
+      },
+      {
+        "id": "ex-nc-t20g-3",
+        "kind": "hanzi-choice",
+        "promptVi": "Chữ Hán của \"fēn lèi\" (phân loại) là gì?",
+        "options": [
+          {
+            "label": "分类",
+            "value": "分类"
+          },
+          {
+            "label": "节约",
+            "value": "节约"
+          },
+          {
+            "label": "污染",
+            "value": "污染"
+          },
+          {
+            "label": "环保",
+            "value": "环保"
+          }
+        ],
+        "answer": "分类"
+      },
+      {
+        "id": "ex-nc-t20g-4",
+        "kind": "match-pairs",
+        "promptVi": "Nối từ với nghĩa đúng:",
+        "pairs": [
+          {
+            "hanzi": "垃圾",
+            "pinyin": "lā jī",
+            "vi": "rác"
+          },
+          {
+            "hanzi": "分类",
+            "pinyin": "fēn lèi",
+            "vi": "phân loại"
+          },
+          {
+            "hanzi": "节约",
+            "pinyin": "jié yuē",
+            "vi": "tiết kiệm"
+          },
+          {
+            "hanzi": "环保",
+            "pinyin": "huán bǎo",
+            "vi": "bảo vệ môi trường; thân thiện môi trường"
+          }
+        ]
+      },
+      {
+        "id": "ex-nc-t20g-5",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ còn thiếu vào câu:",
+        "hanziPrompt": "为了我们的城市,我们应该把垃圾分类。",
+        "pinyinPrompt": "wèi le wǒ men de chéng shì, wǒ men yīng gāi bǎ lā jī fēn lèi。",
+        "answer": "垃圾"
+      },
+      {
+        "id": "ex-nc-t20g-6",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép các thẻ thành câu đúng:",
+        "hanziPrompt": "首先,我们应该把垃圾分类。",
+        "pinyinPrompt": "shǒu xiān, wǒ men yīng gāi bǎ lā jī fēn lèi。",
+        "tiles": [
+          "首先",
+          "我们应该",
+          "把垃圾分类"
+        ],
+        "answer": "首先,我们应该把垃圾分类。"
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "城市里垃圾太多,怎么办?",
+        "npcPinyin": "chéng shì lǐ lā jī tài duō, zěn me bàn?",
+        "npcVi": "Trong thành phố rác quá nhiều, phải làm sao?",
+        "promptVi": "Đề xuất việc làm cụ thể đầu tiên:",
+        "options": [
+          {
+            "hanzi": "首先,我们应该把垃圾分类,不要把垃圾放在路上。",
+            "pinyin": "shǒu xiān, wǒ men yīng gāi bǎ lā jī fēn lèi, bù yào bǎ lā jī fàng zài lù shàng。",
+            "vi": "Trước hết, chúng mình nên phân loại rác, đừng để rác trên đường.",
+            "correct": true
+          },
+          {
+            "hanzi": "没关系。",
+            "pinyin": "méi guān xi。",
+            "vi": "Không sao đâu.",
+            "correct": false
+          },
+          {
+            "hanzi": "我不知道。",
+            "pinyin": "wǒ bù zhī dào。",
+            "vi": "Mình không biết.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "首先,我们应该把垃圾分类,不要把垃圾放在路上。",
+        "npcAudio": "audio/female-94670fca70e6.mp3",
+        "replyAudio": "audio/male-efae5a928faf.mp3"
+      },
+      {
+        "npcHanzi": "在家可以做什么环保的事?",
+        "npcPinyin": "zài jiā kě yǐ zuò shén me huán bǎo de shì?",
+        "npcVi": "Ở nhà có thể làm việc gì thân thiện môi trường?",
+        "promptVi": "Nêu việc tiết kiệm ở nhà:",
+        "options": [
+          {
+            "hanzi": "我们应该节约水,节约电,出门骑自行车。",
+            "pinyin": "wǒ men yīng gāi jié yuē shuǐ, jié yuē diàn, chū mén qí zì xíng chē。",
+            "vi": "Chúng mình nên tiết kiệm nước, tiết kiệm điện, ra ngoài thì đạp xe.",
+            "correct": true
+          },
+          {
+            "hanzi": "看电视。",
+            "pinyin": "kàn diàn shì。",
+            "vi": "Xem ti vi.",
+            "correct": false
+          },
+          {
+            "hanzi": "买很多东西。",
+            "pinyin": "mǎi hěn duō dōng xi。",
+            "vi": "Mua thật nhiều đồ.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我们应该节约水,节约电,出门骑自行车。",
+        "npcAudio": "audio/female-782ad849928e.mp3",
+        "replyAudio": "audio/male-dc2f981d9cb1.mp3"
+      },
+      {
+        "npcHanzi": "你想对大家说什么?",
+        "npcPinyin": "nǐ xiǎng duì dà jiā shuō shén me?",
+        "npcVi": "Bạn muốn nói gì với mọi người?",
+        "promptVi": "Kêu gọi mọi người cùng hành động:",
+        "options": [
+          {
+            "hanzi": "为了我们的城市,我们应该从今天开始做环保。",
+            "pinyin": "wèi le wǒ men de chéng shì, wǒ men yīng gāi cóng jīn tiān kāi shǐ zuò huán bǎo。",
+            "vi": "Vì thành phố của chúng mình, chúng mình nên bắt đầu bảo vệ môi trường từ hôm nay.",
+            "correct": true
+          },
+          {
+            "hanzi": "再见。",
+            "pinyin": "zài jiàn。",
+            "vi": "Tạm biệt.",
+            "correct": false
+          },
+          {
+            "hanzi": "我累了。",
+            "pinyin": "wǒ lèi le。",
+            "vi": "Mình mệt rồi.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "为了我们的城市,我们应该从今天开始做环保。",
+        "npcAudio": "audio/female-e04165fd2844.mp3",
+        "replyAudio": "audio/male-7e9f19862693.mp3"
+      }
+    ]
+  },
+  {
+    "id": "nc-t20-doc",
+    "stage": 3,
+    "topicId": 20,
+    "title": "Đọc: Môi trường & sống xanh",
+    "type": "doc",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [],
+    "readingId": "r-nc-t20"
+  },
+  {
+    "id": "nc-t20-nghe",
+    "stage": 3,
+    "topicId": 20,
+    "title": "Nghe: Môi trường & sống xanh",
+    "type": "nghe",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-nc-t20-1",
+      "w-nc-t20-2",
+      "w-nc-t20-3",
+      "w-nc-t20-4",
+      "w-nc-t20-5"
+    ],
+    "listeningTracks": [
+      {
+        "id": "lt-nc-t20-1",
+        "speaker": "Yubao",
+        "hanzi": "垃圾太多,会污染环境。",
+        "pinyin": "lā jī tài duō, huì wū rǎn huán jìng。",
+        "vi": "Rác quá nhiều sẽ làm ô nhiễm môi trường.",
+        "voiceRole": "male",
+        "audio": "audio/male-2baefeb3587b.mp3",
+        "audioSlow": "audio/slow-b92187bcd453.mp3"
+      },
+      {
+        "id": "lt-nc-t20-2",
+        "speaker": "Linh",
+        "hanzi": "我们应该把垃圾分类,放好。",
+        "pinyin": "wǒ men yīng gāi bǎ lā jī fēn lèi, fàng hǎo。",
+        "vi": "Chúng mình nên phân loại rác và để gọn.",
+        "voiceRole": "female",
+        "audio": "audio/female-03679abddc19.mp3",
+        "audioSlow": "audio/slow-c04bfdced1b3.mp3"
+      },
+      {
+        "id": "lt-nc-t20-3",
+        "speaker": "Yubao",
+        "hanzi": "在家,要节约水,也要节约电。",
+        "pinyin": "zài jiā, yào jié yuē shuǐ, yě yào jié yuē diàn。",
+        "vi": "Ở nhà phải tiết kiệm nước, cũng phải tiết kiệm điện.",
+        "voiceRole": "male",
+        "audio": "audio/male-9a392b5890a1.mp3",
+        "audioSlow": "audio/slow-d971ed0d228a.mp3"
+      },
+      {
+        "id": "lt-nc-t20-4",
+        "speaker": "Linh",
+        "hanzi": "为了城市,我们从今天开始做环保。",
+        "pinyin": "wèi le chéng shì, wǒ men cóng jīn tiān kāi shǐ zuò huán bǎo。",
+        "vi": "Vì thành phố, chúng mình bắt đầu bảo vệ môi trường từ hôm nay.",
+        "voiceRole": "female",
+        "audio": "audio/female-3d77d953b021.mp3",
+        "audioSlow": "audio/slow-a1ae777eaa36.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-nc-t20n-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe và chọn nghĩa đúng:",
+        "audioText": "垃圾",
+        "options": [
+          {
+            "label": "rác",
+            "value": "rác"
+          },
+          {
+            "label": "tiết kiệm",
+            "value": "tiết kiệm"
+          },
+          {
+            "label": "phân loại",
+            "value": "phân loại"
+          },
+          {
+            "label": "ô nhiễm; làm ô nhiễm",
+            "value": "ô nhiễm; làm ô nhiễm"
+          }
+        ],
+        "answer": "rác",
+        "explainVi": "垃圾 (lā jī) = rác.",
+        "audio": "audio/teacher-8b76d2d8c907.mp3",
+        "audioSlow": "audio/slow-bc84f8308dfc.mp3"
+      },
+      {
+        "id": "ex-nc-t20n-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe và chọn chữ Hán đúng:",
+        "audioText": "分类",
+        "options": [
+          {
+            "label": "分类",
+            "value": "分类"
+          },
+          {
+            "label": "垃圾",
+            "value": "垃圾"
+          },
+          {
+            "label": "污染",
+            "value": "污染"
+          },
+          {
+            "label": "节约",
+            "value": "节约"
+          }
+        ],
+        "answer": "分类",
+        "explainVi": "分类 (fēn lèi) = phân loại.",
+        "audio": "audio/teacher-81f7798b66f4.mp3",
+        "audioSlow": "audio/slow-5df90440dc69.mp3"
+      },
+      {
+        "id": "ex-nc-t20n-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu và chạm thẻ theo đúng thứ tự:",
+        "audioText": "垃圾太多,会污染环境。",
+        "tiles": [
+          "太多",
+          "会污染环境",
+          "垃圾"
+        ],
+        "answer": "垃圾太多,会污染环境。",
+        "explainVi": "Câu đúng: Rác quá nhiều sẽ làm ô nhiễm môi trường.",
+        "audio": "audio/teacher-9d54d96de1cf.mp3",
+        "audioSlow": "audio/slow-b92187bcd453.mp3"
+      },
+      {
+        "id": "ex-nc-t20n-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu:",
+        "audioText": "垃圾太多,会污染环境。",
+        "options": [
+          {
+            "label": "垃圾",
+            "value": "垃圾"
+          },
+          {
+            "label": "分类",
+            "value": "分类"
+          },
+          {
+            "label": "节约",
+            "value": "节约"
+          },
+          {
+            "label": "污染",
+            "value": "污染"
+          }
+        ],
+        "answer": "垃圾",
+        "explainVi": "Câu đầy đủ: Rác quá nhiều sẽ làm ô nhiễm môi trường.",
+        "audio": "audio/teacher-9d54d96de1cf.mp3",
+        "audioSlow": "audio/slow-b92187bcd453.mp3"
+      },
+      {
+        "id": "ex-nc-t20n-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại và chọn ý nghĩa chính xác:",
+        "audioText": "在家,要节约水,也要节约电。",
+        "options": [
+          {
+            "label": "Ở nhà phải tiết kiệm nước, cũng phải tiết kiệm điện.",
+            "value": "Ở nhà phải tiết kiệm nước, cũng phải tiết kiệm điện."
+          },
+          {
+            "label": "Một ý khác không có trong bài",
+            "value": "Một ý khác không có trong bài"
+          },
+          {
+            "label": "Ý ngược lại với câu vừa nghe",
+            "value": "Ý ngược lại với câu vừa nghe"
+          }
+        ],
+        "answer": "Ở nhà phải tiết kiệm nước, cũng phải tiết kiệm điện.",
+        "explainVi": "Câu nghe được: Ở nhà phải tiết kiệm nước, cũng phải tiết kiệm điện.",
+        "audio": "audio/teacher-420019053154.mp3",
+        "audioSlow": "audio/slow-d971ed0d228a.mp3"
+      },
+      {
+        "id": "ex-nc-t20n-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả: ghép thẻ theo âm thanh:",
+        "audioText": "垃圾，分类",
+        "tiles": [
+          "分类",
+          "垃圾"
+        ],
+        "answer": "垃圾，分类",
+        "explainVi": "垃圾 (lā jī), 分类 (fēn lèi).",
+        "audio": "audio/teacher-20aad69b19df.mp3",
+        "audioSlow": "audio/slow-0ee604954355.mp3"
+      }
+    ]
+  },
+  {
+    "id": "nc-t20-viet",
+    "stage": 3,
+    "topicId": 20,
+    "title": "Viết: Môi trường & sống xanh",
+    "type": "viet",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-nc-t20-1",
+      "w-nc-t20-2",
+      "w-nc-t20-3",
+      "w-nc-t20-4",
+      "w-nc-t20-5"
+    ],
+    "writingChars": [
+      {
+        "char": "垃",
+        "pinyin": "lā",
+        "meaningVi": "(trong từ rác)",
+        "radical": "土",
+        "radicalNoteVi": "Bộ thổ (土 - đất): rác vứt trên đất làm bẩn cả thành phố.",
+        "lookalikes": [
+          {
+            "hanzi": "土",
+            "pinyin": "tǔ",
+            "vi": "đất"
+          },
+          {
+            "hanzi": "大",
+            "pinyin": "dà",
+            "vi": "to, lớn"
+          }
+        ]
+      },
+      {
+        "char": "分",
+        "pinyin": "fēn",
+        "meaningVi": "chia, phân",
+        "radical": "刀",
+        "radicalNoteVi": "Bộ đao (刀 - dao): phân loại là chia đồ thành từng nhóm riêng.",
+        "lookalikes": [
+          {
+            "hanzi": "刀",
+            "pinyin": "dāo",
+            "vi": "dao"
+          },
+          {
+            "hanzi": "人",
+            "pinyin": "rén",
+            "vi": "người"
+          }
+        ]
+      },
+      {
+        "char": "节",
+        "pinyin": "jié",
+        "meaningVi": "tiết, đoạn; (tiết kiệm)",
+        "radical": "艹",
+        "radicalNoteVi": "Bộ thảo (艹 - cỏ cây): tiết kiệm nước điện cũng là thương cỏ cây, sông nước.",
+        "lookalikes": [
+          {
+            "hanzi": "花",
+            "pinyin": "huā",
+            "vi": "hoa"
+          },
+          {
+            "hanzi": "草",
+            "pinyin": "cǎo",
+            "vi": "cỏ"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nc-t21-giao-tiep",
+    "stage": 3,
+    "topicId": 21,
+    "title": "Phim & sách: kể và cảm nhận",
+    "type": "giao-tiep",
+    "xp": 40,
+    "coinReward": 52,
+    "storyContextVi": "Yubao và Linh tới Thẩm Dương, thành phố lớn ở Đông Bắc. Buổi tối lạnh, hai bạn vào xem một bộ phim đang được nhiều người khen, rồi ngồi lại kể cho nhau nghe tình tiết và cảm nhận.",
+    "bridgeFromPrevVi": "Ở Bắc Kinh, Yubao vừa bàn xong chuyện môi trường và sống xanh — nay lên phía Đông Bắc, chặng cuối bắt đầu bằng một buổi xem phim thật sâu.",
+    "bridgeToNextVi": "Xem phim xong, hai bạn nhận được lời mời dự một đám cưới ở Đại Liên — sang bài sau học cách chúc mừng thật trang trọng nhé!",
+    "recapWordIds": [],
+    "grammarSpotlight": {
+      "title": "Kể nội dung phim & sách: 「主角最后…，让我很感动」",
+      "formula": "主角 + 最后 + ___ ，让我很感动",
+      "explainVi": "Khung kể lại nội dung: nêu chủ ngữ là 主角 (nhân vật chính), nói việc xảy ra ở cuối bằng 最后, rồi chốt cảm nhận bằng 让我很感动 (khiến mình rất cảm động).",
+      "vsVietnameseVi": "Tiếng Việt nói 'nhân vật chính cuối cùng đã… khiến mình rất cảm động' — tiếng Trung giữ đúng thứ tự đó: 主角最后…，让我很感动。",
+      "commonMistakeVi": "Đừng dùng 结局 cho người: 结局 là kết cục của câu chuyện, còn người kể là 主角.",
+      "examples": [
+        {
+          "hanzi": "主角最后回家了，让我很感动。",
+          "pinyin": "zhǔ jué zuì hòu huí jiā le, ràng wǒ hěn gǎn dòng.",
+          "vi": "Nhân vật chính cuối cùng đã về nhà, khiến mình rất cảm động.",
+          "audio": "audio/teacher-ba4c92edef3f.mp3"
+        },
+        {
+          "hanzi": "这个电影的结局让我很感动。",
+          "pinyin": "zhè ge diàn yǐng de jié jú ràng wǒ hěn gǎn dòng.",
+          "vi": "Kết cục của bộ phim này khiến mình rất cảm động.",
+          "audio": "audio/teacher-08c45be72de1.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Khi kể lại phim ở Trung Quốc, người ta hay hỏi trước 「结局怎么样？」(kết cục thế nào?) — ai chưa xem sẽ nói đừng kể kết cục, để tự xem mới hay!",
+    "newWords": [
+      "w-nc-t21-1",
+      "w-nc-t21-2",
+      "w-nc-t21-3",
+      "w-nc-t21-4",
+      "w-nc-t21-5"
+    ],
+    "patterns": [
+      {
+        "id": "p-nc-t21-1",
+        "frame": "这个电影的___很好。",
+        "pinyin": "zhè ge diàn yǐng de ___ hěn hǎo.",
+        "meaningVi": "Tình tiết của bộ phim này rất hay.",
+        "exampleHanzi": "这个电影的情节很好。",
+        "examplePinyin": "zhè ge diàn yǐng de qíng jié hěn hǎo.",
+        "exampleVi": "Tình tiết của bộ phim này rất hay.",
+        "slots": {
+          "promptVi": "Điền từ 'tình tiết':",
+          "choices": [
+            {
+              "hanzi": "情节",
+              "pinyin": "qíng jié",
+              "vi": "tình tiết"
+            },
+            {
+              "hanzi": "结局",
+              "pinyin": "jié jú",
+              "vi": "kết cục"
+            },
+            {
+              "hanzi": "主角",
+              "pinyin": "zhǔ jué",
+              "vi": "nhân vật chính"
+            }
+          ],
+          "answerHanzi": "情节"
+        },
+        "audio": "audio/teacher-6a5b106a614a.mp3"
+      },
+      {
+        "id": "p-nc-t21-2",
+        "frame": "___最后回家了。",
+        "pinyin": "___ zuì hòu huí jiā le.",
+        "meaningVi": "Nhân vật chính cuối cùng đã về nhà.",
+        "exampleHanzi": "主角最后回家了。",
+        "examplePinyin": "zhǔ jué zuì hòu huí jiā le.",
+        "exampleVi": "Nhân vật chính cuối cùng đã về nhà.",
+        "slots": {
+          "promptVi": "Điền từ 'nhân vật chính':",
+          "choices": [
+            {
+              "hanzi": "主角",
+              "pinyin": "zhǔ jué",
+              "vi": "nhân vật chính"
+            },
+            {
+              "hanzi": "情节",
+              "pinyin": "qíng jié",
+              "vi": "tình tiết"
+            },
+            {
+              "hanzi": "交流",
+              "pinyin": "jiāo liú",
+              "vi": "trao đổi, giao lưu"
+            }
+          ],
+          "answerHanzi": "主角"
+        },
+        "audio": "audio/teacher-042893716a17.mp3"
+      },
+      {
+        "id": "p-nc-t21-3",
+        "frame": "我___这本书给你。",
+        "pinyin": "wǒ ___ zhè běn shū gěi nǐ.",
+        "meaningVi": "Mình giới thiệu cuốn sách này cho bạn.",
+        "exampleHanzi": "我推荐这本书给你。",
+        "examplePinyin": "wǒ tuī jiàn zhè běn shū gěi nǐ.",
+        "exampleVi": "Mình giới thiệu cuốn sách này cho bạn.",
+        "slots": {
+          "promptVi": "Điền động từ 'giới thiệu, đề cử':",
+          "choices": [
+            {
+              "hanzi": "推荐",
+              "pinyin": "tuī jiàn",
+              "vi": "giới thiệu, đề cử"
+            },
+            {
+              "hanzi": "感动",
+              "pinyin": "gǎn dòng",
+              "vi": "cảm động"
+            },
+            {
+              "hanzi": "交流",
+              "pinyin": "jiāo liú",
+              "vi": "trao đổi, giao lưu"
+            }
+          ],
+          "answerHanzi": "推荐"
+        },
+        "audio": "audio/teacher-f2a825d177cd.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "你看这个电影了吗？",
+        "pinyin": "nǐ kàn zhè ge diàn yǐng le ma?",
+        "vi": "Bạn xem bộ phim này chưa?",
+        "mode": "npc",
+        "audio": "audio/female-730d5b6ccf2a.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "看了。情节很好，我很喜欢。",
+        "pinyin": "kàn le. qíng jié hěn hǎo, wǒ hěn xǐ huan.",
+        "vi": "Xem rồi. Tình tiết rất hay, mình rất thích.",
+        "mode": "choice",
+        "goalLabel": "Khen tình tiết phim",
+        "choices": [
+          {
+            "hanzi": "看了。情节很好，我很喜欢。",
+            "pinyin": "kàn le. qíng jié hěn hǎo, wǒ hěn xǐ huan.",
+            "vi": "Xem rồi. Tình tiết rất hay, mình rất thích.",
+            "correct": true
+          },
+          {
+            "hanzi": "看了。天气很冷。",
+            "pinyin": "kàn le. tiān qì hěn lěng.",
+            "vi": "Xem rồi. Trời rất lạnh.",
+            "correct": false
+          },
+          {
+            "hanzi": "我不看书。",
+            "pinyin": "wǒ bú kàn shū.",
+            "vi": "Mình không đọc sách.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-03a6adac407c.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "主角怎么样？",
+        "pinyin": "zhǔ jué zěn me yàng?",
+        "vi": "Nhân vật chính thế nào?",
+        "mode": "npc",
+        "audio": "audio/female-eb9ce327e6f1.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "主角最后回家了，让我很感动。",
+        "pinyin": "zhǔ jué zuì hòu huí jiā le, ràng wǒ hěn gǎn dòng.",
+        "vi": "Nhân vật chính cuối cùng đã về nhà, khiến mình rất cảm động.",
+        "mode": "tiles",
+        "goalLabel": "Kể đoạn kết làm mình cảm động",
+        "tilePrompt": [
+          "主角",
+          "最后",
+          "回家了",
+          "让我很感动"
+        ],
+        "audio": "audio/male-8534a252a80b.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "结局好吗？",
+        "pinyin": "jié jú hǎo ma?",
+        "vi": "Kết cục có đẹp không?",
+        "mode": "npc",
+        "audio": "audio/female-6757a407cbab.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "结局很好，大家都很高兴。",
+        "pinyin": "jié jú hěn hǎo, dà jiā dōu hěn gāo xìng.",
+        "vi": "Kết cục rất đẹp, mọi người đều rất vui.",
+        "mode": "pinyin",
+        "audio": "audio/male-487052fe18f6.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "你推荐我看吗？",
+        "pinyin": "nǐ tuī jiàn wǒ kàn ma?",
+        "vi": "Bạn có giới thiệu mình xem không?",
+        "mode": "npc",
+        "audio": "audio/female-cfdeb07c396e.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "推荐！这本书也很好，我推荐给你。",
+        "pinyin": "tuī jiàn! zhè běn shū yě hěn hǎo, wǒ tuī jiàn gěi nǐ.",
+        "vi": "Có chứ! Cuốn sách này cũng rất hay, mình giới thiệu cho bạn.",
+        "mode": "choice",
+        "goalLabel": "Giới thiệu phim và sách hay",
+        "choices": [
+          {
+            "hanzi": "推荐！这本书也很好，我推荐给你。",
+            "pinyin": "tuī jiàn! zhè běn shū yě hěn hǎo, wǒ tuī jiàn gěi nǐ.",
+            "vi": "Có chứ! Cuốn sách này cũng rất hay, mình giới thiệu cho bạn.",
+            "correct": true
+          },
+          {
+            "hanzi": "不推荐，太贵了。",
+            "pinyin": "bù tuī jiàn, tài guì le.",
+            "vi": "Không giới thiệu đâu, đắt quá.",
+            "correct": false
+          },
+          {
+            "hanzi": "我明天去上课。",
+            "pinyin": "wǒ míng tiān qù shàng kè.",
+            "vi": "Ngày mai mình đi học.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-17d875b79e6c.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-nc-t21g-1",
+        "kind": "meaning-choice",
+        "promptVi": "「情节」 có nghĩa là gì?",
+        "options": [
+          {
+            "label": "Tình tiết, cốt truyện",
+            "value": "Tình tiết, cốt truyện"
+          },
+          {
+            "label": "Kết cục",
+            "value": "Kết cục"
+          },
+          {
+            "label": "Nhân vật chính",
+            "value": "Nhân vật chính"
+          },
+          {
+            "label": "Người hâm mộ",
+            "value": "Người hâm mộ"
+          }
+        ],
+        "answer": "Tình tiết, cốt truyện"
+      },
+      {
+        "id": "ex-nc-t21g-2",
+        "kind": "meaning-choice",
+        "promptVi": "「主角最后回家了，让我很感动。」 nghĩa là gì?",
+        "options": [
+          {
+            "label": "Nhân vật chính cuối cùng đã về nhà, khiến mình rất cảm động.",
+            "value": "Nhân vật chính cuối cùng đã về nhà, khiến mình rất cảm động."
+          },
+          {
+            "label": "Nhân vật chính không về nhà.",
+            "value": "Nhân vật chính không về nhà."
+          },
+          {
+            "label": "Kết cục của bộ phim rất dài.",
+            "value": "Kết cục của bộ phim rất dài."
+          },
+          {
+            "label": "Mình giới thiệu cuốn sách này cho bạn.",
+            "value": "Mình giới thiệu cuốn sách này cho bạn."
+          }
+        ],
+        "answer": "Nhân vật chính cuối cùng đã về nhà, khiến mình rất cảm động."
+      },
+      {
+        "id": "ex-nc-t21g-3",
+        "kind": "hanzi-choice",
+        "promptVi": "Chọn chữ Hán có nghĩa 'giới thiệu, đề cử':",
+        "options": [
+          {
+            "label": "推荐",
+            "value": "推荐"
+          },
+          {
+            "label": "感动",
+            "value": "感动"
+          },
+          {
+            "label": "结局",
+            "value": "结局"
+          },
+          {
+            "label": "情节",
+            "value": "情节"
+          }
+        ],
+        "answer": "推荐"
+      },
+      {
+        "id": "ex-nc-t21g-4",
+        "kind": "match-pairs",
+        "promptVi": "Ghép 4 cặp từ về phim và sách:",
+        "pairs": [
+          {
+            "hanzi": "情节",
+            "pinyin": "qíng jié",
+            "vi": "Tình tiết"
+          },
+          {
+            "hanzi": "主角",
+            "pinyin": "zhǔ jué",
+            "vi": "Nhân vật chính"
+          },
+          {
+            "hanzi": "结局",
+            "pinyin": "jié jú",
+            "vi": "Kết cục"
+          },
+          {
+            "hanzi": "感动",
+            "pinyin": "gǎn dòng",
+            "vi": "Cảm động"
+          }
+        ],
+        "answer": "matched"
+      },
+      {
+        "id": "ex-nc-t21g-5",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ 'kết cục': 「这个电影的___很好。」",
+        "hanziPrompt": "这个电影的___很好。",
+        "pinyinPrompt": "zhè ge diàn yǐng de ___ hěn hǎo.",
+        "options": [
+          {
+            "label": "结局",
+            "value": "结局"
+          },
+          {
+            "label": "主角",
+            "value": "主角"
+          },
+          {
+            "label": "推荐",
+            "value": "推荐"
+          },
+          {
+            "label": "交流",
+            "value": "交流"
+          }
+        ],
+        "answer": "结局"
+      },
+      {
+        "id": "ex-nc-t21g-6",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép câu: 'Câu chuyện này khiến mình rất cảm động.'",
+        "hanziPrompt": "这个故事让我很感动。",
+        "pinyinPrompt": "zhè ge gù shi ràng wǒ hěn gǎn dòng.",
+        "tiles": [
+          "这个故事",
+          "让我",
+          "很感动"
+        ],
+        "answer": "这个故事让我很感动"
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "这个电影的情节怎么样？",
+        "npcPinyin": "zhè ge diàn yǐng de qíng jié zěn me yàng?",
+        "npcVi": "Tình tiết của bộ phim này thế nào?",
+        "promptVi": "Khen tình tiết và nói cảm nhận:",
+        "options": [
+          {
+            "hanzi": "情节很好，让我很感动。",
+            "pinyin": "qíng jié hěn hǎo, ràng wǒ hěn gǎn dòng.",
+            "vi": "Tình tiết rất hay, khiến mình rất cảm động.",
+            "correct": true
+          },
+          {
+            "hanzi": "情节很贵。",
+            "pinyin": "qíng jié hěn guì.",
+            "vi": "Tình tiết rất đắt.",
+            "correct": false
+          },
+          {
+            "hanzi": "我明天去学校。",
+            "pinyin": "wǒ míng tiān qù xué xiào.",
+            "vi": "Ngày mai mình đi tới trường.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "情节很好，让我很感动。",
+        "npcAudio": "audio/female-af2e95a11a9a.mp3",
+        "replyAudio": "audio/male-6db24457ef25.mp3"
+      },
+      {
+        "npcHanzi": "主角最后怎么样了？",
+        "npcPinyin": "zhǔ jué zuì hòu zěn me yàng le?",
+        "npcVi": "Nhân vật chính cuối cùng thế nào rồi?",
+        "promptVi": "Kể đoạn kết của nhân vật chính:",
+        "options": [
+          {
+            "hanzi": "主角最后回家了。",
+            "pinyin": "zhǔ jué zuì hòu huí jiā le.",
+            "vi": "Nhân vật chính cuối cùng đã về nhà.",
+            "correct": true
+          },
+          {
+            "hanzi": "主角最后吃饭了。",
+            "pinyin": "zhǔ jué zuì hòu chī fàn le.",
+            "vi": "Nhân vật chính cuối cùng đã ăn cơm.",
+            "correct": false
+          },
+          {
+            "hanzi": "结局在学校。",
+            "pinyin": "jié jú zài xué xiào.",
+            "vi": "Kết cục ở trường học.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "主角最后回家了。",
+        "npcAudio": "audio/female-eb26a582c804.mp3",
+        "replyAudio": "audio/male-86667d8a7b2c.mp3"
+      },
+      {
+        "npcHanzi": "你有什么好书推荐吗？",
+        "npcPinyin": "nǐ yǒu shén me hǎo shū tuī jiàn ma?",
+        "npcVi": "Bạn có cuốn sách hay nào giới thiệu không?",
+        "promptVi": "Giới thiệu một cuốn sách hay:",
+        "options": [
+          {
+            "hanzi": "我推荐这本书，情节很好。",
+            "pinyin": "wǒ tuī jiàn zhè běn shū, qíng jié hěn hǎo.",
+            "vi": "Mình giới thiệu cuốn sách này, tình tiết rất hay.",
+            "correct": true
+          },
+          {
+            "hanzi": "我不看书。",
+            "pinyin": "wǒ bú kàn shū.",
+            "vi": "Mình không đọc sách.",
+            "correct": false
+          },
+          {
+            "hanzi": "这本书很冷。",
+            "pinyin": "zhè běn shū hěn lěng.",
+            "vi": "Cuốn sách này rất lạnh.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我推荐这本书，情节很好。",
+        "npcAudio": "audio/female-fd59e1c4eab2.mp3",
+        "replyAudio": "audio/male-e8952f6e4fa0.mp3"
+      }
+    ]
+  },
+  {
+    "id": "nc-t21-doc",
+    "stage": 3,
+    "topicId": 21,
+    "title": "Đọc: 一个让我感动的故事",
+    "type": "doc",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [],
+    "readingId": "r-nc-t21"
+  },
+  {
+    "id": "nc-t21-nghe",
+    "stage": 3,
+    "topicId": 21,
+    "title": "Nghe: Phim & sách: kể và cảm nhận",
+    "type": "nghe",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-nc-t21-1",
+      "w-nc-t21-2",
+      "w-nc-t21-3",
+      "w-nc-t21-4",
+      "w-nc-t21-5"
+    ],
+    "listeningTracks": [
+      {
+        "id": "lt-nc-t21-1",
+        "speaker": "Linh",
+        "hanzi": "你看这个电影了吗？情节怎么样？",
+        "pinyin": "nǐ kàn zhè ge diàn yǐng le ma? qíng jié zěn me yàng?",
+        "vi": "Bạn xem bộ phim này chưa? Tình tiết thế nào?",
+        "voiceRole": "female",
+        "audio": "audio/female-e8d39354f5f0.mp3",
+        "audioSlow": "audio/slow-8eaf069c1cf2.mp3"
+      },
+      {
+        "id": "lt-nc-t21-2",
+        "speaker": "Yubao",
+        "hanzi": "看了。主角让我很感动。",
+        "pinyin": "kàn le. zhǔ jué ràng wǒ hěn gǎn dòng.",
+        "vi": "Xem rồi. Nhân vật chính khiến mình rất cảm động.",
+        "voiceRole": "male",
+        "audio": "audio/male-9b8012938f55.mp3",
+        "audioSlow": "audio/slow-56111cb4ccfa.mp3"
+      },
+      {
+        "id": "lt-nc-t21-3",
+        "speaker": "Linh",
+        "hanzi": "结局好吗？",
+        "pinyin": "jié jú hǎo ma?",
+        "vi": "Kết cục có đẹp không?",
+        "voiceRole": "female",
+        "audio": "audio/female-6757a407cbab.mp3",
+        "audioSlow": "audio/slow-d5ed8a39f815.mp3"
+      },
+      {
+        "id": "lt-nc-t21-4",
+        "speaker": "Yubao",
+        "hanzi": "结局很好。我推荐你也看。",
+        "pinyin": "jié jú hěn hǎo. wǒ tuī jiàn nǐ yě kàn.",
+        "vi": "Kết cục rất đẹp. Mình giới thiệu bạn cũng xem.",
+        "voiceRole": "male",
+        "audio": "audio/male-28f7ac83206b.mp3",
+        "audioSlow": "audio/slow-0fa59cd744e3.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-nc-t21n-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe và chọn nghĩa đúng:",
+        "audioText": "情节",
+        "options": [
+          {
+            "label": "Tình tiết, cốt truyện",
+            "value": "Tình tiết, cốt truyện"
+          },
+          {
+            "label": "Kết cục",
+            "value": "Kết cục"
+          },
+          {
+            "label": "Nhân vật chính",
+            "value": "Nhân vật chính"
+          },
+          {
+            "label": "Cảm động",
+            "value": "Cảm động"
+          }
+        ],
+        "answer": "Tình tiết, cốt truyện",
+        "explainVi": "情节 (qíng jié) = tình tiết, cốt truyện.",
+        "audio": "audio/teacher-d3adc5eec593.mp3",
+        "audioSlow": "audio/slow-23d3433a77d7.mp3"
+      },
+      {
+        "id": "ex-nc-t21n-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe và chọn đúng chữ Hán:",
+        "audioText": "感动",
+        "options": [
+          {
+            "label": "感动",
+            "value": "感动"
+          },
+          {
+            "label": "结局",
+            "value": "结局"
+          },
+          {
+            "label": "主角",
+            "value": "主角"
+          },
+          {
+            "label": "推荐",
+            "value": "推荐"
+          }
+        ],
+        "answer": "感动",
+        "explainVi": "感动 (gǎn dòng) = cảm động.",
+        "audio": "audio/teacher-2af3f3c5fb0e.mp3",
+        "audioSlow": "audio/slow-0d6ab7b8e85a.mp3"
+      },
+      {
+        "id": "ex-nc-t21n-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu và chạm thẻ theo đúng thứ tự:",
+        "audioText": "主角最后回家了",
+        "tiles": [
+          "回家了",
+          "主角",
+          "最后"
+        ],
+        "answer": "主角最后回家了",
+        "explainVi": "Câu đúng: 主角最后回家了。",
+        "audio": "audio/teacher-da9a5b618536.mp3",
+        "audioSlow": "audio/slow-1365f3472fdf.mp3"
+      },
+      {
+        "id": "ex-nc-t21n-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu: 「这个电影的___很好。」",
+        "audioText": "这个电影的结局很好。",
+        "options": [
+          {
+            "label": "结局",
+            "value": "结局"
+          },
+          {
+            "label": "情节",
+            "value": "情节"
+          },
+          {
+            "label": "主角",
+            "value": "主角"
+          },
+          {
+            "label": "交流",
+            "value": "交流"
+          }
+        ],
+        "answer": "结局",
+        "explainVi": "Câu đầy đủ: 这个电影的结局很好。",
+        "audio": "audio/teacher-5afd8ecf13c5.mp3",
+        "audioSlow": "audio/slow-6a20f7ae9602.mp3"
+      },
+      {
+        "id": "ex-nc-t21n-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại và chọn ý nghĩa chính xác:",
+        "audioText": "我推荐你也看。",
+        "options": [
+          {
+            "label": "Mình giới thiệu bạn cũng xem.",
+            "value": "Mình giới thiệu bạn cũng xem."
+          },
+          {
+            "label": "Mình không xem phim.",
+            "value": "Mình không xem phim."
+          },
+          {
+            "label": "Kết cục không hay.",
+            "value": "Kết cục không hay."
+          }
+        ],
+        "answer": "Mình giới thiệu bạn cũng xem.",
+        "explainVi": "我推荐你也看。 (wǒ tuī jiàn nǐ yě kàn.)",
+        "audio": "audio/teacher-579f703e4990.mp3",
+        "audioSlow": "audio/slow-8543a97e0640.mp3"
+      },
+      {
+        "id": "ex-nc-t21n-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả: gõ pinyin không dấu theo âm thanh:",
+        "audioText": "情节，结局",
+        "tiles": [
+          "情节",
+          "结局"
+        ],
+        "answer": "qingjie jieju",
+        "explainVi": "情节，结局 (qíng jié, jié jú)",
+        "audio": "audio/teacher-0238b912dce8.mp3",
+        "audioSlow": "audio/slow-5cc1f2b18165.mp3"
+      }
+    ]
+  },
+  {
+    "id": "nc-t21-viet",
+    "stage": 3,
+    "topicId": 21,
+    "title": "Viết: Phim & sách: kể và cảm nhận",
+    "type": "viet",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-nc-t21-1",
+      "w-nc-t21-2",
+      "w-nc-t21-3",
+      "w-nc-t21-4",
+      "w-nc-t21-5"
+    ],
+    "writingChars": [
+      {
+        "char": "情",
+        "pinyin": "qíng",
+        "meaningVi": "tình (trong 情节 tình tiết)",
+        "radical": "忄",
+        "radicalNoteVi": "Bộ tâm đứng  bên trái — tình tiết hay thì chạm vào lòng người.",
+        "lookalikes": [
+          {
+            "hanzi": "情",
+            "pinyin": "qíng",
+            "vi": "tình"
+          },
+          {
+            "hanzi": "请",
+            "pinyin": "qǐng",
+            "vi": "xin, mời"
+          }
+        ]
+      },
+      {
+        "char": "主",
+        "pinyin": "zhǔ",
+        "meaningVi": "chính, chủ (trong 主角 nhân vật chính)",
+        "radical": "丶",
+        "radicalNoteVi": "Một nét chấm ở phía trên — người đứng đầu, là nhân vật chính của câu chuyện.",
+        "lookalikes": [
+          {
+            "hanzi": "主",
+            "pinyin": "zhǔ",
+            "vi": "chính, chủ"
+          },
+          {
+            "hanzi": "大",
+            "pinyin": "dà",
+            "vi": "to, lớn"
+          }
+        ]
+      },
+      {
+        "char": "结",
+        "pinyin": "jié",
+        "meaningVi": "kết, thắt (trong 结局 kết cục)",
+        "radical": "纟",
+        "radicalNoteVi": "Bộ mịch  bên trái — sợi dây thắt lại ở đoạn kết câu chuyện.",
+        "lookalikes": [
+          {
+            "hanzi": "结",
+            "pinyin": "jié",
+            "vi": "kết, thắt"
+          },
+          {
+            "hanzi": "给",
+            "pinyin": "gěi",
+            "vi": "cho"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nc-t22-giao-tiep",
+    "stage": 3,
+    "topicId": 22,
+    "title": "Đám cưới & phong tục",
+    "type": "giao-tiep",
+    "xp": 40,
+    "coinReward": 52,
+    "storyContextVi": "Từ Thẩm Dương, Yubao và Linh xuống Đại Liên dự đám cưới của một người bạn. Biển xanh, phòng cưới rất náo nhiệt — Yubao phải học cách chúc mừng thật trang trọng và tìm hiểu phong tục cưới ở đây.",
+    "bridgeFromPrevVi": "Xem phim cảm động ở Thẩm Dương xong, nay hai bạn đi dự một ngày vui thật sự: đám cưới ở Đại Liên!",
+    "bridgeToNextVi": "Đám cưới vui là thế, nhưng trên đường về Yubao và Linh lại có một hiểu lầm nhỏ — bài sau học cách xin lỗi và làm hòa nhé!",
+    "recapWordIds": [],
+    "grammarSpotlight": {
+      "title": "Chúc mừng trang trọng: 「祝福你们…」",
+      "formula": "祝福 + 你们 + ___ ！",
+      "explainVi": "Lời chúc trang trọng ở đám cưới mở đầu bằng 祝福 (chúc phúc), rồi tới người được chúc và điều tốt đẹp: 祝福你们，身体健康！(chúc các bạn luôn khỏe mạnh!).",
+      "vsVietnameseVi": "Tiếng Việt nói 'chúc hai bạn trăm năm hạnh phúc' — tiếng Trung dùng khung 祝福你们… rồi nói điều chúc ở phía sau.",
+      "commonMistakeVi": "Đừng dùng 庆祝 cho lời chúc gửi tới một người: 庆祝 là cùng nhau kỷ niệm một sự kiện, còn gửi lời chúc thì dùng 祝福.",
+      "examples": [
+        {
+          "hanzi": "祝福你们，身体健康！",
+          "pinyin": "zhù fú nǐ men, shēn tǐ jiàn kāng!",
+          "vi": "Chúc các bạn luôn khỏe mạnh!",
+          "audio": "audio/teacher-1f725acbed5f.mp3"
+        },
+        {
+          "hanzi": "我们祝福新娘。",
+          "pinyin": "wǒ men zhù fú xīn niáng.",
+          "vi": "Chúng mình chúc phúc cho cô dâu.",
+          "audio": "audio/teacher-5fea2c5dc45a.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Ở đám cưới Trung Quốc, khách thường nói lời chúc phúc và mừng tiền; câu chúc nghe nhiều nhất là chúc đôi bạn trẻ sống vui vẻ, khỏe mạnh tới già!",
+    "newWords": [
+      "w-nc-t22-1",
+      "w-nc-t22-2",
+      "w-nc-t22-3",
+      "w-nc-t22-4",
+      "w-nc-t22-5"
+    ],
+    "patterns": [
+      {
+        "id": "p-nc-t22-1",
+        "frame": "明天我参加朋友的___。",
+        "pinyin": "míng tiān wǒ cān jiā péng you de ___.",
+        "meaningVi": "Ngày mai mình dự đám cưới của bạn.",
+        "exampleHanzi": "明天我参加朋友的婚礼。",
+        "examplePinyin": "míng tiān wǒ cān jiā péng you de hūn lǐ.",
+        "exampleVi": "Ngày mai mình dự đám cưới của bạn.",
+        "slots": {
+          "promptVi": "Điền từ 'hôn lễ, đám cưới':",
+          "choices": [
+            {
+              "hanzi": "婚礼",
+              "pinyin": "hūn lǐ",
+              "vi": "hôn lễ, đám cưới"
+            },
+            {
+              "hanzi": "风俗",
+              "pinyin": "fēng sú",
+              "vi": "phong tục"
+            },
+            {
+              "hanzi": "祝福",
+              "pinyin": "zhù fú",
+              "vi": "chúc phúc"
+            }
+          ],
+          "answerHanzi": "婚礼"
+        },
+        "audio": "audio/teacher-2519d9977638.mp3"
+      },
+      {
+        "id": "p-nc-t22-2",
+        "frame": "___很漂亮。",
+        "pinyin": "___ hěn piào liang.",
+        "meaningVi": "Cô dâu rất xinh đẹp.",
+        "exampleHanzi": "新娘很漂亮。",
+        "examplePinyin": "xīn niáng hěn piào liang.",
+        "exampleVi": "Cô dâu rất xinh đẹp.",
+        "slots": {
+          "promptVi": "Điền từ 'cô dâu':",
+          "choices": [
+            {
+              "hanzi": "新娘",
+              "pinyin": "xīn niáng",
+              "vi": "cô dâu"
+            },
+            {
+              "hanzi": "婚礼",
+              "pinyin": "hūn lǐ",
+              "vi": "hôn lễ"
+            },
+            {
+              "hanzi": "情节",
+              "pinyin": "qíng jié",
+              "vi": "tình tiết"
+            }
+          ],
+          "answerHanzi": "新娘"
+        },
+        "audio": "audio/teacher-74256c4dc223.mp3"
+      },
+      {
+        "id": "p-nc-t22-3",
+        "frame": "我们___新娘。",
+        "pinyin": "wǒ men ___ xīn niáng.",
+        "meaningVi": "Chúng mình chúc phúc cho cô dâu.",
+        "exampleHanzi": "我们祝福新娘。",
+        "examplePinyin": "wǒ men zhù fú xīn niáng.",
+        "exampleVi": "Chúng mình chúc phúc cho cô dâu.",
+        "slots": {
+          "promptVi": "Điền động từ 'chúc phúc':",
+          "choices": [
+            {
+              "hanzi": "祝福",
+              "pinyin": "zhù fú",
+              "vi": "chúc phúc"
+            },
+            {
+              "hanzi": "庆祝",
+              "pinyin": "qìng zhù",
+              "vi": "chúc mừng, kỷ niệm"
+            },
+            {
+              "hanzi": "感动",
+              "pinyin": "gǎn dòng",
+              "vi": "cảm động"
+            }
+          ],
+          "answerHanzi": "祝福"
+        },
+        "audio": "audio/teacher-5fea2c5dc45a.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "明天我们去参加婚礼。",
+        "pinyin": "míng tiān wǒ men qù cān jiā hūn lǐ.",
+        "vi": "Ngày mai chúng mình đi dự đám cưới.",
+        "mode": "npc",
+        "audio": "audio/female-9743575c7f6f.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "太好了！新娘是谁？",
+        "pinyin": "tài hǎo le! xīn niáng shì shéi?",
+        "vi": "Tuyệt quá! Cô dâu là ai?",
+        "mode": "choice",
+        "goalLabel": "Hỏi về cô dâu",
+        "choices": [
+          {
+            "hanzi": "太好了！新娘是谁？",
+            "pinyin": "tài hǎo le! xīn niáng shì shéi?",
+            "vi": "Tuyệt quá! Cô dâu là ai?",
+            "correct": true
+          },
+          {
+            "hanzi": "太好了！结局是谁？",
+            "pinyin": "tài hǎo le! jié jú shì shéi?",
+            "vi": "Tuyệt quá! Kết cục là ai?",
+            "correct": false
+          },
+          {
+            "hanzi": "我不去学校。",
+            "pinyin": "wǒ bú qù xué xiào.",
+            "vi": "Mình không đi tới trường.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-0e0fb2167fb4.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "新娘是我们的朋友，她很漂亮。",
+        "pinyin": "xīn niáng shì wǒ men de péng you, tā hěn piào liang.",
+        "vi": "Cô dâu là bạn của chúng mình, cô ấy rất xinh đẹp.",
+        "mode": "npc",
+        "audio": "audio/female-932131a6d902.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我们祝福你们，身体健康！",
+        "pinyin": "wǒ men zhù fú nǐ men, shēn tǐ jiàn kāng!",
+        "vi": "Chúng mình chúc phúc cho các bạn, luôn khỏe mạnh!",
+        "mode": "tiles",
+        "goalLabel": "Nói lời chúc phúc trang trọng",
+        "tilePrompt": [
+          "我们",
+          "祝福你们",
+          "身体健康"
+        ],
+        "audio": "audio/male-462fd4c96a5d.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "这里的风俗很有意思。",
+        "pinyin": "zhè lǐ de fēng sú hěn yǒu yì si.",
+        "vi": "Phong tục ở đây rất thú vị.",
+        "mode": "npc",
+        "audio": "audio/female-a24c0f6bc559.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "是啊，大家唱歌跳舞，一起庆祝。",
+        "pinyin": "shì a, dà jiā chàng gē tiào wǔ, yì qǐ qìng zhù.",
+        "vi": "Đúng vậy, mọi người hát múa, cùng nhau chúc mừng.",
+        "mode": "shadow",
+        "audio": "audio/male-3e5a2a9d8b69.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "我们送花给新娘吧。",
+        "pinyin": "wǒ men sòng huā gěi xīn niáng ba.",
+        "vi": "Chúng mình tặng hoa cho cô dâu nhé.",
+        "mode": "npc",
+        "audio": "audio/female-6b509a5c27ee.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "好，我们一起送花，一起庆祝！",
+        "pinyin": "hǎo, wǒ men yì qǐ sòng huā, yì qǐ qìng zhù!",
+        "vi": "Được, chúng mình cùng tặng hoa, cùng chúc mừng!",
+        "mode": "choice",
+        "goalLabel": "Đồng ý tặng hoa và chúc mừng",
+        "choices": [
+          {
+            "hanzi": "好，我们一起送花，一起庆祝！",
+            "pinyin": "hǎo, wǒ men yì qǐ sòng huā, yì qǐ qìng zhù!",
+            "vi": "Được, chúng mình cùng tặng hoa, cùng chúc mừng!",
+            "correct": true
+          },
+          {
+            "hanzi": "好，我先回家睡觉。",
+            "pinyin": "hǎo, wǒ xiān huí jiā shuì jiào.",
+            "vi": "Được, mình về nhà ngủ trước.",
+            "correct": false
+          },
+          {
+            "hanzi": "花太贵了，不买。",
+            "pinyin": "huā tài guì le, bù mǎi.",
+            "vi": "Hoa đắt quá, không mua.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-c2a15da6be2e.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-nc-t22g-1",
+        "kind": "meaning-choice",
+        "promptVi": "「婚礼」 có nghĩa là gì?",
+        "options": [
+          {
+            "label": "Hôn lễ, đám cưới",
+            "value": "Hôn lễ, đám cưới"
+          },
+          {
+            "label": "Phong tục",
+            "value": "Phong tục"
+          },
+          {
+            "label": "Cô dâu",
+            "value": "Cô dâu"
+          },
+          {
+            "label": "Lời chúc phúc",
+            "value": "Lời chúc phúc"
+          }
+        ],
+        "answer": "Hôn lễ, đám cưới"
+      },
+      {
+        "id": "ex-nc-t22g-2",
+        "kind": "meaning-choice",
+        "promptVi": "「我们祝福你们，身体健康！」 nghĩa là gì?",
+        "options": [
+          {
+            "label": "Chúng mình chúc phúc cho các bạn, luôn khỏe mạnh!",
+            "value": "Chúng mình chúc phúc cho các bạn, luôn khỏe mạnh!"
+          },
+          {
+            "label": "Chúng mình không đi dự đám cưới.",
+            "value": "Chúng mình không đi dự đám cưới."
+          },
+          {
+            "label": "Cô dâu rất xinh đẹp.",
+            "value": "Cô dâu rất xinh đẹp."
+          },
+          {
+            "label": "Mọi người cùng nhau ăn cơm.",
+            "value": "Mọi người cùng nhau ăn cơm."
+          }
+        ],
+        "answer": "Chúng mình chúc phúc cho các bạn, luôn khỏe mạnh!"
+      },
+      {
+        "id": "ex-nc-t22g-3",
+        "kind": "hanzi-choice",
+        "promptVi": "Chọn chữ Hán có nghĩa 'cô dâu':",
+        "options": [
+          {
+            "label": "新娘",
+            "value": "新娘"
+          },
+          {
+            "label": "婚礼",
+            "value": "婚礼"
+          },
+          {
+            "label": "祝福",
+            "value": "祝福"
+          },
+          {
+            "label": "风俗",
+            "value": "风俗"
+          }
+        ],
+        "answer": "新娘"
+      },
+      {
+        "id": "ex-nc-t22g-4",
+        "kind": "match-pairs",
+        "promptVi": "Ghép 4 cặp từ về đám cưới:",
+        "pairs": [
+          {
+            "hanzi": "婚礼",
+            "pinyin": "hūn lǐ",
+            "vi": "Hôn lễ, đám cưới"
+          },
+          {
+            "hanzi": "新娘",
+            "pinyin": "xīn niáng",
+            "vi": "Cô dâu"
+          },
+          {
+            "hanzi": "祝福",
+            "pinyin": "zhù fú",
+            "vi": "Chúc phúc"
+          },
+          {
+            "hanzi": "风俗",
+            "pinyin": "fēng sú",
+            "vi": "Phong tục"
+          }
+        ],
+        "answer": "matched"
+      },
+      {
+        "id": "ex-nc-t22g-5",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ 'chúc mừng, kỷ niệm': 「大家一起___。」",
+        "hanziPrompt": "大家一起___。",
+        "pinyinPrompt": "dà jiā yì qǐ ___.",
+        "options": [
+          {
+            "label": "庆祝",
+            "value": "庆祝"
+          },
+          {
+            "label": "情节",
+            "value": "情节"
+          },
+          {
+            "label": "主角",
+            "value": "主角"
+          },
+          {
+            "label": "结局",
+            "value": "结局"
+          }
+        ],
+        "answer": "庆祝"
+      },
+      {
+        "id": "ex-nc-t22g-6",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép câu: 'Cô dâu rất xinh đẹp.'",
+        "hanziPrompt": "新娘很漂亮。",
+        "pinyinPrompt": "xīn niáng hěn piào liang.",
+        "tiles": [
+          "新娘",
+          "很",
+          "漂亮"
+        ],
+        "answer": "新娘很漂亮"
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "明天你去参加婚礼吗？",
+        "npcPinyin": "míng tiān nǐ qù cān jiā hūn lǐ ma?",
+        "npcVi": "Ngày mai bạn có đi dự đám cưới không?",
+        "promptVi": "Trả lời sẽ đi dự đám cưới:",
+        "options": [
+          {
+            "hanzi": "去，我参加朋友的婚礼。",
+            "pinyin": "qù, wǒ cān jiā péng you de hūn lǐ.",
+            "vi": "Có, mình dự đám cưới của bạn.",
+            "correct": true
+          },
+          {
+            "hanzi": "去，我去看电影。",
+            "pinyin": "qù, wǒ qù kàn diàn yǐng.",
+            "vi": "Có, mình đi xem phim.",
+            "correct": false
+          },
+          {
+            "hanzi": "我不喜欢唱歌。",
+            "pinyin": "wǒ bù xǐ huan chàng gē.",
+            "vi": "Mình không thích hát.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "去，我参加朋友的婚礼。",
+        "npcAudio": "audio/female-7e6146546a75.mp3",
+        "replyAudio": "audio/male-3d3f87e4631a.mp3"
+      },
+      {
+        "npcHanzi": "你想对新娘说什么？",
+        "npcPinyin": "nǐ xiǎng duì xīn niáng shuō shén me?",
+        "npcVi": "Bạn muốn nói gì với cô dâu?",
+        "promptVi": "Nói lời chúc phúc trang trọng:",
+        "options": [
+          {
+            "hanzi": "祝福你们，身体健康！",
+            "pinyin": "zhù fú nǐ men, shēn tǐ jiàn kāng!",
+            "vi": "Chúc phúc cho các bạn, luôn khỏe mạnh!",
+            "correct": true
+          },
+          {
+            "hanzi": "结局很好。",
+            "pinyin": "jié jú hěn hǎo.",
+            "vi": "Kết cục rất đẹp.",
+            "correct": false
+          },
+          {
+            "hanzi": "今天很冷。",
+            "pinyin": "jīn tiān hěn lěng.",
+            "vi": "Hôm nay rất lạnh.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "祝福你们，身体健康！",
+        "npcAudio": "audio/female-2db3473108a1.mp3",
+        "replyAudio": "audio/male-25024a017457.mp3"
+      },
+      {
+        "npcHanzi": "这里的风俗怎么样？",
+        "npcPinyin": "zhè lǐ de fēng sú zěn me yàng?",
+        "npcVi": "Phong tục ở đây thế nào?",
+        "promptVi": "Khen phong tục thú vị:",
+        "options": [
+          {
+            "hanzi": "风俗很有意思，我很喜欢。",
+            "pinyin": "fēng sú hěn yǒu yì si, wǒ hěn xǐ huan.",
+            "vi": "Phong tục rất thú vị, mình rất thích.",
+            "correct": true
+          },
+          {
+            "hanzi": "风俗很贵。",
+            "pinyin": "fēng sú hěn guì.",
+            "vi": "Phong tục rất đắt.",
+            "correct": false
+          },
+          {
+            "hanzi": "我明天回家。",
+            "pinyin": "wǒ míng tiān huí jiā.",
+            "vi": "Ngày mai mình về nhà.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "风俗很有意思，我很喜欢。",
+        "npcAudio": "audio/female-a48da7fc7ec3.mp3",
+        "replyAudio": "audio/male-bd25efb60d8d.mp3"
+      }
+    ]
+  },
+  {
+    "id": "nc-t22-doc",
+    "stage": 3,
+    "topicId": 22,
+    "title": "Đọc: 朋友的婚礼",
+    "type": "doc",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [],
+    "readingId": "r-nc-t22"
+  },
+  {
+    "id": "nc-t22-nghe",
+    "stage": 3,
+    "topicId": 22,
+    "title": "Nghe: Đám cưới & phong tục",
+    "type": "nghe",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-nc-t22-1",
+      "w-nc-t22-2",
+      "w-nc-t22-3",
+      "w-nc-t22-4",
+      "w-nc-t22-5"
+    ],
+    "listeningTracks": [
+      {
+        "id": "lt-nc-t22-1",
+        "speaker": "Linh",
+        "hanzi": "明天我们去参加婚礼。",
+        "pinyin": "míng tiān wǒ men qù cān jiā hūn lǐ.",
+        "vi": "Ngày mai chúng mình đi dự đám cưới.",
+        "voiceRole": "female",
+        "audio": "audio/female-9743575c7f6f.mp3",
+        "audioSlow": "audio/slow-17cf6acb883e.mp3"
+      },
+      {
+        "id": "lt-nc-t22-2",
+        "speaker": "Yubao",
+        "hanzi": "新娘很漂亮，我们祝福她。",
+        "pinyin": "xīn niáng hěn piào liang, wǒ men zhù fú tā.",
+        "vi": "Cô dâu rất xinh đẹp, chúng mình chúc phúc cho cô ấy.",
+        "voiceRole": "male",
+        "audio": "audio/male-a42d9cb459c5.mp3",
+        "audioSlow": "audio/slow-21c8145f6392.mp3"
+      },
+      {
+        "id": "lt-nc-t22-3",
+        "speaker": "Linh",
+        "hanzi": "这里的风俗很有意思。",
+        "pinyin": "zhè lǐ de fēng sú hěn yǒu yì si.",
+        "vi": "Phong tục ở đây rất thú vị.",
+        "voiceRole": "female",
+        "audio": "audio/female-a24c0f6bc559.mp3",
+        "audioSlow": "audio/slow-e1f14c6a1006.mp3"
+      },
+      {
+        "id": "lt-nc-t22-4",
+        "speaker": "Yubao",
+        "hanzi": "大家唱歌跳舞，一起庆祝。",
+        "pinyin": "dà jiā chàng gē tiào wǔ, yì qǐ qìng zhù.",
+        "vi": "Mọi người hát múa, cùng nhau chúc mừng.",
+        "voiceRole": "male",
+        "audio": "audio/male-ad9a9613f9ea.mp3",
+        "audioSlow": "audio/slow-ea92d29ced7a.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-nc-t22n-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe và chọn nghĩa đúng:",
+        "audioText": "婚礼",
+        "options": [
+          {
+            "label": "Hôn lễ, đám cưới",
+            "value": "Hôn lễ, đám cưới"
+          },
+          {
+            "label": "Phong tục",
+            "value": "Phong tục"
+          },
+          {
+            "label": "Cô dâu",
+            "value": "Cô dâu"
+          },
+          {
+            "label": "Chúc phúc",
+            "value": "Chúc phúc"
+          }
+        ],
+        "answer": "Hôn lễ, đám cưới",
+        "explainVi": "婚礼 (hūn lǐ) = hôn lễ, đám cưới.",
+        "audio": "audio/teacher-503f2208ad38.mp3",
+        "audioSlow": "audio/slow-29ca2b09c405.mp3"
+      },
+      {
+        "id": "ex-nc-t22n-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe và chọn đúng chữ Hán:",
+        "audioText": "祝福",
+        "options": [
+          {
+            "label": "祝福",
+            "value": "祝福"
+          },
+          {
+            "label": "庆祝",
+            "value": "庆祝"
+          },
+          {
+            "label": "风俗",
+            "value": "风俗"
+          },
+          {
+            "label": "新娘",
+            "value": "新娘"
+          }
+        ],
+        "answer": "祝福",
+        "explainVi": "祝福 (zhù fú) = chúc phúc.",
+        "audio": "audio/teacher-cd38425f9160.mp3",
+        "audioSlow": "audio/slow-29437877ca8d.mp3"
+      },
+      {
+        "id": "ex-nc-t22n-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu và chạm thẻ theo đúng thứ tự:",
+        "audioText": "新娘很漂亮",
+        "tiles": [
+          "很漂亮",
+          "新娘"
+        ],
+        "answer": "新娘很漂亮",
+        "explainVi": "Câu đúng: 新娘很漂亮。",
+        "audio": "audio/teacher-f3613ead63a8.mp3",
+        "audioSlow": "audio/slow-ff0461929d35.mp3"
+      },
+      {
+        "id": "ex-nc-t22n-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu: 「大家一起___。」",
+        "audioText": "大家一起庆祝。",
+        "options": [
+          {
+            "label": "庆祝",
+            "value": "庆祝"
+          },
+          {
+            "label": "祝福",
+            "value": "祝福"
+          },
+          {
+            "label": "情节",
+            "value": "情节"
+          },
+          {
+            "label": "主角",
+            "value": "主角"
+          }
+        ],
+        "answer": "庆祝",
+        "explainVi": "Câu đầy đủ: 大家一起庆祝。",
+        "audio": "audio/teacher-32a407892a45.mp3",
+        "audioSlow": "audio/slow-8da8af67d7c6.mp3"
+      },
+      {
+        "id": "ex-nc-t22n-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại và chọn ý nghĩa chính xác:",
+        "audioText": "这里的风俗很有意思。",
+        "options": [
+          {
+            "label": "Phong tục ở đây rất thú vị.",
+            "value": "Phong tục ở đây rất thú vị."
+          },
+          {
+            "label": "Cô dâu ở đây rất xinh đẹp.",
+            "value": "Cô dâu ở đây rất xinh đẹp."
+          },
+          {
+            "label": "Đám cưới ở đây rất lạnh.",
+            "value": "Đám cưới ở đây rất lạnh."
+          }
+        ],
+        "answer": "Phong tục ở đây rất thú vị.",
+        "explainVi": "这里的风俗很有意思。 (zhè lǐ de fēng sú hěn yǒu yì si.)",
+        "audio": "audio/teacher-7bc63aa1fe8c.mp3",
+        "audioSlow": "audio/slow-e1f14c6a1006.mp3"
+      },
+      {
+        "id": "ex-nc-t22n-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả: gõ pinyin không dấu theo âm thanh:",
+        "audioText": "婚礼，祝福",
+        "tiles": [
+          "婚礼",
+          "祝福"
+        ],
+        "answer": "hunli zhufu",
+        "explainVi": "婚礼，祝福 (hūn lǐ, zhù fú)",
+        "audio": "audio/teacher-04f8dd6399c3.mp3",
+        "audioSlow": "audio/slow-7f35c18f9bb1.mp3"
+      }
+    ]
+  },
+  {
+    "id": "nc-t22-viet",
+    "stage": 3,
+    "topicId": 22,
+    "title": "Viết: Đám cưới & phong tục",
+    "type": "viet",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-nc-t22-1",
+      "w-nc-t22-2",
+      "w-nc-t22-3",
+      "w-nc-t22-4",
+      "w-nc-t22-5"
+    ],
+    "writingChars": [
+      {
+        "char": "婚",
+        "pinyin": "hūn",
+        "meaningVi": "hôn (trong 婚礼 hôn lễ)",
+        "radical": "女",
+        "radicalNoteVi": "Bộ nữ  bên trái — chữ hôn gắn với chuyện cưới hỏi.",
+        "lookalikes": [
+          {
+            "hanzi": "婚",
+            "pinyin": "hūn",
+            "vi": "hôn"
+          },
+          {
+            "hanzi": "女",
+            "pinyin": "nǚ",
+            "vi": "nữ, con gái"
+          }
+        ]
+      },
+      {
+        "char": "新",
+        "pinyin": "xīn",
+        "meaningVi": "mới (trong 新娘 cô dâu)",
+        "radical": "斤",
+        "radicalNoteVi": "Bộ cân  bên phải — cái mới như vừa được cân nhắc lại.",
+        "lookalikes": [
+          {
+            "hanzi": "新",
+            "pinyin": "xīn",
+            "vi": "mới"
+          },
+          {
+            "hanzi": "听",
+            "pinyin": "tīng",
+            "vi": "nghe"
+          }
+        ]
+      },
+      {
+        "char": "祝",
+        "pinyin": "zhù",
+        "meaningVi": "chúc (trong 祝福 chúc phúc)",
+        "radical": "礻",
+        "radicalNoteVi": "Bộ thị  bên trái — lời chúc tốt đẹp gửi tới người khác.",
+        "lookalikes": [
+          {
+            "hanzi": "祝",
+            "pinyin": "zhù",
+            "vi": "chúc"
+          },
+          {
+            "hanzi": "送",
+            "pinyin": "sòng",
+            "vi": "tặng, giao"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nc-t23-giao-tiep",
+    "stage": 3,
+    "topicId": 23,
+    "title": "Hiểu lầm & làm hòa",
+    "type": "giao-tiep",
+    "xp": 40,
+    "coinReward": 52,
+    "storyContextVi": "Yubao và Linh tới Cáp Nhĩ Tân giữa mùa đông, phố băng tuyết rất đẹp. Nhưng một câu nói đùa của Yubao làm Linh buồn — hai bạn có một hiểu lầm nhỏ và phải học cách xin lỗi thật lòng để làm hòa.",
+    "bridgeFromPrevVi": "Vừa dự đám cưới vui ở Đại Liên, nay hai bạn gặp thử thách đầu tiên của tình bạn: một hiểu lầm trên đường đi.",
+    "bridgeToNextVi": "Làm hòa xong, hai bạn lên đường tới thảo nguyên và đối mặt với một bài học mới: tin giả trên mạng xã hội!",
+    "recapWordIds": [],
+    "grammarSpotlight": {
+      "title": "Giải thích & xin lỗi sâu: 「其实我不是那个意思」",
+      "formula": "其实 + 我不是那个意思 ，请你谅解",
+      "explainVi": "Khi bị hiểu lầm, mở đầu bằng 其实 (thật ra) rồi nói rõ 我不是那个意思 (mình không có ý đó), cuối cùng xin thông cảm bằng 请你谅解.",
+      "vsVietnameseVi": "Tiếng Việt nói 'thật ra mình không có ý đó, mong bạn thông cảm' — tiếng Trung giữ nguyên mạch: 其实…，请你谅解。",
+      "commonMistakeVi": "Đừng chỉ nói 对不起 rồi thôi: muốn làm hòa thật sự phải giải thích rõ ý mình và chờ bạn 谅解.",
+      "examples": [
+        {
+          "hanzi": "其实我不是那个意思，请你谅解。",
+          "pinyin": "qí shí wǒ bú shì nà ge yì si, qǐng nǐ liàng jiě.",
+          "vi": "Thật ra mình không có ý đó, mong bạn thông cảm.",
+          "audio": "audio/teacher-f9657cdbc965.mp3"
+        },
+        {
+          "hanzi": "我向你道歉，我们和好吧。",
+          "pinyin": "wǒ xiàng nǐ dào qiàn, wǒ men hé hǎo ba.",
+          "vi": "Mình xin lỗi bạn, chúng mình làm hòa nhé.",
+          "audio": "audio/teacher-bb82dbcdbb7e.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Khi xin lỗi ở Trung Quốc, nói rõ 「我不是那个意思」(mình không có ý đó) rồi giải thích lại từ đầu được coi là chân thành hơn chỉ nói một câu xin lỗi.",
+    "newWords": [
+      "w-nc-t23-1",
+      "w-nc-t23-2",
+      "w-nc-t23-3",
+      "w-nc-t23-4",
+      "w-nc-t23-5"
+    ],
+    "patterns": [
+      {
+        "id": "p-nc-t23-1",
+        "frame": "这是___，不是真的。",
+        "pinyin": "zhè shì ___, bú shì zhēn de.",
+        "meaningVi": "Đây là hiểu lầm, không phải thật.",
+        "exampleHanzi": "这是误会，不是真的。",
+        "examplePinyin": "zhè shì wù huì, bú shì zhēn de.",
+        "exampleVi": "Đây là hiểu lầm, không phải thật.",
+        "slots": {
+          "promptVi": "Điền từ 'hiểu lầm':",
+          "choices": [
+            {
+              "hanzi": "误会",
+              "pinyin": "wù huì",
+              "vi": "hiểu lầm"
+            },
+            {
+              "hanzi": "矛盾",
+              "pinyin": "máo dùn",
+              "vi": "mâu thuẫn"
+            },
+            {
+              "hanzi": "谅解",
+              "pinyin": "liàng jiě",
+              "vi": "thông cảm"
+            }
+          ],
+          "answerHanzi": "误会"
+        },
+        "audio": "audio/teacher-b433ed7569ab.mp3"
+      },
+      {
+        "id": "p-nc-t23-2",
+        "frame": "我向你___。",
+        "pinyin": "wǒ xiàng nǐ ___.",
+        "meaningVi": "Mình xin lỗi bạn.",
+        "exampleHanzi": "我向你道歉。",
+        "examplePinyin": "wǒ xiàng nǐ dào qiàn.",
+        "exampleVi": "Mình xin lỗi bạn.",
+        "slots": {
+          "promptVi": "Điền động từ 'xin lỗi trang trọng':",
+          "choices": [
+            {
+              "hanzi": "道歉",
+              "pinyin": "dào qiàn",
+              "vi": "xin lỗi"
+            },
+            {
+              "hanzi": "庆祝",
+              "pinyin": "qìng zhù",
+              "vi": "chúc mừng"
+            },
+            {
+              "hanzi": "推荐",
+              "pinyin": "tuī jiàn",
+              "vi": "giới thiệu"
+            }
+          ],
+          "answerHanzi": "道歉"
+        },
+        "audio": "audio/teacher-9fad714cd49d.mp3"
+      },
+      {
+        "id": "p-nc-t23-3",
+        "frame": "请你___。",
+        "pinyin": "qǐng nǐ ___.",
+        "meaningVi": "Mong bạn thông cảm.",
+        "exampleHanzi": "请你谅解。",
+        "examplePinyin": "qǐng nǐ liàng jiě.",
+        "exampleVi": "Mong bạn thông cảm.",
+        "slots": {
+          "promptVi": "Điền động từ 'thông cảm':",
+          "choices": [
+            {
+              "hanzi": "谅解",
+              "pinyin": "liàng jiě",
+              "vi": "thông cảm"
+            },
+            {
+              "hanzi": "和好",
+              "pinyin": "hé hǎo",
+              "vi": "làm hòa"
+            },
+            {
+              "hanzi": "祝福",
+              "pinyin": "zhù fú",
+              "vi": "chúc phúc"
+            }
+          ],
+          "answerHanzi": "谅解"
+        },
+        "audio": "audio/teacher-371576666bdb.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "你昨天的话让我很难过。",
+        "pinyin": "nǐ zuó tiān de huà ràng wǒ hěn nán guò.",
+        "vi": "Lời bạn nói hôm qua khiến mình rất buồn.",
+        "mode": "npc",
+        "audio": "audio/female-877cba2f63fb.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "对不起，这是误会。其实我不是那个意思。",
+        "pinyin": "duì bù qǐ, zhè shì wù huì. qí shí wǒ bú shì nà ge yì si.",
+        "vi": "Xin lỗi, đây là hiểu lầm. Thật ra mình không có ý đó.",
+        "mode": "choice",
+        "goalLabel": "Giải thích đó là hiểu lầm",
+        "choices": [
+          {
+            "hanzi": "对不起，这是误会。其实我不是那个意思。",
+            "pinyin": "duì bù qǐ, zhè shì wù huì. qí shí wǒ bú shì nà ge yì si.",
+            "vi": "Xin lỗi, đây là hiểu lầm. Thật ra mình không có ý đó.",
+            "correct": true
+          },
+          {
+            "hanzi": "没关系，这是结局。",
+            "pinyin": "méi guān xi, zhè shì jié jú.",
+            "vi": "Không sao, đây là kết cục.",
+            "correct": false
+          },
+          {
+            "hanzi": "我去看电影了。",
+            "pinyin": "wǒ qù kàn diàn yǐng le.",
+            "vi": "Mình đi xem phim rồi.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-d9d7b3a1ec52.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "那你是什么意思？",
+        "pinyin": "nà nǐ shì shén me yì si?",
+        "vi": "Vậy ý bạn là gì?",
+        "mode": "npc",
+        "audio": "audio/female-20afa9c8e45d.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我想说，你做得很好。我向你道歉。",
+        "pinyin": "wǒ xiǎng shuō, nǐ zuò de hěn hǎo. wǒ xiàng nǐ dào qiàn.",
+        "vi": "Mình muốn nói là bạn làm rất tốt. Mình xin lỗi bạn.",
+        "mode": "tiles",
+        "goalLabel": "Nói rõ ý thật và xin lỗi",
+        "tilePrompt": [
+          "我想说",
+          "你做得很好",
+          "我向你道歉"
+        ],
+        "audio": "audio/male-62a0271738b1.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "我明白了。谢谢你说话。",
+        "pinyin": "wǒ míng bai le. xiè xie nǐ shuō huà.",
+        "vi": "Mình hiểu rồi. Cảm ơn bạn đã nói chuyện.",
+        "mode": "npc",
+        "audio": "audio/female-ed73c91021de.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "请你谅解。我们的矛盾不大。",
+        "pinyin": "qǐng nǐ liàng jiě. wǒ men de máo dùn bú dà.",
+        "vi": "Mong bạn thông cảm. Mâu thuẫn của chúng mình không lớn.",
+        "mode": "pinyin",
+        "audio": "audio/male-7e899f1dd890.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "好，我们和好吧！",
+        "pinyin": "hǎo, wǒ men hé hǎo ba!",
+        "vi": "Được, chúng mình làm hòa nhé!",
+        "mode": "npc",
+        "audio": "audio/female-be3e917bffd0.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "好！我们和好了，还是好朋友。",
+        "pinyin": "hǎo! wǒ men hé hǎo le, hái shì hǎo péng you.",
+        "vi": "Được! Chúng mình làm hòa rồi, vẫn là bạn tốt.",
+        "mode": "choice",
+        "goalLabel": "Đồng ý làm hòa",
+        "choices": [
+          {
+            "hanzi": "好！我们和好了，还是好朋友。",
+            "pinyin": "hǎo! wǒ men hé hǎo le, hái shì hǎo péng you.",
+            "vi": "Được! Chúng mình làm hòa rồi, vẫn là bạn tốt.",
+            "correct": true
+          },
+          {
+            "hanzi": "好，我先回家了。",
+            "pinyin": "hǎo, wǒ xiān huí jiā le.",
+            "vi": "Được, mình về nhà trước đây.",
+            "correct": false
+          },
+          {
+            "hanzi": "我不喜欢这里。",
+            "pinyin": "wǒ bù xǐ huan zhè lǐ.",
+            "vi": "Mình không thích ở đây.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-53040f3867a9.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-nc-t23g-1",
+        "kind": "meaning-choice",
+        "promptVi": "「误会」 có nghĩa là gì?",
+        "options": [
+          {
+            "label": "Hiểu lầm",
+            "value": "Hiểu lầm"
+          },
+          {
+            "label": "Mâu thuẫn",
+            "value": "Mâu thuẫn"
+          },
+          {
+            "label": "Thông cảm",
+            "value": "Thông cảm"
+          },
+          {
+            "label": "Làm hòa",
+            "value": "Làm hòa"
+          }
+        ],
+        "answer": "Hiểu lầm"
+      },
+      {
+        "id": "ex-nc-t23g-2",
+        "kind": "meaning-choice",
+        "promptVi": "「其实我不是那个意思，请你谅解。」 nghĩa là gì?",
+        "options": [
+          {
+            "label": "Thật ra mình không có ý đó, mong bạn thông cảm.",
+            "value": "Thật ra mình không có ý đó, mong bạn thông cảm."
+          },
+          {
+            "label": "Mình thật sự có ý đó, đừng hỏi nữa.",
+            "value": "Mình thật sự có ý đó, đừng hỏi nữa."
+          },
+          {
+            "label": "Kết cục này khiến mình cảm động.",
+            "value": "Kết cục này khiến mình cảm động."
+          },
+          {
+            "label": "Chúng mình đi dự đám cưới nhé.",
+            "value": "Chúng mình đi dự đám cưới nhé."
+          }
+        ],
+        "answer": "Thật ra mình không có ý đó, mong bạn thông cảm."
+      },
+      {
+        "id": "ex-nc-t23g-3",
+        "kind": "hanzi-choice",
+        "promptVi": "Chọn chữ Hán có nghĩa 'xin lỗi (trang trọng)':",
+        "options": [
+          {
+            "label": "道歉",
+            "value": "道歉"
+          },
+          {
+            "label": "和好",
+            "value": "和好"
+          },
+          {
+            "label": "谅解",
+            "value": "谅解"
+          },
+          {
+            "label": "矛盾",
+            "value": "矛盾"
+          }
+        ],
+        "answer": "道歉"
+      },
+      {
+        "id": "ex-nc-t23g-4",
+        "kind": "match-pairs",
+        "promptVi": "Ghép 4 cặp từ về hiểu lầm và làm hòa:",
+        "pairs": [
+          {
+            "hanzi": "误会",
+            "pinyin": "wù huì",
+            "vi": "Hiểu lầm"
+          },
+          {
+            "hanzi": "道歉",
+            "pinyin": "dào qiàn",
+            "vi": "Xin lỗi"
+          },
+          {
+            "hanzi": "谅解",
+            "pinyin": "liàng jiě",
+            "vi": "Thông cảm"
+          },
+          {
+            "hanzi": "和好",
+            "pinyin": "hé hǎo",
+            "vi": "Làm hòa"
+          }
+        ],
+        "answer": "matched"
+      },
+      {
+        "id": "ex-nc-t23g-5",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ 'mâu thuẫn': 「我们的___不大。」",
+        "hanziPrompt": "我们的___不大。",
+        "pinyinPrompt": "wǒ men de ___ bú dà.",
+        "options": [
+          {
+            "label": "矛盾",
+            "value": "矛盾"
+          },
+          {
+            "label": "情节",
+            "value": "情节"
+          },
+          {
+            "label": "风俗",
+            "value": "风俗"
+          },
+          {
+            "label": "结局",
+            "value": "结局"
+          }
+        ],
+        "answer": "矛盾"
+      },
+      {
+        "id": "ex-nc-t23g-6",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép câu: 'Chúng mình làm hòa rồi.'",
+        "hanziPrompt": "我们和好了。",
+        "pinyinPrompt": "wǒ men hé hǎo le.",
+        "tiles": [
+          "我们",
+          "和好",
+          "了"
+        ],
+        "answer": "我们和好了"
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "对不起，我昨天的话让你难过了。",
+        "npcPinyin": "duì bù qǐ, wǒ zuó tiān de huà ràng nǐ nán guò le.",
+        "npcVi": "Xin lỗi, lời mình nói hôm qua khiến bạn buồn.",
+        "promptVi": "Xin lỗi bạn trước:",
+        "options": [
+          {
+            "hanzi": "没关系，我谅解你。",
+            "pinyin": "méi guān xi, wǒ liàng jiě nǐ.",
+            "vi": "Không sao, mình thông cảm cho bạn.",
+            "correct": true
+          },
+          {
+            "hanzi": "没关系，我去看电影。",
+            "pinyin": "méi guān xi, wǒ qù kàn diàn yǐng.",
+            "vi": "Không sao, mình đi xem phim.",
+            "correct": false
+          },
+          {
+            "hanzi": "这是结局。",
+            "pinyin": "zhè shì jié jú.",
+            "vi": "Đây là kết cục.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "没关系，我谅解你。",
+        "npcAudio": "audio/female-e1babeeeb8e7.mp3",
+        "replyAudio": "audio/male-f2af4ed58612.mp3"
+      },
+      {
+        "npcHanzi": "这是误会，我不是那个意思。",
+        "npcPinyin": "zhè shì wù huì, wǒ bú shì nà ge yì si.",
+        "npcVi": "Đây là hiểu lầm, mình không có ý đó.",
+        "promptVi": "Tin bạn và đồng ý nói chuyện lại:",
+        "options": [
+          {
+            "hanzi": "好，我们说话吧，不要生气。",
+            "pinyin": "hǎo, wǒ men shuō huà ba, bú yào shēng qì.",
+            "vi": "Được, chúng mình nói chuyện nhé, đừng giận.",
+            "correct": true
+          },
+          {
+            "hanzi": "好，我不说话。",
+            "pinyin": "hǎo, wǒ bù shuō huà.",
+            "vi": "Được, mình không nói chuyện.",
+            "correct": false
+          },
+          {
+            "hanzi": "今天太冷了。",
+            "pinyin": "jīn tiān tài lěng le.",
+            "vi": "Hôm nay lạnh quá.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "好，我们说话吧，不要生气。",
+        "npcAudio": "audio/female-5e4e5c81ec94.mp3",
+        "replyAudio": "audio/male-93004c20d63d.mp3"
+      },
+      {
+        "npcHanzi": "我们和好吧，还是好朋友。",
+        "npcPinyin": "wǒ men hé hǎo ba, hái shì hǎo péng you.",
+        "npcVi": "Chúng mình làm hòa nhé, vẫn là bạn tốt.",
+        "promptVi": "Vui vẻ làm hòa:",
+        "options": [
+          {
+            "hanzi": "好！我们和好了。",
+            "pinyin": "hǎo! wǒ men hé hǎo le.",
+            "vi": "Được! Chúng mình làm hòa rồi.",
+            "correct": true
+          },
+          {
+            "hanzi": "好，我去参加婚礼。",
+            "pinyin": "hǎo, wǒ qù cān jiā hūn lǐ.",
+            "vi": "Được, mình đi dự đám cưới.",
+            "correct": false
+          },
+          {
+            "hanzi": "我推荐这本书。",
+            "pinyin": "wǒ tuī jiàn zhè běn shū.",
+            "vi": "Mình giới thiệu cuốn sách này.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "好！我们和好了。",
+        "npcAudio": "audio/female-47e3eacf62d7.mp3",
+        "replyAudio": "audio/male-d0a20bc68494.mp3"
+      }
+    ]
+  },
+  {
+    "id": "nc-t23-doc",
+    "stage": 3,
+    "topicId": 23,
+    "title": "Đọc: 一个小误会",
+    "type": "doc",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [],
+    "readingId": "r-nc-t23"
+  },
+  {
+    "id": "nc-t23-nghe",
+    "stage": 3,
+    "topicId": 23,
+    "title": "Nghe: Hiểu lầm & làm hòa",
+    "type": "nghe",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-nc-t23-1",
+      "w-nc-t23-2",
+      "w-nc-t23-3",
+      "w-nc-t23-4",
+      "w-nc-t23-5"
+    ],
+    "listeningTracks": [
+      {
+        "id": "lt-nc-t23-1",
+        "speaker": "Linh",
+        "hanzi": "你昨天的话让我很难过。",
+        "pinyin": "nǐ zuó tiān de huà ràng wǒ hěn nán guò.",
+        "vi": "Lời bạn nói hôm qua khiến mình rất buồn.",
+        "voiceRole": "female",
+        "audio": "audio/female-877cba2f63fb.mp3",
+        "audioSlow": "audio/slow-2529965e1356.mp3"
+      },
+      {
+        "id": "lt-nc-t23-2",
+        "speaker": "Yubao",
+        "hanzi": "对不起，这是误会。我向你道歉。",
+        "pinyin": "duì bù qǐ, zhè shì wù huì. wǒ xiàng nǐ dào qiàn.",
+        "vi": "Xin lỗi, đây là hiểu lầm. Mình xin lỗi bạn.",
+        "voiceRole": "male",
+        "audio": "audio/male-f4ab4b64b6f5.mp3",
+        "audioSlow": "audio/slow-e61177b02cb1.mp3"
+      },
+      {
+        "id": "lt-nc-t23-3",
+        "speaker": "Linh",
+        "hanzi": "请你说清楚。",
+        "pinyin": "qǐng nǐ shuō qīng chu.",
+        "vi": "Xin bạn nói rõ ràng.",
+        "voiceRole": "female",
+        "audio": "audio/female-bec37635125b.mp3",
+        "audioSlow": "audio/slow-b4d4adccf557.mp3"
+      },
+      {
+        "id": "lt-nc-t23-4",
+        "speaker": "Yubao",
+        "hanzi": "好。请你谅解，我们和好吧。",
+        "pinyin": "hǎo. qǐng nǐ liàng jiě, wǒ men hé hǎo ba.",
+        "vi": "Được. Mong bạn thông cảm, chúng mình làm hòa nhé.",
+        "voiceRole": "male",
+        "audio": "audio/male-7ec089606c14.mp3",
+        "audioSlow": "audio/slow-e44d405df147.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-nc-t23n-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe và chọn nghĩa đúng:",
+        "audioText": "误会",
+        "options": [
+          {
+            "label": "Hiểu lầm",
+            "value": "Hiểu lầm"
+          },
+          {
+            "label": "Làm hòa",
+            "value": "Làm hòa"
+          },
+          {
+            "label": "Thông cảm",
+            "value": "Thông cảm"
+          },
+          {
+            "label": "Xin lỗi",
+            "value": "Xin lỗi"
+          }
+        ],
+        "answer": "Hiểu lầm",
+        "explainVi": "误会 (wù huì) = hiểu lầm.",
+        "audio": "audio/teacher-1d83f2a4c7f7.mp3",
+        "audioSlow": "audio/slow-8faf55f66176.mp3"
+      },
+      {
+        "id": "ex-nc-t23n-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe và chọn đúng chữ Hán:",
+        "audioText": "道歉",
+        "options": [
+          {
+            "label": "道歉",
+            "value": "道歉"
+          },
+          {
+            "label": "和好",
+            "value": "和好"
+          },
+          {
+            "label": "矛盾",
+            "value": "矛盾"
+          },
+          {
+            "label": "谅解",
+            "value": "谅解"
+          }
+        ],
+        "answer": "道歉",
+        "explainVi": "道歉 (dào qiàn) = xin lỗi trang trọng.",
+        "audio": "audio/teacher-708f3255b191.mp3",
+        "audioSlow": "audio/slow-1a35166666f8.mp3"
+      },
+      {
+        "id": "ex-nc-t23n-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu và chạm thẻ theo đúng thứ tự:",
+        "audioText": "我们和好了",
+        "tiles": [
+          "和好",
+          "我们",
+          "了"
+        ],
+        "answer": "我们和好了",
+        "explainVi": "Câu đúng: 我们和好了。",
+        "audio": "audio/teacher-12d0a1382bf3.mp3",
+        "audioSlow": "audio/slow-04075367a82d.mp3"
+      },
+      {
+        "id": "ex-nc-t23n-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu: 「请你___。」",
+        "audioText": "请你谅解。",
+        "options": [
+          {
+            "label": "谅解",
+            "value": "谅解"
+          },
+          {
+            "label": "道歉",
+            "value": "道歉"
+          },
+          {
+            "label": "庆祝",
+            "value": "庆祝"
+          },
+          {
+            "label": "情节",
+            "value": "情节"
+          }
+        ],
+        "answer": "谅解",
+        "explainVi": "Câu đầy đủ: 请你谅解。",
+        "audio": "audio/teacher-371576666bdb.mp3",
+        "audioSlow": "audio/slow-e6e6c7c29df4.mp3"
+      },
+      {
+        "id": "ex-nc-t23n-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại và chọn ý nghĩa chính xác:",
+        "audioText": "其实我不是那个意思。",
+        "options": [
+          {
+            "label": "Thật ra mình không có ý đó.",
+            "value": "Thật ra mình không có ý đó."
+          },
+          {
+            "label": "Mình thật sự có ý đó.",
+            "value": "Mình thật sự có ý đó."
+          },
+          {
+            "label": "Đây là kết cục của câu chuyện.",
+            "value": "Đây là kết cục của câu chuyện."
+          }
+        ],
+        "answer": "Thật ra mình không có ý đó.",
+        "explainVi": "其实我不是那个意思。 (qí shí wǒ bú shì nà ge yì si.)",
+        "audio": "audio/teacher-7e55d0f211f4.mp3",
+        "audioSlow": "audio/slow-6f2cc8ca27d9.mp3"
+      },
+      {
+        "id": "ex-nc-t23n-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả: gõ pinyin không dấu theo âm thanh:",
+        "audioText": "误会，道歉",
+        "tiles": [
+          "误会",
+          "道歉"
+        ],
+        "answer": "wuhui daoqian",
+        "explainVi": "误会，道歉 (wù huì, dào qiàn)",
+        "audio": "audio/teacher-603e4cf878ed.mp3",
+        "audioSlow": "audio/slow-95a3f30da90b.mp3"
+      }
+    ]
+  },
+  {
+    "id": "nc-t23-viet",
+    "stage": 3,
+    "topicId": 23,
+    "title": "Viết: Hiểu lầm & làm hòa",
+    "type": "viet",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-nc-t23-1",
+      "w-nc-t23-2",
+      "w-nc-t23-3",
+      "w-nc-t23-4",
+      "w-nc-t23-5"
+    ],
+    "writingChars": [
+      {
+        "char": "误",
+        "pinyin": "wù",
+        "meaningVi": "nhầm (trong 误会 hiểu lầm)",
+        "radical": "讠",
+        "radicalNoteVi": "Bộ ngôn  bên trái — lời nói nghe nhầm thành hiểu lầm.",
+        "lookalikes": [
+          {
+            "hanzi": "误",
+            "pinyin": "wù",
+            "vi": "nhầm"
+          },
+          {
+            "hanzi": "说",
+            "pinyin": "shuō",
+            "vi": "nói"
+          }
+        ]
+      },
+      {
+        "char": "和",
+        "pinyin": "hé",
+        "meaningVi": "hòa (trong 和好 làm hòa)",
+        "radical": "禾",
+        "radicalNoteVi": "Bộ hòa  bên trái — lúa yên bình, hai bên làm hòa.",
+        "lookalikes": [
+          {
+            "hanzi": "和",
+            "pinyin": "hé",
+            "vi": "hòa, và"
+          },
+          {
+            "hanzi": "好",
+            "pinyin": "hǎo",
+            "vi": "tốt"
+          }
+        ]
+      },
+      {
+        "char": "道",
+        "pinyin": "dào",
+        "meaningVi": "đạo, nói (trong 道歉 xin lỗi)",
+        "radical": "辶",
+        "radicalNoteVi": "Bộ sước  — đi tới trước mặt người ta để nói lời xin lỗi.",
+        "lookalikes": [
+          {
+            "hanzi": "道",
+            "pinyin": "dào",
+            "vi": "đạo, đường"
+          },
+          {
+            "hanzi": "送",
+            "pinyin": "sòng",
+            "vi": "tặng, giao"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nc-t24-giao-tiep",
+    "stage": 3,
+    "topicId": 24,
+    "title": "Mạng xã hội & tin giả",
+    "type": "giao-tiep",
+    "xp": 40,
+    "coinReward": 52,
+    "storyContextVi": "Yubao và Linh tới Hô Hòa Hạo Đặc, cửa ngõ thảo nguyên phía bắc. Trong lúc nghỉ, Linh thấy một tin giật gân được转发 rất nhiều trên mạng — Yubao phải giúp bạn bình tĩnh xem lại: tin đó có thật không?",
+    "bridgeFromPrevVi": "Vừa làm hòa ở Cáp Nhĩ Tân, hai bạn thân thiết hơn — và cùng nhau học bài học cuối của chặng: tỉnh táo trước tin giả.",
+    "bridgeToNextVi": "Hết chặng 3 rồi! Chặng cuối đưa hai bạn về phía Tây Bắc nắng gió — nơi Yubao sẽ nói về tương lai và tổng kết cả hành trình.",
+    "recapWordIds": [],
+    "grammarSpotlight": {
+      "title": "Đánh giá thông tin: 「不一定是真的，先看新闻」",
+      "formula": "___ + 不一定是真的 ，先看新闻再说",
+      "explainVi": "Khi thấy một tin trên mạng, đừng tin ngay: nói …不一定是真的 (chưa chắc là thật), rồi 先看新闻 (xem tin tức trước) 再说 (hãy nói sau).",
+      "vsVietnameseVi": "Tiếng Việt nói 'chưa chắc đã thật, xem tin chính thống trước đã' — tiếng Trung dùng cặp 先…再… cho thứ tự trước sau.",
+      "commonMistakeVi": "Đừng 转发 (chuyển tiếp) tin chưa rõ thật giả: chuyển tiếp 谣言 là tự mình lan tin giả cho bạn bè.",
+      "examples": [
+        {
+          "hanzi": "这个谣言不一定是真的。",
+          "pinyin": "zhè ge yáo yán bù yí dìng shì zhēn de.",
+          "vi": "Tin đồn này chưa chắc là thật.",
+          "audio": "audio/teacher-c38c21501339.mp3"
+        },
+        {
+          "hanzi": "先看新闻，不要转发谣言。",
+          "pinyin": "xiān kàn xīn wén, bú yào zhuǎn fā yáo yán.",
+          "vi": "Xem tin tức trước, đừng chuyển tiếp tin đồn.",
+          "audio": "audio/teacher-563b651d11ce.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Trên mạng xã hội Trung Quốc, trước khi转发 một tin lạ, nhiều người có thói quen xem báo và tin tức chính thống trước — tin chưa rõ nguồn thì không转发.",
+    "newWords": [
+      "w-nc-t24-1",
+      "w-nc-t24-2",
+      "w-nc-t24-3",
+      "w-nc-t24-4",
+      "w-nc-t24-5"
+    ],
+    "patterns": [
+      {
+        "id": "p-nc-t24-1",
+        "frame": "___不一定是真的。",
+        "pinyin": "___ bù yí dìng shì zhēn de.",
+        "meaningVi": "Tin đồn chưa chắc là thật.",
+        "exampleHanzi": "谣言不一定是真的。",
+        "examplePinyin": "yáo yán bù yí dìng shì zhēn de.",
+        "exampleVi": "Tin đồn chưa chắc là thật.",
+        "slots": {
+          "promptVi": "Điền từ 'tin đồn, tin giả':",
+          "choices": [
+            {
+              "hanzi": "谣言",
+              "pinyin": "yáo yán",
+              "vi": "tin đồn"
+            },
+            {
+              "hanzi": "广告",
+              "pinyin": "guǎng gào",
+              "vi": "quảng cáo"
+            },
+            {
+              "hanzi": "隐私",
+              "pinyin": "yǐn sī",
+              "vi": "riêng tư"
+            }
+          ],
+          "answerHanzi": "谣言"
+        },
+        "audio": "audio/teacher-c36107149a57.mp3"
+      },
+      {
+        "id": "p-nc-t24-2",
+        "frame": "不要___谣言。",
+        "pinyin": "bú yào ___ yáo yán.",
+        "meaningVi": "Đừng chuyển tiếp tin đồn.",
+        "exampleHanzi": "不要转发谣言。",
+        "examplePinyin": "bú yào zhuǎn fā yáo yán.",
+        "exampleVi": "Đừng chuyển tiếp tin đồn.",
+        "slots": {
+          "promptVi": "Điền động từ 'chuyển tiếp':",
+          "choices": [
+            {
+              "hanzi": "转发",
+              "pinyin": "zhuǎn fā",
+              "vi": "chuyển tiếp"
+            },
+            {
+              "hanzi": "庆祝",
+              "pinyin": "qìng zhù",
+              "vi": "chúc mừng"
+            },
+            {
+              "hanzi": "谅解",
+              "pinyin": "liàng jiě",
+              "vi": "thông cảm"
+            }
+          ],
+          "answerHanzi": "转发"
+        },
+        "audio": "audio/teacher-6bd01528777b.mp3"
+      },
+      {
+        "id": "p-nc-t24-3",
+        "frame": "___很重要。",
+        "pinyin": "___ hěn zhòng yào.",
+        "meaningVi": "Sự riêng tư rất quan trọng.",
+        "exampleHanzi": "隐私很重要。",
+        "examplePinyin": "yǐn sī hěn zhòng yào.",
+        "exampleVi": "Sự riêng tư rất quan trọng.",
+        "slots": {
+          "promptVi": "Điền từ 'sự riêng tư':",
+          "choices": [
+            {
+              "hanzi": "隐私",
+              "pinyin": "yǐn sī",
+              "vi": "sự riêng tư"
+            },
+            {
+              "hanzi": "交流",
+              "pinyin": "jiāo liú",
+              "vi": "trao đổi, giao lưu"
+            },
+            {
+              "hanzi": "情节",
+              "pinyin": "qíng jié",
+              "vi": "tình tiết"
+            }
+          ],
+          "answerHanzi": "隐私"
+        },
+        "audio": "audio/teacher-fa5dff9344b0.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "你看这个新闻！网上很多人转发。",
+        "pinyin": "nǐ kàn zhè ge xīn wén! wǎng shang hěn duō rén zhuǎn fā.",
+        "vi": "Bạn xem tin này đi! Trên mạng rất nhiều người chuyển tiếp.",
+        "mode": "npc",
+        "audio": "audio/female-a08b54ddf4dd.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "先别转发。谣言不一定是真的。",
+        "pinyin": "xiān bié zhuǎn fā. yáo yán bù yí dìng shì zhēn de.",
+        "vi": "Đừng chuyển tiếp vội. Tin đồn chưa chắc là thật.",
+        "mode": "choice",
+        "goalLabel": "Ngăn bạn chuyển tiếp tin chưa kiểm chứng",
+        "choices": [
+          {
+            "hanzi": "先别转发。谣言不一定是真的。",
+            "pinyin": "xiān bié zhuǎn fā. yáo yán bù yí dìng shì zhēn de.",
+            "vi": "Đừng chuyển tiếp vội. Tin đồn chưa chắc là thật.",
+            "correct": true
+          },
+          {
+            "hanzi": "快转发给朋友！",
+            "pinyin": "kuài zhuǎn fā gěi péng you!",
+            "vi": "Mau chuyển tiếp cho bạn bè đi!",
+            "correct": false
+          },
+          {
+            "hanzi": "这个广告很好看。",
+            "pinyin": "zhè ge guǎng gào hěn hǎo kàn.",
+            "vi": "Quảng cáo này rất hay.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-770355c6cbde.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "那我们先看新闻吧。",
+        "pinyin": "nà wǒ men xiān kàn xīn wén ba.",
+        "vi": "Vậy chúng mình xem tin tức trước nhé.",
+        "mode": "npc",
+        "audio": "audio/female-911d4d4407a5.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "好。新闻说，这是谣言。",
+        "pinyin": "hǎo. xīn wén shuō, zhè shì yáo yán.",
+        "vi": "Được. Tin tức nói đây là tin đồn.",
+        "mode": "tiles",
+        "goalLabel": "Thông báo kết quả kiểm chứng",
+        "tilePrompt": [
+          "新闻说",
+          "这是",
+          "谣言"
+        ],
+        "audio": "audio/male-aa8dadacd9d7.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "网上广告也很多，我不喜欢。",
+        "pinyin": "wǎng shang guǎng gào yě hěn duō, wǒ bù xǐ huan.",
+        "vi": "Trên mạng quảng cáo cũng rất nhiều, mình không thích.",
+        "mode": "npc",
+        "audio": "audio/female-7db8ee6f6dbd.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "是啊。还有，隐私很重要，不要发别人的照片。",
+        "pinyin": "shì a. hái yǒu, yǐn sī hěn zhòng yào, bú yào fā bié rén de zhào piàn.",
+        "vi": "Đúng vậy. Còn nữa, sự riêng tư rất quan trọng, đừng đăng ảnh của người khác.",
+        "mode": "shadow",
+        "audio": "audio/male-23e76d198f5c.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "他有很多粉丝，大家都相信他。",
+        "pinyin": "tā yǒu hěn duō fěn sī, dà jiā dōu xiāng xìn tā.",
+        "vi": "Anh ấy có rất nhiều người hâm mộ, mọi người đều tin anh ấy.",
+        "mode": "npc",
+        "audio": "audio/female-e8a1c4897ea1.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "粉丝多也要看新闻，不能都相信。",
+        "pinyin": "fěn sī duō yě yào kàn xīn wén, bù néng dōu xiāng xìn.",
+        "vi": "Người hâm mộ đông cũng phải xem tin tức, không thể tin hết được.",
+        "mode": "choice",
+        "goalLabel": "Nhắc rằng đông fan không có nghĩa là đúng",
+        "choices": [
+          {
+            "hanzi": "粉丝多也要看新闻，不能都相信。",
+            "pinyin": "fěn sī duō yě yào kàn xīn wén, bù néng dōu xiāng xìn.",
+            "vi": "Người hâm mộ đông cũng phải xem tin tức, không thể tin hết được.",
+            "correct": true
+          },
+          {
+            "hanzi": "粉丝多，他说的都对。",
+            "pinyin": "fěn sī duō, tā shuō de dōu duì.",
+            "vi": "Fan đông thì anh ấy nói gì cũng đúng.",
+            "correct": false
+          },
+          {
+            "hanzi": "我喜欢看广告。",
+            "pinyin": "wǒ xǐ huan kàn guǎng gào.",
+            "vi": "Mình thích xem quảng cáo.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-8afa69b6c7ca.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-nc-t24g-1",
+        "kind": "meaning-choice",
+        "promptVi": "「谣言」 có nghĩa là gì?",
+        "options": [
+          {
+            "label": "Tin đồn, tin giả",
+            "value": "Tin đồn, tin giả"
+          },
+          {
+            "label": "Quảng cáo",
+            "value": "Quảng cáo"
+          },
+          {
+            "label": "Người hâm mộ",
+            "value": "Người hâm mộ"
+          },
+          {
+            "label": "Sự riêng tư",
+            "value": "Sự riêng tư"
+          }
+        ],
+        "answer": "Tin đồn, tin giả"
+      },
+      {
+        "id": "ex-nc-t24g-2",
+        "kind": "meaning-choice",
+        "promptVi": "「谣言不一定是真的。」 nghĩa là gì?",
+        "options": [
+          {
+            "label": "Tin đồn chưa chắc là thật.",
+            "value": "Tin đồn chưa chắc là thật."
+          },
+          {
+            "label": "Tin đồn chắc chắn là thật.",
+            "value": "Tin đồn chắc chắn là thật."
+          },
+          {
+            "label": "Mọi người đều chuyển tiếp tin đồn.",
+            "value": "Mọi người đều chuyển tiếp tin đồn."
+          },
+          {
+            "label": "Quảng cáo trên mạng rất nhiều.",
+            "value": "Quảng cáo trên mạng rất nhiều."
+          }
+        ],
+        "answer": "Tin đồn chưa chắc là thật."
+      },
+      {
+        "id": "ex-nc-t24g-3",
+        "kind": "hanzi-choice",
+        "promptVi": "Chọn chữ Hán có nghĩa 'chuyển tiếp, chia sẻ lại':",
+        "options": [
+          {
+            "label": "转发",
+            "value": "转发"
+          },
+          {
+            "label": "谣言",
+            "value": "谣言"
+          },
+          {
+            "label": "隐私",
+            "value": "隐私"
+          },
+          {
+            "label": "粉丝",
+            "value": "粉丝"
+          }
+        ],
+        "answer": "转发"
+      },
+      {
+        "id": "ex-nc-t24g-4",
+        "kind": "match-pairs",
+        "promptVi": "Ghép 4 cặp từ về mạng xã hội:",
+        "pairs": [
+          {
+            "hanzi": "谣言",
+            "pinyin": "yáo yán",
+            "vi": "Tin đồn, tin giả"
+          },
+          {
+            "hanzi": "隐私",
+            "pinyin": "yǐn sī",
+            "vi": "Sự riêng tư"
+          },
+          {
+            "hanzi": "广告",
+            "pinyin": "guǎng gào",
+            "vi": "Quảng cáo"
+          },
+          {
+            "hanzi": "粉丝",
+            "pinyin": "fěn sī",
+            "vi": "Người hâm mộ"
+          }
+        ],
+        "answer": "matched"
+      },
+      {
+        "id": "ex-nc-t24g-5",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ 'quảng cáo': 「网上___很多。」",
+        "hanziPrompt": "网上___很多。",
+        "pinyinPrompt": "wǎng shang ___ hěn duō.",
+        "options": [
+          {
+            "label": "广告",
+            "value": "广告"
+          },
+          {
+            "label": "主角",
+            "value": "主角"
+          },
+          {
+            "label": "婚礼",
+            "value": "婚礼"
+          },
+          {
+            "label": "矛盾",
+            "value": "矛盾"
+          }
+        ],
+        "answer": "广告"
+      },
+      {
+        "id": "ex-nc-t24g-6",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép câu: 'Đừng chuyển tiếp tin đồn.'",
+        "hanziPrompt": "不要转发谣言。",
+        "pinyinPrompt": "bú yào zhuǎn fā yáo yán.",
+        "tiles": [
+          "不要",
+          "转发",
+          "谣言"
+        ],
+        "answer": "不要转发谣言"
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "这个新闻是真的吗？",
+        "npcPinyin": "zhè ge xīn wén shì zhēn de ma?",
+        "npcVi": "Tin tức này có thật không?",
+        "promptVi": "Trả lời thận trọng, chưa chắc thật:",
+        "options": [
+          {
+            "hanzi": "不一定是真的，先看新闻再说。",
+            "pinyin": "bù yí dìng shì zhēn de, xiān kàn xīn wén zài shuō.",
+            "vi": "Chưa chắc là thật, xem tin tức trước rồi hãy nói.",
+            "correct": true
+          },
+          {
+            "hanzi": "是真的，快转发！",
+            "pinyin": "shì zhēn de, kuài zhuǎn fā!",
+            "vi": "Thật đấy, mau chuyển tiếp đi!",
+            "correct": false
+          },
+          {
+            "hanzi": "这是广告。",
+            "pinyin": "zhè shì guǎng gào.",
+            "vi": "Đây là quảng cáo.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "不一定是真的，先看新闻再说。",
+        "npcAudio": "audio/female-e47465f4ebbc.mp3",
+        "replyAudio": "audio/male-6c45b6f32dcf.mp3"
+      },
+      {
+        "npcHanzi": "我可以转发这张照片吗？",
+        "npcPinyin": "wǒ kě yǐ zhuǎn fā zhè zhāng zhào piàn ma?",
+        "npcVi": "Mình có thể chuyển tiếp tấm ảnh này không?",
+        "promptVi": "Nhắc bạn về sự riêng tư:",
+        "options": [
+          {
+            "hanzi": "不要，这是别人的隐私。",
+            "pinyin": "bú yào, zhè shì bié rén de yǐn sī.",
+            "vi": "Đừng, đây là chuyện riêng tư của người khác.",
+            "correct": true
+          },
+          {
+            "hanzi": "可以，大家都转发。",
+            "pinyin": "kě yǐ, dà jiā dōu zhuǎn fā.",
+            "vi": "Được, mọi người đều chuyển tiếp.",
+            "correct": false
+          },
+          {
+            "hanzi": "可以，他有很多粉丝。",
+            "pinyin": "kě yǐ, tā yǒu hěn duō fěn sī.",
+            "vi": "Được, anh ấy có rất nhiều fan.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "不要，这是别人的隐私。",
+        "npcAudio": "audio/female-f3427eca1c64.mp3",
+        "replyAudio": "audio/male-6c6ae448343e.mp3"
+      },
+      {
+        "npcHanzi": "他说的都对吗？他有很多粉丝。",
+        "npcPinyin": "tā shuō de dōu duì ma? tā yǒu hěn duō fěn sī.",
+        "npcVi": "Anh ấy nói gì cũng đúng à? Anh ấy có rất nhiều fan.",
+        "promptVi": "Trả lời tỉnh táo trước người đông fan:",
+        "options": [
+          {
+            "hanzi": "粉丝多也要先看新闻。",
+            "pinyin": "fěn sī duō yě yào xiān kàn xīn wén.",
+            "vi": "Fan đông cũng phải xem tin tức trước.",
+            "correct": true
+          },
+          {
+            "hanzi": "对，他说什么都对。",
+            "pinyin": "duì, tā shuō shén me dōu duì.",
+            "vi": "Đúng, anh ấy nói gì cũng đúng.",
+            "correct": false
+          },
+          {
+            "hanzi": "我不看新闻。",
+            "pinyin": "wǒ bú kàn xīn wén.",
+            "vi": "Mình không xem tin tức.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "粉丝多也要先看新闻。",
+        "npcAudio": "audio/female-2405bc48f365.mp3",
+        "replyAudio": "audio/male-f468a804860c.mp3"
+      }
+    ]
+  },
+  {
+    "id": "nc-t24-doc",
+    "stage": 3,
+    "topicId": 24,
+    "title": "Đọc: 网上的一条谣言",
+    "type": "doc",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [],
+    "readingId": "r-nc-t24"
+  },
+  {
+    "id": "nc-t24-nghe",
+    "stage": 3,
+    "topicId": 24,
+    "title": "Nghe: Mạng xã hội & tin giả",
+    "type": "nghe",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-nc-t24-1",
+      "w-nc-t24-2",
+      "w-nc-t24-3",
+      "w-nc-t24-4",
+      "w-nc-t24-5"
+    ],
+    "listeningTracks": [
+      {
+        "id": "lt-nc-t24-1",
+        "speaker": "Linh",
+        "hanzi": "网上很多人转发这个新闻。",
+        "pinyin": "wǎng shang hěn duō rén zhuǎn fā zhè ge xīn wén.",
+        "vi": "Trên mạng rất nhiều người chuyển tiếp tin tức này.",
+        "voiceRole": "female",
+        "audio": "audio/female-7b84864b4dd4.mp3",
+        "audioSlow": "audio/slow-b50f708d2e5f.mp3"
+      },
+      {
+        "id": "lt-nc-t24-2",
+        "speaker": "Yubao",
+        "hanzi": "先别转发，谣言不一定是真的。",
+        "pinyin": "xiān bié zhuǎn fā, yáo yán bù yí dìng shì zhēn de.",
+        "vi": "Đừng chuyển tiếp vội, tin đồn chưa chắc là thật.",
+        "voiceRole": "male",
+        "audio": "audio/male-50ffbfa5b0f7.mp3",
+        "audioSlow": "audio/slow-68d635c33382.mp3"
+      },
+      {
+        "id": "lt-nc-t24-3",
+        "speaker": "Linh",
+        "hanzi": "网上广告很多，隐私也很重要。",
+        "pinyin": "wǎng shang guǎng gào hěn duō, yǐn sī yě hěn zhòng yào.",
+        "vi": "Trên mạng quảng cáo rất nhiều, sự riêng tư cũng rất quan trọng.",
+        "voiceRole": "female",
+        "audio": "audio/female-6d08c78e17f2.mp3",
+        "audioSlow": "audio/slow-b0653299e6b4.mp3"
+      },
+      {
+        "id": "lt-nc-t24-4",
+        "speaker": "Yubao",
+        "hanzi": "他有很多粉丝，我们先看新闻再说。",
+        "pinyin": "tā yǒu hěn duō fěn sī, wǒ men xiān kàn xīn wén zài shuō.",
+        "vi": "Anh ấy có rất nhiều người hâm mộ, chúng mình xem tin tức trước rồi hãy nói.",
+        "voiceRole": "male",
+        "audio": "audio/male-a35055f6a2cb.mp3",
+        "audioSlow": "audio/slow-899be4cbba1e.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-nc-t24n-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe và chọn nghĩa đúng:",
+        "audioText": "谣言",
+        "options": [
+          {
+            "label": "Tin đồn, tin giả",
+            "value": "Tin đồn, tin giả"
+          },
+          {
+            "label": "Quảng cáo",
+            "value": "Quảng cáo"
+          },
+          {
+            "label": "Người hâm mộ",
+            "value": "Người hâm mộ"
+          },
+          {
+            "label": "Sự riêng tư",
+            "value": "Sự riêng tư"
+          }
+        ],
+        "answer": "Tin đồn, tin giả",
+        "explainVi": "谣言 (yáo yán) = tin đồn, tin giả.",
+        "audio": "audio/teacher-1c1ebaf31517.mp3",
+        "audioSlow": "audio/slow-577274d1caa9.mp3"
+      },
+      {
+        "id": "ex-nc-t24n-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe và chọn đúng chữ Hán:",
+        "audioText": "转发",
+        "options": [
+          {
+            "label": "转发",
+            "value": "转发"
+          },
+          {
+            "label": "谣言",
+            "value": "谣言"
+          },
+          {
+            "label": "广告",
+            "value": "广告"
+          },
+          {
+            "label": "粉丝",
+            "value": "粉丝"
+          }
+        ],
+        "answer": "转发",
+        "explainVi": "转发 (zhuǎn fā) = chuyển tiếp, chia sẻ lại.",
+        "audio": "audio/teacher-d9e2ffbd4c06.mp3",
+        "audioSlow": "audio/slow-86df27276856.mp3"
+      },
+      {
+        "id": "ex-nc-t24n-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu và chạm thẻ theo đúng thứ tự:",
+        "audioText": "不要转发谣言",
+        "tiles": [
+          "谣言",
+          "不要",
+          "转发"
+        ],
+        "answer": "不要转发谣言",
+        "explainVi": "Câu đúng: 不要转发谣言。",
+        "audio": "audio/teacher-7a5d54e44070.mp3",
+        "audioSlow": "audio/slow-15e2ef923f43.mp3"
+      },
+      {
+        "id": "ex-nc-t24n-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu: 「网上___很多。」",
+        "audioText": "网上广告很多。",
+        "options": [
+          {
+            "label": "广告",
+            "value": "广告"
+          },
+          {
+            "label": "隐私",
+            "value": "隐私"
+          },
+          {
+            "label": "主角",
+            "value": "主角"
+          },
+          {
+            "label": "结局",
+            "value": "结局"
+          }
+        ],
+        "answer": "广告",
+        "explainVi": "Câu đầy đủ: 网上广告很多。",
+        "audio": "audio/teacher-62bfa130c7d5.mp3",
+        "audioSlow": "audio/slow-45b568380c16.mp3"
+      },
+      {
+        "id": "ex-nc-t24n-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại và chọn ý nghĩa chính xác:",
+        "audioText": "他有很多粉丝。",
+        "options": [
+          {
+            "label": "Anh ấy có rất nhiều người hâm mộ.",
+            "value": "Anh ấy có rất nhiều người hâm mộ."
+          },
+          {
+            "label": "Anh ấy có rất nhiều quảng cáo.",
+            "value": "Anh ấy có rất nhiều quảng cáo."
+          },
+          {
+            "label": "Anh ấy không xem tin tức.",
+            "value": "Anh ấy không xem tin tức."
+          }
+        ],
+        "answer": "Anh ấy có rất nhiều người hâm mộ.",
+        "explainVi": "他有很多粉丝。 (tā yǒu hěn duō fěn sī.)",
+        "audio": "audio/teacher-b194e59e88aa.mp3",
+        "audioSlow": "audio/slow-54e4471d5f4f.mp3"
+      },
+      {
+        "id": "ex-nc-t24n-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả: gõ pinyin không dấu theo âm thanh:",
+        "audioText": "谣言，隐私",
+        "tiles": [
+          "谣言",
+          "隐私"
+        ],
+        "answer": "yaoyan yinsi",
+        "explainVi": "谣言，隐私 (yáo yán, yǐn sī)",
+        "audio": "audio/teacher-ebf0e539d756.mp3",
+        "audioSlow": "audio/slow-54b80ce9dc2c.mp3"
+      }
+    ]
+  },
+  {
+    "id": "nc-t24-viet",
+    "stage": 3,
+    "topicId": 24,
+    "title": "Viết: Mạng xã hội & tin giả",
+    "type": "viet",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-nc-t24-1",
+      "w-nc-t24-2",
+      "w-nc-t24-3",
+      "w-nc-t24-4",
+      "w-nc-t24-5"
+    ],
+    "writingChars": [
+      {
+        "char": "谣",
+        "pinyin": "yáo",
+        "meaningVi": "đồn (trong 谣言 tin đồn)",
+        "radical": "讠",
+        "radicalNoteVi": "Bộ ngôn  bên trái — lời đồn cũng bắt đầu từ lời nói.",
+        "lookalikes": [
+          {
+            "hanzi": "谣",
+            "pinyin": "yáo",
+            "vi": "đồn"
+          },
+          {
+            "hanzi": "说",
+            "pinyin": "shuō",
+            "vi": "nói"
+          }
+        ]
+      },
+      {
+        "char": "隐",
+        "pinyin": "yǐn",
+        "meaningVi": "ẩn, giấu (trong 隐私 riêng tư)",
+        "radical": "阝",
+        "radicalNoteVi": "Bộ phụ  bên trái — chuyện riêng tư được giấu sau bức tường.",
+        "lookalikes": [
+          {
+            "hanzi": "隐",
+            "pinyin": "yǐn",
+            "vi": "ẩn, giấu"
+          },
+          {
+            "hanzi": "门",
+            "pinyin": "mén",
+            "vi": "cửa"
+          }
+        ]
+      },
+      {
+        "char": "转",
+        "pinyin": "zhuǎn",
+        "meaningVi": "chuyển (trong 转发 chuyển tiếp)",
+        "radical": "车",
+        "radicalNoteVi": "Bộ xa  bên trái — bánh xe lăn, tin được chuyển đi nơi khác.",
+        "lookalikes": [
+          {
+            "hanzi": "转",
+            "pinyin": "zhuǎn",
+            "vi": "chuyển"
+          },
+          {
+            "hanzi": "车",
+            "pinyin": "chē",
+            "vi": "xe"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nc-stage-3-test",
+    "stage": 3,
+    "topicId": 100,
+    "title": "Kiểm tra tổng hợp Chặng 3 — Ý kiến & câu chuyện",
+    "type": "stage-test",
+    "xp": 60,
+    "coinReward": 100,
+    "newWords": [],
+    "stageTestItems": [
+      {
+        "id": "st-nc-3-1",
+        "skill": "giao-tiep",
+        "promptVi": "Yubao vừa xem xong một bộ phim. Chọn câu Yubao nói đúng nhất về bộ phim:",
+        "passageHanzi": "Yubao看完了一个电影。",
+        "passagePinyin": "Yubao kàn wán le yí ge diàn yǐng.",
+        "passageVi": "Yubao vừa xem xong một bộ phim.",
+        "options": [
+          {
+            "label": "情节很好，主角让我很感动。",
+            "value": "情节很好，主角让我很感动。"
+          },
+          {
+            "label": "情节很贵，主角很冷。",
+            "value": "情节很贵，主角很冷。"
+          },
+          {
+            "label": "我明天去参加婚礼。",
+            "value": "我明天去参加婚礼。"
+          }
+        ],
+        "answer": "情节很好，主角让我很感动。",
+        "explainVi": "情节 (tình tiết) và 主角…让我很感动 là khung kể cảm nhận phim của chủ đề 21.",
+        "audio": "audio/female-09fbd5adc3f0.mp3"
+      },
+      {
+        "id": "st-nc-3-2",
+        "skill": "doc",
+        "promptVi": "Đọc đoạn văn và chọn câu đúng:",
+        "passageHanzi": "今天朋友结婚，我们去参加婚礼。新娘很漂亮，大家唱歌跳舞，一起庆祝。我们祝福新娘，身体健康。",
+        "passagePinyin": "jīn tiān péng you jié hūn, wǒ men qù cān jiā hūn lǐ. xīn niáng hěn piào liang, dà jiā chàng gē tiào wǔ, yì qǐ qìng zhù. wǒ men zhù fú xīn niáng, shēn tǐ jiàn kāng.",
+        "passageVi": "Hôm nay bạn kết hôn, chúng mình đi dự đám cưới. Cô dâu rất xinh đẹp, mọi người hát múa, cùng nhau chúc mừng. Chúng mình chúc phúc cho cô dâu, luôn khỏe mạnh.",
+        "options": [
+          {
+            "label": "大家一起庆祝，祝福新娘。",
+            "value": "大家一起庆祝，祝福新娘。"
+          },
+          {
+            "label": "新娘不漂亮，大家回家了。",
+            "value": "新娘不漂亮，大家回家了。"
+          },
+          {
+            "label": "这是谣言，不要转发。",
+            "value": "这是谣言，不要转发。"
+          }
+        ],
+        "answer": "大家一起庆祝，祝福新娘。",
+        "explainVi": "Đoạn văn nói mọi người cùng 庆祝 và 祝福新娘."
+      },
+      {
+        "id": "st-nc-3-3",
+        "skill": "nghe",
+        "promptVi": "Nghe câu sau và chọn ý nghĩa đúng:",
+        "audioText": "这是误会，我向你道歉。",
+        "options": [
+          {
+            "label": "Đây là hiểu lầm, mình xin lỗi bạn.",
+            "value": "Đây là hiểu lầm, mình xin lỗi bạn."
+          },
+          {
+            "label": "Đây là kết cục, mình giới thiệu cho bạn.",
+            "value": "Đây là kết cục, mình giới thiệu cho bạn."
+          },
+          {
+            "label": "Đây là đám cưới, mình chúc phúc cho bạn.",
+            "value": "Đây là đám cưới, mình chúc phúc cho bạn."
+          }
+        ],
+        "answer": "Đây là hiểu lầm, mình xin lỗi bạn.",
+        "explainVi": "误会 = hiểu lầm, 道歉 = xin lỗi trang trọng (chủ đề 23).",
+        "audio": "audio/teacher-03f4e0e29a44.mp3",
+        "audioSlow": "audio/slow-b2e889871b41.mp3"
+      },
+      {
+        "id": "st-nc-3-4",
+        "skill": "viet",
+        "promptVi": "Viết chữ 'nhầm' trong từ 'hiểu lầm' (wù):",
+        "writingChar": {
+          "char": "误",
+          "pinyin": "wù",
+          "meaningVi": "nhầm (trong 误会 hiểu lầm)",
+          "radical": "讠",
+          "radicalNoteVi": "Bộ ngôn  bên trái — lời nói nghe nhầm thành hiểu lầm.",
+          "lookalikes": [
+            {
+              "hanzi": "误",
+              "pinyin": "wù",
+              "vi": "nhầm"
+            },
+            {
+              "hanzi": "说",
+              "pinyin": "shuō",
+              "vi": "nói"
+            },
+            {
+              "hanzi": "话",
+              "pinyin": "huà",
+              "vi": "lời nói"
+            }
+          ]
+        },
+        "options": [
+          {
+            "label": "误",
+            "value": "误"
+          },
+          {
+            "label": "说",
+            "value": "说"
+          },
+          {
+            "label": "话",
+            "value": "话"
+          }
+        ],
+        "answer": "误",
+        "explainVi": "误 (wù) có bộ ngôn bên trái — lời nói nghe nhầm."
+      },
+      {
+        "id": "st-nc-3-5",
+        "skill": "giao-tiep",
+        "promptVi": "Linh thấy một tin lạ trên mạng. Chọn lời khuyên đúng nhất của Yubao:",
+        "passageHanzi": "Linh在网上看到一个新闻，很多人转发。",
+        "passagePinyin": "Linh zài wǎng shang kàn dào yí ge xīn wén, hěn duō rén zhuǎn fā.",
+        "passageVi": "Linh thấy một tin tức trên mạng, rất nhiều người chuyển tiếp.",
+        "options": [
+          {
+            "label": "先看新闻，谣言不一定是真的，不要转发。",
+            "value": "先看新闻，谣言不一定是真的，不要转发。"
+          },
+          {
+            "label": "快转发，他有很多粉丝。",
+            "value": "快转发，他有很多粉丝。"
+          },
+          {
+            "label": "这是广告，很有意思。",
+            "value": "这是广告，很有意思。"
+          }
+        ],
+        "answer": "先看新闻，谣言不一定是真的，不要转发。",
+        "explainVi": "Khung đánh giá tin của chủ đề 24: 先看新闻 + 不一定是真的 + 不要转发谣言.",
+        "audio": "audio/female-af12fcde0472.mp3"
+      },
+      {
+        "id": "st-nc-3-6",
+        "skill": "doc",
+        "promptVi": "Đọc đoạn văn và chọn câu đúng:",
+        "passageHanzi": "我们的城市变化很大，比以前新多了。大家分类垃圾，节约用水，一起环保，生活越来越好。",
+        "passagePinyin": "wǒ men de chéng shì biàn huà hěn dà, bǐ yǐ qián xīn duō le. dà jiā fēn lèi lā jī, jié yuē yòng shuǐ, yì qǐ huán bǎo, shēng huó yuè lái yuè hǎo.",
+        "passageVi": "Thành phố của chúng mình thay đổi rất lớn, mới hơn trước nhiều. Mọi người phân loại rác, tiết kiệm nước, cùng nhau bảo vệ môi trường, cuộc sống ngày càng tốt hơn.",
+        "options": [
+          {
+            "label": "城市变化很大，大家一起环保。",
+            "value": "城市变化很大，大家一起环保。"
+          },
+          {
+            "label": "城市没有变化，大家不环保。",
+            "value": "城市没有变化，大家不环保。"
+          },
+          {
+            "label": "这是婚礼的风俗。",
+            "value": "这是婚礼的风俗。"
+          }
+        ],
+        "answer": "城市变化很大，大家一起环保。",
+        "explainVi": "Đoạn văn dùng 变化 (chủ đề 19) và 环保 (chủ đề 20)."
+      },
+      {
+        "id": "st-nc-3-7",
+        "skill": "nghe",
+        "promptVi": "Nghe câu sau và chọn ý nghĩa đúng:",
+        "audioText": "祝福你们，我们一起庆祝！",
+        "options": [
+          {
+            "label": "Chúc phúc cho các bạn, cùng nhau chúc mừng!",
+            "value": "Chúc phúc cho các bạn, cùng nhau chúc mừng!"
+          },
+          {
+            "label": "Đây là tin đồn, đừng chuyển tiếp!",
+            "value": "Đây là tin đồn, đừng chuyển tiếp!"
+          },
+          {
+            "label": "Mình xin lỗi, đây là hiểu lầm.",
+            "value": "Mình xin lỗi, đây là hiểu lầm."
+          }
+        ],
+        "answer": "Chúc phúc cho các bạn, cùng nhau chúc mừng!",
+        "explainVi": "祝福 = chúc phúc, 庆祝 = cùng chúc mừng (chủ đề 22).",
+        "audio": "audio/teacher-742387b29152.mp3",
+        "audioSlow": "audio/slow-2e5e7bb6a38f.mp3"
+      },
+      {
+        "id": "st-nc-3-8",
+        "skill": "viet",
+        "promptVi": "Viết chữ 'đồn' trong từ 'tin đồn' (yáo):",
+        "writingChar": {
+          "char": "谣",
+          "pinyin": "yáo",
+          "meaningVi": "đồn (trong 谣言 tin đồn)",
+          "radical": "讠",
+          "radicalNoteVi": "Bộ ngôn  bên trái — lời đồn cũng bắt đầu từ lời nói.",
+          "lookalikes": [
+            {
+              "hanzi": "谣",
+              "pinyin": "yáo",
+              "vi": "đồn"
+            },
+            {
+              "hanzi": "说",
+              "pinyin": "shuō",
+              "vi": "nói"
+            },
+            {
+              "hanzi": "话",
+              "pinyin": "huà",
+              "vi": "lời nói"
+            }
+          ]
+        },
+        "options": [
+          {
+            "label": "谣",
+            "value": "谣"
+          },
+          {
+            "label": "说",
+            "value": "说"
+          },
+          {
+            "label": "话",
+            "value": "话"
+          }
+        ],
+        "answer": "谣",
+        "explainVi": "谣 (yáo) có bộ ngôn bên trái — lời đồn bắt đầu từ lời nói."
+      }
+    ]
+  }
+]

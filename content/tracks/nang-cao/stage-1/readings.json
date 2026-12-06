@@ -1,0 +1,2761 @@
+[
+  {
+    "id": "r-nc-t1",
+    "stage": 1,
+    "topicId": 1,
+    "title": "Ngày đầu ở lớp nâng cao",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "家乡",
+      "专业"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "Yubao又来到中国学习。这次，他想住得久一点儿，学得认真一点儿。",
+        "vi": "Yubao lại đến Trung Quốc học tập. Lần này, bạn ấy muốn ở lâu hơn một chút, học sâu hơn một chút.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "又",
+            "pinyin": "yòu"
+          },
+          {
+            "w": "来到",
+            "pinyin": "lái dào"
+          },
+          {
+            "w": "中国",
+            "pinyin": "Zhōng guó"
+          },
+          {
+            "w": "学习",
+            "pinyin": "xué xí"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "这",
+            "pinyin": "zhè"
+          },
+          {
+            "w": "次",
+            "pinyin": "cì"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "想",
+            "pinyin": "xiǎng"
+          },
+          {
+            "w": "住",
+            "pinyin": "zhù"
+          },
+          {
+            "w": "得",
+            "pinyin": "de"
+          },
+          {
+            "w": "久",
+            "pinyin": "jiǔ"
+          },
+          {
+            "w": "一点儿",
+            "pinyin": "yī diǎn r"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "学",
+            "pinyin": "xué"
+          },
+          {
+            "w": "得",
+            "pinyin": "de"
+          },
+          {
+            "w": "认真",
+            "pinyin": "rèn zhēn"
+          },
+          {
+            "w": "一点儿",
+            "pinyin": "yī diǎn r"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-e74c545a26a0.mp3"
+      },
+      {
+        "hanzi": "Yubao来自越南，他的家乡在南方。他大学的专业是中文，今年毕业。",
+        "vi": "Yubao đến từ Việt Nam, quê của bạn ấy ở miền Nam. Chuyên ngành đại học của bạn ấy là tiếng Trung, năm nay tốt nghiệp.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "来自",
+            "pinyin": "lái zì"
+          },
+          {
+            "w": "越南",
+            "pinyin": "Yuè nán"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "家乡",
+            "pinyin": "jiā xiāng",
+            "isNew": true
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "南方",
+            "pinyin": "nán fāng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "大学",
+            "pinyin": "dà xué"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "专业",
+            "pinyin": "zhuān yè",
+            "isNew": true
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": "中文",
+            "pinyin": "Zhōng wén"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "今年",
+            "pinyin": "jīn nián"
+          },
+          {
+            "w": "毕业",
+            "pinyin": "bì yè"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-f055c95acc89.mp3"
+      },
+      {
+        "hanzi": "老师说：你的经验不多，但是你很努力。Yubao很高兴，他想在这里工作和生活。",
+        "vi": "Cô giáo nói: kinh nghiệm của em chưa nhiều, nhưng em rất cố gắng. Yubao rất vui, bạn ấy muốn làm việc và sống ở đây.",
+        "tokens": [
+          {
+            "w": "老师",
+            "pinyin": "lǎo shī"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "：",
+            "pinyin": ""
+          },
+          {
+            "w": "你",
+            "pinyin": "nǐ"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "经验",
+            "pinyin": "jīng yàn"
+          },
+          {
+            "w": "不",
+            "pinyin": "bù"
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "但是",
+            "pinyin": "dàn shì"
+          },
+          {
+            "w": "你",
+            "pinyin": "nǐ"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "努力",
+            "pinyin": "nǔ lì"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "高兴",
+            "pinyin": "gāo xìng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "想",
+            "pinyin": "xiǎng"
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "这里",
+            "pinyin": "zhè lǐ"
+          },
+          {
+            "w": "工作",
+            "pinyin": "gōng zuò"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "生活",
+            "pinyin": "shēng huó"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-ce4d2a95d14e.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-nc-t1-1",
+        "type": "mcq",
+        "q": "Yubao đến Trung Quốc lần này để làm gì?",
+        "options": [
+          "Học tập sâu hơn",
+          "Đi chơi một ngày",
+          "Mua điện thoại mới"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn đầu nói rõ Yubao đến để học, muốn học sâu hơn."
+      },
+      {
+        "id": "q-r-nc-t1-2",
+        "type": "tf",
+        "q": "Đúng hay Sai: Quê của Yubao ở miền Bắc.",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 1,
+        "explainVi": "Đoạn hai nói quê của Yubao ở miền Nam."
+      },
+      {
+        "id": "q-r-nc-t1-3",
+        "type": "detail",
+        "q": "Chuyên ngành đại học của Yubao là gì?",
+        "options": [
+          "Tiếng Trung",
+          "Dịch vụ",
+          "Âm nhạc"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn hai: chuyên ngành của Yubao là tiếng Trung."
+      }
+    ],
+    "audioFull": "audio/story-a1d6fb915714.mp3",
+    "audioSentences": [
+      "audio/story-e74c545a26a0.mp3",
+      "audio/story-f055c95acc89.mp3",
+      "audio/story-ce4d2a95d14e.mp3"
+    ]
+  },
+  {
+    "id": "r-nc-t2",
+    "stage": 1,
+    "topicId": 2,
+    "title": "Yubao đặt mục tiêu điểm số",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "水平",
+      "分数"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "Yubao想知道自己的中文水平怎么样。他每天预习生词，也复习课文。",
+        "vi": "Yubao muốn biết trình độ tiếng Trung của mình thế nào. Ngày nào bạn ấy cũng chuẩn bị từ mới trước, và ôn lại bài học.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "想",
+            "pinyin": "xiǎng"
+          },
+          {
+            "w": "知道",
+            "pinyin": "zhī dào"
+          },
+          {
+            "w": "自己",
+            "pinyin": "zì jǐ"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "中文",
+            "pinyin": "Zhōng wén"
+          },
+          {
+            "w": "水平",
+            "pinyin": "shuǐ píng",
+            "isNew": true
+          },
+          {
+            "w": "怎么样",
+            "pinyin": "zěn me yàng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "每",
+            "pinyin": "měi"
+          },
+          {
+            "w": "天",
+            "pinyin": "tiān"
+          },
+          {
+            "w": "预习",
+            "pinyin": "yù xí"
+          },
+          {
+            "w": "生词",
+            "pinyin": "shēng cí"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "复习",
+            "pinyin": "fù xí"
+          },
+          {
+            "w": "课文",
+            "pinyin": "kè wén"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-5b0f2f79a51b.mp3"
+      },
+      {
+        "hanzi": "他报名参加考试。考试以前，他有一点儿紧张。",
+        "vi": "Bạn ấy đăng ký tham gia kỳ thi. Trước kỳ thi, bạn ấy hơi hồi hộp.",
+        "tokens": [
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "报名",
+            "pinyin": "bào míng"
+          },
+          {
+            "w": "参加",
+            "pinyin": "cān jiā"
+          },
+          {
+            "w": "考试",
+            "pinyin": "kǎo shì"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "考试",
+            "pinyin": "kǎo shì"
+          },
+          {
+            "w": "以前",
+            "pinyin": "yǐ qián"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "有一点儿",
+            "pinyin": "yǒu yī diǎn r"
+          },
+          {
+            "w": "紧张",
+            "pinyin": "jǐn zhāng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-8a50115f5fc6.mp3"
+      },
+      {
+        "hanzi": "结果，他的分数不错。老师表示，他的进步很大。Yubao决定努力学习。",
+        "vi": "Kết quả, điểm số của bạn ấy khá tốt. Cô giáo cho biết sự tiến bộ của bạn ấy rất lớn. Yubao quyết định tiếp tục cố gắng.",
+        "tokens": [
+          {
+            "w": "结果",
+            "pinyin": "jié guǒ"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "分数",
+            "pinyin": "fēn shù",
+            "isNew": true
+          },
+          {
+            "w": "不错",
+            "pinyin": "bù cuò"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "老师",
+            "pinyin": "lǎo shī"
+          },
+          {
+            "w": "表示",
+            "pinyin": "biǎo shì"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "进步",
+            "pinyin": "jìn bù"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "大",
+            "pinyin": "dà"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "决定",
+            "pinyin": "jué dìng"
+          },
+          {
+            "w": "努力",
+            "pinyin": "nǔ lì"
+          },
+          {
+            "w": "学习",
+            "pinyin": "xué xí"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-2fabc22383bb.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-nc-t2-1",
+        "type": "mcq",
+        "q": "Hằng ngày Yubao làm gì để tiến bộ?",
+        "options": [
+          "Chuẩn bị từ mới trước và ôn bài",
+          "Chỉ ngủ thật nhiều",
+          "Đi mua sắm"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn đầu kể thói quen học mỗi ngày của Yubao."
+      },
+      {
+        "id": "q-r-nc-t2-2",
+        "type": "tf",
+        "q": "Đúng hay Sai: Trước kỳ thi, Yubao rất bình tĩnh, không hồi hộp chút nào.",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 1,
+        "explainVi": "Đoạn hai nói Yubao hơi hồi hộp trước kỳ thi."
+      },
+      {
+        "id": "q-r-nc-t2-3",
+        "type": "detail",
+        "q": "Kết quả kỳ thi của Yubao thế nào?",
+        "options": [
+          "Điểm số khá tốt",
+          "Điểm số rất thấp",
+          "Chưa có điểm"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn cuối: điểm số của Yubao khá tốt."
+      }
+    ],
+    "audioFull": "audio/story-ad021e01a916.mp3",
+    "audioSentences": [
+      "audio/story-5b0f2f79a51b.mp3",
+      "audio/story-8a50115f5fc6.mp3",
+      "audio/story-2fabc22383bb.mp3"
+    ]
+  },
+  {
+    "id": "r-nc-t3",
+    "stage": 1,
+    "topicId": 3,
+    "title": "Bữa ăn thanh đạm ở Quế Lâm",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "预订",
+      "清淡"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "晚上，Yubao和Linh去一家饭店吃饭。Yubao先打电话预订了一个包间。",
+        "vi": "Buổi tối, Yubao và Linh đến một nhà hàng ăn cơm. Yubao gọi điện đặt trước một phòng riêng.",
+        "tokens": [
+          {
+            "w": "晚上",
+            "pinyin": "wǎn shang"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "Linh",
+            "pinyin": ""
+          },
+          {
+            "w": "去",
+            "pinyin": "qù"
+          },
+          {
+            "w": "一家",
+            "pinyin": "yī jiā"
+          },
+          {
+            "w": "饭店",
+            "pinyin": "fàn diàn"
+          },
+          {
+            "w": "吃饭",
+            "pinyin": "chī fàn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "先",
+            "pinyin": "xiān"
+          },
+          {
+            "w": "打电话",
+            "pinyin": "dǎ diàn huà"
+          },
+          {
+            "w": "预订",
+            "pinyin": "yù dìng",
+            "isNew": true
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "个",
+            "pinyin": "gè"
+          },
+          {
+            "w": "包间",
+            "pinyin": "bāo jiān"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-0889730330f5.mp3"
+      },
+      {
+        "hanzi": "Linh的朋友对鸡蛋过敏，因此他们点菜很小心。",
+        "vi": "Bạn của Linh dị ứng với trứng gà, vì vậy họ gọi món rất cẩn thận.",
+        "tokens": [
+          {
+            "w": "Linh",
+            "pinyin": ""
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "朋友",
+            "pinyin": "péng you"
+          },
+          {
+            "w": "对",
+            "pinyin": "duì"
+          },
+          {
+            "w": "鸡蛋",
+            "pinyin": "jī dàn"
+          },
+          {
+            "w": "过敏",
+            "pinyin": "guò mǐn"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "因此",
+            "pinyin": "yīn cǐ"
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "点菜",
+            "pinyin": "diǎn cài"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "小心",
+            "pinyin": "xiǎo xīn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-360cbcb7029e.mp3"
+      },
+      {
+        "hanzi": "Yubao说：请做得清淡一点儿。菜来了，口味很好，大家吃得很开心。",
+        "vi": "Yubao nói: xin làm thanh đạm một chút. Món ăn mang lên, vị rất ngon, mọi người ăn rất vui.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "：",
+            "pinyin": ""
+          },
+          {
+            "w": "请",
+            "pinyin": "qǐng"
+          },
+          {
+            "w": "做",
+            "pinyin": "zuò"
+          },
+          {
+            "w": "得",
+            "pinyin": "de"
+          },
+          {
+            "w": "清淡",
+            "pinyin": "qīng dàn",
+            "isNew": true
+          },
+          {
+            "w": "一点儿",
+            "pinyin": "yī diǎn r"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "菜",
+            "pinyin": "cài"
+          },
+          {
+            "w": "来",
+            "pinyin": "lái"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "口味",
+            "pinyin": "kǒu wèi"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "大家",
+            "pinyin": "dà jiā"
+          },
+          {
+            "w": "吃",
+            "pinyin": "chī"
+          },
+          {
+            "w": "得",
+            "pinyin": "de"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "开心",
+            "pinyin": "kāi xīn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-20f979fe9c13.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-nc-t3-1",
+        "type": "mcq",
+        "q": "Yubao đặt phòng riêng bằng cách nào?",
+        "options": [
+          "Gọi điện đặt trước",
+          "Đến nơi mới hỏi",
+          "Nhờ bạn đặt hộ"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn đầu: Yubao gọi điện đặt trước phòng riêng."
+      },
+      {
+        "id": "q-r-nc-t3-2",
+        "type": "tf",
+        "q": "Đúng hay Sai: Bạn của Linh dị ứng với trứng gà.",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn hai nói rõ bạn của Linh dị ứng trứng gà."
+      },
+      {
+        "id": "q-r-nc-t3-3",
+        "type": "detail",
+        "q": "Yubao dặn nhà bếp làm món thế nào?",
+        "options": [
+          "Thanh đạm một chút",
+          "Thật ngọt",
+          "Thật nhiều"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn cuối: Yubao dặn làm thanh đạm một chút."
+      }
+    ],
+    "audioFull": "audio/story-aaf9ff62bad3.mp3",
+    "audioSentences": [
+      "audio/story-0889730330f5.mp3",
+      "audio/story-360cbcb7029e.mp3",
+      "audio/story-20f979fe9c13.mp3"
+    ]
+  },
+  {
+    "id": "r-nc-t4",
+    "stage": 1,
+    "topicId": 4,
+    "title": "Chiếc điện thoại mới của Yubao",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "质量",
+      "售后"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "Yubao想买一个新手机。他先看手机的质量，也问了保修的时间。",
+        "vi": "Yubao muốn mua một chiếc điện thoại mới. Bạn ấy xem chất lượng điện thoại trước, và hỏi cả thời gian bảo hành.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "想",
+            "pinyin": "xiǎng"
+          },
+          {
+            "w": "买",
+            "pinyin": "mǎi"
+          },
+          {
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "个",
+            "pinyin": "gè"
+          },
+          {
+            "w": "新",
+            "pinyin": "xīn"
+          },
+          {
+            "w": "手机",
+            "pinyin": "shǒu jī"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "先",
+            "pinyin": "xiān"
+          },
+          {
+            "w": "看",
+            "pinyin": "kàn"
+          },
+          {
+            "w": "手机",
+            "pinyin": "shǒu jī"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "质量",
+            "pinyin": "zhì liàng",
+            "isNew": true
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "问",
+            "pinyin": "wèn"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "保修",
+            "pinyin": "bǎo xiū"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "时间",
+            "pinyin": "shí jiān"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-1b09c6dfc2fd.mp3"
+      },
+      {
+        "hanzi": "店里的人说：如果有问题，可以退货，也可以换货。",
+        "vi": "Người trong cửa hàng nói: nếu có vấn đề thì có thể trả hàng, cũng có thể đổi hàng.",
+        "tokens": [
+          {
+            "w": "店",
+            "pinyin": "diàn"
+          },
+          {
+            "w": "里",
+            "pinyin": "lǐ"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "人",
+            "pinyin": "rén"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "：",
+            "pinyin": ""
+          },
+          {
+            "w": "如果",
+            "pinyin": "rú guǒ"
+          },
+          {
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "问题",
+            "pinyin": "wèn tí"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "可以",
+            "pinyin": "kě yǐ"
+          },
+          {
+            "w": "退货",
+            "pinyin": "tuì huò"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "可以",
+            "pinyin": "kě yǐ"
+          },
+          {
+            "w": "换货",
+            "pinyin": "huàn huò"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-4305652ff0b1.mp3"
+      },
+      {
+        "hanzi": "Yubao问：售后服务怎么样？他表示售后很好。Yubao放心了，买了手机。",
+        "vi": "Yubao hỏi: dịch vụ hậu mãi thế nào? Người bán cho biết hậu mãi rất tốt. Yubao yên tâm, mua điện thoại.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "问",
+            "pinyin": "wèn"
+          },
+          {
+            "w": "：",
+            "pinyin": ""
+          },
+          {
+            "w": "售后",
+            "pinyin": "shòu hòu",
+            "isNew": true
+          },
+          {
+            "w": "服务",
+            "pinyin": "fú wù"
+          },
+          {
+            "w": "怎么样",
+            "pinyin": "zěn me yàng"
+          },
+          {
+            "w": "？",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "表示",
+            "pinyin": "biǎo shì"
+          },
+          {
+            "w": "售后",
+            "pinyin": "shòu hòu",
+            "isNew": true
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "放心",
+            "pinyin": "fàng xīn"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "买",
+            "pinyin": "mǎi"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "手机",
+            "pinyin": "shǒu jī"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-365b7dbcee99.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-nc-t4-1",
+        "type": "mcq",
+        "q": "Trước khi mua, Yubao xem và hỏi những gì?",
+        "options": [
+          "Chất lượng và thời gian bảo hành",
+          "Giá của quán ăn",
+          "Điểm số kỳ thi"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn đầu kể Yubao xem chất lượng và hỏi bảo hành."
+      },
+      {
+        "id": "q-r-nc-t4-2",
+        "type": "tf",
+        "q": "Đúng hay Sai: Nếu điện thoại có vấn đề thì không được đổi hàng.",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 1,
+        "explainVi": "Đoạn hai nói có vấn đề thì đổi hàng được."
+      },
+      {
+        "id": "q-r-nc-t4-3",
+        "type": "detail",
+        "q": "Vì sao cuối cùng Yubao yên tâm mua điện thoại?",
+        "options": [
+          "Vì hậu mãi rất tốt",
+          "Vì điện thoại rẻ nhất",
+          "Vì bạn tặng"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn cuối: hậu mãi tốt nên Yubao yên tâm mua."
+      }
+    ],
+    "audioFull": "audio/story-0df653064939.mp3",
+    "audioSentences": [
+      "audio/story-1b09c6dfc2fd.mp3",
+      "audio/story-4305652ff0b1.mp3",
+      "audio/story-365b7dbcee99.mp3"
+    ]
+  },
+  {
+    "id": "r-nc-t5",
+    "stage": 1,
+    "topicId": 5,
+    "title": "Chuyến bay bị chậm ở Côn Minh",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "改签",
+      "直达"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "今天，Yubao和Linh去机场。他们的航班延误了。",
+        "vi": "Hôm nay, Yubao và Linh ra sân bay. Chuyến bay của họ bị chậm.",
+        "tokens": [
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "Linh",
+            "pinyin": ""
+          },
+          {
+            "w": "去",
+            "pinyin": "qù"
+          },
+          {
+            "w": "机场",
+            "pinyin": "jī chǎng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "航班",
+            "pinyin": "háng bān"
+          },
+          {
+            "w": "延误",
+            "pinyin": "yán wù"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-ade4c402ee27.mp3"
+      },
+      {
+        "hanzi": "Yubao说：我想改签明天的航班。Linh说：好，明天有直达的航班。",
+        "vi": "Yubao nói: Mình muốn đổi sang chuyến bay ngày mai. Linh nói: Được, ngày mai có chuyến bay thẳng.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "：",
+            "pinyin": ""
+          },
+          {
+            "w": "我",
+            "pinyin": "wǒ"
+          },
+          {
+            "w": "想",
+            "pinyin": "xiǎng"
+          },
+          {
+            "w": "改签",
+            "pinyin": "gǎi qiān",
+            "isNew": true
+          },
+          {
+            "w": "明天",
+            "pinyin": "míng tiān"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "航班",
+            "pinyin": "háng bān"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Linh",
+            "pinyin": ""
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "：",
+            "pinyin": ""
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "明天",
+            "pinyin": "míng tiān"
+          },
+          {
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "直达",
+            "pinyin": "zhí dá",
+            "isNew": true
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "航班",
+            "pinyin": "háng bān"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-c417d5213e51.mp3"
+      },
+      {
+        "hanzi": "他们不退票。他们在家休息，明天早上去机场。",
+        "vi": "Họ không trả vé. Họ ở nhà nghỉ ngơi, sáng mai ra sân bay.",
+        "tokens": [
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "不",
+            "pinyin": "bù"
+          },
+          {
+            "w": "退票",
+            "pinyin": "tuì piào"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "在家",
+            "pinyin": "zài jiā"
+          },
+          {
+            "w": "休息",
+            "pinyin": "xiū xi"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "明天",
+            "pinyin": "míng tiān"
+          },
+          {
+            "w": "早上",
+            "pinyin": "zǎo shang"
+          },
+          {
+            "w": "去",
+            "pinyin": "qù"
+          },
+          {
+            "w": "机场",
+            "pinyin": "jī chǎng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-2432194219f2.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-nc-t5-1",
+        "type": "mcq",
+        "q": "Yubao và Linh gặp chuyện gì ở sân bay?",
+        "options": [
+          "Chuyến bay bị chậm",
+          "Mất vé",
+          "Đi nhầm sân bay"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 1 nói rõ chuyến bay bị chậm."
+      },
+      {
+        "id": "q-r-nc-t5-2",
+        "type": "tf",
+        "q": "Đúng hay Sai: Yubao quyết định trả vé.",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 1,
+        "explainVi": "Đoạn 3 nói rõ họ không trả vé."
+      },
+      {
+        "id": "q-r-nc-t5-3",
+        "type": "detail",
+        "q": "Ngày mai họ bay chuyến nào?",
+        "options": [
+          "Chuyến bay thẳng",
+          "Chuyến bay tối nay",
+          "Chuyến tàu"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 2 nói ngày mai có chuyến bay thẳng."
+      }
+    ],
+    "audioFull": "audio/story-07898a43b3fe.mp3",
+    "audioSentences": [
+      "audio/story-ade4c402ee27.mp3",
+      "audio/story-c417d5213e51.mp3",
+      "audio/story-2432194219f2.mp3"
+    ]
+  },
+  {
+    "id": "r-nc-t6",
+    "stage": 1,
+    "topicId": 6,
+    "title": "Một buổi sáng ở bệnh viện tại Đại Lý",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "症状",
+      "诊断"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "今天早上，Yubao生病了。他头疼，还发烧。",
+        "vi": "Sáng nay, Yubao bị ốm. Cậu đau đầu, còn sốt nữa.",
+        "tokens": [
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "早上",
+            "pinyin": "zǎo shang"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "生病",
+            "pinyin": "shēng bìng"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "头疼",
+            "pinyin": "tóu téng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "还",
+            "pinyin": "hái"
+          },
+          {
+            "w": "发烧",
+            "pinyin": "fā shāo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-4936c7ec104c.mp3"
+      },
+      {
+        "hanzi": "Linh和Yubao去医院。医生问：你有什么症状？",
+        "vi": "Linh và Yubao đi bệnh viện. Bác sĩ hỏi: Bạn có triệu chứng gì?",
+        "tokens": [
+          {
+            "w": "Linh",
+            "pinyin": ""
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "去",
+            "pinyin": "qù"
+          },
+          {
+            "w": "医院",
+            "pinyin": "yī yuàn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "医生",
+            "pinyin": "yī shēng"
+          },
+          {
+            "w": "问",
+            "pinyin": "wèn"
+          },
+          {
+            "w": "：",
+            "pinyin": ""
+          },
+          {
+            "w": "你",
+            "pinyin": "nǐ"
+          },
+          {
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "什么",
+            "pinyin": "shén me"
+          },
+          {
+            "w": "症状",
+            "pinyin": "zhèng zhuàng",
+            "isNew": true
+          },
+          {
+            "w": "？",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-922949c69d9e.mp3"
+      },
+      {
+        "hanzi": "医生诊断以后说：不严重，不用住院，打针以后回家休息。",
+        "vi": "Sau khi chẩn đoán, bác sĩ nói: Không nghiêm trọng, không cần nhập viện, tiêm xong thì về nhà nghỉ ngơi.",
+        "tokens": [
+          {
+            "w": "医生",
+            "pinyin": "yī shēng"
+          },
+          {
+            "w": "诊断",
+            "pinyin": "zhěn duàn",
+            "isNew": true
+          },
+          {
+            "w": "以后",
+            "pinyin": "yǐ hòu"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "：",
+            "pinyin": ""
+          },
+          {
+            "w": "不",
+            "pinyin": "bù"
+          },
+          {
+            "w": "严重",
+            "pinyin": "yán zhòng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "不用",
+            "pinyin": "bù yòng"
+          },
+          {
+            "w": "住院",
+            "pinyin": "zhù yuàn"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "打针",
+            "pinyin": "dǎ zhēn"
+          },
+          {
+            "w": "以后",
+            "pinyin": "yǐ hòu"
+          },
+          {
+            "w": "回家",
+            "pinyin": "huí jiā"
+          },
+          {
+            "w": "休息",
+            "pinyin": "xiū xi"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-63bba55582e7.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-nc-t6-1",
+        "type": "mcq",
+        "q": "Yubao bị làm sao vào buổi sáng?",
+        "options": [
+          "Đau đầu và sốt",
+          "Đau bụng",
+          "Mất ngủ"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 1 nói rõ Yubao đau đầu và sốt."
+      },
+      {
+        "id": "q-r-nc-t6-2",
+        "type": "tf",
+        "q": "Đúng hay Sai: Bác sĩ bảo Yubao phải nhập viện.",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 1,
+        "explainVi": "Đoạn 3 nói rõ không cần nhập viện."
+      },
+      {
+        "id": "q-r-nc-t6-3",
+        "type": "detail",
+        "q": "Sau khi tiêm, Yubao nên làm gì?",
+        "options": [
+          "Về nhà nghỉ ngơi",
+          "Đi làm ngay",
+          "Đi đổi vé"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 3 dặn tiêm xong về nhà nghỉ ngơi."
+      }
+    ],
+    "audioFull": "audio/story-d93f8fa5f2e8.mp3",
+    "audioSentences": [
+      "audio/story-4936c7ec104c.mp3",
+      "audio/story-922949c69d9e.mp3",
+      "audio/story-63bba55582e7.mp3"
+    ]
+  },
+  {
+    "id": "r-nc-t7",
+    "stage": 1,
+    "topicId": 7,
+    "title": "Ký hợp đồng thuê nhà ở Lệ Giang",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "押金",
+      "签约"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "Yubao和Linh去看房子。房子不大，但是很安静。",
+        "vi": "Yubao và Linh đi xem nhà. Căn nhà không lớn, nhưng rất yên tĩnh.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "Linh",
+            "pinyin": ""
+          },
+          {
+            "w": "去",
+            "pinyin": "qù"
+          },
+          {
+            "w": "看",
+            "pinyin": "kàn"
+          },
+          {
+            "w": "房子",
+            "pinyin": "fáng zi"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "房子",
+            "pinyin": "fáng zi"
+          },
+          {
+            "w": "不大",
+            "pinyin": "bù dà"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "但是",
+            "pinyin": "dàn shì"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "安静",
+            "pinyin": "ān jìng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-2c32f845c9ec.mp3"
+      },
+      {
+        "hanzi": "Yubao问：押金是多少钱？租期是多长？",
+        "vi": "Yubao hỏi: Tiền cọc là bao nhiêu? Thời hạn thuê là bao lâu?",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "问",
+            "pinyin": "wèn"
+          },
+          {
+            "w": "：",
+            "pinyin": ""
+          },
+          {
+            "w": "押金",
+            "pinyin": "yā jīn",
+            "isNew": true
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": "多少",
+            "pinyin": "duō shao"
+          },
+          {
+            "w": "钱",
+            "pinyin": "qián"
+          },
+          {
+            "w": "？",
+            "pinyin": ""
+          },
+          {
+            "w": "租期",
+            "pinyin": "zū qī"
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "长",
+            "pinyin": "cháng"
+          },
+          {
+            "w": "？",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-cbb30791c93b.mp3"
+      },
+      {
+        "hanzi": "他们今天签约。物业的人说：有问题就给我们打电话。",
+        "vi": "Hôm nay họ ký hợp đồng. Người của ban quản lý nói: Có việc gì thì gọi điện cho chúng tôi.",
+        "tokens": [
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "签约",
+            "pinyin": "qiān yuē",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "物业",
+            "pinyin": "wù yè"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "人",
+            "pinyin": "rén"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "：",
+            "pinyin": ""
+          },
+          {
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "问题",
+            "pinyin": "wèn tí"
+          },
+          {
+            "w": "就",
+            "pinyin": "jiù"
+          },
+          {
+            "w": "给",
+            "pinyin": "gěi"
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "打电话",
+            "pinyin": "dǎ diàn huà"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-84994debf3ee.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-nc-t7-1",
+        "type": "mcq",
+        "q": "Căn nhà hai bạn xem thế nào?",
+        "options": [
+          "Không lớn nhưng yên tĩnh",
+          "Rất lớn và ồn ào",
+          "Rất xa bệnh viện"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 1 nói nhà không lớn nhưng yên tĩnh."
+      },
+      {
+        "id": "q-r-nc-t7-2",
+        "type": "tf",
+        "q": "Đúng hay Sai: Yubao hỏi về tiền cọc và thời hạn thuê.",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 2 ghi rõ hai câu hỏi của Yubao."
+      },
+      {
+        "id": "q-r-nc-t7-3",
+        "type": "detail",
+        "q": "Ban quản lý dặn hai bạn điều gì?",
+        "options": [
+          "Có việc thì gọi điện cho họ",
+          "Không được gọi điện",
+          "Phải trả thêm tiền"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 3 ghi rõ lời dặn của ban quản lý."
+      }
+    ],
+    "audioFull": "audio/story-fb1cda939c89.mp3",
+    "audioSentences": [
+      "audio/story-2c32f845c9ec.mp3",
+      "audio/story-cbb30791c93b.mp3",
+      "audio/story-84994debf3ee.mp3"
+    ]
+  },
+  {
+    "id": "r-nc-t8",
+    "stage": 1,
+    "topicId": 8,
+    "title": "Buổi phỏng vấn đầu tiên ở Thành Đô",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "兼职",
+      "简历"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "Yubao想找一个兼职。他先写简历。",
+        "vi": "Yubao muốn tìm một việc làm thêm. Cậu viết sơ yếu lý lịch trước.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "想",
+            "pinyin": "xiǎng"
+          },
+          {
+            "w": "找",
+            "pinyin": "zhǎo"
+          },
+          {
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "个",
+            "pinyin": "gè"
+          },
+          {
+            "w": "兼职",
+            "pinyin": "jiān zhí",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "先",
+            "pinyin": "xiān"
+          },
+          {
+            "w": "写",
+            "pinyin": "xiě"
+          },
+          {
+            "w": "简历",
+            "pinyin": "jiǎn lì",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-4947280b9942.mp3"
+      },
+      {
+        "hanzi": "今天上午，Yubao去面试。经理问：你会做什么？",
+        "vi": "Sáng nay, Yubao đi phỏng vấn. Quản lý hỏi: Bạn biết làm gì?",
+        "tokens": [
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "上午",
+            "pinyin": "shàng wǔ"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "去",
+            "pinyin": "qù"
+          },
+          {
+            "w": "面试",
+            "pinyin": "miàn shì"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "问",
+            "pinyin": "wèn"
+          },
+          {
+            "w": "：",
+            "pinyin": ""
+          },
+          {
+            "w": "你",
+            "pinyin": "nǐ"
+          },
+          {
+            "w": "会",
+            "pinyin": "huì"
+          },
+          {
+            "w": "做",
+            "pinyin": "zuò"
+          },
+          {
+            "w": "什么",
+            "pinyin": "shén me"
+          },
+          {
+            "w": "？",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-f6cf7b6e4d4e.mp3"
+      },
+      {
+        "hanzi": "Yubao说：我会说中文，会用电脑，有经验。经理说：好的，明天来上班。",
+        "vi": "Yubao nói: Mình biết nói tiếng Trung, biết dùng máy tính, có kinh nghiệm. Quản lý nói: Được, ngày mai tới đi làm.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "：",
+            "pinyin": ""
+          },
+          {
+            "w": "我",
+            "pinyin": "wǒ"
+          },
+          {
+            "w": "会",
+            "pinyin": "huì"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "中文",
+            "pinyin": "Zhōng wén"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "会",
+            "pinyin": "huì"
+          },
+          {
+            "w": "用",
+            "pinyin": "yòng"
+          },
+          {
+            "w": "电脑",
+            "pinyin": "diàn nǎo"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "经验",
+            "pinyin": "jīng yàn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "：",
+            "pinyin": ""
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "明天",
+            "pinyin": "míng tiān"
+          },
+          {
+            "w": "来",
+            "pinyin": "lái"
+          },
+          {
+            "w": "上班",
+            "pinyin": "shàng bān"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-ae46c7128f27.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-nc-t8-1",
+        "type": "mcq",
+        "q": "Yubao làm gì trước khi đi phỏng vấn?",
+        "options": [
+          "Viết sơ yếu lý lịch",
+          "Đi đổi vé",
+          "Đi khám bệnh"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 1 nói Yubao viết hồ sơ trước."
+      },
+      {
+        "id": "q-r-nc-t8-2",
+        "type": "tf",
+        "q": "Đúng hay Sai: Quản lý hỏi Yubao biết làm gì.",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 2 ghi rõ câu hỏi của quản lý."
+      },
+      {
+        "id": "q-r-nc-t8-3",
+        "type": "detail",
+        "q": "Quản lý hẹn Yubao khi nào đi làm?",
+        "options": [
+          "Ngày mai",
+          "Tuần sau",
+          "Tháng sau"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 3 nói ngày mai tới đi làm."
+      }
+    ],
+    "audioFull": "audio/story-04e5d0007b7e.mp3",
+    "audioSentences": [
+      "audio/story-4947280b9942.mp3",
+      "audio/story-f6cf7b6e4d4e.mp3",
+      "audio/story-ae46c7128f27.mp3"
+    ]
+  },
+  {
+    "id": "story-nc-c1",
+    "stage": 1,
+    "topicId": 100,
+    "title": "Chương 1: Sống sâu ở miền Nam",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "isStoryChapter": true,
+    "chapterNumber": 1,
+    "cliffhangerVi": "Ngày mai là ngày đầu tiên Yubao đi làm thêm — nhưng tối nay, Linh nhận được một tin nhắn lạ: ở chặng tiếp theo về miền Trung, một việc gấp ở ngân hàng đang chờ hai bạn xử lý ngay trong ngày đầu tiên…",
+    "newWords": [],
+    "paragraphs": [
+      {
+        "hanzi": "Yubao和Linh又来到中国。Yubao的中文水平越来越好，他想在这里学习和生活。",
+        "vi": "Yubao và Linh lại tới Trung Quốc. Trình độ tiếng Trung của Yubao ngày càng tốt, cậu muốn học tập và sống ở đây.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "Linh",
+            "pinyin": ""
+          },
+          {
+            "w": "又",
+            "pinyin": "yòu"
+          },
+          {
+            "w": "来到",
+            "pinyin": "lái dào"
+          },
+          {
+            "w": "中国",
+            "pinyin": "Zhōng guó"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "中文",
+            "pinyin": "Zhōng wén"
+          },
+          {
+            "w": "水平",
+            "pinyin": "shuǐ píng"
+          },
+          {
+            "w": "越来越",
+            "pinyin": "yuè lái yuè"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "想",
+            "pinyin": "xiǎng"
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "这里",
+            "pinyin": "zhè lǐ"
+          },
+          {
+            "w": "学习",
+            "pinyin": "xué xí"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "生活",
+            "pinyin": "shēng huó"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-509e105ae1bb.mp3"
+      },
+      {
+        "hanzi": "在南方，Yubao改签过航班，去医院看过病。",
+        "vi": "Ở miền Nam, Yubao từng đổi vé máy bay, từng đi bệnh viện khám bệnh.",
+        "tokens": [
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "南方",
+            "pinyin": "nán fāng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "改签",
+            "pinyin": "gǎi qiān"
+          },
+          {
+            "w": "过",
+            "pinyin": "guò"
+          },
+          {
+            "w": "航班",
+            "pinyin": "háng bān"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "去",
+            "pinyin": "qù"
+          },
+          {
+            "w": "医院",
+            "pinyin": "yī yuàn"
+          },
+          {
+            "w": "看",
+            "pinyin": "kàn"
+          },
+          {
+            "w": "过",
+            "pinyin": "guò"
+          },
+          {
+            "w": "病",
+            "pinyin": "bìng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-63b511c68a2a.mp3"
+      },
+      {
+        "hanzi": "他们在西南看房子，签约了。房子很安静，物业很好。Yubao和Linh都很喜欢。",
+        "vi": "Họ xem nhà ở miền Tây Nam và đã ký hợp đồng. Căn nhà rất yên tĩnh, ban quản lý rất tốt. Yubao và Linh đều rất thích.",
+        "tokens": [
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "西南",
+            "pinyin": "xī nán"
+          },
+          {
+            "w": "看",
+            "pinyin": "kàn"
+          },
+          {
+            "w": "房子",
+            "pinyin": "fáng zi"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "签约",
+            "pinyin": "qiān yuē"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "房子",
+            "pinyin": "fáng zi"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "安静",
+            "pinyin": "ān jìng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "物业",
+            "pinyin": "wù yè"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "Linh",
+            "pinyin": ""
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "喜欢",
+            "pinyin": "xǐ huan"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-be97e201507d.mp3"
+      },
+      {
+        "hanzi": "Yubao找到了一个兼职。经理说，他的中文能力很好。明天，Yubao要去上班了。",
+        "vi": "Yubao đã tìm được một việc làm thêm. Quản lý nói năng lực tiếng Trung của cậu rất tốt. Ngày mai, Yubao sẽ đi làm.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "找到",
+            "pinyin": "zhǎo dào"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "个",
+            "pinyin": "gè"
+          },
+          {
+            "w": "兼职",
+            "pinyin": "jiān zhí"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "中文",
+            "pinyin": "Zhōng wén"
+          },
+          {
+            "w": "能力",
+            "pinyin": "néng lì"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "明天",
+            "pinyin": "míng tiān"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "要",
+            "pinyin": "yào"
+          },
+          {
+            "w": "去",
+            "pinyin": "qù"
+          },
+          {
+            "w": "上班",
+            "pinyin": "shàng bān"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-e03946dda422.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-story-nc-c1-1",
+        "type": "mcq",
+        "q": "Lần quay lại này, Yubao muốn làm gì ở Trung Quốc?",
+        "options": [
+          "Học tập và sống ở đây",
+          "Chỉ đi chơi vài ngày",
+          "Về nước ngay"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 1 nói rõ Yubao muốn học tập và sống ở đây."
+      },
+      {
+        "id": "q-story-nc-c1-2",
+        "type": "tf",
+        "q": "Đúng hay Sai: Ở miền Nam, Yubao từng đi bệnh viện khám bệnh.",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 2 kể Yubao từng đi bệnh viện khám bệnh."
+      },
+      {
+        "id": "q-story-nc-c1-3",
+        "type": "detail",
+        "q": "Căn nhà hai bạn thuê thế nào?",
+        "options": [
+          "Yên tĩnh, ban quản lý tốt",
+          "Ồn ào, ban quản lý kém",
+          "Rất xa trung tâm"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 3 miêu tả căn nhà yên tĩnh, ban quản lý tốt."
+      },
+      {
+        "id": "q-story-nc-c1-4",
+        "type": "mcq",
+        "q": "Ngày mai Yubao sẽ làm gì?",
+        "options": [
+          "Đi làm thêm ngày đầu tiên",
+          "Đi đổi vé",
+          "Đi khám bệnh"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 4 nói ngày mai Yubao đi làm."
+      }
+    ],
+    "audioFull": "audio/story-98cbcd381551.mp3",
+    "audioSentences": [
+      "audio/story-509e105ae1bb.mp3",
+      "audio/story-63b511c68a2a.mp3",
+      "audio/story-be97e201507d.mp3",
+      "audio/story-e03946dda422.mp3"
+    ]
+  }
+]

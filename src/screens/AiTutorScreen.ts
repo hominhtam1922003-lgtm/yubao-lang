@@ -1,0 +1,106 @@
+/**
+ * Phòng Gọi Thoại Thực Chiến (`AiTutorScreen.ts` — Sắp Ra Mắt):
+ * - Bỏ hoàn toàn chatbot chữ; tập trung vào lộ trình **Gọi Thoại Trực Tiếp (Voice Call)**
+ *   tự đọc hồ sơ từ vựng đã học của người dùng (từ FSRS + Yubao Brain) để đối thoại đúng trình độ.
+ */
+import { renderAppShell } from '../components/AppShell';
+import type { ActiveLanguage } from '../services/db';
+import { loadLangProgress } from '../services/langProgressStore';
+import { getEnglishAccent, stopLangSpeech } from '../services/langSpeech';
+import { getDuoCompletedNodeKeys } from '../services/mistakeBank';
+import {
+  getSpeechRecognitionCtor,
+  RecognizeError,
+  recognizeErrorMessage,
+  recognizeOnce,
+} from '../services/speechScore';
+import { ensureProgress, ensureSettings, getAllCards } from '../services/srsEngine';
+import { getAdaptiveSessionPlan } from '../services/yubaoBrain';
+import { escapeHtml } from '../utils/html';
+
+export async function renderAiTutorScreen(root: HTMLElement, forcedLang?: ActiveLanguage): Promise<() => void> {
+  const [progress, settings, allCards] = await Promise.all([ensureProgress(), ensureSettings(), getAllCards()]);
+  const lang: ActiveLanguage = forcedLang ?? settings.activeLang ?? 'zh';
+  const body = renderAppShell({ root, lang, progress, settings });
+
+  const langLabel = lang === 'zh' ? 'Tiếng Trung' : lang === 'en' ? 'Tiếng Anh' : 'Tiếng Nhật';
+  const pathHref = lang === 'zh' ? '#/path' : `#/${lang}/path`;
+  const radioHref = lang === 'zh' ? '#/radio' : `#/${lang}/radio`;
+  const completedSteps = lang === 'zh' ? getDuoCompletedNodeKeys().length : loadLangProgress(lang).completedSteps.length;
+  const langCardCount = allCards.filter((c) =>
+    lang === 'en' ? c.itemId.startsWith('en-') : lang === 'ja' ? c.itemId.startsWith('ja-') : !c.itemId.startsWith('en-') && !c.itemId.startsWith('ja-'),
+  ).length;
+  const brain = getAdaptiveSessionPlan(lang);
+  const skillLabel: Record<string, string> = { listen: 'Nghe', read: 'Đọc', write: 'Viết', speak: 'Nói' };
+
+  let micNotice = '';
+  let testingMic = false;
+  const hasAsr = Boolean(getSpeechRecognitionCtor());
+
+  const render = () => {
+    body.innerHTML = `
+      <section class="clay-card" style="padding:26px;max-width:680px;margin:0 auto;">
+        <div style="margin-bottom:10px;">
+          <span class="yw-room-pill">Gọi Thoại Trực Tiếp · Sắp Ra Mắt</span>
+        </div>
+        <h1 style="margin:0 0 8px;font-size:23px;font-weight:800;color:var(--ac-ink);">Gọi Thoại Thực Chiến · ${langLabel}</h1>
+        <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);line-height:1.55;">
+          Yubao không dùng chatbot chữ đại trà. Tính năng <strong>Gọi Thoại Trực Tiếp</strong> sắp mở sẽ kết nối thẳng với hồ sơ <strong>Yubao Brain</strong> để chỉ dùng đúng vốn từ & cấu trúc bạn đã học — giúp bạn phản xạ nói tự nhiên mà không bị ngợp từ lạ.
+        </p>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:18px;">
+          <div style="padding:13px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
+            <div style="font-size:11.5px;font-weight:800;color:var(--ac-muted);">CHẶNG ĐÃ HOÀN THÀNH</div>
+            <div style="font-size:22px;font-weight:800;color:var(--ac-ink);margin-top:3px;">${completedSteps}</div>
+          </div>
+          <div style="padding:13px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
+            <div style="font-size:11.5px;font-weight:800;color:var(--ac-muted);">TỪ ĐÃ NẠP VÀO FSRS</div>
+            <div style="font-size:22px;font-weight:800;color:var(--ac-ink);margin-top:3px;">${langCardCount}</div>
+          </div>
+          <div style="padding:13px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
+            <div style="font-size:11.5px;font-weight:800;color:var(--ac-muted);">KỸ NĂNG CẦN BÙ</div>
+            <div style="font-size:20px;font-weight:800;color:var(--ac-brand-text);margin-top:3px;">${escapeHtml(skillLabel[brain.weakestSkill] ?? 'Nghe')}</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <a href="${pathHref}" class="btn btn-comm">Học tiếp lộ trình ${langLabel} →</a>
+          <a href="${radioHref}" class="btn btn-soft">Luyện Radio & Nhập vai</a>
+          ${
+            hasAsr
+              ? `<button type="button" class="btn btn-listen" data-ai-mic ${testingMic ? 'disabled' : ''}>${testingMic ? 'Đang kiểm tra Micro…' : 'Kiểm tra Micro sẵn sàng'}</button>`
+              : ''
+          }
+        </div>
+        ${micNotice ? `<div style="margin-top:12px;font-size:13px;font-weight:700;color:var(--ac-err-deep);">${escapeHtml(micNotice)}</div>` : ''}
+      </section>
+    `;
+
+    body.querySelector('[data-ai-mic]')?.addEventListener('click', async () => {
+      if (testingMic) return;
+      stopLangSpeech();
+      testingMic = true;
+      micNotice = '';
+      render();
+      try {
+        const bcp = lang === 'en' ? getEnglishAccent() : lang === 'ja' ? 'ja-JP' : 'zh-CN';
+        const res = await recognizeOnce({ lang: bcp, timeoutMs: 8000 });
+        testingMic = false;
+        micNotice = res.transcript.trim()
+          ? `Micro hoạt động tốt! Hệ thống nghe được: "${res.transcript.trim()}".`
+          : 'Chưa nghe rõ tiếng — hãy nói gần micro hơn nhé.';
+        render();
+      } catch (err) {
+        testingMic = false;
+        micNotice =
+          err instanceof RecognizeError
+            ? recognizeErrorMessage(err.kind)
+            : 'Không mở được micro trên thiết bị này.';
+        render();
+      }
+    });
+  };
+
+  render();
+  return () => stopLangSpeech();
+}

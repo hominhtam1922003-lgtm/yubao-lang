@@ -1,0 +1,2581 @@
+[
+  {
+    "id": "r-bc-t25",
+    "stage": 4,
+    "topicId": 25,
+    "title": "Kế hoạch quý mới ở Ngân Xuyên",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "季度",
+      "预算"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "到了新城市的第一天，Hà和Yubao一起开会，说本季度的计划。经理先发言，Yubao记录。",
+        "vi": "Ngày đầu tiên tới thành phố mới, Hà và Yubao cùng họp, bàn kế hoạch của quý này. Quản lý phát biểu trước, Yubao ghi chép.",
+        "tokens": [
+          {
+            "w": "到",
+            "pinyin": "dào"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "新",
+            "pinyin": "xīn"
+          },
+          {
+            "w": "城市",
+            "pinyin": "chéng shì"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "第",
+            "pinyin": "dì"
+          },
+          {
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "天",
+            "pinyin": "tiān"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Hà",
+            "pinyin": ""
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "一起",
+            "pinyin": "yī qǐ"
+          },
+          {
+            "w": "开会",
+            "pinyin": "kāi huì"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "本",
+            "pinyin": "běn"
+          },
+          {
+            "w": "季度",
+            "pinyin": "jì dù",
+            "isNew": true
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "计划",
+            "pinyin": "jì huà"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "先",
+            "pinyin": "xiān"
+          },
+          {
+            "w": "发言",
+            "pinyin": "fā yán"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "记录",
+            "pinyin": "jì lù"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-bafa9d4bdf9f.mp3"
+      },
+      {
+        "hanzi": "Yubao说，本季度的目标是销量增长，每个月要完成订单指标。预算里有运费和包装，成本不太高，利润也要增长。",
+        "vi": "Yubao nói, mục tiêu của quý này là doanh số tăng trưởng, mỗi tháng phải hoàn thành chỉ tiêu đơn hàng. Trong ngân sách có cước vận chuyển và bao bì, chi phí không quá cao, lợi nhuận cũng phải tăng.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "本",
+            "pinyin": "běn"
+          },
+          {
+            "w": "季度",
+            "pinyin": "jì dù",
+            "isNew": true
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "目标",
+            "pinyin": "mù biāo"
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": "销量",
+            "pinyin": "xiāo liàng"
+          },
+          {
+            "w": "增长",
+            "pinyin": "zēng zhǎng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "每",
+            "pinyin": "měi"
+          },
+          {
+            "w": "个",
+            "pinyin": "gè"
+          },
+          {
+            "w": "月",
+            "pinyin": "yuè"
+          },
+          {
+            "w": "要",
+            "pinyin": "yào"
+          },
+          {
+            "w": "完成",
+            "pinyin": "wán chéng"
+          },
+          {
+            "w": "订单",
+            "pinyin": "dìng dān"
+          },
+          {
+            "w": "指标",
+            "pinyin": "zhǐ biāo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "预算",
+            "pinyin": "yù suàn",
+            "isNew": true
+          },
+          {
+            "w": "里",
+            "pinyin": "lǐ"
+          },
+          {
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "运费",
+            "pinyin": "yùn fèi"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "包装",
+            "pinyin": "bāo zhuāng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "成本",
+            "pinyin": "chéng běn"
+          },
+          {
+            "w": "不太",
+            "pinyin": "bù tài"
+          },
+          {
+            "w": "高",
+            "pinyin": "gāo"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "利润",
+            "pinyin": "lì rùn"
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "要",
+            "pinyin": "yào"
+          },
+          {
+            "w": "增长",
+            "pinyin": "zēng zhǎng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-8f68fab00ce1.mp3"
+      },
+      {
+        "hanzi": "经理说，计划很好。下个季度，两个公司还要一起开新市场。大家都很满意，一起努力完成指标。",
+        "vi": "Quản lý nói, kế hoạch rất tốt. Quý sau, hai công ty còn cùng nhau mở thị trường mới. Mọi người đều rất hài lòng, cùng nỗ lực hoàn thành chỉ tiêu.",
+        "tokens": [
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "计划",
+            "pinyin": "jì huà"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "下",
+            "pinyin": "xià"
+          },
+          {
+            "w": "个",
+            "pinyin": "gè"
+          },
+          {
+            "w": "季度",
+            "pinyin": "jì dù",
+            "isNew": true
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "两",
+            "pinyin": "liǎng"
+          },
+          {
+            "w": "个",
+            "pinyin": "gè"
+          },
+          {
+            "w": "公司",
+            "pinyin": "gōng sī"
+          },
+          {
+            "w": "还",
+            "pinyin": "hái"
+          },
+          {
+            "w": "要",
+            "pinyin": "yào"
+          },
+          {
+            "w": "一起",
+            "pinyin": "yī qǐ"
+          },
+          {
+            "w": "开",
+            "pinyin": "kāi"
+          },
+          {
+            "w": "新",
+            "pinyin": "xīn"
+          },
+          {
+            "w": "市场",
+            "pinyin": "shì chǎng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "大家",
+            "pinyin": "dà jiā"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "满意",
+            "pinyin": "mǎn yì"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "一起",
+            "pinyin": "yī qǐ"
+          },
+          {
+            "w": "努力",
+            "pinyin": "nǔ lì"
+          },
+          {
+            "w": "完成",
+            "pinyin": "wán chéng"
+          },
+          {
+            "w": "指标",
+            "pinyin": "zhǐ biāo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-058775e27048.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-bc-t25-1",
+        "type": "mcq",
+        "q": "Mục tiêu của quý này là gì?",
+        "options": [
+          "Doanh số tăng trưởng",
+          "Giảm số đơn hàng",
+          "Đóng cửa nhà máy",
+          "Đi du lịch cả quý"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 2 nói rõ: mục tiêu của quý này là doanh số tăng trưởng."
+      },
+      {
+        "id": "q-r-bc-t25-2",
+        "type": "mcq",
+        "q": "Trong ngân sách có những khoản nào?",
+        "options": [
+          "Cước vận chuyển và bao bì",
+          "Tiền vé máy bay và khách sạn",
+          "Tiền quà tặng và hoa",
+          "Tiền quảng cáo và livestream"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 2: trong ngân sách có cước vận chuyển và bao bì."
+      },
+      {
+        "id": "q-r-bc-t25-3",
+        "type": "tf",
+        "q": "Quý sau, hai công ty sẽ cùng nhau mở thị trường mới.",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 3 nói rõ kế hoạch quý sau của hai công ty."
+      }
+    ],
+    "audioFull": "audio/story-fcac40935877.mp3",
+    "audioSentences": [
+      "audio/story-bafa9d4bdf9f.mp3",
+      "audio/story-8f68fab00ce1.mp3",
+      "audio/story-058775e27048.mp3"
+    ]
+  },
+  {
+    "id": "r-bc-t26",
+    "stage": 4,
+    "topicId": 26,
+    "title": "Một ngày khảo sát ở Lan Châu",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "调查",
+      "商机"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "今天，Yubao和Hà去调查新市场。他们先看客户的需求，再看对手的单价。",
+        "vi": "Hôm nay, Yubao và Hà đi khảo sát thị trường mới. Họ xem nhu cầu của khách hàng trước, rồi xem đơn giá của đối thủ.",
+        "tokens": [
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "Hà",
+            "pinyin": ""
+          },
+          {
+            "w": "去",
+            "pinyin": "qù"
+          },
+          {
+            "w": "调查",
+            "pinyin": "diào chá",
+            "isNew": true
+          },
+          {
+            "w": "新",
+            "pinyin": "xīn"
+          },
+          {
+            "w": "市场",
+            "pinyin": "shì chǎng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "先",
+            "pinyin": "xiān"
+          },
+          {
+            "w": "看",
+            "pinyin": "kàn"
+          },
+          {
+            "w": "客户",
+            "pinyin": "kè hù"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "需求",
+            "pinyin": "xū qiú"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "再",
+            "pinyin": "zài"
+          },
+          {
+            "w": "看",
+            "pinyin": "kàn"
+          },
+          {
+            "w": "对手",
+            "pinyin": "duì shǒu"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "单价",
+            "pinyin": "dān jià"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-5de3072cf7cd.mp3"
+      },
+      {
+        "hanzi": "这里需求很大，竞争也很大。对手很多，单价不高，但是很多客户说，我们的产品好，口碑很好。",
+        "vi": "Ở đây nhu cầu rất lớn, cạnh tranh cũng rất lớn. Đối thủ rất nhiều, đơn giá rất thấp, nhưng nhiều khách hàng nói sản phẩm của chúng ta tốt, tiếng tăm rất tốt.",
+        "tokens": [
+          {
+            "w": "这里",
+            "pinyin": "zhè lǐ"
+          },
+          {
+            "w": "需求",
+            "pinyin": "xū qiú"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "大",
+            "pinyin": "dà"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "竞争",
+            "pinyin": "jìng zhēng"
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "大",
+            "pinyin": "dà"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "对手",
+            "pinyin": "duì shǒu"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "单价",
+            "pinyin": "dān jià"
+          },
+          {
+            "w": "不",
+            "pinyin": "bù"
+          },
+          {
+            "w": "高",
+            "pinyin": "gāo"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "但是",
+            "pinyin": "dàn shì"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "客户",
+            "pinyin": "kè hù"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "产品",
+            "pinyin": "chǎn pǐn"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "口碑",
+            "pinyin": "kǒu bēi"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-fee729efa9f1.mp3"
+      },
+      {
+        "hanzi": "下午，经理说，北方市场商机很多。我们先做好计划，下个季度来这里开新市场。",
+        "vi": "Buổi chiều, quản lý nói, thị trường phía Bắc có rất nhiều cơ hội kinh doanh. Chúng ta làm kế hoạch cho tốt trước, quý sau tới đây mở thị trường mới.",
+        "tokens": [
+          {
+            "w": "下午",
+            "pinyin": "xià wǔ"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "北方",
+            "pinyin": "běi fāng"
+          },
+          {
+            "w": "市场",
+            "pinyin": "shì chǎng"
+          },
+          {
+            "w": "商机",
+            "pinyin": "shāng jī",
+            "isNew": true
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "先",
+            "pinyin": "xiān"
+          },
+          {
+            "w": "做",
+            "pinyin": "zuò"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "计划",
+            "pinyin": "jì huà"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "下",
+            "pinyin": "xià"
+          },
+          {
+            "w": "个",
+            "pinyin": "gè"
+          },
+          {
+            "w": "季度",
+            "pinyin": "jì dù"
+          },
+          {
+            "w": "来",
+            "pinyin": "lái"
+          },
+          {
+            "w": "这里",
+            "pinyin": "zhè lǐ"
+          },
+          {
+            "w": "开",
+            "pinyin": "kāi"
+          },
+          {
+            "w": "新",
+            "pinyin": "xīn"
+          },
+          {
+            "w": "市场",
+            "pinyin": "shì chǎng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-16e959878b13.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-bc-t26-1",
+        "type": "mcq",
+        "q": "Yubao và Hà khảo sát theo thứ tự nào?",
+        "options": [
+          "Xem nhu cầu của khách trước, rồi xem đơn giá của đối thủ",
+          "Xem đơn giá của đối thủ trước, rồi về khách sạn",
+          "Chỉ xem đối thủ, không xem khách hàng",
+          "Chỉ đi ăn mì rồi về"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 1 nêu rõ thứ tự khảo sát của hai người."
+      },
+      {
+        "id": "q-r-bc-t26-2",
+        "type": "mcq",
+        "q": "Khách hàng nói gì về sản phẩm của đoàn?",
+        "options": [
+          "Sản phẩm tốt, tiếng tăm rất tốt",
+          "Sản phẩm đắt nhất thị trường",
+          "Sản phẩm không có bao bì",
+          "Sản phẩm giao hàng rất chậm"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 2: nhiều khách hàng khen sản phẩm tốt, tiếng tăm tốt."
+      },
+      {
+        "id": "q-r-bc-t26-3",
+        "type": "tf",
+        "q": "Quản lý nói thị trường phía Bắc không có cơ hội kinh doanh.",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 1,
+        "explainVi": "Đoạn 3 nói ngược lại: thị trường phía Bắc có rất nhiều cơ hội kinh doanh."
+      }
+    ],
+    "audioFull": "audio/story-df57137861b7.mp3",
+    "audioSentences": [
+      "audio/story-5de3072cf7cd.mp3",
+      "audio/story-fee729efa9f1.mp3",
+      "audio/story-16e959878b13.mp3"
+    ]
+  },
+  {
+    "id": "r-bc-t27",
+    "stage": 4,
+    "topicId": 27,
+    "title": "Đối tác chiến lược ở Tây Ninh",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "战略",
+      "共赢"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "合作一年了，今天两个公司在开会，说长期合作。经理说，我们想做战略伙伴。",
+        "vi": "Hợp tác một năm rồi, hôm nay hai công ty họp, bàn hợp tác lâu dài. Quản lý nói, chúng tôi muốn làm đối tác chiến lược.",
+        "tokens": [
+          {
+            "w": "合作",
+            "pinyin": "hé zuò"
+          },
+          {
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "年",
+            "pinyin": "nián"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "两",
+            "pinyin": "liǎng"
+          },
+          {
+            "w": "个",
+            "pinyin": "gè"
+          },
+          {
+            "w": "公司",
+            "pinyin": "gōng sī"
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "开会",
+            "pinyin": "kāi huì"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "长期",
+            "pinyin": "cháng qī"
+          },
+          {
+            "w": "合作",
+            "pinyin": "hé zuò"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "想",
+            "pinyin": "xiǎng"
+          },
+          {
+            "w": "做",
+            "pinyin": "zuò"
+          },
+          {
+            "w": "战略",
+            "pinyin": "zhàn lüè",
+            "isNew": true
+          },
+          {
+            "w": "伙伴",
+            "pinyin": "huǒ bàn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-a2f09bd88c20.mp3"
+      },
+      {
+        "hanzi": "Hà说，长期合作，双方都要满意。Yubao说，长期合作，双方共赢，我们还要加深合作。",
+        "vi": "Hà nói, hợp tác lâu dài thì hai bên đều phải hài lòng. Yubao nói, hợp tác lâu dài, hai bên cùng thắng, chúng ta còn phải tăng cường hợp tác.",
+        "tokens": [
+          {
+            "w": "Hà",
+            "pinyin": ""
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "长期",
+            "pinyin": "cháng qī"
+          },
+          {
+            "w": "合作",
+            "pinyin": "hé zuò"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "双方",
+            "pinyin": "shuāng fāng"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "要",
+            "pinyin": "yào"
+          },
+          {
+            "w": "满意",
+            "pinyin": "mǎn yì"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "长期",
+            "pinyin": "cháng qī"
+          },
+          {
+            "w": "合作",
+            "pinyin": "hé zuò"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "双方",
+            "pinyin": "shuāng fāng"
+          },
+          {
+            "w": "共赢",
+            "pinyin": "gòng yíng",
+            "isNew": true
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "还",
+            "pinyin": "hái"
+          },
+          {
+            "w": "要",
+            "pinyin": "yào"
+          },
+          {
+            "w": "加深",
+            "pinyin": "jiā shēn"
+          },
+          {
+            "w": "合作",
+            "pinyin": "hé zuò"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-638e7f0c6085.mp3"
+      },
+      {
+        "hanzi": "下午，双方签订了长期合同。经理在合同上盖章，合同生效了。大家一起干杯，明年还要开新市场。",
+        "vi": "Buổi chiều, hai bên ký kết hợp đồng dài hạn. Quản lý đóng dấu lên hợp đồng, hợp đồng có hiệu lực. Mọi người cùng nâng ly, năm sau còn mở thị trường mới.",
+        "tokens": [
+          {
+            "w": "下午",
+            "pinyin": "xià wǔ"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "双方",
+            "pinyin": "shuāng fāng"
+          },
+          {
+            "w": "签订",
+            "pinyin": "qiān dìng"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "长期",
+            "pinyin": "cháng qī"
+          },
+          {
+            "w": "合同",
+            "pinyin": "hé tong"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "合同",
+            "pinyin": "hé tong"
+          },
+          {
+            "w": "上",
+            "pinyin": "shàng"
+          },
+          {
+            "w": "盖章",
+            "pinyin": "gài zhāng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "合同",
+            "pinyin": "hé tong"
+          },
+          {
+            "w": "生效",
+            "pinyin": "shēng xiào"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "大家",
+            "pinyin": "dà jiā"
+          },
+          {
+            "w": "一起",
+            "pinyin": "yī qǐ"
+          },
+          {
+            "w": "干杯",
+            "pinyin": "gān bēi"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "明年",
+            "pinyin": "míng nián"
+          },
+          {
+            "w": "还",
+            "pinyin": "hái"
+          },
+          {
+            "w": "要",
+            "pinyin": "yào"
+          },
+          {
+            "w": "开",
+            "pinyin": "kāi"
+          },
+          {
+            "w": "新",
+            "pinyin": "xīn"
+          },
+          {
+            "w": "市场",
+            "pinyin": "shì chǎng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-2ef96bc0655d.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-bc-t27-1",
+        "type": "mcq",
+        "q": "Hai công ty muốn nâng quan hệ lên thành gì?",
+        "options": [
+          "Đối tác chiến lược",
+          "Khách hàng một lần",
+          "Đối thủ cạnh tranh",
+          "Công ty con"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 1: quản lý nói muốn làm đối tác chiến lược."
+      },
+      {
+        "id": "q-r-bc-t27-2",
+        "type": "mcq",
+        "q": "Sau khi ký kết và đóng dấu, hợp đồng thế nào?",
+        "options": [
+          "Có hiệu lực",
+          "Bị hủy ngay",
+          "Phải ký lại năm sau",
+          "Chỉ là giấy mẫu"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 3: đóng dấu xong, hợp đồng có hiệu lực."
+      },
+      {
+        "id": "q-r-bc-t27-3",
+        "type": "detail",
+        "q": "Theo Yubao, hợp tác lâu dài cần điều gì?",
+        "options": [
+          "Hai bên cùng thắng và tăng cường hợp tác",
+          "Một bên thắng, một bên nhượng bộ",
+          "Chỉ cần giá thấp nhất",
+          "Chỉ cần ký thật nhiều hợp đồng"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 2: Yubao nói hai bên cùng thắng và tăng cường hợp tác."
+      }
+    ],
+    "audioFull": "audio/story-45b7fdf18055.mp3",
+    "audioSentences": [
+      "audio/story-a2f09bd88c20.mp3",
+      "audio/story-638e7f0c6085.mp3",
+      "audio/story-2ef96bc0655d.mp3"
+    ]
+  },
+  {
+    "id": "r-bc-t28",
+    "stage": 4,
+    "topicId": 28,
+    "title": "Tiệc tất niên ở Lhasa",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "业绩",
+      "年会"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "今天是今年的最后一天。上午，两个公司开会，说今年的工作。经理说，今年的业绩很好。",
+        "vi": "Hôm nay là ngày cuối cùng của năm nay. Buổi sáng, hai công ty họp, bàn công việc năm nay. Quản lý nói, thành tích năm nay rất tốt.",
+        "tokens": [
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": "今年",
+            "pinyin": "jīn nián"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "最后",
+            "pinyin": "zuì hòu"
+          },
+          {
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "天",
+            "pinyin": "tiān"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "上午",
+            "pinyin": "shàng wǔ"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "两",
+            "pinyin": "liǎng"
+          },
+          {
+            "w": "个",
+            "pinyin": "gè"
+          },
+          {
+            "w": "公司",
+            "pinyin": "gōng sī"
+          },
+          {
+            "w": "开会",
+            "pinyin": "kāi huì"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "今年",
+            "pinyin": "jīn nián"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "工作",
+            "pinyin": "gōng zuò"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "今年",
+            "pinyin": "jīn nián"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "业绩",
+            "pinyin": "yè jì",
+            "isNew": true
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-2e9d723b9c5d.mp3"
+      },
+      {
+        "hanzi": "今年订单很多，销量和利润都增长了。客户很满意，我们的品牌口碑也很好。大家都很努力，谢谢大家。",
+        "vi": "Năm nay đơn hàng rất nhiều, doanh số và lợi nhuận đều tăng trưởng. Khách hàng rất hài lòng, tiếng tăm thương hiệu của chúng ta cũng rất tốt. Mọi người đều rất nỗ lực, cảm ơn mọi người.",
+        "tokens": [
+          {
+            "w": "今年",
+            "pinyin": "jīn nián"
+          },
+          {
+            "w": "订单",
+            "pinyin": "dìng dān"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "销量",
+            "pinyin": "xiāo liàng"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "利润",
+            "pinyin": "lì rùn"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "增长",
+            "pinyin": "zēng zhǎng"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "客户",
+            "pinyin": "kè hù"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "满意",
+            "pinyin": "mǎn yì"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "品牌",
+            "pinyin": "pǐn pái"
+          },
+          {
+            "w": "口碑",
+            "pinyin": "kǒu bēi"
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "大家",
+            "pinyin": "dà jiā"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "努力",
+            "pinyin": "nǔ lì"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "谢谢",
+            "pinyin": "xiè xie"
+          },
+          {
+            "w": "大家",
+            "pinyin": "dà jiā"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-57f25b0f91d9.mp3"
+      },
+      {
+        "hanzi": "晚上是年会。年会上先颁奖，再抽奖。大家一起唱歌，一起干杯，展望明年。明年我们要加深合作，开新市场。",
+        "vi": "Buổi tối là tiệc tất niên. Ở tiệc tất niên, trao giải trước, rồi bốc thăm trúng thưởng. Mọi người cùng hát, cùng nâng ly, hướng tới năm sau. Năm sau chúng ta sẽ tăng cường hợp tác, mở thị trường mới.",
+        "tokens": [
+          {
+            "w": "晚上",
+            "pinyin": "wǎn shang"
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": "年会",
+            "pinyin": "nián huì",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "年会",
+            "pinyin": "nián huì",
+            "isNew": true
+          },
+          {
+            "w": "上",
+            "pinyin": "shàng"
+          },
+          {
+            "w": "先",
+            "pinyin": "xiān"
+          },
+          {
+            "w": "颁奖",
+            "pinyin": "bān jiǎng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "再",
+            "pinyin": "zài"
+          },
+          {
+            "w": "抽奖",
+            "pinyin": "chōu jiǎng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "大家",
+            "pinyin": "dà jiā"
+          },
+          {
+            "w": "一起",
+            "pinyin": "yī qǐ"
+          },
+          {
+            "w": "唱歌",
+            "pinyin": "chàng gē"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "一起",
+            "pinyin": "yī qǐ"
+          },
+          {
+            "w": "干杯",
+            "pinyin": "gān bēi"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "展望",
+            "pinyin": "zhǎn wàng"
+          },
+          {
+            "w": "明年",
+            "pinyin": "míng nián"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "明年",
+            "pinyin": "míng nián"
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "要",
+            "pinyin": "yào"
+          },
+          {
+            "w": "加深",
+            "pinyin": "jiā shēn"
+          },
+          {
+            "w": "合作",
+            "pinyin": "hé zuò"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "开",
+            "pinyin": "kāi"
+          },
+          {
+            "w": "新",
+            "pinyin": "xīn"
+          },
+          {
+            "w": "市场",
+            "pinyin": "shì chǎng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-1ec970749388.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-bc-t28-1",
+        "type": "mcq",
+        "q": "Thành tích năm nay của hai công ty thế nào?",
+        "options": [
+          "Rất tốt, đơn hàng, doanh số và lợi nhuận đều tăng",
+          "Không tốt, đơn hàng giảm nhiều",
+          "Chỉ có một đơn hàng",
+          "Chưa có kết quả"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 1 và 2 nói rõ thành tích năm nay rất tốt."
+      },
+      {
+        "id": "q-r-bc-t28-2",
+        "type": "mcq",
+        "q": "Chương trình tiệc tất niên theo thứ tự nào?",
+        "options": [
+          "Trao giải trước, rồi bốc thăm trúng thưởng",
+          "Bốc thăm trước, rồi ký hợp đồng",
+          "Đàm phán trước, rồi kiểm hàng",
+          "Họp trước, rồi giao hàng"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 3: ở tiệc tất niên, trao giải trước, rồi bốc thăm."
+      },
+      {
+        "id": "q-r-bc-t28-3",
+        "type": "tf",
+        "q": "Năm sau, hai công ty sẽ dừng hợp tác.",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 1,
+        "explainVi": "Đoạn 3 nói năm sau sẽ tăng cường hợp tác và mở thị trường mới."
+      }
+    ],
+    "audioFull": "audio/story-37b4831dbd09.mp3",
+    "audioSentences": [
+      "audio/story-2e9d723b9c5d.mp3",
+      "audio/story-57f25b0f91d9.mp3",
+      "audio/story-1ec970749388.mp3"
+    ]
+  },
+  {
+    "id": "story-bc-c4",
+    "stage": 4,
+    "topicId": 400,
+    "title": "Chương 4: Đối tác chiến lược và tiệc tất niên ở Lhasa",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "isStoryChapter": true,
+    "chapterNumber": 4,
+    "cliffhangerVi": "Hành trình thương mại khép lại trọn vẹn ở Lhasa: hợp đồng dài hạn đã ký, đối tác đã thành bạn đồng hành. Yubao về nước với lời hẹn năm sau gặp lại — mở thị trường mới, đi xa hơn nữa cùng nhau.",
+    "newWords": [
+      "战略",
+      "展望"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "到了一年的最后一天，Yubao和Hà到了最后一个城市。今天他们要和经理开会，说长期合作。这一年，他们去了很多城市，见了很多客户，也签订了很多合同。",
+        "vi": "Tới ngày cuối cùng của năm, Yubao và Hà tới thành phố cuối cùng. Hôm nay họ sẽ họp với quản lý, bàn hợp tác lâu dài. Năm nay, họ đã đi nhiều thành phố, gặp nhiều khách hàng và ký nhiều hợp đồng.",
+        "tokens": [
+          {
+            "w": "到",
+            "pinyin": "dào"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "年",
+            "pinyin": "nián"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "最后",
+            "pinyin": "zuì hòu"
+          },
+          {
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "天",
+            "pinyin": "tiān"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "Hà",
+            "pinyin": ""
+          },
+          {
+            "w": "到",
+            "pinyin": "dào"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "最后",
+            "pinyin": "zuì hòu"
+          },
+          {
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "个",
+            "pinyin": "gè"
+          },
+          {
+            "w": "城市",
+            "pinyin": "chéng shì"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "要",
+            "pinyin": "yào"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "开会",
+            "pinyin": "kāi huì"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "长期",
+            "pinyin": "cháng qī"
+          },
+          {
+            "w": "合作",
+            "pinyin": "hé zuò"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "这",
+            "pinyin": "zhè"
+          },
+          {
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "年",
+            "pinyin": "nián"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "去",
+            "pinyin": "qù"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "城市",
+            "pinyin": "chéng shì"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "见",
+            "pinyin": "jiàn"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "客户",
+            "pinyin": "kè hù"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "签订",
+            "pinyin": "qiān dìng"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "合同",
+            "pinyin": "hé tong"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-25d285a8d813.mp3"
+      },
+      {
+        "hanzi": "会上，经理先发言。他说，今年的业绩很好，订单和销量都增长了，双方都很满意。Yubao说，我们合作一年了，我们想做战略伙伴，长期合作，双方共赢。",
+        "vi": "Trong buổi họp, quản lý phát biểu trước. Anh nói, thành tích năm nay rất tốt, đơn hàng và doanh số đều tăng trưởng, hai bên đều rất hài lòng. Yubao nói, chúng ta hợp tác một năm rồi, chúng tôi muốn làm đối tác chiến lược, hợp tác lâu dài, hai bên cùng thắng.",
+        "tokens": [
+          {
+            "w": "会",
+            "pinyin": "huì"
+          },
+          {
+            "w": "上",
+            "pinyin": "shàng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "先",
+            "pinyin": "xiān"
+          },
+          {
+            "w": "发言",
+            "pinyin": "fā yán"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "今年",
+            "pinyin": "jīn nián"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "业绩",
+            "pinyin": "yè jì"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "订单",
+            "pinyin": "dìng dān"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "销量",
+            "pinyin": "xiāo liàng"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "增长",
+            "pinyin": "zēng zhǎng"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "双方",
+            "pinyin": "shuāng fāng"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "满意",
+            "pinyin": "mǎn yì"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "合作",
+            "pinyin": "hé zuò"
+          },
+          {
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "年",
+            "pinyin": "nián"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "想",
+            "pinyin": "xiǎng"
+          },
+          {
+            "w": "做",
+            "pinyin": "zuò"
+          },
+          {
+            "w": "战略",
+            "pinyin": "zhàn lüè",
+            "isNew": true
+          },
+          {
+            "w": "伙伴",
+            "pinyin": "huǒ bàn"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "长期",
+            "pinyin": "cháng qī"
+          },
+          {
+            "w": "合作",
+            "pinyin": "hé zuò"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "双方",
+            "pinyin": "shuāng fāng"
+          },
+          {
+            "w": "共赢",
+            "pinyin": "gòng yíng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-dadc790abec0.mp3"
+      },
+      {
+        "hanzi": "下午，双方签订了长期合同。经理在合同上盖章，合同生效了。Hà说，明年我们还要加深合作，开新市场。经理说，好，我们一起努力。",
+        "vi": "Buổi chiều, hai bên ký kết hợp đồng dài hạn. Quản lý đóng dấu lên hợp đồng, hợp đồng có hiệu lực. Hà nói, năm sau chúng ta còn phải tăng cường hợp tác, mở thị trường mới. Quản lý nói, được, chúng ta cùng nỗ lực.",
+        "tokens": [
+          {
+            "w": "下午",
+            "pinyin": "xià wǔ"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "双方",
+            "pinyin": "shuāng fāng"
+          },
+          {
+            "w": "签订",
+            "pinyin": "qiān dìng"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "长期",
+            "pinyin": "cháng qī"
+          },
+          {
+            "w": "合同",
+            "pinyin": "hé tong"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "合同",
+            "pinyin": "hé tong"
+          },
+          {
+            "w": "上",
+            "pinyin": "shàng"
+          },
+          {
+            "w": "盖章",
+            "pinyin": "gài zhāng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "合同",
+            "pinyin": "hé tong"
+          },
+          {
+            "w": "生效",
+            "pinyin": "shēng xiào"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Hà",
+            "pinyin": ""
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "明年",
+            "pinyin": "míng nián"
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "还",
+            "pinyin": "hái"
+          },
+          {
+            "w": "要",
+            "pinyin": "yào"
+          },
+          {
+            "w": "加深",
+            "pinyin": "jiā shēn"
+          },
+          {
+            "w": "合作",
+            "pinyin": "hé zuò"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "开",
+            "pinyin": "kāi"
+          },
+          {
+            "w": "新",
+            "pinyin": "xīn"
+          },
+          {
+            "w": "市场",
+            "pinyin": "shì chǎng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "一起",
+            "pinyin": "yī qǐ"
+          },
+          {
+            "w": "努力",
+            "pinyin": "nǔ lì"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-1a36c37ad7fb.mp3"
+      },
+      {
+        "hanzi": "晚上是年会，大家一起吃饭。年会上先颁奖，再抽奖，大家都很开心。Yubao说，谢谢大家，今年我很开心。我们一起干杯，展望明年！明年见！",
+        "vi": "Buổi tối là tiệc tất niên, mọi người cùng ăn cơm. Ở tiệc tất niên, trao giải trước, rồi bốc thăm trúng thưởng, mọi người đều rất vui. Yubao nói, cảm ơn mọi người, năm nay tôi rất vui. Chúng ta cùng nâng ly, hướng tới năm sau! Năm sau gặp lại!",
+        "tokens": [
+          {
+            "w": "晚上",
+            "pinyin": "wǎn shang"
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": "年会",
+            "pinyin": "nián huì"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "大家",
+            "pinyin": "dà jiā"
+          },
+          {
+            "w": "一起",
+            "pinyin": "yī qǐ"
+          },
+          {
+            "w": "吃饭",
+            "pinyin": "chī fàn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "年会",
+            "pinyin": "nián huì"
+          },
+          {
+            "w": "上",
+            "pinyin": "shàng"
+          },
+          {
+            "w": "先",
+            "pinyin": "xiān"
+          },
+          {
+            "w": "颁奖",
+            "pinyin": "bān jiǎng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "再",
+            "pinyin": "zài"
+          },
+          {
+            "w": "抽奖",
+            "pinyin": "chōu jiǎng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "大家",
+            "pinyin": "dà jiā"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "开心",
+            "pinyin": "kāi xīn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "谢谢",
+            "pinyin": "xiè xie"
+          },
+          {
+            "w": "大家",
+            "pinyin": "dà jiā"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "今年",
+            "pinyin": "jīn nián"
+          },
+          {
+            "w": "我",
+            "pinyin": "wǒ"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "开心",
+            "pinyin": "kāi xīn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "一起",
+            "pinyin": "yī qǐ"
+          },
+          {
+            "w": "干杯",
+            "pinyin": "gān bēi"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "展望",
+            "pinyin": "zhǎn wàng",
+            "isNew": true
+          },
+          {
+            "w": "明年",
+            "pinyin": "míng nián"
+          },
+          {
+            "w": "！",
+            "pinyin": ""
+          },
+          {
+            "w": "明年",
+            "pinyin": "míng nián"
+          },
+          {
+            "w": "见",
+            "pinyin": "jiàn"
+          },
+          {
+            "w": "！",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-7a398c0d9d96.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-story-bc-c4-1",
+        "type": "mcq",
+        "q": "Trong buổi họp cuối năm, quản lý nói gì về thành tích?",
+        "options": [
+          "Thành tích rất tốt, đơn hàng và doanh số đều tăng trưởng",
+          "Thành tích không tốt, phải làm lại từ đầu",
+          "Chưa có số liệu của năm nay",
+          "Hai bên nên dừng hợp tác"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 2 nêu rõ đánh giá của quản lý về năm nay."
+      },
+      {
+        "id": "q-story-bc-c4-2",
+        "type": "mcq",
+        "q": "Yubao đề xuất nâng quan hệ hai bên lên thành gì?",
+        "options": [
+          "Đối tác chiến lược, hợp tác lâu dài",
+          "Khách hàng thân thiết một năm",
+          "Đối tác bán lẻ nhỏ",
+          "Nhà cung cấp mẫu hàng"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 2: Yubao nói muốn làm đối tác chiến lược, hợp tác lâu dài."
+      },
+      {
+        "id": "q-story-bc-c4-3",
+        "type": "mcq",
+        "q": "Chiều hôm đó, hai bên đã làm gì?",
+        "options": [
+          "Ký kết hợp đồng dài hạn và đóng dấu, hợp đồng có hiệu lực",
+          "Đi khảo sát thị trường mới",
+          "Kiểm hàng ở kho",
+          "Đàm phán lại đơn giá"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 3 kể buổi ký kết hợp đồng dài hạn."
+      },
+      {
+        "id": "q-story-bc-c4-4",
+        "type": "tf",
+        "q": "Tiệc tất niên kết thúc bằng lời hẹn năm sau gặp lại và cùng mở thị trường mới.",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 3 và 4 khép lại bằng kế hoạch năm sau và lời hẹn gặp lại."
+      }
+    ],
+    "audioFull": "audio/story-a1188c26536f.mp3",
+    "audioSentences": [
+      "audio/story-25d285a8d813.mp3",
+      "audio/story-dadc790abec0.mp3",
+      "audio/story-1a36c37ad7fb.mp3",
+      "audio/story-7a398c0d9d96.mp3"
+    ]
+  }
+]

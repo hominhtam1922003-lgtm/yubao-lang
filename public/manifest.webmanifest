@@ -1,0 +1,16 @@
+{
+  "name": "Yubao Lang — Học Ngoại Ngữ 4 Kỹ Năng",
+  "short_name": "Yubao Lang",
+  "description": "Ứng dụng học Tiếng Trung, Tiếng Anh & Tiếng Nhật chuẩn Duolingo chuyên biệt cho người Việt.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#10B981",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}

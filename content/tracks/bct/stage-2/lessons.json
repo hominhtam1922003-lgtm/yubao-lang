@@ -1,0 +1,6486 @@
+[
+  {
+    "id": "bc-t9-giao-tiep",
+    "stage": 2,
+    "topicId": 9,
+    "title": "Đàm phán giá & điều kiện",
+    "type": "giao-tiep",
+    "xp": 35,
+    "coinReward": 47,
+    "storyContextVi": "Đoàn tới Trương Gia Giới — giữa những cột đá cao vút, chị Hà dẫn Yubao vào vòng đàm phán giá quan trọng nhất chặng: quản lý phía đối tác đã chờ sẵn với bảng báo giá.",
+    "bridgeFromPrevVi": "Chặng 1 đã chốt báo giá và thăm nhà máy ở Thành Đô — giờ là lúc dùng những con số đó để đàm phán thật.",
+    "bridgeToNextVi": "Giá chốt xong thì phải bàn tiền nong cho rõ: sang Vũ Hán học thanh toán và hóa đơn nhé!",
+    "recapWordIds": [],
+    "grammarSpotlight": {
+      "title": "Mặc cả chuyên nghiệp: 如果…，我们可以让步",
+      "formula": "如果 + Điều kiện，___ + 可以 + 让步",
+      "explainVi": "Khi đối tác đáp ứng một điều kiện, ta có thể nhượng bộ: cấu trúc 如果…，我们可以让步 nghe mềm mà vẫn giữ thế đàm phán.",
+      "vsVietnameseVi": "Giống tiếng Việt: 'Nếu giá tốt hơn, chúng tôi có thể nhượng bộ'.",
+      "commonMistakeVi": "Đừng nói thẳng giá cuối ngay câu đầu — hãy đặt điều kiện trước, rồi mới nói tới nhượng bộ và底线.",
+      "examples": [
+        {
+          "hanzi": "如果单价有优惠，我们可以让步。",
+          "pinyin": "rú guǒ dān jià yǒu yōu huì, wǒ men kě yǐ ràng bù.",
+          "vi": "Nếu đơn giá có ưu đãi, chúng tôi có thể nhượng bộ.",
+          "audio": "audio/teacher-772d7012b8d2.mp3"
+        },
+        {
+          "hanzi": "双方都让步，合作很好。",
+          "pinyin": "shuāng fāng dōu ràng bù, hé zuò hěn hǎo.",
+          "vi": "Hai bên đều nhượng bộ, hợp tác rất tốt.",
+          "audio": "audio/teacher-3d5edf32e1ac.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Ở bàn đàm phán Trung Quốc, người ta hiếm khi từ chối thẳng; nói điều kiện và để hai bên cùng nhượng bộ một chút được coi là giữ thể diện cho cả hai phía.",
+    "newWords": [
+      "w-bc-t9-1",
+      "w-bc-t9-2",
+      "w-bc-t9-3",
+      "w-bc-t9-4",
+      "w-bc-t9-5"
+    ],
+    "patterns": [
+      {
+        "id": "p-bc-t9-1",
+        "frame": "如果___，我们可以让步。",
+        "pinyin": "rú guǒ ___, wǒ men kě yǐ ràng bù.",
+        "meaningVi": "Nếu ___ thì chúng tôi có thể nhượng bộ.",
+        "exampleHanzi": "如果单价有优惠，我们可以让步。",
+        "examplePinyin": "rú guǒ dān jià yǒu yōu huì, wǒ men kě yǐ ràng bù.",
+        "exampleVi": "Nếu đơn giá có ưu đãi, chúng tôi có thể nhượng bộ.",
+        "slots": {
+          "promptVi": "Đặt điều kiện về đơn giá:",
+          "choices": [
+            {
+              "hanzi": "单价有优惠",
+              "pinyin": "dān jià yǒu yōu huì",
+              "vi": "đơn giá có ưu đãi"
+            },
+            {
+              "hanzi": "产品很好",
+              "pinyin": "chǎn pǐn hěn hǎo",
+              "vi": "sản phẩm rất tốt"
+            },
+            {
+              "hanzi": "经理很好",
+              "pinyin": "jīng lǐ hěn hǎo",
+              "vi": "quản lý rất tốt"
+            }
+          ],
+          "answerHanzi": "单价有优惠"
+        },
+        "audio": "audio/teacher-772d7012b8d2.mp3"
+      },
+      {
+        "id": "p-bc-t9-2",
+        "frame": "这是我们的___。",
+        "pinyin": "zhè shì wǒ men de ___.",
+        "meaningVi": "Đây là ___ của chúng tôi.",
+        "exampleHanzi": "这是我们的底线。",
+        "examplePinyin": "zhè shì wǒ men de dǐ xiàn.",
+        "exampleVi": "Đây là giới hạn cuối của chúng tôi.",
+        "slots": {
+          "promptVi": "Nói giới hạn cuối về giá:",
+          "choices": [
+            {
+              "hanzi": "底线",
+              "pinyin": "dǐ xiàn",
+              "vi": "giới hạn cuối"
+            },
+            {
+              "hanzi": "协议",
+              "pinyin": "xié yì",
+              "vi": "thỏa thuận"
+            },
+            {
+              "hanzi": "条件",
+              "pinyin": "tiáo jiàn",
+              "vi": "điều kiện"
+            }
+          ],
+          "answerHanzi": "底线"
+        },
+        "audio": "audio/teacher-f9272a46d7f7.mp3"
+      },
+      {
+        "id": "p-bc-t9-3",
+        "frame": "___都要确认条件。",
+        "pinyin": "___ dōu yào què rèn tiáo jiàn.",
+        "meaningVi": "___ đều phải xác nhận điều kiện.",
+        "exampleHanzi": "双方都要确认条件。",
+        "examplePinyin": "shuāng fāng dōu yào què rèn tiáo jiàn.",
+        "exampleVi": "Hai bên đều phải xác nhận điều kiện.",
+        "slots": {
+          "promptVi": "Nói cả hai phía cùng xác nhận:",
+          "choices": [
+            {
+              "hanzi": "双方",
+              "pinyin": "shuāng fāng",
+              "vi": "hai bên"
+            },
+            {
+              "hanzi": "我们",
+              "pinyin": "wǒ men",
+              "vi": "chúng tôi"
+            },
+            {
+              "hanzi": "客户",
+              "pinyin": "kè hù",
+              "vi": "khách hàng"
+            }
+          ],
+          "answerHanzi": "双方"
+        },
+        "audio": "audio/teacher-53eb7e6198ce.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "您好，我们先确认条件。",
+        "pinyin": "nín hǎo, wǒ men xiān què rèn tiáo jiàn.",
+        "vi": "Xin chào, chúng ta xác nhận điều kiện trước.",
+        "mode": "npc",
+        "audio": "audio/formal-25efe3ce9532.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "经理，单价可以有优惠吗？",
+        "pinyin": "jīng lǐ, dān jià kě yǐ yǒu yōu huì ma?",
+        "vi": "Quản lý ơi, đơn giá có thể có ưu đãi không?",
+        "mode": "choice",
+        "goalLabel": "Hỏi ưu đãi đơn giá",
+        "choices": [
+          {
+            "hanzi": "经理，单价可以有优惠吗？",
+            "pinyin": "jīng lǐ, dān jià kě yǐ yǒu yōu huì ma?",
+            "vi": "Quản lý ơi, đơn giá có thể có ưu đãi không?",
+            "correct": true
+          },
+          {
+            "hanzi": "经理，单价是协议吗？",
+            "pinyin": "jīng lǐ, dān jià shì xié yì ma?",
+            "vi": "Quản lý ơi, đơn giá là thỏa thuận à?",
+            "correct": false
+          },
+          {
+            "hanzi": "经理，我们去工厂吗？",
+            "pinyin": "jīng lǐ, wǒ men qù gōng chǎng ma?",
+            "vi": "Quản lý ơi, chúng ta đi nhà máy à?",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-4912b837df06.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "如果数量多，我们可以让步。",
+        "pinyin": "rú guǒ shù liàng duō, wǒ men kě yǐ ràng bù.",
+        "vi": "Nếu số lượng nhiều, chúng tôi có thể nhượng bộ.",
+        "mode": "npc",
+        "audio": "audio/formal-807e56e19fc3.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我们也可以让步。",
+        "pinyin": "wǒ men yě kě yǐ ràng bù.",
+        "vi": "Được, chúng tôi cũng có thể nhượng bộ.",
+        "mode": "tiles",
+        "goalLabel": "Đáp lại bằng nhượng bộ",
+        "tilePrompt": [
+          "我们",
+          "也可以",
+          "让步"
+        ],
+        "audio": "audio/male-c147625e8422.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "但是单价是我们的底线。",
+        "pinyin": "dàn shì dān jià shì wǒ men de dǐ xiàn.",
+        "vi": "Nhưng đơn giá là giới hạn cuối của chúng tôi.",
+        "mode": "npc",
+        "audio": "audio/formal-ddb7d694c242.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我懂，双方都要满意。",
+        "pinyin": "wǒ dǒng, shuāng fāng dōu yào mǎn yì.",
+        "vi": "Tôi hiểu, hai bên đều phải hài lòng.",
+        "mode": "choice",
+        "goalLabel": "Thể hiện thấu hiểu hai bên",
+        "choices": [
+          {
+            "hanzi": "我懂，双方都要满意。",
+            "pinyin": "wǒ dǒng, shuāng fāng dōu yào mǎn yì.",
+            "vi": "Tôi hiểu, hai bên đều phải hài lòng.",
+            "correct": true
+          },
+          {
+            "hanzi": "我懂，协议是底线。",
+            "pinyin": "wǒ dǒng, xié yì shì dǐ xiàn.",
+            "vi": "Tôi hiểu, thỏa thuận là giới hạn cuối.",
+            "correct": false
+          },
+          {
+            "hanzi": "我懂，我们去仓库。",
+            "pinyin": "wǒ dǒng, wǒ men qù cāng kù.",
+            "vi": "Tôi hiểu, chúng ta đi kho.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-fd6745d684f3.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "好，协议在这里，请看。",
+        "pinyin": "hǎo, xié yì zài zhè lǐ, qǐng kàn.",
+        "vi": "Được, thỏa thuận ở đây, xin mời xem.",
+        "mode": "npc",
+        "audio": "audio/formal-f3a27e9f4025.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "谢谢经理，希望双方合作好！",
+        "pinyin": "xiè xie jīng lǐ, xī wàng shuāng fāng hé zuò hǎo!",
+        "vi": "Cảm ơn quản lý, mong hai bên hợp tác tốt!",
+        "mode": "pinyin",
+        "goalLabel": "Chốt đàm phán vui vẻ",
+        "audio": "audio/male-a9534000c2fb.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-bc-t9g-1",
+        "kind": "meaning-choice",
+        "promptVi": "「如果数量多，我们可以让步。」 có nghĩa là gì?",
+        "hanziPrompt": "如果数量多，我们可以让步。",
+        "pinyinPrompt": "rú guǒ shù liàng duō, wǒ men kě yǐ ràng bù.",
+        "options": [
+          {
+            "label": "Nếu số lượng nhiều, chúng tôi có thể nhượng bộ.",
+            "value": "Nếu số lượng nhiều, chúng tôi có thể nhượng bộ."
+          },
+          {
+            "label": "Chúng ta đi thăm nhà máy",
+            "value": "Chúng ta đi thăm nhà máy"
+          },
+          {
+            "label": "Hàng đã tới kho rồi",
+            "value": "Hàng đã tới kho rồi"
+          },
+          {
+            "label": "Xin cho tôi danh thiếp",
+            "value": "Xin cho tôi danh thiếp"
+          }
+        ],
+        "answer": "Nếu số lượng nhiều, chúng tôi có thể nhượng bộ."
+      },
+      {
+        "id": "ex-bc-t9g-2",
+        "kind": "meaning-choice",
+        "promptVi": "「单价是我们的底线。」 có nghĩa là gì?",
+        "hanziPrompt": "单价是我们的底线。",
+        "pinyinPrompt": "dān jià shì wǒ men de dǐ xiàn.",
+        "options": [
+          {
+            "label": "Đơn giá là giới hạn cuối của chúng tôi.",
+            "value": "Đơn giá là giới hạn cuối của chúng tôi."
+          },
+          {
+            "label": "Chúng ta ký hợp đồng ngay",
+            "value": "Chúng ta ký hợp đồng ngay"
+          },
+          {
+            "label": "Mời ngài xem hàng mẫu",
+            "value": "Mời ngài xem hàng mẫu"
+          },
+          {
+            "label": "Ngày mai chúng ta họp",
+            "value": "Ngày mai chúng ta họp"
+          }
+        ],
+        "answer": "Đơn giá là giới hạn cuối của chúng tôi."
+      },
+      {
+        "id": "ex-bc-t9g-3",
+        "kind": "hanzi-choice",
+        "promptVi": "Chọn chữ Hán đúng của từ mới đầu tiên của chủ đề: điều kiện",
+        "audioText": "条件",
+        "options": [
+          {
+            "label": "条件",
+            "value": "条件"
+          },
+          {
+            "label": "让步",
+            "value": "让步"
+          },
+          {
+            "label": "底线",
+            "value": "底线"
+          },
+          {
+            "label": "双方",
+            "value": "双方"
+          }
+        ],
+        "answer": "条件",
+        "audio": "audio/teacher-abbd16d013fa.mp3"
+      },
+      {
+        "id": "ex-bc-t9g-4",
+        "kind": "match-pairs",
+        "promptVi": "Ghép 4 cặp từ mới của chủ đề:",
+        "pairs": [
+          {
+            "hanzi": "条件",
+            "pinyin": "tiáo jiàn",
+            "vi": "điều kiện"
+          },
+          {
+            "hanzi": "让步",
+            "pinyin": "ràng bù",
+            "vi": "nhượng bộ"
+          },
+          {
+            "hanzi": "底线",
+            "pinyin": "dǐ xiàn",
+            "vi": "giới hạn cuối, lằn ranh cuối"
+          },
+          {
+            "hanzi": "双方",
+            "pinyin": "shuāng fāng",
+            "vi": "hai bên, song phương"
+          }
+        ],
+        "answer": "matched"
+      },
+      {
+        "id": "ex-bc-t9g-5",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ đúng: 「如果___，我们可以让步。」",
+        "hanziPrompt": "如果___，我们可以让步。",
+        "pinyinPrompt": "rú guǒ ___, wǒ men kě yǐ ràng bù.",
+        "options": [
+          {
+            "label": "单价有优惠",
+            "value": "单价有优惠"
+          },
+          {
+            "label": "产品很好",
+            "value": "产品很好"
+          },
+          {
+            "label": "经理很好",
+            "value": "经理很好"
+          }
+        ],
+        "answer": "单价有优惠"
+      },
+      {
+        "id": "ex-bc-t9g-6",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép câu: 'Đơn giá là giới hạn cuối của chúng tôi.'",
+        "tiles": [
+          "底线",
+          "的",
+          "我们",
+          "是",
+          "单价"
+        ],
+        "answer": "单价是我们的底线",
+        "pinyinPrompt": "dān jià shì wǒ men de dǐ xiàn."
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "您好，我们先确认条件。",
+        "npcPinyin": "nín hǎo, wǒ men xiān què rèn tiáo jiàn.",
+        "npcVi": "Xin chào, chúng ta xác nhận điều kiện trước.",
+        "promptVi": "Hỏi ưu đãi đơn giá:",
+        "options": [
+          {
+            "hanzi": "经理，单价可以有优惠吗？",
+            "pinyin": "jīng lǐ, dān jià kě yǐ yǒu yōu huì ma?",
+            "vi": "Quản lý ơi, đơn giá có thể có ưu đãi không?",
+            "correct": true
+          },
+          {
+            "hanzi": "经理，单价是协议吗？",
+            "pinyin": "jīng lǐ, dān jià shì xié yì ma?",
+            "vi": "Quản lý ơi, đơn giá là thỏa thuận à?",
+            "correct": false
+          },
+          {
+            "hanzi": "经理，我们去工厂吗？",
+            "pinyin": "jīng lǐ, wǒ men qù gōng chǎng ma?",
+            "vi": "Quản lý ơi, chúng ta đi nhà máy à?",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "经理，单价可以有优惠吗？",
+        "npcAudio": "audio/female-ae8d9535c4f9.mp3",
+        "replyAudio": "audio/male-4912b837df06.mp3"
+      },
+      {
+        "npcHanzi": "如果数量多，我们可以让步。",
+        "npcPinyin": "rú guǒ shù liàng duō, wǒ men kě yǐ ràng bù.",
+        "npcVi": "Nếu số lượng nhiều, chúng tôi có thể nhượng bộ.",
+        "promptVi": "Đáp lại bằng nhượng bộ:",
+        "options": [
+          {
+            "hanzi": "我们也可以让步。",
+            "pinyin": "wǒ men yě kě yǐ ràng bù.",
+            "vi": "Được, chúng tôi cũng có thể nhượng bộ.",
+            "correct": true
+          },
+          {
+            "hanzi": "我们去工厂。",
+            "pinyin": "wǒ men qù gōng chǎng.",
+            "vi": "Chúng ta đi nhà máy.",
+            "correct": false
+          },
+          {
+            "hanzi": "请给我名片。",
+            "pinyin": "qǐng gěi wǒ míng piàn.",
+            "vi": "Xin cho tôi danh thiếp.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我们也可以让步。",
+        "npcAudio": "audio/female-072b8533db46.mp3",
+        "replyAudio": "audio/male-c147625e8422.mp3"
+      },
+      {
+        "npcHanzi": "但是单价是我们的底线。",
+        "npcPinyin": "dàn shì dān jià shì wǒ men de dǐ xiàn.",
+        "npcVi": "Nhưng đơn giá là giới hạn cuối của chúng tôi.",
+        "promptVi": "Thể hiện thấu hiểu hai bên:",
+        "options": [
+          {
+            "hanzi": "我懂，双方都要满意。",
+            "pinyin": "wǒ dǒng, shuāng fāng dōu yào mǎn yì.",
+            "vi": "Tôi hiểu, hai bên đều phải hài lòng.",
+            "correct": true
+          },
+          {
+            "hanzi": "我懂，协议是底线。",
+            "pinyin": "wǒ dǒng, xié yì shì dǐ xiàn.",
+            "vi": "Tôi hiểu, thỏa thuận là giới hạn cuối.",
+            "correct": false
+          },
+          {
+            "hanzi": "我懂，我们去仓库。",
+            "pinyin": "wǒ dǒng, wǒ men qù cāng kù.",
+            "vi": "Tôi hiểu, chúng ta đi kho.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我懂，双方都要满意。",
+        "npcAudio": "audio/female-cb8ea97a81a6.mp3",
+        "replyAudio": "audio/male-fd6745d684f3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "bc-t9-doc",
+    "stage": 2,
+    "topicId": 9,
+    "title": "Đọc: Ở Trương Gia Giới bàn điều kiện",
+    "type": "doc",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [],
+    "readingId": "r-bc-t9"
+  },
+  {
+    "id": "bc-t9-nghe",
+    "stage": 2,
+    "topicId": 9,
+    "title": "Nghe: Đàm phán giá & điều kiện",
+    "type": "nghe",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-bc-t9-1",
+      "w-bc-t9-2",
+      "w-bc-t9-3",
+      "w-bc-t9-4",
+      "w-bc-t9-5"
+    ],
+    "listeningTracks": [
+      {
+        "id": "lt-bc-t9-1",
+        "speaker": "经理",
+        "hanzi": "如果数量多，我们可以让步。",
+        "pinyin": "rú guǒ shù liàng duō, wǒ men kě yǐ ràng bù.",
+        "vi": "Nếu số lượng nhiều, chúng tôi có thể nhượng bộ.",
+        "voiceRole": "formal",
+        "audio": "audio/formal-807e56e19fc3.mp3",
+        "audioSlow": "audio/slow-3b6a4f4b92c1.mp3"
+      },
+      {
+        "id": "lt-bc-t9-2",
+        "speaker": "Yubao",
+        "hanzi": "单价是我们的底线。",
+        "pinyin": "dān jià shì wǒ men de dǐ xiàn.",
+        "vi": "Đơn giá là giới hạn cuối của chúng tôi.",
+        "voiceRole": "male",
+        "audio": "audio/male-c509f7a1e435.mp3",
+        "audioSlow": "audio/slow-950ea5c8f7d4.mp3"
+      },
+      {
+        "id": "lt-bc-t9-3",
+        "speaker": "经理",
+        "hanzi": "双方都要确认条件。",
+        "pinyin": "shuāng fāng dōu yào què rèn tiáo jiàn.",
+        "vi": "Hai bên đều phải xác nhận điều kiện.",
+        "voiceRole": "formal",
+        "audio": "audio/formal-c017e6cd32cc.mp3",
+        "audioSlow": "audio/slow-c8d88ea08cf6.mp3"
+      },
+      {
+        "id": "lt-bc-t9-4",
+        "speaker": "Yubao",
+        "hanzi": "好，我们签字。",
+        "pinyin": "hǎo, wǒ men qiān xié yì.",
+        "vi": "Được, chúng ta ký thỏa thuận.",
+        "voiceRole": "male",
+        "audio": "audio/male-8672f960d7e8.mp3",
+        "audioSlow": "audio/slow-eee3446183a2.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-bc-t9n-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe và chọn nghĩa đúng:",
+        "audioText": "条件",
+        "options": [
+          {
+            "label": "điều kiện",
+            "value": "điều kiện"
+          },
+          {
+            "label": "nhượng bộ",
+            "value": "nhượng bộ"
+          },
+          {
+            "label": "sản phẩm",
+            "value": "sản phẩm"
+          },
+          {
+            "label": "hợp đồng",
+            "value": "hợp đồng"
+          }
+        ],
+        "answer": "điều kiện",
+        "explainVi": "条件 (tiáo jiàn) = điều kiện.",
+        "audio": "audio/teacher-abbd16d013fa.mp3",
+        "audioSlow": "audio/slow-c58dbf4e3471.mp3"
+      },
+      {
+        "id": "ex-bc-t9n-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe và chọn đúng chữ Hán:",
+        "audioText": "让步",
+        "options": [
+          {
+            "label": "让步",
+            "value": "让步"
+          },
+          {
+            "label": "条件",
+            "value": "条件"
+          },
+          {
+            "label": "底线",
+            "value": "底线"
+          },
+          {
+            "label": "协议",
+            "value": "协议"
+          }
+        ],
+        "answer": "让步",
+        "explainVi": "让步 (ràng bù) = nhượng bộ.",
+        "audio": "audio/teacher-8955fd9f2b5c.mp3",
+        "audioSlow": "audio/slow-1c72bca41c4c.mp3"
+      },
+      {
+        "id": "ex-bc-t9n-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu và chạm thẻ theo đúng thứ tự:",
+        "audioText": "如果数量多，我们可以让步",
+        "tiles": [
+          "让步",
+          "可以",
+          "我们",
+          "，",
+          "多",
+          "数量",
+          "如果"
+        ],
+        "answer": "如果数量多，我们可以让步",
+        "explainVi": "Câu đúng: 如果数量多，我们可以让步。",
+        "audio": "audio/teacher-846f92bb0fa4.mp3",
+        "audioSlow": "audio/slow-30a5c5a2fc62.mp3"
+      },
+      {
+        "id": "ex-bc-t9n-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu: 「单价是我们的底线。」",
+        "audioText": "单价是我们的底线。",
+        "options": [
+          {
+            "label": "条件",
+            "value": "条件"
+          },
+          {
+            "label": "让步",
+            "value": "让步"
+          },
+          {
+            "label": "底线",
+            "value": "底线"
+          },
+          {
+            "label": "双方",
+            "value": "双方"
+          }
+        ],
+        "answer": "底线",
+        "explainVi": "Câu đầy đủ: 单价是我们的底线。",
+        "audio": "audio/teacher-89865364d298.mp3",
+        "audioSlow": "audio/slow-950ea5c8f7d4.mp3"
+      },
+      {
+        "id": "ex-bc-t9n-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại và chọn ý nghĩa chính xác:",
+        "audioText": "双方都要确认条件。",
+        "options": [
+          {
+            "label": "Hai bên đều phải xác nhận điều kiện.",
+            "value": "Hai bên đều phải xác nhận điều kiện."
+          },
+          {
+            "label": "Chúng ta đi thăm nhà máy",
+            "value": "Chúng ta đi thăm nhà máy"
+          },
+          {
+            "label": "Xin mời xem hàng mẫu",
+            "value": "Xin mời xem hàng mẫu"
+          }
+        ],
+        "answer": "Hai bên đều phải xác nhận điều kiện.",
+        "explainVi": "双方都要确认条件。 (shuāng fāng dōu yào què rèn tiáo jiàn.)",
+        "audio": "audio/teacher-53eb7e6198ce.mp3",
+        "audioSlow": "audio/slow-c8d88ea08cf6.mp3"
+      },
+      {
+        "id": "ex-bc-t9n-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả: gõ pinyin không dấu theo âm thanh:",
+        "audioText": "条件，让步",
+        "tiles": [
+          "条件",
+          "让步"
+        ],
+        "answer": "tiaojianrangbu",
+        "explainVi": "条件，让步 (tiáo jiàn, ràng bù)",
+        "audio": "audio/teacher-0776b98552b0.mp3",
+        "audioSlow": "audio/slow-e1fa23f4fd30.mp3"
+      }
+    ]
+  },
+  {
+    "id": "bc-t9-viet",
+    "stage": 2,
+    "topicId": 9,
+    "title": "Viết: Đàm phán giá & điều kiện",
+    "type": "viet",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-bc-t9-1",
+      "w-bc-t9-2",
+      "w-bc-t9-3",
+      "w-bc-t9-4",
+      "w-bc-t9-5"
+    ],
+    "writingChars": [
+      {
+        "char": "让",
+        "pinyin": "ràng",
+        "meaningVi": "nhường",
+        "radical": "讠",
+        "radicalNoteVi": "Bộ ngôn (讠) — nhượng bộ bằng lời nói mềm mỏng.",
+        "lookalikes": [
+          {
+            "hanzi": "认",
+            "pinyin": "rèn",
+            "vi": "nhận biết"
+          },
+          {
+            "hanzi": "说",
+            "pinyin": "shuō",
+            "vi": "nói"
+          }
+        ]
+      },
+      {
+        "char": "底",
+        "pinyin": "dǐ",
+        "meaningVi": "đáy, cuối",
+        "radical": "广",
+        "radicalNoteVi": "Bộ nghiễm (广) như mái nhà che phần đáy.",
+        "lookalikes": [
+          {
+            "hanzi": "店",
+            "pinyin": "diàn",
+            "vi": "cửa hàng"
+          },
+          {
+            "hanzi": "府",
+            "pinyin": "fǔ",
+            "vi": "phủ"
+          }
+        ]
+      },
+      {
+        "char": "协",
+        "pinyin": "xié",
+        "meaningVi": "cùng, hiệp",
+        "radical": "十",
+        "radicalNoteVi": "Nhiều người cùng góp sức thành hiệp lực.",
+        "lookalikes": [
+          {
+            "hanzi": "十",
+            "pinyin": "shí",
+            "vi": "mười"
+          },
+          {
+            "hanzi": "办",
+            "pinyin": "bàn",
+            "vi": "làm việc"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bc-t10-giao-tiep",
+    "stage": 2,
+    "topicId": 10,
+    "title": "Thanh toán & hóa đơn",
+    "type": "giao-tiep",
+    "xp": 35,
+    "coinReward": 47,
+    "storyContextVi": "Rời Trương Gia Giới, đoàn tới Vũ Hán — thành phố bên sông lớn. Giá đã chốt, hôm nay Yubao cùng chị Hà bàn cách thanh toán với quản lý: cọc bao nhiêu, phần còn lại khi nào.",
+    "bridgeFromPrevVi": "Đàm phán ở Trương Gia Giới đã chốt: hai bên cùng nhượng bộ và ký thỏa thuận — giờ tới phần tiền.",
+    "bridgeToNextVi": "Tiền rõ ràng rồi, hàng phải lên đường: sang Trường Sa theo dõi vận chuyển và giao hàng nhé!",
+    "recapWordIds": [],
+    "grammarSpotlight": {
+      "title": "Điều kiện thanh toán: 先…，…后…",
+      "formula": "先 + 给 + 定金 · 交货 + 后 + 给 + 尾款",
+      "explainVi": "Thanh toán theo đợt nói bằng cặp 先…后…: đưa tiền cọc trước, giao hàng xong mới trả phần尾款 còn lại.",
+      "vsVietnameseVi": "Giống tiếng Việt: 'Đưa cọc trước, giao hàng xong trả nốt phần còn lại'.",
+      "commonMistakeVi": "Nhầm定金 (cọc giữ đơn) với尾款 (phần cuối) — trả尾款 trước khi交货 là rủi ro cho bên mua.",
+      "examples": [
+        {
+          "hanzi": "我们先给经理定金。",
+          "pinyin": "wǒ men xiān gěi jīng lǐ dìng jīn.",
+          "vi": "Chúng ta đưa quản lý tiền cọc trước.",
+          "audio": "audio/teacher-acbbe0f764cf.mp3"
+        },
+        {
+          "hanzi": "交货后，我们给尾款。",
+          "pinyin": "jiāo huò hòu, wǒ men gěi wěi kuǎn.",
+          "vi": "Sau khi giao hàng, chúng ta trả tiền còn lại.",
+          "audio": "audio/teacher-b3f553042991.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Trong giao dịch ở Trung Quốc,发票 (hóa đơn đỏ) là chứng từ quan trọng nhất để hạch toán — nhận hàng xong nhớ xin đủ发票 và收据.",
+    "newWords": [
+      "w-bc-t10-1",
+      "w-bc-t10-2",
+      "w-bc-t10-3",
+      "w-bc-t10-4",
+      "w-bc-t10-5"
+    ],
+    "patterns": [
+      {
+        "id": "p-bc-t10-1",
+        "frame": "我们先给经理___。",
+        "pinyin": "wǒ men xiān gěi jīng lǐ ___.",
+        "meaningVi": "Chúng ta đưa quản lý ___ trước.",
+        "exampleHanzi": "我们先给经理定金。",
+        "examplePinyin": "wǒ men xiān gěi jīng lǐ dìng jīn.",
+        "exampleVi": "Chúng ta đưa quản lý tiền cọc trước.",
+        "slots": {
+          "promptVi": "Nói khoản đưa trước:",
+          "choices": [
+            {
+              "hanzi": "定金",
+              "pinyin": "dìng jīn",
+              "vi": "tiền cọc"
+            },
+            {
+              "hanzi": "尾款",
+              "pinyin": "wěi kuǎn",
+              "vi": "tiền còn lại"
+            },
+            {
+              "hanzi": "收据",
+              "pinyin": "shōu jù",
+              "vi": "biên lai"
+            }
+          ],
+          "answerHanzi": "定金"
+        },
+        "audio": "audio/teacher-acbbe0f764cf.mp3"
+      },
+      {
+        "id": "p-bc-t10-2",
+        "frame": "交货后，我们给___。",
+        "pinyin": "jiāo huò hòu, wǒ men gěi ___.",
+        "meaningVi": "Sau khi giao hàng, chúng ta trả ___.",
+        "exampleHanzi": "交货后，我们给尾款。",
+        "examplePinyin": "jiāo huò hòu, wǒ men gěi wěi kuǎn.",
+        "exampleVi": "Sau khi giao hàng, chúng ta trả tiền còn lại.",
+        "slots": {
+          "promptVi": "Nói khoản trả sau giao hàng:",
+          "choices": [
+            {
+              "hanzi": "尾款",
+              "pinyin": "wěi kuǎn",
+              "vi": "tiền còn lại"
+            },
+            {
+              "hanzi": "定金",
+              "pinyin": "dìng jīn",
+              "vi": "tiền cọc"
+            },
+            {
+              "hanzi": "折扣",
+              "pinyin": "zhé kòu",
+              "vi": "chiết khấu"
+            }
+          ],
+          "answerHanzi": "尾款"
+        },
+        "audio": "audio/teacher-b3f553042991.mp3"
+      },
+      {
+        "id": "p-bc-t10-3",
+        "frame": "___是多少？",
+        "pinyin": "___ shì duō shao?",
+        "meaningVi": "___ là bao nhiêu?",
+        "exampleHanzi": "折扣是多少？",
+        "examplePinyin": "zhé kòu shì duō shao?",
+        "exampleVi": "Chiết khấu là bao nhiêu?",
+        "slots": {
+          "promptVi": "Hỏi mức chiết khấu:",
+          "choices": [
+            {
+              "hanzi": "折扣",
+              "pinyin": "zhé kòu",
+              "vi": "chiết khấu"
+            },
+            {
+              "hanzi": "发票",
+              "pinyin": "fā piào",
+              "vi": "hóa đơn"
+            },
+            {
+              "hanzi": "收据",
+              "pinyin": "shōu jù",
+              "vi": "biên lai"
+            }
+          ],
+          "answerHanzi": "折扣"
+        },
+        "audio": "audio/teacher-4cf9e3bea650.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "您好，我们说一下收款。",
+        "pinyin": "nín hǎo, wǒ men shuō yí xià shōu kuǎn.",
+        "vi": "Xin chào, chúng ta nói về việc收款 một chút.",
+        "mode": "npc",
+        "audio": "audio/formal-d1b54237ab7e.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "好，我们先给经理定金。",
+        "pinyin": "hǎo, wǒ men xiān gěi jīng lǐ dìng jīn.",
+        "vi": "Được, chúng ta đưa quản lý tiền cọc trước.",
+        "mode": "choice",
+        "goalLabel": "Đề xuất trả cọc trước",
+        "choices": [
+          {
+            "hanzi": "好，我们先给经理定金。",
+            "pinyin": "hǎo, wǒ men xiān gěi jīng lǐ dìng jīn.",
+            "vi": "Được, chúng ta đưa quản lý tiền cọc trước.",
+            "correct": true
+          },
+          {
+            "hanzi": "好，我们先给经理尾款。",
+            "pinyin": "hǎo, wǒ men xiān gěi jīng lǐ wěi kuǎn.",
+            "vi": "Được, chúng ta đưa quản lý tiền còn lại trước.",
+            "correct": false
+          },
+          {
+            "hanzi": "好，我们先去仓库。",
+            "pinyin": "hǎo, wǒ men xiān qù cāng kù.",
+            "vi": "Được, chúng ta đi kho trước.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-6c6c7aaf1399.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "可以。交货后，你们给尾款。",
+        "pinyin": "kě yǐ. jiāo huò hòu, nǐ men gěi wěi kuǎn.",
+        "vi": "Được. Sau khi giao hàng, các bạn trả tiền còn lại.",
+        "mode": "npc",
+        "audio": "audio/formal-fbde6d100f66.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "折扣是多少？",
+        "pinyin": "zhé kòu shì duō shao?",
+        "vi": "Chiết khấu là bao nhiêu?",
+        "mode": "tiles",
+        "goalLabel": "Hỏi chiết khấu",
+        "tilePrompt": [
+          "折扣",
+          "是",
+          "多少"
+        ],
+        "audio": "audio/male-38274655b101.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "有折扣，总价最低。",
+        "pinyin": "yǒu zhé kòu, zǒng jià zuì dī.",
+        "vi": "Có chiết khấu, tổng giá rất thấp.",
+        "mode": "npc",
+        "audio": "audio/formal-912f74575602.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "收款时间到期了吗？",
+        "pinyin": "shōu kuǎn shí jiān dào qī le ma?",
+        "vi": "Thời hạn收款 đã đến chưa?",
+        "mode": "choice",
+        "goalLabel": "Hỏi hạn thanh toán",
+        "choices": [
+          {
+            "hanzi": "收款时间到期了吗？",
+            "pinyin": "shōu kuǎn shí jiān dào qī le ma?",
+            "vi": "Thời hạn收款 đã đến chưa?",
+            "correct": true
+          },
+          {
+            "hanzi": "收款时间是收据吗？",
+            "pinyin": "shōu kuǎn shí jiān shì shōu jù ma?",
+            "vi": "Thời hạn收款 là biên lai à?",
+            "correct": false
+          },
+          {
+            "hanzi": "我们明天去工厂吗？",
+            "pinyin": "wǒ men míng tiān qù gōng chǎng ma?",
+            "vi": "Ngày mai chúng ta đi nhà máy à?",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-46c8e81d95a7.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "没有，明天到期。发票和收据都在这里。",
+        "pinyin": "méi yǒu, míng tiān dào qī. fā piào hé shōu jù dōu zài zhè lǐ.",
+        "vi": "Chưa, ngày mai mới đến hạn. Hóa đơn và biên lai đều ở đây.",
+        "mode": "npc",
+        "audio": "audio/formal-8a2aa1e6e922.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "好，谢谢经理！",
+        "pinyin": "hǎo, xiè xie jīng lǐ!",
+        "vi": "Được, cảm ơn quản lý!",
+        "mode": "shadow",
+        "goalLabel": "Cảm ơn và chốt thanh toán",
+        "audio": "audio/male-28728183ad7b.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-bc-t10g-1",
+        "kind": "meaning-choice",
+        "promptVi": "「我们先给经理定金。」 có nghĩa là gì?",
+        "hanziPrompt": "我们先给经理定金。",
+        "pinyinPrompt": "wǒ men xiān gěi jīng lǐ dìng jīn.",
+        "options": [
+          {
+            "label": "Chúng ta đưa quản lý tiền cọc trước.",
+            "value": "Chúng ta đưa quản lý tiền cọc trước."
+          },
+          {
+            "label": "Chúng ta đi thăm nhà máy",
+            "value": "Chúng ta đi thăm nhà máy"
+          },
+          {
+            "label": "Hàng đã tới kho rồi",
+            "value": "Hàng đã tới kho rồi"
+          },
+          {
+            "label": "Xin cho tôi danh thiếp",
+            "value": "Xin cho tôi danh thiếp"
+          }
+        ],
+        "answer": "Chúng ta đưa quản lý tiền cọc trước."
+      },
+      {
+        "id": "ex-bc-t10g-2",
+        "kind": "meaning-choice",
+        "promptVi": "「交货后，我们给尾款。」 có nghĩa là gì?",
+        "hanziPrompt": "交货后，我们给尾款。",
+        "pinyinPrompt": "jiāo huò hòu, wǒ men gěi wěi kuǎn.",
+        "options": [
+          {
+            "label": "Sau khi giao hàng, chúng ta trả tiền còn lại.",
+            "value": "Sau khi giao hàng, chúng ta trả tiền còn lại."
+          },
+          {
+            "label": "Chúng ta ký hợp đồng ngay",
+            "value": "Chúng ta ký hợp đồng ngay"
+          },
+          {
+            "label": "Mời ngài xem hàng mẫu",
+            "value": "Mời ngài xem hàng mẫu"
+          },
+          {
+            "label": "Ngày mai chúng ta họp",
+            "value": "Ngày mai chúng ta họp"
+          }
+        ],
+        "answer": "Sau khi giao hàng, chúng ta trả tiền còn lại."
+      },
+      {
+        "id": "ex-bc-t10g-3",
+        "kind": "hanzi-choice",
+        "promptVi": "Chọn chữ Hán đúng của từ mới đầu tiên của chủ đề: tiền đặt cọc",
+        "audioText": "定金",
+        "options": [
+          {
+            "label": "定金",
+            "value": "定金"
+          },
+          {
+            "label": "尾款",
+            "value": "尾款"
+          },
+          {
+            "label": "折扣",
+            "value": "折扣"
+          },
+          {
+            "label": "到期",
+            "value": "到期"
+          }
+        ],
+        "answer": "定金",
+        "audio": "audio/teacher-8bcad81dede8.mp3"
+      },
+      {
+        "id": "ex-bc-t10g-4",
+        "kind": "match-pairs",
+        "promptVi": "Ghép 4 cặp từ mới của chủ đề:",
+        "pairs": [
+          {
+            "hanzi": "定金",
+            "pinyin": "dìng jīn",
+            "vi": "tiền đặt cọc"
+          },
+          {
+            "hanzi": "尾款",
+            "pinyin": "wěi kuǎn",
+            "vi": "tiền còn lại (thanh toán cuối)"
+          },
+          {
+            "hanzi": "折扣",
+            "pinyin": "zhé kòu",
+            "vi": "chiết khấu, giảm giá"
+          },
+          {
+            "hanzi": "到期",
+            "pinyin": "dào qī",
+            "vi": "đến hạn"
+          }
+        ],
+        "answer": "matched"
+      },
+      {
+        "id": "ex-bc-t10g-5",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ đúng: 「我们先给经理___。」",
+        "hanziPrompt": "我们先给经理___。",
+        "pinyinPrompt": "wǒ men xiān gěi jīng lǐ ___.",
+        "options": [
+          {
+            "label": "定金",
+            "value": "定金"
+          },
+          {
+            "label": "尾款",
+            "value": "尾款"
+          },
+          {
+            "label": "收据",
+            "value": "收据"
+          }
+        ],
+        "answer": "定金"
+      },
+      {
+        "id": "ex-bc-t10g-6",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép câu: 'Sau khi giao hàng, chúng ta trả tiền còn lại.'",
+        "tiles": [
+          "尾款",
+          "给",
+          "我们",
+          "，",
+          "后",
+          "交货"
+        ],
+        "answer": "交货后，我们给尾款",
+        "pinyinPrompt": "jiāo huò hòu, wǒ men gěi wěi kuǎn."
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "您好，我们说一下收款。",
+        "npcPinyin": "nín hǎo, wǒ men shuō yí xià shōu kuǎn.",
+        "npcVi": "Xin chào, chúng ta nói về việc收款 một chút.",
+        "promptVi": "Đề xuất trả cọc trước:",
+        "options": [
+          {
+            "hanzi": "好，我们先给经理定金。",
+            "pinyin": "hǎo, wǒ men xiān gěi jīng lǐ dìng jīn.",
+            "vi": "Được, chúng ta đưa quản lý tiền cọc trước.",
+            "correct": true
+          },
+          {
+            "hanzi": "好，我们先给经理尾款。",
+            "pinyin": "hǎo, wǒ men xiān gěi jīng lǐ wěi kuǎn.",
+            "vi": "Được, chúng ta đưa quản lý tiền còn lại trước.",
+            "correct": false
+          },
+          {
+            "hanzi": "好，我们先去仓库。",
+            "pinyin": "hǎo, wǒ men xiān qù cāng kù.",
+            "vi": "Được, chúng ta đi kho trước.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "好，我们先给经理定金。",
+        "npcAudio": "audio/female-97ca0faa321d.mp3",
+        "replyAudio": "audio/male-6c6c7aaf1399.mp3"
+      },
+      {
+        "npcHanzi": "可以。交货后，你们给尾款。",
+        "npcPinyin": "kě yǐ. jiāo huò hòu, nǐ men gěi wěi kuǎn.",
+        "npcVi": "Được. Sau khi giao hàng, các bạn trả tiền còn lại.",
+        "promptVi": "Hỏi chiết khấu:",
+        "options": [
+          {
+            "hanzi": "折扣是多少？",
+            "pinyin": "zhé kòu shì duō shao?",
+            "vi": "Chiết khấu là bao nhiêu?",
+            "correct": true
+          },
+          {
+            "hanzi": "我们去工厂。",
+            "pinyin": "wǒ men qù gōng chǎng.",
+            "vi": "Chúng ta đi nhà máy.",
+            "correct": false
+          },
+          {
+            "hanzi": "请给我名片。",
+            "pinyin": "qǐng gěi wǒ míng piàn.",
+            "vi": "Xin cho tôi danh thiếp.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "折扣是多少？",
+        "npcAudio": "audio/female-487ffa69f9c3.mp3",
+        "replyAudio": "audio/male-38274655b101.mp3"
+      },
+      {
+        "npcHanzi": "有折扣，总价最低。",
+        "npcPinyin": "yǒu zhé kòu, zǒng jià zuì dī.",
+        "npcVi": "Có chiết khấu, tổng giá rất thấp.",
+        "promptVi": "Hỏi hạn thanh toán:",
+        "options": [
+          {
+            "hanzi": "收款时间到期了吗？",
+            "pinyin": "shōu kuǎn shí jiān dào qī le ma?",
+            "vi": "Thời hạn收款 đã đến chưa?",
+            "correct": true
+          },
+          {
+            "hanzi": "收款时间是收据吗？",
+            "pinyin": "shōu kuǎn shí jiān shì shōu jù ma?",
+            "vi": "Thời hạn收款 là biên lai à?",
+            "correct": false
+          },
+          {
+            "hanzi": "我们明天去工厂吗？",
+            "pinyin": "wǒ men míng tiān qù gōng chǎng ma?",
+            "vi": "Ngày mai chúng ta đi nhà máy à?",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "收款时间到期了吗？",
+        "npcAudio": "audio/female-7555fa005135.mp3",
+        "replyAudio": "audio/male-46c8e81d95a7.mp3"
+      }
+    ]
+  },
+  {
+    "id": "bc-t10-doc",
+    "stage": 2,
+    "topicId": 10,
+    "title": "Đọc: Ở Vũ Hán bàn thanh toán",
+    "type": "doc",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [],
+    "readingId": "r-bc-t10"
+  },
+  {
+    "id": "bc-t10-nghe",
+    "stage": 2,
+    "topicId": 10,
+    "title": "Nghe: Thanh toán & hóa đơn",
+    "type": "nghe",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-bc-t10-1",
+      "w-bc-t10-2",
+      "w-bc-t10-3",
+      "w-bc-t10-4",
+      "w-bc-t10-5"
+    ],
+    "listeningTracks": [
+      {
+        "id": "lt-bc-t10-1",
+        "speaker": "经理",
+        "hanzi": "我们先给经理定金。",
+        "pinyin": "wǒ men xiān gěi jīng lǐ dìng jīn.",
+        "vi": "Chúng ta đưa quản lý tiền cọc trước.",
+        "voiceRole": "formal",
+        "audio": "audio/formal-5e721149ea64.mp3",
+        "audioSlow": "audio/slow-f0692d10055a.mp3"
+      },
+      {
+        "id": "lt-bc-t10-2",
+        "speaker": "Yubao",
+        "hanzi": "交货后，我们给尾款。",
+        "pinyin": "jiāo huò hòu, wǒ men gěi wěi kuǎn.",
+        "vi": "Sau khi giao hàng, chúng ta trả tiền còn lại.",
+        "voiceRole": "male",
+        "audio": "audio/male-2d5a3164c2c8.mp3",
+        "audioSlow": "audio/slow-2b0f3a16a3d8.mp3"
+      },
+      {
+        "id": "lt-bc-t10-3",
+        "speaker": "经理",
+        "hanzi": "折扣是多少？总价最低。",
+        "pinyin": "zhé kòu shì duō shao? zǒng jià zuì dī.",
+        "vi": "Chiết khấu là bao nhiêu? Tổng giá thấp nhất.",
+        "voiceRole": "formal",
+        "audio": "audio/formal-20851d3598e4.mp3",
+        "audioSlow": "audio/slow-a7dc4b77643a.mp3"
+      },
+      {
+        "id": "lt-bc-t10-4",
+        "speaker": "Yubao",
+        "hanzi": "发票和收据都在这里。",
+        "pinyin": "fā piào hé shōu jù dōu zài zhè lǐ.",
+        "vi": "Hóa đơn và biên lai đều ở đây.",
+        "voiceRole": "male",
+        "audio": "audio/male-1f35a8c8c26e.mp3",
+        "audioSlow": "audio/slow-7d826a56b92c.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-bc-t10n-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe và chọn nghĩa đúng:",
+        "audioText": "定金",
+        "options": [
+          {
+            "label": "tiền đặt cọc",
+            "value": "tiền đặt cọc"
+          },
+          {
+            "label": "tiền còn lại (thanh toán cuối)",
+            "value": "tiền còn lại (thanh toán cuối)"
+          },
+          {
+            "label": "sản phẩm",
+            "value": "sản phẩm"
+          },
+          {
+            "label": "hợp đồng",
+            "value": "hợp đồng"
+          }
+        ],
+        "answer": "tiền đặt cọc",
+        "explainVi": "定金 (dìng jīn) = tiền đặt cọc.",
+        "audio": "audio/teacher-8bcad81dede8.mp3",
+        "audioSlow": "audio/slow-0ebc02b57598.mp3"
+      },
+      {
+        "id": "ex-bc-t10n-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe và chọn đúng chữ Hán:",
+        "audioText": "尾款",
+        "options": [
+          {
+            "label": "尾款",
+            "value": "尾款"
+          },
+          {
+            "label": "定金",
+            "value": "定金"
+          },
+          {
+            "label": "折扣",
+            "value": "折扣"
+          },
+          {
+            "label": "收据",
+            "value": "收据"
+          }
+        ],
+        "answer": "尾款",
+        "explainVi": "尾款 (wěi kuǎn) = tiền còn lại (thanh toán cuối).",
+        "audio": "audio/teacher-59b2f986f1da.mp3",
+        "audioSlow": "audio/slow-24b36a38dcbd.mp3"
+      },
+      {
+        "id": "ex-bc-t10n-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu và chạm thẻ theo đúng thứ tự:",
+        "audioText": "我们先给经理定金",
+        "tiles": [
+          "定金",
+          "经理",
+          "给",
+          "先",
+          "我们"
+        ],
+        "answer": "我们先给经理定金",
+        "explainVi": "Câu đúng: 我们先给经理定金。",
+        "audio": "audio/teacher-368b37a5a7fd.mp3",
+        "audioSlow": "audio/slow-324e91bc3be2.mp3"
+      },
+      {
+        "id": "ex-bc-t10n-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu: 「交货后，我们给___。」",
+        "audioText": "交货后，我们给尾款。",
+        "options": [
+          {
+            "label": "定金",
+            "value": "定金"
+          },
+          {
+            "label": "尾款",
+            "value": "尾款"
+          },
+          {
+            "label": "折扣",
+            "value": "折扣"
+          },
+          {
+            "label": "到期",
+            "value": "到期"
+          }
+        ],
+        "answer": "尾款",
+        "explainVi": "Câu đầy đủ: 交货后，我们给尾款。",
+        "audio": "audio/teacher-b3f553042991.mp3",
+        "audioSlow": "audio/slow-2b0f3a16a3d8.mp3"
+      },
+      {
+        "id": "ex-bc-t10n-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại và chọn ý nghĩa chính xác:",
+        "audioText": "折扣是多少？总价最低。",
+        "options": [
+          {
+            "label": "Chiết khấu là bao nhiêu? Tổng giá thấp nhất.",
+            "value": "Chiết khấu là bao nhiêu? Tổng giá thấp nhất."
+          },
+          {
+            "label": "Chúng ta đi thăm nhà máy",
+            "value": "Chúng ta đi thăm nhà máy"
+          },
+          {
+            "label": "Xin mời xem hàng mẫu",
+            "value": "Xin mời xem hàng mẫu"
+          }
+        ],
+        "answer": "Chiết khấu là bao nhiêu? Tổng giá thấp nhất.",
+        "explainVi": "折扣是多少？总价最低。 (zhé kòu shì duō shao? zǒng jià zuì dī.)",
+        "audio": "audio/teacher-63bcb2646986.mp3",
+        "audioSlow": "audio/slow-a7dc4b77643a.mp3"
+      },
+      {
+        "id": "ex-bc-t10n-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả: gõ pinyin không dấu theo âm thanh:",
+        "audioText": "定金，尾款",
+        "tiles": [
+          "定金",
+          "尾款"
+        ],
+        "answer": "dingjinweikuan",
+        "explainVi": "定金，尾款 (dìng jīn, wěi kuǎn)",
+        "audio": "audio/teacher-fe37d60a6a3a.mp3",
+        "audioSlow": "audio/slow-300695c0192a.mp3"
+      }
+    ]
+  },
+  {
+    "id": "bc-t10-viet",
+    "stage": 2,
+    "topicId": 10,
+    "title": "Viết: Thanh toán & hóa đơn",
+    "type": "viet",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-bc-t10-1",
+      "w-bc-t10-2",
+      "w-bc-t10-3",
+      "w-bc-t10-4",
+      "w-bc-t10-5"
+    ],
+    "writingChars": [
+      {
+        "char": "定",
+        "pinyin": "dìng",
+        "meaningVi": "chốt, định",
+        "radical": "宀",
+        "radicalNoteVi": "Bộ miên (宀) — chốt chắc như mái nhà.",
+        "lookalikes": [
+          {
+            "hanzi": "家",
+            "pinyin": "jiā",
+            "vi": "nhà"
+          },
+          {
+            "hanzi": "安",
+            "pinyin": "ān",
+            "vi": "an toàn"
+          }
+        ]
+      },
+      {
+        "char": "尾",
+        "pinyin": "wěi",
+        "meaningVi": "đuôi, cuối",
+        "radical": "尸",
+        "radicalNoteVi": "Phần cuối cùng của một khoản tiền hay một hàng đợi.",
+        "lookalikes": [
+          {
+            "hanzi": "毛",
+            "pinyin": "máo",
+            "vi": "lông"
+          },
+          {
+            "hanzi": "老",
+            "pinyin": "lǎo",
+            "vi": "già"
+          }
+        ]
+      },
+      {
+        "char": "折",
+        "pinyin": "zhé",
+        "meaningVi": "gập, chiết",
+        "radical": "扌",
+        "radicalNoteVi": "Bộ thủ (扌) — bẻ gập, giảm trừ bằng tay.",
+        "lookalikes": [
+          {
+            "hanzi": "打",
+            "pinyin": "dǎ",
+            "vi": "đánh"
+          },
+          {
+            "hanzi": "找",
+            "pinyin": "zhǎo",
+            "vi": "tìm"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bc-t11-giao-tiep",
+    "stage": 2,
+    "topicId": 11,
+    "title": "Vận chuyển & giao hàng",
+    "type": "giao-tiep",
+    "xp": 35,
+    "coinReward": 47,
+    "storyContextVi": "Đoàn xuôi xuống Trường Sa. Tiền cọc đã đi, giờ cả đoàn nín thở theo dõi lô hàng đầu tiên: Yubao gọi cho quản lý hỏi hàng đã đi chưa, khi nào tới kho.",
+    "bridgeFromPrevVi": "Ở Vũ Hán đã chốt cách thanh toán: cọc trước, giao xong trả nốt — hàng bắt đầu lăn bánh từ đây.",
+    "bridgeToNextVi": "Hàng về tới kho là phải kiểm ngay: sang Tây An học kho bãi và kiểm hàng nhé!",
+    "recapWordIds": [],
+    "grammarSpotlight": {
+      "title": "Theo dõi đơn: 已经发货，明天到货",
+      "formula": "Đã + 发货 · Thời gian + 可以 + 到货",
+      "explainVi": "Báo trạng thái vận chuyển bằng cặp发货/到货: hàng đã đi dùng已经发货， hàng sắp tới nói rõ ngày có thể到货.",
+      "vsVietnameseVi": "Giống tiếng Việt: 'Hàng đã gửi rồi, mai là tới'.",
+      "commonMistakeVi": "Đừng hứa chắc ngày tới khi物流 đang延迟 — nói可以 (có thể) để chừa khả năng chậm.",
+      "examples": [
+        {
+          "hanzi": "产品已经发货了。",
+          "pinyin": "chǎn pǐn yǐ jīng fā huò le.",
+          "vi": "Sản phẩm đã được gửi đi rồi.",
+          "audio": "audio/teacher-86c65d1c405e.mp3"
+        },
+        {
+          "hanzi": "明天可以到货。",
+          "pinyin": "míng tiān kě yǐ dào huò.",
+          "vi": "Ngày mai hàng có thể tới.",
+          "audio": "audio/teacher-55b0ac7baa39.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Mạng lưới chuyển phát nhanh ở Trung Quốc rất nhanh —快递员 giao tới tận kho, và người mua quen kiểm tra物流 trên điện thoại nhiều lần mỗi ngày.",
+    "newWords": [
+      "w-bc-t11-1",
+      "w-bc-t11-2",
+      "w-bc-t11-3",
+      "w-bc-t11-4",
+      "w-bc-t11-5"
+    ],
+    "patterns": [
+      {
+        "id": "p-bc-t11-1",
+        "frame": "产品已经___了。",
+        "pinyin": "chǎn pǐn yǐ jīng ___ le.",
+        "meaningVi": "Sản phẩm đã ___ rồi.",
+        "exampleHanzi": "产品已经发货了。",
+        "examplePinyin": "chǎn pǐn yǐ jīng fā huò le.",
+        "exampleVi": "Sản phẩm đã được gửi đi rồi.",
+        "slots": {
+          "promptVi": "Báo hàng đã đi:",
+          "choices": [
+            {
+              "hanzi": "发货",
+              "pinyin": "fā huò",
+              "vi": "gửi hàng"
+            },
+            {
+              "hanzi": "到货",
+              "pinyin": "dào huò",
+              "vi": "hàng tới"
+            },
+            {
+              "hanzi": "延迟",
+              "pinyin": "yán chí",
+              "vi": "chậm trễ"
+            }
+          ],
+          "answerHanzi": "发货"
+        },
+        "audio": "audio/teacher-86c65d1c405e.mp3"
+      },
+      {
+        "id": "p-bc-t11-2",
+        "frame": "明天可以___。",
+        "pinyin": "míng tiān kě yǐ ___.",
+        "meaningVi": "Ngày mai có thể ___.",
+        "exampleHanzi": "明天可以到货。",
+        "examplePinyin": "míng tiān kě yǐ dào huò.",
+        "exampleVi": "Ngày mai hàng có thể tới.",
+        "slots": {
+          "promptVi": "Nói hàng sắp tới:",
+          "choices": [
+            {
+              "hanzi": "到货",
+              "pinyin": "dào huò",
+              "vi": "hàng tới"
+            },
+            {
+              "hanzi": "发货",
+              "pinyin": "fā huò",
+              "vi": "gửi hàng"
+            },
+            {
+              "hanzi": "物流",
+              "pinyin": "wù liú",
+              "vi": "vận chuyển"
+            }
+          ],
+          "answerHanzi": "到货"
+        },
+        "audio": "audio/teacher-55b0ac7baa39.mp3"
+      },
+      {
+        "id": "p-bc-t11-3",
+        "frame": "___延迟了。",
+        "pinyin": "___ yán chí le.",
+        "meaningVi": "___ bị chậm rồi.",
+        "exampleHanzi": "物流延迟了。",
+        "examplePinyin": "wù liú yán chí le.",
+        "exampleVi": "Vận chuyển bị chậm rồi.",
+        "slots": {
+          "promptVi": "Báo khâu bị chậm:",
+          "choices": [
+            {
+              "hanzi": "物流",
+              "pinyin": "wù liú",
+              "vi": "vận chuyển"
+            },
+            {
+              "hanzi": "产品",
+              "pinyin": "chǎn pǐn",
+              "vi": "sản phẩm"
+            },
+            {
+              "hanzi": "仓库",
+              "pinyin": "cāng kù",
+              "vi": "kho"
+            }
+          ],
+          "answerHanzi": "物流"
+        },
+        "audio": "audio/teacher-ff386efa4738.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "您好，产品已经发货了。",
+        "pinyin": "nín hǎo, chǎn pǐn yǐ jīng fā huò le.",
+        "vi": "Xin chào, sản phẩm đã được gửi đi rồi.",
+        "mode": "npc",
+        "audio": "audio/formal-2023cb1b70a0.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "太好了！明天可以到货吗？",
+        "pinyin": "tài hǎo le! míng tiān kě yǐ dào huò ma?",
+        "vi": "Tốt quá! Ngày mai hàng có thể tới không?",
+        "mode": "choice",
+        "goalLabel": "Hỏi ngày hàng tới",
+        "choices": [
+          {
+            "hanzi": "太好了！明天可以到货吗？",
+            "pinyin": "tài hǎo le! míng tiān kě yǐ dào huò ma?",
+            "vi": "Tốt quá! Ngày mai hàng có thể tới không?",
+            "correct": true
+          },
+          {
+            "hanzi": "太好了！明天可以发货吗？",
+            "pinyin": "tài hǎo le! míng tiān kě yǐ fā huò ma?",
+            "vi": "Tốt quá! Ngày mai có thể gửi hàng không?",
+            "correct": false
+          },
+          {
+            "hanzi": "太好了！快递员在工厂吗？",
+            "pinyin": "tài hǎo le! kuài dì yuán zài gōng chǎng ma?",
+            "vi": "Tốt quá! Nhân viên giao hàng ở nhà máy à?",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-935372137cf0.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "可以，明天到货。",
+        "pinyin": "kě yǐ, míng tiān dào huò.",
+        "vi": "Được, ngày mai hàng tới.",
+        "mode": "npc",
+        "audio": "audio/formal-41ea58c3e46a.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "物流延迟了吗？",
+        "pinyin": "wù liú yán chí le ma?",
+        "vi": "Vận chuyển có bị chậm không?",
+        "mode": "tiles",
+        "goalLabel": "Hỏi chậm trễ",
+        "tilePrompt": [
+          "物流",
+          "延迟",
+          "了吗"
+        ],
+        "audio": "audio/male-c79bed4ddf38.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "没有延迟。快递员在仓库。",
+        "pinyin": "méi yǒu yán chí. kuài dì yuán zài cāng kù.",
+        "vi": "Không chậm. Nhân viên giao hàng đang ở kho.",
+        "mode": "npc",
+        "audio": "audio/formal-7864226541ac.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "运费是多少？",
+        "pinyin": "yùn fèi shì duō shao?",
+        "vi": "Phí vận chuyển là bao nhiêu?",
+        "mode": "choice",
+        "goalLabel": "Hỏi phí vận chuyển",
+        "choices": [
+          {
+            "hanzi": "运费是多少？",
+            "pinyin": "yùn fèi shì duō shao?",
+            "vi": "Phí vận chuyển là bao nhiêu?",
+            "correct": true
+          },
+          {
+            "hanzi": "运费是物流吗？",
+            "pinyin": "yùn fèi shì wù liú ma?",
+            "vi": "Phí vận chuyển là vận chuyển à?",
+            "correct": false
+          },
+          {
+            "hanzi": "运费明天到货吗？",
+            "pinyin": "yùn fèi míng tiān dào huò ma?",
+            "vi": "Phí vận chuyển ngày mai tới à?",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-f8c3b8bac05f.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "运费最低，你们很满意。",
+        "pinyin": "yùn fèi zuì dī, nǐ men hěn mǎn yì.",
+        "vi": "Phí vận chuyển thấp nhất, các bạn sẽ hài lòng.",
+        "mode": "npc",
+        "audio": "audio/formal-1282c384751c.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "好，谢谢经理！我们明天在仓库见。",
+        "pinyin": "hǎo, xiè xie jīng lǐ! wǒ men míng tiān zài cāng kù jiàn.",
+        "vi": "Được, cảm ơn quản lý! Ngày mai chúng ta gặp ở kho.",
+        "mode": "shadow",
+        "goalLabel": "Hẹn gặp ở kho",
+        "audio": "audio/male-27d6f4f45cb5.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-bc-t11g-1",
+        "kind": "meaning-choice",
+        "promptVi": "「产品已经发货了。」 có nghĩa là gì?",
+        "hanziPrompt": "产品已经发货了。",
+        "pinyinPrompt": "chǎn pǐn yǐ jīng fā huò le.",
+        "options": [
+          {
+            "label": "Sản phẩm đã được gửi đi rồi.",
+            "value": "Sản phẩm đã được gửi đi rồi."
+          },
+          {
+            "label": "Chúng ta đi thăm nhà máy",
+            "value": "Chúng ta đi thăm nhà máy"
+          },
+          {
+            "label": "Hàng đã tới kho rồi",
+            "value": "Hàng đã tới kho rồi"
+          },
+          {
+            "label": "Xin cho tôi danh thiếp",
+            "value": "Xin cho tôi danh thiếp"
+          }
+        ],
+        "answer": "Sản phẩm đã được gửi đi rồi."
+      },
+      {
+        "id": "ex-bc-t11g-2",
+        "kind": "meaning-choice",
+        "promptVi": "「明天可以到货。」 có nghĩa là gì?",
+        "hanziPrompt": "明天可以到货。",
+        "pinyinPrompt": "míng tiān kě yǐ dào huò.",
+        "options": [
+          {
+            "label": "Ngày mai hàng có thể tới.",
+            "value": "Ngày mai hàng có thể tới."
+          },
+          {
+            "label": "Chúng ta ký hợp đồng ngay",
+            "value": "Chúng ta ký hợp đồng ngay"
+          },
+          {
+            "label": "Mời ngài xem hàng mẫu",
+            "value": "Mời ngài xem hàng mẫu"
+          },
+          {
+            "label": "Ngày mai chúng ta họp",
+            "value": "Ngày mai chúng ta họp"
+          }
+        ],
+        "answer": "Ngày mai hàng có thể tới."
+      },
+      {
+        "id": "ex-bc-t11g-3",
+        "kind": "hanzi-choice",
+        "promptVi": "Chọn chữ Hán đúng của từ mới đầu tiên của chủ đề: logistics, vận chuyển hàng hóa",
+        "audioText": "物流",
+        "options": [
+          {
+            "label": "物流",
+            "value": "物流"
+          },
+          {
+            "label": "发货",
+            "value": "发货"
+          },
+          {
+            "label": "到货",
+            "value": "到货"
+          },
+          {
+            "label": "延迟",
+            "value": "延迟"
+          }
+        ],
+        "answer": "物流",
+        "audio": "audio/teacher-c92d1d52fa0d.mp3"
+      },
+      {
+        "id": "ex-bc-t11g-4",
+        "kind": "match-pairs",
+        "promptVi": "Ghép 4 cặp từ mới của chủ đề:",
+        "pairs": [
+          {
+            "hanzi": "物流",
+            "pinyin": "wù liú",
+            "vi": "logistics, vận chuyển hàng hóa"
+          },
+          {
+            "hanzi": "发货",
+            "pinyin": "fā huò",
+            "vi": "gửi hàng, xuất hàng đi"
+          },
+          {
+            "hanzi": "到货",
+            "pinyin": "dào huò",
+            "vi": "hàng tới nơi"
+          },
+          {
+            "hanzi": "延迟",
+            "pinyin": "yán chí",
+            "vi": "trì hoãn, chậm trễ"
+          }
+        ],
+        "answer": "matched"
+      },
+      {
+        "id": "ex-bc-t11g-5",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ đúng: 「产品已经___了。」",
+        "hanziPrompt": "产品已经___了。",
+        "pinyinPrompt": "chǎn pǐn yǐ jīng ___ le.",
+        "options": [
+          {
+            "label": "发货",
+            "value": "发货"
+          },
+          {
+            "label": "到货",
+            "value": "到货"
+          },
+          {
+            "label": "延迟",
+            "value": "延迟"
+          }
+        ],
+        "answer": "发货"
+      },
+      {
+        "id": "ex-bc-t11g-6",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép câu: 'Ngày mai hàng có thể tới.'",
+        "tiles": [
+          "到货",
+          "可以",
+          "明天"
+        ],
+        "answer": "明天可以到货",
+        "pinyinPrompt": "míng tiān kě yǐ dào huò."
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "您好，产品已经发货了。",
+        "npcPinyin": "nín hǎo, chǎn pǐn yǐ jīng fā huò le.",
+        "npcVi": "Xin chào, sản phẩm đã được gửi đi rồi.",
+        "promptVi": "Hỏi ngày hàng tới:",
+        "options": [
+          {
+            "hanzi": "太好了！明天可以到货吗？",
+            "pinyin": "tài hǎo le! míng tiān kě yǐ dào huò ma?",
+            "vi": "Tốt quá! Ngày mai hàng có thể tới không?",
+            "correct": true
+          },
+          {
+            "hanzi": "太好了！明天可以发货吗？",
+            "pinyin": "tài hǎo le! míng tiān kě yǐ fā huò ma?",
+            "vi": "Tốt quá! Ngày mai có thể gửi hàng không?",
+            "correct": false
+          },
+          {
+            "hanzi": "太好了！快递员在工厂吗？",
+            "pinyin": "tài hǎo le! kuài dì yuán zài gōng chǎng ma?",
+            "vi": "Tốt quá! Nhân viên giao hàng ở nhà máy à?",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "太好了！明天可以到货吗？",
+        "npcAudio": "audio/female-71dfe839e7b4.mp3",
+        "replyAudio": "audio/male-935372137cf0.mp3"
+      },
+      {
+        "npcHanzi": "可以，明天到货。",
+        "npcPinyin": "kě yǐ, míng tiān dào huò.",
+        "npcVi": "Được, ngày mai hàng tới.",
+        "promptVi": "Hỏi chậm trễ:",
+        "options": [
+          {
+            "hanzi": "物流延迟了吗？",
+            "pinyin": "wù liú yán chí le ma?",
+            "vi": "Vận chuyển có bị chậm không?",
+            "correct": true
+          },
+          {
+            "hanzi": "我们去工厂。",
+            "pinyin": "wǒ men qù gōng chǎng.",
+            "vi": "Chúng ta đi nhà máy.",
+            "correct": false
+          },
+          {
+            "hanzi": "请给我名片。",
+            "pinyin": "qǐng gěi wǒ míng piàn.",
+            "vi": "Xin cho tôi danh thiếp.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "物流延迟了吗？",
+        "npcAudio": "audio/female-ead54d270990.mp3",
+        "replyAudio": "audio/male-c79bed4ddf38.mp3"
+      },
+      {
+        "npcHanzi": "没有延迟。快递员在仓库。",
+        "npcPinyin": "méi yǒu yán chí. kuài dì yuán zài cāng kù.",
+        "npcVi": "Không chậm. Nhân viên giao hàng đang ở kho.",
+        "promptVi": "Hỏi phí vận chuyển:",
+        "options": [
+          {
+            "hanzi": "运费是多少？",
+            "pinyin": "yùn fèi shì duō shao?",
+            "vi": "Phí vận chuyển là bao nhiêu?",
+            "correct": true
+          },
+          {
+            "hanzi": "运费是物流吗？",
+            "pinyin": "yùn fèi shì wù liú ma?",
+            "vi": "Phí vận chuyển là vận chuyển à?",
+            "correct": false
+          },
+          {
+            "hanzi": "运费明天到货吗？",
+            "pinyin": "yùn fèi míng tiān dào huò ma?",
+            "vi": "Phí vận chuyển ngày mai tới à?",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "运费是多少？",
+        "npcAudio": "audio/female-9e3cf9199ab4.mp3",
+        "replyAudio": "audio/male-f8c3b8bac05f.mp3"
+      }
+    ]
+  },
+  {
+    "id": "bc-t11-doc",
+    "stage": 2,
+    "topicId": 11,
+    "title": "Đọc: Ở Trường Sa chờ hàng tới",
+    "type": "doc",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [],
+    "readingId": "r-bc-t11"
+  },
+  {
+    "id": "bc-t11-nghe",
+    "stage": 2,
+    "topicId": 11,
+    "title": "Nghe: Vận chuyển & giao hàng",
+    "type": "nghe",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-bc-t11-1",
+      "w-bc-t11-2",
+      "w-bc-t11-3",
+      "w-bc-t11-4",
+      "w-bc-t11-5"
+    ],
+    "listeningTracks": [
+      {
+        "id": "lt-bc-t11-1",
+        "speaker": "经理",
+        "hanzi": "产品已经发货了。",
+        "pinyin": "chǎn pǐn yǐ jīng fā huò le.",
+        "vi": "Sản phẩm đã được gửi đi rồi.",
+        "voiceRole": "formal",
+        "audio": "audio/formal-f245776fd7ce.mp3",
+        "audioSlow": "audio/slow-715414c7eb03.mp3"
+      },
+      {
+        "id": "lt-bc-t11-2",
+        "speaker": "Yubao",
+        "hanzi": "明天可以到货。",
+        "pinyin": "míng tiān kě yǐ dào huò.",
+        "vi": "Ngày mai hàng có thể tới.",
+        "voiceRole": "male",
+        "audio": "audio/male-a4741a3fd49e.mp3",
+        "audioSlow": "audio/slow-4e7ba7514ffe.mp3"
+      },
+      {
+        "id": "lt-bc-t11-3",
+        "speaker": "经理",
+        "hanzi": "物流没有延迟。",
+        "pinyin": "wù liú méi yǒu yán chí.",
+        "vi": "Vận chuyển không bị chậm.",
+        "voiceRole": "formal",
+        "audio": "audio/formal-71b69894a6d4.mp3",
+        "audioSlow": "audio/slow-c157028bf771.mp3"
+      },
+      {
+        "id": "lt-bc-t11-4",
+        "speaker": "Yubao",
+        "hanzi": "快递员在仓库。",
+        "pinyin": "kuài dì yuán zài cāng kù.",
+        "vi": "Nhân viên giao hàng đang ở kho.",
+        "voiceRole": "male",
+        "audio": "audio/male-daf404ceb105.mp3",
+        "audioSlow": "audio/slow-5a94653c7a08.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-bc-t11n-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe và chọn nghĩa đúng:",
+        "audioText": "物流",
+        "options": [
+          {
+            "label": "logistics, vận chuyển hàng hóa",
+            "value": "logistics, vận chuyển hàng hóa"
+          },
+          {
+            "label": "gửi hàng, xuất hàng đi",
+            "value": "gửi hàng, xuất hàng đi"
+          },
+          {
+            "label": "sản phẩm",
+            "value": "sản phẩm"
+          },
+          {
+            "label": "hợp đồng",
+            "value": "hợp đồng"
+          }
+        ],
+        "answer": "logistics, vận chuyển hàng hóa",
+        "explainVi": "物流 (wù liú) = logistics, vận chuyển hàng hóa.",
+        "audio": "audio/teacher-c92d1d52fa0d.mp3",
+        "audioSlow": "audio/slow-ea455cd0b672.mp3"
+      },
+      {
+        "id": "ex-bc-t11n-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe và chọn đúng chữ Hán:",
+        "audioText": "发货",
+        "options": [
+          {
+            "label": "发货",
+            "value": "发货"
+          },
+          {
+            "label": "物流",
+            "value": "物流"
+          },
+          {
+            "label": "到货",
+            "value": "到货"
+          },
+          {
+            "label": "快递员",
+            "value": "快递员"
+          }
+        ],
+        "answer": "发货",
+        "explainVi": "发货 (fā huò) = gửi hàng, xuất hàng đi.",
+        "audio": "audio/teacher-2ab2bcdd9781.mp3",
+        "audioSlow": "audio/slow-b5ac7d2aa306.mp3"
+      },
+      {
+        "id": "ex-bc-t11n-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu và chạm thẻ theo đúng thứ tự:",
+        "audioText": "产品已经发货了",
+        "tiles": [
+          "了",
+          "发货",
+          "已经",
+          "产品"
+        ],
+        "answer": "产品已经发货了",
+        "explainVi": "Câu đúng: 产品已经发货了。",
+        "audio": "audio/teacher-4e5c68cb4343.mp3",
+        "audioSlow": "audio/slow-107e4e97e9b6.mp3"
+      },
+      {
+        "id": "ex-bc-t11n-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu: 「明天可以到货。」",
+        "audioText": "明天可以到货。",
+        "options": [
+          {
+            "label": "物流",
+            "value": "物流"
+          },
+          {
+            "label": "发货",
+            "value": "发货"
+          },
+          {
+            "label": "到货",
+            "value": "到货"
+          },
+          {
+            "label": "延迟",
+            "value": "延迟"
+          }
+        ],
+        "answer": "到货",
+        "explainVi": "Câu đầy đủ: 明天可以到货。",
+        "audio": "audio/teacher-55b0ac7baa39.mp3",
+        "audioSlow": "audio/slow-4e7ba7514ffe.mp3"
+      },
+      {
+        "id": "ex-bc-t11n-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại và chọn ý nghĩa chính xác:",
+        "audioText": "物流没有延迟。",
+        "options": [
+          {
+            "label": "Vận chuyển không bị chậm.",
+            "value": "Vận chuyển không bị chậm."
+          },
+          {
+            "label": "Chúng ta đi thăm nhà máy",
+            "value": "Chúng ta đi thăm nhà máy"
+          },
+          {
+            "label": "Xin mời xem hàng mẫu",
+            "value": "Xin mời xem hàng mẫu"
+          }
+        ],
+        "answer": "Vận chuyển không bị chậm.",
+        "explainVi": "物流没有延迟。 (wù liú méi yǒu yán chí.)",
+        "audio": "audio/teacher-8d7cb0322354.mp3",
+        "audioSlow": "audio/slow-c157028bf771.mp3"
+      },
+      {
+        "id": "ex-bc-t11n-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả: gõ pinyin không dấu theo âm thanh:",
+        "audioText": "物流，发货",
+        "tiles": [
+          "物流",
+          "发货"
+        ],
+        "answer": "wuliufahuo",
+        "explainVi": "物流，发货 (wù liú, fā huò)",
+        "audio": "audio/teacher-8777c3cdd7ed.mp3",
+        "audioSlow": "audio/slow-39fe2da3400a.mp3"
+      }
+    ]
+  },
+  {
+    "id": "bc-t11-viet",
+    "stage": 2,
+    "topicId": 11,
+    "title": "Viết: Vận chuyển & giao hàng",
+    "type": "viet",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-bc-t11-1",
+      "w-bc-t11-2",
+      "w-bc-t11-3",
+      "w-bc-t11-4",
+      "w-bc-t11-5"
+    ],
+    "writingChars": [
+      {
+        "char": "发",
+        "pinyin": "fā",
+        "meaningVi": "gửi đi",
+        "radical": "又",
+        "radicalNoteVi": "Chữ发 trong发货 là gửi hàng đi khỏi kho.",
+        "lookalikes": [
+          {
+            "hanzi": "友",
+            "pinyin": "yǒu",
+            "vi": "bạn"
+          },
+          {
+            "hanzi": "又",
+            "pinyin": "yòu",
+            "vi": "lại"
+          }
+        ]
+      },
+      {
+        "char": "到",
+        "pinyin": "dào",
+        "meaningVi": "tới nơi",
+        "radical": "刂",
+        "radicalNoteVi": "Tới (至) đích có bộ đao (刂) bên phải.",
+        "lookalikes": [
+          {
+            "hanzi": "别",
+            "pinyin": "bié",
+            "vi": "đừng"
+          },
+          {
+            "hanzi": "到",
+            "pinyin": "dào",
+            "vi": "tới"
+          }
+        ]
+      },
+      {
+        "char": "迟",
+        "pinyin": "chí",
+        "meaningVi": "trễ, chậm",
+        "radical": "辶",
+        "radicalNoteVi": "Bộ xước (辶) đi chậm nên tới trễ.",
+        "lookalikes": [
+          {
+            "hanzi": "还",
+            "pinyin": "hái",
+            "vi": "còn"
+          },
+          {
+            "hanzi": "这",
+            "pinyin": "zhè",
+            "vi": "đây"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bc-t12-giao-tiep",
+    "stage": 2,
+    "topicId": 12,
+    "title": "Kho bãi & kiểm hàng",
+    "type": "giao-tiep",
+    "xp": 35,
+    "coinReward": 47,
+    "storyContextVi": "Lô hàng đầu tiên về tới kho ở Tây An — cố đô nghìn năm. Yubao cùng công nhân mở kho, cầm清单 kiểm từng kiện: kiện nào đạt, kiện nào phải trả lại nhà máy.",
+    "bridgeFromPrevVi": "Ở Trường Sa, hàng đã发货 và hẹn mai tới kho — hôm nay hàng nằm ngay trước mắt để kiểm.",
+    "bridgeToNextVi": "Kiểm hàng xong, chặng sau đoàn sẽ xử lý chất lượng và khiếu nại, rồi tiến tới ký hợp đồng chính thức.",
+    "recapWordIds": [],
+    "grammarSpotlight": {
+      "title": "Báo cáo kiểm: 都合格，不合格的退回",
+      "formula": "Sản phẩm + 都 + 合格 · 不 + 合格 + 的 + 退回",
+      "explainVi": "Báo kết quả kiểm hàng bằng hai vế đối lập: đạt chuẩn nói都合格， phần không đạt tách riêng — 不合格的退回.",
+      "vsVietnameseVi": "Giống tiếng Việt: 'Đều đạt chuẩn cả, phần không đạt thì trả lại'.",
+      "commonMistakeVi": "Đừng trộn hàng不合格 vào kho — phải tách ra và退回 ngay, ghi rõ trên清单.",
+      "examples": [
+        {
+          "hanzi": "产品都合格。",
+          "pinyin": "chǎn pǐn dōu hé gé.",
+          "vi": "Sản phẩm đều đạt chuẩn.",
+          "audio": "audio/teacher-c1259f52cb40.mp3"
+        },
+        {
+          "hanzi": "不合格的产品退回。",
+          "pinyin": "bù hé gé de chǎn pǐn tuì huí.",
+          "vi": "Sản phẩm không đạt chuẩn thì trả lại.",
+          "audio": "audio/teacher-a4363552670d.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Ở các kho hàng Trung Quốc, kiểm hàng theo清单 là việc làm đầu ca: đối chiếu số lượng tồn kho trước, kiểm chất lượng sau, sai lệch ghi ngay vào danh sách.",
+    "newWords": [
+      "w-bc-t12-1",
+      "w-bc-t12-2",
+      "w-bc-t12-3",
+      "w-bc-t12-4",
+      "w-bc-t12-5"
+    ],
+    "patterns": [
+      {
+        "id": "p-bc-t12-1",
+        "frame": "我们先看___。",
+        "pinyin": "wǒ men xiān kàn ___.",
+        "meaningVi": "Chúng ta xem ___ trước.",
+        "exampleHanzi": "我们先看清单。",
+        "examplePinyin": "wǒ men xiān kàn qīng dān.",
+        "exampleVi": "Chúng ta xem danh sách trước.",
+        "slots": {
+          "promptVi": "Nói việc xem đầu tiên ở kho:",
+          "choices": [
+            {
+              "hanzi": "清单",
+              "pinyin": "qīng dān",
+              "vi": "danh sách"
+            },
+            {
+              "hanzi": "库存",
+              "pinyin": "kù cún",
+              "vi": "hàng tồn kho"
+            },
+            {
+              "hanzi": "产品",
+              "pinyin": "chǎn pǐn",
+              "vi": "sản phẩm"
+            }
+          ],
+          "answerHanzi": "清单"
+        },
+        "audio": "audio/teacher-04be82e2cd75.mp3"
+      },
+      {
+        "id": "p-bc-t12-2",
+        "frame": "工人___产品。",
+        "pinyin": "gōng rén ___ chǎn pǐn.",
+        "meaningVi": "Công nhân ___ sản phẩm.",
+        "exampleHanzi": "工人检验产品。",
+        "examplePinyin": "gōng rén jiǎn yàn chǎn pǐn.",
+        "exampleVi": "Công nhân kiểm tra sản phẩm.",
+        "slots": {
+          "promptVi": "Nói việc công nhân làm:",
+          "choices": [
+            {
+              "hanzi": "检验",
+              "pinyin": "jiǎn yàn",
+              "vi": "kiểm tra"
+            },
+            {
+              "hanzi": "退回",
+              "pinyin": "tuì huí",
+              "vi": "trả lại"
+            },
+            {
+              "hanzi": "发货",
+              "pinyin": "fā huò",
+              "vi": "gửi hàng"
+            }
+          ],
+          "answerHanzi": "检验"
+        },
+        "audio": "audio/teacher-9d17833ef98b.mp3"
+      },
+      {
+        "id": "p-bc-t12-3",
+        "frame": "不合格的产品___。",
+        "pinyin": "bù hé gé de chǎn pǐn ___.",
+        "meaningVi": "Sản phẩm không đạt chuẩn thì ___.",
+        "exampleHanzi": "不合格的产品退回。",
+        "examplePinyin": "bù hé gé de chǎn pǐn tuì huí.",
+        "exampleVi": "Sản phẩm không đạt chuẩn thì trả lại.",
+        "slots": {
+          "promptVi": "Nói cách xử lý hàng lỗi:",
+          "choices": [
+            {
+              "hanzi": "退回",
+              "pinyin": "tuì huí",
+              "vi": "trả lại"
+            },
+            {
+              "hanzi": "合格",
+              "pinyin": "hé gé",
+              "vi": "đạt chuẩn"
+            },
+            {
+              "hanzi": "库存",
+              "pinyin": "kù cún",
+              "vi": "hàng tồn kho"
+            }
+          ],
+          "answerHanzi": "退回"
+        },
+        "audio": "audio/teacher-a4363552670d.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "您好，产品到货了。我们先看清单。",
+        "pinyin": "nín hǎo, chǎn pǐn dào huò le. wǒ men xiān kàn qīng dān.",
+        "vi": "Xin chào, sản phẩm đã tới. Chúng ta xem danh sách trước.",
+        "mode": "npc",
+        "audio": "audio/formal-62a6cedc95d3.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "好，仓库里还有库存吗？",
+        "pinyin": "hǎo, cāng kù lǐ hái yǒu kù cún ma?",
+        "vi": "Được, trong kho còn hàng tồn không?",
+        "mode": "choice",
+        "goalLabel": "Hỏi hàng tồn kho",
+        "choices": [
+          {
+            "hanzi": "好，仓库里还有库存吗？",
+            "pinyin": "hǎo, cāng kù lǐ hái yǒu kù cún ma?",
+            "vi": "Được, trong kho còn hàng tồn không?",
+            "correct": true
+          },
+          {
+            "hanzi": "好，仓库里还有清单吗？",
+            "pinyin": "hǎo, cāng kù lǐ hái yǒu qīng dān ma?",
+            "vi": "Được, trong kho còn danh sách không?",
+            "correct": false
+          },
+          {
+            "hanzi": "好，我们去公司吗？",
+            "pinyin": "hǎo, wǒ men qù gōng sī ma?",
+            "vi": "Được, chúng ta đi công ty à?",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-3d8657449f87.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "有，库存很多。工人检验产品。",
+        "pinyin": "yǒu, kù cún hěn duō. gōng rén jiǎn yàn chǎn pǐn.",
+        "vi": "Có, hàng tồn rất nhiều. Công nhân đang kiểm tra sản phẩm.",
+        "mode": "npc",
+        "audio": "audio/formal-e7e46609d423.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "产品都合格吗？",
+        "pinyin": "chǎn pǐn dōu hé gé ma?",
+        "vi": "Sản phẩm đều đạt chuẩn không?",
+        "mode": "tiles",
+        "goalLabel": "Hỏi kết quả kiểm",
+        "tilePrompt": [
+          "产品",
+          "都",
+          "合格",
+          "吗"
+        ],
+        "audio": "audio/male-79c4df95c590.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "都合格。只有一个不合格。",
+        "pinyin": "dōu hé gé. zhǐ yǒu yí gè bù hé gé.",
+        "vi": "Đều đạt chuẩn. Chỉ có một cái không đạt.",
+        "mode": "npc",
+        "audio": "audio/formal-ab4502cf002e.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "不合格的产品退回，好吗？",
+        "pinyin": "bù hé gé de chǎn pǐn tuì huí, hǎo ma?",
+        "vi": "Sản phẩm không đạt chuẩn thì trả lại, được không?",
+        "mode": "choice",
+        "goalLabel": "Đề xuất trả hàng lỗi",
+        "choices": [
+          {
+            "hanzi": "不合格的产品退回，好吗？",
+            "pinyin": "bù hé gé de chǎn pǐn tuì huí, hǎo ma?",
+            "vi": "Sản phẩm không đạt chuẩn thì trả lại, được không?",
+            "correct": true
+          },
+          {
+            "hanzi": "不合格的产品发货，好吗？",
+            "pinyin": "bù hé gé de chǎn pǐn fā huò, hǎo ma?",
+            "vi": "Sản phẩm không đạt chuẩn thì gửi đi, được không?",
+            "correct": false
+          },
+          {
+            "hanzi": "清单的产品合格，好吗？",
+            "pinyin": "qīng dān de chǎn pǐn hé gé, hǎo ma?",
+            "vi": "Sản phẩm của danh sách đạt chuẩn, được không?",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-520a85e05ba7.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "好，不合格的退回。清单在这里。",
+        "pinyin": "hǎo, bù hé gé de tuì huí. qīng dān zài zhè lǐ.",
+        "vi": "Được, phần không đạt thì trả lại. Danh sách ở đây.",
+        "mode": "npc",
+        "audio": "audio/formal-e6cc5337cc3d.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "谢谢经理！产品都很好，我们很满意。",
+        "pinyin": "xiè xie jīng lǐ! chǎn pǐn dōu hěn hǎo, wǒ men hěn mǎn yì.",
+        "vi": "Cảm ơn quản lý! Sản phẩm đều rất tốt, chúng tôi rất hài lòng.",
+        "mode": "shadow",
+        "goalLabel": "Chốt buổi kiểm hàng",
+        "audio": "audio/male-a46e007ea031.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-bc-t12g-1",
+        "kind": "meaning-choice",
+        "promptVi": "「我们先看清单。」 có nghĩa là gì?",
+        "hanziPrompt": "我们先看清单。",
+        "pinyinPrompt": "wǒ men xiān kàn qīng dān.",
+        "options": [
+          {
+            "label": "Chúng ta xem danh sách trước.",
+            "value": "Chúng ta xem danh sách trước."
+          },
+          {
+            "label": "Chúng ta đi thăm nhà máy",
+            "value": "Chúng ta đi thăm nhà máy"
+          },
+          {
+            "label": "Hàng đã tới kho rồi",
+            "value": "Hàng đã tới kho rồi"
+          },
+          {
+            "label": "Xin cho tôi danh thiếp",
+            "value": "Xin cho tôi danh thiếp"
+          }
+        ],
+        "answer": "Chúng ta xem danh sách trước."
+      },
+      {
+        "id": "ex-bc-t12g-2",
+        "kind": "meaning-choice",
+        "promptVi": "「工人检验产品。」 có nghĩa là gì?",
+        "hanziPrompt": "工人检验产品。",
+        "pinyinPrompt": "gōng rén jiǎn yàn chǎn pǐn.",
+        "options": [
+          {
+            "label": "Công nhân kiểm tra sản phẩm.",
+            "value": "Công nhân kiểm tra sản phẩm."
+          },
+          {
+            "label": "Chúng ta ký hợp đồng ngay",
+            "value": "Chúng ta ký hợp đồng ngay"
+          },
+          {
+            "label": "Mời ngài xem hàng mẫu",
+            "value": "Mời ngài xem hàng mẫu"
+          },
+          {
+            "label": "Ngày mai chúng ta họp",
+            "value": "Ngày mai chúng ta họp"
+          }
+        ],
+        "answer": "Công nhân kiểm tra sản phẩm."
+      },
+      {
+        "id": "ex-bc-t12g-3",
+        "kind": "hanzi-choice",
+        "promptVi": "Chọn chữ Hán đúng của từ mới đầu tiên của chủ đề: hàng tồn kho",
+        "audioText": "库存",
+        "options": [
+          {
+            "label": "库存",
+            "value": "库存"
+          },
+          {
+            "label": "检验",
+            "value": "检验"
+          },
+          {
+            "label": "合格",
+            "value": "合格"
+          },
+          {
+            "label": "清单",
+            "value": "清单"
+          }
+        ],
+        "answer": "库存",
+        "audio": "audio/teacher-052c1e7d4d11.mp3"
+      },
+      {
+        "id": "ex-bc-t12g-4",
+        "kind": "match-pairs",
+        "promptVi": "Ghép 4 cặp từ mới của chủ đề:",
+        "pairs": [
+          {
+            "hanzi": "库存",
+            "pinyin": "kù cún",
+            "vi": "hàng tồn kho"
+          },
+          {
+            "hanzi": "检验",
+            "pinyin": "jiǎn yàn",
+            "vi": "kiểm tra, kiểm nghiệm"
+          },
+          {
+            "hanzi": "合格",
+            "pinyin": "hé gé",
+            "vi": "đạt chuẩn, hợp lệ"
+          },
+          {
+            "hanzi": "清单",
+            "pinyin": "qīng dān",
+            "vi": "danh sách kiểm kê"
+          }
+        ],
+        "answer": "matched"
+      },
+      {
+        "id": "ex-bc-t12g-5",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ đúng: 「我们先看___。」",
+        "hanziPrompt": "我们先看___。",
+        "pinyinPrompt": "wǒ men xiān kàn ___.",
+        "options": [
+          {
+            "label": "清单",
+            "value": "清单"
+          },
+          {
+            "label": "库存",
+            "value": "库存"
+          },
+          {
+            "label": "产品",
+            "value": "产品"
+          }
+        ],
+        "answer": "清单"
+      },
+      {
+        "id": "ex-bc-t12g-6",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép câu: 'Công nhân kiểm tra sản phẩm.'",
+        "tiles": [
+          "产品",
+          "检验",
+          "工人"
+        ],
+        "answer": "工人检验产品",
+        "pinyinPrompt": "gōng rén jiǎn yàn chǎn pǐn."
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "您好，产品到货了。我们先看清单。",
+        "npcPinyin": "nín hǎo, chǎn pǐn dào huò le. wǒ men xiān kàn qīng dān.",
+        "npcVi": "Xin chào, sản phẩm đã tới. Chúng ta xem danh sách trước.",
+        "promptVi": "Hỏi hàng tồn kho:",
+        "options": [
+          {
+            "hanzi": "好，仓库里还有库存吗？",
+            "pinyin": "hǎo, cāng kù lǐ hái yǒu kù cún ma?",
+            "vi": "Được, trong kho còn hàng tồn không?",
+            "correct": true
+          },
+          {
+            "hanzi": "好，仓库里还有清单吗？",
+            "pinyin": "hǎo, cāng kù lǐ hái yǒu qīng dān ma?",
+            "vi": "Được, trong kho còn danh sách không?",
+            "correct": false
+          },
+          {
+            "hanzi": "好，我们去公司吗？",
+            "pinyin": "hǎo, wǒ men qù gōng sī ma?",
+            "vi": "Được, chúng ta đi công ty à?",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "好，仓库里还有库存吗？",
+        "npcAudio": "audio/female-5b9a3fdffce7.mp3",
+        "replyAudio": "audio/male-3d8657449f87.mp3"
+      },
+      {
+        "npcHanzi": "有，库存很多。工人检验产品。",
+        "npcPinyin": "yǒu, kù cún hěn duō. gōng rén jiǎn yàn chǎn pǐn.",
+        "npcVi": "Có, hàng tồn rất nhiều. Công nhân đang kiểm tra sản phẩm.",
+        "promptVi": "Hỏi kết quả kiểm:",
+        "options": [
+          {
+            "hanzi": "产品都合格吗？",
+            "pinyin": "chǎn pǐn dōu hé gé ma?",
+            "vi": "Sản phẩm đều đạt chuẩn không?",
+            "correct": true
+          },
+          {
+            "hanzi": "我们去工厂。",
+            "pinyin": "wǒ men qù gōng chǎng.",
+            "vi": "Chúng ta đi nhà máy.",
+            "correct": false
+          },
+          {
+            "hanzi": "请给我名片。",
+            "pinyin": "qǐng gěi wǒ míng piàn.",
+            "vi": "Xin cho tôi danh thiếp.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "产品都合格吗？",
+        "npcAudio": "audio/female-55250dd0c8bf.mp3",
+        "replyAudio": "audio/male-79c4df95c590.mp3"
+      },
+      {
+        "npcHanzi": "都合格。只有一个不合格。",
+        "npcPinyin": "dōu hé gé. zhǐ yǒu yí gè bù hé gé.",
+        "npcVi": "Đều đạt chuẩn. Chỉ có một cái không đạt.",
+        "promptVi": "Đề xuất trả hàng lỗi:",
+        "options": [
+          {
+            "hanzi": "不合格的产品退回，好吗？",
+            "pinyin": "bù hé gé de chǎn pǐn tuì huí, hǎo ma?",
+            "vi": "Sản phẩm không đạt chuẩn thì trả lại, được không?",
+            "correct": true
+          },
+          {
+            "hanzi": "不合格的产品发货，好吗？",
+            "pinyin": "bù hé gé de chǎn pǐn fā huò, hǎo ma?",
+            "vi": "Sản phẩm không đạt chuẩn thì gửi đi, được không?",
+            "correct": false
+          },
+          {
+            "hanzi": "清单的产品合格，好吗？",
+            "pinyin": "qīng dān de chǎn pǐn hé gé, hǎo ma?",
+            "vi": "Sản phẩm của danh sách đạt chuẩn, được không?",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "不合格的产品退回，好吗？",
+        "npcAudio": "audio/female-58f81f2e54c5.mp3",
+        "replyAudio": "audio/male-520a85e05ba7.mp3"
+      }
+    ]
+  },
+  {
+    "id": "bc-t12-doc",
+    "stage": 2,
+    "topicId": 12,
+    "title": "Đọc: Ở Tây An kiểm hàng trong kho",
+    "type": "doc",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [],
+    "readingId": "r-bc-t12"
+  },
+  {
+    "id": "bc-t12-nghe",
+    "stage": 2,
+    "topicId": 12,
+    "title": "Nghe: Kho bãi & kiểm hàng",
+    "type": "nghe",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-bc-t12-1",
+      "w-bc-t12-2",
+      "w-bc-t12-3",
+      "w-bc-t12-4",
+      "w-bc-t12-5"
+    ],
+    "listeningTracks": [
+      {
+        "id": "lt-bc-t12-1",
+        "speaker": "经理",
+        "hanzi": "我们先看清单。",
+        "pinyin": "wǒ men xiān kàn qīng dān.",
+        "vi": "Chúng ta xem danh sách trước.",
+        "voiceRole": "formal",
+        "audio": "audio/formal-31d76003bf84.mp3",
+        "audioSlow": "audio/slow-39b9ea4c5bd9.mp3"
+      },
+      {
+        "id": "lt-bc-t12-2",
+        "speaker": "Yubao",
+        "hanzi": "工人检验产品。",
+        "pinyin": "gōng rén jiǎn yàn chǎn pǐn.",
+        "vi": "Công nhân kiểm tra sản phẩm.",
+        "voiceRole": "male",
+        "audio": "audio/male-b18b04cce90f.mp3",
+        "audioSlow": "audio/slow-8cdbe77cf716.mp3"
+      },
+      {
+        "id": "lt-bc-t12-3",
+        "speaker": "经理",
+        "hanzi": "产品都合格。",
+        "pinyin": "chǎn pǐn dōu hé gé.",
+        "vi": "Sản phẩm đều đạt chuẩn.",
+        "voiceRole": "formal",
+        "audio": "audio/formal-7af55d8f680a.mp3",
+        "audioSlow": "audio/slow-b4db7347cf33.mp3"
+      },
+      {
+        "id": "lt-bc-t12-4",
+        "speaker": "Yubao",
+        "hanzi": "不合格的产品退回。",
+        "pinyin": "bù hé gé de chǎn pǐn tuì huí.",
+        "vi": "Sản phẩm không đạt chuẩn thì trả lại.",
+        "voiceRole": "male",
+        "audio": "audio/male-d5fa155d8a4c.mp3",
+        "audioSlow": "audio/slow-a710261eae3c.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-bc-t12n-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe và chọn nghĩa đúng:",
+        "audioText": "库存",
+        "options": [
+          {
+            "label": "hàng tồn kho",
+            "value": "hàng tồn kho"
+          },
+          {
+            "label": "kiểm tra, kiểm nghiệm",
+            "value": "kiểm tra, kiểm nghiệm"
+          },
+          {
+            "label": "sản phẩm",
+            "value": "sản phẩm"
+          },
+          {
+            "label": "hợp đồng",
+            "value": "hợp đồng"
+          }
+        ],
+        "answer": "hàng tồn kho",
+        "explainVi": "库存 (kù cún) = hàng tồn kho.",
+        "audio": "audio/teacher-052c1e7d4d11.mp3",
+        "audioSlow": "audio/slow-50fd59d7f674.mp3"
+      },
+      {
+        "id": "ex-bc-t12n-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe và chọn đúng chữ Hán:",
+        "audioText": "检验",
+        "options": [
+          {
+            "label": "检验",
+            "value": "检验"
+          },
+          {
+            "label": "库存",
+            "value": "库存"
+          },
+          {
+            "label": "合格",
+            "value": "合格"
+          },
+          {
+            "label": "退回",
+            "value": "退回"
+          }
+        ],
+        "answer": "检验",
+        "explainVi": "检验 (jiǎn yàn) = kiểm tra, kiểm nghiệm.",
+        "audio": "audio/teacher-cc8a4372c55a.mp3",
+        "audioSlow": "audio/slow-e5b114ad022d.mp3"
+      },
+      {
+        "id": "ex-bc-t12n-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu và chạm thẻ theo đúng thứ tự:",
+        "audioText": "我们先看清单",
+        "tiles": [
+          "清单",
+          "看",
+          "先",
+          "我们"
+        ],
+        "answer": "我们先看清单",
+        "explainVi": "Câu đúng: 我们先看清单。",
+        "audio": "audio/teacher-def5d0cbb19d.mp3",
+        "audioSlow": "audio/slow-773204166d78.mp3"
+      },
+      {
+        "id": "ex-bc-t12n-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu: 「工人___产品。」",
+        "audioText": "工人检验产品。",
+        "options": [
+          {
+            "label": "库存",
+            "value": "库存"
+          },
+          {
+            "label": "检验",
+            "value": "检验"
+          },
+          {
+            "label": "合格",
+            "value": "合格"
+          },
+          {
+            "label": "清单",
+            "value": "清单"
+          }
+        ],
+        "answer": "检验",
+        "explainVi": "Câu đầy đủ: 工人检验产品。",
+        "audio": "audio/teacher-9d17833ef98b.mp3",
+        "audioSlow": "audio/slow-8cdbe77cf716.mp3"
+      },
+      {
+        "id": "ex-bc-t12n-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại và chọn ý nghĩa chính xác:",
+        "audioText": "产品都合格。",
+        "options": [
+          {
+            "label": "Sản phẩm đều đạt chuẩn.",
+            "value": "Sản phẩm đều đạt chuẩn."
+          },
+          {
+            "label": "Chúng ta đi thăm nhà máy",
+            "value": "Chúng ta đi thăm nhà máy"
+          },
+          {
+            "label": "Xin mời xem hàng mẫu",
+            "value": "Xin mời xem hàng mẫu"
+          }
+        ],
+        "answer": "Sản phẩm đều đạt chuẩn.",
+        "explainVi": "产品都合格。 (chǎn pǐn dōu hé gé.)",
+        "audio": "audio/teacher-c1259f52cb40.mp3",
+        "audioSlow": "audio/slow-b4db7347cf33.mp3"
+      },
+      {
+        "id": "ex-bc-t12n-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả: gõ pinyin không dấu theo âm thanh:",
+        "audioText": "库存，检验",
+        "tiles": [
+          "库存",
+          "检验"
+        ],
+        "answer": "kucunjianyan",
+        "explainVi": "库存，检验 (kù cún, jiǎn yàn)",
+        "audio": "audio/teacher-ff588f7f88a2.mp3",
+        "audioSlow": "audio/slow-57348c96f9b5.mp3"
+      }
+    ]
+  },
+  {
+    "id": "bc-t12-viet",
+    "stage": 2,
+    "topicId": 12,
+    "title": "Viết: Kho bãi & kiểm hàng",
+    "type": "viet",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-bc-t12-1",
+      "w-bc-t12-2",
+      "w-bc-t12-3",
+      "w-bc-t12-4",
+      "w-bc-t12-5"
+    ],
+    "writingChars": [
+      {
+        "char": "检",
+        "pinyin": "jiǎn",
+        "meaningVi": "kiểm",
+        "radical": "木",
+        "radicalNoteVi": "Bộ mộc (木) — kiểm từng kiện như đếm gỗ trong kho.",
+        "lookalikes": [
+          {
+            "hanzi": "样",
+            "pinyin": "yàng",
+            "vi": "mẫu"
+          },
+          {
+            "hanzi": "校",
+            "pinyin": "xiào",
+            "vi": "trường"
+          }
+        ]
+      },
+      {
+        "char": "清",
+        "pinyin": "qīng",
+        "meaningVi": "rõ ràng",
+        "radical": "氵",
+        "radicalNoteVi": "Bộ thủy (氵) — trong trẻo, rõ ràng từng mục.",
+        "lookalikes": [
+          {
+            "hanzi": "请",
+            "pinyin": "qǐng",
+            "vi": "xin mời"
+          },
+          {
+            "hanzi": "情",
+            "pinyin": "qíng",
+            "vi": "tình"
+          }
+        ]
+      },
+      {
+        "char": "退",
+        "pinyin": "tuì",
+        "meaningVi": "trả, lui",
+        "radical": "辶",
+        "radicalNoteVi": "Bộ xước (辶) — đi ngược lại, trả về nơi cũ.",
+        "lookalikes": [
+          {
+            "hanzi": "还",
+            "pinyin": "hái",
+            "vi": "còn"
+          },
+          {
+            "hanzi": "送",
+            "pinyin": "sòng",
+            "vi": "giao, tiễn"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bc-t13-giao-tiep",
+    "stage": 2,
+    "topicId": 13,
+    "title": "Chất lượng & khiếu nại",
+    "type": "giao-tiep",
+    "xp": 35,
+    "coinReward": 45,
+    "storyContextVi": "Đoàn tới Hàng Châu. Ngay buổi sáng, một khách hàng gọi điện khiếu nại vì bao bì sản phẩm bị lỗi. Chị Hà giao cho Yubao cùng quản lý Vương xử lý vụ việc cho êm đẹp trước khi đoàn đi tiếp.",
+    "bridgeFromPrevVi": "Ở chặng trước, đoàn vừa kiểm hàng xong ở kho. Giờ Yubao học cách đối mặt với lời phàn nàn của khách một cách chuyên nghiệp.",
+    "bridgeToNextVi": "Xử lý xong khiếu nại, đoàn sang Tô Châu để làm việc quan trọng nhất chuyến đi: ký hợp đồng lớn.",
+    "recapWordIds": [],
+    "grammarSpotlight": {
+      "title": "Xử lý phàn nàn: 我们会处理，给您赔偿",
+      "formula": "客户投诉 ___ ，我们会 ___",
+      "explainVi": "Khi khách khiếu nại, câu trả lời chuẩn gồm ba bước: nhận việc (chúng tôi sẽ xử lý), đưa cách giải quyết (đổi trả hoặc bồi thường) và hứa cải tiến. 会 ở đây là 'sẽ' — cam kết chắc chắn.",
+      "vsVietnameseVi": "Giống tiếng Việt: 'Chúng tôi sẽ xử lý, sẽ bồi thường cho ngài' — cấu trúc hứa hẹn bằng 'sẽ' đặt trước động từ.",
+      "commonMistakeVi": "Đừng nói thẳng 'không phải lỗi của chúng tôi' khi khách đang phàn nàn — hãy nhận xử lý trước, giải thích sau.",
+      "examples": [
+        {
+          "hanzi": "客户投诉了，我们会处理。",
+          "pinyin": "kè hù tóu sù le, wǒ men huì chǔ lǐ.",
+          "vi": "Khách hàng đã khiếu nại, chúng tôi sẽ xử lý.",
+          "audio": "audio/teacher-56bb96b6b467.mp3"
+        },
+        {
+          "hanzi": "产品有问题，我们给客户赔偿。",
+          "pinyin": "chǎn pǐn yǒu wèn tí, wǒ men gěi kè hù péi cháng.",
+          "vi": "Sản phẩm có vấn đề, chúng tôi bồi thường cho khách hàng.",
+          "audio": "audio/teacher-32a550dab9e1.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Ở Trung Quốc, dịch vụ khách hàng phản hồi rất nhanh: nhiều công ty cam kết trả lời khiếu nại trong ngày, vì tiếng tăm truyền miệng quyết định khách có quay lại hay không.",
+    "newWords": [
+      "w-bc-t13-1",
+      "w-bc-t13-2",
+      "w-bc-t13-3",
+      "w-bc-t13-4",
+      "w-bc-t13-5"
+    ],
+    "patterns": [
+      {
+        "id": "p-bc-t13-1",
+        "frame": "客户___了，我们会处理。",
+        "pinyin": "kè hù ___ le, wǒ men huì chǔ lǐ.",
+        "meaningVi": "Khách đã ___ , chúng tôi sẽ xử lý.",
+        "exampleHanzi": "客户投诉了，我们会处理。",
+        "examplePinyin": "kè hù tóu sù le, wǒ men huì chǔ lǐ.",
+        "exampleVi": "Khách đã khiếu nại, chúng tôi sẽ xử lý.",
+        "slots": {
+          "promptVi": "Nói khách đã khiếu nại:",
+          "choices": [
+            {
+              "hanzi": "投诉",
+              "pinyin": "tóu sù",
+              "vi": "khiếu nại"
+            },
+            {
+              "hanzi": "满意",
+              "pinyin": "mǎn yì",
+              "vi": "hài lòng"
+            },
+            {
+              "hanzi": "干杯",
+              "pinyin": "gān bēi",
+              "vi": "cạn ly"
+            }
+          ],
+          "answerHanzi": "投诉"
+        },
+        "audio": "audio/teacher-56bb96b6b467.mp3"
+      },
+      {
+        "id": "p-bc-t13-2",
+        "frame": "产品有问题，可以___。",
+        "pinyin": "chǎn pǐn yǒu wèn tí, kě yǐ ___.",
+        "meaningVi": "Sản phẩm có vấn đề thì có thể ___.",
+        "exampleHanzi": "产品有问题，可以退换。",
+        "examplePinyin": "chǎn pǐn yǒu wèn tí, kě yǐ tuì huàn.",
+        "exampleVi": "Sản phẩm có vấn đề thì có thể đổi trả.",
+        "slots": {
+          "promptVi": "Nói hàng lỗi có thể đổi trả:",
+          "choices": [
+            {
+              "hanzi": "退换",
+              "pinyin": "tuì huàn",
+              "vi": "đổi trả"
+            },
+            {
+              "hanzi": "查收",
+              "pinyin": "chá shōu",
+              "vi": "kiểm tra và nhận"
+            },
+            {
+              "hanzi": "报价",
+              "pinyin": "bào jià",
+              "vi": "báo giá"
+            }
+          ],
+          "answerHanzi": "退换"
+        },
+        "audio": "audio/teacher-f27d4c0ec712.mp3"
+      },
+      {
+        "id": "p-bc-t13-3",
+        "frame": "我们要___服务，让客户满意。",
+        "pinyin": "wǒ men yào ___ fú wù, ràng kè hù mǎn yì.",
+        "meaningVi": "Chúng ta phải ___ dịch vụ để khách hài lòng.",
+        "exampleHanzi": "我们要改进服务，让客户满意。",
+        "examplePinyin": "wǒ men yào gǎi jìn fú wù, ràng kè hù mǎn yì.",
+        "exampleVi": "Chúng ta phải cải thiện dịch vụ để khách hài lòng.",
+        "slots": {
+          "promptVi": "Nói phải cải thiện dịch vụ:",
+          "choices": [
+            {
+              "hanzi": "改进",
+              "pinyin": "gǎi jìn",
+              "vi": "cải tiến"
+            },
+            {
+              "hanzi": "投诉",
+              "pinyin": "tóu sù",
+              "vi": "khiếu nại"
+            },
+            {
+              "hanzi": "退回",
+              "pinyin": "tuì huí",
+              "vi": "trả lại"
+            }
+          ],
+          "answerHanzi": "改进"
+        },
+        "audio": "audio/teacher-22a624086064.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "客户投诉了，产品的包装有问题。",
+        "pinyin": "kè hù tóu sù le, chǎn pǐn de bāo zhuāng yǒu wèn tí.",
+        "vi": "Khách hàng đã khiếu nại, bao bì của sản phẩm có vấn đề.",
+        "mode": "npc",
+        "audio": "audio/formal-8c73fd6459f6.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我们会处理，可以退换。",
+        "pinyin": "wǒ men huì chǔ lǐ, kě yǐ tuì huàn.",
+        "vi": "Chúng tôi sẽ xử lý, có thể đổi trả.",
+        "mode": "choice",
+        "goalLabel": "Nhận xử lý khiếu nại",
+        "choices": [
+          {
+            "hanzi": "我们会处理，可以退换。",
+            "pinyin": "wǒ men huì chǔ lǐ, kě yǐ tuì huàn.",
+            "vi": "Chúng tôi sẽ xử lý, có thể đổi trả.",
+            "correct": true
+          },
+          {
+            "hanzi": "我们不知道。",
+            "pinyin": "wǒ men bù zhī dào.",
+            "vi": "Chúng tôi không biết.",
+            "correct": false
+          },
+          {
+            "hanzi": "产品很贵。",
+            "pinyin": "chǎn pǐn hěn guì.",
+            "vi": "Sản phẩm rất đắt.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-cdac0bc3dc2e.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "客户希望我们赔偿。",
+        "pinyin": "kè hù xī wàng wǒ men péi cháng.",
+        "vi": "Khách hàng mong chúng ta bồi thường.",
+        "mode": "npc",
+        "audio": "audio/formal-16bfca94c67b.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我们会赔偿客户。",
+        "pinyin": "wǒ men huì péi cháng kè hù.",
+        "vi": "Chúng tôi sẽ bồi thường cho khách hàng.",
+        "mode": "tiles",
+        "goalLabel": "Hứa bồi thường",
+        "tilePrompt": [
+          "我们",
+          "会",
+          "赔偿",
+          "客户"
+        ],
+        "audio": "audio/male-8d1322876edc.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "还要改进包装。",
+        "pinyin": "hái yào gǎi jìn bāo zhuāng.",
+        "vi": "Còn phải cải tiến bao bì nữa.",
+        "mode": "npc",
+        "audio": "audio/formal-97bc86cd6bb2.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "好的，我今天就处理。",
+        "pinyin": "hǎo de, wǒ jīn tiān jiù chǔ lǐ.",
+        "vi": "Vâng, hôm nay tôi sẽ xử lý ngay.",
+        "mode": "choice",
+        "goalLabel": "Cam kết xử lý hôm nay",
+        "choices": [
+          {
+            "hanzi": "好的，我今天就处理。",
+            "pinyin": "hǎo de, wǒ jīn tiān jiù chǔ lǐ.",
+            "vi": "Vâng, hôm nay tôi sẽ xử lý ngay.",
+            "correct": true
+          },
+          {
+            "hanzi": "明天再说吧。",
+            "pinyin": "míng tiān zài shuō ba.",
+            "vi": "Để mai nói tiếp vậy.",
+            "correct": false
+          },
+          {
+            "hanzi": "我很忙。",
+            "pinyin": "wǒ hěn máng.",
+            "vi": "Tôi rất bận.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-6b5cb7e298ec.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "请尽快回复客户。",
+        "pinyin": "qǐng jǐn kuài huí fù kè hù.",
+        "vi": "Xin hãy trả lời khách hàng càng sớm càng tốt.",
+        "mode": "npc",
+        "audio": "audio/formal-535c92edf004.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我会改进服务，让客户满意。",
+        "pinyin": "wǒ huì gǎi jìn fú wù, ràng kè hù mǎn yì.",
+        "vi": "Tôi sẽ cải thiện dịch vụ để khách hàng hài lòng.",
+        "mode": "shadow",
+        "goalLabel": "Hứa cải thiện dịch vụ",
+        "audio": "audio/male-aae97892155d.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-bc-t13g-1",
+        "kind": "meaning-choice",
+        "promptVi": "「客户投诉了，我们会处理。」 có nghĩa là gì?",
+        "hanziPrompt": "客户投诉了，我们会处理。",
+        "pinyinPrompt": "kè hù tóu sù le, wǒ men huì chǔ lǐ.",
+        "options": [
+          {
+            "label": "Khách hàng đã khiếu nại, chúng tôi sẽ xử lý.",
+            "value": "Khách hàng đã khiếu nại, chúng tôi sẽ xử lý."
+          },
+          {
+            "label": "Câu này không liên quan tới bài học hôm nay.",
+            "value": "Câu này không liên quan tới bài học hôm nay."
+          },
+          {
+            "label": "Mọi việc để sang năm mới làm.",
+            "value": "Mọi việc để sang năm mới làm."
+          },
+          {
+            "label": "Hôm nay đoàn không làm việc.",
+            "value": "Hôm nay đoàn không làm việc."
+          }
+        ],
+        "answer": "Khách hàng đã khiếu nại, chúng tôi sẽ xử lý."
+      },
+      {
+        "id": "ex-bc-t13g-2",
+        "kind": "hanzi-choice",
+        "promptVi": "Chọn chữ Hán có nghĩa 'khiếu nại, phàn nàn'",
+        "options": [
+          {
+            "label": "投诉",
+            "value": "投诉"
+          },
+          {
+            "label": "退换",
+            "value": "退换"
+          },
+          {
+            "label": "交换",
+            "value": "交换"
+          },
+          {
+            "label": "单价",
+            "value": "单价"
+          }
+        ],
+        "answer": "投诉"
+      },
+      {
+        "id": "ex-bc-t13g-3",
+        "kind": "match-pairs",
+        "promptVi": "Ghép 4 cặp từ mới của bài:",
+        "pairs": [
+          {
+            "hanzi": "投诉",
+            "pinyin": "tóu sù",
+            "vi": "khiếu nại, phàn nàn"
+          },
+          {
+            "hanzi": "处理",
+            "pinyin": "chǔ lǐ",
+            "vi": "xử lý"
+          },
+          {
+            "hanzi": "退换",
+            "pinyin": "tuì huàn",
+            "vi": "đổi trả (hàng)"
+          },
+          {
+            "hanzi": "赔偿",
+            "pinyin": "péi cháng",
+            "vi": "bồi thường"
+          }
+        ],
+        "answer": "matched"
+      },
+      {
+        "id": "ex-bc-t13g-4",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ đúng: 「我们会___客户。」",
+        "hanziPrompt": "我们会___客户。",
+        "pinyinPrompt": "wǒ men huì ___ kè hù.",
+        "options": [
+          {
+            "label": "赔偿",
+            "value": "赔偿"
+          },
+          {
+            "label": "投诉",
+            "value": "投诉"
+          },
+          {
+            "label": "查收",
+            "value": "查收"
+          },
+          {
+            "label": "报价",
+            "value": "报价"
+          }
+        ],
+        "answer": "赔偿"
+      },
+      {
+        "id": "ex-bc-t13g-5",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép các thẻ thành câu đúng của bài:",
+        "tiles": [
+          "处理",
+          "我们",
+          "这个",
+          "会",
+          "问题"
+        ],
+        "answer": "我们会处理这个问题",
+        "pinyinPrompt": "wǒ men huì chǔ lǐ zhè gè wèn tí"
+      },
+      {
+        "id": "ex-bc-t13g-6",
+        "kind": "meaning-choice",
+        "promptVi": "「产品有问题，可以退换。」 có nghĩa là gì?",
+        "hanziPrompt": "产品有问题，可以退换。",
+        "pinyinPrompt": "chǎn pǐn yǒu wèn tí, kě yǐ tuì huàn.",
+        "options": [
+          {
+            "label": "Đoàn đi uống trà cả ngày.",
+            "value": "Đoàn đi uống trà cả ngày."
+          },
+          {
+            "label": "Sản phẩm có vấn đề thì có thể đổi trả.",
+            "value": "Sản phẩm có vấn đề thì có thể đổi trả."
+          },
+          {
+            "label": "Không ai làm việc hôm nay.",
+            "value": "Không ai làm việc hôm nay."
+          },
+          {
+            "label": "Việc này để năm sau làm.",
+            "value": "Việc này để năm sau làm."
+          }
+        ],
+        "answer": "Sản phẩm có vấn đề thì có thể đổi trả."
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "客户投诉了，怎么办？",
+        "npcPinyin": "kè hù tóu sù le, zěn me bàn?",
+        "npcVi": "Khách hàng khiếu nại rồi, làm sao đây?",
+        "promptVi": "Trả lời sẽ xử lý ngay:",
+        "options": [
+          {
+            "hanzi": "我们会处理，请放心。",
+            "pinyin": "wǒ men huì chǔ lǐ, qǐng fàng xīn.",
+            "vi": "Chúng tôi sẽ xử lý, xin yên tâm.",
+            "correct": true
+          },
+          {
+            "hanzi": "我不知道。",
+            "pinyin": "wǒ bù zhī dào.",
+            "vi": "Tôi không biết.",
+            "correct": false
+          },
+          {
+            "hanzi": "产品很便宜。",
+            "pinyin": "chǎn pǐn hěn pián yi.",
+            "vi": "Sản phẩm rất rẻ.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我们会处理，请放心。",
+        "npcAudio": "audio/female-13d748330c0d.mp3",
+        "replyAudio": "audio/male-6456d21db97c.mp3"
+      },
+      {
+        "npcHanzi": "这个产品有问题，我想退换。",
+        "npcPinyin": "zhè gè chǎn pǐn yǒu wèn tí, wǒ xiǎng tuì huàn.",
+        "npcVi": "Sản phẩm này có vấn đề, tôi muốn đổi trả.",
+        "promptVi": "Đồng ý cho đổi trả:",
+        "options": [
+          {
+            "hanzi": "可以，您可以退换。",
+            "pinyin": "kě yǐ, nín kě yǐ tuì huàn.",
+            "vi": "Được ạ, ngài có thể đổi trả.",
+            "correct": true
+          },
+          {
+            "hanzi": "不行，太贵了。",
+            "pinyin": "bù xíng, tài guì le.",
+            "vi": "Không được, đắt quá.",
+            "correct": false
+          },
+          {
+            "hanzi": "明天见。",
+            "pinyin": "míng tiān jiàn.",
+            "vi": "Mai gặp nhé.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "可以，您可以退换。",
+        "npcAudio": "audio/female-98dfb55fa668.mp3",
+        "replyAudio": "audio/male-2e838fd95ee2.mp3"
+      },
+      {
+        "npcHanzi": "你们会赔偿吗？",
+        "npcPinyin": "nǐ men huì péi cháng ma?",
+        "npcVi": "Các bạn có bồi thường không?",
+        "promptVi": "Cam kết bồi thường và cải tiến:",
+        "options": [
+          {
+            "hanzi": "会，我们会赔偿，也会改进。",
+            "pinyin": "huì, wǒ men huì péi cháng, yě huì gǎi jìn.",
+            "vi": "Có, chúng tôi sẽ bồi thường và cũng sẽ cải tiến.",
+            "correct": true
+          },
+          {
+            "hanzi": "不会。",
+            "pinyin": "bú huì.",
+            "vi": "Không.",
+            "correct": false
+          },
+          {
+            "hanzi": "我去喝茶。",
+            "pinyin": "wǒ qù hē chá.",
+            "vi": "Tôi đi uống trà.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "会，我们会赔偿，也会改进。",
+        "npcAudio": "audio/female-bdb6369861ac.mp3",
+        "replyAudio": "audio/male-d0f0fa3081fa.mp3"
+      }
+    ]
+  },
+  {
+    "id": "bc-t13-doc",
+    "stage": 2,
+    "topicId": 13,
+    "title": "Đọc: Ngày xử lý khiếu nại của Yubao",
+    "type": "doc",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [],
+    "readingId": "r-bc-t13"
+  },
+  {
+    "id": "bc-t13-nghe",
+    "stage": 2,
+    "topicId": 13,
+    "title": "Nghe: Chất lượng & khiếu nại",
+    "type": "nghe",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-bc-t13-1",
+      "w-bc-t13-2",
+      "w-bc-t13-3",
+      "w-bc-t13-4",
+      "w-bc-t13-5"
+    ],
+    "listeningTracks": [
+      {
+        "id": "lt-bc-t13-1",
+        "speaker": "经理",
+        "hanzi": "客户投诉了，包装有问题。",
+        "pinyin": "kè hù tóu sù le, bāo zhuāng yǒu wèn tí.",
+        "vi": "Khách hàng đã khiếu nại, bao bì có vấn đề.",
+        "voiceRole": "formal",
+        "audio": "audio/formal-9adb68d3d390.mp3",
+        "audioSlow": "audio/slow-3b7df644d6c2.mp3"
+      },
+      {
+        "id": "lt-bc-t13-2",
+        "speaker": "Yubao",
+        "hanzi": "我们会处理，可以退换。",
+        "pinyin": "wǒ men huì chǔ lǐ, kě yǐ tuì huàn.",
+        "vi": "Chúng tôi sẽ xử lý, có thể đổi trả.",
+        "voiceRole": "male",
+        "audio": "audio/male-cdac0bc3dc2e.mp3",
+        "audioSlow": "audio/slow-a5685360cd92.mp3"
+      },
+      {
+        "id": "lt-bc-t13-3",
+        "speaker": "经理",
+        "hanzi": "还要赔偿客户，改进服务。",
+        "pinyin": "hái yào péi cháng kè hù, gǎi jìn fú wù.",
+        "vi": "Còn phải bồi thường cho khách và cải thiện dịch vụ.",
+        "voiceRole": "formal",
+        "audio": "audio/formal-b76cb55eeb53.mp3",
+        "audioSlow": "audio/slow-8e782109d0d7.mp3"
+      },
+      {
+        "id": "lt-bc-t13-4",
+        "speaker": "Yubao",
+        "hanzi": "好的，我今天就回复客户。",
+        "pinyin": "hǎo de, wǒ jīn tiān jiù huí fù kè hù.",
+        "vi": "Vâng, hôm nay tôi sẽ trả lời khách hàng ngay.",
+        "voiceRole": "male",
+        "audio": "audio/male-748afc9276a3.mp3",
+        "audioSlow": "audio/slow-3f9045fbbdb0.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-bc-t13n-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe từ vựng sau và chọn nghĩa tiếng Việt đúng:",
+        "audioText": "投诉",
+        "options": [
+          {
+            "label": "khiếu nại, phàn nàn",
+            "value": "khiếu nại, phàn nàn"
+          },
+          {
+            "label": "hóa đơn",
+            "value": "hóa đơn"
+          },
+          {
+            "label": "danh thiếp",
+            "value": "danh thiếp"
+          },
+          {
+            "label": "phí vận chuyển",
+            "value": "phí vận chuyển"
+          }
+        ],
+        "answer": "khiếu nại, phàn nàn",
+        "explainVi": "投诉 (tóu sù) = khiếu nại, phàn nàn.",
+        "audio": "audio/teacher-fd63515bddf4.mp3",
+        "audioSlow": "audio/slow-5f00257f1bf9.mp3"
+      },
+      {
+        "id": "ex-bc-t13n-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe âm thanh và chọn đúng chữ Hán:",
+        "audioText": "处理",
+        "options": [
+          {
+            "label": "处理",
+            "value": "处理"
+          },
+          {
+            "label": "投诉",
+            "value": "投诉"
+          },
+          {
+            "label": "赔偿",
+            "value": "赔偿"
+          },
+          {
+            "label": "成立",
+            "value": "成立"
+          }
+        ],
+        "answer": "处理",
+        "explainVi": "处理 (chǔ lǐ) = xử lý.",
+        "audio": "audio/teacher-39fcbbc76544.mp3",
+        "audioSlow": "audio/slow-530d87ae26ed.mp3"
+      },
+      {
+        "id": "ex-bc-t13n-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu hoàn chỉnh và chạm thẻ theo đúng thứ tự:",
+        "audioText": "我们会处理这个问题",
+        "tiles": [
+          "处理",
+          "我们",
+          "这个",
+          "会",
+          "问题"
+        ],
+        "answer": "我们会处理这个问题",
+        "explainVi": "Câu đúng: 我们会处理这个问题.",
+        "audio": "audio/teacher-d4b0c4e01c62.mp3",
+        "audioSlow": "audio/slow-a8d4fe3818d2.mp3"
+      },
+      {
+        "id": "ex-bc-t13n-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu: 「我们会___客户。」",
+        "audioText": "我们会赔偿客户。",
+        "options": [
+          {
+            "label": "赔偿",
+            "value": "赔偿"
+          },
+          {
+            "label": "投诉",
+            "value": "投诉"
+          },
+          {
+            "label": "查收",
+            "value": "查收"
+          },
+          {
+            "label": "报价",
+            "value": "报价"
+          }
+        ],
+        "answer": "赔偿",
+        "explainVi": "Từ còn thiếu là 赔偿 (péi cháng).",
+        "audio": "audio/teacher-0a61346c817b.mp3",
+        "audioSlow": "audio/slow-7b0dff76992e.mp3"
+      },
+      {
+        "id": "ex-bc-t13n-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại trong bài và chọn ý nghĩa chính xác:",
+        "audioText": "我们会处理，可以退换。",
+        "options": [
+          {
+            "label": "Chúng tôi sẽ xử lý, có thể đổi trả.",
+            "value": "Chúng tôi sẽ xử lý, có thể đổi trả."
+          },
+          {
+            "label": "Hôm nay đoàn đi chơi cả ngày.",
+            "value": "Hôm nay đoàn đi chơi cả ngày."
+          },
+          {
+            "label": "Việc này không cần làm nữa.",
+            "value": "Việc này không cần làm nữa."
+          }
+        ],
+        "answer": "Chúng tôi sẽ xử lý, có thể đổi trả.",
+        "explainVi": "我们会处理，可以退换。 (wǒ men huì chǔ lǐ, kě yǐ tuì huàn.)",
+        "audio": "audio/teacher-8b16382c53c8.mp3",
+        "audioSlow": "audio/slow-a5685360cd92.mp3"
+      },
+      {
+        "id": "ex-bc-t13n-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả nhanh: gõ pinyin không dấu theo âm thanh:",
+        "audioText": "投诉，处理",
+        "tiles": [
+          "投诉",
+          "处理"
+        ],
+        "answer": "tóusùchǔlǐ",
+        "explainVi": "投诉，处理 (tóu sù, chǔ lǐ)",
+        "audio": "audio/teacher-4458d7d29e9c.mp3",
+        "audioSlow": "audio/slow-c638da4caf8a.mp3"
+      }
+    ]
+  },
+  {
+    "id": "bc-t13-viet",
+    "stage": 2,
+    "topicId": 13,
+    "title": "Viết: Chất lượng & khiếu nại",
+    "type": "viet",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-bc-t13-1",
+      "w-bc-t13-2",
+      "w-bc-t13-3",
+      "w-bc-t13-4",
+      "w-bc-t13-5"
+    ],
+    "writingChars": [
+      {
+        "char": "投",
+        "pinyin": "tóu",
+        "meaningVi": "nêu ra, đưa ra",
+        "radical": "扌",
+        "radicalNoteVi": "Bộ thủ (扌) — hành động dùng tay đưa ra, nêu lên.",
+        "lookalikes": [
+          {
+            "hanzi": "投诉",
+            "pinyin": "tóu sù",
+            "vi": "khiếu nại, phàn nàn"
+          },
+          {
+            "hanzi": "处理",
+            "pinyin": "chǔ lǐ",
+            "vi": "xử lý"
+          }
+        ]
+      },
+      {
+        "char": "赔",
+        "pinyin": "péi",
+        "meaningVi": "bồi thường, đền",
+        "radical": "贝",
+        "radicalNoteVi": "Bộ bối (贝) là vỏ sò — xưa dùng làm tiền, nên chữ này gắn với tiền bạc.",
+        "lookalikes": [
+          {
+            "hanzi": "投诉",
+            "pinyin": "tóu sù",
+            "vi": "khiếu nại, phàn nàn"
+          },
+          {
+            "hanzi": "处理",
+            "pinyin": "chǔ lǐ",
+            "vi": "xử lý"
+          }
+        ]
+      },
+      {
+        "char": "改",
+        "pinyin": "gǎi",
+        "meaningVi": "sửa, cải",
+        "radical": "攴",
+        "radicalNoteVi": "Bộ phộc (攴) — tay cầm gậy sửa đổi cho đúng.",
+        "lookalikes": [
+          {
+            "hanzi": "投诉",
+            "pinyin": "tóu sù",
+            "vi": "khiếu nại, phàn nàn"
+          },
+          {
+            "hanzi": "处理",
+            "pinyin": "chǔ lǐ",
+            "vi": "xử lý"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bc-t14-giao-tiep",
+    "stage": 2,
+    "topicId": 14,
+    "title": "Hợp đồng & điều khoản",
+    "type": "giao-tiep",
+    "xp": 35,
+    "coinReward": 45,
+    "storyContextVi": "Đoàn tới Tô Châu cho buổi làm việc quan trọng nhất chặng: ký hợp đồng lớn với phía đối tác. Yubao được giao đọc kỹ từng điều khoản trước khi quản lý Vương đóng dấu.",
+    "bridgeFromPrevVi": "Khiếu nại ở Hàng Châu đã xử lý êm. Giờ là lúc biến thỏa thuận miệng thành văn bản có giá trị pháp lý.",
+    "bridgeToNextVi": "Hợp đồng ký xong, đoàn tới Thượng Hải học cách quảng bá sản phẩm ra thị trường lớn.",
+    "recapWordIds": [],
+    "grammarSpotlight": {
+      "title": "Ngôn ngữ hợp đồng: 合同生效、违约",
+      "formula": "签订 ___ 以后，合同 ___",
+      "explainVi": "Văn phong hợp đồng rất cố định: ký kết xong thì hợp đồng có hiệu lực; ai không làm đúng cam kết là vi phạm hợp đồng và phải bồi thường. Đọc kỹ điều khoản là bước không thể bỏ qua.",
+      "vsVietnameseVi": "Giống văn bản tiếng Việt: 'Sau khi ký kết, hợp đồng có hiệu lực' — thứ tự ký trước, hiệu lực sau, không đảo được.",
+      "commonMistakeVi": "Đừng đóng dấu trước khi đọc điều khoản: thứ tự đúng là đọc kỹ, hỏi rõ, ký tên, rồi mới đóng dấu.",
+      "examples": [
+        {
+          "hanzi": "签订合同以后，合同生效。",
+          "pinyin": "qiān dìng hé tong yǐ hòu, hé tong shēng xiào.",
+          "vi": "Sau khi ký kết hợp đồng, hợp đồng có hiệu lực.",
+          "audio": "audio/teacher-2c143186e303.mp3"
+        },
+        {
+          "hanzi": "如果违约，我们要赔偿。",
+          "pinyin": "rú guǒ wéi yuē, wǒ men yào péi cháng.",
+          "vi": "Nếu vi phạm hợp đồng, chúng ta phải bồi thường.",
+          "audio": "audio/teacher-fb7d8419e424.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Trong làm ăn ở Trung Quốc, con dấu công ty có giá trị pháp lý rất cao — nhiều khi quan trọng hơn cả chữ ký cá nhân, nên việc đóng dấu luôn là nghi thức cuối cùng và trang trọng.",
+    "newWords": [
+      "w-bc-t14-1",
+      "w-bc-t14-2",
+      "w-bc-t14-3",
+      "w-bc-t14-4",
+      "w-bc-t14-5"
+    ],
+    "patterns": [
+      {
+        "id": "p-bc-t14-1",
+        "frame": "请先看合同的___。",
+        "pinyin": "qǐng xiān kàn hé tong de ___.",
+        "meaningVi": "Xin hãy xem ___ của hợp đồng trước.",
+        "exampleHanzi": "请先看合同的条款。",
+        "examplePinyin": "qǐng xiān kàn hé tong de tiáo kuǎn.",
+        "exampleVi": "Xin hãy xem các điều khoản của hợp đồng trước.",
+        "slots": {
+          "promptVi": "Nói xem điều khoản trước:",
+          "choices": [
+            {
+              "hanzi": "条款",
+              "pinyin": "tiáo kuǎn",
+              "vi": "điều khoản"
+            },
+            {
+              "hanzi": "名片",
+              "pinyin": "míng piàn",
+              "vi": "danh thiếp"
+            },
+            {
+              "hanzi": "菜单",
+              "pinyin": "cài dān",
+              "vi": "thực đơn"
+            }
+          ],
+          "answerHanzi": "条款"
+        },
+        "audio": "audio/teacher-02fb8ba6be2b.mp3"
+      },
+      {
+        "id": "p-bc-t14-2",
+        "frame": "___合同以后，合同生效。",
+        "pinyin": "___ hé tong yǐ hòu, hé tong shēng xiào.",
+        "meaningVi": "Sau khi ___ hợp đồng, hợp đồng có hiệu lực.",
+        "exampleHanzi": "签订合同以后，合同生效。",
+        "examplePinyin": "qiān dìng hé tong yǐ hòu, hé tong shēng xiào.",
+        "exampleVi": "Sau khi ký kết hợp đồng, hợp đồng có hiệu lực.",
+        "slots": {
+          "promptVi": "Nói ký kết hợp đồng:",
+          "choices": [
+            {
+              "hanzi": "签订",
+              "pinyin": "qiān dìng",
+              "vi": "ký kết"
+            },
+            {
+              "hanzi": "投诉",
+              "pinyin": "tóu sù",
+              "vi": "khiếu nại"
+            },
+            {
+              "hanzi": "处理",
+              "pinyin": "chǔ lǐ",
+              "vi": "xử lý"
+            }
+          ],
+          "answerHanzi": "签订"
+        },
+        "audio": "audio/teacher-2c143186e303.mp3"
+      },
+      {
+        "id": "p-bc-t14-3",
+        "frame": "最后，请您___。",
+        "pinyin": "zuì hòu, qǐng nín ___.",
+        "meaningVi": "Cuối cùng, xin ngài ___.",
+        "exampleHanzi": "最后，请您盖章。",
+        "examplePinyin": "zuì hòu, qǐng nín gài zhāng.",
+        "exampleVi": "Cuối cùng, xin ngài đóng dấu.",
+        "slots": {
+          "promptVi": "Mời đóng dấu ở bước cuối:",
+          "choices": [
+            {
+              "hanzi": "盖章",
+              "pinyin": "gài zhāng",
+              "vi": "đóng dấu"
+            },
+            {
+              "hanzi": "干杯",
+              "pinyin": "gān bēi",
+              "vi": "cạn ly"
+            },
+            {
+              "hanzi": "敬酒",
+              "pinyin": "jìng jiǔ",
+              "vi": "mời rượu"
+            }
+          ],
+          "answerHanzi": "盖章"
+        },
+        "audio": "audio/teacher-4c6b009b4038.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "今天我们签订合同。",
+        "pinyin": "jīn tiān wǒ men qiān dìng hé tong.",
+        "vi": "Hôm nay chúng ta ký kết hợp đồng.",
+        "mode": "npc",
+        "audio": "audio/formal-52d7c66c1af5.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "请先看合同的条款。",
+        "pinyin": "qǐng xiān kàn hé tong de tiáo kuǎn.",
+        "vi": "Xin hãy xem các điều khoản của hợp đồng trước.",
+        "mode": "choice",
+        "goalLabel": "Mời đọc điều khoản",
+        "choices": [
+          {
+            "hanzi": "请先看合同的条款。",
+            "pinyin": "qǐng xiān kàn hé tong de tiáo kuǎn.",
+            "vi": "Xin hãy xem các điều khoản của hợp đồng trước.",
+            "correct": true
+          },
+          {
+            "hanzi": "请先盖章。",
+            "pinyin": "qǐng xiān gài zhāng.",
+            "vi": "Xin hãy đóng dấu trước.",
+            "correct": false
+          },
+          {
+            "hanzi": "请先喝茶。",
+            "pinyin": "qǐng xiān hē chá.",
+            "vi": "Xin hãy uống trà trước.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-79cd22f75e55.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "条款都清楚吗？",
+        "pinyin": "tiáo kuǎn dōu qīng chu ma?",
+        "vi": "Các điều khoản đều rõ ràng chứ?",
+        "mode": "npc",
+        "audio": "audio/formal-028d4b4534b6.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我看了条款很清楚。",
+        "pinyin": "wǒ kàn le tiáo kuǎn hěn qīng chu.",
+        "vi": "Tôi đã xem điều khoản, rất rõ ràng.",
+        "mode": "tiles",
+        "goalLabel": "Xác nhận điều khoản rõ ràng",
+        "tilePrompt": [
+          "我",
+          "看",
+          "了",
+          "条款",
+          "很",
+          "清楚"
+        ],
+        "audio": "audio/male-6e73a0f5890d.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "签订以后，合同明天生效。",
+        "pinyin": "qiān dìng yǐ hòu, hé tong míng tiān shēng xiào.",
+        "vi": "Sau khi ký kết, hợp đồng có hiệu lực từ ngày mai.",
+        "mode": "npc",
+        "audio": "audio/formal-a18c862874c7.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "如果违约，要赔偿客户。",
+        "pinyin": "rú guǒ wéi yuē, yào péi cháng kè hù.",
+        "vi": "Nếu vi phạm hợp đồng thì phải bồi thường cho khách hàng.",
+        "mode": "choice",
+        "goalLabel": "Nhắc điều khoản vi phạm",
+        "choices": [
+          {
+            "hanzi": "如果违约，要赔偿客户。",
+            "pinyin": "rú guǒ wéi yuē, yào péi cháng kè hù.",
+            "vi": "Nếu vi phạm hợp đồng thì phải bồi thường cho khách hàng.",
+            "correct": true
+          },
+          {
+            "hanzi": "违约没关系。",
+            "pinyin": "wéi yuē méi guān xi.",
+            "vi": "Vi phạm cũng không sao.",
+            "correct": false
+          },
+          {
+            "hanzi": "合同不生效。",
+            "pinyin": "hé tong bù shēng xiào.",
+            "vi": "Hợp đồng không có hiệu lực.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-7d0f4fadc4be.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "最后请您盖章。",
+        "pinyin": "zuì hòu qǐng nín gài zhāng.",
+        "vi": "Cuối cùng xin ngài đóng dấu.",
+        "mode": "npc",
+        "audio": "audio/formal-047d87b71004.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "好的，我盖章了，合同生效了。",
+        "pinyin": "hǎo de, wǒ gài zhāng le, hé tong shēng xiào le.",
+        "vi": "Vâng, tôi đã đóng dấu, hợp đồng đã có hiệu lực.",
+        "mode": "shadow",
+        "goalLabel": "Hoàn tất ký kết",
+        "audio": "audio/male-4ef3c94409f4.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-bc-t14g-1",
+        "kind": "meaning-choice",
+        "promptVi": "「签订合同以后，合同生效。」 có nghĩa là gì?",
+        "hanziPrompt": "签订合同以后，合同生效。",
+        "pinyinPrompt": "qiān dìng hé tong yǐ hòu, hé tong shēng xiào.",
+        "options": [
+          {
+            "label": "Sau khi ký kết hợp đồng, hợp đồng có hiệu lực.",
+            "value": "Sau khi ký kết hợp đồng, hợp đồng có hiệu lực."
+          },
+          {
+            "label": "Câu này không liên quan tới bài học hôm nay.",
+            "value": "Câu này không liên quan tới bài học hôm nay."
+          },
+          {
+            "label": "Mọi việc để sang năm mới làm.",
+            "value": "Mọi việc để sang năm mới làm."
+          },
+          {
+            "label": "Hôm nay đoàn không làm việc.",
+            "value": "Hôm nay đoàn không làm việc."
+          }
+        ],
+        "answer": "Sau khi ký kết hợp đồng, hợp đồng có hiệu lực."
+      },
+      {
+        "id": "ex-bc-t14g-2",
+        "kind": "hanzi-choice",
+        "promptVi": "Chọn chữ Hán có nghĩa 'điều khoản'",
+        "options": [
+          {
+            "label": "条款",
+            "value": "条款"
+          },
+          {
+            "label": "生效",
+            "value": "生效"
+          },
+          {
+            "label": "交换",
+            "value": "交换"
+          },
+          {
+            "label": "单价",
+            "value": "单价"
+          }
+        ],
+        "answer": "条款"
+      },
+      {
+        "id": "ex-bc-t14g-3",
+        "kind": "match-pairs",
+        "promptVi": "Ghép 4 cặp từ mới của bài:",
+        "pairs": [
+          {
+            "hanzi": "条款",
+            "pinyin": "tiáo kuǎn",
+            "vi": "điều khoản"
+          },
+          {
+            "hanzi": "签订",
+            "pinyin": "qiān dìng",
+            "vi": "ký kết (hợp đồng)"
+          },
+          {
+            "hanzi": "生效",
+            "pinyin": "shēng xiào",
+            "vi": "có hiệu lực"
+          },
+          {
+            "hanzi": "违约",
+            "pinyin": "wéi yuē",
+            "vi": "vi phạm hợp đồng, vỡ cam kết"
+          }
+        ],
+        "answer": "matched"
+      },
+      {
+        "id": "ex-bc-t14g-4",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ đúng: 「最后，请您___。」",
+        "hanziPrompt": "最后，请您___。",
+        "pinyinPrompt": "zuì hòu, qǐng nín ___.",
+        "options": [
+          {
+            "label": "盖章",
+            "value": "盖章"
+          },
+          {
+            "label": "投诉",
+            "value": "投诉"
+          },
+          {
+            "label": "查收",
+            "value": "查收"
+          },
+          {
+            "label": "干杯",
+            "value": "干杯"
+          }
+        ],
+        "answer": "盖章"
+      },
+      {
+        "id": "ex-bc-t14g-5",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép các thẻ thành câu đúng của bài:",
+        "tiles": [
+          "条款",
+          "请",
+          "看",
+          "先",
+          "合同的"
+        ],
+        "answer": "请先看合同的条款",
+        "pinyinPrompt": "qǐng xiān kàn hé tong de tiáo kuǎn"
+      },
+      {
+        "id": "ex-bc-t14g-6",
+        "kind": "meaning-choice",
+        "promptVi": "「如果违约，要赔偿客户。」 có nghĩa là gì?",
+        "hanziPrompt": "如果违约，要赔偿客户。",
+        "pinyinPrompt": "rú guǒ wéi yuē, yào péi cháng kè hù.",
+        "options": [
+          {
+            "label": "Đoàn đi uống trà cả ngày.",
+            "value": "Đoàn đi uống trà cả ngày."
+          },
+          {
+            "label": "Nếu vi phạm hợp đồng thì phải bồi thường cho khách hàng.",
+            "value": "Nếu vi phạm hợp đồng thì phải bồi thường cho khách hàng."
+          },
+          {
+            "label": "Không ai làm việc hôm nay.",
+            "value": "Không ai làm việc hôm nay."
+          },
+          {
+            "label": "Việc này để năm sau làm.",
+            "value": "Việc này để năm sau làm."
+          }
+        ],
+        "answer": "Nếu vi phạm hợp đồng thì phải bồi thường cho khách hàng."
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "请先看合同的条款。",
+        "npcPinyin": "qǐng xiān kàn hé tong de tiáo kuǎn.",
+        "npcVi": "Xin hãy xem các điều khoản của hợp đồng trước.",
+        "promptVi": "Trả lời đã xem và thấy rõ ràng:",
+        "options": [
+          {
+            "hanzi": "我看了，条款很清楚。",
+            "pinyin": "wǒ kàn le, tiáo kuǎn hěn qīng chu.",
+            "vi": "Tôi đã xem, điều khoản rất rõ ràng.",
+            "correct": true
+          },
+          {
+            "hanzi": "我不看。",
+            "pinyin": "wǒ bù kàn.",
+            "vi": "Tôi không xem.",
+            "correct": false
+          },
+          {
+            "hanzi": "我要退换。",
+            "pinyin": "wǒ yào tuì huàn.",
+            "vi": "Tôi muốn đổi trả.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我看了，条款很清楚。",
+        "npcAudio": "audio/female-8fff86ae7940.mp3",
+        "replyAudio": "audio/male-f1d8e90da95b.mp3"
+      },
+      {
+        "npcHanzi": "什么时候签订合同？",
+        "npcPinyin": "shén me shí hou qiān dìng hé tong?",
+        "npcVi": "Khi nào ký kết hợp đồng?",
+        "promptVi": "Trả lời hôm nay ký:",
+        "options": [
+          {
+            "hanzi": "今天签订，下午盖章。",
+            "pinyin": "jīn tiān qiān dìng, xià wǔ gài zhāng.",
+            "vi": "Hôm nay ký kết, buổi chiều đóng dấu.",
+            "correct": true
+          },
+          {
+            "hanzi": "明年再说。",
+            "pinyin": "míng nián zài shuō.",
+            "vi": "Sang năm nói tiếp.",
+            "correct": false
+          },
+          {
+            "hanzi": "我去买东西。",
+            "pinyin": "wǒ qù mǎi dōng xi.",
+            "vi": "Tôi đi mua đồ.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "今天签订，下午盖章。",
+        "npcAudio": "audio/female-7f8959cafdca.mp3",
+        "replyAudio": "audio/male-2819d3c64220.mp3"
+      },
+      {
+        "npcHanzi": "如果违约，怎么办？",
+        "npcPinyin": "rú guǒ wéi yuē, zěn me bàn?",
+        "npcVi": "Nếu vi phạm hợp đồng thì làm sao?",
+        "promptVi": "Trả lời phải bồi thường:",
+        "options": [
+          {
+            "hanzi": "违约要赔偿。",
+            "pinyin": "wéi yuē yào péi cháng.",
+            "vi": "Vi phạm hợp đồng thì phải bồi thường.",
+            "correct": true
+          },
+          {
+            "hanzi": "没关系。",
+            "pinyin": "méi guān xi.",
+            "vi": "Không sao đâu.",
+            "correct": false
+          },
+          {
+            "hanzi": "大家干杯。",
+            "pinyin": "dà jiā gān bēi.",
+            "vi": "Mọi người cạn ly.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "违约要赔偿。",
+        "npcAudio": "audio/female-9e80e7702639.mp3",
+        "replyAudio": "audio/male-4de5544e27f1.mp3"
+      }
+    ]
+  },
+  {
+    "id": "bc-t14-doc",
+    "stage": 2,
+    "topicId": 14,
+    "title": "Đọc: Ngày ký hợp đồng lớn",
+    "type": "doc",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [],
+    "readingId": "r-bc-t14"
+  },
+  {
+    "id": "bc-t14-nghe",
+    "stage": 2,
+    "topicId": 14,
+    "title": "Nghe: Hợp đồng & điều khoản",
+    "type": "nghe",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-bc-t14-1",
+      "w-bc-t14-2",
+      "w-bc-t14-3",
+      "w-bc-t14-4",
+      "w-bc-t14-5"
+    ],
+    "listeningTracks": [
+      {
+        "id": "lt-bc-t14-1",
+        "speaker": "经理",
+        "hanzi": "今天我们签订合同。",
+        "pinyin": "jīn tiān wǒ men qiān dìng hé tong.",
+        "vi": "Hôm nay chúng ta ký kết hợp đồng.",
+        "voiceRole": "formal",
+        "audio": "audio/formal-52d7c66c1af5.mp3",
+        "audioSlow": "audio/slow-2003f30d531a.mp3"
+      },
+      {
+        "id": "lt-bc-t14-2",
+        "speaker": "Yubao",
+        "hanzi": "请先看合同的条款。",
+        "pinyin": "qǐng xiān kàn hé tong de tiáo kuǎn.",
+        "vi": "Xin hãy xem các điều khoản của hợp đồng trước.",
+        "voiceRole": "male",
+        "audio": "audio/male-79cd22f75e55.mp3",
+        "audioSlow": "audio/slow-4c83280a7f98.mp3"
+      },
+      {
+        "id": "lt-bc-t14-3",
+        "speaker": "经理",
+        "hanzi": "签订以后，合同明天生效。",
+        "pinyin": "qiān dìng yǐ hòu, hé tong míng tiān shēng xiào.",
+        "vi": "Sau khi ký kết, hợp đồng có hiệu lực từ ngày mai.",
+        "voiceRole": "formal",
+        "audio": "audio/formal-a18c862874c7.mp3",
+        "audioSlow": "audio/slow-dea972fc7a07.mp3"
+      },
+      {
+        "id": "lt-bc-t14-4",
+        "speaker": "Yubao",
+        "hanzi": "好的，最后我盖章。",
+        "pinyin": "hǎo de, zuì hòu wǒ gài zhāng.",
+        "vi": "Vâng, cuối cùng tôi đóng dấu.",
+        "voiceRole": "male",
+        "audio": "audio/male-21c312394745.mp3",
+        "audioSlow": "audio/slow-fbd772c26dbf.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-bc-t14n-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe từ vựng sau và chọn nghĩa tiếng Việt đúng:",
+        "audioText": "条款",
+        "options": [
+          {
+            "label": "điều khoản",
+            "value": "điều khoản"
+          },
+          {
+            "label": "hóa đơn",
+            "value": "hóa đơn"
+          },
+          {
+            "label": "danh thiếp",
+            "value": "danh thiếp"
+          },
+          {
+            "label": "phí vận chuyển",
+            "value": "phí vận chuyển"
+          }
+        ],
+        "answer": "điều khoản",
+        "explainVi": "条款 (tiáo kuǎn) = điều khoản.",
+        "audio": "audio/teacher-3c7ed114af89.mp3",
+        "audioSlow": "audio/slow-4feec5aa5497.mp3"
+      },
+      {
+        "id": "ex-bc-t14n-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe âm thanh và chọn đúng chữ Hán:",
+        "audioText": "签订",
+        "options": [
+          {
+            "label": "签订",
+            "value": "签订"
+          },
+          {
+            "label": "条款",
+            "value": "条款"
+          },
+          {
+            "label": "违约",
+            "value": "违约"
+          },
+          {
+            "label": "成立",
+            "value": "成立"
+          }
+        ],
+        "answer": "签订",
+        "explainVi": "签订 (qiān dìng) = ký kết (hợp đồng).",
+        "audio": "audio/teacher-6678f72e3630.mp3",
+        "audioSlow": "audio/slow-13bdcf130479.mp3"
+      },
+      {
+        "id": "ex-bc-t14n-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu hoàn chỉnh và chạm thẻ theo đúng thứ tự:",
+        "audioText": "请先看合同的条款",
+        "tiles": [
+          "条款",
+          "请",
+          "看",
+          "先",
+          "合同的"
+        ],
+        "answer": "请先看合同的条款",
+        "explainVi": "Câu đúng: 请先看合同的条款.",
+        "audio": "audio/teacher-b99f6a43f4c4.mp3",
+        "audioSlow": "audio/slow-46f107500d3c.mp3"
+      },
+      {
+        "id": "ex-bc-t14n-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu: 「最后，请您___。」",
+        "audioText": "最后，请您盖章。",
+        "options": [
+          {
+            "label": "盖章",
+            "value": "盖章"
+          },
+          {
+            "label": "投诉",
+            "value": "投诉"
+          },
+          {
+            "label": "查收",
+            "value": "查收"
+          },
+          {
+            "label": "干杯",
+            "value": "干杯"
+          }
+        ],
+        "answer": "盖章",
+        "explainVi": "Từ còn thiếu là 盖章 (gài zhāng).",
+        "audio": "audio/teacher-4c6b009b4038.mp3",
+        "audioSlow": "audio/slow-f3eecb7cbcb0.mp3"
+      },
+      {
+        "id": "ex-bc-t14n-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại trong bài và chọn ý nghĩa chính xác:",
+        "audioText": "请先看合同的条款。",
+        "options": [
+          {
+            "label": "Xin hãy xem các điều khoản của hợp đồng trước.",
+            "value": "Xin hãy xem các điều khoản của hợp đồng trước."
+          },
+          {
+            "label": "Hôm nay đoàn đi chơi cả ngày.",
+            "value": "Hôm nay đoàn đi chơi cả ngày."
+          },
+          {
+            "label": "Việc này không cần làm nữa.",
+            "value": "Việc này không cần làm nữa."
+          }
+        ],
+        "answer": "Xin hãy xem các điều khoản của hợp đồng trước.",
+        "explainVi": "请先看合同的条款。 (qǐng xiān kàn hé tong de tiáo kuǎn.)",
+        "audio": "audio/teacher-02fb8ba6be2b.mp3",
+        "audioSlow": "audio/slow-4c83280a7f98.mp3"
+      },
+      {
+        "id": "ex-bc-t14n-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả nhanh: gõ pinyin không dấu theo âm thanh:",
+        "audioText": "签订，生效",
+        "tiles": [
+          "签订",
+          "生效"
+        ],
+        "answer": "qiāndìngshēngxiào",
+        "explainVi": "签订，生效 (qiān dìng, shēng xiào)",
+        "audio": "audio/teacher-8bb730b453af.mp3",
+        "audioSlow": "audio/slow-db34e15f61fa.mp3"
+      }
+    ]
+  },
+  {
+    "id": "bc-t14-viet",
+    "stage": 2,
+    "topicId": 14,
+    "title": "Viết: Hợp đồng & điều khoản",
+    "type": "viet",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-bc-t14-1",
+      "w-bc-t14-2",
+      "w-bc-t14-3",
+      "w-bc-t14-4",
+      "w-bc-t14-5"
+    ],
+    "writingChars": [
+      {
+        "char": "条",
+        "pinyin": "tiáo",
+        "meaningVi": "điều, mục",
+        "radical": "木",
+        "radicalNoteVi": "Bộ mộc (木) — các điều khoản xếp thành từng mục như hàng cây.",
+        "lookalikes": [
+          {
+            "hanzi": "条款",
+            "pinyin": "tiáo kuǎn",
+            "vi": "điều khoản"
+          },
+          {
+            "hanzi": "签订",
+            "pinyin": "qiān dìng",
+            "vi": "ký kết (hợp đồng)"
+          }
+        ]
+      },
+      {
+        "char": "签",
+        "pinyin": "qiān",
+        "meaningVi": "ký tên",
+        "radical": "竹",
+        "radicalNoteVi": "Bộ trúc (竹) là tre — ngày xưa người ta ký tên trên thẻ tre.",
+        "lookalikes": [
+          {
+            "hanzi": "条款",
+            "pinyin": "tiáo kuǎn",
+            "vi": "điều khoản"
+          },
+          {
+            "hanzi": "签订",
+            "pinyin": "qiān dìng",
+            "vi": "ký kết (hợp đồng)"
+          }
+        ]
+      },
+      {
+        "char": "章",
+        "pinyin": "zhāng",
+        "meaningVi": "con dấu, chương",
+        "radical": "立",
+        "radicalNoteVi": "Bộ lập (立) — con dấu đóng xuống là văn bản chính thức đứng vững.",
+        "lookalikes": [
+          {
+            "hanzi": "条款",
+            "pinyin": "tiáo kuǎn",
+            "vi": "điều khoản"
+          },
+          {
+            "hanzi": "签订",
+            "pinyin": "qiān dìng",
+            "vi": "ký kết (hợp đồng)"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bc-t15-giao-tiep",
+    "stage": 2,
+    "topicId": 15,
+    "title": "Marketing & quảng bá sản phẩm",
+    "type": "giao-tiep",
+    "xp": 35,
+    "coinReward": 45,
+    "storyContextVi": "Đoàn tới Thượng Hải — thị trường lớn nhất chuyến đi. Hợp đồng đã ký, giờ phải đưa sản phẩm tới tay người tiêu dùng. Quản lý Vương giao cho Yubao phụ trách phần quảng bá và khuyến mãi.",
+    "bridgeFromPrevVi": "Hợp đồng lớn ở Tô Châu đã có hiệu lực. Có hàng rồi, giờ đoàn phải bán được hàng.",
+    "bridgeToNextVi": "Quảng bá xong, đoàn về Nam Kinh thử một kênh bán hàng hoàn toàn mới: bán hàng qua livestream.",
+    "recapWordIds": [],
+    "grammarSpotlight": {
+      "title": "Nói về thị trường: 推广产品、口碑很好",
+      "formula": "我们用 ___ 推广产品，产品的 ___ 很好",
+      "explainVi": "Khi nói về marketing, hãy đi theo chuỗi: quảng bá qua kênh nào, người tiêu dùng phản ứng ra sao, tiếng tăm của sản phẩm thế nào. Khuyến mãi là cách kéo doanh số trong ngắn hạn.",
+      "vsVietnameseVi": "Giống tiếng Việt: 'quảng bá sản phẩm', 'tiếng tăm rất tốt' — các cụm này dịch gần như từng chữ.",
+      "commonMistakeVi": "Đừng hứa khuyến mãi quá tay khi chưa được duyệt: nói rõ thời gian và điều kiện của đợt khuyến mãi.",
+      "examples": [
+        {
+          "hanzi": "我们推广新产品，口碑很好。",
+          "pinyin": "wǒ men tuī guǎng xīn chǎn pǐn, kǒu bēi hěn hǎo.",
+          "vi": "Chúng ta quảng bá sản phẩm mới, tiếng tăm rất tốt.",
+          "audio": "audio/teacher-90f9045552f0.mp3"
+        },
+        {
+          "hanzi": "促销的时候，消费者很多。",
+          "pinyin": "cù xiāo de shí hou, xiāo fèi zhě hěn duō.",
+          "vi": "Khi khuyến mãi, người tiêu dùng rất đông.",
+          "audio": "audio/teacher-236969275993.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Người tiêu dùng Trung Quốc rất tin vào đánh giá của người mua trước: một sản phẩm có tiếng tăm tốt trên mạng thường bán chạy hơn cả sản phẩm được quảng cáo nhiều.",
+    "newWords": [
+      "w-bc-t15-1",
+      "w-bc-t15-2",
+      "w-bc-t15-3",
+      "w-bc-t15-4",
+      "w-bc-t15-5"
+    ],
+    "patterns": [
+      {
+        "id": "p-bc-t15-1",
+        "frame": "我们要___新产品。",
+        "pinyin": "wǒ men yào ___ xīn chǎn pǐn.",
+        "meaningVi": "Chúng ta phải ___ sản phẩm mới.",
+        "exampleHanzi": "我们要推广新产品。",
+        "examplePinyin": "wǒ men yào tuī guǎng xīn chǎn pǐn.",
+        "exampleVi": "Chúng ta phải quảng bá sản phẩm mới.",
+        "slots": {
+          "promptVi": "Nói phải quảng bá sản phẩm mới:",
+          "choices": [
+            {
+              "hanzi": "处理",
+              "pinyin": "chǔ lǐ",
+              "vi": "xử lý"
+            },
+            {
+              "hanzi": "退换",
+              "pinyin": "tuì huàn",
+              "vi": "đổi trả"
+            },
+            {
+              "hanzi": "盖章",
+              "pinyin": "gài zhāng",
+              "vi": "đóng dấu"
+            }
+          ],
+          "answerHanzi": "推广"
+        },
+        "audio": "audio/teacher-43a20327c801.mp3"
+      },
+      {
+        "id": "p-bc-t15-2",
+        "frame": "___喜欢这个产品。",
+        "pinyin": "___ xǐ huan zhè gè chǎn pǐn.",
+        "meaningVi": "___ thích sản phẩm này.",
+        "exampleHanzi": "消费者喜欢这个产品。",
+        "examplePinyin": "xiāo fèi zhě xǐ huan zhè gè chǎn pǐn.",
+        "exampleVi": "Người tiêu dùng thích sản phẩm này.",
+        "slots": {
+          "promptVi": "Nói người tiêu dùng thích sản phẩm:",
+          "choices": [
+            {
+              "hanzi": "消费者",
+              "pinyin": "xiāo fèi zhě",
+              "vi": "người tiêu dùng"
+            },
+            {
+              "hanzi": "快递员",
+              "pinyin": "kuài dì yuán",
+              "vi": "nhân viên giao hàng"
+            },
+            {
+              "hanzi": "工人",
+              "pinyin": "gōng rén",
+              "vi": "công nhân"
+            }
+          ],
+          "answerHanzi": "消费者"
+        },
+        "audio": "audio/teacher-3713c45f1c62.mp3"
+      },
+      {
+        "id": "p-bc-t15-3",
+        "frame": "产品的___很好。",
+        "pinyin": "chǎn pǐn de ___ hěn hǎo.",
+        "meaningVi": "___ của sản phẩm rất tốt.",
+        "exampleHanzi": "产品的口碑很好。",
+        "examplePinyin": "chǎn pǐn de kǒu bēi hěn hǎo.",
+        "exampleVi": "Tiếng tăm của sản phẩm rất tốt.",
+        "slots": {
+          "promptVi": "Nói tiếng tăm của sản phẩm rất tốt:",
+          "choices": [
+            {
+              "hanzi": "口碑",
+              "pinyin": "kǒu bēi",
+              "vi": "tiếng tăm truyền miệng"
+            },
+            {
+              "hanzi": "包装",
+              "pinyin": "bāo zhuāng",
+              "vi": "bao bì"
+            },
+            {
+              "hanzi": "运费",
+              "pinyin": "yùn fèi",
+              "vi": "phí vận chuyển"
+            }
+          ],
+          "answerHanzi": "口碑"
+        },
+        "audio": "audio/teacher-0dccdca61d4e.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "新产品的口碑很好。",
+        "pinyin": "xīn chǎn pǐn de kǒu bēi hěn hǎo.",
+        "vi": "Tiếng tăm của sản phẩm mới rất tốt.",
+        "mode": "npc",
+        "audio": "audio/formal-fa6f4d051bed.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我们要多推广产品。",
+        "pinyin": "wǒ men yào duō tuī guǎng chǎn pǐn.",
+        "vi": "Chúng ta phải quảng bá sản phẩm nhiều hơn.",
+        "mode": "choice",
+        "goalLabel": "Đề xuất quảng bá",
+        "choices": [
+          {
+            "hanzi": "我们要多推广产品。",
+            "pinyin": "wǒ men yào duō tuī guǎng chǎn pǐn.",
+            "vi": "Chúng ta phải quảng bá sản phẩm nhiều hơn.",
+            "correct": true
+          },
+          {
+            "hanzi": "我们要退回产品。",
+            "pinyin": "wǒ men yào tuì huí chǎn pǐn.",
+            "vi": "Chúng ta phải trả lại sản phẩm.",
+            "correct": false
+          },
+          {
+            "hanzi": "产品太贵了。",
+            "pinyin": "chǎn pǐn tài guì le.",
+            "vi": "Sản phẩm đắt quá.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-7201c2b6447d.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "消费者喜欢什么渠道？",
+        "pinyin": "xiāo fèi zhě xǐ huan shén me qú dào?",
+        "vi": "Người tiêu dùng thích kênh nào?",
+        "mode": "npc",
+        "audio": "audio/formal-f80008eb8ea5.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "消费者喜欢用手机买产品。",
+        "pinyin": "xiāo fèi zhě xǐ huan yòng shǒu jī mǎi chǎn pǐn.",
+        "vi": "Người tiêu dùng thích dùng điện thoại mua sản phẩm.",
+        "mode": "tiles",
+        "goalLabel": "Nói kênh người tiêu dùng thích",
+        "tilePrompt": [
+          "消费者",
+          "喜欢",
+          "用",
+          "手机",
+          "买",
+          "产品"
+        ],
+        "audio": "audio/male-480c7676b099.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "这个月有促销，产品很便宜。",
+        "pinyin": "zhè gè yuè yǒu cù xiāo, chǎn pǐn hěn pián yi.",
+        "vi": "Tháng này có khuyến mãi, sản phẩm rất rẻ.",
+        "mode": "npc",
+        "audio": "audio/formal-7d053cc2590d.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "好的，我去安排推广。",
+        "pinyin": "hǎo de, wǒ qù ān pái tuī guǎng.",
+        "vi": "Vâng, tôi đi sắp xếp việc quảng bá.",
+        "mode": "choice",
+        "goalLabel": "Nhận việc quảng bá",
+        "choices": [
+          {
+            "hanzi": "好的，我去安排推广。",
+            "pinyin": "hǎo de, wǒ qù ān pái tuī guǎng.",
+            "vi": "Vâng, tôi đi sắp xếp việc quảng bá.",
+            "correct": true
+          },
+          {
+            "hanzi": "我不知道。",
+            "pinyin": "wǒ bù zhī dào.",
+            "vi": "Tôi không biết.",
+            "correct": false
+          },
+          {
+            "hanzi": "明天再说吧。",
+            "pinyin": "míng tiān zài shuō ba.",
+            "vi": "Để mai nói tiếp vậy.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-65dc5fae4bc5.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "推广以后，要看销售。",
+        "pinyin": "tuī guǎng yǐ hòu, yào kàn xiāo shòu.",
+        "vi": "Sau khi quảng bá, phải xem doanh số bán ra.",
+        "mode": "npc",
+        "audio": "audio/formal-25341b1f728f.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我会做好推广，让消费者满意。",
+        "pinyin": "wǒ huì zuò hǎo tuī guǎng, ràng xiāo fèi zhě mǎn yì.",
+        "vi": "Tôi sẽ làm tốt việc quảng bá để người tiêu dùng hài lòng.",
+        "mode": "shadow",
+        "goalLabel": "Cam kết làm tốt quảng bá",
+        "audio": "audio/male-0dd1d533a6ce.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-bc-t15g-1",
+        "kind": "meaning-choice",
+        "promptVi": "「我们要推广新产品，口碑很好。」 có nghĩa là gì?",
+        "hanziPrompt": "我们要推广新产品，口碑很好。",
+        "pinyinPrompt": "wǒ men yào tuī guǎng xīn chǎn pǐn, kǒu bēi hěn hǎo.",
+        "options": [
+          {
+            "label": "Chúng ta phải quảng bá sản phẩm mới, tiếng tăm rất tốt.",
+            "value": "Chúng ta phải quảng bá sản phẩm mới, tiếng tăm rất tốt."
+          },
+          {
+            "label": "Câu này không liên quan tới bài học hôm nay.",
+            "value": "Câu này không liên quan tới bài học hôm nay."
+          },
+          {
+            "label": "Mọi việc để sang năm mới làm.",
+            "value": "Mọi việc để sang năm mới làm."
+          },
+          {
+            "label": "Hôm nay đoàn không làm việc.",
+            "value": "Hôm nay đoàn không làm việc."
+          }
+        ],
+        "answer": "Chúng ta phải quảng bá sản phẩm mới, tiếng tăm rất tốt."
+      },
+      {
+        "id": "ex-bc-t15g-2",
+        "kind": "hanzi-choice",
+        "promptVi": "Chọn chữ Hán có nghĩa 'quảng bá, đẩy mạnh tiêu thụ'",
+        "options": [
+          {
+            "label": "推广",
+            "value": "推广"
+          },
+          {
+            "label": "消费者",
+            "value": "消费者"
+          },
+          {
+            "label": "交换",
+            "value": "交换"
+          },
+          {
+            "label": "单价",
+            "value": "单价"
+          }
+        ],
+        "answer": "推广"
+      },
+      {
+        "id": "ex-bc-t15g-3",
+        "kind": "match-pairs",
+        "promptVi": "Ghép 4 cặp từ mới của bài:",
+        "pairs": [
+          {
+            "hanzi": "推广",
+            "pinyin": "tuī guǎng",
+            "vi": "quảng bá, đẩy mạnh tiêu thụ"
+          },
+          {
+            "hanzi": "渠道",
+            "pinyin": "qú dào",
+            "vi": "kênh (phân phối, bán hàng)"
+          },
+          {
+            "hanzi": "消费者",
+            "pinyin": "xiāo fèi zhě",
+            "vi": "người tiêu dùng"
+          },
+          {
+            "hanzi": "促销",
+            "pinyin": "cù xiāo",
+            "vi": "khuyến mãi"
+          }
+        ],
+        "answer": "matched"
+      },
+      {
+        "id": "ex-bc-t15g-4",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ đúng: 「产品的___很好。」",
+        "hanziPrompt": "产品的___很好。",
+        "pinyinPrompt": "chǎn pǐn de ___ hěn hǎo.",
+        "options": [
+          {
+            "label": "口碑",
+            "value": "口碑"
+          },
+          {
+            "label": "条款",
+            "value": "条款"
+          },
+          {
+            "label": "定金",
+            "value": "定金"
+          },
+          {
+            "label": "车间",
+            "value": "车间"
+          }
+        ],
+        "answer": "口碑"
+      },
+      {
+        "id": "ex-bc-t15g-5",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép các thẻ thành câu đúng của bài:",
+        "tiles": [
+          "买",
+          "消费者",
+          "用",
+          "喜欢",
+          "产品",
+          "手机"
+        ],
+        "answer": "消费者喜欢用手机买产品",
+        "pinyinPrompt": "xiāo fèi zhě xǐ huan yòng shǒu jī mǎi chǎn pǐn"
+      },
+      {
+        "id": "ex-bc-t15g-6",
+        "kind": "meaning-choice",
+        "promptVi": "「促销的时候，消费者很多。」 có nghĩa là gì?",
+        "hanziPrompt": "促销的时候，消费者很多。",
+        "pinyinPrompt": "cù xiāo de shí hou, xiāo fèi zhě hěn duō.",
+        "options": [
+          {
+            "label": "Đoàn đi uống trà cả ngày.",
+            "value": "Đoàn đi uống trà cả ngày."
+          },
+          {
+            "label": "Khi khuyến mãi, người tiêu dùng rất đông.",
+            "value": "Khi khuyến mãi, người tiêu dùng rất đông."
+          },
+          {
+            "label": "Không ai làm việc hôm nay.",
+            "value": "Không ai làm việc hôm nay."
+          },
+          {
+            "label": "Việc này để năm sau làm.",
+            "value": "Việc này để năm sau làm."
+          }
+        ],
+        "answer": "Khi khuyến mãi, người tiêu dùng rất đông."
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "这个产品怎么样？",
+        "npcPinyin": "zhè gè chǎn pǐn zěn me yàng?",
+        "npcVi": "Sản phẩm này thế nào?",
+        "promptVi": "Khen tiếng tăm của sản phẩm:",
+        "options": [
+          {
+            "hanzi": "产品的口碑很好，消费者很满意。",
+            "pinyin": "chǎn pǐn de kǒu bēi hěn hǎo, xiāo fèi zhě hěn mǎn yì.",
+            "vi": "Tiếng tăm của sản phẩm rất tốt, người tiêu dùng rất hài lòng.",
+            "correct": true
+          },
+          {
+            "hanzi": "产品有问题。",
+            "pinyin": "chǎn pǐn yǒu wèn tí.",
+            "vi": "Sản phẩm có vấn đề.",
+            "correct": false
+          },
+          {
+            "hanzi": "我要投诉。",
+            "pinyin": "wǒ yào tóu sù.",
+            "vi": "Tôi muốn khiếu nại.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "产品的口碑很好，消费者很满意。",
+        "npcAudio": "audio/female-f176c3f2786e.mp3",
+        "replyAudio": "audio/male-765da16be1cf.mp3"
+      },
+      {
+        "npcHanzi": "今天有促销吗？",
+        "npcPinyin": "jīn tiān yǒu cù xiāo ma?",
+        "npcVi": "Hôm nay có khuyến mãi không?",
+        "promptVi": "Trả lời có, sản phẩm rất rẻ:",
+        "options": [
+          {
+            "hanzi": "有，今天促销，产品很便宜。",
+            "pinyin": "yǒu, jīn tiān cù xiāo, chǎn pǐn hěn pián yi.",
+            "vi": "Có, hôm nay khuyến mãi, sản phẩm rất rẻ.",
+            "correct": true
+          },
+          {
+            "hanzi": "没有，明天见。",
+            "pinyin": "méi yǒu, míng tiān jiàn.",
+            "vi": "Không có, mai gặp nhé.",
+            "correct": false
+          },
+          {
+            "hanzi": "请盖章。",
+            "pinyin": "qǐng gài zhāng.",
+            "vi": "Xin hãy đóng dấu.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "有，今天促销，产品很便宜。",
+        "npcAudio": "audio/female-0662eef8e240.mp3",
+        "replyAudio": "audio/male-9580fc6eef3d.mp3"
+      },
+      {
+        "npcHanzi": "你们怎么推广产品？",
+        "npcPinyin": "nǐ men zěn me tuī guǎng chǎn pǐn?",
+        "npcVi": "Các bạn quảng bá sản phẩm bằng cách nào?",
+        "promptVi": "Nói quảng bá qua hai kênh:",
+        "options": [
+          {
+            "hanzi": "我们有两个渠道，商店和网上都有。",
+            "pinyin": "wǒ men yǒu liǎng gè qú dào, shāng diàn hé wǎng shàng dōu yǒu.",
+            "vi": "Chúng tôi có hai kênh, ở cửa hàng và trên mạng đều có.",
+            "correct": true
+          },
+          {
+            "hanzi": "我们不卖产品。",
+            "pinyin": "wǒ men bù mài chǎn pǐn.",
+            "vi": "Chúng tôi không bán sản phẩm.",
+            "correct": false
+          },
+          {
+            "hanzi": "我去喝茶。",
+            "pinyin": "wǒ qù hē chá.",
+            "vi": "Tôi đi uống trà.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我们有两个渠道，商店和网上都有。",
+        "npcAudio": "audio/female-052b4a0a67d1.mp3",
+        "replyAudio": "audio/male-06feb176ace1.mp3"
+      }
+    ]
+  },
+  {
+    "id": "bc-t15-doc",
+    "stage": 2,
+    "topicId": 15,
+    "title": "Đọc: Quảng bá sản phẩm ở thị trường lớn",
+    "type": "doc",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [],
+    "readingId": "r-bc-t15"
+  },
+  {
+    "id": "bc-t15-nghe",
+    "stage": 2,
+    "topicId": 15,
+    "title": "Nghe: Marketing & quảng bá sản phẩm",
+    "type": "nghe",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-bc-t15-1",
+      "w-bc-t15-2",
+      "w-bc-t15-3",
+      "w-bc-t15-4",
+      "w-bc-t15-5"
+    ],
+    "listeningTracks": [
+      {
+        "id": "lt-bc-t15-1",
+        "speaker": "经理",
+        "hanzi": "新产品的口碑很好。",
+        "pinyin": "xīn chǎn pǐn de kǒu bēi hěn hǎo.",
+        "vi": "Tiếng tăm của sản phẩm mới rất tốt.",
+        "voiceRole": "formal",
+        "audio": "audio/formal-fa6f4d051bed.mp3",
+        "audioSlow": "audio/slow-5856838ebb20.mp3"
+      },
+      {
+        "id": "lt-bc-t15-2",
+        "speaker": "Yubao",
+        "hanzi": "我们要多推广产品。",
+        "pinyin": "wǒ men yào duō tuī guǎng chǎn pǐn.",
+        "vi": "Chúng ta phải quảng bá sản phẩm nhiều hơn.",
+        "voiceRole": "male",
+        "audio": "audio/male-7201c2b6447d.mp3",
+        "audioSlow": "audio/slow-e165e958999c.mp3"
+      },
+      {
+        "id": "lt-bc-t15-3",
+        "speaker": "经理",
+        "hanzi": "这个月有促销，产品很便宜。",
+        "pinyin": "zhè gè yuè yǒu cù xiāo, chǎn pǐn hěn pián yi.",
+        "vi": "Tháng này có khuyến mãi, sản phẩm rất rẻ.",
+        "voiceRole": "formal",
+        "audio": "audio/formal-7d053cc2590d.mp3",
+        "audioSlow": "audio/slow-31192a3b6424.mp3"
+      },
+      {
+        "id": "lt-bc-t15-4",
+        "speaker": "Yubao",
+        "hanzi": "消费者喜欢用手机买产品。",
+        "pinyin": "xiāo fèi zhě xǐ huan yòng shǒu jī mǎi chǎn pǐn.",
+        "vi": "Người tiêu dùng thích dùng điện thoại mua sản phẩm.",
+        "voiceRole": "male",
+        "audio": "audio/male-480c7676b099.mp3",
+        "audioSlow": "audio/slow-3f6367808fe3.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-bc-t15n-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe từ vựng sau và chọn nghĩa tiếng Việt đúng:",
+        "audioText": "推广",
+        "options": [
+          {
+            "label": "quảng bá",
+            "value": "quảng bá"
+          },
+          {
+            "label": "hóa đơn",
+            "value": "hóa đơn"
+          },
+          {
+            "label": "danh thiếp",
+            "value": "danh thiếp"
+          },
+          {
+            "label": "phí vận chuyển",
+            "value": "phí vận chuyển"
+          }
+        ],
+        "answer": "quảng bá",
+        "explainVi": "推广 (tuī guǎng) = quảng bá.",
+        "audio": "audio/teacher-320637ee8867.mp3",
+        "audioSlow": "audio/slow-ce6840638d04.mp3"
+      },
+      {
+        "id": "ex-bc-t15n-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe âm thanh và chọn đúng chữ Hán:",
+        "audioText": "渠道",
+        "options": [
+          {
+            "label": "渠道",
+            "value": "渠道"
+          },
+          {
+            "label": "推广",
+            "value": "推广"
+          },
+          {
+            "label": "促销",
+            "value": "促销"
+          },
+          {
+            "label": "成立",
+            "value": "成立"
+          }
+        ],
+        "answer": "渠道",
+        "explainVi": "渠道 (qú dào) = kênh (phân phối, bán hàng).",
+        "audio": "audio/teacher-2b70e50506f6.mp3",
+        "audioSlow": "audio/slow-df39be0ef85d.mp3"
+      },
+      {
+        "id": "ex-bc-t15n-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu hoàn chỉnh và chạm thẻ theo đúng thứ tự:",
+        "audioText": "消费者喜欢用手机买产品",
+        "tiles": [
+          "买",
+          "消费者",
+          "用",
+          "喜欢",
+          "产品",
+          "手机"
+        ],
+        "answer": "消费者喜欢用手机买产品",
+        "explainVi": "Câu đúng: 消费者喜欢用手机买产品.",
+        "audio": "audio/teacher-11abdf31c994.mp3",
+        "audioSlow": "audio/slow-28a914d73e93.mp3"
+      },
+      {
+        "id": "ex-bc-t15n-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu: 「产品的___很好。」",
+        "audioText": "产品的口碑很好。",
+        "options": [
+          {
+            "label": "口碑",
+            "value": "口碑"
+          },
+          {
+            "label": "条款",
+            "value": "条款"
+          },
+          {
+            "label": "定金",
+            "value": "定金"
+          },
+          {
+            "label": "车间",
+            "value": "车间"
+          }
+        ],
+        "answer": "口碑",
+        "explainVi": "Từ còn thiếu là 口碑 (kǒu bēi).",
+        "audio": "audio/teacher-0dccdca61d4e.mp3",
+        "audioSlow": "audio/slow-061037658601.mp3"
+      },
+      {
+        "id": "ex-bc-t15n-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại trong bài và chọn ý nghĩa chính xác:",
+        "audioText": "我们要多推广产品。",
+        "options": [
+          {
+            "label": "Chúng ta phải quảng bá sản phẩm nhiều hơn.",
+            "value": "Chúng ta phải quảng bá sản phẩm nhiều hơn."
+          },
+          {
+            "label": "Hôm nay đoàn đi chơi cả ngày.",
+            "value": "Hôm nay đoàn đi chơi cả ngày."
+          },
+          {
+            "label": "Việc này không cần làm nữa.",
+            "value": "Việc này không cần làm nữa."
+          }
+        ],
+        "answer": "Chúng ta phải quảng bá sản phẩm nhiều hơn.",
+        "explainVi": "我们要多推广产品。 (wǒ men yào duō tuī guǎng chǎn pǐn.)",
+        "audio": "audio/teacher-f220425f0f3c.mp3",
+        "audioSlow": "audio/slow-e165e958999c.mp3"
+      },
+      {
+        "id": "ex-bc-t15n-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả nhanh: gõ pinyin không dấu theo âm thanh:",
+        "audioText": "促销，口碑",
+        "tiles": [
+          "促销",
+          "口碑"
+        ],
+        "answer": "cùxiāokǒubēi",
+        "explainVi": "促销，口碑 (cù xiāo, kǒu bēi)",
+        "audio": "audio/teacher-105eefd83e42.mp3",
+        "audioSlow": "audio/slow-ef5d2d8b92ce.mp3"
+      }
+    ]
+  },
+  {
+    "id": "bc-t15-viet",
+    "stage": 2,
+    "topicId": 15,
+    "title": "Viết: Marketing & quảng bá sản phẩm",
+    "type": "viet",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-bc-t15-1",
+      "w-bc-t15-2",
+      "w-bc-t15-3",
+      "w-bc-t15-4",
+      "w-bc-t15-5"
+    ],
+    "writingChars": [
+      {
+        "char": "推",
+        "pinyin": "tuī",
+        "meaningVi": "đẩy, quảng bá",
+        "radical": "扌",
+        "radicalNoteVi": "Bộ thủ (扌) — dùng tay đẩy sản phẩm ra cho nhiều người biết.",
+        "lookalikes": [
+          {
+            "hanzi": "推广",
+            "pinyin": "tuī guǎng",
+            "vi": "quảng bá, đẩy mạnh tiêu thụ"
+          },
+          {
+            "hanzi": "渠道",
+            "pinyin": "qú dào",
+            "vi": "kênh (phân phối, bán hàng)"
+          }
+        ]
+      },
+      {
+        "char": "渠",
+        "pinyin": "qú",
+        "meaningVi": "kênh, mương",
+        "radical": "氵",
+        "radicalNoteVi": "Bộ thủy (氵) là nước — kênh là đường dẫn nước, cũng là đường đưa hàng tới khách.",
+        "lookalikes": [
+          {
+            "hanzi": "推广",
+            "pinyin": "tuī guǎng",
+            "vi": "quảng bá, đẩy mạnh tiêu thụ"
+          },
+          {
+            "hanzi": "渠道",
+            "pinyin": "qú dào",
+            "vi": "kênh (phân phối, bán hàng)"
+          }
+        ]
+      },
+      {
+        "char": "促",
+        "pinyin": "cù",
+        "meaningVi": "thúc đẩy",
+        "radical": "亻",
+        "radicalNoteVi": "Bộ nhân (亻) là người — thúc người mua hành động ngay.",
+        "lookalikes": [
+          {
+            "hanzi": "推广",
+            "pinyin": "tuī guǎng",
+            "vi": "quảng bá, đẩy mạnh tiêu thụ"
+          },
+          {
+            "hanzi": "渠道",
+            "pinyin": "qú dào",
+            "vi": "kênh (phân phối, bán hàng)"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bc-t16-giao-tiep",
+    "stage": 2,
+    "topicId": 16,
+    "title": "Bán hàng livestream",
+    "type": "giao-tiep",
+    "xp": 35,
+    "coinReward": 45,
+    "storyContextVi": "Đoàn tới Nam Kinh — điểm cuối của Chặng 2. Tối nay Yubao lần đầu làm người dẫn trong một buổi bán hàng livestream. Nếu buổi phát thành công, hợp đồng lớn coi như khép lại trọn vẹn.",
+    "bridgeFromPrevVi": "Ở Thượng Hải, đoàn đã quảng bá sản phẩm qua các kênh truyền thống. Giờ thử kênh bán hàng trực tuyến đang rất nóng.",
+    "bridgeToNextVi": "Chặng 2 khép lại: hợp đồng đã ký, hàng đã bán. Sang Chặng 3, đoàn chuyển sang vận hành: họp hành, báo cáo và chăm sóc khách hàng lâu dài.",
+    "recapWordIds": [],
+    "grammarSpotlight": {
+      "title": "Chốt đơn trực tuyến: 马上下单、销量不错",
+      "formula": "___ 开始了，请大家马上 ___",
+      "explainVi": "Ngôn ngữ livestream rất nhanh và ngắn: giới thiệu sản phẩm, đưa đường link, kêu gọi đặt hàng ngay. Khi có chương trình giá sốc trong vài giây, phải nhắc khách đặt hàng thật nhanh kẻo hết.",
+      "vsVietnameseVi": "Giống hệt các buổi live bán hàng ở Việt Nam: 'chốt đơn ngay', 'link ở đây' — chỉ khác ngôn ngữ.",
+      "commonMistakeVi": "Đừng đọc sai giá trong lúc phát trực tiếp: đọc chậm và rõ từng con số, khách nghe nhầm sẽ khiếu nại ngay.",
+      "examples": [
+        {
+          "hanzi": "秒杀开始了，请马上下单。",
+          "pinyin": "miǎo shā kāi shǐ le, qǐng mǎ shàng xià dān.",
+          "vi": "Chương trình săn sale bắt đầu rồi, xin hãy đặt hàng ngay.",
+          "audio": "audio/teacher-cb9e8c34c940.mp3"
+        },
+        {
+          "hanzi": "今天的销量很好。",
+          "pinyin": "jīn tiān de xiāo liàng hěn hǎo.",
+          "vi": "Doanh số hôm nay rất tốt.",
+          "audio": "audio/teacher-a101aa303680.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Bán hàng livestream là kênh bán lẻ khổng lồ ở Trung Quốc: một buổi phát của người dẫn nổi tiếng có thể bán hết hàng trong vài phút, nên câu 'đặt hàng ngay' là câu nói cửa miệng.",
+    "newWords": [
+      "w-bc-t16-1",
+      "w-bc-t16-2",
+      "w-bc-t16-3",
+      "w-bc-t16-4",
+      "w-bc-t16-5"
+    ],
+    "patterns": [
+      {
+        "id": "p-bc-t16-1",
+        "frame": "请大家马上___。",
+        "pinyin": "qǐng dà jiā mǎ shàng ___.",
+        "meaningVi": "Xin mọi người ___ ngay.",
+        "exampleHanzi": "请大家马上下单。",
+        "examplePinyin": "qǐng dà jiā mǎ shàng xià dān.",
+        "exampleVi": "Xin mọi người đặt hàng ngay.",
+        "slots": {
+          "promptVi": "Kêu gọi đặt hàng ngay:",
+          "choices": [
+            {
+              "hanzi": "敬酒",
+              "pinyin": "jìng jiǔ",
+              "vi": "mời rượu"
+            },
+            {
+              "hanzi": "盖章",
+              "pinyin": "gài zhāng",
+              "vi": "đóng dấu"
+            },
+            {
+              "hanzi": "干杯",
+              "pinyin": "gān bēi",
+              "vi": "cạn ly"
+            }
+          ],
+          "answerHanzi": "下单"
+        },
+        "audio": "audio/teacher-b75df87a6110.mp3"
+      },
+      {
+        "id": "p-bc-t16-2",
+        "frame": "___在手机上，请看。",
+        "pinyin": "___ zài shǒu jī shàng, qǐng kàn.",
+        "meaningVi": "___ ở trên điện thoại, xin hãy xem.",
+        "exampleHanzi": "链接在手机上，请看。",
+        "examplePinyin": "liàn jiē zài shǒu jī shàng, qǐng kàn.",
+        "exampleVi": "Đường link ở trên điện thoại, xin hãy xem.",
+        "slots": {
+          "promptVi": "Nói đường link ở trên điện thoại:",
+          "choices": [
+            {
+              "hanzi": "链接",
+              "pinyin": "liàn jiē",
+              "vi": "đường link"
+            },
+            {
+              "hanzi": "名片",
+              "pinyin": "míng piàn",
+              "vi": "danh thiếp"
+            },
+            {
+              "hanzi": "发票",
+              "pinyin": "fā piào",
+              "vi": "hóa đơn"
+            }
+          ],
+          "answerHanzi": "链接"
+        },
+        "audio": "audio/teacher-efaa92fcfc23.mp3"
+      },
+      {
+        "id": "p-bc-t16-3",
+        "frame": "今天的___很好。",
+        "pinyin": "jīn tiān de ___ hěn hǎo.",
+        "meaningVi": "___ hôm nay rất tốt.",
+        "exampleHanzi": "今天的销量很好。",
+        "examplePinyin": "jīn tiān de xiāo liàng hěn hǎo.",
+        "exampleVi": "Doanh số hôm nay rất tốt.",
+        "slots": {
+          "promptVi": "Nói doanh số hôm nay rất tốt:",
+          "choices": [
+            {
+              "hanzi": "销量",
+              "pinyin": "xiāo liàng",
+              "vi": "doanh số"
+            },
+            {
+              "hanzi": "天气",
+              "pinyin": "tiān qì",
+              "vi": "thời tiết"
+            },
+            {
+              "hanzi": "运费",
+              "pinyin": "yùn fèi",
+              "vi": "phí vận chuyển"
+            }
+          ],
+          "answerHanzi": "销量"
+        },
+        "audio": "audio/teacher-a101aa303680.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "今天晚上你做主播，介绍产品。",
+        "pinyin": "jīn tiān wǎn shang nǐ zuò zhǔ bō, jiè shào chǎn pǐn.",
+        "vi": "Tối nay bạn làm người dẫn livestream, giới thiệu sản phẩm.",
+        "mode": "npc",
+        "audio": "audio/formal-bb5b6df1d4ce.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "好的，链接在哪里？",
+        "pinyin": "hǎo de, liàn jiē zài nǎ lǐ?",
+        "vi": "Vâng, đường link ở đâu ạ?",
+        "mode": "choice",
+        "goalLabel": "Hỏi vị trí đường link",
+        "choices": [
+          {
+            "hanzi": "好的，链接在哪里？",
+            "pinyin": "hǎo de, liàn jiē zài nǎ lǐ?",
+            "vi": "Vâng, đường link ở đâu ạ?",
+            "correct": true
+          },
+          {
+            "hanzi": "好的，我去喝茶。",
+            "pinyin": "hǎo de, wǒ qù hē chá.",
+            "vi": "Vâng, tôi đi uống trà.",
+            "correct": false
+          },
+          {
+            "hanzi": "产品太贵了。",
+            "pinyin": "chǎn pǐn tài guì le.",
+            "vi": "Sản phẩm đắt quá.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-257fb30ad542.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "链接在手机上，消费者可以下单。",
+        "pinyin": "liàn jiē zài shǒu jī shàng, xiāo fèi zhě kě yǐ xià dān.",
+        "vi": "Đường link ở trên điện thoại, người tiêu dùng có thể đặt hàng.",
+        "mode": "npc",
+        "audio": "audio/formal-c121dbb4a875.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "请消费者马上下单。",
+        "pinyin": "qǐng xiāo fèi zhě mǎ shàng xià dān.",
+        "vi": "Xin người tiêu dùng đặt hàng ngay.",
+        "mode": "tiles",
+        "goalLabel": "Kêu gọi đặt hàng ngay",
+        "tilePrompt": [
+          "请",
+          "消费者",
+          "马上",
+          "下单"
+        ],
+        "audio": "audio/male-2cb17e211468.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "晚上有秒杀，产品很便宜。",
+        "pinyin": "wǎn shang yǒu miǎo shā, chǎn pǐn hěn pián yi.",
+        "vi": "Buổi tối có chương trình săn sale chớp nhoáng, sản phẩm rất rẻ.",
+        "mode": "npc",
+        "audio": "audio/formal-86be6ccc5e36.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "秒杀开始了，大家快下单！",
+        "pinyin": "miǎo shā kāi shǐ le, dà jiā kuài xià dān!",
+        "vi": "Chương trình săn sale bắt đầu rồi, mọi người mau đặt hàng!",
+        "mode": "choice",
+        "goalLabel": "Mở màn săn sale",
+        "choices": [
+          {
+            "hanzi": "秒杀开始了，大家快下单！",
+            "pinyin": "miǎo shā kāi shǐ le, dà jiā kuài xià dān!",
+            "vi": "Chương trình săn sale bắt đầu rồi, mọi người mau đặt hàng!",
+            "correct": true
+          },
+          {
+            "hanzi": "大家请盖章。",
+            "pinyin": "dà jiā qǐng gài zhāng.",
+            "vi": "Mọi người xin hãy đóng dấu.",
+            "correct": false
+          },
+          {
+            "hanzi": "今天不卖了。",
+            "pinyin": "jīn tiān bù mài le.",
+            "vi": "Hôm nay không bán nữa.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-1b3c3244256f.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "今天的销量很好，你做得好。",
+        "pinyin": "jīn tiān de xiāo liàng hěn hǎo, nǐ zuò de hǎo.",
+        "vi": "Doanh số hôm nay rất tốt, bạn làm tốt lắm.",
+        "mode": "npc",
+        "audio": "audio/formal-bfddb3261796.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "谢谢大家，明天见！",
+        "pinyin": "xiè xie dà jiā, míng tiān jiàn!",
+        "vi": "Cảm ơn mọi người, mai gặp lại nhé!",
+        "mode": "shadow",
+        "goalLabel": "Chào kết buổi phát",
+        "audio": "audio/male-36cebda44317.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-bc-t16g-1",
+        "kind": "meaning-choice",
+        "promptVi": "「秒杀开始了，请马上下单。」 có nghĩa là gì?",
+        "hanziPrompt": "秒杀开始了，请马上下单。",
+        "pinyinPrompt": "miǎo shā kāi shǐ le, qǐng mǎ shàng xià dān.",
+        "options": [
+          {
+            "label": "Chương trình săn sale bắt đầu rồi, xin hãy đặt hàng ngay.",
+            "value": "Chương trình săn sale bắt đầu rồi, xin hãy đặt hàng ngay."
+          },
+          {
+            "label": "Câu này không liên quan tới bài học hôm nay.",
+            "value": "Câu này không liên quan tới bài học hôm nay."
+          },
+          {
+            "label": "Mọi việc để sang năm mới làm.",
+            "value": "Mọi việc để sang năm mới làm."
+          },
+          {
+            "label": "Hôm nay đoàn không làm việc.",
+            "value": "Hôm nay đoàn không làm việc."
+          }
+        ],
+        "answer": "Chương trình săn sale bắt đầu rồi, xin hãy đặt hàng ngay."
+      },
+      {
+        "id": "ex-bc-t16g-2",
+        "kind": "hanzi-choice",
+        "promptVi": "Chọn chữ Hán có nghĩa 'người dẫn chương trình livestream'",
+        "options": [
+          {
+            "label": "主播",
+            "value": "主播"
+          },
+          {
+            "label": "链接",
+            "value": "链接"
+          },
+          {
+            "label": "交换",
+            "value": "交换"
+          },
+          {
+            "label": "单价",
+            "value": "单价"
+          }
+        ],
+        "answer": "主播"
+      },
+      {
+        "id": "ex-bc-t16g-3",
+        "kind": "match-pairs",
+        "promptVi": "Ghép 4 cặp từ mới của bài:",
+        "pairs": [
+          {
+            "hanzi": "主播",
+            "pinyin": "zhǔ bō",
+            "vi": "người dẫn chương trình livestream"
+          },
+          {
+            "hanzi": "下单",
+            "pinyin": "xià dān",
+            "vi": "đặt hàng (trực tuyến)"
+          },
+          {
+            "hanzi": "链接",
+            "pinyin": "liàn jiē",
+            "vi": "đường liên kết, link"
+          },
+          {
+            "hanzi": "销量",
+            "pinyin": "xiāo liàng",
+            "vi": "doanh số bán ra, lượng bán"
+          }
+        ],
+        "answer": "matched"
+      },
+      {
+        "id": "ex-bc-t16g-4",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ đúng: 「___在手机上，请看。」",
+        "hanziPrompt": "___在手机上，请看。",
+        "pinyinPrompt": "___ zài shǒu jī shàng, qǐng kàn.",
+        "options": [
+          {
+            "label": "链接",
+            "value": "链接"
+          },
+          {
+            "label": "条款",
+            "value": "条款"
+          },
+          {
+            "label": "仓库",
+            "value": "仓库"
+          },
+          {
+            "label": "菜单",
+            "value": "菜单"
+          }
+        ],
+        "answer": "链接"
+      },
+      {
+        "id": "ex-bc-t16g-5",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép các thẻ thành câu đúng của bài:",
+        "tiles": [
+          "下单",
+          "请",
+          "马上",
+          "消费者"
+        ],
+        "answer": "请消费者马上下单",
+        "pinyinPrompt": "qǐng xiāo fèi zhě mǎ shàng xià dān"
+      },
+      {
+        "id": "ex-bc-t16g-6",
+        "kind": "meaning-choice",
+        "promptVi": "「今天的销量很好。」 có nghĩa là gì?",
+        "hanziPrompt": "今天的销量很好。",
+        "pinyinPrompt": "jīn tiān de xiāo liàng hěn hǎo.",
+        "options": [
+          {
+            "label": "Đoàn đi uống trà cả ngày.",
+            "value": "Đoàn đi uống trà cả ngày."
+          },
+          {
+            "label": "Doanh số hôm nay rất tốt.",
+            "value": "Doanh số hôm nay rất tốt."
+          },
+          {
+            "label": "Không ai làm việc hôm nay.",
+            "value": "Không ai làm việc hôm nay."
+          },
+          {
+            "label": "Việc này để năm sau làm.",
+            "value": "Việc này để năm sau làm."
+          }
+        ],
+        "answer": "Doanh số hôm nay rất tốt."
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "链接在哪里？",
+        "npcPinyin": "liàn jiē zài nǎ lǐ?",
+        "npcVi": "Đường link ở đâu?",
+        "promptVi": "Chỉ đường link trên điện thoại:",
+        "options": [
+          {
+            "hanzi": "链接在手机上，请看。",
+            "pinyin": "liàn jiē zài shǒu jī shàng, qǐng kàn.",
+            "vi": "Đường link ở trên điện thoại, xin hãy xem.",
+            "correct": true
+          },
+          {
+            "hanzi": "链接在工厂。",
+            "pinyin": "liàn jiē zài gōng chǎng.",
+            "vi": "Đường link ở nhà máy.",
+            "correct": false
+          },
+          {
+            "hanzi": "我不知道。",
+            "pinyin": "wǒ bù zhī dào.",
+            "vi": "Tôi không biết.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "链接在手机上，请看。",
+        "npcAudio": "audio/female-72e8d306abdf.mp3",
+        "replyAudio": "audio/male-eeebbfabcfd3.mp3"
+      },
+      {
+        "npcHanzi": "秒杀开始了吗？",
+        "npcPinyin": "miǎo shā kāi shǐ le ma?",
+        "npcVi": "Chương trình săn sale bắt đầu chưa?",
+        "promptVi": "Báo đã bắt đầu, kêu gọi đặt hàng:",
+        "options": [
+          {
+            "hanzi": "开始了，请马上下单！",
+            "pinyin": "kāi shǐ le, qǐng mǎ shàng xià dān!",
+            "vi": "Bắt đầu rồi, xin hãy đặt hàng ngay!",
+            "correct": true
+          },
+          {
+            "hanzi": "还没有，明年开始。",
+            "pinyin": "hái méi yǒu, míng nián kāi shǐ.",
+            "vi": "Chưa, sang năm mới bắt đầu.",
+            "correct": false
+          },
+          {
+            "hanzi": "大家干杯。",
+            "pinyin": "dà jiā gān bēi.",
+            "vi": "Mọi người cạn ly.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "开始了，请马上下单！",
+        "npcAudio": "audio/female-592a642e8988.mp3",
+        "replyAudio": "audio/male-7b8a915b627d.mp3"
+      },
+      {
+        "npcHanzi": "今天的销量怎么样？",
+        "npcPinyin": "jīn tiān de xiāo liàng zěn me yàng?",
+        "npcVi": "Doanh số hôm nay thế nào?",
+        "promptVi": "Báo doanh số rất tốt:",
+        "options": [
+          {
+            "hanzi": "销量很好，消费者很满意。",
+            "pinyin": "xiāo liàng hěn hǎo, xiāo fèi zhě hěn mǎn yì.",
+            "vi": "Doanh số rất tốt, người tiêu dùng rất hài lòng.",
+            "correct": true
+          },
+          {
+            "hanzi": "销量不好。",
+            "pinyin": "xiāo liàng bù hǎo.",
+            "vi": "Doanh số không tốt.",
+            "correct": false
+          },
+          {
+            "hanzi": "我要投诉。",
+            "pinyin": "wǒ yào tóu sù.",
+            "vi": "Tôi muốn khiếu nại.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "销量很好，消费者很满意。",
+        "npcAudio": "audio/female-aac85808c316.mp3",
+        "replyAudio": "audio/male-a6f62a5c88ca.mp3"
+      }
+    ]
+  },
+  {
+    "id": "bc-t16-doc",
+    "stage": 2,
+    "topicId": 16,
+    "title": "Đọc: Buổi livestream đầu tiên của Yubao",
+    "type": "doc",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [],
+    "readingId": "r-bc-t16"
+  },
+  {
+    "id": "bc-t16-nghe",
+    "stage": 2,
+    "topicId": 16,
+    "title": "Nghe: Bán hàng livestream",
+    "type": "nghe",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-bc-t16-1",
+      "w-bc-t16-2",
+      "w-bc-t16-3",
+      "w-bc-t16-4",
+      "w-bc-t16-5"
+    ],
+    "listeningTracks": [
+      {
+        "id": "lt-bc-t16-1",
+        "speaker": "经理",
+        "hanzi": "今天晚上Yubao做主播。",
+        "pinyin": "jīn tiān wǎn shang Yubao zuò zhǔ bō.",
+        "vi": "Tối nay Yubao làm người dẫn livestream.",
+        "voiceRole": "formal",
+        "audio": "audio/formal-c4a7233a8d6b.mp3",
+        "audioSlow": "audio/slow-e7c98e136cb1.mp3"
+      },
+      {
+        "id": "lt-bc-t16-2",
+        "speaker": "Yubao",
+        "hanzi": "链接在手机上，请看。",
+        "pinyin": "liàn jiē zài shǒu jī shàng, qǐng kàn.",
+        "vi": "Đường link ở trên điện thoại, xin hãy xem.",
+        "voiceRole": "male",
+        "audio": "audio/male-eeebbfabcfd3.mp3",
+        "audioSlow": "audio/slow-6abc45621b60.mp3"
+      },
+      {
+        "id": "lt-bc-t16-3",
+        "speaker": "经理",
+        "hanzi": "秒杀开始了，产品很便宜。",
+        "pinyin": "miǎo shā kāi shǐ le, chǎn pǐn hěn pián yi.",
+        "vi": "Chương trình săn sale bắt đầu rồi, sản phẩm rất rẻ.",
+        "voiceRole": "formal",
+        "audio": "audio/formal-2c05a1e6b6ab.mp3",
+        "audioSlow": "audio/slow-f62dfb865afd.mp3"
+      },
+      {
+        "id": "lt-bc-t16-4",
+        "speaker": "Yubao",
+        "hanzi": "今天的销量很好，谢谢大家。",
+        "pinyin": "jīn tiān de xiāo liàng hěn hǎo, xiè xie dà jiā.",
+        "vi": "Doanh số hôm nay rất tốt, cảm ơn mọi người.",
+        "voiceRole": "male",
+        "audio": "audio/male-3dca508e5e0c.mp3",
+        "audioSlow": "audio/slow-62f830b98269.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-bc-t16n-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe từ vựng sau và chọn nghĩa tiếng Việt đúng:",
+        "audioText": "主播",
+        "options": [
+          {
+            "label": "người dẫn livestream",
+            "value": "người dẫn livestream"
+          },
+          {
+            "label": "hóa đơn",
+            "value": "hóa đơn"
+          },
+          {
+            "label": "danh thiếp",
+            "value": "danh thiếp"
+          },
+          {
+            "label": "phí vận chuyển",
+            "value": "phí vận chuyển"
+          }
+        ],
+        "answer": "người dẫn livestream",
+        "explainVi": "主播 (zhǔ bō) = người dẫn livestream.",
+        "audio": "audio/teacher-f591b39dae24.mp3",
+        "audioSlow": "audio/slow-579d88036aa4.mp3"
+      },
+      {
+        "id": "ex-bc-t16n-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe âm thanh và chọn đúng chữ Hán:",
+        "audioText": "下单",
+        "options": [
+          {
+            "label": "下单",
+            "value": "下单"
+          },
+          {
+            "label": "主播",
+            "value": "主播"
+          },
+          {
+            "label": "销量",
+            "value": "销量"
+          },
+          {
+            "label": "成立",
+            "value": "成立"
+          }
+        ],
+        "answer": "下单",
+        "explainVi": "下单 (xià dān) = đặt hàng (trực tuyến).",
+        "audio": "audio/teacher-3e67190c680f.mp3",
+        "audioSlow": "audio/slow-1871cbaf563b.mp3"
+      },
+      {
+        "id": "ex-bc-t16n-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu hoàn chỉnh và chạm thẻ theo đúng thứ tự:",
+        "audioText": "请消费者马上下单",
+        "tiles": [
+          "下单",
+          "请",
+          "马上",
+          "消费者"
+        ],
+        "answer": "请消费者马上下单",
+        "explainVi": "Câu đúng: 请消费者马上下单.",
+        "audio": "audio/teacher-10a3b32f3663.mp3",
+        "audioSlow": "audio/slow-89383585565e.mp3"
+      },
+      {
+        "id": "ex-bc-t16n-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu: 「___在手机上，请看。」",
+        "audioText": "链接在手机上，请看。",
+        "options": [
+          {
+            "label": "链接",
+            "value": "链接"
+          },
+          {
+            "label": "条款",
+            "value": "条款"
+          },
+          {
+            "label": "仓库",
+            "value": "仓库"
+          },
+          {
+            "label": "菜单",
+            "value": "菜单"
+          }
+        ],
+        "answer": "链接",
+        "explainVi": "Từ còn thiếu là 链接 (liàn jiē).",
+        "audio": "audio/teacher-efaa92fcfc23.mp3",
+        "audioSlow": "audio/slow-6abc45621b60.mp3"
+      },
+      {
+        "id": "ex-bc-t16n-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại trong bài và chọn ý nghĩa chính xác:",
+        "audioText": "链接在手机上，请看。",
+        "options": [
+          {
+            "label": "Đường link ở trên điện thoại, xin hãy xem.",
+            "value": "Đường link ở trên điện thoại, xin hãy xem."
+          },
+          {
+            "label": "Hôm nay đoàn đi chơi cả ngày.",
+            "value": "Hôm nay đoàn đi chơi cả ngày."
+          },
+          {
+            "label": "Việc này không cần làm nữa.",
+            "value": "Việc này không cần làm nữa."
+          }
+        ],
+        "answer": "Đường link ở trên điện thoại, xin hãy xem.",
+        "explainVi": "链接在手机上，请看。 (liàn jiē zài shǒu jī shàng, qǐng kàn.)",
+        "audio": "audio/teacher-efaa92fcfc23.mp3",
+        "audioSlow": "audio/slow-6abc45621b60.mp3"
+      },
+      {
+        "id": "ex-bc-t16n-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả nhanh: gõ pinyin không dấu theo âm thanh:",
+        "audioText": "下单，销量",
+        "tiles": [
+          "下单",
+          "销量"
+        ],
+        "answer": "xiàdānxiāoliàng",
+        "explainVi": "下单，销量 (xià dān, xiāo liàng)",
+        "audio": "audio/teacher-7f776f7ef326.mp3",
+        "audioSlow": "audio/slow-48078c8c0a40.mp3"
+      }
+    ]
+  },
+  {
+    "id": "bc-t16-viet",
+    "stage": 2,
+    "topicId": 16,
+    "title": "Viết: Bán hàng livestream",
+    "type": "viet",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-bc-t16-1",
+      "w-bc-t16-2",
+      "w-bc-t16-3",
+      "w-bc-t16-4",
+      "w-bc-t16-5"
+    ],
+    "writingChars": [
+      {
+        "char": "播",
+        "pinyin": "bō",
+        "meaningVi": "phát, gieo",
+        "radical": "扌",
+        "radicalNoteVi": "Bộ thủ (扌) — gieo thông tin ra cho nhiều người cùng lúc.",
+        "lookalikes": [
+          {
+            "hanzi": "主播",
+            "pinyin": "zhǔ bō",
+            "vi": "người dẫn chương trình livestream"
+          },
+          {
+            "hanzi": "下单",
+            "pinyin": "xià dān",
+            "vi": "đặt hàng (trực tuyến)"
+          }
+        ]
+      },
+      {
+        "char": "链",
+        "pinyin": "liàn",
+        "meaningVi": "dây xích, liên kết",
+        "radical": "钅",
+        "radicalNoteVi": "Bộ kim (钅) là kim loại — các mắt xích nối nhau như đường link nối các trang.",
+        "lookalikes": [
+          {
+            "hanzi": "主播",
+            "pinyin": "zhǔ bō",
+            "vi": "người dẫn chương trình livestream"
+          },
+          {
+            "hanzi": "下单",
+            "pinyin": "xià dān",
+            "vi": "đặt hàng (trực tuyến)"
+          }
+        ]
+      },
+      {
+        "char": "秒",
+        "pinyin": "miǎo",
+        "meaningVi": "giây (thời gian)",
+        "radical": "禾",
+        "radicalNoteVi": "Bộ hòa (禾) là cây lúa — đơn vị thời gian rất ngắn, chỉ một cái chớp mắt.",
+        "lookalikes": [
+          {
+            "hanzi": "主播",
+            "pinyin": "zhǔ bō",
+            "vi": "người dẫn chương trình livestream"
+          },
+          {
+            "hanzi": "下单",
+            "pinyin": "xià dān",
+            "vi": "đặt hàng (trực tuyến)"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bc-stage-2-test",
+    "stage": 2,
+    "topicId": 100,
+    "title": "Kiểm tra tổng hợp Chặng 2 — Giao dịch",
+    "type": "stage-test",
+    "xp": 60,
+    "coinReward": 100,
+    "newWords": [],
+    "stageTestItems": [
+      {
+        "id": "st-bc-2-1",
+        "skill": "giao-tiep",
+        "promptVi": "Khách hàng vừa khiếu nại. Chọn câu trả lời đúng của Yubao.",
+        "passageHanzi": "经理：客户投诉了，产品有问题。Yubao：__________",
+        "passagePinyin": "jīng lǐ: kè hù tóu sù le, chǎn pǐn yǒu wèn tí. Yubao: __________",
+        "passageVi": "Quản lý: Khách hàng đã khiếu nại, sản phẩm có vấn đề. Yubao: __________",
+        "options": [
+          {
+            "label": "我们会处理，可以退换。",
+            "value": "我们会处理，可以退换。"
+          },
+          {
+            "label": "我们不知道。",
+            "value": "我们不知道。"
+          },
+          {
+            "label": "产品很贵。",
+            "value": "产品很贵。"
+          },
+          {
+            "label": "明天再说吧。",
+            "value": "明天再说吧。"
+          }
+        ],
+        "answer": "我们会处理，可以退换。",
+        "explainVi": "Khi khách khiếu nại, câu trả lời chuẩn là nhận xử lý và đưa cách giải quyết: có thể đổi trả.",
+        "audio": "audio/female-2f95879a7e95.mp3"
+      },
+      {
+        "id": "st-bc-2-2",
+        "skill": "doc",
+        "promptVi": "Đọc đoạn văn và chọn câu đúng với nội dung.",
+        "passageHanzi": "今天，Yubao和经理签订合同。Yubao先看合同的条款，条款很清楚。签订以后，合同明天生效。最后，经理盖章了。",
+        "passagePinyin": "jīn tiān, Yubao hé jīng lǐ qiān dìng hé tong. Yubao xiān kàn hé tong de tiáo kuǎn, tiáo kuǎn hěn qīng chu. qiān dìng yǐ hòu, hé tong míng tiān shēng xiào. zuì hòu, jīng lǐ gài zhāng le.",
+        "passageVi": "Hôm nay, Yubao và quản lý ký kết hợp đồng. Yubao xem các điều khoản của hợp đồng trước, điều khoản rất rõ ràng. Sau khi ký kết, hợp đồng có hiệu lực từ ngày mai. Cuối cùng, quản lý đã đóng dấu.",
+        "options": [
+          {
+            "label": "合同明天生效。",
+            "value": "合同明天生效。"
+          },
+          {
+            "label": "Yubao先盖章。",
+            "value": "Yubao先盖章。"
+          },
+          {
+            "label": "条款不清楚。",
+            "value": "条款不清楚。"
+          }
+        ],
+        "answer": "合同明天生效。",
+        "explainVi": "Đoạn văn nói rõ: sau khi ký kết, hợp đồng có hiệu lực từ ngày mai."
+      },
+      {
+        "id": "st-bc-2-3",
+        "skill": "nghe",
+        "promptVi": "Nghe câu sau và chọn nghĩa đúng.",
+        "audioText": "秒杀开始了，请马上下单。",
+        "options": [
+          {
+            "label": "Chương trình săn sale bắt đầu rồi, hãy đặt hàng ngay.",
+            "value": "Chương trình săn sale bắt đầu rồi, hãy đặt hàng ngay."
+          },
+          {
+            "label": "Xin hãy đóng dấu hợp đồng ngay.",
+            "value": "Xin hãy đóng dấu hợp đồng ngay."
+          },
+          {
+            "label": "Hôm nay không bán hàng nữa.",
+            "value": "Hôm nay không bán hàng nữa."
+          }
+        ],
+        "answer": "Chương trình săn sale bắt đầu rồi, hãy đặt hàng ngay.",
+        "explainVi": "秒杀 là chương trình giá sốc trong thời gian rất ngắn, 下单 là đặt hàng.",
+        "audio": "audio/teacher-cb9e8c34c940.mp3",
+        "audioSlow": "audio/slow-546c796b5c12.mp3"
+      },
+      {
+        "id": "st-bc-2-4",
+        "skill": "viet",
+        "promptVi": "Từ nào dưới đây là từ 'điều khoản' trong hợp đồng?",
+        "writingChar": {
+          "char": "条",
+          "pinyin": "tiáo",
+          "meaningVi": "điều, mục",
+          "radical": "木",
+          "radicalNoteVi": "Bộ mộc (木) — các điều khoản xếp thành từng mục như hàng cây.",
+          "lookalikes": [
+            {
+              "hanzi": "条款",
+              "pinyin": "tiáo kuǎn",
+              "vi": "điều khoản"
+            },
+            {
+              "hanzi": "冬",
+              "pinyin": "dōng",
+              "vi": "mùa đông"
+            }
+          ]
+        },
+        "options": [
+          {
+            "label": "条款",
+            "value": "条款"
+          },
+          {
+            "label": "冬天",
+            "value": "冬天"
+          },
+          {
+            "label": "服务",
+            "value": "服务"
+          }
+        ],
+        "answer": "条款",
+        "explainVi": "条款 (tiáo kuǎn) là từ chỉ các điều khoản trong hợp đồng."
+      },
+      {
+        "id": "st-bc-2-5",
+        "skill": "giao-tiep",
+        "promptVi": "Đang có đợt khuyến mãi. Chọn câu nói đúng của Yubao với khách.",
+        "passageHanzi": "消费者：今天有促销吗？Yubao：__________",
+        "passagePinyin": "xiāo fèi zhě: jīn tiān yǒu cù xiāo ma? Yubao: __________",
+        "passageVi": "Người tiêu dùng: Hôm nay có khuyến mãi không? Yubao: __________",
+        "options": [
+          {
+            "label": "有，今天促销，产品很便宜。",
+            "value": "有，今天促销，产品很便宜。"
+          },
+          {
+            "label": "请先盖章。",
+            "value": "请先盖章。"
+          },
+          {
+            "label": "我要投诉。",
+            "value": "我要投诉。"
+          },
+          {
+            "label": "合同生效了。",
+            "value": "合同生效了。"
+          }
+        ],
+        "answer": "有，今天促销，产品很便宜。",
+        "explainVi": "Câu hỏi về khuyến mãi nên câu trả lời đúng là xác nhận có khuyến mãi và sản phẩm rất rẻ.",
+        "audio": "audio/female-b633c3d03694.mp3"
+      },
+      {
+        "id": "st-bc-2-6",
+        "skill": "doc",
+        "promptVi": "Đọc đoạn văn và chọn câu đúng với nội dung.",
+        "passageHanzi": "今天晚上，Yubao做主播。链接在手机上，消费者马上下单。今天的销量很好，经理很高兴。",
+        "passagePinyin": "jīn tiān wǎn shang, Yubao zuò zhǔ bō. liàn jiē zài shǒu jī shàng, xiāo fèi zhě mǎ shàng xià dān. jīn tiān de xiāo liàng hěn hǎo, jīng lǐ hěn gāo xìng.",
+        "passageVi": "Tối nay, Yubao làm người dẫn livestream. Đường link ở trên điện thoại, người tiêu dùng đặt hàng ngay. Doanh số hôm nay rất tốt, quản lý rất vui.",
+        "options": [
+          {
+            "label": "今天的销量很好。",
+            "value": "今天的销量很好。"
+          },
+          {
+            "label": "没有消费者下单。",
+            "value": "没有消费者下单。"
+          },
+          {
+            "label": "Yubao今天签订合同。",
+            "value": "Yubao今天签订合同。"
+          }
+        ],
+        "answer": "今天的销量很好。",
+        "explainVi": "Đoạn văn nói doanh số hôm nay rất tốt nên quản lý rất vui."
+      },
+      {
+        "id": "st-bc-2-7",
+        "skill": "nghe",
+        "promptVi": "Nghe câu sau và chọn nghĩa đúng.",
+        "audioText": "如果违约，要赔偿客户。",
+        "options": [
+          {
+            "label": "Nếu vi phạm hợp đồng thì phải bồi thường cho khách hàng.",
+            "value": "Nếu vi phạm hợp đồng thì phải bồi thường cho khách hàng."
+          },
+          {
+            "label": "Nếu sản phẩm rẻ thì mua nhiều.",
+            "value": "Nếu sản phẩm rẻ thì mua nhiều."
+          },
+          {
+            "label": "Hôm nay ký hợp đồng mới.",
+            "value": "Hôm nay ký hợp đồng mới."
+          }
+        ],
+        "answer": "Nếu vi phạm hợp đồng thì phải bồi thường cho khách hàng.",
+        "explainVi": "违约 là vi phạm hợp đồng, 赔偿 là bồi thường.",
+        "audio": "audio/teacher-e0cb9c49171a.mp3",
+        "audioSlow": "audio/slow-6adf43cdcb3d.mp3"
+      },
+      {
+        "id": "st-bc-2-8",
+        "skill": "viet",
+        "promptVi": "Từ nào dưới đây là từ 'bồi thường'?",
+        "writingChar": {
+          "char": "赔",
+          "pinyin": "péi",
+          "meaningVi": "bồi thường, đền",
+          "radical": "贝",
+          "radicalNoteVi": "Bộ bối (贝) là vỏ sò — xưa dùng làm tiền, nên chữ này gắn với tiền bạc.",
+          "lookalikes": [
+            {
+              "hanzi": "赔偿",
+              "pinyin": "péi cháng",
+              "vi": "bồi thường"
+            },
+            {
+              "hanzi": "处理",
+              "pinyin": "chǔ lǐ",
+              "vi": "xử lý"
+            }
+          ]
+        },
+        "options": [
+          {
+            "label": "赔偿",
+            "value": "赔偿"
+          },
+          {
+            "label": "处理",
+            "value": "处理"
+          },
+          {
+            "label": "收款",
+            "value": "收款"
+          }
+        ],
+        "answer": "赔偿",
+        "explainVi": "赔偿 (péi cháng) là từ chỉ việc bồi thường cho khách hàng."
+      }
+    ]
+  }
+]

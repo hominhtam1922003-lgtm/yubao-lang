@@ -1,0 +1,324 @@
+/**
+ * Cửa sổ Đăng nhập / Tạo tài khoản đa phương thức chuẩn Duolingo (`AuthModal.ts`):
+ * - 1 chạm Google Sign-In
+ * - Số điện thoại + Mã xác minh SMS 6 số (+84 Việt Nam) kèm đếm ngược gửi lại 60 giây
+ * - Email & Mật khẩu (Đăng nhập / Đăng ký mới / Quên mật khẩu / Hiện-Ẩn mật khẩu)
+ * - Luôn có lối "Tiếp tục học với Khách" không khóa trải nghiệm!
+ */
+
+import {
+  sendPasswordReset,
+  sendPhoneSmsOtp,
+  signInWithEmail,
+  signInWithGoogle,
+  signUpWithEmail,
+  verifyPhoneSmsOtp,
+} from '../services/authService';
+import { escapeHtml } from '../utils/html';
+
+let activeModal: HTMLElement | null = null;
+let activeTimer: number | null = null;
+
+export function closeAuthModal(): void {
+  if (activeTimer !== null) {
+    window.clearInterval(activeTimer);
+    activeTimer = null;
+  }
+  activeModal?.remove();
+  activeModal = null;
+}
+
+export function openAuthModal(opts?: {
+  initialTab?: 'google' | 'phone' | 'email';
+  titleVi?: string;
+  subtitleVi?: string;
+  onSuccess?: () => void;
+  onContinueGuest?: () => void;
+}): void {
+  closeAuthModal();
+  let tab: 'google' | 'phone' | 'email' = opts?.initialTab ?? 'google';
+  let emailMode: 'login' | 'signup' = 'signup';
+  let showPass = false;
+  let phoneDraft = '';
+  let phoneSentTo = '';
+  let smsCooldown = 0;
+  let emailDraft = '';
+  let nameDraft = '';
+  let passDraft = '';
+  let statusMsg = '';
+  let statusErr = false;
+  let busy = false;
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'yw-guidebook-modal';
+  backdrop.setAttribute('role', 'dialog');
+  backdrop.setAttribute('aria-modal', 'true');
+
+  const startSmsCooldown = () => {
+    if (activeTimer !== null) window.clearInterval(activeTimer);
+    smsCooldown = 60;
+    activeTimer = window.setInterval(() => {
+      smsCooldown = Math.max(0, smsCooldown - 1);
+      const btn = backdrop.querySelector<HTMLButtonElement>('[data-resend-sms]');
+      if (btn) {
+        btn.disabled = smsCooldown > 0 || busy;
+        btn.textContent = smsCooldown > 0 ? `Gửi lại sau ${smsCooldown}s` : 'Gửi lại mã SMS';
+      }
+      if (smsCooldown === 0 && activeTimer !== null) {
+        window.clearInterval(activeTimer);
+        activeTimer = null;
+      }
+    }, 1000);
+  };
+
+  const render = () => {
+    backdrop.innerHTML = `
+      <div class="yw-guidebook-card" style="max-width:460px;padding:26px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px;">
+          <div>
+            <h2 style="margin:0 0 4px;font-size:21px;font-weight:800;color:var(--ac-ink);">${escapeHtml(opts?.titleVi ?? 'Lưu tiến độ & Đồng bộ đám mây')}</h2>
+            <div style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(opts?.subtitleVi ?? 'Toàn bộ XP, Chuỗi ngày & bài đã học ở chế độ Khách sẽ tự động gộp vào tài khoản.')}</div>
+          </div>
+          <button type="button" class="ac-exit-btn" data-auth-close aria-label="Đóng">✕</button>
+        </div>
+
+        <div class="ac-segment" style="width:100%;display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:18px;">
+          <button type="button" class="ac-segment-btn ${tab === 'google' ? 'is-active' : ''}" data-auth-tab="google">Google</button>
+          <button type="button" class="ac-segment-btn ${tab === 'phone' ? 'is-active' : ''}" data-auth-tab="phone">Số ĐT (SMS)</button>
+          <button type="button" class="ac-segment-btn ${tab === 'email' ? 'is-active' : ''}" data-auth-tab="email">Email</button>
+        </div>
+
+        ${
+          tab === 'google'
+            ? `<div style="display:flex;flex-direction:column;gap:12px;">
+                <p style="margin:0;font-size:14px;color:var(--ac-ink-2);line-height:1.5;">
+                  Đăng nhập nhanh trong 1 chạm bằng tài khoản Google để đồng bộ tiến độ Tiếng Trung · Tiếng Anh · Tiếng Nhật trên mọi thiết bị.
+                </p>
+                <button type="button" class="btn btn-comm" data-auth-google ${busy ? 'disabled' : ''} style="width:100%;padding:12px 16px;">
+                  ${busy ? 'Đang kết nối Google…' : 'Tiếp tục với Google'}
+                </button>
+              </div>`
+            : tab === 'phone'
+              ? `<div style="display:flex;flex-direction:column;gap:12px;">
+                  ${
+                    !phoneSentTo
+                      ? `<label style="font-size:13px;font-weight:700;color:var(--ac-ink);">Số điện thoại Việt Nam (+84)</label>
+                         <input type="tel" data-phone-input value="${escapeHtml(phoneDraft)}" placeholder="Ví dụ: 0912 345 678" style="width:100%;box-sizing:border-box;padding:11px 14px;border-radius:13px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:15px;font-weight:700;" />
+                         <div data-recaptcha-box></div>
+                         <button type="button" class="btn btn-comm" data-send-sms ${busy ? 'disabled' : ''} style="width:100%;">
+                           ${busy ? 'Đang gửi mã SMS…' : 'Gửi mã xác minh SMS'}
+                         </button>`
+                      : `<div style="font-size:13.5px;color:var(--ac-ink-2);">Đã gửi mã 6 chữ số tới <strong>${escapeHtml(phoneSentTo)}</strong>. Nhập mã để hoàn tất đăng nhập:</div>
+                         <input type="text" inputmode="numeric" maxlength="6" data-otp-input placeholder="Nhập 6 chữ số OTP" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:13px;border:2px solid var(--ac-brand);background:var(--ac-surface);color:var(--ac-ink);font-size:20px;font-weight:800;letter-spacing:0.25em;text-align:center;" />
+                         <div data-recaptcha-box></div>
+                         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                           <button type="button" class="btn btn-comm" data-verify-sms ${busy ? 'disabled' : ''} style="flex:1;">${busy ? 'Đang xác minh…' : 'Xác minh & Đăng nhập'}</button>
+                           <button type="button" class="btn btn-sm btn-soft" data-resend-sms ${smsCooldown > 0 || busy ? 'disabled' : ''}>${smsCooldown > 0 ? `Gửi lại sau ${smsCooldown}s` : 'Gửi lại mã SMS'}</button>
+                           <button type="button" class="btn btn-sm btn-soft" data-reset-phone>Đổi số</button>
+                         </div>`
+                  }
+                </div>`
+              : `<div style="display:flex;flex-direction:column;gap:11px;">
+                  <div style="display:flex;gap:6px;">
+                    <button type="button" class="btn btn-sm ${emailMode === 'signup' ? 'btn-comm' : 'btn-soft'}" data-em-mode="signup" style="flex:1;">Tạo tài khoản mới</button>
+                    <button type="button" class="btn btn-sm ${emailMode === 'login' ? 'btn-comm' : 'btn-soft'}" data-em-mode="login" style="flex:1;">Đã có tài khoản</button>
+                  </div>
+                  ${
+                    emailMode === 'signup'
+                      ? `<input type="text" data-em-name value="${escapeHtml(nameDraft)}" placeholder="Tên hiển thị của bạn" style="width:100%;box-sizing:border-box;padding:10px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:14.5px;font-weight:600;" />`
+                      : ''
+                  }
+                  <input type="email" data-em-email value="${escapeHtml(emailDraft)}" placeholder="Địa chỉ email" style="width:100%;box-sizing:border-box;padding:10px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:14.5px;font-weight:600;" />
+                  <div style="display:flex;gap:6px;">
+                    <input type="${showPass ? 'text' : 'password'}" data-em-pass value="${escapeHtml(passDraft)}" placeholder="Mật khẩu (tối thiểu 6 ký tự)" style="flex:1;box-sizing:border-box;padding:10px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:14.5px;font-weight:600;" />
+                    <button type="button" class="btn btn-sm btn-soft" data-em-toggle-pass style="padding:8px 12px;">${showPass ? 'Ẩn' : 'Hiện'}</button>
+                  </div>
+                  <button type="button" class="btn btn-comm" data-em-submit ${busy ? 'disabled' : ''} style="width:100%;">
+                    ${busy ? 'Đang xử lý…' : emailMode === 'signup' ? 'Tạo tài khoản miễn phí' : 'Đăng nhập'}
+                  </button>
+                  ${
+                    emailMode === 'login'
+                      ? `<button type="button" class="btn btn-sm btn-soft" data-em-reset ${busy ? 'disabled' : ''} style="width:100%;font-size:12.5px;">Quên mật khẩu? Gửi email khôi phục</button>`
+                      : ''
+                  }
+                </div>`
+        }
+
+        ${
+          statusMsg
+            ? `<div style="margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13px;font-weight:700;background:${statusErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};color:${statusErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};">
+                ${escapeHtml(statusMsg)}
+              </div>`
+            : ''
+        }
+
+        <div style="margin-top:18px;padding-top:14px;border-top:1.5px solid var(--ac-border);text-align:center;">
+          <button type="button" class="btn btn-sm btn-soft" data-auth-guest style="width:100%;">
+            Tiếp tục học với Khách (lưu trên máy này)
+          </button>
+        </div>
+      </div>
+    `;
+
+    backdrop.querySelector('[data-auth-close]')?.addEventListener('click', closeAuthModal);
+    backdrop.querySelector('[data-auth-guest]')?.addEventListener('click', () => {
+      closeAuthModal();
+      opts?.onContinueGuest?.();
+    });
+    backdrop.querySelectorAll<HTMLElement>('[data-auth-tab]').forEach((b) => {
+      b.addEventListener('click', () => {
+        tab = b.dataset.authTab as typeof tab;
+        statusMsg = '';
+        render();
+      });
+    });
+    backdrop.querySelectorAll<HTMLElement>('[data-em-mode]').forEach((b) => {
+      b.addEventListener('click', () => {
+        emailMode = b.dataset.emMode as typeof emailMode;
+        statusMsg = '';
+        render();
+      });
+    });
+
+    backdrop.querySelector<HTMLInputElement>('[data-phone-input]')?.addEventListener('input', (e) => {
+      phoneDraft = (e.target as HTMLInputElement).value;
+    });
+    backdrop.querySelector<HTMLInputElement>('[data-em-name]')?.addEventListener('input', (e) => {
+      nameDraft = (e.target as HTMLInputElement).value;
+    });
+    backdrop.querySelector<HTMLInputElement>('[data-em-email]')?.addEventListener('input', (e) => {
+      emailDraft = (e.target as HTMLInputElement).value;
+    });
+    backdrop.querySelector<HTMLInputElement>('[data-em-pass]')?.addEventListener('input', (e) => {
+      passDraft = (e.target as HTMLInputElement).value;
+    });
+    backdrop.querySelector('[data-em-toggle-pass]')?.addEventListener('click', () => {
+      showPass = !showPass;
+      render();
+    });
+
+    backdrop.querySelector('[data-auth-google]')?.addEventListener('click', async () => {
+      busy = true;
+      statusMsg = '';
+      render();
+      const res = await signInWithGoogle();
+      busy = false;
+      if (res.ok) {
+        closeAuthModal();
+        opts?.onSuccess?.();
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      } else {
+        statusErr = true;
+        statusMsg = res.error ?? 'Đăng nhập Google thất bại.';
+        render();
+      }
+    });
+
+    const triggerSmsSend = async (rawNumber: string) => {
+      const recBox = backdrop.querySelector<HTMLElement>('[data-recaptcha-box]');
+      if (!recBox) return;
+      busy = true;
+      statusMsg = '';
+      render();
+      const recAfter = backdrop.querySelector<HTMLElement>('[data-recaptcha-box]') ?? recBox;
+      const res = await sendPhoneSmsOtp(rawNumber, recAfter);
+      busy = false;
+      if (res.ok && res.phoneE164) {
+        phoneSentTo = res.phoneE164;
+        statusErr = false;
+        statusMsg = 'Đã gửi mã SMS thành công!';
+        render();
+        startSmsCooldown();
+      } else {
+        statusErr = true;
+        statusMsg = res.error ?? 'Không gửi được mã SMS.';
+        render();
+      }
+    };
+
+    backdrop.querySelector('[data-send-sms]')?.addEventListener('click', () => {
+      const phone = backdrop.querySelector<HTMLInputElement>('[data-phone-input]')?.value ?? phoneDraft;
+      phoneDraft = phone;
+      void triggerSmsSend(phone);
+    });
+
+    backdrop.querySelector('[data-resend-sms]')?.addEventListener('click', () => {
+      if (smsCooldown > 0 || !phoneSentTo) return;
+      void triggerSmsSend(phoneSentTo);
+    });
+
+    backdrop.querySelector('[data-reset-phone]')?.addEventListener('click', () => {
+      if (activeTimer !== null) {
+        window.clearInterval(activeTimer);
+        activeTimer = null;
+      }
+      smsCooldown = 0;
+      phoneSentTo = '';
+      statusMsg = '';
+      render();
+    });
+
+    backdrop.querySelector('[data-verify-sms]')?.addEventListener('click', async () => {
+      const code = backdrop.querySelector<HTMLInputElement>('[data-otp-input]')?.value ?? '';
+      busy = true;
+      statusMsg = '';
+      render();
+      const res = await verifyPhoneSmsOtp(code);
+      busy = false;
+      if (res.ok) {
+        closeAuthModal();
+        opts?.onSuccess?.();
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      } else {
+        statusErr = true;
+        statusMsg = res.error ?? 'Mã xác minh chưa đúng.';
+        render();
+      }
+    });
+
+    backdrop.querySelector('[data-em-submit]')?.addEventListener('click', async () => {
+      const email = backdrop.querySelector<HTMLInputElement>('[data-em-email]')?.value ?? emailDraft;
+      const pass = backdrop.querySelector<HTMLInputElement>('[data-em-pass]')?.value ?? passDraft;
+      const name = backdrop.querySelector<HTMLInputElement>('[data-em-name]')?.value ?? nameDraft;
+      busy = true;
+      statusMsg = '';
+      render();
+      const res = emailMode === 'signup' ? await signUpWithEmail(email, pass, name) : await signInWithEmail(email, pass);
+      busy = false;
+      if (res.ok) {
+        closeAuthModal();
+        opts?.onSuccess?.();
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      } else {
+        statusErr = true;
+        statusMsg = res.error ?? 'Không thể xác thực tài khoản.';
+        render();
+      }
+    });
+
+    backdrop.querySelector('[data-em-reset]')?.addEventListener('click', async () => {
+      const email = backdrop.querySelector<HTMLInputElement>('[data-em-email]')?.value ?? emailDraft;
+      busy = true;
+      statusMsg = '';
+      render();
+      const res = await sendPasswordReset(email);
+      busy = false;
+      if (res.ok) {
+        statusErr = false;
+        statusMsg = `Đã gửi email khôi phục mật khẩu tới ${email.trim()}. Kiểm tra hộp thư đến hoặc Spam nhé.`;
+      } else {
+        statusErr = true;
+        statusMsg = res.error ?? 'Không gửi được email khôi phục.';
+      }
+      render();
+    });
+  };
+
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) closeAuthModal();
+  });
+
+  render();
+  document.body.appendChild(backdrop);
+  activeModal = backdrop;
+}

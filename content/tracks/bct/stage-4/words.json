@@ -1,0 +1,562 @@
+[
+  {
+    "id": "w-bc-t25-1",
+    "hanzi": "季度",
+    "pinyin": "jì dù",
+    "meaningVi": "quý (ba tháng)",
+    "radical": "子",
+    "level": 4,
+    "frequency": 900,
+    "mnemonic": "Một năm có bốn quý: 第一季度、第二季度…",
+    "examples": [
+      {
+        "hanzi": "本季度的目标是销量增长。",
+        "pinyin": "běn jì dù de mù biāo shì xiāo liàng zēng zhǎng.",
+        "vi": "Mục tiêu của quý này là doanh số tăng trưởng.",
+        "audio": "audio/teacher-f4d7729090f5.mp3"
+      },
+      {
+        "hanzi": "上个季度的订单很多。",
+        "pinyin": "shàng gè jì dù de dìng dān hěn duō.",
+        "vi": "Đơn hàng của quý trước rất nhiều.",
+        "audio": "audio/teacher-3e0fb78365da.mp3"
+      }
+    ],
+    "literalVi": "季 (mùa) + 度 (mức, kỳ)",
+    "usageNoteVi": "Báo cáo theo quý: 本季度的业绩。",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-61bd022055bb.mp3"
+  },
+  {
+    "id": "w-bc-t25-2",
+    "hanzi": "指标",
+    "pinyin": "zhǐ biāo",
+    "meaningVi": "chỉ tiêu, chỉ số",
+    "radical": "扌",
+    "level": 4,
+    "frequency": 1100,
+    "mnemonic": "指标 là mốc số phải đạt: 完成指标。",
+    "examples": [
+      {
+        "hanzi": "我们完成了本季度的指标。",
+        "pinyin": "wǒ men wán chéng le běn jì dù de zhǐ biāo.",
+        "vi": "Chúng tôi đã hoàn thành chỉ tiêu của quý này.",
+        "audio": "audio/teacher-b5cc93267c91.mp3"
+      },
+      {
+        "hanzi": "这个指标不太高。",
+        "pinyin": "zhè gè zhǐ biāo bú tài gāo.",
+        "vi": "Chỉ tiêu này không quá cao.",
+        "audio": "audio/teacher-a8b3298975aa.mp3"
+      }
+    ],
+    "literalVi": "指 (chỉ tay) + 标 (mốc, chuẩn)",
+    "usageNoteVi": "Dùng với 完成： 完成指标。",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-420b082842f2.mp3"
+  },
+  {
+    "id": "w-bc-t25-3",
+    "hanzi": "预算",
+    "pinyin": "yù suàn",
+    "meaningVi": "ngân sách, dự toán",
+    "radical": "页",
+    "level": 4,
+    "frequency": 1000,
+    "mnemonic": "Tính trước tiền sẽ dùng = 预算。",
+    "examples": [
+      {
+        "hanzi": "预算里有运费和包装。",
+        "pinyin": "yù suàn lǐ yǒu yùn fèi hé bāo zhuāng.",
+        "vi": "Trong ngân sách có cước vận chuyển và bao bì.",
+        "audio": "audio/teacher-793173e288cd.mp3"
+      },
+      {
+        "hanzi": "我们先做预算，再做计划。",
+        "pinyin": "wǒ men xiān zuò yù suàn, zài zuò jì huà.",
+        "vi": "Chúng ta làm ngân sách trước, rồi mới làm kế hoạch.",
+        "audio": "audio/teacher-eb79b86fecf6.mp3"
+      }
+    ],
+    "literalVi": "预 (trước) + 算 (tính)",
+    "usageNoteVi": "Làm ngân sách trước khi làm: 先做预算。",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-e3fdc95cd926.mp3"
+  },
+  {
+    "id": "w-bc-t25-4",
+    "hanzi": "利润",
+    "pinyin": "lì rùn",
+    "meaningVi": "lợi nhuận",
+    "radical": "刂",
+    "level": 4,
+    "frequency": 1200,
+    "mnemonic": "Tiền lời sau khi bán hàng = 利润。",
+    "examples": [
+      {
+        "hanzi": "今年的利润增长了很多。",
+        "pinyin": "jīn nián de lì rùn zēng zhǎng le hěn duō.",
+        "vi": "Lợi nhuận năm nay tăng rất nhiều.",
+        "audio": "audio/teacher-612c53527d57.mp3"
+      },
+      {
+        "hanzi": "成本不高，利润就高。",
+        "pinyin": "chéng běn bù gāo, lì rùn jiù gāo.",
+        "vi": "Chi phí không cao thì lợi nhuận cao.",
+        "audio": "audio/teacher-1ce469ac2be1.mp3"
+      }
+    ],
+    "literalVi": "利 (lợi) + 润 (nhuận, trơn)",
+    "usageNoteVi": "利润 cao hay thấp tùy 成本。",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-da5e0d4ba1e4.mp3"
+  },
+  {
+    "id": "w-bc-t25-5",
+    "hanzi": "成本",
+    "pinyin": "chéng běn",
+    "meaningVi": "chi phí, giá vốn",
+    "radical": "戈",
+    "level": 4,
+    "frequency": 800,
+    "mnemonic": "Tiền vốn làm ra sản phẩm = 成本。",
+    "examples": [
+      {
+        "hanzi": "这个产品的成本不太高。",
+        "pinyin": "zhè gè chǎn pǐn de chéng běn bú tài gāo.",
+        "vi": "Giá vốn của sản phẩm này không quá cao.",
+        "audio": "audio/teacher-371ff5434a88.mp3"
+      },
+      {
+        "hanzi": "成本高，单价也要高。",
+        "pinyin": "chéng běn gāo, dān jià yě yào gāo.",
+        "vi": "Chi phí cao thì đơn giá cũng phải cao.",
+        "audio": "audio/teacher-e2cfdf2149af.mp3"
+      }
+    ],
+    "literalVi": "成 (thành) + 本 (vốn gốc)",
+    "usageNoteVi": "Hay đi với 高/低： 成本高、成本低。",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-de04a1cc9d48.mp3"
+  },
+  {
+    "id": "w-bc-t26-1",
+    "hanzi": "调查",
+    "pinyin": "diào chá",
+    "meaningVi": "khảo sát, điều tra",
+    "radical": "讠",
+    "level": 4,
+    "frequency": 900,
+    "mnemonic": "Đi xem tận nơi để hiểu thị trường = 调查。",
+    "examples": [
+      {
+        "hanzi": "我们先调查新市场。",
+        "pinyin": "wǒ men xiān diào chá xīn shì chǎng.",
+        "vi": "Chúng ta khảo sát thị trường mới trước.",
+        "audio": "audio/teacher-a70b793c1997.mp3"
+      },
+      {
+        "hanzi": "调查以后再做计划。",
+        "pinyin": "diào chá yǐ hòu zài zuò jì huà.",
+        "vi": "Khảo sát xong rồi mới làm kế hoạch.",
+        "audio": "audio/teacher-8cd4eb9cfc33.mp3"
+      }
+    ],
+    "literalVi": "调 (điều chỉnh) + 查 (tra xét)",
+    "usageNoteVi": "调查市场、调查需求 là cụm rất hay dùng.",
+    "partOfSpeech": "Động từ / Danh từ",
+    "audio": "audio/teacher-b3aaf79c1ce0.mp3"
+  },
+  {
+    "id": "w-bc-t26-2",
+    "hanzi": "需求",
+    "pinyin": "xū qiú",
+    "meaningVi": "nhu cầu",
+    "radical": "雨",
+    "level": 4,
+    "frequency": 700,
+    "mnemonic": "Khách hàng cần gì = 需求。",
+    "examples": [
+      {
+        "hanzi": "这里的需求很大。",
+        "pinyin": "zhè lǐ de xū qiú hěn dà.",
+        "vi": "Nhu cầu ở đây rất lớn.",
+        "audio": "audio/teacher-5c3b908c14ae.mp3"
+      },
+      {
+        "hanzi": "客户的需求很多。",
+        "pinyin": "kè hù de xū qiú hěn duō.",
+        "vi": "Nhu cầu của khách hàng rất nhiều.",
+        "audio": "audio/teacher-a6cac08a6e61.mp3"
+      }
+    ],
+    "literalVi": "需 (cần) + 求 (mong cầu)",
+    "usageNoteVi": "需求大 = nhu cầu lớn.",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-208d0d82fc36.mp3"
+  },
+  {
+    "id": "w-bc-t26-3",
+    "hanzi": "竞争",
+    "pinyin": "jìng zhēng",
+    "meaningVi": "cạnh tranh",
+    "radical": "立",
+    "level": 4,
+    "frequency": 1100,
+    "mnemonic": "Nhiều bên cùng bán một mặt hàng = 竞争。",
+    "examples": [
+      {
+        "hanzi": "这里竞争也很大。",
+        "pinyin": "zhè lǐ jìng zhēng yě hěn dà.",
+        "vi": "Ở đây cạnh tranh cũng rất lớn.",
+        "audio": "audio/teacher-1ed0c501b429.mp3"
+      },
+      {
+        "hanzi": "竞争大，但是商机也多。",
+        "pinyin": "jìng zhēng dà, dàn shì shāng jī yě duō.",
+        "vi": "Cạnh tranh lớn nhưng cơ hội kinh doanh cũng nhiều.",
+        "audio": "audio/teacher-b6271d8d78ae.mp3"
+      }
+    ],
+    "literalVi": "竞 (đua) + 争 (tranh)",
+    "usageNoteVi": "竞争大 = cạnh tranh gay gắt.",
+    "partOfSpeech": "Động từ / Danh từ",
+    "audio": "audio/teacher-8e84cb70184c.mp3"
+  },
+  {
+    "id": "w-bc-t26-4",
+    "hanzi": "对手",
+    "pinyin": "duì shǒu",
+    "meaningVi": "đối thủ",
+    "radical": "寸",
+    "level": 4,
+    "frequency": 1000,
+    "mnemonic": "Bên cùng tranh thị trường với mình = 对手。",
+    "examples": [
+      {
+        "hanzi": "对手的单价不高。",
+        "pinyin": "duì shǒu de dān jià bù gāo.",
+        "vi": "Đơn giá của đối thủ rất thấp.",
+        "audio": "audio/teacher-e47c5e187fc9.mp3"
+      },
+      {
+        "hanzi": "对手很多，我们要努力。",
+        "pinyin": "duì shǒu hěn duō, wǒ men yào nǔ lì.",
+        "vi": "Đối thủ rất nhiều, chúng ta phải nỗ lực.",
+        "audio": "audio/teacher-7655f382fbcf.mp3"
+      }
+    ],
+    "literalVi": "对 (đối) + 手 (tay, người chơi)",
+    "usageNoteVi": "Hiểu 对手 mới thắng được thị trường.",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-0145683ea1c1.mp3"
+  },
+  {
+    "id": "w-bc-t26-5",
+    "hanzi": "商机",
+    "pinyin": "shāng jī",
+    "meaningVi": "cơ hội kinh doanh",
+    "radical": "口",
+    "level": 4,
+    "frequency": 1500,
+    "mnemonic": "Cơ hội làm ăn tốt = 商机。",
+    "examples": [
+      {
+        "hanzi": "北方市场商机很多。",
+        "pinyin": "běi fāng shì chǎng shāng jī hěn duō.",
+        "vi": "Thị trường phía Bắc có rất nhiều cơ hội kinh doanh.",
+        "audio": "audio/teacher-279a70dfe83b.mp3"
+      },
+      {
+        "hanzi": "商机多，我们先去看看。",
+        "pinyin": "shāng jī duō, wǒ men xiān qù kàn kan.",
+        "vi": "Cơ hội kinh doanh nhiều, chúng ta đi xem trước đã.",
+        "audio": "audio/teacher-988f1eef7832.mp3"
+      }
+    ],
+    "literalVi": "商 (thương mại) + 机 (cơ hội)",
+    "usageNoteVi": "Thấy 商机 phải nắm ngay.",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-4060b241f1ad.mp3"
+  },
+  {
+    "id": "w-bc-t27-1",
+    "hanzi": "战略",
+    "pinyin": "zhàn lüè",
+    "meaningVi": "chiến lược",
+    "radical": "戈",
+    "level": 4,
+    "frequency": 1300,
+    "mnemonic": "Kế hoạch lớn dài hạn = 战略。",
+    "examples": [
+      {
+        "hanzi": "我们想做战略伙伴。",
+        "pinyin": "wǒ men xiǎng zuò zhàn lüè huǒ bàn.",
+        "vi": "Chúng tôi muốn làm đối tác chiến lược.",
+        "audio": "audio/teacher-266df48de7b1.mp3"
+      },
+      {
+        "hanzi": "战略要看长期。",
+        "pinyin": "zhàn lüè yào kàn cháng qī.",
+        "vi": "Chiến lược phải nhìn dài hạn.",
+        "audio": "audio/teacher-f34069ab1d31.mp3"
+      }
+    ],
+    "literalVi": "战 (chiến) + 略 (lược, kế lớn)",
+    "usageNoteVi": "战略伙伴 = đối tác chiến lược.",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-9eb54278f84d.mp3"
+  },
+  {
+    "id": "w-bc-t27-2",
+    "hanzi": "长期",
+    "pinyin": "cháng qī",
+    "meaningVi": "dài hạn, lâu dài",
+    "radical": "长",
+    "level": 4,
+    "frequency": 600,
+    "mnemonic": "Hợp tác lâu dài = 长期合作。",
+    "examples": [
+      {
+        "hanzi": "我们想长期合作。",
+        "pinyin": "wǒ men xiǎng cháng qī hé zuò.",
+        "vi": "Chúng tôi muốn hợp tác lâu dài.",
+        "audio": "audio/teacher-c1c2f8a37995.mp3"
+      },
+      {
+        "hanzi": "长期合作，双方共赢。",
+        "pinyin": "cháng qī hé zuò, shuāng fāng gòng yíng.",
+        "vi": "Hợp tác lâu dài, hai bên cùng thắng.",
+        "audio": "audio/teacher-4ee104181ea6.mp3"
+      }
+    ],
+    "literalVi": "长 (dài) + 期 (kỳ)",
+    "usageNoteVi": "Nhìn 长期 mới bền, không chỉ nhìn một季度。",
+    "partOfSpeech": "Tính từ / Danh từ",
+    "audio": "audio/teacher-9e0efa16fb76.mp3"
+  },
+  {
+    "id": "w-bc-t27-3",
+    "hanzi": "伙伴",
+    "pinyin": "huǒ bàn",
+    "meaningVi": "đối tác, bạn đồng hành",
+    "radical": "亻",
+    "level": 4,
+    "frequency": 1200,
+    "mnemonic": "Người cùng làm ăn lâu dài = 伙伴。",
+    "examples": [
+      {
+        "hanzi": "他们是我们的老伙伴。",
+        "pinyin": "tā men shì wǒ men de lǎo huǒ bàn.",
+        "vi": "Họ là đối tác lâu năm của chúng tôi.",
+        "audio": "audio/teacher-fa82c25c6011.mp3"
+      },
+      {
+        "hanzi": "欢迎新伙伴！",
+        "pinyin": "huān yíng xīn huǒ bàn.",
+        "vi": "Chào mừng đối tác mới!",
+        "audio": "audio/teacher-1e847df35ac2.mp3"
+      }
+    ],
+    "literalVi": "伙 (nhóm) + 伴 (bạn cùng)",
+    "usageNoteVi": "Thân hơn 客户： là 伙伴 là cùng tiến.",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-c656d41ab8e3.mp3"
+  },
+  {
+    "id": "w-bc-t27-4",
+    "hanzi": "共赢",
+    "pinyin": "gòng yíng",
+    "meaningVi": "cùng thắng, đôi bên cùng lợi",
+    "radical": "贝",
+    "level": 4,
+    "frequency": 1800,
+    "mnemonic": "Hai bên cùng có lợi = 共赢。",
+    "examples": [
+      {
+        "hanzi": "长期合作，双方共赢。",
+        "pinyin": "cháng qī hé zuò, shuāng fāng gòng yíng.",
+        "vi": "Hợp tác lâu dài, hai bên cùng thắng.",
+        "audio": "audio/teacher-4ee104181ea6.mp3"
+      },
+      {
+        "hanzi": "我们要共赢，不要让步太多。",
+        "pinyin": "wǒ men yào gòng yíng, bú yào ràng bù tài duō.",
+        "vi": "Chúng ta cần cùng thắng, đừng nhượng bộ quá nhiều.",
+        "audio": "audio/teacher-2c1395ad60c3.mp3"
+      }
+    ],
+    "literalVi": "共 (cùng) + 赢 (thắng)",
+    "usageNoteVi": "Câu chốt đàm phán: 双方共赢。",
+    "partOfSpeech": "Động từ",
+    "audio": "audio/teacher-93d3a811e975.mp3"
+  },
+  {
+    "id": "w-bc-t27-5",
+    "hanzi": "加深",
+    "pinyin": "jiā shēn",
+    "meaningVi": "làm sâu sắc thêm, tăng cường",
+    "radical": "力",
+    "level": 4,
+    "frequency": 1600,
+    "mnemonic": "Hợp tác đã tốt, làm tốt hơn nữa = 加深合作。",
+    "examples": [
+      {
+        "hanzi": "明年我们还要加深合作。",
+        "pinyin": "míng nián wǒ men hái yào jiā shēn hé zuò.",
+        "vi": "Năm sau chúng ta còn phải tăng cường hợp tác.",
+        "audio": "audio/teacher-2a23378fc5f6.mp3"
+      },
+      {
+        "hanzi": "合作一年了，我们加深了合作。",
+        "pinyin": "hé zuò yì nián le, wǒ men jiā shēn le hé zuò.",
+        "vi": "Hợp tác một năm rồi, chúng ta đã làm sâu sắc thêm quan hệ hợp tác.",
+        "audio": "audio/teacher-a229101fad60.mp3"
+      }
+    ],
+    "literalVi": "加 (thêm) + 深 (sâu)",
+    "usageNoteVi": "加深合作、加深了解 đều dùng được.",
+    "partOfSpeech": "Động từ",
+    "audio": "audio/teacher-bc081e8dd58d.mp3"
+  },
+  {
+    "id": "w-bc-t28-1",
+    "hanzi": "业绩",
+    "pinyin": "yè jì",
+    "meaningVi": "thành tích kinh doanh, doanh số",
+    "radical": "一",
+    "level": 4,
+    "frequency": 1400,
+    "mnemonic": "Kết quả bán hàng cả năm = 业绩。",
+    "examples": [
+      {
+        "hanzi": "今年的业绩很好。",
+        "pinyin": "jīn nián de yè jì hěn hǎo.",
+        "vi": "Thành tích kinh doanh năm nay rất tốt.",
+        "audio": "audio/teacher-05494944696a.mp3"
+      },
+      {
+        "hanzi": "业绩好，大家都很开心。",
+        "pinyin": "yè jì hǎo, dà jiā dōu hěn kāi xīn.",
+        "vi": "Doanh số tốt, mọi người đều rất vui.",
+        "audio": "audio/teacher-c9ad09a15db7.mp3"
+      }
+    ],
+    "literalVi": "业 (nghiệp vụ) + 绩 (thành tích)",
+    "usageNoteVi": "Tổng kết năm luôn mở đầu bằng 业绩。",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-6188ce4b561a.mp3"
+  },
+  {
+    "id": "w-bc-t28-2",
+    "hanzi": "年会",
+    "pinyin": "nián huì",
+    "meaningVi": "tiệc tất niên, hội nghị tổng kết năm",
+    "radical": "干",
+    "level": 4,
+    "frequency": 1500,
+    "mnemonic": "Buổi tiệc cuối năm của công ty = 年会。",
+    "examples": [
+      {
+        "hanzi": "年会晚上七点开始。",
+        "pinyin": "nián huì wǎn shang qī diǎn kāi shǐ.",
+        "vi": "Tiệc tất niên bắt đầu lúc bảy giờ tối.",
+        "audio": "audio/teacher-3b6623398faf.mp3"
+      },
+      {
+        "hanzi": "大家都去参加年会。",
+        "pinyin": "dà jiā dōu qù cān jiā nián huì.",
+        "vi": "Mọi người đều đi dự tiệc tất niên.",
+        "audio": "audio/teacher-952640df51b3.mp3"
+      }
+    ],
+    "literalVi": "年 (năm) + 会 (buổi họp, tiệc)",
+    "usageNoteVi": "年会 có 颁奖 và 抽奖。",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-edf88cc1f7ef.mp3"
+  },
+  {
+    "id": "w-bc-t28-3",
+    "hanzi": "颁奖",
+    "pinyin": "bān jiǎng",
+    "meaningVi": "trao giải, phát thưởng",
+    "radical": "页",
+    "level": 4,
+    "frequency": 2000,
+    "mnemonic": "Trao giải cho người làm tốt = 颁奖。",
+    "examples": [
+      {
+        "hanzi": "年会上先颁奖，再抽奖。",
+        "pinyin": "nián huì shang xiān bān jiǎng, zài chōu jiǎng.",
+        "vi": "Ở tiệc tất niên, trao giải trước, rồi bốc thăm.",
+        "audio": "audio/teacher-6046574ef987.mp3"
+      },
+      {
+        "hanzi": "经理给大家颁奖。",
+        "pinyin": "jīng lǐ gěi dà jiā bān jiǎng.",
+        "vi": "Quản lý trao giải cho mọi người.",
+        "audio": "audio/teacher-de5c86860bf5.mp3"
+      }
+    ],
+    "literalVi": "颁 (ban, trao) + 奖 (giải thưởng)",
+    "usageNoteVi": "Thường diễn ra ở 年会。",
+    "partOfSpeech": "Động từ",
+    "audio": "audio/teacher-bf16da438b79.mp3"
+  },
+  {
+    "id": "w-bc-t28-4",
+    "hanzi": "抽奖",
+    "pinyin": "chōu jiǎng",
+    "meaningVi": "bốc thăm trúng thưởng",
+    "radical": "扌",
+    "level": 4,
+    "frequency": 1700,
+    "mnemonic": "Bốc thăm may mắn ở tiệc = 抽奖。",
+    "examples": [
+      {
+        "hanzi": "抽奖的时候大家很开心。",
+        "pinyin": "chōu jiǎng de shí hou dà jiā hěn kāi xīn.",
+        "vi": "Lúc bốc thăm trúng thưởng mọi người rất vui.",
+        "audio": "audio/teacher-16f277ffa056.mp3"
+      },
+      {
+        "hanzi": "年会上有抽奖。",
+        "pinyin": "nián huì shang yǒu chōu jiǎng.",
+        "vi": "Ở tiệc tất niên có bốc thăm trúng thưởng.",
+        "audio": "audio/teacher-27a28a054307.mp3"
+      }
+    ],
+    "literalVi": "抽 (rút, bốc) + 奖 (thưởng)",
+    "usageNoteVi": "Ai cũng hồi hộp lúc 抽奖。",
+    "partOfSpeech": "Động từ",
+    "audio": "audio/teacher-b8b7bb38ee69.mp3"
+  },
+  {
+    "id": "w-bc-t28-5",
+    "hanzi": "展望",
+    "pinyin": "zhǎn wàng",
+    "meaningVi": "hướng tới, triển vọng (nhìn về tương lai)",
+    "radical": "尸",
+    "level": 4,
+    "frequency": 1900,
+    "mnemonic": "Nhìn về năm mới với mục tiêu mới = 展望。",
+    "examples": [
+      {
+        "hanzi": "我们一起展望明年。",
+        "pinyin": "wǒ men yì qǐ zhǎn wàng míng nián.",
+        "vi": "Chúng ta cùng hướng tới năm sau.",
+        "audio": "audio/teacher-9059c4147b10.mp3"
+      },
+      {
+        "hanzi": "展望明年，我们要开新市场。",
+        "pinyin": "zhǎn wàng míng nián, wǒ men yào kāi xīn shì chǎng.",
+        "vi": "Hướng tới năm sau, chúng ta sẽ mở thị trường mới.",
+        "audio": "audio/teacher-ed4c99f59950.mp3"
+      }
+    ],
+    "literalVi": "展 (mở ra) + 望 (nhìn xa)",
+    "usageNoteVi": "Tổng kết hay chốt bằng 展望明年。",
+    "partOfSpeech": "Động từ",
+    "audio": "audio/teacher-74c400b0a140.mp3"
+  }
+]

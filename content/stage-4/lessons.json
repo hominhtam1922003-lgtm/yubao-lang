@@ -1,0 +1,3449 @@
+[
+  {
+    "id": "t25-giao-tiep",
+    "stage": 4,
+    "topicId": 25,
+    "title": "Bày tỏ ý kiến & đồng ý/phản đối nhẹ nhàng",
+    "type": "giao-tiep",
+    "xp": 45,
+    "coinReward": 55,
+    "storyContextVi": "Bước vào Chặng 4! Bên bờ sông Hoàng Hà ở Ngân Xuyên, gần lăng Tây Hạ Vương, nhóm bạn ngồi thảo luận để lên ý tưởng cho Hội chợ Mùa Thu ở điểm cuối hành trình — Yubao học cách nêu quan điểm và phản hồi thật khéo léo!",
+    "bridgeFromPrevVi": "Đã chinh phục Chặng 3! Bắt đầu Chặng 4 bằng kỹ năng giao tiếp nâng cao: bày tỏ quan điểm (我认为 / 在我看来), đồng thuận và góp ý nhẹ nhàng!",
+    "bridgeToNextVi": "Sau buổi thảo luận sôi nổi, sang Bài 26 Yubao và Linh cùng chia sẻ ước mơ và kế hoạch tương lai!",
+    "recapWordIds": [
+      "w3-011",
+      "w3-003",
+      "w3-008"
+    ],
+    "grammarSpotlight": {
+      "title": "Nêu quan điểm lịch sự 「我认为…」 & Đồng ý mềm 「很有道理，我同意！」",
+      "formula": "我认为 + Quan điểm  |  你的观点很有道理，我同意！",
+      "explainVi": "我认为 (wǒ rèn wéi = mình cho rằng) là cách nêu quan điểm rõ ràng, lịch sự. Muốn đồng ý mà vẫn mềm mỏng, khen trước bằng 很有道理 (rất có lý) rồi nói 我同意！ Khác ý thì dùng 我反对 nhẹ nhàng, kèm 理由 rõ ràng nhé!",
+      "vsVietnameseVi": "Giúp bạn tranh luận cực lịch sự và ghi điểm tuyệt đối trong học tập lẫn công việc!",
+      "commonMistakeVi": "Tránh lặp hai cách nói quan điểm trong cùng một câu — chỉ chọn MỘT: 「我认为…」 là đủ rõ và lịch sự rồi!",
+      "examples": [
+        {
+          "hanzi": "我认为这个计划很有道理。",
+          "pinyin": "wǒ rèn wéi zhè gè jì huà hěn yǒu dào lǐ.",
+          "vi": "Mình cho rằng kế hoạch này rất có lý.",
+          "audio": "audio/teacher-ef6b288a9061.mp3"
+        },
+        {
+          "hanzi": "你的观点很有道理，我同意！",
+          "pinyin": "nǐ de guān diǎn hěn yǒu dào lǐ, wǒ tóng yì!",
+          "vi": "Quan điểm của bạn rất có lý, mình đồng ý!",
+          "audio": "audio/teacher-512c6a484b28.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Trong văn hóa giao tiếp Trung Quốc, khi không hoàn toàn đồng ý với ai, người ta hiếm khi nói thẳng '你错了' (Bạn sai rồi), mà sẽ mở đầu mềm mại: 「你说得有道理，不过我认为…」 (Bạn nói có lý đấy, tuy nhiên mình cho rằng…).",
+    "newWords": [
+      "w4-c001",
+      "w4-c002",
+      "w4-c003",
+      "w4-c004",
+      "w4-c005",
+      "w4-c006",
+      "w4-c007",
+      "w4-c008"
+    ],
+    "patterns": [
+      {
+        "id": "p-t25-1",
+        "frame": "我___这个计划很好。",
+        "pinyin": "wǒ ___ zhè gè jì huà hěn hǎo.",
+        "meaningVi": "Mình ___ kế hoạch này rất tốt.",
+        "exampleHanzi": "我认为这个计划很好。",
+        "examplePinyin": "wǒ rèn wéi zhè gè jì huà hěn hǎo.",
+        "exampleVi": "Mình cho rằng kế hoạch này rất tốt.",
+        "slots": {
+          "promptVi": "Điền động từ bày tỏ quan điểm 'cho rằng':",
+          "choices": [
+            {
+              "hanzi": "认为",
+              "pinyin": "rèn wéi",
+              "vi": "cho rằng"
+            },
+            {
+              "hanzi": "理由",
+              "pinyin": "lǐ yóu",
+              "vi": "lý do"
+            },
+            {
+              "hanzi": "讨论",
+              "pinyin": "tǎo lùn",
+              "vi": "thảo luận"
+            }
+          ],
+          "answerHanzi": "认为"
+        },
+        "audio": "audio/teacher-b402893ff81d.mp3"
+      },
+      {
+        "id": "p-t25-2",
+        "frame": "你的观点很有___，我同意！",
+        "pinyin": "nǐ de guān diǎn hěn yǒu ___, wǒ tóng yì!",
+        "meaningVi": "Quan điểm của bạn rất có ___, mình đồng ý!",
+        "exampleHanzi": "你的观点很有道理，我同意！",
+        "examplePinyin": "nǐ de guān diǎn hěn yǒu dào lǐ, wǒ tóng yì!",
+        "exampleVi": "Quan điểm của bạn rất có lý, mình đồng ý!",
+        "slots": {
+          "promptVi": "Điền từ 'có lý / đạo lý':",
+          "choices": [
+            {
+              "hanzi": "道理",
+              "pinyin": "dào lǐ",
+              "vi": "có lý"
+            },
+            {
+              "hanzi": "反对",
+              "pinyin": "fǎn duì",
+              "vi": "phản đối"
+            },
+            {
+              "hanzi": "意见",
+              "pinyin": "yì jiàn",
+              "vi": "ý kiến"
+            }
+          ],
+          "answerHanzi": "道理"
+        },
+        "audio": "audio/teacher-512c6a484b28.mp3"
+      },
+      {
+        "id": "p-t25-3",
+        "frame": "我们___这个计划，好吗？",
+        "pinyin": "wǒ men ___ zhè gè jì huà, hǎo ma?",
+        "meaningVi": "Chúng mình ___ kế hoạch này, được không?",
+        "exampleHanzi": "我们讨论这个计划，好吗？",
+        "examplePinyin": "wǒ men tǎo lùn zhè gè jì huà, hǎo ma?",
+        "exampleVi": "Chúng mình thảo luận kế hoạch này, được không?",
+        "slots": {
+          "promptVi": "Điền động từ 'thảo luận':",
+          "choices": [
+            {
+              "hanzi": "讨论",
+              "pinyin": "tǎo lùn",
+              "vi": "thảo luận"
+            },
+            {
+              "hanzi": "观点",
+              "pinyin": "guān diǎn",
+              "vi": "quan điểm"
+            },
+            {
+              "hanzi": "理由",
+              "pinyin": "lǐ yóu",
+              "vi": "lý do"
+            }
+          ],
+          "answerHanzi": "讨论"
+        },
+        "audio": "audio/teacher-a129d6c48715.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "我们一起讨论节日，好吗？大家有什么意见？",
+        "pinyin": "wǒ men yì qǐ tǎo lùn jié rì, hǎo ma? dà jiā yǒu shén me yì jiàn?",
+        "vi": "Chúng mình cùng thảo luận ngày lễ nhé? Mọi người có ý kiến gì không?",
+        "mode": "npc",
+        "audio": "audio/female-6f3cda196529.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我认为节日的节目很精彩，理由是大家很喜欢！",
+        "pinyin": "wǒ rèn wéi jié rì de jié mù hěn jīng cǎi, lǐ yóu shì dà jiā hěn xǐ huan!",
+        "vi": "Mình cho rằng tiết mục ngày lễ rất đặc sắc, lý do là mọi người rất thích!",
+        "mode": "choice",
+        "goalLabel": "Nêu quan điểm & lý do",
+        "choices": [
+          {
+            "hanzi": "我认为节日的节目很精彩，理由是大家很喜欢！",
+            "pinyin": "wǒ rèn wéi jié rì de jié mù hěn jīng cǎi, lǐ yóu shì dà jiā hěn xǐ huan!",
+            "vi": "Mình cho rằng tiết mục ngày lễ rất đặc sắc, lý do là mọi người rất thích!",
+            "correct": true
+          },
+          {
+            "hanzi": "节日很热闹。",
+            "pinyin": "jié rì hěn rè nao.",
+            "vi": "Ngày lễ rất náo nhiệt.",
+            "correct": false
+          },
+          {
+            "hanzi": "现在下午两点半。",
+            "pinyin": "xiàn zài xià wǔ liǎng diǎn bàn.",
+            "vi": "Bây giờ 2 rưỡi chiều.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-c9b4652254ea.mp3"
+      },
+      {
+        "speaker": "An",
+        "voiceRole": "male",
+        "hanzi": "Yubao的观点很有道理！大家同意吗？",
+        "pinyin": "Yubao de guān diǎn hěn yǒu dào lǐ! dà jiā tóng yì ma?",
+        "vi": "Quan điểm của Yubao rất có lý! Mọi người đồng ý không?",
+        "mode": "npc",
+        "audio": "audio/male-c82013aee557.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "大家一起准备，节日很精彩！",
+        "pinyin": "dà jiā yì qǐ zhǔn bèi, jié rì hěn jīng cǎi!",
+        "vi": "Mọi người cùng chuẩn bị, ngày lễ sẽ rất đặc sắc!",
+        "mode": "tiles",
+        "goalLabel": "Thuyết phục nhóm",
+        "tilePrompt": [
+          "大家一起",
+          "准备",
+          "节日很精彩"
+        ],
+        "audio": "audio/male-3f3966ae9499.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "没有人反对，大家同意这个计划！",
+        "pinyin": "méi yǒu rén fǎn duì, dà jiā tóng yì zhè gè jì huà!",
+        "vi": "Không ai phản đối, mọi người đồng ý kế hoạch này!",
+        "mode": "npc",
+        "audio": "audio/female-34093746b5c2.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "太好了，谢谢大家同意！",
+        "pinyin": "tài hǎo le, xiè xie dà jiā tóng yì!",
+        "vi": "Tuyệt quá, cảm ơn mọi người đã đồng ý!",
+        "mode": "choice",
+        "goalLabel": "Chốt đồng thuận",
+        "audio": "audio/male-ff05a1908ea3.mp3",
+        "choices": [
+          {
+            "hanzi": "太好了，谢谢大家同意！",
+            "pinyin": "tài hǎo le, xiè xie dà jiā tóng yì!",
+            "vi": "Tuyệt quá, cảm ơn mọi người đã đồng ý!",
+            "correct": true
+          },
+          {
+            "hanzi": "我反对这个计划。",
+            "pinyin": "wǒ fǎn duì zhè gè jì huà.",
+            "vi": "Mình phản đối kế hoạch này.",
+            "correct": false
+          },
+          {
+            "hanzi": "今天天气很凉快。",
+            "pinyin": "jīn tiān tiān qì hěn liáng kuai.",
+            "vi": "Hôm nay thời tiết rất mát.",
+            "correct": false
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-t25-1",
+        "kind": "meaning-choice",
+        "promptVi": "「有道理」 có nghĩa là gì?",
+        "hanziPrompt": "有道理",
+        "pinyinPrompt": "yǒu dào lǐ",
+        "options": [
+          {
+            "label": "Có lý, hợp lý",
+            "value": "Có lý, hợp lý"
+          },
+          {
+            "label": "Không đồng ý",
+            "value": "Không đồng ý"
+          },
+          {
+            "label": "Không có lý do",
+            "value": "Không có lý do"
+          },
+          {
+            "label": "Đang thảo luận",
+            "value": "Đang thảo luận"
+          }
+        ],
+        "answer": "Có lý, hợp lý"
+      },
+      {
+        "id": "ex-t25-2",
+        "kind": "hanzi-choice",
+        "promptVi": "Nghe và chọn chữ Hán có nghĩa 'thảo luận'",
+        "audioText": "讨论",
+        "options": [
+          {
+            "label": "讨论",
+            "value": "讨论"
+          },
+          {
+            "label": "观点",
+            "value": "观点"
+          },
+          {
+            "label": "同意",
+            "value": "同意"
+          },
+          {
+            "label": "反对",
+            "value": "反对"
+          }
+        ],
+        "answer": "讨论",
+        "audio": "audio/teacher-bd95b5c0a497.mp3"
+      },
+      {
+        "id": "ex-t25-3",
+        "kind": "match-pairs",
+        "promptVi": "Ghép 4 cặp từ thảo luận:",
+        "pairs": [
+          {
+            "hanzi": "观点",
+            "pinyin": "guān diǎn",
+            "vi": "Quan điểm"
+          },
+          {
+            "hanzi": "同意",
+            "pinyin": "tóng yì",
+            "vi": "Đồng ý"
+          },
+          {
+            "hanzi": "反对",
+            "pinyin": "fǎn duì",
+            "vi": "Phản đối"
+          },
+          {
+            "hanzi": "理由",
+            "pinyin": "lǐ yóu",
+            "vi": "Lý do"
+          }
+        ],
+        "answer": "matched"
+      },
+      {
+        "id": "ex-t25-4",
+        "kind": "fill-blank",
+        "promptVi": "Nêu quan điểm lịch sự: 「我___这个计划很好。」",
+        "hanziPrompt": "我___这个计划很好。",
+        "pinyinPrompt": "wǒ ___ zhè gè jì huà hěn hǎo.",
+        "options": [
+          {
+            "label": "认为",
+            "value": "认为"
+          },
+          {
+            "label": "道理",
+            "value": "道理"
+          },
+          {
+            "label": "理由",
+            "value": "理由"
+          },
+          {
+            "label": "意见",
+            "value": "意见"
+          }
+        ],
+        "answer": "认为"
+      },
+      {
+        "id": "ex-t25-5",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép câu: 'Mình đồng ý với ý kiến của bạn.'",
+        "tiles": [
+          "你的意见",
+          "我",
+          "同意"
+        ],
+        "answer": "我同意你的意见",
+        "pinyinPrompt": "wǒ tóng yì nǐ de yì jiàn"
+      },
+      {
+        "id": "ex-t25-6",
+        "kind": "meaning-choice",
+        "promptVi": "「你的观点很有道理，我同意！」 nghĩa là gì?",
+        "hanziPrompt": "你的观点很有道理，我同意！",
+        "pinyinPrompt": "nǐ de guān diǎn hěn yǒu dào lǐ, wǒ tóng yì!",
+        "options": [
+          {
+            "label": "Quan điểm của bạn rất có lý, mình đồng ý!",
+            "value": "Quan điểm của bạn rất có lý, mình đồng ý!"
+          },
+          {
+            "label": "Bạn sai rồi, mình phản đối!",
+            "value": "Bạn sai rồi, mình phản đối!"
+          },
+          {
+            "label": "Mình không muốn thảo luận nữa.",
+            "value": "Mình không muốn thảo luận nữa."
+          },
+          {
+            "label": "Kế hoạch này không có lý do.",
+            "value": "Kế hoạch này không có lý do."
+          }
+        ],
+        "answer": "Quan điểm của bạn rất có lý, mình đồng ý!"
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "你有什么意见？",
+        "npcPinyin": "nǐ yǒu shén me yì jiàn?",
+        "npcVi": "Bạn có ý kiến gì không?",
+        "promptVi": "Bày tỏ sự đồng tình và khen hợp lý:",
+        "options": [
+          {
+            "hanzi": "我认为这个计划很有道理，我同意！",
+            "pinyin": "wǒ rèn wéi zhè gè jì huà hěn yǒu dào lǐ, wǒ tóng yì!",
+            "vi": "Mình cho rằng kế hoạch này rất có lý, mình đồng ý!",
+            "correct": true
+          },
+          {
+            "hanzi": "我今天很累。",
+            "pinyin": "wǒ jīn tiān hěn lèi.",
+            "vi": "Hôm nay mình rất mệt.",
+            "correct": false
+          },
+          {
+            "hanzi": "这个三十块钱。",
+            "pinyin": "zhè gè sān shí kuài qián.",
+            "vi": "Cái này 30 tệ.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我认为这个计划很有道理，我同意！",
+        "npcAudio": "audio/female-094eb31fd546.mp3",
+        "replyAudio": "audio/male-38b4db0fca4e.mp3"
+      },
+      {
+        "npcHanzi": "明天是节日，我们休息，好吗？",
+        "npcPinyin": "míng tiān shì jié rì, wǒ men xiū xi, hǎo ma?",
+        "npcVi": "Ngày mai là ngày lễ, chúng mình nghỉ nhé?",
+        "promptVi": "Nêu lý do lịch sự rằng ngày mai mọi người tiện hơn:",
+        "options": [
+          {
+            "hanzi": "我不反对，理由是明天大家很方便。",
+            "pinyin": "wǒ bú fǎn duì, lǐ yóu shì míng tiān dà jiā hěn fāng biàn.",
+            "vi": "Mình không phản đối, lý do là ngày mai mọi người rất tiện.",
+            "correct": true
+          },
+          {
+            "hanzi": "我要一杯冰咖啡。",
+            "pinyin": "wǒ yào yì bēi bīng kā fēi.",
+            "vi": "Cho mình một ly cà phê đá.",
+            "correct": false
+          },
+          {
+            "hanzi": "天气很凉快。",
+            "pinyin": "tiān qì hěn liáng kuai.",
+            "vi": "Thời tiết rất mát.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我不反对，理由是明天大家很方便。",
+        "npcAudio": "audio/female-b1337285a29c.mp3",
+        "replyAudio": "audio/male-6473759df877.mp3"
+      },
+      {
+        "npcHanzi": "我们一起讨论，好吗？",
+        "npcPinyin": "wǒ men yì qǐ tǎo lùn, hǎo ma?",
+        "npcVi": "Chúng mình cùng thảo luận nhé?",
+        "promptVi": "Hưởng ứng và mời mọi người cùng góp ý:",
+        "options": [
+          {
+            "hanzi": "好的，欢迎大家的意见！",
+            "pinyin": "hǎo de, huān yíng dà jiā de yì jiàn!",
+            "vi": "Được, hoan nghênh ý kiến của mọi người!",
+            "correct": true
+          },
+          {
+            "hanzi": "我喜欢中秋节。",
+            "pinyin": "wǒ xǐ huan Zhōng qiū jié.",
+            "vi": "Mình thích Tết Trung Thu.",
+            "correct": false
+          },
+          {
+            "hanzi": "再见！",
+            "pinyin": "zài jiàn!",
+            "vi": "Tạm biệt!",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "好的，欢迎大家的意见！",
+        "npcAudio": "audio/female-fadf523af421.mp3",
+        "replyAudio": "audio/male-6a65d34ac674.mp3"
+      }
+    ]
+  },
+  {
+    "id": "t25-doc",
+    "stage": 4,
+    "topicId": 25,
+    "title": "Đọc: Buổi thảo luận cho Hội chợ Mùa Thu",
+    "type": "doc",
+    "xp": 40,
+    "coinReward": 45,
+    "newWords": [],
+    "readingId": "r-t25"
+  },
+  {
+    "id": "t25-nghe",
+    "stage": 4,
+    "topicId": 25,
+    "title": "Nghe: Bày tỏ ý kiến & đồng ý/phản đối nhẹ nhàng",
+    "type": "nghe",
+    "xp": 40,
+    "coinReward": 45,
+    "newWords": [
+      "w4-c001",
+      "w4-c002",
+      "w4-c003",
+      "w4-c004",
+      "w4-c005",
+      "w4-c006",
+      "w4-c007",
+      "w4-c008"
+    ],
+    "listeningTracks": [
+      {
+        "id": "tr-25-1",
+        "speaker": "Linh",
+        "hanzi": "今天我们讨论一下秋日文化节的展位，大家有什么意见？",
+        "pinyin": "jīn tiān wǒ men tǎo lùn yí xià qiū rì wén huà jié de zhǎn wèi, dà jiā yǒu shén me yì jiàn?",
+        "vi": "Hôm nay mình thảo luận gian hàng Hội chợ văn hóa mùa thu, mọi người có ý kiến gì không?",
+        "voiceRole": "female",
+        "audio": "audio/female-0c2912e9de8e.mp3",
+        "audioSlow": "audio/slow-9783f0d983c9.mp3"
+      },
+      {
+        "id": "tr-25-2",
+        "speaker": "Yubao",
+        "hanzi": "我认为可以做中越茶文化体验，理由是大家都很喜欢喝茶！",
+        "pinyin": "wǒ rèn wéi kě yǐ zuò Zhōng Yuè chá wén huà tǐ yàn, lǐ yóu shì dà jiā dōu hěn xǐ huan hē chá!",
+        "vi": "Mình cho rằng có thể làm trải nghiệm văn hóa trà Việt-Trung, lý do là ai cũng thích uống trà!",
+        "voiceRole": "male",
+        "audio": "audio/male-10f45a10094e.mp3",
+        "audioSlow": "audio/slow-636b23f9d573.mp3"
+      },
+      {
+        "id": "tr-25-3",
+        "speaker": "Tiểu Minh",
+        "hanzi": "Yubao的观点很有道理！不过时间够准备吗？",
+        "pinyin": "Yubao de guān diǎn hěn yǒu dào lǐ! bú guò shí jiān gòu zhǔn bèi ma?",
+        "vi": "Quan điểm của Yubao rất có lý! Tuy nhiên có đủ thời gian chuẩn bị không?",
+        "voiceRole": "male",
+        "audio": "audio/male-612b08278194.mp3",
+        "audioSlow": "audio/slow-6b41a3215193.mp3"
+      },
+      {
+        "id": "tr-25-4",
+        "speaker": "Yubao",
+        "hanzi": "只要大家一起准备，时间一定够！",
+        "pinyin": "zhǐ yào dà jiā yì qǐ zhǔn bèi, shí jiān yí dìng gòu!",
+        "vi": "Chỉ cần mọi người cùng chuẩn bị thì chắc chắn đủ thời gian!",
+        "voiceRole": "male",
+        "audio": "audio/male-94c39ecf6280.mp3",
+        "audioSlow": "audio/slow-d72a0bc92761.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ng25-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe từ vựng sau và chọn nghĩa tiếng Việt đúng:",
+        "audioText": "观点",
+        "options": [
+          {
+            "label": "Quan điểm, góc nhìn",
+            "value": "Quan điểm, góc nhìn"
+          },
+          {
+            "label": "Ý kiến, góp ý",
+            "value": "Ý kiến, góp ý"
+          },
+          {
+            "label": "Cho rằng, nhận định",
+            "value": "Cho rằng, nhận định"
+          },
+          {
+            "label": "Đồng ý, tán thành",
+            "value": "Đồng ý, tán thành"
+          }
+        ],
+        "answer": "Quan điểm, góc nhìn",
+        "explainVi": "观点 (guān diǎn) = quan điểm, góc nhìn.",
+        "audio": "audio/teacher-8afb16f7c8f9.mp3",
+        "audioSlow": "audio/slow-c97a2efa3685.mp3"
+      },
+      {
+        "id": "ng25-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe âm thanh và chọn đúng chữ Hán:",
+        "audioText": "认为",
+        "options": [
+          {
+            "label": "意见",
+            "value": "意见"
+          },
+          {
+            "label": "认为",
+            "value": "认为"
+          },
+          {
+            "label": "同意",
+            "value": "同意"
+          },
+          {
+            "label": "反对",
+            "value": "反对"
+          }
+        ],
+        "answer": "认为",
+        "explainVi": "认为 (rèn wéi) = cho rằng, nhận định.",
+        "audio": "audio/teacher-24c8be3d549b.mp3",
+        "audioSlow": "audio/slow-1ea936bf4d29.mp3"
+      },
+      {
+        "id": "ng25-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu hoàn chỉnh và chạm thẻ theo đúng thứ tự:",
+        "audioText": "我完全同意你的意见",
+        "tiles": [
+          "你的意见",
+          "完全",
+          "我",
+          "同意"
+        ],
+        "answer": "我完全同意你的意见",
+        "explainVi": "Câu đúng: 我完全同意你的意见.",
+        "audio": "audio/teacher-4c128e58755b.mp3",
+        "audioSlow": "audio/slow-1a259e6a9bfe.mp3"
+      },
+      {
+        "id": "ng25-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu: 「我___这个计划很好。」",
+        "audioText": "我认为这个计划很好。",
+        "options": [
+          {
+            "label": "认为",
+            "value": "认为"
+          },
+          {
+            "label": "理由",
+            "value": "理由"
+          },
+          {
+            "label": "讨论",
+            "value": "讨论"
+          },
+          {
+            "label": "观点",
+            "value": "观点"
+          }
+        ],
+        "answer": "认为",
+        "explainVi": "Câu đầy đủ: 我认为这个计划很好。 (Mình cho rằng kế hoạch này rất tốt.).",
+        "audio": "audio/teacher-b402893ff81d.mp3",
+        "audioSlow": "audio/slow-ec1dd710ffff.mp3"
+      },
+      {
+        "id": "ng25-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại trong bài và chọn ý nghĩa chính xác:",
+        "audioText": "我认为可以做中越茶文化体验，理由是大家都很喜欢喝茶！",
+        "options": [
+          {
+            "label": "Mình cho rằng có thể làm trải nghiệm văn hóa trà Việt-Trung, lý do là ai cũng thích uống trà!",
+            "value": "Mình cho rằng có thể làm trải nghiệm văn hóa trà Việt-Trung, lý do là ai cũng thích uống trà!"
+          },
+          {
+            "label": "Mình cho rằng nghe nhiều nói nhiều là hiệu quả nhất.",
+            "value": "Mình cho rằng nghe nhiều nói nhiều là hiệu quả nhất."
+          },
+          {
+            "label": "Mình không phản đối đâu, chỉ muốn bổ sung một chút thôi.",
+            "value": "Mình không phản đối đâu, chỉ muốn bổ sung một chút thôi."
+          }
+        ],
+        "answer": "Mình cho rằng có thể làm trải nghiệm văn hóa trà Việt-Trung, lý do là ai cũng thích uống trà!",
+        "explainVi": "我认为可以做中越茶文化体验，理由是大家都很喜欢喝茶！ (wǒ rèn wéi kě yǐ zuò Zhōng Yuè chá wén huà tǐ yàn, lǐ yóu shì dà jiā dōu hěn xǐ huan hē chá!)",
+        "audio": "audio/teacher-57df0756d9e0.mp3",
+        "audioSlow": "audio/slow-636b23f9d573.mp3"
+      },
+      {
+        "id": "ng25-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả nhanh: gõ pinyin không dấu (hoặc bấm thẻ chữ) theo âm thanh:",
+        "audioText": "观点，意见",
+        "tiles": [
+          "观点",
+          "意见"
+        ],
+        "answer": "guandianyijian",
+        "explainVi": "观点，意见 (guān diǎn, yì jiàn)",
+        "audio": "audio/teacher-e715d515e0c9.mp3",
+        "audioSlow": "audio/slow-b772bad42fc7.mp3"
+      }
+    ]
+  },
+  {
+    "id": "t25-viet",
+    "stage": 4,
+    "topicId": 25,
+    "title": "Viết: Bày tỏ ý kiến & đồng ý/phản đối nhẹ nhàng",
+    "type": "viet",
+    "xp": 40,
+    "coinReward": 45,
+    "newWords": [
+      "w4-c001",
+      "w4-c002",
+      "w4-c003",
+      "w4-c004",
+      "w4-c005",
+      "w4-c006",
+      "w4-c007",
+      "w4-c008"
+    ],
+    "writingChars": [
+      {
+        "char": "观",
+        "pinyin": "guān",
+        "meaningVi": "quan sát (trong 观点)",
+        "radical": "见",
+        "radicalNoteVi": "又 + 见 (nhìn thấy) — góc nhìn quan sát (观点).",
+        "lookalikes": [
+          {
+            "hanzi": "观",
+            "pinyin": "guān",
+            "vi": "quan sát"
+          },
+          {
+            "hanzi": "欢",
+            "pinyin": "huān",
+            "vi": "vui mừng"
+          },
+          {
+            "hanzi": "现",
+            "pinyin": "xiàn",
+            "vi": "hiện tại"
+          },
+          {
+            "hanzi": "见",
+            "pinyin": "jiàn",
+            "vi": "thấy"
+          }
+        ]
+      },
+      {
+        "char": "点",
+        "pinyin": "diǎn",
+        "meaningVi": "điểm (trong 观点)",
+        "radical": "灬",
+        "radicalNoteVi": "Điểm nhấn (观点 = quan điểm) và cũng là 'giờ' ở Bài 5!",
+        "lookalikes": [
+          {
+            "hanzi": "点",
+            "pinyin": "diǎn",
+            "vi": "điểm/giờ"
+          },
+          {
+            "hanzi": "占",
+            "pinyin": "zhàn",
+            "vi": "chiếm"
+          },
+          {
+            "hanzi": "热",
+            "pinyin": "rè",
+            "vi": "nóng"
+          },
+          {
+            "hanzi": "照",
+            "pinyin": "zhào",
+            "vi": "chụp"
+          }
+        ]
+      },
+      {
+        "char": "同",
+        "pinyin": "tóng",
+        "meaningVi": "cùng, đồng (trong 同意)",
+        "radical": "口",
+        "radicalNoteVi": "Cùng chung tiếng nói (口) trong 同意 (đồng ý).",
+        "lookalikes": [
+          {
+            "hanzi": "同",
+            "pinyin": "tóng",
+            "vi": "đồng/cùng"
+          },
+          {
+            "hanzi": "问",
+            "pinyin": "wèn",
+            "vi": "hỏi"
+          },
+          {
+            "hanzi": "向",
+            "pinyin": "xiàng",
+            "vi": "hướng"
+          },
+          {
+            "hanzi": "回",
+            "pinyin": "huí",
+            "vi": "về"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t26-giao-tiep",
+    "stage": 4,
+    "topicId": 26,
+    "title": "Dự định & ước mơ tương lai",
+    "type": "giao-tiep",
+    "xp": 45,
+    "coinReward": 55,
+    "storyContextVi": "Sau buổi thảo luận sôi nổi (Bài 25), Yubao và Linh ngồi bên cầu Trung Sơn ở Lan Châu, ăn mì bò nóng hổi và chia sẻ ước mơ lớn: Yubao muốn làm cầu nối văn hóa Việt–Trung, còn Linh mơ ước thiết kế ứng dụng giáo dục!",
+    "bridgeFromPrevVi": "Nối tiếp mạch thảo luận ở Bài 25 — hôm nay học cách nói về ước mơ (梦想), mục tiêu (目标) và cấu trúc lập luận cực mạnh 「只要…就…」(chỉ cần… thì…)!",
+    "bridgeToNextVi": "Để hiện thực hóa ước mơ làm app giáo dục của Linh, sang Bài 27 hai bạn cùng tìm hiểu Công nghệ & AI trong đời sống!",
+    "recapWordIds": [
+      "w2-003",
+      "w4-c003",
+      "w3-030"
+    ],
+    "grammarSpotlight": {
+      "title": "Ước mơ & Mục tiêu: 「我的梦想是…」 & 「坚持努力，实现梦想」",
+      "formula": "我的梦想 / 理想 / 目标是 + …  |  坚持 + 努力 → 实现 + 梦想",
+      "explainVi": "梦想 (mèng xiǎng = ước mơ) và 理想 (lǐ xiǎng = lý tưởng) nói về điều mình hướng tới; 目标 (mù biāo = mục tiêu) cụ thể hơn. Muốn biến ước mơ thành thật, phải 坚持 (kiên trì) và 努力 (nỗ lực) — kiên trì nỗ lực thì mới 实现 (thực hiện) được 梦想！",
+      "vsVietnameseVi": "Tiếng Việt nói 'có chí thì nên' — tiếng Trung nói kiên trì nỗ lực, thực hiện ước mơ: 坚持努力，实现梦想！",
+      "commonMistakeVi": "Đừng nhầm 梦想 với 目标： 梦想 là ước mơ lớn dài hạn, 目标 là mục tiêu cụ thể — một 梦想 có nhiều 目标 nhỏ!",
+      "examples": [
+        {
+          "hanzi": "我坚持努力，实现梦想！",
+          "pinyin": "wǒ jiān chí nǔ lì, shí xiàn mèng xiǎng!",
+          "vi": "Mình kiên trì nỗ lực, thực hiện ước mơ!",
+          "audio": "audio/teacher-be7017740667.mp3"
+        },
+        {
+          "hanzi": "我的职业是老师！",
+          "pinyin": "wǒ de zhí yè shì lǎo shī!",
+          "vi": "Nghề nghiệp của mình là giáo viên!",
+          "audio": "audio/teacher-87e654407bae.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Người Trung Quốc rất thích câu châm ngôn 「有志者事竟成」(Có chí thì nên) và 「只要坚持，梦想就会实现」(Chỉ cần kiên trì, ước mơ sẽ thành hiện thực)!",
+    "newWords": [
+      "w4-c009",
+      "w4-c010",
+      "w4-c011",
+      "w4-c012",
+      "w4-c013",
+      "w4-c014",
+      "w4-c015",
+      "w4-c016"
+    ],
+    "patterns": [
+      {
+        "id": "p-t26-1",
+        "frame": "我___努力，实现梦想！",
+        "pinyin": "wǒ ___ nǔ lì, shí xiàn mèng xiǎng!",
+        "meaningVi": "Mình ___ nỗ lực, thực hiện ước mơ!",
+        "exampleHanzi": "我坚持努力，实现梦想！",
+        "examplePinyin": "wǒ jiān chí nǔ lì, shí xiàn mèng xiǎng!",
+        "exampleVi": "Mình kiên trì nỗ lực, thực hiện ước mơ!",
+        "slots": {
+          "promptVi": "Điền từ 'kiên trì':",
+          "choices": [
+            {
+              "hanzi": "坚持",
+              "pinyin": "jiān chí",
+              "vi": "kiên trì"
+            },
+            {
+              "hanzi": "目标",
+              "pinyin": "mù biāo",
+              "vi": "mục tiêu"
+            },
+            {
+              "hanzi": "职业",
+              "pinyin": "zhí yè",
+              "vi": "nghề nghiệp"
+            }
+          ],
+          "answerHanzi": "坚持"
+        },
+        "audio": "audio/teacher-be7017740667.mp3"
+      },
+      {
+        "id": "p-t26-2",
+        "frame": "我的___是老师。",
+        "pinyin": "wǒ de ___ shì lǎo shī.",
+        "meaningVi": "___ của mình là giáo viên.",
+        "exampleHanzi": "我的职业是老师。",
+        "examplePinyin": "wǒ de zhí yè shì lǎo shī.",
+        "exampleVi": "Nghề nghiệp của mình là giáo viên.",
+        "slots": {
+          "promptVi": "Điền từ 'nghề nghiệp':",
+          "choices": [
+            {
+              "hanzi": "职业",
+              "pinyin": "zhí yè",
+              "vi": "nghề nghiệp"
+            },
+            {
+              "hanzi": "努力",
+              "pinyin": "nǔ lì",
+              "vi": "nỗ lực"
+            },
+            {
+              "hanzi": "坚持",
+              "pinyin": "jiān chí",
+              "vi": "kiên trì"
+            }
+          ],
+          "answerHanzi": "职业"
+        },
+        "audio": "audio/teacher-838b686a9791.mp3"
+      },
+      {
+        "id": "p-t26-3",
+        "frame": "我今年的___是去中国旅游。",
+        "pinyin": "wǒ jīn nián de ___ shì qù Zhōng guó lǚ yóu.",
+        "meaningVi": "___ năm nay của mình là đi du lịch Trung Quốc.",
+        "exampleHanzi": "我今年的目标是去中国旅游。",
+        "examplePinyin": "wǒ jīn nián de mù biāo shì qù Zhōng guó lǚ yóu.",
+        "exampleVi": "Mục tiêu năm nay của mình là đi du lịch Trung Quốc.",
+        "slots": {
+          "promptVi": "Điền danh từ 'mục tiêu':",
+          "choices": [
+            {
+              "hanzi": "目标",
+              "pinyin": "mù biāo",
+              "vi": "mục tiêu"
+            },
+            {
+              "hanzi": "坚持",
+              "pinyin": "jiān chí",
+              "vi": "kiên trì"
+            },
+            {
+              "hanzi": "努力",
+              "pinyin": "nǔ lì",
+              "vi": "nỗ lực"
+            }
+          ],
+          "answerHanzi": "目标"
+        },
+        "audio": "audio/teacher-d7c313abb79e.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "Yubao，你有什么梦想？你的目标是什么？",
+        "pinyin": "Yubao, nǐ yǒu shén me mèng xiǎng? nǐ de mù biāo shì shén me?",
+        "vi": "Yubao ơi, bạn có ước mơ gì? Mục tiêu của bạn là gì?",
+        "mode": "npc",
+        "audio": "audio/female-ddade9457372.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我的梦想是老师！你的梦想是什么？",
+        "pinyin": "wǒ de mèng xiǎng shì lǎo shī! nǐ de mèng xiǎng shì shén me?",
+        "vi": "Ước mơ của mình là làm giáo viên! Ước mơ của bạn là gì?",
+        "mode": "choice",
+        "goalLabel": "Chia sẻ ước mơ",
+        "choices": [
+          {
+            "hanzi": "我的梦想是老师！你的梦想是什么？",
+            "pinyin": "wǒ de mèng xiǎng shì lǎo shī! nǐ de mèng xiǎng shì shén me?",
+            "vi": "Ước mơ của mình là làm giáo viên! Ước mơ của bạn là gì?",
+            "correct": true
+          },
+          {
+            "hanzi": "我今天去医院了。",
+            "pinyin": "wǒ jīn tiān qù yī yuàn le.",
+            "vi": "Hôm nay mình đi bệnh viện.",
+            "correct": false
+          },
+          {
+            "hanzi": "这个礼物二十块。",
+            "pinyin": "zhè gè lǐ wù èr shí kuài.",
+            "vi": "Món quà này 20 tệ.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-9d2f6c6a6f37.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "我的理想是老师！我很喜欢这个职业！",
+        "pinyin": "wǒ de lǐ xiǎng shì lǎo shī! wǒ hěn xǐ huan zhè gè zhí yè!",
+        "vi": "Lý tưởng của mình là làm giáo viên! Mình rất thích nghề này!",
+        "mode": "npc",
+        "audio": "audio/female-821b1eb7c671.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我坚持努力，实现梦想！",
+        "pinyin": "wǒ jiān chí nǔ lì, shí xiàn mèng xiǎng!",
+        "vi": "Mình kiên trì nỗ lực, thực hiện ước mơ!",
+        "mode": "tiles",
+        "goalLabel": "Động viên bạn",
+        "tilePrompt": [
+          "我坚持",
+          "努力",
+          "实现梦想"
+        ],
+        "audio": "audio/male-fd9bac71fe1b.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "我们一起努力，实现未来的职业目标！",
+        "pinyin": "wǒ men yì qǐ nǔ lì, shí xiàn wèi lái de zhí yè mù biāo!",
+        "vi": "Chúng mình cùng nỗ lực, thực hiện mục tiêu nghề nghiệp tương lai nhé!",
+        "mode": "npc",
+        "audio": "audio/female-c8e77dc674ed.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "好，我们一起努力！",
+        "pinyin": "hǎo, wǒ men yì qǐ nǔ lì!",
+        "vi": "Được, chúng mình cùng nỗ lực nhé!",
+        "mode": "choice",
+        "goalLabel": "Hứa cùng cố gắng",
+        "audio": "audio/male-6825cf7f3eb7.mp3",
+        "choices": [
+          {
+            "hanzi": "好，我们一起努力！",
+            "pinyin": "hǎo, wǒ men yì qǐ nǔ lì!",
+            "vi": "Được, chúng mình cùng nỗ lực nhé!",
+            "correct": true
+          },
+          {
+            "hanzi": "我没有梦想。",
+            "pinyin": "wǒ méi yǒu mèng xiǎng.",
+            "vi": "Mình không có ước mơ.",
+            "correct": false
+          },
+          {
+            "hanzi": "今天很累，我休息。",
+            "pinyin": "jīn tiān hěn lèi, wǒ xiū xi.",
+            "vi": "Hôm nay mệt lắm, mình nghỉ.",
+            "correct": false
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-t26-1",
+        "kind": "meaning-choice",
+        "promptVi": "「实现梦想」 có nghĩa là gì?",
+        "hanziPrompt": "实现梦想",
+        "pinyinPrompt": "shí xiàn mèng xiǎng",
+        "options": [
+          {
+            "label": "Thực hiện ước mơ",
+            "value": "Thực hiện ước mơ"
+          },
+          {
+            "label": "Quên mất mục tiêu",
+            "value": "Quên mất mục tiêu"
+          },
+          {
+            "label": "Bàn luận công việc",
+            "value": "Bàn luận công việc"
+          },
+          {
+            "label": "Đi du lịch tương lai",
+            "value": "Đi du lịch tương lai"
+          }
+        ],
+        "answer": "Thực hiện ước mơ"
+      },
+      {
+        "id": "ex-t26-2",
+        "kind": "hanzi-choice",
+        "promptVi": "Nghe và chọn chữ Hán có nghĩa 'kiên trì'",
+        "audioText": "坚持",
+        "options": [
+          {
+            "label": "坚持",
+            "value": "坚持"
+          },
+          {
+            "label": "努力",
+            "value": "努力"
+          },
+          {
+            "label": "目标",
+            "value": "目标"
+          },
+          {
+            "label": "职业",
+            "value": "职业"
+          }
+        ],
+        "answer": "坚持",
+        "audio": "audio/teacher-90b518e1bacc.mp3"
+      },
+      {
+        "id": "ex-t26-3",
+        "kind": "match-pairs",
+        "promptVi": "Ghép 4 cặp từ tương lai:",
+        "pairs": [
+          {
+            "hanzi": "梦想",
+            "pinyin": "mèng xiǎng",
+            "vi": "Ước mơ"
+          },
+          {
+            "hanzi": "未来",
+            "pinyin": "wèi lái",
+            "vi": "Tương lai"
+          },
+          {
+            "hanzi": "目标",
+            "pinyin": "mù biāo",
+            "vi": "Mục tiêu"
+          },
+          {
+            "hanzi": "职业",
+            "pinyin": "zhí yè",
+            "vi": "Nghề nghiệp"
+          }
+        ],
+        "answer": "matched"
+      },
+      {
+        "id": "ex-t26-4",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ 'kiên trì': 「我___努力，实现梦想。」",
+        "hanziPrompt": "我___努力，实现梦想。",
+        "pinyinPrompt": "wǒ ___ nǔ lì, shí xiàn mèng xiǎng.",
+        "options": [
+          {
+            "label": "坚持",
+            "value": "坚持"
+          },
+          {
+            "label": "未来",
+            "value": "未来"
+          },
+          {
+            "label": "职业",
+            "value": "职业"
+          },
+          {
+            "label": "理想",
+            "value": "理想"
+          }
+        ],
+        "answer": "坚持"
+      },
+      {
+        "id": "ex-t26-5",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép câu: 'Mình nỗ lực thực hiện ước mơ.'",
+        "tiles": [
+          "实现梦想",
+          "我",
+          "努力"
+        ],
+        "answer": "我努力实现梦想",
+        "pinyinPrompt": "wǒ nǔ lì shí xiàn mèng xiǎng"
+      },
+      {
+        "id": "ex-t26-6",
+        "kind": "meaning-choice",
+        "promptVi": "「我的理想是老师！」 nghĩa là gì?",
+        "hanziPrompt": "我的理想是老师！",
+        "pinyinPrompt": "wǒ de lǐ xiǎng shì lǎo shī!",
+        "options": [
+          {
+            "label": "Lý tưởng của mình là làm giáo viên!",
+            "value": "Lý tưởng của mình là làm giáo viên!"
+          },
+          {
+            "label": "Chúc bạn có một chuyến du lịch an toàn!",
+            "value": "Chúc bạn có một chuyến du lịch an toàn!"
+          },
+          {
+            "label": "Hôm nay bạn đã hoàn thành bài tập chưa?",
+            "value": "Hôm nay bạn đã hoàn thành bài tập chưa?"
+          },
+          {
+            "label": "Mình thích nghề giáo viên.",
+            "value": "Mình thích nghề giáo viên."
+          }
+        ],
+        "answer": "Lý tưởng của mình là làm giáo viên!"
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "你今年的目标是什么？",
+        "npcPinyin": "nǐ jīn nián de mù biāo shì shén me?",
+        "npcVi": "Mục tiêu năm nay của bạn là gì?",
+        "promptVi": "Nói mục tiêu năm nay: thực hiện ước mơ:",
+        "options": [
+          {
+            "hanzi": "我今年的目标是实现梦想！",
+            "pinyin": "wǒ jīn nián de mù biāo shì shí xiàn mèng xiǎng!",
+            "vi": "Mục tiêu năm nay của mình là thực hiện ước mơ!",
+            "correct": true
+          },
+          {
+            "hanzi": "我喜欢中秋节。",
+            "pinyin": "wǒ xǐ huan Zhōng qiū jié.",
+            "vi": "Mình thích Tết Trung Thu.",
+            "correct": false
+          },
+          {
+            "hanzi": "今天下雨了。",
+            "pinyin": "jīn tiān xià yǔ le.",
+            "vi": "Hôm nay mưa rồi.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我今年的目标是实现梦想！",
+        "npcAudio": "audio/female-8a88a92cdc2e.mp3",
+        "replyAudio": "audio/male-f3f63e0e9ddc.mp3"
+      },
+      {
+        "npcHanzi": "你打算怎么实现目标？",
+        "npcPinyin": "nǐ dǎ suàn zěn me shí xiàn mù biāo?",
+        "npcVi": "Bạn định thực hiện mục tiêu thế nào?",
+        "promptVi": "Trả lời: kiên trì nỗ lực mỗi ngày:",
+        "options": [
+          {
+            "hanzi": "我坚持努力，实现目标！",
+            "pinyin": "wǒ jiān chí nǔ lì, shí xiàn mù biāo!",
+            "vi": "Mình kiên trì nỗ lực, thực hiện mục tiêu!",
+            "correct": true
+          },
+          {
+            "hanzi": "这个太贵了。",
+            "pinyin": "zhè gè tài guì le.",
+            "vi": "Cái này đắt quá.",
+            "correct": false
+          },
+          {
+            "hanzi": "我家在三楼。",
+            "pinyin": "wǒ jiā zài sān lóu.",
+            "vi": "Nhà mình ở tầng 3.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我坚持努力，实现目标！",
+        "npcAudio": "audio/female-60591a930efb.mp3",
+        "replyAudio": "audio/male-683f0aea0b74.mp3"
+      },
+      {
+        "npcHanzi": "你的未来有什么梦想？",
+        "npcPinyin": "nǐ de wèi lái yǒu shén me mèng xiǎng?",
+        "npcVi": "Tương lai bạn có ước mơ gì?",
+        "promptVi": "Đáp đầy hào hứng và cùng bạn cố gắng:",
+        "options": [
+          {
+            "hanzi": "我有梦想！我们一起努力，加油！",
+            "pinyin": "wǒ yǒu mèng xiǎng! wǒ men yì qǐ nǔ lì, jiā yóu!",
+            "vi": "Mình có ước mơ! Chúng mình cùng nỗ lực, cố lên!",
+            "correct": true
+          },
+          {
+            "hanzi": "我不懂。",
+            "pinyin": "wǒ bù dǒng.",
+            "vi": "Mình không hiểu.",
+            "correct": false
+          },
+          {
+            "hanzi": "买单！",
+            "pinyin": "mǎi dān!",
+            "vi": "Tính tiền!",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我有梦想！我们一起努力，加油！",
+        "npcAudio": "audio/female-f0ffd1b7c510.mp3",
+        "replyAudio": "audio/male-c5cd49e5e8b3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "t26-doc",
+    "stage": 4,
+    "topicId": 26,
+    "title": "Đọc: Ước mơ và mục tiêu tương lai",
+    "type": "doc",
+    "xp": 40,
+    "coinReward": 45,
+    "newWords": [],
+    "readingId": "r-t26"
+  },
+  {
+    "id": "t26-nghe",
+    "stage": 4,
+    "topicId": 26,
+    "title": "Nghe: Dự định & ước mơ tương lai",
+    "type": "nghe",
+    "xp": 40,
+    "coinReward": 45,
+    "newWords": [
+      "w4-c009",
+      "w4-c010",
+      "w4-c011",
+      "w4-c012",
+      "w4-c013",
+      "w4-c014",
+      "w4-c015",
+      "w4-c016"
+    ],
+    "listeningTracks": [
+      {
+        "id": "tr-26-1",
+        "speaker": "Linh",
+        "hanzi": "Yubao，你对未来有什么梦想和目标吗？",
+        "pinyin": "Yubao, nǐ duì wèi lái yǒu shén me mèng xiǎng hé mù biāo ma?",
+        "vi": "Yubao ơi, bạn có ước mơ và mục tiêu gì cho tương lai không?",
+        "voiceRole": "female",
+        "audio": "audio/female-dd5434fa9c96.mp3",
+        "audioSlow": "audio/slow-e858bb286708.mp3"
+      },
+      {
+        "id": "tr-26-2",
+        "speaker": "Yubao",
+        "hanzi": "我的梦想是做好中越文化交流，你呢？",
+        "pinyin": "wǒ de mèng xiǎng shì zuò hǎo Zhōng Yuè wén huà jiāo liú, nǐ ne?",
+        "vi": "Ước mơ của mình là làm tốt giao lưu văn hóa Việt-Trung, còn bạn?",
+        "voiceRole": "male",
+        "audio": "audio/male-b8dae63cad54.mp3",
+        "audioSlow": "audio/slow-0e2d017abcb0.mp3"
+      },
+      {
+        "id": "tr-26-3",
+        "speaker": "Linh",
+        "hanzi": "我的理想是做有趣的语言学习软件，帮助大家轻松学外语！",
+        "pinyin": "wǒ de lǐ xiǎng shì zuò yǒu qù de yǔ yán xué xí ruǎn jiàn, bāng zhù dà jiā qīng sōng xué wài yǔ!",
+        "vi": "Lý tưởng của mình là làm phần mềm học ngoại ngữ thật vui, giúp mọi người học nhẹ nhàng!",
+        "voiceRole": "female",
+        "audio": "audio/female-d9337cf69bbc.mp3",
+        "audioSlow": "audio/slow-a101d5b39298.mp3"
+      },
+      {
+        "id": "tr-26-4",
+        "speaker": "Yubao",
+        "hanzi": "只要坚持努力，就一定能实现！",
+        "pinyin": "zhǐ yào jiān chí nǔ lì, jiù yí dìng néng shí xiàn!",
+        "vi": "Chỉ cần kiên trì nỗ lực thì nhất định sẽ thực hiện được!",
+        "voiceRole": "male",
+        "audio": "audio/male-952d16d7edf0.mp3",
+        "audioSlow": "audio/slow-bd1633811e3c.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ng26-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe từ vựng sau và chọn nghĩa tiếng Việt đúng:",
+        "audioText": "梦想",
+        "options": [
+          {
+            "label": "Ước mơ, giấc mơ",
+            "value": "Ước mơ, giấc mơ"
+          },
+          {
+            "label": "Tương lai",
+            "value": "Tương lai"
+          },
+          {
+            "label": "Mục tiêu",
+            "value": "Mục tiêu"
+          },
+          {
+            "label": "Lý tưởng, ước vọng",
+            "value": "Lý tưởng, ước vọng"
+          }
+        ],
+        "answer": "Ước mơ, giấc mơ",
+        "explainVi": "梦想 (mèng xiǎng) = ước mơ, giấc mơ.",
+        "audio": "audio/teacher-8fce6b8544c6.mp3",
+        "audioSlow": "audio/slow-068cff4621b1.mp3"
+      },
+      {
+        "id": "ng26-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe âm thanh và chọn đúng chữ Hán:",
+        "audioText": "目标",
+        "options": [
+          {
+            "label": "未来",
+            "value": "未来"
+          },
+          {
+            "label": "目标",
+            "value": "目标"
+          },
+          {
+            "label": "理想",
+            "value": "理想"
+          },
+          {
+            "label": "职业",
+            "value": "职业"
+          }
+        ],
+        "answer": "目标",
+        "explainVi": "目标 (mù biāo) = mục tiêu.",
+        "audio": "audio/teacher-90707b7e6c13.mp3",
+        "audioSlow": "audio/slow-02a677f52bd5.mp3"
+      },
+      {
+        "id": "ng26-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu hoàn chỉnh và chạm thẻ theo đúng thứ tự:",
+        "audioText": "为了实现梦想我要努力",
+        "tiles": [
+          "要努力",
+          "我",
+          "为了",
+          "实现梦想"
+        ],
+        "answer": "为了实现梦想我要努力",
+        "explainVi": "Câu đúng: 为了实现梦想我要努力.",
+        "audio": "audio/teacher-fd8c92b38bd8.mp3",
+        "audioSlow": "audio/slow-33ed86eb0394.mp3"
+      },
+      {
+        "id": "ng26-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu: 「只要坚持___，就一定能成功。」",
+        "audioText": "只要坚持努力，就一定能成功。",
+        "options": [
+          {
+            "label": "努力",
+            "value": "努力"
+          },
+          {
+            "label": "未来",
+            "value": "未来"
+          },
+          {
+            "label": "职业",
+            "value": "职业"
+          },
+          {
+            "label": "梦想",
+            "value": "梦想"
+          }
+        ],
+        "answer": "努力",
+        "explainVi": "Câu đầy đủ: 只要坚持努力，就一定能成功。 (Chỉ cần kiên trì nỗ lực, nhất định sẽ thành công.).",
+        "audio": "audio/teacher-93499fd26b3e.mp3",
+        "audioSlow": "audio/slow-f264d6789f76.mp3"
+      },
+      {
+        "id": "ng26-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại trong bài và chọn ý nghĩa chính xác:",
+        "audioText": "我的梦想是做好中越文化交流，你呢？",
+        "options": [
+          {
+            "label": "Ước mơ của mình là làm tốt giao lưu văn hóa Việt-Trung, còn bạn?",
+            "value": "Ước mơ của mình là làm tốt giao lưu văn hóa Việt-Trung, còn bạn?"
+          },
+          {
+            "label": "Mục tiêu năm nay của mình là nói tiếng Trung trôi chảy.",
+            "value": "Mục tiêu năm nay của mình là nói tiếng Trung trôi chảy."
+          },
+          {
+            "label": "Tương lai bạn muốn chọn nghề nghiệp gì?",
+            "value": "Tương lai bạn muốn chọn nghề nghiệp gì?"
+          }
+        ],
+        "answer": "Ước mơ của mình là làm tốt giao lưu văn hóa Việt-Trung, còn bạn?",
+        "explainVi": "我的梦想是做好中越文化交流，你呢？ (wǒ de mèng xiǎng shì zuò hǎo Zhōng Yuè wén huà jiāo liú, nǐ ne?)",
+        "audio": "audio/teacher-3f388cc2264d.mp3",
+        "audioSlow": "audio/slow-0e2d017abcb0.mp3"
+      },
+      {
+        "id": "ng26-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả nhanh: gõ pinyin không dấu (hoặc bấm thẻ chữ) theo âm thanh:",
+        "audioText": "梦想，未来",
+        "tiles": [
+          "梦想",
+          "未来"
+        ],
+        "answer": "mengxiangweilai",
+        "explainVi": "梦想，未来 (mèng xiǎng, wèi lái)",
+        "audio": "audio/teacher-fa77beb31f0b.mp3",
+        "audioSlow": "audio/slow-379e9319fd3a.mp3"
+      }
+    ]
+  },
+  {
+    "id": "t26-viet",
+    "stage": 4,
+    "topicId": 26,
+    "title": "Viết: Dự định & ước mơ tương lai",
+    "type": "viet",
+    "xp": 40,
+    "coinReward": 45,
+    "newWords": [
+      "w4-c009",
+      "w4-c010",
+      "w4-c011",
+      "w4-c012",
+      "w4-c013",
+      "w4-c014",
+      "w4-c015",
+      "w4-c016"
+    ],
+    "writingChars": [
+      {
+        "char": "梦",
+        "pinyin": "mèng",
+        "meaningVi": "giấc mơ (trong 梦想)",
+        "radical": "木",
+        "radicalNoteVi": "Khu rừng (林) trong màn đêm (夕) — nơi giấc mơ ngọt ngào bắt đầu!",
+        "lookalikes": [
+          {
+            "hanzi": "梦",
+            "pinyin": "mèng",
+            "vi": "giấc mơ"
+          },
+          {
+            "hanzi": "林",
+            "pinyin": "lín",
+            "vi": "rừng"
+          },
+          {
+            "hanzi": "多",
+            "pinyin": "duō",
+            "vi": "nhiều"
+          },
+          {
+            "hanzi": "想",
+            "pinyin": "xiǎng",
+            "vi": "nghĩ"
+          }
+        ]
+      },
+      {
+        "char": "想",
+        "pinyin": "xiǎng",
+        "meaningVi": "muốn, suy nghĩ",
+        "radical": "心",
+        "radicalNoteVi": "相 ở trên, bộ tâm (心) ở dưới — suy nghĩ và ước mong từ trái tim.",
+        "lookalikes": [
+          {
+            "hanzi": "想",
+            "pinyin": "xiǎng",
+            "vi": "muốn/nghĩ"
+          },
+          {
+            "hanzi": "相",
+            "pinyin": "xiāng",
+            "vi": "nhau"
+          },
+          {
+            "hanzi": "感",
+            "pinyin": "gǎn",
+            "vi": "cảm"
+          },
+          {
+            "hanzi": "意",
+            "pinyin": "yì",
+            "vi": "ý"
+          }
+        ]
+      },
+      {
+        "char": "计",
+        "pinyin": "jì",
+        "meaningVi": "tính toán, kế hoạch",
+        "radical": "讠",
+        "radicalNoteVi": "Lời nói (讠) + số đếm (十) — bàn bạc tính toán kế hoạch (计划).",
+        "lookalikes": [
+          {
+            "hanzi": "计",
+            "pinyin": "jì",
+            "vi": "kế hoạch"
+          },
+          {
+            "hanzi": "认",
+            "pinyin": "rèn",
+            "vi": "nhận"
+          },
+          {
+            "hanzi": "订",
+            "pinyin": "dìng",
+            "vi": "đặt"
+          },
+          {
+            "hanzi": "让",
+            "pinyin": "ràng",
+            "vi": "nhường"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t27-giao-tiep",
+    "stage": 4,
+    "topicId": 27,
+    "title": "Công nghệ & AI trong đời sống",
+    "type": "giao-tiep",
+    "xp": 45,
+    "coinReward": 55,
+    "storyContextVi": "Từ ước mơ làm app giáo dục (Bài 26), tới Tây Ninh — cửa ngõ lên cao nguyên và hồ Thanh Hải — Linh và Yubao cùng khám phá cách công nghệ và trí tuệ nhân tạo (AI) giúp việc học ngoại ngữ hiệu quả và thú vị hơn mỗi ngày!",
+    "bridgeFromPrevVi": "Nối tiếp Bài 15 (điện thoại & internet) và Bài 26 (ước mơ) — hôm nay làm chủ bộ từ vựng công nghệ & AI hiện đại cực thực dụng!",
+    "bridgeToNextVi": "Sắp tới đích rồi! Bài 28 cuối cùng sẽ trang bị kỹ năng xử lý tình huống khó, nhờ giúp đỡ và xin lỗi chân thành ngay tại Lhasa!",
+    "recapWordIds": [
+      "w2-c023",
+      "w2-045",
+      "w4-c011"
+    ],
+    "grammarSpotlight": {
+      "title": "Công nghệ quanh ta: 「科技发展很快」 & 「智能软件有影响」",
+      "formula": "科技 + 发展 + 很 + 快  |  智能软件 + 有 + 影响",
+      "explainVi": "科技 (kē jì = công nghệ) phát triển rất nhanh: 人工智能 (trí tuệ nhân tạo) và 智能软件 (phần mềm thông minh) có 影响 (ảnh hưởng) lớn tới công việc. 数据 (dữ liệu) phải an toàn, làm việc nhanh hơn là 效率 (hiệu suất) tốt!",
+      "vsVietnameseVi": "Giống tiếng Việt: công nghệ càng phát triển, cuộc sống càng tiện lợi!",
+      "commonMistakeVi": "Đừng nhầm 智能 với 聪明： khen người thông minh dùng 聪明， nói phần mềm, điện thoại thông minh dùng 智能！",
+      "examples": [
+        {
+          "hanzi": "人工智能发展很快！",
+          "pinyin": "rén gōng zhì néng fā zhǎn hěn kuài!",
+          "vi": "Trí tuệ nhân tạo phát triển rất nhanh!",
+          "audio": "audio/teacher-056641252b39.mp3"
+        },
+        {
+          "hanzi": "我认为智能软件很有影响！",
+          "pinyin": "wǒ rèn wéi zhì néng ruǎn jiàn hěn yǒu yǐng xiǎng!",
+          "vi": "Mình cho rằng phần mềm thông minh có ảnh hưởng lớn!",
+          "audio": "audio/teacher-f848f4753a1e.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Người Trung Quốc gọi trí tuệ nhân tạo là 「人工智能」(réngōng zhìnéng) hoặc nói ngắn gọn là 「AI」. Điện thoại thông minh là 「智能手机」, nhà thông minh là 「智能家居」!",
+    "newWords": [
+      "w4-c017",
+      "w4-241",
+      "w4-c018",
+      "w4-c019",
+      "w4-c020",
+      "w4-c021",
+      "w4-c022",
+      "w4-c023"
+    ],
+    "patterns": [
+      {
+        "id": "p-t27-1",
+        "frame": "___发展很快！",
+        "pinyin": "___ fā zhǎn hěn kuài!",
+        "meaningVi": "___ phát triển rất nhanh!",
+        "exampleHanzi": "科技发展很快！",
+        "examplePinyin": "kē jì fā zhǎn hěn kuài!",
+        "exampleVi": "Công nghệ phát triển rất nhanh!",
+        "slots": {
+          "promptVi": "Điền từ 'công nghệ':",
+          "choices": [
+            {
+              "hanzi": "科技",
+              "pinyin": "kē jì",
+              "vi": "công nghệ"
+            },
+            {
+              "hanzi": "效率",
+              "pinyin": "xiào lǜ",
+              "vi": "hiệu suất"
+            },
+            {
+              "hanzi": "数据",
+              "pinyin": "shù jù",
+              "vi": "dữ liệu"
+            }
+          ],
+          "answerHanzi": "科技"
+        },
+        "audio": "audio/teacher-f5067d7b750b.mp3"
+      },
+      {
+        "id": "p-t27-2",
+        "frame": "这个___很方便。",
+        "pinyin": "zhè gè ___ hěn fāng biàn.",
+        "meaningVi": "___ này rất tiện lợi.",
+        "exampleHanzi": "这个软件很方便。",
+        "examplePinyin": "zhè gè ruǎn jiàn hěn fāng biàn.",
+        "exampleVi": "Phần mềm này rất tiện lợi.",
+        "slots": {
+          "promptVi": "Điền từ 'phần mềm':",
+          "choices": [
+            {
+              "hanzi": "软件",
+              "pinyin": "ruǎn jiàn",
+              "vi": "phần mềm"
+            },
+            {
+              "hanzi": "影响",
+              "pinyin": "yǐng xiǎng",
+              "vi": "ảnh hưởng"
+            },
+            {
+              "hanzi": "数据",
+              "pinyin": "shù jù",
+              "vi": "dữ liệu"
+            }
+          ],
+          "answerHanzi": "软件"
+        },
+        "audio": "audio/teacher-2351d5f4b297.mp3"
+      },
+      {
+        "id": "p-t27-3",
+        "frame": "这个___很重要。",
+        "pinyin": "zhè gè ___ hěn zhòng yào.",
+        "meaningVi": "___ này rất quan trọng.",
+        "exampleHanzi": "这个数据很重要。",
+        "examplePinyin": "zhè gè shù jù hěn zhòng yào.",
+        "exampleVi": "Dữ liệu này rất quan trọng.",
+        "slots": {
+          "promptVi": "Điền từ 'dữ liệu':",
+          "choices": [
+            {
+              "hanzi": "数据",
+              "pinyin": "shù jù",
+              "vi": "dữ liệu"
+            },
+            {
+              "hanzi": "效率",
+              "pinyin": "xiào lǜ",
+              "vi": "hiệu suất"
+            },
+            {
+              "hanzi": "影响",
+              "pinyin": "yǐng xiǎng",
+              "vi": "ảnh hưởng"
+            }
+          ],
+          "answerHanzi": "数据"
+        },
+        "audio": "audio/teacher-61e9f758fa1a.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "Yubao，人工智能有什么影响？",
+        "pinyin": "Yubao, rén gōng zhì néng yǒu shén me yǐng xiǎng?",
+        "vi": "Yubao ơi, trí tuệ nhân tạo có ảnh hưởng gì?",
+        "mode": "npc",
+        "audio": "audio/female-b5963c0f401c.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我认为智能软件很有影响，工作很方便！",
+        "pinyin": "wǒ rèn wéi zhì néng ruǎn jiàn hěn yǒu yǐng xiǎng, gōng zuò hěn fāng biàn!",
+        "vi": "Mình cho rằng phần mềm thông minh có ảnh hưởng lớn, công việc rất tiện lợi!",
+        "mode": "choice",
+        "goalLabel": "Đánh giá lợi ích AI",
+        "choices": [
+          {
+            "hanzi": "我认为智能软件很有影响，工作很方便！",
+            "pinyin": "wǒ rèn wéi zhì néng ruǎn jiàn hěn yǒu yǐng xiǎng, gōng zuò hěn fāng biàn!",
+            "vi": "Mình cho rằng phần mềm thông minh có ảnh hưởng lớn, công việc rất tiện lợi!",
+            "correct": true
+          },
+          {
+            "hanzi": "我要一杯少糖奶茶。",
+            "pinyin": "wǒ yào yì bēi shǎo táng nǎi chá.",
+            "vi": "Cho mình một ly trà sữa ít đường.",
+            "correct": false
+          },
+          {
+            "hanzi": "明天去公园散步。",
+            "pinyin": "míng tiān qù gōng yuán sàn bù.",
+            "vi": "Mai đi công viên dạo.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-928735859608.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "科技发展太快了！数据要安全！",
+        "pinyin": "kē jì fā zhǎn tài kuài le! shù jù yào ān quán!",
+        "vi": "Công nghệ phát triển nhanh quá! Dữ liệu phải an toàn!",
+        "mode": "npc",
+        "audio": "audio/female-8219e845eca2.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "你的观点很有道理！科技很方便！",
+        "pinyin": "nǐ de guān diǎn hěn yǒu dào lǐ! kē jì hěn fāng biàn!",
+        "vi": "Quan điểm của bạn rất có lý! Công nghệ rất tiện lợi!",
+        "mode": "tiles",
+        "goalLabel": "Tán thành về công nghệ",
+        "tilePrompt": [
+          "你的观点",
+          "很有道理",
+          "科技很方便"
+        ],
+        "audio": "audio/male-8c6bcdaa3a8c.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "我们一起介绍这个智能软件，好吗？",
+        "pinyin": "wǒ men yì qǐ jiè shào zhè gè zhì néng ruǎn jiàn, hǎo ma?",
+        "vi": "Chúng mình cùng giới thiệu phần mềm thông minh này nhé?",
+        "mode": "npc",
+        "audio": "audio/female-f3fc3b02464f.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "太好了，我同意！",
+        "pinyin": "tài hǎo le, wǒ tóng yì!",
+        "vi": "Tuyệt quá, mình đồng ý!",
+        "mode": "choice",
+        "goalLabel": "Hào hứng đồng thuận",
+        "audio": "audio/male-e68ba18c4748.mp3",
+        "choices": [
+          {
+            "hanzi": "太好了，我同意！",
+            "pinyin": "tài hǎo le, wǒ tóng yì!",
+            "vi": "Tuyệt quá, mình đồng ý!",
+            "correct": true
+          },
+          {
+            "hanzi": "我反对。",
+            "pinyin": "wǒ fǎn duì.",
+            "vi": "Mình phản đối.",
+            "correct": false
+          },
+          {
+            "hanzi": "科技发展很快。",
+            "pinyin": "kē jì fā zhǎn hěn kuài.",
+            "vi": "Công nghệ phát triển rất nhanh.",
+            "correct": false
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-t27-1",
+        "kind": "meaning-choice",
+        "promptVi": "「人工智能」 có nghĩa là gì?",
+        "hanziPrompt": "人工智能",
+        "pinyinPrompt": "rén gōng zhì néng",
+        "options": [
+          {
+            "label": "Trí tuệ nhân tạo (AI)",
+            "value": "Trí tuệ nhân tạo (AI)"
+          },
+          {
+            "label": "Hiệu suất làm việc",
+            "value": "Hiệu suất làm việc"
+          },
+          {
+            "label": "Dữ liệu cá nhân",
+            "value": "Dữ liệu cá nhân"
+          },
+          {
+            "label": "Phần mềm dịch thuật",
+            "value": "Phần mềm dịch thuật"
+          }
+        ],
+        "answer": "Trí tuệ nhân tạo (AI)"
+      },
+      {
+        "id": "ex-t27-2",
+        "kind": "hanzi-choice",
+        "promptVi": "Nghe và chọn chữ Hán có nghĩa 'phần mềm'",
+        "audioText": "软件",
+        "options": [
+          {
+            "label": "软件",
+            "value": "软件"
+          },
+          {
+            "label": "科技",
+            "value": "科技"
+          },
+          {
+            "label": "数据",
+            "value": "数据"
+          },
+          {
+            "label": "效率",
+            "value": "效率"
+          }
+        ],
+        "answer": "软件",
+        "audio": "audio/teacher-06546825e557.mp3"
+      },
+      {
+        "id": "ex-t27-3",
+        "kind": "match-pairs",
+        "promptVi": "Ghép 4 cặp từ công nghệ:",
+        "pairs": [
+          {
+            "hanzi": "科技",
+            "pinyin": "kē jì",
+            "vi": "Công nghệ"
+          },
+          {
+            "hanzi": "智能",
+            "pinyin": "zhì néng",
+            "vi": "Thông minh"
+          },
+          {
+            "hanzi": "发展",
+            "pinyin": "fā zhǎn",
+            "vi": "Phát triển"
+          },
+          {
+            "hanzi": "影响",
+            "pinyin": "yǐng xiǎng",
+            "vi": "Ảnh hưởng"
+          }
+        ],
+        "answer": "matched"
+      },
+      {
+        "id": "ex-t27-4",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ thích hợp: 「这个软件很有___。」",
+        "hanziPrompt": "这个软件很有___。",
+        "pinyinPrompt": "zhè gè ruǎn jiàn hěn yǒu ___.",
+        "options": [
+          {
+            "label": "影响",
+            "value": "影响"
+          },
+          {
+            "label": "数据",
+            "value": "数据"
+          },
+          {
+            "label": "效率",
+            "value": "效率"
+          },
+          {
+            "label": "手机",
+            "value": "手机"
+          }
+        ],
+        "answer": "影响"
+      },
+      {
+        "id": "ex-t27-5",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép câu: 'Công nghệ phát triển rất nhanh.'",
+        "tiles": [
+          "发展",
+          "科技",
+          "很快"
+        ],
+        "answer": "科技发展很快",
+        "pinyinPrompt": "kē jì fā zhǎn hěn kuài"
+      },
+      {
+        "id": "ex-t27-6",
+        "kind": "meaning-choice",
+        "promptVi": "Phân biệt 「聪明」 và 「智能」:",
+        "hanziPrompt": "聪明 / 智能",
+        "pinyinPrompt": "cōng ming / zhì néng",
+        "options": [
+          {
+            "label": "聪明 dùng cho người/thú cưng; 智能 dùng cho thiết bị/công nghệ",
+            "value": "聪明 dùng cho người/thú cưng; 智能 dùng cho thiết bị/công nghệ"
+          },
+          {
+            "label": "Cả hai đều chỉ điện thoại",
+            "value": "Cả hai đều chỉ điện thoại"
+          },
+          {
+            "label": "智能 dùng để khen trẻ con",
+            "value": "智能 dùng để khen trẻ con"
+          },
+          {
+            "label": "聪明 nghĩa là hiệu suất cao",
+            "value": "聪明 nghĩa là hiệu suất cao"
+          }
+        ],
+        "answer": "聪明 dùng cho người/thú cưng; 智能 dùng cho thiết bị/công nghệ"
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "你用智能软件吗？",
+        "npcPinyin": "nǐ yòng zhì néng ruǎn jiàn ma?",
+        "npcVi": "Bạn có dùng phần mềm thông minh không?",
+        "promptVi": "Nói dùng phần mềm thông minh để ôn tập:",
+        "options": [
+          {
+            "hanzi": "我用智能软件复习故事！",
+            "pinyin": "wǒ yòng zhì néng ruǎn jiàn fù xí gù shi!",
+            "vi": "Mình dùng phần mềm thông minh ôn lại các câu chuyện!",
+            "correct": true
+          },
+          {
+            "hanzi": "我喜欢冬天。",
+            "pinyin": "wǒ xǐ huan dōng tiān.",
+            "vi": "Mình thích mùa đông.",
+            "correct": false
+          },
+          {
+            "hanzi": "车站在右边。",
+            "pinyin": "chē zhàn zài yòu bian.",
+            "vi": "Nhà ga ở bên phải.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我用智能软件复习故事！",
+        "npcAudio": "audio/female-68348261e6aa.mp3",
+        "replyAudio": "audio/male-1192770faeb4.mp3"
+      },
+      {
+        "npcHanzi": "你喜欢智能软件吗？",
+        "npcPinyin": "nǐ xǐ huan zhì néng ruǎn jiàn ma?",
+        "npcVi": "Bạn có thích phần mềm thông minh không?",
+        "promptVi": "Nói mong phần mềm an toàn và tiện lợi:",
+        "options": [
+          {
+            "hanzi": "我希望软件很安全，很方便！",
+            "pinyin": "wǒ xī wàng ruǎn jiàn hěn ān quán, hěn fāng biàn!",
+            "vi": "Mình mong phần mềm thật an toàn, thật tiện lợi!",
+            "correct": true
+          },
+          {
+            "hanzi": "我今年二十岁。",
+            "pinyin": "wǒ jīn nián èr shí suì.",
+            "vi": "Năm nay mình 20 tuổi.",
+            "correct": false
+          },
+          {
+            "hanzi": "我很喜欢电影。",
+            "pinyin": "wǒ hěn xǐ huan diàn yǐng.",
+            "vi": "Mình rất thích phim.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我希望软件很安全，很方便！",
+        "npcAudio": "audio/female-a191022fbefb.mp3",
+        "replyAudio": "audio/male-6f5646f47565.mp3"
+      },
+      {
+        "npcHanzi": "人工智能发展很快！",
+        "npcPinyin": "rén gōng zhì néng fā zhǎn hěn kuài!",
+        "npcVi": "Trí tuệ nhân tạo phát triển rất nhanh!",
+        "promptVi": "Đồng tình rằng AI có ảnh hưởng lớn:",
+        "options": [
+          {
+            "hanzi": "是的！人工智能很有影响！",
+            "pinyin": "shì de! rén gōng zhì néng hěn yǒu yǐng xiǎng!",
+            "vi": "Đúng vậy! Trí tuệ nhân tạo có ảnh hưởng lớn!",
+            "correct": true
+          },
+          {
+            "hanzi": "对不起，我迟到了。",
+            "pinyin": "duì bu qǐ, wǒ chí dào le.",
+            "vi": "Xin lỗi mình đến muộn.",
+            "correct": false
+          },
+          {
+            "hanzi": "我要买东西。",
+            "pinyin": "wǒ yào mǎi dōng xi.",
+            "vi": "Mình muốn mua đồ.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "是的！人工智能很有影响！",
+        "npcAudio": "audio/female-f0ce819dbde0.mp3",
+        "replyAudio": "audio/male-6e5cb6a4c213.mp3"
+      }
+    ]
+  },
+  {
+    "id": "t27-doc",
+    "stage": 4,
+    "topicId": 27,
+    "title": "Đọc: Công nghệ thông minh giúp học tiếng Trung",
+    "type": "doc",
+    "xp": 40,
+    "coinReward": 45,
+    "newWords": [],
+    "readingId": "r-t27"
+  },
+  {
+    "id": "t27-nghe",
+    "stage": 4,
+    "topicId": 27,
+    "title": "Nghe: Công nghệ & AI trong đời sống",
+    "type": "nghe",
+    "xp": 40,
+    "coinReward": 45,
+    "newWords": [
+      "w4-c017",
+      "w4-241",
+      "w4-c018",
+      "w4-c019",
+      "w4-c020",
+      "w4-c021",
+      "w4-c022",
+      "w4-c023"
+    ],
+    "listeningTracks": [
+      {
+        "id": "tr-27-1",
+        "speaker": "Linh",
+        "hanzi": "Yubao，你觉得人工智能对学习中文有什么影响？",
+        "pinyin": "Yubao, nǐ jué de rén gōng zhì néng duì xué xí Zhōng wén yǒu shén me yǐng xiǎng?",
+        "vi": "Yubao ơi, bạn thấy AI có ảnh hưởng gì tới việc học tiếng Trung?",
+        "voiceRole": "female",
+        "audio": "audio/female-329c3b795b8b.mp3",
+        "audioSlow": "audio/slow-aad33977849f.mp3"
+      },
+      {
+        "id": "tr-27-2",
+        "speaker": "Yubao",
+        "hanzi": "我认为智能软件能大大提高学习效率！",
+        "pinyin": "wǒ rèn wéi zhì néng ruǎn jiàn néng dà dà tí gāo xué xí xiào lǜ!",
+        "vi": "Mình cho rằng phần mềm thông minh giúp nâng cao hiệu suất học lên nhiều lắm!",
+        "voiceRole": "male",
+        "audio": "audio/male-583358e36c79.mp3",
+        "audioSlow": "audio/slow-05de14070307.mp3"
+      },
+      {
+        "id": "tr-27-3",
+        "speaker": "Linh",
+        "hanzi": "没错！科技发展太快了，而且我们也要注意保护个人数据安全。",
+        "pinyin": "méi cuò! kē jì fā zhǎn tài kuài le, ér qiě wǒ men yě yào zhù yì bǎo hù gè rén shù jù ān quán.",
+        "vi": "Chuẩn luôn! Công nghệ phát triển nhanh quá, mà chúng mình cũng phải chú ý bảo vệ an toàn dữ liệu cá nhân.",
+        "voiceRole": "female",
+        "audio": "audio/female-a0f12619a46c.mp3",
+        "audioSlow": "audio/slow-8ea0cca2be38.mp3"
+      },
+      {
+        "id": "tr-27-4",
+        "speaker": "Yubao",
+        "hanzi": "你说得很有道理！科技让生活更方便。",
+        "pinyin": "nǐ shuō de hěn yǒu dào lǐ! kē jì ràng shēng huó gèng fāng biàn.",
+        "vi": "Bạn nói rất có lý! Công nghệ làm cuộc sống tiện lợi hơn.",
+        "voiceRole": "male",
+        "audio": "audio/male-5a3315c63694.mp3",
+        "audioSlow": "audio/slow-7683e9c05f4c.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ng27-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe từ vựng sau và chọn nghĩa tiếng Việt đúng:",
+        "audioText": "科技",
+        "options": [
+          {
+            "label": "Khoa học công nghệ",
+            "value": "Khoa học công nghệ"
+          },
+          {
+            "label": "Trí tuệ nhân tạo (ai)",
+            "value": "Trí tuệ nhân tạo (ai)"
+          },
+          {
+            "label": "Phần mềm, ứng dụng",
+            "value": "Phần mềm, ứng dụng"
+          },
+          {
+            "label": "Thông minh (công nghệ)",
+            "value": "Thông minh (công nghệ)"
+          }
+        ],
+        "answer": "Khoa học công nghệ",
+        "explainVi": "科技 (kē jì) = khoa học công nghệ.",
+        "audio": "audio/teacher-35f7853f4ddf.mp3",
+        "audioSlow": "audio/slow-3a8a15cb6f93.mp3"
+      },
+      {
+        "id": "ng27-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe âm thanh và chọn đúng chữ Hán:",
+        "audioText": "软件",
+        "options": [
+          {
+            "label": "人工智能",
+            "value": "人工智能"
+          },
+          {
+            "label": "软件",
+            "value": "软件"
+          },
+          {
+            "label": "智能",
+            "value": "智能"
+          },
+          {
+            "label": "效率",
+            "value": "效率"
+          }
+        ],
+        "answer": "软件",
+        "explainVi": "软件 (ruǎn jiàn) = phần mềm, ứng dụng.",
+        "audio": "audio/teacher-06546825e557.mp3",
+        "audioSlow": "audio/slow-130210fb1754.mp3"
+      },
+      {
+        "id": "ng27-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu hoàn chỉnh và chạm thẻ theo đúng thứ tự:",
+        "audioText": "请把数据保存好",
+        "tiles": [
+          "保存好",
+          "把",
+          "数据",
+          "请"
+        ],
+        "answer": "请把数据保存好",
+        "explainVi": "Câu đúng: 请把数据保存好.",
+        "audio": "audio/teacher-fc75c17379be.mp3",
+        "audioSlow": "audio/slow-d647a4f726d2.mp3"
+      },
+      {
+        "id": "ng27-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu: 「现代___发展得太快了！」",
+        "audioText": "现代科技发展得太快了！",
+        "options": [
+          {
+            "label": "科技",
+            "value": "科技"
+          },
+          {
+            "label": "效率",
+            "value": "效率"
+          },
+          {
+            "label": "数据",
+            "value": "数据"
+          },
+          {
+            "label": "人工智能",
+            "value": "人工智能"
+          }
+        ],
+        "answer": "科技",
+        "explainVi": "Câu đầy đủ: 现代科技发展得太快了！ (Công nghệ hiện đại phát triển nhanh quá!).",
+        "audio": "audio/teacher-48be6df458a9.mp3",
+        "audioSlow": "audio/slow-cc1262873999.mp3"
+      },
+      {
+        "id": "ng27-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại trong bài và chọn ý nghĩa chính xác:",
+        "audioText": "我认为智能软件能大大提高学习效率！",
+        "options": [
+          {
+            "label": "Mình cho rằng phần mềm thông minh giúp nâng cao hiệu suất học lên nhiều lắm!",
+            "value": "Mình cho rằng phần mềm thông minh giúp nâng cao hiệu suất học lên nhiều lắm!"
+          },
+          {
+            "label": "Ngày nào mình cũng dùng ứng dụng này học tiếng Trung!",
+            "value": "Ngày nào mình cũng dùng ứng dụng này học tiếng Trung!"
+          },
+          {
+            "label": "Phương pháp tốt giúp nâng cao hiệu suất học tập rõ rệt.",
+            "value": "Phương pháp tốt giúp nâng cao hiệu suất học tập rõ rệt."
+          }
+        ],
+        "answer": "Mình cho rằng phần mềm thông minh giúp nâng cao hiệu suất học lên nhiều lắm!",
+        "explainVi": "我认为智能软件能大大提高学习效率！ (wǒ rèn wéi zhì néng ruǎn jiàn néng dà dà tí gāo xué xí xiào lǜ!)",
+        "audio": "audio/teacher-dba6ef68a21f.mp3",
+        "audioSlow": "audio/slow-05de14070307.mp3"
+      },
+      {
+        "id": "ng27-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả nhanh: gõ pinyin không dấu (hoặc bấm thẻ chữ) theo âm thanh:",
+        "audioText": "科技，人工智能",
+        "tiles": [
+          "科技",
+          "人工智能"
+        ],
+        "answer": "kejirengongzhineng",
+        "explainVi": "科技，人工智能 (kē jì, rén gōng zhì néng)",
+        "audio": "audio/teacher-03b08117b745.mp3",
+        "audioSlow": "audio/slow-318a8a459c26.mp3"
+      }
+    ]
+  },
+  {
+    "id": "t27-viet",
+    "stage": 4,
+    "topicId": 27,
+    "title": "Viết: Công nghệ & AI trong đời sống",
+    "type": "viet",
+    "xp": 40,
+    "coinReward": 45,
+    "newWords": [
+      "w4-c017",
+      "w4-241",
+      "w4-c018",
+      "w4-c019",
+      "w4-c020",
+      "w4-c021",
+      "w4-c022",
+      "w4-c023"
+    ],
+    "writingChars": [
+      {
+        "char": "科",
+        "pinyin": "kē",
+        "meaningVi": "khoa học (trong 科技)",
+        "radical": "禾",
+        "radicalNoteVi": "Cây lúa (禾) + cái đấu đong (斗) — đo đạc chính xác là gốc của khoa học!",
+        "lookalikes": [
+          {
+            "hanzi": "科",
+            "pinyin": "kē",
+            "vi": "khoa học"
+          },
+          {
+            "hanzi": "和",
+            "pinyin": "hé",
+            "vi": "và"
+          },
+          {
+            "hanzi": "秋",
+            "pinyin": "qiū",
+            "vi": "mùa thu"
+          },
+          {
+            "hanzi": "种",
+            "pinyin": "zhǒng",
+            "vi": "loại"
+          }
+        ]
+      },
+      {
+        "char": "技",
+        "pinyin": "jì",
+        "meaningVi": "kỹ thuật (trong 科技)",
+        "radical": "扌",
+        "radicalNoteVi": "Bộ tài gẩy (扌) chỉ đôi tay khéo léo sáng tạo kỹ thuật.",
+        "lookalikes": [
+          {
+            "hanzi": "技",
+            "pinyin": "jì",
+            "vi": "kỹ thuật"
+          },
+          {
+            "hanzi": "找",
+            "pinyin": "zhǎo",
+            "vi": "tìm"
+          },
+          {
+            "hanzi": "拉",
+            "pinyin": "lā",
+            "vi": "kéo"
+          },
+          {
+            "hanzi": "持",
+            "pinyin": "chí",
+            "vi": "giữ"
+          }
+        ]
+      },
+      {
+        "char": "智",
+        "pinyin": "zhì",
+        "meaningVi": "trí tuệ (trong 智能)",
+        "radical": "日",
+        "radicalNoteVi": "知 (hiểu biết) đặt trên mặt trời (日) — ánh sáng của trí tuệ!",
+        "lookalikes": [
+          {
+            "hanzi": "智",
+            "pinyin": "zhì",
+            "vi": "trí tuệ"
+          },
+          {
+            "hanzi": "知",
+            "pinyin": "zhī",
+            "vi": "biết"
+          },
+          {
+            "hanzi": "短",
+            "pinyin": "duǎn",
+            "vi": "ngắn"
+          },
+          {
+            "hanzi": "明",
+            "pinyin": "míng",
+            "vi": "sáng"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "t28-giao-tiep",
+    "stage": 4,
+    "topicId": 28,
+    "title": "Tình huống khó: nhờ giúp đỡ, khẩn cấp & xin lỗi",
+    "type": "giao-tiep",
+    "xp": 45,
+    "coinReward": 55,
+    "storyContextVi": "Đích cuối hành trình! Dưới chân cung điện Potala ở Lhasa, một vị khách hành hương bất ngờ làm rơi ví và gặp trục trặc thiết bị — Yubao giữ bình tĩnh, khéo léo nhờ hỗ trợ và xử lý trọn vẹn!",
+    "bridgeFromPrevVi": "Bài cuối cùng trong lộ trình 28 chủ đề! Sau tất cả kỹ năng từ Bài 1 đến Bài 27, giờ bạn sẽ làm chủ cách nhờ giúp đỡ lịch sự, xử lý tình huống khẩn cấp và xin lỗi chân thành!",
+    "bridgeToNextVi": "Chúc mừng bạn đã đi hết 28 chủ đề cùng Yubao! Hãy đọc Chương 4 truyện dài kỳ và chinh phục Kiểm tra Chặng 4 để nhận danh hiệu Cao thủ!",
+    "recapWordIds": [
+      "w3-012",
+      "w4-014",
+      "w3-007"
+    ],
+    "grammarSpotlight": {
+      "title": "Nhờ giúp đỡ lịch sự 「麻烦你帮忙」 & Xin lỗi 「请你原谅」",
+      "formula": "麻烦你 + 帮忙  |  情况紧急，要冷静，有办法！",
+      "explainVi": "麻烦你 (má fan nǐ = làm phiền bạn) mở đầu câu nhờ vả rất lịch sự, đi cùng 帮忙 (giúp đỡ). Mắc lỗi thì nói 对不起 rồi xin 请你原谅 (xin hãy tha thứ). Gặp 情况 (tình huống) khẩn cấp, nhớ 冷静 (bình tĩnh) rồi tìm 办法 (cách)!",
+      "vsVietnameseVi": "Giống cách nói 'Phiền bạn giúp mình chút nhé' trong tiếng Việt — cực lịch thiệp!",
+      "commonMistakeVi": "帮忙 là MỘT từ trọn vẹn — nói nguyên 「请你帮忙」， đừng tách từ ra chèn chữ vào giữa!",
+      "examples": [
+        {
+          "hanzi": "麻烦你帮忙，好吗？",
+          "pinyin": "má fan nǐ bāng máng, hǎo ma?",
+          "vi": "Phiền bạn giúp mình một việc, được không?",
+          "audio": "audio/teacher-e6ae66349260.mp3"
+        },
+        {
+          "hanzi": "情况紧急！要冷静，有办法！",
+          "pinyin": "qíng kuàng jǐn jí! yào lěng jìng, yǒu bàn fǎ!",
+          "vi": "Tình huống khẩn cấp! Phải bình tĩnh, sẽ có cách!",
+          "audio": "audio/teacher-9d5604eefaed.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Khi cần nhờ người lạ giúp đỡ ở Trung Quốc, câu mở lời chuẩn phép lịch sự nhất là 「不好意思，麻烦你帮我一下儿可以吗？」(Ngại quá, phiền bạn giúp mình một chút được không?). Khi gặp tình huống khẩn cấp: 110 (Cảnh sát), 120 (Cấp cứu), 119 (Cứu hỏa)!",
+    "newWords": [
+      "w4-c024",
+      "w4-c025",
+      "w4-c026",
+      "w4-c027",
+      "w4-242",
+      "w4-243",
+      "w4-c028",
+      "w4-c029"
+    ],
+    "patterns": [
+      {
+        "id": "p-t28-1",
+        "frame": "___你帮忙，好吗？",
+        "pinyin": "___ nǐ bāng máng, hǎo ma?",
+        "meaningVi": "___ bạn giúp mình, được không?",
+        "exampleHanzi": "麻烦你帮忙，好吗？",
+        "examplePinyin": "má fan nǐ bāng máng, hǎo ma?",
+        "exampleVi": "Phiền bạn giúp mình, được không?",
+        "slots": {
+          "promptVi": "Điền từ lịch sự 'làm phiền':",
+          "choices": [
+            {
+              "hanzi": "麻烦",
+              "pinyin": "má fan",
+              "vi": "làm phiền"
+            },
+            {
+              "hanzi": "紧急",
+              "pinyin": "jǐn jí",
+              "vi": "khẩn cấp"
+            },
+            {
+              "hanzi": "原谅",
+              "pinyin": "yuán liàng",
+              "vi": "tha thứ"
+            }
+          ],
+          "answerHanzi": "麻烦"
+        },
+        "audio": "audio/teacher-e6ae66349260.mp3"
+      },
+      {
+        "id": "p-t28-2",
+        "frame": "情况紧急，要___，有办法。",
+        "pinyin": "qíng kuàng jǐn jí, yào ___, yǒu bàn fǎ.",
+        "meaningVi": "Tình huống khẩn cấp cần ___, sẽ có cách.",
+        "exampleHanzi": "情况紧急，要冷静，有办法。",
+        "examplePinyin": "qíng kuàng jǐn jí, yào lěng jìng, yǒu bàn fǎ.",
+        "exampleVi": "Tình huống khẩn cấp cần bình tĩnh, sẽ có cách.",
+        "slots": {
+          "promptVi": "Điền tính từ 'bình tĩnh':",
+          "choices": [
+            {
+              "hanzi": "冷静",
+              "pinyin": "lěng jìng",
+              "vi": "bình tĩnh"
+            },
+            {
+              "hanzi": "办法",
+              "pinyin": "bàn fǎ",
+              "vi": "biện pháp"
+            },
+            {
+              "hanzi": "感谢",
+              "pinyin": "gǎn xiè",
+              "vi": "cảm ơn"
+            }
+          ],
+          "answerHanzi": "冷静"
+        },
+        "audio": "audio/teacher-123b34575473.mp3"
+      },
+      {
+        "id": "p-t28-3",
+        "frame": "请你___我！",
+        "pinyin": "qǐng nǐ ___ wǒ!",
+        "meaningVi": "Xin bạn ___ cho mình!",
+        "exampleHanzi": "请你原谅我！",
+        "examplePinyin": "qǐng nǐ yuán liàng wǒ!",
+        "exampleVi": "Xin bạn tha thứ cho mình!",
+        "slots": {
+          "promptVi": "Điền động từ 'tha thứ':",
+          "choices": [
+            {
+              "hanzi": "原谅",
+              "pinyin": "yuán liàng",
+              "vi": "tha thứ"
+            },
+            {
+              "hanzi": "情况",
+              "pinyin": "qíng kuàng",
+              "vi": "tình huống"
+            },
+            {
+              "hanzi": "麻烦",
+              "pinyin": "má fan",
+              "vi": "làm phiền"
+            }
+          ],
+          "answerHanzi": "原谅"
+        },
+        "audio": "audio/teacher-bcc61200a8c2.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Khách tham quan",
+        "voiceRole": "female",
+        "hanzi": "麻烦你帮忙！我的手机不见了！",
+        "pinyin": "má fan nǐ bāng máng! wǒ de shǒu jī bú jiàn le!",
+        "vi": "Phiền bạn giúp mình! Điện thoại của mình mất rồi!",
+        "mode": "npc",
+        "audio": "audio/female-9667d2e70f5e.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "不要担心，请冷静，告诉我情况，我们有办法！",
+        "pinyin": "bú yào dān xīn, qǐng lěng jìng, gào su wǒ qíng kuàng, wǒ men yǒu bàn fǎ!",
+        "vi": "Đừng lo, xin cứ bình tĩnh, kể tình hình cho em, sẽ có cách thôi!",
+        "mode": "choice",
+        "goalLabel": "Trấn an và nắm tình hình",
+        "choices": [
+          {
+            "hanzi": "不要担心，请冷静，告诉我情况，我们有办法！",
+            "pinyin": "bú yào dān xīn, qǐng lěng jìng, gào su wǒ qíng kuàng, wǒ men yǒu bàn fǎ!",
+            "vi": "Đừng lo, xin cứ bình tĩnh, kể tình hình cho em, sẽ có cách thôi!",
+            "correct": true
+          },
+          {
+            "hanzi": "这个礼物很便宜。",
+            "pinyin": "zhè gè lǐ wù hěn pián yi.",
+            "vi": "Món quà này rất rẻ.",
+            "correct": false
+          },
+          {
+            "hanzi": "我很喜欢秋天。",
+            "pinyin": "wǒ hěn xǐ huan qiū tiān.",
+            "vi": "Mình rất thích mùa thu.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-fbd055d51d66.mp3"
+      },
+      {
+        "speaker": "Khách tham quan",
+        "voiceRole": "female",
+        "hanzi": "刚才我在公园散步！手机在公园！",
+        "pinyin": "gāng cái wǒ zài gōng yuán sàn bù! shǒu jī zài gōng yuán!",
+        "vi": "Vừa nãy chị đi dạo ở công viên! Điện thoại ở công viên rồi!",
+        "mode": "npc",
+        "audio": "audio/female-2c73b1026d2f.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我联系同事帮忙！",
+        "pinyin": "wǒ lián xì tóng shì bāng máng!",
+        "vi": "Em liên hệ đồng nghiệp phụ giúp ngay!",
+        "mode": "tiles",
+        "goalLabel": "Chủ động hỗ trợ",
+        "tilePrompt": [
+          "我联系",
+          "同事",
+          "帮忙"
+        ],
+        "audio": "audio/male-2a8a70b1754c.mp3"
+      },
+      {
+        "speaker": "Khách tham quan",
+        "voiceRole": "female",
+        "hanzi": "手机在公园！太感谢你的帮忙了！麻烦你了！",
+        "pinyin": "shǒu jī zài gōng yuán! tài gǎn xiè nǐ de bāng máng le! má fan nǐ le!",
+        "vi": "Điện thoại ở công viên! Cảm ơn bạn đã giúp nhiều lắm! Làm phiền bạn rồi!",
+        "mode": "npc",
+        "audio": "audio/female-64854216e460.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "不客气！你冷静，很好！",
+        "pinyin": "bú kè qi! nǐ lěng jìng, hěn hǎo!",
+        "vi": "Không có gì ạ! Chị bình tĩnh, rất tốt!",
+        "mode": "choice",
+        "goalLabel": "Đáp lại chân thành",
+        "audio": "audio/male-30edfdac0fb2.mp3",
+        "choices": [
+          {
+            "hanzi": "不客气！你冷静，很好！",
+            "pinyin": "bú kè qi! nǐ lěng jìng, hěn hǎo!",
+            "vi": "Không có gì ạ! Chị bình tĩnh, rất tốt!",
+            "correct": true
+          },
+          {
+            "hanzi": "我很担心。",
+            "pinyin": "wǒ hěn dān xīn.",
+            "vi": "Mình rất lo lắng.",
+            "correct": false
+          },
+          {
+            "hanzi": "情况很紧急。",
+            "pinyin": "qíng kuàng hěn jǐn jí.",
+            "vi": "Tình huống rất khẩn cấp.",
+            "correct": false
+          }
+        ]
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-t28-1",
+        "kind": "meaning-choice",
+        "promptVi": "「冷静」 có nghĩa là gì?",
+        "hanziPrompt": "冷静",
+        "pinyinPrompt": "lěng jìng",
+        "options": [
+          {
+            "label": "Giữ bình tĩnh",
+            "value": "Giữ bình tĩnh"
+          },
+          {
+            "label": "Rất lạnh lẽo",
+            "value": "Rất lạnh lẽo"
+          },
+          {
+            "label": "Xin tha thứ",
+            "value": "Xin tha thứ"
+          },
+          {
+            "label": "Gặp chuyện khẩn cấp",
+            "value": "Gặp chuyện khẩn cấp"
+          }
+        ],
+        "answer": "Giữ bình tĩnh"
+      },
+      {
+        "id": "ex-t28-2",
+        "kind": "hanzi-choice",
+        "promptVi": "Nghe và chọn chữ Hán có nghĩa 'làm phiền'",
+        "audioText": "麻烦",
+        "options": [
+          {
+            "label": "麻烦",
+            "value": "麻烦"
+          },
+          {
+            "label": "帮忙",
+            "value": "帮忙"
+          },
+          {
+            "label": "原谅",
+            "value": "原谅"
+          },
+          {
+            "label": "感谢",
+            "value": "感谢"
+          }
+        ],
+        "answer": "麻烦",
+        "audio": "audio/teacher-f71b3f232c2c.mp3"
+      },
+      {
+        "id": "ex-t28-3",
+        "kind": "match-pairs",
+        "promptVi": "Ghép 4 cặp từ xử lý tình huống:",
+        "pairs": [
+          {
+            "hanzi": "紧急",
+            "pinyin": "jǐn jí",
+            "vi": "Khẩn cấp"
+          },
+          {
+            "hanzi": "情况",
+            "pinyin": "qíng kuàng",
+            "vi": "Tình huống"
+          },
+          {
+            "hanzi": "原谅",
+            "pinyin": "yuán liàng",
+            "vi": "Tha thứ"
+          },
+          {
+            "hanzi": "办法",
+            "pinyin": "bàn fǎ",
+            "vi": "Biện pháp"
+          }
+        ],
+        "answer": "matched"
+      },
+      {
+        "id": "ex-t28-4",
+        "kind": "fill-blank",
+        "promptVi": "Cách nói ĐÚNG ngữ pháp: 「请你___我，好吗？」 (giúp mình)",
+        "hanziPrompt": "请你___我，好吗？",
+        "pinyinPrompt": "qǐng nǐ ___ wǒ, hǎo ma?",
+        "options": [
+          {
+            "label": "帮忙",
+            "value": "帮忙"
+          },
+          {
+            "label": "麻烦",
+            "value": "麻烦"
+          },
+          {
+            "label": "感谢",
+            "value": "感谢"
+          },
+          {
+            "label": "原谅",
+            "value": "原谅"
+          }
+        ],
+        "answer": "帮忙",
+        "explainVi": "帮忙 là một từ trọn vẹn: nói 「请你帮忙」， không chèn tân ngữ vào giữa từ!"
+      },
+      {
+        "id": "ex-t28-5",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép câu: 'Cảm ơn sự giúp đỡ của bạn.'",
+        "tiles": [
+          "你的帮忙",
+          "感谢"
+        ],
+        "answer": "感谢你的帮忙",
+        "pinyinPrompt": "gǎn xiè nǐ de bāng máng"
+      },
+      {
+        "id": "ex-t28-6",
+        "kind": "meaning-choice",
+        "promptVi": "Câu 「请你原谅我！」 dùng khi nào?",
+        "hanziPrompt": "请你原谅我！",
+        "pinyinPrompt": "qǐng nǐ yuán liàng wǒ!",
+        "options": [
+          {
+            "label": "Xin lỗi chân thành khi vô tình gây ra lỗi và mong được tha thứ",
+            "value": "Xin lỗi chân thành khi vô tình gây ra lỗi và mong được tha thứ"
+          },
+          {
+            "label": "Nhờ người lạ chỉ đường",
+            "value": "Nhờ người lạ chỉ đường"
+          },
+          {
+            "label": "Chúc mừng bạn đạt thành tích cao",
+            "value": "Chúc mừng bạn đạt thành tích cao"
+          },
+          {
+            "label": "Hỏi lối thoát hiểm",
+            "value": "Hỏi lối thoát hiểm"
+          }
+        ],
+        "answer": "Xin lỗi chân thành khi vô tình gây ra lỗi và mong được tha thứ"
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "麻烦你帮忙，好吗？",
+        "npcPinyin": "má fan nǐ bāng máng, hǎo ma?",
+        "npcVi": "Phiền bạn giúp mình một việc, được không?",
+        "promptVi": "Sẵn sàng giúp đỡ nhiệt tình:",
+        "options": [
+          {
+            "hanzi": "好，什么情况？请告诉我！",
+            "pinyin": "hǎo, shén me qíng kuàng? qǐng gào su wǒ!",
+            "vi": "Được, tình hình thế nào? Cứ nói với mình nhé!",
+            "correct": true
+          },
+          {
+            "hanzi": "太贵了！",
+            "pinyin": "tài guì le!",
+            "vi": "Đắt quá!",
+            "correct": false
+          },
+          {
+            "hanzi": "今天五月十号。",
+            "pinyin": "jīn tiān wǔ yuè shí hào.",
+            "vi": "Hôm nay 10 tháng 5.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "好，什么情况？请告诉我！",
+        "npcAudio": "audio/female-65261b9c7a3d.mp3",
+        "replyAudio": "audio/male-172cf6535b9e.mp3"
+      },
+      {
+        "npcHanzi": "我迟到了十分钟，请你原谅！",
+        "npcPinyin": "wǒ chí dào le shí fēn zhōng, qǐng nǐ yuán liàng!",
+        "npcVi": "Mình đến muộn 10 phút, mong bạn tha thứ!",
+        "promptVi": "Thể hiện sự thông cảm nhẹ nhàng:",
+        "options": [
+          {
+            "hanzi": "没关系，安全重要，我原谅你！",
+            "pinyin": "méi guān xi, ān quán zhòng yào, wǒ yuán liàng nǐ!",
+            "vi": "Không sao đâu, an toàn là quan trọng, mình tha thứ cho bạn!",
+            "correct": true
+          },
+          {
+            "hanzi": "我买了一个包裹。",
+            "pinyin": "wǒ mǎi le yí gè bāo guǒ.",
+            "vi": "Mình mua một gói hàng.",
+            "correct": false
+          },
+          {
+            "hanzi": "你今年几岁？",
+            "pinyin": "nǐ jīn nián jǐ suì?",
+            "vi": "Năm nay bạn mấy tuổi?",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "没关系，安全重要，我原谅你！",
+        "npcAudio": "audio/female-1db76ac2ddd0.mp3",
+        "replyAudio": "audio/male-ea4453d73994.mp3"
+      },
+      {
+        "npcHanzi": "太感谢你的帮忙了！麻烦你了！",
+        "npcPinyin": "tài gǎn xiè nǐ de bāng máng le! má fan nǐ le!",
+        "npcVi": "Cảm ơn sự giúp đỡ của bạn nhiều lắm! Làm phiền bạn rồi!",
+        "promptVi": "Đáp lại khiêm tốn và vui vẻ:",
+        "options": [
+          {
+            "hanzi": "不麻烦！我很开心！",
+            "pinyin": "bù má fan! wǒ hěn kāi xīn!",
+            "vi": "Không phiền đâu! Mình rất vui!",
+            "correct": true
+          },
+          {
+            "hanzi": "我不懂。",
+            "pinyin": "wǒ bù dǒng.",
+            "vi": "Mình không hiểu.",
+            "correct": false
+          },
+          {
+            "hanzi": "明天有考试。",
+            "pinyin": "míng tiān yǒu kǎo shì.",
+            "vi": "Mai có bài thi.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "不麻烦！我很开心！",
+        "npcAudio": "audio/female-81325b909a9b.mp3",
+        "replyAudio": "audio/male-6b76d4d28a0a.mp3"
+      }
+    ]
+  },
+  {
+    "id": "t28-doc",
+    "stage": 4,
+    "topicId": 28,
+    "title": "Đọc: Xử lý sự cố tại Hội chợ Mùa Thu",
+    "type": "doc",
+    "xp": 40,
+    "coinReward": 45,
+    "newWords": [],
+    "readingId": "r-t28"
+  },
+  {
+    "id": "t28-nghe",
+    "stage": 4,
+    "topicId": 28,
+    "title": "Nghe: Tình huống khó: nhờ giúp đỡ, khẩn cấp & xin lỗi",
+    "type": "nghe",
+    "xp": 40,
+    "coinReward": 45,
+    "newWords": [
+      "w4-c024",
+      "w4-c025",
+      "w4-c026",
+      "w4-c027",
+      "w4-242",
+      "w4-243",
+      "w4-c028",
+      "w4-c029"
+    ],
+    "listeningTracks": [
+      {
+        "id": "tr-28-1",
+        "speaker": "Khách tham quan",
+        "hanzi": "不好意思，麻烦你帮我一个忙！我的钱包不见了！",
+        "pinyin": "bù hǎo yì si, má fan nǐ bāng wǒ yí gè máng! wǒ de qián bāo bú jiàn le!",
+        "vi": "Ngại quá, phiền bạn giúp tôi một việc! Ví tiền của tôi không thấy đâu rồi!",
+        "voiceRole": "female",
+        "audio": "audio/female-23b884024dc6.mp3",
+        "audioSlow": "audio/slow-d06691f81ca7.mp3"
+      },
+      {
+        "id": "tr-28-2",
+        "speaker": "Yubao",
+        "hanzi": "别担心，请先冷静下来，告诉我情况，我们一起想办法！",
+        "pinyin": "bié dān xīn, qǐng xiān lěng jìng xià lái, gào su wǒ qíng kuàng, wǒ men yì qǐ xiǎng bàn fǎ!",
+        "vi": "Đừng lo ạ, chị cứ bình tĩnh trước, kể tình hình cho em để mình cùng tìm cách nhé!",
+        "voiceRole": "male",
+        "audio": "audio/male-22ffaedd3b57.mp3",
+        "audioSlow": "audio/slow-d175f27e1182.mp3"
+      },
+      {
+        "id": "tr-28-3",
+        "speaker": "Khách tham quan",
+        "hanzi": "刚才我在茶艺展位拍照，可能忘在桌子上了。",
+        "pinyin": "gāng cái wǒ zài chá yì zhǎn wèi pāi zhào, kě néng wàng zài zhuō zi shang le.",
+        "vi": "Vừa nãy chị chụp ảnh ở gian trà đạo, có lẽ để quên trên bàn rồi.",
+        "voiceRole": "female",
+        "audio": "audio/female-a2d59a20e3f4.mp3",
+        "audioSlow": "audio/slow-50cefd3227b4.mp3"
+      },
+      {
+        "id": "tr-28-4",
+        "speaker": "Yubao",
+        "hanzi": "我马上联系工作人员帮忙找！",
+        "pinyin": "wǒ mǎ shàng lián xì gōng zuò rén yuán bāng máng zhǎo!",
+        "vi": "Em liên hệ ngay nhân viên phụ tìm giúp chị!",
+        "voiceRole": "male",
+        "audio": "audio/male-ee661324d190.mp3",
+        "audioSlow": "audio/slow-5d6abe38668e.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ng28-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe từ vựng sau và chọn nghĩa tiếng Việt đúng:",
+        "audioText": "帮忙",
+        "options": [
+          {
+            "label": "Giúp đỡ, phụ giúp",
+            "value": "Giúp đỡ, phụ giúp"
+          },
+          {
+            "label": "Làm phiền, phiền phức",
+            "value": "Làm phiền, phiền phức"
+          },
+          {
+            "label": "Khẩn cấp, gấp gáp",
+            "value": "Khẩn cấp, gấp gáp"
+          },
+          {
+            "label": "Tình huống, tình hình",
+            "value": "Tình huống, tình hình"
+          }
+        ],
+        "answer": "Giúp đỡ, phụ giúp",
+        "explainVi": "帮忙 (bāng máng) = giúp đỡ, phụ giúp.",
+        "audio": "audio/teacher-f8e6871670f0.mp3",
+        "audioSlow": "audio/slow-5d7b729d703f.mp3"
+      },
+      {
+        "id": "ng28-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe âm thanh và chọn đúng chữ Hán:",
+        "audioText": "紧急",
+        "options": [
+          {
+            "label": "麻烦",
+            "value": "麻烦"
+          },
+          {
+            "label": "紧急",
+            "value": "紧急"
+          },
+          {
+            "label": "情况",
+            "value": "情况"
+          },
+          {
+            "label": "原谅",
+            "value": "原谅"
+          }
+        ],
+        "answer": "紧急",
+        "explainVi": "紧急 (jǐn jí) = khẩn cấp, gấp gáp.",
+        "audio": "audio/teacher-53b243f68e3c.mp3",
+        "audioSlow": "audio/slow-bb9504c74b1c.mp3"
+      },
+      {
+        "id": "ng28-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu hoàn chỉnh và chạm thẻ theo đúng thứ tự:",
+        "audioText": "非常感谢你的帮助",
+        "tiles": [
+          "你的帮助",
+          "感谢",
+          "非常"
+        ],
+        "answer": "非常感谢你的帮助",
+        "explainVi": "Câu đúng: 非常感谢你的帮助.",
+        "audio": "audio/teacher-61d8786223c3.mp3",
+        "audioSlow": "audio/slow-7848e40e3c11.mp3"
+      },
+      {
+        "id": "ng28-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu: 「不好意思，___你帮我一个忙！」",
+        "audioText": "不好意思，麻烦你帮我一个忙！",
+        "options": [
+          {
+            "label": "麻烦",
+            "value": "麻烦"
+          },
+          {
+            "label": "紧急",
+            "value": "紧急"
+          },
+          {
+            "label": "原谅",
+            "value": "原谅"
+          },
+          {
+            "label": "帮忙",
+            "value": "帮忙"
+          }
+        ],
+        "answer": "麻烦",
+        "explainVi": "Câu đầy đủ: 不好意思，麻烦你帮我一个忙！ (Ngại quá, phiền bạn giúp mình một việc!).",
+        "audio": "audio/teacher-04886adc99b6.mp3",
+        "audioSlow": "audio/slow-8e5e4f2d9b8f.mp3"
+      },
+      {
+        "id": "ng28-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại trong bài và chọn ý nghĩa chính xác:",
+        "audioText": "别担心，请先冷静下来，告诉我情况，我们一起想办法！",
+        "options": [
+          {
+            "label": "Đừng lo ạ, chị cứ bình tĩnh trước, kể tình hình cho em để mình cùng tìm cách nhé!",
+            "value": "Đừng lo ạ, chị cứ bình tĩnh trước, kể tình hình cho em để mình cùng tìm cách nhé!"
+          },
+          {
+            "label": "Xin hỏi lối thoát hiểm ở đâu ạ?",
+            "value": "Xin hỏi lối thoát hiểm ở đâu ạ?"
+          },
+          {
+            "label": "Vô cùng xin lỗi, mình không cố ý đâu, mong bạn tha thứ!",
+            "value": "Vô cùng xin lỗi, mình không cố ý đâu, mong bạn tha thứ!"
+          }
+        ],
+        "answer": "Đừng lo ạ, chị cứ bình tĩnh trước, kể tình hình cho em để mình cùng tìm cách nhé!",
+        "explainVi": "别担心，请先冷静下来，告诉我情况，我们一起想办法！ (bié dān xīn, qǐng xiān lěng jìng xià lái, gào su wǒ qíng kuàng, wǒ men yì qǐ xiǎng bàn fǎ!)",
+        "audio": "audio/teacher-5e9e9819d3e9.mp3",
+        "audioSlow": "audio/slow-d175f27e1182.mp3"
+      },
+      {
+        "id": "ng28-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả nhanh: gõ pinyin không dấu (hoặc bấm thẻ chữ) theo âm thanh:",
+        "audioText": "帮忙，麻烦",
+        "tiles": [
+          "帮忙",
+          "麻烦"
+        ],
+        "answer": "bangmangmafan",
+        "explainVi": "帮忙，麻烦 (bāng máng, má fan)",
+        "audio": "audio/teacher-4dc8129f1ac9.mp3",
+        "audioSlow": "audio/slow-b96c040eb1ae.mp3"
+      }
+    ]
+  },
+  {
+    "id": "t28-viet",
+    "stage": 4,
+    "topicId": 28,
+    "title": "Viết: Tình huống khó: nhờ giúp đỡ, khẩn cấp & xin lỗi",
+    "type": "viet",
+    "xp": 40,
+    "coinReward": 45,
+    "newWords": [
+      "w4-c024",
+      "w4-c025",
+      "w4-c026",
+      "w4-c027",
+      "w4-242",
+      "w4-243",
+      "w4-c028",
+      "w4-c029"
+    ],
+    "writingChars": [
+      {
+        "char": "帮",
+        "pinyin": "bāng",
+        "meaningVi": "giúp đỡ (trong 帮忙)",
+        "radical": "巾",
+        "radicalNoteVi": "邦 ở trên gợi âm đọc, bộ cân (巾) ở dưới — chìa tay giúp đỡ.",
+        "lookalikes": [
+          {
+            "hanzi": "帮",
+            "pinyin": "bāng",
+            "vi": "giúp đỡ"
+          },
+          {
+            "hanzi": "常",
+            "pinyin": "cháng",
+            "vi": "thường"
+          },
+          {
+            "hanzi": "带",
+            "pinyin": "dài",
+            "vi": "mang theo"
+          },
+          {
+            "hanzi": "市",
+            "pinyin": "shì",
+            "vi": "thành phố"
+          }
+        ]
+      },
+      {
+        "char": "忙",
+        "pinyin": "máng",
+        "meaningVi": "bận rộn, việc giúp",
+        "radical": "忄",
+        "radicalNoteVi": "Bộ tâm (忄) + 亡 — bận rộn đến quên cả thời gian.",
+        "lookalikes": [
+          {
+            "hanzi": "忙",
+            "pinyin": "máng",
+            "vi": "bận"
+          },
+          {
+            "hanzi": "忘",
+            "pinyin": "wàng",
+            "vi": "quên"
+          },
+          {
+            "hanzi": "快",
+            "pinyin": "kuài",
+            "vi": "nhanh"
+          },
+          {
+            "hanzi": "怕",
+            "pinyin": "pà",
+            "vi": "sợ"
+          }
+        ]
+      },
+      {
+        "char": "谢",
+        "pinyin": "xiè",
+        "meaningVi": "cảm ơn (trong 感谢)",
+        "radical": "讠",
+        "radicalNoteVi": "Bộ ngôn (讠) + 射 — lời cảm tạ chân thành (谢谢 / 感谢).",
+        "lookalikes": [
+          {
+            "hanzi": "谢",
+            "pinyin": "xiè",
+            "vi": "cảm ơn"
+          },
+          {
+            "hanzi": "请",
+            "pinyin": "qǐng",
+            "vi": "mời/xin"
+          },
+          {
+            "hanzi": "说",
+            "pinyin": "shuō",
+            "vi": "nói"
+          },
+          {
+            "hanzi": "认",
+            "pinyin": "rèn",
+            "vi": "nhận"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "stage-4-test",
+    "stage": 4,
+    "topicId": 28,
+    "title": "Kiểm tra Chặng 4 — Tự tin giao tiếp",
+    "type": "stage-test",
+    "xp": 60,
+    "coinReward": 100,
+    "newWords": [],
+    "stageTestItems": [
+      {
+        "id": "st4-1",
+        "skill": "giao-tiep",
+        "promptVi": "Khi muốn phản đối nhẹ nhàng và lịch sự trong buổi thảo luận, câu nào tự nhiên nhất?",
+        "passageHanzi": "你觉得我们把活动改到周日怎么样？",
+        "passagePinyin": "nǐ jué de wǒ men bǎ huó dòng gǎi dào zhōu rì zěn me yàng?",
+        "options": [
+          {
+            "label": "你说得很有道理，不过周六大家时间更方便。",
+            "value": "你说得很有道理，不过周六大家时间更方便。"
+          },
+          {
+            "label": "你完全错了，我不听。",
+            "value": "你完全错了，我不听。"
+          },
+          {
+            "label": "这个杯子三十块。",
+            "value": "这个杯子三十块。"
+          },
+          {
+            "label": "今天天气真冷。",
+            "value": "今天天气真冷。"
+          }
+        ],
+        "answer": "你说得很有道理，不过周六大家时间更方便。",
+        "explainVi": "Dùng 「有道理，不过…」 giúp ghi nhận đối phương trước khi nêu góp ý riêng.",
+        "audio": "audio/female-1108c00f528c.mp3"
+      },
+      {
+        "id": "st4-2",
+        "skill": "giao-tiep",
+        "promptVi": "Chọn câu nói ĐÚNG ngữ pháp khi nhờ ai đó giúp một việc:",
+        "options": [
+          {
+            "label": "不好意思，麻烦你帮我一个忙可以吗？",
+            "value": "不好意思，麻烦你帮我一个忙可以吗？"
+          },
+          {
+            "label": "不好意思，请你帮忙我可以吗？",
+            "value": "不好意思，请你帮忙我可以吗？"
+          },
+          {
+            "label": "请把帮忙给我。",
+            "value": "请把帮忙给我。"
+          },
+          {
+            "label": "我反对你帮忙。",
+            "value": "我反对你帮忙。"
+          }
+        ],
+        "answer": "不好意思，麻烦你帮我一个忙可以吗？",
+        "explainVi": "帮忙 là động từ ly hợp: phải tách thành 帮我(一个)忙, không nói 帮忙我."
+      },
+      {
+        "id": "st4-3",
+        "skill": "doc",
+        "promptVi": "Đọc đoạn ngắn: Yubao cho rằng điều gì giúp thực hiện được ước mơ?",
+        "passageHanzi": "为了实现未来的梦想，Yubao每天都用智能软件坚持练习中文。他认为只要坚持努力，就一定能提高效率，实现目标。",
+        "passagePinyin": "wèi le shí xiàn wèi lái de mèng xiǎng, Yubao měi tiān dōu yòng zhì néng ruǎn jiàn jiān chí liàn xí Zhōng wén. tā rèn wéi zhǐ yào jiān chí nǔ lì, jiù yí dìng néng tí gāo xiào lǜ, shí xiàn mù biāo.",
+        "options": [
+          {
+            "label": "Chỉ cần kiên trì nỗ lực mỗi ngày",
+            "value": "Chỉ cần kiên trì nỗ lực mỗi ngày"
+          },
+          {
+            "label": "Không cần ôn tập từ mới",
+            "value": "Không cần ôn tập từ mới"
+          },
+          {
+            "label": "Chỉ dựa vào may mắn",
+            "value": "Chỉ dựa vào may mắn"
+          },
+          {
+            "label": "Đổi mục tiêu mỗi tuần",
+            "value": "Đổi mục tiêu mỗi tuần"
+          }
+        ],
+        "answer": "Chỉ cần kiên trì nỗ lực mỗi ngày",
+        "explainVi": "Câu cuối nêu rõ: 「只要坚持努力，就一定能提高效率，实现目标」."
+      },
+      {
+        "id": "st4-4",
+        "skill": "doc",
+        "promptVi": "Đọc thông báo: Gặp tình huống khẩn cấp ở hội chợ nên làm gì trước tiên?",
+        "passageHanzi": "遇到紧急情况时，请大家先保持冷静，不要慌张，及时联系工作人员一起想办法解决。",
+        "passagePinyin": "yù dào jǐn jí qíng kuàng shí, qǐng dà jiā xiān bǎo chí lěng jìng, bú yào huāng zhāng, jí shí lián xì gōng zuò rén yuán yì qǐ xiǎng bàn fǎ jiě jué.",
+        "options": [
+          {
+            "label": "Giữ bình tĩnh và liên hệ kịp thời với nhân viên",
+            "value": "Giữ bình tĩnh và liên hệ kịp thời với nhân viên"
+          },
+          {
+            "label": "Rời khỏi hội chợ ngay lập tức không báo ai",
+            "value": "Rời khỏi hội chợ ngay lập tức không báo ai"
+          },
+          {
+            "label": "Đợi hết buổi hội chợ mới xử lý",
+            "value": "Đợi hết buổi hội chợ mới xử lý"
+          },
+          {
+            "label": "Tắt điện thoại để tiết kiệm pin",
+            "value": "Tắt điện thoại để tiết kiệm pin"
+          }
+        ],
+        "answer": "Giữ bình tĩnh và liên hệ kịp thời với nhân viên",
+        "explainVi": "「先保持冷静…及时联系工作人员」 = giữ bình tĩnh trước và liên hệ nhân viên kịp thời."
+      },
+      {
+        "id": "st4-5",
+        "skill": "nghe",
+        "promptVi": "Nghe câu sau và chọn ý đúng:",
+        "audioText": "只要坚持努力，就一定能实现梦想！",
+        "options": [
+          {
+            "label": "Chỉ cần kiên trì nỗ lực thì nhất định thực hiện được ước mơ!",
+            "value": "Chỉ cần kiên trì nỗ lực thì nhất định thực hiện được ước mơ!"
+          },
+          {
+            "label": "Hôm nay trời mưa nên hủy cuộc họp.",
+            "value": "Hôm nay trời mưa nên hủy cuộc họp."
+          },
+          {
+            "label": "Mình hoàn toàn phản đối quan điểm này.",
+            "value": "Mình hoàn toàn phản đối quan điểm này."
+          },
+          {
+            "label": "Xin lỗi, mình quên mang theo dữ liệu rồi.",
+            "value": "Xin lỗi, mình quên mang theo dữ liệu rồi."
+          }
+        ],
+        "answer": "Chỉ cần kiên trì nỗ lực thì nhất định thực hiện được ước mơ!",
+        "explainVi": "只要坚持努力，就一定能实现梦想！",
+        "audio": "audio/teacher-709b6e1c534c.mp3",
+        "audioSlow": "audio/slow-87c0e204b06a.mp3"
+      },
+      {
+        "id": "st4-6",
+        "skill": "nghe",
+        "promptVi": "Nghe đoạn audio: Phần mềm thông minh giúp ích điều gì?",
+        "audioText": "这款人工智能软件把学习效率提高了很多。",
+        "options": [
+          {
+            "label": "Nâng cao hiệu suất học tập lên rất nhiều",
+            "value": "Nâng cao hiệu suất học tập lên rất nhiều"
+          },
+          {
+            "label": "Làm điện thoại chạy chậm hơn",
+            "value": "Làm điện thoại chạy chậm hơn"
+          },
+          {
+            "label": "Đặt vé máy bay giá rẻ",
+            "value": "Đặt vé máy bay giá rẻ"
+          },
+          {
+            "label": "Gọi trà sữa giao tận nhà",
+            "value": "Gọi trà sữa giao tận nhà"
+          }
+        ],
+        "answer": "Nâng cao hiệu suất học tập lên rất nhiều",
+        "explainVi": "「把学习效率提高了很多」 = đã nâng cao hiệu suất học tập rất nhiều.",
+        "audio": "audio/teacher-5518ae3a66aa.mp3",
+        "audioSlow": "audio/slow-07d00399acb5.mp3"
+      },
+      {
+        "id": "st4-7",
+        "skill": "viet",
+        "promptVi": "Tập viết đúng thứ tự nét chữ 「梦」 (giấc mơ — trong 梦想):",
+        "writingChar": {
+          "char": "梦",
+          "pinyin": "mèng",
+          "meaningVi": "giấc mơ",
+          "radical": "木",
+          "radicalNoteVi": "Khu rừng (林) trong màn đêm (夕) — giấc mơ ngọt ngào.",
+          "lookalikes": [
+            {
+              "hanzi": "梦",
+              "pinyin": "mèng",
+              "vi": "giấc mơ"
+            },
+            {
+              "hanzi": "林",
+              "pinyin": "lín",
+              "vi": "rừng"
+            },
+            {
+              "hanzi": "想",
+              "pinyin": "xiǎng",
+              "vi": "nghĩ"
+            },
+            {
+              "hanzi": "多",
+              "pinyin": "duō",
+              "vi": "nhiều"
+            }
+          ]
+        },
+        "answer": "梦",
+        "explainVi": "梦 (mèng) nằm trong 梦想 (ước mơ)."
+      },
+      {
+        "id": "st4-8",
+        "skill": "viet",
+        "promptVi": "Chọn chữ Hán đúng nghĩa 'bình tĩnh' (lěng jìng):",
+        "options": [
+          {
+            "label": "冷静",
+            "value": "冷静"
+          },
+          {
+            "label": "紧急",
+            "value": "紧急"
+          },
+          {
+            "label": "原谅",
+            "value": "原谅"
+          },
+          {
+            "label": "效率",
+            "value": "效率"
+          }
+        ],
+        "answer": "冷静",
+        "explainVi": "冷静 (lěng jìng) = bình tĩnh."
+      }
+    ]
+  }
+]

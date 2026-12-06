@@ -1,0 +1,1603 @@
+import confetti from 'canvas-confetti';
+import HanziWriter from 'hanzi-writer';
+import { renderFocusShell } from '../components/AppShell';
+import { openAuthModal } from '../components/AuthModal';
+import { explainAnswerWithAi } from '../services/aiTutorService';
+import { audioService } from '../services/audioPlayer';
+import {
+  currentTrack,
+  loadCurriculum,
+  loadRadicals,
+  loadStageLessons,
+  loadStageWords,
+  resolveStageForTopic,
+  type RadicalsBundle,
+} from '../services/contentLoader';
+import { isGuestMode } from '../services/authService';
+import {
+  buildComponentSession,
+  buildHeartRecoverySession,
+  buildPlacementTestSession,
+  buildScaffoldedDuoSession,
+  buildSmartMistakeCoach,
+  buildTopicMicroLessons,
+  buildVariedMistakeSession,
+  gradeChineseInput,
+  gradeVietnameseInput,
+  shouldShowPinyinForStage,
+  splitSentenceTokens,
+  type DuoQuestion,
+} from '../services/duoSessionGenerator';
+import {
+  activateXpBoost,
+  getXpBoostMultiplier,
+  getXpBoostRemainingSec,
+  listMistakes,
+  markDuoLegendaryCompleted,
+  markDuoNodeCompleted,
+  markDuoUnitCompleted,
+  markHanziMastered,
+  markMistakePracticed,
+  recordMistake,
+} from '../services/mistakeBank';
+import { recordDailyQuestProgress } from '../services/langProgressStore';
+import {
+  createShadowRecorder,
+  playRecordedAudio,
+  revokeRecordedAudio,
+  stopRecordedPlayback,
+  type ShadowRecorder,
+} from '../services/recorder';
+import {
+  getSpeechRecognitionCtor,
+  RecognizeError,
+  recognizeErrorMessage,
+  recognizeOnce,
+  scorePronunciation,
+  type PronunciationScore,
+} from '../services/speechScore';
+import {
+  addCardToSrs,
+  ensureProgress,
+  ensureSettings,
+  getGems,
+  recordStudyActivity,
+} from '../services/srsEngine';
+import { recordBrainAttempt } from '../services/yubaoBrain';
+import type { GrammarSpotlight, PatternItem, WordItem } from '../types/curriculum';
+import { formatHanziForDisplay } from '../utils/hanziScript';
+import { escapeHtml } from '../utils/html';
+import { colorizeTonePinyin, pinyinForHanzi } from '../utils/pinyinLookup';
+import { shuffleWithSeed } from '../utils/shuffle';
+
+export type DuoLessonMode =
+  | { mode: 'unit'; topicId: number; lessonIndex?: number }
+  | { mode: 'components'; topicId: number }
+  | { mode: 'legendary'; topicId: number }
+  | { mode: 'mistakes' }
+  | { mode: 'recover-heart' }
+  | { mode: 'placement' };
+
+const UI_SVG = {
+  speaker: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+  slow: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>',
+  heartFull: '<svg width="16" height="16" viewBox="0 0 24 24" fill="#EF4444" stroke="#EF4444" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+  heartEmpty: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#CBD5E1" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+  mic: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>',
+  keyboard: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>',
+  checkCircle: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="16 9 10.5 15 8 12.5"/></svg>',
+  xCircle: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+  trophy: '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+};
+
+function speakFallbackZh(text: string, rate = 1): void {
+  try {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'zh-CN';
+    u.rate = rate;
+    window.speechSynthesis.speak(u);
+  } catch {
+    // ignore Web Speech fallback errors
+  }
+}
+
+function playWordAudio(audio?: string, fallbackHanzi?: string, rate = 1): void {
+  if (audio) {
+    audioService.play(audio, rate);
+    return;
+  }
+  if (fallbackHanzi) {
+    speakFallbackZh(fallbackHanzi, rate);
+  }
+}
+
+const TONE_SVG_MINI: Record<string, string> = {
+  '1': '<svg width="56" height="24" viewBox="0 0 64 26"><path d="M8 7 L56 7" stroke="#0284C7" stroke-width="4" stroke-linecap="round" fill="none"/></svg>',
+  '2': '<svg width="56" height="24" viewBox="0 0 64 26"><path d="M10 20 L54 6" stroke="#D97706" stroke-width="4" stroke-linecap="round" fill="none"/></svg>',
+  '3': '<svg width="56" height="24" viewBox="0 0 64 26"><path d="M8 10 Q28 24 56 8" stroke="#059669" stroke-width="4" stroke-linecap="round" fill="none"/></svg>',
+  '4': '<svg width="56" height="24" viewBox="0 0 64 26"><path d="M10 6 L54 21" stroke="#E11D48" stroke-width="4" stroke-linecap="round" fill="none"/></svg>',
+  '5': '<svg width="56" height="24" viewBox="0 0 64 26"><circle cx="32" cy="14" r="4.5" fill="#64748B"/></svg>',
+};
+
+function renderTonePairSvg(pairCode: string): string {
+  const [a, b] = pairCode.split('-');
+  return `<div style="display:flex;align-items:center;justify-content:center;gap:4px;">${TONE_SVG_MINI[a] ?? ''}${TONE_SVG_MINI[b] ?? ''}</div>`;
+}
+
+export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMode): Promise<() => void> {
+  const [curriculum, progress, settings, track, radicalsBundle] = await Promise.all([
+    loadCurriculum(),
+    ensureProgress(),
+    ensureSettings(),
+    currentTrack(),
+    loadRadicals().catch(() => null as RadicalsBundle | null),
+  ]);
+  void progress;
+
+  const isLegendary = opts.mode === 'legendary';
+  const isComponents = opts.mode === 'components';
+  const maxHearts = isLegendary ? 3 : 5;
+  let titleLabel = 'Luyện tập 3 phút';
+  let subtitleLabel = '';
+  let topicId = opts.mode === 'unit' || opts.mode === 'legendary' || opts.mode === 'components' ? opts.topicId : 1;
+  let lessonIndex = opts.mode === 'unit' ? Math.max(1, opts.lessonIndex ?? 1) : 1;
+  let totalSubLessons = 1;
+  let stageId = resolveStageForTopic(topicId);
+  let questions: (DuoQuestion & { stageLevel?: number })[] = [];
+  let lessonWords: WordItem[] = [];
+  let stageWordIndex = new Map<string, WordItem>();
+  let stageWordsPool: WordItem[] = [];
+  let topicGrammar: GrammarSpotlight | undefined;
+  let placementStageCorrect: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0 };
+
+  if (opts.mode === 'unit' || opts.mode === 'legendary' || opts.mode === 'components') {
+    const stageMeta = curriculum.stages.find((s) => s.topics.some((t) => t.id === topicId)) ?? curriculum.stages[0];
+    const topicMeta = stageMeta?.topics.find((t) => t.id === topicId);
+    stageId = topicMeta?.stage ?? resolveStageForTopic(topicId);
+
+    const [stageWords, stageLessons] = await Promise.all([
+      loadStageWords(stageId),
+      loadStageLessons(stageId),
+    ]);
+    stageWordsPool = stageWords;
+    for (const w of stageWords) {
+      if (!stageWordIndex.has(w.hanzi)) stageWordIndex.set(w.hanzi, w);
+    }
+    const wordById = new Map(stageWords.map((w) => [w.id, w]));
+    const topicLessons = stageLessons.filter((l) => l.topicId === topicId);
+    topicGrammar = topicLessons.find((l) => l.grammarSpotlight)?.grammarSpotlight;
+    const topicPatterns: PatternItem[] = topicLessons.flatMap((l) => l.patterns ?? []);
+
+    const recapWords: WordItem[] = [];
+    for (const l of topicLessons) {
+      for (const rid of l.recapWordIds ?? []) {
+        const found = wordById.get(rid);
+        if (found) recapWords.push(found);
+      }
+    }
+
+    const microLessons = buildTopicMicroLessons(topicId, stageMeta?.topics ?? [{ id: topicId }], stageWords, stageLessons);
+    totalSubLessons = Math.max(1, microLessons.length);
+    subtitleLabel = topicMeta ? topicMeta.title : `Chủ đề ${topicId}`;
+
+    if (opts.mode === 'components') {
+      const topicWords = microLessons.flatMap((m) => m.words);
+      lessonWords = topicWords.slice(0, 10);
+      titleLabel = `Cấu tạo Hán tự · Chủ đề ${topicId}`;
+      questions = buildComponentSession({
+        topicId,
+        topicWords,
+        stagePool: stageWords,
+        radicalsBundle,
+      });
+    } else {
+      const chosenSub = isLegendary
+        ? {
+            lessonIndex: 0,
+            labelVi: 'Thử thách Huyền Thoại',
+            words: microLessons.flatMap((m) => m.words).slice(0, 12),
+            isCore: true,
+          }
+        : microLessons[Math.min(microLessons.length - 1, Math.max(0, lessonIndex - 1))] ?? microLessons[0];
+
+      lessonWords = chosenSub?.words ?? stageWords.slice(0, 6);
+      titleLabel = isLegendary
+        ? `Huyền Thoại · Chủ đề ${topicId}`
+        : `Chủ đề ${topicId} · ${chosenSub?.labelVi ?? `Phần ${lessonIndex}`}`;
+
+      questions = buildScaffoldedDuoSession({
+        topicId,
+        stage: stageId,
+        lessonWords,
+        recapWords,
+        stagePool: stageWords,
+        grammar: topicGrammar,
+        patterns: topicPatterns,
+        radicalsBundle,
+        isLegendary,
+      });
+    }
+  } else if (opts.mode === 'mistakes') {
+    titleLabel = 'Phòng Sửa Lỗi Sai';
+    subtitleLabel = 'Đúng 2 lần mỗi từ để xóa khỏi danh sách hay nhầm';
+    const [w1, w2] = await Promise.all([
+      loadStageWords(1).catch(() => [] as WordItem[]),
+      loadStageWords(2).catch(() => [] as WordItem[]),
+    ]);
+    stageWordsPool = [...w1, ...w2];
+    for (const w of stageWordsPool) if (!stageWordIndex.has(w.hanzi)) stageWordIndex.set(w.hanzi, w);
+    questions = buildVariedMistakeSession(listMistakes(), stageWordsPool);
+  } else if (opts.mode === 'recover-heart') {
+    titleLabel = 'Ôn tập hồi Tim';
+    subtitleLabel = 'Hoàn thành 5 câu nhanh để hồi lại Tim học tập miễn phí';
+    const w1 = await loadStageWords(1).catch(() => [] as WordItem[]);
+    stageWordsPool = w1;
+    for (const w of w1) if (!stageWordIndex.has(w.hanzi)) stageWordIndex.set(w.hanzi, w);
+    questions = buildHeartRecoverySession(listMistakes(), w1);
+  } else {
+    titleLabel = 'Kiểm tra xếp trình độ';
+    subtitleLabel = '12 câu trải đều 4 cấp độ — vượt cấp nào mở khóa ngay cấp đó';
+    const [w1, w2, w3, w4] = await Promise.all([
+      loadStageWords(1).catch(() => [] as WordItem[]),
+      loadStageWords(2).catch(() => [] as WordItem[]),
+      loadStageWords(3).catch(() => [] as WordItem[]),
+      loadStageWords(4).catch(() => [] as WordItem[]),
+    ]);
+    stageWordsPool = [...w1, ...w2, ...w3, ...w4];
+    for (const w of stageWordsPool) if (!stageWordIndex.has(w.hanzi)) stageWordIndex.set(w.hanzi, w);
+    questions = buildPlacementTestSession([w1, w2, w3, w4], curriculum).questions;
+  }
+
+  const shell = renderFocusShell({
+    root,
+    progressPct: 6,
+    accentVar: isLegendary ? 'var(--ac-purple)' : isComponents || opts.mode === 'placement' ? 'var(--ac-sky)' : 'var(--ac-brand)',
+  });
+  void titleLabel;
+
+  if (questions.length === 0) {
+    shell.body.innerHTML = `
+      <section class="clay-card" style="padding:36px 28px;text-align:center;max-width:540px;margin:24px auto 0;">
+        <div style="width:60px;height:60px;border-radius:18px;background:var(--ac-brand-soft);color:var(--ac-brand-text);display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;">
+          ${UI_SVG.checkCircle}
+        </div>
+        <h2 style="margin:0 0 8px;font-size:22px;">Kho lỗi sai đang trống sạch</h2>
+        <p style="color:var(--ac-muted);margin:0 0 22px;font-size:14.5px;">Bạn chưa có câu sai nào cần ôn lại. Hãy tiếp tục Lộ trình học hoặc thử thách Ghép cặp 60 giây.</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <a href="#/path" class="btn btn-comm">Mở Lộ trình học</a>
+          <a href="#/match-madness" class="btn btn-listen">Ghép cặp 60 giây</a>
+        </div>
+      </section>
+    `;
+    return () => {};
+  }
+
+  const queue: (DuoQuestion & { stageLevel?: number })[] = [...questions];
+  let qIdx = 0;
+  let hearts = maxHearts;
+  let combo = 0;
+  let maxCombo = 0;
+  let correctCount = 0;
+  let attemptCount = 0;
+  let earnedXp = 0;
+  let showPinyin = shouldShowPinyinForStage(stageId, settings.pinyinMode, isLegendary);
+  let feedback: { ok: boolean; msg: string; coach?: string; deepExplain?: string[] } | null = null;
+  let duoExplainBusy = false;
+  let done = false;
+  let recordedSummary = false;
+  let resolvedMistakesCount = 0;
+  let heartEmptyPrompt = false;
+  let showGrammarIntro = opts.mode === 'unit' && lessonIndex === 1 && Boolean(topicGrammar);
+  let peekToken: { hanzi: string; pinyin: string; vi: string; audio?: string } | null = null;
+  const startedAt = Date.now();
+  const boostMult = getXpBoostMultiplier();
+
+  // State cho match-pairs
+  let mpLeftOrder: { id: string; hanzi: string; pinyin: string; audio?: string }[] = [];
+  let mpRightOrder: { id: string; vi: string }[] = [];
+  let mpSelectedLeft: string | null = null;
+  let mpSelectedRight: string | null = null;
+  let mpMatchedIds = new Set<string>();
+  let mpWrongPair: { left?: string; right?: string } | null = null;
+
+  // State cho word-bank / translate-zh-vi / listen-tap
+  let wbChosen: { idx: number; text: string }[] = [];
+  let wbPool: { idx: number; text: string }[] = [];
+  let useKeyboardMode = false;
+  let typedAnswer = '';
+  let showLessonReview = false;
+  const reviewLog: { badge: string; title: string; answer: string; ok: boolean }[] = [];
+
+  // State cho quick-speak
+  const recorder: ShadowRecorder = createShadowRecorder();
+  const hasAsr = Boolean(getSpeechRecognitionCtor());
+  let isRecording = false;
+  let isListeningAsr = false;
+  let recordedUrl: string | null = null;
+  let speakStatus = '';
+  let lastSpeechScore: PronunciationScore | null = null;
+  let lastHeardText = '';
+
+  // State cho stroke-mini
+  let activeWriter: HanziWriter | null = null;
+  let strokeDone = false;
+  let strokeHint = 'Tô theo thứ tự nét để hoàn thành chữ Hán';
+
+  const destroyWriter = () => {
+    activeWriter = null;
+  };
+
+  /** Tạo dãy từ Hán có thể chạm soi Pinyin + Nghĩa (Tap-to-Peek chuẩn Duolingo). */
+  const renderPeekableSentence = (sentence: string, fontSizePx = 30): string => {
+    const tokens = splitSentenceTokens(sentence, stageWordsPool);
+    if (tokens.length === 0) {
+      return `<span class="hanzi" style="font-size:${fontSizePx}px;">${escapeHtml(formatHanziForDisplay(sentence))}</span>`;
+    }
+    return `<div class="ac-peek-wrap hanzi" style="font-size:${fontSizePx}px;">
+      ${tokens
+        .map((tok) => {
+          const isOpen = peekToken?.hanzi === tok;
+          return `<button type="button" class="ac-peek-token ${isOpen ? 'is-open' : ''}" data-peek-hanzi="${escapeHtml(tok)}" title="Chạm để tra Pinyin & nghĩa">${escapeHtml(formatHanziForDisplay(tok))}</button>`;
+        })
+        .join('')}
+    </div>`;
+  };
+
+  const renderPeekPopoverHtml = (): string => {
+    if (!peekToken) return '';
+    return `
+      <div class="ac-peek-popover">
+        <div>
+          <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
+            <span class="hanzi" style="font-size:22px;">${escapeHtml(formatHanziForDisplay(peekToken.hanzi))}</span>
+            ${peekToken.pinyin ? `<span class="pinyin" style="font-size:15px;">${colorizeTonePinyin(peekToken.pinyin)}</span>` : ''}
+          </div>
+          <div style="font-size:13.5px;color:var(--ac-ink-2);font-weight:600;margin-top:2px;">${escapeHtml(peekToken.vi)}</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-sm btn-listen" data-peek-play>${UI_SVG.speaker} Nghe</button>
+          <button type="button" class="btn btn-sm btn-soft" data-peek-close>Đóng</button>
+        </div>
+      </div>
+    `;
+  };
+
+  const initQuestionState = (q: DuoQuestion) => {
+    destroyWriter();
+    feedback = null;
+    peekToken = null;
+    mpSelectedLeft = null;
+    mpSelectedRight = null;
+    mpMatchedIds = new Set<string>();
+    mpWrongPair = null;
+    wbChosen = [];
+    wbPool = [];
+    useKeyboardMode = false;
+    typedAnswer = '';
+    isRecording = false;
+    isListeningAsr = false;
+    speakStatus = '';
+    lastSpeechScore = null;
+    lastHeardText = '';
+    strokeDone = false;
+    strokeHint = 'Tô theo thứ tự nét trên ô Mễ Tự Cách';
+    if (recordedUrl) {
+      revokeRecordedAudio(recordedUrl);
+      recordedUrl = null;
+    }
+    if (q.kind === 'match-pairs' && q.pairs) {
+      mpLeftOrder = shuffleWithSeed(
+        q.pairs.map((p) => ({ id: p.id, hanzi: p.hanzi, pinyin: p.pinyin, audio: p.audio })),
+        qIdx * 19 + 3,
+      );
+      mpRightOrder = shuffleWithSeed(
+        q.pairs.map((p) => ({ id: p.id, vi: p.vi })),
+        qIdx * 29 + 11,
+      );
+    }
+    if ((q.kind === 'word-bank' || q.kind === 'translate-zh-vi' || q.kind === 'listen-tap') && q.bankTiles) {
+      wbPool = q.bankTiles.map((text, i) => ({ idx: i, text }));
+    }
+  };
+
+  initQuestionState(queue[0]);
+
+  const finishQuestion = (
+    ok: boolean,
+    q: DuoQuestion & { stageLevel?: number },
+    extraMsg?: string,
+    userAnswerRaw?: string,
+  ) => {
+    if (feedback) return;
+    attemptCount += 1;
+    const brainRes = recordBrainAttempt({
+      lang: 'zh',
+      questionKind: q.kind,
+      ok,
+      isHardVariant: Boolean(q.hidePinyinBeforeAnswer || isLegendary),
+    });
+    if (brainRes.band === 'support' && !isLegendary) {
+      showPinyin = true;
+    }
+    reviewLog.push({
+      badge: q.badge,
+      title: formatHanziForDisplay(q.sentenceHanzi ?? q.hanzi ?? q.promptVi),
+      answer: q.explainVi,
+      ok,
+    });
+    if (ok) {
+      correctCount += 1;
+      if (opts.mode === 'placement' && q.stageLevel) {
+        placementStageCorrect[q.stageLevel] = (placementStageCorrect[q.stageLevel] ?? 0) + 1;
+      }
+      combo += 1;
+      maxCombo = Math.max(maxCombo, combo);
+      const basePts = combo >= 3 ? 15 : 10;
+      earnedXp += basePts * (isLegendary ? 2 : 1) * boostMult;
+      audioService.playSfx(combo >= 3 ? 'cheer' : 'ok');
+      if (q.mistakeId) {
+        const res = markMistakePracticed(q.mistakeId, true);
+        if (res.resolved) resolvedMistakesCount += 1;
+      }
+      if (q.kind === 'stroke-mini' && q.strokeChar) {
+        markHanziMastered(q.strokeChar);
+      }
+      feedback = { ok: true, msg: extraMsg ?? q.explainVi };
+    } else {
+      combo = 0;
+      if (opts.mode !== 'placement' && opts.mode !== 'recover-heart') {
+        hearts = Math.max(0, hearts - 1);
+      }
+      audioService.playSfx('err');
+      if (q.mistakeId) {
+        markMistakePracticed(q.mistakeId, false);
+      } else if (q.sourceWord) {
+        recordMistake({
+          id: q.sourceWord.id,
+          topicId,
+          stage: stageId,
+          hanzi: q.sourceWord.hanzi,
+          pinyin: q.sourceWord.pinyin,
+          meaningVi: q.sourceWord.meaningVi,
+          audio: q.sourceWord.audio,
+          exampleHanzi: q.sourceWord.examples?.[0]?.hanzi,
+          examplePinyin: q.sourceWord.examples?.[0]?.pinyin,
+          exampleVi: q.sourceWord.examples?.[0]?.vi,
+        });
+      }
+      if (!q.isRetry && opts.mode !== 'placement') {
+        queue.push({
+          ...q,
+          id: `${q.id}-retry`,
+          badge: 'Ôn lại câu vừa nhầm',
+          isRetry: true,
+        });
+      }
+      if (hearts === 0 && opts.mode !== 'placement' && opts.mode !== 'recover-heart') {
+        heartEmptyPrompt = true;
+      }
+      const dynamicCoach =
+        buildSmartMistakeCoach({
+          kind: q.kind,
+          userAnswer: userAnswerRaw,
+          targetHanzi: q.sentenceHanzi ?? q.hanzi,
+          targetPinyin: q.sentencePinyin ?? q.pinyin,
+          word: q.sourceWord,
+          grammar: topicGrammar,
+        }) ?? q.coachTipVi;
+      feedback = {
+        ok: false,
+        msg: extraMsg ?? q.explainVi,
+        coach: dynamicCoach,
+      };
+    }
+    render();
+  };
+
+  const goNext = () => {
+    document.querySelector('.feedback-bar')?.remove();
+    audioService.stop();
+    stopRecordedPlayback();
+    destroyWriter();
+    if (qIdx + 1 >= queue.length) {
+      done = true;
+      render();
+      return;
+    }
+    qIdx += 1;
+    initQuestionState(queue[qIdx]);
+    render();
+    const nextQ = queue[qIdx];
+    if (
+      nextQ?.audio &&
+      (nextQ.kind === 'listen-hanzi' ||
+        nextQ.kind === 'listen-tap' ||
+        nextQ.kind === 'listen-meaning' ||
+        nextQ.kind === 'tone-pair' ||
+        nextQ.kind === 'tone-identify')
+    ) {
+      window.setTimeout(() => playWordAudio(nextQ.audio, nextQ.sentenceHanzi ?? nextQ.hanzi, 1), 200);
+    }
+  };
+
+  const renderSummary = async () => {
+    document.querySelector('.feedback-bar')?.remove();
+    shell.setProgress(100, '100%');
+    const acc = attemptCount > 0 ? Math.round((correctCount / attemptCount) * 100) : 100;
+    const elapsedSec = Math.max(5, Math.round((Date.now() - startedAt) / 1000));
+    const minStr = `${Math.floor(elapsedSec / 60)}:${String(elapsedSec % 60).padStart(2, '0')}`;
+    const totalXp = Math.max(25, earnedXp + (acc === 100 ? 20 * boostMult : 0));
+
+    let placementUnlockedStage = 1;
+    let boostUnlocked = false;
+    let coinsDelta = 0;
+
+    if (!recordedSummary) {
+      recordedSummary = true;
+      confetti({ particleCount: isLegendary ? 110 : 75, spread: 75, origin: { y: 0.65 } });
+      audioService.playSfx('cheer');
+
+      if (opts.mode === 'unit') {
+        markDuoNodeCompleted(`${track}:t${topicId}:l${lessonIndex}`);
+        if (lessonIndex === 1) markDuoUnitCompleted(topicId);
+        if (lessonIndex >= totalSubLessons && getXpBoostRemainingSec() === 0) {
+          activateXpBoost(15);
+          boostUnlocked = true;
+        }
+        for (const w of lessonWords.slice(0, 8)) {
+          await addCardToSrs({
+            itemId: w.id,
+            facet: 'vocab',
+            hanzi: w.hanzi,
+            pinyin: w.pinyin,
+            meaningVi: w.meaningVi,
+            example: w.examples?.[0],
+            audio: w.audio,
+            tags: [`topic-${topicId}`],
+          }).catch(() => {});
+        }
+      } else if (opts.mode === 'components') {
+        markDuoNodeCompleted(`${track}:t${topicId}:comp`);
+      } else if (opts.mode === 'legendary') {
+        markDuoUnitCompleted(topicId);
+        markDuoLegendaryCompleted(`${track}:t${topicId}`);
+        if (getXpBoostRemainingSec() === 0) {
+          activateXpBoost(15);
+          boostUnlocked = true;
+        }
+      } else if (opts.mode === 'placement') {
+        if ((placementStageCorrect[1] ?? 0) >= 2) placementUnlockedStage = 2;
+        if (placementUnlockedStage === 2 && (placementStageCorrect[2] ?? 0) >= 2) placementUnlockedStage = 3;
+        if (placementUnlockedStage === 3 && (placementStageCorrect[3] ?? 0) >= 2) placementUnlockedStage = 4;
+        for (let st = 1; st < placementUnlockedStage; st++) {
+          const stageObj = curriculum.stages.find((s) => s.id === st);
+          for (const t of stageObj?.topics ?? []) {
+            markDuoUnitCompleted(t.id);
+            markDuoNodeCompleted(`${track}:t${t.id}:l1`);
+          }
+        }
+      }
+
+      const before = await ensureProgress();
+      const after = await recordStudyActivity({
+        xpEarned: totalXp,
+      });
+      recordDailyQuestProgress({ lessons: 1, highAcc: acc >= 90 ? 1 : 0 });
+      coinsDelta = Math.max(0, getGems(after) - getGems(before));
+    }
+
+    const nextSubHref =
+      opts.mode === 'unit' && lessonIndex < totalSubLessons
+        ? `#/duo/unit/${topicId}/${lessonIndex + 1}`
+        : opts.mode === 'unit'
+          ? `#/duo/components/${topicId}`
+          : `#/path`;
+    const nextSubLabel =
+      opts.mode === 'unit' && lessonIndex < totalSubLessons
+        ? `Sang Phần ${lessonIndex + 1}/${totalSubLessons} →`
+        : opts.mode === 'unit'
+          ? `Luyện Cấu tạo Hán tự Chủ đề ${topicId} →`
+          : `Về Lộ trình học`;
+
+    const headline =
+      opts.mode === 'legendary'
+        ? `Đạt Huyền Thoại Chủ đề ${topicId}`
+        : opts.mode === 'components'
+          ? `Hoàn thành Cấu tạo Hán tự Chủ đề ${topicId}`
+          : opts.mode === 'recover-heart'
+            ? 'Đã hồi đầy Tim học tập'
+            : opts.mode === 'placement'
+              ? `Trình độ gợi ý: Cấp ${placementUnlockedStage}`
+              : opts.mode === 'unit'
+                ? `Hoàn thành Chủ đề ${topicId} · Phần ${lessonIndex}/${totalSubLessons}`
+                : 'Đã khắc phục danh sách lỗi sai';
+
+    shell.body.innerHTML = `
+      <section class="clay-card" style="padding:32px 26px;max-width:600px;margin:16px auto 0;text-align:center;">
+        <div style="width:76px;height:76px;border-radius:22px;background:${isLegendary ? 'var(--ac-purple-soft)' : 'var(--ac-gold-soft)'};color:${isLegendary ? 'var(--ac-purple-deep)' : 'var(--ac-gold-deep)'};display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px;">
+          ${UI_SVG.trophy}
+        </div>
+        <div style="margin-bottom:10px;">
+          <span class="yw-room-pill ${isLegendary ? 'is-legendary' : ''}">
+            ${isLegendary ? 'Huy chương Huyền Thoại' : 'Hoàn thành bài học'}
+          </span>
+        </div>
+        <h1 style="margin:0 0 8px;font-size:25px;font-weight:800;color:var(--ac-ink);">${escapeHtml(headline)}</h1>
+        <p style="margin:0 0 20px;color:var(--ac-muted);font-size:14.5px;">
+          ${
+            opts.mode === 'placement'
+              ? `Kết quả: Cấp 1 (${placementStageCorrect[1]}/3) · Cấp 2 (${placementStageCorrect[2]}/3) · Cấp 3 (${placementStageCorrect[3]}/3) · Cấp 4 (${placementStageCorrect[4]}/3).`
+              : opts.mode === 'unit'
+                ? `${escapeHtml(subtitleLabel)} · ${lessonWords.length} từ đã được đưa vào lịch ôn FSRS.`
+                : opts.mode === 'mistakes'
+                  ? `Đã xử lý hoàn chỉnh ${resolvedMistakesCount} từ hay nhầm.`
+                  : 'Tiến độ đã được đồng bộ, sẵn sàng bước tiếp chặng mới.'
+          }
+        </p>
+
+        ${
+          boostUnlocked
+            ? `<div style="padding:12px 16px;border-radius:14px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.45);font-weight:800;font-size:13.5px;color:var(--ac-gold-deep);margin-bottom:18px;">Kích hoạt XP Boost ×2 trong 15 phút — tiếp tục học ngay để nhân đôi điểm thưởng.</div>`
+            : ''
+        }
+
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;">
+          <div style="padding:16px 10px;border-radius:16px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.35);">
+            <div style="font-size:11.5px;font-weight:800;color:var(--ac-gold-deep);text-transform:uppercase;">Tổng XP ${boostMult > 1 ? '(×2)' : ''}</div>
+            <div style="font-size:26px;font-weight:800;color:var(--ac-ink);margin-top:2px;">+${totalXp}</div>
+          </div>
+          <div style="padding:16px 10px;border-radius:16px;background:var(--ac-brand-soft);border:1.5px solid rgba(16,185,129,0.35);">
+            <div style="font-size:11.5px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;">Chính xác</div>
+            <div style="font-size:26px;font-weight:800;color:var(--ac-ink);margin-top:2px;">${acc}%</div>
+          </div>
+          <div style="padding:16px 10px;border-radius:16px;background:var(--ac-sky-soft);border:1.5px solid rgba(14,165,233,0.35);">
+            <div style="font-size:11.5px;font-weight:800;color:var(--ac-sky-deep);text-transform:uppercase;">Thời gian</div>
+            <div style="font-size:26px;font-weight:800;color:var(--ac-ink);margin-top:2px;">${minStr}</div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
+          <span class="yw-combo-pill">Combo tối đa ×${maxCombo}</span>
+          ${coinsDelta > 0 ? `<span class="yw-room-pill">+${coinsDelta} Ngọc</span>` : ''}
+        </div>
+
+        ${
+          isGuestMode()
+            ? `<div style="margin-bottom:18px;padding:14px 16px;border-radius:16px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                 <div style="flex:1;min-width:200px;">
+                   <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);">Lưu Chuỗi ngày & Đồng bộ đám mây</div>
+                   <div style="font-size:12.5px;color:var(--ac-muted);">Đăng nhập Google, SĐT SMS hoặc Email để giữ nguyên tiến độ khi đổi thiết bị.</div>
+                 </div>
+                 <button type="button" class="btn btn-sm btn-comm" data-duo-guest-auth>Tạo tài khoản / Đăng nhập</button>
+               </div>`
+            : ''
+        }
+
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;">
+          <a href="${escapeHtml(nextSubHref)}" class="btn btn-comm">${escapeHtml(nextSubLabel)}</a>
+          <a href="#/path" class="btn btn-soft">Về Lộ trình</a>
+          <button type="button" class="btn btn-soft" data-duo-toggle-review>
+            ${showLessonReview ? 'Ẩn bảng xem lại' : `Xem lại (${reviewLog.length} câu)`}
+          </button>
+        </div>
+
+        ${
+          showLessonReview && reviewLog.length > 0
+            ? `<div style="margin-top:14px;text-align:left;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;">
+                ${reviewLog
+                  .map(
+                    (r, i) => `
+                    <div style="padding:12px 14px;border-radius:14px;border:1.5px solid ${r.ok ? 'rgba(16,185,129,0.4)' : 'rgba(239,68,68,0.4)'};background:${r.ok ? 'var(--ac-brand-soft)' : 'var(--ac-err-soft)'};">
+                      <div style="font-size:11.5px;font-weight:800;color:${r.ok ? 'var(--ac-brand-text)' : 'var(--ac-err-deep)'};">Câu ${i + 1} · ${r.ok ? 'Đúng' : 'Cần ôn'}</div>
+                      <div class="hanzi" style="font-size:16px;margin-top:2px;">${escapeHtml(r.title)}</div>
+                      <div style="font-size:12.5px;color:var(--ac-ink-2);margin-top:2px;">${escapeHtml(r.answer)}</div>
+                    </div>
+                  `,
+                  )
+                  .join('')}
+              </div>`
+            : ''
+        }
+      </section>
+    `;
+
+    shell.body.querySelector('[data-duo-guest-auth]')?.addEventListener('click', () => {
+      openAuthModal({
+        onSuccess: () => {
+          window.location.hash = '#/path';
+        },
+      });
+    });
+
+    shell.body.querySelector('[data-duo-toggle-review]')?.addEventListener('click', () => {
+      showLessonReview = !showLessonReview;
+      void renderSummary();
+    });
+  };
+
+  const render = () => {
+    if (done) {
+      void renderSummary();
+      return;
+    }
+
+    // THẺ NGỮ PHÁP NHANH 15 GIÂY (CHUẨN HELLOCHINESE) TRƯỚC PHẦN 1 CỦA CHỦ ĐỀ
+    if (showGrammarIntro && topicGrammar) {
+      shell.setProgress(4, 'Ngữ pháp');
+      shell.body.innerHTML = `
+        <section class="clay-card" style="padding:28px 26px;max-width:620px;margin:12px auto 0;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+            <span class="yw-room-pill is-sky">Ghi chú nhanh · 15 giây</span>
+            <span style="font-size:13px;font-weight:700;color:var(--ac-muted);">${escapeHtml(subtitleLabel)}</span>
+          </div>
+          <h2 style="margin:0 0 8px;font-size:23px;font-weight:800;color:var(--ac-ink);">${escapeHtml(topicGrammar.title)}</h2>
+          <div style="padding:12px 16px;border-radius:14px;background:var(--ac-sky-soft);border:1.5px solid rgba(14,165,233,0.3);font-weight:800;font-size:15.5px;color:var(--ac-sky-deep);margin-bottom:14px;">
+            ${escapeHtml(topicGrammar.formula)}
+          </div>
+          <p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:var(--ac-ink-2);">${escapeHtml(topicGrammar.explainVi)}</p>
+          ${
+            topicGrammar.vsVietnameseVi
+              ? `<div style="padding:12px 14px;border-radius:13px;background:var(--ac-bg-soft);border-left:4px solid var(--ac-brand);font-size:14px;color:var(--ac-ink-2);margin-bottom:12px;">
+                  <strong>So sánh Việt–Trung:</strong> ${escapeHtml(topicGrammar.vsVietnameseVi)}
+                </div>`
+              : ''
+          }
+          ${
+            topicGrammar.examples?.[0]
+              ? `<div style="padding:14px 16px;border-radius:14px;background:var(--ac-surface);border:1.5px solid var(--ac-border);margin-bottom:20px;">
+                  <div class="pinyin" style="font-size:15px;">${colorizeTonePinyin(topicGrammar.examples[0].pinyin)}</div>
+                  <div class="hanzi" style="font-size:26px;margin:3px 0;">${escapeHtml(formatHanziForDisplay(topicGrammar.examples[0].hanzi))}</div>
+                  <div style="font-size:14px;color:var(--ac-muted);">${escapeHtml(topicGrammar.examples[0].vi)}</div>
+                </div>`
+              : ''
+          }
+          <div style="display:flex;justify-content:flex-end;gap:10px;">
+            <button type="button" class="btn btn-comm" data-start-after-grammar style="width:100%;">Bắt đầu luyện tập (${lessonWords.length} từ mới) →</button>
+          </div>
+        </section>
+      `;
+      shell.body.querySelector('[data-start-after-grammar]')?.addEventListener('click', () => {
+        showGrammarIntro = false;
+        render();
+        if (queue[0]?.audio) {
+          window.setTimeout(() => playWordAudio(queue[0].audio, queue[0].sentenceHanzi ?? queue[0].hanzi, 1), 180);
+        }
+      });
+      return;
+    }
+
+    const q = queue[qIdx];
+    const pct = Math.min(98, Math.max(5, Math.round(((qIdx + (feedback ? 1 : 0)) / Math.max(1, queue.length)) * 100)));
+    shell.setProgress(pct, `${qIdx + 1}/${queue.length}`);
+    const fillEl = root.querySelector<HTMLElement>('[data-focus-fill]');
+    if (fillEl) {
+      fillEl.style.background = isLegendary
+        ? 'var(--ac-purple)'
+        : combo >= 4
+          ? 'var(--ac-gold)'
+          : isComponents
+            ? 'var(--ac-sky)'
+            : 'var(--ac-brand)';
+    }
+
+    const heartsHtml =
+      opts.mode === 'placement' || opts.mode === 'recover-heart'
+        ? `<span style="color:var(--ac-sky-deep);font-weight:800;">Không giới hạn Tim</span>`
+        : Array.from({ length: maxHearts }, (_, i) => (i < hearts ? UI_SVG.heartFull : UI_SVG.heartEmpty)).join('');
+
+    const effectiveShowPy = feedback ? true : showPinyin && !q.hidePinyinBeforeAnswer;
+    const retryBanner = q.isRetry
+      ? `<div style="padding:10px 14px;border-radius:14px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.4);font-size:13.5px;font-weight:700;color:var(--ac-gold-deep);margin-bottom:14px;">Ôn lại câu vừa nhầm — hoàn thành đúng để ghi nhớ chắc chắn.</div>`
+      : '';
+
+    let bodyHtml = '';
+
+    if (q.kind === 'listen-meaning') {
+      const py = q.pinyin || (q.hanzi ? pinyinForHanzi(q.hanzi) : '');
+      bodyHtml = `
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0 22px;">
+          <div style="display:flex;flex-direction:column;gap:12px;flex:1;min-width:220px;">
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="btn btn-listen" data-duo-play="1">${UI_SVG.speaker} Nghe mẫu</button>
+              <button type="button" class="btn btn-soft" data-duo-play="0.72">${UI_SVG.slow} Chậm 0.72×</button>
+            </div>
+            ${
+              q.hanzi
+                ? `<div class="yw-transcript-box" style="align-self:flex-start;">
+                    ${effectiveShowPy && py ? `<div class="pinyin" style="font-size:17.5px;">${colorizeTonePinyin(py)}</div>` : ''}
+                    ${renderPeekableSentence(q.hanzi, 38)}
+                    ${q.isNewWord && q.sourceWord?.literalVi ? `<div style="font-size:13.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(q.sourceWord.literalVi)}</div>` : ''}
+                  </div>`
+                : ''
+            }
+            ${renderPeekPopoverHtml()}
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+          ${(q.options ?? [])
+            .map((opt, idx) => {
+              const isRight = feedback && opt.value === q.answer;
+              return `
+                <button type="button" class="yw-match-card ${isRight ? 'is-correct' : ''}" data-duo-opt="${escapeHtml(opt.value)}" ${feedback ? 'disabled' : ''}>
+                  <span style="font-size:11.5px;color:var(--ac-muted);font-weight:700;">Phím ${idx + 1}</span>
+                  <span style="font-size:16px;">${escapeHtml(opt.label)}</span>
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+        ${!feedback ? `<div style="margin-top:14px;text-align:right;"><button type="button" class="btn btn-sm btn-soft" data-duo-cant-listen>Hiện không nghe được (bỏ qua)</button></div>` : ''}
+      `;
+    } else if (q.kind === 'listen-hanzi') {
+      bodyHtml = `
+        <div style="padding:20px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);margin:16px 0 22px;">
+          <div style="font-size:14px;font-weight:600;color:var(--ac-muted);margin-bottom:12px;">Nghe kỹ âm thanh — Pinyin được ẩn để luyện nhận diện mặt chữ Hán thật.</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-listen" data-duo-play="1">${UI_SVG.speaker} Nghe âm thanh</button>
+            <button type="button" class="btn btn-soft" data-duo-play="0.72">${UI_SVG.slow} Nghe chậm 0.72×</button>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;">
+          ${(q.options ?? [])
+            .map((opt, idx) => {
+              const isRight = feedback && opt.value === q.answer;
+              return `
+                <button type="button" class="yw-match-card ${isRight ? 'is-correct' : ''}" data-duo-opt="${escapeHtml(opt.value)}" ${feedback ? 'disabled' : ''}>
+                  <span style="font-size:11.5px;color:var(--ac-muted);font-weight:700;">Phím ${idx + 1}</span>
+                  <span class="hanzi" style="font-size:34px;">${escapeHtml(formatHanziForDisplay(opt.label))}</span>
+                  ${feedback && opt.sub ? `<span class="pinyin" style="font-size:14.5px;">${colorizeTonePinyin(opt.sub)}</span>` : ''}
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+        ${!feedback ? `<div style="margin-top:14px;text-align:right;"><button type="button" class="btn btn-sm btn-soft" data-duo-cant-listen>Hiện không nghe được (bỏ qua)</button></div>` : ''}
+      `;
+    } else if (q.kind === 'listen-tap') {
+      bodyHtml = `
+        <div style="padding:18px 20px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);margin:16px 0 20px;">
+          <div style="font-size:14px;font-weight:600;color:var(--ac-muted);margin-bottom:10px;">Nghĩa gợi ý: “${escapeHtml(q.sentenceVi ?? '')}”</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-listen" data-duo-play="1">${UI_SVG.speaker} Nghe cả câu</button>
+            <button type="button" class="btn btn-soft" data-duo-play="0.72">${UI_SVG.slow} Đọc chậm</button>
+          </div>
+        </div>
+        ${renderWordBankBlock(true)}
+      `;
+    } else if (q.kind === 'translate-zh-vi') {
+      const py = q.sentencePinyin || (q.sentenceHanzi ? pinyinForHanzi(q.sentenceHanzi) : '');
+      bodyHtml = `
+        <div style="margin:14px 0 18px;">
+          <div class="yw-transcript-box" style="width:100%;box-sizing:border-box;">
+            ${effectiveShowPy && py ? `<div class="pinyin" style="font-size:17px;">${colorizeTonePinyin(py)}</div>` : ''}
+            ${renderPeekableSentence(q.sentenceHanzi ?? '', 32)}
+            <div style="font-size:12px;color:var(--ac-muted);margin-top:2px;">Chạm từng từ gạch chấm để tra Pinyin & nghĩa nhanh</div>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button type="button" class="btn btn-sm btn-listen" data-duo-play="1">${UI_SVG.speaker} Nghe chuẩn</button>
+              <button type="button" class="btn btn-sm btn-soft" data-duo-play="0.72">${UI_SVG.slow} Đọc chậm</button>
+            </div>
+          </div>
+          ${renderPeekPopoverHtml()}
+        </div>
+        ${renderWordBankBlock(false)}
+      `;
+    } else if (q.kind === 'word-bank') {
+      bodyHtml = `
+        <div style="padding:18px 20px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);margin:14px 0 18px;">
+          <div style="font-size:12px;font-weight:800;color:var(--ac-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Dịch sang tiếng Trung</div>
+          <div style="font-size:20px;font-weight:800;color:var(--ac-ink);">“${escapeHtml(q.sentenceVi ?? '')}”</div>
+          <button type="button" class="btn btn-sm btn-soft" data-duo-play="1" style="margin-top:10px;">${UI_SVG.speaker} Nghe gợi ý âm thanh</button>
+        </div>
+        ${renderWordBankBlock(true)}
+      `;
+    } else if (q.kind === 'match-pairs') {
+      bodyHtml = `
+        <div class="yw-match-grid">
+          <div class="yw-match-col">
+            ${mpLeftOrder
+              .map((item) => {
+                const matched = mpMatchedIds.has(item.id);
+                const selected = mpSelectedLeft === item.id;
+                const wrong = mpWrongPair?.left === item.id;
+                const cls = matched ? 'is-matched' : wrong ? 'is-wrong' : selected ? 'is-selected' : '';
+                return `
+                  <button type="button" class="yw-match-card ${cls}" data-mp-left="${escapeHtml(item.id)}" ${matched || feedback ? 'disabled' : ''}>
+                    ${effectiveShowPy ? `<span class="pinyin" style="font-size:13px;">${colorizeTonePinyin(item.pinyin)}</span>` : ''}
+                    <span class="hanzi" style="font-size:23px;">${escapeHtml(formatHanziForDisplay(item.hanzi))}</span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+          <div class="yw-match-col">
+            ${mpRightOrder
+              .map((item) => {
+                const matched = mpMatchedIds.has(item.id);
+                const selected = mpSelectedRight === item.id;
+                const wrong = mpWrongPair?.right === item.id;
+                const cls = matched ? 'is-matched' : wrong ? 'is-wrong' : selected ? 'is-selected' : '';
+                return `
+                  <button type="button" class="yw-match-card ${cls}" data-mp-right="${escapeHtml(item.id)}" ${matched || feedback ? 'disabled' : ''}>
+                    <span style="font-size:15.5px;">${escapeHtml(item.vi)}</span>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
+      `;
+    } else if (q.kind === 'tone-identify' || q.kind === 'tone-pair') {
+      const py = q.pinyin || '';
+      bodyHtml = `
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0 20px;">
+          <div class="yw-transcript-box" style="flex:1;min-width:220px;">
+            ${feedback && py ? `<div class="pinyin" style="font-size:16px;">${colorizeTonePinyin(py)}</div>` : `<div style="font-size:13px;font-weight:700;color:var(--ac-muted);">Nghe kỹ đường cao độ thanh điệu</div>`}
+            <div class="hanzi" style="font-size:32px;">${escapeHtml(formatHanziForDisplay(q.hanzi ?? ''))}</div>
+            <div style="font-size:14px;color:var(--ac-muted);">${escapeHtml(q.meaningVi ?? '')}</div>
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button type="button" class="btn btn-sm btn-listen" data-duo-play="1">${UI_SVG.speaker} Nghe thanh điệu</button>
+              <button type="button" class="btn btn-sm btn-soft" data-duo-play="0.72">${UI_SVG.slow} Chậm 0.72×</button>
+            </div>
+          </div>
+        </div>
+        <div class="yw-tone-grid">
+          ${(q.options ?? [])
+            .map(
+              (opt, idx) => `
+              <button type="button" class="yw-tone-card ${feedback && opt.value === q.answer ? 'is-selected' : ''}" data-duo-opt="${escapeHtml(opt.value)}" ${feedback ? 'disabled' : ''}>
+                <span style="font-size:11px;color:var(--ac-muted);font-weight:700;">Phím ${idx + 1}</span>
+                ${q.kind === 'tone-pair' ? renderTonePairSvg(opt.value) : (TONE_SVG_MINI[opt.value] ?? '')}
+                <strong style="font-size:15px;">${escapeHtml(opt.label)}</strong>
+                ${q.kind === 'tone-identify' ? `<span style="font-size:12px;color:var(--ac-muted);">${escapeHtml(opt.sub ?? '')}</span>` : ''}
+              </button>
+            `,
+            )
+            .join('')}
+        </div>
+      `;
+    } else if (q.kind === 'radical-build' && q.radicalChallenge) {
+      const rc = q.radicalChallenge;
+      const isTopBottom = rc.structureOp === '⿱';
+      bodyHtml = `
+        <div style="display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;margin:16px 0 22px;padding:20px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);">
+          <div style="display:flex;flex-direction:${isTopBottom ? 'column' : 'row'};align-items:center;gap:10px;">
+            <div style="width:68px;height:68px;border-radius:16px;border:2px dashed var(--ac-brand);background:var(--ac-brand-soft);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:var(--ac-brand-text);" class="hanzi">
+              ${feedback ? escapeHtml(rc.radical) : '?'}
+            </div>
+            <span style="font-size:20px;font-weight:800;color:var(--ac-muted);">+</span>
+            <div style="width:68px;height:68px;border-radius:16px;border:2px solid var(--ac-border-strong);background:var(--ac-bg-soft);display:flex;align-items:center;justify-content:center;font-size:34px;" class="hanzi">
+              ${escapeHtml(rc.otherPart)}
+            </div>
+          </div>
+          <span style="font-size:22px;font-weight:800;color:var(--ac-muted);">=</span>
+          <div style="text-align:center;padding:12px 20px;border-radius:16px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
+            <div style="font-size:12px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(rc.structureVi)}</div>
+            <div class="hanzi" style="font-size:38px;margin:2px 0;">${feedback ? escapeHtml(formatHanziForDisplay(rc.char)) : '？'}</div>
+            <div class="pinyin" style="font-size:15px;">${colorizeTonePinyin(rc.pinyin)}</div>
+            <div style="font-size:13.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(rc.meaningVi)}</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;">
+          ${(q.options ?? [])
+            .map(
+              (opt, idx) => `
+              <button type="button" class="yw-match-card ${feedback && opt.value === q.answer ? 'is-correct' : ''}" data-duo-opt="${escapeHtml(opt.value)}" ${feedback ? 'disabled' : ''}>
+                <span style="font-size:11px;color:var(--ac-muted);font-weight:700;">Phím ${idx + 1}</span>
+                <span class="hanzi" style="font-size:32px;">${escapeHtml(opt.label)}</span>
+                <span style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(opt.sub ?? '')}</span>
+              </button>
+            `,
+            )
+            .join('')}
+        </div>
+      `;
+    } else if (q.kind === 'cloze-blank') {
+      bodyHtml = `
+        <div style="padding:20px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);margin:14px 0 20px;">
+          ${effectiveShowPy && q.pinyin ? `<div class="pinyin" style="font-size:16.5px;margin-bottom:4px;">${colorizeTonePinyin(q.pinyin)}</div>` : ''}
+          <div class="hanzi" style="font-size:32px;margin-bottom:8px;">${escapeHtml(formatHanziForDisplay(q.hanzi ?? ''))}</div>
+          <div style="font-size:15px;color:var(--ac-muted);font-weight:600;">Nghĩa: ${escapeHtml(q.sentenceVi ?? '')}</div>
+          ${q.audio ? `<button type="button" class="btn btn-sm btn-listen" data-duo-play="1" style="margin-top:10px;">${UI_SVG.speaker} Nghe câu mẫu</button>` : ''}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;">
+          ${(q.options ?? [])
+            .map(
+              (opt, idx) => `
+              <button type="button" class="yw-match-card ${feedback && opt.value === q.answer ? 'is-correct' : ''}" data-duo-opt="${escapeHtml(opt.value)}" ${feedback ? 'disabled' : ''}>
+                <span style="font-size:11.5px;color:var(--ac-muted);font-weight:700;">Phím ${idx + 1}</span>
+                ${effectiveShowPy && opt.sub ? `<span class="pinyin" style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(opt.sub)}</span>` : ''}
+                <span class="hanzi" style="font-size:28px;">${escapeHtml(formatHanziForDisplay(opt.label))}</span>
+              </button>
+            `,
+            )
+            .join('')}
+        </div>
+      `;
+    } else if (q.kind === 'stroke-mini') {
+      bodyHtml = `
+        <div style="display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap;margin:16px 0 18px;padding:22px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);">
+          <div data-duo-hw-target class="ac-mizige"></div>
+          <div style="max-width:270px;display:flex;flex-direction:column;gap:8px;">
+            <div class="pinyin" style="font-size:19px;">${colorizeTonePinyin(q.pinyin ?? '')}</div>
+            <div style="font-size:16px;font-weight:700;color:var(--ac-ink);">Nghĩa: ${escapeHtml(q.meaningVi ?? '')}</div>
+            <div style="font-size:13.5px;color:var(--ac-brand-text);font-weight:700;" data-duo-hw-hint>${escapeHtml(strokeHint)}</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+              <button type="button" class="btn btn-sm btn-listen" data-duo-play="1">${UI_SVG.speaker} Nghe âm</button>
+              <button type="button" class="btn btn-sm btn-soft" data-duo-hw-animate>Xem nét mẫu</button>
+              ${!feedback ? `<button type="button" class="btn btn-sm btn-soft" data-duo-stroke-skip>Bỏ qua viết lúc này</button>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    } else if (q.kind === 'quick-speak') {
+      const py = q.pinyin || (q.hanzi ? pinyinForHanzi(q.hanzi) : '');
+      const canRec = recorder.supported;
+      const scoreHtml = lastSpeechScore
+        ? `<div style="margin-top:14px;padding:14px 16px;border-radius:16px;background:${lastSpeechScore.scorePct >= 70 ? 'var(--ac-brand-soft)' : 'var(--ac-err-soft)'};border:1.5px solid ${lastSpeechScore.scorePct >= 70 ? 'var(--ac-brand)' : 'var(--ac-err)'};">
+            <div style="font-weight:800;font-size:14.5px;margin-bottom:8px;color:var(--ac-ink);">
+              Độ chính xác phát âm: ${lastSpeechScore.scorePct}% (${lastSpeechScore.correctCount}/${lastSpeechScore.targetChars.length} chữ Hán)
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+              ${lastSpeechScore.chars
+                .map(
+                  (c) => `<span class="hanzi" style="padding:4px 10px;border-radius:10px;font-size:21px;background:${c.status === 'correct' ? '#BBF7D0' : '#FECACA'};color:#0F172A;">${escapeHtml(formatHanziForDisplay(c.char))}</span>`,
+                )
+                .join('')}
+            </div>
+            ${lastHeardText ? `<div style="font-size:12.5px;color:var(--ac-muted);">Máy nhận diện: “${escapeHtml(lastHeardText)}”</div>` : ''}
+          </div>`
+        : '';
+
+      bodyHtml = `
+        <div style="margin:14px 0 18px;">
+          <div class="yw-transcript-box" style="width:100%;box-sizing:border-box;">
+            ${effectiveShowPy && py ? `<div class="pinyin" style="font-size:17px;">${colorizeTonePinyin(py)}</div>` : ''}
+            ${renderPeekableSentence(q.hanzi ?? '', 34)}
+            <div style="font-size:14.5px;color:var(--ac-muted);">${escapeHtml(q.meaningVi ?? '')}</div>
+          </div>
+          ${renderPeekPopoverHtml()}
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="btn btn-listen" data-duo-play="1">${UI_SVG.speaker} Nghe mẫu</button>
+          <button type="button" class="btn btn-soft" data-duo-play="0.72">${UI_SVG.slow} Đọc chậm</button>
+          ${
+            hasAsr
+              ? `<button type="button" class="btn btn-comm" data-duo-asr ${isListeningAsr || feedback ? 'disabled' : ''}>
+                  ${UI_SVG.mic} ${isListeningAsr ? 'Đang nghe & chấm điểm...' : 'Nói để chấm điểm'}
+                </button>`
+              : ''
+          }
+          ${
+            canRec
+              ? `<button type="button" class="btn ${isRecording ? 'btn-write' : 'btn-soft'}" data-duo-rec>
+                  ${UI_SVG.mic} ${isRecording ? 'Dừng thu WAV' : recordedUrl ? 'Thu lại WAV' : 'Thu âm tự nghe'}
+                </button>`
+              : ''
+          }
+          ${recordedUrl ? `<button type="button" class="btn btn-read" data-duo-play-rec>Nghe lại giọng mình</button>` : ''}
+        </div>
+        ${speakStatus ? `<div style="margin-top:12px;font-size:13.5px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(speakStatus)}</div>` : ''}
+        ${scoreHtml}
+        ${
+          !feedback
+            ? `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1.5px solid var(--ac-border);">
+                <button type="button" class="btn btn-comm" data-duo-speak-done>Tôi đã đọc theo rõ ràng</button>
+                <button type="button" class="btn btn-soft" data-duo-speak-skip>Hiện không nói được (bỏ qua)</button>
+              </div>`
+            : ''
+        }
+      `;
+    }
+
+    function renderWordBankBlock(isChineseTiles: boolean): string {
+      return `
+        ${
+          useKeyboardMode
+            ? `<div style="margin-bottom:14px;">
+                <textarea data-duo-typed rows="2" placeholder="${isChineseTiles ? 'Nhập câu tiếng Trung giản thể, phồn thể hoặc Pinyin...' : 'Nhập câu dịch tiếng Việt của bạn...'}" style="width:100%;box-sizing:border-box;padding:14px 16px;border-radius:16px;border:2px solid var(--ac-border-strong);font-size:${isChineseTiles ? '20px' : '16px'};font-weight:600;background:var(--ac-surface);color:var(--ac-ink);font-family:var(--ac-font-ui);" ${feedback ? 'disabled' : ''}>${escapeHtml(typedAnswer)}</textarea>
+              </div>`
+            : `<div style="min-height:72px;padding:12px 14px;border-radius:16px;border:2px dashed var(--ac-border-strong);background:var(--ac-surface);display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px;">
+                ${
+                  wbChosen.length === 0
+                    ? `<span style="color:var(--ac-muted);font-size:14px;font-weight:600;">Chạm các thẻ từ bên dưới để xếp thành câu hoàn chỉnh…</span>`
+                    : wbChosen
+                        .map((t) => {
+                          const py = isChineseTiles ? pinyinForHanzi(t.text) : '';
+                          return `
+                            <button type="button" class="btn btn-soft ${isChineseTiles ? 'yw-hanzi-tile' : ''}" data-wb-remove="${t.idx}" ${feedback ? 'disabled' : ''}>
+                              ${isChineseTiles && effectiveShowPy && py ? `<span class="pinyin">${colorizeTonePinyin(py)}</span>` : ''}
+                              <span class="${isChineseTiles ? 'hanzi' : ''}" style="font-size:${isChineseTiles ? '21px' : '15px'};">${escapeHtml(isChineseTiles ? formatHanziForDisplay(t.text) : t.text)}</span>
+                            </button>
+                          `;
+                        })
+                        .join('')
+                }
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:9px;margin-bottom:16px;">
+                ${wbPool
+                  .map((t) => {
+                    const py = isChineseTiles ? pinyinForHanzi(t.text) : '';
+                    return `
+                      <button type="button" class="btn btn-soft ${isChineseTiles ? 'yw-hanzi-tile' : ''}" data-wb-pick="${t.idx}" ${feedback ? 'disabled' : ''}>
+                        ${isChineseTiles && effectiveShowPy && py ? `<span class="pinyin">${colorizeTonePinyin(py)}</span>` : ''}
+                        <span class="${isChineseTiles ? 'hanzi' : ''}" style="font-size:${isChineseTiles ? '21px' : '15px'};">${escapeHtml(isChineseTiles ? formatHanziForDisplay(t.text) : t.text)}</span>
+                      </button>
+                    `;
+                  })
+                  .join('')}
+              </div>`
+        }
+        ${
+          !feedback
+            ? `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-comm" data-wb-check ${(!useKeyboardMode && wbChosen.length === 0) || (useKeyboardMode && !typedAnswer.trim()) ? 'disabled' : ''}>Kiểm tra đáp án</button>
+                  ${!useKeyboardMode ? `<button type="button" class="btn btn-soft" data-wb-clear ${wbChosen.length === 0 ? 'disabled' : ''}>Xếp lại</button>` : ''}
+                </div>
+                <button type="button" class="btn btn-sm btn-soft" data-duo-toggle-kb>
+                  ${UI_SVG.keyboard} ${useKeyboardMode ? 'Dùng thẻ từ' : 'Dùng bàn phím'}
+                </button>
+              </div>`
+            : ''
+        }
+      `;
+    }
+
+    const boostSec = getXpBoostRemainingSec();
+    shell.body.innerHTML = `
+      <div class="ac-question-stage">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="yw-hearts-pill" title="Tim luyện tập">${heartsHtml}</span>
+            ${boostSec > 0 ? `<span class="yw-combo-pill">XP ×2 · ${Math.ceil(boostSec / 60)}p</span>` : ''}
+            ${combo >= 2 ? `<span class="yw-combo-pill">Combo ×${combo}</span>` : ''}
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            ${
+              !isLegendary
+                ? `<button type="button" class="btn btn-sm ${showPinyin ? 'btn-comm' : 'btn-soft'}" data-duo-toggle-py>
+                    Pinyin: ${showPinyin ? 'Bật' : 'Tắt'}
+                  </button>`
+                : `<span class="yw-room-pill is-legendary">Ẩn Pinyin · Huyền Thoại</span>`
+            }
+          </div>
+        </div>
+
+        ${
+          heartEmptyPrompt
+            ? `<div style="padding:14px 16px;border-radius:16px;background:var(--ac-err-soft);border:1.5px solid rgba(239,68,68,0.4);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                <div style="font-size:13.5px;font-weight:700;color:var(--ac-err-deep);">Bạn vừa hết ${maxHearts} tim. Ôn nhanh 5 câu miễn phí hoặc hồi ngay để tiếp tục.</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <a href="#/duo/recover-heart" class="btn btn-sm btn-comm">Ôn 5 câu hồi Tim</a>
+                  <button type="button" class="btn btn-sm btn-soft" data-duo-refill-hearts>Hồi ngay</button>
+                </div>
+              </div>`
+            : ''
+        }
+
+        ${retryBanner}
+
+        <div style="margin-bottom:10px;">
+          <span class="yw-room-pill ${isLegendary ? 'is-legendary' : isComponents ? 'is-sky' : ''}">${escapeHtml(q.badge)}</span>
+        </div>
+        <h2 style="margin:0 0 14px;font-size:22px;font-weight:800;line-height:1.38;color:var(--ac-ink);">${escapeHtml(q.promptVi)}</h2>
+        ${bodyHtml}
+      </div>
+    `;
+
+    // Mount HanziWriter trên ô Mễ Tự Cách cho câu `stroke-mini`
+    if (q.kind === 'stroke-mini' && q.strokeChar) {
+      const targetEl = shell.body.querySelector<HTMLElement>('[data-duo-hw-target]');
+      if (targetEl) {
+        try {
+          const base = import.meta.env.BASE_URL;
+          activeWriter = HanziWriter.create(targetEl, q.strokeChar, {
+            width: 244,
+            height: 244,
+            padding: 18,
+            showOutline: true,
+            showCharacter: false,
+            strokeColor: '#0F172A',
+            radicalColor: '#10B981',
+            outlineColor: '#CBD5E1',
+            highlightColor: '#10B981',
+            drawingColor: '#0EA5E9',
+            drawingWidth: 16,
+            showHintAfterMisses: 2,
+            charDataLoader: async (char) => {
+              const res = await fetch(`${base}strokes/${encodeURIComponent(char)}.json`);
+              if (!res.ok) throw new Error(`Thiếu dữ liệu nét viết cho chữ ${char}`);
+              return res.json();
+            },
+          });
+          if (!feedback && !strokeDone) {
+            activeWriter.quiz({
+              onCorrectStroke: (st) => {
+                const hintEl = shell.body.querySelector<HTMLElement>('[data-duo-hw-hint]');
+                if (hintEl) hintEl.textContent = `Chuẩn xác! Còn ${st.strokesRemaining} nét nữa.`;
+              },
+              onComplete: () => {
+                strokeDone = true;
+                finishQuestion(true, q, `Hoàn chỉnh thứ tự nét chữ "${q.strokeChar}"!`);
+              },
+            });
+          }
+        } catch {
+          // Fallback nếu môi trường test không hỗ trợ SVG HanziWriter
+        }
+      }
+      shell.body.querySelector('[data-duo-hw-animate]')?.addEventListener('click', () => {
+        activeWriter?.animateCharacter();
+      });
+      shell.body.querySelector('[data-duo-stroke-skip]')?.addEventListener('click', () => {
+        goNext();
+      });
+    }
+
+    // Thanh phản hồi cố định đáy chuẩn Duolingo
+    document.querySelector('.feedback-bar')?.remove();
+    if (feedback) {
+      const bar = document.createElement('div');
+      bar.className = `feedback-bar ${feedback.ok ? 'is-ok' : 'is-err'}`;
+      bar.innerHTML = `
+        <div class="feedback-bar-inner">
+          <div style="flex:1;min-width:220px;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+              ${feedback.ok ? UI_SVG.checkCircle : UI_SVG.xCircle}
+              <strong style="font-size:18px;">${feedback.ok ? (combo >= 3 ? `Combo ×${combo} · Xuất sắc!` : 'Chính xác!') : 'Xem lại đáp án nhé'}</strong>
+              ${feedback.ok ? `<span style="padding:2px 9px;border-radius:999px;background:rgba(255,255,255,0.6);font-size:12.5px;font-weight:800;">+${(combo >= 3 ? 15 : 10) * (isLegendary ? 2 : 1) * boostMult} XP</span>` : ''}
+            </div>
+            <div style="font-size:14.5px;font-weight:600;">${escapeHtml(feedback.msg)}</div>
+            ${
+              feedback.coach
+                ? `<div style="margin-top:8px;padding:8px 12px;border-radius:11px;background:rgba(255,255,255,0.75);color:#0F172A;font-size:13px;font-weight:600;">
+                    ${escapeHtml(feedback.coach)}
+                  </div>`
+                : ''
+            }
+            ${
+              feedback.deepExplain
+                ? `<ul style="margin:8px 0 0;padding:8px 14px 8px 26px;border-radius:11px;background:rgba(255,255,255,0.92);color:#0F172A;font-size:12.5px;font-weight:600;">${feedback.deepExplain
+                    .map((b) => `<li style="margin:2px 0;">${escapeHtml(b)}</li>`)
+                    .join('')}</ul>`
+                : ''
+            }
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            ${
+              !feedback.ok && !feedback.deepExplain
+                ? `<button type="button" class="btn btn-sm btn-soft" data-duo-explain ${duoExplainBusy ? 'disabled' : ''}>${duoExplainBusy ? 'Đang phân tích…' : 'Giải thích lỗi sâu'}</button>`
+                : ''
+            }
+            <button type="button" class="btn ${feedback.ok ? 'btn-comm' : 'btn-soft'}" data-duo-next style="min-width:150px;">Tiếp tục (Enter)</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(bar);
+      bar.querySelector('[data-duo-next]')?.addEventListener('click', goNext);
+      bar.querySelector('[data-duo-explain]')?.addEventListener('click', async () => {
+        if (!feedback || duoExplainBusy) return;
+        duoExplainBusy = true;
+        render();
+        const res = await explainAnswerWithAi({
+          lang: 'zh',
+          userRaw: typedAnswer || wbChosen.map((x) => x.text).join(''),
+          expectedTarget: q.sentenceHanzi ?? q.hanzi ?? q.answer,
+          meaningVi: q.sentenceVi ?? q.meaningVi,
+        });
+        duoExplainBusy = false;
+        if (feedback) feedback.deepExplain = res.bulletsVi;
+        render();
+      });
+    }
+
+    // Tap-to-Peek bindings
+    shell.body.querySelectorAll<HTMLElement>('[data-peek-hanzi]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tok = btn.dataset.peekHanzi ?? '';
+        if (!tok) return;
+        if (peekToken?.hanzi === tok) {
+          peekToken = null;
+          render();
+          return;
+        }
+        const found = stageWordIndex.get(tok);
+        const py = found?.pinyin || pinyinForHanzi(tok) || '';
+        const vi = found?.meaningVi || (q.sourceWord?.hanzi === tok ? q.sourceWord.meaningVi : 'Từ trong câu mẫu');
+        peekToken = { hanzi: tok, pinyin: py, vi, audio: found?.audio };
+        playWordAudio(found?.audio, tok, 0.95);
+        render();
+      });
+    });
+
+    shell.body.querySelector('[data-peek-play]')?.addEventListener('click', () => {
+      if (peekToken) playWordAudio(peekToken.audio, peekToken.hanzi, 0.92);
+    });
+    shell.body.querySelector('[data-peek-close]')?.addEventListener('click', () => {
+      peekToken = null;
+      render();
+    });
+
+    // Core Bindings
+    shell.body.querySelector('[data-duo-toggle-py]')?.addEventListener('click', () => {
+      showPinyin = !showPinyin;
+      render();
+    });
+
+    shell.body.querySelector('[data-duo-refill-hearts]')?.addEventListener('click', () => {
+      hearts = maxHearts;
+      heartEmptyPrompt = false;
+      audioService.playSfx('coin');
+      render();
+    });
+
+    shell.body.querySelectorAll<HTMLElement>('[data-duo-play]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const rate = Number(btn.dataset.duoPlay) || 1;
+        playWordAudio(q.audio, q.sentenceHanzi ?? q.hanzi, rate);
+      });
+    });
+
+    shell.body.querySelectorAll<HTMLElement>('[data-duo-opt]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.duoOpt ?? '';
+        finishQuestion(val === q.answer, q, undefined, val);
+      });
+    });
+
+    // Match Pairs
+    const checkMatchPair = () => {
+      if (!mpSelectedLeft || !mpSelectedRight) return;
+      if (mpSelectedLeft === mpSelectedRight) {
+        mpMatchedIds.add(mpSelectedLeft);
+        mpSelectedLeft = null;
+        mpSelectedRight = null;
+        mpWrongPair = null;
+        audioService.playSfx('ok');
+        if (q.pairs && mpMatchedIds.size >= q.pairs.length) {
+          finishQuestion(true, q);
+          return;
+        }
+        render();
+      } else {
+        mpWrongPair = { left: mpSelectedLeft, right: mpSelectedRight };
+        audioService.playSfx('err');
+        render();
+        window.setTimeout(() => {
+          mpWrongPair = null;
+          mpSelectedLeft = null;
+          mpSelectedRight = null;
+          render();
+        }, 380);
+      }
+    };
+
+    shell.body.querySelectorAll<HTMLElement>('[data-mp-left]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.mpLeft ?? '';
+        mpSelectedLeft = id;
+        const p = mpLeftOrder.find((x) => x.id === id);
+        if (p) playWordAudio(p.audio, p.hanzi, 1);
+        checkMatchPair();
+        if (!feedback && !mpWrongPair) render();
+      });
+    });
+
+    shell.body.querySelectorAll<HTMLElement>('[data-mp-right]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        mpSelectedRight = btn.dataset.mpRight ?? '';
+        checkMatchPair();
+        if (!feedback && !mpWrongPair) render();
+      });
+    });
+
+    // Word bank
+    shell.body.querySelectorAll<HTMLElement>('[data-wb-pick]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.wbPick);
+        const found = wbPool.findIndex((t) => t.idx === idx);
+        if (found < 0) return;
+        const [item] = wbPool.splice(found, 1);
+        wbChosen.push(item);
+        audioService.playSfx('pop');
+        if (q.kind === 'word-bank' || q.kind === 'listen-tap') {
+          speakFallbackZh(item.text, 1.05);
+        }
+        render();
+      });
+    });
+
+    shell.body.querySelectorAll<HTMLElement>('[data-wb-remove]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.wbRemove);
+        const found = wbChosen.findIndex((t) => t.idx === idx);
+        if (found < 0) return;
+        const [item] = wbChosen.splice(found, 1);
+        wbPool.push(item);
+        audioService.playSfx('pop');
+        render();
+      });
+    });
+
+    shell.body.querySelector('[data-wb-clear]')?.addEventListener('click', () => {
+      wbPool = [...wbPool, ...wbChosen];
+      wbChosen = [];
+      render();
+    });
+
+    const submitWordBank = () => {
+      if (q.kind === 'translate-zh-vi') {
+        const raw = useKeyboardMode ? typedAnswer : wbChosen.map((t) => t.text).join(' ');
+        const graded = gradeVietnameseInput(raw, q.sentenceVi ?? q.answer);
+        finishQuestion(graded.ok, q, graded.typoNotice ?? q.explainVi, raw);
+      } else {
+        const raw = useKeyboardMode ? typedAnswer : wbChosen.map((t) => t.text).join('');
+        const graded = gradeChineseInput(raw, q.answer, q.sentencePinyin);
+        finishQuestion(graded.ok, q, graded.note ?? q.explainVi, raw);
+      }
+    };
+
+    shell.body.querySelector('[data-wb-check]')?.addEventListener('click', submitWordBank);
+    shell.body.querySelector('[data-duo-toggle-kb]')?.addEventListener('click', () => {
+      useKeyboardMode = !useKeyboardMode;
+      render();
+    });
+
+    shell.body.querySelector<HTMLTextAreaElement>('[data-duo-typed]')?.addEventListener('input', (e) => {
+      typedAnswer = (e.target as HTMLTextAreaElement).value;
+      const checkBtn = shell.body.querySelector<HTMLButtonElement>('[data-wb-check]');
+      if (checkBtn) checkBtn.disabled = !typedAnswer.trim();
+    });
+
+    shell.body.querySelector('[data-duo-cant-listen]')?.addEventListener('click', goNext);
+
+    // ASR + WAV Speaking
+    shell.body.querySelector('[data-duo-asr]')?.addEventListener('click', async () => {
+      if (isListeningAsr || feedback) return;
+      audioService.stop();
+      stopRecordedPlayback();
+      isListeningAsr = true;
+      speakStatus = 'Đang lắng nghe câu tiếng Trung của bạn… hãy đọc rõ ràng nhé.';
+      render();
+      try {
+        const res = await recognizeOnce({ target: q.hanzi, lang: 'zh-CN', timeoutMs: 12000 });
+        isListeningAsr = false;
+        lastHeardText = res.transcript;
+        const sc = scorePronunciation(q.hanzi ?? '', res.transcript);
+        lastSpeechScore = sc;
+        if (sc.scorePct >= 70) {
+          speakStatus = `Phát âm chuẩn (${sc.scorePct}%)!`;
+          finishQuestion(true, q, `Phát âm đạt ${sc.scorePct}% (${sc.correctCount}/${sc.targetChars.length} chữ chuẩn)!`);
+        } else {
+          speakStatus = `Đạt ${sc.scorePct}% — bấm "Nghe mẫu" rồi đọc lại hoặc thu WAV để tự đối chiếu.`;
+          render();
+        }
+      } catch (err) {
+        isListeningAsr = false;
+        const kind = err instanceof RecognizeError ? err.kind : 'unknown';
+        speakStatus = `${recognizeErrorMessage(kind)} Bạn có thể thu âm WAV để tự so sánh.`;
+        render();
+      }
+    });
+
+    shell.body.querySelector('[data-duo-rec]')?.addEventListener('click', async () => {
+      if (isRecording) {
+        try {
+          const url = await recorder.stop();
+          isRecording = false;
+          if (url) {
+            if (recordedUrl) revokeRecordedAudio(recordedUrl);
+            recordedUrl = url;
+            speakStatus = 'Đã thu xong — bấm "Nghe lại giọng mình" để đối chiếu với giọng mẫu.';
+          } else {
+            speakStatus = 'Chưa thu được tiếng — bạn thử đọc rõ hơn rồi bấm dừng.';
+          }
+        } catch {
+          isRecording = false;
+          speakStatus = 'Không lưu được bản thu — bạn thử bấm thu lại.';
+        }
+        render();
+        return;
+      }
+      audioService.stop();
+      stopRecordedPlayback();
+      const okStart = await recorder.start();
+      if (okStart) {
+        isRecording = true;
+        speakStatus = 'Đang thu âm… đọc to câu mẫu rồi bấm Dừng.';
+      } else {
+        isRecording = false;
+        speakStatus = 'Chưa mở được micro — bạn có thể bấm bỏ qua phần nói.';
+      }
+      render();
+    });
+
+    shell.body.querySelector('[data-duo-play-rec]')?.addEventListener('click', async () => {
+      if (!recordedUrl) return;
+      const ok = await playRecordedAudio(recordedUrl);
+      if (!ok) {
+        speakStatus = 'Không phát được bản thu — bạn thử thu lại.';
+        render();
+      }
+    });
+
+    shell.body.querySelector('[data-duo-speak-done]')?.addEventListener('click', () => {
+      finishQuestion(true, q, 'Rất tốt! Luyện đọc mỗi ngày giúp phản xạ phát âm bật nhanh rõ rệt.');
+    });
+
+    shell.body.querySelector('[data-duo-speak-skip]')?.addEventListener('click', goNext);
+  };
+
+  const onKey = (e: KeyboardEvent) => {
+    if (done) return;
+    if (showGrammarIntro) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        showGrammarIntro = false;
+        render();
+      }
+      return;
+    }
+    const tag = document.activeElement?.tagName;
+    const typingInField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    if (!typingInField && !isLegendary && (e.key === 'p' || e.key === 'P')) {
+      showPinyin = !showPinyin;
+      render();
+      return;
+    }
+    if (e.key === 'Enter' && !e.shiftKey) {
+      if (feedback) {
+        e.preventDefault();
+        goNext();
+        return;
+      }
+      const q = queue[qIdx];
+      if (q.kind === 'translate-zh-vi' || q.kind === 'word-bank' || q.kind === 'listen-tap') {
+        const raw = useKeyboardMode ? typedAnswer : wbChosen.map((t) => t.text).join(q.kind === 'translate-zh-vi' ? ' ' : '');
+        if (raw.trim()) {
+          e.preventDefault();
+          if (q.kind === 'translate-zh-vi') {
+            const g = gradeVietnameseInput(raw, q.sentenceVi ?? q.answer);
+            finishQuestion(g.ok, q, g.typoNotice ?? q.explainVi, raw);
+          } else {
+            const g = gradeChineseInput(raw, q.answer, q.sentencePinyin);
+            finishQuestion(g.ok, q, g.note ?? q.explainVi, raw);
+          }
+        }
+        return;
+      }
+      return;
+    }
+    if (typingInField) return;
+    const q = queue[qIdx];
+    const mcqKinds = ['listen-meaning', 'listen-hanzi', 'tone-identify', 'tone-pair', 'cloze-blank', 'radical-build'];
+    if (!feedback && mcqKinds.includes(q.kind) && q.options) {
+      const n = Number(e.key);
+      if (n >= 1 && n <= q.options.length) {
+        const chosen = q.options[n - 1].value;
+        finishQuestion(chosen === q.answer, q, undefined, chosen);
+      }
+    }
+  };
+
+  document.addEventListener('keydown', onKey);
+  render();
+  if (!showGrammarIntro && queue[0]?.audio) {
+    window.setTimeout(() => playWordAudio(queue[0].audio, queue[0].sentenceHanzi ?? queue[0].hanzi, 1), 220);
+  }
+
+  return () => {
+    destroyWriter();
+    document.removeEventListener('keydown', onKey);
+    document.querySelector('.feedback-bar')?.remove();
+    audioService.stop();
+    stopRecordedPlayback();
+    if (isRecording) void recorder.stop();
+    if (recordedUrl) {
+      revokeRecordedAudio(recordedUrl);
+      recordedUrl = null;
+    }
+  };
+}

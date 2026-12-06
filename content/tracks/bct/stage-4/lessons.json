@@ -1,0 +1,3371 @@
+[
+  {
+    "id": "bc-t25-giao-tiep",
+    "stage": 4,
+    "topicId": 25,
+    "title": "Kế hoạch kinh doanh & ngân sách",
+    "type": "giao-tiep",
+    "xp": 45,
+    "coinReward": 58,
+    "storyContextVi": "Đoàn tới Ngân Xuyên, thành phố bên sông Hoàng Hà. Đây là chặng cuối của hành trình: chị Hà họp cùng quản lý đối tác để chốt kế hoạch kinh doanh quý mới — Yubao được giao trình bày mục tiêu, chỉ tiêu và ngân sách.",
+    "bridgeFromPrevVi": "Khép lại Chặng 3 ở Hô Hòa Hạo Đặc với bài văn hóa công sở, đoàn đi tiếp về phía tây tới Ngân Xuyên, bắt đầu Chặng 4: Mở rộng & hợp tác.",
+    "bridgeToNextVi": "Kế hoạch quý đã chốt, ngày mai đoàn sang Lan Châu để khảo sát và mở thị trường mới.",
+    "recapWordIds": [],
+    "grammarSpotlight": {
+      "title": "Kế hoạch quý: mục tiêu, chỉ tiêu, ngân sách",
+      "formula": "本季度的目标是 ___ | 预算里有 ___",
+      "explainVi": "Muốn trình bày kế hoạch quý, nói mục tiêu trước bằng mẫu câu mục tiêu của quý này, rồi tới chỉ tiêu phải hoàn thành và ngân sách. Ba từ khóa: 目标 (mục tiêu), 指标 (chỉ tiêu), 预算 (ngân sách).",
+      "vsVietnameseVi": "Tiếng Việt nói 'mục tiêu quý này là…', tiếng Trung đặt 本季度 ở đầu câu để nêu khung thời gian trước.",
+      "commonMistakeVi": "Đừng nhầm 指标 (chỉ tiêu phải đạt) với 目标 (mục tiêu hướng tới): chỉ tiêu thường gắn với con số cụ thể.",
+      "examples": [
+        {
+          "hanzi": "本季度的目标是销量增长。",
+          "pinyin": "běn jì dù de mù biāo shì xiāo liàng zēng zhǎng.",
+          "vi": "Mục tiêu của quý này là doanh số tăng trưởng.",
+          "audio": "audio/teacher-f4d7729090f5.mp3"
+        },
+        {
+          "hanzi": "预算里有运费和包装，成本不太高。",
+          "pinyin": "yù suàn lǐ yǒu yùn fèi hé bāo zhuāng, chéng běn bú tài gāo.",
+          "vi": "Trong ngân sách có cước vận chuyển và bao bì, chi phí không quá cao.",
+          "audio": "audio/teacher-38d9b9e3fb88.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Ở các buổi họp đầu quý tại Trung Quốc, người trình bày thường nêu mục tiêu và chỉ tiêu trước, ngân sách sau; ai cũng ghi chép chỉ tiêu của bộ phận mình ngay trong buổi họp.",
+    "newWords": [
+      "w-bc-t25-1",
+      "w-bc-t25-2",
+      "w-bc-t25-3",
+      "w-bc-t25-4",
+      "w-bc-t25-5"
+    ],
+    "patterns": [
+      {
+        "id": "p-bc-t25-1",
+        "frame": "本季度的___是销量增长。",
+        "pinyin": "běn jì dù de ___ shì xiāo liàng zēng zhǎng.",
+        "meaningVi": "Mục tiêu của quý này là doanh số tăng trưởng.",
+        "exampleHanzi": "本季度的目标是销量增长。",
+        "examplePinyin": "běn jì dù de mù biāo shì xiāo liàng zēng zhǎng.",
+        "exampleVi": "Mục tiêu của quý này là doanh số tăng trưởng.",
+        "slots": {
+          "promptVi": "Điền từ 'mục tiêu':",
+          "choices": [
+            {
+              "hanzi": "目标",
+              "pinyin": "mù biāo",
+              "vi": "mục tiêu"
+            },
+            {
+              "hanzi": "预算",
+              "pinyin": "yù suàn",
+              "vi": "ngân sách"
+            },
+            {
+              "hanzi": "成本",
+              "pinyin": "chéng běn",
+              "vi": "chi phí"
+            }
+          ],
+          "answerHanzi": "目标"
+        },
+        "audio": "audio/teacher-f4d7729090f5.mp3"
+      },
+      {
+        "id": "p-bc-t25-2",
+        "frame": "___不能太高，太高了利润太少。",
+        "pinyin": "___ bú néng tài gāo, tài gāo le lì rùn tài shǎo.",
+        "meaningVi": "___ không được quá cao, quá cao thì lợi nhuận sẽ quá ít.",
+        "exampleHanzi": "成本不能太高，太高了利润太少。",
+        "examplePinyin": "chéng běn bú néng tài gāo, tài gāo le lì rùn tài shǎo.",
+        "exampleVi": "chi phí không được quá cao, quá cao thì lợi nhuận sẽ quá ít.",
+        "slots": {
+          "promptVi": "Điền từ 'chi phí, giá vốn':",
+          "choices": [
+            {
+              "hanzi": "成本",
+              "pinyin": "chéng běn",
+              "vi": "chi phí"
+            },
+            {
+              "hanzi": "季度",
+              "pinyin": "jì dù",
+              "vi": "quý"
+            },
+            {
+              "hanzi": "对手",
+              "pinyin": "duì shǒu",
+              "vi": "đối thủ"
+            }
+          ],
+          "answerHanzi": "成本"
+        },
+        "audio": "audio/teacher-acce4abc9ce4.mp3"
+      },
+      {
+        "id": "p-bc-t25-3",
+        "frame": "___里有运费和包装。",
+        "pinyin": "___ lǐ yǒu yùn fèi hé bāo zhuāng.",
+        "meaningVi": "Trong ___ có cước vận chuyển và bao bì.",
+        "exampleHanzi": "预算里有运费和包装。",
+        "examplePinyin": "yù suàn lǐ yǒu yùn fèi hé bāo zhuāng.",
+        "exampleVi": "Trong ngân sách có cước vận chuyển và bao bì.",
+        "slots": {
+          "promptVi": "Điền từ 'ngân sách':",
+          "choices": [
+            {
+              "hanzi": "预算",
+              "pinyin": "yù suàn",
+              "vi": "ngân sách"
+            },
+            {
+              "hanzi": "利润",
+              "pinyin": "lì rùn",
+              "vi": "lợi nhuận"
+            },
+            {
+              "hanzi": "指标",
+              "pinyin": "zhǐ biāo",
+              "vi": "chỉ tiêu"
+            }
+          ],
+          "answerHanzi": "预算"
+        },
+        "audio": "audio/teacher-793173e288cd.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Hà",
+        "voiceRole": "female",
+        "hanzi": "Yubao，本季度的计划做好了吗？",
+        "pinyin": "Yubao, běn jì dù de jì huà zuò hǎo le ma?",
+        "vi": "Yubao, kế hoạch của quý này làm xong chưa?",
+        "mode": "npc",
+        "audio": "audio/female-30a1fa77aac2.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "做好了。本季度的目标是销量增长，利润也要增长。",
+        "pinyin": "zuò hǎo le. běn jì dù de mù biāo shì xiāo liàng zēng zhǎng, lì rùn yě yào zēng zhǎng.",
+        "vi": "Xong rồi ạ. Mục tiêu của quý này là doanh số tăng trưởng, lợi nhuận cũng phải tăng.",
+        "mode": "choice",
+        "goalLabel": "Trình bày mục tiêu quý",
+        "choices": [
+          {
+            "hanzi": "做好了。本季度的目标是销量增长，利润也要增长。",
+            "pinyin": "zuò hǎo le. běn jì dù de mù biāo shì xiāo liàng zēng zhǎng, lì rùn yě yào zēng zhǎng.",
+            "vi": "Xong rồi ạ. Mục tiêu của quý này là doanh số tăng trưởng, lợi nhuận cũng phải tăng.",
+            "correct": true
+          },
+          {
+            "hanzi": "我想喝茶。",
+            "pinyin": "wǒ xiǎng hē chá.",
+            "vi": "Mình muốn uống trà.",
+            "correct": false
+          },
+          {
+            "hanzi": "今天天气很好。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
+            "vi": "Hôm nay thời tiết rất đẹp.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-4dee2dba2a8b.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "指标呢？每个月要完成多少订单？",
+        "pinyin": "zhǐ biāo ne? měi gè yuè yào wán chéng duō shao dìng dān?",
+        "vi": "Chỉ tiêu thì sao? Mỗi tháng phải hoàn thành bao nhiêu đơn hàng?",
+        "mode": "npc",
+        "audio": "audio/formal-499e928173bf.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "每个月完成订单指标",
+        "pinyin": "měi gè yuè wán chéng dìng dān zhǐ biāo",
+        "vi": "Mỗi tháng hoàn thành chỉ tiêu đơn hàng",
+        "mode": "tiles",
+        "goalLabel": "Nêu chỉ tiêu tháng",
+        "tilePrompt": [
+          "每个月",
+          "完成",
+          "订单指标"
+        ],
+        "audio": "audio/male-f14e7bb522bb.mp3"
+      },
+      {
+        "speaker": "Hà",
+        "voiceRole": "female",
+        "hanzi": "预算呢？运费在预算里吗？",
+        "pinyin": "yù suàn ne? yùn fèi zài yù suàn lǐ ma?",
+        "vi": "Ngân sách thì sao? Cước vận chuyển có trong ngân sách không?",
+        "mode": "npc",
+        "audio": "audio/female-8770fb1b524b.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "预算里有运费和包装，成本不太高。",
+        "pinyin": "yù suàn lǐ yǒu yùn fèi hé bāo zhuāng, chéng běn bú tài gāo.",
+        "vi": "Trong ngân sách có cước vận chuyển và bao bì, chi phí không quá cao.",
+        "mode": "shadow",
+        "goalLabel": "Trình bày ngân sách",
+        "audio": "audio/male-703ba6d70f2a.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "好，计划很好。下个季度我们开新市场。",
+        "pinyin": "hǎo, jì huà hěn hǎo. xià gè jì dù wǒ men kāi xīn shì chǎng.",
+        "vi": "Tốt, kế hoạch rất tốt. Quý sau chúng ta mở thị trường mới.",
+        "mode": "npc",
+        "audio": "audio/formal-116619c8bec6.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "好的，我们一起努力，完成指标！",
+        "pinyin": "hǎo de, wǒ men yì qǐ nǔ lì, wán chéng zhǐ biāo!",
+        "vi": "Vâng, chúng ta cùng nỗ lực, hoàn thành chỉ tiêu!",
+        "mode": "choice",
+        "goalLabel": "Cam kết hoàn thành",
+        "choices": [
+          {
+            "hanzi": "好的，我们一起努力，完成指标！",
+            "pinyin": "hǎo de, wǒ men yì qǐ nǔ lì, wán chéng zhǐ biāo!",
+            "vi": "Vâng, chúng ta cùng nỗ lực, hoàn thành chỉ tiêu!",
+            "correct": true
+          },
+          {
+            "hanzi": "我不知道。",
+            "pinyin": "wǒ bù zhī dào.",
+            "vi": "Mình không biết.",
+            "correct": false
+          },
+          {
+            "hanzi": "我想回家休息。",
+            "pinyin": "wǒ xiǎng huí jiā xiū xi.",
+            "vi": "Mình muốn về nhà nghỉ ngơi.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-aada3b32e5a3.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-bc-t25g-1",
+        "kind": "meaning-choice",
+        "promptVi": "「季度」 có nghĩa là gì?",
+        "hanziPrompt": "季度",
+        "pinyinPrompt": "jì dù",
+        "options": [
+          {
+            "label": "Quý (ba tháng)",
+            "value": "Quý (ba tháng)"
+          },
+          {
+            "label": "Ngân sách",
+            "value": "Ngân sách"
+          },
+          {
+            "label": "Lợi nhuận",
+            "value": "Lợi nhuận"
+          },
+          {
+            "label": "Đối thủ",
+            "value": "Đối thủ"
+          }
+        ],
+        "answer": "Quý (ba tháng)"
+      },
+      {
+        "id": "ex-bc-t25g-2",
+        "kind": "meaning-choice",
+        "promptVi": "「本季度的目标是销量增长」 nghĩa là gì?",
+        "hanziPrompt": "本季度的目标是销量增长",
+        "pinyinPrompt": "běn jì dù de mù biāo shì xiāo liàng zēng zhǎng",
+        "options": [
+          {
+            "label": "Mục tiêu của quý này là doanh số tăng trưởng",
+            "value": "Mục tiêu của quý này là doanh số tăng trưởng"
+          },
+          {
+            "label": "Ngân sách của quý này rất cao",
+            "value": "Ngân sách của quý này rất cao"
+          },
+          {
+            "label": "Đối thủ của quý này rất nhiều",
+            "value": "Đối thủ của quý này rất nhiều"
+          },
+          {
+            "label": "Chi phí của quý này quá thấp",
+            "value": "Chi phí của quý này quá thấp"
+          }
+        ],
+        "answer": "Mục tiêu của quý này là doanh số tăng trưởng"
+      },
+      {
+        "id": "ex-bc-t25g-3",
+        "kind": "hanzi-choice",
+        "promptVi": "Nghe và chọn chữ Hán có nghĩa 'ngân sách'",
+        "hanziPrompt": "预算",
+        "audioText": "预算",
+        "options": [
+          {
+            "label": "预算",
+            "value": "预算"
+          },
+          {
+            "label": "利润",
+            "value": "利润"
+          },
+          {
+            "label": "成本",
+            "value": "成本"
+          },
+          {
+            "label": "季度",
+            "value": "季度"
+          }
+        ],
+        "answer": "预算",
+        "audio": "audio/teacher-e3fdc95cd926.mp3"
+      },
+      {
+        "id": "ex-bc-t25g-4",
+        "kind": "match-pairs",
+        "promptVi": "Ghép 4 cặp từ kế hoạch:",
+        "pairs": [
+          {
+            "hanzi": "季度",
+            "pinyin": "jì dù",
+            "vi": "Quý"
+          },
+          {
+            "hanzi": "指标",
+            "pinyin": "zhǐ biāo",
+            "vi": "Chỉ tiêu"
+          },
+          {
+            "hanzi": "预算",
+            "pinyin": "yù suàn",
+            "vi": "Ngân sách"
+          },
+          {
+            "hanzi": "利润",
+            "pinyin": "lì rùn",
+            "vi": "Lợi nhuận"
+          }
+        ],
+        "answer": "matched"
+      },
+      {
+        "id": "ex-bc-t25g-5",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ 'chi phí': 「___不能太高。」",
+        "hanziPrompt": "___不能太高。",
+        "pinyinPrompt": "___ bú néng tài gāo.",
+        "options": [
+          {
+            "label": "成本",
+            "value": "成本"
+          },
+          {
+            "label": "季度",
+            "value": "季度"
+          },
+          {
+            "label": "指标",
+            "value": "指标"
+          },
+          {
+            "label": "对手",
+            "value": "对手"
+          }
+        ],
+        "answer": "成本"
+      },
+      {
+        "id": "ex-bc-t25g-6",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép câu: 'Mục tiêu của quý này là doanh số tăng trưởng.'",
+        "tiles": [
+          "销量增长",
+          "本季度的目标是"
+        ],
+        "answer": "本季度的目标是销量增长",
+        "pinyinPrompt": "běn jì dù de mù biāo shì xiāo liàng zēng zhǎng"
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "本季度的目标是什么？",
+        "npcPinyin": "běn jì dù de mù biāo shì shén me?",
+        "npcVi": "Mục tiêu của quý này là gì?",
+        "promptVi": "Nói mục tiêu của quý này:",
+        "options": [
+          {
+            "hanzi": "本季度的目标是销量增长。",
+            "pinyin": "běn jì dù de mù biāo shì xiāo liàng zēng zhǎng.",
+            "vi": "Mục tiêu của quý này là doanh số tăng trưởng.",
+            "correct": true
+          },
+          {
+            "hanzi": "本季度我很忙。",
+            "pinyin": "běn jì dù wǒ hěn máng.",
+            "vi": "Quý này mình rất bận.",
+            "correct": false
+          },
+          {
+            "hanzi": "这个产品很好看。",
+            "pinyin": "zhè gè chǎn pǐn hěn hǎo kàn.",
+            "vi": "Sản phẩm này rất đẹp.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "本季度的目标是销量增长。",
+        "npcAudio": "audio/female-e197eb94b3ac.mp3",
+        "replyAudio": "audio/male-d56ad41891c3.mp3"
+      },
+      {
+        "npcHanzi": "成本怎么样？",
+        "npcPinyin": "chéng běn zěn me yàng?",
+        "npcVi": "Chi phí thế nào?",
+        "promptVi": "Trả lời về chi phí và ngân sách:",
+        "options": [
+          {
+            "hanzi": "成本不太高，预算也做好了。",
+            "pinyin": "chéng běn bú tài gāo, yù suàn yě zuò hǎo le.",
+            "vi": "Chi phí không quá cao, ngân sách cũng làm xong rồi.",
+            "correct": true
+          },
+          {
+            "hanzi": "成本是我的名字。",
+            "pinyin": "chéng běn shì wǒ de míng zi.",
+            "vi": "Chi phí là tên của mình.",
+            "correct": false
+          },
+          {
+            "hanzi": "我喜欢吃面条。",
+            "pinyin": "wǒ xǐ huan chī miàn tiáo.",
+            "vi": "Mình thích ăn mì.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "成本不太高，预算也做好了。",
+        "npcAudio": "audio/female-0ed78e2251de.mp3",
+        "replyAudio": "audio/male-5f03ab38866a.mp3"
+      },
+      {
+        "npcHanzi": "下个季度的计划呢？",
+        "npcPinyin": "xià gè jì dù de jì huà ne?",
+        "npcVi": "Kế hoạch quý sau thì sao?",
+        "promptVi": "Nói kế hoạch quý sau:",
+        "options": [
+          {
+            "hanzi": "下个季度我们开新市场，完成新指标。",
+            "pinyin": "xià gè jì dù wǒ men kāi xīn shì chǎng, wán chéng xīn zhǐ biāo.",
+            "vi": "Quý sau chúng ta mở thị trường mới, hoàn thành chỉ tiêu mới.",
+            "correct": true
+          },
+          {
+            "hanzi": "下个季度我不上班。",
+            "pinyin": "xià gè jì dù wǒ bú shàng bān.",
+            "vi": "Quý sau mình không đi làm.",
+            "correct": false
+          },
+          {
+            "hanzi": "今天的会议结束了。",
+            "pinyin": "jīn tiān de huì yì jié shù le.",
+            "vi": "Cuộc họp hôm nay kết thúc rồi.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "下个季度我们开新市场，完成新指标。",
+        "npcAudio": "audio/female-b63ace3c1a68.mp3",
+        "replyAudio": "audio/male-aa7928fefc0a.mp3"
+      }
+    ]
+  },
+  {
+    "id": "bc-t25-doc",
+    "stage": 4,
+    "topicId": 25,
+    "title": "Đọc: Kế hoạch quý mới ở Ngân Xuyên",
+    "type": "doc",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [],
+    "readingId": "r-bc-t25"
+  },
+  {
+    "id": "bc-t25-nghe",
+    "stage": 4,
+    "topicId": 25,
+    "title": "Nghe: Kế hoạch kinh doanh & ngân sách",
+    "type": "nghe",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-bc-t25-1",
+      "w-bc-t25-2",
+      "w-bc-t25-3",
+      "w-bc-t25-4",
+      "w-bc-t25-5"
+    ],
+    "listeningTracks": [
+      {
+        "id": "lt-bc-t25-1",
+        "speaker": "Hà",
+        "hanzi": "本季度的目标是销量增长。",
+        "pinyin": "běn jì dù de mù biāo shì xiāo liàng zēng zhǎng.",
+        "vi": "Mục tiêu của quý này là doanh số tăng trưởng.",
+        "voiceRole": "female",
+        "audio": "audio/female-f2188b256fa7.mp3",
+        "audioSlow": "audio/slow-c0558f36b530.mp3"
+      },
+      {
+        "id": "lt-bc-t25-2",
+        "speaker": "经理",
+        "hanzi": "每个月要完成订单指标。",
+        "pinyin": "měi gè yuè yào wán chéng dìng dān zhǐ biāo.",
+        "vi": "Mỗi tháng phải hoàn thành chỉ tiêu đơn hàng.",
+        "voiceRole": "formal",
+        "audio": "audio/formal-cfd6acfce18a.mp3",
+        "audioSlow": "audio/slow-3fae180c1878.mp3"
+      },
+      {
+        "id": "lt-bc-t25-3",
+        "speaker": "Yubao",
+        "hanzi": "预算里有运费和包装，成本不太高。",
+        "pinyin": "yù suàn lǐ yǒu yùn fèi hé bāo zhuāng, chéng běn bú tài gāo.",
+        "vi": "Trong ngân sách có cước vận chuyển và bao bì, chi phí không quá cao.",
+        "voiceRole": "male",
+        "audio": "audio/male-703ba6d70f2a.mp3",
+        "audioSlow": "audio/slow-ab8e1353390c.mp3"
+      },
+      {
+        "id": "lt-bc-t25-4",
+        "speaker": "Hà",
+        "hanzi": "利润也要增长，大家一起努力！",
+        "pinyin": "lì rùn yě yào zēng zhǎng, dà jiā yì qǐ nǔ lì!",
+        "vi": "Lợi nhuận cũng phải tăng, mọi người cùng nỗ lực nhé!",
+        "voiceRole": "female",
+        "audio": "audio/female-984a13fbea76.mp3",
+        "audioSlow": "audio/slow-b03de9602013.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-bc-t25n-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe từ sau và chọn nghĩa đúng:",
+        "audioText": "季度",
+        "explainVi": "季度 (jì dù) = quý, ba tháng.",
+        "options": [
+          {
+            "label": "Quý (ba tháng)",
+            "value": "Quý (ba tháng)"
+          },
+          {
+            "label": "Ngân sách",
+            "value": "Ngân sách"
+          },
+          {
+            "label": "Chỉ tiêu",
+            "value": "Chỉ tiêu"
+          },
+          {
+            "label": "Lợi nhuận",
+            "value": "Lợi nhuận"
+          }
+        ],
+        "answer": "Quý (ba tháng)",
+        "audio": "audio/teacher-61bd022055bb.mp3",
+        "audioSlow": "audio/slow-cd99ba7a59ee.mp3"
+      },
+      {
+        "id": "ex-bc-t25n-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe và chọn đúng chữ Hán:",
+        "audioText": "预算",
+        "explainVi": "预算 (yù suàn) = ngân sách.",
+        "options": [
+          {
+            "label": "指标",
+            "value": "指标"
+          },
+          {
+            "label": "预算",
+            "value": "预算"
+          },
+          {
+            "label": "成本",
+            "value": "成本"
+          },
+          {
+            "label": "利润",
+            "value": "利润"
+          }
+        ],
+        "answer": "预算",
+        "audio": "audio/teacher-e3fdc95cd926.mp3",
+        "audioSlow": "audio/slow-c3de960c8524.mp3"
+      },
+      {
+        "id": "ex-bc-t25n-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu và chạm thẻ theo đúng thứ tự:",
+        "audioText": "本季度的目标是销量增长",
+        "explainVi": "Câu đúng: 本季度的目标是销量增长。",
+        "tiles": [
+          "销量增长",
+          "本季度的目标是"
+        ],
+        "answer": "本季度的目标是销量增长",
+        "audio": "audio/teacher-b78ab029846b.mp3",
+        "audioSlow": "audio/slow-5ab4c15235ea.mp3"
+      },
+      {
+        "id": "ex-bc-t25n-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu: 「___不能太高。」",
+        "audioText": "成本不能太高。",
+        "explainVi": "Câu đầy đủ: 成本不能太高。 (Chi phí không được quá cao.)",
+        "options": [
+          {
+            "label": "成本",
+            "value": "成本"
+          },
+          {
+            "label": "季度",
+            "value": "季度"
+          },
+          {
+            "label": "对手",
+            "value": "对手"
+          },
+          {
+            "label": "利润",
+            "value": "利润"
+          }
+        ],
+        "answer": "成本",
+        "audio": "audio/teacher-0fa178bd5e80.mp3",
+        "audioSlow": "audio/slow-e7d6660bc4e5.mp3"
+      },
+      {
+        "id": "ex-bc-t25n-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại và chọn ý đúng:",
+        "audioText": "预算里有运费和包装，成本不太高。",
+        "explainVi": "Câu nghe nói ngân sách đã gồm cước vận chuyển và bao bì, chi phí không quá cao.",
+        "options": [
+          {
+            "label": "Trong ngân sách có cước vận chuyển và bao bì, chi phí không quá cao",
+            "value": "Trong ngân sách có cước vận chuyển và bao bì, chi phí không quá cao"
+          },
+          {
+            "label": "Ngân sách không có cước vận chuyển",
+            "value": "Ngân sách không có cước vận chuyển"
+          },
+          {
+            "label": "Chi phí năm nay cao nhất",
+            "value": "Chi phí năm nay cao nhất"
+          },
+          {
+            "label": "Đối thủ đã hạ đơn giá",
+            "value": "Đối thủ đã hạ đơn giá"
+          }
+        ],
+        "answer": "Trong ngân sách có cước vận chuyển và bao bì, chi phí không quá cao",
+        "audio": "audio/teacher-38d9b9e3fb88.mp3",
+        "audioSlow": "audio/slow-ab8e1353390c.mp3"
+      },
+      {
+        "id": "ex-bc-t25n-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả: gõ pinyin không dấu theo âm thanh:",
+        "audioText": "季度，指标",
+        "explainVi": "季度，指标 (jì dù, zhǐ biāo)",
+        "tiles": [
+          "季度",
+          "指标"
+        ],
+        "answer": "jiduzhibiao",
+        "audio": "audio/teacher-ba7799b0e29b.mp3",
+        "audioSlow": "audio/slow-9ff26f00a8a9.mp3"
+      }
+    ]
+  },
+  {
+    "id": "bc-t25-viet",
+    "stage": 4,
+    "topicId": 25,
+    "title": "Viết: Kế hoạch kinh doanh & ngân sách",
+    "type": "viet",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-bc-t25-1",
+      "w-bc-t25-2",
+      "w-bc-t25-3",
+      "w-bc-t25-4",
+      "w-bc-t25-5"
+    ],
+    "writingChars": [
+      {
+        "char": "季",
+        "pinyin": "jì",
+        "meaningVi": "mùa, quý (trong 季度)",
+        "radical": "子",
+        "radicalNoteVi": "禾 (lúa) ở trên, 子 (trẻ) ở dưới — một mùa vụ trong năm, một quý.",
+        "lookalikes": [
+          {
+            "hanzi": "李",
+            "pinyin": "lǐ",
+            "vi": "họ Lý, quả mận"
+          },
+          {
+            "hanzi": "秀",
+            "pinyin": "xiù",
+            "vi": "tú, đẹp"
+          }
+        ]
+      },
+      {
+        "char": "预",
+        "pinyin": "yù",
+        "meaningVi": "trước, dự (trong 预算)",
+        "radical": "页",
+        "radicalNoteVi": "予 (cho trước) + 页 (trang, đầu) — tính trước mọi khoản tiền.",
+        "lookalikes": [
+          {
+            "hanzi": "予",
+            "pinyin": "yǔ",
+            "vi": "cho, ban"
+          },
+          {
+            "hanzi": "顶",
+            "pinyin": "dǐng",
+            "vi": "đỉnh, đội"
+          }
+        ]
+      },
+      {
+        "char": "算",
+        "pinyin": "suàn",
+        "meaningVi": "tính (trong 预算)",
+        "radical": "竹",
+        "radicalNoteVi": "竹 (tre) ở trên — ngày xưa người ta tính toán bằng thẻ tre.",
+        "lookalikes": [
+          {
+            "hanzi": "管",
+            "pinyin": "guǎn",
+            "vi": "quản lý, ống"
+          },
+          {
+            "hanzi": "等",
+            "pinyin": "děng",
+            "vi": "đợi, bằng"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bc-t26-giao-tiep",
+    "stage": 4,
+    "topicId": 26,
+    "title": "Khảo sát & mở thị trường mới",
+    "type": "giao-tiep",
+    "xp": 45,
+    "coinReward": 58,
+    "storyContextVi": "Đoàn tới Lan Châu, thành phố bên sông Hoàng Hà nổi tiếng với mì bò. Nhiệm vụ hôm nay: khảo sát thị trường mới — xem nhu cầu của khách, xem đối thủ và tìm cơ hội kinh doanh cho quý sau.",
+    "bridgeFromPrevVi": "Kế hoạch quý ở Ngân Xuyên đã chốt mục tiêu và ngân sách, đoàn đi tiếp tới Lan Châu để khảo sát thị trường mới.",
+    "bridgeToNextVi": "Khảo sát xong, thị trường mới rất có tiềm năng. Ngày kia đoàn tới Tây Ninh để bàn chuyện hợp tác lâu dài với đối tác chiến lược.",
+    "recapWordIds": [],
+    "grammarSpotlight": {
+      "title": "Phân tích cơ hội: nhu cầu và cạnh tranh",
+      "formula": "___ 很大，___ 也很大 | ___ 很多",
+      "explainVi": "Khi phân tích một thị trường mới, mẫu câu nhu cầu rất lớn, cạnh tranh cũng rất lớn giúp nói gọn cả hai mặt: cơ hội và khó khăn. Thêm từ cơ hội kinh doanh để chốt phần cơ hội.",
+      "vsVietnameseVi": "Tiếng Việt nói 'nhu cầu lớn mà cạnh tranh cũng lớn', tiếng Trung dùng cấu trúc song song rất gọn, nghe chuyên nghiệp trong báo cáo khảo sát.",
+      "commonMistakeVi": "Đừng chỉ nói nhu cầu lớn rồi kết luận vội: báo cáo khảo sát luôn phải nói cả cạnh tranh và đối thủ.",
+      "examples": [
+        {
+          "hanzi": "这里需求很大，竞争也很大。",
+          "pinyin": "zhè lǐ xū qiú hěn dà, jìng zhēng yě hěn dà.",
+          "vi": "Ở đây nhu cầu rất lớn, cạnh tranh cũng rất lớn.",
+          "audio": "audio/teacher-2f4de7984631.mp3"
+        },
+        {
+          "hanzi": "北方市场商机很多，我们先去看看。",
+          "pinyin": "běi fāng shì chǎng shāng jī hěn duō, wǒ men xiān qù kàn kan.",
+          "vi": "Thị trường phía Bắc có nhiều cơ hội kinh doanh, chúng ta đi xem trước đã.",
+          "audio": "audio/teacher-9e073b842d9e.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Lan Châu là cửa ngõ phía tây bắc; nhiều công ty chọn khảo sát các thành phố dọc sông Hoàng Hà trước khi mở thị trường mới ở khu vực này.",
+    "newWords": [
+      "w-bc-t26-1",
+      "w-bc-t26-2",
+      "w-bc-t26-3",
+      "w-bc-t26-4",
+      "w-bc-t26-5"
+    ],
+    "patterns": [
+      {
+        "id": "p-bc-t26-1",
+        "frame": "我们先___新市场。",
+        "pinyin": "wǒ men xiān ___ xīn shì chǎng.",
+        "meaningVi": "Chúng ta ___ thị trường mới trước.",
+        "exampleHanzi": "我们先调查新市场。",
+        "examplePinyin": "wǒ men xiān diào chá xīn shì chǎng.",
+        "exampleVi": "Chúng ta khảo sát thị trường mới trước.",
+        "slots": {
+          "promptVi": "Điền động từ 'khảo sát':",
+          "choices": [
+            {
+              "hanzi": "调查",
+              "pinyin": "diào chá",
+              "vi": "khảo sát"
+            },
+            {
+              "hanzi": "竞争",
+              "pinyin": "jìng zhēng",
+              "vi": "cạnh tranh"
+            },
+            {
+              "hanzi": "需求",
+              "pinyin": "xū qiú",
+              "vi": "nhu cầu"
+            }
+          ],
+          "answerHanzi": "调查"
+        },
+        "audio": "audio/teacher-a70b793c1997.mp3"
+      },
+      {
+        "id": "p-bc-t26-2",
+        "frame": "这里___很大，竞争也很大。",
+        "pinyin": "zhè lǐ ___ hěn dà, jìng zhēng yě hěn dà.",
+        "meaningVi": "Ở đây ___ rất lớn, cạnh tranh cũng rất lớn.",
+        "exampleHanzi": "这里需求很大，竞争也很大。",
+        "examplePinyin": "zhè lǐ xū qiú hěn dà, jìng zhēng yě hěn dà.",
+        "exampleVi": "Ở đây nhu cầu rất lớn, cạnh tranh cũng rất lớn.",
+        "slots": {
+          "promptVi": "Điền từ 'nhu cầu':",
+          "choices": [
+            {
+              "hanzi": "需求",
+              "pinyin": "xū qiú",
+              "vi": "nhu cầu"
+            },
+            {
+              "hanzi": "对手",
+              "pinyin": "duì shǒu",
+              "vi": "đối thủ"
+            },
+            {
+              "hanzi": "商机",
+              "pinyin": "shāng jī",
+              "vi": "cơ hội kinh doanh"
+            }
+          ],
+          "answerHanzi": "需求"
+        },
+        "audio": "audio/teacher-2f4de7984631.mp3"
+      },
+      {
+        "id": "p-bc-t26-3",
+        "frame": "北方市场___很多。",
+        "pinyin": "běi fāng shì chǎng ___ hěn duō.",
+        "meaningVi": "Thị trường phía Bắc có rất nhiều ___.",
+        "exampleHanzi": "北方市场商机很多。",
+        "examplePinyin": "běi fāng shì chǎng shāng jī hěn duō.",
+        "exampleVi": "Thị trường phía Bắc có rất nhiều cơ hội kinh doanh.",
+        "slots": {
+          "promptVi": "Điền từ 'cơ hội kinh doanh':",
+          "choices": [
+            {
+              "hanzi": "商机",
+              "pinyin": "shāng jī",
+              "vi": "cơ hội kinh doanh"
+            },
+            {
+              "hanzi": "调查",
+              "pinyin": "diào chá",
+              "vi": "khảo sát"
+            },
+            {
+              "hanzi": "竞争",
+              "pinyin": "jìng zhēng",
+              "vi": "cạnh tranh"
+            }
+          ],
+          "answerHanzi": "商机"
+        },
+        "audio": "audio/teacher-279a70dfe83b.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Hà",
+        "voiceRole": "female",
+        "hanzi": "我们到了新城市，先做什么？",
+        "pinyin": "wǒ men dào le xīn chéng shì, xiān zuò shén me?",
+        "vi": "Chúng ta tới thành phố mới rồi, làm gì trước?",
+        "mode": "npc",
+        "audio": "audio/female-3b610fcb5b04.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "先调查市场，看客户的需求。",
+        "pinyin": "xiān diào chá shì chǎng, kàn kè hù de xū qiú.",
+        "vi": "Khảo sát thị trường trước, xem nhu cầu của khách hàng.",
+        "mode": "choice",
+        "goalLabel": "Đề xuất bước đầu khảo sát",
+        "choices": [
+          {
+            "hanzi": "先调查市场，看客户的需求。",
+            "pinyin": "xiān diào chá shì chǎng, kàn kè hù de xū qiú.",
+            "vi": "Khảo sát thị trường trước, xem nhu cầu của khách hàng.",
+            "correct": true
+          },
+          {
+            "hanzi": "先去吃饭休息。",
+            "pinyin": "xiān qù chī fàn xiū xi.",
+            "vi": "Đi ăn cơm nghỉ ngơi trước.",
+            "correct": false
+          },
+          {
+            "hanzi": "先买回家的票。",
+            "pinyin": "xiān mǎi huí jiā de piào.",
+            "vi": "Mua vé về nhà trước.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-c5cdf74e32ea.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "这里的需求大吗？",
+        "pinyin": "zhè lǐ de xū qiú dà ma?",
+        "vi": "Nhu cầu ở đây có lớn không?",
+        "mode": "npc",
+        "audio": "audio/formal-42acbda0241f.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "这里需求很大竞争也很大",
+        "pinyin": "zhè lǐ xū qiú hěn dà, jìng zhēng yě hěn dà.",
+        "vi": "Ở đây nhu cầu rất lớn, cạnh tranh cũng rất lớn",
+        "mode": "tiles",
+        "goalLabel": "Báo cáo hai mặt của thị trường",
+        "tilePrompt": [
+          "这里",
+          "需求很大",
+          "竞争也很大"
+        ],
+        "audio": "audio/male-239736d52137.mp3"
+      },
+      {
+        "speaker": "Hà",
+        "voiceRole": "female",
+        "hanzi": "对手多不多？他们的单价怎么样？",
+        "pinyin": "duì shǒu duō bù duō? tā men de dān jià zěn me yàng?",
+        "vi": "Đối thủ có nhiều không? Đơn giá của họ thế nào?",
+        "mode": "npc",
+        "audio": "audio/female-09d79dab037d.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "对手很多，单价不高，但是我们的口碑很好。",
+        "pinyin": "duì shǒu hěn duō, dān jià bù gāo, dàn shì wǒ men de kǒu bēi hěn hǎo.",
+        "vi": "Đối thủ rất nhiều, đơn giá rất thấp, nhưng tiếng tăm của chúng ta rất tốt.",
+        "mode": "shadow",
+        "goalLabel": "Phân tích đối thủ",
+        "audio": "audio/male-2cd451b15f78.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "商机在哪里？",
+        "pinyin": "shāng jī zài nǎ lǐ?",
+        "vi": "Cơ hội kinh doanh ở đâu?",
+        "mode": "npc",
+        "audio": "audio/formal-67d2be2ae6bc.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "北方市场商机很多，我们先去看看。",
+        "pinyin": "běi fāng shì chǎng shāng jī hěn duō, wǒ men xiān qù kàn kan.",
+        "vi": "Thị trường phía Bắc có nhiều cơ hội kinh doanh, chúng ta đi xem trước đã.",
+        "mode": "choice",
+        "goalLabel": "Chỉ ra cơ hội kinh doanh",
+        "choices": [
+          {
+            "hanzi": "北方市场商机很多，我们先去看看。",
+            "pinyin": "běi fāng shì chǎng shāng jī hěn duō, wǒ men xiān qù kàn kan.",
+            "vi": "Thị trường phía Bắc có nhiều cơ hội kinh doanh, chúng ta đi xem trước đã.",
+            "correct": true
+          },
+          {
+            "hanzi": "商机在家里。",
+            "pinyin": "shāng jī zài jiā lǐ.",
+            "vi": "Cơ hội kinh doanh ở nhà.",
+            "correct": false
+          },
+          {
+            "hanzi": "我不知道商机。",
+            "pinyin": "wǒ bù zhī dào shāng jī.",
+            "vi": "Mình không biết cơ hội kinh doanh.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-25797f4b9d5a.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-bc-t26g-1",
+        "kind": "meaning-choice",
+        "promptVi": "「调查」 có nghĩa là gì?",
+        "hanziPrompt": "调查",
+        "pinyinPrompt": "diào chá",
+        "options": [
+          {
+            "label": "Khảo sát, điều tra",
+            "value": "Khảo sát, điều tra"
+          },
+          {
+            "label": "Cạnh tranh",
+            "value": "Cạnh tranh"
+          },
+          {
+            "label": "Nhu cầu",
+            "value": "Nhu cầu"
+          },
+          {
+            "label": "Đối thủ",
+            "value": "Đối thủ"
+          }
+        ],
+        "answer": "Khảo sát, điều tra"
+      },
+      {
+        "id": "ex-bc-t26g-2",
+        "kind": "meaning-choice",
+        "promptVi": "「这里需求很大，竞争也很大」 nghĩa là gì?",
+        "hanziPrompt": "这里需求很大，竞争也很大",
+        "pinyinPrompt": "zhè lǐ xū qiú hěn dà, jìng zhēng yě hěn dà",
+        "options": [
+          {
+            "label": "Ở đây nhu cầu rất lớn, cạnh tranh cũng rất lớn",
+            "value": "Ở đây nhu cầu rất lớn, cạnh tranh cũng rất lớn"
+          },
+          {
+            "label": "Ở đây đối thủ rất ít, nhu cầu rất nhỏ",
+            "value": "Ở đây đối thủ rất ít, nhu cầu rất nhỏ"
+          },
+          {
+            "label": "Ở đây ngân sách rất lớn, chi phí cũng lớn",
+            "value": "Ở đây ngân sách rất lớn, chi phí cũng lớn"
+          },
+          {
+            "label": "Ở đây khách hàng rất ít",
+            "value": "Ở đây khách hàng rất ít"
+          }
+        ],
+        "answer": "Ở đây nhu cầu rất lớn, cạnh tranh cũng rất lớn"
+      },
+      {
+        "id": "ex-bc-t26g-3",
+        "kind": "hanzi-choice",
+        "promptVi": "Nghe và chọn chữ Hán có nghĩa 'nhu cầu'",
+        "hanziPrompt": "需求",
+        "audioText": "需求",
+        "options": [
+          {
+            "label": "需求",
+            "value": "需求"
+          },
+          {
+            "label": "竞争",
+            "value": "竞争"
+          },
+          {
+            "label": "对手",
+            "value": "对手"
+          },
+          {
+            "label": "商机",
+            "value": "商机"
+          }
+        ],
+        "answer": "需求",
+        "audio": "audio/teacher-208d0d82fc36.mp3"
+      },
+      {
+        "id": "ex-bc-t26g-4",
+        "kind": "match-pairs",
+        "promptVi": "Ghép 4 cặp từ thị trường:",
+        "pairs": [
+          {
+            "hanzi": "调查",
+            "pinyin": "diào chá",
+            "vi": "Khảo sát"
+          },
+          {
+            "hanzi": "需求",
+            "pinyin": "xū qiú",
+            "vi": "Nhu cầu"
+          },
+          {
+            "hanzi": "竞争",
+            "pinyin": "jìng zhēng",
+            "vi": "Cạnh tranh"
+          },
+          {
+            "hanzi": "对手",
+            "pinyin": "duì shǒu",
+            "vi": "Đối thủ"
+          }
+        ],
+        "answer": "matched"
+      },
+      {
+        "id": "ex-bc-t26g-5",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ 'cạnh tranh': 「这里___也很大。」",
+        "hanziPrompt": "这里___也很大。",
+        "pinyinPrompt": "zhè lǐ ___ yě hěn dà.",
+        "options": [
+          {
+            "label": "竞争",
+            "value": "竞争"
+          },
+          {
+            "label": "需求",
+            "value": "需求"
+          },
+          {
+            "label": "调查",
+            "value": "调查"
+          },
+          {
+            "label": "预算",
+            "value": "预算"
+          }
+        ],
+        "answer": "竞争"
+      },
+      {
+        "id": "ex-bc-t26g-6",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép câu: 'Chúng ta khảo sát thị trường mới trước.'",
+        "tiles": [
+          "新市场",
+          "我们先调查"
+        ],
+        "answer": "我们先调查新市场",
+        "pinyinPrompt": "wǒ men xiān diào chá xīn shì chǎng"
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "这里竞争大吗？",
+        "npcPinyin": "zhè lǐ jìng zhēng dà ma?",
+        "npcVi": "Ở đây cạnh tranh có lớn không?",
+        "promptVi": "Trả lời: cạnh tranh lớn nhưng cơ hội cũng nhiều:",
+        "options": [
+          {
+            "hanzi": "这里竞争很大，但是商机也很多。",
+            "pinyin": "zhè lǐ jìng zhēng hěn dà, dàn shì shāng jī yě hěn duō.",
+            "vi": "Ở đây cạnh tranh rất lớn, nhưng cơ hội kinh doanh cũng rất nhiều.",
+            "correct": true
+          },
+          {
+            "hanzi": "这里没有人。",
+            "pinyin": "zhè lǐ méi yǒu rén.",
+            "vi": "Ở đây không có ai.",
+            "correct": false
+          },
+          {
+            "hanzi": "我喜欢这里的面条。",
+            "pinyin": "wǒ xǐ huan zhè lǐ de miàn tiáo.",
+            "vi": "Mình thích mì ở đây.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "这里竞争很大，但是商机也很多。",
+        "npcAudio": "audio/female-6d4645c16a1f.mp3",
+        "replyAudio": "audio/male-df63c462e57a.mp3"
+      },
+      {
+        "npcHanzi": "对手的单价怎么样？",
+        "npcPinyin": "duì shǒu de dān jià zěn me yàng?",
+        "npcVi": "Đơn giá của đối thủ thế nào?",
+        "promptVi": "Trả lời về đơn giá và tiếng tăm của bên mình:",
+        "options": [
+          {
+            "hanzi": "对手的单价不高，我们的口碑很好。",
+            "pinyin": "duì shǒu de dān jià bù gāo, wǒ men de kǒu bēi hěn hǎo.",
+            "vi": "Đơn giá của đối thủ rất thấp, tiếng tăm của chúng ta rất tốt.",
+            "correct": true
+          },
+          {
+            "hanzi": "对手是我的朋友。",
+            "pinyin": "duì shǒu shì wǒ de péng you.",
+            "vi": "Đối thủ là bạn của mình.",
+            "correct": false
+          },
+          {
+            "hanzi": "单价很高。",
+            "pinyin": "dān jià hěn gāo.",
+            "vi": "Đơn giá rất cao.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "对手的单价不高，我们的口碑很好。",
+        "npcAudio": "audio/female-d04d95d5126e.mp3",
+        "replyAudio": "audio/male-835ac2308b8f.mp3"
+      },
+      {
+        "npcHanzi": "我们先做什么？",
+        "npcPinyin": "wǒ men xiān zuò shén me?",
+        "npcVi": "Chúng ta làm gì trước?",
+        "promptVi": "Đề xuất khảo sát trước rồi làm kế hoạch:",
+        "options": [
+          {
+            "hanzi": "先调查市场，再做计划。",
+            "pinyin": "xiān diào chá shì chǎng, zài zuò jì huà.",
+            "vi": "Khảo sát thị trường trước, rồi mới làm kế hoạch.",
+            "correct": true
+          },
+          {
+            "hanzi": "先回家睡觉。",
+            "pinyin": "xiān huí jiā shuì jiào.",
+            "vi": "Về nhà ngủ trước.",
+            "correct": false
+          },
+          {
+            "hanzi": "先去看电影。",
+            "pinyin": "xiān qù kàn diàn yǐng.",
+            "vi": "Đi xem phim trước.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "先调查市场，再做计划。",
+        "npcAudio": "audio/female-b00301fddd94.mp3",
+        "replyAudio": "audio/male-d5a08549d7a6.mp3"
+      }
+    ]
+  },
+  {
+    "id": "bc-t26-doc",
+    "stage": 4,
+    "topicId": 26,
+    "title": "Đọc: Một ngày khảo sát ở Lan Châu",
+    "type": "doc",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [],
+    "readingId": "r-bc-t26"
+  },
+  {
+    "id": "bc-t26-nghe",
+    "stage": 4,
+    "topicId": 26,
+    "title": "Nghe: Khảo sát & mở thị trường mới",
+    "type": "nghe",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-bc-t26-1",
+      "w-bc-t26-2",
+      "w-bc-t26-3",
+      "w-bc-t26-4",
+      "w-bc-t26-5"
+    ],
+    "listeningTracks": [
+      {
+        "id": "lt-bc-t26-1",
+        "speaker": "Hà",
+        "hanzi": "我们先调查新市场，看客户的需求。",
+        "pinyin": "wǒ men xiān diào chá xīn shì chǎng, kàn kè hù de xū qiú.",
+        "vi": "Chúng ta khảo sát thị trường mới trước, xem nhu cầu của khách hàng.",
+        "voiceRole": "female",
+        "audio": "audio/female-c19f5ab3bbb0.mp3",
+        "audioSlow": "audio/slow-ebfa78fb5ece.mp3"
+      },
+      {
+        "id": "lt-bc-t26-2",
+        "speaker": "经理",
+        "hanzi": "这里需求很大，竞争也很大。",
+        "pinyin": "zhè lǐ xū qiú hěn dà, jìng zhēng yě hěn dà.",
+        "vi": "Ở đây nhu cầu rất lớn, cạnh tranh cũng rất lớn.",
+        "voiceRole": "formal",
+        "audio": "audio/formal-5ab83d9842ee.mp3",
+        "audioSlow": "audio/slow-b876978b6acf.mp3"
+      },
+      {
+        "id": "lt-bc-t26-3",
+        "speaker": "Yubao",
+        "hanzi": "对手很多，单价不高，但是我们的口碑很好。",
+        "pinyin": "duì shǒu hěn duō, dān jià bù gāo, dàn shì wǒ men de kǒu bēi hěn hǎo.",
+        "vi": "Đối thủ rất nhiều, đơn giá rất thấp, nhưng tiếng tăm của chúng ta rất tốt.",
+        "voiceRole": "male",
+        "audio": "audio/male-2cd451b15f78.mp3",
+        "audioSlow": "audio/slow-595148b3f5b6.mp3"
+      },
+      {
+        "id": "lt-bc-t26-4",
+        "speaker": "Hà",
+        "hanzi": "北方市场商机很多，我们去看看！",
+        "pinyin": "běi fāng shì chǎng shāng jī hěn duō, wǒ men qù kàn kan!",
+        "vi": "Thị trường phía Bắc có nhiều cơ hội kinh doanh, chúng ta đi xem nào!",
+        "voiceRole": "female",
+        "audio": "audio/female-acafc6745140.mp3",
+        "audioSlow": "audio/slow-c4b95d2cc6c2.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-bc-t26n-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe từ sau và chọn nghĩa đúng:",
+        "audioText": "调查",
+        "explainVi": "调查 (diào chá) = khảo sát, điều tra.",
+        "options": [
+          {
+            "label": "Khảo sát, điều tra",
+            "value": "Khảo sát, điều tra"
+          },
+          {
+            "label": "Cạnh tranh",
+            "value": "Cạnh tranh"
+          },
+          {
+            "label": "Cơ hội kinh doanh",
+            "value": "Cơ hội kinh doanh"
+          },
+          {
+            "label": "Đối thủ",
+            "value": "Đối thủ"
+          }
+        ],
+        "answer": "Khảo sát, điều tra",
+        "audio": "audio/teacher-b3aaf79c1ce0.mp3",
+        "audioSlow": "audio/slow-7bb42cb2e19d.mp3"
+      },
+      {
+        "id": "ex-bc-t26n-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe và chọn đúng chữ Hán:",
+        "audioText": "需求",
+        "explainVi": "需求 (xū qiú) = nhu cầu.",
+        "options": [
+          {
+            "label": "竞争",
+            "value": "竞争"
+          },
+          {
+            "label": "需求",
+            "value": "需求"
+          },
+          {
+            "label": "商机",
+            "value": "商机"
+          },
+          {
+            "label": "对手",
+            "value": "对手"
+          }
+        ],
+        "answer": "需求",
+        "audio": "audio/teacher-208d0d82fc36.mp3",
+        "audioSlow": "audio/slow-fc392fed9d7e.mp3"
+      },
+      {
+        "id": "ex-bc-t26n-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu và chạm thẻ theo đúng thứ tự:",
+        "audioText": "这里需求很大竞争也很大",
+        "explainVi": "Câu đúng: 这里需求很大，竞争也很大。",
+        "tiles": [
+          "竞争也很大",
+          "这里",
+          "需求很大"
+        ],
+        "answer": "这里需求很大竞争也很大",
+        "audio": "audio/teacher-691fa1cc4a58.mp3",
+        "audioSlow": "audio/slow-074cabecbea9.mp3"
+      },
+      {
+        "id": "ex-bc-t26n-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu: 「北方市场___很多。」",
+        "audioText": "北方市场商机很多。",
+        "explainVi": "Câu đầy đủ: 北方市场商机很多。 (Thị trường phía Bắc có nhiều cơ hội kinh doanh.)",
+        "options": [
+          {
+            "label": "商机",
+            "value": "商机"
+          },
+          {
+            "label": "调查",
+            "value": "调查"
+          },
+          {
+            "label": "竞争",
+            "value": "竞争"
+          },
+          {
+            "label": "预算",
+            "value": "预算"
+          }
+        ],
+        "answer": "商机",
+        "audio": "audio/teacher-279a70dfe83b.mp3",
+        "audioSlow": "audio/slow-11f1beaa892c.mp3"
+      },
+      {
+        "id": "ex-bc-t26n-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại và chọn ý đúng:",
+        "audioText": "对手很多，单价不高，但是我们的口碑很好。",
+        "explainVi": "Câu nghe phân tích đối thủ: nhiều, giá thấp, nhưng bên mình có tiếng tăm tốt.",
+        "options": [
+          {
+            "label": "Đối thủ rất nhiều, đơn giá rất thấp, nhưng tiếng tăm của chúng ta rất tốt",
+            "value": "Đối thủ rất nhiều, đơn giá rất thấp, nhưng tiếng tăm của chúng ta rất tốt"
+          },
+          {
+            "label": "Đối thủ rất ít và đơn giá rất cao",
+            "value": "Đối thủ rất ít và đơn giá rất cao"
+          },
+          {
+            "label": "Khách hàng không thích sản phẩm của chúng ta",
+            "value": "Khách hàng không thích sản phẩm của chúng ta"
+          },
+          {
+            "label": "Thị trường này không có cơ hội kinh doanh",
+            "value": "Thị trường này không có cơ hội kinh doanh"
+          }
+        ],
+        "answer": "Đối thủ rất nhiều, đơn giá rất thấp, nhưng tiếng tăm của chúng ta rất tốt",
+        "audio": "audio/teacher-6a6b8fef32f0.mp3",
+        "audioSlow": "audio/slow-595148b3f5b6.mp3"
+      },
+      {
+        "id": "ex-bc-t26n-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả: gõ pinyin không dấu theo âm thanh:",
+        "audioText": "需求，竞争",
+        "explainVi": "需求，竞争 (xū qiú, jìng zhēng)",
+        "tiles": [
+          "需求",
+          "竞争"
+        ],
+        "answer": "xuqiujingzheng",
+        "audio": "audio/teacher-3538c2ee921a.mp3",
+        "audioSlow": "audio/slow-66a34f874427.mp3"
+      }
+    ]
+  },
+  {
+    "id": "bc-t26-viet",
+    "stage": 4,
+    "topicId": 26,
+    "title": "Viết: Khảo sát & mở thị trường mới",
+    "type": "viet",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-bc-t26-1",
+      "w-bc-t26-2",
+      "w-bc-t26-3",
+      "w-bc-t26-4",
+      "w-bc-t26-5"
+    ],
+    "writingChars": [
+      {
+        "char": "调",
+        "pinyin": "diào",
+        "meaningVi": "điều, khảo (trong 调查)",
+        "radical": "讠",
+        "radicalNoteVi": "讠 (lời nói) + 周 — hỏi han, tìm hiểu khắp nơi.",
+        "lookalikes": [
+          {
+            "hanzi": "周",
+            "pinyin": "zhōu",
+            "vi": "tuần, vòng"
+          },
+          {
+            "hanzi": "谢",
+            "pinyin": "xiè",
+            "vi": "cảm ơn"
+          }
+        ]
+      },
+      {
+        "char": "需",
+        "pinyin": "xū",
+        "meaningVi": "cần (trong 需求)",
+        "radical": "雨",
+        "radicalNoteVi": "雨 (mưa) ở trên — như cây cần mưa, khách hàng cần sản phẩm.",
+        "lookalikes": [
+          {
+            "hanzi": "雨",
+            "pinyin": "yǔ",
+            "vi": "mưa"
+          },
+          {
+            "hanzi": "而",
+            "pinyin": "ér",
+            "vi": "mà, và"
+          }
+        ]
+      },
+      {
+        "char": "争",
+        "pinyin": "zhēng",
+        "meaningVi": "tranh (trong 竞争)",
+        "radical": "彐",
+        "radicalNoteVi": "Hai bên cùng nắm một thứ và tranh nhau.",
+        "lookalikes": [
+          {
+            "hanzi": "事",
+            "pinyin": "shì",
+            "vi": "việc, chuyện"
+          },
+          {
+            "hanzi": "静",
+            "pinyin": "jìng",
+            "vi": "yên tĩnh"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bc-t27-giao-tiep",
+    "stage": 4,
+    "topicId": 27,
+    "title": "Hợp tác lâu dài & đối tác chiến lược",
+    "type": "giao-tiep",
+    "xp": 45,
+    "coinReward": 58,
+    "storyContextVi": "Đoàn tới Tây Ninh, thành phố cao nguyên trong lành. Sau một năm làm việc cùng nhau, hai bên ngồi lại để nâng quan hệ lên tầm mới: trở thành đối tác chiến lược, hợp tác lâu dài và cùng thắng.",
+    "bridgeFromPrevVi": "Báo cáo khảo sát ở Lan Châu cho thấy thị trường mới nhiều cơ hội, đoàn tới Tây Ninh để bàn hợp tác lâu dài với đối tác.",
+    "bridgeToNextVi": "Hợp đồng dài hạn sắp được ký, đoàn bay tới Lhasa cho chặng cuối: tổng kết năm và tiệc tất niên.",
+    "recapWordIds": [],
+    "grammarSpotlight": {
+      "title": "Cam kết hợp tác: lâu dài và cùng thắng",
+      "formula": "___ 合作，双方 ___ | 做 ___ 伙伴",
+      "explainVi": "Khi nâng tầm quan hệ, người ta nói hợp tác lâu dài và hai bên cùng thắng. Thêm từ chiến lược và đối tác để gọi đúng tầm quan hệ mới, và động từ làm sâu sắc thêm để nói về bước tiếp theo.",
+      "vsVietnameseVi": "Tiếng Việt nói 'hợp tác lâu dài, đôi bên cùng có lợi' — tiếng Trung chốt gọn thành hai cụm bốn chữ rất trang trọng trong đàm phán.",
+      "commonMistakeVi": "Đừng gọi đối tác chiến lược là khách hàng nữa: đã là đối tác thì dùng từ đối tác, không dùng từ khách hàng.",
+      "examples": [
+        {
+          "hanzi": "长期合作，双方共赢。",
+          "pinyin": "cháng qī hé zuò, shuāng fāng gòng yíng.",
+          "vi": "Hợp tác lâu dài, hai bên cùng thắng.",
+          "audio": "audio/teacher-4ee104181ea6.mp3"
+        },
+        {
+          "hanzi": "明年我们还要加深合作。",
+          "pinyin": "míng nián wǒ men hái yào jiā shēn hé zuò.",
+          "vi": "Năm sau chúng ta còn phải tăng cường hợp tác.",
+          "audio": "audio/teacher-2a23378fc5f6.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Trong đàm phán ở Trung Quốc, khi hai bên nói tới hợp tác lâu dài và cùng thắng là đã coi nhau như người nhà làm ăn; bữa ăn sau buổi ký kết quan trọng không kém chính buổi ký.",
+    "newWords": [
+      "w-bc-t27-1",
+      "w-bc-t27-2",
+      "w-bc-t27-3",
+      "w-bc-t27-4",
+      "w-bc-t27-5"
+    ],
+    "patterns": [
+      {
+        "id": "p-bc-t27-1",
+        "frame": "我们想做___伙伴。",
+        "pinyin": "wǒ men xiǎng zuò ___ huǒ bàn.",
+        "meaningVi": "Chúng tôi muốn làm đối tác ___.",
+        "exampleHanzi": "我们想做战略伙伴。",
+        "examplePinyin": "wǒ men xiǎng zuò zhàn lüè huǒ bàn.",
+        "exampleVi": "Chúng tôi muốn làm đối tác chiến lược.",
+        "slots": {
+          "promptVi": "Điền từ 'chiến lược':",
+          "choices": [
+            {
+              "hanzi": "战略",
+              "pinyin": "zhàn lüè",
+              "vi": "chiến lược"
+            },
+            {
+              "hanzi": "长期",
+              "pinyin": "cháng qī",
+              "vi": "dài hạn"
+            },
+            {
+              "hanzi": "共赢",
+              "pinyin": "gòng yíng",
+              "vi": "cùng thắng"
+            }
+          ],
+          "answerHanzi": "战略"
+        },
+        "audio": "audio/teacher-266df48de7b1.mp3"
+      },
+      {
+        "id": "p-bc-t27-2",
+        "frame": "___合作，双方共赢。",
+        "pinyin": "___ hé zuò, shuāng fāng gòng yíng.",
+        "meaningVi": "Hợp tác ___, hai bên cùng thắng.",
+        "exampleHanzi": "长期合作，双方共赢。",
+        "examplePinyin": "cháng qī hé zuò, shuāng fāng gòng yíng.",
+        "exampleVi": "Hợp tác dài hạn, hai bên cùng thắng.",
+        "slots": {
+          "promptVi": "Điền từ 'lâu dài, dài hạn':",
+          "choices": [
+            {
+              "hanzi": "长期",
+              "pinyin": "cháng qī",
+              "vi": "dài hạn"
+            },
+            {
+              "hanzi": "战略",
+              "pinyin": "zhàn lüè",
+              "vi": "chiến lược"
+            },
+            {
+              "hanzi": "加深",
+              "pinyin": "jiā shēn",
+              "vi": "làm sâu sắc thêm"
+            }
+          ],
+          "answerHanzi": "长期"
+        },
+        "audio": "audio/teacher-4ee104181ea6.mp3"
+      },
+      {
+        "id": "p-bc-t27-3",
+        "frame": "明年我们还要___合作。",
+        "pinyin": "míng nián wǒ men hái yào ___ hé zuò.",
+        "meaningVi": "Năm sau chúng ta còn phải ___ hợp tác.",
+        "exampleHanzi": "明年我们还要加深合作。",
+        "examplePinyin": "míng nián wǒ men hái yào jiā shēn hé zuò.",
+        "exampleVi": "Năm sau chúng ta còn phải làm sâu sắc thêm hợp tác.",
+        "slots": {
+          "promptVi": "Điền cụm 'làm sâu sắc thêm':",
+          "choices": [
+            {
+              "hanzi": "加深",
+              "pinyin": "jiā shēn",
+              "vi": "làm sâu sắc thêm"
+            },
+            {
+              "hanzi": "共赢",
+              "pinyin": "gòng yíng",
+              "vi": "cùng thắng"
+            },
+            {
+              "hanzi": "伙伴",
+              "pinyin": "huǒ bàn",
+              "vi": "đối tác"
+            }
+          ],
+          "answerHanzi": "加深"
+        },
+        "audio": "audio/teacher-2a23378fc5f6.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "今天我们说长期合作，好吗？",
+        "pinyin": "jīn tiān wǒ men shuō cháng qī hé zuò, hǎo ma?",
+        "vi": "Hôm nay chúng ta bàn hợp tác lâu dài, được không?",
+        "mode": "npc",
+        "audio": "audio/formal-04c3d6adff22.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "好的。我们想做战略伙伴，长期合作。",
+        "pinyin": "hǎo de. wǒ men xiǎng zuò zhàn lüè huǒ bàn, cháng qī hé zuò.",
+        "vi": "Vâng ạ. Chúng tôi muốn làm đối tác chiến lược, hợp tác lâu dài.",
+        "mode": "choice",
+        "goalLabel": "Đáp lại lời mời hợp tác",
+        "choices": [
+          {
+            "hanzi": "好的。我们想做战略伙伴，长期合作。",
+            "pinyin": "hǎo de. wǒ men xiǎng zuò zhàn lüè huǒ bàn, cháng qī hé zuò.",
+            "vi": "Vâng ạ. Chúng tôi muốn làm đối tác chiến lược, hợp tác lâu dài.",
+            "correct": true
+          },
+          {
+            "hanzi": "我们只想买一个样品。",
+            "pinyin": "wǒ men zhǐ xiǎng mǎi yí gè yàng pǐn.",
+            "vi": "Chúng tôi chỉ muốn mua một mẫu hàng.",
+            "correct": false
+          },
+          {
+            "hanzi": "今天我们想去看电影。",
+            "pinyin": "jīn tiān wǒ men xiǎng qù kàn diàn yǐng.",
+            "vi": "Hôm nay chúng tôi muốn đi xem phim.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-1aa7b6db2d79.mp3"
+      },
+      {
+        "speaker": "Hà",
+        "voiceRole": "female",
+        "hanzi": "长期合作，双方都要满意。",
+        "pinyin": "cháng qī hé zuò, shuāng fāng dōu yào mǎn yì.",
+        "vi": "Hợp tác lâu dài thì hai bên đều phải hài lòng.",
+        "mode": "npc",
+        "audio": "audio/female-046c7d566817.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "长期合作双方共赢",
+        "pinyin": "cháng qī hé zuò, shuāng fāng gòng yíng.",
+        "vi": "Hợp tác lâu dài, hai bên cùng thắng",
+        "mode": "tiles",
+        "goalLabel": "Nói cam kết cùng thắng",
+        "tilePrompt": [
+          "长期合作",
+          "双方",
+          "共赢"
+        ],
+        "audio": "audio/male-7f9c3741a155.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "我们先签订长期合同，好吗？",
+        "pinyin": "wǒ men xiān qiān dìng cháng qī hé tong, hǎo ma?",
+        "vi": "Chúng ta ký kết hợp đồng dài hạn trước, được không?",
+        "mode": "npc",
+        "audio": "audio/formal-014bde1dfc11.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "好的。签订以后，合作就生效了。",
+        "pinyin": "hǎo de. qiān dìng yǐ hòu, hé zuò jiù shēng xiào le.",
+        "vi": "Vâng. Sau khi ký kết, hợp tác sẽ có hiệu lực.",
+        "mode": "shadow",
+        "goalLabel": "Xác nhận ký kết",
+        "audio": "audio/male-3457617fcb5f.mp3"
+      },
+      {
+        "speaker": "Hà",
+        "voiceRole": "female",
+        "hanzi": "明年我们还要加深合作，开新市场。",
+        "pinyin": "míng nián wǒ men hái yào jiā shēn hé zuò, kāi xīn shì chǎng.",
+        "vi": "Năm sau chúng ta còn phải tăng cường hợp tác, mở thị trường mới.",
+        "mode": "npc",
+        "audio": "audio/female-f8202ded7127.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "对，加深合作，双方共赢！",
+        "pinyin": "duì, jiā shēn hé zuò, shuāng fāng gòng yíng!",
+        "vi": "Đúng ạ, tăng cường hợp tác, hai bên cùng thắng!",
+        "mode": "choice",
+        "goalLabel": "Chốt cam kết",
+        "choices": [
+          {
+            "hanzi": "对，加深合作，双方共赢！",
+            "pinyin": "duì, jiā shēn hé zuò, shuāng fāng gòng yíng!",
+            "vi": "Đúng ạ, tăng cường hợp tác, hai bên cùng thắng!",
+            "correct": true
+          },
+          {
+            "hanzi": "明年我们不见面了。",
+            "pinyin": "míng nián wǒ men bú jiàn miàn le.",
+            "vi": "Năm sau chúng ta không gặp nhau nữa.",
+            "correct": false
+          },
+          {
+            "hanzi": "我累了，我先休息。",
+            "pinyin": "wǒ lèi le, wǒ xiān xiū xi.",
+            "vi": "Mình mệt rồi, mình nghỉ trước.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-78111f53b39d.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-bc-t27g-1",
+        "kind": "meaning-choice",
+        "promptVi": "「战略」 có nghĩa là gì?",
+        "hanziPrompt": "战略",
+        "pinyinPrompt": "zhàn lüè",
+        "options": [
+          {
+            "label": "Chiến lược",
+            "value": "Chiến lược"
+          },
+          {
+            "label": "Ngân sách",
+            "value": "Ngân sách"
+          },
+          {
+            "label": "Đối thủ",
+            "value": "Đối thủ"
+          },
+          {
+            "label": "Chỉ tiêu",
+            "value": "Chỉ tiêu"
+          }
+        ],
+        "answer": "Chiến lược"
+      },
+      {
+        "id": "ex-bc-t27g-2",
+        "kind": "meaning-choice",
+        "promptVi": "「长期合作，双方共赢」 nghĩa là gì?",
+        "hanziPrompt": "长期合作，双方共赢",
+        "pinyinPrompt": "cháng qī hé zuò, shuāng fāng gòng yíng",
+        "options": [
+          {
+            "label": "Hợp tác lâu dài, hai bên cùng thắng",
+            "value": "Hợp tác lâu dài, hai bên cùng thắng"
+          },
+          {
+            "label": "Hợp tác một ngày, một bên thắng",
+            "value": "Hợp tác một ngày, một bên thắng"
+          },
+          {
+            "label": "Cạnh tranh lâu dài, hai bên đều mệt",
+            "value": "Cạnh tranh lâu dài, hai bên đều mệt"
+          },
+          {
+            "label": "Khảo sát thị trường, hai bên cùng đi",
+            "value": "Khảo sát thị trường, hai bên cùng đi"
+          }
+        ],
+        "answer": "Hợp tác lâu dài, hai bên cùng thắng"
+      },
+      {
+        "id": "ex-bc-t27g-3",
+        "kind": "hanzi-choice",
+        "promptVi": "Nghe và chọn chữ Hán có nghĩa 'đối tác, bạn đồng hành'",
+        "hanziPrompt": "伙伴",
+        "audioText": "伙伴",
+        "options": [
+          {
+            "label": "伙伴",
+            "value": "伙伴"
+          },
+          {
+            "label": "战略",
+            "value": "战略"
+          },
+          {
+            "label": "长期",
+            "value": "长期"
+          },
+          {
+            "label": "共赢",
+            "value": "共赢"
+          }
+        ],
+        "answer": "伙伴",
+        "audio": "audio/teacher-c656d41ab8e3.mp3"
+      },
+      {
+        "id": "ex-bc-t27g-4",
+        "kind": "match-pairs",
+        "promptVi": "Ghép 4 cặp từ hợp tác:",
+        "pairs": [
+          {
+            "hanzi": "战略",
+            "pinyin": "zhàn lüè",
+            "vi": "Chiến lược"
+          },
+          {
+            "hanzi": "长期",
+            "pinyin": "cháng qī",
+            "vi": "Dài hạn"
+          },
+          {
+            "hanzi": "伙伴",
+            "pinyin": "huǒ bàn",
+            "vi": "Đối tác"
+          },
+          {
+            "hanzi": "共赢",
+            "pinyin": "gòng yíng",
+            "vi": "Cùng thắng"
+          }
+        ],
+        "answer": "matched"
+      },
+      {
+        "id": "ex-bc-t27g-5",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ 'cùng thắng': 「长期合作，双方___。」",
+        "hanziPrompt": "长期合作，双方___。",
+        "pinyinPrompt": "cháng qī hé zuò, shuāng fāng ___.",
+        "options": [
+          {
+            "label": "共赢",
+            "value": "共赢"
+          },
+          {
+            "label": "加深",
+            "value": "加深"
+          },
+          {
+            "label": "战略",
+            "value": "战略"
+          },
+          {
+            "label": "季度",
+            "value": "季度"
+          }
+        ],
+        "answer": "共赢"
+      },
+      {
+        "id": "ex-bc-t27g-6",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép câu: 'Năm sau chúng ta còn phải tăng cường hợp tác.'",
+        "tiles": [
+          "加深合作",
+          "明年我们还要"
+        ],
+        "answer": "明年我们还要加深合作",
+        "pinyinPrompt": "míng nián wǒ men hái yào jiā shēn hé zuò"
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "我们合作一年了，你想说什么？",
+        "npcPinyin": "wǒ men hé zuò yì nián le, nǐ xiǎng shuō shén me?",
+        "npcVi": "Chúng ta hợp tác một năm rồi, bạn muốn nói gì?",
+        "promptVi": "Đề xuất nâng tầm quan hệ:",
+        "options": [
+          {
+            "hanzi": "我们想做战略伙伴，长期合作。",
+            "pinyin": "wǒ men xiǎng zuò zhàn lüè huǒ bàn, cháng qī hé zuò.",
+            "vi": "Chúng tôi muốn làm đối tác chiến lược, hợp tác lâu dài.",
+            "correct": true
+          },
+          {
+            "hanzi": "我想买一件衣服。",
+            "pinyin": "wǒ xiǎng mǎi yí jiàn yī fu.",
+            "vi": "Mình muốn mua một bộ quần áo.",
+            "correct": false
+          },
+          {
+            "hanzi": "今年的年会很热闹。",
+            "pinyin": "jīn nián de nián huì hěn rè nao.",
+            "vi": "Tiệc tất niên năm nay rất náo nhiệt.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我们想做战略伙伴，长期合作。",
+        "npcAudio": "audio/female-37b6087428f4.mp3",
+        "replyAudio": "audio/male-1858779e5c0f.mp3"
+      },
+      {
+        "npcHanzi": "明年的合作呢？",
+        "npcPinyin": "míng nián de hé zuò ne?",
+        "npcVi": "Hợp tác năm sau thì sao?",
+        "promptVi": "Nói bước đi của năm sau:",
+        "options": [
+          {
+            "hanzi": "明年我们加深合作，开新市场。",
+            "pinyin": "míng nián wǒ men jiā shēn hé zuò, kāi xīn shì chǎng.",
+            "vi": "Năm sau chúng ta tăng cường hợp tác, mở thị trường mới.",
+            "correct": true
+          },
+          {
+            "hanzi": "明年我不工作了。",
+            "pinyin": "míng nián wǒ bù gōng zuò le.",
+            "vi": "Năm sau mình không làm việc nữa.",
+            "correct": false
+          },
+          {
+            "hanzi": "明年的预算很高。",
+            "pinyin": "míng nián de yù suàn hěn gāo.",
+            "vi": "Ngân sách năm sau rất cao.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "明年我们加深合作，开新市场。",
+        "npcAudio": "audio/female-c354ba918e7c.mp3",
+        "replyAudio": "audio/male-56be9dc4f3c4.mp3"
+      },
+      {
+        "npcHanzi": "双方都要什么？",
+        "npcPinyin": "shuāng fāng dōu yào shén me?",
+        "npcVi": "Hai bên đều cần điều gì?",
+        "promptVi": "Chốt nguyên tắc cùng thắng:",
+        "options": [
+          {
+            "hanzi": "双方都要满意，长期共赢。",
+            "pinyin": "shuāng fāng dōu yào mǎn yì, cháng qī gòng yíng.",
+            "vi": "Hai bên đều phải hài lòng, cùng thắng lâu dài.",
+            "correct": true
+          },
+          {
+            "hanzi": "双方都要开会。",
+            "pinyin": "shuāng fāng dōu yào kāi huì.",
+            "vi": "Hai bên đều muốn họp.",
+            "correct": false
+          },
+          {
+            "hanzi": "双方都要回家。",
+            "pinyin": "shuāng fāng dōu yào huí jiā.",
+            "vi": "Hai bên đều muốn về nhà.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "双方都要满意，长期共赢。",
+        "npcAudio": "audio/female-d03e09e36818.mp3",
+        "replyAudio": "audio/male-d2cc4a278cf5.mp3"
+      }
+    ]
+  },
+  {
+    "id": "bc-t27-doc",
+    "stage": 4,
+    "topicId": 27,
+    "title": "Đọc: Đối tác chiến lược ở Tây Ninh",
+    "type": "doc",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [],
+    "readingId": "r-bc-t27"
+  },
+  {
+    "id": "bc-t27-nghe",
+    "stage": 4,
+    "topicId": 27,
+    "title": "Nghe: Hợp tác lâu dài & đối tác chiến lược",
+    "type": "nghe",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-bc-t27-1",
+      "w-bc-t27-2",
+      "w-bc-t27-3",
+      "w-bc-t27-4",
+      "w-bc-t27-5"
+    ],
+    "listeningTracks": [
+      {
+        "id": "lt-bc-t27-1",
+        "speaker": "经理",
+        "hanzi": "我们想做战略伙伴，长期合作。",
+        "pinyin": "wǒ men xiǎng zuò zhàn lüè huǒ bàn, cháng qī hé zuò.",
+        "vi": "Chúng tôi muốn làm đối tác chiến lược, hợp tác lâu dài.",
+        "voiceRole": "formal",
+        "audio": "audio/formal-049f7a1fde0c.mp3",
+        "audioSlow": "audio/slow-3e8286295bf0.mp3"
+      },
+      {
+        "id": "lt-bc-t27-2",
+        "speaker": "Yubao",
+        "hanzi": "长期合作，双方共赢。",
+        "pinyin": "cháng qī hé zuò, shuāng fāng gòng yíng.",
+        "vi": "Hợp tác lâu dài, hai bên cùng thắng.",
+        "voiceRole": "male",
+        "audio": "audio/male-b734eb1a13f8.mp3",
+        "audioSlow": "audio/slow-b00234f39579.mp3"
+      },
+      {
+        "id": "lt-bc-t27-3",
+        "speaker": "Hà",
+        "hanzi": "我们先签订长期合同，合作就生效了。",
+        "pinyin": "wǒ men xiān qiān dìng cháng qī hé tong, hé zuò jiù shēng xiào le.",
+        "vi": "Chúng ta ký kết hợp đồng dài hạn trước, hợp tác sẽ có hiệu lực.",
+        "voiceRole": "female",
+        "audio": "audio/female-78a62883bf83.mp3",
+        "audioSlow": "audio/slow-f9922d67ddad.mp3"
+      },
+      {
+        "id": "lt-bc-t27-4",
+        "speaker": "经理",
+        "hanzi": "明年我们还要加深合作。",
+        "pinyin": "míng nián wǒ men hái yào jiā shēn hé zuò.",
+        "vi": "Năm sau chúng ta còn phải tăng cường hợp tác.",
+        "voiceRole": "formal",
+        "audio": "audio/formal-272341799450.mp3",
+        "audioSlow": "audio/slow-45819d31d50b.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-bc-t27n-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe từ sau và chọn nghĩa đúng:",
+        "audioText": "战略",
+        "explainVi": "战略 (zhàn lüè) = chiến lược.",
+        "options": [
+          {
+            "label": "Chiến lược",
+            "value": "Chiến lược"
+          },
+          {
+            "label": "Ngân sách",
+            "value": "Ngân sách"
+          },
+          {
+            "label": "Cạnh tranh",
+            "value": "Cạnh tranh"
+          },
+          {
+            "label": "Khảo sát",
+            "value": "Khảo sát"
+          }
+        ],
+        "answer": "Chiến lược",
+        "audio": "audio/teacher-9eb54278f84d.mp3",
+        "audioSlow": "audio/slow-1c67a197d689.mp3"
+      },
+      {
+        "id": "ex-bc-t27n-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe và chọn đúng chữ Hán:",
+        "audioText": "伙伴",
+        "explainVi": "伙伴 (huǒ bàn) = đối tác, bạn đồng hành.",
+        "options": [
+          {
+            "label": "长期",
+            "value": "长期"
+          },
+          {
+            "label": "伙伴",
+            "value": "伙伴"
+          },
+          {
+            "label": "共赢",
+            "value": "共赢"
+          },
+          {
+            "label": "加深",
+            "value": "加深"
+          }
+        ],
+        "answer": "伙伴",
+        "audio": "audio/teacher-c656d41ab8e3.mp3",
+        "audioSlow": "audio/slow-3ae409e87d15.mp3"
+      },
+      {
+        "id": "ex-bc-t27n-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu và chạm thẻ theo đúng thứ tự:",
+        "audioText": "长期合作双方共赢",
+        "explainVi": "Câu đúng: 长期合作，双方共赢。",
+        "tiles": [
+          "双方",
+          "长期合作",
+          "共赢"
+        ],
+        "answer": "长期合作双方共赢",
+        "audio": "audio/teacher-4339e0f720a7.mp3",
+        "audioSlow": "audio/slow-94e84c94ce6c.mp3"
+      },
+      {
+        "id": "ex-bc-t27n-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu: 「明年我们还要___合作。」",
+        "audioText": "明年我们还要加深合作。",
+        "explainVi": "Câu đầy đủ: 明年我们还要加深合作。 (Năm sau chúng ta còn phải tăng cường hợp tác.)",
+        "options": [
+          {
+            "label": "加深",
+            "value": "加深"
+          },
+          {
+            "label": "共赢",
+            "value": "共赢"
+          },
+          {
+            "label": "伙伴",
+            "value": "伙伴"
+          },
+          {
+            "label": "季度",
+            "value": "季度"
+          }
+        ],
+        "answer": "加深",
+        "audio": "audio/teacher-2a23378fc5f6.mp3",
+        "audioSlow": "audio/slow-45819d31d50b.mp3"
+      },
+      {
+        "id": "ex-bc-t27n-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại và chọn ý đúng:",
+        "audioText": "我们先签订长期合同，合作就生效了。",
+        "explainVi": "Câu nghe nói ký hợp đồng dài hạn trước để hợp tác có hiệu lực.",
+        "options": [
+          {
+            "label": "Chúng ta ký kết hợp đồng dài hạn trước, hợp tác sẽ có hiệu lực",
+            "value": "Chúng ta ký kết hợp đồng dài hạn trước, hợp tác sẽ có hiệu lực"
+          },
+          {
+            "label": "Chúng ta hủy hợp đồng dài hạn",
+            "value": "Chúng ta hủy hợp đồng dài hạn"
+          },
+          {
+            "label": "Hợp đồng chỉ có hiệu lực một ngày",
+            "value": "Hợp đồng chỉ có hiệu lực một ngày"
+          },
+          {
+            "label": "Hai bên chưa muốn hợp tác",
+            "value": "Hai bên chưa muốn hợp tác"
+          }
+        ],
+        "answer": "Chúng ta ký kết hợp đồng dài hạn trước, hợp tác sẽ có hiệu lực",
+        "audio": "audio/teacher-49aa66b4cc15.mp3",
+        "audioSlow": "audio/slow-f9922d67ddad.mp3"
+      },
+      {
+        "id": "ex-bc-t27n-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả: gõ pinyin không dấu theo âm thanh:",
+        "audioText": "长期，伙伴",
+        "explainVi": "长期，伙伴 (cháng qī, huǒ bàn)",
+        "tiles": [
+          "长期",
+          "伙伴"
+        ],
+        "answer": "changqihuoban",
+        "audio": "audio/teacher-05f645dfc61e.mp3",
+        "audioSlow": "audio/slow-41064fe40884.mp3"
+      }
+    ]
+  },
+  {
+    "id": "bc-t27-viet",
+    "stage": 4,
+    "topicId": 27,
+    "title": "Viết: Hợp tác lâu dài & đối tác chiến lược",
+    "type": "viet",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-bc-t27-1",
+      "w-bc-t27-2",
+      "w-bc-t27-3",
+      "w-bc-t27-4",
+      "w-bc-t27-5"
+    ],
+    "writingChars": [
+      {
+        "char": "战",
+        "pinyin": "zhàn",
+        "meaningVi": "chiến (trong 战略)",
+        "radical": "戈",
+        "radicalNoteVi": "戈 (vũ khí dài) — kế hoạch lớn như một trận chiến làm ăn.",
+        "lookalikes": [
+          {
+            "hanzi": "成",
+            "pinyin": "chéng",
+            "vi": "thành, xong"
+          },
+          {
+            "hanzi": "找",
+            "pinyin": "zhǎo",
+            "vi": "tìm"
+          }
+        ]
+      },
+      {
+        "char": "略",
+        "pinyin": "lüè",
+        "meaningVi": "lược (trong 战略)",
+        "radical": "田",
+        "radicalNoteVi": "田 (ruộng) + 各 — vạch ra kế lớn cho cả vùng.",
+        "lookalikes": [
+          {
+            "hanzi": "路",
+            "pinyin": "lù",
+            "vi": "đường"
+          },
+          {
+            "hanzi": "备",
+            "pinyin": "bèi",
+            "vi": "chuẩn bị"
+          }
+        ]
+      },
+      {
+        "char": "赢",
+        "pinyin": "yíng",
+        "meaningVi": "thắng (trong 共赢)",
+        "radical": "贝",
+        "radicalNoteVi": "贝 (vỏ sò, tiền) ở dưới — thắng là cùng nhau có lợi.",
+        "lookalikes": [
+          {
+            "hanzi": "贝",
+            "pinyin": "bèi",
+            "vi": "vỏ sò, tiền"
+          },
+          {
+            "hanzi": "输",
+            "pinyin": "shū",
+            "vi": "thua"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bc-t28-giao-tiep",
+    "stage": 4,
+    "topicId": 28,
+    "title": "Tổng kết năm & tiệc tất niên",
+    "type": "giao-tiep",
+    "xp": 45,
+    "coinReward": 58,
+    "storyContextVi": "Chặng cuối của hành trình: đoàn tới Lhasa, thành phố cao nhất trong cả chuyến đi. Tại đây hai bên ký kết đối tác chiến lược, tổng kết một năm làm việc và cùng dự tiệc tất niên ấm áp trước khi chia tay.",
+    "bridgeFromPrevVi": "Ở Tây Ninh hai bên đã thống nhất làm đối tác chiến lược, đoàn tới Lhasa để ký kết và tổng kết năm.",
+    "bridgeToNextVi": "Hành trình thương mại khép lại ở Lhasa. Yubao mang về nhà không chỉ hợp đồng dài hạn mà còn một đối tác chiến lược và rất nhiều kỷ niệm đẹp.",
+    "recapWordIds": [],
+    "grammarSpotlight": {
+      "title": "Tổng kết trang trọng và hướng tới năm mới",
+      "formula": "今年的 ___ 很好 | ___, 展望明年",
+      "explainVi": "Tổng kết năm mở đầu bằng thành tích của năm, kể những việc vui ở tiệc tất niên như trao giải và bốc thăm, rồi chốt bằng mẫu hướng tới năm sau để nói mục tiêu mới.",
+      "vsVietnameseVi": "Tiếng Việt tổng kết hay nói 'nhìn lại năm qua, hướng tới năm mới' — tiếng Trung chốt bằng cụm hướng tới năm sau rất trang trọng.",
+      "commonMistakeVi": "Đừng quên thứ tự ở tiệc tất niên: trao giải cho người có thành tích trước, bốc thăm may mắn sau.",
+      "examples": [
+        {
+          "hanzi": "今年的业绩很好，订单和销量都增长了。",
+          "pinyin": "jīn nián de yè jì hěn hǎo, dìng dān hé xiāo liàng dōu zēng zhǎng le.",
+          "vi": "Thành tích năm nay rất tốt, đơn hàng và doanh số đều tăng trưởng.",
+          "audio": "audio/teacher-cfb219f25157.mp3"
+        },
+        {
+          "hanzi": "我们一起干杯，展望明年！",
+          "pinyin": "wǒ men yì qǐ gān bēi, zhǎn wàng míng nián!",
+          "vi": "Chúng ta cùng nâng ly, hướng tới năm sau!",
+          "audio": "audio/teacher-7075019e14d2.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Tiệc tất niên của công ty Trung Quốc thường có trao giải cho nhân viên giỏi và bốc thăm trúng thưởng; ai cũng chờ phần bốc thăm vì giải thưởng là lộc đầu năm.",
+    "newWords": [
+      "w-bc-t28-1",
+      "w-bc-t28-2",
+      "w-bc-t28-3",
+      "w-bc-t28-4",
+      "w-bc-t28-5"
+    ],
+    "patterns": [
+      {
+        "id": "p-bc-t28-1",
+        "frame": "今年的___很好。",
+        "pinyin": "jīn nián de ___ hěn hǎo.",
+        "meaningVi": "___ năm nay rất tốt.",
+        "exampleHanzi": "今年的业绩很好。",
+        "examplePinyin": "jīn nián de yè jì hěn hǎo.",
+        "exampleVi": "thành tích kinh doanh năm nay rất tốt.",
+        "slots": {
+          "promptVi": "Điền từ 'thành tích kinh doanh':",
+          "choices": [
+            {
+              "hanzi": "业绩",
+              "pinyin": "yè jì",
+              "vi": "thành tích kinh doanh"
+            },
+            {
+              "hanzi": "年会",
+              "pinyin": "nián huì",
+              "vi": "tiệc tất niên"
+            },
+            {
+              "hanzi": "抽奖",
+              "pinyin": "chōu jiǎng",
+              "vi": "bốc thăm"
+            }
+          ],
+          "answerHanzi": "业绩"
+        },
+        "audio": "audio/teacher-05494944696a.mp3"
+      },
+      {
+        "id": "p-bc-t28-2",
+        "frame": "年会上先___，再抽奖。",
+        "pinyin": "nián huì shang xiān ___, zài chōu jiǎng.",
+        "meaningVi": "Ở tiệc tất niên, ___ trước, rồi bốc thăm.",
+        "exampleHanzi": "年会上先颁奖，再抽奖。",
+        "examplePinyin": "nián huì shang xiān bān jiǎng, zài chōu jiǎng.",
+        "exampleVi": "Ở tiệc tất niên, trao giải trước, rồi bốc thăm.",
+        "slots": {
+          "promptVi": "Điền cụm 'trao giải':",
+          "choices": [
+            {
+              "hanzi": "颁奖",
+              "pinyin": "bān jiǎng",
+              "vi": "trao giải"
+            },
+            {
+              "hanzi": "展望",
+              "pinyin": "zhǎn wàng",
+              "vi": "hướng tới"
+            },
+            {
+              "hanzi": "业绩",
+              "pinyin": "yè jì",
+              "vi": "thành tích"
+            }
+          ],
+          "answerHanzi": "颁奖"
+        },
+        "audio": "audio/teacher-6046574ef987.mp3"
+      },
+      {
+        "id": "p-bc-t28-3",
+        "frame": "我们一起干杯，___明年！",
+        "pinyin": "wǒ men yì qǐ gān bēi, ___ míng nián!",
+        "meaningVi": "Chúng ta cùng nâng ly, ___ năm sau!",
+        "exampleHanzi": "我们一起干杯，展望明年！",
+        "examplePinyin": "wǒ men yì qǐ gān bēi, zhǎn wàng míng nián!",
+        "exampleVi": "Chúng ta cùng nâng ly, hướng tới năm sau!",
+        "slots": {
+          "promptVi": "Điền từ 'hướng tới':",
+          "choices": [
+            {
+              "hanzi": "展望",
+              "pinyin": "zhǎn wàng",
+              "vi": "hướng tới"
+            },
+            {
+              "hanzi": "颁奖",
+              "pinyin": "bān jiǎng",
+              "vi": "trao giải"
+            },
+            {
+              "hanzi": "抽奖",
+              "pinyin": "chōu jiǎng",
+              "vi": "bốc thăm"
+            }
+          ],
+          "answerHanzi": "展望"
+        },
+        "audio": "audio/teacher-7075019e14d2.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Hà",
+        "voiceRole": "female",
+        "hanzi": "今年的业绩怎么样？",
+        "pinyin": "jīn nián de yè jì zěn me yàng?",
+        "vi": "Thành tích năm nay thế nào?",
+        "mode": "npc",
+        "audio": "audio/female-082f3fdf3269.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "今年的业绩很好，订单和销量都增长了。",
+        "pinyin": "jīn nián de yè jì hěn hǎo, dìng dān hé xiāo liàng dōu zēng zhǎng le.",
+        "vi": "Thành tích năm nay rất tốt, đơn hàng và doanh số đều tăng trưởng.",
+        "mode": "choice",
+        "goalLabel": "Báo cáo thành tích năm",
+        "choices": [
+          {
+            "hanzi": "今年的业绩很好，订单和销量都增长了。",
+            "pinyin": "jīn nián de yè jì hěn hǎo, dìng dān hé xiāo liàng dōu zēng zhǎng le.",
+            "vi": "Thành tích năm nay rất tốt, đơn hàng và doanh số đều tăng trưởng.",
+            "correct": true
+          },
+          {
+            "hanzi": "今年的业绩不太好。",
+            "pinyin": "jīn nián de yè jì bú tài hǎo.",
+            "vi": "Thành tích năm nay không tốt lắm.",
+            "correct": false
+          },
+          {
+            "hanzi": "我今年很忙。",
+            "pinyin": "wǒ jīn nián hěn máng.",
+            "vi": "Năm nay mình rất bận.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-3f5dd519e2c8.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "年会几点开始？",
+        "pinyin": "nián huì jǐ diǎn kāi shǐ?",
+        "vi": "Tiệc tất niên bắt đầu lúc mấy giờ?",
+        "mode": "npc",
+        "audio": "audio/formal-b95d0cc493b2.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "年会晚上七点开始先颁奖再抽奖",
+        "pinyin": "nián huì wǎn shang qī diǎn kāi shǐ, xiān bān jiǎng, zài chōu jiǎng.",
+        "vi": "Tiệc tất niên bắt đầu lúc bảy giờ tối, trao giải trước, rồi bốc thăm",
+        "mode": "tiles",
+        "goalLabel": "Nói chương trình tiệc",
+        "tilePrompt": [
+          "年会晚上七点开始",
+          "先颁奖",
+          "再抽奖"
+        ],
+        "audio": "audio/male-6af168e2f296.mp3"
+      },
+      {
+        "speaker": "Hà",
+        "voiceRole": "female",
+        "hanzi": "大家今年都很努力，谢谢大家！",
+        "pinyin": "dà jiā jīn nián dōu hěn nǔ lì, xiè xie dà jiā!",
+        "vi": "Năm nay mọi người đều rất nỗ lực, cảm ơn mọi người!",
+        "mode": "npc",
+        "audio": "audio/female-7a4e63baa8da.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我们一起干杯，展望明年！",
+        "pinyin": "wǒ men yì qǐ gān bēi, zhǎn wàng míng nián!",
+        "vi": "Chúng ta cùng nâng ly, hướng tới năm sau!",
+        "mode": "shadow",
+        "goalLabel": "Nâng ly chúc năm mới",
+        "audio": "audio/male-a61cb3ee6bbe.mp3"
+      },
+      {
+        "speaker": "经理",
+        "voiceRole": "formal",
+        "hanzi": "明年的目标是什么？",
+        "pinyin": "míng nián de mù biāo shì shén me?",
+        "vi": "Mục tiêu năm sau là gì?",
+        "mode": "npc",
+        "audio": "audio/formal-756ddeab17ca.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "明年加深合作，开新市场，业绩更好！",
+        "pinyin": "míng nián jiā shēn hé zuò, kāi xīn shì chǎng, yè jì gèng hǎo!",
+        "vi": "Năm sau tăng cường hợp tác, mở thị trường mới, thành tích tốt hơn nữa!",
+        "mode": "choice",
+        "goalLabel": "Nói mục tiêu năm mới",
+        "choices": [
+          {
+            "hanzi": "明年加深合作，开新市场，业绩更好！",
+            "pinyin": "míng nián jiā shēn hé zuò, kāi xīn shì chǎng, yè jì gèng hǎo!",
+            "vi": "Năm sau tăng cường hợp tác, mở thị trường mới, thành tích tốt hơn nữa!",
+            "correct": true
+          },
+          {
+            "hanzi": "明年我们休息一年。",
+            "pinyin": "míng nián wǒ men xiū xi yì nián.",
+            "vi": "Năm sau chúng ta nghỉ một năm.",
+            "correct": false
+          },
+          {
+            "hanzi": "我不知道明年。",
+            "pinyin": "wǒ bù zhī dào míng nián.",
+            "vi": "Mình không biết năm sau.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-1a378d466fe0.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-bc-t28g-1",
+        "kind": "meaning-choice",
+        "promptVi": "「业绩」 có nghĩa là gì?",
+        "hanziPrompt": "业绩",
+        "pinyinPrompt": "yè jì",
+        "options": [
+          {
+            "label": "Thành tích kinh doanh",
+            "value": "Thành tích kinh doanh"
+          },
+          {
+            "label": "Tiệc tất niên",
+            "value": "Tiệc tất niên"
+          },
+          {
+            "label": "Bốc thăm trúng thưởng",
+            "value": "Bốc thăm trúng thưởng"
+          },
+          {
+            "label": "Chiến lược",
+            "value": "Chiến lược"
+          }
+        ],
+        "answer": "Thành tích kinh doanh"
+      },
+      {
+        "id": "ex-bc-t28g-2",
+        "kind": "meaning-choice",
+        "promptVi": "「我们一起干杯，展望明年」 nghĩa là gì?",
+        "hanziPrompt": "我们一起干杯，展望明年",
+        "pinyinPrompt": "wǒ men yì qǐ gān bēi, zhǎn wàng míng nián",
+        "options": [
+          {
+            "label": "Chúng ta cùng nâng ly, hướng tới năm sau",
+            "value": "Chúng ta cùng nâng ly, hướng tới năm sau"
+          },
+          {
+            "label": "Chúng ta cùng bốc thăm, chúc mừng năm sau",
+            "value": "Chúng ta cùng bốc thăm, chúc mừng năm sau"
+          },
+          {
+            "label": "Chúng ta cùng trao giải ở tiệc tất niên",
+            "value": "Chúng ta cùng trao giải ở tiệc tất niên"
+          },
+          {
+            "label": "Chúng ta cùng ký hợp đồng năm sau",
+            "value": "Chúng ta cùng ký hợp đồng năm sau"
+          }
+        ],
+        "answer": "Chúng ta cùng nâng ly, hướng tới năm sau"
+      },
+      {
+        "id": "ex-bc-t28g-3",
+        "kind": "hanzi-choice",
+        "promptVi": "Nghe và chọn chữ Hán có nghĩa 'tiệc tất niên'",
+        "hanziPrompt": "年会",
+        "audioText": "年会",
+        "options": [
+          {
+            "label": "年会",
+            "value": "年会"
+          },
+          {
+            "label": "业绩",
+            "value": "业绩"
+          },
+          {
+            "label": "颁奖",
+            "value": "颁奖"
+          },
+          {
+            "label": "展望",
+            "value": "展望"
+          }
+        ],
+        "answer": "年会",
+        "audio": "audio/teacher-edf88cc1f7ef.mp3"
+      },
+      {
+        "id": "ex-bc-t28g-4",
+        "kind": "match-pairs",
+        "promptVi": "Ghép 4 cặp từ tổng kết năm:",
+        "pairs": [
+          {
+            "hanzi": "业绩",
+            "pinyin": "yè jì",
+            "vi": "Thành tích kinh doanh"
+          },
+          {
+            "hanzi": "年会",
+            "pinyin": "nián huì",
+            "vi": "Tiệc tất niên"
+          },
+          {
+            "hanzi": "颁奖",
+            "pinyin": "bān jiǎng",
+            "vi": "Trao giải"
+          },
+          {
+            "hanzi": "抽奖",
+            "pinyin": "chōu jiǎng",
+            "vi": "Bốc thăm trúng thưởng"
+          }
+        ],
+        "answer": "matched"
+      },
+      {
+        "id": "ex-bc-t28g-5",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ 'bốc thăm trúng thưởng': 「年会上先颁奖，再___。」",
+        "hanziPrompt": "年会上先颁奖，再___。",
+        "pinyinPrompt": "nián huì shang xiān bān jiǎng, zài ___.",
+        "options": [
+          {
+            "label": "抽奖",
+            "value": "抽奖"
+          },
+          {
+            "label": "业绩",
+            "value": "业绩"
+          },
+          {
+            "label": "展望",
+            "value": "展望"
+          },
+          {
+            "label": "季度",
+            "value": "季度"
+          }
+        ],
+        "answer": "抽奖"
+      },
+      {
+        "id": "ex-bc-t28g-6",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép câu: 'Thành tích năm nay rất tốt.'",
+        "tiles": [
+          "很好",
+          "今年的业绩"
+        ],
+        "answer": "今年的业绩很好",
+        "pinyinPrompt": "jīn nián de yè jì hěn hǎo"
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "今年的业绩怎么样？",
+        "npcPinyin": "jīn nián de yè jì zěn me yàng?",
+        "npcVi": "Thành tích năm nay thế nào?",
+        "promptVi": "Báo cáo thành tích năm:",
+        "options": [
+          {
+            "hanzi": "今年的业绩很好，利润也增长了。",
+            "pinyin": "jīn nián de yè jì hěn hǎo, lì rùn yě zēng zhǎng le.",
+            "vi": "Thành tích năm nay rất tốt, lợi nhuận cũng tăng trưởng.",
+            "correct": true
+          },
+          {
+            "hanzi": "今年我去了很多城市。",
+            "pinyin": "jīn nián wǒ qù le hěn duō chéng shì.",
+            "vi": "Năm nay mình đi nhiều thành phố.",
+            "correct": false
+          },
+          {
+            "hanzi": "年会很热闹。",
+            "pinyin": "nián huì hěn rè nao.",
+            "vi": "Tiệc tất niên rất náo nhiệt.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "今年的业绩很好，利润也增长了。",
+        "npcAudio": "audio/female-082f3fdf3269.mp3",
+        "replyAudio": "audio/male-25ae2a3c9c43.mp3"
+      },
+      {
+        "npcHanzi": "年会上有什么？",
+        "npcPinyin": "nián huì shang yǒu shén me?",
+        "npcVi": "Ở tiệc tất niên có gì?",
+        "promptVi": "Kể chương trình của tiệc:",
+        "options": [
+          {
+            "hanzi": "年会上先颁奖，再抽奖，大家一起干杯。",
+            "pinyin": "nián huì shang xiān bān jiǎng, zài chōu jiǎng, dà jiā yì qǐ gān bēi.",
+            "vi": "Ở tiệc tất niên, trao giải trước, rồi bốc thăm, mọi người cùng nâng ly.",
+            "correct": true
+          },
+          {
+            "hanzi": "年会上我们谈判合同。",
+            "pinyin": "nián huì shang wǒ men tán pàn hé tong.",
+            "vi": "Ở tiệc tất niên chúng ta đàm phán hợp đồng.",
+            "correct": false
+          },
+          {
+            "hanzi": "年会上大家上班。",
+            "pinyin": "nián huì shang dà jiā shàng bān.",
+            "vi": "Ở tiệc tất niên mọi người đi làm.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "年会上先颁奖，再抽奖，大家一起干杯。",
+        "npcAudio": "audio/female-5616dc4f55ad.mp3",
+        "replyAudio": "audio/male-b9853b875a55.mp3"
+      },
+      {
+        "npcHanzi": "明年你想说什么？",
+        "npcPinyin": "míng nián nǐ xiǎng shuō shén me?",
+        "npcVi": "Năm sau bạn muốn nói gì?",
+        "promptVi": "Chốt lời chúc hướng tới năm mới:",
+        "options": [
+          {
+            "hanzi": "展望明年，我们一起努力，业绩更好！",
+            "pinyin": "zhǎn wàng míng nián, wǒ men yì qǐ nǔ lì, yè jì gèng hǎo!",
+            "vi": "Hướng tới năm sau, chúng ta cùng nỗ lực, thành tích tốt hơn nữa!",
+            "correct": true
+          },
+          {
+            "hanzi": "明年见！",
+            "pinyin": "míng nián jiàn!",
+            "vi": "Năm sau gặp lại!",
+            "correct": false
+          },
+          {
+            "hanzi": "我今年很开心。",
+            "pinyin": "wǒ jīn nián hěn kāi xīn.",
+            "vi": "Năm nay mình rất vui.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "展望明年，我们一起努力，业绩更好！",
+        "npcAudio": "audio/female-331a97428e79.mp3",
+        "replyAudio": "audio/male-b54a55190469.mp3"
+      }
+    ]
+  },
+  {
+    "id": "bc-t28-doc",
+    "stage": 4,
+    "topicId": 28,
+    "title": "Đọc: Tiệc tất niên ở Lhasa",
+    "type": "doc",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [],
+    "readingId": "r-bc-t28"
+  },
+  {
+    "id": "bc-t28-nghe",
+    "stage": 4,
+    "topicId": 28,
+    "title": "Nghe: Tổng kết năm & tiệc tất niên",
+    "type": "nghe",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-bc-t28-1",
+      "w-bc-t28-2",
+      "w-bc-t28-3",
+      "w-bc-t28-4",
+      "w-bc-t28-5"
+    ],
+    "listeningTracks": [
+      {
+        "id": "lt-bc-t28-1",
+        "speaker": "Hà",
+        "hanzi": "今年的业绩很好，订单和销量都增长了。",
+        "pinyin": "jīn nián de yè jì hěn hǎo, dìng dān hé xiāo liàng dōu zēng zhǎng le.",
+        "vi": "Thành tích năm nay rất tốt, đơn hàng và doanh số đều tăng trưởng.",
+        "voiceRole": "female",
+        "audio": "audio/female-56655d0fe4ee.mp3",
+        "audioSlow": "audio/slow-5abb691752d9.mp3"
+      },
+      {
+        "id": "lt-bc-t28-2",
+        "speaker": "经理",
+        "hanzi": "年会晚上七点开始，先颁奖，再抽奖。",
+        "pinyin": "nián huì wǎn shang qī diǎn kāi shǐ, xiān bān jiǎng, zài chōu jiǎng.",
+        "vi": "Tiệc tất niên bắt đầu lúc bảy giờ tối, trao giải trước, rồi bốc thăm.",
+        "voiceRole": "formal",
+        "audio": "audio/formal-1a76854d907d.mp3",
+        "audioSlow": "audio/slow-a4f4fe5c72a7.mp3"
+      },
+      {
+        "id": "lt-bc-t28-3",
+        "speaker": "Yubao",
+        "hanzi": "大家今年都很努力，谢谢大家！",
+        "pinyin": "dà jiā jīn nián dōu hěn nǔ lì, xiè xie dà jiā!",
+        "vi": "Năm nay mọi người đều rất nỗ lực, cảm ơn mọi người!",
+        "voiceRole": "male",
+        "audio": "audio/male-9b2ac8e77752.mp3",
+        "audioSlow": "audio/slow-a897630eb6b1.mp3"
+      },
+      {
+        "id": "lt-bc-t28-4",
+        "speaker": "Hà",
+        "hanzi": "我们一起干杯，展望明年！",
+        "pinyin": "wǒ men yì qǐ gān bēi, zhǎn wàng míng nián!",
+        "vi": "Chúng ta cùng nâng ly, hướng tới năm sau!",
+        "voiceRole": "female",
+        "audio": "audio/female-e064fd0543d7.mp3",
+        "audioSlow": "audio/slow-691ae63dda56.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-bc-t28n-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe từ sau và chọn nghĩa đúng:",
+        "audioText": "业绩",
+        "explainVi": "业绩 (yè jì) = thành tích kinh doanh.",
+        "options": [
+          {
+            "label": "Thành tích kinh doanh",
+            "value": "Thành tích kinh doanh"
+          },
+          {
+            "label": "Tiệc tất niên",
+            "value": "Tiệc tất niên"
+          },
+          {
+            "label": "Bốc thăm trúng thưởng",
+            "value": "Bốc thăm trúng thưởng"
+          },
+          {
+            "label": "Đối tác",
+            "value": "Đối tác"
+          }
+        ],
+        "answer": "Thành tích kinh doanh",
+        "audio": "audio/teacher-6188ce4b561a.mp3",
+        "audioSlow": "audio/slow-1408e0164f91.mp3"
+      },
+      {
+        "id": "ex-bc-t28n-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe và chọn đúng chữ Hán:",
+        "audioText": "年会",
+        "explainVi": "年会 (nián huì) = tiệc tất niên.",
+        "options": [
+          {
+            "label": "颁奖",
+            "value": "颁奖"
+          },
+          {
+            "label": "年会",
+            "value": "年会"
+          },
+          {
+            "label": "抽奖",
+            "value": "抽奖"
+          },
+          {
+            "label": "展望",
+            "value": "展望"
+          }
+        ],
+        "answer": "年会",
+        "audio": "audio/teacher-edf88cc1f7ef.mp3",
+        "audioSlow": "audio/slow-7de7322a9942.mp3"
+      },
+      {
+        "id": "ex-bc-t28n-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe câu và chạm thẻ theo đúng thứ tự:",
+        "audioText": "今年的业绩很好",
+        "explainVi": "Câu đúng: 今年的业绩很好。",
+        "tiles": [
+          "很好",
+          "今年的业绩"
+        ],
+        "answer": "今年的业绩很好",
+        "audio": "audio/teacher-2d88c3f8b516.mp3",
+        "audioSlow": "audio/slow-315d750f33bf.mp3"
+      },
+      {
+        "id": "ex-bc-t28n-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và điền từ còn thiếu: 「年会上先颁奖，再___。」",
+        "audioText": "年会上先颁奖，再抽奖。",
+        "explainVi": "Câu đầy đủ: 年会上先颁奖，再抽奖。 (Trao giải trước, rồi bốc thăm.)",
+        "options": [
+          {
+            "label": "抽奖",
+            "value": "抽奖"
+          },
+          {
+            "label": "业绩",
+            "value": "业绩"
+          },
+          {
+            "label": "展望",
+            "value": "展望"
+          },
+          {
+            "label": "季度",
+            "value": "季度"
+          }
+        ],
+        "answer": "抽奖",
+        "audio": "audio/teacher-6046574ef987.mp3",
+        "audioSlow": "audio/slow-eaf67bb82e64.mp3"
+      },
+      {
+        "id": "ex-bc-t28n-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe câu hội thoại và chọn ý đúng:",
+        "audioText": "我们一起干杯，展望明年！",
+        "explainVi": "Câu nghe là lời nâng ly hướng tới năm sau.",
+        "options": [
+          {
+            "label": "Chúng ta cùng nâng ly, hướng tới năm sau",
+            "value": "Chúng ta cùng nâng ly, hướng tới năm sau"
+          },
+          {
+            "label": "Chúng ta cùng ký hợp đồng năm sau",
+            "value": "Chúng ta cùng ký hợp đồng năm sau"
+          },
+          {
+            "label": "Chúng ta cùng đi dự tiệc tất niên",
+            "value": "Chúng ta cùng đi dự tiệc tất niên"
+          },
+          {
+            "label": "Chúng ta cùng bốc thăm trúng thưởng",
+            "value": "Chúng ta cùng bốc thăm trúng thưởng"
+          }
+        ],
+        "answer": "Chúng ta cùng nâng ly, hướng tới năm sau",
+        "audio": "audio/teacher-7075019e14d2.mp3",
+        "audioSlow": "audio/slow-691ae63dda56.mp3"
+      },
+      {
+        "id": "ex-bc-t28n-6",
+        "kind": "dictation",
+        "promptVi": "Chép chính tả: gõ pinyin không dấu theo âm thanh:",
+        "audioText": "年会，颁奖",
+        "explainVi": "年会，颁奖 (nián huì, bān jiǎng)",
+        "tiles": [
+          "年会",
+          "颁奖"
+        ],
+        "answer": "nianhuibanjiang",
+        "audio": "audio/teacher-1553cfd779b8.mp3",
+        "audioSlow": "audio/slow-286fceb5b9c2.mp3"
+      }
+    ]
+  },
+  {
+    "id": "bc-t28-viet",
+    "stage": 4,
+    "topicId": 28,
+    "title": "Viết: Tổng kết năm & tiệc tất niên",
+    "type": "viet",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-bc-t28-1",
+      "w-bc-t28-2",
+      "w-bc-t28-3",
+      "w-bc-t28-4",
+      "w-bc-t28-5"
+    ],
+    "writingChars": [
+      {
+        "char": "业",
+        "pinyin": "yè",
+        "meaningVi": "nghiệp (trong 业绩)",
+        "radical": "一",
+        "radicalNoteVi": "Một nét ngang ở trên — nền của mọi thành tích.",
+        "lookalikes": [
+          {
+            "hanzi": "亚",
+            "pinyin": "yà",
+            "vi": "á, thứ"
+          },
+          {
+            "hanzi": "乐",
+            "pinyin": "lè",
+            "vi": "vui, nhạc"
+          }
+        ]
+      },
+      {
+        "char": "奖",
+        "pinyin": "jiǎng",
+        "meaningVi": "giải thưởng (trong 颁奖/抽奖)",
+        "radical": "大",
+        "radicalNoteVi": "大 (lớn) ở dưới nâng giải thưởng lên cao.",
+        "lookalikes": [
+          {
+            "hanzi": "桨",
+            "pinyin": "jiǎng",
+            "vi": "mái chèo"
+          },
+          {
+            "hanzi": "将",
+            "pinyin": "jiāng",
+            "vi": "sắp, sẽ"
+          }
+        ]
+      },
+      {
+        "char": "望",
+        "pinyin": "wàng",
+        "meaningVi": "nhìn xa (trong 展望)",
+        "radical": "月",
+        "radicalNoteVi": "月 (trăng) + 王 (vua) — đứng cao nhìn xa về năm mới.",
+        "lookalikes": [
+          {
+            "hanzi": "忘",
+            "pinyin": "wàng",
+            "vi": "quên"
+          },
+          {
+            "hanzi": "往",
+            "pinyin": "wǎng",
+            "vi": "hướng về"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bc-stage-4-test",
+    "stage": 4,
+    "topicId": 100,
+    "title": "Kiểm tra tổng hợp Chặng 4 — Mở rộng & hợp tác",
+    "type": "stage-test",
+    "xp": 60,
+    "coinReward": 100,
+    "newWords": [],
+    "stageTestItems": [
+      {
+        "id": "st-bc-4-1",
+        "skill": "giao-tiep",
+        "promptVi": "Trong buổi họp đầu quý, câu nào trình bày mục tiêu quý đúng và trang trọng nhất?",
+        "options": [
+          {
+            "label": "本季度的目标是销量增长。",
+            "value": "本季度的目标是销量增长。"
+          },
+          {
+            "label": "本季度我想要很多钱。",
+            "value": "本季度我想要很多钱。"
+          },
+          {
+            "label": "这个季度天气很好。",
+            "value": "这个季度天气很好。"
+          },
+          {
+            "label": "我们的对手很忙。",
+            "value": "我们的对手很忙。"
+          }
+        ],
+        "answer": "本季度的目标是销量增长。",
+        "explainVi": "Trình bày kế hoạch quý mở đầu bằng mục tiêu của quý, gắn với doanh số."
+      },
+      {
+        "id": "st-bc-4-2",
+        "skill": "giao-tiep",
+        "promptVi": "Khi chốt cam kết với đối tác chiến lược, câu nào phù hợp nhất?",
+        "options": [
+          {
+            "label": "长期合作，双方共赢。",
+            "value": "长期合作，双方共赢。"
+          },
+          {
+            "label": "我们只合作一天。",
+            "value": "我们只合作一天。"
+          },
+          {
+            "label": "对手的单价不高。",
+            "value": "对手的单价不高。"
+          },
+          {
+            "label": "今天的年会很热闹。",
+            "value": "今天的年会很热闹。"
+          }
+        ],
+        "answer": "长期合作，双方共赢。",
+        "explainVi": "Cam kết hợp tác chiến lược chốt bằng hợp tác lâu dài, hai bên cùng thắng."
+      },
+      {
+        "id": "st-bc-4-3",
+        "skill": "doc",
+        "promptVi": "Đọc đoạn ngắn: Vì sao đoàn phải khảo sát thị trường mới trước khi làm kế hoạch?",
+        "passageHanzi": "我们先调查新市场，看客户的需求。这里需求很大，竞争也很大，对手很多。调查以后，我们再做计划。",
+        "passagePinyin": "wǒ men xiān diào chá xīn shì chǎng, kàn kè hù de xū qiú. zhè lǐ xū qiú hěn dà, jìng zhēng yě hěn dà, duì shǒu hěn duō. diào chá yǐ hòu, wǒ men zài zuò jì huà.",
+        "passageVi": "Chúng ta khảo sát thị trường mới trước, xem nhu cầu của khách hàng. Ở đây nhu cầu rất lớn, cạnh tranh cũng rất lớn, đối thủ rất nhiều. Khảo sát xong, chúng ta mới làm kế hoạch.",
+        "options": [
+          {
+            "label": "Để hiểu nhu cầu của khách và tình hình cạnh tranh, đối thủ",
+            "value": "Để hiểu nhu cầu của khách và tình hình cạnh tranh, đối thủ"
+          },
+          {
+            "label": "Để đi du lịch thành phố mới",
+            "value": "Để đi du lịch thành phố mới"
+          },
+          {
+            "label": "Để mua quà cho đối tác",
+            "value": "Để mua quà cho đối tác"
+          },
+          {
+            "label": "Để nghỉ ngơi một ngày",
+            "value": "Để nghỉ ngơi một ngày"
+          }
+        ],
+        "answer": "Để hiểu nhu cầu của khách và tình hình cạnh tranh, đối thủ",
+        "explainVi": "Đoạn văn nói rõ: khảo sát để xem nhu cầu, cạnh tranh và đối thủ, rồi mới làm kế hoạch."
+      },
+      {
+        "id": "st-bc-4-4",
+        "skill": "doc",
+        "promptVi": "Đọc đoạn tổng kết: Năm sau đoàn sẽ làm gì?",
+        "passageHanzi": "今年的业绩很好，订单和销量都增长了。明年我们还要加深合作，开新市场，展望更好的业绩。",
+        "passagePinyin": "jīn nián de yè jì hěn hǎo, dìng dān hé xiāo liàng dōu zēng zhǎng le. míng nián wǒ men hái yào jiā shēn hé zuò, kāi xīn shì chǎng, zhǎn wàng gèng hǎo de yè jì.",
+        "passageVi": "Thành tích năm nay rất tốt, đơn hàng và doanh số đều tăng trưởng. Năm sau chúng ta còn phải tăng cường hợp tác, mở thị trường mới, hướng tới thành tích tốt hơn.",
+        "options": [
+          {
+            "label": "Tăng cường hợp tác và mở thị trường mới",
+            "value": "Tăng cường hợp tác và mở thị trường mới"
+          },
+          {
+            "label": "Đóng cửa công ty một năm",
+            "value": "Đóng cửa công ty một năm"
+          },
+          {
+            "label": "Chỉ bán hàng ở một thành phố",
+            "value": "Chỉ bán hàng ở một thành phố"
+          },
+          {
+            "label": "Hủy hợp đồng dài hạn",
+            "value": "Hủy hợp đồng dài hạn"
+          }
+        ],
+        "answer": "Tăng cường hợp tác và mở thị trường mới",
+        "explainVi": "Đoạn văn nêu rõ kế hoạch năm sau: tăng cường hợp tác, mở thị trường mới."
+      },
+      {
+        "id": "st-bc-4-5",
+        "skill": "nghe",
+        "promptVi": "Nghe câu sau và chọn ý đúng:",
+        "audioText": "预算里有运费和包装，成本不太高。",
+        "options": [
+          {
+            "label": "Trong ngân sách có cước vận chuyển và bao bì, chi phí không quá cao",
+            "value": "Trong ngân sách có cước vận chuyển và bao bì, chi phí không quá cao"
+          },
+          {
+            "label": "Ngân sách không gồm cước vận chuyển",
+            "value": "Ngân sách không gồm cước vận chuyển"
+          },
+          {
+            "label": "Chi phí năm nay cao nhất công ty",
+            "value": "Chi phí năm nay cao nhất công ty"
+          },
+          {
+            "label": "Đối thủ đã giảm đơn giá",
+            "value": "Đối thủ đã giảm đơn giá"
+          }
+        ],
+        "answer": "Trong ngân sách có cước vận chuyển và bao bì, chi phí không quá cao",
+        "explainVi": "Câu nghe nói ngân sách đã gồm cước vận chuyển và bao bì, chi phí không quá cao.",
+        "audio": "audio/teacher-38d9b9e3fb88.mp3",
+        "audioSlow": "audio/slow-ab8e1353390c.mp3"
+      },
+      {
+        "id": "st-bc-4-6",
+        "skill": "nghe",
+        "promptVi": "Nghe câu sau và chọn ý đúng:",
+        "audioText": "年会上先颁奖，再抽奖。",
+        "options": [
+          {
+            "label": "Ở tiệc tất niên, trao giải trước, rồi bốc thăm trúng thưởng",
+            "value": "Ở tiệc tất niên, trao giải trước, rồi bốc thăm trúng thưởng"
+          },
+          {
+            "label": "Ở tiệc tất niên, ký hợp đồng trước, rồi đàm phán",
+            "value": "Ở tiệc tất niên, ký hợp đồng trước, rồi đàm phán"
+          },
+          {
+            "label": "Ở hội chợ, kiểm hàng trước, rồi giao hàng",
+            "value": "Ở hội chợ, kiểm hàng trước, rồi giao hàng"
+          },
+          {
+            "label": "Ở nhà máy, sản xuất trước, rồi kiểm tra",
+            "value": "Ở nhà máy, sản xuất trước, rồi kiểm tra"
+          }
+        ],
+        "answer": "Ở tiệc tất niên, trao giải trước, rồi bốc thăm trúng thưởng",
+        "explainVi": "Câu nghe nêu thứ tự chương trình tiệc tất niên: trao giải rồi bốc thăm.",
+        "audio": "audio/teacher-6046574ef987.mp3",
+        "audioSlow": "audio/slow-eaf67bb82e64.mp3"
+      },
+      {
+        "id": "st-bc-4-7",
+        "skill": "viet",
+        "promptVi": "Tập viết chữ đứng đầu của từ 'quý (ba tháng)' theo thẻ chữ sau, rồi chọn từ đúng nghĩa 'quý (ba tháng)':",
+        "writingChar": {
+          "char": "季",
+          "pinyin": "jì",
+          "meaningVi": "mùa, quý",
+          "radical": "子",
+          "radicalNoteVi": "禾 (lúa) ở trên, 子 (trẻ) ở dưới — một mùa vụ trong năm.",
+          "lookalikes": [
+            {
+              "hanzi": "李",
+              "pinyin": "lǐ",
+              "vi": "họ Lý, quả mận"
+            },
+            {
+              "hanzi": "秀",
+              "pinyin": "xiù",
+              "vi": "tú, đẹp"
+            }
+          ]
+        },
+        "options": [
+          {
+            "label": "季度",
+            "value": "季度"
+          },
+          {
+            "label": "预算",
+            "value": "预算"
+          },
+          {
+            "label": "指标",
+            "value": "指标"
+          },
+          {
+            "label": "利润",
+            "value": "利润"
+          }
+        ],
+        "answer": "季度",
+        "explainVi": "季度 (jì dù) = quý, ba tháng trong năm."
+      },
+      {
+        "id": "st-bc-4-8",
+        "skill": "viet",
+        "promptVi": "Chọn chữ Hán đúng nghĩa 'cơ hội kinh doanh':",
+        "options": [
+          {
+            "label": "商机",
+            "value": "商机"
+          },
+          {
+            "label": "需求",
+            "value": "需求"
+          },
+          {
+            "label": "竞争",
+            "value": "竞争"
+          },
+          {
+            "label": "指标",
+            "value": "指标"
+          }
+        ],
+        "answer": "商机",
+        "explainVi": "商机 (shāng jī) = cơ hội kinh doanh."
+      }
+    ]
+  }
+]

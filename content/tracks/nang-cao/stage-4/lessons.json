@@ -1,0 +1,3129 @@
+[
+  {
+    "id": "nc-t25-giao-tiep",
+    "stage": 4,
+    "topicId": 25,
+    "title": "Tương lai & nghề nghiệp mơ ước",
+    "type": "giao-tiep",
+    "xp": 45,
+    "coinReward": 58,
+    "storyContextVi": "Ngày 30 của hành trình thứ hai, Yubao và Linh đến Ngân Xuyên bên sông Hoàng Hà. Sau bao ngày sống sâu ở Trung Quốc, hai bạn ngồi nói về tương lai và nghề nghiệp mơ ước.",
+    "bridgeFromPrevVi": "Rời Hô Hòa Hạo Đặc sau bài học về tin giả, Yubao và Linh đi về phía tây, bắt đầu chặng cuối của hành trình.",
+    "bridgeToNextVi": "Nói xong ước mơ ở Ngân Xuyên, hai bạn xuôi theo sông Hoàng Hà tới Lan Châu để xem một cửa hàng online nhỏ vận hành ra sao.",
+    "recapWordIds": [],
+    "grammarSpotlight": {
+      "title": "Mục tiêu dài hạn 「将来想做…」",
+      "formula": "将来 + 想 + 做 + ___ ，慢慢来",
+      "explainVi": "Dùng 将来 (tương lai) mở đầu, sau đó nói nghề mơ ước, kết bằng cách nói từ từ, từng bước một cho thấy kế hoạch thực tế.",
+      "vsVietnameseVi": "Tiếng Việt nói 'sau này mình muốn trở thành…', tiếng Trung đặt 将来 lên đầu câu để nhấn mạnh mốc tương lai.",
+      "commonMistakeVi": "Đừng nói 将来我想昨天… — 将来 chỉ đi với việc chưa xảy ra.",
+      "examples": [
+        {
+          "hanzi": "我将来想做老师。",
+          "pinyin": "wǒ jiāng lái xiǎng chéng wéi lǎo shī.",
+          "vi": "Sau này mình muốn trở thành giáo viên.",
+          "audio": "audio/teacher-ab37db98c85c.mp3"
+        },
+        {
+          "hanzi": "我们慢慢来，一定能成功。",
+          "pinyin": "wǒ men màn màn lái, yī dìng néng chéng gōng.",
+          "vi": "Chúng mình từng bước một, nhất định sẽ thành công.",
+          "audio": "audio/teacher-ca95c88853e8.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Ở Trung Quốc, khi nói về ước mơ nghề nghiệp, người ta hay nói từng bước một để thể hiện sự kiên nhẫn và thực tế.",
+    "newWords": [
+      "w-nc-t25-1",
+      "w-nc-t25-2",
+      "w-nc-t25-3",
+      "w-nc-t25-4",
+      "w-nc-t25-5"
+    ],
+    "patterns": [
+      {
+        "id": "p-nc-t25-1",
+        "frame": "将来我想做___。",
+        "pinyin": "jiāng lái wǒ xiǎng zuò ___.",
+        "meaningVi": "Sau này mình muốn trở thành ___.",
+        "exampleHanzi": "将来我想做老师。",
+        "examplePinyin": "jiāng lái wǒ xiǎng zuò lǎo shī.",
+        "exampleVi": "Sau này mình muốn trở thành giáo viên.",
+        "slots": {
+          "promptVi": "Điền từ đúng vào chỗ trống:",
+          "choices": [
+            {
+              "hanzi": "老师",
+              "pinyin": "lǎo shī",
+              "vi": "từ đã học"
+            },
+            {
+              "hanzi": "学生",
+              "pinyin": "xué sheng",
+              "vi": "từ đã học"
+            },
+            {
+              "hanzi": "朋友",
+              "pinyin": "péng you",
+              "vi": "từ đã học"
+            }
+          ],
+          "answerHanzi": "老师"
+        },
+        "audio": "audio/teacher-a2fe96e699bf.mp3"
+      },
+      {
+        "id": "p-nc-t25-2",
+        "frame": "这个___很有意思。",
+        "pinyin": "zhè gè ___ hěn yǒu yì si.",
+        "meaningVi": "___ này rất thú vị.",
+        "exampleHanzi": "这个行业很有意思。",
+        "examplePinyin": "zhè gè háng yè hěn yǒu yì si.",
+        "exampleVi": "ngành nghề này rất thú vị.",
+        "slots": {
+          "promptVi": "Điền từ đúng vào chỗ trống:",
+          "choices": [
+            {
+              "hanzi": "行业",
+              "pinyin": "háng yè",
+              "vi": "ngành nghề"
+            },
+            {
+              "hanzi": "将来",
+              "pinyin": "jiāng lái",
+              "vi": "tương lai, sau này"
+            },
+            {
+              "hanzi": "成功",
+              "pinyin": "chéng gōng",
+              "vi": "thành công"
+            }
+          ],
+          "answerHanzi": "行业"
+        },
+        "audio": "audio/teacher-48f4254a996f.mp3"
+      },
+      {
+        "id": "p-nc-t25-3",
+        "frame": "我们一起面对___。",
+        "pinyin": "wǒ men yì qǐ miàn duì ___.",
+        "meaningVi": "Chúng mình cùng đối mặt với ___.",
+        "exampleHanzi": "我们一起面对挑战。",
+        "examplePinyin": "wǒ men yì qǐ miàn duì tiǎo zhàn.",
+        "exampleVi": "Chúng mình cùng đối mặt với thử thách.",
+        "slots": {
+          "promptVi": "Điền từ đúng vào chỗ trống:",
+          "choices": [
+            {
+              "hanzi": "挑战",
+              "pinyin": "tiǎo zhàn",
+              "vi": "thử thách, thách thức"
+            },
+            {
+              "hanzi": "成长",
+              "pinyin": "chéng zhǎng",
+              "vi": "trưởng thành, lớn lên"
+            },
+            {
+              "hanzi": "行业",
+              "pinyin": "háng yè",
+              "vi": "ngành nghề"
+            }
+          ],
+          "answerHanzi": "挑战"
+        },
+        "audio": "audio/teacher-2e4b3dfdcf7c.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "你将来想做什么工作？",
+        "pinyin": "nǐ jiāng lái xiǎng zuò shén me gōng zuò?",
+        "vi": "Sau này bạn muốn làm công việc gì?",
+        "mode": "npc",
+        "audio": "audio/female-f1250a670810.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我将来想做老师，教中文。",
+        "pinyin": "wǒ jiāng lái xiǎng chéng wéi lǎo shī, jiào Zhōng wén.",
+        "vi": "Sau này mình muốn trở thành giáo viên, dạy tiếng Trung.",
+        "mode": "choice",
+        "goalLabel": "Nói ước mơ nghề nghiệp",
+        "choices": [
+          {
+            "hanzi": "我将来想做老师，教中文。",
+            "pinyin": "wǒ jiāng lái xiǎng chéng wéi lǎo shī, jiào Zhōng wén.",
+            "vi": "Sau này mình muốn trở thành giáo viên, dạy tiếng Trung.",
+            "correct": true
+          },
+          {
+            "hanzi": "我不知道。",
+            "pinyin": "wǒ bù zhī dào.",
+            "vi": "Mình không biết.",
+            "correct": false
+          },
+          {
+            "hanzi": "今天天气很好。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
+            "vi": "Hôm nay thời tiết rất đẹp.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-52017f716ea9.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "这个行业怎么样？",
+        "pinyin": "zhè gè háng yè zěn me yàng?",
+        "vi": "Ngành này thế nào?",
+        "mode": "npc",
+        "audio": "audio/female-321542036417.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "这个行业很有意思，我很喜欢。",
+        "pinyin": "zhè gè háng yè hěn yǒu yì si, wǒ hěn xǐ huan.",
+        "vi": "Ngành này rất thú vị, mình rất thích.",
+        "mode": "tiles",
+        "goalLabel": "Nói cảm nhận về ngành",
+        "tilePrompt": [
+          "这个行业",
+          "很有意思",
+          "我很喜欢"
+        ],
+        "audio": "audio/male-1e1344b06e9a.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "学中文难吗？",
+        "pinyin": "xué Zhōng wén nán ma?",
+        "vi": "Học tiếng Trung có khó không?",
+        "mode": "npc",
+        "audio": "audio/female-3adce6aa19d5.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "有点儿难，但是我会努力。",
+        "pinyin": "yǒu diǎn r nán, dàn shì wǒ huì nǔ lì.",
+        "vi": "Hơi khó, nhưng mình sẽ cố gắng.",
+        "mode": "choice",
+        "goalLabel": "Trả lời về khó khăn",
+        "choices": [
+          {
+            "hanzi": "有点儿难，但是我会努力。",
+            "pinyin": "yǒu diǎn r nán, dàn shì wǒ huì nǔ lì.",
+            "vi": "Hơi khó, nhưng mình sẽ cố gắng.",
+            "correct": true
+          },
+          {
+            "hanzi": "我不知道。",
+            "pinyin": "wǒ bù zhī dào.",
+            "vi": "Mình không biết.",
+            "correct": false
+          },
+          {
+            "hanzi": "今天天气很好。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
+            "vi": "Hôm nay thời tiết rất đẹp.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-31abc5a17fe4.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "我们慢慢来，你一定能成功。",
+        "pinyin": "wǒ men màn màn lái, nǐ yī dìng néng chéng gōng.",
+        "vi": "Chúng mình từng bước một, bạn nhất định sẽ thành công.",
+        "mode": "npc",
+        "audio": "audio/female-55b4f827ce82.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "谢谢你，我会一直努力，在成长中面对挑战。",
+        "pinyin": "xiè xie nǐ, wǒ huì yì zhí nǔ lì, zài chéng zhǎng zhōng miàn duì tiǎo zhàn.",
+        "vi": "Cảm ơn bạn, mình sẽ tiếp tục cố gắng, trong quá trình trưởng thành sẽ đối mặt với thử thách.",
+        "mode": "shadow",
+        "audio": "audio/male-f970c7d004a2.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-nc-t25g-1",
+        "kind": "meaning-choice",
+        "promptVi": "«将来» có nghĩa là gì?",
+        "options": [
+          {
+            "label": "tương lai, sau này",
+            "value": "tương lai, sau này"
+          },
+          {
+            "label": "thời tiết hôm nay",
+            "value": "thời tiết hôm nay"
+          },
+          {
+            "label": "một món ăn",
+            "value": "một món ăn"
+          },
+          {
+            "label": "cái bàn",
+            "value": "cái bàn"
+          }
+        ],
+        "answer": "tương lai, sau này"
+      },
+      {
+        "id": "ex-nc-t25g-2",
+        "kind": "meaning-choice",
+        "promptVi": "«行业» có nghĩa là gì?",
+        "options": [
+          {
+            "label": "ngành nghề",
+            "value": "ngành nghề"
+          },
+          {
+            "label": "đi ngủ",
+            "value": "đi ngủ"
+          },
+          {
+            "label": "uống nước",
+            "value": "uống nước"
+          },
+          {
+            "label": "xem phim",
+            "value": "xem phim"
+          }
+        ],
+        "answer": "ngành nghề"
+      },
+      {
+        "id": "ex-nc-t25g-3",
+        "kind": "hanzi-choice",
+        "promptVi": "Chọn chữ Hán có nghĩa 'tương lai, sau này':",
+        "options": [
+          {
+            "label": "将来",
+            "value": "将来"
+          },
+          {
+            "label": "成长",
+            "value": "成长"
+          },
+          {
+            "label": "挑战",
+            "value": "挑战"
+          },
+          {
+            "label": "成功",
+            "value": "成功"
+          }
+        ],
+        "answer": "将来"
+      },
+      {
+        "id": "ex-nc-t25g-4",
+        "kind": "match-pairs",
+        "promptVi": "Ghép từ với nghĩa đúng:",
+        "pairs": [
+          {
+            "hanzi": "将来",
+            "pinyin": "jiāng lái",
+            "vi": "tương lai, sau này"
+          },
+          {
+            "hanzi": "行业",
+            "pinyin": "háng yè",
+            "vi": "ngành nghề"
+          },
+          {
+            "hanzi": "成长",
+            "pinyin": "chéng zhǎng",
+            "vi": "trưởng thành, lớn lên"
+          },
+          {
+            "hanzi": "挑战",
+            "pinyin": "tiǎo zhàn",
+            "vi": "thử thách, thách thức"
+          }
+        ]
+      },
+      {
+        "id": "ex-nc-t25g-5",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ còn thiếu vào câu:",
+        "hanziPrompt": "将来我想做___。",
+        "pinyinPrompt": "jiāng lái wǒ xiǎng zuò ___.",
+        "answer": "老师"
+      },
+      {
+        "id": "ex-nc-t25g-6",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép các thẻ thành câu đúng:",
+        "hanziPrompt": "我将来想做老师，教中文。",
+        "pinyinPrompt": "wǒ jiāng lái xiǎng chéng wéi lǎo shī, jiào Zhōng wén.",
+        "tiles": [
+          "我将来想",
+          "做老师教中文"
+        ],
+        "answer": "我将来想做老师，教中文。"
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "你将来想做什么？",
+        "npcPinyin": "nǐ jiāng lái xiǎng chéng wéi shén me?",
+        "npcVi": "Sau này bạn muốn trở thành gì?",
+        "promptVi": "Nói ước mơ của bạn:",
+        "options": [
+          {
+            "hanzi": "我将来想做老师。",
+            "pinyin": "wǒ jiāng lái xiǎng chéng wéi lǎo shī.",
+            "vi": "Mình muốn trở thành giáo viên.",
+            "correct": true
+          },
+          {
+            "hanzi": "我昨天去了公园。",
+            "pinyin": "wǒ zuó tiān qù le gōng yuán.",
+            "vi": "Hôm qua mình đi công viên.",
+            "correct": false
+          },
+          {
+            "hanzi": "这件衣服很便宜。",
+            "pinyin": "zhè jiàn yī fu hěn pián yi.",
+            "vi": "Bộ quần áo này rất rẻ.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我将来想做老师。",
+        "npcAudio": "audio/female-702db7eec4ee.mp3",
+        "replyAudio": "audio/male-de84c877a6e1.mp3"
+      },
+      {
+        "npcHanzi": "学习有挑战，你怎么办？",
+        "npcPinyin": "xué xí yǒu tiǎo zhàn, nǐ zěn me bàn?",
+        "npcVi": "Học tập có thử thách, bạn làm thế nào?",
+        "promptVi": "Nói cách vượt qua thử thách:",
+        "options": [
+          {
+            "hanzi": "我慢慢来，一直努力。",
+            "pinyin": "wǒ màn màn lái, yì zhí nǔ lì.",
+            "vi": "Mình từng bước một, tiếp tục cố gắng.",
+            "correct": true
+          },
+          {
+            "hanzi": "我不想学习了。",
+            "pinyin": "wǒ bù xiǎng xué xí le.",
+            "vi": "Mình không muốn học nữa.",
+            "correct": false
+          },
+          {
+            "hanzi": "今天天气很好。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
+            "vi": "Hôm nay thời tiết rất đẹp.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我慢慢来，一直努力。",
+        "npcAudio": "audio/female-4b83a82e4324.mp3",
+        "replyAudio": "audio/male-f45eb090d080.mp3"
+      },
+      {
+        "npcHanzi": "你为什么想做这个行业？",
+        "npcPinyin": "nǐ wèi shén me xiǎng zuò zhè gè háng yè?",
+        "npcVi": "Vì sao bạn muốn làm ngành này?",
+        "promptVi": "Nói lý do chọn ngành:",
+        "options": [
+          {
+            "hanzi": "因为我喜欢这个行业。",
+            "pinyin": "yīn wèi wǒ xǐ huan zhè gè háng yè.",
+            "vi": "Vì mình thích ngành này.",
+            "correct": true
+          },
+          {
+            "hanzi": "因为电影很好看。",
+            "pinyin": "yīn wèi diàn yǐng hěn hǎo kàn.",
+            "vi": "Vì phim rất hay.",
+            "correct": false
+          },
+          {
+            "hanzi": "因为这件衣服很贵。",
+            "pinyin": "yīn wèi zhè jiàn yī fu hěn guì.",
+            "vi": "Vì bộ quần áo này rất đắt.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "因为我喜欢这个行业。",
+        "npcAudio": "audio/female-a5e69fce27cf.mp3",
+        "replyAudio": "audio/male-54ee78b99701.mp3"
+      }
+    ]
+  },
+  {
+    "id": "nc-t25-doc",
+    "stage": 4,
+    "topicId": 25,
+    "title": "Đọc: Ước mơ bên sông Hoàng Hà",
+    "type": "doc",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [],
+    "readingId": "r-nc-t25"
+  },
+  {
+    "id": "nc-t25-nghe",
+    "stage": 4,
+    "topicId": 25,
+    "title": "Nghe: Tương lai & nghề nghiệp mơ ước",
+    "type": "nghe",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-nc-t25-1",
+      "w-nc-t25-2",
+      "w-nc-t25-3",
+      "w-nc-t25-4",
+      "w-nc-t25-5"
+    ],
+    "listeningTracks": [
+      {
+        "id": "lt-nc-t25-1",
+        "speaker": "Linh",
+        "hanzi": "你将来想做什么工作？",
+        "pinyin": "nǐ jiāng lái xiǎng zuò shén me gōng zuò?",
+        "vi": "Sau này bạn muốn làm công việc gì?",
+        "voiceRole": "female",
+        "audio": "audio/female-f1250a670810.mp3",
+        "audioSlow": "audio/slow-75200b39758b.mp3"
+      },
+      {
+        "id": "lt-nc-t25-2",
+        "speaker": "Yubao",
+        "hanzi": "我将来想做老师，教中文。",
+        "pinyin": "wǒ jiāng lái xiǎng chéng wéi lǎo shī, jiào Zhōng wén.",
+        "vi": "Sau này mình muốn trở thành giáo viên, dạy tiếng Trung.",
+        "voiceRole": "male",
+        "audio": "audio/male-52017f716ea9.mp3",
+        "audioSlow": "audio/slow-e19bc6308983.mp3"
+      },
+      {
+        "id": "lt-nc-t25-3",
+        "speaker": "Linh",
+        "hanzi": "这个行业怎么样？",
+        "pinyin": "zhè gè háng yè zěn me yàng?",
+        "vi": "Ngành này thế nào?",
+        "voiceRole": "female",
+        "audio": "audio/female-321542036417.mp3",
+        "audioSlow": "audio/slow-97d61758e3de.mp3"
+      },
+      {
+        "id": "lt-nc-t25-4",
+        "speaker": "Yubao",
+        "hanzi": "这个行业很有意思，我很喜欢。",
+        "pinyin": "zhè gè háng yè hěn yǒu yì si, wǒ hěn xǐ huan.",
+        "vi": "Ngành này rất thú vị, mình rất thích.",
+        "voiceRole": "male",
+        "audio": "audio/male-1e1344b06e9a.mp3",
+        "audioSlow": "audio/slow-a531fb6590d5.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-nc-t25n-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe và trả lời câu 1:",
+        "audioText": "你将来想做什么工作？",
+        "options": [
+          {
+            "label": "Sau này bạn muốn làm công việc gì?",
+            "value": "Sau này bạn muốn làm công việc gì?"
+          },
+          {
+            "label": "Không liên quan tới bài học",
+            "value": "Không liên quan tới bài học"
+          }
+        ],
+        "answer": "Sau này bạn muốn làm công việc gì?",
+        "explainVi": "Câu nghe là: 你将来想做什么工作？ — Sau này bạn muốn làm công việc gì?",
+        "audio": "audio/teacher-43018598a685.mp3",
+        "audioSlow": "audio/slow-75200b39758b.mp3"
+      },
+      {
+        "id": "ex-nc-t25n-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe và trả lời câu 2:",
+        "audioText": "我将来想做老师，教中文。",
+        "options": [
+          {
+            "label": "Sau này mình muốn trở thành giáo viên, dạy tiếng Trung.",
+            "value": "Sau này mình muốn trở thành giáo viên, dạy tiếng Trung."
+          },
+          {
+            "label": "Không liên quan tới bài học",
+            "value": "Không liên quan tới bài học"
+          }
+        ],
+        "answer": "Sau này mình muốn trở thành giáo viên, dạy tiếng Trung.",
+        "explainVi": "Câu nghe là: 我将来想做老师，教中文。 — Sau này mình muốn trở thành giáo viên, dạy tiếng Trung.",
+        "audio": "audio/teacher-2861feb92989.mp3",
+        "audioSlow": "audio/slow-e19bc6308983.mp3"
+      },
+      {
+        "id": "ex-nc-t25n-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe và trả lời câu 3:",
+        "audioText": "这个行业怎么样？",
+        "options": [
+          {
+            "label": "Ngành này thế nào?",
+            "value": "Ngành này thế nào?"
+          },
+          {
+            "label": "Không liên quan tới bài học",
+            "value": "Không liên quan tới bài học"
+          }
+        ],
+        "answer": "Ngành này thế nào?",
+        "explainVi": "Câu nghe là: 这个行业怎么样？ — Ngành này thế nào?",
+        "audio": "audio/teacher-a26df75dd6e2.mp3",
+        "audioSlow": "audio/slow-97d61758e3de.mp3"
+      },
+      {
+        "id": "ex-nc-t25n-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và trả lời câu 4:",
+        "audioText": "这个行业很有意思，我很喜欢。",
+        "options": [
+          {
+            "label": "Ngành này rất thú vị, mình rất thích.",
+            "value": "Ngành này rất thú vị, mình rất thích."
+          },
+          {
+            "label": "Không liên quan tới bài học",
+            "value": "Không liên quan tới bài học"
+          }
+        ],
+        "answer": "Ngành này rất thú vị, mình rất thích.",
+        "explainVi": "Câu nghe là: 这个行业很有意思，我很喜欢。 — Ngành này rất thú vị, mình rất thích.",
+        "audio": "audio/teacher-0418bb99b37d.mp3",
+        "audioSlow": "audio/slow-a531fb6590d5.mp3"
+      },
+      {
+        "id": "ex-nc-t25n-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe và trả lời câu 5:",
+        "audioText": "学中文难吗？",
+        "options": [
+          {
+            "label": "Học tiếng Trung có khó không?",
+            "value": "Học tiếng Trung có khó không?"
+          },
+          {
+            "label": "Không liên quan tới bài học",
+            "value": "Không liên quan tới bài học"
+          }
+        ],
+        "answer": "Học tiếng Trung có khó không?",
+        "explainVi": "Câu nghe là: 学中文难吗？ — Học tiếng Trung có khó không?",
+        "audio": "audio/teacher-f6e8d0313353.mp3",
+        "audioSlow": "audio/slow-eba9c0be0e1a.mp3"
+      },
+      {
+        "id": "ex-nc-t25n-6",
+        "kind": "dictation",
+        "promptVi": "Nghe và trả lời câu 6:",
+        "audioText": "有点儿难，但是我会努力。",
+        "options": [
+          {
+            "label": "Hơi khó, nhưng mình sẽ cố gắng.",
+            "value": "Hơi khó, nhưng mình sẽ cố gắng."
+          },
+          {
+            "label": "Không liên quan tới bài học",
+            "value": "Không liên quan tới bài học"
+          }
+        ],
+        "answer": "Hơi khó, nhưng mình sẽ cố gắng.",
+        "explainVi": "Câu nghe là: 有点儿难，但是我会努力。 — Hơi khó, nhưng mình sẽ cố gắng.",
+        "audio": "audio/teacher-5bb405f40b51.mp3",
+        "audioSlow": "audio/slow-d6ac8b26d731.mp3"
+      }
+    ]
+  },
+  {
+    "id": "nc-t25-viet",
+    "stage": 4,
+    "topicId": 25,
+    "title": "Viết: Tương lai & nghề nghiệp mơ ước",
+    "type": "viet",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-nc-t25-1",
+      "w-nc-t25-2",
+      "w-nc-t25-3",
+      "w-nc-t25-4",
+      "w-nc-t25-5"
+    ],
+    "writingChars": [
+      {
+        "char": "将",
+        "pinyin": "jiāng",
+        "meaningVi": "tương lai, sau này",
+        "radical": "寸",
+        "radicalNoteVi": "Bộ 寸 là bộ thủ chính của chữ 将.",
+        "lookalikes": [
+          {
+            "hanzi": "人",
+            "pinyin": "rén",
+            "vi": "người"
+          },
+          {
+            "hanzi": "大",
+            "pinyin": "dà",
+            "vi": "to, lớn"
+          }
+        ]
+      },
+      {
+        "char": "行",
+        "pinyin": "háng",
+        "meaningVi": "ngành nghề",
+        "radical": "彳",
+        "radicalNoteVi": "Bộ 彳 là bộ thủ chính của chữ 行.",
+        "lookalikes": [
+          {
+            "hanzi": "人",
+            "pinyin": "rén",
+            "vi": "người"
+          },
+          {
+            "hanzi": "大",
+            "pinyin": "dà",
+            "vi": "to, lớn"
+          }
+        ]
+      },
+      {
+        "char": "成",
+        "pinyin": "chéng",
+        "meaningVi": "trưởng thành, lớn lên",
+        "radical": "戈",
+        "radicalNoteVi": "Bộ 戈 là bộ thủ chính của chữ 成.",
+        "lookalikes": [
+          {
+            "hanzi": "人",
+            "pinyin": "rén",
+            "vi": "người"
+          },
+          {
+            "hanzi": "大",
+            "pinyin": "dà",
+            "vi": "to, lớn"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nc-t26-giao-tiep",
+    "stage": 4,
+    "topicId": 26,
+    "title": "Khởi nghiệp nhỏ & bán hàng online",
+    "type": "giao-tiep",
+    "xp": 45,
+    "coinReward": 58,
+    "storyContextVi": "Ngày 31, Yubao và Linh tới Lan Châu, thăm một bạn trẻ mở cửa hàng online bán đồ ăn quê nhà. Yubao học cách nói về kinh doanh nhỏ và bán hàng trên mạng.",
+    "bridgeFromPrevVi": "Từ Ngân Xuyên nói về ước mơ, hai bạn tới Lan Châu và gặp một người bạn đang khởi nghiệp với cửa hàng online.",
+    "bridgeToNextVi": "Thấy việc buôn bán giúp nhiều người có thu nhập, Yubao và Linh lên đường tới Tây Ninh để tham gia hoạt động tình nguyện cùng cộng đồng.",
+    "recapWordIds": [],
+    "grammarSpotlight": {
+      "title": "Nói về kinh doanh nhỏ 「主要卖…」",
+      "formula": "网店 + 主要 + 卖 + ___ ，生意不错",
+      "explainVi": "Khi giới thiệu cửa hàng, dùng 主要卖… để nói mặt hàng chính, và 生意不错 để nhận xét việc buôn bán khá tốt.",
+      "vsVietnameseVi": "Tiếng Việt nói 'cửa hàng chủ yếu bán…', tiếng Trung đặt 主要 ngay trước động từ 卖.",
+      "commonMistakeVi": "Đừng nhầm 生意 (việc buôn bán) với 生活 (cuộc sống) — hai từ khác hẳn nhau.",
+      "examples": [
+        {
+          "hanzi": "我的网店主要卖水果。",
+          "pinyin": "wǒ de wǎng diàn zhǔ yào mài shuǐ guǒ.",
+          "vi": "Cửa hàng online của mình chủ yếu bán trái cây.",
+          "audio": "audio/teacher-90ef02be1ca0.mp3"
+        },
+        {
+          "hanzi": "他开网店，生意不错，也能赚钱。",
+          "pinyin": "tā kāi wǎng diàn, shēng yi bù cuò, yě néng zhuàn qián.",
+          "vi": "Anh ấy mở cửa hàng online, buôn bán khá tốt, cũng kiếm được tiền.",
+          "audio": "audio/teacher-056abf809453.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Lan Châu nổi tiếng với mì bò; nhiều bạn trẻ ở đây mở cửa hàng online bán đặc sản quê nhà đi khắp cả nước.",
+    "newWords": [
+      "w-nc-t26-1",
+      "w-nc-t26-2",
+      "w-nc-t26-3",
+      "w-nc-t26-4",
+      "w-nc-t26-5"
+    ],
+    "patterns": [
+      {
+        "id": "p-nc-t26-1",
+        "frame": "我的网店主要卖___。",
+        "pinyin": "wǒ de wǎng diàn zhǔ yào mài ___.",
+        "meaningVi": "Cửa hàng online của mình chủ yếu bán ___.",
+        "exampleHanzi": "我的网店主要卖水果。",
+        "examplePinyin": "wǒ de wǎng diàn zhǔ yào mài shuǐ guǒ.",
+        "exampleVi": "Cửa hàng online của mình chủ yếu bán trái cây.",
+        "slots": {
+          "promptVi": "Điền từ đúng vào chỗ trống:",
+          "choices": [
+            {
+              "hanzi": "水果",
+              "pinyin": "shuǐ guǒ",
+              "vi": "từ đã học"
+            },
+            {
+              "hanzi": "顾客",
+              "pinyin": "gù kè",
+              "vi": "khách hàng"
+            },
+            {
+              "hanzi": "将来",
+              "pinyin": "jiāng lái",
+              "vi": "từ đã học"
+            }
+          ],
+          "answerHanzi": "水果"
+        },
+        "audio": "audio/teacher-90ef02be1ca0.mp3"
+      },
+      {
+        "id": "p-nc-t26-2",
+        "frame": "___都很喜欢这家店。",
+        "pinyin": "___ dōu hěn xǐ huan zhè jiā diàn.",
+        "meaningVi": "___ đều rất thích cửa hàng này.",
+        "exampleHanzi": "顾客都很喜欢这家店。",
+        "examplePinyin": "gù kè dōu hěn xǐ huan zhè jiā diàn.",
+        "exampleVi": "khách hàng đều rất thích cửa hàng này.",
+        "slots": {
+          "promptVi": "Điền từ đúng vào chỗ trống:",
+          "choices": [
+            {
+              "hanzi": "顾客",
+              "pinyin": "gù kè",
+              "vi": "khách hàng"
+            },
+            {
+              "hanzi": "生意",
+              "pinyin": "shēng yi",
+              "vi": "việc buôn bán, kinh doanh"
+            },
+            {
+              "hanzi": "行业",
+              "pinyin": "háng yè",
+              "vi": "từ đã học"
+            }
+          ],
+          "answerHanzi": "顾客"
+        },
+        "audio": "audio/teacher-5e3bf9533fd6.mp3"
+      },
+      {
+        "id": "p-nc-t26-3",
+        "frame": "他想自己___，开一家网店。",
+        "pinyin": "tā xiǎng zì jǐ ___, kāi yī jiā wǎng diàn.",
+        "meaningVi": "Anh ấy muốn tự ___, mở một cửa hàng online.",
+        "exampleHanzi": "他想自己创业，开一家网店。",
+        "examplePinyin": "tā xiǎng zì jǐ chuàng yè, kāi yī jiā wǎng diàn.",
+        "exampleVi": "Anh ấy muốn tự khởi nghiệp, mở một cửa hàng online.",
+        "slots": {
+          "promptVi": "Điền từ đúng vào chỗ trống:",
+          "choices": [
+            {
+              "hanzi": "创业",
+              "pinyin": "chuàng yè",
+              "vi": "khởi nghiệp"
+            },
+            {
+              "hanzi": "赚钱",
+              "pinyin": "zhuàn qián",
+              "vi": "kiếm tiền"
+            },
+            {
+              "hanzi": "成长",
+              "pinyin": "chéng zhǎng",
+              "vi": "từ đã học"
+            }
+          ],
+          "answerHanzi": "创业"
+        },
+        "audio": "audio/teacher-9726388e8541.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "这家网店主要卖什么？",
+        "pinyin": "zhè jiā wǎng diàn zhǔ yào mài shén me?",
+        "vi": "Cửa hàng online này chủ yếu bán gì?",
+        "mode": "npc",
+        "audio": "audio/female-e8a9e761cf80.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "这家网店主要卖水果和茶。",
+        "pinyin": "zhè jiā wǎng diàn zhǔ yào mài shuǐ guǒ hé chá.",
+        "vi": "Cửa hàng này chủ yếu bán trái cây và trà.",
+        "mode": "choice",
+        "goalLabel": "Nói mặt hàng chính",
+        "choices": [
+          {
+            "hanzi": "这家网店主要卖水果和茶。",
+            "pinyin": "zhè jiā wǎng diàn zhǔ yào mài shuǐ guǒ hé chá.",
+            "vi": "Cửa hàng này chủ yếu bán trái cây và trà.",
+            "correct": true
+          },
+          {
+            "hanzi": "我不知道。",
+            "pinyin": "wǒ bù zhī dào.",
+            "vi": "Mình không biết.",
+            "correct": false
+          },
+          {
+            "hanzi": "今天天气很好。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
+            "vi": "Hôm nay thời tiết rất đẹp.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-db038b4b7951.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "生意怎么样？",
+        "pinyin": "shēng yi zěn me yàng?",
+        "vi": "Việc buôn bán thế nào?",
+        "mode": "npc",
+        "audio": "audio/female-2100de168c95.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "生意不错，顾客很多。",
+        "pinyin": "shēng yi bù cuò, gù kè hěn duō.",
+        "vi": "Buôn bán khá tốt, khách hàng rất đông.",
+        "mode": "tiles",
+        "goalLabel": "Nhận xét việc buôn bán",
+        "tilePrompt": [
+          "生意",
+          "不错",
+          "顾客很多"
+        ],
+        "audio": "audio/male-977667371e27.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "他为什么想创业？",
+        "pinyin": "tā wèi shén me xiǎng chuàng yè?",
+        "vi": "Vì sao anh ấy muốn khởi nghiệp?",
+        "mode": "npc",
+        "audio": "audio/female-5d2b158c266c.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "因为他想自己工作，也想赚钱。",
+        "pinyin": "yīn wèi tā xiǎng zì jǐ gōng zuò, yě xiǎng zhuàn qián.",
+        "vi": "Vì anh ấy muốn tự làm việc, cũng muốn kiếm tiền.",
+        "mode": "choice",
+        "goalLabel": "Nói lý do khởi nghiệp",
+        "choices": [
+          {
+            "hanzi": "因为他想自己工作，也想赚钱。",
+            "pinyin": "yīn wèi tā xiǎng zì jǐ gōng zuò, yě xiǎng zhuàn qián.",
+            "vi": "Vì anh ấy muốn tự làm việc, cũng muốn kiếm tiền.",
+            "correct": true
+          },
+          {
+            "hanzi": "我不知道。",
+            "pinyin": "wǒ bù zhī dào.",
+            "vi": "Mình không biết.",
+            "correct": false
+          },
+          {
+            "hanzi": "今天天气很好。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
+            "vi": "Hôm nay thời tiết rất đẹp.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-46173454c031.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "开网店难吗？",
+        "pinyin": "kāi wǎng diàn nán ma?",
+        "vi": "Mở cửa hàng online có khó không?",
+        "mode": "npc",
+        "audio": "audio/female-068d9d30ce73.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "有点儿难，但是他很努力，顾客都喜欢他的店。",
+        "pinyin": "yǒu diǎn r nán, dàn shì tā hěn nǔ lì, gù kè dōu xǐ huan tā de diàn.",
+        "vi": "Hơi khó, nhưng anh ấy rất cố gắng, khách hàng đều thích cửa hàng của anh ấy.",
+        "mode": "shadow",
+        "audio": "audio/male-34c56c16fc62.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-nc-t26g-1",
+        "kind": "meaning-choice",
+        "promptVi": "«创业» có nghĩa là gì?",
+        "options": [
+          {
+            "label": "khởi nghiệp",
+            "value": "khởi nghiệp"
+          },
+          {
+            "label": "thời tiết hôm nay",
+            "value": "thời tiết hôm nay"
+          },
+          {
+            "label": "một món ăn",
+            "value": "một món ăn"
+          },
+          {
+            "label": "cái bàn",
+            "value": "cái bàn"
+          }
+        ],
+        "answer": "khởi nghiệp"
+      },
+      {
+        "id": "ex-nc-t26g-2",
+        "kind": "meaning-choice",
+        "promptVi": "«网店» có nghĩa là gì?",
+        "options": [
+          {
+            "label": "cửa hàng trực tuyến",
+            "value": "cửa hàng trực tuyến"
+          },
+          {
+            "label": "đi ngủ",
+            "value": "đi ngủ"
+          },
+          {
+            "label": "uống nước",
+            "value": "uống nước"
+          },
+          {
+            "label": "xem phim",
+            "value": "xem phim"
+          }
+        ],
+        "answer": "cửa hàng trực tuyến"
+      },
+      {
+        "id": "ex-nc-t26g-3",
+        "kind": "hanzi-choice",
+        "promptVi": "Chọn chữ Hán có nghĩa 'khởi nghiệp':",
+        "options": [
+          {
+            "label": "创业",
+            "value": "创业"
+          },
+          {
+            "label": "顾客",
+            "value": "顾客"
+          },
+          {
+            "label": "生意",
+            "value": "生意"
+          },
+          {
+            "label": "赚钱",
+            "value": "赚钱"
+          }
+        ],
+        "answer": "创业"
+      },
+      {
+        "id": "ex-nc-t26g-4",
+        "kind": "match-pairs",
+        "promptVi": "Ghép từ với nghĩa đúng:",
+        "pairs": [
+          {
+            "hanzi": "创业",
+            "pinyin": "chuàng yè",
+            "vi": "khởi nghiệp"
+          },
+          {
+            "hanzi": "网店",
+            "pinyin": "wǎng diàn",
+            "vi": "cửa hàng trực tuyến"
+          },
+          {
+            "hanzi": "顾客",
+            "pinyin": "gù kè",
+            "vi": "khách hàng"
+          },
+          {
+            "hanzi": "生意",
+            "pinyin": "shēng yi",
+            "vi": "việc buôn bán, kinh doanh"
+          }
+        ]
+      },
+      {
+        "id": "ex-nc-t26g-5",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ còn thiếu vào câu:",
+        "hanziPrompt": "我的网店主要卖___。",
+        "pinyinPrompt": "wǒ de wǎng diàn zhǔ yào mài ___.",
+        "answer": "水果"
+      },
+      {
+        "id": "ex-nc-t26g-6",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép các thẻ thành câu đúng:",
+        "hanziPrompt": "这家网店主要卖水果和茶。",
+        "pinyinPrompt": "zhè jiā wǎng diàn zhǔ yào mài shuǐ guǒ hé chá.",
+        "tiles": [
+          "这家网店",
+          "主要卖水果和茶"
+        ],
+        "answer": "这家网店主要卖水果和茶。"
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "你的网店主要卖什么？",
+        "npcPinyin": "nǐ de wǎng diàn zhǔ yào mài shén me?",
+        "npcVi": "Cửa hàng online của bạn chủ yếu bán gì?",
+        "promptVi": "Giới thiệu mặt hàng chính:",
+        "options": [
+          {
+            "hanzi": "我的网店主要卖水果。",
+            "pinyin": "wǒ de wǎng diàn zhǔ yào mài shuǐ guǒ.",
+            "vi": "Cửa hàng của mình chủ yếu bán trái cây.",
+            "correct": true
+          },
+          {
+            "hanzi": "我昨天去了医院。",
+            "pinyin": "wǒ zuó tiān qù le yī yuàn.",
+            "vi": "Hôm qua mình đi bệnh viện.",
+            "correct": false
+          },
+          {
+            "hanzi": "这条路很长。",
+            "pinyin": "zhè tiáo lù hěn cháng.",
+            "vi": "Con đường này rất dài.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我的网店主要卖水果。",
+        "npcAudio": "audio/female-32c67c68221d.mp3",
+        "replyAudio": "audio/male-b1f6854a18bf.mp3"
+      },
+      {
+        "npcHanzi": "你的生意怎么样？",
+        "npcPinyin": "nǐ de shēng yi zěn me yàng?",
+        "npcVi": "Việc buôn bán của bạn thế nào?",
+        "promptVi": "Nhận xét việc buôn bán:",
+        "options": [
+          {
+            "hanzi": "生意不错，顾客很多。",
+            "pinyin": "shēng yi bù cuò, gù kè hěn duō.",
+            "vi": "Buôn bán khá tốt, khách rất đông.",
+            "correct": true
+          },
+          {
+            "hanzi": "今天下雨了。",
+            "pinyin": "jīn tiān xià yǔ le.",
+            "vi": "Hôm nay trời mưa.",
+            "correct": false
+          },
+          {
+            "hanzi": "我很累，想休息。",
+            "pinyin": "wǒ hěn lèi, xiǎng xiū xi.",
+            "vi": "Mình rất mệt, muốn nghỉ ngơi.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "生意不错，顾客很多。",
+        "npcAudio": "audio/female-e821e93aef30.mp3",
+        "replyAudio": "audio/male-977667371e27.mp3"
+      },
+      {
+        "npcHanzi": "你想创业吗？",
+        "npcPinyin": "nǐ xiǎng chuàng yè ma?",
+        "npcVi": "Bạn có muốn khởi nghiệp không?",
+        "promptVi": "Nói dự định khởi nghiệp:",
+        "options": [
+          {
+            "hanzi": "我想创业，开一家网店赚钱。",
+            "pinyin": "wǒ xiǎng chuàng yè, kāi yī jiā wǎng diàn zhuàn qián.",
+            "vi": "Mình muốn khởi nghiệp, mở cửa hàng online kiếm tiền.",
+            "correct": true
+          },
+          {
+            "hanzi": "我想去睡觉。",
+            "pinyin": "wǒ xiǎng qù shuì jiào.",
+            "vi": "Mình muốn đi ngủ.",
+            "correct": false
+          },
+          {
+            "hanzi": "这本书很有意思。",
+            "pinyin": "zhè běn shū hěn yǒu yì si.",
+            "vi": "Cuốn sách này rất thú vị.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我想创业，开一家网店赚钱。",
+        "npcAudio": "audio/female-366c002648af.mp3",
+        "replyAudio": "audio/male-c10f9cb1ad7f.mp3"
+      }
+    ]
+  },
+  {
+    "id": "nc-t26-doc",
+    "stage": 4,
+    "topicId": 26,
+    "title": "Đọc: Cửa hàng online ở Lan Châu",
+    "type": "doc",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [],
+    "readingId": "r-nc-t26"
+  },
+  {
+    "id": "nc-t26-nghe",
+    "stage": 4,
+    "topicId": 26,
+    "title": "Nghe: Khởi nghiệp nhỏ & bán hàng online",
+    "type": "nghe",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-nc-t26-1",
+      "w-nc-t26-2",
+      "w-nc-t26-3",
+      "w-nc-t26-4",
+      "w-nc-t26-5"
+    ],
+    "listeningTracks": [
+      {
+        "id": "lt-nc-t26-1",
+        "speaker": "Linh",
+        "hanzi": "这家网店主要卖什么？",
+        "pinyin": "zhè jiā wǎng diàn zhǔ yào mài shén me?",
+        "vi": "Cửa hàng online này chủ yếu bán gì?",
+        "voiceRole": "female",
+        "audio": "audio/female-e8a9e761cf80.mp3",
+        "audioSlow": "audio/slow-f541149e600d.mp3"
+      },
+      {
+        "id": "lt-nc-t26-2",
+        "speaker": "Yubao",
+        "hanzi": "这家网店主要卖水果和茶。",
+        "pinyin": "zhè jiā wǎng diàn zhǔ yào mài shuǐ guǒ hé chá.",
+        "vi": "Cửa hàng này chủ yếu bán trái cây và trà.",
+        "voiceRole": "male",
+        "audio": "audio/male-db038b4b7951.mp3",
+        "audioSlow": "audio/slow-fdb891a91c28.mp3"
+      },
+      {
+        "id": "lt-nc-t26-3",
+        "speaker": "Linh",
+        "hanzi": "生意怎么样？",
+        "pinyin": "shēng yi zěn me yàng?",
+        "vi": "Việc buôn bán thế nào?",
+        "voiceRole": "female",
+        "audio": "audio/female-2100de168c95.mp3",
+        "audioSlow": "audio/slow-c1182280ce39.mp3"
+      },
+      {
+        "id": "lt-nc-t26-4",
+        "speaker": "Yubao",
+        "hanzi": "生意不错，顾客很多。",
+        "pinyin": "shēng yi bù cuò, gù kè hěn duō.",
+        "vi": "Buôn bán khá tốt, khách hàng rất đông.",
+        "voiceRole": "male",
+        "audio": "audio/male-977667371e27.mp3",
+        "audioSlow": "audio/slow-229e29b7899b.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-nc-t26n-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe và trả lời câu 1:",
+        "audioText": "这家网店主要卖什么？",
+        "options": [
+          {
+            "label": "Cửa hàng online này chủ yếu bán gì?",
+            "value": "Cửa hàng online này chủ yếu bán gì?"
+          },
+          {
+            "label": "Không liên quan tới bài học",
+            "value": "Không liên quan tới bài học"
+          }
+        ],
+        "answer": "Cửa hàng online này chủ yếu bán gì?",
+        "explainVi": "Câu nghe là: 这家网店主要卖什么？ — Cửa hàng online này chủ yếu bán gì?",
+        "audio": "audio/teacher-d24a35b8d921.mp3",
+        "audioSlow": "audio/slow-f541149e600d.mp3"
+      },
+      {
+        "id": "ex-nc-t26n-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe và trả lời câu 2:",
+        "audioText": "这家网店主要卖水果和茶。",
+        "options": [
+          {
+            "label": "Cửa hàng này chủ yếu bán trái cây và trà.",
+            "value": "Cửa hàng này chủ yếu bán trái cây và trà."
+          },
+          {
+            "label": "Không liên quan tới bài học",
+            "value": "Không liên quan tới bài học"
+          }
+        ],
+        "answer": "Cửa hàng này chủ yếu bán trái cây và trà.",
+        "explainVi": "Câu nghe là: 这家网店主要卖水果和茶。 — Cửa hàng này chủ yếu bán trái cây và trà.",
+        "audio": "audio/teacher-bbd2448f18d0.mp3",
+        "audioSlow": "audio/slow-fdb891a91c28.mp3"
+      },
+      {
+        "id": "ex-nc-t26n-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe và trả lời câu 3:",
+        "audioText": "生意怎么样？",
+        "options": [
+          {
+            "label": "Việc buôn bán thế nào?",
+            "value": "Việc buôn bán thế nào?"
+          },
+          {
+            "label": "Không liên quan tới bài học",
+            "value": "Không liên quan tới bài học"
+          }
+        ],
+        "answer": "Việc buôn bán thế nào?",
+        "explainVi": "Câu nghe là: 生意怎么样？ — Việc buôn bán thế nào?",
+        "audio": "audio/teacher-e92fab1c76bf.mp3",
+        "audioSlow": "audio/slow-c1182280ce39.mp3"
+      },
+      {
+        "id": "ex-nc-t26n-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và trả lời câu 4:",
+        "audioText": "生意不错，顾客很多。",
+        "options": [
+          {
+            "label": "Buôn bán khá tốt, khách hàng rất đông.",
+            "value": "Buôn bán khá tốt, khách hàng rất đông."
+          },
+          {
+            "label": "Không liên quan tới bài học",
+            "value": "Không liên quan tới bài học"
+          }
+        ],
+        "answer": "Buôn bán khá tốt, khách hàng rất đông.",
+        "explainVi": "Câu nghe là: 生意不错，顾客很多。 — Buôn bán khá tốt, khách hàng rất đông.",
+        "audio": "audio/teacher-8e853ae5785f.mp3",
+        "audioSlow": "audio/slow-229e29b7899b.mp3"
+      },
+      {
+        "id": "ex-nc-t26n-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe và trả lời câu 5:",
+        "audioText": "他为什么想创业？",
+        "options": [
+          {
+            "label": "Vì sao anh ấy muốn khởi nghiệp?",
+            "value": "Vì sao anh ấy muốn khởi nghiệp?"
+          },
+          {
+            "label": "Không liên quan tới bài học",
+            "value": "Không liên quan tới bài học"
+          }
+        ],
+        "answer": "Vì sao anh ấy muốn khởi nghiệp?",
+        "explainVi": "Câu nghe là: 他为什么想创业？ — Vì sao anh ấy muốn khởi nghiệp?",
+        "audio": "audio/teacher-d0d8ce0cc18f.mp3",
+        "audioSlow": "audio/slow-6346649e2f3a.mp3"
+      },
+      {
+        "id": "ex-nc-t26n-6",
+        "kind": "dictation",
+        "promptVi": "Nghe và trả lời câu 6:",
+        "audioText": "因为他想自己工作，也想赚钱。",
+        "options": [
+          {
+            "label": "Vì anh ấy muốn tự làm việc, cũng muốn kiếm tiền.",
+            "value": "Vì anh ấy muốn tự làm việc, cũng muốn kiếm tiền."
+          },
+          {
+            "label": "Không liên quan tới bài học",
+            "value": "Không liên quan tới bài học"
+          }
+        ],
+        "answer": "Vì anh ấy muốn tự làm việc, cũng muốn kiếm tiền.",
+        "explainVi": "Câu nghe là: 因为他想自己工作，也想赚钱。 — Vì anh ấy muốn tự làm việc, cũng muốn kiếm tiền.",
+        "audio": "audio/teacher-1b9201e2df74.mp3",
+        "audioSlow": "audio/slow-3512aa28388a.mp3"
+      }
+    ]
+  },
+  {
+    "id": "nc-t26-viet",
+    "stage": 4,
+    "topicId": 26,
+    "title": "Viết: Khởi nghiệp nhỏ & bán hàng online",
+    "type": "viet",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-nc-t26-1",
+      "w-nc-t26-2",
+      "w-nc-t26-3",
+      "w-nc-t26-4",
+      "w-nc-t26-5"
+    ],
+    "writingChars": [
+      {
+        "char": "创",
+        "pinyin": "chuàng",
+        "meaningVi": "khởi nghiệp",
+        "radical": "刂",
+        "radicalNoteVi": "Bộ 刂 là bộ thủ chính của chữ 创.",
+        "lookalikes": [
+          {
+            "hanzi": "人",
+            "pinyin": "rén",
+            "vi": "người"
+          },
+          {
+            "hanzi": "大",
+            "pinyin": "dà",
+            "vi": "to, lớn"
+          }
+        ]
+      },
+      {
+        "char": "网",
+        "pinyin": "wǎng",
+        "meaningVi": "cửa hàng trực tuyến",
+        "radical": "网",
+        "radicalNoteVi": "Bộ 网 là bộ thủ chính của chữ 网.",
+        "lookalikes": [
+          {
+            "hanzi": "人",
+            "pinyin": "rén",
+            "vi": "người"
+          },
+          {
+            "hanzi": "大",
+            "pinyin": "dà",
+            "vi": "to, lớn"
+          }
+        ]
+      },
+      {
+        "char": "顾",
+        "pinyin": "gù",
+        "meaningVi": "khách hàng",
+        "radical": "页",
+        "radicalNoteVi": "Bộ 页 là bộ thủ chính của chữ 顾.",
+        "lookalikes": [
+          {
+            "hanzi": "人",
+            "pinyin": "rén",
+            "vi": "người"
+          },
+          {
+            "hanzi": "大",
+            "pinyin": "dà",
+            "vi": "to, lớn"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nc-t27-giao-tiep",
+    "stage": 4,
+    "topicId": 27,
+    "title": "Tình nguyện & cộng đồng",
+    "type": "giao-tiep",
+    "xp": 45,
+    "coinReward": 58,
+    "storyContextVi": "Ngày 33, Yubao và Linh tới Tây Ninh và tham gia một buổi tình nguyện ở cộng đồng: giúp người già đọc sách và dạy trẻ em học chữ.",
+    "bridgeFromPrevVi": "Từ Lan Châu với câu chuyện khởi nghiệp, hai bạn tới Tây Ninh để sống một ngày vì cộng đồng.",
+    "bridgeToNextVi": "Sau ngày tình nguyện đầy ý nghĩa ở Tây Ninh, Yubao và Linh tới điểm cuối Lhasa để tổng kết toàn bộ hành trình.",
+    "recapWordIds": [],
+    "grammarSpotlight": {
+      "title": "Nói về ý nghĩa 「很有意义」",
+      "formula": "做 + ___ + 很有意义，能帮助别人",
+      "explainVi": "Dùng 很有意义 để nói một việc có ý nghĩa, và 帮助别人 để nói việc đó giúp được người khác.",
+      "vsVietnameseVi": "Tiếng Việt nói 'làm việc này rất có ý nghĩa', tiếng Trung cũng đặt 很有意义 ở cuối câu như một nhận xét chung.",
+      "commonMistakeVi": "Đừng nhầm 意义 (ý nghĩa) với 意思 (ý tứ/thú vị) — gần giống nhau nhưng khác nghĩa.",
+      "examples": [
+        {
+          "hanzi": "做志愿者很有意义。",
+          "pinyin": "zuò zhì yuàn zhě hěn yǒu yì yì.",
+          "vi": "Làm tình nguyện viên rất có ý nghĩa.",
+          "audio": "audio/teacher-700a347fc462.mp3"
+        },
+        {
+          "hanzi": "帮助别人，我的心里很温暖。",
+          "pinyin": "bāng zhù bié ren, wǒ de xīn li hěn wēn nuǎn.",
+          "vi": "Giúp người khác, trong lòng mình rất ấm áp.",
+          "audio": "audio/teacher-453d948ef89d.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Ở nhiều thành phố Trung Quốc, tình nguyện viên mặc áo đỏ và có mặt ở thư viện, bệnh viện và các điểm du lịch để giúp mọi người.",
+    "newWords": [
+      "w-nc-t27-1",
+      "w-nc-t27-2",
+      "w-nc-t27-3",
+      "w-nc-t27-4",
+      "w-nc-t27-5"
+    ],
+    "patterns": [
+      {
+        "id": "p-nc-t27-1",
+        "frame": "做___很有意义。",
+        "pinyin": "zuò ___ hěn yǒu yì yì.",
+        "meaningVi": "Làm ___ rất có ý nghĩa.",
+        "exampleHanzi": "做志愿者很有意义。",
+        "examplePinyin": "zuò zhì yuàn zhě hěn yǒu yì yì.",
+        "exampleVi": "Làm tình nguyện viên rất có ý nghĩa.",
+        "slots": {
+          "promptVi": "Điền từ đúng vào chỗ trống:",
+          "choices": [
+            {
+              "hanzi": "志愿者",
+              "pinyin": "zhì yuàn zhě",
+              "vi": "tình nguyện viên"
+            },
+            {
+              "hanzi": "顾客",
+              "pinyin": "gù kè",
+              "vi": "từ đã học"
+            },
+            {
+              "hanzi": "行业",
+              "pinyin": "háng yè",
+              "vi": "từ đã học"
+            }
+          ],
+          "answerHanzi": "志愿者"
+        },
+        "audio": "audio/teacher-700a347fc462.mp3"
+      },
+      {
+        "id": "p-nc-t27-2",
+        "frame": "我们在___帮助老人。",
+        "pinyin": "wǒ men zài ___ bāng zhù lǎo rén.",
+        "meaningVi": "Chúng mình giúp người già ở ___.",
+        "exampleHanzi": "我们在社区帮助老人。",
+        "examplePinyin": "wǒ men zài shè qū bāng zhù lǎo rén.",
+        "exampleVi": "Chúng mình giúp người già ở cộng đồng.",
+        "slots": {
+          "promptVi": "Điền từ đúng vào chỗ trống:",
+          "choices": [
+            {
+              "hanzi": "社区",
+              "pinyin": "shè qū",
+              "vi": "cộng đồng, khu dân cư"
+            },
+            {
+              "hanzi": "网店",
+              "pinyin": "wǎng diàn",
+              "vi": "từ đã học"
+            },
+            {
+              "hanzi": "将来",
+              "pinyin": "jiāng lái",
+              "vi": "từ đã học"
+            }
+          ],
+          "answerHanzi": "社区"
+        },
+        "audio": "audio/teacher-8f9ffe170ccd.mp3"
+      },
+      {
+        "id": "p-nc-t27-3",
+        "frame": "帮助别人是一种___。",
+        "pinyin": "bāng zhù bié ren shì yī zhǒng ___.",
+        "meaningVi": "Giúp người khác là một sự ___.",
+        "exampleHanzi": "帮助别人是一种贡献。",
+        "examplePinyin": "bāng zhù bié ren shì yī zhǒng gòng xiàn.",
+        "exampleVi": "Giúp người khác là một sự đóng góp.",
+        "slots": {
+          "promptVi": "Điền từ đúng vào chỗ trống:",
+          "choices": [
+            {
+              "hanzi": "贡献",
+              "pinyin": "gòng xiàn",
+              "vi": "đóng góp, cống hiến"
+            },
+            {
+              "hanzi": "挑战",
+              "pinyin": "tiǎo zhàn",
+              "vi": "từ đã học"
+            },
+            {
+              "hanzi": "生意",
+              "pinyin": "shēng yi",
+              "vi": "từ đã học"
+            }
+          ],
+          "answerHanzi": "贡献"
+        },
+        "audio": "audio/teacher-6c190f1b2ed4.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "今天我们去社区做什么？",
+        "pinyin": "jīn tiān wǒ men qù shè qū zuò shén me?",
+        "vi": "Hôm nay chúng mình tới cộng đồng làm gì?",
+        "mode": "npc",
+        "audio": "audio/female-cd21fd52c245.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我们去做志愿者，帮助老人和孩子。",
+        "pinyin": "wǒ men qù zuò zhì yuàn zhě, bāng zhù lǎo rén hé hái zi.",
+        "vi": "Chúng mình đi làm tình nguyện viên, giúp người già và trẻ em.",
+        "mode": "choice",
+        "goalLabel": "Nói việc tình nguyện",
+        "choices": [
+          {
+            "hanzi": "我们去做志愿者，帮助老人和孩子。",
+            "pinyin": "wǒ men qù zuò zhì yuàn zhě, bāng zhù lǎo rén hé hái zi.",
+            "vi": "Chúng mình đi làm tình nguyện viên, giúp người già và trẻ em.",
+            "correct": true
+          },
+          {
+            "hanzi": "我不知道。",
+            "pinyin": "wǒ bù zhī dào.",
+            "vi": "Mình không biết.",
+            "correct": false
+          },
+          {
+            "hanzi": "今天天气很好。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
+            "vi": "Hôm nay thời tiết rất đẹp.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-ecb3b8e19d25.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "你觉得做志愿者怎么样？",
+        "pinyin": "nǐ jué de zuò zhì yuàn zhě zěn me yàng?",
+        "vi": "Bạn thấy làm tình nguyện viên thế nào?",
+        "mode": "npc",
+        "audio": "audio/female-d7185f0010ac.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "做志愿者很有意义，我很开心。",
+        "pinyin": "zuò zhì yuàn zhě hěn yǒu yì yì, wǒ hěn kāi xīn.",
+        "vi": "Làm tình nguyện viên rất có ý nghĩa, mình rất vui.",
+        "mode": "tiles",
+        "goalLabel": "Nói ý nghĩa việc làm",
+        "tilePrompt": [
+          "做志愿者",
+          "很有",
+          "意义我很开心"
+        ],
+        "audio": "audio/male-5b77c2ef82ce.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "老人说什么？",
+        "pinyin": "lǎo rén shuō shén me?",
+        "vi": "Người già nói gì?",
+        "mode": "npc",
+        "audio": "audio/female-75571a1d319f.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "老人说谢谢我们，他的心里很温暖。",
+        "pinyin": "lǎo rén shuō xiè xie wǒ men, tā de xīn li hěn wēn nuǎn.",
+        "vi": "Người già nói cảm ơn chúng mình, trong lòng ông rất ấm áp.",
+        "mode": "choice",
+        "goalLabel": "Kể lại lời người già",
+        "choices": [
+          {
+            "hanzi": "老人说谢谢我们，他的心里很温暖。",
+            "pinyin": "lǎo rén shuō xiè xie wǒ men, tā de xīn li hěn wēn nuǎn.",
+            "vi": "Người già nói cảm ơn chúng mình, trong lòng ông rất ấm áp.",
+            "correct": true
+          },
+          {
+            "hanzi": "我不知道。",
+            "pinyin": "wǒ bù zhī dào.",
+            "vi": "Mình không biết.",
+            "correct": false
+          },
+          {
+            "hanzi": "今天天气很好。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
+            "vi": "Hôm nay thời tiết rất đẹp.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-2b2a9aacf9c6.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "我们明天还来吗？",
+        "pinyin": "wǒ men míng tiān hái lái ma?",
+        "vi": "Ngày mai chúng mình còn tới nữa không?",
+        "mode": "npc",
+        "audio": "audio/female-9217f0cc03ab.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我们明天还来，为社区做贡献。",
+        "pinyin": "wǒ men míng tiān hái lái, wèi shè qū zuò gòng xiàn.",
+        "vi": "Ngày mai chúng mình vẫn tới, đóng góp cho cộng đồng.",
+        "mode": "shadow",
+        "audio": "audio/male-3f6459722bc3.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-nc-t27g-1",
+        "kind": "meaning-choice",
+        "promptVi": "«志愿者» có nghĩa là gì?",
+        "options": [
+          {
+            "label": "tình nguyện viên",
+            "value": "tình nguyện viên"
+          },
+          {
+            "label": "thời tiết hôm nay",
+            "value": "thời tiết hôm nay"
+          },
+          {
+            "label": "một món ăn",
+            "value": "một món ăn"
+          },
+          {
+            "label": "cái bàn",
+            "value": "cái bàn"
+          }
+        ],
+        "answer": "tình nguyện viên"
+      },
+      {
+        "id": "ex-nc-t27g-2",
+        "kind": "meaning-choice",
+        "promptVi": "«社区» có nghĩa là gì?",
+        "options": [
+          {
+            "label": "cộng đồng, khu dân cư",
+            "value": "cộng đồng, khu dân cư"
+          },
+          {
+            "label": "đi ngủ",
+            "value": "đi ngủ"
+          },
+          {
+            "label": "uống nước",
+            "value": "uống nước"
+          },
+          {
+            "label": "xem phim",
+            "value": "xem phim"
+          }
+        ],
+        "answer": "cộng đồng, khu dân cư"
+      },
+      {
+        "id": "ex-nc-t27g-3",
+        "kind": "hanzi-choice",
+        "promptVi": "Chọn chữ Hán có nghĩa 'tình nguyện viên':",
+        "options": [
+          {
+            "label": "志愿者",
+            "value": "志愿者"
+          },
+          {
+            "label": "贡献",
+            "value": "贡献"
+          },
+          {
+            "label": "温暖",
+            "value": "温暖"
+          },
+          {
+            "label": "意义",
+            "value": "意义"
+          }
+        ],
+        "answer": "志愿者"
+      },
+      {
+        "id": "ex-nc-t27g-4",
+        "kind": "match-pairs",
+        "promptVi": "Ghép từ với nghĩa đúng:",
+        "pairs": [
+          {
+            "hanzi": "志愿者",
+            "pinyin": "zhì yuàn zhě",
+            "vi": "tình nguyện viên"
+          },
+          {
+            "hanzi": "社区",
+            "pinyin": "shè qū",
+            "vi": "cộng đồng, khu dân cư"
+          },
+          {
+            "hanzi": "贡献",
+            "pinyin": "gòng xiàn",
+            "vi": "đóng góp, cống hiến"
+          },
+          {
+            "hanzi": "温暖",
+            "pinyin": "wēn nuǎn",
+            "vi": "ấm áp"
+          }
+        ]
+      },
+      {
+        "id": "ex-nc-t27g-5",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ còn thiếu vào câu:",
+        "hanziPrompt": "做___很有意义。",
+        "pinyinPrompt": "zuò ___ hěn yǒu yì yì.",
+        "answer": "志愿者"
+      },
+      {
+        "id": "ex-nc-t27g-6",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép các thẻ thành câu đúng:",
+        "hanziPrompt": "我们去做志愿者，帮助老人和孩子。",
+        "pinyinPrompt": "wǒ men qù zuò zhì yuàn zhě, bāng zhù lǎo rén hé hái zi.",
+        "tiles": [
+          "我们去做",
+          "志愿者帮助老人和孩子"
+        ],
+        "answer": "我们去做志愿者，帮助老人和孩子。"
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "你为什么想做志愿者？",
+        "npcPinyin": "nǐ wèi shén me xiǎng zuò zhì yuàn zhě?",
+        "npcVi": "Vì sao bạn muốn làm tình nguyện viên?",
+        "promptVi": "Nói lý do làm tình nguyện:",
+        "options": [
+          {
+            "hanzi": "因为帮助别人很有意义。",
+            "pinyin": "yīn wèi bāng zhù bié ren hěn yǒu yì yì.",
+            "vi": "Vì giúp người khác rất có ý nghĩa.",
+            "correct": true
+          },
+          {
+            "hanzi": "因为我想赚钱。",
+            "pinyin": "yīn wèi wǒ xiǎng zhuàn qián.",
+            "vi": "Vì mình muốn kiếm tiền.",
+            "correct": false
+          },
+          {
+            "hanzi": "因为今天很冷。",
+            "pinyin": "yīn wèi jīn tiān hěn lěng.",
+            "vi": "Vì hôm nay rất lạnh.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "因为帮助别人很有意义。",
+        "npcAudio": "audio/female-0d376daaa892.mp3",
+        "replyAudio": "audio/male-98879f4fb8f6.mp3"
+      },
+      {
+        "npcHanzi": "你在社区做什么？",
+        "npcPinyin": "nǐ zài shè qū zuò shén me?",
+        "npcVi": "Bạn làm gì ở cộng đồng?",
+        "promptVi": "Kể việc làm ở cộng đồng:",
+        "options": [
+          {
+            "hanzi": "我帮助老人读书，也教孩子写字。",
+            "pinyin": "wǒ bāng zhù lǎo rén dú shū, yě jiào hái zi xiě zì.",
+            "vi": "Mình giúp người già đọc sách, cũng dạy trẻ em viết chữ.",
+            "correct": true
+          },
+          {
+            "hanzi": "我在家睡觉。",
+            "pinyin": "wǒ zài jiā shuì jiào.",
+            "vi": "Mình ngủ ở nhà.",
+            "correct": false
+          },
+          {
+            "hanzi": "我去买衣服。",
+            "pinyin": "wǒ qù mǎi yī fu.",
+            "vi": "Mình đi mua quần áo.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我帮助老人读书，也教孩子写字。",
+        "npcAudio": "audio/female-dc8ea6cef0a3.mp3",
+        "replyAudio": "audio/male-2f31c54942dc.mp3"
+      },
+      {
+        "npcHanzi": "做志愿者以后，你觉得怎么样？",
+        "npcPinyin": "zuò zhì yuàn zhě yǐ hòu, nǐ jué de zěn me yàng?",
+        "npcVi": "Sau khi làm tình nguyện, bạn thấy thế nào?",
+        "promptVi": "Nói cảm nhận sau buổi tình nguyện:",
+        "options": [
+          {
+            "hanzi": "我觉得很温暖，也很开心。",
+            "pinyin": "wǒ jué de hěn wēn nuǎn, yě hěn kāi xīn.",
+            "vi": "Mình thấy rất ấm áp, cũng rất vui.",
+            "correct": true
+          },
+          {
+            "hanzi": "我觉得很累，不想来了。",
+            "pinyin": "wǒ jué de hěn lèi, bù xiǎng lái le.",
+            "vi": "Mình thấy rất mệt, không muốn tới nữa.",
+            "correct": false
+          },
+          {
+            "hanzi": "我觉得电影很好看。",
+            "pinyin": "wǒ jué de diàn yǐng hěn hǎo kàn.",
+            "vi": "Mình thấy phim rất hay.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我觉得很温暖，也很开心。",
+        "npcAudio": "audio/female-28bd26a60724.mp3",
+        "replyAudio": "audio/male-484d88582272.mp3"
+      }
+    ]
+  },
+  {
+    "id": "nc-t27-doc",
+    "stage": 4,
+    "topicId": 27,
+    "title": "Đọc: Một ngày tình nguyện ở Tây Ninh",
+    "type": "doc",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [],
+    "readingId": "r-nc-t27"
+  },
+  {
+    "id": "nc-t27-nghe",
+    "stage": 4,
+    "topicId": 27,
+    "title": "Nghe: Tình nguyện & cộng đồng",
+    "type": "nghe",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-nc-t27-1",
+      "w-nc-t27-2",
+      "w-nc-t27-3",
+      "w-nc-t27-4",
+      "w-nc-t27-5"
+    ],
+    "listeningTracks": [
+      {
+        "id": "lt-nc-t27-1",
+        "speaker": "Linh",
+        "hanzi": "今天我们去社区做什么？",
+        "pinyin": "jīn tiān wǒ men qù shè qū zuò shén me?",
+        "vi": "Hôm nay chúng mình tới cộng đồng làm gì?",
+        "voiceRole": "female",
+        "audio": "audio/female-cd21fd52c245.mp3",
+        "audioSlow": "audio/slow-74a25b0fbd11.mp3"
+      },
+      {
+        "id": "lt-nc-t27-2",
+        "speaker": "Yubao",
+        "hanzi": "我们去做志愿者，帮助老人和孩子。",
+        "pinyin": "wǒ men qù zuò zhì yuàn zhě, bāng zhù lǎo rén hé hái zi.",
+        "vi": "Chúng mình đi làm tình nguyện viên, giúp người già và trẻ em.",
+        "voiceRole": "male",
+        "audio": "audio/male-ecb3b8e19d25.mp3",
+        "audioSlow": "audio/slow-7ee477d9e811.mp3"
+      },
+      {
+        "id": "lt-nc-t27-3",
+        "speaker": "Linh",
+        "hanzi": "你觉得做志愿者怎么样？",
+        "pinyin": "nǐ jué de zuò zhì yuàn zhě zěn me yàng?",
+        "vi": "Bạn thấy làm tình nguyện viên thế nào?",
+        "voiceRole": "female",
+        "audio": "audio/female-d7185f0010ac.mp3",
+        "audioSlow": "audio/slow-5f662186e29d.mp3"
+      },
+      {
+        "id": "lt-nc-t27-4",
+        "speaker": "Yubao",
+        "hanzi": "做志愿者很有意义，我很开心。",
+        "pinyin": "zuò zhì yuàn zhě hěn yǒu yì yì, wǒ hěn kāi xīn.",
+        "vi": "Làm tình nguyện viên rất có ý nghĩa, mình rất vui.",
+        "voiceRole": "male",
+        "audio": "audio/male-5b77c2ef82ce.mp3",
+        "audioSlow": "audio/slow-6cbcf2d2586f.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-nc-t27n-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe và trả lời câu 1:",
+        "audioText": "今天我们去社区做什么？",
+        "options": [
+          {
+            "label": "Hôm nay chúng mình tới cộng đồng làm gì?",
+            "value": "Hôm nay chúng mình tới cộng đồng làm gì?"
+          },
+          {
+            "label": "Không liên quan tới bài học",
+            "value": "Không liên quan tới bài học"
+          }
+        ],
+        "answer": "Hôm nay chúng mình tới cộng đồng làm gì?",
+        "explainVi": "Câu nghe là: 今天我们去社区做什么？ — Hôm nay chúng mình tới cộng đồng làm gì?",
+        "audio": "audio/teacher-22766d80c8fa.mp3",
+        "audioSlow": "audio/slow-74a25b0fbd11.mp3"
+      },
+      {
+        "id": "ex-nc-t27n-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe và trả lời câu 2:",
+        "audioText": "我们去做志愿者，帮助老人和孩子。",
+        "options": [
+          {
+            "label": "Chúng mình đi làm tình nguyện viên, giúp người già và trẻ em.",
+            "value": "Chúng mình đi làm tình nguyện viên, giúp người già và trẻ em."
+          },
+          {
+            "label": "Không liên quan tới bài học",
+            "value": "Không liên quan tới bài học"
+          }
+        ],
+        "answer": "Chúng mình đi làm tình nguyện viên, giúp người già và trẻ em.",
+        "explainVi": "Câu nghe là: 我们去做志愿者，帮助老人和孩子。 — Chúng mình đi làm tình nguyện viên, giúp người già và trẻ em.",
+        "audio": "audio/teacher-02a0da80e3bd.mp3",
+        "audioSlow": "audio/slow-7ee477d9e811.mp3"
+      },
+      {
+        "id": "ex-nc-t27n-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe và trả lời câu 3:",
+        "audioText": "你觉得做志愿者怎么样？",
+        "options": [
+          {
+            "label": "Bạn thấy làm tình nguyện viên thế nào?",
+            "value": "Bạn thấy làm tình nguyện viên thế nào?"
+          },
+          {
+            "label": "Không liên quan tới bài học",
+            "value": "Không liên quan tới bài học"
+          }
+        ],
+        "answer": "Bạn thấy làm tình nguyện viên thế nào?",
+        "explainVi": "Câu nghe là: 你觉得做志愿者怎么样？ — Bạn thấy làm tình nguyện viên thế nào?",
+        "audio": "audio/teacher-fa38c373c2ae.mp3",
+        "audioSlow": "audio/slow-5f662186e29d.mp3"
+      },
+      {
+        "id": "ex-nc-t27n-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và trả lời câu 4:",
+        "audioText": "做志愿者很有意义，我很开心。",
+        "options": [
+          {
+            "label": "Làm tình nguyện viên rất có ý nghĩa, mình rất vui.",
+            "value": "Làm tình nguyện viên rất có ý nghĩa, mình rất vui."
+          },
+          {
+            "label": "Không liên quan tới bài học",
+            "value": "Không liên quan tới bài học"
+          }
+        ],
+        "answer": "Làm tình nguyện viên rất có ý nghĩa, mình rất vui.",
+        "explainVi": "Câu nghe là: 做志愿者很有意义，我很开心。 — Làm tình nguyện viên rất có ý nghĩa, mình rất vui.",
+        "audio": "audio/teacher-b40cb33e50f4.mp3",
+        "audioSlow": "audio/slow-6cbcf2d2586f.mp3"
+      },
+      {
+        "id": "ex-nc-t27n-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe và trả lời câu 5:",
+        "audioText": "老人说什么？",
+        "options": [
+          {
+            "label": "Người già nói gì?",
+            "value": "Người già nói gì?"
+          },
+          {
+            "label": "Không liên quan tới bài học",
+            "value": "Không liên quan tới bài học"
+          }
+        ],
+        "answer": "Người già nói gì?",
+        "explainVi": "Câu nghe là: 老人说什么？ — Người già nói gì?",
+        "audio": "audio/teacher-8ea0d6f27c49.mp3",
+        "audioSlow": "audio/slow-a376c281af62.mp3"
+      },
+      {
+        "id": "ex-nc-t27n-6",
+        "kind": "dictation",
+        "promptVi": "Nghe và trả lời câu 6:",
+        "audioText": "老人说谢谢我们，他的心里很温暖。",
+        "options": [
+          {
+            "label": "Người già nói cảm ơn chúng mình, trong lòng ông rất ấm áp.",
+            "value": "Người già nói cảm ơn chúng mình, trong lòng ông rất ấm áp."
+          },
+          {
+            "label": "Không liên quan tới bài học",
+            "value": "Không liên quan tới bài học"
+          }
+        ],
+        "answer": "Người già nói cảm ơn chúng mình, trong lòng ông rất ấm áp.",
+        "explainVi": "Câu nghe là: 老人说谢谢我们，他的心里很温暖。 — Người già nói cảm ơn chúng mình, trong lòng ông rất ấm áp.",
+        "audio": "audio/teacher-e5a1e73382c2.mp3",
+        "audioSlow": "audio/slow-3746aad38504.mp3"
+      }
+    ]
+  },
+  {
+    "id": "nc-t27-viet",
+    "stage": 4,
+    "topicId": 27,
+    "title": "Viết: Tình nguyện & cộng đồng",
+    "type": "viet",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-nc-t27-1",
+      "w-nc-t27-2",
+      "w-nc-t27-3",
+      "w-nc-t27-4",
+      "w-nc-t27-5"
+    ],
+    "writingChars": [
+      {
+        "char": "志",
+        "pinyin": "zhì",
+        "meaningVi": "tình nguyện viên",
+        "radical": "心",
+        "radicalNoteVi": "Bộ 心 là bộ thủ chính của chữ 志.",
+        "lookalikes": [
+          {
+            "hanzi": "人",
+            "pinyin": "rén",
+            "vi": "người"
+          },
+          {
+            "hanzi": "大",
+            "pinyin": "dà",
+            "vi": "to, lớn"
+          }
+        ]
+      },
+      {
+        "char": "社",
+        "pinyin": "shè",
+        "meaningVi": "cộng đồng, khu dân cư",
+        "radical": "礻",
+        "radicalNoteVi": "Bộ 礻 là bộ thủ chính của chữ 社.",
+        "lookalikes": [
+          {
+            "hanzi": "人",
+            "pinyin": "rén",
+            "vi": "người"
+          },
+          {
+            "hanzi": "大",
+            "pinyin": "dà",
+            "vi": "to, lớn"
+          }
+        ]
+      },
+      {
+        "char": "贡",
+        "pinyin": "gòng",
+        "meaningVi": "đóng góp, cống hiến",
+        "radical": "贝",
+        "radicalNoteVi": "Bộ 贝 là bộ thủ chính của chữ 贡.",
+        "lookalikes": [
+          {
+            "hanzi": "人",
+            "pinyin": "rén",
+            "vi": "người"
+          },
+          {
+            "hanzi": "大",
+            "pinyin": "dà",
+            "vi": "to, lớn"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nc-t28-giao-tiep",
+    "stage": 4,
+    "topicId": 28,
+    "title": "Tổng kết hành trình & thuyết trình",
+    "type": "giao-tiep",
+    "xp": 45,
+    "coinReward": 58,
+    "storyContextVi": "Ngày 34, ngày cuối của hành trình, Yubao và Linh tới Lhasa. Trước bạn bè, Yubao trình bày bài tổng kết: nhìn lại 34 ngày, kể điều thu được lớn nhất và lời hẹn tiếp tục cố gắng.",
+    "bridgeFromPrevVi": "Từ Tây Ninh với một ngày tình nguyện ấm áp, Yubao và Linh tới Lhasa — điểm cuối của hành trình 34 ngày.",
+    "bridgeToNextVi": "Hành trình khép lại ở Lhasa, nhưng Yubao và Linh hẹn nhau: học xong, sẽ quay lại Trung Quốc một lần nữa, đi tiếp những nơi chưa tới.",
+    "recapWordIds": [],
+    "grammarSpotlight": {
+      "title": "Trình bày tổng kết 「回顾一下」",
+      "formula": "回顾一下，我最大的 + ___ + 是…",
+      "explainVi": "Mở đầu bài tổng kết bằng 回顾一下 (nhìn lại một chút), sau đó nói 我最大的收获是… để nêu điều thu được lớn nhất.",
+      "vsVietnameseVi": "Tiếng Việt nói 'nhìn lại thì, điều mình thu được lớn nhất là…', tiếng Trung dùng đúng khung 回顾一下，我最大的收获是… khi thuyết trình.",
+      "commonMistakeVi": "Đừng nhầm 收获 (điều thu được) với nghĩa 'thu nhập' — bài này chỉ dùng 收获 cho bài học và trải nghiệm.",
+      "examples": [
+        {
+          "hanzi": "回顾一下，我最大的收获是学会了努力。",
+          "pinyin": "huí gù yī xià, wǒ zuì dà de shōu huò shì xué huì le nǔ lì.",
+          "vi": "Nhìn lại, điều thu được lớn nhất của mình là đã học được cách cố gắng.",
+          "audio": "audio/teacher-8e2ab1797600.mp3"
+        },
+        {
+          "hanzi": "这些照片很珍贵，我要好好展示给大家看。",
+          "pinyin": "zhè xiē zhào piàn hěn zhēn guì, wǒ yào hǎo hǎo zhǎn shì gěi dà jiā kàn.",
+          "vi": "Những tấm ảnh này rất quý giá, mình sẽ trình bày cho mọi người xem.",
+          "audio": "audio/teacher-13bb281aceda.mp3"
+        }
+      ]
+    },
+    "cultureTipVi": "Lhasa nằm ở độ cao hơn 3.600 mét; người tới đây nên đi chậm, uống nhiều nước và nghỉ ngơi đầy đủ trong những ngày đầu.",
+    "newWords": [
+      "w-nc-t28-1",
+      "w-nc-t28-2",
+      "w-nc-t28-3",
+      "w-nc-t28-4",
+      "w-nc-t28-5"
+    ],
+    "patterns": [
+      {
+        "id": "p-nc-t28-1",
+        "frame": "___一下，我最大的收获是朋友。",
+        "pinyin": "___ yī xià, wǒ zuì dà de shōu huò shì péng you.",
+        "meaningVi": "___ một chút, điều thu được lớn nhất của mình là bạn bè.",
+        "exampleHanzi": "回顾一下，我最大的收获是朋友。",
+        "examplePinyin": "huí gù yī xià, wǒ zuì dà de shōu huò shì péng you.",
+        "exampleVi": "nhìn lại một chút, điều thu được lớn nhất của mình là bạn bè.",
+        "slots": {
+          "promptVi": "Điền từ đúng vào chỗ trống:",
+          "choices": [
+            {
+              "hanzi": "回顾",
+              "pinyin": "huí gù",
+              "vi": "nhìn lại, hồi tưởng"
+            },
+            {
+              "hanzi": "创业",
+              "pinyin": "chuàng yè",
+              "vi": "từ đã học"
+            },
+            {
+              "hanzi": "挑战",
+              "pinyin": "tiǎo zhàn",
+              "vi": "từ đã học"
+            }
+          ],
+          "answerHanzi": "回顾"
+        },
+        "audio": "audio/teacher-5fc9a3ab7ce6.mp3"
+      },
+      {
+        "id": "p-nc-t28-2",
+        "frame": "我要把照片___给大家看。",
+        "pinyin": "wǒ yào bǎ zhào piàn ___ gěi dà jiā kàn.",
+        "meaningVi": "Mình sẽ ___ ảnh cho mọi người xem.",
+        "exampleHanzi": "我要把照片展示给大家看。",
+        "examplePinyin": "wǒ yào bǎ zhào piàn zhǎn shì gěi dà jiā kàn.",
+        "exampleVi": "Mình sẽ trình bày ảnh cho mọi người xem.",
+        "slots": {
+          "promptVi": "Điền từ đúng vào chỗ trống:",
+          "choices": [
+            {
+              "hanzi": "展示",
+              "pinyin": "zhǎn shì",
+              "vi": "trình bày, trưng bày"
+            },
+            {
+              "hanzi": "赚钱",
+              "pinyin": "zhuàn qián",
+              "vi": "từ đã học"
+            },
+            {
+              "hanzi": "贡献",
+              "pinyin": "gòng xiàn",
+              "vi": "từ đã học"
+            }
+          ],
+          "answerHanzi": "展示"
+        },
+        "audio": "audio/teacher-3b9c239d0cca.mp3"
+      },
+      {
+        "id": "p-nc-t28-3",
+        "frame": "这段回忆很___。",
+        "pinyin": "zhè duàn huí yì hěn ___.",
+        "meaningVi": "Đoạn hồi ức này rất ___.",
+        "exampleHanzi": "这段回忆很珍贵。",
+        "examplePinyin": "zhè duàn huí yì hěn zhēn guì.",
+        "exampleVi": "Đoạn hồi ức này rất quý giá.",
+        "slots": {
+          "promptVi": "Điền từ đúng vào chỗ trống:",
+          "choices": [
+            {
+              "hanzi": "珍贵",
+              "pinyin": "zhēn guì",
+              "vi": "quý giá, trân quý"
+            },
+            {
+              "hanzi": "温暖",
+              "pinyin": "wēn nuǎn",
+              "vi": "từ đã học"
+            },
+            {
+              "hanzi": "成功",
+              "pinyin": "chéng gōng",
+              "vi": "từ đã học"
+            }
+          ],
+          "answerHanzi": "珍贵"
+        },
+        "audio": "audio/teacher-ab28f722282d.mp3"
+      }
+    ],
+    "dialogue": [
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "今天你要展示什么？",
+        "pinyin": "jīn tiān nǐ yào zhǎn shì shén me?",
+        "vi": "Hôm nay bạn sẽ trình bày gì?",
+        "mode": "npc",
+        "audio": "audio/female-512fe0a27b1a.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我要回顾我们的旅游，说说我的收获。",
+        "pinyin": "wǒ yào huí gù wǒ men de lǚ yóu, shuō shuo wǒ de shōu huò.",
+        "vi": "Mình sẽ nhìn lại chuyến đi của chúng mình, nói về điều mình thu được.",
+        "mode": "choice",
+        "goalLabel": "Nói nội dung tổng kết",
+        "choices": [
+          {
+            "hanzi": "我要回顾我们的旅游，说说我的收获。",
+            "pinyin": "wǒ yào huí gù wǒ men de lǚ yóu, shuō shuo wǒ de shōu huò.",
+            "vi": "Mình sẽ nhìn lại chuyến đi của chúng mình, nói về điều mình thu được.",
+            "correct": true
+          },
+          {
+            "hanzi": "我不知道。",
+            "pinyin": "wǒ bù zhī dào.",
+            "vi": "Mình không biết.",
+            "correct": false
+          },
+          {
+            "hanzi": "今天天气很好。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
+            "vi": "Hôm nay thời tiết rất đẹp.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-6a24a6ab40f5.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "你最大的收获是什么？",
+        "pinyin": "nǐ zuì dà de shōu huò shì shén me?",
+        "vi": "Điều thu được lớn nhất của bạn là gì?",
+        "mode": "npc",
+        "audio": "audio/female-4a0c97da156b.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我最大的收获是学会了中文，也认识了很多朋友。",
+        "pinyin": "wǒ zuì dà de shōu huò shì xué huì le Zhōng wén, yě rèn shi le hěn duō péng you.",
+        "vi": "Điều thu được lớn nhất của mình là học được tiếng Trung, cũng quen được nhiều bạn bè.",
+        "mode": "tiles",
+        "goalLabel": "Nêu thu hoạch lớn nhất",
+        "tilePrompt": [
+          "我最大的收获",
+          "是学会了中文也",
+          "认识了很多朋友"
+        ],
+        "audio": "audio/male-871d16ac6d8d.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "这些照片怎么样？",
+        "pinyin": "zhè xiē zhào piàn zěn me yàng?",
+        "vi": "Những tấm ảnh này thế nào?",
+        "mode": "npc",
+        "audio": "audio/female-649463311235.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "这些照片很珍贵，是我们珍贵的回忆。",
+        "pinyin": "zhè xiē zhào piàn hěn zhēn guì, shì wǒ men zhēn guì de huí yì.",
+        "vi": "Những tấm ảnh này rất quý giá, là hồi ức quý giá của chúng mình.",
+        "mode": "choice",
+        "goalLabel": "Nói về ảnh kỷ niệm",
+        "choices": [
+          {
+            "hanzi": "这些照片很珍贵，是我们珍贵的回忆。",
+            "pinyin": "zhè xiē zhào piàn hěn zhēn guì, shì wǒ men zhēn guì de huí yì.",
+            "vi": "Những tấm ảnh này rất quý giá, là hồi ức quý giá của chúng mình.",
+            "correct": true
+          },
+          {
+            "hanzi": "我不知道。",
+            "pinyin": "wǒ bù zhī dào.",
+            "vi": "Mình không biết.",
+            "correct": false
+          },
+          {
+            "hanzi": "今天天气很好。",
+            "pinyin": "jīn tiān tiān qì hěn hǎo.",
+            "vi": "Hôm nay thời tiết rất đẹp.",
+            "correct": false
+          }
+        ],
+        "audio": "audio/male-4f2e2e4f14ed.mp3"
+      },
+      {
+        "speaker": "Linh",
+        "voiceRole": "female",
+        "hanzi": "旅游结束了，你还想继续学中文吗？",
+        "pinyin": "lǚ yóu jié shù le, nǐ hái xiǎng jì xù xué Zhōng wén ma?",
+        "vi": "Chuyến đi kết thúc rồi, bạn còn muốn tiếp tục học tiếng Trung không?",
+        "mode": "npc",
+        "audio": "audio/female-041fb33eb850.mp3"
+      },
+      {
+        "speaker": "Yubao",
+        "voiceRole": "male",
+        "hanzi": "我想继续学中文，也想继续努力。谢谢大家！",
+        "pinyin": "wǒ xiǎng jì xù xué Zhōng wén, yě xiǎng jì xù nǔ lì. xiè xie dà jiā!",
+        "vi": "Mình muốn tiếp tục học tiếng Trung, cũng muốn tiếp tục cố gắng. Cảm ơn mọi người!",
+        "mode": "shadow",
+        "audio": "audio/male-7b07a58a94b4.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-nc-t28g-1",
+        "kind": "meaning-choice",
+        "promptVi": "«回顾» có nghĩa là gì?",
+        "options": [
+          {
+            "label": "nhìn lại, hồi tưởng",
+            "value": "nhìn lại, hồi tưởng"
+          },
+          {
+            "label": "thời tiết hôm nay",
+            "value": "thời tiết hôm nay"
+          },
+          {
+            "label": "một món ăn",
+            "value": "một món ăn"
+          },
+          {
+            "label": "cái bàn",
+            "value": "cái bàn"
+          }
+        ],
+        "answer": "nhìn lại, hồi tưởng"
+      },
+      {
+        "id": "ex-nc-t28g-2",
+        "kind": "meaning-choice",
+        "promptVi": "«收获» có nghĩa là gì?",
+        "options": [
+          {
+            "label": "thu hoạch, điều thu được",
+            "value": "thu hoạch, điều thu được"
+          },
+          {
+            "label": "đi ngủ",
+            "value": "đi ngủ"
+          },
+          {
+            "label": "uống nước",
+            "value": "uống nước"
+          },
+          {
+            "label": "xem phim",
+            "value": "xem phim"
+          }
+        ],
+        "answer": "thu hoạch, điều thu được"
+      },
+      {
+        "id": "ex-nc-t28g-3",
+        "kind": "hanzi-choice",
+        "promptVi": "Chọn chữ Hán có nghĩa 'nhìn lại, hồi tưởng':",
+        "options": [
+          {
+            "label": "回顾",
+            "value": "回顾"
+          },
+          {
+            "label": "展示",
+            "value": "展示"
+          },
+          {
+            "label": "珍贵",
+            "value": "珍贵"
+          },
+          {
+            "label": "继续",
+            "value": "继续"
+          }
+        ],
+        "answer": "回顾"
+      },
+      {
+        "id": "ex-nc-t28g-4",
+        "kind": "match-pairs",
+        "promptVi": "Ghép từ với nghĩa đúng:",
+        "pairs": [
+          {
+            "hanzi": "回顾",
+            "pinyin": "huí gù",
+            "vi": "nhìn lại, hồi tưởng"
+          },
+          {
+            "hanzi": "收获",
+            "pinyin": "shōu huò",
+            "vi": "thu hoạch, điều thu được"
+          },
+          {
+            "hanzi": "展示",
+            "pinyin": "zhǎn shì",
+            "vi": "trình bày, trưng bày"
+          },
+          {
+            "hanzi": "珍贵",
+            "pinyin": "zhēn guì",
+            "vi": "quý giá, trân quý"
+          }
+        ]
+      },
+      {
+        "id": "ex-nc-t28g-5",
+        "kind": "fill-blank",
+        "promptVi": "Điền từ còn thiếu vào câu:",
+        "hanziPrompt": "___一下，我最大的收获是朋友。",
+        "pinyinPrompt": "___ yī xià, wǒ zuì dà de shōu huò shì péng you.",
+        "answer": "回顾"
+      },
+      {
+        "id": "ex-nc-t28g-6",
+        "kind": "sentence-tiles",
+        "promptVi": "Ghép các thẻ thành câu đúng:",
+        "hanziPrompt": "我要回顾我们的旅游，说说我的收获。",
+        "pinyinPrompt": "wǒ yào huí gù wǒ men de lǚ yóu, shuō shuo wǒ de shōu huò.",
+        "tiles": [
+          "我要回顾",
+          "我们的旅游说说我的收获"
+        ],
+        "answer": "我要回顾我们的旅游，说说我的收获。"
+      }
+    ],
+    "roleplay": [
+      {
+        "npcHanzi": "请回顾一下你的旅游。",
+        "npcPinyin": "qǐng huí gù yī xià nǐ de lǚ yóu.",
+        "npcVi": "Hãy nhìn lại chuyến đi của bạn.",
+        "promptVi": "Mở đầu bài tổng kết:",
+        "options": [
+          {
+            "hanzi": "回顾一下，我去了很多城市，学了很多东西。",
+            "pinyin": "huí gù yī xià, wǒ qù le hěn duō chéng shì, xué le hěn duō dōng xi.",
+            "vi": "Nhìn lại, mình đã đi nhiều thành phố, học được nhiều điều.",
+            "correct": true
+          },
+          {
+            "hanzi": "我昨天吃了很多水果。",
+            "pinyin": "wǒ zuó tiān chī le hěn duō shuǐ guǒ.",
+            "vi": "Hôm qua mình ăn nhiều trái cây.",
+            "correct": false
+          },
+          {
+            "hanzi": "这家店的生意不错。",
+            "pinyin": "zhè jiā diàn de shēng yi bù cuò.",
+            "vi": "Việc buôn bán của cửa hàng này khá tốt.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "回顾一下，我去了很多城市，学了很多东西。",
+        "npcAudio": "audio/female-676a626980c8.mp3",
+        "replyAudio": "audio/male-5d6bacdd3bd4.mp3"
+      },
+      {
+        "npcHanzi": "你最大的收获是什么？",
+        "npcPinyin": "nǐ zuì dà de shōu huò shì shén me?",
+        "npcVi": "Điều thu được lớn nhất của bạn là gì?",
+        "promptVi": "Nêu thu hoạch lớn nhất:",
+        "options": [
+          {
+            "hanzi": "我最大的收获是认识了很多朋友。",
+            "pinyin": "wǒ zuì dà de shōu huò shì rèn shi le hěn duō péng you.",
+            "vi": "Điều thu được lớn nhất của mình là quen được nhiều bạn bè.",
+            "correct": true
+          },
+          {
+            "hanzi": "我最大的问题是手机没电了。",
+            "pinyin": "wǒ zuì dà de wèn tí shì shǒu jī méi diàn le.",
+            "vi": "Vấn đề lớn nhất của mình là điện thoại hết pin.",
+            "correct": false
+          },
+          {
+            "hanzi": "我想去睡觉了。",
+            "pinyin": "wǒ xiǎng qù shuì jiào le.",
+            "vi": "Mình muốn đi ngủ rồi.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我最大的收获是认识了很多朋友。",
+        "npcAudio": "audio/female-4a0c97da156b.mp3",
+        "replyAudio": "audio/male-e6e822c059cb.mp3"
+      },
+      {
+        "npcHanzi": "旅游结束以后，你想做什么？",
+        "npcPinyin": "lǚ yóu jié shù yǐ hòu, nǐ xiǎng zuò shén me?",
+        "npcVi": "Sau khi chuyến đi kết thúc, bạn muốn làm gì?",
+        "promptVi": "Nói dự định tiếp theo:",
+        "options": [
+          {
+            "hanzi": "我想继续学中文，继续努力。",
+            "pinyin": "wǒ xiǎng jì xù xué Zhōng wén, jì xù nǔ lì.",
+            "vi": "Mình muốn tiếp tục học tiếng Trung, tiếp tục cố gắng.",
+            "correct": true
+          },
+          {
+            "hanzi": "我想回家看电视。",
+            "pinyin": "wǒ xiǎng huí jiā kàn diàn shì.",
+            "vi": "Mình muốn về nhà xem ti vi.",
+            "correct": false
+          },
+          {
+            "hanzi": "我想买一件衣服。",
+            "pinyin": "wǒ xiǎng mǎi yī jiàn yī fu.",
+            "vi": "Mình muốn mua một bộ quần áo.",
+            "correct": false
+          }
+        ],
+        "expectedHanzi": "我想继续学中文，继续努力。",
+        "npcAudio": "audio/female-56ba5f7f3319.mp3",
+        "replyAudio": "audio/male-1c06a82e685a.mp3"
+      }
+    ]
+  },
+  {
+    "id": "nc-t28-doc",
+    "stage": 4,
+    "topicId": 28,
+    "title": "Đọc: Bài tổng kết ở Lhasa",
+    "type": "doc",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [],
+    "readingId": "r-nc-t28"
+  },
+  {
+    "id": "nc-t28-nghe",
+    "stage": 4,
+    "topicId": 28,
+    "title": "Nghe: Tổng kết hành trình & thuyết trình",
+    "type": "nghe",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-nc-t28-1",
+      "w-nc-t28-2",
+      "w-nc-t28-3",
+      "w-nc-t28-4",
+      "w-nc-t28-5"
+    ],
+    "listeningTracks": [
+      {
+        "id": "lt-nc-t28-1",
+        "speaker": "Linh",
+        "hanzi": "今天你要展示什么？",
+        "pinyin": "jīn tiān nǐ yào zhǎn shì shén me?",
+        "vi": "Hôm nay bạn sẽ trình bày gì?",
+        "voiceRole": "female",
+        "audio": "audio/female-512fe0a27b1a.mp3",
+        "audioSlow": "audio/slow-742da3540281.mp3"
+      },
+      {
+        "id": "lt-nc-t28-2",
+        "speaker": "Yubao",
+        "hanzi": "我要回顾我们的旅游，说说我的收获。",
+        "pinyin": "wǒ yào huí gù wǒ men de lǚ yóu, shuō shuo wǒ de shōu huò.",
+        "vi": "Mình sẽ nhìn lại chuyến đi của chúng mình, nói về điều mình thu được.",
+        "voiceRole": "male",
+        "audio": "audio/male-6a24a6ab40f5.mp3",
+        "audioSlow": "audio/slow-7995b124ee4e.mp3"
+      },
+      {
+        "id": "lt-nc-t28-3",
+        "speaker": "Linh",
+        "hanzi": "你最大的收获是什么？",
+        "pinyin": "nǐ zuì dà de shōu huò shì shén me?",
+        "vi": "Điều thu được lớn nhất của bạn là gì?",
+        "voiceRole": "female",
+        "audio": "audio/female-4a0c97da156b.mp3",
+        "audioSlow": "audio/slow-982adc4625d5.mp3"
+      },
+      {
+        "id": "lt-nc-t28-4",
+        "speaker": "Yubao",
+        "hanzi": "我最大的收获是学会了中文，也认识了很多朋友。",
+        "pinyin": "wǒ zuì dà de shōu huò shì xué huì le Zhōng wén, yě rèn shi le hěn duō péng you.",
+        "vi": "Điều thu được lớn nhất của mình là học được tiếng Trung, cũng quen được nhiều bạn bè.",
+        "voiceRole": "male",
+        "audio": "audio/male-871d16ac6d8d.mp3",
+        "audioSlow": "audio/slow-4b07e82d757d.mp3"
+      }
+    ],
+    "exercises": [
+      {
+        "id": "ex-nc-t28n-1",
+        "kind": "listen-meaning",
+        "promptVi": "Nghe và trả lời câu 1:",
+        "audioText": "今天你要展示什么？",
+        "options": [
+          {
+            "label": "Hôm nay bạn sẽ trình bày gì?",
+            "value": "Hôm nay bạn sẽ trình bày gì?"
+          },
+          {
+            "label": "Không liên quan tới bài học",
+            "value": "Không liên quan tới bài học"
+          }
+        ],
+        "answer": "Hôm nay bạn sẽ trình bày gì?",
+        "explainVi": "Câu nghe là: 今天你要展示什么？ — Hôm nay bạn sẽ trình bày gì?",
+        "audio": "audio/teacher-706009e29a18.mp3",
+        "audioSlow": "audio/slow-742da3540281.mp3"
+      },
+      {
+        "id": "ex-nc-t28n-2",
+        "kind": "listen-hanzi",
+        "promptVi": "Nghe và trả lời câu 2:",
+        "audioText": "我要回顾我们的旅游，说说我的收获。",
+        "options": [
+          {
+            "label": "Mình sẽ nhìn lại chuyến đi của chúng mình, nói về điều mình thu được.",
+            "value": "Mình sẽ nhìn lại chuyến đi của chúng mình, nói về điều mình thu được."
+          },
+          {
+            "label": "Không liên quan tới bài học",
+            "value": "Không liên quan tới bài học"
+          }
+        ],
+        "answer": "Mình sẽ nhìn lại chuyến đi của chúng mình, nói về điều mình thu được.",
+        "explainVi": "Câu nghe là: 我要回顾我们的旅游，说说我的收获。 — Mình sẽ nhìn lại chuyến đi của chúng mình, nói về điều mình thu được.",
+        "audio": "audio/teacher-cb5c1cde9ef8.mp3",
+        "audioSlow": "audio/slow-7995b124ee4e.mp3"
+      },
+      {
+        "id": "ex-nc-t28n-3",
+        "kind": "listen-tiles",
+        "promptVi": "Nghe và trả lời câu 3:",
+        "audioText": "你最大的收获是什么？",
+        "options": [
+          {
+            "label": "Điều thu được lớn nhất của bạn là gì?",
+            "value": "Điều thu được lớn nhất của bạn là gì?"
+          },
+          {
+            "label": "Không liên quan tới bài học",
+            "value": "Không liên quan tới bài học"
+          }
+        ],
+        "answer": "Điều thu được lớn nhất của bạn là gì?",
+        "explainVi": "Câu nghe là: 你最大的收获是什么？ — Điều thu được lớn nhất của bạn là gì?",
+        "audio": "audio/teacher-265ed2a65573.mp3",
+        "audioSlow": "audio/slow-982adc4625d5.mp3"
+      },
+      {
+        "id": "ex-nc-t28n-4",
+        "kind": "listen-blank",
+        "promptVi": "Nghe và trả lời câu 4:",
+        "audioText": "我最大的收获是学会了中文，也认识了很多朋友。",
+        "options": [
+          {
+            "label": "Điều thu được lớn nhất của mình là học được tiếng Trung, cũng quen được nhiều bạn bè.",
+            "value": "Điều thu được lớn nhất của mình là học được tiếng Trung, cũng quen được nhiều bạn bè."
+          },
+          {
+            "label": "Không liên quan tới bài học",
+            "value": "Không liên quan tới bài học"
+          }
+        ],
+        "answer": "Điều thu được lớn nhất của mình là học được tiếng Trung, cũng quen được nhiều bạn bè.",
+        "explainVi": "Câu nghe là: 我最大的收获是学会了中文，也认识了很多朋友。 — Điều thu được lớn nhất của mình là học được tiếng Trung, cũng quen được nhiều bạn bè.",
+        "audio": "audio/teacher-a82218b433f0.mp3",
+        "audioSlow": "audio/slow-4b07e82d757d.mp3"
+      },
+      {
+        "id": "ex-nc-t28n-5",
+        "kind": "listen-dialogue",
+        "promptVi": "Nghe và trả lời câu 5:",
+        "audioText": "这些照片怎么样？",
+        "options": [
+          {
+            "label": "Những tấm ảnh này thế nào?",
+            "value": "Những tấm ảnh này thế nào?"
+          },
+          {
+            "label": "Không liên quan tới bài học",
+            "value": "Không liên quan tới bài học"
+          }
+        ],
+        "answer": "Những tấm ảnh này thế nào?",
+        "explainVi": "Câu nghe là: 这些照片怎么样？ — Những tấm ảnh này thế nào?",
+        "audio": "audio/teacher-f8edb68ffc6b.mp3",
+        "audioSlow": "audio/slow-496309723e80.mp3"
+      },
+      {
+        "id": "ex-nc-t28n-6",
+        "kind": "dictation",
+        "promptVi": "Nghe và trả lời câu 6:",
+        "audioText": "这些照片很珍贵，是我们珍贵的回忆。",
+        "options": [
+          {
+            "label": "Những tấm ảnh này rất quý giá, là hồi ức quý giá của chúng mình.",
+            "value": "Những tấm ảnh này rất quý giá, là hồi ức quý giá của chúng mình."
+          },
+          {
+            "label": "Không liên quan tới bài học",
+            "value": "Không liên quan tới bài học"
+          }
+        ],
+        "answer": "Những tấm ảnh này rất quý giá, là hồi ức quý giá của chúng mình.",
+        "explainVi": "Câu nghe là: 这些照片很珍贵，是我们珍贵的回忆。 — Những tấm ảnh này rất quý giá, là hồi ức quý giá của chúng mình.",
+        "audio": "audio/teacher-f42bf1085b3d.mp3",
+        "audioSlow": "audio/slow-222ed24611cd.mp3"
+      }
+    ]
+  },
+  {
+    "id": "nc-t28-viet",
+    "stage": 4,
+    "topicId": 28,
+    "title": "Viết: Tổng kết hành trình & thuyết trình",
+    "type": "viet",
+    "xp": 25,
+    "coinReward": 30,
+    "newWords": [
+      "w-nc-t28-1",
+      "w-nc-t28-2",
+      "w-nc-t28-3",
+      "w-nc-t28-4",
+      "w-nc-t28-5"
+    ],
+    "writingChars": [
+      {
+        "char": "回",
+        "pinyin": "huí",
+        "meaningVi": "nhìn lại, hồi tưởng",
+        "radical": "口",
+        "radicalNoteVi": "Bộ 口 là bộ thủ chính của chữ 回.",
+        "lookalikes": [
+          {
+            "hanzi": "人",
+            "pinyin": "rén",
+            "vi": "người"
+          },
+          {
+            "hanzi": "大",
+            "pinyin": "dà",
+            "vi": "to, lớn"
+          }
+        ]
+      },
+      {
+        "char": "收",
+        "pinyin": "shōu",
+        "meaningVi": "thu hoạch, điều thu được",
+        "radical": "攵",
+        "radicalNoteVi": "Bộ 攵 là bộ thủ chính của chữ 收.",
+        "lookalikes": [
+          {
+            "hanzi": "人",
+            "pinyin": "rén",
+            "vi": "người"
+          },
+          {
+            "hanzi": "大",
+            "pinyin": "dà",
+            "vi": "to, lớn"
+          }
+        ]
+      },
+      {
+        "char": "展",
+        "pinyin": "zhǎn",
+        "meaningVi": "trình bày, trưng bày",
+        "radical": "尸",
+        "radicalNoteVi": "Bộ 尸 là bộ thủ chính của chữ 展.",
+        "lookalikes": [
+          {
+            "hanzi": "人",
+            "pinyin": "rén",
+            "vi": "người"
+          },
+          {
+            "hanzi": "大",
+            "pinyin": "dà",
+            "vi": "to, lớn"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nc-stage-4-test",
+    "stage": 4,
+    "topicId": 100,
+    "title": "Kiểm tra tổng hợp Chặng 4 — Tương lai & tổng kết",
+    "type": "stage-test",
+    "xp": 60,
+    "coinReward": 100,
+    "newWords": [],
+    "stageTestItems": [
+      {
+        "id": "st-nc-4-1",
+        "skill": "giao-tiep",
+        "promptVi": "Yubao nói về ước mơ: «我将来想做老师» nghĩa là gì?",
+        "options": [
+          {
+            "label": "Sau này mình muốn trở thành giáo viên",
+            "value": "Sau này mình muốn trở thành giáo viên"
+          },
+          {
+            "label": "Hôm qua mình gặp giáo viên",
+            "value": "Hôm qua mình gặp giáo viên"
+          }
+        ],
+        "answer": "Sau này mình muốn trở thành giáo viên",
+        "explainVi": "将来想做 = sau này muốn trở thành."
+      },
+      {
+        "id": "st-nc-4-2",
+        "skill": "doc",
+        "promptVi": "Đọc đoạn văn và trả lời: cửa hàng chủ yếu bán gì?",
+        "passageHanzi": "这家网店主要卖水果和茶，生意不错，顾客很多。",
+        "passagePinyin": "zhè jiā wǎng diàn zhǔ yào mài shuǐ guǒ hé chá, shēng yi bù cuò, gù kè hěn duō.",
+        "passageVi": "Cửa hàng online này chủ yếu bán trái cây và trà, buôn bán khá tốt, khách hàng rất đông.",
+        "options": [
+          {
+            "label": "Trái cây và trà",
+            "value": "Trái cây và trà"
+          },
+          {
+            "label": "Quần áo",
+            "value": "Quần áo"
+          }
+        ],
+        "answer": "Trái cây và trà",
+        "explainVi": "Đoạn văn nói 主要卖水果和茶."
+      },
+      {
+        "id": "st-nc-4-3",
+        "skill": "nghe",
+        "promptVi": "Nghe và chọn nghĩa đúng của câu được đọc:",
+        "audioText": "做志愿者很有意义。",
+        "options": [
+          {
+            "label": "Làm tình nguyện viên rất có ý nghĩa",
+            "value": "Làm tình nguyện viên rất có ý nghĩa"
+          },
+          {
+            "label": "Làm tình nguyện viên rất mệt",
+            "value": "Làm tình nguyện viên rất mệt"
+          }
+        ],
+        "answer": "Làm tình nguyện viên rất có ý nghĩa",
+        "explainVi": "志愿者 là tình nguyện viên, 很有意义 là rất có ý nghĩa.",
+        "audio": "audio/teacher-700a347fc462.mp3",
+        "audioSlow": "audio/slow-e12338a29dbe.mp3"
+      },
+      {
+        "id": "st-nc-4-4",
+        "skill": "viet",
+        "promptVi": "Viết chữ Hán cho từ 'nhìn lại, hồi tưởng':",
+        "writingChar": {
+          "char": "回",
+          "pinyin": "huí",
+          "meaningVi": "quay lại (chữ đầu của 回顾)",
+          "radical": "口",
+          "radicalNoteVi": "Bộ 口 (khẩu) trong chữ 回.",
+          "lookalikes": [
+            {
+              "hanzi": "国",
+              "pinyin": "guó",
+              "vi": "đất nước"
+            },
+            {
+              "hanzi": "因",
+              "pinyin": "yīn",
+              "vi": "nguyên nhân"
+            }
+          ]
+        },
+        "options": [
+          {
+            "label": "回顾",
+            "value": "回顾"
+          },
+          {
+            "label": "回忆",
+            "value": "回忆"
+          },
+          {
+            "label": "回答",
+            "value": "回答"
+          },
+          {
+            "label": "回来",
+            "value": "回来"
+          }
+        ],
+        "answer": "回顾",
+        "explainVi": "回顾 (huí gù) = nhìn lại."
+      },
+      {
+        "id": "st-nc-4-5",
+        "skill": "giao-tiep",
+        "promptVi": "«帮助别人是为社区做贡献» nghĩa là gì?",
+        "options": [
+          {
+            "label": "Giúp người khác là đóng góp cho cộng đồng",
+            "value": "Giúp người khác là đóng góp cho cộng đồng"
+          },
+          {
+            "label": "Giúp người khác là kiếm tiền",
+            "value": "Giúp người khác là kiếm tiền"
+          }
+        ],
+        "answer": "Giúp người khác là đóng góp cho cộng đồng",
+        "explainVi": "贡献 = đóng góp, 社区 = cộng đồng."
+      },
+      {
+        "id": "st-nc-4-6",
+        "skill": "doc",
+        "promptVi": "Đọc đoạn văn: điều thu được lớn nhất của Yubao là gì?",
+        "passageHanzi": "回顾一下，我最大的收获是学会了努力，我想继续学中文。",
+        "passagePinyin": "huí gù yī xià, wǒ zuì dà de shōu huò shì xué huì le nǔ lì, wǒ xiǎng jì xù xué Zhōng wén.",
+        "passageVi": "Nhìn lại, điều thu được lớn nhất của mình là học được cách cố gắng, mình muốn tiếp tục học tiếng Trung.",
+        "options": [
+          {
+            "label": "Học được cách cố gắng",
+            "value": "Học được cách cố gắng"
+          },
+          {
+            "label": "Mua được nhiều đồ",
+            "value": "Mua được nhiều đồ"
+          }
+        ],
+        "answer": "Học được cách cố gắng",
+        "explainVi": "Đoạn văn nói 最大的收获是学会了努力."
+      },
+      {
+        "id": "st-nc-4-7",
+        "skill": "nghe",
+        "promptVi": "Nghe và chọn câu đúng với nội dung được đọc:",
+        "audioText": "他想创业，开一家网店赚钱。",
+        "options": [
+          {
+            "label": "Anh ấy muốn khởi nghiệp, mở cửa hàng online kiếm tiền",
+            "value": "Anh ấy muốn khởi nghiệp, mở cửa hàng online kiếm tiền"
+          },
+          {
+            "label": "Anh ấy muốn đi ngủ",
+            "value": "Anh ấy muốn đi ngủ"
+          }
+        ],
+        "answer": "Anh ấy muốn khởi nghiệp, mở cửa hàng online kiếm tiền",
+        "explainVi": "创业 = khởi nghiệp, 网店 = cửa hàng online, 赚钱 = kiếm tiền.",
+        "audio": "audio/teacher-dfe1c533c058.mp3",
+        "audioSlow": "audio/slow-75bb5c13f479.mp3"
+      },
+      {
+        "id": "st-nc-4-8",
+        "skill": "giao-tiep",
+        "promptVi": "Câu nào nói đúng về thử thách và trưởng thành?",
+        "options": [
+          {
+            "label": "在成长中面对挑战，我们一定能成功",
+            "value": "在成长中面对挑战，我们一定能成功"
+          },
+          {
+            "label": "今天天气很好，我们去公园吧",
+            "value": "今天天气很好，我们去公园吧"
+          }
+        ],
+        "answer": "在成长中面对挑战，我们一定能成功",
+        "explainVi": "成长 = trưởng thành, 挑战 = thử thách, 成功 = thành công."
+      }
+    ]
+  }
+]

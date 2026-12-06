@@ -1,0 +1,2213 @@
+[
+  {
+    "id": "r-nc-t25",
+    "stage": 4,
+    "topicId": 25,
+    "title": "Ước mơ bên sông Hoàng Hà",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "将来",
+      "行业"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "今天，Yubao和Linh在河边说话。他们说将来的计划。Yubao将来想做老师，他很喜欢中文。",
+        "vi": "Hôm nay, Yubao và Linh nói chuyện bên bờ sông. Họ nói về kế hoạch tương lai. Sau này Yubao muốn trở thành giáo viên, cậu rất thích tiếng Trung.",
+        "tokens": [
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "Linh",
+            "pinyin": ""
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "河",
+            "pinyin": "hé"
+          },
+          {
+            "w": "边",
+            "pinyin": "biān"
+          },
+          {
+            "w": "说话",
+            "pinyin": "shuō huà"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "将来",
+            "pinyin": "jiāng lái",
+            "isNew": true
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "计划",
+            "pinyin": "jì huà"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "将来",
+            "pinyin": "jiāng lái",
+            "isNew": true
+          },
+          {
+            "w": "想",
+            "pinyin": "xiǎng"
+          },
+          {
+            "w": "做",
+            "pinyin": "zuò"
+          },
+          {
+            "w": "老师",
+            "pinyin": "lǎo shī"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "喜欢",
+            "pinyin": "xǐ huan"
+          },
+          {
+            "w": "中文",
+            "pinyin": "Zhōng wén"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-1b5f55b51a02.mp3"
+      },
+      {
+        "hanzi": "Linh说，这个行业很有意思，但是也有挑战。Yubao说，我们慢慢来，在学习中成长。",
+        "vi": "Linh nói, ngành này rất thú vị, nhưng cũng có thử thách. Yubao nói, chúng mình từng bước một, trưởng thành trong học tập.",
+        "tokens": [
+          {
+            "w": "Linh",
+            "pinyin": ""
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "这个",
+            "pinyin": "zhè gè"
+          },
+          {
+            "w": "行业",
+            "pinyin": "háng yè",
+            "isNew": true
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "有意思",
+            "pinyin": "yǒu yì si"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "但是",
+            "pinyin": "dàn shì"
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "挑战",
+            "pinyin": "tiǎo zhàn",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "慢慢",
+            "pinyin": "màn màn"
+          },
+          {
+            "w": "来",
+            "pinyin": "lái"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "学习",
+            "pinyin": "xué xí"
+          },
+          {
+            "w": "中",
+            "pinyin": "zhōng"
+          },
+          {
+            "w": "成长",
+            "pinyin": "chéng zhǎng",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-632c44056c95.mp3"
+      },
+      {
+        "hanzi": "他们都相信，只要努力，将来一定能成功。今天的说话让他们很开心。",
+        "vi": "Cả hai đều tin rằng, chỉ cần cố gắng, sau này nhất định sẽ thành công. Buổi nói chuyện hôm nay khiến họ rất vui.",
+        "tokens": [
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "相信",
+            "pinyin": "xiāng xìn"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "只要",
+            "pinyin": "zhǐ yào"
+          },
+          {
+            "w": "努力",
+            "pinyin": "nǔ lì"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "将来",
+            "pinyin": "jiāng lái",
+            "isNew": true
+          },
+          {
+            "w": "一定",
+            "pinyin": "yī dìng"
+          },
+          {
+            "w": "能",
+            "pinyin": "néng"
+          },
+          {
+            "w": "成功",
+            "pinyin": "chéng gōng",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "说话",
+            "pinyin": "shuō huà"
+          },
+          {
+            "w": "让",
+            "pinyin": "ràng"
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "开心",
+            "pinyin": "kāi xīn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-de610fdc2d36.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-nc-t25-1",
+        "type": "mcq",
+        "q": "Yubao sau này muốn làm nghề gì?",
+        "options": [
+          "Giáo viên",
+          "Bác sĩ",
+          "Tài xế"
+        ],
+        "answer": 0,
+        "explainVi": "Yubao nói 将来想做老师 — sau này muốn trở thành giáo viên."
+      },
+      {
+        "id": "q-r-nc-t25-2",
+        "type": "mcq",
+        "q": "Linh nói ngành này thế nào?",
+        "options": [
+          "Rất thú vị nhưng cũng có thử thách",
+          "Rất chán",
+          "Quá dễ"
+        ],
+        "answer": 0,
+        "explainVi": "Linh nói ngành 有意思 nhưng cũng có 挑战."
+      },
+      {
+        "id": "q-r-nc-t25-3",
+        "type": "detail",
+        "q": "Hai bạn tin điều gì?",
+        "options": [
+          "Chỉ cần cố gắng là sẽ thành công",
+          "Không cần học cũng thành công",
+          "Tương lai không quan trọng"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn cuối: 只要努力，将来一定能成功."
+      }
+    ],
+    "audioFull": "audio/story-13d77d330a5a.mp3",
+    "audioSentences": [
+      "audio/story-1b5f55b51a02.mp3",
+      "audio/story-632c44056c95.mp3",
+      "audio/story-de610fdc2d36.mp3"
+    ]
+  },
+  {
+    "id": "r-nc-t26",
+    "stage": 4,
+    "topicId": 26,
+    "title": "Cửa hàng online ở Lan Châu",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "创业",
+      "网店"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "今天，Yubao和Linh去看朋友的网店。朋友的网店主要卖水果和茶。",
+        "vi": "Hôm nay, Yubao và Linh đi xem cửa hàng online của một người bạn. Cửa hàng của bạn ấy chủ yếu bán trái cây và trà.",
+        "tokens": [
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "Linh",
+            "pinyin": ""
+          },
+          {
+            "w": "去",
+            "pinyin": "qù"
+          },
+          {
+            "w": "看",
+            "pinyin": "kàn"
+          },
+          {
+            "w": "朋友",
+            "pinyin": "péng you"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "网店",
+            "pinyin": "wǎng diàn",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "朋友",
+            "pinyin": "péng you"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "网店",
+            "pinyin": "wǎng diàn",
+            "isNew": true
+          },
+          {
+            "w": "主要",
+            "pinyin": "zhǔ yào"
+          },
+          {
+            "w": "卖",
+            "pinyin": "mài"
+          },
+          {
+            "w": "水果",
+            "pinyin": "shuǐ guǒ"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "茶",
+            "pinyin": "chá"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-01f21fc43959.mp3"
+      },
+      {
+        "hanzi": "朋友说，他去年开始创业。开始很难，但是他很努力。现在生意不错，顾客很多。",
+        "vi": "Người bạn nói, anh ấy bắt đầu khởi nghiệp từ năm ngoái. Ban đầu rất khó, nhưng anh ấy rất cố gắng. Bây giờ buôn bán khá tốt, khách hàng rất đông.",
+        "tokens": [
+          {
+            "w": "朋友",
+            "pinyin": "péng you"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "去年",
+            "pinyin": "qù nián"
+          },
+          {
+            "w": "开始",
+            "pinyin": "kāi shǐ"
+          },
+          {
+            "w": "创业",
+            "pinyin": "chuàng yè",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "开始",
+            "pinyin": "kāi shǐ"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "难",
+            "pinyin": "nán"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "但是",
+            "pinyin": "dàn shì"
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "努力",
+            "pinyin": "nǔ lì"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "现在",
+            "pinyin": "xiàn zài"
+          },
+          {
+            "w": "生意",
+            "pinyin": "shēng yi",
+            "isNew": true
+          },
+          {
+            "w": "不错",
+            "pinyin": "bù cuò"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "顾客",
+            "pinyin": "gù kè",
+            "isNew": true
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-bd54e8d32e68.mp3"
+      },
+      {
+        "hanzi": "Yubao说，开网店也能赚钱，还能帮助家乡的朋友卖东西。他觉得创业很有意思。",
+        "vi": "Yubao nói, mở cửa hàng online cũng kiếm được tiền, còn giúp được bạn bè ở quê bán đồ. Cậu thấy khởi nghiệp rất thú vị.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "开",
+            "pinyin": "kāi"
+          },
+          {
+            "w": "网店",
+            "pinyin": "wǎng diàn",
+            "isNew": true
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "能",
+            "pinyin": "néng"
+          },
+          {
+            "w": "赚钱",
+            "pinyin": "zhuàn qián",
+            "isNew": true
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "还",
+            "pinyin": "hái"
+          },
+          {
+            "w": "能",
+            "pinyin": "néng"
+          },
+          {
+            "w": "帮助",
+            "pinyin": "bāng zhù"
+          },
+          {
+            "w": "家",
+            "pinyin": "jiā"
+          },
+          {
+            "w": "乡",
+            "pinyin": ""
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "朋友",
+            "pinyin": "péng you"
+          },
+          {
+            "w": "卖",
+            "pinyin": "mài"
+          },
+          {
+            "w": "东西",
+            "pinyin": "dōng xi"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "觉得",
+            "pinyin": "jué de"
+          },
+          {
+            "w": "创业",
+            "pinyin": "chuàng yè",
+            "isNew": true
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "有意思",
+            "pinyin": "yǒu yì si"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-f2b5f2433f44.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-nc-t26-1",
+        "type": "mcq",
+        "q": "Cửa hàng online chủ yếu bán gì?",
+        "options": [
+          "Trái cây và trà",
+          "Quần áo",
+          "Sách"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 1: 网店主要卖水果和茶."
+      },
+      {
+        "id": "q-r-nc-t26-2",
+        "type": "mcq",
+        "q": "Người bạn bắt đầu khởi nghiệp khi nào?",
+        "options": [
+          "Năm ngoái",
+          "Hôm nay",
+          "Năm sau"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 2: 他去年开始创业."
+      },
+      {
+        "id": "q-r-nc-t26-3",
+        "type": "detail",
+        "q": "Yubao thấy khởi nghiệp thế nào?",
+        "options": [
+          "Rất thú vị",
+          "Rất chán",
+          "Quá dễ"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn cuối: 他觉得创业很有意思."
+      }
+    ],
+    "audioFull": "audio/story-b1c4214727c8.mp3",
+    "audioSentences": [
+      "audio/story-01f21fc43959.mp3",
+      "audio/story-bd54e8d32e68.mp3",
+      "audio/story-f2b5f2433f44.mp3"
+    ]
+  },
+  {
+    "id": "r-nc-t27",
+    "stage": 4,
+    "topicId": 27,
+    "title": "Một ngày tình nguyện ở Tây Ninh",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "志愿者",
+      "社区"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "今天，Yubao和Linh去社区做志愿者。他们帮助老人读书，也教孩子写字。",
+        "vi": "Hôm nay, Yubao và Linh tới cộng đồng làm tình nguyện viên. Họ giúp người già đọc sách, cũng dạy trẻ em viết chữ.",
+        "tokens": [
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "Linh",
+            "pinyin": ""
+          },
+          {
+            "w": "去",
+            "pinyin": "qù"
+          },
+          {
+            "w": "社区",
+            "pinyin": "shè qū",
+            "isNew": true
+          },
+          {
+            "w": "做",
+            "pinyin": "zuò"
+          },
+          {
+            "w": "志愿者",
+            "pinyin": "zhì yuàn zhě",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "帮助",
+            "pinyin": "bāng zhù"
+          },
+          {
+            "w": "老人",
+            "pinyin": "lǎo rén"
+          },
+          {
+            "w": "读书",
+            "pinyin": "dú shū"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "教",
+            "pinyin": "jiāo"
+          },
+          {
+            "w": "孩子",
+            "pinyin": "hái zi"
+          },
+          {
+            "w": "写",
+            "pinyin": "xiě"
+          },
+          {
+            "w": "字",
+            "pinyin": "zì"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-f1cb69328997.mp3"
+      },
+      {
+        "hanzi": "老人说，有年轻人来帮助他们，他们的心里很温暖。孩子们学得很认真，也很开心。",
+        "vi": "Người già nói, có người trẻ tới giúp, trong lòng họ rất ấm áp. Các em nhỏ học rất chăm chỉ, cũng rất vui.",
+        "tokens": [
+          {
+            "w": "老人",
+            "pinyin": "lǎo rén"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "年轻",
+            "pinyin": "nián qīng"
+          },
+          {
+            "w": "人",
+            "pinyin": "rén"
+          },
+          {
+            "w": "来",
+            "pinyin": "lái"
+          },
+          {
+            "w": "帮助",
+            "pinyin": "bāng zhù"
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "心里",
+            "pinyin": "xīn li"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "温暖",
+            "pinyin": "wēn nuǎn",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "孩子",
+            "pinyin": "hái zi"
+          },
+          {
+            "w": "们",
+            "pinyin": "men"
+          },
+          {
+            "w": "学",
+            "pinyin": "xué"
+          },
+          {
+            "w": "得",
+            "pinyin": "de"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "认真",
+            "pinyin": "rèn zhēn"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "开心",
+            "pinyin": "kāi xīn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-98483ff63a5a.mp3"
+      },
+      {
+        "hanzi": "Yubao说，做志愿者很有意义。帮助别人，就是为社区做贡献。",
+        "vi": "Yubao nói, làm tình nguyện viên rất có ý nghĩa. Giúp người khác chính là đóng góp cho cộng đồng.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "做",
+            "pinyin": "zuò"
+          },
+          {
+            "w": "志愿者",
+            "pinyin": "zhì yuàn zhě",
+            "isNew": true
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "意义",
+            "pinyin": "yì yì",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "帮助",
+            "pinyin": "bāng zhù"
+          },
+          {
+            "w": "别人",
+            "pinyin": "bié ren"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "就",
+            "pinyin": "jiù"
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": "为",
+            "pinyin": "wèi"
+          },
+          {
+            "w": "社区",
+            "pinyin": "shè qū",
+            "isNew": true
+          },
+          {
+            "w": "做",
+            "pinyin": "zuò"
+          },
+          {
+            "w": "贡献",
+            "pinyin": "gòng xiàn",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-74c0b174962d.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-nc-t27-1",
+        "type": "mcq",
+        "q": "Yubao và Linh làm gì ở cộng đồng?",
+        "options": [
+          "Giúp người già đọc sách, dạy trẻ viết chữ",
+          "Bán hàng online",
+          "Xem phim"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 1 nêu rõ hai việc họ làm."
+      },
+      {
+        "id": "q-r-nc-t27-2",
+        "type": "mcq",
+        "q": "Người già cảm thấy thế nào?",
+        "options": [
+          "Rất ấm áp trong lòng",
+          "Rất buồn",
+          "Rất mệt"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 2: 他们心里很温暖."
+      },
+      {
+        "id": "q-r-nc-t27-3",
+        "type": "detail",
+        "q": "Theo Yubao, giúp người khác là gì?",
+        "options": [
+          "Đóng góp cho cộng đồng",
+          "Kiếm tiền",
+          "Học bài"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn cuối: 帮助别人就是为社区做贡献."
+      }
+    ],
+    "audioFull": "audio/story-752090eac0f9.mp3",
+    "audioSentences": [
+      "audio/story-f1cb69328997.mp3",
+      "audio/story-98483ff63a5a.mp3",
+      "audio/story-74c0b174962d.mp3"
+    ]
+  },
+  {
+    "id": "r-nc-t28",
+    "stage": 4,
+    "topicId": 28,
+    "title": "Bài tổng kết ở Lhasa",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "回顾",
+      "收获"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "今天是旅游的最后一天。Yubao站在大家面前，回顾这三十四天。他去了很多城市，学了很多中文。",
+        "vi": "Hôm nay là ngày cuối của chuyến đi. Yubao đứng trước mọi người, nhìn lại 34 ngày qua. Cậu đã đi nhiều thành phố, học được nhiều tiếng Trung.",
+        "tokens": [
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": "旅游",
+            "pinyin": "lǚ yóu"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "最后",
+            "pinyin": "zuì hòu"
+          },
+          {
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "天",
+            "pinyin": "tiān"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "站",
+            "pinyin": "zhàn"
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "大家",
+            "pinyin": "dà jiā"
+          },
+          {
+            "w": "面前",
+            "pinyin": "miàn qián"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "回顾",
+            "pinyin": "huí gù",
+            "isNew": true
+          },
+          {
+            "w": "这",
+            "pinyin": "zhè"
+          },
+          {
+            "w": "三",
+            "pinyin": "sān"
+          },
+          {
+            "w": "十",
+            "pinyin": "shí"
+          },
+          {
+            "w": "四",
+            "pinyin": "sì"
+          },
+          {
+            "w": "天",
+            "pinyin": "tiān"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "去",
+            "pinyin": "qù"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "城市",
+            "pinyin": "chéng shì"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "学",
+            "pinyin": "xué"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "中文",
+            "pinyin": "Zhōng wén"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-550b82bff1cf.mp3"
+      },
+      {
+        "hanzi": "Yubao展示了他们的照片。他说，这些照片很珍贵，因为照片里有朋友，也有回忆。",
+        "vi": "Yubao trình bày những tấm ảnh của họ. Cậu nói, những tấm ảnh này rất quý giá, vì trong ảnh có bạn bè, cũng có hồi ức.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "展示",
+            "pinyin": "zhǎn shì",
+            "isNew": true
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "照片",
+            "pinyin": "zhào piàn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "这些",
+            "pinyin": "zhè xiē"
+          },
+          {
+            "w": "照片",
+            "pinyin": "zhào piàn"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "珍贵",
+            "pinyin": "zhēn guì",
+            "isNew": true
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "因为",
+            "pinyin": "yīn wèi"
+          },
+          {
+            "w": "照片",
+            "pinyin": "zhào piàn"
+          },
+          {
+            "w": "里",
+            "pinyin": "lǐ"
+          },
+          {
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "朋友",
+            "pinyin": "péng you"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "回忆",
+            "pinyin": "huí yì"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-926b7480a256.mp3"
+      },
+      {
+        "hanzi": "最后，Yubao说，我最大的收获是学会了努力。他想继续学中文，也希望再来中国。大家都很感动。",
+        "vi": "Cuối cùng, Yubao nói, điều thu được lớn nhất của mình là học được cách cố gắng. Cậu muốn tiếp tục học tiếng Trung, cũng hy vọng lại tới Trung Quốc. Mọi người đều rất cảm động.",
+        "tokens": [
+          {
+            "w": "最后",
+            "pinyin": "zuì hòu"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我",
+            "pinyin": "wǒ"
+          },
+          {
+            "w": "最",
+            "pinyin": "zuì"
+          },
+          {
+            "w": "大",
+            "pinyin": "dà"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "收获",
+            "pinyin": "shōu huò",
+            "isNew": true
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": "学会",
+            "pinyin": "xué huì"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "努力",
+            "pinyin": "nǔ lì"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "想",
+            "pinyin": "xiǎng"
+          },
+          {
+            "w": "继续",
+            "pinyin": "jì xù",
+            "isNew": true
+          },
+          {
+            "w": "学",
+            "pinyin": "xué"
+          },
+          {
+            "w": "中文",
+            "pinyin": "Zhōng wén"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "希望",
+            "pinyin": "xī wàng"
+          },
+          {
+            "w": "再",
+            "pinyin": "zài"
+          },
+          {
+            "w": "来",
+            "pinyin": "lái"
+          },
+          {
+            "w": "中国",
+            "pinyin": "Zhōng guó"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "大家",
+            "pinyin": "dà jiā"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "感",
+            "pinyin": ""
+          },
+          {
+            "w": "动",
+            "pinyin": "dòng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-601dfcd4bdf6.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-nc-t28-1",
+        "type": "mcq",
+        "q": "Yubao nhìn lại bao nhiêu ngày?",
+        "options": [
+          "34 ngày",
+          "10 ngày",
+          "7 ngày"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 1: 回顾这三十四天."
+      },
+      {
+        "id": "q-r-nc-t28-2",
+        "type": "mcq",
+        "q": "Vì sao những tấm ảnh quý giá?",
+        "options": [
+          "Vì trong ảnh có bạn bè và hồi ức",
+          "Vì ảnh rất đắt",
+          "Vì ảnh rất to"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 2 nêu rõ lý do."
+      },
+      {
+        "id": "q-r-nc-t28-3",
+        "type": "detail",
+        "q": "Điều thu được lớn nhất của Yubao là gì?",
+        "options": [
+          "Học được cách cố gắng",
+          "Mua được nhiều đồ",
+          "Ăn được nhiều món ngon"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn cuối: 最大的收获是学会了努力."
+      }
+    ],
+    "audioFull": "audio/story-2674ea40d0d9.mp3",
+    "audioSentences": [
+      "audio/story-550b82bff1cf.mp3",
+      "audio/story-926b7480a256.mp3",
+      "audio/story-601dfcd4bdf6.mp3"
+    ]
+  },
+  {
+    "id": "story-nc-c4",
+    "stage": 4,
+    "topicId": 28,
+    "title": "Ngày cuối ở Lhasa: nhìn lại hành trình",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "回顾",
+      "收获"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "三十四天以前，Yubao和Linh来到中国。他们去了很多城市，也认识了很多朋友。",
+        "vi": "34 ngày trước, Yubao và Linh tới Trung Quốc. Họ đã đi nhiều thành phố, cũng quen được nhiều bạn bè.",
+        "tokens": [
+          {
+            "w": "三",
+            "pinyin": "sān"
+          },
+          {
+            "w": "十",
+            "pinyin": "shí"
+          },
+          {
+            "w": "四",
+            "pinyin": "sì"
+          },
+          {
+            "w": "天",
+            "pinyin": "tiān"
+          },
+          {
+            "w": "以前",
+            "pinyin": "yǐ qián"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "Linh",
+            "pinyin": ""
+          },
+          {
+            "w": "来到",
+            "pinyin": "lái dào"
+          },
+          {
+            "w": "中国",
+            "pinyin": "Zhōng guó"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "去",
+            "pinyin": "qù"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "城市",
+            "pinyin": "chéng shì"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "认识",
+            "pinyin": "rèn shi"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "朋友",
+            "pinyin": "péng you"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-a4dd8c727768.mp3"
+      },
+      {
+        "hanzi": "在路上，他们学习中文，帮助别人，也面对了很多挑战。每一次挑战，都让他们成长。",
+        "vi": "Trên đường đi, họ học tiếng Trung, giúp đỡ người khác, cũng đối mặt với nhiều thử thách. Mỗi thử thách đều giúp họ trưởng thành.",
+        "tokens": [
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "路上",
+            "pinyin": "lù shang"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "学习",
+            "pinyin": "xué xí"
+          },
+          {
+            "w": "中文",
+            "pinyin": "Zhōng wén"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "帮助",
+            "pinyin": "bāng zhù"
+          },
+          {
+            "w": "别人",
+            "pinyin": "bié ren"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "面",
+            "pinyin": "miàn"
+          },
+          {
+            "w": "对",
+            "pinyin": "duì"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "挑战",
+            "pinyin": "tiǎo zhàn",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "每",
+            "pinyin": "měi"
+          },
+          {
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "次",
+            "pinyin": "cì"
+          },
+          {
+            "w": "挑战",
+            "pinyin": "tiǎo zhàn",
+            "isNew": true
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "让",
+            "pinyin": "ràng"
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "成长",
+            "pinyin": "chéng zhǎng",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-6e6a9e7498a2.mp3"
+      },
+      {
+        "hanzi": "今天，在旅游的最后一天，Yubao回顾这三十四天。他展示了珍贵的照片，也说了自己的收获。他说，我最大的收获是学会了努力。",
+        "vi": "Hôm nay, vào ngày cuối của chuyến đi, Yubao nhìn lại 34 ngày qua. Cậu trình bày những tấm ảnh quý giá, cũng nói về điều mình thu được. Cậu nói, điều thu được lớn nhất của mình là học được cách cố gắng.",
+        "tokens": [
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "旅游",
+            "pinyin": "lǚ yóu"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "最后",
+            "pinyin": "zuì hòu"
+          },
+          {
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "天",
+            "pinyin": "tiān"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "回顾",
+            "pinyin": "huí gù",
+            "isNew": true
+          },
+          {
+            "w": "这",
+            "pinyin": "zhè"
+          },
+          {
+            "w": "三",
+            "pinyin": "sān"
+          },
+          {
+            "w": "十",
+            "pinyin": "shí"
+          },
+          {
+            "w": "四",
+            "pinyin": "sì"
+          },
+          {
+            "w": "天",
+            "pinyin": "tiān"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "展示",
+            "pinyin": "zhǎn shì",
+            "isNew": true
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "珍贵",
+            "pinyin": "zhēn guì",
+            "isNew": true
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "照片",
+            "pinyin": "zhào piàn"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "自己",
+            "pinyin": "zì jǐ"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "收获",
+            "pinyin": "shōu huò",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他",
+            "pinyin": "tā"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我",
+            "pinyin": "wǒ"
+          },
+          {
+            "w": "最",
+            "pinyin": "zuì"
+          },
+          {
+            "w": "大",
+            "pinyin": "dà"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "收获",
+            "pinyin": "shōu huò",
+            "isNew": true
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": "学会",
+            "pinyin": "xué huì"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "努力",
+            "pinyin": "nǔ lì"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-db24d6f82d22.mp3"
+      },
+      {
+        "hanzi": "旅游结束了，但是他们的故事没有结束。Yubao说，我们继续学中文，将来再来中国。Linh笑了，她说，好，我们一起努力，一起成功。",
+        "vi": "Chuyến đi kết thúc rồi, nhưng câu chuyện của họ chưa kết thúc. Yubao nói, chúng mình tiếp tục học tiếng Trung, sau này lại tới Trung Quốc. Linh cười, cô nói, được, chúng mình cùng cố gắng, cùng thành công.",
+        "tokens": [
+          {
+            "w": "旅游",
+            "pinyin": "lǚ yóu"
+          },
+          {
+            "w": "结束",
+            "pinyin": "jié shù"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "但是",
+            "pinyin": "dàn shì"
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "故事",
+            "pinyin": "gù shi"
+          },
+          {
+            "w": "没有",
+            "pinyin": "méi yǒu"
+          },
+          {
+            "w": "结束",
+            "pinyin": "jié shù"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "继续",
+            "pinyin": "jì xù",
+            "isNew": true
+          },
+          {
+            "w": "学",
+            "pinyin": "xué"
+          },
+          {
+            "w": "中文",
+            "pinyin": "Zhōng wén"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "将来",
+            "pinyin": "jiāng lái",
+            "isNew": true
+          },
+          {
+            "w": "再",
+            "pinyin": "zài"
+          },
+          {
+            "w": "来",
+            "pinyin": "lái"
+          },
+          {
+            "w": "中国",
+            "pinyin": "Zhōng guó"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Linh",
+            "pinyin": ""
+          },
+          {
+            "w": "笑",
+            "pinyin": "xiào"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "她",
+            "pinyin": "tā"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "一起",
+            "pinyin": "yī qǐ"
+          },
+          {
+            "w": "努力",
+            "pinyin": "nǔ lì"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "一起",
+            "pinyin": "yī qǐ"
+          },
+          {
+            "w": "成功",
+            "pinyin": "chéng gōng",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-65f68d4b5a0b.mp3"
+      }
+    ],
+    "isStoryChapter": true,
+    "chapterNumber": 4,
+    "cliffhangerVi": "Yubao và Linh hẹn nhau: học xong, họ sẽ quay lại Trung Quốc một lần nữa — một hành trình mới đang chờ ở phía trước.",
+    "questions": [
+      {
+        "id": "q-story-nc-c4-1",
+        "type": "mcq",
+        "q": "Yubao và Linh đã đi bao nhiêu ngày?",
+        "options": [
+          "34 ngày",
+          "7 ngày",
+          "10 ngày"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 1 và 3 đều nhắc 三十四天 — 34 ngày."
+      },
+      {
+        "id": "q-story-nc-c4-2",
+        "type": "mcq",
+        "q": "Trên đường đi, điều gì giúp họ trưởng thành?",
+        "options": [
+          "Mỗi thử thách",
+          "Mỗi món ăn",
+          "Mỗi tấm ảnh"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 2: 每一次挑战都让他们成长."
+      },
+      {
+        "id": "q-story-nc-c4-3",
+        "type": "detail",
+        "q": "Điều thu được lớn nhất của Yubao là gì?",
+        "options": [
+          "Học được cách cố gắng",
+          "Mua được nhiều đồ",
+          "Đi được nhiều nơi nhất"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 3: 最大的收获是学会了努力."
+      },
+      {
+        "id": "q-story-nc-c4-4",
+        "type": "tf",
+        "q": "Câu chuyện của Yubao và Linh đã kết thúc hẳn chưa?",
+        "options": [
+          "Chưa, họ hẹn sẽ quay lại Trung Quốc",
+          "Rồi, họ không học tiếng Trung nữa"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn cuối: 故事没有结束，他们将来再来中国."
+      }
+    ],
+    "audioFull": "audio/story-9199cc3fa974.mp3",
+    "audioSentences": [
+      "audio/story-a4dd8c727768.mp3",
+      "audio/story-6e6a9e7498a2.mp3",
+      "audio/story-db24d6f82d22.mp3",
+      "audio/story-65f68d4b5a0b.mp3"
+    ]
+  }
+]

@@ -1,0 +1,465 @@
+/**
+ * Phễu Đón Người Mới & Chọn Cấp Độ Chuẩn Duolingo 2025–2026 (`OnboardingScreen.ts`):
+ * - Học thử trước, tạo tài khoản sau (Gradual Engagement).
+ * - Bước 0: Màn hình chào ("Bắt đầu ngay" / "Tôi đã có tài khoản").
+ * - Bước 1: Chọn ngôn ngữ (Tiếng Trung HSK · Tiếng Anh CEFR · Tiếng Nhật JLPT).
+ * - Bước 2: Lý do học · Bước 3: 5 bậc trình độ cột sóng tín hiệu · Bước 4: Mục tiêu ngày (5/10/15/20p).
+ * - Bước 5: Dự báo kết quả 3 tháng · Bước 6: Bắt đầu từ cơ bản HOẶC Kiểm tra xếp cấp nhanh!
+ */
+
+import { openAuthModal } from '../components/AuthModal';
+import type { ActiveLanguage } from '../services/db';
+import { speakLangText, stopLangSpeech } from '../services/langSpeech';
+import { ensureSettings, saveSettings } from '../services/srsEngine';
+import { escapeHtml } from '../utils/html';
+
+const LANG_CARDS: {
+  id: ActiveLanguage;
+  badge: string;
+  name: string;
+  sub: string;
+  stats: string;
+  samplePhrase: string;
+  sampleVi: string;
+  brand: string;
+  deep: string;
+  soft: string;
+}[] = [
+  {
+    id: 'zh',
+    badge: '中',
+    name: 'Tiếng Trung',
+    sub: 'HSK 1–4 · 4 Thanh điệu · Viết nét Hán tự',
+    stats: '1.650 từ · 6.682 MP3 bản xứ · 1.483 chữ viết nét',
+    samplePhrase: '你好！欢迎来到 Yubao。',
+    sampleVi: 'Nǐ hǎo! Xin chào bạn!',
+    brand: '#10B981',
+    deep: '#059669',
+    soft: '#ECFDF5',
+  },
+  {
+    id: 'en',
+    badge: 'EN',
+    name: 'Tiếng Anh',
+    sub: 'CEFR A1–B2 · 44 Âm IPA · Giọng US / UK',
+    stats: '1.500+ từ chuẩn Oxford · 16 Chủ đề · Radio & Truyện · Thi thử CEFR',
+    samplePhrase: 'Hello! Welcome to Yubao Language Academy.',
+    sampleVi: 'Xin chào! Chào mừng đến với Yubao.',
+    brand: '#2563EB',
+    deep: '#1D4ED8',
+    soft: '#EFF6FF',
+  },
+  {
+    id: 'ja',
+    badge: '日',
+    name: 'Tiếng Nhật',
+    sub: 'JLPT N5–N3 · 92 Kana · 100 Kanji Hán–Việt',
+    stats: '1.500+ từ N5–N2 · 100 Kanji Hán–Việt · Radio & Truyện · Thi thử JLPT',
+    samplePhrase: 'こんにちは！はじめまして。',
+    sampleVi: 'Konnichiwa! Rất vui được gặp bạn.',
+    brand: '#E11D48',
+    deep: '#BE123C',
+    soft: '#FFF1F2',
+  },
+];
+
+const REASONS = [
+  { id: 'career', title: 'Phát triển sự nghiệp & Tăng thu nhập', sub: 'Phỏng vấn, làm việc công ty quốc tế, thăng tiến' },
+  { id: 'exam', title: 'Thi chứng chỉ HSK / IELTS / JLPT', sub: 'Bám sát lộ trình từng cấp độ chuẩn quốc tế' },
+  { id: 'travel', title: 'Du lịch & Sinh sống nước ngoài', sub: 'Gọi món, hỏi đường, đặt phòng, giao tiếp tự nhiên' },
+  { id: 'culture', title: 'Phim ảnh, Anime & Khám phá văn hóa', sub: 'Nghe hiểu tự nhiên, giảm dần phụ đề' },
+  { id: 'brain', title: 'Rèn trí nhớ & Thói quen mỗi ngày', sub: 'Chỉ 5–10 phút mỗi ngày nhẹ nhàng mà tiến bộ rõ' },
+];
+
+const LEVELS = [
+  { bars: 1, title: 'Mới bắt đầu hoàn toàn', sub: 'Chưa biết chữ cái, thanh điệu hay phát âm nào' },
+  { bars: 2, title: 'Biết vài từ & câu chào cơ bản', sub: 'Hiểu chào hỏi, số đếm, tự giới thiệu ngắn' },
+  { bars: 3, title: 'Giao tiếp được tình huống quen thuộc', sub: 'Gọi món, mua sắm, hỏi đường, lịch trình hằng ngày' },
+  { bars: 4, title: 'Đọc hiểu & trò chuyện nhiều chủ đề', sub: 'Công sở, du lịch, kể chuyện, bày tỏ quan điểm' },
+  { bars: 5, title: 'Khá vững, muốn trôi chảy chuyên sâu', sub: 'Luyện sắc thái bản xứ, thương mại, không cần phiên âm' },
+];
+
+const GOALS: { min: 5 | 10 | 15 | 20; label: string; forecast: string; rec?: boolean }[] = [
+  { min: 5, label: 'Dễ dàng', forecast: '~250 từ sau 3 tháng' },
+  { min: 10, label: 'Vừa phải', forecast: '~550 từ sau 3 tháng', rec: true },
+  { min: 15, label: 'Nghiêm túc', forecast: '~900 từ sau 3 tháng' },
+  { min: 20, label: 'Tăng tốc', forecast: '~1.350+ từ sau 3 tháng' },
+];
+
+function renderSignalBars(bars: number, color: string): string {
+  const hs = [7, 11, 15, 19, 24];
+  return `<div style="display:flex;align-items:flex-end;gap:4px;height:26px;flex:none;">
+    ${hs
+      .map(
+        (h, i) =>
+          `<span style="width:6px;height:${h}px;border-radius:3px;background:${i < bars ? color : 'var(--ac-border-strong)'};"></span>`,
+      )
+      .join('')}
+  </div>`;
+}
+
+export async function renderOnboardingScreen(root: HTMLElement): Promise<() => void> {
+  const settings = await ensureSettings();
+  let step: 0 | 1 | 2 | 3 | 4 | 5 | 6 = 0;
+  let selectedLang: ActiveLanguage = settings.activeLang ?? 'zh';
+  let selectedReason = settings.reason ?? 'career';
+  let selectedLevel = settings.startingLevel ?? 1;
+  let selectedGoal: 5 | 10 | 15 | 20 = settings.dailyGoalMinutes ?? 10;
+  let entryMode: 'scratch' | 'placement' = 'scratch';
+
+  const commitAndGo = async (target: 'lesson1' | 'placement' | 'path') => {
+    await saveSettings({
+      activeLang: selectedLang,
+      reason: selectedReason,
+      startingLevel: selectedLevel,
+      dailyGoalMinutes: selectedGoal,
+      onboardingDone: true,
+    });
+    if (target === 'lesson1') {
+      window.location.hash =
+        selectedLang === 'zh' ? '#/duo/unit/1/1' : selectedLang === 'en' ? '#/en/lesson/1/1' : '#/ja/lesson/1/1';
+    } else if (target === 'placement') {
+      window.location.hash =
+        selectedLang === 'zh' ? '#/duo/placement' : selectedLang === 'en' ? '#/en/placement' : '#/ja/placement';
+    } else {
+      window.location.hash = selectedLang === 'zh' ? '#/path' : `#/${selectedLang}/path`;
+    }
+  };
+
+  const render = () => {
+    const langMeta = LANG_CARDS.find((l) => l.id === selectedLang) ?? LANG_CARDS[0];
+    const accentStyle = `--ac-brand:${langMeta.brand};--ac-brand-deep:${langMeta.deep};--ac-brand-soft:${langMeta.soft};--ac-brand-text:${langMeta.deep};`;
+    const pct = Math.round((step / 6) * 100);
+
+    const topProgress =
+      step > 0
+        ? `<div class="focus-topbar" style="max-width:680px;margin:0 auto 22px;">
+             <button type="button" class="ac-exit-btn" data-ob-back aria-label="Quay lại">←</button>
+             <div class="progress-track"><div class="progress-fill" style="--p:${pct / 100};background:var(--ac-brand);"></div></div>
+             <span style="font-size:13px;font-weight:800;color:var(--ac-muted);min-width:40px;text-align:right;">${step}/6</span>
+           </div>`
+        : '';
+
+    let contentHtml = '';
+
+    if (step === 0) {
+      contentHtml = `
+        <div style="max-width:960px;margin:0 auto;min-height:calc(100vh - 48px);display:flex;flex-direction:column;justify-content:space-between;padding:12px 0;">
+          <header style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="ac-brand-mark" style="background:var(--ac-brand);box-shadow:0 3px 0 var(--ac-brand-deep);">玉</span>
+              <div>
+                <div style="font-size:18px;font-weight:800;color:var(--ac-ink);line-height:1.1;">Yubao Lang</div>
+                <div style="font-size:11.5px;color:var(--ac-muted);font-weight:600;">Ứng dụng học đa ngôn ngữ cho người Việt</div>
+              </div>
+            </div>
+            <button type="button" class="btn btn-sm btn-soft" data-ob-login>Đăng nhập</button>
+          </header>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:36px;align-items:center;padding:32px 0;">
+            <div style="display:flex;justify-content:center;">
+              <div class="clay-card" style="padding:32px 28px;max-width:340px;width:100%;text-align:center;">
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;">
+                  <div style="height:72px;border-radius:18px;background:#10B981;box-shadow:0 5px 0 #059669;color:#FFF;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;">中</div>
+                  <div style="height:72px;border-radius:18px;background:#2563EB;box-shadow:0 5px 0 #1D4ED8;color:#FFF;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;">EN</div>
+                  <div style="height:72px;border-radius:18px;background:#E11D48;box-shadow:0 5px 0 #BE123C;color:#FFF;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;">日</div>
+                </div>
+                <div style="font-size:16px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">Trung · Anh · Nhật trong 1 ứng dụng</div>
+                <div style="font-size:13.5px;color:var(--ac-muted);line-height:1.5;">Học thử ngay với Khách không cần tạo tài khoản · Miễn phí 100% · Không quảng cáo</div>
+              </div>
+            </div>
+
+            <div>
+              <h1 style="margin:0 0 12px;font-size:34px;font-weight:800;line-height:1.2;color:var(--ac-ink);letter-spacing:-0.02em;">
+                Cách học ngoại ngữ miễn phí, bài bản và gây nghiện cho người Việt!
+              </h1>
+              <p style="margin:0 0 24px;font-size:15.5px;color:var(--ac-muted);line-height:1.6;">
+                Lộ trình chuẩn Duolingo kết hợp thuật toán trí nhớ FSRS, viết nét Hán tự Mễ Tự Cách, 44 âm IPA, bảng Kana & Kanji Hán–Việt và luyện nói chấm điểm.
+              </p>
+              <div style="display:flex;flex-direction:column;gap:12px;max-width:340px;">
+                <button type="button" class="btn btn-comm" data-ob-start style="width:100%;padding:14px 20px;font-size:15.5px;text-transform:uppercase;letter-spacing:0.03em;">
+                  Bắt đầu ngay (Học với Khách)
+                </button>
+                <button type="button" class="btn btn-soft" data-ob-login style="width:100%;padding:13px 20px;font-size:14.5px;text-transform:uppercase;color:var(--ac-brand-text);">
+                  Tôi đã có tài khoản
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <footer style="padding:16px 0;border-top:1.5px solid var(--ac-border);display:flex;justify-content:center;gap:20px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--ac-muted);">
+            <span style="color:#059669;">中 Tiếng Trung HSK 1–4</span>
+            <span>·</span>
+            <span style="color:#2563EB;">EN Tiếng Anh CEFR A1–B2</span>
+            <span>·</span>
+            <span style="color:#E11D48;">日 Tiếng Nhật JLPT N5–N3</span>
+          </footer>
+        </div>
+      `;
+    } else if (step === 1) {
+      contentHtml = `
+        <div style="max-width:680px;margin:0 auto;">
+          <h1 style="margin:0 0 6px;font-size:26px;font-weight:800;color:var(--ac-ink);">Bạn muốn học ngôn ngữ nào?</h1>
+          <p style="margin:0 0 22px;font-size:14.5px;color:var(--ac-muted);">Bạn có thể chuyển đổi qua lại cả 3 ngôn ngữ bất kỳ lúc nào trong ứng dụng.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:26px;">
+            ${LANG_CARDS.map((l) => {
+              const active = selectedLang === l.id;
+              return `
+                <div class="yw-match-card ${active ? 'is-selected' : ''}" data-ob-lang="${l.id}" role="button" tabindex="0" style="padding:20px 18px;align-items:flex-start;text-align:left;${active ? `border-color:${l.brand};border-bottom-color:${l.deep};background:${l.soft};` : ''}">
+                  <div style="width:100%;display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+                    <div style="width:48px;height:48px;border-radius:14px;background:${l.brand};box-shadow:0 4px 0 ${l.deep};color:#FFF;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;">${l.badge}</div>
+                    <button type="button" class="btn btn-sm btn-soft" data-ob-hear="${l.id}" style="padding:4px 9px;font-size:11.5px;">Nghe thử</button>
+                  </div>
+                  <div style="font-size:18px;font-weight:800;color:var(--ac-ink);">${escapeHtml(l.name)}</div>
+                  <div style="font-size:12.5px;color:var(--ac-muted);margin-top:2px;">${escapeHtml(l.sub)}</div>
+                  <div style="font-size:11.5px;font-weight:800;color:${l.deep};margin-top:8px;">${escapeHtml(l.stats)}</div>
+                  <div style="font-size:11.5px;color:var(--ac-muted);margin-top:4px;font-style:italic;">“${escapeHtml(l.sampleVi)}”</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="button" class="btn btn-comm" data-ob-next style="min-width:180px;">Tiếp tục →</button>
+          </div>
+        </div>
+      `;
+    } else if (step === 2) {
+      contentHtml = `
+        <div style="max-width:680px;margin:0 auto;">
+          <h1 style="margin:0 0 6px;font-size:26px;font-weight:800;color:var(--ac-ink);">Tại sao bạn muốn học ${escapeHtml(langMeta.name)}?</h1>
+          <p style="margin:0 0 20px;font-size:14.5px;color:var(--ac-muted);">Chúng tôi sẽ ưu tiên các tình huống giao tiếp phù hợp mục tiêu của bạn.</p>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px;">
+            ${REASONS.map(
+              (r) => `
+              <button type="button" class="yw-match-card ${selectedReason === r.id ? 'is-selected' : ''}" data-ob-reason="${r.id}" style="padding:14px 18px;flex-direction:row;justify-content:space-between;text-align:left;${selectedReason === r.id ? 'border-color:var(--ac-brand);border-bottom-color:var(--ac-brand-deep);background:var(--ac-brand-soft);' : ''}">
+                <div>
+                  <div style="font-size:15.5px;font-weight:800;color:var(--ac-ink);">${escapeHtml(r.title)}</div>
+                  <div style="font-size:13px;color:var(--ac-muted);font-weight:600;margin-top:2px;">${escapeHtml(r.sub)}</div>
+                </div>
+                <span style="width:22px;height:22px;border-radius:50%;border:2px solid ${selectedReason === r.id ? 'var(--ac-brand)' : 'var(--ac-border-strong)'};background:${selectedReason === r.id ? 'var(--ac-brand)' : 'transparent'};color:#FFF;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none;">${selectedReason === r.id ? '✓' : ''}</span>
+              </button>
+            `,
+            ).join('')}
+          </div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="button" class="btn btn-comm" data-ob-next style="min-width:180px;">Tiếp tục →</button>
+          </div>
+        </div>
+      `;
+    } else if (step === 3) {
+      contentHtml = `
+        <div style="max-width:680px;margin:0 auto;">
+          <h1 style="margin:0 0 6px;font-size:26px;font-weight:800;color:var(--ac-ink);">Trình độ ${escapeHtml(langMeta.name)} hiện tại của bạn?</h1>
+          <p style="margin:0 0 20px;font-size:14.5px;color:var(--ac-muted);">Chọn mức gần đúng nhất theo 5 bậc trình độ chuẩn Duolingo.</p>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px;">
+            ${LEVELS.map(
+              (lv) => `
+              <button type="button" class="yw-match-card ${selectedLevel === lv.bars ? 'is-selected' : ''}" data-ob-level="${lv.bars}" style="padding:14px 18px;flex-direction:row;justify-content:flex-start;gap:16px;text-align:left;${selectedLevel === lv.bars ? 'border-color:var(--ac-brand);border-bottom-color:var(--ac-brand-deep);background:var(--ac-brand-soft);' : ''}">
+                ${renderSignalBars(lv.bars, langMeta.brand)}
+                <div>
+                  <div style="font-size:15.5px;font-weight:800;color:var(--ac-ink);">${escapeHtml(lv.title)}</div>
+                  <div style="font-size:13px;color:var(--ac-muted);font-weight:600;margin-top:2px;">${escapeHtml(lv.sub)}</div>
+                </div>
+              </button>
+            `,
+            ).join('')}
+          </div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="button" class="btn btn-comm" data-ob-next style="min-width:180px;">Tiếp tục →</button>
+          </div>
+        </div>
+      `;
+    } else if (step === 4) {
+      contentHtml = `
+        <div style="max-width:680px;margin:0 auto;">
+          <h1 style="margin:0 0 6px;font-size:26px;font-weight:800;color:var(--ac-ink);">Mục tiêu học mỗi ngày của bạn?</h1>
+          <p style="margin:0 0 20px;font-size:14.5px;color:var(--ac-muted);">Học đều đặn mỗi ngày giúp não giữ trí nhớ dài hạn tốt gấp 4 lần học dồn.</p>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px;">
+            ${GOALS.map(
+              (g) => `
+              <button type="button" class="yw-match-card ${selectedGoal === g.min ? 'is-selected' : ''}" data-ob-goal="${g.min}" style="padding:15px 18px;flex-direction:row;justify-content:space-between;text-align:left;${selectedGoal === g.min ? 'border-color:var(--ac-brand);border-bottom-color:var(--ac-brand-deep);background:var(--ac-brand-soft);' : ''}">
+                <div>
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span style="font-size:16px;font-weight:800;color:var(--ac-ink);">${g.min} phút / ngày</span>
+                    <span style="font-size:13px;color:var(--ac-muted);">· ${g.label}</span>
+                    ${g.rec ? `<span class="yw-room-pill" style="padding:2px 8px;font-size:10.5px;">Khuyên dùng</span>` : ''}
+                  </div>
+                  <div style="font-size:13px;color:var(--ac-muted);font-weight:600;margin-top:3px;">${escapeHtml(g.forecast)}</div>
+                </div>
+                <strong style="font-size:13.5px;color:var(--ac-brand-text);">${g.min * 5} XP</strong>
+              </button>
+            `,
+            ).join('')}
+          </div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="button" class="btn btn-comm" data-ob-next style="min-width:180px;">Tiếp tục →</button>
+          </div>
+        </div>
+      `;
+    } else if (step === 5) {
+      const gObj = GOALS.find((x) => x.min === selectedGoal) ?? GOALS[1];
+      contentHtml = `
+        <div style="max-width:680px;margin:0 auto;">
+          <h1 style="margin:0 0 6px;font-size:26px;font-weight:800;color:var(--ac-ink);">Điều bạn sẽ đạt được sau 3 tháng!</h1>
+          <p style="margin:0 0 22px;font-size:14.5px;color:var(--ac-muted);">Với nhịp <strong>${gObj.min} phút/ngày</strong> học <strong>${escapeHtml(langMeta.name)}</strong> cùng FSRS:</p>
+          <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:26px;">
+            <div class="clay-card" style="padding:18px;display:flex;gap:14px;align-items:flex-start;">
+              <div style="width:40px;height:40px;border-radius:12px;background:var(--ac-brand);color:#FFF;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none;">1</div>
+              <div>
+                <div style="font-weight:800;font-size:15.5px;color:var(--ac-ink);">Giao tiếp tự tin trong tình huống đời sống</div>
+                <div style="font-size:13.5px;color:var(--ac-muted);margin-top:2px;">Phản xạ nghe 2 tốc độ, Truyện tương tác & Nhập vai đối đáp không ngập ngừng.</div>
+              </div>
+            </div>
+            <div class="clay-card" style="padding:18px;display:flex;gap:14px;align-items:flex-start;">
+              <div style="width:40px;height:40px;border-radius:12px;background:#0EA5E9;color:#FFF;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none;">2</div>
+              <div>
+                <div style="font-weight:800;font-size:15.5px;color:var(--ac-ink);">Làm chủ ${escapeHtml(gObj.forecast)} + sửa chuẩn lỗi người Việt</div>
+                <div style="font-size:13.5px;color:var(--ac-muted);margin-top:2px;">Thuật toán FSRS nhắc ôn đúng khoảnh khắc sắp quên, kết hợp phòng tập viết / IPA / Kana.</div>
+              </div>
+            </div>
+            <div class="clay-card" style="padding:18px;display:flex;gap:14px;align-items:flex-start;">
+              <div style="width:40px;height:40px;border-radius:12px;background:#F59E0B;color:#FFF;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none;">3</div>
+              <div>
+                <div style="font-weight:800;font-size:15.5px;color:var(--ac-ink);">Duy trì thói quen 90 ngày không bỏ cuộc</div>
+                <div style="font-size:13.5px;color:var(--ac-muted);margin-top:2px;">3 Nhiệm vụ ngày, Chuỗi ngày học, Lá chắn Đóng băng & Bảng xếp hạng tuần.</div>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="button" class="btn btn-comm" data-ob-next style="min-width:200px;">Chọn điểm xuất phát →</button>
+          </div>
+        </div>
+      `;
+    } else {
+      contentHtml = `
+        <div style="max-width:680px;margin:0 auto;">
+          <h1 style="margin:0 0 6px;font-size:26px;font-weight:800;color:var(--ac-ink);">Bạn muốn bắt đầu ${escapeHtml(langMeta.name)} từ đâu?</h1>
+          <p style="margin:0 0 22px;font-size:14.5px;color:var(--ac-muted);">Học thử ngay bây giờ — không cần đăng nhập. Bạn có thể lưu tài khoản bất cứ lúc nào.</p>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:24px;">
+            <button type="button" class="yw-match-card ${entryMode === 'scratch' ? 'is-selected' : ''}" data-ob-entry="scratch" style="padding:22px 20px;align-items:flex-start;text-align:left;${entryMode === 'scratch' ? 'border-color:var(--ac-brand);border-bottom-color:var(--ac-brand-deep);background:var(--ac-brand-soft);' : ''}">
+              <div style="width:48px;height:48px;border-radius:14px;background:var(--ac-brand);color:#FFF;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;margin-bottom:10px;">★</div>
+              <div style="font-size:17px;font-weight:800;color:var(--ac-ink);">Bắt đầu từ cơ bản</div>
+              <div style="font-size:13.5px;color:var(--ac-muted);font-weight:600;margin-top:4px;line-height:1.5;">Vào ngay Bài 1 siêu nhẹ nhàng trong 3 phút — làm quen phát âm và những câu giao tiếp đầu tiên.</div>
+              ${selectedLevel <= 2 ? `<span class="yw-room-pill" style="margin-top:10px;">Phù hợp với bạn</span>` : ''}
+            </button>
+
+            <button type="button" class="yw-match-card ${entryMode === 'placement' ? 'is-selected' : ''}" data-ob-entry="placement" style="padding:22px 20px;align-items:flex-start;text-align:left;${entryMode === 'placement' ? 'border-color:#8B5CF6;border-bottom-color:#6D28D9;background:var(--ac-purple-soft);' : ''}">
+              <div style="width:48px;height:48px;border-radius:14px;background:#8B5CF6;color:#FFF;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;margin-bottom:10px;">⚡</div>
+              <div style="font-size:17px;font-weight:800;color:var(--ac-ink);">Kiểm tra xếp cấp nhanh</div>
+              <div style="font-size:13.5px;color:var(--ac-muted);font-weight:600;margin-top:4px;line-height:1.5;">Làm nhanh bài kiểm tra thích ứng để mở khóa thẳng Cấp 2 / Cấp 3 / Cấp 4 mà không phải học lại.</div>
+              ${selectedLevel >= 3 ? `<span class="yw-room-pill is-legendary" style="margin-top:10px;">Gợi ý cho bạn</span>` : ''}
+            </button>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-soft" data-ob-skip-path>Vào thẳng Lộ trình xem trước</button>
+            <button type="button" class="btn ${entryMode === 'placement' ? 'btn-write' : 'btn-comm'}" data-ob-launch style="min-width:220px;padding:13px 22px;">
+              ${entryMode === 'placement' ? 'Làm bài xếp cấp ngay →' : 'Học thử Bài 1 ngay →'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    root.innerHTML = `
+      <div class="yw-study-stage" style="${accentStyle}padding:24px 20px 56px;">
+        ${topProgress}
+        ${contentHtml}
+      </div>
+    `;
+
+    root.querySelector('[data-ob-start]')?.addEventListener('click', () => {
+      step = 1;
+      render();
+    });
+    root.querySelectorAll<HTMLElement>('[data-ob-login]').forEach((b) => {
+      b.addEventListener('click', () => {
+        openAuthModal({
+          titleVi: 'Đăng nhập tài khoản Yubao Lang',
+          subtitleVi: 'Chọn Google, Số điện thoại (SMS OTP) hoặc Email để khôi phục toàn bộ tiến độ.',
+          onSuccess: () => void commitAndGo('path'),
+        });
+      });
+    });
+    root.querySelector('[data-ob-back]')?.addEventListener('click', () => {
+      step = Math.max(0, step - 1) as typeof step;
+      render();
+    });
+    root.querySelector('[data-ob-next]')?.addEventListener('click', () => {
+      step = Math.min(6, step + 1) as typeof step;
+      render();
+    });
+    root.querySelectorAll<HTMLElement>('[data-ob-hear]').forEach((b) => {
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = b.dataset.obHear as ActiveLanguage;
+        const meta = LANG_CARDS.find((x) => x.id === id);
+        if (!meta) return;
+        if (id === 'en' || id === 'ja') {
+          speakLangText(id, meta.samplePhrase, 0.95);
+        } else if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(meta.samplePhrase);
+          u.lang = 'zh-CN';
+          u.rate = 0.92;
+          window.speechSynthesis.speak(u);
+        }
+      });
+    });
+    root.querySelectorAll<HTMLElement>('[data-ob-lang]').forEach((b) => {
+      b.addEventListener('click', () => {
+        selectedLang = b.dataset.obLang as ActiveLanguage;
+        render();
+      });
+    });
+    root.querySelectorAll<HTMLElement>('[data-ob-reason]').forEach((b) => {
+      b.addEventListener('click', () => {
+        selectedReason = b.dataset.obReason ?? 'career';
+        render();
+      });
+    });
+    root.querySelectorAll<HTMLElement>('[data-ob-level]').forEach((b) => {
+      b.addEventListener('click', () => {
+        selectedLevel = Number(b.dataset.obLevel) || 1;
+        entryMode = selectedLevel >= 3 ? 'placement' : 'scratch';
+        render();
+      });
+    });
+    root.querySelectorAll<HTMLElement>('[data-ob-goal]').forEach((b) => {
+      b.addEventListener('click', () => {
+        selectedGoal = (Number(b.dataset.obGoal) || 10) as 5 | 10 | 15 | 20;
+        render();
+      });
+    });
+    root.querySelectorAll<HTMLElement>('[data-ob-entry]').forEach((b) => {
+      b.addEventListener('click', () => {
+        entryMode = (b.dataset.obEntry as 'scratch' | 'placement') ?? 'scratch';
+        render();
+      });
+    });
+    root.querySelector('[data-ob-launch]')?.addEventListener('click', () => {
+      void commitAndGo(entryMode === 'placement' ? 'placement' : 'lesson1');
+    });
+    root.querySelector('[data-ob-skip-path]')?.addEventListener('click', () => {
+      void commitAndGo('path');
+    });
+  };
+
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key !== 'Enter') return;
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON') return;
+    if (step >= 1 && step <= 5) {
+      e.preventDefault();
+      step = Math.min(6, step + 1) as typeof step;
+      render();
+    }
+  };
+  window.addEventListener('keydown', onKey);
+
+  render();
+  return () => {
+    window.removeEventListener('keydown', onKey);
+    stopLangSpeech();
+  };
+}

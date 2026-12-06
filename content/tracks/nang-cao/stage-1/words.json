@@ -1,0 +1,1822 @@
+[
+  {
+    "id": "w-nc-t0-1",
+    "hanzi": "确实",
+    "pinyin": "què shí",
+    "meaningVi": "thật sự, quả thật",
+    "radical": "石",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Đá (石) chắc thật — việc đã chắc như đá thì là thật sự.",
+    "examples": [
+      {
+        "hanzi": "中文确实很难。",
+        "pinyin": "Zhōngwén quèshí hěn nán.",
+        "vi": "Tiếng Trung quả thật rất khó.",
+        "audio": "audio/teacher-ffb20ee29fe6.mp3"
+      },
+      {
+        "hanzi": "他确实很努力。",
+        "pinyin": "Tā quèshí hěn nǔlì.",
+        "vi": "Anh ấy quả thật rất cố gắng.",
+        "audio": "audio/teacher-18c353997873.mp3"
+      }
+    ],
+    "literalVi": "xác thực, quả đúng là",
+    "usageNoteVi": "Đứng trước động từ/tính từ để nhấn mạnh sự thật.",
+    "partOfSpeech": "Trạng từ",
+    "audio": "audio/teacher-764158a7f05b.mp3"
+  },
+  {
+    "id": "w-nc-t0-2",
+    "hanzi": "虽然",
+    "pinyin": "suī rán",
+    "meaningVi": "mặc dù, tuy",
+    "radical": "口",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Mở đầu mệnh đề nhượng bộ, phía sau thường có nhưng.",
+    "examples": [
+      {
+        "hanzi": "虽然很难，但是我喜欢。",
+        "pinyin": "Suīrán hěn nán, dànshì wǒ xǐhuan.",
+        "vi": "Mặc dù rất khó nhưng mình thích.",
+        "audio": "audio/teacher-bdba96f82404.mp3"
+      },
+      {
+        "hanzi": "虽然累，但是很开心。",
+        "pinyin": "Suīrán lèi, dànshì hěn kāixīn.",
+        "vi": "Mặc dù mệt nhưng rất vui.",
+        "audio": "audio/teacher-ddc2a2fdb127.mp3"
+      }
+    ],
+    "literalVi": "tuy là vậy mà",
+    "usageNoteVi": "Luôn đi cặp với nhưng ở vế sau.",
+    "partOfSpeech": "Liên từ",
+    "audio": "audio/teacher-bdcf83a1ec1d.mp3"
+  },
+  {
+    "id": "w-nc-t0-3",
+    "hanzi": "因此",
+    "pinyin": "yīn cǐ",
+    "meaningVi": "vì vậy, do đó",
+    "radical": "大",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Từ nguyên nhân bước sang kết quả.",
+    "examples": [
+      {
+        "hanzi": "天很冷，因此我穿得多。",
+        "pinyin": "Tiān hěn lěng, yīncǐ wǒ chuān de duō.",
+        "vi": "Trời rất lạnh, vì vậy mình mặc nhiều.",
+        "audio": "audio/teacher-11b62cce8918.mp3"
+      },
+      {
+        "hanzi": "我努力学习，因此中文越来越好。",
+        "pinyin": "Wǒ nǔlì xuéxí, yīncǐ Zhōngwén yuè lái yuè hǎo.",
+        "vi": "Mình cố gắng học, vì vậy tiếng Trung ngày càng tốt.",
+        "audio": "audio/teacher-c2973958a9ca.mp3"
+      }
+    ],
+    "literalVi": "vì điều này mà",
+    "usageNoteVi": "Đứng đầu vế kết quả.",
+    "partOfSpeech": "Liên từ",
+    "audio": "audio/teacher-405e5520e434.mp3"
+  },
+  {
+    "id": "w-nc-t0-4",
+    "hanzi": "比如",
+    "pinyin": "bǐ rú",
+    "meaningVi": "ví dụ, chẳng hạn",
+    "radical": "比",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "So sánh (比) để lấy ví dụ cụ thể.",
+    "examples": [
+      {
+        "hanzi": "我喜欢水果，比如苹果。",
+        "pinyin": "Wǒ xǐhuan shuǐguǒ, bǐrú píngguǒ.",
+        "vi": "Mình thích trái cây, ví dụ như táo.",
+        "audio": "audio/teacher-613e324124bc.mp3"
+      },
+      {
+        "hanzi": "他会很多，比如唱歌、画画。",
+        "pinyin": "Tā huì hěn duō, bǐrú chànggē, huàhuà.",
+        "vi": "Anh ấy biết nhiều thứ, ví dụ hát, vẽ.",
+        "audio": "audio/teacher-62e7cd1a38e5.mp3"
+      }
+    ],
+    "literalVi": "ví dụ như",
+    "usageNoteVi": "Đứng trước ví dụ liệt kê.",
+    "partOfSpeech": "Động từ",
+    "audio": "audio/teacher-757dcc23d394.mp3"
+  },
+  {
+    "id": "w-nc-t0-5",
+    "hanzi": "通过",
+    "pinyin": "tōng guò",
+    "meaningVi": "thông qua, nhờ vào",
+    "radical": "辶",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Đi qua (辶) một con đường để tới đích.",
+    "examples": [
+      {
+        "hanzi": "通过学习，我认识了很多朋友。",
+        "pinyin": "Tōngguò xuéxí, wǒ rènshi le hěn duō péngyou.",
+        "vi": "Nhờ học tập, mình quen được nhiều bạn.",
+        "audio": "audio/teacher-ed5f1d76c541.mp3"
+      },
+      {
+        "hanzi": "通过努力，我找到了好办法。",
+        "pinyin": "Tōngguò nǔlì, wǒ zhǎodào le hǎo bànfǎ.",
+        "vi": "Nhờ cố gắng, mình tìm ra cách hay.",
+        "audio": "audio/teacher-7633dade9437.mp3"
+      }
+    ],
+    "literalVi": "đi qua, nhờ qua",
+    "usageNoteVi": "Chỉ phương tiện, cách thức đạt kết quả.",
+    "partOfSpeech": "Giới từ / động từ",
+    "audio": "audio/teacher-20343fe7cfed.mp3"
+  },
+  {
+    "id": "w-nc-t0-6",
+    "hanzi": "根据",
+    "pinyin": "gēn jù",
+    "meaningVi": "căn cứ vào, theo",
+    "radical": "木",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Gốc (木) là căn cứ để bám vào.",
+    "examples": [
+      {
+        "hanzi": "根据老师的话，我每天练习。",
+        "pinyin": "Gēnjù lǎoshī de huà, wǒ měi tiān liànxí.",
+        "vi": "Theo lời cô, ngày nào mình cũng luyện tập.",
+        "audio": "audio/teacher-cfab9bcc0e64.mp3"
+      },
+      {
+        "hanzi": "根据时间，我们先吃饭。",
+        "pinyin": "Gēnjù shíjiān, wǒmen xiān chī fàn.",
+        "vi": "Theo thời gian, chúng ta ăn cơm trước.",
+        "audio": "audio/teacher-1c821f60d2f2.mp3"
+      }
+    ],
+    "literalVi": "theo gốc mà xét",
+    "usageNoteVi": "Đứng trước nguồn căn cứ.",
+    "partOfSpeech": "Giới từ",
+    "audio": "audio/teacher-48bac57eb164.mp3"
+  },
+  {
+    "id": "w-nc-t0-7",
+    "hanzi": "按照",
+    "pinyin": "àn zhào",
+    "meaningVi": "theo đúng, làm theo",
+    "radical": "扌",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Tay (扌) làm đúng theo khuôn có sẵn.",
+    "examples": [
+      {
+        "hanzi": "按照老师的话做，没问题。",
+        "pinyin": "Ànzhào lǎoshī de huà zuò, méi wèntí.",
+        "vi": "Làm theo lời cô thì không có vấn đề gì.",
+        "audio": "audio/teacher-997378bb7f07.mp3"
+      },
+      {
+        "hanzi": "按照计划，我们明天出发。",
+        "pinyin": "Ànzhào jìhuà, wǒmen míngtiān chūfā.",
+        "vi": "Theo kế hoạch, mai chúng ta xuất phát.",
+        "audio": "audio/teacher-8107916fe2a8.mp3"
+      }
+    ],
+    "literalVi": "ấn theo mà làm",
+    "usageNoteVi": "Chỉ việc làm theo quy định, kế hoạch.",
+    "partOfSpeech": "Giới từ",
+    "audio": "audio/teacher-0ac8a785fcab.mp3"
+  },
+  {
+    "id": "w-nc-t0-8",
+    "hanzi": "甚至",
+    "pinyin": "shèn zhì",
+    "meaningVi": "thậm chí",
+    "radical": "至",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Đi xa tới mức (至) hơn cả mong đợi.",
+    "examples": [
+      {
+        "hanzi": "他甚至周末也学习。",
+        "pinyin": "Tā shènzhì zhōumò yě xuéxí.",
+        "vi": "Anh ấy thậm chí cuối tuần cũng học.",
+        "audio": "audio/teacher-67f9ef4ba874.mp3"
+      },
+      {
+        "hanzi": "大家都很忙，甚至晚上也工作。",
+        "pinyin": "Dàjiā dōu hěn máng, shènzhì wǎnshang yě gōngzuò.",
+        "vi": "Mọi người đều bận, thậm chí tối cũng làm việc.",
+        "audio": "audio/teacher-957c61c413ed.mp3"
+      }
+    ],
+    "literalVi": "thậm chí đến mức",
+    "usageNoteVi": "Nhấn mạnh trường hợp cực đoan.",
+    "partOfSpeech": "Trạng từ",
+    "audio": "audio/teacher-027f6c733f9a.mp3"
+  },
+  {
+    "id": "w-nc-t0-9",
+    "hanzi": "不仅",
+    "pinyin": "bù jǐn",
+    "meaningVi": "không chỉ",
+    "radical": "一",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Không dừng ở một ý, còn thêm ý nữa.",
+    "examples": [
+      {
+        "hanzi": "中文不仅好听，而且有用。",
+        "pinyin": "Zhōngwén bùjǐn hǎotīng, érqiě yǒuyòng.",
+        "vi": "Tiếng Trung không chỉ hay mà còn hữu ích.",
+        "audio": "audio/teacher-220304d67045.mp3"
+      },
+      {
+        "hanzi": "她不仅会唱歌，而且会跳舞。",
+        "pinyin": "Tā bùjǐn huì chànggē, érqiě huì tiàowǔ.",
+        "vi": "Cô ấy không chỉ biết hát mà còn biết nhảy.",
+        "audio": "audio/teacher-8857f30c53a3.mp3"
+      }
+    ],
+    "literalVi": "không chỉ là",
+    "usageNoteVi": "Đi cặp với hơn nữa ở vế sau.",
+    "partOfSpeech": "Liên từ",
+    "audio": "audio/teacher-7c734d5ae915.mp3"
+  },
+  {
+    "id": "w-nc-t0-10",
+    "hanzi": "而且",
+    "pinyin": "ér qiě",
+    "meaningVi": "hơn nữa, mà còn",
+    "radical": "而",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Nối thêm một ý mạnh hơn ý trước.",
+    "examples": [
+      {
+        "hanzi": "这件衣服好看，而且便宜。",
+        "pinyin": "Zhè jiàn yīfu hǎokàn, érqiě piányi.",
+        "vi": "Bộ quần áo này đẹp, hơn nữa còn rẻ.",
+        "audio": "audio/teacher-055edabb5e9a.mp3"
+      },
+      {
+        "hanzi": "他很努力，而且很聪明。",
+        "pinyin": "Tā hěn nǔlì, érqiě hěn cōngming.",
+        "vi": "Anh ấy rất cố gắng, hơn nữa rất thông minh.",
+        "audio": "audio/teacher-8da1fd87ac8e.mp3"
+      }
+    ],
+    "literalVi": "mà lại còn",
+    "usageNoteVi": "Đứng đầu vế bổ sung.",
+    "partOfSpeech": "Liên từ",
+    "audio": "audio/teacher-ba4665f27e82.mp3"
+  },
+  {
+    "id": "w-nc-t0-11",
+    "hanzi": "不但",
+    "pinyin": "bú dàn",
+    "meaningVi": "không những, không chỉ",
+    "radical": "一",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Giống nghĩa không chỉ, hay dùng trong văn nói.",
+    "examples": [
+      {
+        "hanzi": "这个菜不但好吃，而且便宜。",
+        "pinyin": "Zhège cài búdàn hǎochī, érqiě piányi.",
+        "vi": "Món này không chỉ ngon mà còn rẻ.",
+        "audio": "audio/teacher-c6e6bf815666.mp3"
+      },
+      {
+        "hanzi": "她不但会说中文，而且会说英语。",
+        "pinyin": "Tā búdàn huì shuō Zhōngwén, érqiě huì shuō Yīngyǔ.",
+        "vi": "Cô ấy không chỉ nói được tiếng Trung mà còn nói được tiếng Anh.",
+        "audio": "audio/teacher-9b45fe8a413b.mp3"
+      }
+    ],
+    "literalVi": "không chỉ riêng",
+    "usageNoteVi": "Đi cặp với mà còn ở vế sau.",
+    "partOfSpeech": "Liên từ",
+    "audio": "audio/teacher-c72278a40377.mp3"
+  },
+  {
+    "id": "w-nc-t0-12",
+    "hanzi": "结果",
+    "pinyin": "jié guǒ",
+    "meaningVi": "kết quả",
+    "radical": "纟",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Sợi (纟) thắt lại thành quả cuối cùng.",
+    "examples": [
+      {
+        "hanzi": "我等了很久，结果他没来。",
+        "pinyin": "Wǒ děng le hěn jiǔ, jiéguǒ tā méi lái.",
+        "vi": "Mình đợi rất lâu, kết quả anh ấy không đến.",
+        "audio": "audio/teacher-98180f32cecd.mp3"
+      },
+      {
+        "hanzi": "结果很好，大家都高兴。",
+        "pinyin": "Jiéguǒ hěn hǎo, dàjiā dōu gāoxìng.",
+        "vi": "Kết quả rất tốt, mọi người đều vui.",
+        "audio": "audio/teacher-9d2110c15256.mp3"
+      }
+    ],
+    "literalVi": "kết lại thành quả",
+    "usageNoteVi": "Chỉ kết cục sau một quá trình.",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-8888c64f76be.mp3"
+  },
+  {
+    "id": "w-nc-t0-13",
+    "hanzi": "原因",
+    "pinyin": "yuán yīn",
+    "meaningVi": "nguyên nhân, lý do",
+    "radical": "厂",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Hỏi gốc rễ vì sao việc xảy ra.",
+    "examples": [
+      {
+        "hanzi": "迟到的原因是什么？",
+        "pinyin": "Chídào de yuányīn shì shénme?",
+        "vi": "Lý do đến muộn là gì?",
+        "audio": "audio/teacher-e2b8b0aed5a3.mp3"
+      },
+      {
+        "hanzi": "我知道原因了。",
+        "pinyin": "Wǒ zhīdào yuányīn le.",
+        "vi": "Mình biết nguyên nhân rồi.",
+        "audio": "audio/teacher-2bb669146690.mp3"
+      }
+    ],
+    "literalVi": "cái gốc gây ra",
+    "usageNoteVi": "Đứng sau là, hoặc hỏi là gì.",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-e4ac0d1c0a3a.mp3"
+  },
+  {
+    "id": "w-nc-t0-14",
+    "hanzi": "首先",
+    "pinyin": "shǒu xiān",
+    "meaningVi": "trước tiên, đầu tiên",
+    "radical": "丷",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Đứng đầu (首) hàng khi liệt kê từng bước.",
+    "examples": [
+      {
+        "hanzi": "首先听，其次说。",
+        "pinyin": "Shǒuxiān tīng, qícì shuō.",
+        "vi": "Trước tiên nghe, tiếp theo nói.",
+        "audio": "audio/teacher-c64d55a90319.mp3"
+      },
+      {
+        "hanzi": "首先洗手，其次吃饭。",
+        "pinyin": "Shǒuxiān xǐ shǒu, qícì chī fàn.",
+        "vi": "Trước tiên rửa tay, tiếp theo ăn cơm.",
+        "audio": "audio/teacher-9663c816e36d.mp3"
+      }
+    ],
+    "literalVi": "đầu tiên trước hết",
+    "usageNoteVi": "Mở đầu chuỗi liệt kê các bước.",
+    "partOfSpeech": "Trạng từ",
+    "audio": "audio/teacher-b61ed9a55b1e.mp3"
+  },
+  {
+    "id": "w-nc-t0-15",
+    "hanzi": "其次",
+    "pinyin": "qí cì",
+    "meaningVi": "tiếp theo, thứ hai là",
+    "radical": "欠",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Bước tiếp nối ngay sau bước đầu tiên.",
+    "examples": [
+      {
+        "hanzi": "首先读，其次写。",
+        "pinyin": "Shǒuxiān dú, qícì xiě.",
+        "vi": "Trước tiên đọc, tiếp theo viết.",
+        "audio": "audio/teacher-0782a6b4fb4b.mp3"
+      },
+      {
+        "hanzi": "先看书，其次做练习。",
+        "pinyin": "Xiān kàn shū, qícì zuò liànxí.",
+        "vi": "Xem sách trước, tiếp theo làm bài tập.",
+        "audio": "audio/teacher-0c34861e70a1.mp3"
+      }
+    ],
+    "literalVi": "cái tiếp theo đó",
+    "usageNoteVi": "Đứng sau bước đầu tiên khi liệt kê.",
+    "partOfSpeech": "Trạng từ",
+    "audio": "audio/teacher-4bbcf2973bf1.mp3"
+  },
+  {
+    "id": "w-nc-t0-16",
+    "hanzi": "总之",
+    "pinyin": "zǒng zhī",
+    "meaningVi": "tóm lại, nói chung",
+    "radical": "心",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Gom mọi ý lại thành một câu chốt.",
+    "examples": [
+      {
+        "hanzi": "总之，要努力学习。",
+        "pinyin": "Zǒngzhī, yào nǔlì xuéxí.",
+        "vi": "Tóm lại, phải cố gắng học.",
+        "audio": "audio/teacher-31d9bef8d1c8.mp3"
+      },
+      {
+        "hanzi": "总之，今天很开心。",
+        "pinyin": "Zǒngzhī, jīntiān hěn kāixīn.",
+        "vi": "Tóm lại, hôm nay rất vui.",
+        "audio": "audio/teacher-398e51c10925.mp3"
+      }
+    ],
+    "literalVi": "gom lại mà nói",
+    "usageNoteVi": "Đứng đầu câu tóm tắt, kết luận.",
+    "partOfSpeech": "Liên từ",
+    "audio": "audio/teacher-ed86512ddd57.mp3"
+  },
+  {
+    "id": "w-nc-t0-17",
+    "hanzi": "另外",
+    "pinyin": "lìng wài",
+    "meaningVi": "ngoài ra, thêm nữa",
+    "radical": "力",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Mở thêm một ý nằm ngoài ý vừa nói.",
+    "examples": [
+      {
+        "hanzi": "另外，我还有一个问题。",
+        "pinyin": "Lìngwài, wǒ hái yǒu yí gè wèntí.",
+        "vi": "Ngoài ra, mình còn một câu hỏi nữa.",
+        "audio": "audio/teacher-ac4542716c34.mp3"
+      },
+      {
+        "hanzi": "另外，明天我们去公园。",
+        "pinyin": "Lìngwài, míngtiān wǒmen qù gōngyuán.",
+        "vi": "Ngoài ra, mai chúng ta đi công viên.",
+        "audio": "audio/teacher-6d1ffdc33866.mp3"
+      }
+    ],
+    "literalVi": "một mặt khác nữa",
+    "usageNoteVi": "Bổ sung thông tin mới.",
+    "partOfSpeech": "Trạng từ",
+    "audio": "audio/teacher-aa50c33634f9.mp3"
+  },
+  {
+    "id": "w-nc-t0-18",
+    "hanzi": "一般",
+    "pinyin": "yì bān",
+    "meaningVi": "thông thường; bình thường",
+    "radical": "一",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Mức trung bình, không tốt không xấu.",
+    "examples": [
+      {
+        "hanzi": "今天天气一般。",
+        "pinyin": "Jīntiān tiānqì yìbān.",
+        "vi": "Thời tiết hôm nay bình thường.",
+        "audio": "audio/teacher-141a0a7b65d2.mp3"
+      },
+      {
+        "hanzi": "这个菜一般，不太好吃。",
+        "pinyin": "Zhège cài yìbān, bú tài hǎochī.",
+        "vi": "Món này bình thường, không ngon lắm.",
+        "audio": "audio/teacher-eae9e9b6f2ed.mp3"
+      }
+    ],
+    "literalVi": "một mức như nhau",
+    "usageNoteVi": "Vừa chỉ thói thường lệ, vừa chỉ mức trung bình.",
+    "partOfSpeech": "Tính từ / trạng từ",
+    "audio": "audio/teacher-9cf1f1ec097c.mp3"
+  },
+  {
+    "id": "w-nc-t0-19",
+    "hanzi": "对于",
+    "pinyin": "duì yú",
+    "meaningVi": "đối với, về phía",
+    "radical": "寸",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Hướng mũi câu về một đối tượng cụ thể.",
+    "examples": [
+      {
+        "hanzi": "对于我，中文很重要。",
+        "pinyin": "Duìyú wǒ, Zhōngwén hěn zhòngyào.",
+        "vi": "Đối với mình, tiếng Trung rất quan trọng.",
+        "audio": "audio/teacher-aaba43b3b568.mp3"
+      },
+      {
+        "hanzi": "对于学生，练习很重要。",
+        "pinyin": "Duìyú xuésheng, liànxí hěn zhòngyào.",
+        "vi": "Đối với học sinh, luyện tập rất quan trọng.",
+        "audio": "audio/teacher-3c0fab835b36.mp3"
+      }
+    ],
+    "literalVi": "đối với ai/cái gì",
+    "usageNoteVi": "Đứng trước đối tượng được đánh giá.",
+    "partOfSpeech": "Giới từ",
+    "audio": "audio/teacher-dff4d177ed24.mp3"
+  },
+  {
+    "id": "w-nc-t0-20",
+    "hanzi": "关于",
+    "pinyin": "guān yú",
+    "meaningVi": "về, liên quan đến",
+    "radical": "丷",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Mở đầu chủ đề sắp bàn tới.",
+    "examples": [
+      {
+        "hanzi": "关于考试，我有一个问题。",
+        "pinyin": "Guānyú kǎoshì, wǒ yǒu yí gè wèntí.",
+        "vi": "Về kỳ thi, mình có một câu hỏi.",
+        "audio": "audio/teacher-d9ef11c1c206.mp3"
+      },
+      {
+        "hanzi": "这本书是关于中国的。",
+        "pinyin": "Zhè běn shū shì guānyú Zhōngguó de.",
+        "vi": "Cuốn sách này viết về Trung Quốc.",
+        "audio": "audio/teacher-d9d894e34d9a.mp3"
+      }
+    ],
+    "literalVi": "liên quan về việc",
+    "usageNoteVi": "Đứng trước chủ đề của câu.",
+    "partOfSpeech": "Giới từ",
+    "audio": "audio/teacher-a8436576e527.mp3"
+  },
+  {
+    "id": "w-nc-t0-21",
+    "hanzi": "越来越",
+    "pinyin": "yuè lái yuè",
+    "meaningVi": "ngày càng",
+    "radical": "走",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Mỗi bước đi lại tiến thêm một mức.",
+    "examples": [
+      {
+        "hanzi": "我的中文越来越好。",
+        "pinyin": "Wǒ de Zhōngwén yuè lái yuè hǎo.",
+        "vi": "Tiếng Trung của mình ngày càng tốt.",
+        "audio": "audio/teacher-9d69abeb6578.mp3"
+      },
+      {
+        "hanzi": "天气越来越冷了。",
+        "pinyin": "Tiānqì yuè lái yuè lěng le.",
+        "vi": "Thời tiết ngày càng lạnh.",
+        "audio": "audio/teacher-45b3db3531cd.mp3"
+      }
+    ],
+    "literalVi": "càng đi càng thêm",
+    "usageNoteVi": "Đứng trước tính từ/động từ chỉ xu hướng tăng dần.",
+    "partOfSpeech": "Trạng từ",
+    "audio": "audio/teacher-78986ee4c21a.mp3"
+  },
+  {
+    "id": "w-nc-t0-22",
+    "hanzi": "进行",
+    "pinyin": "jìn xíng",
+    "meaningVi": "tiến hành",
+    "radical": "彳",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Bước đi (彳) đều đặn để việc chạy tiếp.",
+    "examples": [
+      {
+        "hanzi": "我们进行练习。",
+        "pinyin": "Wǒmen jìnxíng liànxí.",
+        "vi": "Chúng ta tiến hành luyện tập.",
+        "audio": "audio/teacher-d36728033e8a.mp3"
+      },
+      {
+        "hanzi": "比赛正在进行。",
+        "pinyin": "Bǐsài zhèngzài jìnxíng.",
+        "vi": "Trận đấu đang diễn ra.",
+        "audio": "audio/teacher-d7639f68070b.mp3"
+      }
+    ],
+    "literalVi": "đi tới mà làm",
+    "usageNoteVi": "Dùng cho hoạt động đang diễn ra có tổ chức.",
+    "partOfSpeech": "Động từ",
+    "audio": "audio/teacher-4ba41dbd1203.mp3"
+  },
+  {
+    "id": "w-nc-t0-23",
+    "hanzi": "表示",
+    "pinyin": "biǎo shì",
+    "meaningVi": "bày tỏ, cho biết",
+    "radical": "示",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Đưa ý trong lòng ra ngoài cho người khác thấy.",
+    "examples": [
+      {
+        "hanzi": "他表示很高兴。",
+        "pinyin": "Tā biǎoshì hěn gāoxìng.",
+        "vi": "Anh ấy bày tỏ rất vui.",
+        "audio": "audio/teacher-d43ece05da78.mp3"
+      },
+      {
+        "hanzi": "老师表示同意。",
+        "pinyin": "Lǎoshī biǎoshì tóngyì.",
+        "vi": "Cô giáo bày tỏ đồng ý.",
+        "audio": "audio/teacher-661f8e9f81e1.mp3"
+      }
+    ],
+    "literalVi": "bày ra mà tỏ",
+    "usageNoteVi": "Dùng khi ai đó bày tỏ thái độ, ý kiến.",
+    "partOfSpeech": "Động từ",
+    "audio": "audio/teacher-4d9ccb55371e.mp3"
+  },
+  {
+    "id": "w-nc-t0-24",
+    "hanzi": "看来",
+    "pinyin": "kàn lái",
+    "meaningVi": "xem ra, có vẻ",
+    "radical": "目",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Nhìn (目) tình hình rồi đoán kết quả.",
+    "examples": [
+      {
+        "hanzi": "看来今天要下雨。",
+        "pinyin": "Kànlái jīntiān yào xià yǔ.",
+        "vi": "Xem ra hôm nay trời sẽ mưa.",
+        "audio": "audio/teacher-3ec56d579e37.mp3"
+      },
+      {
+        "hanzi": "看来他很累。",
+        "pinyin": "Kànlái tā hěn lèi.",
+        "vi": "Xem ra anh ấy rất mệt.",
+        "audio": "audio/teacher-be63556370a4.mp3"
+      }
+    ],
+    "literalVi": "nhìn mà đoán ra",
+    "usageNoteVi": "Đứng đầu câu suy đoán dựa trên dấu hiệu.",
+    "partOfSpeech": "Động từ",
+    "audio": "audio/teacher-bf5e95a8732c.mp3"
+  },
+  {
+    "id": "w-nc-t0-25",
+    "hanzi": "值得",
+    "pinyin": "zhí dé",
+    "meaningVi": "đáng, xứng đáng",
+    "radical": "亻",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Việc bỏ công ra mà nhận lại xứng đáng.",
+    "examples": [
+      {
+        "hanzi": "这本书值得看。",
+        "pinyin": "Zhè běn shū zhídé kàn.",
+        "vi": "Cuốn sách này đáng xem.",
+        "audio": "audio/teacher-98a961eed5ba.mp3"
+      },
+      {
+        "hanzi": "努力学习，值得吗？值得。",
+        "pinyin": "Nǔlì xuéxí, zhídé ma? Zhídé.",
+        "vi": "Cố gắng học có đáng không? Đáng.",
+        "audio": "audio/teacher-bfa86f80757c.mp3"
+      }
+    ],
+    "literalVi": "giá trị nhận được",
+    "usageNoteVi": "Đứng trước động từ chỉ việc đáng làm.",
+    "partOfSpeech": "Động từ",
+    "audio": "audio/teacher-e6af0d19069b.mp3"
+  },
+  {
+    "id": "w-nc-t1-1",
+    "hanzi": "家乡",
+    "pinyin": "jiā xiāng",
+    "meaningVi": "quê hương, quê nhà",
+    "radical": "宀",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Nhà (宀) ở nơi mình sinh ra và lớn lên.",
+    "examples": [
+      {
+        "hanzi": "我的家乡在越南南方。",
+        "pinyin": "Wǒ de jiāxiāng zài Yuènán nánfāng.",
+        "vi": "Quê mình ở miền Nam Việt Nam.",
+        "audio": "audio/teacher-f4d2108f83d2.mp3"
+      },
+      {
+        "hanzi": "我很想我的家乡。",
+        "pinyin": "Wǒ hěn xiǎng wǒ de jiāxiāng.",
+        "vi": "Mình rất nhớ quê.",
+        "audio": "audio/teacher-c48269cd3f0e.mp3"
+      }
+    ],
+    "literalVi": "nhà ở quê",
+    "usageNoteVi": "Chỉ nơi sinh ra, lớn lên.",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-2ab174754e5e.mp3"
+  },
+  {
+    "id": "w-nc-t1-2",
+    "hanzi": "从事",
+    "pinyin": "cóng shì",
+    "meaningVi": "làm nghề, công tác trong lĩnh vực",
+    "radical": "亻",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Đi theo (亻) một việc lâu dài thành nghề.",
+    "examples": [
+      {
+        "hanzi": "我从事服务工作。",
+        "pinyin": "Wǒ cóngshì fúwù gōngzuò.",
+        "vi": "Mình làm công việc dịch vụ.",
+        "audio": "audio/teacher-c66a411b044b.mp3"
+      },
+      {
+        "hanzi": "她从事什么工作？",
+        "pinyin": "Tā cóngshì shénme gōngzuò?",
+        "vi": "Cô ấy làm nghề gì?",
+        "audio": "audio/teacher-7fa261bff801.mp3"
+      }
+    ],
+    "literalVi": "theo làm một việc",
+    "usageNoteVi": "Dùng trang trọng khi nói về nghề nghiệp.",
+    "partOfSpeech": "Động từ",
+    "audio": "audio/teacher-bbfd553f4405.mp3"
+  },
+  {
+    "id": "w-nc-t1-3",
+    "hanzi": "专业",
+    "pinyin": "zhuān yè",
+    "meaningVi": "chuyên ngành, chuyên môn",
+    "radical": "一",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Một (一) lĩnh vực học sâu duy nhất.",
+    "examples": [
+      {
+        "hanzi": "我的专业是中文。",
+        "pinyin": "Wǒ de zhuānyè shì Zhōngwén.",
+        "vi": "Chuyên ngành của mình là tiếng Trung.",
+        "audio": "audio/teacher-09c7b8a3ffe7.mp3"
+      },
+      {
+        "hanzi": "他学什么专业？",
+        "pinyin": "Tā xué shénme zhuānyè?",
+        "vi": "Anh ấy học chuyên ngành gì?",
+        "audio": "audio/teacher-43904c57e2bf.mp3"
+      }
+    ],
+    "literalVi": "chuyên một ngành",
+    "usageNoteVi": "Chỉ ngành học hoặc chuyên môn nghề.",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-6aca0f1a289b.mp3"
+  },
+  {
+    "id": "w-nc-t1-4",
+    "hanzi": "毕业",
+    "pinyin": "bì yè",
+    "meaningVi": "tốt nghiệp",
+    "radical": "比",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Học xong một chặng dài và bước ra trường.",
+    "examples": [
+      {
+        "hanzi": "我今年毕业。",
+        "pinyin": "Wǒ jīnnián bìyè.",
+        "vi": "Năm nay mình tốt nghiệp.",
+        "audio": "audio/teacher-a3c3b102be01.mp3"
+      },
+      {
+        "hanzi": "她去年毕业了。",
+        "pinyin": "Tā qùnián bìyè le.",
+        "vi": "Cô ấy tốt nghiệp năm ngoái.",
+        "audio": "audio/teacher-8496470f49b2.mp3"
+      }
+    ],
+    "literalVi": "học xong ra trường",
+    "usageNoteVi": "Dùng với trường học, đại học.",
+    "partOfSpeech": "Động từ",
+    "audio": "audio/teacher-679cbba99ba4.mp3"
+  },
+  {
+    "id": "w-nc-t1-5",
+    "hanzi": "经验",
+    "pinyin": "jīng yàn",
+    "meaningVi": "kinh nghiệm",
+    "radical": "纟",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Sợi (纟) dệt qua nhiều lần làm thật.",
+    "examples": [
+      {
+        "hanzi": "他有很多经验。",
+        "pinyin": "Tā yǒu hěn duō jīngyàn.",
+        "vi": "Anh ấy có nhiều kinh nghiệm.",
+        "audio": "audio/teacher-3eb2c4f9aed1.mp3"
+      },
+      {
+        "hanzi": "经验很重要。",
+        "pinyin": "Jīngyàn hěn zhòngyào.",
+        "vi": "Kinh nghiệm rất quan trọng.",
+        "audio": "audio/teacher-c49d78fe54a5.mp3"
+      }
+    ],
+    "literalVi": "trải qua mà biết",
+    "usageNoteVi": "Chỉ vốn sống, vốn nghề tích lũy được.",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-5e4778f09ca8.mp3"
+  },
+  {
+    "id": "w-nc-t2-1",
+    "hanzi": "水平",
+    "pinyin": "shuǐ píng",
+    "meaningVi": "trình độ, mức độ",
+    "radical": "氵",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Mặt nước (氵) phẳng là thước đo mức cao thấp.",
+    "examples": [
+      {
+        "hanzi": "我的中文水平不高。",
+        "pinyin": "Wǒ de Zhōngwén shuǐpíng bù gāo.",
+        "vi": "Trình độ tiếng Trung của mình chưa cao.",
+        "audio": "audio/teacher-b42e3166d79d.mp3"
+      },
+      {
+        "hanzi": "他的水平提高了。",
+        "pinyin": "Tā de shuǐpíng tígāo le.",
+        "vi": "Trình độ của anh ấy đã nâng cao.",
+        "audio": "audio/teacher-520442e33814.mp3"
+      }
+    ],
+    "literalVi": "mức phẳng để đo",
+    "usageNoteVi": "Đo trình độ ngôn ngữ, kỹ năng.",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-1e88b2fcad2a.mp3"
+  },
+  {
+    "id": "w-nc-t2-2",
+    "hanzi": "预习",
+    "pinyin": "yù xí",
+    "meaningVi": "chuẩn bị bài trước, học trước",
+    "radical": "页",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Xem trước (页) bài học khi chưa lên lớp.",
+    "examples": [
+      {
+        "hanzi": "我每天预习生词。",
+        "pinyin": "Wǒ měi tiān yùxí shēngcí.",
+        "vi": "Ngày nào mình cũng chuẩn bị từ mới trước.",
+        "audio": "audio/teacher-56b1160bd0cd.mp3"
+      },
+      {
+        "hanzi": "预习很有用。",
+        "pinyin": "Yùxí hěn yǒuyòng.",
+        "vi": "Chuẩn bị bài trước rất hữu ích.",
+        "audio": "audio/teacher-318d49e6d1d9.mp3"
+      }
+    ],
+    "literalVi": "học trước một bước",
+    "usageNoteVi": "Học trước bài của buổi sau.",
+    "partOfSpeech": "Động từ",
+    "audio": "audio/teacher-5177ba52954e.mp3"
+  },
+  {
+    "id": "w-nc-t2-3",
+    "hanzi": "进步",
+    "pinyin": "jìn bù",
+    "meaningVi": "tiến bộ",
+    "radical": "辶",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Bước chân (辶) tiến lên phía trước.",
+    "examples": [
+      {
+        "hanzi": "通过努力，我进步了。",
+        "pinyin": "Tōngguò nǔlì, wǒ jìnbù le.",
+        "vi": "Nhờ cố gắng, mình đã tiến bộ.",
+        "audio": "audio/teacher-79d812500d52.mp3"
+      },
+      {
+        "hanzi": "你的进步很大。",
+        "pinyin": "Nǐ de jìnbù hěn dà.",
+        "vi": "Sự tiến bộ của bạn rất lớn.",
+        "audio": "audio/teacher-7337f37adb0a.mp3"
+      }
+    ],
+    "literalVi": "bước tiến lên",
+    "usageNoteVi": "Chỉ sự tiến lên về học tập, kỹ năng.",
+    "partOfSpeech": "Động từ / danh từ",
+    "audio": "audio/teacher-a32165222701.mp3"
+  },
+  {
+    "id": "w-nc-t2-4",
+    "hanzi": "报名",
+    "pinyin": "bào míng",
+    "meaningVi": "đăng ký, ghi danh",
+    "radical": "扌",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Đưa tay (扌) ghi tên mình vào danh sách.",
+    "examples": [
+      {
+        "hanzi": "我报名参加考试。",
+        "pinyin": "Wǒ bàomíng cānjiā kǎoshì.",
+        "vi": "Mình đăng ký tham gia kỳ thi.",
+        "audio": "audio/teacher-81bdc3eb52eb.mp3"
+      },
+      {
+        "hanzi": "她报名了。",
+        "pinyin": "Tā bàomíng le.",
+        "vi": "Cô ấy đã đăng ký rồi.",
+        "audio": "audio/teacher-794b4410cc6d.mp3"
+      }
+    ],
+    "literalVi": "ghi tên vào sổ",
+    "usageNoteVi": "Đăng ký thi, khóa học, hoạt động.",
+    "partOfSpeech": "Động từ",
+    "audio": "audio/teacher-97538c2d31c8.mp3"
+  },
+  {
+    "id": "w-nc-t2-5",
+    "hanzi": "分数",
+    "pinyin": "fēn shù",
+    "meaningVi": "điểm số",
+    "radical": "刀",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Con số chia (刀) ra sau khi chấm bài.",
+    "examples": [
+      {
+        "hanzi": "我的分数不错。",
+        "pinyin": "Wǒ de fēnshù búcuò.",
+        "vi": "Điểm của mình khá tốt.",
+        "audio": "audio/teacher-3621cb47b094.mp3"
+      },
+      {
+        "hanzi": "这次分数很高。",
+        "pinyin": "Zhè cì fēnshù hěn gāo.",
+        "vi": "Lần này điểm rất cao.",
+        "audio": "audio/teacher-57e6d251262f.mp3"
+      }
+    ],
+    "literalVi": "số điểm được chia",
+    "usageNoteVi": "Điểm của bài thi, bài kiểm tra.",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-dc19d0560629.mp3"
+  },
+  {
+    "id": "w-nc-t3-1",
+    "hanzi": "预订",
+    "pinyin": "yù dìng",
+    "meaningVi": "đặt trước",
+    "radical": "页",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Chốt trước (页) một chỗ khi chưa tới ngày.",
+    "examples": [
+      {
+        "hanzi": "我想预订一个包间。",
+        "pinyin": "Wǒ xiǎng yùdìng yí gè bāojiān.",
+        "vi": "Mình muốn đặt trước một phòng riêng.",
+        "audio": "audio/teacher-fe38317eb158.mp3"
+      },
+      {
+        "hanzi": "我们预订了明天晚上的包间。",
+        "pinyin": "Wǒmen yùdìng le míngtiān wǎnshang de bāojiān.",
+        "vi": "Chúng mình đã đặt phòng riêng tối mai.",
+        "audio": "audio/teacher-937e104ffb29.mp3"
+      }
+    ],
+    "literalVi": "đặt trước một chỗ",
+    "usageNoteVi": "Đặt bàn, đặt phòng, đặt vé trước.",
+    "partOfSpeech": "Động từ",
+    "audio": "audio/teacher-6468403e32dc.mp3"
+  },
+  {
+    "id": "w-nc-t3-2",
+    "hanzi": "包间",
+    "pinyin": "bāo jiān",
+    "meaningVi": "phòng riêng (trong nhà hàng)",
+    "radical": "勹",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Gói (勹) kín một gian phòng riêng biệt.",
+    "examples": [
+      {
+        "hanzi": "包间很安静。",
+        "pinyin": "Bāojiān hěn ānjìng.",
+        "vi": "Phòng riêng rất yên tĩnh.",
+        "audio": "audio/teacher-fc6cf48e5aec.mp3"
+      },
+      {
+        "hanzi": "我们坐在包间里。",
+        "pinyin": "Wǒmen zuò zài bāojiān lǐ.",
+        "vi": "Chúng mình ngồi trong phòng riêng.",
+        "audio": "audio/teacher-c512d9ecf1b7.mp3"
+      }
+    ],
+    "literalVi": "phòng được bao kín",
+    "usageNoteVi": "Phòng ăn riêng trong nhà hàng.",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-dc5a3ab301a8.mp3"
+  },
+  {
+    "id": "w-nc-t3-3",
+    "hanzi": "口味",
+    "pinyin": "kǒu wèi",
+    "meaningVi": "khẩu vị, vị món ăn",
+    "radical": "口",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Miệng (口) quen vị nào thì thích vị đó.",
+    "examples": [
+      {
+        "hanzi": "你喜欢什么口味？",
+        "pinyin": "Nǐ xǐhuan shénme kǒuwèi?",
+        "vi": "Bạn thích khẩu vị gì?",
+        "audio": "audio/teacher-685aff4ab4c2.mp3"
+      },
+      {
+        "hanzi": "这个菜的口味不错。",
+        "pinyin": "Zhège cài de kǒuwèi búcuò.",
+        "vi": "Vị của món này khá ngon.",
+        "audio": "audio/teacher-9905ef22ed2e.mp3"
+      }
+    ],
+    "literalVi": "vị của miệng",
+    "usageNoteVi": "Chỉ gu ăn uống và vị của món.",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-4116a3b2bbe0.mp3"
+  },
+  {
+    "id": "w-nc-t3-4",
+    "hanzi": "过敏",
+    "pinyin": "guò mǐn",
+    "meaningVi": "dị ứng",
+    "radical": "辶",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Cơ thể phản ứng quá mức với một thứ bình thường.",
+    "examples": [
+      {
+        "hanzi": "他对鸡蛋过敏。",
+        "pinyin": "Tā duì jīdàn guòmǐn.",
+        "vi": "Anh ấy dị ứng với trứng gà.",
+        "audio": "audio/teacher-ff2103b15f6b.mp3"
+      },
+      {
+        "hanzi": "我朋友过敏，不能吃鸡蛋。",
+        "pinyin": "Wǒ péngyou guòmǐn, bù néng chī jīdàn.",
+        "vi": "Bạn mình bị dị ứng, không ăn được trứng gà.",
+        "audio": "audio/teacher-ff3e876c1a7e.mp3"
+      }
+    ],
+    "literalVi": "phản ứng quá nhạy",
+    "usageNoteVi": "Dị ứng thức ăn, thuốc, phấn hoa.",
+    "partOfSpeech": "Động từ",
+    "audio": "audio/teacher-b84b425e79e9.mp3"
+  },
+  {
+    "id": "w-nc-t3-5",
+    "hanzi": "清淡",
+    "pinyin": "qīng dàn",
+    "meaningVi": "thanh đạm, nhạt nhẹ",
+    "radical": "氵",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Nước (氵) trong và vị nhạt, nhẹ bụng.",
+    "examples": [
+      {
+        "hanzi": "我喜欢清淡的菜。",
+        "pinyin": "Wǒ xǐhuan qīngdàn de cài.",
+        "vi": "Mình thích món thanh đạm.",
+        "audio": "audio/teacher-90d5bab956ad.mp3"
+      },
+      {
+        "hanzi": "请做得清淡一点儿。",
+        "pinyin": "Qǐng zuò de qīngdàn yìdiǎnr.",
+        "vi": "Xin làm thanh đạm một chút ạ.",
+        "audio": "audio/teacher-6d1818016e38.mp3"
+      }
+    ],
+    "literalVi": "trong và nhạt nhẹ",
+    "usageNoteVi": "Món ít dầu mỡ, ít gia vị mạnh.",
+    "partOfSpeech": "Tính từ",
+    "audio": "audio/teacher-32d52d950d0d.mp3"
+  },
+  {
+    "id": "w-nc-t4-1",
+    "hanzi": "质量",
+    "pinyin": "zhì liàng",
+    "meaningVi": "chất lượng",
+    "radical": "贝",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Đo (贝) xem đồ có bền, có tốt thật không.",
+    "examples": [
+      {
+        "hanzi": "这个手机质量很好。",
+        "pinyin": "Zhège shǒujī zhìliàng hěn hǎo.",
+        "vi": "Chiếc điện thoại này chất lượng rất tốt.",
+        "audio": "audio/teacher-2894871f2019.mp3"
+      },
+      {
+        "hanzi": "质量很重要。",
+        "pinyin": "Zhìliàng hěn zhòngyào.",
+        "vi": "Chất lượng rất quan trọng.",
+        "audio": "audio/teacher-3cad0211131b.mp3"
+      }
+    ],
+    "literalVi": "đo cái chất của đồ",
+    "usageNoteVi": "Đánh giá độ tốt, độ bền của sản phẩm.",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-0a8f0bd6fab6.mp3"
+  },
+  {
+    "id": "w-nc-t4-2",
+    "hanzi": "保修",
+    "pinyin": "bǎo xiū",
+    "meaningVi": "bảo hành",
+    "radical": "亻",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Cam kết sửa chữa khi đồ hỏng trong thời hạn.",
+    "examples": [
+      {
+        "hanzi": "这个手机可以保修一年。",
+        "pinyin": "Zhège shǒujī kěyǐ bǎoxiū yì nián.",
+        "vi": "Chiếc điện thoại này được bảo hành một năm.",
+        "audio": "audio/teacher-70a210572c9c.mp3"
+      },
+      {
+        "hanzi": "保修很好。",
+        "pinyin": "Bǎoxiū hěn hǎo.",
+        "vi": "Chế độ bảo hành rất tốt.",
+        "audio": "audio/teacher-c8d2c3dcd390.mp3"
+      }
+    ],
+    "literalVi": "giữ và sửa cho khách",
+    "usageNoteVi": "Sửa miễn phí trong thời gian cam kết.",
+    "partOfSpeech": "Động từ",
+    "audio": "audio/teacher-9ad2e18ebce8.mp3"
+  },
+  {
+    "id": "w-nc-t4-3",
+    "hanzi": "退货",
+    "pinyin": "tuì huò",
+    "meaningVi": "trả hàng",
+    "radical": "辶",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Đưa hàng quay lui (辶) về lại cửa hàng.",
+    "examples": [
+      {
+        "hanzi": "如果有问题，可以退货。",
+        "pinyin": "Rúguǒ yǒu wèntí, kěyǐ tuìhuò.",
+        "vi": "Nếu có vấn đề thì có thể trả hàng.",
+        "audio": "audio/teacher-84df476cd3d7.mp3"
+      },
+      {
+        "hanzi": "我想退货。",
+        "pinyin": "Wǒ xiǎng tuìhuò.",
+        "vi": "Mình muốn trả hàng.",
+        "audio": "audio/teacher-e6b9cc193ed5.mp3"
+      }
+    ],
+    "literalVi": "trả hàng về cửa hàng",
+    "usageNoteVi": "Trả lại hàng đã mua, nhận lại tiền.",
+    "partOfSpeech": "Động từ",
+    "audio": "audio/teacher-da019d7e74c3.mp3"
+  },
+  {
+    "id": "w-nc-t4-4",
+    "hanzi": "换货",
+    "pinyin": "huàn huò",
+    "meaningVi": "đổi hàng",
+    "radical": "扌",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Tay (扌) đổi món này lấy món khác cùng loại.",
+    "examples": [
+      {
+        "hanzi": "可以换货吗？",
+        "pinyin": "Kěyǐ huànhuò ma?",
+        "vi": "Có thể đổi hàng không?",
+        "audio": "audio/teacher-0ae643cf8af9.mp3"
+      },
+      {
+        "hanzi": "售后帮他换货了。",
+        "pinyin": "Shòuhòu bāng tā huànhuò le.",
+        "vi": "Bộ phận hậu mãi đã giúp anh ấy đổi hàng.",
+        "audio": "audio/teacher-cce1e7403392.mp3"
+      }
+    ],
+    "literalVi": "đổi hàng khác",
+    "usageNoteVi": "Đổi sang món khác khi món đã mua có lỗi.",
+    "partOfSpeech": "Động từ",
+    "audio": "audio/teacher-753051ba9815.mp3"
+  },
+  {
+    "id": "w-nc-t4-5",
+    "hanzi": "售后",
+    "pinyin": "shòu hòu",
+    "meaningVi": "hậu mãi, sau bán hàng",
+    "radical": "口",
+    "level": 3,
+    "frequency": 150,
+    "mnemonic": "Phần chăm sóc khách sau khi bán xong.",
+    "examples": [
+      {
+        "hanzi": "售后服务怎么样？",
+        "pinyin": "Shòuhòu fúwù zěnmeyàng?",
+        "vi": "Dịch vụ hậu mãi thế nào?",
+        "audio": "audio/teacher-9a9a59983d7e.mp3"
+      },
+      {
+        "hanzi": "这家店售后很好。",
+        "pinyin": "Zhè jiā diàn shòuhòu hěn hǎo.",
+        "vi": "Cửa hàng này hậu mãi rất tốt.",
+        "audio": "audio/teacher-c299dbccb763.mp3"
+      }
+    ],
+    "literalVi": "sau khi bán hàng",
+    "usageNoteVi": "Dịch vụ chăm sóc, bảo hành sau bán.",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-dc00efd05bf5.mp3"
+  },
+  {
+    "id": "w-nc-t5-1",
+    "hanzi": "改签",
+    "pinyin": "gǎi qiān",
+    "meaningVi": "đổi vé (sang chuyến khác)",
+    "radical": "攵",
+    "level": 3,
+    "frequency": 900,
+    "mnemonic": "Đổi lịch bay như sửa lại một nét chữ: thay chuyến cũ bằng chuyến mới.",
+    "examples": [
+      {
+        "hanzi": "我想改签明天的航班。",
+        "pinyin": "wǒ xiǎng gǎi qiān míng tiān de háng bān.",
+        "vi": "Mình muốn đổi sang chuyến bay ngày mai.",
+        "audio": "audio/teacher-b84138d799d1.mp3"
+      },
+      {
+        "hanzi": "请问，可以改签吗？",
+        "pinyin": "qǐng wèn, kě yǐ gǎi qiān ma?",
+        "vi": "Xin hỏi, có thể đổi vé không ạ?",
+        "audio": "audio/teacher-5d50324d24a9.mp3"
+      }
+    ],
+    "literalVi": "改 (đổi) + 签 (ký/xác nhận vé)",
+    "usageNoteVi": "Nói ở quầy vé hoặc trên điện thoại khi muốn giữ vé nhưng đổi giờ bay.",
+    "partOfSpeech": "Động từ",
+    "audio": "audio/teacher-22b7bc6a8a20.mp3"
+  },
+  {
+    "id": "w-nc-t5-2",
+    "hanzi": "退票",
+    "pinyin": "tuì piào",
+    "meaningVi": "trả vé, hoàn vé",
+    "radical": "辶",
+    "level": 3,
+    "frequency": 950,
+    "mnemonic": "Không đi nữa thì đưa vé quay lại quầy, như bước chân đi ngược về.",
+    "examples": [
+      {
+        "hanzi": "我不想退票，我想改签。",
+        "pinyin": "wǒ bù xiǎng tuì piào, wǒ xiǎng gǎi qiān.",
+        "vi": "Mình không muốn trả vé, mình muốn đổi vé.",
+        "audio": "audio/teacher-769864e8f92e.mp3"
+      },
+      {
+        "hanzi": "如果航班延误，我可以退票吗？",
+        "pinyin": "rú guǒ háng bān yán wù, wǒ kě yǐ tuì piào ma?",
+        "vi": "Nếu chuyến bay bị chậm, mình có thể trả vé không?",
+        "audio": "audio/teacher-9e98bfc0da08.mp3"
+      }
+    ],
+    "literalVi": "退 (lùi/trả) + 票 (vé)",
+    "usageNoteVi": "Thường nói kèm lý do; phân biệt với đổi vé là vẫn đi nhưng chuyến khác.",
+    "partOfSpeech": "Động từ",
+    "audio": "audio/teacher-d033642a549d.mp3"
+  },
+  {
+    "id": "w-nc-t5-3",
+    "hanzi": "航班",
+    "pinyin": "háng bān",
+    "meaningVi": "chuyến bay",
+    "radical": "舟",
+    "level": 3,
+    "frequency": 700,
+    "mnemonic": "Một con thuyền bay trên trời, chở khách theo đúng lịch trình.",
+    "examples": [
+      {
+        "hanzi": "我的航班是明天早上八点。",
+        "pinyin": "wǒ de háng bān shì míng tiān zǎo shang bā diǎn.",
+        "vi": "Chuyến bay của mình là 8 giờ sáng mai.",
+        "audio": "audio/teacher-9aae60a09c09.mp3"
+      },
+      {
+        "hanzi": "这个航班直达，不用换飞机。",
+        "pinyin": "zhè gè háng bān zhí dá, bù yòng huàn fēi jī.",
+        "vi": "Chuyến bay này đi thẳng, không cần đổi máy bay.",
+        "audio": "audio/teacher-3c931c683c4c.mp3"
+      }
+    ],
+    "literalVi": "航 (bay/hàng không) + 班 (chuyến/ca)",
+    "usageNoteVi": "Đi cùng số hiệu chuyến bay và giờ bay; hỏi thông tin thì dùng từ này.",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-ef702f7c8a0d.mp3"
+  },
+  {
+    "id": "w-nc-t5-4",
+    "hanzi": "延误",
+    "pinyin": "yán wù",
+    "meaningVi": "chậm, trì hoãn (chuyến bay)",
+    "radical": "廴",
+    "level": 3,
+    "frequency": 1100,
+    "mnemonic": "Chuyến bay như bị kéo dài thêm một đoạn đường nên tới muộn.",
+    "examples": [
+      {
+        "hanzi": "航班延误了两个小时。",
+        "pinyin": "háng bān yán wù le liǎng gè xiǎo shí.",
+        "vi": "Chuyến bay bị chậm hai tiếng.",
+        "audio": "audio/teacher-3a66d3d38ffc.mp3"
+      },
+      {
+        "hanzi": "因为天气不好，航班延误了。",
+        "pinyin": "yīn wèi tiān qì bù hǎo, háng bān yán wù le.",
+        "vi": "Vì thời tiết xấu nên chuyến bay bị chậm.",
+        "audio": "audio/teacher-f3c00df087d0.mp3"
+      }
+    ],
+    "literalVi": "延 (kéo dài) + 误 (lỡ/trễ)",
+    "usageNoteVi": "Hay đi với số giờ bị chậm; là từ trang trọng trên thông báo sân bay.",
+    "partOfSpeech": "Động từ",
+    "audio": "audio/teacher-3faf86058d83.mp3"
+  },
+  {
+    "id": "w-nc-t5-5",
+    "hanzi": "直达",
+    "pinyin": "zhí dá",
+    "meaningVi": "đi thẳng, đến thẳng không dừng",
+    "radical": "目",
+    "level": 3,
+    "frequency": 1000,
+    "mnemonic": "Nhìn thẳng một mạch tới nơi, không ghé qua điểm nào khác.",
+    "examples": [
+      {
+        "hanzi": "我想买直达的航班。",
+        "pinyin": "wǒ xiǎng mǎi zhí dá de háng bān.",
+        "vi": "Mình muốn mua chuyến bay thẳng.",
+        "audio": "audio/teacher-f33986183802.mp3"
+      },
+      {
+        "hanzi": "火车直达，很方便。",
+        "pinyin": "huǒ chē zhí dá, hěn fāng biàn.",
+        "vi": "Tàu đi thẳng, rất tiện.",
+        "audio": "audio/teacher-4a7c15710ec4.mp3"
+      }
+    ],
+    "literalVi": "直 (thẳng) + 达 (đến nơi)",
+    "usageNoteVi": "Dùng cho chuyến bay, tàu xe không phải đổi chuyến giữa đường.",
+    "partOfSpeech": "Động từ",
+    "audio": "audio/teacher-b2cd6c38b051.mp3"
+  },
+  {
+    "id": "w-nc-t6-1",
+    "hanzi": "症状",
+    "pinyin": "zhèng zhuàng",
+    "meaningVi": "triệu chứng",
+    "radical": "疒",
+    "level": 3,
+    "frequency": 1200,
+    "mnemonic": "Dấu hiệu bệnh hiện ra trên cơ thể để bác sĩ dựa vào đó khám.",
+    "examples": [
+      {
+        "hanzi": "我的症状是头疼和发烧。",
+        "pinyin": "wǒ de zhèng zhuàng shì tóu téng hé fā shāo.",
+        "vi": "Triệu chứng của mình là đau đầu và sốt.",
+        "audio": "audio/teacher-376bc4d380dd.mp3"
+      },
+      {
+        "hanzi": "请你说说你的症状。",
+        "pinyin": "qǐng nǐ shuō shuo nǐ de zhèng zhuàng.",
+        "vi": "Bạn hãy kể triệu chứng của bạn đi.",
+        "audio": "audio/teacher-b025ff6d6022.mp3"
+      }
+    ],
+    "literalVi": "症 (chứng bệnh) + 状 (trạng thái)",
+    "usageNoteVi": "Kể cho bác sĩ nghe theo thứ tự: đau ở đâu, từ lúc nào, có sốt không.",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-9e0dd677127d.mp3"
+  },
+  {
+    "id": "w-nc-t6-2",
+    "hanzi": "严重",
+    "pinyin": "yán zhòng",
+    "meaningVi": "nghiêm trọng",
+    "radical": "丆",
+    "level": 3,
+    "frequency": 600,
+    "mnemonic": "Việc đã nặng tới mức không thể xem nhẹ, phải xử lý ngay.",
+    "examples": [
+      {
+        "hanzi": "你的症状很严重吗？",
+        "pinyin": "nǐ de zhèng zhuàng hěn yán zhòng ma?",
+        "vi": "Triệu chứng của bạn có nghiêm trọng không?",
+        "audio": "audio/teacher-ee0d50136282.mp3"
+      },
+      {
+        "hanzi": "不严重，休息几天就好。",
+        "pinyin": "bù yán zhòng, xiū xi jǐ tiān jiù hǎo.",
+        "vi": "Không nghiêm trọng, nghỉ vài ngày là khỏe.",
+        "audio": "audio/teacher-207d3205c8cf.mp3"
+      }
+    ],
+    "literalVi": "严 (nghiêm) + 重 (nặng)",
+    "usageNoteVi": "Đi với bệnh, vấn đề, tình hình; mức độ mạnh hơn chỉ khó chịu một chút.",
+    "partOfSpeech": "Tính từ",
+    "audio": "audio/teacher-08de852e81ed.mp3"
+  },
+  {
+    "id": "w-nc-t6-3",
+    "hanzi": "诊断",
+    "pinyin": "zhěn duàn",
+    "meaningVi": "chẩn đoán",
+    "radical": "言",
+    "level": 3,
+    "frequency": 1300,
+    "mnemonic": "Bác sĩ nghe kể, xem xét rồi nói ra kết luận về bệnh.",
+    "examples": [
+      {
+        "hanzi": "医生诊断以后，我就放心了。",
+        "pinyin": "yī shēng zhěn duàn yǐ hòu, wǒ jiù fàng xīn le.",
+        "vi": "Sau khi bác sĩ chẩn đoán, mình yên tâm rồi.",
+        "audio": "audio/teacher-a1783517886e.mp3"
+      },
+      {
+        "hanzi": "请医生先诊断，再说怎么办。",
+        "pinyin": "qǐng yī shēng xiān zhěn duàn, zài shuō zěn me bàn.",
+        "vi": "Mời bác sĩ chẩn đoán trước, rồi nói cách xử lý sau.",
+        "audio": "audio/teacher-6e28c06aff81.mp3"
+      }
+    ],
+    "literalVi": "诊 (khám) + 断 (phán đoán)",
+    "usageNoteVi": "Là việc của bác sĩ sau khi nghe triệu chứng và kiểm tra cơ thể.",
+    "partOfSpeech": "Động từ",
+    "audio": "audio/teacher-57fa32e3a7ea.mp3"
+  },
+  {
+    "id": "w-nc-t6-4",
+    "hanzi": "打针",
+    "pinyin": "dǎ zhēn",
+    "meaningVi": "tiêm (thuốc)",
+    "radical": "扌",
+    "level": 3,
+    "frequency": 800,
+    "mnemonic": "Tay cầm kim tiêm đưa thuốc vào cơ thể, nhanh và hơi nhói.",
+    "examples": [
+      {
+        "hanzi": "医生说，我要打针。",
+        "pinyin": "yī shēng shuō, wǒ yào dǎ zhēn.",
+        "vi": "Bác sĩ nói mình phải tiêm.",
+        "audio": "audio/teacher-d5cd96164bda.mp3"
+      },
+      {
+        "hanzi": "打针以后，我觉得好多了。",
+        "pinyin": "dǎ zhēn yǐ hòu, wǒ jué de hǎo duō le.",
+        "vi": "Sau khi tiêm, mình thấy đỡ hơn nhiều.",
+        "audio": "audio/teacher-17def2b740fc.mp3"
+      }
+    ],
+    "literalVi": "打 (thực hiện) + 针 (kim)",
+    "usageNoteVi": "Nói khi bác sĩ cho tiêm thuốc; trẻ con nghe tới thường hơi sợ.",
+    "partOfSpeech": "Động từ",
+    "audio": "audio/teacher-ead312dcf185.mp3"
+  },
+  {
+    "id": "w-nc-t6-5",
+    "hanzi": "住院",
+    "pinyin": "zhù yuàn",
+    "meaningVi": "nhập viện, nằm viện",
+    "radical": "阝",
+    "level": 3,
+    "frequency": 900,
+    "mnemonic": "Ở lại hẳn trong bệnh viện để bác sĩ theo dõi mỗi ngày.",
+    "examples": [
+      {
+        "hanzi": "他病得很严重，要住院。",
+        "pinyin": "tā bìng de hěn yán zhòng, yào zhù yuàn.",
+        "vi": "Anh ấy bệnh rất nặng, phải nhập viện.",
+        "audio": "audio/teacher-46d7f443b8ed.mp3"
+      },
+      {
+        "hanzi": "我不想住院，我想回家休息。",
+        "pinyin": "wǒ bù xiǎng zhù yuàn, wǒ xiǎng huí jiā xiū xi.",
+        "vi": "Mình không muốn nằm viện, mình muốn về nhà nghỉ.",
+        "audio": "audio/teacher-9981fdc88fc4.mp3"
+      }
+    ],
+    "literalVi": "住 (ở lại) + 院 (viện)",
+    "usageNoteVi": "Ngược với xuất viện về nhà; thường khi bệnh cần theo dõi sát.",
+    "partOfSpeech": "Động từ",
+    "audio": "audio/teacher-442017add7ae.mp3"
+  },
+  {
+    "id": "w-nc-t7-1",
+    "hanzi": "押金",
+    "pinyin": "yā jīn",
+    "meaningVi": "tiền đặt cọc",
+    "radical": "扌",
+    "level": 3,
+    "frequency": 850,
+    "mnemonic": "Khoản tiền đưa trước để giữ lời hứa thuê nhà, trả lại khi hết hạn.",
+    "examples": [
+      {
+        "hanzi": "押金是多少钱？",
+        "pinyin": "yā jīn shì duō shao qián?",
+        "vi": "Tiền cọc là bao nhiêu?",
+        "audio": "audio/teacher-0318d57f1677.mp3"
+      },
+      {
+        "hanzi": "押金是一个月的钱。",
+        "pinyin": "yā jīn shì yí gè yuè de qián.",
+        "vi": "Tiền cọc bằng một tháng tiền nhà.",
+        "audio": "audio/teacher-2eff05efe694.mp3"
+      }
+    ],
+    "literalVi": "押 (thế chấp) + 金 (tiền/vàng)",
+    "usageNoteVi": "Khi thuê nhà thường bằng một tháng tiền nhà, nhớ lấy giấy biên nhận.",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-cdae91476f10.mp3"
+  },
+  {
+    "id": "w-nc-t7-2",
+    "hanzi": "物业",
+    "pinyin": "wù yè",
+    "meaningVi": "ban quản lý (tòa nhà/khu nhà)",
+    "radical": "牛",
+    "level": 3,
+    "frequency": 1400,
+    "mnemonic": "Đội ngũ lo việc chung của khu nhà: điện, nước, an ninh, vệ sinh.",
+    "examples": [
+      {
+        "hanzi": "物业很好，有问题就帮忙。",
+        "pinyin": "wù yè hěn hǎo, yǒu wèn tí jiù bāng máng.",
+        "vi": "Ban quản lý rất tốt, có việc gì là giúp ngay.",
+        "audio": "audio/teacher-302a8afc4b2f.mp3"
+      },
+      {
+        "hanzi": "我给物业打电话了。",
+        "pinyin": "wǒ gěi wù yè dǎ diàn huà le.",
+        "vi": "Mình đã gọi điện cho ban quản lý rồi.",
+        "audio": "audio/teacher-188a9db8291b.mp3"
+      }
+    ],
+    "literalVi": "物 (vật/việc) + 业 (nghiệp vụ)",
+    "usageNoteVi": "Có việc hỏng hóc trong khu nhà thì gọi đội này trước tiên.",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-2ea9398cff6f.mp3"
+  },
+  {
+    "id": "w-nc-t7-3",
+    "hanzi": "签约",
+    "pinyin": "qiān yuē",
+    "meaningVi": "ký hợp đồng, ký kết",
+    "radical": "竹",
+    "level": 3,
+    "frequency": 1250,
+    "mnemonic": "Cầm bút ký tên lên bản hợp đồng, từ đó hai bên cùng giữ lời.",
+    "examples": [
+      {
+        "hanzi": "我们今天下午签约。",
+        "pinyin": "wǒ men jīn tiān xià wǔ qiān yuē.",
+        "vi": "Chiều nay chúng mình ký hợp đồng.",
+        "audio": "audio/teacher-faf9fcaca1d7.mp3"
+      },
+      {
+        "hanzi": "签约以前，我要先看一看。",
+        "pinyin": "qiān yuē yǐ qián, wǒ yào xiān kàn yi kàn.",
+        "vi": "Trước khi ký, mình muốn xem kỹ đã.",
+        "audio": "audio/teacher-43c72e4af569.mp3"
+      }
+    ],
+    "literalVi": "签 (ký tên) + 约 (hẹn ước)",
+    "usageNoteVi": "Dùng cho thuê nhà, việc làm; ký xong nhớ giữ một bản của mình.",
+    "partOfSpeech": "Động từ",
+    "audio": "audio/teacher-ad50909cfa02.mp3"
+  },
+  {
+    "id": "w-nc-t7-4",
+    "hanzi": "租期",
+    "pinyin": "zū qī",
+    "meaningVi": "thời hạn thuê",
+    "radical": "禾",
+    "level": 3,
+    "frequency": 1500,
+    "mnemonic": "Khoảng thời gian đã hẹn để ở trong căn nhà thuê.",
+    "examples": [
+      {
+        "hanzi": "租期是一年。",
+        "pinyin": "zū qī shì yì nián.",
+        "vi": "Thời hạn thuê là một năm.",
+        "audio": "audio/teacher-d24c9cbb02a6.mp3"
+      },
+      {
+        "hanzi": "租期太短了，我想住两年。",
+        "pinyin": "zū qī tài duǎn le, wǒ xiǎng zhù liǎng nián.",
+        "vi": "Thời hạn thuê ngắn quá, mình muốn ở hai năm.",
+        "audio": "audio/teacher-03cc0d6d293f.mp3"
+      }
+    ],
+    "literalVi": "租 (thuê) + 期 (kỳ hạn)",
+    "usageNoteVi": "Hỏi rõ bắt đầu và kết thúc ngày nào trước khi ký.",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-231c94c484e2.mp3"
+  },
+  {
+    "id": "w-nc-t7-5",
+    "hanzi": "安静",
+    "pinyin": "ān jìng",
+    "meaningVi": "yên tĩnh",
+    "radical": "宀",
+    "level": 3,
+    "frequency": 500,
+    "mnemonic": "Dưới mái nhà yên ổn, không tiếng ồn, lòng cũng nhẹ xuống.",
+    "examples": [
+      {
+        "hanzi": "这个房间很安静。",
+        "pinyin": "zhè gè fáng jiān hěn ān jìng.",
+        "vi": "Căn phòng này rất yên tĩnh.",
+        "audio": "audio/teacher-c05aacfb6412.mp3"
+      },
+      {
+        "hanzi": "我喜欢安静的地方。",
+        "pinyin": "wǒ xǐ huan ān jìng de dì fāng.",
+        "vi": "Mình thích nơi yên tĩnh.",
+        "audio": "audio/teacher-b844095196d5.mp3"
+      }
+    ],
+    "literalVi": "安 (yên) + 静 (tĩnh lặng)",
+    "usageNoteVi": "Miêu tả phòng, khu nhà, thư viện; điều người thuê nhà rất quý.",
+    "partOfSpeech": "Tính từ",
+    "audio": "audio/teacher-2ee0802f554f.mp3"
+  },
+  {
+    "id": "w-nc-t8-1",
+    "hanzi": "兼职",
+    "pinyin": "jiān zhí",
+    "meaningVi": "việc làm thêm, làm bán thời gian",
+    "radical": "丷",
+    "level": 3,
+    "frequency": 750,
+    "mnemonic": "Một tay làm thêm việc phụ bên cạnh việc học chính.",
+    "examples": [
+      {
+        "hanzi": "我想找一个兼职。",
+        "pinyin": "wǒ xiǎng zhǎo yí gè jiān zhí.",
+        "vi": "Mình muốn tìm một việc làm thêm.",
+        "audio": "audio/teacher-a116bfd4a05d.mp3"
+      },
+      {
+        "hanzi": "他一边学习，一边做兼职。",
+        "pinyin": "tā yì biān xué xí, yì biān zuò jiān zhí.",
+        "vi": "Anh ấy vừa học vừa làm thêm.",
+        "audio": "audio/teacher-cf3f1deff230.mp3"
+      }
+    ],
+    "literalVi": "兼 (kiêm thêm) + 职 (công việc)",
+    "usageNoteVi": "Sinh viên hay làm thêm ở quán cà phê, cửa hàng vào buổi tối.",
+    "partOfSpeech": "Danh từ/Động từ",
+    "audio": "audio/teacher-9a8c609e5d5a.mp3"
+  },
+  {
+    "id": "w-nc-t8-2",
+    "hanzi": "面试",
+    "pinyin": "miàn shì",
+    "meaningVi": "phỏng vấn",
+    "radical": "面",
+    "level": 3,
+    "frequency": 650,
+    "mnemonic": "Ngồi đối mặt với người tuyển để thử nói chuyện và trả lời câu hỏi.",
+    "examples": [
+      {
+        "hanzi": "明天上午我有面试。",
+        "pinyin": "míng tiān shàng wǔ wǒ yǒu miàn shì.",
+        "vi": "Sáng mai mình có buổi phỏng vấn.",
+        "audio": "audio/teacher-48dc7576e772.mp3"
+      },
+      {
+        "hanzi": "面试的时候，我有点儿紧张。",
+        "pinyin": "miàn shì de shí hou, wǒ yǒu diǎn r jǐn zhāng.",
+        "vi": "Lúc phỏng vấn, mình hơi hồi hộp.",
+        "audio": "audio/teacher-21ad36c346e2.mp3"
+      }
+    ],
+    "literalVi": "面 (mặt/đối diện) + 试 (thử)",
+    "usageNoteVi": "Đi phỏng vấn nên đến sớm, mang theo hồ sơ và nói rõ ràng.",
+    "partOfSpeech": "Danh từ/Động từ",
+    "audio": "audio/teacher-22f9fd78960c.mp3"
+  },
+  {
+    "id": "w-nc-t8-3",
+    "hanzi": "简历",
+    "pinyin": "jiǎn lì",
+    "meaningVi": "sơ yếu lý lịch, CV",
+    "radical": "竹",
+    "level": 3,
+    "frequency": 950,
+    "mnemonic": "Bản tóm tắt ngắn gọn về học tập và kinh nghiệm của bản thân.",
+    "examples": [
+      {
+        "hanzi": "请把你的简历给我。",
+        "pinyin": "qǐng bǎ nǐ de jiǎn lì gěi wǒ.",
+        "vi": "Bạn hãy đưa sơ yếu lý lịch của bạn cho mình.",
+        "audio": "audio/teacher-56ae16e5e973.mp3"
+      },
+      {
+        "hanzi": "我的简历写得很清楚。",
+        "pinyin": "wǒ de jiǎn lì xiě de hěn qīng chu.",
+        "vi": "Sơ yếu lý lịch của mình viết rất rõ ràng.",
+        "audio": "audio/teacher-f8684d018696.mp3"
+      }
+    ],
+    "literalVi": "简 (ngắn gọn) + 历 (trải qua)",
+    "usageNoteVi": "Viết ngắn, đúng sự thật, nêu rõ việc mình làm được.",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-0e0d54db9f45.mp3"
+  },
+  {
+    "id": "w-nc-t8-4",
+    "hanzi": "薪水",
+    "pinyin": "xīn shuǐ",
+    "meaningVi": "tiền lương",
+    "radical": "艹",
+    "level": 3,
+    "frequency": 1050,
+    "mnemonic": "Khoản tiền nhận theo tháng, như nước nuôi sống mỗi ngày làm việc.",
+    "examples": [
+      {
+        "hanzi": "这个兼职的薪水怎么样？",
+        "pinyin": "zhè gè jiān zhí de xīn shuǐ zěn me yàng?",
+        "vi": "Lương của việc làm thêm này thế nào?",
+        "audio": "audio/teacher-3aa98d492608.mp3"
+      },
+      {
+        "hanzi": "薪水每个月十五号给。",
+        "pinyin": "xīn shuǐ měi gè yuè shí wǔ hào gěi.",
+        "vi": "Lương phát vào ngày 15 mỗi tháng.",
+        "audio": "audio/teacher-904ac45c6923.mp3"
+      }
+    ],
+    "literalVi": "薪 (củi/lương) + 水 (nước)",
+    "usageNoteVi": "Hỏi lịch sự bằng cách hỏi cách tính lương theo tháng hay theo giờ.",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-32a011c239c9.mp3"
+  },
+  {
+    "id": "w-nc-t8-5",
+    "hanzi": "能力",
+    "pinyin": "néng lì",
+    "meaningVi": "năng lực, khả năng",
+    "radical": "月",
+    "level": 3,
+    "frequency": 450,
+    "mnemonic": "Sức mình làm được việc tới đâu, qua việc thật mà người ta thấy.",
+    "examples": [
+      {
+        "hanzi": "我的能力是说中文。",
+        "pinyin": "wǒ de néng lì shì shuō Zhōng wén.",
+        "vi": "Năng lực của mình là nói tiếng Trung.",
+        "audio": "audio/teacher-486572f3053c.mp3"
+      },
+      {
+        "hanzi": "他工作能力很好。",
+        "pinyin": "tā gōng zuò néng lì hěn hǎo.",
+        "vi": "Năng lực làm việc của anh ấy rất tốt.",
+        "audio": "audio/teacher-7cb66ffd1ac3.mp3"
+      }
+    ],
+    "literalVi": "能 (có thể) + 力 (sức)",
+    "usageNoteVi": "Khi phỏng vấn, kể việc đã làm được rõ ràng hơn chỉ nói suông.",
+    "partOfSpeech": "Danh từ",
+    "audio": "audio/teacher-5b7420194f72.mp3"
+  }
+]

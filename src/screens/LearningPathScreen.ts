@@ -1,0 +1,555 @@
+import { renderAppShell } from '../components/AppShell';
+import { audioService } from '../services/audioPlayer';
+import {
+  currentTrack,
+  loadCurriculum,
+  loadStageLessons,
+  loadStageWords,
+} from '../services/contentLoader';
+import type { CurriculumTrack } from '../services/db';
+import { buildTopicMicroLessons, type TopicMicroLesson } from '../services/duoSessionGenerator';
+import {
+  activateXpBoost,
+  getClaimedPathChests,
+  getDuoCompletedNodeKeys,
+  getDuoCompletedUnitIds,
+  getDuoLegendaryKeys,
+  markPathChestClaimed,
+} from '../services/mistakeBank';
+import {
+  earnGems,
+  ensureProgress,
+  ensureSettings,
+  saveSettings,
+} from '../services/srsEngine';
+import type { LessonItem, TopicMeta, WordItem } from '../types/curriculum';
+import { formatHanziForDisplay } from '../utils/hanziScript';
+import { escapeHtml } from '../utils/html';
+import { colorizeTonePinyin } from '../utils/pinyinLookup';
+
+const NODE_SVG = {
+  lesson: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+  dialogue: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  expand: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+  components: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M12 4v3"/><path d="M7 11c0 4.5 2.5 8 9 9"/><path d="M17 11c-1 4-4 7.5-10 9"/></svg>',
+  check: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+  story: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+  radio: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>',
+  chest: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M12 8v12"/><path d="M3 12h18"/><path d="M7 8a2.5 2.5 0 0 1 5 0 2.5 2.5 0 0 1 5 0"/></svg>',
+  crown: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20L20 7l-4.5 4.5L12 5l-3.5 6.5L4 7 2 18z"/></svg>',
+  trophy: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+  book: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+};
+
+interface PathNodeSpec {
+  key: string;
+  iconSvg: string;
+  label: string;
+  sub?: string;
+  href?: string;
+  chestKey?: string;
+  chestUnlocked?: boolean;
+  done: boolean;
+  stepsDone?: number;
+  stepsTotal?: number;
+  isDuo?: boolean;
+  isLegendary?: boolean;
+}
+
+const TRACK_LABELS: { id: CurriculumTrack; title: string }[] = [
+  { id: 'co-ban', title: 'Giao Tiếp Chuẩn' },
+  { id: 'bct', title: 'Công Sở BCT' },
+  { id: 'nang-cao', title: 'Nâng Cao' },
+];
+
+const SHORT_STAGE_TITLES: Record<number, string> = {
+  1: 'Cấp 1 · Sinh tồn',
+  2: 'Cấp 2 · Đời sống',
+  3: 'Cấp 3 · Xã hội',
+  4: 'Cấp 4 · Giao tiếp',
+};
+
+function renderMilestoneRing(fraction: number, color: string): string {
+  const r = 24;
+  const circ = 2 * Math.PI * r;
+  const clamped = Math.max(0.06, Math.min(1, fraction));
+  const dashOffset = circ * (1 - clamped);
+  return `
+    <svg class="yb-ring-svg" viewBox="0 0 54 54" aria-hidden="true">
+      <circle cx="27" cy="27" r="${r}" fill="none" stroke="var(--ac-border)" stroke-width="3.5" />
+      <circle cx="27" cy="27" r="${r}" fill="none" stroke="${color}" stroke-width="3.5" stroke-linecap="round"
+        stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dashOffset.toFixed(1)}" />
+    </svg>
+  `;
+}
+
+export async function renderLearningPathScreen(root: HTMLElement): Promise<() => void> {
+  let [curriculum, progress, settings, track] = await Promise.all([
+    loadCurriculum(),
+    ensureProgress(),
+    ensureSettings(),
+    currentTrack(),
+  ]);
+
+  let activeStageId = 1;
+  let stageWordsCache = new Map<number, WordItem[]>();
+  let stageLessonsCache = new Map<number, LessonItem[]>();
+  let guidebookModalEl: HTMLElement | null = null;
+  let toastMsg = '';
+
+  const ensureStageData = async (stageNum: number) => {
+    if (!stageWordsCache.has(stageNum) || !stageLessonsCache.has(stageNum)) {
+      const [ws, ls] = await Promise.all([
+        loadStageWords(stageNum).catch(() => [] as WordItem[]),
+        loadStageLessons(stageNum).catch(() => [] as LessonItem[]),
+      ]);
+      stageWordsCache.set(stageNum, ws);
+      stageLessonsCache.set(stageNum, ls);
+    }
+    return {
+      words: stageWordsCache.get(stageNum) ?? [],
+      lessons: stageLessonsCache.get(stageNum) ?? [],
+    };
+  };
+
+  const completedSet = new Set(progress.completedLessons);
+  const duoDoneSet = new Set(getDuoCompletedUnitIds());
+  const allTopicsInit = curriculum.stages.flatMap((s) => s.topics);
+  const firstUnfinishedTopic =
+    allTopicsInit.find((t) => !duoDoneSet.has(t.id) || t.lessonIds.some((id) => !completedSet.has(id))) ??
+    allTopicsInit[0];
+  activeStageId = firstUnfinishedTopic?.stage ?? 1;
+
+  await ensureStageData(activeStageId);
+
+  const closeGuidebook = () => {
+    guidebookModalEl?.remove();
+    guidebookModalEl = null;
+  };
+
+  const openGuidebook = async (topic: TopicMeta, microLessons: TopicMicroLesson[]) => {
+    closeGuidebook();
+    const { lessons: stageLessons } = await ensureStageData(topic.stage);
+    const topicLessons = stageLessons.filter((l) => l.topicId === topic.id);
+    const words: WordItem[] = [];
+    const seenW = new Set<string>();
+    for (const ml of microLessons) {
+      for (const w of ml.words) {
+        if (!seenW.has(w.id)) {
+          seenW.add(w.id);
+          words.push(w);
+        }
+      }
+    }
+    const grammars = topicLessons
+      .map((l) => l.grammarSpotlight)
+      .filter((g): g is NonNullable<LessonItem['grammarSpotlight']> => Boolean(g));
+    const cultureTips = topicLessons
+      .map((l) => l.cultureTipVi)
+      .filter((c): c is string => Boolean(c));
+
+    const modal = document.createElement('div');
+    modal.className = 'yw-guidebook-modal';
+    modal.innerHTML = `
+      <div class="yw-guidebook-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:1.5px solid var(--ac-border);">
+          <div>
+            <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Sổ tay Chủ đề ${topic.id}</div>
+            <h2 style="margin:0;font-size:22px;color:var(--ac-ink);">${escapeHtml(topic.title)}</h2>
+            <div style="font-size:14px;color:var(--ac-muted);margin-top:2px;">${escapeHtml(topic.subtitle)}</div>
+          </div>
+          <button type="button" class="btn btn-sm btn-soft" data-gb-close>Đóng</button>
+        </div>
+
+        ${
+          grammars.length > 0
+            ? `<div style="margin-bottom:20px;">
+                <h3 style="margin:0 0 10px;font-size:16px;color:var(--ac-ink);">Ngữ pháp trọng tâm & So sánh Việt–Trung</h3>
+                ${grammars
+                  .map(
+                    (g) => `
+                    <div style="padding:16px;border-radius:16px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:12px;">
+                      <div style="font-weight:800;font-size:15.5px;color:var(--ac-ink);">${escapeHtml(g.title)}</div>
+                      <div style="font-weight:700;font-size:14.5px;margin:6px 0;color:var(--ac-sky-deep);">${escapeHtml(g.formula)}</div>
+                      <div style="font-size:14.5px;line-height:1.55;color:var(--ac-ink-2);">${escapeHtml(g.explainVi)}</div>
+                      ${
+                        g.vsVietnameseVi
+                          ? `<div style="margin-top:10px;padding:10px 12px;border-radius:11px;background:var(--ac-surface);border-left:3.5px solid var(--ac-sky);font-size:13.5px;color:var(--ac-ink-2);">
+                              <strong>So sánh với tiếng Việt:</strong> ${escapeHtml(g.vsVietnameseVi)}
+                            </div>`
+                          : ''
+                      }
+                      ${
+                        g.commonMistakeVi
+                          ? `<div style="margin-top:8px;padding:10px 12px;border-radius:11px;background:var(--ac-err-soft);border-left:3.5px solid var(--ac-err);font-size:13.5px;color:var(--ac-ink-2);">
+                              <strong>Lỗi người Việt hay nhầm:</strong> ${escapeHtml(g.commonMistakeVi)}
+                            </div>`
+                          : ''
+                      }
+                      ${
+                        g.examples?.[0]
+                          ? `<div style="margin-top:10px;padding:10px 14px;border-radius:11px;background:var(--ac-surface);border:1.5px solid var(--ac-border);">
+                              <div class="pinyin" style="font-size:14.5px;">${colorizeTonePinyin(g.examples[0].pinyin)}</div>
+                              <div class="hanzi" style="font-size:22px;margin:2px 0;">${escapeHtml(formatHanziForDisplay(g.examples[0].hanzi))}</div>
+                              <div style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(g.examples[0].vi)}</div>
+                            </div>`
+                          : ''
+                      }
+                    </div>
+                  `,
+                  )
+                  .join('')}
+              </div>`
+            : ''
+        }
+
+        ${
+          cultureTips.length > 0
+            ? `<div style="margin-bottom:18px;padding:12px 14px;border-radius:13px;background:var(--ac-brand-soft);border-left:3.5px solid var(--ac-brand);font-size:14px;color:var(--ac-ink-2);">
+                <strong>Ghi chú văn hóa:</strong> ${escapeHtml(cultureTips[0])}
+              </div>`
+            : ''
+        }
+
+        <h3 style="margin:0 0 10px;font-size:16px;color:var(--ac-ink);">Từ vựng Chủ đề (${words.length} từ — chạm để nghe)</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:10px;margin-bottom:20px;">
+          ${words
+            .map(
+              (w) => `
+              <button type="button" class="yw-match-card" data-gb-audio="${escapeHtml(w.audio ?? '')}" style="min-height:76px;padding:10px 12px;text-align:left;align-items:flex-start;">
+                <span class="pinyin" style="font-size:13.5px;">${colorizeTonePinyin(w.pinyin)}</span>
+                <span class="hanzi" style="font-size:24px;">${escapeHtml(formatHanziForDisplay(w.hanzi))}</span>
+                <span style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(w.meaningVi)}</span>
+                ${w.literalVi ? `<span style="font-size:12px;color:var(--ac-warn);">${escapeHtml(w.literalVi)}</span>` : ''}
+              </button>
+            `,
+            )
+            .join('')}
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
+          <a href="#/duo/unit/${topic.id}/1" class="btn btn-comm">Bắt đầu học →</a>
+          <a href="#/duo/components/${topic.id}" class="btn btn-soft">Cấu tạo Hán tự</a>
+          <a href="#/duo/legendary/${topic.id}" class="btn btn-write">Thử Huyền Thoại</a>
+        </div>
+      </div>
+    `;
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeGuidebook();
+    });
+    modal.querySelector('[data-gb-close]')?.addEventListener('click', closeGuidebook);
+    modal.querySelectorAll<HTMLElement>('[data-gb-audio]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const a = btn.dataset.gbAudio;
+        if (a) audioService.play(a, 0.95);
+      });
+    });
+    document.body.appendChild(modal);
+    guidebookModalEl = modal;
+  };
+
+  const body = renderAppShell({
+    root,
+    progress,
+    settings,
+  });
+
+  const render = () => {
+    const stage = curriculum.stages.find((s) => s.id === activeStageId) ?? curriculum.stages[0];
+    const stageWords = stageWordsCache.get(stage.id) ?? [];
+    const stageLessons = stageLessonsCache.get(stage.id) ?? [];
+    const doneLessonSet = new Set(progress.completedLessons);
+    const doneNodeSet = new Set(getDuoCompletedNodeKeys());
+    const legendarySet = new Set(getDuoLegendaryKeys());
+    const claimedChestSet = new Set(getClaimedPathChests());
+    const microByTopic = new Map<number, TopicMicroLesson[]>();
+    let assignedCurrent = false;
+
+    body.innerHTML = `
+      <!-- Thanh chọn Khóa học & 4 Cấp độ 1 dòng gọn gàng -->
+      <div class="ac-path-controls">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div class="ac-segment" role="tablist" aria-label="Chọn khóa học">
+            ${TRACK_LABELS.map(
+              (tr) => `
+              <button type="button" role="tab" aria-selected="${track === tr.id}" class="ac-segment-btn ${track === tr.id ? 'is-active' : ''}" data-switch-track="${tr.id}">
+                ${escapeHtml(tr.title)}
+              </button>
+            `,
+            ).join('')}
+          </div>
+          <span style="font-size:13px;font-weight:700;color:var(--ac-muted);">${stageWords.length} từ có audio · 5–6 từ/chặng</span>
+        </div>
+
+        <div class="ac-stage-bar" role="tablist" aria-label="Chọn Cấp độ">
+          ${curriculum.stages
+            .map(
+              (st) => `
+              <button type="button" role="tab" aria-selected="${st.id === stage.id}" class="ac-stage-tab ${st.id === stage.id ? 'is-active' : ''}" data-path-stage="${st.id}">
+                ${escapeHtml(SHORT_STAGE_TITLES[st.id] ?? `Cấp ${st.id}`)}
+              </button>
+            `,
+            )
+            .join('')}
+        </div>
+      </div>
+
+      ${
+        toastMsg
+          ? `<div style="padding:11px 15px;border-radius:14px;background:var(--ac-brand-soft);border:1.5px solid rgba(16,185,129,0.35);color:var(--ac-brand-text);font-weight:700;font-size:13.5px;margin-bottom:16px;">${escapeHtml(toastMsg)}</div>`
+          : ''
+      }
+
+      <!-- Đường Path 3D Xúc giác + Vòng tròn tiến độ chuẩn Duolingo -->
+      <div>
+        ${stage.topics
+          .map((t) => {
+            const microLessons = buildTopicMicroLessons(t.id, stage.topics, stageWords, stageLessons);
+            microByTopic.set(t.id, microLessons);
+            const totalUnitWords = microLessons.reduce((sum, m) => sum + m.words.length, 0);
+
+            const nodes: PathNodeSpec[] = [];
+
+            // Gom các micro-lesson 5–6 từ thành 2–3 Node chính có Vòng tròn tiến độ (0/N -> N/N)
+            const groupOrder: ('core' | 'dialogue' | 'expand')[] = ['core', 'dialogue', 'expand'];
+            const addGroupNode = (gKey: 'core' | 'dialogue' | 'expand') => {
+              const items = microLessons.filter((m) => m.groupKey === gKey);
+              if (items.length === 0) return;
+              const doneSteps = items.filter(
+                (m) => doneNodeSet.has(`${track}:t${t.id}:l${m.lessonIndex}`) || (m.lessonIndex === 1 && duoDoneSet.has(t.id)),
+              ).length;
+              const nextSub =
+                items.find(
+                  (m) => !doneNodeSet.has(`${track}:t${t.id}:l${m.lessonIndex}`) && !(m.lessonIndex === 1 && duoDoneSet.has(t.id)),
+                ) ?? items[0];
+              const avgWords = Math.round(items.reduce((s, x) => s + x.words.length, 0) / items.length);
+              const allDone = doneSteps >= items.length;
+              nodes.push({
+                key: `${track}:t${t.id}:grp:${gKey}`,
+                iconSvg: gKey === 'core' ? NODE_SVG.lesson : gKey === 'dialogue' ? NODE_SVG.dialogue : NODE_SVG.expand,
+                label: items[0].groupTitleVi,
+                sub: allDone
+                  ? `Xong ${items.length}/${items.length} chặng`
+                  : `Chặng ${doneSteps}/${items.length} · ~${avgWords} từ/bài`,
+                href: `#/duo/unit/${t.id}/${nextSub.lessonIndex}`,
+                done: allDone,
+                stepsDone: doneSteps,
+                stepsTotal: items.length,
+                isDuo: true,
+              });
+            };
+
+            addGroupNode('core');
+            addGroupNode('dialogue');
+
+            // Node Cấu tạo Hán tự (Component Session) ngay trên Đường Path!
+            const compKey = `${track}:t${t.id}:comp`;
+            nodes.push({
+              key: compKey,
+              iconSvg: NODE_SVG.components,
+              label: 'Cấu tạo Hán tự',
+              sub: 'Bộ thủ & Viết nét',
+              href: `#/duo/components/${t.id}`,
+              done: doneNodeSet.has(compKey),
+              isDuo: true,
+            });
+
+            if (groupOrder.includes('expand')) {
+              addGroupNode('expand');
+            }
+
+            const storyKey = `${track}:t${t.id}:story`;
+            nodes.push({
+              key: storyKey,
+              iconSvg: NODE_SVG.story,
+              label: 'Truyện tương tác',
+              sub: 'Đọc & chạm tra từ',
+              href: `#/stories/${t.id}`,
+              done: doneNodeSet.has(storyKey) || doneLessonSet.has(t.readingId ?? `r-t${t.id}`),
+            });
+
+            const radioKey = `${track}:t${t.id}:radio`;
+            nodes.push({
+              key: radioKey,
+              iconSvg: NODE_SVG.radio,
+              label: 'Radio & Nhập vai',
+              sub: 'Luyện tai 2 tốc độ',
+              href: `#/radio/${t.id}`,
+              done: doneNodeSet.has(radioKey),
+            });
+
+            const completedInUnit = nodes.filter((n) => n.done).length;
+            const chestKey = `${track}:t${t.id}:chest`;
+            const chestClaimed = claimedChestSet.has(chestKey);
+            nodes.push({
+              key: chestKey,
+              iconSvg: NODE_SVG.chest,
+              label: chestClaimed ? 'Đã nhận thưởng' : 'Rương XP ×2',
+              sub: chestClaimed ? '+25 Ngọc' : 'Xong 2 chặng để mở',
+              chestKey,
+              chestUnlocked: completedInUnit >= 2 && !chestClaimed,
+              done: chestClaimed,
+            });
+
+            const legKey = `${track}:t${t.id}`;
+            nodes.push({
+              key: `leg-${t.id}`,
+              iconSvg: NODE_SVG.crown,
+              label: 'Huyền Thoại',
+              sub: 'Ẩn 100% Pinyin',
+              href: `#/duo/legendary/${t.id}`,
+              done: legendarySet.has(legKey),
+              isLegendary: true,
+            });
+
+            const doneCount = nodes.filter((n) => n.done).length;
+            const unitPct = Math.round((doneCount / Math.max(1, nodes.length)) * 100);
+            const isLegendaryDone = legendarySet.has(legKey);
+
+            return `
+              <section class="yw-path-unit">
+                <div class="yw-path-unit-header stage-${stage.id}">
+                  <div style="flex:1;min-width:220px;">
+                    <div style="font-size:12px;font-weight:800;opacity:0.92;letter-spacing:0.05em;text-transform:uppercase;">
+                      Cấp ${stage.id} · Chủ đề ${t.id} · ${totalUnitWords} từ · ${doneCount}/${nodes.length} mục ${isLegendaryDone ? '· Huyền Thoại' : ''}
+                    </div>
+                    <h2 style="margin:3px 0 3px;font-size:21px;font-weight:800;color:#FFFFFF;">${escapeHtml(t.title)}</h2>
+                    <div style="font-size:13.5px;opacity:0.94;">${escapeHtml(t.subtitle)}</div>
+                    <div style="margin-top:10px;height:7px;max-width:240px;border-radius:999px;background:rgba(255,255,255,0.28);overflow:hidden;">
+                      <div style="height:100%;width:${unitPct}%;background:#FFFFFF;border-radius:999px;transition:width 0.3s ease;"></div>
+                    </div>
+                  </div>
+                  <button type="button" class="ac-guidebook-btn" data-open-guidebook="${t.id}">
+                    ${NODE_SVG.book}
+                    <span>Sổ tay</span>
+                  </button>
+                </div>
+
+                <div class="yb-milestone-grid">
+                  ${nodes
+                    .map((n) => {
+                      let isCurrent = false;
+                      if (!assignedCurrent && !n.done && !n.chestKey && !n.isLegendary) {
+                        isCurrent = true;
+                        assignedCurrent = true;
+                      }
+                      const stateCls = isCurrent
+                        ? 'is-current'
+                        : n.done
+                          ? 'is-done'
+                          : n.isLegendary
+                            ? 'is-boss'
+                            : '';
+                      const glyph = n.done ? (n.isLegendary ? NODE_SVG.crown : NODE_SVG.check) : n.iconSvg;
+                      const ringFrac = n.done
+                        ? 1
+                        : typeof n.stepsTotal === 'number' && n.stepsTotal > 0
+                          ? (n.stepsDone ?? 0) / n.stepsTotal
+                          : isCurrent
+                            ? 0.16
+                            : 0.06;
+                      const ringColor = n.isLegendary ? '#7C3AED' : 'var(--ac-brand)';
+
+                      const badgeText = isCurrent
+                        ? typeof n.stepsTotal === 'number' && (n.stepsDone ?? 0) > 0
+                          ? `TIẾP · ${n.stepsDone}/${n.stepsTotal}`
+                          : 'ĐANG HỌC'
+                        : n.chestUnlocked
+                          ? 'MỞ RƯƠNG'
+                          : n.done
+                            ? 'XONG'
+                            : '';
+
+                      const inner = `
+                        <div class="yb-milestone-ring-wrap">
+                          ${renderMilestoneRing(ringFrac, ringColor)}
+                          <div class="yb-milestone-icon">${glyph}</div>
+                        </div>
+                        <div style="flex:1;min-width:0;">
+                          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                            <span style="font-size:15px;font-weight:800;color:var(--ac-ink);">${escapeHtml(n.label)}</span>
+                            ${badgeText ? `<span class="yw-room-pill ${n.isLegendary ? 'is-legendary' : ''}" style="padding:1px 7px;font-size:10px;">${escapeHtml(badgeText)}</span>` : ''}
+                          </div>
+                          ${n.sub ? `<div style="font-size:12.5px;color:var(--ac-muted);font-weight:600;margin-top:2px;">${escapeHtml(n.sub)}</div>` : ''}
+                        </div>
+                        <span style="font-size:16px;font-weight:800;color:var(--ac-muted);flex:none;">›</span>
+                      `;
+
+                      return n.chestKey
+                        ? `<button type="button" class="yb-milestone-card ${n.chestUnlocked ? 'is-current' : n.done ? 'is-done' : ''}" data-claim-chest="${escapeHtml(n.chestKey)}" ${n.chestUnlocked ? '' : 'disabled'}>${inner}</button>`
+                        : `<a href="${escapeHtml(n.href ?? '#/path')}" class="yb-milestone-card ${stateCls}">${inner}</a>`;
+                    })
+                    .join('')}
+                </div>
+              </section>
+            `;
+          })
+          .join('')}
+
+        <div class="clay-card" style="padding:20px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:24px;border-color:var(--ac-purple);">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div style="width:48px;height:48px;border-radius:14px;background:var(--ac-purple);color:#FFF;display:flex;align-items:center;justify-content:center;flex:none;">${NODE_SVG.trophy}</div>
+            <div>
+              <div style="font-weight:800;font-size:16px;color:var(--ac-ink);">Thi Thử Chứng Nhận Cấp ${stage.id} (HSK ${stage.id})</div>
+              <div style="font-size:13px;color:var(--ac-muted);">Đề thi 4 phần tính giờ · Chấm điểm Yubao Score 0–120</div>
+            </div>
+          </div>
+          <a href="#/mock-test" class="btn btn-sm btn-write">Vào phòng thi thử →</a>
+        </div>
+      </div>
+    `;
+
+    body.querySelectorAll<HTMLElement>('[data-path-stage]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        activeStageId = Number(b.dataset.pathStage) || 1;
+        await ensureStageData(activeStageId);
+        render();
+      });
+    });
+
+    body.querySelectorAll<HTMLElement>('[data-switch-track]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        const nextTrack = b.dataset.switchTrack as CurriculumTrack;
+        if (!nextTrack || nextTrack === track) return;
+        await saveSettings({ track: nextTrack });
+        track = nextTrack;
+        stageWordsCache = new Map();
+        stageLessonsCache = new Map();
+        curriculum = await loadCurriculum();
+        activeStageId = curriculum.stages[0]?.id ?? 1;
+        await ensureStageData(activeStageId);
+        toastMsg = `Đã chuyển khóa học sang ${TRACK_LABELS.find((x) => x.id === track)?.title ?? track}.`;
+        render();
+      });
+    });
+
+    body.querySelectorAll<HTMLElement>('[data-open-guidebook]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const tid = Number(b.dataset.openGuidebook);
+        const topic = stage.topics.find((x) => x.id === tid);
+        if (topic) void openGuidebook(topic, microByTopic.get(tid) ?? []);
+      });
+    });
+
+    body.querySelectorAll<HTMLElement>('[data-claim-chest]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        const cKey = b.dataset.claimChest;
+        if (!cKey) return;
+        markPathChestClaimed(cKey);
+        activateXpBoost(15);
+        progress = await earnGems(25);
+        audioService.playSfx('coin');
+        toastMsg = 'Đã mở Rương Thưởng: +25 Xu và kích hoạt XP Boost ×2 trong 15 phút.';
+        render();
+      });
+    });
+  };
+
+  render();
+
+  return () => {
+    closeGuidebook();
+    audioService.stop();
+  };
+}

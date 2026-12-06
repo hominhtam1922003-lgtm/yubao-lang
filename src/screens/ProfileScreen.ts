@@ -1,0 +1,381 @@
+import { renderAppShell } from '../components/AppShell';
+import { openAuthModal } from '../components/AuthModal';
+import {
+  applyBackupLocally,
+  exportFullBackup,
+  getAuthState,
+  signOutAccount,
+  syncCloudProgress,
+} from '../services/authService';
+import { loadLangProgress } from '../services/langProgressStore';
+import {
+  getActiveVoiceLabel,
+  getAudioEnvironmentDiagnostics,
+  getEnglishAccent,
+  getJapaneseFuriganaEnabled,
+  setEnglishAccent,
+  setJapaneseFuriganaEnabled,
+  speakLangText,
+  stopLangSpeech,
+} from '../services/langSpeech';
+import {
+  getDuoCompletedNodeKeys,
+  getDuoLegendaryKeys,
+  getMasteredHanziList,
+} from '../services/mistakeBank';
+import { ensureProgress, ensureSettings, saveSettings } from '../services/srsEngine';
+import { MAX_BACKUP_BYTES, sanitizeLearnerName, signBackupEnvelope, validateAndSanitizeBackup } from '../services/securityGuard';
+import { getYubaoScore } from '../services/yubaoScore';
+import { getHanziScriptMode, setHanziScriptMode } from '../utils/hanziScript';
+import { escapeHtml } from '../utils/html';
+
+export async function renderProfileScreen(root: HTMLElement): Promise<() => void> {
+  const [progress, settings] = await Promise.all([ensureProgress(), ensureSettings()]);
+  const body = renderAppShell({ root, progress, settings });
+  const zhDone = getDuoCompletedNodeKeys().length;
+  const zhHanzi = getMasteredHanziList().length;
+  const zhLegs = getDuoLegendaryKeys().length;
+  const enP = loadLangProgress('en');
+  const jaP = loadLangProgress('ja');
+  const zhScore = getYubaoScore('zh');
+  const enScore = getYubaoScore('en');
+  const jaScore = getYubaoScore('ja');
+  let syncNotice = '';
+
+  const langsActive = (zhDone > 0 ? 1 : 0) + (enP.completedSteps.length > 0 ? 1 : 0) + (jaP.completedSteps.length > 0 ? 1 : 0);
+  const totalSymbols = zhHanzi + enP.masteredSymbols.length + jaP.masteredSymbols.length;
+  const totalLegendaries = zhLegs + enP.legendaryUnits.length + jaP.legendaryUnits.length;
+  const bestMatch = Math.max(enP.matchBestScore ?? 0, jaP.matchBestScore ?? 0);
+
+  const achievements = [
+    {
+      title: 'Ngọn lửa kiên trì',
+      desc: 'Đạt chuỗi 7 ngày học liên tiếp',
+      cur: progress.bestStreak,
+      target: 7,
+      color: '#F59E0B',
+    },
+    {
+      title: 'Học giả Đa ngôn ngữ',
+      desc: 'Hoàn thành bài học ở cả 3 ngôn ngữ Trung · Anh · Nhật',
+      cur: langsActive,
+      target: 3,
+      color: '#10B981',
+    },
+    {
+      title: 'Bậc thầy Ký tự & Phát âm',
+      desc: 'Luyện 30 Hán tự / Âm IPA / Kana & Kanji',
+      cur: totalSymbols,
+      target: 30,
+      color: '#2563EB',
+    },
+    {
+      title: 'Cột mốc 1.000 XP',
+      desc: 'Tích lũy 1.000 XP học tập trên toàn hệ thống',
+      cur: progress.xp,
+      target: 1000,
+      color: '#0EA5E9',
+    },
+    {
+      title: 'Huy chương Huyền Thoại',
+      desc: 'Vượt qua 3 thử thách Huyền Thoại ẩn phiên âm',
+      cur: totalLegendaries,
+      target: 3,
+      color: '#8B5CF6',
+    },
+    {
+      title: 'Xạ thủ Ghép cặp 60s',
+      desc: 'Ghi từ 200 điểm trở lên ở Match Madness',
+      cur: bestMatch,
+      target: 200,
+      color: '#E11D48',
+    },
+  ];
+
+  const render = () => {
+    const curAuth = getAuthState();
+    const isSignedIn = curAuth.kind === 'signed-in';
+    const userLabel =
+      curAuth.kind === 'signed-in'
+        ? curAuth.user.displayName || curAuth.user.email || curAuth.user.phoneNumber || 'Tài khoản đã xác minh'
+        : `${settings.learnerName} (Chế độ Khách)`;
+    const enAccent = getEnglishAccent();
+    const jaFuri = getJapaneseFuriganaEnabled();
+    const zhScript = getHanziScriptMode();
+    const isDark = settings.theme === 'dark';
+    const envDiag = getAudioEnvironmentDiagnostics();
+
+    body.innerHTML = `
+      <div style="margin-bottom:18px;">
+        <h1 style="margin:0 0 4px;font-size:23px;font-weight:800;color:var(--ac-ink);">Hồ sơ & Cài đặt tài khoản</h1>
+        <div style="font-size:14px;color:var(--ac-muted);">Quản lý đăng nhập Google / SĐT SMS / Email, Huy hiệu thành tích, giọng đọc Neural và sao lưu dữ liệu.</div>
+      </div>
+
+      <!-- Khối tài khoản & đồng bộ -->
+      <section class="clay-card" style="padding:22px;margin-bottom:18px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px;">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div style="width:56px;height:56px;border-radius:18px;background:var(--ac-brand);color:#FFF;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;">
+              ${escapeHtml((settings.learnerName || 'B')[0].toUpperCase())}
+            </div>
+            <div>
+              <div style="font-size:18px;font-weight:800;color:var(--ac-ink);">${escapeHtml(userLabel)}</div>
+              <div style="font-size:13px;color:var(--ac-muted);">
+                ${
+                  curAuth.kind === 'signed-in'
+                    ? `Đã kết nối qua ${curAuth.user.provider === 'google' ? 'Google' : curAuth.user.provider === 'phone' ? 'Số điện thoại SMS' : 'Email'}${curAuth.lastSyncAt ? ` · Đồng bộ gần nhất: ${new Date(curAuth.lastSyncAt).toLocaleTimeString('vi-VN')}` : ''}`
+                    : 'Đang lưu cục bộ trên máy này — đăng nhập để không mất dữ liệu khi đổi thiết bị.'
+                }
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${
+              isSignedIn
+                ? `<button type="button" class="btn btn-sm btn-comm" data-pr-sync>Đồng bộ ngay</button>
+                   <button type="button" class="btn btn-sm btn-soft" data-pr-logout>Đăng xuất</button>`
+                : `<button type="button" class="btn btn-sm btn-comm" data-pr-auth="google">Đăng nhập Google</button>
+                   <button type="button" class="btn btn-sm btn-listen" data-pr-auth="phone">Xác minh SĐT (SMS)</button>
+                   <button type="button" class="btn btn-sm btn-soft" data-pr-auth="email">Email</button>`
+            }
+          </div>
+        </div>
+        ${syncNotice ? `<div style="padding:10px 12px;border-radius:11px;background:var(--ac-brand-soft);color:var(--ac-brand-text);font-size:13px;font-weight:700;">${escapeHtml(syncNotice)}</div>` : ''}
+      </section>
+
+      <!-- Thống kê 3 ngôn ngữ & Yubao Score 0-120 -->
+      <section class="clay-card" style="padding:20px;margin-bottom:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <h2 style="margin:0;font-size:16.5px;color:var(--ac-ink);">Hồ sơ Năng lực & Yubao Score (0–120)</h2>
+          <button type="button" class="btn btn-sm btn-soft" data-pr-copy-cert>Sao chép Chứng nhận</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;">
+          <div style="padding:14px;border-radius:14px;background:rgba(15,118,110,0.1);border:1.5px solid rgba(15,118,110,0.35);">
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#0F766E;"><span>TIẾNG TRUNG</span><span>${zhScore.score}/120</span></div>
+            <div style="font-size:15px;font-weight:800;color:var(--ac-ink);margin-top:4px;">${escapeHtml(zhScore.certLabel)}</div>
+            <div style="font-size:12px;color:var(--ac-ink-2);margin-top:2px;">${zhDone} chặng · ${zhHanzi} Hán tự · Thi thử ${zhScore.mockBestPct}%</div>
+          </div>
+          <div style="padding:14px;border-radius:14px;background:rgba(37,99,235,0.1);border:1.5px solid rgba(37,99,235,0.35);">
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#2563EB;"><span>TIẾNG ANH</span><span>${enScore.score}/120</span></div>
+            <div style="font-size:15px;font-weight:800;color:var(--ac-ink);margin-top:4px;">${escapeHtml(enScore.certLabel)}</div>
+            <div style="font-size:12px;color:var(--ac-ink-2);margin-top:2px;">${enP.completedSteps.length} chặng · ${enP.masteredSymbols.length}/44 IPA · Thi thử ${enScore.mockBestPct}%</div>
+          </div>
+          <div style="padding:14px;border-radius:14px;background:rgba(190,18,60,0.1);border:1.5px solid rgba(190,18,60,0.35);">
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#BE123C;"><span>TIẾNG NHẬT</span><span>${jaScore.score}/120</span></div>
+            <div style="font-size:15px;font-weight:800;color:var(--ac-ink);margin-top:4px;">${escapeHtml(jaScore.certLabel)}</div>
+            <div style="font-size:12px;color:var(--ac-ink-2);margin-top:2px;">${jaP.completedSteps.length} chặng · ${jaP.masteredSymbols.length} Kana/Kanji · Thi thử ${jaScore.mockBestPct}%</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Huy hiệu Thành tích chuẩn Duolingo -->
+      <section class="clay-card" style="padding:20px;margin-bottom:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <h2 style="margin:0;font-size:16.5px;color:var(--ac-ink);">Huy hiệu Thành tích</h2>
+          <span class="yw-room-pill">${achievements.filter((a) => a.cur >= a.target).length}/${achievements.length} đã mở</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;">
+          ${achievements
+            .map((a) => {
+              const pct = Math.min(100, Math.round((a.cur / Math.max(1, a.target)) * 100));
+              const unlocked = a.cur >= a.target;
+              return `
+              <div style="padding:13px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid ${unlocked ? a.color : 'var(--ac-border)'};">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+                  <strong style="font-size:14px;color:var(--ac-ink);">${escapeHtml(a.title)}</strong>
+                  <span style="font-size:11.5px;font-weight:800;color:${unlocked ? a.color : 'var(--ac-muted)'};">${unlocked ? '✓ Đạt' : `${Math.min(a.cur, a.target)}/${a.target}`}</span>
+                </div>
+                <div style="font-size:12px;color:var(--ac-muted);margin-bottom:8px;">${escapeHtml(a.desc)}</div>
+                <div class="progress-track" style="height:7px;">
+                  <div class="progress-fill" style="--p:${pct / 100};background:${a.color};"></div>
+                </div>
+              </div>
+            `;
+            })
+            .join('')}
+        </div>
+      </section>
+
+      <!-- Phòng Giọng đọc Neural & Hiển thị -->
+      <section class="clay-card" style="padding:20px;margin-bottom:18px;">
+        <h2 style="margin:0 0 12px;font-size:16.5px;color:var(--ac-ink);">Âm thanh, Giọng đọc & Hiển thị</h2>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+            <div>
+              <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);">Tiếng Anh · Giọng ${enAccent === 'en-GB' ? 'Anh–Anh (UK)' : 'Anh–Mỹ (US)'}</div>
+              <div style="font-size:12px;color:var(--ac-muted);">Giọng Neural tự chọn: ${escapeHtml(getActiveVoiceLabel('en'))}</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-sm btn-listen" data-pr-test-en>Nghe thử</button>
+              <button type="button" class="btn btn-sm btn-soft" data-pr-en-accent>Đổi ${enAccent === 'en-GB' ? 'sang US' : 'sang UK'}</button>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+            <div>
+              <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);">Tiếng Nhật · Furigana: ${jaFuri ? 'Đang bật' : 'Đang ẩn'}</div>
+              <div style="font-size:12px;color:var(--ac-muted);">Giọng Neural tự chọn: ${escapeHtml(getActiveVoiceLabel('ja'))}</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-sm btn-listen" data-pr-test-ja>Nghe thử</button>
+              <button type="button" class="btn btn-sm btn-soft" data-pr-ja-furi>${jaFuri ? 'Ẩn Furigana' : 'Bật Furigana'}</button>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+            <div>
+              <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);">Chữ Hán & Giao diện</div>
+              <div style="font-size:12px;color:var(--ac-muted);">Hán tự: ${zhScript === 'traditional' ? 'Phồn thể (繁體)' : 'Giản thể (简体)'} · Giao diện: ${isDark ? 'Tối (Dark)' : 'Sáng (Light)'}</div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn btn-sm btn-soft" data-pr-zh-script>Đổi ${zhScript === 'traditional' ? 'Giản thể' : 'Phồn thể'}</button>
+              <button type="button" class="btn btn-sm btn-soft" data-pr-theme>Đổi ${isDark ? 'Sáng' : 'Tối'}</button>
+            </div>
+          </div>
+
+          <div style="padding:11px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+            <div style="font-size:13px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">Kiểm tra Môi trường Micro & Âm thanh trên thiết bị này</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:${envDiag.warningsVi.length ? '8px' : '0'};">
+              <span class="chip">HTTPS/An toàn: ${envDiag.isSecureContext ? '✓' : '✕'}</span>
+              <span class="chip">Micro WAV: ${envDiag.hasMicrophoneApi ? '✓' : '✕'}</span>
+              <span class="chip">Chấm giọng ASR: ${envDiag.hasSpeechRecognition ? '✓' : 'Fallback WAV'}</span>
+              <span class="chip">TTS Neural: ${envDiag.hasSpeechSynthesis ? '✓' : '✕'}</span>
+            </div>
+            ${envDiag.warningsVi.map((w) => `<div style="font-size:12px;color:var(--ac-warn);font-weight:600;margin-top:3px;">• ${escapeHtml(w)}</div>`).join('')}
+          </div>
+        </div>
+      </section>
+
+      <!-- Cài đặt mục tiêu & sao lưu -->
+      <section class="clay-card" style="padding:20px;margin-bottom:18px;">
+        <h2 style="margin:0 0 12px;font-size:16.5px;color:var(--ac-ink);">Cài đặt học tập & Sao lưu</h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;">
+          <input type="text" data-pr-name value="${escapeHtml(settings.learnerName)}" placeholder="Tên hiển thị" style="flex:1;min-width:200px;padding:10px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:14.5px;font-weight:700;" />
+          <button type="button" class="btn btn-sm btn-comm" data-pr-save-name>Lưu tên</button>
+        </div>
+        <div style="font-size:13px;font-weight:700;color:var(--ac-muted);margin-bottom:8px;">Mục tiêu mỗi ngày:</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+          ${([5, 10, 15, 20] as const)
+            .map(
+              (m) => `
+            <button type="button" class="btn btn-sm ${settings.dailyGoalMinutes === m ? 'btn-comm' : 'btn-soft'}" data-pr-goal="${m}">${m} phút (${m * 5} XP)</button>
+          `,
+            )
+            .join('')}
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1.5px solid var(--ac-border);">
+          <a href="#/welcome" class="btn btn-sm btn-soft">Chạy lại chọn ngôn ngữ & xếp cấp</a>
+          <button type="button" class="btn btn-sm btn-soft" data-pr-export>Tải file sao lưu JSON</button>
+          <label class="btn btn-sm btn-soft" style="cursor:pointer;">
+            Nhập file sao lưu JSON
+            <input type="file" accept=".json" data-pr-import style="display:none;" />
+          </label>
+        </div>
+      </section>
+    `;
+
+    body.querySelectorAll<HTMLElement>('[data-pr-auth]').forEach((b) => {
+      b.addEventListener('click', () => {
+        openAuthModal({
+          initialTab: b.dataset.prAuth as 'google' | 'phone' | 'email',
+          onSuccess: () => render(),
+        });
+      });
+    });
+    body.querySelector('[data-pr-copy-cert]')?.addEventListener('click', async () => {
+      const txt = `Yubao Lang — Chứng nhận năng lực của ${settings.learnerName}: Tiếng Trung ${zhScore.score}/120 (${zhScore.certLabel}) · Tiếng Anh ${enScore.score}/120 (${enScore.certLabel}) · Tiếng Nhật ${jaScore.score}/120 (${jaScore.certLabel}) · Tổng ${progress.xp} XP.`;
+      try {
+        await navigator.clipboard.writeText(txt);
+        syncNotice = 'Đã sao chép tóm tắt Chứng nhận Yubao Score vào bộ nhớ tạm!';
+      } catch {
+        syncNotice = txt;
+      }
+      render();
+    });
+    body.querySelector('[data-pr-sync]')?.addEventListener('click', async () => {
+      const r = await syncCloudProgress();
+      syncNotice = r.ok ? 'Đã đồng bộ 2 chiều thành công lên đám mây!' : (r.error ?? 'Không đồng bộ được.');
+      render();
+    });
+    body.querySelector('[data-pr-logout]')?.addEventListener('click', async () => {
+      await signOutAccount();
+      syncNotice = 'Đã đăng xuất về chế độ Khách.';
+      render();
+    });
+    body.querySelector('[data-pr-test-en]')?.addEventListener('click', () => {
+      speakLangText('en', 'Hello! Welcome to Yubao Language Academy.', 0.96);
+    });
+    body.querySelector('[data-pr-en-accent]')?.addEventListener('click', () => {
+      setEnglishAccent(getEnglishAccent() === 'en-GB' ? 'en-US' : 'en-GB');
+      render();
+    });
+    body.querySelector('[data-pr-test-ja]')?.addEventListener('click', () => {
+      speakLangText('ja', 'こんにちは！今日も一緒に日本語を勉強しましょう。', 0.95);
+    });
+    body.querySelector('[data-pr-ja-furi]')?.addEventListener('click', () => {
+      setJapaneseFuriganaEnabled(!getJapaneseFuriganaEnabled());
+      render();
+    });
+    body.querySelector('[data-pr-zh-script]')?.addEventListener('click', () => {
+      setHanziScriptMode(getHanziScriptMode() === 'traditional' ? 'simplified' : 'traditional');
+      render();
+    });
+    body.querySelector('[data-pr-theme]')?.addEventListener('click', async () => {
+      const next: 'light' | 'dark' = settings.theme === 'dark' ? 'light' : 'dark';
+      await saveSettings({ theme: next });
+      settings.theme = next;
+      render();
+    });
+    body.querySelector('[data-pr-save-name]')?.addEventListener('click', async () => {
+      const val = sanitizeLearnerName(body.querySelector<HTMLInputElement>('[data-pr-name]')?.value ?? '');
+      if (!val) return;
+      await saveSettings({ learnerName: val });
+      settings.learnerName = val;
+      syncNotice = `Đã cập nhật tên hiển thị thành "${val}".`;
+      render();
+    });
+    body.querySelectorAll<HTMLElement>('[data-pr-goal]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        const m = (Number(b.dataset.prGoal) || 10) as 5 | 10 | 15 | 20;
+        await saveSettings({ dailyGoalMinutes: m });
+        settings.dailyGoalMinutes = m;
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      });
+    });
+    body.querySelector('[data-pr-export]')?.addEventListener('click', async () => {
+      const data = signBackupEnvelope(await exportFullBackup());
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `yubao-lang-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+    body.querySelector<HTMLInputElement>('[data-pr-import]')?.addEventListener('change', async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+      if (file.size > MAX_BACKUP_BYTES) {
+        syncNotice = 'File sao lưu vượt quá giới hạn 512 KB và bị từ chối.';
+        render();
+        return;
+      }
+      try {
+        const check = validateAndSanitizeBackup(await file.text(), true);
+        if (check.ok && check.backup) {
+          await applyBackupLocally(check.backup);
+          syncNotice = 'Đã xác thực chữ ký & khôi phục toàn bộ tiến độ an toàn!';
+        } else {
+          syncNotice = check.error ?? 'File sao lưu không hợp lệ hoặc đã bị chỉnh sửa.';
+        }
+        render();
+      } catch {
+        syncNotice = 'File sao lưu không hợp lệ.';
+        render();
+      }
+    });
+  };
+
+  render();
+  return () => stopLangSpeech();
+}

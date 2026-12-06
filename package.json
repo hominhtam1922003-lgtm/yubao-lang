@@ -1,0 +1,35 @@
+{
+  "name": "yubao-lang",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "qa:content": "node scripts/content-qa-gates.mjs --audit-repo",
+    "worker:dev": "npx wrangler dev -c workers/wrangler.toml",
+    "worker:deploy": "npx wrangler deploy -c workers/wrangler.toml",
+    "worker:secret": "npx wrangler secret put GEMINI_API_KEYS -c workers/wrangler.toml"
+  },
+  "dependencies": {
+    "@fontsource/noto-sans-sc": "^5.2.5",
+    "canvas-confetti": "^1.9.3",
+    "firebase": "^13.4.0",
+    "hanzi-writer": "^3.7.3",
+    "idb": "^8.0.2",
+    "pinyin-pro": "^3.29.5",
+    "ts-fsrs": "^5.1.1"
+  },
+  "devDependencies": {
+    "@types/canvas-confetti": "^1.9.0",
+    "@types/node": "^26.6.11",
+    "fake-indexeddb": "^6.1.0",
+    "happy-dom": "^21.0.4",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5",
+    "vitest": "^3.1.4"
+  }
+}

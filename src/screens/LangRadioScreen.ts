@@ -1,0 +1,297 @@
+import confetti from 'canvas-confetti';
+import { renderFocusShell } from '../components/AppShell';
+import { renderLangAppShell } from '../components/LangShell';
+import type { LangCode } from '../data/lang/langTypes';
+import { audioService } from '../services/audioPlayer';
+import { loadLangCourse, loadLangProgress, markLangStepDone } from '../services/langCourseEngine';
+import { speakLangText, stopLangSpeech } from '../services/langSpeech';
+import { ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
+import { escapeHtml } from '../utils/html';
+import { shuffleWithSeed } from '../utils/shuffle';
+
+export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, unitId?: number): Promise<() => void> {
+  const [progress, settings, course] = await Promise.all([ensureProgress(), ensureSettings(), loadLangCourse(lang)]);
+  const lp = loadLangProgress(lang);
+  const doneSet = new Set(lp.completedSteps);
+
+  if (!unitId) {
+    let activeStage: 1 | 2 | 3 | 4 = 1;
+    const body = renderLangAppShell({ root, lang, progress, settings });
+    const renderLib = () => {
+      const units = course.units.filter((u) => u.stage === activeStage);
+      body.innerHTML = `
+        <div style="margin-bottom:16px;">
+          <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Đài Radio & Nhập Vai · ${escapeHtml(course.schoolNameVi)}</h1>
+          <div style="font-size:14px;color:var(--ac-muted);">Nghe hội thoại bản xứ 2 tốc độ (ẩn phụ đề mặc định) rồi vào tình huống nhập vai đối đáp thực chiến.</div>
+        </div>
+        <div class="ac-stage-bar" style="margin-bottom:18px;">
+          ${course.stages
+            .map(
+              (st) => `
+              <button type="button" class="ac-stage-tab ${st.id === activeStage ? 'is-active' : ''}" data-lrd-stage="${st.id}">
+                ${escapeHtml(st.shortLabel)}
+              </button>
+            `,
+            )
+            .join('')}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:12px;">
+          ${units
+            .map((u) => {
+              const isDone = doneSet.has(`u${u.id}:radio`);
+              return `
+                <article class="clay-card" style="padding:18px;display:flex;flex-direction:column;gap:8px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span class="chip">${escapeHtml(u.levelBadge)} · Tập ${u.id}</span>
+                    ${isDone ? `<span style="font-size:12px;font-weight:800;color:var(--ac-brand-text);">Đã nghe</span>` : ''}
+                  </div>
+                  <h3 style="margin:0;font-size:17px;color:var(--ac-ink);">${escapeHtml(u.radio.title)}</h3>
+                  <div style="font-size:13px;color:var(--ac-muted);">${escapeHtml(u.radio.subtitleVi)}</div>
+                  <a href="#/${lang}/radio/${u.id}" class="btn btn-sm btn-listen" style="margin-top:auto;">Nghe Radio & Nhập vai →</a>
+                </article>
+              `;
+            })
+            .join('')}
+        </div>
+      `;
+      body.querySelectorAll<HTMLElement>('[data-lrd-stage]').forEach((b) => {
+        b.addEventListener('click', () => {
+          activeStage = (Number(b.dataset.lrdStage) || 1) as 1 | 2 | 3 | 4;
+          renderLib();
+        });
+      });
+    };
+    renderLib();
+    return () => stopLangSpeech();
+  }
+
+  const unit = course.units.find((u) => u.id === unitId) ?? course.units[0];
+  const ep = unit.radio;
+  const shell = renderFocusShell({
+    root,
+    progressPct: 16,
+    accentVar: course.accentColor,
+    backHref: `#/${lang}/radio`,
+  });
+  const stageEl = root.querySelector<HTMLElement>('.yw-study-stage');
+  if (stageEl) {
+    stageEl.style.setProperty('--ac-brand', course.accentColor);
+    stageEl.style.setProperty('--ac-brand-deep', course.accentDeep);
+    stageEl.style.setProperty('--ac-brand-soft', course.accentSoft);
+    stageEl.style.setProperty('--ac-brand-text', course.accentText);
+  }
+
+  let mode: 'radio' | 'roleplay' | 'done' = 'radio';
+  let playingIdx = -1;
+  let speed: 1 | 0.72 = 1;
+  let showTranscript = false;
+  let rpIdx = 0;
+  let rpAns: { picked: string; ok: boolean; expected: string } | null = null;
+  let rpScore = 0;
+  let recorded = false;
+  let coinsDelta = 0;
+
+  const playSeq = (idx: number) => {
+    if (idx < 0 || idx >= ep.tracks.length) {
+      playingIdx = -1;
+      render();
+      return;
+    }
+    playingIdx = idx;
+    render();
+    const tr = ep.tracks[idx];
+    speakLangText(lang, tr.target, speed, () => {
+      if (playingIdx === idx) {
+        window.setTimeout(() => {
+          if (playingIdx === idx) playSeq(idx + 1);
+        }, 350);
+      }
+    }, tr.speaker);
+  };
+
+  const render = () => {
+    if (mode === 'done') {
+      shell.setProgress(100);
+      if (!recorded) {
+        recorded = true;
+        confetti({ particleCount: 70, spread: 70, origin: { y: 0.65 } });
+        audioService.playSfx('cheer');
+        markLangStepDone(lang, `u${unit.id}:radio`);
+        void (async () => {
+          const before = await ensureProgress();
+          const after = await recordStudyActivity({ xpEarned: 40 });
+          coinsDelta = Math.max(0, getGems(after) - getGems(before));
+          render();
+        })();
+      }
+      shell.body.innerHTML = `
+        <section class="clay-card" style="padding:32px 26px;text-align:center;max-width:560px;margin:16px auto 0;">
+          <div style="margin-bottom:10px;"><span class="yw-room-pill">Hoàn thành Radio & Nhập vai</span></div>
+          <h1 style="margin:0 0 8px;font-size:24px;color:var(--ac-ink);">${escapeHtml(ep.title)}</h1>
+          <p style="color:var(--ac-muted);margin:0 0 20px;">Nhập vai đúng ${rpScore}/${ep.roleplay.length} lượt · +40 XP ${coinsDelta > 0 ? `· +${coinsDelta} Ngọc` : ''}</p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <a href="#/${lang}/mock-test" class="btn btn-comm">Thi thử năng lực →</a>
+            <a href="#/${lang}/legendary/${unit.id}" class="btn btn-write">Thử Huyền Thoại Chủ đề ${unit.id}</a>
+            <a href="#/${lang}/path" class="btn btn-soft">Về Lộ trình</a>
+          </div>
+        </section>
+      `;
+      return;
+    }
+
+    if (mode === 'radio') {
+      shell.setProgress(playingIdx >= 0 ? 35 : 22);
+      shell.body.innerHTML = `
+        <section class="ac-question-stage">
+          <div style="margin-bottom:10px;"><span class="yw-room-pill">${escapeHtml(unit.levelBadge)} · Đài Radio Tập ${unit.id}</span></div>
+          <h2 style="margin:0 0 6px;font-size:23px;color:var(--ac-ink);">${escapeHtml(ep.title)}</h2>
+          <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);">${escapeHtml(ep.subtitleVi)}</p>
+
+          <div class="clay-card" style="padding:26px 22px;margin-bottom:18px;text-align:center;">
+            <div style="font-weight:800;font-size:16.5px;color:var(--ac-ink);margin-bottom:4px;">
+              ${playingIdx >= 0 ? `Đang phát lượt ${playingIdx + 1}/${ep.tracks.length} · ${escapeHtml(ep.tracks[playingIdx]?.speaker ?? '')}` : 'Bấm Phát để nghe liền mạch toàn bộ hội thoại'}
+            </div>
+            <div style="font-size:13px;color:var(--ac-muted);margin-bottom:16px;">Tốc độ: ${speed === 1 ? 'Chuẩn bản xứ (1.0×)' : 'Chậm rõ ràng (0.72×)'}</div>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+              <button type="button" class="btn btn-comm" data-lrd-play>${playingIdx >= 0 ? 'Dừng phát' : 'Phát toàn bộ Radio'}</button>
+              <button type="button" class="btn btn-soft" data-lrd-spd>${speed === 1 ? 'Chuyển 0.72×' : 'Chuyển 1.0×'}</button>
+              <button type="button" class="btn btn-soft" data-lrd-tr>${showTranscript ? 'Ẩn bản chép lời' : 'Hiện bản chép lời'}</button>
+            </div>
+          </div>
+
+          ${
+            showTranscript
+              ? `<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;">
+                  ${ep.tracks
+                    .map(
+                      (tr, idx) => `
+                      <button type="button" class="yw-match-card ${playingIdx === idx ? 'is-selected' : ''}" data-lrd-one="${idx}" style="text-align:left;align-items:flex-start;padding:13px 16px;">
+                        <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);">${escapeHtml(tr.speaker)}</div>
+                        ${tr.reading && tr.reading !== tr.target ? `<div style="font-size:13px;color:var(--ac-muted);">${escapeHtml(tr.reading)}</div>` : ''}
+                        <div style="font-size:19px;font-weight:800;color:var(--ac-ink);">${escapeHtml(tr.target)}</div>
+                        <div style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(tr.vi)}</div>
+                      </button>
+                    `,
+                    )
+                    .join('')}
+                </div>`
+              : ''
+          }
+
+          <div style="display:flex;justify-content:flex-end;">
+            <button type="button" class="btn btn-comm" data-lrd-rp>Vào Nhập vai thực chiến (${ep.roleplay.length} lượt) →</button>
+          </div>
+        </section>
+      `;
+
+      shell.body.querySelector('[data-lrd-play]')?.addEventListener('click', () => {
+        if (playingIdx >= 0) {
+          stopLangSpeech();
+          playingIdx = -1;
+          render();
+          return;
+        }
+        playSeq(0);
+      });
+      shell.body.querySelector('[data-lrd-spd]')?.addEventListener('click', () => {
+        speed = speed === 1 ? 0.72 : 1;
+        render();
+      });
+      shell.body.querySelector('[data-lrd-tr]')?.addEventListener('click', () => {
+        showTranscript = !showTranscript;
+        render();
+      });
+      shell.body.querySelectorAll<HTMLElement>('[data-lrd-one]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const i = Number(b.dataset.lrdOne);
+          playingIdx = i;
+          const tr = ep.tracks[i];
+          if (tr) speakLangText(lang, tr.target, speed, undefined, tr.speaker);
+          render();
+        });
+      });
+      shell.body.querySelector('[data-lrd-rp]')?.addEventListener('click', () => {
+        stopLangSpeech();
+        playingIdx = -1;
+        mode = 'roleplay';
+        render();
+        if (ep.roleplay[0]) speakLangText(lang, ep.roleplay[0].npcTarget, 0.96);
+      });
+      return;
+    }
+
+    // ROLEPLAY
+    const turn = ep.roleplay[rpIdx];
+    shell.setProgress(55 + Math.round(((rpIdx + (rpAns ? 1 : 0)) / Math.max(1, ep.roleplay.length)) * 40));
+    const opts = shuffleWithSeed(turn.options, unit.id * 29 + rpIdx * 11);
+
+    shell.body.innerHTML = `
+      <section class="ac-question-stage">
+        <div style="margin-bottom:12px;"><span class="yw-room-pill is-legendary">Nhập vai thực chiến · Lượt ${rpIdx + 1}/${ep.roleplay.length}</span></div>
+        <div class="clay-card" style="padding:20px;margin-bottom:18px;">
+          <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;margin-bottom:6px;">Nhân vật nói với bạn</div>
+          ${turn.npcReading && turn.npcReading !== turn.npcTarget ? `<div style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(turn.npcReading)}</div>` : ''}
+          <div style="font-size:23px;font-weight:800;color:var(--ac-ink);margin:3px 0;">${escapeHtml(turn.npcTarget)}</div>
+          <div style="font-size:14.5px;color:var(--ac-muted);margin-bottom:12px;">${escapeHtml(turn.npcVi)}</div>
+          <button type="button" class="btn btn-sm btn-listen" data-lrp-play>Nghe lại câu hỏi</button>
+        </div>
+
+        <div style="font-weight:800;font-size:17px;color:var(--ac-ink);margin-bottom:12px;">${escapeHtml(turn.promptVi)}</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          ${opts
+            .map(
+              (o) => `
+              <button type="button" class="yw-match-card ${rpAns && o.correct ? 'is-correct' : rpAns && rpAns.picked === o.target && !rpAns.ok ? 'is-wrong' : ''}" data-lrp-pick="${escapeHtml(o.target)}" data-lrp-ok="${o.correct ? '1' : '0'}" style="text-align:left;align-items:flex-start;padding:13px 16px;" ${rpAns ? 'disabled' : ''}>
+                ${o.reading && o.reading !== o.target ? `<span style="font-size:12.5px;color:var(--ac-brand-text);">${escapeHtml(o.reading)}</span>` : ''}
+                <span style="font-size:18px;font-weight:800;">${escapeHtml(o.target)}</span>
+                <span style="font-size:13px;color:var(--ac-muted);">${escapeHtml(o.vi)}</span>
+              </button>
+            `,
+            )
+            .join('')}
+        </div>
+
+        ${
+          rpAns
+            ? `<div style="margin-top:16px;padding:14px 16px;border-radius:15px;background:${rpAns.ok ? 'var(--ac-brand-soft)' : 'var(--ac-err-soft)'};border:1.5px solid ${rpAns.ok ? 'var(--ac-brand)' : 'var(--ac-err)'};display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <div style="font-size:14px;font-weight:700;">${rpAns.ok ? 'Đối đáp tự nhiên!' : `Câu đáp chuẩn: ${escapeHtml(rpAns.expected)}`}</div>
+                <button type="button" class="btn btn-sm btn-comm" data-lrp-next>${rpIdx + 1 >= ep.roleplay.length ? 'Hoàn thành' : 'Lượt tiếp →'}</button>
+              </div>`
+            : ''
+        }
+      </section>
+    `;
+
+    shell.body.querySelector('[data-lrp-play]')?.addEventListener('click', () => speakLangText(lang, turn.npcTarget, 0.96));
+    shell.body.querySelectorAll<HTMLElement>('[data-lrp-pick]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (rpAns) return;
+        const ok = b.dataset.lrpOk === '1';
+        if (ok) {
+          rpScore += 1;
+          audioService.playSfx('ok');
+          speakLangText(lang, b.dataset.lrpPick ?? '', 0.96);
+        } else {
+          audioService.playSfx('err');
+        }
+        const expected = turn.options.find((x) => x.correct)?.target ?? '';
+        rpAns = { picked: b.dataset.lrpPick ?? '', ok, expected };
+        render();
+      });
+    });
+    shell.body.querySelector('[data-lrp-next]')?.addEventListener('click', () => {
+      if (rpIdx + 1 >= ep.roleplay.length) {
+        mode = 'done';
+        render();
+        return;
+      }
+      rpIdx += 1;
+      rpAns = null;
+      render();
+      speakLangText(lang, ep.roleplay[rpIdx]?.npcTarget ?? '', 0.96);
+    });
+  };
+
+  render();
+  return () => stopLangSpeech();
+}

@@ -1,0 +1,629 @@
+{
+  "stages": [
+    {
+      "id": 1,
+      "title": "Chặng 1 — Sống sâu hơn",
+      "subtitle": "Giới thiệu sâu, thi cử, ăn ở đi lại và việc làm thêm ở trình độ mới",
+      "colorToken": "comm",
+      "grammarNotes": [
+        {
+          "title": "Tự giới thiệu có cấu trúc",
+          "pattern": "来自___，从事___",
+          "explainVi": "Giới thiệu bản thân theo khung: đến từ đâu và đang làm nghề gì, nghe trang trọng và rõ ràng hơn hẳn cách giới thiệu cơ bản.",
+          "exampleHanzi": "Yubao来自越南，是学生。",
+          "exampleVi": "Yubao đến từ Việt Nam, là học sinh."
+        },
+        {
+          "title": "Đặt mục tiêu học tập",
+          "pattern": "打算___，好好学习",
+          "explainVi": "Nói dự định trước, rồi tới việc sẽ cố gắng làm — khung câu quen thuộc khi nói về mục tiêu thi cử và học tập.",
+          "exampleHanzi": "我打算报名，学好中文。",
+          "exampleVi": "Mình dự định đăng ký, học giỏi tiếng Trung."
+        },
+        {
+          "title": "Đổi chuyến bay khi bị chậm",
+          "pattern": "想 + 改签 + Thời gian + 的航班",
+          "explainVi": "Khi chuyến bay chậm, nói rõ muốn đổi sang chuyến nào thay vì trả vé; nói kèm ngày giờ để nhân viên xử lý ngay.",
+          "exampleHanzi": "航班延误了，我想改签。",
+          "exampleVi": "Chuyến bay bị chậm, mình muốn đổi vé."
+        },
+        {
+          "title": "Mô tả mức độ đau",
+          "pattern": "Triệu chứng + 疼得厉害",
+          "explainVi": "Đặt cụm chỉ mức độ ở cuối câu để nói đau hay khó chịu tới mức nào, giúp bác sĩ chẩn đoán nhanh.",
+          "exampleHanzi": "我头疼得厉害。",
+          "exampleVi": "Mình đau đầu dữ dội."
+        }
+      ],
+      "storyChapter": {
+        "title": "Chương 1: Sống sâu ở miền Nam",
+        "teaserVi": "Yubao khép lại chặng đầu tiên: đổi vé, khám bệnh, thuê nhà và xin được việc làm thêm — tất cả bằng tiếng Trung. Nhưng một tin nhắn lạ về chặng miền Trung đang chờ…",
+        "readingId": "story-nc-c1"
+      },
+      "stageTestId": "nc-stage-1-test",
+      "topics": [
+        {
+          "id": 1,
+          "stage": 1,
+          "title": "Giới thiệu bản thân nâng cao",
+          "subtitle": "Đến từ đâu, học chuyên ngành gì, tốt nghiệp và kinh nghiệm làm việc",
+          "storyTagVi": "Ngày 1 · Yubao tự giới thiệu ở lớp nâng cao tại Quảng Châu",
+          "connectsFromVi": "Khởi đầu chặng 1, nối từ Bài 0 nền tảng nâng cao",
+          "ready": true,
+          "lessonIds": [
+            "nc-t0-nen-tang",
+            "nc-t1-giao-tiep",
+            "nc-t1-doc",
+            "nc-t1-nghe",
+            "nc-t1-viet"
+          ],
+          "readingId": "r-nc-t1"
+        },
+        {
+          "id": 2,
+          "stage": 1,
+          "title": "Học tiếng Trung & mục tiêu trình độ",
+          "subtitle": "Đo trình độ, chuẩn bị bài trước, đăng ký thi và đặt mục tiêu điểm số",
+          "storyTagVi": "Ngày 2 · Yubao đặt mục tiêu trình độ ở Thâm Quyến",
+          "connectsFromVi": "Tiếp nối chủ đề 1: Giới thiệu bản thân nâng cao",
+          "ready": true,
+          "lessonIds": [
+            "nc-t2-giao-tiep",
+            "nc-t2-doc",
+            "nc-t2-nghe",
+            "nc-t2-viet"
+          ],
+          "readingId": "r-nc-t2"
+        },
+        {
+          "id": 3,
+          "stage": 1,
+          "title": "Đặt bàn & khẩu vị",
+          "subtitle": "Đặt phòng riêng, nói khẩu vị, báo dị ứng và dặn làm thanh đạm",
+          "storyTagVi": "Ngày 3 · Bữa ăn của cả nhóm ở Quế Lâm",
+          "connectsFromVi": "Tiếp nối chủ đề 2: Học tiếng Trung & mục tiêu trình độ",
+          "ready": true,
+          "lessonIds": [
+            "nc-t3-giao-tiep",
+            "nc-t3-doc",
+            "nc-t3-nghe",
+            "nc-t3-viet"
+          ],
+          "readingId": "r-nc-t3"
+        },
+        {
+          "id": 4,
+          "stage": 1,
+          "title": "Chất lượng, đổi trả & bảo hành",
+          "subtitle": "Hỏi chất lượng, bảo hành, trả hàng, đổi hàng và hậu mãi khi mua sắm",
+          "storyTagVi": "Ngày 4 · Yubao mua điện thoại mới ở Dương Sóc",
+          "connectsFromVi": "Tiếp nối chủ đề 3: Đặt bàn & khẩu vị",
+          "ready": true,
+          "lessonIds": [
+            "nc-t4-giao-tiep",
+            "nc-t4-doc",
+            "nc-t4-nghe",
+            "nc-t4-viet"
+          ],
+          "readingId": "r-nc-t4"
+        },
+        {
+          "id": 5,
+          "stage": 1,
+          "title": "Đặt vé & đổi lịch trình",
+          "subtitle": "Đổi vé khi chuyến bay chậm, chọn chuyến bay thẳng",
+          "storyTagVi": "Ngày 6 · Chuyến bay bị chậm ở Côn Minh",
+          "connectsFromVi": "Tiếp nối chủ đề 4: Chất lượng, đổi trả & bảo hành",
+          "ready": true,
+          "lessonIds": [
+            "nc-t5-giao-tiep",
+            "nc-t5-doc",
+            "nc-t5-nghe",
+            "nc-t5-viet"
+          ],
+          "readingId": "r-nc-t5"
+        },
+        {
+          "id": 6,
+          "stage": 1,
+          "title": "Mô tả triệu chứng & khám bệnh",
+          "subtitle": "Kể triệu chứng, nghe chẩn đoán và quyết định tiêm hay nhập viện",
+          "storyTagVi": "Ngày 7 · Một buổi sáng ở bệnh viện tại Đại Lý",
+          "connectsFromVi": "Tiếp nối chủ đề 5: Đặt vé & đổi lịch trình",
+          "ready": true,
+          "lessonIds": [
+            "nc-t6-giao-tiep",
+            "nc-t6-doc",
+            "nc-t6-nghe",
+            "nc-t6-viet"
+          ],
+          "readingId": "r-nc-t6"
+        },
+        {
+          "id": 7,
+          "stage": 1,
+          "title": "Thuê nhà dài hạn & hàng xóm",
+          "subtitle": "Hỏi tiền cọc, thời hạn thuê và ký hợp đồng nhà yên tĩnh",
+          "storyTagVi": "Ngày 8 · Ký hợp đồng thuê nhà ở Lệ Giang",
+          "connectsFromVi": "Tiếp nối chủ đề 6: Mô tả triệu chứng & khám bệnh",
+          "ready": true,
+          "lessonIds": [
+            "nc-t7-giao-tiep",
+            "nc-t7-doc",
+            "nc-t7-nghe",
+            "nc-t7-viet"
+          ],
+          "readingId": "r-nc-t7"
+        },
+        {
+          "id": 8,
+          "stage": 1,
+          "title": "Việc làm thêm & phỏng vấn",
+          "subtitle": "Trình hồ sơ, nêu năng lực và hỏi lương khi phỏng vấn",
+          "storyTagVi": "Ngày 9 · Buổi phỏng vấn đầu tiên ở Thành Đô",
+          "connectsFromVi": "Tiếp nối chủ đề 7: Thuê nhà dài hạn & hàng xóm",
+          "ready": true,
+          "lessonIds": [
+            "nc-t8-giao-tiep",
+            "nc-t8-doc",
+            "nc-t8-nghe",
+            "nc-t8-viet"
+          ],
+          "readingId": "r-nc-t8"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Chặng 2 — Dịch vụ & đời sống",
+      "subtitle": "Ngân hàng, sửa chữa, thể thao, du lịch và các dịch vụ thường ngày",
+      "colorToken": "read",
+      "grammarNotes": [
+        {
+          "title": "Lời nhắc an toàn khi thời tiết xấu",
+          "pattern": "___的时候，最好不要___。",
+          "explainVi": "Dùng để nhắc nhau lúc thời tiết nguy hiểm: nêu hiện tượng trước, lời khuyên sau.",
+          "exampleHanzi": "台风的时候，最好不要出门。",
+          "exampleVi": "Lúc có bão, tốt nhất đừng ra ngoài."
+        },
+        {
+          "title": "Nhờ người khác giúp một việc",
+          "pattern": "麻烦你帮我___一下。",
+          "explainVi": "Câu nhờ lịch sự: mở đầu bằng lời phiền bạn, rồi nói rõ việc cần giúp như cho ăn hay chăm sóc.",
+          "exampleHanzi": "麻烦你帮我喂一下猫。",
+          "exampleVi": "Phiền bạn giúp mình cho mèo ăn nhé."
+        },
+        {
+          "title": "Nói thứ tự các việc",
+          "pattern": "先___，然后___。",
+          "explainVi": "Kể quy trình theo thứ tự: việc trước dùng từ chỉ 'trước tiên', việc sau nối bằng 'sau đó'.",
+          "exampleHanzi": "先在线听课，然后提交作业。",
+          "exampleVi": "Trước tiên nghe giảng qua mạng, sau đó nộp bài tập."
+        },
+        {
+          "title": "Thủ tục ở ngân hàng",
+          "pattern": "需要带___，手续费是___。",
+          "explainVi": "Khi làm thủ tục, hỏi rõ cần mang theo gì và phí là bao nhiêu trước khi làm.",
+          "exampleHanzi": "转账需要带手机，手续费是十块。",
+          "exampleVi": "Chuyển khoản cần mang theo điện thoại, phí thủ tục là mười tệ."
+        }
+      ],
+      "storyChapter": {
+        "title": "Khép lại miền Đông, hướng về biển",
+        "teaserVi": "Từ ngày bão bên hồ tới căn nhà mới yên tĩnh, Yubao và Linh đã sống như người ở đây thật sự — và một tin nhắn mở ra hành trình bên biển, nơi phải học nói lên ý kiến của mình.",
+        "readingId": "story-nc-c2"
+      },
+      "stageTestId": "nc-stage-2-test",
+      "topics": [
+        {
+          "id": 9,
+          "stage": 2,
+          "title": "Ngân hàng & chuyển tiền",
+          "subtitle": "Ra quầy ngân hàng: hỏi thủ tục, tỷ giá, phí và chuyển tiền về nhà",
+          "storyTagVi": "Ngày 11 · Trương Gia Giới — Yubao gửi tháng lương làm thêm đầu tiên về cho mẹ",
+          "connectsFromVi": "Tiếp nối Chặng 1: Yubao đã có việc làm thêm và lương ở Thành Đô, giờ xử lý tiền như người sống tại chỗ",
+          "ready": true,
+          "lessonIds": [
+            "nc-t9-giao-tiep",
+            "nc-t9-doc",
+            "nc-t9-nghe",
+            "nc-t9-viet"
+          ],
+          "readingId": "r-nc-t9"
+        },
+        {
+          "id": 10,
+          "stage": 2,
+          "title": "Sửa chữa & bảo trì thiết bị",
+          "subtitle": "Mô tả hỏng hóc, hỏi thời gian sửa, linh kiện và bảo hành miễn phí",
+          "storyTagVi": "Ngày 12 · Vũ Hán — điện thoại rơi nứt màn hình, Yubao đi sửa và giữ lại cả kho ảnh dọc đường",
+          "connectsFromVi": "Tiếp nối ngày 11: vừa chuyển tiền xong ở Trương Gia Giới, Yubao và Linh đi tiếp tới Vũ Hán",
+          "ready": true,
+          "lessonIds": [
+            "nc-t10-giao-tiep",
+            "nc-t10-doc",
+            "nc-t10-nghe",
+            "nc-t10-viet"
+          ],
+          "readingId": "r-nc-t10"
+        },
+        {
+          "id": 11,
+          "stage": 2,
+          "title": "Thể thao & rèn luyện",
+          "subtitle": "Kể lịch tập mỗi tuần, thành tích tốt nhất, đồng đội bị thương và tinh thần phối hợp",
+          "storyTagVi": "Ngày 13 · Trường Sa — Yubao vào đội chạy của trường, tập ba buổi một tuần hướng tới giải đấu",
+          "connectsFromVi": "Tiếp nối ngày 12: điện thoại sửa xong ở Vũ Hán, Yubao lại ghi lại được lịch tập và thành tích",
+          "ready": true,
+          "lessonIds": [
+            "nc-t11-giao-tiep",
+            "nc-t11-doc",
+            "nc-t11-nghe",
+            "nc-t11-viet"
+          ],
+          "readingId": "r-nc-t11"
+        },
+        {
+          "id": 12,
+          "stage": 2,
+          "title": "Du lịch theo đoàn",
+          "subtitle": "Nghe giờ tập trung, đi đúng giờ cùng đoàn và chọn quà lưu niệm cho người thân",
+          "storyTagVi": "Ngày 14 · Tây An — lần đầu Yubao và Linh đi tham quan theo đoàn ở thành cổ",
+          "connectsFromVi": "Tiếp nối ngày 13: thi đấu xong ở Trường Sa, hai bạn đổi gió đi tham quan theo đoàn cho nhẹ nhàng",
+          "ready": true,
+          "lessonIds": [
+            "nc-t12-giao-tiep",
+            "nc-t12-doc",
+            "nc-t12-nghe",
+            "nc-t12-viet"
+          ],
+          "readingId": "r-nc-t12"
+        },
+        {
+          "id": 13,
+          "stage": 2,
+          "title": "Thời tiết cực đoan & an toàn",
+          "subtitle": "Hàng Châu — ngày bão bên hồ",
+          "storyTagVi": "Bão tới, ở nhà là an toàn nhất",
+          "connectsFromVi": "Từ chuyến đi theo đoàn ở Tây An, hai bạn tới Hàng Châu và gặp ngay cảnh báo bão.",
+          "ready": true,
+          "lessonIds": [
+            "nc-t13-giao-tiep",
+            "nc-t13-doc",
+            "nc-t13-nghe",
+            "nc-t13-viet"
+          ],
+          "readingId": "r-nc-t13"
+        },
+        {
+          "id": 14,
+          "stage": 2,
+          "title": "Thú cưng & chăm sóc",
+          "subtitle": "Tô Châu — trông mèo giúp bạn",
+          "storyTagVi": "Nhờ chăm hộ cũng là một kỹ năng sống",
+          "connectsFromVi": "Trời yên sau bão, Yubao đi vắng và nhờ Linh chăm con mèo nhỏ.",
+          "ready": true,
+          "lessonIds": [
+            "nc-t14-giao-tiep",
+            "nc-t14-doc",
+            "nc-t14-nghe",
+            "nc-t14-viet"
+          ],
+          "readingId": "r-nc-t14"
+        },
+        {
+          "id": 15,
+          "stage": 2,
+          "title": "Học trực tuyến & thi online",
+          "subtitle": "Thượng Hải — lớp học qua màn hình",
+          "storyTagVi": "Vào lớp sớm, nộp bài đúng hạn",
+          "connectsFromVi": "Từ việc chăm mèo, Yubao bắt đầu khóa học qua mạng để ôn thi.",
+          "ready": true,
+          "lessonIds": [
+            "nc-t15-giao-tiep",
+            "nc-t15-doc",
+            "nc-t15-nghe",
+            "nc-t15-viet"
+          ],
+          "readingId": "r-nc-t15"
+        },
+        {
+          "id": 16,
+          "stage": 2,
+          "title": "Chuyển nhà & vận chuyển đồ",
+          "subtitle": "Nam Kinh — căn nhà mới yên tĩnh",
+          "storyTagVi": "Đóng gói gọn, khuân đồ cẩn thận",
+          "connectsFromVi": "Học xong khóa online, hai bạn dọn tới nhà mới gần trường.",
+          "ready": true,
+          "lessonIds": [
+            "nc-t16-giao-tiep",
+            "nc-t16-doc",
+            "nc-t16-nghe",
+            "nc-t16-viet"
+          ],
+          "readingId": "r-nc-t16"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Chặng 3 — Ý kiến & câu chuyện",
+      "subtitle": "Bày tỏ quan điểm, kể chuyện, so sánh và bàn về xã hội",
+      "colorToken": "review",
+      "grammarNotes": [
+        {
+          "title": "Kể nội dung phim: 主角最后…，让我很感动",
+          "pattern": "主角 + 最后 + Động từ ，让我很感动",
+          "explainVi": "Khung kể lại đoạn kết của phim/sách: nêu việc nhân vật chính làm cuối cùng, chốt bằng cảm nhận 让我很感动.",
+          "exampleHanzi": "主角最后回家了，让我很感动。",
+          "exampleVi": "Nhân vật chính cuối cùng đã về nhà, khiến mình rất cảm động."
+        },
+        {
+          "title": "Chúc mừng trang trọng: 祝福你们…",
+          "pattern": "祝福 + Người + Điều tốt đẹp",
+          "explainVi": "Lời chúc ở đám cưới và dịp vui: mở đầu bằng 祝福 rồi nói điều tốt đẹp dành cho người được chúc.",
+          "exampleHanzi": "祝福你们，身体健康！",
+          "exampleVi": "Chúc phúc cho các bạn, luôn khỏe mạnh!"
+        },
+        {
+          "title": "Giải thích khi bị hiểu lầm: 其实我不是那个意思",
+          "pattern": "其实 + 我不是那个意思 ，请你谅解",
+          "explainVi": "Mở đầu bằng 其实 để giải thích lại ý thật, rồi xin thông cảm bằng 请你谅解 trước khi làm hòa.",
+          "exampleHanzi": "其实我不是那个意思，请你谅解。",
+          "exampleVi": "Thật ra mình không có ý đó, mong bạn thông cảm."
+        },
+        {
+          "title": "Đánh giá thông tin: 不一定是真的，先看新闻",
+          "pattern": "Tin + 不一定是真的 ，先 + Xem/Kiểm chứng + 再说",
+          "explainVi": "Trước tin lạ trên mạng: nói 不一定是真的 (chưa chắc thật), xem tin tức chính thống trước, không chuyển tiếp vội.",
+          "exampleHanzi": "谣言不一定是真的，先看新闻再说。",
+          "exampleVi": "Tin đồn chưa chắc là thật, xem tin tức trước rồi hãy nói."
+        }
+      ],
+      "storyChapter": {
+        "title": "Chương 3: Những ngày cuối ở phía Đông Bắc",
+        "teaserVi": "Từ bày tỏ quan điểm tới tỉnh táo trước tin giả, Yubao và Linh khép lại chặng 3 — và một tin nhắn lạ mở ra chặng cuối phía Tây Bắc.",
+        "readingId": "story-nc-c3"
+      },
+      "stageTestId": "nc-stage-3-test",
+      "topics": [
+        {
+          "id": 17,
+          "stage": 3,
+          "title": "Bày tỏ ý kiến & lý lẽ",
+          "subtitle": "Nêu quan điểm, đưa lý do, nêu ví dụ và tổng kết khi thảo luận",
+          "storyTagVi": "Ngày 21 · Thanh Đảo",
+          "connectsFromVi": "Chặng 2 khép lại ở Nam Kinh với việc chuyển nhà xong xuôi — sang Chặng 3, Yubao và Linh bắt đầu học cách nói ý kiến và kể chuyện như người lớn.",
+          "ready": true,
+          "lessonIds": [
+            "nc-t17-giao-tiep",
+            "nc-t17-doc",
+            "nc-t17-nghe",
+            "nc-t17-viet"
+          ],
+          "readingId": "r-nc-t17"
+        },
+        {
+          "id": 18,
+          "stage": 3,
+          "title": "Kể lại trải nghiệm đáng nhớ",
+          "subtitle": "Kể lại chuyện cũ với ấn tượng sâu sắc, những phen suýt và may mà",
+          "storyTagVi": "Ngày 22 · Tế Nam",
+          "connectsFromVi": "Hôm qua ở Thanh Đảo hai bạn vừa tập nêu quan điểm — hôm nay chuyển sang kể chuyện quá khứ với ấn tượng và những phen hú vía.",
+          "ready": true,
+          "lessonIds": [
+            "nc-t18-giao-tiep",
+            "nc-t18-doc",
+            "nc-t18-nghe",
+            "nc-t18-viet"
+          ],
+          "readingId": "r-nc-t18"
+        },
+        {
+          "id": 19,
+          "stage": 3,
+          "title": "Thành phố xưa & nay",
+          "subtitle": "So sánh thành phố ngày xưa và ngày nay: cải tạo, xây dựng, giữ lại",
+          "storyTagVi": "Ngày 23 · Thiên Tân",
+          "connectsFromVi": "Từ câu chuyện cá nhân ở Tế Nam, hôm nay hai bạn mở rộng sang câu chuyện của cả một thành phố: cái gì đổi thay, cái gì được giữ lại.",
+          "ready": true,
+          "lessonIds": [
+            "nc-t19-giao-tiep",
+            "nc-t19-doc",
+            "nc-t19-nghe",
+            "nc-t19-viet"
+          ],
+          "readingId": "r-nc-t19"
+        },
+        {
+          "id": 20,
+          "stage": 3,
+          "title": "Môi trường & sống xanh",
+          "subtitle": "Kêu gọi phân loại rác, tiết kiệm và bảo vệ môi trường từ hôm nay",
+          "storyTagVi": "Ngày 24 · Bắc Kinh",
+          "connectsFromVi": "Sau khi học cách so sánh xưa — nay ở Thiên Tân, hôm nay hai bạn dùng tiếng Trung để kêu gọi hành động vì môi trường.",
+          "ready": true,
+          "lessonIds": [
+            "nc-t20-giao-tiep",
+            "nc-t20-doc",
+            "nc-t20-nghe",
+            "nc-t20-viet"
+          ],
+          "readingId": "r-nc-t20"
+        },
+        {
+          "id": 21,
+          "stage": 3,
+          "title": "Phim & sách: kể và cảm nhận",
+          "subtitle": "Kể tình tiết, nhân vật chính và nói cảm nhận cảm động",
+          "storyTagVi": "Ngày 26 · Thẩm Dương — buổi xem phim khiến Yubao suýt khóc",
+          "connectsFromVi": "Tiếp nối Bài 20: Môi trường & sống xanh ở Bắc Kinh",
+          "ready": true,
+          "lessonIds": [
+            "nc-t21-giao-tiep",
+            "nc-t21-doc",
+            "nc-t21-nghe",
+            "nc-t21-viet"
+          ],
+          "readingId": "r-nc-t21"
+        },
+        {
+          "id": 22,
+          "stage": 3,
+          "title": "Đám cưới & phong tục",
+          "subtitle": "Dự hôn lễ, chúc phúc trang trọng và tìm hiểu phong tục cưới",
+          "storyTagVi": "Ngày 27 · Đại Liên — đám cưới bên biển của một người bạn",
+          "connectsFromVi": "Tiếp nối Bài 21: Phim & sách ở Thẩm Dương",
+          "ready": true,
+          "lessonIds": [
+            "nc-t22-giao-tiep",
+            "nc-t22-doc",
+            "nc-t22-nghe",
+            "nc-t22-viet"
+          ],
+          "readingId": "r-nc-t22"
+        },
+        {
+          "id": 23,
+          "stage": 3,
+          "title": "Hiểu lầm & làm hòa",
+          "subtitle": "Giải thích, xin lỗi sâu và làm hòa sau mâu thuẫn",
+          "storyTagVi": "Ngày 28 · Cáp Nhĩ Tân — hiểu lầm nhỏ giữa phố băng tuyết",
+          "connectsFromVi": "Tiếp nối Bài 22: Đám cưới ở Đại Liên",
+          "ready": true,
+          "lessonIds": [
+            "nc-t23-giao-tiep",
+            "nc-t23-doc",
+            "nc-t23-nghe",
+            "nc-t23-viet"
+          ],
+          "readingId": "r-nc-t23"
+        },
+        {
+          "id": 24,
+          "stage": 3,
+          "title": "Mạng xã hội & tin giả",
+          "subtitle": "Đánh giá tin, bảo vệ riêng tư và không chuyển tiếp tin đồn",
+          "storyTagVi": "Ngày 29 · Hô Hòa Hạo Đặc — bài học tỉnh táo trước tin giả",
+          "connectsFromVi": "Tiếp nối Bài 23: Hiểu lầm & làm hòa ở Cáp Nhĩ Tân",
+          "ready": true,
+          "lessonIds": [
+            "nc-t24-giao-tiep",
+            "nc-t24-doc",
+            "nc-t24-nghe",
+            "nc-t24-viet"
+          ],
+          "readingId": "r-nc-t24"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Chặng 4 — Tương lai & tổng kết",
+      "subtitle": "Dự định, khởi nghiệp nhỏ, cộng đồng và thuyết trình cuối hành trình",
+      "colorToken": "write",
+      "grammarNotes": [
+        {
+          "title": "Mục tiêu dài hạn 「将来想做…」",
+          "pattern": "将来 + 想 + 做 + ___ ，慢慢来",
+          "explainVi": "Dùng 将来 (tương lai) mở đầu, sau đó nói nghề mơ ước, kết bằng cách nói từ từ, từng bước một cho thấy kế hoạch thực tế.",
+          "exampleHanzi": "我将来想做老师。",
+          "exampleVi": "Sau này mình muốn trở thành giáo viên."
+        },
+        {
+          "title": "Nói về kinh doanh nhỏ 「主要卖…」",
+          "pattern": "网店 + 主要 + 卖 + ___ ，生意不错",
+          "explainVi": "Khi giới thiệu cửa hàng, dùng 主要卖… để nói mặt hàng chính, và 生意不错 để nhận xét việc buôn bán khá tốt.",
+          "exampleHanzi": "我的网店主要卖水果。",
+          "exampleVi": "Cửa hàng online của mình chủ yếu bán trái cây."
+        },
+        {
+          "title": "Nói về ý nghĩa 「很有意义」",
+          "pattern": "做 + ___ + 很有意义，能帮助别人",
+          "explainVi": "Dùng 很有意义 để nói một việc có ý nghĩa, và 帮助别人 để nói việc đó giúp được người khác.",
+          "exampleHanzi": "做志愿者很有意义。",
+          "exampleVi": "Làm tình nguyện viên rất có ý nghĩa."
+        },
+        {
+          "title": "Trình bày tổng kết 「回顾一下」",
+          "pattern": "回顾一下，我最大的 + ___ + 是…",
+          "explainVi": "Mở đầu bài tổng kết bằng 回顾一下 (nhìn lại một chút), sau đó nói 我最大的收获是… để nêu điều thu được lớn nhất.",
+          "exampleHanzi": "回顾一下，我最大的收获是学会了努力。",
+          "exampleVi": "Nhìn lại, điều thu được lớn nhất của mình là đã học được cách cố gắng."
+        }
+      ],
+      "storyChapter": {
+        "title": "Ngày cuối ở Lhasa: nhìn lại hành trình",
+        "teaserVi": "Ở điểm cuối Lhasa, Yubao nhìn lại 34 ngày, kể điều thu được lớn nhất và hẹn một hành trình mới.",
+        "readingId": "story-nc-c4"
+      },
+      "stageTestId": "nc-stage-4-test",
+      "topics": [
+        {
+          "id": 25,
+          "stage": 4,
+          "title": "Tương lai & nghề nghiệp mơ ước",
+          "subtitle": "Ngày tại Ngân Xuyên — Mục tiêu dài hạn: nói ước mơ tương lai, từng bước một",
+          "storyTagVi": "Ngày 30 của hành trình thứ hai, Yubao và Linh đến Ngân Xuyên bên sông Hoàng Hà. Sau bao ngày sống sâu ở Trung Quốc, hai bạn ngồi nói về tương lai và nghề nghiệp mơ ước.",
+          "connectsFromVi": "Rời Hô Hòa Hạo Đặc sau bài học về tin giả, Yubao và Linh đi về phía tây, bắt đầu chặng cuối của hành trình.",
+          "ready": true,
+          "lessonIds": [
+            "nc-t25-giao-tiep",
+            "nc-t25-doc",
+            "nc-t25-nghe",
+            "nc-t25-viet"
+          ],
+          "readingId": "r-nc-t25"
+        },
+        {
+          "id": 26,
+          "stage": 4,
+          "title": "Khởi nghiệp nhỏ & bán hàng online",
+          "subtitle": "Ngày tại Lan Châu — Nói về kinh doanh nhỏ: 主要卖…，生意不错",
+          "storyTagVi": "Ngày 31, Yubao và Linh tới Lan Châu, thăm một bạn trẻ mở cửa hàng online bán đồ ăn quê nhà. Yubao học cách nói về kinh doanh nhỏ và bán hàng trên mạng.",
+          "connectsFromVi": "Từ Ngân Xuyên nói về ước mơ, hai bạn tới Lan Châu và gặp một người bạn đang khởi nghiệp với cửa hàng online.",
+          "ready": true,
+          "lessonIds": [
+            "nc-t26-giao-tiep",
+            "nc-t26-doc",
+            "nc-t26-nghe",
+            "nc-t26-viet"
+          ],
+          "readingId": "r-nc-t26"
+        },
+        {
+          "id": 27,
+          "stage": 4,
+          "title": "Tình nguyện & cộng đồng",
+          "subtitle": "Ngày tại Tây Ninh — Nói về ý nghĩa: 很有意义，帮助别人",
+          "storyTagVi": "Ngày 33, Yubao và Linh tới Tây Ninh và tham gia một buổi tình nguyện ở cộng đồng: giúp người già đọc sách và dạy trẻ em học chữ.",
+          "connectsFromVi": "Từ Lan Châu với câu chuyện khởi nghiệp, hai bạn tới Tây Ninh để sống một ngày vì cộng đồng.",
+          "ready": true,
+          "lessonIds": [
+            "nc-t27-giao-tiep",
+            "nc-t27-doc",
+            "nc-t27-nghe",
+            "nc-t27-viet"
+          ],
+          "readingId": "r-nc-t27"
+        },
+        {
+          "id": 28,
+          "stage": 4,
+          "title": "Tổng kết hành trình & thuyết trình",
+          "subtitle": "Ngày tại Lhasa — Trình bày tổng kết: 回顾一下，我最大的收获是…",
+          "storyTagVi": "Ngày 34, ngày cuối của hành trình, Yubao và Linh tới Lhasa. Trước bạn bè, Yubao trình bày bài tổng kết: nhìn lại 34 ngày, kể điều thu được lớn nhất và lời hẹn tiếp tục cố gắng.",
+          "connectsFromVi": "Từ Tây Ninh với một ngày tình nguyện ấm áp, Yubao và Linh tới Lhasa — điểm cuối của hành trình 34 ngày.",
+          "ready": true,
+          "lessonIds": [
+            "nc-t28-giao-tiep",
+            "nc-t28-doc",
+            "nc-t28-nghe",
+            "nc-t28-viet"
+          ],
+          "readingId": "r-nc-t28"
+        }
+      ]
+    }
+  ]
+}

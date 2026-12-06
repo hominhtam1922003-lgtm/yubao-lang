@@ -1,0 +1,398 @@
+/**
+ * Phòng Thi Thử Chứng Chỉ Tính Giờ (`MockTestScreen.ts`) — HSK 1–4 · CEFR A1–B2 · JLPT N5–N3:
+ * - 16 câu chuẩn cấu trúc 4 phần: Nghe hiểu · Từ vựng · Ngữ pháp · Đọc hiểu (đồng hồ đếm ngược 8 phút).
+ * - Chấm điểm độc lập 4 kỹ năng, cấp Chứng nhận Yubao Score (0–120) và cập nhật điểm thi cao nhất!
+ */
+import confetti from 'canvas-confetti';
+import { renderFocusShell } from '../components/AppShell';
+import { audioService } from '../services/audioPlayer';
+import { loadStageWords } from '../services/contentLoader';
+import type { ActiveLanguage } from '../services/db';
+import {
+  loadLangCourse,
+  loadLangStageWords,
+  mergeUnitWords,
+} from '../services/langCourseEngine';
+import { speakLangText, stopLangSpeech } from '../services/langSpeech';
+import { ensureProgress, ensureSettings, recordStudyActivity } from '../services/srsEngine';
+import { getYubaoScore, saveMockBestScore } from '../services/yubaoScore';
+import { escapeHtml } from '../utils/html';
+import { shuffleWithSeed } from '../utils/shuffle';
+
+interface MockQ {
+  id: string;
+  section: 'Nghe hiểu' | 'Từ vựng' | 'Ngữ pháp' | 'Đọc hiểu';
+  promptVi: string;
+  stimulus?: string;
+  subStimulus?: string;
+  speakText?: string;
+  audioPath?: string;
+  options: { label: string; value: string }[];
+  answer: string;
+  explainVi: string;
+}
+
+async function buildMockExamQuestions(lang: ActiveLanguage, targetStage: 1 | 2 | 3 | 4): Promise<MockQ[]> {
+  const seed = Date.now() % 9999 + targetStage * 131;
+
+  if (lang === 'zh') {
+    const words = await loadStageWords(targetStage).catch(() => []);
+    const picked = shuffleWithSeed(words, seed).slice(0, 16);
+    const out: MockQ[] = [];
+    picked.forEach((w, idx) => {
+      const dist = shuffleWithSeed(
+        words.filter((x) => x.id !== w.id && x.meaningVi !== w.meaningVi),
+        seed + idx * 17,
+      ).slice(0, 3);
+      const section: MockQ['section'] =
+        idx < 4 ? 'Nghe hiểu' : idx < 8 ? 'Từ vựng' : idx < 12 ? 'Ngữ pháp' : 'Đọc hiểu';
+      if (section === 'Nghe hiểu') {
+        out.push({
+          id: `mock-zh-${idx}`,
+          section,
+          promptVi: 'Nghe phát âm tiếng Trung và chọn nghĩa tiếng Việt đúng:',
+          audioPath: w.audio,
+          speakText: w.hanzi,
+          options: shuffleWithSeed([w, ...dist], seed + idx * 7).map((o) => ({ label: o.meaningVi, value: o.id })),
+          answer: w.id,
+          explainVi: `${w.hanzi} (${w.pinyin}) = ${w.meaningVi}`,
+        });
+      } else if (section === 'Từ vựng') {
+        out.push({
+          id: `mock-zh-${idx}`,
+          section,
+          promptVi: 'Chọn chữ Hán đúng với nghĩa tiếng Việt sau:',
+          stimulus: w.meaningVi,
+          options: shuffleWithSeed([w, ...dist], seed + idx * 11).map((o) => ({ label: o.hanzi, value: o.id })),
+          answer: w.id,
+          explainVi: `${w.hanzi} (${w.pinyin}) = ${w.meaningVi}`,
+        });
+      } else if (section === 'Ngữ pháp') {
+        out.push({
+          id: `mock-zh-${idx}`,
+          section,
+          promptVi: 'Chọn cách đọc Pinyin chuẩn của từ sau:',
+          stimulus: w.hanzi,
+          options: shuffleWithSeed([w, ...dist], seed + idx * 13).map((o) => ({ label: o.pinyin, value: o.id })),
+          answer: w.id,
+          explainVi: `${w.hanzi} đọc là ${w.pinyin} (${w.meaningVi}).`,
+        });
+      } else {
+        const ex0 = w.examples?.[0];
+        out.push({
+          id: `mock-zh-${idx}`,
+          section,
+          promptVi: 'Đọc câu mẫu và chọn nghĩa đúng nhất:',
+          stimulus: ex0?.hanzi || w.hanzi,
+          subStimulus: ex0?.pinyin || w.pinyin,
+          options: shuffleWithSeed([w, ...dist], seed + idx * 19).map((o) => ({
+            label: o.examples?.[0]?.vi || o.meaningVi,
+            value: o.id,
+          })),
+          answer: w.id,
+          explainVi: `${ex0?.hanzi || w.hanzi} → ${ex0?.vi || w.meaningVi}`,
+        });
+      }
+    });
+    return out;
+  }
+
+  // English or Japanese
+  const [course, extra] = await Promise.all([loadLangCourse(lang), loadLangStageWords(lang, targetStage)]);
+  const stageUnits = course.units.filter((u) => u.stage === targetStage);
+  const allWords = stageUnits.flatMap((u) => mergeUnitWords(u, extra));
+  const picked = shuffleWithSeed(allWords, seed).slice(0, 12);
+  const out: MockQ[] = [];
+
+  // 4 câu Nghe hiểu
+  picked.slice(0, 4).forEach((w, i) => {
+    const dist = shuffleWithSeed(allWords.filter((x) => x.id !== w.id && x.meaningVi !== w.meaningVi), seed + i * 19).slice(0, 3);
+    out.push({
+      id: `mock-${lang}-l-${i}`,
+      section: 'Nghe hiểu',
+      promptVi: 'Nghe phát âm bản xứ và chọn nghĩa tiếng Việt chính xác:',
+      speakText: w.text,
+      options: shuffleWithSeed([w, ...dist], seed + i * 7).map((o) => ({ label: o.meaningVi, value: o.id })),
+      answer: w.id,
+      explainVi: `${w.text} (${w.phonetic}) = ${w.meaningVi}`,
+    });
+  });
+
+  // 4 câu Từ vựng
+  picked.slice(4, 8).forEach((w, i) => {
+    const dist = shuffleWithSeed(allWords.filter((x) => x.id !== w.id && x.text !== w.text), seed + i * 23).slice(0, 3);
+    out.push({
+      id: `mock-${lang}-v-${i}`,
+      section: 'Từ vựng',
+      promptVi: 'Chọn từ đúng với nghĩa tiếng Việt sau:',
+      stimulus: w.meaningVi,
+      options: shuffleWithSeed([w, ...dist], seed + i * 13).map((o) => ({ label: o.text, value: o.id })),
+      answer: w.id,
+      explainVi: `${w.text} (${w.phonetic}) = ${w.meaningVi}`,
+    });
+  });
+
+  // 4 câu Ngữ pháp (lấy từ patterns thực của stage)
+  stageUnits.forEach((u, i) => {
+    const pat = u.patterns[0];
+    if (!pat) return;
+    out.push({
+      id: `mock-${lang}-g-${i}`,
+      section: 'Ngữ pháp',
+      promptVi: pat.promptVi,
+      stimulus: pat.frame.replace(/_{2,}/g, '＿＿'),
+      subStimulus: pat.exampleVi,
+      options: shuffleWithSeed(pat.choices, seed + i * 29).map((c) => ({ label: c.text, value: c.text })),
+      answer: pat.answer,
+      explainVi: `${pat.exampleTarget} — ${pat.exampleVi}`,
+    });
+  });
+
+  // 4 câu Đọc hiểu (từ câu mẫu & truyện)
+  picked.slice(8, 12).forEach((w, i) => {
+    const dist = shuffleWithSeed(allWords.filter((x) => x.id !== w.id && x.example.vi !== w.example.vi), seed + i * 31).slice(0, 3);
+    out.push({
+      id: `mock-${lang}-r-${i}`,
+      section: 'Đọc hiểu',
+      promptVi: 'Đọc câu sau và chọn bản dịch sát nghĩa nhất:',
+      stimulus: w.example.target,
+      subStimulus: lang === 'ja' ? w.example.reading : undefined,
+      speakText: w.example.target,
+      options: shuffleWithSeed([w, ...dist], seed + i * 17).map((o) => ({ label: o.example.vi, value: o.id })),
+      answer: w.id,
+      explainVi: `${w.example.target} → "${w.example.vi}"`,
+    });
+  });
+
+  return out;
+}
+
+export async function renderMockTestScreen(root: HTMLElement, forcedLang?: ActiveLanguage): Promise<() => void> {
+  const [, settings] = await Promise.all([ensureProgress(), ensureSettings()]);
+  const lang: ActiveLanguage = forcedLang ?? settings.activeLang ?? 'zh';
+  const backHref = lang === 'zh' ? '#/path' : `#/${lang}/path`;
+  const accent = lang === 'zh' ? '#0F766E' : lang === 'en' ? '#2563EB' : '#BE123C';
+  const examName = lang === 'zh' ? 'HSK 1–4' : lang === 'en' ? 'CEFR A1–B2' : 'JLPT N5–N3';
+
+  const shell = renderFocusShell({ root, progressPct: 100, accentVar: accent, backHref, labelRight: 'Thi thử' });
+
+  let phase: 'setup' | 'exam' | 'result' = 'setup';
+  let stage: 1 | 2 | 3 | 4 = 1;
+  let questions: MockQ[] = [];
+  let qIdx = 0;
+  let answers = new Map<string, string>();
+  let secLeft = 8 * 60;
+  let timerId: number | null = null;
+  let isNewBest = false;
+
+  const stopTimer = () => {
+    if (timerId !== null) {
+      window.clearInterval(timerId);
+      timerId = null;
+    }
+  };
+
+  const playStimulus = (q: MockQ) => {
+    if (q.audioPath) {
+      void audioService.play(q.audioPath, 0.96);
+    } else if (q.speakText) {
+      if (lang === 'en' || lang === 'ja') {
+        speakLangText(lang, q.speakText, 0.95);
+      } else if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(q.speakText);
+        u.lang = 'zh-CN';
+        u.rate = 0.92;
+        window.speechSynthesis.speak(u);
+      }
+    }
+  };
+
+  const finishExam = async () => {
+    stopTimer();
+    phase = 'result';
+    const correct = questions.filter((q) => answers.get(q.id) === q.answer).length;
+    const pct = questions.length > 0 ? Math.round((correct / questions.length) * 100) : 0;
+    isNewBest = saveMockBestScore(lang, pct);
+    if (pct >= 70) {
+      confetti({ particleCount: 90, spread: 75, origin: { y: 0.65 } });
+      audioService.playSfx('cheer');
+    }
+    await recordStudyActivity({ xpEarned: Math.max(25, correct * 5) });
+    render();
+  };
+
+  const startExam = async () => {
+    questions = await buildMockExamQuestions(lang, stage);
+    answers = new Map();
+    qIdx = 0;
+    secLeft = 8 * 60;
+    phase = 'exam';
+    render();
+    stopTimer();
+    timerId = window.setInterval(() => {
+      secLeft -= 1;
+      const m = Math.floor(secLeft / 60);
+      const s = String(secLeft % 60).padStart(2, '0');
+      shell.setProgress(Math.round(((qIdx + 1) / Math.max(1, questions.length)) * 100), `${m}:${s}`);
+      if (secLeft <= 0) void finishExam();
+    }, 1000);
+    if (questions[0]?.section === 'Nghe hiểu') playStimulus(questions[0]);
+  };
+
+  const render = () => {
+    if (phase === 'setup') {
+      const scoreInfo = getYubaoScore(lang);
+      shell.setProgress(100, '8:00');
+      shell.body.innerHTML = `
+        <section class="clay-card" style="padding:30px 26px;max-width:600px;margin:12px auto 0;text-align:center;">
+          <div style="margin-bottom:10px;"><span class="yw-room-pill">Phòng Thi Thử Chuẩn ${examName}</span></div>
+          <h1 style="margin:0 0 8px;font-size:25px;color:var(--ac-ink);">Đề Thi Thử 4 Kỹ Năng (8 phút)</h1>
+          <p style="margin:0 0 18px;font-size:14.5px;color:var(--ac-muted);line-height:1.55;">
+            16 câu chuẩn cấu trúc: <strong>Nghe hiểu · Từ vựng · Ngữ pháp · Đọc hiểu</strong>. Đạt từ <strong>70%</strong> trở lên để nhận Chứng nhận năng lực và nâng <strong>Yubao Score (hiện tại: ${scoreInfo.score}/120)</strong>!
+          </p>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px;">
+            ${([1, 2, 3, 4] as const)
+              .map(
+                (st) => `
+              <button type="button" class="btn btn-sm ${stage === st ? 'btn-comm' : 'btn-soft'}" data-mt-st="${st}">
+                ${lang === 'zh' ? `HSK ${st}` : lang === 'en' ? ['A1', 'A2', 'B1', 'B2'][st - 1] : ['N5', 'N5+', 'N4', 'N3'][st - 1]}
+              </button>
+            `,
+              )
+              .join('')}
+          </div>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <button type="button" class="btn btn-comm" data-mt-start style="padding:13px 28px;font-size:15.5px;">Bắt đầu làm đề →</button>
+            <a href="${backHref}" class="btn btn-soft">Về Lộ trình</a>
+          </div>
+        </section>
+      `;
+      shell.body.querySelectorAll<HTMLElement>('[data-mt-st]').forEach((b) => {
+        b.addEventListener('click', () => {
+          stage = (Number(b.dataset.mtSt) || 1) as 1 | 2 | 3 | 4;
+          render();
+        });
+      });
+      shell.body.querySelector('[data-mt-start]')?.addEventListener('click', () => void startExam());
+      return;
+    }
+
+    if (phase === 'result') {
+      const correct = questions.filter((q) => answers.get(q.id) === q.answer).length;
+      const pct = questions.length > 0 ? Math.round((correct / questions.length) * 100) : 0;
+      const passed = pct >= 70;
+      const scoreInfo = getYubaoScore(lang);
+      const sections: MockQ['section'][] = ['Nghe hiểu', 'Từ vựng', 'Ngữ pháp', 'Đọc hiểu'];
+
+      shell.setProgress(100, `${pct}%`);
+      shell.body.innerHTML = `
+        <section class="clay-card" style="padding:30px 26px;max-width:620px;margin:12px auto 0;text-align:center;">
+          <div style="margin-bottom:10px;"><span class="yw-room-pill ${passed ? '' : 'is-legendary'}">${passed ? 'ĐẠT CHỨNG NHẬN' : 'CẦN ÔN THÊM'} ${isNewBest ? '· KỶ LỤC MỚI' : ''}</span></div>
+          <h1 style="margin:0 0 6px;font-size:26px;color:var(--ac-ink);">Kết quả: ${correct}/${questions.length} câu (${pct}%)</h1>
+          <p style="margin:0 0 20px;font-size:14.5px;color:var(--ac-muted);">
+            Yubao Score hiện tại: <strong style="color:var(--ac-brand-text);">${scoreInfo.score}/120 (${escapeHtml(scoreInfo.certLabel)})</strong>
+          </p>
+
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;text-align:left;margin-bottom:20px;">
+            ${sections
+              .map((sec) => {
+                const list = questions.filter((q) => q.section === sec);
+                const ok = list.filter((q) => answers.get(q.id) === q.answer).length;
+                const sp = list.length ? Math.round((ok / list.length) * 100) : 0;
+                return `
+                  <div style="padding:12px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
+                    <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:6px;">
+                      <span>${sec}</span>
+                      <span style="color:${sp >= 75 ? 'var(--ac-brand-text)' : 'var(--ac-err)'};">${ok}/${list.length}</span>
+                    </div>
+                    <div class="progress-track" style="height:7px;"><div class="progress-fill" style="--p:${sp / 100};background:${sp >= 75 ? 'var(--ac-brand)' : 'var(--ac-gold)'};"></div></div>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <button type="button" class="btn btn-comm" data-mt-retry>Làm đề mới</button>
+            <a href="#/profile" class="btn btn-listen">Xem Chứng nhận Yubao Score</a>
+            <a href="${backHref}" class="btn btn-soft">Về Lộ trình</a>
+          </div>
+        </section>
+      `;
+      shell.body.querySelector('[data-mt-retry]')?.addEventListener('click', () => {
+        phase = 'setup';
+        render();
+      });
+      return;
+    }
+
+    const q = questions[qIdx];
+    const picked = answers.get(q.id);
+    const m = Math.floor(secLeft / 60);
+    const s = String(secLeft % 60).padStart(2, '0');
+    shell.setProgress(Math.round(((qIdx + 1) / Math.max(1, questions.length)) * 100), `${m}:${s}`);
+
+    shell.body.innerHTML = `
+      <div class="ac-question-stage">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <span class="yw-room-pill">${escapeHtml(q.section)} · Câu ${qIdx + 1}/${questions.length}</span>
+          <span style="font-size:13px;font-weight:800;color:var(--ac-muted);">Đã làm ${answers.size}/${questions.length}</span>
+        </div>
+        <h2 style="margin:0 0 14px;font-size:21px;color:var(--ac-ink);">${escapeHtml(q.promptVi)}</h2>
+
+        <div class="clay-card" style="padding:20px;margin-bottom:16px;">
+          ${q.subStimulus ? `<div style="font-size:13.5px;color:var(--ac-brand-text);font-weight:700;margin-bottom:4px;">${escapeHtml(q.subStimulus)}</div>` : ''}
+          ${q.stimulus ? `<div style="font-size:25px;font-weight:800;color:var(--ac-ink);margin-bottom:8px;">${escapeHtml(q.stimulus)}</div>` : ''}
+          ${q.audioPath || q.speakText ? `<button type="button" class="btn btn-sm btn-listen" data-mt-play>Nghe âm thanh</button>` : ''}
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:18px;">
+          ${q.options
+            .map(
+              (o) => `
+            <button type="button" class="yw-match-card ${picked === o.value ? 'is-selected' : ''}" data-mt-pick="${escapeHtml(o.value)}">
+              <span style="font-size:16.5px;font-weight:700;">${escapeHtml(o.label)}</span>
+            </button>
+          `,
+            )
+            .join('')}
+        </div>
+
+        <div style="display:flex;justify-content:space-between;gap:10px;">
+          <button type="button" class="btn btn-soft" data-mt-prev ${qIdx === 0 ? 'disabled' : ''}>← Câu trước</button>
+          ${
+            qIdx + 1 < questions.length
+              ? `<button type="button" class="btn btn-comm" data-mt-next>Câu tiếp →</button>`
+              : `<button type="button" class="btn btn-comm" data-mt-submit>Nộp bài chấm điểm</button>`
+          }
+        </div>
+      </div>
+    `;
+
+    shell.body.querySelector('[data-mt-play]')?.addEventListener('click', () => playStimulus(q));
+    shell.body.querySelectorAll<HTMLElement>('[data-mt-pick]').forEach((b) => {
+      b.addEventListener('click', () => {
+        answers.set(q.id, b.dataset.mtPick ?? '');
+        audioService.playSfx('pop');
+        render();
+      });
+    });
+    shell.body.querySelector('[data-mt-prev]')?.addEventListener('click', () => {
+      qIdx = Math.max(0, qIdx - 1);
+      render();
+    });
+    shell.body.querySelector('[data-mt-next]')?.addEventListener('click', () => {
+      qIdx = Math.min(questions.length - 1, qIdx + 1);
+      render();
+      if (questions[qIdx]?.section === 'Nghe hiểu') playStimulus(questions[qIdx]);
+    });
+    shell.body.querySelector('[data-mt-submit]')?.addEventListener('click', () => void finishExam());
+  };
+
+  render();
+  return () => {
+    stopTimer();
+    stopLangSpeech();
+  };
+}

@@ -1,0 +1,182 @@
+import { ensureSettings, saveSettings } from './services/srsEngine';
+import { escapeHtml } from './utils/html';
+
+let currentCleanup: (() => void) | null = null;
+let navSeq = 0;
+
+export function parseHashRoute(hash: string): { parts: string[]; query: URLSearchParams } {
+  const raw = (hash || '#/').replace(/^#/, '');
+  const qIdx = raw.indexOf('?');
+  const pathPart = qIdx >= 0 ? raw.slice(0, qIdx) : raw;
+  const queryPart = qIdx >= 0 ? raw.slice(qIdx + 1) : '';
+  return {
+    parts: pathPart.split('/').filter(Boolean),
+    query: new URLSearchParams(queryPart),
+  };
+}
+
+export async function startRouter(root: HTMLElement): Promise<void> {
+  const settings = await ensureSettings();
+  document.documentElement.dataset.theme = settings.theme;
+
+  const navigate = async () => {
+    const seq = ++navSeq;
+    if (currentCleanup) {
+      try {
+        currentCleanup();
+      } catch {
+        // ignore cleanup error
+      }
+      currentCleanup = null;
+    }
+    // Quét sạch mọi thanh phản hồi / modal rò rỉ khi người dùng bấm nút Back trình duyệt
+    if (typeof document !== 'undefined') {
+      document.querySelectorAll('.feedback-bar, .yw-guidebook-modal').forEach((el) => el.remove());
+    }
+
+    const { parts } = parseHashRoute(window.location.hash);
+
+    try {
+      let cleanup: (() => void) | void = undefined;
+      const curSettings = await ensureSettings();
+
+      if (parts.length === 0) {
+        if (!curSettings.onboardingDone) {
+          const { renderOnboardingScreen } = await import('./screens/OnboardingScreen');
+          if (seq !== navSeq) return;
+          cleanup = await renderOnboardingScreen(root);
+        } else if (curSettings.activeLang === 'en' || curSettings.activeLang === 'ja') {
+          window.location.hash = `#/${curSettings.activeLang}/path`;
+          return;
+        } else {
+          window.location.hash = '#/path';
+          return;
+        }
+      } else if (parts[0] === 'welcome' || parts[0] === 'onboarding') {
+        const { renderOnboardingScreen } = await import('./screens/OnboardingScreen');
+        if (seq !== navSeq) return;
+        cleanup = await renderOnboardingScreen(root);
+      } else if (parts[0] === 'leaderboard') {
+        const { renderLeaderboardScreen } = await import('./screens/LeaderboardScreen');
+        if (seq !== navSeq) return;
+        cleanup = await renderLeaderboardScreen(root);
+      } else if (parts[0] === 'profile') {
+        const { renderProfileScreen } = await import('./screens/ProfileScreen');
+        if (seq !== navSeq) return;
+        cleanup = await renderProfileScreen(root);
+      } else if (parts[0] === 'review') {
+        const { renderReviewScreen } = await import('./screens/ReviewScreen');
+        if (seq !== navSeq) return;
+        cleanup = await renderReviewScreen(root);
+      } else if (parts[0] === 'ai-tutor') {
+        const { renderAiTutorScreen } = await import('./screens/AiTutorScreen');
+        if (seq !== navSeq) return;
+        cleanup = await renderAiTutorScreen(root, 'zh');
+      } else if (parts[0] === 'mock-test') {
+        const { renderMockTestScreen } = await import('./screens/MockTestScreen');
+        if (seq !== navSeq) return;
+        cleanup = await renderMockTestScreen(root, 'zh');
+      } else if (parts[0] === 'en' || parts[0] === 'ja') {
+        const lang = parts[0];
+        if (curSettings.activeLang !== lang) void saveSettings({ activeLang: lang });
+        const sub = parts[1] ?? 'path';
+        if (sub === 'path') {
+          const { renderLangPathScreen } = await import('./screens/LangPathScreen');
+          if (seq !== navSeq) return;
+          cleanup = await renderLangPathScreen(root, lang);
+        } else if (sub === 'lesson' || sub === 'legendary' || sub === 'mistakes' || sub === 'placement' || sub === 'recover-heart') {
+          const { renderLangLessonScreen } = await import('./screens/LangLessonScreen');
+          if (seq !== navSeq) return;
+          if (sub === 'mistakes') cleanup = await renderLangLessonScreen(root, { lang, mode: 'mistakes' });
+          else if (sub === 'recover-heart') cleanup = await renderLangLessonScreen(root, { lang, mode: 'recover-heart' });
+          else if (sub === 'placement') cleanup = await renderLangLessonScreen(root, { lang, mode: 'placement' });
+          else if (sub === 'legendary') cleanup = await renderLangLessonScreen(root, { lang, mode: 'legendary', unitId: Number(parts[2]) || 1 });
+          else cleanup = await renderLangLessonScreen(root, { lang, mode: 'unit', unitId: Number(parts[2]) || 1, stepIndex: Number(parts[3]) || 1 });
+        } else if (sub === 'match-madness') {
+          const { renderLangMatchMadnessScreen } = await import('./screens/LangMatchMadnessScreen');
+          if (seq !== navSeq) return;
+          cleanup = await renderLangMatchMadnessScreen(root, lang);
+        } else if (sub === 'phonics' || sub === 'kana' || sub === 'kanji') {
+          const { renderLangLabScreen } = await import('./screens/LangLabScreen');
+          if (seq !== navSeq) return;
+          cleanup = await renderLangLabScreen(root, sub === 'phonics' ? 'en-phonics' : sub === 'kana' ? 'ja-kana' : 'ja-kanji');
+        } else if (sub === 'stories') {
+          const { renderLangStoriesScreen } = await import('./screens/LangStoriesScreen');
+          if (seq !== navSeq) return;
+          cleanup = await renderLangStoriesScreen(root, lang, parts[2] ? Number(parts[2]) || undefined : undefined);
+        } else if (sub === 'radio') {
+          const { renderLangRadioScreen } = await import('./screens/LangRadioScreen');
+          if (seq !== navSeq) return;
+          cleanup = await renderLangRadioScreen(root, lang, parts[2] ? Number(parts[2]) || undefined : undefined);
+        } else if (sub === 'ai-tutor') {
+          const { renderAiTutorScreen } = await import('./screens/AiTutorScreen');
+          if (seq !== navSeq) return;
+          cleanup = await renderAiTutorScreen(root, lang);
+        } else if (sub === 'mock-test') {
+          const { renderMockTestScreen } = await import('./screens/MockTestScreen');
+          if (seq !== navSeq) return;
+          cleanup = await renderMockTestScreen(root, lang);
+        } else {
+          const { renderLangPathScreen } = await import('./screens/LangPathScreen');
+          if (seq !== navSeq) return;
+          cleanup = await renderLangPathScreen(root, lang);
+        }
+      } else if (parts[0] === 'path') {
+        if (curSettings.activeLang !== 'zh') void saveSettings({ activeLang: 'zh' });
+        const { renderLearningPathScreen } = await import('./screens/LearningPathScreen');
+        if (seq !== navSeq) return;
+        cleanup = await renderLearningPathScreen(root);
+      } else if (parts[0] === 'duo') {
+        const { renderDuoLessonScreen } = await import('./screens/DuoLessonScreen');
+        if (seq !== navSeq) return;
+        if (parts[1] === 'mistakes') cleanup = await renderDuoLessonScreen(root, { mode: 'mistakes' });
+        else if (parts[1] === 'recover-heart') cleanup = await renderDuoLessonScreen(root, { mode: 'recover-heart' });
+        else if (parts[1] === 'placement') cleanup = await renderDuoLessonScreen(root, { mode: 'placement' });
+        else if (parts[1] === 'legendary') cleanup = await renderDuoLessonScreen(root, { mode: 'legendary', topicId: Number(parts[2]) || 1 });
+        else if (parts[1] === 'components') cleanup = await renderDuoLessonScreen(root, { mode: 'components', topicId: Number(parts[2]) || 1 });
+        else cleanup = await renderDuoLessonScreen(root, { mode: 'unit', topicId: Number(parts[2] ?? parts[1]) || 1, lessonIndex: Number(parts[3]) || 1 });
+      } else if (parts[0] === 'hanzi-lab') {
+        const { renderHanziLabScreen } = await import('./screens/HanziLabScreen');
+        if (seq !== navSeq) return;
+        cleanup = await renderHanziLabScreen(root);
+      } else if (parts[0] === 'pinyin-lab') {
+        const { renderPinyinLabScreen } = await import('./screens/PinyinLabScreen');
+        if (seq !== navSeq) return;
+        cleanup = await renderPinyinLabScreen(root);
+      } else if (parts[0] === 'stories') {
+        const { renderStoriesScreen } = await import('./screens/StoriesScreen');
+        if (seq !== navSeq) return;
+        cleanup = await renderStoriesScreen(root, parts[1] ? Number(parts[1]) || undefined : undefined);
+      } else if (parts[0] === 'radio') {
+        const { renderRadioScreen } = await import('./screens/RadioScreen');
+        if (seq !== navSeq) return;
+        cleanup = await renderRadioScreen(root, parts[1] ? Number(parts[1]) || undefined : undefined);
+      } else if (parts[0] === 'match-madness') {
+        const { renderMatchMadnessScreen } = await import('./screens/MatchMadnessScreen');
+        if (seq !== navSeq) return;
+        cleanup = await renderMatchMadnessScreen(root);
+      } else {
+        window.location.hash = curSettings.onboardingDone ? '#/path' : '#/welcome';
+        return;
+      }
+
+      if (seq !== navSeq) {
+        if (typeof cleanup === 'function') cleanup();
+        return;
+      }
+      currentCleanup = typeof cleanup === 'function' ? cleanup : null;
+    } catch (err) {
+      if (seq !== navSeq) return;
+      root.innerHTML = `
+        <div style="max-width:520px;margin:48px auto;padding:24px;" class="clay-card">
+          <h2 style="margin:0 0 8px;">Không tải được màn hình</h2>
+          <p style="color:var(--ac-muted);margin:0 0 16px;">${escapeHtml(err instanceof Error ? err.message : 'Lỗi không xác định')}</p>
+          <a href="#/path" class="btn btn-comm">Về Lộ trình học</a>
+        </div>
+      `;
+    }
+  };
+
+  window.addEventListener('hashchange', navigate);
+  await navigate();
+}

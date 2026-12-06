@@ -1,0 +1,18 @@
+name = "yubao-gemini-proxy"
+main = "gemini-proxy.ts"
+compatibility_date = "2026-04-01"
+
+# TUYỆT ĐỐI KHÔNG GHI API KEY VÀO FILE NÀY.
+# Nạp 12 key trực tiếp lên kho bí mật mã hóa của Cloudflare bằng lệnh:
+#   npx wrangler secret put GEMINI_API_KEYS -c workers/wrangler.toml
+[vars]
+ALLOWED_ORIGIN = "http://localhost:5173"
+# Model live siêu nhanh/siêu rẻ (cắt >95% chi phí so với HIGH thinking); đổi nếu cần
+GEMINI_LIVE_MODEL = "gemini-2.5-flash-lite"
+GEMINI_LIVE_THINKING = "OFF"
+MAX_DAILY_AI_CALLS = "25"
+
+# Tùy chọn bật Cloudflare KV Cache dùng chung 30 ngày cho Explain My Answer:
+# [[kv_namespaces]]
+# binding = "EXPLAIN_CACHE"
+# id = "<KV_NAMESPACE_ID>"

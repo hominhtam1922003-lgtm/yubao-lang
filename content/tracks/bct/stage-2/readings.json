@@ -1,0 +1,3413 @@
+[
+  {
+    "id": "r-bc-t9",
+    "stage": 2,
+    "topicId": 9,
+    "title": "Ở Trương Gia Giới bàn điều kiện",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "让步",
+      "协议"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "今天，Yubao和经理在公司谈判。双方先确认条件，再说单价。经理说，单价是他们的底线。",
+        "vi": "Hôm nay, Yubao và quản lý đàm phán ở công ty. Hai bên xác nhận điều kiện trước, rồi mới nói tới đơn giá. Quản lý nói đơn giá là giới hạn cuối của họ.",
+        "tokens": [
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "公司",
+            "pinyin": "gōng sī"
+          },
+          {
+            "w": "谈判",
+            "pinyin": "tán pàn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "双方",
+            "pinyin": "shuāng fāng"
+          },
+          {
+            "w": "先",
+            "pinyin": "xiān"
+          },
+          {
+            "w": "确认",
+            "pinyin": "què rèn"
+          },
+          {
+            "w": "条件",
+            "pinyin": "tiáo jiàn"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "再",
+            "pinyin": "zài"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "单价",
+            "pinyin": "dān jià"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "单价",
+            "pinyin": "dān jià"
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "底线",
+            "pinyin": "dǐ xiàn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-a2d991045abf.mp3"
+      },
+      {
+        "hanzi": "Yubao说，如果数量多，我们可以让步。经理也让步。双方都满意。",
+        "vi": "Yubao nói, nếu số lượng nhiều, chúng tôi có thể nhượng bộ. Quản lý cũng nhượng bộ. Hai bên đều hài lòng.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "如果",
+            "pinyin": "rú guǒ"
+          },
+          {
+            "w": "数量",
+            "pinyin": "shù liàng"
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "可以",
+            "pinyin": "kě yǐ"
+          },
+          {
+            "w": "让步",
+            "pinyin": "ràng bù",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "让步",
+            "pinyin": "ràng bù",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "双方",
+            "pinyin": "shuāng fāng"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "满意",
+            "pinyin": "mǎn yì"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-d1cd4cd668ed.mp3"
+      },
+      {
+        "hanzi": "最后，双方签字。经理说，希望我们合作好。Yubao说，谢谢经理。",
+        "vi": "Cuối cùng, hai bên ký thỏa thuận. Quản lý nói mong chúng ta hợp tác tốt. Yubao nói cảm ơn quản lý.",
+        "tokens": [
+          {
+            "w": "最后",
+            "pinyin": "zuì hòu"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "双方",
+            "pinyin": "shuāng fāng"
+          },
+          {
+            "w": "签字",
+            "pinyin": "qiān zì"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "希望",
+            "pinyin": "xī wàng"
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "合作",
+            "pinyin": "hé zuò"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "谢谢",
+            "pinyin": "xiè xie"
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-bb2d563008c1.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-bc-t9-1",
+        "type": "mcq",
+        "q": "Đoàn đàm phán với ai ở công ty?",
+        "options": [
+          "Với quản lý",
+          "Với khách hàng",
+          "Với công nhân"
+        ],
+        "answer": 0,
+        "explainVi": "Bài đọc mở đầu: Yubao và quản lý đàm phán ở công ty."
+      },
+      {
+        "id": "q-r-bc-t9-2",
+        "type": "tf",
+        "q": "Hai bên xác nhận điều kiện trước rồi mới nói đơn giá — đúng hay sai?",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 1: hai bên xác nhận điều kiện trước, rồi nói đơn giá."
+      },
+      {
+        "id": "q-r-bc-t9-3",
+        "type": "detail",
+        "q": "Cuối cùng hai bên làm gì?",
+        "options": [
+          "Ký thỏa thuận",
+          "Đi thăm nhà máy",
+          "Về kho kiểm hàng"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 3: cuối cùng hai bên ký thỏa thuận."
+      }
+    ],
+    "audioFull": "audio/story-f0380e2fb86d.mp3",
+    "audioSentences": [
+      "audio/story-a2d991045abf.mp3",
+      "audio/story-d1cd4cd668ed.mp3",
+      "audio/story-bb2d563008c1.mp3"
+    ]
+  },
+  {
+    "id": "r-bc-t10",
+    "stage": 2,
+    "topicId": 10,
+    "title": "Ở Vũ Hán bàn thanh toán",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "定金",
+      "尾款"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "今天，Yubao和经理在公司说收款。Yubao说，我们先给经理定金。经理说，可以。",
+        "vi": "Hôm nay, Yubao và quản lý nói về việc收款 ở công ty. Yubao nói chúng ta đưa quản lý tiền cọc trước. Quản lý nói được.",
+        "tokens": [
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "公司",
+            "pinyin": "gōng sī"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "收款",
+            "pinyin": "shōu kuǎn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "先",
+            "pinyin": "xiān"
+          },
+          {
+            "w": "给",
+            "pinyin": "gěi"
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "定金",
+            "pinyin": "dìng jīn",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "可以",
+            "pinyin": "kě yǐ"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-35126bd2a70f.mp3"
+      },
+      {
+        "hanzi": "经理说，交货后，你们给尾款。总价有折扣，最低。Yubao很满意。",
+        "vi": "Quản lý nói, sau khi giao hàng, các bạn trả tiền còn lại. Tổng giá có chiết khấu, rất thấp. Yubao rất hài lòng.",
+        "tokens": [
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "交货",
+            "pinyin": "jiāo huò"
+          },
+          {
+            "w": "后",
+            "pinyin": "hòu"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "你们",
+            "pinyin": "nǐ men"
+          },
+          {
+            "w": "给",
+            "pinyin": "gěi"
+          },
+          {
+            "w": "尾款",
+            "pinyin": "wěi kuǎn",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "总价",
+            "pinyin": "zǒng jià"
+          },
+          {
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "折扣",
+            "pinyin": "zhé kòu"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "最低",
+            "pinyin": "zuì dī"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "满意",
+            "pinyin": "mǎn yì"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-cccaa4cb3cde.mp3"
+      },
+      {
+        "hanzi": "最后，经理给Yubao发票和收据。Yubao说，谢谢经理，明天我们再确认数量。",
+        "vi": "Cuối cùng, quản lý đưa Yubao hóa đơn và biên lai. Yubao nói cảm ơn quản lý, ngày mai chúng ta xác nhận lại số lượng.",
+        "tokens": [
+          {
+            "w": "最后",
+            "pinyin": "zuì hòu"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "给",
+            "pinyin": "gěi"
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "发票",
+            "pinyin": "fā piào"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "收据",
+            "pinyin": "shōu jù"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "谢谢",
+            "pinyin": "xiè xie"
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "明天",
+            "pinyin": "míng tiān"
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "再",
+            "pinyin": "zài"
+          },
+          {
+            "w": "确认",
+            "pinyin": "què rèn"
+          },
+          {
+            "w": "数量",
+            "pinyin": "shù liàng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-10478806ce01.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-bc-t10-1",
+        "type": "mcq",
+        "q": "Yubao đề xuất đưa khoản nào trước?",
+        "options": [
+          "Tiền cọc",
+          "Tiền còn lại",
+          "Biên lai"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 1: Yubao nói đưa quản lý tiền cọc trước."
+      },
+      {
+        "id": "q-r-bc-t10-2",
+        "type": "tf",
+        "q": "Phần tiền còn lại được trả trước khi giao hàng — đúng hay sai?",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 1,
+        "explainVi": "Đoạn 2: sau khi giao hàng mới trả tiền còn lại."
+      },
+      {
+        "id": "q-r-bc-t10-3",
+        "type": "detail",
+        "q": "Cuối buổi, quản lý đưa cho Yubao những gì?",
+        "options": [
+          "Hóa đơn và biên lai",
+          "Hàng mẫu và danh thiếp",
+          "Hợp đồng và con dấu"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 3: quản lý đưa Yubao hóa đơn và biên lai."
+      }
+    ],
+    "audioFull": "audio/story-3311b1c45380.mp3",
+    "audioSentences": [
+      "audio/story-35126bd2a70f.mp3",
+      "audio/story-cccaa4cb3cde.mp3",
+      "audio/story-10478806ce01.mp3"
+    ]
+  },
+  {
+    "id": "r-bc-t11",
+    "stage": 2,
+    "topicId": 11,
+    "title": "Ở Trường Sa chờ hàng tới",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "发货",
+      "到货"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "今天，经理给Yubao打电话。经理说，产品已经发货了。Yubao说，太好了。",
+        "vi": "Hôm nay, quản lý gọi điện cho Yubao. Quản lý nói sản phẩm đã được gửi đi rồi. Yubao nói tốt quá.",
+        "tokens": [
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "给",
+            "pinyin": "gěi"
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "打电话",
+            "pinyin": "dǎ diàn huà"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "产品",
+            "pinyin": "chǎn pǐn"
+          },
+          {
+            "w": "已经",
+            "pinyin": "yǐ jīng"
+          },
+          {
+            "w": "发货",
+            "pinyin": "fā huò",
+            "isNew": true
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "太",
+            "pinyin": "tài"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-2b7a696da1bb.mp3"
+      },
+      {
+        "hanzi": "Yubao问，明天可以到货吗？经理说，可以，物流没有延迟。快递员明天去仓库。",
+        "vi": "Yubao hỏi, ngày mai hàng có thể tới không? Quản lý nói được, vận chuyển không bị chậm. Nhân viên giao hàng ngày mai tới kho.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "问",
+            "pinyin": "wèn"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "明天",
+            "pinyin": "míng tiān"
+          },
+          {
+            "w": "可以",
+            "pinyin": "kě yǐ"
+          },
+          {
+            "w": "到货",
+            "pinyin": "dào huò",
+            "isNew": true
+          },
+          {
+            "w": "吗",
+            "pinyin": "ma"
+          },
+          {
+            "w": "？",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "可以",
+            "pinyin": "kě yǐ"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "物流",
+            "pinyin": "wù liú"
+          },
+          {
+            "w": "没有",
+            "pinyin": "méi yǒu"
+          },
+          {
+            "w": "延迟",
+            "pinyin": "yán chí"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "快递员",
+            "pinyin": "kuài dì yuán"
+          },
+          {
+            "w": "明天",
+            "pinyin": "míng tiān"
+          },
+          {
+            "w": "去",
+            "pinyin": "qù"
+          },
+          {
+            "w": "仓库",
+            "pinyin": "cāng kù"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-fd4b73829bf7.mp3"
+      },
+      {
+        "hanzi": "Yubao说，好，我们明天在仓库见。经理说，明天见。双方都很满意。",
+        "vi": "Yubao nói, được, ngày mai chúng ta gặp ở kho. Quản lý nói ngày mai gặp. Hai bên đều rất hài lòng.",
+        "tokens": [
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "明天",
+            "pinyin": "míng tiān"
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "仓库",
+            "pinyin": "cāng kù"
+          },
+          {
+            "w": "见",
+            "pinyin": "jiàn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "明天",
+            "pinyin": "míng tiān"
+          },
+          {
+            "w": "见",
+            "pinyin": "jiàn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "双方",
+            "pinyin": "shuāng fāng"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "满意",
+            "pinyin": "mǎn yì"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-ec0541bfc36f.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-bc-t11-1",
+        "type": "mcq",
+        "q": "Ai gọi điện cho Yubao?",
+        "options": [
+          "Quản lý",
+          "Khách hàng",
+          "Công nhân"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 1: quản lý gọi điện cho Yubao."
+      },
+      {
+        "id": "q-r-bc-t11-2",
+        "type": "tf",
+        "q": "Vận chuyển bị chậm nên hàng chưa đi — đúng hay sai?",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 1,
+        "explainVi": "Đoạn 2: vận chuyển không bị chậm."
+      },
+      {
+        "id": "q-r-bc-t11-3",
+        "type": "detail",
+        "q": "Ngày mai hai bên gặp nhau ở đâu?",
+        "options": [
+          "Ở kho",
+          "Ở nhà máy",
+          "Ở công ty"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 3: ngày mai chúng ta gặp ở kho."
+      }
+    ],
+    "audioFull": "audio/story-8b4f46340e9f.mp3",
+    "audioSentences": [
+      "audio/story-2b7a696da1bb.mp3",
+      "audio/story-fd4b73829bf7.mp3",
+      "audio/story-ec0541bfc36f.mp3"
+    ]
+  },
+  {
+    "id": "r-bc-t12",
+    "stage": 2,
+    "topicId": 12,
+    "title": "Ở Tây An kiểm hàng trong kho",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "检验",
+      "合格"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "今天，Yubao和经理在仓库看产品。产品已经到货了。他们先看清单，再检验产品。",
+        "vi": "Hôm nay, Yubao và quản lý xem sản phẩm ở kho. Sản phẩm đã tới rồi. Họ xem danh sách trước, rồi kiểm tra sản phẩm.",
+        "tokens": [
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "仓库",
+            "pinyin": "cāng kù"
+          },
+          {
+            "w": "看",
+            "pinyin": "kàn"
+          },
+          {
+            "w": "产品",
+            "pinyin": "chǎn pǐn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "产品",
+            "pinyin": "chǎn pǐn"
+          },
+          {
+            "w": "已经",
+            "pinyin": "yǐ jīng"
+          },
+          {
+            "w": "到货",
+            "pinyin": "dào huò"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "他们",
+            "pinyin": "tā men"
+          },
+          {
+            "w": "先",
+            "pinyin": "xiān"
+          },
+          {
+            "w": "看",
+            "pinyin": "kàn"
+          },
+          {
+            "w": "清单",
+            "pinyin": "qīng dān"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "再",
+            "pinyin": "zài"
+          },
+          {
+            "w": "检验",
+            "pinyin": "jiǎn yàn",
+            "isNew": true
+          },
+          {
+            "w": "产品",
+            "pinyin": "chǎn pǐn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-a37dbed928df.mp3"
+      },
+      {
+        "hanzi": "工人检验产品。产品都合格，只有一个不合格。经理说，不合格的退回。",
+        "vi": "Công nhân kiểm tra sản phẩm. Sản phẩm đều đạt chuẩn, chỉ có một cái không đạt. Quản lý nói phần không đạt thì trả lại.",
+        "tokens": [
+          {
+            "w": "工人",
+            "pinyin": "gōng rén"
+          },
+          {
+            "w": "检验",
+            "pinyin": "jiǎn yàn",
+            "isNew": true
+          },
+          {
+            "w": "产品",
+            "pinyin": "chǎn pǐn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "产品",
+            "pinyin": "chǎn pǐn"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "合格",
+            "pinyin": "hé gé",
+            "isNew": true
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "只有",
+            "pinyin": "zhǐ yǒu"
+          },
+          {
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "个",
+            "pinyin": "gè"
+          },
+          {
+            "w": "不",
+            "pinyin": "bù"
+          },
+          {
+            "w": "合格",
+            "pinyin": "hé gé",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "不",
+            "pinyin": "bù"
+          },
+          {
+            "w": "合格",
+            "pinyin": "hé gé",
+            "isNew": true
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "退回",
+            "pinyin": "tuì huí"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-400ba3dec170.mp3"
+      },
+      {
+        "hanzi": "仓库里还有库存。Yubao说，产品很好，我们很满意。经理说，谢谢，明天我们再合作。",
+        "vi": "Trong kho vẫn còn hàng tồn. Yubao nói sản phẩm rất tốt, chúng tôi rất hài lòng. Quản lý nói cảm ơn, ngày mai chúng ta lại hợp tác.",
+        "tokens": [
+          {
+            "w": "仓库",
+            "pinyin": "cāng kù"
+          },
+          {
+            "w": "里",
+            "pinyin": "lǐ"
+          },
+          {
+            "w": "还有",
+            "pinyin": "hái yǒu"
+          },
+          {
+            "w": "库存",
+            "pinyin": "kù cún"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": "Yubao"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "产品",
+            "pinyin": "chǎn pǐn"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "满意",
+            "pinyin": "mǎn yì"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "谢谢",
+            "pinyin": "xiè xie"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "明天",
+            "pinyin": "míng tiān"
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "再",
+            "pinyin": "zài"
+          },
+          {
+            "w": "合作",
+            "pinyin": "hé zuò"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-2dd600f0dd2e.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-bc-t12-1",
+        "type": "mcq",
+        "q": "Ở kho, họ xem gì trước?",
+        "options": [
+          "Danh sách",
+          "Hóa đơn",
+          "Hàng mẫu"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 1: họ xem danh sách trước, rồi kiểm tra sản phẩm."
+      },
+      {
+        "id": "q-r-bc-t12-2",
+        "type": "tf",
+        "q": "Tất cả sản phẩm đều đạt chuẩn, không có cái nào lỗi — đúng hay sai?",
+        "options": [
+          "Đúng",
+          "Sai"
+        ],
+        "answer": 1,
+        "explainVi": "Đoạn 2: chỉ có một cái không đạt chuẩn."
+      },
+      {
+        "id": "q-r-bc-t12-3",
+        "type": "detail",
+        "q": "Phần hàng không đạt chuẩn được xử lý thế nào?",
+        "options": [
+          "Trả lại",
+          "Gửi đi ngay",
+          "Để trong kho"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 2: phần không đạt thì trả lại."
+      }
+    ],
+    "audioFull": "audio/story-ee339dfe2f92.mp3",
+    "audioSentences": [
+      "audio/story-a37dbed928df.mp3",
+      "audio/story-400ba3dec170.mp3",
+      "audio/story-2dd600f0dd2e.mp3"
+    ]
+  },
+  {
+    "id": "r-bc-t13",
+    "stage": 2,
+    "topicId": 13,
+    "title": "Ngày xử lý khiếu nại của Yubao",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "投诉",
+      "处理"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "今天，客户投诉了。产品的包装有问题，客户不满意。Yubao和经理一起看这个问题。",
+        "vi": "Hôm nay, khách hàng đã khiếu nại. Bao bì của sản phẩm có vấn đề, khách hàng không hài lòng. Yubao và quản lý cùng xem xét vấn đề này.",
+        "tokens": [
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "客户",
+            "pinyin": "kè hù"
+          },
+          {
+            "w": "投诉",
+            "pinyin": "tóu sù",
+            "isNew": true
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "产品",
+            "pinyin": "chǎn pǐn"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "包装",
+            "pinyin": "bāo zhuāng"
+          },
+          {
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "问题",
+            "pinyin": "wèn tí"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "客户",
+            "pinyin": "kè hù"
+          },
+          {
+            "w": "不",
+            "pinyin": "bù"
+          },
+          {
+            "w": "满意",
+            "pinyin": "mǎn yì"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "一起",
+            "pinyin": "yì qǐ"
+          },
+          {
+            "w": "看",
+            "pinyin": "kàn"
+          },
+          {
+            "w": "这个",
+            "pinyin": "zhè gè"
+          },
+          {
+            "w": "问题",
+            "pinyin": "wèn tí"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-5f063a38f1d5.mp3"
+      },
+      {
+        "hanzi": "经理说，我们会处理，可以退换。我们还要赔偿客户。Yubao今天就回复客户。",
+        "vi": "Quản lý nói, chúng ta sẽ xử lý, có thể đổi trả. Chúng ta còn phải bồi thường cho khách hàng. Yubao trả lời khách hàng ngay hôm nay.",
+        "tokens": [
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "会",
+            "pinyin": "huì"
+          },
+          {
+            "w": "处理",
+            "pinyin": "chǔ lǐ",
+            "isNew": true
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "可以",
+            "pinyin": "kě yǐ"
+          },
+          {
+            "w": "退换",
+            "pinyin": "tuì huàn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "还",
+            "pinyin": "hái"
+          },
+          {
+            "w": "要",
+            "pinyin": "yào"
+          },
+          {
+            "w": "赔偿",
+            "pinyin": "péi cháng"
+          },
+          {
+            "w": "客户",
+            "pinyin": "kè hù"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "就",
+            "pinyin": "jiù"
+          },
+          {
+            "w": "回复",
+            "pinyin": "huí fù"
+          },
+          {
+            "w": "客户",
+            "pinyin": "kè hù"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-3958f9c43542.mp3"
+      },
+      {
+        "hanzi": "下午，客户说很满意。经理说，服务要改进，合作才好。Yubao很高兴。",
+        "vi": "Buổi chiều, khách hàng nói rất hài lòng. Quản lý nói, dịch vụ phải cải thiện thì hợp tác mới tốt. Yubao rất vui.",
+        "tokens": [
+          {
+            "w": "下午",
+            "pinyin": "xià wǔ"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "客户",
+            "pinyin": "kè hù"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "满意",
+            "pinyin": "mǎn yì"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "服务",
+            "pinyin": "fú wù"
+          },
+          {
+            "w": "要",
+            "pinyin": "yào"
+          },
+          {
+            "w": "改进",
+            "pinyin": "gǎi jìn"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "合作",
+            "pinyin": "hé zuò"
+          },
+          {
+            "w": "才",
+            "pinyin": "cái"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "高兴",
+            "pinyin": "gāo xìng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-37b73c62408f.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-bc-t13-1",
+        "type": "mcq",
+        "q": "Vì sao khách hàng khiếu nại?",
+        "options": [
+          "Vì bao bì sản phẩm có vấn đề",
+          "Vì giá quá rẻ",
+          "Vì giao hàng quá nhanh"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 1 nói rõ bao bì của sản phẩm có vấn đề nên khách không hài lòng."
+      },
+      {
+        "id": "q-r-bc-t13-2",
+        "type": "mcq",
+        "q": "Đoàn xử lý khiếu nại bằng cách nào?",
+        "options": [
+          "Đổi trả và bồi thường cho khách",
+          "Không trả lời khách",
+          "Để sang tháng sau"
+        ],
+        "answer": 0,
+        "explainVi": "Quản lý nói sẽ xử lý, có thể đổi trả và còn phải bồi thường cho khách."
+      },
+      {
+        "id": "q-r-bc-t13-3",
+        "type": "detail",
+        "q": "Cuối ngày, khách hàng cảm thấy thế nào?",
+        "options": [
+          "Rất hài lòng",
+          "Rất không hài lòng",
+          "Muốn khiếu nại tiếp"
+        ],
+        "answer": 0,
+        "explainVi": "Buổi chiều khách nói rất hài lòng sau khi được xử lý tốt."
+      }
+    ],
+    "audioFull": "audio/story-5f227139c80d.mp3",
+    "audioSentences": [
+      "audio/story-5f063a38f1d5.mp3",
+      "audio/story-3958f9c43542.mp3",
+      "audio/story-37b73c62408f.mp3"
+    ]
+  },
+  {
+    "id": "r-bc-t14",
+    "stage": 2,
+    "topicId": 14,
+    "title": "Ngày ký hợp đồng lớn",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "条款",
+      "签订"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "今天，Yubao和经理签订合同。Yubao先看合同的条款。条款很清楚，双方都满意。",
+        "vi": "Hôm nay, Yubao và quản lý ký kết hợp đồng. Yubao xem các điều khoản của hợp đồng trước. Các điều khoản rất rõ ràng, hai bên đều hài lòng.",
+        "tokens": [
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "签订",
+            "pinyin": "qiān dìng",
+            "isNew": true
+          },
+          {
+            "w": "合同",
+            "pinyin": "hé tong"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "先",
+            "pinyin": "xiān"
+          },
+          {
+            "w": "看",
+            "pinyin": "kàn"
+          },
+          {
+            "w": "合同",
+            "pinyin": "hé tong"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "条款",
+            "pinyin": "tiáo kuǎn",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "条款",
+            "pinyin": "tiáo kuǎn",
+            "isNew": true
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "清楚",
+            "pinyin": "qīng chu"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "双方",
+            "pinyin": "shuāng fāng"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "满意",
+            "pinyin": "mǎn yì"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-b938e7a7fbf1.mp3"
+      },
+      {
+        "hanzi": "经理说，签订以后，合同明天生效。如果违约，要赔偿。Yubao说，我们不会违约。",
+        "vi": "Quản lý nói, sau khi ký kết, hợp đồng có hiệu lực từ ngày mai. Nếu vi phạm hợp đồng thì phải bồi thường. Yubao nói, chúng tôi sẽ không vi phạm hợp đồng.",
+        "tokens": [
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "签订",
+            "pinyin": "qiān dìng",
+            "isNew": true
+          },
+          {
+            "w": "以后",
+            "pinyin": "yǐ hòu"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "合同",
+            "pinyin": "hé tong"
+          },
+          {
+            "w": "明天",
+            "pinyin": "míng tiān"
+          },
+          {
+            "w": "生效",
+            "pinyin": "shēng xiào"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "如果",
+            "pinyin": "rú guǒ"
+          },
+          {
+            "w": "违约",
+            "pinyin": "wéi yuē"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "要",
+            "pinyin": "yào"
+          },
+          {
+            "w": "赔偿",
+            "pinyin": "péi cháng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "不",
+            "pinyin": "bù"
+          },
+          {
+            "w": "会",
+            "pinyin": "huì"
+          },
+          {
+            "w": "违约",
+            "pinyin": "wéi yuē"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-87be5a8d04d9.mp3"
+      },
+      {
+        "hanzi": "最后，经理盖章了。合同生效了，大家都很高兴。这是一个大合同。",
+        "vi": "Cuối cùng, quản lý đã đóng dấu. Hợp đồng đã có hiệu lực, mọi người đều rất vui. Đây là một hợp đồng lớn.",
+        "tokens": [
+          {
+            "w": "最后",
+            "pinyin": "zuì hòu"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "盖章",
+            "pinyin": "gài zhāng"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "合同",
+            "pinyin": "hé tong"
+          },
+          {
+            "w": "生效",
+            "pinyin": "shēng xiào"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "大家",
+            "pinyin": "dà jiā"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "高兴",
+            "pinyin": "gāo xìng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "这",
+            "pinyin": "zhè"
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "个",
+            "pinyin": "gè"
+          },
+          {
+            "w": "大",
+            "pinyin": "dà"
+          },
+          {
+            "w": "合同",
+            "pinyin": "hé tong"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-11fbaeecfe9a.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-bc-t14-1",
+        "type": "mcq",
+        "q": "Yubao làm gì trước khi ký hợp đồng?",
+        "options": [
+          "Xem kỹ các điều khoản",
+          "Đóng dấu ngay",
+          "Đi uống trà"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 1 nói Yubao xem các điều khoản của hợp đồng trước."
+      },
+      {
+        "id": "q-r-bc-t14-2",
+        "type": "mcq",
+        "q": "Hợp đồng có hiệu lực từ khi nào?",
+        "options": [
+          "Từ ngày mai, sau khi ký kết",
+          "Từ tháng sau",
+          "Chưa có hiệu lực"
+        ],
+        "answer": 0,
+        "explainVi": "Quản lý nói sau khi ký kết, hợp đồng có hiệu lực từ ngày mai."
+      },
+      {
+        "id": "q-r-bc-t14-3",
+        "type": "detail",
+        "q": "Bước cuối cùng của buổi ký là gì?",
+        "options": [
+          "Quản lý đóng dấu",
+          "Mọi người về nhà",
+          "Đọc lại từ đầu"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn cuối nói quản lý đã đóng dấu và hợp đồng có hiệu lực."
+      }
+    ],
+    "audioFull": "audio/story-527a965ac384.mp3",
+    "audioSentences": [
+      "audio/story-b938e7a7fbf1.mp3",
+      "audio/story-87be5a8d04d9.mp3",
+      "audio/story-11fbaeecfe9a.mp3"
+    ]
+  },
+  {
+    "id": "r-bc-t15",
+    "stage": 2,
+    "topicId": 15,
+    "title": "Quảng bá sản phẩm ở thị trường lớn",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "推广",
+      "渠道"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "今天，Yubao和经理推广新产品。这个产品很好，口碑也很好。消费者很喜欢这个产品。",
+        "vi": "Hôm nay, Yubao và quản lý quảng bá sản phẩm mới. Sản phẩm này rất tốt, tiếng tăm cũng rất tốt. Người tiêu dùng rất thích sản phẩm này.",
+        "tokens": [
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "推广",
+            "pinyin": "tuī guǎng",
+            "isNew": true
+          },
+          {
+            "w": "新",
+            "pinyin": "xīn"
+          },
+          {
+            "w": "产品",
+            "pinyin": "chǎn pǐn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "这个",
+            "pinyin": "zhè gè"
+          },
+          {
+            "w": "产品",
+            "pinyin": "chǎn pǐn"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "口碑",
+            "pinyin": "kǒu bēi"
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "消费者",
+            "pinyin": "xiāo fèi zhě"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "喜欢",
+            "pinyin": "xǐ huan"
+          },
+          {
+            "w": "这个",
+            "pinyin": "zhè gè"
+          },
+          {
+            "w": "产品",
+            "pinyin": "chǎn pǐn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-ec0b6b10bf84.mp3"
+      },
+      {
+        "hanzi": "我们有两个渠道。消费者在商店可以买，在网上也可以买。经理说，渠道多，销售就好。",
+        "vi": "Chúng ta có hai kênh. Người tiêu dùng có thể mua ở cửa hàng, cũng có thể mua trên mạng. Quản lý nói, kênh nhiều thì doanh số bán sẽ tốt.",
+        "tokens": [
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "两",
+            "pinyin": "liǎng"
+          },
+          {
+            "w": "个",
+            "pinyin": "gè"
+          },
+          {
+            "w": "渠道",
+            "pinyin": "qú dào",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "消费者",
+            "pinyin": "xiāo fèi zhě"
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "商店",
+            "pinyin": "shāng diàn"
+          },
+          {
+            "w": "可以",
+            "pinyin": "kě yǐ"
+          },
+          {
+            "w": "买",
+            "pinyin": "mǎi"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "网上",
+            "pinyin": "wǎng shàng"
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "可以",
+            "pinyin": "kě yǐ"
+          },
+          {
+            "w": "买",
+            "pinyin": "mǎi"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "渠道",
+            "pinyin": "qú dào",
+            "isNew": true
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "销售",
+            "pinyin": "xiāo shòu"
+          },
+          {
+            "w": "就",
+            "pinyin": "jiù"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-62658af59841.mp3"
+      },
+      {
+        "hanzi": "这个月有促销，产品很便宜。消费者很多，大家都很满意。Yubao很高兴。",
+        "vi": "Tháng này có khuyến mãi, sản phẩm rất rẻ. Người tiêu dùng rất đông, mọi người đều rất hài lòng. Yubao rất vui.",
+        "tokens": [
+          {
+            "w": "这个",
+            "pinyin": "zhè gè"
+          },
+          {
+            "w": "月",
+            "pinyin": "yuè"
+          },
+          {
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "促销",
+            "pinyin": "cù xiāo"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "产品",
+            "pinyin": "chǎn pǐn"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "便宜",
+            "pinyin": "pián yi"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "消费者",
+            "pinyin": "xiāo fèi zhě"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "大家",
+            "pinyin": "dà jiā"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "满意",
+            "pinyin": "mǎn yì"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "高兴",
+            "pinyin": "gāo xìng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-fe7f3691543c.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-bc-t15-1",
+        "type": "mcq",
+        "q": "Vì sao người tiêu dùng thích sản phẩm này?",
+        "options": [
+          "Vì sản phẩm tốt và tiếng tăm tốt",
+          "Vì sản phẩm rất đắt",
+          "Vì chỉ bán ở một nơi"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 1 nói sản phẩm rất tốt, tiếng tăm cũng rất tốt nên người tiêu dùng rất thích."
+      },
+      {
+        "id": "q-r-bc-t15-2",
+        "type": "mcq",
+        "q": "Sản phẩm được bán qua mấy kênh?",
+        "options": [
+          "Hai kênh: cửa hàng và trên mạng",
+          "Một kênh duy nhất",
+          "Ba kênh"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 2 nói có hai kênh, mua ở cửa hàng và mua trên mạng."
+      },
+      {
+        "id": "q-r-bc-t15-3",
+        "type": "detail",
+        "q": "Tháng này có gì đặc biệt?",
+        "options": [
+          "Có khuyến mãi, sản phẩm rất rẻ",
+          "Giá tăng cao",
+          "Hết hàng"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 3 nói tháng này có khuyến mãi nên sản phẩm rất rẻ."
+      }
+    ],
+    "audioFull": "audio/story-e80bed79f2ef.mp3",
+    "audioSentences": [
+      "audio/story-ec0b6b10bf84.mp3",
+      "audio/story-62658af59841.mp3",
+      "audio/story-fe7f3691543c.mp3"
+    ]
+  },
+  {
+    "id": "r-bc-t16",
+    "stage": 2,
+    "topicId": 16,
+    "title": "Buổi livestream đầu tiên của Yubao",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "newWords": [
+      "主播",
+      "下单"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "今天晚上，Yubao做主播。Yubao介绍产品，消费者看手机。链接在手机上。",
+        "vi": "Tối nay, Yubao làm người dẫn livestream. Yubao giới thiệu sản phẩm, người tiêu dùng xem điện thoại. Đường link ở trên điện thoại.",
+        "tokens": [
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "晚上",
+            "pinyin": "wǎn shang"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "做",
+            "pinyin": "zuò"
+          },
+          {
+            "w": "主播",
+            "pinyin": "zhǔ bō",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "介绍",
+            "pinyin": "jiè shào"
+          },
+          {
+            "w": "产品",
+            "pinyin": "chǎn pǐn"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "消费者",
+            "pinyin": "xiāo fèi zhě"
+          },
+          {
+            "w": "看",
+            "pinyin": "kàn"
+          },
+          {
+            "w": "手机",
+            "pinyin": "shǒu jī"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "链接",
+            "pinyin": "liàn jiē"
+          },
+          {
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "手机",
+            "pinyin": "shǒu jī"
+          },
+          {
+            "w": "上",
+            "pinyin": "shàng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-87cb30ecdd65.mp3"
+      },
+      {
+        "hanzi": "晚上有秒杀，产品很便宜。Yubao说，请大家马上下单。很多消费者下单了。",
+        "vi": "Buổi tối có chương trình săn sale chớp nhoáng, sản phẩm rất rẻ. Yubao nói, xin mọi người đặt hàng ngay. Rất nhiều người tiêu dùng đã đặt hàng.",
+        "tokens": [
+          {
+            "w": "晚上",
+            "pinyin": "wǎn shang"
+          },
+          {
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "秒杀",
+            "pinyin": "miǎo shā"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "产品",
+            "pinyin": "chǎn pǐn"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "便宜",
+            "pinyin": "pián yi"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "请",
+            "pinyin": "qǐng"
+          },
+          {
+            "w": "大家",
+            "pinyin": "dà jiā"
+          },
+          {
+            "w": "马上",
+            "pinyin": "mǎ shàng"
+          },
+          {
+            "w": "下单",
+            "pinyin": "xià dān",
+            "isNew": true
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "消费者",
+            "pinyin": "xiāo fèi zhě"
+          },
+          {
+            "w": "下单",
+            "pinyin": "xià dān",
+            "isNew": true
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-4729fcbfc289.mp3"
+      },
+      {
+        "hanzi": "今天的销量很好。经理很高兴，消费者也很满意。Yubao说，谢谢大家，明天见。",
+        "vi": "Doanh số hôm nay rất tốt. Quản lý rất vui, người tiêu dùng cũng rất hài lòng. Yubao nói, cảm ơn mọi người, mai gặp lại.",
+        "tokens": [
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "销量",
+            "pinyin": "xiāo liàng"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "高兴",
+            "pinyin": "gāo xìng"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "消费者",
+            "pinyin": "xiāo fèi zhě"
+          },
+          {
+            "w": "也",
+            "pinyin": "yě"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "满意",
+            "pinyin": "mǎn yì"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "谢谢",
+            "pinyin": "xiè xie"
+          },
+          {
+            "w": "大家",
+            "pinyin": "dà jiā"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "明天",
+            "pinyin": "míng tiān"
+          },
+          {
+            "w": "见",
+            "pinyin": "jiàn"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-9e97b04bc679.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-r-bc-t16-1",
+        "type": "mcq",
+        "q": "Tối nay Yubao làm công việc gì?",
+        "options": [
+          "Làm người dẫn livestream bán hàng",
+          "Đi thăm nhà máy",
+          "Ký hợp đồng"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 1 nói tối nay Yubao làm người dẫn livestream và giới thiệu sản phẩm."
+      },
+      {
+        "id": "q-r-bc-t16-2",
+        "type": "mcq",
+        "q": "Người tiêu dùng đặt hàng bằng cách nào?",
+        "options": [
+          "Xem đường link trên điện thoại rồi đặt hàng",
+          "Gọi điện cho nhà máy",
+          "Đến kho lấy hàng"
+        ],
+        "answer": 0,
+        "explainVi": "Đường link ở trên điện thoại và Yubao kêu gọi mọi người đặt hàng ngay."
+      },
+      {
+        "id": "q-r-bc-t16-3",
+        "type": "detail",
+        "q": "Kết quả buổi phát thế nào?",
+        "options": [
+          "Doanh số rất tốt, mọi người đều hài lòng",
+          "Doanh số rất kém",
+          "Không ai đặt hàng"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn cuối nói doanh số hôm nay rất tốt, quản lý vui và người tiêu dùng hài lòng."
+      }
+    ],
+    "audioFull": "audio/story-8256d3672338.mp3",
+    "audioSentences": [
+      "audio/story-87cb30ecdd65.mp3",
+      "audio/story-4729fcbfc289.mp3",
+      "audio/story-9e97b04bc679.mp3"
+    ]
+  },
+  {
+    "id": "story-bc-c2",
+    "stage": 2,
+    "topicId": 200,
+    "title": "Chương 2: Hợp đồng lớn ký xong",
+    "mode": "fluent",
+    "knownPercent": 100,
+    "isStoryChapter": true,
+    "chapterNumber": 2,
+    "cliffhangerVi": "Đêm cuối ở Nam Kinh, quản lý Vương gọi điện báo ngày mai có cuộc họp gấp vì một đơn hàng lớn bất ngờ — lớn tới mức cả đoàn phải ở lại họp bàn cách vận hành ngay. Đơn hàng đó là của ai, và vì sao phải họp gấp như vậy?",
+    "newWords": [
+      "销量",
+      "签订"
+    ],
+    "paragraphs": [
+      {
+        "hanzi": "今天晚上，Yubao做主播。Yubao介绍产品，消费者马上下单。今天的销量很好，大家都很高兴。",
+        "vi": "Tối nay, Yubao làm người dẫn livestream. Yubao giới thiệu sản phẩm, người tiêu dùng đặt hàng ngay. Doanh số hôm nay rất tốt, mọi người đều rất vui.",
+        "tokens": [
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "晚上",
+            "pinyin": "wǎn shang"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "做",
+            "pinyin": "zuò"
+          },
+          {
+            "w": "主播",
+            "pinyin": "zhǔ bō"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "介绍",
+            "pinyin": "jiè shào"
+          },
+          {
+            "w": "产品",
+            "pinyin": "chǎn pǐn"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "消费者",
+            "pinyin": "xiāo fèi zhě"
+          },
+          {
+            "w": "马上",
+            "pinyin": "mǎ shàng"
+          },
+          {
+            "w": "下单",
+            "pinyin": "xià dān"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "今天",
+            "pinyin": "jīn tiān"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "销量",
+            "pinyin": "xiāo liàng",
+            "isNew": true
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "大家",
+            "pinyin": "dà jiā"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "高兴",
+            "pinyin": "gāo xìng"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-46ab0a1e26b5.mp3"
+      },
+      {
+        "hanzi": "这个月，Yubao和经理签订了合同。合同生效了，这是一个大合同。客户投诉的时候，我们处理了，还赔偿了客户。",
+        "vi": "Tháng này, Yubao và quản lý đã ký kết hợp đồng. Hợp đồng đã có hiệu lực, đây là một hợp đồng lớn. Khi khách hàng khiếu nại, chúng tôi đã xử lý và còn bồi thường cho khách.",
+        "tokens": [
+          {
+            "w": "这个",
+            "pinyin": "zhè gè"
+          },
+          {
+            "w": "月",
+            "pinyin": "yuè"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "和",
+            "pinyin": "hé"
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "签订",
+            "pinyin": "qiān dìng",
+            "isNew": true
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "合同",
+            "pinyin": "hé tong"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "合同",
+            "pinyin": "hé tong"
+          },
+          {
+            "w": "生效",
+            "pinyin": "shēng xiào"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "这",
+            "pinyin": "zhè"
+          },
+          {
+            "w": "是",
+            "pinyin": "shì"
+          },
+          {
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "个",
+            "pinyin": "gè"
+          },
+          {
+            "w": "大",
+            "pinyin": "dà"
+          },
+          {
+            "w": "合同",
+            "pinyin": "hé tong"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "客户",
+            "pinyin": "kè hù"
+          },
+          {
+            "w": "投诉",
+            "pinyin": "tóu sù"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "时候",
+            "pinyin": "shí hou"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "处理",
+            "pinyin": "chǔ lǐ"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "还",
+            "pinyin": "hái"
+          },
+          {
+            "w": "赔偿",
+            "pinyin": "péi cháng"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
+          },
+          {
+            "w": "客户",
+            "pinyin": "kè hù"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-69837c0d33cb.mp3"
+      },
+      {
+        "hanzi": "我们推广产品，产品的口碑很好。两个渠道都有促销，消费者很多。经理说，合作很好。",
+        "vi": "Chúng tôi quảng bá sản phẩm, tiếng tăm của sản phẩm rất tốt. Cả hai kênh đều có khuyến mãi, người tiêu dùng rất đông. Quản lý nói, việc hợp tác rất tốt.",
+        "tokens": [
+          {
+            "w": "我们",
+            "pinyin": "wǒ men"
+          },
+          {
+            "w": "推广",
+            "pinyin": "tuī guǎng"
+          },
+          {
+            "w": "产品",
+            "pinyin": "chǎn pǐn"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "产品",
+            "pinyin": "chǎn pǐn"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "口碑",
+            "pinyin": "kǒu bēi"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "两",
+            "pinyin": "liǎng"
+          },
+          {
+            "w": "个",
+            "pinyin": "gè"
+          },
+          {
+            "w": "渠道",
+            "pinyin": "qú dào"
+          },
+          {
+            "w": "都",
+            "pinyin": "dōu"
+          },
+          {
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "促销",
+            "pinyin": "cù xiāo"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "消费者",
+            "pinyin": "xiāo fèi zhě"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "多",
+            "pinyin": "duō"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "合作",
+            "pinyin": "hé zuò"
+          },
+          {
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-f77771a43ea6.mp3"
+      },
+      {
+        "hanzi": "晚上，经理给Yubao打电话。经理说，明天有会议，有一个大订单。Yubao说，好的，我准备。",
+        "vi": "Buổi tối, quản lý gọi điện cho Yubao. Quản lý nói, ngày mai có cuộc họp, có một đơn hàng lớn. Yubao nói, vâng, tôi sẽ chuẩn bị.",
+        "tokens": [
+          {
+            "w": "晚上",
+            "pinyin": "wǎn shang"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "给",
+            "pinyin": "gěi"
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "打电话",
+            "pinyin": "dǎ diàn huà"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "经理",
+            "pinyin": "jīng lǐ"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "明天",
+            "pinyin": "míng tiān"
+          },
+          {
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "会议",
+            "pinyin": "huì yì"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "一",
+            "pinyin": "yī"
+          },
+          {
+            "w": "个",
+            "pinyin": "gè"
+          },
+          {
+            "w": "大",
+            "pinyin": "dà"
+          },
+          {
+            "w": "订单",
+            "pinyin": "dìng dān"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "Yubao",
+            "pinyin": ""
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "我",
+            "pinyin": "wǒ"
+          },
+          {
+            "w": "准备",
+            "pinyin": "zhǔn bèi"
+          },
+          {
+            "w": "。",
+            "pinyin": ""
+          }
+        ],
+        "audio": "audio/story-665665008518.mp3"
+      }
+    ],
+    "questions": [
+      {
+        "id": "q-story-bc-c2-1",
+        "type": "mcq",
+        "q": "Buổi tối ở Nam Kinh, Yubao làm việc gì?",
+        "options": [
+          "Làm người dẫn livestream bán hàng",
+          "Đi thăm nhà máy",
+          "Ký hợp đồng mới"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 1 nói tối nay Yubao làm người dẫn livestream và doanh số rất tốt."
+      },
+      {
+        "id": "q-story-bc-c2-2",
+        "type": "mcq",
+        "q": "Hợp đồng lớn của đoàn đang ở trạng thái nào?",
+        "options": [
+          "Đã ký kết và đã có hiệu lực",
+          "Chưa ký",
+          "Đã bị hủy"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 2 nói hợp đồng đã ký kết và đã có hiệu lực."
+      },
+      {
+        "id": "q-story-bc-c2-3",
+        "type": "detail",
+        "q": "Khi khách hàng khiếu nại, đoàn đã làm gì?",
+        "options": [
+          "Xử lý và bồi thường cho khách",
+          "Không trả lời",
+          "Trả hàng về nhà máy"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn 2 nói đoàn đã xử lý và còn bồi thường cho khách khi có khiếu nại."
+      },
+      {
+        "id": "q-story-bc-c2-4",
+        "type": "detail",
+        "q": "Cuộc gọi buổi tối báo tin gì?",
+        "options": [
+          "Ngày mai có cuộc họp vì một đơn hàng lớn",
+          "Đoàn được nghỉ một tuần",
+          "Hợp đồng bị hủy"
+        ],
+        "answer": 0,
+        "explainVi": "Đoạn cuối: quản lý gọi điện nói ngày mai có cuộc họp, có một đơn hàng lớn."
+      }
+    ],
+    "audioFull": "audio/story-1705cf153b65.mp3",
+    "audioSentences": [
+      "audio/story-46ab0a1e26b5.mp3",
+      "audio/story-69837c0d33cb.mp3",
+      "audio/story-f77771a43ea6.mp3",
+      "audio/story-665665008518.mp3"
+    ]
+  }
+]

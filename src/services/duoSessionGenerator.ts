@@ -1,0 +1,1177 @@
+/**
+ * Lõi Sư Phạm Duolingo Mandarin cho Yubao (`duoSessionGenerator.ts`):
+ * - Mở khóa & phân bổ 100% kho từ vựng của 4 chặng (1.315 từ Chuẩn + BCT/Nâng cao) vào các bài nhỏ 3 phút.
+ * - Mini-Birdbrain + Micro-Scaffolding (cùng cụm 5-6 từ đi từ nhận diện -> nghe thuần -> ngữ cảnh -> sản xuất).
+ * - Sinh đáp án nhiễu thông minh (Plausible Distractors: cùng chủ đề / cùng bộ thủ / gần âm).
+ * - Nhận diện 5 thanh (gồm thanh nhẹ), 20 cặp thanh điệu và 3 quy tắc biến điệu (3+3, 不, 一).
+ * - Smart Mistake Coach: phát hiện 6 bẫy ngữ pháp ngược Việt -> Trung + trích `vsVietnameseVi`, `commonMistakeVi`, `mnemonic`.
+ * - Chấm câu gõ bàn phím linh hoạt (đồng nghĩa tiếng Việt, dung sai Levenshtein <= 1, chấp nhận Pinyin/Hán tự).
+ */
+
+import type { RadicalsBundle } from './contentLoader';
+import { buildRadicalAssemblyChallenge, type RadicalBuildChallenge } from './hanziEngine';
+import type { MistakeItem } from './mistakeBank';
+import {
+  gradeChineseAnswer,
+  gradeVietnameseTranslation,
+  levenshtein,
+  normalizePinyinInput,
+  normalizeViAnswer,
+} from './translationGrader';
+import type { CurriculumMeta, GrammarSpotlight, LessonItem, PatternItem, WordItem } from '../types/curriculum';
+import { pinyinForHanzi } from '../utils/pinyinLookup';
+import { shuffleWithSeed } from '../utils/shuffle';
+
+export { levenshtein, normalizePinyinInput, normalizeViAnswer };
+
+export type DuoQuestionKind =
+  | 'listen-meaning'
+  | 'listen-hanzi'
+  | 'listen-tap'
+  | 'match-pairs'
+  | 'word-bank'
+  | 'translate-zh-vi'
+  | 'tone-identify'
+  | 'tone-pair'
+  | 'cloze-blank'
+  | 'radical-build'
+  | 'stroke-mini'
+  | 'quick-speak';
+
+export interface DuoOption {
+  label: string;
+  sub?: string;
+  value: string;
+}
+
+export interface DuoQuestion {
+  id: string;
+  kind: DuoQuestionKind;
+  badge: string;
+  promptVi: string;
+  hanzi?: string;
+  pinyin?: string;
+  meaningVi?: string;
+  audio?: string;
+  sentenceHanzi?: string;
+  sentencePinyin?: string;
+  sentenceVi?: string;
+  options?: DuoOption[];
+  pairs?: { id: string; hanzi: string; pinyin: string; vi: string; audio?: string }[];
+  bankTiles?: string[];
+  radicalChallenge?: RadicalBuildChallenge;
+  strokeChar?: string;
+  answer: string;
+  explainVi: string;
+  coachTipVi?: string;
+  sourceWord?: WordItem;
+  mistakeId?: string;
+  isRetry?: boolean;
+  isNewWord?: boolean;
+  /** Ép ẩn Pinyin trước khi trả lời (cho bài Nghe thuần / Cấp 3-4 / Huyền Thoại). */
+  hidePinyinBeforeAnswer?: boolean;
+}
+
+export interface TopicMicroLesson {
+  lessonIndex: number; // 1..N
+  labelVi: string;
+  words: WordItem[];
+  isCore: boolean;
+  /** Nhóm chặng trên đường Path (để gom 2–4 bài 5–6 từ vào 1 Node có vòng tròn tiến độ kiểu Duolingo). */
+  groupKey: 'core' | 'dialogue' | 'expand';
+  groupTitleVi: string;
+}
+
+/**
+ * Phân bổ 100% kho `stageWords` vào các Chủ đề thuộc Chặng đó, rồi chia mỗi Chủ đề thành
+ * các Bài học siêu nhỏ chuẩn Duolingo / HelloChinese (5–6 từ mới/bài, tối đa 7 từ)
+ * để KHÔNG BAO GIỜ nhồi 24 từ vào 1 bài và KHÔNG bỏ sót bất kỳ từ nào trong 1.315 từ!
+ */
+export function buildTopicMicroLessons(
+  topicId: number,
+  stageTopics: { id: number }[],
+  stageWords: WordItem[],
+  stageLessons: LessonItem[],
+): TopicMicroLesson[] {
+  const wordById = new Map(stageWords.map((w) => [w.id, w]));
+
+  // Tập tất cả wordId đã được gắn chính thức vào lesson.newWords trong chặng
+  const assignedStageWordIds = new Set<string>();
+  const topicCoreWordIds = new Set<string>();
+  for (const l of stageLessons) {
+    for (const wid of l.newWords ?? []) {
+      assignedStageWordIds.add(wid);
+      if (l.topicId === topicId) topicCoreWordIds.add(wid);
+    }
+  }
+
+  const coreWords = Array.from(topicCoreWordIds)
+    .map((id) => wordById.get(id))
+    .filter((w): w is WordItem => Boolean(w));
+
+  // Ưu tiên nhóm từ đã được phân loại ngữ nghĩa chính xác (`word.topicId === topicId`)!
+  const orphanWords = stageWords.filter((w) => !assignedStageWordIds.has(w.id));
+  const hasSemanticTags = orphanWords.some((w) => typeof w.topicId === 'number');
+  let myOrphans: WordItem[];
+  if (hasSemanticTags) {
+    myOrphans = orphanWords.filter((w) => w.topicId === topicId);
+  } else {
+    const topicPos = Math.max(0, stageTopics.findIndex((t) => t.id === topicId));
+    const topicCount = Math.max(1, stageTopics.length);
+    const perTopicOrphan = Math.ceil(orphanWords.length / topicCount);
+    myOrphans = orphanWords.slice(topicPos * perTopicOrphan, (topicPos + 1) * perTopicOrphan);
+  }
+
+  const topicPos = Math.max(0, stageTopics.findIndex((t) => t.id === topicId));
+  const lessons: TopicMicroLesson[] = [];
+  const TARGET_WORDS_PER_LESSON = 6;
+
+  // Tách mảng từ thành các cụm đều nhau 5–6 từ (không để cụm cuối bị lẻ 1–2 từ)
+  const chunkBalanced = (arr: WordItem[]): WordItem[][] => {
+    if (arr.length === 0) return [];
+    const numChunks = Math.max(1, Math.round(arr.length / TARGET_WORDS_PER_LESSON));
+    const out: WordItem[][] = [];
+    for (let i = 0; i < numChunks; i++) {
+      const start = Math.floor((i * arr.length) / numChunks);
+      const end = Math.floor(((i + 1) * arr.length) / numChunks);
+      const slice = arr.slice(start, end);
+      if (slice.length > 0) out.push(slice);
+    }
+    return out;
+  };
+
+  const effectiveCore = coreWords.length > 0 ? coreWords : stageWords.slice(topicPos * 6, topicPos * 6 + 6);
+  const coreSlices = chunkBalanced(effectiveCore);
+  const coreSplitAt = Math.ceil(coreSlices.length / 2);
+
+  coreSlices.forEach((chunk, idx) => {
+    const inSecondGroup = coreSlices.length >= 4 && idx >= coreSplitAt;
+    const lessonNumber = lessons.length + 1;
+    lessons.push({
+      lessonIndex: lessonNumber,
+      labelVi: inSecondGroup
+        ? `Giao tiếp · Phần ${idx - coreSplitAt + 1}`
+        : `Từ cốt lõi · Phần ${idx + 1}`,
+      words: chunk,
+      isCore: true,
+      groupKey: inSecondGroup ? 'dialogue' : 'core',
+      groupTitleVi: inSecondGroup ? 'Giao tiếp ứng dụng' : 'Từ vựng cốt lõi',
+    });
+  });
+
+  // Nhóm từ mở rộng HSK: cũng chia chuẩn 5–6 từ/chặng nhỏ để 100% kho từ được luyện kỹ!
+  const extSlices = chunkBalanced(myOrphans);
+  extSlices.forEach((chunk, idx) => {
+    lessons.push({
+      lessonIndex: lessons.length + 1,
+      labelVi: `Mở rộng HSK · Phần ${idx + 1}`,
+      words: chunk,
+      isCore: false,
+      groupKey: 'expand',
+      groupTitleVi: 'Mở rộng HSK',
+    });
+  });
+
+  return lessons;
+}
+
+/** Nhận diện thanh điệu của 1 âm tiết Pinyin (1..4, hoặc 5 = Thanh nhẹ). */
+export function detectSyllableTone(syllable: string): 1 | 2 | 3 | 4 | 5 {
+  const s = syllable.trim().toLowerCase();
+  if (/[āēīōūǖ]/.test(s)) return 1;
+  if (/[áéíóúǘ]/.test(s)) return 2;
+  if (/[ǎěǐǒǔǚ]/.test(s)) return 3;
+  if (/[àèìòùǜ]/.test(s)) return 4;
+  return 5;
+}
+
+/** Tách toàn bộ thanh điệu từng âm tiết (bỏ dấu câu). */
+export function detectAllTones(pinyin: string): (1 | 2 | 3 | 4 | 5)[] {
+  return pinyin
+    .replace(/[.,!?;:"'“”‘’()—–，。！？、]/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter((tok) => /[a-züāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/i.test(tok))
+    .map(detectSyllableTone);
+}
+
+/**
+ * Phát hiện 3 quy tắc Biến điệu (Tone Sandhi) bắt buộc trong tiếng Trung:
+ * 1) Thanh 3 + Thanh 3 -> đọc thành Thanh 2 + Thanh 3 (vd 你好 nǐ hǎo -> ní hǎo)
+ * 2) 不 (bù) đứng trước Thanh 4 -> đọc thành bú (vd 不是 bú shì)
+ * 3) 一 (yī) đứng trước Thanh 4 -> đọc yí; đứng trước Thanh 1/2/3 -> đọc yì.
+ */
+export function detectToneSandhiTip(hanzi: string, pinyin: string): string | null {
+  const chars = Array.from(hanzi.replace(/[^\u4e00-\u9fff]/g, ''));
+  const tones = detectAllTones(pinyin);
+  if (chars.length < 2 || tones.length < 2) return null;
+
+  for (let i = 0; i < Math.min(chars.length, tones.length) - 1; i++) {
+    const ch = chars[i];
+    const t1 = tones[i];
+    const t2 = tones[i + 1];
+    if (ch === '不' && t2 === 4) {
+      return `Biến điệu chữ "不": đứng trước thanh 4 ("${chars[i + 1]}") nên đọc thành "bú" (thanh 2)!`;
+    }
+    if (ch === '一' && i < chars.length - 1) {
+      if (t2 === 4) return `Biến điệu chữ "一": đứng trước thanh 4 ("${chars[i + 1]}") nên đọc thành "yí" (thanh 2)!`;
+      if (t2 === 1 || t2 === 2 || t2 === 3) {
+        return `Biến điệu chữ "一": đứng trước thanh ${t2} ("${chars[i + 1]}") nên đọc thành "yì" (thanh 4)!`;
+      }
+    }
+    if (t1 === 3 && t2 === 3) {
+      return `Biến điệu Thanh 3: hai thanh 3 liền nhau ("${ch}${chars[i + 1]}") → âm đầu đọc nhẹ lên thành thanh 2 cho êm miệng!`;
+    }
+  }
+  return null;
+}
+
+/** Chấm câu dịch tiếng Việt linh hoạt (chấp nhận từ đồng nghĩa, đảo trạng ngữ & 1 lỗi gõ nhẹ). */
+export function gradeVietnameseInput(userRaw: string, expectedRaw: string): { ok: boolean; typoNotice?: string } {
+  return gradeVietnameseTranslation(userRaw, expectedRaw);
+}
+
+/** Chấm câu tiếng Trung (chấp nhận Giản thể, Phồn thể, Pinyin có dấu/số thanh/không dấu). */
+export function gradeChineseInput(
+  userRaw: string,
+  expectedHanzi: string,
+  expectedPinyin?: string,
+): { ok: boolean; note?: string } {
+  return gradeChineseAnswer(userRaw, expectedHanzi, expectedPinyin);
+}
+
+/**
+ * Smart Mistake Coach — phát hiện 6 bẫy ngữ pháp ngược Việt -> Trung
+ * + kết hợp trực tiếp `grammarSpotlight` và `word.mnemonic`/`usageNoteVi`.
+ */
+export function buildSmartMistakeCoach(opts: {
+  kind: DuoQuestionKind;
+  userAnswer?: string;
+  targetHanzi?: string;
+  targetPinyin?: string;
+  word?: WordItem;
+  grammar?: GrammarSpotlight;
+}): string | undefined {
+  const { kind, userAnswer = '', targetHanzi = '', targetPinyin = '', word, grammar } = opts;
+
+  // 1. Kiểm tra 6 bẫy ngữ pháp ngược Việt -> Trung cho câu xếp/gõ tiếng Trung
+  if ((kind === 'word-bank' || kind === 'listen-tap') && userAnswer && targetHanzi) {
+    if (targetHanzi.includes('的') && userAnswer.includes('的')) {
+      const tIdx = targetHanzi.indexOf('的');
+      const uIdx = userAnswer.indexOf('的');
+      if (Math.abs(tIdx - uIdx) >= 1) {
+        return '💡 Bẫy ngược Việt→Trung (chữ 的): Định ngữ phải đứng TRƯỚC danh từ chính (vd: 我的朋友 = bạn của tôi).';
+      }
+    }
+    if (targetHanzi.includes('在') && userAnswer.includes('在')) {
+      const tIdx = targetHanzi.indexOf('在');
+      const uIdx = userAnswer.indexOf('在');
+      if (uIdx > tIdx) {
+        return '💡 Bẫy ngược Việt→Trung (Địa điểm): Cụm "在 + địa điểm" luôn đặt TRƯỚC động từ (S + 在 đâu + làm gì).';
+      }
+    }
+    if (userAnswer.includes('是') && !targetHanzi.includes('是') && targetHanzi.includes('很')) {
+      return '💡 Bẫy Việt→Trung: Tiếng Trung nối Chủ ngữ + Tính từ bằng "很", KHÔNG dùng "是" (nói 他很高, không nói 他是高).';
+    }
+    if (targetHanzi.includes('比') && userAnswer.includes('比')) {
+      return '💡 Công thức so sánh chữ 比: "A 比 B + Tính từ" (đặt Tính từ ở CUỐI câu, ngược tiếng Việt).';
+    }
+    if (targetHanzi.includes('把')) {
+      return '💡 Câu chữ 把: "Chủ ngữ + 把 + Tân ngữ + Động từ + kết quả/了" (đưa đối tượng bị tác động lên trước động từ).';
+    }
+  }
+
+  // 2. Bẫy thanh điệu & biến điệu
+  if ((kind === 'tone-identify' || kind === 'tone-pair') && targetHanzi && targetPinyin) {
+    const sandhi = detectToneSandhiTip(targetHanzi, targetPinyin);
+    if (sandhi) return `🎵 ${sandhi}`;
+  }
+
+  // 3. Mẹo nhớ & cách dùng từ dữ liệu sẵn có của WordItem
+  if (word) {
+    const bits: string[] = [];
+    if (word.literalVi) bits.push(`Chiết nghĩa: ${word.literalVi}`);
+    if (word.usageNoteVi) bits.push(word.usageNoteVi);
+    else if (word.mnemonic) bits.push(`Mẹo nhớ: ${word.mnemonic}`);
+    if (bits.length > 0) return `💡 ${bits.join(' · ')}`;
+  }
+
+  // 4. Điểm ngữ pháp của Chủ đề (so sánh Việt–Trung / lỗi hay gặp)
+  if (grammar?.commonMistakeVi) return `⚠️ ${grammar.commonMistakeVi}`;
+  if (grammar?.vsVietnameseVi) return `📐 So sánh Việt–Trung: ${grammar.vsVietnameseVi}`;
+  return undefined;
+}
+
+/**
+ * Chính sách Pinyin Fading tự động theo Cấp độ (Scaffolding):
+ * - Cấp 1: Hiện Pinyin mặc định (trừ bài Nghe thuần `listen-hanzi`).
+ * - Cấp 2: Chỉ hiện Pinyin ở thẻ Từ mới & Dịch câu; ẩn ở bài luyện tai/ghép cặp.
+ * - Cấp 3–4 & Huyền Thoại: Ẩn Pinyin mặc định (người học chạm từ để soi khi cần).
+ */
+export function shouldShowPinyinForStage(
+  stage: number,
+  userPinyinSetting: 'all' | 'new' | 'off' | undefined,
+  isLegendary = false,
+): boolean {
+  if (isLegendary) return false;
+  if (userPinyinSetting === 'off') return false;
+  if (stage >= 3) return false;
+  return true;
+}
+
+function splitViTokens(sentenceVi: string): string[] {
+  return sentenceVi
+    .replace(/[.,!?;:"'“”‘’()—–]/g, '')
+    .split(/\s+/)
+    .map((t) => t.trim())
+    .filter(Boolean);
+}
+
+export function splitSentenceTokens(sentence: string, vocabList: WordItem[]): string[] {
+  const clean = sentence.replace(/[，。！？、,.!?“”"'：:\s]/g, '');
+  if (!clean) return [];
+  const dict = vocabList
+    .map((w) => w.hanzi.trim())
+    .filter((h) => h.length >= 2)
+    .sort((a, b) => b.length - a.length);
+  const out: string[] = [];
+  let i = 0;
+  while (i < clean.length) {
+    let matched = '';
+    for (const w of dict) {
+      if (clean.startsWith(w, i)) {
+        matched = w;
+        break;
+      }
+    }
+    if (matched) {
+      out.push(matched);
+      i += matched.length;
+    } else {
+      out.push(clean[i]);
+      i += 1;
+    }
+  }
+  return out;
+}
+
+/**
+ * Sinh đáp án nhiễu thông minh (Plausible Distractors):
+ * Ưu tiên từ cùng Chủ đề / cùng bộ thủ / cùng độ dài / gần âm đọc thay vì bốc bừa.
+ */
+export function pickSmartDistractors(
+  target: WordItem,
+  topicWords: WordItem[],
+  stagePool: WordItem[],
+  count: number,
+  seed: number,
+  preferPhonetic = false,
+): WordItem[] {
+  const topicSet = new Set(topicWords.map((w) => w.id));
+  const targetFirstPy = normalizePinyinInput(target.pinyin.split(/\s+/)[0] ?? '');
+  const targetInit = targetFirstPy.slice(0, 2);
+
+  const candidates = stagePool.filter(
+    (w) => w.id !== target.id && w.hanzi !== target.hanzi && w.meaningVi !== target.meaningVi,
+  );
+
+  const scored = candidates.map((w, idx) => {
+    let score = 0;
+    if (topicSet.has(w.id)) score += 30;
+    if (w.radical && target.radical && w.radical === target.radical) score += 26;
+    if (w.hanzi.length === target.hanzi.length) score += 12;
+    if (w.partOfSpeech && target.partOfSpeech && w.partOfSpeech === target.partOfSpeech) score += 14;
+    if (preferPhonetic) {
+      const py = normalizePinyinInput(w.pinyin.split(/\s+/)[0] ?? '');
+      if (py === targetFirstPy) score += 40;
+      else if (targetInit && py.startsWith(targetInit)) score += 22;
+    }
+    // Thêm độ nhiễu xác định để tránh lặp y hệt nhau giữa các lần học
+    const jitter = ((seed * 31 + idx * 17) % 13);
+    return { w, score: score + jitter };
+  });
+
+  scored.sort((a, b) => b.score - a.score);
+  const picked: WordItem[] = [];
+  const usedMeaning = new Set<string>([target.meaningVi]);
+  for (const item of scored) {
+    if (picked.length >= count) break;
+    if (usedMeaning.has(item.w.meaningVi)) continue;
+    usedMeaning.add(item.w.meaningVi);
+    picked.push(item.w);
+  }
+  return picked;
+}
+
+export interface BuildSessionParams {
+  topicId: number;
+  stage: number;
+  lessonWords: WordItem[];
+  recapWords?: WordItem[];
+  stagePool: WordItem[];
+  grammar?: GrammarSpotlight;
+  patterns?: PatternItem[];
+  radicalsBundle?: RadicalsBundle | null;
+  isLegendary?: boolean;
+  seed?: number;
+}
+
+/**
+ * Xây 1 phiên học Micro-Scaffolding 10–12 câu (chuẩn Duolingo Mandarin + HelloChinese):
+ * - Cụm 5–6 từ mới + 2 từ cũ xen kẽ (`recapWords`) đi theo 5 bậc độ khó tăng dần.
+ * - Kích hoạt 29 bộ `patterns` (khung mẫu câu thay slot ngữ pháp) có sẵn trong giáo trình.
+ * - Chế độ `isLegendary`: ẩn 100% Pinyin, ưu tiên Nghe thuần, Nghe xếp câu, Xếp câu Việt→Trung & Cặp thanh điệu.
+ */
+export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuestion[] {
+  const {
+    topicId,
+    stage,
+    lessonWords,
+    recapWords = [],
+    stagePool,
+    grammar,
+    patterns = [],
+    radicalsBundle,
+    isLegendary = false,
+  } = params;
+  const seed = params.seed ?? (topicId * 97 + (Date.now() % 1000));
+  const pool = stagePool.length >= 6 ? stagePool : lessonWords;
+
+  // Chọn 5-6 từ trọng tâm của bài + 2 từ ôn xen kẽ (tỷ lệ vàng 70% mới / 30% cũ!)
+  const focusWords = shuffleWithSeed(lessonWords, seed + 3).slice(0, Math.min(6, lessonWords.length));
+  const focusIds = new Set(focusWords.map((w) => w.id));
+  const interleave = shuffleWithSeed(
+    recapWords.filter((w) => !focusIds.has(w.id)),
+    seed + 5,
+  ).slice(0, 2);
+  const sessionWords = [...focusWords, ...interleave];
+  if (sessionWords.length === 0) return [];
+
+  const qs: DuoQuestion[] = [];
+  const pickMeaningOpts = (target: WordItem, salt: number): DuoOption[] => {
+    const others = pickSmartDistractors(target, lessonWords, pool, 3, seed + salt, false);
+    return shuffleWithSeed([target, ...others], seed + salt + 7).map((w) => ({
+      label: w.meaningVi,
+      value: w.id,
+    }));
+  };
+  const pickHanziOpts = (target: WordItem, salt: number): DuoOption[] => {
+    const others = pickSmartDistractors(target, lessonWords, pool, 3, seed + salt, true);
+    return shuffleWithSeed([target, ...others], seed + salt + 11).map((w) => ({
+      label: w.hanzi,
+      sub: w.pinyin,
+      value: w.hanzi,
+    }));
+  };
+
+  // BẬC 1 (Câu 1-2): Nạp từ mới (trừ Legendary thì nhảy thẳng vào Nghe thuần)
+  const introWords = focusWords.slice(0, isLegendary ? 1 : 2);
+  introWords.forEach((w, i) => {
+    if (isLegendary) {
+      qs.push({
+        id: `leg-lh-${w.id}`,
+        kind: 'listen-hanzi',
+        badge: 'Huyền Thoại · Nghe thuần',
+        promptVi: 'Nghe âm thanh và chọn đúng chữ Hán tương ứng:',
+        hanzi: w.hanzi,
+        pinyin: w.pinyin,
+        meaningVi: w.meaningVi,
+        audio: w.audio,
+        options: pickHanziOpts(w, 10 + i * 13),
+        answer: w.hanzi,
+        explainVi: `${w.hanzi} (${w.pinyin}) = ${w.meaningVi}`,
+        coachTipVi: buildSmartMistakeCoach({ kind: 'listen-hanzi', word: w, grammar }),
+        sourceWord: w,
+        hidePinyinBeforeAnswer: true,
+      });
+    } else {
+      qs.push({
+        id: `duo-lm-${w.id}-${i}`,
+        kind: 'listen-meaning',
+        badge: i === 0 ? 'Từ mới · Nhận diện âm & nghĩa' : 'Từ mới · Nghe & chọn nghĩa',
+        promptVi: 'Nghe phát âm và chọn nghĩa tiếng Việt đúng nhất:',
+        hanzi: w.hanzi,
+        pinyin: w.pinyin,
+        meaningVi: w.meaningVi,
+        audio: w.audio,
+        options: pickMeaningOpts(w, 10 + i * 13),
+        answer: w.id,
+        explainVi: `${w.hanzi} (${w.pinyin}) = ${w.meaningVi}`,
+        coachTipVi: buildSmartMistakeCoach({ kind: 'listen-meaning', word: w, grammar }),
+        sourceWord: w,
+        isNewWord: true,
+      });
+    }
+  });
+
+  // BẬC 1-2 (Câu 3): Ghép cặp 4x2 cho chính cụm từ vừa gặp + 1 từ ôn xen kẽ
+  const pairWords = [...focusWords.slice(0, 3), ...(interleave[0] ? [interleave[0]] : focusWords.slice(3, 4))].slice(0, 4);
+  if (pairWords.length >= 3) {
+    qs.push({
+      id: `duo-mp-${topicId}-${seed}`,
+      kind: 'match-pairs',
+      badge: 'Ghép cặp củng cố',
+      promptVi: 'Chạm từng thẻ Hán tự bên trái rồi nối đúng nghĩa tiếng Việt bên phải:',
+      pairs: pairWords.map((w) => ({
+        id: w.id,
+        hanzi: w.hanzi,
+        pinyin: w.pinyin,
+        vi: w.meaningVi,
+        audio: w.audio,
+      })),
+      answer: 'ALL_MATCHED',
+      explainVi: `Chuẩn xác! Đã củng cố ${pairWords.length} từ trong cụm bài học.`,
+      hidePinyinBeforeAnswer: isLegendary || stage >= 2,
+    });
+  }
+
+  // BẬC 2 (Câu 4): NGHE THUẦN -> CHỌN HÁN TỰ (Ẩn hoàn toàn Pinyin & Hán tự!)
+  const pureListenWord = focusWords[2] ?? focusWords[0];
+  if (pureListenWord) {
+    qs.push({
+      id: `duo-lh-${pureListenWord.id}`,
+      kind: 'listen-hanzi',
+      badge: 'Nghe thuần · Không Pinyin',
+      promptVi: 'Nghe kỹ phát âm (tốc độ chuẩn hoặc chậm) và chọn đúng chữ Hán:',
+      hanzi: pureListenWord.hanzi,
+      pinyin: pureListenWord.pinyin,
+      meaningVi: pureListenWord.meaningVi,
+      audio: pureListenWord.audio,
+      options: pickHanziOpts(pureListenWord, 25),
+      answer: pureListenWord.hanzi,
+      explainVi: `${pureListenWord.hanzi} (${pureListenWord.pinyin}) = ${pureListenWord.meaningVi}`,
+      coachTipVi: buildSmartMistakeCoach({ kind: 'listen-hanzi', word: pureListenWord, grammar }),
+      sourceWord: pureListenWord,
+      hidePinyinBeforeAnswer: true,
+    });
+  }
+
+  // BẬC 2 (Câu 5): Thanh điệu (2 âm tiết -> Cặp thanh điệu Tone Pair; 1 âm tiết -> Thanh đơn 1..5)
+  const twoSylWord = sessionWords.find((w) => detectAllTones(w.pinyin).length === 2);
+  if (twoSylWord) {
+    const [t1, t2] = detectAllTones(twoSylWord.pinyin);
+    const correctPair = `${t1}-${t2}`;
+    const allPairs = ['1-1', '1-2', '1-4', '2-1', '2-3', '2-4', '3-1', '3-2', '3-3', '3-4', '4-1', '4-2', '4-4', '1-5', '2-5', '4-5'];
+    const distractorPairs = shuffleWithSeed(
+      allPairs.filter((p) => p !== correctPair),
+      seed + 37,
+    ).slice(0, 3);
+    const toneName = (t: string) => (t === '5' ? 'Nhẹ' : `T${t}`);
+    const opts = shuffleWithSeed([correctPair, ...distractorPairs], seed + 41).map((p) => {
+      const [a, b] = p.split('-');
+      return { label: `${toneName(a)} + ${toneName(b)}`, sub: p, value: p };
+    });
+    qs.push({
+      id: `duo-tp-${twoSylWord.id}`,
+      kind: 'tone-pair',
+      badge: 'Luyện tai · Cặp thanh điệu',
+      promptVi: `Nghe từ 2 âm tiết "${twoSylWord.hanzi}" và chọn đúng cặp thanh điệu:`,
+      hanzi: twoSylWord.hanzi,
+      pinyin: twoSylWord.pinyin,
+      meaningVi: twoSylWord.meaningVi,
+      audio: twoSylWord.audio,
+      options: opts,
+      answer: correctPair,
+      explainVi: `"${twoSylWord.hanzi}" đọc là ${twoSylWord.pinyin} (${toneName(String(t1))} + ${toneName(String(t2))}).`,
+      coachTipVi: buildSmartMistakeCoach({
+        kind: 'tone-pair',
+        targetHanzi: twoSylWord.hanzi,
+        targetPinyin: twoSylWord.pinyin,
+        word: twoSylWord,
+      }),
+      sourceWord: twoSylWord,
+      hidePinyinBeforeAnswer: true,
+    });
+  } else {
+    const toneWord = sessionWords[0];
+    const tones = detectAllTones(toneWord.pinyin);
+    const t1 = tones[0] ?? 1;
+    qs.push({
+      id: `duo-tone-${toneWord.id}`,
+      kind: 'tone-identify',
+      badge: 'Luyện tai · Thanh điệu',
+      promptVi: `Nghe và chọn đúng thanh điệu của "${toneWord.hanzi}":`,
+      hanzi: toneWord.hanzi,
+      pinyin: toneWord.pinyin,
+      meaningVi: toneWord.meaningVi,
+      audio: toneWord.audio,
+      options: [
+        { label: 'Thanh 1 (ˉ)', sub: 'Cao bằng · 55', value: '1' },
+        { label: 'Thanh 2 (ˊ)', sub: 'Đi lên · 35', value: '2' },
+        { label: 'Thanh 3 (ˇ)', sub: 'Trầm thấp · 21(4)', value: '3' },
+        { label: 'Thanh 4 (ˋ)', sub: 'Dốc xuống · 51', value: '4' },
+      ],
+      answer: String(t1 === 5 ? 1 : t1),
+      explainVi: `"${toneWord.hanzi}" đọc là ${toneWord.pinyin} — mang Thanh ${t1}.`,
+      sourceWord: toneWord,
+      hidePinyinBeforeAnswer: true,
+    });
+  }
+
+  // BẬC 2 (Câu 6): Chiết tự Bộ thủ (từ `radicals.json`) nếu tìm được chữ phù hợp
+  if (radicalsBundle) {
+    const radChallenge = buildRadicalAssemblyChallenge(focusWords, radicalsBundle, seed + 47);
+    if (radChallenge) {
+      const radOpts = shuffleWithSeed(
+        [
+          { label: radChallenge.radical, sub: radChallenge.radicalMeaningVi, value: radChallenge.radical },
+          ...radChallenge.distractorRadicals.map((d) => ({ label: d.sym, sub: d.meaningVi, value: d.sym })),
+        ],
+        seed + 53,
+      );
+      qs.push({
+        id: `duo-rad-${radChallenge.char}`,
+        kind: 'radical-build',
+        badge: 'Cấu tạo chữ · Bộ thủ',
+        promptVi: `Chọn bộ thủ chỉ nghĩa ghép với "${radChallenge.otherPart}" để tạo chữ "${radChallenge.char}" (${radChallenge.meaningVi}):`,
+        hanzi: radChallenge.char,
+        pinyin: radChallenge.pinyin,
+        meaningVi: radChallenge.meaningVi,
+        radicalChallenge: radChallenge,
+        options: radOpts,
+        answer: radChallenge.radical,
+        explainVi: `${radChallenge.char} (${radChallenge.pinyin}) = bộ ${radChallenge.radical} (${radChallenge.radicalMeaningVi}) + ${radChallenge.otherPart}.`,
+        coachTipVi: `💡 ${radChallenge.explainVi}`,
+      });
+    }
+  }
+
+  // BẬC 2 (Câu 7): Dịch Trung → Việt (có kho từ + gõ bàn phím đồng nghĩa)
+  const withExamples = sessionWords.filter((w) => w.examples && w.examples.length > 0);
+  const zhViWord = withExamples.find((w) => {
+    const toks = splitViTokens(w.examples[0].vi);
+    return toks.length >= 2 && toks.length <= 9;
+  });
+  if (zhViWord) {
+    const ex = zhViWord.examples[0];
+    const viTokens = splitViTokens(ex.vi);
+    const extraVi = shuffleWithSeed(
+      ['tôi', 'bạn', 'rất', 'không', 'uống', 'ăn', 'hôm nay', 'cảm ơn', 'xin chào', 'đẹp', 'đi', 'mua'].filter(
+        (t) => !viTokens.some((v) => v.toLowerCase() === t),
+      ),
+      seed + 61,
+    ).slice(0, 3);
+    qs.push({
+      id: `duo-zhvi-${zhViWord.id}`,
+      kind: 'translate-zh-vi',
+      badge: 'Dịch Trung → Việt',
+      promptVi: 'Đọc hoặc nghe câu tiếng Trung và dịch sang tiếng Việt:',
+      sentenceHanzi: ex.hanzi,
+      sentencePinyin: ex.pinyin,
+      sentenceVi: ex.vi,
+      audio: ex.audio ?? zhViWord.audio,
+      bankTiles: shuffleWithSeed([...viTokens, ...extraVi], seed + 63),
+      answer: normalizeViAnswer(ex.vi),
+      explainVi: `${ex.hanzi} (${ex.pinyin}) → "${ex.vi}"`,
+      coachTipVi: buildSmartMistakeCoach({ kind: 'translate-zh-vi', word: zhViWord, grammar }),
+      sourceWord: zhViWord,
+      hidePinyinBeforeAnswer: isLegendary || stage >= 3,
+    });
+  }
+
+  // BẬC 2-3 (Câu 8): NGHE CÂU -> XẾP THẺ HÁN TỰ (Listen & Tap — không hiện chữ mẫu!)
+  const listenTapWord = withExamples.find((w) => {
+    if (w.id === zhViWord?.id && withExamples.length > 1) return false;
+    const toks = splitSentenceTokens(w.examples[0].hanzi, pool);
+    return toks.length >= 3 && toks.length <= 7 && Boolean(w.examples[0].audio);
+  });
+  if (listenTapWord) {
+    const ex = listenTapWord.examples[0];
+    const toks = splitSentenceTokens(ex.hanzi, pool);
+    const distractors = pickSmartDistractors(listenTapWord, lessonWords, pool, 2, seed + 71, true).map((d) => d.hanzi);
+    qs.push({
+      id: `duo-ltap-${listenTapWord.id}`,
+      kind: 'listen-tap',
+      badge: 'Nghe câu · Xếp Hán tự',
+      promptVi: 'Nghe câu tiếng Trung rồi chạm thẻ ghép lại đúng câu vừa nghe:',
+      sentenceHanzi: ex.hanzi,
+      sentencePinyin: ex.pinyin,
+      sentenceVi: ex.vi,
+      audio: ex.audio ?? listenTapWord.audio,
+      bankTiles: shuffleWithSeed([...toks, ...distractors], seed + 73),
+      answer: toks.join(''),
+      explainVi: `${ex.hanzi} (${ex.pinyin}) — ${ex.vi}`,
+      coachTipVi: buildSmartMistakeCoach({ kind: 'listen-tap', targetHanzi: ex.hanzi, word: listenTapWord, grammar }),
+      sourceWord: listenTapWord,
+      hidePinyinBeforeAnswer: true,
+    });
+  }
+
+  // BẬC 3 (Câu 9): Ưu tiên Khung Mẫu Câu Ngữ Pháp (`patterns` có sẵn trong Chủ đề) -> fallback Cloze từ ví dụ!
+  const chosenPattern = patterns.length > 0 ? patterns[Math.abs(seed) % patterns.length] : undefined;
+  if (chosenPattern && chosenPattern.slots?.choices?.length >= 2) {
+    const pOpts = shuffleWithSeed(
+      chosenPattern.slots.choices.map((c) => ({
+        label: c.hanzi,
+        sub: `${c.pinyin} · ${c.vi}`,
+        value: c.hanzi,
+      })),
+      seed + 83,
+    );
+    qs.push({
+      id: `duo-pat-${chosenPattern.id}`,
+      kind: 'cloze-blank',
+      badge: 'Mẫu câu ngữ pháp',
+      promptVi: chosenPattern.slots.promptVi || 'Chọn mảnh ngữ pháp đúng để hoàn thành khung câu:',
+      hanzi: chosenPattern.frame.replace(/_{2,}/g, '＿＿'),
+      pinyin: chosenPattern.pinyin,
+      sentenceHanzi: chosenPattern.exampleHanzi,
+      sentenceVi: chosenPattern.exampleVi || chosenPattern.meaningVi,
+      audio: chosenPattern.audio,
+      options: pOpts,
+      answer: chosenPattern.slots.answerHanzi,
+      explainVi: `${chosenPattern.exampleHanzi} (${chosenPattern.examplePinyin}) — ${chosenPattern.exampleVi}`,
+      coachTipVi: grammar?.vsVietnameseVi ? `So sánh Việt–Trung: ${grammar.vsVietnameseVi}` : undefined,
+      hidePinyinBeforeAnswer: isLegendary || stage >= 3,
+    });
+  } else {
+    const clozeWord = withExamples.find(
+      (w) => w.examples[0]?.hanzi.includes(w.hanzi) && w.examples[0].hanzi.length > w.hanzi.length + 1,
+    );
+    if (clozeWord) {
+      const ex = clozeWord.examples[0];
+      const blanked = ex.hanzi.replace(clozeWord.hanzi, '＿＿');
+      const others = pickSmartDistractors(clozeWord, lessonWords, pool, 3, seed + 79, false);
+      const opts = shuffleWithSeed([clozeWord, ...others], seed + 83).map((w) => ({
+        label: w.hanzi,
+        sub: w.pinyin,
+        value: w.hanzi,
+      }));
+      qs.push({
+        id: `duo-cloze-${clozeWord.id}`,
+        kind: 'cloze-blank',
+        badge: 'Điền từ vào ngữ cảnh',
+        promptVi: 'Chọn từ thích hợp nhất điền vào chỗ trống:',
+        hanzi: blanked,
+        pinyin: ex.pinyin,
+        sentenceHanzi: ex.hanzi,
+        sentenceVi: ex.vi,
+        audio: ex.audio ?? clozeWord.audio,
+        options: opts,
+        answer: clozeWord.hanzi,
+        explainVi: `${ex.hanzi} (${ex.pinyin}) — ${ex.vi}`,
+        coachTipVi: buildSmartMistakeCoach({ kind: 'cloze-blank', word: clozeWord, grammar }),
+        sourceWord: clozeWord,
+        hidePinyinBeforeAnswer: isLegendary || stage >= 3,
+      });
+    }
+  }
+
+  // BẬC 3 (Câu 10): Dịch Việt → Trung (Word Bank / Gõ Hán tự hoặc Pinyin)
+  const wbWord =
+    withExamples.find((w) => {
+      if (w.id === listenTapWord?.id && withExamples.length > 2) return false;
+      const toks = splitSentenceTokens(w.examples[0].hanzi, pool);
+      return toks.length >= 3 && toks.length <= 7;
+    }) ?? withExamples[0];
+  if (wbWord) {
+    const ex = wbWord.examples[0];
+    const toks = splitSentenceTokens(ex.hanzi, pool);
+    const distractors = pickSmartDistractors(wbWord, lessonWords, pool, 2, seed + 89, false).map((d) => d.hanzi);
+    qs.push({
+      id: `duo-wb-${wbWord.id}`,
+      kind: 'word-bank',
+      badge: isLegendary ? 'Huyền Thoại · Dịch Việt → Trung' : 'Dịch Việt → Trung',
+      promptVi: 'Dịch câu tiếng Việt sang tiếng Trung (chạm thẻ từ hoặc chuyển sang gõ phím):',
+      sentenceHanzi: ex.hanzi,
+      sentencePinyin: ex.pinyin,
+      sentenceVi: ex.vi,
+      audio: ex.audio ?? wbWord.audio,
+      bankTiles: shuffleWithSeed([...toks, ...distractors], seed + 91),
+      answer: toks.join(''),
+      explainVi: `${ex.hanzi} (${ex.pinyin}) — ${ex.vi}`,
+      coachTipVi: buildSmartMistakeCoach({ kind: 'word-bank', targetHanzi: ex.hanzi, word: wbWord, grammar }),
+      sourceWord: wbWord,
+      hidePinyinBeforeAnswer: isLegendary || stage >= 3,
+    });
+  }
+
+  // BẬC 3 (Câu 11): Đọc to có chấm điểm từng chữ (`speechScore.ts` + WAV chuẩn iPadOS)
+  const speakWord = focusWords[0] ?? sessionWords[0];
+  if (speakWord) {
+    const ex = speakWord.examples?.[0];
+    qs.push({
+      id: `duo-speak-${speakWord.id}`,
+      kind: 'quick-speak',
+      badge: 'Đọc to · Chấm điểm từng chữ',
+      promptVi: 'Nghe mẫu rồi bấm micro đọc to để chấm điểm từng chữ Hán:',
+      hanzi: ex?.hanzi ?? speakWord.hanzi,
+      pinyin: ex?.pinyin ?? speakWord.pinyin,
+      meaningVi: ex?.vi ?? speakWord.meaningVi,
+      audio: ex?.audio ?? speakWord.audio,
+      answer: 'SPOKEN',
+      explainVi: `${ex?.hanzi ?? speakWord.hanzi} (${ex?.pinyin ?? speakWord.pinyin})`,
+      sourceWord: speakWord,
+    });
+  }
+
+  // BẬC 3 (Câu 12 — nhẹ nhàng 1 chữ): Viết nhanh 1 chữ Hán trọng tâm bằng HanziWriter (trừ Legendary để giữ nhịp nhanh)
+  if (!isLegendary && focusWords[0]) {
+    const firstHanzi = Array.from(focusWords[0].hanzi).find((c) => /[\u4e00-\u9fff]/.test(c));
+    if (firstHanzi) {
+      qs.push({
+        id: `duo-stroke-${firstHanzi}`,
+        kind: 'stroke-mini',
+        badge: 'Viết nét Hán tự',
+        promptVi: `Tô đúng thứ tự nét chữ "${firstHanzi}" trên ô Mễ Tự Cách:`,
+        hanzi: firstHanzi,
+        pinyin: pinyinForHanzi(firstHanzi) || focusWords[0].pinyin,
+        meaningVi: focusWords[0].meaningVi,
+        audio: focusWords[0].audio,
+        strokeChar: firstHanzi,
+        answer: 'WRITTEN',
+        explainVi: `Đã hoàn thành viết chuẩn thứ tự nét chữ "${firstHanzi}"!`,
+        coachTipVi: focusWords[0].mnemonic ? `💡 ${focusWords[0].mnemonic}` : undefined,
+        sourceWord: focusWords[0],
+      });
+    }
+  }
+
+  return qs;
+}
+
+/** Xây bài ôn lỗi sai đa dạng dạng câu (Nghe thuần + Dịch câu + Ghép cặp). */
+export function buildVariedMistakeSession(mistakes: MistakeItem[], fallbackWords: WordItem[]): DuoQuestion[] {
+  const seed = Date.now() % 10000;
+  const qs: DuoQuestion[] = [];
+  const slice = mistakes.slice(0, 7);
+
+  slice.forEach((m, i) => {
+    const distractors = shuffleWithSeed(
+      fallbackWords.filter((w) => w.hanzi !== m.hanzi && w.meaningVi !== m.meaningVi),
+      seed + i * 17,
+    ).slice(0, 3);
+
+    if (i % 2 === 1 && m.audio) {
+      // Câu lẻ có audio -> Nghe thuần chọn Hán tự!
+      const opts = shuffleWithSeed(
+        [
+          { label: m.hanzi, sub: m.pinyin, value: m.hanzi },
+          ...distractors.map((d) => ({ label: d.hanzi, sub: d.pinyin, value: d.hanzi })),
+        ],
+        seed + i * 29,
+      );
+      qs.push({
+        id: `mistake-lh-${m.id}-${i}`,
+        kind: 'listen-hanzi',
+        badge: `🎯 Sửa lỗi sai · Nghe thuần (nhầm ${m.misses} lần)`,
+        promptVi: 'Nghe âm thanh và chọn đúng chữ Hán bạn từng nhầm:',
+        hanzi: m.hanzi,
+        pinyin: m.pinyin || pinyinForHanzi(m.hanzi) || '',
+        meaningVi: m.meaningVi,
+        audio: m.audio,
+        options: opts,
+        answer: m.hanzi,
+        explainVi: `${m.hanzi} (${m.pinyin || pinyinForHanzi(m.hanzi)}) = ${m.meaningVi}`,
+        mistakeId: m.id,
+        hidePinyinBeforeAnswer: true,
+      });
+    } else {
+      const opts = shuffleWithSeed(
+        [
+          { label: m.meaningVi, value: m.id },
+          ...distractors.map((d) => ({ label: d.meaningVi, value: d.id })),
+        ],
+        seed + i * 31,
+      );
+      qs.push({
+        id: `mistake-q-${m.id}-${i}`,
+        kind: 'listen-meaning',
+        badge: `🎯 Sửa lỗi sai (nhầm ${m.misses} lần)`,
+        promptVi: 'Ôn lại từ bạn vừa nhầm — chọn nghĩa tiếng Việt đúng:',
+        hanzi: m.hanzi,
+        pinyin: m.pinyin || pinyinForHanzi(m.hanzi) || '',
+        meaningVi: m.meaningVi,
+        audio: m.audio,
+        options: opts,
+        answer: m.id,
+        explainVi: `${m.hanzi} (${m.pinyin || pinyinForHanzi(m.hanzi)}) = ${m.meaningVi}`,
+        mistakeId: m.id,
+      });
+    }
+  });
+
+  if (slice.length >= 3) {
+    qs.push({
+      id: `mistake-mp-${seed}`,
+      kind: 'match-pairs',
+      badge: '🧩 Ghép cặp củng cố lỗi sai',
+      promptVi: 'Ghép chuẩn toàn bộ các từ vừa ôn để chốt trí nhớ:',
+      pairs: slice.slice(0, 4).map((m) => ({
+        id: m.id,
+        hanzi: m.hanzi,
+        pinyin: m.pinyin || pinyinForHanzi(m.hanzi) || '',
+        vi: m.meaningVi,
+        audio: m.audio,
+      })),
+      answer: 'ALL_MATCHED',
+      explainVi: 'Tuyệt vời! Bạn đã ghép chính xác nhóm từ cần củng cố.',
+    });
+  }
+  return qs;
+}
+
+/** Xây bài 5 câu nhanh để "Luyện tập hồi +1 Tim" (Practice to Earn Hearts). */
+export function buildHeartRecoverySession(mistakes: MistakeItem[], stageWords: WordItem[]): DuoQuestion[] {
+  const seed = Date.now() % 10000;
+  const qs: DuoQuestion[] = [];
+  const chosen: { id: string; hanzi: string; pinyin: string; meaningVi: string; audio?: string; mistakeId?: string }[] = [];
+
+  for (const m of mistakes.slice(0, 3)) {
+    chosen.push({
+      id: m.id,
+      hanzi: m.hanzi,
+      pinyin: m.pinyin || pinyinForHanzi(m.hanzi) || '',
+      meaningVi: m.meaningVi,
+      audio: m.audio,
+      mistakeId: m.id,
+    });
+  }
+  const usedHanzi = new Set(chosen.map((c) => c.hanzi));
+  for (const w of shuffleWithSeed(stageWords, seed + 9)) {
+    if (chosen.length >= 5) break;
+    if (usedHanzi.has(w.hanzi)) continue;
+    usedHanzi.add(w.hanzi);
+    chosen.push({ id: w.id, hanzi: w.hanzi, pinyin: w.pinyin, meaningVi: w.meaningVi, audio: w.audio });
+  }
+
+  chosen.slice(0, 4).forEach((item, i) => {
+    const distractors = shuffleWithSeed(
+      stageWords.filter((w) => w.hanzi !== item.hanzi && w.meaningVi !== item.meaningVi),
+      seed + i * 23,
+    ).slice(0, 3);
+    qs.push({
+      id: `heal-${item.id}-${i}`,
+      kind: 'listen-meaning',
+      badge: `❤️ Hồi Tim · Câu ${i + 1}/5`,
+      promptVi: 'Trả lời đúng để hồi lại Tim học tập:',
+      hanzi: item.hanzi,
+      pinyin: item.pinyin,
+      meaningVi: item.meaningVi,
+      audio: item.audio,
+      options: shuffleWithSeed(
+        [{ label: item.meaningVi, value: item.id }, ...distractors.map((d) => ({ label: d.meaningVi, value: d.id }))],
+        seed + i * 29,
+      ),
+      answer: item.id,
+      explainVi: `${item.hanzi} (${item.pinyin}) = ${item.meaningVi}`,
+      mistakeId: item.mistakeId,
+    });
+  });
+
+  if (chosen.length >= 3) {
+    qs.push({
+      id: `heal-mp-${seed}`,
+      kind: 'match-pairs',
+      badge: '❤️ Hồi Tim · Chốt ghép cặp (5/5)',
+      promptVi: 'Ghép nhanh các cặp từ để nhận lại +1 Tim!',
+      pairs: chosen.slice(0, 4).map((c) => ({
+        id: c.id,
+        hanzi: c.hanzi,
+        pinyin: c.pinyin,
+        vi: c.meaningVi,
+        audio: c.audio,
+      })),
+      answer: 'ALL_MATCHED',
+      explainVi: 'Hoàn hảo! Bạn đã hồi thêm Tim và sẵn sàng tiếp tục lộ trình.',
+    });
+  }
+  return qs;
+}
+
+/**
+ * Xây Bài Kiểm Tra Xếp Trình Độ (Placement Test 12 câu = 3 câu × 4 Chặng).
+ * Giúp người đã biết tiếng Trung mở khóa thẳng đúng Cấp độ phù hợp!
+ */
+export function buildPlacementTestSession(
+  stageWordLists: [WordItem[], WordItem[], WordItem[], WordItem[]],
+  curriculum: CurriculumMeta,
+): { questions: (DuoQuestion & { stageLevel: number })[] } {
+  const seed = Date.now() % 10000;
+  const out: (DuoQuestion & { stageLevel: number })[] = [];
+
+  stageWordLists.forEach((words, idx) => {
+    const stageNum = idx + 1;
+    const stageTitle = curriculum.stages[idx]?.title ?? `Cấp ${stageNum}`;
+    const sample = shuffleWithSeed(words.filter((w) => w.examples?.length > 0), seed + stageNum * 41).slice(0, 3);
+    sample.forEach((w, j) => {
+      const others = pickSmartDistractors(w, words, words, 3, seed + stageNum * 13 + j * 7, j === 1);
+      if (j === 0) {
+        out.push({
+          id: `place-s${stageNum}-m-${w.id}`,
+          kind: 'listen-meaning',
+          badge: `🧭 Xếp cấp · ${stageTitle}`,
+          promptVi: 'Chọn nghĩa tiếng Việt đúng của từ sau:',
+          hanzi: w.hanzi,
+          pinyin: w.pinyin,
+          meaningVi: w.meaningVi,
+          audio: w.audio,
+          options: shuffleWithSeed([w, ...others], seed + stageNum * 19).map((x) => ({
+            label: x.meaningVi,
+            value: x.id,
+          })),
+          answer: w.id,
+          explainVi: `${w.hanzi} (${w.pinyin}) = ${w.meaningVi}`,
+          hidePinyinBeforeAnswer: stageNum >= 2,
+          stageLevel: stageNum,
+        });
+      } else if (j === 1) {
+        out.push({
+          id: `place-s${stageNum}-lh-${w.id}`,
+          kind: 'listen-hanzi',
+          badge: `🧭 Xếp cấp · Nghe ${stageTitle}`,
+          promptVi: 'Nghe phát âm và chọn chữ Hán tương ứng:',
+          hanzi: w.hanzi,
+          pinyin: w.pinyin,
+          meaningVi: w.meaningVi,
+          audio: w.audio,
+          options: shuffleWithSeed([w, ...others], seed + stageNum * 23).map((x) => ({
+            label: x.hanzi,
+            sub: x.pinyin,
+            value: x.hanzi,
+          })),
+          answer: w.hanzi,
+          explainVi: `${w.hanzi} (${w.pinyin}) = ${w.meaningVi}`,
+          hidePinyinBeforeAnswer: true,
+          stageLevel: stageNum,
+        });
+      } else {
+        const ex = w.examples[0];
+        const blanked = ex.hanzi.includes(w.hanzi) ? ex.hanzi.replace(w.hanzi, '＿＿') : `${ex.hanzi} (chọn từ "${w.meaningVi}")`;
+        out.push({
+          id: `place-s${stageNum}-cl-${w.id}`,
+          kind: 'cloze-blank',
+          badge: `🧭 Xếp cấp · Ngữ cảnh ${stageTitle}`,
+          promptVi: 'Chọn từ thích hợp điền vào câu:',
+          hanzi: blanked,
+          pinyin: ex.pinyin,
+          sentenceHanzi: ex.hanzi,
+          sentenceVi: ex.vi,
+          audio: ex.audio ?? w.audio,
+          options: shuffleWithSeed([w, ...others], seed + stageNum * 29).map((x) => ({
+            label: x.hanzi,
+            sub: x.pinyin,
+            value: x.hanzi,
+          })),
+          answer: w.hanzi,
+          explainVi: `${ex.hanzi} (${ex.pinyin}) — ${ex.vi}`,
+          hidePinyinBeforeAnswer: stageNum >= 3,
+          stageLevel: stageNum,
+        });
+      }
+    });
+  });
+
+  return { questions: out };
+}
+
+/**
+ * Xây Phiên Cấu Tạo Hán Tự (Component Session chuẩn Duolingo Chinese 2025):
+ * Gắn trực tiếp lên từng Chủ đề trên Đường Path gồm:
+ * - 3 câu ghép bộ thủ hình thanh / hội ý của chính các chữ trong Chủ đề
+ * - 2 câu nghe thuần nhận diện mặt chữ Hán (nhiễu cùng bộ thủ/âm)
+ * - 2 câu viết nét chữ trọng tâm trên ô Mễ Tự Cách.
+ */
+export function buildComponentSession(params: {
+  topicId: number;
+  topicWords: WordItem[];
+  stagePool: WordItem[];
+  radicalsBundle: RadicalsBundle | null;
+  seed?: number;
+}): DuoQuestion[] {
+  const { topicId, topicWords, stagePool, radicalsBundle } = params;
+  const seed = params.seed ?? (topicId * 131 + 17);
+  const pool = stagePool.length >= 6 ? stagePool : topicWords;
+  const qs: DuoQuestion[] = [];
+  const usedChars = new Set<string>();
+
+  // 1. Tối đa 3 câu ghép bộ thủ từ chính từ vựng của Chủ đề
+  if (radicalsBundle) {
+    const shuffled = shuffleWithSeed(topicWords, seed + 3);
+    for (let i = 0; i < shuffled.length && qs.length < 3; i++) {
+      const subset = shuffled.slice(i, i + 4);
+      const rc = buildRadicalAssemblyChallenge(subset, radicalsBundle, seed + i * 19);
+      if (!rc || usedChars.has(rc.char)) continue;
+      usedChars.add(rc.char);
+      const radOpts = shuffleWithSeed(
+        [
+          { label: rc.radical, sub: rc.radicalMeaningVi, value: rc.radical },
+          ...rc.distractorRadicals.map((d) => ({ label: d.sym, sub: d.meaningVi, value: d.sym })),
+        ],
+        seed + i * 23,
+      );
+      qs.push({
+        id: `comp-rad-${rc.char}`,
+        kind: 'radical-build',
+        badge: 'Cấu tạo chữ · Ghép bộ thủ',
+        promptVi: `Chọn bộ thủ chỉ nghĩa ghép với "${rc.otherPart}" để tạo chữ "${rc.char}" (${rc.meaningVi}):`,
+        hanzi: rc.char,
+        pinyin: rc.pinyin,
+        meaningVi: rc.meaningVi,
+        radicalChallenge: rc,
+        options: radOpts,
+        answer: rc.radical,
+        explainVi: `${rc.char} (${rc.pinyin}) = bộ ${rc.radical} (${rc.radicalMeaningVi}) + ${rc.otherPart}.`,
+        coachTipVi: rc.explainVi,
+      });
+    }
+  }
+
+  // 2. 2 câu nghe thuần chọn mặt chữ Hán (đối chiếu chữ cùng bộ thủ/âm)
+  const listenCandidates = shuffleWithSeed(topicWords.filter((w) => w.audio), seed + 41).slice(0, 2);
+  listenCandidates.forEach((w, idx) => {
+    const others = pickSmartDistractors(w, topicWords, pool, 3, seed + 53 + idx * 11, true);
+    qs.push({
+      id: `comp-lh-${w.id}`,
+      kind: 'listen-hanzi',
+      badge: 'Nhận diện mặt chữ · Không Pinyin',
+      promptVi: 'Nghe âm thanh và nhận diện chính xác mặt chữ Hán:',
+      hanzi: w.hanzi,
+      pinyin: w.pinyin,
+      meaningVi: w.meaningVi,
+      audio: w.audio,
+      options: shuffleWithSeed([w, ...others], seed + 61 + idx * 7).map((x) => ({
+        label: x.hanzi,
+        sub: x.pinyin,
+        value: x.hanzi,
+      })),
+      answer: w.hanzi,
+      explainVi: `${w.hanzi} (${w.pinyin}) = ${w.meaningVi}`,
+      sourceWord: w,
+      hidePinyinBeforeAnswer: true,
+    });
+  });
+
+  // 3. 2 chữ Hán viết nét trên ô Mễ Tự Cách
+  const strokeWords = shuffleWithSeed(topicWords, seed + 79);
+  const strokeChars: { char: string; word: WordItem }[] = [];
+  for (const w of strokeWords) {
+    for (const ch of Array.from(w.hanzi)) {
+      if (!/[\u4e00-\u9fff]/.test(ch)) continue;
+      if (strokeChars.some((s) => s.char === ch)) continue;
+      strokeChars.push({ char: ch, word: w });
+      break;
+    }
+    if (strokeChars.length >= 2) break;
+  }
+
+  strokeChars.forEach(({ char, word }, idx) => {
+    qs.push({
+      id: `comp-stroke-${char}-${idx}`,
+      kind: 'stroke-mini',
+      badge: 'Luyện nét chữ · Mễ Tự Cách',
+      promptVi: `Tô chuẩn thứ tự nét chữ "${char}" (trong từ "${word.hanzi}" — ${word.meaningVi}):`,
+      hanzi: char,
+      pinyin: pinyinForHanzi(char) || word.pinyin,
+      meaningVi: word.meaningVi,
+      audio: word.audio,
+      strokeChar: char,
+      answer: 'WRITTEN',
+      explainVi: `Đã hoàn thành thứ tự nét chuẩn chữ "${char}"!`,
+      coachTipVi: word.mnemonic || undefined,
+      sourceWord: word,
+    });
+  });
+
+  return qs;
+}

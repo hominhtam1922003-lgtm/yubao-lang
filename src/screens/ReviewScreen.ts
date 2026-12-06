@@ -1,0 +1,276 @@
+import confetti from 'canvas-confetti';
+import { State } from 'ts-fsrs';
+import { renderAppShell } from '../components/AppShell';
+import { audioService } from '../services/audioPlayer';
+import type { SrsCardRecord } from '../services/db';
+import { speakLangText, stopLangSpeech } from '../services/langSpeech';
+import {
+  ensureProgress,
+  ensureSettings,
+  filterDueCards,
+  getAllCards,
+  previewIntervals,
+  recordStudyActivity,
+  reviewCard,
+} from '../services/srsEngine';
+import type { ReviewRating } from '../types/curriculum';
+import { formatHanziForDisplay } from '../utils/hanziScript';
+import { escapeHtml } from '../utils/html';
+
+function cardLang(c: SrsCardRecord): 'zh' | 'en' | 'ja' {
+  if (c.tags.some((t) => t.startsWith('en-'))) return 'en';
+  if (c.tags.some((t) => t.startsWith('ja-'))) return 'ja';
+  return 'zh';
+}
+
+export async function renderReviewScreen(root: HTMLElement): Promise<() => void> {
+  const [progress, settings, allCards] = await Promise.all([
+    ensureProgress(),
+    ensureSettings(),
+    getAllCards(),
+  ]);
+  const body = renderAppShell({ root, progress, settings });
+
+  let langFilter: 'all' | 'zh' | 'en' | 'ja' = 'all';
+  let filter: 'due' | 'weak' | 'all' = 'due';
+  let queue: SrsCardRecord[] = [];
+  let idx = 0;
+  let flipped = false;
+  let reviewed = 0;
+  let ratingBusy = false;
+
+  const getLangFiltered = () =>
+    langFilter === 'all' ? allCards : allCards.filter((c) => cardLang(c) === langFilter);
+
+  const rebuildQueue = () => {
+    queue = filterDueCards(getLangFiltered(), filter);
+    idx = 0;
+    flipped = false;
+  };
+  rebuildQueue();
+
+  const playCard = (rate = 0.96) => {
+    const cur = queue[idx];
+    if (!cur) return;
+    const cl = cardLang(cur);
+    if (cur.audio) {
+      audioService.play(cur.audio, rate);
+    } else if (cl === 'en' || cl === 'ja') {
+      speakLangText(cl, cur.hanzi, rate);
+    }
+  };
+
+  const rateCurrent = async (rating: ReviewRating) => {
+    const cur = queue[idx];
+    if (!cur || !flipped || ratingBusy) return;
+    ratingBusy = true;
+    await reviewCard(cur, rating);
+    reviewed += 1;
+    audioService.playSfx(rating === 'Again' ? 'err' : 'ok');
+    if (idx + 1 >= queue.length) {
+      confetti({ particleCount: 60, spread: 70, origin: { y: 0.65 } });
+      await recordStudyActivity({ xpEarned: reviewed * 6 });
+    }
+    idx += 1;
+    flipped = false;
+    ratingBusy = false;
+    render();
+  };
+
+  const render = () => {
+    const langScoped = getLangFiltered();
+    const dueCount = filterDueCards(langScoped, 'due').length;
+    const weakCount = filterDueCards(langScoped, 'weak').length;
+    const zhCount = allCards.filter((c) => cardLang(c) === 'zh').length;
+    const enCount = allCards.filter((c) => cardLang(c) === 'en').length;
+    const jaCount = allCards.filter((c) => cardLang(c) === 'ja').length;
+    const masteredCount = langScoped.filter((c) => c.card.state === State.Review && c.card.stability >= 7).length;
+    const learningCount = langScoped.filter((c) => c.card.state === State.Learning || c.card.state === State.Relearning).length;
+    const newCount = Math.max(0, langScoped.length - masteredCount - learningCount);
+    const cur = queue[idx];
+
+    const headerHtml = `
+      <div style="margin-bottom:16px;">
+        <h1 style="margin:0 0 4px;font-size:23px;font-weight:800;color:var(--ac-ink);">Ôn tập Thông minh FSRS</h1>
+        <div style="font-size:14px;color:var(--ac-muted);">Thuật toán lặp ngắt quãng FSRS tự động gom thẻ từ cả 3 ngôn ngữ Trung · Anh · Nhật. Phím tắt: <strong>Space</strong> lật · <strong>1–4</strong> chấm · <strong>R</strong> nghe lại.</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;">
+        <div class="clay-card" style="padding:12px 14px;">
+          <div style="font-size:11px;font-weight:800;color:var(--ac-muted);text-transform:uppercase;">Thẻ mới</div>
+          <div style="font-size:20px;font-weight:800;color:var(--ac-ink);">${newCount}</div>
+        </div>
+        <div class="clay-card" style="padding:12px 14px;">
+          <div style="font-size:11px;font-weight:800;color:var(--ac-gold-deep);text-transform:uppercase;">Đang củng cố</div>
+          <div style="font-size:20px;font-weight:800;color:var(--ac-ink);">${learningCount}</div>
+        </div>
+        <div class="clay-card" style="padding:12px 14px;">
+          <div style="font-size:11px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;">Thành thạo (≥7 ngày)</div>
+          <div style="font-size:20px;font-weight:800;color:var(--ac-ink);">${masteredCount}</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+        ${(
+          [
+            ['all', `Tất cả (${allCards.length})`],
+            ['zh', `中 Hoa (${zhCount})`],
+            ['en', `EN Anh (${enCount})`],
+            ['ja', `日 Nhật (${jaCount})`],
+          ] as const
+        )
+          .map(
+            ([id, lbl]) => `
+          <button type="button" class="btn btn-sm ${langFilter === id ? 'btn-comm' : 'btn-soft'}" data-rv-lang="${id}">${lbl}</button>
+        `,
+          )
+          .join('')}
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
+        <button type="button" class="btn btn-sm ${filter === 'due' ? 'btn-listen' : 'btn-soft'}" data-rv-f="due">Đến hạn (${dueCount})</button>
+        <button type="button" class="btn btn-sm ${filter === 'weak' ? 'btn-listen' : 'btn-soft'}" data-rv-f="weak">Thẻ yếu (${weakCount})</button>
+        <button type="button" class="btn btn-sm ${filter === 'all' ? 'btn-listen' : 'btn-soft'}" data-rv-f="all">Tất cả (${langScoped.length})</button>
+      </div>
+    `;
+
+    const bindFilters = () => {
+      body.querySelectorAll<HTMLElement>('[data-rv-lang]').forEach((b) => {
+        b.addEventListener('click', () => {
+          langFilter = b.dataset.rvLang as typeof langFilter;
+          rebuildQueue();
+          render();
+        });
+      });
+      body.querySelectorAll<HTMLElement>('[data-rv-f]').forEach((b) => {
+        b.addEventListener('click', () => {
+          filter = b.dataset.rvF as typeof filter;
+          rebuildQueue();
+          render();
+        });
+      });
+    };
+
+    if (!cur) {
+      body.innerHTML = `
+        ${headerHtml}
+        <section class="clay-card" style="padding:36px 26px;text-align:center;">
+          <h2 style="margin:0 0 8px;font-size:22px;color:var(--ac-ink);">
+            ${reviewed > 0 ? `Xuất sắc! Đã ôn xong ${reviewed} thẻ FSRS` : langScoped.length === 0 ? 'Chưa có thẻ nào trong mục này' : 'Bạn đã hoàn thành toàn bộ thẻ đến hạn!'}
+          </h2>
+          <p style="margin:0 0 20px;font-size:14.5px;color:var(--ac-muted);">
+            ${langScoped.length === 0 ? 'Hoàn thành Bài 1 ở bất kỳ ngôn ngữ nào để tự động nạp thẻ vào kho FSRS.' : 'Chuyển sang tab "Tất cả" để ôn sớm hoặc tiếp tục Lộ trình học.'}
+          </p>
+          <a href="${settings.activeLang === 'zh' ? '#/path' : `#/${settings.activeLang}/path`}" class="btn btn-comm">Về Lộ trình học →</a>
+        </section>
+      `;
+      bindFilters();
+      return;
+    }
+
+    const intervals = previewIntervals(cur);
+    const cl = cardLang(cur);
+    const displayFront = cl === 'zh' ? formatHanziForDisplay(cur.hanzi) : cur.hanzi;
+    const langTag = cl === 'zh' ? '中 Hoa Ngữ' : cl === 'en' ? 'EN Anh Ngữ' : '日 Nhật Ngữ';
+
+    body.innerHTML = `
+      ${headerHtml}
+      <section class="clay-card" style="padding:32px 24px;text-align:center;min-height:310px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;">
+        <div style="width:100%;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:var(--ac-muted);margin-bottom:6px;">
+          <span>Thẻ ${idx + 1}/${queue.length}</span>
+          <span class="yw-room-pill" style="padding:2px 9px;font-size:11px;">${langTag}</span>
+          <span>Đã ôn: ${reviewed}</span>
+        </div>
+
+        <div class="${cl === 'zh' ? 'hanzi' : ''}" style="font-size:44px;font-weight:800;color:var(--ac-ink);">${escapeHtml(displayFront)}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+          <button type="button" class="btn btn-sm btn-listen" data-rv-play="0.96">Nghe phát âm (R)</button>
+          <button type="button" class="btn btn-sm btn-soft" data-rv-play="0.72">Chậm 0.72×</button>
+        </div>
+
+        ${
+          flipped
+            ? `<div style="margin-top:8px;padding:16px 20px;border-radius:16px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);width:100%;max-width:480px;">
+                 <div class="pinyin" style="font-size:17px;color:var(--ac-brand-text);margin-bottom:4px;">${escapeHtml(cur.pinyin)}</div>
+                 <div style="font-size:20px;font-weight:800;color:var(--ac-ink);">${escapeHtml(cur.meaningVi)}</div>
+                 ${cur.example ? `<div style="font-size:13.5px;color:var(--ac-muted);margin-top:8px;">${escapeHtml(cur.example.hanzi)} — ${escapeHtml(cur.example.vi)}</div>` : ''}
+               </div>
+               <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%;max-width:540px;margin-top:12px;">
+                 ${(
+                   [
+                     ['Again', '1 · Quên', 'btn-soft'],
+                     ['Hard', '2 · Khó', 'btn-soft'],
+                     ['Good', '3 · Nhớ tốt', 'btn-comm'],
+                     ['Easy', '4 · Rất dễ', 'btn-listen'],
+                   ] as [ReviewRating, string, string][]
+                 )
+                   .map(
+                     ([r, lbl, cls]) => `
+                   <button type="button" class="btn btn-sm ${cls}" data-rv-rate="${r}" style="flex-direction:column;gap:2px;padding:10px 6px;">
+                     <span>${lbl}</span>
+                     <span style="font-size:11px;opacity:0.85;">${intervals[r]}</span>
+                   </button>
+                 `,
+                   )
+                   .join('')}
+               </div>`
+            : `<button type="button" class="btn btn-comm" data-rv-flip style="min-width:220px;margin-top:12px;">Lật xem đáp án (Space)</button>`
+        }
+      </section>
+    `;
+
+    bindFilters();
+    body.querySelectorAll<HTMLElement>('[data-rv-play]').forEach((b) => {
+      b.addEventListener('click', () => playCard(Number(b.dataset.rvPlay) || 0.96));
+    });
+    body.querySelector('[data-rv-flip]')?.addEventListener('click', () => {
+      flipped = true;
+      playCard(0.96);
+      render();
+    });
+    body.querySelectorAll<HTMLElement>('[data-rv-rate]').forEach((b) => {
+      b.addEventListener('click', () => void rateCurrent(b.dataset.rvRate as ReviewRating));
+    });
+  };
+
+  const onKey = (e: KeyboardEvent) => {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (!queue[idx]) return;
+    if (e.key === 'r' || e.key === 'R') {
+      e.preventDefault();
+      playCard(0.96);
+      return;
+    }
+    if (!flipped && (e.key === ' ' || e.key === 'Enter')) {
+      e.preventDefault();
+      flipped = true;
+      playCard(0.96);
+      render();
+      return;
+    }
+    if (flipped) {
+      if (e.key === '1') {
+        e.preventDefault();
+        void rateCurrent('Again');
+      } else if (e.key === '2') {
+        e.preventDefault();
+        void rateCurrent('Hard');
+      } else if (e.key === '3') {
+        e.preventDefault();
+        void rateCurrent('Good');
+      } else if (e.key === '4') {
+        e.preventDefault();
+        void rateCurrent('Easy');
+      }
+    }
+  };
+  window.addEventListener('keydown', onKey);
+
+  render();
+  return () => {
+    window.removeEventListener('keydown', onKey);
+    audioService.stop();
+    stopLangSpeech();
+  };
+}

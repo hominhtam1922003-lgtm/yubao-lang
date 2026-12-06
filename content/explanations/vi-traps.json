@@ -1,0 +1,320 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-06",
+  "traps": [
+    {
+      "id": "en-despite-of",
+      "lang": "en",
+      "userPattern": "\\bdespite\\s+of\\b",
+      "headlineVi": "Bẫy Việt→Anh: Không dùng \"of\" sau \"Despite\"",
+      "bulletsVi": [
+        "Trong tiếng Anh chỉ có \"Despite + N/V-ing\" hoặc \"In spite of + N/V-ing\", tuyệt đối KHÔNG gộp thành \"despite of\".",
+        "Mẹo nhớ nhanh: Despite đứng một mình (1 chữ) = In spite of (3 chữ)."
+      ]
+    },
+    {
+      "id": "en-look-forward-to-v",
+      "lang": "en",
+      "userPattern": "\\blook(ing)?\\s+forward\\s+to\\s+(see|hear|meet|work|visit|go|talk|get|learn)\\b",
+      "headlineVi": "Bẫy Việt→Anh: Sau \"look forward to\" phải là V-ing",
+      "bulletsVi": [
+        "\"to\" trong \"look forward to\" là giới từ (không phải to-infinitive), nên động từ theo sau BẮT BUỘC thêm -ing.",
+        "Ví dụ chuẩn: \"I look forward to seeing/hearing from you\"."
+      ]
+    },
+    {
+      "id": "en-discuss-about",
+      "lang": "en",
+      "userPattern": "\\bdiscuss(ed|ing|es)?\\s+about\\b",
+      "headlineVi": "Bẫy Việt→Anh: \"Discuss\" không đi với \"about\"",
+      "bulletsVi": [
+        "Người Việt dịch từng chữ \"thảo luận về\" thành \"discuss about\", nhưng \"discuss\" đã bao hàm nghĩa \"về\".",
+        "Nói chuẩn: \"discuss the plan\" (hoặc \"talk about the plan\")."
+      ]
+    },
+    {
+      "id": "en-marry-with",
+      "lang": "en",
+      "userPattern": "\\bmarry\\s+with\\b|\\bmarried\\s+with\\b",
+      "headlineVi": "Bẫy Việt→Anh: \"Marry\" không dùng \"with\"",
+      "bulletsVi": [
+        "Chủ động: \"marry someone\" (không có giới từ). Bị động/trạng thái: \"be married to someone\".",
+        "Tránh dịch thẳng \"kết hôn với\" thành \"marry with\"."
+      ]
+    },
+    {
+      "id": "en-depend-of",
+      "lang": "en",
+      "userPattern": "\\bdepend(s|ed|ing)?\\s+(of|into|to)\\b",
+      "headlineVi": "Bẫy giới từ: \"Depend\" luôn đi với \"on / upon\"",
+      "bulletsVi": [
+        "Cấu trúc chuẩn: \"depend on + N/V-ing\" (phụ thuộc vào).",
+        "Ví dụ: \"It depends on the weather.\""
+      ]
+    },
+    {
+      "id": "en-double-comparative",
+      "lang": "en",
+      "userPattern": "\\bmore\\s+(better|bigger|faster|cheaper|easier|happier|larger|taller|shorter|worse)\\b",
+      "headlineVi": "Bẫy so sánh kép: Không dùng \"more\" trước tính từ đã có đuôi -er",
+      "bulletsVi": [
+        "Tính từ ngắn đã biến đổi (better, bigger, faster, easier...) KHÔNG được thêm \"more\" phía trước.",
+        "Muốn nhấn mạnh mức độ hơn nhiều hãy dùng \"much\": \"much better\", \"much faster\"."
+      ]
+    },
+    {
+      "id": "en-next-missing-to",
+      "lang": "en",
+      "userPattern": "\\bnext\\s+(the|a|an|my|your|his|her)\\b",
+      "expectedPattern": "\\bnext\\s+to\\b",
+      "headlineVi": "Bẫy giới từ: \"Bên cạnh\" là \"next to\"",
+      "bulletsVi": [
+        "Khi chỉ vị trí bên cạnh vật/người nào đó phải đủ 2 chữ \"next to\" (vd: next to the station).",
+        "Chữ \"next\" đứng một mình chỉ dùng cho thời gian (next week, next Monday)."
+      ]
+    },
+    {
+      "id": "en-say-me",
+      "lang": "en",
+      "userPattern": "\\b(say|said)\\s+(me|him|her|us|them|you)\\b",
+      "headlineVi": "Phân biệt \"Say\" và \"Tell\"",
+      "bulletsVi": [
+        "\"Tell + người + điều gì\" (tell me), còn \"Say + điều gì (+ to người)\" (say hello to me).",
+        "Không bao giờ nói \"say me\" — đổi thành \"tell me\" hoặc \"say to me\"."
+      ]
+    },
+    {
+      "id": "en-missing-tobe",
+      "lang": "en",
+      "userPattern": "^(?!.*\\b(am|is|are|was|were|'m|'s|'re)\\b).*$",
+      "expectedPattern": "\\b(am|is|are|was|were)\\b",
+      "headlineVi": "Bẫy kinh điển Việt→Anh: Thiếu động từ to-be (am / is / are)",
+      "bulletsVi": [
+        "Tiếng Việt nói thẳng \"Tôi rất bận / Trời lạnh\", nhưng tiếng Anh BẮT BUỘC có to-be nối chủ ngữ với tính từ/danh từ.",
+        "Nhớ cặp: I am · He/She/It is · You/We/They are."
+      ]
+    },
+    {
+      "id": "en-suggest-to",
+      "lang": "en",
+      "userPattern": "\\bsuggest(ed|s)?\\s+(me|him|her|us|them|you)\\s+to\\b|\\bsuggest(ed|s)?\\s+to\\s+[a-z]+\\b",
+      "headlineVi": "Bẫy cấu trúc: \"Suggest\" không dùng \"suggest someone to V\"",
+      "bulletsVi": [
+        "Cấu trúc chuẩn: \"suggest + V-ing\" hoặc \"suggest (that) + S + V(nguyên mẫu)\".",
+        "Ví dụ: \"I suggest going early\" / \"I suggest that we go early\"."
+      ]
+    },
+    {
+      "id": "en-explain-me",
+      "lang": "en",
+      "userPattern": "\\bexplain(ed|s)?\\s+(me|him|her|us|them)\\b",
+      "headlineVi": "Bẫy giới từ: \"Explain something to someone\"",
+      "bulletsVi": [
+        "Không nói \"explain me\" — phải thêm \"to\" trước người nghe: \"explain it to me\".",
+        "Tương tự với động từ \"listen to\", \"introduce to\"."
+      ]
+    },
+    {
+      "id": "en-although-but",
+      "lang": "en",
+      "userPattern": "\\b(although|though|even\\s+though)\\b.*\\bbut\\b",
+      "headlineVi": "Bẫy dịch từng chữ Việt→Anh: Không dùng cả \"Although\" lẫn \"But\"",
+      "bulletsVi": [
+        "Tiếng Việt nói \"Mặc dù... nhưng...\", nhưng tiếng Anh CHỈ được chọn 1 trong 2 từ nối trong cùng một câu.",
+        "Viết chuẩn: \"Although it rained, we went out.\" hoặc \"It rained, but we went out.\""
+      ]
+    },
+    {
+      "id": "ja-wo-suki",
+      "lang": "ja",
+      "userPattern": "を(好き|すき|嫌い|きらい|上手|じょうず|下手|へた|わかります|分かります)",
+      "headlineVi": "Bẫy trợ từ tiếng Nhật: Trước 好き/嫌い/分かる dùng が, không dùng を",
+      "bulletsVi": [
+        "Trong tiếng Nhật, 好き (thích), 嫌い (ghét), 上手 (giỏi), 分かる (hiểu) đi với trợ từ が để đánh dấu đối tượng cảm xúc/năng lực.",
+        "Mẫu chuẩn: A は B が好きです (không nói B を好きです)."
+      ]
+    },
+    {
+      "id": "ja-kirei-na",
+      "lang": "ja",
+      "userPattern": "(きれい|綺麗|有名|ゆうめい|静か|しずか|元気|げんき)(?!な|です|だ|じゃ|では|に)[\\u4e00-\\u9fff\\u3040-\\u30ff]",
+      "expectedPattern": "(きれい|綺麗|有名|静か|元気)な",
+      "headlineVi": "Bẫy kinh điển: きれい / 有名 là Tính từ đuôi な (không phải い)",
+      "bulletsVi": [
+        "Dù きれい kết thúc bằng chữ い, nó là Tính từ đuôi な nên khi bổ nghĩa cho danh từ PHẢI chèn な ở giữa (きれいな花).",
+        "Tương tự: 有名な (nổi tiếng), 静かな (yên tĩnh), 元気な (khỏe mạnh)."
+      ]
+    },
+    {
+      "id": "ja-ni-vs-de",
+      "lang": "ja",
+      "userPattern": "に",
+      "expectedPattern": "で(?!す|は)",
+      "headlineVi": "Phân biệt trợ từ địa điểm / phương tiện: で và に",
+      "bulletsVi": [
+        "Dùng で cho nơi DIỄN RA hành động (図書館で勉強します) và PHƯƠNG TIỆN di chuyển (電車で行きます).",
+        "Dùng に cho đích đến (日本に行きます), thời điểm cố định (7時に) và nơi TỒN TẠI (います/あります)."
+      ]
+    },
+    {
+      "id": "ja-missing-ka",
+      "lang": "ja",
+      "userPattern": "^[^か？?]+$",
+      "expectedPattern": "ですか",
+      "headlineVi": "Câu hỏi lịch sự tiếng Nhật cần trợ từ か ở cuối câu",
+      "bulletsVi": [
+        "Chỉ cần thêm か ngay sau です hoặc ます để biến câu khẳng định thành câu hỏi (〜ですか / 〜ますか).",
+        "Trong văn viết chuẩn Nhật dùng dấu chấm tròn 。 sau か (hoặc giữ ngữ điệu lên nhẹ khi nói)."
+      ]
+    },
+    {
+      "id": "ja-aru-vs-iru",
+      "lang": "ja",
+      "userPattern": "(人|犬|猫|先生|友達|子供|学生).*(あります|ある)|(本|机|車|店|駅|時間).*(います|いる)",
+      "headlineVi": "Phân biệt động từ tồn tại: います (người/động vật) và あります (đồ vật/cây cối)",
+      "bulletsVi": [
+        "います dùng cho sinh vật biết tự di chuyển (người, chó, mèo, bạn bè).",
+        "あります dùng cho vật vô tri, địa điểm, cây cối và sự kiện (bàn, sách, nhà ga, cuộc họp)."
+      ]
+    },
+    {
+      "id": "ja-wa-vs-wo",
+      "lang": "ja",
+      "userPattern": "は(食べ|飲み|見|読み|買い|書き)",
+      "expectedPattern": "を",
+      "headlineVi": "Tân ngữ trực tiếp của ngoại động từ cần trợ từ を",
+      "bulletsVi": [
+        "Khi nói \"ăn cơm / uống trà / đọc sách\", danh từ chịu tác động trực tiếp phải đi với を (ご飯を食べます).",
+        "Trợ từ は dùng để nêu chủ đề chung của cả câu."
+      ]
+    },
+    {
+      "id": "ja-no-order",
+      "lang": "ja",
+      "userPattern": "の",
+      "expectedPattern": "の",
+      "headlineVi": "Trật tự bổ ngữ của trợ từ の ngược với tiếng Việt",
+      "bulletsVi": [
+        "Tiếng Việt đặt danh từ chính TRƯỚC (sách của tôi), còn tiếng Nhật đặt danh từ chính SAU の (私の本 = của-tôi の sách).",
+        "Mẹo đọc nhanh: luôn dịch ngược từ sau chữ の ra trước."
+      ]
+    },
+    {
+      "id": "ja-missing-polite",
+      "lang": "ja",
+      "userPattern": "^(?!.*(です|ます|ました|ません|ください)).{4,}$",
+      "expectedPattern": "(です|ます|ください)",
+      "headlineVi": "Chú ý thể lịch sự です / ます trong giao tiếp chuẩn",
+      "bulletsVi": [
+        "Với người mới quen, đồng nghiệp hoặc khách hàng, câu Nhật luôn kết thúc bằng です (sau danh/tính từ) hoặc ます (sau động từ).",
+        "Thêm ください sau thể て để nhờ vả lịch sự (教えてください)."
+      ]
+    },
+    {
+      "id": "zh-double-question-ma",
+      "lang": "zh",
+      "userPattern": "(什么|哪|谁|几|多少|怎么|为什么).*吗",
+      "headlineVi": "Bẫy kinh điển tiếng Trung: Câu đã có từ để hỏi thì KHÔNG thêm 吗",
+      "bulletsVi": [
+        "Khi câu đã có từ để hỏi (什么 cái gì, 哪儿 ở đâu, 谁 ai, 怎么 thế nào, 多少 bao nhiêu), TUYỆT ĐỐI không gắn thêm 吗 ở cuối câu.",
+        "吗 chỉ dùng cho câu hỏi Có/Không (vd: 你好吗？ / 你喝茶吗？)."
+      ]
+    },
+    {
+      "id": "zh-bu-you",
+      "lang": "zh",
+      "userPattern": "不有",
+      "headlineVi": "Phủ định của 有 (có) luôn là 没有, KHÔNG BAO GIỜ nói 不有",
+      "bulletsVi": [
+        "Động từ 有 là trường hợp duy nhất trong tiếng Trung luôn phủ định bằng 没 (没有 = không có).",
+        "Dùng 不 cho thói quen/hiện tại/tương lai (不去, 不是), dùng 没 cho quá khứ chưa làm (没去, 没吃)."
+      ]
+    },
+    {
+      "id": "zh-missing-hen",
+      "lang": "zh",
+      "userPattern": "^[我你他她它这那][忙累大好冷热高兴漂亮贵便宜]$",
+      "expectedPattern": "很",
+      "headlineVi": "Bẫy Việt→Trung: Trước tính từ làm vị ngữ thường phải có 很 (hěn)",
+      "bulletsVi": [
+        "Tiếng Trung hiếm khi nói trần \"我忙\" (nghe như câu so sánh lửng); cần chèn 很 làm đệm nhịp: \"我很忙\" (Tôi bận).",
+        "Trong câu này 很 chỉ giữ nhịp tự nhiên, không nhất thiết mang nghĩa nhấn mạnh \"rất\"."
+      ]
+    },
+    {
+      "id": "zh-place-after-verb",
+      "lang": "zh",
+      "userPattern": "(吃|喝|看|学|工作|买|读|写|住).*在",
+      "expectedPattern": "在.*(吃|喝|看|学|工作|买|读|写)",
+      "headlineVi": "Trật tự câu ngược Việt→Trung: Địa điểm (在...) đặt TRƯỚC động từ",
+      "bulletsVi": [
+        "Tiếng Việt nói \"ăn cơm ở nhà\", còn tiếng Trung đặt nơi chốn TRƯỚC hành động: \"在家吃饭\" (ở nhà ăn cơm).",
+        "Công thức vàng: Chủ ngữ → Thời gian → Địa điểm (在...) → Hành động."
+      ]
+    },
+    {
+      "id": "zh-bi-with-hen",
+      "lang": "zh",
+      "userPattern": "比.*(很|非常|真)",
+      "headlineVi": "Bẫy câu so sánh 比: Không dùng 很 / 非常 sau cấu trúc A 比 B",
+      "bulletsVi": [
+        "Trong câu so sánh \"A 比 B + Tính từ\", KHÔNG được đặt 很 hoặc 非常 trước tính từ.",
+        "Muốn nói \"hơn nhiều / hơn một chút\" hãy đặt SAU tính từ: \"比他高得多\" / \"比他贵一点儿\"."
+      ]
+    },
+    {
+      "id": "zh-missing-measure",
+      "lang": "zh",
+      "userPattern": "[一二两三四五六七八九十][人书杯水茶咖啡苹果猫狗]",
+      "expectedPattern": "[个本杯只张位]",
+      "headlineVi": "Bẫy tiếng Trung: Giữa Số từ và Danh từ BẮT BUỘC có Lượng từ",
+      "bulletsVi": [
+        "Tiếng Trung không nói \"一人 / 一茶\" mà phải chèn lượng từ: 一个人 (1 người), 一杯茶 (1 ly trà), 一本书 (1 quyển sách).",
+        "Ghi nhớ thêm: số 2 trước lượng từ đọc là 两 (liǎng), không dùng 二 (vd: 两个人)."
+      ]
+    },
+    {
+      "id": "zh-er-measure",
+      "lang": "zh",
+      "userPattern": "二[个本杯只张位块岁]",
+      "expectedPattern": "两",
+      "headlineVi": "Phân biệt 二 (èr) và 两 (liǎng)",
+      "bulletsVi": [
+        "Khi đếm số lượng đứng TRƯỚC lượng từ phải dùng 两 (两个人, 两杯咖啡, 两块钱), không dùng 二.",
+        "二 dùng để đếm số thứ tự, ngày tháng, số điện thoại (第二, 二月, 十二)."
+      ]
+    },
+    {
+      "id": "zh-missing-de",
+      "lang": "zh",
+      "userPattern": "^(?!.*的).+$",
+      "expectedPattern": "的",
+      "headlineVi": "Thiếu trợ từ định ngữ/sở hữu 的 (de)",
+      "bulletsVi": [
+        "Tiếng Trung đặt phần sở hữu hoặc bổ nghĩa TRƯỚC danh từ và nối bằng 的 (我的书 = sách của tôi, 新买的衣服 = áo mới mua).",
+        "Mẹo: luôn dịch ngược từ sau chữ 的 ra trước."
+      ]
+    },
+    {
+      "id": "zh-missing-ma",
+      "lang": "zh",
+      "userPattern": "^(?!.*吗).+$",
+      "expectedPattern": "吗",
+      "headlineVi": "Câu hỏi Có/Không tiếng Trung cần trợ từ 吗 (ma) ở cuối câu",
+      "bulletsVi": [
+        "Giữ nguyên trật tự câu khẳng định và thêm 吗 ở cuối là thành câu hỏi (vd: 你喜欢喝茶吗？).",
+        "Nhớ: nếu câu đã có từ hỏi như 什么/哪儿/几 thì không thêm 吗."
+      ]
+    },
+    {
+      "id": "zh-missing-le",
+      "lang": "zh",
+      "userPattern": "^(?!.*了).+$",
+      "expectedPattern": "了",
+      "headlineVi": "Thiếu trợ từ 了 (le) chỉ hành động đã hoàn thành / trạng thái thay đổi",
+      "bulletsVi": [
+        "了 đặt ngay sau động từ nhấn mạnh hành động đã xong (我买了一杯茶); đặt cuối câu nhấn mạnh tình huống mới thay đổi (下雨了 = trời mưa rồi)."
+      ]
+    }
+  ]
+}

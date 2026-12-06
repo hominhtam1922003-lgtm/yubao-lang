@@ -1,0 +1,428 @@
+import type { ActiveLanguage, ProgressRecord, SettingsRecord } from '../services/db';
+import { getAuthState } from '../services/authService';
+import {
+  buildSevenDayStreakCalendar,
+  getDailyAcademyQuests,
+  loadLangProgress,
+  markDailyQuestClaimed,
+} from '../services/langProgressStore';
+import {
+  getEnglishAccent,
+  getJapaneseFuriganaEnabled,
+  setEnglishAccent,
+  setJapaneseFuriganaEnabled,
+} from '../services/langSpeech';
+import {
+  activateXpBoost,
+  getDuoCompletedNodeKeys,
+  getMasteredHanziList,
+  getMistakeCount,
+  getXpBoostRemainingSec,
+} from '../services/mistakeBank';
+import {
+  buyStreakFreezeWithGems,
+  earnGems,
+  getGems,
+  getTodayXp,
+  MAX_STREAK_FREEZES,
+  saveSettings,
+  STREAK_FREEZE_GEM_PRICE,
+} from '../services/srsEngine';
+import { getHanziScriptMode, setHanziScriptMode } from '../utils/hanziScript';
+import { escapeHtml } from '../utils/html';
+import { getYubaoScore } from '../services/yubaoScore';
+import { openAuthModal } from './AuthModal';
+import { renderSchoolSwitcherHtml } from './SchoolSwitcher';
+
+export type NavTab = 'path' | 'lab' | 'stories' | 'radio' | 'review' | 'leaderboard' | 'profile';
+
+const NAV_ICONS = {
+  path: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg>',
+  hanzi: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M12 4v3"/><path d="M7 11c0 4.5 2.5 8 9 9"/><path d="M17 11c-1 4-4 7.5-10 9"/></svg>',
+  sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
+  stories: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+  radio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>',
+  review: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+  ai: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M9 10h.01M15 10h.01M9.5 14a3.5 3.5 0 0 0 5 0"/></svg>',
+  exam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  flame: '<svg width="17" height="17" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2c.5 4-3 6.5-3 10a4.5 4.5 0 0 0 9 0c0-3.5-2.5-6-3-8-.5 2-2 3-2 3s.5-2.5-1-5z"/></svg>',
+  gem: '<svg width="17" height="17" viewBox="0 0 24 24" fill="#0EA5E9"><polygon points="6 3 18 3 22 9 12 22 2 9 6 3"/></svg>',
+  freeze: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0EA5E9" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>',
+  sun: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>',
+  moon: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+};
+
+const LANG_THEME: Record<
+  ActiveLanguage,
+  { name: string; sub: string; mark: string; brand: string; deep: string; soft: string; text: string }
+> = {
+  zh: { name: 'Yubao Hoa Ngữ', sub: 'HSK 1–4 · 4 Kỹ năng', mark: '中', brand: '#0F766E', deep: '#115E59', soft: '#F0FDFA', text: '#0F766E' },
+  en: { name: 'Yubao Anh Ngữ', sub: 'CEFR A1–B2 · 44 IPA', mark: 'EN', brand: '#2563EB', deep: '#1E40AF', soft: '#EFF6FF', text: '#1D4ED8' },
+  ja: { name: 'Yubao Nhật Ngữ', sub: 'JLPT N5–N3 · Kana & Kanji', mark: '日', brand: '#BE123C', deep: '#9F1239', soft: '#FFF1F2', text: '#BE123C' },
+};
+
+export function renderAppShell(opts: {
+  root: HTMLElement;
+  lang?: ActiveLanguage;
+  progress: ProgressRecord;
+  settings: SettingsRecord;
+}): HTMLElement {
+  const hash = (typeof window !== 'undefined' ? window.location.hash : '#/path') || '#/path';
+  const lang: ActiveLanguage =
+    opts.lang ??
+    (hash.startsWith('#/en') ? 'en' : hash.startsWith('#/ja') ? 'ja' : opts.settings.activeLang ?? 'zh');
+  const theme = LANG_THEME[lang];
+  const auth = getAuthState();
+  const gems = getGems(opts.progress);
+  const todayXp = getTodayXp(opts.progress);
+  const dailyGoal = Math.max(25, (opts.settings.dailyGoalMinutes ?? 10) * 5);
+  const goalPct = Math.min(100, Math.round((todayXp / Math.max(1, dailyGoal)) * 100));
+  const boostSec = getXpBoostRemainingSec();
+  const weekCal = buildSevenDayStreakCalendar(opts.progress.activeDates ?? [], opts.progress.frozenDates ?? []);
+  const dailyQuests = getDailyAcademyQuests(todayXp, dailyGoal);
+  const isDark = opts.settings.theme === 'dark';
+
+  const zhMistakes = getMistakeCount();
+  const langProg = lang === 'zh' ? null : loadLangProgress(lang);
+  const mistakeCount = lang === 'zh' ? zhMistakes : (langProg?.mistakes.length ?? 0);
+  const completedCount = lang === 'zh' ? getDuoCompletedNodeKeys().length : (langProg?.completedSteps.length ?? 0);
+  const masteredCount = lang === 'zh' ? getMasteredHanziList().length : (langProg?.masteredSymbols.length ?? 0);
+
+  const navItems =
+    lang === 'zh'
+      ? [
+          { href: '#/path', label: 'Lộ trình học', short: 'Học', icon: NAV_ICONS.path, active: hash.startsWith('#/path'), mobileCore: true },
+          { href: '#/hanzi-lab', label: 'Hán tự & Bộ thủ', short: 'Hán tự', icon: NAV_ICONS.hanzi, active: hash.startsWith('#/hanzi-lab'), mobileCore: false },
+          { href: '#/pinyin-lab', label: 'Pinyin & Thanh điệu', short: 'Pinyin', icon: NAV_ICONS.sound, active: hash.startsWith('#/pinyin-lab'), mobileCore: false },
+          { href: '#/stories', label: 'Truyện tương tác', short: 'Truyện', icon: NAV_ICONS.stories, active: hash.startsWith('#/stories'), mobileCore: false },
+          { href: '#/radio', label: 'Radio & Nhập vai', short: 'Radio', icon: NAV_ICONS.radio, active: hash.startsWith('#/radio'), mobileCore: false },
+          { href: '#/mock-test', label: 'Thi thử HSK', short: 'Thi thử', icon: NAV_ICONS.exam, active: hash.startsWith('#/mock-test'), mobileCore: true },
+          { href: '#/review', label: 'Ôn tập FSRS', short: 'Ôn tập', icon: NAV_ICONS.review, active: hash.startsWith('#/review'), mobileCore: true },
+          { href: '#/leaderboard', label: 'Xếp hạng', short: 'Xếp hạng', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true },
+          { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile'), mobileCore: true },
+        ]
+      : lang === 'en'
+        ? [
+            { href: '#/en/path', label: 'Lộ trình CEFR', short: 'Học', icon: NAV_ICONS.path, active: hash.startsWith('#/en/path'), mobileCore: true },
+            { href: '#/en/phonics', label: '44 Âm IPA & Thì', short: 'IPA', icon: NAV_ICONS.sound, active: hash.startsWith('#/en/phonics'), mobileCore: false },
+            { href: '#/en/stories', label: 'Truyện tương tác', short: 'Truyện', icon: NAV_ICONS.stories, active: hash.startsWith('#/en/stories'), mobileCore: false },
+            { href: '#/en/radio', label: 'Radio & Nhập vai', short: 'Radio', icon: NAV_ICONS.radio, active: hash.startsWith('#/en/radio'), mobileCore: false },
+            { href: '#/en/mock-test', label: 'Thi thử CEFR', short: 'Thi thử', icon: NAV_ICONS.exam, active: hash.startsWith('#/en/mock-test'), mobileCore: true },
+            { href: '#/review', label: 'Ôn tập FSRS', short: 'Ôn tập', icon: NAV_ICONS.review, active: hash.startsWith('#/review'), mobileCore: true },
+            { href: '#/leaderboard', label: 'Xếp hạng', short: 'Xếp hạng', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true },
+            { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile'), mobileCore: true },
+          ]
+        : [
+            { href: '#/ja/path', label: 'Lộ trình N5–N3', short: 'Học', icon: NAV_ICONS.path, active: hash.startsWith('#/ja/path'), mobileCore: true },
+            { href: '#/ja/kana', label: 'Kana & Chia thể', short: 'Kana', icon: NAV_ICONS.sound, active: hash.startsWith('#/ja/kana'), mobileCore: false },
+            { href: '#/ja/kanji', label: '100 Kanji Hán–Việt', short: 'Kanji', icon: NAV_ICONS.hanzi, active: hash.startsWith('#/ja/kanji'), mobileCore: false },
+            { href: '#/ja/stories', label: 'Truyện tương tác', short: 'Truyện', icon: NAV_ICONS.stories, active: hash.startsWith('#/ja/stories'), mobileCore: false },
+            { href: '#/ja/radio', label: 'Radio & Nhập vai', short: 'Radio', icon: NAV_ICONS.radio, active: hash.startsWith('#/ja/radio'), mobileCore: false },
+            { href: '#/ja/mock-test', label: 'Thi thử JLPT', short: 'Thi thử', icon: NAV_ICONS.exam, active: hash.startsWith('#/ja/mock-test'), mobileCore: true },
+            { href: '#/review', label: 'Ôn tập FSRS', short: 'Ôn tập', icon: NAV_ICONS.review, active: hash.startsWith('#/review'), mobileCore: true },
+            { href: '#/leaderboard', label: 'Xếp hạng', short: 'Xếp hạng', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true },
+            { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile'), mobileCore: true },
+          ];
+
+  const yScore = getYubaoScore(lang);
+
+  const accentStyle = `--ac-brand:${theme.brand};--ac-brand-deep:${theme.deep};--ac-brand-soft:${theme.soft};--ac-brand-text:${theme.text};`;
+  const scriptMode = getHanziScriptMode();
+  const enAccent = getEnglishAccent();
+  const jaFuri = getJapaneseFuriganaEnabled();
+
+  const mistakesHref = lang === 'zh' ? '#/duo/mistakes' : `#/${lang}/mistakes`;
+  const matchHref = lang === 'zh' ? '#/match-madness' : `#/${lang}/match-madness`;
+  const placementHref = lang === 'zh' ? '#/duo/placement' : `#/${lang}/placement`;
+  const healHref = lang === 'zh' ? '#/duo/recover-heart' : `#/${lang}/recover-heart`;
+
+  opts.root.innerHTML = `
+    <div class="yw-study-stage" style="${accentStyle}">
+      <header class="ac-mobile-header" aria-label="Thanh trạng thái di động">
+        <div class="ac-mobile-langs" role="navigation" aria-label="Đổi ngôn ngữ">
+          <a href="#/path" class="ac-mobile-lang ${lang === 'zh' ? 'is-active' : ''}">中</a>
+          <a href="#/en/path" class="ac-mobile-lang ${lang === 'en' ? 'is-active' : ''}">EN</a>
+          <a href="#/ja/path" class="ac-mobile-lang ${lang === 'ja' ? 'is-active' : ''}">日</a>
+        </div>
+        <div class="ac-mobile-stats">
+          <span class="ac-stat-chip" style="padding:4px 7px;font-size:13px;" title="Chuỗi ngày">${NAV_ICONS.flame}<span>${opts.progress.streak}</span></span>
+          <span class="ac-stat-chip" style="padding:4px 7px;font-size:13px;" title="Ngọc">${NAV_ICONS.gem}<span>${gems.toLocaleString('en-US')}</span></span>
+          ${
+            auth.kind !== 'signed-in'
+              ? `<button type="button" class="btn btn-sm btn-comm" data-open-auth style="padding:5px 10px;font-size:12px;">Đăng nhập</button>`
+              : `<a href="#/profile" class="ac-stat-chip" style="padding:4px 7px;font-size:12px;">Hồ sơ</a>`
+          }
+        </div>
+      </header>
+      <div class="ac-layout">
+        <aside class="ac-sidebar" aria-label="Điều hướng chính">
+          <a href="${lang === 'zh' ? '#/path' : `#/${lang}/path`}" class="ac-brand">
+            <span class="ac-brand-mark">${theme.mark}</span>
+            <div>
+              <div class="ac-brand-title">${escapeHtml(theme.name)}</div>
+              <div class="ac-brand-sub">${escapeHtml(theme.sub)}</div>
+            </div>
+          </a>
+
+          ${renderSchoolSwitcherHtml(lang)}
+
+          ${navItems
+            .map(
+              (n) => `
+              <a href="${n.href}" class="ac-nav-item ${n.active ? 'is-active' : ''} ${n.mobileCore ? 'is-mobile-core' : ''}">
+                ${n.icon}
+                <span class="ac-nav-label-full">${escapeHtml(n.label)}</span>
+                <span class="ac-nav-label-short">${escapeHtml(n.short)}</span>
+              </a>
+            `,
+            )
+            .join('')}
+
+          <div class="ac-sidebar-foot">
+            <div style="display:flex;gap:8px;align-items:center;">
+              ${
+                lang === 'zh'
+                  ? `<button type="button" class="ac-back-city" data-toggle-script>
+                      <span class="hanzi" style="font-size:15px;">${scriptMode === 'traditional' ? '繁' : '简'}</span>
+                      <span>${scriptMode === 'traditional' ? 'Phồn thể' : 'Giản thể'}</span>
+                    </button>`
+                  : lang === 'en'
+                    ? `<button type="button" class="ac-back-city" data-toggle-en-accent>
+                        <span>${enAccent === 'en-GB' ? 'Giọng UK' : 'Giọng US'}</span>
+                      </button>`
+                    : `<button type="button" class="ac-back-city" data-toggle-ja-furi>
+                        <span>Furigana: ${jaFuri ? 'Bật' : 'Tắt'}</span>
+                      </button>`
+              }
+              <button type="button" class="ac-back-city" data-toggle-theme aria-label="Đổi Sáng / Tối" style="flex:none;width:42px;padding:9px 0;">
+                ${isDark ? NAV_ICONS.sun : NAV_ICONS.moon}
+              </button>
+            </div>
+          </div>
+        </aside>
+
+        <main class="ac-main" data-shell-body></main>
+
+        <aside class="ac-rail" aria-label="Tiến độ & Nhiệm vụ">
+          <div class="ac-stats-bar">
+            <span class="ac-stat-chip" title="Chuỗi ngày học liên tiếp">${NAV_ICONS.flame}<span>${opts.progress.streak}</span></span>
+            <span class="ac-stat-chip" title="Lá chắn Đóng băng chuỗi">${NAV_ICONS.freeze}<span>${opts.progress.freezesLeft}</span></span>
+            <span class="ac-stat-chip" title="Ngọc học tập">${NAV_ICONS.gem}<span>${gems.toLocaleString('en-US')}</span></span>
+          </div>
+
+          ${
+            auth.kind !== 'signed-in'
+              ? `<div class="ac-rail-card" style="background:var(--ac-brand-soft);border-color:var(--ac-brand);">
+                  <div style="font-size:14px;font-weight:800;color:var(--ac-ink);margin-bottom:4px;">Tạo hồ sơ để lưu tiến độ!</div>
+                  <div style="font-size:12.5px;color:var(--ac-ink-2);margin-bottom:10px;">Bạn đang học ở chế độ Khách. Đăng nhập Google, SĐT hoặc Email để đồng bộ đa thiết bị.</div>
+                  <button type="button" class="btn btn-sm btn-comm" data-open-auth style="width:100%;">Đăng nhập / Tạo tài khoản</button>
+                </div>`
+              : ''
+          }
+
+          <div class="ac-rail-card" style="padding:16px 18px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
+              <div>
+                <div style="font-size:11px;font-weight:800;color:var(--ac-muted);text-transform:uppercase;letter-spacing:0.05em;">Yubao Score · ${yScore.cefrBand}</div>
+                <div style="font-size:15px;font-weight:800;color:var(--ac-ink);">${escapeHtml(yScore.certLabel)}</div>
+              </div>
+              <div style="padding:6px 11px;border-radius:12px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);font-size:17px;font-weight:800;color:var(--ac-brand-text);">
+                ${yScore.score}<span style="font-size:11px;opacity:0.75;">/120</span>
+              </div>
+            </div>
+            <div class="progress-track" style="height:8px;margin-bottom:8px;">
+              <div class="progress-fill" style="--p:${yScore.score / 120};background:var(--ac-brand);"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+              <span style="color:var(--ac-muted);">Thi thử cao nhất: <strong>${yScore.mockBestPct}%</strong></span>
+              <a href="${lang === 'zh' ? '#/mock-test' : `#/${lang}/mock-test`}" style="color:var(--ac-brand-text);font-weight:800;text-decoration:none;">Thi thử →</a>
+            </div>
+          </div>
+
+          <div class="ac-rail-card">
+            <div class="ac-rail-title">
+              <span>Mục tiêu hôm nay</span>
+              <span style="color:var(--ac-brand-text);">${todayXp}/${dailyGoal} XP</span>
+            </div>
+            <div class="progress-track" style="height:12px;margin-bottom:10px;">
+              <div class="progress-fill" style="--p:${goalPct / 100};background:var(--ac-brand);"></div>
+            </div>
+            <div style="font-size:12.5px;color:var(--ac-muted);display:flex;justify-content:space-between;margin-bottom:12px;">
+              <span>Hoàn thành ${goalPct}%</span>
+              ${boostSec > 0 ? `<strong style="color:var(--ac-gold-deep);">XP ×2 · ${Math.ceil(boostSec / 60)}p</strong>` : `<span>${opts.progress.streak} ngày liên tiếp</span>`}
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:14px;">
+              ${weekCal
+                .map(
+                  (d) => `
+                <div style="text-align:center;" title="${escapeHtml(d.dateKey)}">
+                  <div style="font-size:10px;font-weight:700;color:var(--ac-muted);margin-bottom:3px;">${d.dayLabel}</div>
+                  <div style="height:22px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;${
+                    d.status === 'active'
+                      ? 'background:var(--ac-gold);color:#FFFFFF;'
+                      : d.status === 'frozen'
+                        ? 'background:var(--ac-sky-soft);color:var(--ac-sky-deep);border:1px solid var(--ac-sky);'
+                        : d.status === 'today'
+                          ? 'background:var(--ac-brand-soft);color:var(--ac-brand-text);border:1.5px dashed var(--ac-brand);'
+                          : 'background:var(--ac-bg-soft);color:var(--ac-muted);border:1px solid var(--ac-border);'
+                  }">${d.status === 'active' ? '✓' : d.status === 'frozen' ? '❄' : '·'}</div>
+                </div>
+              `,
+                )
+                .join('')}
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:12px;border-top:1.5px solid var(--ac-border);">
+              <div style="padding:9px 11px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+                <div style="font-size:11px;color:var(--ac-muted);font-weight:700;">Chặng xong</div>
+                <div style="font-size:18px;font-weight:800;color:var(--ac-ink);">${completedCount}</div>
+              </div>
+              <div style="padding:9px 11px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+                <div style="font-size:11px;color:var(--ac-muted);font-weight:700;">${lang === 'zh' ? 'Chữ Hán viết' : lang === 'en' ? 'Âm IPA' : 'Kana/Kanji'}</div>
+                <div style="font-size:18px;font-weight:800;color:var(--ac-ink);">${masteredCount}</div>
+              </div>
+            </div>
+            ${
+              opts.progress.freezesLeft < MAX_STREAK_FREEZES
+                ? `<button type="button" class="btn btn-sm btn-soft" data-buy-freeze style="width:100%;margin-top:10px;">Mua Đóng băng (${STREAK_FREEZE_GEM_PRICE} Ngọc)</button>`
+                : ''
+            }
+            <div data-freeze-msg style="font-size:12px;display:none;margin-top:6px;"></div>
+          </div>
+
+          <div class="ac-rail-card">
+            <div class="ac-rail-title"><span>3 Nhiệm vụ hôm nay</span><span style="font-size:12px;color:var(--ac-muted);">${dailyQuests.filter((q) => q.completed).length}/3</span></div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${dailyQuests
+                .map((q) => {
+                  const p = Math.min(100, Math.round((q.current / Math.max(1, q.target)) * 100));
+                  return `
+                  <div style="font-size:12.5px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+                      <span style="font-weight:700;color:var(--ac-ink-2);">${escapeHtml(q.titleVi)}</span>
+                      ${
+                        q.claimed
+                          ? `<span style="font-size:11px;font-weight:800;color:var(--ac-brand-text);">Đã nhận</span>`
+                          : q.completed
+                            ? `<button type="button" class="btn btn-sm btn-comm" data-claim-dq="${q.id}" data-dq-gem="${q.rewardXu}" style="padding:3px 9px;font-size:11px;">+${q.rewardXu} Ngọc</button>`
+                            : `<span style="font-size:11.5px;font-weight:700;color:var(--ac-muted);">${q.current}/${q.target}</span>`
+                      }
+                    </div>
+                    <div class="progress-track" style="height:7px;">
+                      <div class="progress-fill" style="--p:${p / 100};background:${q.completed ? 'var(--ac-gold)' : 'var(--ac-brand)'};"></div>
+                    </div>
+                  </div>
+                `;
+                })
+                .join('')}
+            </div>
+          </div>
+
+          <div class="ac-rail-card">
+            <div class="ac-rail-title"><span>Luyện tập nhanh</span></div>
+            <a href="${mistakesHref}" class="ac-rail-link">
+              <span>Sửa lỗi sai</span>
+              <span class="ac-rail-sub" style="${mistakeCount > 0 ? 'color:var(--ac-err);' : ''}">${mistakeCount > 0 ? `${mistakeCount} từ` : 'Trống'}</span>
+            </a>
+            <a href="${matchHref}" class="ac-rail-link">
+              <span>Ghép cặp 60 giây</span>
+              <span class="ac-rail-sub">Phản xạ</span>
+            </a>
+            <a href="${placementHref}" class="ac-rail-link">
+              <span>Kiểm tra xếp cấp</span>
+              <span class="ac-rail-sub">Nhảy cấp</span>
+            </a>
+            <a href="${healHref}" class="ac-rail-link">
+              <span>Ôn 5 câu hồi Tim</span>
+              <span class="ac-rail-sub" style="color:var(--ac-brand-text);">Miễn phí</span>
+            </a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  `;
+
+  opts.root.querySelectorAll('[data-open-auth]').forEach((el) => {
+    el.addEventListener('click', () => openAuthModal());
+  });
+  opts.root.querySelector('[data-toggle-theme]')?.addEventListener('click', () => {
+    const next: 'light' | 'dark' = isDark ? 'light' : 'dark';
+    void saveSettings({ theme: next }).then(() => window.dispatchEvent(new HashChangeEvent('hashchange')));
+  });
+  opts.root.querySelector('[data-toggle-script]')?.addEventListener('click', () => {
+    setHanziScriptMode(getHanziScriptMode() === 'traditional' ? 'simplified' : 'traditional');
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  });
+  opts.root.querySelector('[data-toggle-en-accent]')?.addEventListener('click', () => {
+    setEnglishAccent(getEnglishAccent() === 'en-GB' ? 'en-US' : 'en-GB');
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  });
+  opts.root.querySelector('[data-toggle-ja-furi]')?.addEventListener('click', () => {
+    setJapaneseFuriganaEnabled(!getJapaneseFuriganaEnabled());
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  });
+  opts.root.querySelector('[data-buy-freeze]')?.addEventListener('click', async () => {
+    const res = await buyStreakFreezeWithGems();
+    const el = opts.root.querySelector<HTMLElement>('[data-freeze-msg]');
+    if (el) {
+      el.style.display = 'block';
+      el.style.color = res.ok ? 'var(--ac-brand-text)' : 'var(--ac-err)';
+      el.textContent = res.ok ? 'Đã mua thêm +1 lá chắn Đóng băng chuỗi!' : (res.error ?? '');
+    }
+    if (res.ok) window.setTimeout(() => window.dispatchEvent(new HashChangeEvent('hashchange')), 500);
+  });
+  opts.root.querySelectorAll<HTMLElement>('[data-claim-dq]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      const id = b.dataset.claimDq as 'xp' | 'lesson' | 'mastery';
+      const amt = Number(b.dataset.dqGem) || 20;
+      if (markDailyQuestClaimed(id)) {
+        await earnGems(amt);
+        if (id === 'mastery') activateXpBoost(15);
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      }
+    });
+  });
+
+  return opts.root.querySelector('[data-shell-body]') as HTMLElement;
+}
+
+export function renderFocusShell(opts: {
+  root: HTMLElement;
+  progressPct: number;
+  accentVar: string;
+  wide?: boolean;
+  backHref?: string;
+  labelRight?: string;
+}): { body: HTMLElement; setProgress: (pct: number, labelRight?: string) => void } {
+  const backHref = opts.backHref ?? '#/path';
+  opts.root.innerHTML = `
+    <div class="yw-study-stage is-focus-bg">
+      <div class="focus-shell ${opts.wide ? 'is-wide' : ''}">
+        <div class="focus-topbar">
+          <a href="${escapeHtml(backHref)}" class="ac-exit-btn" aria-label="Quay lại">✕</a>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(opts.progressPct)}">
+            <div class="progress-fill" data-focus-fill style="--p:${opts.progressPct / 100};background:${opts.accentVar};"></div>
+          </div>
+          <span data-focus-label style="font-size:13.5px;font-weight:800;color:var(--ac-ink-2);min-width:44px;text-align:right;white-space:nowrap;">
+            ${escapeHtml(opts.labelRight ?? `${Math.round(opts.progressPct)}%`)}
+          </span>
+        </div>
+        <div class="focus-body" data-focus-body></div>
+      </div>
+    </div>
+  `;
+  const fill = opts.root.querySelector('[data-focus-fill]') as HTMLElement;
+  const label = opts.root.querySelector('[data-focus-label]') as HTMLElement;
+  const track = opts.root.querySelector('.progress-track') as HTMLElement;
+  const body = opts.root.querySelector('[data-focus-body]') as HTMLElement;
+  return {
+    body,
+    setProgress(pct: number, labelRight?: string) {
+      const c = Math.max(0, Math.min(100, Math.round(pct)));
+      fill.style.setProperty('--p', String(c / 100));
+      track.setAttribute('aria-valuenow', String(c));
+      label.textContent = labelRight ?? `${c}%`;
+    },
+  };
+}
