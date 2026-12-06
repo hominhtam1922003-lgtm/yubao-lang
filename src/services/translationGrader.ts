@@ -85,14 +85,40 @@ export function canonicalVietnamese(s: string): string {
   return out.replace(/\s+/g, ' ').trim();
 }
 
-function tokenBagEqual(a: string, b: string): boolean {
-  const ta = a.split(' ').filter(Boolean).sort();
-  const tb = b.split(' ').filter(Boolean).sort();
-  if (ta.length < 3 || ta.length !== tb.length) return false;
-  return ta.every((tok, idx) => tok === tb[idx]);
+const VI_TIME_ADVERBS = [
+  'hôm nay',
+  'ngày mai',
+  'hôm qua',
+  'bây giờ',
+  'buổi sáng',
+  'buổi trưa',
+  'buổi chiều',
+  'buổi tối',
+  'mỗi ngày',
+  'cuối tuần',
+];
+
+/** Chỉ chấp nhận các biến thể trật tự ngữ pháp tiếng Việt hợp lệ (đảo trạng ngữ thời gian đầu↔cuối câu, hoặc "nhiều rất"↔"rất nhiều"). */
+function matchesAllowedVietnameseReorder(a: string, b: string): boolean {
+  const normAdv = (s: string) => s.replace(/\bnhiều rất\b/g, 'rất nhiều').replace(/\s+/g, ' ').trim();
+  const na = normAdv(a);
+  const nb = normAdv(b);
+  if (na === nb) return true;
+
+  for (const adv of VI_TIME_ADVERBS) {
+    const startRe = new RegExp(`^${adv}\\s+(.+)$`);
+    const endRe = new RegExp(`^(.+)\\s+${adv}$`);
+    const aStart = startRe.exec(na);
+    const bEnd = endRe.exec(nb);
+    if (aStart && bEnd && aStart[1] === bEnd[1]) return true;
+    const aEnd = endRe.exec(na);
+    const bStart = startRe.exec(nb);
+    if (aEnd && bStart && aEnd[1] === bStart[1]) return true;
+  }
+  return false;
 }
 
-/** Chấm câu dịch tiếng Việt thông minh (đồng nghĩa + tiểu từ + đảo trạng ngữ + dung sai 1 lỗi gõ). */
+/** Chấm câu dịch tiếng Việt thông minh (đồng nghĩa + tiểu từ + đảo trạng ngữ thời gian hợp lệ + dung sai 1 lỗi gõ). */
 export function gradeVietnameseTranslation(
   userRaw: string,
   expectedRaw: string,
@@ -106,13 +132,15 @@ export function gradeVietnameseTranslation(
   const ce = canonicalVietnamese(e);
   if (cu === ce) return { ok: true };
 
-  // Chấp nhận đảo trật tự trạng ngữ hợp lệ trong tiếng Việt ("Hôm nay tôi đi học" ↔ "Tôi đi học hôm nay")
-  if (tokenBagEqual(cu, ce)) {
+  // Chấp nhận đảo trạng ngữ thời gian hợp lệ ("Hôm nay tôi đi học" ↔ "Tôi đi học hôm nay") — TUYỆT ĐỐI không chấp nhận xếp từ lộn xộn ngược chủ-vị!
+  if (matchesAllowedVietnameseReorder(cu, ce)) {
     return { ok: true };
   }
 
-  // Dung sai 1 lỗi gõ phím cho câu ≥ 6 ký tự (kiểu Duolingo)
-  if (ce.length >= 6 && levenshtein(cu, ce) <= 1) {
+  // Dung sai 1 lỗi gõ phím cho câu ≥ 6 ký tự (chỉ khi cùng số từ để không bỏ qua mất/thêm từ)
+  const cuWords = cu.split(' ').filter(Boolean);
+  const ceWords = ce.split(' ').filter(Boolean);
+  if (ce.length >= 6 && cuWords.length === ceWords.length && levenshtein(cu, ce) <= 1) {
     return { ok: true, typoNotice: `Gần chuẩn chính tả! Câu mẫu: “${expectedRaw}”` };
   }
 

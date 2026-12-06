@@ -39,8 +39,10 @@ import {
 import { activateXpBoost, getXpBoostMultiplier } from '../services/mistakeBank';
 import {
   createShadowRecorder,
+  isSpeakingMuted,
   playRecordedAudio,
   revokeRecordedAudio,
+  snoozeSpeakingExercises,
   stopRecordedPlayback,
   type ShadowRecorder,
 } from '../services/recorder';
@@ -229,7 +231,9 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     return () => stopLangSpeech();
   }
 
-  const queue: LangQuestion[] = [...questions];
+  const queue: LangQuestion[] = isSpeakingMuted()
+    ? questions.filter((q) => q.kind !== 'quick-speak')
+    : [...questions];
   let qIdx = 0;
   let hearts = maxHearts;
   let combo = 0;
@@ -272,9 +276,10 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   let isListeningAsr = false;
   let recordedUrl: string | null = null;
   let speakStatus = '';
+  let speakStatusIsErr = false;
 
   const renderPeekableTarget = (sentence: string, fontSizePx = 24): string => {
-    const tokens = splitLangTargetTiles(lang, sentence);
+    const tokens = splitLangTargetTiles(lang, sentence, allWords);
     return `<div class="ac-peek-wrap" style="font-size:${fontSizePx}px;font-weight:800;">
       ${tokens
         .map((tok) => {
@@ -852,13 +857,13 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           ${recorder.supported ? `<button type="button" class="btn btn-soft" data-ls-rec>${isRecording ? 'Dừng thu WAV' : 'Thu âm tự nghe'}</button>` : ''}
           ${recordedUrl ? `<button type="button" class="btn btn-soft" data-ls-playrec>Nghe lại giọng mình</button>` : ''}
         </div>
-        ${speakStatus ? `<div style="font-size:13.5px;font-weight:700;color:var(--ac-brand-text);margin-bottom:10px;">${escapeHtml(speakStatus)}</div>` : ''}
+        ${speakStatus ? `<div style="padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:700;background:${speakStatusIsErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};color:${speakStatusIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};margin-bottom:10px;">${escapeHtml(speakStatus)}</div>` : ''}
         ${pronReport ? renderPronunciationReportHtml(pronReport, lang) : ''}
         ${
           !feedback
             ? `<div style="display:flex;gap:10px;padding-top:12px;border-top:1.5px solid var(--ac-border);">
                 ${!hasAsr && recordedUrl ? `<button type="button" class="btn btn-comm" data-ls-spdone>Xác nhận đã thu âm luyện nói</button>` : ''}
-                <button type="button" class="btn btn-soft" data-ls-spskip>Hiện không nói được (bỏ qua)</button>
+                <button type="button" class="btn btn-soft" data-ls-spskip>Hiện không nói được (tắt bài nói 1 giờ)</button>
               </div>`
             : ''
         }
@@ -1073,6 +1078,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       if (isListeningAsr || feedback) return;
       stopLangSpeech();
       isListeningAsr = true;
+      speakStatusIsErr = false;
       speakStatus = 'Đang lắng nghe giọng đọc của bạn…';
       render();
       try {
@@ -1082,21 +1088,33 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           timeoutMs: 11000,
         });
         isListeningAsr = false;
-        pronReport = evaluatePronunciation(lang, q.targetText ?? '', res.transcript);
+        const primaryReport = evaluatePronunciation(lang, q.targetText ?? '', res.transcript);
+        const readingReport =
+          lang === 'ja' && q.reading && q.reading !== q.targetText
+            ? evaluatePronunciation('ja', q.reading, res.transcript)
+            : null;
+        pronReport = readingReport && readingReport.scorePct > primaryReport.scorePct ? readingReport : primaryReport;
         const g = gradeLangTargetAnswer(lang, res.transcript, q.targetText ?? '', q.reading, q.phonetic);
-        if (g.ok || pronReport.scorePct >= 70) {
+        if (g.ok || pronReport.scorePct >= 75) {
+          speakStatusIsErr = false;
           speakStatus = `Máy nhận diện: “${res.transcript}” (Khớp ${pronReport.scorePct}%)`;
           finishQ(true, q, `Phát âm tốt (${pronReport.scorePct}%)! Máy nhận diện: "${res.transcript}".`);
         } else {
-          speakStatus = `Chưa đạt (${pronReport.scorePct}% / cần ≥70%) — máy nghe được “${res.transcript}”. Hãy nghe mẫu và đọc lại các từ báo đỏ bên dưới.`;
+          speakStatusIsErr = true;
+          speakStatus = `Chưa đạt (${pronReport.scorePct}% / cần ≥75%) — máy nghe được “${res.transcript}”. Hãy nghe mẫu và đọc lại các từ báo đỏ bên dưới.`;
           render();
         }
       } catch (err) {
         isListeningAsr = false;
+        const kind = err instanceof RecognizeError ? err.kind : 'unknown';
+        if (kind === 'not-allowed') {
+          snoozeSpeakingExercises(60);
+        }
+        speakStatusIsErr = true;
         speakStatus =
           err instanceof RecognizeError
-            ? `${recognizeErrorMessage(err.kind)} Bạn hãy bấm "Nói để chấm điểm" thử lại hoặc bấm bỏ qua.`
-            : 'Chưa nhận diện được giọng — hãy nói to rõ hơn hoặc bấm bỏ qua lúc này.';
+            ? `${recognizeErrorMessage(err.kind)} Bạn hãy thử lại hoặc bấm "Hiện không nói được (tắt bài nói 1 giờ)".`
+            : 'Chưa nhận diện được giọng — hãy nói to rõ hơn hoặc bấm tắt bài nói 1 giờ.';
         render();
       }
     });
@@ -1123,7 +1141,10 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       if (recordedUrl) void playRecordedAudio(recordedUrl);
     });
     shell.body.querySelector('[data-ls-spdone]')?.addEventListener('click', () => finishQ(true, q));
-    shell.body.querySelector('[data-ls-spskip]')?.addEventListener('click', goNext);
+    shell.body.querySelector('[data-ls-spskip]')?.addEventListener('click', () => {
+      snoozeSpeakingExercises(60);
+      goNext();
+    });
   };
 
   const onKey = (e: KeyboardEvent) => {

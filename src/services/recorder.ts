@@ -7,6 +7,41 @@ export type RecorderErrorKind =
   | 'empty-or-silent'
   | 'unknown';
 
+const SPEAKING_MUTE_UNTIL_KEY = 'yubao-speaking-mute-until-v1';
+
+/** Kiểm tra người học có đang tạm tắt bài luyện nói (để tránh bị hỏi quyền micro mỗi bài) hay không. */
+export function isSpeakingMuted(): boolean {
+  try {
+    const raw = localStorage.getItem(SPEAKING_MUTE_UNTIL_KEY);
+    if (!raw) return false;
+    const until = Number(raw);
+    if (!Number.isFinite(until) || Date.now() >= until) {
+      localStorage.removeItem(SPEAKING_MUTE_UNTIL_KEY);
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Tạm tắt toàn bộ câu luyện nói (không hỏi quyền micro nữa) trong `minutes` phút (mặc định 60 phút chuẩn Duolingo). */
+export function snoozeSpeakingExercises(minutes = 60): void {
+  try {
+    localStorage.setItem(SPEAKING_MUTE_UNTIL_KEY, String(Date.now() + minutes * 60_000));
+  } catch {
+    // ignore
+  }
+}
+
+export function clearSpeakingMute(): void {
+  try {
+    localStorage.removeItem(SPEAKING_MUTE_UNTIL_KEY);
+  } catch {
+    // ignore
+  }
+}
+
 export function getRecorderErrorMessage(kind?: RecorderErrorKind | null): string {
   switch (kind) {
     case 'insecure-context':

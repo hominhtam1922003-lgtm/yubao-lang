@@ -43,8 +43,10 @@ import {
 import { recordDailyQuestProgress } from '../services/langProgressStore';
 import {
   createShadowRecorder,
+  isSpeakingMuted,
   playRecordedAudio,
   revokeRecordedAudio,
+  snoozeSpeakingExercises,
   stopRecordedPlayback,
   type ShadowRecorder,
 } from '../services/recorder';
@@ -276,7 +278,9 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     return () => {};
   }
 
-  const queue: (DuoQuestion & { stageLevel?: number })[] = [...questions];
+  const queue: (DuoQuestion & { stageLevel?: number })[] = isSpeakingMuted()
+    ? questions.filter((q) => q.kind !== 'quick-speak')
+    : [...questions];
   let qIdx = 0;
   let hearts = maxHearts;
   let combo = 0;
@@ -326,6 +330,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   let isListeningAsr = false;
   let recordedUrl: string | null = null;
   let speakStatus = '';
+  let speakStatusIsErr = false;
   let lastSpeechScore: PronunciationScore | null = null;
   let lastHeardText = '';
 
@@ -1127,13 +1132,13 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           }
           ${recordedUrl ? `<button type="button" class="btn btn-read" data-duo-play-rec>Nghe lại giọng mình</button>` : ''}
         </div>
-        ${speakStatus ? `<div style="margin-top:12px;font-size:13.5px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(speakStatus)}</div>` : ''}
+        ${speakStatus ? `<div style="margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:700;background:${speakStatusIsErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};color:${speakStatusIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};">${escapeHtml(speakStatus)}</div>` : ''}
         ${scoreHtml}
         ${
           !feedback
             ? `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1.5px solid var(--ac-border);">
                 ${!hasAsr && recordedUrl ? `<button type="button" class="btn btn-comm" data-duo-speak-done>Xác nhận đã thu âm luyện nói</button>` : ''}
-                <button type="button" class="btn btn-soft" data-duo-speak-skip>Hiện không nói được (bỏ qua)</button>
+                <button type="button" class="btn btn-soft" data-duo-speak-skip>Hiện không nói được (tắt bài nói 1 giờ)</button>
               </div>`
             : ''
         }
@@ -1508,6 +1513,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       audioService.stop();
       stopRecordedPlayback();
       isListeningAsr = true;
+      speakStatusIsErr = false;
       speakStatus = 'Đang lắng nghe câu tiếng Trung của bạn… hãy đọc rõ ràng nhé.';
       render();
       try {
@@ -1516,17 +1522,23 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         lastHeardText = res.transcript;
         const sc = scorePronunciation(q.hanzi ?? '', res.transcript);
         lastSpeechScore = sc;
-        if (sc.scorePct >= 70) {
+        if (sc.scorePct >= 75) {
+          speakStatusIsErr = false;
           speakStatus = `Phát âm chuẩn (${sc.scorePct}%)!`;
           finishQuestion(true, q, `Phát âm đạt ${sc.scorePct}% (${sc.correctCount}/${sc.targetChars.length} chữ chuẩn)!`);
         } else {
-          speakStatus = `Chưa đạt (${sc.scorePct}% / cần ≥70%) — nghe mẫu rồi bấm "Nói để chấm điểm" đọc lại các chữ màu đỏ nhé.`;
+          speakStatusIsErr = true;
+          speakStatus = `Chưa đạt (${sc.scorePct}% / cần ≥75%) — nghe mẫu rồi bấm "Nói để chấm điểm" đọc lại rõ các chữ màu đỏ nhé.`;
           render();
         }
       } catch (err) {
         isListeningAsr = false;
         const kind = err instanceof RecognizeError ? err.kind : 'unknown';
-        speakStatus = `${recognizeErrorMessage(kind)} Bạn có thể thu âm WAV để tự so sánh.`;
+        if (kind === 'not-allowed') {
+          snoozeSpeakingExercises(60);
+        }
+        speakStatusIsErr = true;
+        speakStatus = `${recognizeErrorMessage(kind)} Bạn có thể thử nói lại hoặc bấm "Hiện không nói được (tắt bài nói 1 giờ)".`;
         render();
       }
     });
@@ -1576,7 +1588,10 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       finishQuestion(true, q, 'Rất tốt! Luyện đọc mỗi ngày giúp phản xạ phát âm bật nhanh rõ rệt.');
     });
 
-    shell.body.querySelector('[data-duo-speak-skip]')?.addEventListener('click', goNext);
+    shell.body.querySelector('[data-duo-speak-skip]')?.addEventListener('click', () => {
+      snoozeSpeakingExercises(60);
+      goNext();
+    });
   };
 
   const onKey = (e: KeyboardEvent) => {

@@ -41,26 +41,61 @@ export function evaluatePronunciation(
   if (expToks.length === 0) {
     return { scorePct: 100, tokens: [], tipVi: 'Phát âm rõ ràng.' };
   }
+  if (gotToks.length === 0) {
+    return {
+      scorePct: 0,
+      tokens: expToks.map((token) => ({ token, status: 'miss' as const })),
+      tipVi: 'Máy chưa nghe được tiếng rõ ràng. Hãy bấm micro và đọc to, chậm hơn.',
+    };
+  }
 
-  const used = new Set<number>();
+  // Căn chỉnh tuần tự bằng LCS (tôn trọng đúng thứ tự từ/âm tiết, KHÔNG chấm đếm túi từ lộn xộn!)
+  const n = expToks.length;
+  const m = gotToks.length;
+  const dp: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) {
+      dp[i][j] =
+        expToks[i] === gotToks[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    }
+  }
+
+  const matchedExpToGot = new Map<number, number>();
+  const usedGot = new Set<number>();
+  let i = 0;
+  let j = 0;
+  while (i < n && j < m) {
+    if (expToks[i] === gotToks[j]) {
+      matchedExpToGot.set(i, j);
+      usedGot.add(j);
+      i++;
+      j++;
+    } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+      i++;
+    } else {
+      j++;
+    }
+  }
+
   const results: PronTokenResult[] = [];
   let points = 0;
 
-  for (const tok of expToks) {
-    // 1. Exact match
-    const exactIdx = gotToks.findIndex((g, idx) => !used.has(idx) && g === tok);
-    if (exactIdx >= 0) {
-      used.add(exactIdx);
+  for (let idx = 0; idx < n; idx++) {
+    const tok = expToks[idx];
+    const hitGotIdx = matchedExpToGot.get(idx);
+    if (hitGotIdx !== undefined) {
       points += 1;
-      results.push({ token: tok, status: 'hit', heard: gotToks[exactIdx] });
+      results.push({ token: tok, status: 'hit', heard: gotToks[hitGotIdx] });
       continue;
     }
-    // 2. Near match (Levenshtein <= 1 cho tiếng Anh dài >= 3)
-    if (lang === 'en' && tok.length >= 3) {
-      const nearIdx = gotToks.findIndex((g, idx) => !used.has(idx) && levenshtein(g, tok) <= 1);
+    // Gần đúng (sai 1 âm/chữ cái gần vị trí tương ứng cho từ tiếng Anh dài >= 4)
+    if (lang === 'en' && tok.length >= 4) {
+      const nearIdx = gotToks.findIndex(
+        (g, gIdx) => !usedGot.has(gIdx) && Math.abs(gIdx - idx) <= 1 && levenshtein(g, tok) <= 1,
+      );
       if (nearIdx >= 0) {
-        used.add(nearIdx);
-        points += 0.65;
+        usedGot.add(nearIdx);
+        points += 0.6;
         results.push({ token: tok, status: 'near', heard: gotToks[nearIdx] });
         continue;
       }
@@ -68,7 +103,9 @@ export function evaluatePronunciation(
     results.push({ token: tok, status: 'miss' });
   }
 
-  const scorePct = Math.round((points / expToks.length) * 100);
+  // Phạt từ đọc thừa để tránh đọc bừa một câu dài vẫn đạt điểm cao
+  const denom = Math.max(n, m);
+  const scorePct = Math.round((points / denom) * 100);
   const missed = results.filter((r) => r.status !== 'hit').map((r) => r.token);
 
   let tipVi = 'Phát âm rất rõ ràng và tự nhiên!';

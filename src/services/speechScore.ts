@@ -101,7 +101,9 @@ export function scorePronunciation(target: string, heard: string): Pronunciation
     prevB = bi;
   }
 
-  const scorePct = n === 0 ? 0 : Math.round((correctCount / n) * 100);
+  // Tính điểm có phạt chữ đọc thừa để tránh đọc bừa một tràng dài vẫn đạt 100%
+  const denom = Math.max(n, m);
+  const scorePct = denom === 0 ? 0 : Math.round((correctCount / denom) * 100);
   return { scorePct, correctCount, targetChars: a, heardChars: b, chars, extra };
 }
 
