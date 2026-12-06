@@ -781,6 +781,19 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           </div>
           <h2 style="margin:0 0 6px;font-size:21px;font-weight:800;color:var(--ac-ink);">Từ vựng trong bài (${introWords.length} từ)</h2>
           <div style="font-size:13.5px;color:var(--ac-muted);margin-bottom:12px;">Xem nhanh mặt chữ, Pinyin và chạm từng thẻ để nghe phát âm trước khi bắt đầu luyện tập:</div>
+          ${
+            topicId === 1 && lessonIndex === 1
+              ? `<div style="padding:12px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:14px;">
+                  <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;margin-bottom:6px;">Mẹo đọc nhanh 4 thanh điệu Pinyin cho người mới</div>
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;font-size:12.5px;color:var(--ac-ink-2);font-weight:700;">
+                    <div style="display:flex;align-items:center;gap:6px;">${TONE_SVG_MINI['1']}<span><strong style="color:#0284C7;">Thanh 1 (ā)</strong><br/>Cao ngang</span></div>
+                    <div style="display:flex;align-items:center;gap:6px;">${TONE_SVG_MINI['2']}<span><strong style="color:#D97706;">Thanh 2 (á)</strong><br/>Đi lên (sắc)</span></div>
+                    <div style="display:flex;align-items:center;gap:6px;">${TONE_SVG_MINI['3']}<span><strong style="color:#059669;">Thanh 3 (ǎ)</strong><br/>Xuống rồi lên</span></div>
+                    <div style="display:flex;align-items:center;gap:6px;">${TONE_SVG_MINI['4']}<span><strong style="color:#E11D48;">Thanh 4 (à)</strong><br/>Xuống dứt khoát</span></div>
+                  </div>
+                </div>`
+              : ''
+          }
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px;margin-bottom:18px;">
             ${introWords
               .map(
@@ -1032,7 +1045,15 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     } else if (q.kind === 'tone-identify' || q.kind === 'tone-pair') {
       const py = q.pinyin || '';
       bodyHtml = `
-        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0 20px;">
+        <div style="padding:10px 12px;border-radius:12px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin:0 0 12px;font-size:12.5px;color:var(--ac-ink-2);display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <strong style="color:var(--ac-ink);">Ký hiệu thanh điệu:</strong>
+          <span><strong style="color:#0284C7;">Thanh 1 (ā)</strong> cao ngang</span>
+          <span>· <strong style="color:#D97706;">Thanh 2 (á)</strong> đi lên</span>
+          <span>· <strong style="color:#059669;">Thanh 3 (ǎ)</strong> xuống rồi lên</span>
+          <span>· <strong style="color:#E11D48;">Thanh 4 (à)</strong> xuống mạnh</span>
+          <span>· <strong style="color:#64748B;">Nhẹ (•)</strong> đọc lướt</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0 18px;">
           <div class="yw-transcript-box" style="flex:1;min-width:220px;">
             ${feedback && py ? `<div class="pinyin" style="font-size:16px;">${colorizeTonePinyin(py)}</div>` : `<div style="font-size:13px;font-weight:700;color:var(--ac-muted);">Nghe kỹ đường cao độ thanh điệu</div>`}
             <div class="hanzi" style="font-size:32px;">${escapeHtml(formatHanziForDisplay(q.hanzi ?? ''))}</div>
@@ -1061,7 +1082,10 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       const rc = q.radicalChallenge;
       const isTopBottom = rc.structureOp === '⿱';
       bodyHtml = `
-        <div style="display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;margin:16px 0 22px;padding:20px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);">
+        <div style="padding:10px 12px;border-radius:12px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin:0 0 12px;font-size:12.5px;color:var(--ac-ink-2);font-weight:600;">
+          💡 <strong>Bộ thủ</strong> là phần gợi ý nghĩa của chữ Hán (ví dụ: 氵 liên quan tới nước, 亻 liên quan tới người, 口 liên quan tới miệng/lời nói).
+        </div>
+        <div style="display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;margin:12px 0 20px;padding:20px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);">
           <div style="display:flex;flex-direction:${isTopBottom ? 'column' : 'row'};align-items:center;gap:10px;">
             <div style="width:68px;height:68px;border-radius:16px;border:2px dashed var(--ac-brand);background:var(--ac-brand-soft);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:var(--ac-brand-text);" class="hanzi">
               ${feedback ? escapeHtml(rc.radical) : '?'}

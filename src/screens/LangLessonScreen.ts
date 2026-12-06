@@ -643,6 +643,17 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             <span style="font-size:13px;font-weight:700;color:var(--ac-muted);">${escapeHtml(unit.levelBadge)} · ${escapeHtml(unit.title)}</span>
           </div>
           ${
+            unit.id === 1 && stepIndex === 1
+              ? `<div style="padding:10px 12px;border-radius:12px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:12px;font-size:12.5px;color:var(--ac-ink-2);font-weight:600;">
+                  ${
+                    lang === 'en'
+                      ? '💡 <strong>Mẹo cho người mới:</strong> Chạm từng thẻ để nghe phát âm bản xứ; phần trong dấu <code>/.../</code> là ký hiệu IPA giúp đọc chuẩn từng âm.'
+                      : '💡 <strong>Mẹo cho người mới:</strong> Bài đầu bắt đầu bằng chữ mềm Hiragana dễ nhớ kèm cách đọc Rōmaji bên dưới — chạm từng thẻ để nghe phát âm chuẩn.'
+                  }
+                </div>`
+              : ''
+          }
+          ${
             introWords.length > 0
               ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px;margin-bottom:16px;">
                   ${introWords

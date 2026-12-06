@@ -629,8 +629,10 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
       });
   }
 
-  // BẬC 2 (Câu 5): Thanh điệu — chỉ bật từ mức biết cơ bản / bài nâng cao (bỏ qua ở bài đầu cho người mới tinh)
-  if (!isGentleBeginner && !isSoftStarter) {
+  // BẬC 2 (Câu 5): Thanh điệu — KHÔNG ném câu "Cặp thanh điệu (T1+T4)" chưa dạy vào Cấp 1 của người mới (bậc 1–2)!
+  // Chỉ mở Cặp thanh điệu từ Cấp 2 trở lên hoặc người học đã có nền tảng (bậc >= 3).
+  const isStage1Beginner = !isLegendary && stage === 1 && startingLevel <= 2;
+  if (!isGentleBeginner && !isSoftStarter && !isStage1Beginner) {
     const twoSylWord = sessionWords.find((w) => detectAllTones(w.pinyin).length === 2);
     if (twoSylWord) {
       const [t1, t2] = detectAllTones(twoSylWord.pinyin);
@@ -640,7 +642,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
         allPairs.filter((p) => p !== correctPair),
         seed + 37,
       ).slice(0, 3);
-      const toneName = (t: string) => (t === '5' ? 'Nhẹ' : `T${t}`);
+      const toneName = (t: string) => (t === '5' ? 'Nhẹ' : `Thanh ${t}`);
       const opts = shuffleWithSeed([correctPair, ...distractorPairs], seed + 41).map((p) => {
         const [a, b] = p.split('-');
         return { label: `${toneName(a)} + ${toneName(b)}`, sub: p, value: p };
@@ -693,8 +695,8 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     }
   }
 
-  // BẬC 2 (Câu 6): Chiết tự Bộ thủ — chỉ bật khi đã làm quen mặt chữ (không ép ở bài đầu người mới tinh)
-  if (radicalsBundle && !isGentleBeginner && !isSoftStarter) {
+  // BẬC 2 (Câu 6): Chiết tự Bộ thủ — chỉ bật ở Cấp 2+ hoặc người đã có nền tảng (người mới Cấp 1 có bài Cấu tạo Hán tự riêng)
+  if (radicalsBundle && !isGentleBeginner && !isSoftStarter && !isStage1Beginner) {
     const radChallenge = buildRadicalAssemblyChallenge(focusWords, radicalsBundle, seed + 47);
     if (radChallenge) {
       const radOpts = shuffleWithSeed(
