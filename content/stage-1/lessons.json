@@ -556,7 +556,7 @@
                                                   }
                                               ]
                              },
-        "cultureTipVi":  "Người Trung Quốc thường chào buổi sáng ngắn gọn là 「早！」(Zǎo!) với bạn thân, còn với thầy cô hay người lớn tuổi sẽ nói 「您好！」(Nín hǎo!) hoặc 「老师好！」(Lǎoshī hǎo!).",
+        "cultureTipVi":  "Người Trung Quốc thường chào buổi sáng ngắn gọn là 「早！」(Zǎo!) với bạn thân, còn với thầy cô hay người lớn tuổi sẽ nói 「您好！」(Nín hǎo!) hoặc 「老师好！」(Lǎo shī hǎo!).",
         "newWords":  [
                          "w-001",
                          "w1-c001",
@@ -1058,7 +1058,7 @@
         "listeningTracks":  [
                                 {
                                     "id":  "tr-1-1",
-                                    "speaker":  "Linh",
+                                    "speaker":  "Tiểu Linh (小玲)",
                                     "hanzi":  "早上好！你好！",
                                     "pinyin":  "zǎo shang hǎo! nǐ hǎo!",
                                     "vi":  "Chào buổi sáng! Xin chào!",
@@ -1078,7 +1078,7 @@
                                 },
                                 {
                                     "id":  "tr-1-3",
-                                    "speaker":  "Linh",
+                                    "speaker":  "Tiểu Linh (小玲)",
                                     "hanzi":  "谢谢你！",
                                     "pinyin":  "xiè xie nǐ!",
                                     "vi":  "Cảm ơn bạn!",
@@ -1866,7 +1866,7 @@
         "listeningTracks":  [
                                 {
                                     "id":  "tr-2-1",
-                                    "speaker":  "Linh",
+                                    "speaker":  "Tiểu Linh (小玲)",
                                     "hanzi":  "你好！请问你叫什么名字？",
                                     "pinyin":  "nǐ hǎo! qǐng wèn nǐ jiào shén me míng zi?",
                                     "vi":  "Xin chào! Xin hỏi bạn tên là gì?",
@@ -1886,7 +1886,7 @@
                                 },
                                 {
                                     "id":  "tr-2-3",
-                                    "speaker":  "Linh",
+                                    "speaker":  "Tiểu Linh (小玲)",
                                     "hanzi":  "我叫小玲。很高兴认识你！",
                                     "pinyin":  "wǒ jiào Xiǎo Líng. hěn gāo xìng rèn shi nǐ!",
                                     "vi":  "Mình tên là Tiểu Linh. Rất vui được quen bạn!",
@@ -2663,7 +2663,7 @@
                                 },
                                 {
                                     "id":  "tr-3-2",
-                                    "speaker":  "Linh",
+                                    "speaker":  "Tiểu Linh (小玲)",
                                     "hanzi":  "今天是五月九号。",
                                     "pinyin":  "jīn tiān shì wǔ yuè jiǔ hào.",
                                     "vi":  "Hôm nay là ngày 9 tháng 5.",
@@ -2683,7 +2683,7 @@
                                 },
                                 {
                                     "id":  "tr-3-4",
-                                    "speaker":  "Linh",
+                                    "speaker":  "Tiểu Linh (小玲)",
                                     "hanzi":  "明天五月十号是我的生日！我今年二十岁了。",
                                     "pinyin":  "míng tiān wǔ yuè shí hào shì wǒ de shēng rì! wǒ jīn nián èr shí suì le.",
                                     "vi":  "Ngày mai 10 tháng 5 là sinh nhật mình! Năm nay mình 20 tuổi rồi.",
@@ -3461,7 +3461,7 @@
         "listeningTracks":  [
                                 {
                                     "id":  "tr-4-1",
-                                    "speaker":  "Linh",
+                                    "speaker":  "Tiểu Linh (小玲)",
                                     "hanzi":  "Yubao，你家有几口人？",
                                     "pinyin":  "Yubao, nǐ jiā yǒu jǐ kǒu rén?",
                                     "vi":  "Yubao ơi, nhà bạn có mấy người?",
@@ -3481,7 +3481,7 @@
                                 },
                                 {
                                     "id":  "tr-4-3",
-                                    "speaker":  "Linh",
+                                    "speaker":  "Tiểu Linh (小玲)",
                                     "hanzi":  "你有哥哥吗？",
                                     "pinyin":  "nǐ yǒu gē ge ma?",
                                     "vi":  "Bạn có anh trai không?",
@@ -4258,7 +4258,7 @@
                                 },
                                 {
                                     "id":  "tr-5-2",
-                                    "speaker":  "Linh",
+                                    "speaker":  "Tiểu Linh (小玲)",
                                     "hanzi":  "现在下午两点半。",
                                     "pinyin":  "xiàn zài xià wǔ liǎng diǎn bàn.",
                                     "vi":  "Bây giờ là 2 giờ rưỡi chiều.",
@@ -4278,7 +4278,7 @@
                                 },
                                 {
                                     "id":  "tr-5-4",
-                                    "speaker":  "Linh",
+                                    "speaker":  "Tiểu Linh (小玲)",
                                     "hanzi":  "有啊！小明也一起去吗？",
                                     "pinyin":  "yǒu a! Xiǎo Míng yě yì qǐ qù ma?",
                                     "vi":  "Có chứ! Tiểu Minh cũng đi cùng à?",
@@ -4573,7 +4573,7 @@
                                                   }
                                               ]
                              },
-        "cultureTipVi":  "Ở quán trà sữa Trung Quốc, nhớ 4 cụm thần thánh: 少糖 (ít đường), 无糖 (không đường), 少冰 (ít đá), 去冰 (không đá). Khi thanh toán chỉ cần hô 「买单！」(Mǎidān!).",
+        "cultureTipVi":  "Ở quán trà sữa Trung Quốc, nhớ 4 cụm thần thánh: 少糖 (ít đường), 无糖 (không đường), 少冰 (ít đá), 去冰 (không đá). Khi thanh toán chỉ cần hô 「买单！」(Mǎi dān!).",
         "newWords":  [
                          "w-103",
                          "w-104",

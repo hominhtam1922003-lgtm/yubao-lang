@@ -27,7 +27,8 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
   if (!topicId) {
     // THƯ VIỆN ĐÀI RADIO (112 track) & NHẬP VAI (29 kịch bản)
     const doneNodes = new Set(getDuoCompletedNodeKeys());
-    let activeStage = 1;
+    const lv = settings.startingLevel ?? 1;
+    let activeStage = lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
 
     const body = renderAppShell({
       root,

@@ -1,6 +1,7 @@
 import confetti from 'canvas-confetti';
 import { renderAppShell } from '../components/AppShell';
 import { audioService } from '../services/audioPlayer';
+import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import { loadStageWords } from '../services/contentLoader';
 import { detectAllTones, detectSyllableTone } from '../services/duoSessionGenerator';
 import { ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
@@ -289,16 +290,7 @@ const VIET_MINIMAL_PAIRS = [
 ];
 
 function speakZh(text: string, rate = 0.9): void {
-  try {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'zh-CN';
-    u.rate = rate;
-    window.speechSynthesis.speak(u);
-  } catch {
-    // ignore
-  }
+  speakChineseTts(text, rate);
 }
 
 export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => void> {
@@ -312,12 +304,15 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
   const wordByHanzi = new Map(allWords.map((w) => [w.hanzi, w]));
 
   const playSample = (hanzi: string, rate = 0.92) => {
+    stopLangSpeech();
     const found = wordByHanzi.get(hanzi);
     if (found?.audio) {
-      audioService.play(found.audio, rate);
+      void audioService.play(found.audio, rate).then((ok) => {
+        if (!ok) speakChineseTts(hanzi, rate);
+      });
       return;
     }
-    speakZh(hanzi, rate);
+    speakChineseTts(hanzi, rate);
   };
 
   const body = renderAppShell({

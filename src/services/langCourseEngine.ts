@@ -592,6 +592,20 @@ export function pickSmartLangDistractors(
   return out;
 }
 
+function formatLangSub(lang: LangCode, w: LangVocabItem): string {
+  if (lang !== 'ja') return w.reading || w.phonetic;
+  const hasKanji = /[\u4E00-\u9FFF]/.test(w.text);
+  return hasKanji && w.reading && w.reading !== w.text ? w.reading : w.phonetic;
+}
+
+function formatLangExplain(lang: LangCode, w: LangVocabItem): string {
+  const showReading =
+    Boolean(w.reading) &&
+    w.reading !== w.text &&
+    (lang !== 'ja' || /[\u4E00-\u9FFF]/.test(w.text));
+  return `${w.text} (${showReading ? `${w.reading} · ` : ''}${w.phonetic}) = ${w.meaningVi}`;
+}
+
 export function buildLangLessonSession(params: {
   lang: LangCode;
   unit: LangUnit;
@@ -633,11 +647,11 @@ export function buildLangLessonSession(params: {
         meaningVi: w.meaningVi,
         options: shuffleWithSeed([w, ...dist], seed + 13 + idx).map((x) => ({
           label: x.text,
-          sub: x.reading || x.phonetic,
+          sub: formatLangSub(lang, x),
           value: x.text,
         })),
         answer: w.text,
-        explainVi: `${w.text} (${w.reading ? `${w.reading} · ` : ''}${w.phonetic}) = ${w.meaningVi}`,
+        explainVi: formatLangExplain(lang, w),
         coachTipVi: w.noteVi || unit.grammar.vsVietnameseVi,
         sourceWord: w,
         hideHintsBeforeAnswer: isLegendary || unit.stage >= 2,
@@ -658,7 +672,7 @@ export function buildLangLessonSession(params: {
           value: x.id,
         })),
         answer: w.id,
-        explainVi: `${w.text} (${w.reading ? `${w.reading} · ` : ''}${w.phonetic}) = ${w.meaningVi}`,
+        explainVi: formatLangExplain(lang, w),
         coachTipVi: w.noteVi || (w.hanViet ? `Âm Hán–Việt: ${w.hanViet}` : undefined),
         sourceWord: w,
       });
@@ -701,11 +715,11 @@ export function buildLangLessonSession(params: {
         meaningVi: rw.meaningVi,
         options: shuffleWithSeed([rw, ...dist], seed + 33 + idx).map((x) => ({
           label: x.text,
-          sub: x.reading && x.reading !== x.text ? x.reading : x.phonetic,
+          sub: formatLangSub(lang, x),
           value: x.text,
         })),
         answer: rw.text,
-        explainVi: `${rw.text} (${rw.reading ? `${rw.reading} · ` : ''}${rw.phonetic}) = ${rw.meaningVi}`,
+        explainVi: formatLangExplain(lang, rw),
         coachTipVi: rw.noteVi,
         sourceWord: rw,
         hideHintsBeforeAnswer: false,
@@ -728,7 +742,7 @@ export function buildLangLessonSession(params: {
       meaningVi: pureW.meaningVi,
       options: shuffleWithSeed([pureW, ...dist], seed + 47).map((x) => ({
         label: x.text,
-        sub: x.reading || x.phonetic,
+        sub: formatLangSub(lang, x),
         value: x.text,
       })),
       answer: pureW.text,

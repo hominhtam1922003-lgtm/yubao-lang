@@ -50,7 +50,7 @@
                          }
                      ],
         "audio":  "audio/teacher-a724614bedb6.mp3",
-        "topicId":  6
+        "topicId":  1
     },
     {
         "id":  "w-003",
@@ -782,7 +782,7 @@
                          }
                      ],
         "audio":  "audio/teacher-6a975d08788f.mp3",
-        "topicId":  4
+        "topicId":  2
     },
     {
         "id":  "w-032",
@@ -857,7 +857,7 @@
                          }
                      ],
         "audio":  "audio/teacher-4c012dc93e19.mp3",
-        "topicId":  2
+        "topicId":  7
     },
     {
         "id":  "w-035",
@@ -1479,7 +1479,7 @@
                      ],
         "audio":  "audio/teacher-cce32e8a001f.mp3",
         "literalVi":  "越 (Việt) + 南 (phương Nam)",
-        "usageNoteVi":  "Ngôn ngữ tiếng Việt là 越南语 (Yuènányǔ).",
+        "usageNoteVi":  "Ngôn ngữ tiếng Việt là 越南语 (Yuè nán yǔ).",
         "partOfSpeech":  "Danh từ",
         "topicId":  2
     },
@@ -1980,7 +1980,7 @@
                          }
                      ],
         "audio":  "audio/teacher-7fff09f5dda0.mp3",
-        "topicId":  7
+        "topicId":  2
     },
     {
         "id":  "w-082",
@@ -2026,7 +2026,7 @@
                          }
                      ],
         "audio":  "audio/teacher-36caa077a121.mp3",
-        "topicId":  3
+        "topicId":  4
     },
     {
         "id":  "w-084",
@@ -2575,7 +2575,7 @@
                      ],
         "audio":  "audio/teacher-7b8e4ec6f31a.mp3",
         "literalVi":  "奶 (sữa) + 茶 (trà)",
-        "usageNoteVi":  "Trà sữa trân châu là 珍珠奶茶 (zhēnzhū nǎichá).",
+        "usageNoteVi":  "Trà sữa trân châu là 珍珠奶茶 (zhēn zhū nǎi chá).",
         "partOfSpeech":  "Danh từ",
         "topicId":  6
     },
@@ -3078,7 +3078,7 @@
                          }
                      ],
         "audio":  "audio/teacher-86c96a259d71.mp3",
-        "topicId":  3
+        "topicId":  6
     },
     {
         "id":  "w-128",
@@ -3649,7 +3649,7 @@
                      ],
         "audio":  "audio/teacher-37072b470a2c.mp3",
         "literalVi":  "生 (sinh ra) + 日 (ngày)",
-        "usageNoteVi":  "Chúc sinh nhật: 生日快乐！(Shēngrì kuàilè!).",
+        "usageNoteVi":  "Chúc sinh nhật: 生日快乐！(Shēng rì kuài lè!).",
         "partOfSpeech":  "Danh từ",
         "topicId":  3
     },
@@ -4391,7 +4391,7 @@
                          }
                      ],
         "audio":  "audio/teacher-ebb1610fa13c.mp3",
-        "topicId":  7
+        "topicId":  4
     },
     {
         "id":  "w-184",
@@ -4410,7 +4410,7 @@
                          }
                      ],
         "audio":  "audio/teacher-3f0dbf3e2a39.mp3",
-        "topicId":  2
+        "topicId":  8
     },
     {
         "id":  "w-185",
@@ -4610,7 +4610,7 @@
                          }
                      ],
         "audio":  "audio/teacher-11bd8dd6697c.mp3",
-        "topicId":  2
+        "topicId":  5
     },
     {
         "id":  "w-195",
@@ -4806,7 +4806,7 @@
                          }
                      ],
         "audio":  "audio/teacher-92f5413a753c.mp3",
-        "topicId":  8
+        "topicId":  5
     },
     {
         "id":  "w-205",
@@ -4852,7 +4852,7 @@
         "id":  "w-207",
         "hanzi":  "妈",
         "pinyin":  "mā",
-        "meaningVi":  "mẹ, má",
+        "meaningVi":  "mẹ, má (gọi thân mật / dạng rút gọn của 妈妈)",
         "radical":  "女",
         "level":  1,
         "frequency":  517,
@@ -4966,7 +4966,7 @@
                          }
                      ],
         "audio":  "audio/teacher-b0d2c6df7c8e.mp3",
-        "topicId":  7
+        "topicId":  2
     },
     {
         "id":  "w-213",
@@ -5004,7 +5004,7 @@
                          }
                      ],
         "audio":  "audio/teacher-f06807adf688.mp3",
-        "topicId":  4
+        "topicId":  2
     },
     {
         "id":  "w-215",
@@ -5281,7 +5281,7 @@
                          }
                      ],
         "audio":  "audio/teacher-1dc0a73a9946.mp3",
-        "topicId":  5
+        "topicId":  8
     },
     {
         "id":  "w-229",
@@ -5301,7 +5301,7 @@
                          }
                      ],
         "audio":  "audio/teacher-dbda37264e8e.mp3",
-        "topicId":  2
+        "topicId":  7
     },
     {
         "id":  "w-230",
@@ -5321,7 +5321,7 @@
                          }
                      ],
         "audio":  "audio/teacher-d9086ff07412.mp3",
-        "topicId":  7
+        "topicId":  2
     },
     {
         "id":  "w-231",
@@ -5380,7 +5380,7 @@
                          }
                      ],
         "audio":  "audio/teacher-cbea08493828.mp3",
-        "topicId":  5
+        "topicId":  8
     },
     {
         "id":  "w-234",
@@ -5400,7 +5400,7 @@
                          }
                      ],
         "audio":  "audio/teacher-9b7c2bed9f73.mp3",
-        "topicId":  3
+        "topicId":  4
     },
     {
         "id":  "w-235",
@@ -5440,7 +5440,7 @@
                          }
                      ],
         "audio":  "audio/teacher-12868ed6598d.mp3",
-        "topicId":  3
+        "topicId":  8
     },
     {
         "id":  "w-237",
@@ -5460,7 +5460,7 @@
                          }
                      ],
         "audio":  "audio/teacher-29b58c8956c6.mp3",
-        "topicId":  3
+        "topicId":  8
     },
     {
         "id":  "w-238",
@@ -5500,7 +5500,7 @@
                          }
                      ],
         "audio":  "audio/teacher-a9a1de21997a.mp3",
-        "topicId":  8
+        "topicId":  7
     },
     {
         "id":  "w-240",
@@ -5619,7 +5619,7 @@
                          }
                      ],
         "audio":  "audio/teacher-b4aedff40626.mp3",
-        "topicId":  8
+        "topicId":  2
     },
     {
         "id":  "w-246",
@@ -5718,7 +5718,7 @@
                          }
                      ],
         "audio":  "audio/teacher-37e347e7fc8d.mp3",
-        "topicId":  8
+        "topicId":  5
     },
     {
         "id":  "w-251",
@@ -5838,7 +5838,7 @@
                          }
                      ],
         "audio":  "audio/teacher-30f4d11c2bea.mp3",
-        "topicId":  4
+        "topicId":  8
     },
     {
         "id":  "w-257",
@@ -5858,13 +5858,13 @@
                          }
                      ],
         "audio":  "audio/teacher-ebaac68dacf8.mp3",
-        "topicId":  2
+        "topicId":  4
     },
     {
         "id":  "w-258",
         "hanzi":  "爸",
         "pinyin":  "bà",
-        "meaningVi":  "bố, ba",
+        "meaningVi":  "bố, ba (gọi thân mật / dạng rút gọn của 爸爸)",
         "radical":  "父",
         "level":  1,
         "frequency":  1142,
@@ -5918,7 +5918,7 @@
                          }
                      ],
         "audio":  "audio/teacher-7c3e8a6e45ae.mp3",
-        "topicId":  2
+        "topicId":  7
     },
     {
         "id":  "w-261",
@@ -5938,7 +5938,7 @@
                          }
                      ],
         "audio":  "audio/teacher-bdffb6458d92.mp3",
-        "topicId":  2
+        "topicId":  5
     },
     {
         "id":  "w-262",
@@ -5998,7 +5998,7 @@
                          }
                      ],
         "audio":  "audio/teacher-4c4c718f6ed3.mp3",
-        "topicId":  6
+        "topicId":  8
     },
     {
         "id":  "w-265",
@@ -6215,7 +6215,7 @@
                          }
                      ],
         "audio":  "audio/teacher-ed3333cb9f27.mp3",
-        "topicId":  3
+        "topicId":  1
     },
     {
         "id":  "w-276",
@@ -6235,7 +6235,7 @@
                          }
                      ],
         "audio":  "audio/teacher-4985ea3e9bbc.mp3",
-        "topicId":  7
+        "topicId":  8
     },
     {
         "id":  "w-277",
@@ -6315,7 +6315,7 @@
                          }
                      ],
         "audio":  "audio/teacher-fe2dfe298ea4.mp3",
-        "topicId":  5
+        "topicId":  8
     },
     {
         "id":  "w-281",
@@ -6355,7 +6355,7 @@
                          }
                      ],
         "audio":  "audio/teacher-56535f7d63a9.mp3",
-        "topicId":  5
+        "topicId":  8
     },
     {
         "id":  "w-283",
@@ -6619,7 +6619,7 @@
         "id":  "w-296",
         "hanzi":  "妹",
         "pinyin":  "mèi",
-        "meaningVi":  "em gái",
+        "meaningVi":  "em gái (dạng rút gọn của 妹妹)",
         "radical":  "女",
         "level":  1,
         "frequency":  2496,
@@ -6639,7 +6639,7 @@
         "id":  "w-297",
         "hanzi":  "这儿",
         "pinyin":  "zhè r",
-        "meaningVi":  "ở đây, đây",
+        "meaningVi":  "ở đây, đây (khẩu ngữ miền Bắc / tương đương 这里)",
         "radical":  "辶",
         "level":  1,
         "frequency":  2522,
@@ -6659,7 +6659,7 @@
         "id":  "w-298",
         "hanzi":  "哪儿",
         "pinyin":  "nǎ r",
-        "meaningVi":  "ở đâu, đâu",
+        "meaningVi":  "ở đâu, đâu (khẩu ngữ miền Bắc / tương đương 哪里)",
         "radical":  "口",
         "level":  1,
         "frequency":  2534,
@@ -6693,7 +6693,7 @@
                          }
                      ],
         "audio":  "audio/teacher-10c049652481.mp3",
-        "topicId":  7
+        "topicId":  6
     },
     {
         "id":  "w-300",
@@ -6713,7 +6713,7 @@
                          }
                      ],
         "audio":  "audio/teacher-fa4a07bfdf0b.mp3",
-        "topicId":  3
+        "topicId":  1
     },
     {
         "id":  "w-301",
@@ -6753,7 +6753,7 @@
                          }
                      ],
         "audio":  "audio/teacher-fae4c8b060d9.mp3",
-        "topicId":  3
+        "topicId":  5
     },
     {
         "id":  "w-303",
@@ -6933,7 +6933,7 @@
                          }
                      ],
         "audio":  "audio/teacher-c3c217065325.mp3",
-        "topicId":  2
+        "topicId":  4
     },
     {
         "id":  "w-312",
@@ -6953,7 +6953,7 @@
                          }
                      ],
         "audio":  "audio/teacher-886a8639342f.mp3",
-        "topicId":  8
+        "topicId":  2
     },
     {
         "id":  "w-313",
@@ -6993,7 +6993,7 @@
                          }
                      ],
         "audio":  "audio/teacher-49d86f8bb8b6.mp3",
-        "topicId":  2
+        "topicId":  4
     },
     {
         "id":  "w-315",
@@ -7053,7 +7053,7 @@
                          }
                      ],
         "audio":  "audio/teacher-83da4cd47d22.mp3",
-        "topicId":  7
+        "topicId":  4
     },
     {
         "id":  "w-318",
@@ -7093,13 +7093,13 @@
                          }
                      ],
         "audio":  "audio/teacher-2225bae628a0.mp3",
-        "topicId":  8
+        "topicId":  2
     },
     {
         "id":  "w-320",
         "hanzi":  "那儿",
         "pinyin":  "nà r",
-        "meaningVi":  "ở đó, đằng kia, đó",
+        "meaningVi":  "ở đó, đằng kia (khẩu ngữ miền Bắc / tương đương 那里)",
         "radical":  "阝",
         "level":  1,
         "frequency":  3421,
@@ -7158,7 +7158,7 @@
         "id":  "w-323",
         "hanzi":  "姐",
         "pinyin":  "jiě",
-        "meaningVi":  "chị gái, chị",
+        "meaningVi":  "chị gái, chị (gọi thân mật / dạng rút gọn của 姐姐)",
         "radical":  "女",
         "level":  1,
         "frequency":  3576,
@@ -7232,7 +7232,7 @@
                          }
                      ],
         "audio":  "audio/teacher-ad01634a085e.mp3",
-        "topicId":  4
+        "topicId":  6
     },
     {
         "id":  "w-327",
@@ -7432,7 +7432,7 @@
                          }
                      ],
         "audio":  "audio/teacher-f438af7b13f8.mp3",
-        "topicId":  6
+        "topicId":  8
     },
     {
         "id":  "w-337",
@@ -7551,7 +7551,7 @@
                          }
                      ],
         "audio":  "audio/teacher-c0beb22b27c9.mp3",
-        "topicId":  3
+        "topicId":  4
     },
     {
         "id":  "w-343",
@@ -7671,7 +7671,7 @@
                          }
                      ],
         "audio":  "audio/teacher-18260b58eb85.mp3",
-        "topicId":  6
+        "topicId":  5
     },
     {
         "id":  "w-349",
@@ -7731,7 +7731,7 @@
                          }
                      ],
         "audio":  "audio/teacher-563b34727522.mp3",
-        "topicId":  6
+        "topicId":  8
     },
     {
         "id":  "w-352",
@@ -7757,7 +7757,7 @@
         "id":  "w-353",
         "hanzi":  "弟",
         "pinyin":  "dì",
-        "meaningVi":  "em trai",
+        "meaningVi":  "em trai (dạng rút gọn của 弟弟)",
         "radical":  "弓",
         "level":  1,
         "frequency":  6568,
@@ -7791,7 +7791,7 @@
                          }
                      ],
         "audio":  "audio/teacher-afe97e1b2610.mp3",
-        "topicId":  4
+        "topicId":  7
     },
     {
         "id":  "w-355",
@@ -7891,13 +7891,13 @@
                          }
                      ],
         "audio":  "audio/teacher-079984f8b249.mp3",
-        "topicId":  8
+        "topicId":  5
     },
     {
         "id":  "w-360",
         "hanzi":  "星期天",
         "pinyin":  "Xīng qī tiān",
-        "meaningVi":  "Chủ nhật",
+        "meaningVi":  "Chủ nhật (khẩu ngữ; dùng hằng ngày)",
         "radical":  "日",
         "level":  1,
         "frequency":  7577,
@@ -7910,7 +7910,7 @@
                          }
                      ],
         "audio":  "audio/teacher-4f674b27da59.mp3",
-        "topicId":  2
+        "topicId":  3
     },
     {
         "id":  "w-361",
@@ -7970,7 +7970,7 @@
                          }
                      ],
         "audio":  "audio/teacher-8d0e04f074b9.mp3",
-        "topicId":  6
+        "topicId":  8
     },
     {
         "id":  "w-364",
@@ -7990,7 +7990,7 @@
                          }
                      ],
         "audio":  "audio/teacher-ae15a02f1e6b.mp3",
-        "topicId":  5
+        "topicId":  2
     },
     {
         "id":  "w-365",
@@ -8070,7 +8070,7 @@
                          }
                      ],
         "audio":  "audio/teacher-8e197d4576a4.mp3",
-        "topicId":  3
+        "topicId":  1
     },
     {
         "id":  "w-369",
@@ -8135,7 +8135,7 @@
         "id":  "w-372",
         "hanzi":  "星期日",
         "pinyin":  "Xīng qī rì",
-        "meaningVi":  "Chủ nhật",
+        "meaningVi":  "Chủ nhật (văn viết / trang trọng hơn 星期天)",
         "radical":  "日",
         "level":  1,
         "frequency":  12997,
@@ -8149,7 +8149,7 @@
                          }
                      ],
         "audio":  "audio/teacher-a589f71daa30.mp3",
-        "topicId":  2
+        "topicId":  3
     },
     {
         "id":  "w-373",
@@ -8189,7 +8189,7 @@
                          }
                      ],
         "audio":  "audio/teacher-6c685645d842.mp3",
-        "topicId":  5
+        "topicId":  8
     },
     {
         "id":  "w-375",
@@ -8208,7 +8208,7 @@
                          }
                      ],
         "audio":  "audio/teacher-2fa3603f72ac.mp3",
-        "topicId":  4
+        "topicId":  8
     },
     {
         "id":  "w-376",
@@ -8248,7 +8248,7 @@
                          }
                      ],
         "audio":  "audio/teacher-8b1ad4b2b04e.mp3",
-        "topicId":  4
+        "topicId":  8
     },
     {
         "id":  "w-378",
@@ -8268,7 +8268,7 @@
                          }
                      ],
         "audio":  "audio/teacher-33feba2a41d3.mp3",
-        "topicId":  2
+        "topicId":  8
     },
     {
         "id":  "w-379",
@@ -8288,7 +8288,7 @@
                          }
                      ],
         "audio":  "audio/teacher-718147235935.mp3",
-        "topicId":  3
+        "topicId":  8
     },
     {
         "id":  "w-380",
@@ -8347,7 +8347,7 @@
                          }
                      ],
         "audio":  "audio/teacher-ab2802fd7cb2.mp3",
-        "topicId":  2
+        "topicId":  1
     },
     {
         "id":  "w-383",
@@ -8367,7 +8367,7 @@
                          }
                      ],
         "audio":  "audio/teacher-992d85227287.mp3",
-        "topicId":  7
+        "topicId":  5
     },
     {
         "id":  "w-384",
@@ -8387,7 +8387,7 @@
                          }
                      ],
         "audio":  "audio/teacher-743448152ab4.mp3",
-        "topicId":  5
+        "topicId":  8
     },
     {
         "id":  "w-385",
@@ -8407,7 +8407,7 @@
                          }
                      ],
         "audio":  "audio/teacher-b677fe82088f.mp3",
-        "topicId":  4
+        "topicId":  8
     },
     {
         "id":  "w-386",
@@ -8447,13 +8447,13 @@
                          }
                      ],
         "audio":  "audio/teacher-f3b8501f3d1f.mp3",
-        "topicId":  3
+        "topicId":  2
     },
     {
         "id":  "w-388",
         "hanzi":  "面条儿",
         "pinyin":  "miàn tiáo r",
-        "meaningVi":  "mì sợi",
+        "meaningVi":  "mì sợi (cách nói cuốn lưỡi miền Bắc / tương đương 面条)",
         "radical":  "面",
         "level":  1,
         "frequency":  1000000,

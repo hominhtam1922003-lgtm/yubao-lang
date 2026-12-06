@@ -15,14 +15,15 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
   const doneSet = new Set(lp.completedSteps);
 
   if (!unitId) {
-    let activeStage: 1 | 2 | 3 | 4 = 1;
+    const lv = settings.startingLevel ?? 1;
+    let activeStage: 1 | 2 | 3 | 4 = lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
     const body = renderLangAppShell({ root, lang, progress, settings });
     const renderLib = () => {
       const units = course.units.filter((u) => u.stage === activeStage);
       body.innerHTML = `
         <div style="margin-bottom:16px;">
           <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Truyện Tương Tác · ${escapeHtml(course.schoolNameVi)}</h1>
-          <div style="font-size:14px;color:var(--ac-muted);">Đọc từng lượt thoại kèm phát âm bản xứ 2 tốc độ và trả lời câu hỏi hiểu ý xen giữa truyện.</div>
+          <div style="font-size:14px;color:var(--ac-muted);">Đọc từng lượt thoại kèm phát âm bản xứ 2 tốc độ và trả lời câu hỏi hiểu ý sau khi đọc xong truyện.</div>
         </div>
         <div class="ac-stage-bar" style="margin-bottom:18px;">
           ${course.stages

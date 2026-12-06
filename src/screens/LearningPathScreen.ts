@@ -1,5 +1,6 @@
 import { renderAppShell } from '../components/AppShell';
 import { audioService } from '../services/audioPlayer';
+import { speakChineseTts } from '../services/langSpeech';
 import {
   currentTrack,
   loadCurriculum,
@@ -224,7 +225,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
           ${words
             .map(
               (w) => `
-              <button type="button" class="yw-match-card" data-gb-audio="${escapeHtml(w.audio ?? '')}" style="min-height:76px;padding:10px 12px;text-align:left;align-items:flex-start;">
+              <button type="button" class="yw-match-card" data-gb-audio="${escapeHtml(w.audio ?? '')}" data-gb-hanzi="${escapeHtml(w.hanzi)}" style="min-height:76px;padding:10px 12px;text-align:left;align-items:flex-start;">
                 <span class="pinyin" style="font-size:13.5px;">${colorizeTonePinyin(w.pinyin)}</span>
                 <span class="hanzi" style="font-size:24px;">${escapeHtml(formatHanziForDisplay(w.hanzi))}</span>
                 <span style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(w.meaningVi)}</span>
@@ -250,7 +251,14 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
     modal.querySelectorAll<HTMLElement>('[data-gb-audio]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const a = btn.dataset.gbAudio;
-        if (a) audioService.play(a, 0.95);
+        const hz = btn.dataset.gbHanzi ?? '';
+        if (a) {
+          void audioService.play(a, 0.95).then((ok) => {
+            if (!ok && hz) speakChineseTts(hz, 0.92);
+          });
+        } else if (hz) {
+          speakChineseTts(hz, 0.92);
+        }
       });
     });
     document.body.appendChild(modal);

@@ -2,6 +2,7 @@ import confetti from 'canvas-confetti';
 import HanziWriter from 'hanzi-writer';
 import { renderAppShell } from '../components/AppShell';
 import { audioService } from '../services/audioPlayer';
+import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import { loadRadicals, loadStageWords } from '../services/contentLoader';
 import {
   analyzeHanziVietnamese,
@@ -24,16 +25,7 @@ import { colorizeTonePinyin, pinyinForHanzi } from '../utils/pinyinLookup';
 import { shuffleWithSeed } from '../utils/shuffle';
 
 function speakZh(text: string, rate = 0.9): void {
-  try {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'zh-CN';
-    u.rate = rate;
-    window.speechSynthesis.speak(u);
-  } catch {
-    // ignore
-  }
+  speakChineseTts(text, rate);
 }
 
 export async function renderHanziLabScreen(root: HTMLElement): Promise<() => void> {
@@ -75,9 +67,12 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
   const totalUniqueChars = seenGlobal.size;
 
   const playCharAudio = (ch: string) => {
+    stopLangSpeech();
     const exact = wordByHanzi.get(ch);
     if (exact?.audio) {
-      audioService.play(exact.audio, 0.95);
+      void audioService.play(exact.audio, 0.95).then((ok) => {
+        if (!ok) speakChineseTts(ch, 0.9);
+      });
       return;
     }
     speakZh(ch, 0.9);

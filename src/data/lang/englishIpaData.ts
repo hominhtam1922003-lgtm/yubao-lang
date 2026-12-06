@@ -71,7 +71,7 @@ export const ENGLISH_IPA_GROUPS: IpaGroup[] = [
       { ipa: 's', example: 'sun', wordIpa: '/sʌn/', vi: 'mặt trời', tipVi: 'Xì hơi gọn qua khe răng — cực quan trọng cho số nhiều & sở hữu.' },
       { ipa: 'z', example: 'zoo', wordIpa: '/zuː/', vi: 'sở thú', tipVi: 'Như "s" nhưng rung cổ tạo tiếng vo ve.' },
       { ipa: 'ʃ', example: 'she', wordIpa: '/ʃiː/', vi: 'cô ấy', tipVi: 'Chu môi tròn, thổi hơi dài như suỵt "shhh".' },
-      { ipa: 'ʒ', example: 'vision', wordIpa: '/ˈvɪʒn/', vi: 'tầm nhìn', tipVi: 'Chu môi tròn như /ʃ/ nhưng rung cổ.' },
+      { ipa: 'ʒ', example: 'vision', wordIpa: '/ˈvɪʒən/', vi: 'tầm nhìn', tipVi: 'Chu môi tròn như /ʃ/ nhưng rung cổ.' },
       { ipa: 'tʃ', example: 'chair', wordIpa: '/tʃeər/', vi: 'cái ghế', tipVi: 'Chu môi bật dứt khoát "ch" vô thanh.' },
       { ipa: 'dʒ', example: 'job', wordIpa: '/dʒɑːb/', vi: 'công việc', tipVi: 'Chu môi bật có rung cổ.' },
       { ipa: 'm', example: 'milk', wordIpa: '/mɪlk/', vi: 'sữa', tipVi: 'Khép môi, âm ra qua mũi.' },

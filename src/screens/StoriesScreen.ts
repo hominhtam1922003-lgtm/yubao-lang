@@ -46,7 +46,8 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
     ]);
     const byStage = [r1, r2, r3, r4];
     const doneNodes = new Set(getDuoCompletedNodeKeys());
-    let activeStage = 1;
+    const lv = settings.startingLevel ?? 1;
+    let activeStage = lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
 
     const body = renderAppShell({
       root,
@@ -59,7 +60,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
       body.innerHTML = `
         <div style="margin-bottom:16px;">
           <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Truyện Tương Tác</h1>
-          <div style="font-size:14px;color:var(--ac-muted);">Mở từng câu thoại kèm âm thanh thật, chạm bất kỳ chữ Hán nào để tra nghĩa & lưu FSRS, trả lời câu hỏi xen giữa truyện.</div>
+          <div style="font-size:14px;color:var(--ac-muted);">Mở từng câu thoại kèm âm thanh thật, chạm bất kỳ chữ Hán nào để tra nghĩa & lưu FSRS, trả lời câu hỏi đọc hiểu cuối truyện.</div>
         </div>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">

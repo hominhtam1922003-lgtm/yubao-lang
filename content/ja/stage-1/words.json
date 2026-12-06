@@ -1987,7 +1987,7 @@
                       "unitId":  2,
                       "text":  "ビール",
                       "reading":  "びーる",
-                      "phonetic":  "biiru",
+                      "phonetic":  "bīru",
                       "meaningVi":  "bia",
                       "example":  {
                                       "target":  "仕事の後でビールを飲みます。",
@@ -2266,7 +2266,7 @@
                       "unitId":  2,
                       "text":  "アイスクリーム",
                       "reading":  "あいすくりーむ",
-                      "phonetic":  "aisukuriimu",
+                      "phonetic":  "aisukurīmu",
                       "meaningVi":  "kem lạnh",
                       "example":  {
                                       "target":  "抹茶アイスクリームが好きです。",
@@ -4278,7 +4278,7 @@
                       "unitId":  3,
                       "text":  "レシート",
                       "reading":  "れしーと",
-                      "phonetic":  "reshiito",
+                      "phonetic":  "reshīto",
                       "meaningVi":  "hóa đơn / biên lai",
                       "example":  {
                                       "target":  "レシートをください。",

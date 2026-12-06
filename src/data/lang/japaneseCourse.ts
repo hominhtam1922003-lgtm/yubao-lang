@@ -1078,11 +1078,11 @@ const JAPANESE_UNITS: LangUnit[] = [
       ['読める', 'よめる', 'yomeru', 'có thể đọc', '新聞が少し読めるようになりました。', 'しんぶんがすこしよめるようになりました。', 'Tôi đã bắt đầu đọc được báo.', 'Độc'],
       ['書ける', 'かける', 'kakeru', 'có thể viết', 'ひらがなは全部書けます。', 'ひらがなはぜんぶかけます。', 'Tôi có thể viết toàn bộ Hiragana.', 'Thư'],
       ['成長', 'せいちょう', 'seichou', 'trưởng thành / tiến bộ', '自分の成長を感じます。', 'じぶんのせいちょうをかんじます。', 'Tôi cảm nhận rõ sự tiến bộ của mình.', 'Thành Trưởng'],
-      ['習慣', 'しゅうかん', 'shuukan', 'thói quen', '良い習慣を続けることが大事です。', 'よいしゅうかんをつづけることがだいじです。', 'Duy trì thói quen tốt rất quan trọng.', 'Tập Quán'],
+      ['習慣', 'しゅうかん', 'shūkan', 'thói quen', '良い習慣を続けることが大事です。', 'よいしゅうかんをつづけることがだいじです。', 'Duy trì thói quen tốt rất quan trọng.', 'Tập Quán'],
       ['目標', 'もくひょう', 'mokuhyou', 'mục tiêu', '今年の目標はN3合格です。', 'ことしのもくひょうはえぬさんごうかくです。', 'Mục tiêu năm nay là đỗ N3.', 'Mục Tiêu'],
       ['合格', 'ごうかく', 'goukaku', 'thi đỗ / vượt qua', '試験に合格しました！', 'しけんにごうかくしました！', 'Tôi đã thi đỗ kỳ thi rồi!', 'Hợp Cách'],
       ['努力', 'どりょく', 'doryoku', 'nỗ lực', '毎日の努力が実を結びます。', 'まいにちのどりょくがみをむすびます。', 'Nỗ lực mỗi ngày sẽ kết trái.', 'Nỗ Lực'],
-      ['工夫', 'くふう', 'kufuu', 'sáng tạo / tìm cách hay', '覚え方をいろいろ工夫しています。', 'おぼえかたをいろいろくふうしています。', 'Tôi tìm nhiều mẹo hay để ghi nhớ.', 'Công Phu'],
+      ['工夫', 'くふう', 'kufū', 'sáng tạo / tìm cách hay', '覚え方をいろいろ工夫しています。', 'おぼえかたをいろいろくふうしています。', 'Tôi tìm nhiều mẹo hay để ghi nhớ.', 'Công Phu'],
       ['自信', 'じしん', 'jishin', 'sự tự tin', '少しずつ自信がついてきました。', 'すこしずつじしんがついてきました。', 'Từng chút một tôi đã tự tin hơn.', 'Tự Tín'],
     ]),
     story: {

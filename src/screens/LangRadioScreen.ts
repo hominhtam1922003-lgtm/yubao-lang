@@ -15,7 +15,8 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
   const doneSet = new Set(lp.completedSteps);
 
   if (!unitId) {
-    let activeStage: 1 | 2 | 3 | 4 = 1;
+    const lv = settings.startingLevel ?? 1;
+    let activeStage: 1 | 2 | 3 | 4 = lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
     const body = renderLangAppShell({ root, lang, progress, settings });
     const renderLib = () => {
       const units = course.units.filter((u) => u.stage === activeStage);
