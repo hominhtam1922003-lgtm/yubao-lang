@@ -295,6 +295,23 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
         </div>
       </div>
 
+      ${(() => {
+        const lv = settings.startingLevel ?? 1;
+        const lvName = lv <= 1 ? 'Nhập môn (4 từ/bài · Bật Pinyin)' : lv === 2 ? 'Cơ bản (5 từ/bài · Bật Pinyin)' : lv === 3 ? 'Giao tiếp (Đủ dạng bài)' : lv === 4 ? 'Đọc hiểu (Pinyin từ mới)' : 'Chuyên sâu (Ẩn Pinyin mặc định)';
+        const reasonMeta: Record<string, { label: string; cta: string; href: string }> = {
+          career: { label: 'Mục tiêu Sự nghiệp · Ưu tiên giao tiếp công sở', cta: 'Thi thử HSK →', href: '#/mock-test' },
+          exam: { label: 'Mục tiêu Chứng chỉ HSK · Luyện sát đề thi', cta: 'Vào Thi thử HSK →', href: '#/mock-test' },
+          travel: { label: 'Mục tiêu Du lịch · Ưu tiên nghe nói thực chiến', cta: 'Mở Radio & Nhập vai →', href: '#/radio' },
+          culture: { label: 'Mục tiêu Phim ảnh & Văn hóa · Ưu tiên đọc hiểu', cta: 'Mở Truyện tương tác →', href: '#/stories' },
+          brain: { label: 'Mục tiêu Thói quen mỗi ngày · Nhẹ nhàng cùng FSRS', cta: 'Mở Ôn tập FSRS →', href: '#/review' },
+        };
+        const r = reasonMeta[settings.reason ?? 'brain'] ?? reasonMeta.brain;
+        return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 14px;border-radius:14px;background:var(--ac-surface);border:1.5px solid var(--ac-border);margin-bottom:14px;font-size:13px;">
+          <div><strong style="color:var(--ac-brand-text);">${escapeHtml(lvName)}</strong> <span style="color:var(--ac-muted);">· ${escapeHtml(r.label)}</span></div>
+          <a href="${r.href}" style="font-weight:800;color:var(--ac-brand-text);text-decoration:none;white-space:nowrap;">${escapeHtml(r.cta)}</a>
+        </div>`;
+      })()}
+
       ${
         toastMsg
           ? `<div style="padding:11px 15px;border-radius:14px;background:var(--ac-brand-soft);border:1.5px solid rgba(16,185,129,0.35);color:var(--ac-brand-text);font-weight:700;font-size:13.5px;margin-bottom:16px;">${escapeHtml(toastMsg)}</div>`

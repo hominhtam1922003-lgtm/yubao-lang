@@ -591,8 +591,8 @@ export function buildLangLessonSession(params: {
   const pickDistractors = (target: LangVocabItem, salt: number, count = 3): LangVocabItem[] =>
     pickSmartLangDistractors(target, chosen, mergedWords.length >= 6 ? mergedWords : pool, count, seed + salt);
 
-  // 1-2 (người mới hoàn toàn: 3 câu nhận diện nhẹ có IPA/Furigana; chuẩn: 2 câu)
-  chosen.slice(0, isGentleBeginner ? Math.min(3, chosen.length) : 2).forEach((w, idx) => {
+  // 1-2 (người mới hoàn toàn: giới thiệu ĐỦ CẢ 4 từ lõi có IPA/Furigana; chuẩn: 2 câu)
+  chosen.slice(0, isGentleBeginner ? chosen.length : 2).forEach((w, idx) => {
     const dist = pickDistractors(w, 11 + idx * 17);
     if (isLegendary) {
       qs.push({
@@ -736,8 +736,8 @@ export function buildLangLessonSession(params: {
     });
   }
 
-  // 6: Điền khung ngữ pháp (`patterns`)
-  if (unit.patterns.length > 0) {
+  // 6: Điền khung ngữ pháp (`patterns`) — bỏ qua ở 3 bài đầu người mới tinh (tránh chứa từ chưa học như "Where/from" hay "わたし/学生")
+  if (!isGentleBeginner && unit.patterns.length > 0) {
     const pat = unit.patterns[(stepIndex - 1) % unit.patterns.length];
     qs.push({
       id: `${lang}-pat-${pat.id}`,
@@ -758,8 +758,8 @@ export function buildLangLessonSession(params: {
     });
   }
 
-  // 7: Dịch Ngoại ngữ -> Việt (kèm Tap-to-Peek)
-  const wToVi = chosen.find((w) => w.example?.target) ?? chosen[0];
+  // 7: Dịch Ngoại ngữ -> Việt — bỏ qua ở 3 bài đầu người mới tinh để 100% bài học xoay quanh đúng 4 từ lõi
+  const wToVi = isGentleBeginner ? undefined : (chosen.find((w) => w.example?.target) ?? chosen[0]);
   if (wToVi) {
     const exViObj = pickExampleForWord(wToVi, seed + 19);
     const viToks = splitViTiles(exViObj.vi);

@@ -108,7 +108,12 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     const micros = buildLangMicroLessons(unit, stageExtraWords, lang);
     totalSteps = Math.max(1, micros.length);
     stepIndex = opts.mode === 'unit' ? Math.max(1, Math.min(totalSteps, opts.stepIndex)) : 1;
-    introWords = opts.mode === 'unit' ? (micros[Math.min(micros.length - 1, Math.max(0, stepIndex - 1))]?.words ?? unit.words.slice(0, 5)) : [];
+    const rawIntroWords =
+      opts.mode === 'unit'
+        ? (micros[Math.min(micros.length - 1, Math.max(0, stepIndex - 1))]?.words ?? unit.words.slice(0, 5))
+        : [];
+    const isGentleStarter = !isLegendary && unit.stage === 1 && (settings.startingLevel ?? 1) <= 1 && stepIndex <= 3;
+    introWords = isGentleStarter ? rawIntroWords.slice(0, 4) : rawIntroWords;
     questions = buildLangLessonSession({
       lang,
       unit,

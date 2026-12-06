@@ -253,6 +253,23 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
         </div>
       </div>
 
+      ${(() => {
+        const lv = settings.startingLevel ?? 1;
+        const lvName = lv <= 1 ? 'Nhập môn (4 từ/bài · Bật gợi ý)' : lv === 2 ? 'Cơ bản (5 từ/bài · Bật gợi ý)' : lv === 3 ? 'Giao tiếp (Đủ dạng bài)' : lv === 4 ? 'Đọc hiểu (Nâng dần độ khó)' : 'Chuyên sâu (Tối giản gợi ý)';
+        const reasonMeta: Record<string, { label: string; cta: string; href: string }> = {
+          career: { label: 'Mục tiêu Sự nghiệp · Ưu tiên công sở & chứng chỉ', cta: 'Thi thử chứng chỉ →', href: `#/${lang}/mock-test` },
+          exam: { label: `Mục tiêu Chứng chỉ ${lang === 'en' ? 'CEFR' : 'JLPT'} · Luyện sát đề`, cta: 'Vào Thi thử →', href: `#/${lang}/mock-test` },
+          travel: { label: 'Mục tiêu Du lịch · Ưu tiên nghe nói tình huống', cta: 'Mở Radio & Nhập vai →', href: `#/${lang}/radio` },
+          culture: { label: 'Mục tiêu Phim ảnh & Văn hóa · Ưu tiên đọc hiểu', cta: 'Mở Truyện tương tác →', href: `#/${lang}/stories` },
+          brain: { label: 'Mục tiêu Thói quen mỗi ngày · Nhẹ nhàng cùng FSRS', cta: 'Mở Ôn tập FSRS →', href: '#/review' },
+        };
+        const r = reasonMeta[settings.reason ?? 'brain'] ?? reasonMeta.brain;
+        return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 14px;border-radius:14px;background:var(--ac-surface);border:1.5px solid var(--ac-border);margin-bottom:14px;font-size:13px;">
+          <div><strong style="color:${course.accentText};">${escapeHtml(lvName)}</strong> <span style="color:var(--ac-muted);">· ${escapeHtml(r.label)}</span></div>
+          <a href="${r.href}" style="font-weight:800;color:${course.accentText};text-decoration:none;white-space:nowrap;">${escapeHtml(r.cta)}</a>
+        </div>`;
+      })()}
+
       ${
         toastMsg
           ? `<div style="padding:11px 15px;border-radius:14px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);color:var(--ac-brand-text);font-weight:700;font-size:13.5px;margin-bottom:16px;">${escapeHtml(toastMsg)}</div>`

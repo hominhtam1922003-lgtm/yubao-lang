@@ -118,7 +118,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
         : selectedLang === 'zh' && selectedLevel >= 4 && selectedReason === 'exam'
           ? 'nang-cao'
           : 'co-ban';
-    const chosenPinyinMode = selectedLevel >= 5 ? 'off' : 'all';
+    const chosenPinyinMode = selectedLevel >= 5 ? 'off' : selectedLevel === 4 ? 'new' : 'all';
     if (selectedLang === 'ja') {
       setJapaneseFuriganaEnabled(selectedLevel < 5);
     }

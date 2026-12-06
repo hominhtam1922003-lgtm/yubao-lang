@@ -732,8 +732,12 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       return;
     }
 
-    // BẬC 0 (P0 BẬC THANG NGƯỜI MỚI): THẺ GIỚI THIỆU TỪ MỚI (HÁN TỰ + PINYIN + AUDIO) + GHI CHÚ NGỮ PHÁP TRƯỚC KHI LUYỆN TẬP
+    // BẬC 0 (P0 BẬC THANG NGƯỜI MỚI): THẺ GIỚI THIỆU TỪ MỚI (KHỚP 1-1 ĐÚNG 4 TỪ LÕI VỚI NGƯỜI MỚI TINH)
     if (showGrammarIntro) {
+      const introWords =
+        stageId === 1 && !isLegendary && learnerLevel <= 1 && lessonIndex <= 3
+          ? lessonWords.slice(0, 4)
+          : lessonWords;
       shell.setProgress(4, 'Từ mới');
       shell.body.innerHTML = `
         <section class="clay-card" style="padding:26px 24px;max-width:660px;margin:12px auto 0;">
@@ -741,10 +745,10 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             <span class="yw-room-pill is-sky">Làm quen từ mới · Chạm để nghe</span>
             <span style="font-size:13px;font-weight:700;color:var(--ac-muted);">${escapeHtml(subtitleLabel)}</span>
           </div>
-          <h2 style="margin:0 0 6px;font-size:21px;font-weight:800;color:var(--ac-ink);">Từ vựng trong bài (${lessonWords.length} từ)</h2>
+          <h2 style="margin:0 0 6px;font-size:21px;font-weight:800;color:var(--ac-ink);">Từ vựng trong bài (${introWords.length} từ)</h2>
           <div style="font-size:13.5px;color:var(--ac-muted);margin-bottom:12px;">Xem nhanh mặt chữ, Pinyin và chạm từng thẻ để nghe phát âm trước khi bắt đầu luyện tập:</div>
           <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px;margin-bottom:18px;">
-            ${lessonWords
+            ${introWords
               .map(
                 (w, idx) => `
               <button type="button" class="yw-match-card" data-intro-word="${idx}" style="min-height:82px;padding:11px 13px;text-align:left;align-items:flex-start;">
@@ -757,7 +761,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
               .join('')}
           </div>
           ${
-            lessonIndex === 1 && topicGrammar && (settings.startingLevel ?? 1) >= 2
+            lessonIndex === 1 && topicGrammar && learnerLevel >= 2
               ? `<div style="padding:14px 16px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:18px;">
                   <div style="font-size:12px;font-weight:800;color:var(--ac-sky-deep);text-transform:uppercase;margin-bottom:4px;">Ghi chú ngữ pháp nhanh</div>
                   <div style="font-weight:800;font-size:16px;color:var(--ac-ink);margin-bottom:6px;">${escapeHtml(topicGrammar.title)}</div>
@@ -776,13 +780,13 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
               : ''
           }
           <div style="display:flex;justify-content:flex-end;gap:10px;">
-            <button type="button" class="btn btn-comm" data-start-after-grammar style="width:100%;">Bắt đầu luyện tập (${lessonWords.length} từ mới) →</button>
+            <button type="button" class="btn btn-comm" data-start-after-grammar style="width:100%;">Bắt đầu luyện tập (${introWords.length} từ mới) →</button>
           </div>
         </section>
       `;
       shell.body.querySelectorAll<HTMLElement>('[data-intro-word]').forEach((b) => {
         b.addEventListener('click', () => {
-          const w = lessonWords[Number(b.dataset.introWord)];
+          const w = introWords[Number(b.dataset.introWord)];
           if (w) playWordAudio(w.audio, w.hanzi, 1);
         });
       });
@@ -815,7 +819,9 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         ? `<span style="color:var(--ac-sky-deep);font-weight:800;">Không giới hạn Tim</span>`
         : Array.from({ length: maxHearts }, (_, i) => (i < hearts ? UI_SVG.heartFull : UI_SVG.heartEmpty)).join('');
 
-    const effectiveShowPy = feedback ? true : showPinyin && !q.hidePinyinBeforeAnswer;
+    const hideByNewMode =
+      settings.pinyinMode === 'new' && !q.isNewWord && q.kind !== 'listen-meaning' && q.kind !== 'meaning-to-hanzi';
+    const effectiveShowPy = feedback ? true : showPinyin && !q.hidePinyinBeforeAnswer && !hideByNewMode;
     const retryBanner = q.isRetry
       ? `<div style="padding:10px 14px;border-radius:14px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.4);font-size:13.5px;font-weight:700;color:var(--ac-gold-deep);margin-bottom:14px;">Ôn lại câu vừa nhầm — hoàn thành đúng để ghi nhớ chắc chắn.</div>`
       : '';

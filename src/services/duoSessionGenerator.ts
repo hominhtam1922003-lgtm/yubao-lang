@@ -468,9 +468,11 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
   const isGentleBeginner = !isLegendary && stage === 1 && startingLevel <= 1 && lessonIndex <= 3;
   const isSoftStarter = !isLegendary && stage === 1 && startingLevel === 2 && lessonIndex === 1;
 
-  // Người mới tinh: chỉ học tập trung 4 từ lõi trong 1 bài; trình độ cao hơn: 5–6 từ + 2 từ ôn xen kẽ
+  // Người mới tinh: lấy ĐÚNG 4 từ lõi đầu tiên theo đúng thứ tự sư phạm (khớp 1-1 với thẻ làm quen)
   const maxFocus = isGentleBeginner ? 4 : isSoftStarter ? 5 : 6;
-  const focusWords = shuffleWithSeed(lessonWords, seed + 3).slice(0, Math.min(maxFocus, lessonWords.length));
+  const focusWords = isGentleBeginner
+    ? lessonWords.slice(0, Math.min(4, lessonWords.length))
+    : shuffleWithSeed(lessonWords, seed + 3).slice(0, Math.min(maxFocus, lessonWords.length));
   const focusIds = new Set(focusWords.map((w) => w.id));
   const interleave = isGentleBeginner
     ? []
@@ -498,8 +500,8 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     }));
   };
 
-  // BẬC 1: Nạp từ mới (người mới hoàn toàn: 3 câu nhận diện nhẹ có Pinyin; chuẩn: 2 câu)
-  const introWords = focusWords.slice(0, isLegendary ? 1 : isGentleBeginner ? Math.min(3, focusWords.length) : 2);
+  // BẬC 1: Nạp từ mới — người mới tinh giới thiệu ĐỦ CẢ 4 từ lõi (100% không bỏ sót từ nào!)
+  const introWords = focusWords.slice(0, isLegendary ? 1 : isGentleBeginner ? focusWords.length : 2);
   introWords.forEach((w, i) => {
     if (isLegendary) {
       qs.push({
@@ -717,10 +719,13 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
         : 0,
     );
 
-  const zhViWord = withExamples.find((w) => {
-    const toks = splitViTokens(w.examples[0].vi);
-    return toks.length >= 2 && toks.length <= 9;
-  });
+  // BẬC 2 (Câu 7): Dịch Trung → Việt — bỏ qua ở 3 bài đầu người mới tinh để 100% câu hỏi chỉ xoay quanh đúng 4 từ lõi
+  const zhViWord = isGentleBeginner
+    ? undefined
+    : withExamples.find((w) => {
+        const toks = splitViTokens(w.examples[0].vi);
+        return toks.length >= 2 && toks.length <= 9;
+      });
   if (zhViWord) {
     const ex = zhViWord.examples[0];
     const viTokens = splitViTokens(ex.vi);
@@ -786,9 +791,9 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     });
   }
 
-  // BẬC 3 (Câu 9): Ưu tiên Khung Mẫu Câu Ngữ Pháp (`patterns` có sẵn trong Chủ đề) -> fallback Cloze từ ví dụ!
-  const chosenPattern = patterns.length > 0 ? patterns[Math.abs(seed) % patterns.length] : undefined;
-  if (chosenPattern && chosenPattern.slots?.choices?.length >= 2) {
+  // BẬC 3 (Câu 9): Khung Mẫu Câu Ngữ Pháp — bỏ qua ở 3 bài đầu người mới tinh (tránh xuất hiện từ chưa dạy trong pattern)
+  const chosenPattern = !isGentleBeginner && patterns.length > 0 ? patterns[Math.abs(seed) % patterns.length] : undefined;
+  if (!isGentleBeginner && chosenPattern && chosenPattern.slots?.choices?.length >= 2) {
     const pOpts = shuffleWithSeed(
       chosenPattern.slots.choices.map((c) => ({
         label: c.hanzi,
@@ -813,7 +818,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
       coachTipVi: grammar?.vsVietnameseVi ? `So sánh Việt–Trung: ${grammar.vsVietnameseVi}` : undefined,
       hidePinyinBeforeAnswer: isLegendary || stage >= 3,
     });
-  } else {
+  } else if (!isGentleBeginner) {
     const clozeWord = withExamples.find(
       (w) => w.examples[0]?.hanzi.includes(w.hanzi) && w.examples[0].hanzi.length > w.hanzi.length + 1,
     );
