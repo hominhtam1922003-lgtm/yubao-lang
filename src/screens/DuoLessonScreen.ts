@@ -41,6 +41,7 @@ import {
   recordMistake,
 } from '../services/mistakeBank';
 import { recordDailyQuestProgress } from '../services/langProgressStore';
+import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import {
   createShadowRecorder,
   isSpeakingMuted,
@@ -92,49 +93,22 @@ const UI_SVG = {
   trophy: '<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
 };
 
-let activeZhUtterance: SpeechSynthesisUtterance | null = null;
-
 function speakFallbackZh(text: string, rate = 1): void {
-  try {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-    const synth = window.speechSynthesis;
-    synth.cancel();
-    if (synth.paused) {
-      try {
-        synth.resume();
-      } catch {
-        // ignore
-      }
-    }
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'zh-CN';
-    u.rate = Math.max(0.55, Math.min(1.25, rate));
-    const voices = synth.getVoices ? synth.getVoices() : [];
-    const zhVoice =
-      voices.find((v) => /zh[-_]?CN/i.test(v.lang) && /Ting|Xiaoxiao|Google|Meijia|Sinji|Natural|Online/i.test(v.name)) ??
-      voices.find((v) => /zh[-_]?CN/i.test(v.lang)) ??
-      voices.find((v) => /^zh/i.test(v.lang));
-    if (zhVoice) u.voice = zhVoice;
-    activeZhUtterance = u;
-    u.onend = () => {
-      if (activeZhUtterance === u) activeZhUtterance = null;
-    };
-    u.onerror = () => {
-      if (activeZhUtterance === u) activeZhUtterance = null;
-    };
-    synth.speak(u);
-  } catch {
-    // ignore Web Speech fallback errors
-  }
+  speakChineseTts(text, rate);
 }
 
 function playWordAudio(audio?: string, fallbackHanzi?: string, rate = 1): void {
+  stopLangSpeech();
   if (audio) {
-    audioService.play(audio, rate);
+    void audioService.play(audio, rate).then((ok) => {
+      if (!ok && fallbackHanzi) {
+        speakChineseTts(fallbackHanzi, rate);
+      }
+    });
     return;
   }
   if (fallbackHanzi) {
-    speakFallbackZh(fallbackHanzi, rate);
+    speakChineseTts(fallbackHanzi, rate);
   }
 }
 

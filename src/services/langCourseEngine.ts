@@ -112,15 +112,23 @@ export function buildLangMicroLessons(
   lang?: LangCode,
 ): LangMicroLesson[] {
   const merged = mergeUnitWords(unit, stageExtra);
-  // Cấp 1: sắp từ cốt lõi của bài theo độ dài tăng dần (từ đơn ngắn trước -> cụm 2 từ -> cụm dài) để người mới lên dần cực êm
+  // Cấp 1: sắp từ cốt lõi tăng dần độ dễ chuẩn sư phạm:
+  // - Tiếng Nhật: ưu tiên từ thuần Kana (không Kanji) trước, rồi mới lên Kanji cơ bản
+  // - Tiếng Anh: ưu tiên từ đơn 1 từ trước rồi lên cụm 2+ từ (giữ nguyên thứ tự sư phạm trong cùng nhóm để "hello" luôn đứng đầu!)
   const coreCount = unit.words.length;
   const words =
     unit.stage === 1 && coreCount > 1
       ? [
           ...merged.slice(0, coreCount).sort((a, b) => {
-            const wa = lang === 'en' ? a.text.trim().split(/\s+/).length : a.text.length;
-            const wb = lang === 'en' ? b.text.trim().split(/\s+/).length : b.text.length;
-            return wa !== wb ? wa - wb : a.text.length - b.text.length;
+            if (lang === 'ja') {
+              const aKanji = /[\u4E00-\u9FFF]/.test(a.text) ? 1 : 0;
+              const bKanji = /[\u4E00-\u9FFF]/.test(b.text) ? 1 : 0;
+              if (aKanji !== bKanji) return aKanji - bKanji;
+              return a.text.length - b.text.length;
+            }
+            const wa = a.text.trim().split(/\s+/).length;
+            const wb = b.text.trim().split(/\s+/).length;
+            return wa - wb;
           }),
           ...merged.slice(coreCount),
         ]

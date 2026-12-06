@@ -295,8 +295,9 @@ export function speakLangText(
     u.onend = done;
     u.onerror = done;
     if (onEnd) {
-      // Watchdog ngăn lỗi treo onend trên một số bản Chrome/WebView
-      speechWatchdog = setTimeout(done, Math.max(4500, Math.min(25000, clean.length * 260)));
+      // Watchdog ngăn lỗi treo onend trên Chrome/WebView — nhân theo 1/rate để đọc chậm 0.72x không bao giờ bị cắt giữa câu
+      const safeRate = Math.max(0.55, Math.min(1.25, rate));
+      speechWatchdog = setTimeout(done, Math.max(8500, Math.min(45000, Math.round((clean.length * 420) / safeRate))));
     }
     // Tránh lỗi Chrome nuốt câu nói khi gọi cancel() + speak() trong cùng 1 tick
     if (wasBusy) {
@@ -308,6 +309,85 @@ export function speakLangText(
       }, 40);
     } else {
       window.speechSynthesis.speak(u);
+    }
+  } catch {
+    onEnd?.();
+  }
+}
+
+/**
+ * Bộ đọc TTS Tiếng Trung chuẩn chống nuốt âm/cắt câu trên iPadOS Safari & Chrome:
+ * - Chọn đúng voice zh-CN tự nhiên tốt nhất
+ * - Chống GC thu hồi utterance giữa chừng + trễ 40ms sau cancel()
+ * - Hỗ trợ callback onEnd kèm watchdog an toàn theo tốc độ đọc.
+ */
+export function speakChineseTts(text: string, rate = 1, onEnd?: () => void): void {
+  const clean = text.trim();
+  if (!clean) {
+    onEnd?.();
+    return;
+  }
+  try {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+      onEnd?.();
+      return;
+    }
+    audioService.stop();
+    if (speakDelayTimer !== null) {
+      clearTimeout(speakDelayTimer);
+      speakDelayTimer = null;
+    }
+    if (speechWatchdog !== null) {
+      clearTimeout(speechWatchdog);
+      speechWatchdog = null;
+    }
+    const synth = window.speechSynthesis;
+    const wasBusy = Boolean(synth.speaking || synth.pending);
+    if (wasBusy) synth.cancel();
+    if (synth.paused) {
+      try {
+        synth.resume();
+      } catch {
+        // ignore
+      }
+    }
+    const safeRate = Math.max(0.55, Math.min(1.25, rate));
+    const u = new SpeechSynthesisUtterance(clean);
+    u.lang = 'zh-CN';
+    u.rate = safeRate;
+    const voices = synth.getVoices ? synth.getVoices() : [];
+    const zhVoice =
+      voices.find((v) => /zh[-_]?CN/i.test(v.lang) && /Ting|Xiaoxiao|Google|Meijia|Sinji|Natural|Online/i.test(v.name)) ??
+      voices.find((v) => /zh[-_]?CN/i.test(v.lang)) ??
+      voices.find((v) => /^zh/i.test(v.lang));
+    if (zhVoice) u.voice = zhVoice;
+    activeUtteranceRef = u;
+
+    let ended = false;
+    const done = () => {
+      if (ended) return;
+      ended = true;
+      if (speechWatchdog !== null) {
+        clearTimeout(speechWatchdog);
+        speechWatchdog = null;
+      }
+      if (activeUtteranceRef === u) activeUtteranceRef = null;
+      onEnd?.();
+    };
+    u.onend = done;
+    u.onerror = done;
+    if (onEnd) {
+      speechWatchdog = setTimeout(done, Math.max(7500, Math.min(40000, Math.round((clean.length * 460) / safeRate))));
+    }
+    if (wasBusy) {
+      speakDelayTimer = setTimeout(() => {
+        speakDelayTimer = null;
+        if (!ended && activeUtteranceRef === u) {
+          synth.speak(u);
+        }
+      }, 40);
+    } else {
+      synth.speak(u);
     }
   } catch {
     onEnd?.();

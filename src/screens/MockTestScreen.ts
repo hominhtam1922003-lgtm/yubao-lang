@@ -14,7 +14,7 @@ import {
   mergeUnitWords,
   pickSmartLangDistractors,
 } from '../services/langCourseEngine';
-import { speakLangText, stopLangSpeech } from '../services/langSpeech';
+import { speakChineseTts, speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { ensureProgress, ensureSettings, recordStudyActivity } from '../services/srsEngine';
 import { getYubaoScore, saveMockBestScore } from '../services/yubaoScore';
 import { escapeHtml } from '../utils/html';
@@ -41,13 +41,23 @@ async function buildMockExamQuestions(lang: ActiveLanguage, targetStage: 1 | 2 |
     const picked = shuffleWithSeed(words, seed).slice(0, 16);
     const out: MockQ[] = [];
     picked.forEach((w, idx) => {
-      const dist = shuffleWithSeed(
-        words.filter((x) => x.id !== w.id && x.meaningVi !== w.meaningVi),
-        seed + idx * 17,
-      ).slice(0, 3);
       const section: MockQ['section'] =
         idx < 4 ? 'Nghe hiểu' : idx < 8 ? 'Từ vựng' : idx < 12 ? 'Ngữ pháp' : 'Đọc hiểu';
+      const pickUniqueDist = (keyFn: (x: typeof w) => string, salt: number) => {
+        const seen = new Set<string>([keyFn(w)]);
+        const res: (typeof w)[] = [];
+        for (const cand of shuffleWithSeed(words, seed + idx * 17 + salt)) {
+          if (cand.id === w.id) continue;
+          const k = keyFn(cand);
+          if (!k || seen.has(k)) continue;
+          seen.add(k);
+          res.push(cand);
+          if (res.length >= 3) break;
+        }
+        return res;
+      };
       if (section === 'Nghe hiểu') {
+        const dist = pickUniqueDist((x) => x.meaningVi.trim().toLowerCase(), 1);
         out.push({
           id: `mock-zh-${idx}`,
           section,
@@ -59,6 +69,7 @@ async function buildMockExamQuestions(lang: ActiveLanguage, targetStage: 1 | 2 |
           explainVi: `${w.hanzi} (${w.pinyin}) = ${w.meaningVi}`,
         });
       } else if (section === 'Từ vựng') {
+        const dist = pickUniqueDist((x) => x.hanzi.trim(), 2);
         out.push({
           id: `mock-zh-${idx}`,
           section,
@@ -69,6 +80,8 @@ async function buildMockExamQuestions(lang: ActiveLanguage, targetStage: 1 | 2 |
           explainVi: `${w.hanzi} (${w.pinyin}) = ${w.meaningVi}`,
         });
       } else if (section === 'Ngữ pháp') {
+        // Loại tuyệt đối từ đồng âm (cùng Pinyin như 他/她) để không có 2 đáp án giống hệt nhau
+        const dist = pickUniqueDist((x) => x.pinyin.trim().toLowerCase(), 3);
         out.push({
           id: `mock-zh-${idx}`,
           section,
@@ -80,12 +93,14 @@ async function buildMockExamQuestions(lang: ActiveLanguage, targetStage: 1 | 2 |
         });
       } else {
         const ex0 = w.examples?.[0];
+        const dist = pickUniqueDist((x) => (x.examples?.[0]?.vi || x.meaningVi).trim().toLowerCase(), 4);
         out.push({
           id: `mock-zh-${idx}`,
           section,
           promptVi: 'Đọc câu mẫu và chọn nghĩa đúng nhất:',
           stimulus: ex0?.hanzi || w.hanzi,
-          subStimulus: ex0?.pinyin || w.pinyin,
+          // HSK 3-4 ẩn Pinyin đúng chuẩn thi thật
+          subStimulus: targetStage <= 2 ? (ex0?.pinyin || w.pinyin) : undefined,
           options: shuffleWithSeed([w, ...dist], seed + idx * 19).map((o) => ({
             label: o.examples?.[0]?.vi || o.meaningVi,
             value: o.id,
@@ -149,15 +164,20 @@ async function buildMockExamQuestions(lang: ActiveLanguage, targetStage: 1 | 2 |
     });
   });
 
-  // 4 câu Đọc hiểu (từ câu mẫu & truyện)
-  picked.slice(8, 12).forEach((w, i) => {
-    const dist = shuffleWithSeed(allWords.filter((x) => x.id !== w.id && x.example.vi !== w.example.vi), seed + i * 31).slice(0, 3);
+  // 4 câu Đọc hiểu (ưu tiên câu mẫu tự nhiên thật, tránh câu khung mẫu)
+  const naturalExWords = allWords.filter(
+    (w) => w.example?.target && !/Understanding "|You will often hear "|feels very /.test(w.example.target),
+  );
+  const readingPool = naturalExWords.length >= 4 ? naturalExWords : allWords;
+  shuffleWithSeed(readingPool, seed + 47).slice(0, 4).forEach((w, i) => {
+    const dist = shuffleWithSeed(readingPool.filter((x) => x.id !== w.id && x.example.vi !== w.example.vi), seed + i * 31).slice(0, 3);
     out.push({
       id: `mock-${lang}-r-${i}`,
       section: 'Đọc hiểu',
       promptVi: 'Đọc câu sau và chọn bản dịch sát nghĩa nhất:',
       stimulus: w.example.target,
-      subStimulus: lang === 'ja' ? w.example.reading : undefined,
+      // JLPT N5-N4 chỉ hiện Furigana khi có Kanji; N3 ẩn Furigana chuẩn thi thật
+      subStimulus: lang === 'ja' && targetStage <= 2 && /[\u4E00-\u9FFF]/.test(w.example.target) ? w.example.reading : undefined,
       speakText: w.example.target,
       options: shuffleWithSeed([w, ...dist], seed + i * 17).map((o) => ({ label: o.example.vi, value: o.id })),
       answer: w.id,
@@ -178,7 +198,8 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
   const shell = renderFocusShell({ root, progressPct: 100, accentVar: accent, backHref, labelRight: 'Thi thử' });
 
   let phase: 'setup' | 'exam' | 'result' = 'setup';
-  let stage: 1 | 2 | 3 | 4 = 1;
+  const initLv = settings.startingLevel ?? 1;
+  let stage: 1 | 2 | 3 | 4 = initLv >= 5 ? 4 : initLv === 4 ? 3 : initLv === 3 ? 2 : 1;
   let questions: MockQ[] = [];
   let qIdx = 0;
   let answers = new Map<string, string>();
@@ -197,23 +218,15 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
     stopLangSpeech();
     if (q.audioPath) {
       void audioService.play(q.audioPath, 0.96).then((ok) => {
-        if (!ok && q.speakText && typeof window !== 'undefined' && 'speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(q.speakText);
-          u.lang = 'zh-CN';
-          u.rate = 0.92;
-          window.speechSynthesis.speak(u);
+        if (!ok && q.speakText) {
+          speakChineseTts(q.speakText, 0.92);
         }
       });
     } else if (q.speakText) {
       if (lang === 'en' || lang === 'ja') {
         speakLangText(lang, q.speakText, 0.95);
-      } else if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(q.speakText);
-        u.lang = 'zh-CN';
-        u.rate = 0.92;
-        window.speechSynthesis.speak(u);
+      } else {
+        speakChineseTts(q.speakText, 0.92);
       }
     }
   };

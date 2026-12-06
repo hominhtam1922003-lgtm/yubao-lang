@@ -9,6 +9,7 @@ import {
   resolveStageForTopic,
 } from '../services/contentLoader';
 import { getDuoCompletedNodeKeys, markDuoNodeCompleted } from '../services/mistakeBank';
+import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import {
   addCardToSrs,
   ensureProgress,
@@ -188,23 +189,16 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
   }
 
   const playParaAudio = (idx: number, rate = 1) => {
+    stopLangSpeech();
     const src = reading.paragraphs[idx]?.audio ?? reading.audioSentences?.[idx];
+    const text = reading.paragraphs[idx]?.hanzi;
     if (src) {
-      audioService.play(src, rate);
+      void audioService.play(src, rate).then((ok) => {
+        if (!ok && text) speakChineseTts(text, rate);
+      });
       return;
     }
-    const text = reading.paragraphs[idx]?.hanzi;
-    if (text && typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'zh-CN';
-        u.rate = rate;
-        window.speechSynthesis.speak(u);
-      } catch {
-        // ignore
-      }
-    }
+    if (text) speakChineseTts(text, rate);
   };
 
   const render = () => {

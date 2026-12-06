@@ -8,6 +8,7 @@ import {
   resolveStageForTopic,
 } from '../services/contentLoader';
 import { getDuoCompletedNodeKeys, markDuoNodeCompleted } from '../services/mistakeBank';
+import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import { ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
 import type { LessonItem } from '../types/curriculum';
 import { formatHanziForDisplay } from '../utils/hanziScript';
@@ -124,34 +125,25 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
     render();
     const tr = tracks[idx];
     const src = speed === 0.75 && tr.audioSlow ? tr.audioSlow : tr.audio;
-    if (!src) {
-      if (tr.hanzi && typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        try {
-          window.speechSynthesis.cancel();
-          const u = new SpeechSynthesisUtterance(tr.hanzi);
-          u.lang = 'zh-CN';
-          u.rate = speed === 0.75 ? 0.75 : 1;
-          u.onend = () => {
-            if (playingIdx === idx) {
-              window.setTimeout(() => {
-                if (playingIdx === idx) playTrackSeq(idx + 1);
-              }, 350);
-            }
-          };
-          window.speechSynthesis.speak(u);
-          return;
-        } catch {
-          // ignore
-        }
-      }
-      playTrackSeq(idx + 1);
-      return;
-    }
-    audioService.play(src, speed === 0.75 && !tr.audioSlow ? 0.75 : 1, () => {
+    const nextAfter = () => {
       if (playingIdx === idx) {
         window.setTimeout(() => {
           if (playingIdx === idx) playTrackSeq(idx + 1);
         }, 350);
+      }
+    };
+    if (!src) {
+      if (tr.hanzi) {
+        speakChineseTts(tr.hanzi, speed === 0.75 ? 0.75 : 1, nextAfter);
+        return;
+      }
+      playTrackSeq(idx + 1);
+      return;
+    }
+    stopLangSpeech();
+    void audioService.play(src, speed === 0.75 && !tr.audioSlow ? 0.75 : 1, nextAfter).then((ok) => {
+      if (!ok && playingIdx === idx && tr.hanzi) {
+        speakChineseTts(tr.hanzi, speed === 0.75 ? 0.75 : 1, nextAfter);
       }
     });
   };
