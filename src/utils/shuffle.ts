@@ -25,13 +25,16 @@ export function shuffledOrder(owner: object, length: number): number[] {
   return order;
 }
 
-/** Xáo trộn mảng một cách xác định theo seed (không đột biến mảng gốc). */
+/** Xáo trộn mảng một cách xác định theo seed bằng Mulberry32 (tránh lỗi thiên vị bit thấp của LCG giữ đáp án ở vị trí A). */
 export function shuffleWithSeed<T>(items: readonly T[], seed: number): T[] {
   const arr = [...items];
-  let s = (Math.floor(seed) >>> 0) || 1;
+  let s = (Math.floor(seed) >>> 0) || 0x9e3779b9;
   for (let i = arr.length - 1; i > 0; i -= 1) {
-    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
-    const j = s % (i + 1);
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    const rand = ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    const j = Math.floor(rand * (i + 1));
     [arr[i], arr[j]] = [arr[j], arr[i]];
   }
   return arr;
