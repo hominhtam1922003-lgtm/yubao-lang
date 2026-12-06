@@ -32,6 +32,7 @@ export function closeAuthModal(): void {
 
 export function openAuthModal(opts?: {
   initialTab?: 'google' | 'phone' | 'email';
+  initialEmailMode?: 'login' | 'signup';
   titleVi?: string;
   subtitleVi?: string;
   onSuccess?: () => void;
@@ -39,7 +40,7 @@ export function openAuthModal(opts?: {
 }): void {
   closeAuthModal();
   let tab: 'google' | 'phone' | 'email' = opts?.initialTab ?? 'google';
-  let emailMode: 'login' | 'signup' = 'signup';
+  let emailMode: 'login' | 'signup' = opts?.initialEmailMode ?? 'signup';
   let showPass = false;
   let phoneDraft = '';
   let otpDraft = '';

@@ -799,7 +799,6 @@ export function buildLangLessonSession(params: {
 
 export function buildLangPlacementSession(course: LangCourseBundle): LangQuestion[] {
   const lang = course.lang;
-  const allWords = course.units.flatMap((u) => u.words);
   const qs: LangQuestion[] = [];
   for (const st of course.stages) {
     const stUnits = course.units.filter((u) => u.stage === st.id);

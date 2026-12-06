@@ -160,7 +160,10 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
                 <div style="font-size:11.5px;color:var(--ac-muted);font-weight:600;">Ứng dụng học đa ngôn ngữ cho người Việt</div>
               </div>
             </div>
-            <button type="button" class="btn btn-sm btn-soft" data-ob-login>Đăng nhập</button>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button type="button" class="btn btn-sm btn-comm" data-ob-signup>Đăng ký</button>
+              <button type="button" class="btn btn-sm btn-soft" data-ob-login>Đăng nhập</button>
+            </div>
           </header>
 
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:36px;align-items:center;padding:32px 0;">
@@ -187,8 +190,11 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
                 <button type="button" class="btn btn-comm" data-ob-start style="width:100%;padding:14px 20px;font-size:15.5px;text-transform:uppercase;letter-spacing:0.03em;">
                   Bắt đầu ngay (Học với Khách)
                 </button>
+                <button type="button" class="btn btn-listen" data-ob-signup style="width:100%;padding:13px 20px;font-size:14.5px;text-transform:uppercase;">
+                  Đăng ký tài khoản miễn phí
+                </button>
                 <button type="button" class="btn btn-soft" data-ob-login style="width:100%;padding:13px 20px;font-size:14.5px;text-transform:uppercase;color:var(--ac-brand-text);">
-                  Tôi đã có tài khoản
+                  Tôi đã có tài khoản (Đăng nhập)
                 </button>
               </div>
             </div>
@@ -379,39 +385,57 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
       step = 1;
       render();
     });
+    const handleAfterAuth = () => {
+      void (async () => {
+        const [freshSettings, freshProgress] = await Promise.all([ensureSettings(), ensureProgress()]);
+        const duoSnap = exportDuoCloudSnapshot();
+        const langSnap = exportMultiLangCloudSnapshot();
+        const hasLangProgress =
+          (langSnap.en?.completedSteps?.length ?? 0) > 0 ||
+          (langSnap.ja?.completedSteps?.length ?? 0) > 0;
+        const hasExistingProgress =
+          freshProgress.xp > 0 ||
+          freshProgress.completedLessons.length > 0 ||
+          freshProgress.totalReviews > 0 ||
+          duoSnap.completedNodeKeys.length > 0 ||
+          hasLangProgress;
+        const hasCompletedNewOnboarding =
+          freshSettings.onboardingDone &&
+          (freshSettings.onboardingVersion ?? 0) >= CURRENT_ONBOARDING_VERSION;
+        if (hasCompletedNewOnboarding && hasExistingProgress) {
+          const lang = freshSettings.activeLang ?? 'zh';
+          window.location.hash = lang === 'zh' ? '#/path' : `#/${lang}/path`;
+        } else {
+          // Mọi tài khoản mới hoặc tài khoản cũ trước bản chuẩn hóa đều đi chung 1 quy chuẩn chọn ngôn ngữ, trình độ & mục tiêu!
+          selectedLang = freshSettings.activeLang ?? selectedLang;
+          step = 1;
+          render();
+        }
+      })();
+    };
+    root.querySelectorAll<HTMLElement>('[data-ob-signup]').forEach((b) => {
+      b.addEventListener('click', () => {
+        openAuthModal({
+          initialTab: 'email',
+          initialEmailMode: 'signup',
+          titleVi: 'Đăng ký tài khoản Yubao Lang',
+          subtitleVi: 'Tạo tài khoản bằng Email, Google hoặc SĐT (SMS) rồi chọn ngôn ngữ và lộ trình phù hợp.',
+          onSuccess: handleAfterAuth,
+          onContinueGuest: () => {
+            step = 1;
+            render();
+          },
+        });
+      });
+    });
     root.querySelectorAll<HTMLElement>('[data-ob-login]').forEach((b) => {
       b.addEventListener('click', () => {
         openAuthModal({
+          initialTab: 'google',
+          initialEmailMode: 'login',
           titleVi: 'Đăng nhập tài khoản Yubao Lang',
           subtitleVi: 'Chọn Google, Số điện thoại (SMS OTP) hoặc Email để đồng bộ tiến độ.',
-          onSuccess: () => {
-            void (async () => {
-              const [freshSettings, freshProgress] = await Promise.all([ensureSettings(), ensureProgress()]);
-              const duoSnap = exportDuoCloudSnapshot();
-              const langSnap = exportMultiLangCloudSnapshot();
-              const hasLangProgress =
-                (langSnap.en?.completedSteps?.length ?? 0) > 0 ||
-                (langSnap.ja?.completedSteps?.length ?? 0) > 0;
-              const hasExistingProgress =
-                freshProgress.xp > 0 ||
-                freshProgress.completedLessons.length > 0 ||
-                freshProgress.totalReviews > 0 ||
-                duoSnap.completedNodeKeys.length > 0 ||
-                hasLangProgress;
-              const hasCompletedNewOnboarding =
-                freshSettings.onboardingDone &&
-                (freshSettings.onboardingVersion ?? 0) >= CURRENT_ONBOARDING_VERSION;
-              if (hasCompletedNewOnboarding && hasExistingProgress) {
-                const lang = freshSettings.activeLang ?? 'zh';
-                window.location.hash = lang === 'zh' ? '#/path' : `#/${lang}/path`;
-              } else {
-                // Mọi tài khoản mới hoặc tài khoản cũ trước bản chuẩn hóa đều đi chung 1 quy chuẩn chọn ngôn ngữ, trình độ & mục tiêu!
-                selectedLang = freshSettings.activeLang ?? selectedLang;
-                step = 1;
-                render();
-              }
-            })();
-          },
+          onSuccess: handleAfterAuth,
         });
       });
     });
