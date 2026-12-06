@@ -408,6 +408,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
   render();
   return () => {
     stopTimer();
+    audioService.stop();
     stopLangSpeech();
   };
 }

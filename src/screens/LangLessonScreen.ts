@@ -60,6 +60,7 @@ import {
 import {
   addCardToSrs,
   ensureProgress,
+  ensureSettings,
   getAllCards,
   getGems,
   HEART_REFILL_GEM_PRICE,
@@ -84,7 +85,7 @@ export type LangLessonRouteOpts =
 
 export async function renderLangLessonScreen(root: HTMLElement, opts: LangLessonRouteOpts): Promise<() => void> {
   const { lang } = opts;
-  const course = await loadLangCourse(lang);
+  const [course, settings] = await Promise.all([loadLangCourse(lang), ensureSettings()]);
   let unit: LangUnit = course.units[0];
   let stageExtraWords: LangVocabItem[] = [];
   if (opts.mode === 'unit' || opts.mode === 'legendary') {

@@ -251,6 +251,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
 
   const body = renderAppShell({
     root,
+    lang: 'zh',
     progress,
     settings,
   });

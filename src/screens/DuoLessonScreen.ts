@@ -287,6 +287,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   let maxCombo = 0;
   let correctCount = 0;
   let attemptCount = 0;
+  let skippedCount = 0;
   let earnedXp = 0;
   // Cấp 1 cho người mới (mức 1-2) luôn mặc định BẬT Pinyin; mức 5 tôn trọng lựa chọn "không cần phiên âm"
   const learnerLevel = settings.startingLevel ?? 1;
@@ -541,10 +542,11 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   const renderSummary = async () => {
     document.querySelector('.feedback-bar')?.remove();
     shell.setProgress(100, '100%');
-    const acc = attemptCount > 0 ? Math.round((correctCount / attemptCount) * 100) : 100;
+    const totalDenominator = attemptCount + skippedCount;
+    const acc = totalDenominator > 0 ? Math.round((correctCount / totalDenominator) * 100) : 0;
     const elapsedSec = Math.max(5, Math.round((Date.now() - startedAt) / 1000));
     const minStr = `${Math.floor(elapsedSec / 60)}:${String(elapsedSec % 60).padStart(2, '0')}`;
-    const totalXp = Math.max(25, earnedXp + (acc === 100 ? 20 * boostMult : 0));
+    const totalXp = Math.max(15, earnedXp + (acc === 100 && skippedCount === 0 && attemptCount > 0 ? 20 * boostMult : 0));
 
     let placementUnlockedStage = 1;
     let boostUnlocked = false;
@@ -1301,6 +1303,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         activeWriter?.animateCharacter();
       });
       shell.body.querySelector('[data-duo-stroke-skip]')?.addEventListener('click', () => {
+        skippedCount += 1;
         goNext();
       });
     }
@@ -1521,7 +1524,10 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       if (checkBtn) checkBtn.disabled = !typedAnswer.trim();
     });
 
-    shell.body.querySelector('[data-duo-cant-listen]')?.addEventListener('click', goNext);
+    shell.body.querySelector('[data-duo-cant-listen]')?.addEventListener('click', () => {
+      skippedCount += 1;
+      goNext();
+    });
 
     // ASR + WAV Speaking
     shell.body.querySelector('[data-duo-asr]')?.addEventListener('click', async () => {
@@ -1605,6 +1611,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     });
 
     shell.body.querySelector('[data-duo-speak-skip]')?.addEventListener('click', () => {
+      skippedCount += 1;
       snoozeSpeakingExercises(60);
       goNext();
     });
