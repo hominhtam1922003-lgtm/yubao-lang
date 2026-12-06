@@ -41,8 +41,11 @@ export async function startRouter(root: HTMLElement): Promise<void> {
       let cleanup: (() => void) | void = undefined;
       const curSettings = await ensureSettings();
 
+      const needsOnboarding =
+        !curSettings.onboardingDone || (curSettings.onboardingVersion ?? 0) < CURRENT_ONBOARDING_VERSION;
+
       if (parts.length === 0) {
-        if (!curSettings.onboardingDone || (curSettings.onboardingVersion ?? 0) < CURRENT_ONBOARDING_VERSION) {
+        if (needsOnboarding) {
           const { renderOnboardingScreen } = await import('./screens/OnboardingScreen');
           if (seq !== navSeq) return;
           cleanup = await renderOnboardingScreen(root);
@@ -123,10 +126,17 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           cleanup = await renderLangPathScreen(root, lang);
         }
       } else if (parts[0] === 'path') {
-        if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }).catch(() => {});
-        const { renderLearningPathScreen } = await import('./screens/LearningPathScreen');
-        if (seq !== navSeq) return;
-        cleanup = await renderLearningPathScreen(root);
+        // Chặn trình duyệt tự điền #/path từ lịch sử cũ bỏ qua màn hình chào & phễu 6 bước
+        if (needsOnboarding) {
+          const { renderOnboardingScreen } = await import('./screens/OnboardingScreen');
+          if (seq !== navSeq) return;
+          cleanup = await renderOnboardingScreen(root);
+        } else {
+          if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }).catch(() => {});
+          const { renderLearningPathScreen } = await import('./screens/LearningPathScreen');
+          if (seq !== navSeq) return;
+          cleanup = await renderLearningPathScreen(root);
+        }
       } else if (parts[0] === 'duo') {
         if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }).catch(() => {});
         const { renderDuoLessonScreen } = await import('./screens/DuoLessonScreen');
@@ -163,7 +173,7 @@ export async function startRouter(root: HTMLElement): Promise<void> {
         if (seq !== navSeq) return;
         cleanup = await renderMatchMadnessScreen(root);
       } else {
-        window.location.hash = curSettings.onboardingDone ? '#/path' : '#/welcome';
+        window.location.hash = !needsOnboarding ? '#/path' : '#/welcome';
         return;
       }
 
