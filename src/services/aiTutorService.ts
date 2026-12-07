@@ -238,8 +238,25 @@ export function explainUserAnswerLocal(opts: {
   userRaw: string;
   expectedTarget: string;
   meaningVi?: string;
+  pickedMeaningVi?: string;
+  pickedPhonetic?: string;
+  expectedReading?: string;
+  expectedPhonetic?: string;
+  expectedHanViet?: string;
+  expectedExample?: { target: string; vi: string };
 }): { headlineVi: string; bulletsVi: string[] } {
-  const { lang, userRaw, expectedTarget, meaningVi } = opts;
+  const {
+    lang,
+    userRaw,
+    expectedTarget,
+    meaningVi,
+    pickedMeaningVi,
+    pickedPhonetic,
+    expectedReading,
+    expectedPhonetic,
+    expectedHanViet,
+    expectedExample,
+  } = opts;
   const u = userRaw.trim();
   const e = expectedTarget.trim();
   const bullets: string[] = [];
@@ -249,6 +266,12 @@ export function explainUserAnswerLocal(opts: {
       headlineVi: 'Bạn chưa nhập câu trả lời',
       bulletsVi: [`Đáp án chuẩn là: "${e}"${meaningVi ? ` (${meaningVi})` : ''}.`],
     };
+  }
+
+  if (u.toLowerCase() !== e.toLowerCase() && (pickedMeaningVi || pickedPhonetic)) {
+    bullets.push(
+      `Nhầm từ: bạn vừa chọn "${u}"${pickedPhonetic ? ` (${pickedPhonetic})` : ''}${pickedMeaningVi ? ` — nghĩa là "${pickedMeaningVi}"` : ''}.`,
+    );
   }
 
   if (lang === 'en') {
@@ -288,8 +311,30 @@ export function explainUserAnswerLocal(opts: {
     }
   }
 
+  if (expectedPhonetic || expectedReading || expectedHanViet) {
+    const parts = [
+      expectedReading && expectedReading !== e ? `đọc Hiragana: ${expectedReading}` : '',
+      expectedPhonetic ? `phiên âm: ${expectedPhonetic}` : '',
+      expectedHanViet ? `Hán–Việt: ${expectedHanViet}` : '',
+    ].filter(Boolean);
+    if (parts.length > 0) {
+      bullets.push(`Cấu tạo đáp án đúng "${e}": ${parts.join(' · ')}.`);
+    }
+  }
+
+  if (expectedExample?.target && expectedExample?.vi) {
+    bullets.push(`Câu ví dụ thực tế: "${expectedExample.target}" — ${expectedExample.vi}`);
+  }
+
   if (bullets.length === 0) {
-    bullets.push(`Đối chiếu chuẩn: "${e}"${meaningVi ? ` — nghĩa: ${meaningVi}` : ''}.`);
+    bullets.push(`Bạn vừa chọn/nhập "${u}", trong khi đáp án đúng cho nghĩa "${meaningVi || 'đề bài'}" là "${e}".`);
+    bullets.push(
+      lang === 'ja'
+        ? 'Mẹo nhớ: bấm "Nghe mẫu" 2 lần và đọc to thành tiếng từng nhịp chữ cái để não gắn âm với mặt chữ.'
+        : lang === 'en'
+          ? 'Mẹo nhớ: chú ý trọng âm chính và âm cuối của từ, đọc to cả cụm để tạo phản xạ.'
+          : 'Mẹo nhớ: phân biệt thanh điệu và bộ thủ chính để không nhầm với từ gần âm.',
+    );
   }
 
   return {
@@ -305,6 +350,12 @@ export async function explainAnswerWithAi(opts: {
   userRaw: string;
   expectedTarget: string;
   meaningVi?: string;
+  pickedMeaningVi?: string;
+  pickedPhonetic?: string;
+  expectedReading?: string;
+  expectedPhonetic?: string;
+  expectedHanViet?: string;
+  expectedExample?: { target: string; vi: string };
 }): Promise<{ headlineVi: string; bulletsVi: string[]; viaGemini: boolean }> {
   const local = explainUserAnswerLocal(opts);
   const cacheKey = `${opts.lang}|${opts.userRaw.trim().toLowerCase()}|${opts.expectedTarget.trim().toLowerCase()}`;

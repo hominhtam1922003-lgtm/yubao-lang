@@ -39,3 +39,30 @@ export function shuffleWithSeed<T>(items: readonly T[], seed: number): T[] {
   }
   return arr;
 }
+
+/**
+ * Xáo cột phải cho bài ghép cặp (match-pairs) với bảo đảm hoán vị lệch hoàn toàn (derangement):
+ * 100% không bao giờ có hàng nào khớp thẳng ngang (right[i].id === leftIds[i]).
+ */
+export function shuffleDeranged<T extends { id: string }>(
+  items: readonly T[],
+  leftIds: readonly string[],
+  seed: number,
+): T[] {
+  if (items.length <= 1) return [...items];
+  const isDeranged = (arr: readonly T[]) => arr.every((it, idx) => it.id !== leftIds[idx]);
+  for (let attempt = 0; attempt < 24; attempt++) {
+    const candidate = shuffleWithSeed(items, seed + attempt * 997 + 13);
+    if (isDeranged(candidate)) return candidate;
+  }
+  const rotated = [...items.slice(1), items[0]];
+  if (isDeranged(rotated)) return rotated;
+  const fallback = [...items];
+  for (let i = 0; i < fallback.length; i++) {
+    if (fallback[i].id === leftIds[i]) {
+      const swapWith = (i + 1) % fallback.length;
+      [fallback[i], fallback[swapWith]] = [fallback[swapWith], fallback[i]];
+    }
+  }
+  return fallback;
+}

@@ -55,6 +55,13 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
       settings,
     });
 
+    const topicTitleMap = new Map<number, string>();
+    for (const st of curriculum.stages) {
+      for (const t of st.topics ?? []) {
+        topicTitleMap.set(t.id, t.title);
+      }
+    }
+
     const renderLib = () => {
       const list = byStage[activeStage - 1] ?? [];
       body.innerHTML = `
@@ -79,6 +86,12 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
           ${list
             .map((r) => {
               const isDone = doneNodes.has(`${track}:t${r.topicId}:story`);
+              const isPureCjkTitle =
+                /[\u4e00-\u9fff]/.test(r.title) &&
+                !/[a-zA-Zàáảãạăắằẳẵặâấầẩẫậđèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵ]/.test(r.title);
+              const fallbackTopicVi = topicTitleMap.get(r.topicId);
+              const primaryTitle = isPureCjkTitle && fallbackTopicVi ? fallbackTopicVi : r.title;
+              const subCjk = isPureCjkTitle && fallbackTopicVi ? r.title : '';
               return `
                 <article class="clay-card" style="padding:16px;display:flex;flex-direction:column;gap:8px;">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
@@ -87,7 +100,8 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
                     </span>
                     ${isDone ? `<span style="font-size:12px;font-weight:800;color:var(--ac-brand-text);">Đã đọc</span>` : ''}
                   </div>
-                  <h3 style="margin:0;font-size:16.5px;">${escapeHtml(r.title)}</h3>
+                  <h3 style="margin:0;font-size:16.5px;color:var(--ac-ink);">${escapeHtml(primaryTitle)}</h3>
+                  ${subCjk ? `<div class="hanzi" style="font-size:14px;color:var(--ac-brand-deep);font-weight:600;margin-top:-4px;">${escapeHtml(subCjk)}</div>` : ''}
                   <div style="font-size:13px;color:var(--ac-muted);">
                     ${r.paragraphs.length} đoạn thoại · ${r.questions.length} câu hỏi xen giữa · ${r.knownPercent}% quen thuộc
                   </div>
@@ -301,7 +315,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
                         })
                         .join('')}
                     </div>
-                    ${showVi ? `<div style="font-size:13.5px;color:var(--ink-muted);margin-top:4px;">🇻🇳 ${escapeHtml(p.vi)}</div>` : ''}
+                    ${showVi ? `<div style="font-size:13.5px;color:var(--ac-muted);margin-top:4px;">🇻🇳 ${escapeHtml(p.vi)}</div>` : ''}
                   </div>
                 </article>
               `;
@@ -401,12 +415,25 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
           vi: found?.meaningVi ?? 'Từ trong mạch truyện',
           audio: found?.audio,
         };
-        if (found?.audio) audioService.play(found.audio, 0.95);
+        if (found?.audio) {
+          void audioService.play(found.audio, 0.95).then((ok) => {
+            if (!ok) speakChineseTts(w, 0.92);
+          });
+        } else {
+          speakChineseTts(w, 0.92);
+        }
         render();
       });
     });
     shell.body.querySelector('[data-st-peek-audio]')?.addEventListener('click', () => {
-      if (peekWord?.audio) audioService.play(peekWord.audio, 0.95);
+      if (!peekWord) return;
+      if (peekWord.audio) {
+        void audioService.play(peekWord.audio, 0.95).then((ok) => {
+          if (!ok && peekWord) speakChineseTts(peekWord.w, 0.92);
+        });
+      } else {
+        speakChineseTts(peekWord.w, 0.92);
+      }
     });
     shell.body.querySelector('[data-st-peek-save]')?.addEventListener('click', async () => {
       if (!peekWord || peekWord.saved) return;
@@ -456,7 +483,13 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
       b.addEventListener('click', () => {
         mpSelL = b.dataset.stMpl ?? null;
         const item = mpLeft.find((x) => x.id === mpSelL);
-        if (item?.audio) audioService.play(item.audio, 1);
+        if (item?.audio) {
+          void audioService.play(item.audio, 1).then((ok) => {
+            if (!ok && item.hanzi) speakChineseTts(item.hanzi, 0.95);
+          });
+        } else if (item?.hanzi) {
+          speakChineseTts(item.hanzi, 0.95);
+        }
         checkMp();
       });
     });

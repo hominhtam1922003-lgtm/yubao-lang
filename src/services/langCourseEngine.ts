@@ -603,7 +603,10 @@ export function pickSmartLangDistractors(
 function formatLangSub(lang: LangCode, w: LangVocabItem): string {
   if (lang !== 'ja') return w.reading || w.phonetic;
   const hasKanji = /[\u4E00-\u9FFF]/.test(w.text);
-  return hasKanji && w.reading && w.reading !== w.text ? w.reading : w.phonetic;
+  if (hasKanji && w.reading && w.reading !== w.text) {
+    return w.phonetic ? `${w.reading} · ${w.phonetic}` : w.reading;
+  }
+  return w.phonetic;
 }
 
 function formatLangExplain(lang: LangCode, w: LangVocabItem): string {

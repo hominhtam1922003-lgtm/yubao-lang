@@ -95,7 +95,8 @@ export async function renderLeaderboardScreen(root: HTMLElement): Promise<() => 
   const peers = buildWeeklyLeagueStandings(myLeagueIdx, progress.weeklyXp, settings.learnerName || 'Bạn', weekKey);
   const myRank = peers.findIndex((p) => p.isMe) + 1;
   const top3Cutoff = peers[2]?.xp ?? 0;
-  const xpToTop3 = Math.max(0, top3Cutoff - progress.weeklyXp + (myRank > 3 ? 5 : 0));
+  // Tie-breaker ưu tiên người học khi bằng điểm -> đạt đúng top3Cutoff là vào Top 3 (hết lỗi cộng thừa +5 XP)
+  const xpToTop3 = myRank <= 3 ? 0 : Math.max(1, top3Cutoff - progress.weeklyXp);
 
   body.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
@@ -107,7 +108,7 @@ export async function renderLeaderboardScreen(root: HTMLElement): Promise<() => 
     </div>
 
     <div class="clay-card" style="padding:18px 20px;margin-bottom:18px;">
-      <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
         ${LEAGUES.map(
           (lg, i) => `
           <div style="padding:8px 13px;border-radius:12px;white-space:nowrap;font-size:12.5px;font-weight:800;border:2px solid ${i === myLeagueIdx ? lg.color : 'var(--ac-border)'};background:${i === myLeagueIdx ? 'var(--ac-brand-soft)' : 'var(--ac-bg-soft)'};color:${i === myLeagueIdx ? lg.color : 'var(--ac-muted)'};">

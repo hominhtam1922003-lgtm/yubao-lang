@@ -356,7 +356,7 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
       </div>
 
       <section class="clay-card" style="padding:16px 14px;">
-        <div style="font-size:12.5px;font-weight:800;color:var(--ink-muted);margin-bottom:8px;text-align:center;">
+        <div style="font-size:12.5px;font-weight:800;color:var(--ac-muted);margin-bottom:8px;text-align:center;">
           Mốc sao: ⭐ 12 cặp · ⭐⭐ 24 cặp · ⭐⭐⭐ 36 cặp
         </div>
         <div class="yw-match-grid">

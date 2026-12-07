@@ -180,8 +180,12 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
         outlineColor: writeLevel === 1 ? '#D6C7B2' : '#EFE7DB',
         highlightColor: '#16A34A',
         drawingColor: '#2563EB',
-        drawingWidth: 16,
-        showHintAfterMisses: writeLevel === 3 ? 3 : 2,
+        drawingWidth: 14,
+        leniency: 0.45,
+        averageDistanceThreshold: 190,
+        acceptBackwardsStrokes: false,
+        markStrokeCorrectAfterMisses: false,
+        showHintAfterMisses: 2,
         charDataLoader: async (char) => {
           const res = await fetch(`${base}strokes/${encodeURIComponent(char)}.json`);
           if (!res.ok) throw new Error(`Thiếu dữ liệu nét viết cho chữ ${char}`);
@@ -189,9 +193,28 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
         },
       });
       writerInstance.quiz({
+        leniency: 0.45,
+        averageDistanceThreshold: 190,
+        acceptBackwardsStrokes: false,
+        markStrokeCorrectAfterMisses: false,
+        onMistake: (st) => {
+          audioService.playSfx('err');
+          const stEl = body.querySelector<HTMLElement>('[data-hl-write-status]');
+          if (stEl) {
+            stEl.style.background = 'var(--ac-err-soft)';
+            stEl.style.borderLeftColor = 'var(--ac-err)';
+            stEl.style.color = 'var(--ac-err-deep)';
+            stEl.textContent = `✕ Sai nét hoặc sai chiều (lỗi ${st.mistakesOnStroke}) — vẽ lại đúng nét gợi ý!`;
+          }
+        },
         onCorrectStroke: (st) => {
           const stEl = body.querySelector<HTMLElement>('[data-hl-write-status]');
-          if (stEl) stEl.textContent = `✓ Chuẩn nét! Còn ${st.strokesRemaining} nét nữa.`;
+          if (stEl) {
+            stEl.style.background = 'var(--ac-brand-soft)';
+            stEl.style.borderLeftColor = 'var(--ac-brand)';
+            stEl.style.color = 'var(--ac-brand-deep)';
+            stEl.textContent = `✓ Chuẩn nét! Còn ${st.strokesRemaining} nét nữa.`;
+          }
         },
         onComplete: async () => {
           markHanziMastered(selectedChar);
@@ -231,16 +254,16 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
         </div>
 
         <section class="clay-card" style="padding:18px;margin-bottom:16px;">
-          <div style="font-size:13px;color:var(--ink-muted);margin-bottom:10px;font-weight:700;">${escapeHtml(grp.descVi)} — chạm từng bộ thủ để xem họ chữ Hán:</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+          <div style="font-size:13px;color:var(--ac-muted);margin-bottom:10px;font-weight:700;">${escapeHtml(grp.descVi)} — chạm từng bộ thủ để xem họ chữ Hán:</div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px;margin-bottom:16px;">
             ${grp.radicals
               .map((r) => {
                 const info = bundle.radicals[r];
                 const isDone = completedRadSet.has(r);
                 return `
-                  <button type="button" class="yw-match-card ${r === activeRadical ? 'is-selected' : ''}" data-hl-rad="${escapeHtml(r)}" style="min-width:98px;min-height:70px;padding:8px 12px;">
+                  <button type="button" class="yw-match-card ${r === activeRadical ? 'is-selected' : ''}" data-hl-rad="${escapeHtml(r)}" style="min-height:74px;padding:8px 10px;">
                     <span class="hanzi" style="font-size:30px;font-weight:900;">${escapeHtml(r)}</span>
-                    <span style="font-size:11.5px;color:var(--ink-muted);font-weight:700;">${escapeHtml(info?.meaning ?? '')}</span>
+                    <span style="font-size:11.5px;color:var(--ac-muted);font-weight:700;">${escapeHtml(info?.meaning ?? '')}</span>
                     ${isDone ? `<span style="font-size:10.5px;color:#15803D;font-weight:900;">✓ Đã luyện</span>` : ''}
                   </button>
                 `;
@@ -498,7 +521,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
                           (o) => `
                           <button type="button" class="yw-match-card ${lkAnswered && o.hanzi === q.target.hanzi ? 'is-selected' : lkAnswered && lkAnswered.picked === o.hanzi && !lkAnswered.ok ? 'is-wrong' : ''}" data-hl-lk-pick="${escapeHtml(o.hanzi)}" ${lkAnswered ? 'disabled' : ''}>
                             <span class="hanzi" style="font-size:34px;font-weight:900;">${escapeHtml(o.hanzi)}</span>
-                            ${lkAnswered ? `<span style="font-size:12px;color:var(--ink-muted);">${escapeHtml(o.vi)}</span>` : ''}
+                            ${lkAnswered ? `<span style="font-size:12px;color:var(--ac-muted);">${escapeHtml(o.vi)}</span>` : ''}
                           </button>
                         `,
                         )
@@ -534,7 +557,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
                       <button type="button" class="hanzi btn btn-sm btn-soft" data-hl-speak="${escapeHtml(c.hanzi)}" style="font-size:24px;min-width:46px;">${escapeHtml(c.hanzi)}</button>
                       <div style="flex:1;">
                         <div style="font-weight:900;font-size:13.5px;"><span class="pinyin">${colorizeTonePinyin(c.pinyin)}</span> · ${escapeHtml(c.vi)}</div>
-                        <div style="font-size:12px;color:var(--ink-muted);">${escapeHtml(c.tipVi)}</div>
+                        <div style="font-size:12px;color:var(--ac-muted);">${escapeHtml(c.tipVi)}</div>
                       </div>
                     </div>
                   `,

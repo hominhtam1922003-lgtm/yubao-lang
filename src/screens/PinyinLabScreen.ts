@@ -60,29 +60,29 @@ const TONE_GROUPS: ToneExampleGroup[] = [
 const SANDHI_RULES = [
   {
     title: '1. Biến điệu Thanh 3 + Thanh 3 → Thanh 2 + Thanh 3',
-    ruleVi: 'Hai thanh 3 đi liền nhau, âm đầu tự động đọc nhẹ lên thành Thanh 2 (nhưng khi viết Pinyin vẫn giữ nguyên dấu thanh 3).',
+    ruleVi: 'Hai thanh 3 đi liền nhau, âm đầu tự động nâng nhẹ lên thành Thanh 2 (nhưng khi viết Pinyin vẫn giữ nguyên dấu thanh 3).',
     examples: [
-      { hanzi: '你好', written: 'nǐ hǎo', spoken: 'ní hǎo', vi: 'xin chào' },
-      { hanzi: '可以', written: 'kě yǐ', spoken: 'ké yǐ', vi: 'có thể' },
-      { hanzi: '很好', written: 'hěn hǎo', spoken: 'hén hǎo', vi: 'rất tốt' },
+      { hanzi: '你好', written: 'nǐ hǎo', spoken: 'ní hǎo', approxVi: 'ní hảo', vi: 'xin chào' },
+      { hanzi: '可以', written: 'kě yǐ', spoken: 'ké yǐ', approxVi: 'khớ ỷ', vi: 'có thể' },
+      { hanzi: '很好', written: 'hěn hǎo', spoken: 'hén hǎo', approxVi: 'hấn hảo', vi: 'rất tốt' },
     ],
   },
   {
     title: '2. Biến điệu chữ “不” (bù → bú trước Thanh 4)',
     ruleVi: 'Chữ 不 vốn là thanh 4 (bù), nhưng đứng trước âm tiết Thanh 4 sẽ đọc thành Thanh 2 (bú) để đỡ nặng giọng.',
     examples: [
-      { hanzi: '不是', written: 'bù shì', spoken: 'bú shì', vi: 'không phải' },
-      { hanzi: '不要', written: 'bù yào', spoken: 'bú yào', vi: 'không muốn / đừng' },
-      { hanzi: '不错', written: 'bù cuò', spoken: 'bú cuò', vi: 'không tệ' },
+      { hanzi: '不是', written: 'bù shì', spoken: 'bú shì', approxVi: 'pú sừ', vi: 'không phải' },
+      { hanzi: '不要', written: 'bù yào', spoken: 'bú yào', approxVi: 'pú iào', vi: 'không muốn / đừng' },
+      { hanzi: '不错', written: 'bù cuò', spoken: 'bú cuò', approxVi: 'pú xuồ', vi: 'không tệ' },
     ],
   },
   {
     title: '3. Biến điệu chữ “一” (yī → yí trước T4 · yì trước T1/T2/T3)',
     ruleVi: 'Đứng một mình / đếm số đọc yī; đứng trước thanh 4 đọc yí; đứng trước thanh 1, 2, 3 đọc yì.',
     examples: [
-      { hanzi: '一个', written: 'yī gè', spoken: 'yí gè', vi: 'một cái' },
-      { hanzi: '一天', written: 'yī tiān', spoken: 'yì tiān', vi: 'một ngày' },
-      { hanzi: '一起', written: 'yī qǐ', spoken: 'yì qǐ', vi: 'cùng nhau' },
+      { hanzi: '一个', written: 'yī gè', spoken: 'yí gè', approxVi: 'í cưa', vi: 'một cái' },
+      { hanzi: '一天', written: 'yī tiān', spoken: 'yì tiān', approxVi: 'ì thiên', vi: 'một ngày' },
+      { hanzi: '一起', written: 'yī qǐ', spoken: 'yì qǐ', approxVi: 'ì chỉ', vi: 'cùng nhau' },
     ],
   },
 ];
@@ -380,7 +380,17 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
     tpDone = false;
     tab = 'tone-pairs';
     render();
-    if (tpQuiz[0]?.word.audio) window.setTimeout(() => audioService.play(tpQuiz[0].word.audio!, 0.95), 220);
+    if (tpQuiz[0]) {
+      window.setTimeout(() => {
+        if (tpQuiz[0].word.audio) {
+          void audioService.play(tpQuiz[0].word.audio, 0.95).then((ok) => {
+            if (!ok) speakChineseTts(tpQuiz[0].word.hanzi, 0.92);
+          });
+        } else {
+          speakChineseTts(tpQuiz[0].word.hanzi, 0.92);
+        }
+      }, 220);
+    }
   };
 
   const startQuiz = () => {
@@ -397,8 +407,16 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
     quizCoins = 0;
     tab = 'quiz';
     render();
-    if (quizItems[0]?.word.audio) {
-      window.setTimeout(() => audioService.play(quizItems[0].word.audio!, 0.95), 220);
+    if (quizItems[0]) {
+      window.setTimeout(() => {
+        if (quizItems[0].word.audio) {
+          void audioService.play(quizItems[0].word.audio, 0.95).then((ok) => {
+            if (!ok) speakChineseTts(quizItems[0].word.hanzi, 0.92);
+          });
+        } else {
+          speakChineseTts(quizItems[0].word.hanzi, 0.92);
+        }
+      }, 220);
     }
   };
 
@@ -462,7 +480,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
             <div>
               <h2 style="margin:0;font-size:19px;">🎵 Sơ đồ 4 Thanh Điệu + Thanh Nhẹ Tiếng Trung</h2>
-              <div style="font-size:13px;color:var(--ink-muted);">Bấm từng thẻ để nghe sự khác biệt cao độ và nghĩa khi đổi thanh điệu!</div>
+              <div style="font-size:13px;color:var(--ac-muted);">Bấm từng thẻ để nghe sự khác biệt cao độ và nghĩa khi đổi thanh điệu!</div>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               ${TONE_GROUPS.map(
@@ -483,11 +501,11 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
                   <button type="button" class="yw-tone-card" data-tone-hear="${escapeHtml(it.hanzi)}" style="background:${m.bg};">
                     ${m.svg}
                     <div style="font-size:12px;font-weight:900;">${m.name}</div>
-                    <div style="font-size:11px;color:var(--ink-muted);font-weight:700;">${m.pitch}</div>
+                    <div style="font-size:11px;color:var(--ac-muted);font-weight:700;">${m.pitch}</div>
                     <div class="pinyin" style="font-size:20px;font-weight:900;">${colorizeTonePinyin(it.py)}</div>
                     <div class="hanzi" style="font-size:30px;font-weight:900;">${escapeHtml(it.hanzi)}</div>
                     <div style="font-size:12.5px;font-weight:800;">${escapeHtml(it.vi)}</div>
-                    <div style="font-size:11px;color:var(--ink-muted);line-height:1.3;">${m.desc}</div>
+                    <div style="font-size:11px;color:var(--ac-muted);line-height:1.3;">${m.desc}</div>
                   </button>
                 `;
               })
@@ -498,21 +516,22 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
         <!-- 3 Quy tắc Biến điệu (Tone Sandhi) bắt buộc -->
         <section class="clay-card" style="padding:20px;">
           <h2 style="margin:0 0 6px;font-size:19px;">🔄 3 Quy Tắc Biến Điệu Sống Còn (Tone Sandhi)</h2>
-          <div style="font-size:13px;color:var(--ink-muted);margin-bottom:14px;">Người bản xứ luôn đọc biến điệu tự động — chạm từng ví dụ để nghe cách đọc chuẩn thực tế!</div>
+          <div style="font-size:13px;color:var(--ac-muted);margin-bottom:14px;">Người bản xứ luôn đọc biến điệu tự động — chạm từng ví dụ để nghe cách đọc chuẩn thực tế!</div>
           <div style="display:flex;flex-direction:column;gap:12px;">
             ${SANDHI_RULES.map(
               (r) => `
               <div style="padding:14px 16px;border-radius:16px;background:#FFF9F0;border:2px solid #E5D5BE;">
                 <div style="font-weight:900;font-size:15px;color:#9A3412;margin-bottom:4px;">${escapeHtml(r.title)}</div>
-                <div style="font-size:13px;color:var(--ink-muted);margin-bottom:10px;">${escapeHtml(r.ruleVi)}</div>
+                <div style="font-size:13px;color:var(--ac-muted);margin-bottom:10px;">${escapeHtml(r.ruleVi)}</div>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;">
                   ${r.examples
                     .map(
                       (ex) => `
-                      <button type="button" class="yw-match-card" data-tone-hear="${escapeHtml(ex.hanzi)}" style="min-height:68px;padding:8px 10px;">
-                        <span class="hanzi" style="font-size:22px;font-weight:900;">${escapeHtml(ex.hanzi)}</span>
-                        <span style="font-size:12px;"><span style="opacity:0.65;text-decoration:line-through;">${escapeHtml(ex.written)}</span> → <strong>${colorizeTonePinyin(ex.spoken)}</strong></span>
-                        <span style="font-size:11.5px;color:var(--ink-muted);">${escapeHtml(ex.vi)}</span>
+                      <button type="button" class="yw-match-card" data-tone-hear="${escapeHtml(ex.hanzi)}" style="min-height:86px;padding:10px 12px;gap:3px;">
+                        <span class="hanzi" style="font-size:24px;font-weight:700;">${escapeHtml(ex.hanzi)}</span>
+                        <span style="font-size:12.5px;font-family:var(--ac-font-pinyin);"><span style="opacity:0.55;text-decoration:line-through;">${escapeHtml(ex.written)}</span> → <strong style="color:var(--ac-brand-deep);">${escapeHtml(ex.spoken)}</strong></span>
+                        <span style="font-size:11.5px;font-weight:700;color:#0F766E;background:rgba(15,118,110,0.09);padding:2px 8px;border-radius:999px;">Đọc Việt: ${escapeHtml(ex.approxVi)}</span>
+                        <span style="font-size:11.5px;color:var(--ac-muted);">${escapeHtml(ex.vi)}</span>
                       </button>
                     `,
                     )
@@ -531,7 +550,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
             (g) => `
           <div style="margin-bottom:16px;">
             <div style="font-weight:900;font-size:15px;margin-bottom:3px;">${escapeHtml(g.title)}</div>
-            <div style="font-size:12.5px;color:var(--ink-muted);margin-bottom:8px;">💡 ${escapeHtml(g.tipVi)}</div>
+            <div style="font-size:12.5px;color:var(--ac-muted);margin-bottom:8px;">💡 ${escapeHtml(g.tipVi)}</div>
             <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;">
               ${g.items
                 .map(
@@ -539,7 +558,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
                   <button type="button" class="yw-match-card ${activeSymbol === it.sym ? 'is-selected' : ''}" data-py-sym="${escapeHtml(it.sym)}" data-py-hanzi="${escapeHtml(it.sampleHanzi)}" style="min-height:74px;padding:8px 10px;">
                     <span style="font-size:19px;font-weight:900;color:#1D4ED8;">${escapeHtml(it.sym)}</span>
                     <span class="hanzi" style="font-size:18px;">${escapeHtml(it.sampleHanzi)} <span class="pinyin" style="font-size:12px;">(${colorizeTonePinyin(it.samplePy)})</span></span>
-                    <span style="font-size:11px;color:var(--ink-muted);line-height:1.25;">${escapeHtml(it.guideVi)}</span>
+                    <span style="font-size:11px;color:var(--ac-muted);line-height:1.25;">${escapeHtml(it.guideVi)}</span>
                   </button>
                 `,
                 )
@@ -563,7 +582,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
               <button type="button" class="yw-match-card" data-tone-hear="${escapeHtml(ws.hanzi)}" style="min-height:66px;padding:6px;">
                 <span class="pinyin" style="font-size:15px;font-weight:900;">${colorizeTonePinyin(ws.py)}</span>
                 <span class="hanzi" style="font-size:20px;">${escapeHtml(ws.hanzi)}</span>
-                <span style="font-size:10.5px;color:var(--ink-muted);">${escapeHtml(ws.tip)}</span>
+                <span style="font-size:10.5px;color:var(--ac-muted);">${escapeHtml(ws.tip)}</span>
               </button>
             `,
             ).join('')}
@@ -581,7 +600,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
                       <button type="button" class="yw-match-card" data-tone-hear="${escapeHtml(w.hanzi)}" style="min-height:64px;padding:8px 10px;">
                         <span class="pinyin" style="font-size:13px;">${colorizeTonePinyin(w.pinyin)}</span>
                         <span class="hanzi" style="font-size:21px;">${escapeHtml(w.hanzi)}</span>
-                        <span style="font-size:12px;color:var(--ink-muted);">${escapeHtml(w.meaningVi)}</span>
+                        <span style="font-size:12px;color:var(--ac-muted);">${escapeHtml(w.meaningVi)}</span>
                       </button>
                     `,
                     )
@@ -620,7 +639,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
                             <button type="button" class="yw-match-card ${mpAnswered && side === cur.pickTarget ? 'is-selected' : mpAnswered && mpAnswered.picked === side && !mpAnswered.ok ? 'is-wrong' : ''}" data-py-mp-pick="${side}" ${mpAnswered ? 'disabled' : ''}>
                               <span class="pinyin" style="font-size:20px;font-weight:900;">${colorizeTonePinyin(it.py)}</span>
                               <span class="hanzi" style="font-size:26px;">${escapeHtml(it.hanzi)}</span>
-                              <span style="font-size:12px;color:var(--ink-muted);">${escapeHtml(it.vi)}</span>
+                              <span style="font-size:12px;color:var(--ac-muted);">${escapeHtml(it.vi)}</span>
                             </button>
                           `;
                         })
@@ -648,7 +667,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
             (p) => `
             <article class="clay-card" style="padding:14px 16px;">
               <h3 style="margin:0 0 6px;font-size:15px;color:#1E40AF;">${escapeHtml(p.title)}</h3>
-              <p style="margin:0 0 10px;font-size:12.5px;color:var(--ink-muted);">${escapeHtml(p.tipVi)}</p>
+              <p style="margin:0 0 10px;font-size:12.5px;color:var(--ac-muted);">${escapeHtml(p.tipVi)}</p>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                 ${[p.a, p.b]
                   .map(
@@ -656,7 +675,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
                     <button type="button" class="yw-match-card" data-tone-hear="${escapeHtml(it.hanzi)}" style="min-height:66px;padding:6px;">
                       <span class="pinyin" style="font-size:16px;font-weight:900;">${colorizeTonePinyin(it.py)}</span>
                       <span class="hanzi" style="font-size:22px;">${escapeHtml(it.hanzi)}</span>
-                      <span style="font-size:11.5px;color:var(--ink-muted);">${escapeHtml(it.vi)}</span>
+                      <span style="font-size:11.5px;color:var(--ac-muted);">${escapeHtml(it.vi)}</span>
                     </button>
                   `,
                   )
@@ -672,7 +691,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
         mainHtml = `
           <section class="clay-card" style="padding:26px;text-align:center;">
             <h2 style="margin:0 0 8px;">🎼 Luyện 20 Cặp Thanh Điệu (2 Âm Tiết Thực Chiến)</h2>
-            <p style="color:var(--ink-muted);margin:0 0 16px;">Dùng 100% file thu âm MP3 bản xứ từ giáo trình — luyện tai nghe tổ hợp 2 thanh điệu liên tiếp (T1+T2, T3+T4, Thanh nhẹ...).</p>
+            <p style="color:var(--ac-muted);margin:0 0 16px;">Dùng 100% file thu âm MP3 bản xứ từ giáo trình — luyện tai nghe tổ hợp 2 thanh điệu liên tiếp (T1+T2, T3+T4, Thanh nhẹ...).</p>
             <button type="button" class="btn btn-comm" data-py-start-tp>⚡ Bắt đầu 8 câu Cặp Thanh Điệu →</button>
           </section>
         `;
@@ -703,7 +722,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
               <div class="yw-transcript-box">
                 ${tpAnswered ? `<div class="pinyin" style="font-size:15px;font-weight:800;">${colorizeTonePinyin(cur.word.pinyin)}</div>` : ''}
                 <div class="hanzi" style="font-size:28px;font-weight:900;">${escapeHtml(cur.word.hanzi)}</div>
-                <div style="font-size:12.5px;color:var(--ink-muted);">${escapeHtml(cur.word.meaningVi)}</div>
+                <div style="font-size:12.5px;color:var(--ac-muted);">${escapeHtml(cur.word.meaningVi)}</div>
               </div>
             </div>
             <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
@@ -886,7 +905,14 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
     body.querySelectorAll<HTMLElement>('[data-tp-play]').forEach((b) => {
       b.addEventListener('click', () => {
         const cur = tpQuiz[tpIdx];
-        if (cur?.word.audio) audioService.play(cur.word.audio, Number(b.dataset.tpPlay) || 1);
+        const rate = Number(b.dataset.tpPlay) || 1;
+        if (cur?.word.audio) {
+          void audioService.play(cur.word.audio, rate).then((ok) => {
+            if (!ok) speakChineseTts(cur.word.hanzi, rate);
+          });
+        } else if (cur?.word.hanzi) {
+          speakChineseTts(cur.word.hanzi, rate);
+        }
       });
     });
     body.querySelectorAll<HTMLElement>('[data-tp-pick]').forEach((b) => {
@@ -916,7 +942,17 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
       tpAnswered = null;
       render();
       const next = tpQuiz[tpIdx];
-      if (next?.word.audio) window.setTimeout(() => audioService.play(next.word.audio!, 0.95), 200);
+      if (next) {
+        window.setTimeout(() => {
+          if (next.word.audio) {
+            void audioService.play(next.word.audio, 0.95).then((ok) => {
+              if (!ok) speakChineseTts(next.word.hanzi, 0.92);
+            });
+          } else {
+            speakChineseTts(next.word.hanzi, 0.92);
+          }
+        }, 200);
+      }
     });
 
     // Single tone quiz events
@@ -924,7 +960,14 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
     body.querySelectorAll<HTMLElement>('[data-quiz-play]').forEach((b) => {
       b.addEventListener('click', () => {
         const cur = quizItems[quizIdx];
-        if (cur?.word.audio) audioService.play(cur.word.audio, Number(b.dataset.quizPlay) || 1);
+        const rate = Number(b.dataset.quizPlay) || 1;
+        if (cur?.word.audio) {
+          void audioService.play(cur.word.audio, rate).then((ok) => {
+            if (!ok) speakChineseTts(cur.word.hanzi, rate);
+          });
+        } else if (cur?.word.hanzi) {
+          speakChineseTts(cur.word.hanzi, rate);
+        }
       });
     });
     body.querySelectorAll<HTMLElement>('[data-quiz-pick]').forEach((b) => {
@@ -957,7 +1000,17 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
       quizAnswered = null;
       render();
       const next = quizItems[quizIdx];
-      if (next?.word.audio) window.setTimeout(() => audioService.play(next.word.audio!, 0.95), 200);
+      if (next) {
+        window.setTimeout(() => {
+          if (next.word.audio) {
+            void audioService.play(next.word.audio, 0.95).then((ok) => {
+              if (!ok) speakChineseTts(next.word.hanzi, 0.92);
+            });
+          } else {
+            speakChineseTts(next.word.hanzi, 0.92);
+          }
+        }, 200);
+      }
     });
   };
 

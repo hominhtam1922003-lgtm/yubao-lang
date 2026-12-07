@@ -68,6 +68,39 @@ class AudioService {
     }
   }
 
+  async playSequence(relPaths: string[], rate = 1, onEnd?: () => void): Promise<boolean> {
+    this.stop();
+    const valid = relPaths.filter((p) => Boolean(p) && isSafeInternalAssetPath(p));
+    if (typeof Audio === 'undefined' || valid.length === 0) {
+      onEnd?.();
+      return false;
+    }
+    const seq = this.playSeq;
+    let playedAny = false;
+    for (const relPath of valid) {
+      if (seq !== this.playSeq) return false;
+      const ok = await new Promise<boolean>((resolve) => {
+        const audio = new Audio(this.resolveUrl(relPath));
+        audio.setAttribute?.('playsinline', '');
+        audio.playbackRate = Math.max(0.5, Math.min(2, rate));
+        this.current = audio;
+        let done = false;
+        const finish = (success: boolean) => {
+          if (done) return;
+          done = true;
+          if (this.current === audio) this.current = null;
+          resolve(success);
+        };
+        audio.addEventListener('ended', () => finish(true), { once: true });
+        audio.addEventListener('error', () => finish(false), { once: true });
+        audio.play().catch(() => finish(false));
+      });
+      if (ok) playedAny = true;
+    }
+    if (seq === this.playSeq) onEnd?.();
+    return playedAny;
+  }
+
   private getCtx(): AudioContext | null {
     if (!this.sfxEnabled || typeof window === 'undefined') return null;
     const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;

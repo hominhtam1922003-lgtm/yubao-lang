@@ -37,10 +37,25 @@ const VOICE_SCORES: Record<string, Record<SpeakerRole, RegExp[]>> = {
   },
 };
 
-const mp3ManifestCache = new Map<LangCode, Record<string, string> | null>();
+const mp3ManifestCache = new Map<string, Record<string, string> | null>();
+const mp3ManifestLowerCache = new Map<string, Map<string, string>>();
+const mp3ManifestPending = new Map<string, Promise<Record<string, string> | null>>();
 let activeUtteranceRef: SpeechSynthesisUtterance | null = null;
 let speechWatchdog: ReturnType<typeof setTimeout> | null = null;
 let speakDelayTimer: ReturnType<typeof setTimeout> | null = null;
+
+function lookupManifestAudio(lang: string, clean: string): string | null {
+  const mf = mp3ManifestCache.get(lang);
+  if (!mf) return null;
+  if (mf[clean]) return mf[clean];
+  const stripped = clean.replace(/[.!?。！？]+$/g, '').trim();
+  if (stripped && mf[stripped]) return mf[stripped];
+  const lowerMap = mp3ManifestLowerCache.get(lang);
+  if (lowerMap) {
+    return lowerMap.get(clean.toLowerCase()) ?? (stripped ? lowerMap.get(stripped.toLowerCase()) ?? null : null);
+  }
+  return null;
+}
 
 export interface AudioEnvDiagnostics {
   hasSpeechSynthesis: boolean;
@@ -90,26 +105,42 @@ export function getAudioEnvironmentDiagnostics(): AudioEnvDiagnostics {
   };
 }
 
-async function ensureMp3Manifest(lang: LangCode): Promise<Record<string, string> | null> {
+async function ensureMp3Manifest(lang: string): Promise<Record<string, string> | null> {
   if (mp3ManifestCache.has(lang)) return mp3ManifestCache.get(lang) ?? null;
+  const inflight = mp3ManifestPending.get(lang);
+  if (inflight) return inflight;
   if (typeof fetch !== 'function') {
     mp3ManifestCache.set(lang, null);
     return null;
   }
-  try {
-    const base = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/').replace(/\/?$/, '/');
-    const res = await fetch(`${base}audio/${lang}/manifest.json`);
-    if (!res.ok) {
+  const p = (async () => {
+    try {
+      const base = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/').replace(/\/?$/, '/');
+      const res = await fetch(`${base}audio/${lang}/manifest.json`, { cache: 'no-cache' });
+      if (!res.ok) {
+        mp3ManifestCache.set(lang, null);
+        return null;
+      }
+      const data = (await res.json()) as Record<string, string>;
+      mp3ManifestCache.set(lang, data);
+      const lower = new Map<string, string>();
+      for (const [k, v] of Object.entries(data)) {
+        const lk = k.trim().toLowerCase();
+        if (!lower.has(lk)) lower.set(lk, v);
+        const stripped = lk.replace(/[.!?。！？]+$/g, '').trim();
+        if (stripped && !lower.has(stripped)) lower.set(stripped, v);
+      }
+      mp3ManifestLowerCache.set(lang, lower);
+      return data;
+    } catch {
       mp3ManifestCache.set(lang, null);
       return null;
+    } finally {
+      mp3ManifestPending.delete(lang);
     }
-    const data = (await res.json()) as Record<string, string>;
-    mp3ManifestCache.set(lang, data);
-    return data;
-  } catch {
-    mp3ManifestCache.set(lang, null);
-    return null;
-  }
+  })();
+  mp3ManifestPending.set(lang, p);
+  return p;
 }
 
 export function inferSpeakerRole(speaker?: string): SpeakerRole {
@@ -230,19 +261,58 @@ export function speakLangText(
     return;
   }
 
-  // 1. Ưu tiên phát MP3 bản xứ nếu đã có file audio đóng gói
+  // 1. Ưu tiên phát MP3 bản xứ nếu đã có file audio đóng gói (kèm fallback nếu file lỗi)
   if (explicitAudioPath) {
-    void audioService.play(explicitAudioPath, rate, onEnd);
+    void audioService.play(explicitAudioPath, rate, onEnd).then((ok) => {
+      if (!ok) void playLiveDevTtsOrFallback(lang, clean, rate, onEnd, speakerName);
+    });
     return;
   }
-  const cachedManifest = mp3ManifestCache.get(lang);
-  if (cachedManifest && cachedManifest[clean]) {
-    void audioService.play(cachedManifest[clean], rate, onEnd);
+  const hitRel = lookupManifestAudio(lang, clean);
+  if (hitRel) {
+    void audioService.play(hitRel, rate, onEnd).then((ok) => {
+      if (!ok) void playLiveDevTtsOrFallback(lang, clean, rate, onEnd, speakerName);
+    });
     return;
   }
-  if (!mp3ManifestCache.has(lang)) {
-    void ensureMp3Manifest(lang);
+  if (!mp3ManifestCache.has(lang) && typeof Audio !== 'undefined' && typeof fetch === 'function') {
+    void ensureMp3Manifest(lang).then(() => {
+      const loadedRel = lookupManifestAudio(lang, clean);
+      if (loadedRel) {
+        void audioService.play(loadedRel, rate, onEnd).then((ok) => {
+          if (!ok) void playLiveDevTtsOrFallback(lang, clean, rate, onEnd, speakerName);
+        });
+      } else {
+        void playLiveDevTtsOrFallback(lang, clean, rate, onEnd, speakerName);
+      }
+    });
+    return;
   }
+  void playLiveDevTtsOrFallback(lang, clean, rate, onEnd, speakerName);
+}
+
+async function playLiveDevTtsOrFallback(
+  lang: LangCode,
+  clean: string,
+  rate: number,
+  onEnd?: () => void,
+  speakerName?: string,
+): Promise<void> {
+  if (import.meta.env?.DEV && typeof Audio !== 'undefined' && typeof window !== 'undefined') {
+    const devUrl = `/api/tts?lang=${lang}&text=${encodeURIComponent(clean)}`;
+    const ok = await audioService.play(devUrl, rate, onEnd);
+    if (ok) return;
+  }
+  speakLangViaWebSpeech(lang, clean, rate, onEnd, speakerName);
+}
+
+function speakLangViaWebSpeech(
+  lang: LangCode,
+  clean: string,
+  rate: number,
+  onEnd?: () => void,
+  speakerName?: string,
+): void {
 
   // 2. Fallback thông minh: Multi-Speaker Neural Web Speech API (kèm chống GC & watchdog chống treo Chrome)
   try {
@@ -327,6 +397,39 @@ export function speakChineseTts(text: string, rate = 1, onEnd?: () => void): voi
     onEnd?.();
     return;
   }
+  const hitZh = lookupManifestAudio('zh', clean);
+  if (hitZh) {
+    void audioService.play(hitZh, rate, onEnd).then((ok) => {
+      if (!ok) void playLiveZhDevTtsOrFallback(clean, rate, onEnd);
+    });
+    return;
+  }
+  if (!mp3ManifestCache.has('zh') && typeof Audio !== 'undefined' && typeof fetch === 'function') {
+    void ensureMp3Manifest('zh').then(() => {
+      const loadedZh = lookupManifestAudio('zh', clean);
+      if (loadedZh) {
+        void audioService.play(loadedZh, rate, onEnd).then((ok) => {
+          if (!ok) void playLiveZhDevTtsOrFallback(clean, rate, onEnd);
+        });
+      } else {
+        void playLiveZhDevTtsOrFallback(clean, rate, onEnd);
+      }
+    });
+    return;
+  }
+  void playLiveZhDevTtsOrFallback(clean, rate, onEnd);
+}
+
+async function playLiveZhDevTtsOrFallback(clean: string, rate: number, onEnd?: () => void): Promise<void> {
+  if (import.meta.env?.DEV && typeof Audio !== 'undefined' && typeof window !== 'undefined') {
+    const devUrl = `/api/tts?lang=zh&text=${encodeURIComponent(clean)}`;
+    const ok = await audioService.play(devUrl, rate, onEnd);
+    if (ok) return;
+  }
+  speakChineseViaWebSpeech(clean, rate, onEnd);
+}
+
+function speakChineseViaWebSpeech(clean: string, rate = 1, onEnd?: () => void): void {
   try {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
       onEnd?.();

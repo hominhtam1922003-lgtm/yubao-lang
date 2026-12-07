@@ -124,10 +124,11 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           const { renderLangMatchMadnessScreen } = await import('./screens/LangMatchMadnessScreen');
           if (seq !== navSeq) return;
           cleanup = await renderLangMatchMadnessScreen(root, lang);
-        } else if (sub === 'phonics' || sub === 'kana' || sub === 'kanji') {
+        } else if (sub === 'phonics' || sub === 'kana' || sub === 'kanji' || sub === 'lab') {
           const { renderLangLabScreen } = await import('./screens/LangLabScreen');
           if (seq !== navSeq) return;
-          cleanup = await renderLangLabScreen(root, sub === 'phonics' ? 'en-phonics' : sub === 'kana' ? 'ja-kana' : 'ja-kanji');
+          const mode = sub === 'lab' ? (lang === 'en' ? 'en-phonics' : 'ja-kana') : sub === 'phonics' ? 'en-phonics' : sub === 'kana' ? 'ja-kana' : 'ja-kanji';
+          cleanup = await renderLangLabScreen(root, mode);
         } else if (sub === 'stories') {
           const { renderLangStoriesScreen } = await import('./screens/LangStoriesScreen');
           if (seq !== navSeq) return;

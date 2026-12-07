@@ -7,7 +7,7 @@ import { recordDailyQuestProgress } from '../services/langProgressStore';
 import { speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
 import { escapeHtml } from '../utils/html';
-import { shuffleWithSeed } from '../utils/shuffle';
+import { shuffleDeranged, shuffleWithSeed } from '../utils/shuffle';
 
 export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: LangCode): Promise<() => void> {
   const [settings, course, s1, s2, s3, s4] = await Promise.all([
@@ -85,8 +85,9 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
       picked.push(w);
       if (picked.length >= 5) break;
     }
-    roundLeft = shuffleWithSeed(picked, roundSeq * 13 + 3);
-    roundRight = shuffleWithSeed(picked, roundSeq * 29 + 7);
+    const salt = Math.floor(Math.random() * 100000);
+    roundLeft = shuffleWithSeed(picked, salt + roundSeq * 13 + 3);
+    roundRight = shuffleDeranged(picked, roundLeft.map((w) => w.id), salt + roundSeq * 29 + 7);
     selL = null;
     selR = null;
     matched = new Set();

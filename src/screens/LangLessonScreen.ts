@@ -33,6 +33,7 @@ import {
 import {
   getEnglishAccent,
   getJapaneseFuriganaEnabled,
+  setJapaneseFuriganaEnabled,
   speakLangText,
   stopLangSpeech,
 } from '../services/langSpeech';
@@ -73,7 +74,7 @@ import {
   recordBrainAttempt,
 } from '../services/yubaoBrain';
 import { escapeHtml } from '../utils/html';
-import { shuffleWithSeed } from '../utils/shuffle';
+import { shuffleDeranged, shuffleWithSeed } from '../utils/shuffle';
 import { renderUnitVisualBadgeHtml } from '../utils/vocabVisuals';
 
 export type LangLessonRouteOpts =
@@ -153,7 +154,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             meaningVi: w.meaningVi,
             options: shuffleWithSeed([w, ...dist], stepIndex * 19 + pct).map((x) =>
               brainPlan.promoteHardProduction
-                ? { label: x.text, sub: x.reading || x.phonetic, value: x.text }
+                ? { label: x.text, sub: x.reading && x.reading !== x.text && x.phonetic ? `${x.reading} · ${x.phonetic}` : (x.reading || x.phonetic), value: x.text }
                 : { label: x.meaningVi, value: x.id },
             ),
             answer: brainPlan.promoteHardProduction ? w.text : w.id,
@@ -356,13 +357,15 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       recordedUrl = null;
     }
     if (q.kind === 'match-pairs' && q.pairs) {
+      const salt = Math.floor(Math.random() * 100000);
       mpLeft = shuffleWithSeed(
         q.pairs.map((p) => ({ id: p.id, target: p.target, reading: p.reading, phonetic: p.phonetic })),
-        qIdx * 17 + 3,
+        salt + qIdx * 17 + 3,
       );
-      mpRight = shuffleWithSeed(
+      mpRight = shuffleDeranged(
         q.pairs.map((p) => ({ id: p.id, vi: p.vi })),
-        qIdx * 23 + 7,
+        mpLeft.map((p) => p.id),
+        salt + qIdx * 23 + 7,
       );
     }
   };
@@ -471,6 +474,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             hanzi: w.text,
             pinyin: w.reading && w.reading !== w.text ? `${w.reading} · ${w.phonetic}` : w.phonetic,
             meaningVi: w.meaningVi,
+            example: w.example ? { hanzi: w.example.target, pinyin: w.example.reading ?? '', vi: w.example.vi } : undefined,
             tags: [`${lang}-u${unit.id}`],
           }).catch(() => {});
         }
@@ -709,13 +713,14 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     shell.setProgress(pct, `${qIdx + 1}/${queue.length}`);
     // Mini-Birdbrain Adaptive Hard Mode: chỉ ẩn gợi ý ở cấp >= 2 để người mới Cấp 1 luôn giữ Pinyin/Furigana/IPA
     const isHardBirdbrain = combo >= 4 && !q.isRetry && unit.stage >= 2 && userPinnedHints !== true;
-    const effHints = feedback
-      ? true
-      : !showHints
-        ? false
-        : userPinnedHints === true
+    const effHints =
+      userPinnedHints !== null
+        ? userPinnedHints
+        : feedback
           ? true
-          : !q.hideHintsBeforeAnswer && !isHardBirdbrain;
+          : !showHints
+            ? false
+            : !q.hideHintsBeforeAnswer && !isHardBirdbrain;
 
     let bodyHtml = '';
 
@@ -735,7 +740,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             </div>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+        <div style="display:grid;grid-template-columns:${(q.options ?? []).length === 4 ? 'repeat(2,minmax(0,1fr))' : 'repeat(auto-fit,minmax(220px,1fr))'};gap:12px;">
           ${(q.options ?? [])
             .map(
               (o) => `
@@ -753,13 +758,13 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           <div style="font-size:12px;font-weight:800;color:var(--ac-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Nghĩa tiếng Việt</div>
           <div style="font-size:25px;font-weight:800;color:var(--ac-ink);">“${escapeHtml(q.meaningVi ?? '')}”</div>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
+        <div style="display:grid;grid-template-columns:${(q.options ?? []).length === 4 ? 'repeat(2,minmax(0,1fr))' : 'repeat(auto-fit,minmax(180px,1fr))'};gap:12px;">
           ${(q.options ?? [])
             .map(
               (o) => `
               <button type="button" class="yw-match-card ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${feedback ? 'disabled' : ''}>
                 <span style="font-size:21px;font-weight:800;">${escapeHtml(o.label)}</span>
-                ${effHints && o.sub ? `<span style="font-size:12.5px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(o.sub)}</span>` : ''}
+                ${effHints && o.sub ? `<span style="font-size:12.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(o.sub)}</span>` : ''}
               </button>
             `,
             )
@@ -775,13 +780,13 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             <button type="button" class="btn btn-soft" data-ls-play="0.72">Nghe chậm</button>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;">
+        <div style="display:grid;grid-template-columns:${(q.options ?? []).length === 4 ? 'repeat(2,minmax(0,1fr))' : 'repeat(auto-fit,minmax(180px,1fr))'};gap:12px;">
           ${(q.options ?? [])
             .map(
               (o) => `
               <button type="button" class="yw-match-card ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${feedback ? 'disabled' : ''}>
                 <span style="font-size:21px;font-weight:800;">${escapeHtml(o.label)}</span>
-                ${(feedback || effHints) && o.sub ? `<span style="font-size:12.5px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(o.sub)}</span>` : ''}
+                ${(feedback || effHints) && o.sub ? `<span style="font-size:12.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(o.sub)}</span>` : ''}
               </button>
             `,
             )
@@ -819,6 +824,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                   <button type="button" class="yw-match-card ${cls}" data-lmp-l="${escapeHtml(it.id)}" ${m || feedback ? 'disabled' : ''}>
                     ${effHints && it.reading && it.reading !== it.target && (lang !== 'ja' || /[\u4E00-\u9FFF]/.test(it.target)) ? `<span style="font-size:12px;color:var(--ac-brand-text);">${escapeHtml(it.reading)}</span>` : ''}
                     <span style="font-size:19px;font-weight:800;">${escapeHtml(it.target)}</span>
+                    ${effHints && it.phonetic ? `<span style="font-size:11.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(it.phonetic)}</span>` : ''}
                   </button>
                 `;
               })
@@ -898,6 +904,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         <div class="yw-transcript-box" style="width:100%;box-sizing:border-box;margin:14px 0 18px;">
           ${effHints && q.reading && q.reading !== q.targetText && (lang !== 'ja' || /[\u4E00-\u9FFF]/.test(q.targetText ?? '')) ? `<div style="font-size:14.5px;color:var(--ac-brand-text);font-weight:700;">${escapeHtml(q.reading)}</div>` : ''}
           <div style="font-size:26px;font-weight:800;color:var(--ac-ink);">${escapeHtml(q.targetText ?? '')}</div>
+          ${effHints && q.phonetic ? `<div style="font-size:14px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(q.phonetic)}</div>` : ''}
           <div style="font-size:14.5px;color:var(--ac-muted);">${escapeHtml(q.meaningVi ?? '')}</div>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
@@ -937,7 +944,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           ${
             !isLegendary && !isPlacement
               ? `<button type="button" class="btn btn-sm ${showHints ? 'btn-comm' : 'btn-soft'}" data-ls-hints>
-                  ${lang === 'en' ? 'IPA' : 'Furigana'}: ${showHints ? 'Bật' : 'Tắt'}
+                  ${lang === 'en' ? 'IPA' : 'Phiên âm'}: ${showHints ? 'Bật' : 'Tắt'}
                 </button>`
               : isPlacement
                 ? `<span class="yw-room-pill is-sky">Xếp cấp · Chấm chuẩn</span>`
@@ -984,11 +991,20 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         if (!feedback || explainingBusy) return;
         explainingBusy = true;
         render();
+        const pickedRaw = feedback.userRaw ?? '';
+        const pickedWord = wordIndex.get(pickedRaw.toLowerCase()) ?? wordIndex.get(pickedRaw) ?? allWords.find((w) => w.id === pickedRaw);
+        const expWord = q.sourceWord ?? wordIndex.get((q.targetText ?? q.answer).toLowerCase());
         const res = await explainAnswerWithAi({
           lang,
-          userRaw: feedback.userRaw ?? '',
+          userRaw: pickedWord?.text ?? pickedRaw,
           expectedTarget: q.sentenceTarget ?? q.targetText ?? q.answer,
           meaningVi: q.sentenceVi ?? q.meaningVi,
+          pickedMeaningVi: pickedWord?.meaningVi,
+          pickedPhonetic: pickedWord?.phonetic,
+          expectedReading: expWord?.reading ?? q.reading,
+          expectedPhonetic: expWord?.phonetic ?? q.phonetic,
+          expectedHanViet: expWord?.hanViet ?? q.hanViet,
+          expectedExample: expWord?.example ? { target: expWord.example.target, vi: expWord.example.vi } : undefined,
         });
         explainingBusy = false;
         if (feedback) feedback.deepExplain = res.bulletsVi;
@@ -1026,6 +1042,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     shell.body.querySelector('[data-ls-hints]')?.addEventListener('click', () => {
       showHints = !showHints;
       userPinnedHints = showHints;
+      if (lang === 'ja') setJapaneseFuriganaEnabled(showHints);
       render();
     });
     shell.body.querySelectorAll<HTMLElement>('[data-ls-play]').forEach((b) => {

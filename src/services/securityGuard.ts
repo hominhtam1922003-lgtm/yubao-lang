@@ -75,9 +75,12 @@ export function unwrapSignedStore<T>(namespace: string, raw: string | null): { o
 export function isSafeInternalAssetPath(relPath: string): boolean {
   if (typeof relPath !== 'string') return false;
   const trimmed = relPath.trim();
-  if (!trimmed || trimmed.length > 220) return false;
+  if (!trimmed || trimmed.length > 600) return false;
   if (trimmed.includes('..') || trimmed.includes('\\') || /^(https?:|javascript:|data:|vbscript:|file:)/i.test(trimmed)) {
     return false;
+  }
+  if (/^\/?api\/tts\?lang=(zh|en|ja)&text=[a-zA-Z0-9%._~+\-!'()*]+$/.test(trimmed)) {
+    return true;
   }
   return /^\/?(audio|strokes|content|icons)\/[a-zA-Z0-9._\-\/%]+$/.test(trimmed);
 }

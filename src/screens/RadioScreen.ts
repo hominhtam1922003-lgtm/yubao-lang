@@ -276,7 +276,14 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
           if (!tr) return;
           playingIdx = i;
           const src = speed === 0.75 && tr.audioSlow ? tr.audioSlow : tr.audio;
-          if (src) audioService.play(src, speed === 0.75 && !tr.audioSlow ? 0.75 : 1);
+          const playRate = speed === 0.75 && !tr.audioSlow ? 0.75 : 1;
+          if (src) {
+            void audioService.play(src, playRate).then((ok) => {
+              if (!ok && tr.hanzi) speakChineseTts(tr.hanzi, playRate);
+            });
+          } else if (tr.hanzi) {
+            speakChineseTts(tr.hanzi, playRate);
+          }
           render();
         });
       });
@@ -285,7 +292,14 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
         playingIdx = -1;
         mode = 'roleplay';
         render();
-        if (roleplayTurns[0]?.npcAudio) audioService.play(roleplayTurns[0].npcAudio, 1);
+        const first = roleplayTurns[0];
+        if (first?.npcAudio) {
+          void audioService.play(first.npcAudio, 1).then((ok) => {
+            if (!ok && first.npcHanzi) speakChineseTts(first.npcHanzi, 0.95);
+          });
+        } else if (first?.npcHanzi) {
+          speakChineseTts(first.npcHanzi, 0.95);
+        }
       });
       shell.body.querySelector('[data-rd-finish]')?.addEventListener('click', () => {
         audioService.stop();
@@ -311,7 +325,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
           <div class="pinyin" style="font-size:16px;">${colorizeTonePinyin(turn.npcPinyin)}</div>
           <div class="hanzi" style="font-size:28px;margin:4px 0;">${escapeHtml(formatHanziForDisplay(turn.npcHanzi))}</div>
           <div style="font-size:14.5px;color:var(--ac-muted);margin-bottom:12px;">${escapeHtml(turn.npcVi)}</div>
-          ${turn.npcAudio ? `<button type="button" class="btn btn-sm btn-listen" data-rp-play>Nghe lại câu hỏi</button>` : ''}
+          <button type="button" class="btn btn-sm btn-listen" data-rp-play>Nghe lại câu hỏi</button>
         </div>
 
         <div style="font-weight:800;font-size:17px;color:var(--ac-ink);margin-bottom:12px;">${escapeHtml(turn.promptVi)}</div>
@@ -343,7 +357,13 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
     `;
 
     shell.body.querySelector('[data-rp-play]')?.addEventListener('click', () => {
-      if (turn.npcAudio) audioService.play(turn.npcAudio, 1);
+      if (turn.npcAudio) {
+        void audioService.play(turn.npcAudio, 1).then((ok) => {
+          if (!ok && turn.npcHanzi) speakChineseTts(turn.npcHanzi, 0.95);
+        });
+      } else if (turn.npcHanzi) {
+        speakChineseTts(turn.npcHanzi, 0.95);
+      }
     });
     shell.body.querySelectorAll<HTMLElement>('[data-rp-pick]').forEach((b) => {
       b.addEventListener('click', () => {
@@ -352,7 +372,13 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
         if (ok) {
           rpCorrect += 1;
           audioService.playSfx('ok');
-          if (turn.replyAudio) audioService.play(turn.replyAudio, 1);
+          if (turn.replyAudio) {
+            void audioService.play(turn.replyAudio, 1).then((played) => {
+              if (!played && turn.expectedHanzi) speakChineseTts(turn.expectedHanzi, 0.95);
+            });
+          } else if (turn.expectedHanzi) {
+            speakChineseTts(turn.expectedHanzi, 0.95);
+          }
         } else {
           audioService.playSfx('err');
         }
@@ -369,7 +395,14 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
       rpIdx += 1;
       rpAnswered = null;
       render();
-      if (roleplayTurns[rpIdx]?.npcAudio) audioService.play(roleplayTurns[rpIdx].npcAudio!, 1);
+      const nextTurn = roleplayTurns[rpIdx];
+      if (nextTurn?.npcAudio) {
+        void audioService.play(nextTurn.npcAudio, 1).then((played) => {
+          if (!played && nextTurn.npcHanzi) speakChineseTts(nextTurn.npcHanzi, 0.95);
+        });
+      } else if (nextTurn?.npcHanzi) {
+        speakChineseTts(nextTurn.npcHanzi, 0.95);
+      }
     });
   };
 

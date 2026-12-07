@@ -15,6 +15,7 @@
     "worker:secret": "npx wrangler secret put GEMINI_API_KEYS -c workers/wrangler.toml"
   },
   "dependencies": {
+    "@fontsource/be-vietnam-pro": "^5.3.1",
     "@fontsource/noto-sans-sc": "^5.2.5",
     "canvas-confetti": "^1.9.3",
     "firebase": "^13.4.0",
@@ -28,6 +29,7 @@
     "@types/node": "^26.6.11",
     "fake-indexeddb": "^6.1.0",
     "happy-dom": "^21.0.4",
+    "msedge-tts": "^2.1.1",
     "typescript": "^5.8.3",
     "vite": "^6.3.5",
     "vitest": "^3.1.4"

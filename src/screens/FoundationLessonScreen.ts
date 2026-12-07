@@ -10,6 +10,7 @@ import { renderFocusShell } from '../components/AppShell';
 import {
   getFoundationCourse,
   getFoundationLesson,
+  type FoundationOption,
   type FoundationQuestion,
 } from '../data/foundationCourse';
 import { syncCloudProgress } from '../services/authService';
@@ -26,7 +27,8 @@ import { speakChineseTts, speakLangText, stopLangSpeech } from '../services/lang
 import { recordStudyActivity } from '../services/srsEngine';
 import type { WordItem } from '../types/curriculum';
 import { escapeHtml } from '../utils/html';
-import { shuffleWithSeed } from '../utils/shuffle';
+import { shuffleDeranged, shuffleWithSeed } from '../utils/shuffle';
+import { getVietPhoneticHint, isVietBridgeEnabled, setVietBridgeEnabled } from '../utils/vietPhoneticBridge';
 
 const TONE_SVG: Record<1 | 2 | 3 | 4 | 5, string> = {
   1: '<svg width="56" height="22" viewBox="0 0 64 26" aria-hidden="true"><path d="M8 7 L56 7" stroke="#0284C7" stroke-width="4" stroke-linecap="round" fill="none"/></svg>',
@@ -56,19 +58,50 @@ export async function renderFoundationLessonScreen(
   const lesson = getFoundationLesson(lang, lessonNum);
   const theme = LANG_ACCENT[lang] ?? LANG_ACCENT.zh;
 
-  // Nạp bản đồ audio MP3 bản xứ cho Tiếng Trung để bấm nghe Pinyin ra giọng thu âm thật khi có sẵn
+  // Nạp toàn bộ bản đồ audio MP3 bản xứ (Chặng 1–4 + câu ví dụ + manifest Chặng 0) cho Tiếng Trung để không bao giờ bị mất tiếng
   const zhAudioByHanzi = new Map<string, string>();
   if (lang === 'zh') {
-    const [w1, w2] = await Promise.all([
+    const base = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/').replace(/\/?$/, '/');
+    const [zhManifest, ...stages] = await Promise.all([
+      typeof fetch === 'function'
+        ? fetch(`${base}audio/zh/manifest.json`).then((r) => (r.ok ? (r.json() as Promise<Record<string, string>>) : null)).catch(() => null)
+        : Promise.resolve(null),
       loadStageWords(1).catch(() => [] as WordItem[]),
       loadStageWords(2).catch(() => [] as WordItem[]),
+      loadStageWords(3).catch(() => [] as WordItem[]),
+      loadStageWords(4).catch(() => [] as WordItem[]),
     ]);
-    for (const w of [...w1, ...w2]) {
-      if (w.audio && !zhAudioByHanzi.has(w.hanzi)) {
-        zhAudioByHanzi.set(w.hanzi, w.audio);
+    if (zhManifest) {
+      for (const [k, v] of Object.entries(zhManifest)) {
+        if (k && v && !zhAudioByHanzi.has(k)) zhAudioByHanzi.set(k, v);
+      }
+    }
+    for (const stageWords of stages) {
+      for (const w of stageWords) {
+        if (w.audio && !zhAudioByHanzi.has(w.hanzi)) {
+          zhAudioByHanzi.set(w.hanzi, w.audio);
+        }
+        if (Array.isArray(w.examples)) {
+          for (const ex of w.examples) {
+            if (ex.audio && ex.hanzi && !zhAudioByHanzi.has(ex.hanzi)) {
+              zhAudioByHanzi.set(ex.hanzi, ex.audio);
+            }
+          }
+        }
       }
     }
   }
+
+  const hasBrowserZhVoice = (): boolean => {
+    try {
+      const voices = typeof window !== 'undefined' && 'speechSynthesis' in window
+        ? window.speechSynthesis.getVoices()
+        : [];
+      return voices.some((v) => /^zh/i.test(v.lang));
+    } catch {
+      return false;
+    }
+  };
 
   const playSound = (text: string, rate = 0.92) => {
     const clean = text.trim();
@@ -80,6 +113,20 @@ export async function renderFoundationLessonScreen(
         void audioService.play(mp3, rate).then((ok) => {
           if (!ok) speakChineseTts(clean, rate);
         });
+        return;
+      }
+      const chars = Array.from(clean).filter((ch) => /[\u3400-\u9FFF]/.test(ch));
+      const charMp3s = chars.map((ch) => zhAudioByHanzi.get(ch)).filter((p): p is string => Boolean(p));
+      if (!hasBrowserZhVoice() && charMp3s.length > 0 && charMp3s.length === chars.length) {
+        void audioService.playSequence(charMp3s, rate);
+        return;
+      }
+      if (hasBrowserZhVoice()) {
+        speakChineseTts(clean, rate);
+        return;
+      }
+      if (charMp3s.length > 0) {
+        void audioService.playSequence(charMp3s, rate);
         return;
       }
       speakChineseTts(clean, rate);
@@ -114,6 +161,10 @@ export async function renderFoundationLessonScreen(
   let feedback: { ok: boolean; msg: string } | null = null;
   let recordedDone = false;
 
+  // State cho câu trắc nghiệm đã xáo đáp án (tránh auto đáp án A luôn đúng!)
+  const sessionShuffleSalt = Math.floor(Math.random() * 100000);
+  let shuffledOptions: FoundationOption[] = [];
+
   // State cho bài ghép mảnh (`syllable-build`)
   let buildPool: { idx: number; text: string; sub?: string }[] = [];
   let buildChosen: { idx: number; text: string; sub?: string }[] = [];
@@ -128,6 +179,7 @@ export async function renderFoundationLessonScreen(
 
   const initQuestionState = (q?: FoundationQuestion) => {
     feedback = null;
+    shuffledOptions = [];
     buildChosen = [];
     buildPool = [];
     mpLeft = [];
@@ -138,7 +190,12 @@ export async function renderFoundationLessonScreen(
     mpWrong = false;
 
     if (!q) return;
-    if (q.kind === 'syllable-build' && q.buildTiles) {
+    if ((q.kind === 'concept-pick' || q.kind === 'sound-listen') && q.options) {
+      shuffledOptions = shuffleWithSeed(
+        q.options,
+        sessionShuffleSalt + lesson.lessonNum * 97 + qIdx * 43 + 17,
+      );
+    } else if (q.kind === 'syllable-build' && q.buildTiles) {
       buildPool = shuffleWithSeed(
         q.buildTiles.map((t, idx) => ({ idx, text: t.text, sub: t.sub })),
         lesson.lessonNum * 71 + qIdx * 19 + 5,
@@ -146,11 +203,12 @@ export async function renderFoundationLessonScreen(
     } else if (q.kind === 'match-pairs' && q.pairs) {
       mpLeft = shuffleWithSeed(
         q.pairs.map((p) => ({ id: p.id, left: p.left, leftSub: p.leftSub, speakText: p.speakText })),
-        lesson.lessonNum * 37 + qIdx * 11,
+        sessionShuffleSalt + lesson.lessonNum * 37 + qIdx * 11,
       );
-      mpRight = shuffleWithSeed(
+      mpRight = shuffleDeranged(
         q.pairs.map((p) => ({ id: p.id, right: p.right })),
-        lesson.lessonNum * 53 + qIdx * 17,
+        mpLeft.map((p) => p.id),
+        sessionShuffleSalt + lesson.lessonNum * 53 + qIdx * 17,
       );
     }
   };
@@ -172,7 +230,10 @@ export async function renderFoundationLessonScreen(
         queue.push({ ...cur, id: `${cur.id}-retry`, isRetry: true });
       }
     }
-    feedback = { ok, msg: explainVi };
+    const displayMsg = ok
+      ? explainVi
+      : explainVi.replace(/^(Chính xác|Chuẩn xác|Đúng rồi|Tuyệt vời|Xuất sắc|Quá chuẩn|Rất tốt|Chuẩn không cần chỉnh)[!.\s]*/i, '').trim() || explainVi;
+    feedback = { ok, msg: displayMsg };
     render();
   };
 
@@ -281,11 +342,15 @@ export async function renderFoundationLessonScreen(
       const pct = Math.round(((slideIdx + 1) / (totalSlides + lesson.questions.length)) * 100);
       shell.setProgress(Math.max(8, pct), `Bài 0.${lesson.lessonNum}`);
 
+      const bridgeOn = isVietBridgeEnabled();
       shell.body.innerHTML = `
-        <section class="clay-card" style="padding:26px 24px;max-width:720px;margin:10px auto 0;">
+        <section class="clay-card" style="padding:26px 24px;max-width:740px;margin:10px auto 0;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
             <span class="yw-room-pill is-sky">Chặng 0 · Bài 0.${lesson.lessonNum}/${course.lessons.length} · ${escapeHtml(slide.badgeVi)}</span>
-            <button type="button" class="btn btn-sm btn-soft" data-f0-skip style="font-size:12px;">${escapeHtml(course.skipLabelVi)}</button>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-soft" data-f0-toggle-bridge style="font-size:12px;">Đọc kiểu Việt: ${bridgeOn ? 'Bật' : 'Tắt'}</button>
+              <button type="button" class="btn btn-sm btn-soft" data-f0-skip style="font-size:12px;">${escapeHtml(course.skipLabelVi)}</button>
+            </div>
           </div>
 
           <h1 style="margin:0 0 8px;font-size:22px;font-weight:800;color:var(--ac-ink);line-height:1.3;">${escapeHtml(slide.titleVi)}</h1>
@@ -302,17 +367,33 @@ export async function renderFoundationLessonScreen(
           <div style="font-size:12.5px;font-weight:800;color:var(--ac-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px;">
             Chạm từng thẻ bên dưới để nghe phát âm chuẩn:
           </div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:10px;margin-bottom:16px;">
+          <div style="display:grid;grid-template-columns:${slide.cards.length === 4 ? 'repeat(2,minmax(0,1fr))' : 'repeat(auto-fill,minmax(195px,1fr))'};gap:10px;margin-bottom:16px;">
             ${slide.cards
               .map(
                 (c, i) => `
               <button type="button" class="yw-match-card" data-f0-card="${i}" style="min-height:96px;padding:12px 13px;align-items:flex-start;text-align:left;gap:4px;">
                 <div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;">
-                  <span style="font-size:20px;font-weight:800;color:${theme.text};">${escapeHtml(c.symbol)}</span>
+                  <span style="font-size:20px;font-weight:700;font-family:${/[āáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜü]/.test(c.symbol) ? 'var(--ac-font-pinyin)' : 'var(--ac-font-ui)'};color:${theme.text};">${escapeHtml(c.symbol)}</span>
                   ${c.tone ? TONE_SVG[c.tone] : `<span style="color:var(--ac-muted);">${ICON_SPEAKER}</span>`}
                 </div>
-                ${c.reading ? `<span style="font-size:13px;font-weight:800;color:var(--ac-ink);">${escapeHtml(c.reading)}</span>` : ''}
+                ${
+                  c.reading
+                    ? (() => {
+                        const pureCjk = /^[\u3400-\u9FFF\u3040-\u30FF\s]+$/.test(c.reading);
+                        return `<span style="font-size:${pureCjk ? '24px' : '18px'};font-weight:700;font-family:${pureCjk ? 'var(--ac-font-hanzi)' : 'var(--ac-font-pinyin)'};color:var(--ac-ink);line-height:1.25;">${escapeHtml(c.reading)}</span>`;
+                      })()
+                    : ''
+                }
                 ${c.meaningVi ? `<span style="font-size:12.5px;font-weight:700;color:var(--ac-ink-2);">${escapeHtml(c.meaningVi)}</span>` : ''}
+                ${
+                  bridgeOn
+                    ? (() => {
+                        const hint = getVietPhoneticHint(lang, c.speakText);
+                        if (!hint || (c.meaningVi && c.meaningVi.includes(hint.approxVi))) return '';
+                        return `<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:8px;background:var(--ac-brand-soft);color:var(--ac-brand-text);font-size:12px;font-weight:700;">Đọc gần giống: ${escapeHtml(hint.approxVi)}</span>`;
+                      })()
+                    : ''
+                }
                 <span style="font-size:12px;color:var(--ac-muted);line-height:1.4;">${escapeHtml(c.tipVi)}</span>
               </button>
             `,
@@ -368,6 +449,11 @@ export async function renderFoundationLessonScreen(
         }
       });
 
+      shell.body.querySelector('[data-f0-toggle-bridge]')?.addEventListener('click', () => {
+        setVietBridgeEnabled(!isVietBridgeEnabled());
+        render();
+      });
+
       shell.body.querySelector('[data-f0-skip]')?.addEventListener('click', () => {
         skipFoundationStage(lang);
         void syncCloudProgress();
@@ -404,16 +490,17 @@ export async function renderFoundationLessonScreen(
             : ''
         }
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;">
-          ${(q.options ?? [])
+          ${(shuffledOptions.length > 0 ? shuffledOptions : (q.options ?? []))
             .map((opt) => {
               const isRight = feedback && opt.value === q.answer;
+              const optFont = /[āáǎàōóǒòēéěèīíǐìūúǔùǖǘǚǜü]/.test(opt.label) ? 'var(--ac-font-pinyin)' : 'var(--ac-font-ui)';
               return `
                 <button type="button" class="yw-match-card ${isRight ? 'is-correct' : ''}" data-f0-opt="${escapeHtml(opt.value)}" ${feedback ? 'disabled' : ''} style="padding:14px 16px;text-align:left;align-items:flex-start;gap:4px;">
                   <div style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                    <span style="font-size:16px;font-weight:800;color:var(--ac-ink);">${escapeHtml(opt.label)}</span>
+                    <span style="font-size:15.5px;font-weight:700;font-family:${optFont};color:var(--ac-ink);">${escapeHtml(opt.label)}</span>
                     ${opt.tone ? TONE_SVG[opt.tone] : ''}
                   </div>
-                  ${opt.sub ? `<span style="font-size:12.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(opt.sub)}</span>` : ''}
+                  ${opt.sub ? `<span style="font-size:12.5px;color:var(--ac-muted);font-weight:500;">${escapeHtml(opt.sub)}</span>` : ''}
                 </button>
               `;
             })

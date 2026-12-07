@@ -1,4 +1,5 @@
 import { defineConfig, type Plugin } from 'vite';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -52,7 +53,66 @@ function contentStaticPlugin(base: string): Plugin {
 
   return {
     name: 'yubao-lang-content-sealed-vault',
+    enforce: 'pre',
     configureServer(server) {
+      // Live Neural TTS endpoint (dev server only) — mount trực tiếp tại /api/tts trước SPA fallback
+      server.middlewares.use('/api/tts', (req, res) => {
+        void (async () => {
+          try {
+            const rawUrl = req.url || '';
+            const qs = rawUrl.includes('?') ? rawUrl.split('?')[1] : '';
+            const params = new URLSearchParams(qs);
+            const lang = params.get('lang') || 'zh';
+            const text = (params.get('text') || '').trim().slice(0, 300);
+            if (!text || !['zh', 'en', 'ja'].includes(lang)) {
+              res.statusCode = 400;
+              res.end('Bad request');
+              return;
+            }
+            const hash = crypto.createHash('sha1').update(text).digest('hex').slice(0, 12);
+            const cacheDir = path.resolve(__dirname, 'public', 'audio', lang);
+            const cacheFile = path.join(cacheDir, `${hash}.mp3`);
+            if (fs.existsSync(cacheFile) && fs.statSync(cacheFile).size > 200) {
+              res.statusCode = 200;
+              res.setHeader('Content-Type', 'audio/mpeg');
+              res.setHeader('Cache-Control', 'public, max-age=86400');
+              fs.createReadStream(cacheFile).pipe(res);
+              return;
+            }
+            const { MsEdgeTTS, OUTPUT_FORMAT } = await import('msedge-tts');
+            const isShortJaKana = lang === 'ja' && /^[\u3040-\u30ff]{1,2}$/.test(text);
+            const voice =
+              lang === 'en'
+                ? 'en-US-AriaNeural'
+                : lang === 'ja'
+                  ? isShortJaKana
+                    ? 'ja-JP-KeitaNeural'
+                    : 'ja-JP-NanamiNeural'
+                  : 'zh-CN-XiaoxiaoNeural';
+            const tts = new MsEdgeTTS();
+            await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+            const { audioStream } = tts.toStream(text);
+            const chunks: Buffer[] = [];
+            for await (const ch of audioStream) chunks.push(Buffer.from(ch));
+            const buf = Buffer.concat(chunks);
+            if (buf.length < 200) {
+              res.statusCode = 502;
+              res.end('Empty TTS');
+              return;
+            }
+            fs.mkdirSync(cacheDir, { recursive: true });
+            fs.writeFileSync(cacheFile, buf);
+            res.statusCode = 200;
+            res.setHeader('Content-Type', 'audio/mpeg');
+            res.setHeader('Cache-Control', 'public, max-age=86400');
+            res.end(buf);
+          } catch (err) {
+            res.statusCode = 503;
+            res.end(`TTS unavailable: ${err instanceof Error ? err.message : String(err)}`);
+          }
+        })();
+      });
+
       server.middlewares.use((req, res, next) => {
         const reqPath = (req.url || '').split('?')[0];
         if (!reqPath.startsWith(prefix)) return next();

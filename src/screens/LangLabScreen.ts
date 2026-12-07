@@ -811,7 +811,12 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
           outlineColor: '#CBD5E1',
           highlightColor: '#BE123C',
           drawingColor: '#2563EB',
-          drawingWidth: 16,
+          drawingWidth: 14,
+          leniency: 0.45,
+          averageDistanceThreshold: 190,
+          acceptBackwardsStrokes: false,
+          markStrokeCorrectAfterMisses: false,
+          showHintAfterMisses: 2,
           charDataLoader: (char, onComplete, onError) => {
             void fetch(`${base}strokes/${encodeURIComponent(char)}.json`)
               .then((res) => {
@@ -827,6 +832,19 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
           },
         });
         writerInst.quiz({
+          leniency: 0.45,
+          averageDistanceThreshold: 190,
+          acceptBackwardsStrokes: false,
+          markStrokeCorrectAfterMisses: false,
+          onMistake: (st) => {
+            audioService.playSfx('err');
+            const stEl = body.querySelector<HTMLElement>('[data-kj-status]');
+            if (stEl) stEl.textContent = `✕ Sai nét hoặc sai hướng (lỗi ${st.mistakesOnStroke}) — vẽ lại đúng nét mờ!`;
+          },
+          onCorrectStroke: (st) => {
+            const stEl = body.querySelector<HTMLElement>('[data-kj-status]');
+            if (stEl) stEl.textContent = `✓ Chuẩn nét! Còn ${st.strokesRemaining} nét nữa.`;
+          },
           onComplete: () => {
             markLangSymbolMastered('ja', selectedKanji.char);
             writeMsg = `Xuất sắc! Đã viết hoàn chỉnh chữ "${selectedKanji.char}" (${selectedKanji.hanViet}).`;

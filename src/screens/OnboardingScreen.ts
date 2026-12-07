@@ -11,10 +11,11 @@ import { openAuthModal } from '../components/AuthModal';
 import { syncCloudProgress } from '../services/authService';
 import { CURRENT_ONBOARDING_VERSION, type ActiveLanguage } from '../services/db';
 import { exportMultiLangCloudSnapshot, saveLangActiveStage } from '../services/langProgressStore';
-import { setJapaneseFuriganaEnabled, speakLangText, stopLangSpeech } from '../services/langSpeech';
+import { setJapaneseFuriganaEnabled, speakChineseTts, speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { exportDuoCloudSnapshot } from '../services/mistakeBank';
 import { ensureProgress, ensureSettings, saveSettings } from '../services/srsEngine';
 import { escapeHtml } from '../utils/html';
+import { getVietPhoneticHint } from '../utils/vietPhoneticBridge';
 
 const LANG_CARDS: {
   id: ActiveLanguage;
@@ -163,6 +164,7 @@ function resolveLevelStartPlan(
 export async function renderOnboardingScreen(root: HTMLElement): Promise<() => void> {
   const settings = await ensureSettings();
   let step: 0 | 1 | 2 | 3 | 4 | 5 | 6 = 0;
+  let previewLang: ActiveLanguage = settings.activeLang ?? 'zh';
   let selectedLang: ActiveLanguage = settings.activeLang ?? 'zh';
   let selectedReason = settings.reason ?? 'career';
   let selectedLevel = settings.startingLevel ?? 1;
@@ -223,62 +225,164 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
     let contentHtml = '';
 
     if (step === 0) {
+      const PREVIEW_SAMPLES: Record<
+        ActiveLanguage,
+        {
+          tabLabel: string;
+          dot: string;
+          badge: string;
+          term: string;
+          termFont: string;
+          termSize: string;
+          reading: string;
+          meaning: string;
+          note: string;
+          speakText: string;
+          progressPct: number;
+        }
+      > = {
+        zh: {
+          tabLabel: '中文',
+          dot: '#0F766E',
+          badge: 'HSK 1 · Bài 1',
+          term: '你好',
+          termFont: 'var(--ac-font-hanzi)',
+          termSize: '38px',
+          reading: 'nǐ hǎo',
+          meaning: 'Xin chào',
+          note: 'Hai thanh 3 đi liền → đọc mềm thành ní hǎo',
+          speakText: '你好',
+          progressPct: 68,
+        },
+        en: {
+          tabLabel: 'English',
+          dot: '#2563EB',
+          badge: 'CEFR A1 · Giao tiếp',
+          term: "How's it going?",
+          termFont: 'var(--ac-font-ui)',
+          termSize: '26px',
+          reading: '/haʊz ɪt ˈɡoʊɪŋ/',
+          meaning: 'Dạo này bạn sao rồi?',
+          note: 'Nối âm “How’s it” đọc liền tự nhiên như người bản xứ',
+          speakText: "How's it going?",
+          progressPct: 54,
+        },
+        ja: {
+          tabLabel: '日本語',
+          dot: '#E11D48',
+          badge: 'JLPT N5 · Chào hỏi',
+          term: 'おはよう',
+          termFont: 'var(--ac-font-hanzi)',
+          termSize: '32px',
+          reading: 'ohayō',
+          meaning: 'Chào buổi sáng',
+          note: 'Thêm ございます khi nói với người lớn tuổi hoặc đồng nghiệp',
+          speakText: 'おはよう',
+          progressPct: 76,
+        },
+      };
+      const sample = PREVIEW_SAMPLES[previewLang];
       contentHtml = `
-        <div style="max-width:960px;margin:0 auto;min-height:calc(100vh - 48px);display:flex;flex-direction:column;justify-content:space-between;padding:12px 0;">
-          <header style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;">
-            <div style="display:flex;align-items:center;gap:10px;">
-              <span class="ac-brand-mark" style="background:var(--ac-brand);box-shadow:0 3px 0 var(--ac-brand-deep);">玉</span>
+        <div style="max-width:1040px;margin:0 auto;min-height:calc(100dvh - 32px);display:flex;flex-direction:column;justify-content:space-between;padding:8px 0;">
+          <header style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0;">
+            <div style="display:flex;align-items:center;gap:11px;">
+              <span class="ac-brand-mark" style="background:#0F766E;box-shadow:0 3px 0 #115E59;">玉</span>
               <div>
-                <div style="font-size:18px;font-weight:800;color:var(--ac-ink);line-height:1.1;">Yubao Lang</div>
-                <div style="font-size:11.5px;color:var(--ac-muted);font-weight:600;">Ứng dụng học đa ngôn ngữ cho người Việt</div>
+                <div style="font-size:17px;font-weight:700;color:var(--ac-ink);letter-spacing:-0.015em;line-height:1.15;">Yubao Lang</div>
+                <div style="font-size:11.5px;color:var(--ac-muted);font-weight:500;">Học đa ngôn ngữ cho người Việt</div>
               </div>
             </div>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <button type="button" class="btn btn-sm btn-comm" data-ob-signup>Đăng ký</button>
-              <button type="button" class="btn btn-sm btn-soft" data-ob-login>Đăng nhập</button>
-            </div>
+            <span style="font-size:12px;font-weight:600;color:var(--ac-muted);background:var(--ac-surface);border:1px solid var(--ac-border);padding:5px 12px;border-radius:999px;">Miễn phí · Không quảng cáo</span>
           </header>
 
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:36px;align-items:center;padding:32px 0;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:56px;align-items:center;padding:12px 0;">
             <div style="display:flex;justify-content:center;">
-              <div class="clay-card" style="padding:32px 28px;max-width:340px;width:100%;text-align:center;">
-                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;">
-                  <div style="height:72px;border-radius:18px;background:#10B981;box-shadow:0 5px 0 #059669;color:#FFF;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;">中</div>
-                  <div style="height:72px;border-radius:18px;background:#2563EB;box-shadow:0 5px 0 #1D4ED8;color:#FFF;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;">EN</div>
-                  <div style="height:72px;border-radius:18px;background:#E11D48;box-shadow:0 5px 0 #BE123C;color:#FFF;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;">日</div>
+              <div class="ob-showcase-card">
+                <div class="ob-lang-tabs" role="tablist" aria-label="Xem thử ngôn ngữ">
+                  ${(['zh', 'en', 'ja'] as const).map((code) => {
+                    const item = PREVIEW_SAMPLES[code];
+                    const active = previewLang === code;
+                    return `<button type="button" role="tab" aria-selected="${active}" class="ob-lang-tab ${active ? 'is-active' : ''}" data-ob-preview-lang="${code}">
+                      <span style="width:7px;height:7px;border-radius:50%;background:${item.dot};display:inline-block;"></span>
+                      <span>${item.tabLabel}</span>
+                    </button>`;
+                  }).join('')}
                 </div>
-                <div style="font-size:16px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">Trung · Anh · Nhật trong 1 ứng dụng</div>
-                <div style="font-size:13.5px;color:var(--ac-muted);line-height:1.5;">Học thử ngay với Khách không cần tạo tài khoản · Miễn phí 100% · Không quảng cáo</div>
+
+                <div class="ob-sample-pane">
+                  <svg class="ob-sample-grid-bg" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+                    <rect x="6" y="6" width="108" height="108" rx="12" stroke="#9CA3AF" stroke-width="1" stroke-dasharray="4 4"/>
+                    <line x1="60" y1="6" x2="60" y2="114" stroke="#9CA3AF" stroke-width="1" stroke-dasharray="4 4"/>
+                    <line x1="6" y1="60" x2="114" y2="60" stroke="#9CA3AF" stroke-width="1" stroke-dasharray="4 4"/>
+                  </svg>
+
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;position:relative;">
+                    <span style="font-size:11.5px;font-weight:600;color:${sample.dot};background:rgba(15,118,110,0.08);padding:4px 10px;border-radius:999px;">${sample.badge}</span>
+                    <button type="button" class="ob-audio-pill" data-ob-preview-speak aria-label="Nghe phát âm mẫu">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                      <span>Nghe mẫu</span>
+                    </button>
+                  </div>
+
+                  <div style="position:relative;margin-bottom:6px;">
+                    <div style="font-size:${sample.termSize};font-weight:700;font-family:${sample.termFont};color:var(--ac-ink);line-height:1.18;letter-spacing:-0.01em;">${escapeHtml(sample.term)}</div>
+                    <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:6px;">
+                      <span style="font-size:15px;font-weight:600;font-family:var(--ac-font-pinyin);color:#0F766E;">${escapeHtml(sample.reading)}</span>
+                      ${(() => {
+                        const vh = getVietPhoneticHint(previewLang, sample.term);
+                        return vh
+                          ? `<span style="font-size:12px;font-weight:600;color:var(--ac-ink-2);background:rgba(15,118,110,0.08);padding:2px 9px;border-radius:999px;">Đọc gần giống: ${escapeHtml(vh.approxVi)}</span>`
+                          : '';
+                      })()}
+                    </div>
+                  </div>
+
+                  <div style="font-size:15px;font-weight:600;color:var(--ac-ink);margin-top:12px;">${escapeHtml(sample.meaning)}</div>
+                  <div style="font-size:13px;color:var(--ac-muted);line-height:1.5;margin-top:4px;margin-bottom:16px;">${escapeHtml(sample.note)}</div>
+
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="flex:1;height:6px;border-radius:999px;background:var(--ac-border);overflow:hidden;">
+                      <div style="width:${sample.progressPct}%;height:100%;border-radius:999px;background:${sample.dot};transition:width 0.25s ease;"></div>
+                    </div>
+                    <span style="font-size:11.5px;font-weight:600;color:var(--ac-muted);">10 phút/ngày</span>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div>
-              <h1 style="margin:0 0 12px;font-size:34px;font-weight:800;line-height:1.2;color:var(--ac-ink);letter-spacing:-0.02em;">
-                Cách học ngoại ngữ miễn phí, bài bản và gây nghiện cho người Việt!
+            <div style="max-width:460px;">
+              <div style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#0F766E;background:rgba(15,118,110,0.09);padding:5px 12px;border-radius:999px;margin-bottom:16px;">
+                <span style="width:6px;height:6px;border-radius:50%;background:#0F766E;"></span>
+                <span>Lộ trình thích ứng · 3 ngôn ngữ</span>
+              </div>
+              <h1 style="margin:0 0 14px;font-size:38px;font-weight:700;line-height:1.2;color:var(--ac-ink);letter-spacing:-0.03em;">
+                Học Trung · Anh · Nhật,<br />nhớ sâu từ ngày đầu.
               </h1>
-              <p style="margin:0 0 24px;font-size:15.5px;color:var(--ac-muted);line-height:1.6;">
-                Lộ trình từng bước khoa học kết hợp thuật toán trí nhớ FSRS, viết nét Hán tự Mễ Tự Cách, 44 âm IPA, bảng Kana & Kanji Hán–Việt và luyện nói chấm điểm.
+              <p style="margin:0 0 24px;font-size:15.5px;color:var(--ac-muted);line-height:1.65;">
+                Mỗi ngày 10 phút với lộ trình tự điều chỉnh theo nhịp học của bạn — nghe chuẩn, viết đúng nét và phản xạ tự nhiên.
               </p>
-              <div style="display:flex;flex-direction:column;gap:12px;max-width:340px;">
-                <button type="button" class="btn btn-comm" data-ob-start style="width:100%;padding:14px 20px;font-size:15.5px;text-transform:uppercase;letter-spacing:0.03em;">
-                  Bắt đầu ngay (Học với Khách)
+
+              <div style="display:flex;flex-direction:column;gap:10px;max-width:380px;">
+                <button type="button" class="ob-cta-primary" data-ob-start>
+                  Bắt đầu học ngay →
                 </button>
-                <button type="button" class="btn btn-listen" data-ob-signup style="width:100%;padding:13px 20px;font-size:14.5px;text-transform:uppercase;">
-                  Đăng ký tài khoản miễn phí
-                </button>
-                <button type="button" class="btn btn-soft" data-ob-login style="width:100%;padding:13px 20px;font-size:14.5px;text-transform:uppercase;color:var(--ac-brand-text);">
-                  Tôi đã có tài khoản (Đăng nhập)
-                </button>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                  <button type="button" class="ob-cta-secondary" data-ob-signup>
+                    Đăng ký miễn phí
+                  </button>
+                  <button type="button" class="ob-cta-secondary" data-ob-login style="color:#0F766E;">
+                    Đăng nhập
+                  </button>
+                </div>
+                <div style="font-size:12px;color:var(--ac-muted);margin-top:2px;">Vào học thử ngay không cần tạo tài khoản · Đồng bộ đám mây khi đăng nhập.</div>
               </div>
             </div>
           </div>
 
-          <footer style="padding:16px 0;border-top:1.5px solid var(--ac-border);display:flex;justify-content:center;gap:20px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--ac-muted);">
-            <span style="color:#059669;">中 Tiếng Trung HSK 1–4</span>
-            <span>·</span>
-            <span style="color:#2563EB;">EN Tiếng Anh CEFR A1–B2</span>
-            <span>·</span>
-            <span style="color:#E11D48;">日 Tiếng Nhật JLPT N5–N3</span>
+          <footer style="padding:12px 0 4px;border-top:1px solid var(--ac-border);display:flex;justify-content:center;align-items:center;gap:24px;flex-wrap:wrap;font-size:12.5px;font-weight:600;color:var(--ac-muted);">
+            <span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:6px;height:6px;border-radius:50%;background:#0F766E;display:inline-block;"></i>Tiếng Trung HSK 1–4</span>
+            <span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:6px;height:6px;border-radius:50%;background:#2563EB;display:inline-block;"></i>Tiếng Anh CEFR A1–B2</span>
+            <span style="display:inline-flex;align-items:center;gap:6px;"><i style="width:6px;height:6px;border-radius:50%;background:#E11D48;display:inline-block;"></i>Tiếng Nhật JLPT N5–N3</span>
           </footer>
         </div>
       `;
@@ -448,11 +552,29 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
     }
 
     root.innerHTML = `
-      <div class="yw-study-stage" style="${accentStyle}padding:24px 20px 56px;">
+      <div class="yw-study-stage ${step === 0 ? 'ob-landing-stage' : ''}" style="${accentStyle}padding:${step === 0 ? '16px 24px' : '24px 20px 56px'};">
         ${topProgress}
         ${contentHtml}
       </div>
     `;
+
+    root.querySelectorAll<HTMLElement>('[data-ob-preview-lang]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const lang = btn.dataset.obPreviewLang as ActiveLanguage | undefined;
+        if (lang && lang !== previewLang) {
+          previewLang = lang;
+          render();
+        }
+      });
+    });
+    root.querySelector('[data-ob-preview-speak]')?.addEventListener('click', () => {
+      if (previewLang === 'zh') {
+        speakChineseTts('你好', 0.92);
+      } else {
+        const phrase = previewLang === 'en' ? "How's it going?" : 'おはよう';
+        speakLangText(previewLang, phrase, 0.92);
+      }
+    });
 
     root.querySelector('[data-ob-start]')?.addEventListener('click', () => {
       step = 1;

@@ -71,7 +71,7 @@ import type { GrammarSpotlight, PatternItem, WordItem } from '../types/curriculu
 import { formatHanziForDisplay } from '../utils/hanziScript';
 import { escapeHtml } from '../utils/html';
 import { colorizeTonePinyin, pinyinForHanzi } from '../utils/pinyinLookup';
-import { shuffleWithSeed } from '../utils/shuffle';
+import { shuffleDeranged, shuffleWithSeed } from '../utils/shuffle';
 
 export type DuoLessonMode =
   | { mode: 'unit'; topicId: number; lessonIndex?: number }
@@ -428,13 +428,15 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       recordedUrl = null;
     }
     if (q.kind === 'match-pairs' && q.pairs) {
+      const salt = Math.floor(Math.random() * 100000);
       mpLeftOrder = shuffleWithSeed(
         q.pairs.map((p) => ({ id: p.id, hanzi: p.hanzi, pinyin: p.pinyin, audio: p.audio })),
-        qIdx * 19 + 3,
+        salt + qIdx * 19 + 3,
       );
-      mpRightOrder = shuffleWithSeed(
+      mpRightOrder = shuffleDeranged(
         q.pairs.map((p) => ({ id: p.id, vi: p.vi })),
-        qIdx * 29 + 11,
+        mpLeftOrder.map((p) => p.id),
+        salt + qIdx * 29 + 11,
       );
     }
     if ((q.kind === 'word-bank' || q.kind === 'translate-zh-vi' || q.kind === 'listen-tap') && q.bankTiles) {
@@ -560,7 +562,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         nextQ.kind === 'tone-pair' ||
         nextQ.kind === 'tone-identify')
     ) {
-      window.setTimeout(() => playWordAudio(nextQ.audio, nextQ.sentenceHanzi ?? nextQ.hanzi, 1), 200);
+      window.setTimeout(() => playWordAudio(nextQ.sourceWord?.audio && nextQ.audio === nextQ.sourceWord.audio && nextQ.sentenceHanzi && nextQ.sentenceHanzi !== nextQ.sourceWord.hanzi ? undefined : nextQ.audio, nextQ.sentenceHanzi ?? nextQ.hanzi, 1), 200);
     }
   };
 
@@ -841,7 +843,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         showGrammarIntro = false;
         render();
         if (queue[0]?.audio || queue[0]?.hanzi || queue[0]?.sentenceHanzi) {
-          window.setTimeout(() => playWordAudio(queue[0].audio, queue[0].sentenceHanzi ?? queue[0].hanzi, 1), 180);
+          window.setTimeout(() => playWordAudio(queue[0].sourceWord?.audio && queue[0].audio === queue[0].sourceWord.audio && queue[0].sentenceHanzi && queue[0].sentenceHanzi !== queue[0].sourceWord.hanzi ? undefined : queue[0].audio, queue[0].sentenceHanzi ?? queue[0].hanzi, 1), 180);
         }
       });
       return;
@@ -1332,7 +1334,11 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             outlineColor: '#CBD5E1',
             highlightColor: '#10B981',
             drawingColor: '#0EA5E9',
-            drawingWidth: 16,
+            drawingWidth: 14,
+            leniency: 0.45,
+            averageDistanceThreshold: 190,
+            acceptBackwardsStrokes: false,
+            markStrokeCorrectAfterMisses: false,
             showHintAfterMisses: 2,
             charDataLoader: async (char) => {
               const res = await fetch(`${base}strokes/${encodeURIComponent(char)}.json`);
@@ -1342,9 +1348,20 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           });
           if (!feedback && !strokeDone) {
             activeWriter.quiz({
+              leniency: 0.45,
+              averageDistanceThreshold: 190,
+              acceptBackwardsStrokes: false,
+              markStrokeCorrectAfterMisses: false,
+              onMistake: (st) => {
+                audioService.playSfx('err');
+                const hintEl = shell.body.querySelector<HTMLElement>('[data-duo-hw-hint]');
+                if (hintEl) {
+                  hintEl.textContent = `✕ Sai nét hoặc sai hướng (lỗi ${st.mistakesOnStroke}) — vẽ lại đúng nét mờ!`;
+                }
+              },
               onCorrectStroke: (st) => {
                 const hintEl = shell.body.querySelector<HTMLElement>('[data-duo-hw-hint]');
-                if (hintEl) hintEl.textContent = `Chuẩn xác! Còn ${st.strokesRemaining} nét nữa.`;
+                if (hintEl) hintEl.textContent = `✓ Chuẩn xác! Còn ${st.strokesRemaining} nét nữa.`;
               },
               onComplete: () => {
                 strokeDone = true;
@@ -1466,7 +1483,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     shell.body.querySelectorAll<HTMLElement>('[data-duo-play]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const rate = Number(btn.dataset.duoPlay) || 1;
-        playWordAudio(q.audio, q.sentenceHanzi ?? q.hanzi, rate);
+        playWordAudio(q.sourceWord?.audio && q.audio === q.sourceWord.audio && q.sentenceHanzi && q.sentenceHanzi !== q.sourceWord.hanzi ? undefined : q.audio, q.sentenceHanzi ?? q.hanzi, rate);
       });
     });
 
@@ -1769,7 +1786,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   document.addEventListener('keydown', onKey);
   render();
   if (!showGrammarIntro && queue[0]?.audio) {
-    window.setTimeout(() => playWordAudio(queue[0].audio, queue[0].sentenceHanzi ?? queue[0].hanzi, 1), 220);
+    window.setTimeout(() => playWordAudio(queue[0].sourceWord?.audio && queue[0].audio === queue[0].sourceWord.audio && queue[0].sentenceHanzi && queue[0].sentenceHanzi !== queue[0].sourceWord.hanzi ? undefined : queue[0].audio, queue[0].sentenceHanzi ?? queue[0].hanzi, 1), 220);
   }
 
   return () => {

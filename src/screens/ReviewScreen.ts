@@ -32,7 +32,9 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   ]);
   const body = renderAppShell({ root, progress, settings });
 
-  let langFilter: 'all' | 'zh' | 'en' | 'ja' = 'all';
+  const activeLang = settings.activeLang ?? 'zh';
+  const hasCardsForActive = allCards.some((c) => cardLang(c) === activeLang);
+  let langFilter: 'all' | 'zh' | 'en' | 'ja' = hasCardsForActive ? activeLang : 'all';
   let filter: 'due' | 'weak' | 'all' = 'due';
   let queue: SrsCardRecord[] = [];
   let idx = 0;
@@ -44,12 +46,18 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   const getLangFiltered = () =>
     langFilter === 'all' ? allCards : allCards.filter((c) => cardLang(c) === langFilter);
 
-  const rebuildQueue = () => {
-    queue = filterDueCards(getLangFiltered(), filter);
+  const rebuildQueue = (allowAutoQuickReview = false) => {
+    const scoped = getLangFiltered();
+    queue = filterDueCards(scoped, filter);
+    // Nếu vừa học xong chưa có thẻ đến hạn, tự động chuyển sang ôn nhanh các thẻ đã học thay vì hiện màn hình trống!
+    if (allowAutoQuickReview && filter === 'due' && queue.length === 0 && scoped.length > 0) {
+      filter = 'all';
+      queue = filterDueCards(scoped, 'all');
+    }
     idx = 0;
     flipped = false;
   };
-  rebuildQueue();
+  rebuildQueue(true);
 
   const playCard = (rate = 0.96) => {
     const cur = queue[idx];
@@ -150,7 +158,8 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
       body.querySelectorAll<HTMLElement>('[data-rv-lang]').forEach((b) => {
         b.addEventListener('click', () => {
           langFilter = b.dataset.rvLang as typeof langFilter;
-          rebuildQueue();
+          filter = 'due';
+          rebuildQueue(true);
           render();
         });
       });
@@ -173,10 +182,19 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
           <p style="margin:0 0 20px;font-size:14.5px;color:var(--ac-muted);">
             ${langScoped.length === 0 ? 'Hoàn thành Bài 1 ở bất kỳ ngôn ngữ nào để tự động nạp thẻ vào kho FSRS.' : 'Chuyển sang tab "Tất cả" để ôn sớm hoặc tiếp tục Lộ trình học.'}
           </p>
-          <a href="${settings.activeLang === 'zh' ? '#/path' : `#/${settings.activeLang}/path`}" class="btn btn-comm">Về Lộ trình học →</a>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            ${langScoped.length > 0 ? `<button type="button" class="btn btn-listen" data-rv-quick-all>Ôn nhanh toàn bộ ${langScoped.length} thẻ đã học</button>` : ''}
+            <a href="${settings.activeLang === 'zh' ? '#/path' : `#/${settings.activeLang}/path`}" class="btn btn-comm">Về Lộ trình học →</a>
+          </div>
         </section>
       `;
       bindFilters();
+      body.querySelector('[data-rv-quick-all]')?.addEventListener('click', () => {
+        filter = 'all';
+        reviewed = 0;
+        rebuildQueue(false);
+        render();
+      });
       return;
     }
 
