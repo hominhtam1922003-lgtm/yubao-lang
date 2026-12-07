@@ -63,7 +63,11 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
       });
     };
     renderLib();
-    return () => stopLangSpeech();
+    return () => {
+    disposed = true;
+    playingIdx = -1;
+    stopLangSpeech();
+  };
   }
 
   const unit = course.units.find((u) => u.id === unitId) ?? course.units[0];
@@ -91,6 +95,7 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
   let rpScore = 0;
   let recorded = false;
   let coinsDelta = 0;
+  let disposed = false;
 
   const playSeq = (idx: number) => {
     if (idx < 0 || idx >= ep.tracks.length) {
@@ -122,7 +127,7 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
           const before = await ensureProgress();
           const after = await recordStudyActivity({ xpEarned: 40 });
           coinsDelta = Math.max(0, getGems(after) - getGems(before));
-          render();
+          if (!disposed) render();
         })();
       }
       shell.body.innerHTML = `
@@ -294,5 +299,9 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
   };
 
   render();
-  return () => stopLangSpeech();
+  return () => {
+    disposed = true;
+    playingIdx = -1;
+    stopLangSpeech();
+  };
 }

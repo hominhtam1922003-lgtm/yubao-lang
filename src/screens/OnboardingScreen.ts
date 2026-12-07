@@ -144,9 +144,19 @@ function resolveLevelStartPlan(
   }
   return {
     stage: 1,
-    lessonHref: lang === 'zh' ? '#/duo/unit/1/1' : `#/${lang}/lesson/1/1`,
-    shortTitle: 'Cấp 1 · Bài 1 nhập môn',
-    descVi: 'học từng từ đơn 1 chữ → 2 chữ → cụm ngắn cực dễ trong 3 phút, luôn bật phiên âm',
+    lessonHref: lang === 'zh' ? '#/duo/foundation/1' : `#/${lang}/foundation/1`,
+    shortTitle:
+      lang === 'zh'
+        ? 'Chặng 0 · Pinyin & Thanh điệu'
+        : lang === 'en'
+          ? 'Chặng 0 · Phiên âm IPA & Phát âm'
+          : 'Chặng 0 · Hiragana & Katakana',
+    descVi:
+      lang === 'zh'
+        ? 'hiểu Pinyin là gì, 4 dấu thanh điệu & cách ghép âm trước, rồi lên từng chữ đơn 1 chữ → 2 chữ → 3 chữ (có nút bỏ qua nếu bạn đã biết)'
+        : lang === 'en'
+          ? 'hiểu phiên âm IPA, nguyên âm ngắn/dài, trọng âm & âm cuối rồi mới vào từ vựng CEFR A1 (có nút bỏ qua nếu đã biết)'
+          : 'làm quen 3 hệ chữ, 5 nguyên âm & ghép từ Hiragana cơ bản trước khi vào JLPT N5 (có nút bỏ qua nếu đã biết)',
   };
 }
 

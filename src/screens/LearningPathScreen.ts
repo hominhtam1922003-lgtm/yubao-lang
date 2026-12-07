@@ -1,5 +1,13 @@
 import { renderAppShell } from '../components/AppShell';
+import { getFoundationCourse } from '../data/foundationCourse';
 import { audioService } from '../services/audioPlayer';
+import { syncCloudProgress } from '../services/authService';
+import {
+  getCompletedFoundationNumbers,
+  getFoundationGateState,
+  getFoundationRoute,
+  skipFoundationStage,
+} from '../services/foundationProgress';
 import { speakChineseTts } from '../services/langSpeech';
 import {
   currentTrack,
@@ -40,6 +48,8 @@ const NODE_SVG = {
   crown: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20L20 7l-4.5 4.5L12 5l-3.5 6.5L4 7 2 18z"/></svg>',
   trophy: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
   book: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+  lock: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+  sound: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>',
 };
 
 interface PathNodeSpec {
@@ -281,7 +291,70 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
     const legendarySet = new Set(getDuoLegendaryKeys());
     const claimedChestSet = new Set(getClaimedPathChests());
     const microByTopic = new Map<number, TopicMicroLesson[]>();
-    let assignedCurrent = false;
+    const f0Course = getFoundationCourse('zh');
+    const f0Gate = getFoundationGateState('zh', settings.startingLevel ?? 1, progress.completedLessons.length);
+    const f0DoneSet = new Set(getCompletedFoundationNumbers('zh'));
+    let assignedCurrent = !f0Gate.mainPathUnlocked;
+
+    const f0Pct = Math.round((f0Gate.doneCount / Math.max(1, f0Gate.totalCount)) * 100);
+    const f0SectionHtml =
+      stage.id === 1
+        ? `
+          <section class="yw-path-unit" data-stage0-section>
+            <div class="yw-path-unit-header" style="background:linear-gradient(135deg,#0284C7,#0F766E);border-bottom-color:#115E59;">
+              <div style="flex:1;min-width:220px;">
+                <div style="font-size:12px;font-weight:800;opacity:0.94;letter-spacing:0.05em;text-transform:uppercase;">
+                  Chặng 0 · Nền tảng bắt đầu · ${f0Gate.doneCount}/${f0Gate.totalCount} bài ${f0Gate.allDone ? '· Đã tốt nghiệp' : f0Gate.skipped ? '· Đã bỏ qua (có thể ôn lại)' : '· Mở khóa tuần tự'}
+                </div>
+                <h2 style="margin:3px 0 3px;font-size:21px;font-weight:800;color:#FFFFFF;">${escapeHtml(f0Course.stageTitleVi)}</h2>
+                <div style="font-size:13.5px;opacity:0.95;">${escapeHtml(f0Course.stageSubtitleVi)}</div>
+                <div style="margin-top:10px;height:7px;max-width:240px;border-radius:999px;background:rgba(255,255,255,0.28);overflow:hidden;">
+                  <div style="height:100%;width:${f0Gate.mainPathUnlocked && f0Pct === 0 ? 100 : f0Pct}%;background:#FFFFFF;border-radius:999px;transition:width 0.3s ease;"></div>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                ${
+                  !f0Gate.mainPathUnlocked
+                    ? `<button type="button" class="ac-guidebook-btn" data-zh-skip-f0 style="background:rgba(255,255,255,0.18);color:#FFFFFF;border-color:rgba(255,255,255,0.45);">
+                        <span>Tôi đã biết Pinyin · Bỏ qua →</span>
+                      </button>`
+                    : `<a href="#/pinyin-lab" class="ac-guidebook-btn"><span>Bảng tra Pinyin</span></a>`
+                }
+              </div>
+            </div>
+
+            <div class="yb-milestone-grid">
+              ${f0Course.lessons
+                .map((fl) => {
+                  const isDone = f0DoneSet.has(fl.lessonNum);
+                  const isUnlocked = f0Gate.isLessonUnlocked(fl.lessonNum);
+                  const isCurrentF0 = !isDone && isUnlocked && f0Gate.nextLessonNum === fl.lessonNum;
+                  const stateCls = isCurrentF0 ? 'is-current' : isDone ? 'is-done' : '';
+                  const glyph = isDone ? NODE_SVG.check : isUnlocked ? NODE_SVG.sound : NODE_SVG.lock;
+                  const badgeText = isCurrentF0 ? 'BẮT ĐẦU' : isDone ? 'XONG' : !isUnlocked ? 'KHÓA' : '';
+                  const inner = `
+                    <div class="yb-milestone-ring-wrap">
+                      ${renderMilestoneRing(isDone ? 1 : isCurrentF0 ? 0.25 : 0.06, isUnlocked ? '#0284C7' : '#94A3B8')}
+                      <div class="yb-milestone-icon">${glyph}</div>
+                    </div>
+                    <div style="flex:1;min-width:0;">
+                      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        <span style="font-size:15px;font-weight:800;color:var(--ac-ink);">Bài 0.${fl.lessonNum} · ${escapeHtml(fl.shortLabelVi)}</span>
+                        ${badgeText ? `<span class="yw-room-pill" style="padding:1px 7px;font-size:10px;${!isUnlocked ? 'background:var(--ac-bg-soft);color:var(--ac-muted);border-color:var(--ac-border);' : ''}">${escapeHtml(badgeText)}</span>` : ''}
+                      </div>
+                      <div style="font-size:12.5px;color:var(--ac-muted);font-weight:600;margin-top:2px;">${escapeHtml(fl.subtitleVi)}</div>
+                    </div>
+                    <span style="font-size:16px;font-weight:800;color:var(--ac-muted);flex:none;">${isUnlocked ? '›' : ''}</span>
+                  `;
+                  return isUnlocked
+                    ? `<a href="${escapeHtml(getFoundationRoute('zh', fl.lessonNum))}" class="yb-milestone-card ${stateCls}">${inner}</a>`
+                    : `<button type="button" class="yb-milestone-card" data-zh-locked-msg="Hoàn thành Bài 0.${fl.lessonNum - 1} trước (hoặc bấm 'Tôi đã biết Pinyin · Bỏ qua' ở trên) để mở Bài 0.${fl.lessonNum}." style="opacity:0.65;text-align:left;">${inner}</button>`;
+                })
+                .join('')}
+            </div>
+          </section>
+        `
+        : '';
 
     body.innerHTML = `
       <!-- Thanh chọn Khóa học & 4 Cấp độ 1 dòng gọn gàng -->
@@ -337,6 +410,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
 
       <!-- Đường Path 3D Xúc giác + Vòng tròn tiến độ chuẩn Duolingo -->
       <div>
+        ${f0SectionHtml}
         ${stage.topics
           .map((t) => {
             const microLessons = buildTopicMicroLessons(t.id, stage.topics, stageWords, stageLessons);
@@ -475,25 +549,36 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
                           : n.isLegendary
                             ? 'is-boss'
                             : '';
-                      const glyph = n.done ? (n.isLegendary ? NODE_SVG.crown : NODE_SVG.check) : n.iconSvg;
-                      const ringFrac = n.done
-                        ? 1
-                        : typeof n.stepsTotal === 'number' && n.stepsTotal > 0
-                          ? (n.stepsDone ?? 0) / n.stepsTotal
-                          : isCurrent
-                            ? 0.16
-                            : 0.06;
-                      const ringColor = n.isLegendary ? '#7C3AED' : 'var(--ac-brand)';
+                      const isLockedByF0 = stage.id === 1 && !f0Gate.mainPathUnlocked;
+                      const glyph = isLockedByF0
+                        ? NODE_SVG.lock
+                        : n.done
+                          ? n.isLegendary
+                            ? NODE_SVG.crown
+                            : NODE_SVG.check
+                          : n.iconSvg;
+                      const ringFrac = isLockedByF0
+                        ? 0.04
+                        : n.done
+                          ? 1
+                          : typeof n.stepsTotal === 'number' && n.stepsTotal > 0
+                            ? (n.stepsDone ?? 0) / n.stepsTotal
+                            : isCurrent
+                              ? 0.16
+                              : 0.06;
+                      const ringColor = isLockedByF0 ? '#94A3B8' : n.isLegendary ? '#7C3AED' : 'var(--ac-brand)';
 
-                      const badgeText = isCurrent
-                        ? typeof n.stepsTotal === 'number' && (n.stepsDone ?? 0) > 0
-                          ? `TIẾP · ${n.stepsDone}/${n.stepsTotal}`
-                          : 'ĐANG HỌC'
-                        : n.chestUnlocked
-                          ? 'MỞ RƯƠNG'
-                          : n.done
-                            ? 'XONG'
-                            : '';
+                      const badgeText = isLockedByF0
+                        ? 'SAU CHẶNG 0'
+                        : isCurrent
+                          ? typeof n.stepsTotal === 'number' && (n.stepsDone ?? 0) > 0
+                            ? `TIẾP · ${n.stepsDone}/${n.stepsTotal}`
+                            : 'ĐANG HỌC'
+                          : n.chestUnlocked
+                            ? 'MỞ RƯƠNG'
+                            : n.done
+                              ? 'XONG'
+                              : '';
 
                       const inner = `
                         <div class="yb-milestone-ring-wrap">
@@ -503,16 +588,18 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
                         <div style="flex:1;min-width:0;">
                           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                             <span style="font-size:15px;font-weight:800;color:var(--ac-ink);">${escapeHtml(n.label)}</span>
-                            ${badgeText ? `<span class="yw-room-pill ${n.isLegendary ? 'is-legendary' : ''}" style="padding:1px 7px;font-size:10px;">${escapeHtml(badgeText)}</span>` : ''}
+                            ${badgeText ? `<span class="yw-room-pill ${n.isLegendary ? 'is-legendary' : ''}" style="padding:1px 7px;font-size:10px;${isLockedByF0 ? 'background:var(--ac-bg-soft);color:var(--ac-muted);border-color:var(--ac-border);' : ''}">${escapeHtml(badgeText)}</span>` : ''}
                           </div>
                           ${n.sub ? `<div style="font-size:12.5px;color:var(--ac-muted);font-weight:600;margin-top:2px;">${escapeHtml(n.sub)}</div>` : ''}
                         </div>
-                        <span style="font-size:16px;font-weight:800;color:var(--ac-muted);flex:none;">›</span>
+                        <span style="font-size:16px;font-weight:800;color:var(--ac-muted);flex:none;">${isLockedByF0 ? '' : '›'}</span>
                       `;
 
-                      return n.chestKey
-                        ? `<button type="button" class="yb-milestone-card ${n.chestUnlocked ? 'is-current' : n.done ? 'is-done' : ''}" data-claim-chest="${escapeHtml(n.chestKey)}" ${n.chestUnlocked ? '' : 'disabled'}>${inner}</button>`
-                        : `<a href="${escapeHtml(n.href ?? '#/path')}" class="yb-milestone-card ${stateCls}">${inner}</a>`;
+                      return isLockedByF0
+                        ? `<button type="button" class="yb-milestone-card" data-zh-locked-msg="Hoàn thành Chặng 0 Pinyin ở trên (hoặc bấm 'Tôi đã biết Pinyin · Bỏ qua') để mở khóa Chủ đề ${t.id}!" style="opacity:0.65;text-align:left;">${inner}</button>`
+                        : n.chestKey
+                          ? `<button type="button" class="yb-milestone-card ${n.chestUnlocked ? 'is-current' : n.done ? 'is-done' : ''}" data-claim-chest="${escapeHtml(n.chestKey)}" ${n.chestUnlocked ? '' : 'disabled'}>${inner}</button>`
+                          : `<a href="${escapeHtml(n.href ?? '#/path')}" class="yb-milestone-card ${stateCls}">${inner}</a>`;
                     })
                     .join('')}
                 </div>
@@ -563,6 +650,21 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
         const tid = Number(b.dataset.openGuidebook);
         const topic = stage.topics.find((x) => x.id === tid);
         if (topic) void openGuidebook(topic, microByTopic.get(tid) ?? []);
+      });
+    });
+
+    body.querySelector('[data-zh-skip-f0]')?.addEventListener('click', () => {
+      skipFoundationStage('zh');
+      void syncCloudProgress();
+      toastMsg = 'Đã bỏ qua Chặng 0 Pinyin — Toàn bộ Cấp 1 đã mở khóa! Bạn vẫn có thể ôn lại Chặng 0 bất cứ lúc nào.';
+      render();
+    });
+
+    body.querySelectorAll<HTMLElement>('[data-zh-locked-msg]').forEach((b) => {
+      b.addEventListener('click', () => {
+        toastMsg = b.dataset.zhLockedMsg ?? 'Hoàn thành Chặng 0 trước hoặc bấm Bỏ qua để mở khóa.';
+        render();
+        body.querySelector('[data-stage0-section]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
 

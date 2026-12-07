@@ -136,15 +136,21 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
   }
 
   const storyWords: WordItem[] = [];
+  const seenStoryVi = new Set<string>();
+  const tryPushStoryWord = (w?: WordItem) => {
+    if (!w) return;
+    const vk = w.meaningVi.trim().toLowerCase();
+    if (storyWords.some((x) => x.id === w.id) || seenStoryVi.has(vk)) return;
+    seenStoryVi.add(vk);
+    storyWords.push(w);
+  };
   for (const wid of reading.newWords ?? []) {
-    const w = wordById.get(wid) ?? wordByHanzi.get(wid);
-    if (w && !storyWords.some((x) => x.id === w.id)) storyWords.push(w);
+    tryPushStoryWord(wordById.get(wid) ?? wordByHanzi.get(wid));
   }
   if (storyWords.length < 4) {
     for (const p of reading.paragraphs) {
       for (const tok of p.tokens ?? []) {
-        const w = wordByHanzi.get(tok.w);
-        if (w && !storyWords.some((x) => x.id === w.id)) storyWords.push(w);
+        tryPushStoryWord(wordByHanzi.get(tok.w));
         if (storyWords.length >= 4) break;
       }
       if (storyWords.length >= 4) break;
@@ -182,6 +188,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
   let done = false;
   let recorded = false;
   let coinsDelta = 0;
+  let disposed = false;
 
   const matchStep = steps.find((s): s is Extract<StoryStep, { kind: 'match' }> => s.kind === 'match');
   if (matchStep) {
@@ -216,7 +223,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
           const before = await ensureProgress();
           const after = await recordStudyActivity({ xpEarned: 40, completedLessonId: reading.id });
           coinsDelta = Math.max(0, getGems(after) - getGems(before));
-          render();
+          if (!disposed) render();
         })();
       }
       shell.body.innerHTML = `
@@ -476,5 +483,9 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
 
   render();
   playParaAudio(0, 1);
-  return () => audioService.stop();
+  return () => {
+    disposed = true;
+    stopLangSpeech();
+    audioService.stop();
+  };
 }

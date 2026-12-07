@@ -108,6 +108,10 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           const { renderLangPathScreen } = await import('./screens/LangPathScreen');
           if (seq !== navSeq) return;
           cleanup = await renderLangPathScreen(root, lang);
+        } else if (sub === 'foundation') {
+          const { renderFoundationLessonScreen } = await import('./screens/FoundationLessonScreen');
+          if (seq !== navSeq) return;
+          cleanup = await renderFoundationLessonScreen(root, lang, Number(parts[2]) || 1);
         } else if (sub === 'lesson' || sub === 'legendary' || sub === 'mistakes' || sub === 'placement' || sub === 'recover-heart') {
           const { renderLangLessonScreen } = await import('./screens/LangLessonScreen');
           if (seq !== navSeq) return;
@@ -159,14 +163,20 @@ export async function startRouter(root: HTMLElement): Promise<void> {
         }
       } else if (parts[0] === 'duo') {
         if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }).catch(() => {});
-        const { renderDuoLessonScreen } = await import('./screens/DuoLessonScreen');
-        if (seq !== navSeq) return;
-        if (parts[1] === 'mistakes') cleanup = await renderDuoLessonScreen(root, { mode: 'mistakes' });
-        else if (parts[1] === 'recover-heart') cleanup = await renderDuoLessonScreen(root, { mode: 'recover-heart' });
-        else if (parts[1] === 'placement') cleanup = await renderDuoLessonScreen(root, { mode: 'placement' });
-        else if (parts[1] === 'legendary') cleanup = await renderDuoLessonScreen(root, { mode: 'legendary', topicId: Number(parts[2]) || 1 });
-        else if (parts[1] === 'components') cleanup = await renderDuoLessonScreen(root, { mode: 'components', topicId: Number(parts[2]) || 1 });
-        else cleanup = await renderDuoLessonScreen(root, { mode: 'unit', topicId: Number(parts[2] ?? parts[1]) || 1, lessonIndex: Number(parts[3]) || 1 });
+        if (parts[1] === 'foundation') {
+          const { renderFoundationLessonScreen } = await import('./screens/FoundationLessonScreen');
+          if (seq !== navSeq) return;
+          cleanup = await renderFoundationLessonScreen(root, 'zh', Number(parts[2]) || 1);
+        } else {
+          const { renderDuoLessonScreen } = await import('./screens/DuoLessonScreen');
+          if (seq !== navSeq) return;
+          if (parts[1] === 'mistakes') cleanup = await renderDuoLessonScreen(root, { mode: 'mistakes' });
+          else if (parts[1] === 'recover-heart') cleanup = await renderDuoLessonScreen(root, { mode: 'recover-heart' });
+          else if (parts[1] === 'placement') cleanup = await renderDuoLessonScreen(root, { mode: 'placement' });
+          else if (parts[1] === 'legendary') cleanup = await renderDuoLessonScreen(root, { mode: 'legendary', topicId: Number(parts[2]) || 1 });
+          else if (parts[1] === 'components') cleanup = await renderDuoLessonScreen(root, { mode: 'components', topicId: Number(parts[2]) || 1 });
+          else cleanup = await renderDuoLessonScreen(root, { mode: 'unit', topicId: Number(parts[2] ?? parts[1]) || 1, lessonIndex: Number(parts[3]) || 1 });
+        }
       } else if (parts[0] === 'hanzi-lab') {
         if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }).catch(() => {});
         const { renderHanziLabScreen } = await import('./screens/HanziLabScreen');

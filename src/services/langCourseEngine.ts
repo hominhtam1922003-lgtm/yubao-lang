@@ -632,7 +632,7 @@ export function buildLangLessonSession(params: {
   const baseChosen = isLegendary
     ? shuffleWithSeed(mergedWords, seed + 5).slice(0, 8)
     : (micro[Math.min(micro.length - 1, Math.max(0, stepIndex - 1))]?.words ?? mergedWords.slice(0, 5));
-  const chosen = isGentleBeginner ? baseChosen.slice(0, 4) : baseChosen;
+  const chosen = baseChosen.slice(0, 6);
   const pool = allCourseWords.length >= 8 ? allCourseWords : mergedWords;
   const qs: LangQuestion[] = [];
 
@@ -687,9 +687,20 @@ export function buildLangLessonSession(params: {
     }
   });
 
-  // 3: Ghép cặp 4x2
-  if (chosen.length >= 3) {
-    const pairList = chosen.slice(0, 4);
+  // 3: Ghép cặp 4x2 (lọc trùng nghĩa tiếng Việt để 0 mơ hồ)
+  const pairList: LangVocabItem[] = [];
+  const seenMpTarget = new Set<string>();
+  const seenMpVi = new Set<string>();
+  for (const w of chosen) {
+    if (pairList.length >= 4) break;
+    const tk = w.text.trim().toLowerCase();
+    const vk = w.meaningVi.trim().toLowerCase();
+    if (seenMpTarget.has(tk) || seenMpVi.has(vk)) continue;
+    seenMpTarget.add(tk);
+    seenMpVi.add(vk);
+    pairList.push(w);
+  }
+  if (pairList.length >= 3) {
     qs.push({
       id: `${lang}-mp-${unit.id}-${stepIndex}`,
       kind: 'match-pairs',

@@ -289,10 +289,6 @@ const VIET_MINIMAL_PAIRS = [
   },
 ];
 
-function speakZh(text: string, rate = 0.9): void {
-  speakChineseTts(text, rate);
-}
-
 export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => void> {
   const [progress, settings, w1, w2] = await Promise.all([
     ensureProgress(),
@@ -796,9 +792,12 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
     }
 
     body.innerHTML = `
-      <div style="margin-bottom:16px;">
-        <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Pinyin, Thanh Điệu & Biến Điệu</h1>
-        <div style="font-size:14px;color:var(--ac-muted);">21 thanh mẫu · 35 vận mẫu · 5 thanh điệu · 3 quy tắc biến điệu & 8 bộ cặp âm người Việt hay nhầm.</div>
+      <div style="margin-bottom:14px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div>
+          <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Pinyin, Thanh Điệu & Biến Điệu</h1>
+          <div style="font-size:14px;color:var(--ac-muted);">21 thanh mẫu · 35 vận mẫu · 5 thanh điệu · 3 quy tắc biến điệu & 8 bộ cặp âm người Việt hay nhầm.</div>
+        </div>
+        <a href="#/duo/foundation/1" class="btn btn-sm btn-comm" style="white-space:nowrap;">Học Chặng 0 Pinyin tương tác (4 bài) →</a>
       </div>
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">

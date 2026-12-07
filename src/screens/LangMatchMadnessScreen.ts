@@ -37,7 +37,7 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
 
   let phase: 'ready' | 'playing' | 'summary' = 'ready';
   const lv = settings.startingLevel ?? 1;
-  let stageFilter: 1 | 2 | 3 | 4 | 'all' = lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 'all';
+  let stageFilter: 1 | 2 | 3 | 4 | 'all' = lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
   let timeLeft = 60;
   let score = 0;
   let combo = 0;
@@ -47,6 +47,7 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
   let isNewBest = false;
   let earnedCoins = 0;
   let timerId: number | null = null;
+  let disposed = false;
 
   let roundLeft: LangVocabItem[] = [];
   let roundRight: LangVocabItem[] = [];
@@ -103,7 +104,7 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
     const after = await recordStudyActivity({ xpEarned: xp });
     recordDailyQuestProgress({ lessons: 1, highAcc: misses <= 2 ? 1 : 0 });
     earnedCoins = Math.max(0, getGems(after) - getGems(before));
-    render();
+    if (!disposed) render();
   };
 
   const startGame = () => {
@@ -149,6 +150,7 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
       audioService.playSfx('err');
       render();
       window.setTimeout(() => {
+        if (disposed || phase !== 'playing') return;
         wrong = null;
         selL = null;
         selR = null;
@@ -271,6 +273,7 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
 
     shell.body.querySelectorAll<HTMLElement>('[data-mm-l]').forEach((b) => {
       b.addEventListener('click', () => {
+        if (wrong || phase !== 'playing') return;
         selL = b.dataset.mmL ?? '';
         const found = roundLeft.find((x) => x.id === selL);
         if (found) speakLangText(lang, found.text, 1.05);
@@ -280,6 +283,7 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
     });
     shell.body.querySelectorAll<HTMLElement>('[data-mm-r]').forEach((b) => {
       b.addEventListener('click', () => {
+        if (wrong || phase !== 'playing') return;
         selR = b.dataset.mmR ?? '';
         checkMatch();
         if (!wrong) render();
@@ -289,6 +293,7 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
 
   render();
   return () => {
+    disposed = true;
     stopTimer();
     stopLangSpeech();
   };

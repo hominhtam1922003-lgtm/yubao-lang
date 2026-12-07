@@ -6,7 +6,7 @@
 import confetti from 'canvas-confetti';
 import { renderFocusShell } from '../components/AppShell';
 import { audioService } from '../services/audioPlayer';
-import { loadStageWords } from '../services/contentLoader';
+import { loadStageLessons, loadStageWords } from '../services/contentLoader';
 import type { ActiveLanguage } from '../services/db';
 import {
   loadLangCourse,
@@ -37,7 +37,20 @@ async function buildMockExamQuestions(lang: ActiveLanguage, targetStage: 1 | 2 |
   const seed = Date.now() % 9999 + targetStage * 131;
 
   if (lang === 'zh') {
-    const words = await loadStageWords(targetStage).catch(() => []);
+    const [words, lessons] = await Promise.all([
+      loadStageWords(targetStage).catch(() => []),
+      loadStageLessons(targetStage).catch(() => []),
+    ]);
+    const validStagePatterns = shuffleWithSeed(
+      lessons
+        .flatMap((l) => l.patterns ?? [])
+        .filter((p) => {
+          const cs = p.slots?.choices ?? [];
+          const ans = p.slots?.answerHanzi?.trim() ?? '';
+          return cs.length >= 2 && new Set(cs.map((c) => c.hanzi.trim())).has(ans);
+        }),
+      seed + 59,
+    );
     const picked = shuffleWithSeed(words, seed).slice(0, 16);
     const out: MockQ[] = [];
     picked.forEach((w, idx) => {
@@ -80,17 +93,41 @@ async function buildMockExamQuestions(lang: ActiveLanguage, targetStage: 1 | 2 |
           explainVi: `${w.hanzi} (${w.pinyin}) = ${w.meaningVi}`,
         });
       } else if (section === 'Ngữ pháp') {
-        // Loại tuyệt đối từ đồng âm (cùng Pinyin như 他/她) để không có 2 đáp án giống hệt nhau
-        const dist = pickUniqueDist((x) => x.pinyin.trim().toLowerCase(), 3);
-        out.push({
-          id: `mock-zh-${idx}`,
-          section,
-          promptVi: 'Chọn cách đọc Pinyin chuẩn của từ sau:',
-          stimulus: w.hanzi,
-          options: shuffleWithSeed([w, ...dist], seed + idx * 13).map((o) => ({ label: o.pinyin, value: o.id })),
-          answer: w.id,
-          explainVi: `${w.hanzi} đọc là ${w.pinyin} (${w.meaningVi}).`,
-        });
+        const pat = validStagePatterns[idx - 8];
+        if (pat) {
+          const uniqChoices: typeof pat.slots.choices = [];
+          const seenC = new Set<string>();
+          for (const c of pat.slots.choices) {
+            if (seenC.has(c.hanzi.trim())) continue;
+            seenC.add(c.hanzi.trim());
+            uniqChoices.push(c);
+          }
+          out.push({
+            id: `mock-zh-${idx}`,
+            section,
+            promptVi: pat.slots.promptVi || 'Chọn mảnh ngữ pháp đúng để hoàn thành câu:',
+            stimulus: pat.frame.replace(/_{2,}/g, '＿＿'),
+            subStimulus: targetStage <= 2 ? pat.pinyin : pat.meaningVi,
+            options: shuffleWithSeed(uniqChoices, seed + idx * 13).map((c) => ({
+              label: targetStage <= 2 ? `${c.hanzi} (${c.pinyin})` : c.hanzi,
+              value: c.hanzi,
+            })),
+            answer: pat.slots.answerHanzi,
+            explainVi: `${pat.exampleHanzi} (${pat.examplePinyin}) — ${pat.exampleVi}`,
+          });
+        } else {
+          // Dự phòng khi stage ít pattern: kiểm tra nhận diện Pinyin chuẩn (loại từ đồng âm)
+          const dist = pickUniqueDist((x) => x.pinyin.trim().toLowerCase(), 3);
+          out.push({
+            id: `mock-zh-${idx}`,
+            section,
+            promptVi: 'Chọn cách đọc Pinyin chuẩn của từ sau:',
+            stimulus: w.hanzi,
+            options: shuffleWithSeed([w, ...dist], seed + idx * 13).map((o) => ({ label: o.pinyin, value: o.id })),
+            answer: w.id,
+            explainVi: `${w.hanzi} đọc là ${w.pinyin} (${w.meaningVi}).`,
+          });
+        }
       } else {
         const ex0 = w.examples?.[0];
         const dist = pickUniqueDist((x) => (x.examples?.[0]?.vi || x.meaningVi).trim().toLowerCase(), 4);
@@ -170,7 +207,16 @@ async function buildMockExamQuestions(lang: ActiveLanguage, targetStage: 1 | 2 |
   );
   const readingPool = naturalExWords.length >= 4 ? naturalExWords : allWords;
   shuffleWithSeed(readingPool, seed + 47).slice(0, 4).forEach((w, i) => {
-    const dist = shuffleWithSeed(readingPool.filter((x) => x.id !== w.id && x.example.vi !== w.example.vi), seed + i * 31).slice(0, 3);
+    const seenVi = new Set<string>([w.example.vi.trim().toLowerCase()]);
+    const dist: typeof readingPool = [];
+    for (const cand of shuffleWithSeed(readingPool, seed + i * 31)) {
+      if (cand.id === w.id) continue;
+      const vk = cand.example.vi.trim().toLowerCase();
+      if (!vk || seenVi.has(vk)) continue;
+      seenVi.add(vk);
+      dist.push(cand);
+      if (dist.length >= 3) break;
+    }
     out.push({
       id: `mock-${lang}-r-${i}`,
       section: 'Đọc hiểu',

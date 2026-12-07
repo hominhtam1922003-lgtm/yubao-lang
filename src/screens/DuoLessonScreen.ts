@@ -766,42 +766,42 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       return;
     }
 
-    // BẬC 0 (P0 BẬC THANG NGƯỜI MỚI): THẺ GIỚI THIỆU TỪ MỚI (KHỚP 1-1 ĐÚNG 4 TỪ LÕI VỚI NGƯỜI MỚI TINH)
+    // BẬC 0 (P0 BẬC THANG NGƯỜI MỚI): THẺ GIỚI THIỆU TỪ MỚI (KHỚP 1-1 TOÀN BỘ 100% TỪ TRONG BÀI — KHÔNG CẮT SÓT TỪ NÀO!)
     if (showGrammarIntro) {
-      const introWords =
-        stageId === 1 && !isLegendary && learnerLevel <= 1 && lessonIndex <= 3
-          ? lessonWords.slice(0, 4)
-          : lessonWords;
+      const introWords = lessonWords.slice(0, 6);
+      const isSingleCharLesson = introWords.length > 0 && introWords.every((w) => w.hanzi.length === 1);
       shell.setProgress(4, 'Từ mới');
       shell.body.innerHTML = `
         <section class="clay-card" style="padding:26px 24px;max-width:660px;margin:12px auto 0;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
-            <span class="yw-room-pill is-sky">Làm quen từ mới · Chạm để nghe</span>
+            <span class="yw-room-pill is-sky">${isSingleCharLesson ? 'Bậc 1 · Chữ đơn 1 chữ' : 'Làm quen từ mới · Chạm để nghe'}</span>
             <span style="font-size:13px;font-weight:700;color:var(--ac-muted);">${escapeHtml(subtitleLabel)}</span>
           </div>
           <h2 style="margin:0 0 6px;font-size:21px;font-weight:800;color:var(--ac-ink);">Từ vựng trong bài (${introWords.length} từ)</h2>
-          <div style="font-size:13.5px;color:var(--ac-muted);margin-bottom:12px;">Xem nhanh mặt chữ, Pinyin và chạm từng thẻ để nghe phát âm trước khi bắt đầu luyện tập:</div>
+          <div style="font-size:13.5px;color:var(--ac-muted);margin-bottom:12px;">
+            ${
+              isSingleCharLesson
+                ? 'Học chắc từng chữ đơn 1 âm tiết trước — cuối bài bạn sẽ tự ghép ngay chúng thành từ 2–3 chữ!'
+                : 'Xem mặt chữ, Pinyin và cách ghép từng chữ rồi chạm từng thẻ để nghe phát âm chuẩn:'
+            }
+          </div>
           ${
             topicId === 1 && lessonIndex === 1
-              ? `<div style="padding:12px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:14px;">
-                  <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;margin-bottom:6px;">Mẹo đọc nhanh 4 thanh điệu Pinyin cho người mới</div>
-                  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;font-size:12.5px;color:var(--ac-ink-2);font-weight:700;">
-                    <div style="display:flex;align-items:center;gap:6px;">${TONE_SVG_MINI['1']}<span><strong style="color:#0284C7;">Thanh 1 (ā)</strong><br/>Cao ngang</span></div>
-                    <div style="display:flex;align-items:center;gap:6px;">${TONE_SVG_MINI['2']}<span><strong style="color:#D97706;">Thanh 2 (á)</strong><br/>Đi lên (sắc)</span></div>
-                    <div style="display:flex;align-items:center;gap:6px;">${TONE_SVG_MINI['3']}<span><strong style="color:#059669;">Thanh 3 (ǎ)</strong><br/>Xuống rồi lên</span></div>
-                    <div style="display:flex;align-items:center;gap:6px;">${TONE_SVG_MINI['4']}<span><strong style="color:#E11D48;">Thanh 4 (à)</strong><br/>Xuống dứt khoát</span></div>
-                  </div>
+              ? `<div style="padding:11px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                  <div style="font-size:12.5px;color:var(--ac-ink-2);font-weight:700;">Chưa rõ cách ghép Pinyin hay 4 dấu thanh điệu?</div>
+                  <a href="#/duo/foundation/1" class="btn btn-sm btn-soft" style="white-space:nowrap;">Học Chặng 0 Pinyin →</a>
                 </div>`
               : ''
           }
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px;margin-bottom:18px;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px;margin-bottom:18px;">
             ${introWords
               .map(
                 (w, idx) => `
-              <button type="button" class="yw-match-card" data-intro-word="${idx}" style="min-height:82px;padding:11px 13px;text-align:left;align-items:flex-start;">
+              <button type="button" class="yw-match-card" data-intro-word="${idx}" style="min-height:86px;padding:11px 13px;text-align:left;align-items:flex-start;">
                 <span class="pinyin" style="font-size:13.5px;">${colorizeTonePinyin(w.pinyin)}</span>
                 <span class="hanzi" style="font-size:25px;">${escapeHtml(formatHanziForDisplay(w.hanzi))}</span>
-                <span style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(w.meaningVi)}</span>
+                <span style="font-size:13px;color:var(--ac-ink-2);font-weight:700;">${escapeHtml(w.meaningVi)}</span>
+                ${w.hanzi.length >= 2 && w.literalVi ? `<span style="font-size:11.5px;color:var(--ac-warn);font-weight:600;margin-top:2px;">${escapeHtml(w.literalVi)}</span>` : ''}
               </button>
             `,
               )

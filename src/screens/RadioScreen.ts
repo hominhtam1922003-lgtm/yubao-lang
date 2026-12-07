@@ -115,6 +115,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
   let rpCorrect = 0;
   let recorded = false;
   let coinsDelta = 0;
+  let disposed = false;
 
   const playTrackSeq = (idx: number) => {
     if (idx < 0 || idx >= tracks.length) {
@@ -177,7 +178,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
           const before = await ensureProgress();
           const after = await recordStudyActivity({ xpEarned: 45 });
           coinsDelta = Math.max(0, getGems(after) - getGems(before));
-          render();
+          if (!disposed) render();
         })();
       }
       shell.body.innerHTML = `
@@ -373,5 +374,10 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
   };
 
   render();
-  return () => audioService.stop();
+  return () => {
+    disposed = true;
+    playingIdx = -1;
+    stopLangSpeech();
+    audioService.stop();
+  };
 }

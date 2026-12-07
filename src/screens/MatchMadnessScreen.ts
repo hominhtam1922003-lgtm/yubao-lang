@@ -52,6 +52,7 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
   let isNewBest = false;
   let earnedXp = 0;
   let earnedCoins = 0;
+  let disposed = false;
 
   let pool: WordItem[] = [];
   let poolCursor = 0;
@@ -158,7 +159,7 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
       xpEarned: earnedXp,
     });
     earnedCoins = Math.max(0, getGems(after) - getGems(before));
-    render();
+    if (!disposed) render();
   };
 
   const startGame = async () => {
@@ -218,7 +219,7 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
       rSlot.flash = 'ok';
       render();
       window.setTimeout(() => {
-        if (phase !== 'playing') return;
+        if (disposed || phase !== 'playing') return;
         leftSlots[lIdx] = null;
         rightSlots[rIdx] = null;
         // Chờ 2 cặp trống hoặc còn ít thẻ thì bổ sung liền để nhịp cực mượt
@@ -234,7 +235,7 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
       rSlot.flash = 'err';
       render();
       window.setTimeout(() => {
-        if (phase !== 'playing') return;
+        if (disposed || phase !== 'playing') return;
         if (leftSlots[lIdx]) leftSlots[lIdx]!.flash = undefined;
         if (rightSlots[rIdx]) rightSlots[rIdx]!.flash = undefined;
         render();
@@ -453,7 +454,9 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
   render();
 
   return () => {
+    disposed = true;
     stopTimer();
+    stopLangSpeech();
     audioService.stop();
   };
 }

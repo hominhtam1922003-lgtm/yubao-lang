@@ -63,7 +63,10 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
       });
     };
     renderLib();
-    return () => stopLangSpeech();
+    return () => {
+    disposed = true;
+    stopLangSpeech();
+  };
   }
 
   const unit = course.units.find((u) => u.id === unitId) ?? course.units[0];
@@ -89,6 +92,7 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
   let done = false;
   let recorded = false;
   let coinsDelta = 0;
+  let disposed = false;
 
   const render = () => {
     const totalSteps = story.lines.length + story.questions.length;
@@ -105,7 +109,7 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
           const before = await ensureProgress();
           const after = await recordStudyActivity({ xpEarned: 35 });
           coinsDelta = Math.max(0, getGems(after) - getGems(before));
-          render();
+          if (!disposed) render();
         })();
       }
       shell.body.innerHTML = `
@@ -254,5 +258,8 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
 
   render();
   if (story.lines[0]) speakLangText(lang, story.lines[0].target, 0.96, undefined, story.lines[0].speaker);
-  return () => stopLangSpeech();
+  return () => {
+    disposed = true;
+    stopLangSpeech();
+  };
 }

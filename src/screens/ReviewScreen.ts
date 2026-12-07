@@ -39,6 +39,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   let flipped = false;
   let reviewed = 0;
   let ratingBusy = false;
+  let disposed = false;
 
   const getLangFiltered = () =>
     langFilter === 'all' ? allCards : allCards.filter((c) => cardLang(c) === langFilter);
@@ -73,7 +74,9 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     const cur = queue[idx];
     if (!cur || !flipped || ratingBusy) return;
     ratingBusy = true;
-    await reviewCard(cur, rating);
+    const updated = await reviewCard(cur, rating);
+    const pos = allCards.findIndex((c) => c.key === updated.key);
+    if (pos >= 0) allCards[pos] = updated;
     reviewed += 1;
     audioService.playSfx(rating === 'Again' ? 'err' : 'ok');
     if (idx + 1 >= queue.length) {
@@ -83,7 +86,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     idx += 1;
     flipped = false;
     ratingBusy = false;
-    render();
+    if (!disposed) render();
   };
 
   const render = () => {
@@ -286,6 +289,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
 
   render();
   return () => {
+    disposed = true;
     window.removeEventListener('keydown', onKey);
     audioService.stop();
     stopLangSpeech();

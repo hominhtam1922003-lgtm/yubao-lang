@@ -1,6 +1,14 @@
 import { renderLangAppShell } from '../components/LangShell';
+import { getFoundationCourse } from '../data/foundationCourse';
 import type { LangCode, LangUnit, LangVocabItem } from '../data/lang/langTypes';
 import { audioService } from '../services/audioPlayer';
+import { syncCloudProgress } from '../services/authService';
+import {
+  getCompletedFoundationNumbers,
+  getFoundationGateState,
+  getFoundationRoute,
+  skipFoundationStage,
+} from '../services/foundationProgress';
 import {
   buildLangMicroLessons,
   groupLangMicroLessons,
@@ -26,6 +34,7 @@ const NODE_SVG = {
   crown: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20L20 7l-4.5 4.5L12 5l-3.5 6.5L4 7 2 18z"/></svg>',
   check: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
   book: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+  lock: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
 };
 
 function renderMilestoneRing(fraction: number, color: string): string {
@@ -166,7 +175,70 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
             )
             .slice(0, 12)
         : [];
-    let assignedCurrent = false;
+    const f0Course = getFoundationCourse(lang);
+    const f0Gate = getFoundationGateState(lang, settings.startingLevel ?? 1);
+    const f0DoneSet = new Set(getCompletedFoundationNumbers(lang));
+    const f0Pct = Math.round((f0Gate.doneCount / Math.max(1, f0Gate.totalCount)) * 100);
+    let assignedCurrent = !f0Gate.mainPathUnlocked;
+
+    const f0SectionHtml =
+      activeStage === 1
+        ? `
+          <section class="yw-path-unit" data-lang-stage0>
+            <div class="yw-path-unit-header" style="background:${lang === 'en' ? 'linear-gradient(135deg,#1D4ED8,#0284C7)' : 'linear-gradient(135deg,#BE123C,#9333EA)'};border-bottom-color:${course.accentDeep};">
+              <div style="flex:1;min-width:220px;">
+                <div style="font-size:12px;font-weight:800;opacity:0.94;letter-spacing:0.05em;text-transform:uppercase;">
+                  Chặng 0 · Nền tảng nhập môn · ${f0Gate.doneCount}/${f0Gate.totalCount} bài ${f0Gate.allDone ? '· Đã tốt nghiệp' : f0Gate.skipped ? '· Đã bỏ qua (có thể ôn lại)' : '· Mở khóa tuần tự'}
+                </div>
+                <h2 style="margin:3px 0 3px;font-size:21px;font-weight:800;color:#FFFFFF;">${escapeHtml(f0Course.stageTitleVi)}</h2>
+                <div style="font-size:13.5px;opacity:0.95;">${escapeHtml(f0Course.stageSubtitleVi)}</div>
+                <div style="margin-top:10px;height:7px;max-width:240px;border-radius:999px;background:rgba(255,255,255,0.28);overflow:hidden;">
+                  <div style="height:100%;width:${f0Gate.mainPathUnlocked && f0Pct === 0 ? 100 : f0Pct}%;background:#FFFFFF;border-radius:999px;"></div>
+                </div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                ${
+                  !f0Gate.mainPathUnlocked
+                    ? `<button type="button" class="ac-guidebook-btn" data-lang-skip-f0 style="background:rgba(255,255,255,0.18);color:#FFFFFF;border-color:rgba(255,255,255,0.45);">
+                        <span>${escapeHtml(f0Course.skipLabelVi)} →</span>
+                      </button>`
+                    : `<a href="#/${lang}/${lang === 'en' ? 'phonics' : 'kana'}" class="ac-guidebook-btn"><span>${lang === 'en' ? 'Bảng 44 IPA' : 'Bảng Kana'}</span></a>`
+                }
+              </div>
+            </div>
+
+            <div class="yb-milestone-grid">
+              ${f0Course.lessons
+                .map((fl) => {
+                  const isDone = f0DoneSet.has(fl.lessonNum);
+                  const isUnlocked = f0Gate.isLessonUnlocked(fl.lessonNum);
+                  const isCurrentF0 = !isDone && isUnlocked && f0Gate.nextLessonNum === fl.lessonNum;
+                  const stateCls = isCurrentF0 ? 'is-current' : isDone ? 'is-done' : '';
+                  const glyph = isDone ? NODE_SVG.check : isUnlocked ? NODE_SVG.lab : NODE_SVG.lock;
+                  const badgeText = isCurrentF0 ? 'BẮT ĐẦU' : isDone ? 'XONG' : !isUnlocked ? 'KHÓA' : '';
+                  const inner = `
+                    <div class="yb-milestone-ring-wrap">
+                      ${renderMilestoneRing(isDone ? 1 : isCurrentF0 ? 0.25 : 0.06, isUnlocked ? course.accentColor : '#94A3B8')}
+                      <div class="yb-milestone-icon">${glyph}</div>
+                    </div>
+                    <div style="flex:1;min-width:0;">
+                      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        <span style="font-size:15px;font-weight:800;color:var(--ac-ink);">Bài 0.${fl.lessonNum} · ${escapeHtml(fl.shortLabelVi)}</span>
+                        ${badgeText ? `<span class="yw-room-pill" style="padding:1px 7px;font-size:10px;${!isUnlocked ? 'background:var(--ac-bg-soft);color:var(--ac-muted);border-color:var(--ac-border);' : ''}">${escapeHtml(badgeText)}</span>` : ''}
+                      </div>
+                      <div style="font-size:12.5px;color:var(--ac-muted);font-weight:600;margin-top:2px;">${escapeHtml(fl.subtitleVi)}</div>
+                    </div>
+                    <span style="font-size:16px;font-weight:800;color:var(--ac-muted);flex:none;">${isUnlocked ? '›' : ''}</span>
+                  `;
+                  return isUnlocked
+                    ? `<a href="${escapeHtml(getFoundationRoute(lang, fl.lessonNum))}" class="yb-milestone-card ${stateCls}">${inner}</a>`
+                    : `<button type="button" class="yb-milestone-card" data-lang-locked-msg="Hoàn thành Bài 0.${fl.lessonNum - 1} trước (hoặc bấm Bỏ qua Chặng 0 ở trên) để mở Bài 0.${fl.lessonNum}." style="opacity:0.65;text-align:left;">${inner}</button>`;
+                })
+                .join('')}
+            </div>
+          </section>
+        `
+        : '';
 
     const unitBannerBg =
       lang === 'en'
@@ -279,6 +351,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
       }
 
       <div>
+        ${f0SectionHtml}
         ${stageUnits
           .map((u) => {
             const mergedWords = mergeUnitWords(u, stageExtraWords);
@@ -411,49 +484,62 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                           : n.isLegendary
                             ? 'is-boss'
                             : '';
-                      const glyph = n.done ? (n.isLegendary ? NODE_SVG.crown : NODE_SVG.check) : n.iconSvg;
-                      const ringFrac = n.done
-                        ? 1
-                        : typeof n.stepsTotal === 'number' && n.stepsTotal > 0
-                          ? (n.stepsDone ?? 0) / n.stepsTotal
-                          : isCurrent
-                            ? 0.16
-                            : 0.06;
-                      const badgeText = isCurrent
-                        ? typeof n.stepsTotal === 'number' && (n.stepsDone ?? 0) > 0
-                          ? `TIẾP · ${n.stepsDone}/${n.stepsTotal}`
-                          : 'ĐANG HỌC'
-                        : n.chestUnlocked
-                          ? 'MỞ RƯƠNG'
-                          : n.done
-                            ? 'XONG'
-                            : '';
+                      const isLockedByF0 = activeStage === 1 && !f0Gate.mainPathUnlocked;
+                      const glyph = isLockedByF0
+                        ? NODE_SVG.lock
+                        : n.done
+                          ? n.isLegendary
+                            ? NODE_SVG.crown
+                            : NODE_SVG.check
+                          : n.iconSvg;
+                      const ringFrac = isLockedByF0
+                        ? 0.04
+                        : n.done
+                          ? 1
+                          : typeof n.stepsTotal === 'number' && n.stepsTotal > 0
+                            ? (n.stepsDone ?? 0) / n.stepsTotal
+                            : isCurrent
+                              ? 0.16
+                              : 0.06;
+                      const badgeText = isLockedByF0
+                        ? 'SAU CHẶNG 0'
+                        : isCurrent
+                          ? typeof n.stepsTotal === 'number' && (n.stepsDone ?? 0) > 0
+                            ? `TIẾP · ${n.stepsDone}/${n.stepsTotal}`
+                            : 'ĐANG HỌC'
+                          : n.chestUnlocked
+                            ? 'MỞ RƯƠNG'
+                            : n.done
+                              ? 'XONG'
+                              : '';
 
-                      const hasPopover = Boolean(n.groupLessons && n.groupLessons.length > 0 && n.unitId);
+                      const hasPopover = !isLockedByF0 && Boolean(n.groupLessons && n.groupLessons.length > 0 && n.unitId);
                       const isPopOpen = hasPopover && openPopoverKey === n.key;
                       const chosenStepIdx = popoverStepChoice.get(n.key) ?? n.defaultStep ?? 1;
                       const chosenMicro = n.groupLessons?.find((m) => m.stepIndex === chosenStepIdx) ?? n.groupLessons?.[0];
 
                       const cardInner = `
                         <div class="yb-milestone-ring-wrap">
-                          ${renderMilestoneRing(ringFrac, n.isLegendary ? '#7C3AED' : course.accentColor)}
+                          ${renderMilestoneRing(ringFrac, isLockedByF0 ? '#94A3B8' : n.isLegendary ? '#7C3AED' : course.accentColor)}
                           <div class="yb-milestone-icon">${glyph}</div>
                         </div>
                         <div style="flex:1;min-width:0;">
                           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                             <span style="font-size:15px;font-weight:800;color:var(--ac-ink);">${escapeHtml(n.label)}</span>
-                            ${badgeText ? `<span class="yw-room-pill ${n.isLegendary ? 'is-legendary' : ''}" style="padding:1px 7px;font-size:10px;">${escapeHtml(badgeText)}</span>` : ''}
+                            ${badgeText ? `<span class="yw-room-pill ${n.isLegendary ? 'is-legendary' : ''}" style="padding:1px 7px;font-size:10px;${isLockedByF0 ? 'background:var(--ac-bg-soft);color:var(--ac-muted);border-color:var(--ac-border);' : ''}">${escapeHtml(badgeText)}</span>` : ''}
                           </div>
                           ${n.sub ? `<div style="font-size:12.5px;color:var(--ac-muted);font-weight:600;margin-top:2px;">${escapeHtml(n.sub)}</div>` : ''}
                         </div>
-                        <span style="font-size:16px;font-weight:800;color:var(--ac-muted);flex:none;">${isPopOpen ? '▾' : '›'}</span>
+                        <span style="font-size:16px;font-weight:800;color:var(--ac-muted);flex:none;">${isLockedByF0 ? '' : isPopOpen ? '▾' : '›'}</span>
                       `;
 
-                      const cardHtml = n.chestUnitId
-                        ? `<button type="button" class="yb-milestone-card ${n.chestUnlocked ? 'is-current' : n.done ? 'is-done' : ''}" data-lang-chest="${n.chestUnitId}" ${n.chestUnlocked ? '' : 'disabled'}>${cardInner}</button>`
-                        : hasPopover
-                          ? `<button type="button" class="yb-milestone-card ${stateCls}" data-toggle-pop="${escapeHtml(n.key)}" aria-expanded="${isPopOpen}">${cardInner}</button>`
-                          : `<a href="${escapeHtml(n.href ?? `#/${lang}/path`)}" class="yb-milestone-card ${stateCls}">${cardInner}</a>`;
+                      const cardHtml = isLockedByF0
+                        ? `<button type="button" class="yb-milestone-card" data-lang-locked-msg="Hoàn thành Chặng 0 ở trên (hoặc bấm nút Bỏ qua Chặng 0) để mở khóa Chủ đề ${u.id}!" style="opacity:0.65;text-align:left;">${cardInner}</button>`
+                        : n.chestUnitId
+                          ? `<button type="button" class="yb-milestone-card ${n.chestUnlocked ? 'is-current' : n.done ? 'is-done' : ''}" data-lang-chest="${n.chestUnitId}" ${n.chestUnlocked ? '' : 'disabled'}>${cardInner}</button>`
+                          : hasPopover
+                            ? `<button type="button" class="yb-milestone-card ${stateCls}" data-toggle-pop="${escapeHtml(n.key)}" aria-expanded="${isPopOpen}">${cardInner}</button>`
+                            : `<a href="${escapeHtml(n.href ?? `#/${lang}/path`)}" class="yb-milestone-card ${stateCls}">${cardInner}</a>`;
 
                       const popoverHtml =
                         isPopOpen && n.groupLessons && chosenMicro && n.unitId
@@ -554,6 +640,21 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
         const uid = Number(b.dataset.openLangGb);
         const unit = course.units.find((x) => x.id === uid);
         if (unit) openGuidebook(unit);
+      });
+    });
+
+    body.querySelector('[data-lang-skip-f0]')?.addEventListener('click', () => {
+      skipFoundationStage(lang);
+      void syncCloudProgress();
+      toastMsg = 'Đã bỏ qua Chặng 0 — Toàn bộ Cấp 1 đã mở khóa! Bạn vẫn có thể mở lại Chặng 0 bất kỳ lúc nào.';
+      render();
+    });
+
+    body.querySelectorAll<HTMLElement>('[data-lang-locked-msg]').forEach((b) => {
+      b.addEventListener('click', () => {
+        toastMsg = b.dataset.langLockedMsg ?? 'Hoàn thành Chặng 0 trước hoặc bấm Bỏ qua để mở khóa.';
+        render();
+        body.querySelector('[data-lang-stage0]')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
 

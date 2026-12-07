@@ -115,8 +115,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       opts.mode === 'unit'
         ? (micros[Math.min(micros.length - 1, Math.max(0, stepIndex - 1))]?.words ?? unit.words.slice(0, 5))
         : [];
-    const isGentleStarter = !isLegendary && unit.stage === 1 && (settings.startingLevel ?? 1) <= 1 && stepIndex <= 3;
-    introWords = isGentleStarter ? rawIntroWords.slice(0, 4) : rawIntroWords;
+    introWords = rawIntroWords.slice(0, 6);
     questions = buildLangLessonSession({
       lang,
       unit,
