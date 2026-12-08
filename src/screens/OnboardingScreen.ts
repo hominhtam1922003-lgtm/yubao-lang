@@ -15,7 +15,6 @@ import { setJapaneseFuriganaEnabled, speakChineseTts, speakLangText, stopLangSpe
 import { exportDuoCloudSnapshot } from '../services/mistakeBank';
 import { ensureProgress, ensureSettings, saveSettings } from '../services/srsEngine';
 import { escapeHtml } from '../utils/html';
-import { getVietPhoneticHint } from '../utils/vietPhoneticBridge';
 
 const LANG_CARDS: {
   id: ActiveLanguage;
@@ -328,12 +327,6 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
                     <div style="font-size:${sample.termSize};font-weight:700;font-family:${sample.termFont};color:var(--ac-ink);line-height:1.18;letter-spacing:-0.01em;">${escapeHtml(sample.term)}</div>
                     <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:6px;">
                       <span style="font-size:15px;font-weight:600;font-family:var(--ac-font-pinyin);color:#0F766E;">${escapeHtml(sample.reading)}</span>
-                      ${(() => {
-                        const vh = getVietPhoneticHint(previewLang, sample.term);
-                        return vh
-                          ? `<span style="font-size:12px;font-weight:600;color:var(--ac-ink-2);background:rgba(15,118,110,0.08);padding:2px 9px;border-radius:999px;">Đọc gần giống: ${escapeHtml(vh.approxVi)}</span>`
-                          : '';
-                      })()}
                     </div>
                   </div>
 

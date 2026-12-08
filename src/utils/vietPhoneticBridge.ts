@@ -7,6 +7,7 @@
 import type { ActiveLanguage } from '../services/db';
 
 const BRIDGE_PREF_KEY = 'yubao-viet-bridge-v1';
+const VIET_BRIDGE_FEATURE_ENABLED = false;
 
 export interface VietPhoneticHint {
   approxVi: string;
@@ -14,16 +15,17 @@ export interface VietPhoneticHint {
 }
 
 export function isVietBridgeEnabled(): boolean {
+  if (!VIET_BRIDGE_FEATURE_ENABLED) return false;
   try {
-    return localStorage.getItem(BRIDGE_PREF_KEY) !== '0';
+    return localStorage.getItem(BRIDGE_PREF_KEY) === '1';
   } catch {
-    return true;
+    return false;
   }
 }
 
 export function setVietBridgeEnabled(enabled: boolean): void {
   try {
-    localStorage.setItem(BRIDGE_PREF_KEY, enabled ? '1' : '0');
+    localStorage.setItem(BRIDGE_PREF_KEY, VIET_BRIDGE_FEATURE_ENABLED && enabled ? '1' : '0');
   } catch {
     // ignore
   }

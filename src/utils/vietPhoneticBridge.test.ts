@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { getVietPhoneticHint } from './vietPhoneticBridge';
+import { getVietPhoneticHint, isVietBridgeEnabled, setVietBridgeEnabled } from './vietPhoneticBridge';
 
 describe('vietPhoneticBridge', () => {
+  it('keeps viet phonetic bridge feature disabled', () => {
+    setVietBridgeEnabled(true);
+    expect(isVietBridgeEnabled()).toBe(false);
+  });
+
   it('returns accurate Vietnamese pronunciation bridges for ZH tone sandhi and aspirated pairs', () => {
     expect(getVietPhoneticHint('zh', '很好')?.approxVi).toBe('hấn hảo');
     expect(getVietPhoneticHint('zh', '不要')?.approxVi).toBe('pú iào');

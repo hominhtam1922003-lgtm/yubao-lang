@@ -28,7 +28,6 @@ import { recordStudyActivity } from '../services/srsEngine';
 import type { WordItem } from '../types/curriculum';
 import { escapeHtml } from '../utils/html';
 import { shuffleDeranged, shuffleWithSeed } from '../utils/shuffle';
-import { getVietPhoneticHint, isVietBridgeEnabled, setVietBridgeEnabled } from '../utils/vietPhoneticBridge';
 
 const TONE_SVG: Record<1 | 2 | 3 | 4 | 5, string> = {
   1: '<svg width="56" height="22" viewBox="0 0 64 26" aria-hidden="true"><path d="M8 7 L56 7" stroke="#0284C7" stroke-width="4" stroke-linecap="round" fill="none"/></svg>',
@@ -342,13 +341,11 @@ export async function renderFoundationLessonScreen(
       const pct = Math.round(((slideIdx + 1) / (totalSlides + lesson.questions.length)) * 100);
       shell.setProgress(Math.max(8, pct), `Bài 0.${lesson.lessonNum}`);
 
-      const bridgeOn = isVietBridgeEnabled();
       shell.body.innerHTML = `
         <section class="clay-card" style="padding:26px 24px;max-width:740px;margin:10px auto 0;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
             <span class="yw-room-pill is-sky">Chặng 0 · Bài 0.${lesson.lessonNum}/${course.lessons.length} · ${escapeHtml(slide.badgeVi)}</span>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn btn-sm btn-soft" data-f0-toggle-bridge style="font-size:12px;">Đọc kiểu Việt: ${bridgeOn ? 'Bật' : 'Tắt'}</button>
               <button type="button" class="btn btn-sm btn-soft" data-f0-skip style="font-size:12px;">${escapeHtml(course.skipLabelVi)}</button>
             </div>
           </div>
@@ -385,15 +382,6 @@ export async function renderFoundationLessonScreen(
                     : ''
                 }
                 ${c.meaningVi ? `<span style="font-size:12.5px;font-weight:700;color:var(--ac-ink-2);">${escapeHtml(c.meaningVi)}</span>` : ''}
-                ${
-                  bridgeOn
-                    ? (() => {
-                        const hint = getVietPhoneticHint(lang, c.speakText);
-                        if (!hint || (c.meaningVi && c.meaningVi.includes(hint.approxVi))) return '';
-                        return `<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:8px;background:var(--ac-brand-soft);color:var(--ac-brand-text);font-size:12px;font-weight:700;">Đọc gần giống: ${escapeHtml(hint.approxVi)}</span>`;
-                      })()
-                    : ''
-                }
                 <span style="font-size:12px;color:var(--ac-muted);line-height:1.4;">${escapeHtml(c.tipVi)}</span>
               </button>
             `,
@@ -447,11 +435,6 @@ export async function renderFoundationLessonScreen(
             window.setTimeout(() => playSound(queue[0].speakText!, 0.9), 200);
           }
         }
-      });
-
-      shell.body.querySelector('[data-f0-toggle-bridge]')?.addEventListener('click', () => {
-        setVietBridgeEnabled(!isVietBridgeEnabled());
-        render();
       });
 
       shell.body.querySelector('[data-f0-skip]')?.addEventListener('click', () => {
