@@ -287,6 +287,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   let activeAsrAbort: AbortController | null = null;
   let activeAsrStop: AbortController | null = null;
   let questionToken = 0;
+  let disposed = false;
   let recordedUrl: string | null = null;
   let speakStatus = '';
   let speakStatusIsErr = false;
@@ -447,7 +448,9 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     const nq = queue[qIdx];
     const speakSample = nq?.sentenceTarget ?? nq?.targetText;
     if (speakSample && (nq.kind === 'listen-meaning' || nq.kind === 'listen-target' || nq.kind === 'listen-tap')) {
-      window.setTimeout(() => speakLangText(lang, speakSample, 0.96), 200);
+      window.setTimeout(() => {
+        if (!disposed) speakLangText(lang, speakSample, 0.96);
+      }, 200);
     }
   };
 
@@ -705,7 +708,11 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         showGrammarIntro = false;
         render();
         const firstText = queue[0]?.sentenceTarget ?? queue[0]?.targetText;
-        if (firstText) window.setTimeout(() => speakLangText(lang, firstText, 0.96), 180);
+        if (firstText) {
+          window.setTimeout(() => {
+            if (!disposed) speakLangText(lang, firstText, 0.96);
+          }, 180);
+        }
       });
       return;
     }
@@ -1077,7 +1084,9 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         mpWrong = { l: mpSelL, r: mpSelR };
         audioService.playSfx('err');
         render();
+        const myTok = questionToken;
         window.setTimeout(() => {
+          if (disposed || myTok !== questionToken) return;
           mpWrong = null;
           mpSelL = null;
           mpSelR = null;
@@ -1087,6 +1096,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     };
     shell.body.querySelectorAll<HTMLElement>('[data-lmp-l]').forEach((b) => {
       b.addEventListener('click', () => {
+        if (feedback || mpWrong) return;
         mpSelL = b.dataset.lmpL ?? '';
         const found = mpLeft.find((x) => x.id === mpSelL);
         if (found) speakLangText(lang, found.target, 0.96);
@@ -1096,6 +1106,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     });
     shell.body.querySelectorAll<HTMLElement>('[data-lmp-r]').forEach((b) => {
       b.addEventListener('click', () => {
+        if (feedback || mpWrong) return;
         mpSelR = b.dataset.lmpR ?? '';
         checkPair();
         if (!feedback && !mpWrong) render();
@@ -1328,6 +1339,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   render();
 
   return () => {
+    disposed = true;
     questionToken += 1;
     stopAllMicCapture();
     document.removeEventListener('keydown', onKey);

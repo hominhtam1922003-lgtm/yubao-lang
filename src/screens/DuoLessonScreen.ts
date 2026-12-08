@@ -335,6 +335,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   let activeAsrAbort: AbortController | null = null;
   let activeAsrStop: AbortController | null = null;
   let questionToken = 0;
+  let disposed = false;
   let recordedUrl: string | null = null;
   let speakStatus = '';
   let speakStatusIsErr = false;
@@ -565,7 +566,10 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         nextQ.kind === 'tone-pair' ||
         nextQ.kind === 'tone-identify')
     ) {
-      window.setTimeout(() => playWordAudio(nextQ.sourceWord?.audio && nextQ.audio === nextQ.sourceWord.audio && nextQ.sentenceHanzi && nextQ.sentenceHanzi !== nextQ.sourceWord.hanzi ? undefined : nextQ.audio, nextQ.sentenceHanzi ?? nextQ.hanzi, 1), 200);
+      window.setTimeout(() => {
+        if (disposed) return;
+        playWordAudio(nextQ.sourceWord?.audio && nextQ.audio === nextQ.sourceWord.audio && nextQ.sentenceHanzi && nextQ.sentenceHanzi !== nextQ.sourceWord.hanzi ? undefined : nextQ.audio, nextQ.sentenceHanzi ?? nextQ.hanzi, 1);
+      }, 200);
     }
   };
 
@@ -846,7 +850,10 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         showGrammarIntro = false;
         render();
         if (queue[0]?.audio || queue[0]?.hanzi || queue[0]?.sentenceHanzi) {
-          window.setTimeout(() => playWordAudio(queue[0].sourceWord?.audio && queue[0].audio === queue[0].sourceWord.audio && queue[0].sentenceHanzi && queue[0].sentenceHanzi !== queue[0].sourceWord.hanzi ? undefined : queue[0].audio, queue[0].sentenceHanzi ?? queue[0].hanzi, 1), 180);
+          window.setTimeout(() => {
+            if (disposed) return;
+            playWordAudio(queue[0].sourceWord?.audio && queue[0].audio === queue[0].sourceWord.audio && queue[0].sentenceHanzi && queue[0].sentenceHanzi !== queue[0].sourceWord.hanzi ? undefined : queue[0].audio, queue[0].sentenceHanzi ?? queue[0].hanzi, 1);
+          }, 180);
         }
       });
       return;
@@ -1525,7 +1532,9 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         mpWrongPair = { left: mpSelectedLeft, right: mpSelectedRight };
         audioService.playSfx('err');
         render();
+        const myTok = questionToken;
         window.setTimeout(() => {
+          if (disposed || myTok !== questionToken) return;
           mpWrongPair = null;
           mpSelectedLeft = null;
           mpSelectedRight = null;
@@ -1536,6 +1545,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
 
     shell.body.querySelectorAll<HTMLElement>('[data-mp-left]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (feedback || mpWrongPair) return;
         const id = btn.dataset.mpLeft ?? '';
         mpSelectedLeft = id;
         const p = mpLeftOrder.find((x) => x.id === id);
@@ -1547,6 +1557,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
 
     shell.body.querySelectorAll<HTMLElement>('[data-mp-right]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (feedback || mpWrongPair) return;
         mpSelectedRight = btn.dataset.mpRight ?? '';
         checkMatchPair();
         if (!feedback && !mpWrongPair) render();
@@ -1828,10 +1839,14 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   document.addEventListener('keydown', onKey);
   render();
   if (!showGrammarIntro && queue[0]?.audio) {
-    window.setTimeout(() => playWordAudio(queue[0].sourceWord?.audio && queue[0].audio === queue[0].sourceWord.audio && queue[0].sentenceHanzi && queue[0].sentenceHanzi !== queue[0].sourceWord.hanzi ? undefined : queue[0].audio, queue[0].sentenceHanzi ?? queue[0].hanzi, 1), 220);
+    window.setTimeout(() => {
+      if (disposed) return;
+      playWordAudio(queue[0].sourceWord?.audio && queue[0].audio === queue[0].sourceWord.audio && queue[0].sentenceHanzi && queue[0].sentenceHanzi !== queue[0].sourceWord.hanzi ? undefined : queue[0].audio, queue[0].sentenceHanzi ?? queue[0].hanzi, 1);
+    }, 220);
   }
 
   return () => {
+    disposed = true;
     questionToken += 1;
     stopAllMicCapture();
     destroyWriter();

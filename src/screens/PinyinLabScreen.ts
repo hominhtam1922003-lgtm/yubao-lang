@@ -344,6 +344,13 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
   let quizAnswered: { picked: number; ok: boolean } | null = null;
   let quizDone = false;
   let quizCoins = 0;
+  let disposed = false;
+
+  const scheduleAfter = (fn: () => void, ms: number) => {
+    window.setTimeout(() => {
+      if (!disposed) fn();
+    }, ms);
+  };
 
   const startMinimalQuiz = () => {
     const seed = Date.now() % 10000;
@@ -357,7 +364,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
     mpDone = false;
     render();
     const first = mpQuiz[0];
-    if (first) window.setTimeout(() => playSample(first.pair[first.pickTarget].hanzi, 0.88), 220);
+    if (first) scheduleAfter(() => playSample(first.pair[first.pickTarget].hanzi, 0.88), 220);
   };
 
   const startTonePairsQuiz = () => {
@@ -381,10 +388,10 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
     tab = 'tone-pairs';
     render();
     if (tpQuiz[0]) {
-      window.setTimeout(() => {
+      scheduleAfter(() => {
         if (tpQuiz[0].word.audio) {
           void audioService.play(tpQuiz[0].word.audio, 0.95).then((ok) => {
-            if (!ok) speakChineseTts(tpQuiz[0].word.hanzi, 0.92);
+            if (!ok && !disposed) speakChineseTts(tpQuiz[0].word.hanzi, 0.92);
           });
         } else {
           speakChineseTts(tpQuiz[0].word.hanzi, 0.92);
@@ -408,10 +415,10 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
     tab = 'quiz';
     render();
     if (quizItems[0]) {
-      window.setTimeout(() => {
+      scheduleAfter(() => {
         if (quizItems[0].word.audio) {
           void audioService.play(quizItems[0].word.audio, 0.95).then((ok) => {
-            if (!ok) speakChineseTts(quizItems[0].word.hanzi, 0.92);
+            if (!ok && !disposed) speakChineseTts(quizItems[0].word.hanzi, 0.92);
           });
         } else {
           speakChineseTts(quizItems[0].word.hanzi, 0.92);
@@ -897,7 +904,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
       mpAnswered = null;
       render();
       const next = mpQuiz[mpIdx];
-      if (next) window.setTimeout(() => playSample(next.pair[next.pickTarget].hanzi, 0.88), 200);
+      if (next) scheduleAfter(() => playSample(next.pair[next.pickTarget].hanzi, 0.88), 200);
     });
 
     // Tone pairs events
@@ -943,10 +950,10 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
       render();
       const next = tpQuiz[tpIdx];
       if (next) {
-        window.setTimeout(() => {
+        scheduleAfter(() => {
           if (next.word.audio) {
             void audioService.play(next.word.audio, 0.95).then((ok) => {
-              if (!ok) speakChineseTts(next.word.hanzi, 0.92);
+              if (!ok && !disposed) speakChineseTts(next.word.hanzi, 0.92);
             });
           } else {
             speakChineseTts(next.word.hanzi, 0.92);
@@ -1001,10 +1008,10 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
       render();
       const next = quizItems[quizIdx];
       if (next) {
-        window.setTimeout(() => {
+        scheduleAfter(() => {
           if (next.word.audio) {
             void audioService.play(next.word.audio, 0.95).then((ok) => {
-              if (!ok) speakChineseTts(next.word.hanzi, 0.92);
+              if (!ok && !disposed) speakChineseTts(next.word.hanzi, 0.92);
             });
           } else {
             speakChineseTts(next.word.hanzi, 0.92);
@@ -1016,6 +1023,8 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
 
   render();
   return () => {
+    disposed = true;
+    stopLangSpeech();
     audioService.stop();
   };
 }

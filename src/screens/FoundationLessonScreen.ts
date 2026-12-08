@@ -152,6 +152,7 @@ export async function renderFoundationLessonScreen(
 
   let phase: 'guide' | 'practice' | 'done' = 'guide';
   let slideIdx = 0;
+  let disposed = false;
 
   const queue: (FoundationQuestion & { isRetry?: boolean })[] = [...lesson.questions];
   let qIdx = 0;
@@ -248,7 +249,9 @@ export async function renderFoundationLessonScreen(
     render();
     const nextQ = queue[qIdx];
     if (nextQ?.speakText && (nextQ.kind === 'sound-listen' || nextQ.kind === 'syllable-build')) {
-      window.setTimeout(() => playSound(nextQ.speakText!, 0.9), 200);
+      window.setTimeout(() => {
+        if (!disposed) playSound(nextQ.speakText!, 0.9);
+      }, 200);
     }
   };
 
@@ -432,7 +435,9 @@ export async function renderFoundationLessonScreen(
           initQuestionState(queue[0]);
           render();
           if (queue[0]?.speakText && (queue[0].kind === 'sound-listen' || queue[0].kind === 'syllable-build')) {
-            window.setTimeout(() => playSound(queue[0].speakText!, 0.9), 200);
+            window.setTimeout(() => {
+              if (!disposed) playSound(queue[0].speakText!, 0.9);
+            }, 200);
           }
         }
       });
@@ -667,6 +672,7 @@ export async function renderFoundationLessonScreen(
         audioService.playSfx('err');
         render();
         window.setTimeout(() => {
+          if (disposed) return;
           mpSelLeft = null;
           mpSelRight = null;
           mpWrong = false;
@@ -702,6 +708,7 @@ export async function renderFoundationLessonScreen(
   render();
 
   return () => {
+    disposed = true;
     clearFeedbackBar();
     stopLangSpeech();
     audioService.stop();

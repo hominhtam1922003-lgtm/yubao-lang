@@ -77,11 +77,11 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           return;
         }
       } else if (parts[0] === 'welcome' || parts[0] === 'onboarding') {
-        const { renderOnboardingScreen } = await import('./screens/OnboardingScreen');
+        const { renderOnboardingScreen } = await safeDynamicImport(() => import('./screens/OnboardingScreen'));
         if (seq !== navSeq) return;
         cleanup = await renderOnboardingScreen(root);
       } else if (parts[0] === 'leaderboard') {
-        const { renderLeaderboardScreen } = await import('./screens/LeaderboardScreen');
+        const { renderLeaderboardScreen } = await safeDynamicImport(() => import('./screens/LeaderboardScreen'));
         if (seq !== navSeq) return;
         cleanup = await renderLeaderboardScreen(root);
       } else if (parts[0] === 'profile') {
@@ -89,11 +89,11 @@ export async function startRouter(root: HTMLElement): Promise<void> {
         if (seq !== navSeq) return;
         cleanup = await renderProfileScreen(root);
       } else if (parts[0] === 'review') {
-        const { renderReviewScreen } = await import('./screens/ReviewScreen');
+        const { renderReviewScreen } = await safeDynamicImport(() => import('./screens/ReviewScreen'));
         if (seq !== navSeq) return;
         cleanup = await renderReviewScreen(root);
       } else if (parts[0] === 'ai-tutor') {
-        const { renderAiTutorScreen } = await import('./screens/AiTutorScreen');
+        const { renderAiTutorScreen } = await safeDynamicImport(() => import('./screens/AiTutorScreen'));
         if (seq !== navSeq) return;
         cleanup = await renderAiTutorScreen(root, 'zh');
       } else if (parts[0] === 'mock-test') {
@@ -105,15 +105,15 @@ export async function startRouter(root: HTMLElement): Promise<void> {
         if (curSettings.activeLang !== lang) await saveSettings({ activeLang: lang }).catch(() => {});
         const sub = parts[1] ?? 'path';
         if (sub === 'path') {
-          const { renderLangPathScreen } = await import('./screens/LangPathScreen');
+          const { renderLangPathScreen } = await safeDynamicImport(() => import('./screens/LangPathScreen'));
           if (seq !== navSeq) return;
           cleanup = await renderLangPathScreen(root, lang);
         } else if (sub === 'foundation') {
-          const { renderFoundationLessonScreen } = await import('./screens/FoundationLessonScreen');
+          const { renderFoundationLessonScreen } = await safeDynamicImport(() => import('./screens/FoundationLessonScreen'));
           if (seq !== navSeq) return;
           cleanup = await renderFoundationLessonScreen(root, lang, Number(parts[2]) || 1);
         } else if (sub === 'lesson' || sub === 'legendary' || sub === 'mistakes' || sub === 'placement' || sub === 'recover-heart') {
-          const { renderLangLessonScreen } = await import('./screens/LangLessonScreen');
+          const { renderLangLessonScreen } = await safeDynamicImport(() => import('./screens/LangLessonScreen'));
           if (seq !== navSeq) return;
           if (sub === 'mistakes') cleanup = await renderLangLessonScreen(root, { lang, mode: 'mistakes' });
           else if (sub === 'recover-heart') cleanup = await renderLangLessonScreen(root, { lang, mode: 'recover-heart' });
@@ -121,24 +121,24 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           else if (sub === 'legendary') cleanup = await renderLangLessonScreen(root, { lang, mode: 'legendary', unitId: Number(parts[2]) || 1 });
           else cleanup = await renderLangLessonScreen(root, { lang, mode: 'unit', unitId: Number(parts[2]) || 1, stepIndex: Number(parts[3]) || 1 });
         } else if (sub === 'match-madness') {
-          const { renderLangMatchMadnessScreen } = await import('./screens/LangMatchMadnessScreen');
+          const { renderLangMatchMadnessScreen } = await safeDynamicImport(() => import('./screens/LangMatchMadnessScreen'));
           if (seq !== navSeq) return;
           cleanup = await renderLangMatchMadnessScreen(root, lang);
         } else if (sub === 'phonics' || sub === 'kana' || sub === 'kanji' || sub === 'lab') {
-          const { renderLangLabScreen } = await import('./screens/LangLabScreen');
+          const { renderLangLabScreen } = await safeDynamicImport(() => import('./screens/LangLabScreen'));
           if (seq !== navSeq) return;
           const mode = sub === 'lab' ? (lang === 'en' ? 'en-phonics' : 'ja-kana') : sub === 'phonics' ? 'en-phonics' : sub === 'kana' ? 'ja-kana' : 'ja-kanji';
           cleanup = await renderLangLabScreen(root, mode);
         } else if (sub === 'stories') {
-          const { renderLangStoriesScreen } = await import('./screens/LangStoriesScreen');
+          const { renderLangStoriesScreen } = await safeDynamicImport(() => import('./screens/LangStoriesScreen'));
           if (seq !== navSeq) return;
           cleanup = await renderLangStoriesScreen(root, lang, parts[2] ? Number(parts[2]) || undefined : undefined);
         } else if (sub === 'radio') {
-          const { renderLangRadioScreen } = await import('./screens/LangRadioScreen');
+          const { renderLangRadioScreen } = await safeDynamicImport(() => import('./screens/LangRadioScreen'));
           if (seq !== navSeq) return;
           cleanup = await renderLangRadioScreen(root, lang, parts[2] ? Number(parts[2]) || undefined : undefined);
         } else if (sub === 'ai-tutor') {
-          const { renderAiTutorScreen } = await import('./screens/AiTutorScreen');
+          const { renderAiTutorScreen } = await safeDynamicImport(() => import('./screens/AiTutorScreen'));
           if (seq !== navSeq) return;
           cleanup = await renderAiTutorScreen(root, lang);
         } else if (sub === 'mock-test') {
@@ -146,7 +146,7 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           if (seq !== navSeq) return;
           cleanup = await renderMockTestScreen(root, lang);
         } else {
-          const { renderLangPathScreen } = await import('./screens/LangPathScreen');
+          const { renderLangPathScreen } = await safeDynamicImport(() => import('./screens/LangPathScreen'));
           if (seq !== navSeq) return;
           cleanup = await renderLangPathScreen(root, lang);
         }
@@ -158,18 +158,18 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           cleanup = await renderOnboardingScreen(root);
         } else {
           if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }).catch(() => {});
-          const { renderLearningPathScreen } = await import('./screens/LearningPathScreen');
+          const { renderLearningPathScreen } = await safeDynamicImport(() => import('./screens/LearningPathScreen'));
           if (seq !== navSeq) return;
           cleanup = await renderLearningPathScreen(root);
         }
       } else if (parts[0] === 'duo') {
         if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }).catch(() => {});
         if (parts[1] === 'foundation') {
-          const { renderFoundationLessonScreen } = await import('./screens/FoundationLessonScreen');
+          const { renderFoundationLessonScreen } = await safeDynamicImport(() => import('./screens/FoundationLessonScreen'));
           if (seq !== navSeq) return;
           cleanup = await renderFoundationLessonScreen(root, 'zh', Number(parts[2]) || 1);
         } else {
-          const { renderDuoLessonScreen } = await import('./screens/DuoLessonScreen');
+          const { renderDuoLessonScreen } = await safeDynamicImport(() => import('./screens/DuoLessonScreen'));
           if (seq !== navSeq) return;
           if (parts[1] === 'mistakes') cleanup = await renderDuoLessonScreen(root, { mode: 'mistakes' });
           else if (parts[1] === 'recover-heart') cleanup = await renderDuoLessonScreen(root, { mode: 'recover-heart' });
@@ -180,12 +180,12 @@ export async function startRouter(root: HTMLElement): Promise<void> {
         }
       } else if (parts[0] === 'hanzi-lab') {
         if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }).catch(() => {});
-        const { renderHanziLabScreen } = await import('./screens/HanziLabScreen');
+        const { renderHanziLabScreen } = await safeDynamicImport(() => import('./screens/HanziLabScreen'));
         if (seq !== navSeq) return;
         cleanup = await renderHanziLabScreen(root);
       } else if (parts[0] === 'pinyin-lab') {
         if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }).catch(() => {});
-        const { renderPinyinLabScreen } = await import('./screens/PinyinLabScreen');
+        const { renderPinyinLabScreen } = await safeDynamicImport(() => import('./screens/PinyinLabScreen'));
         if (seq !== navSeq) return;
         cleanup = await renderPinyinLabScreen(root);
       } else if (parts[0] === 'stories') {
@@ -200,7 +200,7 @@ export async function startRouter(root: HTMLElement): Promise<void> {
         cleanup = await renderRadioScreen(root, parts[1] ? Number(parts[1]) || undefined : undefined);
       } else if (parts[0] === 'match-madness') {
         if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }).catch(() => {});
-        const { renderMatchMadnessScreen } = await import('./screens/MatchMadnessScreen');
+        const { renderMatchMadnessScreen } = await safeDynamicImport(() => import('./screens/MatchMadnessScreen'));
         if (seq !== navSeq) return;
         cleanup = await renderMatchMadnessScreen(root);
       } else {
