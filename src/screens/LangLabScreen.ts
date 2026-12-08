@@ -1,5 +1,4 @@
 import confetti from 'canvas-confetti';
-import HanziWriter from 'hanzi-writer';
 import { renderLangAppShell } from '../components/LangShell';
 import {
   ENGLISH_CORE_TENSES,
@@ -19,6 +18,7 @@ import { audioService } from '../services/audioPlayer';
 import { loadLangProgress, markLangSymbolMastered } from '../services/langCourseEngine';
 import { speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { ensureProgress, ensureSettings, recordStudyActivity } from '../services/srsEngine';
+import { createManagedHanziWriter, type ManagedHanziWriter } from '../utils/hanziWriterHelper';
 import { escapeHtml } from '../utils/html';
 import { shuffleWithSeed } from '../utils/shuffle';
 
@@ -538,7 +538,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
   let kanjiFilter: 'all' | 'N5' | 'N4' | 'todo' = 'all';
   let kanjiQuery = '';
   let selectedKanji = JAPANESE_KANJI_CARDS[0];
-  let writerInst: HanziWriter | null = null;
+  let writerInst: ManagedHanziWriter | null = null;
   let writeMsg = 'Tô theo nét mờ để nhớ mặt chữ Kanji & âm Hán–Việt';
 
   let kjQuiz = shuffleWithSeed(JAPANESE_KANJI_CARDS, 97).slice(0, 10);
@@ -548,6 +548,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
   let kjQDone = false;
 
   const renderKanji = () => {
+    writerInst?.dispose();
     writerInst = null;
     const lp = loadLangProgress('ja');
     const masteredSet = new Set(lp.masteredSymbols);
@@ -783,7 +784,6 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
     };
     const hwEl = body.querySelector<HTMLElement>('[data-ja-hw]');
     if (hwEl) {
-      const base = import.meta.env.BASE_URL;
       const strokeChar = KANJI_STROKE_FALLBACK[selectedKanji.char] ?? selectedKanji.char;
       const renderStaticFallback = () => {
         hwEl.innerHTML = `
@@ -800,42 +800,17 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
         });
       };
       try {
-        writerInst = HanziWriter.create(hwEl, strokeChar, {
-          width: 244,
-          height: 244,
+        writerInst = createManagedHanziWriter({
+          targetEl: hwEl,
+          char: strokeChar,
+          size: 244,
           padding: 18,
           showOutline: true,
-          showCharacter: false,
           strokeColor: '#0F172A',
           radicalColor: '#BE123C',
           outlineColor: '#CBD5E1',
           highlightColor: '#BE123C',
           drawingColor: '#2563EB',
-          drawingWidth: 14,
-          leniency: 0.45,
-          averageDistanceThreshold: 190,
-          acceptBackwardsStrokes: false,
-          markStrokeCorrectAfterMisses: false,
-          showHintAfterMisses: 2,
-          charDataLoader: (char, onComplete, onError) => {
-            void fetch(`${base}strokes/${encodeURIComponent(char)}.json`)
-              .then((res) => {
-                if (!res.ok) throw new Error('no local stroke');
-                return res.json();
-              })
-              .then((data) => onComplete(data))
-              .catch((e) => onError(e));
-          },
-          onLoadCharDataError: () => {
-            writerInst = null;
-            renderStaticFallback();
-          },
-        });
-        writerInst.quiz({
-          leniency: 0.45,
-          averageDistanceThreshold: 190,
-          acceptBackwardsStrokes: false,
-          markStrokeCorrectAfterMisses: false,
           onMistake: (st) => {
             audioService.playSfx('err');
             const stEl = body.querySelector<HTMLElement>('[data-kj-status]');
@@ -851,6 +826,10 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
             audioService.playSfx('ok');
             const stEl = body.querySelector<HTMLElement>('[data-kj-status]');
             if (stEl) stEl.textContent = writeMsg;
+          },
+          onLoadError: () => {
+            writerInst = null;
+            renderStaticFallback();
           },
         });
       } catch {
@@ -895,12 +874,24 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
     body.querySelectorAll<HTMLElement>('[data-kj-speak]').forEach((b) => {
       b.addEventListener('click', () => speakLangText('ja', b.dataset.kjSpeak ?? '', 0.92));
     });
-    body.querySelector('[data-kj-anim]')?.addEventListener('click', () => writerInst?.animateCharacter());
+    body.querySelector('[data-kj-anim]')?.addEventListener('click', () => {
+      writerInst?.animateAndResume(
+        () => {
+          const stEl = body.querySelector<HTMLElement>('[data-kj-status]');
+          if (stEl) stEl.textContent = `Đang chiếu thứ tự nét chữ "${selectedKanji.char}"…`;
+        },
+        () => {
+          const stEl = body.querySelector<HTMLElement>('[data-kj-status]');
+          if (stEl) stEl.textContent = `Đến lượt bạn tô theo nét mờ chữ "${selectedKanji.char}"!`;
+        },
+      );
+    });
     body.querySelector('[data-kj-reset]')?.addEventListener('click', () => renderKanji());
   };
 
   renderKanji();
   return () => {
+    writerInst?.dispose();
     writerInst = null;
     stopLangSpeech();
   };

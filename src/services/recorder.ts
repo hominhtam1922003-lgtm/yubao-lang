@@ -78,9 +78,15 @@ export function classifyGetUserMediaError(err: unknown): RecorderErrorKind {
 export function isSilentPcmBuffer(samples: Float32Array, thresholdRms = 0.002): boolean {
   if (!samples || samples.length === 0) return true;
   let sumSq = 0;
+  let peak = 0;
   for (let i = 0; i < samples.length; i++) {
-    sumSq += samples[i] * samples[i];
+    const v = samples[i];
+    const a = v < 0 ? -v : v;
+    if (a > peak) peak = a;
+    sumSq += v * v;
   }
+  // Nếu có đỉnh giọng nói rõ (≥ 0.008) thì không loại oan chỉ vì có khoảng lặng dài ở đầu/cuối bản thu
+  if (peak >= 0.008) return false;
   const rms = Math.sqrt(sumSq / samples.length);
   return rms < thresholdRms;
 }
@@ -93,7 +99,7 @@ export interface ShadowRecorder {
   stop: () => Promise<string | null>;
 }
 
-const MIME_CANDIDATES = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'];
+const MIME_CANDIDATES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
 const MAX_RECORD_SECONDS = 30;
 
 let sharedAudioCtx: AudioContext | null = null;
@@ -365,8 +371,17 @@ export function createShadowRecorder(): ShadowRecorder {
         }
       }
 
-      // Ưu tiên thu PCM WAV trực tiếp qua Web Audio API (khắc phục dứt điểm lỗi phát lại trên iPad/iPhone)
-      if (ctx && typeof ctx.createScriptProcessor === 'function') {
+      // Đảm bảo AudioContext đã thực sự `running` SAU khi hộp thoại xin quyền micro đóng lại
+      if (ctx && ctx.state === 'suspended') {
+        try {
+          await ctx.resume();
+        } catch {
+          // ignore
+        }
+      }
+
+      // Ưu tiên thu PCM WAV trực tiếp qua Web Audio API chỉ khi AudioContext đang chạy (tránh bị 0 mẫu khi suspended)
+      if (ctx && ctx.state === 'running' && typeof ctx.createScriptProcessor === 'function') {
         try {
           pcmChunks = [];
           pcmTotalSamples = 0;

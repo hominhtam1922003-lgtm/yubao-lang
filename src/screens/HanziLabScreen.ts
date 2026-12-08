@@ -1,5 +1,4 @@
 import confetti from 'canvas-confetti';
-import HanziWriter from 'hanzi-writer';
 import { renderAppShell } from '../components/AppShell';
 import { audioService } from '../services/audioPlayer';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
@@ -20,6 +19,7 @@ import {
 import { ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
 import type { WordItem } from '../types/curriculum';
 import { formatHanziForDisplay } from '../utils/hanziScript';
+import { createManagedHanziWriter, type ManagedHanziWriter } from '../utils/hanziWriterHelper';
 import { escapeHtml } from '../utils/html';
 import { colorizeTonePinyin, pinyinForHanzi } from '../utils/pinyinLookup';
 import { shuffleWithSeed } from '../utils/shuffle';
@@ -92,7 +92,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
   let selectedChar = uniqueCharsByStage.get(1)?.[0] ?? '你';
   let writeLevel: 1 | 2 | 3 = 1;
   let writeStatus = 'Tô theo nét mờ để học thứ tự nét chuẩn';
-  let writerInstance: HanziWriter | null = null;
+  let writerInstance: ManagedHanziWriter | null = null;
 
   // Game Ghép mảnh Hình thanh (8 câu)
   let asmQuiz: RadicalBuildChallenge[] = [];
@@ -163,69 +163,56 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
   };
 
   const mountHanziWriter = () => {
+    writerInstance?.dispose();
     writerInstance = null;
     const el = body.querySelector<HTMLElement>('[data-hl-hw]');
     if (!el) return;
-    el.innerHTML = '';
+    const setStatusUi = (msg: string, isErr = false) => {
+      writeStatus = msg;
+      const stEl = body.querySelector<HTMLElement>('[data-hl-write-status]');
+      if (stEl) {
+        stEl.style.background = isErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)';
+        stEl.style.borderLeftColor = isErr ? 'var(--ac-err)' : 'var(--ac-brand)';
+        stEl.style.color = isErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-deep)';
+        stEl.textContent = msg;
+      }
+    };
+    const renderLoadFallback = () => {
+      el.innerHTML = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"><span class="hanzi" style="font-size:112px;line-height:1;color:var(--ac-ink);">${escapeHtml(selectedChar)}</span></div>`;
+      setStatusUi('Chữ này chưa có dữ liệu nét viết động — hãy quan sát mặt chữ rồi chọn chữ khác.', true);
+    };
     try {
-      const base = import.meta.env.BASE_URL;
-      writerInstance = HanziWriter.create(el, selectedChar, {
-        width: 248,
-        height: 248,
+      writerInstance = createManagedHanziWriter({
+        targetEl: el,
+        char: selectedChar,
+        size: 244,
         padding: 14,
         showOutline: writeLevel === 1 || writeLevel === 2,
-        showCharacter: false,
         strokeColor: '#352832',
         radicalColor: '#D97E06',
         outlineColor: writeLevel === 1 ? '#D6C7B2' : '#EFE7DB',
         highlightColor: '#16A34A',
         drawingColor: '#2563EB',
-        drawingWidth: 14,
-        leniency: 0.45,
-        averageDistanceThreshold: 190,
-        acceptBackwardsStrokes: false,
-        markStrokeCorrectAfterMisses: false,
-        showHintAfterMisses: 2,
-        charDataLoader: async (char) => {
-          const res = await fetch(`${base}strokes/${encodeURIComponent(char)}.json`);
-          if (!res.ok) throw new Error(`Thiếu dữ liệu nét viết cho chữ ${char}`);
-          return res.json();
-        },
-      });
-      writerInstance.quiz({
-        leniency: 0.45,
-        averageDistanceThreshold: 190,
-        acceptBackwardsStrokes: false,
-        markStrokeCorrectAfterMisses: false,
         onMistake: (st) => {
           audioService.playSfx('err');
-          const stEl = body.querySelector<HTMLElement>('[data-hl-write-status]');
-          if (stEl) {
-            stEl.style.background = 'var(--ac-err-soft)';
-            stEl.style.borderLeftColor = 'var(--ac-err)';
-            stEl.style.color = 'var(--ac-err-deep)';
-            stEl.textContent = `✕ Sai nét hoặc sai chiều (lỗi ${st.mistakesOnStroke}) — vẽ lại đúng nét gợi ý!`;
-          }
+          setStatusUi(`✕ Sai nét hoặc sai chiều (lỗi ${st.mistakesOnStroke}) — vẽ lại đúng nét gợi ý!`, true);
         },
         onCorrectStroke: (st) => {
-          const stEl = body.querySelector<HTMLElement>('[data-hl-write-status]');
-          if (stEl) {
-            stEl.style.background = 'var(--ac-brand-soft)';
-            stEl.style.borderLeftColor = 'var(--ac-brand)';
-            stEl.style.color = 'var(--ac-brand-deep)';
-            stEl.textContent = `✓ Chuẩn nét! Còn ${st.strokesRemaining} nét nữa.`;
-          }
+          setStatusUi(`✓ Chuẩn nét! Còn ${st.strokesRemaining} nét nữa.`);
         },
         onComplete: async () => {
           markHanziMastered(selectedChar);
           audioService.playSfx('ok');
-          writeStatus = `🎉 Hoàn thành viết chữ "${selectedChar}" (Mức ${writeLevel})! Đã lưu vào kho thành thạo.`;
+          setStatusUi(`🎉 Hoàn thành viết chữ "${selectedChar}" (Mức ${writeLevel})! Đã lưu vào kho thành thạo — bấm "Viết lại" để luyện thêm.`);
           await recordStudyActivity({ xpEarned: 8, writingCorrectAdd: 1 }).catch(() => {});
-          render();
+        },
+        onLoadError: () => {
+          writerInstance = null;
+          renderLoadFallback();
         },
       });
     } catch {
-      writeStatus = 'Không tải được dữ liệu nét viết cho chữ này.';
+      renderLoadFallback();
     }
   };
 
@@ -677,7 +664,18 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
     // Write tab bindings
     if (activeTab === 'write') {
       mountHanziWriter();
-      body.querySelector('[data-hl-hw-anim]')?.addEventListener('click', () => writerInstance?.animateCharacter());
+      body.querySelector('[data-hl-hw-anim]')?.addEventListener('click', () => {
+        writerInstance?.animateAndResume(
+          () => {
+            const stEl = body.querySelector<HTMLElement>('[data-hl-write-status]');
+            if (stEl) stEl.textContent = `Đang chiếu thứ tự nét chữ "${selectedChar}"…`;
+          },
+          () => {
+            const stEl = body.querySelector<HTMLElement>('[data-hl-write-status]');
+            if (stEl) stEl.textContent = `Đến lượt bạn viết chữ "${selectedChar}"!`;
+          },
+        );
+      });
       body.querySelector('[data-hl-hw-reset]')?.addEventListener('click', () => {
         writeStatus = `Viết lại chữ "${selectedChar}" nhé!`;
         mountHanziWriter();
@@ -696,9 +694,17 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
           render();
         });
       });
-      body.querySelector<HTMLInputElement>('[data-hl-search]')?.addEventListener('input', (e) => {
-        writeSearch = (e.target as HTMLInputElement).value;
+      const hlSearchInput = body.querySelector<HTMLInputElement>('[data-hl-search]');
+      hlSearchInput?.addEventListener('input', (e) => {
+        const inputEl = e.target as HTMLInputElement;
+        writeSearch = inputEl.value;
+        const pos = inputEl.selectionStart ?? writeSearch.length;
         render();
+        const refocused = body.querySelector<HTMLInputElement>('[data-hl-search]');
+        if (refocused) {
+          refocused.focus();
+          refocused.setSelectionRange(pos, pos);
+        }
       });
       body.querySelectorAll<HTMLElement>('[data-hl-select-write]').forEach((b) => {
         b.addEventListener('click', () => {
@@ -708,6 +714,9 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
           render();
         });
       });
+    } else {
+      writerInstance?.dispose();
+      writerInstance = null;
     }
 
     // Lookalikes bindings
@@ -742,6 +751,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
 
   render();
   return () => {
+    writerInstance?.dispose();
     writerInstance = null;
     audioService.stop();
   };

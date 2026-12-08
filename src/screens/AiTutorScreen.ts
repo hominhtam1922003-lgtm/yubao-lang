@@ -37,6 +37,7 @@ export async function renderAiTutorScreen(root: HTMLElement, forcedLang?: Active
   let micNoticeIsErr = false;
   let testingMic = false;
   let micAbort: AbortController | null = null;
+  let micStop: AbortController | null = null;
   const hasAsr = Boolean(getSpeechRecognitionCtor());
 
   const render = () => {
@@ -70,27 +71,50 @@ export async function renderAiTutorScreen(root: HTMLElement, forcedLang?: Active
           <a href="${radioHref}" class="btn btn-soft">Luyện Radio & Nhập vai</a>
           ${
             hasAsr
-              ? `<button type="button" class="btn btn-listen" data-ai-mic ${testingMic ? 'disabled' : ''}>${testingMic ? 'Đang kiểm tra Micro…' : 'Kiểm tra Micro sẵn sàng'}</button>`
+              ? testingMic
+                ? `<button type="button" class="btn btn-write" data-ai-mic-stop>Đang nghe… (Bấm để dừng)</button>`
+                : `<button type="button" class="btn btn-listen" data-ai-mic>Kiểm tra Micro sẵn sàng</button>`
               : ''
           }
         </div>
-        ${micNotice ? `<div style="margin-top:12px;font-size:13px;font-weight:700;color:${micNoticeIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};">${escapeHtml(micNotice)}</div>` : ''}
+        ${micNotice ? `<div data-ai-mic-notice style="margin-top:12px;font-size:13px;font-weight:700;color:${micNoticeIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};">${escapeHtml(micNotice)}</div>` : ''}
       </section>
     `;
+
+    body.querySelector('[data-ai-mic-stop]')?.addEventListener('click', () => {
+      micStop?.abort();
+      micStop = null;
+    });
 
     body.querySelector('[data-ai-mic]')?.addEventListener('click', async () => {
       if (testingMic) return;
       stopLangSpeech();
       micAbort?.abort();
-      micAbort = new AbortController();
+      const abortCtrl = new AbortController();
+      const stopCtrl = new AbortController();
+      micAbort = abortCtrl;
+      micStop = stopCtrl;
       testingMic = true;
-      micNotice = '';
+      micNotice = 'Đang nghe… hãy nói một câu ngắn rồi bấm dừng.';
       micNoticeIsErr = false;
+      const bcp = lang === 'en' ? getEnglishAccent() : lang === 'ja' ? 'ja-JP' : 'zh-CN';
+      const recPromise = recognizeOnce({
+        lang: bcp,
+        timeoutMs: 10000,
+        signal: abortCtrl.signal,
+        stopSignal: stopCtrl.signal,
+        onInterim: (live) => {
+          if (!testingMic) return;
+          micNotice = `Đang nghe: “${live}”…`;
+          const el = body.querySelector<HTMLElement>('[data-ai-mic-notice]');
+          if (el) el.textContent = micNotice;
+        },
+      });
       render();
       try {
-        const bcp = lang === 'en' ? getEnglishAccent() : lang === 'ja' ? 'ja-JP' : 'zh-CN';
-        const res = await recognizeOnce({ lang: bcp, timeoutMs: 8000, signal: micAbort.signal });
-        micAbort = null;
+        const res = await recPromise;
+        if (micAbort === abortCtrl) micAbort = null;
+        if (micStop === stopCtrl) micStop = null;
         testingMic = false;
         micNoticeIsErr = !res.transcript.trim();
         micNotice = res.transcript.trim()
@@ -98,7 +122,8 @@ export async function renderAiTutorScreen(root: HTMLElement, forcedLang?: Active
           : 'Chưa nghe rõ tiếng — hãy nói gần micro hơn nhé.';
         render();
       } catch (err) {
-        micAbort = null;
+        if (micAbort === abortCtrl) micAbort = null;
+        if (micStop === stopCtrl) micStop = null;
         testingMic = false;
         const kind = err instanceof RecognizeError ? err.kind : 'unknown';
         if (kind === 'aborted') return;
@@ -114,6 +139,7 @@ export async function renderAiTutorScreen(root: HTMLElement, forcedLang?: Active
 
   render();
   return () => {
+    micStop = null;
     micAbort?.abort();
     stopLangSpeech();
   };

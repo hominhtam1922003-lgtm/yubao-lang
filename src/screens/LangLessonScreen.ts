@@ -48,7 +48,7 @@ import {
   type ShadowRecorder,
 } from '../services/recorder';
 import {
-  evaluatePronunciation,
+  pickBestPronunciationReport,
   renderPronunciationReportHtml,
   type PronunciationReport,
 } from '../services/pronunciationCoach';
@@ -285,12 +285,14 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   let isListeningAsr = false;
   let asrFailedOnce = false;
   let activeAsrAbort: AbortController | null = null;
+  let activeAsrStop: AbortController | null = null;
   let questionToken = 0;
   let recordedUrl: string | null = null;
   let speakStatus = '';
   let speakStatusIsErr = false;
 
   const stopAllMicCapture = () => {
+    activeAsrStop = null;
     if (activeAsrAbort) {
       try {
         activeAsrAbort.abort();
@@ -913,19 +915,19 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           ${
             hasAsr
               ? isListeningAsr
-                ? `<button type="button" class="btn btn-write" data-ls-asr-stop>Đang nghe… (Bấm để dừng)</button>`
+                ? `<button type="button" class="btn btn-write" data-ls-asr-stop>Đang nghe… (Bấm để dừng & chấm)</button>`
                 : `<button type="button" class="btn btn-comm" data-ls-asr ${feedback || isRecording ? 'disabled' : ''}>${pronReport ? 'Nói lại để chấm điểm' : 'Nói để chấm điểm'}</button>`
               : ''
           }
           ${recorder.supported ? `<button type="button" class="btn ${isRecording ? 'btn-write' : 'btn-soft'}" data-ls-rec ${isListeningAsr || feedback ? 'disabled' : ''}>${isRecording ? 'Dừng thu WAV' : recordedUrl ? 'Thu lại WAV' : 'Thu âm tự nghe'}</button>` : ''}
           ${recordedUrl ? `<button type="button" class="btn btn-soft" data-ls-playrec>Nghe lại giọng mình</button>` : ''}
         </div>
-        ${speakStatus ? `<div style="padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:700;background:${speakStatusIsErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};color:${speakStatusIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};margin-bottom:10px;">${escapeHtml(speakStatus)}</div>` : ''}
+        ${speakStatus ? `<div data-ls-speak-status style="padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:700;background:${speakStatusIsErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};color:${speakStatusIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};margin-bottom:10px;">${escapeHtml(speakStatus)}</div>` : ''}
         ${pronReport ? renderPronunciationReportHtml(pronReport, lang) : ''}
         ${
           !feedback
             ? `<div style="display:flex;gap:10px;padding-top:12px;border-top:1.5px solid var(--ac-border);flex-wrap:wrap;">
-                ${(!hasAsr || asrFailedOnce) && recordedUrl ? `<button type="button" class="btn btn-comm" data-ls-spdone>Xác nhận đã thu âm luyện nói</button>` : ''}
+                ${recordedUrl ? `<button type="button" class="btn btn-comm" data-ls-spdone>Xác nhận đã thu âm luyện nói</button>` : ''}
                 <button type="button" class="btn btn-soft" data-ls-spskip>Hiện không nói được (tắt bài nói 1 giờ)</button>
               </div>`
             : ''
@@ -1151,6 +1153,15 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     });
 
     shell.body.querySelector('[data-ls-asr-stop]')?.addEventListener('click', () => {
+      if (activeAsrStop) {
+        speakStatusIsErr = false;
+        speakStatus = 'Đang chấm điểm phần bạn vừa đọc…';
+        const stEl = shell.body.querySelector<HTMLElement>('[data-ls-speak-status]');
+        if (stEl) stEl.textContent = speakStatus;
+        activeAsrStop.abort();
+        activeAsrStop = null;
+        return;
+      }
       stopAllMicCapture();
       speakStatusIsErr = false;
       speakStatus = 'Đã dừng lắng nghe — bấm "Nói để chấm điểm" khi bạn sẵn sàng đọc lại.';
@@ -1160,45 +1171,54 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     shell.body.querySelector('[data-ls-asr]')?.addEventListener('click', async () => {
       if (isListeningAsr || feedback) return;
       stopAllMicCapture();
+      audioService.stop();
       stopLangSpeech();
       stopRecordedPlayback();
       const myToken = questionToken;
+      const controller = new AbortController();
+      const stopController = new AbortController();
+      activeAsrAbort = controller;
+      activeAsrStop = stopController;
       isListeningAsr = true;
       speakStatusIsErr = false;
-      speakStatus = 'Đang mở micro… hãy đọc rõ ràng nhé.';
+      speakStatus = 'Đang nghe… hãy đọc rõ rồi dừng hoặc bấm "Dừng & chấm".';
+      const recognitionPromise = recognizeOnce({
+        target: q.targetText,
+        lang: lang === 'en' ? getEnglishAccent() : 'ja-JP',
+        timeoutMs: 14000,
+        signal: controller.signal,
+        stopSignal: stopController.signal,
+        onInterim: (liveText) => {
+          if (myToken !== questionToken || !isListeningAsr) return;
+          speakStatus = `Đang nghe: “${liveText}” — đọc xong bấm "Dừng & chấm".`;
+          const stEl = shell.body.querySelector<HTMLElement>('[data-ls-speak-status]');
+          if (stEl) stEl.textContent = speakStatus;
+        },
+      });
       render();
-      await new Promise((r) => window.setTimeout(r, 180));
-      if (myToken !== questionToken || feedback || !isListeningAsr) return;
-      const controller = new AbortController();
-      activeAsrAbort = controller;
       try {
-        const res = await recognizeOnce({
-          target: q.targetText,
-          lang: lang === 'en' ? getEnglishAccent() : 'ja-JP',
-          timeoutMs: 11000,
-          signal: controller.signal,
-        });
+        const res = await recognitionPromise;
         if (activeAsrAbort === controller) activeAsrAbort = null;
+        if (activeAsrStop === stopController) activeAsrStop = null;
         if (myToken !== questionToken || queue[qIdx]?.id !== q.id || feedback) return;
         isListeningAsr = false;
-        const primaryReport = evaluatePronunciation(lang, q.targetText ?? '', res.transcript);
-        const readingReport =
-          lang === 'ja' && q.reading && q.reading !== q.targetText
-            ? evaluatePronunciation('ja', q.reading, res.transcript)
-            : null;
-        pronReport = readingReport && readingReport.scorePct > primaryReport.scorePct ? readingReport : primaryReport;
-        const g = gradeLangTargetAnswer(lang, res.transcript, q.targetText ?? '', q.reading, q.phonetic);
-        if (g.ok || pronReport.scorePct >= 75) {
+        const alts = res.alternatives.length > 0 ? res.alternatives : [res.transcript];
+        const best = pickBestPronunciationReport(lang, q.targetText ?? '', alts, q.reading);
+        pronReport = best.report;
+        const matchedTranscript = best.transcript || res.transcript;
+        const g = gradeLangTargetAnswer(lang, matchedTranscript, q.targetText ?? '', q.reading, q.phonetic);
+        if (g.ok || pronReport.scorePct >= 70) {
           speakStatusIsErr = false;
-          speakStatus = `Máy nhận diện: “${res.transcript}” (Khớp ${pronReport.scorePct}%) — bấm "Tiếp tục" bên dưới.`;
-          finishQ(true, q, `Phát âm tốt (${pronReport.scorePct}%)! Máy nhận diện: "${res.transcript}".`);
+          speakStatus = `Máy nhận diện: “${matchedTranscript}” (Khớp ${pronReport.scorePct}%) — bấm "Tiếp tục" bên dưới.`;
+          finishQ(true, q, `Phát âm tốt (${pronReport.scorePct}%)! Máy nhận diện: "${matchedTranscript}".`);
         } else {
           speakStatusIsErr = true;
-          speakStatus = `Chưa đạt (${pronReport.scorePct}% / cần ≥75%) — máy nghe được “${res.transcript}”. Hãy nghe mẫu và bấm "Nói lại để chấm điểm".`;
+          speakStatus = `Chưa đạt (${pronReport.scorePct}% / cần ≥70%) — máy nghe được “${matchedTranscript}”. Hãy nghe mẫu và bấm "Nói lại để chấm điểm".`;
           render();
         }
       } catch (err) {
         if (activeAsrAbort === controller) activeAsrAbort = null;
+        if (activeAsrStop === stopController) activeAsrStop = null;
         if (myToken !== questionToken || queue[qIdx]?.id !== q.id) return;
         isListeningAsr = false;
         const kind = err instanceof RecognizeError ? err.kind : 'unknown';

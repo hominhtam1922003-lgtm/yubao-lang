@@ -1,11 +1,14 @@
 /**
  * Chấm điểm phát âm cho Luyện nói (shadowing có chấm):
- * - Nhận dạng giọng nói bằng Web Speech API (SpeechRecognition / webkitSpeechRecognition, zh-CN).
- * - So khớp TỪNG KÝ TỰ chữ Hán giữa câu máy nghe được và câu mẫu bằng căn chỉnh LCS:
- *   chữ khớp = đúng, chữ bị thay = sai, chữ thiếu trong câu nghe = thiếu, chữ dư = thừa.
- * - Mọi trình duyệt không có recognition (đặc biệt Safari iPhone) phải rơi về
- *   chế độ nghe-lại-so-sánh: kiểm tra bằng feature-detect, không đoán user-agent.
+ * - Nhận dạng giọng nói bằng Web Speech API (SpeechRecognition / webkitSpeechRecognition).
+ * - Hỗ trợ `interimResults` (hiển thị chữ nghe được trực tiếp), dừng nhẹ có chấm điểm (`stopSignal`),
+ *   và lấy tối đa 5 phương án thay thế (`maxAlternatives = 5`).
+ * - Với Tiếng Trung: chuẩn hóa số Ả Rập -> chữ Hán, Phồn thể -> Giản thể, và đối chiếu đồng âm chuẩn thanh điệu
+ *   qua `pinyin-pro` (tránh phạt oan các chữ phát âm giống hệt nhau như 他/她/它, 在/再, 做/坐, 3/三)
+ *   trong khi vẫn bắt lỗi lệch thanh điệu (`toneOnly: true`).
  */
+import { pinyin } from 'pinyin-pro';
+import { toSimplifiedHanzi } from '../utils/hanziScript';
 
 export type ScoredCharStatus = 'correct' | 'wrong' | 'missing';
 
@@ -15,10 +18,12 @@ export interface ScoredChar {
   status: ScoredCharStatus;
   /** Ký tự máy nghe được ở vị trí tương ứng (khi bị thay thế). */
   heard?: string;
+  /** Đúng thanh mẫu & vận mẫu nhưng lệch thanh điệu (vd: mǎi vs mài). */
+  toneOnly?: boolean;
 }
 
 export interface PronunciationScore {
-  /** Điểm 0–100: tỉ lệ ký tự đúng trên tổng ký tự câu mẫu. */
+  /** Điểm 0–100: tỉ lệ điểm đúng trên max(độ dài mẫu, độ dài nghe). */
   scorePct: number;
   correctCount: number;
   targetChars: string[];
@@ -30,30 +35,180 @@ export interface PronunciationScore {
 }
 
 const HANZI_RE = /[一-鿿㐀-䶿]/;
+const ZH_DIGITS = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+const PINYIN_VARIANTS_CACHE = new Map<string, string[]>();
+
+/** Đổi số nguyên 0..9999 sang chữ số tiếng Trung chuẩn đọc nói. */
+function intToChineseNumeral(num: number): string {
+  if (num < 0 || !Number.isFinite(num)) return '';
+  if (num < 10) return ZH_DIGITS[num];
+  if (num < 20) return num === 10 ? '十' : `十${ZH_DIGITS[num % 10]}`;
+  if (num < 100) {
+    const tens = Math.floor(num / 10);
+    const ones = num % 10;
+    return `${ZH_DIGITS[tens]}十${ones > 0 ? ZH_DIGITS[ones] : ''}`;
+  }
+  if (num < 1000) {
+    const h = Math.floor(num / 100);
+    const rem = num % 100;
+    if (rem === 0) return `${ZH_DIGITS[h]}百`;
+    if (rem < 10) return `${ZH_DIGITS[h]}百零${ZH_DIGITS[rem]}`;
+    const tens = Math.floor(rem / 10);
+    const ones = rem % 10;
+    return `${ZH_DIGITS[h]}百${ZH_DIGITS[tens]}十${ones > 0 ? ZH_DIGITS[ones] : ''}`;
+  }
+  if (num < 10000) {
+    const th = Math.floor(num / 1000);
+    const rem = num % 1000;
+    if (rem === 0) return `${ZH_DIGITS[th]}千`;
+    if (rem < 100) return `${ZH_DIGITS[th]}千零${intToChineseNumeral(rem)}`;
+    return `${ZH_DIGITS[th]}千${intToChineseNumeral(rem)}`;
+  }
+  return Array.from(String(num))
+    .map((d) => ZH_DIGITS[Number(d)] ?? '')
+    .join('');
+}
+
+/**
+ * Chuẩn hóa số Ả Rập mà Web Speech API `zh-CN` thường xuất ra (vd: "3点", "12", "2025年")
+ * về chữ Hán tương ứng để chấm khớp công bằng.
+ */
+export function convertArabicDigitsToChinese(text: string): string {
+  if (!text) return '';
+  // Năm 4 chữ số trước 年 (vd: 2025年 -> 二零二五年)
+  let out = text.replace(/\b([12]\d{3})(?=年)/g, (_, yr: string) =>
+    Array.from(yr)
+      .map((d) => ZH_DIGITS[Number(d)] ?? d)
+      .join(''),
+  );
+  // Giờ dạng 3:30 / 8:00
+  out = out.replace(/\b(\d{1,2}):(\d{2})\b/g, (_, hStr: string, mStr: string) => {
+    const h = Number(hStr);
+    const m = Number(mStr);
+    if (m === 0) return `${intToChineseNumeral(h)}点`;
+    if (m === 30) return `${intToChineseNumeral(h)}点半`;
+    return `${intToChineseNumeral(h)}点${intToChineseNumeral(m)}分`;
+  });
+  // Số nguyên thông thường
+  out = out.replace(/\d+/g, (digits) => {
+    if (digits.length > 4 || (digits.length > 1 && digits.startsWith('0'))) {
+      return Array.from(digits)
+        .map((d) => ZH_DIGITS[Number(d)] ?? '')
+        .join('');
+    }
+    return intToChineseNumeral(Number(digits));
+  });
+  return out;
+}
 
 /** Chỉ giữ các ký tự chữ Hán (bỏ dấu câu, khoảng trắng, latin, số). */
 export function extractHanzi(text: string): string[] {
   return [...(text ?? '')].filter((ch) => HANZI_RE.test(ch));
 }
 
+function getRawPinyinVariants(ch: string): string[] {
+  const cached = PINYIN_VARIANTS_CACHE.get(ch);
+  if (cached) return cached;
+  try {
+    const raw = pinyin(ch, { toneType: 'num', multiple: true, type: 'array', nonZh: 'removed' });
+    const set = new Set<string>();
+    for (const item of raw) {
+      const cleaned = item.trim().toLowerCase().replace(/ü/g, 'v');
+      if (cleaned) set.add(cleaned);
+    }
+    // Biến điệu phổ biến của 不 (bù/bú) và 一 (yī/yí/yì)
+    if (ch === '不') {
+      set.add('bu4');
+      set.add('bu2');
+    } else if (ch === '一') {
+      set.add('yi1');
+      set.add('yi2');
+      set.add('yi4');
+    }
+    const list = Array.from(set);
+    PINYIN_VARIANTS_CACHE.set(ch, list);
+    return list;
+  } catch {
+    return [];
+  }
+}
+
+function getContextPinyinVariants(chars: string[], idx: number): string[] {
+  const ch = chars[idx];
+  const base = getRawPinyinVariants(ch);
+  // Biến điệu 2 thanh 3 liên tiếp: âm đầu đọc thành thanh 2 (vd: 你好 -> ní hǎo)
+  if (idx + 1 < chars.length) {
+    const nextVars = getRawPinyinVariants(chars[idx + 1]);
+    const nextHasTone3 = nextVars.some((v) => v.endsWith('3'));
+    if (nextHasTone3 && base.some((v) => v.endsWith('3'))) {
+      const out = new Set(base);
+      for (const v of base) {
+        if (v.endsWith('3')) out.add(`${v.slice(0, -1)}2`);
+      }
+      return Array.from(out);
+    }
+  }
+  return base;
+}
+
+function stripToneNum(py: string): string {
+  return py.replace(/[0-5]$/g, '');
+}
+
+function isPhoneticExactMatch(
+  chA: string,
+  varsA: string[],
+  chB: string,
+  varsB: string[],
+  allowTwoLiang: boolean,
+): boolean {
+  if (chA === chB) return true;
+  if (allowTwoLiang && ((chA === '两' && chB === '二') || (chA === '二' && chB === '两'))) {
+    return true;
+  }
+  if (varsA.length === 0 || varsB.length === 0) return false;
+  for (const va of varsA) {
+    if (varsB.includes(va)) return true;
+  }
+  return false;
+}
+
+function isSameSyllableDifferentTone(varsA: string[], varsB: string[]): boolean {
+  if (varsA.length === 0 || varsB.length === 0) return false;
+  const basesA = new Set(varsA.map(stripToneNum));
+  for (const vb of varsB) {
+    if (basesA.has(stripToneNum(vb))) return true;
+  }
+  return false;
+}
+
 /**
  * Căn chỉnh câu nghe được với câu mẫu bằng LCS rồi phân loại từng ký tự mẫu:
- * - nằm trong dãy khớp LCS → correct
- * - nằm giữa hai mốc khớp, ghép cặp với ký tự nghe còn dư → wrong (ghi ký tự nghe)
+ * - khớp đúng chữ hoặc đồng âm chuẩn thanh điệu (vd: 他↔她, 做↔坐, 3↔三) → correct
+ * - khác âm ở giữa hai mốc khớp → wrong (đánh dấu `toneOnly: true` & cộng 0.5 điểm nếu đúng âm chỉ lệch thanh)
  * - không còn ký tự nghe để ghép → missing
  * Ký tự nghe không ghép được với ký tự mẫu nào → extra.
  */
 export function scorePronunciation(target: string, heard: string): PronunciationScore {
-  const a = extractHanzi(target);
-  const b = extractHanzi(heard);
+  const hadDigitTwo = /\b2\b|2(?=[个点块岁本张只杯件位天年])/.test(heard ?? '');
+  const normTarget = toSimplifiedHanzi(convertArabicDigitsToChinese(target ?? ''));
+  const normHeard = toSimplifiedHanzi(convertArabicDigitsToChinese(heard ?? ''));
+
+  const a = extractHanzi(normTarget);
+  const b = extractHanzi(normHeard);
   const n = a.length;
   const m = b.length;
 
-  // Bảng LCS.
+  const varsA = a.map((_, idx) => getContextPinyinVariants(a, idx));
+  const varsB = b.map((_, idx) => getContextPinyinVariants(b, idx));
+
+  // Bảng LCS (khớp chữ Giản thể HOẶC đồng âm chuẩn thanh điệu)
   const dp: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
   for (let i = n - 1; i >= 0; i--) {
     for (let j = m - 1; j >= 0; j--) {
-      dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+      dp[i][j] = isPhoneticExactMatch(a[i], varsA[i], b[j], varsB[j], hadDigitTwo)
+        ? dp[i + 1][j + 1] + 1
+        : Math.max(dp[i + 1][j], dp[i][j + 1]);
     }
   }
 
@@ -62,7 +217,7 @@ export function scorePronunciation(target: string, heard: string): Pronunciation
   let i = 0;
   let j = 0;
   while (i < n && j < m) {
-    if (a[i] === b[j]) {
+    if (isPhoneticExactMatch(a[i], varsA[i], b[j], varsB[j], hadDigitTwo)) {
       matchA.set(i, j);
       i++;
       j++;
@@ -76,6 +231,7 @@ export function scorePronunciation(target: string, heard: string): Pronunciation
   const chars: ScoredChar[] = [];
   const extra: string[] = [];
   let correctCount = 0;
+  let partialTonePoints = 0;
   let prevA = -1;
   let prevB = -1;
   const anchors: Array<[number, number]> = [...matchA.entries()].sort((x, y) => x[0] - y[0]);
@@ -84,17 +240,26 @@ export function scorePronunciation(target: string, heard: string): Pronunciation
   for (const [ai, bi] of anchors) {
     const segA = a.slice(prevA + 1, ai);
     const segB = b.slice(prevB + 1, bi);
+    const segStartA = prevA + 1;
+    const segStartB = prevB + 1;
     const pairs = Math.min(segA.length, segB.length);
     for (let k = 0; k < segA.length; k++) {
       if (k < pairs) {
-        chars.push({ char: segA[k], status: 'wrong', heard: segB[k] });
+        const toneOnly = isSameSyllableDifferentTone(varsA[segStartA + k], varsB[segStartB + k]);
+        if (toneOnly) partialTonePoints += 0.5;
+        chars.push({ char: segA[k], status: 'wrong', heard: segB[k], ...(toneOnly ? { toneOnly: true } : {}) });
       } else {
         chars.push({ char: segA[k], status: 'missing' });
       }
     }
     for (let k = pairs; k < segB.length; k++) extra.push(segB[k]);
     if (ai < n) {
-      chars.push({ char: a[ai], status: 'correct' });
+      const heardCh = b[bi];
+      chars.push({
+        char: a[ai],
+        status: 'correct',
+        ...(heardCh && heardCh !== a[ai] ? { heard: heardCh } : {}),
+      });
       correctCount += 1;
     }
     prevA = ai;
@@ -103,13 +268,34 @@ export function scorePronunciation(target: string, heard: string): Pronunciation
 
   // Tính điểm có phạt chữ đọc thừa để tránh đọc bừa một tràng dài vẫn đạt 100%
   const denom = Math.max(n, m);
-  const scorePct = denom === 0 ? 0 : Math.round((correctCount / denom) * 100);
+  const scorePct = denom === 0 ? 0 : Math.round(((correctCount + partialTonePoints) / denom) * 100);
   return { scorePct, correctCount, targetChars: a, heardChars: b, chars, extra };
 }
 
+/** Chọn phương án ASR có điểm phát âm tiếng Trung cao nhất từ danh sách alternatives. */
+export function pickBestChinesePronunciationScore(
+  target: string,
+  alternatives: string[],
+): { transcript: string; score: PronunciationScore } {
+  const candidates = alternatives.filter((s) => s.trim().length > 0);
+  if (candidates.length === 0) {
+    return { transcript: '', score: scorePronunciation(target, '') };
+  }
+  let bestTranscript = candidates[0];
+  let bestScore = scorePronunciation(target, candidates[0]);
+  for (let i = 1; i < candidates.length; i++) {
+    const sc = scorePronunciation(target, candidates[i]);
+    if (sc.scorePct > bestScore.scorePct || (sc.scorePct === bestScore.scorePct && sc.correctCount > bestScore.correctCount)) {
+      bestTranscript = candidates[i];
+      bestScore = sc;
+    }
+  }
+  return { transcript: bestTranscript, score: bestScore };
+}
+
 /** Tách pinyin có dấu thành từng âm tiết (theo khoảng trắng/dấu '). */
-export function splitPinyinSyllables(pinyin: string): string[] {
-  return (pinyin ?? '')
+export function splitPinyinSyllables(pinyinStr: string): string[] {
+  return (pinyinStr ?? '')
     .split(/[\s'’]+/)
     .map((s) => s.trim())
     .filter(Boolean);
@@ -213,10 +399,11 @@ export class RecognizeError extends Error {
 /** Lấy constructor SpeechRecognition nếu trình duyệt có (feature-detect thuần). */
 export function getSpeechRecognitionCtor(
   win: { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown } | undefined =
-    typeof window !== 'undefined' ? (window as never) : undefined
+    typeof window !== 'undefined' ? (window as never) : undefined,
 ): SpeechRecognitionCtor | null {
   if (!win) return null;
-  const ctor = (win as { SpeechRecognition?: unknown }).SpeechRecognition ??
+  const ctor =
+    (win as { SpeechRecognition?: unknown }).SpeechRecognition ??
     (win as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition;
   return typeof ctor === 'function' ? (ctor as SpeechRecognitionCtor) : null;
 }
@@ -240,10 +427,49 @@ export interface RecognizeOutcome {
   alternatives: string[];
 }
 
+function selectBestAlternative(alts: string[], target?: string, lang?: string): string {
+  const unique = Array.from(new Set(alts.map((s) => s.trim()).filter(Boolean)));
+  if (unique.length === 0) return '';
+  if (!target) return unique[0];
+
+  let best = unique[0];
+  let bestScore = -1;
+  const isZh = !lang || lang.toLowerCase().startsWith('zh');
+  const isEn = Boolean(lang?.toLowerCase().startsWith('en'));
+  const normGeneric = (s: string) =>
+    s
+      .toLowerCase()
+      .replace(/[\u30A1-\u30F6]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60))
+      .replace(/[。、！？「」『』・.,!?\u3000\s]/g, '');
+
+  for (const alt of unique) {
+    let s = 0;
+    if (isZh && extractHanzi(target).length > 0) {
+      s = scorePronunciation(target, alt).scorePct;
+    } else if (isEn) {
+      const tToks = target.toLowerCase().replace(/[^a-z0-9'\s]/g, ' ').split(/\s+/).filter(Boolean);
+      const aSet = new Set(alt.toLowerCase().replace(/[^a-z0-9'\s]/g, ' ').split(/\s+/).filter(Boolean));
+      s = tToks.length > 0 ? Math.round((tToks.filter((w) => aSet.has(w)).length / tToks.length) * 100) : 0;
+    } else {
+      const aStr = normGeneric(target);
+      const bStr = normGeneric(alt);
+      const bSet = new Set(Array.from(bStr));
+      const arrA = Array.from(aStr);
+      s = arrA.length ? Math.round((arrA.filter((c) => bSet.has(c)).length / arrA.length) * 100) : 0;
+    }
+    if (s > bestScore) {
+      bestScore = s;
+      best = alt;
+    }
+  }
+  return best;
+}
+
 /**
- * Nghe một lượt nói và trả câu nhận dạng. Có `target` thì chọn trong các
- * phương án thay thế của recognition phương án chấm được điểm cao nhất.
- * Ném RecognizeError với kind rõ ràng để giao diện rơi về chế độ so sánh tay.
+ * Nghe một lượt nói và trả câu nhận dạng:
+ * - `interimResults = true` + `onInterim` giúp người học thấy chữ đang được thu trực tiếp.
+ * - `stopSignal`: dừng nhẹ bằng `rec.stop()` rồi chấm luôn phần đã nói (KHÔNG hủy mất lời nói!).
+ * - `signal`: hủy cứng bằng `rec.abort()` khi rời màn hình / chuyển câu.
  */
 export function recognizeOnce(opts: {
   target?: string;
@@ -251,11 +477,13 @@ export function recognizeOnce(opts: {
   timeoutMs?: number;
   ctor?: SpeechRecognitionCtor | null;
   signal?: AbortSignal;
+  stopSignal?: AbortSignal;
+  onInterim?: (text: string) => void;
 }): Promise<RecognizeOutcome> {
   const ctor = opts.ctor !== undefined ? opts.ctor : getSpeechRecognitionCtor();
   if (!ctor) return Promise.reject(new RecognizeError('not-supported'));
   if (opts.signal?.aborted) return Promise.reject(new RecognizeError('aborted'));
-  const timeoutMs = opts.timeoutMs ?? 20000;
+  const timeoutMs = opts.timeoutMs ?? 15000;
 
   return new Promise<RecognizeOutcome>((resolve, reject) => {
     let settled = false;
@@ -267,100 +495,179 @@ export function recognizeOnce(opts: {
       return;
     }
     rec.lang = opts.lang ?? 'zh-CN';
-    rec.interimResults = false;
+    rec.interimResults = true;
     rec.continuous = false;
-    rec.maxAlternatives = 3;
+    rec.maxAlternatives = 5;
+
+    let latestAlts: string[] = [];
+    let stopFallbackTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const cleanupListeners = () => {
+      clearTimeout(timer);
+      if (stopFallbackTimer) {
+        clearTimeout(stopFallbackTimer);
+        stopFallbackTimer = null;
+      }
+      opts.signal?.removeEventListener('abort', onAbort);
+      opts.stopSignal?.removeEventListener('abort', onGracefulStop);
+    };
+
+    const finish = (fn: () => void) => {
+      if (settled) return;
+      settled = true;
+      cleanupListeners();
+      fn();
+    };
+
+    const resolveWithAlts = (alts: string[], shouldStopRec = false) => {
+      const unique = Array.from(new Set(alts.map((s) => s.trim()).filter(Boolean)));
+      if (unique.length === 0) {
+        finish(() => {
+          if (shouldStopRec) {
+            try {
+              rec.stop();
+            } catch {
+              /* bỏ qua */
+            }
+          }
+          reject(new RecognizeError('no-speech'));
+        });
+        return;
+      }
+      const best = selectBestAlternative(unique, opts.target, opts.lang);
+      finish(() => {
+        if (shouldStopRec) {
+          try {
+            rec.stop();
+          } catch {
+            /* bỏ qua */
+          }
+        }
+        resolve({ transcript: best, alternatives: unique });
+      });
+    };
 
     const onAbort = () => {
       if (settled) return;
-      settled = true;
-      clearTimeout(timer);
+      finish(() => {
+        try {
+          rec.abort();
+        } catch {
+          /* bỏ qua */
+        }
+        reject(new RecognizeError('aborted', 'aborted-by-caller'));
+      });
+    };
+
+    const onGracefulStop = () => {
+      if (settled) return;
       try {
-        rec.abort();
+        rec.stop();
       } catch {
-        /* bỏ qua */
+        // Nếu stop() lỗi, chấm ngay bằng interim đã thu
+        if (latestAlts.length > 0) {
+          resolveWithAlts(latestAlts);
+        } else {
+          finish(() => reject(new RecognizeError('no-speech', 'stopped-empty')));
+        }
+        return;
       }
-      reject(new RecognizeError('aborted', 'aborted-by-caller'));
+      // Chờ trình duyệt xả final result tối đa 650ms; nếu không về final thì chấm bằng interim đã thu
+      stopFallbackTimer = setTimeout(() => {
+        if (settled) return;
+        if (latestAlts.length > 0) {
+          resolveWithAlts(latestAlts);
+        } else {
+          finish(() => reject(new RecognizeError('no-speech', 'stopped-empty')));
+        }
+      }, 650);
     };
 
     const timer = setTimeout(() => {
       if (settled) return;
-      settled = true;
-      opts.signal?.removeEventListener('abort', onAbort);
       try {
         rec.abort();
       } catch {
         /* bỏ qua */
       }
-      reject(new RecognizeError('no-speech', 'timeout'));
+      if (latestAlts.length > 0) {
+        resolveWithAlts(latestAlts);
+      } else {
+        finish(() => reject(new RecognizeError('no-speech', 'timeout')));
+      }
     }, timeoutMs);
 
     if (opts.signal) {
       opts.signal.addEventListener('abort', onAbort, { once: true });
     }
-
-    const finish = (fn: () => void) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      opts.signal?.removeEventListener('abort', onAbort);
-      fn();
-    };
+    if (opts.stopSignal) {
+      opts.stopSignal.addEventListener('abort', onGracefulStop, { once: true });
+    }
 
     rec.onresult = (ev) => {
-      const alts: string[] = [];
+      const joiner = opts.lang?.toLowerCase().startsWith('en') ? ' ' : '';
+      const finalSegments: string[][] = [];
+      const allSegments: string[][] = [];
+      let hasFinal = false;
+
       for (let r = 0; r < ev.results.length; r++) {
         const res = ev.results[r];
+        const segAlts: string[] = [];
         for (let k = 0; k < res.length; k++) {
           const t = (res[k]?.transcript ?? '').trim();
-          if (t) alts.push(t);
+          if (t) segAlts.push(t);
         }
-      }
-      finish(() => {
-        if (alts.length === 0) {
-          reject(new RecognizeError('no-speech'));
-          return;
-        }
-        let best = alts[0];
-        if (opts.target) {
-          let bestScore = -1;
-          const isZh = !opts.lang || opts.lang.toLowerCase().startsWith('zh');
-          const normGeneric = (s: string) =>
-            s
-              .toLowerCase()
-              .replace(/[。、！？「」『』・.,!?\u3000\s]/g, '');
-          for (const alt of alts) {
-            let s = 0;
-            if (isZh && extractHanzi(opts.target).length > 0) {
-              s = scorePronunciation(opts.target, alt).scorePct;
-            } else {
-              const tToks = opts.target.toLowerCase().replace(/[^a-z0-9'\s]/g, ' ').split(/\s+/).filter(Boolean);
-              if (opts.lang?.toLowerCase().startsWith('en') && tToks.length > 0) {
-                const aSet = new Set(alt.toLowerCase().replace(/[^a-z0-9'\s]/g, ' ').split(/\s+/).filter(Boolean));
-                s = Math.round((tToks.filter((w) => aSet.has(w)).length / tToks.length) * 100);
-              } else {
-                const aStr = normGeneric(opts.target);
-                const bStr = normGeneric(alt);
-                const bSet = new Set(Array.from(bStr));
-                const arrA = Array.from(aStr);
-                s = arrA.length ? Math.round((arrA.filter((c) => bSet.has(c)).length / arrA.length) * 100) : 0;
-              }
-            }
-            if (s > bestScore) {
-              bestScore = s;
-              best = alt;
-            }
+        if (segAlts.length > 0) {
+          allSegments.push(segAlts);
+          if (res.isFinal) {
+            hasFinal = true;
+            finalSegments.push(segAlts);
           }
         }
-        resolve({ transcript: best, alternatives: alts });
-      });
+      }
+
+      const combineSegments = (segs: string[][]): string[] => {
+        if (segs.length === 0) return [];
+        if (segs.length === 1) return segs[0];
+        // Ghép phương án tốt nhất của các đoạn trước + toàn bộ alternatives của đoạn cuối
+        const prefix = segs
+          .slice(0, -1)
+          .map((s) => s[0])
+          .join(joiner);
+        const last = segs[segs.length - 1];
+        return last.map((tail) => (prefix ? `${prefix}${joiner}${tail}` : tail));
+      };
+
+      const combinedAll = combineSegments(allSegments);
+      if (combinedAll.length > 0) {
+        latestAlts = combinedAll;
+        if (!hasFinal) {
+          opts.onInterim?.(combinedAll[0]);
+        }
+      }
+
+      if (hasFinal) {
+        const finalAlts = combineSegments(finalSegments);
+        resolveWithAlts(finalAlts.length > 0 ? finalAlts : combinedAll, true);
+      }
     };
+
     rec.onerror = (ev) => {
+      if (ev.error === 'no-speech' && latestAlts.length > 0) {
+        resolveWithAlts(latestAlts);
+        return;
+      }
       finish(() => reject(new RecognizeError(ERROR_KIND_MAP[ev.error] ?? 'unknown', ev.error)));
     };
+
     rec.onend = () => {
+      if (latestAlts.length > 0) {
+        resolveWithAlts(latestAlts);
+        return;
+      }
       finish(() => reject(new RecognizeError('no-speech', 'ended-without-result')));
     };
+
     try {
       rec.start();
     } catch {

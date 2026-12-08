@@ -1,11 +1,16 @@
 /**
  * Bộ Chấm Phát Âm Từng Từ / Âm Tiết (`pronunciationCoach.ts`):
  * - Đối chiếu câu mẫu với chuỗi ASR nhận diện ở mức từng từ (EN) hoặc từng âm tiết/chữ (JA/ZH).
+ * - Chuẩn hóa công bằng cho ASR thực tế:
+ *   + EN: bung viết tắt chuẩn (I'm ↔ I am, don't ↔ do not, it's ↔ it is), đổi số/giờ/tiền tệ ($5, 3:00, 20) sang chữ.
+ *   + JA: đồng nhất Katakana ↔ Hiragana, đổi số Ả Rập sang chữ số Kanji, và đối chiếu cả câu hỗn hợp Kanji + Hiragana
+ *     nhờ trích xuất bảng ánh xạ Kanji → Kana từ cặp `(expected, expectedReading)`.
  * - Đánh dấu xanh (chuẩn) · vàng (gần đúng) · đỏ (thiếu/nhầm) và chỉ ra lỗi phát âm điển hình của người Việt.
  */
 import type { ActiveLanguage } from './db';
 import { levenshtein } from './translationGrader';
 import { escapeHtml } from '../utils/html';
+import { convertArabicDigitsToChinese } from './speechScore';
 
 export interface PronTokenResult {
   token: string;
@@ -19,13 +24,211 @@ export interface PronunciationReport {
   tipVi: string;
 }
 
+const EN_ONES = [
+  'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine',
+  'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen',
+];
+const EN_TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+
+function intToEnglishWords(n: number): string {
+  if (!Number.isFinite(n) || n < 0) return '';
+  if (n < 20) return EN_ONES[n];
+  if (n < 100) {
+    const t = Math.floor(n / 10);
+    const r = n % 10;
+    return r ? `${EN_TENS[t]} ${EN_ONES[r]}` : EN_TENS[t];
+  }
+  if (n < 1000) {
+    const h = Math.floor(n / 100);
+    const r = n % 100;
+    return r ? `${EN_ONES[h]} hundred ${intToEnglishWords(r)}` : `${EN_ONES[h]} hundred`;
+  }
+  if (n < 10000) {
+    const th = Math.floor(n / 1000);
+    const r = n % 1000;
+    return r ? `${EN_ONES[th]} thousand ${intToEnglishWords(r)}` : `${EN_ONES[th]} thousand`;
+  }
+  return String(n);
+}
+
+const EN_ORDINALS: Record<string, string> = {
+  '1st': 'first',
+  '2nd': 'second',
+  '3rd': 'third',
+  '4th': 'fourth',
+  '5th': 'fifth',
+  '6th': 'sixth',
+  '7th': 'seventh',
+  '8th': 'eighth',
+  '9th': 'ninth',
+  '10th': 'tenth',
+  '11th': 'eleventh',
+  '12th': 'twelfth',
+  '20th': 'twentieth',
+  '21st': 'twenty first',
+  '30th': 'thirtieth',
+};
+
+const EN_CONTRACTIONS: [RegExp, string][] = [
+  [/\bi'm\b/g, 'i am'],
+  [/\byou're\b/g, 'you are'],
+  [/\bwe're\b/g, 'we are'],
+  [/\bthey're\b/g, 'they are'],
+  [/\bhe's\b/g, 'he is'],
+  [/\bshe's\b/g, 'she is'],
+  [/\bit's\b/g, 'it is'],
+  [/\bthat's\b/g, 'that is'],
+  [/\bthere's\b/g, 'there is'],
+  [/\bwhat's\b/g, 'what is'],
+  [/\bhow's\b/g, 'how is'],
+  [/\bwhere's\b/g, 'where is'],
+  [/\bwho's\b/g, 'who is'],
+  [/\blet's\b/g, 'let us'],
+  [/\bcan't\b/g, 'can not'],
+  [/\bcannot\b/g, 'can not'],
+  [/\bwon't\b/g, 'will not'],
+  [/\bdon't\b/g, 'do not'],
+  [/\bdoesn't\b/g, 'does not'],
+  [/\bdidn't\b/g, 'did not'],
+  [/\bisn't\b/g, 'is not'],
+  [/\baren't\b/g, 'are not'],
+  [/\bwasn't\b/g, 'was not'],
+  [/\bweren't\b/g, 'were not'],
+  [/\bhaven't\b/g, 'have not'],
+  [/\bhasn't\b/g, 'has not'],
+  [/\bhadn't\b/g, 'had not'],
+  [/\bwouldn't\b/g, 'would not'],
+  [/\bshouldn't\b/g, 'should not'],
+  [/\bcouldn't\b/g, 'could not'],
+  [/\bi've\b/g, 'i have'],
+  [/\byou've\b/g, 'you have'],
+  [/\bwe've\b/g, 'we have'],
+  [/\bthey've\b/g, 'they have'],
+  [/\bi'll\b/g, 'i will'],
+  [/\byou'll\b/g, 'you will'],
+  [/\bhe'll\b/g, 'he will'],
+  [/\bshe'll\b/g, 'she will'],
+  [/\bit'll\b/g, 'it will'],
+  [/\bwe'll\b/g, 'we will'],
+  [/\bthey'll\b/g, 'they will'],
+  [/\bi'd\b/g, 'i would'],
+  [/\byou'd\b/g, 'you would'],
+  [/\bhe'd\b/g, 'he would'],
+  [/\bshe'd\b/g, 'she would'],
+  [/\bwe'd\b/g, 'we would'],
+  [/\bthey'd\b/g, 'they would'],
+  [/\bo'clock\b/g, 'o clock'],
+  [/\bgonna\b/g, 'going to'],
+  [/\bwanna\b/g, 'want to'],
+  [/\bok\b/g, 'okay'],
+  [/\bmr\b/g, 'mister'],
+  [/\bmrs\b/g, 'missus'],
+  [/\bdr\b/g, 'doctor'],
+  [/\bcolour\b/g, 'color'],
+  [/\bfavourite\b/g, 'favorite'],
+  [/\bcentre\b/g, 'center'],
+  [/\btravelling\b/g, 'traveling'],
+];
+
+function normalizeEnglishForSpeech(text: string): string[] {
+  let s = (text ?? '')
+    .toLowerCase()
+    .replace(/[’`]/g, "'")
+    .replace(/[-—–]/g, ' ');
+  // Tiền tệ $5 -> five dollars
+  s = s.replace(/\$(\d+)\b/g, (_, nStr: string) => {
+    const n = Number(nStr);
+    return `${intToEnglishWords(n)} ${n === 1 ? 'dollar' : 'dollars'}`;
+  });
+  // Giờ 3:00 -> three o clock, 3:30 -> three thirty
+  s = s.replace(/\b(\d{1,2}):(\d{2})\b/g, (_, hStr: string, mStr: string) => {
+    const h = Number(hStr);
+    const m = Number(mStr);
+    if (m === 0) return `${intToEnglishWords(h)} o clock`;
+    if (m < 10) return `${intToEnglishWords(h)} oh ${intToEnglishWords(m)}`;
+    return `${intToEnglishWords(h)} ${intToEnglishWords(m)}`;
+  });
+  // Số thứ tự 1st, 2nd, 3rd...
+  s = s.replace(/\b(\d+(?:st|nd|rd|th))\b/g, (tok) => EN_ORDINALS[tok] ?? tok);
+  // Số nguyên 0..9999
+  s = s.replace(/\b(\d{1,4})\b/g, (_, nStr: string) => intToEnglishWords(Number(nStr)));
+  // Bung viết tắt & chuẩn hóa biến thể chính tả ASR
+  for (const [re, rep] of EN_CONTRACTIONS) {
+    s = s.replace(re, rep);
+  }
+  return s
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+function katakanaToHiragana(s: string): string {
+  return (s ?? '').replace(/[\u30A1-\u30F6]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+}
+
+function cleanJaString(s: string): string {
+  return katakanaToHiragana(convertArabicDigitsToChinese(s ?? ''))
+    .replace(/[。、！？「」『』・.,!?~～\s\u3000]/g, '');
+}
+
+/**
+ * Từ cặp `(expected, expectedReading)` tiếng Nhật (vd: `学校に行きます` + `がっこうにいきます`),
+ * trích xuất bảng ánh xạ từng khối Kanji -> Hiragana để chấm khớp chính xác mọi kết quả ASR
+ * dù máy trả về toàn Kanji, toàn Hiragana, hay trộn nửa Kanji nửa Hiragana!
+ */
+function buildJaKanjiToKanaMap(expected: string, expectedReading?: string): Array<[string, string]> {
+  if (!expectedReading) return [];
+  const exp = cleanJaString(expected);
+  const read = cleanJaString(expectedReading);
+  if (!exp || !read || exp === read || !/[\u4e00-\u9fff]/.test(exp)) return [];
+
+  // Tách `exp` thành các đoạn Kanji xen kẽ các đoạn Kana (neo cố định)
+  const parts = exp.match(/[\u4e00-\u9fff々]+|[^\u4e00-\u9fff々]+/g);
+  if (!parts) return [];
+
+  const map: Array<[string, string]> = [];
+  let rPos = 0;
+
+  for (let idx = 0; idx < parts.length; idx++) {
+    const seg = parts[idx];
+    const isKanjiSeg = /[\u4e00-\u9fff々]/.test(seg);
+    if (!isKanjiSeg) {
+      const found = read.indexOf(seg, rPos);
+      if (found < 0) return map;
+      rPos = found + seg.length;
+      continue;
+    }
+    // Tìm neo Kana tiếp theo trong `read` để cắt đúng phần đọc của khối Kanji này
+    const nextKana = parts.slice(idx + 1).find((p) => !/[\u4e00-\u9fff々]/.test(p));
+    if (!nextKana) {
+      const kanaSlice = read.slice(rPos);
+      if (kanaSlice) map.push([seg, kanaSlice]);
+      rPos = read.length;
+    } else {
+      const nextPos = read.indexOf(nextKana, rPos + 1);
+      if (nextPos < 0) return map;
+      const kanaSlice = read.slice(rPos, nextPos);
+      if (kanaSlice) map.push([seg, kanaSlice]);
+      rPos = nextPos;
+    }
+  }
+  return map.sort((a, b) => b[0].length - a[0].length);
+}
+
+function applyJaKanjiMap(text: string, map: Array<[string, string]>): string {
+  let out = cleanJaString(text);
+  for (const [kanji, kana] of map) {
+    if (kanji && kana) out = out.split(kanji).join(kana);
+  }
+  return out;
+}
+
 function tokenizeForPron(lang: ActiveLanguage, text: string): string[] {
   if (lang === 'en') {
-    return text
-      .toLowerCase()
-      .replace(/[^a-z0-9'\s]/g, ' ')
-      .split(/\s+/)
-      .filter(Boolean);
+    return normalizeEnglishForSpeech(text);
+  }
+  if (lang === 'ja') {
+    return Array.from(cleanJaString(text));
   }
   const clean = text.replace(/[。、！？「」『』・.,!?\s]/g, '');
   return Array.from(clean);
@@ -35,9 +238,25 @@ export function evaluatePronunciation(
   lang: ActiveLanguage,
   expected: string,
   transcript: string,
+  expectedReading?: string,
 ): PronunciationReport {
-  const expToks = tokenizeForPron(lang, expected);
-  const gotToks = tokenizeForPron(lang, transcript);
+  let expToks: string[];
+  let gotToks: string[];
+
+  if (lang === 'ja' && expectedReading) {
+    const kjMap = buildJaKanjiToKanaMap(expected, expectedReading);
+    if (kjMap.length > 0) {
+      expToks = Array.from(applyJaKanjiMap(expected, kjMap));
+      gotToks = Array.from(applyJaKanjiMap(transcript, kjMap));
+    } else {
+      expToks = tokenizeForPron('ja', expected);
+      gotToks = tokenizeForPron('ja', transcript);
+    }
+  } else {
+    expToks = tokenizeForPron(lang, expected);
+    gotToks = tokenizeForPron(lang, transcript);
+  }
+
   if (expToks.length === 0) {
     return { scorePct: 100, tokens: [], tipVi: 'Phát âm rõ ràng.' };
   }
@@ -128,6 +347,48 @@ export function evaluatePronunciation(
   }
 
   return { scorePct, tokens: results, tipVi };
+}
+
+/** Chấm tất cả alternatives từ Web Speech API và chọn bản khớp cao nhất (hỗ trợ cả Kanji/Kana Nhật). */
+export function pickBestPronunciationReport(
+  lang: ActiveLanguage,
+  expected: string,
+  alternatives: string[],
+  expectedReading?: string,
+): { transcript: string; report: PronunciationReport } {
+  const candidates = alternatives.filter((s) => s.trim().length > 0);
+  if (candidates.length === 0) {
+    return { transcript: '', report: evaluatePronunciation(lang, expected, '', expectedReading) };
+  }
+
+  let bestTranscript = candidates[0];
+  let bestReport: PronunciationReport | null = null;
+
+  for (const cand of candidates) {
+    const primary = evaluatePronunciation(lang, expected, cand);
+    const mapped =
+      lang === 'ja' && expectedReading && expectedReading !== expected
+        ? evaluatePronunciation('ja', expected, cand, expectedReading)
+        : null;
+    const pureReading =
+      lang === 'ja' && expectedReading && expectedReading !== expected
+        ? evaluatePronunciation('ja', expectedReading, cand)
+        : null;
+
+    let candBest = primary;
+    if (mapped && mapped.scorePct > candBest.scorePct) candBest = mapped;
+    if (pureReading && pureReading.scorePct > candBest.scorePct) candBest = pureReading;
+
+    if (!bestReport || candBest.scorePct > bestReport.scorePct) {
+      bestReport = candBest;
+      bestTranscript = cand;
+    }
+  }
+
+  return {
+    transcript: bestTranscript,
+    report: bestReport ?? evaluatePronunciation(lang, expected, candidates[0], expectedReading),
+  };
 }
 
 export function renderPronunciationReportHtml(report: PronunciationReport, lang: ActiveLanguage): string {

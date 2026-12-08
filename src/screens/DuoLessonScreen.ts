@@ -1,5 +1,4 @@
 import confetti from 'canvas-confetti';
-import HanziWriter from 'hanzi-writer';
 import { renderFocusShell } from '../components/AppShell';
 import { openAuthModal } from '../components/AuthModal';
 import { explainAnswerWithAi } from '../services/aiTutorService';
@@ -53,10 +52,10 @@ import {
 } from '../services/recorder';
 import {
   getSpeechRecognitionCtor,
+  pickBestChinesePronunciationScore,
   RecognizeError,
   recognizeErrorMessage,
   recognizeOnce,
-  scorePronunciation,
   type PronunciationScore,
 } from '../services/speechScore';
 import {
@@ -69,6 +68,7 @@ import {
 import { recordBrainAttempt } from '../services/yubaoBrain';
 import type { GrammarSpotlight, PatternItem, WordItem } from '../types/curriculum';
 import { formatHanziForDisplay } from '../utils/hanziScript';
+import { createManagedHanziWriter, type ManagedHanziWriter } from '../utils/hanziWriterHelper';
 import { escapeHtml } from '../utils/html';
 import { colorizeTonePinyin, pinyinForHanzi } from '../utils/pinyinLookup';
 import { shuffleDeranged, shuffleWithSeed } from '../utils/shuffle';
@@ -333,6 +333,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   let isListeningAsr = false;
   let asrFailedOnce = false;
   let activeAsrAbort: AbortController | null = null;
+  let activeAsrStop: AbortController | null = null;
   let questionToken = 0;
   let recordedUrl: string | null = null;
   let speakStatus = '';
@@ -341,6 +342,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   let lastHeardText = '';
 
   const stopAllMicCapture = () => {
+    activeAsrStop = null;
     if (activeAsrAbort) {
       try {
         activeAsrAbort.abort();
@@ -357,11 +359,12 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   };
 
   // State cho stroke-mini
-  let activeWriter: HanziWriter | null = null;
+  let activeWriter: ManagedHanziWriter | null = null;
   let strokeDone = false;
   let strokeHint = 'Tô theo thứ tự nét để hoàn thành chữ Hán';
 
   const destroyWriter = () => {
+    activeWriter?.dispose();
     activeWriter = null;
   };
 
@@ -1161,15 +1164,25 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       const scoreHtml = lastSpeechScore
         ? `<div style="margin-top:14px;padding:14px 16px;border-radius:16px;background:${lastSpeechScore.scorePct >= 70 ? 'var(--ac-brand-soft)' : 'var(--ac-err-soft)'};border:1.5px solid ${lastSpeechScore.scorePct >= 70 ? 'var(--ac-brand)' : 'var(--ac-err)'};">
             <div style="font-weight:800;font-size:14.5px;margin-bottom:8px;color:var(--ac-ink);">
-              Độ chính xác phát âm: ${lastSpeechScore.scorePct}% (${lastSpeechScore.correctCount}/${lastSpeechScore.targetChars.length} chữ Hán)
+              Độ chính xác phát âm: ${lastSpeechScore.scorePct}% (${lastSpeechScore.correctCount}/${lastSpeechScore.targetChars.length} chữ chuẩn)
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
               ${lastSpeechScore.chars
-                .map(
-                  (c) => `<span class="hanzi" style="padding:4px 10px;border-radius:10px;font-size:21px;background:${c.status === 'correct' ? '#BBF7D0' : '#FECACA'};color:#0F172A;">${escapeHtml(formatHanziForDisplay(c.char))}</span>`,
-                )
+                .map((c) => {
+                  const bg = c.status === 'correct' ? '#BBF7D0' : c.toneOnly ? '#FEF08A' : '#FECACA';
+                  const title =
+                    c.status === 'correct'
+                      ? 'Phát âm chuẩn'
+                      : c.toneOnly
+                        ? `Đúng âm, lệch thanh điệu (máy nghe: ${c.heard ?? ''})`
+                        : c.heard
+                          ? `Máy nghe: ${c.heard}`
+                          : 'Chưa nghe rõ chữ này';
+                  return `<span class="hanzi" title="${escapeHtml(title)}" style="padding:4px 10px;border-radius:10px;font-size:21px;background:${bg};color:#0F172A;">${escapeHtml(formatHanziForDisplay(c.char))}</span>`;
+                })
                 .join('')}
             </div>
+            ${lastSpeechScore.chars.some((c) => c.toneOnly) ? `<div style="font-size:12px;font-weight:700;color:#854D0E;margin-bottom:4px;">Màu vàng = đúng âm tiết nhưng lệch thanh điệu.</div>` : ''}
             ${lastHeardText ? `<div style="font-size:12.5px;color:var(--ac-muted);">Máy nhận diện: “${escapeHtml(lastHeardText)}”</div>` : ''}
           </div>`
         : '';
@@ -1190,7 +1203,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             hasAsr
               ? isListeningAsr
                 ? `<button type="button" class="btn btn-write" data-duo-asr-stop>
-                    ${UI_SVG.mic} Đang nghe… (Bấm để dừng)
+                    ${UI_SVG.mic} Đang nghe… (Bấm để dừng & chấm)
                   </button>`
                 : `<button type="button" class="btn btn-comm" data-duo-asr ${feedback || isRecording ? 'disabled' : ''}>
                     ${UI_SVG.mic} ${lastSpeechScore ? 'Nói lại để chấm điểm' : 'Nói để chấm điểm'}
@@ -1206,12 +1219,12 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           }
           ${recordedUrl ? `<button type="button" class="btn btn-read" data-duo-play-rec>Nghe lại giọng mình</button>` : ''}
         </div>
-        ${speakStatus ? `<div style="margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:700;background:${speakStatusIsErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};color:${speakStatusIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};">${escapeHtml(speakStatus)}</div>` : ''}
+        ${speakStatus ? `<div data-duo-speak-status style="margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:700;background:${speakStatusIsErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};color:${speakStatusIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};">${escapeHtml(speakStatus)}</div>` : ''}
         ${scoreHtml}
         ${
           !feedback
             ? `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1.5px solid var(--ac-border);">
-                ${(!hasAsr || asrFailedOnce) && recordedUrl ? `<button type="button" class="btn btn-comm" data-duo-speak-done>Xác nhận đã thu âm luyện nói</button>` : ''}
+                ${recordedUrl ? `<button type="button" class="btn btn-comm" data-duo-speak-done>Xác nhận đã thu âm luyện nói</button>` : ''}
                 <button type="button" class="btn btn-soft" data-duo-speak-skip>Hiện không nói được (tắt bài nói 1 giờ)</button>
               </div>`
             : ''
@@ -1318,63 +1331,63 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     `;
 
     // Mount HanziWriter trên ô Mễ Tự Cách cho câu `stroke-mini`
+    destroyWriter();
     if (q.kind === 'stroke-mini' && q.strokeChar) {
       const targetEl = shell.body.querySelector<HTMLElement>('[data-duo-hw-target]');
       if (targetEl) {
+        const renderStrokeFallback = () => {
+          targetEl.innerHTML = `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"><span class="hanzi" style="font-size:112px;line-height:1;color:var(--ac-ink);">${escapeHtml(formatHanziForDisplay(q.strokeChar ?? ''))}</span></div>`;
+          const hintEl = shell.body.querySelector<HTMLElement>('[data-duo-hw-hint]');
+          if (hintEl) hintEl.textContent = 'Không tải được dữ liệu nét viết — hãy bấm "Bỏ qua viết lúc này" để tiếp tục.';
+        };
         try {
-          const base = import.meta.env.BASE_URL;
-          activeWriter = HanziWriter.create(targetEl, q.strokeChar, {
-            width: 244,
-            height: 244,
+          activeWriter = createManagedHanziWriter({
+            targetEl,
+            char: q.strokeChar,
+            size: 244,
             padding: 18,
             showOutline: true,
-            showCharacter: false,
             strokeColor: '#0F172A',
             radicalColor: '#10B981',
             outlineColor: '#CBD5E1',
             highlightColor: '#10B981',
             drawingColor: '#0EA5E9',
-            drawingWidth: 14,
-            leniency: 0.45,
-            averageDistanceThreshold: 190,
-            acceptBackwardsStrokes: false,
-            markStrokeCorrectAfterMisses: false,
-            showHintAfterMisses: 2,
-            charDataLoader: async (char) => {
-              const res = await fetch(`${base}strokes/${encodeURIComponent(char)}.json`);
-              if (!res.ok) throw new Error(`Thiếu dữ liệu nét viết cho chữ ${char}`);
-              return res.json();
+            autoStartQuiz: !feedback && !strokeDone,
+            onMistake: (st) => {
+              audioService.playSfx('err');
+              const hintEl = shell.body.querySelector<HTMLElement>('[data-duo-hw-hint]');
+              if (hintEl) {
+                hintEl.textContent = `✕ Sai nét hoặc sai hướng (lỗi ${st.mistakesOnStroke}) — vẽ lại đúng nét mờ!`;
+              }
+            },
+            onCorrectStroke: (st) => {
+              const hintEl = shell.body.querySelector<HTMLElement>('[data-duo-hw-hint]');
+              if (hintEl) hintEl.textContent = `✓ Chuẩn xác! Còn ${st.strokesRemaining} nét nữa.`;
+            },
+            onComplete: () => {
+              strokeDone = true;
+              finishQuestion(true, q, `Hoàn chỉnh thứ tự nét chữ "${q.strokeChar}"!`);
+            },
+            onLoadError: () => {
+              destroyWriter();
+              renderStrokeFallback();
             },
           });
-          if (!feedback && !strokeDone) {
-            activeWriter.quiz({
-              leniency: 0.45,
-              averageDistanceThreshold: 190,
-              acceptBackwardsStrokes: false,
-              markStrokeCorrectAfterMisses: false,
-              onMistake: (st) => {
-                audioService.playSfx('err');
-                const hintEl = shell.body.querySelector<HTMLElement>('[data-duo-hw-hint]');
-                if (hintEl) {
-                  hintEl.textContent = `✕ Sai nét hoặc sai hướng (lỗi ${st.mistakesOnStroke}) — vẽ lại đúng nét mờ!`;
-                }
-              },
-              onCorrectStroke: (st) => {
-                const hintEl = shell.body.querySelector<HTMLElement>('[data-duo-hw-hint]');
-                if (hintEl) hintEl.textContent = `✓ Chuẩn xác! Còn ${st.strokesRemaining} nét nữa.`;
-              },
-              onComplete: () => {
-                strokeDone = true;
-                finishQuestion(true, q, `Hoàn chỉnh thứ tự nét chữ "${q.strokeChar}"!`);
-              },
-            });
-          }
         } catch {
           // Fallback nếu môi trường test không hỗ trợ SVG HanziWriter
         }
       }
       shell.body.querySelector('[data-duo-hw-animate]')?.addEventListener('click', () => {
-        activeWriter?.animateCharacter();
+        activeWriter?.animateAndResume(
+          () => {
+            const hintEl = shell.body.querySelector<HTMLElement>('[data-duo-hw-hint]');
+            if (hintEl) hintEl.textContent = `Đang chiếu thứ tự nét mẫu chữ "${q.strokeChar}"…`;
+          },
+          () => {
+            const hintEl = shell.body.querySelector<HTMLElement>('[data-duo-hw-hint]');
+            if (hintEl && !strokeDone) hintEl.textContent = 'Đến lượt bạn tô theo nét mờ!';
+          },
+        );
       });
       shell.body.querySelector('[data-duo-stroke-skip]')?.addEventListener('click', () => {
         skippedCount += 1;
@@ -1605,6 +1618,15 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
 
     // ASR + WAV Speaking
     shell.body.querySelector('[data-duo-asr-stop]')?.addEventListener('click', () => {
+      if (activeAsrStop) {
+        speakStatusIsErr = false;
+        speakStatus = 'Đang chấm điểm phần bạn vừa đọc…';
+        const stEl = shell.body.querySelector<HTMLElement>('[data-duo-speak-status]');
+        if (stEl) stEl.textContent = speakStatus;
+        activeAsrStop.abort();
+        activeAsrStop = null;
+        return;
+      }
       stopAllMicCapture();
       speakStatusIsErr = false;
       speakStatus = 'Đã dừng lắng nghe — bấm "Nói để chấm điểm" khi bạn sẵn sàng đọc lại.';
@@ -1615,36 +1637,56 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       if (isListeningAsr || feedback) return;
       stopAllMicCapture();
       audioService.stop();
+      stopLangSpeech();
       stopRecordedPlayback();
       const myToken = questionToken;
+      const controller = new AbortController();
+      const stopController = new AbortController();
+      activeAsrAbort = controller;
+      activeAsrStop = stopController;
       isListeningAsr = true;
       speakStatusIsErr = false;
-      speakStatus = 'Đang mở micro… hãy đọc rõ ràng câu tiếng Trung nhé.';
+      speakStatus = 'Đang nghe… hãy đọc rõ câu tiếng Trung rồi dừng hoặc bấm "Dừng & chấm".';
+      // Khởi động SpeechRecognition NGAY trong sự kiện click (không await trước để giữ user gesture trên Safari/mobile)
+      const recognitionPromise = recognizeOnce({
+        target: q.hanzi,
+        lang: 'zh-CN',
+        timeoutMs: 14000,
+        signal: controller.signal,
+        stopSignal: stopController.signal,
+        onInterim: (liveText) => {
+          if (myToken !== questionToken || !isListeningAsr) return;
+          speakStatus = `Đang nghe: “${liveText}” — đọc xong bấm "Dừng & chấm".`;
+          const stEl = shell.body.querySelector<HTMLElement>('[data-duo-speak-status]');
+          if (stEl) stEl.textContent = speakStatus;
+        },
+      });
       render();
-      // Chờ 180ms để loa tắt hẳn tiếng mẫu, tránh micro thu nhầm giọng máy rồi chấm sai/nhảy sớm
-      await new Promise((r) => window.setTimeout(r, 180));
-      if (myToken !== questionToken || feedback || !isListeningAsr) return;
-      const controller = new AbortController();
-      activeAsrAbort = controller;
       try {
-        const res = await recognizeOnce({ target: q.hanzi, lang: 'zh-CN', timeoutMs: 12000, signal: controller.signal });
+        const res = await recognitionPromise;
         if (activeAsrAbort === controller) activeAsrAbort = null;
+        if (activeAsrStop === stopController) activeAsrStop = null;
         if (myToken !== questionToken || queue[qIdx]?.id !== q.id || feedback) return;
         isListeningAsr = false;
-        lastHeardText = res.transcript;
-        const sc = scorePronunciation(q.hanzi ?? '', res.transcript);
+        const best = pickBestChinesePronunciationScore(
+          q.hanzi ?? '',
+          res.alternatives.length > 0 ? res.alternatives : [res.transcript],
+        );
+        lastHeardText = best.transcript || res.transcript;
+        const sc = best.score;
         lastSpeechScore = sc;
-        if (sc.scorePct >= 75) {
+        if (sc.scorePct >= 70) {
           speakStatusIsErr = false;
           speakStatus = `Phát âm chuẩn (${sc.scorePct}%)! Bấm "Tiếp tục" bên dưới để sang câu tiếp theo.`;
           finishQuestion(true, q, `Phát âm đạt ${sc.scorePct}% (${sc.correctCount}/${sc.targetChars.length} chữ chuẩn)!`);
         } else {
           speakStatusIsErr = true;
-          speakStatus = `Chưa đạt (${sc.scorePct}% / cần ≥75%) — nghe mẫu rồi bấm "Nói lại để chấm điểm" đọc rõ các chữ màu đỏ nhé.`;
+          speakStatus = `Chưa đạt (${sc.scorePct}% / cần ≥70%) — nghe mẫu rồi bấm "Nói lại để chấm điểm" đọc rõ các chữ màu vàng/đỏ nhé.`;
           render();
         }
       } catch (err) {
         if (activeAsrAbort === controller) activeAsrAbort = null;
+        if (activeAsrStop === stopController) activeAsrStop = null;
         if (myToken !== questionToken || queue[qIdx]?.id !== q.id) return;
         isListeningAsr = false;
         const kind = err instanceof RecognizeError ? err.kind : 'unknown';
