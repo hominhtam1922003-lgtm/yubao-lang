@@ -6,12 +6,15 @@ import { audioService } from '../services/audioPlayer';
 import {
   currentTrack,
   loadCurriculum,
+  loadPrereqMap,
   loadRadicals,
   loadStageLessons,
   loadStageWords,
   resolveStageForTopic,
   type RadicalsBundle,
 } from '../services/contentLoader';
+import { classifyDiagnosticCode } from '../services/distractorDiagnostics';
+import { getTaughtSet, resolveTaughtWordPool } from '../services/prereqGraph';
 import { isGuestMode } from '../services/authService';
 import {
   buildComponentSession,
@@ -29,6 +32,8 @@ import {
 } from '../services/duoSessionGenerator';
 import {
   activateXpBoost,
+  getDuoCompletedNodeKeys,
+  getDuoCompletedUnitIds,
   getXpBoostMultiplier,
   getXpBoostRemainingSec,
   listMistakes,
@@ -126,14 +131,18 @@ function renderTonePairSvg(pairCode: string): string {
 }
 
 export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMode): Promise<() => void> {
-  const [curriculum, progress, settings, track, radicalsBundle] = await Promise.all([
+  const [curriculum, progress, settings, track, radicalsBundle, prereqMap] = await Promise.all([
     loadCurriculum(),
     ensureProgress(),
     ensureSettings(),
     currentTrack(),
     loadRadicals().catch(() => null as RadicalsBundle | null),
+    loadPrereqMap().catch(() => null),
   ]);
   void progress;
+  const zhPrereqNodes = prereqMap?.tracks?.zh?.[track] ?? [];
+  const completedNodeKeys = getDuoCompletedNodeKeys();
+  const completedUnitIds = getDuoCompletedUnitIds();
 
   const isLegendary = opts.mode === 'legendary';
   const isComponents = opts.mode === 'components';
@@ -185,10 +194,22 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       const topicWords = microLessons.flatMap((m) => m.words);
       lessonWords = topicWords.slice(0, 10);
       titleLabel = `Cấu tạo Hán tự · Chủ đề ${topicId}`;
+      const taughtIds = getTaughtSet({
+        prereqNodes: zhPrereqNodes,
+        track,
+        completedNodeKeys,
+        completedUnitIds,
+        currentTopicId: topicId,
+        currentLessonIndex: microLessons.length,
+        currentLessonWords: topicWords,
+        recapWords,
+      });
+      const allowedPool = resolveTaughtWordPool(stageWords, taughtIds, topicWords);
       questions = buildComponentSession({
         topicId,
         topicWords,
         stagePool: stageWords,
+        allowedPool,
         radicalsBundle,
       });
     } else {
@@ -206,12 +227,25 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         ? `Huyền Thoại · Chủ đề ${topicId}`
         : `Chủ đề ${topicId} · ${chosenSub?.labelVi ?? `Phần ${lessonIndex}`}`;
 
+      const taughtIds = getTaughtSet({
+        prereqNodes: zhPrereqNodes,
+        track,
+        completedNodeKeys,
+        completedUnitIds,
+        currentTopicId: topicId,
+        currentLessonIndex: isLegendary ? microLessons.length : lessonIndex,
+        currentLessonWords: lessonWords,
+        recapWords,
+      });
+      const allowedPool = resolveTaughtWordPool(stageWords, taughtIds, [...lessonWords, ...recapWords]);
+
       questions = buildScaffoldedDuoSession({
         topicId,
         stage: stageId,
         lessonWords,
         recapWords,
         stagePool: stageWords,
+        allowedPool,
         grammar: topicGrammar,
         patterns: topicPatterns,
         radicalsBundle,
@@ -229,14 +263,32 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     ]);
     stageWordsPool = [...w1, ...w2];
     for (const w of stageWordsPool) if (!stageWordIndex.has(w.hanzi)) stageWordIndex.set(w.hanzi, w);
-    questions = buildVariedMistakeSession(listMistakes(), stageWordsPool);
+    const mistakeList = listMistakes();
+    const taughtIds = getTaughtSet({
+      prereqNodes: zhPrereqNodes,
+      track,
+      completedNodeKeys,
+      completedUnitIds,
+    });
+    for (const m of mistakeList) taughtIds.add(m.id);
+    const allowedPool = resolveTaughtWordPool(stageWordsPool, taughtIds);
+    questions = buildVariedMistakeSession(mistakeList, stageWordsPool, allowedPool.length >= 4 ? allowedPool : undefined);
   } else if (opts.mode === 'recover-heart') {
     titleLabel = 'Ôn tập hồi Tim';
     subtitleLabel = 'Hoàn thành 5 câu nhanh để hồi lại Tim học tập miễn phí';
     const w1 = await loadStageWords(1).catch(() => [] as WordItem[]);
     stageWordsPool = w1;
     for (const w of w1) if (!stageWordIndex.has(w.hanzi)) stageWordIndex.set(w.hanzi, w);
-    questions = buildHeartRecoverySession(listMistakes(), w1);
+    const mistakeList = listMistakes();
+    const taughtIds = getTaughtSet({
+      prereqNodes: zhPrereqNodes,
+      track,
+      completedNodeKeys,
+      completedUnitIds,
+    });
+    for (const m of mistakeList) taughtIds.add(m.id);
+    const allowedPool = resolveTaughtWordPool(w1, taughtIds);
+    questions = buildHeartRecoverySession(mistakeList, w1, allowedPool.length >= 4 ? allowedPool : undefined);
   } else {
     titleLabel = 'Kiểm tra xếp trình độ';
     subtitleLabel = '12 câu trải đều 4 cấp độ — vượt cấp nào mở khóa ngay cấp đó';
@@ -458,11 +510,34 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   ) => {
     if (feedback) return;
     attemptCount += 1;
+    const chosenOpt = !ok && userAnswerRaw && q.options ? q.options.find((o) => o.value === userAnswerRaw) : undefined;
+    const isUntaughtError =
+      !ok &&
+      Boolean(
+        chosenOpt?.untaught ||
+          chosenOpt?.diagTag === 'untaught-distractor' ||
+          (q.hasUntaughtDistractor && chosenOpt && chosenOpt.untaught),
+      );
+    const diagTag = chosenOpt?.diagTag;
+    const diagCode = !ok
+      ? classifyDiagnosticCode({
+          lang: 'zh',
+          kind: q.kind,
+          diagTag,
+          detail: chosenOpt?.diagDetail,
+          untaught: isUntaughtError,
+        })
+      : undefined;
+
     const brainRes = recordBrainAttempt({
       lang: 'zh',
       questionKind: q.kind,
       ok,
       isHardVariant: Boolean(q.hidePinyinBeforeAnswer || isLegendary),
+      itemId: q.sourceWord?.id ?? q.id,
+      diagTag,
+      diagCode,
+      untaught: isUntaughtError,
     });
     if (brainRes.band === 'support' && !isLegendary) {
       showPinyin = true;
@@ -493,25 +568,31 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       feedback = { ok: true, msg: extraMsg ?? q.explainVi };
     } else {
       combo = 0;
-      if (opts.mode !== 'placement' && opts.mode !== 'recover-heart') {
+      if (!isUntaughtError && opts.mode !== 'placement' && opts.mode !== 'recover-heart') {
         hearts = Math.max(0, hearts - 1);
       }
       audioService.playSfx('err');
-      if (q.mistakeId) {
-        markMistakePracticed(q.mistakeId, false);
-      } else if (q.sourceWord) {
-        recordMistake({
-          id: q.sourceWord.id,
-          topicId,
-          stage: stageId,
-          hanzi: q.sourceWord.hanzi,
-          pinyin: q.sourceWord.pinyin,
-          meaningVi: q.sourceWord.meaningVi,
-          audio: q.sourceWord.audio,
-          exampleHanzi: q.sourceWord.examples?.[0]?.hanzi,
-          examplePinyin: q.sourceWord.examples?.[0]?.pinyin,
-          exampleVi: q.sourceWord.examples?.[0]?.vi,
-        });
+      if (!isUntaughtError) {
+        if (q.mistakeId) {
+          markMistakePracticed(q.mistakeId, false);
+        } else if (q.sourceWord) {
+          recordMistake({
+            id: q.sourceWord.id,
+            topicId,
+            stage: stageId,
+            hanzi: q.sourceWord.hanzi,
+            pinyin: q.sourceWord.pinyin,
+            meaningVi: q.sourceWord.meaningVi,
+            audio: q.sourceWord.audio,
+            exampleHanzi: q.sourceWord.examples?.[0]?.hanzi,
+            examplePinyin: q.sourceWord.examples?.[0]?.pinyin,
+            exampleVi: q.sourceWord.examples?.[0]?.vi,
+            diagTag,
+            diagCode,
+            chosenValue: userAnswerRaw,
+            untaught: isUntaughtError,
+          });
+        }
       }
       if (!q.isRetry && opts.mode !== 'placement') {
         queue.push({

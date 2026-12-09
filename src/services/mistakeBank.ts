@@ -1,3 +1,5 @@
+import type { DistractorRelationTag } from './distractorDiagnostics';
+
 function scopedWorldKey(k: string): string {
   return k;
 }
@@ -16,6 +18,13 @@ export interface MistakeItem {
   misses: number;
   streakCorrect: number;
   updatedAt: string;
+  /** Thẻ chẩn đoán gần nhất của đáp án nhiễu người học chọn nhầm (YL-004). */
+  lastDiagTag?: DistractorRelationTag;
+  /** Mã lỗi 4 tầng gần nhất (vd `zh.listen.tone.3->2`). */
+  lastDiagCode?: string;
+  /** Bộ đếm tích lũy theo mã lỗi chẩn đoán (dùng cho bot theo dõi lỗi YL-145). */
+  diagCounts?: Record<string, number>;
+  lastChosenValue?: string;
 }
 
 export interface MatchMadnessRecord {
@@ -93,12 +102,22 @@ export function recordMistake(input: {
   exampleHanzi?: string;
   examplePinyin?: string;
   exampleVi?: string;
+  diagTag?: DistractorRelationTag;
+  diagCode?: string;
+  chosenValue?: string;
+  /** Sai vì từ/nhiễu chưa dạy -> KHÔNG tính lỗi người học (YL-001 / YL-004). */
+  untaught?: boolean;
 }): MistakeItem[] {
+  // Luật bất biến: sai "chưa dạy" không bao giờ tính là lỗi người học
+  if (input.untaught || input.diagTag === 'untaught-distractor') {
+    return listMistakes();
+  }
   const cleanHanzi = input.hanzi.trim();
   if (!cleanHanzi) return listMistakes();
   const list = listMistakes();
   const key = input.id || cleanHanzi;
   const now = new Date().toISOString();
+  const diagKey = input.diagCode || input.diagTag;
   const existing = list.find((m) => m.id === key || m.hanzi === cleanHanzi);
   if (existing) {
     existing.misses += 1;
@@ -110,6 +129,12 @@ export function recordMistake(input: {
     if (input.exampleHanzi) existing.exampleHanzi = input.exampleHanzi;
     if (input.examplePinyin) existing.examplePinyin = input.examplePinyin;
     if (input.exampleVi) existing.exampleVi = input.exampleVi;
+    if (input.diagTag) existing.lastDiagTag = input.diagTag;
+    if (input.diagCode) existing.lastDiagCode = input.diagCode;
+    if (input.chosenValue) existing.lastChosenValue = input.chosenValue;
+    if (diagKey) {
+      existing.diagCounts = { ...(existing.diagCounts ?? {}), [diagKey]: (existing.diagCounts?.[diagKey] ?? 0) + 1 };
+    }
   } else {
     list.unshift({
       id: key,
@@ -125,6 +150,10 @@ export function recordMistake(input: {
       misses: 1,
       streakCorrect: 0,
       updatedAt: now,
+      lastDiagTag: input.diagTag,
+      lastDiagCode: input.diagCode,
+      lastChosenValue: input.chosenValue,
+      diagCounts: diagKey ? { [diagKey]: 1 } : undefined,
     });
   }
   saveMistakes(list);

@@ -5,6 +5,9 @@ import type { LangCode, LangUnit, LangVocabItem } from '../data/lang/langTypes';
 import { explainAnswerWithAi } from '../services/aiTutorService';
 import { audioService } from '../services/audioPlayer';
 import { isGuestMode } from '../services/authService';
+import { loadPrereqMap } from '../services/contentLoader';
+import { classifyDiagnosticCode } from '../services/distractorDiagnostics';
+import { getLangTaughtSet, resolveLangTaughtWordPool } from '../services/prereqGraph';
 import {
   buildLangHeartRecoverySession,
   buildLangLessonSession,
@@ -22,6 +25,7 @@ import {
   recordLangMistake,
   resolveLangMistake,
   splitLangTargetTiles,
+  type LangOption,
   type LangQuestion,
 } from '../services/langCourseEngine';
 import {
@@ -86,7 +90,13 @@ export type LangLessonRouteOpts =
 
 export async function renderLangLessonScreen(root: HTMLElement, opts: LangLessonRouteOpts): Promise<() => void> {
   const { lang } = opts;
-  const [course, settings] = await Promise.all([loadLangCourse(lang), ensureSettings()]);
+  const [course, settings, prereqMap] = await Promise.all([
+    loadLangCourse(lang),
+    ensureSettings(),
+    loadPrereqMap().catch(() => null),
+  ]);
+  const langPrereqNodes = prereqMap?.tracks?.[lang] ?? [];
+  const langProg = loadLangProgress(lang);
   let unit: LangUnit = course.units[0];
   let stageExtraWords: LangVocabItem[] = [];
   if (opts.mode === 'unit' || opts.mode === 'legendary') {
@@ -117,12 +127,26 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         ? (micros[Math.min(micros.length - 1, Math.max(0, stepIndex - 1))]?.words ?? unit.words.slice(0, 5))
         : [];
     introWords = rawIntroWords.slice(0, 6);
+    const currentUnitPriorWords = isLegendary
+      ? micros.flatMap((m) => m.words)
+      : micros.slice(0, stepIndex).flatMap((m) => m.words);
+    const taughtIds = getLangTaughtSet({
+      lang,
+      prereqNodes: langPrereqNodes,
+      completedSteps: langProg.completedSteps,
+      completedLegendaryUnits: langProg.legendaryUnits,
+      currentUnitId: unit.id,
+      currentStepIndex: isLegendary ? totalSteps : stepIndex,
+      currentStepWords: currentUnitPriorWords,
+    });
+    const allowedPool = resolveLangTaughtWordPool(allWords, taughtIds, currentUnitPriorWords);
     questions = buildLangLessonSession({
       lang,
       unit,
       stepIndex,
       allCourseWords: allWords,
       extraStageWords: stageExtraWords,
+      allowedPool,
       isLegendary,
       startingLevel: settings.startingLevel ?? 1,
     });
@@ -139,7 +163,17 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         for (const item of atRisk) {
           const w = allWords.find((x) => x.id === item.card.itemId);
           if (!w) continue;
-          const dist = pickSmartLangDistractors(w, introWords, allWords, 3, w.id.length * 37 + stepIndex);
+          const fsrsAllowed = allowedPool.some((x) => x.id === w.id) ? allowedPool : [w, ...allowedPool];
+          const dist = pickSmartLangDistractors(
+            w,
+            introWords,
+            fsrsAllowed,
+            3,
+            w.id.length * 37 + stepIndex,
+            brainPlan.promoteHardProduction,
+            fsrsAllowed,
+            { lang, allowUntaughtFallback: false },
+          );
           const pct = Math.round(item.retrievability * 100);
           questions.splice(Math.min(2, questions.length), 0, {
             id: `${lang}-brain-fsrs-${w.id}`,
@@ -152,10 +186,36 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             reading: w.reading,
             phonetic: w.phonetic,
             meaningVi: w.meaningVi,
-            options: shuffleWithSeed([w, ...dist], stepIndex * 19 + pct).map((x) =>
+            options: shuffleWithSeed<LangOption>(
               brainPlan.promoteHardProduction
-                ? { label: x.text, sub: x.reading && x.reading !== x.text && x.phonetic ? `${x.reading} · ${x.phonetic}` : (x.reading || x.phonetic), value: x.text }
-                : { label: x.meaningVi, value: x.id },
+                ? [
+                    {
+                      label: w.text,
+                      sub: w.reading && w.reading !== w.text && w.phonetic ? `${w.reading} · ${w.phonetic}` : (w.reading || w.phonetic),
+                      value: w.text,
+                    },
+                    ...dist.map((x) => ({
+                      label: x.text,
+                      sub: x.reading && x.reading !== x.text && x.phonetic ? `${x.reading} · ${x.phonetic}` : (x.reading || x.phonetic),
+                      value: x.text,
+                      diagTag: x.relation.primary,
+                      relationTags: x.relation.tags,
+                      diagDetail: x.relation.detail,
+                      untaught: x.relation.untaught,
+                    })),
+                  ]
+                : [
+                    { label: w.meaningVi, value: w.id },
+                    ...dist.map((x) => ({
+                      label: x.meaningVi,
+                      value: x.id,
+                      diagTag: x.relation.primary,
+                      relationTags: x.relation.tags,
+                      diagDetail: x.relation.detail,
+                      untaught: x.relation.untaught,
+                    })),
+                  ],
+              stepIndex * 19 + pct,
             ),
             answer: brainPlan.promoteHardProduction ? w.text : w.id,
             explainVi: `${w.text} (${w.phonetic}) = ${w.meaningVi}`,
@@ -170,20 +230,45 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   } else if (opts.mode === 'placement') {
     questions = buildLangPlacementSession(course);
   } else if (opts.mode === 'recover-heart') {
-    questions = buildLangHeartRecoverySession(course);
+    const taughtIds = getLangTaughtSet({
+      lang,
+      prereqNodes: langPrereqNodes,
+      completedSteps: langProg.completedSteps,
+      completedLegendaryUnits: langProg.legendaryUnits,
+    });
+    const allowedPool = resolveLangTaughtWordPool(allWords, taughtIds);
+    questions = buildLangHeartRecoverySession(course, allowedPool.length >= 4 ? allowedPool : undefined);
   } else {
-    const lp = loadLangProgress(lang);
+    const lp = langProg;
+    const mistakeWords: LangVocabItem[] = lp.mistakes.map(
+      (m) =>
+        allWords.find((w) => w.id === m.id) ?? {
+          id: m.id,
+          unitId: m.unitId || 1,
+          text: m.text,
+          reading: m.reading,
+          phonetic: m.phonetic,
+          meaningVi: m.meaningVi,
+          example: { target: m.text, vi: m.meaningVi },
+        },
+    );
+    const taughtIds = getLangTaughtSet({
+      lang,
+      prereqNodes: langPrereqNodes,
+      completedSteps: lp.completedSteps,
+      completedLegendaryUnits: lp.legendaryUnits,
+      currentStepWords: mistakeWords,
+    });
+    const fallbackFirstStep = buildLangMicroLessons(course.units[0], [], lang)[0]?.words ?? course.units[0].words.slice(0, 6);
+    const rawAllowed = resolveLangTaughtWordPool(allWords, taughtIds, mistakeWords);
+    const allowedPool = rawAllowed.length >= 4 ? rawAllowed : resolveLangTaughtWordPool(allWords, taughtIds, [...mistakeWords, ...fallbackFirstStep]);
+
     questions = lp.mistakes.slice(0, 6).map((m, idx) => {
-      const mWord: LangVocabItem = allWords.find((w) => w.id === m.id) ?? {
-        id: m.id,
-        unitId: 1,
-        text: m.text,
-        reading: m.reading,
-        phonetic: m.phonetic,
-        meaningVi: m.meaningVi,
-        example: { target: m.text, vi: m.meaningVi },
-      };
-      const others = pickSmartLangDistractors(mWord, [], allWords, 3, idx * 23 + 7);
+      const mWord = mistakeWords[idx];
+      const others = pickSmartLangDistractors(mWord, [], allowedPool, 3, idx * 23 + 7, true, allowedPool, {
+        lang,
+        allowUntaughtFallback: false,
+      });
       return {
         id: `${lang}-mist-${m.id}`,
         kind: 'listen-meaning',
@@ -194,11 +279,22 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         phonetic: m.phonetic,
         meaningVi: m.meaningVi,
         options: shuffleWithSeed(
-          [{ label: m.meaningVi, value: m.id }, ...others.map((o) => ({ label: o.meaningVi, value: o.id }))],
+          [
+            { label: m.meaningVi, value: m.id },
+            ...others.map((o) => ({
+              label: o.meaningVi,
+              value: o.id,
+              diagTag: o.relation.primary,
+              relationTags: o.relation.tags,
+              diagDetail: o.relation.detail,
+              untaught: o.relation.untaught,
+            })),
+          ],
           idx * 31 + 11,
         ),
         answer: m.id,
         explainVi: `${m.text} (${m.phonetic}) = ${m.meaningVi}`,
+        sourceWord: mWord,
       };
     });
   }
@@ -378,12 +474,35 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   const finishQ = (ok: boolean, q: LangQuestion, msg?: string, userRaw?: string) => {
     if (feedback) return;
     attemptCount += 1;
+    const chosenOpt = !ok && userRaw && q.options ? q.options.find((o) => o.value === userRaw) : undefined;
+    const isUntaughtError =
+      !ok &&
+      Boolean(
+        chosenOpt?.untaught ||
+          chosenOpt?.diagTag === 'untaught-distractor' ||
+          (q.hasUntaughtDistractor && chosenOpt && chosenOpt.untaught),
+      );
+    const diagTag = chosenOpt?.diagTag;
+    const diagCode = !ok
+      ? classifyDiagnosticCode({
+          lang,
+          kind: q.kind,
+          diagTag,
+          detail: chosenOpt?.diagDetail,
+          untaught: isUntaughtError,
+        })
+      : undefined;
+
     const brainRes = recordBrainAttempt({
       lang,
       questionKind: q.kind,
       ok,
       responseMs: Date.now() - qStartedAt,
       isHardVariant: Boolean(q.hideHintsBeforeAnswer || isLegendary),
+      itemId: q.sourceWord?.id ?? q.id,
+      diagTag,
+      diagCode,
+      untaught: isUntaughtError,
     });
     // Nếu người học sai 2 câu liên tiếp -> tự bật lại gợi ý phiên âm/Furigana để kéo về vùng 80–85%
     if (brainRes.band === 'support' && !isLegendary) {
@@ -406,9 +525,16 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       feedback = { ok: true, msg: msg ?? q.explainVi };
     } else {
       combo = 0;
-      if (opts.mode !== 'placement' && opts.mode !== 'recover-heart') hearts = Math.max(0, hearts - 1);
+      if (!isUntaughtError && opts.mode !== 'placement' && opts.mode !== 'recover-heart') hearts = Math.max(0, hearts - 1);
       audioService.playSfx('err');
-      if (q.sourceWord) recordLangMistake(lang, q.sourceWord);
+      if (!isUntaughtError && q.sourceWord) {
+        recordLangMistake(lang, q.sourceWord, {
+          diagTag,
+          diagCode,
+          chosenValue: userRaw,
+          untaught: isUntaughtError,
+        });
+      }
       if (!q.isRetry && opts.mode !== 'placement') {
         queue.push({ ...q, id: `${q.id}-retry`, badge: 'Ôn lại câu vừa nhầm', isRetry: true });
       }

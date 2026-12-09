@@ -5,6 +5,7 @@
  */
 
 import type { LangCode, LangVocabItem } from '../data/lang/langTypes';
+import type { DistractorRelationTag } from './distractorDiagnostics';
 
 export interface LangMistakeEntry {
   id: string;
@@ -14,6 +15,13 @@ export interface LangMistakeEntry {
   phonetic: string;
   meaningVi: string;
   misses: number;
+  /** Thẻ chẩn đoán gần nhất của đáp án nhiễu người học chọn nhầm (YL-004). */
+  lastDiagTag?: DistractorRelationTag;
+  /** Mã lỗi 4 tầng gần nhất (vd `ja.listen.register.keigo`). */
+  lastDiagCode?: string;
+  /** Bộ đếm tích lũy theo mã lỗi chẩn đoán. */
+  diagCounts?: Record<string, number>;
+  lastChosenValue?: string;
 }
 
 export interface LangProgressStore {
@@ -126,11 +134,32 @@ export function saveLangMatchBest(lang: LangCode, score: number): boolean {
   return false;
 }
 
-export function recordLangMistake(lang: LangCode, word: LangVocabItem): void {
+export function recordLangMistake(
+  lang: LangCode,
+  word: LangVocabItem,
+  diag?: {
+    diagTag?: DistractorRelationTag;
+    diagCode?: string;
+    chosenValue?: string;
+    /** Sai vì từ/nhiễu chưa dạy -> KHÔNG tính lỗi người học (YL-002 / YL-004). */
+    untaught?: boolean;
+  },
+): void {
+  // Luật bất biến: sai "chưa dạy" không bao giờ tính là lỗi người học
+  if (diag?.untaught || diag?.diagTag === 'untaught-distractor') {
+    return;
+  }
   const st = loadLangProgress(lang);
+  const diagKey = diag?.diagCode || diag?.diagTag;
   const existing = st.mistakes.find((m) => m.id === word.id);
   if (existing) {
     existing.misses += 1;
+    if (diag?.diagTag) existing.lastDiagTag = diag.diagTag;
+    if (diag?.diagCode) existing.lastDiagCode = diag.diagCode;
+    if (diag?.chosenValue) existing.lastChosenValue = diag.chosenValue;
+    if (diagKey) {
+      existing.diagCounts = { ...(existing.diagCounts ?? {}), [diagKey]: (existing.diagCounts?.[diagKey] ?? 0) + 1 };
+    }
   } else {
     st.mistakes.unshift({
       id: word.id,
@@ -140,6 +169,10 @@ export function recordLangMistake(lang: LangCode, word: LangVocabItem): void {
       phonetic: word.phonetic,
       meaningVi: word.meaningVi,
       misses: 1,
+      lastDiagTag: diag?.diagTag,
+      lastDiagCode: diag?.diagCode,
+      lastChosenValue: diag?.chosenValue,
+      diagCounts: diagKey ? { [diagKey]: 1 } : undefined,
     });
   }
   st.mistakes = st.mistakes.slice(0, 60);

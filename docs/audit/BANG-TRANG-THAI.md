@@ -6,10 +6,10 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 
 | Mã | Tên ngắn | Tab | Phụ thuộc | Trạng thái |
 |---|---|---|---|---|
-| YL-001 | Rò rỉ đáp án nhiễu ZH: pool = toàn bộ stage, thi từ chưa học trong stage | A |  | ĐANG LÀM |
-| YL-002 | Rò rỉ đáp án nhiễu EN/JA: pool cấp unit vẫn chứa từ chưa dạy theo step, không có | A |  | ĐANG LÀM |
-| YL-003 | Câu nghe ở buổi ôn lỗi/hồi tim ZH có thể chứa 2 đáp án đồng âm | A |  | ĐANG LÀM |
-| YL-004 | Picker không xuất thẻ quan hệ chẩn đoán (relationTags) | A |  | ĐANG LÀM |
+| YL-001 | Rò rỉ đáp án nhiễu ZH: pool = toàn bộ stage, thi từ chưa học trong stage | A |  | CHỜ NGHIỆM THU |
+| YL-002 | Rò rỉ đáp án nhiễu EN/JA: pool cấp unit vẫn chứa từ chưa dạy theo step, không có | A |  | CHỜ NGHIỆM THU |
+| YL-003 | Câu nghe ở buổi ôn lỗi/hồi tim ZH có thể chứa 2 đáp án đồng âm | A |  | CHỜ NGHIỆM THU |
+| YL-004 | Picker không xuất thẻ quan hệ chẩn đoán (relationTags) | A |  | CHỜ NGHIỆM THU |
 | YL-005 | Phản hồi khi sai lộ trọn đáp án + retry biết trước đáp án vẫn tính qua |  |  | CHƯA LÀM |
 | YL-006 | IRT/FSRS hiệu chuẩn lệch vì dữ liệu nhiễu (lỗi hệ thống bị tính thành lỗi người  |  |  | CHƯA LÀM |
 | YL-007 | Chấm pinyin xoá cả dấu thanh — sai thanh vẫn được tính đúng |  |  | CHƯA LÀM |

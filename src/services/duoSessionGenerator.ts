@@ -9,6 +9,13 @@
  */
 
 import type { RadicalsBundle } from './contentLoader';
+import {
+  analyzeZhDistractorRelation,
+  inferPrebakedZhOptionDiag,
+  normalizeExactPinyinKey,
+  type DistractorRelationInfo,
+  type DistractorRelationTag,
+} from './distractorDiagnostics';
 import { buildRadicalAssemblyChallenge, type RadicalBuildChallenge } from './hanziEngine';
 import type { MistakeItem } from './mistakeBank';
 import {
@@ -43,6 +50,18 @@ export interface DuoOption {
   label: string;
   sub?: string;
   value: string;
+  /** Thẻ chẩn đoán chính cho đáp án nhiễu (YL-004). */
+  diagTag?: DistractorRelationTag;
+  /** Toàn bộ quan hệ chẩn đoán phát hiện được giữa nhiễu và từ đích. */
+  relationTags?: DistractorRelationTag[];
+  /** Chi tiết chẩn đoán phụ (vd cặp thanh '3->2', cặp âm đầu 'zh-ch'). */
+  diagDetail?: string;
+  /** Cờ true nếu nhiễu phải rút ngoài taught_set (khi taught_set < 4 từ). */
+  untaught?: boolean;
+}
+
+export interface ScoredWordDistractor extends WordItem {
+  relation: DistractorRelationInfo;
 }
 
 export interface DuoQuestion {
@@ -71,6 +90,8 @@ export interface DuoQuestion {
   isNewWord?: boolean;
   /** Ép ẩn Pinyin trước khi trả lời (cho bài Nghe thuần / Cấp 3-4 / Huyền Thoại). */
   hidePinyinBeforeAnswer?: boolean;
+  /** Cờ true nếu câu hỏi có bất kỳ đáp án nhiễu nào lấy ngoài taught_set (YL-001). */
+  hasUntaughtDistractor?: boolean;
 }
 
 export interface TopicMicroLesson {
@@ -427,13 +448,33 @@ function splitViTokens(sentenceVi: string): string[] {
     .filter(Boolean);
 }
 
+const zhDictByFirstCharCache = new WeakMap<WordItem[], Map<string, string[]>>();
+
+function getZhDictByFirstChar(vocabList: WordItem[]): Map<string, string[]> {
+  const cached = zhDictByFirstCharCache.get(vocabList);
+  if (cached) return cached;
+  const byFirst = new Map<string, string[]>();
+  const seen = new Set<string>();
+  for (const w of vocabList) {
+    const h = w.hanzi.trim();
+    if (h.length < 2 || seen.has(h)) continue;
+    seen.add(h);
+    const ch = h[0];
+    const bucket = byFirst.get(ch);
+    if (bucket) bucket.push(h);
+    else byFirst.set(ch, [h]);
+  }
+  for (const bucket of byFirst.values()) {
+    bucket.sort((a, b) => b.length - a.length);
+  }
+  zhDictByFirstCharCache.set(vocabList, byFirst);
+  return byFirst;
+}
+
 export function splitSentenceTokens(sentence: string, vocabList: WordItem[]): string[] {
   const clean = sentence.replace(/[，。！？、,.!?“”"'：:]/g, ' ').trim();
   if (!clean) return [];
-  const dict = vocabList
-    .map((w) => w.hanzi.trim())
-    .filter((h) => h.length >= 2)
-    .sort((a, b) => b.length - a.length);
+  const dictByFirst = getZhDictByFirstChar(vocabList);
   const out: string[] = [];
   let i = 0;
   while (i < clean.length) {
@@ -449,10 +490,13 @@ export function splitSentenceTokens(sentence: string, vocabList: WordItem[]): st
       continue;
     }
     let matched = '';
-    for (const w of dict) {
-      if (clean.startsWith(w, i)) {
-        matched = w;
-        break;
+    const bucket = dictByFirst.get(clean[i]);
+    if (bucket) {
+      for (const w of bucket) {
+        if (clean.startsWith(w, i)) {
+          matched = w;
+          break;
+        }
       }
     }
     if (matched) {
@@ -467,8 +511,11 @@ export function splitSentenceTokens(sentence: string, vocabList: WordItem[]): st
 }
 
 /**
- * Sinh đáp án nhiễu thông minh (Plausible Distractors):
- * Ưu tiên từ cùng Chủ đề / cùng bộ thủ / cùng độ dài / gần âm đọc thay vì bốc bừa.
+ * Sinh đáp án nhiễu thông minh (Plausible Distractors) có lọc cứng `allowedPool` (`taught_set`) — YL-001/YL-003/YL-004:
+ * - Khi truyền `allowedPool` (`taught_set`), chỉ bốc trong `allowedPool`.
+ * - `stagePool` chỉ còn là dự phòng khi `allowedPool.length < 4` (hoặc 0 ứng viên hợp lệ) và mọi lần dùng dự phòng
+ *   bắt buộc gắn cờ `untaught: true` + `diagTag: 'untaught-distractor'`.
+ * - Trả kèm `relation` (quan hệ thắng thế + tất cả `tags` + điểm) cho từng đáp án nhiễu.
  */
 export function pickSmartDistractors(
   target: WordItem,
@@ -477,49 +524,118 @@ export function pickSmartDistractors(
   count: number,
   seed: number,
   preferPhonetic = false,
-): WordItem[] {
+  allowedPool?: WordItem[],
+  opts?: {
+    avoidHomophones?: boolean;
+    lookalikeIndex?: Map<string, Set<string>>;
+    allowUntaughtFallback?: boolean;
+  },
+): ScoredWordDistractor[] {
   const topicSet = new Set(topicWords.map((w) => w.id));
-  const targetFirstPy = normalizePinyinInput(target.pinyin.split(/\s+/)[0] ?? '');
-  const targetInit = targetFirstPy.slice(0, 2);
+  const avoidHomophones = opts?.avoidHomophones ?? preferPhonetic;
+  const targetExactPy = normalizeExactPinyinKey(target.pinyin);
+  const targetMeaning = target.meaningVi.trim().toLowerCase();
 
-  const targetExactPy = target.pinyin.trim().toLowerCase();
-  const candidates = stagePool.filter((w) => {
-    if (w.id === target.id || w.hanzi === target.hanzi || w.meaningVi.trim().toLowerCase() === target.meaningVi.trim().toLowerCase()) {
-      return false;
-    }
-    // Ở bài Nghe thuần (`preferPhonetic = true`), TUYỆT ĐỐI loại bỏ từ đồng âm cả thanh điệu (vd: 他 tā / 她 tā, 在 zài / 再 zài, 做 zuò / 坐 zuò) để câu nghe không có 2 đáp án đọc giống hệt nhau!
-    if (preferPhonetic && w.pinyin.trim().toLowerCase() === targetExactPy) {
-      return false;
-    }
-    return true;
-  });
+  const usedIds = new Set<string>([target.id]);
+  const usedHanzi = new Set<string>([target.hanzi.trim()]);
+  const usedMeaning = new Set<string>([targetMeaning]);
+  const usedExactPy = new Set<string>(targetExactPy ? [targetExactPy] : []);
 
-  const scored = candidates.map((w, idx) => {
-    let score = 0;
-    if (topicSet.has(w.id)) score += 30;
-    if (w.radical && target.radical && w.radical === target.radical) score += 26;
-    if (w.hanzi.length === target.hanzi.length) score += 12;
-    if (w.partOfSpeech && target.partOfSpeech && w.partOfSpeech === target.partOfSpeech) score += 14;
-    if (preferPhonetic) {
-      const py = normalizePinyinInput(w.pinyin.split(/\s+/)[0] ?? '');
-      if (py === targetFirstPy) score += 40;
-      else if (targetInit && py.startsWith(targetInit)) score += 22;
+  const selectFromPool = (sourcePool: WordItem[], needed: number, untaught: boolean): ScoredWordDistractor[] => {
+    if (needed <= 0) return [];
+    const seenCandIds = new Set<string>();
+    const candidates: WordItem[] = [];
+    for (const w of sourcePool) {
+      if (seenCandIds.has(w.id)) continue;
+      seenCandIds.add(w.id);
+      if (usedIds.has(w.id) || usedHanzi.has(w.hanzi.trim())) continue;
+      const mk = w.meaningVi.trim().toLowerCase();
+      if (usedMeaning.has(mk)) continue;
+      if (avoidHomophones) {
+        const wPy = normalizeExactPinyinKey(w.pinyin);
+        if (wPy && usedExactPy.has(wPy)) continue;
+      }
+      candidates.push(w);
     }
-    // Thêm độ nhiễu xác định để tránh lặp y hệt nhau giữa các lần học
-    const jitter = ((seed * 31 + idx * 17) % 13);
-    return { w, score: score + jitter };
-  });
 
-  scored.sort((a, b) => b.score - a.score);
-  const picked: WordItem[] = [];
-  const usedMeaning = new Set<string>([target.meaningVi.trim().toLowerCase()]);
-  for (const item of scored) {
-    if (picked.length >= count) break;
-    const mk = item.w.meaningVi.trim().toLowerCase();
-    if (usedMeaning.has(mk)) continue;
-    usedMeaning.add(mk);
-    picked.push(item.w);
+    // Giữ tốc độ O(1) trên kho lớn (Stage 3–4 > 1.000 từ): luôn giữ đủ ứng viên cùng chủ đề / cùng bộ thủ / cùng âm đầu, lấy mẫu xác định phần còn lại
+    let evalCandidates = candidates;
+    if (candidates.length > 120) {
+      const priority: WordItem[] = [];
+      const rest: WordItem[] = [];
+      const tFirstPy = preferPhonetic ? normalizePinyinInput(target.pinyin.split(/\s+/)[0] ?? '') : '';
+      for (const w of candidates) {
+        if (
+          topicSet.has(w.id) ||
+          (typeof w.topicId === 'number' && w.topicId === target.topicId) ||
+          (w.radical && target.radical && w.radical === target.radical) ||
+          (tFirstPy && normalizePinyinInput(w.pinyin.split(/\s+/)[0] ?? '') === tFirstPy)
+        ) {
+          priority.push(w);
+        } else {
+          rest.push(w);
+        }
+      }
+      const budget = Math.max(24, 120 - priority.length);
+      if (rest.length > budget) {
+        const stride = Math.max(1, Math.floor(rest.length / budget));
+        const offset = Math.abs(seed) % stride;
+        const sampled: WordItem[] = [];
+        for (let i = offset; i < rest.length && sampled.length < budget; i += stride) {
+          sampled.push(rest[i]);
+        }
+        evalCandidates = [...priority, ...sampled];
+      } else {
+        evalCandidates = [...priority, ...rest];
+      }
+    }
+
+    const scored = evalCandidates.map((w, idx) => {
+      const relation = analyzeZhDistractorRelation(target, w, {
+        topicSet,
+        preferPhonetic,
+        lookalikeIndex: opts?.lookalikeIndex,
+        untaught,
+      });
+      const jitter = (seed * 31 + idx * 17) % 13;
+      return { w, relation, sortScore: relation.score + jitter };
+    });
+
+    scored.sort((a, b) => b.sortScore - a.sortScore);
+    const picked: ScoredWordDistractor[] = [];
+    for (const item of scored) {
+      if (picked.length >= needed) break;
+      const mk = item.w.meaningVi.trim().toLowerCase();
+      const hk = item.w.hanzi.trim();
+      const pk = normalizeExactPinyinKey(item.w.pinyin);
+      if (usedMeaning.has(mk) || usedHanzi.has(hk)) continue;
+      if (avoidHomophones && pk && usedExactPy.has(pk)) continue;
+      usedIds.add(item.w.id);
+      usedHanzi.add(hk);
+      usedMeaning.add(mk);
+      if (pk) usedExactPy.add(pk);
+      picked.push({ ...item.w, relation: item.relation });
+    }
+    return picked;
+  };
+
+  const hasAllowedPool = Array.isArray(allowedPool) && allowedPool.length > 0;
+  const primaryPool = hasAllowedPool ? allowedPool : stagePool;
+  const picked = selectFromPool(primaryPool, count, false);
+
+  // Dự phòng stagePool CHỈ khi taught_set < 4 từ (hoặc không có nổi 1 nhiễu hợp lệ) và luôn gắn cờ untaught-distractor
+  if (
+    hasAllowedPool &&
+    opts?.allowUntaughtFallback !== false &&
+    picked.length < count &&
+    (allowedPool.length < 4 || picked.length === 0)
+  ) {
+    const allowedIds = new Set(allowedPool.map((w) => w.id));
+    const fallbackCandidates = stagePool.filter((w) => !allowedIds.has(w.id));
+    const extra = selectFromPool(fallbackCandidates, count - picked.length, true);
+    picked.push(...extra);
   }
+
   return picked;
 }
 
@@ -539,6 +655,8 @@ export interface BuildSessionParams {
   lessonWords: WordItem[];
   recapWords?: WordItem[];
   stagePool: WordItem[];
+  /** Tập từ đã dạy (`taught_set`) của người học; nếu không truyền mặc định = lessonWords ∪ recapWords (YL-001). */
+  allowedPool?: WordItem[];
   grammar?: GrammarSpotlight;
   patterns?: PatternItem[];
   radicalsBundle?: RadicalsBundle | null;
@@ -600,23 +718,70 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
   const sessionWords = [...focusWords, ...interleave];
   if (sessionWords.length === 0) return [];
 
+  // Xây allowedPool cứng (taught_set) = hợp allowedPool truyền vào + lessonWords + recapWords (YL-001)
+  const effectiveAllowedPool: WordItem[] = [];
+  const seenAllowedIds = new Set<string>();
+  for (const w of [...lessonWords, ...recapWords, ...(params.allowedPool ?? [])]) {
+    if (seenAllowedIds.has(w.id)) continue;
+    seenAllowedIds.add(w.id);
+    effectiveAllowedPool.push(w);
+  }
+
   const qs: DuoQuestion[] = [];
-  const pickMeaningOpts = (target: WordItem, salt: number): DuoOption[] => {
-    const distractorPool = isGentleBeginner && lessonWords.length >= 4 ? lessonWords : pool;
-    const others = pickSmartDistractors(target, focusWords, distractorPool, 3, seed + salt, false);
-    return shuffleWithSeed([target, ...others], seed + salt + 7).map((w) => ({
-      label: w.meaningVi,
-      value: w.id,
-    }));
+  const pickMeaningOpts = (
+    target: WordItem,
+    salt: number,
+  ): { options: DuoOption[]; hasUntaughtDistractor: boolean } => {
+    const others = pickSmartDistractors(target, focusWords, pool, 3, seed + salt, false, effectiveAllowedPool);
+    const hasUntaughtDistractor = others.some((d) => Boolean(d.relation.untaught));
+    const options = shuffleWithSeed<DuoOption>(
+      [
+        { label: target.meaningVi, value: target.id },
+        ...others.map((d) => ({
+          label: d.meaningVi,
+          value: d.id,
+          diagTag: d.relation.primary,
+          relationTags: d.relation.tags,
+          diagDetail: d.relation.detail,
+          untaught: d.relation.untaught,
+        })),
+      ],
+      seed + salt + 7,
+    );
+    return { options, hasUntaughtDistractor };
   };
-  const pickHanziOpts = (target: WordItem, salt: number): DuoOption[] => {
-    const distractorPool = isGentleBeginner && lessonWords.length >= 4 ? lessonWords : pool;
-    const others = pickSmartDistractors(target, focusWords, distractorPool, 3, seed + salt, true);
-    return shuffleWithSeed([target, ...others], seed + salt + 11).map((w) => ({
-      label: w.hanzi,
-      sub: w.pinyin,
-      value: w.hanzi,
-    }));
+  const pickHanziOpts = (
+    target: WordItem,
+    salt: number,
+    isListening = true,
+  ): { options: DuoOption[]; hasUntaughtDistractor: boolean } => {
+    const others = pickSmartDistractors(
+      target,
+      focusWords,
+      pool,
+      3,
+      seed + salt,
+      isListening,
+      effectiveAllowedPool,
+      { avoidHomophones: isListening },
+    );
+    const hasUntaughtDistractor = others.some((d) => Boolean(d.relation.untaught));
+    const options = shuffleWithSeed<DuoOption>(
+      [
+        { label: target.hanzi, sub: target.pinyin, value: target.hanzi },
+        ...others.map((d) => ({
+          label: d.hanzi,
+          sub: d.pinyin,
+          value: d.hanzi,
+          diagTag: d.relation.primary,
+          relationTags: d.relation.tags,
+          diagDetail: d.relation.detail,
+          untaught: d.relation.untaught,
+        })),
+      ],
+      seed + salt + 11,
+    );
+    return { options, hasUntaughtDistractor };
   };
 
   // BẬC 1: Nạp từ mới — người mới tinh giới thiệu ĐỦ 100% toàn bộ từ lõi trong bài (không bỏ sót từ nào!)
@@ -626,6 +791,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
   );
   introWords.forEach((w, i) => {
     if (isLegendary) {
+      const built = pickHanziOpts(w, 10 + i * 13, true);
       qs.push({
         id: `leg-lh-${w.id}`,
         kind: 'listen-hanzi',
@@ -635,14 +801,16 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
         pinyin: w.pinyin,
         meaningVi: w.meaningVi,
         audio: w.audio,
-        options: pickHanziOpts(w, 10 + i * 13),
+        options: built.options,
         answer: w.hanzi,
         explainVi: `${w.hanzi} (${w.pinyin}) = ${w.meaningVi}`,
         coachTipVi: buildSmartMistakeCoach({ kind: 'listen-hanzi', word: w, grammar }),
         sourceWord: w,
         hidePinyinBeforeAnswer: true,
+        hasUntaughtDistractor: built.hasUntaughtDistractor || undefined,
       });
     } else {
+      const built = pickMeaningOpts(w, 10 + i * 13);
       qs.push({
         id: `duo-lm-${w.id}-${i}`,
         kind: 'listen-meaning',
@@ -652,12 +820,13 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
         pinyin: w.pinyin,
         meaningVi: w.meaningVi,
         audio: w.audio,
-        options: pickMeaningOpts(w, 10 + i * 13),
+        options: built.options,
         answer: w.id,
         explainVi: `${w.hanzi} (${w.pinyin}) = ${w.meaningVi}`,
         coachTipVi: buildSmartMistakeCoach({ kind: 'listen-meaning', word: w, grammar }),
         sourceWord: w,
         isNewWord: true,
+        hasUntaughtDistractor: built.hasUntaughtDistractor || undefined,
       });
     }
   });
@@ -698,6 +867,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
   // BẬC 2 (Người mới tinh & Bậc 2-3 chữ): Đảo chiều Nghĩa Việt -> Chọn Từ Hán (lặp lại chính từ vừa học!)
   if ((isGentleBeginner || isPhraseStepBeginner) && focusWords.length >= 2) {
     [focusWords[0], focusWords[1]].forEach((rw, idx) => {
+      const built = pickHanziOpts(rw, 18 + idx * 11, false);
       qs.push({
         id: `duo-m2h-${rw.id}-${idx}`,
         kind: 'meaning-to-hanzi',
@@ -707,12 +877,13 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
         pinyin: rw.pinyin,
         meaningVi: rw.meaningVi,
         audio: rw.audio,
-        options: pickHanziOpts(rw, 18 + idx * 11),
+        options: built.options,
         answer: rw.hanzi,
         explainVi: `${rw.hanzi} (${rw.pinyin}) = ${rw.meaningVi}`,
         coachTipVi: buildSmartMistakeCoach({ kind: 'listen-meaning', word: rw, grammar }),
         sourceWord: rw,
         hidePinyinBeforeAnswer: false,
+        hasUntaughtDistractor: built.hasUntaughtDistractor || undefined,
       });
     });
   }
@@ -720,6 +891,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
   // BẬC 2 (Câu 4): NGHE THUẦN -> CHỌN HÁN TỰ (Ẩn hoàn toàn Pinyin & Hán tự ở mức cao; bật Pinyin cho người mới!)
   const pureListenWord = focusWords[2] ?? focusWords[0];
   if (pureListenWord) {
+      const built = pickHanziOpts(pureListenWord, 25, true);
       qs.push({
         id: `duo-lh-${pureListenWord.id}`,
         kind: 'listen-hanzi',
@@ -729,12 +901,13 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
         pinyin: pureListenWord.pinyin,
         meaningVi: pureListenWord.meaningVi,
         audio: pureListenWord.audio,
-        options: pickHanziOpts(pureListenWord, 25),
+        options: built.options,
         answer: pureListenWord.hanzi,
         explainVi: `${pureListenWord.hanzi} (${pureListenWord.pinyin}) = ${pureListenWord.meaningVi}`,
         coachTipVi: buildSmartMistakeCoach({ kind: 'listen-hanzi', word: pureListenWord, grammar }),
         sourceWord: pureListenWord,
         hidePinyinBeforeAnswer: !isGentleBeginner && !isPhraseStepBeginner,
+        hasUntaughtDistractor: built.hasUntaughtDistractor || undefined,
       });
   }
 
@@ -829,9 +1002,18 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
         seed + 37,
       ).slice(0, 3);
       const toneName = (t: string) => (t === '5' ? 'Nhẹ' : `Thanh ${t}`);
-      const opts = shuffleWithSeed([correctPair, ...distractorPairs], seed + 41).map((p) => {
+      const opts: DuoOption[] = shuffleWithSeed([correctPair, ...distractorPairs], seed + 41).map((p) => {
         const [a, b] = p.split('-');
-        return { label: `${toneName(a)} + ${toneName(b)}`, sub: p, value: p };
+        return p === correctPair
+          ? { label: `${toneName(a)} + ${toneName(b)}`, sub: p, value: p }
+          : {
+              label: `${toneName(a)} + ${toneName(b)}`,
+              sub: p,
+              value: p,
+              diagTag: 'tone-only',
+              relationTags: ['tone-only'],
+              diagDetail: `${correctPair}->${p}`,
+            };
       });
       qs.push({
         id: `duo-tp-${twoSylWord.id}`,
@@ -858,6 +1040,17 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
       const toneWord = sessionWords[0];
       const tones = detectAllTones(toneWord.pinyin);
       const t1 = tones[0] ?? 1;
+      const ansTone = String(t1 === 5 ? 1 : t1);
+      const toneOpts: DuoOption[] = [
+        { label: 'Thanh 1 (ā)', sub: 'Đọc cao ngang · 55', value: '1' },
+        { label: 'Thanh 2 (á)', sub: 'Đi lên như dấu sắc · 35', value: '2' },
+        { label: 'Thanh 3 (ǎ)', sub: 'Trầm xuống rồi lên · 214', value: '3' },
+        { label: 'Thanh 4 (à)', sub: 'Xuống mạnh dứt khoát · 51', value: '4' },
+      ].map((o) =>
+        o.value === ansTone
+          ? o
+          : { ...o, diagTag: 'tone-only', relationTags: ['tone-only'], diagDetail: `${ansTone}->${o.value}` },
+      );
       qs.push({
         id: `duo-tone-${toneWord.id}`,
         kind: 'tone-identify',
@@ -867,13 +1060,8 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
         pinyin: toneWord.pinyin,
         meaningVi: toneWord.meaningVi,
         audio: toneWord.audio,
-        options: [
-          { label: 'Thanh 1 (ā)', sub: 'Đọc cao ngang · 55', value: '1' },
-          { label: 'Thanh 2 (á)', sub: 'Đi lên như dấu sắc · 35', value: '2' },
-          { label: 'Thanh 3 (ǎ)', sub: 'Trầm xuống rồi lên · 214', value: '3' },
-          { label: 'Thanh 4 (à)', sub: 'Xuống mạnh dứt khoát · 51', value: '4' },
-        ],
-        answer: String(t1 === 5 ? 1 : t1),
+        options: toneOpts,
+        answer: ansTone,
         explainVi: `"${toneWord.hanzi}" đọc là ${toneWord.pinyin} — mang Thanh ${t1}.`,
         sourceWord: toneWord,
         hidePinyinBeforeAnswer: true,
@@ -885,10 +1073,16 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
   if (radicalsBundle && !isGentleBeginner && !isSoftStarter && !isStage1Beginner) {
     const radChallenge = buildRadicalAssemblyChallenge(focusWords, radicalsBundle, seed + 47);
     if (radChallenge) {
-      const radOpts = shuffleWithSeed(
+      const radOpts: DuoOption[] = shuffleWithSeed<DuoOption>(
         [
           { label: radChallenge.radical, sub: radChallenge.radicalMeaningVi, value: radChallenge.radical },
-          ...radChallenge.distractorRadicals.map((d) => ({ label: d.sym, sub: d.meaningVi, value: d.sym })),
+          ...radChallenge.distractorRadicals.map((d) => ({
+            label: d.sym,
+            sub: d.meaningVi,
+            value: d.sym,
+            diagTag: 'same-radical' as const,
+            relationTags: ['same-radical', 'lookalike-char'] as DistractorRelationTag[],
+          })),
         ],
         seed + 53,
       );
@@ -990,11 +1184,13 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     const ex = listenTapWord.examples[0];
     const toks = splitSentenceTokens(ex.hanzi, pool);
     const tokSet = new Set(toks);
-    const taughtPool = [...lessonWords, ...recapWords].filter((w) => !tokSet.has(w.hanzi));
+    const taughtPool = effectiveAllowedPool.filter((w) => !tokSet.has(w.hanzi));
     const distractors = (
       taughtPool.length >= 2
         ? shuffleWithSeed(taughtPool, seed + 71).slice(0, 2)
-        : pickSmartDistractors(listenTapWord, lessonWords, pool, 2, seed + 71, true)
+        : pickSmartDistractors(listenTapWord, lessonWords, pool, 2, seed + 71, true, effectiveAllowedPool, {
+            avoidHomophones: true,
+          }).filter((d) => !tokSet.has(d.hanzi))
     ).map((d) => d.hanzi);
     qs.push({
       id: `duo-ltap-${listenTapWord.id}`,
@@ -1031,12 +1227,37 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
       seenPatVal.add(k);
       dedupChoices.push(c);
     }
-    const pOpts = shuffleWithSeed(
-      dedupChoices.map((c) => ({
-        label: c.hanzi,
-        sub: `${c.pinyin} · ${c.vi}`,
-        value: c.hanzi,
-      })),
+    const wordsByHanzi = new Map<string, WordItem>();
+    for (const w of [...effectiveAllowedPool, ...pool]) {
+      const k = w.hanzi.trim();
+      if (!wordsByHanzi.has(k)) wordsByHanzi.set(k, w);
+    }
+    const pOpts: DuoOption[] = shuffleWithSeed(
+      dedupChoices.map((c): DuoOption => {
+        if (c.hanzi.trim() === chosenPattern.slots.answerHanzi.trim()) {
+          return {
+            label: c.hanzi,
+            sub: `${c.pinyin} · ${c.vi}`,
+            value: c.hanzi,
+          };
+        }
+        const inferred = inferPrebakedZhOptionDiag(
+          chosenPattern.slots.answerHanzi,
+          c.hanzi,
+          c.pinyin,
+          c.vi,
+          wordsByHanzi,
+          'grammar-form',
+        );
+        return {
+          label: c.hanzi,
+          sub: `${c.pinyin} · ${c.vi}`,
+          value: c.hanzi,
+          diagTag: inferred.diagTag,
+          relationTags: inferred.relationTags,
+          diagDetail: inferred.diagDetail,
+        };
+      }),
       seed + 83,
     );
     qs.push({
@@ -1062,12 +1283,23 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     if (clozeWord) {
       const ex = clozeWord.examples[0];
       const blanked = ex.hanzi.replace(clozeWord.hanzi, '＿＿');
-      const others = pickSmartDistractors(clozeWord, lessonWords, pool, 3, seed + 79, false);
-      const opts = shuffleWithSeed([clozeWord, ...others], seed + 83).map((w) => ({
-        label: w.hanzi,
-        sub: w.pinyin,
-        value: w.hanzi,
-      }));
+      const others = pickSmartDistractors(clozeWord, lessonWords, pool, 3, seed + 79, false, effectiveAllowedPool);
+      const hasUntaught = others.some((d) => Boolean(d.relation.untaught));
+      const opts = shuffleWithSeed<DuoOption>(
+        [
+          { label: clozeWord.hanzi, sub: clozeWord.pinyin, value: clozeWord.hanzi },
+          ...others.map((d) => ({
+            label: d.hanzi,
+            sub: d.pinyin,
+            value: d.hanzi,
+            diagTag: d.relation.primary,
+            relationTags: d.relation.tags,
+            diagDetail: d.relation.detail,
+            untaught: d.relation.untaught,
+          })),
+        ],
+        seed + 83,
+      );
       qs.push({
         id: `duo-cloze-${clozeWord.id}`,
         kind: 'cloze-blank',
@@ -1084,6 +1316,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
         coachTipVi: buildSmartMistakeCoach({ kind: 'cloze-blank', word: clozeWord, grammar }),
         sourceWord: clozeWord,
         hidePinyinBeforeAnswer: isLegendary || stage >= 3,
+        hasUntaughtDistractor: hasUntaught || undefined,
       });
     }
   }
@@ -1101,11 +1334,13 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     const ex = wbWord.examples[0];
     const toks = splitSentenceTokens(ex.hanzi, pool);
     const tokSet = new Set(toks);
-    const taughtPool = [...lessonWords, ...recapWords].filter((w) => !tokSet.has(w.hanzi));
+    const taughtPool = effectiveAllowedPool.filter((w) => !tokSet.has(w.hanzi));
     const distractors = (
       taughtPool.length >= 2
         ? shuffleWithSeed(taughtPool, seed + 89).slice(0, 2)
-        : pickSmartDistractors(wbWord, lessonWords, pool, 2, seed + 89, false)
+        : pickSmartDistractors(wbWord, lessonWords, pool, 2, seed + 89, false, effectiveAllowedPool).filter(
+            (d) => !tokSet.has(d.hanzi),
+          )
     ).map((d) => d.hanzi);
     qs.push({
       id: `duo-wb-${wbWord.id}`,
@@ -1173,24 +1408,59 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
   return qs;
 }
 
-/** Xây bài ôn lỗi sai đa dạng dạng câu (Nghe thuần + Dịch câu + Ghép cặp). */
-export function buildVariedMistakeSession(mistakes: MistakeItem[], fallbackWords: WordItem[]): DuoQuestion[] {
-  const seed = Date.now() % 10000;
+/** Xây bài ôn lỗi sai đa dạng dạng câu (Nghe thuần + Dịch câu + Ghép cặp) — dùng chung bộ lọc đồng âm tuyệt đối (YL-003) & diagTag (YL-004). */
+export function buildVariedMistakeSession(
+  mistakes: MistakeItem[],
+  fallbackWords: WordItem[],
+  allowedPool?: WordItem[],
+  seedOverride?: number,
+): DuoQuestion[] {
+  const seed = seedOverride ?? Date.now() % 10000;
   const qs: DuoQuestion[] = [];
   const slice = mistakes.slice(0, 7);
+  const wordById = new Map(fallbackWords.map((w) => [w.id, w]));
+  const wordByHanzi = new Map(fallbackWords.map((w) => [w.hanzi.trim(), w]));
 
   slice.forEach((m, i) => {
-    const distractors = shuffleWithSeed(
-      fallbackWords.filter((w) => w.hanzi !== m.hanzi && w.meaningVi !== m.meaningVi),
+    const resolvedPinyin = m.pinyin || wordById.get(m.id)?.pinyin || wordByHanzi.get(m.hanzi.trim())?.pinyin || pinyinForHanzi(m.hanzi) || '';
+    const targetWord: WordItem = wordById.get(m.id) ??
+      wordByHanzi.get(m.hanzi.trim()) ?? {
+        id: m.id,
+        topicId: m.topicId,
+        hanzi: m.hanzi,
+        pinyin: resolvedPinyin,
+        meaningVi: m.meaningVi,
+        radical: '',
+        level: m.stage || 1,
+        audio: m.audio,
+        examples: [],
+      };
+    const distractors = pickSmartDistractors(
+      targetWord,
+      fallbackWords,
+      fallbackWords,
+      3,
       seed + i * 17,
-    ).slice(0, 3);
+      true,
+      allowedPool && allowedPool.length > 0 ? allowedPool : undefined,
+      { avoidHomophones: true },
+    );
+    const hasUntaught = distractors.some((d) => Boolean(d.relation.untaught));
 
     if (i % 2 === 1 && m.audio) {
-      // Câu lẻ có audio -> Nghe thuần chọn Hán tự!
-      const opts = shuffleWithSeed(
+      // Câu lẻ có audio -> Nghe thuần chọn Hán tự (đã chặn tuyệt đối đồng âm như 他/她/它)!
+      const opts = shuffleWithSeed<DuoOption>(
         [
-          { label: m.hanzi, sub: m.pinyin, value: m.hanzi },
-          ...distractors.map((d) => ({ label: d.hanzi, sub: d.pinyin, value: d.hanzi })),
+          { label: m.hanzi, sub: resolvedPinyin, value: m.hanzi },
+          ...distractors.map((d) => ({
+            label: d.hanzi,
+            sub: d.pinyin,
+            value: d.hanzi,
+            diagTag: d.relation.primary,
+            relationTags: d.relation.tags,
+            diagDetail: d.relation.detail,
+            untaught: d.relation.untaught,
+          })),
         ],
         seed + i * 29,
       );
@@ -1200,20 +1470,29 @@ export function buildVariedMistakeSession(mistakes: MistakeItem[], fallbackWords
         badge: `🎯 Sửa lỗi sai · Nghe thuần (nhầm ${m.misses} lần)`,
         promptVi: 'Nghe âm thanh và chọn đúng chữ Hán bạn từng nhầm:',
         hanzi: m.hanzi,
-        pinyin: m.pinyin || pinyinForHanzi(m.hanzi) || '',
+        pinyin: resolvedPinyin,
         meaningVi: m.meaningVi,
         audio: m.audio,
         options: opts,
         answer: m.hanzi,
-        explainVi: `${m.hanzi} (${m.pinyin || pinyinForHanzi(m.hanzi)}) = ${m.meaningVi}`,
+        explainVi: `${m.hanzi} (${resolvedPinyin}) = ${m.meaningVi}`,
+        sourceWord: targetWord,
         mistakeId: m.id,
         hidePinyinBeforeAnswer: true,
+        hasUntaughtDistractor: hasUntaught || undefined,
       });
     } else {
-      const opts = shuffleWithSeed(
+      const opts = shuffleWithSeed<DuoOption>(
         [
           { label: m.meaningVi, value: m.id },
-          ...distractors.map((d) => ({ label: d.meaningVi, value: d.id })),
+          ...distractors.map((d) => ({
+            label: d.meaningVi,
+            value: d.id,
+            diagTag: d.relation.primary,
+            relationTags: d.relation.tags,
+            diagDetail: d.relation.detail,
+            untaught: d.relation.untaught,
+          })),
         ],
         seed + i * 31,
       );
@@ -1223,13 +1502,15 @@ export function buildVariedMistakeSession(mistakes: MistakeItem[], fallbackWords
         badge: `🎯 Sửa lỗi sai (nhầm ${m.misses} lần)`,
         promptVi: 'Ôn lại từ bạn vừa nhầm — chọn nghĩa tiếng Việt đúng:',
         hanzi: m.hanzi,
-        pinyin: m.pinyin || pinyinForHanzi(m.hanzi) || '',
+        pinyin: resolvedPinyin,
         meaningVi: m.meaningVi,
         audio: m.audio,
         options: opts,
         answer: m.id,
-        explainVi: `${m.hanzi} (${m.pinyin || pinyinForHanzi(m.hanzi)}) = ${m.meaningVi}`,
+        explainVi: `${m.hanzi} (${resolvedPinyin}) = ${m.meaningVi}`,
+        sourceWord: targetWord,
         mistakeId: m.id,
+        hasUntaughtDistractor: hasUntaught || undefined,
       });
     }
   });
@@ -1254,35 +1535,62 @@ export function buildVariedMistakeSession(mistakes: MistakeItem[], fallbackWords
   return qs;
 }
 
-/** Xây bài 5 câu nhanh để "Luyện tập hồi +1 Tim" (Practice to Earn Hearts). */
-export function buildHeartRecoverySession(mistakes: MistakeItem[], stageWords: WordItem[]): DuoQuestion[] {
-  const seed = Date.now() % 10000;
+/** Xây bài 5 câu nhanh để "Luyện tập hồi +1 Tim" (Practice to Earn Hearts) — chặn tuyệt đối đồng âm (YL-003) & gắn diagTag (YL-004). */
+export function buildHeartRecoverySession(
+  mistakes: MistakeItem[],
+  stageWords: WordItem[],
+  allowedPool?: WordItem[],
+  seedOverride?: number,
+): DuoQuestion[] {
+  const seed = seedOverride ?? Date.now() % 10000;
   const qs: DuoQuestion[] = [];
-  const chosen: { id: string; hanzi: string; pinyin: string; meaningVi: string; audio?: string; mistakeId?: string }[] = [];
+  const sourcePool = allowedPool && allowedPool.length >= 4 ? allowedPool : stageWords;
+  const wordById = new Map(stageWords.map((w) => [w.id, w]));
+  const wordByHanzi = new Map(stageWords.map((w) => [w.hanzi.trim(), w]));
+  const chosen: { id: string; hanzi: string; pinyin: string; meaningVi: string; audio?: string; mistakeId?: string; word?: WordItem }[] = [];
 
   for (const m of mistakes.slice(0, 3)) {
+    const matched = wordById.get(m.id) ?? wordByHanzi.get(m.hanzi.trim());
     chosen.push({
       id: m.id,
       hanzi: m.hanzi,
-      pinyin: m.pinyin || pinyinForHanzi(m.hanzi) || '',
+      pinyin: m.pinyin || matched?.pinyin || pinyinForHanzi(m.hanzi) || '',
       meaningVi: m.meaningVi,
-      audio: m.audio,
+      audio: m.audio ?? matched?.audio,
       mistakeId: m.id,
+      word: matched,
     });
   }
   const usedHanzi = new Set(chosen.map((c) => c.hanzi));
-  for (const w of shuffleWithSeed(stageWords, seed + 9)) {
+  for (const w of shuffleWithSeed(sourcePool, seed + 9)) {
     if (chosen.length >= 5) break;
     if (usedHanzi.has(w.hanzi)) continue;
     usedHanzi.add(w.hanzi);
-    chosen.push({ id: w.id, hanzi: w.hanzi, pinyin: w.pinyin, meaningVi: w.meaningVi, audio: w.audio });
+    chosen.push({ id: w.id, hanzi: w.hanzi, pinyin: w.pinyin, meaningVi: w.meaningVi, audio: w.audio, word: w });
   }
 
   chosen.slice(0, 4).forEach((item, i) => {
-    const distractors = shuffleWithSeed(
-      stageWords.filter((w) => w.hanzi !== item.hanzi && w.meaningVi !== item.meaningVi),
+    const targetWord: WordItem = item.word ?? {
+      id: item.id,
+      hanzi: item.hanzi,
+      pinyin: item.pinyin,
+      meaningVi: item.meaningVi,
+      radical: '',
+      level: 1,
+      audio: item.audio,
+      examples: [],
+    };
+    const distractors = pickSmartDistractors(
+      targetWord,
+      sourcePool,
+      stageWords,
+      3,
       seed + i * 23,
-    ).slice(0, 3);
+      true,
+      allowedPool && allowedPool.length > 0 ? allowedPool : undefined,
+      { avoidHomophones: true },
+    );
+    const hasUntaught = distractors.some((d) => Boolean(d.relation.untaught));
     qs.push({
       id: `heal-${item.id}-${i}`,
       kind: 'listen-meaning',
@@ -1292,13 +1600,25 @@ export function buildHeartRecoverySession(mistakes: MistakeItem[], stageWords: W
       pinyin: item.pinyin,
       meaningVi: item.meaningVi,
       audio: item.audio,
-      options: shuffleWithSeed(
-        [{ label: item.meaningVi, value: item.id }, ...distractors.map((d) => ({ label: d.meaningVi, value: d.id }))],
+      options: shuffleWithSeed<DuoOption>(
+        [
+          { label: item.meaningVi, value: item.id },
+          ...distractors.map((d) => ({
+            label: d.meaningVi,
+            value: d.id,
+            diagTag: d.relation.primary,
+            relationTags: d.relation.tags,
+            diagDetail: d.relation.detail,
+            untaught: d.relation.untaught,
+          })),
+        ],
         seed + i * 29,
       ),
       answer: item.id,
       explainVi: `${item.hanzi} (${item.pinyin}) = ${item.meaningVi}`,
+      sourceWord: targetWord,
       mistakeId: item.mistakeId,
+      hasUntaughtDistractor: hasUntaught || undefined,
     });
   });
 
@@ -1349,10 +1669,19 @@ export function buildPlacementTestSession(
           pinyin: w.pinyin,
           meaningVi: w.meaningVi,
           audio: w.audio,
-          options: shuffleWithSeed([w, ...others], seed + stageNum * 19).map((x) => ({
-            label: x.meaningVi,
-            value: x.id,
-          })),
+          options: shuffleWithSeed<DuoOption>(
+            [
+              { label: w.meaningVi, value: w.id },
+              ...others.map((x) => ({
+                label: x.meaningVi,
+                value: x.id,
+                diagTag: x.relation.primary,
+                relationTags: x.relation.tags,
+                diagDetail: x.relation.detail,
+              })),
+            ],
+            seed + stageNum * 19,
+          ),
           answer: w.id,
           explainVi: `${w.hanzi} (${w.pinyin}) = ${w.meaningVi}`,
           hidePinyinBeforeAnswer: stageNum >= 2,
@@ -1368,11 +1697,20 @@ export function buildPlacementTestSession(
           pinyin: w.pinyin,
           meaningVi: w.meaningVi,
           audio: w.audio,
-          options: shuffleWithSeed([w, ...others], seed + stageNum * 23).map((x) => ({
-            label: x.hanzi,
-            sub: x.pinyin,
-            value: x.hanzi,
-          })),
+          options: shuffleWithSeed<DuoOption>(
+            [
+              { label: w.hanzi, sub: w.pinyin, value: w.hanzi },
+              ...others.map((x) => ({
+                label: x.hanzi,
+                sub: x.pinyin,
+                value: x.hanzi,
+                diagTag: x.relation.primary,
+                relationTags: x.relation.tags,
+                diagDetail: x.relation.detail,
+              })),
+            ],
+            seed + stageNum * 23,
+          ),
           answer: w.hanzi,
           explainVi: `${w.hanzi} (${w.pinyin}) = ${w.meaningVi}`,
           hidePinyinBeforeAnswer: true,
@@ -1397,11 +1735,20 @@ export function buildPlacementTestSession(
             sentenceHanzi: ex.hanzi,
             sentenceVi: ex.vi,
             audio: ex.audio,
-            options: shuffleWithSeed([clozeWord, ...clozeDist], seed + stageNum * 29).map((x) => ({
-              label: x.hanzi,
-              sub: x.pinyin,
-              value: x.hanzi,
-            })),
+            options: shuffleWithSeed<DuoOption>(
+              [
+                { label: clozeWord.hanzi, sub: clozeWord.pinyin, value: clozeWord.hanzi },
+                ...clozeDist.map((x) => ({
+                  label: x.hanzi,
+                  sub: x.pinyin,
+                  value: x.hanzi,
+                  diagTag: x.relation.primary,
+                  relationTags: x.relation.tags,
+                  diagDetail: x.relation.detail,
+                })),
+              ],
+              seed + stageNum * 29,
+            ),
             answer: clozeWord.hanzi,
             explainVi: `${ex.hanzi} (${ex.pinyin}) — ${ex.vi}`,
             hidePinyinBeforeAnswer: stageNum >= 2,
@@ -1417,10 +1764,19 @@ export function buildPlacementTestSession(
             pinyin: w.pinyin,
             meaningVi: w.meaningVi,
             audio: w.audio,
-            options: shuffleWithSeed([w, ...others], seed + stageNum * 29).map((x) => ({
-              label: x.meaningVi,
-              value: x.id,
-            })),
+            options: shuffleWithSeed<DuoOption>(
+              [
+                { label: w.meaningVi, value: w.id },
+                ...others.map((x) => ({
+                  label: x.meaningVi,
+                  value: x.id,
+                  diagTag: x.relation.primary,
+                  relationTags: x.relation.tags,
+                  diagDetail: x.relation.detail,
+                })),
+              ],
+              seed + stageNum * 29,
+            ),
             answer: w.id,
             explainVi: `${w.hanzi} (${w.pinyin}) = ${w.meaningVi}`,
             hidePinyinBeforeAnswer: stageNum >= 2,
@@ -1445,12 +1801,14 @@ export function buildComponentSession(params: {
   topicId: number;
   topicWords: WordItem[];
   stagePool: WordItem[];
+  allowedPool?: WordItem[];
   radicalsBundle: RadicalsBundle | null;
   seed?: number;
 }): DuoQuestion[] {
   const { topicId, topicWords, stagePool, radicalsBundle } = params;
   const seed = params.seed ?? (topicId * 131 + 17);
   const pool = stagePool.length >= 6 ? stagePool : topicWords;
+  const effectiveAllowed = params.allowedPool && params.allowedPool.length > 0 ? params.allowedPool : topicWords;
   const qs: DuoQuestion[] = [];
   const usedChars = new Set<string>();
 
@@ -1462,10 +1820,16 @@ export function buildComponentSession(params: {
       const rc = buildRadicalAssemblyChallenge(subset, radicalsBundle, seed + i * 19);
       if (!rc || usedChars.has(rc.char)) continue;
       usedChars.add(rc.char);
-      const radOpts = shuffleWithSeed(
+      const radOpts = shuffleWithSeed<DuoOption>(
         [
           { label: rc.radical, sub: rc.radicalMeaningVi, value: rc.radical },
-          ...rc.distractorRadicals.map((d) => ({ label: d.sym, sub: d.meaningVi, value: d.sym })),
+          ...rc.distractorRadicals.map((d) => ({
+            label: d.sym,
+            sub: d.meaningVi,
+            value: d.sym,
+            diagTag: 'same-radical' as const,
+            relationTags: ['same-radical', 'lookalike-char'] as DistractorRelationTag[],
+          })),
         ],
         seed + i * 23,
       );
@@ -1486,10 +1850,13 @@ export function buildComponentSession(params: {
     }
   }
 
-  // 2. 2 câu nghe thuần chọn mặt chữ Hán (đối chiếu chữ cùng bộ thủ/âm)
+  // 2. 2 câu nghe thuần chọn mặt chữ Hán (đối chiếu chữ cùng bộ thủ/âm, lọc cứng taught_set & đồng âm)
   const listenCandidates = shuffleWithSeed(topicWords.filter((w) => w.audio), seed + 41).slice(0, 2);
   listenCandidates.forEach((w, idx) => {
-    const others = pickSmartDistractors(w, topicWords, pool, 3, seed + 53 + idx * 11, true);
+    const others = pickSmartDistractors(w, topicWords, pool, 3, seed + 53 + idx * 11, true, effectiveAllowed, {
+      avoidHomophones: true,
+    });
+    const hasUntaught = others.some((d) => Boolean(d.relation.untaught));
     qs.push({
       id: `comp-lh-${w.id}`,
       kind: 'listen-hanzi',
@@ -1499,15 +1866,26 @@ export function buildComponentSession(params: {
       pinyin: w.pinyin,
       meaningVi: w.meaningVi,
       audio: w.audio,
-      options: shuffleWithSeed([w, ...others], seed + 61 + idx * 7).map((x) => ({
-        label: x.hanzi,
-        sub: x.pinyin,
-        value: x.hanzi,
-      })),
+      options: shuffleWithSeed<DuoOption>(
+        [
+          { label: w.hanzi, sub: w.pinyin, value: w.hanzi },
+          ...others.map((x) => ({
+            label: x.hanzi,
+            sub: x.pinyin,
+            value: x.hanzi,
+            diagTag: x.relation.primary,
+            relationTags: x.relation.tags,
+            diagDetail: x.relation.detail,
+            untaught: x.relation.untaught,
+          })),
+        ],
+        seed + 61 + idx * 7,
+      ),
       answer: w.hanzi,
       explainVi: `${w.hanzi} (${w.pinyin}) = ${w.meaningVi}`,
       sourceWord: w,
       hidePinyinBeforeAnswer: true,
+      hasUntaughtDistractor: hasUntaught || undefined,
     });
   });
 

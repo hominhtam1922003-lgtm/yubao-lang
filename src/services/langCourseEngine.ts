@@ -10,6 +10,12 @@ import type { LangCode, LangCourseBundle, LangUnit, LangVocabItem } from '../dat
 import { shuffleWithSeed } from '../utils/shuffle';
 import { fetchSealedContentJson } from './contentVault';
 import {
+  analyzeLangDistractorRelation,
+  inferPrebakedLangOptionDiag,
+  type DistractorRelationInfo,
+  type DistractorRelationTag,
+} from './distractorDiagnostics';
+import {
   loadLangProgress,
   markLangChestClaimed,
   markLangLegendaryDone,
@@ -190,6 +196,20 @@ export type LangQuestionKind =
   | 'translate-to-target'
   | 'quick-speak';
 
+export interface LangOption {
+  label: string;
+  sub?: string;
+  value: string;
+  diagTag?: DistractorRelationTag;
+  relationTags?: DistractorRelationTag[];
+  diagDetail?: string;
+  untaught?: boolean;
+}
+
+export interface ScoredLangDistractor extends LangVocabItem {
+  relation: DistractorRelationInfo;
+}
+
 export interface LangQuestion {
   id: string;
   kind: LangQuestionKind;
@@ -203,7 +223,7 @@ export interface LangQuestion {
   sentenceTarget?: string;
   sentenceReading?: string;
   sentenceVi?: string;
-  options?: { label: string; sub?: string; value: string }[];
+  options?: LangOption[];
   pairs?: { id: string; target: string; reading?: string; phonetic?: string; vi: string }[];
   bankTiles?: string[];
   answer: string;
@@ -213,6 +233,7 @@ export interface LangQuestion {
   hideHintsBeforeAnswer?: boolean;
   stageLevel?: number;
   isRetry?: boolean;
+  hasUntaughtDistractor?: boolean;
 }
 
 function normalizeEn(raw: string): string {
@@ -432,6 +453,30 @@ const JA_FIXED_LEXICON: string[] = [
 const JA_SINGLE_PARTICLES = new Set(['は', 'が', 'を', 'に', 'で', 'へ', 'と', 'の', 'も', 'か', 'ね', 'よ']);
 const JA_CLAUSE_ENDINGS = ['ていました', 'ています', 'ください', 'たいです', 'ましょう', 'でしょう', 'ました', 'ません', 'でした', 'ですか', 'ますか', 'です', 'ます'];
 
+const jaDictByFirstCharCache = new WeakMap<LangVocabItem[], Map<string, string[]>>();
+
+function getJaDictByFirstChar(vocabPool: LangVocabItem[]): Map<string, string[]> {
+  const cached = jaDictByFirstCharCache.get(vocabPool);
+  if (cached) return cached;
+  const dictSet = new Set<string>(JA_FIXED_LEXICON);
+  for (const w of vocabPool) {
+    const t = w.text.trim();
+    if (t.length >= 2) dictSet.add(t);
+  }
+  const byFirst = new Map<string, string[]>();
+  for (const w of dictSet) {
+    const ch = w[0];
+    const bucket = byFirst.get(ch);
+    if (bucket) bucket.push(w);
+    else byFirst.set(ch, [w]);
+  }
+  for (const bucket of byFirst.values()) {
+    bucket.sort((a, b) => b.length - a.length);
+  }
+  jaDictByFirstCharCache.set(vocabPool, byFirst);
+  return byFirst;
+}
+
 export function splitLangTargetTiles(lang: LangCode, sentence: string, vocabPool: LangVocabItem[] = []): string[] {
   if (lang === 'en') {
     return sentence
@@ -441,12 +486,7 @@ export function splitLangTargetTiles(lang: LangCode, sentence: string, vocabPool
   }
 
   // Tách tiếng Nhật theo ranh giới mệnh đề + từ điển khóa học + cụm Katakana/Kanji (TUYỆT ĐỐI không cắt vỡ giữa từ!)
-  const dictSet = new Set<string>(JA_FIXED_LEXICON);
-  for (const w of vocabPool) {
-    const t = w.text.trim();
-    if (t.length >= 2) dictSet.add(t);
-  }
-  const dict = Array.from(dictSet).sort((a, b) => b.length - a.length);
+  const dictByFirst = getJaDictByFirstChar(vocabPool);
 
   const clauses = sentence
     .split(/[。、！？「」『』・,.!?\u3000\s]+/)
@@ -469,10 +509,13 @@ export function splitLangTargetTiles(lang: LangCode, sentence: string, vocabPool
 
       // 1. Khớp dài nhất trong từ điển từ vựng + cụm cố định (VD: おはようございます, はじめまして, 先生, ベトナム人)
       let dictHit = '';
-      for (const w of dict) {
-        if (rest.startsWith(w)) {
-          dictHit = w;
-          break;
+      const bucket = dictByFirst.get(clause[i]);
+      if (bucket) {
+        for (const w of bucket) {
+          if (rest.startsWith(w)) {
+            dictHit = w;
+            break;
+          }
         }
       }
       if (dictHit) {
@@ -549,6 +592,10 @@ function pickExampleForWord(w: LangVocabItem, seed: number) {
   return all[Math.abs(seed) % all.length];
 }
 
+/**
+ * Sinh đáp án nhiễu thông minh EN/JA có lọc cứng `allowedPool` (`taught_set`) & xuất `relation` chẩn đoán (YL-002 / YL-004).
+ * - Khi truyền `allowedPool`: tuyệt đối KHÔNG rơi về `fallbackPool` toàn khóa (thiếu nhiễu thì giảm số option, leakage = 0).
+ */
 export function pickSmartLangDistractors(
   target: LangVocabItem,
   preferredPool: LangVocabItem[],
@@ -556,47 +603,98 @@ export function pickSmartLangDistractors(
   count: number,
   seed: number,
   avoidHomophones = false,
-): LangVocabItem[] {
+  allowedPool?: LangVocabItem[],
+  opts?: { lang?: LangCode; allowUntaughtFallback?: boolean },
+): ScoredLangDistractor[] {
   const prefIds = new Set(preferredPool.map((w) => w.id));
-  const targetStage = Math.ceil(target.unitId / 4);
-  const targetPhonetic = target.phonetic.trim().toLowerCase();
+  const lang: LangCode =
+    opts?.lang ?? (target.reading || /[\u3040-\u30ff\u4e00-\u9fff]/.test(target.text) ? 'ja' : 'en');
+  const targetPhonetic = (target.phonetic || '').trim().toLowerCase();
   const targetReading = (target.reading ?? '').trim().toLowerCase();
-  const seenKey = new Set<string>([target.id, target.text.toLowerCase(), target.meaningVi.toLowerCase()]);
-  const combined: LangVocabItem[] = [];
-  for (const w of [...preferredPool, ...fallbackPool]) {
-    if (w.id === target.id || w.text === target.text || w.meaningVi === target.meaningVi) continue;
-    if (avoidHomophones) {
-      const wp = w.phonetic.trim().toLowerCase();
-      const wr = (w.reading ?? '').trim().toLowerCase();
-      if ((wp && wp === targetPhonetic) || (wr && targetReading && wr === targetReading)) continue;
+
+  const usedIds = new Set<string>([target.id]);
+  const usedMean = new Set<string>([target.meaningVi.trim().toLowerCase()]);
+  const usedText = new Set<string>([target.text.trim().toLowerCase()]);
+  const usedPhonetic = new Set<string>(targetPhonetic ? [targetPhonetic] : []);
+  const usedReading = new Set<string>(targetReading ? [targetReading] : []);
+
+  const selectFrom = (source: LangVocabItem[], needed: number, untaught: boolean): ScoredLangDistractor[] => {
+    if (needed <= 0) return [];
+    // Tiền lọc nhanh khi kho > 140 từ để tránh duyệt toàn bộ 1.300 từ ở Stage 3–4 (vẫn giữ 100% preferredPool + cùng unitId)
+    let scanSource = source;
+    if (source.length > 140) {
+      const priority: LangVocabItem[] = [];
+      const rest: LangVocabItem[] = [];
+      for (const w of source) {
+        if (prefIds.has(w.id) || w.unitId === target.unitId) priority.push(w);
+        else rest.push(w);
+      }
+      const budget = Math.max(24, 140 - priority.length);
+      if (rest.length > budget) {
+        const stride = Math.max(1, Math.floor(rest.length / budget));
+        const offset = Math.abs(seed) % stride;
+        const sampled: LangVocabItem[] = [];
+        for (let i = offset; i < rest.length && sampled.length < budget; i += stride) {
+          sampled.push(rest[i]);
+        }
+        scanSource = [...priority, ...sampled];
+      } else {
+        scanSource = [...priority, ...rest];
+      }
     }
-    if (seenKey.has(w.id)) continue;
-    seenKey.add(w.id);
-    combined.push(w);
+
+    const seenCand = new Set<string>();
+    const combined: LangVocabItem[] = [];
+    for (const w of scanSource) {
+      if (seenCand.has(w.id)) continue;
+      seenCand.add(w.id);
+      const tKey = w.text.trim().toLowerCase();
+      const mKey = w.meaningVi.trim().toLowerCase();
+      if (usedIds.has(w.id) || usedText.has(tKey) || usedMean.has(mKey)) continue;
+      if (avoidHomophones) {
+        const wp = (w.phonetic || '').trim().toLowerCase();
+        const wr = (w.reading ?? '').trim().toLowerCase();
+        if ((wp && usedPhonetic.has(wp)) || (wr && usedReading.has(wr))) continue;
+      }
+      combined.push(w);
+    }
+
+    const scored = combined.map((w, idx) => {
+      const relation = analyzeLangDistractorRelation(lang, target, w, { preferredIds: prefIds, untaught });
+      const jitter = (seed * 31 + idx * 17) % 11;
+      return { w, relation, sortScore: relation.score + jitter };
+    });
+    scored.sort((a, b) => b.sortScore - a.sortScore);
+
+    const out: ScoredLangDistractor[] = [];
+    for (const item of scored) {
+      if (out.length >= needed) break;
+      const mKey = item.w.meaningVi.trim().toLowerCase();
+      const tKey = item.w.text.trim().toLowerCase();
+      const wp = (item.w.phonetic || '').trim().toLowerCase();
+      const wr = (item.w.reading ?? '').trim().toLowerCase();
+      if (usedMean.has(mKey) || usedText.has(tKey)) continue;
+      if (avoidHomophones && ((wp && usedPhonetic.has(wp)) || (wr && usedReading.has(wr)))) continue;
+      usedIds.add(item.w.id);
+      usedMean.add(mKey);
+      usedText.add(tKey);
+      if (wp) usedPhonetic.add(wp);
+      if (wr) usedReading.add(wr);
+      out.push({ ...item.w, relation: item.relation });
+    }
+    return out;
+  };
+
+  const hasAllowed = Array.isArray(allowedPool) && allowedPool.length > 0;
+  const primarySource = hasAllowed ? allowedPool : [...preferredPool, ...fallbackPool];
+  const out = selectFrom(primarySource, count, false);
+
+  if (hasAllowed && opts?.allowUntaughtFallback === true && out.length < count) {
+    const allowedIds = new Set(allowedPool.map((w) => w.id));
+    const fallbackOnly = fallbackPool.filter((w) => !allowedIds.has(w.id));
+    out.push(...selectFrom(fallbackOnly, count - out.length, true));
   }
-  const scored = combined.map((w, idx) => {
-    let score = 0;
-    if (prefIds.has(w.id)) score += 45;
-    if (w.unitId === target.unitId) score += 35;
-    else if (Math.ceil(w.unitId / 4) === targetStage) score += 18;
-    if (w.pos && target.pos && w.pos === target.pos) score += 16;
-    if (Math.abs(w.text.length - target.text.length) <= 3) score += 8;
-    const jitter = (seed * 31 + idx * 17) % 11;
-    return { w, score: score + jitter };
-  });
-  scored.sort((a, b) => b.score - a.score);
-  const out: LangVocabItem[] = [];
-  const usedMean = new Set<string>([target.meaningVi.toLowerCase()]);
-  const usedText = new Set<string>([target.text.toLowerCase()]);
-  for (const item of scored) {
-    if (out.length >= count) break;
-    const mKey = item.w.meaningVi.toLowerCase();
-    const tKey = item.w.text.toLowerCase();
-    if (usedMean.has(mKey) || usedText.has(tKey)) continue;
-    usedMean.add(mKey);
-    usedText.add(tKey);
-    out.push(item.w);
-  }
+
   return out;
 }
 
@@ -623,6 +721,8 @@ export function buildLangLessonSession(params: {
   stepIndex: number;
   allCourseWords: LangVocabItem[];
   extraStageWords?: LangVocabItem[];
+  /** Tập từ đã dạy (`taught_set`) cho đường chính EN/JA (YL-002). Nếu bỏ trống, tự lấy các bước 1..stepIndex trong unit hiện tại. */
+  allowedPool?: LangVocabItem[];
   isLegendary?: boolean;
   startingLevel?: number;
   seed?: number;
@@ -632,19 +732,45 @@ export function buildLangLessonSession(params: {
   const micro = buildLangMicroLessons(unit, extraStageWords, lang);
   const seed = params.seed ?? (unit.id * 97 + stepIndex * 31);
   const isGentleBeginner = !isLegendary && unit.stage === 1 && startingLevel <= 1 && stepIndex <= 3;
+  const clampedStepIdx = Math.min(micro.length - 1, Math.max(0, stepIndex - 1));
   const baseChosen = isLegendary
     ? shuffleWithSeed(mergedWords, seed + 5).slice(0, 8)
-    : (micro[Math.min(micro.length - 1, Math.max(0, stepIndex - 1))]?.words ?? mergedWords.slice(0, 5));
+    : (micro[clampedStepIdx]?.words ?? mergedWords.slice(0, 5));
   const chosen = baseChosen.slice(0, 6);
   const pool = allCourseWords.length >= 8 ? allCourseWords : mergedWords;
+
+  // Xây allowedPool cứng (taught_set) — tuyệt đối bỏ fallback toàn khóa (YL-002)
+  const effectiveAllowedPool: LangVocabItem[] = [];
+  const seenAllowed = new Set<string>();
+  const defaultUnitTaught = isLegendary
+    ? mergedWords
+    : micro.slice(0, clampedStepIdx + 1).flatMap((m) => m.words);
+  const sourceAllowed =
+    params.allowedPool && params.allowedPool.length > 0
+      ? [...chosen, ...params.allowedPool]
+      : [...chosen, ...defaultUnitTaught];
+  for (const w of sourceAllowed) {
+    if (seenAllowed.has(w.id)) continue;
+    seenAllowed.add(w.id);
+    effectiveAllowedPool.push(w);
+  }
+
   const qs: LangQuestion[] = [];
 
-  const pickDistractors = (target: LangVocabItem, salt: number, count = 3, avoidHomophones = false): LangVocabItem[] =>
-    pickSmartLangDistractors(target, chosen, mergedWords.length >= 6 ? mergedWords : pool, count, seed + salt, avoidHomophones);
+  const pickDistractors = (
+    target: LangVocabItem,
+    salt: number,
+    count = 3,
+    avoidHomophones = false,
+  ): ScoredLangDistractor[] =>
+    pickSmartLangDistractors(target, chosen, effectiveAllowedPool, count, seed + salt, avoidHomophones, effectiveAllowedPool, {
+      lang,
+      allowUntaughtFallback: false,
+    });
 
   // 1-2 (người mới hoàn toàn: giới thiệu ĐỦ CẢ 4 từ lõi có IPA/Furigana; chuẩn: 2 câu)
   chosen.slice(0, isGentleBeginner ? chosen.length : 2).forEach((w, idx) => {
-    const dist = pickDistractors(w, 11 + idx * 17);
+    const dist = pickDistractors(w, 11 + idx * 17, 3, isLegendary);
     if (isLegendary) {
       qs.push({
         id: `${lang}-leg-lt-${w.id}`,
@@ -656,11 +782,21 @@ export function buildLangLessonSession(params: {
         phonetic: w.phonetic,
         hanViet: w.hanViet,
         meaningVi: w.meaningVi,
-        options: shuffleWithSeed([w, ...dist], seed + 13 + idx).map((x) => ({
-          label: x.text,
-          sub: formatLangSub(lang, x),
-          value: x.text,
-        })),
+        options: shuffleWithSeed<LangOption>(
+          [
+            { label: w.text, sub: formatLangSub(lang, w), value: w.text },
+            ...dist.map((x) => ({
+              label: x.text,
+              sub: formatLangSub(lang, x),
+              value: x.text,
+              diagTag: x.relation.primary,
+              relationTags: x.relation.tags,
+              diagDetail: x.relation.detail,
+              untaught: x.relation.untaught,
+            })),
+          ],
+          seed + 13 + idx,
+        ),
         answer: w.text,
         explainVi: formatLangExplain(lang, w),
         coachTipVi: w.noteVi || unit.grammar.vsVietnameseVi,
@@ -678,10 +814,20 @@ export function buildLangLessonSession(params: {
         phonetic: w.phonetic,
         hanViet: w.hanViet,
         meaningVi: w.meaningVi,
-        options: shuffleWithSeed([w, ...dist], seed + 17 + idx).map((x) => ({
-          label: x.meaningVi,
-          value: x.id,
-        })),
+        options: shuffleWithSeed<LangOption>(
+          [
+            { label: w.meaningVi, value: w.id },
+            ...dist.map((x) => ({
+              label: x.meaningVi,
+              value: x.id,
+              diagTag: x.relation.primary,
+              relationTags: x.relation.tags,
+              diagDetail: x.relation.detail,
+              untaught: x.relation.untaught,
+            })),
+          ],
+          seed + 17 + idx,
+        ),
         answer: w.id,
         explainVi: formatLangExplain(lang, w),
         coachTipVi: w.noteVi || (w.hanViet ? `Âm Hán–Việt: ${w.hanViet}` : undefined),
@@ -735,11 +881,21 @@ export function buildLangLessonSession(params: {
         reading: rw.reading,
         phonetic: rw.phonetic,
         meaningVi: rw.meaningVi,
-        options: shuffleWithSeed([rw, ...dist], seed + 33 + idx).map((x) => ({
-          label: x.text,
-          sub: formatLangSub(lang, x),
-          value: x.text,
-        })),
+        options: shuffleWithSeed<LangOption>(
+          [
+            { label: rw.text, sub: formatLangSub(lang, rw), value: rw.text },
+            ...dist.map((x) => ({
+              label: x.text,
+              sub: formatLangSub(lang, x),
+              value: x.text,
+              diagTag: x.relation.primary,
+              relationTags: x.relation.tags,
+              diagDetail: x.relation.detail,
+              untaught: x.relation.untaught,
+            })),
+          ],
+          seed + 33 + idx,
+        ),
         answer: rw.text,
         explainVi: formatLangExplain(lang, rw),
         coachTipVi: rw.noteVi,
@@ -762,11 +918,21 @@ export function buildLangLessonSession(params: {
       reading: pureW.reading,
       phonetic: pureW.phonetic,
       meaningVi: pureW.meaningVi,
-      options: shuffleWithSeed([pureW, ...dist], seed + 47).map((x) => ({
-        label: x.text,
-        sub: formatLangSub(lang, x),
-        value: x.text,
-      })),
+      options: shuffleWithSeed<LangOption>(
+        [
+          { label: pureW.text, sub: formatLangSub(lang, pureW), value: pureW.text },
+          ...dist.map((x) => ({
+            label: x.text,
+            sub: formatLangSub(lang, x),
+            value: x.text,
+            diagTag: x.relation.primary,
+            relationTags: x.relation.tags,
+            diagDetail: x.relation.detail,
+            untaught: x.relation.untaught,
+          })),
+        ],
+        seed + 47,
+      ),
       answer: pureW.text,
       explainVi: `${pureW.text} (${pureW.phonetic}) = ${pureW.meaningVi}`,
       coachTipVi: pureW.noteVi,
@@ -806,6 +972,11 @@ export function buildLangLessonSession(params: {
   // 6: Điền khung ngữ pháp (`patterns`) — bỏ qua ở 3 bài đầu người mới tinh (tránh chứa từ chưa học như "Where/from" hay "わたし/学生")
   if (!isGentleBeginner && unit.patterns.length > 0) {
     const pat = unit.patterns[(stepIndex - 1) % unit.patterns.length];
+    const wordsByText = new Map<string, LangVocabItem>();
+    for (const w of mergedWords) {
+      const key = w.text.trim().toLowerCase();
+      if (!wordsByText.has(key)) wordsByText.set(key, w);
+    }
     qs.push({
       id: `${lang}-pat-${pat.id}`,
       kind: 'pattern-cloze',
@@ -814,11 +985,24 @@ export function buildLangLessonSession(params: {
       targetText: pat.frame.replace(/_{2,}/g, '＿＿'),
       sentenceTarget: pat.exampleTarget,
       sentenceVi: pat.exampleVi,
-      options: shuffleWithSeed(pat.choices, seed + 59).map((c) => ({
-        label: c.text,
-        sub: c.sub ? `${c.sub} · ${c.vi}` : c.vi,
-        value: c.text,
-      })),
+      options: shuffleWithSeed(pat.choices, seed + 59).map((c): LangOption => {
+        if (c.text.trim() === pat.answer.trim()) {
+          return {
+            label: c.text,
+            sub: c.sub ? `${c.sub} · ${c.vi}` : c.vi,
+            value: c.text,
+          };
+        }
+        const inferred = inferPrebakedLangOptionDiag(lang, pat.answer, c.text, wordsByText, 'grammar-form');
+        return {
+          label: c.text,
+          sub: c.sub ? `${c.sub} · ${c.vi}` : c.vi,
+          value: c.text,
+          diagTag: inferred.diagTag,
+          relationTags: inferred.relationTags,
+          diagDetail: inferred.diagDetail,
+        };
+      }),
       answer: pat.answer,
       explainVi: `${pat.exampleTarget} — ${pat.exampleVi}`,
       coachTipVi: unit.grammar.commonMistakeVi,
@@ -913,7 +1097,16 @@ export function buildLangPlacementSession(course: LangCourseBundle): LangQuestio
     const stWords = stUnits.flatMap((u) => u.words);
     const sample = shuffleWithSeed(stWords, st.id * 41 + 7).slice(0, 2);
     sample.forEach((w, idx) => {
-      const others = pickSmartLangDistractors(w, stWords.filter((x) => x.unitId === w.unitId), stWords, 3, st.id * 19 + idx * 11);
+      const others = pickSmartLangDistractors(
+        w,
+        stWords.filter((x) => x.unitId === w.unitId),
+        stWords,
+        3,
+        st.id * 19 + idx * 11,
+        idx === 1,
+        undefined,
+        { lang },
+      );
       qs.push({
         id: `${lang}-place-s${st.id}-${idx}`,
         kind: idx === 0 ? 'listen-meaning' : 'listen-target',
@@ -925,8 +1118,33 @@ export function buildLangPlacementSession(course: LangCourseBundle): LangQuestio
         meaningVi: w.meaningVi,
         options:
           idx === 0
-            ? shuffleWithSeed([w, ...others], st.id * 23).map((x) => ({ label: x.meaningVi, value: x.id }))
-            : shuffleWithSeed([w, ...others], st.id * 29).map((x) => ({ label: x.text, sub: x.phonetic, value: x.text })),
+            ? shuffleWithSeed<LangOption>(
+                [
+                  { label: w.meaningVi, value: w.id },
+                  ...others.map((x) => ({
+                    label: x.meaningVi,
+                    value: x.id,
+                    diagTag: x.relation.primary,
+                    relationTags: x.relation.tags,
+                    diagDetail: x.relation.detail,
+                  })),
+                ],
+                st.id * 23,
+              )
+            : shuffleWithSeed<LangOption>(
+                [
+                  { label: w.text, sub: xSubFallback(w), value: w.text },
+                  ...others.map((x) => ({
+                    label: x.text,
+                    sub: xSubFallback(x),
+                    value: x.text,
+                    diagTag: x.relation.primary,
+                    relationTags: x.relation.tags,
+                    diagDetail: x.relation.detail,
+                  })),
+                ],
+                st.id * 29,
+              ),
         answer: idx === 0 ? w.id : w.text,
         explainVi: `${w.text} (${w.phonetic}) = ${w.meaningVi}`,
         hideHintsBeforeAnswer: idx === 1 || st.id >= 3,
@@ -937,14 +1155,57 @@ export function buildLangPlacementSession(course: LangCourseBundle): LangQuestio
   return qs;
 }
 
-export function buildLangHeartRecoverySession(course: LangCourseBundle): LangQuestion[] {
+function xSubFallback(w: LangVocabItem): string {
+  return w.phonetic;
+}
+
+export function buildLangHeartRecoverySession(
+  course: LangCourseBundle,
+  allowedPool?: LangVocabItem[],
+  seedOverride?: number,
+): LangQuestion[] {
   const lang = course.lang;
-  const allWords = course.units.flatMap((u) => u.words);
   const lp = loadLangProgress(lang);
-  const sample = shuffleWithSeed(allWords, (Date.now() % 997) + 13).slice(0, 5);
+  const seed = seedOverride ?? (Date.now() % 997) + 13;
+
+  // Chốt chặn cứng taught_set cho đường phụ hồi tim (YL-002):
+  // Nếu không truyền allowedPool, chỉ gom từ của các bước đã hoàn thành (hoặc unit 1 bước 1 nếu người mới).
+  let effectivePool: LangVocabItem[];
+  if (allowedPool && allowedPool.length > 0) {
+    effectivePool = allowedPool;
+  } else {
+    const completedSet = new Set(lp.completedSteps);
+    const taught: LangVocabItem[] = [];
+    const seen = new Set<string>();
+    for (const u of course.units) {
+      const micros = buildLangMicroLessons(u, [], lang);
+      for (const m of micros) {
+        if (completedSet.has(`u${u.id}:s${m.stepIndex}`) || lp.legendaryUnits.includes(u.id)) {
+          for (const w of m.words) {
+            if (!seen.has(w.id)) {
+              seen.add(w.id);
+              taught.push(w);
+            }
+          }
+        }
+      }
+    }
+    effectivePool = taught.length >= 4 ? taught : (buildLangMicroLessons(course.units[0], [], lang)[0]?.words ?? course.units[0].words.slice(0, 6));
+  }
+
+  const sample = shuffleWithSeed(effectivePool, seed).slice(0, 5);
   const qs: LangQuestion[] = [];
   sample.slice(0, 4).forEach((w, idx) => {
-    const dist = pickSmartLangDistractors(w, allWords.filter((x) => x.unitId === w.unitId), allWords, 3, idx * 31 + 5);
+    const dist = pickSmartLangDistractors(
+      w,
+      effectivePool.filter((x) => x.unitId === w.unitId),
+      effectivePool,
+      3,
+      idx * 31 + 5,
+      true,
+      effectivePool,
+      { lang, allowUntaughtFallback: false },
+    );
     qs.push({
       id: `${lang}-heal-${w.id}-${idx}`,
       kind: 'listen-meaning',
@@ -954,12 +1215,25 @@ export function buildLangHeartRecoverySession(course: LangCourseBundle): LangQue
       reading: w.reading,
       phonetic: w.phonetic,
       meaningVi: w.meaningVi,
-      options: shuffleWithSeed([w, ...dist], idx * 17 + 9).map((x) => ({ label: x.meaningVi, value: x.id })),
+      options: shuffleWithSeed<LangOption>(
+        [
+          { label: w.meaningVi, value: w.id },
+          ...dist.map((x) => ({
+            label: x.meaningVi,
+            value: x.id,
+            diagTag: x.relation.primary,
+            relationTags: x.relation.tags,
+            diagDetail: x.relation.detail,
+            untaught: x.relation.untaught,
+          })),
+        ],
+        idx * 17 + 9,
+      ),
       answer: w.id,
       explainVi: `${w.text} (${w.phonetic}) = ${w.meaningVi}`,
+      sourceWord: w,
     });
   });
-  void lp;
   qs.push({
     id: `${lang}-heal-mp`,
     kind: 'match-pairs',

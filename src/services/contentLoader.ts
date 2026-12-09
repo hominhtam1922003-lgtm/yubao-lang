@@ -1,6 +1,7 @@
 import type { CurriculumMeta, LessonItem, ReadingItem, WordItem } from '../types/curriculum';
 import { fetchSealedContentJson } from './contentVault';
 import type { CurriculumTrack } from './db';
+import type { PrereqMapFile } from './prereqGraph';
 import { ensureSettings } from './srsEngine';
 
 export interface RadicalsBundle {
@@ -29,6 +30,7 @@ const cache = {
   curriculum: null as CurriculumMeta | null,
   curriculumFile: null as string | null,
   radicals: null as RadicalsBundle | null,
+  prereqMap: null as PrereqMapFile | null,
   track: null as CurriculumTrack | null,
   wordsByStage: new Map<string, WordItem[]>(),
   lessonsByStage: new Map<string, LessonItem[]>(),
@@ -107,6 +109,13 @@ export async function loadRadicals(): Promise<RadicalsBundle> {
     cache.radicals = await fetchJson<RadicalsBundle>('content/radicals.json');
   }
   return cache.radicals;
+}
+
+export async function loadPrereqMap(): Promise<PrereqMapFile | null> {
+  if (!cache.prereqMap) {
+    cache.prereqMap = await fetchSealedContentJson<PrereqMapFile>('content/prereq-map.json').catch(() => null);
+  }
+  return cache.prereqMap;
 }
 
 export async function loadStageWords(stage = 1): Promise<WordItem[]> {

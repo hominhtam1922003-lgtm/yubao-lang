@@ -8,6 +8,7 @@
  *      (R ∈ [0.50, 0.86]) để tự động tiêm 1–2 câu ôn tập đúng thời điểm vào ngay giữa bài học mới.
  */
 import type { ActiveLanguage, SrsCardRecord } from './db';
+import type { DistractorRelationTag } from './distractorDiagnostics';
 
 export type BrainSkill = 'listen' | 'read' | 'write' | 'speak';
 export type DifficultyBand = 'support' | 'optimal' | 'challenge';
@@ -155,13 +156,27 @@ export function recordBrainAttempt(opts: {
   ok: boolean;
   responseMs?: number;
   isHardVariant?: boolean;
-}): { state: LangBrainState; predictedBefore: number; band: DifficultyBand } {
+  itemId?: string;
+  diagTag?: DistractorRelationTag;
+  diagCode?: string;
+  /** Sai vì mục/nhiễu chưa dạy -> KHÔNG phạt theta/IRT và KHÔNG tính là lỗi người học (YL-001 / YL-004). */
+  untaught?: boolean;
+}): { state: LangBrainState; predictedBefore: number; band: DifficultyBand; skippedUntaught?: boolean } {
   const store = loadBrainStore();
   const cur = store[opts.lang];
   const meta = QUESTION_DIFFICULTY_BETA[opts.questionKind] ?? { skill: 'read' as BrainSkill, beta: 0 };
   const effectiveBeta = meta.beta + (opts.isHardVariant ? 0.35 : 0);
-
   const predicted = predictSuccessProbability(cur.theta[meta.skill], effectiveBeta);
+
+  if (!opts.ok && (opts.untaught || opts.diagTag === 'untaught-distractor')) {
+    return {
+      state: cur,
+      predictedBefore: predicted,
+      band: classifyDifficultyBand(cur),
+      skippedUntaught: true,
+    };
+  }
+
   const actual = opts.ok ? 1 : 0;
   // K-factor lớn hơn ở giai đoạn đầu để hội tụ nhanh năng lực thật (như Elo)
   const baseK = cur.attempts < 15 ? 0.28 : 0.16;
