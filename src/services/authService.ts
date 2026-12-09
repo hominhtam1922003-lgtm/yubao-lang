@@ -58,6 +58,7 @@ import {
   readProgressAndSettingsUnlocked,
 } from './srsEngine';
 import {
+  auditCloudBackupPrivacy,
   getUtf8ByteLength,
   MAX_BACKUP_BYTES,
   MAX_FIRESTORE_DOC_UTF8_BYTES,
@@ -1160,7 +1161,13 @@ export async function syncCloudProgress(): Promise<{ ok: boolean; error?: string
         return merged;
       });
 
-      // Bước 4: Đóng dấu toàn vẹn + kiểm tra kích thước + ghi cloud
+      // Bước 4: Kiểm định riêng tư D-02 + đóng dấu toàn vẹn + kiểm tra kích thước + ghi cloud (YL-156)
+      const privacyAudit = auditCloudBackupPrivacy(finalData);
+      if (!privacyAudit.ok) {
+        const errMsg = `Phát hiện dữ kiện riêng tư không được phép tải lên đám mây (${privacyAudit.forbiddenKeysFound.join(', ')}) — đã dừng đồng bộ theo D-02.`;
+        console.warn('[Yubao Sync] Blocked cloud upload by D-02 privacy audit:', privacyAudit.forbiddenKeysFound);
+        return recordSyncFailure(errMsg, 'privacy-audit-failed');
+      }
       const serialized = JSON.stringify(signBackupEnvelope(finalData));
       const utf8Bytes = getUtf8ByteLength(serialized);
       if (serialized.length > MAX_BACKUP_BYTES || utf8Bytes > MAX_FIRESTORE_DOC_UTF8_BYTES) {

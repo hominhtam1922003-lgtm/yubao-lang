@@ -790,3 +790,46 @@ export function validateAndSanitizeBackup(
     wasClamped,
   };
 }
+
+const FORBIDDEN_CLOUD_PRIVACY_KEYS = new Set([
+  'rawTypedAnswer',
+  'typedAnswer',
+  'attemptLog',
+  'attemptLogs',
+  'rawAttemptEvents',
+  'promptPreview',
+  'pcm',
+  'pcmBuffer',
+  'wavBlob',
+  'audioBlob',
+  'recordedAudio',
+]);
+
+/**
+ * Kiểm định riêng tư payload `backup_v3` trước khi gửi lên Firestore (`D-02` & `YL-135` & `YL-156`):
+ * đảm bảo 0 chuỗi đáp án gõ tự do nguyên văn, 0 mảng `attemptLog` thô, 0 dữ liệu âm thanh PCM/WAV.
+ */
+export function auditCloudBackupPrivacy(backup: LangCloudBackup | Record<string, unknown>): {
+  ok: boolean;
+  forbiddenKeysFound: string[];
+} {
+  const found: string[] = [];
+  const walk = (node: unknown, pathPrefix: string, depth: number): void => {
+    if (depth > 8 || node === null || node === undefined || typeof node !== 'object') return;
+    if (Array.isArray(node)) {
+      for (let i = 0; i < Math.min(node.length, 200); i++) {
+        walk(node[i], `${pathPrefix}[${i}]`, depth + 1);
+      }
+      return;
+    }
+    for (const [k, v] of Object.entries(node as Record<string, unknown>)) {
+      const nextPath = pathPrefix ? `${pathPrefix}.${k}` : k;
+      if (FORBIDDEN_CLOUD_PRIVACY_KEYS.has(k)) {
+        found.push(nextPath);
+      }
+      walk(v, nextPath, depth + 1);
+    }
+  };
+  walk(backup, '', 0);
+  return { ok: found.length === 0, forbiddenKeysFound: found };
+}

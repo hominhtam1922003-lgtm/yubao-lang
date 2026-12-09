@@ -13,8 +13,8 @@ import {
   getAuthState,
   hasPendingOfflineSync,
   syncCloudProgress,
-  type LangCloudBackup,
 } from './authService';
+import { auditCloudBackupPrivacy } from './securityGuard';
 import { detectPlatformEnv, type PlatformEnvSnapshot } from './platformEnv';
 import {
   onCloudSyncSucceeded,
@@ -35,19 +35,7 @@ export type CloudSyncIndicatorState =
   | { kind: 'pending-offline'; labelVi: string; pendingChanges: number; lastError: string | null }
   | { kind: 'guest-local'; labelVi: string };
 
-const FORBIDDEN_CLOUD_KEYS = new Set([
-  'rawTypedAnswer',
-  'typedAnswer',
-  'attemptLog',
-  'attemptLogs',
-  'rawAttemptEvents',
-  'promptPreview',
-  'pcm',
-  'pcmBuffer',
-  'wavBlob',
-  'audioBlob',
-  'recordedAudio',
-]);
+export { auditCloudBackupPrivacy };
 
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 let retryTimer: ReturnType<typeof setTimeout> | null = null;
@@ -290,32 +278,4 @@ export function shouldShowSafariPostLesson1SyncPrompt(opts: {
     ? 'Tiến độ của bạn đang chỉ lưu trên tab Safari này (có thể tự dọn sau 7 ngày không mở). Đăng nhập 1 chạm hoặc tải file sao lưu (.json) để giữ vĩnh viễn nhé!'
     : 'Tiến độ của bạn đang lưu cục bộ trên trình duyệt này. Bật sao lưu đám mây hoặc tải file sao lưu (.json) để giữ an toàn khi đổi máy.';
   return { show: true, highPrioritySafariTab, messageVi };
-}
-
-/**
- * Kiểm định payload `backup_v3` trước khi gửi lên Firestore (`D-02` & `YL-135`):
- * đảm bảo 0 chuỗi đáp án gõ tự do nguyên văn, 0 mảng `attemptLog` thô, 0 dữ liệu âm thanh PCM/WAV.
- */
-export function auditCloudBackupPrivacy(backup: LangCloudBackup | Record<string, unknown>): {
-  ok: boolean;
-  forbiddenKeysFound: string[];
-} {
-  const found: string[] = [];
-  const walk = (node: unknown, pathPrefix: string, depth: number): void => {
-    if (depth > 8 || node === null || node === undefined || typeof node !== 'object') return;
-    if (Array.isArray(node)) {
-      for (let i = 0; i < Math.min(node.length, 50); i++) {
-        walk(node[i], `${pathPrefix}[${i}]`, depth + 1);
-      }
-      return;
-    }
-    for (const [k, v] of Object.entries(node as Record<string, unknown>)) {
-      if (FORBIDDEN_CLOUD_KEYS.has(k)) {
-        found.push(pathPrefix ? `${pathPrefix}.${k}` : k);
-      }
-      walk(v, pathPrefix ? `${pathPrefix}.${k}` : k, depth + 1);
-    }
-  };
-  walk(backup, '', 0);
-  return { ok: found.length === 0, forbiddenKeysFound: found };
 }
