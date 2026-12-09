@@ -49,7 +49,11 @@ import {
   langWordToNearSynonymUnit,
   zhWordToNearSynonymUnit,
 } from './nearSynonymEngine';
-import { hydrateFlaggedContentItemIds, isFlaggedContentItem } from './weaknessProfile';
+import {
+  hydrateFlaggedContentItemIds,
+  isFlaggedContentItem,
+  upsertWeaknessProfilesFromSession,
+} from './weaknessProfile';
 
 export const MAX_SESSION_SUMMARY_WEAKNESSES = 3; // D-03
 export const MAX_SESSION_IMPROVED_ITEMS = 2;
@@ -289,11 +293,18 @@ function buildRealLearnerExample(ev: AttemptLogRecord): SessionWeaknessExample {
   };
 }
 
+const persistedWeaknessSessionKeys = new Set<string>();
+
+export function resetPersistedWeaknessSessionCacheForTests(): void {
+  persistedWeaknessSessionKeys.clear();
+}
+
 /**
  * Tạo bảng chẩn đoán sau buổi học (`SessionDiagnosticSummary` — SPEC-BOT-LOI Mục 2.3):
  * - Cứng trần `weaknesses.length <= 3` (D-03).
  * - Loại sạch 100% sự kiện `untaught`, `seenAnswerRetry`, `flaggedContent`, `low-asr-unverified`.
  * - Ưu tiên: điểm yếu đã xác nhận (>= 3 sai / >= 2 buổi / >= 40%) tái xuất trong phiên > mã lỗi sai >= 2 lần trong phiên.
+ * - Tự động cập nhật hồ sơ điểm yếu dài hạn 4 trạng thái vào IndexedDB (`upsertWeaknessProfilesFromSession` — YL-146).
  */
 export function buildSessionDiagnosticSummary(
   sessionEvents: readonly AttemptLogRecord[],
@@ -302,6 +313,16 @@ export function buildSessionDiagnosticSummary(
   const orderedSession = [...sessionEvents].sort((a, b) => a.ts - b.ts);
   const sessionId = orderedSession[0]?.sessionId ?? 'session-empty';
   const lang: ActiveLanguage = orderedSession[0]?.lang ?? 'zh';
+
+  if (orderedSession.length > 0 && sessionId !== 'session-empty') {
+    const scope = orderedSession[0]?.scope || getActiveAccountScope();
+    const dedupKey = `${scope}::${sessionId}::${orderedSession.length}`;
+    if (!persistedWeaknessSessionKeys.has(dedupKey)) {
+      if (persistedWeaknessSessionKeys.size >= 200) persistedWeaknessSessionKeys.clear();
+      persistedWeaknessSessionKeys.add(dedupKey);
+      void upsertWeaknessProfilesFromSession(orderedSession, historicalEvents, { scope }).catch(() => {});
+    }
+  }
 
   const durationMs =
     orderedSession.length >= 2
