@@ -12,8 +12,8 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "小美和小明是好朋友。他们常常在一起聊天。聊天的时候，他们觉得非常高兴。",
-        "vi": "Xiao Mei và Xiao Ming là bạn tốt. Họ thường xuyên cùng nhau trò chuyện. Lúc trò chuyện, họ cảm thấy vô cùng vui vẻ.",
+        "hanzi": "小美和小明是好朋友。他们经常在一起聊天。聊天的时候，他们觉得非常高兴。",
+        "vi": "Tiểu Mỹ và Tiểu Minh là bạn tốt. Họ thường xuyên cùng nhau trò chuyện. Lúc trò chuyện, họ cảm thấy vô cùng vui vẻ.",
         "tokens": [
           {
             "w": "小美",
@@ -48,8 +48,8 @@
             "pinyin": "tā men"
           },
           {
-            "w": "常常",
-            "pinyin": "cháng cháng"
+            "w": "经常",
+            "pinyin": "jīng cháng"
           },
           {
             "w": "在",
@@ -70,8 +70,7 @@
           },
           {
             "w": "聊天",
-            "pinyin": "liáo tiān",
-            "isNew": true
+            "pinyin": "liáo tiān"
           },
           {
             "w": "的",
@@ -235,8 +234,8 @@
         "audioSlow": "audio/slow-26dd35f44f23.mp3"
       },
       {
-        "hanzi": "后来小美去了别的城市学习。虽然他们不在一个地方，但是他们一直联系。他们经常用手机联系。",
-        "vi": "Sau đó Xiao Mei đã đi thành phố khác học tập. Mặc dù họ không ở một nơi, nhưng họ vẫn luôn liên lạc. Họ thường xuyên dùng điện thoại liên lạc.",
+        "hanzi": "后来小美去了别的学校学习。虽然他们不在一个学校，但是他们经常联系。他们经常用手机联系。",
+        "vi": "Sau đó Tiểu Mỹ đã đi học ở trường khác. Mặc dù họ không học cùng một trường, nhưng họ vẫn thường xuyên liên lạc. Họ thường dùng điện thoại liên lạc.",
         "tokens": [
           {
             "w": "后来",
@@ -259,8 +258,8 @@
             "pinyin": "bié de"
           },
           {
-            "w": "城市",
-            "pinyin": "chéng shì"
+            "w": "学校",
+            "pinyin": "xué xiào"
           },
           {
             "w": "学习",
@@ -287,16 +286,12 @@
             "pinyin": "zài"
           },
           {
-            "w": "一",
-            "pinyin": "yī"
+            "w": "一个",
+            "pinyin": "yī ge"
           },
           {
-            "w": "个",
-            "pinyin": "gè"
-          },
-          {
-            "w": "地方",
-            "pinyin": "dì fāng"
+            "w": "学校",
+            "pinyin": "xué xiào"
           },
           {
             "w": "，",
@@ -311,8 +306,8 @@
             "pinyin": "tā men"
           },
           {
-            "w": "一直",
-            "pinyin": "yī zhí"
+            "w": "经常",
+            "pinyin": "jīng cháng"
           },
           {
             "w": "联系",
@@ -341,8 +336,7 @@
           },
           {
             "w": "联系",
-            "pinyin": "lián xì",
-            "isNew": true
+            "pinyin": "lián xì"
           },
           {
             "w": "。",
@@ -353,8 +347,8 @@
         "audioSlow": "audio/slow-3216f2bce59c.mp3"
       },
       {
-        "hanzi": "小明给小美发了电话。小美看到手机马上回了电话。他们觉得这样联系非常方便。",
-        "vi": "Xiao Ming đã gọi điện cho Xiao Mei. Xiao Mei nhìn thấy điện thoại lập tức gọi lại điện thoại. Họ cảm thấy liên lạc như thế này vô cùng tiện lợi.",
+        "hanzi": "小明给小美打了电话。小美看到手机就回了电话。他们觉得这样联系非常方便。",
+        "vi": "Tiểu Minh đã gọi điện cho Tiểu Mỹ. Tiểu Mỹ thấy điện thoại liền gọi lại ngay. Họ cảm thấy liên lạc như thế này vô cùng tiện lợi.",
         "tokens": [
           {
             "w": "小明",
@@ -369,8 +363,8 @@
             "pinyin": "xiǎo měi"
           },
           {
-            "w": "发",
-            "pinyin": "fā"
+            "w": "打",
+            "pinyin": "dǎ"
           },
           {
             "w": "了",
@@ -397,8 +391,8 @@
             "pinyin": "shǒu jī"
           },
           {
-            "w": "马上",
-            "pinyin": "mǎ shàng"
+            "w": "就",
+            "pinyin": "jiù"
           },
           {
             "w": "回",
@@ -430,8 +424,7 @@
           },
           {
             "w": "联系",
-            "pinyin": "lián xì",
-            "isNew": true
+            "pinyin": "lián xì"
           },
           {
             "w": "非常",
@@ -454,7 +447,7 @@
       {
         "id": "rq17-1",
         "type": "mcq",
-        "q": "小美和小明常常在一起做什么？",
+        "q": "小美和小明经常在一起做什么？",
         "options": [
           "聊天",
           "买东西",
@@ -466,7 +459,7 @@
       {
         "id": "rq17-2",
         "type": "tf",
-        "q": "小美去别的城市学习以后，他们就不联系了。",
+        "q": "小美去别的学校学习后，他们就不联系了。",
         "options": [
           "正确",
           "错误"
@@ -501,7 +494,7 @@
     "topicId": 18,
     "title": "周末打算",
     "mode": "study",
-    "knownPercent": 93,
+    "knownPercent": 90,
     "newWords": [
       "迟到",
       "打算",
@@ -668,7 +661,7 @@
         "audioSlow": "audio/slow-e5f7114336fc.mp3"
       },
       {
-        "hanzi": "可是，小美觉得周末应该多休息一会儿。小美告诉大家，她常常起得很晚。小美说自己可能会迟到，请大家不要生气。",
+        "hanzi": "可是，小美觉得周末应该多休息一会儿。小美告诉大家，她经常起得很晚。小美说自己可能会迟到，请大家不要生气。",
         "vi": "Thế nhưng, Tiểu Mỹ cảm thấy cuối tuần nên nghỉ ngơi thêm một lúc. Tiểu Mỹ nói với mọi người rằng cô ấy thường dậy rất muộn. Tiểu Mỹ nói bản thân có lẽ sẽ đi muộn, xin mọi người đừng tức giận.",
         "tokens": [
           {
@@ -732,8 +725,8 @@
             "pinyin": "tā"
           },
           {
-            "w": "常常",
-            "pinyin": "cháng cháng"
+            "w": "经常",
+            "pinyin": "jīng cháng"
           },
           {
             "w": "起",
@@ -793,8 +786,12 @@
             "pinyin": "dà jiā"
           },
           {
-            "w": "不要",
-            "pinyin": "bù yào"
+            "w": "不",
+            "pinyin": "bù"
+          },
+          {
+            "w": "要",
+            "pinyin": "yào"
           },
           {
             "w": "生气",
@@ -1089,7 +1086,7 @@
       {
         "id": "rq18-2",
         "type": "tf",
-        "q": "小美常常起得很晚，她可能会迟到。",
+        "q": "小美经常起得很晚，她可能会迟到。",
         "options": [
           "Đúng",
           "Sai"
@@ -1124,7 +1121,7 @@
     "topicId": 19,
     "title": "王老师的节目与演员",
     "mode": "fluent",
-    "knownPercent": 91,
+    "knownPercent": 87,
     "newWords": [
       "演员",
       "节目"
@@ -1722,7 +1719,7 @@
     "topicId": 20,
     "title": "运动与体育馆",
     "mode": "study",
-    "knownPercent": 94,
+    "knownPercent": 93,
     "newWords": [
       "体育馆",
       "加油",
@@ -2765,8 +2762,8 @@
         "audioSlow": "audio/slow-2e89862a0be2.mp3"
       },
       {
-        "hanzi": "小美也想去北京。她打电话给小明，问他要不要一起去。小明说他已经准备好了。他们两个人在电话里聊了很多，他们都觉得这次旅游一定很有意思。",
-        "vi": "Tiểu Mỹ cũng muốn đi Bắc Kinh. Cô ấy gọi điện cho Tiểu Minh, hỏi anh ấy có muốn đi cùng không. Tiểu Minh nói anh ấy đã chuẩn bị xong rồi. Hai người họ nói chuyện rất nhiều trong điện thoại, họ đều cảm thấy chuyến du lịch lần này nhất định rất thú vị.",
+        "hanzi": "小美也想去北京。她打电话给小明，问他要不要一起去。小明说他已经准备好了。他们两个人在电话里说了很多，他们都觉得这次旅游一定很有意思。",
+        "vi": "Tiểu Mỹ cũng muốn đi Bắc Kinh. Cô ấy gọi điện cho Tiểu Minh, hỏi cậu ấy có muốn đi cùng không. Tiểu Minh nói cậu ấy đã chuẩn bị xong rồi. Hai người họ nói chuyện rất nhiều qua điện thoại, họ đều cảm thấy chuyến du lịch lần này nhất định rất thú vị.",
         "tokens": [
           {
             "w": "小美",
@@ -2786,7 +2783,7 @@
           },
           {
             "w": "北京",
-            "pinyin": "Běi jīng"
+            "pinyin": "běi jīng"
           },
           {
             "w": "。",
@@ -2821,8 +2818,12 @@
             "pinyin": "tā"
           },
           {
-            "w": "要不",
-            "pinyin": "yào bù"
+            "w": "要",
+            "pinyin": "yào"
+          },
+          {
+            "w": "不",
+            "pinyin": "bù"
           },
           {
             "w": "要",
@@ -2877,12 +2878,12 @@
             "pinyin": "tā men"
           },
           {
-            "w": "两",
-            "pinyin": "liǎng"
+            "w": "两个",
+            "pinyin": "liǎng gè"
           },
           {
-            "w": "个人",
-            "pinyin": "gè rén"
+            "w": "人",
+            "pinyin": "rén"
           },
           {
             "w": "在",
@@ -2897,20 +2898,16 @@
             "pinyin": "lǐ"
           },
           {
-            "w": "聊",
-            "pinyin": "liáo"
+            "w": "说",
+            "pinyin": "shuō"
           },
           {
             "w": "了",
             "pinyin": "le"
           },
           {
-            "w": "很",
-            "pinyin": "hěn"
-          },
-          {
-            "w": "多",
-            "pinyin": "duō"
+            "w": "很多",
+            "pinyin": "hěn duō"
           },
           {
             "w": "，",
@@ -3202,7 +3199,7 @@
     "topicId": 22,
     "title": "春节的故事",
     "mode": "study",
-    "knownPercent": 92,
+    "knownPercent": 91,
     "newWords": [
       "热闹",
       "节日",
@@ -3210,28 +3207,24 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "中国春节是一个非常重要的节日。每到这个节日的时候，大家都觉得很高兴。街上的人特别多，真的非常热闹。",
-        "vi": "Tết Nguyên Đán Trung Quốc là một ngày lễ rất quan trọng. Mỗi khi đến dịp lễ này, mọi người đều cảm thấy rất vui. Người trên phố đặc biệt đông, thực sự rất náo nhiệt.",
+        "hanzi": "中国春节是一个非常重要的节日。每到这个节日的时候，大家都觉得很高兴。路上的人特别多，真的非常热闹。",
+        "vi": "Tết Nguyên Đán Trung Quốc là một ngày lễ rất quan trọng. Mỗi khi đến dịp lễ này, mọi người đều cảm thấy rất vui. Người trên đường đặc biệt đông, thực sự rất náo nhiệt.",
         "tokens": [
           {
             "w": "中国",
-            "pinyin": "Zhōng guó"
+            "pinyin": "zhōng guó"
           },
           {
             "w": "春节",
-            "pinyin": "Chūn jié"
+            "pinyin": "chūn jié"
           },
           {
             "w": "是",
             "pinyin": "shì"
           },
           {
-            "w": "一",
-            "pinyin": "yī"
-          },
-          {
-            "w": "个",
-            "pinyin": "gè"
+            "w": "一个",
+            "pinyin": "yī ge"
           },
           {
             "w": "非常",
@@ -3263,17 +3256,12 @@
             "pinyin": "dào"
           },
           {
-            "w": "这",
-            "pinyin": "zhè"
-          },
-          {
-            "w": "个",
-            "pinyin": "gè"
+            "w": "这个",
+            "pinyin": "zhè ge"
           },
           {
             "w": "节日",
-            "pinyin": "jié rì",
-            "isNew": true
+            "pinyin": "jié rì"
           },
           {
             "w": "的",
@@ -3312,12 +3300,8 @@
             "pinyin": ""
           },
           {
-            "w": "街",
-            "pinyin": "jiē"
-          },
-          {
-            "w": "上",
-            "pinyin": "shàng"
+            "w": "路上",
+            "pinyin": "lù shang"
           },
           {
             "w": "的",
@@ -3775,15 +3759,15 @@
     "topicId": 23,
     "title": "小明和小美",
     "mode": "fluent",
-    "knownPercent": 94,
+    "knownPercent": 91,
     "newWords": [
       "紧张",
       "聪明"
     ],
     "paragraphs": [
       {
-        "hanzi": "小明是一个非常聪明的人。他每天都去学校学习很多东西。王老师常常说他很聪明。",
-        "vi": "Tiểu Minh là một người rất thông minh. Cậu ấy mỗi ngày đều đến trường học rất nhiều thứ. Vương lão sư thường nói cậu ấy rất thông minh.",
+        "hanzi": "小明是一个非常聪明的人。他每天都去学校学习很多东西。王老师经常说他很聪明。",
+        "vi": "Tiểu Minh là một người rất thông minh. Cậu ấy mỗi ngày đều đến trường học rất nhiều thứ. Thầy Vương thường nói cậu ấy rất thông minh.",
         "tokens": [
           {
             "w": "小明",
@@ -3794,12 +3778,8 @@
             "pinyin": "shì"
           },
           {
-            "w": "一",
-            "pinyin": "yī"
-          },
-          {
-            "w": "个",
-            "pinyin": "gè"
+            "w": "一个",
+            "pinyin": "yī ge"
           },
           {
             "w": "非常",
@@ -3827,12 +3807,8 @@
             "pinyin": "tā"
           },
           {
-            "w": "每",
-            "pinyin": "měi"
-          },
-          {
-            "w": "天",
-            "pinyin": "tiān"
+            "w": "每天",
+            "pinyin": "měi tiān"
           },
           {
             "w": "都",
@@ -3851,12 +3827,8 @@
             "pinyin": "xué xí"
           },
           {
-            "w": "很",
-            "pinyin": "hěn"
-          },
-          {
-            "w": "多",
-            "pinyin": "duō"
+            "w": "很多",
+            "pinyin": "hěn duō"
           },
           {
             "w": "东西",
@@ -3871,8 +3843,8 @@
             "pinyin": "wáng lǎo shī"
           },
           {
-            "w": "常常",
-            "pinyin": "cháng cháng"
+            "w": "经常",
+            "pinyin": "jīng cháng"
           },
           {
             "w": "说",
@@ -3888,8 +3860,7 @@
           },
           {
             "w": "聪明",
-            "pinyin": "cōng ming",
-            "isNew": true
+            "pinyin": "cōng ming"
           },
           {
             "w": "。",
@@ -4139,8 +4110,8 @@
         "audioSlow": "audio/slow-44533c6c6709.mp3"
       },
       {
-        "hanzi": "最后小明不再紧张了。他高高兴兴地完成了考试。老师看到他的成绩非常高兴。",
-        "vi": "Cuối cùng Tiểu Minh không còn căng thẳng nữa. Cậu ấy vui vẻ hoàn thành bài thi. Giáo viên nhìn thấy thành tích của cậu ấy thì vô cùng vui mừng.",
+        "hanzi": "最后小明不再紧张了。他高高兴兴地完成了考试。老师知道他考得很好，非常高兴。",
+        "vi": "Cuối cùng Tiểu Minh không còn căng thẳng nữa. Cậu ấy vui vẻ hoàn thành bài thi. Giáo viên biết cậu ấy thi rất tốt nên vô cùng vui mừng.",
         "tokens": [
           {
             "w": "最后",
@@ -4151,8 +4122,12 @@
             "pinyin": "xiǎo míng"
           },
           {
-            "w": "不再",
-            "pinyin": "bù zài"
+            "w": "不",
+            "pinyin": "bù"
+          },
+          {
+            "w": "再",
+            "pinyin": "zài"
           },
           {
             "w": "紧张",
@@ -4172,20 +4147,12 @@
             "pinyin": "tā"
           },
           {
-            "w": "高",
-            "pinyin": "gāo"
-          },
-          {
-            "w": "高兴",
-            "pinyin": "gāo xìng"
-          },
-          {
-            "w": "兴",
-            "pinyin": "Xīng"
+            "w": "高高兴兴",
+            "pinyin": "gāo gāo xìng xìng"
           },
           {
             "w": "地",
-            "pinyin": "dì"
+            "pinyin": "de"
           },
           {
             "w": "完成",
@@ -4208,20 +4175,32 @@
             "pinyin": "lǎo shī"
           },
           {
-            "w": "看到",
-            "pinyin": "kàn dào"
+            "w": "知道",
+            "pinyin": "zhī dao"
           },
           {
             "w": "他",
             "pinyin": "tā"
           },
           {
-            "w": "的",
+            "w": "考",
+            "pinyin": "kǎo"
+          },
+          {
+            "w": "得",
             "pinyin": "de"
           },
           {
-            "w": "成绩",
-            "pinyin": "chéng jì"
+            "w": "很",
+            "pinyin": "hěn"
+          },
+          {
+            "w": "好",
+            "pinyin": "hǎo"
+          },
+          {
+            "w": "，",
+            "pinyin": ""
           },
           {
             "w": "非常",
@@ -4244,7 +4223,7 @@
       {
         "id": "rq23-1",
         "type": "mcq",
-        "q": "王老师常常说什么？",
+        "q": "王老师经常说什么？",
         "options": [
           "王老师常常说小明很聪明。",
           "王老师常常说小明很紧张。"
@@ -4289,7 +4268,7 @@
     "topicId": 24,
     "title": "昨天的故事",
     "mode": "study",
-    "knownPercent": 94,
+    "knownPercent": 90,
     "newWords": [
       "忘记",
       "刚才",
@@ -4451,7 +4430,7 @@
         "audioSlow": "audio/slow-5f2ce43befca.mp3"
       },
       {
-        "hanzi": "小美心里很着急，怕王老师生气。刚才买礼物的时候，她一直在看手机。因为看手机，她忘记了买礼物的时间，这样很不好。",
+        "hanzi": "小美心里很担心，怕王老师生气。刚才买礼物的时候，她一直在看手机。因为看手机，她忘记了买礼物的时间，这样很不好。",
         "vi": "Tiểu Mỹ trong lòng rất lo lắng, sợ thầy Vương giận. Lúc nãy khi mua quà, cô ấy cứ nhìn điện thoại. Vì nhìn điện thoại, cô ấy đã quên mất thời gian mua quà, như vậy thật không tốt.",
         "tokens": [
           {
@@ -4467,8 +4446,8 @@
             "pinyin": "hěn"
           },
           {
-            "w": "着急",
-            "pinyin": "zháo jí"
+            "w": "担心",
+            "pinyin": "dān xīn"
           },
           {
             "w": "，",
@@ -4950,7 +4929,7 @@
     "topicId": 300,
     "title": "Chương 3: Chuyến tàu cuối tuần",
     "mode": "study",
-    "knownPercent": 96,
+    "knownPercent": 94,
     "isStoryChapter": true,
     "chapterNumber": 3,
     "cliffhangerVi": "Khi con tàu bắt đầu lăn bánh, Yubao nhìn ra ngoài cửa sổ, lòng đầy háo hức chờ đợi lễ hội đèn lồng, không hề biết rằng một bất ngờ thú vị đang đợi cả nhóm ở ga đến.",

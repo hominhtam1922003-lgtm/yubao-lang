@@ -654,7 +654,7 @@
     "pinyin": "jìn",
     "meaningVi": "vào",
     "radical": "辶",
-    "level": 2,
+    "level": 1,
     "frequency": 338,
     "mnemonic": "Gắn với bộ xước (con đường / di chuyển), ghi nhớ cụm 「进」 (jìn) = vào.",
     "examples": [
@@ -810,7 +810,7 @@
     "pinyin": "kāi xīn",
     "meaningVi": "vui vẻ",
     "radical": "廾",
-    "level": 3,
+    "level": 1,
     "frequency": 667,
     "mnemonic": "Mở (开) lòng (心) ra là vui vẻ",
     "examples": [
@@ -1031,7 +1031,7 @@
     "pinyin": "yī gòng",
     "meaningVi": "tổng cộng",
     "radical": "一",
-    "level": 3,
+    "level": 1,
     "frequency": 4765,
     "mnemonic": "Gắn với nét nhất căn bản, ghi nhớ cụm 「一共」 (yī gòng) = tổng cộng.",
     "examples": [
@@ -1115,7 +1115,7 @@
     "pinyin": "hái shi",
     "meaningVi": "hay là (trong câu hỏi lựa chọn)",
     "radical": "辶",
-    "level": 2,
+    "level": 1,
     "frequency": 160,
     "mnemonic": "Gắn với bộ xước (con đường / di chuyển), ghi nhớ cụm 「还是」 (hái shi) = hay là (trong câu hỏi lựa chọn).",
     "examples": [
@@ -1191,7 +1191,7 @@
     "pinyin": "bāng",
     "meaningVi": "giúp, giúp đỡ",
     "radical": "巾",
-    "level": 2,
+    "level": 1,
     "frequency": 395,
     "mnemonic": "Gắn với bộ 巾, ghi nhớ cụm 「帮」 (bāng) = giúp, giúp đỡ.",
     "examples": [
@@ -1275,7 +1275,7 @@
     "pinyin": "hóng chá",
     "meaningVi": "hồng trà, trà đen",
     "radical": "纟",
-    "level": 2,
+    "level": 1,
     "frequency": 21109,
     "mnemonic": "Gắn với bộ mịch (sợi tơ / kết nối), ghi nhớ cụm 「红茶」 (hóng chá) = hồng trà, trà đen.",
     "examples": [
@@ -1324,7 +1324,7 @@
     "pinyin": "xiān",
     "meaningVi": "trước",
     "radical": "儿",
-    "level": 3,
+    "level": 1,
     "frequency": 306,
     "mnemonic": "Gắn với bộ 儿, ghi nhớ cụm 「先」 (xiān) = trước.",
     "examples": [
@@ -1352,7 +1352,7 @@
     "pinyin": "zuì hòu",
     "meaningVi": "cuối cùng",
     "radical": "曰",
-    "level": 3,
+    "level": 1,
     "frequency": 261,
     "mnemonic": "Gắn với bộ 曰, ghi nhớ cụm 「最后」 (zuì hòu) = cuối cùng.",
     "examples": [
@@ -1934,7 +1934,7 @@
       }
     ],
     "audio": "audio/teacher-7ee22dbf62c4.mp3",
-    "topicId": 8,
+    "topicId": 5,
     "ageBand": "4-6"
   },
   {
@@ -2756,7 +2756,7 @@
     "pinyin": "nǎi chá",
     "meaningVi": "trà sữa",
     "radical": "女",
-    "level": 2,
+    "level": 1,
     "frequency": 20075,
     "mnemonic": "奶 (sữa) + 茶 (trà — có bộ thảo 艹 là lá trà!) = món trà sữa quốc dân!",
     "examples": [
@@ -2786,7 +2786,7 @@
     "pinyin": "kā fēi",
     "meaningVi": "cà phê",
     "radical": "口",
-    "level": 2,
+    "level": 1,
     "frequency": 1698,
     "mnemonic": "Hai cái miệng (口 + 口) cùng nhâm nhi ly cà phê thơm lừng!",
     "examples": [
@@ -2843,7 +2843,7 @@
     "pinyin": "bīng",
     "meaningVi": "đá lạnh",
     "radical": "冫",
-    "level": 3,
+    "level": 1,
     "frequency": 2036,
     "mnemonic": "Bộ băng (冫) hai giọt nước đóng băng",
     "examples": [
@@ -2894,7 +2894,7 @@
     "pinyin": "tián",
     "meaningVi": "ngọt",
     "radical": "甘",
-    "level": 3,
+    "level": 1,
     "frequency": 2472,
     "mnemonic": "Bộ thiệt (舌 cái lưỡi) + 甘 (ngọt)",
     "examples": [
@@ -2945,7 +2945,7 @@
     "pinyin": "cài dān",
     "meaningVi": "thực đơn",
     "radical": "艹",
-    "level": 3,
+    "level": 1,
     "frequency": 7509,
     "mnemonic": "Gắn với bộ thảo (cây cỏ / thực vật), ghi nhớ cụm 「菜单」 (cài dān) = thực đơn.",
     "examples": [
@@ -3180,7 +3180,7 @@
     "pinyin": "fú wù yuán",
     "meaningVi": "nhân viên phục vụ",
     "radical": "月",
-    "level": 3,
+    "level": 1,
     "frequency": 5531,
     "mnemonic": "Gắn với bộ nguyệt (mặt trăng / cơ thể), ghi nhớ cụm 「服务员」 (fú wù yuán) = nhân viên phục vụ.",
     "examples": [

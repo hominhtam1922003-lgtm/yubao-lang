@@ -43,6 +43,7 @@ import {
   verifyExerciseOptionsUnique,
   verifyJaRomajiLongO,
   verifyJaRomajiTchi,
+  verifyZhReadingStageCoverageEntry,
   verifyJaSentenceReading,
   verifyJaVaRowConvention,
   verifyTrackReadingKnownPercentEntry,
@@ -995,5 +996,45 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
       total += res.stats[s].actual;
     }
     expect(total).toBeGreaterThanOrEqual(1500);
+  }, 15_000);
+
+  it('Tab C (YL-016 / YL-017): 32/32 bài đọc ZH không rò rỉ token stage cao / topic sau (0/32) & sai lệch knownPercent = 0, bắt cứng ca gieo rò rỉ', () => {
+    const all = verifyAllContentReadings({ root: ROOT });
+    expect(all.yl016Readings.ok).toBe(true);
+    expect(all.yl016Readings.checked).toBe(32);
+    expect(all.yl016Readings.maxDrift).toBe(0);
+    expect(all.yl016Readings.errors).toEqual([]);
+
+    // Gieo thử 1 token stage 4 (常常) vào bài đọc Stage 2 -> cổng PHẢI bắt cứng
+    const mockWords = [
+      { hanzi: '我', level: 1, topicId: 1 },
+      { hanzi: '去', level: 1, topicId: 8 },
+      { hanzi: '公园', level: 2, topicId: 9 },
+      { hanzi: '常常', level: 4, topicId: 27 },
+    ];
+    const leaked = verifyZhReadingStageCoverageEntry(
+      {
+        id: 'mock-s2',
+        stage: 2,
+        topicId: 9,
+        knownPercent: 100,
+        newWords: [],
+        paragraphs: [
+          {
+            hanzi: '我常常去公园。',
+            tokens: [
+              { w: '我', pinyin: 'wǒ' },
+              { w: '常常', pinyin: 'cháng cháng' },
+              { w: '去', pinyin: 'qù' },
+              { w: '公园', pinyin: 'gōng yuán' },
+              { w: '。', pinyin: '' },
+            ],
+          },
+        ],
+      },
+      mockWords,
+    );
+    expect(leaked.ok).toBe(false);
+    expect(leaked.strictHigherLeaks).toContain('常常(S4/T27)');
   }, 15_000);
 });

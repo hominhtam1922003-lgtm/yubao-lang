@@ -5,15 +5,15 @@
     "topicId": 9,
     "title": "周末的爱好",
     "mode": "fluent",
-    "knownPercent": 90,
+    "knownPercent": 87,
     "newWords": [
       "跳舞",
       "公园"
     ],
     "paragraphs": [
       {
-        "hanzi": "我喜欢周末。周末的时候，我和朋友常常去公园。我们在公园里很高兴。",
-        "vi": "Tôi thích cuối tuần. Vào những ngày cuối tuần, tôi và bạn bè thường đến công viên. Chúng tôi rất vui ở trong công viên.",
+        "hanzi": "我喜欢周末。周末的时候，我和朋友都去公园。我们在公园里很高兴。",
+        "vi": "Tôi thích cuối tuần. Vào cuối tuần, tôi và bạn bè đều đến công viên. Chúng tôi rất vui ở trong công viên.",
         "tokens": [
           {
             "w": "我",
@@ -60,8 +60,8 @@
             "pinyin": "péng you"
           },
           {
-            "w": "常常",
-            "pinyin": "cháng cháng"
+            "w": "都",
+            "pinyin": "dōu"
           },
           {
             "w": "去",
@@ -86,8 +86,7 @@
           },
           {
             "w": "公园",
-            "pinyin": "gōng yuán",
-            "isNew": true
+            "pinyin": "gōng yuán"
           },
           {
             "w": "里",
@@ -110,8 +109,8 @@
         "audioSlow": "audio/slow-4816306cc408.mp3"
       },
       {
-        "hanzi": "小美也喜欢去公园。她觉得公园非常大，里面有很多好看的花。她在公园里常常跳舞。",
-        "vi": "Tiểu Mỹ cũng thích đi công viên. Cô ấy cảm thấy công viên vô cùng lớn, bên trong có rất nhiều hoa đẹp. Cô ấy thường nhảy múa trong công viên.",
+        "hanzi": "小美也喜欢去公园。她觉得公园非常大，里面有很多好看的东西。她喜欢在公园里跳舞。",
+        "vi": "Tiểu Mỹ cũng thích đi công viên. Cô ấy cảm thấy công viên vô cùng lớn, bên trong có rất nhiều thứ đẹp. Cô ấy thích nhảy múa trong công viên.",
         "tokens": [
           {
             "w": "小美",
@@ -131,8 +130,7 @@
           },
           {
             "w": "公园",
-            "pinyin": "gōng yuán",
-            "isNew": true
+            "pinyin": "gōng yuán"
           },
           {
             "w": "。",
@@ -148,8 +146,7 @@
           },
           {
             "w": "公园",
-            "pinyin": "gōng yuán",
-            "isNew": true
+            "pinyin": "gōng yuán"
           },
           {
             "w": "非常",
@@ -172,12 +169,8 @@
             "pinyin": "yǒu"
           },
           {
-            "w": "很",
-            "pinyin": "hěn"
-          },
-          {
-            "w": "多",
-            "pinyin": "duō"
+            "w": "很多",
+            "pinyin": "hěn duō"
           },
           {
             "w": "好看",
@@ -188,8 +181,8 @@
             "pinyin": "de"
           },
           {
-            "w": "花",
-            "pinyin": "huā"
+            "w": "东西",
+            "pinyin": "dōng xi"
           },
           {
             "w": "。",
@@ -200,21 +193,20 @@
             "pinyin": "tā"
           },
           {
+            "w": "喜欢",
+            "pinyin": "xǐ huan"
+          },
+          {
             "w": "在",
             "pinyin": "zài"
           },
           {
             "w": "公园",
-            "pinyin": "gōng yuán",
-            "isNew": true
+            "pinyin": "gōng yuán"
           },
           {
             "w": "里",
             "pinyin": "lǐ"
-          },
-          {
-            "w": "常常",
-            "pinyin": "cháng cháng"
           },
           {
             "w": "跳舞",
@@ -230,8 +222,8 @@
         "audioSlow": "audio/slow-415186931f5d.mp3"
       },
       {
-        "hanzi": "王老师不喜欢在家睡觉。他下午常常去公园走路。他在那儿看到很多人在跳舞。",
-        "vi": "Thầy Vương không thích ngủ ở nhà. Buổi chiều thầy thường đến công viên đi bộ. Thầy nhìn thấy rất nhiều người đang nhảy múa ở đó.",
+        "hanzi": "王老师不喜欢在家睡觉。他下午都去公园走路。他在那儿看到很多人在跳舞。",
+        "vi": "Thầy Vương không thích ngủ ở nhà. Buổi chiều thầy đều đến công viên đi bộ. Thầy nhìn thấy rất nhiều người đang nhảy múa ở đó.",
         "tokens": [
           {
             "w": "王老师",
@@ -246,8 +238,12 @@
             "pinyin": "xǐ huan"
           },
           {
-            "w": "在家",
-            "pinyin": "zài jiā"
+            "w": "在",
+            "pinyin": "zài"
+          },
+          {
+            "w": "家",
+            "pinyin": "jiā"
           },
           {
             "w": "睡觉",
@@ -266,8 +262,8 @@
             "pinyin": "xià wǔ"
           },
           {
-            "w": "常常",
-            "pinyin": "cháng cháng"
+            "w": "都",
+            "pinyin": "dōu"
           },
           {
             "w": "去",
@@ -275,8 +271,7 @@
           },
           {
             "w": "公园",
-            "pinyin": "gōng yuán",
-            "isNew": true
+            "pinyin": "gōng yuán"
           },
           {
             "w": "走路",
@@ -303,12 +298,8 @@
             "pinyin": "kàn dào"
           },
           {
-            "w": "很",
-            "pinyin": "hěn"
-          },
-          {
-            "w": "多",
-            "pinyin": "duō"
+            "w": "很多",
+            "pinyin": "hěn duō"
           },
           {
             "w": "人",
@@ -320,8 +311,7 @@
           },
           {
             "w": "跳舞",
-            "pinyin": "tiào wǔ",
-            "isNew": true
+            "pinyin": "tiào wǔ"
           },
           {
             "w": "。",
@@ -332,8 +322,8 @@
         "audioSlow": "audio/slow-2203448e5c69.mp3"
       },
       {
-        "hanzi": "小明不喜欢跑步。他周末常常去公园看书。我觉得这是一个很好的爱好。",
-        "vi": "Tiểu Minh không thích chạy bộ. Cuối tuần cậu ấy thường đến công viên đọc sách. Tôi thấy đây là một sở thích rất tốt.",
+        "hanzi": "小明不喜欢跑步。他周末都去公园看书。我觉得这是一个很好的爱好。",
+        "vi": "Tiểu Minh không thích chạy bộ. Cuối tuần cậu ấy đều đến công viên đọc sách. Tôi thấy đây là một sở thích rất tốt.",
         "tokens": [
           {
             "w": "小明",
@@ -364,8 +354,8 @@
             "pinyin": "zhōu mò"
           },
           {
-            "w": "常常",
-            "pinyin": "cháng cháng"
+            "w": "都",
+            "pinyin": "dōu"
           },
           {
             "w": "去",
@@ -373,16 +363,11 @@
           },
           {
             "w": "公园",
-            "pinyin": "gōng yuán",
-            "isNew": true
+            "pinyin": "gōng yuán"
           },
           {
-            "w": "看",
-            "pinyin": "kàn"
-          },
-          {
-            "w": "书",
-            "pinyin": "shū"
+            "w": "看书",
+            "pinyin": "kàn shū"
           },
           {
             "w": "。",
@@ -405,12 +390,8 @@
             "pinyin": "shì"
           },
           {
-            "w": "一",
-            "pinyin": "yī"
-          },
-          {
-            "w": "个",
-            "pinyin": "gè"
+            "w": "一个",
+            "pinyin": "yī ge"
           },
           {
             "w": "很",
@@ -441,7 +422,7 @@
       {
         "id": "rq9-1",
         "type": "mcq",
-        "q": "谁常常去公园跳舞？",
+        "q": "谁喜欢在公园跳舞？",
         "options": [
           "小美",
           "小明"
@@ -452,7 +433,7 @@
       {
         "id": "rq9-2",
         "type": "tf",
-        "q": "王老师下午常常去公园走路。",
+        "q": "王老师下午都去公园走路。",
         "options": [
           "Đúng",
           "Sai"
@@ -624,7 +605,7 @@
         "audioSlow": "audio/slow-31a8c5f9432f.mp3"
       },
       {
-        "hanzi": "夏天到了，天气非常热。大家都不想出门买东西。小明和小美在家里休息。",
+        "hanzi": "夏天到了，天气非常热。大家都不想出去买东西。小明和小美在家里休息。",
         "vi": "Mùa hè đã đến, thời tiết vô cùng nóng. Mọi người đều không muốn ra ngoài mua đồ. Tiểu Minh và Tiểu Mỹ nghỉ ngơi ở nhà.",
         "tokens": [
           {
@@ -676,8 +657,8 @@
             "pinyin": "xiǎng"
           },
           {
-            "w": "出门",
-            "pinyin": "chū mén"
+            "w": "出去",
+            "pinyin": "chū qù"
           },
           {
             "w": "买",
@@ -704,12 +685,12 @@
             "pinyin": "xiǎo měi"
           },
           {
-            "w": "在家",
-            "pinyin": "zài jiā"
+            "w": "在",
+            "pinyin": "zài"
           },
           {
-            "w": "里",
-            "pinyin": "lǐ"
+            "w": "家里",
+            "pinyin": "jiā lǐ"
           },
           {
             "w": "休息",
@@ -724,8 +705,8 @@
         "audioSlow": "audio/slow-5a464644394e.mp3"
       },
       {
-        "hanzi": "秋天是一个好天。秋天有风，但是天气很舒服。小王喜欢在秋天看书。秋天真好。",
-        "vi": "Mùa thu là một ngày tốt. Mùa thu có gió, nhưng thời tiết rất thoải mái. Tiểu Vương thích đọc sách vào mùa thu. Mùa thu thật tốt.",
+        "hanzi": "秋天是一个好时候。秋天有风，天气很凉快。小王喜欢在秋天看书。秋天真好。",
+        "vi": "Mùa thu là một khoảng thời gian đẹp. Mùa thu có gió, thời tiết rất mát mẻ. Tiểu Vương thích đọc sách vào mùa thu. Mùa thu thật tuyệt.",
         "tokens": [
           {
             "w": "秋天",
@@ -737,20 +718,16 @@
             "pinyin": "shì"
           },
           {
-            "w": "一",
-            "pinyin": "yī"
-          },
-          {
-            "w": "个",
-            "pinyin": "gè"
+            "w": "一个",
+            "pinyin": "yī ge"
           },
           {
             "w": "好",
             "pinyin": "hǎo"
           },
           {
-            "w": "天",
-            "pinyin": "tiān"
+            "w": "时候",
+            "pinyin": "shí hou"
           },
           {
             "w": "。",
@@ -758,8 +735,7 @@
           },
           {
             "w": "秋天",
-            "pinyin": "qiū tiān",
-            "isNew": true
+            "pinyin": "qiū tiān"
           },
           {
             "w": "有",
@@ -774,10 +750,6 @@
             "pinyin": ""
           },
           {
-            "w": "但是",
-            "pinyin": "dàn shì"
-          },
-          {
             "w": "天气",
             "pinyin": "tiān qì"
           },
@@ -786,20 +758,16 @@
             "pinyin": "hěn"
           },
           {
-            "w": "舒服",
-            "pinyin": "shū fu"
+            "w": "凉快",
+            "pinyin": "liáng kuai"
           },
           {
             "w": "。",
             "pinyin": ""
           },
           {
-            "w": "小",
-            "pinyin": "xiǎo"
-          },
-          {
-            "w": "王",
-            "pinyin": "Wáng"
+            "w": "小王",
+            "pinyin": "xiǎo wáng"
           },
           {
             "w": "喜欢",
@@ -811,16 +779,11 @@
           },
           {
             "w": "秋天",
-            "pinyin": "qiū tiān",
-            "isNew": true
+            "pinyin": "qiū tiān"
           },
           {
-            "w": "看",
-            "pinyin": "kàn"
-          },
-          {
-            "w": "书",
-            "pinyin": "shū"
+            "w": "看书",
+            "pinyin": "kàn shū"
           },
           {
             "w": "。",
@@ -828,8 +791,7 @@
           },
           {
             "w": "秋天",
-            "pinyin": "qiū tiān",
-            "isNew": true
+            "pinyin": "qiū tiān"
           },
           {
             "w": "真",
@@ -958,7 +920,7 @@
       {
         "id": "rq10-2",
         "type": "tf",
-        "q": "秋天有风，天气很舒服吗？",
+        "q": "秋天有风，天气很凉快吗？",
         "options": [
           "Đúng",
           "Sai"
@@ -993,7 +955,7 @@
     "topicId": 11,
     "title": "学校生活与考试",
     "mode": "fluent",
-    "knownPercent": 91,
+    "knownPercent": 90,
     "newWords": [
       "教室",
       "考试"
@@ -1111,8 +1073,8 @@
         "audioSlow": "audio/slow-107f1969ee04.mp3"
       },
       {
-        "hanzi": "明天有一个大考试。小明和小美准备得很好。他们天天在学校写汉字。",
-        "vi": "Ngày mai có một kỳ thi lớn. Tiểu Minh và Tiểu Mỹ chuẩn bị rất tốt. Họ ngày ngày viết chữ Hán ở trường.",
+        "hanzi": "明天有一个大考试。小明和小美准备好了。他们天天在学校写汉字。",
+        "vi": "Ngày mai có một kỳ thi lớn. Tiểu Minh và Tiểu Mỹ đã chuẩn bị sẵn sàng. Họ ngày ngày viết chữ Hán ở trường.",
         "tokens": [
           {
             "w": "明天",
@@ -1123,12 +1085,8 @@
             "pinyin": "yǒu"
           },
           {
-            "w": "一",
-            "pinyin": "yī"
-          },
-          {
-            "w": "个",
-            "pinyin": "gè"
+            "w": "一个",
+            "pinyin": "yī ge"
           },
           {
             "w": "大",
@@ -1160,16 +1118,12 @@
             "pinyin": "zhǔn bèi"
           },
           {
-            "w": "得",
-            "pinyin": "de"
-          },
-          {
-            "w": "很",
-            "pinyin": "hěn"
-          },
-          {
             "w": "好",
             "pinyin": "hǎo"
+          },
+          {
+            "w": "了",
+            "pinyin": "le"
           },
           {
             "w": "。",
@@ -1180,12 +1134,8 @@
             "pinyin": "tā men"
           },
           {
-            "w": "天",
-            "pinyin": "tiān"
-          },
-          {
-            "w": "天",
-            "pinyin": "tiān"
+            "w": "天天",
+            "pinyin": "tiān tiān"
           },
           {
             "w": "在",
@@ -1212,25 +1162,32 @@
         "audioSlow": "audio/slow-3cecc7423582.mp3"
       },
       {
-        "hanzi": "王老师告诉大家考试很长时间。小明和小美不,他们觉得学习汉语很有意思。",
-        "vi": "Vương lão sư nói với mọi người kỳ thi rất dài thời gian. Tiểu Minh và Tiểu Mỹ không, họ cảm thấy học tiếng Trung rất thú vị.",
+        "hanzi": "王老师对大家说考试时间很长。小明和小美很高兴，他们觉得学习汉语很有意思。",
+        "vi": "Thầy Vương nói với mọi người rằng thời gian thi rất dài. Tiểu Minh và Tiểu Mỹ rất vui, họ cảm thấy học tiếng Trung rất thú vị.",
         "tokens": [
           {
             "w": "王老师",
             "pinyin": "wáng lǎo shī"
           },
           {
-            "w": "告诉",
-            "pinyin": "gào su"
+            "w": "对",
+            "pinyin": "duì"
           },
           {
             "w": "大家",
             "pinyin": "dà jiā"
           },
           {
+            "w": "说",
+            "pinyin": "shuō"
+          },
+          {
             "w": "考试",
-            "pinyin": "kǎo shì",
-            "isNew": true
+            "pinyin": "kǎo shì"
+          },
+          {
+            "w": "时间",
+            "pinyin": "shí jiān"
           },
           {
             "w": "很",
@@ -1239,10 +1196,6 @@
           {
             "w": "长",
             "pinyin": "cháng"
-          },
-          {
-            "w": "时间",
-            "pinyin": "shí jiān"
           },
           {
             "w": "。",
@@ -1261,11 +1214,15 @@
             "pinyin": "xiǎo měi"
           },
           {
-            "w": "不",
-            "pinyin": "bù"
+            "w": "很",
+            "pinyin": "hěn"
           },
           {
-            "w": ",",
+            "w": "高兴",
+            "pinyin": "gāo xìng"
+          },
+          {
+            "w": "，",
             "pinyin": ""
           },
           {
@@ -1282,7 +1239,7 @@
           },
           {
             "w": "汉语",
-            "pinyin": "Hàn yǔ"
+            "pinyin": "hàn yǔ"
           },
           {
             "w": "很",
@@ -1301,17 +1258,16 @@
         "audioSlow": "audio/slow-ed5025025074.mp3"
       },
       {
-        "hanzi": "考试以后他们去学校吃饭。小美买了很多好吃的。小明觉得这次考试一定能好。",
-        "vi": "Sau khi thi họ đi trường học ăn cơm. Tiểu Mỹ mua rất nhiều đồ ăn ngon. Tiểu Minh cảm thấy lần thi này nhất định có thể tốt.",
+        "hanzi": "考试后他们去学校吃饭。小美买了很多好吃的。小明觉得这次考试会很好。",
+        "vi": "Sau kỳ thi họ đến trường ăn cơm. Tiểu Mỹ mua rất nhiều đồ ăn ngon. Tiểu Minh cảm thấy lần thi này sẽ rất tốt.",
         "tokens": [
           {
             "w": "考试",
-            "pinyin": "kǎo shì",
-            "isNew": true
+            "pinyin": "kǎo shì"
           },
           {
-            "w": "以后",
-            "pinyin": "yǐ hòu"
+            "w": "后",
+            "pinyin": "hòu"
           },
           {
             "w": "他们",
@@ -1346,12 +1302,8 @@
             "pinyin": "le"
           },
           {
-            "w": "很",
-            "pinyin": "hěn"
-          },
-          {
-            "w": "多",
-            "pinyin": "duō"
+            "w": "很多",
+            "pinyin": "hěn duō"
           },
           {
             "w": "好吃",
@@ -1383,16 +1335,15 @@
           },
           {
             "w": "考试",
-            "pinyin": "kǎo shì",
-            "isNew": true
+            "pinyin": "kǎo shì"
           },
           {
-            "w": "一定",
-            "pinyin": "yī dìng"
+            "w": "会",
+            "pinyin": "huì"
           },
           {
-            "w": "能",
-            "pinyin": "néng"
+            "w": "很",
+            "pinyin": "hěn"
           },
           {
             "w": "好",
@@ -1422,7 +1373,7 @@
       {
         "id": "rq11-2",
         "type": "tf",
-        "q": "明天有一个大考试，他们准备得很好吗？",
+        "q": "明天有一个大考试，他们准备好了吗？",
         "options": [
           "正确",
           "错误"
@@ -1433,7 +1384,7 @@
       {
         "id": "rq11-3",
         "type": "detail",
-        "q": "考试以后他们去哪里吃饭？",
+        "q": "考试后他们去哪里吃饭？",
         "options": [
           "去学校吃饭",
           "去医院吃饭"
@@ -1456,7 +1407,7 @@
     "topicId": 12,
     "title": "王老师的工作",
     "mode": "study",
-    "knownPercent": 89,
+    "knownPercent": 86,
     "newWords": [
       "同事",
       "准备",
@@ -1800,7 +1751,7 @@
         "audioSlow": "audio/slow-cb1e9f18a49b.mp3"
       },
       {
-        "hanzi": "大家在公司里工作，每个人都有事情。下班以后，大家一起回家休息。",
+        "hanzi": "大家在公司里工作，每个人都有事情。下班后，大家一起回家休息。",
         "vi": "Mọi người làm việc trong công ty, ai cũng có việc. Sau khi tan làm, mọi người cùng nhau về nhà nghỉ ngơi.",
         "tokens": [
           {
@@ -1832,20 +1783,25 @@
             "pinyin": "měi"
           },
           {
-            "w": "个人",
-            "pinyin": "gè rén"
+            "w": "个",
+            "pinyin": "gè"
+          },
+          {
+            "w": "人",
+            "pinyin": "rén"
           },
           {
             "w": "都",
             "pinyin": "dōu"
           },
           {
-            "w": "有事",
-            "pinyin": "yǒu shì"
+            "w": "有",
+            "pinyin": "yǒu"
           },
           {
-            "w": "情",
-            "pinyin": "qíng"
+            "w": "事情",
+            "pinyin": "shì qing",
+            "isNew": true
           },
           {
             "w": "。",
@@ -1856,8 +1812,8 @@
             "pinyin": "xià bān"
           },
           {
-            "w": "以后",
-            "pinyin": "yǐ hòu"
+            "w": "后",
+            "pinyin": "hòu"
           },
           {
             "w": "，",
@@ -1914,7 +1870,7 @@
       {
         "id": "rq12-3",
         "type": "detail",
-        "q": "下班以后，大家做什么？",
+        "q": "下班后，大家做什么？",
         "options": [
           "大家一起回家休息",
           "大家去学校工作"
@@ -1937,7 +1893,7 @@
     "topicId": 13,
     "title": "身体不舒服",
     "mode": "fluent",
-    "knownPercent": 89,
+    "knownPercent": 87,
     "newWords": [
       "身体",
       "疼"
@@ -2032,8 +1988,8 @@
         "audioSlow": "audio/slow-806f482168a7.mp3"
       },
       {
-        "hanzi": "王老师看到小明身体不舒服，就带他去医院。医生问小明哪里疼。",
-        "vi": "Vương lão sư nhìn thấy cơ thể Tiểu Minh không khỏe, liền đưa cậu ấy đi bệnh viện. Bác sĩ hỏi Tiểu Minh đau ở đâu.",
+        "hanzi": "王老师看到小明身体不舒服，就和他一起去医院。医生问小明哪里疼。",
+        "vi": "Thầy Vương thấy Tiểu Minh không khỏe trong người liền cùng cậu ấy đến bệnh viện. Bác sĩ hỏi Tiểu Minh đau ở đâu.",
         "tokens": [
           {
             "w": "王老师",
@@ -2069,12 +2025,16 @@
             "pinyin": "jiù"
           },
           {
-            "w": "带",
-            "pinyin": "dài"
+            "w": "和",
+            "pinyin": "hé"
           },
           {
             "w": "他",
             "pinyin": "tā"
+          },
+          {
+            "w": "一起",
+            "pinyin": "yī qǐ"
           },
           {
             "w": "去",
@@ -2118,16 +2078,16 @@
         "audioSlow": "audio/slow-c7153076a00b.mp3"
       },
       {
-        "hanzi": "小明告诉医生说头疼。医生给小明吃了一些药，还要他在医院休息一会儿。",
-        "vi": "Tiểu Minh nói với bác sĩ là đau đầu. Bác sĩ cho Tiểu Minh uống một ít thuốc, còn bảo cậu ấy nghỉ ngơi ở bệnh viện một lúc.",
+        "hanzi": "小明对医生说头疼。医生给小明吃了一些药，还要他在医院休息一会儿。",
+        "vi": "Tiểu Minh nói với bác sĩ là bị đau đầu. Bác sĩ cho Tiểu Minh uống một ít thuốc, còn bảo cậu ấy nghỉ ngơi ở bệnh viện một lúc.",
         "tokens": [
           {
             "w": "小明",
             "pinyin": "xiǎo míng"
           },
           {
-            "w": "告诉",
-            "pinyin": "gào su"
+            "w": "对",
+            "pinyin": "duì"
           },
           {
             "w": "医生",
@@ -2214,8 +2174,8 @@
         "audioSlow": "audio/slow-a790b12c8e6b.mp3"
       },
       {
-        "hanzi": "现在小明觉得身体好一些了。王老师和同学们都很高兴，送小明回家休息。",
-        "vi": "Bây giờ Tiểu Minh cảm thấy cơ thể khỏe hơn một chút rồi. Vương lão sư và các bạn học đều rất vui, đưa Tiểu Minh về nhà nghỉ ngơi.",
+        "hanzi": "现在小明觉得身体好一些了。王老师和同学们都很高兴，和小明一起回家休息。",
+        "vi": "Bây giờ Tiểu Minh cảm thấy khỏe hơn một chút rồi. Thầy Vương và các bạn học đều rất vui, cùng Tiểu Minh về nhà nghỉ ngơi.",
         "tokens": [
           {
             "w": "现在",
@@ -2231,8 +2191,7 @@
           },
           {
             "w": "身体",
-            "pinyin": "shēn tǐ",
-            "isNew": true
+            "pinyin": "shēn tǐ"
           },
           {
             "w": "好",
@@ -2283,12 +2242,16 @@
             "pinyin": ""
           },
           {
-            "w": "送",
-            "pinyin": "sòng"
+            "w": "和",
+            "pinyin": "hé"
           },
           {
             "w": "小明",
             "pinyin": "xiǎo míng"
+          },
+          {
+            "w": "一起",
+            "pinyin": "yī qǐ"
           },
           {
             "w": "回家",
@@ -2322,7 +2285,7 @@
       {
         "id": "rq13-2",
         "type": "tf",
-        "q": "王老师带小明去医院看病。",
+        "q": "王老师和小明一起去医院看病。",
         "options": [
           "Đúng",
           "Sai"
@@ -2356,7 +2319,7 @@
     "topicId": 14,
     "title": "看房间",
     "mode": "study",
-    "knownPercent": 89,
+    "knownPercent": 82,
     "newWords": [
       "空调",
       "外面",
@@ -2569,8 +2532,8 @@
         "audioSlow": "audio/slow-676cae5283c5.mp3"
       },
       {
-        "hanzi": "里面有一个空调。打开空调以后，里面非常舒服。他们觉得这个地方真不错。",
-        "vi": "Bên trong có một chiếc điều hòa. Sau khi mở điều hòa, bên trong vô cùng thoải mái. Họ cảm thấy nơi này thực sự không tồi.",
+        "hanzi": "里面有一个空调。打开空调后，里面非常舒服。他们觉得这个房间真不错。",
+        "vi": "Bên trong có một chiếc điều hòa. Sau khi mở điều hòa, bên trong vô cùng thoải mái. Họ cảm thấy căn phòng này thực sự không tồi.",
         "tokens": [
           {
             "w": "里面",
@@ -2582,12 +2545,8 @@
             "pinyin": "yǒu"
           },
           {
-            "w": "一",
-            "pinyin": "yī"
-          },
-          {
-            "w": "个",
-            "pinyin": "gè"
+            "w": "一个",
+            "pinyin": "yī ge"
           },
           {
             "w": "空调",
@@ -2604,12 +2563,11 @@
           },
           {
             "w": "空调",
-            "pinyin": "kōng tiáo",
-            "isNew": true
+            "pinyin": "kōng tiáo"
           },
           {
-            "w": "以后",
-            "pinyin": "yǐ hòu"
+            "w": "后",
+            "pinyin": "hòu"
           },
           {
             "w": "，",
@@ -2617,8 +2575,7 @@
           },
           {
             "w": "里面",
-            "pinyin": "lǐ miàn",
-            "isNew": true
+            "pinyin": "lǐ miàn"
           },
           {
             "w": "非常",
@@ -2641,16 +2598,12 @@
             "pinyin": "jué de"
           },
           {
-            "w": "这",
-            "pinyin": "zhè"
+            "w": "这个",
+            "pinyin": "zhè ge"
           },
           {
-            "w": "个",
-            "pinyin": "gè"
-          },
-          {
-            "w": "地方",
-            "pinyin": "dì fāng"
+            "w": "房间",
+            "pinyin": "fáng jiān"
           },
           {
             "w": "真",
@@ -2669,8 +2622,8 @@
         "audioSlow": "audio/slow-254ba8868b06.mp3"
       },
       {
-        "hanzi": "小美问房租贵不贵。王老师告诉他们房租不贵。他们要租下这个房间。",
-        "vi": "Tiểu Mỹ hỏi tiền thuê nhà có đắt không. Thầy Vương bảo họ tiền thuê nhà không đắt. Họ muốn thuê căn phòng này.",
+        "hanzi": "小美问房租贵不贵。王老师对他们说房租不贵。他们要租下这个房间。",
+        "vi": "Tiểu Mỹ hỏi tiền thuê nhà có đắt không. Thầy Vương nói với họ tiền thuê nhà không đắt. Họ muốn thuê căn phòng này.",
         "tokens": [
           {
             "w": "小美",
@@ -2705,12 +2658,16 @@
             "pinyin": "wáng lǎo shī"
           },
           {
-            "w": "告诉",
-            "pinyin": "gào su"
+            "w": "对",
+            "pinyin": "duì"
           },
           {
             "w": "他们",
             "pinyin": "tā men"
+          },
+          {
+            "w": "说",
+            "pinyin": "shuō"
           },
           {
             "w": "房租",
@@ -2745,12 +2702,8 @@
             "pinyin": "xià"
           },
           {
-            "w": "这",
-            "pinyin": "zhè"
-          },
-          {
-            "w": "个",
-            "pinyin": "gè"
+            "w": "这个",
+            "pinyin": "zhè ge"
           },
           {
             "w": "房间",
@@ -2814,15 +2767,15 @@
     "topicId": 15,
     "title": "小明上网",
     "mode": "fluent",
-    "knownPercent": 88,
+    "knownPercent": 79,
     "newWords": [
       "上网",
       "照片"
     ],
     "paragraphs": [
       {
-        "hanzi": "小明是一个中学生。他每天下午放学回家以后，喜欢上网看一看。",
-        "vi": "Xiao Ming là một học sinh trung học. Mỗi ngày sau khi tan học về nhà, cậu ấy thích lên mạng xem một chút.",
+        "hanzi": "小明是一个中学生。他每天下午下课回家后，喜欢上网看一看。",
+        "vi": "Tiểu Minh là một học sinh trung học. Mỗi ngày sau khi tan học về nhà, cậu ấy thích lên mạng xem một chút.",
         "tokens": [
           {
             "w": "小明",
@@ -2833,12 +2786,8 @@
             "pinyin": "shì"
           },
           {
-            "w": "一",
-            "pinyin": "yī"
-          },
-          {
-            "w": "个",
-            "pinyin": "gè"
+            "w": "一个",
+            "pinyin": "yī ge"
           },
           {
             "w": "中学生",
@@ -2853,28 +2802,24 @@
             "pinyin": "tā"
           },
           {
-            "w": "每",
-            "pinyin": "měi"
+            "w": "每天",
+            "pinyin": "měi tiān"
           },
           {
-            "w": "天下",
-            "pinyin": "tiān xià"
+            "w": "下午",
+            "pinyin": "xià wǔ"
           },
           {
-            "w": "午",
-            "pinyin": "wǔ"
-          },
-          {
-            "w": "放学",
-            "pinyin": "fàng xué"
+            "w": "下课",
+            "pinyin": "xià kè"
           },
           {
             "w": "回家",
             "pinyin": "huí jiā"
           },
           {
-            "w": "以后",
-            "pinyin": "yǐ hòu"
+            "w": "后",
+            "pinyin": "hòu"
           },
           {
             "w": "，",
@@ -2890,16 +2835,8 @@
             "isNew": true
           },
           {
-            "w": "看",
-            "pinyin": "kàn"
-          },
-          {
-            "w": "一",
-            "pinyin": "yī"
-          },
-          {
-            "w": "看",
-            "pinyin": "kàn"
+            "w": "看一看",
+            "pinyin": "kàn yī kàn"
           },
           {
             "w": "。",
@@ -2910,8 +2847,8 @@
         "audioSlow": "audio/slow-e2303509df93.mp3"
       },
       {
-        "hanzi": "他在网上找到很多好看的照片。王老师也常常上网看。",
-        "vi": "Cậu ấy tìm thấy rất nhiều bức ảnh đẹp trên mạng. Thầy Wang cũng thường xuyên lên mạng xem.",
+        "hanzi": "他在网上找到很多好看的照片。王老师也经常上网看。",
+        "vi": "Cậu ấy tìm thấy rất nhiều bức ảnh đẹp trên mạng. Thầy Vương cũng thường xuyên lên mạng xem.",
         "tokens": [
           {
             "w": "他",
@@ -2930,12 +2867,8 @@
             "pinyin": "zhǎo dào"
           },
           {
-            "w": "很",
-            "pinyin": "hěn"
-          },
-          {
-            "w": "多",
-            "pinyin": "duō"
+            "w": "很多",
+            "pinyin": "hěn duō"
           },
           {
             "w": "好看",
@@ -2963,13 +2896,12 @@
             "pinyin": "yě"
           },
           {
-            "w": "常常",
-            "pinyin": "cháng cháng"
+            "w": "经常",
+            "pinyin": "jīng cháng"
           },
           {
             "w": "上网",
-            "pinyin": "shàng wǎng",
-            "isNew": true
+            "pinyin": "shàng wǎng"
           },
           {
             "w": "看",
@@ -3054,33 +2986,24 @@
         "audioSlow": "audio/slow-a9d24f0ec53a.mp3"
       },
       {
-        "hanzi": "上网可以学到很多东西。小明和王老师常常一边上网，一边看照片。",
-        "vi": "Lên mạng có thể học được rất nhiều thứ. Xiao Ming và thầy Wang thường vừa lên mạng, vừa xem ảnh.",
+        "hanzi": "上网可以学到很多东西。小明和王老师经常一起上网，也看照片。",
+        "vi": "Lên mạng có thể học được rất nhiều thứ. Tiểu Minh và thầy Vương thường cùng nhau lên mạng và xem ảnh.",
         "tokens": [
           {
             "w": "上网",
-            "pinyin": "shàng wǎng",
-            "isNew": true
+            "pinyin": "shàng wǎng"
           },
           {
             "w": "可以",
             "pinyin": "kě yǐ"
           },
           {
-            "w": "学",
-            "pinyin": "xué"
+            "w": "学到",
+            "pinyin": "xué dào"
           },
           {
-            "w": "到",
-            "pinyin": "dào"
-          },
-          {
-            "w": "很",
-            "pinyin": "hěn"
-          },
-          {
-            "w": "多",
-            "pinyin": "duō"
+            "w": "很多",
+            "pinyin": "hěn duō"
           },
           {
             "w": "东西",
@@ -3103,25 +3026,24 @@
             "pinyin": "wáng lǎo shī"
           },
           {
-            "w": "常常",
-            "pinyin": "cháng cháng"
+            "w": "经常",
+            "pinyin": "jīng cháng"
           },
           {
-            "w": "一边",
-            "pinyin": "yī biān"
+            "w": "一起",
+            "pinyin": "yī qǐ"
           },
           {
             "w": "上网",
-            "pinyin": "shàng wǎng",
-            "isNew": true
+            "pinyin": "shàng wǎng"
           },
           {
             "w": "，",
             "pinyin": ""
           },
           {
-            "w": "一边",
-            "pinyin": "yī biān"
+            "w": "也",
+            "pinyin": "yě"
           },
           {
             "w": "看",
@@ -3129,8 +3051,7 @@
           },
           {
             "w": "照片",
-            "pinyin": "zhào piàn",
-            "isNew": true
+            "pinyin": "zhào piàn"
           },
           {
             "w": "。",
@@ -3145,7 +3066,7 @@
       {
         "id": "rq15-1",
         "type": "mcq",
-        "q": "小明放学回家以后喜欢做什么？",
+        "q": "小明下课回家后喜欢做什么？",
         "options": [
           "喜欢上网看一看",
           "喜欢去买东西"
@@ -3156,7 +3077,7 @@
       {
         "id": "rq15-2",
         "type": "tf",
-        "q": "王老师也常常上网，并且给小明发了一些照片。",
+        "q": "王老师也经常上网，并且给小明发了一些照片。",
         "options": [
           "Đúng",
           "Sai"
@@ -3365,7 +3286,7 @@
         "audioSlow": "audio/slow-ba08ff32f804.mp3"
       },
       {
-        "hanzi": "两天以后，快递到了。小美听到有人说话，就高兴地去开门拿快递。",
+        "hanzi": "两天后，快递到了。小美听到有人说话，就高兴地去开门拿快递。",
         "vi": "Hai ngày sau, chuyển phát nhanh đã đến. Tiểu Mỹ nghe thấy có người nói chuyện, liền vui vẻ ra mở cửa nhận chuyển phát nhanh.",
         "tokens": [
           {
@@ -3377,8 +3298,8 @@
             "pinyin": "tiān"
           },
           {
-            "w": "以后",
-            "pinyin": "yǐ hòu"
+            "w": "后",
+            "pinyin": "hòu"
           },
           {
             "w": "，",
@@ -3410,8 +3331,12 @@
             "pinyin": "tīng dào"
           },
           {
-            "w": "有人",
-            "pinyin": "yǒu rén"
+            "w": "有",
+            "pinyin": "yǒu"
+          },
+          {
+            "w": "人",
+            "pinyin": "rén"
           },
           {
             "w": "说话",
@@ -3431,19 +3356,15 @@
           },
           {
             "w": "地",
-            "pinyin": "dì"
+            "pinyin": "de"
           },
           {
             "w": "去",
             "pinyin": "qù"
           },
           {
-            "w": "开",
-            "pinyin": "kāi"
-          },
-          {
-            "w": "门",
-            "pinyin": "mén"
+            "w": "开门",
+            "pinyin": "kāi mén"
           },
           {
             "w": "拿",
@@ -3451,8 +3372,7 @@
           },
           {
             "w": "快递",
-            "pinyin": "kuài dì",
-            "isNew": true
+            "pinyin": "kuài dì"
           },
           {
             "w": "。",
@@ -3463,8 +3383,8 @@
         "audioSlow": "audio/slow-44f2e74c9b16.mp3"
       },
       {
-        "hanzi": "她打开看，衣服很好。她拿出一张银行卡给朋友看，大家都很高兴。",
-        "vi": "Cô ấy mở ra xem, quần áo rất tốt. Cô ấy lấy ra một chiếc thẻ ngân hàng cho bạn bè xem, mọi người đều rất vui mừng.",
+        "hanzi": "她打开看，衣服很好。她拿出银行卡给朋友看，大家都很高兴。",
+        "vi": "Cô ấy mở ra xem, quần áo rất tốt. Cô ấy lấy thẻ ngân hàng ra cho bạn bè xem, mọi người đều rất vui mừng.",
         "tokens": [
           {
             "w": "她",
@@ -3505,14 +3425,6 @@
           {
             "w": "拿出",
             "pinyin": "ná chū"
-          },
-          {
-            "w": "一",
-            "pinyin": "yī"
-          },
-          {
-            "w": "张",
-            "pinyin": "zhāng"
           },
           {
             "w": "银行卡",
@@ -3587,7 +3499,7 @@
       {
         "id": "rq16-3",
         "type": "detail",
-        "q": "几天以后快递到了？",
+        "q": "几天后快递到了？",
         "options": [
           "一天以后",
           "两天以后",
@@ -3782,12 +3694,16 @@
         "audioSlow": "audio/slow-1f3ede7a4ecb.mp3"
       },
       {
-        "hanzi": "这时，外面下雨了。风从门外进来，房间里舒服了一些。玉宝 坐在椅子上，听着雨声。外边的风很大，玉宝 觉得这个天气真好。",
-        "vi": "Lúc này, bên ngoài trời đổ mưa. Gió từ ngoài cửa vào, căn phòng trở nên thoải mái hơn một chút. Yubao ngồi trên ghế, lắng nghe tiếng mưa. Gió bên ngoài rất lớn, Yubao cảm thấy thời tiết này thật tốt.",
+        "hanzi": "这时，外面下雨了。风从门外进来，房间里舒服了一些。玉宝坐在椅子上，听着外面的雨。外边的风很大，玉宝觉得这个天气真好。",
+        "vi": "Lúc này, bên ngoài trời đổ mưa. Gió từ ngoài cửa thổi vào, căn phòng trở nên thoải mái hơn một chút. Yubao ngồi trên ghế, lắng nghe cơn mưa bên ngoài. Gió bên ngoài rất lớn, Yubao cảm thấy thời tiết này thật tốt.",
         "tokens": [
           {
-            "w": "这时",
-            "pinyin": "zhè shí"
+            "w": "这",
+            "pinyin": "zhè"
+          },
+          {
+            "w": "时",
+            "pinyin": "shí"
           },
           {
             "w": "，",
@@ -3819,12 +3735,8 @@
             "pinyin": "cóng"
           },
           {
-            "w": "门",
-            "pinyin": "mén"
-          },
-          {
-            "w": "外",
-            "pinyin": "wài"
+            "w": "门外",
+            "pinyin": "mén wài"
           },
           {
             "w": "进来",
@@ -3855,12 +3767,16 @@
             "pinyin": "yī xiē"
           },
           {
-            "w": "。玉宝",
-            "pinyin": "。Yù bǎo"
+            "w": "。",
+            "pinyin": ""
+          },
+          {
+            "w": "玉宝",
+            "pinyin": "yù bǎo"
           },
           {
             "w": "坐",
-            "pinyin": "Zuò"
+            "pinyin": "zuò"
           },
           {
             "w": "在",
@@ -3887,12 +3803,16 @@
             "pinyin": "zhe"
           },
           {
-            "w": "雨",
-            "pinyin": "yǔ"
+            "w": "外面",
+            "pinyin": "wài miàn"
           },
           {
-            "w": "声",
-            "pinyin": "shēng"
+            "w": "的",
+            "pinyin": "de"
+          },
+          {
+            "w": "雨",
+            "pinyin": "yǔ"
           },
           {
             "w": "。",
@@ -3908,8 +3828,7 @@
           },
           {
             "w": "风",
-            "pinyin": "fēng",
-            "isNew": true
+            "pinyin": "fēng"
           },
           {
             "w": "很",
@@ -3920,20 +3839,20 @@
             "pinyin": "dà"
           },
           {
-            "w": "，玉宝",
-            "pinyin": "，Yù bǎo"
+            "w": "，",
+            "pinyin": ""
+          },
+          {
+            "w": "玉宝",
+            "pinyin": "yù bǎo"
           },
           {
             "w": "觉得",
             "pinyin": "jué de"
           },
           {
-            "w": "这",
-            "pinyin": "zhè"
-          },
-          {
-            "w": "个",
-            "pinyin": "gè"
+            "w": "这个",
+            "pinyin": "zhè ge"
           },
           {
             "w": "天气",
@@ -3956,8 +3875,8 @@
         "audioSlow": "audio/slow-9c975b648b55.mp3"
       },
       {
-        "hanzi": "不一会儿，小明和小美来了。大家一起跳舞。他们喜欢跳舞，因为跳舞很快乐。房间里有了风，他们跳舞跳得很开心。",
-        "vi": "Không lâu sau, Tiểu Minh và Tiểu Mỹ đến. Mọi người cùng nhau nhảy múa. Họ thích nhảy múa vì nhảy múa rất vui vẻ. Trong phòng có gió, họ nhảy rất vui.",
+        "hanzi": "不一会儿，小明和小美来了。大家一起跳舞。他们喜欢跳舞，因为跳舞很快乐。房间里有了风，他们一起跳舞，非常开心。",
+        "vi": "Không lâu sau, Tiểu Minh và Tiểu Mỹ đến. Mọi người cùng nhau nhảy múa. Họ thích nhảy múa vì nhảy múa rất vui vẻ. Trong phòng có gió, họ cùng nhau nhảy múa, vô cùng vui vẻ.",
         "tokens": [
           {
             "w": "不一会儿",
@@ -4018,8 +3937,7 @@
           },
           {
             "w": "跳舞",
-            "pinyin": "tiào wǔ",
-            "isNew": true
+            "pinyin": "tiào wǔ"
           },
           {
             "w": "，",
@@ -4031,8 +3949,7 @@
           },
           {
             "w": "跳舞",
-            "pinyin": "tiào wǔ",
-            "isNew": true
+            "pinyin": "tiào wǔ"
           },
           {
             "w": "很",
@@ -4064,8 +3981,7 @@
           },
           {
             "w": "风",
-            "pinyin": "fēng",
-            "isNew": true
+            "pinyin": "fēng"
           },
           {
             "w": "，",
@@ -4076,21 +3992,20 @@
             "pinyin": "tā men"
           },
           {
+            "w": "一起",
+            "pinyin": "yī qǐ"
+          },
+          {
             "w": "跳舞",
-            "pinyin": "tiào wǔ",
-            "isNew": true
+            "pinyin": "tiào wǔ"
           },
           {
-            "w": "跳",
-            "pinyin": "tiào"
+            "w": "，",
+            "pinyin": ""
           },
           {
-            "w": "得",
-            "pinyin": "de"
-          },
-          {
-            "w": "很",
-            "pinyin": "hěn"
+            "w": "非常",
+            "pinyin": "fēi cháng"
           },
           {
             "w": "开心",
@@ -4316,7 +4231,7 @@
       {
         "id": "scq2-4",
         "type": "mcq",
-        "q": "雨下完了以后，小明和小美做了什么？",
+        "q": "雨下完后，小明和小美做了什么？",
         "options": [
           "继续跳舞",
           "回家了",

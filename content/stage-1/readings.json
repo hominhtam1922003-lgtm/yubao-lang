@@ -5,7 +5,7 @@
     "topicId": 1,
     "title": "Ngày đầu ở lớp tiếng Trung",
     "mode": "fluent",
-    "knownPercent": 89,
+    "knownPercent": 93,
     "newWords": [
       "早上",
       "同学"
@@ -128,8 +128,8 @@
         "audioSlow": "audio/slow-05388f4d1c31.mp3"
       },
       {
-        "hanzi": "我很好，我太高兴了。老师再见，同学再见！",
-        "vi": "Mình khỏe, mình vui quá. Tạm biệt thầy/cô, tạm biệt bạn học!",
+        "hanzi": "我很好，我很高兴。老师再见，同学再见！",
+        "vi": "Mình khỏe, mình rất vui. Tạm biệt thầy/cô, tạm biệt bạn học!",
         "tokens": [
           {
             "w": "我",
@@ -152,16 +152,12 @@
             "pinyin": "wǒ"
           },
           {
-            "w": "太",
-            "pinyin": "tài"
+            "w": "很",
+            "pinyin": "hěn"
           },
           {
             "w": "高兴",
             "pinyin": "gāo xìng"
-          },
-          {
-            "w": "了",
-            "pinyin": "le"
           },
           {
             "w": "。",
@@ -247,7 +243,7 @@
     "topicId": 2,
     "title": "介绍名字",
     "mode": "study",
-    "knownPercent": 100,
+    "knownPercent": 91,
     "newWords": [
       "同学",
       "名字"
@@ -567,7 +563,7 @@
     "topicId": 3,
     "title": "Sinh nhật của Yubao",
     "mode": "fluent",
-    "knownPercent": 100,
+    "knownPercent": 88,
     "newWords": [
       "生日",
       "今年"
@@ -811,8 +807,8 @@
         "audioSlow": "audio/slow-eaf78575d6f5.mp3"
       },
       {
-        "hanzi": "生日快乐！大家很快乐，我太高兴了！",
-        "vi": "Chúc mừng sinh nhật! Mọi người rất vui vẻ, mình vui quá!",
+        "hanzi": "生日快乐！大家很快乐，我很高兴！",
+        "vi": "Chúc mừng sinh nhật! Mọi người rất vui vẻ, mình rất vui!",
         "tokens": [
           {
             "w": "生日",
@@ -848,16 +844,12 @@
             "pinyin": "wǒ"
           },
           {
-            "w": "太",
-            "pinyin": "tài"
+            "w": "很",
+            "pinyin": "hěn"
           },
           {
             "w": "高兴",
             "pinyin": "gāo xìng"
-          },
-          {
-            "w": "了",
-            "pinyin": "le"
           },
           {
             "w": "！",
@@ -919,7 +911,7 @@
     "topicId": 4,
     "title": "Gia đình của Minh (我的家人)",
     "mode": "study",
-    "knownPercent": 100,
+    "knownPercent": 88,
     "newWords": [
       "哥哥",
       "姐姐"
@@ -1278,7 +1270,7 @@
     "topicId": 5,
     "title": "时间与明天",
     "mode": "fluent",
-    "knownPercent": 100,
+    "knownPercent": 96,
     "newWords": [
       "明天",
       "分钟"
@@ -1633,7 +1625,7 @@
     "topicId": 6,
     "title": "Buổi chiều ở quán trà sữa",
     "mode": "study",
-    "knownPercent": 97,
+    "knownPercent": 82,
     "newWords": [
       "奶茶",
       "少糖",
@@ -1960,7 +1952,7 @@
     "topicId": 7,
     "title": "买衣服",
     "mode": "fluent",
-    "knownPercent": 100,
+    "knownPercent": 91,
     "newWords": [
       "便宜",
       "多少"
@@ -2274,7 +2266,7 @@
     "topicId": 8,
     "title": "问路",
     "mode": "study",
-    "knownPercent": 100,
+    "knownPercent": 82,
     "newWords": [
       "左边",
       "车站"
@@ -2598,7 +2590,7 @@
     "topicId": 100,
     "title": "Chương 1: Ngày đầu Yubao tới phố cổ",
     "mode": "study",
-    "knownPercent": 100,
+    "knownPercent": 87,
     "isStoryChapter": true,
     "chapterNumber": 1,
     "cliffhangerVi": "Yubao nhìn ly trà sữa trên bàn, chợt thấy một bóng người quen thuộc đang đi tới, đó là ai?",

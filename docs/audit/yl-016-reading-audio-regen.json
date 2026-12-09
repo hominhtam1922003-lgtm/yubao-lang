@@ -1,0 +1,573 @@
+{
+  "ticket": "YL-016",
+  "voice": "zh-CN-XiaoxiaoNeural",
+  "normalRate": "-5%",
+  "slowRate": "-25%",
+  "loudnessTargetDbfs": -18.4,
+  "totalParagraphs": 35,
+  "whisperZhPassed": 35,
+  "whisperZhFailed": 0,
+  "failedItems": [],
+  "items": [
+    {
+      "readingId": "r-t1",
+      "stage": 1,
+      "topicId": 1,
+      "paraIndex": 2,
+      "audio": "audio/story-e3047121e464.mp3",
+      "slowAudio": "audio/slow-de0d9e45d998.mp3",
+      "oldHanzi": "我很好，我太高兴了。老师再见，同学再见！",
+      "newHanzi": "我很好，我很高兴。老师再见，同学再见！",
+      "whisperZh": {
+        "transcript": "我很好,我很高兴。老师再见,同学再见。",
+        "similarity": 1,
+        "ok": true,
+        "simplifiedTranscript": "我很好我很高兴老师再见同学再见"
+      }
+    },
+    {
+      "readingId": "r-t3",
+      "stage": 1,
+      "topicId": 3,
+      "paraIndex": 3,
+      "audio": "audio/story-8a160b2437bd.mp3",
+      "slowAudio": "audio/slow-fc9ab90c2ce0.mp3",
+      "oldHanzi": "生日快乐！大家很快乐，我太高兴了！",
+      "newHanzi": "生日快乐！大家很快乐，我很高兴！",
+      "whisperZh": {
+        "transcript": "生日快樂 大家很快樂 我很高興",
+        "similarity": 1,
+        "ok": true,
+        "simplifiedTranscript": "生日快乐大家很快乐我很高兴"
+      }
+    },
+    {
+      "readingId": "r-t9",
+      "stage": 2,
+      "topicId": 9,
+      "paraIndex": 0,
+      "audio": "audio/story-83fc149add4b.mp3",
+      "slowAudio": "audio/slow-4816306cc408.mp3",
+      "oldHanzi": "我喜欢周末。周末的时候，我和朋友常常去公园。我们在公园里很高兴。",
+      "newHanzi": "我喜欢周末。周末的时候，我和朋友都去公园。我们在公园里很高兴。",
+      "whisperZh": {
+        "transcript": "我喜欢周末周末的时候我和朋友都去公园我们在公园里很高兴",
+        "similarity": 1,
+        "ok": true,
+        "simplifiedTranscript": "我喜欢周末周末的时候我和朋友都去公园我们在公园里很高兴"
+      }
+    },
+    {
+      "readingId": "r-t9",
+      "stage": 2,
+      "topicId": 9,
+      "paraIndex": 1,
+      "audio": "audio/story-01929b63b162.mp3",
+      "slowAudio": "audio/slow-415186931f5d.mp3",
+      "oldHanzi": "小美也喜欢去公园。她觉得公园非常大，里面有很多好看的花。她在公园里常常跳舞。",
+      "newHanzi": "小美也喜欢去公园。她觉得公园非常大，里面有很多好看的东西。她喜欢在公园里跳舞。",
+      "whisperZh": {
+        "transcript": "小美也喜欢去公园她觉得公园非常大里面有很多好看的东西她喜欢在公园里跳舞",
+        "similarity": 1,
+        "ok": true,
+        "simplifiedTranscript": "小美也喜欢去公园她觉得公园非常大里面有很多好看的东西她喜欢在公园里跳舞"
+      }
+    },
+    {
+      "readingId": "r-t9",
+      "stage": 2,
+      "topicId": 9,
+      "paraIndex": 2,
+      "audio": "audio/story-e3130a631adf.mp3",
+      "slowAudio": "audio/slow-2203448e5c69.mp3",
+      "oldHanzi": "王老师不喜欢在家睡觉。他下午常常去公园走路。他在那儿看到很多人在跳舞。",
+      "newHanzi": "王老师不喜欢在家睡觉。他下午都去公园走路。他在那儿看到很多人在跳舞。",
+      "whisperZh": {
+        "transcript": "王老师不喜欢在家睡觉,他下午都去公园走路,他在那看到很多人在跳舞。",
+        "similarity": 0.9836,
+        "ok": true,
+        "simplifiedTranscript": "王老师不喜欢在家睡觉他下午都去公园走路他在那看到很多人在跳舞"
+      }
+    },
+    {
+      "readingId": "r-t9",
+      "stage": 2,
+      "topicId": 9,
+      "paraIndex": 3,
+      "audio": "audio/story-3794eb9ba6e6.mp3",
+      "slowAudio": "audio/slow-4b0a9a1db182.mp3",
+      "oldHanzi": "小明不喜欢跑步。他周末常常去公园看书。我觉得这是一个很好的爱好。",
+      "newHanzi": "小明不喜欢跑步。他周末都去公园看书。我觉得这是一个很好的爱好。",
+      "whisperZh": {
+        "transcript": "小明不喜欢跑步,他周末都去公园看书。我觉得这是一个很好的爱好。",
+        "similarity": 1,
+        "ok": true,
+        "simplifiedTranscript": "小明不喜欢跑步他周末都去公园看书我觉得这是一个很好的爱好"
+      }
+    },
+    {
+      "readingId": "r-t10",
+      "stage": 2,
+      "topicId": 10,
+      "paraIndex": 1,
+      "audio": "audio/story-19ccb7daeba9.mp3",
+      "slowAudio": "audio/slow-5a464644394e.mp3",
+      "oldHanzi": "夏天到了，天气非常热。大家都不想出门买东西。小明和小美在家里休息。",
+      "newHanzi": "夏天到了，天气非常热。大家都不想出去买东西。小明和小美在家里休息。",
+      "whisperZh": {
+        "transcript": "夏天到了,天气非常热,大家都不想出去买东西。小明和小美在家里休息。",
+        "similarity": 1,
+        "ok": true,
+        "simplifiedTranscript": "夏天到了天气非常热大家都不想出去买东西小明和小美在家里休息"
+      }
+    },
+    {
+      "readingId": "r-t10",
+      "stage": 2,
+      "topicId": 10,
+      "paraIndex": 2,
+      "audio": "audio/story-0c9b3aac6f05.mp3",
+      "slowAudio": "audio/slow-64207cc911e9.mp3",
+      "oldHanzi": "秋天是一个好天。秋天有风，但是天气很舒服。小王喜欢在秋天看书。秋天真好。",
+      "newHanzi": "秋天是一个好时候。秋天有风，天气很凉快。小王喜欢在秋天看书。秋天真好。",
+      "whisperZh": {
+        "transcript": "秋天是一个好时候,秋天有风,天气很凉快。小王喜欢在秋天看书。秋天真好。",
+        "similarity": 1,
+        "ok": true,
+        "simplifiedTranscript": "秋天是一个好时候秋天有风天气很凉快小王喜欢在秋天看书秋天真好"
+      }
+    },
+    {
+      "readingId": "r-t11",
+      "stage": 2,
+      "topicId": 11,
+      "paraIndex": 1,
+      "audio": "audio/story-1e35f9b4444f.mp3",
+      "slowAudio": "audio/slow-3cecc7423582.mp3",
+      "oldHanzi": "明天有一个大考试。小明和小美准备得很好。他们天天在学校写汉字。",
+      "newHanzi": "明天有一个大考试。小明和小美准备好了。他们天天在学校写汉字。",
+      "whisperZh": {
+        "transcript": "明天有一个大考试,小明和小梅准备好了,他们天天在学校写汉字。",
+        "similarity": 0.963,
+        "ok": true,
+        "simplifiedTranscript": "明天有一个大考试小明和小梅准备好了他们天天在学校写汉字"
+      }
+    },
+    {
+      "readingId": "r-t11",
+      "stage": 2,
+      "topicId": 11,
+      "paraIndex": 2,
+      "audio": "audio/story-11ff2459e73d.mp3",
+      "slowAudio": "audio/slow-ed5025025074.mp3",
+      "oldHanzi": "王老师告诉大家考试很长时间。小明和小美不,他们觉得学习汉语很有意思。",
+      "newHanzi": "王老师对大家说考试时间很长。小明和小美很高兴，他们觉得学习汉语很有意思。",
+      "whisperZh": {
+        "transcript": "王老师对大家说,考试时间很长。小明和小美很高兴,他们觉得学习汉语很有意思。",
+        "similarity": 1,
+        "ok": true,
+        "simplifiedTranscript": "王老师对大家说考试时间很长小明和小美很高兴他们觉得学习汉语很有意思"
+      }
+    },
+    {
+      "readingId": "r-t11",
+      "stage": 2,
+      "topicId": 11,
+      "paraIndex": 3,
+      "audio": "audio/story-907ca5aad313.mp3",
+      "slowAudio": "audio/slow-efdbbccf3505.mp3",
+      "oldHanzi": "考试以后他们去学校吃饭。小美买了很多好吃的。小明觉得这次考试一定能好。",
+      "newHanzi": "考试后他们去学校吃饭。小美买了很多好吃的。小明觉得这次考试会很好。",
+      "whisperZh": {
+        "transcript": "考试后,他们去学校吃饭。小眉买了很多好吃的。小明觉得,这次考试会很好。",
+        "similarity": 0.9667,
+        "ok": true,
+        "simplifiedTranscript": "考试后他们去学校吃饭小眉买了很多好吃的小明觉得这次考试会很好"
+      }
+    },
+    {
+      "readingId": "r-t12",
+      "stage": 2,
+      "topicId": 12,
+      "paraIndex": 3,
+      "audio": "audio/story-5558b954cab7.mp3",
+      "slowAudio": "audio/slow-818171b2ecf3.mp3",
+      "oldHanzi": "大家在公司里工作，每个人都有事情。下班以后，大家一起回家休息。",
+      "newHanzi": "大家在公司里工作，每个人都有事情。下班后，大家一起回家休息。",
+      "whisperZh": {
+        "transcript": "大家在公司里工作,每个人都有事情。下班后,大家一起回家休息。",
+        "similarity": 1,
+        "ok": true,
+        "simplifiedTranscript": "大家在公司里工作每个人都有事情下班后大家一起回家休息"
+      }
+    },
+    {
+      "readingId": "r-t13",
+      "stage": 2,
+      "topicId": 13,
+      "paraIndex": 1,
+      "audio": "audio/story-46bd1dd3631e.mp3",
+      "slowAudio": "audio/slow-c7153076a00b.mp3",
+      "oldHanzi": "王老师看到小明身体不舒服，就带他去医院。医生问小明哪里疼。",
+      "newHanzi": "王老师看到小明身体不舒服，就和他一起去医院。医生问小明哪里疼。",
+      "whisperZh": {
+        "transcript": "王老师看到小明身体不舒服,就和他一起去医院。医生问小明哪里疼。",
+        "similarity": 1,
+        "ok": true,
+        "simplifiedTranscript": "王老师看到小明身体不舒服就和他一起去医院医生问小明哪里疼"
+      }
+    },
+    {
+      "readingId": "r-t13",
+      "stage": 2,
+      "topicId": 13,
+      "paraIndex": 2,
+      "audio": "audio/story-554ade951f20.mp3",
+      "slowAudio": "audio/slow-a790b12c8e6b.mp3",
+      "oldHanzi": "小明告诉医生说头疼。医生给小明吃了一些药，还要他在医院休息一会儿。",
+      "newHanzi": "小明对医生说头疼。医生给小明吃了一些药，还要他在医院休息一会儿。",
+      "whisperZh": {
+        "transcript": "小明对医生说头疼医生给小明吃了一些药还要他在医院休息一会儿",
+        "similarity": 1,
+        "ok": true,
+        "simplifiedTranscript": "小明对医生说头疼医生给小明吃了一些药还要他在医院休息一会儿"
+      }
+    },
+    {
+      "readingId": "r-t13",
+      "stage": 2,
+      "topicId": 13,
+      "paraIndex": 3,
+      "audio": "audio/story-60d03e0ad951.mp3",
+      "slowAudio": "audio/slow-8f3eb317d4df.mp3",
+      "oldHanzi": "现在小明觉得身体好一些了。王老师和同学们都很高兴，送小明回家休息。",
+      "newHanzi": "现在小明觉得身体好一些了。王老师和同学们都很高兴，和小明一起回家休息。",
+      "whisperZh": {
+        "transcript": "現在小明覺得身體好一些了王老師和同學們都很高興和小明一起回家休息",
+        "similarity": 1,
+        "ok": true,
+        "simplifiedTranscript": "现在小明觉得身体好一些了王老师和同学们都很高兴和小明一起回家休息"
+      }
+    },
+    {
+      "readingId": "r-t14",
+      "stage": 2,
+      "topicId": 14,
+      "paraIndex": 2,
+      "audio": "audio/story-11540ca3816d.mp3",
+      "slowAudio": "audio/slow-254ba8868b06.mp3",
+      "oldHanzi": "里面有一个空调。打开空调以后，里面非常舒服。他们觉得这个地方真不错。",
+      "newHanzi": "里面有一个空调。打开空调后，里面非常舒服。他们觉得这个房间真不错。",
+      "whisperZh": {
+        "transcript": "里面有一个空调打开空调后里面非常舒服他们觉得这个房间真不错",
+        "similarity": 1,
+        "ok": true,
+        "simplifiedTranscript": "里面有一个空调打开空调后里面非常舒服他们觉得这个房间真不错"
+      }
+    },
+    {
+      "readingId": "r-t14",
+      "stage": 2,
+      "topicId": 14,
+      "paraIndex": 3,
+      "audio": "audio/story-ef9c3844c076.mp3",
+      "slowAudio": "audio/slow-10e8a61e9e16.mp3",
+      "oldHanzi": "小美问房租贵不贵。王老师告诉他们房租不贵。他们要租下这个房间。",
+      "newHanzi": "小美问房租贵不贵。王老师对他们说房租不贵。他们要租下这个房间。",
+      "whisperZh": {
+        "transcript": "小美问,房租贵不贵?王老师对他们说,房租不贵。他们要租下这个房间。",
+        "similarity": 1,
+        "ok": true,
+        "simplifiedTranscript": "小美问房租贵不贵王老师对他们说房租不贵他们要租下这个房间"
+      }
+    },
+    {
+      "readingId": "r-t15",
+      "stage": 2,
+      "topicId": 15,
+      "paraIndex": 0,
+      "audio": "audio/story-9fbe32e3b249.mp3",
+      "slowAudio": "audio/slow-e2303509df93.mp3",
+      "oldHanzi": "小明是一个中学生。他每天下午放学回家以后，喜欢上网看一看。",
+      "newHanzi": "小明是一个中学生。他每天下午下课回家后，喜欢上网看一看。",
+      "whisperZh": {
+        "transcript": "小明是一个中学生,他每天下午下课回家后,喜欢上网看一看。",
+        "similarity": 1,
+        "ok": true,
+        "simplifiedTranscript": "小明是一个中学生他每天下午下课回家后喜欢上网看一看"
+      }
+    },
+    {
+      "readingId": "r-t15",
+      "stage": 2,
+      "topicId": 15,
+      "paraIndex": 1,
+      "audio": "audio/story-a7857bd8edcc.mp3",
+      "slowAudio": "audio/slow-de3d4a6dcf52.mp3",
+      "oldHanzi": "他在网上找到很多好看的照片。王老师也常常上网看。",
+      "newHanzi": "他在网上找到很多好看的照片。王老师也经常上网看。",
+      "whisperZh": {
+        "transcript": "他在网上找到很多好看的照片。王老师也经常上网看。",
+        "similarity": 1,
+        "ok": true,
+        "simplifiedTranscript": "他在网上找到很多好看的照片王老师也经常上网看"
+      }
+    },
+    {
+      "readingId": "r-t15",
+      "stage": 2,
+      "topicId": 15,
+      "paraIndex": 3,
+      "audio": "audio/story-465b02b6770f.mp3",
+      "slowAudio": "audio/slow-95a4a2767e16.mp3",
+      "oldHanzi": "上网可以学到很多东西。小明和王老师常常一边上网，一边看照片。",
+      "newHanzi": "上网可以学到很多东西。小明和王老师经常一起上网，也看照片。",
+      "whisperZh": {
+        "transcript": "上网可以学到很多东西小明和王老师经常一起上网,也看照片",
+        "similarity": 1,
+        "ok": true,
+        "simplifiedTranscript": "上网可以学到很多东西小明和王老师经常一起上网也看照片"
+      }
+    },
+    {
+      "readingId": "r-t16",
+      "stage": 2,
+      "topicId": 16,
+      "paraIndex": 2,
+      "audio": "audio/story-d0d85adf050e.mp3",
+      "slowAudio": "audio/slow-44f2e74c9b16.mp3",
+      "oldHanzi": "两天以后，快递到了。小美听到有人说话，就高兴地去开门拿快递。",
+      "newHanzi": "两天后，快递到了。小美听到有人说话，就高兴地去开门拿快递。",
+      "whisperZh": {
+        "transcript": "兩天後,快遞到了,小美聽到有人說話,就高興的去開門拿快遞。",
+        "similarity": 0.96,
+        "ok": true,
+        "simplifiedTranscript": "两天后快递到了小美听到有人说话就高兴的去开门拿快递"
+      }
+    },
+    {
+      "readingId": "r-t16",
+      "stage": 2,
+      "topicId": 16,
+      "paraIndex": 3,
+      "audio": "audio/story-f8f7da951cbd.mp3",
+      "slowAudio": "audio/slow-0435ecad0cc1.mp3",
+      "oldHanzi": "她打开看，衣服很好。她拿出一张银行卡给朋友看，大家都很高兴。",
+      "newHanzi": "她打开看，衣服很好。她拿出银行卡给朋友看，大家都很高兴。",
+      "whisperZh": {
+        "transcript": "他打開看,衣服很好。他拿出銀行卡給朋友看,大家都很高興。",
+        "similarity": 0.9167,
+        "ok": true,
+        "simplifiedTranscript": "他打开看衣服很好他拿出银行卡给朋友看大家都很高兴"
+      }
+    },
+    {
+      "readingId": "story-c2",
+      "stage": 2,
+      "topicId": 200,
+      "paraIndex": 1,
+      "audio": "audio/story-c67b820b3e93.mp3",
+      "slowAudio": "audio/slow-9c975b648b55.mp3",
+      "oldHanzi": "这时，外面下雨了。风从门外进来，房间里舒服了一些。玉宝 坐在椅子上，听着雨声。外边的风很大，玉宝 觉得这个天气真好。",
+      "newHanzi": "这时，外面下雨了。风从门外进来，房间里舒服了一些。玉宝坐在椅子上，听着外面的雨。外边的风很大，玉宝觉得这个天气真好。",
+      "whisperZh": {
+        "transcript": "这时,外面下雨了,风从门外进来,房间里舒服了一些。玉堡坐在椅子上,听着外面的雨,外边的风很大,玉堡觉得这个天气真好。",
+        "similarity": 0.96,
+        "ok": true,
+        "simplifiedTranscript": "这时外面下雨了风从门外进来房间里舒服了一些玉堡坐在椅子上听着外面的雨外边的风很大玉堡觉得这个天气真好"
+      }
+    },
+    {
+      "readingId": "story-c2",
+      "stage": 2,
+      "topicId": 200,
+      "paraIndex": 2,
+      "audio": "audio/story-4e55aae91c77.mp3",
+      "slowAudio": "audio/slow-154bcd928667.mp3",
+      "oldHanzi": "不一会儿，小明和小美来了。大家一起跳舞。他们喜欢跳舞，因为跳舞很快乐。房间里有了风，他们跳舞跳得很开心。",
+      "newHanzi": "不一会儿，小明和小美来了。大家一起跳舞。他们喜欢跳舞，因为跳舞很快乐。房间里有了风，他们一起跳舞，非常开心。",
+      "whisperZh": {
+        "transcript": "不一会儿,小鸣和小美来了。大家一起跳舞。他们喜欢跳舞,因为跳舞很快乐。房间里有了风,他们一起跳舞,非常开心。",
+        "similarity": 0.9783,
+        "ok": true,
+        "simplifiedTranscript": "不一会儿小鸣和小美来了大家一起跳舞他们喜欢跳舞因为跳舞很快乐房间里有了风他们一起跳舞非常开心"
+      }
+    },
+    {
+      "readingId": "r-t17",
+      "stage": 3,
+      "topicId": 17,
+      "paraIndex": 0,
+      "audio": "audio/story-3ada4acc3de4.mp3",
+      "slowAudio": "audio/slow-589cab21398d.mp3",
+      "oldHanzi": "小美和小明是好朋友。他们常常在一起聊天。聊天的时候，他们觉得非常高兴。",
+      "newHanzi": "小美和小明是好朋友。他们经常在一起聊天。聊天的时候，他们觉得非常高兴。",
+      "whisperZh": {
+        "transcript": "小美和小明是好朋友他们经常在一起聊天聊天的时候,他们觉得非常高兴",
+        "similarity": 1,
+        "ok": true,
+        "simplifiedTranscript": "小美和小明是好朋友他们经常在一起聊天聊天的时候他们觉得非常高兴"
+      }
+    },
+    {
+      "readingId": "r-t17",
+      "stage": 3,
+      "topicId": 17,
+      "paraIndex": 2,
+      "audio": "audio/story-e2da1ee453b0.mp3",
+      "slowAudio": "audio/slow-3216f2bce59c.mp3",
+      "oldHanzi": "后来小美去了别的城市学习。虽然他们不在一个地方，但是他们一直联系。他们经常用手机联系。",
+      "newHanzi": "后来小美去了别的学校学习。虽然他们不在一个学校，但是他们经常联系。他们经常用手机联系。",
+      "whisperZh": {
+        "transcript": "后来小美去了别的学校学习虽然他们不在一个学校但是他们经常联系他们经常用手机联系",
+        "similarity": 1,
+        "ok": true,
+        "simplifiedTranscript": "后来小美去了别的学校学习虽然他们不在一个学校但是他们经常联系他们经常用手机联系"
+      }
+    },
+    {
+      "readingId": "r-t17",
+      "stage": 3,
+      "topicId": 17,
+      "paraIndex": 3,
+      "audio": "audio/story-5beef4032482.mp3",
+      "slowAudio": "audio/slow-19d3c0184571.mp3",
+      "oldHanzi": "小明给小美发了电话。小美看到手机马上回了电话。他们觉得这样联系非常方便。",
+      "newHanzi": "小明给小美打了电话。小美看到手机就回了电话。他们觉得这样联系非常方便。",
+      "whisperZh": {
+        "transcript": "小眉给小眉打了电话,小眉看到手机就回了电话,他们觉得这样联系非常方便。",
+        "similarity": 0.9063,
+        "ok": true,
+        "simplifiedTranscript": "小眉给小眉打了电话小眉看到手机就回了电话他们觉得这样联系非常方便"
+      }
+    },
+    {
+      "readingId": "r-t18",
+      "stage": 3,
+      "topicId": 18,
+      "paraIndex": 1,
+      "audio": "audio/story-629e4cc0925b.mp3",
+      "slowAudio": "audio/slow-2beca4b46c05.mp3",
+      "oldHanzi": "可是，小美觉得周末应该多休息一会儿。小美告诉大家，她常常起得很晚。小美说自己可能会迟到，请大家不要生气。",
+      "newHanzi": "可是，小美觉得周末应该多休息一会儿。小美告诉大家，她经常起得很晚。小美说自己可能会迟到，请大家不要生气。",
+      "whisperZh": {
+        "transcript": "可是小美觉得周末应该多休息一会儿。小美告诉大家,她经常起得很晚。小美说自己可能会迟到,请大家不要生气。",
+        "similarity": 1,
+        "ok": true,
+        "simplifiedTranscript": "可是小美觉得周末应该多休息一会儿小美告诉大家她经常起得很晚小美说自己可能会迟到请大家不要生气"
+      }
+    },
+    {
+      "readingId": "r-t21",
+      "stage": 3,
+      "topicId": 21,
+      "paraIndex": 2,
+      "audio": "audio/story-1d21db0b089c.mp3",
+      "slowAudio": "audio/slow-84176027d12f.mp3",
+      "oldHanzi": "小美也想去北京。她打电话给小明，问他要不要一起去。小明说他已经准备好了。他们两个人在电话里聊了很多，他们都觉得这次旅游一定很有意思。",
+      "newHanzi": "小美也想去北京。她打电话给小明，问他要不要一起去。小明说他已经准备好了。他们两个人在电话里说了很多，他们都觉得这次旅游一定很有意思。",
+      "whisperZh": {
+        "transcript": "小美也想去北京,她打电话给小明,问她要不要一起去。小明说她已经准备好了,她们两个人在电话里说了很多,她们都觉得这次旅游一定很有意思。",
+        "similarity": 0.9333,
+        "ok": true,
+        "simplifiedTranscript": "小美也想去北京她打电话给小明问她要不要一起去小明说她已经准备好了她们两个人在电话里说了很多她们都觉得这次旅游一定很有意思"
+      }
+    },
+    {
+      "readingId": "r-t22",
+      "stage": 3,
+      "topicId": 22,
+      "paraIndex": 0,
+      "audio": "audio/story-e7727927aadf.mp3",
+      "slowAudio": "audio/slow-e85dd5e02ba8.mp3",
+      "oldHanzi": "中国春节是一个非常重要的节日。每到这个节日的时候，大家都觉得很高兴。街上的人特别多，真的非常热闹。",
+      "newHanzi": "中国春节是一个非常重要的节日。每到这个节日的时候，大家都觉得很高兴。路上的人特别多，真的非常热闹。",
+      "whisperZh": {
+        "transcript": "中国春节是一个非常重要的节日每到这个节日的时候,大家都觉得很高兴路上的人特别多,真的非常热闹",
+        "similarity": 1,
+        "ok": true,
+        "simplifiedTranscript": "中国春节是一个非常重要的节日每到这个节日的时候大家都觉得很高兴路上的人特别多真的非常热闹"
+      }
+    },
+    {
+      "readingId": "r-t23",
+      "stage": 3,
+      "topicId": 23,
+      "paraIndex": 0,
+      "audio": "audio/story-dcab1d17be6e.mp3",
+      "slowAudio": "audio/slow-9fc017954529.mp3",
+      "oldHanzi": "小明是一个非常聪明的人。他每天都去学校学习很多东西。王老师常常说他很聪明。",
+      "newHanzi": "小明是一个非常聪明的人。他每天都去学校学习很多东西。王老师经常说他很聪明。",
+      "whisperZh": {
+        "transcript": "小明是一个非常聪明的人他每天都去学校学习很多东西王老师经常说他很聪明",
+        "similarity": 1,
+        "ok": true,
+        "simplifiedTranscript": "小明是一个非常聪明的人他每天都去学校学习很多东西王老师经常说他很聪明"
+      }
+    },
+    {
+      "readingId": "r-t23",
+      "stage": 3,
+      "topicId": 23,
+      "paraIndex": 3,
+      "audio": "audio/story-497a0b9b02db.mp3",
+      "slowAudio": "audio/slow-7fb901501ee2.mp3",
+      "oldHanzi": "最后小明不再紧张了。他高高兴兴地完成了考试。老师看到他的成绩非常高兴。",
+      "newHanzi": "最后小明不再紧张了。他高高兴兴地完成了考试。老师知道他考得很好，非常高兴。",
+      "whisperZh": {
+        "transcript": "最后,小明不再紧张了。他高高兴兴地完成了考试。老师知道,他考得很好,非常高兴。",
+        "similarity": 1,
+        "ok": true,
+        "simplifiedTranscript": "最后小明不再紧张了他高高兴兴地完成了考试老师知道他考得很好非常高兴"
+      }
+    },
+    {
+      "readingId": "r-t24",
+      "stage": 3,
+      "topicId": 24,
+      "paraIndex": 1,
+      "audio": "audio/story-1d75e792fa0f.mp3",
+      "slowAudio": "audio/slow-d610427a2cab.mp3",
+      "oldHanzi": "小美心里很着急，怕王老师生气。刚才买礼物的时候，她一直在看手机。因为看手机，她忘记了买礼物的时间，这样很不好。",
+      "newHanzi": "小美心里很担心，怕王老师生气。刚才买礼物的时候，她一直在看手机。因为看手机，她忘记了买礼物的时间，这样很不好。",
+      "whisperZh": {
+        "transcript": "小美心里很担心,怕王老师生气。刚才买礼物的时候,她一直在看手机。因为看手机,她忘记了买礼物的时间,这样很不好。",
+        "similarity": 1,
+        "ok": true,
+        "simplifiedTranscript": "小美心里很担心怕王老师生气刚才买礼物的时候她一直在看手机因为看手机她忘记了买礼物的时间这样很不好"
+      }
+    },
+    {
+      "readingId": "r-t25",
+      "stage": 4,
+      "topicId": 25,
+      "paraIndex": 1,
+      "audio": "audio/story-53703743edb6.mp3",
+      "slowAudio": "audio/slow-ca1a25a0866e.mp3",
+      "oldHanzi": "玉宝先说出了自己的观点：他认为可以办一个中越茶文化体验角，理由是大家都很喜欢喝茶。",
+      "newHanzi": "玉宝先说出了自己的观点：他认为可以办一个中越茶文化体验站，理由是大家都很喜欢喝茶。",
+      "whisperZh": {
+        "transcript": "玉寶先说出了自己的观点他认为可以办一个中越茶文化体验站理由是大家都很喜欢喝茶",
+        "similarity": 1,
+        "ok": true,
+        "simplifiedTranscript": "玉宝先说出了自己的观点他认为可以办一个中越茶文化体验站理由是大家都很喜欢喝茶"
+      }
+    },
+    {
+      "readingId": "r-t26",
+      "stage": 4,
+      "topicId": 26,
+      "paraIndex": 0,
+      "audio": "audio/story-c41f7b8ec192.mp3",
+      "slowAudio": "audio/slow-efc9c3c03bf9.mp3",
+      "oldHanzi": "讨论结束后，玉宝和小玲在公园一边散步，一边聊起了对未来的梦想。",
+      "newHanzi": "讨论结束后，玉宝和小玲在公园一边散步，一边说起了对未来的梦想。",
+      "whisperZh": {
+        "transcript": "討論結束後,玉寶和小玲在公園一邊散步,一邊說起了對未來的夢想。",
+        "similarity": 1,
+        "ok": true,
+        "simplifiedTranscript": "讨论结束后玉宝和小玲在公园一边散步一边说起了对未来的梦想"
+      }
+    }
+  ]
+}

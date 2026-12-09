@@ -1656,6 +1656,110 @@ export function checkCourseDataNoCertLabels({ root = DEFAULT_ROOT } = {}) {
   return { ok: errors.length === 0, checked, errors };
 }
 
+// =========================================================================
+// 22. YL-016 / YL-017 — Main ZH Readings Stage-Leak & knownPercent Drift Gate
+//     Blocks any token taught in a higher stage or later topic of the same stage
+//     (matching readingCoverage.ts + strict whole-word higher-stage check) and
+//     requires baked knownPercent drift === 0 across all 32 Stage 1-4 readings.
+// =========================================================================
+const YL016_PROPER_NOUNS = new Set([
+  '玉宝', '小玲', '小明', '小红', '小华', '小美', '小王', '小李', '大卫', '玛丽', '安娜',
+  '中国', '北京', '上海', '广州', '成都', '四川', '长安', '西湖', '越南', '河内', '胡志明',
+]);
+
+export function verifyZhReadingStageCoverageEntry(reading, allWords) {
+  const clean = (s) => String(s || '').replace(/[^\u4e00-\u9fff]/g, '');
+  const corpusStage = new Map();
+  const corpusTopic = new Map();
+  for (const w of allWords) {
+    const c = clean(w.hanzi);
+    if (!c) continue;
+    const lv = Number(w.level) || 1;
+    const tp = Number(w.topicId) || 999;
+    if (!corpusStage.has(c) || lv < corpusStage.get(c)) corpusStage.set(c, lv);
+    if (!corpusTopic.has(c) || tp < corpusTopic.get(c)) corpusTopic.set(c, tp);
+  }
+  const taught = allWords.filter((w) => {
+    const lv = Number(w.level) || 1;
+    if (lv < reading.stage) return true;
+    if (lv === reading.stage && typeof w.topicId === 'number') return w.topicId <= reading.topicId;
+    return lv === reading.stage;
+  });
+  const tw = new Set();
+  const tc = new Set();
+  for (const w of taught) {
+    const c = clean(w.hanzi);
+    if (!c) continue;
+    tw.add(c);
+    for (const ch of c) tc.add(ch);
+  }
+  const newSet = new Set((reading.newWords || []).map(clean).filter(Boolean));
+  let total = 0;
+  let known = 0;
+  const auditLeaks = [];
+  const strictHigherLeaks = [];
+
+  for (const p of reading.paragraphs || []) {
+    for (const tok of p.tokens || []) {
+      const c = clean(tok.w);
+      if (!c) continue;
+      total++;
+      if (YL016_PROPER_NOUNS.has(c)) {
+        known++;
+        continue;
+      }
+      if (tok.isNew || newSet.has(c)) continue;
+      const exactKnown = tw.has(c);
+      const charsAllKnown = c.length > 1 && Array.from(c).every((ch) => tc.has(ch));
+      if (exactKnown || charsAllKnown) known++;
+      const st = corpusStage.get(c);
+      const tp = corpusTopic.get(c);
+      if (!exactKnown && !charsAllKnown && st !== undefined) {
+        auditLeaks.push(`${c}(S${st}/T${tp})`);
+      }
+      if (!exactKnown && st !== undefined && st > reading.stage) {
+        strictHigherLeaks.push(`${c}(S${st}/T${tp})`);
+      }
+    }
+  }
+  const computedKnownPercent = total > 0 ? Math.round((known / total) * 100) : 100;
+  const declaredKnownPercent = Number.isFinite(reading.knownPercent) ? Math.round(reading.knownPercent) : 0;
+  const driftPoints = Math.abs(declaredKnownPercent - computedKnownPercent);
+  const uniqAudit = Array.from(new Set(auditLeaks));
+  const uniqStrict = Array.from(new Set(strictHigherLeaks));
+  return {
+    ok: uniqAudit.length === 0 && uniqStrict.length === 0 && driftPoints === 0,
+    computedKnownPercent,
+    declaredKnownPercent,
+    driftPoints,
+    auditLeaks: uniqAudit,
+    strictHigherLeaks: uniqStrict,
+  };
+}
+
+export function checkZhReadingsStageCoverage({ root = DEFAULT_ROOT } = {}) {
+  const allWords = [];
+  for (let s = 1; s <= 4; s++) {
+    allWords.push(...JSON.parse(fs.readFileSync(path.join(root, `content/stage-${s}/words.json`), 'utf8')));
+  }
+  let checked = 0;
+  let maxDrift = 0;
+  const errors = [];
+  for (let s = 1; s <= 4; s++) {
+    const rel = `content/stage-${s}/readings.json`;
+    const readings = JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
+    for (const r of readings) {
+      checked++;
+      const res = verifyZhReadingStageCoverageEntry(r, allWords);
+      if (res.driftPoints > maxDrift) maxDrift = res.driftPoints;
+      if (!res.ok) {
+        errors.push({ file: rel, id: r.id, stage: r.stage, topicId: r.topicId, ...res });
+      }
+    }
+  }
+  return { ok: errors.length === 0, checked, maxDrift, errors };
+}
+
 export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2017 = checkEnIpaAgainstCmudict({ root });
   const yl028 = checkZhPinyinIntegrity({ root });
@@ -1678,12 +1782,13 @@ export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2025 = checkZhYiBuSandhiConvention({ root });
   const dt2026 = checkZhNeutralToneConvention({ root });
   const yl042Course = checkCourseDataNoCertLabels({ root });
+  const yl016Readings = checkZhReadingsStageCoverage({ root });
 
   const ok =
     dt2017.ok && yl028.ok && yl029.ok && dt2030.ok && yl073.ok &&
     dt2032.ok && dt2034.ok && dt2035.ok && yl046.ok && yl048.ok &&
-    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok && dt2038.ok && dt2044.ok && yl023.ok && dt2025.ok && dt2026.ok && yl042Course.ok;
-  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024, dt2038, dt2044, yl023, dt2025, dt2026, yl042Course };
+    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok && dt2038.ok && dt2044.ok && yl023.ok && dt2025.ok && dt2026.ok && yl042Course.ok && yl016Readings.ok;
+  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024, dt2038, dt2044, yl023, dt2025, dt2026, yl042Course, yl016Readings };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -1712,6 +1817,7 @@ if (isMain) {
     dt2025_yiBuCitation: { checked: res.dt2025.checked, convention: res.dt2025.convention, errors: res.dt2025.errors.length },
     dt2026_neutralTone: { checked: res.dt2026.checked, rules: res.dt2026.rulesCount, errors: res.dt2026.errors.length },
     yl042_courseDataCertLabels: { checked: res.yl042Course.checked, errors: res.yl042Course.errors.length },
+    yl016_readingStageLeak: { checked: res.yl016Readings.checked, maxDrift: res.yl016Readings.maxDrift, errors: res.yl016Readings.errors.length },
   }, null, 2));
   if (!res.ok) {
     if (res.dt2017.errors.length) console.error('[DT2-017 errors]:', res.dt2017.errors.slice(0, 15));
@@ -1736,6 +1842,8 @@ if (isMain) {
     if (res.dt2038.errors.length) console.error('[DT2-038 EN lowercase weekday errors]:', res.dt2038.errors);
     if (res.dt2044.errors.length) console.error('[DT2-044 sentinel frequency errors]:', res.dt2044.errors);
     if (res.yl023.errors.length) console.error('[YL-023 polyphone gloss errors]:', res.yl023.errors);
+    if (res.yl042Course.errors.length) console.error('[YL-042 course cert label errors]:', res.yl042Course.errors);
+    if (res.yl016Readings.errors.length) console.error('[YL-016 reading stage-leak / drift errors]:', res.yl016Readings.errors.slice(0, 15));
     process.exit(1);
   }
   console.log('[qa:readings] PASS — all Tab C reading/phonetics/translation gates green.');
