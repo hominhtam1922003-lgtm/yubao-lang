@@ -527,10 +527,11 @@ describe('Wave 12 · Independent End-to-End Runtime Probe cho 6 mã nối produc
     const retOutcome = await record14DayRetentionCheckResult(
       'zh:co-ban:t1',
       retSession.map((q, idx) => ({
-        wordId: q.wordId,
-        hanziOrText: q.promptTarget,
-        pinyinOrReading: q.promptPhonetic,
-        meaningVi: q.meaningVi,
+        itemId: q.itemId,
+        lang: q.lang,
+        targetText: q.targetText,
+        phonetic: q.targetPhonetic,
+        meaningVi: q.promptVi,
         ok: idx < 4,
       })),
       '2026-11-16',
@@ -578,6 +579,6 @@ describe('Wave 12 · Independent End-to-End Runtime Probe cho 6 mã nối produc
 
     // MỚI-12A: adaptiveLessonGenerator("en") không còn ɒ
     const enAdaptive = generateAdaptiveLesson('en');
-    expect(enAdaptive.items.every((it) => !it.pinyinOrReading.includes('ɒ'))).toBe(true);
+    expect(enAdaptive.items.every((it) => !(it.pinyinOrReading ?? '').includes('ɒ'))).toBe(true);
   });
 });
