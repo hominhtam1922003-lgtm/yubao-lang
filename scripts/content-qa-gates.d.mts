@@ -21,6 +21,12 @@ export function verifyWordInDictionary(opts: {
 }): { ok: boolean; reason?: string };
 
 export const VALID_CONTENT_STATUSES: Set<string>;
+export const VALID_AGE_BANDS: Set<string>;
+
+export function verifyWordAgeBandGate(
+  word: Record<string, unknown>,
+  opts?: { lang?: string; family?: string },
+): { ok: boolean; errors: Array<{ code: string; category?: string; minAllowedBand?: string; reason: string }> };
 
 export function getContentStatusBadge(status?: string | null): string | null;
 
@@ -73,6 +79,8 @@ export function runRepoAudit(options?: {
   trapErrors: Array<Record<string, unknown>>;
   contentStatusSummary: { draft: number; pilot: number; verified: number; unmarked: number };
   contentStatusErrors: Array<Record<string, unknown>>;
+  ageBandSummary: { '4-6': number; '7-11': number; '12+': number; adult: number; missing: number; invalid: number };
+  ageBandErrors: Array<Record<string, unknown>>;
   coverage: {
     totalExamplesChecked: number;
     totalOutOfLevel: number;

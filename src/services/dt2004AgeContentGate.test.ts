@@ -9,8 +9,12 @@
  * 4. Kiểm tra UI thật trên LearningPathScreen & DuoLessonScreen: hồ sơ 7–11 không thấy track BCT và không gặp 女朋友/男朋友.
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { runRepoAudit } from '../../scripts/content-qa-gates.mjs';
+// @ts-expect-error ESM script without d.ts declaration
+import { lintGeneratedWordEntry } from '../../scripts/ai-content-factory.mjs';
 import type { LangVocabItem } from '../data/lang/langTypes';
 import { startRouter, stopRouter, waitForRouterIdle } from '../router';
 import type { WordItem } from '../types/curriculum';
@@ -328,4 +332,76 @@ describe('DT2-004: Cổng nội dung theo tuổi (liệt kê từng mục bị c
     // Người lớn không bị chặn oan
     expect(auditZhWordsForAgeBand(explicitWords, 'adult', { requireExplicitAgeBand: true }).allowed).toHaveLength(3);
   });
+
+  it('DT2-004 (dữ kiện thật 4.324/4.324 + đường nhập TỰ ĐỘNG runRepoAudit & ai-content-factory): đủ ageBand 100% và chặn sạch mẫu gieo lỗi', async () => {
+    // 1. Kiểm định kho thật 4.324 mục qua đường nhập tự động runRepoAudit
+    const realAudit = await runRepoAudit({ silent: true });
+    const taggedTotal =
+      realAudit.ageBandSummary['4-6'] +
+      realAudit.ageBandSummary['7-11'] +
+      realAudit.ageBandSummary['12+'] +
+      realAudit.ageBandSummary.adult;
+    expect(taggedTotal).toBe(4324);
+    expect(realAudit.ageBandSummary.missing).toBe(0);
+    expect(realAudit.ageBandSummary.invalid).toBe(0);
+    expect(realAudit.ageBandErrors).toEqual([]);
+    expect(realAudit.ok).toBe(true);
+
+    // 2. Test gieo lỗi vào ĐƯỜNG NHẬP TỰ ĐỘNG (runRepoAudit trên thư mục fixture giả lập)
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'yubao-dt2004-auto-'));
+    try {
+      const zhStage1 = path.join(tmpRoot, 'content', 'stage-1');
+      const bctStage1 = path.join(tmpRoot, 'content', 'tracks', 'bct', 'stage-1');
+      fs.mkdirSync(zhStage1, { recursive: true });
+      fs.mkdirSync(bctStage1, { recursive: true });
+
+      fs.writeFileSync(
+        path.join(zhStage1, 'words.json'),
+        JSON.stringify([
+          { id: 'seed-auto-ok', hanzi: '苹果', pinyin: 'píng guǒ', meaningVi: 'quả táo', ageBand: '4-6', examples: [] },
+          { id: 'seed-auto-missing', hanzi: '水', pinyin: 'shuǐ', meaningVi: 'nước', examples: [] },
+          { id: 'seed-auto-alcohol', hanzi: '啤酒', pinyin: 'pí jiǔ', meaningVi: 'bia', ageBand: '4-6', examples: [] },
+          {
+            id: 'seed-auto-example',
+            hanzi: '包',
+            pinyin: 'bāo',
+            meaningVi: 'gói',
+            ageBand: '7-11',
+            examples: [{ hanzi: '他每天抽一包烟。', pinyin: 'tā měi tiān chōu yī bāo yān.', vi: 'Anh ấy hút một gói thuốc lá.' }],
+          },
+        ]),
+        'utf8',
+      );
+      fs.writeFileSync(
+        path.join(bctStage1, 'words.json'),
+        JSON.stringify([
+          { id: 'seed-auto-bct', hanzi: '报价', pinyin: 'bào jià', meaningVi: 'báo giá', ageBand: '7-11', examples: [] },
+        ]),
+        'utf8',
+      );
+
+      const seededAutoRes = await runRepoAudit({
+        repoRoot: tmpRoot,
+        baselinePath: null,
+        silent: true,
+      });
+      expect(seededAutoRes.ok).toBe(false);
+      expect(seededAutoRes.ageBandErrors.map((e) => e.id)).toEqual([
+        'seed-auto-missing',
+        'seed-auto-alcohol',
+        'seed-auto-example',
+        'seed-auto-bct',
+      ]);
+
+      // 3. Test gieo lỗi vào AI Content Factory auto-linter (lintGeneratedWordEntry)
+      const factoryMissing = lintGeneratedWordEntry({ id: 'f1', hanzi: '水', meaningVi: 'nước' });
+      const factoryDating = lintGeneratedWordEntry({ id: 'f2', hanzi: '女朋友', meaningVi: 'bạn gái', ageBand: '4-6' });
+      const factoryOk = lintGeneratedWordEntry({ id: 'f3', hanzi: '苹果', meaningVi: 'quả táo', ageBand: '4-6' });
+      expect(factoryMissing.some((m: string) => m.includes('missing-age-band'))).toBe(true);
+      expect(factoryDating.some((m: string) => m.includes('sensitive-topic-exceeds-age-band'))).toBe(true);
+      expect(factoryOk).toEqual([]);
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  }, 30000);
 });

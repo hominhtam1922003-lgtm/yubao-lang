@@ -25,7 +25,8 @@
     "literalVi": "Điều (条) + kiện (件) — điều kiện đi kèm mỗi thỏa thuận.",
     "usageNoteVi": "Trong đàm phán, hai bên nói rõ điều kiện trước khi ký.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-abbd16d013fa.mp3"
+    "audio": "audio/teacher-abbd16d013fa.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t9-2",
@@ -54,7 +55,8 @@
     "literalVi": "Nhường (让) một bước (步) để hai bên cùng tiến.",
     "usageNoteVi": "Nhượng bộ không phải thua, mà để chốt được thỏa thuận.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-8955fd9f2b5c.mp3"
+    "audio": "audio/teacher-8955fd9f2b5c.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t9-3",
@@ -83,7 +85,8 @@
     "literalVi": "Đáy (底) + đường (线): mức cuối cùng không thể xuống thêm.",
     "usageNoteVi": "Biết 底线 của mình trước khi vào bàn đàm phán.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-f858164d40bf.mp3"
+    "audio": "audio/teacher-f858164d40bf.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t9-4",
@@ -111,7 +114,8 @@
     "literalVi": "Đôi (双) + phía (方): cả hai phía trong giao dịch.",
     "usageNoteVi": "Dùng 双方 thay cho 'chúng tôi và các ngài' cho trang trọng.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-574591f0adc9.mp3"
+    "audio": "audio/teacher-574591f0adc9.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t9-5",
@@ -139,7 +143,8 @@
     "literalVi": "Cùng bàn (协) và nghị (议) thành văn bản chung.",
     "usageNoteVi": "协议 là thỏa thuận đã thống nhất, trước bước hợp đồng.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-0e8cd206be9c.mp3"
+    "audio": "audio/teacher-0e8cd206be9c.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t10-1",
@@ -168,7 +173,8 @@
     "literalVi": "Khoản tiền (金) chốt (定) đơn trước.",
     "usageNoteVi": "Đặt cọc để nhà máy giữ hàng và bắt đầu sản xuất.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-8bcad81dede8.mp3"
+    "audio": "audio/teacher-8bcad81dede8.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t10-2",
@@ -197,7 +203,8 @@
     "literalVi": "Phần tiền (款) ở đuôi (尾) của đơn hàng.",
     "usageNoteVi": "尾款 thường trả sau khi giao hàng xong.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-59b2f986f1da.mp3"
+    "audio": "audio/teacher-59b2f986f1da.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t10-3",
@@ -225,7 +232,8 @@
     "literalVi": "Phần giảm trừ trên giá khi mua số lượng lớn.",
     "usageNoteVi": "Hỏi 折扣 khác với mặc cả chợ: đây là chính sách giá chính thức.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-ef7a2ad28e88.mp3"
+    "audio": "audio/teacher-ef7a2ad28e88.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t10-4",
@@ -253,7 +261,8 @@
     "literalVi": "Tới (到) kỳ hạn (期) đã hẹn.",
     "usageNoteVi": "Dùng cho hạn thanh toán, hạn giao hàng.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-78164cca44d9.mp3"
+    "audio": "audio/teacher-78164cca44d9.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t10-5",
@@ -282,7 +291,8 @@
     "literalVi": "Giấy (据) chứng nhận đã thu (收) tiền.",
     "usageNoteVi": "Giữ 收据 để đối chiếu với 发票 sau này.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-6aacc5e5f371.mp3"
+    "audio": "audio/teacher-6aacc5e5f371.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t11-1",
@@ -310,7 +320,8 @@
     "literalVi": "Dòng chảy (流) của hàng hóa (物) từ kho tới khách.",
     "usageNoteVi": "物流 chậm thì cả đơn hàng chậm theo.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-c92d1d52fa0d.mp3"
+    "audio": "audio/teacher-c92d1d52fa0d.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t11-2",
@@ -339,7 +350,8 @@
     "literalVi": "Phát (发) hàng (货) đi khỏi kho.",
     "usageNoteVi": "发货 xong mới tính thời gian 到货.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-2ab2bcdd9781.mp3"
+    "audio": "audio/teacher-2ab2bcdd9781.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t11-3",
@@ -368,7 +380,8 @@
     "literalVi": "Hàng (货) tới (到) nơi nhận.",
     "usageNoteVi": "Đến kho thì báo ngay cho khách.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-a46c75a17ec8.mp3"
+    "audio": "audio/teacher-a46c75a17ec8.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t11-4",
@@ -396,7 +409,8 @@
     "literalVi": "Kéo dài (延) và tới trễ (迟).",
     "usageNoteVi": "Nói 延迟 kèm lý do và thời gian mới nghe chuyên nghiệp.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-6bc2862d0e7c.mp3"
+    "audio": "audio/teacher-6bc2862d0e7c.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t11-5",
@@ -425,7 +439,8 @@
     "literalVi": "Người (员) chuyển phát nhanh (快递).",
     "usageNoteVi": "快递员 là người giao kiện hàng cuối cùng tới tay khách.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-5f768e5d941a.mp3"
+    "audio": "audio/teacher-5f768e5d941a.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t12-1",
@@ -453,7 +468,8 @@
     "literalVi": "Hàng còn lưu (存) trong kho (库).",
     "usageNoteVi": "Kiểm 库存 trước khi nhận đơn lớn.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-052c1e7d4d11.mp3"
+    "audio": "audio/teacher-052c1e7d4d11.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t12-2",
@@ -482,7 +498,8 @@
     "literalVi": "Kiểm (检) và nghiệm (验) từng sản phẩm.",
     "usageNoteVi": "检验 làm theo 清单, không kiểm qua loa.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-cc8a4372c55a.mp3"
+    "audio": "audio/teacher-cc8a4372c55a.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t12-3",
@@ -511,7 +528,8 @@
     "literalVi": "Hợp (合) với quy cách (格) đã định.",
     "usageNoteVi": "Ngược với 合格 là 不合格 — hàng không đạt phải 退回.",
     "partOfSpeech": "Tính từ",
-    "audio": "audio/teacher-e2fe7b11e4b2.mp3"
+    "audio": "audio/teacher-e2fe7b11e4b2.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t12-4",
@@ -540,7 +558,8 @@
     "literalVi": "Bản kê rõ ràng (清) từng mục (单).",
     "usageNoteVi": "Đối chiếu 清单 với 库存 thực tế trong kho.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-1ae75da1b8ea.mp3"
+    "audio": "audio/teacher-1ae75da1b8ea.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t12-5",
@@ -569,7 +588,8 @@
     "literalVi": "Đưa quay (回) trả (退) về nơi gửi.",
     "usageNoteVi": "Hàng không đạt chuẩn thì 退回 cho nhà máy.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-c368abd3cf76.mp3"
+    "audio": "audio/teacher-c368abd3cf76.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t13-1",
@@ -597,7 +617,8 @@
     "literalVi": "Chữ 投 có bộ thủ (扌) — hành động đưa ra, nêu lên.",
     "usageNoteVi": "Khách khiếu nại thì phải trả lời nhanh và lịch sự.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-fd63515bddf4.mp3"
+    "audio": "audio/teacher-fd63515bddf4.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t13-2",
@@ -625,7 +646,8 @@
     "literalVi": "Chữ 处 có bộ 夂 — lo liệu, giải quyết công việc.",
     "usageNoteVi": "Dùng cho cả xử lý việc, xử lý đơn hàng và xử lý khiếu nại.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-39fcbbc76544.mp3"
+    "audio": "audio/teacher-39fcbbc76544.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t13-3",
@@ -653,7 +675,8 @@
     "literalVi": "Chữ 退 có bộ 辶 (chuyển động đi) — mang hàng quay lại.",
     "usageNoteVi": "Thường nói cùng lúc: hàng lỗi thì được đổi hoặc trả.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-26703c77f9c6.mp3"
+    "audio": "audio/teacher-26703c77f9c6.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t13-4",
@@ -683,7 +706,8 @@
     "literalVi": "Chữ 赔 có bộ 贝 (vỏ sò = tiền) — đền bằng tiền.",
     "usageNoteVi": "Thường đi với số tiền hoặc với khách hàng bị thiệt hại.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-e3e3802b3757.mp3"
+    "audio": "audio/teacher-e3e3802b3757.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t13-5",
@@ -711,7 +735,8 @@
     "literalVi": "Chữ 改 có bộ 攴 — tay cầm gậy sửa đổi.",
     "usageNoteVi": "Đi với dịch vụ, bao bì, sản phẩm: cải tiến để khách hài lòng hơn.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-45f39b78c142.mp3"
+    "audio": "audio/teacher-45f39b78c142.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t14-1",
@@ -739,7 +764,8 @@
     "literalVi": "Chữ 条 có bộ 木 — từng mục, từng điều xếp thành hàng.",
     "usageNoteVi": "Đọc kỹ điều khoản trước khi ký bất kỳ hợp đồng nào.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-3c7ed114af89.mp3"
+    "audio": "audio/teacher-3c7ed114af89.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t14-2",
@@ -767,7 +793,8 @@
     "literalVi": "Chữ 签 có bộ 竹 (tre) — xưa ký tên trên thẻ tre.",
     "usageNoteVi": "Chỉ dùng cho hợp đồng, thỏa thuận — trang trọng hơn động từ ký thường.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-6678f72e3630.mp3"
+    "audio": "audio/teacher-6678f72e3630.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t14-3",
@@ -795,7 +822,8 @@
     "literalVi": "Chữ 生 là sinh ra, bắt đầu — hiệu lực bắt đầu từ đây.",
     "usageNoteVi": "Thường nói: hợp đồng có hiệu lực từ ngày nào.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-60cf96d42e93.mp3"
+    "audio": "audio/teacher-60cf96d42e93.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t14-4",
@@ -823,7 +851,8 @@
     "literalVi": "Chữ 违 có bộ 辶 — đi ngược lại lời hứa.",
     "usageNoteVi": "Vi phạm hợp đồng thường phải bồi thường.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-148c3c57db49.mp3"
+    "audio": "audio/teacher-148c3c57db49.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t14-5",
@@ -851,7 +880,8 @@
     "literalVi": "Chữ 章 có bộ 立 — con dấu của công ty, của cơ quan.",
     "usageNoteVi": "Đóng dấu công ty là bước cuối khi ký hợp đồng.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-ca0a7bd3c610.mp3"
+    "audio": "audio/teacher-ca0a7bd3c610.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t15-1",
@@ -879,7 +909,8 @@
     "literalVi": "Chữ 推 có bộ thủ (扌) — dùng tay đẩy.",
     "usageNoteVi": "Đi với sản phẩm, thương hiệu mới: quảng bá để nhiều người biết.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-320637ee8867.mp3"
+    "audio": "audio/teacher-320637ee8867.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t15-2",
@@ -907,7 +938,8 @@
     "literalVi": "Hai chữ đều có nghĩa đường đi của nước — kênh dẫn hàng.",
     "usageNoteVi": "Có kênh ở cửa hàng và kênh trên mạng.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-2b70e50506f6.mp3"
+    "audio": "audio/teacher-2b70e50506f6.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t15-3",
@@ -935,7 +967,8 @@
     "literalVi": "Chữ 消 có bộ 氵 (nước) — tiêu dùng như nước chảy đi.",
     "usageNoteVi": "Từ trang trọng, hay dùng trong văn bản và tin tức kinh doanh.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-a235f439e84e.mp3"
+    "audio": "audio/teacher-a235f439e84e.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t15-4",
@@ -963,7 +996,8 @@
     "literalVi": "Chữ 促 có bộ 亻 (người) — thúc người ta mua ngay.",
     "usageNoteVi": "Hay gặp ở cửa hàng và trên mạng vào dịp lễ.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-9de09a8fe062.mp3"
+    "audio": "audio/teacher-9de09a8fe062.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t15-5",
@@ -992,7 +1026,8 @@
     "literalVi": "Chữ 口 là cái miệng — tiếng tốt đi từ miệng người này sang người khác.",
     "usageNoteVi": "Danh tiếng tốt thì khách tự tìm tới.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-2d50f2950729.mp3"
+    "audio": "audio/teacher-2d50f2950729.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t16-1",
@@ -1020,7 +1055,8 @@
     "literalVi": "Chữ 主 là chính, chủ — người chủ trì buổi phát.",
     "usageNoteVi": "Nghề rất phổ biến trong bán hàng trực tuyến.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-f591b39dae24.mp3"
+    "audio": "audio/teacher-f591b39dae24.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t16-2",
@@ -1048,7 +1084,8 @@
     "literalVi": "Chữ 单 cũng nằm trong từ đơn hàng — đặt hàng là gửi đơn đi.",
     "usageNoteVi": "Hay nói: mau đặt hàng, đã đặt hàng rồi.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-3e67190c680f.mp3"
+    "audio": "audio/teacher-3e67190c680f.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t16-3",
@@ -1076,7 +1113,8 @@
     "literalVi": "Chữ 链 có bộ 钅 (kim loại) — như sợi xích nối hai đầu.",
     "usageNoteVi": "Trong buổi livestream, link thường nằm ngay trên điện thoại.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-d0ada1d10c1d.mp3"
+    "audio": "audio/teacher-d0ada1d10c1d.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t16-4",
@@ -1104,7 +1142,8 @@
     "literalVi": "Chữ 销 có bộ 钅 — bán hàng thu tiền về.",
     "usageNoteVi": "Doanh số tốt là tin vui nhất của đội bán hàng.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-225eae00b486.mp3"
+    "audio": "audio/teacher-225eae00b486.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t16-5",
@@ -1132,6 +1171,7 @@
     "literalVi": "Chữ 秒 có bộ 禾 — đơn vị thời gian nhỏ nhất trong buổi bán hàng.",
     "usageNoteVi": "Chỉ diễn ra trong thời gian rất ngắn, phải đặt hàng thật nhanh.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-8647827b6497.mp3"
+    "audio": "audio/teacher-8647827b6497.mp3",
+    "ageBand": "adult"
   }
 ]

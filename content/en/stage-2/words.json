@@ -19,7 +19,8 @@
         "target": "You will often hear \"airline\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"airline\" (hãng hàng không) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-2",
@@ -41,7 +42,8 @@
         "target": "You will often hear \"departure\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"departure\" (giờ khởi hành) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-3",
@@ -63,7 +65,8 @@
         "target": "You will often hear \"arrival\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"arrival\" (giờ đến nơi) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-4",
@@ -85,7 +88,8 @@
         "target": "You will often hear \"customs\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"customs\" (hải quan) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-5",
@@ -107,7 +111,8 @@
         "target": "You will often hear \"security\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"security\" (an ninh sân bay) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-6",
@@ -129,7 +134,8 @@
         "target": "You will often hear \"suitcase\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"suitcase\" (va-li hành lý) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-7",
@@ -151,7 +157,8 @@
         "target": "You will often hear \"backpack\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"backpack\" (ba lô) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-8",
@@ -173,7 +180,8 @@
         "target": "You will often hear \"aisle seat\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"aisle seat\" (ghế cạnh lối đi) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-9",
@@ -195,7 +203,8 @@
         "target": "You will often hear \"economy\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"economy\" (hạng phổ thông) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-10",
@@ -217,7 +226,8 @@
         "target": "You will often hear \"business class\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"business class\" (hạng thương gia) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-11",
@@ -239,7 +249,8 @@
         "target": "You will often hear \"landing\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"landing\" (hạ cánh) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-12",
@@ -261,7 +272,8 @@
         "target": "You will often hear \"takeoff\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"takeoff\" (cất cánh) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-13",
@@ -283,7 +295,8 @@
         "target": "You will often hear \"terminal\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"terminal\" (nhà ga sân bay) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-14",
@@ -305,7 +318,8 @@
         "target": "You will often hear \"shuttle\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"shuttle\" (xe trung chuyển) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-15",
@@ -327,7 +341,8 @@
         "target": "You will often hear \"visa\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"visa\" (thị thực / visa) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-17",
@@ -349,7 +364,8 @@
         "target": "You will often hear \"lobby\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"lobby\" (sảnh khách sạn) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-18",
@@ -371,7 +387,8 @@
         "target": "You will often hear \"reception\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"reception\" (quầy lễ tân) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-19",
@@ -393,7 +410,8 @@
         "target": "You will often hear \"elevator\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"elevator\" (thang máy) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-21",
@@ -415,7 +433,8 @@
         "target": "You will often hear \"towel\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"towel\" (khăn tắm) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-22",
@@ -437,7 +456,8 @@
         "target": "You will often hear \"pillow\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"pillow\" (cái gối) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-23",
@@ -459,7 +479,8 @@
         "target": "You will often hear \"blanket\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"blanket\" (cái chăn) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-24",
@@ -481,7 +502,8 @@
         "target": "You will often hear \"wifi\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"wifi\" (mạng Wi-Fi) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-25",
@@ -503,7 +525,8 @@
         "target": "You will often hear \"breakfast buffet\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"breakfast buffet\" (tiệc sáng tự chọn) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-26",
@@ -525,7 +548,8 @@
         "target": "You will often hear \"room service\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"room service\" (dịch vụ phòng) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-27",
@@ -547,7 +571,8 @@
         "target": "You will often hear \"tourist\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"tourist\" (khách du lịch) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-28",
@@ -569,7 +594,8 @@
         "target": "You will often hear \"guidebook\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"guidebook\" (sách hướng dẫn du lịch) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-29",
@@ -591,7 +617,8 @@
         "target": "You will often hear \"souvenir\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"souvenir\" (quà lưu niệm) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-30",
@@ -613,7 +640,8 @@
         "target": "You will often hear \"sightseeing\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"sightseeing\" (ngắm cảnh) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-31",
@@ -635,7 +663,8 @@
         "target": "You will often hear \"landmark\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"landmark\" (địa danh biểu tượng) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-32",
@@ -657,7 +686,8 @@
         "target": "You will often hear \"itinerary\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"itinerary\" (lịch trình chuyến đi) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-33",
@@ -679,7 +709,8 @@
         "target": "You will often hear \"destination\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"destination\" (điểm đến) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-34",
@@ -701,7 +732,8 @@
         "target": "You will often hear \"journey\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"journey\" (hành trình) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-35",
@@ -723,7 +755,8 @@
         "target": "You will often hear \"adventure\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"adventure\" (cuộc phiêu lưu) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-36",
@@ -745,7 +778,8 @@
         "target": "You will often hear \"beach\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"beach\" (bãi biển) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-37",
@@ -767,7 +801,8 @@
         "target": "You will often hear \"island\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"island\" (hòn đảo) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-38",
@@ -789,7 +824,8 @@
         "target": "You will often hear \"mountain\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"mountain\" (ngọn núi) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-39",
@@ -811,7 +847,8 @@
         "target": "You will often hear \"valley\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"valley\" (thung lũng) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-40",
@@ -833,7 +870,8 @@
         "target": "You will often hear \"coast\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"coast\" (bờ biển) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-41",
@@ -855,7 +893,8 @@
         "target": "You will often hear \"harbor\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"harbor\" (bến cảng) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-42",
@@ -877,7 +916,8 @@
         "target": "You will often hear \"ferry\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"ferry\" (phà qua sông/biển) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-43",
@@ -899,7 +939,8 @@
         "target": "You will often hear \"cruise\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"cruise\" (du thuyền) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-44",
@@ -921,7 +962,8 @@
         "target": "We try to camp well every single day.",
         "vi": "Chúng tôi cố gắng cắm trại thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-45",
@@ -943,7 +985,8 @@
         "target": "We try to pack well every single day.",
         "vi": "Chúng tôi cố gắng đóng gói hành lý thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-46",
@@ -965,7 +1008,8 @@
         "target": "We try to unpack well every single day.",
         "vi": "Chúng tôi cố gắng dỡ hành lý thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-47",
@@ -987,7 +1031,8 @@
         "target": "We try to book well every single day.",
         "vi": "Chúng tôi cố gắng đặt vé thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-48",
@@ -1009,7 +1054,8 @@
         "target": "We try to cancel well every single day.",
         "vi": "Chúng tôi cố gắng hủy đặt chỗ thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-49",
@@ -1031,7 +1077,8 @@
         "target": "We try to confirm well every single day.",
         "vi": "Chúng tôi cố gắng xác nhận thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-50",
@@ -1053,7 +1100,8 @@
         "target": "We try to board well every single day.",
         "vi": "Chúng tôi cố gắng lên máy bay thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-51",
@@ -1075,7 +1123,8 @@
         "target": "We try to explore well every single day.",
         "vi": "Chúng tôi cố gắng khám phá thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-52",
@@ -1097,7 +1146,8 @@
         "target": "You will often hear \"abroad\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"abroad\" (ở nước ngoài) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-53",
@@ -1119,7 +1169,8 @@
         "target": "Everyone agrees that it feels very domestic.",
         "vi": "Ai cũng công nhận điều đó thật nội địa."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-54",
@@ -1141,7 +1192,8 @@
         "target": "Everyone agrees that it feels very international.",
         "vi": "Ai cũng công nhận điều đó thật quốc tế."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-55",
@@ -1163,7 +1215,8 @@
         "target": "Everyone agrees that it feels very comfortable.",
         "vi": "Ai cũng công nhận điều đó thật thoải mái."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-56",
@@ -1185,7 +1238,8 @@
         "target": "Everyone agrees that it feels very convenient.",
         "vi": "Ai cũng công nhận điều đó thật tiện lợi."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-57",
@@ -1207,7 +1261,8 @@
         "target": "Everyone agrees that it feels very crowded.",
         "vi": "Ai cũng công nhận điều đó thật đông đúc."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-58",
@@ -1229,7 +1284,8 @@
         "target": "Everyone agrees that it feels very scenic.",
         "vi": "Ai cũng công nhận điều đó thật cảnh đẹp thơ mộng."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-59",
@@ -1251,7 +1307,8 @@
         "target": "Everyone agrees that it feels very peaceful.",
         "vi": "Ai cũng công nhận điều đó thật yên bình."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-60",
@@ -1273,7 +1330,8 @@
         "target": "Everyone agrees that it feels very unforgettable.",
         "vi": "Ai cũng công nhận điều đó thật khó quên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-1",
@@ -1295,7 +1353,8 @@
         "target": "You will often hear \"avenue\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"avenue\" (đại lộ) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-2",
@@ -1317,7 +1376,8 @@
         "target": "You will often hear \"street\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"street\" (con phố) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-3",
@@ -1339,7 +1399,8 @@
         "target": "You will often hear \"alley\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"alley\" (con hẻm / ngõ) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-4",
@@ -1361,7 +1422,8 @@
         "target": "You will often hear \"intersection\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"intersection\" (ngã tư) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-5",
@@ -1383,7 +1445,8 @@
         "target": "You will often hear \"roundabout\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"roundabout\" (vòng xuyến) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-6",
@@ -1405,7 +1468,8 @@
         "target": "You will often hear \"crosswalk\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"crosswalk\" (vạch qua đường) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-7",
@@ -1427,7 +1491,8 @@
         "target": "You will often hear \"sidewalk\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"sidewalk\" (vỉa hè) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-8",
@@ -1449,7 +1514,8 @@
         "target": "You will often hear \"traffic light\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"traffic light\" (đèn giao thông) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-9",
@@ -1471,7 +1537,8 @@
         "target": "You will often hear \"sign\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"sign\" (biển báo) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-10",
@@ -1493,7 +1560,8 @@
         "target": "You will often hear \"exit\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"exit\" (lối ra) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-11",
@@ -1515,7 +1583,8 @@
         "target": "You will often hear \"entrance\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"entrance\" (lối vào) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-12",
@@ -1537,7 +1606,8 @@
         "target": "You will often hear \"platform\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"platform\" (sân ga tàu) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-13",
@@ -1559,7 +1629,8 @@
         "target": "You will often hear \"station\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"station\" (nhà ga) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-14",
@@ -1581,7 +1652,8 @@
         "target": "You will often hear \"route\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"route\" (tuyến đường) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-15",
@@ -1603,7 +1675,8 @@
         "target": "We try to transfer well every single day.",
         "vi": "Chúng tôi cố gắng chuyển tuyến thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-16",
@@ -1625,7 +1698,8 @@
         "target": "You will often hear \"fare\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"fare\" (giá vé xe/tàu) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-17",
@@ -1647,7 +1721,8 @@
         "target": "You will often hear \"pass\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"pass\" (vé tháng / thẻ đi lại) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-18",
@@ -1669,7 +1744,8 @@
         "target": "You will often hear \"bicycle\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"bicycle\" (xe đạp) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-19",
@@ -1691,7 +1767,8 @@
         "target": "You will often hear \"motorbike\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"motorbike\" (xe máy) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-20",
@@ -1713,7 +1790,8 @@
         "target": "You will often hear \"taxi\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"taxi\" (xe taxi) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-21",
@@ -1735,7 +1813,8 @@
         "target": "You will often hear \"train\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"train\" (tàu hỏa) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-22",
@@ -1757,7 +1836,8 @@
         "target": "You will often hear \"tram\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"tram\" (xe điện mặt đất) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-23",
@@ -1779,7 +1859,8 @@
         "target": "You will often hear \"highway\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"highway\" (đường cao tốc) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-24",
@@ -1801,7 +1882,8 @@
         "target": "You will often hear \"tunnel\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"tunnel\" (đường hầm) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-25",
@@ -1823,7 +1905,8 @@
         "target": "You will often hear \"parking\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"parking\" (bãi đỗ xe) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-26",
@@ -1845,7 +1928,8 @@
         "target": "You will often hear \"fuel\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"fuel\" (nhiên liệu) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-27",
@@ -1867,7 +1951,8 @@
         "target": "You will often hear \"helmet\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"helmet\" (mũ bảo hiểm) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-28",
@@ -1889,7 +1974,8 @@
         "target": "You will often hear \"seatbelt\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"seatbelt\" (dây an toàn) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-29",
@@ -1911,7 +1997,8 @@
         "target": "You will often hear \"direction\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"direction\" (phương hướng) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-30",
@@ -1933,7 +2020,8 @@
         "target": "You will often hear \"north\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"north\" (hướng Bắc) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-31",
@@ -1955,7 +2043,8 @@
         "target": "You will often hear \"south\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"south\" (hướng Nam) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-32",
@@ -1977,7 +2066,8 @@
         "target": "You will often hear \"east\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"east\" (hướng Đông) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-33",
@@ -1999,7 +2089,8 @@
         "target": "You will often hear \"west\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"west\" (hướng Tây) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-34",
@@ -2021,7 +2112,8 @@
         "target": "You will often hear \"block\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"block\" (dãy nhà) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-35",
@@ -2043,7 +2135,8 @@
         "target": "You will often hear \"square\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"square\" (quảng trường) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-36",
@@ -2065,7 +2158,8 @@
         "target": "You will often hear \"park\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"park\" (công viên) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-37",
@@ -2087,7 +2181,8 @@
         "target": "You will often hear \"library\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"library\" (thư viện) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-38",
@@ -2109,7 +2204,8 @@
         "target": "You will often hear \"hospital\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"hospital\" (bệnh viện) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-39",
@@ -2131,7 +2227,8 @@
         "target": "You will often hear \"pharmacy\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"pharmacy\" (hiệu thuốc) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-40",
@@ -2153,7 +2250,8 @@
         "target": "You will often hear \"post office\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"post office\" (bưu điện) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-41",
@@ -2175,7 +2273,8 @@
         "target": "You will often hear \"bank\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"bank\" (ngân hàng) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-42",
@@ -2197,7 +2296,8 @@
         "target": "You will often hear \"police station\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"police station\" (đồn cảnh sát) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-43",
@@ -2219,7 +2319,8 @@
         "target": "You will often hear \"theater\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"theater\" (nhà hát / rạp) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-44",
@@ -2241,7 +2342,8 @@
         "target": "You will often hear \"stadium\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"stadium\" (sân vận động) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-45",
@@ -2263,7 +2365,8 @@
         "target": "You will often hear \"bakery\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"bakery\" (tiệm bánh) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-46",
@@ -2285,7 +2388,8 @@
         "target": "Everyone agrees that it feels very nearby.",
         "vi": "Ai cũng công nhận điều đó thật gần đây."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-47",
@@ -2307,7 +2411,8 @@
         "target": "You will often hear \"opposite\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"opposite\" (đối diện) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-48",
@@ -2329,7 +2434,8 @@
         "target": "You will often hear \"behind\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"behind\" (phía sau) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-49",
@@ -2351,7 +2457,8 @@
         "target": "You will often hear \"between\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"between\" (ở giữa) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-50",
@@ -2373,7 +2480,8 @@
         "target": "You will often hear \"through\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"through\" (xuyên qua) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-51",
@@ -2395,7 +2503,8 @@
         "target": "You will often hear \"toward\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"toward\" (hướng về phía) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-52",
@@ -2417,7 +2526,8 @@
         "target": "You will often hear \"distance\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"distance\" (khoảng cách) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-53",
@@ -2439,7 +2549,8 @@
         "target": "You will often hear \"shortcut\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"shortcut\" (đường tắt) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-54",
@@ -2461,7 +2572,8 @@
         "target": "Everyone agrees that it feels very lost.",
         "vi": "Ai cũng công nhận điều đó thật bị lạc đường."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-55",
@@ -2483,7 +2595,8 @@
         "target": "We try to arrive well every single day.",
         "vi": "Chúng tôi cố gắng đến nơi thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-56",
@@ -2505,7 +2618,8 @@
         "target": "We try to depart well every single day.",
         "vi": "Chúng tôi cố gắng rời khỏi thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-57",
@@ -2527,7 +2641,8 @@
         "target": "We try to cross well every single day.",
         "vi": "Chúng tôi cố gắng băng qua thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-58",
@@ -2549,7 +2664,8 @@
         "target": "We try to follow well every single day.",
         "vi": "Chúng tôi cố gắng đi theo thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-59",
@@ -2571,7 +2687,8 @@
         "target": "We try to miss well every single day.",
         "vi": "Chúng tôi cố gắng lỡ chuyến thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-60",
@@ -2593,7 +2710,8 @@
         "target": "We try to catch well every single day.",
         "vi": "Chúng tôi cố gắng bắt kịp xe thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-1",
@@ -2615,7 +2733,8 @@
         "target": "You will often hear \"clinic\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"clinic\" (phòng khám) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-2",
@@ -2637,7 +2756,8 @@
         "target": "You will often hear \"nurse\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"nurse\" (y tá) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-3",
@@ -2659,7 +2779,8 @@
         "target": "You will often hear \"dentist\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"dentist\" (nha sĩ) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-4",
@@ -2681,7 +2802,8 @@
         "target": "You will often hear \"patient\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"patient\" (bệnh nhân) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-5",
@@ -2703,7 +2825,8 @@
         "target": "You will often hear \"appointment\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"appointment\" (lịch hẹn khám) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-6",
@@ -2725,7 +2848,8 @@
         "target": "You will often hear \"symptom\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"symptom\" (triệu chứng) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-7",
@@ -2747,7 +2871,8 @@
         "target": "You will often hear \"cough\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"cough\" (cơn ho) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-8",
@@ -2769,7 +2894,8 @@
         "target": "You will often hear \"sore throat\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"sore throat\" (đau họng) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-9",
@@ -2791,7 +2917,8 @@
         "target": "You will often hear \"stomachache\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"stomachache\" (đau bụng) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-10",
@@ -2813,7 +2940,8 @@
         "target": "You will often hear \"flu\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"flu\" (bệnh cúm) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-11",
@@ -2835,7 +2963,8 @@
         "target": "Everyone agrees that it feels very dizzy.",
         "vi": "Ai cũng công nhận điều đó thật chóng mặt."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-12",
@@ -2857,7 +2986,8 @@
         "target": "You will often hear \"pain\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"pain\" (cơn đau) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-13",
@@ -2879,7 +3009,8 @@
         "target": "You will often hear \"prescription\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"prescription\" (đơn thuốc) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-14",
@@ -2901,7 +3032,8 @@
         "target": "You will often hear \"tablet\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"tablet\" (viên thuốc) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-15",
@@ -2923,7 +3055,8 @@
         "target": "You will often hear \"vitamin\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"vitamin\" (vitamin) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-16",
@@ -2945,7 +3078,8 @@
         "target": "We try to recover well every single day.",
         "vi": "Chúng tôi cố gắng hồi phục thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-17",
@@ -2967,7 +3101,8 @@
         "target": "We try to heal well every single day.",
         "vi": "Chúng tôi cố gắng chữa lành thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-18",
@@ -2989,7 +3124,8 @@
         "target": "We try to breathe well every single day.",
         "vi": "Chúng tôi cố gắng hít thở thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-19",
@@ -3011,7 +3147,8 @@
         "target": "We try to stretch well every single day.",
         "vi": "Chúng tôi cố gắng giãn cơ thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-20",
@@ -3033,7 +3170,8 @@
         "target": "We try to jog well every single day.",
         "vi": "Chúng tôi cố gắng chạy bộ nhẹ thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-21",
@@ -3055,7 +3193,8 @@
         "target": "We try to swim well every single day.",
         "vi": "Chúng tôi cố gắng bơi lội thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-22",
@@ -3077,7 +3216,8 @@
         "target": "You will often hear \"diet\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"diet\" (chế độ ăn) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-23",
@@ -3099,7 +3239,8 @@
         "target": "You will often hear \"nutrition\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"nutrition\" (dinh dưỡng) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-24",
@@ -3121,7 +3262,8 @@
         "target": "You will often hear \"energy\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"energy\" (năng lượng) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-25",
@@ -3143,7 +3285,8 @@
         "target": "You will often hear \"stress\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"stress\" (căng thẳng) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-26",
@@ -3165,7 +3308,8 @@
         "target": "Everyone agrees that it feels very sleepy.",
         "vi": "Ai cũng công nhận điều đó thật buồn ngủ."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-27",
@@ -3187,7 +3331,8 @@
         "target": "Everyone agrees that it feels very strong.",
         "vi": "Ai cũng công nhận điều đó thật khỏe khoắn."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-29",
@@ -3209,7 +3354,8 @@
         "target": "You will often hear \"weather\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"weather\" (thời tiết) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-30",
@@ -3231,7 +3377,8 @@
         "target": "You will often hear \"forecast\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"forecast\" (dự báo thời tiết) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-31",
@@ -3253,7 +3400,8 @@
         "target": "Everyone agrees that it feels very cloudy.",
         "vi": "Ai cũng công nhận điều đó thật nhiều mây."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-32",
@@ -3275,7 +3423,8 @@
         "target": "Everyone agrees that it feels very windy.",
         "vi": "Ai cũng công nhận điều đó thật có gió mạnh."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-33",
@@ -3297,7 +3446,8 @@
         "target": "Everyone agrees that it feels very foggy.",
         "vi": "Ai cũng công nhận điều đó thật có sương mù."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-34",
@@ -3319,7 +3469,8 @@
         "target": "Everyone agrees that it feels very snowy.",
         "vi": "Ai cũng công nhận điều đó thật có tuyết rơi."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-35",
@@ -3341,7 +3492,8 @@
         "target": "You will often hear \"storm\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"storm\" (cơn bão) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-36",
@@ -3363,7 +3515,8 @@
         "target": "You will often hear \"thunder\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"thunder\" (tiếng sấm) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-37",
@@ -3385,7 +3538,8 @@
         "target": "You will often hear \"lightning\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"lightning\" (tia chớp) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-38",
@@ -3407,7 +3561,8 @@
         "target": "You will often hear \"rainbow\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"rainbow\" (cầu vồng) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-39",
@@ -3429,7 +3584,8 @@
         "target": "You will often hear \"breeze\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"breeze\" (làn gió nhẹ) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-40",
@@ -3451,7 +3607,8 @@
         "target": "Everyone agrees that it feels very humid.",
         "vi": "Ai cũng công nhận điều đó thật ẩm ướt."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-41",
@@ -3473,7 +3630,8 @@
         "target": "Everyone agrees that it feels very dry.",
         "vi": "Ai cũng công nhận điều đó thật khô ráo."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-42",
@@ -3495,7 +3653,8 @@
         "target": "Everyone agrees that it feels very freezing.",
         "vi": "Ai cũng công nhận điều đó thật lạnh cóng."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-43",
@@ -3517,7 +3676,8 @@
         "target": "Everyone agrees that it feels very mild.",
         "vi": "Ai cũng công nhận điều đó thật ôn hòa dễ chịu."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-44",
@@ -3539,7 +3699,8 @@
         "target": "You will often hear \"spring\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"spring\" (mùa xuân) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-45",
@@ -3561,7 +3722,8 @@
         "target": "You will often hear \"summer\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"summer\" (mùa hè) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-46",
@@ -3583,7 +3745,8 @@
         "target": "You will often hear \"autumn\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"autumn\" (mùa thu) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-47",
@@ -3605,7 +3768,8 @@
         "target": "You will often hear \"winter\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"winter\" (mùa đông) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-48",
@@ -3627,7 +3791,8 @@
         "target": "You will often hear \"degree\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"degree\" (độ (nhiệt độ)) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-49",
@@ -3649,7 +3814,8 @@
         "target": "You will often hear \"sunscreen\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"sunscreen\" (kem chống nắng) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-50",
@@ -3671,7 +3837,8 @@
         "target": "You will often hear \"raincoat\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"raincoat\" (áo mưa) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-51",
@@ -3693,7 +3860,8 @@
         "target": "You will often hear \"scarf\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"scarf\" (khăn quàng cổ) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-52",
@@ -3715,7 +3883,8 @@
         "target": "You will often hear \"gloves\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"gloves\" (găng tay) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-53",
@@ -3737,7 +3906,8 @@
         "target": "You will often hear \"boots\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"boots\" (giày bốt) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-54",
@@ -3759,7 +3929,8 @@
         "target": "You will often hear \"checkup\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"checkup\" (khám tổng quát) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-55",
@@ -3781,7 +3952,8 @@
         "target": "You will often hear \"emergency\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"emergency\" (trường hợp khẩn cấp) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-56",
@@ -3803,7 +3975,8 @@
         "target": "You will often hear \"ambulance\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"ambulance\" (xe cứu thương) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-57",
@@ -3825,7 +3998,8 @@
         "target": "You will often hear \"insurance\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"insurance\" (bảo hiểm) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-58",
@@ -3847,7 +4021,8 @@
         "target": "You will often hear \"heart\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"heart\" (trái tim) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-59",
@@ -3869,7 +4044,8 @@
         "target": "You will often hear \"muscle\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"muscle\" (cơ bắp) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-60",
@@ -3891,7 +4067,8 @@
         "target": "You will often hear \"balance\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"balance\" (sự cân bằng) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-1",
@@ -3913,7 +4090,8 @@
         "target": "You will often hear \"hobby\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"hobby\" (sở thích) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-2",
@@ -3935,7 +4113,8 @@
         "target": "You will often hear \"sport\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"sport\" (thể thao) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-3",
@@ -3957,7 +4136,8 @@
         "target": "You will often hear \"football\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"football\" (bóng đá) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-4",
@@ -3979,7 +4159,8 @@
         "target": "You will often hear \"badminton\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"badminton\" (cầu lông) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-5",
@@ -4001,7 +4182,8 @@
         "target": "You will often hear \"tennis\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"tennis\" (quần vợt) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-6",
@@ -4023,7 +4205,8 @@
         "target": "You will often hear \"basketball\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"basketball\" (bóng rổ) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-7",
@@ -4045,7 +4228,8 @@
         "target": "You will often hear \"cycling\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"cycling\" (đạp xe) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-8",
@@ -4067,7 +4251,8 @@
         "target": "You will often hear \"yoga\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"yoga\" (tập yoga) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-9",
@@ -4089,7 +4274,8 @@
         "target": "You will often hear \"gym\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"gym\" (phòng tập gym) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-10",
@@ -4111,7 +4297,8 @@
         "target": "You will often hear \"music\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"music\" (âm nhạc) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-11",
@@ -4133,7 +4320,8 @@
         "target": "You will often hear \"song\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"song\" (bài hát) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-12",
@@ -4155,7 +4343,8 @@
         "target": "You will often hear \"singer\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"singer\" (ca sĩ) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-13",
@@ -4177,7 +4366,8 @@
         "target": "You will often hear \"band\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"band\" (ban nhạc) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-14",
@@ -4199,7 +4389,8 @@
         "target": "You will often hear \"piano\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"piano\" (đàn dương cầm) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-15",
@@ -4221,7 +4412,8 @@
         "target": "You will often hear \"violin\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"violin\" (đàn vĩ cầm) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-18",
@@ -4243,7 +4435,8 @@
         "target": "You will often hear \"cinema\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"cinema\" (rạp chiếu phim) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-19",
@@ -4265,7 +4458,8 @@
         "target": "You will often hear \"comedy\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"comedy\" (phim hài) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-20",
@@ -4287,7 +4481,8 @@
         "target": "You will often hear \"drama\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"drama\" (phim chính kịch) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-21",
@@ -4309,7 +4504,8 @@
         "target": "You will often hear \"documentary\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"documentary\" (phim tài liệu) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-22",
@@ -4331,7 +4527,8 @@
         "target": "You will often hear \"actor\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"actor\" (diễn viên) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-23",
@@ -4353,7 +4550,8 @@
         "target": "You will often hear \"director\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"director\" (đạo diễn) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-24",
@@ -4375,7 +4573,8 @@
         "target": "You will often hear \"subtitle\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"subtitle\" (phụ đề phim) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-25",
@@ -4397,7 +4596,8 @@
         "target": "You will often hear \"novel\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"novel\" (tiểu thuyết) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-26",
@@ -4419,7 +4619,8 @@
         "target": "You will often hear \"comic\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"comic\" (truyện tranh) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-27",
@@ -4441,7 +4642,8 @@
         "target": "You will often hear \"magazine\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"magazine\" (tạp chí) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-28",
@@ -4463,7 +4665,8 @@
         "target": "You will often hear \"painting\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"painting\" (tranh vẽ / hội họa) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-31",
@@ -4485,7 +4688,8 @@
         "target": "You will often hear \"baking\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"baking\" (làm bánh) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-32",
@@ -4507,7 +4711,8 @@
         "target": "You will often hear \"gardening\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"gardening\" (làm vườn) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-33",
@@ -4529,7 +4734,8 @@
         "target": "You will often hear \"fishing\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"fishing\" (câu cá) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-34",
@@ -4551,7 +4757,8 @@
         "target": "You will often hear \"chess\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"chess\" (cờ vua) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-35",
@@ -4573,7 +4780,8 @@
         "target": "You will often hear \"puzzle\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"puzzle\" (trò xếp hình / câu đố) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-36",
@@ -4595,7 +4803,8 @@
         "target": "You will often hear \"board game\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"board game\" (trò chơi bàn cờ) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-37",
@@ -4617,7 +4826,8 @@
         "target": "You will often hear \"party\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"party\" (bữa tiệc) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-39",
@@ -4639,7 +4849,8 @@
         "target": "You will often hear \"holiday\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"holiday\" (kỳ nghỉ lễ) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-40",
@@ -4661,7 +4872,8 @@
         "target": "You will often hear \"event\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"event\" (sự kiện) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-41",
@@ -4683,7 +4895,8 @@
         "target": "You will often hear \"exhibition\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"exhibition\" (triển lãm) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-42",
@@ -4705,7 +4918,8 @@
         "target": "You will often hear \"gallery\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"gallery\" (phòng trưng bày nghệ thuật) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-45",
@@ -4727,7 +4941,8 @@
         "target": "You will often hear \"stage\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"stage\" (sân khấu) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-46",
@@ -4749,7 +4964,8 @@
         "target": "You will often hear \"audience\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"audience\" (khán giả) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-47",
@@ -4771,7 +4987,8 @@
         "target": "You will often hear \"applause\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"applause\" (tràng pháo tay) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-48",
@@ -4793,7 +5010,8 @@
         "target": "Everyone agrees that it feels very creative.",
         "vi": "Ai cũng công nhận điều đó thật sáng tạo."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-49",
@@ -4815,7 +5033,8 @@
         "target": "Everyone agrees that it feels very talented.",
         "vi": "Ai cũng công nhận điều đó thật tài năng."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-50",
@@ -4837,7 +5056,8 @@
         "target": "Everyone agrees that it feels very entertaining.",
         "vi": "Ai cũng công nhận điều đó thật giải trí vui nhộn."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-51",
@@ -4859,7 +5079,8 @@
         "target": "Everyone agrees that it feels very relaxing.",
         "vi": "Ai cũng công nhận điều đó thật thư giãn."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-52",
@@ -4881,7 +5102,8 @@
         "target": "Everyone agrees that it feels very boring.",
         "vi": "Ai cũng công nhận điều đó thật nhàm chán."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-53",
@@ -4903,7 +5125,8 @@
         "target": "Everyone agrees that it feels very popular.",
         "vi": "Ai cũng công nhận điều đó thật phổ biến."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-54",
@@ -4925,7 +5148,8 @@
         "target": "Everyone agrees that it feels very favorite.",
         "vi": "Ai cũng công nhận điều đó thật yêu thích nhất."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-55",
@@ -4947,7 +5171,8 @@
         "target": "We try to plan well every single day.",
         "vi": "Chúng tôi cố gắng lên kế hoạch thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-56",
@@ -4969,7 +5194,8 @@
         "target": "We try to join well every single day.",
         "vi": "Chúng tôi cố gắng tham gia cùng thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-57",
@@ -4991,7 +5217,8 @@
         "target": "We try to enjoy well every single day.",
         "vi": "Chúng tôi cố gắng tận hưởng thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-58",
@@ -5013,7 +5240,8 @@
         "target": "We try to recommend well every single day.",
         "vi": "Chúng tôi cố gắng gợi ý thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-59",
@@ -5035,7 +5263,8 @@
         "target": "We try to collect well every single day.",
         "vi": "Chúng tôi cố gắng sưu tầm thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-60",
@@ -5057,7 +5286,8 @@
         "target": "We try to perform well every single day.",
         "vi": "Chúng tôi cố gắng biểu diễn thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-b1",
@@ -5079,7 +5309,8 @@
         "target": "We try to commute well every single day.",
         "vi": "Chúng tôi cố gắng đi lại hằng ngày thật thuận tiện mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-b2",
@@ -5101,7 +5332,8 @@
         "target": "You will often hear \"pedestrian\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"pedestrian\" (người đi bộ) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-b3",
@@ -5123,7 +5355,8 @@
         "target": "You will often hear \"accommodation\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"accommodation\" (chỗ ở / lưu trú) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-b4",
@@ -5145,7 +5378,8 @@
         "target": "You will often hear \"excursion\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"excursion\" (chuyến tham quan ngắn) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-b5",
@@ -5167,7 +5401,8 @@
         "target": "You will often hear \"transit\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"transit\" (quá cảnh / vận tải công cộng) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-b6",
@@ -5189,7 +5424,8 @@
         "target": "We try to navigate well every single day.",
         "vi": "Chúng tôi cố gắng định hướng tìm đường thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-b7",
@@ -5211,7 +5447,8 @@
         "target": "You will often hear \"delay\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"delay\" (sự chậm trễ) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-b8",
@@ -5233,7 +5470,8 @@
         "target": "We try to wander well every single day.",
         "vi": "Chúng tôi cố gắng dạo bước lang thang thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u5-b9",
@@ -5255,7 +5493,8 @@
         "target": "You will often hear \"backpacker\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"backpacker\" (khách du lịch bụi) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-b10",
@@ -5277,7 +5516,8 @@
         "target": "You will often hear \"routine\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"routine\" (thói quen hằng ngày) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-b11",
@@ -5299,7 +5539,8 @@
         "target": "Everyone agrees that it feels very consistent.",
         "vi": "Ai cũng công nhận điều đó thật kiên trì đều đặn."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-b12",
@@ -5321,7 +5562,8 @@
         "target": "Everyone agrees that it feels very productive.",
         "vi": "Ai cũng công nhận điều đó thật năng suất hiệu quả."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-b13",
@@ -5343,7 +5585,8 @@
         "target": "We try to prioritize well every single day.",
         "vi": "Chúng tôi cố gắng sắp xếp ưu tiên thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-b14",
@@ -5365,7 +5608,8 @@
         "target": "You will often hear \"distraction\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"distraction\" (sự xao nhãng) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-b15",
@@ -5387,7 +5631,8 @@
         "target": "We try to focus well every single day.",
         "vi": "Chúng tôi cố gắng tập trung cao độ thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-b16",
@@ -5409,7 +5654,8 @@
         "target": "We try to multitask well every single day.",
         "vi": "Chúng tôi cố gắng làm nhiều việc cùng lúc thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-b17",
@@ -5431,7 +5677,8 @@
         "target": "We try to procrastinate well every single day.",
         "vi": "Chúng tôi cố gắng trì hoãn chần chừ thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-b18",
@@ -5453,7 +5700,8 @@
         "target": "You will often hear \"errand\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"errand\" (việc vặt ngoài đường) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-b19",
@@ -5475,7 +5723,8 @@
         "target": "You will often hear \"chore\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"chore\" (việc nhà) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-b20",
@@ -5497,7 +5746,8 @@
         "target": "Everyone agrees that it feels very tidy.",
         "vi": "Ai cũng công nhận điều đó thật gọn gàng ngăn nắp."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-b21",
@@ -5519,7 +5769,8 @@
         "target": "We try to recharge well every single day.",
         "vi": "Chúng tôi cố gắng nạp lại năng lượng thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-b22",
@@ -5541,7 +5792,8 @@
         "target": "We try to unwind well every single day.",
         "vi": "Chúng tôi cố gắng thư giãn xả hơi thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-b23",
@@ -5563,7 +5815,8 @@
         "target": "You will often hear \"alarm\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"alarm\" (đồng hồ báo thức) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-b24",
@@ -5585,7 +5838,8 @@
         "target": "You will often hear \"nap\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"nap\" (giấc ngủ trưa ngắn) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-b25",
@@ -5607,7 +5861,8 @@
         "target": "Everyone agrees that it feels very habitual.",
         "vi": "Ai cũng công nhận điều đó thật thành thói quen tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-b26",
@@ -5629,7 +5884,8 @@
         "target": "Everyone agrees that it feels very overwhelmed.",
         "vi": "Ai cũng công nhận điều đó thật quá tải choáng ngợp."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-b27",
@@ -5651,7 +5907,8 @@
         "target": "We try to refresh well every single day.",
         "vi": "Chúng tôi cố gắng làm mới thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-b28",
@@ -5673,7 +5930,8 @@
         "target": "We try to track well every single day.",
         "vi": "Chúng tôi cố gắng theo dõi tiến độ thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-b29",
@@ -5695,7 +5953,8 @@
         "target": "You will often hear \"pace\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"pace\" (nhịp độ tốc độ) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-b30",
@@ -5717,7 +5976,8 @@
         "target": "We try to dedicate well every single day.",
         "vi": "Chúng tôi cố gắng dành trọn tâm huyết thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u6-b31",
@@ -5739,7 +5999,8 @@
         "target": "You will often hear \"discipline\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"discipline\" (tính kỷ luật) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-b32",
@@ -5761,7 +6022,8 @@
         "target": "You will often hear \"humidity\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"humidity\" (độ ẩm không khí) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-b33",
@@ -5783,7 +6045,8 @@
         "target": "You will often hear \"drizzle\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"drizzle\" (mưa phùn nhẹ) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-b34",
@@ -5805,7 +6068,8 @@
         "target": "You will often hear \"downpour\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"downpour\" (mưa rào xối xả) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-b35",
@@ -5827,7 +6091,8 @@
         "target": "You will often hear \"thunderstorm\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"thunderstorm\" (cơn giông có sấm sét) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-b36",
@@ -5849,7 +6114,8 @@
         "target": "Everyone agrees that it feels very chilly.",
         "vi": "Ai cũng công nhận điều đó thật se se lạnh."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-b37",
@@ -5871,7 +6137,8 @@
         "target": "Everyone agrees that it feels very muggy.",
         "vi": "Ai cũng công nhận điều đó thật oi nồng ẩm ướt."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-b38",
@@ -5893,7 +6160,8 @@
         "target": "We try to bloom well every single day.",
         "vi": "Chúng tôi cố gắng nở rộ (hoa) thật tốt mỗi ngày."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-b39",
@@ -5915,7 +6183,8 @@
         "target": "You will often hear \"foliage\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"foliage\" (tán lá / lá thu) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-b40",
@@ -5937,7 +6206,8 @@
         "target": "You will often hear \"landscape\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"landscape\" (phong cảnh thiên nhiên) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-b41",
@@ -5959,7 +6229,8 @@
         "target": "You will often hear \"horizon\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"horizon\" (đường chân trời) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-b42",
@@ -5981,7 +6252,8 @@
         "target": "You will often hear \"meadow\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"meadow\" (đồng cỏ xanh) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-b43",
@@ -6003,7 +6275,8 @@
         "target": "You will often hear \"waterfall\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"waterfall\" (thác nước) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-b44",
@@ -6025,7 +6298,8 @@
         "target": "You will often hear \"coastline\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"coastline\" (đường bờ biển) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-b45",
@@ -6047,7 +6321,8 @@
         "target": "You will often hear \"drought\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"drought\" (hạn hán) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-b46",
@@ -6069,7 +6344,8 @@
         "target": "You will often hear \"flood\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"flood\" (lũ lụt) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-b47",
@@ -6091,7 +6367,8 @@
         "target": "You will often hear \"wildlife\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"wildlife\" (động vật hoang dã) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-b48",
@@ -6113,7 +6390,8 @@
         "target": "You will often hear \"ecosystem\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"ecosystem\" (hệ sinh thái) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-b49",
@@ -6135,7 +6413,8 @@
         "target": "You will often hear \"sunshine\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"sunshine\" (ánh nắng mặt trời) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-b50",
@@ -6157,7 +6436,8 @@
         "target": "You will often hear \"frost\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"frost\" (sương giá) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-b51",
@@ -6179,7 +6459,8 @@
         "target": "You will often hear \"dawn\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"dawn\" (bình minh rạng đông) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u7-b52",
@@ -6201,7 +6482,8 @@
         "target": "You will often hear \"dusk\" in natural conversation.",
         "vi": "Bạn sẽ thường nghe từ \"dusk\" (hoàng hôn chạng vạng) trong hội thoại tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-b53",
@@ -6223,7 +6505,8 @@
         "target": "Everyone agrees that it feels very vivid.",
         "vi": "Ai cũng công nhận điều đó thật sống động rực rỡ."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-b54",
@@ -6245,7 +6528,8 @@
         "target": "Everyone agrees that it feels very subtle.",
         "vi": "Ai cũng công nhận điều đó thật tinh tế nhẹ nhàng."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-b55",
@@ -6267,7 +6551,8 @@
         "target": "Everyone agrees that it feels very elegant.",
         "vi": "Ai cũng công nhận điều đó thật thanh lịch tinh tế."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-b56",
@@ -6289,7 +6574,8 @@
         "target": "Everyone agrees that it feels very authentic.",
         "vi": "Ai cũng công nhận điều đó thật nguyên bản đích thực."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-b57",
@@ -6311,7 +6597,8 @@
         "target": "Everyone agrees that it feels very remarkable.",
         "vi": "Ai cũng công nhận điều đó thật đáng chú ý xuất sắc."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-b58",
@@ -6333,7 +6620,8 @@
         "target": "Everyone agrees that it feels very spacious.",
         "vi": "Ai cũng công nhận điều đó thật rộng rãi thoáng đãng."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-b59",
@@ -6355,7 +6643,8 @@
         "target": "Everyone agrees that it feels very compact.",
         "vi": "Ai cũng công nhận điều đó thật nhỏ gọn tiện dụng."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-b60",
@@ -6377,7 +6666,8 @@
         "target": "Everyone agrees that it feels very fragile.",
         "vi": "Ai cũng công nhận điều đó thật dễ vỡ mong manh."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-b61",
@@ -6399,7 +6689,8 @@
         "target": "Everyone agrees that it feels very durable.",
         "vi": "Ai cũng công nhận điều đó thật bền bỉ chắc chắn."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-b62",
@@ -6421,7 +6712,8 @@
         "target": "Everyone agrees that it feels very vibrant.",
         "vi": "Ai cũng công nhận điều đó thật sôi động đầy sức sống."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-b63",
@@ -6443,7 +6735,8 @@
         "target": "Everyone agrees that it feels very serene.",
         "vi": "Ai cũng công nhận điều đó thật thanh bình tĩnh lặng."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-b64",
@@ -6465,7 +6758,8 @@
         "target": "Everyone agrees that it feels very picturesque.",
         "vi": "Ai cũng công nhận điều đó thật đẹp như tranh vẽ."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-b65",
@@ -6487,7 +6781,8 @@
         "target": "Everyone agrees that it feels very contemporary.",
         "vi": "Ai cũng công nhận điều đó thật đương đại hiện đại."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-b66",
@@ -6509,7 +6804,8 @@
         "target": "Everyone agrees that it feels very ancient.",
         "vi": "Ai cũng công nhận điều đó thật cổ đại lâu đời."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-b67",
@@ -6531,7 +6827,8 @@
         "target": "Everyone agrees that it feels very distinctive.",
         "vi": "Ai cũng công nhận điều đó thật đặc trưng dễ nhận biết."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-b68",
@@ -6553,7 +6850,8 @@
         "target": "Everyone agrees that it feels very practical.",
         "vi": "Ai cũng công nhận điều đó thật thực tế hữu dụng."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-b69",
@@ -6575,7 +6873,8 @@
         "target": "Everyone agrees that it feels very versatile.",
         "vi": "Ai cũng công nhận điều đó thật đa năng linh hoạt."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-b70",
@@ -6597,7 +6896,8 @@
         "target": "Everyone agrees that it feels very precise.",
         "vi": "Ai cũng công nhận điều đó thật chính xác tỉ mỉ."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-b71",
@@ -6619,7 +6919,8 @@
         "target": "Everyone agrees that it feels very concise.",
         "vi": "Ai cũng công nhận điều đó thật ngắn gọn súc tích."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-b72",
@@ -6641,7 +6942,8 @@
         "target": "Everyone agrees that it feels very engaging.",
         "vi": "Ai cũng công nhận điều đó thật cuốn hút hấp dẫn."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-b73",
@@ -6663,7 +6965,8 @@
         "target": "Everyone agrees that it feels very rewarding.",
         "vi": "Ai cũng công nhận điều đó thật xứng đáng bổ ích."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-b74",
@@ -6685,7 +6988,8 @@
         "target": "Everyone agrees that it feels very challenging.",
         "vi": "Ai cũng công nhận điều đó thật thử thách kích thích."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-b75",
@@ -6707,7 +7011,8 @@
         "target": "Everyone agrees that it feels very effortless.",
         "vi": "Ai cũng công nhận điều đó thật nhẹ nhàng tự nhiên."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   },
   {
     "id": "en-s2-u8-b76",
@@ -6729,6 +7034,7 @@
         "target": "Everyone agrees that it feels very intuitive.",
         "vi": "Ai cũng công nhận điều đó thật trực quan dễ hiểu."
       }
-    ]
+    ],
+    "ageBand": "7-11"
   }
 ]

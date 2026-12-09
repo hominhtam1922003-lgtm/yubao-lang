@@ -26,7 +26,8 @@
     "literalVi": "分 (chia) + 工 (việc)",
     "usageNoteVi": "Dùng khi chia việc trong nhóm: ai làm phần nào nói rõ ngay từ đầu buổi họp.",
     "partOfSpeech": "Danh từ / Động từ",
-    "audio": "audio/teacher-b6bbb536b49e.mp3"
+    "audio": "audio/teacher-b6bbb536b49e.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t17-2",
@@ -54,7 +55,8 @@
     "literalVi": "任 (giao phó) + 务 (việc)",
     "usageNoteVi": "Đi với động từ làm hoặc xong: làm nhiệm vụ, xong nhiệm vụ.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-c782f371ff5a.mp3"
+    "audio": "audio/teacher-c782f371ff5a.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t17-3",
@@ -83,7 +85,8 @@
     "literalVi": "主 (chủ) + 持 (giữ, cầm)",
     "usageNoteVi": "Người chủ trì là người dẫn dắt buổi họp, mời từng người phát biểu.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-db6d01fbe65f.mp3"
+    "audio": "audio/teacher-db6d01fbe65f.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t17-4",
@@ -111,7 +114,8 @@
     "literalVi": "记 (ghi nhớ) + 录 (chép lại)",
     "usageNoteVi": "Người ghi chép viết lại những gì nhóm đã chốt trong buổi họp.",
     "partOfSpeech": "Động từ / Danh từ",
-    "audio": "audio/teacher-281fc920a095.mp3"
+    "audio": "audio/teacher-281fc920a095.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t17-5",
@@ -139,7 +143,8 @@
     "literalVi": "发 (phát ra) + 言 (lời nói)",
     "usageNoteVi": "Trong họp, tới lượt ai thì người đó phát biểu ngắn và rõ.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-2d40763ccd15.mp3"
+    "audio": "audio/teacher-2d40763ccd15.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t18-1",
@@ -168,7 +173,8 @@
     "literalVi": "统 (gộp chung) + 计 (tính)",
     "usageNoteVi": "Thống kê là gộp số liệu lại để xem chung, thường làm trước khi báo cáo.",
     "partOfSpeech": "Động từ / Danh từ",
-    "audio": "audio/teacher-0adb62d3d000.mp3"
+    "audio": "audio/teacher-0adb62d3d000.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t18-2",
@@ -197,7 +203,8 @@
     "literalVi": "增 (thêm) + 长 (dài ra)",
     "usageNoteVi": "Nói về số liệu đi lên: đơn hàng tăng, khách tăng.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-46a202e483f6.mp3"
+    "audio": "audio/teacher-46a202e483f6.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t18-3",
@@ -226,7 +233,8 @@
     "literalVi": "下 (xuống) + 降 (hạ)",
     "usageNoteVi": "Trái nghĩa với tăng trưởng: số liệu đi xuống thì nói giảm.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-e9383db03f08.mp3"
+    "audio": "audio/teacher-e9383db03f08.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t18-4",
@@ -254,7 +262,8 @@
     "literalVi": "图 (hình vẽ) + 表 (bảng)",
     "usageNoteVi": "Biểu đồ giúp cả nhóm nhìn số liệu rõ hơn khi họp.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-4a1d504cd05e.mp3"
+    "audio": "audio/teacher-4a1d504cd05e.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t18-5",
@@ -282,7 +291,8 @@
     "literalVi": "趋 (hướng tới) + 势 (thế)",
     "usageNoteVi": "Xu hướng cho biết số liệu đang đi lên hay đi xuống trong thời gian tới.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-0edd498bae3f.mp3"
+    "audio": "audio/teacher-0edd498bae3f.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t19-1",
@@ -311,7 +321,8 @@
     "literalVi": "应 (đáp ứng) + 聘 (mời làm)",
     "usageNoteVi": "Người đi xin việc dùng từ này khi nói về vị trí mình muốn làm.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-43de332bd600.mp3"
+    "audio": "audio/teacher-43de332bd600.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t19-2",
@@ -339,7 +350,8 @@
     "literalVi": "岗 (vị trí gác) + 位 (chỗ, vị trí)",
     "usageNoteVi": "Mỗi vị trí công việc có nhiệm vụ riêng, nói rõ trước khi nhận người.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-d555a75e577c.mp3"
+    "audio": "audio/teacher-d555a75e577c.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t19-3",
@@ -367,7 +379,8 @@
     "literalVi": "待 (đối đãi) + 遇 (gặp, được hưởng)",
     "usageNoteVi": "Khi phỏng vấn, nên hỏi rõ đãi ngộ: lương, ngày nghỉ và giờ làm.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-f2d3a0e95d8c.mp3"
+    "audio": "audio/teacher-f2d3a0e95d8c.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t19-4",
@@ -397,7 +410,8 @@
     "literalVi": "录 (ghi tên) + 用 (dùng, nhận)",
     "usageNoteVi": "Được nhận vào làm sau phỏng vấn thì công ty sẽ báo ngày đi làm.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-69a4fecbcd89.mp3"
+    "audio": "audio/teacher-69a4fecbcd89.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t19-5",
@@ -425,7 +439,8 @@
     "literalVi": "上 (lên, tới) + 班 (ca làm)",
     "usageNoteVi": "Từ dùng hằng ngày cho việc tới công ty làm việc.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-a2d14415d13b.mp3"
+    "audio": "audio/teacher-a2d14415d13b.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t20-1",
@@ -453,7 +468,8 @@
     "literalVi": "培 (bồi đắp) + 训 (huấn luyện)",
     "usageNoteVi": "Đào tạo giúp người mới học việc nhanh và làm đúng cách.",
     "partOfSpeech": "Động từ / Danh từ",
-    "audio": "audio/teacher-573f38f1064a.mp3"
+    "audio": "audio/teacher-573f38f1064a.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t20-2",
@@ -481,7 +497,8 @@
     "literalVi": "新 (mới) + 人 (người)",
     "usageNoteVi": "Người mới vào công ty cần thời gian làm quen với việc và mọi người.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-4ac932d8c517.mp3"
+    "audio": "audio/teacher-4ac932d8c517.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t20-3",
@@ -509,7 +526,8 @@
     "literalVi": "熟 (quen, chín) + 悉 (biết rõ)",
     "usageNoteVi": "Làm quen với việc mới cần vài ngày đầu đi làm.",
     "partOfSpeech": "Động từ / Tính từ",
-    "audio": "audio/teacher-7106f6f177f2.mp3"
+    "audio": "audio/teacher-7106f6f177f2.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t20-4",
@@ -537,7 +555,8 @@
     "literalVi": "制 (đặt ra) + 度 (mức, quy tắc)",
     "usageNoteVi": "Quy định của công ty giúp mọi người làm việc cùng một cách.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-8b1b42b9eaea.mp3"
+    "audio": "audio/teacher-8b1b42b9eaea.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t20-5",
@@ -566,7 +585,8 @@
     "literalVi": "师 (thầy) + 傅 (người dạy nghề)",
     "usageNoteVi": "Trong công ty, người có nhiều năm làm việc sẽ hướng dẫn người mới.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-27df1ea8328d.mp3"
+    "audio": "audio/teacher-27df1ea8328d.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t21-1",
@@ -594,7 +614,8 @@
     "literalVi": "dịch vụ hậu mãi",
     "usageNoteVi": "Khách mua sản phẩm xong vẫn được công ty giúp đỡ — đó là hậu mãi.",
     "partOfSpeech": "danh từ",
-    "audio": "audio/teacher-e9eaf80bf8c3.mp3"
+    "audio": "audio/teacher-e9eaf80bf8c3.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t21-2",
@@ -622,7 +643,8 @@
     "literalVi": "hỏi thăm lại, thăm hỏi sau bán",
     "usageNoteVi": "Hậu mãi tốt bắt đầu bằng một lần hỏi thăm lại khách hàng.",
     "partOfSpeech": "động từ",
-    "audio": "audio/teacher-bc5b05b1020d.mp3"
+    "audio": "audio/teacher-bc5b05b1020d.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t21-3",
@@ -650,7 +672,8 @@
     "literalVi": "mức độ hài lòng",
     "usageNoteVi": "Khách càng hài lòng, con số này càng cao.",
     "partOfSpeech": "danh từ",
-    "audio": "audio/teacher-6c8bedd69a7d.mp3"
+    "audio": "audio/teacher-6c8bedd69a7d.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t21-4",
@@ -678,7 +701,8 @@
     "literalVi": "thái độ",
     "usageNoteVi": "Thái độ nằm ở tấm lòng (bộ tâm) khi nói chuyện với khách.",
     "partOfSpeech": "danh từ",
-    "audio": "audio/teacher-81c65f102a6e.mp3"
+    "audio": "audio/teacher-81c65f102a6e.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t21-5",
@@ -706,7 +730,8 @@
     "literalVi": "kịp thời, đúng lúc",
     "usageNoteVi": "Vấn đề đến lúc nào, giải quyết ngay lúc đó — kịp thời.",
     "partOfSpeech": "trạng từ",
-    "audio": "audio/teacher-441952ca10d7.mp3"
+    "audio": "audio/teacher-441952ca10d7.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t22-1",
@@ -734,7 +759,8 @@
     "literalVi": "hội chợ triển lãm",
     "usageNoteVi": "Nhiều công ty cùng mang sản phẩm tới một nơi — đó là hội chợ.",
     "partOfSpeech": "danh từ",
-    "audio": "audio/teacher-bc6a93d91294.mp3"
+    "audio": "audio/teacher-bc6a93d91294.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t22-2",
@@ -762,7 +788,8 @@
     "literalVi": "gian hàng",
     "usageNoteVi": "Mỗi công ty có một chỗ nhỏ trong hội chợ — đó là gian hàng.",
     "partOfSpeech": "danh từ",
-    "audio": "audio/teacher-a3e4431f7884.mp3"
+    "audio": "audio/teacher-a3e4431f7884.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t22-3",
@@ -790,7 +817,8 @@
     "literalVi": "sản phẩm trưng bày",
     "usageNoteVi": "Sản phẩm mang tới hội chợ để khách xem là sản phẩm trưng bày.",
     "partOfSpeech": "danh từ",
-    "audio": "audio/teacher-874efeac8c20.mp3"
+    "audio": "audio/teacher-874efeac8c20.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t22-4",
@@ -818,7 +846,8 @@
     "literalVi": "ý định, ý hướng (mua hàng)",
     "usageNoteVi": "Khách có ý muốn mua nhưng chưa ký hợp đồng — đó là ý định.",
     "partOfSpeech": "danh từ",
-    "audio": "audio/teacher-7c3b551a18d2.mp3"
+    "audio": "audio/teacher-7c3b551a18d2.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t22-5",
@@ -846,7 +875,8 @@
     "literalVi": "khách hàng tiềm năng",
     "usageNoteVi": "Người chưa mua nhưng sau này có thể mua — khách hàng tiềm năng.",
     "partOfSpeech": "danh từ",
-    "audio": "audio/teacher-6440b2fae56e.mp3"
+    "audio": "audio/teacher-6440b2fae56e.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t23-1",
@@ -874,7 +904,8 @@
     "literalVi": "đột xuất, bất ngờ xảy ra",
     "usageNoteVi": "Việc đến bất ngờ như chó chạy vụt ra khỏi hang (chữ đột).",
     "partOfSpeech": "tính từ",
-    "audio": "audio/teacher-ad7832ac73ce.mp3"
+    "audio": "audio/teacher-ad7832ac73ce.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t23-2",
@@ -902,7 +933,8 @@
     "literalVi": "ứng phó khẩn cấp",
     "usageNoteVi": "Gặp việc gấp phải trả lời và làm ngay — ứng phó khẩn cấp.",
     "partOfSpeech": "động từ",
-    "audio": "audio/teacher-12c1bfcfbb1c.mp3"
+    "audio": "audio/teacher-12c1bfcfbb1c.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t23-3",
@@ -930,7 +962,8 @@
     "literalVi": "trao đổi, giao tiếp (để hiểu nhau)",
     "usageNoteVi": "Hai bên nói rõ cho nhau hiểu như hai dòng nước nối nhau.",
     "partOfSpeech": "động từ",
-    "audio": "audio/teacher-032b2e09acb5.mp3"
+    "audio": "audio/teacher-032b2e09acb5.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t23-4",
@@ -958,7 +991,8 @@
     "literalVi": "giải thích",
     "usageNoteVi": "Nói rõ lý do để đối tác hiểu — giải thích.",
     "partOfSpeech": "động từ",
-    "audio": "audio/teacher-9118152f12f2.mp3"
+    "audio": "audio/teacher-9118152f12f2.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t23-5",
@@ -986,7 +1020,8 @@
     "literalVi": "phương án",
     "usageNoteVi": "Cách làm đã viết ra rõ ràng để mọi người cùng làm theo.",
     "partOfSpeech": "danh từ",
-    "audio": "audio/teacher-d06590bb3a32.mp3"
+    "audio": "audio/teacher-d06590bb3a32.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t24-1",
@@ -1014,7 +1049,8 @@
     "literalVi": "tặng quà",
     "usageNoteVi": "Đi tới nhà đối tác và tặng quà — tặng quà.",
     "partOfSpeech": "động từ",
-    "audio": "audio/teacher-b10f971b8fea.mp3"
+    "audio": "audio/teacher-b10f971b8fea.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t24-2",
@@ -1042,7 +1078,8 @@
     "literalVi": "điều kiêng kỵ",
     "usageNoteVi": "Việc không nên làm khi tặng quà — điều kiêng kỵ.",
     "partOfSpeech": "danh từ",
-    "audio": "audio/teacher-5613f379c956.mp3"
+    "audio": "audio/teacher-5613f379c956.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t24-3",
@@ -1070,7 +1107,8 @@
     "literalVi": "phù hợp, lịch sự, đúng mực",
     "usageNoteVi": "Quà và cách tặng đều vừa phải, không nhiều không ít — đúng mực.",
     "partOfSpeech": "tính từ",
-    "audio": "audio/teacher-a6618b458c64.mp3"
+    "audio": "audio/teacher-a6618b458c64.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t24-4",
@@ -1099,7 +1137,8 @@
     "literalVi": "kỷ niệm, lưu niệm",
     "usageNoteVi": "Giữ lại để nhớ về chuyến đi và đối tác — kỷ niệm.",
     "partOfSpeech": "động từ/danh từ",
-    "audio": "audio/teacher-bf40f4019702.mp3"
+    "audio": "audio/teacher-bf40f4019702.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t24-5",
@@ -1127,6 +1166,7 @@
     "literalVi": "tấm lòng, thành ý",
     "usageNoteVi": "Quà nhỏ nhưng lòng thật — tấm lòng nằm ở chữ tâm.",
     "partOfSpeech": "danh từ",
-    "audio": "audio/teacher-b4394087a36d.mp3"
+    "audio": "audio/teacher-b4394087a36d.mp3",
+    "ageBand": "adult"
   }
 ]

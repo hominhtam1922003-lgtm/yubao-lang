@@ -25,7 +25,8 @@
     "literalVi": "xác thực, quả đúng là",
     "usageNoteVi": "Đứng trước động từ/tính từ để nhấn mạnh sự thật.",
     "partOfSpeech": "Trạng từ",
-    "audio": "audio/teacher-764158a7f05b.mp3"
+    "audio": "audio/teacher-764158a7f05b.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t0-2",
@@ -53,7 +54,8 @@
     "literalVi": "tuy là vậy mà",
     "usageNoteVi": "Luôn đi cặp với nhưng ở vế sau.",
     "partOfSpeech": "Liên từ",
-    "audio": "audio/teacher-bdcf83a1ec1d.mp3"
+    "audio": "audio/teacher-bdcf83a1ec1d.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t0-3",
@@ -82,7 +84,8 @@
     "literalVi": "vì điều này mà",
     "usageNoteVi": "Đứng đầu vế kết quả.",
     "partOfSpeech": "Liên từ",
-    "audio": "audio/teacher-405e5520e434.mp3"
+    "audio": "audio/teacher-405e5520e434.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t0-4",
@@ -110,7 +113,8 @@
     "literalVi": "ví dụ như",
     "usageNoteVi": "Đứng trước ví dụ liệt kê.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-757dcc23d394.mp3"
+    "audio": "audio/teacher-757dcc23d394.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t0-5",
@@ -140,7 +144,8 @@
     "literalVi": "đi qua, nhờ qua",
     "usageNoteVi": "Chỉ phương tiện, cách thức đạt kết quả.",
     "partOfSpeech": "Giới từ / động từ",
-    "audio": "audio/teacher-20343fe7cfed.mp3"
+    "audio": "audio/teacher-20343fe7cfed.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t0-6",
@@ -169,7 +174,8 @@
     "literalVi": "theo gốc mà xét",
     "usageNoteVi": "Đứng trước nguồn căn cứ.",
     "partOfSpeech": "Giới từ",
-    "audio": "audio/teacher-48bac57eb164.mp3"
+    "audio": "audio/teacher-48bac57eb164.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t0-7",
@@ -197,7 +203,8 @@
     "literalVi": "ấn theo mà làm",
     "usageNoteVi": "Chỉ việc làm theo quy định, kế hoạch.",
     "partOfSpeech": "Giới từ",
-    "audio": "audio/teacher-0ac8a785fcab.mp3"
+    "audio": "audio/teacher-0ac8a785fcab.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t0-8",
@@ -226,7 +233,8 @@
     "literalVi": "thậm chí đến mức",
     "usageNoteVi": "Nhấn mạnh trường hợp cực đoan.",
     "partOfSpeech": "Trạng từ",
-    "audio": "audio/teacher-027f6c733f9a.mp3"
+    "audio": "audio/teacher-027f6c733f9a.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t0-9",
@@ -255,7 +263,8 @@
     "literalVi": "không chỉ là",
     "usageNoteVi": "Đi cặp với hơn nữa ở vế sau.",
     "partOfSpeech": "Liên từ",
-    "audio": "audio/teacher-7c734d5ae915.mp3"
+    "audio": "audio/teacher-7c734d5ae915.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t0-10",
@@ -283,7 +292,8 @@
     "literalVi": "mà lại còn",
     "usageNoteVi": "Đứng đầu vế bổ sung.",
     "partOfSpeech": "Liên từ",
-    "audio": "audio/teacher-ba4665f27e82.mp3"
+    "audio": "audio/teacher-ba4665f27e82.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t0-11",
@@ -313,7 +323,8 @@
     "literalVi": "không chỉ riêng",
     "usageNoteVi": "Đi cặp với mà còn ở vế sau.",
     "partOfSpeech": "Liên từ",
-    "audio": "audio/teacher-c72278a40377.mp3"
+    "audio": "audio/teacher-c72278a40377.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t0-12",
@@ -341,7 +352,8 @@
     "literalVi": "kết lại thành quả",
     "usageNoteVi": "Chỉ kết cục sau một quá trình.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-8888c64f76be.mp3"
+    "audio": "audio/teacher-8888c64f76be.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t0-13",
@@ -369,7 +381,8 @@
     "literalVi": "cái gốc gây ra",
     "usageNoteVi": "Đứng sau là, hoặc hỏi là gì.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-e4ac0d1c0a3a.mp3"
+    "audio": "audio/teacher-e4ac0d1c0a3a.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t0-14",
@@ -397,7 +410,8 @@
     "literalVi": "đầu tiên trước hết",
     "usageNoteVi": "Mở đầu chuỗi liệt kê các bước.",
     "partOfSpeech": "Trạng từ",
-    "audio": "audio/teacher-b61ed9a55b1e.mp3"
+    "audio": "audio/teacher-b61ed9a55b1e.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t0-15",
@@ -425,7 +439,8 @@
     "literalVi": "cái tiếp theo đó",
     "usageNoteVi": "Đứng sau bước đầu tiên khi liệt kê.",
     "partOfSpeech": "Trạng từ",
-    "audio": "audio/teacher-4bbcf2973bf1.mp3"
+    "audio": "audio/teacher-4bbcf2973bf1.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t0-16",
@@ -453,7 +468,8 @@
     "literalVi": "gom lại mà nói",
     "usageNoteVi": "Đứng đầu câu tóm tắt, kết luận.",
     "partOfSpeech": "Liên từ",
-    "audio": "audio/teacher-ed86512ddd57.mp3"
+    "audio": "audio/teacher-ed86512ddd57.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t0-17",
@@ -481,7 +497,8 @@
     "literalVi": "một mặt khác nữa",
     "usageNoteVi": "Bổ sung thông tin mới.",
     "partOfSpeech": "Trạng từ",
-    "audio": "audio/teacher-aa50c33634f9.mp3"
+    "audio": "audio/teacher-aa50c33634f9.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t0-18",
@@ -509,7 +526,8 @@
     "literalVi": "một mức như nhau",
     "usageNoteVi": "Vừa chỉ thói thường lệ, vừa chỉ mức trung bình.",
     "partOfSpeech": "Tính từ / trạng từ",
-    "audio": "audio/teacher-9cf1f1ec097c.mp3"
+    "audio": "audio/teacher-9cf1f1ec097c.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t0-19",
@@ -537,7 +555,8 @@
     "literalVi": "đối với ai/cái gì",
     "usageNoteVi": "Đứng trước đối tượng được đánh giá.",
     "partOfSpeech": "Giới từ",
-    "audio": "audio/teacher-dff4d177ed24.mp3"
+    "audio": "audio/teacher-dff4d177ed24.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t0-20",
@@ -565,7 +584,8 @@
     "literalVi": "liên quan về việc",
     "usageNoteVi": "Đứng trước chủ đề của câu.",
     "partOfSpeech": "Giới từ",
-    "audio": "audio/teacher-a8436576e527.mp3"
+    "audio": "audio/teacher-a8436576e527.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t0-21",
@@ -593,7 +613,8 @@
     "literalVi": "càng đi càng thêm",
     "usageNoteVi": "Đứng trước tính từ/động từ chỉ xu hướng tăng dần.",
     "partOfSpeech": "Trạng từ",
-    "audio": "audio/teacher-78986ee4c21a.mp3"
+    "audio": "audio/teacher-78986ee4c21a.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t0-22",
@@ -621,7 +642,8 @@
     "literalVi": "đi tới mà làm",
     "usageNoteVi": "Dùng cho hoạt động đang diễn ra có tổ chức.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-4ba41dbd1203.mp3"
+    "audio": "audio/teacher-4ba41dbd1203.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t0-23",
@@ -649,7 +671,8 @@
     "literalVi": "bày ra mà tỏ",
     "usageNoteVi": "Dùng khi ai đó bày tỏ thái độ, ý kiến.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-4d9ccb55371e.mp3"
+    "audio": "audio/teacher-4d9ccb55371e.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t0-24",
@@ -677,7 +700,8 @@
     "literalVi": "nhìn mà đoán ra",
     "usageNoteVi": "Đứng đầu câu suy đoán dựa trên dấu hiệu.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-bf5e95a8732c.mp3"
+    "audio": "audio/teacher-bf5e95a8732c.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t0-25",
@@ -705,7 +729,8 @@
     "literalVi": "giá trị nhận được",
     "usageNoteVi": "Đứng trước động từ chỉ việc đáng làm.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-e6af0d19069b.mp3"
+    "audio": "audio/teacher-e6af0d19069b.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t1-1",
@@ -733,7 +758,8 @@
     "literalVi": "nhà ở quê",
     "usageNoteVi": "Chỉ nơi sinh ra, lớn lên.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-2ab174754e5e.mp3"
+    "audio": "audio/teacher-2ab174754e5e.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t1-2",
@@ -762,7 +788,8 @@
     "literalVi": "theo làm một việc",
     "usageNoteVi": "Dùng trang trọng khi nói về nghề nghiệp.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-bbfd553f4405.mp3"
+    "audio": "audio/teacher-bbfd553f4405.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t1-3",
@@ -791,7 +818,8 @@
     "literalVi": "chuyên một ngành",
     "usageNoteVi": "Chỉ ngành học hoặc chuyên môn nghề.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-6aca0f1a289b.mp3"
+    "audio": "audio/teacher-6aca0f1a289b.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t1-4",
@@ -819,7 +847,8 @@
     "literalVi": "học xong ra trường",
     "usageNoteVi": "Dùng với trường học, đại học.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-679cbba99ba4.mp3"
+    "audio": "audio/teacher-679cbba99ba4.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t1-5",
@@ -847,7 +876,8 @@
     "literalVi": "trải qua mà biết",
     "usageNoteVi": "Chỉ vốn sống, vốn nghề tích lũy được.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-5e4778f09ca8.mp3"
+    "audio": "audio/teacher-5e4778f09ca8.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t2-1",
@@ -875,7 +905,8 @@
     "literalVi": "mức phẳng để đo",
     "usageNoteVi": "Đo trình độ ngôn ngữ, kỹ năng.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-1e88b2fcad2a.mp3"
+    "audio": "audio/teacher-1e88b2fcad2a.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t2-2",
@@ -904,7 +935,8 @@
     "literalVi": "học trước một bước",
     "usageNoteVi": "Học trước bài của buổi sau.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-5177ba52954e.mp3"
+    "audio": "audio/teacher-5177ba52954e.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t2-3",
@@ -932,7 +964,8 @@
     "literalVi": "bước tiến lên",
     "usageNoteVi": "Chỉ sự tiến lên về học tập, kỹ năng.",
     "partOfSpeech": "Động từ / danh từ",
-    "audio": "audio/teacher-a32165222701.mp3"
+    "audio": "audio/teacher-a32165222701.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t2-4",
@@ -960,7 +993,8 @@
     "literalVi": "ghi tên vào sổ",
     "usageNoteVi": "Đăng ký thi, khóa học, hoạt động.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-97538c2d31c8.mp3"
+    "audio": "audio/teacher-97538c2d31c8.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t2-5",
@@ -988,7 +1022,8 @@
     "literalVi": "số điểm được chia",
     "usageNoteVi": "Điểm của bài thi, bài kiểm tra.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-dc19d0560629.mp3"
+    "audio": "audio/teacher-dc19d0560629.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t3-1",
@@ -1018,7 +1053,8 @@
     "literalVi": "đặt trước một chỗ",
     "usageNoteVi": "Đặt bàn, đặt phòng, đặt vé trước.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-6468403e32dc.mp3"
+    "audio": "audio/teacher-6468403e32dc.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t3-2",
@@ -1046,7 +1082,8 @@
     "literalVi": "phòng được bao kín",
     "usageNoteVi": "Phòng ăn riêng trong nhà hàng.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-dc5a3ab301a8.mp3"
+    "audio": "audio/teacher-dc5a3ab301a8.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t3-3",
@@ -1074,7 +1111,8 @@
     "literalVi": "vị của miệng",
     "usageNoteVi": "Chỉ gu ăn uống và vị của món.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-4116a3b2bbe0.mp3"
+    "audio": "audio/teacher-4116a3b2bbe0.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t3-4",
@@ -1102,7 +1140,8 @@
     "literalVi": "phản ứng quá nhạy",
     "usageNoteVi": "Dị ứng thức ăn, thuốc, phấn hoa.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-b84b425e79e9.mp3"
+    "audio": "audio/teacher-b84b425e79e9.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t3-5",
@@ -1131,7 +1170,8 @@
     "literalVi": "trong và nhạt nhẹ",
     "usageNoteVi": "Món ít dầu mỡ, ít gia vị mạnh.",
     "partOfSpeech": "Tính từ",
-    "audio": "audio/teacher-32d52d950d0d.mp3"
+    "audio": "audio/teacher-32d52d950d0d.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t4-1",
@@ -1159,7 +1199,8 @@
     "literalVi": "đo cái chất của đồ",
     "usageNoteVi": "Đánh giá độ tốt, độ bền của sản phẩm.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-0a8f0bd6fab6.mp3"
+    "audio": "audio/teacher-0a8f0bd6fab6.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t4-2",
@@ -1187,7 +1228,8 @@
     "literalVi": "giữ và sửa cho khách",
     "usageNoteVi": "Sửa miễn phí trong thời gian cam kết.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-9ad2e18ebce8.mp3"
+    "audio": "audio/teacher-9ad2e18ebce8.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t4-3",
@@ -1215,7 +1257,8 @@
     "literalVi": "trả hàng về cửa hàng",
     "usageNoteVi": "Trả lại hàng đã mua, nhận lại tiền.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-da019d7e74c3.mp3"
+    "audio": "audio/teacher-da019d7e74c3.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t4-4",
@@ -1243,7 +1286,8 @@
     "literalVi": "đổi hàng khác",
     "usageNoteVi": "Đổi sang món khác khi món đã mua có lỗi.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-753051ba9815.mp3"
+    "audio": "audio/teacher-753051ba9815.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t4-5",
@@ -1272,7 +1316,8 @@
     "literalVi": "sau khi bán hàng",
     "usageNoteVi": "Dịch vụ chăm sóc, bảo hành sau bán.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-dc00efd05bf5.mp3"
+    "audio": "audio/teacher-dc00efd05bf5.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t5-1",
@@ -1300,7 +1345,8 @@
     "literalVi": "改 (đổi) + 签 (ký/xác nhận vé)",
     "usageNoteVi": "Nói ở quầy vé hoặc trên điện thoại khi muốn giữ vé nhưng đổi giờ bay.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-22b7bc6a8a20.mp3"
+    "audio": "audio/teacher-22b7bc6a8a20.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t5-2",
@@ -1329,7 +1375,8 @@
     "literalVi": "退 (lùi/trả) + 票 (vé)",
     "usageNoteVi": "Thường nói kèm lý do; phân biệt với đổi vé là vẫn đi nhưng chuyến khác.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-d033642a549d.mp3"
+    "audio": "audio/teacher-d033642a549d.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t5-3",
@@ -1359,7 +1406,8 @@
     "literalVi": "航 (bay/hàng không) + 班 (chuyến/ca)",
     "usageNoteVi": "Đi cùng số hiệu chuyến bay và giờ bay; hỏi thông tin thì dùng từ này.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-ef702f7c8a0d.mp3"
+    "audio": "audio/teacher-ef702f7c8a0d.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t5-4",
@@ -1388,7 +1436,8 @@
     "literalVi": "延 (kéo dài) + 误 (lỡ/trễ)",
     "usageNoteVi": "Hay đi với số giờ bị chậm; là từ trang trọng trên thông báo sân bay.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-3faf86058d83.mp3"
+    "audio": "audio/teacher-3faf86058d83.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t5-5",
@@ -1416,7 +1465,8 @@
     "literalVi": "直 (thẳng) + 达 (đến nơi)",
     "usageNoteVi": "Dùng cho chuyến bay, tàu xe không phải đổi chuyến giữa đường.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-b2cd6c38b051.mp3"
+    "audio": "audio/teacher-b2cd6c38b051.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t6-1",
@@ -1444,7 +1494,8 @@
     "literalVi": "症 (chứng bệnh) + 状 (trạng thái)",
     "usageNoteVi": "Kể cho bác sĩ nghe theo thứ tự: đau ở đâu, từ lúc nào, có sốt không.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-9e0dd677127d.mp3"
+    "audio": "audio/teacher-9e0dd677127d.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t6-2",
@@ -1472,7 +1523,8 @@
     "literalVi": "严 (nghiêm) + 重 (nặng)",
     "usageNoteVi": "Đi với bệnh, vấn đề, tình hình; mức độ mạnh hơn chỉ khó chịu một chút.",
     "partOfSpeech": "Tính từ",
-    "audio": "audio/teacher-08de852e81ed.mp3"
+    "audio": "audio/teacher-08de852e81ed.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t6-3",
@@ -1502,7 +1554,8 @@
     "literalVi": "诊 (khám) + 断 (phán đoán)",
     "usageNoteVi": "Là việc của bác sĩ sau khi nghe triệu chứng và kiểm tra cơ thể.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-57fa32e3a7ea.mp3"
+    "audio": "audio/teacher-57fa32e3a7ea.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t6-4",
@@ -1530,7 +1583,8 @@
     "literalVi": "打 (thực hiện) + 针 (kim)",
     "usageNoteVi": "Nói khi bác sĩ cho tiêm thuốc; trẻ con nghe tới thường hơi sợ.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-ead312dcf185.mp3"
+    "audio": "audio/teacher-ead312dcf185.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t6-5",
@@ -1559,7 +1613,8 @@
     "literalVi": "住 (ở lại) + 院 (viện)",
     "usageNoteVi": "Ngược với xuất viện về nhà; thường khi bệnh cần theo dõi sát.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-442017add7ae.mp3"
+    "audio": "audio/teacher-442017add7ae.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t7-1",
@@ -1587,7 +1642,8 @@
     "literalVi": "押 (thế chấp) + 金 (tiền/vàng)",
     "usageNoteVi": "Khi thuê nhà thường bằng một tháng tiền nhà, nhớ lấy giấy biên nhận.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-cdae91476f10.mp3"
+    "audio": "audio/teacher-cdae91476f10.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t7-2",
@@ -1615,7 +1671,8 @@
     "literalVi": "物 (vật/việc) + 业 (nghiệp vụ)",
     "usageNoteVi": "Có việc hỏng hóc trong khu nhà thì gọi đội này trước tiên.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-2ea9398cff6f.mp3"
+    "audio": "audio/teacher-2ea9398cff6f.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t7-3",
@@ -1643,7 +1700,8 @@
     "literalVi": "签 (ký tên) + 约 (hẹn ước)",
     "usageNoteVi": "Dùng cho thuê nhà, việc làm; ký xong nhớ giữ một bản của mình.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-ad50909cfa02.mp3"
+    "audio": "audio/teacher-ad50909cfa02.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t7-4",
@@ -1671,7 +1729,8 @@
     "literalVi": "租 (thuê) + 期 (kỳ hạn)",
     "usageNoteVi": "Hỏi rõ bắt đầu và kết thúc ngày nào trước khi ký.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-231c94c484e2.mp3"
+    "audio": "audio/teacher-231c94c484e2.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t7-5",
@@ -1699,7 +1758,8 @@
     "literalVi": "安 (yên) + 静 (tĩnh lặng)",
     "usageNoteVi": "Miêu tả phòng, khu nhà, thư viện; điều người thuê nhà rất quý.",
     "partOfSpeech": "Tính từ",
-    "audio": "audio/teacher-2ee0802f554f.mp3"
+    "audio": "audio/teacher-2ee0802f554f.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t8-1",
@@ -1727,7 +1787,8 @@
     "literalVi": "兼 (kiêm thêm) + 职 (công việc)",
     "usageNoteVi": "Sinh viên hay làm thêm ở quán cà phê, cửa hàng vào buổi tối.",
     "partOfSpeech": "Danh từ/Động từ",
-    "audio": "audio/teacher-9a8c609e5d5a.mp3"
+    "audio": "audio/teacher-9a8c609e5d5a.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t8-2",
@@ -1756,7 +1817,8 @@
     "literalVi": "面 (mặt/đối diện) + 试 (thử)",
     "usageNoteVi": "Đi phỏng vấn nên đến sớm, mang theo hồ sơ và nói rõ ràng.",
     "partOfSpeech": "Danh từ/Động từ",
-    "audio": "audio/teacher-22f9fd78960c.mp3"
+    "audio": "audio/teacher-22f9fd78960c.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t8-3",
@@ -1784,7 +1846,8 @@
     "literalVi": "简 (ngắn gọn) + 历 (trải qua)",
     "usageNoteVi": "Viết ngắn, đúng sự thật, nêu rõ việc mình làm được.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-0e0d54db9f45.mp3"
+    "audio": "audio/teacher-0e0d54db9f45.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t8-4",
@@ -1813,7 +1876,8 @@
     "literalVi": "薪 (củi/lương) + 水 (nước)",
     "usageNoteVi": "Hỏi lịch sự bằng cách hỏi cách tính lương theo tháng hay theo giờ.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-32a011c239c9.mp3"
+    "audio": "audio/teacher-32a011c239c9.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t8-5",
@@ -1841,6 +1905,7 @@
     "literalVi": "能 (có thể) + 力 (sức)",
     "usageNoteVi": "Khi phỏng vấn, kể việc đã làm được rõ ràng hơn chỉ nói suông.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-5b7420194f72.mp3"
+    "audio": "audio/teacher-5b7420194f72.mp3",
+    "ageBand": "12+"
   }
 ]

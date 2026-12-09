@@ -27,7 +27,8 @@
     "literalVi": "Bộ xa (车) — tiền 'chạy' qua ngân hàng như xe chạy.",
     "usageNoteVi": "转账给 + người: chuyển khoản cho ai.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-12a042139ae1.mp3"
+    "audio": "audio/teacher-12a042139ae1.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t9-2",
@@ -55,7 +56,8 @@
     "literalVi": "Bộ thủy (氵) — tiền tệ 'chảy' như nước giữa hai nước.",
     "usageNoteVi": "今天的汇率怎么样？= Hôm nay tỷ giá thế nào?",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-867b3a095813.mp3"
+    "audio": "audio/teacher-867b3a095813.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t9-3",
@@ -84,7 +86,8 @@
     "literalVi": "Chữ 手 (tay) — phí cho 'công việc làm bằng tay' của ngân hàng.",
     "usageNoteVi": "手续费是…块钱： phí thủ tục là … tệ.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-5573eda3f431.mp3"
+    "audio": "audio/teacher-5573eda3f431.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t9-4",
@@ -112,7 +115,8 @@
     "literalVi": "Bộ bối (贝) — vỏ sò xưa là tiền, chỉ tiền bạc.",
     "usageNoteVi": "用账户转账： chuyển khoản bằng tài khoản.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-3e62fd9a8a36.mp3"
+    "audio": "audio/teacher-3e62fd9a8a36.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t9-5",
@@ -140,7 +144,8 @@
     "literalVi": "Chữ 现 (hiện) — tiền 'hiện' ngay trước mắt, cầm được.",
     "usageNoteVi": "用现金还是用卡？= Dùng tiền mặt hay dùng thẻ?",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-8290dcd0ce77.mp3"
+    "audio": "audio/teacher-8290dcd0ce77.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t10-1",
@@ -168,7 +173,8 @@
     "literalVi": "Bộ nhân (亻) — việc sửa chữa do con người làm.",
     "usageNoteVi": "修理 + đồ vật: 修理手机 = sửa điện thoại.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-a46a06504840.mp3"
+    "audio": "audio/teacher-a46a06504840.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t10-2",
@@ -196,7 +202,8 @@
     "literalVi": "Chữ 屏 là tấm bình phong — màn hình cũng là một 'tấm' phẳng.",
     "usageNoteVi": "屏幕坏了： màn hình hỏng rồi.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-d0a5d0c4e40d.mp3"
+    "audio": "audio/teacher-d0a5d0c4e40d.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t10-3",
@@ -225,7 +232,8 @@
     "literalVi": "Bộ mịch (纟) — 'giữ và nối' lại cho đồ dùng bền.",
     "usageNoteVi": "维修需要…天： sửa chữa cần … ngày.",
     "partOfSpeech": "Danh từ / Động từ",
-    "audio": "audio/teacher-55b0219e774b.mp3"
+    "audio": "audio/teacher-55b0219e774b.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t10-4",
@@ -254,7 +262,8 @@
     "literalVi": "Chữ 配 là ghép, phối — linh kiện là món 'ghép' vào máy.",
     "usageNoteVi": "换配件： thay linh kiện.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-c4aaa9ee5eec.mp3"
+    "audio": "audio/teacher-c4aaa9ee5eec.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t10-5",
@@ -282,7 +291,8 @@
     "literalVi": "Chữ 免 là khỏi, không cần — 免费 là 'khỏi trả tiền'.",
     "usageNoteVi": "维修免费： sửa chữa miễn phí.",
     "partOfSpeech": "Tính từ",
-    "audio": "audio/teacher-7b08313b0c3b.mp3"
+    "audio": "audio/teacher-7b08313b0c3b.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t11-1",
@@ -311,7 +321,8 @@
     "literalVi": "Bộ ngôn (讠) — huấn luyện bắt đầu bằng lời chỉ dẫn.",
     "usageNoteVi": "每周训练…次： tập luyện … lần mỗi tuần.",
     "partOfSpeech": "Động từ / Danh từ",
-    "audio": "audio/teacher-099e2cf0c511.mp3"
+    "audio": "audio/teacher-099e2cf0c511.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t11-2",
@@ -339,7 +350,8 @@
     "literalVi": "Bộ phụ (阝) chỉ nơi chốn, nhóm người tụ lại.",
     "usageNoteVi": "队员们： các đội viên.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-8cb582920c0b.mp3"
+    "audio": "audio/teacher-8cb582920c0b.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t11-3",
@@ -367,7 +379,8 @@
     "literalVi": "Chữ 冠 là mũ đội đầu — quán quân là người 'đội mũ' chiến thắng.",
     "usageNoteVi": "是冠军： là nhà vô địch.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-0cdfc43810ff.mp3"
+    "audio": "audio/teacher-0cdfc43810ff.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t11-4",
@@ -397,7 +410,8 @@
     "literalVi": "Chữ 受 là chịu, nhận — 受伤 là 'chịu' vết thương.",
     "usageNoteVi": "小心，不要受伤： cẩn thận, đừng để bị thương.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-4d83a56d83a8.mp3"
+    "audio": "audio/teacher-4d83a56d83a8.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t11-5",
@@ -426,7 +440,8 @@
     "literalVi": "Hai chữ đều có nghĩa ghép lại — phối hợp là 'ghép' sức của mọi người.",
     "usageNoteVi": "配合得很好： phối hợp rất tốt.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-6fbe76f44896.mp3"
+    "audio": "audio/teacher-6fbe76f44896.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t12-1",
@@ -454,7 +469,8 @@
     "literalVi": "Chữ 导 là dẫn đường — 导游 là người 'dẫn' bạn đi chơi.",
     "usageNoteVi": "导游说…： hướng dẫn viên nói…",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-9cab8bd9201a.mp3"
+    "audio": "audio/teacher-9cab8bd9201a.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t12-2",
@@ -484,7 +500,8 @@
     "literalVi": "Chữ 团 là tròn, tụ lại — 团队 là nhóm người 'tụ' thành một khối.",
     "usageNoteVi": "跟团队一起： đi cùng đoàn.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-7dd12cf41ad2.mp3"
+    "audio": "audio/teacher-7dd12cf41ad2.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t12-3",
@@ -512,7 +529,8 @@
     "literalVi": "Chữ 集 là chim đậu về một cây — mọi người 'đậu' về một điểm hẹn.",
     "usageNoteVi": "…点集合： tập trung lúc … giờ.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-7c8f1d3966cf.mp3"
+    "audio": "audio/teacher-7c8f1d3966cf.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t12-4",
@@ -540,7 +558,8 @@
     "literalVi": "Bộ thủ (扌) — làm việc 'bằng tay' theo đúng giờ đã định.",
     "usageNoteVi": "按时到 / 按时集合： đến / tập trung đúng giờ.",
     "partOfSpeech": "Phó từ",
-    "audio": "audio/teacher-4af477ec9742.mp3"
+    "audio": "audio/teacher-4af477ec9742.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t12-5",
@@ -568,7 +587,8 @@
     "literalVi": "Chữ 纪念 là ghi nhớ — 纪念品 là 'món đồ để nhớ'.",
     "usageNoteVi": "买纪念品 / 纪念品送给…： mua quà lưu niệm / quà lưu niệm tặng…",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-59d8a1f33dc7.mp3"
+    "audio": "audio/teacher-59d8a1f33dc7.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t13-1",
@@ -596,7 +616,8 @@
     "literalVi": "Gió lớn thành bão",
     "usageNoteVi": "Mùa này hay có bão, ra đường phải cẩn thận.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-79acf52789e6.mp3"
+    "audio": "audio/teacher-79acf52789e6.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t13-2",
@@ -625,7 +646,8 @@
     "literalVi": "Mưa dữ dội",
     "usageNoteVi": "Mưa lớn bất ngờ thì nên ở trong nhà.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-2e26260a975a.mp3"
+    "audio": "audio/teacher-2e26260a975a.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t13-3",
@@ -653,7 +675,8 @@
     "literalVi": "Nóng ở mức cao",
     "usageNoteVi": "Ngày nắng nóng nhớ uống nhiều nước.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-908fdbd9194c.mp3"
+    "audio": "audio/teacher-908fdbd9194c.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t13-4",
@@ -682,7 +705,8 @@
     "literalVi": "Nhiệt hạ xuống",
     "usageNoteVi": "Trời lạnh xuống thì mặc thêm áo.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-c9c0cd8b25cc.mp3"
+    "audio": "audio/teacher-c9c0cd8b25cc.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t13-5",
@@ -710,7 +734,8 @@
     "literalVi": "Chắn nắng cho da",
     "usageNoteVi": "Ra ngoài nắng gắt nên che chắn cho da.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-ea292c1c41b4.mp3"
+    "audio": "audio/teacher-ea292c1c41b4.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t14-1",
@@ -738,7 +763,8 @@
     "literalVi": "Chiếu cố, trông nom",
     "usageNoteVi": "Nhờ người khác trông giúp thì nói lịch sự.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-0999fe899318.mp3"
+    "audio": "audio/teacher-0999fe899318.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t14-2",
@@ -766,7 +792,8 @@
     "literalVi": "Đưa thức ăn cho",
     "usageNoteVi": "Cho ăn đúng giờ, con vật sẽ khỏe.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-89361effa3ff.mp3"
+    "audio": "audio/teacher-89361effa3ff.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t14-3",
@@ -795,7 +822,8 @@
     "literalVi": "Dắt chó đi dạo",
     "usageNoteVi": "Chó cần ra ngoài đi dạo mỗi ngày.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-5a34fb0f4838.mp3"
+    "audio": "audio/teacher-5a34fb0f4838.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t14-4",
@@ -823,7 +851,8 @@
     "literalVi": "Sợi lông mềm",
     "usageNoteVi": "Cũng là đơn vị tiền nhỏ trong văn nói.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-d429176bfc0e.mp3"
+    "audio": "audio/teacher-d429176bfc0e.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t14-5",
@@ -852,7 +881,8 @@
     "literalVi": "Biết nghe lời",
     "usageNoteVi": "Khen con vật ngoan, nghe lời.",
     "partOfSpeech": "Tính từ",
-    "audio": "audio/teacher-68455635510c.mp3"
+    "audio": "audio/teacher-68455635510c.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t15-1",
@@ -880,7 +910,8 @@
     "literalVi": "Đang trên mạng",
     "usageNoteVi": "Học qua mạng thì phải vào lớp đúng giờ.",
     "partOfSpeech": "Tính từ",
-    "audio": "audio/teacher-e5548dfc0b82.mp3"
+    "audio": "audio/teacher-e5548dfc0b82.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t15-2",
@@ -908,7 +939,8 @@
     "literalVi": "Phát thẳng trực tiếp",
     "usageNoteVi": "Buổi phát trực tiếp có thể xem lại sau.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-6691569cae44.mp3"
+    "audio": "audio/teacher-6691569cae44.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t15-3",
@@ -936,7 +968,8 @@
     "literalVi": "Đưa nộp lên",
     "usageNoteVi": "Nộp bài đúng hạn là thói quen tốt.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-b8385bf8069a.mp3"
+    "audio": "audio/teacher-b8385bf8069a.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t15-4",
@@ -964,7 +997,8 @@
     "literalVi": "Nêu câu hỏi",
     "usageNoteVi": "Không hiểu thì cứ mạnh dạn hỏi.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-a3b2d41ed238.mp3"
+    "audio": "audio/teacher-a3b2d41ed238.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t15-5",
@@ -992,7 +1026,8 @@
     "literalVi": "Ghi lại tiếng",
     "usageNoteVi": "Nghe lại bản ghi âm giúp ôn bài tốt.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-94ba4ed1368c.mp3"
+    "audio": "audio/teacher-94ba4ed1368c.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t16-1",
@@ -1020,7 +1055,8 @@
     "literalVi": "Gói thành kiện",
     "usageNoteVi": "Đóng gói đồ dễ vỡ phải thật cẩn thận.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-df6bb34409d7.mp3"
+    "audio": "audio/teacher-df6bb34409d7.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t16-2",
@@ -1049,7 +1085,8 @@
     "literalVi": "Thùng bằng giấy",
     "usageNoteVi": "Thùng giấy nhẹ, tiện khi dọn nhà.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-b9e9eae8986d.mp3"
+    "audio": "audio/teacher-b9e9eae8986d.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t16-3",
@@ -1077,7 +1114,8 @@
     "literalVi": "Khuân và chuyển",
     "usageNoteVi": "Đồ nặng nên nhờ người giúp khuân.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-dfe9c8fe3bee.mp3"
+    "audio": "audio/teacher-dfe9c8fe3bee.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t16-4",
@@ -1105,7 +1143,8 @@
     "literalVi": "Bậc thang trong nhà",
     "usageNoteVi": "Không có thang máy thì đi cầu thang bộ.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-f867d804dcdc.mp3"
+    "audio": "audio/teacher-f867d804dcdc.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t16-5",
@@ -1133,6 +1172,7 @@
     "literalVi": "Thang chạy bằng điện",
     "usageNoteVi": "Đồ nặng mang theo thang máy cho đỡ mệt.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-291a023c0f65.mp3"
+    "audio": "audio/teacher-291a023c0f65.mp3",
+    "ageBand": "12+"
   }
 ]

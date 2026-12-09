@@ -33,7 +33,13 @@ export interface ContentIngestionItem {
   meaningVi: string;
   /** Trường nhãn nhóm tuổi BẮT BUỘC khi nhập nội dung mới vào kho (DT2-004). */
   ageBand?: AgeBand | string | null;
-  examples?: Array<{ text?: string; hanzi?: string; target?: string; vi?: string }>;
+  examples?: Array<{
+    text?: string;
+    hanzi?: string;
+    target?: string;
+    vi?: string;
+    ageBand?: AgeBand | string | null;
+  }>;
 }
 
 export interface ContentIngestionViolation {
@@ -135,10 +141,12 @@ export function inferSafeMinAgeBandForText(text: string): AgeBand {
  */
 export function validateContentItemForIngestion(item: ContentIngestionItem): ContentIngestionCheckResult {
   const violations: ContentIngestionViolation[] = [];
-  const exText = (item.examples ?? [])
+  const headText = `${item.text ?? ''} ${item.meaningVi ?? ''}`.trim();
+  const exList = item.examples ?? [];
+  const exTextAll = exList
     .map((e) => `${e.text ?? ''} ${e.hanzi ?? ''} ${e.target ?? ''} ${e.vi ?? ''}`)
     .join(' ');
-  const fullText = `${item.text ?? ''} ${item.meaningVi ?? ''} ${exText}`.trim();
+  const fullText = `${headText} ${exTextAll}`.trim();
   const inferredMinBand = inferSafeMinAgeBandForText(fullText);
 
   if (item.ageBand === undefined || item.ageBand === null || String(item.ageBand).trim() === '') {
@@ -158,9 +166,9 @@ export function validateContentItemForIngestion(item: ContentIngestionItem): Con
       reasonVi: `Mục "${item.id}" khai ageBand="${String(item.ageBand)}" không hợp lệ (chỉ chấp nhận 4-6, 7-11, 12+, adult).`,
     });
   } else {
-    // Có ageBand hợp lệ -> kiểm chéo với bộ quét chủ đề nhạy cảm 3 ngôn ngữ
+    // Có ageBand hợp lệ -> kiểm chéo từ gốc + câu ví dụ với bộ quét chủ đề nhạy cảm 3 ngôn ngữ
     for (const rule of GATE_RULES) {
-      if (!isBandAtLeast(item.ageBand, rule.minAllowedBand) && rule.pattern.test(fullText)) {
+      if (!isBandAtLeast(item.ageBand, rule.minAllowedBand) && rule.pattern.test(headText)) {
         violations.push({
           code: 'sensitive-topic-exceeds-age-band',
           category: rule.category,
@@ -168,6 +176,35 @@ export function validateContentItemForIngestion(item: ContentIngestionItem): Con
           minAllowedBand: rule.minAllowedBand,
           reasonVi: `Mục "${item.id}" gắn nhãn ageBand="${item.ageBand}" nhưng chứa nội dung "${rule.category}" yêu cầu tối thiểu "${rule.minAllowedBand}": ${rule.reasonVi}`,
         });
+      }
+    }
+    for (const ex of exList) {
+      const exStr = `${ex.text ?? ''} ${ex.hanzi ?? ''} ${ex.target ?? ''} ${ex.vi ?? ''}`.trim();
+      if (!exStr) continue;
+      let effectiveExBand: AgeBand = item.ageBand;
+      if (ex.ageBand !== undefined && ex.ageBand !== null && String(ex.ageBand).trim() !== '') {
+        if (!isValidContentAgeBand(ex.ageBand)) {
+          violations.push({
+            code: 'invalid-age-band',
+            category: 'missing-age-band',
+            declaredBand: String(ex.ageBand),
+            minAllowedBand: inferSafeMinAgeBandForText(exStr),
+            reasonVi: `Câu ví dụ trong "${item.id}" khai ageBand="${String(ex.ageBand)}" không hợp lệ.`,
+          });
+          continue;
+        }
+        effectiveExBand = ex.ageBand;
+      }
+      for (const rule of GATE_RULES) {
+        if (!isBandAtLeast(effectiveExBand, rule.minAllowedBand) && rule.pattern.test(exStr)) {
+          violations.push({
+            code: 'sensitive-topic-exceeds-age-band',
+            category: rule.category,
+            declaredBand: effectiveExBand,
+            minAllowedBand: rule.minAllowedBand,
+            reasonVi: `Câu ví dụ trong "${item.id}" (ageBand="${effectiveExBand}") chứa nội dung "${rule.category}" yêu cầu tối thiểu "${rule.minAllowedBand}": ${rule.reasonVi}`,
+          });
+        }
       }
     }
   }
@@ -287,6 +324,10 @@ export function auditZhWordsForAgeBand(
     // Từ vô hại -> lọc riêng câu ví dụ nhạy cảm (vd: 包 hút thuốc, 离 ly hôn, 必须 ngưng hút thuốc)
     const origExamples = w.examples ?? [];
     const safeExamples = origExamples.filter((ex) => {
+      if (isValidContentAgeBand(ex.ageBand) && !isBandAtLeast(band, ex.ageBand)) {
+        strippedExamplesCount += 1;
+        return false;
+      }
       const m = evaluateTextAgeGate(`${ex.hanzi} ${ex.vi}`, band);
       if (m) strippedExamplesCount += 1;
       return !m;
@@ -349,7 +390,11 @@ export function auditLangWordsForAgeBand(
       });
       continue;
     }
-    if (w.example && evaluateTextAgeGate(`${w.example.target} ${w.example.vi}`, band)) {
+    if (
+      w.example &&
+      ((isValidContentAgeBand(w.example.ageBand) && !isBandAtLeast(band, w.example.ageBand)) ||
+        evaluateTextAgeGate(`${w.example.target} ${w.example.vi}`, band))
+    ) {
       allowed.push({
         ...w,
         example: { target: w.text, reading: w.reading, vi: w.meaningVi },

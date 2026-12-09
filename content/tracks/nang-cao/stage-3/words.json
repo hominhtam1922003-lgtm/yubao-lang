@@ -27,7 +27,8 @@
     "literalVi": "cách nhìn nhận một việc",
     "usageNoteVi": "Dùng sau 有/什么/我的 để nói quan điểm: 有什么看法、我的看法是…",
     "partOfSpeech": "danh từ",
-    "audio": "audio/teacher-edefeadf75d4.mp3"
+    "audio": "audio/teacher-edefeadf75d4.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t17-2",
@@ -56,7 +57,8 @@
     "literalVi": "dùng việc thật để nói rõ một điều",
     "usageNoteVi": "Thường đi với 举例: nêu ví dụ để chứng minh quan điểm.",
     "partOfSpeech": "động từ",
-    "audio": "audio/teacher-fff8a1518672.mp3"
+    "audio": "audio/teacher-fff8a1518672.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t17-3",
@@ -86,7 +88,8 @@
     "literalVi": "đưa ra một ví dụ cụ thể",
     "usageNoteVi": "Hay dùng khi tranh luận: nêu một ví dụ cụ thể để làm rõ lý lẽ.",
     "partOfSpeech": "động từ",
-    "audio": "audio/teacher-a206685d969f.mp3"
+    "audio": "audio/teacher-a206685d969f.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t17-4",
@@ -116,7 +119,8 @@
     "literalVi": "nói lại ý chính sau khi bàn xong",
     "usageNoteVi": "Dùng ở cuối buổi thảo luận hoặc cuối bài nói: 我们总结一下.",
     "partOfSpeech": "động từ",
-    "audio": "audio/teacher-770bd6f4b37a.mp3"
+    "audio": "audio/teacher-770bd6f4b37a.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t17-5",
@@ -145,7 +149,8 @@
     "literalVi": "nói chuyện qua lại để hiểu nhau",
     "usageNoteVi": "Đi với bạn bè, thầy cô: 多交流 giúp nói tốt hơn và hiểu nhau hơn.",
     "partOfSpeech": "động từ",
-    "audio": "audio/teacher-f599cce28009.mp3"
+    "audio": "audio/teacher-f599cce28009.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t18-1",
@@ -175,7 +180,8 @@
     "literalVi": "nghĩ lại chuyện đã qua",
     "usageNoteVi": "Hay đi với 去年/小时候: 回忆 chuyện cũ khi kể chuyện.",
     "partOfSpeech": "động từ",
-    "audio": "audio/teacher-cd71035e7982.mp3"
+    "audio": "audio/teacher-cd71035e7982.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t18-2",
@@ -204,7 +210,8 @@
     "literalVi": "cảm giác nhớ lâu về người hay nơi chốn",
     "usageNoteVi": "Khung quen thuộc: để lại ấn tượng rất sâu sắc = để lại ấn tượng sâu sắc.",
     "partOfSpeech": "danh từ",
-    "audio": "audio/teacher-3eb95100433b.mp3"
+    "audio": "audio/teacher-3eb95100433b.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t18-3",
@@ -233,7 +240,8 @@
     "literalVi": "chỉ thời điểm trong câu chuyện quá khứ",
     "usageNoteVi": "Đặt ở đầu câu khi kể chuyện: 当时，我很紧张.",
     "partOfSpeech": "trạng từ",
-    "audio": "audio/teacher-a24cf3adf47c.mp3"
+    "audio": "audio/teacher-a24cf3adf47c.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t18-4",
@@ -262,7 +270,8 @@
     "literalVi": "chuyện xấu gần như đã xảy ra",
     "usageNoteVi": "Đặt trước động từ: 差点儿迟到、差点儿丢了手机.",
     "partOfSpeech": "trạng từ",
-    "audio": "audio/teacher-eaa11e83f359.mp3"
+    "audio": "audio/teacher-eaa11e83f359.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t18-5",
@@ -291,7 +300,8 @@
     "literalVi": "mở đầu phần kết quả tốt sau tình huống xấu",
     "usageNoteVi": "Cặp bài trùng với 差点儿: 差点儿…，幸好…",
     "partOfSpeech": "trạng từ",
-    "audio": "audio/teacher-e375d6d0bb88.mp3"
+    "audio": "audio/teacher-e375d6d0bb88.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t19-1",
@@ -320,7 +330,8 @@
     "literalVi": "sự khác đi so với trước",
     "usageNoteVi": "Khung: 变化很大、比以前变化多了. So sánh xưa và nay rất hay dùng.",
     "partOfSpeech": "danh từ / động từ",
-    "audio": "audio/teacher-0bba5e6b1609.mp3"
+    "audio": "audio/teacher-0bba5e6b1609.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t19-2",
@@ -350,7 +361,8 @@
     "literalVi": "sửa cái cũ thành tốt hơn, tiện hơn",
     "usageNoteVi": "Hay dùng với phố cũ, nhà cũ, công viên: 改造以后…",
     "partOfSpeech": "động từ",
-    "audio": "audio/teacher-75351f37b758.mp3"
+    "audio": "audio/teacher-75351f37b758.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t19-3",
@@ -380,7 +392,8 @@
     "literalVi": "làm nên đường, cầu, nhà mới",
     "usageNoteVi": "Hay đi với 地铁、学校、医院: 建设得很快.",
     "partOfSpeech": "động từ",
-    "audio": "audio/teacher-4577eae83907.mp3"
+    "audio": "audio/teacher-4577eae83907.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t19-4",
@@ -410,7 +423,8 @@
     "literalVi": "không bỏ đi mà giữ nguyên cái cũ có giá trị",
     "usageNoteVi": "Đối lập nhẹ với 改造: cái có lịch sử thì 保留, cái bất tiện thì 改造.",
     "partOfSpeech": "động từ",
-    "audio": "audio/teacher-609522eed701.mp3"
+    "audio": "audio/teacher-609522eed701.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t19-5",
@@ -440,7 +454,8 @@
     "literalVi": "mới, tiện nghi, thuộc thời nay",
     "usageNoteVi": "Đứng trước danh từ: 现代城市、现代生活. Đối lập với hình ảnh cái cũ trong bài so sánh.",
     "partOfSpeech": "tính từ",
-    "audio": "audio/teacher-9d1059f008e0.mp3"
+    "audio": "audio/teacher-9d1059f008e0.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t20-1",
@@ -470,7 +485,8 @@
     "literalVi": "đồ bỏ đi sau khi dùng",
     "usageNoteVi": "Hay đi với từ phân loại: rác được phân loại ngay tại nhà và khu dân cư.",
     "partOfSpeech": "danh từ",
-    "audio": "audio/teacher-8b76d2d8c907.mp3"
+    "audio": "audio/teacher-8b76d2d8c907.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t20-2",
@@ -499,7 +515,8 @@
     "literalVi": "chia đồ thành từng nhóm riêng",
     "usageNoteVi": "Khung chính của bài: 垃圾分类 — giấy, chai, đồ ăn thừa để riêng.",
     "partOfSpeech": "động từ",
-    "audio": "audio/teacher-81f7798b66f4.mp3"
+    "audio": "audio/teacher-81f7798b66f4.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t20-3",
@@ -529,7 +546,8 @@
     "literalVi": "dùng ít đi, không lãng phí",
     "usageNoteVi": "Đi với 水、电、时间、钱: 节约用水、节约用电.",
     "partOfSpeech": "động từ",
-    "audio": "audio/teacher-0f7277e9ad55.mp3"
+    "audio": "audio/teacher-0f7277e9ad55.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t20-4",
@@ -557,7 +575,8 @@
     "literalVi": "làm cho nước, không khí bị bẩn",
     "usageNoteVi": "Khung hay dùng: làm ô nhiễm môi trường, ô nhiễm sông nước.",
     "partOfSpeech": "danh từ / động từ",
-    "audio": "audio/teacher-24a98e3dabe5.mp3"
+    "audio": "audio/teacher-24a98e3dabe5.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t20-5",
@@ -586,7 +605,8 @@
     "literalVi": "việc làm tốt cho môi trường sống",
     "usageNoteVi": "Khung: 做环保、很环保、环保从今天开始.",
     "partOfSpeech": "danh từ / tính từ",
-    "audio": "audio/teacher-4b449d8744c9.mp3"
+    "audio": "audio/teacher-4b449d8744c9.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t21-1",
@@ -614,7 +634,8 @@
     "literalVi": "tình + nút thắt của câu chuyện",
     "usageNoteVi": "Dùng khi kể lại nội dung phim, sách: 情节很好 / 情节让我很感动。",
     "partOfSpeech": "danh từ",
-    "audio": "audio/teacher-d3adc5eec593.mp3"
+    "audio": "audio/teacher-d3adc5eec593.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t21-2",
@@ -642,7 +663,8 @@
     "literalVi": "người chính + vai diễn",
     "usageNoteVi": "主角 đứng đầu câu làm chủ ngữ: 主角最后… là khung kể chuyện rất hay dùng.",
     "partOfSpeech": "danh từ",
-    "audio": "audio/teacher-0256cc43d709.mp3"
+    "audio": "audio/teacher-0256cc43d709.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t21-3",
@@ -670,7 +692,8 @@
     "literalVi": "cảm + động trong lòng",
     "usageNoteVi": "Hay đi với 让/很: 让我很感动 = khiến mình rất cảm động.",
     "partOfSpeech": "động từ / tính từ",
-    "audio": "audio/teacher-2af3f3c5fb0e.mp3"
+    "audio": "audio/teacher-2af3f3c5fb0e.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t21-4",
@@ -699,7 +722,8 @@
     "literalVi": "kết + cục diện cuối",
     "usageNoteVi": "Hỏi kết cục: 结局怎么样？; nói kết đẹp: 结局很好。",
     "partOfSpeech": "danh từ",
-    "audio": "audio/teacher-7433d7a4aba5.mp3"
+    "audio": "audio/teacher-7433d7a4aba5.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t21-5",
@@ -728,7 +752,8 @@
     "literalVi": "đẩy lên + tiến cử",
     "usageNoteVi": "推荐 + phim/sách cho ai: 我推荐这本书给你。",
     "partOfSpeech": "động từ",
-    "audio": "audio/teacher-1aaad098a6c8.mp3"
+    "audio": "audio/teacher-1aaad098a6c8.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t22-1",
@@ -756,7 +781,8 @@
     "literalVi": "hôn + lễ",
     "usageNoteVi": "Đi với 参加: 参加婚礼 = dự đám cưới",
     "partOfSpeech": "danh từ",
-    "audio": "audio/teacher-503f2208ad38.mp3"
+    "audio": "audio/teacher-503f2208ad38.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t22-2",
@@ -784,7 +810,8 @@
     "literalVi": "mới + cô gái (cô dâu)",
     "usageNoteVi": "Cặp với nghĩa cô dâu; nói đẹp: 新娘很漂亮。",
     "partOfSpeech": "danh từ",
-    "audio": "audio/teacher-0d6702eb286d.mp3"
+    "audio": "audio/teacher-0d6702eb286d.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t22-3",
@@ -812,7 +839,8 @@
     "literalVi": "chúc + phúc",
     "usageNoteVi": "Khung trang trọng: 祝福你们… = chúc phúc cho các bạn…",
     "partOfSpeech": "động từ / danh từ",
-    "audio": "audio/teacher-cd38425f9160.mp3"
+    "audio": "audio/teacher-cd38425f9160.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t22-4",
@@ -841,7 +869,8 @@
     "literalVi": "gió + tục lệ",
     "usageNoteVi": "Hỏi phong tục nơi khác: 这里的风俗很有意思。",
     "partOfSpeech": "danh từ",
-    "audio": "audio/teacher-aa609186d6a9.mp3"
+    "audio": "audio/teacher-aa609186d6a9.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t22-5",
@@ -870,7 +899,8 @@
     "literalVi": "mừng + chúc",
     "usageNoteVi": "庆祝 + sự kiện: 一起庆祝 = cùng nhau chúc mừng/kỷ niệm.",
     "partOfSpeech": "động từ",
-    "audio": "audio/teacher-fe5663d81040.mp3"
+    "audio": "audio/teacher-fe5663d81040.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t23-1",
@@ -898,7 +928,8 @@
     "literalVi": "nhầm + hiểu",
     "usageNoteVi": "Là danh từ và động từ: 这是误会 = đây là hiểu lầm; 你误会我了。",
     "partOfSpeech": "danh từ / động từ",
-    "audio": "audio/teacher-1d83f2a4c7f7.mp3"
+    "audio": "audio/teacher-1d83f2a4c7f7.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t23-2",
@@ -926,7 +957,8 @@
     "literalVi": "hòa + tốt lại",
     "usageNoteVi": "Sau khi xin lỗi thì 和好: 我们和好了。",
     "partOfSpeech": "động từ",
-    "audio": "audio/teacher-857fb1f24433.mp3"
+    "audio": "audio/teacher-857fb1f24433.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t23-3",
@@ -955,7 +987,8 @@
     "literalVi": "lượng thứ + hiểu",
     "usageNoteVi": "Câu lịch sự khi xin lỗi: 请你谅解 = mong bạn thông cảm.",
     "partOfSpeech": "động từ",
-    "audio": "audio/teacher-bd104a0ec9c0.mp3"
+    "audio": "audio/teacher-bd104a0ec9c0.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t23-4",
@@ -983,7 +1016,8 @@
     "literalVi": "mâu + thuẫn (khiên)",
     "usageNoteVi": "Mâu thuẫn nhỏ thì nói: 矛盾不大，很快就能解决。",
     "partOfSpeech": "danh từ",
-    "audio": "audio/teacher-7b70ad9ef21e.mp3"
+    "audio": "audio/teacher-7b70ad9ef21e.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t23-5",
@@ -1011,7 +1045,8 @@
     "literalVi": "nói + áy náy",
     "usageNoteVi": "Trang trọng hơn 对不起: 我向你道歉 = mình xin lỗi bạn (một cách nghiêm túc).",
     "partOfSpeech": "động từ",
-    "audio": "audio/teacher-708f3255b191.mp3"
+    "audio": "audio/teacher-708f3255b191.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t24-1",
@@ -1039,7 +1074,8 @@
     "literalVi": "đồn + lời nói",
     "usageNoteVi": "Khung đánh giá tin: 谣言不一定是真的。",
     "partOfSpeech": "danh từ",
-    "audio": "audio/teacher-1c1ebaf31517.mp3"
+    "audio": "audio/teacher-1c1ebaf31517.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t24-2",
@@ -1067,7 +1103,8 @@
     "literalVi": "ẩn + riêng",
     "usageNoteVi": "隐私很重要: đừng đăng ảnh và chuyện riêng của người khác lên mạng.",
     "partOfSpeech": "danh từ",
-    "audio": "audio/teacher-992e4d9ba810.mp3"
+    "audio": "audio/teacher-992e4d9ba810.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t24-3",
@@ -1095,7 +1132,8 @@
     "literalVi": "chuyển + phát đi",
     "usageNoteVi": "Trước khi 转发 phải xem tin có thật không: 先看新闻，再转发。",
     "partOfSpeech": "động từ",
-    "audio": "audio/teacher-d9e2ffbd4c06.mp3"
+    "audio": "audio/teacher-d9e2ffbd4c06.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t24-4",
@@ -1124,7 +1162,8 @@
     "literalVi": "rộng + thông báo",
     "usageNoteVi": "广告 thuộc vốn từ chủ đề này: 网上广告很多 = trên mạng quảng cáo rất nhiều.",
     "partOfSpeech": "danh từ",
-    "audio": "audio/teacher-edf8deed3217.mp3"
+    "audio": "audio/teacher-edf8deed3217.mp3",
+    "ageBand": "12+"
   },
   {
     "id": "w-nc-t24-5",
@@ -1153,6 +1192,7 @@
     "literalVi": "bột + tơ (âm dịch fan)",
     "usageNoteVi": "粉丝 là fan của người nổi tiếng trên mạng xã hội: 他有很多粉丝。",
     "partOfSpeech": "danh từ",
-    "audio": "audio/teacher-980aa02e6c57.mp3"
+    "audio": "audio/teacher-980aa02e6c57.mp3",
+    "ageBand": "12+"
   }
 ]

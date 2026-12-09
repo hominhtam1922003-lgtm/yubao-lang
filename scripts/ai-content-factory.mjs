@@ -16,6 +16,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { verifyWordAgeBandGate } from './content-qa-gates.mjs';
 
 const MODEL = 'gemini-4-hydrogen';
 const THINKING_LEVEL = 'HIGH';
@@ -98,6 +99,20 @@ async function callHydrogenBatch(rotator, systemInstruction, userPrompt, respons
   throw new Error('Không gọi được Gemini Hydrogen sau các lượt failover.');
 }
 
+/** Auto-Linter 0 lỗi cho từng mục từ sinh tự động — bắt buộc qua cổng DT2-004 (ageBand + quét nhạy cảm). */
+export function lintGeneratedWordEntry(entry, opts = {}) {
+  const errors = [];
+  if (!entry || typeof entry !== 'object') return ['Không phải object'];
+  if (!entry.id || typeof entry.id !== 'string') errors.push('thiếu id');
+  if (!(entry.hanzi || entry.text)) errors.push('thiếu hanzi/text');
+  if (!entry.meaningVi) errors.push('thiếu meaningVi');
+  const gate = verifyWordAgeBandGate(entry, opts);
+  if (!gate.ok) {
+    for (const e of gate.errors) errors.push(`age-gate:${e.code}: ${e.reason}`);
+  }
+  return errors;
+}
+
 /** Auto-Linter 0 lỗi cho từng mục Trap trước khi cho phép nhập kho tĩnh. */
 export function lintTrapEntry(entry, existingIds) {
   const errors = [];
@@ -119,6 +134,17 @@ export function lintTrapEntry(entry, existingIds) {
       const s = String(b ?? '').trim();
       if (s.length < 12) errors.push('bullet quá ngắn');
       if (!/[.!?。！？」”")]$/.test(s)) errors.push(`bullet thiếu dấu kết câu: ${s}`);
+    }
+  }
+  if (entry.ageBand !== undefined) {
+    const trapGate = verifyWordAgeBandGate({
+      id: entry.id,
+      text: `${entry.headlineVi ?? ''} ${(entry.bulletsVi ?? []).join(' ')}`,
+      meaningVi: '',
+      ageBand: entry.ageBand,
+    });
+    if (!trapGate.ok) {
+      for (const e of trapGate.errors) errors.push(`age-gate:${e.code}: ${e.reason}`);
     }
   }
   return errors;

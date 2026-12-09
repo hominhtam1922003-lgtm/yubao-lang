@@ -26,7 +26,8 @@
     "literalVi": "季 (mùa) + 度 (mức, kỳ)",
     "usageNoteVi": "Báo cáo theo quý: 本季度的业绩。",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-61bd022055bb.mp3"
+    "audio": "audio/teacher-61bd022055bb.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t25-2",
@@ -55,7 +56,8 @@
     "literalVi": "指 (chỉ tay) + 标 (mốc, chuẩn)",
     "usageNoteVi": "Dùng với 完成： 完成指标。",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-420b082842f2.mp3"
+    "audio": "audio/teacher-420b082842f2.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t25-3",
@@ -83,7 +85,8 @@
     "literalVi": "预 (trước) + 算 (tính)",
     "usageNoteVi": "Làm ngân sách trước khi làm: 先做预算。",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-e3fdc95cd926.mp3"
+    "audio": "audio/teacher-e3fdc95cd926.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t25-4",
@@ -111,7 +114,8 @@
     "literalVi": "利 (lợi) + 润 (nhuận, trơn)",
     "usageNoteVi": "利润 cao hay thấp tùy 成本。",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-da5e0d4ba1e4.mp3"
+    "audio": "audio/teacher-da5e0d4ba1e4.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t25-5",
@@ -140,7 +144,8 @@
     "literalVi": "成 (thành) + 本 (vốn gốc)",
     "usageNoteVi": "Hay đi với 高/低： 成本高、成本低。",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-de04a1cc9d48.mp3"
+    "audio": "audio/teacher-de04a1cc9d48.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t26-1",
@@ -168,7 +173,8 @@
     "literalVi": "调 (điều chỉnh) + 查 (tra xét)",
     "usageNoteVi": "调查市场、调查需求 là cụm rất hay dùng.",
     "partOfSpeech": "Động từ / Danh từ",
-    "audio": "audio/teacher-b3aaf79c1ce0.mp3"
+    "audio": "audio/teacher-b3aaf79c1ce0.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t26-2",
@@ -196,7 +202,8 @@
     "literalVi": "需 (cần) + 求 (mong cầu)",
     "usageNoteVi": "需求大 = nhu cầu lớn.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-208d0d82fc36.mp3"
+    "audio": "audio/teacher-208d0d82fc36.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t26-3",
@@ -224,7 +231,8 @@
     "literalVi": "竞 (đua) + 争 (tranh)",
     "usageNoteVi": "竞争大 = cạnh tranh gay gắt.",
     "partOfSpeech": "Động từ / Danh từ",
-    "audio": "audio/teacher-8e84cb70184c.mp3"
+    "audio": "audio/teacher-8e84cb70184c.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t26-4",
@@ -252,7 +260,8 @@
     "literalVi": "对 (đối) + 手 (tay, người chơi)",
     "usageNoteVi": "Hiểu 对手 mới thắng được thị trường.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-0145683ea1c1.mp3"
+    "audio": "audio/teacher-0145683ea1c1.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t26-5",
@@ -281,7 +290,8 @@
     "literalVi": "商 (thương mại) + 机 (cơ hội)",
     "usageNoteVi": "Thấy 商机 phải nắm ngay.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-4060b241f1ad.mp3"
+    "audio": "audio/teacher-4060b241f1ad.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t27-1",
@@ -309,7 +319,8 @@
     "literalVi": "战 (chiến) + 略 (lược, kế lớn)",
     "usageNoteVi": "战略伙伴 = đối tác chiến lược.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-9eb54278f84d.mp3"
+    "audio": "audio/teacher-9eb54278f84d.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t27-2",
@@ -338,7 +349,8 @@
     "literalVi": "长 (dài) + 期 (kỳ)",
     "usageNoteVi": "Nhìn 长期 mới bền, không chỉ nhìn một 季度。",
     "partOfSpeech": "Tính từ / Danh từ",
-    "audio": "audio/teacher-9e0efa16fb76.mp3"
+    "audio": "audio/teacher-9e0efa16fb76.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t27-3",
@@ -367,7 +379,8 @@
     "literalVi": "伙 (nhóm) + 伴 (bạn cùng)",
     "usageNoteVi": "Thân hơn 客户： là 伙伴 là cùng tiến.",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-c656d41ab8e3.mp3"
+    "audio": "audio/teacher-c656d41ab8e3.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t27-4",
@@ -397,7 +410,8 @@
     "literalVi": "共 (cùng) + 赢 (thắng)",
     "usageNoteVi": "Câu chốt đàm phán: 双方共赢。",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-93d3a811e975.mp3"
+    "audio": "audio/teacher-93d3a811e975.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t27-5",
@@ -427,7 +441,8 @@
     "literalVi": "加 (thêm) + 深 (sâu)",
     "usageNoteVi": "加深合作、加深了解 đều dùng được.",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-bc081e8dd58d.mp3"
+    "audio": "audio/teacher-bc081e8dd58d.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t28-1",
@@ -455,7 +470,8 @@
     "literalVi": "业 (nghiệp vụ) + 绩 (thành tích)",
     "usageNoteVi": "Tổng kết năm luôn mở đầu bằng 业绩。",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-6188ce4b561a.mp3"
+    "audio": "audio/teacher-6188ce4b561a.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t28-2",
@@ -483,7 +499,8 @@
     "literalVi": "年 (năm) + 会 (buổi họp, tiệc)",
     "usageNoteVi": "年会 có 颁奖 và 抽奖。",
     "partOfSpeech": "Danh từ",
-    "audio": "audio/teacher-edf88cc1f7ef.mp3"
+    "audio": "audio/teacher-edf88cc1f7ef.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t28-3",
@@ -512,7 +529,8 @@
     "literalVi": "颁 (ban, trao) + 奖 (giải thưởng)",
     "usageNoteVi": "Thường diễn ra ở 年会。",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-bf16da438b79.mp3"
+    "audio": "audio/teacher-bf16da438b79.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t28-4",
@@ -540,7 +558,8 @@
     "literalVi": "抽 (rút, bốc) + 奖 (thưởng)",
     "usageNoteVi": "Ai cũng hồi hộp lúc 抽奖。",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-b8b7bb38ee69.mp3"
+    "audio": "audio/teacher-b8b7bb38ee69.mp3",
+    "ageBand": "adult"
   },
   {
     "id": "w-bc-t28-5",
@@ -569,6 +588,7 @@
     "literalVi": "展 (mở ra) + 望 (nhìn xa)",
     "usageNoteVi": "Tổng kết hay chốt bằng 展望明年。",
     "partOfSpeech": "Động từ",
-    "audio": "audio/teacher-74c400b0a140.mp3"
+    "audio": "audio/teacher-74c400b0a140.mp3",
+    "ageBand": "adult"
   }
 ]

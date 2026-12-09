@@ -18,7 +18,8 @@
       }
     ],
     "audio": "audio/teacher-24c8be3d549b.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-002",
@@ -38,7 +39,8 @@
       }
     ],
     "audio": "audio/teacher-f77b66e3603f.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-003",
@@ -54,7 +56,8 @@
         "hanzi": "准时对约会很重要。",
         "pinyin": "zhǔn shí duì yuē huì hěn zhòng yào.",
         "vi": "Đúng giờ rất quan trọng trong các buổi hẹn.",
-        "audio": "audio/teacher-0573aaea2374.mp3"
+        "audio": "audio/teacher-0573aaea2374.mp3",
+        "ageBand": "12+"
       },
       {
         "hanzi": "今天有一件很重要的事情。",
@@ -68,7 +71,8 @@
     "literalVi": "重 (nặng ký/trọng yếu) + 要 (cần thiết)",
     "usageNoteVi": "很重要 (rất quan trọng).",
     "partOfSpeech": "Tính từ",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-004",
@@ -99,7 +103,8 @@
     "literalVi": "比 (so tài) + 赛 (thi đấu)",
     "usageNoteVi": "Lượng từ cho trận đấu là 场 (chǎng): 一场比赛.",
     "partOfSpeech": "Danh từ / Động từ",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-005",
@@ -129,7 +134,8 @@
     "literalVi": "担 (gánh vác) + 心 (trái tim)",
     "usageNoteVi": "不用担心 (không cần lo đâu).",
     "partOfSpeech": "Động từ",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-006",
@@ -159,7 +165,8 @@
     "literalVi": "关 (gắn kết) + 系 (sợi dây nối)",
     "usageNoteVi": "关系很好 (quan hệ rất thân), 没关系 (không sao đâu — Bài 1!).",
     "partOfSpeech": "Danh từ",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-007",
@@ -189,7 +196,8 @@
     "literalVi": "安 (bình an dưới mái nhà 宀) + 全 (trọn vẹn)",
     "usageNoteVi": "安全第一 (An toàn là trên hết).",
     "partOfSpeech": "Tính từ",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-008",
@@ -220,7 +228,8 @@
     "literalVi": "决 (dứt khoát) + 定 (ổn định chốt lại)",
     "usageNoteVi": "做决定 (đưa ra quyết định).",
     "partOfSpeech": "Động từ / Danh từ",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-009",
@@ -251,7 +260,8 @@
     "literalVi": "选 (chọn ra) + 择 (cân nhắc bằng tay 扌)",
     "usageNoteVi": "好选择 (lựa chọn hay).",
     "partOfSpeech": "Động từ / Danh từ",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-010",
@@ -281,7 +291,8 @@
     "literalVi": "机 (thời cơ) + 会 (gặp gỡ)",
     "usageNoteVi": "有机会 (có cơ hội), 好机会 (cơ hội tốt).",
     "partOfSpeech": "Danh từ",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-011",
@@ -312,7 +323,8 @@
     "literalVi": "其 (ấy) + 实 (sự thật)",
     "usageNoteVi": "Đứng đầu câu hoặc sau chủ ngữ.",
     "partOfSpeech": "Phó từ",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-012",
@@ -343,7 +355,8 @@
     "literalVi": "解 (gỡ nút thắt) + 决 (xử lý dứt khoát)",
     "usageNoteVi": "解决问题 (giải quyết vấn đề).",
     "partOfSpeech": "Động từ",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-013",
@@ -363,7 +376,8 @@
       }
     ],
     "audio": "audio/teacher-90b8693b159c.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-014",
@@ -383,7 +397,8 @@
       }
     ],
     "audio": "audio/teacher-15d73432b59d.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-015",
@@ -403,7 +418,8 @@
       }
     ],
     "audio": "audio/teacher-f78ba745b298.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-016",
@@ -423,7 +439,8 @@
       }
     ],
     "audio": "audio/teacher-0b9c0d8e5c27.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-017",
@@ -452,7 +469,8 @@
     "literalVi": "城 (tường thành) + 市 (chợ phố)",
     "usageNoteVi": "大城市 (thành phố lớn), 古代城市 (thành phố cổ).",
     "partOfSpeech": "Danh từ",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-018",
@@ -472,7 +490,8 @@
       }
     ],
     "audio": "audio/teacher-02acdeeafbed.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-019",
@@ -502,7 +521,8 @@
     "literalVi": "突 (bật ra bất ngờ) + 然 (trạng thái)",
     "usageNoteVi": "突然下雨了 (bỗng nhiên đổ mưa).",
     "partOfSpeech": "Phó từ / Tính từ",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-020",
@@ -523,7 +543,8 @@
       }
     ],
     "audio": "audio/teacher-4e852d2b84ee.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-021",
@@ -543,7 +564,8 @@
       }
     ],
     "audio": "audio/teacher-32f70ae209fa.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-022",
@@ -574,7 +596,8 @@
     "literalVi": "音 (âm thanh) + 乐 (nhạc — đọc là yuè!)",
     "usageNoteVi": "听音乐 (nghe nhạc).",
     "partOfSpeech": "Danh từ",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-023",
@@ -595,7 +618,8 @@
       }
     ],
     "audio": "audio/teacher-2e4c30b719d5.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-024",
@@ -625,7 +649,8 @@
     "literalVi": "故 (chuyện cũ) + 事 (sự việc)",
     "usageNoteVi": "Chữ 事 đọc thanh nhẹ (gù shi).",
     "partOfSpeech": "Danh từ",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-025",
@@ -654,7 +679,8 @@
     "literalVi": "欢 (vui mừng) + 迎 (ra đón)",
     "usageNoteVi": "欢迎来玩！(Chào mừng đến chơi!).",
     "partOfSpeech": "Động từ",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-026",
@@ -683,7 +709,8 @@
     "literalVi": "可 (đáng) + 爱 (yêu thương)",
     "usageNoteVi": "Dùng khen gấu trúc Yubao, thú cưng hay bạn bè đều siêu chuẩn!",
     "partOfSpeech": "Tính từ",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-027",
@@ -713,7 +740,8 @@
     "literalVi": "声 (tiếng vang) + 音 (âm thanh)",
     "usageNoteVi": "声音很大 (âm lượng to), 声音很甜 (giọng ngọt ngào).",
     "partOfSpeech": "Danh từ",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-028",
@@ -743,7 +771,8 @@
     "literalVi": "节 (phân đoạn) + 目 (danh mục)",
     "usageNoteVi": "这个节目很有意思 (Chương trình này rất thú vị).",
     "partOfSpeech": "Danh từ",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-029",
@@ -763,7 +792,8 @@
       }
     ],
     "audio": "audio/teacher-12c6bf26c71d.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-030",
@@ -792,7 +822,8 @@
     "literalVi": "认 (xác nhận rõ) + 真 (chân thật)",
     "usageNoteVi": "认真学习 (học tập chăm chỉ nghiêm túc).",
     "partOfSpeech": "Tính từ",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-031",
@@ -821,7 +852,8 @@
     "literalVi": "刚 (vừa mới) + 才 (mới đây)",
     "usageNoteVi": "Có thể đứng đầu câu: 刚才下雨了.",
     "partOfSpeech": "Danh từ",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-032",
@@ -842,7 +874,8 @@
       }
     ],
     "audio": "audio/teacher-0bba5e6b1609.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-033",
@@ -873,7 +906,8 @@
     "literalVi": "忘 (trái tim 心 đánh mất 亡 = quên) + 记 (ghi nhớ)",
     "usageNoteVi": "忘记带… (quên mang theo…).",
     "partOfSpeech": "Động từ",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-034",
@@ -902,7 +936,8 @@
     "literalVi": "打 (gảy) + 算 (bàn tính)",
     "usageNoteVi": "你打算去哪儿？(Bạn dự định đi đâu?).",
     "partOfSpeech": "Động từ",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-035",
@@ -922,7 +957,8 @@
       }
     ],
     "audio": "audio/teacher-9dc778d4b4f1.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-036",
@@ -953,7 +989,8 @@
     "literalVi": "文 (văn chương, nét đẹp) + 化 (lan tỏa, giáo hóa)",
     "usageNoteVi": "传统文化 (văn hóa truyền thống), 饮食文化 (văn hóa ẩm thực).",
     "partOfSpeech": "Danh từ",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-037",
@@ -983,7 +1020,8 @@
     "literalVi": "礼 (lễ nghĩa) + 物 (đồ vật)",
     "usageNoteVi": "Lượng từ là 件 (jiàn) hoặc 份 (fèn): 一份礼物.",
     "partOfSpeech": "Danh từ",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-038",
@@ -1003,7 +1041,8 @@
       }
     ],
     "audio": "audio/teacher-1bd0bb95ea4f.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-039",
@@ -1032,7 +1071,8 @@
     "literalVi": "聪 (tai thính 耳, tâm sáng 心) + 明 (mắt tinh 日月)",
     "usageNoteVi": "Chữ 明 đọc thanh nhẹ (cōng ming).",
     "partOfSpeech": "Tính từ",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-040",
@@ -1062,7 +1102,8 @@
     "literalVi": "节 (tiết/lễ) + 日 (ngày)",
     "usageNoteVi": "传统节日 (lễ hội truyền thống).",
     "partOfSpeech": "Danh từ",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-041",
@@ -1092,7 +1133,8 @@
     "literalVi": "地 (mặt đất) + 图 (hình vẽ)",
     "usageNoteVi": "手机地图 (bản đồ trên điện thoại).",
     "partOfSpeech": "Danh từ",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-042",
@@ -1116,14 +1158,16 @@
         "pinyin": "míng tiān de yuē huì qiān wàn bié chí dào o!",
         "vi": "Buổi hẹn ngày mai nhất định đừng đến muộn nha!",
         "audio": "audio/teacher-117e4e2e8a59.mp3",
-        "audioSlow": "audio/slow-c1766d8bd60e.mp3"
+        "audioSlow": "audio/slow-c1766d8bd60e.mp3",
+        "ageBand": "12+"
       }
     ],
     "audio": "audio/teacher-b40d3ea878b0.mp3",
     "literalVi": "迟 (chậm trễ, bộ xước 辶) + 到 (đến)",
     "usageNoteVi": "别迟到！(Đừng đến muộn!).",
     "partOfSpeech": "Động từ",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-043",
@@ -1154,7 +1198,8 @@
     "literalVi": "行 (đi đường) + 李 (đồ mang theo)",
     "usageNoteVi": "Chữ 李 đọc thanh nhẹ (xíng li).",
     "partOfSpeech": "Danh từ",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-044",
@@ -1183,7 +1228,8 @@
     "literalVi": "体育 (thể dục thể thao) + 馆 (tòa nhà lớn)",
     "usageNoteVi": "Tương tự: 图书馆 (thư viện), 博物馆 (bảo tàng).",
     "partOfSpeech": "Danh từ",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-045",
@@ -1203,7 +1249,8 @@
       }
     ],
     "audio": "audio/teacher-347c36281eac.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-046",
@@ -1223,7 +1270,8 @@
       }
     ],
     "audio": "audio/teacher-91e31c1792ac.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-047",
@@ -1244,7 +1292,8 @@
       }
     ],
     "audio": "audio/teacher-3adda8fbc690.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-048",
@@ -1265,7 +1314,8 @@
       }
     ],
     "audio": "audio/teacher-c0c892b55398.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-049",
@@ -1286,7 +1336,8 @@
       }
     ],
     "audio": "audio/teacher-0759989c656d.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-050",
@@ -1306,7 +1357,8 @@
       }
     ],
     "audio": "audio/teacher-305dbcbf7acb.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-051",
@@ -1326,7 +1378,8 @@
       }
     ],
     "audio": "audio/teacher-4dcdc635eeb5.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-052",
@@ -1346,7 +1399,8 @@
       }
     ],
     "audio": "audio/teacher-316397ae3c68.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-053",
@@ -1367,7 +1421,8 @@
       }
     ],
     "audio": "audio/teacher-8afc01326dfb.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-054",
@@ -1388,7 +1443,8 @@
       }
     ],
     "audio": "audio/teacher-39d3a0c97f75.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-055",
@@ -1409,7 +1465,8 @@
       }
     ],
     "audio": "audio/teacher-28978aa8c0af.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-056",
@@ -1430,7 +1487,8 @@
       }
     ],
     "audio": "audio/teacher-aae428ba7134.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-057",
@@ -1451,7 +1509,8 @@
       }
     ],
     "audio": "audio/teacher-ac3c9441737d.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-058",
@@ -1471,7 +1530,8 @@
       }
     ],
     "audio": "audio/teacher-f621d1030ea3.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-059",
@@ -1492,7 +1552,8 @@
       }
     ],
     "audio": "audio/teacher-726828f14eed.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-060",
@@ -1513,7 +1574,8 @@
       }
     ],
     "audio": "audio/teacher-5eb856bd87a8.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-061",
@@ -1533,7 +1595,8 @@
       }
     ],
     "audio": "audio/teacher-287e219812e3.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-062",
@@ -1564,7 +1627,8 @@
     "literalVi": "发 (bật ra) + 现 (hiện rõ trước mắt)",
     "usageNoteVi": "突然发现 (đột nhiên phát hiện).",
     "partOfSpeech": "Động từ",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-063",
@@ -1585,7 +1649,8 @@
       }
     ],
     "audio": "audio/teacher-3157c3e25fdd.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-064",
@@ -1605,7 +1670,8 @@
       }
     ],
     "audio": "audio/teacher-526c4f03779e.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-065",
@@ -1626,7 +1692,8 @@
       }
     ],
     "audio": "audio/teacher-f3a9cadd679c.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-066",
@@ -1647,7 +1714,8 @@
       }
     ],
     "audio": "audio/teacher-2b04dfb6ca47.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-067",
@@ -1668,7 +1736,8 @@
       }
     ],
     "audio": "audio/teacher-07344f5f7c5e.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-068",
@@ -1689,7 +1758,8 @@
       }
     ],
     "audio": "audio/teacher-cfde66c0eb4e.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-069",
@@ -1710,7 +1780,8 @@
       }
     ],
     "audio": "audio/teacher-b8a93138f803.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-070",
@@ -1730,7 +1801,8 @@
       }
     ],
     "audio": "audio/teacher-ba4665f27e82.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-071",
@@ -1746,11 +1818,13 @@
         "hanzi": "你必须停止吸烟。",
         "pinyin": "nǐ bì xū tíng zhǐ xī yān.",
         "vi": "Bạn phải ngưng hút thuốc.",
-        "audio": "audio/teacher-e88e10001bef.mp3"
+        "audio": "audio/teacher-e88e10001bef.mp3",
+        "ageBand": "adult"
       }
     ],
     "audio": "audio/teacher-f1273ef7bdc2.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-072",
@@ -1770,7 +1844,8 @@
       }
     ],
     "audio": "audio/teacher-118324c488d1.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-073",
@@ -1790,7 +1865,8 @@
       }
     ],
     "audio": "audio/teacher-f85e859cedca.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-074",
@@ -1811,7 +1887,8 @@
       }
     ],
     "audio": "audio/teacher-b6fbc4e4e7d5.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-075",
@@ -1832,7 +1909,8 @@
       }
     ],
     "audio": "audio/teacher-74935055740c.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-076",
@@ -1853,7 +1931,8 @@
       }
     ],
     "audio": "audio/teacher-a971437ebcc8.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-077",
@@ -1873,7 +1952,8 @@
       }
     ],
     "audio": "audio/teacher-23b8f0a26ee6.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-078",
@@ -1894,7 +1974,8 @@
       }
     ],
     "audio": "audio/teacher-6432653d74bf.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-079",
@@ -1915,7 +1996,8 @@
       }
     ],
     "audio": "audio/teacher-4aedb829c5fd.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-080",
@@ -1935,7 +2017,8 @@
       }
     ],
     "audio": "audio/teacher-bcdd9c43f5e9.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-081",
@@ -1956,7 +2039,8 @@
       }
     ],
     "audio": "audio/teacher-4aacdd027de5.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-082",
@@ -1977,7 +2061,8 @@
       }
     ],
     "audio": "audio/teacher-c9ee9a5727e7.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-083",
@@ -1997,7 +2082,8 @@
       }
     ],
     "audio": "audio/teacher-234fe641b885.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-084",
@@ -2017,7 +2103,8 @@
       }
     ],
     "audio": "audio/teacher-5689970bfd55.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-085",
@@ -2037,7 +2124,8 @@
       }
     ],
     "audio": "audio/teacher-3174c8e323ec.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-086",
@@ -2058,7 +2146,8 @@
       }
     ],
     "audio": "audio/teacher-2b850219ea4a.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-087",
@@ -2079,7 +2168,8 @@
       }
     ],
     "audio": "audio/teacher-da1e917ad336.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-088",
@@ -2100,7 +2190,8 @@
       }
     ],
     "audio": "audio/teacher-4ae405baf8ad.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-089",
@@ -2121,7 +2212,8 @@
       }
     ],
     "audio": "audio/teacher-a6d160f51f49.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-090",
@@ -2141,7 +2233,8 @@
       }
     ],
     "audio": "audio/teacher-0078a94a612c.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-091",
@@ -2161,7 +2254,8 @@
       }
     ],
     "audio": "audio/teacher-db2446c397e4.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-092",
@@ -2182,7 +2276,8 @@
       }
     ],
     "audio": "audio/teacher-5a37a661bfac.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-093",
@@ -2203,7 +2298,8 @@
       }
     ],
     "audio": "audio/teacher-7f8d64a43a27.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-094",
@@ -2224,7 +2320,8 @@
       }
     ],
     "audio": "audio/teacher-fc21e5ac7678.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-095",
@@ -2245,7 +2342,8 @@
       }
     ],
     "audio": "audio/teacher-b853b4729360.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-096",
@@ -2265,7 +2363,8 @@
       }
     ],
     "audio": "audio/teacher-fb9988d54803.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-097",
@@ -2286,7 +2385,8 @@
       }
     ],
     "audio": "audio/teacher-ba776774da9b.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-098",
@@ -2306,7 +2406,8 @@
       }
     ],
     "audio": "audio/teacher-79936ce30e2c.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-099",
@@ -2327,7 +2428,8 @@
       }
     ],
     "audio": "audio/teacher-6f93334cfa5c.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-100",
@@ -2347,7 +2449,8 @@
       }
     ],
     "audio": "audio/teacher-cf667f5c2570.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-101",
@@ -2367,7 +2470,8 @@
       }
     ],
     "audio": "audio/teacher-7186c0c53dcc.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-102",
@@ -2388,7 +2492,8 @@
       }
     ],
     "audio": "audio/teacher-a8436576e527.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-103",
@@ -2409,7 +2514,8 @@
       }
     ],
     "audio": "audio/teacher-2d61713489d6.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-104",
@@ -2429,7 +2535,8 @@
       }
     ],
     "audio": "audio/teacher-9a54e3870fe5.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-105",
@@ -2449,7 +2556,8 @@
       }
     ],
     "audio": "audio/teacher-639dd260c040.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-106",
@@ -2469,7 +2577,8 @@
       }
     ],
     "audio": "audio/teacher-2590bf4200a9.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-107",
@@ -2489,7 +2598,8 @@
       }
     ],
     "audio": "audio/teacher-e9027a157caa.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-108",
@@ -2509,7 +2619,8 @@
       }
     ],
     "audio": "audio/teacher-5fcf353b2fc4.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-109",
@@ -2530,7 +2641,8 @@
       }
     ],
     "audio": "audio/teacher-51f210cf2982.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-110",
@@ -2551,7 +2663,8 @@
       }
     ],
     "audio": "audio/teacher-0ca368e54587.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-111",
@@ -2571,7 +2684,8 @@
       }
     ],
     "audio": "audio/teacher-9b1b56a563a2.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-112",
@@ -2592,7 +2706,8 @@
       }
     ],
     "audio": "audio/teacher-a667dd26b2ac.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-113",
@@ -2612,7 +2727,8 @@
       }
     ],
     "audio": "audio/teacher-ef6f4e794585.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-114",
@@ -2632,7 +2748,8 @@
       }
     ],
     "audio": "audio/teacher-e342826f9c4b.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-115",
@@ -2652,7 +2769,8 @@
       }
     ],
     "audio": "audio/teacher-1fe64b80081e.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-116",
@@ -2672,7 +2790,8 @@
       }
     ],
     "audio": "audio/teacher-d35dcd98abac.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-117",
@@ -2692,7 +2811,8 @@
       }
     ],
     "audio": "audio/teacher-58df2abf4387.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-118",
@@ -2713,7 +2833,8 @@
       }
     ],
     "audio": "audio/teacher-b124472af94d.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-119",
@@ -2733,7 +2854,8 @@
       }
     ],
     "audio": "audio/teacher-a0aff48f0ec7.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-120",
@@ -2754,7 +2876,8 @@
       }
     ],
     "audio": "audio/teacher-f367f1da9628.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-121",
@@ -2774,7 +2897,8 @@
       }
     ],
     "audio": "audio/teacher-988f33d0413f.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-122",
@@ -2795,7 +2919,8 @@
       }
     ],
     "audio": "audio/teacher-d39f5746e547.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-123",
@@ -2816,7 +2941,8 @@
       }
     ],
     "audio": "audio/teacher-6d7bccf74404.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-124",
@@ -2837,7 +2963,8 @@
       }
     ],
     "audio": "audio/teacher-0b0b1ecf5fe9.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-125",
@@ -2857,7 +2984,8 @@
       }
     ],
     "audio": "audio/teacher-be7d1ef53aa5.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-126",
@@ -2878,7 +3006,8 @@
       }
     ],
     "audio": "audio/teacher-9134366e3a7d.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-127",
@@ -2899,7 +3028,8 @@
       }
     ],
     "audio": "audio/teacher-509fb73255af.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-128",
@@ -2920,7 +3050,8 @@
       }
     ],
     "audio": "audio/teacher-17f19cb84ac9.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-129",
@@ -2940,7 +3071,8 @@
       }
     ],
     "audio": "audio/teacher-ef0bb38c900d.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-130",
@@ -2961,7 +3093,8 @@
       }
     ],
     "audio": "audio/teacher-90fbbf1abf18.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-131",
@@ -2982,7 +3115,8 @@
       }
     ],
     "audio": "audio/teacher-d80e7712c9fc.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-132",
@@ -3003,7 +3137,8 @@
       }
     ],
     "audio": "audio/teacher-87f6a4c6cc52.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-133",
@@ -3023,7 +3158,8 @@
       }
     ],
     "audio": "audio/teacher-b8fd03a69804.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-134",
@@ -3043,7 +3179,8 @@
       }
     ],
     "audio": "audio/teacher-ba3bcd048a7b.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-135",
@@ -3063,7 +3200,8 @@
       }
     ],
     "audio": "audio/teacher-8f4b7467b461.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-136",
@@ -3083,7 +3221,8 @@
       }
     ],
     "audio": "audio/teacher-71e5a59b191d.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-137",
@@ -3103,7 +3242,8 @@
       }
     ],
     "audio": "audio/teacher-5a5b0369f304.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-138",
@@ -3124,7 +3264,8 @@
       }
     ],
     "audio": "audio/teacher-208e687ffead.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-139",
@@ -3144,7 +3285,8 @@
       }
     ],
     "audio": "audio/teacher-1f7b51bb1d70.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-140",
@@ -3165,7 +3307,8 @@
       }
     ],
     "audio": "audio/teacher-48bac57eb164.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-141",
@@ -3185,7 +3328,8 @@
       }
     ],
     "audio": "audio/teacher-c1d040460310.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-142",
@@ -3205,7 +3349,8 @@
       }
     ],
     "audio": "audio/teacher-4b52dfef4ef8.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-143",
@@ -3225,7 +3370,8 @@
       }
     ],
     "audio": "audio/teacher-a01b8da1d051.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-144",
@@ -3245,7 +3391,8 @@
       }
     ],
     "audio": "audio/teacher-59725c635998.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-145",
@@ -3266,7 +3413,8 @@
       }
     ],
     "audio": "audio/teacher-8c64d20c894a.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-146",
@@ -3287,7 +3435,8 @@
       }
     ],
     "audio": "audio/teacher-00504aa8a19a.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-147",
@@ -3308,7 +3457,8 @@
       }
     ],
     "audio": "audio/teacher-90b518e1bacc.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-148",
@@ -3328,7 +3478,8 @@
       }
     ],
     "audio": "audio/teacher-ff347476b50e.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-149",
@@ -3348,7 +3499,8 @@
       }
     ],
     "audio": "audio/teacher-3b5ce4277e49.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-150",
@@ -3369,7 +3521,8 @@
       }
     ],
     "audio": "audio/teacher-bf5e95a8732c.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-151",
@@ -3389,7 +3542,8 @@
       }
     ],
     "audio": "audio/teacher-f48d63d8887f.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "adult"
   },
   {
     "id": "w3-152",
@@ -3410,7 +3564,8 @@
       }
     ],
     "audio": "audio/teacher-9cf1f1ec097c.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-153",
@@ -3430,7 +3585,8 @@
       }
     ],
     "audio": "audio/teacher-afad6b0c9920.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-154",
@@ -3451,7 +3607,8 @@
       }
     ],
     "audio": "audio/teacher-9d301411da0a.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-155",
@@ -3471,7 +3628,8 @@
       }
     ],
     "audio": "audio/teacher-cd4ccea64e17.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-156",
@@ -3492,7 +3650,8 @@
       }
     ],
     "audio": "audio/teacher-368b148f57f2.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-157",
@@ -3513,7 +3672,8 @@
       }
     ],
     "audio": "audio/teacher-eefc0e3d185d.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-158",
@@ -3533,7 +3693,8 @@
       }
     ],
     "audio": "audio/teacher-985784f4aacf.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-159",
@@ -3554,7 +3715,8 @@
       }
     ],
     "audio": "audio/teacher-3f9c1c6359ac.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-160",
@@ -3574,7 +3736,8 @@
       }
     ],
     "audio": "audio/teacher-0bae79be1637.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-161",
@@ -3595,7 +3758,8 @@
       }
     ],
     "audio": "audio/teacher-2083f9ae600a.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-162",
@@ -3615,7 +3779,8 @@
       }
     ],
     "audio": "audio/teacher-866ef401b8f9.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-163",
@@ -3635,7 +3800,8 @@
       }
     ],
     "audio": "audio/teacher-b6666163a81b.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-164",
@@ -3655,7 +3821,8 @@
       }
     ],
     "audio": "audio/teacher-1814d90782b6.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-165",
@@ -3676,7 +3843,8 @@
       }
     ],
     "audio": "audio/teacher-18b886a4758d.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-166",
@@ -3697,7 +3865,8 @@
       }
     ],
     "audio": "audio/teacher-815bb9da6e25.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-167",
@@ -3717,7 +3886,8 @@
       }
     ],
     "audio": "audio/teacher-c5f5d0b5f4bf.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-168",
@@ -3738,7 +3908,8 @@
       }
     ],
     "audio": "audio/teacher-f38a98bd3798.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-169",
@@ -3758,7 +3929,8 @@
       }
     ],
     "audio": "audio/teacher-b53800a4d4e8.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-170",
@@ -3779,7 +3951,8 @@
       }
     ],
     "audio": "audio/teacher-9e66a494190f.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-171",
@@ -3799,7 +3972,8 @@
       }
     ],
     "audio": "audio/teacher-4da159415f57.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-172",
@@ -3819,7 +3993,8 @@
       }
     ],
     "audio": "audio/teacher-b13d2cab290f.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-173",
@@ -3840,7 +4015,8 @@
       }
     ],
     "audio": "audio/teacher-9aebe39e06b5.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "12+"
   },
   {
     "id": "w3-174",
@@ -3861,7 +4037,8 @@
       }
     ],
     "audio": "audio/teacher-ebe2d567b4ac.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-175",
@@ -3882,7 +4059,8 @@
       }
     ],
     "audio": "audio/teacher-4c15cc09ee0a.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-176",
@@ -3903,7 +4081,8 @@
       }
     ],
     "audio": "audio/teacher-74530310af4b.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-177",
@@ -3924,7 +4103,8 @@
       }
     ],
     "audio": "audio/teacher-2aed8c2eaab9.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-178",
@@ -3944,7 +4124,8 @@
       }
     ],
     "audio": "audio/teacher-1f9ad68bf2a1.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-179",
@@ -3964,7 +4145,8 @@
       }
     ],
     "audio": "audio/teacher-f37fd50dc90d.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-180",
@@ -3984,7 +4166,8 @@
       }
     ],
     "audio": "audio/teacher-5eaad9fb9f5f.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-181",
@@ -4004,7 +4187,8 @@
       }
     ],
     "audio": "audio/teacher-a02b062507c5.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-182",
@@ -4024,7 +4208,8 @@
       }
     ],
     "audio": "audio/teacher-e3ef281c725f.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-183",
@@ -4044,7 +4229,8 @@
       }
     ],
     "audio": "audio/teacher-bcdab72dfc54.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-184",
@@ -4065,7 +4251,8 @@
       }
     ],
     "audio": "audio/teacher-c770a1044f83.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-185",
@@ -4086,7 +4273,8 @@
       }
     ],
     "audio": "audio/teacher-5a24ff5c7cfc.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-186",
@@ -4106,7 +4294,8 @@
       }
     ],
     "audio": "audio/teacher-757dcc23d394.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-187",
@@ -4127,7 +4316,8 @@
       }
     ],
     "audio": "audio/teacher-eaffa2aaef09.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-188",
@@ -4148,7 +4338,8 @@
       }
     ],
     "audio": "audio/teacher-3d1c7d843b00.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-189",
@@ -4168,7 +4359,8 @@
       }
     ],
     "audio": "audio/teacher-f5ab5737177b.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-190",
@@ -4188,7 +4380,8 @@
       }
     ],
     "audio": "audio/teacher-af55811269e8.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-191",
@@ -4209,7 +4402,8 @@
       }
     ],
     "audio": "audio/teacher-74e228341c04.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-192",
@@ -4230,7 +4424,8 @@
       }
     ],
     "audio": "audio/teacher-83eb25cdd4dd.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-193",
@@ -4250,7 +4445,8 @@
       }
     ],
     "audio": "audio/teacher-a92b98e339fa.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-194",
@@ -4271,7 +4467,8 @@
       }
     ],
     "audio": "audio/teacher-111699c9a842.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-195",
@@ -4292,7 +4489,8 @@
       }
     ],
     "audio": "audio/teacher-ae2a2f361971.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-196",
@@ -4312,7 +4510,8 @@
       }
     ],
     "audio": "audio/teacher-f124e1269d62.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-197",
@@ -4333,7 +4532,8 @@
       }
     ],
     "audio": "audio/teacher-608c3c908ca7.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-198",
@@ -4353,7 +4553,8 @@
       }
     ],
     "audio": "audio/teacher-55ca7e6f6845.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-199",
@@ -4373,7 +4574,8 @@
       }
     ],
     "audio": "audio/teacher-d9e47b8b3c6c.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-200",
@@ -4394,7 +4596,8 @@
       }
     ],
     "audio": "audio/teacher-6bcd4f3eeb22.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-201",
@@ -4414,7 +4617,8 @@
       }
     ],
     "audio": "audio/teacher-86968672e867.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-202",
@@ -4434,7 +4638,8 @@
       }
     ],
     "audio": "audio/teacher-ae3c176655cd.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-203",
@@ -4455,7 +4660,8 @@
       }
     ],
     "audio": "audio/teacher-8f9b0e15625b.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-204",
@@ -4476,7 +4682,8 @@
       }
     ],
     "audio": "audio/teacher-ba44305dcc4a.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-205",
@@ -4497,7 +4704,8 @@
       }
     ],
     "audio": "audio/teacher-469a15bdcdcd.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-206",
@@ -4518,7 +4726,8 @@
       }
     ],
     "audio": "audio/teacher-ab3c2cb58257.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-207",
@@ -4539,7 +4748,8 @@
       }
     ],
     "audio": "audio/teacher-fb5e7bfc7228.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-208",
@@ -4559,7 +4769,8 @@
       }
     ],
     "audio": "audio/teacher-e7d6ce2b8827.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-209",
@@ -4579,7 +4790,8 @@
       }
     ],
     "audio": "audio/teacher-bc9719842244.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-210",
@@ -4600,7 +4812,8 @@
       }
     ],
     "audio": "audio/teacher-4695c955890c.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-211",
@@ -4620,7 +4833,8 @@
       }
     ],
     "audio": "audio/teacher-070d1eafc3ea.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-212",
@@ -4640,7 +4854,8 @@
       }
     ],
     "audio": "audio/teacher-fd4067923ea8.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-213",
@@ -4661,7 +4876,8 @@
       }
     ],
     "audio": "audio/teacher-91a91ecdb80f.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-214",
@@ -4681,7 +4897,8 @@
       }
     ],
     "audio": "audio/teacher-e56adfb8dfff.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-215",
@@ -4701,7 +4918,8 @@
       }
     ],
     "audio": "audio/teacher-73c30812471d.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-216",
@@ -4721,7 +4939,8 @@
       }
     ],
     "audio": "audio/teacher-4eb060e7d743.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-217",
@@ -4742,7 +4961,8 @@
       }
     ],
     "audio": "audio/teacher-7ee0c9d241dd.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-218",
@@ -4762,7 +4982,8 @@
       }
     ],
     "audio": "audio/teacher-d429176bfc0e.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-219",
@@ -4783,7 +5004,8 @@
       }
     ],
     "audio": "audio/teacher-94cc158c3211.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-220",
@@ -4803,7 +5025,8 @@
       }
     ],
     "audio": "audio/teacher-3788042bdf11.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-221",
@@ -4824,7 +5047,8 @@
       }
     ],
     "audio": "audio/teacher-916b3d9aad02.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-222",
@@ -4845,7 +5069,8 @@
       }
     ],
     "audio": "audio/teacher-7c7ef64c6f9e.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-223",
@@ -4865,7 +5090,8 @@
       }
     ],
     "audio": "audio/teacher-51fe3edbf90d.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-224",
@@ -4886,7 +5112,8 @@
       }
     ],
     "audio": "audio/teacher-04647e6fcb71.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-225",
@@ -4907,7 +5134,8 @@
       }
     ],
     "audio": "audio/teacher-b2d0fb8218a6.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-226",
@@ -4927,7 +5155,8 @@
       }
     ],
     "audio": "audio/teacher-e9d7299010c7.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-227",
@@ -4948,7 +5177,8 @@
       }
     ],
     "audio": "audio/teacher-a584c3855a51.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-228",
@@ -4968,7 +5198,8 @@
       }
     ],
     "audio": "audio/teacher-fac76bc64b75.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-229",
@@ -4989,7 +5220,8 @@
       }
     ],
     "audio": "audio/teacher-e2e8c5864f7d.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-230",
@@ -5009,7 +5241,8 @@
       }
     ],
     "audio": "audio/teacher-dc09219cde44.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-231",
@@ -5029,7 +5262,8 @@
       }
     ],
     "audio": "audio/teacher-459f1f84830b.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-232",
@@ -5050,7 +5284,8 @@
       }
     ],
     "audio": "audio/teacher-1e88b2fcad2a.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-233",
@@ -5070,7 +5305,8 @@
       }
     ],
     "audio": "audio/teacher-3cedbecef81a.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-234",
@@ -5090,7 +5326,8 @@
       }
     ],
     "audio": "audio/teacher-81c1eb0de9f7.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-235",
@@ -5110,7 +5347,8 @@
       }
     ],
     "audio": "audio/teacher-72a800a6a40f.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-236",
@@ -5130,7 +5368,8 @@
       }
     ],
     "audio": "audio/teacher-2eea0c1e43d2.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-237",
@@ -5151,7 +5390,8 @@
       }
     ],
     "audio": "audio/teacher-ce243810da29.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-238",
@@ -5172,7 +5412,8 @@
       }
     ],
     "audio": "audio/teacher-478637ce9bba.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-239",
@@ -5192,7 +5433,8 @@
       }
     ],
     "audio": "audio/teacher-85b500b9222b.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-240",
@@ -5213,7 +5455,8 @@
       }
     ],
     "audio": "audio/teacher-08df70345c08.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-241",
@@ -5233,7 +5476,8 @@
       }
     ],
     "audio": "audio/teacher-a4cc7cd79903.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-242",
@@ -5254,7 +5498,8 @@
       }
     ],
     "audio": "audio/teacher-d4ab92933cf9.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-243",
@@ -5274,7 +5519,8 @@
       }
     ],
     "audio": "audio/teacher-ec0b4df4ac31.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-244",
@@ -5294,7 +5540,8 @@
       }
     ],
     "audio": "audio/teacher-684ffa2b3ba6.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-245",
@@ -5315,7 +5562,8 @@
       }
     ],
     "audio": "audio/teacher-0999fe899318.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-246",
@@ -5336,7 +5584,8 @@
       }
     ],
     "audio": "audio/teacher-f97fe4bfbbbd.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-247",
@@ -5356,7 +5605,8 @@
       }
     ],
     "audio": "audio/teacher-f32a9f87b3ee.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-248",
@@ -5376,7 +5626,8 @@
       }
     ],
     "audio": "audio/teacher-140c69b078ea.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-249",
@@ -5397,7 +5648,8 @@
       }
     ],
     "audio": "audio/teacher-af52adcc7b09.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-250",
@@ -5418,7 +5670,8 @@
       }
     ],
     "audio": "audio/teacher-02fa030395cd.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-251",
@@ -5438,7 +5691,8 @@
       }
     ],
     "audio": "audio/teacher-5fd7b11ae281.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-252",
@@ -5467,7 +5721,8 @@
     "literalVi": "出 (ra khỏi) + 发 (khởi hành)",
     "usageNoteVi": "准备出发！(Chuẩn bị xuất phát!).",
     "partOfSpeech": "Động từ",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-253",
@@ -5487,7 +5742,8 @@
       }
     ],
     "audio": "audio/teacher-ed6e908e11cd.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-254",
@@ -5507,7 +5763,8 @@
       }
     ],
     "audio": "audio/teacher-0a3eeb4d2f81.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-255",
@@ -5528,7 +5785,8 @@
       }
     ],
     "audio": "audio/teacher-632d18cc71ee.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-256",
@@ -5548,7 +5806,8 @@
       }
     ],
     "audio": "audio/teacher-28d34edaeab0.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-257",
@@ -5569,7 +5828,8 @@
       }
     ],
     "audio": "audio/teacher-d947ff99f697.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-258",
@@ -5590,7 +5850,8 @@
       }
     ],
     "audio": "audio/teacher-3c0d1dc625f3.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-259",
@@ -5610,7 +5871,8 @@
       }
     ],
     "audio": "audio/teacher-5af759e1b4bb.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-260",
@@ -5630,7 +5892,8 @@
       }
     ],
     "audio": "audio/teacher-4a6fa6914165.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-261",
@@ -5651,7 +5914,8 @@
       }
     ],
     "audio": "audio/teacher-df5018637859.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-262",
@@ -5671,7 +5935,8 @@
       }
     ],
     "audio": "audio/teacher-5cabd9e5b639.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-263",
@@ -5692,7 +5957,8 @@
       }
     ],
     "audio": "audio/teacher-3f479908ce51.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-264",
@@ -5712,7 +5978,8 @@
       }
     ],
     "audio": "audio/teacher-89b6491255dd.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-265",
@@ -5732,7 +5999,8 @@
       }
     ],
     "audio": "audio/teacher-7b8d794a529d.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-266",
@@ -5753,7 +6021,8 @@
       }
     ],
     "audio": "audio/teacher-ed2d4ec38df2.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-267",
@@ -5773,7 +6042,8 @@
       }
     ],
     "audio": "audio/teacher-adcb02fe6fac.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-268",
@@ -5794,7 +6064,8 @@
       }
     ],
     "audio": "audio/teacher-b19890399e90.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-269",
@@ -5815,7 +6086,8 @@
       }
     ],
     "audio": "audio/teacher-f06f38991105.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-270",
@@ -5836,7 +6108,8 @@
       }
     ],
     "audio": "audio/teacher-9c30e3e76d5e.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-271",
@@ -5856,7 +6129,8 @@
       }
     ],
     "audio": "audio/teacher-010358a64a11.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-272",
@@ -5876,7 +6150,8 @@
       }
     ],
     "audio": "audio/teacher-d6b9bc2458b7.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-273",
@@ -5897,7 +6172,8 @@
       }
     ],
     "audio": "audio/teacher-d07620d89e27.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-274",
@@ -5918,7 +6194,8 @@
       }
     ],
     "audio": "audio/teacher-13b319ea45cd.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-275",
@@ -5939,7 +6216,8 @@
       }
     ],
     "audio": "audio/teacher-c63029133756.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-276",
@@ -5960,7 +6238,8 @@
       }
     ],
     "audio": "audio/teacher-9ddf90e2370f.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-277",
@@ -5980,7 +6259,8 @@
       }
     ],
     "audio": "audio/teacher-50a85262e3e3.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-278",
@@ -6001,7 +6281,8 @@
       }
     ],
     "audio": "audio/teacher-c9b54e2c0b8e.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-279",
@@ -6021,7 +6302,8 @@
       }
     ],
     "audio": "audio/teacher-79a4157e9376.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-280",
@@ -6042,7 +6324,8 @@
       }
     ],
     "audio": "audio/teacher-43e9981c9cd5.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-281",
@@ -6072,7 +6355,8 @@
     "literalVi": "热 (ấm áp/nóng) + 情 (tình cảm)",
     "usageNoteVi": "非常热情 (vô cùng nhiệt tình).",
     "partOfSpeech": "Tính từ",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-282",
@@ -6093,7 +6377,8 @@
       }
     ],
     "audio": "audio/teacher-7bf4593697a7.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-283",
@@ -6114,7 +6399,8 @@
       }
     ],
     "audio": "audio/teacher-761500f5fe79.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-284",
@@ -6135,7 +6421,8 @@
       }
     ],
     "audio": "audio/teacher-a2357f3c242a.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-285",
@@ -6165,7 +6452,8 @@
     "literalVi": "聊 (lắng nghe bằng tai 耳 rồi trò chuyện) + 天 (chuyện trên trời dưới bể)",
     "usageNoteVi": "跟朋友聊天 (trò chuyện với bạn bè). Động từ ly hợp: 聊一会儿天.",
     "partOfSpeech": "Động từ",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-286",
@@ -6194,7 +6482,8 @@
     "literalVi": "Giành chiến thắng và phần thưởng (贝)",
     "usageNoteVi": "Trái nghĩa là 输 (shū = thua).",
     "partOfSpeech": "Động từ",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-287",
@@ -6224,7 +6513,8 @@
     "literalVi": "演 (biểu diễn) + 员 (thành viên/người làm nghề)",
     "usageNoteVi": "男演员 (nam diễn viên), 女演员 (nữ diễn viên).",
     "partOfSpeech": "Danh từ",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-288",
@@ -6254,7 +6544,8 @@
     "literalVi": "加 (thêm sức 力) + 油 (nhiên liệu)",
     "usageNoteVi": "Cổ vũ ai: 小明加油！(Tiểu Minh cố lên!).",
     "partOfSpeech": "Động từ",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-289",
@@ -6283,7 +6574,8 @@
     "literalVi": "联 (nối liền) + 系 (kết nối)",
     "usageNoteVi": "有事随时联系我 (Có việc cứ liên lạc với mình bất cứ lúc nào).",
     "partOfSpeech": "Động từ",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-290",
@@ -6313,7 +6605,8 @@
     "literalVi": "热 (ấm nóng) + 闹 (tấp nập trong chợ 市)",
     "usageNoteVi": "Chữ 闹 đọc thanh nhẹ (rè nao).",
     "partOfSpeech": "Tính từ",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-291",
@@ -6343,7 +6636,8 @@
     "literalVi": "紧 (siết chặt) + 张 (kéo căng dây cung 弓)",
     "usageNoteVi": "有点儿紧张 (hơi hồi hộp một chút).",
     "partOfSpeech": "Tính từ",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-c001",
@@ -6372,7 +6666,8 @@
       }
     ],
     "audio": "audio/teacher-160279c9aabe.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-c002",
@@ -6403,7 +6698,8 @@
       }
     ],
     "audio": "audio/teacher-ab2621ddfecb.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-c003",
@@ -6433,7 +6729,8 @@
       }
     ],
     "audio": "audio/teacher-edf0b6a9a926.mp3",
-    "topicId": 17
+    "topicId": 17,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-c004",
@@ -6462,7 +6759,8 @@
       }
     ],
     "audio": "audio/teacher-e3897d3585ae.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-c005",
@@ -6481,7 +6779,8 @@
         "hanzi": "玉宝每次约会都很准时。",
         "pinyin": "Yù bǎo měi cì yuē huì dōu hěn zhǔn shí.",
         "vi": "Yubao lần hẹn nào cũng rất đúng giờ.",
-        "audio": "audio/teacher-0029ff0bbd23.mp3"
+        "audio": "audio/teacher-0029ff0bbd23.mp3",
+        "ageBand": "12+"
       },
       {
         "hanzi": "我们九点准时出发！",
@@ -6491,7 +6790,8 @@
       }
     ],
     "audio": "audio/teacher-7d99d5994c77.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-c006",
@@ -6521,7 +6821,8 @@
       }
     ],
     "audio": "audio/teacher-e2df5b637861.mp3",
-    "topicId": 18
+    "topicId": 18,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-c007",
@@ -6551,7 +6852,8 @@
       }
     ],
     "audio": "audio/teacher-451b1f9b171a.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-c008",
@@ -6580,7 +6882,8 @@
       }
     ],
     "audio": "audio/teacher-0e8ffc1bd721.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-c009",
@@ -6610,7 +6913,8 @@
       }
     ],
     "audio": "audio/teacher-db2ac6659114.mp3",
-    "topicId": 19
+    "topicId": 19,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-c010",
@@ -6640,7 +6944,8 @@
       }
     ],
     "audio": "audio/teacher-a5f4bc1f0847.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-c011",
@@ -6670,7 +6975,8 @@
       }
     ],
     "audio": "audio/teacher-f9ab5c7b2a48.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-c012",
@@ -6701,7 +7007,8 @@
       }
     ],
     "audio": "audio/teacher-4d4e3de9a502.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-c013",
@@ -6730,7 +7037,8 @@
       }
     ],
     "audio": "audio/teacher-8eaed822e66b.mp3",
-    "topicId": 20
+    "topicId": 20,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-c014",
@@ -6759,7 +7067,8 @@
       }
     ],
     "audio": "audio/teacher-22ef12c80eb3.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-c015",
@@ -6789,7 +7098,8 @@
       }
     ],
     "audio": "audio/teacher-73b423de8bdc.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-c016",
@@ -6819,7 +7129,8 @@
       }
     ],
     "audio": "audio/teacher-0dd2fd056ea9.mp3",
-    "topicId": 21
+    "topicId": 21,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-c017",
@@ -6849,7 +7160,8 @@
       }
     ],
     "audio": "audio/teacher-8c03838a8c9c.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-c018",
@@ -6878,7 +7190,8 @@
       }
     ],
     "audio": "audio/teacher-11802902d2b7.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-c019",
@@ -6909,7 +7222,8 @@
       }
     ],
     "audio": "audio/teacher-e1dae9998c14.mp3",
-    "topicId": 22
+    "topicId": 22,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-c020",
@@ -6940,7 +7254,8 @@
       }
     ],
     "audio": "audio/teacher-c9b79ac7813f.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-c021",
@@ -6970,7 +7285,8 @@
       }
     ],
     "audio": "audio/teacher-c9dbcb3e0956.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-c022",
@@ -7000,7 +7316,8 @@
       }
     ],
     "audio": "audio/teacher-579dce42f891.mp3",
-    "topicId": 23
+    "topicId": 23,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-c023",
@@ -7031,7 +7348,8 @@
       }
     ],
     "audio": "audio/teacher-e06c3e20e680.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   },
   {
     "id": "w3-c024",
@@ -7061,6 +7379,7 @@
       }
     ],
     "audio": "audio/teacher-31a0c0e4a099.mp3",
-    "topicId": 24
+    "topicId": 24,
+    "ageBand": "7-11"
   }
 ]

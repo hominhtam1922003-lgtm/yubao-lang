@@ -486,6 +486,98 @@ function collectAllowedFromWord(lang, w, allowedSet) {
   }
 }
 
+export const VALID_AGE_BANDS = new Set(['4-6', '7-11', '12+', 'adult']);
+const AGE_BAND_RANK = { '4-6': 0, '7-11': 1, '12+': 2, adult: 3 };
+const SENSITIVE_AGE_RULES = [
+  {
+    category: 'alcohol-smoking',
+    minAllowedBand: 'adult',
+    pattern:
+      /啤酒|红酒|白酒|喝酒|酒吧|(?<!酒)酒(?!店)|quán rượu|quán nhậu|quán bar|香烟|抽烟|吸烟|一包烟|お酒|ビール|ワイン|飲み会|居酒屋|禁煙|タバコ|喫煙|\balcohol\b|\bbeer\b|\bwine\b|\bwhiskey\b|\bvodka\b|\bcocktail\b|\bdrunk\b|\bcigarette\b|\bsmoking\b|rượu|(?<![\p{L}])bia(?![\p{L}])|thuốc lá|hút thuốc/iu,
+  },
+  {
+    category: 'dating-romance',
+    minAllowedBand: '12+',
+    pattern:
+      /女朋友|男朋友|谈恋爱|恋爱|约会|分手|彼氏|彼女|デート|\bgirlfriend\b|\bboyfriend\b|\bdating\b|bạn gái|bạn trai|hẹn hò|yêu đương/iu,
+  },
+  {
+    category: 'marriage-divorce',
+    minAllowedBand: '12+',
+    pattern: /结婚|离婚|有夫之妇|結婚|離婚|\bmarry\b|\bmarriage\b|\bdivorce\b|kết hôn|ly hôn/iu,
+  },
+  {
+    category: 'business-adult',
+    minAllowedBand: '12+',
+    pattern:
+      /信用卡|负债|合同|报价|契約|見積もり|hợp đồng lao động|điều khoản hợp đồng|bảng báo giá|thẻ tín dụng|quy định rõ trong hợp đồng/iu,
+  },
+];
+
+/**
+ * Cổng kiểm định `ageBand` & quét chủ đề nhạy cảm 3 ngôn ngữ cho ĐƯỜNG NHẬP TỰ ĐỘNG (DT2-004):
+ * - Bắt buộc mọi mục từ phải khai trường `ageBand` hợp lệ (`4-6` | `7-11` | `12+` | `adult`).
+ * - Kiểm tầng track (`zh-bct` bắt buộc `adult`, `zh-nang-cao` tối thiểu `12+`).
+ * - Quét từ gốc + nghĩa + câu ví dụ (nếu ví dụ không có `ex.ageBand` riêng): nội dung nhạy cảm
+ *   vượt quá `ageBand` đã khai -> CHẶN CỨNG!
+ */
+export function verifyWordAgeBandGate(word, opts = {}) {
+  const errors = [];
+  const band = word?.ageBand;
+  const family = opts.family ?? '';
+  if (band === undefined || band === null || String(band).trim() === '') {
+    return { ok: false, errors: [{ code: 'missing-age-band', reason: 'Thiếu trường bắt buộc ageBand' }] };
+  }
+  if (!VALID_AGE_BANDS.has(band)) {
+    return {
+      ok: false,
+      errors: [{ code: 'invalid-age-band', reason: `ageBand="${String(band)}" không hợp lệ (chỉ nhận 4-6|7-11|12+|adult)` }],
+    };
+  }
+  if (family === 'zh-bct' && AGE_BAND_RANK[band] < AGE_BAND_RANK.adult) {
+    errors.push({ code: 'track-floor-violation', reason: `Track BCT yêu cầu ageBand="adult" (nhận "${band}")` });
+  }
+  if (family === 'zh-nang-cao' && AGE_BAND_RANK[band] < AGE_BAND_RANK['12+']) {
+    errors.push({ code: 'track-floor-violation', reason: `Track Nâng cao yêu cầu ageBand>="12+" (nhận "${band}")` });
+  }
+  const headText = `${word.hanzi ?? word.text ?? ''} ${word.meaningVi ?? ''}`.trim();
+  for (const rule of SENSITIVE_AGE_RULES) {
+    if (AGE_BAND_RANK[band] < AGE_BAND_RANK[rule.minAllowedBand] && rule.pattern.test(headText)) {
+      errors.push({
+        code: 'sensitive-topic-exceeds-age-band',
+        category: rule.category,
+        minAllowedBand: rule.minAllowedBand,
+        reason: `Nội dung nhạy cảm "${rule.category}" cần tối thiểu "${rule.minAllowedBand}" (nhưng gắn "${band}")`,
+      });
+    }
+  }
+  const examples = Array.isArray(word.examples) ? word.examples : (word.example ? [word.example] : []);
+  for (const ex of examples) {
+    if (!ex) continue;
+    const exStr = `${ex.hanzi ?? ex.target ?? ''} ${ex.vi ?? ''}`.trim();
+    if (!exStr) continue;
+    let exBand = band;
+    if (ex.ageBand !== undefined && ex.ageBand !== null && String(ex.ageBand).trim() !== '') {
+      if (!VALID_AGE_BANDS.has(ex.ageBand)) {
+        errors.push({ code: 'invalid-age-band', reason: `Câu ví dụ khai ageBand="${String(ex.ageBand)}" không hợp lệ` });
+        continue;
+      }
+      exBand = ex.ageBand;
+    }
+    for (const rule of SENSITIVE_AGE_RULES) {
+      if (AGE_BAND_RANK[exBand] < AGE_BAND_RANK[rule.minAllowedBand] && rule.pattern.test(exStr)) {
+        errors.push({
+          code: 'sensitive-topic-exceeds-age-band',
+          category: rule.category,
+          minAllowedBand: rule.minAllowedBand,
+          reason: `Câu ví dụ chứa "${rule.category}" cần tối thiểu "${rule.minAllowedBand}" (nhưng gắn "${exBand}")`,
+        });
+      }
+    }
+  }
+  return { ok: errors.length === 0, errors };
+}
+
 function readJsonList(filePath, key) {
   if (!fs.existsSync(filePath)) return [];
   const raw = JSON.parse(fs.readFileSync(filePath, 'utf8'));
@@ -536,6 +628,8 @@ export async function runRepoAudit(options = {}) {
     trapErrors: [],
     contentStatusSummary: { draft: 0, pilot: 0, verified: 0, unmarked: 0 },
     contentStatusErrors: [],
+    ageBandSummary: { '4-6': 0, '7-11': 0, '12+': 0, adult: 0, missing: 0, invalid: 0 },
+    ageBandErrors: [],
     coverage: {
       totalExamplesChecked: 0,
       totalOutOfLevel: 0,
@@ -607,6 +701,26 @@ export async function runRepoAudit(options = {}) {
             id: w.id,
             contentStatus: w.contentStatus,
             reason: `contentStatus không hợp lệ (chỉ chấp nhận draft|pilot|verified)`,
+          });
+        }
+
+        // Cổng DT2-004: Bắt buộc trường ageBand & quét chủ đề nhạy cảm trên đường nhập tự động
+        if (w.ageBand === undefined || w.ageBand === null || String(w.ageBand).trim() === '') {
+          report.ageBandSummary.missing += 1;
+        } else if (VALID_AGE_BANDS.has(w.ageBand)) {
+          report.ageBandSummary[w.ageBand] += 1;
+        } else {
+          report.ageBandSummary.invalid += 1;
+        }
+        const ageCheck = verifyWordAgeBandGate(w, { lang: fam.lang, family: fam.id });
+        if (!ageCheck.ok) {
+          report.ageBandErrors.push({
+            family: fam.id,
+            stage: s,
+            id: w.id,
+            text: w.hanzi ?? w.text ?? '',
+            ageBand: w.ageBand ?? null,
+            errors: ageCheck.errors,
           });
         }
 
@@ -769,6 +883,7 @@ export async function runRepoAudit(options = {}) {
     report.jaReadingErrors.length +
     report.trapErrors.length +
     report.contentStatusErrors.length +
+    report.ageBandErrors.length +
     report.alignment.readingQuestionErrors.length +
     report.asrBatch.failed.length;
 
@@ -833,6 +948,8 @@ export async function runRepoAudit(options = {}) {
       trapErrorsCount: report.trapErrors.length,
       contentStatusSummary: report.contentStatusSummary,
       contentStatusErrorsCount: report.contentStatusErrors.length,
+      ageBandSummary: report.ageBandSummary,
+      ageBandErrorsCount: report.ageBandErrors.length,
       coverage: {
         totalExamplesChecked: report.coverage.totalExamplesChecked,
         totalOutOfLevel: report.coverage.totalOutOfLevel,

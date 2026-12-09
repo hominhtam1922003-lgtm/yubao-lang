@@ -7,6 +7,8 @@ export interface ExampleSentence {
   pinyin: string;
   vi: string;
   audio?: string;
+  /** Nhãn nhóm tuổi riêng cho câu ví dụ (nếu nhạy cảm hơn từ gốc — DT2-004). */
+  ageBand?: '4-6' | '7-11' | '12+' | 'adult';
 }
 
 export interface WordItem {
