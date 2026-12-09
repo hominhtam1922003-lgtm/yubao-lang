@@ -210,7 +210,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-047 | Ảnh chia sẻ og-image và icon-512 sản xuất xong nhưng chưa từng được nối dây | C |  | CHƯA LÀM |
 | DT2-048 | [ĐÃ RÚT LẠI — KHÔNG PHẢI LỖI] Font 'Be Vietnam Pro' khai đứng đầu chồng font UI  |  |  | ĐÃ RÚT |
 | DT2-049 | IndexedDB mở lỗi → app rơi lặng lẽ sang DB trong RAM: toàn bộ tiến độ mất khi re | B |  | CHƯA LÀM |
-| DT2-050 | contentVault gộp mọi lỗi nạp thành `null` + throttle tự kích hoạt: một điểm mù h |  |  | CHƯA LÀM |
+| DT2-050 | contentVault gộp mọi lỗi nạp thành `null` + throttle tự kích hoạt: một điểm mù h | K |  | CHƯA LÀM |
 | DT2-051 | Giao diện ghi "phát âm bản xứ" trong khi ~75% từ và ~100% câu ví dụ EN/JA là giọ | C |  | ĐANG LÀM |
 | DT2-052 | Số nét khai tay trong radicals.json lệch quy ước của chính kho dữ liệu nét (2/18 | K |  | CHỜ NGHIỆM THU |
 | DT2-053 | firestore.rules chỉ cho phép `backup_v2` nhưng code ghi `backup_v3` — sao lưu đá | K |  | CHỜ NGHIỆM THU |
@@ -232,7 +232,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-069 | Trần nhận thưởng quest ngày chỉ theo THIẾT BỊ, không theo tài khoản + khoá ngày  | A |  | CHƯA LÀM |
 | DT2-070 | Năm cơ chế nữa khoá cứng vào đồng hồ máy (streak, boost, XP tuần, XP ngày, thẻ F | A |  | CHƯA LÀM |
 | DT2-071 | Kinh tế gems lạm phát cấu trúc: nguồn ~800–900/tuần ở nhịp học thật, toàn repo c | A |  | CHƯA LÀM |
-| DT2-072 | "Chữ ký chống sửa" điểm thi thử + envelope backup là FNV-1a với salt ghi cứng tr |  |  | CHƯA LÀM |
+| DT2-072 | "Chữ ký chống sửa" điểm thi thử + envelope backup là FNV-1a với salt ghi cứng tr | K |  | CHƯA LÀM |
 | DT2-073 | Yubao Score (kèm nhãn tương đương chứng chỉ HSK 4+ · B2 · N3+) tính từ danh sách | A |  | CHƯA LÀM |
 | DT2-074 | Mẫu số Score nhỏ hơn khoá học thật ~3,4–3,6 lần: người học thật chỉ xong stage 1 | A |  | CHƯA LÀM |
 | DT2-075 | Store quest ngày không khoá theo tài khoản: tiến độ + claim rò rỉ giữa các tài k | A |  | CHƯA LÀM |
