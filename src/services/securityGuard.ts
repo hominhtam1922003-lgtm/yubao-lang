@@ -625,7 +625,8 @@ export function validateAndSanitizeBackup(
   }
 
   if (coercedFields.length > 0) {
-    const cWarn = `Phát hiện trường lạ/thiếu phải chuẩn hóa (${coercedFields.join(', ')}).`;
+    const cWarn =
+      'Một vài cài đặt trong tệp sao lưu chưa khớp nên ứng dụng đã tự điều chỉnh cho phù hợp với bản hiện tại.';
     warning = warning ? `${warning} ${cWarn}` : cWarn;
   }
 

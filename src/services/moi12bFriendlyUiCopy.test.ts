@@ -48,6 +48,7 @@ const FORBIDDEN_UI_COPY_PATTERNS: Array<{ label: string; re: RegExp }> = [
   { label: 'Prototype Pollution', re: /Prototype Pollution/i },
   { label: 'thao tác hơi nhanh', re: /thao tác hơi nhanh/i },
   { label: 'không còn hiệu lực', re: /không còn hiệu lực/i },
+  { label: 'trường lạ/thiếu', re: /trường lạ\/thiếu/i },
 ];
 
 /** Các cụm cấm cho tầng dịch vụ (ngoại trừ 3 cụm `mã kiểm tra toàn vẹn` đang được Block K assert trực tiếp trong `securityGuard.ts`). */

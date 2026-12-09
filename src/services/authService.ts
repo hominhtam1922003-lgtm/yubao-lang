@@ -1123,7 +1123,7 @@ export async function syncCloudProgress(): Promise<{ ok: boolean; error?: string
 
     if (!testCloudTransport && typeof navigator !== 'undefined' && navigator.onLine === false) {
       return recordSyncFailure(
-        'Đang mất mạng — tiến độ đã lưu cục bộ trên máy này và sẽ tự đồng bộ khi có mạng lại.',
+        'Đang mất mạng — bài học đã được giữ an toàn trên máy này và sẽ tự đồng bộ khi có mạng lại.',
         'offline',
       );
     }
