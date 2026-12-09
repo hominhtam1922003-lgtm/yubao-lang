@@ -179,6 +179,8 @@ export interface AttemptLogRecord {
   diagCode?: string;
   untaught: boolean;
   seenAnswerRetry: boolean;
+  /** Cờ true nếu người học tự sửa đúng sau gợi ý nấc 1–2 (không phải đúng lần đầu — D7). */
+  hintAssisted?: boolean;
   flaggedContent?: boolean;
   predictedP: number;
   confidenceTier: AttemptConfidenceTier;

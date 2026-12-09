@@ -495,3 +495,107 @@ export class SessionOutcomeTracker {
     };
   }
 }
+
+export interface SessionProgressDisplay {
+  pct: number;
+  label: string;
+  isRetryPhase: boolean;
+  plannedTotal: number;
+}
+
+/**
+ * Chuẩn hoá thanh tiến độ & nhãn câu hỏi cho mọi phiên học (D6b):
+ * - Cố định `plannedTotal` ban đầu của phiên; tuyệt đối KHÔNG đổi mẫu số `/6` thành `/7`, `/8` giữa chừng
+ *   khi phát sinh lượt ôn lại / làm lại (`queue.push`).
+ * - Khi bước sang phần câu ôn lại cuối phiên (`currentIndex >= plannedTotal`), hiển thị rõ `"Ôn lại k/m"`
+ *   và giữ thanh tiến độ ở mốc 96–98% cho tới khi hoàn tất.
+ */
+export function formatSessionProgressLabel(opts: {
+  currentIndex: number;
+  plannedTotal: number;
+  queueLength: number;
+  answeredCurrent?: boolean;
+  minPct?: number;
+  maxPct?: number;
+}): SessionProgressDisplay {
+  const safePlanned = Math.max(1, Math.floor(opts.plannedTotal));
+  const safeQueueLen = Math.max(safePlanned, Math.floor(opts.queueLength));
+  const idx = Math.max(0, Math.floor(opts.currentIndex));
+  const minPct = opts.minPct ?? 5;
+  const maxPct = opts.maxPct ?? 98;
+
+  if (idx >= safePlanned) {
+    const retryTotal = Math.max(1, safeQueueLen - safePlanned);
+    const retryPos = Math.min(retryTotal, idx - safePlanned + 1);
+    return {
+      pct: maxPct,
+      label: `Ôn lại ${retryPos}/${retryTotal}`,
+      isRetryPhase: true,
+      plannedTotal: safePlanned,
+    };
+  }
+
+  const pct = Math.min(
+    maxPct,
+    Math.max(minPct, Math.round(((idx + (opts.answeredCurrent ? 1 : 0)) / safePlanned) * 100)),
+  );
+  return {
+    pct,
+    label: `${idx + 1}/${safePlanned}`,
+    isRetryPhase: false,
+    plannedTotal: safePlanned,
+  };
+}
+
+export interface UnifiedSessionMetrics {
+  /** Tổng câu được chấm thật ở lượt gốc (không gồm câu bỏ qua mic/loa hay retry sau khi xem đáp án). */
+  gradedCount: number;
+  /** Số câu vượt qua trước khi lộ đáp án (`firstTryCorrect + hintAssistedCorrect`). */
+  solvedCount: number;
+  /** Số câu đúng ngay lần đầu. */
+  firstTryCorrect: number;
+  /** Tỉ lệ chính xác tổng thể (%) trên câu được chấm thật — LUÔN >= `firstTryAccuracyPct`. */
+  accuracyPct: number;
+  /** Tỉ lệ đúng lần đầu (%) trên cùng mẫu số `gradedCount`. */
+  firstTryAccuracyPct: number;
+  /** Số câu bỏ qua (không tính là sai vào mẫu số chính xác). */
+  skippedCount: number;
+}
+
+/**
+ * Nguồn số liệu thống nhất cho màn hình kết quả (D7):
+ * - Đảm bảo bất biến toán học `firstTryAccuracyPct <= accuracyPct` (không bao giờ xảy ra mâu thuẫn
+ *   vừa hiện `"Chính xác 86%"` vừa hiện `"Đúng lần đầu 12/12 (100%)"` do cộng lẫn `skippedCount`).
+ */
+export function computeUnifiedSessionMetrics(
+  outcome: SessionOutcomeSummary,
+  opts?: { skippedCount?: number; fallbackAttempts?: number; fallbackCorrect?: number },
+): UnifiedSessionMetrics {
+  const skippedCount = Math.max(0, Math.floor(opts?.skippedCount ?? 0));
+  if (outcome.gradedFirstPassCount > 0) {
+    const solvedCount = outcome.firstTryCorrect + outcome.hintAssistedCorrect;
+    const accuracyPct = Math.max(
+      outcome.firstTryAccuracyPct,
+      Math.min(100, outcome.selfSolvedAccuracyPct),
+    );
+    return {
+      gradedCount: outcome.gradedFirstPassCount,
+      solvedCount,
+      firstTryCorrect: outcome.firstTryCorrect,
+      accuracyPct,
+      firstTryAccuracyPct: outcome.firstTryAccuracyPct,
+      skippedCount,
+    };
+  }
+  const fbAttempts = Math.max(0, Math.floor(opts?.fallbackAttempts ?? 0));
+  const fbCorrect = Math.max(0, Math.min(fbAttempts, Math.floor(opts?.fallbackCorrect ?? 0)));
+  const fbPct = fbAttempts > 0 ? Math.round((fbCorrect / fbAttempts) * 100) : 0;
+  return {
+    gradedCount: fbAttempts,
+    solvedCount: fbCorrect,
+    firstTryCorrect: fbCorrect,
+    accuracyPct: fbPct,
+    firstTryAccuracyPct: fbPct,
+    skippedCount,
+  };
+}

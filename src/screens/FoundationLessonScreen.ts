@@ -25,6 +25,7 @@ import {
 import { recordDailyQuestProgress } from '../services/langProgressStore';
 import { speakChineseTts, speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { recordStudyActivity } from '../services/srsEngine';
+import { formatSessionProgressLabel } from '../services/promptFirstFeedback';
 import type { WordItem } from '../types/curriculum';
 import { normalizeSyllableAnswer } from '../services/translationGrader';
 import { escapeHtml } from '../utils/html';
@@ -156,6 +157,7 @@ export async function renderFoundationLessonScreen(
   let disposed = false;
 
   const queue: (FoundationQuestion & { isRetry?: boolean })[] = [...lesson.questions];
+  const plannedQuestionCount = Math.max(1, queue.length);
   let qIdx = 0;
   let correctCount = 0;
   let attemptCount = 0;
@@ -457,9 +459,15 @@ export async function renderFoundationLessonScreen(
 
     // PHA 2: THỰC HÀNH TƯƠNG TÁC
     const q = queue[qIdx];
-    const totalSteps = lesson.slides.length + queue.length;
-    const pct = Math.min(96, Math.round(((lesson.slides.length + qIdx + (feedback ? 1 : 0)) / Math.max(1, totalSteps)) * 100));
-    shell.setProgress(pct, `${qIdx + 1}/${queue.length}`);
+    const progressDisplay = formatSessionProgressLabel({
+      currentIndex: qIdx,
+      plannedTotal: plannedQuestionCount,
+      queueLength: queue.length,
+      answeredCurrent: Boolean(feedback),
+      minPct: 12,
+      maxPct: 96,
+    });
+    shell.setProgress(progressDisplay.pct, progressDisplay.label);
 
     let bodyHtml = '';
 

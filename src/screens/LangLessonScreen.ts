@@ -142,8 +142,10 @@ import {
 } from '../services/srsEngine';
 import {
   classifyCorrectOutcome,
+  computeUnifiedSessionMetrics,
   createPromptFirstItemState,
   evaluateWrongAttemptPrompt,
+  formatSessionProgressLabel,
   SessionOutcomeTracker,
   type PromptFirstItemState,
 } from '../services/promptFirstFeedback';
@@ -439,6 +441,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     ? questions.filter((q) => q.kind !== 'quick-speak')
     : [...questions];
   const queue: LangQuestion[] = filterBlindListeningQuestions(mutedFiltered);
+  const plannedQuestionCount = Math.max(1, queue.length);
   const draftRouteKey =
     opts.mode === 'unit'
       ? `${lang}:unit:u${unit.id}:s${stepIndex}`
@@ -793,6 +796,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       detail: chosenOpt?.diagDetail,
       untaught: isUntaughtError,
       seenAnswerRetry: isSeenAnswerRetry,
+      hintAssisted: correctCategory === 'hint-assisted-correct',
       confidenceTier: q.kind === 'quick-speak' ? 'low-asr-unverified' : 'verified',
       promptPreview: q.sentenceTarget ?? q.targetText ?? q.promptVi,
     })
@@ -1056,7 +1060,11 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     clearSessionDraft(draftRouteKey);
     document.querySelector('.feedback-bar')?.remove();
     shell.setProgress(100, '100%');
-    const acc = attemptCount > 0 ? Math.round((correctCount / attemptCount) * 100) : 0;
+    const unifiedMetrics = computeUnifiedSessionMetrics(sessionOutcome.getSummary(), {
+      fallbackAttempts: attemptCount,
+      fallbackCorrect: correctCount,
+    });
+    const acc = unifiedMetrics.accuracyPct;
     const elapsedSec = Math.max(5, Math.round((Date.now() - startedAt) / 1000));
     const minStr = `${Math.floor(elapsedSec / 60)}:${String(elapsedSec % 60).padStart(2, '0')}`;
     const finalBoostMult = getEffectiveBoostMult();
@@ -1455,8 +1463,15 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     }
 
     const q = queue[qIdx];
-    const pct = Math.min(98, Math.max(6, Math.round(((qIdx + (feedback ? 1 : 0)) / Math.max(1, queue.length)) * 100)));
-    shell.setProgress(pct, `${qIdx + 1}/${queue.length}`);
+    const progressDisplay = formatSessionProgressLabel({
+      currentIndex: qIdx,
+      plannedTotal: plannedQuestionCount,
+      queueLength: queue.length,
+      answeredCurrent: Boolean(feedback),
+      minPct: 6,
+      maxPct: 98,
+    });
+    shell.setProgress(progressDisplay.pct, progressDisplay.label);
     // Mini-Birdbrain Adaptive Hard Mode: chỉ ẩn gợi ý ở cấp >= 2 để người mới Cấp 1 luôn giữ Pinyin/Furigana/IPA
     const isHardBirdbrain = combo >= 4 && !q.isRetry && unit.stage >= 2 && userPinnedHints !== true;
     const effectiveToggleHints = q.hideHintsBeforeAnswer

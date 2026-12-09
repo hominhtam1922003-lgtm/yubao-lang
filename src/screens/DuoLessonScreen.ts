@@ -90,8 +90,10 @@ import {
 import { SessionGamingDetector } from '../services/antiGuessingGuard';
 import {
   classifyCorrectOutcome,
+  computeUnifiedSessionMetrics,
   createPromptFirstItemState,
   evaluateWrongAttemptPrompt,
+  formatSessionProgressLabel,
   SessionOutcomeTracker,
   type PromptFirstItemState,
 } from '../services/promptFirstFeedback';
@@ -476,6 +478,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     ? questions.filter((q) => q.kind !== 'quick-speak')
     : [...questions];
   const queue: (DuoQuestion & { stageLevel?: number })[] = filterBlindListeningQuestions(mutedFiltered);
+  const plannedQuestionCount = Math.max(1, queue.length);
   const draftRouteKey =
     opts.mode === 'unit'
       ? `zh:unit:t${topicId}:l${lessonIndex}`
@@ -882,6 +885,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       detail: chosenOpt?.diagDetail,
       untaught: isUntaughtError,
       seenAnswerRetry: isSeenAnswerRetry,
+      hintAssisted: correctCategory === 'hint-assisted-correct',
       confidenceTier: q.kind === 'quick-speak' ? 'low-asr-unverified' : 'verified',
       promptPreview: q.sentenceHanzi ?? q.hanzi ?? q.promptVi,
     })
@@ -1193,8 +1197,12 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     clearSessionDraft(draftRouteKey);
     document.querySelector('.feedback-bar')?.remove();
     shell.setProgress(100, '100%');
-    const totalDenominator = attemptCount + skippedCount;
-    const acc = totalDenominator > 0 ? Math.round((correctCount / totalDenominator) * 100) : 0;
+    const unifiedMetrics = computeUnifiedSessionMetrics(sessionOutcome.getSummary(), {
+      skippedCount,
+      fallbackAttempts: attemptCount,
+      fallbackCorrect: correctCount,
+    });
+    const acc = unifiedMetrics.accuracyPct;
     const elapsedSec = Math.max(5, Math.round((Date.now() - startedAt) / 1000));
     const minStr = `${Math.floor(elapsedSec / 60)}:${String(elapsedSec % 60).padStart(2, '0')}`;
     const finalBoostMult = getEffectiveBoostMult();
@@ -1685,8 +1693,15 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     }
 
     const q = queue[qIdx];
-    const pct = Math.min(98, Math.max(5, Math.round(((qIdx + (feedback ? 1 : 0)) / Math.max(1, queue.length)) * 100)));
-    shell.setProgress(pct, `${qIdx + 1}/${queue.length}`);
+    const progressDisplay = formatSessionProgressLabel({
+      currentIndex: qIdx,
+      plannedTotal: plannedQuestionCount,
+      queueLength: queue.length,
+      answeredCurrent: Boolean(feedback),
+      minPct: 5,
+      maxPct: 98,
+    });
+    shell.setProgress(progressDisplay.pct, progressDisplay.label);
     const fillEl = root.querySelector<HTMLElement>('[data-focus-fill]');
     if (fillEl) {
       fillEl.style.background = isLegendary

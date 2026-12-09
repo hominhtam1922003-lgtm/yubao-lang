@@ -106,6 +106,7 @@ export interface AppendAttemptEventInput {
   grammarPoint?: string;
   untaught?: boolean;
   seenAnswerRetry?: boolean;
+  hintAssisted?: boolean;
   flaggedContent?: boolean;
   predictedP?: number;
   confidenceTier?: AttemptConfidenceTier;
@@ -180,6 +181,7 @@ export async function appendAttemptEvent(input: AppendAttemptEventInput): Promis
     diagCode,
     untaught,
     seenAnswerRetry,
+    hintAssisted: input.hintAssisted || undefined,
     flaggedContent: flaggedContent || undefined,
     predictedP,
     confidenceTier,
@@ -345,7 +347,7 @@ export function buildSessionDiagnosticSummary(
     }
     if (!isCleanLearnerAttempt(ev)) continue;
     firstTryAttempts += 1;
-    if (ev.correct) firstTryCorrect += 1;
+    if (ev.correct && !ev.hintAssisted) firstTryCorrect += 1;
   }
 
   const firstTryAccuracyPct =
