@@ -970,6 +970,34 @@ export function checkZhGlossSafety({ root = DEFAULT_ROOT } = {}) {
     if (ganmao && /hứng thú/i.test(String(ganmao.meaningVi || '') + ' ' + String(ganmao.mnemonic || ''))) {
       errors.push({ code: 'YL025_GANMAO_MISLEADING_GLOSS', id: ganmao.id, meaningVi: ganmao.meaningVi });
     }
+    // DT2-037: 羊 w4-018 must not use bare Han-Viet "dương"
+    const yang = s4.find((w) => w.id === 'w4-018' || w.hanzi === '羊');
+    if (yang && /^dương$/i.test(String(yang.meaningVi || '').trim())) {
+      errors.push({ code: 'DT2037_YANG_BARE_HANVIET', id: yang.id, meaningVi: yang.meaningVi });
+    }
+  }
+  const s1Path = path.join(root, 'content/stage-1/words.json');
+  const nc2Path = path.join(root, 'content/tracks/nang-cao/stage-2/words.json');
+  if (fs.existsSync(s1Path) && fs.existsSync(nc2Path)) {
+    const s1 = JSON.parse(fs.readFileSync(s1Path, 'utf8'));
+    const nc2 = JSON.parse(fs.readFileSync(nc2Path, 'utf8'));
+    const wei1 = s1.find((w) => w.id === 'w-263');
+    const wei2 = nc2.find((w) => w.id === 'w-nc-t14-2');
+    if (wei1 && !/cho ăn/i.test(String(wei1.meaningVi || ''))) {
+      errors.push({ code: 'DT2037_WEI_MISSING_POLYSEMY_NOTE', id: wei1.id, meaningVi: wei1.meaningVi });
+    }
+    if (wei2 && !/alô/i.test(String(wei2.meaningVi || ''))) {
+      errors.push({ code: 'DT2037_WEI_MISSING_POLYSEMY_NOTE', id: wei2.id, meaningVi: wei2.meaningVi });
+    }
+  }
+  const en2Path = path.join(root, 'content/en/stage-2/words.json');
+  if (fs.existsSync(en2Path)) {
+    const en2Raw = JSON.parse(fs.readFileSync(en2Path, 'utf8'));
+    const en2 = Array.isArray(en2Raw) ? en2Raw : en2Raw.words || [];
+    const book = en2.find((w) => w.id === 'en-s2-u5-47');
+    if (book && !/quyển sách/i.test(String(book.meaningVi || ''))) {
+      errors.push({ code: 'DT2037_BOOK_MISSING_POLYSEMY_NOTE', id: book.id, meaningVi: book.meaningVi });
+    }
   }
   return { ok: errors.length === 0, errors };
 }

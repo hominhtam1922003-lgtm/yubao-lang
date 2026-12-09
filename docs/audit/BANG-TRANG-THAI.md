@@ -197,7 +197,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-034 | Ký hiệu hàng ヴァ không thống nhất | C |  | ĐÃ ĐÓNG |
 | DT2-035 | Readings của 2 track phụ khai knownPercent = 100 phẳng ở 100% bài (giá trị giữ c | C |  | ĐÃ ĐÓNG |
 | DT2-036 | Kho câu ví dụ EN "loãng" ở cấp toàn kho: 8 khung chiếm 62% token, chỉ luân chuyể | C |  | CHƯA LÀM |
-| DT2-037 | Gloss không nhất quán đáng lo ở 19 nhóm headword (gồm 4 ca mâu thuẫn thật) | C |  | ĐANG LÀM |
+| DT2-037 | Gloss không nhất quán đáng lo ở 19 nhóm headword (gồm 4 ca mâu thuẫn thật) | C |  | CHỜ NGHIỆM THU *(đã xử dứt cả 4 ca mâu thuẫn tầng c: 羊 w4-018 "dương"→"con cừu, con dê", 喂 w-263 & w-nc-t14-2 ghi chú đa nghĩa hai chiều, 几 radicals.json phân tách rõ nghĩa bộ thủ vs nghĩa từ, book EN words & englishIpaData phân biệt danh/động từ + cổng cứng checkZhGlossSafety)* |
 | DT2-038 | 7 câu khuôn trích nguyên dạng từ điển viết thường cho 7 ngày trong tuần | C |  | CHỜ NGHIỆM THU *(đã viết hoa đủ 7 ngày Monday..Sunday ở content/en/stage-1/words.json & đồng bộ 7 key trong public/audio/en/manifest.json giữ 100% phủ audio; cắm cổng cứng checkEnWeekdayCapitalization)* |
 | DT2-039 | Phủ audio EN/JA sụp sau stage 1: câu ví dụ 5.346 câu gần như 0%, từ vựng stage 2 *(sinh full bằng Edge theo lệnh user 09/12; huỷ D-11)* | C |  | ĐÃ ĐÓNG |
 | DT2-040 | 66 file audio mồ côi + 16 mục manifest thừa trỏ tới text không còn tồn tại *(K đã shard header MP3 ZH/EN/JA + giữ 100% file + bắt MP3 hỏng gieo thử, không nới trần 60s)* | C |  | ĐÃ ĐÓNG |

@@ -27,7 +27,7 @@ export const ENGLISH_IPA_GROUPS: IpaGroup[] = [
       { ipa: 'iː', example: 'sheep', wordIpa: '/ʃiːp/', vi: 'con cừu', tipVi: 'Kéo dài âm "i", khóe miệng cười nhẹ.' },
       { ipa: 'ɪ', example: 'ship', wordIpa: '/ʃɪp/', vi: 'con tàu', tipVi: 'Ngắn gọn giữa "i" và "ê", thả lỏng môi.' },
       { ipa: 'uː', example: 'food', wordIpa: '/fuːd/', vi: 'đồ ăn', tipVi: 'Tròn môi đẩy về trước, kéo dài "u".' },
-      { ipa: 'ʊ', example: 'book', wordIpa: '/bʊk/', vi: 'quyển sách', tipVi: 'Âm "u" ngắn, thả lỏng miệng.' },
+      { ipa: 'ʊ', example: 'book', wordIpa: '/bʊk/', vi: 'quyển sách (danh từ; động từ: đặt vé/phòng)', tipVi: 'Âm "u" ngắn, thả lỏng miệng.' },
       { ipa: 'e', example: 'bed', wordIpa: '/bed/', vi: 'cái giường', tipVi: 'Như "e" tiếng Việt nhưng gọn hơn.' },
       { ipa: 'ə', example: 'about', wordIpa: '/əˈbaʊt/', vi: 'về / khoảng', tipVi: 'Âm Schwa — âm phổ biến nhất tiếng Anh, đọc "ơ" thật nhẹ không nhấn!' },
       { ipa: 'ɜː', example: 'bird', wordIpa: '/bɜːrd/', vi: 'con chim', tipVi: 'Âm "ơ" dài và sâu, hơi cong nhẹ lưỡi.' },
