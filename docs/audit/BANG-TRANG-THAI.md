@@ -123,7 +123,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-116 | Codec/phần cứng giải mã không đồng nhất: máy cũ không phát được định dạng đã chọ |  |  | ĐÃ RÚT |
 | YL-117 | Sửa lỗi này sinh lỗi kia — không có test giữ lỗi (regression) | K |  | ĐÃ ĐÓNG |
 | YL-118 | Nội dung đẩy từng phần làm app nửa cũ nửa mới (audio mới chạy trên code cũ) | K |  | ĐÃ ĐÓNG |
-| YL-119 | GitHub Pages/CDN sập hoặc chạm giới hạn — không có nhà dự phòng | K |  | ĐANG LÀM *(đã xong RUNBOOK-FAILOVER.md, public/404.html, _headers, verify-mirror-parity.mjs, bước CI Cloudflare Pages mirror + token Cloudflare active; kẹt duy nhất CLOUDFLARE_ACCOUNT_ID để deploy gương live yubao-lang-mirror và đối chiếu)* |
+| YL-119 | GitHub Pages/CDN sập hoặc chạm giới hạn — không có nhà dự phòng | K |  | CHỜ NGHIỆM THU *(đã dựng & kiểm chứng gương tĩnh Cloudflare Pages Free tại https://yubao-lang-mirror.pages.dev — 19.570 tệp, verify-live-deploy PASS, words.json=404, học thử Bài 1 1/12→2/12 đạt 0 lỗi console + hoàn thiện docs/audit/RUNBOOK-FAILOVER.md kèm quy trình failover/failback 1 bước & bước CI đồng bộ gương)* |
 | YL-120 | Tên miền yubao.online hết hạn 30/11/2027 — mất miền là mất toàn bộ người học | K |  | ĐÃ ĐÓNG |
 | YL-121 | Chứng chỉ HTTPS hết hạn/gia hạn thất bại trên miền tuỳ chỉnh | K |  | ĐÃ ĐÓNG |
 | YL-122 | Không có đường lui khi bản mới gãy dữ liệu — rollback mù | K |  | ĐÃ ĐÓNG |

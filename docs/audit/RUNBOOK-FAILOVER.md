@@ -15,7 +15,7 @@
 | Lớp chịu lỗi phía client | `public/sw.js` + `src/services/cdnResilience.ts` | Tự rơi về cache offline khi gặp HTTP `5xx/429` hoặc mất mạng, hiện banner `[data-shell-cdn-outage]` |
 
 ### Lưu ý giới hạn gói Cloudflare Pages Free
-- **Trần số tệp mỗi lần deploy:** `20.000` tệp (hiện tại `dist/` có `19.551` tệp — còn dư ~449 tệp; nếu thêm audio mới vượt ngưỡng `20.000`, bắt buộc tách `public/audio/` sang Cloudflare R2 theo `docs/ops/CDN-FAILOVER-PROPOSAL.md`).
+- **Trần số tệp mỗi lần deploy:** `20.000` tệp (đo thực tế lần deploy đầu `19.570` tệp lên Cloudflare Pages — còn dư ~`430` tệp; nếu thêm audio mới vượt ngưỡng `20.000`, bắt buộc tách `public/audio/` sang Cloudflare R2 theo `docs/ops/CDN-FAILOVER-PROPOSAL.md`).
 - **Trần kích thước 1 tệp:** `25 MiB` (tệp lớn nhất hiện tại ~`1,59 MiB` — an toàn).
 - **Băng thông & số request tĩnh:** không giới hạn trên gói Free.
 - **Khóa 404 cho `.ybc`:** `public/404.html` tắt SPA catch-all của Cloudflare Pages, đảm bảo `/content/.../words.json` luôn trả đúng HTTP `404` giống GitHub Pages.
@@ -105,6 +105,35 @@ Khi GitHub Pages ổn định trở lại và workflow `Deploy Yubao Lang to Git
 
 ---
 
-## 6. Bằng chứng kiểm chứng thực tế (YL-119)
+## 6. Bằng chứng kiểm chứng thực tế (YL-119 — đo 09/12/2026 17:52 +07:00)
 
-*(Đang chờ hoàn tất deploy gương thực tế trên tài khoản Cloudflare của dự án — sẽ điền URL thật, bảng đối chiếu `release-meta.json` và kết quả mở bài mẫu ngay sau khi deploy xong.)*
+- **URL bản gương production:** `https://yubao-lang-mirror.pages.dev` (deployment snapshot: `https://92461f76.yubao-lang-mirror.pages.dev`)
+- **Cloudflare Pages project:** `yubao-lang-mirror` (gói Free, production branch `main`, đã upload `19.570` tệp + `_headers` thành công trong `94,36s`).
+- **Kết quả cổng `verify-live-deploy.mjs` trên bản gương:** **PASS** ngay `attempt 1/2` (`0` issues):
+  - `GET /` = `200` (`3.771` bytes)
+  - `GET /release-meta.json` = `200`, `GET /release-manifest.json` = `200` (`releaseId = yubao-lang-v12:867f4cf`, khớp `bundleDigest`)
+  - `GET /sw.js` = `200` (khớp SHA-256 `ce82df33c4a9...` với `release-meta.json`)
+  - `GET /content/en/stage-1/words.json` = **`404`** (nhờ `public/404.html` tắt SPA fallback trên Cloudflare Pages)
+  - `GET /content/en/stage-1/words.ybc` = `200` (`YBC1`), `GET /content/stage-1/lessons.ybc` = `200`, `GET /content/stage-1/words.ybc` = `200`
+  - `GET /strokes/一.json` = `200`, `GET /strokes/专.json` = `200`
+  - `GET /audio/zh/manifest.json` = `200`, `GET /audio/teacher-7b4ffc5cd2e1.mp3` = `200` (`11.756` bytes)
+
+### Đối chiếu `release-meta.json`: Bản gương ↔ Bản chính (`https://yubao.online`)
+
+| Trường | Bản chính (`yubao.online`) | Bản gương (`yubao-lang-mirror.pages.dev`) | Kết quả |
+|---|---|---|---|
+| `releaseNum` | `12` | `12` | **KHỚP** |
+| `swCacheName` | `yubao-lang-v12` | `yubao-lang-v12` | **KHỚP** |
+| `strokesCacheName` | `yubao-lang-strokes-v12` | `yubao-lang-strokes-v12` | **KHỚP** |
+| `audioCacheName` | `yubao-lang-audio-v3` | `yubao-lang-audio-v3` | **KHỚP** |
+| `contentVaultVer` | `20261209-v12` | `20261209-v12` | **KHỚP** |
+| `contentYbcCount` | `51` | `51` | **KHỚP** |
+| `strokeFilesCount` | `1588` | `1588` | **KHỚP** |
+| `audioManifestCount` | `3` | `3` | **KHỚP** |
+| `commitSha` / `audioFilesCount` | `374328e` / `17820` | `867f4cf` / `17837` *(+17 MP3 mới nhất từ local HEAD)* | Bản gương đang ở bản build mới nhất hiện tại; sau khi push & CI chạy xanh, cả 2 bản sẽ khớp tuyệt đối 100% cùng 1 `commitSha` & `bundleDigest` |
+
+### Kiểm chứng mở trình duyệt thật & học bài mẫu trên bản gương
+- Mở `https://yubao-lang-mirror.pages.dev/` → HTTP `200`, tiêu đề `Yubao Lang — Học Tiếng Trung · Anh · Nhật cho người Việt`, `0` lỗi console.
+- Chọn `Người lớn (18+)` + `Tiếng Trung` → bấm `Vào Bài 1 ngay →` → vào thẳng `#/duo/unit/1/1?autostart=1` (`Bài 1`, 12 câu), nạp đủ `.ybc` và `/audio/teacher-7b4ffc5cd2e1.mp3` (`200`).
+- Trả lời câu `1/12` (`nǐ` / `你` → chọn `bạn`) → hiện phản hồi `Chính xác! +10 XP` → bấm `Tiếp tục (Enter)` → chuyển mượt sang câu `2/12` (`wǒ` / `我`, `Ngôi thứ nhất số ít`), `0` lỗi console / `0` lỗi HTTP `>= 400`.
+- **Gợi ý hoàn thiện tự động hoá CI (tùy chọn cho User):** thêm 2 GitHub Actions Secrets (`CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`) để mỗi lần `deploy-pages.yml` chạy sẽ tự động đồng bộ cùng 1 `./dist` lên cả GitHub Pages lẫn `yubao-lang-mirror.pages.dev`.
