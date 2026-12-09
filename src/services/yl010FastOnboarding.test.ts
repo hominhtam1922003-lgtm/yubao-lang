@@ -172,4 +172,51 @@ describe('YL-010: Onboarding tối đa 2 màn, hỏi band tuổi ngay màn 1, v�
     expect(after.xp).toBeGreaterThanOrEqual(guestBefore.xp);
     expect((await ensureSettings()).ageBand).toBe('7-11');
   }, 15000);
+
+  it('EN (adult) & JA (7-11): cold start -> chọn tuổi + ngôn ngữ -> bấm Vào Bài 1 ngay -> vào thẳng câu hỏi 1 không kẹt intro (< 60s)', async () => {
+    for (const tc of [
+      { lang: 'en' as const, band: 'adult' as const, expectedHash: '#/en/lesson/1/1?autostart=1' },
+      { lang: 'ja' as const, band: '7-11' as const, expectedHash: '#/ja/lesson/1/1?autostart=1' },
+    ]) {
+      stopRouter();
+      await clearAllDbStores();
+      document.body.innerHTML = '<div id="app"></div>';
+      root = document.getElementById('app') as HTMLElement;
+
+      const t0 = Date.now();
+      window.location.hash = '#/';
+      await startRouter(root);
+      await waitForRouterIdle();
+
+      expect(root.querySelector('[data-ob-screen="1"]')).not.toBeNull();
+      expect(document.querySelector('[data-auth-modal]')).toBeNull();
+
+      // Chạm 1: chọn band tuổi; Chạm 2: chọn ngôn ngữ; Chạm 3: Vào Bài 1 ngay
+      root.querySelector<HTMLButtonElement>(`[data-ob-age-band="${tc.band}"]`)?.click();
+      await flush();
+      root.querySelector<HTMLElement>(`[data-ob-lang="${tc.lang}"]`)?.click();
+      await flush();
+      root.querySelector<HTMLButtonElement>('[data-ob-start]')?.click();
+
+      for (let i = 0; i < 40 && !window.location.hash.includes(tc.expectedHash); i++) {
+        await flush(15);
+      }
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+      await waitForRouterIdle();
+      for (let i = 0; i < 40 && !root.querySelector('[data-ls-opt], [data-mp-left], [data-ls-play], [data-ls-check]'); i++) {
+        await flush(15);
+      }
+
+      const elapsedSec = (Date.now() - t0) / 1000;
+      expect(elapsedSec).toBeLessThan(60);
+      expect(window.location.hash).toContain(tc.expectedHash);
+      // Không bị kẹt màn intro ngữ pháp ([data-lang-start]) mà vào thẳng câu hỏi 1
+      expect(root.querySelector('[data-lang-start]')).toBeNull();
+      expect(
+        root.querySelector('[data-ls-opt], [data-mp-left], [data-ls-play], [data-ls-check]'),
+      ).not.toBeNull();
+      expect((await ensureSettings()).ageBand).toBe(tc.band);
+      expect((await ensureSettings()).activeLang).toBe(tc.lang);
+    }
+  }, 20000);
 });

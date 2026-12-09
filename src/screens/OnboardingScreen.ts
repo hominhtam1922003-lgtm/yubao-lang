@@ -119,7 +119,7 @@ function resolveLevelStartPlan(
     return {
       stage: 4,
       lessonHref: `${lang === 'zh' ? '#/duo/unit/25/1' : `#/${lang}/lesson/13/1`}${suffix}`,
-      shortTitle: lang === 'zh' ? 'Cấp 4 · HSK 4' : lang === 'en' ? 'Cấp 4 · CEFR B2' : 'Cấp 4 · JLPT N3',
+      shortTitle: 'Chặng 4 · Giao tiếp chuyên sâu',
       descVi: 'vào thẳng Chặng 4 giao tiếp chuyên sâu',
     };
   }
@@ -127,7 +127,7 @@ function resolveLevelStartPlan(
     return {
       stage: 3,
       lessonHref: `${lang === 'zh' ? '#/duo/unit/17/1' : `#/${lang}/lesson/9/1`}${suffix}`,
-      shortTitle: lang === 'zh' ? 'Cấp 3 · HSK 3' : lang === 'en' ? 'Cấp 3 · CEFR B1' : 'Cấp 3 · JLPT N4–N3',
+      shortTitle: 'Chặng 3 · Đọc hiểu & trò chuyện',
       descVi: 'vào thẳng Chặng 3 đọc hiểu & trò chuyện nhiều chủ đề',
     };
   }
@@ -135,7 +135,7 @@ function resolveLevelStartPlan(
     return {
       stage: 2,
       lessonHref: `${lang === 'zh' ? '#/duo/unit/9/1' : `#/${lang}/lesson/5/1`}${suffix}`,
-      shortTitle: lang === 'zh' ? 'Cấp 2 · HSK 2' : lang === 'en' ? 'Cấp 2 · CEFR A2' : 'Cấp 2 · JLPT N4',
+      shortTitle: 'Chặng 2 · Giao tiếp hằng ngày',
       descVi: 'vào thẳng Chặng 2 giao tiếp đời sống hằng ngày',
     };
   }
@@ -518,9 +518,16 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
       });
     });
     root.querySelectorAll<HTMLElement>('[data-ob-lang]').forEach((b) => {
-      b.addEventListener('click', () => {
+      const pickLang = () => {
         selectedLang = b.dataset.obLang as ActiveLanguage;
         render();
+      };
+      b.addEventListener('click', pickLang);
+      b.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          pickLang();
+        }
       });
     });
     root.querySelectorAll<HTMLElement>('[data-ob-level]').forEach((b) => {

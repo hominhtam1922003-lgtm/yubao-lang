@@ -1134,6 +1134,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       coinsDelta = Math.max(0, getGems(after) - getGems(before));
     }
 
+    if (disposed) return;
+
     const nextHref =
       opts.mode === 'unit' && stepIndex < totalSteps
         ? `#/${lang}/lesson/${unit.id}/${stepIndex + 1}`
@@ -1302,6 +1304,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   };
 
   const render = () => {
+    if (disposed) return;
     if (sessionRestReached) {
       document.querySelector('.feedback-bar')?.remove();
       shell.setProgress(100, 'Nghỉ ngơi');
@@ -1838,6 +1841,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           expectedExample: expWord?.example ? { target: expWord.example.target, vi: expWord.example.vi } : undefined,
         });
         explainingBusy = false;
+        if (disposed) return;
         if (feedback) feedback.deepExplain = res.bulletsVi;
         render();
       });

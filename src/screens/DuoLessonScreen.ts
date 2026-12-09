@@ -2406,6 +2406,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           meaningVi: q.sentenceVi ?? q.meaningVi,
         });
         duoExplainBusy = false;
+        if (disposed) return;
         if (feedback) feedback.deepExplain = res.bulletsVi;
         render();
       });
