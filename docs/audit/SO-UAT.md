@@ -12,7 +12,7 @@
 |---|---|---|---|---|---|
 | **`UAT-BUG-001`** | `09/12/2026 20:02` | Nút gạt bật/tắt Pinyin không có hiệu lực trong bài nghe | Bài nghe ZH/EN/JA (`DuoLessonScreen`, `LangLessonScreen`, `RadioScreen`) | **Tab B** | **`ĐÃ LÊN LIVE 2638d6e (+ 58a744a1) — CHỜ USER KIỂM LẠI`** |
 | **`UAT-BUG-002`** | `09/12/2026 tối` | Pinyin của chữ **`谁`** không nhất quán giữa **`shéi`** và **`shuí`** (+ 49 ca đa âm ngữ cảnh) | Thẻ từ & câu ví dụ ZH (`content/stage-{1..4}/words.json`, `readings.json`) | **Tab C** | **`ĐÃ VÁ & COMMIT (fad81a03) — CHỜ PUSH & USER KIỂM LẠI`** |
-| **`UAT-BUG-003`** | `09/12/2026 tối` | Modal đăng nhập báo `"Chưa cấu hình khóa Firebase"` (bản cũ `374328e`) → sau `2638d6e` **đã có khoá**, nâng cấp **đăng nhập Google Redirect trên di động/PWA** | `AuthModal` & `authService.ts` (`signInWithRedirect` / `getRedirectResult`) | **Tab B + Tab K** | **`ĐÃ VÁ & COMMIT (42a845c7) — CHỜ PUSH & USER KIỂM LẠI`** |
+| **`UAT-BUG-003`** | `09/12/2026 tối` | Đăng nhập Google lỗi trên di động *(kiểm Firebase Console tối 09/12: **cấu hình Console ĐÚNG HẾT** — `yubao.online` đã có trong miền được phép, Google provider `Enabled`; nguyên nhân chốt: luồng popup phía app trên di động)* | `AuthModal` & `authService.ts` (`signInWithRedirect` / `getRedirectResult` — `42a845c7`, gia cố Email/SMS `55452cd1`) | **Tab B + Tab K** | **`CHỜ DEPLOY BẢN MỚI ĐỂ KIỂM LẠI TRÊN MÁY THẬT`** |
 
 ---
 
@@ -34,15 +34,16 @@
 - **Trạng thái:** **`ĐÃ VÁ & COMMIT (fad81a03) — CHỜ PUSH & USER KIỂM LẠI`** — Tab C đã thống nhất `9/9` `shuí → shéi`, sửa thêm 49 ca lệch đa âm ngữ cảnh (tổng **58 ca** trên `都/得/地/便宜/行/调/处/落/着`), mở rộng cổng cứng `dt2024_zhPolyphoneSentence` lên **44 luật** (`17.097/17.097` trường = `0` lỗi, `audioBlockGates.test.ts` 19/19 PASS).
 - **Bằng chứng xác nhận đóng:** Commit `fad81a03` *(chờ Push lên live & User kiểm lại Mục 2 trong [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md))*.
 
-### `UAT-BUG-003` — Modal đăng nhập: đã hết `"Chưa cấu hình khóa Firebase"` trên live `2638d6e` & đã vá luồng Google Redirect di động (`42a845c7`)
+### `UAT-BUG-003` — Đăng nhập Google lỗi trên điện thoại *(đã chốt nguyên nhân luồng popup phía app; Firebase Console đúng hết)*
 - **Thời điểm bắt:** `09/12/2026 · tối (+07:00)` (User mở hộp thoại Đăng nhập trên `https://yubao.online`).
-- **Diễn biến 2 bước đã xác minh:**
-  1. **Vế 1 (ĐÃ XONG TRÊN LIVE `2638d6e`):** Lỗi `"Chưa cấu hình khóa Firebase."` do bản live cũ `374328e` đã **biến mất 100%** sau Deploy Run `#48309333168` (`TAB-K.md` `7465793f`).
-  2. **Vế 2 (ĐÃ VÁ & COMMIT `42a845c7` — Tab B):** Chuyển luồng Google Sign-In trên điện thoại / PWA standalone sang **`signInWithRedirect`**, xử lý đầy đủ `getRedirectResult` khi quay về app và gia cố `authDomain` (`src/services/authService.ts:1367,1434,1460,1571`).
+- **Kết quả kiểm chứng & chốt nguyên nhân (tối 09/12/2026):**
+  1. **Vế thiếu khóa Firebase (ĐÃ HẾT TRÊN LIVE `2638d6e`):** Thông báo `"Chưa cấu hình khóa Firebase."` trên bản cũ `374328e` đã biến mất 100% sau Deploy Run `#48309333168`.
+  2. **Kiểm tra trực tiếp Firebase Console (tối 09/12/2026): CẤU HÌNH CONSOLE ĐÚNG HẾT** — miền `yubao.online` đã nằm trong danh sách *Authorized domains* (miền được phép) và phương thức đăng nhập **Google** đã bật (`Enabled`).
+  3. **Nguyên nhân chốt & bản vá phía app:** Lỗi đến từ **luồng cửa sổ bật lên (`signInWithPopup`) phía app trên trình duyệt di động/PWA**. **Tab B đã sửa xong tại commit `42a845c7`** (tự chuyển sang `signInWithRedirect` trên di động/PWA, xử lý đủ 3 nhánh `getRedirectResult` thành công/lỗi/huỷ, gia cố `authDomain`; kèm `55452cd1` gia cố kiểm định & tiếng Việt cho Email/SMS, tổng cụm auth `15/15` PASS).
 - **Màn hình / Dạng bài:** `AuthModal` & `src/services/authService.ts` trên `https://yubao.online`.
-- **Tab chủ:** **Tab B** *(luồng Google Redirect)* & **Tab K** *(xác minh live)*.
-- **Trạng thái:** **`ĐÃ VÁ & COMMIT (42a845c7) — CHỜ PUSH & USER KIỂM LẠI`**.
-- **Bằng chứng xác nhận đóng:** Commit `42a845c7` + Push lên `https://yubao.online` + User đăng nhập Google thành công trên điện thoại theo Mục 3 của [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md).
+- **Tab chủ:** **Tab B** *(đã vá xong `42a845c7` + `55452cd1`)* · **Tab K** *(mở khoá CI Bước 16 để đưa bản mới lên live)*.
+- **Trạng thái:** **`CHỜ DEPLOY BẢN MỚI ĐỂ KIỂM LẠI TRÊN MÁY THẬT`** *(live hiện vẫn ở `2638d6e` trước bản sửa redirect `42a845c7`, chờ Tab K xử lý CI Bước 16 để deploy xanh)*.
+- **Bằng chứng xác nhận đóng:** CI deploy xanh đưa `42a845c7` lên `https://yubao.online` + User chạm đăng nhập Google thành công trên điện thoại thật theo Mục 3 của [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md).
 
 ---
 
