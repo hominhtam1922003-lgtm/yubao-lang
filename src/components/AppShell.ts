@@ -71,6 +71,7 @@ import { getYubaoScore } from '../services/yubaoScore';
 import { getCdnStatus } from '../services/cdnResilience';
 import { resolveDomLangForActiveLanguage } from '../services/cjkFontPolicy';
 import { openAuthModalWithComplianceGate } from '../services/childComplianceGuard';
+import { resolvePracticeSessionMode } from '../services/learningPenaltyPolicy';
 import { flushCloudSyncQueueNow, getCloudSyncStatusSnapshot } from '../services/cloudSyncQueue';
 import { renderCloudSyncIndicatorHtml } from './CloudSyncIndicator';
 import { renderSchoolSwitcherHtml } from './SchoolSwitcher';
@@ -558,8 +559,8 @@ export function renderAppShell(opts: {
               <span>Kiểm tra xếp cấp</span>
               <span class="ac-rail-sub">Nhảy cấp</span>
             </a>
-            <a href="${safeHref(healHref)}" class="ac-rail-link">
-              <span>Ôn 5 câu hồi Tim</span>
+            <a href="${safeHref(healHref)}" class="ac-rail-link" data-free-review-link>
+              <span>${escapeHtml(resolvePracticeSessionMode('recover-heart').labelVi)}</span>
               <span class="ac-rail-sub" style="color:var(--ac-brand-text);">Miễn phí</span>
             </a>
           </div>

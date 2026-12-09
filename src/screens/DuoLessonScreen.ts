@@ -67,6 +67,12 @@ import { classifyDiagnosticCode, type DistractorRelationTag } from '../services/
 import { getTaughtSet, resolveTaughtWordPool } from '../services/prereqGraph';
 import { isGuestMode } from '../services/authService';
 import {
+  resolveNextHeartsAfterWrongAnswer,
+  resolvePracticeSessionMode,
+  shouldBlockLessonOnZeroHearts,
+  shouldDeductHeartOnWrongAnswer,
+} from '../services/learningPenaltyPolicy';
+import {
   buildComponentSession,
   buildHeartRecoverySession,
   buildPlacementTestSession,
@@ -386,7 +392,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     const allowedPool = resolveTaughtWordPool(stageWordsPool, taughtIds);
     questions = buildVariedMistakeSession(mistakeList, stageWordsPool, allowedPool.length >= 4 ? allowedPool : undefined);
   } else if (opts.mode === 'recover-heart') {
-    titleLabel = 'Ôn tập hồi Tim';
+    titleLabel = resolvePracticeSessionMode(opts.mode).labelVi;
     subtitleLabel = 'Hoàn thành 5 câu nhanh để hồi lại Tim học tập miễn phí';
     const w1 = await withContentFallback('DuoLessonScreen:recover-heart', 'stage-1/words.json', loadStageWords(1), [] as WordItem[], loadErrors);
     stageWordsPool = w1;
@@ -961,9 +967,12 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       activePromptHint = null;
       sessionOutcome.recordQuestionOutcome(isSeenAnswerRetry ? 'seen-answer-retry' : 'incorrect', false);
       combo = 0;
-      // Cấm cơ chế phạt kiểu Hearts cho trẻ em & chính sách không phạt (DT2-002 / nguyên tắc kiểm toán)
-      if (!isUntaughtError && !isChildProfile && !agePolicy.disableHeartsPenalty && opts.mode !== 'placement' && opts.mode !== 'recover-heart') {
+      // YL-011: Chính sách 0 phạt thống nhất ZH/EN/JA & mọi nhóm tuổi (không trừ Tim khi sai)
+      const allowHeartDeduction: boolean = shouldDeductHeartOnWrongAnswer('zh', ageBand);
+      if (allowHeartDeduction && !isUntaughtError && !isChildProfile && !agePolicy.disableHeartsPenalty && opts.mode !== 'placement' && opts.mode !== 'recover-heart') {
         hearts = Math.max(0, hearts - 1);
+      } else {
+        hearts = resolveNextHeartsAfterWrongAnswer(hearts, maxHearts);
       }
       audioService.playSfx('err');
       if (!isUntaughtError) {
@@ -1011,7 +1020,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           seenAnswer: true,
         });
       }
-      if (hearts === 0 && !isChildProfile && !agePolicy.disableHeartsPenalty && opts.mode !== 'placement' && opts.mode !== 'recover-heart') {
+      const allowZeroHeartBlock: boolean = shouldBlockLessonOnZeroHearts('zh');
+      if (allowZeroHeartBlock && hearts === 0 && !isChildProfile && !agePolicy.disableHeartsPenalty && opts.mode !== 'placement' && opts.mode !== 'recover-heart') {
         heartEmptyPrompt = true;
       }
       const dynamicCoach =
@@ -1320,7 +1330,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         : opts.mode === 'components'
           ? `Hoàn thành Cấu tạo Hán tự Chủ đề ${topicId}`
           : opts.mode === 'recover-heart'
-            ? 'Đã hồi đầy Tim học tập'
+            ? 'Hoàn thành phiên ôn củng cố miễn phí'
             : opts.mode === 'placement'
               ? `Trình độ gợi ý: Cấp ${placementUnlockedStage}`
               : opts.mode === 'unit'
@@ -1686,9 +1696,15 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             : 'var(--ac-brand)';
     }
 
+    const noHeartPenaltyUi =
+      !shouldDeductHeartOnWrongAnswer('zh', ageBand) ||
+      isChildProfile ||
+      agePolicy.disableHeartsPenalty ||
+      opts.mode === 'placement' ||
+      opts.mode === 'recover-heart';
     const heartsHtml =
-      isChildProfile || agePolicy.disableHeartsPenalty || opts.mode === 'placement' || opts.mode === 'recover-heart'
-        ? `<span style="color:var(--ac-brand-text);font-weight:800;">${isPreschool ? '★ Học vui không phạt' : 'Học thoải mái · Không trừ Tim'}</span>`
+      noHeartPenaltyUi
+        ? `<span data-no-hearts-penalty style="color:var(--ac-brand-text);font-weight:800;">${isPreschool ? '★ Học vui không phạt' : 'Học thoải mái · Không trừ Tim'}</span>`
         : Array.from({ length: maxHearts }, (_, i) => (i < hearts ? UI_SVG.heartFull : UI_SVG.heartEmpty)).join('');
 
     const isToneQuiz = q.kind === 'tone-identify' || q.kind === 'tone-pair';

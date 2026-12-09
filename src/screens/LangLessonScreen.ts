@@ -43,6 +43,12 @@ import {
   updateLiveMicMeterDom,
 } from '../services/audioQualityAnalyzer';
 import { isGuestMode } from '../services/authService';
+import {
+  resolveNextHeartsAfterWrongAnswer,
+  resolvePracticeSessionMode,
+  shouldBlockLessonOnZeroHearts,
+  shouldDeductHeartOnWrongAnswer,
+} from '../services/learningPenaltyPolicy';
 import { loadPrereqMap, withContentFallback } from '../services/contentLoader';
 import { classifyDiagnosticCode } from '../services/distractorDiagnostics';
 import { getLangTaughtSet, resolveLangTaughtWordPool } from '../services/prereqGraph';
@@ -857,7 +863,13 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       activePromptHint = null;
       sessionOutcome.recordQuestionOutcome(isSeenAnswerRetry ? 'seen-answer-retry' : 'incorrect', false);
       combo = 0;
-      if (!isUntaughtError && !isChildProfile && !agePolicy.disableHeartsPenalty && opts.mode !== 'placement' && opts.mode !== 'recover-heart') hearts = Math.max(0, hearts - 1);
+      // YL-011: Chính sách 0 phạt thống nhất ZH/EN/JA & mọi nhóm tuổi (không trừ Tim khi sai)
+      const allowHeartDeduction: boolean = shouldDeductHeartOnWrongAnswer(lang, ageBand);
+      if (allowHeartDeduction && !isUntaughtError && !isChildProfile && !agePolicy.disableHeartsPenalty && opts.mode !== 'placement' && opts.mode !== 'recover-heart') {
+        hearts = Math.max(0, hearts - 1);
+      } else {
+        hearts = resolveNextHeartsAfterWrongAnswer(hearts, maxHearts);
+      }
       audioService.playSfx('err');
       if (!isUntaughtError && q.sourceWord) {
         recordLangMistake(lang, q.sourceWord, {
@@ -1137,9 +1149,9 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
 
     shell.body.innerHTML = `
       <section class="clay-card" style="padding:32px 26px;max-width:600px;margin:16px auto 0;text-align:center;">
-        <div style="margin-bottom:10px;"><span class="yw-room-pill ${isLegendary ? 'is-legendary' : ''}">${isLegendary ? 'Huy chương Huyền Thoại' : opts.mode === 'placement' ? `Xếp thẳng vào ${escapeHtml(placedMeta.shortLabel)}` : opts.mode === 'recover-heart' ? 'Đã hồi đầy Tim' : 'Hoàn thành chặng học'}</span></div>
+        <div style="margin-bottom:10px;"><span class="yw-room-pill ${isLegendary ? 'is-legendary' : ''}">${isLegendary ? 'Huy chương Huyền Thoại' : opts.mode === 'placement' ? `Xếp thẳng vào ${escapeHtml(placedMeta.shortLabel)}` : opts.mode === 'recover-heart' ? escapeHtml(resolvePracticeSessionMode(opts.mode).labelVi) : 'Hoàn thành chặng học'}</span></div>
         <h1 style="margin:0 0 8px;font-size:24px;color:var(--ac-ink);">
-          ${opts.mode === 'placement' ? `Chúc mừng! Bạn bắt đầu từ ${escapeHtml(placedMeta.title)}` : opts.mode === 'recover-heart' ? 'Đã hồi lại đầy Tim học tập' : `${escapeHtml(unit.title)} · Phần ${stepIndex}/${totalSteps}`}
+          ${opts.mode === 'placement' ? `Chúc mừng! Bạn bắt đầu từ ${escapeHtml(placedMeta.title)}` : opts.mode === 'recover-heart' ? 'Hoàn thành phiên ôn củng cố miễn phí' : `${escapeHtml(unit.title)} · Phần ${stepIndex}/${totalSteps}`}
         </h1>
         <p style="margin:0 0 20px;color:var(--ac-muted);font-size:14.5px;">
           ${
@@ -1322,7 +1334,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       return;
     }
 
-    if (hearts <= 0 && !isChildProfile && !agePolicy.disableHeartsPenalty && !feedback && opts.mode !== 'placement' && opts.mode !== 'recover-heart') {
+    const allowZeroHeartBlock: boolean = shouldBlockLessonOnZeroHearts(lang);
+    if (allowZeroHeartBlock && hearts <= 0 && !isChildProfile && !agePolicy.disableHeartsPenalty && !feedback && opts.mode !== 'placement' && opts.mode !== 'recover-heart') {
       document.querySelector('.feedback-bar')?.remove();
       shell.body.innerHTML = `
         <section class="clay-card" style="padding:32px 26px;max-width:520px;margin:20px auto 0;text-align:center;">
@@ -1725,7 +1738,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         }
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="yw-hearts-pill">${isChildProfile || agePolicy.disableHeartsPenalty || opts.mode === 'placement' || opts.mode === 'recover-heart' ? (isPreschool ? '★ Học vui không phạt' : 'Không trừ Tim') : `${hearts}/${maxHearts} Tim`}</span>
+            <span class="yw-hearts-pill" data-no-hearts-penalty>${!shouldDeductHeartOnWrongAnswer(lang, ageBand) || isChildProfile || agePolicy.disableHeartsPenalty || opts.mode === 'placement' || opts.mode === 'recover-heart' ? (isPreschool ? '★ Học vui không phạt' : 'Không trừ Tim') : `${hearts}/${maxHearts} Tim`}</span>
             <span class="yw-room-pill" data-session-limit-chip>Phiên ${sessionTracker.limitMinutes}p</span>
             ${effBoostMult > 1 ? `<span class="yw-combo-pill" data-xp-boost-pill>XP ×2${boostSec > 0 ? ` · ${Math.ceil(boostSec / 60)}p` : ' · phiên này'}</span>` : ''}
             ${combo >= 2 ? `<span class="yw-combo-pill">Combo ×${combo}</span>` : ''}
