@@ -104,7 +104,7 @@ export function importMonthlyAttemptRollups(
 ): MonthlyAttemptRollup[] {
   if (opts?.replace) {
     if (!rollups || rollups.length === 0) {
-      safeScopedRemoveItem(MONTHLY_ROLLUPS_STORAGE_KEY);
+      safeScopedRemoveItem(MONTHLY_ROLLUPS_STORAGE_KEY, 'attemptLogCompactor:importReplaceClear');
       return [];
     }
     const map = new Map<string, MonthlyAttemptRollup>();
@@ -120,8 +120,8 @@ export function importMonthlyAttemptRollups(
 }
 
 export function clearMonthlyAttemptRollups(): void {
-  safeScopedRemoveItem(MONTHLY_ROLLUPS_STORAGE_KEY);
-  safeScopedRemoveItem(LAST_COMPACTION_DAY_KEY);
+  safeScopedRemoveItem(MONTHLY_ROLLUPS_STORAGE_KEY, 'attemptLogCompactor:clearRollups');
+  safeScopedRemoveItem(LAST_COMPACTION_DAY_KEY, 'attemptLogCompactor:clearLastDay');
 }
 
 function monthKeyFromRecord(rec: AttemptLogRecord): string {

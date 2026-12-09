@@ -568,7 +568,7 @@ describe('YL-145: Bot lỗi GĐ1 — attemptLog + phân loại 4 tầng + tổng
     expect(ev4.dayKey).toBe('2026-08-05');
 
     // Phân buổi & xác nhận điểm yếu dựa trên sự kiện backdate (3 sai qua 2 buổi khác ngày)
-    const evalRes = evaluateWeaknessConfirmation([ev1, ev2, ev3, ev4], 'zh.listen.tone.3->4');
+    const evalRes = evaluateWeaknessConfirmation([ev1, ev2, ev3, ev4]);
     expect(evalRes.confirmed).toBe(true);
     expect(evalRes.distinctWrongSessions).toBe(2);
 
@@ -615,7 +615,7 @@ describe('YL-145: Bot lỗi GĐ1 — attemptLog + phân loại 4 tầng + tổng
     });
     expect(lateJune15.dayKey).toBe('2026-06-15');
     expect(earlyJune16.dayKey).toBe('2026-06-16');
-    const midnightEval = evaluateWeaknessConfirmation([lateJune15, earlyJune16, earlyJune16b], 'zh.listen.tone.3->2');
+    const midnightEval = evaluateWeaknessConfirmation([lateJune15, earlyJune16, earlyJune16b]);
     expect(midnightEval.distinctWrongSessions).toBe(2);
     expect(midnightEval.confirmed).toBe(true);
 
