@@ -7,6 +7,8 @@
  */
 
 import {
+  clearLastGoogleRedirectOutcome,
+  onGoogleRedirectOutcome,
   resetPhoneRecaptcha,
   sendPasswordReset,
   sendPhoneSmsOtp,
@@ -78,6 +80,8 @@ export interface AuthModalOptions {
   subtitleVi?: string;
   /** YL-140 (COPPA): bật chú thích tài khoản do phụ huynh tạo & quản lý cho hồ sơ trẻ em. */
   isParentalAccountSetup?: boolean;
+  /** Hiển thị ngay lỗi tiếng Việt khi quay lại từ Google Redirect thất bại/huỷ. */
+  initialErrorVi?: string;
   onSuccess?: () => void;
   onContinueGuest?: () => void;
 }
@@ -94,8 +98,8 @@ export function openAuthModal(opts?: AuthModalOptions): void {
   let emailDraft = '';
   let nameDraft = '';
   let passDraft = '';
-  let statusMsg = '';
-  let statusErr = false;
+  let statusMsg = opts?.initialErrorVi ?? '';
+  let statusErr = Boolean(opts?.initialErrorVi);
   let busy = false;
   // Điều 11 NĐ 13/2023/NĐ-CP & COPPA YL-140: bất biến chống tick sẵn — LUÔN khởi tạo false mỗi lần mở modal.
   let consentChecked = false;
@@ -345,8 +349,15 @@ export function openAuthModal(opts?: AuthModalOptions): void {
       if (!assertConsentsOrError()) return;
       busy = true;
       statusMsg = '';
+      statusErr = false;
       render();
-      const res = await signInWithGoogle();
+      const res = await signInWithGoogle({ parentalConsentAccepted: requiresParentalConsent });
+      if (res.ok && res.redirecting) {
+        statusErr = false;
+        statusMsg = 'Đang chuyển tới trang đăng nhập Google…';
+        render();
+        return;
+      }
       busy = false;
       if (res.ok) {
         await recordPrivacyConsent('google', { parentalConsentAccepted: requiresParentalConsent });
@@ -492,4 +503,39 @@ export function openAuthModal(opts?: AuthModalOptions): void {
   render();
   document.body.appendChild(backdrop);
   activeModal = backdrop;
+}
+
+let redirectBridgeCleanup: (() => void) | null = null;
+
+/**
+ * Móc lắng nghe kết quả quay lại từ `signInWithRedirect` (di động):
+ * - Nếu thất bại hoặc huỷ giữa chừng: mở lại `AuthModal` ở tab Google và hiển thị lỗi tiếng Việt dễ hiểu.
+ * - Nếu thành công: đóng modal (nếu đang mở) và điều hướng về `returnHash` / làm mới màn hình hiện tại.
+ */
+export function installAuthModalRedirectBridge(): () => void {
+  if (redirectBridgeCleanup) return redirectBridgeCleanup;
+  const unsub = onGoogleRedirectOutcome((outcome) => {
+    if (outcome.status === 'error' || outcome.status === 'cancelled') {
+      clearLastGoogleRedirectOutcome();
+      openAuthModal({
+        initialTab: 'google',
+        initialErrorVi: outcome.error,
+      });
+    } else if (outcome.status === 'success') {
+      clearLastGoogleRedirectOutcome();
+      closeAuthModal();
+      if (typeof window !== 'undefined') {
+        if (outcome.returnHash && window.location.hash !== outcome.returnHash) {
+          window.location.hash = outcome.returnHash;
+        } else {
+          window.dispatchEvent(new HashChangeEvent('hashchange'));
+        }
+      }
+    }
+  });
+  redirectBridgeCleanup = () => {
+    unsub();
+    redirectBridgeCleanup = null;
+  };
+  return redirectBridgeCleanup;
 }

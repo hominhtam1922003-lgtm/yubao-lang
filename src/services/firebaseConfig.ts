@@ -27,14 +27,34 @@ function readViteEnv(): Record<string, string | undefined> {
   return {};
 }
 
+export function normalizeFirebaseAuthDomain(
+  rawAuthDomain: string | undefined,
+  projectId: string | undefined,
+): string {
+  const cleaned = String(rawAuthDomain ?? '')
+    .trim()
+    .replace(/^https?:\/\//i, '')
+    .replace(/\/.*$/, '')
+    .trim();
+  if (cleaned && !PLACEHOLDER_RE.test(cleaned)) {
+    return cleaned;
+  }
+  const cleanProj = String(projectId ?? '').trim();
+  if (cleanProj && !PLACEHOLDER_RE.test(cleanProj)) {
+    return `${cleanProj}.firebaseapp.com`;
+  }
+  return '';
+}
+
 export function resolveFirebaseConfig(
   env: Record<string, string | undefined> = readViteEnv(),
 ): FirebaseClientConfig {
   const clean = (v: string | undefined) => String(v ?? '').trim();
+  const projectId = clean(env.VITE_FIREBASE_PROJECT_ID);
   return {
     apiKey: clean(env.VITE_FIREBASE_API_KEY),
-    authDomain: clean(env.VITE_FIREBASE_AUTH_DOMAIN),
-    projectId: clean(env.VITE_FIREBASE_PROJECT_ID),
+    authDomain: normalizeFirebaseAuthDomain(env.VITE_FIREBASE_AUTH_DOMAIN, projectId),
+    projectId,
     storageBucket: clean(env.VITE_FIREBASE_STORAGE_BUCKET),
     messagingSenderId: clean(env.VITE_FIREBASE_MESSAGING_SENDER_ID),
     appId: clean(env.VITE_FIREBASE_APP_ID),

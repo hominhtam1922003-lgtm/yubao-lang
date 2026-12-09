@@ -82,6 +82,8 @@ import {
 } from './storageGuard';
 import { clearSessionDraft } from './sessionDraft';
 import { purgeAllRecordedBuffers } from './recorder';
+import { detectInAppBrowser, detectPlatformEnv } from './platformEnv';
+import { recordPrivacyConsent } from './privacyConsent';
 import { getTrustedNowIso, syncServerClock } from './trustedClock';
 import {
   exportBrainCloudSnapshot,
@@ -313,6 +315,20 @@ export function mapFirebaseError(err: unknown): string {
       return 'Dịch vụ xác minh SMS gặp lỗi kết nối reCAPTCHA hoặc cấu hình Firebase. Vui lòng thử lại hoặc đăng nhập bằng Google / Email.';
     case 'auth/popup-closed-by-user':
       return 'Bạn đã đóng cửa sổ đăng nhập Google trước khi hoàn tất.';
+    case 'auth/popup-blocked':
+      return 'Trình duyệt đã chặn cửa sổ bật lên đăng nhập Google. Hãy cho phép cửa sổ bật lên hoặc thử lại.';
+    case 'auth/cancelled-popup-request':
+    case 'auth/redirect-cancelled-by-user':
+      return 'Phiên đăng nhập Google đã bị huỷ trước khi hoàn tất. Bạn có thể bấm thử lại hoặc đăng nhập bằng Email.';
+    case 'auth/redirect-operation-pending':
+      return 'Đang có một phiên đăng nhập Google đang xử lý. Vui lòng đợi vài giây rồi thử lại.';
+    case 'auth/invalid-action-code':
+    case 'auth/invalid-continue-uri':
+    case 'auth/unauthorized-continue-uri':
+      return 'Liên kết quay lại sau khi đăng nhập Google không hợp lệ. Vui lòng mở trực tiếp tại yubao.online bằng Safari hoặc Chrome và thử lại.';
+    case 'auth/web-storage-unsupported':
+    case 'auth/missing-initial-state':
+      return 'Trình duyệt đang chặn bộ nhớ phiên (hoặc ở chế độ Duyệt riêng tư) nên không thể hoàn tất quay lại từ Google. Hãy tắt Duyệt riêng tư, bật Cookie hoặc đăng nhập bằng Email.';
     case 'auth/email-already-in-use':
       return 'Email này đã có tài khoản. Hãy chuyển sang tab Đăng nhập.';
     case 'auth/wrong-password':
@@ -324,6 +340,9 @@ export function mapFirebaseError(err: unknown): string {
       return 'Để bảo vệ tài khoản khỏi xoá nhầm, vui lòng đăng nhập lại gần đây rồi thực hiện Xoá tài khoản một lần nữa để hoàn tất xoá định danh đăng nhập.';
     default: {
       const msg = err instanceof Error ? err.message : 'Không thể kết nối dịch vụ tài khoản lúc này.';
+      if (/requested action is invalid/i.test(msg)) {
+        return 'Phiên đăng nhập Google không hợp lệ hoặc bị gián đoạn trên trình duyệt di động. Vui lòng thử lại bằng Safari/Chrome thường hoặc đăng nhập bằng Email.';
+      }
       return rawCode ? `${msg} (${rawCode})` : msg;
     }
   }
@@ -1259,15 +1278,247 @@ export function installOnlineSyncListener(debounceMs = 1500): () => void {
   return cleanup;
 }
 
+export const PENDING_GOOGLE_REDIRECT_KEY = 'yubao-google-redirect-pending-v1';
+const PENDING_GOOGLE_REDIRECT_TTL_MS = 10 * 60 * 1000; // 10 phút
+
+interface PendingGoogleRedirectState {
+  startedAt: number;
+  returnHash: string;
+  parentalConsentAccepted: boolean;
+}
+
+export type GoogleRedirectOutcome =
+  | { status: 'none' }
+  | { status: 'success'; user: AuthUserView; syncOk: boolean; syncError?: string; returnHash?: string }
+  | { status: 'cancelled'; error: string }
+  | { status: 'error'; error: string; code?: string };
+
+export interface GoogleAuthDriver {
+  signInWithPopup: () => Promise<{ user: AuthUserView }>;
+  signInWithRedirect: () => Promise<void>;
+  getRedirectResult: () => Promise<{ user: AuthUserView } | null>;
+}
+
+let testGoogleAuthDriver: GoogleAuthDriver | null = null;
+let lastGoogleRedirectOutcome: GoogleRedirectOutcome = { status: 'none' };
+const googleRedirectListeners = new Set<(outcome: GoogleRedirectOutcome) => void>();
+
+export function setGoogleAuthDriverForTests(driver: GoogleAuthDriver | null): void {
+  testGoogleAuthDriver = driver;
+}
+
+export function getLastGoogleRedirectOutcome(): GoogleRedirectOutcome {
+  return lastGoogleRedirectOutcome;
+}
+
+export function clearLastGoogleRedirectOutcome(): void {
+  lastGoogleRedirectOutcome = { status: 'none' };
+}
+
+export function onGoogleRedirectOutcome(fn: (outcome: GoogleRedirectOutcome) => void): () => void {
+  googleRedirectListeners.add(fn);
+  if (lastGoogleRedirectOutcome.status !== 'none') {
+    fn(lastGoogleRedirectOutcome);
+  }
+  return () => {
+    googleRedirectListeners.delete(fn);
+  };
+}
+
+function emitGoogleRedirectOutcome(outcome: GoogleRedirectOutcome): void {
+  lastGoogleRedirectOutcome = outcome;
+  googleRedirectListeners.forEach((fn) => {
+    try {
+      fn(outcome);
+    } catch {
+      // bỏ qua listener lỗi
+    }
+  });
+}
+
+function readPendingGoogleRedirect(nowMs = Date.now()): PendingGoogleRedirectState | null {
+  try {
+    const raw = safeStorageGetItem(PENDING_GOOGLE_REDIRECT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<PendingGoogleRedirectState>;
+    if (typeof parsed.startedAt !== 'number' || nowMs - parsed.startedAt > PENDING_GOOGLE_REDIRECT_TTL_MS) {
+      safeStorageRemoveItem(PENDING_GOOGLE_REDIRECT_KEY, 'authService:expireRedirectPending');
+      return null;
+    }
+    return {
+      startedAt: parsed.startedAt,
+      returnHash: typeof parsed.returnHash === 'string' ? parsed.returnHash : '#/path',
+      parentalConsentAccepted: Boolean(parsed.parentalConsentAccepted),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writePendingGoogleRedirect(pending: PendingGoogleRedirectState): void {
+  safeStorageSetItem(PENDING_GOOGLE_REDIRECT_KEY, JSON.stringify(pending), 'authService:writeRedirectPending');
+}
+
+function clearPendingGoogleRedirect(): void {
+  safeStorageRemoveItem(PENDING_GOOGLE_REDIRECT_KEY, 'authService:clearRedirectPending');
+}
+
+/**
+ * Quyết định dùng `signInWithRedirect` (trình duyệt di động / PWA standalone) thay cho `signInWithPopup` (desktop):
+ * Trên điện thoại, `signInWithPopup` thường mất `window.opener` ở `firebaseapp.com/__/auth/handler`
+ * và văng sang màn lỗi `"The requested action is invalid."`.
+ */
+export function shouldUseGoogleRedirect(opts?: {
+  userAgent?: string;
+  platform?: string;
+  maxTouchPoints?: number;
+  viewportWidth?: number;
+  coarsePointer?: boolean;
+  standalone?: boolean;
+}): boolean {
+  let ua = '';
+  let platform = '';
+  let maxTouchPoints = 0;
+  let viewportWidth = 1280;
+  let coarsePointer = false;
+
+  try {
+    ua =
+      typeof opts?.userAgent === 'string'
+        ? opts.userAgent
+        : typeof navigator !== 'undefined' && typeof navigator.userAgent === 'string'
+          ? navigator.userAgent
+          : '';
+    platform =
+      typeof opts?.platform === 'string'
+        ? opts.platform
+        : typeof navigator !== 'undefined' && typeof navigator.platform === 'string'
+          ? navigator.platform
+          : '';
+    maxTouchPoints =
+      typeof opts?.maxTouchPoints === 'number'
+        ? opts.maxTouchPoints
+        : typeof navigator !== 'undefined' && typeof navigator.maxTouchPoints === 'number'
+          ? navigator.maxTouchPoints
+          : 0;
+    viewportWidth =
+      typeof opts?.viewportWidth === 'number'
+        ? opts.viewportWidth
+        : typeof window !== 'undefined' && typeof window.innerWidth === 'number'
+          ? window.innerWidth
+          : 1280;
+    coarsePointer =
+      typeof opts?.coarsePointer === 'boolean'
+        ? opts.coarsePointer
+        : typeof window !== 'undefined' &&
+            typeof window.matchMedia === 'function' &&
+            Boolean(window.matchMedia('(pointer: coarse)').matches);
+  } catch {
+    // fallback an toàn
+  }
+
+  const env = detectPlatformEnv({
+    userAgent: ua,
+    platform,
+    maxTouchPoints,
+    navigatorStandalone: opts?.standalone,
+    displayModeStandalone: opts?.standalone,
+  });
+  if (env.isStandalonePwa || env.isIos) return true;
+  if (/Android|Mobile|Mobi|Tablet|Windows Phone|Silk\//i.test(ua)) return true;
+  if (viewportWidth > 0 && viewportWidth <= 768 && (coarsePointer || maxTouchPoints > 0)) return true;
+  return false;
+}
+
+/**
+ * Xử lý kết quả trả về từ `signInWithRedirect` khi ứng dụng tải lại (thành công / thất bại / huỷ giữa chừng).
+ */
+export async function consumeGoogleRedirectResult(): Promise<GoogleRedirectOutcome> {
+  const pending = readPendingGoogleRedirect();
+  if (!testGoogleAuthDriver && !isFirebaseConfigured()) {
+    if (pending) {
+      clearPendingGoogleRedirect();
+      const outcome: GoogleRedirectOutcome = {
+        status: 'error',
+        error: 'Chưa cấu hình khóa Firebase để hoàn tất đăng nhập Google.',
+        code: 'firebase-not-configured',
+      };
+      emitGoogleRedirectOutcome(outcome);
+      return outcome;
+    }
+    return { status: 'none' };
+  }
+
+  try {
+    let userView: AuthUserView | null = null;
+    if (testGoogleAuthDriver) {
+      const res = await testGoogleAuthDriver.getRedirectResult();
+      userView = res?.user ?? null;
+    } else {
+      const { auth } = await ensureFirebase();
+      const { getRedirectResult } = await import('firebase/auth');
+      const cred = await getRedirectResult(auth);
+      userView = cred?.user ? toUserView(cred.user) : null;
+    }
+
+    if (userView) {
+      const returnHash = pending?.returnHash;
+      const parentalConsentAccepted = Boolean(pending?.parentalConsentAccepted);
+      clearPendingGoogleRedirect();
+      notifySignedIn(userView);
+      void onUserSignedInStoragePersist();
+      await recordPrivacyConsent('google', { parentalConsentAccepted }).catch(() => {});
+      const syncRes = await syncCloudProgress();
+      const outcome: GoogleRedirectOutcome = {
+        status: 'success',
+        user: userView,
+        syncOk: syncRes.ok,
+        syncError: syncRes.ok ? undefined : syncRes.error,
+        returnHash,
+      };
+      emitGoogleRedirectOutcome(outcome);
+      return outcome;
+    }
+
+    if (pending && state.kind !== 'signed-in') {
+      clearPendingGoogleRedirect();
+      const outcome: GoogleRedirectOutcome = {
+        status: 'cancelled',
+        error:
+          'Bạn đã huỷ đăng nhập Google trước khi hoàn tất, hoặc trình duyệt chưa giữ được phiên quay lại. Bạn có thể bấm thử lại hoặc đăng nhập bằng Email.',
+      };
+      emitGoogleRedirectOutcome(outcome);
+      return outcome;
+    }
+
+    if (pending) {
+      clearPendingGoogleRedirect();
+    }
+    return { status: 'none' };
+  } catch (err) {
+    clearPendingGoogleRedirect();
+    const rawCode = String((err as { code?: string })?.code ?? '').trim() || undefined;
+    const outcome: GoogleRedirectOutcome = {
+      status: 'error',
+      error: mapFirebaseError(err),
+      code: rawCode,
+    };
+    emitGoogleRedirectOutcome(outcome);
+    return outcome;
+  }
+}
+
 export async function initAuthService(): Promise<void> {
   installOnlineSyncListener(1500);
   hydrateFlaggedContentItemIds();
   void maybeRunDailyAttemptLogCompaction();
-  if (!isFirebaseConfigured()) {
+  if (!testGoogleAuthDriver && !isFirebaseConfigured()) {
     notify({ kind: 'guest' });
     return;
   }
   try {
+    await consumeGoogleRedirectResult();
+    if (testGoogleAuthDriver) return;
     const { auth } = await ensureFirebase();
     const { onAuthStateChanged } = await import('firebase/auth');
     onAuthStateChanged(auth, async (u) => {
@@ -1288,16 +1539,60 @@ export async function initAuthService(): Promise<void> {
   }
 }
 
-export async function signInWithGoogle(): Promise<{ ok: boolean; error?: string; syncOk?: boolean; syncError?: string }> {
+export async function signInWithGoogle(opts?: {
+  parentalConsentAccepted?: boolean;
+  forceMode?: 'popup' | 'redirect';
+}): Promise<{ ok: boolean; redirecting?: boolean; error?: string; syncOk?: boolean; syncError?: string }> {
+  const inApp = detectInAppBrowser();
+  if (inApp.isInApp && opts?.forceMode !== 'popup') {
+    return {
+      ok: false,
+      error: `Google không cho phép đăng nhập trong trình duyệt nhúng ${inApp.appName ?? 'ứng dụng'}. Hãy bấm ⋯ hoặc ⋮ chọn "Mở bằng Safari / Chrome", hoặc dùng tab Email ngay bên cạnh.`,
+    };
+  }
+
+  const useRedirect = opts?.forceMode === 'redirect' || (opts?.forceMode !== 'popup' && shouldUseGoogleRedirect());
+
+  if (useRedirect) {
+    try {
+      const returnHash = typeof window !== 'undefined' && window.location.hash ? window.location.hash : '#/path';
+      writePendingGoogleRedirect({
+        startedAt: Date.now(),
+        returnHash,
+        parentalConsentAccepted: Boolean(opts?.parentalConsentAccepted),
+      });
+      if (testGoogleAuthDriver) {
+        await testGoogleAuthDriver.signInWithRedirect();
+      } else {
+        const { auth } = await ensureFirebase();
+        const { GoogleAuthProvider, signInWithRedirect } = await import('firebase/auth');
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        await signInWithRedirect(auth, provider);
+      }
+      return { ok: true, redirecting: true };
+    } catch (err) {
+      clearPendingGoogleRedirect();
+      return { ok: false, error: mapFirebaseError(err) };
+    }
+  }
+
   try {
-    const { auth } = await ensureFirebase();
-    const { GoogleAuthProvider, signInWithPopup } = await import('firebase/auth');
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: 'select_account' });
-    const cred = await signInWithPopup(auth, provider);
-    notifySignedIn(toUserView(cred.user));
+    let userView: AuthUserView;
+    if (testGoogleAuthDriver) {
+      const cred = await testGoogleAuthDriver.signInWithPopup();
+      userView = cred.user;
+    } else {
+      const { auth } = await ensureFirebase();
+      const { GoogleAuthProvider, signInWithPopup } = await import('firebase/auth');
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      const cred = await signInWithPopup(auth, provider);
+      userView = toUserView(cred.user);
+    }
+    notifySignedIn(userView);
     const syncRes = await syncCloudProgress();
-    return { ok: true, syncOk: syncRes.ok, syncError: syncRes.ok ? undefined : syncRes.error };
+    return { ok: true, redirecting: false, syncOk: syncRes.ok, syncError: syncRes.ok ? undefined : syncRes.error };
   } catch (err) {
     return { ok: false, error: mapFirebaseError(err) };
   }
