@@ -1,0 +1,160 @@
+{
+  "gate": "Anti-Clip-Bleed & Content Integrity Gate (ZH + EN + JA)",
+  "generatedAt": "2026-12-09T14:46:56.589003+00:00",
+  "seed": 202612099,
+  "structural": {
+    "totalMp3sScanned": 17837,
+    "collisionsCount": 0,
+    "durationAnomaliesCount": 0,
+    "shortClipsScanned": 5183,
+    "multiBurstSuspectsCount": 0
+  },
+  "whisperSweep": {
+    "totalSampled": 15,
+    "passed": 15,
+    "failed": 0,
+    "hallucinationsCount": 0,
+    "passRatePct": 100.0
+  },
+  "collisions": [],
+  "durationAnomalies": [],
+  "multiBurstSuspects": [],
+  "whisperFailures": [],
+  "whisperResults": [
+    {
+      "audio": "audio/teacher-d07b4c6fbbf5.mp3",
+      "lang": "zh",
+      "text": "整个夏天，我们在那里过得很愉快。",
+      "asr": "整个夏天,我们在那里过得很愉快",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/male-bc6fbad2f3dc.mp3",
+      "lang": "zh",
+      "text": "谢谢你，你很热情！我叫玉宝。",
+      "asr": "謝謝你,你很熱情,我叫玉寶",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/teacher-17d9ba338c34.mp3",
+      "lang": "zh",
+      "text": "我每周训练三次。",
+      "asr": "我每周训练三次",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/teacher-d6e630f67cad.mp3",
+      "lang": "zh",
+      "text": "他尝了芝士蛋糕。",
+      "asr": "他藏了芝士蛋糕。",
+      "similarity": 0.857,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/teacher-89770d60591e.mp3",
+      "lang": "zh",
+      "text": "今天晚上七点见！",
+      "asr": "今天晚上七點見",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/fb06012c3580.mp3",
+      "lang": "en",
+      "text": "Review the final document before we print it.",
+      "asr": "Review the final document before we print it.",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/4828799dea02.mp3",
+      "lang": "en",
+      "text": "What local dish should I try first in Vietnam?",
+      "asr": "What local dish should I try first in Vietnam?",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/d13d317ad8d6.mp3",
+      "lang": "en",
+      "text": "This experience feels genuinely wireless today.",
+      "asr": "This experience feels genuinely wireless today.",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/691310ffe69b.mp3",
+      "lang": "en",
+      "text": "We practice how to empower clearly in real life.",
+      "asr": "We practice how to empower clearly in real life.",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/b1e884fa428a.mp3",
+      "lang": "en",
+      "text": "I keep healthy snacks on my desk.",
+      "asr": "I keep healthy snacks on my desk.",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/0399e3df8643.mp3",
+      "lang": "ja",
+      "text": "ガイドブックを見ながら計画します。",
+      "asr": "ガイドブックを見ながら計画します",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/98ed25cc7a67.mp3",
+      "lang": "ja",
+      "text": "会話で「優先順位」をよく使います。",
+      "asr": "会話で優先順位をよく使います",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/e65abaf8c1ad.mp3",
+      "lang": "ja",
+      "text": "きょうはあたたかいですね！さくらがまんかいですよ。",
+      "asr": "今日は暖かいですね 桜が満開ですよ",
+      "similarity": 0.513,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/6b1e59aceda9.mp3",
+      "lang": "ja",
+      "text": "会話で「住所」をよく使います。",
+      "asr": "会話で重症をよく使います",
+      "similarity": 0.833,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/fde053cff786.mp3",
+      "lang": "ja",
+      "text": "くださる",
+      "asr": "くださる",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    }
+  ]
+}
