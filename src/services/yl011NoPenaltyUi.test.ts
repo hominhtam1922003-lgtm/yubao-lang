@@ -93,4 +93,14 @@ describe('YL-011: Zero-Penalty Hearts UI across ZH, EN, JA (Tab B)', () => {
       }
     }
   });
+
+  it('removes dead zero-heart refill UI blocks from DuoLessonScreen and LangLessonScreen sources', () => {
+    const duoSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/screens/DuoLessonScreen.ts'), 'utf8');
+    const langSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/screens/LangLessonScreen.ts'), 'utf8');
+    expect(duoSrc).not.toContain('heartEmptyPrompt');
+    expect(duoSrc).not.toContain('data-duo-refill-hearts');
+    expect(langSrc).not.toContain('Hết Tim rồi!');
+    expect(langSrc).not.toContain('data-ls-refill-gems');
+    expect(langSrc).not.toContain('HEART_REFILL_GEM_PRICE');
+  });
 });

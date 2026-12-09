@@ -46,7 +46,6 @@ import { isGuestMode } from '../services/authService';
 import {
   resolveNextHeartsAfterWrongAnswer,
   resolvePracticeSessionMode,
-  shouldBlockLessonOnZeroHearts,
   shouldDeductHeartOnWrongAnswer,
 } from '../services/learningPenaltyPolicy';
 import { recordUnitCompletedAt } from '../services/retentionCheck14Day';
@@ -136,12 +135,10 @@ import {
   ensureSettings,
   getAllCards,
   getGems,
-  HEART_REFILL_GEM_PRICE,
   recordMistakeInFsrs,
   recordRetentionCheckAttempt,
   recordStudyActivity,
   resolveMistakeInFsrs,
-  spendGems,
 } from '../services/srsEngine';
 import {
   classifyCorrectOutcome,
@@ -498,7 +495,6 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   let sessionRestSavedXp = 0;
   let sessionRestStreak = 0;
   let recordedSummary = false;
-  let outOfHeartsNotice = '';
   let showLessonReview = false;
   let placedStageResult: 1 | 2 | 3 | 4 = 1;
   const placementStageCorrect: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0 };
@@ -1333,39 +1329,6 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
 
     if (done) {
       void renderSummary();
-      return;
-    }
-
-    const allowZeroHeartBlock: boolean = shouldBlockLessonOnZeroHearts(lang);
-    if (allowZeroHeartBlock && hearts <= 0 && !isChildProfile && !agePolicy.disableHeartsPenalty && !feedback && opts.mode !== 'placement' && opts.mode !== 'recover-heart') {
-      document.querySelector('.feedback-bar')?.remove();
-      shell.body.innerHTML = `
-        <section class="clay-card" style="padding:32px 26px;max-width:520px;margin:20px auto 0;text-align:center;">
-          <div style="width:64px;height:64px;border-radius:20px;background:var(--ac-err-soft);border:2px solid var(--ac-err);color:var(--ac-err);display:inline-flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;margin-bottom:12px;">♥</div>
-          <h2 style="margin:0 0 8px;font-size:23px;color:var(--ac-ink);">Hết Tim rồi!</h2>
-          <p style="margin:0 0 20px;font-size:14.5px;color:var(--ac-muted);line-height:1.55;">
-            Bạn có thể nạp đầy <strong>${maxHearts} Tim</strong> bằng Ngọc để tiếp tục ngay câu hiện tại (không mất tiến độ), hoặc ôn nhanh 5 câu để hồi Tim hoàn toàn miễn phí.
-          </p>
-          ${outOfHeartsNotice ? `<div style="margin-bottom:14px;padding:10px 12px;border-radius:12px;background:var(--ac-err-soft);color:var(--ac-err-deep);font-size:13px;font-weight:700;">${escapeHtml(outOfHeartsNotice)}</div>` : ''}
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <button type="button" class="btn btn-comm" data-ls-refill-gems style="width:100%;">Nạp đầy ${maxHearts} Tim ngay (${HEART_REFILL_GEM_PRICE} Ngọc)</button>
-            <a href="#/${lang}/recover-heart" class="btn btn-listen" style="width:100%;box-sizing:border-box;">Ôn 5 câu hồi Tim miễn phí</a>
-            <a href="#/${lang}/path" class="btn btn-soft" style="width:100%;box-sizing:border-box;">Tạm dừng · Về Lộ trình</a>
-          </div>
-        </section>
-      `;
-      shell.body.querySelector('[data-ls-refill-gems]')?.addEventListener('click', async () => {
-        const res = await spendGems(HEART_REFILL_GEM_PRICE);
-        if (res.ok) {
-          hearts = maxHearts;
-          outOfHeartsNotice = '';
-          audioService.playSfx('cheer');
-          render();
-        } else {
-          outOfHeartsNotice = res.error ?? 'Chưa đủ Ngọc — hãy chọn Ôn 5 câu hồi Tim miễn phí nhé!';
-          render();
-        }
-      });
       return;
     }
 

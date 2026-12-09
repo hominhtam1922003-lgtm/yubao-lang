@@ -69,7 +69,6 @@ import { isGuestMode } from '../services/authService';
 import {
   resolveNextHeartsAfterWrongAnswer,
   resolvePracticeSessionMode,
-  shouldBlockLessonOnZeroHearts,
   shouldDeductHeartOnWrongAnswer,
 } from '../services/learningPenaltyPolicy';
 import { recordUnitCompletedAt } from '../services/retentionCheck14Day';
@@ -541,7 +540,6 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   let sessionRestStreak = progress.streak;
   let recordedSummary = false;
   let resolvedMistakesCount = 0;
-  let heartEmptyPrompt = false;
   const autoStartLesson =
     typeof window !== 'undefined' && parseHashRoute(window.location.hash).query.get('autostart') === '1';
   let showGrammarIntro = opts.mode === 'unit' && lessonWords.length > 0 && !autoStartLesson;
@@ -1020,10 +1018,6 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           isRetry: true,
           seenAnswer: true,
         });
-      }
-      const allowZeroHeartBlock: boolean = shouldBlockLessonOnZeroHearts('zh');
-      if (allowZeroHeartBlock && hearts === 0 && !isChildProfile && !agePolicy.disableHeartsPenalty && opts.mode !== 'placement' && opts.mode !== 'recover-heart') {
-        heartEmptyPrompt = true;
       }
       const dynamicCoach =
         buildSmartMistakeCoach({
@@ -2185,18 +2179,6 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           </div>
         </div>
 
-        ${
-          heartEmptyPrompt
-            ? `<div style="padding:14px 16px;border-radius:16px;background:var(--ac-err-soft);border:1.5px solid rgba(239,68,68,0.4);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-                <div style="font-size:13.5px;font-weight:700;color:var(--ac-err-deep);">Bạn vừa hết ${maxHearts} tim. Ôn nhanh 5 câu miễn phí hoặc hồi ngay để tiếp tục.</div>
-                <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                  <a href="#/duo/recover-heart" class="btn btn-sm btn-comm">Ôn 5 câu hồi Tim</a>
-                  <button type="button" class="btn btn-sm btn-soft" data-duo-refill-hearts>Hồi ngay</button>
-                </div>
-              </div>`
-            : ''
-        }
-
         ${retryBanner}
 
         <div style="margin-bottom:10px;">
@@ -2471,13 +2453,6 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       userPinnedPinyin = nextVal;
       supportAutoPinyin = false;
       void saveSettings({ pinyinMode: nextVal ? 'all' : 'off' });
-      render();
-    });
-
-    shell.body.querySelector('[data-duo-refill-hearts]')?.addEventListener('click', () => {
-      hearts = maxHearts;
-      heartEmptyPrompt = false;
-      audioService.playSfx('coin');
       render();
     });
 
