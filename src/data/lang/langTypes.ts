@@ -21,6 +21,8 @@ export interface LangVocabItem {
   meaningVi: string;
   pos?: string;
   noteVi?: string;
+  /** Nhãn nhóm tuổi tối thiểu phù hợp của nội dung (DT2-004). */
+  ageBand?: '4-6' | '7-11' | '12+' | 'adult';
   audio?: string; // Đường dẫn MP3 đóng gói tùy chọn (ưu tiên phát trước TTS thiết bị)
   example: LangExample;
   examples?: LangExample[]; // Câu ví dụ mở rộng đa ngữ cảnh tránh học vẹt

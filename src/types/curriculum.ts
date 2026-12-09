@@ -22,6 +22,8 @@ export interface WordItem {
   literalVi?: string;
   usageNoteVi?: string;
   partOfSpeech?: string;
+  /** Nhãn nhóm tuổi tối thiểu phù hợp của nội dung (DT2-004). */
+  ageBand?: '4-6' | '7-11' | '12+' | 'adult';
   audio?: string;
   examples: ExampleSentence[];
 }

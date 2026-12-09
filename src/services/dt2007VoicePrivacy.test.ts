@@ -11,7 +11,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { closeParentGateModal, resetParentGateSession } from '../components/ParentGateModal';
-import { closeVoiceConsentModal, openVoiceConsentModal } from '../components/VoiceConsentModal';
+import { closeVoiceConsentModal, openVoiceConsentModal, requestVoiceCloudGate } from '../components/VoiceConsentModal';
+import { renderAiTutorScreen } from '../screens/AiTutorScreen';
 import { startRouter, stopRouter, waitForRouterIdle } from '../router';
 import { isVoiceCloudAllowedForSettings } from './ageBandPolicy';
 import { clearAllDbStores, resetDbHandle } from './db';
@@ -191,31 +192,95 @@ describe('DT2-007: Quyền riêng tư giọng nói Web Speech (Apple/Google) + m
     expect((await ensureSettings()).voiceCloudAllowed).toBe(false);
   }, 15000);
 
-  it('bấm nút chấm nói Web Speech trên bài học của hồ sơ trẻ KHÔNG khởi động SpeechRecognition khi công tắc tắt', async () => {
-    // Giả lập trình duyệt có webkitSpeechRecognition để kiểm chứng 0 lần khởi tạo khi công tắc đang tắt!
+  it('mọi đường mở mic Web Speech ở tất cả màn hình (AiTutorScreen, DuoLessonScreen, LangLessonScreen) đi qua đúng 1 cổng & start = 0 lần khi bị chặn', async () => {
+    // 1. Giả lập trình duyệt có webkitSpeechRecognition để đếm chính xác số lần .start() được gọi
     const startSpy = vi.fn();
     class FakeSpeechRecognition {
+      lang = '';
+      continuous = false;
+      interimResults = false;
+      maxAlternatives = 1;
+      onresult: unknown = null;
+      onerror: unknown = null;
+      onend: unknown = null;
       start = startSpy;
       stop = vi.fn();
       abort = vi.fn();
     }
     vi.stubGlobal('webkitSpeechRecognition', FakeSpeechRecognition);
 
-    await saveSettings({
-      activeLang: 'zh',
-      ageBand: '7-11',
-      voiceCloudAllowed: false,
-      onboardingDone: true,
-      onboardingVersion: 3,
-    });
+    // 2. Kiểm tra tĩnh toàn bộ src/screens/*.ts: MỌI màn hình gọi recognizeOnce ĐỀU phải dùng requestVoiceCloudGate
+    const screensDir = path.resolve(REPO_ROOT, 'src/screens');
+    const screensCallingRecognize: string[] = [];
+    for (const f of fs.readdirSync(screensDir)) {
+      if (!f.endsWith('.ts') || f.endsWith('.test.ts')) continue;
+      const src = fs.readFileSync(path.join(screensDir, f), 'utf8');
+      if (/\brecognizeOnce\s*\(/.test(src)) {
+        screensCallingRecognize.push(f);
+        expect(src, `${f} gọi recognizeOnce nhưng thiếu cổng requestVoiceCloudGate`).toContain('requestVoiceCloudGate');
+      }
+    }
+    expect(screensCallingRecognize.sort()).toEqual([
+      'AiTutorScreen.ts',
+      'DuoLessonScreen.ts',
+      'LangLessonScreen.ts',
+    ]);
 
-    // Kiểm tra mã nguồn DuoLessonScreen & LangLessonScreen đều chặn bằng isVoiceCloudAllowedForSettings + openVoiceConsentModal trước recognizeOnce
-    const duoSrc = fs.readFileSync(path.resolve(REPO_ROOT, 'src/screens/DuoLessonScreen.ts'), 'utf8');
-    const langSrc = fs.readFileSync(path.resolve(REPO_ROOT, 'src/screens/LangLessonScreen.ts'), 'utf8');
-    expect(duoSrc).toContain('isVoiceCloudAllowedForSettings(settings)');
-    expect(duoSrc).toContain('openVoiceConsentModal');
-    expect(langSrc).toContain('isVoiceCloudAllowedForSettings(settings)');
-    expect(langSrc).toContain('openVoiceConsentModal');
-    expect(startSpy).not.toHaveBeenCalled();
+    // 3. Kiểm tra LIVE trên AiTutorScreen cho CẢ 3 band trẻ khi tắt gửi giọng -> bấm [data-ai-mic] -> start = 0 lần & mở modal đồng ý!
+    for (const childBand of ['4-6', '7-11', '12+'] as const) {
+      startSpy.mockClear();
+      closeVoiceConsentModal();
+      await saveSettings({
+        activeLang: 'zh',
+        ageBand: childBand,
+        voiceCloudAllowed: false,
+        onboardingDone: true,
+        onboardingVersion: 3,
+      });
+
+      const aiRoot = document.createElement('div');
+      document.body.appendChild(aiRoot);
+      const cleanupAi = await renderAiTutorScreen(aiRoot, 'zh');
+
+      const micBtn = aiRoot.querySelector<HTMLButtonElement>('[data-ai-mic]');
+      expect(micBtn).not.toBeNull();
+      micBtn?.click();
+      await flush(30);
+
+      // KHẲNG ĐỊNH CỨNG: start = 0 lần khi bị chặn + màn hình đồng ý hiển thị đúng luồng Apple/Google
+      expect(startSpy).toHaveBeenCalledTimes(0);
+      const modal = document.querySelector<HTMLElement>('[data-voice-consent-modal]');
+      expect(modal).not.toBeNull();
+      expect(modal?.textContent).toContain('Apple');
+      expect(modal?.textContent).toContain('Google');
+
+      // Bấm từ chối -> start vẫn = 0 lần
+      modal?.querySelector<HTMLButtonElement>('[data-vc-decline]')?.click();
+      await flush(20);
+      expect(startSpy).toHaveBeenCalledTimes(0);
+
+      cleanupAi();
+      aiRoot.remove();
+    }
+
+    // 4. Kiểm tra trực tiếp requestVoiceCloudGate (cổng chung của DuoLessonScreen + LangLessonScreen + AiTutorScreen) khi bị chặn: start = 0
+    const blockedSettings = await saveSettings({ ageBand: '7-11', voiceCloudAllowed: false });
+    const allowedCb = vi.fn();
+    expect(requestVoiceCloudGate({ settings: blockedSettings, onAllowed: allowedCb })).toBe(false);
+    expect(allowedCb).not.toHaveBeenCalled();
+    expect(startSpy).toHaveBeenCalledTimes(0);
+    expect(document.querySelector('[data-voice-consent-modal]')).not.toBeNull();
+    closeVoiceConsentModal();
+
+    // 5. Khi hồ sơ Người lớn (adult) bấm mic ở AiTutorScreen -> được phép chạy qua cổng (start = 1)
+    await saveSettings({ activeLang: 'zh', ageBand: 'adult', voiceCloudAllowed: undefined });
+    const adultRoot = document.createElement('div');
+    document.body.appendChild(adultRoot);
+    const cleanupAdult = await renderAiTutorScreen(adultRoot, 'zh');
+    adultRoot.querySelector<HTMLButtonElement>('[data-ai-mic]')?.click();
+    await flush(20);
+    expect(startSpy).toHaveBeenCalledTimes(1);
+    cleanupAdult();
+    adultRoot.remove();
   });
 });

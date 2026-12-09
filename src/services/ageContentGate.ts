@@ -12,7 +12,51 @@ import type { DuoQuestion } from './duoSessionGenerator';
 import type { LangQuestion } from './langCourseEngine';
 import type { WordItem } from '../types/curriculum';
 
-export type SensitiveCategory = 'alcohol-smoking' | 'dating-romance' | 'marriage-divorce' | 'business-adult';
+export type SensitiveCategory =
+  | 'alcohol-smoking'
+  | 'dating-romance'
+  | 'marriage-divorce'
+  | 'business-adult'
+  | 'explicit-age-band'
+  | 'missing-age-band';
+
+export const VALID_CONTENT_AGE_BANDS: readonly AgeBand[] = ['4-6', '7-11', '12+', 'adult'];
+
+export function isValidContentAgeBand(val: unknown): val is AgeBand {
+  return typeof val === 'string' && (VALID_CONTENT_AGE_BANDS as readonly string[]).includes(val);
+}
+
+export interface ContentIngestionItem {
+  id: string;
+  lang?: 'zh' | 'en' | 'ja';
+  text: string;
+  meaningVi: string;
+  /** Trường nhãn nhóm tuổi BẮT BUỘC khi nhập nội dung mới vào kho (DT2-004). */
+  ageBand?: AgeBand | string | null;
+  examples?: Array<{ text?: string; hanzi?: string; target?: string; vi?: string }>;
+}
+
+export interface ContentIngestionViolation {
+  code: 'missing-age-band' | 'invalid-age-band' | 'sensitive-topic-exceeds-age-band';
+  category?: SensitiveCategory;
+  declaredBand?: string | null;
+  minAllowedBand?: AgeBand;
+  reasonVi: string;
+}
+
+export interface ContentIngestionCheckResult {
+  ok: boolean;
+  id: string;
+  inferredMinBand: AgeBand;
+  violations: ContentIngestionViolation[];
+}
+
+export interface ContentIngestionBatchResult {
+  ok: boolean;
+  totalChecked: number;
+  passedCount: number;
+  rejected: ContentIngestionCheckResult[];
+}
 
 export interface ContentGateMatch {
   category: SensitiveCategory;
@@ -69,6 +113,91 @@ export function isBandAtLeast(band: AgeBand, minAllowedBand: AgeBand): boolean {
 }
 
 /**
+ * Suy luận band tuổi tối thiểu an toàn từ nội dung văn bản (từ + nghĩa + câu ví dụ).
+ * Dùng cho cổng kiểm định khi nhập nội dung (DT2-004).
+ */
+export function inferSafeMinAgeBandForText(text: string): AgeBand {
+  if (!text) return '4-6';
+  let minBand: AgeBand = '4-6';
+  for (const rule of GATE_RULES) {
+    if (rule.pattern.test(text) && BAND_RANK[rule.minAllowedBand] > BAND_RANK[minBand]) {
+      minBand = rule.minAllowedBand;
+    }
+  }
+  return minBand;
+}
+
+/**
+ * Cổng kiểm định nội dung LÚC NHẬP DỮ KIỆN (DT2-004):
+ * 1. BẮT BUỘC có trường `ageBand` hợp lệ (`4-6` | `7-11` | `12+` | `adult`). Thiếu hoặc sai giá trị -> CHẶN.
+ * 2. Quét từ + nghĩa + toàn bộ câu ví dụ theo danh sách chủ đề nhạy cảm 3 ngôn ngữ:
+ *    nếu nội dung chứa chủ đề cần band lớn hơn `ageBand` đã khai -> CHẶN (không cho lọt vào kho hồ sơ trẻ).
+ */
+export function validateContentItemForIngestion(item: ContentIngestionItem): ContentIngestionCheckResult {
+  const violations: ContentIngestionViolation[] = [];
+  const exText = (item.examples ?? [])
+    .map((e) => `${e.text ?? ''} ${e.hanzi ?? ''} ${e.target ?? ''} ${e.vi ?? ''}`)
+    .join(' ');
+  const fullText = `${item.text ?? ''} ${item.meaningVi ?? ''} ${exText}`.trim();
+  const inferredMinBand = inferSafeMinAgeBandForText(fullText);
+
+  if (item.ageBand === undefined || item.ageBand === null || String(item.ageBand).trim() === '') {
+    violations.push({
+      code: 'missing-age-band',
+      category: 'missing-age-band',
+      declaredBand: null,
+      minAllowedBand: inferredMinBand,
+      reasonVi: `Mục "${item.id}" thiếu trường bắt buộc ageBand (cần khai 1 trong 4 mức: 4-6, 7-11, 12+, adult; mức tối thiểu an toàn suy luận: ${inferredMinBand}).`,
+    });
+  } else if (!isValidContentAgeBand(item.ageBand)) {
+    violations.push({
+      code: 'invalid-age-band',
+      category: 'missing-age-band',
+      declaredBand: String(item.ageBand),
+      minAllowedBand: inferredMinBand,
+      reasonVi: `Mục "${item.id}" khai ageBand="${String(item.ageBand)}" không hợp lệ (chỉ chấp nhận 4-6, 7-11, 12+, adult).`,
+    });
+  } else {
+    // Có ageBand hợp lệ -> kiểm chéo với bộ quét chủ đề nhạy cảm 3 ngôn ngữ
+    for (const rule of GATE_RULES) {
+      if (!isBandAtLeast(item.ageBand, rule.minAllowedBand) && rule.pattern.test(fullText)) {
+        violations.push({
+          code: 'sensitive-topic-exceeds-age-band',
+          category: rule.category,
+          declaredBand: item.ageBand,
+          minAllowedBand: rule.minAllowedBand,
+          reasonVi: `Mục "${item.id}" gắn nhãn ageBand="${item.ageBand}" nhưng chứa nội dung "${rule.category}" yêu cầu tối thiểu "${rule.minAllowedBand}": ${rule.reasonVi}`,
+        });
+      }
+    }
+  }
+
+  return {
+    ok: violations.length === 0,
+    id: item.id,
+    inferredMinBand,
+    violations,
+  };
+}
+
+/**
+ * Quét cả lô nội dung lúc nhập dữ kiện (ZH / EN / JA) — chặn mọi mục thiếu `ageBand` hoặc gắn nhãn thấp hơn độ tuổi chủ đề nhạy cảm.
+ */
+export function validateContentBatchForIngestion(items: ContentIngestionItem[]): ContentIngestionBatchResult {
+  const rejected: ContentIngestionCheckResult[] = [];
+  for (const item of items) {
+    const res = validateContentItemForIngestion(item);
+    if (!res.ok) rejected.push(res);
+  }
+  return {
+    ok: rejected.length === 0,
+    totalChecked: items.length,
+    passedCount: items.length - rejected.length,
+    rejected,
+  };
+}
+
+/**
  * Kiểm tra một đoạn văn bản (từ + nghĩa) xem có thuộc chủ đề nhạy cảm cần cổng tuổi hay không.
  * Nếu `band === 'adult'` luôn trả `null` (không bao giờ chặn oan người lớn).
  */
@@ -106,6 +235,7 @@ export interface AuditedBlockedItem {
 export function auditZhWordsForAgeBand(
   words: WordItem[],
   band: AgeBand,
+  opts?: { requireExplicitAgeBand?: boolean },
 ): { allowed: WordItem[]; blocked: AuditedBlockedItem[]; strippedExamplesCount: number } {
   if (band === 'adult') {
     return { allowed: words, blocked: [], strippedExamplesCount: 0 };
@@ -115,7 +245,31 @@ export function auditZhWordsForAgeBand(
   let strippedExamplesCount = 0;
 
   for (const w of words) {
-    // Kiểm tra bản thân từ + nghĩa trước (trừ khách sạn đơn thuần không có "quán rượu")
+    // 1. Kiểm trường ageBand tường minh (DT2-004): nếu thiếu ở chế độ strict hoặc gắn nhãn cao hơn band hiện tại -> chặn!
+    if (opts?.requireExplicitAgeBand && !isValidContentAgeBand(w.ageBand)) {
+      blocked.push({
+        id: w.id,
+        label: w.hanzi,
+        meaningVi: w.meaningVi,
+        category: 'missing-age-band',
+        minAllowedBand: 'adult',
+        reasonVi: 'Thiếu trường nhãn nhóm tuổi ageBand (không cho vào kho hồ sơ trẻ).',
+      });
+      continue;
+    }
+    if (isValidContentAgeBand(w.ageBand) && !isBandAtLeast(band, w.ageBand)) {
+      blocked.push({
+        id: w.id,
+        label: w.hanzi,
+        meaningVi: w.meaningVi,
+        category: 'explicit-age-band',
+        minAllowedBand: w.ageBand,
+        reasonVi: `Mục được gắn nhãn dành riêng cho nhóm tuổi từ "${w.ageBand}" trở lên.`,
+      });
+      continue;
+    }
+
+    // 2. Kiểm tra bản thân từ + nghĩa theo bộ quét chủ đề nhạy cảm
     const headText = `${w.hanzi} ${w.meaningVi}`;
     const headMatch = evaluateTextAgeGate(headText, band);
     if (headMatch) {
@@ -152,6 +306,7 @@ export function filterZhWordsForAgeBand(words: WordItem[], band: AgeBand): WordI
 export function auditLangWordsForAgeBand(
   words: LangVocabItem[],
   band: AgeBand,
+  opts?: { requireExplicitAgeBand?: boolean },
 ): { allowed: LangVocabItem[]; blocked: AuditedBlockedItem[] } {
   if (band === 'adult') {
     return { allowed: words, blocked: [] };
@@ -160,6 +315,28 @@ export function auditLangWordsForAgeBand(
   const blocked: AuditedBlockedItem[] = [];
 
   for (const w of words) {
+    if (opts?.requireExplicitAgeBand && !isValidContentAgeBand(w.ageBand)) {
+      blocked.push({
+        id: w.id,
+        label: w.text,
+        meaningVi: w.meaningVi,
+        category: 'missing-age-band',
+        minAllowedBand: 'adult',
+        reasonVi: 'Thiếu trường nhãn nhóm tuổi ageBand (không cho vào kho hồ sơ trẻ).',
+      });
+      continue;
+    }
+    if (isValidContentAgeBand(w.ageBand) && !isBandAtLeast(band, w.ageBand)) {
+      blocked.push({
+        id: w.id,
+        label: w.text,
+        meaningVi: w.meaningVi,
+        category: 'explicit-age-band',
+        minAllowedBand: w.ageBand,
+        reasonVi: `Mục được gắn nhãn dành riêng cho nhóm tuổi từ "${w.ageBand}" trở lên.`,
+      });
+      continue;
+    }
     const headMatch = evaluateTextAgeGate(`${w.text} ${w.meaningVi}`, band);
     if (headMatch) {
       blocked.push({
@@ -191,6 +368,9 @@ export function filterLangWordsForAgeBand(words: LangVocabItem[], band: AgeBand)
 export function filterDuoQuestionsForAgeBand<T extends DuoQuestion>(questions: T[], band: AgeBand): T[] {
   if (band === 'adult') return questions;
   return questions.filter((q) => {
+    if (isValidContentAgeBand(q.sourceWord?.ageBand) && !isBandAtLeast(band, q.sourceWord.ageBand)) {
+      return false;
+    }
     const probe = [
       q.hanzi ?? '',
       q.meaningVi ?? '',
@@ -209,6 +389,9 @@ export function filterDuoQuestionsForAgeBand<T extends DuoQuestion>(questions: T
 export function filterLangQuestionsForAgeBand<T extends LangQuestion>(questions: T[], band: AgeBand): T[] {
   if (band === 'adult') return questions;
   return questions.filter((q) => {
+    if (isValidContentAgeBand(q.sourceWord?.ageBand) && !isBandAtLeast(band, q.sourceWord.ageBand)) {
+      return false;
+    }
     const probe = [
       q.targetText ?? '',
       q.meaningVi ?? '',

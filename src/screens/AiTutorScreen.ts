@@ -4,6 +4,7 @@
  *   tự đọc hồ sơ từ vựng đã học của người dùng (từ FSRS + Yubao Brain) để đối thoại đúng trình độ.
  */
 import { renderAppShell } from '../components/AppShell';
+import { requestVoiceCloudGate } from '../components/VoiceConsentModal';
 import type { ActiveLanguage } from '../services/db';
 import { loadLangProgress } from '../services/langProgressStore';
 import { getEnglishAccent, stopLangSpeech } from '../services/langSpeech';
@@ -86,54 +87,70 @@ export async function renderAiTutorScreen(root: HTMLElement, forcedLang?: Active
       micStop = null;
     });
 
-    body.querySelector('[data-ai-mic]')?.addEventListener('click', async () => {
+    body.querySelector('[data-ai-mic]')?.addEventListener('click', () => {
       if (testingMic) return;
-      stopLangSpeech();
-      micAbort?.abort();
-      const abortCtrl = new AbortController();
-      const stopCtrl = new AbortController();
-      micAbort = abortCtrl;
-      micStop = stopCtrl;
-      testingMic = true;
-      micNotice = 'Đang nghe… hãy nói một câu ngắn rồi bấm dừng.';
-      micNoticeIsErr = false;
-      const bcp = lang === 'en' ? getEnglishAccent() : lang === 'ja' ? 'ja-JP' : 'zh-CN';
-      const recPromise = recognizeOnce({
-        lang: bcp,
-        timeoutMs: 10000,
-        signal: abortCtrl.signal,
-        stopSignal: stopCtrl.signal,
-        onInterim: (live) => {
-          if (!testingMic) return;
-          micNotice = `Đang nghe: “${live}”…`;
-          const el = body.querySelector<HTMLElement>('[data-ai-mic-notice]');
-          if (el) el.textContent = micNotice;
+      // DT2-007: Mọi đường mở Web Speech mic bắt buộc đi qua cổng đồng ý duy nhất!
+      requestVoiceCloudGate({
+        settings,
+        onParentApproved: () => {
+          micNoticeIsErr = false;
+          micNotice = 'Phụ huynh đã bật nhận dạng giọng nói Web Speech — bấm "Kiểm tra Micro sẵn sàng" lần nữa để bắt đầu.';
+          render();
+        },
+        onDeclined: () => {
+          micNoticeIsErr = false;
+          micNotice = 'Đang giữ tắt gửi giọng tới Apple/Google cho hồ sơ trẻ em — không mở phiên Web Speech.';
+          render();
+        },
+        onAllowed: async () => {
+          stopLangSpeech();
+          micAbort?.abort();
+          const abortCtrl = new AbortController();
+          const stopCtrl = new AbortController();
+          micAbort = abortCtrl;
+          micStop = stopCtrl;
+          testingMic = true;
+          micNotice = 'Đang nghe… hãy nói một câu ngắn rồi bấm dừng.';
+          micNoticeIsErr = false;
+          const bcp = lang === 'en' ? getEnglishAccent() : lang === 'ja' ? 'ja-JP' : 'zh-CN';
+          const recPromise = recognizeOnce({
+            lang: bcp,
+            timeoutMs: 10000,
+            signal: abortCtrl.signal,
+            stopSignal: stopCtrl.signal,
+            onInterim: (live) => {
+              if (!testingMic) return;
+              micNotice = `Đang nghe: “${live}”…`;
+              const el = body.querySelector<HTMLElement>('[data-ai-mic-notice]');
+              if (el) el.textContent = micNotice;
+            },
+          });
+          render();
+          try {
+            const res = await recPromise;
+            if (micAbort === abortCtrl) micAbort = null;
+            if (micStop === stopCtrl) micStop = null;
+            testingMic = false;
+            micNoticeIsErr = !res.transcript.trim();
+            micNotice = res.transcript.trim()
+              ? `Micro hoạt động tốt! Hệ thống nghe được: "${res.transcript.trim()}".`
+              : 'Chưa nghe rõ tiếng — hãy nói gần micro hơn nhé.';
+            render();
+          } catch (err) {
+            if (micAbort === abortCtrl) micAbort = null;
+            if (micStop === stopCtrl) micStop = null;
+            testingMic = false;
+            const kind = err instanceof RecognizeError ? err.kind : 'unknown';
+            if (kind === 'aborted') return;
+            micNoticeIsErr = true;
+            micNotice =
+              err instanceof RecognizeError
+                ? recognizeErrorMessage(err.kind)
+                : 'Không mở được micro trên thiết bị này.';
+            render();
+          }
         },
       });
-      render();
-      try {
-        const res = await recPromise;
-        if (micAbort === abortCtrl) micAbort = null;
-        if (micStop === stopCtrl) micStop = null;
-        testingMic = false;
-        micNoticeIsErr = !res.transcript.trim();
-        micNotice = res.transcript.trim()
-          ? `Micro hoạt động tốt! Hệ thống nghe được: "${res.transcript.trim()}".`
-          : 'Chưa nghe rõ tiếng — hãy nói gần micro hơn nhé.';
-        render();
-      } catch (err) {
-        if (micAbort === abortCtrl) micAbort = null;
-        if (micStop === stopCtrl) micStop = null;
-        testingMic = false;
-        const kind = err instanceof RecognizeError ? err.kind : 'unknown';
-        if (kind === 'aborted') return;
-        micNoticeIsErr = true;
-        micNotice =
-          err instanceof RecognizeError
-            ? recognizeErrorMessage(err.kind)
-            : 'Không mở được micro trên thiết bị này.';
-        render();
-      }
     });
   };
 

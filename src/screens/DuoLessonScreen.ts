@@ -1,12 +1,11 @@
 import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderFocusShell } from '../components/AppShell';
 import { openAuthModal } from '../components/AuthModal';
-import { openVoiceConsentModal } from '../components/VoiceConsentModal';
+import { requestVoiceCloudGate } from '../components/VoiceConsentModal';
 import { parseHashRoute } from '../router';
 import {
   getAgeBandPolicy,
   isChildAgeBand,
-  isVoiceCloudAllowedForSettings,
   resolveEffectiveAgeBand,
 } from '../services/ageBandPolicy';
 import { filterDuoQuestionsForAgeBand, filterZhWordsForAgeBand } from '../services/ageContentGate';
@@ -2315,100 +2314,99 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       render();
     });
 
-    shell.body.querySelector('[data-duo-asr]')?.addEventListener('click', async () => {
+    shell.body.querySelector('[data-duo-asr]')?.addEventListener('click', () => {
       if (isListeningAsr || feedback) return;
-      // DT2-007: Hồ sơ trẻ mặc định tắt gửi giọng qua Web Speech (Apple/Google) cho tới khi phụ huynh đồng ý
-      if (!isVoiceCloudAllowedForSettings(settings)) {
-        openVoiceConsentModal({
-          learnerName: settings.learnerName,
-          onAllow: () => {
-            settings.voiceCloudAllowed = true;
-            speakStatusIsErr = false;
-            speakStatus = 'Phụ huynh đã bật nhận dạng giọng nói Web Speech — bấm "Nói để chấm điểm" lần nữa để bắt đầu.';
-            render();
-          },
-          onDecline: () => {
-            speakStatusIsErr = false;
-            speakStatus = 'Đang giữ tắt gửi giọng tới Apple/Google — bé có thể bấm "Thu âm tự nghe" ngay trên máy.';
-            render();
+      // DT2-007: Mọi đường mở Web Speech mic bắt buộc đi qua cổng đồng ý duy nhất!
+      const startAsr = async () => {
+        stopAllMicCapture();
+        audioService.stop();
+        stopLangSpeech();
+        stopRecordedPlayback();
+        const myToken = questionToken;
+        const controller = new AbortController();
+        const stopController = new AbortController();
+        activeAsrAbort = controller;
+        activeAsrStop = stopController;
+        isListeningAsr = true;
+        speakStatusIsErr = false;
+        speakStatus = 'Đang nghe… hãy đọc rõ câu tiếng Trung rồi dừng hoặc bấm "Dừng & chấm".';
+        // Khởi động SpeechRecognition NGAY trong sự kiện click (không await trước để giữ user gesture trên Safari/mobile)
+        const recognitionPromise = recognizeOnce({
+          target: q.hanzi,
+          lang: 'zh-CN',
+          timeoutMs: 14000,
+          signal: controller.signal,
+          stopSignal: stopController.signal,
+          onInterim: (liveText) => {
+            if (myToken !== questionToken || !isListeningAsr) return;
+            speakStatus = `Đang nghe: “${liveText}” — đọc xong bấm "Dừng & chấm".`;
+            const stEl = shell.body.querySelector<HTMLElement>('[data-duo-speak-status]');
+            if (stEl) stEl.textContent = speakStatus;
           },
         });
-        return;
-      }
-      stopAllMicCapture();
-      audioService.stop();
-      stopLangSpeech();
-      stopRecordedPlayback();
-      const myToken = questionToken;
-      const controller = new AbortController();
-      const stopController = new AbortController();
-      activeAsrAbort = controller;
-      activeAsrStop = stopController;
-      isListeningAsr = true;
-      speakStatusIsErr = false;
-      speakStatus = 'Đang nghe… hãy đọc rõ câu tiếng Trung rồi dừng hoặc bấm "Dừng & chấm".';
-      // Khởi động SpeechRecognition NGAY trong sự kiện click (không await trước để giữ user gesture trên Safari/mobile)
-      const recognitionPromise = recognizeOnce({
-        target: q.hanzi,
-        lang: 'zh-CN',
-        timeoutMs: 14000,
-        signal: controller.signal,
-        stopSignal: stopController.signal,
-        onInterim: (liveText) => {
-          if (myToken !== questionToken || !isListeningAsr) return;
-          speakStatus = `Đang nghe: “${liveText}” — đọc xong bấm "Dừng & chấm".`;
-          const stEl = shell.body.querySelector<HTMLElement>('[data-duo-speak-status]');
-          if (stEl) stEl.textContent = speakStatus;
+        render();
+        try {
+          const res = await recognitionPromise;
+          if (activeAsrAbort === controller) activeAsrAbort = null;
+          if (activeAsrStop === stopController) activeAsrStop = null;
+          if (myToken !== questionToken || queue[qIdx]?.id !== q.id || feedback) return;
+          isListeningAsr = false;
+          const best = pickBestChinesePronunciationScore(
+            q.hanzi ?? '',
+            res.alternatives.length > 0 ? res.alternatives : [res.transcript],
+          );
+          lastHeardText = best.transcript || res.transcript;
+          const sc = best.score;
+          lastSpeechScore = sc;
+          if (sc.verdict === 'passed') {
+            sessionOutcome.recordSpeaking('asr-passed');
+            speakStatusIsErr = false;
+            speakStatus = `Đạt — ${sc.reasonVi} Bấm "Tiếp tục" bên dưới để sang câu tiếp theo.`;
+            finishQuestion(true, q, `Đạt — ${sc.reasonVi}`);
+          } else {
+            sessionOutcome.recordSpeaking('asr-below-threshold');
+            // DT2-080: Lượt ASR trượt ghi ok=false vào brain để theta.speak có lực kéo hai chiều
+            recordBrainAttempt({
+              lang: 'zh',
+              questionKind: 'quick-speak',
+              ok: false,
+              itemId: q.sourceWord?.id ?? q.id,
+              isPlacement,
+            });
+            speakStatusIsErr = true;
+            speakStatus = `Chưa rõ — ${sc.reasonVi} Nghe mẫu rồi bấm "Nói lại để chấm điểm" đọc rõ các chữ màu đỏ nhé.`;
+            render();
+          }
+        } catch (err) {
+          if (activeAsrAbort === controller) activeAsrAbort = null;
+          if (activeAsrStop === stopController) activeAsrStop = null;
+          if (myToken !== questionToken || queue[qIdx]?.id !== q.id) return;
+          isListeningAsr = false;
+          const kind = err instanceof RecognizeError ? err.kind : 'unknown';
+          if (kind === 'aborted') {
+            render();
+            return;
+          }
+          asrFailedOnce = true;
+          speakStatusIsErr = true;
+          speakStatus = `${recognizeErrorMessage(kind)} Bạn có thể thử nói lại, dùng "Thu âm tự nghe" để tự đối chiếu, hoặc bấm tắt bài nói 1 giờ.`;
+          render();
+        }
+      };
+      requestVoiceCloudGate({
+        settings,
+        onAllowed: startAsr,
+        onParentApproved: () => {
+          speakStatusIsErr = false;
+          speakStatus = 'Phụ huynh đã bật nhận dạng giọng nói Web Speech — bấm "Nói để chấm điểm" lần nữa để bắt đầu.';
+          render();
+        },
+        onDeclined: () => {
+          speakStatusIsErr = false;
+          speakStatus = 'Đang giữ tắt gửi giọng tới Apple/Google — bé có thể bấm "Thu âm tự nghe" ngay trên máy.';
+          render();
         },
       });
-      render();
-      try {
-        const res = await recognitionPromise;
-        if (activeAsrAbort === controller) activeAsrAbort = null;
-        if (activeAsrStop === stopController) activeAsrStop = null;
-        if (myToken !== questionToken || queue[qIdx]?.id !== q.id || feedback) return;
-        isListeningAsr = false;
-        const best = pickBestChinesePronunciationScore(
-          q.hanzi ?? '',
-          res.alternatives.length > 0 ? res.alternatives : [res.transcript],
-        );
-        lastHeardText = best.transcript || res.transcript;
-        const sc = best.score;
-        lastSpeechScore = sc;
-        if (sc.verdict === 'passed') {
-          sessionOutcome.recordSpeaking('asr-passed');
-          speakStatusIsErr = false;
-          speakStatus = `Đạt — ${sc.reasonVi} Bấm "Tiếp tục" bên dưới để sang câu tiếp theo.`;
-          finishQuestion(true, q, `Đạt — ${sc.reasonVi}`);
-        } else {
-          sessionOutcome.recordSpeaking('asr-below-threshold');
-          // DT2-080: Lượt ASR trượt ghi ok=false vào brain để theta.speak có lực kéo hai chiều
-          recordBrainAttempt({
-            lang: 'zh',
-            questionKind: 'quick-speak',
-            ok: false,
-            itemId: q.sourceWord?.id ?? q.id,
-            isPlacement,
-          });
-          speakStatusIsErr = true;
-          speakStatus = `Chưa rõ — ${sc.reasonVi} Nghe mẫu rồi bấm "Nói lại để chấm điểm" đọc rõ các chữ màu đỏ nhé.`;
-          render();
-        }
-      } catch (err) {
-        if (activeAsrAbort === controller) activeAsrAbort = null;
-        if (activeAsrStop === stopController) activeAsrStop = null;
-        if (myToken !== questionToken || queue[qIdx]?.id !== q.id) return;
-        isListeningAsr = false;
-        const kind = err instanceof RecognizeError ? err.kind : 'unknown';
-        if (kind === 'aborted') {
-          render();
-          return;
-        }
-        asrFailedOnce = true;
-        speakStatusIsErr = true;
-        speakStatus = `${recognizeErrorMessage(kind)} Bạn có thể thử nói lại, dùng "Thu âm tự nghe" để tự đối chiếu, hoặc bấm tắt bài nói 1 giờ.`;
-        render();
-      }
     });
 
     shell.body.querySelector('[data-duo-rec]')?.addEventListener('click', async () => {

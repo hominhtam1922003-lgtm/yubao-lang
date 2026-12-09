@@ -6,6 +6,8 @@
  * - Nếu từ chối hoặc chưa bật: 0 phiên Web Speech được mở; con vẫn có thể thu âm WAV tự nghe ngay trên máy.
  */
 
+import { isVoiceCloudAllowedForSettings } from '../services/ageBandPolicy';
+import type { SettingsRecord } from '../services/db';
 import { saveSettings } from '../services/srsEngine';
 import { escapeHtml } from '../utils/html';
 import { openParentGateModal } from './ParentGateModal';
@@ -91,4 +93,34 @@ export function openVoiceConsentModal(opts: {
 
   document.body.appendChild(modal);
   activeVoiceConsentModal = modal;
+}
+
+/**
+ * Cổng duy nhất kiểm soát mọi đường mở Web Speech API (Apple/Google) trên toàn bộ màn hình (DT2-007):
+ * - Nếu hồ sơ đã được phép gửi giọng (`isVoiceCloudAllowedForSettings(settings) === true`):
+ *   gọi `onAllowed` ĐỒNG BỘ (giữ nguyên user gesture trên Safari/iOS) và trả `true`.
+ * - Nếu chưa được phép (mọi band trẻ mặc định tắt, hoặc phụ huynh đã tắt công tắc):
+ *   mở `openVoiceConsentModal`, trả `false` và bảo đảm 0 phiên `SpeechRecognition` nào được khởi động.
+ */
+export function requestVoiceCloudGate(opts: {
+  settings: SettingsRecord;
+  onAllowed: () => void | Promise<void>;
+  onParentApproved?: () => void | Promise<void>;
+  onDeclined?: () => void;
+}): boolean {
+  if (isVoiceCloudAllowedForSettings(opts.settings)) {
+    void opts.onAllowed();
+    return true;
+  }
+  openVoiceConsentModal({
+    learnerName: opts.settings.learnerName,
+    onAllow: async () => {
+      opts.settings.voiceCloudAllowed = true;
+      await opts.onParentApproved?.();
+    },
+    onDecline: () => {
+      opts.onDeclined?.();
+    },
+  });
+  return false;
 }

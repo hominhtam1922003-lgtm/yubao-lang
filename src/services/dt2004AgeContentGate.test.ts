@@ -18,7 +18,11 @@ import {
   auditLangWordsForAgeBand,
   auditZhWordsForAgeBand,
   evaluateTextAgeGate,
+  inferSafeMinAgeBandForText,
   isTrackAllowedByAgeGate,
+  validateContentBatchForIngestion,
+  validateContentItemForIngestion,
+  type ContentIngestionItem,
 } from './ageContentGate';
 import { clearAllDbStores, resetDbHandle, type AgeBand } from './db';
 import { saveSettings } from './srsEngine';
@@ -229,4 +233,99 @@ describe('DT2-004: Cổng nội dung theo tuổi (liệt kê từng mục bị c
     await waitForRouterIdle();
     expect(root.querySelector('[data-switch-track="bct"]')).not.toBeNull();
   }, 15000);
+
+  it('DT2-004 (test gieo lúc nhập dữ kiện): chặn mục thiếu ageBand, chặn chủ đề nhạy cảm gắn nhãn trẻ, tôn trọng trường ageBand tường minh', () => {
+    // 1. Gieo lô dữ liệu hỗn hợp lúc nhập dữ kiện
+    const seededBatch: ContentIngestionItem[] = [
+      // Mục sạch gắn đúng nhãn trẻ -> ĐẠT
+      { id: 'seed-ok-kid', lang: 'zh', text: '苹果', meaningVi: 'quả táo', ageBand: '4-6' },
+      // Mục rượu gắn đúng nhãn adult -> ĐẠT
+      { id: 'seed-ok-adult', lang: 'zh', text: '啤酒', meaningVi: 'bia', ageBand: 'adult' },
+      // GIEO LỖI 1: Thiếu trường ageBand -> BỊ CHẶN
+      { id: 'seed-missing-band', lang: 'zh', text: '水', meaningVi: 'nước' },
+      // GIEO LỖI 2: ageBand không hợp lệ -> BỊ CHẶN
+      { id: 'seed-bad-band', lang: 'en', text: 'apple', meaningVi: 'táo', ageBand: 'kids-all' },
+      // GIEO LỖI 3: Chủ đề hẹn hò (女朋友) gắn nhãn 4-6 -> BỊ CHẶN
+      { id: 'seed-dating-kid', lang: 'zh', text: '女朋友', meaningVi: 'bạn gái', ageBand: '4-6' },
+      // GIEO LỖI 4: Chủ đề rượu (お酒) gắn nhãn 12+ (yêu cầu adult) -> BỊ CHẶN
+      { id: 'seed-alcohol-teen', lang: 'ja', text: 'お酒', meaningVi: 'rượu', ageBand: '12+' },
+      // GIEO LỖI 5: Chủ đề ly hôn (离婚) gắn nhãn 7-11 -> BỊ CHẶN
+      { id: 'seed-divorce-kid', lang: 'zh', text: '离婚', meaningVi: 'ly hôn', ageBand: '7-11' },
+      // GIEO LỖI 6: Từ vô hại nhưng câu ví dụ chứa thuốc lá gắn nhãn 7-11 -> BỊ CHẶN
+      {
+        id: 'seed-example-smoke',
+        lang: 'zh',
+        text: '包',
+        meaningVi: 'gói',
+        ageBand: '7-11',
+        examples: [{ hanzi: '他每天抽一包烟。', vi: 'Anh ấy hút một gói thuốc lá mỗi ngày.' }],
+      },
+    ];
+
+    const batchRes = validateContentBatchForIngestion(seededBatch);
+    expect(batchRes.ok).toBe(false);
+    expect(batchRes.totalChecked).toBe(8);
+    expect(batchRes.passedCount).toBe(2);
+    expect(batchRes.rejected.map((r) => r.id)).toEqual([
+      'seed-missing-band',
+      'seed-bad-band',
+      'seed-dating-kid',
+      'seed-alcohol-teen',
+      'seed-divorce-kid',
+      'seed-example-smoke',
+    ]);
+
+    expect(validateContentItemForIngestion(seededBatch[2]).violations[0].code).toBe('missing-age-band');
+    expect(validateContentItemForIngestion(seededBatch[3]).violations[0].code).toBe('invalid-age-band');
+    expect(validateContentItemForIngestion(seededBatch[4]).violations[0].code).toBe('sensitive-topic-exceeds-age-band');
+    expect(validateContentItemForIngestion(seededBatch[5]).violations[0].minAllowedBand).toBe('adult');
+    expect(validateContentItemForIngestion(seededBatch[7]).violations[0].category).toBe('alcohol-smoking');
+    expect(inferSafeMinAgeBandForText('苹果 quả táo')).toBe('4-6');
+    expect(inferSafeMinAgeBandForText('女朋友 bạn gái')).toBe('12+');
+    expect(inferSafeMinAgeBandForText('啤酒 bia')).toBe('adult');
+
+    // 2. Trường ageBand tường minh trên WordItem & LangVocabItem được tôn trọng ngay cả khi từ không chứa từ khóa regex
+    const explicitWords: WordItem[] = [
+      {
+        id: 'seed-explicit-adult',
+        topicId: 1,
+        hanzi: '投资',
+        pinyin: 'tóuzī',
+        meaningVi: 'đầu tư',
+        radical: '扌',
+        level: 3,
+        ageBand: 'adult',
+        examples: [],
+      },
+      {
+        id: 'seed-no-band-strict',
+        topicId: 1,
+        hanzi: '猫',
+        pinyin: 'māo',
+        meaningVi: 'con mèo',
+        radical: '犭',
+        level: 1,
+        examples: [],
+      },
+      {
+        id: 'seed-explicit-kid',
+        topicId: 1,
+        hanzi: '苹果',
+        pinyin: 'píngguǒ',
+        meaningVi: 'quả táo',
+        radical: '艹',
+        level: 1,
+        ageBand: '4-6',
+        examples: [],
+      },
+    ];
+    const strictAudit = auditZhWordsForAgeBand(explicitWords, '7-11', { requireExplicitAgeBand: true });
+    expect(strictAudit.allowed.map((w) => w.id)).toEqual(['seed-explicit-kid']);
+    expect(strictAudit.blocked.map((b) => `${b.id}:${b.category}`)).toEqual([
+      'seed-explicit-adult:explicit-age-band',
+      'seed-no-band-strict:missing-age-band',
+    ]);
+    // Người lớn không bị chặn oan
+    expect(auditZhWordsForAgeBand(explicitWords, 'adult', { requireExplicitAgeBand: true }).allowed).toHaveLength(3);
+  });
 });
