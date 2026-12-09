@@ -94,6 +94,13 @@ import {
 } from '../services/speechScore';
 import { SessionGamingDetector } from '../services/antiGuessingGuard';
 import {
+  clearSessionDraft,
+  loadValidSessionDraft,
+  renderSessionDraftBannerHtml,
+  saveSessionDraft,
+  type LessonSessionDraft,
+} from '../services/sessionDraft';
+import {
   addCardToSrs,
   ensureProgress,
   ensureSettings,
@@ -395,6 +402,15 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     ? questions.filter((q) => q.kind !== 'quick-speak')
     : [...questions];
   const queue: LangQuestion[] = filterBlindListeningQuestions(mutedFiltered);
+  const draftRouteKey =
+    opts.mode === 'unit'
+      ? `${lang}:unit:u${unit.id}:s${stepIndex}`
+      : opts.mode === 'legendary'
+        ? `${lang}:legendary:u${unit.id}`
+        : `${lang}:${opts.mode}`;
+  const rawLoadedDraft = loadValidSessionDraft(draftRouteKey);
+  let pendingDraft: LessonSessionDraft | null =
+    rawLoadedDraft && rawLoadedDraft.kind === 'lang' ? rawLoadedDraft : null;
   let qIdx = 0;
   let hearts = maxHearts;
   let combo = 0;
@@ -822,12 +838,77 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         answer: q.explainVi,
       });
     }
+    pendingDraft = null;
+    persistLangDraft(qIdx + 1);
+    render();
+  };
+
+  const persistLangDraft = (checkpointIdx = qIdx) => {
+    if (done || sessionRestReached || checkpointIdx <= 0 || checkpointIdx >= queue.length) return;
+    const sum = sessionOutcome.getSummary();
+    saveSessionDraft({
+      schemaVersion: 1,
+      kind: 'lang',
+      routeKey: draftRouteKey,
+      lang,
+      savedAtMs: 0,
+      totalQuestions: queue.length,
+      currentIdx: checkpointIdx,
+      questionIds: queue.map((item) => item.id),
+      stats: {
+        attemptCount,
+        correctCount,
+        firstTryCorrectCount: sum.firstTryCorrect,
+        afterHintCorrectCount: sum.hintAssistedCorrect,
+        seenAnswerRetryCount: sum.seenAnswerRetryCorrect,
+        skippedCount: 0,
+        combo,
+        maxCombo,
+        hearts,
+        xpRunning: earnedXp,
+      },
+    });
+  };
+
+  const applyPendingLangDraft = () => {
+    if (!pendingDraft) return;
+    const d = pendingDraft;
+    pendingDraft = null;
+    if (d.questionIds.length > 0) {
+      const byId = new Map(queue.map((item) => [item.id, item]));
+      const reordered: LangQuestion[] = [];
+      const used = new Set<string>();
+      for (const id of d.questionIds) {
+        const found = byId.get(id);
+        if (found && !used.has(id)) {
+          reordered.push(found);
+          used.add(id);
+        }
+      }
+      for (const item of queue) {
+        if (!used.has(item.id)) reordered.push(item);
+      }
+      if (reordered.length > 0) {
+        queue.splice(0, queue.length, ...reordered);
+      }
+    }
+    qIdx = Math.max(0, Math.min(d.currentIdx, Math.max(0, queue.length - 1)));
+    attemptCount = Math.max(0, d.stats.attemptCount || 0);
+    correctCount = Math.max(0, d.stats.correctCount || 0);
+    combo = Math.max(0, d.stats.combo || 0);
+    maxCombo = Math.max(combo, d.stats.maxCombo || 0);
+    hearts = Math.max(1, Math.min(maxHearts, d.stats.hearts || maxHearts));
+    earnedXp = Math.max(0, d.stats.xpRunning || 0);
+    showGrammarIntro = false;
+    qStartedAt = Date.now();
+    initQ(queue[qIdx]);
     render();
   };
 
   const triggerSessionRest = async () => {
     if (sessionRestReached || done || disposed) return;
     sessionRestReached = true;
+    clearSessionDraft(draftRouteKey);
     stopAllMicCapture();
     document.querySelector('.feedback-bar')?.remove();
     stopLangSpeech();
@@ -879,6 +960,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       return;
     }
     qIdx += 1;
+    persistLangDraft(qIdx);
     qStartedAt = Date.now();
     initQ(queue[qIdx]);
     render();
@@ -892,6 +974,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   };
 
   const renderSummary = async () => {
+    clearSessionDraft(draftRouteKey);
     document.querySelector('.feedback-bar')?.remove();
     shell.setProgress(100, '100%');
     const acc = attemptCount > 0 ? Math.round((correctCount / attemptCount) * 100) : 0;
@@ -1164,6 +1247,14 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       shell.setProgress(4, 'Từ mới');
       shell.body.innerHTML = `
         <section class="clay-card" style="padding:26px 24px;max-width:650px;margin:12px auto 0;">
+          ${
+            pendingDraft
+              ? renderSessionDraftBannerHtml({
+                  summaryVi: `Phát hiện bài học đang làm dở (câu ${Math.min(pendingDraft.currentIdx + 1, Math.max(pendingDraft.totalQuestions, queue.length))}/${Math.max(pendingDraft.totalQuestions, queue.length)})`,
+                  detailVi: `Đã trả lời ${pendingDraft.stats.attemptCount} câu (${pendingDraft.stats.correctCount} đúng) — tiến độ được tự động giữ lại.`,
+                })
+              : ''
+          }
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
             <span class="yw-room-pill">${isPreschool ? 'Nghe & Chạm hình (4–6 tuổi)' : 'Làm quen từ mới · Chạm để nghe'}</span>
             <span style="font-size:13px;font-weight:700;color:var(--ac-muted);">${escapeHtml(unit.levelBadge)} · ${escapeHtml(unit.title)}</span>
@@ -1244,6 +1335,14 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           const w = introWords[Number(b.dataset.lsIntroWord)];
           if (w) speakLangText(lang, w.text, 0.96);
         });
+      });
+      shell.body.querySelector('[data-draft-resume]')?.addEventListener('click', () => {
+        applyPendingLangDraft();
+      });
+      shell.body.querySelector('[data-draft-restart]')?.addEventListener('click', () => {
+        pendingDraft = null;
+        clearSessionDraft(draftRouteKey);
+        render();
       });
       shell.body.querySelector('[data-lang-start]')?.addEventListener('click', () => {
         showGrammarIntro = false;
@@ -1501,6 +1600,14 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     const effBoostMult = getEffectiveBoostMult();
     shell.body.innerHTML = `
       <div class="ac-question-stage">
+        ${
+          pendingDraft
+            ? renderSessionDraftBannerHtml({
+                summaryVi: `Phát hiện bài học đang làm dở (câu ${Math.min(pendingDraft.currentIdx + 1, Math.max(pendingDraft.totalQuestions, queue.length))}/${Math.max(pendingDraft.totalQuestions, queue.length)})`,
+                detailVi: `Đã trả lời ${pendingDraft.stats.attemptCount} câu (${pendingDraft.stats.correctCount} đúng) — tiến độ được tự động giữ lại.`,
+              })
+            : ''
+        }
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="yw-hearts-pill">${isChildProfile || agePolicy.disableHeartsPenalty || opts.mode === 'placement' || opts.mode === 'recover-heart' ? (isPreschool ? '★ Học vui không phạt' : 'Không trừ Tim') : `${hearts}/${maxHearts} Tim`}</span>
@@ -1660,6 +1767,14 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       render();
     });
 
+    shell.body.querySelector('[data-draft-resume]')?.addEventListener('click', () => {
+      applyPendingLangDraft();
+    });
+    shell.body.querySelector('[data-draft-restart]')?.addEventListener('click', () => {
+      pendingDraft = null;
+      clearSessionDraft(draftRouteKey);
+      render();
+    });
     shell.body.querySelector('[data-ls-hints]')?.addEventListener('click', () => {
       const nextVal = !effectiveToggleHints;
       showHints = nextVal;
@@ -2001,6 +2116,12 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       }
     }
   };
+  const onPageHide = () => persistLangDraft(feedback ? qIdx + 1 : qIdx);
+  const onVisChange = () => {
+    if (document.visibilityState === 'hidden') persistLangDraft(feedback ? qIdx + 1 : qIdx);
+  };
+  window.addEventListener('pagehide', onPageHide);
+  document.addEventListener('visibilitychange', onVisChange);
   document.addEventListener('keydown', onKey);
   render();
 
@@ -2010,6 +2131,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     questionToken += 1;
     stopAllMicCapture();
     document.removeEventListener('keydown', onKey);
+    window.removeEventListener('pagehide', onPageHide);
+    document.removeEventListener('visibilitychange', onVisChange);
     document.querySelector('.feedback-bar')?.remove();
     stopLangSpeech();
     stopRecordedPlayback();

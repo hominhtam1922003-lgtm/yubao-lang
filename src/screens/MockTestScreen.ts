@@ -23,6 +23,13 @@ import {
 } from '../services/langCourseEngine';
 import { recordDailyQuestProgress } from '../services/langProgressStore';
 import { speakChineseTts, speakLangText, stopLangSpeech } from '../services/langSpeech';
+import {
+  clearSessionDraft,
+  loadValidSessionDraft,
+  renderSessionDraftBannerHtml,
+  saveSessionDraft,
+  type MockTestSessionDraft,
+} from '../services/sessionDraft';
 import { ensureProgress, ensureSettings, recordStudyActivity } from '../services/srsEngine';
 import { getYubaoScore, saveMockBestScore } from '../services/yubaoScore';
 import { escapeHtml } from '../utils/html';
@@ -266,11 +273,40 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
   let isNewBest = false;
   let examLoadErrors: ContentLoadFailure[] = [];
 
+  const draftRouteKey = (st: 1 | 2 | 3 | 4 = stage) => `mock:${lang}:st${st}`;
+
+  const persistMockDraft = () => {
+    if (phase !== 'exam' || answers.size === 0 || secLeft <= 0 || questions.length === 0) return;
+    saveSessionDraft({
+      schemaVersion: 1,
+      kind: 'mock-test',
+      routeKey: draftRouteKey(stage),
+      lang,
+      stage,
+      savedAtMs: 0,
+      qIdx,
+      secLeft,
+      answers: Array.from(answers.entries()),
+      questionSnapshot: questions,
+    });
+  };
+
   const stopTimer = () => {
     if (timerId !== null) {
       window.clearInterval(timerId);
       timerId = null;
     }
+  };
+
+  const startCountdownTimer = () => {
+    stopTimer();
+    timerId = window.setInterval(() => {
+      secLeft -= 1;
+      const m = Math.floor(secLeft / 60);
+      const s = String(secLeft % 60).padStart(2, '0');
+      shell.setProgress(Math.round(((qIdx + 1) / Math.max(1, questions.length)) * 100), `${m}:${s}`);
+      if (secLeft <= 0) void finishExam();
+    }, 1000);
   };
 
   const playStimulus = (q: MockQ) => {
@@ -293,6 +329,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
   const finishExam = async () => {
     if (phase !== 'exam') return;
     stopTimer();
+    clearSessionDraft(draftRouteKey(stage));
     phase = 'result';
     const correct = questions.filter((q) => answers.get(q.id) === q.answer).length;
     const pct = questions.length > 0 ? Math.round((correct / questions.length) * 100) : 0;
@@ -322,28 +359,43 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
       render();
       return;
     }
+    clearSessionDraft(draftRouteKey(stage));
     answers = new Map();
     qIdx = 0;
     secLeft = 8 * 60;
     phase = 'exam';
     render();
-    stopTimer();
-    timerId = window.setInterval(() => {
-      secLeft -= 1;
-      const m = Math.floor(secLeft / 60);
-      const s = String(secLeft % 60).padStart(2, '0');
-      shell.setProgress(Math.round(((qIdx + 1) / Math.max(1, questions.length)) * 100), `${m}:${s}`);
-      if (secLeft <= 0) void finishExam();
-    }, 1000);
+    startCountdownTimer();
     if (questions[0]?.section === 'Nghe hiểu') playStimulus(questions[0]);
+  };
+
+  const resumeExamFromDraft = (draft: MockTestSessionDraft) => {
+    examLoadErrors = [];
+    stage = draft.stage;
+    questions = draft.questionSnapshot.map((q) => ({ ...q }));
+    answers = new Map(draft.answers);
+    qIdx = Math.max(0, Math.min(draft.qIdx, Math.max(0, questions.length - 1)));
+    secLeft = Math.max(1, Math.round(draft.secLeft));
+    phase = 'exam';
+    render();
+    startCountdownTimer();
   };
 
   const render = () => {
     if (phase === 'setup') {
       const scoreInfo = getYubaoScore(lang);
+      const savedDraftRaw = loadValidSessionDraft(draftRouteKey(stage));
+      const savedDraft = savedDraftRaw && savedDraftRaw.kind === 'mock-test' ? savedDraftRaw : null;
+      const draftBannerHtml = savedDraft
+        ? renderSessionDraftBannerHtml({
+            summaryVi: `Phát hiện bài thi thử đang làm dở (câu ${Math.min(savedDraft.qIdx + 1, savedDraft.questionSnapshot.length)}/${savedDraft.questionSnapshot.length})`,
+            detailVi: `Đã trả lời ${savedDraft.answers.length}/${savedDraft.questionSnapshot.length} câu · còn ${Math.floor(savedDraft.secLeft / 60)}:${String(savedDraft.secLeft % 60).padStart(2, '0')} (giữ nguyên đồng hồ còn lại).`,
+          })
+        : '';
       shell.setProgress(100, '8:00');
       shell.body.innerHTML = `
         <section class="clay-card" style="padding:30px 26px;max-width:600px;margin:12px auto 0;text-align:center;">
+          ${draftBannerHtml}
           ${renderContentLoadErrorBanner(examLoadErrors, 'Lỗi tải đề thi thử')}
           <div style="margin-bottom:10px;"><span class="yw-room-pill">Phòng Thi Thử Chuẩn ${examName}</span></div>
           <h1 style="margin:0 0 8px;font-size:25px;color:var(--ac-ink);">Đề Thi Thử 4 Kỹ Năng (8 phút)</h1>
@@ -372,6 +424,13 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
           stage = (Number(b.dataset.mtSt) || 1) as 1 | 2 | 3 | 4;
           render();
         });
+      });
+      shell.body.querySelector('[data-draft-resume]')?.addEventListener('click', () => {
+        if (savedDraft) resumeExamFromDraft(savedDraft);
+      });
+      shell.body.querySelector('[data-draft-restart]')?.addEventListener('click', () => {
+        clearSessionDraft(draftRouteKey(stage));
+        render();
       });
       shell.body.querySelector('[data-mt-start]')?.addEventListener('click', () => void startExam());
       return;
@@ -473,6 +532,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
     shell.body.querySelectorAll<HTMLElement>('[data-mt-pick]').forEach((b) => {
       b.addEventListener('click', () => {
         answers.set(q.id, b.dataset.mtPick ?? '');
+        persistMockDraft();
         audioService.playSfx('pop');
         render();
       });
@@ -480,11 +540,13 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
     shell.body.querySelector('[data-mt-prev]')?.addEventListener('click', () => {
       stopLangSpeech();
       qIdx = Math.max(0, qIdx - 1);
+      persistMockDraft();
       render();
     });
     shell.body.querySelector('[data-mt-next]')?.addEventListener('click', () => {
       stopLangSpeech();
       qIdx = Math.min(questions.length - 1, qIdx + 1);
+      persistMockDraft();
       render();
       if (questions[qIdx]?.section === 'Nghe hiểu') playStimulus(questions[qIdx]);
     });
@@ -494,8 +556,17 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
     });
   };
 
+  const onPageHide = () => persistMockDraft();
+  const onVisChange = () => {
+    if (document.visibilityState === 'hidden') persistMockDraft();
+  };
+  window.addEventListener('pagehide', onPageHide);
+  document.addEventListener('visibilitychange', onVisChange);
+
   render();
   return () => {
+    window.removeEventListener('pagehide', onPageHide);
+    document.removeEventListener('visibilitychange', onVisChange);
     stopTimer();
     audioService.stop();
     stopLangSpeech();

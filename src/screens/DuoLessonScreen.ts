@@ -94,6 +94,13 @@ import {
   type PronunciationScore,
 } from '../services/speechScore';
 import {
+  clearSessionDraft,
+  loadValidSessionDraft,
+  renderSessionDraftBannerHtml,
+  saveSessionDraft,
+  type LessonSessionDraft,
+} from '../services/sessionDraft';
+import {
   addCardToSrs,
   ensureProgress,
   ensureSettings,
@@ -429,6 +436,17 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     ? questions.filter((q) => q.kind !== 'quick-speak')
     : [...questions];
   const queue: (DuoQuestion & { stageLevel?: number })[] = filterBlindListeningQuestions(mutedFiltered);
+  const draftRouteKey =
+    opts.mode === 'unit'
+      ? `zh:unit:t${topicId}:l${lessonIndex}`
+      : opts.mode === 'legendary'
+        ? `zh:legendary:t${topicId}`
+        : opts.mode === 'components'
+          ? `zh:components:t${topicId}`
+          : `zh:${opts.mode}`;
+  const rawLoadedDraft = loadValidSessionDraft(draftRouteKey);
+  let pendingDraft: LessonSessionDraft | null =
+    rawLoadedDraft && rawLoadedDraft.kind === 'duo' ? rawLoadedDraft : null;
   let qIdx = 0;
   let hearts = maxHearts;
   let combo = 0;
@@ -938,12 +956,78 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     if (isPreschool && feedback) {
       speakVietnamesePrompt(feedback.ok ? 'Giỏi lắm! Con làm đúng rồi!' : 'Thử nghe lại nhé, con sắp làm được rồi!');
     }
+    pendingDraft = null;
+    persistDuoDraft(qIdx + 1);
+    render();
+  };
+
+  const persistDuoDraft = (checkpointIdx = qIdx) => {
+    if (done || sessionRestReached || checkpointIdx <= 0 || checkpointIdx >= queue.length) return;
+    const sum = sessionOutcome.getSummary();
+    saveSessionDraft({
+      schemaVersion: 1,
+      kind: 'duo',
+      routeKey: draftRouteKey,
+      lang: 'zh',
+      savedAtMs: 0,
+      totalQuestions: queue.length,
+      currentIdx: checkpointIdx,
+      questionIds: queue.map((item) => item.id),
+      stats: {
+        attemptCount,
+        correctCount,
+        firstTryCorrectCount: sum.firstTryCorrect,
+        afterHintCorrectCount: sum.hintAssistedCorrect,
+        seenAnswerRetryCount: sum.seenAnswerRetryCorrect,
+        skippedCount,
+        combo,
+        maxCombo,
+        hearts,
+        xpRunning: earnedXp,
+      },
+    });
+  };
+
+  const applyPendingDuoDraft = () => {
+    if (!pendingDraft) return;
+    const d = pendingDraft;
+    pendingDraft = null;
+    // Tái khớp thứ tự câu hỏi theo questionIds nếu khớp được
+    if (d.questionIds.length > 0) {
+      const byId = new Map(queue.map((item) => [item.id, item]));
+      const reordered: (DuoQuestion & { stageLevel?: number })[] = [];
+      const used = new Set<string>();
+      for (const id of d.questionIds) {
+        const found = byId.get(id);
+        if (found && !used.has(id)) {
+          reordered.push(found);
+          used.add(id);
+        }
+      }
+      for (const item of queue) {
+        if (!used.has(item.id)) reordered.push(item);
+      }
+      if (reordered.length > 0) {
+        queue.splice(0, queue.length, ...reordered);
+      }
+    }
+    qIdx = Math.max(0, Math.min(d.currentIdx, Math.max(0, queue.length - 1)));
+    attemptCount = Math.max(0, d.stats.attemptCount || 0);
+    correctCount = Math.max(0, d.stats.correctCount || 0);
+    skippedCount = Math.max(0, d.stats.skippedCount || 0);
+    combo = Math.max(0, d.stats.combo || 0);
+    maxCombo = Math.max(combo, d.stats.maxCombo || 0);
+    hearts = Math.max(1, Math.min(maxHearts, d.stats.hearts || maxHearts));
+    earnedXp = Math.max(0, d.stats.xpRunning || 0);
+    showGrammarIntro = false;
+    initQuestionState(queue[qIdx]);
     render();
   };
 
   const triggerSessionRest = async () => {
     if (sessionRestReached || done || disposed) return;
     sessionRestReached = true;
+    clearSessionDraft(draftRouteKey);
     stopAllMicCapture();
     document.querySelector('.feedback-bar')?.remove();
     audioService.stop();
@@ -997,6 +1081,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       return;
     }
     qIdx += 1;
+    persistDuoDraft(qIdx);
     initQuestionState(queue[qIdx]);
     render();
     const nextQ = queue[qIdx];
@@ -1016,6 +1101,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   };
 
   const renderSummary = async () => {
+    clearSessionDraft(draftRouteKey);
     document.querySelector('.feedback-bar')?.remove();
     shell.setProgress(100, '100%');
     const totalDenominator = attemptCount + skippedCount;
@@ -1301,6 +1387,14 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         streak: sessionRestStreak,
         backHref: '#/path',
       });
+      shell.body.querySelector('[data-draft-resume]')?.addEventListener('click', () => {
+        applyPendingDuoDraft();
+      });
+      shell.body.querySelector('[data-draft-restart]')?.addEventListener('click', () => {
+        pendingDraft = null;
+        clearSessionDraft(draftRouteKey);
+        render();
+      });
       shell.body.querySelectorAll<HTMLElement>('[data-kids-speak-prompt]').forEach((btn) => {
         btn.addEventListener('click', () => {
           speakVietnamesePrompt(btn.dataset.kidsSpeakPrompt ?? 'Hoan hô! Bé giỏi quá!');
@@ -1328,6 +1422,14 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       shell.setProgress(4, 'Từ mới');
       shell.body.innerHTML = `
         <section class="clay-card" style="padding:26px 24px;max-width:660px;margin:12px auto 0;">
+          ${
+            pendingDraft
+              ? renderSessionDraftBannerHtml({
+                  summaryVi: `Phát hiện bài học đang làm dở (câu ${Math.min(pendingDraft.currentIdx + 1, Math.max(pendingDraft.totalQuestions, queue.length))}/${Math.max(pendingDraft.totalQuestions, queue.length)})`,
+                  detailVi: `Đã trả lời ${pendingDraft.stats.attemptCount} câu (${pendingDraft.stats.correctCount} đúng) — tiến độ được tự động giữ lại.`,
+                })
+              : ''
+          }
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
             <span class="yw-room-pill is-sky">${isPreschool ? 'Nghe & Chạm hình (4–6 tuổi)' : isSingleCharLesson ? 'Bậc 1 · Chữ đơn 1 chữ' : 'Làm quen từ mới · Chạm để nghe'}</span>
             <span style="font-size:13px;font-weight:700;color:var(--ac-muted);">${escapeHtml(subtitleLabel)}</span>
@@ -1409,6 +1511,14 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           </div>
         </section>
       `;
+      shell.body.querySelector('[data-draft-resume]')?.addEventListener('click', () => {
+        applyPendingDuoDraft();
+      });
+      shell.body.querySelector('[data-draft-restart]')?.addEventListener('click', () => {
+        pendingDraft = null;
+        clearSessionDraft(draftRouteKey);
+        render();
+      });
       shell.body.querySelectorAll<HTMLElement>('[data-kids-speak-prompt]').forEach((btn) => {
         btn.addEventListener('click', () => {
           speakVietnamesePrompt(btn.dataset.kidsSpeakPrompt ?? introAudioInstruction);
@@ -1889,6 +1999,14 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     const effBoostMult = getEffectiveBoostMult();
     shell.body.innerHTML = `
       <div class="ac-question-stage">
+        ${
+          pendingDraft
+            ? renderSessionDraftBannerHtml({
+                summaryVi: `Phát hiện bài học đang làm dở (câu ${Math.min(pendingDraft.currentIdx + 1, Math.max(pendingDraft.totalQuestions, queue.length))}/${Math.max(pendingDraft.totalQuestions, queue.length)})`,
+                detailVi: `Đã trả lời ${pendingDraft.stats.attemptCount} câu (${pendingDraft.stats.correctCount} đúng) — tiến độ được tự động giữ lại.`,
+              })
+            : ''
+        }
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="yw-hearts-pill" title="Tim luyện tập">${heartsHtml}</span>
@@ -2135,6 +2253,14 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     });
 
     // Core Bindings
+    shell.body.querySelector('[data-draft-resume]')?.addEventListener('click', () => {
+      applyPendingDuoDraft();
+    });
+    shell.body.querySelector('[data-draft-restart]')?.addEventListener('click', () => {
+      pendingDraft = null;
+      clearSessionDraft(draftRouteKey);
+      render();
+    });
     shell.body.querySelector('[data-duo-toggle-py]')?.addEventListener('click', () => {
       const nextVal = !effectiveTogglePy;
       showPinyin = nextVal;
@@ -2550,6 +2676,12 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     }
   };
 
+  const onPageHide = () => persistDuoDraft(feedback ? qIdx + 1 : qIdx);
+  const onVisChange = () => {
+    if (document.visibilityState === 'hidden') persistDuoDraft(feedback ? qIdx + 1 : qIdx);
+  };
+  window.addEventListener('pagehide', onPageHide);
+  document.addEventListener('visibilitychange', onVisChange);
   document.addEventListener('keydown', onKey);
   render();
   if (!showGrammarIntro && queue[0]?.audio) {
@@ -2566,6 +2698,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     stopAllMicCapture();
     destroyWriter();
     document.removeEventListener('keydown', onKey);
+    window.removeEventListener('pagehide', onPageHide);
+    document.removeEventListener('visibilitychange', onVisChange);
     document.querySelector('.feedback-bar')?.remove();
     audioService.stop();
     stopRecordedPlayback();

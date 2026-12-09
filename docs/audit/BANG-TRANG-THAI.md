@@ -61,9 +61,9 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-054 | Quyền mic/thông báo bị từ chối vĩnh viễn — app không xin lại được |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-055 | Duyệt riêng tư: học xong đóng tab là mất hết |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-056 | Máy đầy bộ nhớ — iOS evict toàn bộ dữ liệu web | K |  | CHỜ NGHIỆM THU *(bổ sung YUBAO_PURGE_MEDIA_CACHES + purge >=80% trên nền DT2-019)* |
-| YL-057 | Tab bị kill khi chuyển app/khoá màn hình giữa buổi học | B |  | ĐANG LÀM *(gộp theo SPEC-YL-078)* |
+| YL-057 | Tab bị kill khi chuyển app/khoá màn hình giữa buổi học | B |  | CHỜ NGHIỆM THU *(gộp theo SPEC-YL-078)* |
 | YL-058 | Cập nhật iOS/Safari làm gãy API cũ |  |  | ĐÃ ĐÓNG *(chấp nhận rủi ro — user duyệt 09/12/2026)* |
-| YL-059 | Hết pin/sập nguồn/Safari crash giữa buổi học | B |  | ĐANG LÀM *(gộp theo SPEC-YL-078)* |
+| YL-059 | Hết pin/sập nguồn/Safari crash giữa buổi học | B |  | CHỜ NGHIỆM THU *(gộp theo SPEC-YL-078)* |
 | YL-060 | Chặn cookie/storage bên thứ ba, nhúng iframe vỡ luồng học |  |  | ĐÃ ĐÓNG |
 | YL-061 | Lockdown Mode/giới hạn phụ huynh/MDM chặn Web Audio và mic |  |  | ĐÃ ĐÓNG *(chấp nhận rủi ro — Gaia duyệt theo uỷ quyền của user 09/12/2026, đã rà từng mã)* |
 | YL-062 | Thông báo nhắc ôn không bao giờ tới dù đã cấp quyền |  |  | ĐÃ RÚT |
@@ -82,7 +82,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-075 | Đổi máy/mất máy/hỏng máy — tiến độ không đi theo người học |  |  | ĐÃ ĐÓNG |
 | YL-076 | Dữ liệu hỏng một phần — một bản ghi lỗi làm app treo/trắng trang |  |  | ĐÃ ĐÓNG |
 | YL-077 | Xung đột đồng bộ 2 máy — last-write-wins ghi đè mất buổi học |  |  | ĐÃ ĐÓNG |
-| YL-078 | Mất mạng/app đóng giữa buổi — kết quả phiên không được lưu | B |  | ĐANG LÀM *(phần màn hình/draft Tab B theo SPEC-YL-078; phần authService online-sync thuộc Tab A)* |
+| YL-078 | Mất mạng/app đóng giữa buổi — kết quả phiên không được lưu | B |  | CHỜ NGHIỆM THU *(xong phần Tab B: sessionDraft + Duo/Lang/MockTest + test; phần online-sync trong authService.ts bàn giao Tab A theo SPEC-YL-078)* |
 | YL-079 | Đồng hồ máy sai/chỉnh giờ — lịch FSRS lệch, ôn dồn cục hoặc biến mất nhiều ngày |  |  | ĐÃ ĐÓNG |
 | YL-080 | Đổi múi giờ/du lịch — ngày học và hạn ôn nhảy cóc |  |  | ĐÃ ĐÓNG |
 | YL-081 | File sao lưu mất/bị sửa/nhập nhầm bản cũ ghi đè bản mới |  |  | ĐÃ ĐÓNG |
