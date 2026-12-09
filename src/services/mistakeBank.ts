@@ -279,6 +279,11 @@ export function clearDuoLocalData(): void {
   safeScopedRemoveItem(DUO_BOOST_DAILY_FREE_BASE, 'mistakeBank:clear(boostFreeDate)');
 }
 
+/** Alias cho các test UAT/tích hợp dọn sạch toàn bộ kho mistakeBank/Duo cục bộ. */
+export function clearMistakeBankForTests(): void {
+  clearDuoLocalData();
+}
+
 export function getMatchMadnessBest(): MatchMadnessRecord {
   try {
     const raw = safeScopedGetItem(matchBestKey());
