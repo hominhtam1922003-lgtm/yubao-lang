@@ -1,6 +1,6 @@
 import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderFocusShell } from '../components/AppShell';
-import { openAuthModal } from '../components/AuthModal';
+import { openAuthModalWithComplianceGate } from '../services/childComplianceGuard';
 import {
   buildFreeProductionPromptFromWord,
   mountFreeProductionCard,
@@ -1197,7 +1197,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       void renderSummary();
     });
     shell.body.querySelector('[data-ls-guest-auth]')?.addEventListener('click', () => {
-      openAuthModal({
+      openAuthModalWithComplianceGate(settings, {
         onSuccess: () => {
           window.location.hash = `#/${lang}/path`;
         },

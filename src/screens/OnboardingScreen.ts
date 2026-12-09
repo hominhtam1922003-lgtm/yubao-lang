@@ -6,7 +6,7 @@
  * - Màn 2 (tuỳ chọn): Chọn trình độ 1–5 hoặc làm Kiểm tra xếp cấp nhanh cho người đã biết trước.
  */
 
-import { openAuthModal } from '../components/AuthModal';
+import { openAuthModalWithComplianceGate } from '../services/childComplianceGuard';
 import {
   getAllAgeBandPolicies,
   isChildAgeBand,
@@ -443,7 +443,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
 
     root.querySelectorAll<HTMLElement>('[data-ob-signup]').forEach((b) => {
       b.addEventListener('click', () => {
-        openAuthModal({
+        openAuthModalWithComplianceGate(selectedAgeBand ? { ageBand: selectedAgeBand } : { ageBand: 'adult' }, {
           initialTab: 'email',
           initialEmailMode: 'signup',
           titleVi: 'Đăng ký tài khoản Yubao Lang',
@@ -458,7 +458,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
     });
     root.querySelectorAll<HTMLElement>('[data-ob-login]').forEach((b) => {
       b.addEventListener('click', () => {
-        openAuthModal({
+        openAuthModalWithComplianceGate(selectedAgeBand ? { ageBand: selectedAgeBand } : { ageBand: 'adult' }, {
           initialTab: 'google',
           initialEmailMode: 'login',
           titleVi: 'Đăng nhập tài khoản Yubao Lang',

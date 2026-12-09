@@ -71,14 +71,18 @@ export function closeAuthModal(): void {
   activeModal = null;
 }
 
-export function openAuthModal(opts?: {
+export interface AuthModalOptions {
   initialTab?: 'google' | 'phone' | 'email';
   initialEmailMode?: 'login' | 'signup';
   titleVi?: string;
   subtitleVi?: string;
+  /** YL-140 (COPPA): bật chú thích tài khoản do phụ huynh tạo & quản lý cho hồ sơ trẻ em. */
+  isParentalAccountSetup?: boolean;
   onSuccess?: () => void;
   onContinueGuest?: () => void;
-}): void {
+}
+
+export function openAuthModal(opts?: AuthModalOptions): void {
   closeAuthModal();
   let tab: 'google' | 'phone' | 'email' = opts?.initialTab ?? 'google';
   let emailMode: 'login' | 'signup' = opts?.initialEmailMode ?? 'signup';
@@ -146,6 +150,14 @@ export function openAuthModal(opts?: {
           <button type="button" class="ac-segment-btn ${tab === 'phone' ? 'is-active' : ''}" data-auth-tab="phone">Số ĐT (SMS)</button>
           <button type="button" class="ac-segment-btn ${tab === 'email' ? 'is-active' : ''}" data-auth-tab="email">Email</button>
         </div>
+
+        ${
+          opts?.isParentalAccountSetup
+            ? `<div data-auth-parental-notice style="margin-bottom:12px;padding:10px 12px;border-radius:12px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.45);font-size:12.5px;color:var(--ac-ink-2);line-height:1.5;">
+                <strong style="color:var(--ac-ink);">Dành cho phụ huynh:</strong> tài khoản này lưu tiến độ học của con dưới quyền quản lý của cha/mẹ. Không nhập thông tin liên hệ cá nhân của trẻ.
+              </div>`
+            : ''
+        }
 
         <label data-auth-consent-wrap style="display:flex;align-items:flex-start;gap:9px;margin-bottom:14px;padding:10px 12px;border-radius:12px;background:var(--ac-bg-soft);border:1.5px solid ${consentChecked ? 'var(--ac-brand)' : 'var(--ac-border-strong)'};font-size:12px;color:var(--ac-ink-2);line-height:1.5;cursor:pointer;">
           <input type="checkbox" data-auth-consent-checkbox ${consentChecked ? 'checked' : ''} style="margin-top:2px;width:16px;height:16px;flex-shrink:0;" />

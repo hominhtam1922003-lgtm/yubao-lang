@@ -1,5 +1,5 @@
 import { renderAppShell } from '../components/AppShell';
-import { openAuthModal } from '../components/AuthModal';
+import { openAuthModalWithComplianceGate } from '../services/childComplianceGuard';
 import { requestDeleteAccountFlow } from '../components/DeleteAccountModal';
 import { openParentGateModal } from '../components/ParentGateModal';
 import { openSignOutConfirmModal } from '../components/SignOutConfirmModal';
@@ -415,7 +415,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
 
     body.querySelectorAll<HTMLElement>('[data-pr-auth]').forEach((b) => {
       b.addEventListener('click', () => {
-        openAuthModal({
+        openAuthModalWithComplianceGate(settings, {
           initialTab: b.dataset.prAuth as 'google' | 'phone' | 'email',
           onSuccess: () => render(),
         });

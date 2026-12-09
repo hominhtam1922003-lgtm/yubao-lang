@@ -1,6 +1,6 @@
 import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderFocusShell } from '../components/AppShell';
-import { openAuthModal } from '../components/AuthModal';
+import { openAuthModalWithComplianceGate } from '../services/childComplianceGuard';
 import {
   buildFreeProductionPromptFromWord,
   mountFreeProductionCard,
@@ -1406,7 +1406,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     `;
 
     shell.body.querySelector('[data-duo-guest-auth]')?.addEventListener('click', () => {
-      openAuthModal({
+      openAuthModalWithComplianceGate(settings, {
         onSuccess: () => {
           window.location.hash = '#/path';
         },

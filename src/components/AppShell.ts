@@ -63,7 +63,7 @@ import { getHanziScriptMode, setHanziScriptMode } from '../utils/hanziScript';
 import { escapeHtml, safeHref } from '../utils/html';
 import { getYubaoScore } from '../services/yubaoScore';
 import { getCdnStatus } from '../services/cdnResilience';
-import { openAuthModal } from './AuthModal';
+import { openAuthModalWithComplianceGate } from '../services/childComplianceGuard';
 import { renderSchoolSwitcherHtml } from './SchoolSwitcher';
 
 export type NavTab = 'path' | 'lab' | 'stories' | 'radio' | 'review' | 'leaderboard' | 'profile';
@@ -556,7 +556,7 @@ export function renderAppShell(opts: {
   `;
 
   opts.root.querySelectorAll('[data-open-auth]').forEach((el) => {
-    el.addEventListener('click', () => openAuthModal());
+    el.addEventListener('click', () => openAuthModalWithComplianceGate(opts.settings));
   });
   opts.root.querySelector('[data-toggle-theme]')?.addEventListener('click', () => {
     const next: 'light' | 'dark' = isDark ? 'light' : 'dark';
@@ -649,7 +649,7 @@ export function renderAppShell(opts: {
 
   bindInAppBrowserBanner(opts.root);
   opts.root.querySelector('[data-itp-open-auth]')?.addEventListener('click', () => {
-    openAuthModal({
+    openAuthModalWithComplianceGate(opts.settings, {
       onSuccess: () => window.dispatchEvent(new HashChangeEvent('hashchange')),
     });
   });

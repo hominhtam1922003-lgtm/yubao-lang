@@ -103,6 +103,24 @@ export async function renderPrivacyScreen(root: HTMLElement): Promise<() => void
             <a href="#/profile" class="btn btn-sm btn-soft">Mở trang Hồ sơ &amp; Quản lý tài khoản</a>
           </div>
         </section>
+
+        <!-- MỤC TÓM TẮT COPPA / CHILDREN'S PRIVACY NOTICE (YL-140 — SONG NGỮ VI + EN) -->
+        <section class="clay-card" data-privacy-sec="coppa-summary" style="padding:20px 22px;border-color:rgba(15,118,110,0.35);">
+          <h2 style="margin:0 0 8px;font-size:17.5px;font-weight:800;color:var(--ac-ink);">7. Thông báo Quyền riêng tư Trẻ em Quốc tế · COPPA / Children&apos;s Privacy Notice</h2>
+          <p style="margin:0 0 10px;font-size:13.5px;color:var(--ac-ink-2);line-height:1.6;">
+            Áp dụng bổ sung cho trẻ em dưới 13 tuổi theo chuẩn <strong>COPPA (16 CFR Part 312)</strong> và quy định bảo vệ trẻ em quốc tế tương đương (GDPR-K / UK AADC):
+          </p>
+          <ul style="margin:0 0 12px;padding-left:20px;display:grid;gap:7px;font-size:13.5px;color:var(--ac-ink-2);line-height:1.55;">
+            <li><strong>Không thu thập định danh trực tiếp từ trẻ &lt; 13 tuổi (No direct PII from children):</strong> Không hỏi ngày sinh chính xác, không quảng cáo hành vi, không mạng xã hội, không trò chuyện mở hay AI đối thoại tự do.</li>
+            <li><strong>Cổng phụ huynh trước khi tạo tài khoản (Parental Gate before account creation):</strong> Mọi tài khoản đồng bộ cho hồ sơ <code>4–6</code> và <code>7–11</code> chỉ được mở bởi cha/mẹ sau Cổng phụ huynh; chế độ Khách học 100% cục bộ không cần tài khoản.</li>
+            <li><strong>Giọng nói 0 giây trên máy chủ (Zero server voice retention):</strong> Bản thu WAV chỉ tồn tại tạm trong RAM thiết bị và tự huỷ ngay khi chuyển câu/rời màn hình; Web Speech (Apple/Google) tắt mặc định cho trẻ em.</li>
+            <li><strong>Quyền kiểm soát của phụ huynh (Parental Rights):</strong> Cha/mẹ có thể kiểm tra, xuất tệp JSON, rút lại sự đồng ý và xoá vĩnh viễn toàn bộ dữ liệu + tài khoản bất cứ lúc nào tại <a href="#/for-parents" style="font-weight:700;">#/for-parents</a>.</li>
+            <li><strong>Liên hệ phụ huynh (Parent Contact):</strong> <strong data-privacy-coppa-contact>${escapeHtml(PRIVACY_CONTACT_EMAIL)}</strong>.</li>
+          </ul>
+          <p style="margin:0;padding:10px 12px;border-radius:10px;background:var(--ac-bg-soft);font-size:12.5px;color:var(--ac-muted);line-height:1.55;">
+            <strong>English Summary (COPPA):</strong> Yubao Lang does not collect exact birthdates, behavioral advertising identifiers, third-party analytics, or direct personal contact details from children under 13. Guest learning works 100% locally. Optional cloud sync accounts for child profiles (4–6, 7–11) require passing the Parental Gate and are managed by a parent/guardian. Practice audio stays in local RAM only (0s server storage), and browser Web Speech is disabled by default for child profiles. Parents may review, export, withdraw consent, or permanently delete all data and accounts at any time via <code>#/for-parents</code> or by contacting <strong>${escapeHtml(PRIVACY_CONTACT_EMAIL)}</strong>.
+          </p>
+        </section>
       </div>
     </div>
   `;
