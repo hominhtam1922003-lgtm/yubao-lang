@@ -55,7 +55,6 @@ import {
   loadCurriculum,
   loadPrereqMap,
   loadRadicals,
-  loadStageLessons,
   loadStageWords,
   renderContentLoadErrorBanner,
   resolveStageForTopic,
@@ -63,6 +62,7 @@ import {
   type ContentLoadFailure,
   type RadicalsBundle,
 } from '../services/contentLoader';
+import { loadTopicScopedStageBundle } from '../services/stageChunkLoader';
 import { classifyDiagnosticCode, type DistractorRelationTag } from '../services/distractorDiagnostics';
 import { getTaughtSet, resolveTaughtWordPool } from '../services/prereqGraph';
 import { isGuestMode } from '../services/authService';
@@ -262,10 +262,9 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     const topicMeta = stageMeta?.topics.find((t) => t.id === topicId);
     stageId = topicMeta?.stage ?? resolveStageForTopic(topicId);
 
-    const [rawStageWords, stageLessons] = await Promise.all([
-      loadStageWords(stageId),
-      loadStageLessons(stageId),
-    ]);
+    const topicBundle = await loadTopicScopedStageBundle(stageId, topicId, { track });
+    const rawStageWords = topicBundle.words;
+    const stageLessons = topicBundle.lessons;
     const stageWords = filterZhWordsForAgeBand(rawStageWords, ageBand);
     stageWordsPool = stageWords;
     for (const w of stageWords) {

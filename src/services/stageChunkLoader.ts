@@ -10,7 +10,7 @@
  */
 
 import type { LessonItem, WordItem } from '../types/curriculum';
-import { currentTrack, loadStageLessons, loadStageWords } from './contentLoader';
+import { currentTrack, loadStageLessons, loadStageWords, registerLoadedWordsInIndex } from './contentLoader';
 import type { CurriculumTrack } from './db';
 
 export interface TopicStageBundle {
@@ -66,6 +66,7 @@ export async function loadTopicScopedStageBundle(
   if (track === 'co-ban' && stage === 1 && topicId === 1) {
     const mod = await import('../data/zhStage1Topic1Chunk.json');
     const data = mod.default as { stage: number; topicId: number; words: WordItem[]; lessons: LessonItem[] };
+    registerLoadedWordsInIndex(data.words);
     const estimatedPayloadBytes = new TextEncoder().encode(JSON.stringify(data)).byteLength;
     const bundle: TopicStageBundle = {
       stage: 1,
@@ -81,7 +82,8 @@ export async function loadTopicScopedStageBundle(
   }
 
   const [allWords, allLessons] = await Promise.all([loadStageWords(stage), loadStageLessons(stage)]);
-  const words = allWords.filter((w) => w.topicId === topicId);
+  // Giữ từ vựng luỹ tiến trong stage (`topicId <= currentTopicId`) để bảo toàn recapWordIds & taught_set cho các chủ đề sau Chủ đề 1
+  const words = allWords.filter((w) => typeof w.topicId !== 'number' || w.topicId <= topicId);
   const lessons = allLessons.filter((l) => l.topicId === topicId);
   const estimatedPayloadBytes = new TextEncoder().encode(JSON.stringify({ words, lessons })).byteLength;
   const bundle: TopicStageBundle = {
