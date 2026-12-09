@@ -1,0 +1,323 @@
+{
+  "ticket": "DT2-016",
+  "round": 2,
+  "generatedAt": "2026-12-09T10:29:54.166856+00:00",
+  "whisperModel": "faster-whisper small (language='zh', silence-trimmed)",
+  "loudnessTargetDbfs": -18.4,
+  "summary": {
+    "round1HumanPassUntouched": 10,
+    "round1HumanFailTotal": 9,
+    "audioRegeneratedForRound2": 8,
+    "dataConflictHeldForGaiaDecision": 1
+  },
+  "round1PassUntouched": [
+    "东",
+    "灯",
+    "病",
+    "男",
+    "难",
+    "米",
+    "鸡",
+    "穿",
+    "长",
+    "踢"
+  ],
+  "regeneratedFiles": [
+    {
+      "id": "w3-c018",
+      "hanzi": "灯笼",
+      "pinyin": "dēng long",
+      "audio": "audio/teacher-11802902d2b7.mp3",
+      "gaiaRound1Issue": "âm 2 mất âm mũi -ng, nghe thành dēng lòu",
+      "ttsConfig": {
+        "voice": "zh-CN-YunxiNeural",
+        "rate": "-15%",
+        "spokenText": "灯笼"
+      },
+      "whisperZh": {
+        "raw": "登了",
+        "prompted": "灯笼"
+      },
+      "f0": {
+        "f0MedHz": 191.3,
+        "predictedTone": 3,
+        "dipSemitones": 0,
+        "symmetricDipSemitones": 0,
+        "startSt": -3.98,
+        "minSt": -9.69,
+        "endSt": -3.9,
+        "minPosRatio": 1,
+        "voicedFrames": 23,
+        "tone3Verdict": null,
+        "tone3Reason": null
+      },
+      "loudness": {
+        "activeRmsDbfs": -18.68,
+        "peakDbfs": -5.15,
+        "durationSec": 1.872
+      },
+      "status": "REGENERATED_PENDING_GAIA_ROUND2"
+    },
+    {
+      "id": "w-015",
+      "hanzi": "很",
+      "pinyin": "hěn",
+      "audio": "audio/teacher-1e470552c5df.mp3",
+      "gaiaRound1Issue": "nguyên âm trượt khỏi [ɤ], cuối lẫn -ng; cần [ɤ] rõ, cuối -n, thanh 3 võng rõ",
+      "ttsConfig": {
+        "voice": "zh-CN-YunxiNeural",
+        "rate": "-5%",
+        "spokenText": "很，"
+      },
+      "whisperZh": {
+        "raw": "恨",
+        "prompted": "狠"
+      },
+      "f0": {
+        "f0MedHz": 114.3,
+        "predictedTone": 3,
+        "dipSemitones": 1.46,
+        "symmetricDipSemitones": 1.27,
+        "startSt": -11.22,
+        "minSt": -12.49,
+        "endSt": -11.03,
+        "minPosRatio": 0.5,
+        "voicedFrames": 27,
+        "tone3Verdict": "deep",
+        "tone3Reason": "DEEP_TONE3_DIP"
+      },
+      "loudness": {
+        "activeRmsDbfs": -18,
+        "peakDbfs": -4.39,
+        "durationSec": 0.61
+      },
+      "status": "REGENERATED_PENDING_GAIA_ROUND2"
+    },
+    {
+      "id": "w-093",
+      "hanzi": "二",
+      "pinyin": "èr",
+      "audio": "audio/teacher-4089c1e626c9.mp3",
+      "gaiaRound1Issue": "tiếng 'a' phẳng, không cú rơi thanh 4, không uốn lưỡi",
+      "ttsConfig": {
+        "voice": "zh-CN-YunxiNeural",
+        "rate": "-15%",
+        "spokenText": "二。"
+      },
+      "whisperZh": {
+        "raw": "二",
+        "prompted": "二"
+      },
+      "f0": {
+        "f0MedHz": 178.5,
+        "predictedTone": 4,
+        "dipSemitones": 0,
+        "symmetricDipSemitones": 0,
+        "startSt": -4.25,
+        "minSt": -10.34,
+        "endSt": -6.31,
+        "minPosRatio": 1,
+        "voicedFrames": 14,
+        "tone3Verdict": null,
+        "tone3Reason": null
+      },
+      "loudness": {
+        "activeRmsDbfs": -18.12,
+        "peakDbfs": -5.33,
+        "durationSec": 0.414
+      },
+      "status": "REGENERATED_PENDING_GAIA_ROUND2"
+    },
+    {
+      "id": "w2-c013",
+      "hanzi": "忙",
+      "pinyin": "máng",
+      "audio": "audio/teacher-4edd3d69f84f.mp3",
+      "gaiaRound1Issue": "thanh 2 đúng nhưng -ng bị nuốt, nghe thành ma",
+      "ttsConfig": {
+        "voice": "zh-CN-YunxiNeural",
+        "rate": "-15%",
+        "spokenText": "忙"
+      },
+      "whisperZh": {
+        "raw": "忙",
+        "prompted": "忙"
+      },
+      "f0": {
+        "f0MedHz": 147.5,
+        "predictedTone": 3,
+        "dipSemitones": 6.73,
+        "symmetricDipSemitones": 0.26,
+        "startSt": -8.1,
+        "minSt": -8.37,
+        "endSt": -1.64,
+        "minPosRatio": 0.25,
+        "voicedFrames": 41,
+        "tone3Verdict": null,
+        "tone3Reason": null
+      },
+      "loudness": {
+        "activeRmsDbfs": -18.44,
+        "peakDbfs": -6.06,
+        "durationSec": 1.872
+      },
+      "status": "REGENERATED_PENDING_GAIA_ROUND2"
+    },
+    {
+      "id": "w-192",
+      "hanzi": "女",
+      "pinyin": "nǚ",
+      "audio": "audio/teacher-7279d9c7fde4.mp3",
+      "gaiaRound1Issue": "âm ü tròn môi vắng mặt, nghe thành nǐ",
+      "ttsConfig": {
+        "voice": "zh-CN-YunyangNeural",
+        "rate": "-10%",
+        "spokenText": "女，"
+      },
+      "whisperZh": {
+        "raw": "女",
+        "prompted": "女"
+      },
+      "f0": {
+        "f0MedHz": 93.4,
+        "predictedTone": 3,
+        "dipSemitones": 2.04,
+        "symmetricDipSemitones": 1.24,
+        "startSt": -15.14,
+        "minSt": -16.38,
+        "endSt": -14.34,
+        "minPosRatio": 0.58,
+        "voicedFrames": 25,
+        "tone3Verdict": "deep",
+        "tone3Reason": "DEEP_TONE3_DIP"
+      },
+      "loudness": {
+        "activeRmsDbfs": -18.66,
+        "peakDbfs": -5.14,
+        "durationSec": 1.872
+      },
+      "status": "REGENERATED_PENDING_GAIA_ROUND2"
+    },
+    {
+      "id": "w-286",
+      "hanzi": "女士",
+      "pinyin": "nǚ shì",
+      "audio": "audio/teacher-90c8dc7eaf1e.mp3",
+      "gaiaRound1Issue": "âm đầu lặp lỗi ü của 女",
+      "ttsConfig": {
+        "voice": "zh-CN-XiaoyiNeural",
+        "rate": "-10%",
+        "spokenText": "女士"
+      },
+      "whisperZh": {
+        "raw": "女士",
+        "prompted": "女士"
+      },
+      "f0": {
+        "f0MedHz": 276.3,
+        "predictedTone": 2,
+        "dipSemitones": 4.43,
+        "symmetricDipSemitones": 3.27,
+        "startSt": 3.86,
+        "minSt": 0.59,
+        "endSt": 5.03,
+        "minPosRatio": 0.57,
+        "voicedFrames": 31,
+        "tone3Verdict": null,
+        "tone3Reason": null
+      },
+      "loudness": {
+        "activeRmsDbfs": -18.13,
+        "peakDbfs": -5.59,
+        "durationSec": 1.872
+      },
+      "status": "REGENERATED_PENDING_GAIA_ROUND2"
+    },
+    {
+      "id": "w-nc-t19-1",
+      "hanzi": "变化",
+      "pinyin": "biàn huà",
+      "audio": "audio/teacher-0bba5e6b1609.mp3",
+      "gaiaRound1Issue": "phụ âm đầu nghe thành d- thay vì b-",
+      "ttsConfig": {
+        "voice": "zh-CN-XiaoyiNeural",
+        "rate": "-10%",
+        "spokenText": "变化"
+      },
+      "whisperZh": {
+        "raw": "变化",
+        "prompted": "变化"
+      },
+      "f0": {
+        "f0MedHz": 295.6,
+        "predictedTone": 4,
+        "dipSemitones": 0,
+        "symmetricDipSemitones": 0,
+        "startSt": 7.88,
+        "minSt": 0.3,
+        "endSt": 2,
+        "minPosRatio": 1,
+        "voicedFrames": 33,
+        "tone3Verdict": null,
+        "tone3Reason": null
+      },
+      "loudness": {
+        "activeRmsDbfs": -17.82,
+        "peakDbfs": -5.21,
+        "durationSec": 1.872
+      },
+      "status": "REGENERATED_PENDING_GAIA_ROUND2"
+    },
+    {
+      "id": "w4-237",
+      "hanzi": "空儿",
+      "pinyin": "kòng r",
+      "audio": "audio/teacher-19dab72809e4.mp3",
+      "gaiaRound1Issue": "vần sai (e thay ong), erhua tách rời; cần -ong rõ, thanh 4, erhua dính liền",
+      "ttsConfig": {
+        "voice": "zh-CN-YunjianNeural",
+        "rate": "+10%",
+        "spokenText": "空儿"
+      },
+      "whisperZh": {
+        "raw": "空儿",
+        "prompted": "空尔"
+      },
+      "f0": {
+        "f0MedHz": 93.8,
+        "predictedTone": 4,
+        "dipSemitones": 0,
+        "symmetricDipSemitones": 0,
+        "startSt": -10.56,
+        "minSt": -17.58,
+        "endSt": -17.02,
+        "minPosRatio": 1,
+        "voicedFrames": 18,
+        "tone3Verdict": null,
+        "tone3Reason": null
+      },
+      "loudness": {
+        "activeRmsDbfs": -17.83,
+        "peakDbfs": -1.1,
+        "durationSec": 0.492
+      },
+      "status": "REGENERATED_PENDING_GAIA_ROUND2"
+    }
+  ],
+  "dataConflictPendingGaia": {
+    "id": "w2-055",
+    "hanzi": "着",
+    "sourceFile": "content/stage-2/words.json",
+    "currentPinyin": "zhe",
+    "currentMeaningVi": "nước cờ, chiêu trò, được",
+    "currentAudio": "audio/teacher-440d0702075f.mp3",
+    "actionTaken": "HELD_UNCHANGED_PER_GAIA_RULE",
+    "reason": "100% ngữ cảnh bài học Stage 2 dạy trợ từ trạng thái zhe, không dạy danh từ zhāo.",
+    "evidence": [
+      "content/stage-2/words.json#w2-055: examples[0].hanzi = '他常常坐着看书一连好几个小时。' (zuò zhe), topicId = 14",
+      "content/curriculum.json (Stage 2): 'Diễn tả hành động đang diễn ra với 正在 / 着' — '着 gắn sau động từ chỉ trạng thái duy trì', ví dụ '外面正在下着小雨。'",
+      "content/stage-2/readings.json: '听着雨声' và '看着外面'"
+    ],
+    "recommendedFixForGaiaApproval": "Giữ pinyin='zhe', sửa meaningVi & mnemonic sang nghĩa trợ từ trạng thái (đang / giữ nguyên trạng thái, gắn sau động từ), và sinh lại audio/teacher-440d0702075f.mp3 đọc đúng 'zhe' (hoặc tách từ zhāo nếu thật sự muốn dạy thêm)."
+  }
+}

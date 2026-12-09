@@ -145,7 +145,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-138 | Bên thứ ba nhúng (font, analytics, CDN) thu thập dữ liệu trẻ em ngoài ý muốn |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-139 | Chụp màn hình/chia sẻ báo cáo làm lộ thông tin cá nhân |  |  | ĐÃ ĐÓNG *(chấp nhận rủi ro — Gaia duyệt theo uỷ quyền của user 09/12/2026, đã rà từng mã)* |
 | YL-140 | Rủi ro pháp lý dữ liệu trẻ em — COPPA và quy định tương đương ở thị trường phát  |  |  | CHƯA LÀM *(N đã xử lý + đặc tả SPEC-YL-140, SPEC ĐẠT CHUẨN — Gaia đã duyệt ở lượt 8, chờ thi công)* |
-| YL-141 | Rủi ro pháp lý Việt Nam — Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân |  |  | CHƯA LÀM *(N đã xử lý + đặc tả SPEC-YL-141, SPEC ĐẠT CHUẨN — Gaia đã duyệt ở lượt 8, chờ thi công)* |
+| YL-141 | Rủi ro pháp lý Việt Nam — Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân | B | Đang dựng `#/privacy` (6 mục NĐ 13), checkbox đồng ý không tick sẵn trong `AuthModal`, link `#/privacy` và `purgeAllRecordedBuffers()` cleanup | ĐANG LÀM |
 | YL-142 | Module thanh điệu GĐ1 — bóc câu theo âm tiết + luyện tai + tone pairs |  |  | CHƯA LÀM *(đặc tả SPEC-THANH-DIEU đã được Gaia duyệt ở lượt 6 — chờ thi công)* |
 | YL-143 | Module thanh điệu GĐ2 — so contour F0 của người học với mẫu |  |  | CHƯA LÀM *(đặc tả SPEC-THANH-DIEU đã được Gaia duyệt ở lượt 6 — chờ thi công)* |
 | YL-144 | Module thanh điệu GĐ3 — chấm tự động thanh theo từng âm tiết từ F0 |  |  | CHƯA LÀM *(đặc tả SPEC-THANH-DIEU đã được Gaia duyệt ở lượt 6 — chờ thi công)* |
@@ -176,7 +176,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-013 | 15 file audio hội thoại điền khuyết đọc cả ký tự `___` thành tiếng "下划线" | C |  | ĐÃ ĐÓNG |
 | DT2-014 | 64 file audio mồ côi thật (3,6%) — không xác định được nguồn sau 2 vòng khôi phụ | C |  | ĐÃ ĐÓNG |
 | DT2-015 | 65 file gần khớp 0,80–0,92 — ánh xạ khả năng cao đúng nhưng chưa ai chốt | C |  | ĐÃ ĐÓNG |
-| DT2-016 | 15 file từ đơn ZH nghi đọc sai + 4 file chưa kết luận — chờ nghe người thật | C |  | ĐANG LÀM *(Gaia chốt vòng 1: 10 PASS / 9 FAIL — đang sinh lại 8 file + kiểm 着)* |
+| DT2-016 | 15 file từ đơn ZH nghi đọc sai + 4 file chưa kết luận — chờ nghe người thật | C |  | CHỜ NGHIỆM THU *(Vòng 2: đã sinh lại 8 file FAIL kèm Whisper+F0+loudness trong dt2-016-round2-regen-results.json; giữ nguyên 10 file PASS; giữ 着 w2-055 báo Gaia chốt vì 100% ngữ cảnh Stage 2 dạy trợ từ zhe)* |
 | DT2-017 | 4 IPA tiếng Anh sai xác nhận (gồm 1 ca mất 2 nguyên âm) | C |  | ĐÃ ĐÓNG |
 | DT2-018 | Ký hiệu ɒ chỉ xuất hiện đúng 1 lần trong toàn bộ dữ liệu |  |  | CHƯA LÀM |
 | DT2-019 | Cache audio/strokes không có trần + không xin quyền lưu bền (nối YL-039) | A |  | ĐÃ ĐÓNG |

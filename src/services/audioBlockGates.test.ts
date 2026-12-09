@@ -776,4 +776,60 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
       expect(verify.namesCovered).toContain(name);
     }
   }, 15_000);
+
+  it('Tab C (DT2-016 vòng 2): sinh lại đủ 8 file FAIL vòng 1 kèm bằng chứng Whisper khoá zh + F0 + loudness chuẩn, giữ nguyên 10 file PASS và giữ 着 (w2-055) chờ Gaia chốt ngữ cảnh zhe', () => {
+    const r2 = JSON.parse(
+      fs.readFileSync(path.join(ROOT, 'docs/audit/dt2-016-round2-regen-results.json'), 'utf8'),
+    ) as {
+      summary: {
+        round1HumanPassUntouched: number;
+        round1HumanFailTotal: number;
+        audioRegeneratedForRound2: number;
+        dataConflictHeldForGaiaDecision: number;
+      };
+      regeneratedFiles: {
+        id: string;
+        hanzi: string;
+        audio: string;
+        whisperZh: { raw: string; prompted: string };
+        f0: { predictedTone: number; dipSemitones: number; tone3Verdict: string | null };
+        loudness: { activeRmsDbfs: number; peakDbfs: number };
+      }[];
+      dataConflictPendingGaia: {
+        id: string;
+        hanzi: string;
+        currentPinyin: string;
+        actionTaken: string;
+        evidence: string[];
+      };
+    };
+
+    expect(r2.summary.round1HumanPassUntouched).toBe(10);
+    expect(r2.summary.round1HumanFailTotal).toBe(9);
+    expect(r2.summary.audioRegeneratedForRound2).toBe(8);
+    expect(r2.summary.dataConflictHeldForGaiaDecision).toBe(1);
+    expect(r2.regeneratedFiles.map((x) => x.hanzi)).toEqual(['灯笼', '很', '二', '忙', '女', '女士', '变化', '空儿']);
+
+    for (const item of r2.regeneratedFiles) {
+      expect(fs.existsSync(path.join(ROOT, 'public', item.audio)), `Missing regenerated file ${item.audio}`).toBe(true);
+      expect(item.loudness.activeRmsDbfs).toBeGreaterThanOrEqual(-20.5);
+      expect(item.loudness.activeRmsDbfs).toBeLessThanOrEqual(-16.5);
+      expect(item.loudness.peakDbfs).toBeLessThanOrEqual(-0.5);
+    }
+
+    // 2 từ đơn thanh 3 sinh lại (很, 女) bắt buộc đạt võng sâu >= 1,0 st theo chuẩn YL-046
+    const hen = r2.regeneratedFiles.find((x) => x.id === 'w-015')!;
+    const nv = r2.regeneratedFiles.find((x) => x.id === 'w-192')!;
+    expect(hen.f0.tone3Verdict).toBe('deep');
+    expect(hen.f0.dipSemitones).toBeGreaterThanOrEqual(1.0);
+    expect(nv.f0.tone3Verdict).toBe('deep');
+    expect(nv.f0.dipSemitones).toBeGreaterThanOrEqual(1.0);
+
+    // 着 (w2-055) giữ nguyên chờ Gaia chốt vì toàn bộ ngữ cảnh Stage 2 dạy trợ từ zhe
+    expect(r2.dataConflictPendingGaia.id).toBe('w2-055');
+    expect(r2.dataConflictPendingGaia.hanzi).toBe('着');
+    expect(r2.dataConflictPendingGaia.currentPinyin).toBe('zhe');
+    expect(r2.dataConflictPendingGaia.actionTaken).toBe('HELD_UNCHANGED_PER_GAIA_RULE');
+    expect(r2.dataConflictPendingGaia.evidence.length).toBeGreaterThanOrEqual(3);
+  }, 15_000);
 });

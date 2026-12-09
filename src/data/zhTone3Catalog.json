@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "measuredAt": "2026-12-09T09:39:19.379Z",
+  "measuredAt": "2026-12-09T10:30:31.723Z",
   "thresholds": {
     "deepMinDipSemitones": 1,
     "shallowMinDipSemitones": 0.35
