@@ -32,6 +32,11 @@ import {
   // @ts-expect-error ESM YL-143 offline F0 reference contour manifest gate
 } from '../../scripts/extract-zh-f0-contours.mjs';
 import {
+  extractWaveformPeaks64FromPcm,
+  verifyWaveformPeakManifests,
+  // @ts-expect-error ESM YL-154(c) offline 64-bar waveform peaks manifest gate
+} from '../../scripts/extract-waveform-peaks.mjs';
+import {
   checkZhLatinTextForViolations,
   findGluedPinyinTokensInText,
   findTraditionalCharsOpenCc,
@@ -1061,5 +1066,32 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(verifyZhSentencePolyphonePinyin('一点也不便宜，贵得不得了。', 'yī diǎn yě bù pián yi, guì de bù dé liǎo.').ok).toBe(true);
     expect(verifyZhSentencePolyphonePinyin('我得去医院。', 'wǒ děi qù yī yuàn.').ok).toBe(true);
     expect(verifyZhSentencePolyphonePinyin('我只写了两行。', 'wǒ zhǐ xiě le liǎng háng.').ok).toBe(true);
+  }, 15_000);
+
+  it('Tab C (YL-154(c)): 12 manifest waveform peaks 64 cột offline (zh/en/ja × stage 1–4) phủ 100%, 0 thiếu, 0 lỗi schema', () => {
+    const res = verifyWaveformPeakManifests({ root: ROOT });
+    expect(res.ok).toBe(true);
+    expect(res.errors).toEqual([]);
+    let total = 0;
+    for (const lang of ['zh', 'en', 'ja'] as const) {
+      for (const stage of [1, 2, 3, 4] as const) {
+        const st = res.stats[`${lang}-s${stage}`];
+        expect(st.exists).toBe(true);
+        expect(st.missingCount).toBe(0);
+        expect(st.invalidEntries).toBe(0);
+        expect(st.actual).toBeGreaterThan(100);
+        total += st.actual;
+      }
+    }
+    expect(total).toBeGreaterThanOrEqual(7000);
+
+    // Gieo thử tín hiệu im lặng -> trả 64 cột bằng 0; tín hiệu sine -> chuẩn hoá [2..100]
+    const silent = extractWaveformPeaks64FromPcm(new Float32Array(1600));
+    expect(silent.length).toBe(64);
+    expect(silent.every((v: number) => v === 0)).toBe(true);
+    const tone = Float32Array.from({ length: 3200 }, (_, i) => 0.4 * Math.sin((2 * Math.PI * 220 * i) / 16000));
+    const tonePeaks = extractWaveformPeaks64FromPcm(tone);
+    expect(tonePeaks.length).toBe(64);
+    expect(Math.max(...tonePeaks)).toBe(100);
   }, 15_000);
 });
