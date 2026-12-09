@@ -301,8 +301,8 @@ export function mountListeningCycle4Step(
             ? `<div data-lc-transcript-panel style="padding:12px 14px;border-radius:12px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-top:8px;">
                 <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);margin-bottom:4px;">Bản chép lời đối chiếu (Bước 3)</div>
                 <div data-lc-expected-text style="font-size:20px;font-weight:800;color:var(--ac-ink);">${escapeHtml(opts.expectedTarget)}</div>
-                ${opts.readingOrPinyin ? `<div style="font-size:13.5px;color:var(--ac-muted);margin-top:2px;">${escapeHtml(opts.readingOrPinyin)}</div>` : ''}
-                ${opts.meaningVi ? `<div style="font-size:13.5px;color:var(--ac-ink-2);font-weight:600;margin-top:3px;">Nghĩa: ${escapeHtml(opts.meaningVi)}</div>` : ''}
+                ${opts.readingOrPinyin ? `<div data-lc-reading style="font-size:13.5px;color:var(--ac-muted);margin-top:2px;">${escapeHtml(opts.readingOrPinyin)}</div>` : ''}
+                ${opts.meaningVi && !/[\u4e00-\u9fff]/.test(opts.meaningVi) ? `<div data-lc-meaning-vi style="font-size:13.5px;color:var(--ac-ink-2);font-weight:600;margin-top:3px;">Nghĩa: ${escapeHtml(opts.meaningVi)}</div>` : ''}
                 ${diffSummary ? renderListeningDiffHtml(diffSummary) : ''}
               </div>`
             : `<div data-lc-blind-shield style="font-size:12.5px;color:var(--ac-muted);font-weight:600;">

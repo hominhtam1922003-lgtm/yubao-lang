@@ -52,6 +52,55 @@ export function extractDictationExercisesFromLessons(lessons: readonly LessonIte
   return out;
 }
 
+/**
+ * D10: Tách rạch ròi Pinyin (`readingOrPinyin`) và nghĩa tiếng Việt (`meaningVi`) cho bài chép chính tả.
+ * Tránh đưa `ex.explainVi` kiểu `"你好，早上好 (nǐ hǎo, zǎo shang hǎo)"` (lặp tiếng Trung + Pinyin) vào dòng `Nghĩa:`.
+ */
+export function resolveDictationMeaningAndPinyin(
+  ex: ExerciseItem,
+  wordByHanzi: ReadonlyMap<string, WordItem>,
+): { readingOrPinyin: string; meaningVi: string } {
+  const rawExplain = (ex.explainVi ?? '').trim();
+  const parenMatch = rawExplain.match(/\(([^)]+)\)/);
+  const tokens = (
+    ex.tiles && ex.tiles.length > 0
+      ? ex.tiles
+      : (ex.audioText ?? '')
+          .split(/[，,、。！？；\s]+/)
+          .map((s) => s.trim())
+          .filter(Boolean)
+  ).filter(Boolean);
+
+  const tokenPinyins = tokens
+    .map((tok) => wordByHanzi.get(tok)?.pinyin?.trim() ?? '')
+    .filter(Boolean);
+  const readingOrPinyin = parenMatch?.[1]?.trim() || tokenPinyins.join(', ');
+
+  // Nếu explainVi đã có nghĩa tiếng Việt rõ ràng sau dấu = / — / → (không chứa Hán tự) thì dùng luôn
+  const explicitViMatch = rawExplain.match(/[=—→]\s*([^=—→]+)$/);
+  if (explicitViMatch?.[1] && !/[\u4e00-\u9fff]/.test(explicitViMatch[1])) {
+    return { readingOrPinyin, meaningVi: explicitViMatch[1].trim() };
+  }
+
+  // Tra nghĩa tiếng Việt thật từng từ trong giáo trình
+  const seenVi = new Set<string>();
+  const viParts: string[] = [];
+  for (const tok of tokens) {
+    const mv = wordByHanzi.get(tok)?.meaningVi?.trim();
+    if (mv && !seenVi.has(mv)) {
+      seenVi.add(mv);
+      viParts.push(mv);
+    }
+  }
+  if (viParts.length > 0) {
+    return { readingOrPinyin, meaningVi: viParts.join(' · ') };
+  }
+
+  // Fallback cuối: chỉ dùng rawExplain nếu nó thực sự là tiếng Việt (0 Hán tự)
+  const fallbackVi = rawExplain && !/[\u4e00-\u9fff]/.test(rawExplain) ? rawExplain : '';
+  return { readingOrPinyin, meaningVi: fallbackVi };
+}
+
 export async function renderRadioScreen(root: HTMLElement, topicId?: number): Promise<() => void> {
   const [curriculum, progress, settings, track] = await Promise.all([
     loadCurriculum(),
@@ -170,19 +219,54 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
   // PHIÊN NGHE RADIO + NHẬP VAI CHO CHỦ ĐỀ `topicId`
   const stage = resolveStageForTopic(topicId);
   const radioLoadErrors: ContentLoadFailure[] = [];
-  const stageLessons = await withContentFallback(
-    'RadioScreen:topic',
-    `stage-${stage}/lessons.json`,
-    loadStageLessons(stage),
-    [] as LessonItem[],
-    radioLoadErrors,
-  );
+  const [stageLessons, stageWords] = await Promise.all([
+    withContentFallback(
+      'RadioScreen:topic',
+      `stage-${stage}/lessons.json`,
+      loadStageLessons(stage),
+      [] as LessonItem[],
+      radioLoadErrors,
+    ),
+    withContentFallback(
+      'RadioScreen:dictationWords',
+      `stage-${stage}/words.json`,
+      loadStageWords(stage),
+      [] as WordItem[],
+      radioLoadErrors,
+    ),
+  ]);
+  const wordByHanzi = new Map<string, WordItem>();
+  for (const w of stageWords) {
+    if (!wordByHanzi.has(w.hanzi)) wordByHanzi.set(w.hanzi, w);
+  }
   const topicLessons = stageLessons.filter((l) => l.topicId === topicId);
   const listenLesson = topicLessons.find((l) => l.listeningTracks && l.listeningTracks.length > 0) ?? topicLessons.find((l) => l.type === 'nghe');
   const gtLesson = topicLessons.find((l) => l.roleplay && l.roleplay.length > 0) ?? topicLessons.find((l) => l.type === 'giao-tiep');
 
   const tracks = listenLesson?.listeningTracks ?? [];
   const dictationExercises = extractDictationExercisesFromLessons(topicLessons);
+  const missingDictationTokens = dictationExercises.some((ex) =>
+    (ex.tiles ?? []).some((tok) => tok && !wordByHanzi.has(tok)),
+  );
+  if (missingDictationTokens && stage > 1) {
+    const priorStages = Array.from({ length: stage - 1 }, (_, i) => i + 1);
+    const priorBuckets = await Promise.all(
+      priorStages.map((s) =>
+        withContentFallback(
+          'RadioScreen:dictationPriorWords',
+          `stage-${s}/words.json`,
+          loadStageWords(s),
+          [] as WordItem[],
+          radioLoadErrors,
+        ),
+      ),
+    );
+    for (const bucket of priorBuckets) {
+      for (const w of bucket) {
+        if (!wordByHanzi.has(w.hanzi)) wordByHanzi.set(w.hanzi, w);
+      }
+    }
+  }
   const roleplayTurns = gtLesson?.roleplay ?? [];
   const topicMeta = curriculum.stages.flatMap((s) => s.topics).find((t) => t.id === topicId);
   const ageBand = resolveEffectiveAgeBand(settings);
@@ -572,6 +656,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
       });
       const host = shell.body.querySelector<HTMLElement>('[data-rd-dictation-host]');
       if (host) {
+        const dictMeta = resolveDictationMeaningAndPinyin(ex, wordByHanzi);
         disposeDictation = mountListeningCycle4Step(host, {
           lang: 'zh',
           audio: ex.audio,
@@ -580,7 +665,8 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
           acceptedPinyinAnswer: ex.answer,
           tiles: ex.tiles,
           promptVi: ex.promptVi,
-          meaningVi: ex.explainVi,
+          readingOrPinyin: dictMeta.readingOrPinyin || undefined,
+          meaningVi: dictMeta.meaningVi || undefined,
           ageBand,
           deafAssistMode: getAccessibilityPrefs().deafFriendlyMode,
           onComplete: (summary) => {
