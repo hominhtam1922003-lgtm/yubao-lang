@@ -164,3 +164,27 @@
   - Kiểm lại sau commit dọn nốt `96a753e9`: `moi12bFriendlyUiCopy` (5/5), `wave2Cluster1DataIntegrity` (7/7), `blockKReleaseGates` (6/6), `webAppSecAttacks` (4/4), `yl156CloudBackupAndQueue` (5/5), `yl156SyncIndicatorUi` (4/4) — **100% PASS** + `vite build` **PASS (`15,24s`)**.
   - **Không phát hiện lỗi tích hợp nào từ 4 tab còn lại** ảnh hưởng tới lớp màn hình/UI của Tab B.
   - **Rà `BANG-UU-TIEN.md`:** còn **0** mã UI thuộc nhóm `CHƯA LÀM` khả thi cho Tab B (7 mã `LÀM` là 100% nội dung Khối C; mặt UI `MỚI-12D` đang giữ chờ Gaia chốt PA1/PA2 ở Lượt 12).
+
+---
+
+## 6. TUYÊN BỐ SẴN SÀNG PUSH — TAB B (`HEAD = ed3ae508`)
+
+- **Trạng thái Tab B:** **SẴN SÀNG PUSH (`GO — 100% XANH`)** (đo lúc `2026-12-09 21:50 +07:00` trên cây local mới nhất `HEAD = ed3ae508`).
+- **Tổng số test DOM/UI Tab B đạt / tổng:** **`58/58` file · `189/189` test PASS (`100%`, `0` đỏ, `0` bỏ qua, `0` flaky, thời gian `61,72s`)**.
+- **Tổng số lỗi TypeScript trên toàn bộ tệp của Tab B:** **`0` lỗi**.
+- **Lưu ý tích hợp ngoài phạm vi Tab B (chỉ báo, không tự sửa):** tại thời điểm đo `21:50`, working tree đang có bản sửa dở chưa commit của Tab A ở `src/services/exerciseAnswerIntegrityAudit.ts(1343,15)` gây `TS2322` (`MistakeItem[]` thiếu `streakCorrect, updatedAt`). Tab B không chạm tệp của Tab A — cần Tab A hoàn tất/commit tệp này trước hiệu lệnh đẩy để `tsc --noEmit` toàn repo xanh.
+
+### Bảng đối chiếu trọn bộ mục Đợt D (hàng kiểm đầu tiên của Gaia ở Lượt 12) trên HEAD `ed3ae508`
+
+| Mục Đợt D | Commit sửa | Bộ test DOM chứng minh trên HEAD `ed3ae508` | Số test đạt / tổng | Trạng thái |
+|---|---|---|---:|---|
+| **D1** (Sập lộ trình Trung lỗi IDB + nút thoát màn lỗi) | `ef2280d1` | `d1RouterErrorRecovery.test.ts` + `displayToggleWiringGate.test.ts` (Test 6) | **3/3 + 1/1** | **XANH** |
+| **D2** (`MỚI-12F` — công tắc Pinyin/IPA trong phản hồi & chạm tra chữ) | `25177d90`, `c78f3715` | `d2FeedbackAndPeekRespectToggle.test.ts` + `displayToggleWiringGate.test.ts` (Test 5) | **2/2 + 1/1** | **XANH** |
+| **D4** (3 trạng thái micro Đọc to: không hỗ trợ / bị từ chối / được cấp quyền) | `79bee85d` | `d4SpeakMicStatesUi.test.ts` | **3/3** | **XANH** |
+| **`translate-to-target` & `pattern-cloze` (EN/JA) + `listen-tap` (3 ngôn ngữ)** | `4a603a71`, `508eec7e` | `listenTapAndAllKindsPhoneticToggle.test.ts` + `uatPinyinToggleInstant.test.ts` + `displayToggleWiringGate.test.ts` (Tests 1–4) | **3/3 + 4/4 + 4/4** | **XANH** |
+| **D8** (Nút "Giải thích lỗi sâu" hoạt động cả offline) | `eb7623c7` | `d8d9ExplainAndVocabTapUi.test.ts` (Test 1) | **1/1** | **XANH** |
+| **D9** (Phản hồi chạm thẻ từ vựng màn làm quen & Sổ tay) | `eb7623c7` | `d8d9ExplainAndVocabTapUi.test.ts` (Test 2) | **1/1** | **XANH** |
+| **D10** (Dòng "Nghĩa:" chép chính tả 28/28 bài Stage 1–4 dùng nghĩa Việt thật) | `03c6f497` | `d10DictationMeaningViUi.test.ts` + `yl035DictationUi.test.ts` | **2/2 + 2/2** | **XANH** |
+| **D11** (Nhãn "Tiến độ tuần" khớp nội dung trang cả 3 ngôn ngữ) | `709b84e0` | `d11d12NavAndDefaultStageUi.test.ts` (Test 1) + `dt2005NoFakeLeaderboard.test.ts` | **1/1 + 2/2** | **XANH** |
+| **D12** (`MỚI-12G` — nút `✕` quay về đúng trang + EN/JA mặc định Chặng 1) | `709b84e0` | `d11d12NavAndDefaultStageUi.test.ts` (Tests 2–3) + `displayToggleWiringGate.test.ts` (Test 7) | **2/2 + 1/1** | **XANH** |
+| **Cộng gộp cụm Đợt D + `MỚI-12B` (`5/5`) + `MỚI-12H` (`2/2`)** | `ef2280d1..96a753e9` | **13/13 file** chạy gộp trên HEAD `ed3ae508` | **40/40** | **100% XANH** |
