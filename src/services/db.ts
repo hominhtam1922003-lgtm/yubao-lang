@@ -4,6 +4,7 @@ import type { CardFacet, ExampleSentence } from '../types/curriculum';
 
 export type ActiveLanguage = 'zh' | 'en' | 'ja';
 export type CurriculumTrack = 'co-ban' | 'bct' | 'nang-cao';
+export type AgeBand = '4-6' | '7-11' | '12+' | 'adult';
 
 export interface SrsCardRecord {
   key: string;
@@ -79,6 +80,10 @@ export type SettingsFieldKey =
   | 'learnerName'
   | 'activeLang'
   | 'track'
+  | 'ageBand'
+  | 'sessionLimitMinutes'
+  | 'lockedTracks'
+  | 'voiceCloudAllowed'
   | 'onboardingDone'
   | 'onboardingVersion'
   | 'reason'
@@ -92,6 +97,14 @@ export interface SettingsRecord {
   learnerName: string;
   activeLang: ActiveLanguage;
   track: CurriculumTrack;
+  /** Nhóm tuổi của hồ sơ (DT2-001): 4-6 / 7-11 / 12+ / adult. Hồ sơ cũ chưa có trường này mặc định an toàn. */
+  ageBand?: AgeBand;
+  /** Giới hạn phiên học mềm do phụ huynh tùy chỉnh theo phút (DT2-003 / DT2-006). */
+  sessionLimitMinutes?: number;
+  /** Danh sách track bị phụ huynh khoá bổ sung cho hồ sơ hiện tại (DT2-006). */
+  lockedTracks?: CurriculumTrack[];
+  /** Công tắc phụ huynh cho phép dùng Web Speech (gửi giọng tới Apple/Google) hay không (DT2-007 / DT2-011). */
+  voiceCloudAllowed?: boolean;
   onboardingDone: boolean;
   onboardingVersion?: number;
   reason?: string;

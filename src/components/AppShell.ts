@@ -1,3 +1,9 @@
+import {
+  getAgeBandPolicy,
+  getEffectiveSessionLimitMinutes,
+  isChildAgeBand,
+  resolveEffectiveAgeBand,
+} from '../services/ageBandPolicy';
 import type { ActiveLanguage, ProgressRecord, SettingsRecord } from '../services/db';
 import { getAuthState, triggerBackgroundSync } from '../services/authService';
 import { getContentVaultDiagnostics } from '../services/contentVault';
@@ -116,7 +122,11 @@ export function renderAppShell(opts: {
   const completedCount = lang === 'zh' ? getDuoCompletedNodeKeys().length : (langProg?.completedSteps.length ?? 0);
   const masteredCount = lang === 'zh' ? getMasteredHanziList().length : (langProg?.masteredSymbols.length ?? 0);
 
-  const navItems =
+  const activeAgeBand = resolveEffectiveAgeBand(opts.settings);
+  const agePolicy = getAgeBandPolicy(activeAgeBand);
+  const isChildProfile = isChildAgeBand(activeAgeBand);
+  const sessionLimitMin = getEffectiveSessionLimitMinutes(opts.settings);
+  const allNavItems =
     lang === 'zh'
       ? [
           { href: '#/path', label: 'Lộ trình học', short: 'Học', icon: NAV_ICONS.path, active: hash.startsWith('#/path'), mobileCore: true },
@@ -151,6 +161,11 @@ export function renderAppShell(opts: {
             { href: '#/leaderboard', label: 'Xếp hạng', short: 'Xếp hạng', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true },
             { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile'), mobileCore: true },
           ];
+  const navItems = allNavItems.filter((n) => {
+    if (!agePolicy.allowLeaderboard && n.href === '#/leaderboard') return false;
+    if (activeAgeBand === '4-6' && (n.href === '#/mock-test' || n.href === '#/en/mock-test' || n.href === '#/ja/mock-test')) return false;
+    return true;
+  });
 
   const yScore = getYubaoScore(lang);
 
@@ -207,6 +222,10 @@ export function renderAppShell(opts: {
             .join('')}
 
           <div class="ac-sidebar-foot">
+            <div data-shell-age-badge style="font-size:11.5px;font-weight:700;color:${agePolicy.badgeColor};background:${agePolicy.badgeBg};border:1px solid ${agePolicy.badgeColor}33;border-radius:10px;padding:6px 10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+              <span>${escapeHtml(agePolicy.shortLabelVi)}${isChildProfile ? ` · ${sessionLimitMin}p` : ''}</span>
+              <a href="#/profile" style="color:${agePolicy.badgeColor};font-weight:800;text-decoration:none;font-size:11px;">Đổi band →</a>
+            </div>
             <div style="display:flex;gap:8px;align-items:center;">
               ${
                 lang === 'zh'

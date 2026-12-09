@@ -18,6 +18,13 @@ import {
   withContentFallback,
   type ContentLoadFailure,
 } from '../services/contentLoader';
+import {
+  getAgeBandPolicy,
+  getAllowedTracksForSettings,
+  getEffectiveSessionLimitMinutes,
+  resolveEffectiveAgeBand,
+  resolveSafeTrackForSettings,
+} from '../services/ageBandPolicy';
 import type { CurriculumTrack } from '../services/db';
 import { buildTopicMicroLessons, type TopicMicroLesson } from '../services/duoSessionGenerator';
 import {
@@ -98,12 +105,21 @@ function renderMilestoneRing(fraction: number, color: string): string {
 }
 
 export async function renderLearningPathScreen(root: HTMLElement): Promise<() => void> {
-  let [curriculum, progress, settings, track] = await Promise.all([
+  let [curriculum, progress, settings, rawTrack] = await Promise.all([
     loadCurriculum(),
     ensureProgress(),
     ensureSettings(),
     currentTrack(),
   ]);
+  const allowedTracks = getAllowedTracksForSettings(settings);
+  let track: CurriculumTrack = resolveSafeTrackForSettings(rawTrack, settings);
+  if (track !== rawTrack) {
+    await saveSettings({ track }).catch(() => {});
+    curriculum = await loadCurriculum();
+  }
+  const activeBand = resolveEffectiveAgeBand(settings);
+  const bandPolicy = getAgeBandPolicy(activeBand);
+  const sessionLimitMin = getEffectiveSessionLimitMinutes(settings);
 
   let activeStageId = 1;
   let stageWordsCache = new Map<number, WordItem[]>();
@@ -371,8 +387,8 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
       <!-- Thanh chọn Khóa học & 4 Cấp độ 1 dòng gọn gàng -->
       <div class="ac-path-controls">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-          <div class="ac-segment" role="tablist" aria-label="Chọn khóa học">
-            ${TRACK_LABELS.map(
+          <div class="ac-segment" role="tablist" aria-label="Chọn khóa học" data-track-tablist>
+            ${TRACK_LABELS.filter((tr) => allowedTracks.includes(tr.id)).map(
               (tr) => `
               <button type="button" role="tab" aria-selected="${track === tr.id}" class="ac-segment-btn ${track === tr.id ? 'is-active' : ''}" data-switch-track="${tr.id}">
                 ${escapeHtml(tr.title)}
@@ -380,7 +396,9 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
             `,
             ).join('')}
           </div>
-          <span style="font-size:13px;font-weight:700;color:var(--ac-muted);">${stageWords.length} từ có audio · 5–6 từ/chặng</span>
+          <span style="font-size:13px;font-weight:700;color:var(--ac-muted);" data-path-band-meta>
+            ${escapeHtml(bandPolicy.shortLabelVi)} · Phiên ${sessionLimitMin}p · ${stageWords.length} từ có audio
+          </span>
         </div>
 
         <div class="ac-stage-bar" role="tablist" aria-label="Chọn Cấp độ">

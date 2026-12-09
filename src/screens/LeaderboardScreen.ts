@@ -1,4 +1,5 @@
 import { renderAppShell } from '../components/AppShell';
+import { getAgeBandPolicy, isChildAgeBand, resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { currentWeekKey, ensureProgress, ensureSettings } from '../services/srsEngine';
 import { escapeHtml } from '../utils/html';
 
@@ -84,6 +85,33 @@ function getWeeklyResetCountdown(): string {
 export async function renderLeaderboardScreen(root: HTMLElement): Promise<() => void> {
   const [progress, settings] = await Promise.all([ensureProgress(), ensureSettings()]);
   const body = renderAppShell({ root, progress, settings });
+  const ageBand = resolveEffectiveAgeBand(settings);
+  if (isChildAgeBand(ageBand)) {
+    const policy = getAgeBandPolicy(ageBand);
+    body.innerHTML = `
+      <section class="clay-card" data-kids-personal-progress style="padding:28px 24px;max-width:600px;margin:12px auto 0;text-align:center;">
+        <div style="display:inline-flex;padding:5px 12px;border-radius:999px;background:${policy.badgeBg};color:${policy.badgeColor};font-size:12px;font-weight:800;margin-bottom:10px;">
+          ${escapeHtml(policy.labelVi)} · Tiến trình cá nhân
+        </div>
+        <h1 style="margin:0 0 8px;font-size:23px;font-weight:800;color:var(--ac-ink);">Học vui theo nhịp của riêng mình!</h1>
+        <p style="margin:0 0 18px;font-size:14.5px;color:var(--ac-muted);line-height:1.55;">
+          Hồ sơ trẻ em tắt bảng xếp hạng so sánh để con tập trung học thoải mái, không áp lực.
+        </p>
+        <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px;">
+          <div style="padding:14px;border-radius:14px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);">
+            <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);">BÀI ĐÃ HOÀN THÀNH</div>
+            <div style="font-size:24px;font-weight:800;color:var(--ac-ink);margin-top:2px;">${progress.completedLessons.length}</div>
+          </div>
+          <div style="padding:14px;border-radius:14px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.35);">
+            <div style="font-size:12px;font-weight:800;color:var(--ac-gold-deep);">NGÀY ĐÃ HỌC</div>
+            <div style="font-size:24px;font-weight:800;color:var(--ac-ink);margin-top:2px;">${progress.activeDates.length}</div>
+          </div>
+        </div>
+        <a href="${settings.activeLang === 'zh' ? '#/path' : `#/${settings.activeLang}/path`}" class="btn btn-comm">Quay lại Lộ trình học →</a>
+      </section>
+    `;
+    return () => {};
+  }
 
   const myLeagueIdx = Math.max(
     0,

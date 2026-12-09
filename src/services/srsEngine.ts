@@ -8,6 +8,7 @@ import {
   type SettingsRecord,
   type SrsCardRecord,
 } from './db';
+import { resolveSafeTrackForSettings } from './ageBandPolicy';
 import { activateXpBoost } from './mistakeBank';
 import {
   getOrCreateDeviceId,
@@ -230,6 +231,10 @@ const TRACKED_SETTINGS_FIELDS: SettingsFieldKey[] = [
   'learnerName',
   'activeLang',
   'track',
+  'ageBand',
+  'sessionLimitMinutes',
+  'lockedTracks',
+  'voiceCloudAllowed',
   'onboardingDone',
   'onboardingVersion',
   'reason',
@@ -250,7 +255,15 @@ export async function saveSettings(
     let changedNonNavField = false;
 
     for (const field of TRACKED_SETTINGS_FIELDS) {
-      if (field in patch && patch[field] !== undefined && patch[field] !== cur[field]) {
+      const hasField = field in patch;
+      if (!hasField) continue;
+      const prevVal = cur[field];
+      const nextVal = patch[field];
+      const changed =
+        Array.isArray(prevVal) || Array.isArray(nextVal)
+          ? JSON.stringify(prevVal ?? null) !== JSON.stringify(nextVal ?? null)
+          : nextVal !== prevVal;
+      if (changed && (nextVal !== undefined || field === 'sessionLimitMinutes' || field === 'lockedTracks')) {
         nextFieldUpdatedAt[field] = nowIso;
         if (!opts?.isNavigation || field !== 'activeLang') {
           changedNonNavField = true;
@@ -258,7 +271,7 @@ export async function saveSettings(
       }
     }
 
-    const next: SettingsRecord = {
+    const mergedRaw: SettingsRecord = {
       ...cur,
       ...patch,
       id: 'user',
@@ -266,6 +279,16 @@ export async function saveSettings(
       // Điều hướng chuyển tab ngôn ngữ KHÔNG dập mới mốc tổng `updatedAt` để tránh máy cũ đè cài đặt máy mới (DT2-057 H87/H90)
       updatedAt: changedNonNavField ? nowIso : cur.updatedAt,
     };
+    const safeTrack = resolveSafeTrackForSettings(mergedRaw.track, mergedRaw);
+    const next: SettingsRecord =
+      safeTrack !== mergedRaw.track
+        ? {
+            ...mergedRaw,
+            track: safeTrack,
+            fieldUpdatedAt: { ...nextFieldUpdatedAt, track: nowIso },
+            updatedAt: nowIso,
+          }
+        : mergedRaw;
     await safeDbPut(db, 'settings', next, 'srsEngine:saveSettings');
     if (next.theme && next.theme !== cur.theme) {
       safeStorageSetItem('yubao-lang-theme', next.theme, 'srsEngine:saveSettings:theme');

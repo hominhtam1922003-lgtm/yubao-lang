@@ -10,7 +10,8 @@
  * - `isSafeInternalAssetPath`: chặn path traversal (`..`) và chặn URL ngoài / `javascript:` trong thẻ media.
  */
 import type { LangCloudBackup } from './authService';
-import type { CurrencyLedger, SettingsFieldKey } from './db';
+import type { AgeBand, CurrencyLedger, CurriculumTrack, SettingsFieldKey } from './db';
+import { MAX_SESSION_LIMIT_MINUTES, MIN_SESSION_LIMIT_MINUTES, normalizeAgeBand } from './ageBandPolicy';
 import {
   sortAndCapLangMistakes,
   type DailyQuestCloudSnapshot,
@@ -412,6 +413,34 @@ export function validateAndSanitizeBackup(
   if (s.pinyinMode !== undefined && !pinyinKnown) coercedFields.push('pinyinMode');
   const pinyinMode = s.pinyinMode === 'new' || s.pinyinMode === 'off' ? s.pinyinMode : 'all';
 
+  // Band tuổi (DT2-001): hồ sơ cũ không có trường này vẫn hợp lệ (không đưa vào coercedFields);
+  // giá trị lạ không nhận diện được mới ghi nhận chuẩn hóa về mặc định an toàn.
+  let safeAgeBand: AgeBand | undefined = undefined;
+  if (s.ageBand !== undefined) {
+    const normalized = normalizeAgeBand(s.ageBand);
+    if (normalized) {
+      safeAgeBand = normalized;
+    } else {
+      coercedFields.push('ageBand');
+      safeAgeBand = undefined;
+    }
+  }
+  const safeSessionLimitMinutes =
+    typeof s.sessionLimitMinutes === 'number' &&
+    Number.isFinite(s.sessionLimitMinutes) &&
+    s.sessionLimitMinutes >= MIN_SESSION_LIMIT_MINUTES
+      ? clampInt(s.sessionLimitMinutes, MIN_SESSION_LIMIT_MINUTES, MAX_SESSION_LIMIT_MINUTES, 15)
+      : undefined;
+  const safeLockedTracks: CurriculumTrack[] | undefined = Array.isArray(s.lockedTracks)
+    ? Array.from(
+        new Set(
+          s.lockedTracks.filter((t): t is CurriculumTrack => t === 'bct' || t === 'nang-cao'),
+        ),
+      )
+    : undefined;
+  const safeVoiceCloudAllowed =
+    typeof s.voiceCloudAllowed === 'boolean' ? s.voiceCloudAllowed : undefined;
+
   if (!parsed.duoState || typeof parsed.duoState !== 'object') {
     coercedFields.push('duoState');
   }
@@ -496,6 +525,10 @@ export function validateAndSanitizeBackup(
       learnerName: sanitizeLearnerName(s.learnerName),
       activeLang,
       track,
+      ...(safeAgeBand !== undefined ? { ageBand: safeAgeBand } : {}),
+      ...(safeSessionLimitMinutes !== undefined ? { sessionLimitMinutes: safeSessionLimitMinutes } : {}),
+      ...(safeLockedTracks !== undefined && safeLockedTracks.length > 0 ? { lockedTracks: safeLockedTracks } : {}),
+      ...(safeVoiceCloudAllowed !== undefined ? { voiceCloudAllowed: safeVoiceCloudAllowed } : {}),
       onboardingDone: Boolean(s.onboardingDone),
       onboardingVersion: typeof s.onboardingVersion === 'number' ? clampInt(s.onboardingVersion, 0, 99, 0) : undefined,
       reason: typeof s.reason === 'string' ? s.reason.slice(0, 40) : undefined,

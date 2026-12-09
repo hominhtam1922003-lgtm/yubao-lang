@@ -1,15 +1,22 @@
 /**
- * Phễu Đón Người Mới & Chọn Cấp Độ Chuẩn Duolingo 2025–2026 (`OnboardingScreen.ts`):
- * - Học thử trước, tạo tài khoản sau (Gradual Engagement).
- * - Bước 0: Màn hình chào ("Bắt đầu ngay" / "Tôi đã có tài khoản").
- * - Bước 1: Chọn ngôn ngữ (Tiếng Trung HSK · Tiếng Anh CEFR · Tiếng Nhật JLPT).
- * - Bước 2: Lý do học · Bước 3: 5 bậc trình độ cột sóng tín hiệu · Bước 4: Mục tiêu ngày (5/10/15/20p).
- * - Bước 5: Dự báo kết quả 3 tháng · Bước 6: Bắt đầu từ cơ bản HOẶC Kiểm tra xếp cấp nhanh!
+ * Phễu Đón Người Mới Nhanh (< 60 giây) & Khai Báo Nhóm Tuổi Bắt Buộc (`OnboardingScreen.ts` — DT2-001):
+ * - Khách học trước, xin tài khoản sau (Gradual Engagement — không tường đăng nhập).
+ * - Bước 0: Màn hình chào ("Bắt đầu học ngay →" / Đăng nhập).
+ * - Bước 1: Chọn Nhóm tuổi BẮT BUỘC (4–6 / 7–11 / 12+ / Người lớn) + Chọn Ngôn ngữ (Trung · Anh · Nhật).
+ *   Không chọn nhóm tuổi thì không thể tiếp tục vào học!
+ * - Bước 2: Điểm xuất phát phù hợp nhóm tuổi (vào bài 1 ngay < 60 giây; 12+ & Người lớn có thêm xếp cấp nhanh).
  */
 
 import { openAuthModal } from '../components/AuthModal';
+import {
+  getAllAgeBandPolicies,
+  isChildAgeBand,
+  normalizeAgeBand,
+  resolveSafeTrackForSettings,
+  type AgeBand,
+} from '../services/ageBandPolicy';
 import { triggerBackgroundSync } from '../services/authService';
-import { CURRENT_ONBOARDING_VERSION, type ActiveLanguage } from '../services/db';
+import { CURRENT_ONBOARDING_VERSION, type ActiveLanguage, type CurriculumTrack } from '../services/db';
 import { exportMultiLangCloudSnapshot, saveLangActiveStage } from '../services/langProgressStore';
 import { setJapaneseFuriganaEnabled, speakChineseTts, speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { exportDuoCloudSnapshot } from '../services/mistakeBank';
@@ -21,7 +28,7 @@ const LANG_CARDS: {
   badge: string;
   name: string;
   sub: string;
-  stats: string;
+  kidSub: string;
   samplePhrase: string;
   sampleVi: string;
   brand: string;
@@ -32,8 +39,8 @@ const LANG_CARDS: {
     id: 'zh',
     badge: '中',
     name: 'Tiếng Trung',
-    sub: 'HSK 1–4 · 4 Thanh điệu · Viết nét Hán tự',
-    stats: '1.650 từ · Audio MP3 luyện nghe · 1.483 chữ viết nét',
+    sub: 'HSK 1–4 · 4 Thanh điệu · Giao tiếp hằng ngày',
+    kidSub: 'Nghe & làm quen từ vựng tiếng Trung vui nhộn',
     samplePhrase: '你好！欢迎来到 Yubao。',
     sampleVi: 'Nǐ hǎo! Xin chào bạn!',
     brand: '#10B981',
@@ -45,7 +52,7 @@ const LANG_CARDS: {
     badge: 'EN',
     name: 'Tiếng Anh',
     sub: 'CEFR A1–B2 · 44 Âm IPA · Giọng US / UK',
-    stats: '1.500+ từ chuẩn Oxford · 16 Chủ đề · Radio & Truyện · Thi thử CEFR',
+    kidSub: 'Nghe giọng chuẩn & chọn hình sinh động',
     samplePhrase: 'Hello! Welcome to Yubao Language Academy.',
     sampleVi: 'Xin chào! Chào mừng đến với Yubao.',
     brand: '#2563EB',
@@ -57,7 +64,7 @@ const LANG_CARDS: {
     badge: '日',
     name: 'Tiếng Nhật',
     sub: 'JLPT N5–N3 · 92 Kana · 100 Kanji Hán–Việt',
-    stats: '1.500+ từ N5–N3 · 100 Kanji Hán–Việt · Radio & Truyện · Thi thử JLPT',
+    kidSub: 'Nghe tiếng Nhật & làm quen từ chào hỏi dễ thương',
     samplePhrase: 'こんにちは！はじめまして。',
     sampleVi: 'Konnichiwa! Rất vui được gặp bạn.',
     brand: '#E11D48',
@@ -66,27 +73,19 @@ const LANG_CARDS: {
   },
 ];
 
-const REASONS = [
-  { id: 'career', title: 'Phát triển sự nghiệp & Tăng thu nhập', sub: 'Phỏng vấn, làm việc công ty quốc tế, thăng tiến' },
-  { id: 'exam', title: 'Thi chứng chỉ HSK / IELTS / JLPT', sub: 'Bám sát lộ trình từng cấp độ chuẩn quốc tế' },
-  { id: 'travel', title: 'Du lịch & Sinh sống nước ngoài', sub: 'Gọi món, hỏi đường, đặt phòng, giao tiếp tự nhiên' },
-  { id: 'culture', title: 'Phim ảnh, Anime & Khám phá văn hóa', sub: 'Nghe hiểu tự nhiên, giảm dần phụ đề' },
-  { id: 'brain', title: 'Rèn trí nhớ & Thói quen mỗi ngày', sub: 'Chỉ 5–10 phút mỗi ngày nhẹ nhàng mà tiến bộ rõ' },
-];
-
 const LEVELS = [
   { bars: 1, title: 'Mới bắt đầu hoàn toàn', sub: 'Chưa từng học qua ngôn ngữ này, bắt đầu từ những từ đơn đầu tiên' },
   { bars: 2, title: 'Biết vài từ & câu chào cơ bản', sub: 'Hiểu chào hỏi, số đếm, tự giới thiệu ngắn' },
-  { bars: 3, title: 'Giao tiếp được tình huống quen thuộc', sub: 'Gọi món, mua sắm, hỏi đường, lịch trình hằng ngày' },
-  { bars: 4, title: 'Đọc hiểu & trò chuyện nhiều chủ đề', sub: 'Công sở, du lịch, kể chuyện, bày tỏ quan điểm' },
-  { bars: 5, title: 'Khá vững, muốn trôi chảy chuyên sâu', sub: 'Luyện sắc thái bản xứ, thương mại, không cần phiên âm' },
+  { bars: 3, title: 'Giao tiếp tình huống quen thuộc', sub: 'Gọi món, mua sắm, hỏi đường, lịch trình hằng ngày' },
+  { bars: 4, title: 'Đọc hiểu & trò chuyện nhiều chủ đề', sub: 'Đời sống, du lịch, kể chuyện, bày tỏ quan điểm' },
+  { bars: 5, title: 'Khá vững, muốn trôi chảy hơn', sub: 'Luyện sắc thái tự nhiên, ẩn phiên âm mặc định' },
 ];
 
-const GOALS: { min: 5 | 10 | 15 | 20; label: string; forecast: string; rec?: boolean }[] = [
-  { min: 5, label: 'Dễ dàng', forecast: '~250 từ sau 3 tháng' },
-  { min: 10, label: 'Vừa phải', forecast: '~550 từ sau 3 tháng', rec: true },
-  { min: 15, label: 'Nghiêm túc', forecast: '~900 từ sau 3 tháng' },
-  { min: 20, label: 'Tăng tốc', forecast: '~1.350+ từ sau 3 tháng' },
+const GOALS: { min: 5 | 10 | 15 | 20; label: string; rec?: boolean }[] = [
+  { min: 5, label: 'Nhẹ nhàng' },
+  { min: 10, label: 'Vừa phải', rec: true },
+  { min: 15, label: 'Đều đặn' },
+  { min: 20, label: 'Tăng tốc' },
 ];
 
 function renderSignalBars(bars: number, color: string): string {
@@ -104,8 +103,18 @@ function renderSignalBars(bars: number, color: string): string {
 function resolveLevelStartPlan(
   lang: ActiveLanguage,
   level: number,
+  ageBand: AgeBand,
 ): { stage: 1 | 2 | 3 | 4; lessonHref: string; shortTitle: string; descVi: string } {
-  if (level >= 5) {
+  // Nhóm 4–6 vào thẳng bài 1 nghe & chạm hình (không bắt đi qua tường chữ lý thuyết Chặng 0)
+  if (ageBand === '4-6') {
+    return {
+      stage: 1,
+      lessonHref: lang === 'zh' ? '#/duo/unit/1/1' : `#/${lang}/lesson/1/1`,
+      shortTitle: 'Bài 1 · Nghe & Chạm hình',
+      descVi: 'chế độ 4–6 tuổi: 2–3 từ lõi mỗi bài, hướng dẫn bằng tiếng + hình lớn, không bắt viết nét hay gõ chữ',
+    };
+  }
+  if (level >= 5 && ageBand === 'adult') {
     return {
       stage: 4,
       lessonHref: lang === 'zh' ? '#/duo/unit/25/1' : `#/${lang}/lesson/13/1`,
@@ -144,62 +153,59 @@ function resolveLevelStartPlan(
   }
   return {
     stage: 1,
-    lessonHref: lang === 'zh' ? '#/duo/foundation/1' : `#/${lang}/foundation/1`,
-    shortTitle:
-      lang === 'zh'
-        ? 'Chặng 0 · Pinyin & Thanh điệu'
-        : lang === 'en'
-          ? 'Chặng 0 · Phiên âm IPA & Phát âm'
-          : 'Chặng 0 · Hiragana & Katakana',
-    descVi:
-      lang === 'zh'
-        ? 'hiểu Pinyin là gì, 4 dấu thanh điệu & cách ghép âm trước, rồi lên từng chữ đơn 1 chữ → 2 chữ → 3 chữ (có nút bỏ qua nếu bạn đã biết)'
-        : lang === 'en'
-          ? 'hiểu phiên âm IPA, nguyên âm ngắn/dài, trọng âm & âm cuối rồi mới vào từ vựng CEFR A1 (có nút bỏ qua nếu đã biết)'
-          : 'làm quen 3 hệ chữ, 5 nguyên âm & ghép từ Hiragana cơ bản trước khi vào JLPT N5 (có nút bỏ qua nếu đã biết)',
+    lessonHref: lang === 'zh' ? '#/duo/unit/1/1' : `#/${lang}/lesson/1/1`,
+    shortTitle: 'Bài 1 · Chào hỏi đầu tiên',
+    descVi: 'vào thẳng bài học đầu tiên trong chưa đầy 1 phút, luôn kèm âm thanh mẫu và phiên âm hỗ trợ',
   };
 }
 
 export async function renderOnboardingScreen(root: HTMLElement): Promise<() => void> {
   const settings = await ensureSettings();
-  let step: 0 | 1 | 2 | 3 | 4 | 5 | 6 = 0;
+  let step: 0 | 1 | 2 = 0;
   let previewLang: ActiveLanguage = settings.activeLang ?? 'zh';
   let selectedLang: ActiveLanguage = settings.activeLang ?? 'zh';
-  let selectedReason = settings.reason ?? 'career';
+  let selectedAgeBand: AgeBand | null = normalizeAgeBand(settings.ageBand) ?? null;
+  let ageBandError = '';
   let selectedLevel = settings.startingLevel ?? 1;
   let selectedGoal: 5 | 10 | 15 | 20 = settings.dailyGoalMinutes ?? 10;
   let entryMode: 'scratch' | 'placement' = 'scratch';
 
   const commitAndGo = async (target: 'lesson1' | 'placement' | 'path') => {
-    const startPlan = resolveLevelStartPlan(selectedLang, selectedLevel);
-    // Khớp thực sự lựa chọn trình độ & lý do vào cài đặt lộ trình (mức 1-2 luôn Cơ bản + Bật phiên âm; mức 5 ẩn phiên âm)
-    const chosenTrack =
-      selectedLang === 'zh' && selectedLevel >= 3 && selectedReason === 'career'
-        ? 'bct'
-        : selectedLang === 'zh' && selectedLevel >= 4 && selectedReason === 'exam'
-          ? 'nang-cao'
-          : 'co-ban';
-    const chosenPinyinMode = selectedLevel >= 5 ? 'off' : selectedLevel === 4 ? 'new' : 'all';
+    if (!selectedAgeBand) {
+      step = 1;
+      ageBandError = 'Vui lòng chọn nhóm tuổi của người học trước khi bắt đầu.';
+      render();
+      return;
+    }
+    const band = selectedAgeBand;
+    const isChild = isChildAgeBand(band);
+    const effectiveLevel = band === '4-6' ? 1 : band === '7-11' ? Math.min(2, selectedLevel) : selectedLevel;
+    const startPlan = resolveLevelStartPlan(selectedLang, effectiveLevel, band);
+    const rawTrack: CurriculumTrack = 'co-ban';
+    const chosenTrack = resolveSafeTrackForSettings(rawTrack, { ageBand: band });
+    const chosenPinyinMode = effectiveLevel >= 5 && !isChild ? 'off' : effectiveLevel === 4 && !isChild ? 'new' : 'all';
     if (selectedLang === 'ja') {
-      setJapaneseFuriganaEnabled(selectedLevel < 5);
+      setJapaneseFuriganaEnabled(isChild || effectiveLevel < 5);
     }
     if (selectedLang === 'en' || selectedLang === 'ja') {
       saveLangActiveStage(selectedLang, startPlan.stage);
     }
     await saveSettings({
       activeLang: selectedLang,
-      reason: selectedReason,
-      startingLevel: selectedLevel,
-      dailyGoalMinutes: selectedGoal,
+      ageBand: band,
+      reason: isChild ? 'kids' : settings.reason ?? 'brain',
+      startingLevel: effectiveLevel,
+      dailyGoalMinutes: band === '4-6' ? 5 : selectedGoal,
       track: chosenTrack,
       pinyinMode: chosenPinyinMode,
+      voiceCloudAllowed: !isChild,
       onboardingDone: true,
       onboardingVersion: CURRENT_ONBOARDING_VERSION,
     });
     void triggerBackgroundSync('Onboarding:finish');
     if (target === 'lesson1') {
       window.location.hash = startPlan.lessonHref;
-    } else if (target === 'placement') {
+    } else if (target === 'placement' && band !== '4-6') {
       window.location.hash =
         selectedLang === 'zh' ? '#/duo/placement' : selectedLang === 'en' ? '#/en/placement' : '#/ja/placement';
     } else {
@@ -210,14 +216,15 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
   const render = () => {
     const langMeta = LANG_CARDS.find((l) => l.id === selectedLang) ?? LANG_CARDS[0];
     const accentStyle = `--ac-brand:${langMeta.brand};--ac-brand-deep:${langMeta.deep};--ac-brand-soft:${langMeta.soft};--ac-brand-text:${langMeta.deep};`;
-    const pct = Math.round((step / 6) * 100);
+    const pct = step === 0 ? 0 : step === 1 ? 50 : 100;
+    const policies = getAllAgeBandPolicies();
 
     const topProgress =
       step > 0
-        ? `<div class="focus-topbar" style="max-width:680px;margin:0 auto 22px;">
+        ? `<div class="focus-topbar" style="max-width:740px;margin:0 auto 20px;">
              <button type="button" class="ac-exit-btn" data-ob-back aria-label="Quay lại">←</button>
              <div class="progress-track"><div class="progress-fill" style="--p:${pct / 100};background:var(--ac-brand);"></div></div>
-             <span style="font-size:13px;font-weight:800;color:var(--ac-muted);min-width:40px;text-align:right;">${step}/6</span>
+             <span style="font-size:13px;font-weight:800;color:var(--ac-muted);min-width:40px;text-align:right;">${step}/2</span>
            </div>`
         : '';
 
@@ -249,7 +256,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
           termSize: '38px',
           reading: 'nǐ hǎo',
           meaning: 'Xin chào',
-          note: 'Hai thanh 3 đi liền → đọc mềm thành ní hǎo',
+          note: 'Nghe mẫu rõ ràng, chạm để luyện từng âm tiết',
           speakText: '你好',
           progressPct: 68,
         },
@@ -262,7 +269,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
           termSize: '26px',
           reading: '/haʊz ɪt ˈɡoʊɪŋ/',
           meaning: 'Dạo này bạn sao rồi?',
-          note: 'Nối âm “How’s it” đọc liền tự nhiên như người bản xứ',
+          note: 'Nghe giọng chuẩn, luyện phản xạ tự nhiên từng câu ngắn',
           speakText: "How's it going?",
           progressPct: 54,
         },
@@ -275,7 +282,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
           termSize: '32px',
           reading: 'ohayō',
           meaning: 'Chào buổi sáng',
-          note: 'Thêm ございます khi nói với người lớn tuổi hoặc đồng nghiệp',
+          note: 'Luyện nghe & phản xạ từ đơn giản trước, không áp lực',
           speakText: 'おはよう',
           progressPct: 76,
         },
@@ -283,15 +290,17 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
       const sample = PREVIEW_SAMPLES[previewLang];
       contentHtml = `
         <div style="max-width:1040px;margin:0 auto;min-height:calc(100dvh - 32px);display:flex;flex-direction:column;justify-content:space-between;padding:8px 0;">
-          <header style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0;">
+          <header style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0;flex-wrap:wrap;">
             <div style="display:flex;align-items:center;gap:11px;">
               <span class="ac-brand-mark" style="background:#0F766E;box-shadow:0 3px 0 #115E59;">玉</span>
               <div>
                 <div style="font-size:17px;font-weight:700;color:var(--ac-ink);letter-spacing:-0.015em;line-height:1.15;">Yubao Lang</div>
-                <div style="font-size:11.5px;color:var(--ac-muted);font-weight:500;">Học đa ngôn ngữ cho người Việt</div>
+                <div style="font-size:11.5px;color:var(--ac-muted);font-weight:500;">Học đa ngôn ngữ cho trẻ em & người lớn</div>
               </div>
             </div>
-            <span style="font-size:12px;font-weight:600;color:var(--ac-muted);background:var(--ac-surface);border:1px solid var(--ac-border);padding:5px 12px;border-radius:999px;">Miễn phí · Không quảng cáo</span>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:12px;font-weight:600;color:var(--ac-muted);background:var(--ac-surface);border:1px solid var(--ac-border);padding:5px 12px;border-radius:999px;">Miễn phí · Không quảng cáo</span>
+            </div>
           </header>
 
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:56px;align-items:center;padding:12px 0;">
@@ -337,7 +346,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
                     <div style="flex:1;height:6px;border-radius:999px;background:var(--ac-border);overflow:hidden;">
                       <div style="width:${sample.progressPct}%;height:100%;border-radius:999px;background:${sample.dot};transition:width 0.25s ease;"></div>
                     </div>
-                    <span style="font-size:11.5px;font-weight:600;color:var(--ac-muted);">10 phút/ngày</span>
+                    <span style="font-size:11.5px;font-weight:600;color:var(--ac-muted);">Vào bài đầu &lt; 60 giây</span>
                   </div>
                 </div>
               </div>
@@ -346,13 +355,13 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
             <div style="max-width:460px;">
               <div style="display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:#0F766E;background:rgba(15,118,110,0.09);padding:5px 12px;border-radius:999px;margin-bottom:16px;">
                 <span style="width:6px;height:6px;border-radius:50%;background:#0F766E;"></span>
-                <span>Lộ trình thích ứng · 3 ngôn ngữ</span>
+                <span>Lộ trình theo độ tuổi · Không phạt · 3 ngôn ngữ</span>
               </div>
               <h1 style="margin:0 0 14px;font-size:38px;font-weight:700;line-height:1.2;color:var(--ac-ink);letter-spacing:-0.03em;">
-                Học Trung · Anh · Nhật,<br />nhớ sâu từ ngày đầu.
+                Học Trung · Anh · Nhật,<br />vừa sức từng độ tuổi.
               </h1>
               <p style="margin:0 0 24px;font-size:15.5px;color:var(--ac-muted);line-height:1.65;">
-                Mỗi ngày 10 phút với lộ trình tự điều chỉnh theo nhịp học của bạn — nghe chuẩn, viết đúng nét và phản xạ tự nhiên.
+                Vào bài học đầu tiên dưới 60 giây — không cần tạo tài khoản trước. Tự động điều chỉnh chế độ nghe–chạm hình cho trẻ 4–6 tuổi, nhắc nghỉ theo độ tuổi và không phạt mất Tim.
               </p>
 
               <div style="display:flex;flex-direction:column;gap:10px;max-width:380px;">
@@ -367,7 +376,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
                     Đăng nhập
                   </button>
                 </div>
-                <div style="font-size:12px;color:var(--ac-muted);margin-top:2px;">Vào học thử ngay không cần tạo tài khoản · Đồng bộ đám mây khi đăng nhập.</div>
+                <div style="font-size:12px;color:var(--ac-muted);margin-top:2px;">Học thử ngay ở chế độ Khách · Xin tài khoản sau khi bạn muốn đồng bộ đám mây.</div>
               </div>
             </div>
           </div>
@@ -380,168 +389,161 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
         </div>
       `;
     } else if (step === 1) {
+      const canContinue = selectedAgeBand !== null;
       contentHtml = `
         <div style="max-width:780px;margin:0 auto;">
-          <h1 style="margin:0 0 6px;font-size:26px;font-weight:800;color:var(--ac-ink);">Bạn muốn học ngôn ngữ nào?</h1>
-          <p style="margin:0 0 22px;font-size:14.5px;color:var(--ac-muted);">Bạn có thể chuyển đổi qua lại cả 3 ngôn ngữ bất kỳ lúc nào trong ứng dụng.</p>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:26px;">
+          <h1 style="margin:0 0 6px;font-size:25px;font-weight:800;color:var(--ac-ink);">Ai sẽ học trên hồ sơ này?</h1>
+          <p style="margin:0 0 16px;font-size:14px;color:var(--ac-muted);">Chọn đúng nhóm tuổi (bắt buộc) để ứng dụng điều chỉnh chế độ học, giới hạn phiên nghỉ và kho nội dung phù hợp.</p>
+
+          <div role="radiogroup" aria-label="Chọn nhóm tuổi" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin-bottom:14px;">
+            ${policies
+              .map((p) => {
+                const active = selectedAgeBand === p.band;
+                return `
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked="${active}"
+                    class="yw-match-card ${active ? 'is-selected' : ''}"
+                    data-ob-age-band="${p.band}"
+                    style="padding:16px 14px;align-items:flex-start;text-align:left;min-height:112px;${active ? `border-color:${p.badgeColor};border-bottom-color:${p.badgeColor};background:${p.badgeBg};` : ''}"
+                  >
+                    <div style="display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:6px;">
+                      <span style="padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:800;color:${p.badgeColor};background:${p.badgeBg};border:1px solid ${p.badgeColor}33;">${escapeHtml(p.shortLabelVi)}</span>
+                      <span style="font-size:11.5px;font-weight:700;color:var(--ac-muted);">${p.defaultSessionLimitMinutes}p/phiên</span>
+                    </div>
+                    <div style="font-size:15px;font-weight:800;color:var(--ac-ink);margin-bottom:4px;">${escapeHtml(p.labelVi)}</div>
+                    <div style="font-size:12px;color:var(--ac-muted);line-height:1.45;font-weight:600;">${escapeHtml(p.descVi)}</div>
+                  </button>
+                `;
+              })
+              .join('')}
+          </div>
+
+          ${
+            ageBandError
+              ? `<div data-ob-age-error role="alert" style="margin-bottom:16px;padding:10px 13px;border-radius:12px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);color:var(--ac-err-deep);font-size:13px;font-weight:700;">${escapeHtml(ageBandError)}</div>`
+              : ''
+          }
+
+          <h2 style="margin:18px 0 8px;font-size:18px;font-weight:800;color:var(--ac-ink);">Chọn ngôn ngữ bắt đầu</h2>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:22px;">
             ${LANG_CARDS.map((l) => {
               const active = selectedLang === l.id;
+              const isKid = selectedAgeBand ? isChildAgeBand(selectedAgeBand) : false;
               return `
-                <div class="yw-match-card ${active ? 'is-selected' : ''}" data-ob-lang="${l.id}" role="button" tabindex="0" style="padding:20px 18px;align-items:flex-start;text-align:left;${active ? `border-color:${l.brand};border-bottom-color:${l.deep};background:${l.soft};` : ''}">
-                  <div style="width:100%;display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
-                    <div style="width:48px;height:48px;border-radius:14px;background:${l.brand};box-shadow:0 4px 0 ${l.deep};color:#FFF;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;">${l.badge}</div>
+                <div class="yw-match-card ${active ? 'is-selected' : ''}" data-ob-lang="${l.id}" role="button" tabindex="0" style="padding:16px 15px;align-items:flex-start;text-align:left;${active ? `border-color:${l.brand};border-bottom-color:${l.deep};background:${l.soft};` : ''}">
+                  <div style="width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                    <div style="width:42px;height:42px;border-radius:12px;background:${l.brand};box-shadow:0 3px 0 ${l.deep};color:#FFF;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;">${l.badge}</div>
                     <button type="button" class="btn btn-sm btn-soft" data-ob-hear="${l.id}" style="padding:4px 9px;font-size:11.5px;">Nghe thử</button>
                   </div>
-                  <div style="font-size:18px;font-weight:800;color:var(--ac-ink);">${escapeHtml(l.name)}</div>
-                  <div style="font-size:12.5px;color:var(--ac-muted);margin-top:2px;">${escapeHtml(l.sub)}</div>
-                  <div style="font-size:11.5px;font-weight:800;color:${l.deep};margin-top:8px;">${escapeHtml(l.stats)}</div>
-                  <div style="font-size:11.5px;color:var(--ac-muted);margin-top:4px;font-style:italic;">“${escapeHtml(l.sampleVi)}”</div>
+                  <div style="font-size:17px;font-weight:800;color:var(--ac-ink);">${escapeHtml(l.name)}</div>
+                  <div style="font-size:12px;color:var(--ac-muted);margin-top:2px;">${escapeHtml(isKid ? l.kidSub : l.sub)}</div>
                 </div>
               `;
             }).join('')}
           </div>
-          <div style="display:flex;justify-content:flex-end;">
-            <button type="button" class="btn btn-comm" data-ob-next style="min-width:180px;">Tiếp tục →</button>
-          </div>
-        </div>
-      `;
-    } else if (step === 2) {
-      contentHtml = `
-        <div style="max-width:680px;margin:0 auto;">
-          <h1 style="margin:0 0 6px;font-size:26px;font-weight:800;color:var(--ac-ink);">Tại sao bạn muốn học ${escapeHtml(langMeta.name)}?</h1>
-          <p style="margin:0 0 20px;font-size:14.5px;color:var(--ac-muted);">Chúng tôi sẽ ưu tiên các tình huống giao tiếp phù hợp mục tiêu của bạn.</p>
-          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px;">
-            ${REASONS.map(
-              (r) => `
-              <button type="button" class="yw-match-card ${selectedReason === r.id ? 'is-selected' : ''}" data-ob-reason="${r.id}" style="padding:14px 18px;flex-direction:row;justify-content:space-between;text-align:left;${selectedReason === r.id ? 'border-color:var(--ac-brand);border-bottom-color:var(--ac-brand-deep);background:var(--ac-brand-soft);' : ''}">
-                <div>
-                  <div style="font-size:15.5px;font-weight:800;color:var(--ac-ink);">${escapeHtml(r.title)}</div>
-                  <div style="font-size:13px;color:var(--ac-muted);font-weight:600;margin-top:2px;">${escapeHtml(r.sub)}</div>
-                </div>
-                <span style="width:22px;height:22px;border-radius:50%;border:2px solid ${selectedReason === r.id ? 'var(--ac-brand)' : 'var(--ac-border-strong)'};background:${selectedReason === r.id ? 'var(--ac-brand)' : 'transparent'};color:#FFF;display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none;">${selectedReason === r.id ? '✓' : ''}</span>
-              </button>
-            `,
-            ).join('')}
-          </div>
-          <div style="display:flex;justify-content:flex-end;">
-            <button type="button" class="btn btn-comm" data-ob-next style="min-width:180px;">Tiếp tục →</button>
-          </div>
-        </div>
-      `;
-    } else if (step === 3) {
-      contentHtml = `
-        <div style="max-width:680px;margin:0 auto;">
-          <h1 style="margin:0 0 6px;font-size:26px;font-weight:800;color:var(--ac-ink);">Trình độ ${escapeHtml(langMeta.name)} hiện tại của bạn?</h1>
-          <p style="margin:0 0 20px;font-size:14.5px;color:var(--ac-muted);">Chọn mức gần đúng nhất để hệ thống tự điều chỉnh độ khó bài học cho bạn.</p>
-          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px;">
-            ${LEVELS.map(
-              (lv) => `
-              <button type="button" class="yw-match-card ${selectedLevel === lv.bars ? 'is-selected' : ''}" data-ob-level="${lv.bars}" style="padding:14px 18px;flex-direction:row;justify-content:flex-start;gap:16px;text-align:left;${selectedLevel === lv.bars ? 'border-color:var(--ac-brand);border-bottom-color:var(--ac-brand-deep);background:var(--ac-brand-soft);' : ''}">
-                ${renderSignalBars(lv.bars, langMeta.brand)}
-                <div>
-                  <div style="font-size:15.5px;font-weight:800;color:var(--ac-ink);">${escapeHtml(lv.title)}</div>
-                  <div style="font-size:13px;color:var(--ac-muted);font-weight:600;margin-top:2px;">${escapeHtml(lv.sub)}</div>
-                </div>
-              </button>
-            `,
-            ).join('')}
-          </div>
-          <div style="display:flex;justify-content:flex-end;">
-            <button type="button" class="btn btn-comm" data-ob-next style="min-width:180px;">Tiếp tục →</button>
-          </div>
-        </div>
-      `;
-    } else if (step === 4) {
-      contentHtml = `
-        <div style="max-width:680px;margin:0 auto;">
-          <h1 style="margin:0 0 6px;font-size:26px;font-weight:800;color:var(--ac-ink);">Mục tiêu học mỗi ngày của bạn?</h1>
-          <p style="margin:0 0 20px;font-size:14.5px;color:var(--ac-muted);">Học đều đặn mỗi ngày giúp não giữ trí nhớ dài hạn tốt gấp 4 lần học dồn.</p>
-          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:24px;">
-            ${GOALS.map(
-              (g) => `
-              <button type="button" class="yw-match-card ${selectedGoal === g.min ? 'is-selected' : ''}" data-ob-goal="${g.min}" style="padding:15px 18px;flex-direction:row;justify-content:space-between;text-align:left;${selectedGoal === g.min ? 'border-color:var(--ac-brand);border-bottom-color:var(--ac-brand-deep);background:var(--ac-brand-soft);' : ''}">
-                <div>
-                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                    <span style="font-size:16px;font-weight:800;color:var(--ac-ink);">${g.min} phút / ngày</span>
-                    <span style="font-size:13px;color:var(--ac-muted);">· ${g.label}</span>
-                    ${g.rec ? `<span class="yw-room-pill" style="padding:2px 8px;font-size:10.5px;">Khuyên dùng</span>` : ''}
-                  </div>
-                  <div style="font-size:13px;color:var(--ac-muted);font-weight:600;margin-top:3px;">${escapeHtml(g.forecast)}</div>
-                </div>
-                <strong style="font-size:13.5px;color:var(--ac-brand-text);">${g.min * 5} XP</strong>
-              </button>
-            `,
-            ).join('')}
-          </div>
-          <div style="display:flex;justify-content:flex-end;">
-            <button type="button" class="btn btn-comm" data-ob-next style="min-width:180px;">Tiếp tục →</button>
-          </div>
-        </div>
-      `;
-    } else if (step === 5) {
-      const gObj = GOALS.find((x) => x.min === selectedGoal) ?? GOALS[1];
-      contentHtml = `
-        <div style="max-width:680px;margin:0 auto;">
-          <h1 style="margin:0 0 6px;font-size:26px;font-weight:800;color:var(--ac-ink);">Điều bạn sẽ đạt được sau 3 tháng!</h1>
-          <p style="margin:0 0 22px;font-size:14.5px;color:var(--ac-muted);">Với nhịp <strong>${gObj.min} phút/ngày</strong> học <strong>${escapeHtml(langMeta.name)}</strong> cùng FSRS:</p>
-          <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:26px;">
-            <div class="clay-card" style="padding:18px;display:flex;gap:14px;align-items:flex-start;">
-              <div style="width:40px;height:40px;border-radius:12px;background:var(--ac-brand);color:#FFF;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none;">1</div>
-              <div>
-                <div style="font-weight:800;font-size:15.5px;color:var(--ac-ink);">Giao tiếp tự tin trong tình huống đời sống</div>
-                <div style="font-size:13.5px;color:var(--ac-muted);margin-top:2px;">Phản xạ nghe 2 tốc độ, Truyện tương tác & Nhập vai đối đáp không ngập ngừng.</div>
-              </div>
-            </div>
-            <div class="clay-card" style="padding:18px;display:flex;gap:14px;align-items:flex-start;">
-              <div style="width:40px;height:40px;border-radius:12px;background:#0EA5E9;color:#FFF;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none;">2</div>
-              <div>
-                <div style="font-weight:800;font-size:15.5px;color:var(--ac-ink);">Làm chủ ${escapeHtml(gObj.forecast)} + sửa chuẩn lỗi người Việt</div>
-                <div style="font-size:13.5px;color:var(--ac-muted);margin-top:2px;">Thuật toán FSRS nhắc ôn đúng khoảnh khắc sắp quên, kết hợp phòng tập viết / IPA / Kana.</div>
-              </div>
-            </div>
-            <div class="clay-card" style="padding:18px;display:flex;gap:14px;align-items:flex-start;">
-              <div style="width:40px;height:40px;border-radius:12px;background:#F59E0B;color:#FFF;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none;">3</div>
-              <div>
-                <div style="font-weight:800;font-size:15.5px;color:var(--ac-ink);">Duy trì thói quen 90 ngày không bỏ cuộc</div>
-                <div style="font-size:13.5px;color:var(--ac-muted);margin-top:2px;">3 Nhiệm vụ ngày, Chuỗi ngày học, Bảo vệ chuỗi & Bảng xếp hạng tuần.</div>
-              </div>
-            </div>
-          </div>
-          <div style="display:flex;justify-content:flex-end;">
-            <button type="button" class="btn btn-comm" data-ob-next style="min-width:200px;">Chọn điểm xuất phát →</button>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <span style="font-size:12.5px;font-weight:600;color:var(--ac-muted);">
+              ${canContinue ? 'Chỉ còn 1 bước là vào thẳng bài đầu tiên!' : 'Vui lòng chọn 1 nhóm tuổi ở trên để tiếp tục.'}
+            </span>
+            <button type="button" class="btn btn-comm" data-ob-next ${canContinue ? '' : 'disabled'} style="min-width:190px;${canContinue ? '' : 'opacity:0.55;cursor:not-allowed;'}">
+              Tiếp tục →
+            </button>
           </div>
         </div>
       `;
     } else {
-      const startPlan = resolveLevelStartPlan(selectedLang, selectedLevel);
-      contentHtml = `
-        <div style="max-width:740px;margin:0 auto;">
-          <h1 style="margin:0 0 6px;font-size:26px;font-weight:800;color:var(--ac-ink);">Bạn muốn bắt đầu ${escapeHtml(langMeta.name)} từ đâu?</h1>
-          <p style="margin:0 0 22px;font-size:14.5px;color:var(--ac-muted);">Giáo trình đã được tự động sắp xếp theo trình độ bậc <strong>${selectedLevel}/5</strong> bạn vừa chọn.</p>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:24px;">
-            <button type="button" class="yw-match-card ${entryMode === 'scratch' ? 'is-selected' : ''}" data-ob-entry="scratch" style="padding:22px 20px;align-items:flex-start;text-align:left;white-space:normal;overflow:visible;${entryMode === 'scratch' ? 'border-color:var(--ac-brand);border-bottom-color:var(--ac-brand-deep);background:var(--ac-brand-soft);' : ''}">
-              <div style="width:48px;height:48px;border-radius:14px;background:var(--ac-brand);color:#FFF;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;margin-bottom:10px;">★</div>
-              <div style="font-size:17px;font-weight:800;color:var(--ac-ink);">${selectedLevel <= 1 ? 'Bắt đầu từ cơ bản' : `Vào thẳng ${escapeHtml(startPlan.shortTitle)}`}</div>
-              <div style="font-size:13.5px;color:var(--ac-muted);font-weight:600;margin-top:4px;line-height:1.5;white-space:normal;word-break:break-word;">${escapeHtml(startPlan.descVi.charAt(0).toUpperCase() + startPlan.descVi.slice(1))}.</div>
-              <span class="yw-room-pill" style="margin-top:10px;">Khớp trình độ bậc ${selectedLevel}/5</span>
-            </button>
+      const band: AgeBand = selectedAgeBand ?? 'adult';
+      const isPreschool = band === '4-6';
+      const isPrimaryKid = band === '7-11';
+      const startPlan = resolveLevelStartPlan(
+        selectedLang,
+        isPreschool ? 1 : isPrimaryKid ? Math.min(2, selectedLevel) : selectedLevel,
+        band,
+      );
 
-            <button type="button" class="yw-match-card ${entryMode === 'placement' ? 'is-selected' : ''}" data-ob-entry="placement" style="padding:22px 20px;align-items:flex-start;text-align:left;white-space:normal;overflow:visible;${entryMode === 'placement' ? 'border-color:#8B5CF6;border-bottom-color:#6D28D9;background:var(--ac-purple-soft);' : ''}">
-              <div style="width:48px;height:48px;border-radius:14px;background:#8B5CF6;color:#FFF;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;margin-bottom:10px;">⚡</div>
-              <div style="font-size:17px;font-weight:800;color:var(--ac-ink);">Kiểm tra xếp cấp nhanh</div>
-              <div style="font-size:13.5px;color:var(--ac-muted);font-weight:600;margin-top:4px;line-height:1.5;white-space:normal;word-break:break-word;">${selectedLevel <= 1 ? 'Chỉ dành cho người đã học trước — bài thi gồm cả câu Cấp 2–4 để mở khóa vượt cấp.' : 'Làm nhanh bài kiểm tra 4 cấp để hệ thống tự chấm và mở khóa chứng nhận vượt cấp.'}</div>
-            </button>
+      if (isPreschool) {
+        contentHtml = `
+          <div style="max-width:640px;margin:0 auto;text-align:center;">
+            <div style="display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:#ECFDF5;color:#059669;font-weight:800;font-size:13px;margin-bottom:14px;">
+              Chế độ 4–6 tuổi · Nghe & Chạm hình lớn
+            </div>
+            <h1 style="margin:0 0 10px;font-size:27px;font-weight:800;color:var(--ac-ink);">Sẵn sàng vào Bài 1 ${escapeHtml(langMeta.name)}!</h1>
+            <p style="margin:0 0 22px;font-size:15px;color:var(--ac-muted);line-height:1.6;">
+              Bé chỉ cần <strong>nghe tiếng và chạm hình lớn</strong> (2–3 từ mỗi bài), không bắt viết nét hay gõ chữ. Sau <strong>8 phút</strong> ứng dụng sẽ nhắc bé nghỉ ngơi vui vẻ mà không mất tiến độ.
+            </p>
+            <div class="clay-card" style="padding:20px;margin-bottom:22px;text-align:left;display:grid;gap:10px;">
+              <div style="font-size:14px;font-weight:700;color:var(--ac-ink);">• Hướng dẫn bằng âm thanh + hình minh hoạ lớn (nút chạm ≥ 2 cm)</div>
+              <div style="font-size:14px;font-weight:700;color:var(--ac-ink);">• Không trừ Tim, không bảng xếp hạng giả, ẩn nội dung công sở/người lớn</div>
+              <div style="font-size:14px;font-weight:700;color:var(--ac-ink);">• Ba mẹ có thể đổi giới hạn thời gian hoặc thêm hồ sơ anh/chị em trong Khu phụ huynh</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:12px;max-width:360px;margin:0 auto;">
+              <button type="button" class="btn btn-comm" data-ob-launch style="min-height:76px;font-size:19px;width:100%;">
+                Vào Bài 1 ngay →
+              </button>
+              <button type="button" class="btn btn-sm btn-soft" data-ob-skip-path>Xem Lộ trình trước</button>
+            </div>
           </div>
+        `;
+      } else {
+        const levelChoices = isPrimaryKid ? LEVELS.slice(0, 2) : LEVELS;
+        contentHtml = `
+          <div style="max-width:740px;margin:0 auto;">
+            <h1 style="margin:0 0 6px;font-size:25px;font-weight:800;color:var(--ac-ink);">Chọn điểm xuất phát cho ${escapeHtml(langMeta.name)}</h1>
+            <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);">Chọn nhanh trình độ hiện tại rồi vào học ngay — bạn có thể đổi lại bất kỳ lúc nào.</p>
 
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-sm btn-soft" data-ob-skip-path>Vào thẳng Lộ trình xem trước</button>
-            <button type="button" class="btn ${entryMode === 'placement' ? 'btn-write' : 'btn-comm'}" data-ob-launch style="min-width:220px;padding:13px 22px;">
-              ${entryMode === 'placement' ? 'Làm bài xếp cấp ngay →' : `Bắt đầu ${escapeHtml(startPlan.shortTitle)} →`}
-            </button>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;margin-bottom:18px;">
+              ${levelChoices
+                .map(
+                  (lv) => `
+                <button type="button" class="yw-match-card ${selectedLevel === lv.bars ? 'is-selected' : ''}" data-ob-level="${lv.bars}" style="padding:12px 14px;flex-direction:row;justify-content:flex-start;gap:12px;text-align:left;${selectedLevel === lv.bars ? 'border-color:var(--ac-brand);border-bottom-color:var(--ac-brand-deep);background:var(--ac-brand-soft);' : ''}">
+                  ${renderSignalBars(lv.bars, langMeta.brand)}
+                  <div>
+                    <div style="font-size:14px;font-weight:800;color:var(--ac-ink);">${escapeHtml(lv.title)}</div>
+                    <div style="font-size:11.5px;color:var(--ac-muted);font-weight:600;margin-top:2px;">${escapeHtml(lv.sub)}</div>
+                  </div>
+                </button>
+              `,
+                )
+                .join('')}
+            </div>
+
+            ${
+              !isPrimaryKid
+                ? `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
+                    <span style="font-size:13px;font-weight:800;color:var(--ac-muted);">Nhịp học gợi ý:</span>
+                    ${GOALS.map(
+                      (g) => `
+                      <button type="button" class="btn btn-sm ${selectedGoal === g.min ? 'btn-comm' : 'btn-soft'}" data-ob-goal="${g.min}">${g.min} phút/ngày · ${g.label}</button>
+                    `,
+                    ).join('')}
+                  </div>`
+                : ''
+            }
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-bottom:22px;">
+              <button type="button" class="yw-match-card ${entryMode === 'scratch' ? 'is-selected' : ''}" data-ob-entry="scratch" style="padding:18px 18px;align-items:flex-start;text-align:left;white-space:normal;overflow:visible;${entryMode === 'scratch' ? 'border-color:var(--ac-brand);border-bottom-color:var(--ac-brand-deep);background:var(--ac-brand-soft);' : ''}">
+                <div style="font-size:16.5px;font-weight:800;color:var(--ac-ink);">${selectedLevel <= 1 ? 'Bắt đầu từ Bài 1 ngay' : `Vào thẳng ${escapeHtml(startPlan.shortTitle)}`}</div>
+                <div style="font-size:13px;color:var(--ac-muted);font-weight:600;margin-top:4px;line-height:1.45;">${escapeHtml(startPlan.descVi.charAt(0).toUpperCase() + startPlan.descVi.slice(1))}.</div>
+              </button>
+
+              <button type="button" class="yw-match-card ${entryMode === 'placement' ? 'is-selected' : ''}" data-ob-entry="placement" style="padding:18px 18px;align-items:flex-start;text-align:left;white-space:normal;overflow:visible;${entryMode === 'placement' ? 'border-color:#8B5CF6;border-bottom-color:#6D28D9;background:var(--ac-purple-soft);' : ''}">
+                <div style="font-size:16.5px;font-weight:800;color:var(--ac-ink);">Kiểm tra xếp cấp nhanh</div>
+                <div style="font-size:13px;color:var(--ac-muted);font-weight:600;margin-top:4px;line-height:1.45;">Dành cho người đã học trước — làm nhanh vài câu để mở khoá đúng cấp độ.</div>
+              </button>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-soft" data-ob-skip-path>Vào thẳng Lộ trình xem trước</button>
+              <button type="button" class="btn ${entryMode === 'placement' ? 'btn-write' : 'btn-comm'}" data-ob-launch style="min-width:220px;padding:13px 22px;">
+                ${entryMode === 'placement' ? 'Làm bài xếp cấp ngay →' : `Bắt đầu ${escapeHtml(startPlan.shortTitle)} →`}
+              </button>
+            </div>
           </div>
-        </div>
-      `;
+        `;
+      }
     }
 
     root.innerHTML = `
@@ -594,8 +596,8 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
           const lang = freshSettings.activeLang ?? 'zh';
           window.location.hash = lang === 'zh' ? '#/path' : `#/${lang}/path`;
         } else {
-          // Mọi tài khoản mới hoặc tài khoản cũ trước bản chuẩn hóa đều đi chung 1 quy chuẩn chọn ngôn ngữ, trình độ & mục tiêu!
           selectedLang = freshSettings.activeLang ?? selectedLang;
+          selectedAgeBand = normalizeAgeBand(freshSettings.ageBand) ?? selectedAgeBand;
           step = 1;
           render();
         }
@@ -607,7 +609,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
           initialTab: 'email',
           initialEmailMode: 'signup',
           titleVi: 'Đăng ký tài khoản Yubao Lang',
-          subtitleVi: 'Tạo tài khoản bằng Email, Google hoặc SĐT (SMS) rồi chọn ngôn ngữ và lộ trình phù hợp.',
+          subtitleVi: 'Tạo tài khoản bằng Email, Google hoặc SĐT (SMS) rồi chọn nhóm tuổi và ngôn ngữ phù hợp.',
           onSuccess: handleAfterAuth,
           onContinueGuest: () => {
             step = 1;
@@ -631,8 +633,26 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
       step = Math.max(0, step - 1) as typeof step;
       render();
     });
+    root.querySelectorAll<HTMLElement>('[data-ob-age-band]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const band = normalizeAgeBand(b.dataset.obAgeBand);
+        if (!band) return;
+        selectedAgeBand = band;
+        ageBandError = '';
+        if (band === '4-6') {
+          selectedLevel = 1;
+          entryMode = 'scratch';
+        }
+        render();
+      });
+    });
     root.querySelector('[data-ob-next]')?.addEventListener('click', () => {
-      step = Math.min(6, step + 1) as typeof step;
+      if (step === 1 && !selectedAgeBand) {
+        ageBandError = 'Vui lòng chọn nhóm tuổi của người học trước khi tiếp tục.';
+        render();
+        return;
+      }
+      step = Math.min(2, step + 1) as typeof step;
       render();
     });
     root.querySelectorAll<HTMLElement>('[data-ob-hear]').forEach((b) => {
@@ -655,12 +675,6 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
     root.querySelectorAll<HTMLElement>('[data-ob-lang]').forEach((b) => {
       b.addEventListener('click', () => {
         selectedLang = b.dataset.obLang as ActiveLanguage;
-        render();
-      });
-    });
-    root.querySelectorAll<HTMLElement>('[data-ob-reason]').forEach((b) => {
-      b.addEventListener('click', () => {
-        selectedReason = b.dataset.obReason ?? 'career';
         render();
       });
     });
@@ -695,9 +709,14 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
     if (e.key !== 'Enter') return;
     const tag = document.activeElement?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON') return;
-    if (step >= 1 && step <= 5) {
+    if (step === 1) {
       e.preventDefault();
-      step = Math.min(6, step + 1) as typeof step;
+      if (!selectedAgeBand) {
+        ageBandError = 'Vui lòng chọn nhóm tuổi của người học trước khi tiếp tục.';
+        render();
+        return;
+      }
+      step = 2;
       render();
     }
   };

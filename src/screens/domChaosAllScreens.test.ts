@@ -193,8 +193,9 @@ describe('DOM Chaos E2E — Render thật toàn bộ 19 màn hình & 5 môi trư
     await flushAsync(30);
     root.querySelector<HTMLButtonElement>('[data-ob-start]')?.click();
     await flushAsync(15);
+    root.querySelector<HTMLElement>('[data-ob-age-band="adult"]')?.click();
     root.querySelector<HTMLElement>('[data-ob-lang="ja"]')?.click();
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 3; i++) {
       root.querySelector<HTMLButtonElement>('[data-ob-next]')?.click();
       await flushAsync(10);
     }

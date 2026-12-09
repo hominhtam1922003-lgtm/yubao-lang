@@ -1,6 +1,14 @@
 import { renderAppShell } from '../components/AppShell';
 import { openAuthModal } from '../components/AuthModal';
 import {
+  getAgeBandPolicy,
+  getAllAgeBandPolicies,
+  getEffectiveSessionLimitMinutes,
+  isAgeBandExplicitlySet,
+  normalizeAgeBand,
+  resolveEffectiveAgeBand,
+} from '../services/ageBandPolicy';
+import {
   exportFullBackup,
   getAuthState,
   importBackupSafely,
@@ -263,6 +271,20 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
           <input type="text" data-pr-name value="${escapeHtml(settings.learnerName)}" placeholder="Tên hiển thị" style="flex:1;min-width:200px;padding:10px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:14.5px;font-weight:700;" />
           <button type="button" class="btn btn-sm btn-comm" data-pr-save-name>Lưu tên</button>
         </div>
+        <div style="font-size:13px;font-weight:700;color:var(--ac-muted);margin-bottom:8px;">
+          Nhóm tuổi hồ sơ: <strong style="color:var(--ac-ink);">${escapeHtml(getAgeBandPolicy(resolveEffectiveAgeBand(settings)).labelVi)}</strong>
+          ${!isAgeBandExplicitlySet(settings) ? ' <span style="color:var(--ac-warn);">(mặc định an toàn cho hồ sơ cũ)</span>' : ''}
+          · Giới hạn phiên hiện tại: <strong>${getEffectiveSessionLimitMinutes(settings)} phút</strong>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;" data-pr-age-bands>
+          ${getAllAgeBandPolicies()
+            .map(
+              (p) => `
+            <button type="button" class="btn btn-sm ${resolveEffectiveAgeBand(settings) === p.band ? 'btn-comm' : 'btn-soft'}" data-pr-age-band="${p.band}">${escapeHtml(p.shortLabelVi)} (${p.defaultSessionLimitMinutes}p)</button>
+          `,
+            )
+            .join('')}
+        </div>
         <div style="font-size:13px;font-weight:700;color:var(--ac-muted);margin-bottom:8px;">Mục tiêu mỗi ngày:</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
           ${([5, 10, 15, 20] as const)
@@ -362,6 +384,17 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       settings.learnerName = val;
       syncNotice = `Đã cập nhật tên hiển thị thành "${val}".`;
       render();
+    });
+    body.querySelectorAll<HTMLElement>('[data-pr-age-band]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        const nextBand = normalizeAgeBand(b.dataset.prAgeBand);
+        if (!nextBand) return;
+        const saved = await saveSettings({ ageBand: nextBand });
+        settings.ageBand = saved.ageBand;
+        settings.track = saved.track;
+        syncNotice = `Đã cập nhật nhóm tuổi hồ sơ thành "${getAgeBandPolicy(nextBand).labelVi}".`;
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      });
     });
     body.querySelectorAll<HTMLElement>('[data-pr-goal]').forEach((b) => {
       b.addEventListener('click', async () => {
