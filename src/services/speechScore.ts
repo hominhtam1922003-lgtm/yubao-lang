@@ -392,6 +392,7 @@ export type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
 export type RecognizeErrorKind =
   | 'not-supported'
   | 'not-allowed'
+  | 'service-not-allowed'
   | 'policy-blocked'
   | 'no-speech'
   | 'network'
@@ -437,7 +438,7 @@ export function isSpeechRecognitionSupported(): boolean {
 
 const ERROR_KIND_MAP: Record<string, RecognizeErrorKind> = {
   'not-allowed': 'not-allowed',
-  'service-not-allowed': 'not-allowed',
+  'service-not-allowed': 'service-not-allowed',
   'no-speech': 'no-speech',
   network: 'network',
   'audio-capture': 'audio-capture',
@@ -711,22 +712,32 @@ export function recognizeOnce(opts: {
   });
 }
 
-/** Thông điệp thân thiện theo loại lỗi nhận dạng (để hiện kèm đường rơi về so sánh tay). */
-export function recognizeErrorMessage(kind: RecognizeErrorKind): string {
+/** Thông điệp thân thiện theo loại lỗi nhận dạng (YL-012: chỉ đích danh Siri & Dictation trên iPhone/iPad + đường rơi mềm tự đọc). */
+export function recognizeErrorMessage(kind: RecognizeErrorKind, userAgent?: string): string {
+  const ua = userAgent ?? (typeof navigator !== 'undefined' ? navigator.userAgent : '');
+  const isIos = /iPhone|iPad|iPod/i.test(ua);
   switch (kind) {
     case 'policy-blocked':
       return 'Tính năng gửi giọng nói tới Apple/Google đang tắt để bảo vệ quyền riêng tư của trẻ em.';
+    case 'service-not-allowed':
+      return isIos
+        ? 'Chấm nói trên iPhone/iPad cần bật Siri & Đọc chính tả (Siri & Dictation): vào Cài đặt → Cài đặt chung → Bàn phím → Bật Đọc chính tả. Bạn vẫn có thể nghe mẫu, tự đọc theo rồi bấm Tiếp tục.'
+        : 'Dịch vụ nhận dạng giọng nói của trình duyệt đang tắt (trên iOS cần bật Siri & Dictation). Bạn vẫn có thể nghe mẫu và tự đọc tiếp bình thường.';
     case 'not-allowed':
-      return 'Chưa được cấp quyền micro nên chưa chấm tự động được.';
+      return isIos
+        ? 'Chưa được cấp quyền Micro hoặc Siri & Đọc chính tả (Siri & Dictation) đang tắt trong Cài đặt iPhone/iPad. Bạn vẫn có thể nghe mẫu, tự đọc theo rồi bấm Tiếp tục.'
+        : 'Chưa được cấp quyền micro nên chưa chấm tự động được. Bạn vẫn có thể nghe mẫu, tự đọc theo rồi bấm Tiếp tục.';
     case 'no-speech':
-      return 'Chưa nghe rõ bạn nói — thử nói lại chậm và rõ hơn nhé.';
+      return 'Chưa nghe rõ câu nói — thử nói lại chậm và rõ hơn, hoặc nghe mẫu rồi tự đọc tiếp nhé.';
     case 'network':
-      return 'Mất mạng nên máy chưa nhận dạng được câu nói.';
+      return 'Mất mạng nên máy chưa nhận dạng được câu nói — bạn vẫn có thể nghe mẫu và tự đọc tiếp.';
     case 'audio-capture':
-      return 'Không mở được micro để nghe bạn nói.';
+      return 'Không mở được micro lúc này — bạn vẫn có thể nghe mẫu, tự đọc theo rồi bấm Tiếp tục nhé.';
     case 'not-supported':
-      return 'Máy này chưa hỗ trợ chấm tự động.';
+      return isIos
+        ? 'Trình duyệt trên máy chưa mở chấm nói tự động (kiểm tra Siri & Đọc chính tả — Siri & Dictation trong Cài đặt iOS). Bạn có thể nghe mẫu và tự xác nhận đã đọc.'
+        : 'Máy này chưa hỗ trợ chấm tự động — bạn có thể nghe mẫu, tự đọc theo và bấm Tiếp tục.';
     default:
-      return 'Chưa nhận dạng được câu nói lần này.';
+      return 'Chưa nhận dạng được câu nói lần này — bạn vẫn có thể nghe mẫu, tự đọc theo rồi bấm Tiếp tục.';
   }
 }

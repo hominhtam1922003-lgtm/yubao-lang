@@ -1656,7 +1656,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         ${
           !feedback
             ? `<div style="display:flex;gap:10px;padding-top:12px;border-top:1.5px solid var(--ac-border);flex-wrap:wrap;">
-                ${recordedUrl || !hasAsr || asrFailedOnce ? `<button type="button" class="btn btn-soft" data-ls-spdone>Tiếp tục (chưa chấm được — thiếu ASR)</button>` : ''}
+                ${recordedUrl || !hasAsr || asrFailedOnce || speakStatusIsErr || !recorder.supported ? `<button type="button" class="btn btn-soft" data-ls-spdone>Mình đã tự đọc theo mẫu → Tiếp tục</button>` : ''}
                 <button type="button" class="btn btn-soft" data-ls-spskip>Hiện không nói được (tắt bài nói 1 giờ)</button>
               </div>`
             : ''

@@ -2016,7 +2016,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         ${
           !feedback
             ? `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1.5px solid var(--ac-border);">
-                ${recordedUrl || !hasAsr || asrFailedOnce ? `<button type="button" class="btn btn-soft" data-duo-speak-done>Tiếp tục (chưa chấm được — thiếu ASR)</button>` : ''}
+                ${recordedUrl || !hasAsr || asrFailedOnce || speakStatusIsErr || !canRec ? `<button type="button" class="btn btn-soft" data-duo-speak-done>Mình đã tự đọc theo mẫu → Tiếp tục</button>` : ''}
                 <button type="button" class="btn btn-soft" data-duo-speak-skip>Hiện không nói được (tắt bài nói 1 giờ)</button>
               </div>`
             : ''

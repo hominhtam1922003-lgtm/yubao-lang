@@ -17,7 +17,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-009 | Bài tone-identify ép đáp án thanh nhẹ (neutral tone) = Thanh 1 | A |  | ĐÃ ĐÓNG |
 | YL-010 | Onboarding 7 màn chặn cửa vào của người mới | B |  | ĐÃ ĐÓNG |
 | YL-011 | Cơ chế phạt đang bật: trừ tim, hồi tim bằng gem, streak freeze bán gem |  |  | CHƯA LÀM |
-| YL-012 | Mic thu âm lỗi trên iPhone/iPadOS — 6 điểm gãy trong recorder.ts | B | Đang xử lý đủ 6 điểm gãy: AudioWorklet PCM chính (Worklet → ScriptProcessor → MediaRecorder) + watchdog 400ms, xử lý AudioContext `interrupted` + mọi nhánh fail có mã lỗi, chỉ đích danh Siri & Dictation ở `speechScore.ts`, hạ cấp mềm tự đọc | ĐANG LÀM |
+| YL-012 | Mic thu âm lỗi trên iPhone/iPadOS — 6 điểm gãy trong recorder.ts | B | Đã xử lý đủ 6 điểm gãy mã nguồn: (1) `AudioWorklet` làm đường PCM chính (`Worklet → ScriptProcessor → MediaRecorder 250ms`) + `stopWithPcm()` + watchdog câm sớm 400ms; (2) xử lý `AudioContext` `interrupted` + mọi nhánh fail có mã lỗi cụ thể (0 `lastError=null`); (3) phát `audio/mp4` qua `<audio playsinline>`; (4) hướng dẫn iOS PWA standalone (`YL-054`); (5) chỉ đích danh **Siri & Dictation** trong `speechScore.ts`; (6) thanh level meter trực tiếp (`YL-071`) + nút hạ cấp mềm tự đọc trên `DuoLessonScreen`/`LangLessonScreen` + `yl012IosMicRecorder.test.ts` (3/3 PASS; chờ user kiểm ma trận iPhone thật) | CHỜ NGHIỆM THU |
 | YL-013 | Điểm % phát âm giả + suy luận lỗi thanh từ ASR | A |  | ĐÃ ĐÓNG |
 | YL-014 | Pinyin mặc định tắt cho người mới bắt đầu | B |  | ĐÃ ĐÓNG |
 | YL-015 | Câu ví dụ ZH rò rỉ từ stage sau ở quy mô lớn |  |  | CHƯA LÀM |
@@ -160,7 +160,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-153 | Dạng bài tự tạo câu (free production) + chấm bằng grader sẵn có | A+B | Engine A (`freeProductionGrader.ts` + `recordFreeProductionPass`) đã đạt ở `YL-132`; Tab B đã rà & hoàn thiện `FreeProductionCard` + cổng `GrammarSpotlight` (`productionPromptVi`, `grammarMustMatchRe`, nút `[data-fp-grammar-complete]` khoá tới khi đạt >= 1 câu, gộp ví dụ ngữ pháp chống sao chép, khoá cứng AI cho hồ sơ trẻ) trên `DuoLessonScreen`/`LangLessonScreen` + `yl153FreeProductionUi.test.ts` (2/2 PASS) | CHỜ NGHIỆM THU |
 | YL-154 | Vòng nghe chuẩn 4 bước cho mọi bài nghe + retention check + shadowing overlay +  | B *(xong mục (a) vòng nghe 4 bước + 28 dictation YL-035 + Extensive Listening >= 95%; chờ A/C ở mục (b)/(c)/(d))* | Đã dựng `ListeningCycle4Step.ts` (4 bước bắt buộc + diff 3 màu + khoá nghe lại 1,0× + 28/28 `dictation` `YL-035`), `extensiveListeningCoverage.ts` tính độ phủ từ thật & đẩy bài `>= 95%` lên đầu trên `StoriesScreen`/`RadioScreen`/`LangStoriesScreen`/`LangRadioScreen`, vá lỗi TDZ cleanup thư viện EN/JA + `yl154ExtensiveListening.test.ts` (2/2 PASS) | CHỜ NGHIỆM THU |
 | YL-155 | Hợp nhất lịch ôn FSRS (phần chờ dữ liệu) + re-optimize tham số |  |  | CHƯA LÀM *(đặc tả SPEC-VONG-HOC đã được Gaia duyệt ở lượt 7 — chờ thi công)* |
-| YL-156 | Bản sao tiến độ ngoài máy (đồng bộ) — chống mất trắng tiến độ |  |  | CHƯA LÀM *(đặc tả SPEC-VONG-HOC đã được Gaia duyệt ở lượt 7 — chờ thi công)* |
+| YL-156 | Bản sao tiến độ ngoài máy (đồng bộ) — chống mất trắng tiến độ | A *(phần engine sync queue & kiểm định backup_v3; chỉ báo UI bàn giao B)* |  | ĐANG LÀM *(theo SPEC-VONG-HOC.md: cloudSyncQueue.ts debounce 3s + backoff 5s/30s/120s + online/visibilitychange + kiểm định 0 sai lệch FSRS & 0 đáp án gõ tự do D-02)* |
 | DT2-001 | Không khai band tuổi khi tạo hồ sơ — app không có khái niệm "trẻ em" (KP-01) | B |  | ĐÃ ĐÓNG |
 | DT2-002 | Band 4–6 bị khoá ngoài: hướng dẫn 100% bằng chữ, viết nét + gõ chữ bắt buộc (KP- | B |  | ĐÃ ĐÓNG |
 | DT2-003 | Không có điểm dừng phiên theo band, không có giới hạn thời gian mềm của phụ huyn | B |  | ĐÃ ĐÓNG |
@@ -204,7 +204,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-041 | 4 ca lỗi dịch thật ở lớp dịch VI của ZH (gồm ca sai số tiền 500 → "ba nghìn tệ") | C |  | CHỜ NGHIỆM THU *(đã sửa đủ 4 ca: 五百→"năm trăm tệ" ở nang-cao/stage-2/lessons.json, 2 ca sót chữ Hán 收款→"thu tiền" ở bct/stage-2 readings & words, 初一→"lớp bảy" ở stage-4/words.json + cắm cổng cứng checkZhViTranslationClean chặn CJK lọt vào bản dịch VI)* |
 | DT2-042 | Hai kho từ EN trùng khái niệm không phối hợp: 16 cặp xác nhận cứng, không trường | C |  | CHƯA LÀM |
 | DT2-043 | Kho câu ví dụ JA bị MỘT khung duy nhất chiếm 49,9% — chỉ luân chuyển 13 types xu | C |  | CHƯA LÀM |
-| DT2-044 | 27 từ mang giá trị tần suất sentinel (1.000.000 / 9.999) do tra corpus trượt | C |  | ĐANG LÀM |
+| DT2-044 | 27 từ mang giá trị tần suất sentinel (1.000.000 / 9.999) do tra corpus trượt | C |  | CHỜ NGHIỆM THU *(đã xoá tường minh 27 giá trị sentinel 1.000.000/9.999 ở stage-1..4 + 45 giá trị phẳng 150 ở nang-cao/stage-1/words.json = 72 mục; cắm cổng cứng checkNoSentinelFrequencies chặn sentinel & khối phẳng >=50%)* |
 | DT2-045 | TOÀN BỘ tính năng nét chữ chết: file dữ liệu đặt tên `#U<hex>.json`, code xin `< | K |  | ĐÃ RÚT |
 | DT2-046 | Dữ liệu nét thiếu 48 ký tự của 2 track (phủ 89,3%) và 37 dạng bộ thủ Kangxi *(đí | K |  | ĐÃ ĐÓNG |
 | DT2-047 | Ảnh chia sẻ og-image và icon-512 sản xuất xong nhưng chưa từng được nối dây | K |  | ĐÃ ĐÓNG |

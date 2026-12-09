@@ -20,8 +20,18 @@ export type RecorderErrorKind =
   | 'permission-denied'
   | 'no-device'
   | 'device-busy'
+  | 'audio-interrupted'
+  | 'recorder-init-failed'
   | 'empty-or-silent'
   | 'unknown';
+
+export type RecorderPipelineKind = 'worklet' | 'script-processor' | 'media-recorder' | 'none';
+
+export interface RecordedPcmStopResult {
+  url: string | null;
+  samples: Float32Array | null;
+  sampleRate: number;
+}
 
 const SPEAKING_MUTE_UNTIL_KEY = 'yubao-speaking-mute-until-v1';
 const MAX_SPEAKING_SNOOZE_MS = 120 * 60_000;
@@ -204,6 +214,10 @@ export function getRecorderErrorMessage(kind?: RecorderErrorKind | null, userAge
       return 'Không tìm thấy thiết bị Micro (kiểm tra lại tai nghe hoặc micro của máy).';
     case 'device-busy':
       return 'Micro đang bị ứng dụng khác (Zoom/Meet/Zalo) chiếm dụng. Hãy đóng ứng dụng kia rồi thử lại.';
+    case 'audio-interrupted':
+      return 'Cuộc gọi, Siri hoặc thông báo vừa cắt ngang micro — hãy chạm Thu lại để tiếp tục nhé.';
+    case 'recorder-init-failed':
+      return 'Trình duyệt chưa khởi tạo được bộ thu âm lúc này — bạn vẫn có thể nghe mẫu, tự đọc theo rồi bấm Tiếp tục nhé.';
     case 'empty-or-silent':
       return 'Chưa nhận được tín hiệu âm thanh rõ từ micro — bạn thử đưa máy lại gần hơn một chút hoặc kiểm tra nguồn micro rồi thử lại nhé.';
     case 'unsupported':
@@ -245,10 +259,10 @@ export function isSilentPcmBuffer(samples: Float32Array, thresholdRms = 0.002): 
 
 export interface ShadowRecorderOptions {
   captureMode?: 'speech' | 'tone-f0';
-  /** Callback nhận mức âm lượng trực tiếp (0..1) ~15–20 lần/giây để vẽ thanh level meter (YL-071). */
+  /** Callback nhận mức âm lượng trực tiếp (0..1) ~15–20 lần/giây để vẽ thanh level meter (YL-071 / YL-012). */
   onLevel?: (level01: number, isZeroStream: boolean) => void;
-  /** Gọi khi phát hiện luồng PCM toàn 0 liên tục sau 400ms đầu và đã tự chuyển sang MediaRecorder, hoặc khi nguồn mic ngắt (YL-071). */
-  onFallbackSwitched?: (reason: 'early-zero-pcm' | 'track-ended') => void;
+  /** Gọi khi phát hiện luồng PCM toàn 0 liên tục sau 400ms đầu và đã tự chuyển sang MediaRecorder, hoặc khi nguồn mic/iOS audio bị ngắt (YL-071 / YL-012). */
+  onFallbackSwitched?: (reason: 'early-zero-pcm' | 'track-ended' | 'audio-interrupted') => void;
   /** Thời gian chờ phát hiện luồng PCM toàn 0 (mặc định 400ms). */
   earlyZeroTimeoutMs?: number;
 }
@@ -257,9 +271,53 @@ export interface ShadowRecorder {
   supported: boolean;
   lastError: RecorderErrorKind | null;
   lastQualityReport: RecordingQualityReport | null;
+  activePipeline: RecorderPipelineKind;
   getLastErrorMessage: () => string;
   start: () => Promise<boolean>;
   stop: () => Promise<string | null>;
+  /** Dừng thu và trả kèm bản sao Float32Array PCM thuần RAM (phục vụ YL-154(c) waveform & YL-143 F0). */
+  stopWithPcm: () => Promise<RecordedPcmStopResult>;
+}
+
+const WORKLET_PROCESSOR_NAME = 'yubao-pcm-capture-processor';
+const WORKLET_PROCESSOR_SOURCE = `
+class YubaoPcmCaptureProcessor extends AudioWorkletProcessor {
+  process(inputs) {
+    const input = inputs && inputs[0] && inputs[0][0];
+    if (input && input.length > 0) {
+      this.port.postMessage(new Float32Array(input));
+    }
+    return true;
+  }
+}
+registerProcessor('${WORKLET_PROCESSOR_NAME}', YubaoPcmCaptureProcessor);
+`;
+const workletLoadedContexts = new WeakSet<AudioContext>();
+
+async function ensurePcmWorkletLoaded(ctx: AudioContext): Promise<boolean> {
+  if (workletLoadedContexts.has(ctx)) return true;
+  const worklet = (ctx as AudioContext & { audioWorklet?: { addModule?: (u: string) => Promise<void> } }).audioWorklet;
+  if (!worklet || typeof worklet.addModule !== 'function' || typeof AudioWorkletNode === 'undefined') {
+    return false;
+  }
+  let modUrl: string | null = null;
+  try {
+    const blob = new Blob([WORKLET_PROCESSOR_SOURCE], { type: 'application/javascript' });
+    modUrl = URL.createObjectURL(blob);
+    await worklet.addModule(modUrl);
+    workletLoadedContexts.add(ctx);
+    return true;
+  } catch {
+    return false;
+  } finally {
+    if (modUrl) {
+      try {
+        URL.revokeObjectURL(modUrl);
+      } catch {
+        // ignore
+      }
+    }
+  }
 }
 
 const MIME_CANDIDATES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
@@ -549,6 +607,11 @@ export function getRecorderAudioContextForUnlock(): AudioContext | null {
   return sharedAudioCtx;
 }
 
+/** Đặt lại AudioContext dùng chung (dùng trong test tự động để cô lập giữa các kịch bản). */
+export function resetRecorderAudioContextForTests(): void {
+  sharedAudioCtx = null;
+}
+
 export async function playRecordedAudio(url: string): Promise<boolean> {
   if (!url) return false;
   audioService.stop();
@@ -624,8 +687,9 @@ export function createShadowRecorder(options?: ShadowRecorderOptions): ShadowRec
   let stream: MediaStream | null = null;
   let boundTrack: MediaStreamTrack | null = null;
 
-  // Chế độ chính: Web Audio PCM WAV (100% tương thích iOS/iPadOS)
+  // Chế độ chính: Web Audio PCM WAV (AudioWorklet -> ScriptProcessorNode -> MediaRecorder — YL-012)
   let pcmSource: MediaStreamAudioSourceNode | null = null;
+  let pcmWorkletNode: AudioWorkletNode | null = null;
   let pcmProcessor: ScriptProcessorNode | null = null;
   let pcmAnalyser: AnalyserNode | null = null;
   let pcmMuteGain: GainNode | null = null;
@@ -634,6 +698,9 @@ export function createShadowRecorder(options?: ShadowRecorderOptions): ShadowRec
   let pcmTotalSamples = 0;
   let maxAbsInEarlyWindow = 0;
   let usingPcm = false;
+  let activePipeline: RecorderPipelineKind = 'none';
+  let watchedCtx: AudioContext | null = null;
+  let onCtxStateChange: (() => void) | null = null;
   let earlyZeroTimerId: ReturnType<typeof setTimeout> | null = null;
   let levelPollTimerId: ReturnType<typeof setInterval> | null = null;
   let lastLevelEmitMs = 0;
@@ -666,6 +733,15 @@ export function createShadowRecorder(options?: ShadowRecorderOptions): ShadowRec
   };
 
   const disconnectPcmNodesOnly = () => {
+    if (pcmWorkletNode) {
+      try {
+        pcmWorkletNode.port.onmessage = null;
+        pcmWorkletNode.disconnect();
+      } catch {
+        // ignore
+      }
+      pcmWorkletNode = null;
+    }
     if (pcmProcessor) {
       try {
         pcmProcessor.onaudioprocess = null;
@@ -766,6 +842,16 @@ export function createShadowRecorder(options?: ShadowRecorderOptions): ShadowRec
     activeCaptureAborters.delete(abortLiveCapture);
     stopTimers();
     disconnectPcmNodesOnly();
+    activePipeline = 'none';
+    if (watchedCtx && onCtxStateChange) {
+      try {
+        watchedCtx.removeEventListener?.('statechange', onCtxStateChange);
+      } catch {
+        // ignore
+      }
+      watchedCtx = null;
+      onCtxStateChange = null;
+    }
     if (boundTrack) {
       try {
         boundTrack.onended = null;
@@ -780,6 +866,150 @@ export function createShadowRecorder(options?: ShadowRecorderOptions): ShadowRec
     }
   };
 
+  const ingestPcmChunk = (input: Float32Array, maxSamples: number) => {
+    if (!usingPcm || pcmTotalSamples >= maxSamples || input.length === 0) return;
+    const copy = new Float32Array(input.length);
+    copy.set(input);
+    for (let i = 0; i < copy.length; i++) {
+      const a = copy[i] < 0 ? -copy[i] : copy[i];
+      if (a > maxAbsInEarlyWindow) maxAbsInEarlyWindow = a;
+    }
+    pcmChunks.push(copy);
+    pcmTotalSamples += copy.length;
+    emitLevelFromSamples(copy);
+  };
+
+  const attachAnalyserAndEarlyZeroWatchdog = (ctx: AudioContext) => {
+    if (pcmSource && typeof ctx.createAnalyser === 'function') {
+      try {
+        pcmAnalyser = ctx.createAnalyser();
+        pcmAnalyser.fftSize = 512;
+        pcmSource.connect(pcmAnalyser);
+        const timeBuf = new Float32Array(pcmAnalyser.fftSize);
+        if (options?.onLevel && typeof pcmAnalyser.getFloatTimeDomainData === 'function') {
+          levelPollTimerId = setInterval(() => {
+            if (!pcmAnalyser || !usingPcm) return;
+            try {
+              pcmAnalyser.getFloatTimeDomainData(timeBuf);
+              emitLevelFromSamples(timeBuf);
+            } catch {
+              // ignore
+            }
+          }, 60);
+        }
+      } catch {
+        pcmAnalyser = null;
+      }
+    }
+
+    const earlyMs = Math.max(50, options?.earlyZeroTimeoutMs ?? 400);
+    earlyZeroTimerId = setTimeout(() => {
+      earlyZeroTimerId = null;
+      if (!usingPcm) return;
+      if (pcmTotalSamples === 0 || maxAbsInEarlyWindow < 0.00005) {
+        usingPcm = false;
+        stopTimers();
+        disconnectPcmNodesOnly();
+        zeroAndClearPcmChunks();
+        const switched = startMediaRecorderOnCurrentStream();
+        if (switched) {
+          activePipeline = 'media-recorder';
+          try {
+            options?.onFallbackSwitched?.('early-zero-pcm');
+          } catch {
+            // ignore
+          }
+        }
+      }
+    }, earlyMs);
+  };
+
+  const stopInternal = (keepPcmCopy: boolean): Promise<RecordedPcmStopResult> => {
+    return new Promise((resolve) => {
+      stopTimers();
+      if (usingPcm) {
+        usingPcm = false;
+        const merged = mergeFloat32Chunks(pcmChunks);
+        const sr = pcmSampleRate;
+        zeroAndClearPcmChunks();
+        cleanupStream();
+        const quality = assessPcmRecordingQuality(merged, sr);
+        lastQualityReport = quality;
+        if (quality.verdict === 'silent-zero-stream' || quality.verdict === 'too-quiet') {
+          merged.fill(0);
+          lastError = 'empty-or-silent';
+          resolve({ url: null, samples: null, sampleRate: sr });
+          return;
+        }
+        const wavBlob = encodeMonoWavBlob(merged, sr);
+        const url = URL.createObjectURL(wavBlob);
+        const pcmOut = keepPcmCopy ? new Float32Array(merged) : null;
+        const ctx = getAudioContext();
+        let cachedAb: AudioBuffer | null = null;
+        if (ctx) {
+          try {
+            const ab = ctx.createBuffer(1, merged.length, sr);
+            ab.getChannelData(0).set(merged);
+            cachedAb = ab;
+          } catch {
+            // ignore
+          }
+        }
+        merged.fill(0);
+        registerLiveRecording(url, cachedAb);
+        resolve({ url, samples: pcmOut, sampleRate: sr });
+        return;
+      }
+
+      if (!recorder) {
+        cleanupStream();
+        resolve({ url: null, samples: null, sampleRate: pcmSampleRate });
+        return;
+      }
+      const rec = recorder;
+      let settled = false;
+      const safetyTimer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        recorder = null;
+        cleanupStream();
+        lastError = 'empty-or-silent';
+        resolve({ url: null, samples: null, sampleRate: pcmSampleRate });
+      }, 2200);
+      rec.onstop = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(safetyTimer);
+        const blob = new Blob(mrChunks, { type: rec.mimeType || chosenMime || 'audio/mp4' });
+        mrChunks = [];
+        recorder = null;
+        cleanupStream();
+        if (blob.size <= 0) {
+          lastError = 'empty-or-silent';
+          resolve({ url: null, samples: null, sampleRate: pcmSampleRate });
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        registerLiveRecording(url, null);
+        resolve({ url, samples: null, sampleRate: pcmSampleRate });
+      };
+      try {
+        if (typeof rec.requestData === 'function' && rec.state === 'recording') {
+          rec.requestData();
+        }
+      } catch {
+        // ignore
+      }
+      try {
+        rec.stop();
+      } catch {
+        recorder = null;
+        cleanupStream();
+        resolve({ url: null, samples: null, sampleRate: pcmSampleRate });
+      }
+    });
+  };
+
   return {
     supported,
     get lastError() {
@@ -787,6 +1017,9 @@ export function createShadowRecorder(options?: ShadowRecorderOptions): ShadowRec
     },
     get lastQualityReport() {
       return lastQualityReport;
+    },
+    get activePipeline() {
+      return activePipeline;
     },
     getLastErrorMessage() {
       return getRecorderErrorMessage(lastError);
@@ -807,7 +1040,7 @@ export function createShadowRecorder(options?: ShadowRecorderOptions): ShadowRec
       recorder = null;
       usingPcm = false;
 
-      // Mở khóa AudioContext (xử lý cả 'suspended' và 'interrupted' — YL-064) ngay trong cử chỉ chạm đầu tiên
+      // Mở khóa AudioContext (xử lý cả 'suspended' và 'interrupted' — YL-064 / YL-012) ngay trong cử chỉ chạm đầu tiên
       const ctx = getAudioContext();
       await ensureAudioContextRunning(ctx);
 
@@ -848,10 +1081,65 @@ export function createShadowRecorder(options?: ShadowRecorderOptions): ShadowRec
         };
       }
 
-      // Đảm bảo AudioContext đã thực sự `running` SAU khi hộp thoại xin quyền micro đóng lại (YL-064)
+      // Đảm bảo AudioContext đã thực sự `running` SAU khi hộp thoại xin quyền micro đóng lại (YL-064 / YL-012)
       await ensureAudioContextRunning(ctx);
 
-      // Ưu tiên thu PCM WAV trực tiếp qua Web Audio API chỉ khi AudioContext đang chạy (tránh bị 0 mẫu khi suspended)
+      // Lắng nghe iOS AudioContext `interrupted` trong khi đang thu (cuộc gọi / Siri chen ngang — YL-012)
+      if (ctx) {
+        watchedCtx = ctx;
+        onCtxStateChange = () => {
+          const st = String(ctx.state);
+          if (st === 'interrupted') {
+            lastError = 'audio-interrupted';
+            try {
+              options?.onFallbackSwitched?.('audio-interrupted');
+            } catch {
+              // ignore
+            }
+          }
+        };
+        try {
+          ctx.addEventListener?.('statechange', onCtxStateChange);
+        } catch {
+          // ignore
+        }
+      }
+
+      // Bậc 1 (Ưu tiên cao nhất — YL-012): AudioWorkletNode PCM WAV (không bị deprecated & ổn định hơn trên iOS 16–18)
+      if (ctx && ctx.state === 'running' && (await ensurePcmWorkletLoaded(ctx))) {
+        try {
+          pcmChunks = [];
+          pcmTotalSamples = 0;
+          maxAbsInEarlyWindow = 0;
+          lastLevelEmitMs = 0;
+          pcmSampleRate = ctx.sampleRate || 44100;
+          const maxSamples = pcmSampleRate * MAX_RECORD_SECONDS;
+          pcmSource = ctx.createMediaStreamSource(stream);
+          pcmWorkletNode = new AudioWorkletNode(ctx, WORKLET_PROCESSOR_NAME);
+          pcmMuteGain = ctx.createGain();
+          pcmMuteGain.gain.value = 0;
+          pcmWorkletNode.port.onmessage = (ev: MessageEvent) => {
+            const data = ev.data;
+            if (data instanceof Float32Array) {
+              ingestPcmChunk(data, maxSamples);
+            }
+          };
+          pcmSource.connect(pcmWorkletNode);
+          pcmWorkletNode.connect(pcmMuteGain);
+          pcmMuteGain.connect(ctx.destination);
+          usingPcm = true;
+          activePipeline = 'worklet';
+          activeCaptureAborters.add(abortLiveCapture);
+          attachAnalyserAndEarlyZeroWatchdog(ctx);
+          return true;
+        } catch {
+          disconnectPcmNodesOnly();
+          zeroAndClearPcmChunks();
+          // Rơi xuống Bậc 2 (ScriptProcessorNode) giữ nguyên stream
+        }
+      }
+
+      // Bậc 2: ScriptProcessorNode PCM WAV (fallback cho WebKit/môi trường không hỗ trợ AudioWorklet)
       if (ctx && ctx.state === 'running' && typeof ctx.createScriptProcessor === 'function') {
         try {
           pcmChunks = [];
@@ -864,176 +1152,44 @@ export function createShadowRecorder(options?: ShadowRecorderOptions): ShadowRec
           pcmProcessor = ctx.createScriptProcessor(4096, 1, 1);
           pcmMuteGain = ctx.createGain();
           pcmMuteGain.gain.value = 0;
-
-          // Gắn AnalyserNode song song (YL-071) để vẽ thanh level meter trực tiếp
-          if (typeof ctx.createAnalyser === 'function') {
-            try {
-              pcmAnalyser = ctx.createAnalyser();
-              pcmAnalyser.fftSize = 512;
-              pcmSource.connect(pcmAnalyser);
-              const timeBuf = new Float32Array(pcmAnalyser.fftSize);
-              if (options?.onLevel && typeof pcmAnalyser.getFloatTimeDomainData === 'function') {
-                levelPollTimerId = setInterval(() => {
-                  if (!pcmAnalyser || !usingPcm) return;
-                  try {
-                    pcmAnalyser.getFloatTimeDomainData(timeBuf);
-                    emitLevelFromSamples(timeBuf);
-                  } catch {
-                    // ignore
-                  }
-                }, 60);
-              }
-            } catch {
-              pcmAnalyser = null;
-            }
-          }
-
           pcmProcessor.onaudioprocess = (ev) => {
-            if (!usingPcm || pcmTotalSamples >= maxSamples) return;
             const input = ev.inputBuffer.getChannelData(0);
-            if (!input || input.length === 0) return;
-            const copy = new Float32Array(input.length);
-            copy.set(input);
-            for (let i = 0; i < copy.length; i++) {
-              const a = copy[i] < 0 ? -copy[i] : copy[i];
-              if (a > maxAbsInEarlyWindow) maxAbsInEarlyWindow = a;
-            }
-            pcmChunks.push(copy);
-            pcmTotalSamples += copy.length;
-            emitLevelFromSamples(copy);
+            if (input && input.length > 0) ingestPcmChunk(input, maxSamples);
           };
           pcmSource.connect(pcmProcessor);
           pcmProcessor.connect(pcmMuteGain);
           pcmMuteGain.connect(ctx.destination);
           usingPcm = true;
+          activePipeline = 'script-processor';
           activeCaptureAborters.add(abortLiveCapture);
-
-          // Watchdog phát hiện luồng PCM toàn 0 sớm trong 400ms đầu -> tự chuyển MediaRecorder trong cùng phiên (YL-071)
-          const earlyMs = Math.max(50, options?.earlyZeroTimeoutMs ?? 400);
-          earlyZeroTimerId = setTimeout(() => {
-            earlyZeroTimerId = null;
-            if (!usingPcm) return;
-            if (pcmTotalSamples === 0 || maxAbsInEarlyWindow < 0.00005) {
-              usingPcm = false;
-              stopTimers();
-              disconnectPcmNodesOnly();
-              zeroAndClearPcmChunks();
-              const switched = startMediaRecorderOnCurrentStream();
-              if (switched) {
-                try {
-                  options?.onFallbackSwitched?.('early-zero-pcm');
-                } catch {
-                  // ignore
-                }
-              }
-            }
-          }, earlyMs);
-
+          attachAnalyserAndEarlyZeroWatchdog(ctx);
           return true;
         } catch {
-          cleanupStream();
-          // Rơi xuống MediaRecorder nếu tạo ScriptProcessor lỗi
-          try {
-            stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          } catch {
-            return false;
-          }
+          disconnectPcmNodesOnly();
+          zeroAndClearPcmChunks();
+          // Rơi xuống Bậc 3 (MediaRecorder) giữ nguyên stream
         }
       }
 
-      // Dự phòng: MediaRecorder với timeslice 250ms chống rỗng chunk
+      // Bậc 3: MediaRecorder (audio/mp4 trên iOS 14.5+ hoặc audio/webm) với timeslice 250ms chống rỗng chunk
       if (!startMediaRecorderOnCurrentStream()) {
+        const ctxWasInterrupted = ctx && String(ctx.state) === 'interrupted';
         cleanupStream();
         recorder = null;
+        // YL-012 điểm gãy #2: mọi nhánh fail bắt buộc có mã lỗi cụ thể, tuyệt đối không trả false với lastError = null!
+        lastError = ctxWasInterrupted ? 'audio-interrupted' : 'recorder-init-failed';
         return false;
       }
+      activePipeline = 'media-recorder';
       activeCaptureAborters.add(abortLiveCapture);
       return true;
     },
-    stop() {
-      return new Promise((resolve) => {
-        stopTimers();
-        if (usingPcm) {
-          usingPcm = false;
-          const merged = mergeFloat32Chunks(pcmChunks);
-          const sr = pcmSampleRate;
-          zeroAndClearPcmChunks();
-          cleanupStream();
-          const quality = assessPcmRecordingQuality(merged, sr);
-          lastQualityReport = quality;
-          if (quality.verdict === 'silent-zero-stream' || quality.verdict === 'too-quiet') {
-            merged.fill(0);
-            lastError = 'empty-or-silent';
-            resolve(null);
-            return;
-          }
-          const wavBlob = encodeMonoWavBlob(merged, sr);
-          const url = URL.createObjectURL(wavBlob);
-          // Lưu sẵn AudioBuffer để phát lại tức thì không cần giải mã lại
-          const ctx = getAudioContext();
-          let cachedAb: AudioBuffer | null = null;
-          if (ctx) {
-            try {
-              const ab = ctx.createBuffer(1, merged.length, sr);
-              ab.getChannelData(0).set(merged);
-              cachedAb = ab;
-            } catch {
-              // ignore
-            }
-          }
-          merged.fill(0);
-          registerLiveRecording(url, cachedAb);
-          resolve(url);
-          return;
-        }
-
-        if (!recorder) {
-          cleanupStream();
-          resolve(null);
-          return;
-        }
-        const rec = recorder;
-        let settled = false;
-        const safetyTimer = setTimeout(() => {
-          if (settled) return;
-          settled = true;
-          recorder = null;
-          cleanupStream();
-          lastError = 'empty-or-silent';
-          resolve(null);
-        }, 2200);
-        rec.onstop = () => {
-          if (settled) return;
-          settled = true;
-          clearTimeout(safetyTimer);
-          const blob = new Blob(mrChunks, { type: rec.mimeType || chosenMime || 'audio/mp4' });
-          mrChunks = [];
-          recorder = null;
-          cleanupStream();
-          if (blob.size <= 0) {
-            lastError = 'empty-or-silent';
-            resolve(null);
-            return;
-          }
-          const url = URL.createObjectURL(blob);
-          registerLiveRecording(url, null);
-          resolve(url);
-        };
-        try {
-          if (typeof rec.requestData === 'function' && rec.state === 'recording') {
-            rec.requestData();
-          }
-        } catch {
-          // ignore
-        }
-        try {
-          rec.stop();
-        } catch {
-          recorder = null;
-          cleanupStream();
-          resolve(null);
-        }
-      });
+    async stop() {
+      const res = await stopInternal(false);
+      return res.url;
+    },
+    stopWithPcm() {
+      return stopInternal(true);
     },
   };
 }
