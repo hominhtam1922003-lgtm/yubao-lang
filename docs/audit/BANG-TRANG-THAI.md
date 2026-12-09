@@ -47,7 +47,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-039 | Safari ITP xoá dữ liệu học local sau 7 ngày (nhóm người dùng tab Safari) | A+B |  | CHỜ NGHIỆM THU *(A xong engine detectPlatformEnv + safariItpGuard; B đã hoàn tất UI thẻ [data-shell-ios-itp-card] + hướng dẫn A2HS 2 bước + cooldown 7 ngày + chip [data-pr-storage-tier] trên AppShell & ProfileScreen + test yl039SafariItpUi 2/2 PASS)* |
 | YL-040 | Deploy nhầm bản cũ + service worker giữ bản cũ + không giám sát (cụm vận hành đã | K |  | ĐÃ ĐÓNG |
 | YL-041 | Streak cứng: gãy streak làm người học bỏ hẳn | A |  | ĐÃ ĐÓNG |
-| YL-042 | Điểm tiến bộ gộp 1 số + gán nhãn chứng chỉ giả | A |  | CHỜ NGHIỆM THU *(A xong phần engine 3 lớp coverage/verified/canDo + gỡ nhãn HSK/CEFR/JLPT giả trong yubaoScore.ts + test PASS; phần UI 5 màn hình chờ B)* |
+| YL-042 | Điểm tiến bộ gộp 1 số + gán nhãn chứng chỉ giả | A+B |  | CHỜ NGHIỆM THU *(A xong engine 3 lớp; B đã hoàn tất UI tách 3 lớp độc lập + gỡ 100% nhãn chứng chỉ giả trên 5 màn hình Profile/MockTest/AppShell/LearningPath/ParentArea + test yl042ThreeLayerProgress 4/4 PASS)* |
 | YL-043 | Vòng nghe chưa chuẩn hoá: Radio hiện transcript ngay + phát bằng Web Speech TTS |  |  | CHƯA LÀM *(N đã xử lý + đặc tả SPEC-YL-043, SPEC ĐẠT CHUẨN — Gaia đã duyệt ở lượt 8, chờ thi công)* |
 | YL-044 | 2 file EN bị cắt cụt ở "o'clock" — audio đọc ra "backslash", tra cứu không bao g |  |  | ĐÃ ĐÓNG |
 | YL-045 | 246 câu ZH đọc quá nhanh cho cấp độ (gồm 37 câu HSK 1) | C |  | ĐÃ ĐÓNG |
@@ -131,7 +131,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-124 | Dịch vụ TTS/API bên thứ ba đổi điều khoản/ngừng free tier/chạm quota giữa đợt si |  |  | ĐÃ ĐÓNG *(chấp nhận rủi ro — Gaia duyệt theo uỷ quyền của user 09/12/2026, đã rà từng mã)* |
 | YL-125 | Bấm bừa đoán mò qua bài (gaming) khiến IRT tưởng người học đã giỏi | A |  | ĐÃ ĐÓNG |
 | YL-126 | Gian lận thi thử — tra đáp án ngoài, dùng máy dịch/AI làm hộ |  |  | ĐÃ ĐÓNG *(chấp nhận rủi ro — Gaia duyệt theo uỷ quyền của user 09/12/2026, đã rà từng mã)* |
-| YL-127 | Phụ huynh hiểu nhầm báo cáo tiến bộ của con |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-127 | Phụ huynh hiểu nhầm báo cáo tiến bộ của con | B |  | CHỜ NGHIỆM THU *(gộp cùng YL-042: chú thích 3 lớp & phân biệt tiến độ app với chứng chỉ khảo thí trên ParentAreaScreen + test PASS)* |
 | YL-128 | Học quá sức vì cơ chế thúc ép (thông báo, streak, bảng xếp hạng, mục tiêu ngày) |  |  | ĐÃ ĐÓNG |
 | YL-129 | Nội dung không phù hợp độ tuổi lẫn vào kho học của trẻ em (đã có bằng chứng quét |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-130 | Người học lớn tuổi/khuyết tật tiếp cận kém (chữ nhỏ, tương phản thấp, không hỗ t | B |  | ĐÃ ĐÓNG |

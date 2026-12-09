@@ -190,6 +190,9 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
             ${report.homeActivitiesVi.map((a) => `<li>${escapeHtml(a)}</li>`).join('')}
           </ul>
         </div>
+        <div data-pa-three-layer-note style="margin-top:10px;padding:10px 12px;border-radius:11px;background:var(--ac-surface);border:1px solid var(--ac-border);font-size:12px;color:var(--ac-muted);line-height:1.5;">
+          <strong>Lưu ý cho phụ huynh:</strong> Số bài con hoàn thành là khối lượng đã luyện qua trong ứng dụng (tách biệt với bài kiểm chứng độc lập), <strong>không phải chứng chỉ khảo thí HSK / CEFR / JLPT</strong>.
+        </div>
         ${wsBoxHtml}
       </div>
     `;

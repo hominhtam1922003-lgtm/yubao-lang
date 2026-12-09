@@ -167,31 +167,44 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         ${syncNotice ? `<div style="padding:10px 12px;border-radius:11px;background:var(--ac-brand-soft);color:var(--ac-brand-text);font-size:13px;font-weight:700;">${escapeHtml(syncNotice)}</div>` : ''}
       </section>
 
-      <!-- Thống kê 3 ngôn ngữ & Yubao Score 0-120 -->
+      <!-- Thống kê 3 ngôn ngữ tách 3 lớp độc lập (YL-042) -->
       <section class="clay-card" style="padding:20px;margin-bottom:18px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-          <h2 style="margin:0;font-size:16.5px;color:var(--ac-ink);">Hồ sơ Năng lực & Yubao Score (0–120)</h2>
-          <button type="button" class="btn btn-sm btn-soft" data-pr-copy-cert>Sao chép Chứng nhận</button>
+          <h2 style="margin:0;font-size:16.5px;color:var(--ac-ink);">Tiến độ Học tập 3 Lớp (Nội bộ)</h2>
+          <button type="button" class="btn btn-sm btn-soft" data-pr-copy-cert>Sao chép Tóm tắt Tiến độ</button>
         </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;">
-          <div style="padding:14px;border-radius:14px;background:rgba(15,118,110,0.1);border:1.5px solid rgba(15,118,110,0.35);">
-            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#0F766E;"><span>TIẾNG TRUNG · ${escapeHtml(zhScore.levelBand)}</span><span>${zhScore.score}/120</span></div>
-            <div style="font-size:15px;font-weight:800;color:var(--ac-ink);margin-top:4px;">${escapeHtml(zhScore.certLabel)}</div>
-            <div style="font-size:12px;color:var(--ac-ink-2);margin-top:2px;">${zhDone} bài · ${zhHanzi} Hán tự · Thi thử ${zhScore.mockBestPct}%</div>
-            ${zhScore.mockBestPct >= 70 ? `<div style="margin-top:6px;"><span class="yw-room-pill" style="padding:2px 8px;font-size:11px;">✓ Đạt Chứng nhận HSK (${zhScore.mockBestPct}%)</span></div>` : ''}
-          </div>
-          <div style="padding:14px;border-radius:14px;background:rgba(37,99,235,0.1);border:1.5px solid rgba(37,99,235,0.35);">
-            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#2563EB;"><span>TIẾNG ANH · ${escapeHtml(enScore.levelBand)}</span><span>${enScore.score}/120</span></div>
-            <div style="font-size:15px;font-weight:800;color:var(--ac-ink);margin-top:4px;">${escapeHtml(enScore.certLabel)}</div>
-            <div style="font-size:12px;color:var(--ac-ink-2);margin-top:2px;">${enP.completedSteps.length} bài · ${enP.masteredSymbols.length}/44 IPA · Thi thử ${enScore.mockBestPct}%</div>
-            ${enScore.mockBestPct >= 70 ? `<div style="margin-top:6px;"><span class="yw-room-pill" style="padding:2px 8px;font-size:11px;">✓ Đạt Chứng nhận CEFR (${enScore.mockBestPct}%)</span></div>` : ''}
-          </div>
-          <div style="padding:14px;border-radius:14px;background:rgba(190,18,60,0.1);border:1.5px solid rgba(190,18,60,0.35);">
-            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#BE123C;"><span>TIẾNG NHẬT · ${escapeHtml(jaScore.levelBand)}</span><span>${jaScore.score}/120</span></div>
-            <div style="font-size:15px;font-weight:800;color:var(--ac-ink);margin-top:4px;">${escapeHtml(jaScore.certLabel)}</div>
-            <div style="font-size:12px;color:var(--ac-ink-2);margin-top:2px;">${jaP.completedSteps.length} bài · ${jaP.masteredSymbols.length} Kana/Kanji · Thi thử ${jaScore.mockBestPct}%</div>
-            ${jaScore.mockBestPct >= 70 ? `<div style="margin-top:6px;"><span class="yw-room-pill" style="padding:2px 8px;font-size:11px;">✓ Đạt Chứng nhận JLPT (${jaScore.mockBestPct}%)</span></div>` : ''}
-          </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;">
+          ${([
+            { label: 'TIẾNG TRUNG', color: '#0F766E', bg: 'rgba(15,118,110,0.08)', border: 'rgba(15,118,110,0.3)', symUnit: 'Hán tự', s: zhScore },
+            { label: 'TIẾNG ANH', color: '#2563EB', bg: 'rgba(37,99,235,0.08)', border: 'rgba(37,99,235,0.3)', symUnit: 'IPA', s: enScore },
+            { label: 'TIẾNG NHẬT', color: '#BE123C', bg: 'rgba(190,18,60,0.08)', border: 'rgba(190,18,60,0.3)', symUnit: 'Kana/Kanji', s: jaScore },
+          ] as const)
+            .map(
+              (item) => `
+            <div style="padding:14px;border-radius:14px;background:${item.bg};border:1.5px solid ${item.border};display:flex;flex-direction:column;gap:7px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:${item.color};">
+                <span>${item.label}</span>
+                <span style="opacity:0.85;">${escapeHtml(item.s.levelBand)}</span>
+              </div>
+              <div data-progress-layer="coverage" style="padding:7px 9px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);font-size:12px;">
+                <div style="font-weight:800;color:var(--ac-ink);">1. Đã học qua: ${item.s.coverage.coveragePct}%</div>
+                <div style="color:var(--ac-muted);">${item.s.coverage.completedSteps}/${item.s.coverage.targetSteps} bài · ${item.s.coverage.symbolsMastered}/${item.s.coverage.targetSymbols} ${item.symUnit}</div>
+              </div>
+              <div data-progress-layer="verified" style="padding:7px 9px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);font-size:12px;">
+                <div style="font-weight:800;color:var(--ac-ink);">2. Đã kiểm chứng: ${item.s.verified.hasVerifiedAttempt ? `${item.s.verified.mockBestPct}%` : 'Chưa làm bài kiểm tra'}</div>
+                <div style="color:${item.s.verified.passedInternalBenchmark ? 'var(--ac-brand-text)' : 'var(--ac-muted)'};">${escapeHtml(item.s.verified.statusLabelVi)}</div>
+              </div>
+              <div data-progress-layer="cando" style="padding:7px 9px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);font-size:12px;">
+                <div style="font-weight:800;color:var(--ac-ink);">3. Mục tiêu Can-do: ${item.s.canDo.unlockedCount}/${item.s.canDo.totalCount} mốc</div>
+                <div style="color:var(--ac-ink-2);line-height:1.4;">${escapeHtml(item.s.canDo.currentCanDoVi)}</div>
+              </div>
+            </div>
+          `,
+            )
+            .join('')}
+        </div>
+        <div data-pr-internal-disclaimer style="margin-top:10px;font-size:12px;color:var(--ac-muted);font-weight:600;">
+          Đây là thống kê tiến độ nội bộ theo chương trình Yubao Lang, không phải chứng chỉ khảo thí chính thức (HSK / CEFR / JLPT).
         </div>
       </section>
 
@@ -372,10 +385,10 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       });
     });
     body.querySelector('[data-pr-copy-cert]')?.addEventListener('click', async () => {
-      const txt = `Yubao Lang — Tóm tắt tiến độ nội bộ của ${settings.learnerName}: Tiếng Trung ${zhScore.score}/120 (${zhScore.certLabel}) · Tiếng Anh ${enScore.score}/120 (${enScore.certLabel}) · Tiếng Nhật ${jaScore.score}/120 (${jaScore.certLabel}) · Tổng ${progress.xp} XP. (Điểm tự tính theo tiến độ học nội bộ, không phải chứng chỉ khảo thí.)`;
+      const txt = `Yubao Lang — Tóm tắt tiến độ 3 lớp nội bộ của ${settings.learnerName}: Tiếng Trung (Đã học ${zhScore.coverage.coveragePct}% · Kiểm chứng ${zhScore.verified.mockBestPct}% · Can-do ${zhScore.canDo.unlockedCount}/4) · Tiếng Anh (Đã học ${enScore.coverage.coveragePct}% · Kiểm chứng ${enScore.verified.mockBestPct}% · Can-do ${enScore.canDo.unlockedCount}/4) · Tiếng Nhật (Đã học ${jaScore.coverage.coveragePct}% · Kiểm chứng ${jaScore.verified.mockBestPct}% · Can-do ${jaScore.canDo.unlockedCount}/4). (Thống kê tiến độ nội bộ chương trình Yubao, không phải chứng chỉ khảo thí HSK/CEFR/JLPT.)`;
       try {
         await navigator.clipboard.writeText(txt);
-        syncNotice = 'Đã sao chép tóm tắt tiến độ nội bộ Yubao Score vào bộ nhớ tạm!';
+        syncNotice = 'Đã sao chép tóm tắt tiến độ 3 lớp nội bộ vào bộ nhớ tạm!';
       } catch {
         syncNotice = txt;
       }

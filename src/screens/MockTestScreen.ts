@@ -333,7 +333,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
     phase = 'result';
     const correct = questions.filter((q) => answers.get(q.id) === q.answer).length;
     const pct = questions.length > 0 ? Math.round((correct / questions.length) * 100) : 0;
-    isNewBest = saveMockBestScore(lang, pct);
+    isNewBest = saveMockBestScore(lang, pct, stage);
     if (pct >= 70) {
       confetti({ particleCount: 90, spread: 75, origin: { y: 0.65 } });
       audioService.playSfx('cheer');
@@ -397,17 +397,20 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
         <section class="clay-card" style="padding:30px 26px;max-width:600px;margin:12px auto 0;text-align:center;">
           ${draftBannerHtml}
           ${renderContentLoadErrorBanner(examLoadErrors, 'Lỗi tải đề thi thử')}
-          <div style="margin-bottom:10px;"><span class="yw-room-pill">Phòng Thi Thử Chuẩn ${examName}</span></div>
-          <h1 style="margin:0 0 8px;font-size:25px;color:var(--ac-ink);">Đề Thi Thử 4 Kỹ Năng (8 phút)</h1>
-          <p style="margin:0 0 18px;font-size:14.5px;color:var(--ac-muted);line-height:1.55;">
-            16 câu chuẩn cấu trúc: <strong>Nghe hiểu · Từ vựng · Ngữ pháp · Đọc hiểu</strong>. Đạt từ <strong>70%</strong> trở lên để nhận Chứng nhận năng lực và nâng <strong>Yubao Score (hiện tại: ${scoreInfo.score}/120)</strong>!
+          <div style="margin-bottom:10px;"><span class="yw-room-pill">Bài Kiểm Tra Tổng Hợp Nội Bộ · ${lang === 'zh' ? 'Tiếng Trung' : lang === 'en' ? 'Tiếng Anh' : 'Tiếng Nhật'}</span></div>
+          <h1 style="margin:0 0 8px;font-size:25px;color:var(--ac-ink);">Đề Kiểm Tra 4 Kỹ Năng Nội Bộ (8 phút)</h1>
+          <p style="margin:0 0 12px;font-size:14.5px;color:var(--ac-muted);line-height:1.55;">
+            16 câu tổng hợp: <strong>Nghe hiểu · Từ vựng · Ngữ pháp · Đọc hiểu</strong>. Đạt từ <strong>70%</strong> trở lên để xác nhận mốc kiểm chứng nội bộ (Đã học qua: <strong>${scoreInfo.coverage.coveragePct}%</strong> · Kiểm chứng cao nhất: <strong>${scoreInfo.verified.mockBestPct}%</strong>).
           </p>
+          <div data-mt-disclaimer style="margin:0 0 16px;padding:10px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:12.5px;color:var(--ac-ink-2);line-height:1.5;text-align:left;">
+            Bài kiểm tra nội bộ đánh giá mức độ nắm bài trong chương trình Yubao Lang — <strong>không thay thế kỳ thi chứng chỉ quốc tế HSK / CEFR / JLPT</strong>.
+          </div>
           <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px;">
             ${([1, 2, 3, 4] as const)
               .map(
                 (st) => `
               <button type="button" class="btn btn-sm ${stage === st ? 'btn-comm' : 'btn-soft'}" data-mt-st="${st}">
-                ${lang === 'zh' ? `HSK ${st}` : lang === 'en' ? ['A1', 'A2', 'B1', 'B2'][st - 1] : ['N5', 'N5+', 'N4', 'N3'][st - 1]}
+                Chặng ${st}
               </button>
             `,
               )
@@ -446,11 +449,14 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
       shell.setProgress(100, `${pct}%`);
       shell.body.innerHTML = `
         <section class="clay-card" style="padding:30px 26px;max-width:620px;margin:12px auto 0;text-align:center;">
-          <div style="margin-bottom:10px;"><span class="yw-room-pill ${passed ? '' : 'is-legendary'}">${passed ? 'ĐẠT CHỨNG NHẬN' : 'CẦN ÔN THÊM'} ${isNewBest ? '· KỶ LỤC MỚI' : ''}</span></div>
+          <div style="margin-bottom:10px;"><span class="yw-room-pill ${passed ? '' : 'is-legendary'}">${passed ? 'ĐẠT MỐC KIỂM TRA NỘI BỘ' : 'CẦN ÔN THÊM'} ${isNewBest ? '· KỶ LỤC MỚI' : ''}</span></div>
           <h1 style="margin:0 0 6px;font-size:26px;color:var(--ac-ink);">Kết quả: ${correct}/${questions.length} câu (${pct}%)</h1>
-          <p style="margin:0 0 20px;font-size:14.5px;color:var(--ac-muted);">
-            Yubao Score hiện tại: <strong style="color:var(--ac-brand-text);">${scoreInfo.score}/120 (${escapeHtml(scoreInfo.certLabel)})</strong>
+          <p style="margin:0 0 12px;font-size:14.5px;color:var(--ac-muted);">
+            Yubao Score hiện tại: <strong style="color:var(--ac-brand-text);">${scoreInfo.score}/120 (${escapeHtml(scoreInfo.certLabel)})</strong> · Đã học qua: <strong>${scoreInfo.coverage.coveragePct}%</strong> · Can-do: <strong>${scoreInfo.canDo.unlockedCount}/4</strong>
           </p>
+          <div data-mt-disclaimer style="margin:0 0 16px;padding:9px 12px;border-radius:11px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:12px;color:var(--ac-muted);">
+            Kết quả đánh giá nội bộ chương trình Yubao Lang — không phải chứng chỉ khảo thí chính thức (${escapeHtml(examName)}).
+          </div>
 
           <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;text-align:left;margin-bottom:20px;">
             ${sections
@@ -473,7 +479,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
 
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
             <button type="button" class="btn btn-comm" data-mt-retry>Làm đề mới</button>
-            <a href="#/profile" class="btn btn-listen">Xem Chứng nhận Yubao Score</a>
+            <a href="#/profile" class="btn btn-listen">Xem Hồ sơ Tiến độ 3 Lớp</a>
             <a href="${backHref}" class="btn btn-soft">Về Lộ trình</a>
           </div>
         </section>

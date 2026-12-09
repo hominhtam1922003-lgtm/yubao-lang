@@ -658,8 +658,8 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
           <div style="display:flex;align-items:center;gap:14px;">
             <div style="width:48px;height:48px;border-radius:14px;background:var(--ac-purple);color:#FFF;display:flex;align-items:center;justify-content:center;flex:none;">${NODE_SVG.trophy}</div>
             <div>
-              <div style="font-weight:800;font-size:16px;color:var(--ac-ink);">Thi Thử Chứng Nhận Cấp ${stage.id} (HSK ${stage.id})</div>
-              <div style="font-size:13px;color:var(--ac-muted);">Đề thi 4 phần tính giờ · Chấm điểm Yubao Score 0–120</div>
+              <div style="font-weight:800;font-size:16px;color:var(--ac-ink);">Kiểm Tra Tổng Hợp Nội Bộ · Chặng ${stage.id}</div>
+              <div style="font-size:13px;color:var(--ac-muted);">Đề kiểm tra 4 phần tính giờ · Ghi nhận lớp Đã kiểm chứng nội bộ</div>
             </div>
           </div>
           <a href="#/mock-test" class="btn btn-sm btn-write">Vào phòng thi thử →</a>

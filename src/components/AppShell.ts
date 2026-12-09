@@ -387,22 +387,25 @@ export function renderAppShell(opts: {
                 </div>`
               : ''
           }
-          <div class="ac-rail-card" style="padding:16px 18px;">
+          <div class="ac-rail-card" data-shell-progress-3layer style="padding:16px 18px;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
               <div>
-                <div style="font-size:11px;font-weight:800;color:var(--ac-muted);text-transform:uppercase;letter-spacing:0.05em;">Yubao Score · ${escapeHtml(yScore.levelBand)}</div>
-                <div style="font-size:15px;font-weight:800;color:var(--ac-ink);">${escapeHtml(yScore.certLabel)}</div>
+                <div style="font-size:11px;font-weight:800;color:var(--ac-muted);text-transform:uppercase;letter-spacing:0.05em;">Tiến độ 3 lớp · ${escapeHtml(yScore.levelBand)}</div>
+                <div style="font-size:14.5px;font-weight:800;color:var(--ac-ink);">${escapeHtml(yScore.certLabel)}</div>
               </div>
-              <div style="padding:6px 11px;border-radius:12px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);font-size:17px;font-weight:800;color:var(--ac-brand-text);">
-                ${yScore.score}<span style="font-size:11px;opacity:0.75;">/120</span>
+              <div style="padding:5px 10px;border-radius:12px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);font-size:15px;font-weight:800;color:var(--ac-brand-text);">
+                ${yScore.coverage.coveragePct}%
               </div>
             </div>
             <div class="progress-track" style="height:8px;margin-bottom:8px;">
-              <div class="progress-fill" style="--p:${yScore.score / 120};background:var(--ac-brand);"></div>
+              <div class="progress-fill" style="--p:${yScore.coverage.coveragePct / 100};background:var(--ac-brand);"></div>
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
-              <span style="color:var(--ac-muted);">Thi thử cao nhất: <strong>${yScore.mockBestPct}%</strong></span>
-              <a href="${lang === 'zh' ? '#/mock-test' : `#/${lang}/mock-test`}" style="color:var(--ac-brand-text);font-weight:800;text-decoration:none;">Thi thử →</a>
+            <div style="display:flex;flex-direction:column;gap:3px;font-size:12px;margin-bottom:6px;">
+              <span style="color:var(--ac-ink-2);">Đã học qua: <strong>${yScore.coverage.coveragePct}%</strong> · Can-do: <strong>${yScore.canDo.unlockedCount}/${yScore.canDo.totalCount}</strong></span>
+              <span style="color:var(--ac-muted);">Kiểm chứng: <strong>${yScore.verified.hasVerifiedAttempt ? `Cao nhất ${yScore.verified.mockBestPct}%` : 'Chưa làm bài kiểm tra'}</strong></span>
+            </div>
+            <div style="display:flex;justify-content:flex-end;font-size:12px;">
+              <a href="${lang === 'zh' ? '#/mock-test' : `#/${lang}/mock-test`}" style="color:var(--ac-brand-text);font-weight:800;text-decoration:none;">Kiểm tra nội bộ →</a>
             </div>
           </div>
 
