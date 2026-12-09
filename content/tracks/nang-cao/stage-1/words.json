@@ -6,7 +6,6 @@
     "meaningVi": "thật sự, quả thật",
     "radical": "石",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Đá (石) chắc thật — việc đã chắc như đá thì là thật sự.",
     "examples": [
       {
@@ -35,7 +34,6 @@
     "meaningVi": "mặc dù, tuy",
     "radical": "口",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Mở đầu mệnh đề nhượng bộ, phía sau thường có nhưng.",
     "examples": [
       {
@@ -64,7 +62,6 @@
     "meaningVi": "vì vậy, do đó",
     "radical": "大",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Từ nguyên nhân bước sang kết quả.",
     "examples": [
       {
@@ -94,7 +91,6 @@
     "meaningVi": "ví dụ, chẳng hạn",
     "radical": "比",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "So sánh (比) để lấy ví dụ cụ thể.",
     "examples": [
       {
@@ -123,7 +119,6 @@
     "meaningVi": "thông qua, nhờ vào",
     "radical": "辶",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Đi qua (辶) một con đường để tới đích.",
     "examples": [
       {
@@ -154,7 +149,6 @@
     "meaningVi": "căn cứ vào, theo",
     "radical": "木",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Gốc (木) là căn cứ để bám vào.",
     "examples": [
       {
@@ -184,7 +178,6 @@
     "meaningVi": "theo đúng, làm theo",
     "radical": "扌",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Tay (扌) làm đúng theo khuôn có sẵn.",
     "examples": [
       {
@@ -213,7 +206,6 @@
     "meaningVi": "thậm chí",
     "radical": "至",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Đi xa tới mức (至) hơn cả mong đợi.",
     "examples": [
       {
@@ -243,7 +235,6 @@
     "meaningVi": "không chỉ",
     "radical": "一",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Không dừng ở một ý, còn thêm ý nữa.",
     "examples": [
       {
@@ -273,7 +264,6 @@
     "meaningVi": "hơn nữa, mà còn",
     "radical": "而",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Nối thêm một ý mạnh hơn ý trước.",
     "examples": [
       {
@@ -302,7 +292,6 @@
     "meaningVi": "không những, không chỉ",
     "radical": "一",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Giống nghĩa không chỉ, hay dùng trong văn nói.",
     "examples": [
       {
@@ -333,7 +322,6 @@
     "meaningVi": "kết quả",
     "radical": "纟",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Sợi (纟) thắt lại thành quả cuối cùng.",
     "examples": [
       {
@@ -362,7 +350,6 @@
     "meaningVi": "nguyên nhân, lý do",
     "radical": "厂",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Hỏi gốc rễ vì sao việc xảy ra.",
     "examples": [
       {
@@ -391,7 +378,6 @@
     "meaningVi": "trước tiên, đầu tiên",
     "radical": "丷",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Đứng đầu (首) hàng khi liệt kê từng bước.",
     "examples": [
       {
@@ -420,7 +406,6 @@
     "meaningVi": "tiếp theo, thứ hai là",
     "radical": "欠",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Bước tiếp nối ngay sau bước đầu tiên.",
     "examples": [
       {
@@ -449,7 +434,6 @@
     "meaningVi": "tóm lại, nói chung",
     "radical": "心",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Gom mọi ý lại thành một câu chốt.",
     "examples": [
       {
@@ -478,7 +462,6 @@
     "meaningVi": "ngoài ra, thêm nữa",
     "radical": "力",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Mở thêm một ý nằm ngoài ý vừa nói.",
     "examples": [
       {
@@ -507,7 +490,6 @@
     "meaningVi": "thông thường; bình thường",
     "radical": "一",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Mức trung bình, không tốt không xấu.",
     "examples": [
       {
@@ -536,7 +518,6 @@
     "meaningVi": "đối với, về phía",
     "radical": "寸",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Hướng mũi câu về một đối tượng cụ thể.",
     "examples": [
       {
@@ -565,7 +546,6 @@
     "meaningVi": "về, liên quan đến",
     "radical": "丷",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Mở đầu chủ đề sắp bàn tới.",
     "examples": [
       {
@@ -594,7 +574,6 @@
     "meaningVi": "ngày càng",
     "radical": "走",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Mỗi bước đi lại tiến thêm một mức.",
     "examples": [
       {
@@ -623,7 +602,6 @@
     "meaningVi": "tiến hành",
     "radical": "彳",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Bước đi (彳) đều đặn để việc chạy tiếp.",
     "examples": [
       {
@@ -652,7 +630,6 @@
     "meaningVi": "bày tỏ, cho biết",
     "radical": "示",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Đưa ý trong lòng ra ngoài cho người khác thấy.",
     "examples": [
       {
@@ -681,7 +658,6 @@
     "meaningVi": "xem ra, có vẻ",
     "radical": "目",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Nhìn (目) tình hình rồi đoán kết quả.",
     "examples": [
       {
@@ -710,7 +686,6 @@
     "meaningVi": "đáng, xứng đáng",
     "radical": "亻",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Việc bỏ công ra mà nhận lại xứng đáng.",
     "examples": [
       {
@@ -739,7 +714,6 @@
     "meaningVi": "quê hương, quê nhà",
     "radical": "宀",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Nhà (宀) ở nơi mình sinh ra và lớn lên.",
     "examples": [
       {
@@ -768,7 +742,6 @@
     "meaningVi": "làm nghề, công tác trong lĩnh vực",
     "radical": "亻",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Đi theo (亻) một việc lâu dài thành nghề.",
     "examples": [
       {
@@ -798,7 +771,6 @@
     "meaningVi": "chuyên ngành, chuyên môn",
     "radical": "一",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Một (一) lĩnh vực học sâu duy nhất.",
     "examples": [
       {
@@ -828,7 +800,6 @@
     "meaningVi": "tốt nghiệp",
     "radical": "比",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Học xong một chặng dài và bước ra trường.",
     "examples": [
       {
@@ -857,7 +828,6 @@
     "meaningVi": "kinh nghiệm",
     "radical": "纟",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Sợi (纟) dệt qua nhiều lần làm thật.",
     "examples": [
       {
@@ -886,7 +856,6 @@
     "meaningVi": "trình độ, mức độ",
     "radical": "氵",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Mặt nước (氵) phẳng là thước đo mức cao thấp.",
     "examples": [
       {
@@ -915,7 +884,6 @@
     "meaningVi": "chuẩn bị bài trước, học trước",
     "radical": "页",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Xem trước (页) bài học khi chưa lên lớp.",
     "examples": [
       {
@@ -945,7 +913,6 @@
     "meaningVi": "tiến bộ",
     "radical": "辶",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Bước chân (辶) tiến lên phía trước.",
     "examples": [
       {
@@ -974,7 +941,6 @@
     "meaningVi": "đăng ký, ghi danh",
     "radical": "扌",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Đưa tay (扌) ghi tên mình vào danh sách.",
     "examples": [
       {
@@ -1003,7 +969,6 @@
     "meaningVi": "điểm số",
     "radical": "刀",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Con số chia (刀) ra sau khi chấm bài.",
     "examples": [
       {
@@ -1032,7 +997,6 @@
     "meaningVi": "đặt trước",
     "radical": "页",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Chốt trước (页) một chỗ khi chưa tới ngày.",
     "examples": [
       {
@@ -1063,7 +1027,6 @@
     "meaningVi": "phòng riêng (trong nhà hàng)",
     "radical": "勹",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Gói (勹) kín một gian phòng riêng biệt.",
     "examples": [
       {
@@ -1092,7 +1055,6 @@
     "meaningVi": "khẩu vị, vị món ăn",
     "radical": "口",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Miệng (口) quen vị nào thì thích vị đó.",
     "examples": [
       {
@@ -1121,7 +1083,6 @@
     "meaningVi": "dị ứng",
     "radical": "辶",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Cơ thể phản ứng quá mức với một thứ bình thường.",
     "examples": [
       {
@@ -1150,7 +1111,6 @@
     "meaningVi": "thanh đạm, nhạt nhẹ",
     "radical": "氵",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Nước (氵) trong và vị nhạt, nhẹ bụng.",
     "examples": [
       {
@@ -1180,7 +1140,6 @@
     "meaningVi": "chất lượng",
     "radical": "贝",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Đo (贝) xem đồ có bền, có tốt thật không.",
     "examples": [
       {
@@ -1209,7 +1168,6 @@
     "meaningVi": "bảo hành",
     "radical": "亻",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Cam kết sửa chữa khi đồ hỏng trong thời hạn.",
     "examples": [
       {
@@ -1238,7 +1196,6 @@
     "meaningVi": "trả hàng",
     "radical": "辶",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Đưa hàng quay lui (辶) về lại cửa hàng.",
     "examples": [
       {
@@ -1267,7 +1224,6 @@
     "meaningVi": "đổi hàng",
     "radical": "扌",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Tay (扌) đổi món này lấy món khác cùng loại.",
     "examples": [
       {
@@ -1296,7 +1252,6 @@
     "meaningVi": "hậu mãi, sau bán hàng",
     "radical": "口",
     "level": 3,
-    "frequency": 150,
     "mnemonic": "Phần chăm sóc khách sau khi bán xong.",
     "examples": [
       {

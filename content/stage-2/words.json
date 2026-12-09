@@ -1421,7 +1421,6 @@
     "meaningVi": "thẻ ngân hàng",
     "radical": "钅",
     "level": 2,
-    "frequency": 1000000,
     "mnemonic": "Chữ 行 trong 银行 đọc là háng (hàng/ngành), không đọc xíng!",
     "examples": [
       {
@@ -6650,7 +6649,6 @@
     "meaningVi": "xe buýt",
     "radical": "八",
     "level": 2,
-    "frequency": 1000000,
     "mnemonic": "Gắn với bộ 八, ghi nhớ cụm 「公交车」 (gōng jiāo chē) = xe buýt.",
     "examples": [
       {
@@ -6671,7 +6669,6 @@
     "meaningVi": "đã từng thấy, từng gặp",
     "radical": "见",
     "level": 2,
-    "frequency": 1000000,
     "mnemonic": "Gắn với bộ kiến (nhìn thấy), ghi nhớ cụm 「见过」 (jiàn guò) = đã từng thấy, từng gặp.",
     "examples": [
       {
@@ -6693,7 +6690,6 @@
     "meaningVi": "nhanh lên",
     "radical": "忄",
     "level": 2,
-    "frequency": 1000000,
     "mnemonic": "Gắn với bộ tâm đứng (cảm xúc / suy nghĩ), ghi nhớ cụm 「快点儿」 (kuài diǎn r) = nhanh lên.",
     "examples": [
       {
@@ -6714,7 +6710,6 @@
     "meaningVi": "lúc đó, thời gian đó",
     "radical": "阝",
     "level": 2,
-    "frequency": 1000000,
     "mnemonic": "Gắn với bộ 阝, ghi nhớ cụm 「那时候」 (nà shí hou) = lúc đó, thời gian đó.",
     "examples": [
       {
@@ -6735,7 +6730,6 @@
     "meaningVi": "con trai, cậu con trai",
     "radical": "田",
     "level": 2,
-    "frequency": 1000000,
     "mnemonic": "Gắn với bộ điền (ruộng / khung), ghi nhớ cụm 「男孩儿」 (nán hái r) = con trai, cậu con trai.",
     "examples": [
       {
@@ -6757,7 +6751,6 @@
     "meaningVi": "khá tốt, rất tốt",
     "radical": "扌",
     "level": 2,
-    "frequency": 1000000,
     "mnemonic": "Gắn với bộ tài gẩy (hành động bằng tay), ghi nhớ cụm 「挺好」 (tǐng hǎo) = khá tốt, rất tốt.",
     "examples": [
       {
@@ -6778,7 +6771,6 @@
     "meaningVi": "tuần sau, tuần tới",
     "radical": "一",
     "level": 2,
-    "frequency": 1000000,
     "mnemonic": "Gắn với nét nhất căn bản, ghi nhớ cụm 「下周」 (xià zhōu) = tuần sau, tuần tới.",
     "examples": [
       {
@@ -6800,7 +6792,6 @@
     "meaningVi": "trò cười, chuyện cười",
     "radical": "⺮",
     "level": 2,
-    "frequency": 1000000,
     "mnemonic": "Gắn với bộ ⺮, ghi nhớ cụm 「笑话儿」 (xiào hua r) = trò cười, chuyện cười.",
     "examples": [
       {
@@ -6822,7 +6813,6 @@
     "meaningVi": "rảnh rỗi, có thời gian rảnh",
     "radical": "月",
     "level": 2,
-    "frequency": 1000000,
     "mnemonic": "Gắn với bộ nguyệt (mặt trăng / cơ thể), ghi nhớ cụm 「有空儿」 (yǒu kòng r) = rảnh rỗi, có thời gian rảnh.",
     "examples": [
       {
@@ -6844,7 +6834,6 @@
     "meaningVi": "hơi, một chút",
     "radical": "月",
     "level": 2,
-    "frequency": 1000000,
     "mnemonic": "Gắn với bộ nguyệt (mặt trăng / cơ thể), ghi nhớ cụm 「有一点儿」 (yǒu yī diǎn r) = hơi, một chút.",
     "examples": [
       {
@@ -6866,7 +6855,6 @@
     "meaningVi": "mua sắm online",
     "radical": "冂",
     "level": 2,
-    "frequency": 9999,
     "mnemonic": "Mua sắm (购 có bộ bối 贝 = tiền bạc) ngay trên mạng (网)!",
     "examples": [
       {
@@ -6897,7 +6885,6 @@
     "meaningVi": "chuyển phát nhanh, đơn hàng / shipper",
     "radical": "忄",
     "level": 2,
-    "frequency": 9999,
     "mnemonic": "Chuyển giao (递) siêu nhanh (快) = chuyển phát nhanh!",
     "examples": [
       {

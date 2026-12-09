@@ -1188,6 +1188,47 @@ export function checkEnWeekdayCapitalization({ root = DEFAULT_ROOT } = {}) {
   return { ok: errors.length === 0, checked, errors };
 }
 
+// =========================================================================
+// 17. DT2-044 — Hard gate: 0 sentinel frequencies (1_000_000 / 9_999) or mass flat placeholders (>=50% identical)
+// =========================================================================
+export function checkNoSentinelFrequencies({ root = DEFAULT_ROOT } = {}) {
+  const errors = [];
+  let checked = 0;
+  function walk(dir, out = []) {
+    if (!fs.existsSync(dir)) return out;
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p, out);
+      else if (e.name === 'words.json') out.push(p);
+    }
+    return out;
+  }
+  for (const abs of walk(path.join(root, 'content'))) {
+    const rel = path.relative(root, abs).replace(/\\/g, '/');
+    const raw = JSON.parse(fs.readFileSync(abs, 'utf8'));
+    const list = Array.isArray(raw) ? raw : raw.words || [];
+    const counts = new Map();
+    let numericCount = 0;
+    for (const w of list) {
+      if (typeof w.frequency !== 'number') continue;
+      checked++;
+      numericCount++;
+      if (w.frequency === 1000000 || w.frequency === 9999) {
+        errors.push({ file: rel, id: w.id, frequency: w.frequency, issue: `SENTINEL_FREQUENCY:${w.frequency}` });
+      }
+      counts.set(w.frequency, (counts.get(w.frequency) || 0) + 1);
+    }
+    if (numericCount >= 20) {
+      for (const [val, cnt] of counts.entries()) {
+        if (cnt / numericCount >= 0.5) {
+          errors.push({ file: rel, frequency: val, count: cnt, total: numericCount, issue: `FLAT_PLACEHOLDER_FREQUENCY:${val}(${cnt}/${numericCount})` });
+        }
+      }
+    }
+  }
+  return { ok: errors.length === 0, checked, errors };
+}
+
 export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2017 = checkEnIpaAgainstCmudict({ root });
   const yl028 = checkZhPinyinIntegrity({ root });
@@ -1205,12 +1246,13 @@ export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2041 = checkZhViTranslationClean({ root });
   const dt2024 = checkZhSentencePolyphonePinyin({ root });
   const dt2038 = checkEnWeekdayCapitalization({ root });
+  const dt2044 = checkNoSentinelFrequencies({ root });
 
   const ok =
     dt2017.ok && yl028.ok && yl029.ok && dt2030.ok && yl073.ok &&
     dt2032.ok && dt2034.ok && dt2035.ok && yl046.ok && yl048.ok &&
-    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok && dt2038.ok;
-  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024, dt2038 };
+    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok && dt2038.ok && dt2044.ok;
+  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024, dt2038, dt2044 };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -1220,7 +1262,7 @@ if (isMain) {
     ok: res.ok,
     dt2017_enIpa: { checked: res.dt2017.checked, dictCovered: res.dt2017.dictCovered, errors: res.dt2017.errors.length },
     yl028_zhPinyin: { conflicts: res.yl028.conflicts.length, glued: res.yl028.gluedErrors.length, mismatch: res.yl028.mismatchErrors.length, auxFieldErrors: res.yl028.auxFieldErrors.length },
-    yl029_jaRomajiTchi: { checked: res.yl029.tchiChecked, errors: res.yl029.errors.length },
+    yl029_jaRomajiTchi: { checked: res.yl029.tchiChecked, longOChecked: res.yl029.longOChecked, errors: res.yl029.errors.length },
     dt2030_openCcTrad: { tableSize: res.dt2030.openCcTableSize, violations: res.dt2030.violations.length },
     yl073_ttsOverrides: { zhRules: res.yl073.zhRulesCount, jaRules: res.yl073.jaRulesCount, errors: res.yl073.errors.length },
     dt2032_jaSentenceReadings: { checked: res.dt2032.checked, dictEntries: res.dt2032.dictEntries, errors: res.dt2032.errors.length },
@@ -1234,6 +1276,7 @@ if (isMain) {
     dt2041_zhViClean: { checked: res.dt2041.checked, errors: res.dt2041.errors.length },
     dt2024_zhPolyphoneSentence: { checked: res.dt2024.checked, rules: res.dt2024.rulesCount, errors: res.dt2024.errors.length },
     dt2038_enWeekdays: { checked: res.dt2038.checked, errors: res.dt2038.errors.length },
+    dt2044_sentinelFreq: { checked: res.dt2044.checked, errors: res.dt2044.errors.length },
   }, null, 2));
   if (!res.ok) {
     if (res.dt2017.errors.length) console.error('[DT2-017 errors]:', res.dt2017.errors.slice(0, 15));
@@ -1241,10 +1284,10 @@ if (isMain) {
     if (res.yl028.gluedErrors.length) console.error('[YL-028 glued]:', res.yl028.gluedErrors);
     if (res.yl028.mismatchErrors.length) console.error('[YL-028 mismatch]:', res.yl028.mismatchErrors.slice(0, 15));
     if (res.yl028.auxFieldErrors.length) console.error('[YL-028 auxFieldErrors]:', res.yl028.auxFieldErrors.slice(0, 15));
-    if (res.yl029.errors.length) console.error('[YL-029 errors]:', res.yl029.errors);
+    if (res.yl029.errors.length) console.error('[YL-029/DT2-022 errors]:', res.yl029.errors);
     if (res.dt2030.violations.length) console.error('[DT2-030 violations]:', res.dt2030.violations.slice(0, 15));
     if (res.yl073.errors.length) console.error('[YL-073 errors]:', res.yl073.errors);
-    if (res.dt2032.errors.length) console.error('[DT2-032 JA sentence reading errors]:', res.dt2032.errors.slice(0, 15));
+    if (res.dt2032.errors.length) console.error('[DT2-032/033 JA sentence reading errors]:', res.dt2032.errors.slice(0, 15));
     if (res.dt2034.errors.length) console.error('[DT2-034 JA ヴァ row errors]:', res.dt2034.errors);
     if (res.dt2035.errors.length) console.error('[DT2-035 track knownPercent errors]:', res.dt2035.errors.slice(0, 15));
     if (res.yl046.errors.length) console.error('[YL-046 ZH Tone 3 catalog errors]:', res.yl046.errors);
@@ -1256,6 +1299,7 @@ if (isMain) {
     if (res.dt2041.errors.length) console.error('[DT2-041 ZH->VI translation errors]:', res.dt2041.errors);
     if (res.dt2024.errors.length) console.error('[DT2-024 ZH sentence polyphone errors]:', res.dt2024.errors);
     if (res.dt2038.errors.length) console.error('[DT2-038 EN lowercase weekday errors]:', res.dt2038.errors);
+    if (res.dt2044.errors.length) console.error('[DT2-044 sentinel frequency errors]:', res.dt2044.errors);
     process.exit(1);
   }
   console.log('[qa:readings] PASS — all Tab C reading/phonetics/translation gates green.');

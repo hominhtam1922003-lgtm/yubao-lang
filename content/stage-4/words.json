@@ -5148,7 +5148,6 @@
     "meaningVi": "rượu vang đỏ",
     "radical": "纟",
     "level": 4,
-    "frequency": 1000000,
     "mnemonic": "Gắn với bộ mịch (sợi tơ / kết nối), ghi nhớ cụm 「红酒」 (hóng jiǔ) = rượu vang đỏ.",
     "examples": [
       {
@@ -5169,7 +5168,6 @@
     "meaningVi": "trí tuệ nhân tạo (AI)",
     "radical": "人",
     "level": 4,
-    "frequency": 9999,
     "mnemonic": "Âm Hán-Việt chuẩn từng chữ: Nhân công (人工) + Trí năng (智能) = AI!",
     "examples": [
       {
@@ -5201,7 +5199,6 @@
     "meaningVi": "tha thứ, thông cảm",
     "radical": "厂",
     "level": 4,
-    "frequency": 9999,
     "mnemonic": "Cất lời (讠) xin lỗi chân thành mong được tha thứ (原谅)!",
     "examples": [
       {
@@ -5232,7 +5229,6 @@
     "meaningVi": "cảm kích, chân thành cảm ơn",
     "radical": "心",
     "level": 4,
-    "frequency": 9999,
     "mnemonic": "Trang trọng và sâu sắc hơn 谢谢: 非常感谢！(Vô cùng cảm ơn!).",
     "examples": [
       {

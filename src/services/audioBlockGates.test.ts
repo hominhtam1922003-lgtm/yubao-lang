@@ -26,13 +26,17 @@ import {
   findGluedPinyinTokensInText,
   findTraditionalCharsOpenCc,
   verifyAllContentReadings,
+  verifyEnGrammarPhoneticCoverage,
   verifyEnIpaEntry,
+  verifyEnPhoneticNoVietnamese,
   verifyExerciseOptionsUnique,
+  verifyJaRomajiLongO,
   verifyJaRomajiTchi,
   verifyJaSentenceReading,
   verifyJaVaRowConvention,
   verifyTrackReadingKnownPercentEntry,
   verifyZhPinyinPair,
+  verifyZhSentencePolyphonePinyin,
   // @ts-expect-error ESM Tab C reading/phonetics QA gates
 } from '../../scripts/verify-content-readings.mjs';
 import {
@@ -861,5 +865,32 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     });
     expect(dup.ok).toBe(false);
     expect(dup.issues.some((s: string) => s.startsWith('DUPLICATE_OPTION_'))).toBe(true);
+  }, 15_000);
+
+  it('Tab C (DT2-022 · DT2-024 · DT2-028 · DT2-029 · DT2-033 · DT2-038 · DT2-041 · DT2-044): toàn kho xanh + gieo thử ca lỗi đều bị chặn cứng', () => {
+    const all = verifyAllContentReadings({ root: ROOT });
+    expect(all.ok).toBe(true);
+    expect(all.yl029.errors).toEqual([]);
+    expect(all.dt2024.checked).toBeGreaterThanOrEqual(8_500);
+    expect(all.dt2024.errors).toEqual([]);
+    expect(all.dt2028_029.grammarChecked).toBe(16);
+    expect(all.dt2028_029.dt2028Errors).toEqual([]);
+    expect(all.dt2028_029.dt2029Errors).toEqual([]);
+    expect(all.dt2032.checked).toBeGreaterThanOrEqual(4_390);
+    expect(all.dt2032.errors).toEqual([]);
+    expect(all.dt2038.errors).toEqual([]);
+    expect(all.dt2041.errors).toEqual([]);
+    expect(all.dt2044.errors).toEqual([]);
+
+    // Gieo thử ca lỗi từng cổng mới -> BẮT BUỘC ĐỎ
+    expect(verifyJaRomajiLongO('おおきい', 'ōkii').ok).toBe(false);
+    expect(verifyJaRomajiLongO('おおきい', 'ookii').ok).toBe(true);
+    expect(verifyJaRomajiLongO('のーと', 'nōto').ok).toBe(true);
+    expect(verifyZhSentencePolyphonePinyin('我每天去遛狗。', 'wǒ měi tiān qù liú gǒu.').ok).toBe(false);
+    expect(verifyZhSentencePolyphonePinyin('我每天去遛狗。', 'wǒ měi tiān qù liù gǒu.').ok).toBe(true);
+    expect(verifyEnPhoneticNoVietnamese('sai ngữ pháp sau If').ok).toBe(false);
+    expect(verifyEnPhoneticNoVietnamese('/wɪl fərˈɡet/').ok).toBe(true);
+    expect(verifyEnGrammarPhoneticCoverage('If the internet drops, I will reconnect right away.', '/ɪf ði ˈɪntərnet drɑːps/').ok).toBe(false);
+    expect(verifyEnGrammarPhoneticCoverage('If the internet drops, I will reconnect right away.', '/ɪf ði ˈɪntərnet drɑːps, aɪ wɪl ˌriːkəˈnekt raɪt əˈweɪ/').ok).toBe(true);
   }, 15_000);
 });
