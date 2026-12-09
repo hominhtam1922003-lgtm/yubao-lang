@@ -1,75 +1,108 @@
-# Checklist Phát Hành & An Ninh Sản Xuất — Yubao Lang (`yubao.online`)
+# Checklist Phát Hành Chuẩn (Release SOP) — Yubao Lang (`yubao.online`)
 
-> **Phạm vi:** Tài liệu đối chiếu trước/sau mọi đợt phát hành production (gồm `YL-120`, `YL-121`, `YL-134`, `YL-136`, `YL-118`, `YL-119`, `YL-122`, `DT2-047`, `DT2-053`).
-> **Cập nhật gần nhất:** 2026-12-09 18:20 (+07:00)
+> **Phạm vi:** Quy trình chuẩn bắt buộc cho **mọi bản phát hành về sau** theo đúng 5 chặng liên hoàn:
+> **Cổng kiểm (Pre-flight QA) → Deploy chính (GitHub Pages) → Kiểm chứng Live → Đồng bộ Gương (Cloudflare Pages) → Đường lui khi hỏng (Rollback / Failover)**.
+> Khóa các chuẩn vận hành & an ninh đã đóng: `YL-020`, `YL-021`, `YL-036`, `YL-038`, `YL-040`, `YL-117`, `YL-118`, `YL-119`, `YL-120`, `YL-121`, `YL-122`, `YL-133`, `YL-134`, `YL-136`, `DT2-047`, `DT2-053`.
 
 ---
 
-## 1. Tên miền & Chứng chỉ HTTPS (`YL-120` / `YL-121`)
+## CHẶNG 1 — Cổng Kiểm Định Trước Khi Nhả Phát Hành (Pre-flight QA)
 
-| Hạng mục | Trạng thái | Bằng chứng đo thực tế | Hành động vận hành |
+Chạy trên cây `main` đã merge sạch `origin/main` (`0 behind`, `0` xung đột). **Bất kỳ bước nào FAIL = CẤM push / CẤM deploy.**
+
+| Bước | Lệnh chạy | Tiêu chí PASS | Cổng / Mã khóa |
 |---|---|---|---|
-| Tên miền `yubao.online` | **PASS** | Hết hạn `2027-11-30T11:58:15.538Z` (**còn `356,04` ngày**, ngưỡng cảnh báo `< 60` ngày) | Giám sát tự động mỗi 6 giờ qua `.github/workflows/monitor-live.yml` (`npm run qa:domain-tls`) |
-| Khóa chuyển tên miền | **PASS** | RDAP `status = ["client transfer prohibited"]` | Giữ bật khóa chuyển tên miền |
-| Nhà đăng ký (Registrar) | **XÁC MINH** | **iNET SOFTWARE COMPANY LIMITED** (`registrar@inet.vn`, `+84.902129989`) | DNS quản trị trên Cloudflare (`brenna/ashton.ns.cloudflare.com`), nhưng thanh toán gia hạn nằm ở **iNET** |
-| **Auto-renew tên miền** | **CẦN USER XÁC NHẬN THỦ CÔNG** | RDAP công khai và Cloudflare API không đọc được công tắc gia hạn tự động của iNET | User đăng nhập `inet.vn` → xác nhận bật Auto-Renew hoặc nạp sẵn hạn mức gia hạn trước `01/10/2027` |
-| Chứng chỉ HTTPS TLS | **PASS** | `subjectCN = yubao.online`, `issuerCN = YR1` (Let's Encrypt GitHub Pages), `authorized = true`, hết hạn `2027-02-28T12:59:29.000Z` (**còn `81,08` ngày**) | Tự gia hạn bởi GitHub Pages; `monitor-live.yml` báo đỏ nếu còn `< 60` ngày |
+| 1 | `npx.cmd tsc --noEmit` | `exit=0`, `0` lỗi TypeScript toàn repo | Strict TS |
+| 2 | `npm.cmd run prereq:check` | `exit=0`, checksum bản đồ tiên quyết khớp 100% | `YL-001..004` |
+| 3 | `npm.cmd run qa:content` | `0` ratchetFailures, `0` lỗi kho lõi `course.ts` (`361` từ, `33` patterns/stories/roleplays), `0` `ageBandErrors`, `0` `exerciseErrors` | `YL-020`, `YL-021` |
+| 4 | `npm.cmd run qa:audio` | `100%` MP3 nguyên vẹn, `0` mồ côi/stale, `0` `unmapped`/`emptyText` | `DT2-040`, `YL-037`, `YL-038` |
+| 5 | `npm.cmd run qa:readings` | `0` lỗi pinyin/IPA/Hiragana/Kanji/đa âm/dịch/tiện ích | `YL-022..029`, `DT2-018..044` |
+| 6 | `npm.cmd run qa:strokes` | `100%` `<ký tự>.json`, `0` `#U`, đủ ZH + track + bộ thủ + HTTP mẫu | `DT2-030`, `YL-048` |
+| 7 | `npm.cmd run qa:regression` | **`100%` mã `ĐÃ ĐÓNG`** có test giữ lỗi đang chạy (`0` missing, `0` skip) | `YL-117` |
+| 8 | `npm.cmd run qa:profile` | `docs/build-profile.json` + `README.md` khớp 0 sai lệch số đo thật | `YL-036` |
+| 9 | `npm.cmd run qa:secrets` & `qa:xss` & `qa:assets` & `qa:anonymity` | `0` khóa hardcode, `0` XSS sink, `0` icon mồ côi + đủ OG/Twitter, k-anonymity `>= 10` | `YL-134`, `YL-136`, `DT2-047`, `YL-137` |
+| 10 | `npm.cmd test` | `100%` Vitest suite xanh (Unit + AppSec + DOM Chaos + E2E) | Full Suite |
+| 11 | `npm.cmd run build && npm.cmd run qa:strokes:dist && npm.cmd run qa:assets:dist && npm.cmd run ops:verify-dist` | `dist/` nguyên tử: đủ `release-meta.json`, `release-manifest.json`, `sw.js`, `404.html`, `_headers`, `.ybc`, `strokes/`, `audio/` | `YL-118`, `YL-122` |
+
+### Kiểm an ninh & cấu hình định kỳ (trước mỗi đợt phát hành lớn)
+- [ ] **Tên miền & TLS (`YL-120` / `YL-121`):** chạy `npm.cmd run qa:domain-tls` → hạn tên miền `yubao.online` (`2027-11-30`, nhà đăng ký **iNET `inet.vn`**, `client transfer prohibited`) và chứng chỉ HTTPS (`YR1` Let's Encrypt GitHub Pages) đều còn `>= 60` ngày *(giám sát tự động mỗi 6h bởi `.github/workflows/monitor-live.yml`)*.
+- [ ] **Auto-renew iNET (thao tác tay):** xác nhận công tắc gia hạn tự động / số dư trên cổng `inet.vn` trước `01/10/2027`.
+- [ ] **Secrets (`YL-134`):** Zero-Key guard trong `vite.config.ts` còn hoạt động; `.env`/`.env.local` nằm trong `.gitignore`; trên GitHub Actions đủ 6 biến `VITE_FIREBASE_*` (+ tùy chọn `CLOUDFLARE_API_TOKEN` & `CLOUDFLARE_ACCOUNT_ID`); khóa Gemini chỉ nằm trong Cloudflare Worker secret (`GEMINI_API_KEYS`); khóa Firebase Web API đã giới hạn HTTP Referrer (`yubao.online/*`, `www.yubao.online/*`, `yubao-lang-mirror.pages.dev/*`).
+- [ ] **Firestore Rules & Headers (`DT2-053`, `YL-060`, `YL-133`):** `firestore.rules` khóa chính chủ `uid`, chỉ `docId == 'backup_v3'`, `keys().hasOnly(['json', 'updatedAt'])`, `20 < json.size() <= 524288` ký tự, default-deny toàn phần; `public/_headers` giữ `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `Cache-Control: no-cache, no-store, must-revalidate` cho `/sw.js`, `/release-meta.json`, `/release-manifest.json`; IndexedDB mã hóa AES-256-GCM non-extractable key.
+- [ ] **Khi thay đổi file audio đã cache trên máy học viên:** bắt buộc nâng `SW_AUDIO_CACHE_NAME` (`src/config/releaseVersion.ts`) và `AUDIO_CACHE` (`public/sw.js`) tăng `+1` (ví dụ `v3 → v4`) cùng 1 commit.
 
 ---
 
-## 2. Rà soát Bí mật (Secrets) & Biến môi trường (`YL-134`)
+## CHẶNG 2 — Deploy Bản Chính (GitHub Pages)
 
-- [x] **Mã nguồn repo sạch bí mật:** `npm run qa:secrets` → **PASS (`0` khóa API / PEM / PAT hardcode trên `222` file)**.
-- [x] **Zero-Key Build Guard trong `vite.config.ts`:** chặn cứng `generativelanguage.googleapis.com`, `LOCAL_GEMINI_KEYS`, `VITE_GEMINI_API_KEY`, và mọi `AIza...` ngoài `VITE_FIREBASE_API_KEY` build-time.
-- [x] **`.gitignore` khóa tệp bí mật cục bộ:** đã chặn `.env`, `.env.local` (xác minh ở `.gitignore:6-7`).
-- [x] **Worker proxy (`workers/wrangler.toml`):** không chứa bất kỳ khóa Gemini nào; nạp qua `npx wrangler secret put GEMINI_API_KEYS`.
-- [x] **GitHub Actions Secrets (`deploy-pages.yml`):**
-  - Đã nối `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, `VITE_FIREBASE_APP_ID`.
-  - *(Khuyến nghị gắn thêm cho tự động hoá gương `YL-119`)*: thêm `CLOUDFLARE_API_TOKEN` (quyền `Account · Cloudflare Pages · Edit` + `Account Settings · Read`) và `CLOUDFLARE_ACCOUNT_ID` vào GitHub Repo Secrets để CI tự đồng bộ gương mỗi lần deploy.
-- [ ] *(Ngoài repo — User thao tác trên Firebase Console)*: xác nhận giới hạn HTTP Referrer (`yubao.online/*`, `www.yubao.online/*`, `yubao-lang-mirror.pages.dev/*`) cho Firebase Web API key.
+1. Đảm bảo làm việc trên `main` đã đồng bộ `origin/main` (`git rev-list --left-right --count HEAD...origin/main` = `N 0`).
+2. Push lên `origin/main` (User bấm **Push origin** trên GitHub Desktop hoặc `git push origin main`).
+3. Theo dõi workflow **`.github/workflows/deploy-pages.yml`** (`Actions → Deploy Yubao Lang to GitHub Pages`):
+   - **Job `build`:** toàn bộ bước QA + `npm test` + `npm run build` + `ops:verify-dist` phải **GREEN**.
+   - **Job `deploy`:** tải artifact `dist/` lên GitHub Pages và chạy bước kiểm hậu phát hành phải **GREEN**.
+   - Nếu đỏ bất kỳ bước nào: **đọc log nguyên văn bước gãy**, sửa đúng lỗi gốc + bổ sung test giữ lỗi, tuyệt đối không skip cổng hay đẩy nóng tay qua branch khác.
 
 ---
 
-## 3. Rà soát Firestore Rules & Security Headers (`DT2-053`, `YL-136`, `YL-060`)
+## CHẶNG 3 — Kiểm Chứng Live Trên `https://yubao.online` (`YL-040`, `YL-118`)
 
-- [x] **`firestore.rules` (`rules_version = '2'`):**
-  - Chỉ cho phép chính chủ (`request.auth != null && request.auth.uid == uid`) đọc/ghi/xóa duy nhất tài liệu `docId == 'backup_v3'` (`CLOUD_BACKUP_DOC_ID`).
-  - Khóa lược đồ chặt: `keys().hasOnly(['json', 'updatedAt'])`, `json is string`, `20 < json.size() <= 524288` ký tự (`512 KB` theo `string.size()`), `updatedAt.size() <= 40`.
-  - Default-deny toàn phần: `match /{document=**} { allow read, write: if false; }`.
-- [x] **`public/_headers` (Cloudflare Pages & Edge):**
-  - `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `Cross-Origin-Opener-Policy: same-origin-allow-popups`, `Permissions-Policy: camera=(), geolocation=(), payment=(), usb=(), microphone=(self)`.
-  - CSP khóa `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`.
-  - Chống cache kẹt phát hành: `Cache-Control: no-cache, no-store, must-revalidate` riêng cho `/sw.js`, `/release-meta.json`, `/release-manifest.json`.
-- [x] **Chặn lộ `.json` thô trên Cloudflare Pages:** `public/404.html` hiện diện trong `dist/404.html` → `/content/en/stage-1/words.json` trả đúng HTTP `404` trên cả GitHub Pages và Cloudflare Pages.
-- [x] **XSS & Dữ liệu học cục bộ:** `npm run qa:xss` PASS (`0` sink chưa escape trên `111` file); IndexedDB `settings`/`progress` mã hóa AES-256-GCM với khóa non-extractable (`YL-133` ĐÃ ĐÓNG).
+### 3A. Kiểm chứng tự động bằng script (bắt buộc PASS `exit=0`)
+```powershell
+$sha = (git rev-parse origin/main).Trim()
+node scripts/verify-live-deploy.mjs --url https://yubao.online --expected-sha $sha --retries 6 --delay-ms 10000
+```
+Tiêu chí PASS bắt buộc:
+- `GET /release-meta.json` = `200`, `commitSha` khớp **100%** `origin/main` và khớp `release-manifest.json` (`bundleDigest`, `releaseId`).
+- `GET /sw.js` = `200`, SHA-256 khớp `swSha256` trong `release-meta.json`, `CACHE_NAME` khớp `swCacheName`.
+- `GET /content/en/stage-1/words.json` = **`404`** (không lộ JSON thô); `.ybc` = `200` (header `YBC1`).
+- `GET /strokes/一.json` = `200`, `GET /audio/zh/manifest.json` = `200`, MP3 mẫu = `200`.
+- `GET /privacy` → `200`, không còn chuỗi giữ chỗ `[CẦN USER ĐIỀN]`.
 
----
-
-## 4. Cổng Kiểm Định Bắt Buộc Trước Khi Nhả Phát Hành
-
-| Bước | Lệnh | Ý nghĩa chặn |
-|---|---|---|
-| 1 | `npx tsc --noEmit` | 0 lỗi kiểu toàn bộ repo |
-| 2 | `npm run prereq:check` | Bản đồ tiên quyết khớp 100% |
-| 3 | `npm run qa:content` | Phủ từ vựng, căn chỉnh, `ageBand`, không rò rỉ kho lõi `course.ts` (`YL-020`/`YL-021`) |
-| 4 | `npm run qa:audio` & `npm run qa:readings` | 100% audio nguyên vẹn, 0 mồ côi/stale, đúng ngữ âm/pinyin/reading |
-| 5 | `npm run qa:strokes` | 100% nét chữ `<ký tự>.json`, 0 `#U`, đủ track + bộ thủ |
-| 6 | `npm run qa:regression` | 100% mã `ĐÃ ĐÓNG` có test giữ lỗi đang chạy (`YL-117`) |
-| 7 | `npm run qa:profile` | Tồn kho `docs/build-profile.json` + `README.md` khớp 0 sai lệch (`YL-036`) |
-| 8 | `npm run qa:secrets` & `npm run qa:xss` & `npm run qa:assets` & `npm run qa:anonymity` | 0 bí mật hardcode, 0 XSS, 0 icon mồ côi, k-anonymity `>= 10` |
-| 9 | `npm test` | 100% Vitest suite xanh |
-| 10 | `npm run build && npm run qa:strokes:dist && npm run qa:assets:dist && npm run ops:verify-dist` | Bản `dist/` nguyên tử (`release-meta.json` + `release-manifest.json` + `.ybc` + `404.html`) |
+### 3B. Vòng học thật Smoke E2E trên trình duyệt thật (bắt buộc sau mỗi đợt thay đổi lớn)
+1. Mở `https://yubao.online/` ở tab sạch (chế độ Khách — không cần đăng nhập) → `0` lỗi console, `0` lỗi HTTP `>= 400`.
+2. Chọn nhóm tuổi → ngôn ngữ → bấm vào **Bài 1** (`#/duo/unit/1/1`).
+3. Bấm phát audio câu mẫu → MP3 tải `200` và phát rõ (không im lặng, không rơi lỗi).
+4. Làm hết bài → bấm **Nộp / Tiếp tục** tới màn tổng kết bài học → nhận XP, quay về Lộ trình thấy tiến độ tăng.
 
 ---
 
-## 5. Xác minh Sau Deploy, Đồng bộ Gương & Đường Lui (`YL-040`, `YL-119`, `YL-122`)
+## CHẶNG 4 — Đồng Bộ Bản Gương Cloudflare Pages & Kiểm Parity (`YL-119`)
 
-1. **Đối chiếu bản chính live:** `node scripts/verify-live-deploy.mjs --url https://yubao.online --expected-sha HEAD --retries 6 --delay-ms 10000`.
-2. **Đồng bộ & đối chiếu bản gương:**
+> **Mục tiêu:** Bản gương `https://yubao-lang-mirror.pages.dev` phải phục vụ **đúng cùng `commitSha` và `bundleDigest`** với `https://yubao.online`.
+
+1. **Tự động (khuyến nghị):** Nếu đã gắn `CLOUDFLARE_API_TOKEN` & `CLOUDFLARE_ACCOUNT_ID` trong GitHub Actions Secrets, `deploy-pages.yml` tự đồng bộ từ cùng `./dist`.
+2. **Thủ công từ máy cục bộ** *(trên đúng commit `origin/main`, KHÔNG tạo mới project — chỉ chạy `deploy`)*:
    ```powershell
+   npm.cmd run build
+   npm.cmd run ops:verify-dist
    npx.cmd --yes wrangler pages deploy dist --project-name=yubao-lang-mirror --branch=main --commit-dirty=true
+   ```
+   > **Cảnh báo trần gói Free:** Cloudflare Pages giới hạn `20.000` tệp/deploy (hiện ~`19.577`, còn dư ~`420`). Nếu `dist/` chạm ngưỡng `19.800`, chuyển `public/audio/` sang Cloudflare R2 theo `docs/ops/CDN-FAILOVER-PROPOSAL.md` trước khi thêm audio mới.
+3. **Kiểm chứng Parity tuyệt đối (`--strict-sha`):**
+   ```powershell
+   node scripts/verify-live-deploy.mjs --url https://yubao-lang-mirror.pages.dev --expected-sha $sha --retries 4 --delay-ms 3000
    npm.cmd run qa:mirror -- --mirror https://yubao-lang-mirror.pages.dev --primary https://yubao.online --strict-sha
    ```
-3. **Đường lui khi bản mới gãy:**
-   - Gãy dữ liệu/code: chạy workflow `Actions → Rollback Yubao Lang Production (YL-122)` hoặc `npm run ops:rollback`.
-   - Sập GitHub Pages/CDN: thực hiện failover DNS 1 bước theo `docs/audit/RUNBOOK-FAILOVER.md` sang `yubao-lang-mirror.pages.dev`.
+4. Ghi lại dòng nhật ký đồng bộ mới (`ngày giờ`, `shortSha`, `snapshot URL`, kết quả `verify-live-deploy` + `qa:mirror --strict-sha`) vào mục 6 của `docs/audit/RUNBOOK-FAILOVER.md`.
+
+---
+
+## CHẶNG 5 — Đường Lui Khi Bản Mới Hỏng (Rollback & Failover, `YL-122` / `YL-119`)
+
+| Tình huống sự cố | Dấu hiệu nhận biết | Đường lui ưu tiên | Lệnh / Thao tác thực hiện |
+|---|---|---|---|
+| **A. Bản mới gãy code / gãy dữ liệu / trắng trang** *(GitHub Pages vẫn sống)* | `verify-live-deploy` đỏ, E2E lỗi console, sai `.ybc`/SW kẹt | **Rollback về bản tốt gần nhất (`YL-122`)** | 1. Trên GitHub: `Actions → Rollback Yubao Lang Production (YL-122) → Run workflow` (chọn commit tốt gần nhất).<br>2. Cục bộ: `npm.cmd run ops:rollback` → xác minh `npm.cmd run ops:verify-dist` → deploy lại bản đã khôi phục.<br>3. Nếu SW cũ giữ lỗi: tăng `RELEASE_NUM` (`releaseVersion.ts`) + đẩy bản vá để client tự nhận SW mới. |
+| **B. GitHub Pages / Fastly CDN sập hoặc 429/5xx** *(bản build không lỗi)* | `yubao.online` trả `5xx`/`429` hoặc `Monitor Live Release` đỏ `≥ 2` chu kỳ | **Failover DNS 1 bước sang Cloudflare Pages (`YL-119`)** | 1. Phía client tự động rơi về cache offline + hiện banner `[data-shell-cdn-outage]`.<br>2. Thực hiện đúng Mục 3 trong `docs/audit/RUNBOOK-FAILOVER.md`: gắn Custom domain `yubao.online` trên `yubao-lang-mirror` (thay 4 bản ghi `A` bằng `CNAME @ → yubao-lang-mirror.pages.dev` Proxied).<br>3. Kiểm `Resolve-DnsName yubao.online` + `qa:live` trong ≤ 5 phút.<br>4. Khi GitHub Pages hồi phục: làm ngược lại theo Mục 4 (`Failback` về 4 bản ghi `A` DNS-only mây xám). |
+| **C. Gãy dữ liệu sau khi đã nâng `SW_AUDIO_CACHE_NAME` hoặc schema IDB** | Người học cũ mất/lệch tiến độ khi nâng bản | **Chặn rollout + khôi phục migration** | Không xóa store cũ trên client; rollback app trước, viết migration tương thích ngược + test dữ liệu thật (`securityWave3Gates` / `yl156CloudBackupAndQueue`) rồi mới phát hành lại. |
+
+---
+
+## Biên Bản Chốt Đợt Phát Hành (Điền mỗi lần release)
+
+- **Ngày/giờ phát hành:** `____-__-__ __:__ (+07:00)` · **Người chốt:** `________`
+- **Commit `origin/main`:** `________` · **`releaseId`:** `yubao-lang-v__:________` · **`bundleDigest`:** `________`
+- [ ] **Chặng 1:** 11/11 bước Pre-flight QA PASS (`tsc=0`, `qa:regression=100%`, `npm test` xanh, `ops:verify-dist` PASS)
+- [ ] **Chặng 2:** GitHub Actions `deploy-pages.yml` (`build` + `deploy`) GREEN
+- [ ] **Chặng 3:** `verify-live-deploy` trên `https://yubao.online` PASS + Smoke E2E học xong Bài 1 (`0` lỗi console)
+- [ ] **Chặng 4:** Gương `https://yubao-lang-mirror.pages.dev` đồng bộ + `qa:mirror --strict-sha` PASS (đã ghi `RUNBOOK-FAILOVER.md`)
+- [ ] **Chặng 5:** Xác nhận snapshot rollback sẵn sàng (`YL-122`) & `monitor-live.yml` xanh (`YL-120`/`YL-121`)
