@@ -347,7 +347,7 @@ describe('Block K Wave 3 — An ninh & Chịu lỗi (YL-134, YL-133, YL-136, YL-
       const sealed = sealContentJsonToBytes('content/stage-1/words.json', sampleJson);
 
       // Lượt đầu tải thành công
-      globalThis.fetch = (async () => new Response(sealed, { status: 200 })) as typeof fetch;
+      globalThis.fetch = (async () => new Response(sealed.slice().buffer, { status: 200 })) as typeof fetch;
       const first = await fetchSealedContentResult<Array<{ id: string }>>('content/stage-1/words.json');
       expect(first.status).toBe('ok');
       expect(getCdnStatus().mode).toBe('online');

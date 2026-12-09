@@ -11,12 +11,12 @@ import {
 } from './langSpeech';
 import { ENGLISH_COURSE } from '../data/lang/englishCourse';
 import { JAPANESE_COURSE } from '../data/lang/japaneseCourse';
-// @ts-expect-error ESM verification script
 import {
   buildAudioCoverageCensus,
   formatAudioCoverageTable,
   inspectAudioHeaderFiles,
   verifyAudioIntegrity,
+  // @ts-expect-error ESM verification script
 } from '../../scripts/verify-audio-integrity.mjs';
 // @ts-expect-error ESM audio generator & planner script
 import { buildFreeTierGenerationPlan, extractLangSpokenCatalog, parseCourseWordTuples } from '../../scripts/generate-lang-audio.mjs';

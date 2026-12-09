@@ -24,7 +24,6 @@ const SENSITIVE_KEY_PREFIXES = [
   'yubao-duo-',
   'yubao-parent-',
   'yubao-child-',
-  'yubao-mock-',
   'yubao-auth-',
   'yubao-profile-',
   'yubao-academy-',
@@ -317,7 +316,11 @@ export async function encryptSensitiveRecordAesGcm<T>(recordNamespace: string, p
   const iv = fillRandomBytes(new Uint8Array(12));
   const aad = new TextEncoder().encode(`${getOriginTag()}|${recordNamespace}`);
   const plainBytes = new TextEncoder().encode(json);
-  const cipherBuf = await subtle.encrypt({ name: 'AES-GCM', iv, additionalData: aad }, cryptoKey, plainBytes);
+  const cipherBuf = await subtle.encrypt(
+    { name: 'AES-GCM', iv: iv as BufferSource, additionalData: aad as BufferSource },
+    cryptoKey,
+    plainBytes as BufferSource,
+  );
   const cipherBytes = new Uint8Array(cipherBuf);
   const packed = new Uint8Array(12 + cipherBytes.length);
   packed.set(iv, 0);
@@ -350,7 +353,11 @@ export async function decryptSensitiveRecordAesGcm<T>(
     const cipherBytes = packed.subarray(12);
     const aad = new TextEncoder().encode(`${getOriginTag()}|${recordNamespace}`);
     try {
-      const plainBuf = await subtle.decrypt({ name: 'AES-GCM', iv, additionalData: aad }, cryptoKey, cipherBytes);
+      const plainBuf = await subtle.decrypt(
+        { name: 'AES-GCM', iv: iv as BufferSource, additionalData: aad as BufferSource },
+        cryptoKey,
+        cipherBytes as BufferSource,
+      );
       const parsed = JSON.parse(new TextDecoder().decode(plainBuf)) as T;
       return { ok: true, data: parsed, migratedFromLegacy: false, tampered: false };
     } catch {
