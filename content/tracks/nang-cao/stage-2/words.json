@@ -194,7 +194,7 @@
       },
       {
         "hanzi": "这个屏幕很大。",
-        "pinyin": "zhè gè píng mù hěn dà.",
+        "pinyin": "zhè ge píng mù hěn dà.",
         "vi": "Màn hình này rất to.",
         "audio": "audio/teacher-e339ed86673f.mp3"
       }
@@ -254,7 +254,7 @@
       },
       {
         "hanzi": "这个配件多少钱？",
-        "pinyin": "zhè gè pèi jiàn duō shao qián?",
+        "pinyin": "zhè ge pèi jiàn duō shao qián?",
         "vi": "Linh kiện này bao nhiêu tiền?",
         "audio": "audio/teacher-72e00c8ddb9d.mp3"
       }
@@ -342,7 +342,7 @@
       },
       {
         "hanzi": "他是一个很好的队员。",
-        "pinyin": "tā shì yī gè hěn hǎo de duì yuán.",
+        "pinyin": "tā shì yī ge hěn hǎo de duì yuán.",
         "vi": "Anh ấy là một đội viên rất tốt.",
         "audio": "audio/teacher-348565e326e6.mp3"
       }
@@ -394,7 +394,7 @@
     "examples": [
       {
         "hanzi": "一个队员受伤了。",
-        "pinyin": "yī gè duì yuán shòu shāng le.",
+        "pinyin": "yī ge duì yuán shòu shāng le.",
         "vi": "Một đội viên bị thương rồi.",
         "audio": "audio/teacher-74d00441b0b7.mp3",
         "audioSlow": "audio/slow-3654155efb49.mp3"
@@ -573,13 +573,13 @@
     "examples": [
       {
         "hanzi": "我买了一个纪念品。",
-        "pinyin": "wǒ mǎi le yī gè jì niàn pǐn.",
+        "pinyin": "wǒ mǎi le yī ge jì niàn pǐn.",
         "vi": "Mình đã mua một món quà lưu niệm.",
         "audio": "audio/teacher-5d0f465c9760.mp3"
       },
       {
         "hanzi": "这个纪念品送给妈妈。",
-        "pinyin": "zhè gè jì niàn pǐn sòng gěi mā ma.",
+        "pinyin": "zhè ge jì niàn pǐn sòng gěi mā ma.",
         "vi": "Món quà lưu niệm này tặng mẹ.",
         "audio": "audio/teacher-f756e397d67b.mp3"
       }
@@ -1077,7 +1077,7 @@
       },
       {
         "hanzi": "这个纸箱太小了。",
-        "pinyin": "zhè gè zhǐ xiāng tài xiǎo le",
+        "pinyin": "zhè ge zhǐ xiāng tài xiǎo le",
         "vi": "Thùng giấy này nhỏ quá.",
         "audio": "audio/teacher-3659344c4132.mp3"
       }

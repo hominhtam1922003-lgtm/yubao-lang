@@ -78,7 +78,7 @@
       {
         "id": "p-bc-t25-2",
         "frame": "___不能太高，太高了利润太少。",
-        "pinyin": "___ bú néng tài gāo, tài gāo le lì rùn tài shǎo.",
+        "pinyin": "___ bù néng tài gāo, tài gāo le lì rùn tài shǎo.",
         "meaningVi": "___ không được quá cao, quá cao thì lợi nhuận sẽ quá ít.",
         "exampleHanzi": "成本不能太高，太高了利润太少。",
         "examplePinyin": "chéng běn bù néng tài gāo, tài gāo le lì rùn tài shǎo.",
@@ -184,7 +184,7 @@
         "speaker": "经理",
         "voiceRole": "formal",
         "hanzi": "指标呢？每个月要完成多少订单？",
-        "pinyin": "zhǐ biāo ne? měi gè yuè yào wán chéng duō shao dìng dān?",
+        "pinyin": "zhǐ biāo ne? měi ge yuè yào wán chéng duō shao dìng dān?",
         "vi": "Chỉ tiêu thì sao? Mỗi tháng phải hoàn thành bao nhiêu đơn hàng?",
         "mode": "npc",
         "audio": "audio/formal-499e928173bf.mp3",
@@ -194,7 +194,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "每个月完成订单指标",
-        "pinyin": "měi gè yuè wán chéng dìng dān zhǐ biāo",
+        "pinyin": "měi ge yuè wán chéng dìng dān zhǐ biāo",
         "vi": "Mỗi tháng hoàn thành chỉ tiêu đơn hàng",
         "mode": "tiles",
         "goalLabel": "Nêu chỉ tiêu tháng",
@@ -252,7 +252,7 @@
           },
           {
             "hanzi": "我不知道。",
-            "pinyin": "wǒ bù zhī dào.",
+            "pinyin": "wǒ bù zhī dao.",
             "vi": "Mình không biết.",
             "correct": false
           },
@@ -435,7 +435,7 @@
           },
           {
             "hanzi": "这个产品很好看。",
-            "pinyin": "zhè gè chǎn pǐn hěn hǎo kàn.",
+            "pinyin": "zhè ge chǎn pǐn hěn hǎo kàn.",
             "vi": "Sản phẩm này rất đẹp.",
             "correct": false
           }
@@ -548,7 +548,7 @@
         "id": "lt-bc-t25-2",
         "speaker": "经理",
         "hanzi": "每个月要完成订单指标。",
-        "pinyin": "měi gè yuè yào wán chéng dìng dān zhǐ biāo.",
+        "pinyin": "měi ge yuè yào wán chéng dìng dān zhǐ biāo.",
         "vi": "Mỗi tháng phải hoàn thành chỉ tiêu đơn hàng.",
         "voiceRole": "formal",
         "audio": "audio/formal-cfd6acfce18a.mp3",
@@ -1053,7 +1053,7 @@
           },
           {
             "hanzi": "我不知道商机。",
-            "pinyin": "wǒ bù zhī dào shāng jī.",
+            "pinyin": "wǒ bù zhī dao shāng jī.",
             "vi": "Mình không biết cơ hội kinh doanh.",
             "correct": false
           }
@@ -1756,7 +1756,7 @@
           },
           {
             "hanzi": "我们只想买一个样品。",
-            "pinyin": "wǒ men zhǐ xiǎng mǎi yī gè yàng pǐn.",
+            "pinyin": "wǒ men zhǐ xiǎng mǎi yī ge yàng pǐn.",
             "vi": "Chúng tôi chỉ muốn mua một mẫu hàng.",
             "correct": false
           },
@@ -2494,7 +2494,7 @@
       {
         "id": "p-bc-t28-3",
         "frame": "我们一起干杯，___明年！",
-        "pinyin": "wǒ men yì qǐ gān bēi, ___ míng nián!",
+        "pinyin": "wǒ men yī qǐ gān bēi, ___ míng nián!",
         "meaningVi": "Chúng ta cùng nâng ly, ___ năm sau!",
         "exampleHanzi": "我们一起干杯，展望明年！",
         "examplePinyin": "wǒ men yī qǐ gān bēi, zhǎn wàng míng nián!",
@@ -2644,7 +2644,7 @@
           },
           {
             "hanzi": "我不知道明年。",
-            "pinyin": "wǒ bù zhī dào míng nián.",
+            "pinyin": "wǒ bù zhī dao míng nián.",
             "vi": "Mình không biết năm sau.",
             "correct": false
           }

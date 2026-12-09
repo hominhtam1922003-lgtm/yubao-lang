@@ -24,7 +24,7 @@
       "examples": [
         {
           "hanzi": "我认为这个计划很有道理。",
-          "pinyin": "wǒ rèn wéi zhè gè jì huà hěn yǒu dào lǐ.",
+          "pinyin": "wǒ rèn wéi zhè ge jì huà hěn yǒu dào lǐ.",
           "vi": "Mình cho rằng kế hoạch này rất có lý.",
           "audio": "audio/teacher-ef6b288a9061.mp3",
           "audioSlow": "audio/slow-f0736354b9c1.mp3"
@@ -53,10 +53,10 @@
       {
         "id": "p-t25-1",
         "frame": "我___这个计划很好。",
-        "pinyin": "wǒ ___ zhè gè jì huà hěn hǎo.",
+        "pinyin": "wǒ ___ zhè ge jì huà hěn hǎo.",
         "meaningVi": "Mình ___ kế hoạch này rất tốt.",
         "exampleHanzi": "我认为这个计划很好。",
-        "examplePinyin": "wǒ rèn wéi zhè gè jì huà hěn hǎo.",
+        "examplePinyin": "wǒ rèn wéi zhè ge jì huà hěn hǎo.",
         "exampleVi": "Mình cho rằng kế hoạch này rất tốt.",
         "slots": {
           "promptVi": "Điền động từ bày tỏ quan điểm 'cho rằng':",
@@ -117,10 +117,10 @@
       {
         "id": "p-t25-3",
         "frame": "我们___这个计划，好吗？",
-        "pinyin": "wǒ men ___ zhè gè jì huà, hǎo ma?",
+        "pinyin": "wǒ men ___ zhè ge jì huà, hǎo ma?",
         "meaningVi": "Chúng mình ___ kế hoạch này, được không?",
         "exampleHanzi": "我们讨论这个计划，好吗？",
-        "examplePinyin": "wǒ men tǎo lùn zhè gè jì huà, hǎo ma?",
+        "examplePinyin": "wǒ men tǎo lùn zhè ge jì huà, hǎo ma?",
         "exampleVi": "Chúng mình thảo luận kế hoạch này, được không?",
         "slots": {
           "promptVi": "Điền động từ 'thảo luận':",
@@ -218,7 +218,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "没有人反对，大家同意这个计划！",
-        "pinyin": "méi yǒu rén fǎn duì, dà jiā tóng yì zhè gè jì huà!",
+        "pinyin": "méi yǒu rén fǎn duì, dà jiā tóng yì zhè ge jì huà!",
         "vi": "Không ai phản đối, mọi người đồng ý kế hoạch này!",
         "mode": "npc",
         "audio": "audio/female-34093746b5c2.mp3",
@@ -242,7 +242,7 @@
           },
           {
             "hanzi": "我反对这个计划。",
-            "pinyin": "wǒ fǎn duì zhè gè jì huà.",
+            "pinyin": "wǒ fǎn duì zhè ge jì huà.",
             "vi": "Mình phản đối kế hoạch này.",
             "correct": false
           },
@@ -341,7 +341,7 @@
         "kind": "fill-blank",
         "promptVi": "Nêu quan điểm lịch sự: 「我___这个计划很好。」",
         "hanziPrompt": "我___这个计划很好。",
-        "pinyinPrompt": "wǒ ___ zhè gè jì huà hěn hǎo.",
+        "pinyinPrompt": "wǒ ___ zhè ge jì huà hěn hǎo.",
         "options": [
           {
             "label": "认为",
@@ -410,7 +410,7 @@
         "options": [
           {
             "hanzi": "我认为这个计划很有道理，我同意！",
-            "pinyin": "wǒ rèn wéi zhè gè jì huà hěn yǒu dào lǐ, wǒ tóng yì!",
+            "pinyin": "wǒ rèn wéi zhè ge jì huà hěn yǒu dào lǐ, wǒ tóng yì!",
             "vi": "Mình cho rằng kế hoạch này rất có lý, mình đồng ý!",
             "correct": true
           },
@@ -422,7 +422,7 @@
           },
           {
             "hanzi": "这个三十块钱。",
-            "pinyin": "zhè gè sān shí kuài qián.",
+            "pinyin": "zhè ge sān shí kuài qián.",
             "vi": "Cái này 30 tệ.",
             "correct": false
           }
@@ -992,7 +992,7 @@
           },
           {
             "hanzi": "这个礼物二十块。",
-            "pinyin": "zhè gè lǐ wù èr shí kuài.",
+            "pinyin": "zhè ge lǐ wù èr shí kuài.",
             "vi": "Món quà này 20 tệ.",
             "correct": false
           }
@@ -1004,7 +1004,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "我的理想是老师！我很喜欢这个职业！",
-        "pinyin": "wǒ de lǐ xiǎng shì lǎo shī! wǒ hěn xǐ huan zhè gè zhí yè!",
+        "pinyin": "wǒ de lǐ xiǎng shì lǎo shī! wǒ hěn xǐ huan zhè ge zhí yè!",
         "vi": "Lý tưởng của mình là làm giáo viên! Mình rất thích nghề này!",
         "mode": "npc",
         "audio": "audio/female-821b1eb7c671.mp3",
@@ -1257,7 +1257,7 @@
           },
           {
             "hanzi": "这个太贵了。",
-            "pinyin": "zhè gè tài guì le.",
+            "pinyin": "zhè ge tài guì le.",
             "vi": "Cái này đắt quá.",
             "correct": false
           },
@@ -1708,10 +1708,10 @@
       {
         "id": "p-t27-2",
         "frame": "这个___很方便。",
-        "pinyin": "zhè gè ___ hěn fāng biàn.",
+        "pinyin": "zhè ge ___ hěn fāng biàn.",
         "meaningVi": "___ này rất tiện lợi.",
         "exampleHanzi": "这个软件很方便。",
-        "examplePinyin": "zhè gè ruǎn jiàn hěn fāng biàn.",
+        "examplePinyin": "zhè ge ruǎn jiàn hěn fāng biàn.",
         "exampleVi": "Phần mềm này rất tiện lợi.",
         "slots": {
           "promptVi": "Điền từ 'phần mềm':",
@@ -1739,10 +1739,10 @@
       {
         "id": "p-t27-3",
         "frame": "这个___很重要。",
-        "pinyin": "zhè gè ___ hěn zhòng yào.",
+        "pinyin": "zhè ge ___ hěn zhòng yào.",
         "meaningVi": "___ này rất quan trọng.",
         "exampleHanzi": "这个数据很重要。",
-        "examplePinyin": "zhè gè shù jù hěn zhòng yào.",
+        "examplePinyin": "zhè ge shù jù hěn zhòng yào.",
         "exampleVi": "Dữ liệu này rất quan trọng.",
         "slots": {
           "promptVi": "Điền từ 'dữ liệu':",
@@ -1839,7 +1839,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "我们一起介绍这个智能软件，好吗？",
-        "pinyin": "wǒ men yī qǐ jiè shào zhè gè zhì néng ruǎn jiàn, hǎo ma?",
+        "pinyin": "wǒ men yī qǐ jiè shào zhè ge zhì néng ruǎn jiàn, hǎo ma?",
         "vi": "Chúng mình cùng giới thiệu phần mềm thông minh này nhé?",
         "mode": "npc",
         "audio": "audio/female-f3fc3b02464f.mp3",
@@ -1963,7 +1963,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ thích hợp: 「这个软件很有___。」",
         "hanziPrompt": "这个软件很有___。",
-        "pinyinPrompt": "zhè gè ruǎn jiàn hěn yǒu ___.",
+        "pinyinPrompt": "zhè ge ruǎn jiàn hěn yǒu ___.",
         "options": [
           {
             "label": "影响",
@@ -2605,7 +2605,7 @@
           },
           {
             "hanzi": "这个礼物很便宜。",
-            "pinyin": "zhè gè lǐ wù hěn pián yi.",
+            "pinyin": "zhè ge lǐ wù hěn pián yi.",
             "vi": "Món quà này rất rẻ.",
             "correct": false
           },
@@ -2875,7 +2875,7 @@
           },
           {
             "hanzi": "我买了一个包裹。",
-            "pinyin": "wǒ mǎi le yī gè bāo guǒ.",
+            "pinyin": "wǒ mǎi le yī ge bāo guǒ.",
             "vi": "Mình mua một gói hàng.",
             "correct": false
           },
@@ -2958,7 +2958,7 @@
         "id": "tr-28-1",
         "speaker": "Khách tham quan",
         "hanzi": "不好意思，麻烦你帮我一个忙！我的钱包不见了！",
-        "pinyin": "bù hǎo yì si, má fan nǐ bāng wǒ yī gè máng! wǒ de qián bāo bù jiàn le!",
+        "pinyin": "bù hǎo yì si, má fan nǐ bāng wǒ yī ge máng! wǒ de qián bāo bù jiàn le!",
         "vi": "Ngại quá, phiền bạn giúp tôi một việc! Ví tiền của tôi không thấy đâu rồi!",
         "voiceRole": "female",
         "audio": "audio/female-23b884024dc6.mp3",

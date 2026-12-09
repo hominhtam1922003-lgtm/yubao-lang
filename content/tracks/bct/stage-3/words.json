@@ -17,7 +17,7 @@
       },
       {
         "hanzi": "分工以后，大家都知道自己的任务。",
-        "pinyin": "fēn gōng yǐ hòu, dà jiā dōu zhī dào zì jǐ de rèn wu.",
+        "pinyin": "fēn gōng yǐ hòu, dà jiā dōu zhī dao zì jǐ de rèn wu.",
         "vi": "Sau khi phân công, mọi người đều biết nhiệm vụ của mình.",
         "audio": "audio/teacher-52c1bdd16ffd.mp3",
         "audioSlow": "audio/slow-bcd72fe45daf.mp3"
@@ -47,7 +47,7 @@
       },
       {
         "hanzi": "玉宝负责这个任务。",
-        "pinyin": "Yù bǎo fù zé zhè gè rèn wu.",
+        "pinyin": "Yù bǎo fù zé zhè ge rèn wu.",
         "vi": "Yubao phụ trách nhiệm vụ này.",
         "audio": "audio/teacher-db99acfe1982.mp3"
       }
@@ -158,7 +158,7 @@
     "examples": [
       {
         "hanzi": "我们统计这个月的订单。",
-        "pinyin": "wǒ men tǒng jì zhè gè yuè de dìng dān.",
+        "pinyin": "wǒ men tǒng jì zhè ge yuè de dìng dān.",
         "vi": "Chúng mình thống kê đơn hàng tháng này.",
         "audio": "audio/teacher-379118d26d71.mp3",
         "audioSlow": "audio/slow-72d753cadcc3.mp3"
@@ -218,7 +218,7 @@
     "examples": [
       {
         "hanzi": "这个月下降了一点儿。",
-        "pinyin": "zhè gè yuè xià jiàng le yī diǎnr.",
+        "pinyin": "zhè ge yuè xià jiàng le yī diǎnr.",
         "vi": "Tháng này giảm một chút.",
         "audio": "audio/teacher-56dda8d317df.mp3",
         "audioSlow": "audio/slow-e65a38f4b77c.mp3"
@@ -313,7 +313,7 @@
       },
       {
         "hanzi": "我想应聘这个岗位。",
-        "pinyin": "wǒ xiǎng yìng pìn zhè gè gǎng wèi.",
+        "pinyin": "wǒ xiǎng yìng pìn zhè ge gǎng wèi.",
         "vi": "Mình muốn ứng tuyển vị trí này.",
         "audio": "audio/teacher-7defb3dace63.mp3"
       }
@@ -336,7 +336,7 @@
     "examples": [
       {
         "hanzi": "这个岗位负责客户。",
-        "pinyin": "zhè gè gǎng wèi fù zé kè hù.",
+        "pinyin": "zhè ge gǎng wèi fù zé kè hù.",
         "vi": "Vị trí này phụ trách khách hàng.",
         "audio": "audio/teacher-83ed99feb13c.mp3"
       },
@@ -371,7 +371,7 @@
       },
       {
         "hanzi": "这个岗位的待遇很好。",
-        "pinyin": "zhè gè gǎng wèi de dài yù hěn hǎo.",
+        "pinyin": "zhè ge gǎng wèi de dài yù hěn hǎo.",
         "vi": "Đãi ngộ của vị trí này rất tốt.",
         "audio": "audio/teacher-2ab5ed2dadb1.mp3"
       }
@@ -1006,7 +1006,7 @@
     "examples": [
       {
         "hanzi": "这个方案很好。",
-        "pinyin": "zhè gè fāng àn hěn hǎo.",
+        "pinyin": "zhè ge fāng àn hěn hǎo.",
         "vi": "Phương án này rất tốt.",
         "audio": "audio/teacher-6c6a14c86ac9.mp3"
       },

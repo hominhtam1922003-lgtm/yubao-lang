@@ -673,7 +673,7 @@
           },
           {
             "hanzi": "我不知道家乡。",
-            "pinyin": "wǒ bù zhī dào jiā xiāng.",
+            "pinyin": "wǒ bù zhī dao jiā xiāng.",
             "vi": "Mình không biết quê hương.",
             "correct": false
           }
@@ -921,7 +921,7 @@
           },
           {
             "hanzi": "我不知道。",
-            "pinyin": "wǒ bù zhī dào.",
+            "pinyin": "wǒ bù zhī dao.",
             "vi": "Mình không biết.",
             "correct": false
           }
@@ -2097,10 +2097,10 @@
       {
         "id": "p-nc-t3-1",
         "frame": "我想___一个包间。",
-        "pinyin": "wǒ xiǎng ___ yí gè bāo jiān.",
+        "pinyin": "wǒ xiǎng ___ yī ge bāo jiān.",
         "meaningVi": "Mình muốn … một phòng riêng",
         "exampleHanzi": "我想预订一个包间。",
-        "examplePinyin": "wǒ xiǎng yù dìng yī gè bāo jiān.",
+        "examplePinyin": "wǒ xiǎng yù dìng yī ge bāo jiān.",
         "exampleVi": "Mình muốn đặt trước một phòng riêng.",
         "slots": {
           "promptVi": "Điền việc cần làm trước khi tới nhà hàng:",
@@ -2195,7 +2195,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我想预订一个包间。",
-        "pinyin": "wǒ xiǎng yù dìng yī gè bāo jiān.",
+        "pinyin": "wǒ xiǎng yù dìng yī ge bāo jiān.",
         "vi": "Mình muốn đặt trước một phòng riêng.",
         "mode": "npc",
         "audio": "audio/male-aa603dde94e7.mp3",
@@ -2447,7 +2447,7 @@
           "包间"
         ],
         "answer": "我想预订一个包间",
-        "pinyinPrompt": "wǒ xiǎng yù dìng yī gè bāo jiān.",
+        "pinyinPrompt": "wǒ xiǎng yù dìng yī ge bāo jiān.",
         "explainVi": "Bắt đầu bằng chủ ngữ và muốn."
       }
     ],
@@ -2460,7 +2460,7 @@
         "options": [
           {
             "hanzi": "我想预订一个包间。",
-            "pinyin": "wǒ xiǎng yù dìng yī gè bāo jiān.",
+            "pinyin": "wǒ xiǎng yù dìng yī ge bāo jiān.",
             "vi": "Mình muốn đặt trước một phòng riêng.",
             "correct": true
           },
@@ -2575,7 +2575,7 @@
         "id": "lt-nc-t3-1",
         "speaker": "Yubao",
         "hanzi": "我想预订一个包间。",
-        "pinyin": "wǒ xiǎng yù dìng yī gè bāo jiān.",
+        "pinyin": "wǒ xiǎng yù dìng yī ge bāo jiān.",
         "vi": "Mình muốn đặt trước một phòng riêng.",
         "voiceRole": "male",
         "audio": "audio/male-aa603dde94e7.mp3",
@@ -2850,7 +2850,7 @@
       "examples": [
         {
           "hanzi": "这个手机有点儿问题，我想换一个。",
-          "pinyin": "zhè ge shǒu jī yǒu diǎnr wèn tí, wǒ xiǎng huàn yī gè.",
+          "pinyin": "zhè ge shǒu jī yǒu diǎnr wèn tí, wǒ xiǎng huàn yī ge.",
           "vi": "Chiếc điện thoại này có chút vấn đề, mình muốn đổi một cái khác.",
           "audio": "audio/teacher-98d8743163bf.mp3",
           "audioSlow": "audio/slow-e3a4895df349.mp3"
@@ -3702,10 +3702,10 @@
       {
         "id": "p-nc-t5-3",
         "frame": "这个航班___，不用换飞机。",
-        "pinyin": "zhè gè háng bān ___, bù yòng huàn fēi jī.",
+        "pinyin": "zhè ge háng bān ___, bù yòng huàn fēi jī.",
         "meaningVi": "Chuyến bay này ___ , không cần đổi máy bay.",
         "exampleHanzi": "这个航班直达，不用换飞机。",
-        "examplePinyin": "zhè gè háng bān zhí dá, bù yòng huàn fēi jī.",
+        "examplePinyin": "zhè ge háng bān zhí dá, bù yòng huàn fēi jī.",
         "exampleVi": "Chuyến bay này đi thẳng, không cần đổi máy bay.",
         "slots": {
           "promptVi": "Điền từ chỉ chuyến bay đi thẳng tới nơi:",
@@ -4122,7 +4122,7 @@
         "id": "lt-nc-t5-2",
         "speaker": "Linh",
         "hanzi": "延误了几个小时？",
-        "pinyin": "yán wù le jǐ gè xiǎo shí?",
+        "pinyin": "yán wù le jǐ ge xiǎo shí?",
         "vi": "Bị chậm mấy tiếng?",
         "voiceRole": "female",
         "audio": "audio/female-0758a7a28c74.mp3",
@@ -5162,7 +5162,7 @@
         },
         {
           "hanzi": "租期是一年，这个房子很安静。",
-          "pinyin": "zū qī shì yī nián, zhè gè fáng zi hěn ān jìng.",
+          "pinyin": "zū qī shì yī nián, zhè ge fáng zi hěn ān jìng.",
           "vi": "Thời hạn thuê là một năm, căn nhà này rất yên tĩnh.",
           "audio": "audio/teacher-01a26f86411d.mp3",
           "audioSlow": "audio/slow-7c88b9d2074d.mp3"
@@ -5243,10 +5243,10 @@
       {
         "id": "p-nc-t7-3",
         "frame": "这个房子很___，我很喜欢。",
-        "pinyin": "zhè gè fáng zi hěn ___, wǒ hěn xǐ huan.",
+        "pinyin": "zhè ge fáng zi hěn ___, wǒ hěn xǐ huan.",
         "meaningVi": "Căn nhà này rất ___ , mình rất thích.",
         "exampleHanzi": "这个房子很安静，我很喜欢。",
-        "examplePinyin": "zhè gè fáng zi hěn ān jìng, wǒ hěn xǐ huan.",
+        "examplePinyin": "zhè ge fáng zi hěn ān jìng, wǒ hěn xǐ huan.",
         "exampleVi": "Căn nhà này rất yên tĩnh, mình rất thích.",
         "slots": {
           "promptVi": "Điền tính từ chỉ không gian không ồn ào:",
@@ -5278,7 +5278,7 @@
         "speaker": "Chủ nhà",
         "voiceRole": "formal",
         "hanzi": "你好，这个房子很大，也很安静。",
-        "pinyin": "nǐ hǎo, zhè gè fáng zi hěn dà, yě hěn ān jìng.",
+        "pinyin": "nǐ hǎo, zhè ge fáng zi hěn dà, yě hěn ān jìng.",
         "vi": "Xin chào, căn nhà này rộng, lại rất yên tĩnh.",
         "mode": "npc",
         "audio": "audio/formal-36d34efd27c1.mp3",
@@ -5370,7 +5370,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "太好了！这个房子很安静。",
-        "pinyin": "tài hǎo le! zhè gè fáng zi hěn ān jìng.",
+        "pinyin": "tài hǎo le! zhè ge fáng zi hěn ān jìng.",
         "vi": "Tốt quá! Căn nhà này rất yên tĩnh.",
         "mode": "shadow",
         "goalLabel": "Bày tỏ hài lòng về căn nhà",
@@ -5519,14 +5519,14 @@
           "这个"
         ],
         "answer": "这个房子很安静",
-        "pinyinPrompt": "zhè gè fáng zi hěn ān jìng",
+        "pinyinPrompt": "zhè ge fáng zi hěn ān jìng",
         "explainVi": "Tính từ yên tĩnh đứng sau chủ ngữ để miêu tả căn nhà."
       }
     ],
     "roleplay": [
       {
         "npcHanzi": "你喜欢这个房子吗？",
-        "npcPinyin": "nǐ xǐ huan zhè gè fáng zi ma?",
+        "npcPinyin": "nǐ xǐ huan zhè ge fáng zi ma?",
         "npcVi": "Bạn có thích căn nhà này không?",
         "promptVi": "Trả lời rất thích vì nhà yên tĩnh:",
         "options": [
@@ -5644,7 +5644,7 @@
         "id": "lt-nc-t7-1",
         "speaker": "Yubao",
         "hanzi": "这个房子安静吗？",
-        "pinyin": "zhè gè fáng zi ān jìng ma?",
+        "pinyin": "zhè ge fáng zi ān jìng ma?",
         "vi": "Căn nhà này có yên tĩnh không?",
         "voiceRole": "male",
         "audio": "audio/male-8fdaceb9ab0c.mp3",
@@ -5947,10 +5947,10 @@
       {
         "id": "p-nc-t8-1",
         "frame": "我想找一个___。",
-        "pinyin": "wǒ xiǎng zhǎo yí gè ___.",
+        "pinyin": "wǒ xiǎng zhǎo yī ge ___.",
         "meaningVi": "Mình muốn tìm một ___ .",
         "exampleHanzi": "我想找一个兼职。",
-        "examplePinyin": "wǒ xiǎng zhǎo yī gè jiān zhí.",
+        "examplePinyin": "wǒ xiǎng zhǎo yī ge jiān zhí.",
         "exampleVi": "Mình muốn tìm một việc làm thêm.",
         "slots": {
           "promptVi": "Điền loại việc làm bán thời gian:",
@@ -6054,7 +6054,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我想找一个兼职。",
-        "pinyin": "wǒ xiǎng zhǎo yī gè jiān zhí.",
+        "pinyin": "wǒ xiǎng zhǎo yī ge jiān zhí.",
         "vi": "Mình muốn tìm một việc làm thêm.",
         "mode": "npc",
         "audio": "audio/male-4a7912f9c8c2.mp3"
@@ -6131,7 +6131,7 @@
         "speaker": "Quản lý",
         "voiceRole": "formal",
         "hanzi": "好的。薪水每个月两千元。",
-        "pinyin": "hǎo de. xīn shuǐ měi gè yuè liǎng qiān yuán.",
+        "pinyin": "hǎo de. xīn shuǐ měi ge yuè liǎng qiān yuán.",
         "vi": "Được. Lương mỗi tháng hai nghìn tệ.",
         "mode": "npc",
         "audio": "audio/formal-4afad0dbd5a4.mp3"
@@ -6153,7 +6153,7 @@
         "kind": "meaning-choice",
         "promptVi": "Câu sau nghĩa là gì?",
         "hanziPrompt": "我想找一个兼职，明天去面试。",
-        "pinyinPrompt": "wǒ xiǎng zhǎo yī gè jiān zhí, míng tiān qù miàn shì.",
+        "pinyinPrompt": "wǒ xiǎng zhǎo yī ge jiān zhí, míng tiān qù miàn shì.",
         "options": [
           {
             "label": "Mình muốn tìm một việc làm thêm, ngày mai đi phỏng vấn.",
@@ -6179,7 +6179,7 @@
         "kind": "meaning-choice",
         "promptVi": "Câu sau nghĩa là gì?",
         "hanziPrompt": "这个工作的薪水每个月两千元。",
-        "pinyinPrompt": "zhè gè gōng zuò de xīn shuǐ měi gè yuè liǎng qiān yuán.",
+        "pinyinPrompt": "zhè ge gōng zuò de xīn shuǐ měi ge yuè liǎng qiān yuán.",
         "options": [
           {
             "label": "Lương của công việc này mỗi tháng hai nghìn tệ.",
@@ -6296,7 +6296,7 @@
     "roleplay": [
       {
         "npcHanzi": "你为什么想做这个兼职？",
-        "npcPinyin": "nǐ wèi shén me xiǎng zuò zhè gè jiān zhí?",
+        "npcPinyin": "nǐ wèi shén me xiǎng zuò zhè ge jiān zhí?",
         "npcVi": "Vì sao bạn muốn làm việc làm thêm này?",
         "promptVi": "Trả lời bằng năng lực và kinh nghiệm của mình:",
         "options": [

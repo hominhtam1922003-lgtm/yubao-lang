@@ -360,7 +360,7 @@
       },
       {
         "hanzi": "我知道原因了。",
-        "pinyin": "wǒ zhī dào yuán yīn le.",
+        "pinyin": "wǒ zhī dao yuán yīn le.",
         "vi": "Mình biết nguyên nhân rồi.",
         "audio": "audio/teacher-2bb669146690.mp3"
       }
@@ -466,7 +466,7 @@
     "examples": [
       {
         "hanzi": "另外，我还有一个问题。",
-        "pinyin": "lìng wài, wǒ hái yǒu yī gè wèn tí.",
+        "pinyin": "lìng wài, wǒ hái yǒu yī ge wèn tí.",
         "vi": "Ngoài ra, mình còn một câu hỏi nữa.",
         "audio": "audio/teacher-ac4542716c34.mp3"
       },
@@ -550,7 +550,7 @@
     "examples": [
       {
         "hanzi": "关于考试，我有一个问题。",
-        "pinyin": "guān yú kǎo shì, wǒ yǒu yī gè wèn tí.",
+        "pinyin": "guān yú kǎo shì, wǒ yǒu yī ge wèn tí.",
         "vi": "Về kỳ thi, mình có một câu hỏi.",
         "audio": "audio/teacher-d9ef11c1c206.mp3"
       },
@@ -1001,7 +1001,7 @@
     "examples": [
       {
         "hanzi": "我想预订一个包间。",
-        "pinyin": "wǒ xiǎng yù dìng yī gè bāo jiān.",
+        "pinyin": "wǒ xiǎng yù dìng yī ge bāo jiān.",
         "vi": "Mình muốn đặt trước một phòng riêng.",
         "audio": "audio/teacher-fe38317eb158.mp3",
         "audioSlow": "audio/slow-6a803883de09.mp3"
@@ -1352,7 +1352,7 @@
       },
       {
         "hanzi": "这个航班直达，不用换飞机。",
-        "pinyin": "zhè gè háng bān zhí dá, bù yòng huàn fēi jī.",
+        "pinyin": "zhè ge háng bān zhí dá, bù yòng huàn fēi jī.",
         "vi": "Chuyến bay này đi thẳng, không cần đổi máy bay.",
         "audio": "audio/teacher-3c931c683c4c.mp3",
         "audioSlow": "audio/slow-92f9e42b84e6.mp3"
@@ -1589,7 +1589,7 @@
       },
       {
         "hanzi": "押金是一个月的钱。",
-        "pinyin": "yā jīn shì yī gè yuè de qián.",
+        "pinyin": "yā jīn shì yī ge yuè de qián.",
         "vi": "Tiền cọc bằng một tháng tiền nhà.",
         "audio": "audio/teacher-2eff05efe694.mp3"
       }
@@ -1699,7 +1699,7 @@
     "examples": [
       {
         "hanzi": "这个房间很安静。",
-        "pinyin": "zhè gè fáng jiān hěn ān jìng.",
+        "pinyin": "zhè ge fáng jiān hěn ān jìng.",
         "vi": "Căn phòng này rất yên tĩnh.",
         "audio": "audio/teacher-c05aacfb6412.mp3"
       },
@@ -1728,7 +1728,7 @@
     "examples": [
       {
         "hanzi": "我想找一个兼职。",
-        "pinyin": "wǒ xiǎng zhǎo yī gè jiān zhí.",
+        "pinyin": "wǒ xiǎng zhǎo yī ge jiān zhí.",
         "vi": "Mình muốn tìm một việc làm thêm.",
         "audio": "audio/teacher-a116bfd4a05d.mp3"
       },
@@ -1816,14 +1816,14 @@
     "examples": [
       {
         "hanzi": "这个兼职的薪水怎么样？",
-        "pinyin": "zhè gè jiān zhí de xīn shuǐ zěn me yàng?",
+        "pinyin": "zhè ge jiān zhí de xīn shuǐ zěn me yàng?",
         "vi": "Lương của việc làm thêm này thế nào?",
         "audio": "audio/teacher-3aa98d492608.mp3",
         "audioSlow": "audio/slow-e2356eb6f960.mp3"
       },
       {
         "hanzi": "薪水每个月十五号给。",
-        "pinyin": "xīn shuǐ měi gè yuè shí wǔ hào gěi.",
+        "pinyin": "xīn shuǐ měi ge yuè shí wǔ hào gěi.",
         "vi": "Lương phát vào ngày 15 mỗi tháng.",
         "audio": "audio/teacher-904ac45c6923.mp3"
       }

@@ -176,7 +176,7 @@
           },
           {
             "hanzi": "这个二十块。",
-            "pinyin": "zhè gè èr shí kuài.",
+            "pinyin": "zhè ge èr shí kuài.",
             "vi": "Cái này 20 tệ.",
             "correct": false
           }
@@ -1224,7 +1224,7 @@
           },
           {
             "hanzi": "这个三十块。",
-            "pinyin": "zhè gè sān shí kuài.",
+            "pinyin": "zhè ge sān shí kuài.",
             "vi": "Cái này 30 tệ.",
             "correct": false
           }
@@ -1347,7 +1347,7 @@
         "id": "tr-10-3",
         "speaker": "Linh",
         "hanzi": "太好了！你最喜欢哪个季节？",
-        "pinyin": "tài hǎo le! nǐ zuì xǐ huan nǎ gè jì jié?",
+        "pinyin": "tài hǎo le! nǐ zuì xǐ huan nǎ ge jì jié?",
         "vi": "Tuyệt quá! Bạn thích mùa nào nhất?",
         "voiceRole": "female",
         "audio": "audio/female-0bc7d563ad39.mp3",
@@ -1637,7 +1637,7 @@
       "examples": [
         {
           "hanzi": "老师，这个问题我懂了！",
-          "pinyin": "lǎo shī, zhè gè wèn tí wǒ dǒng le!",
+          "pinyin": "lǎo shī, zhè ge wèn tí wǒ dǒng le!",
           "vi": "Thưa cô, câu hỏi này em hiểu rồi ạ!",
           "audio": "audio/teacher-004b08558111.mp3"
         },
@@ -1665,10 +1665,10 @@
       {
         "id": "p-t11-1",
         "frame": "老师，这个问题我___。",
-        "pinyin": "lǎo shī, zhè gè wèn tí wǒ ___.",
+        "pinyin": "lǎo shī, zhè ge wèn tí wǒ ___.",
         "meaningVi": "Thưa cô, câu hỏi này em ___.",
         "exampleHanzi": "老师，这个问题我不懂。",
-        "examplePinyin": "lǎo shī, zhè gè wèn tí wǒ bù dǒng.",
+        "examplePinyin": "lǎo shī, zhè ge wèn tí wǒ bù dǒng.",
         "exampleVi": "Thưa cô, câu hỏi này em chưa hiểu.",
         "slots": {
           "promptVi": "Nói em chưa hiểu:",
@@ -1771,14 +1771,14 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "老师，我在复习，这个问题我不懂。",
-        "pinyin": "lǎo shī, wǒ zài fù xí, zhè gè wèn tí wǒ bù dǒng.",
+        "pinyin": "lǎo shī, wǒ zài fù xí, zhè ge wèn tí wǒ bù dǒng.",
         "vi": "Thưa cô, em đang ôn bài, câu hỏi này em chưa hiểu ạ.",
         "mode": "choice",
         "goalLabel": "Hỏi bài cô giáo",
         "choices": [
           {
             "hanzi": "老师，我在复习，这个问题我不懂。",
-            "pinyin": "lǎo shī, wǒ zài fù xí, zhè gè wèn tí wǒ bù dǒng.",
+            "pinyin": "lǎo shī, wǒ zài fù xí, zhè ge wèn tí wǒ bù dǒng.",
             "vi": "Thưa cô, em đang ôn bài, câu hỏi này em chưa hiểu ạ.",
             "correct": true
           },
@@ -2012,7 +2012,7 @@
     "roleplay": [
       {
         "npcHanzi": "这个问题你们懂了吗？",
-        "npcPinyin": "zhè gè wèn tí nǐ men dǒng le ma?",
+        "npcPinyin": "zhè ge wèn tí nǐ men dǒng le ma?",
         "npcVi": "Câu hỏi này các em hiểu chưa?",
         "promptVi": "Nói em nghe hiểu rồi và cảm ơn cô:",
         "options": [
@@ -2143,7 +2143,7 @@
         "id": "tr-11-2",
         "speaker": "Yubao",
         "hanzi": "老师，我每天都在复习，但是这个问题我听不懂。",
-        "pinyin": "lǎo shī, wǒ měi tiān dōu zài fù xí, dàn shì zhè gè wèn tí wǒ tīng bù dǒng.",
+        "pinyin": "lǎo shī, wǒ měi tiān dōu zài fù xí, dàn shì zhè ge wèn tí wǒ tīng bù dǒng.",
         "vi": "Thưa cô, ngày nào em cũng ôn bài, nhưng câu hỏi này em nghe chưa hiểu ạ.",
         "voiceRole": "male",
         "audio": "audio/male-ee1989cede2b.mp3",
@@ -2576,14 +2576,14 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "工作很忙，我很喜欢这个工作。",
-        "pinyin": "gōng zuò hěn máng, wǒ hěn xǐ huan zhè gè gōng zuò.",
+        "pinyin": "gōng zuò hěn máng, wǒ hěn xǐ huan zhè ge gōng zuò.",
         "vi": "Công việc rất bận, mình rất thích công việc này.",
         "mode": "choice",
         "goalLabel": "Chia sẻ cảm nhận công việc",
         "choices": [
           {
             "hanzi": "工作很忙，我很喜欢这个工作。",
-            "pinyin": "gōng zuò hěn máng, wǒ hěn xǐ huan zhè gè gōng zuò.",
+            "pinyin": "gōng zuò hěn máng, wǒ hěn xǐ huan zhè ge gōng zuò.",
             "vi": "Công việc rất bận, mình rất thích công việc này.",
             "correct": true
           },
@@ -2595,7 +2595,7 @@
           },
           {
             "hanzi": "这个十块。",
-            "pinyin": "zhè gè shí kuài.",
+            "pinyin": "zhè ge shí kuài.",
             "vi": "Cái này 10 tệ.",
             "correct": false
           }
@@ -4057,7 +4057,7 @@
         },
         {
           "hanzi": "这个房子在三楼。",
-          "pinyin": "zhè gè fáng zi zài sān lóu.",
+          "pinyin": "zhè ge fáng zi zài sān lóu.",
           "vi": "Căn nhà này ở tầng 3.",
           "audio": "audio/teacher-26be546d7f9a.mp3"
         }
@@ -4110,10 +4110,10 @@
       {
         "id": "p-t14-2",
         "frame": "这个房间在几___？",
-        "pinyin": "zhè gè fáng jiān zài jǐ ___?",
+        "pinyin": "zhè ge fáng jiān zài jǐ ___?",
         "meaningVi": "Căn phòng này ở tầng mấy?",
         "exampleHanzi": "这个房间在几楼？",
-        "examplePinyin": "zhè gè fáng jiān zài jǐ lóu?",
+        "examplePinyin": "zhè ge fáng jiān zài jǐ lóu?",
         "exampleVi": "Căn phòng này ở tầng mấy?",
         "slots": {
           "promptVi": "Điền từ chỉ tầng lầu:",
@@ -4141,10 +4141,10 @@
       {
         "id": "p-t14-3",
         "frame": "这个房间在___楼。",
-        "pinyin": "zhè gè fáng jiān zài ___ lóu.",
+        "pinyin": "zhè ge fáng jiān zài ___ lóu.",
         "meaningVi": "Căn phòng này ở tầng ___.",
         "exampleHanzi": "这个房间在三楼。",
-        "examplePinyin": "zhè gè fáng jiān zài sān lóu.",
+        "examplePinyin": "zhè ge fáng jiān zài sān lóu.",
         "exampleVi": "Căn phòng này ở tầng 3.",
         "slots": {
           "promptVi": "Điền số tầng 'ba':",
@@ -4185,14 +4185,14 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "这个房间很好！里面有空调吗？",
-        "pinyin": "zhè gè fáng jiān hěn hǎo! lǐ miàn yǒu kōng tiáo ma?",
+        "pinyin": "zhè ge fáng jiān hěn hǎo! lǐ miàn yǒu kōng tiáo ma?",
         "vi": "Căn phòng này rất tốt! Bên trong có điều hòa không ạ?",
         "mode": "choice",
         "goalLabel": "Hỏi tiện nghi phòng",
         "choices": [
           {
             "hanzi": "这个房间很好！里面有空调吗？",
-            "pinyin": "zhè gè fáng jiān hěn hǎo! lǐ miàn yǒu kōng tiáo ma?",
+            "pinyin": "zhè ge fáng jiān hěn hǎo! lǐ miàn yǒu kōng tiáo ma?",
             "vi": "Căn phòng này rất tốt! Bên trong có điều hòa không ạ?",
             "correct": true
           },
@@ -4250,7 +4250,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "太好了，我要这个房间！",
-        "pinyin": "tài hǎo le, wǒ yào zhè gè fáng jiān!",
+        "pinyin": "tài hǎo le, wǒ yào zhè ge fáng jiān!",
         "vi": "Tuyệt quá, cháu lấy căn phòng này ạ!",
         "mode": "choice",
         "goalLabel": "Chốt lấy phòng",
@@ -4258,13 +4258,13 @@
         "choices": [
           {
             "hanzi": "太好了，我要这个房间！",
-            "pinyin": "tài hǎo le, wǒ yào zhè gè fáng jiān!",
+            "pinyin": "tài hǎo le, wǒ yào zhè ge fáng jiān!",
             "vi": "Tuyệt quá, cháu lấy căn phòng này ạ!",
             "correct": true
           },
           {
             "hanzi": "我不喜欢这个房间。",
-            "pinyin": "wǒ bù xǐ huan zhè gè fáng jiān.",
+            "pinyin": "wǒ bù xǐ huan zhè ge fáng jiān.",
             "vi": "Cháu không thích căn phòng này.",
             "correct": false
           },
@@ -4427,7 +4427,7 @@
     "roleplay": [
       {
         "npcHanzi": "你喜欢这个房子吗？",
-        "npcPinyin": "nǐ xǐ huan zhè gè fáng zi ma?",
+        "npcPinyin": "nǐ xǐ huan zhè ge fáng zi ma?",
         "npcVi": "Bạn có thích căn nhà này không?",
         "promptVi": "Nói mình thích phòng có điều hòa:",
         "options": [
@@ -4456,7 +4456,7 @@
       },
       {
         "npcHanzi": "这个房间在三楼。",
-        "npcPinyin": "zhè gè fáng jiān zài sān lóu.",
+        "npcPinyin": "zhè ge fáng jiān zài sān lóu.",
         "npcVi": "Phòng này ở tầng 3.",
         "promptVi": "Hỏi xem bên trong có giường không:",
         "options": [
@@ -4558,7 +4558,7 @@
         "id": "tr-14-2",
         "speaker": "Yubao",
         "hanzi": "这个房间很大！里面有空调和床吗？",
-        "pinyin": "zhè gè fáng jiān hěn dà! lǐ miàn yǒu kōng tiáo hé chuáng ma?",
+        "pinyin": "zhè ge fáng jiān hěn dà! lǐ miàn yǒu kōng tiáo hé chuáng ma?",
         "vi": "Căn phòng này rộng quá! Bên trong có điều hòa và giường không ạ?",
         "voiceRole": "male",
         "audio": "audio/male-ec9e470a77d5.mp3",
@@ -5012,7 +5012,7 @@
           },
           {
             "hanzi": "这个很贵。",
-            "pinyin": "zhè gè hěn guì.",
+            "pinyin": "zhè ge hěn guì.",
             "vi": "Cái này đắt lắm.",
             "correct": false
           }

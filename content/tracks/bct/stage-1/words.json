@@ -99,7 +99,7 @@
     "examples": [
       {
         "hanzi": "这个订单很大。",
-        "pinyin": "zhè gè dìng dān hěn dà.",
+        "pinyin": "zhè ge dìng dān hěn dà.",
         "vi": "Đơn hàng này rất lớn.",
         "audio": "audio/teacher-00763df25966.mp3"
       },
@@ -186,7 +186,7 @@
     "examples": [
       {
         "hanzi": "我负责这个市场。",
-        "pinyin": "wǒ fù zé zhè gè shì chǎng.",
+        "pinyin": "wǒ fù zé zhè ge shì chǎng.",
         "vi": "Tôi phụ trách thị trường này.",
         "audio": "audio/teacher-dc99321ced43.mp3"
       },
@@ -215,13 +215,13 @@
     "examples": [
       {
         "hanzi": "这个市场很大。",
-        "pinyin": "zhè gè shì chǎng hěn dà.",
+        "pinyin": "zhè ge shì chǎng hěn dà.",
         "vi": "Thị trường này rất lớn.",
         "audio": "audio/teacher-fc0a8e9abb16.mp3"
       },
       {
         "hanzi": "我们的产品在这个市场很好卖。",
-        "pinyin": "wǒ men de chǎn pǐn zài zhè gè shì chǎng hěn hǎo mài.",
+        "pinyin": "wǒ men de chǎn pǐn zài zhè ge shì chǎng hěn hǎo mài.",
         "vi": "Sản phẩm của chúng tôi bán rất chạy ở thị trường này.",
         "audio": "audio/teacher-c538dacceed2.mp3",
         "audioSlow": "audio/slow-098b3dffe49e.mp3"
@@ -309,7 +309,7 @@
       },
       {
         "hanzi": "这个样品很好。",
-        "pinyin": "zhè gè yàng pǐn hěn hǎo.",
+        "pinyin": "zhè ge yàng pǐn hěn hǎo.",
         "vi": "Mẫu hàng này rất tốt.",
         "audio": "audio/teacher-60b39d065669.mp3"
       }
@@ -508,7 +508,7 @@
     "examples": [
       {
         "hanzi": "这个品牌很有名。",
-        "pinyin": "zhè gè pǐn pái hěn yǒu míng.",
+        "pinyin": "zhè ge pǐn pái hěn yǒu míng.",
         "vi": "Thương hiệu này rất nổi tiếng.",
         "audio": "audio/teacher-2aed1e0ab501.mp3"
       },
@@ -689,7 +689,7 @@
       },
       {
         "hanzi": "这个订单的运费很贵。",
-        "pinyin": "zhè gè dìng dān de yùn fèi hěn guì.",
+        "pinyin": "zhè ge dìng dān de yùn fèi hěn guì.",
         "vi": "Phí vận chuyển của đơn hàng này rất đắt.",
         "audio": "audio/teacher-54a8521a31d2.mp3"
       }
@@ -945,13 +945,13 @@
     "examples": [
       {
         "hanzi": "您负责哪个部门？",
-        "pinyin": "nín fù zé nǎ gè bù mén?",
+        "pinyin": "nín fù zé nǎ ge bù mén?",
         "vi": "Ngài phụ trách bộ phận nào ạ?",
         "audio": "audio/teacher-7d54761e76e7.mp3"
       },
       {
         "hanzi": "我们部门负责这个市场。",
-        "pinyin": "wǒ men bù mén fù zé zhè gè shì chǎng.",
+        "pinyin": "wǒ men bù mén fù zé zhè ge shì chǎng.",
         "vi": "Bộ phận chúng tôi phụ trách thị trường này.",
         "audio": "audio/teacher-337fe5cf204e.mp3"
       }
@@ -974,7 +974,7 @@
     "examples": [
       {
         "hanzi": "我是这个部门的负责人。",
-        "pinyin": "wǒ shì zhè gè bù mén de fù zé rén.",
+        "pinyin": "wǒ shì zhè ge bù mén de fù zé rén.",
         "vi": "Tôi là người phụ trách của bộ phận này.",
         "audio": "audio/teacher-9f494200801a.mp3",
         "audioSlow": "audio/slow-6f48514c87ce.mp3"
@@ -1004,7 +1004,7 @@
     "examples": [
       {
         "hanzi": "我想向您请教一个问题。",
-        "pinyin": "wǒ xiǎng xiàng nín qǐng jiào yī gè wèn tí.",
+        "pinyin": "wǒ xiǎng xiàng nín qǐng jiào yī ge wèn tí.",
         "vi": "Tôi muốn xin ngài chỉ dạy một vấn đề ạ.",
         "audio": "audio/teacher-6ce203966165.mp3",
         "audioSlow": "audio/slow-26237731c4ac.mp3"
@@ -1182,7 +1182,7 @@
     "examples": [
       {
         "hanzi": "这个产品的单价是多少？",
-        "pinyin": "zhè gè chǎn pǐn de dān jià shì duō shao?",
+        "pinyin": "zhè ge chǎn pǐn de dān jià shì duō shao?",
         "vi": "Đơn giá của sản phẩm này là bao nhiêu?",
         "audio": "audio/teacher-8544f1feebe2.mp3",
         "audioSlow": "audio/slow-10ed562932f8.mp3"
@@ -1395,7 +1395,7 @@
       },
       {
         "hanzi": "这个规格的样品在这里。",
-        "pinyin": "zhè gè guī gé de yàng pǐn zài zhè lǐ.",
+        "pinyin": "zhè ge guī gé de yàng pǐn zài zhè lǐ.",
         "vi": "Mẫu hàng của quy cách này ở đây.",
         "audio": "audio/teacher-dd608ddb3304.mp3"
       }
@@ -1424,7 +1424,7 @@
       },
       {
         "hanzi": "这个产品的尺寸很大。",
-        "pinyin": "zhè gè chǎn pǐn de chǐ cun hěn dà.",
+        "pinyin": "zhè ge chǎn pǐn de chǐ cun hěn dà.",
         "vi": "Kích thước của sản phẩm này rất lớn.",
         "audio": "audio/teacher-04114a983d25.mp3"
       }

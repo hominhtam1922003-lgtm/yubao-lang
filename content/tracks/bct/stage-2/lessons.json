@@ -2564,7 +2564,7 @@
         "speaker": "经理",
         "voiceRole": "formal",
         "hanzi": "都合格。只有一个不合格。",
-        "pinyin": "dōu hé gé. zhǐ yǒu yī gè bù hé gé.",
+        "pinyin": "dōu hé gé. zhǐ yǒu yī ge bù hé gé.",
         "vi": "Đều đạt chuẩn. Chỉ có một cái không đạt.",
         "mode": "npc",
         "audio": "audio/formal-ab4502cf002e.mp3"
@@ -2827,7 +2827,7 @@
       },
       {
         "npcHanzi": "都合格。只有一个不合格。",
-        "npcPinyin": "dōu hé gé. zhǐ yǒu yī gè bù hé gé.",
+        "npcPinyin": "dōu hé gé. zhǐ yǒu yī ge bù hé gé.",
         "npcVi": "Đều đạt chuẩn. Chỉ có một cái không đạt.",
         "promptVi": "Đề xuất trả hàng lỗi:",
         "options": [
@@ -3306,7 +3306,7 @@
           },
           {
             "hanzi": "我们不知道。",
-            "pinyin": "wǒ men bù zhī dào.",
+            "pinyin": "wǒ men bù zhī dao.",
             "vi": "Chúng tôi không biết.",
             "correct": false
           },
@@ -3524,7 +3524,7 @@
           "问题"
         ],
         "answer": "我们会处理这个问题",
-        "pinyinPrompt": "wǒ men huì chǔ lǐ zhè gè wèn tí"
+        "pinyinPrompt": "wǒ men huì chǔ lǐ zhè ge wèn tí"
       },
       {
         "id": "ex-bc-t13g-6",
@@ -3568,7 +3568,7 @@
           },
           {
             "hanzi": "我不知道。",
-            "pinyin": "wǒ bù zhī dào.",
+            "pinyin": "wǒ bù zhī dao.",
             "vi": "Tôi không biết.",
             "correct": false
           },
@@ -3585,7 +3585,7 @@
       },
       {
         "npcHanzi": "这个产品有问题，我想退换。",
-        "npcPinyin": "zhè gè chǎn pǐn yǒu wèn tí, wǒ xiǎng tuì huàn.",
+        "npcPinyin": "zhè ge chǎn pǐn yǒu wèn tí, wǒ xiǎng tuì huàn.",
         "npcVi": "Sản phẩm này có vấn đề, tôi muốn đổi trả.",
         "promptVi": "Đồng ý cho đổi trả:",
         "options": [
@@ -4797,10 +4797,10 @@
       {
         "id": "p-bc-t15-2",
         "frame": "___喜欢这个产品。",
-        "pinyin": "___ xǐ huan zhè gè chǎn pǐn.",
+        "pinyin": "___ xǐ huan zhè ge chǎn pǐn.",
         "meaningVi": "___ thích sản phẩm này.",
         "exampleHanzi": "消费者喜欢这个产品。",
-        "examplePinyin": "xiāo fèi zhě xǐ huan zhè gè chǎn pǐn.",
+        "examplePinyin": "xiāo fèi zhě xǐ huan zhè ge chǎn pǐn.",
         "exampleVi": "Người tiêu dùng thích sản phẩm này.",
         "slots": {
           "promptVi": "Nói người tiêu dùng thích sản phẩm:",
@@ -4933,7 +4933,7 @@
         "speaker": "经理",
         "voiceRole": "formal",
         "hanzi": "这个月有促销，产品很便宜。",
-        "pinyin": "zhè gè yuè yǒu cù xiāo, chǎn pǐn hěn pián yi.",
+        "pinyin": "zhè ge yuè yǒu cù xiāo, chǎn pǐn hěn pián yi.",
         "vi": "Tháng này có khuyến mãi, sản phẩm rất rẻ.",
         "mode": "npc",
         "audio": "audio/formal-7d053cc2590d.mp3",
@@ -4956,7 +4956,7 @@
           },
           {
             "hanzi": "我不知道。",
-            "pinyin": "wǒ bù zhī dào.",
+            "pinyin": "wǒ bù zhī dao.",
             "vi": "Tôi không biết.",
             "correct": false
           },
@@ -5140,7 +5140,7 @@
     "roleplay": [
       {
         "npcHanzi": "这个产品怎么样？",
-        "npcPinyin": "zhè gè chǎn pǐn zěn me yàng?",
+        "npcPinyin": "zhè ge chǎn pǐn zěn me yàng?",
         "npcVi": "Sản phẩm này thế nào?",
         "promptVi": "Khen tiếng tăm của sản phẩm:",
         "options": [
@@ -5280,7 +5280,7 @@
         "id": "lt-bc-t15-3",
         "speaker": "经理",
         "hanzi": "这个月有促销，产品很便宜。",
-        "pinyin": "zhè gè yuè yǒu cù xiāo, chǎn pǐn hěn pián yi.",
+        "pinyin": "zhè ge yuè yǒu cù xiāo, chǎn pǐn hěn pián yi.",
         "vi": "Tháng này có khuyến mãi, sản phẩm rất rẻ.",
         "voiceRole": "formal",
         "audio": "audio/formal-7d053cc2590d.mp3",
@@ -5946,7 +5946,7 @@
           },
           {
             "hanzi": "我不知道。",
-            "pinyin": "wǒ bù zhī dào.",
+            "pinyin": "wǒ bù zhī dao.",
             "vi": "Tôi không biết.",
             "correct": false
           }

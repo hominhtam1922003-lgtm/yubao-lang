@@ -11,7 +11,7 @@
     "examples": [
       {
         "hanzi": "我对这个问题有我的看法",
-        "pinyin": "wǒ duì zhè gè wèn tí yǒu wǒ de kàn fǎ",
+        "pinyin": "wǒ duì zhè ge wèn tí yǒu wǒ de kàn fǎ",
         "vi": "Mình có quan điểm của mình về vấn đề này.",
         "audio": "audio/teacher-c661db03d958.mp3",
         "audioSlow": "audio/slow-da1095c25ac8.mp3"
@@ -42,7 +42,7 @@
     "examples": [
       {
         "hanzi": "这个事可以证明你的看法",
-        "pinyin": "zhè gè shì kě yǐ zhèng míng nǐ de kàn fǎ",
+        "pinyin": "zhè ge shì kě yǐ zhèng míng nǐ de kàn fǎ",
         "vi": "Ví dụ này có thể chứng minh quan điểm của bạn.",
         "audio": "audio/teacher-ac60a3327621.mp3",
         "audioSlow": "audio/slow-dbb20610c6e4.mp3"
@@ -195,7 +195,7 @@
     "examples": [
       {
         "hanzi": "我对这个城市的印象很好",
-        "pinyin": "wǒ duì zhè gè chéng shì de yìn xiàng hěn hǎo",
+        "pinyin": "wǒ duì zhè ge chéng shì de yìn xiàng hěn hǎo",
         "vi": "Thành phố này để lại cho mình ấn tượng rất sâu sắc.",
         "audio": "audio/teacher-29e88e6bedc8.mp3",
         "audioSlow": "audio/slow-be6ca5720448.mp3"
@@ -590,7 +590,7 @@
     "examples": [
       {
         "hanzi": "环保不是一个人的事,是大家的事",
-        "pinyin": "huán bǎo bù shì yī gè rén de shì, shì dà jiā de shì",
+        "pinyin": "huán bǎo bù shì yī ge rén de shì, shì dà jiā de shì",
         "vi": "Bảo vệ môi trường không phải việc của một người, mà là việc của mọi người.",
         "audio": "audio/teacher-62f97d811b24.mp3",
         "audioSlow": "audio/slow-fe447a28e520.mp3"

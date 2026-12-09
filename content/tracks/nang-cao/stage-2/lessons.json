@@ -883,10 +883,10 @@
       {
         "id": "p-nc-t10-3",
         "frame": "这个配件要换___的。",
-        "pinyin": "zhè gè pèi jiàn yào huàn ___ de.",
+        "pinyin": "zhè ge pèi jiàn yào huàn ___ de.",
         "meaningVi": "Linh kiện này phải thay cái ___.",
         "exampleHanzi": "这个配件要换新的。",
-        "examplePinyin": "zhè gè pèi jiàn yào huàn xīn de.",
+        "examplePinyin": "zhè ge pèi jiàn yào huàn xīn de.",
         "exampleVi": "Linh kiện này phải thay cái mới.",
         "slots": {
           "promptVi": "Nói linh kiện phải thay cái mới:",
@@ -945,7 +945,7 @@
           },
           {
             "hanzi": "我想买一个新手机。",
-            "pinyin": "wǒ xiǎng mǎi yī gè xīn shǒu jī.",
+            "pinyin": "wǒ xiǎng mǎi yī ge xīn shǒu jī.",
             "vi": "Mình muốn mua một chiếc điện thoại mới.",
             "correct": false
           }
@@ -1226,7 +1226,7 @@
           },
           {
             "hanzi": "这个多少钱？",
-            "pinyin": "zhè gè duō shao qián?",
+            "pinyin": "zhè ge duō shao qián?",
             "vi": "Cái này bao nhiêu tiền?",
             "correct": false
           }
@@ -1780,7 +1780,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "有一个队员受伤了，你知道吗？",
-        "pinyin": "yǒu yī gè duì yuán shòu shāng le, nǐ zhī dào ma?",
+        "pinyin": "yǒu yī ge duì yuán shòu shāng le, nǐ zhī dao ma?",
         "vi": "Có một đội viên bị thương rồi, bạn biết không?",
         "mode": "npc",
         "audio": "audio/female-0ab6fb7cf624.mp3",
@@ -1790,7 +1790,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "知道。他休息了两天，现在好多了。",
-        "pinyin": "zhī dào. tā xiū xi le liǎng tiān, xiàn zài hǎo duō le.",
+        "pinyin": "zhī dao. tā xiū xi le liǎng tiān, xiàn zài hǎo duō le.",
         "vi": "Mình biết. Anh ấy nghỉ hai ngày rồi, giờ đỡ nhiều rồi.",
         "mode": "shadow",
         "goalLabel": "Cập nhật tình hình đội viên",
@@ -1894,7 +1894,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ 'bị thương' vào chỗ trống:",
         "hanziPrompt": "一个队员___了。",
-        "pinyinPrompt": "yī gè duì yuán ___ le.",
+        "pinyinPrompt": "yī ge duì yuán ___ le.",
         "options": [
           {
             "label": "受伤",
@@ -2406,7 +2406,7 @@
       {
         "id": "p-nc-t12-2",
         "frame": "请___集合，不要迟到。",
-        "pinyin": "qǐng ___ jí hé, bú yào chí dào.",
+        "pinyin": "qǐng ___ jí hé, bù yào chí dào.",
         "meaningVi": "Xin ___ tập trung, đừng đến muộn.",
         "exampleHanzi": "请按时集合，不要迟到。",
         "examplePinyin": "qǐng àn shí jí hé, bù yào chí dào.",
@@ -2569,7 +2569,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我想买一个纪念品送给妈妈。",
-        "pinyin": "wǒ xiǎng mǎi yī gè jì niàn pǐn sòng gěi mā ma.",
+        "pinyin": "wǒ xiǎng mǎi yī ge jì niàn pǐn sòng gěi mā ma.",
         "vi": "Mình muốn mua một món quà lưu niệm tặng mẹ.",
         "mode": "shadow",
         "goalLabel": "Nói ý định mua quà tặng mẹ",
@@ -3342,7 +3342,7 @@
           },
           {
             "hanzi": "我不知道路怎么走。",
-            "pinyin": "wǒ bù zhī dào lù zěn me zǒu.",
+            "pinyin": "wǒ bù zhī dao lù zěn me zǒu.",
             "vi": "Mình không biết đường đi thế nào.",
             "correct": false
           }
@@ -3532,19 +3532,19 @@
       },
       {
         "npcHanzi": "明天降温，你知道吗？",
-        "npcPinyin": "míng tiān jiàng wēn nǐ zhī dào ma?",
+        "npcPinyin": "míng tiān jiàng wēn nǐ zhī dao ma?",
         "npcVi": "Ngày mai trời lạnh xuống, bạn biết không?",
         "promptVi": "Đáp là biết rồi và sẽ mặc thêm áo:",
         "options": [
           {
             "hanzi": "知道，我会多穿衣服。",
-            "pinyin": "zhī dào wǒ huì duō chuān yī fu.",
+            "pinyin": "zhī dao wǒ huì duō chuān yī fu.",
             "vi": "Biết rồi, mình sẽ mặc thêm áo.",
             "correct": true
           },
           {
             "hanzi": "不知道，我不冷。",
-            "pinyin": "bù zhī dào wǒ bù lěng.",
+            "pinyin": "bù zhī dao wǒ bù lěng.",
             "vi": "Không biết, mình không lạnh.",
             "correct": false
           },
@@ -4096,7 +4096,7 @@
           },
           {
             "hanzi": "我不知道。",
-            "pinyin": "wǒ bù zhī dào.",
+            "pinyin": "wǒ bù zhī dao.",
             "vi": "Mình không biết.",
             "correct": false
           }
@@ -4758,7 +4758,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "玉宝，今天的课是在线直播，你知道吗？",
-        "pinyin": "Yù bǎo jīn tiān de kè shì zài xiàn zhí bō nǐ zhī dào ma?",
+        "pinyin": "Yù bǎo jīn tiān de kè shì zài xiàn zhí bō nǐ zhī dao ma?",
         "vi": "Yubao ơi, buổi học hôm nay phát trực tiếp qua mạng, bạn biết không?",
         "mode": "npc",
         "audio": "audio/female-aec13ec27110.mp3",
@@ -4768,20 +4768,20 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "知道。我先在线听课，然后提交作业。",
-        "pinyin": "zhī dào wǒ xiān zài xiàn tīng kè rán hòu tí jiāo zuò yè.",
+        "pinyin": "zhī dao wǒ xiān zài xiàn tīng kè rán hòu tí jiāo zuò yè.",
         "vi": "Biết. Mình nghe giảng qua mạng trước, sau đó nộp bài tập.",
         "mode": "choice",
         "goalLabel": "Kể thứ tự việc học",
         "choices": [
           {
             "hanzi": "知道。我先在线听课，然后提交作业。",
-            "pinyin": "zhī dào wǒ xiān zài xiàn tīng kè rán hòu tí jiāo zuò yè.",
+            "pinyin": "zhī dao wǒ xiān zài xiàn tīng kè rán hòu tí jiāo zuò yè.",
             "vi": "Biết. Mình nghe giảng qua mạng trước, sau đó nộp bài tập.",
             "correct": true
           },
           {
             "hanzi": "不知道。我今天不去上课。",
-            "pinyin": "bù zhī dào wǒ jīn tiān bù qù shàng kè.",
+            "pinyin": "bù zhī dao wǒ jīn tiān bù qù shàng kè.",
             "vi": "Không biết. Hôm nay mình không đi học.",
             "correct": false
           },
@@ -5607,7 +5607,7 @@
           },
           {
             "hanzi": "我不知道在哪儿。",
-            "pinyin": "wǒ bù zhī dào zài nǎr.",
+            "pinyin": "wǒ bù zhī dao zài nǎr.",
             "vi": "Mình không biết ở đâu.",
             "correct": false
           }
@@ -5815,7 +5815,7 @@
           },
           {
             "hanzi": "我不知道。",
-            "pinyin": "wǒ bù zhī dào.",
+            "pinyin": "wǒ bù zhī dao.",
             "vi": "Mình không biết.",
             "correct": false
           }

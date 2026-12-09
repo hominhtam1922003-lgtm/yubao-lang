@@ -632,7 +632,7 @@
     "examples": [
       {
         "hanzi": "我们会处理这个问题。",
-        "pinyin": "wǒ men huì chǔ lǐ zhè gè wèn tí.",
+        "pinyin": "wǒ men huì chǔ lǐ zhè ge wèn tí.",
         "vi": "Chúng tôi sẽ xử lý vấn đề này.",
         "audio": "audio/teacher-ec132b692bd2.mp3"
       },
@@ -924,7 +924,7 @@
     "examples": [
       {
         "hanzi": "这个渠道很好。",
-        "pinyin": "zhè gè qú dào hěn hǎo.",
+        "pinyin": "zhè ge qú dào hěn hǎo.",
         "vi": "Kênh này rất tốt.",
         "audio": "audio/teacher-4823c61648ea.mp3"
       },
@@ -953,7 +953,7 @@
     "examples": [
       {
         "hanzi": "消费者喜欢这个产品。",
-        "pinyin": "xiāo fèi zhě xǐ huan zhè gè chǎn pǐn.",
+        "pinyin": "xiāo fèi zhě xǐ huan zhè ge chǎn pǐn.",
         "vi": "Người tiêu dùng thích sản phẩm này.",
         "audio": "audio/teacher-3713c45f1c62.mp3"
       },

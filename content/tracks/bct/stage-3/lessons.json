@@ -824,7 +824,7 @@
         },
         {
           "hanzi": "这个月下降了一点儿。",
-          "pinyin": "zhè gè yuè xià jiàng le yī diǎnr.",
+          "pinyin": "zhè ge yuè xià jiàng le yī diǎnr.",
           "vi": "Tháng này giảm một chút.",
           "audio": "audio/teacher-56dda8d317df.mp3",
           "audioSlow": "audio/slow-e65a38f4b77c.mp3"
@@ -1016,7 +1016,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "这个下降了一点儿，下个月会好。",
-        "pinyin": "zhè gè xià jiàng le yī diǎnr, xià gè yuè huì hǎo.",
+        "pinyin": "zhè ge xià jiàng le yī diǎnr, xià gè yuè huì hǎo.",
         "vi": "Cái này giảm một chút, tháng sau sẽ tốt hơn.",
         "mode": "shadow",
         "goalLabel": "Nói phần giảm",
@@ -1332,7 +1332,7 @@
         "id": "lt-bc-t18-1",
         "speaker": "Yubao",
         "hanzi": "我统计了这个月的订单。",
-        "pinyin": "wǒ tǒng jì le zhè gè yuè de dìng dān.",
+        "pinyin": "wǒ tǒng jì le zhè ge yuè de dìng dān.",
         "vi": "Mình đã thống kê đơn hàng tháng này.",
         "voiceRole": "male",
         "audio": "audio/male-bbaeccce476b.mp3",
@@ -1737,14 +1737,14 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我想应聘这个岗位。",
-        "pinyin": "wǒ xiǎng yìng pìn zhè gè gǎng wèi.",
+        "pinyin": "wǒ xiǎng yìng pìn zhè ge gǎng wèi.",
         "vi": "Mình muốn ứng tuyển vị trí này.",
         "mode": "choice",
         "goalLabel": "Nói vị trí ứng tuyển",
         "choices": [
           {
             "hanzi": "我想应聘这个岗位。",
-            "pinyin": "wǒ xiǎng yìng pìn zhè gè gǎng wèi.",
+            "pinyin": "wǒ xiǎng yìng pìn zhè ge gǎng wèi.",
             "vi": "Mình muốn ứng tuyển vị trí này.",
             "correct": true
           },
@@ -1767,7 +1767,7 @@
         "speaker": "经理",
         "voiceRole": "formal",
         "hanzi": "这个岗位负责客户和产品。",
-        "pinyin": "zhè gè gǎng wèi fù zé kè hù hé chǎn pǐn.",
+        "pinyin": "zhè ge gǎng wèi fù zé kè hù hé chǎn pǐn.",
         "vi": "Vị trí này phụ trách khách hàng và sản phẩm.",
         "mode": "npc",
         "goalLabel": "formal",
@@ -2006,7 +2006,7 @@
         "options": [
           {
             "hanzi": "我想应聘这个岗位。",
-            "pinyin": "wǒ xiǎng yìng pìn zhè gè gǎng wèi.",
+            "pinyin": "wǒ xiǎng yìng pìn zhè ge gǎng wèi.",
             "vi": "Mình muốn ứng tuyển vị trí này.",
             "correct": true
           },
@@ -2129,7 +2129,7 @@
         "id": "lt-bc-t19-2",
         "speaker": "Yubao",
         "hanzi": "我想应聘这个岗位，待遇怎么样？",
-        "pinyin": "wǒ xiǎng yìng pìn zhè gè gǎng wèi, dài yù zěn me yàng?",
+        "pinyin": "wǒ xiǎng yìng pìn zhè ge gǎng wèi, dài yù zěn me yàng?",
         "vi": "Mình muốn ứng tuyển vị trí này, đãi ngộ thế nào?",
         "voiceRole": "male",
         "audio": "audio/male-26e12109a70b.mp3",
@@ -2600,7 +2600,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我熟悉了制度，也知道任务了。",
-        "pinyin": "wǒ shú xī le zhì dù, yě zhī dào rèn wu le.",
+        "pinyin": "wǒ shú xī le zhì dù, yě zhī dao rèn wu le.",
         "vi": "Mình đã quen với quy định, cũng biết nhiệm vụ rồi.",
         "mode": "shadow",
         "goalLabel": "Báo đã làm quen xong",
@@ -3337,7 +3337,7 @@
           },
           {
             "hanzi": "这个问题太小了，不用听。",
-            "pinyin": "zhè gè wèn tí tài xiǎo le, bù yòng tīng.",
+            "pinyin": "zhè ge wèn tí tài xiǎo le, bù yòng tīng.",
             "vi": "Vấn đề này nhỏ quá, không cần nghe.",
             "correct": false
           },
@@ -3390,7 +3390,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我知道，客户的问题我都会及时回复。",
-        "pinyin": "wǒ zhī dào, kè hù de wèn tí wǒ dōu huì jí shí huí fù.",
+        "pinyin": "wǒ zhī dao, kè hù de wèn tí wǒ dōu huì jí shí huí fù.",
         "vi": "Tôi biết, vấn đề của khách tôi đều sẽ kịp thời trả lời.",
         "mode": "pinyin",
         "goalLabel": "Cam kết trả lời kịp thời",
@@ -3600,7 +3600,7 @@
           },
           {
             "hanzi": "我不知道，您问别人吧。",
-            "pinyin": "wǒ bù zhī dào, nín wèn bié rén ba.",
+            "pinyin": "wǒ bù zhī dao, nín wèn bié rén ba.",
             "vi": "Tôi không biết, ngài hỏi người khác đi.",
             "correct": false
           },
@@ -4195,7 +4195,7 @@
         "speaker": "Khách tham quan",
         "voiceRole": "male",
         "hanzi": "这个产品我很有意向。",
-        "pinyin": "zhè gè chǎn pǐn wǒ hěn yǒu yì xiàng.",
+        "pinyin": "zhè ge chǎn pǐn wǒ hěn yǒu yì xiàng.",
         "vi": "Sản phẩm này tôi rất có ý định mua.",
         "mode": "npc",
         "audio": "audio/male-800862a2276d.mp3"
@@ -4415,7 +4415,7 @@
           },
           {
             "hanzi": "我不知道，我也是客人。",
-            "pinyin": "wǒ bù zhī dào, wǒ yě shì kè rén.",
+            "pinyin": "wǒ bù zhī dao, wǒ yě shì kè rén.",
             "vi": "Tôi không biết, tôi cũng là khách.",
             "correct": false
           },
@@ -4433,7 +4433,7 @@
       },
       {
         "npcHanzi": "这个展品怎么用？",
-        "npcPinyin": "zhè gè zhǎn pǐn zěn me yòng?",
+        "npcPinyin": "zhè ge zhǎn pǐn zěn me yòng?",
         "npcVi": "Sản phẩm trưng bày này dùng thế nào?",
         "promptVi": "Mời khách tìm hiểu cách dùng:",
         "options": [
@@ -4451,7 +4451,7 @@
           },
           {
             "hanzi": "这个展品不能看。",
-            "pinyin": "zhè gè zhǎn pǐn bù néng kàn.",
+            "pinyin": "zhè ge zhǎn pǐn bù néng kàn.",
             "vi": "Sản phẩm trưng bày này không được xem.",
             "correct": false
           }
@@ -4883,7 +4883,7 @@
       {
         "id": "p-bc-t23-2",
         "frame": "请___一下问题。",
-        "pinyin": "qǐng ___ yí xià wèn tí.",
+        "pinyin": "qǐng ___ yī xià wèn tí.",
         "meaningVi": "Xin hãy ___ một chút nguyên nhân.",
         "exampleHanzi": "请解释一下问题。",
         "examplePinyin": "qǐng jiě shì yī xià wèn tí.",
@@ -4914,10 +4914,10 @@
       {
         "id": "p-bc-t23-3",
         "frame": "这个___很好。",
-        "pinyin": "zhè gè ___ hěn hǎo.",
+        "pinyin": "zhè ge ___ hěn hǎo.",
         "meaningVi": "___ này rất tốt.",
         "exampleHanzi": "这个方案很好。",
-        "examplePinyin": "zhè gè fāng àn hěn hǎo.",
+        "examplePinyin": "zhè ge fāng àn hěn hǎo.",
         "exampleVi": "Phương án này rất tốt.",
         "slots": {
           "promptVi": "Điền từ 'phương án':",
@@ -5049,7 +5049,7 @@
           },
           {
             "hanzi": "客户不用知道这件事。",
-            "pinyin": "kè hù bù yòng zhī dào zhè jiàn shì.",
+            "pinyin": "kè hù bù yòng zhī dao zhè jiàn shì.",
             "vi": "Khách hàng không cần biết việc này.",
             "correct": false
           },
@@ -5235,7 +5235,7 @@
           },
           {
             "hanzi": "我也不知道，别问我。",
-            "pinyin": "wǒ yě bù zhī dào, bié wèn wǒ.",
+            "pinyin": "wǒ yě bù zhī dao, bié wèn wǒ.",
             "vi": "Tôi cũng không biết, đừng hỏi tôi.",
             "correct": false
           },
@@ -5266,7 +5266,7 @@
           },
           {
             "hanzi": "我们还没有想过这个问题。",
-            "pinyin": "wǒ men hái méi yǒu xiǎng guò zhè gè wèn tí.",
+            "pinyin": "wǒ men hái méi yǒu xiǎng guò zhè ge wèn tí.",
             "vi": "Chúng tôi chưa từng nghĩ tới vấn đề này.",
             "correct": false
           },
@@ -6089,7 +6089,7 @@
           },
           {
             "hanzi": "我也不知道，看见就买了。",
-            "pinyin": "wǒ yě bù zhī dào, kàn jiàn jiù mǎi le.",
+            "pinyin": "wǒ yě bù zhī dao, kàn jiàn jiù mǎi le.",
             "vi": "Tôi cũng không biết, thấy là mua thôi.",
             "correct": false
           }

@@ -710,7 +710,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我想向您请教几个问题。",
-        "pinyin": "wǒ xiǎng xiàng nín qǐng jiào jǐ gè wèn tí.",
+        "pinyin": "wǒ xiǎng xiàng nín qǐng jiào jǐ ge wèn tí.",
         "vi": "Tôi muốn xin ngài chỉ dạy mấy vấn đề ạ.",
         "mode": "tiles",
         "goalLabel": "Khiêm tốn xin được chỉ dạy",
@@ -796,7 +796,7 @@
         ],
         "answer": "Tôi muốn xin ngài chỉ dạy một vấn đề ạ.",
         "hanziPrompt": "我想向您请教一个问题。",
-        "pinyinPrompt": "wǒ xiǎng xiàng nín qǐng jiào yī gè wèn tí.",
+        "pinyinPrompt": "wǒ xiǎng xiàng nín qǐng jiào yī ge wèn tí.",
         "explainVi": "请教 là cách hỏi rất lịch sự, khiêm tốn."
       },
       {
@@ -859,7 +859,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ còn thiếu: 「您负责哪个___？」",
         "hanziPrompt": "您负责哪个___？",
-        "pinyinPrompt": "nín fù zé nǎ gè ___?",
+        "pinyinPrompt": "nín fù zé nǎ ge ___?",
         "options": [
           {
             "label": "部门",
@@ -941,7 +941,7 @@
           },
           {
             "hanzi": "这个样品好吗？",
-            "pinyin": "zhè gè yàng pǐn hǎo ma?",
+            "pinyin": "zhè ge yàng pǐn hǎo ma?",
             "vi": "Mẫu hàng này có tốt không?",
             "correct": false
           },
@@ -964,7 +964,7 @@
         "options": [
           {
             "hanzi": "我想向您请教几个问题。",
-            "pinyin": "wǒ xiǎng xiàng nín qǐng jiào jǐ gè wèn tí.",
+            "pinyin": "wǒ xiǎng xiàng nín qǐng jiào jǐ ge wèn tí.",
             "vi": "Tôi muốn xin ngài chỉ dạy mấy vấn đề ạ.",
             "correct": true
           },
@@ -1049,7 +1049,7 @@
         "id": "lt-bc-t1-4",
         "speaker": "Yubao",
         "hanzi": "我想向您请教一个问题。",
-        "pinyin": "wǒ xiǎng xiàng nín qǐng jiào yī gè wèn tí.",
+        "pinyin": "wǒ xiǎng xiàng nín qǐng jiào yī ge wèn tí.",
         "vi": "Tôi muốn xin ngài chỉ dạy một vấn đề ạ.",
         "voiceRole": "male",
         "audio": "audio/male-42d09e45fccc.mp3",
@@ -2118,7 +2118,7 @@
       "examples": [
         {
           "hanzi": "这个产品的单价是多少？",
-          "pinyin": "zhè gè chǎn pǐn de dān jià shì duō shao?",
+          "pinyin": "zhè ge chǎn pǐn de dān jià shì duō shao?",
           "vi": "Đơn giá của sản phẩm này là bao nhiêu?",
           "audio": "audio/teacher-8544f1feebe2.mp3",
           "audioSlow": "audio/slow-10ed562932f8.mp3"
@@ -2143,10 +2143,10 @@
       {
         "id": "p-bc-t3-1",
         "frame": "这个产品的___是多少？",
-        "pinyin": "zhè gè chǎn pǐn de ___ shì duō shao?",
+        "pinyin": "zhè ge chǎn pǐn de ___ shì duō shao?",
         "meaningVi": "___ của sản phẩm này là bao nhiêu?",
         "exampleHanzi": "这个产品的单价是多少？",
-        "examplePinyin": "zhè gè chǎn pǐn de dān jià shì duō shao?",
+        "examplePinyin": "zhè ge chǎn pǐn de dān jià shì duō shao?",
         "exampleVi": "Đơn giá của sản phẩm này là bao nhiêu?",
         "slots": {
           "promptVi": "Hỏi giá của một món sản phẩm:",
@@ -2240,7 +2240,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "经理，请问，这个产品的单价是多少？",
-        "pinyin": "jīng lǐ, qǐng wèn, zhè gè chǎn pǐn de dān jià shì duō shao?",
+        "pinyin": "jīng lǐ, qǐng wèn, zhè ge chǎn pǐn de dān jià shì duō shao?",
         "vi": "Thưa quản lý, xin hỏi đơn giá của sản phẩm này là bao nhiêu ạ?",
         "mode": "npc",
         "audio": "audio/male-8d668dcaac48.mp3",
@@ -2494,14 +2494,14 @@
           "这个产品的"
         ],
         "answer": "这个产品的单价是多少",
-        "pinyinPrompt": "zhè gè chǎn pǐn de dān jià shì duō shao",
+        "pinyinPrompt": "zhè ge chǎn pǐn de dān jià shì duō shao",
         "explainVi": "Thứ tự: 这个产品的 + 单价 + 是 + 多少."
       }
     ],
     "roleplay": [
       {
         "npcHanzi": "这个产品的单价是五十元。",
-        "npcPinyin": "zhè gè chǎn pǐn de dān jià shì wǔ shí yuán.",
+        "npcPinyin": "zhè ge chǎn pǐn de dān jià shì wǔ shí yuán.",
         "npcVi": "Đơn giá của sản phẩm này là năm mươi tệ.",
         "promptVi": "Hỏi xem mua nhiều có ưu đãi không:",
         "options": [
@@ -2621,7 +2621,7 @@
         "id": "lt-bc-t3-1",
         "speaker": "Yubao",
         "hanzi": "这个产品的单价是多少？",
-        "pinyin": "zhè gè chǎn pǐn de dān jià shì duō shao?",
+        "pinyin": "zhè ge chǎn pǐn de dān jià shì duō shao?",
         "vi": "Đơn giá của sản phẩm này là bao nhiêu?",
         "voiceRole": "male",
         "audio": "audio/male-68ae4f728cf8.mp3",

@@ -890,7 +890,7 @@
       {
         "id": "p-t18-2",
         "frame": "明天九点，不要___！",
-        "pinyin": "míng tiān jiǔ diǎn, bú yào ___!",
+        "pinyin": "míng tiān jiǔ diǎn, bù yào ___!",
         "meaningVi": "9 giờ sáng mai, đừng ___ nhé!",
         "exampleHanzi": "明天九点，不要迟到！",
         "examplePinyin": "míng tiān jiǔ diǎn, bù yào chí dào!",
@@ -955,7 +955,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "这个周末我们有什么计划？",
-        "pinyin": "zhè gè zhōu mò wǒ men yǒu shén me jì huà?",
+        "pinyin": "zhè ge zhōu mò wǒ men yǒu shén me jì huà?",
         "vi": "Cuối tuần này chúng mình có kế hoạch gì nhỉ?",
         "mode": "npc",
         "audio": "audio/female-84b719c014fb.mp3",
@@ -1328,7 +1328,7 @@
         "id": "tr-18-1",
         "speaker": "Linh",
         "hanzi": "这个周末我们有什么计划？",
-        "pinyin": "zhè gè zhōu mò wǒ men yǒu shén me jì huà?",
+        "pinyin": "zhè ge zhōu mò wǒ men yǒu shén me jì huà?",
         "vi": "Cuối tuần này chúng mình có kế hoạch gì nhỉ?",
         "voiceRole": "female",
         "audio": "audio/female-84b719c014fb.mp3",
@@ -1639,7 +1639,7 @@
       "examples": [
         {
           "hanzi": "这个电影的故事很精彩！",
-          "pinyin": "zhè gè diàn yǐng de gù shi hěn jīng cǎi!",
+          "pinyin": "zhè ge diàn yǐng de gù shi hěn jīng cǎi!",
           "vi": "Câu chuyện của bộ phim này rất đặc sắc!",
           "audio": "audio/teacher-5b40cab03981.mp3",
           "audioSlow": "audio/slow-3cc7423f17da.mp3"
@@ -1668,10 +1668,10 @@
       {
         "id": "p-t19-1",
         "frame": "这个___的故事很精彩。",
-        "pinyin": "zhè gè ___ de gù shi hěn jīng cǎi.",
+        "pinyin": "zhè ge ___ de gù shi hěn jīng cǎi.",
         "meaningVi": "Câu chuyện của ___ này rất đặc sắc.",
         "exampleHanzi": "这个电影的故事很精彩。",
-        "examplePinyin": "zhè gè diàn yǐng de gù shi hěn jīng cǎi.",
+        "examplePinyin": "zhè ge diàn yǐng de gù shi hěn jīng cǎi.",
         "exampleVi": "Câu chuyện của bộ phim này rất đặc sắc.",
         "slots": {
           "promptVi": "Điền từ 'bộ phim':",
@@ -1731,10 +1731,10 @@
       {
         "id": "p-t19-3",
         "frame": "这个节目太___了！",
-        "pinyin": "zhè gè jié mù tài ___ le!",
+        "pinyin": "zhè ge jié mù tài ___ le!",
         "meaningVi": "Chương trình này quá ___!",
         "exampleHanzi": "这个节目太精彩了！",
-        "examplePinyin": "zhè gè jié mù tài jīng cǎi le!",
+        "examplePinyin": "zhè ge jié mù tài jīng cǎi le!",
         "exampleVi": "Chương trình này quá đặc sắc!",
         "slots": {
           "promptVi": "Chọn tính từ khen 'đặc sắc':",
@@ -1765,7 +1765,7 @@
         "speaker": "Tiểu An",
         "voiceRole": "female",
         "hanzi": "玉宝，这个电影好吗？",
-        "pinyin": "Yù bǎo, zhè gè diàn yǐng hǎo ma?",
+        "pinyin": "Yù bǎo, zhè ge diàn yǐng hǎo ma?",
         "vi": "Yubao ơi, bộ phim này hay không?",
         "mode": "npc",
         "audio": "audio/female-8a38c7a58fc3.mp3"
@@ -1952,7 +1952,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ đúng: 「这个节目很___！」",
         "hanziPrompt": "这个节目很___！",
-        "pinyinPrompt": "zhè gè jié mù hěn ___!",
+        "pinyinPrompt": "zhè ge jié mù hěn ___!",
         "options": [
           {
             "label": "精彩",
@@ -1991,7 +1991,7 @@
         "kind": "meaning-choice",
         "promptVi": "Câu 「这个电影很精彩。」 nghĩa là gì?",
         "hanziPrompt": "这个电影很精彩。",
-        "pinyinPrompt": "zhè gè diàn yǐng hěn jīng cǎi.",
+        "pinyinPrompt": "zhè ge diàn yǐng hěn jīng cǎi.",
         "options": [
           {
             "label": "Bộ phim này rất đặc sắc.",
@@ -2016,7 +2016,7 @@
     "roleplay": [
       {
         "npcHanzi": "这个电影好吗？",
-        "npcPinyin": "zhè gè diàn yǐng hǎo ma?",
+        "npcPinyin": "zhè ge diàn yǐng hǎo ma?",
         "npcVi": "Bộ phim này hay không?",
         "promptVi": "Khen phim hay, cốt truyện đặc sắc:",
         "options": [
@@ -2034,7 +2034,7 @@
           },
           {
             "hanzi": "这个二十块。",
-            "pinyin": "zhè gè èr shí kuài.",
+            "pinyin": "zhè ge èr shí kuài.",
             "vi": "Cái này 20 tệ.",
             "correct": false
           }
@@ -2080,7 +2080,7 @@
         "options": [
           {
             "hanzi": "好，我喜欢这个节目！",
-            "pinyin": "hǎo, wǒ xǐ huan zhè gè jié mù!",
+            "pinyin": "hǎo, wǒ xǐ huan zhè ge jié mù!",
             "vi": "Được, mình thích chương trình này!",
             "correct": true
           },
@@ -3257,7 +3257,7 @@
       "examples": [
         {
           "hanzi": "我们选择这个城市旅游。",
-          "pinyin": "wǒ men xuǎn zé zhè gè chéng shì lǚ yóu.",
+          "pinyin": "wǒ men xuǎn zé zhè ge chéng shì lǚ yóu.",
           "vi": "Chúng mình chọn du lịch thành phố này.",
           "audio": "audio/teacher-51cc253c30d7.mp3",
           "audioSlow": "audio/slow-03996f2e85eb.mp3"
@@ -3391,14 +3391,14 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我们选择这个城市，很安全！",
-        "pinyin": "wǒ men xuǎn zé zhè gè chéng shì, hěn ān quán!",
+        "pinyin": "wǒ men xuǎn zé zhè ge chéng shì, hěn ān quán!",
         "vi": "Chúng mình chọn thành phố này, rất an toàn!",
         "mode": "choice",
         "goalLabel": "Đề xuất phương tiện",
         "choices": [
           {
             "hanzi": "我们选择这个城市，很安全！",
-            "pinyin": "wǒ men xuǎn zé zhè gè chéng shì, hěn ān quán!",
+            "pinyin": "wǒ men xuǎn zé zhè ge chéng shì, hěn ān quán!",
             "vi": "Chúng mình chọn thành phố này, rất an toàn!",
             "correct": true
           },
@@ -3410,7 +3410,7 @@
           },
           {
             "hanzi": "这个电影很好。",
-            "pinyin": "zhè gè diàn yǐng hěn hǎo.",
+            "pinyin": "zhè ge diàn yǐng hěn hǎo.",
             "vi": "Bộ phim này rất hay.",
             "correct": false
           }
@@ -3608,7 +3608,7 @@
         "kind": "meaning-choice",
         "promptVi": "「这个城市很安全。」 nghĩa là gì?",
         "hanziPrompt": "这个城市很安全。",
-        "pinyinPrompt": "zhè gè chéng shì hěn ān quán.",
+        "pinyinPrompt": "zhè ge chéng shì hěn ān quán.",
         "options": [
           {
             "label": "Thành phố này rất an toàn.",
@@ -3669,7 +3669,7 @@
         "options": [
           {
             "hanzi": "我们选择这个城市，很安全。",
-            "pinyin": "wǒ men xuǎn zé zhè gè chéng shì, hěn ān quán.",
+            "pinyin": "wǒ men xuǎn zé zhè ge chéng shì, hěn ān quán.",
             "vi": "Chúng mình chọn thành phố này, rất an toàn.",
             "correct": true
           },
@@ -3756,7 +3756,7 @@
         "id": "tr-21-1",
         "speaker": "Linh",
         "hanzi": "玉宝，我们去哪个城市旅游？坐火车还是买机票？",
-        "pinyin": "Yù bǎo, wǒ men qù nǎ gè chéng shì lǚ yóu? zuò huǒ chē hái shi mǎi jī piào?",
+        "pinyin": "Yù bǎo, wǒ men qù nǎ ge chéng shì lǚ yóu? zuò huǒ chē hái shi mǎi jī piào?",
         "vi": "Yubao ơi, mình đi du lịch thành phố nào? Đi tàu hỏa hay mua vé máy bay?",
         "voiceRole": "female",
         "audio": "audio/female-925850aebc8a.mp3",
@@ -4125,10 +4125,10 @@
       {
         "id": "p-t22-2",
         "frame": "这个___很好。",
-        "pinyin": "zhè gè ___ hěn hǎo.",
+        "pinyin": "zhè ge ___ hěn hǎo.",
         "meaningVi": "___ này rất tốt.",
         "exampleHanzi": "这个礼物很好。",
-        "examplePinyin": "zhè gè lǐ wù hěn hǎo.",
+        "examplePinyin": "zhè ge lǐ wù hěn hǎo.",
         "exampleVi": "Món quà này rất tốt.",
         "slots": {
           "promptVi": "Điền từ 'món quà':",
@@ -4230,7 +4230,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "我送你一个节日礼物！",
-        "pinyin": "wǒ sòng nǐ yī gè jié rì lǐ wù!",
+        "pinyin": "wǒ sòng nǐ yī ge jié rì lǐ wù!",
         "vi": "Mình tặng bạn một món quà ngày lễ!",
         "mode": "npc",
         "audio": "audio/female-bbf5c3333c7d.mp3"
@@ -4900,7 +4900,7 @@
       {
         "id": "p-t23-1",
         "frame": "不要___，你很自信！",
-        "pinyin": "bú yào ___, nǐ hěn zì xìn!",
+        "pinyin": "bù yào ___, nǐ hěn zì xìn!",
         "meaningVi": "Đừng ___, bạn rất tự tin!",
         "exampleHanzi": "不要紧张，你很自信！",
         "examplePinyin": "bù yào jǐn zhāng, nǐ hěn zì xìn!",
@@ -5769,10 +5769,10 @@
       {
         "id": "p-t24-3",
         "frame": "这个问题___了。",
-        "pinyin": "zhè gè wèn tí ___ le.",
+        "pinyin": "zhè ge wèn tí ___ le.",
         "meaningVi": "Vấn đề này ___ rồi.",
         "exampleHanzi": "这个问题解决了。",
-        "examplePinyin": "zhè gè wèn tí jiě jué le.",
+        "examplePinyin": "zhè ge wèn tí jiě jué le.",
         "exampleVi": "Vấn đề này giải quyết rồi.",
         "slots": {
           "promptVi": "Điền động từ 'giải quyết':",
@@ -6101,7 +6101,7 @@
           },
           {
             "hanzi": "这个三十块。",
-            "pinyin": "zhè gè sān shí kuài.",
+            "pinyin": "zhè ge sān shí kuài.",
             "vi": "Cái này 30 tệ.",
             "correct": false
           }

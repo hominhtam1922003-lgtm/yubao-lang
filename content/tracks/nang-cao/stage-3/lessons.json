@@ -1170,7 +1170,7 @@
           },
           {
             "hanzi": "我买了一个新手机。",
-            "pinyin": "wǒ mǎi le yī gè xīn shǒu jī.",
+            "pinyin": "wǒ mǎi le yī ge xīn shǒu jī.",
             "vi": "Mình mua một chiếc điện thoại mới.",
             "correct": false
           },
@@ -1644,7 +1644,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "玉宝,这个城市和以前一样吗?",
-        "pinyin": "Yù bǎo, zhè gè chéng shì hé yǐ qián yī yàng ma?",
+        "pinyin": "Yù bǎo, zhè ge chéng shì hé yǐ qián yī yàng ma?",
         "vi": "Yubao này, thành phố này có giống như trước không?",
         "mode": "npc",
         "audio": "audio/female-3e113e78210b.mp3"
@@ -1878,7 +1878,7 @@
     "roleplay": [
       {
         "npcHanzi": "这个城市变化大吗?",
-        "npcPinyin": "zhè gè chéng shì biàn huà dà ma?",
+        "npcPinyin": "zhè ge chéng shì biàn huà dà ma?",
         "npcVi": "Thành phố này thay đổi có lớn không?",
         "promptVi": "Trả lời kèm nhận xét chung:",
         "options": [
@@ -1955,7 +1955,7 @@
           },
           {
             "hanzi": "我不知道。",
-            "pinyin": "wǒ bù zhī dào.",
+            "pinyin": "wǒ bù zhī dao.",
             "vi": "Mình không biết.",
             "correct": false
           }
@@ -1998,7 +1998,7 @@
         "id": "lt-nc-t19-1",
         "speaker": "Linh",
         "hanzi": "这几年,这个城市变化很大。",
-        "pinyin": "zhè jǐ nián, zhè gè chéng shì biàn huà hěn dà.",
+        "pinyin": "zhè jǐ nián, zhè ge chéng shì biàn huà hěn dà.",
         "vi": "Mấy năm nay, thành phố này thay đổi rất lớn.",
         "voiceRole": "female",
         "audio": "audio/female-6dacf7a8591b.mp3",
@@ -2647,7 +2647,7 @@
           },
           {
             "hanzi": "我不知道。",
-            "pinyin": "wǒ bù zhī dào.",
+            "pinyin": "wǒ bù zhī dao.",
             "vi": "Mình không biết.",
             "correct": false
           }
@@ -4603,7 +4603,7 @@
       {
         "id": "p-nc-t23-1",
         "frame": "这是___，不是真的。",
-        "pinyin": "zhè shì ___, bú shì zhēn de.",
+        "pinyin": "zhè shì ___, bù shì zhēn de.",
         "meaningVi": "Đây là hiểu lầm, không phải thật.",
         "exampleHanzi": "这是误会，不是真的。",
         "examplePinyin": "zhè shì wù huì, bù shì zhēn de.",
@@ -5414,7 +5414,7 @@
       {
         "id": "p-nc-t24-2",
         "frame": "不要___谣言。",
-        "pinyin": "bú yào ___ yáo yán.",
+        "pinyin": "bù yào ___ yáo yán.",
         "meaningVi": "Đừng chuyển tiếp tin đồn.",
         "exampleHanzi": "不要转发谣言。",
         "examplePinyin": "bù yào zhuǎn fā yáo yán.",
@@ -6159,7 +6159,7 @@
         "skill": "doc",
         "promptVi": "Đọc đoạn văn và chọn câu đúng:",
         "passageHanzi": "今天朋友结婚，我们去参加婚礼。新娘很漂亮，大家唱歌跳舞，一起庆祝。我们祝福新娘，身体健康。",
-        "passagePinyin": "jīn tiān péng you jié hūn, wǒ men qù cān jiā hūn lǐ. xīn niáng hěn piào liang, dà jiā chàng gē tiào wǔ, yì qǐ qìng zhù. wǒ men zhù fú xīn niáng, shēn tǐ jiàn kāng.",
+        "passagePinyin": "jīn tiān péng you jié hūn, wǒ men qù cān jiā hūn lǐ. xīn niáng hěn piào liang, dà jiā chàng gē tiào wǔ, yī qǐ qìng zhù. wǒ men zhù fú xīn niáng, shēn tǐ jiàn kāng.",
         "passageVi": "Hôm nay bạn kết hôn, chúng mình đi dự đám cưới. Cô dâu rất xinh đẹp, mọi người hát múa, cùng nhau chúc mừng. Chúng mình chúc phúc cho cô dâu, luôn khỏe mạnh.",
         "options": [
           {
@@ -6278,7 +6278,7 @@
         "skill": "doc",
         "promptVi": "Đọc đoạn văn và chọn câu đúng:",
         "passageHanzi": "我们的城市变化很大，比以前新多了。大家分类垃圾，节约用水，一起环保，生活越来越好。",
-        "passagePinyin": "wǒ men de chéng shì biàn huà hěn dà, bǐ yǐ qián xīn duō le. dà jiā fēn lèi lā jī, jié yuē yòng shuǐ, yì qǐ huán bǎo, shēng huó yuè lái yuè hǎo.",
+        "passagePinyin": "wǒ men de chéng shì biàn huà hěn dà, bǐ yǐ qián xīn duō le. dà jiā fēn lèi lā jī, jié yuē yòng shuǐ, yī qǐ huán bǎo, shēng huó yuè lái yuè hǎo.",
         "passageVi": "Thành phố của chúng mình thay đổi rất lớn, mới hơn trước nhiều. Mọi người phân loại rác, tiết kiệm nước, cùng nhau bảo vệ môi trường, cuộc sống ngày càng tốt hơn.",
         "options": [
           {

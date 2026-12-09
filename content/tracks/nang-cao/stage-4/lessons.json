@@ -75,10 +75,10 @@
       {
         "id": "p-nc-t25-2",
         "frame": "这个___很有意思。",
-        "pinyin": "zhè gè ___ hěn yǒu yì si.",
+        "pinyin": "zhè ge ___ hěn yǒu yì si.",
         "meaningVi": "___ này rất thú vị.",
         "exampleHanzi": "这个行业很有意思。",
-        "examplePinyin": "zhè gè háng yè hěn yǒu yì si.",
+        "examplePinyin": "zhè ge háng yè hěn yǒu yì si.",
         "exampleVi": "ngành nghề này rất thú vị.",
         "slots": {
           "promptVi": "Điền từ đúng vào chỗ trống:",
@@ -106,7 +106,7 @@
       {
         "id": "p-nc-t25-3",
         "frame": "我们一起面对___。",
-        "pinyin": "wǒ men yì qǐ miàn duì ___.",
+        "pinyin": "wǒ men yī qǐ miàn duì ___.",
         "meaningVi": "Chúng mình cùng đối mặt với ___.",
         "exampleHanzi": "我们一起面对挑战。",
         "examplePinyin": "wǒ men yī qǐ miàn duì tiǎo zhàn.",
@@ -163,7 +163,7 @@
           },
           {
             "hanzi": "我不知道。",
-            "pinyin": "wǒ bù zhī dào.",
+            "pinyin": "wǒ bù zhī dao.",
             "vi": "Mình không biết.",
             "correct": false
           },
@@ -181,7 +181,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "这个行业怎么样？",
-        "pinyin": "zhè gè háng yè zěn me yàng?",
+        "pinyin": "zhè ge háng yè zěn me yàng?",
         "vi": "Ngành này thế nào?",
         "mode": "npc",
         "audio": "audio/female-321542036417.mp3",
@@ -191,7 +191,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "这个行业很有意思，我很喜欢。",
-        "pinyin": "zhè gè háng yè hěn yǒu yì si, wǒ hěn xǐ huan.",
+        "pinyin": "zhè ge háng yè hěn yǒu yì si, wǒ hěn xǐ huan.",
         "vi": "Ngành này rất thú vị, mình rất thích.",
         "mode": "tiles",
         "goalLabel": "Nói cảm nhận về ngành",
@@ -230,7 +230,7 @@
           },
           {
             "hanzi": "我不知道。",
-            "pinyin": "wǒ bù zhī dào.",
+            "pinyin": "wǒ bù zhī dao.",
             "vi": "Mình không biết.",
             "correct": false
           },
@@ -447,13 +447,13 @@
       },
       {
         "npcHanzi": "你为什么想做这个行业？",
-        "npcPinyin": "nǐ wèi shén me xiǎng zuò zhè gè háng yè?",
+        "npcPinyin": "nǐ wèi shén me xiǎng zuò zhè ge háng yè?",
         "npcVi": "Vì sao bạn muốn làm ngành này?",
         "promptVi": "Nói lý do chọn ngành:",
         "options": [
           {
             "hanzi": "因为我喜欢这个行业。",
-            "pinyin": "yīn wèi wǒ xǐ huan zhè gè háng yè.",
+            "pinyin": "yīn wèi wǒ xǐ huan zhè ge háng yè.",
             "vi": "Vì mình thích ngành này.",
             "correct": true
           },
@@ -527,7 +527,7 @@
         "id": "lt-nc-t25-3",
         "speaker": "Linh",
         "hanzi": "这个行业怎么样？",
-        "pinyin": "zhè gè háng yè zěn me yàng?",
+        "pinyin": "zhè ge háng yè zěn me yàng?",
         "vi": "Ngành này thế nào?",
         "voiceRole": "female",
         "audio": "audio/female-321542036417.mp3",
@@ -537,7 +537,7 @@
         "id": "lt-nc-t25-4",
         "speaker": "Yubao",
         "hanzi": "这个行业很有意思，我很喜欢。",
-        "pinyin": "zhè gè háng yè hěn yǒu yì si, wǒ hěn xǐ huan.",
+        "pinyin": "zhè ge háng yè hěn yǒu yì si, wǒ hěn xǐ huan.",
         "vi": "Ngành này rất thú vị, mình rất thích.",
         "voiceRole": "male",
         "audio": "audio/male-1e1344b06e9a.mp3",
@@ -908,7 +908,7 @@
           },
           {
             "hanzi": "我不知道。",
-            "pinyin": "wǒ bù zhī dào.",
+            "pinyin": "wǒ bù zhī dao.",
             "vi": "Mình không biết.",
             "correct": false
           },
@@ -975,7 +975,7 @@
           },
           {
             "hanzi": "我不知道。",
-            "pinyin": "wǒ bù zhī dào.",
+            "pinyin": "wǒ bù zhī dao.",
             "vi": "Mình không biết.",
             "correct": false
           },
@@ -1655,7 +1655,7 @@
           },
           {
             "hanzi": "我不知道。",
-            "pinyin": "wǒ bù zhī dào.",
+            "pinyin": "wǒ bù zhī dao.",
             "vi": "Mình không biết.",
             "correct": false
           },
@@ -1722,7 +1722,7 @@
           },
           {
             "hanzi": "我不知道。",
-            "pinyin": "wǒ bù zhī dào.",
+            "pinyin": "wǒ bù zhī dao.",
             "vi": "Mình không biết.",
             "correct": false
           },
@@ -2403,7 +2403,7 @@
           },
           {
             "hanzi": "我不知道。",
-            "pinyin": "wǒ bù zhī dào.",
+            "pinyin": "wǒ bù zhī dao.",
             "vi": "Mình không biết.",
             "correct": false
           },
@@ -2470,7 +2470,7 @@
           },
           {
             "hanzi": "我不知道。",
-            "pinyin": "wǒ bù zhī dào.",
+            "pinyin": "wǒ bù zhī dao.",
             "vi": "Mình không biết.",
             "correct": false
           },

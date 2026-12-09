@@ -3086,7 +3086,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "玉宝，你家有几个人？",
-        "pinyin": "Yù bǎo, nǐ jiā yǒu jǐ gè rén?",
+        "pinyin": "Yù bǎo, nǐ jiā yǒu jǐ ge rén?",
         "vi": "Yubao, nhà bạn có mấy người?",
         "mode": "npc",
         "audio": "audio/female-853315af919c.mp3"
@@ -3340,7 +3340,7 @@
     "roleplay": [
       {
         "npcHanzi": "你家有几个人？",
-        "npcPinyin": "nǐ jiā yǒu jǐ gè rén?",
+        "npcPinyin": "nǐ jiā yǒu jǐ ge rén?",
         "npcVi": "Nhà bạn có mấy người?",
         "promptVi": "Trả lời nhà mình có 4 người:",
         "options": [
@@ -3375,7 +3375,7 @@
         "options": [
           {
             "hanzi": "有，我有一个姐姐。",
-            "pinyin": "yǒu, wǒ yǒu yī gè jiě jie.",
+            "pinyin": "yǒu, wǒ yǒu yī ge jiě jie.",
             "vi": "Có, mình có một chị gái.",
             "correct": true
           },
@@ -3929,7 +3929,7 @@
           },
           {
             "hanzi": "你家有几个人？",
-            "pinyin": "nǐ jiā yǒu jǐ gè rén?",
+            "pinyin": "nǐ jiā yǒu jǐ ge rén?",
             "vi": "Nhà bạn có mấy người?",
             "correct": false
           },
@@ -5371,7 +5371,7 @@
       "examples": [
         {
           "hanzi": "请问，这个多少钱？",
-          "pinyin": "qǐng wèn, zhè gè duō shao qián?",
+          "pinyin": "qǐng wèn, zhè ge duō shao qián?",
           "vi": "Xin hỏi, cái này bao nhiêu tiền ạ?",
           "audio": "audio/teacher-ffc220ed0836.mp3",
           "audioSlow": "audio/slow-f898580ae3d1.mp3"
@@ -5400,10 +5400,10 @@
       {
         "id": "p-t7-1",
         "frame": "请问，这个多少___？",
-        "pinyin": "qǐng wèn, zhè gè duō shao ___?",
+        "pinyin": "qǐng wèn, zhè ge duō shao ___?",
         "meaningVi": "Xin hỏi, cái này bao nhiêu tiền?",
         "exampleHanzi": "请问，这个多少钱？",
-        "examplePinyin": "qǐng wèn, zhè gè duō shao qián?",
+        "examplePinyin": "qǐng wèn, zhè ge duō shao qián?",
         "exampleVi": "Xin hỏi, cái này bao nhiêu tiền?",
         "slots": {
           "promptVi": "Điền từ chuẩn để hỏi giá tiền:",
@@ -5463,10 +5463,10 @@
       {
         "id": "p-t7-3",
         "frame": "这个五十___。",
-        "pinyin": "zhè gè wǔ shí ___.",
+        "pinyin": "zhè ge wǔ shí ___.",
         "meaningVi": "Cái này 50 ___.",
         "exampleHanzi": "这个五十块。",
-        "examplePinyin": "zhè gè wǔ shí kuài.",
+        "examplePinyin": "zhè ge wǔ shí kuài.",
         "exampleVi": "Cái này 50 tệ.",
         "slots": {
           "promptVi": "Điền đơn vị tiền tệ:",
@@ -5506,14 +5506,14 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "请问，这个多少钱？",
-        "pinyin": "qǐng wèn, zhè gè duō shao qián?",
+        "pinyin": "qǐng wèn, zhè ge duō shao qián?",
         "vi": "Cho mình hỏi, cái này bao nhiêu tiền?",
         "mode": "choice",
         "goalLabel": "Hỏi giá món đồ",
         "choices": [
           {
             "hanzi": "请问，这个多少钱？",
-            "pinyin": "qǐng wèn, zhè gè duō shao qián?",
+            "pinyin": "qǐng wèn, zhè ge duō shao qián?",
             "vi": "Cho mình hỏi, cái này bao nhiêu tiền?",
             "correct": true
           },
@@ -5537,7 +5537,7 @@
         "speaker": "Chủ tiệm",
         "voiceRole": "female",
         "hanzi": "这个四十块。",
-        "pinyin": "zhè gè sì shí kuài.",
+        "pinyin": "zhè ge sì shí kuài.",
         "vi": "Cái này 40 tệ.",
         "mode": "npc",
         "audio": "audio/female-24529ac3a810.mp3"
@@ -5566,7 +5566,7 @@
           },
           {
             "hanzi": "好，我买这个！",
-            "pinyin": "hǎo, wǒ mǎi zhè gè!",
+            "pinyin": "hǎo, wǒ mǎi zhè ge!",
             "vi": "Được, mình mua cái này!",
             "correct": false
           }
@@ -5585,7 +5585,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "好的，我买这个！谢谢！",
-        "pinyin": "hǎo de, wǒ mǎi zhè gè! xiè xie!",
+        "pinyin": "hǎo de, wǒ mǎi zhè ge! xiè xie!",
         "vi": "Vâng, mình mua cái này! Cảm ơn ạ!",
         "mode": "choice",
         "goalLabel": "Chốt mua và cảm ơn",
@@ -5593,19 +5593,19 @@
         "choices": [
           {
             "hanzi": "好的，我买这个！谢谢！",
-            "pinyin": "hǎo de, wǒ mǎi zhè gè! xiè xie!",
+            "pinyin": "hǎo de, wǒ mǎi zhè ge! xiè xie!",
             "vi": "Được, mình mua cái này! Cảm ơn!",
             "correct": true
           },
           {
             "hanzi": "我不买这个。",
-            "pinyin": "wǒ bù mǎi zhè gè.",
+            "pinyin": "wǒ bù mǎi zhè ge.",
             "vi": "Mình không mua cái này.",
             "correct": false
           },
           {
             "hanzi": "这个太贵了！",
-            "pinyin": "zhè gè tài guì le!",
+            "pinyin": "zhè ge tài guì le!",
             "vi": "Cái này đắt quá!",
             "correct": false
           }
@@ -5698,7 +5698,7 @@
         "kind": "fill-blank",
         "promptVi": "Hỏi giá chuẩn nhất: 「这个___钱？」",
         "hanziPrompt": "这个___钱？",
-        "pinyinPrompt": "zhè gè ___ qián?",
+        "pinyinPrompt": "zhè ge ___ qián?",
         "options": [
           {
             "label": "多少",
@@ -5736,7 +5736,7 @@
         "kind": "meaning-choice",
         "promptVi": "Câu 「这个东西不贵，很便宜。」 nghĩa là gì?",
         "hanziPrompt": "这个东西不贵，很便宜。",
-        "pinyinPrompt": "zhè gè dōng xi bù guì, hěn pián yi.",
+        "pinyinPrompt": "zhè ge dōng xi bù guì, hěn pián yi.",
         "options": [
           {
             "label": "Cái này không đắt, rất rẻ.",
@@ -5767,7 +5767,7 @@
         "options": [
           {
             "hanzi": "请问，这个多少钱？",
-            "pinyin": "qǐng wèn, zhè gè duō shao qián?",
+            "pinyin": "qǐng wèn, zhè ge duō shao qián?",
             "vi": "Xin hỏi, cái này bao nhiêu tiền ạ?",
             "correct": true
           },
@@ -5791,7 +5791,7 @@
       },
       {
         "npcHanzi": "这个五十块。",
-        "npcPinyin": "zhè gè wǔ shí kuài.",
+        "npcPinyin": "zhè ge wǔ shí kuài.",
         "npcVi": "Cái này 50 tệ.",
         "promptVi": "Chê đắt và xin bớt chút:",
         "options": [
@@ -5826,7 +5826,7 @@
         "options": [
           {
             "hanzi": "好的，我买这个，谢谢！",
-            "pinyin": "hǎo de, wǒ mǎi zhè gè, xiè xie!",
+            "pinyin": "hǎo de, wǒ mǎi zhè ge, xiè xie!",
             "vi": "Vâng, mình mua cái này, cảm ơn!",
             "correct": true
           },
@@ -5893,7 +5893,7 @@
         "id": "tr-7-2",
         "speaker": "Yubao",
         "hanzi": "请问，这个杯子多少钱？",
-        "pinyin": "qǐng wèn, zhè gè bēi zi duō shao qián?",
+        "pinyin": "qǐng wèn, zhè ge bēi zi duō shao qián?",
         "vi": "Xin hỏi, chiếc cốc này bao nhiêu tiền ạ?",
         "voiceRole": "male",
         "audio": "audio/male-2c3d8948219f.mp3",
@@ -5903,7 +5903,7 @@
         "id": "tr-7-3",
         "speaker": "Chủ tiệm",
         "hanzi": "这个杯子四十块钱。",
-        "pinyin": "zhè gè bēi zi sì shí kuài qián.",
+        "pinyin": "zhè ge bēi zi sì shí kuài qián.",
         "vi": "Chiếc cốc này 40 tệ.",
         "voiceRole": "female",
         "audio": "audio/female-3d56cfc17794.mp3",
@@ -6349,7 +6349,7 @@
           },
           {
             "hanzi": "这个多少钱？",
-            "pinyin": "zhè gè duō shao qián?",
+            "pinyin": "zhè ge duō shao qián?",
             "vi": "Cái này bao nhiêu tiền?",
             "correct": false
           },
@@ -7020,7 +7020,7 @@
         "skill": "doc",
         "promptVi": "Đọc đoạn văn và chọn câu trả lời đúng.",
         "passageHanzi": "小玲是我的同学。下午，小玲去买东西。小玲买了一个杯。杯很便宜，小玲很高兴。",
-        "passagePinyin": "Linh shì wǒ de tóng xué. xià wǔ, Linh qù mǎi dōng xi. Linh mǎi le yí gè bēi. bēi hěn pián yi, Linh hěn gāo xìng.",
+        "passagePinyin": "Linh shì wǒ de tóng xué. xià wǔ, Linh qù mǎi dōng xi. Linh mǎi le yī ge bēi. bēi hěn pián yi, Linh hěn gāo xìng.",
         "passageVi": "Linh là bạn học của mình. Buổi chiều, Linh đi mua đồ. Linh mua một cái cốc. Cái cốc rất rẻ, Linh rất vui.",
         "options": [
           {

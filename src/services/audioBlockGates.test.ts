@@ -42,6 +42,7 @@ import {
   verifyJaSentenceReading,
   verifyJaVaRowConvention,
   verifyTrackReadingKnownPercentEntry,
+  verifyZhNeutralTonePair,
   verifyZhPinyinPair,
   verifyZhSentencePolyphonePinyin,
   verifyZhYiBuCitationPair,
@@ -929,6 +930,15 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(verifyZhYiBuCitationPair('不是，我是小玲。', 'bù shì, wǒ shì Xiǎo líng.').ok).toBe(true);
     expect(verifyZhYiBuCitationPair('我们一起去。', 'wǒ men yī qǐ qù.').ok).toBe(true);
     expect(verifyZhYiBuCitationPair('意思很有趣', 'yì si hěn yǒu qù').ok).toBe(true);
+
+    // DT2-026: quy ước thanh trung tính từ điển (25 mục cốt lõi: 这个/那个/一个/东西/告诉/意思/喜欢/朋友/知道...)
+    expect(all.dt2026.ok).toBe(true);
+    expect(all.dt2026.checked).toBeGreaterThanOrEqual(16_000);
+    expect(all.dt2026.errors).toEqual([]);
+    expect(verifyZhNeutralTonePair('这个苹果很好吃。', 'zhè gè píng guǒ hěn hǎo chī.').ok).toBe(false);
+    expect(verifyZhNeutralTonePair('我喜欢这个东西。', 'wǒ xǐ huān zhè ge dōng xī.').ok).toBe(false);
+    expect(verifyZhNeutralTonePair('这个苹果很好吃。', 'zhè ge píng guǒ hěn hǎo chī.').ok).toBe(true);
+    expect(verifyZhNeutralTonePair('东西方文化在这个国家融合。', 'dōng xī fāng wén huà zài zhè ge guó jiā róng hé.').ok).toBe(true);
   }, 15_000);
 
   it('Tab C (YL-111 / DT2-020): 4 file WOFF2 subset SC/JP phủ 100% cmap (0 thiếu glyph), đúng ngân sách <=300/250/550 KB & bắt cứng WOFF2 hỏng', () => {

@@ -1381,6 +1381,12 @@ function alignHanziUnitsForPinyin(hanzi, pyTokens) {
   return collapsed.length === pyTokens.length ? collapsed : null;
 }
 
+const PY_BOUND_L = '(?<![a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü])';
+const PY_BOUND_R = '(?![a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü])';
+const BU_UNALIGNED_RE = new RegExp(`${PY_BOUND_L}bú${PY_BOUND_R}`, 'i');
+const YI2_UNALIGNED_RE = new RegExp(`${PY_BOUND_L}yí\\s+(?:gè|ge|gòng|dìng|yàng|cì|xià|bàn|kuài|kuàir|jiàn|fèn|duàn|jù|shù|lù|shùn|zhì|xiàng|tào|bù|huì|huìr|zhèn|fān|zhòng)${PY_BOUND_R}`, 'i');
+const YI4_UNALIGNED_RE = new RegExp(`${PY_BOUND_L}yì\\s+(?:qǐ|bān|biān|zhí|xiē|diǎn|diǎnr|tiān|nián|zhǒng|zhāng|bǎi|qiān|wàn|běn|bēi|tiáo|zhī|zhǐ|gèng|tóng|shēng|kǒu|shǒu|xīn|zǎo|wǎn|shí|xīng|fēn|mǐ|gōng|liǎng|chǎng|jiā|bù|qún|zuò|pái|duī|píng|wǎn|pán|háng|kē|máo|jiǎo|duǒ|fēng|bǎ|tái|liàng|jià|sōu|dòng|suǒ|shǒu|piān|jié|mén|táng|cì|huí|biàn|zhèn|fān|tàng|dùn|yǎn|xià)${PY_BOUND_R}`, 'i');
+
 export function verifyZhYiBuCitationPair(hanzi, pinyinText) {
   const hz = String(hanzi || '');
   const py = String(pinyinText || '');
@@ -1399,14 +1405,10 @@ export function verifyZhYiBuCitationPair(hanzi, pinyinText) {
       }
     }
   } else {
-    if ((!hz || hz.includes('不')) && /\bbú\b/i.test(py)) {
+    if ((!hz || hz.includes('不')) && BU_UNALIGNED_RE.test(py)) {
       issues.push('DT2025_NON_CITATION_BU:unaligned:bú->bù');
     }
-    if (
-      (!hz || hz.includes('一')) &&
-      (/\byí\s+(?:gè|ge|gòng|dìng|yàng|cì|xià|bàn|kuài|kuàir|jiàn|fèn|duàn|jù|shù|lù|shùn|zhì|xiàng|tào|bù|huì|huìr|zhèn|fān|zhòng)\b/i.test(py) ||
-        /\byì\s+(?:qǐ|bān|biān|zhí|xiē|diǎn|diǎnr|tiān|nián|zhǒng|zhāng|bǎi|qiān|wàn|běn|bēi|tiáo|zhī|zhǐ|gèng|tóng|shēng|kǒu|shǒu|xīn|zǎo|wǎn|shí|xīng|fēn|mǐ|gōng|liǎng|chǎng|jiā|bù|qún|zuò|pái|duī|píng|wǎn|pán|háng|kē|máo|jiǎo|duǒ|fēng|bǎ|tái|liàng|jià|sōu|dòng|suǒ|shǒu|piān|jié|mén|táng|cì|huí|biàn|zhèn|fān|tàng|dùn|yǎn|xià)\b/i.test(py))
-    ) {
+    if ((!hz || hz.includes('一')) && (YI2_UNALIGNED_RE.test(py) || YI4_UNALIGNED_RE.test(py))) {
       issues.push('DT2025_NON_CITATION_YI:unaligned:yí/yì->yī');
     }
   }
@@ -1475,6 +1477,117 @@ export function checkZhYiBuSandhiConvention({ root = DEFAULT_ROOT } = {}) {
   return { ok: errors.length === 0, checked, convention: 'citation-tone (一=yī, 不=bù; surface computed by YL-142)', errors };
 }
 
+// =========================================================================
+// 20. DT2-026 — Unified Modern Chinese Dictionary neutral-tone lexicon gate
+//     Enforces 25 canonical neutral-tone entries (这个/那个/一个/东西/告诉/意思/
+//     喜欢/朋友/漂亮/休息/时候/事情/明白/认识/衣服/先生/谢谢/客气/关系/眼睛/孩子/知道)
+// =========================================================================
+const mkPyPairRe = (a, b) => new RegExp(`${PY_BOUND_L}${a}\\s+${b}${PY_BOUND_R}`, 'i');
+const DT2026_NEUTRAL_TONE_RULES = [
+  { hanzi: '这个', bad: mkPyPairRe('zhè', 'gè'), good: 'zhè ge' },
+  { hanzi: '那个', bad: mkPyPairRe('nà', 'gè'), good: 'nà ge' },
+  { hanzi: '哪个', bad: mkPyPairRe('nǎ', 'gè'), good: 'nǎ ge' },
+  { hanzi: '一个', bad: mkPyPairRe('yī', 'gè'), good: 'yī ge' },
+  { hanzi: '几个', bad: mkPyPairRe('jǐ', 'gè'), good: 'jǐ ge' },
+  { hanzi: '每个', bad: mkPyPairRe('měi', 'gè'), good: 'měi ge' },
+  { hanzi: '东西', bad: mkPyPairRe('dōng', 'xī'), good: 'dōng xi', skipIfHanzi: /(各奔东西|东西方|东西南北)/ },
+  { hanzi: '告诉', bad: mkPyPairRe('gào', 'sù'), good: 'gào su' },
+  { hanzi: '意思', bad: mkPyPairRe('yì', 'sī'), good: 'yì si' },
+  { hanzi: '喜欢', bad: mkPyPairRe('xǐ', 'huān'), good: 'xǐ huan' },
+  { hanzi: '朋友', bad: mkPyPairRe('péng', 'yǒu'), good: 'péng you' },
+  { hanzi: '漂亮', bad: mkPyPairRe('piào', 'liàng'), good: 'piào liang' },
+  { hanzi: '休息', bad: mkPyPairRe('xiū', 'xī'), good: 'xiū xi' },
+  { hanzi: '时候', bad: mkPyPairRe('shí', 'hòu'), good: 'shí hou' },
+  { hanzi: '事情', bad: mkPyPairRe('shì', 'qíng'), good: 'shì qing' },
+  { hanzi: '明白', bad: mkPyPairRe('míng', 'bái'), good: 'míng bai' },
+  { hanzi: '认识', bad: mkPyPairRe('rèn', 'shí'), good: 'rèn shi' },
+  { hanzi: '衣服', bad: mkPyPairRe('yī', 'fú'), good: 'yī fu' },
+  { hanzi: '先生', bad: mkPyPairRe('xiān', 'shēng'), good: 'xiān sheng' },
+  { hanzi: '谢谢', bad: mkPyPairRe('xiè', 'xiè'), good: 'xiè xie' },
+  { hanzi: '客气', bad: mkPyPairRe('kè', 'qì'), good: 'kè qi' },
+  { hanzi: '关系', bad: mkPyPairRe('guān', 'xì'), good: 'guān xi' },
+  { hanzi: '眼睛', bad: mkPyPairRe('yǎn', 'jīng'), good: 'yǎn jing' },
+  { hanzi: '孩子', bad: mkPyPairRe('hái', 'zǐ'), good: 'hái zi' },
+  { hanzi: '知道', bad: mkPyPairRe('zhī', 'dào'), good: 'zhī dao' },
+];
+
+export function verifyZhNeutralTonePair(hanzi, pinyinText) {
+  const hz = String(hanzi || '');
+  const py = String(pinyinText || '');
+  if (!py) return { ok: true, issues: [] };
+  const issues = [];
+  for (const rule of DT2026_NEUTRAL_TONE_RULES) {
+    if (rule.skipIfHanzi && hz && rule.skipIfHanzi.test(hz)) continue;
+    if (hz && !hz.includes(rule.hanzi)) continue;
+    if (rule.bad.test(py)) {
+      issues.push(`DT2026_NON_NEUTRAL:${rule.hanzi}:expected=${rule.good}`);
+    }
+  }
+  return { ok: issues.length === 0, issues };
+}
+
+export function checkZhNeutralToneConvention({ root = DEFAULT_ROOT } = {}) {
+  const errors = [];
+  let checked = 0;
+  const zhFiles = [];
+  const walk = (d) => {
+    if (!fs.existsSync(d)) return;
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) {
+        if (e.name === 'en' || e.name === 'ja') continue;
+        walk(p);
+      } else if (e.name.endsWith('.json') && e.name !== 'radicals.json' && e.name !== 'vi-traps.json') {
+        zhFiles.push(p);
+      }
+    }
+  };
+  walk(path.join(root, 'content'));
+
+  const PAIR_KEYS = [
+    ['hanzi', 'pinyin'],
+    ['w', 'pinyin'],
+    ['pattern', 'pinyin'],
+    ['exampleHanzi', 'examplePinyin'],
+    ['hanziPrompt', 'pinyinPrompt'],
+    ['npcHanzi', 'npcPinyin'],
+    ['passage', 'passagePinyin'],
+  ];
+
+  for (const abs of zhFiles) {
+    const rel = path.relative(root, abs).replace(/\\/g, '/');
+    const data = JSON.parse(fs.readFileSync(abs, 'utf8'));
+    const scan = (node, id) => {
+      if (Array.isArray(node)) {
+        node.forEach((v) => scan(v, id));
+        return;
+      }
+      if (!node || typeof node !== 'object') return;
+      const nid = node.id || id;
+      const handled = new Set();
+      for (const [hk, pk] of PAIR_KEYS) {
+        if (typeof node[pk] === 'string' && typeof node[hk] === 'string') {
+          handled.add(pk);
+          checked += 1;
+          const res = verifyZhNeutralTonePair(node[hk], node[pk]);
+          if (!res.ok) errors.push({ file: rel, id: nid, field: pk, hanzi: node[hk], pinyin: node[pk], issues: res.issues });
+        }
+      }
+      for (const pk of ['pinyin', 'examplePinyin', 'pinyinPrompt', 'npcPinyin', 'passagePinyin']) {
+        if (!handled.has(pk) && typeof node[pk] === 'string') {
+          checked += 1;
+          const ctxH = node.hanzi || node.target || node.answer || node.expectedHanzi || '';
+          const res = verifyZhNeutralTonePair(ctxH, node[pk]);
+          if (!res.ok) errors.push({ file: rel, id: nid, field: pk, hanzi: ctxH, pinyin: node[pk], issues: res.issues });
+        }
+      }
+      for (const v of Object.values(node)) scan(v, nid);
+    };
+    scan(data, null);
+  }
+  return { ok: errors.length === 0, checked, rulesCount: DT2026_NEUTRAL_TONE_RULES.length, errors };
+}
+
 export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2017 = checkEnIpaAgainstCmudict({ root });
   const yl028 = checkZhPinyinIntegrity({ root });
@@ -1495,12 +1608,13 @@ export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2044 = checkNoSentinelFrequencies({ root });
   const yl023 = checkZhPolyphoneGlossAlignment({ root });
   const dt2025 = checkZhYiBuSandhiConvention({ root });
+  const dt2026 = checkZhNeutralToneConvention({ root });
 
   const ok =
     dt2017.ok && yl028.ok && yl029.ok && dt2030.ok && yl073.ok &&
     dt2032.ok && dt2034.ok && dt2035.ok && yl046.ok && yl048.ok &&
-    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok && dt2038.ok && dt2044.ok && yl023.ok && dt2025.ok;
-  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024, dt2038, dt2044, yl023, dt2025 };
+    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok && dt2038.ok && dt2044.ok && yl023.ok && dt2025.ok && dt2026.ok;
+  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024, dt2038, dt2044, yl023, dt2025, dt2026 };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -1527,6 +1641,7 @@ if (isMain) {
     dt2044_sentinelFreq: { checked: res.dt2044.checked, errors: res.dt2044.errors.length },
     yl023_polyphoneGloss: { checked: res.yl023.checked, rules: res.yl023.rulesCount, errors: res.yl023.errors.length },
     dt2025_yiBuCitation: { checked: res.dt2025.checked, convention: res.dt2025.convention, errors: res.dt2025.errors.length },
+    dt2026_neutralTone: { checked: res.dt2026.checked, rules: res.dt2026.rulesCount, errors: res.dt2026.errors.length },
   }, null, 2));
   if (!res.ok) {
     if (res.dt2017.errors.length) console.error('[DT2-017 errors]:', res.dt2017.errors.slice(0, 15));
