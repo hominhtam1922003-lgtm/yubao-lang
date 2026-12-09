@@ -1,0 +1,160 @@
+{
+  "gate": "Anti-Clip-Bleed & Content Integrity Gate (ZH + EN + JA)",
+  "generatedAt": "2026-12-09T15:05:35.415741+00:00",
+  "seed": 2026120911,
+  "structural": {
+    "totalMp3sScanned": 17851,
+    "collisionsCount": 0,
+    "durationAnomaliesCount": 0,
+    "shortClipsScanned": 5183,
+    "multiBurstSuspectsCount": 0
+  },
+  "whisperSweep": {
+    "totalSampled": 15,
+    "passed": 15,
+    "failed": 0,
+    "hallucinationsCount": 0,
+    "passRatePct": 100.0
+  },
+  "collisions": [],
+  "durationAnomalies": [],
+  "multiBurstSuspects": [],
+  "whisperFailures": [],
+  "whisperResults": [
+    {
+      "audio": "audio/formal-23678ee22114.mp3",
+      "lang": "zh",
+      "text": "可以。请问您要转账多少钱？",
+      "asr": "可以请问你要转账多少钱",
+      "similarity": 0.909,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/teacher-cd4da6d31e78.mp3",
+      "lang": "zh",
+      "text": "我头疼得厉害。",
+      "asr": "我头疼的厉害",
+      "similarity": 0.833,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/teacher-f33986183802.mp3",
+      "lang": "zh",
+      "text": "我想买直达的航班。",
+      "asr": "我想買直達的航班",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/male-bad4e2d8cad7.mp3",
+      "lang": "zh",
+      "text": "我统计了订单和客户。",
+      "asr": "我统计了订单和客户",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/teacher-054108d2b406.mp3",
+      "lang": "zh",
+      "text": "接下来",
+      "asr": "接下来",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/506d4b16c10a.mp3",
+      "lang": "en",
+      "text": "Everyone agrees that it feels very snowy.",
+      "asr": "Everyone agrees that it feels very snowy.",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/ee2545c5c80a.mp3",
+      "lang": "en",
+      "text": "You will often hear \"diplomacy\" in natural conversation.",
+      "asr": "You will often hear diplomacy in natural conversation.",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/c8efc6334120.mp3",
+      "lang": "en",
+      "text": "You can apply \"corroborate\" naturally in B2 discussions.",
+      "asr": "You can apply corroborate naturally in B2 discussions.",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/281ea0e18785.mp3",
+      "lang": "en",
+      "text": "This lightweight scarf is woven from natural silk.",
+      "asr": "This lightweight scarf is woven from natural silk.",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/9c9792194bc5.mp3",
+      "lang": "en",
+      "text": "She walked toward the gate with a big smile.",
+      "asr": "She walked toward the gate with a big smile.",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/38d339cc3b9d.mp3",
+      "lang": "ja",
+      "text": "毎日十分でも続ける習慣を作ることです！",
+      "asr": "毎日十分でも続ける習慣を作ることです",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/24a09d65e20b.mp3",
+      "lang": "ja",
+      "text": "ペットボトルをきちんとリサイクルします。",
+      "asr": "ペットボトルをきちんとリサイクルします",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/9c95cd901552.mp3",
+      "lang": "ja",
+      "text": "芝生の上に座って休みます。",
+      "asr": "シバフの上に座って休みます",
+      "similarity": 0.8,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/c4286344ab4d.mp3",
+      "lang": "ja",
+      "text": "机の上を整理整頓すると勉強がはかどります。",
+      "asr": "机の上を整理整図すると勉強がはかどります",
+      "similarity": 0.95,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/1d048c5b7b87.mp3",
+      "lang": "ja",
+      "text": "揺るぎない基礎があればN2も怖くありません。",
+      "asr": "ゆるぎない基礎があればN2も怖くありません。",
+      "similarity": 0.952,
+      "hallucination": false,
+      "ok": true
+    }
+  ]
+}
