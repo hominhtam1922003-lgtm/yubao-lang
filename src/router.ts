@@ -81,8 +81,11 @@ export async function startRouter(root: HTMLElement): Promise<void> {
   const settings = await ensureSettings();
   document.documentElement.dataset.theme = settings.theme;
 
+  let activeNavHash: string | null = null;
+
   const navigate = async () => {
     const seq = ++navSeq;
+    activeNavHash = window.location.hash;
     const run = (async () => {
       if (currentCleanup) {
         try {
@@ -299,8 +302,15 @@ export async function startRouter(root: HTMLElement): Promise<void> {
     } finally {
       if (activeNavPromise === run) {
         activeNavPromise = null;
+        activeNavHash = null;
       }
     }
+  };
+
+  const onHashChange = () => {
+    // Bỏ qua sự kiện hashchange trễ trùng đúng hash đang điều hướng dở (tránh tự huỷ navSeq giữa chừng trong happy-dom & trình duyệt)
+    if (activeNavPromise && window.location.hash === activeNavHash) return;
+    void navigate();
   };
 
   const onSameHashClick = (ev: MouseEvent) => {
@@ -314,12 +324,12 @@ export async function startRouter(root: HTMLElement): Promise<void> {
     }
   };
 
-  window.addEventListener('hashchange', navigate);
-  window.addEventListener('popstate', navigate);
+  window.addEventListener('hashchange', onHashChange);
+  window.addEventListener('popstate', onHashChange);
   document.addEventListener('click', onSameHashClick);
   teardownActiveRouter = () => {
-    window.removeEventListener('hashchange', navigate);
-    window.removeEventListener('popstate', navigate);
+    window.removeEventListener('hashchange', onHashChange);
+    window.removeEventListener('popstate', onHashChange);
     document.removeEventListener('click', onSameHashClick);
   };
   await navigate();

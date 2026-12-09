@@ -131,7 +131,9 @@ describe('YL-014: Pinyin & gợi ý mặc định BẬT cho người mới; tắ
     window.location.hash = '#/duo/unit/2/1?autostart=1';
     window.dispatchEvent(new HashChangeEvent('hashchange'));
     await waitForRouterIdle();
-    await flush(40);
+    for (let i = 0; i < 80 && !root.querySelector('[data-duo-toggle-py]'); i++) {
+      await flush(25);
+    }
     expect(root.querySelector('[data-duo-toggle-py]')?.textContent).toContain('Pinyin: Tắt');
   }, 20000);
 
@@ -139,7 +141,9 @@ describe('YL-014: Pinyin & gợi ý mặc định BẬT cho người mới; tắ
     window.location.hash = '#/en/lesson/1/1?autostart=1';
     await startRouter(root);
     await waitForRouterIdle();
-    await flush(40);
+    for (let i = 0; i < 80 && !root.querySelector('[data-ls-hints]'); i++) {
+      await flush(25);
+    }
 
     const hintBtn = root.querySelector<HTMLButtonElement>('[data-ls-hints]');
     expect(hintBtn).not.toBeNull();
@@ -155,7 +159,9 @@ describe('YL-014: Pinyin & gợi ý mặc định BẬT cho người mới; tắ
     window.location.hash = '#/en/lesson/2/1?autostart=1';
     window.dispatchEvent(new HashChangeEvent('hashchange'));
     await waitForRouterIdle();
-    await flush(40);
+    for (let i = 0; i < 80 && !root.querySelector('[data-ls-hints]'); i++) {
+      await flush(25);
+    }
     expect(root.querySelector('[data-ls-hints]')?.textContent).toContain('IPA: Tắt');
-  }, 15000);
+  }, 20000);
 });

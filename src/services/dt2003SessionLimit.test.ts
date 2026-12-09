@@ -178,10 +178,14 @@ describe('DT2-003: Điểm dừng phiên theo band + màn hình nghỉ không ph
     window.location.hash = '#/en/lesson/1/1';
     await startRouter(root);
     await waitForRouterIdle();
-    await flush(30);
+    for (let i = 0; i < 120 && !root.querySelector('[data-lang-start]'); i++) {
+      await flush(25);
+    }
 
     root.querySelector<HTMLButtonElement>('[data-lang-start]')?.click();
-    await flush(30);
+    for (let i = 0; i < 80 && !root.querySelector('[data-session-limit-chip]'); i++) {
+      await flush(25);
+    }
     expect(root.querySelector('[data-session-limit-chip]')?.textContent).toContain('5p');
 
     for (let tries = 0; tries < 4 && !document.querySelector('[data-ls-next]'); tries++) {

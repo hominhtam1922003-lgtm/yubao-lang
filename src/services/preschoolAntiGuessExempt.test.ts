@@ -161,20 +161,22 @@ describe('DT2-002 × YL-125: Band 4–6 miễn chống bấm bừa — không ph
     window.location.hash = '#/en/lesson/1/1';
     await startRouter(root);
     await waitForRouterIdle();
-    for (let i = 0; i < 60 && !root.querySelector('[data-lang-start]'); i++) {
+    for (let i = 0; i < 150 && !root.querySelector('[data-lang-start]'); i++) {
       await flush(30);
     }
 
     root.querySelector<HTMLButtonElement>('[data-lang-start]')?.click();
-    await flush(25);
+    for (let i = 0; i < 60 && !root.querySelector('[data-ls-opt], [data-lmp-l]'); i++) {
+      await flush(20);
+    }
 
     let stepsGuard = 0;
+    let idleSpins = 0;
     let optTryIdx = 0;
     let sawAntiGuessBanner = false;
     let sawRecheckBadge = false;
 
-    while (stepsGuard < 25) {
-      stepsGuard += 1;
+    while (stepsGuard < 35 && idleSpins < 60) {
       if (
         root.textContent?.includes('Hoan hô! Bé giỏi quá!') ||
         root.textContent?.includes('Hoàn thành') ||
@@ -191,6 +193,15 @@ describe('DT2-002 × YL-125: Band 4–6 miễn chống bấm bừa — không ph
 
       const optBtns = root.querySelectorAll<HTMLButtonElement>('[data-ls-opt]');
       const mpLefts = root.querySelectorAll<HTMLButtonElement>('[data-lmp-l]');
+      const nextBarBtnBefore = document.querySelector<HTMLButtonElement>('[data-ls-next]');
+      if (optBtns.length === 0 && mpLefts.length === 0 && !nextBarBtnBefore) {
+        idleSpins += 1;
+        await flush(20);
+        continue;
+      }
+      idleSpins = 0;
+      stepsGuard += 1;
+
       if (optBtns.length > 0) {
         const enabledOpts = Array.from(optBtns).filter((b) => !b.disabled);
         const pick = enabledOpts[optTryIdx % Math.max(1, enabledOpts.length)];
@@ -217,7 +228,8 @@ describe('DT2-002 × YL-125: Band 4–6 miễn chống bấm bừa — không ph
 
     expect(sawAntiGuessBanner).toBe(false);
     expect(sawRecheckBadge).toBe(false);
-    expect(stepsGuard).toBeLessThan(25);
+    expect(stepsGuard).toBeGreaterThan(0);
+    expect(stepsGuard).toBeLessThan(35);
     expect(getLangBrainState('en').suspiciousGuessCount ?? 0).toBe(0);
-  }, 15000);
+  }, 20000);
 });

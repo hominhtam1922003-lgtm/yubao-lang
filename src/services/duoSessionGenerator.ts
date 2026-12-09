@@ -338,33 +338,45 @@ export function detectAllTones(pinyin: string): (1 | 2 | 3 | 4 | 5)[] {
  * 3) 一 (yī) đứng trước Thanh 4 -> đọc yí; đứng trước Thanh 1/2/3 -> đọc yì (trừ đếm số 一、二、三 / 第一)
  * 4) Nửa Thanh 3 (21): Thanh 3 đứng trước Thanh 1/2/4/nhẹ -> hạ thấp gọn, không hất lên (vd 老师 lǎo shī).
  */
-export function detectToneSandhiTip(hanzi: string, pinyin: string): string | null {
-  const plan = computeZhSurfaceTonePlan(hanzi, pinyin);
-  if (plan.sandhiEvents.length === 0) return null;
+const toneSandhiTipMemo = new Map<string, string | null>();
 
-  // Ưu tiên giải thích biến điệu đổi thanh (不, 一, 3+3) trước nửa thanh 3 (21)
-  const chars = Array.from(hanzi.replace(/[^\u4e00-\u9fff]/g, ''));
-  for (const ev of plan.sandhiEvents) {
-    const nextChar = chars[ev.index + 1] ?? '';
-    if (ev.rule === 'bu-before-t4') {
-      return `Biến điệu chữ "不": đứng trước thanh 4 ("${nextChar}") nên đọc thành "bú" (thanh 2)!`;
-    }
-    if (ev.rule === 'yi-sandhi') {
-      if (ev.toTone === 2) {
-        return `Biến điệu chữ "一": đứng trước thanh 4 ("${nextChar}") nên đọc thành "yí" (thanh 2)!`;
+export function detectToneSandhiTip(hanzi: string, pinyin: string): string | null {
+  const key = `${hanzi}\t${pinyin}`;
+  if (toneSandhiTipMemo.has(key)) return toneSandhiTipMemo.get(key)!;
+  const plan = computeZhSurfaceTonePlan(hanzi, pinyin);
+  let tip: string | null = null;
+  if (plan.sandhiEvents.length > 0) {
+    // Ưu tiên giải thích biến điệu đổi thanh (不, 一, 3+3) trước nửa thanh 3 (21)
+    const chars = Array.from(hanzi.replace(/[^\u4e00-\u9fff]/g, ''));
+    for (const ev of plan.sandhiEvents) {
+      const nextChar = chars[ev.index + 1] ?? '';
+      if (ev.rule === 'bu-before-t4') {
+        tip = `Biến điệu chữ "不": đứng trước thanh 4 ("${nextChar}") nên đọc thành "bú" (thanh 2)!`;
+        break;
       }
-      return `Biến điệu chữ "一": đứng trước thanh ${plan.surfaceTones[ev.index + 1] ?? ''} ("${nextChar}") nên đọc thành "yì" (thanh 4)!`;
+      if (ev.rule === 'yi-sandhi') {
+        tip =
+          ev.toTone === 2
+            ? `Biến điệu chữ "一": đứng trước thanh 4 ("${nextChar}") nên đọc thành "yí" (thanh 2)!`
+            : `Biến điệu chữ "一": đứng trước thanh ${plan.surfaceTones[ev.index + 1] ?? ''} ("${nextChar}") nên đọc thành "yì" (thanh 4)!`;
+        break;
+      }
+      if (ev.rule === 'tone3-pair') {
+        tip = `Biến điệu Thanh 3: hai thanh 3 liền nhau ("${ev.hanzi}${nextChar}") → âm đầu đọc nhẹ lên thành thanh 2 cho êm miệng!`;
+        break;
+      }
     }
-    if (ev.rule === 'tone3-pair') {
-      return `Biến điệu Thanh 3: hai thanh 3 liền nhau ("${ev.hanzi}${nextChar}") → âm đầu đọc nhẹ lên thành thanh 2 cho êm miệng!`;
+    if (!tip) {
+      const half = plan.sandhiEvents.find((e) => e.rule === 'half-third');
+      if (half) {
+        const nextTone = plan.surfaceTones[half.index + 1];
+        tip = `Nửa Thanh 3 (21): "${half.hanzi}" đứng trước thanh ${nextTone === 5 ? 'nhẹ' : nextTone} chỉ cần hạ giọng thấp gọn, không cần hất lên!`;
+      }
     }
   }
-  const half = plan.sandhiEvents.find((e) => e.rule === 'half-third');
-  if (half) {
-    const nextTone = plan.surfaceTones[half.index + 1];
-    return `Nửa Thanh 3 (21): "${half.hanzi}" đứng trước thanh ${nextTone === 5 ? 'nhẹ' : nextTone} chỉ cần hạ giọng thấp gọn, không cần hất lên!`;
-  }
-  return null;
+  if (toneSandhiTipMemo.size > 4000) toneSandhiTipMemo.clear();
+  toneSandhiTipMemo.set(key, tip);
+  return tip;
 }
 
 /** Chấm câu dịch tiếng Việt linh hoạt (chấp nhận từ đồng nghĩa, đảo trạng ngữ & 1 lỗi gõ nhẹ). */
