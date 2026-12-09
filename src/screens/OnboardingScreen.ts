@@ -6,6 +6,7 @@
  * - Màn 2 (tuỳ chọn): Chọn trình độ 1–5 hoặc làm Kiểm tra xếp cấp nhanh cho người đã biết trước.
  */
 
+import { renderMemoryFallbackBannerHtml } from '../components/AppShell';
 import { openAuthModalWithComplianceGate } from '../services/childComplianceGuard';
 import {
   getAllAgeBandPolicies,
@@ -399,9 +400,10 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
 
     applyAccessibilityDocumentClasses();
     const inAppBannerHtml = renderInAppBrowserBannerHtml();
+    const ramFallbackBannerHtml = renderMemoryFallbackBannerHtml();
     root.innerHTML = `
       <div class="yw-study-stage ob-landing-stage" style="${accentStyle}padding:20px 20px 48px;">
-        <div style="max-width:780px;margin:0 auto;">${inAppBannerHtml}</div>
+        <div style="max-width:780px;margin:0 auto;">${ramFallbackBannerHtml}${inAppBannerHtml}</div>
         ${contentHtml}
         <footer style="max-width:860px;margin:18px auto 0;text-align:center;font-size:12.5px;color:var(--ac-muted);">
           <a href="#/privacy" data-ob-privacy-link style="color:var(--ac-muted);font-weight:700;text-decoration:underline;">Chính sách bảo mật &amp; Dữ liệu trẻ em</a>

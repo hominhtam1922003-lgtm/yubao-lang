@@ -209,7 +209,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-046 | Dữ liệu nét thiếu 48 ký tự của 2 track (phủ 89,3%) và 37 dạng bộ thủ Kangxi *(đí | K |  | ĐÃ ĐÓNG |
 | DT2-047 | Ảnh chia sẻ og-image và icon-512 sản xuất xong nhưng chưa từng được nối dây | K |  | ĐÃ ĐÓNG |
 | DT2-048 | [ĐÃ RÚT LẠI — KHÔNG PHẢI LỖI] Font 'Be Vietnam Pro' khai đứng đầu chồng font UI  |  |  | ĐÃ RÚT |
-| DT2-049 | IndexedDB mở lỗi → app rơi lặng lẽ sang DB trong RAM: toàn bộ tiến độ mất khi re | B |  | CHƯA LÀM |
+| DT2-049 | IndexedDB mở lỗi → app rơi lặng lẽ sang DB trong RAM: toàn bộ tiến độ mất khi re | B | Đã xuất `renderMemoryFallbackBannerHtml()` (kèm lý do `getMemoryFallbackReason()` & bộ đếm lỗi lưu trữ), hiển thị cảnh báo mất-lưu-trữ tức thì trên `OnboardingScreen` (ngay lúc khởi động), `AppShell` (`[data-shell-storage-warning="ram-fallback"]`) và `renderFocusShell` (trong bài học) + `dt2049MemoryFallbackUi.test.ts` (2/2 PASS; kết hợp nền `db.ts` của A) | CHỜ NGHIỆM THU |
 | DT2-050 | contentVault gộp mọi lỗi nạp thành `null` + throttle tự kích hoạt: một điểm mù h | K |  | ĐÃ ĐÓNG |
 | DT2-051 | Giao diện ghi "phát âm bản xứ" trong khi ~75% từ và ~100% câu ví dụ EN/JA là giọ | C |  | ĐÃ ĐÓNG |
 | DT2-052 | Số nét khai tay trong radicals.json lệch quy ước của chính kho dữ liệu nét (2/18 | K |  | ĐÃ ĐÓNG |

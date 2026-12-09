@@ -4,7 +4,13 @@ import {
   isChildAgeBand,
   resolveEffectiveAgeBand,
 } from '../services/ageBandPolicy';
-import { isUsingMemoryFallbackDb, type ActiveLanguage, type ProgressRecord, type SettingsRecord } from '../services/db';
+import {
+  getMemoryFallbackReason,
+  isUsingMemoryFallbackDb,
+  type ActiveLanguage,
+  type ProgressRecord,
+  type SettingsRecord,
+} from '../services/db';
 import { getAuthState, triggerBackgroundSync } from '../services/authService';
 import { getContentVaultDiagnostics } from '../services/contentVault';
 import { checkQuotaAndPurgeMediaCaches, getStorageDiagnostics } from '../services/storageGuard';
@@ -401,7 +407,7 @@ export function renderAppShell(opts: {
                   : '⚠ Bộ nhớ trình duyệt sắp đầy';
             const detail =
               kind === 'ram-fallback'
-                ? 'Bộ nhớ trình duyệt đang bị chặn hoặc rơi sang RAM tạm — tiến độ sẽ mất khi đóng trang.'
+                ? `Bộ nhớ trình duyệt đang bị chặn hoặc rơi sang RAM tạm${getMemoryFallbackReason() ? ` (${getMemoryFallbackReason()})` : ''} — tiến độ Khách sẽ mất khi tải lại trang. Hãy tắt chế độ Duyệt riêng tư, bật Cookie hoặc Đăng nhập để lưu đám mây.`
                 : kind === 'private-mode'
                   ? 'Bạn có thể đang dùng chế độ Duyệt riêng tư — tiến độ Khách sẽ tự xoá khi đóng tab.'
                   : 'Bộ nhớ trình duyệt sắp đầy — hãy giải phóng bộ nhớ đệm âm thanh/nét chữ (không mất tiến độ).';
@@ -689,6 +695,27 @@ export function renderAppShell(opts: {
   return opts.root.querySelector('[data-shell-body]') as HTMLElement;
 }
 
+/**
+ * Banner cảnh báo rõ ngay khi khởi động hoặc đang học nếu IndexedDB mở lỗi và rơi sang DB trong RAM (DT2-049).
+ * Trả về chuỗi rỗng khi IndexedDB hoạt động bình thường.
+ */
+export function renderMemoryFallbackBannerHtml(): string {
+  if (!isUsingMemoryFallbackDb()) return '';
+  const reason = getMemoryFallbackReason();
+  const diag = getStorageDiagnostics();
+  const count = Math.max(1, diag.idbWriteFailureCount + diag.writeFailureCount);
+  return `
+    <div data-ram-fallback-banner role="alert" style="margin:0 0 14px;padding:12px 15px;border-radius:14px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);color:var(--ac-ink);font-size:13px;line-height:1.5;">
+      <div style="font-weight:800;color:var(--ac-err-deep);margin-bottom:3px;">
+        ⚠ Đang chạy trên bộ nhớ tạm RAM (${count} lỗi lưu trữ${reason ? ` · ${escapeHtml(reason)}` : ''})
+      </div>
+      <div style="color:var(--ac-ink-2);">
+        Trình duyệt đang chặn IndexedDB (ví dụ: chế độ Duyệt riêng tư, tắt Cookie hoặc trình duyệt nhúng). <strong>Tiến độ học sẽ mất khi tải lại trang</strong> nếu chưa đăng nhập đồng bộ đám mây hoặc mở lại bằng Safari / Chrome thường.
+      </div>
+    </div>
+  `;
+}
+
 export function renderFocusShell(opts: {
   root: HTMLElement;
   progressPct: number;
@@ -698,6 +725,7 @@ export function renderFocusShell(opts: {
   labelRight?: string;
 }): { body: HTMLElement; setProgress: (pct: number, labelRight?: string) => void } {
   const backHref = opts.backHref ?? '#/path';
+  const ramBannerHtml = renderMemoryFallbackBannerHtml();
   opts.root.innerHTML = `
     <div class="yw-study-stage is-focus-bg">
       <div class="focus-shell ${opts.wide ? 'is-wide' : ''}">
@@ -710,6 +738,7 @@ export function renderFocusShell(opts: {
             ${escapeHtml(opts.labelRight ?? `${Math.round(opts.progressPct)}%`)}
           </span>
         </div>
+        ${ramBannerHtml}
         <div class="focus-body" data-focus-body></div>
       </div>
     </div>
