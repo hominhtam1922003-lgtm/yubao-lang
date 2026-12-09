@@ -266,7 +266,12 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
         if (qIdx + 1 >= quizItems.length) {
           qDone = true;
           confetti({ particleCount: 60, spread: 70, origin: { y: 0.65 } });
-          void recordStudyActivity({ xpEarned: Math.max(15, qScore * 5) });
+          void recordStudyActivity({
+            xpEarned: qScore > 0 ? Math.max(15, qScore * 5) : 0,
+            gemsEarned: qScore > 0 ? undefined : 0,
+            source: 'lab',
+            activityKey: 'lab:en-ipa',
+          });
           renderEn();
           return;
         }
@@ -509,7 +514,12 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
         if (qIdx + 1 >= quizItems.length) {
           qDone = true;
           confetti({ particleCount: 60, spread: 70, origin: { y: 0.65 } });
-          void recordStudyActivity({ xpEarned: Math.max(15, qScore * 4) });
+          void recordStudyActivity({
+            xpEarned: qScore > 0 ? Math.max(15, qScore * 4) : 0,
+            gemsEarned: qScore > 0 ? undefined : 0,
+            source: 'lab',
+            activityKey: 'lab:ja-kana',
+          });
           renderKana();
           return;
         }
@@ -665,7 +675,12 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
         if (kjQIdx + 1 >= kjQuiz.length) {
           kjQDone = true;
           confetti({ particleCount: 65, spread: 72, origin: { y: 0.65 } });
-          void recordStudyActivity({ xpEarned: Math.max(15, kjQScore * 5) });
+          void recordStudyActivity({
+            xpEarned: kjQScore > 0 ? Math.max(15, kjQScore * 5) : 0,
+            gemsEarned: kjQScore > 0 ? undefined : 0,
+            source: 'lab',
+            activityKey: 'lab:ja-kanji',
+          });
           renderKanji();
           return;
         }

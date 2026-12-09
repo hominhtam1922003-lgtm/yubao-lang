@@ -11,12 +11,22 @@
  */
 import type { LangCloudBackup } from './authService';
 import type { CurrencyLedger, SettingsFieldKey } from './db';
+import type { DailyQuestCloudSnapshot, DailyQuestDayProgress, DailyQuestId } from './langProgressStore';
 import type { DuoCloudSnapshot } from './mistakeBank';
 
 /** 512 KB tính theo ký tự (524.288 ký tự) — khớp trực tiếp `request.resource.data.json.size() <= 524288` trong `firestore.rules`. */
 export const MAX_BACKUP_BYTES = 512 * 1024;
 /** Trần an toàn tính theo byte UTF-8 (dưới giới hạn cứng 1 MiB = 1.048.576 byte của 1 document Firestore). */
 export const MAX_FIRESTORE_DOC_UTF8_BYTES = 950_000;
+/**
+ * Trần số dư hợp lệ cho người học dài hạn (DT2-059):
+ * Đủ rộng để KHÔNG cắt số dư thật (vd 600.000 XP / 60.000 Ngọc), nhưng vẫn chặn tuyệt đối số dư vô lý (10^9).
+ */
+export const MAX_VALID_XP = 5_000_000;
+export const MAX_VALID_GEMS = 500_000;
+export const MAX_VALID_WEEKLY_XP = 100_000;
+export const MAX_VALID_DAILY_XP = 20_000;
+export const MAX_VALID_TOTAL_REVIEWS = 5_000_000;
 const INTEGRITY_CHECKSUM_SALT = 'yb-lang-v3-seal-2026';
 
 export function getUtf8ByteLength(input: string): number {
@@ -120,34 +130,111 @@ function clampInt(val: unknown, min: number, max: number, fallback = 0): number 
   return Math.max(min, Math.min(max, Math.round(n)));
 }
 
+function clampIntTracked(
+  val: unknown,
+  min: number,
+  max: number,
+  fallback: number,
+  fieldName: string,
+  clampedFields: string[],
+): number {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  const rounded = Math.round(n);
+  if (rounded > max || rounded < min) {
+    clampedFields.push(fieldName);
+  }
+  return Math.max(min, Math.min(max, rounded));
+}
+
 export function signBackupEnvelope(backup: LangCloudBackup): LangCloudBackup & { integrity: string } {
   const clean = stripDangerousKeys(backup);
   const integrity = computeIntegrityDigest(JSON.stringify(clean));
   return { ...clean, integrity };
 }
 
-function sanitizeCounterMap(raw: unknown, maxVal: number): Record<string, number> | undefined {
+function sanitizeCounterMap(
+  raw: unknown,
+  maxVal: number,
+  fieldName?: string,
+  clampedFields?: string[],
+): Record<string, number> | undefined {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
   const out: Record<string, number> = {};
   let count = 0;
+  let clampedHere = false;
   for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
     if (count >= 64) break;
-    const cleanKey = String(k).slice(0, 64);
+    const cleanKey = String(k).slice(0, 80);
     const n = Number(v);
     if (!cleanKey || !Number.isFinite(n) || n < 0) continue;
-    out[cleanKey] = Math.min(maxVal, Math.round(n));
+    const rounded = Math.round(n);
+    if (rounded > maxVal) clampedHere = true;
+    out[cleanKey] = Math.min(maxVal, rounded);
     count += 1;
+  }
+  if (clampedHere && fieldName && clampedFields) {
+    clampedFields.push(fieldName);
   }
   return count > 0 ? out : undefined;
 }
 
-function sanitizeLedger(raw: unknown, maxVal: number): CurrencyLedger | undefined {
+function sanitizeLedger(
+  raw: unknown,
+  maxVal: number,
+  fieldName?: string,
+  clampedFields?: string[],
+): CurrencyLedger | undefined {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
   const r = raw as Partial<CurrencyLedger>;
-  const initial = clampInt(r.initial, 0, maxVal, 0);
-  const earned = sanitizeCounterMap(r.earned, maxVal) ?? {};
-  const spent = sanitizeCounterMap(r.spent, maxVal) ?? {};
+  const initial = fieldName && clampedFields
+    ? clampIntTracked(r.initial, 0, maxVal, 0, `${fieldName}.initial`, clampedFields)
+    : clampInt(r.initial, 0, maxVal, 0);
+  const earned = sanitizeCounterMap(r.earned, maxVal, fieldName ? `${fieldName}.earned` : undefined, clampedFields) ?? {};
+  const spent = sanitizeCounterMap(r.spent, maxVal, fieldName ? `${fieldName}.spent` : undefined, clampedFields) ?? {};
   return { initial, earned, spent };
+}
+
+const VALID_DAILY_QUEST_IDS = new Set<DailyQuestId>(['xp', 'lesson', 'mastery']);
+
+function sanitizeDailyQuests(raw: unknown): DailyQuestCloudSnapshot | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const r = raw as Partial<DailyQuestCloudSnapshot>;
+  const cleanIds = (arr: unknown): DailyQuestId[] => {
+    if (!Array.isArray(arr)) return [];
+    return Array.from(
+      new Set(arr.filter((x): x is DailyQuestId => typeof x === 'string' && VALID_DAILY_QUEST_IDS.has(x as DailyQuestId))),
+    );
+  };
+  const claimedByDate: Record<string, DailyQuestId[]> = {};
+  if (r.claimedByDate && typeof r.claimedByDate === 'object' && !Array.isArray(r.claimedByDate)) {
+    for (const [d, ids] of Object.entries(r.claimedByDate).slice(-14)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
+      const list = cleanIds(ids);
+      if (list.length > 0) claimedByDate[d] = list;
+    }
+  }
+  const progressByDate: Record<string, DailyQuestDayProgress> = {};
+  if (r.progressByDate && typeof r.progressByDate === 'object' && !Array.isArray(r.progressByDate)) {
+    for (const [d, p] of Object.entries(r.progressByDate).slice(-14)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !p || typeof p !== 'object') continue;
+      progressByDate[d] = {
+        lessonsDone: clampInt((p as DailyQuestDayProgress).lessonsDone, 0, 100, 0),
+        highAccCount: clampInt((p as DailyQuestDayProgress).highAccCount, 0, 100, 0),
+        symbolsPracticed: clampInt((p as DailyQuestDayProgress).symbolsPracticed, 0, 500, 0),
+      };
+    }
+  }
+  const date = typeof r.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(r.date) ? r.date : '';
+  return {
+    date,
+    lessonsDone: clampInt(r.lessonsDone, 0, 100, 0),
+    highAccCount: clampInt(r.highAccCount, 0, 100, 0),
+    symbolsPracticed: clampInt(r.symbolsPracticed, 0, 500, 0),
+    claimedIds: cleanIds(r.claimedIds),
+    claimedByDate: Object.keys(claimedByDate).length > 0 ? claimedByDate : undefined,
+    progressByDate: Object.keys(progressByDate).length > 0 ? progressByDate : undefined,
+  };
 }
 
 function emptyDuoSnapshot(): DuoCloudSnapshot {
@@ -188,6 +275,10 @@ export function validateAndSanitizeBackup(
   error?: string;
   warning?: string;
   coercedFields?: string[];
+  /** Danh sách trường số dư vượt ngưỡng hợp lệ và đã bị cắt kẹp biên (DT2-059). */
+  clampedFields?: string[];
+  /** Cờ "bản đọc bị cắt" — đường đồng bộ cloud PHẢI từ chối ghi ngược giá trị đã cắt lên đám mây (DT2-059). */
+  wasClamped?: boolean;
   integrityStatus?: 'valid' | 'missing' | 'invalid';
   backup?: LangCloudBackup;
 } {
@@ -307,34 +398,50 @@ export function validateAndSanitizeBackup(
     : [];
 
   const fallbackTs = typeof parsed.exportedAt === 'string' ? parsed.exportedAt.slice(0, 40) : new Date().toISOString();
+  const clampedFields: string[] = [];
+
   const sanitized: LangCloudBackup = {
     version: 2,
     exportedAt: fallbackTs,
     progress: {
       id: 'main',
-      xp: clampInt(p.xp, 0, 500_000, 0),
-      weeklyXp: clampInt(p.weeklyXp, 0, 15_000, 0),
+      xp: clampIntTracked(p.xp, 0, MAX_VALID_XP, 0, 'xp', clampedFields),
+      weeklyXp: clampIntTracked(p.weeklyXp, 0, MAX_VALID_WEEKLY_XP, 0, 'weeklyXp', clampedFields),
       weeklyResetKey: typeof p.weeklyResetKey === 'string' ? p.weeklyResetKey.slice(0, 20) : '',
-      gems: clampInt(p.gems, 0, 50_000, 50),
+      gems: clampIntTracked(p.gems, 0, MAX_VALID_GEMS, 50, 'gems', clampedFields),
       streak: clampInt(p.streak, 0, 3650, 0),
       bestStreak: clampInt(p.bestStreak, 0, 3650, 0),
       freezesLeft: clampInt(p.freezesLeft, 0, 2, 1),
-      dailyXp: clampInt(p.dailyXp, 0, 5_000, 0),
+      dailyXp: clampIntTracked(p.dailyXp, 0, MAX_VALID_DAILY_XP, 0, 'dailyXp', clampedFields),
       dailyXpDate: typeof p.dailyXpDate === 'string' ? p.dailyXpDate.slice(0, 20) : '',
       activeDates: Array.isArray(p.activeDates) ? p.activeDates.slice(-400).map((d) => String(d).slice(0, 12)) : [],
       frozenDates: Array.isArray(p.frozenDates) ? p.frozenDates.slice(-100).map((d) => String(d).slice(0, 12)) : [],
       completedLessons: Array.isArray(p.completedLessons) ? p.completedLessons.slice(0, 1000).map((x) => String(x).slice(0, 40)) : [],
-      totalReviews: clampInt(p.totalReviews, 0, 1_000_000, 0),
+      totalReviews: clampIntTracked(p.totalReviews, 0, MAX_VALID_TOTAL_REVIEWS, 0, 'totalReviews', clampedFields),
       updatedAt: typeof p.updatedAt === 'string' && p.updatedAt.length > 0 ? p.updatedAt.slice(0, 40) : fallbackTs,
       deviceId: typeof p.deviceId === 'string' ? p.deviceId.slice(0, 64) : undefined,
-      xpByDevice: sanitizeCounterMap(p.xpByDevice, 500_000),
-      dailyXpByDevice: sanitizeCounterMap(p.dailyXpByDevice, 5_000),
-      weeklyXpByDevice: sanitizeCounterMap(p.weeklyXpByDevice, 15_000),
-      totalReviewsByDevice: sanitizeCounterMap(p.totalReviewsByDevice, 1_000_000),
-      gemsLedger: sanitizeLedger(p.gemsLedger, 50_000),
+      xpByDevice: sanitizeCounterMap(p.xpByDevice, MAX_VALID_XP, 'xpByDevice', clampedFields),
+      dailyXpByDevice: sanitizeCounterMap(p.dailyXpByDevice, MAX_VALID_DAILY_XP, 'dailyXpByDevice', clampedFields),
+      weeklyXpByDevice: sanitizeCounterMap(p.weeklyXpByDevice, MAX_VALID_WEEKLY_XP, 'weeklyXpByDevice', clampedFields),
+      totalReviewsByDevice: sanitizeCounterMap(p.totalReviewsByDevice, MAX_VALID_TOTAL_REVIEWS, 'totalReviewsByDevice', clampedFields),
+      gemsLedger: sanitizeLedger(p.gemsLedger, MAX_VALID_GEMS, 'gemsLedger', clampedFields),
       gemsUpdatedAt: typeof p.gemsUpdatedAt === 'string' ? p.gemsUpdatedAt.slice(0, 40) : undefined,
       freezesLedger: sanitizeLedger(p.freezesLedger, 100),
       freezesUpdatedAt: typeof p.freezesUpdatedAt === 'string' ? p.freezesUpdatedAt.slice(0, 40) : undefined,
+      dailyActivityDate: typeof p.dailyActivityDate === 'string' ? p.dailyActivityDate.slice(0, 20) : undefined,
+      dailyActivityCounts: sanitizeCounterMap(p.dailyActivityCounts, 100),
+      dailyActivityXpEarned: p.dailyActivityXpEarned !== undefined ? clampInt(p.dailyActivityXpEarned, 0, MAX_VALID_DAILY_XP, 0) : undefined,
+      dailyActivityGemsEarned: p.dailyActivityGemsEarned !== undefined ? clampInt(p.dailyActivityGemsEarned, 0, 5_000, 0) : undefined,
+      dailyReviewXpEarned: p.dailyReviewXpEarned !== undefined ? clampInt(p.dailyReviewXpEarned, 0, MAX_VALID_DAILY_XP, 0) : undefined,
+      dailyRecoverHeartCount: p.dailyRecoverHeartCount !== undefined ? clampInt(p.dailyRecoverHeartCount, 0, 50, 0) : undefined,
+      dailyExamRewardCount: p.dailyExamRewardCount !== undefined ? clampInt(p.dailyExamRewardCount, 0, 50, 0) : undefined,
+      claimedOneTimeRewards: Array.isArray(p.claimedOneTimeRewards)
+        ? p.claimedOneTimeRewards.slice(0, 100).map((x) => String(x).slice(0, 64))
+        : undefined,
+      purchasedPasses: Array.isArray(p.purchasedPasses)
+        ? p.purchasedPasses.slice(0, 200).map((x) => String(x).slice(0, 64))
+        : undefined,
+      lastBoostShopDate: typeof p.lastBoostShopDate === 'string' ? p.lastBoostShopDate.slice(0, 20) : undefined,
     },
     settings: {
       id: 'user',
@@ -354,7 +461,14 @@ export function validateAndSanitizeBackup(
     cards: safeCards,
     duoState: parsed.duoState && typeof parsed.duoState === 'object' ? parsed.duoState : emptyDuoSnapshot(),
     langState: parsed.langState && typeof parsed.langState === 'object' ? parsed.langState : {},
+    dailyQuests: sanitizeDailyQuests(parsed.dailyQuests),
   };
+
+  const wasClamped = clampedFields.length > 0;
+  if (wasClamped) {
+    const clampWarn = `Phát hiện giá trị số dư vượt trần hợp lệ và đã kẹp biên (${clampedFields.join(', ')}) — chặn ghi đè ngược lên đám mây.`;
+    warning = warning ? `${warning} ${clampWarn}` : clampWarn;
+  }
 
   return {
     ok: true,
@@ -362,5 +476,7 @@ export function validateAndSanitizeBackup(
     integrityStatus,
     warning,
     coercedFields: coercedFields.length > 0 ? coercedFields : undefined,
+    clampedFields: wasClamped ? clampedFields : undefined,
+    wasClamped,
   };
 }

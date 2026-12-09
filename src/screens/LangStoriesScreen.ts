@@ -107,7 +107,11 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
         markLangStepDone(lang, `u${unit.id}:story`);
         void (async () => {
           const before = await ensureProgress();
-          const after = await recordStudyActivity({ xpEarned: 35 });
+          const after = await recordStudyActivity({
+            xpEarned: 35,
+            source: 'story',
+            activityKey: `story:${lang}:u${unit.id}`,
+          });
           coinsDelta = Math.max(0, getGems(after) - getGems(before));
           if (!disposed) render();
         })();

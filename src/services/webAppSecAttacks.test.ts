@@ -18,6 +18,8 @@ import {
 import {
   isSafeInternalAssetPath,
   MAX_BACKUP_BYTES,
+  MAX_VALID_GEMS,
+  MAX_VALID_XP,
   sanitizeLearnerName,
   signBackupEnvelope,
   validateAndSanitizeBackup,
@@ -171,8 +173,9 @@ describe('Web AppSec & F12 Attack Simulation', () => {
     });
     const cleanRes = validateAndSanitizeBackup(hostileRemote, false);
     expect(cleanRes.ok).toBe(true);
-    expect(cleanRes.backup?.progress.xp).toBeLessThanOrEqual(500_000);
-    expect(cleanRes.backup?.progress.gems).toBeLessThanOrEqual(50_000);
+    expect(cleanRes.wasClamped).toBe(true);
+    expect(cleanRes.backup?.progress.xp).toBeLessThanOrEqual(MAX_VALID_XP);
+    expect(cleanRes.backup?.progress.gems).toBeLessThanOrEqual(MAX_VALID_GEMS);
     expect(cleanRes.backup?.progress.freezesLeft).toBeLessThanOrEqual(2);
     expect(cleanRes.backup?.settings.learnerName).not.toContain('<img');
     expect(cleanRes.backup?.settings.theme).toBe('light');

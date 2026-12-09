@@ -7,6 +7,7 @@
 import type { LangCode, LangVocabItem } from '../data/lang/langTypes';
 import type { DistractorRelationTag } from './distractorDiagnostics';
 import { safeStorageGetItem, safeStorageRemoveItem, safeStorageSetItem } from './storageGuard';
+import { getTrustedIsoDate, shiftIsoDate } from './trustedClock';
 
 export interface LangMistakeEntry {
   id: string;
@@ -308,19 +309,39 @@ export function mergeMultiLangCloudSnapshots(
 
 // =========================================================================
 // 3 NHIỆM VỤ HỌC MỖI NGÀY CHUẨN DUOLINGO (DAILY QUESTS — CHUNG CẢ 3 TRƯỜNG)
+// Đồng bộ theo tài khoản qua LangCloudBackup + khóa ngày theo Trusted Clock (DT2-069, DT2-070)
 // =========================================================================
 const DAILY_QUESTS_KEY = 'yubao-academy-daily-quests-v1';
+const VALID_QUEST_IDS = new Set<DailyQuestId>(['xp', 'lesson', 'mastery']);
+const MAX_QUEST_HISTORY_DAYS = 7;
 
-interface DailyQuestState {
+export type DailyQuestId = 'xp' | 'lesson' | 'mastery';
+
+export interface DailyQuestDayProgress {
+  lessonsDone: number;
+  highAccCount: number;
+  symbolsPracticed: number;
+}
+
+export interface DailyQuestCloudSnapshot {
   date: string;
   lessonsDone: number;
   highAccCount: number;
   symbolsPracticed: number;
-  claimedIds: string[];
+  claimedIds: DailyQuestId[];
+  /** Bản đồ nhiệm vụ đã nhận thưởng theo từng ngày YYYY-MM-DD (giữ tối đa 7 ngày gần nhất, gộp union khi sync — DT2-069). */
+  claimedByDate?: Record<string, DailyQuestId[]>;
+  /** Tiến độ theo từng ngày YYYY-MM-DD để không mất tiến độ khi đồng bộ đa thiết bị. */
+  progressByDate?: Record<string, DailyQuestDayProgress>;
+}
+
+interface DailyQuestState extends DailyQuestCloudSnapshot {
+  claimedByDate: Record<string, DailyQuestId[]>;
+  progressByDate: Record<string, DailyQuestDayProgress>;
 }
 
 export interface DailyQuestView {
-  id: 'xp' | 'lesson' | 'mastery';
+  id: DailyQuestId;
   titleVi: string;
   current: number;
   target: number;
@@ -329,43 +350,191 @@ export interface DailyQuestView {
   claimed: boolean;
 }
 
-function todayKeyLocal(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function sanitizeQuestIdList(raw: unknown): DailyQuestId[] {
+  if (!Array.isArray(raw)) return [];
+  const out = new Set<DailyQuestId>();
+  for (const x of raw) {
+    if (typeof x === 'string' && VALID_QUEST_IDS.has(x as DailyQuestId)) {
+      out.add(x as DailyQuestId);
+    }
+  }
+  return Array.from(out);
+}
+
+function pruneRecentDateMap<T>(map: Record<string, T>, maxDays = MAX_QUEST_HISTORY_DAYS): Record<string, T> {
+  const keys = Object.keys(map)
+    .filter((k) => /^\d{4}-\d{2}-\d{2}$/.test(k))
+    .sort()
+    .slice(-maxDays);
+  const out: Record<string, T> = {};
+  for (const k of keys) {
+    out[k] = map[k];
+  }
+  return out;
+}
+
+function normalizeDailyQuestState(parsed: Partial<DailyQuestCloudSnapshot> | null | undefined, today: string): DailyQuestState {
+  const claimedByDate: Record<string, DailyQuestId[]> = {};
+  const progressByDate: Record<string, DailyQuestDayProgress> = {};
+
+  if (parsed?.claimedByDate && typeof parsed.claimedByDate === 'object') {
+    for (const [d, ids] of Object.entries(parsed.claimedByDate)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
+      const clean = sanitizeQuestIdList(ids);
+      if (clean.length > 0) claimedByDate[d] = clean;
+    }
+  }
+
+  if (parsed?.progressByDate && typeof parsed.progressByDate === 'object') {
+    for (const [d, p] of Object.entries(parsed.progressByDate)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || !p || typeof p !== 'object') continue;
+      progressByDate[d] = {
+        lessonsDone: Math.max(0, Math.round(Number(p.lessonsDone ?? 0) || 0)),
+        highAccCount: Math.max(0, Math.round(Number(p.highAccCount ?? 0) || 0)),
+        symbolsPracticed: Math.max(0, Math.round(Number(p.symbolsPracticed ?? 0) || 0)),
+      };
+    }
+  }
+
+  // Tương thích bản ghi cũ chỉ có trường phẳng `date` + `claimedIds`
+  if (typeof parsed?.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(parsed.date)) {
+    const legacyClaimed = sanitizeQuestIdList(parsed.claimedIds);
+    if (legacyClaimed.length > 0) {
+      claimedByDate[parsed.date] = Array.from(new Set([...(claimedByDate[parsed.date] ?? []), ...legacyClaimed]));
+    }
+    const prevP = progressByDate[parsed.date];
+    progressByDate[parsed.date] = {
+      lessonsDone: Math.max(prevP?.lessonsDone ?? 0, Math.max(0, Math.round(Number(parsed.lessonsDone ?? 0) || 0))),
+      highAccCount: Math.max(prevP?.highAccCount ?? 0, Math.max(0, Math.round(Number(parsed.highAccCount ?? 0) || 0))),
+      symbolsPracticed: Math.max(prevP?.symbolsPracticed ?? 0, Math.max(0, Math.round(Number(parsed.symbolsPracticed ?? 0) || 0))),
+    };
+  }
+
+  // Không bao giờ lùi ngày hiệu lực về trước ngày mới nhất đã ghi nhận (chống lùi đồng hồ reset quest — DT2-069)
+  const knownDates = [...Object.keys(claimedByDate), ...Object.keys(progressByDate)].sort();
+  const latestRecorded = knownDates.length > 0 ? knownDates[knownDates.length - 1] : '';
+  const effectiveDate = latestRecorded > today ? latestRecorded : today;
+
+  const todayProgress = progressByDate[effectiveDate] ?? { lessonsDone: 0, highAccCount: 0, symbolsPracticed: 0 };
+  const todayClaimed = claimedByDate[effectiveDate] ?? [];
+
+  return {
+    date: effectiveDate,
+    lessonsDone: todayProgress.lessonsDone,
+    highAccCount: todayProgress.highAccCount,
+    symbolsPracticed: todayProgress.symbolsPracticed,
+    claimedIds: [...todayClaimed],
+    claimedByDate: pruneRecentDateMap(claimedByDate),
+    progressByDate: pruneRecentDateMap(progressByDate),
+  };
 }
 
 function loadDailyQuestState(): DailyQuestState {
-  const today = todayKeyLocal();
+  const today = getTrustedIsoDate();
   try {
     const raw = safeStorageGetItem(DAILY_QUESTS_KEY);
-    if (!raw) return { date: today, lessonsDone: 0, highAccCount: 0, symbolsPracticed: 0, claimedIds: [] };
-    const parsed = JSON.parse(raw) as Partial<DailyQuestState>;
-    if (parsed.date !== today) {
-      return { date: today, lessonsDone: 0, highAccCount: 0, symbolsPracticed: 0, claimedIds: [] };
-    }
-    return {
-      date: today,
-      lessonsDone: Number(parsed.lessonsDone ?? 0),
-      highAccCount: Number(parsed.highAccCount ?? 0),
-      symbolsPracticed: Number(parsed.symbolsPracticed ?? 0),
-      claimedIds: Array.isArray(parsed.claimedIds) ? parsed.claimedIds : [],
-    };
+    if (!raw) return normalizeDailyQuestState(null, today);
+    const parsed = JSON.parse(raw) as Partial<DailyQuestCloudSnapshot>;
+    return normalizeDailyQuestState(parsed, today);
   } catch {
-    return { date: today, lessonsDone: 0, highAccCount: 0, symbolsPracticed: 0, claimedIds: [] };
+    return normalizeDailyQuestState(null, today);
   }
 }
 
 function saveDailyQuestState(st: DailyQuestState): boolean {
-  return safeStorageSetItem(DAILY_QUESTS_KEY, JSON.stringify(st), 'langProgressStore:saveDailyQuestState');
+  const synced: DailyQuestState = {
+    ...st,
+    claimedByDate: pruneRecentDateMap({
+      ...st.claimedByDate,
+      ...(st.claimedIds.length > 0 ? { [st.date]: sanitizeQuestIdList(st.claimedIds) } : {}),
+    }),
+    progressByDate: pruneRecentDateMap({
+      ...st.progressByDate,
+      [st.date]: {
+        lessonsDone: st.lessonsDone,
+        highAccCount: st.highAccCount,
+        symbolsPracticed: st.symbolsPracticed,
+      },
+    }),
+  };
+  return safeStorageSetItem(DAILY_QUESTS_KEY, JSON.stringify(synced), 'langProgressStore:saveDailyQuestState');
+}
+
+export function exportDailyQuestCloudSnapshot(): DailyQuestCloudSnapshot {
+  const st = loadDailyQuestState();
+  return {
+    date: st.date,
+    lessonsDone: st.lessonsDone,
+    highAccCount: st.highAccCount,
+    symbolsPracticed: st.symbolsPracticed,
+    claimedIds: [...st.claimedIds],
+    claimedByDate: { ...st.claimedByDate },
+    progressByDate: { ...st.progressByDate },
+  };
+}
+
+export function mergeDailyQuestCloudSnapshots(
+  a?: Partial<DailyQuestCloudSnapshot> | null,
+  b?: Partial<DailyQuestCloudSnapshot> | null,
+): DailyQuestCloudSnapshot {
+  const today = getTrustedIsoDate();
+  const sa = normalizeDailyQuestState(a, today);
+  const sb = normalizeDailyQuestState(b, today);
+
+  const claimedByDate: Record<string, DailyQuestId[]> = {};
+  const allClaimDates = new Set([...Object.keys(sa.claimedByDate), ...Object.keys(sb.claimedByDate)]);
+  for (const d of allClaimDates) {
+    const merged = Array.from(new Set([...(sa.claimedByDate[d] ?? []), ...(sb.claimedByDate[d] ?? [])]));
+    if (merged.length > 0) claimedByDate[d] = merged;
+  }
+
+  const progressByDate: Record<string, DailyQuestDayProgress> = {};
+  const allProgDates = new Set([...Object.keys(sa.progressByDate), ...Object.keys(sb.progressByDate)]);
+  for (const d of allProgDates) {
+    const pa = sa.progressByDate[d];
+    const pb = sb.progressByDate[d];
+    progressByDate[d] = {
+      lessonsDone: Math.max(pa?.lessonsDone ?? 0, pb?.lessonsDone ?? 0),
+      highAccCount: Math.max(pa?.highAccCount ?? 0, pb?.highAccCount ?? 0),
+      symbolsPracticed: Math.max(pa?.symbolsPracticed ?? 0, pb?.symbolsPracticed ?? 0),
+    };
+  }
+
+  return normalizeDailyQuestState(
+    {
+      date: sa.date >= sb.date ? sa.date : sb.date,
+      claimedByDate,
+      progressByDate,
+    },
+    today,
+  );
+}
+
+export function importDailyQuestCloudSnapshot(
+  snap?: Partial<DailyQuestCloudSnapshot> | null,
+  opts?: { replace?: boolean },
+): void {
+  if (!snap || typeof snap !== 'object') return;
+  const today = getTrustedIsoDate();
+  const next = opts?.replace
+    ? normalizeDailyQuestState(snap, today)
+    : normalizeDailyQuestState(mergeDailyQuestCloudSnapshots(exportDailyQuestCloudSnapshot(), snap), today);
+  saveDailyQuestState(next);
 }
 
 export function recordDailyQuestProgress(delta: { lessons?: number; highAcc?: number; symbols?: number }): void {
   const st = loadDailyQuestState();
-  st.lessonsDone += delta.lessons ?? 0;
-  st.highAccCount += delta.highAcc ?? 0;
-  st.symbolsPracticed += delta.symbols ?? 0;
+  st.lessonsDone += Math.max(0, Math.round(delta.lessons ?? 0));
+  st.highAccCount += Math.max(0, Math.round(delta.highAcc ?? 0));
+  st.symbolsPracticed += Math.max(0, Math.round(delta.symbols ?? 0));
   saveDailyQuestState(st);
 }
+
+export const DAILY_QUEST_REWARDS: Record<DailyQuestId, number> = {
+  xp: 10,
+  lesson: 15,
+  mastery: 15,
+};
 
 export function getDailyAcademyQuests(todayXp: number, dailyGoalXp: number): DailyQuestView[] {
   const st = loadDailyQuestState();
@@ -376,7 +545,7 @@ export function getDailyAcademyQuests(todayXp: number, dailyGoalXp: number): Dai
       titleVi: `Kiếm ${xpTarget} XP hôm nay`,
       current: Math.min(xpTarget, todayXp),
       target: xpTarget,
-      rewardXu: 20,
+      rewardXu: DAILY_QUEST_REWARDS.xp,
       completed: todayXp >= xpTarget,
       claimed: st.claimedIds.includes('xp'),
     },
@@ -385,7 +554,7 @@ export function getDailyAcademyQuests(todayXp: number, dailyGoalXp: number): Dai
       titleVi: 'Hoàn thành 2 bài học (bất kỳ trường nào)',
       current: Math.min(2, st.lessonsDone),
       target: 2,
-      rewardXu: 25,
+      rewardXu: DAILY_QUEST_REWARDS.lesson,
       completed: st.lessonsDone >= 2,
       claimed: st.claimedIds.includes('lesson'),
     },
@@ -394,14 +563,14 @@ export function getDailyAcademyQuests(todayXp: number, dailyGoalXp: number): Dai
       titleVi: 'Đạt ≥ 90% chính xác hoặc luyện 3 âm/chữ',
       current: Math.min(3, Math.max(st.highAccCount >= 1 ? 3 : 0, st.symbolsPracticed)),
       target: 3,
-      rewardXu: 25,
+      rewardXu: DAILY_QUEST_REWARDS.mastery,
       completed: st.highAccCount >= 1 || st.symbolsPracticed >= 3,
       claimed: st.claimedIds.includes('mastery'),
     },
   ];
 }
 
-export function markDailyQuestClaimed(id: 'xp' | 'lesson' | 'mastery'): boolean {
+export function markDailyQuestClaimed(id: DailyQuestId): boolean {
   const st = loadDailyQuestState();
   if (st.claimedIds.includes(id)) return false;
   st.claimedIds.push(id);
@@ -409,7 +578,7 @@ export function markDailyQuestClaimed(id: 'xp' | 'lesson' | 'mastery'): boolean 
   return true;
 }
 
-/** Tạo lịch chuỗi 7 ngày gần nhất (T2..CN) hiển thị trực quan trên cột phải. */
+/** Tạo lịch chuỗi 7 ngày gần nhất (T2..CN) hiển thị trực quan trên cột phải (theo đồng hồ tin cậy — DT2-070). */
 export function buildSevenDayStreakCalendar(activeDates: string[], frozenDates: string[] = []): {
   dayLabel: string;
   dateKey: string;
@@ -417,12 +586,13 @@ export function buildSevenDayStreakCalendar(activeDates: string[], frozenDates: 
 }[] {
   const activeSet = new Set(activeDates);
   const frozenSet = new Set(frozenDates);
-  const today = new Date();
+  const todayIso = getTrustedIsoDate();
   const labels = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
   const out: { dayLabel: string; dateKey: string; status: 'active' | 'frozen' | 'today' | 'empty' }[] = [];
   for (let offset = 6; offset >= 0; offset--) {
-    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset);
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const key = shiftIsoDate(todayIso, -offset);
+    const parts = key.split('-').map(Number);
+    const dow = new Date(Date.UTC(parts[0], (parts[1] ?? 1) - 1, parts[2] ?? 1)).getUTCDay();
     const status = activeSet.has(key)
       ? 'active'
       : frozenSet.has(key)
@@ -430,7 +600,7 @@ export function buildSevenDayStreakCalendar(activeDates: string[], frozenDates: 
         : offset === 0
           ? 'today'
           : 'empty';
-    out.push({ dayLabel: labels[d.getDay()], dateKey: key, status });
+    out.push({ dayLabel: labels[dow], dateKey: key, status });
   }
   return out;
 }

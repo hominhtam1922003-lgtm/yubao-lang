@@ -13,6 +13,7 @@ import {
   recordStudyActivity,
   reviewCard,
 } from '../services/srsEngine';
+import { getTrustedNowMs } from '../services/trustedClock';
 import type { ReviewRating } from '../types/curriculum';
 import { formatHanziForDisplay } from '../utils/hanziScript';
 import { escapeHtml } from '../utils/html';
@@ -40,6 +41,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   let idx = 0;
   let flipped = false;
   let reviewed = 0;
+  let reviewedDueInBatch = 0;
   let ratingBusy = false;
   let disposed = false;
 
@@ -56,6 +58,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     }
     idx = 0;
     flipped = false;
+    reviewedDueInBatch = 0;
   };
   rebuildQueue(true);
 
@@ -82,14 +85,24 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     const cur = queue[idx];
     if (!cur || !flipped || ratingBusy) return;
     ratingBusy = true;
+    // Chỉ tính thưởng cho thẻ thực sự đến hạn FSRS theo đồng hồ tin cậy — chặn kênh farm ôn sớm 'all' (DT2-066 H190)
+    const wasDue = new Date(cur.card.due).getTime() <= getTrustedNowMs();
     const updated = await reviewCard(cur, rating);
     const pos = allCards.findIndex((c) => c.key === updated.key);
     if (pos >= 0) allCards[pos] = updated;
     reviewed += 1;
+    if (wasDue) reviewedDueInBatch += 1;
     audioService.playSfx(rating === 'Again' ? 'err' : 'ok');
     if (idx + 1 >= queue.length) {
       confetti({ particleCount: 60, spread: 70, origin: { y: 0.65 } });
-      await recordStudyActivity({ xpEarned: reviewed * 6 });
+      if (reviewedDueInBatch > 0) {
+        await recordStudyActivity({
+          xpEarned: reviewedDueInBatch * 6,
+          source: 'review',
+          activityKey: `review:${langFilter}:${filter}:${reviewedDueInBatch}`,
+        });
+      }
+      reviewedDueInBatch = 0;
     }
     idx += 1;
     flipped = false;

@@ -425,7 +425,7 @@ describe('Khối A Đợt 2 Cụm 1 — Toàn vẹn dữ liệu (DT2-056, DT2-05
       ]);
       const p = await ensureProgress();
       expect(p.xp, `trial ${trial}`).toBe(200);
-      expect(p.gems, `trial ${trial}`).toBe(100);
+      expect(p.gems, `trial ${trial}`).toBe(70);
     }
 
     // earnGems || earnGems -> đủ 100; earnGems(25) || spendGems(50) -> luôn ra 25 (không bao giờ ra 0)
@@ -462,7 +462,7 @@ describe('Khối A Đợt 2 Cụm 1 — Toàn vẹn dữ liệu (DT2-056, DT2-05
       ]);
       const finalP = await tabA.ensureProgress();
       expect(finalP.xp, `cross-tab trial ${trial}`).toBe(200);
-      expect(finalP.gems, `cross-tab trial ${trial}`).toBe(100);
+      expect(finalP.gems, `cross-tab trial ${trial}`).toBe(70);
     }
 
     // 3. Đua học tiếp trong cửa sổ sync mạng chậm (H95): hoàn thành bài ZH + EN + JA + ôn 3 thẻ + tạo 1 thẻ mới -> 100% sống nguyên ở cả local và cloud!

@@ -600,7 +600,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         markLangStepDone(lang, `u${unit.id}:s${stepIndex}`);
         saveLangActiveStage(lang, unit.stage);
         if (acc >= 90) recordDailyQuestProgress({ highAcc: 1 });
-        if (stepIndex >= totalSteps) activateXpBoost(15);
+        if (stepIndex >= totalSteps) activateXpBoost(15, { source: 'legendary' });
         for (const w of buildLangMicroLessons(unit, stageExtraWords, lang)[stepIndex - 1]?.words ?? []) {
           await addCardToSrs({
             itemId: w.id,
@@ -615,7 +615,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       } else if (opts.mode === 'legendary') {
         markLangLegendaryDone(lang, unit.id);
         saveLangActiveStage(lang, unit.stage);
-        activateXpBoost(15);
+        activateXpBoost(15, { source: 'legendary' });
       } else if (opts.mode === 'placement') {
         placedStageResult = computePlacedStageFromScores(placementStageCorrect);
         const priorUnits = course.units.filter((u) => u.stage < placedStageResult);
@@ -624,12 +624,36 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           for (let s = 1; s <= 14; s++) unlockKeys.push(`u${pu.id}:s${s}`);
         }
         applyLangPlacementStage(lang, placedStageResult, unlockKeys);
-        recordDailyQuestProgress({ lessons: 1, highAcc: acc >= 90 ? 1 : 0 });
-      } else {
+      } else if (opts.mode !== 'recover-heart') {
         recordDailyQuestProgress({ lessons: 1, highAcc: acc >= 90 ? 1 : 0 });
       }
       const before = await ensureProgress();
-      const after = await recordStudyActivity({ xpEarned: totalXp});
+      const source =
+        opts.mode === 'recover-heart'
+          ? 'recover-heart'
+          : opts.mode === 'placement'
+            ? 'placement'
+            : opts.mode === 'legendary'
+              ? 'legendary'
+              : 'lesson';
+      const activityKey =
+        opts.mode === 'placement'
+          ? `placement:${lang}`
+          : opts.mode === 'recover-heart'
+            ? `recover-heart:${lang}`
+            : `${lang}:${opts.mode}:u${unit.id}:s${stepIndex}`;
+      const rewardXp =
+        opts.mode === 'placement'
+          ? (correctCount > 0 ? totalXp : 0)
+          : opts.mode === 'recover-heart'
+            ? Math.min(10, totalXp)
+            : totalXp;
+      const after = await recordStudyActivity({
+        xpEarned: rewardXp,
+        gemsEarned: opts.mode === 'recover-heart' || opts.mode === 'placement' ? 0 : undefined,
+        source,
+        activityKey,
+      });
       coinsDelta = Math.max(0, getGems(after) - getGems(before));
     }
 

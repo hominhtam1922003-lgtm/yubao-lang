@@ -1,5 +1,10 @@
 import type { DistractorRelationTag } from './distractorDiagnostics';
 import { safeStorageGetItem, safeStorageRemoveItem, safeStorageSetItem } from './storageGuard';
+import { clampFutureDeadlineMs, getTrustedIsoDate, getTrustedNowMs } from './trustedClock';
+
+export const MAX_XP_BOOST_MINUTES = 30;
+const MAX_XP_BOOST_MS = MAX_XP_BOOST_MINUTES * 60_000;
+const DUO_BOOST_DAILY_FREE_BASE = 'yubao-duo-boost-free-date-v1';
 
 function scopedWorldKey(k: string): string {
   return k;
@@ -200,6 +205,7 @@ export function clearDuoLocalData(): void {
   safeStorageRemoveItem(scopedWorldKey(DUO_RADICALS_BASE), 'mistakeBank:clear(radicals)');
   safeStorageRemoveItem(scopedWorldKey(DUO_CHESTS_BASE), 'mistakeBank:clear(chests)');
   safeStorageRemoveItem(scopedWorldKey(DUO_BOOST_BASE), 'mistakeBank:clear(boost)');
+  safeStorageRemoveItem(scopedWorldKey(DUO_BOOST_DAILY_FREE_BASE), 'mistakeBank:clear(boostFreeDate)');
 }
 
 export function getMatchMadnessBest(): MatchMadnessRecord {
@@ -310,19 +316,49 @@ export function markPathChestClaimed(chestKey: string): string[] {
   return addStringItem(DUO_CHESTS_BASE, chestKey);
 }
 
-/** Kích hoạt XP Boost ×2 trong `minutes` phút (mặc định 15 phút kiểu Duolingo!). */
-export function activateXpBoost(minutes = 15): string {
-  const until = new Date(Date.now() + minutes * 60_000).toISOString();
+/**
+ * Kích hoạt XP Boost ×2 trong `minutes` phút (mặc định 15 phút, trần cứng 30 phút theo đồng hồ tin cậy — DT2-070).
+ * Với nguồn `legendary`: tối đa 1 lần thưởng miễn phí/ngày để chặn vòng lặp farm Boost (DT2-066 H150).
+ */
+export function activateXpBoost(
+  minutes = 15,
+  opts?: { source?: 'legendary' | 'shop' | 'manual' },
+): string {
+  const source = opts?.source ?? 'manual';
+  const today = getTrustedIsoDate();
+  if (source === 'legendary') {
+    const lastFreeDate = safeStorageGetItem(scopedWorldKey(DUO_BOOST_DAILY_FREE_BASE));
+    if (lastFreeDate === today) {
+      return safeStorageGetItem(scopedWorldKey(DUO_BOOST_BASE)) ?? '';
+    }
+    safeStorageSetItem(scopedWorldKey(DUO_BOOST_DAILY_FREE_BASE), today, 'mistakeBank:activateXpBoost:freeDate');
+  }
+  const safeMin = Math.max(1, Math.min(MAX_XP_BOOST_MINUTES, Math.round(minutes)));
+  const untilMs = getTrustedNowMs() + safeMin * 60_000;
+  const until = new Date(untilMs).toISOString();
   safeStorageSetItem(scopedWorldKey(DUO_BOOST_BASE), until, 'mistakeBank:activateXpBoost');
   return until;
+}
+
+export function canClaimDailyFreeBoost(): boolean {
+  const today = getTrustedIsoDate();
+  return safeStorageGetItem(scopedWorldKey(DUO_BOOST_DAILY_FREE_BASE)) !== today;
 }
 
 export function getXpBoostRemainingSec(): number {
   try {
     const raw = safeStorageGetItem(scopedWorldKey(DUO_BOOST_BASE));
     if (!raw) return 0;
-    const ms = Date.parse(raw) - Date.now();
-    return ms > 0 ? Math.ceil(ms / 1000) : 0;
+    const parsed = Date.parse(raw);
+    const now = getTrustedNowMs();
+    if (!Number.isFinite(parsed) || parsed <= now) return 0;
+    // Chặn mốc tương lai giả (+3 ngày / chỉnh đồng hồ máy — DT2-070)
+    const clamped = clampFutureDeadlineMs(parsed, MAX_XP_BOOST_MS);
+    if (clamped <= now) return 0;
+    if (clamped < parsed) {
+      safeStorageSetItem(scopedWorldKey(DUO_BOOST_BASE), new Date(clamped).toISOString(), 'mistakeBank:clampBoost');
+    }
+    return Math.ceil((clamped - now) / 1000);
   } catch {
     return 0;
   }
@@ -447,10 +483,25 @@ export function mergeDuoCloudSnapshots(
     updatedAt: (ma?.updatedAt ?? '') >= (mb?.updatedAt ?? '') ? (ma?.updatedAt ?? '') : (mb?.updatedAt ?? ''),
   };
 
-  const boostA = a?.xpBoostUntil && Number.isFinite(Date.parse(a.xpBoostUntil)) ? a.xpBoostUntil : undefined;
-  const boostB = b?.xpBoostUntil && Number.isFinite(Date.parse(b.xpBoostUntil)) ? b.xpBoostUntil : undefined;
+  const nowMs = getTrustedNowMs();
+  const maxAllowedBoostMs = nowMs + MAX_XP_BOOST_MS;
+  const sanitizeBoostMs = (raw?: string): number | null => {
+    if (!raw) return null;
+    const parsed = Date.parse(raw);
+    if (!Number.isFinite(parsed)) return null;
+    // Chỉ kẹp trần tương lai giả (> now + 30p) để không lây boost 3 ngày qua cloud, vẫn giữ lịch sử đã hết hạn (DT2-070)
+    return parsed > maxAllowedBoostMs ? maxAllowedBoostMs : parsed;
+  };
+  const msA = sanitizeBoostMs(a?.xpBoostUntil);
+  const msB = sanitizeBoostMs(b?.xpBoostUntil);
   const xpBoostUntil =
-    boostA && boostB ? (Date.parse(boostA) >= Date.parse(boostB) ? boostA : boostB) : boostA ?? boostB;
+    msA !== null && msB !== null
+      ? new Date(Math.max(msA, msB)).toISOString()
+      : msA !== null
+        ? new Date(msA).toISOString()
+        : msB !== null
+          ? new Date(msB).toISOString()
+          : undefined;
 
   return {
     mistakes: Array.from(mMap.values()).slice(0, MAX_MISTAKES),

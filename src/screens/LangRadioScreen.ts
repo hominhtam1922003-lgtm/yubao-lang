@@ -128,7 +128,11 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
         markLangStepDone(lang, `u${unit.id}:radio`);
         void (async () => {
           const before = await ensureProgress();
-          const after = await recordStudyActivity({ xpEarned: 40 });
+          const after = await recordStudyActivity({
+            xpEarned: 40,
+            source: 'radio',
+            activityKey: `radio:${lang}:u${unit.id}`,
+          });
           coinsDelta = Math.max(0, getGems(after) - getGems(before));
           if (!disposed) render();
         })();

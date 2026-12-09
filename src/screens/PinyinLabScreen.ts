@@ -948,7 +948,13 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
       if (tpIdx + 1 >= tpQuiz.length) {
         tpDone = true;
         confetti({ particleCount: 55, spread: 60, origin: { y: 0.65 } });
-        await recordStudyActivity({ xpEarned: Math.max(15, tpScore * 6), skill: 'nghe' }).catch(() => {});
+        await recordStudyActivity({
+          xpEarned: tpScore > 0 ? Math.max(15, tpScore * 6) : 0,
+          gemsEarned: tpScore > 0 ? undefined : 0,
+          skill: 'nghe',
+          source: 'lab',
+          activityKey: 'lab:pinyin-tonepair',
+        }).catch(() => {});
         render();
         return;
       }
@@ -1005,7 +1011,12 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
         quizDone = true;
         confetti({ particleCount: 60, spread: 65, origin: { y: 0.65 } });
         const before = await ensureProgress();
-        const after = await recordStudyActivity({ xpEarned: Math.max(15, quizScore * 5) });
+        const after = await recordStudyActivity({
+          xpEarned: quizScore > 0 ? Math.max(15, quizScore * 5) : 0,
+          gemsEarned: quizScore > 0 ? undefined : 0,
+          source: 'lab',
+          activityKey: 'lab:pinyin-tonequiz',
+        });
         quizCoins = Math.max(0, getGems(after) - getGems(before));
         render();
         return;

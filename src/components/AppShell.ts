@@ -1,5 +1,5 @@
 import type { ActiveLanguage, ProgressRecord, SettingsRecord } from '../services/db';
-import { getAuthState } from '../services/authService';
+import { getAuthState, triggerBackgroundSync } from '../services/authService';
 import { getContentVaultDiagnostics } from '../services/contentVault';
 import { getStorageDiagnostics } from '../services/storageGuard';
 import {
@@ -413,15 +413,19 @@ export function renderAppShell(opts: {
       el.style.color = res.ok ? 'var(--ac-brand-text)' : 'var(--ac-err)';
       el.textContent = res.ok ? 'Đã mua thêm +1 lượt Bảo vệ chuỗi!' : (res.error ?? '');
     }
-    if (res.ok) window.setTimeout(() => window.dispatchEvent(new HashChangeEvent('hashchange')), 500);
+    if (res.ok) {
+      void triggerBackgroundSync('Shop:buyFreeze');
+      window.setTimeout(() => window.dispatchEvent(new HashChangeEvent('hashchange')), 500);
+    }
   });
   opts.root.querySelectorAll<HTMLElement>('[data-claim-dq]').forEach((b) => {
     b.addEventListener('click', async () => {
       const id = b.dataset.claimDq as 'xp' | 'lesson' | 'mastery';
-      const amt = Number(b.dataset.dqGem) || 20;
+      const amt = Number(b.dataset.dqGem) || 10;
       if (markDailyQuestClaimed(id)) {
         await earnGems(amt);
-        if (id === 'mastery') activateXpBoost(15);
+        if (id === 'mastery') activateXpBoost(15, { source: 'legendary' });
+        void triggerBackgroundSync('DailyQuest:claim');
         window.dispatchEvent(new HashChangeEvent('hashchange'));
       }
     });

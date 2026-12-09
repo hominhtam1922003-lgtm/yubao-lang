@@ -19,9 +19,13 @@ import {
 } from './db';
 import {
   clearLangLocalData,
+  exportDailyQuestCloudSnapshot,
   exportMultiLangCloudSnapshot,
+  importDailyQuestCloudSnapshot,
   importMultiLangCloudSnapshot,
+  mergeDailyQuestCloudSnapshots,
   mergeMultiLangCloudSnapshots,
+  type DailyQuestCloudSnapshot,
   type MultiLangCloudSnapshot,
 } from './langProgressStore';
 import {
@@ -32,6 +36,7 @@ import {
   type DuoCloudSnapshot,
 } from './mistakeBank';
 import {
+  computeStreak,
   MAX_STREAK_FREEZES,
   readProgressAndSettingsUnlocked,
 } from './srsEngine';
@@ -39,6 +44,7 @@ import {
   getUtf8ByteLength,
   MAX_BACKUP_BYTES,
   MAX_FIRESTORE_DOC_UTF8_BYTES,
+  MAX_VALID_GEMS,
   signBackupEnvelope,
   validateAndSanitizeBackup,
 } from './securityGuard';
@@ -50,6 +56,7 @@ import {
   safeStorageSetItem,
   withExclusiveLock,
 } from './storageGuard';
+import { getTrustedNowIso, syncServerClock } from './trustedClock';
 import { resetBrainStoreForTests } from './yubaoBrain';
 import { clearMockBestScores } from './yubaoScore';
 
@@ -58,7 +65,7 @@ const SYNC_META_KEY_PREFIX = 'yubao_cloud_sync_meta_v1:';
 const LOCAL_OWNER_UID_KEY = 'yubao-local-owner-uid-v1';
 
 export interface CloudSyncTransport {
-  readDoc: (uid: string, docId: string) => Promise<{ exists: boolean; json?: string }>;
+  readDoc: (uid: string, docId: string) => Promise<{ exists: boolean; json?: string; serverNowMs?: number }>;
   writeDoc: (uid: string, docId: string, payload: { json: string; updatedAt: string }) => Promise<void>;
 }
 
@@ -135,6 +142,8 @@ export interface LangCloudBackup {
   cards: SrsCardRecord[];
   duoState: DuoCloudSnapshot;
   langState: MultiLangCloudSnapshot;
+  /** Nhiệm vụ ngày đồng bộ theo tài khoản để áp trần 1 lần/ngày xuyên thiết bị (DT2-069). */
+  dailyQuests?: DailyQuestCloudSnapshot;
 }
 
 let state: AuthState = { kind: 'guest' };
@@ -289,12 +298,13 @@ async function exportFullBackupUnlocked(): Promise<LangCloudBackup> {
   const { progress, settings, cards } = await readProgressAndSettingsUnlocked();
   return {
     version: 2,
-    exportedAt: new Date().toISOString(),
+    exportedAt: getTrustedNowIso(),
     progress,
     settings,
     cards,
     duoState: exportDuoCloudSnapshot(),
     langState: exportMultiLangCloudSnapshot(),
+    dailyQuests: exportDailyQuestCloudSnapshot(),
   };
 }
 
@@ -394,22 +404,7 @@ function mergeCurrencyMetric(opts: {
 }
 
 function computeStreakFromMergedDates(activeDates: string[], frozenDates: string[]): number {
-  const set = new Set([...activeDates, ...frozenDates]);
-  if (set.size === 0) return 0;
-  const today = new Date();
-  let count = 0;
-  for (let i = 0; i < 400; i++) {
-    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    if (set.has(key)) {
-      count += 1;
-    } else if (i === 0) {
-      continue;
-    } else {
-      break;
-    }
-  }
-  return count;
+  return computeStreak(activeDates, frozenDates);
 }
 
 const MERGEABLE_SETTINGS_FIELDS: SettingsFieldKey[] = [
@@ -460,7 +455,7 @@ export function mergeFullBackups(local: LangCloudBackup, cloud: LangCloudBackup)
         ? { total: pA.dailyXp, byDevice: pA.dailyXpByDevice }
         : { total: pB.dailyXp, byDevice: pB.dailyXpByDevice };
 
-  // 2. Gems & Freezes gộp theo PN-Counter sổ cái / mốc mới nhất thắng (chặn hồi sinh tiền đã tiêu — DT2-057)
+  // 2. Gems & Freezes gộp theo PN-Counter sổ cái / mốc mới nhất thắng (chặn hồi sinh tiền đã tiêu — DT2-057, DT2-059)
   const gemsMerged = mergeCurrencyMetric({
     balA: pA.gems,
     balB: pB.gems,
@@ -468,7 +463,7 @@ export function mergeFullBackups(local: LangCloudBackup, cloud: LangCloudBackup)
     ledgerB: pB.gemsLedger,
     tsA: pA.gemsUpdatedAt ?? pA.updatedAt ?? '',
     tsB: pB.gemsUpdatedAt ?? pB.updatedAt ?? '',
-    maxCap: 50_000,
+    maxCap: MAX_VALID_GEMS,
   });
   const freezesMerged = mergeCurrencyMetric({
     balA: pA.freezesLeft,
@@ -483,6 +478,17 @@ export function mergeFullBackups(local: LangCloudBackup, cloud: LangCloudBackup)
   const activeDates = unionStr(pA.activeDates, pB.activeDates);
   const frozenDates = unionStr(pA.frozenDates, pB.frozenDates);
   const recomputedStreak = computeStreakFromMergedDates(activeDates, frozenDates);
+
+  const actDateA = pA.dailyActivityDate ?? '';
+  const actDateB = pB.dailyActivityDate ?? '';
+  const dailyActivityDate = actDateA >= actDateB ? actDateA : actDateB;
+  const sameActDate = actDateA !== '' && actDateA === actDateB;
+  const pickActA = actDateA >= actDateB;
+  const dailyActivityCounts = sameActDate
+    ? mergeDeviceCounters(pA.dailyActivityCounts, pB.dailyActivityCounts)
+    : pickActA
+      ? pA.dailyActivityCounts
+      : pB.dailyActivityCounts;
 
   const mergedProgress: ProgressRecord = {
     id: 'main',
@@ -508,7 +514,40 @@ export function mergeFullBackups(local: LangCloudBackup, cloud: LangCloudBackup)
     totalReviews: reviewsMerged.total,
     totalReviewsByDevice: reviewsMerged.byDevice,
     deviceId: pA.deviceId ?? pB.deviceId,
-    updatedAt: new Date().toISOString(),
+    dailyActivityDate: dailyActivityDate || undefined,
+    dailyActivityCounts,
+    dailyActivityXpEarned: sameActDate
+      ? Math.max(pA.dailyActivityXpEarned ?? 0, pB.dailyActivityXpEarned ?? 0)
+      : pickActA
+        ? pA.dailyActivityXpEarned
+        : pB.dailyActivityXpEarned,
+    dailyActivityGemsEarned: sameActDate
+      ? Math.max(pA.dailyActivityGemsEarned ?? 0, pB.dailyActivityGemsEarned ?? 0)
+      : pickActA
+        ? pA.dailyActivityGemsEarned
+        : pB.dailyActivityGemsEarned,
+    dailyReviewXpEarned: sameActDate
+      ? Math.max(pA.dailyReviewXpEarned ?? 0, pB.dailyReviewXpEarned ?? 0)
+      : pickActA
+        ? pA.dailyReviewXpEarned
+        : pB.dailyReviewXpEarned,
+    dailyRecoverHeartCount: sameActDate
+      ? Math.max(pA.dailyRecoverHeartCount ?? 0, pB.dailyRecoverHeartCount ?? 0)
+      : pickActA
+        ? pA.dailyRecoverHeartCount
+        : pB.dailyRecoverHeartCount,
+    dailyExamRewardCount: sameActDate
+      ? Math.max(pA.dailyExamRewardCount ?? 0, pB.dailyExamRewardCount ?? 0)
+      : pickActA
+        ? pA.dailyExamRewardCount
+        : pB.dailyExamRewardCount,
+    claimedOneTimeRewards: unionStr(pA.claimedOneTimeRewards, pB.claimedOneTimeRewards),
+    purchasedPasses: unionStr(pA.purchasedPasses, pB.purchasedPasses),
+    lastBoostShopDate:
+      (pA.lastBoostShopDate ?? '') >= (pB.lastBoostShopDate ?? '')
+        ? pA.lastBoostShopDate
+        : pB.lastBoostShopDate,
+    updatedAt: getTrustedNowIso(),
   };
 
   // 3. Merge Settings THEO TỪNG TRƯỜNG (field-level LWW) — đổi tên máy A + đổi goal/chuyển tab máy B đều sống nguyên (DT2-057 H82/H84/H87)
@@ -551,12 +590,13 @@ export function mergeFullBackups(local: LangCloudBackup, cloud: LangCloudBackup)
 
   return {
     version: 2,
-    exportedAt: new Date().toISOString(),
+    exportedAt: getTrustedNowIso(),
     progress: mergedProgress,
     settings: mergedSettings,
     cards: Array.from(cardMap.values()),
     duoState: mergeDuoCloudSnapshots(local.duoState, cloud.duoState),
     langState: mergeMultiLangCloudSnapshots(local.langState, cloud.langState),
+    dailyQuests: mergeDailyQuestCloudSnapshots(local.dailyQuests, cloud.dailyQuests),
   };
 }
 
@@ -577,6 +617,9 @@ async function applyBackupLocallyUnlocked(
   await tx.done;
   importDuoCloudSnapshot(backup.duoState, { replace: opts?.replace });
   importMultiLangCloudSnapshot(backup.langState, { replace: opts?.replace });
+  if (backup.dailyQuests) {
+    importDailyQuestCloudSnapshot(backup.dailyQuests, { replace: opts?.replace });
+  }
 }
 
 export async function applyBackupLocally(
@@ -671,22 +714,31 @@ export async function syncCloudProgress(): Promise<{ ok: boolean; error?: string
       if (testCloudTransport) {
         const transport = testCloudTransport;
         const readRes = await transport.readDoc(currentUser.uid, CLOUD_BACKUP_DOC_ID);
+        if (typeof readRes.serverNowMs === 'number' && Number.isFinite(readRes.serverNowMs)) {
+          syncServerClock(readRes.serverNowMs);
+        }
         cloudExists = readRes.exists;
         cloudRaw = readRes.json;
         writeCloudDoc = (payload) => transport.writeDoc(currentUser.uid, CLOUD_BACKUP_DOC_ID, payload);
       } else {
         const { db } = await ensureFirebase();
-        const { doc, getDoc, setDoc } = await import('firebase/firestore');
+        const { doc, getDoc, serverTimestamp, setDoc } = await import('firebase/firestore');
         const ref = doc(db, 'users', currentUser.uid, 'yubao_lang', CLOUD_BACKUP_DOC_ID);
         const snap = await getDoc(ref);
         cloudExists = snap.exists();
-        cloudRaw = snap.exists() ? (snap.data()?.json as string | undefined) : undefined;
+        const snapData = snap.exists() ? snap.data() : undefined;
+        const serverTs = snapData?.serverUpdatedAt as { toMillis?: () => number } | undefined;
+        if (serverTs && typeof serverTs.toMillis === 'function') {
+          const ms = serverTs.toMillis();
+          if (Number.isFinite(ms) && ms > 0) syncServerClock(ms);
+        }
+        cloudRaw = snapData ? (snapData.json as string | undefined) : undefined;
         writeCloudDoc = async (payload) => {
-          await setDoc(ref, payload, { merge: true });
+          await setDoc(ref, { ...payload, serverUpdatedAt: serverTimestamp() }, { merge: true });
         };
       }
 
-      // Bước 2: Kiểm định bản cloud — CẤM GHI ĐÈ nếu bản cloud tồn tại nhưng hỏng / lệch phiên bản / chứa trường schema mới (DT2-058)
+      // Bước 2: Kiểm định bản cloud — CẤM GHI ĐÈ nếu bản cloud tồn tại nhưng hỏng / lệch phiên bản / chứa trường schema mới / bị kẹp biên số dư (DT2-058, DT2-059)
       let cloudBackup: LangCloudBackup | null = null;
       if (cloudExists && typeof cloudRaw === 'string' && cloudRaw.trim().length > 0) {
         const checked = validateAndSanitizeBackup(cloudRaw, false);
@@ -699,6 +751,11 @@ export async function syncCloudProgress(): Promise<{ ok: boolean; error?: string
             'Bản sao lưu đám mây không đọc được hoặc thuộc phiên bản mới hơn — đã giữ nguyên bản trên đám mây để tránh mất dữ liệu.';
           console.warn('[Yubao Sync] Aborting sync to protect unreadable cloud backup:', checked.code, errMsg);
           return recordSyncFailure(errMsg, checked.code ?? 'cloud-backup-unreadable');
+        }
+        if (checked.wasClamped) {
+          const errMsg = `Bản sao lưu đám mây có số dư vượt ngưỡng kẹp biên (${(checked.clampedFields ?? []).join(', ')}) — đã dừng ghi ngược để bảo toàn dữ liệu gốc trên đám mây.`;
+          console.warn('[Yubao Sync] Aborting cloud write-back for clamped backup (DT2-059):', checked.clampedFields);
+          return recordSyncFailure(errMsg, 'cloud-backup-clamped');
         }
         const blockingCoerced = (checked.coercedFields ?? []).filter((f) => INCOMPATIBLE_CLOUD_COERCE_FIELDS.has(f));
         if (blockingCoerced.length > 0) {

@@ -55,6 +55,20 @@ export interface ProgressRecord {
   /** PN-Counter Freeze chống hồi sinh freeze khi merge (DT2-057). */
   freezesLedger?: CurrencyLedger;
   freezesUpdatedAt?: string;
+  /** Sổ chống farm theo ngày (DT2-066): đếm lượt nhận thưởng từng activityKey trong ngày tin cậy. */
+  dailyActivityDate?: string;
+  dailyActivityCounts?: Record<string, number>;
+  dailyActivityXpEarned?: number;
+  dailyActivityGemsEarned?: number;
+  dailyReviewXpEarned?: number;
+  dailyRecoverHeartCount?: number;
+  dailyExamRewardCount?: number;
+  /** Các phần thưởng chỉ nhận 1 lần (vd placement:zh/en/ja — DT2-066 H72). */
+  claimedOneTimeRewards?: string[];
+  /** Các gói thực hành / đặc quyền đã mua bằng Ngọc (sink lặp lại — DT2-071). */
+  purchasedPasses?: string[];
+  /** Ngày gần nhất đã mua XP Boost bằng Ngọc (tối đa 1 lượt/ngày — DT2-071). */
+  lastBoostShopDate?: string;
 }
 
 export const CURRENT_ONBOARDING_VERSION = 2;

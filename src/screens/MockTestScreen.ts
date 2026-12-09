@@ -290,6 +290,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
   };
 
   const finishExam = async () => {
+    if (phase !== 'exam') return;
     stopTimer();
     phase = 'result';
     const correct = questions.filter((q) => answers.get(q.id) === q.answer).length;
@@ -299,7 +300,14 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
       confetti({ particleCount: 90, spread: 75, origin: { y: 0.65 } });
       audioService.playSfx('cheer');
     }
-    await recordStudyActivity({ xpEarned: Math.max(25, correct * 5) });
+    // Nộp bài trắng (0 câu đúng) không nhận XP/Ngọc; giới hạn 2 lượt nhận thưởng/ngày (DT2-066 H59)
+    const rewardXp = correct > 0 ? Math.max(15, correct * 5) : 0;
+    await recordStudyActivity({
+      xpEarned: rewardXp,
+      gemsEarned: rewardXp > 0 ? undefined : 0,
+      source: 'exam',
+      activityKey: `exam:${lang}:st${stage}`,
+    });
     render();
   };
 

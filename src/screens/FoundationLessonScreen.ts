@@ -284,7 +284,11 @@ export async function renderFoundationLessonScreen(
       confetti({ particleCount: 70, spread: 70, origin: { y: 0.65 } });
       audioService.playSfx('cheer');
       markFoundationLessonDone(lang, lesson.lessonNum);
-      await recordStudyActivity({ xpEarned: xp }).catch(() => {});
+      await recordStudyActivity({
+        xpEarned: xp,
+        source: 'foundation',
+        activityKey: `foundation:${lang}:${lesson.lessonNum}`,
+      }).catch(() => {});
       recordDailyQuestProgress({ lessons: 1, highAcc: acc >= 90 ? 1 : 0, symbols: 3 });
       void triggerBackgroundSync('FoundationLesson:complete');
     }

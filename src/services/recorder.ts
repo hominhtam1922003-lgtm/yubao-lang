@@ -1,3 +1,6 @@
+import { safeStorageGetItem, safeStorageRemoveItem, safeStorageSetItem } from './storageGuard';
+import { clampFutureDeadlineMs, getTrustedNowMs } from './trustedClock';
+
 export type RecorderErrorKind =
   | 'unsupported'
   | 'insecure-context'
@@ -8,38 +11,43 @@ export type RecorderErrorKind =
   | 'unknown';
 
 const SPEAKING_MUTE_UNTIL_KEY = 'yubao-speaking-mute-until-v1';
+const MAX_SPEAKING_SNOOZE_MS = 120 * 60_000;
+
+/** Trả về số giây còn lại của chế độ tạm tắt bài luyện nói theo đồng hồ tin cậy (DT2-070). */
+export function getSpeakingMuteRemainingSec(): number {
+  const raw = safeStorageGetItem(SPEAKING_MUTE_UNTIL_KEY);
+  if (!raw) return 0;
+  const until = Number(raw);
+  const now = getTrustedNowMs();
+  if (!Number.isFinite(until) || now >= until) {
+    safeStorageRemoveItem(SPEAKING_MUTE_UNTIL_KEY, 'recorder:clearExpiredMute');
+    return 0;
+  }
+  const clampedUntil = clampFutureDeadlineMs(until, MAX_SPEAKING_SNOOZE_MS);
+  if (clampedUntil <= now) {
+    safeStorageRemoveItem(SPEAKING_MUTE_UNTIL_KEY, 'recorder:clearInvalidMute');
+    return 0;
+  }
+  if (clampedUntil < until) {
+    safeStorageSetItem(SPEAKING_MUTE_UNTIL_KEY, String(clampedUntil), 'recorder:clampFutureMute');
+  }
+  return Math.ceil((clampedUntil - now) / 1000);
+}
 
 /** Kiểm tra người học có đang tạm tắt bài luyện nói (để tránh bị hỏi quyền micro mỗi bài) hay không. */
 export function isSpeakingMuted(): boolean {
-  try {
-    const raw = localStorage.getItem(SPEAKING_MUTE_UNTIL_KEY);
-    if (!raw) return false;
-    const until = Number(raw);
-    if (!Number.isFinite(until) || Date.now() >= until) {
-      localStorage.removeItem(SPEAKING_MUTE_UNTIL_KEY);
-      return false;
-    }
-    return true;
-  } catch {
-    return false;
-  }
+  return getSpeakingMuteRemainingSec() > 0;
 }
 
 /** Tạm tắt toàn bộ câu luyện nói (không hỏi quyền micro nữa) trong `minutes` phút (mặc định 60 phút chuẩn Duolingo). */
 export function snoozeSpeakingExercises(minutes = 60): void {
-  try {
-    localStorage.setItem(SPEAKING_MUTE_UNTIL_KEY, String(Date.now() + minutes * 60_000));
-  } catch {
-    // ignore
-  }
+  const safeMin = Math.max(1, Math.min(120, Math.round(minutes)));
+  const until = getTrustedNowMs() + safeMin * 60_000;
+  safeStorageSetItem(SPEAKING_MUTE_UNTIL_KEY, String(until), 'recorder:snoozeSpeakingExercises');
 }
 
 export function clearSpeakingMute(): void {
-  try {
-    localStorage.removeItem(SPEAKING_MUTE_UNTIL_KEY);
-  } catch {
-    // ignore
-  }
+  safeStorageRemoveItem(SPEAKING_MUTE_UNTIL_KEY, 'recorder:clearSpeakingMute');
 }
 
 export function getRecorderErrorMessage(kind?: RecorderErrorKind | null): string {

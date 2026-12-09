@@ -198,7 +198,11 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
         markDuoNodeCompleted(`${track}:t${topicId}:radio`);
         void (async () => {
           const before = await ensureProgress();
-          const after = await recordStudyActivity({ xpEarned: 45 });
+          const after = await recordStudyActivity({
+            xpEarned: 45,
+            source: 'radio',
+            activityKey: `radio:zh:t${topicId}`,
+          });
           coinsDelta = Math.max(0, getGems(after) - getGems(before));
           if (!disposed) render();
         })();

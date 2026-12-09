@@ -691,8 +691,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         markDuoNodeCompleted(`${track}:t${topicId}:l${lessonIndex}`);
         if (lessonIndex === 1) markDuoUnitCompleted(topicId);
         if (lessonIndex >= totalSubLessons && getXpBoostRemainingSec() === 0) {
-          activateXpBoost(15);
-          boostUnlocked = true;
+          const until = activateXpBoost(15, { source: 'legendary' });
+          boostUnlocked = Boolean(until);
         }
         for (const w of lessonWords.slice(0, 8)) {
           await addCardToSrs({
@@ -712,8 +712,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         markDuoUnitCompleted(topicId);
         markDuoLegendaryCompleted(`${track}:t${topicId}`);
         if (getXpBoostRemainingSec() === 0) {
-          activateXpBoost(15);
-          boostUnlocked = true;
+          const until = activateXpBoost(15, { source: 'legendary' });
+          boostUnlocked = Boolean(until);
         }
       } else if (opts.mode === 'placement') {
         if ((placementStageCorrect[1] ?? 0) >= 2) placementUnlockedStage = 2;
@@ -729,10 +729,37 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       }
 
       const before = await ensureProgress();
+      const source =
+        opts.mode === 'recover-heart'
+          ? 'recover-heart'
+          : opts.mode === 'placement'
+            ? 'placement'
+            : opts.mode === 'legendary'
+              ? 'legendary'
+              : opts.mode === 'components'
+                ? 'components'
+                : 'lesson';
+      const activityKey =
+        opts.mode === 'placement'
+          ? 'placement:zh'
+          : opts.mode === 'recover-heart'
+            ? `recover-heart:zh`
+            : `zh:${opts.mode}:${track}:t${topicId}:l${lessonIndex}`;
+      const rewardXp =
+        opts.mode === 'placement'
+          ? (correctCount > 0 ? totalXp : 0)
+          : opts.mode === 'recover-heart'
+            ? Math.min(10, totalXp)
+            : totalXp;
       const after = await recordStudyActivity({
-        xpEarned: totalXp,
+        xpEarned: rewardXp,
+        gemsEarned: opts.mode === 'recover-heart' || opts.mode === 'placement' ? 0 : undefined,
+        source,
+        activityKey,
       });
-      recordDailyQuestProgress({ lessons: 1, highAcc: acc >= 90 ? 1 : 0 });
+      if (opts.mode !== 'recover-heart' && opts.mode !== 'placement') {
+        recordDailyQuestProgress({ lessons: 1, highAcc: acc >= 90 ? 1 : 0 });
+      }
       coinsDelta = Math.max(0, getGems(after) - getGems(before));
     }
 

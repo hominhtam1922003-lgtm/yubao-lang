@@ -211,7 +211,12 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
           markHanziMastered(selectedChar);
           audioService.playSfx('ok');
           setStatusUi(`🎉 Hoàn thành viết chữ "${selectedChar}" (Mức ${writeLevel})! Đã lưu vào kho thành thạo — bấm "Viết lại" để luyện thêm.`);
-          await recordStudyActivity({ xpEarned: 8, writingCorrectAdd: 1 }).catch(() => {});
+          await recordStudyActivity({
+            xpEarned: 8,
+            writingCorrectAdd: 1,
+            source: 'lab',
+            activityKey: `lab:hanzi-write:${selectedChar}`,
+          }).catch(() => {});
         },
         onLoadError: () => {
           writerInstance = null;
@@ -659,7 +664,12 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
         asmDone = true;
         confetti({ particleCount: 60, spread: 65, origin: { y: 0.65 } });
         const before = await ensureProgress();
-        const after = await recordStudyActivity({ xpEarned: Math.max(15, asmScore * 6) });
+        const after = await recordStudyActivity({
+          xpEarned: asmScore > 0 ? Math.max(15, asmScore * 6) : 0,
+          gemsEarned: asmScore > 0 ? undefined : 0,
+          source: 'lab',
+          activityKey: 'lab:hanzi-asm',
+        });
         asmCoins = Math.max(0, getGems(after) - getGems(before));
         render();
         return;

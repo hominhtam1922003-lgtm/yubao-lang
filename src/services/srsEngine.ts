@@ -8,6 +8,7 @@ import {
   type SettingsRecord,
   type SrsCardRecord,
 } from './db';
+import { activateXpBoost } from './mistakeBank';
 import {
   getOrCreateDeviceId,
   PROGRESS_MUTATION_LOCK,
@@ -16,28 +17,69 @@ import {
   safeStorageSetItem,
   withExclusiveLock,
 } from './storageGuard';
+import {
+  getTrustedIsoDate,
+  getTrustedNowDate,
+  getTrustedNowIso,
+  getTrustedNowMs,
+  getTrustedWeekKey,
+  isPlausibleActivityDate,
+  shiftIsoDate,
+} from './trustedClock';
 
 export const MAX_STREAK_FREEZES = 2;
 export const STREAK_FREEZE_GEM_PRICE = 150;
 export const HEART_REFILL_GEM_PRICE = 50;
+export const XP_BOOST_GEM_PRICE = 80;
+export const PRACTICE_PASS_GEM_PRICE = 60;
+
+/**
+ * Bảng tham số kinh tế & chống farm công khai (DT2-066, DT2-071).
+ * Mục tiêu cân bằng tuần cho người học thật: tỷ lệ tiêu/thu Ngọc (sink/source) trong biên 35%–85%.
+ */
+export const ECONOMY_CONFIG = {
+  dailyActivityXpCap: 600,
+  dailyActivityGemsCap: 35,
+  dailyReviewXpCap: 120,
+  dailyRecoverHeartRewardCap: 2,
+  recoverHeartMaxXp: 10,
+  dailyExamRewardCap: 2,
+  defaultGemPerXpDivisor: 10,
+  streakFreezePrice: STREAK_FREEZE_GEM_PRICE,
+  heartRefillPrice: HEART_REFILL_GEM_PRICE,
+  xpBoostPrice: XP_BOOST_GEM_PRICE,
+  practicePassPrice: PRACTICE_PASS_GEM_PRICE,
+  targetWeeklySinkSourceRatioMin: 0.35,
+  targetWeeklySinkSourceRatioMax: 0.85,
+} as const;
+
+export type StudyActivitySource =
+  | 'lesson'
+  | 'review'
+  | 'exam'
+  | 'match'
+  | 'radio'
+  | 'story'
+  | 'lab'
+  | 'foundation'
+  | 'placement'
+  | 'recover-heart'
+  | 'legendary'
+  | 'components';
 
 const scheduler = fsrs(generatorParameters({ enable_fuzz: true, maximum_interval: 365 }));
 
 export function todayIsoDate(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  return getTrustedIsoDate();
 }
 
 export function currentWeekKey(): string {
-  const d = new Date();
-  const day = d.getDay() || 7;
-  const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() - day + 1);
-  return `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`;
+  return getTrustedWeekKey();
 }
 
 function defaultProgress(): ProgressRecord {
   const today = todayIsoDate();
-  const nowIso = new Date().toISOString();
+  const nowIso = getTrustedNowIso();
   const devId = getOrCreateDeviceId();
   return {
     id: 'main',
@@ -64,6 +106,15 @@ function defaultProgress(): ProgressRecord {
     gemsUpdatedAt: nowIso,
     freezesLedger: { initial: 1, earned: {}, spent: {} },
     freezesUpdatedAt: nowIso,
+    dailyActivityDate: today,
+    dailyActivityCounts: {},
+    dailyActivityXpEarned: 0,
+    dailyActivityGemsEarned: 0,
+    dailyReviewXpEarned: 0,
+    dailyRecoverHeartCount: 0,
+    dailyExamRewardCount: 0,
+    claimedOneTimeRewards: [],
+    purchasedPasses: [],
   };
 }
 
@@ -137,9 +188,13 @@ async function readOrInitProgressUnlocked(): Promise<{
     return { db, rec };
   }
   const wk = currentWeekKey();
-  if (rec.weeklyResetKey !== wk) {
+  // Chỉ reset XP tuần khi bước sang tuần MỚI hơn (wk > rec.weeklyResetKey), KHÔNG reset khi đồng hồ lùi (DT2-070)
+  if (rec.weeklyResetKey && wk > rec.weeklyResetKey) {
     rec = { ...rec, weeklyXp: 0, weeklyXpByDevice: {}, weeklyResetKey: wk };
     await safeDbPut(db, 'progress', rec, 'srsEngine:ensureProgress:weeklyReset');
+  } else if (!rec.weeklyResetKey) {
+    rec = { ...rec, weeklyResetKey: wk };
+    await safeDbPut(db, 'progress', rec, 'srsEngine:ensureProgress:weeklyInit');
   }
   return { db, rec };
 }
@@ -190,7 +245,7 @@ export async function saveSettings(
 ): Promise<SettingsRecord> {
   return withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
     const { db, rec: cur } = await readOrInitSettingsUnlocked();
-    const nowIso = new Date().toISOString();
+    const nowIso = getTrustedNowIso();
     const nextFieldUpdatedAt: Partial<Record<SettingsFieldKey, string>> = { ...(cur.fieldUpdatedAt ?? {}) };
     let changedNonNavField = false;
 
@@ -223,7 +278,9 @@ export async function saveSettings(
 }
 
 export function getTodayXp(p: ProgressRecord): number {
-  return p.dailyXpDate === todayIsoDate() ? p.dailyXp : 0;
+  const today = todayIsoDate();
+  if (!p.dailyXpDate) return 0;
+  return p.dailyXpDate >= today ? p.dailyXp : 0;
 }
 
 export function getGems(p: ProgressRecord): number {
@@ -235,7 +292,7 @@ export async function earnGems(amount: number): Promise<ProgressRecord> {
     const { db, rec: cur } = await readOrInitProgressUnlocked();
     const add = Math.max(0, Math.round(amount));
     const devId = getOrCreateDeviceId();
-    const nowIso = new Date().toISOString();
+    const nowIso = getTrustedNowIso();
     const gemsLedger = cloneLedger(cur.gemsLedger, cur.gems);
     if (add > 0) {
       gemsLedger.earned[devId] = (gemsLedger.earned[devId] ?? 0) + add;
@@ -261,7 +318,7 @@ export async function spendGems(amount: number): Promise<{ ok: boolean; error?: 
       return { ok: false, error: `Cần ${cost} Ngọc (bạn hiện có ${cur.gems} Ngọc).` };
     }
     const devId = getOrCreateDeviceId();
-    const nowIso = new Date().toISOString();
+    const nowIso = getTrustedNowIso();
     const gemsLedger = cloneLedger(cur.gemsLedger, cur.gems);
     if (cost > 0) {
       gemsLedger.spent[devId] = (gemsLedger.spent[devId] ?? 0) + cost;
@@ -289,7 +346,7 @@ export async function buyStreakFreezeWithGems(): Promise<{ ok: boolean; error?: 
       return { ok: false, error: `Cần ${STREAK_FREEZE_GEM_PRICE} Ngọc để mua (bạn hiện có ${cur.gems} Ngọc).` };
     }
     const devId = getOrCreateDeviceId();
-    const nowIso = new Date().toISOString();
+    const nowIso = getTrustedNowIso();
     const gemsLedger = cloneLedger(cur.gemsLedger, cur.gems);
     gemsLedger.spent[devId] = (gemsLedger.spent[devId] ?? 0) + STREAK_FREEZE_GEM_PRICE;
     const freezesLedger = cloneLedger(cur.freezesLedger, cur.freezesLeft);
@@ -311,13 +368,94 @@ export async function buyStreakFreezeWithGems(): Promise<{ ok: boolean; error?: 
   });
 }
 
-function computeStreak(activeDates: string[], frozenDates: string[]): number {
-  const set = new Set([...activeDates, ...frozenDates]);
-  const today = new Date();
+/** Sink lặp lại chuẩn chung 3 ngôn ngữ ZH/EN/JA: nạp đầy Tim học tập bằng 50 Ngọc (DT2-071). */
+export async function buyHeartRefillWithGems(): Promise<{ ok: boolean; error?: string; progress?: ProgressRecord }> {
+  return spendGems(HEART_REFILL_GEM_PRICE);
+}
+
+/** Sink lặp lại theo ngày: mua gói XP Boost ×2 (15 phút) bằng 80 Ngọc, tối đa 1 lần/ngày (DT2-071). */
+export async function buyXpBoostWithGems(minutes = 15): Promise<{
+  ok: boolean;
+  error?: string;
+  progress?: ProgressRecord;
+  boostUntil?: string;
+}> {
+  return withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
+    const { db, rec: cur } = await readOrInitProgressUnlocked();
+    const today = todayIsoDate();
+    if (cur.lastBoostShopDate === today) {
+      return { ok: false, error: 'Bạn đã mua gói XP Boost ×2 hôm nay rồi — quay lại vào ngày mai nhé.' };
+    }
+    if (cur.gems < XP_BOOST_GEM_PRICE) {
+      return { ok: false, error: `Cần ${XP_BOOST_GEM_PRICE} Ngọc để mua XP Boost (bạn hiện có ${cur.gems} Ngọc).` };
+    }
+    const devId = getOrCreateDeviceId();
+    const nowIso = getTrustedNowIso();
+    const gemsLedger = cloneLedger(cur.gemsLedger, cur.gems);
+    gemsLedger.spent[devId] = (gemsLedger.spent[devId] ?? 0) + XP_BOOST_GEM_PRICE;
+
+    const boostUntil = activateXpBoost(minutes, { source: 'shop' });
+    const next: ProgressRecord = {
+      ...cur,
+      deviceId: devId,
+      gems: cur.gems - XP_BOOST_GEM_PRICE,
+      gemsLedger,
+      gemsUpdatedAt: nowIso,
+      lastBoostShopDate: today,
+      updatedAt: nowIso,
+    };
+    await safeDbPut(db, 'progress', next, 'srsEngine:buyXpBoostWithGems');
+    return { ok: true, progress: next, boostUntil };
+  });
+}
+
+/**
+ * Sink lặp lại theo tuần/gói: mua thẻ luyện chuyên sâu, đề thi thử mở rộng hoặc huy hiệu thực hành bằng Ngọc (DT2-071).
+ * `passId` nên gắn theo tuần hoặc bộ đề (vd `weekly-drill:2026-12-07`, `mock-pack:zh:2026-12-07`) để vừa chống trừ trùng
+ * vừa hỗ trợ tiêu thụ lặp lại mỗi tuần.
+ */
+export async function buyPracticePassWithGems(
+  passId: string,
+  price = PRACTICE_PASS_GEM_PRICE,
+): Promise<{ ok: boolean; error?: string; progress?: ProgressRecord }> {
+  return withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
+    const cleanId = passId.trim().slice(0, 64);
+    if (!cleanId) return { ok: false, error: 'Mã gói thực hành không hợp lệ.' };
+    const cost = Math.max(10, Math.round(price));
+    const { db, rec: cur } = await readOrInitProgressUnlocked();
+    const owned = cur.purchasedPasses ?? [];
+    if (owned.includes(cleanId)) {
+      return { ok: false, error: 'Bạn đã sở hữu gói thực hành này rồi.' };
+    }
+    if (cur.gems < cost) {
+      return { ok: false, error: `Cần ${cost} Ngọc để mở gói này (bạn hiện có ${cur.gems} Ngọc).` };
+    }
+    const devId = getOrCreateDeviceId();
+    const nowIso = getTrustedNowIso();
+    const gemsLedger = cloneLedger(cur.gemsLedger, cur.gems);
+    gemsLedger.spent[devId] = (gemsLedger.spent[devId] ?? 0) + cost;
+
+    const next: ProgressRecord = {
+      ...cur,
+      deviceId: devId,
+      gems: cur.gems - cost,
+      gemsLedger,
+      gemsUpdatedAt: nowIso,
+      purchasedPasses: [...owned, cleanId].slice(-120),
+      updatedAt: nowIso,
+    };
+    await safeDbPut(db, 'progress', next, 'srsEngine:buyPracticePassWithGems');
+    return { ok: true, progress: next };
+  });
+}
+
+export function computeStreak(activeDates: string[], frozenDates: string[]): number {
+  const today = todayIsoDate();
+  const set = new Set([...activeDates, ...frozenDates].filter((d) => isPlausibleActivityDate(d)));
+  if (set.size === 0) return 0;
   let count = 0;
   for (let i = 0; i < 400; i++) {
-    const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
-    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const key = shiftIsoDate(today, -i);
     if (set.has(key)) {
       count += 1;
     } else if (i === 0) {
@@ -333,6 +471,10 @@ export async function recordStudyActivity(opts: {
   xpEarned: number;
   gemsEarned?: number;
   completedLessonId?: string;
+  /** Khóa định danh bài/hoạt động để chống farm lặp vô hạn cùng 1 bài trong ngày (DT2-066). */
+  activityKey?: string;
+  /** Phân loại nguồn hoạt động để áp trần riêng & chính sách Ngọc (DT2-066, DT2-071). */
+  source?: StudyActivitySource;
   writingCorrectAdd?: number;
   skill?: string;
 }): Promise<ProgressRecord> {
@@ -341,9 +483,101 @@ export async function recordStudyActivity(opts: {
     const today = todayIsoDate();
     const wk = currentWeekKey();
     const devId = getOrCreateDeviceId();
-    const nowIso = new Date().toISOString();
-    const xpAdd = Math.max(0, Math.round(opts.xpEarned));
-    const gemsAdd = Math.max(0, Math.round(opts.gemsEarned ?? Math.max(5, Math.round(xpAdd / 4))));
+    const nowIso = getTrustedNowIso();
+
+    const sameActivityDay = cur.dailyActivityDate === today;
+    const dailyActivityCounts: Record<string, number> = sameActivityDay ? { ...(cur.dailyActivityCounts ?? {}) } : {};
+    let dailyActivityXpEarned = sameActivityDay ? (cur.dailyActivityXpEarned ?? 0) : 0;
+    let dailyActivityGemsEarned = sameActivityDay ? (cur.dailyActivityGemsEarned ?? 0) : 0;
+    let dailyReviewXpEarned = sameActivityDay ? (cur.dailyReviewXpEarned ?? 0) : 0;
+    let dailyRecoverHeartCount = sameActivityDay ? (cur.dailyRecoverHeartCount ?? 0) : 0;
+    let dailyExamRewardCount = sameActivityDay ? (cur.dailyExamRewardCount ?? 0) : 0;
+    const claimedOneTimeRewards = [...(cur.claimedOneTimeRewards ?? [])];
+
+    const source = opts.source;
+    const activityKey = (opts.activityKey ?? opts.completedLessonId)?.trim().slice(0, 80);
+
+    let xpAdd = Math.max(0, Math.round(opts.xpEarned));
+    const explicitGems = opts.gemsEarned !== undefined ? Math.max(0, Math.round(opts.gemsEarned)) : undefined;
+    let allowGems = true;
+
+    // 1. Placement test: thưởng duy nhất 1 lần/ngôn ngữ, không trả Ngọc (DT2-066 H72)
+    if (source === 'placement') {
+      const oneTimeKey = activityKey || 'placement:default';
+      allowGems = false;
+      if (claimedOneTimeRewards.includes(oneTimeKey) || xpAdd <= 0) {
+        xpAdd = 0;
+      } else {
+        claimedOneTimeRewards.push(oneTimeKey);
+      }
+    }
+
+    // 2. Hồi Tim miễn phí: TUYỆT ĐỐI 0 Ngọc, XP tối đa 10 và tối đa 2 lần/ngày (DT2-071 H65, DT2-066 H163)
+    if (source === 'recover-heart') {
+      allowGems = false;
+      if (dailyRecoverHeartCount >= ECONOMY_CONFIG.dailyRecoverHeartRewardCap) {
+        xpAdd = 0;
+      } else {
+        xpAdd = Math.min(xpAdd, ECONOMY_CONFIG.recoverHeartMaxXp);
+        if (xpAdd > 0) dailyRecoverHeartCount += 1;
+      }
+    }
+
+    // 3. Thi thử: tối đa 2 lượt nhận thưởng/ngày; nộp bài 0 điểm -> 0 XP, 0 Ngọc (DT2-066 H59)
+    if (source === 'exam') {
+      if (xpAdd <= 0 || dailyExamRewardCount >= ECONOMY_CONFIG.dailyExamRewardCap) {
+        xpAdd = 0;
+        allowGems = false;
+      } else {
+        dailyExamRewardCount += 1;
+      }
+    }
+
+    // 4. Chống farm lặp cùng 1 activityKey trong ngày (lần 1 = 100%, lần 2 = 25% XP & 0 Ngọc, lần 3+ = 0 XP & 0 Ngọc)
+    if (activityKey && source !== 'placement' && source !== 'recover-heart') {
+      const prevCount = dailyActivityCounts[activityKey] ?? 0;
+      if (prevCount === 1) {
+        xpAdd = Math.round(xpAdd * 0.25);
+        allowGems = false;
+      } else if (prevCount >= 2) {
+        xpAdd = 0;
+        allowGems = false;
+      }
+      if (xpAdd > 0 || prevCount > 0) {
+        dailyActivityCounts[activityKey] = prevCount + 1;
+      }
+    }
+
+    // 5. Kênh ôn FSRS: áp trần XP ngày riêng (120 XP/ngày) để chặn kênh farm mạnh nhất H190
+    if (source === 'review') {
+      const remainingReviewXp = Math.max(0, ECONOMY_CONFIG.dailyReviewXpCap - dailyReviewXpEarned);
+      xpAdd = Math.min(xpAdd, remainingReviewXp);
+      if (xpAdd <= 0) allowGems = false;
+    }
+
+    // 6. Trần XP tổng ngày từ hoạt động học (600 XP/ngày — không ảnh hưởng người học bình thường 2–10 bài/ngày)
+    const remainingDailyXp = Math.max(0, ECONOMY_CONFIG.dailyActivityXpCap - dailyActivityXpEarned);
+    xpAdd = Math.min(xpAdd, remainingDailyXp);
+    if (source === 'review' && xpAdd > 0) {
+      dailyReviewXpEarned += xpAdd;
+    }
+
+    // 7. Công thức Ngọc tái cân bằng + trần Ngọc ngày (DT2-071): không tặng sàn +5 Ngọc khi 0 XP!
+    let gemsAdd = 0;
+    if (allowGems) {
+      const rawGems =
+        explicitGems !== undefined
+          ? explicitGems
+          : xpAdd > 0
+            ? Math.floor(xpAdd / ECONOMY_CONFIG.defaultGemPerXpDivisor)
+            : 0;
+      const remainingDailyGems = Math.max(0, ECONOMY_CONFIG.dailyActivityGemsCap - dailyActivityGemsEarned);
+      gemsAdd = Math.min(rawGems, remainingDailyGems);
+    }
+
+    dailyActivityXpEarned += xpAdd;
+    dailyActivityGemsEarned += gemsAdd;
+
     const activeDates = cur.activeDates.includes(today) ? cur.activeDates : [...cur.activeDates, today];
     const streak = Math.max(1, computeStreak(activeDates, cur.frozenDates));
     const completedLessons =
@@ -354,13 +588,15 @@ export async function recordStudyActivity(opts: {
     const xpByDevice = cloneCounter(cur.xpByDevice, cur.xp, cur.deviceId ?? devId);
     xpByDevice[devId] = (xpByDevice[devId] ?? 0) + xpAdd;
 
-    const sameWeek = cur.weeklyResetKey === wk;
+    const effectiveWeekKey = cur.weeklyResetKey && cur.weeklyResetKey > wk ? cur.weeklyResetKey : wk;
+    const sameWeek = cur.weeklyResetKey === effectiveWeekKey;
     const weeklyXpByDevice = sameWeek
       ? cloneCounter(cur.weeklyXpByDevice, cur.weeklyXp, cur.deviceId ?? devId)
       : {};
     weeklyXpByDevice[devId] = (weeklyXpByDevice[devId] ?? 0) + xpAdd;
 
-    const sameDay = cur.dailyXpDate === today;
+    const effectiveDailyDate = cur.dailyXpDate && cur.dailyXpDate > today ? cur.dailyXpDate : today;
+    const sameDay = cur.dailyXpDate === effectiveDailyDate;
     const dailyXpByDevice = sameDay
       ? cloneCounter(cur.dailyXpByDevice, cur.dailyXp, cur.deviceId ?? devId)
       : {};
@@ -378,17 +614,25 @@ export async function recordStudyActivity(opts: {
       xpByDevice,
       weeklyXp: (sameWeek ? cur.weeklyXp : 0) + xpAdd,
       weeklyXpByDevice,
-      weeklyResetKey: wk,
+      weeklyResetKey: effectiveWeekKey,
       gems: cur.gems + gemsAdd,
       gemsLedger,
-      gemsUpdatedAt: nowIso,
+      gemsUpdatedAt: gemsAdd > 0 ? nowIso : cur.gemsUpdatedAt,
       dailyXp: (sameDay ? cur.dailyXp : 0) + xpAdd,
       dailyXpByDevice,
-      dailyXpDate: today,
+      dailyXpDate: effectiveDailyDate,
       activeDates,
       streak,
       bestStreak: Math.max(cur.bestStreak, streak),
       completedLessons,
+      dailyActivityDate: today,
+      dailyActivityCounts,
+      dailyActivityXpEarned,
+      dailyActivityGemsEarned,
+      dailyReviewXpEarned,
+      dailyRecoverHeartCount,
+      dailyExamRewardCount,
+      claimedOneTimeRewards,
       updatedAt: nowIso,
     };
     await safeDbPut(db, 'progress', next, 'srsEngine:recordStudyActivity');
@@ -414,7 +658,7 @@ export async function addCardToSrs(input: {
     const key = `${input.itemId}:${input.facet}`;
     const existing = await db.get('cards', key);
     if (existing) return existing;
-    const now = new Date();
+    const now = getTrustedNowDate();
     const rec: SrsCardRecord = {
       key,
       itemId: input.itemId,
@@ -447,7 +691,7 @@ const RATING_MAP: Record<ReviewRating, Grade> = {
 };
 
 export function previewIntervals(rec: SrsCardRecord): Record<ReviewRating, string> {
-  const now = new Date();
+  const now = getTrustedNowDate();
   const out = scheduler.repeat(rec.card, now);
   const fmt = (days: number) => {
     if (days < 1) return '< 1 ngày';
@@ -465,7 +709,7 @@ export function previewIntervals(rec: SrsCardRecord): Record<ReviewRating, strin
 export async function reviewCard(rec: SrsCardRecord, rating: ReviewRating): Promise<SrsCardRecord> {
   return withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
     const { db, rec: cur } = await readOrInitProgressUnlocked();
-    const now = new Date();
+    const now = getTrustedNowDate();
     const nowIso = now.toISOString();
     const devId = getOrCreateDeviceId();
     const res = scheduler.repeat(rec.card, now)[RATING_MAP[rating]];
@@ -506,7 +750,7 @@ export async function readProgressAndSettingsUnlocked(): Promise<{
 }
 
 export function filterDueCards(cards: SrsCardRecord[], mode: 'due' | 'weak' | 'all'): SrsCardRecord[] {
-  const now = Date.now();
+  const now = getTrustedNowMs();
   if (mode === 'all') return cards;
   if (mode === 'weak') {
     return cards.filter((c) => c.card.lapses > 0 || c.card.state === State.Relearning || c.card.difficulty >= 6.5);

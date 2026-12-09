@@ -244,7 +244,12 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
         markDuoNodeCompleted(`${track}:t${topicId}:story`);
         void (async () => {
           const before = await ensureProgress();
-          const after = await recordStudyActivity({ xpEarned: 40, completedLessonId: reading.id });
+          const after = await recordStudyActivity({
+            xpEarned: 40,
+            completedLessonId: reading.id,
+            source: 'story',
+            activityKey: `story:zh:${reading.id}`,
+          });
           coinsDelta = Math.max(0, getGems(after) - getGems(before));
           if (!disposed) render();
         })();

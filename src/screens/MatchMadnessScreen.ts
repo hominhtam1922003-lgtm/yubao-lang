@@ -159,22 +159,27 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
   };
 
   const finishGame = async () => {
+    if (phase !== 'playing') return;
     stopTimer();
     phase = 'summary';
     const saveRes = saveMatchMadnessRun(score, matchedPairs);
     isNewBest = saveRes.isNewBest;
-    earnedXp = Math.min(80, Math.max(10, matchedPairs * 2 + (matchedPairs >= 24 ? 15 : 0)));
+    // Không ghép được cặp nào (treo máy / bấm Kết thúc ngay) -> 0 XP, 0 Ngọc (DT2-066 H138/H144)
+    earnedXp = matchedPairs > 0 ? Math.min(80, Math.max(10, matchedPairs * 2 + (matchedPairs >= 24 ? 15 : 0))) : 0;
 
     if (matchedPairs >= 12) {
       confetti({ particleCount: 75, spread: 75, origin: { y: 0.62 } });
       audioService.playSfx('cheer');
-    } else {
+    } else if (matchedPairs > 0) {
       audioService.playSfx('ok');
     }
 
     const before = await ensureProgress();
     const after = await recordStudyActivity({
       xpEarned: earnedXp,
+      gemsEarned: earnedXp > 0 ? undefined : 0,
+      source: 'match',
+      activityKey: `match:zh:${selectedStage}`,
     });
     earnedCoins = Math.max(0, getGems(after) - getGems(before));
     if (!disposed) render();

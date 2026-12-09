@@ -95,15 +95,26 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
   };
 
   const finishGame = async () => {
+    if (phase !== 'playing') return;
     stopTimer();
     phase = 'summary';
     isNewBest = saveLangMatchBest(lang, score);
-    const xp = Math.max(15, Math.min(90, Math.round(score / 8)));
-    confetti({ particleCount: isNewBest ? 95 : 55, spread: 75, origin: { y: 0.65 } });
-    audioService.playSfx('cheer');
+    // Treo máy 60s không ghép cặp nào -> 0 XP, 0 Ngọc, không tính quest (DT2-066 H184/H186)
+    const xp = matchedPairs > 0 ? Math.max(15, Math.min(90, Math.round(score / 8))) : 0;
+    if (matchedPairs > 0) {
+      confetti({ particleCount: isNewBest ? 95 : 55, spread: 75, origin: { y: 0.65 } });
+      audioService.playSfx('cheer');
+    }
     const before = await ensureProgress();
-    const after = await recordStudyActivity({ xpEarned: xp });
-    recordDailyQuestProgress({ lessons: 1, highAcc: misses <= 2 ? 1 : 0 });
+    const after = await recordStudyActivity({
+      xpEarned: xp,
+      gemsEarned: xp > 0 ? undefined : 0,
+      source: 'match',
+      activityKey: `match:${lang}:${stageFilter}`,
+    });
+    if (matchedPairs > 0) {
+      recordDailyQuestProgress({ lessons: 1, highAcc: misses <= 2 ? 1 : 0 });
+    }
     earnedCoins = Math.max(0, getGems(after) - getGems(before));
     if (!disposed) render();
   };
