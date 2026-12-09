@@ -7,7 +7,7 @@
 
 | ID | Chữ | File trên đĩa | Bytes | MD5 cũ (vòng 3 phẳng lõi) | MD5 mới (trên đĩa) | Whisper `zh` (raw / prompted) | F0 lõi âm tiết / Loudness |
 |---|---|---|---:|---|---|---|---|
-| `w-093` | **二** (`èr`) | `public/audio/teacher-4089c1e626c9.mp3` | 4.076 | `96E9AFBF6D905EC467C753906A127117` | **`EE6A54C22FBE0224165A197611C775A9`** | **`'2'` / `'二'`** | `zh-TW-HsiaoChenNeural -12% '二。'`, Thanh 4 (`pred=4`), **F0 lõi (13 khung năng lượng cao >= -12 dB) rơi đơn điệu `Q1→Q3 = -5,46 st`, `coreDelta = -5,72 st`** (`+1,20 → +1,18 → +1,12 → +1,15 → +0,89 → +0,57 → 0,00 → -0,44 → -1,40 → -4,16 → -4,47 → -4,60 → -4,51 st`), `0,414s`, `-18,85 dBFS` |
+| `w-093` | **二** (`èr`) | `public/audio/teacher-4089c1e626c9.mp3` | 4.076 | `96E9AFBF6D905EC467C753906A127117` | **`EE6A54C22FBE0224165A197611C775A9`** | **`'2'` / `'二'`** | `zh-TW-HsiaoChenNeural -12% '二。'`, Thanh 4 (`pred=4`), **F0 lõi `-6 dB` (15 khung `0,10→0,24s`) rơi đơn điệu `258,1→188,2 Hz`: `Q1→Q3 = -5,19 st`, `delta = -5,47 st`, `linearDrop = -6,73 st`** (lõi `-12 dB` 17 khung: `Q1→Q3 = -5,20 st`, `linearDrop = -6,93 st`; đối chuẩn 4 giọng `zh-CN` đều trượt Whisper `'R'`/`'啊'` hoặc phẳng/đi lên nên giữ bản `8408bca0`, hồ sơ đầy đủ tại `docs/audit/dt2-016-er-f0-final-dossier.json`), `0,414s`, `-18,85 dBFS` |
 | `w-286` | **女士** (`nǚ shì`) *(ĐÃ ĐẠT lượt 11)* | `public/audio/teacher-90c8dc7eaf1e.mp3` | 7.148 | `C8214BC2D313FED76B29087D87A7F528` | **`E9A0BF882CF0A6E3E7E911BFA42FFA9F`** | **`'女士'` / `'女士'`** | `XiaoyiNeural -15% '女士。'`, `0,794s`, `-18,84 dBFS` |
 
 *(7/9 file còn lại của `DT2-016` đã được Gaia xác nhận ĐẠT ở lượt 9, giữ nguyên MD5 trên đĩa: `灯笼` `80EB060E...`, `很` `A73EA922...`, `忙` `144B6815...`, `女` `B1F184E1...`, `变化` `A7DB1AA9...`, `空儿` `19EBC68B...`, `着` `0C06019A...`.)*

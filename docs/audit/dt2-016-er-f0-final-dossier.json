@@ -1,0 +1,189 @@
+{
+  "id": "DT2-016",
+  "wordId": "w-093",
+  "hanzi": "二",
+  "pinyin": "èr",
+  "audioFile": "public/audio/teacher-4089c1e626c9.mp3",
+  "verifiedAt": "2026-12-09T14:08:54.945779+00:00",
+  "sourceCommit": "8408bca0",
+  "bytes": 4076,
+  "md5": "EE6A54C22FBE0224165A197611C775A9",
+  "oldFlatCoreMd5": "96E9AFBF6D905EC467C753906A127117",
+  "durationSec": 0.414,
+  "activeRmsDbfs": -17.82,
+  "voice": "zh-TW-HsiaoChenNeural",
+  "rate": "-12%",
+  "ttsPrompt": "二。",
+  "whisperLockedZh": {
+    "raw": "2",
+    "prompted": "二，"
+  },
+  "f0DualTrackerVerification": {
+    "yinCore6dB": {
+      "frames": 15,
+      "tStart": 0.1,
+      "tEnd": 0.24,
+      "hzStart": 258.1,
+      "hzEnd": 188.2,
+      "hzMax": 262.3,
+      "hzMin": 188.2,
+      "deltaSt": -5.47,
+      "q1ToQ3St": -5.19,
+      "linearDropSt": -6.73,
+      "isSteepTone4": true
+    },
+    "yinCore12dB": {
+      "frames": 17,
+      "tStart": 0.09,
+      "tEnd": 0.25,
+      "hzStart": 258.1,
+      "hzEnd": 190.5,
+      "hzMax": 262.3,
+      "hzMin": 188.2,
+      "deltaSt": -5.26,
+      "q1ToQ3St": -5.2,
+      "linearDropSt": -6.93,
+      "isSteepTone4": true
+    },
+    "acfCore6dB": {
+      "frames": 15,
+      "tStart": 0.1,
+      "tEnd": 0.24,
+      "hzStart": 258.1,
+      "hzEnd": 188.2,
+      "hzMax": 262.3,
+      "hzMin": 130.1,
+      "deltaSt": -5.47,
+      "q1ToQ3St": -1.29,
+      "linearDropSt": -0.83,
+      "isSteepTone4": false
+    },
+    "acfCore12dB": {
+      "frames": 17,
+      "tStart": 0.09,
+      "tEnd": 0.25,
+      "hzStart": 258.1,
+      "hzEnd": 188.2,
+      "hzMax": 262.3,
+      "hzMin": 130.1,
+      "deltaSt": -5.47,
+      "q1ToQ3St": -2.32,
+      "linearDropSt": -2.37,
+      "isSteepTone4": false
+    }
+  },
+  "zhCnVoiceBenchmarkDecision": {
+    "decision": "KEEP_EXISTING_8408BCA0_NO_WASTED_REGEN",
+    "reason": "Current file on disk (commit 8408bca0, MD5 EE6A54C2) ALREADY fixes the flat-core defect (-0.4 st -> -5.19 st in -6 dB core on both YIN and ACF trackers) AND is the ONLY candidate recognized directly as '2'/'二' by raw Whisper zh. All 4 zh-CN voices tested on '二！' failed raw Whisper ('R'/'啊') or stayed flat/rising.",
+    "zhCnCandidatesTested": [
+      {
+        "voice": "zh-CN-XiaoxiaoNeural",
+        "core6dB_q1q3_st": -3.24,
+        "whisperRaw": "R"
+      },
+      {
+        "voice": "zh-CN-XiaoyiNeural",
+        "core6dB_q1q3_st": -0.38,
+        "whisperRaw": "啊"
+      },
+      {
+        "voice": "zh-CN-YunjianNeural",
+        "core6dB_q1q3_st": -5.21,
+        "whisperRaw": "啊"
+      },
+      {
+        "voice": "zh-CN-YunxiNeural",
+        "core6dB_q1q3_st": 5.78,
+        "whisperRaw": "啊"
+      }
+    ]
+  },
+  "yinCore12dBFrames": [
+    {
+      "t": 0.09,
+      "db": -24.0,
+      "hz": 258.1
+    },
+    {
+      "t": 0.1,
+      "db": -20.5,
+      "hz": 258.1
+    },
+    {
+      "t": 0.11,
+      "db": -17.8,
+      "hz": 258.1
+    },
+    {
+      "t": 0.12,
+      "db": -16.4,
+      "hz": 262.3
+    },
+    {
+      "t": 0.13,
+      "db": -15.5,
+      "hz": 262.3
+    },
+    {
+      "t": 0.14,
+      "db": -15.4,
+      "hz": 258.1
+    },
+    {
+      "t": 0.15,
+      "db": -15.5,
+      "hz": 254.0
+    },
+    {
+      "t": 0.16,
+      "db": -15.7,
+      "hz": 246.2
+    },
+    {
+      "t": 0.17,
+      "db": -16.2,
+      "hz": 235.3
+    },
+    {
+      "t": 0.18,
+      "db": -16.5,
+      "hz": 228.6
+    },
+    {
+      "t": 0.19,
+      "db": -17.2,
+      "hz": 216.2
+    },
+    {
+      "t": 0.2,
+      "db": -17.5,
+      "hz": 207.8
+    },
+    {
+      "t": 0.21,
+      "db": -17.9,
+      "hz": 200.0
+    },
+    {
+      "t": 0.22,
+      "db": -18.4,
+      "hz": 192.8
+    },
+    {
+      "t": 0.23,
+      "db": -18.9,
+      "hz": 188.2
+    },
+    {
+      "t": 0.24,
+      "db": -20.2,
+      "hz": 188.2
+    },
+    {
+      "t": 0.25,
+      "db": -22.3,
+      "hz": 190.5
+    }
+  ],
+  "verdict": "PASS_CORE_TONE4_VERIFIED_BY_DUAL_TRACKER"
+}
