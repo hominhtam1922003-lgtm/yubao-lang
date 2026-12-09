@@ -28,6 +28,7 @@ const VALID_ROUTE_PREFIXES = [
   '#/review',
   '#/leaderboard',
   '#/profile',
+  '#/for-parents',
   '#/ai-tutor',
   '#/mock-test',
   '#/duo/',
@@ -165,6 +166,7 @@ describe('DOM Chaos E2E — Render thật toàn bộ 19 màn hình & 5 môi trư
       '#/review',
       '#/leaderboard',
       '#/profile',
+      '#/for-parents',
     ];
 
     const deadLinks: string[] = [];

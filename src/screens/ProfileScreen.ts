@@ -1,10 +1,12 @@
 import { renderAppShell } from '../components/AppShell';
 import { openAuthModal } from '../components/AuthModal';
+import { openParentGateModal } from '../components/ParentGateModal';
 import {
   getAgeBandPolicy,
   getAllAgeBandPolicies,
   getEffectiveSessionLimitMinutes,
   isAgeBandExplicitlySet,
+  isVoiceCloudAllowedForSettings,
   normalizeAgeBand,
   resolveEffectiveAgeBand,
 } from '../services/ageBandPolicy';
@@ -272,11 +274,11 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
           <button type="button" class="btn btn-sm btn-comm" data-pr-save-name>Lưu tên</button>
         </div>
         <div style="font-size:13px;font-weight:700;color:var(--ac-muted);margin-bottom:8px;">
-          Nhóm tuổi hồ sơ: <strong style="color:var(--ac-ink);">${escapeHtml(getAgeBandPolicy(resolveEffectiveAgeBand(settings)).labelVi)}</strong>
+          Nhóm tuổi hồ sơ (qua Cổng phụ huynh): <strong style="color:var(--ac-ink);">${escapeHtml(getAgeBandPolicy(resolveEffectiveAgeBand(settings)).labelVi)}</strong>
           ${!isAgeBandExplicitlySet(settings) ? ' <span style="color:var(--ac-warn);">(mặc định an toàn cho hồ sơ cũ)</span>' : ''}
           · Giới hạn phiên hiện tại: <strong>${getEffectiveSessionLimitMinutes(settings)} phút</strong>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;" data-pr-age-bands>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;" data-pr-age-bands>
           ${getAllAgeBandPolicies()
             .map(
               (p) => `
@@ -284,6 +286,13 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
           `,
             )
             .join('')}
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);margin-bottom:16px;">
+          <div>
+            <div style="font-size:13px;font-weight:800;color:var(--ac-ink);">Gửi giọng nói chấm phát âm Web Speech (Apple/Google)</div>
+            <div style="font-size:12px;color:var(--ac-muted);">Trạng thái: <strong data-pr-voice-state>${isVoiceCloudAllowedForSettings(settings) ? 'Đang bật' : 'Đang tắt'}</strong> · Cần Cổng phụ huynh để thay đổi</div>
+          </div>
+          <button type="button" class="btn btn-sm btn-soft" data-pr-toggle-voice-cloud>${isVoiceCloudAllowedForSettings(settings) ? 'Tắt gửi giọng' : 'Bật gửi giọng'}</button>
         </div>
         <div style="font-size:13px;font-weight:700;color:var(--ac-muted);margin-bottom:8px;">Mục tiêu mỗi ngày:</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
@@ -296,13 +305,12 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
             .join('')}
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1.5px solid var(--ac-border);">
-          <a href="#/welcome" class="btn btn-sm btn-soft">Chạy lại chọn ngôn ngữ & xếp cấp</a>
+          <a href="#/for-parents" class="btn btn-sm btn-comm" data-pr-for-parents>Dành cho phụ huynh</a>
+          <button type="button" class="btn btn-sm btn-soft" data-pr-re-onboard>Chạy lại chọn nhóm tuổi & ngôn ngữ</button>
           <button type="button" class="btn btn-sm btn-soft" data-pr-reset-brain>Đặt lại mức độ thích ứng (IRT)</button>
           <button type="button" class="btn btn-sm btn-soft" data-pr-export>Tải file sao lưu JSON</button>
-          <label class="btn btn-sm btn-soft" style="cursor:pointer;">
-            Nhập file sao lưu JSON (Gộp an toàn)
-            <input type="file" accept=".json" data-pr-import style="display:none;" />
-          </label>
+          <button type="button" class="btn btn-sm btn-soft" data-pr-import-btn>Nhập file sao lưu JSON (Gộp an toàn)</button>
+          <input type="file" accept=".json" data-pr-import style="display:none;" />
           <button type="button" class="btn btn-sm btn-soft" style="color:var(--ac-err);" data-pr-reset-all>Xóa toàn bộ tiến độ</button>
         </div>
       </section>
@@ -331,27 +339,41 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       syncNotice = 'Đã đặt lại mức độ thích ứng IRT về dải mặc định cho cả 3 ngôn ngữ.';
       render();
     });
-    body.querySelector('[data-pr-reset-all]')?.addEventListener('click', async () => {
-      const confirmed =
-        typeof window !== 'undefined' && typeof window.confirm === 'function'
-          ? window.confirm('Bạn có chắc chắn muốn XÓA TOÀN BỘ tiến độ học (cục bộ và đám mây) của tài khoản này không? Thao tác này không thể hoàn tác.')
-          : true;
-      if (!confirmed) return;
-      const res = await resetAllProgressAndCloud();
-      syncNotice = res.ok
-        ? 'Đã xóa toàn bộ tiến độ học (cục bộ & đám mây) và ghi nhận mốc xóa chống hồi sinh.'
-        : (res.error ?? 'Không thể xóa dữ liệu trên đám mây lúc này — dữ liệu cục bộ đã được dọn sạch.');
-      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    body.querySelector('[data-pr-reset-all]')?.addEventListener('click', () => {
+      openParentGateModal({
+        actionLabelVi: 'xóa toàn bộ tiến độ học (cục bộ và đám mây)',
+        requireFresh: true,
+        onPass: async () => {
+          const res = await resetAllProgressAndCloud();
+          syncNotice = res.ok
+            ? 'Đã xóa toàn bộ tiến độ học (cục bộ & đám mây) và ghi nhận mốc xóa chống hồi sinh.'
+            : (res.error ?? 'Không thể xóa dữ liệu trên đám mây lúc này — dữ liệu cục bộ đã được dọn sạch.');
+          window.dispatchEvent(new HashChangeEvent('hashchange'));
+        },
+      });
+    });
+    body.querySelector('[data-pr-re-onboard]')?.addEventListener('click', () => {
+      openParentGateModal({
+        actionLabelVi: 'chạy lại chọn nhóm tuổi & ngôn ngữ',
+        onPass: () => {
+          window.location.hash = '#/welcome';
+        },
+      });
     });
     body.querySelector('[data-pr-sync]')?.addEventListener('click', async () => {
       const r = await syncCloudProgress();
       syncNotice = r.ok ? 'Đã đồng bộ 2 chiều thành công lên đám mây!' : (r.error ?? 'Không đồng bộ được.');
       render();
     });
-    body.querySelector('[data-pr-logout]')?.addEventListener('click', async () => {
-      await signOutAccount();
-      syncNotice = 'Đã đăng xuất về chế độ Khách.';
-      render();
+    body.querySelector('[data-pr-logout]')?.addEventListener('click', () => {
+      openParentGateModal({
+        actionLabelVi: 'đăng xuất tài khoản khỏi thiết bị này',
+        onPass: async () => {
+          await signOutAccount();
+          syncNotice = 'Đã đăng xuất về chế độ Khách.';
+          render();
+        },
+      });
     });
     body.querySelector('[data-pr-test-en]')?.addEventListener('click', () => {
       speakLangText('en', 'Hello! Welcome to Yubao Language Academy.', 0.96);
@@ -386,14 +408,34 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       render();
     });
     body.querySelectorAll<HTMLElement>('[data-pr-age-band]').forEach((b) => {
-      b.addEventListener('click', async () => {
+      b.addEventListener('click', () => {
         const nextBand = normalizeAgeBand(b.dataset.prAgeBand);
         if (!nextBand) return;
-        const saved = await saveSettings({ ageBand: nextBand });
-        settings.ageBand = saved.ageBand;
-        settings.track = saved.track;
-        syncNotice = `Đã cập nhật nhóm tuổi hồ sơ thành "${getAgeBandPolicy(nextBand).labelVi}".`;
-        window.dispatchEvent(new HashChangeEvent('hashchange'));
+        openParentGateModal({
+          actionLabelVi: `đổi nhóm tuổi hồ sơ sang "${getAgeBandPolicy(nextBand).labelVi}"`,
+          onPass: async () => {
+            const saved = await saveSettings({ ageBand: nextBand });
+            settings.ageBand = saved.ageBand;
+            settings.track = saved.track;
+            syncNotice = `Đã cập nhật nhóm tuổi hồ sơ thành "${getAgeBandPolicy(nextBand).labelVi}".`;
+            window.dispatchEvent(new HashChangeEvent('hashchange'));
+          },
+        });
+      });
+    });
+    body.querySelector('[data-pr-toggle-voice-cloud]')?.addEventListener('click', () => {
+      const curAllowed = isVoiceCloudAllowedForSettings(settings);
+      openParentGateModal({
+        actionLabelVi: curAllowed ? 'tắt gửi giọng nói chấm phát âm Web Speech' : 'bật gửi giọng nói chấm phát âm Web Speech (Apple/Google)',
+        onPass: async () => {
+          const next = !curAllowed;
+          await saveSettings({ voiceCloudAllowed: next });
+          settings.voiceCloudAllowed = next;
+          syncNotice = next
+            ? 'Đã bật gửi giọng nói Web Speech cho hồ sơ hiện tại.'
+            : 'Đã tắt gửi giọng nói Web Speech cho hồ sơ hiện tại.';
+          render();
+        },
       });
     });
     body.querySelectorAll<HTMLElement>('[data-pr-goal]').forEach((b) => {
@@ -404,15 +446,28 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         window.dispatchEvent(new HashChangeEvent('hashchange'));
       });
     });
-    body.querySelector('[data-pr-export]')?.addEventListener('click', async () => {
-      const data = signBackupEnvelope(await exportFullBackup());
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `yubao-lang-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
+    body.querySelector('[data-pr-export]')?.addEventListener('click', () => {
+      openParentGateModal({
+        actionLabelVi: 'tải file sao lưu dữ liệu JSON',
+        onPass: async () => {
+          const data = signBackupEnvelope(await exportFullBackup());
+          const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `yubao-lang-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+        },
+      });
+    });
+    body.querySelector('[data-pr-import-btn]')?.addEventListener('click', () => {
+      openParentGateModal({
+        actionLabelVi: 'nhập file sao lưu JSON vào hồ sơ',
+        onPass: () => {
+          body.querySelector<HTMLInputElement>('[data-pr-import]')?.click();
+        },
+      });
     });
     body.querySelector<HTMLInputElement>('[data-pr-import]')?.addEventListener('change', async (e) => {
       const file = (e.target as HTMLInputElement).files?.[0];
