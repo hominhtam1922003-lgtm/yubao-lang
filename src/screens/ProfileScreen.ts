@@ -1,5 +1,10 @@
 import { renderAppShell } from '../components/AppShell';
 import { renderCloudSyncIndicatorHtml } from '../components/CloudSyncIndicator';
+import {
+  bindAppInstallControls,
+  renderAppInstallCardHtml,
+  subscribeAppInstallChange,
+} from '../components/AppInstallPrompt';
 import { openAuthModalWithComplianceGate } from '../services/childComplianceGuard';
 import { flushCloudSyncQueueNow, getCloudSyncStatusSnapshot } from '../services/cloudSyncQueue';
 import { compactOldAttemptLogs } from '../services/attemptLogCompactor';
@@ -532,6 +537,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
             </div>
           `;
         })()}
+        ${renderAppInstallCardHtml()}
         <div style="font-size:13px;font-weight:700;color:var(--ac-muted);margin-bottom:8px;">Mục tiêu mỗi ngày:</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
           ${([5, 10, 15, 20] as const)
@@ -561,6 +567,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       </section>
     `;
 
+    bindAppInstallControls(body, () => render());
     body.querySelectorAll<HTMLElement>('[data-pr-auth]').forEach((b) => {
       b.addEventListener('click', () => {
         openAuthModalWithComplianceGate(settings, {
@@ -845,6 +852,14 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     });
   };
 
+  let disposed = false;
+  const unsubInstall = subscribeAppInstallChange(() => {
+    if (!disposed) render();
+  });
   render();
-  return () => stopLangSpeech();
+  return () => {
+    disposed = true;
+    unsubInstall();
+    stopLangSpeech();
+  };
 }

@@ -3,7 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#FFFFFF" />
+    <meta name="theme-color" content="#0F766E" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Yubao Lang" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta
       http-equiv="Content-Security-Policy"
@@ -27,7 +31,7 @@
     <meta name="twitter:image" content="https://yubao.online/icons/og-yubao-world.png" />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%icons/bao-icon.svg" />
     <link rel="icon" type="image/png" sizes="512x512" href="%BASE_URL%icons/icon-512.png" />
-    <link rel="apple-touch-icon" sizes="192x192" href="%BASE_URL%icons/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%icons/icon-180.png" />
     <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
     <title>Yubao Lang — Học Tiếng Trung · Anh · Nhật cho người Việt</title>
     <script>
@@ -39,7 +43,24 @@
     </script>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <div
+        data-app-splash
+        role="status"
+        aria-live="polite"
+        style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#F6F5F0;color:#111827;font-family:'Be Vietnam Pro',system-ui,-apple-system,sans-serif;padding:24px;text-align:center;"
+      >
+        <img
+          src="%BASE_URL%icons/icon-192.png"
+          alt="Biểu tượng Yubao Lang"
+          width="84"
+          height="84"
+          style="border-radius:22px;box-shadow:0 8px 24px rgba(15,118,110,0.18);"
+        />
+        <div style="font-size:22px;font-weight:800;letter-spacing:-0.01em;color:#0F766E;">Yubao Lang</div>
+        <div style="font-size:13.5px;font-weight:600;color:#6B7280;">Đang mở không gian học Tiếng Trung · Anh · Nhật…</div>
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

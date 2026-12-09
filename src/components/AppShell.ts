@@ -74,6 +74,11 @@ import { openAuthModalWithComplianceGate } from '../services/childComplianceGuar
 import { resolvePracticeSessionMode } from '../services/learningPenaltyPolicy';
 import { flushCloudSyncQueueNow, getCloudSyncStatusSnapshot } from '../services/cloudSyncQueue';
 import { renderCloudSyncIndicatorHtml } from './CloudSyncIndicator';
+import {
+  bindAppInstallControls,
+  renderAppInstallBannerHtml,
+  subscribeAppInstallChange,
+} from './AppInstallPrompt';
 import { renderSchoolSwitcherHtml } from './SchoolSwitcher';
 
 export type NavTab = 'path' | 'lab' | 'stories' | 'radio' | 'review' | 'leaderboard' | 'profile';
@@ -296,6 +301,7 @@ export function renderAppShell(opts: {
             <span class="ac-stat-chip" title="Ngọc học tập">${NAV_ICONS.gem}<span>${gems.toLocaleString('en-US')}</span></span>
           </div>
           ${renderCloudSyncIndicatorHtml(syncSnap, { variant: 'shell' })}
+          <div data-shell-install-slot>${renderAppInstallBannerHtml({ ageBand: opts.settings.ageBand })}</div>
           ${
             speakingMuted
               ? `<div class="ac-rail-card" data-speaking-muted-banner style="padding:10px 12px;background:var(--ac-gold-soft);border-color:rgba(245,158,11,0.45);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
@@ -709,6 +715,19 @@ export function renderAppShell(opts: {
     clearSpeakingMute();
     window.dispatchEvent(new HashChangeEvent('hashchange'));
   });
+  const installSlot = opts.root.querySelector<HTMLElement>('[data-shell-install-slot]');
+  if (installSlot) {
+    const syncInstallSlot = () => {
+      if (!installSlot.isConnected) {
+        unsubInstall();
+        return;
+      }
+      installSlot.innerHTML = renderAppInstallBannerHtml({ ageBand: opts.settings.ageBand });
+      bindAppInstallControls(installSlot, syncInstallSlot);
+    };
+    const unsubInstall = subscribeAppInstallChange(syncInstallSlot);
+    bindAppInstallControls(installSlot, syncInstallSlot);
+  }
   if (streakPreview.willConsumeFreeze || opts.progress.streak !== effectiveStreak) {
     void reconcileStreakFreezeOnOpen();
   }
