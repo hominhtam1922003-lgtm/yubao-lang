@@ -273,6 +273,31 @@ function contentStaticPlugin(base: string): Plugin {
       }
       const indexHtmlPath = path.join(outDir, 'index.html');
       const indexBody = fs.existsSync(indexHtmlPath) ? fs.readFileSync(indexHtmlPath, 'utf8') : '';
+
+      // DT2-047 Build Guard: bản build thật bắt buộc có đủ thẻ og:*/twitter:*/apple-touch-icon & không để mồ côi icon-512/og-image
+      const requiredHtmlTokens = [
+        'property="og:image"',
+        'property="og:title"',
+        'property="og:description"',
+        'name="twitter:card"',
+        'name="twitter:image"',
+        'rel="apple-touch-icon"',
+        'icons/og-yubao-world.png',
+      ];
+      for (const tok of requiredHtmlTokens) {
+        if (!indexBody.includes(tok)) {
+          throw new Error(`[Yubao Asset Guard DT2-047] Thiếu thẻ/tham chiếu bắt buộc trong dist/index.html: ${tok}`);
+        }
+      }
+      const distManifestPath = path.join(outDir, 'manifest.webmanifest');
+      if (!fs.existsSync(distManifestPath) || !fs.readFileSync(distManifestPath, 'utf8').includes('icons/icon-512.png')) {
+        throw new Error('[Yubao Asset Guard DT2-047] dist/manifest.webmanifest thiếu khai báo icons/icon-512.png.');
+      }
+      for (const reqIcon of ['og-yubao-world.png', 'icon-512.png', 'icon-192.png', 'bao-icon.svg']) {
+        if (!fs.existsSync(path.join(outDir, 'icons', reqIcon))) {
+          throw new Error(`[Yubao Asset Guard DT2-047] Thiếu tệp tài sản trong dist/icons/: ${reqIcon}`);
+        }
+      }
       const swSha256 = crypto.createHash('sha256').update(swBody).digest('hex');
       const indexSha256 = crypto.createHash('sha256').update(indexBody).digest('hex');
       const shortSha = commitSha.slice(0, 7);

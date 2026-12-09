@@ -41,6 +41,8 @@ jobs:
         run: npm run qa:secrets
       - name: Run XSS Free-Form Sanitization Gate (YL-136)
         run: npm run qa:xss
+      - name: Run OG / Twitter Meta & Icon Asset Census Gate (DT2-047)
+        run: npm run qa:assets
       - name: Run full test suite (Unit + AppSec + DOM Chaos E2E)
         run: npm test
       - name: Build sealed static bundle (.ybc + Zero-Key + Stroke/SW Guards)
@@ -56,6 +58,7 @@ jobs:
       - name: Verify built dist/strokes over real HTTP before deploy (DT2-045)
         run: |
           npm run qa:strokes:dist
+          npm run qa:assets:dist
           npm run ops:verify-dist
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
