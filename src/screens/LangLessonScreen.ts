@@ -498,6 +498,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   let lsIntroWordNotice = '';
   let pronReport: PronunciationReport | null = null;
   let done = false;
+  let summaryStarted = false;
   let sessionRestReached = false;
   let sessionRestSavedXp = 0;
   let sessionRestStreak = 0;
@@ -1344,7 +1345,11 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     }
 
     if (done) {
-      void renderSummary();
+      if (!summaryStarted) {
+        summaryStarted = true;
+        shell.body.innerHTML = `<div data-lesson-finishing style="padding:36px 20px;text-align:center;color:var(--ac-muted);font-weight:700;">Đang tổng kết bài học…</div>`;
+        void renderSummary();
+      }
       return;
     }
 

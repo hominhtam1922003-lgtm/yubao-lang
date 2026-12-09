@@ -537,6 +537,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   let autoplayBlockedHint = false;
   let duoExplainBusy = false;
   let done = false;
+  let summaryStarted = false;
   let sessionRestReached = false;
   let sessionRestSavedXp = 0;
   let sessionRestStreak = progress.streak;
@@ -1563,7 +1564,11 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     }
 
     if (done) {
-      void renderSummary();
+      if (!summaryStarted) {
+        summaryStarted = true;
+        shell.body.innerHTML = `<div data-lesson-finishing style="padding:36px 20px;text-align:center;color:var(--ac-muted);font-weight:700;">Đang tổng kết bài học…</div>`;
+        void renderSummary();
+      }
       return;
     }
 
@@ -2356,8 +2361,13 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           const escaped = py.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
           out = out.replace(new RegExp(`\\s*\\(${escaped}\\)`, 'gi'), '');
         }
-        // Gỡ thêm mọi cụm ngoặc đơn mang dấu thanh Pinyin ngay sau Hán tự (vd: "你好 (nǐ hǎo)")
-        out = out.replace(/([\u4e00-\u9fff])\s*\([^)]*[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ][^)]*\)/gi, '$1');
+        // Gỡ thêm mọi cụm ngoặc đơn mang dấu thanh Pinyin ngay sau Hán tự (vd: "你好 (nǐ hǎo)"),
+        // nhưng không gỡ nhầm chú thích tiếng Việt thuần có ký tự Việt đặc trưng (ă, â, đ, ê, ô, ơ, ư...)
+        out = out.replace(
+          /([\u4e00-\u9fff])\s*\(([^)]*[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ][^)]*)\)/gi,
+          (full, hz: string, inner: string) =>
+            /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(inner) ? full : hz,
+        );
         return out.replace(/\s{2,}/g, ' ').trim();
       };
       const bar = document.createElement('div');
