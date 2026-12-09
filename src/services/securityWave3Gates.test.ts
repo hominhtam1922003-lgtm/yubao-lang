@@ -62,6 +62,8 @@ import {
   verifyDomainAndTls,
   // @ts-expect-error ESM domain & TLS monitor script
 } from '../../scripts/verify-domain-tls.mjs';
+// @ts-expect-error ESM Cloudflare Pages mirror parity script
+import { verifyMirrorParity } from '../../scripts/verify-mirror-parity.mjs';
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -232,7 +234,8 @@ describe('Block K Wave 3 — An ninh & Chịu lỗi (YL-134, YL-133, YL-136, YL-
       const rawProgress = (await readRawIdbRecord('progress', 'main')) as { id?: string; __enc?: string } | undefined;
       expect(rawProgress?.__enc?.startsWith(AES_GCM_ENVELOPE_PREFIX)).toBe(true);
       expect(JSON.stringify(rawProgress)).not.toContain('secret-lesson-zh-99');
-      expect(JSON.stringify(rawProgress)).not.toContain('777');
+      expect(JSON.stringify(rawProgress)).not.toContain('"xp":777');
+      expect(JSON.stringify(rawProgress)).not.toContain('"xp"');
       const loadedProgress = await ensureProgress();
       expect(loadedProgress.xp).toBe(777);
       expect(loadedProgress.completedLessons).toContain('secret-lesson-zh-99');
@@ -451,6 +454,106 @@ describe('Block K Wave 3 — An ninh & Chịu lỗi (YL-134, YL-133, YL-136, YL-
       const recovered = await probeCdnReachability((async () => new Response('{}', { status: 200 })) as typeof fetch);
       expect(recovered.mode).toBe('online');
       expect(fs.existsSync(path.join(ROOT, 'docs/ops/CDN-FAILOVER-PROPOSAL.md'))).toBe(true);
+      expect(fs.existsSync(path.join(ROOT, 'docs/audit/RUNBOOK-FAILOVER.md'))).toBe(true);
+      expect(fs.existsSync(path.join(ROOT, 'public/404.html'))).toBe(true);
+
+      const runbook = fs.readFileSync(path.join(ROOT, 'docs/audit/RUNBOOK-FAILOVER.md'), 'utf8');
+      expect(runbook).toContain('Cloudflare Pages');
+      expect(runbook).toContain('185.199.108.153');
+      expect(runbook).toContain('Failback');
+
+      const deployYml = fs.readFileSync(path.join(ROOT, '.github/workflows/deploy-pages.yml'), 'utf8');
+      expect(deployYml).toContain('wrangler pages deploy');
+
+      // 3. Cổng đối chiếu bản gương (`verify-mirror-parity.mjs`): PASS khi khớp & FAIL ngay khi lệch release-meta hoặc words.json bị 200
+      const swText = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
+      const cryptoMod = await import('node:crypto');
+      const swHash = cryptoMod.createHash('sha256').update(swText).digest('hex');
+      const sharedMeta = {
+        schemaVersion: 1,
+        releaseId: `${SW_CACHE_NAME}:abcdef1`,
+        bundleDigest: 'digest-abc',
+        commitSha: 'abcdef1234567890abcdef1234567890abcdef12',
+        shortSha: 'abcdef1',
+        releaseNum: 12,
+        swCacheName: SW_CACHE_NAME,
+        strokesCacheName: 'yubao-lang-strokes-v12',
+        audioCacheName: 'yubao-lang-audio-v3',
+        contentVaultVer: '20261209-v12',
+        swSha256: swHash,
+        indexSha256: 'idx-abc',
+        contentYbcCount: 51,
+        strokeFilesCount: 1588,
+        audioFilesCount: 17820,
+        audioManifestCount: 3,
+      };
+      const sharedMan = {
+        releaseId: sharedMeta.releaseId,
+        bundleDigest: sharedMeta.bundleDigest,
+        swCacheName: sharedMeta.swCacheName,
+        contentVaultVer: sharedMeta.contentVaultVer,
+        audioCacheName: sharedMeta.audioCacheName,
+      };
+      const ybcBytes = new Uint8Array(64);
+      ybcBytes.set([0x59, 0x42, 0x43, 0x31]); // YBC1
+      const fakeMp3 = new Uint8Array(512).fill(0x49);
+
+      const makeMockFetch = (overrideMeta: Record<string, unknown> = {}, exposeRawJson = false): typeof fetch =>
+        (async (input: RequestInfo | URL) => {
+          const url = String(input);
+          if (url.startsWith('https://yubao.online/release-meta.json')) {
+            return new Response(JSON.stringify(sharedMeta), { status: 200 });
+          }
+          if (url.startsWith('https://mirror.pages.dev/release-meta.json')) {
+            return new Response(JSON.stringify({ ...sharedMeta, ...overrideMeta }), { status: 200 });
+          }
+          if (url.startsWith('https://mirror.pages.dev/release-manifest.json')) {
+            return new Response(JSON.stringify(sharedMan), { status: 200 });
+          }
+          if (url.startsWith('https://mirror.pages.dev/sw.js')) {
+            return new Response(swText, { status: 200 });
+          }
+          if (url.startsWith('https://mirror.pages.dev/?')) {
+            return new Response('<html><head><title>Yubao Lang</title><meta property="og:image" content="/icons/og-yubao-world.png"></head></html>', { status: 200 });
+          }
+          if (url.includes('/words.json')) {
+            return new Response(exposeRawJson ? '[]' : 'Not Found', { status: exposeRawJson ? 200 : 404 });
+          }
+          if (url.includes('.ybc')) {
+            return new Response(ybcBytes, { status: 200 });
+          }
+          if (url.includes('/strokes/')) {
+            return new Response(JSON.stringify({ strokes: ['M0 0 L10 10'], medians: [[[0, 0]]] }), { status: 200 });
+          }
+          if (url.includes('/audio/zh/manifest.json')) {
+            return new Response(JSON.stringify({ files: ['sample.mp3'] }), { status: 200 });
+          }
+          if (url.includes('/audio/zh/sample.mp3')) {
+            return new Response(fakeMp3, { status: 200 });
+          }
+          return new Response('Not Found', { status: 404 });
+        }) as typeof fetch;
+
+      const parityPass = await verifyMirrorParity({
+        primaryUrl: 'https://yubao.online',
+        mirrorUrl: 'https://mirror.pages.dev',
+        requireExactSha: true,
+        fetchImpl: makeMockFetch(),
+      });
+      expect(parityPass.ok).toBe(true);
+      expect(parityPass.checks.sampleAudioMp3Status).toBe(200);
+
+      // Gieo lỗi lệch bản & lộ words.json 200 -> cổng phải chặn đỏ
+      const parityDrift = await verifyMirrorParity({
+        primaryUrl: 'https://yubao.online',
+        mirrorUrl: 'https://mirror.pages.dev',
+        requireExactSha: true,
+        fetchImpl: makeMockFetch({ commitSha: '0000000000000000000000000000000000000000', audioFilesCount: 100 }, true),
+      });
+      expect(parityDrift.ok).toBe(false);
+      const driftCodes = parityDrift.issues.map((x: { code: string }) => x.code);
+      expect(driftCodes).toContain('RELEASE_META_PARITY_MISMATCH');
+      expect(driftCodes).toContain('MIRROR_RAW_JSON_EXPOSED');
     } finally {
       globalThis.fetch = origFetch;
       resetCdnStatusForTests();

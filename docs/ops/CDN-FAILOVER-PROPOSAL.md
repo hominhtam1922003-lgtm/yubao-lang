@@ -1,4 +1,6 @@
-# Đề xuất hạ tầng dự phòng GitHub Pages / CDN (YL-119 — chờ Gaia / User duyệt)
+# Đề xuất hạ tầng dự phòng GitHub Pages / CDN (YL-119 — đã chốt phương án Cloudflare Pages Free)
+
+> **Cập nhật:** Gaia đã chốt phương án 1 (**Cloudflare Pages gói Free** + quy trình chuyển/chuyển ngược DNS `yubao.online` 1 bước). Quy trình vận hành đầy đủ và bằng chứng kiểm chứng xem tại [`docs/audit/RUNBOOK-FAILOVER.md`](../audit/RUNBOOK-FAILOVER.md).
 
 ## 1. Phần đã xử lý xong phía client (trong bản này)
 - **Service Worker (`public/sw.js`):** tự đệm khung ứng dụng (`./`, `./index.html`) khi cài đặt; tự động rơi về `CACHE_NAME` / `STROKES_CACHE` không chỉ khi rớt mạng mà cả khi GitHub Pages/CDN trả lỗi **HTTP 500–599 hoặc 429**.
