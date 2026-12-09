@@ -3781,7 +3781,7 @@
     "examples": [
       {
         "hanzi": "我有点儿小事情想请你帮忙。",
-        "pinyin": "wǒ yǒu diǎn ér xiǎo shì qíng xiǎng qǐng nǐ bāng máng.",
+        "pinyin": "wǒ yǒu diǎnr xiǎo shì qíng xiǎng qǐng nǐ bāng máng.",
         "vi": "Mình có chút việc nhỏ muốn nhờ bạn giúp.",
         "audio": "audio/teacher-f36072996723.mp3",
         "audioSlow": "audio/slow-4371967d2625.mp3"
@@ -4078,12 +4078,12 @@
   {
     "id": "w2-176",
     "hanzi": "一会儿",
-    "pinyin": "yī huì r",
+    "pinyin": "yī huìr",
     "meaningVi": "một lúc, chốc lát",
     "radical": "一",
     "level": 2,
     "frequency": 2207,
-    "mnemonic": "Gắn với nét nhất căn bản, ghi nhớ cụm 「一会儿」 (yī huì r) = một lúc, chốc lát.",
+    "mnemonic": "Gắn với nét nhất căn bản, ghi nhớ cụm 「一会儿」 (yī huìr) = một lúc, chốc lát.",
     "examples": [
       {
         "hanzi": "你等我一会儿，我马上就来。",
@@ -4365,7 +4365,7 @@
     "examples": [
       {
         "hanzi": "鸟儿身上铺满了白色的羽毛。",
-        "pinyin": "niǎo ér shēn shàng pù mǎn le bái sè de yǔ máo.",
+        "pinyin": "niǎor shēn shàng pù mǎn le bái sè de yǔ máo.",
         "vi": "Con chim phủ đầy lông trắng.",
         "audio": "audio/teacher-506b96a68870.mp3",
         "audioSlow": "audio/slow-0db70da05b67.mp3"
@@ -6147,12 +6147,12 @@
   {
     "id": "w2-272",
     "hanzi": "那会儿",
-    "pinyin": "nà huì r",
+    "pinyin": "nà huìr",
     "meaningVi": "lúc đó, khi ấy",
     "radical": "阝",
     "level": 2,
     "frequency": 15502,
-    "mnemonic": "Gắn với bộ 阝, ghi nhớ cụm 「那会儿」 (nà huì r) = lúc đó, khi ấy.",
+    "mnemonic": "Gắn với bộ 阝, ghi nhớ cụm 「那会儿」 (nà huìr) = lúc đó, khi ấy.",
     "examples": [
       {
         "hanzi": "我那会儿正在图书馆复习呢。",
@@ -6321,16 +6321,16 @@
   {
     "id": "w2-280",
     "hanzi": "女孩儿",
-    "pinyin": "nǚ hái r",
+    "pinyin": "nǚ háir",
     "meaningVi": "con gái, cô gái",
     "radical": "女",
     "level": 2,
     "frequency": 18271,
-    "mnemonic": "Gắn với bộ nữ (phụ nữ), ghi nhớ cụm 「女孩儿」 (nǚ hái r) = con gái, cô gái.",
+    "mnemonic": "Gắn với bộ nữ (phụ nữ), ghi nhớ cụm 「女孩儿」 (nǚ háir) = con gái, cô gái.",
     "examples": [
       {
         "hanzi": "那个女孩儿笑起来真好看。",
-        "pinyin": "nà ge nǚ hái ér xiào qǐ lái zhēn hǎo kàn.",
+        "pinyin": "nà ge nǚ háir xiào qǐ lái zhēn hǎo kàn.",
         "vi": "Cô gái kia cười trông đẹp thật đấy.",
         "audio": "audio/teacher-00eac485ddbc.mp3",
         "audioSlow": "audio/slow-c9f427e7b5fc.mp3"
@@ -6474,16 +6474,16 @@
   {
     "id": "w2-287",
     "hanzi": "小孩儿",
-    "pinyin": "xiǎo hái r",
+    "pinyin": "xiǎo háir",
     "meaningVi": "đứa trẻ, trẻ con",
     "radical": "小",
     "level": 2,
     "frequency": 25607,
-    "mnemonic": "Gắn với bộ tiểu (nhỏ bé), ghi nhớ cụm 「小孩儿」 (xiǎo hái r) = đứa trẻ, trẻ con.",
+    "mnemonic": "Gắn với bộ tiểu (nhỏ bé), ghi nhớ cụm 「小孩儿」 (xiǎo háir) = đứa trẻ, trẻ con.",
     "examples": [
       {
         "hanzi": "那个小孩儿在公园里跑步。",
-        "pinyin": "nà ge xiǎo hái ér zài gōng yuán lǐ pǎo bù.",
+        "pinyin": "nà ge xiǎo háir zài gōng yuán lǐ pǎo bù.",
         "vi": "Đứa trẻ đó đang chạy bộ trong công viên.",
         "audio": "audio/teacher-523ea1d3286b.mp3",
         "audioSlow": "audio/slow-9b65c10a22c8.mp3"
@@ -6560,12 +6560,12 @@
   {
     "id": "w2-291",
     "hanzi": "不一会儿",
-    "pinyin": "bù yī huǐ r",
+    "pinyin": "bù yī huǐr",
     "meaningVi": "chẳng mấy chốc, một lát sau",
     "radical": "一",
     "level": 2,
     "frequency": 35153,
-    "mnemonic": "Gắn với nét nhất căn bản, ghi nhớ cụm 「不一会儿」 (bù yī huǐ r) = chẳng mấy chốc, một lát sau.",
+    "mnemonic": "Gắn với nét nhất căn bản, ghi nhớ cụm 「不一会儿」 (bù yī huǐr) = chẳng mấy chốc, một lát sau.",
     "examples": [
       {
         "hanzi": "不一会儿，雨就停了。",
@@ -6623,16 +6623,16 @@
   {
     "id": "w2-294",
     "hanzi": "画儿",
-    "pinyin": "huà r",
+    "pinyin": "huàr",
     "meaningVi": "bức tranh, bức họa",
     "radical": "田",
     "level": 2,
     "frequency": 69994,
-    "mnemonic": "Gắn với bộ điền (ruộng / khung), ghi nhớ cụm 「画儿」 (huà r) = bức tranh, bức họa.",
+    "mnemonic": "Gắn với bộ điền (ruộng / khung), ghi nhớ cụm 「画儿」 (huàr) = bức tranh, bức họa.",
     "examples": [
       {
         "hanzi": "我不喜欢那幅画儿。",
-        "pinyin": "wǒ bù xǐ huān nà fú huà ér.",
+        "pinyin": "wǒ bù xǐ huān nà fú huàr.",
         "vi": "Mình không thích bức tranh đó.",
         "audio": "audio/teacher-03ca9abe0010.mp3",
         "audioSlow": "audio/slow-91361f1bff0f.mp3"
@@ -6686,15 +6686,15 @@
   {
     "id": "w2-297",
     "hanzi": "快点儿",
-    "pinyin": "kuài diǎn r",
+    "pinyin": "kuài diǎnr",
     "meaningVi": "nhanh lên",
     "radical": "忄",
     "level": 2,
-    "mnemonic": "Gắn với bộ tâm đứng (cảm xúc / suy nghĩ), ghi nhớ cụm 「快点儿」 (kuài diǎn r) = nhanh lên.",
+    "mnemonic": "Gắn với bộ tâm đứng (cảm xúc / suy nghĩ), ghi nhớ cụm 「快点儿」 (kuài diǎnr) = nhanh lên.",
     "examples": [
       {
         "hanzi": "快点儿，我们要迟到了。",
-        "pinyin": "kuài diǎn ér, wǒ men yào chí dào le.",
+        "pinyin": "kuài diǎnr, wǒ men yào chí dào le.",
         "vi": "Nhanh lên nào, chúng mình sắp muộn rồi.",
         "audio": "audio/teacher-060670a9a9d3.mp3"
       }
@@ -6726,11 +6726,11 @@
   {
     "id": "w2-299",
     "hanzi": "男孩儿",
-    "pinyin": "nán hái r",
+    "pinyin": "nán háir",
     "meaningVi": "con trai, cậu con trai",
     "radical": "田",
     "level": 2,
-    "mnemonic": "Gắn với bộ điền (ruộng / khung), ghi nhớ cụm 「男孩儿」 (nán hái r) = con trai, cậu con trai.",
+    "mnemonic": "Gắn với bộ điền (ruộng / khung), ghi nhớ cụm 「男孩儿」 (nán háir) = con trai, cậu con trai.",
     "examples": [
       {
         "hanzi": "那个男孩儿很喜欢踢足球。",
@@ -6788,15 +6788,15 @@
   {
     "id": "w2-302",
     "hanzi": "笑话儿",
-    "pinyin": "xiào hua r",
+    "pinyin": "xiào huar",
     "meaningVi": "trò cười, chuyện cười",
     "radical": "⺮",
     "level": 2,
-    "mnemonic": "Gắn với bộ ⺮, ghi nhớ cụm 「笑话儿」 (xiào hua r) = trò cười, chuyện cười.",
+    "mnemonic": "Gắn với bộ ⺮, ghi nhớ cụm 「笑话儿」 (xiào huar) = trò cười, chuyện cười.",
     "examples": [
       {
         "hanzi": "他讲了一个很好笑的笑话儿。",
-        "pinyin": "tā jiǎng le yí gè hěn hǎo xiào de xiào huà ér.",
+        "pinyin": "tā jiǎng le yí gè hěn hǎo xiào de xiào huàr.",
         "vi": "Bạn ấy vừa kể một trò cười rất buồn cười.",
         "audio": "audio/teacher-588a9fc5ed8a.mp3",
         "audioSlow": "audio/slow-8f4adb7e6933.mp3"
@@ -6809,11 +6809,11 @@
   {
     "id": "w2-303",
     "hanzi": "有空儿",
-    "pinyin": "yǒu kòng r",
+    "pinyin": "yǒu kòngr",
     "meaningVi": "rảnh rỗi, có thời gian rảnh",
     "radical": "月",
     "level": 2,
-    "mnemonic": "Gắn với bộ nguyệt (mặt trăng / cơ thể), ghi nhớ cụm 「有空儿」 (yǒu kòng r) = rảnh rỗi, có thời gian rảnh.",
+    "mnemonic": "Gắn với bộ nguyệt (mặt trăng / cơ thể), ghi nhớ cụm 「有空儿」 (yǒu kòngr) = rảnh rỗi, có thời gian rảnh.",
     "examples": [
       {
         "hanzi": "你周末有空儿一起喝咖啡吗？",
@@ -6830,15 +6830,15 @@
   {
     "id": "w2-304",
     "hanzi": "有一点儿",
-    "pinyin": "yǒu yī diǎn r",
+    "pinyin": "yǒu yī diǎnr",
     "meaningVi": "hơi, một chút",
     "radical": "月",
     "level": 2,
-    "mnemonic": "Gắn với bộ nguyệt (mặt trăng / cơ thể), ghi nhớ cụm 「有一点儿」 (yǒu yī diǎn r) = hơi, một chút.",
+    "mnemonic": "Gắn với bộ nguyệt (mặt trăng / cơ thể), ghi nhớ cụm 「有一点儿」 (yǒu yī diǎnr) = hơi, một chút.",
     "examples": [
       {
         "hanzi": "今天的天气有一点儿冷。",
-        "pinyin": "jīn tiān de tiān qì yǒu yì diǎn ér lěng.",
+        "pinyin": "jīn tiān de tiān qì yǒu yì diǎnr lěng.",
         "vi": "Thời tiết hôm nay hơi lạnh một chút.",
         "audio": "audio/teacher-fe088427fb3a.mp3",
         "audioSlow": "audio/slow-62fcff6c83de.mp3"

@@ -872,7 +872,7 @@
       },
       {
         "hanzi": "她拥抱了一下儿子，然后让他上床睡觉。",
-        "pinyin": "tā yōng bào le yī xià ér zi, rán hòu ràng tā shàng chuáng shuì jiào.",
+        "pinyin": "tā yōng bào le yī xiàr zi, rán hòu ràng tā shàng chuáng shuì jiào.",
         "vi": "Cô ấy ôm con vào lòng, sau đó để nó ngủ trên giường.",
         "audio": "audio/teacher-0b3dd4fa70dc.mp3",
         "audioSlow": "audio/slow-ecb7df77de2c.mp3"
@@ -4685,7 +4685,7 @@
     "examples": [
       {
         "hanzi": "男孩子在那儿。",
-        "pinyin": "nán hái zi zài nà ér.",
+        "pinyin": "nán hái zi zài nàr.",
         "vi": "Thằng bé ở đằng kia.",
         "audio": "audio/teacher-6d5a2b61eb7e.mp3"
       }
@@ -7104,16 +7104,16 @@
   {
     "id": "w-297",
     "hanzi": "这儿",
-    "pinyin": "zhè r",
+    "pinyin": "zhèr",
     "meaningVi": "ở đây, đây (khẩu ngữ miền Bắc / tương đương 这里)",
     "radical": "辶",
     "level": 1,
     "frequency": 2522,
-    "mnemonic": "Gắn với bộ xước (con đường / di chuyển), ghi nhớ cụm 「这儿」 (zhè r) = ở đây, đây.",
+    "mnemonic": "Gắn với bộ xước (con đường / di chuyển), ghi nhớ cụm 「这儿」 (zhèr) = ở đây, đây.",
     "examples": [
       {
         "hanzi": "在这儿等到他回来为止。",
-        "pinyin": "zài zhè ér děng dào tā huí lái wéi zhǐ.",
+        "pinyin": "zài zhèr děng dào tā huí lái wéi zhǐ.",
         "vi": "Bạn cứ đợi ở đây cho đến khi anh ấy quay lại nhé.",
         "audio": "audio/teacher-9b35db7e0bcc.mp3",
         "audioSlow": "audio/slow-7222c5ae3abc.mp3"
@@ -7126,16 +7126,16 @@
   {
     "id": "w-298",
     "hanzi": "哪儿",
-    "pinyin": "nǎ r",
+    "pinyin": "nǎr",
     "meaningVi": "ở đâu, đâu (khẩu ngữ miền Bắc / tương đương 哪里)",
     "radical": "口",
     "level": 1,
     "frequency": 2534,
-    "mnemonic": "Gắn với bộ khẩu (miệng / lời nói), ghi nhớ cụm 「哪儿」 (nǎ r) = ở đâu, đâu.",
+    "mnemonic": "Gắn với bộ khẩu (miệng / lời nói), ghi nhớ cụm 「哪儿」 (nǎr) = ở đâu, đâu.",
     "examples": [
       {
         "hanzi": "您可以随便去哪儿。",
-        "pinyin": "nín kě yǐ suí biàn qù nǎ ér.",
+        "pinyin": "nín kě yǐ suí biàn qù nǎr.",
         "vi": "Bạn có thể tùy ý đi bất cứ đâu.",
         "audio": "audio/teacher-5bc70933c129.mp3",
         "audioSlow": "audio/slow-1568c6a34fce.mp3"
@@ -7594,16 +7594,16 @@
   {
     "id": "w-320",
     "hanzi": "那儿",
-    "pinyin": "nà r",
+    "pinyin": "nàr",
     "meaningVi": "ở đó, đằng kia (khẩu ngữ miền Bắc / tương đương 那里)",
     "radical": "阝",
     "level": 1,
     "frequency": 3421,
-    "mnemonic": "Gắn với bộ 阝, ghi nhớ cụm 「那儿」 (nà r) = ở đó, đằng kia, đó.",
+    "mnemonic": "Gắn với bộ 阝, ghi nhớ cụm 「那儿」 (nàr) = ở đó, đằng kia, đó.",
     "examples": [
       {
         "hanzi": "男孩子在那儿。",
-        "pinyin": "nán hái zi zài nà ér.",
+        "pinyin": "nán hái zi zài nàr.",
         "vi": "Thằng bé ở đằng kia.",
         "audio": "audio/teacher-6d5a2b61eb7e.mp3"
       }
@@ -7858,7 +7858,7 @@
     "examples": [
       {
         "hanzi": "请问新桥饭店离这儿远不远？",
-        "pinyin": "qǐng wèn xīn qiáo fàn diàn lí zhè ér yuǎn bù yuǎn?",
+        "pinyin": "qǐng wèn xīn qiáo fàn diàn lí zhèr yuǎn bù yuǎn?",
         "vi": "Xin hỏi khách sạn Tân Kiều có cách đây xa không bạn?",
         "audio": "audio/teacher-a6f02e6cc844.mp3",
         "audioSlow": "audio/slow-ade7cd746472.mp3"
@@ -8359,16 +8359,16 @@
   {
     "id": "w-356",
     "hanzi": "一点儿",
-    "pinyin": "yī diǎn r",
+    "pinyin": "yī diǎnr",
     "meaningVi": "một chút, một tẹo, một ít",
     "radical": "一",
     "level": 1,
     "frequency": 6921,
-    "mnemonic": "Gắn với nét nhất căn bản, ghi nhớ cụm 「一点儿」 (yī diǎn r) = một chút, một tẹo, một ít.",
+    "mnemonic": "Gắn với nét nhất căn bản, ghi nhớ cụm 「一点儿」 (yī diǎnr) = một chút, một tẹo, một ít.",
     "examples": [
       {
         "hanzi": "我想吃一点儿面条。",
-        "pinyin": "wǒ xiǎng chī yì diǎn ér miàn tiáo.",
+        "pinyin": "wǒ xiǎng chī yì diǎnr miàn tiáo.",
         "vi": "Mình muốn ăn một chút mì.",
         "audio": "audio/teacher-bd9092eff0c3.mp3",
         "audioSlow": "audio/slow-1ae1268f3804.mp3"
@@ -8423,16 +8423,16 @@
   {
     "id": "w-359",
     "hanzi": "玩儿",
-    "pinyin": "wán r",
+    "pinyin": "wánr",
     "meaningVi": "chơi, đi chơi, tụ tập",
     "radical": "王",
     "level": 1,
     "frequency": 7297,
-    "mnemonic": "Gắn với bộ ngọc (viên ngọc quý), ghi nhớ cụm 「玩儿」 (wán r) = chơi, đi chơi, tụ tập.",
+    "mnemonic": "Gắn với bộ ngọc (viên ngọc quý), ghi nhớ cụm 「玩儿」 (wánr) = chơi, đi chơi, tụ tập.",
     "examples": [
       {
         "hanzi": "刚才是和你闹着玩儿的，你别当真。",
-        "pinyin": "gāng cái shì hé nǐ nào zhe wán ér de, nǐ bié dàng zhēn.",
+        "pinyin": "gāng cái shì hé nǐ nào zhe wánr de, nǐ bié dàng zhēn.",
         "vi": "Vừa nãy là đùa với cậu thôi, cậu đừng tưởng thật.",
         "audio": "audio/teacher-262a684c4ac2.mp3",
         "audioSlow": "audio/slow-50a466ac735a.mp3"
@@ -8592,16 +8592,16 @@
   {
     "id": "w-367",
     "hanzi": "有点儿",
-    "pinyin": "yǒu diǎn r",
+    "pinyin": "yǒu diǎnr",
     "meaningVi": "hơi, hơi bị, một chút",
     "radical": "月",
     "level": 1,
     "frequency": 11175,
-    "mnemonic": "Gắn với bộ nguyệt (mặt trăng / cơ thể), ghi nhớ cụm 「有点儿」 (yǒu diǎn r) = hơi, hơi bị, một chút.",
+    "mnemonic": "Gắn với bộ nguyệt (mặt trăng / cơ thể), ghi nhớ cụm 「有点儿」 (yǒu diǎnr) = hơi, hơi bị, một chút.",
     "examples": [
       {
         "hanzi": "今天有点儿冷。",
-        "pinyin": "jīn tiān yǒu diǎn ér lěng.",
+        "pinyin": "jīn tiān yǒu diǎnr lěng.",
         "vi": "Hôm nay trời hơi lạnh.",
         "audio": "audio/teacher-e135e036bdc7.mp3"
       }
@@ -8613,16 +8613,16 @@
   {
     "id": "w-368",
     "hanzi": "没事儿",
-    "pinyin": "méi shì r",
+    "pinyin": "méi shìr",
     "meaningVi": "không sao, rảnh rỗi, không có gì",
     "radical": "氵",
     "level": 1,
     "frequency": 11421,
-    "mnemonic": "Gắn với bộ chấm thủy (nước), ghi nhớ cụm 「没事儿」 (méi shì r) = không sao, rảnh rỗi, không có gì.",
+    "mnemonic": "Gắn với bộ chấm thủy (nước), ghi nhớ cụm 「没事儿」 (méi shìr) = không sao, rảnh rỗi, không có gì.",
     "examples": [
       {
         "hanzi": "别担心，没事儿。",
-        "pinyin": "bié dān xīn, méi shì ér.",
+        "pinyin": "bié dān xīn, méi shìr.",
         "vi": "Đừng lo, không sao đâu.",
         "audio": "audio/teacher-21c8d0caecec.mp3"
       }
@@ -8933,16 +8933,16 @@
   {
     "id": "w-383",
     "hanzi": "好玩儿",
-    "pinyin": "hǎo wán r",
+    "pinyin": "hǎo wánr",
     "meaningVi": "vui, thú vị, hay ho",
     "radical": "女",
     "level": 1,
     "frequency": 23411,
-    "mnemonic": "Gắn với bộ nữ (phụ nữ), ghi nhớ cụm 「好玩儿」 (hǎo wán r) = vui, thú vị, hay ho.",
+    "mnemonic": "Gắn với bộ nữ (phụ nữ), ghi nhớ cụm 「好玩儿」 (hǎo wánr) = vui, thú vị, hay ho.",
     "examples": [
       {
         "hanzi": "这个游戏很好玩儿。",
-        "pinyin": "zhè ge yóu xì hěn hǎo wán ér.",
+        "pinyin": "zhè ge yóu xì hěn hǎo wánr.",
         "vi": "Trò chơi này rất hay và thú vị.",
         "audio": "audio/teacher-65361495363f.mp3"
       }
@@ -9038,15 +9038,15 @@
   {
     "id": "w-388",
     "hanzi": "面条儿",
-    "pinyin": "miàn tiáo r",
+    "pinyin": "miàn tiáor",
     "meaningVi": "mì sợi (cách nói cuốn lưỡi miền Bắc / tương đương 面条)",
     "radical": "面",
     "level": 1,
-    "mnemonic": "Gắn với bộ 面, ghi nhớ cụm 「面条儿」 (miàn tiáo r) = mì sợi.",
+    "mnemonic": "Gắn với bộ 面, ghi nhớ cụm 「面条儿」 (miàn tiáor) = mì sợi.",
     "examples": [
       {
         "hanzi": "我今天想吃面条儿。",
-        "pinyin": "wǒ jīn tiān xiǎng chī miàn tiáo ér.",
+        "pinyin": "wǒ jīn tiān xiǎng chī miàn tiáor.",
         "vi": "Hôm nay mình muốn ăn mì sợi.",
         "audio": "audio/teacher-430343aa5856.mp3"
       }
@@ -9058,14 +9058,14 @@
   {
     "id": "w-389",
     "hanzi": "一下儿",
-    "pinyin": "yī xià r",
+    "pinyin": "yī xiàr",
     "meaningVi": "một chút, một lát",
     "radical": "一",
     "level": 1,
-    "mnemonic": "Gắn với nét nhất căn bản, ghi nhớ cụm 「一下儿」 (yī xià r) = một chút, một lát.",
+    "mnemonic": "Gắn với nét nhất căn bản, ghi nhớ cụm 「一下儿」 (yī xiàr) = một chút, một lát.",
     "examples": [
       {
-        "pinyin": "qǐng děng wǒ yī xià r.",
+        "pinyin": "qǐng děng wǒ yī xiàr.",
         "hanzi": "请等我一下儿。",
         "vi": "Xin hãy đợi tôi một chút.",
         "audio": "audio/teacher-a32a12b12a6a.mp3"

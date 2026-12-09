@@ -20,14 +20,14 @@
       "examples": [
         {
           "hanzi": "首先听，其次说，总之要努力。",
-          "pinyin": "Shǒuxiān tīng, qícì shuō, zǒngzhī yào nǔlì.",
+          "pinyin": "shǒu xiān tīng, qí cì shuō, zǒng zhī yào nǔ lì.",
           "vi": "Trước tiên nghe, tiếp theo nói, tóm lại phải cố gắng.",
           "audio": "audio/teacher-ec4636332b8b.mp3",
           "audioSlow": "audio/slow-a25d1571e1f0.mp3"
         },
         {
           "hanzi": "总之，通过努力，我学得很好。",
-          "pinyin": "Zǒngzhī, tōngguò nǔlì, wǒ xué de hěn hǎo.",
+          "pinyin": "zǒng zhī, tōng guò nǔ lì, wǒ xué de hěn hǎo.",
           "vi": "Tóm lại, nhờ cố gắng, mình học rất tốt.",
           "audio": "audio/teacher-06b9fdba47f2.mp3",
           "audioSlow": "audio/slow-f0e5200cc6f9.mp3"
@@ -69,7 +69,7 @@
         "pinyin": "shǒu xiān ___, qí cì shuō.",
         "meaningVi": "Trước tiên ___, tiếp theo nói.",
         "exampleHanzi": "首先听，其次说。",
-        "examplePinyin": "Shǒuxiān tīng, qícì shuō.",
+        "examplePinyin": "shǒu xiān tīng, qí cì shuō.",
         "exampleVi": "Trước tiên nghe, tiếp theo nói.",
         "slots": {
           "promptVi": "Điền bước đầu tiên khi học một bài mới:",
@@ -97,17 +97,17 @@
       {
         "id": "p-nc-t0-2",
         "frame": "中文不仅___，而且有用。",
-        "pinyin": "Zhōng wén bù jǐn ___, ér qiě yǒu yòng.",
+        "pinyin": "zhōng wén bù jǐn ___, ér qiě yǒu yòng.",
         "meaningVi": "Tiếng Trung không chỉ ___ mà còn hữu ích.",
         "exampleHanzi": "中文不仅好听，而且有用。",
-        "examplePinyin": "Zhōngwén bùjǐn hǎotīng, érqiě yǒuyòng.",
+        "examplePinyin": "zhōng wén bù jǐn hǎo tīng, ér qiě yǒu yòng.",
         "exampleVi": "Tiếng Trung không chỉ hay mà còn hữu ích.",
         "slots": {
           "promptVi": "Điền ý đầu tiên khen tiếng Trung:",
           "choices": [
             {
               "hanzi": "好听",
-              "pinyin": "hǎotīng",
+              "pinyin": "hǎo tīng",
               "vi": "hay, dễ nghe"
             },
             {
@@ -131,14 +131,14 @@
         "pinyin": "zǒng zhī, yào ___.",
         "meaningVi": "Tóm lại, phải ___.",
         "exampleHanzi": "总之，要努力学习。",
-        "examplePinyin": "Zǒngzhī, yào nǔlì xuéxí.",
+        "examplePinyin": "zǒng zhī, yào nǔ lì xué xí.",
         "exampleVi": "Tóm lại, phải cố gắng học.",
         "slots": {
           "promptVi": "Chốt lại buổi ôn tập bằng ý nào?",
           "choices": [
             {
               "hanzi": "努力学习",
-              "pinyin": "nǔlì xuéxí",
+              "pinyin": "nǔ lì xué xí",
               "vi": "cố gắng học"
             },
             {
@@ -148,7 +148,7 @@
             },
             {
               "hanzi": "谢谢",
-              "pinyin": "xièxie",
+              "pinyin": "xiè xie",
               "vi": "cảm ơn"
             }
           ],
@@ -162,7 +162,7 @@
         "speaker": "Cô Vương",
         "voiceRole": "formal",
         "hanzi": "玉宝，你回来了！欢迎！",
-        "pinyin": "Yù bǎo, nǐ huílái le! Huānyíng!",
+        "pinyin": "yù bǎo, nǐ huí lái le! huān yíng!",
         "vi": "Yubao, em quay lại rồi! Chào mừng em!",
         "mode": "npc",
         "audio": "audio/formal-36cb12671c59.mp3"
@@ -171,26 +171,26 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "老师好！我很高兴回来学习。",
-        "pinyin": "Lǎoshī hǎo! Wǒ hěn gāoxìng huílái xuéxí.",
+        "pinyin": "lǎo shī hǎo! wǒ hěn gāo xìng huí lái xué xí.",
         "vi": "Em chào cô! Em rất vui được quay lại học.",
         "mode": "choice",
         "goalLabel": "Chào cô khi quay lại",
         "choices": [
           {
             "hanzi": "老师好！我很高兴回来学习。",
-            "pinyin": "Lǎoshī hǎo! Wǒ hěn gāoxìng huílái xuéxí.",
+            "pinyin": "lǎo shī hǎo! wǒ hěn gāo xìng huí lái xué xí.",
             "vi": "Em chào cô! Em rất vui được quay lại học.",
             "correct": true
           },
           {
             "hanzi": "老师好！我不想学习。",
-            "pinyin": "Lǎoshī hǎo! Wǒ bù xiǎng xuéxí.",
+            "pinyin": "lǎo shī hǎo! wǒ bù xiǎng xué xí.",
             "vi": "Em chào cô! Em không muốn học.",
             "correct": false
           },
           {
             "hanzi": "再见，老师！",
-            "pinyin": "Zài jiàn, lǎoshī!",
+            "pinyin": "zài jiàn, lǎo shī!",
             "vi": "Tạm biệt cô!",
             "correct": false
           }
@@ -202,7 +202,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "你这次来，不仅学中文，而且想提高水平。",
-        "pinyin": "Nǐ zhè cì lái, bùjǐn xué Zhōngwén, érqiě xiǎng tígāo shuǐpíng.",
+        "pinyin": "nǐ zhè cì lái, bù jǐn xué zhōng wén, ér qiě xiǎng tí gāo shuǐ píng.",
         "vi": "Lần này bạn đến, không chỉ học tiếng Trung mà còn muốn nâng cao trình độ.",
         "mode": "npc",
         "audio": "audio/female-43a6216324a8.mp3",
@@ -212,7 +212,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "首先听，其次说，总之要努力。",
-        "pinyin": "Shǒuxiān tīng, qícì shuō, zǒngzhī yào nǔlì.",
+        "pinyin": "shǒu xiān tīng, qí cì shuō, zǒng zhī yào nǔ lì.",
         "vi": "Trước tiên nghe, tiếp theo nói, tóm lại phải cố gắng.",
         "mode": "tiles",
         "goalLabel": "Nói kế hoạch học theo thứ tự",
@@ -231,7 +231,7 @@
         "speaker": "Cô Vương",
         "voiceRole": "formal",
         "hanzi": "虽然学习很难，但是值得努力。",
-        "pinyin": "Suīrán xuéxí hěn nán, dànshì zhídé nǔlì.",
+        "pinyin": "suī rán xué xí hěn nán, dàn shì zhí dé nǔ lì.",
         "vi": "Mặc dù học rất khó, nhưng rất đáng để cố gắng.",
         "mode": "npc",
         "audio": "audio/formal-b60be863eeb3.mp3",
@@ -241,7 +241,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "看来，我要多练习。",
-        "pinyin": "Kànlái, wǒ yào duō liànxí.",
+        "pinyin": "kàn lái, wǒ yào duō liàn xí.",
         "vi": "Xem ra, mình phải luyện tập nhiều hơn.",
         "mode": "pinyin",
         "goalLabel": "Nói suy đoán của mình",
@@ -251,7 +251,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "因此，我们一起加油吧！",
-        "pinyin": "Yīncǐ, wǒmen yìqǐ jiāyóu ba!",
+        "pinyin": "yīn cǐ, wǒ men yì qǐ jiā yóu ba!",
         "vi": "Vì vậy, chúng ta cùng cố lên nhé!",
         "mode": "npc",
         "audio": "audio/female-5eb66f81152b.mp3"
@@ -290,7 +290,7 @@
         "kind": "meaning-choice",
         "promptVi": "Cụm từ có nghĩa 'tóm lại' là cụm nào?",
         "hanziPrompt": "总之",
-        "pinyinPrompt": "zǒngzhī",
+        "pinyinPrompt": "zǒng zhī",
         "options": [
           {
             "label": "tóm lại",
@@ -344,22 +344,22 @@
         "pairs": [
           {
             "hanzi": "虽然",
-            "pinyin": "suīrán",
+            "pinyin": "suī rán",
             "vi": "mặc dù"
           },
           {
             "hanzi": "比如",
-            "pinyin": "bǐrú",
+            "pinyin": "bǐ rú",
             "vi": "ví dụ"
           },
           {
             "hanzi": "结果",
-            "pinyin": "jiéguǒ",
+            "pinyin": "jié guǒ",
             "vi": "kết quả"
           },
           {
             "hanzi": "原因",
-            "pinyin": "yuányīn",
+            "pinyin": "yuán yīn",
             "vi": "nguyên nhân"
           }
         ],
@@ -370,7 +370,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ còn thiếu vào câu: '___老师的话，我每天练习。'",
         "hanziPrompt": "___老师的话，我每天练习。",
-        "pinyinPrompt": "___ lǎoshī de huà, wǒ měi tiān liànxí.",
+        "pinyinPrompt": "___ lǎo shī de huà, wǒ měi tiān liàn xí.",
         "options": [
           {
             "label": "根据",
@@ -404,32 +404,32 @@
           "有用"
         ],
         "answer": "中文不仅好听，而且有用",
-        "pinyinPrompt": "Zhōngwén bùjǐn hǎotīng, érqiě yǒuyòng.",
+        "pinyinPrompt": "zhōng wén bù jǐn hǎo tīng, ér qiě yǒu yòng.",
         "explainVi": "Ghép đúng khung không chỉ… mà còn… sẽ ra câu hoàn chỉnh."
       }
     ],
     "roleplay": [
       {
         "npcHanzi": "你这次回来，想学什么？",
-        "npcPinyin": "Nǐ zhè cì huílái, xiǎng xué shénme?",
+        "npcPinyin": "nǐ zhè cì huí lái, xiǎng xué shén me?",
         "npcVi": "Lần này quay lại, bạn muốn học gì?",
         "promptVi": "Trả lời bằng khung không chỉ… mà còn…:",
         "options": [
           {
             "hanzi": "我不仅学中文，而且学文化。",
-            "pinyin": "Wǒ bùjǐn xué Zhōngwén, érqiě xué wénhuà.",
+            "pinyin": "wǒ bù jǐn xué zhōng wén, ér qiě xué wén huà.",
             "vi": "Mình không chỉ học tiếng Trung mà còn học văn hóa.",
             "correct": true
           },
           {
             "hanzi": "我不想学中文。",
-            "pinyin": "Wǒ bù xiǎng xué Zhōngwén.",
+            "pinyin": "wǒ bù xiǎng xué zhōng wén.",
             "vi": "Mình không muốn học tiếng Trung.",
             "correct": false
           },
           {
             "hanzi": "我明天回国。",
-            "pinyin": "Wǒ míngtiān huí guó.",
+            "pinyin": "wǒ míng tiān huí guó.",
             "vi": "Mai mình về nước.",
             "correct": false
           }
@@ -441,25 +441,25 @@
       },
       {
         "npcHanzi": "你怎么学习？",
-        "npcPinyin": "Nǐ zěnme xuéxí?",
+        "npcPinyin": "nǐ zěn me xué xí?",
         "npcVi": "Bạn học như thế nào?",
         "promptVi": "Trả lời theo thứ tự các bước:",
         "options": [
           {
             "hanzi": "首先听，其次说。",
-            "pinyin": "Shǒuxiān tīng, qícì shuō.",
+            "pinyin": "shǒu xiān tīng, qí cì shuō.",
             "vi": "Trước tiên nghe, tiếp theo nói.",
             "correct": true
           },
           {
             "hanzi": "我吃米饭。",
-            "pinyin": "Wǒ chī mǐfàn.",
+            "pinyin": "wǒ chī mǐ fàn.",
             "vi": "Mình ăn cơm.",
             "correct": false
           },
           {
             "hanzi": "今天很冷。",
-            "pinyin": "Jīntiān hěn lěng.",
+            "pinyin": "jīn tiān hěn lěng.",
             "vi": "Hôm nay rất lạnh.",
             "correct": false
           }
@@ -470,25 +470,25 @@
       },
       {
         "npcHanzi": "学习难吗？",
-        "npcPinyin": "Xuéxí nán ma?",
+        "npcPinyin": "xué xí nán ma?",
         "npcVi": "Học có khó không?",
         "promptVi": "Đáp lại bằng khung mặc dù… nhưng đáng…:",
         "options": [
           {
             "hanzi": "虽然难，但是值得。",
-            "pinyin": "Suīrán nán, dànshì zhídé.",
+            "pinyin": "suī rán nán, dàn shì zhí dé.",
             "vi": "Mặc dù khó nhưng đáng.",
             "correct": true
           },
           {
             "hanzi": "不难，我不学了。",
-            "pinyin": "Bù nán, wǒ bù xué le.",
+            "pinyin": "bù nán, wǒ bù xué le.",
             "vi": "Không khó, mình không học nữa.",
             "correct": false
           },
           {
             "hanzi": "我很累，再见。",
-            "pinyin": "Wǒ hěn lèi, zài jiàn.",
+            "pinyin": "wǒ hěn lèi, zài jiàn.",
             "vi": "Mình mệt, tạm biệt.",
             "correct": false
           }
@@ -520,14 +520,14 @@
       "examples": [
         {
           "hanzi": "我来自越南，从事服务工作。",
-          "pinyin": "Wǒ láizì Yuènán, cóngshì fúwù gōngzuò.",
+          "pinyin": "wǒ lái zì yuè nán, cóng shì fú wù gōng zuò.",
           "vi": "Mình đến từ Việt Nam, làm công việc dịch vụ.",
           "audio": "audio/teacher-e3228e3f7796.mp3",
           "audioSlow": "audio/slow-61d5b919759b.mp3"
         },
         {
           "hanzi": "我的专业是中文，今年毕业。",
-          "pinyin": "Wǒ de zhuānyè shì Zhōngwén, jīnnián bìyè.",
+          "pinyin": "wǒ de zhuān yè shì zhōng wén, jīn nián bì yè.",
           "vi": "Chuyên ngành của mình là tiếng Trung, năm nay tốt nghiệp.",
           "audio": "audio/teacher-c023d115401b.mp3",
           "audioSlow": "audio/slow-f0299cd0f1a3.mp3"
@@ -546,27 +546,27 @@
       {
         "id": "p-nc-t1-1",
         "frame": "我来自___。",
-        "pinyin": "wǒ láizì ___.",
+        "pinyin": "wǒ lái zì ___.",
         "meaningVi": "Mình đến từ …",
         "exampleHanzi": "我来自越南。",
-        "examplePinyin": "Wǒ láizì Yuènán.",
+        "examplePinyin": "wǒ lái zì yuè nán.",
         "exampleVi": "Mình đến từ Việt Nam.",
         "slots": {
           "promptVi": "Điền quê hương của Yubao:",
           "choices": [
             {
               "hanzi": "越南",
-              "pinyin": "Yuènán",
+              "pinyin": "yuè nán",
               "vi": "Việt Nam"
             },
             {
               "hanzi": "学校",
-              "pinyin": "xuéxiào",
+              "pinyin": "xué xiào",
               "vi": "trường học"
             },
             {
               "hanzi": "公司",
-              "pinyin": "gōngsī",
+              "pinyin": "gōng sī",
               "vi": "công ty"
             }
           ],
@@ -577,27 +577,27 @@
       {
         "id": "p-nc-t1-2",
         "frame": "我的专业是___。",
-        "pinyin": "wǒ de zhuānyè shì ___.",
+        "pinyin": "wǒ de zhuān yè shì ___.",
         "meaningVi": "Chuyên ngành của mình là …",
         "exampleHanzi": "我的专业是中文。",
-        "examplePinyin": "Wǒ de zhuānyè shì Zhōngwén.",
+        "examplePinyin": "wǒ de zhuān yè shì zhōng wén.",
         "exampleVi": "Chuyên ngành của mình là tiếng Trung.",
         "slots": {
           "promptVi": "Điền chuyên ngành của Yubao:",
           "choices": [
             {
               "hanzi": "中文",
-              "pinyin": "Zhōngwén",
+              "pinyin": "zhōng wén",
               "vi": "tiếng Trung"
             },
             {
               "hanzi": "米饭",
-              "pinyin": "mǐfàn",
+              "pinyin": "mǐ fàn",
               "vi": "cơm"
             },
             {
               "hanzi": "天气",
-              "pinyin": "tiānqì",
+              "pinyin": "tiān qì",
               "vi": "thời tiết"
             }
           ],
@@ -609,22 +609,22 @@
       {
         "id": "p-nc-t1-3",
         "frame": "我从事___工作。",
-        "pinyin": "wǒ cóngshì ___ gōngzuò.",
+        "pinyin": "wǒ cóng shì ___ gōng zuò.",
         "meaningVi": "Mình làm công việc …",
         "exampleHanzi": "我从事服务工作。",
-        "examplePinyin": "Wǒ cóngshì fúwù gōngzuò.",
+        "examplePinyin": "wǒ cóng shì fú wù gōng zuò.",
         "exampleVi": "Mình làm công việc dịch vụ.",
         "slots": {
           "promptVi": "Điền lĩnh vực công việc:",
           "choices": [
             {
               "hanzi": "服务",
-              "pinyin": "fúwù",
+              "pinyin": "fú wù",
               "vi": "dịch vụ"
             },
             {
               "hanzi": "唱歌",
-              "pinyin": "chànggē",
+              "pinyin": "chàng gē",
               "vi": "ca hát"
             },
             {
@@ -644,7 +644,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "玉宝，你来自哪里？",
-        "pinyin": "Yù bǎo, nǐ láizì nǎlǐ?",
+        "pinyin": "yù bǎo, nǐ lái zì nǎ lǐ?",
         "vi": "Yubao, bạn đến từ đâu?",
         "mode": "npc",
         "audio": "audio/female-df9cbf5925b8.mp3",
@@ -654,26 +654,26 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我来自越南，我的家乡在南方。",
-        "pinyin": "Wǒ láizì Yuènán, wǒ de jiāxiāng zài nánfāng.",
+        "pinyin": "wǒ lái zì yuè nán, wǒ de jiā xiāng zài nán fāng.",
         "vi": "Mình đến từ Việt Nam, quê mình ở miền Nam.",
         "mode": "choice",
         "goalLabel": "Giới thiệu quê hương",
         "choices": [
           {
             "hanzi": "我来自越南，我的家乡在南方。",
-            "pinyin": "Wǒ láizì Yuènán, wǒ de jiāxiāng zài nánfāng.",
+            "pinyin": "wǒ lái zì yuè nán, wǒ de jiā xiāng zài nán fāng.",
             "vi": "Mình đến từ Việt Nam, quê mình ở miền Nam.",
             "correct": true
           },
           {
             "hanzi": "我来自学校，我的家乡在公司。",
-            "pinyin": "Wǒ láizì xuéxiào, wǒ de jiāxiāng zài gōngsī.",
+            "pinyin": "wǒ lái zì xué xiào, wǒ de jiā xiāng zài gōng sī.",
             "vi": "Mình đến từ trường, quê mình ở công ty.",
             "correct": false
           },
           {
             "hanzi": "我不知道家乡。",
-            "pinyin": "Wǒ bù zhīdào jiāxiāng.",
+            "pinyin": "wǒ bù zhī dào jiā xiāng.",
             "vi": "Mình không biết quê hương.",
             "correct": false
           }
@@ -685,7 +685,7 @@
         "speaker": "Cô Vương",
         "voiceRole": "formal",
         "hanzi": "你大学学什么专业？",
-        "pinyin": "Nǐ dàxué xué shénme zhuānyè?",
+        "pinyin": "nǐ dà xué xué shén me zhuān yè?",
         "vi": "Em học chuyên ngành gì ở đại học?",
         "mode": "npc",
         "audio": "audio/formal-9563b5d6279e.mp3",
@@ -695,7 +695,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我学中文专业，今年毕业。",
-        "pinyin": "Wǒ xué Zhōngwén zhuānyè, jīnnián bìyè.",
+        "pinyin": "wǒ xué zhōng wén zhuān yè, jīn nián bì yè.",
         "vi": "Em học chuyên ngành tiếng Trung, năm nay tốt nghiệp.",
         "mode": "shadow",
         "goalLabel": "Nói chuyên ngành và tốt nghiệp",
@@ -705,7 +705,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "你有工作经验吗？",
-        "pinyin": "Nǐ yǒu gōngzuò jīngyàn ma?",
+        "pinyin": "nǐ yǒu gōng zuò jīng yàn ma?",
         "vi": "Bạn có kinh nghiệm làm việc không?",
         "mode": "npc",
         "audio": "audio/female-d9d9d035e188.mp3"
@@ -714,7 +714,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我从事服务工作，有一些经验。",
-        "pinyin": "Wǒ cóngshì fúwù gōngzuò, yǒu yìxiē jīngyàn.",
+        "pinyin": "wǒ cóng shì fú wù gōng zuò, yǒu yì xiē jīng yàn.",
         "vi": "Mình làm công việc dịch vụ, có một ít kinh nghiệm.",
         "mode": "tiles",
         "goalLabel": "Nói nghề và kinh nghiệm",
@@ -734,7 +734,7 @@
         "speaker": "Cô Vương",
         "voiceRole": "formal",
         "hanzi": "很好！你的经验值得大家学习。",
-        "pinyin": "Hěn hǎo! Nǐ de jīngyàn zhídé dàjiā xuéxí.",
+        "pinyin": "hěn hǎo! nǐ de jīng yàn zhí dé dà jiā xué xí.",
         "vi": "Rất tốt! Kinh nghiệm của em đáng để mọi người học hỏi.",
         "mode": "npc",
         "audio": "audio/formal-a2e254acc252.mp3",
@@ -744,7 +744,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "谢谢老师！我会努力学习。",
-        "pinyin": "Xièxie lǎoshī! Wǒ huì jìxù nǔlì.",
+        "pinyin": "xiè xie lǎo shī! wǒ huì jì xù nǔ lì.",
         "vi": "Em cảm ơn cô! Em sẽ tiếp tục cố gắng.",
         "mode": "npc",
         "audio": "audio/male-dec42013931d.mp3"
@@ -756,7 +756,7 @@
         "kind": "meaning-choice",
         "promptVi": "Từ 'quê hương, quê nhà' là từ nào?",
         "hanziPrompt": "家乡",
-        "pinyinPrompt": "jiāxiāng",
+        "pinyinPrompt": "jiā xiāng",
         "options": [
           {
             "label": "quê hương",
@@ -783,7 +783,7 @@
         "kind": "meaning-choice",
         "promptVi": "Từ 'tốt nghiệp' là từ nào?",
         "hanziPrompt": "毕业",
-        "pinyinPrompt": "bìyè",
+        "pinyinPrompt": "bì yè",
         "options": [
           {
             "label": "tốt nghiệp",
@@ -837,22 +837,22 @@
         "pairs": [
           {
             "hanzi": "家乡",
-            "pinyin": "jiāxiāng",
+            "pinyin": "jiā xiāng",
             "vi": "quê hương"
           },
           {
             "hanzi": "从事",
-            "pinyin": "cóngshì",
+            "pinyin": "cóng shì",
             "vi": "làm nghề"
           },
           {
             "hanzi": "专业",
-            "pinyin": "zhuānyè",
+            "pinyin": "zhuān yè",
             "vi": "chuyên ngành"
           },
           {
             "hanzi": "毕业",
-            "pinyin": "bìyè",
+            "pinyin": "bì yè",
             "vi": "tốt nghiệp"
           }
         ],
@@ -863,7 +863,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ còn thiếu vào câu: '我___服务工作。'",
         "hanziPrompt": "我___服务工作。",
-        "pinyinPrompt": "Wǒ ___ fúwù gōngzuò.",
+        "pinyinPrompt": "wǒ ___ fú wù gōng zuò.",
         "options": [
           {
             "label": "从事",
@@ -896,32 +896,32 @@
           "中文"
         ],
         "answer": "我的专业是中文",
-        "pinyinPrompt": "Wǒ de zhuānyè shì Zhōngwén.",
+        "pinyinPrompt": "wǒ de zhuān yè shì zhōng wén.",
         "explainVi": "Bắt đầu bằng của mình, rồi đến chuyên ngành."
       }
     ],
     "roleplay": [
       {
         "npcHanzi": "你来自哪里？你的家乡在哪儿？",
-        "npcPinyin": "Nǐ láizì nǎlǐ? Nǐ de jiāxiāng zài nǎr?",
+        "npcPinyin": "nǐ lái zì nǎ lǐ? nǐ de jiā xiāng zài nǎr?",
         "npcVi": "Bạn đến từ đâu? Quê bạn ở đâu?",
         "promptVi": "Trả lời đầy đủ quê hương của Yubao:",
         "options": [
           {
             "hanzi": "我来自越南，家乡在南方。",
-            "pinyin": "Wǒ láizì Yuènán, jiāxiāng zài nánfāng.",
+            "pinyin": "wǒ lái zì yuè nán, jiā xiāng zài nán fāng.",
             "vi": "Mình đến từ Việt Nam, quê ở miền Nam.",
             "correct": true
           },
           {
             "hanzi": "我来自学校。",
-            "pinyin": "Wǒ láizì xuéxiào.",
+            "pinyin": "wǒ lái zì xué xiào.",
             "vi": "Mình đến từ trường.",
             "correct": false
           },
           {
             "hanzi": "我不知道。",
-            "pinyin": "Wǒ bù zhīdào.",
+            "pinyin": "wǒ bù zhī dào.",
             "vi": "Mình không biết.",
             "correct": false
           }
@@ -933,25 +933,25 @@
       },
       {
         "npcHanzi": "你学什么专业？",
-        "npcPinyin": "Nǐ xué shénme zhuānyè?",
+        "npcPinyin": "nǐ xué shén me zhuān yè?",
         "npcVi": "Bạn học chuyên ngành gì?",
         "promptVi": "Nói chuyên ngành của Yubao:",
         "options": [
           {
             "hanzi": "我的专业是中文。",
-            "pinyin": "Wǒ de zhuānyè shì Zhōngwén.",
+            "pinyin": "wǒ de zhuān yè shì zhōng wén.",
             "vi": "Chuyên ngành của mình là tiếng Trung.",
             "correct": true
           },
           {
             "hanzi": "我的专业是米饭。",
-            "pinyin": "Wǒ de zhuānyè shì mǐfàn.",
+            "pinyin": "wǒ de zhuān yè shì mǐ fàn.",
             "vi": "Chuyên ngành của mình là cơm.",
             "correct": false
           },
           {
             "hanzi": "我不学了。",
-            "pinyin": "Wǒ bù xué le.",
+            "pinyin": "wǒ bù xué le.",
             "vi": "Mình không học nữa.",
             "correct": false
           }
@@ -963,25 +963,25 @@
       },
       {
         "npcHanzi": "你有经验吗？",
-        "npcPinyin": "Nǐ yǒu jīngyàn ma?",
+        "npcPinyin": "nǐ yǒu jīng yàn ma?",
         "npcVi": "Bạn có kinh nghiệm không?",
         "promptVi": "Trả lời về kinh nghiệm làm việc:",
         "options": [
           {
             "hanzi": "我从事服务工作，有一些经验。",
-            "pinyin": "Wǒ cóngshì fúwù gōngzuò, yǒu yìxiē jīngyàn.",
+            "pinyin": "wǒ cóng shì fú wù gōng zuò, yǒu yì xiē jīng yàn.",
             "vi": "Mình làm dịch vụ, có một ít kinh nghiệm.",
             "correct": true
           },
           {
             "hanzi": "我没有家乡。",
-            "pinyin": "Wǒ méiyǒu jiāxiāng.",
+            "pinyin": "wǒ méi yǒu jiā xiāng.",
             "vi": "Mình không có quê.",
             "correct": false
           },
           {
             "hanzi": "经验是我的名字。",
-            "pinyin": "Jīngyàn shì wǒ de míngzi.",
+            "pinyin": "jīng yàn shì wǒ de míng zi.",
             "vi": "Kinh nghiệm là tên của mình.",
             "correct": false
           }
@@ -1024,7 +1024,7 @@
         "id": "lt-nc-t1-1",
         "speaker": "Linh",
         "hanzi": "玉宝，你来自哪里？",
-        "pinyin": "Yù bǎo, nǐ láizì nǎlǐ?",
+        "pinyin": "yù bǎo, nǐ lái zì nǎ lǐ?",
         "vi": "Yubao, bạn đến từ đâu?",
         "voiceRole": "female",
         "audio": "audio/female-df9cbf5925b8.mp3",
@@ -1034,7 +1034,7 @@
         "id": "lt-nc-t1-2",
         "speaker": "Yubao",
         "hanzi": "我来自越南，我的家乡在南方。",
-        "pinyin": "Wǒ láizì Yuènán, wǒ de jiāxiāng zài nánfāng.",
+        "pinyin": "wǒ lái zì yuè nán, wǒ de jiā xiāng zài nán fāng.",
         "vi": "Mình đến từ Việt Nam, quê mình ở miền Nam.",
         "voiceRole": "male",
         "audio": "audio/male-f65d5439a741.mp3",
@@ -1044,7 +1044,7 @@
         "id": "lt-nc-t1-3",
         "speaker": "Cô Vương",
         "hanzi": "你大学学什么专业？",
-        "pinyin": "Nǐ dàxué xué shénme zhuānyè?",
+        "pinyin": "nǐ dà xué xué shén me zhuān yè?",
         "vi": "Em học chuyên ngành gì ở đại học?",
         "voiceRole": "formal",
         "audio": "audio/formal-9563b5d6279e.mp3",
@@ -1054,7 +1054,7 @@
         "id": "lt-nc-t1-4",
         "speaker": "Yubao",
         "hanzi": "我学中文专业，今年毕业，有一些经验。",
-        "pinyin": "Wǒ xué Zhōngwén zhuānyè, jīnnián bìyè, yǒu yìxiē jīngyàn.",
+        "pinyin": "wǒ xué zhōng wén zhuān yè, jīn nián bì yè, yǒu yì xiē jīng yàn.",
         "vi": "Em học chuyên ngành tiếng Trung, năm nay tốt nghiệp, có một ít kinh nghiệm.",
         "voiceRole": "male",
         "audio": "audio/male-d95b4b60bd79.mp3",
@@ -1298,14 +1298,14 @@
       "examples": [
         {
           "hanzi": "我打算参加考试，希望分数高一点儿。",
-          "pinyin": "Wǒ dǎsuàn cānjiā kǎoshì, xīwàng fēnshù gāo yìdiǎnr.",
+          "pinyin": "wǒ dǎ suàn cān jiā kǎo shì, xī wàng fēn shù gāo yì diǎnr.",
           "vi": "Mình dự định tham gia kỳ thi, mong điểm cao hơn một chút.",
           "audio": "audio/teacher-b510113e93b9.mp3",
           "audioSlow": "audio/slow-9676da84686d.mp3"
         },
         {
           "hanzi": "通过预习，我进步了很多。",
-          "pinyin": "Tōngguò yùxí, wǒ jìnbù le hěn duō.",
+          "pinyin": "tōng guò yù xí, wǒ jìn bù le hěn duō.",
           "vi": "Nhờ chuẩn bị bài trước, mình tiến bộ nhiều.",
           "audio": "audio/teacher-7d3157cc4bdd.mp3",
           "audioSlow": "audio/slow-66e44f9b7d9e.mp3"
@@ -1327,24 +1327,24 @@
         "pinyin": "wǒ de ___ bù gāo.",
         "meaningVi": "… của mình chưa cao",
         "exampleHanzi": "我的水平不高。",
-        "examplePinyin": "Wǒ de shuǐpíng bù gāo.",
+        "examplePinyin": "wǒ de shuǐ píng bù gāo.",
         "exampleVi": "Trình độ của mình chưa cao.",
         "slots": {
           "promptVi": "Điền khía cạnh Yubao muốn cải thiện:",
           "choices": [
             {
               "hanzi": "水平",
-              "pinyin": "shuǐpíng",
+              "pinyin": "shuǐ píng",
               "vi": "trình độ"
             },
             {
               "hanzi": "家乡",
-              "pinyin": "jiāxiāng",
+              "pinyin": "jiā xiāng",
               "vi": "quê hương"
             },
             {
               "hanzi": "经验",
-              "pinyin": "jīngyàn",
+              "pinyin": "jīng yàn",
               "vi": "kinh nghiệm"
             }
           ],
@@ -1358,24 +1358,24 @@
         "pinyin": "wǒ měi tiān ___ shēng cí.",
         "meaningVi": "Ngày nào mình cũng ___ từ mới.",
         "exampleHanzi": "我每天预习生词。",
-        "examplePinyin": "Wǒ měi tiān yùxí shēngcí.",
+        "examplePinyin": "wǒ měi tiān yù xí shēng cí.",
         "exampleVi": "Ngày nào mình cũng chuẩn bị từ mới trước.",
         "slots": {
           "promptVi": "Điền thói quen học tốt trước buổi học:",
           "choices": [
             {
               "hanzi": "预习",
-              "pinyin": "yùxí",
+              "pinyin": "yù xí",
               "vi": "chuẩn bị bài trước"
             },
             {
               "hanzi": "毕业",
-              "pinyin": "bìyè",
+              "pinyin": "bì yè",
               "vi": "tốt nghiệp"
             },
             {
               "hanzi": "家乡",
-              "pinyin": "jiāxiāng",
+              "pinyin": "jiā xiāng",
               "vi": "quê hương"
             }
           ],
@@ -1387,27 +1387,27 @@
       {
         "id": "p-nc-t2-3",
         "frame": "我想___参加考试。",
-        "pinyin": "wǒ xiǎng ___ cānjiā kǎoshì.",
+        "pinyin": "wǒ xiǎng ___ cān jiā kǎo shì.",
         "meaningVi": "Mình muốn … để tham gia kỳ thi",
         "exampleHanzi": "我想报名参加考试。",
-        "examplePinyin": "Wǒ xiǎng bàomíng cānjiā kǎoshì.",
+        "examplePinyin": "wǒ xiǎng bào míng cān jiā kǎo shì.",
         "exampleVi": "Mình muốn đăng ký tham gia kỳ thi.",
         "slots": {
           "promptVi": "Điền việc cần làm trước khi thi:",
           "choices": [
             {
               "hanzi": "报名",
-              "pinyin": "bàomíng",
+              "pinyin": "bào míng",
               "vi": "đăng ký"
             },
             {
               "hanzi": "毕业",
-              "pinyin": "bìyè",
+              "pinyin": "bì yè",
               "vi": "tốt nghiệp"
             },
             {
               "hanzi": "从事",
-              "pinyin": "cóngshì",
+              "pinyin": "cóng shì",
               "vi": "làm nghề"
             }
           ],
@@ -1421,7 +1421,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "你的中文水平怎么样？",
-        "pinyin": "Nǐ de Zhōngwén shuǐpíng zěnmeyàng?",
+        "pinyin": "nǐ de zhōng wén shuǐ píng zěn me yàng?",
         "vi": "Trình độ tiếng Trung của bạn thế nào?",
         "mode": "npc",
         "audio": "audio/female-46204bbbfa26.mp3",
@@ -1431,26 +1431,26 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我的水平还不高，但是进步了很多。",
-        "pinyin": "Wǒ de shuǐpíng hái bù gāo, dànshì jìnbù le hěn duō.",
+        "pinyin": "wǒ de shuǐ píng hái bù gāo, dàn shì jìn bù le hěn duō.",
         "vi": "Trình độ của mình vẫn chưa cao, nhưng đã tiến bộ nhiều.",
         "mode": "choice",
         "goalLabel": "Nói trình độ hiện tại",
         "choices": [
           {
             "hanzi": "我的水平还不高，但是进步了很多。",
-            "pinyin": "Wǒ de shuǐpíng hái bù gāo, dànshì jìnbù le hěn duō.",
+            "pinyin": "wǒ de shuǐ píng hái bù gāo, dàn shì jìn bù le hěn duō.",
             "vi": "Trình độ của mình vẫn chưa cao, nhưng đã tiến bộ nhiều.",
             "correct": true
           },
           {
             "hanzi": "我的水平是米饭。",
-            "pinyin": "Wǒ de shuǐpíng shì mǐfàn.",
+            "pinyin": "wǒ de shuǐ píng shì mǐ fàn.",
             "vi": "Trình độ của mình là cơm.",
             "correct": false
           },
           {
             "hanzi": "我不学中文了。",
-            "pinyin": "Wǒ bù xué Zhōngwén le.",
+            "pinyin": "wǒ bù xué zhōng wén le.",
             "vi": "Mình không học tiếng Trung nữa.",
             "correct": false
           }
@@ -1462,7 +1462,7 @@
         "speaker": "Cô Vương",
         "voiceRole": "formal",
         "hanzi": "你怎么进步的？",
-        "pinyin": "Nǐ zěnme jìnbù de?",
+        "pinyin": "nǐ zěn me jìn bù de?",
         "vi": "Em tiến bộ bằng cách nào?",
         "mode": "npc",
         "audio": "audio/formal-4e31c238b405.mp3"
@@ -1471,7 +1471,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我每天预习生词，也复习课文。",
-        "pinyin": "Wǒ měi tiān yùxí shēngcí, yě fùxí kèwén.",
+        "pinyin": "wǒ měi tiān yù xí shēng cí, yě fù xí kè wén.",
         "vi": "Ngày nào em cũng chuẩn bị từ mới trước, và ôn lại bài học.",
         "mode": "shadow",
         "goalLabel": "Kể thói quen học",
@@ -1482,7 +1482,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "你打算参加考试吗？",
-        "pinyin": "Nǐ dǎsuàn cānjiā kǎoshì ma?",
+        "pinyin": "nǐ dǎ suàn cān jiā kǎo shì ma?",
         "vi": "Bạn dự định tham gia kỳ thi không?",
         "mode": "npc",
         "audio": "audio/female-98a6af75d5c2.mp3"
@@ -1491,7 +1491,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "打算。我已经报名了。",
-        "pinyin": "Dǎsuàn. Wǒ yǐjīng bàomíng le.",
+        "pinyin": "dǎ suàn. wǒ yǐ jīng bào míng le.",
         "vi": "Có. Mình đã đăng ký rồi.",
         "mode": "tiles",
         "goalLabel": "Nói việc đăng ký thi",
@@ -1508,7 +1508,7 @@
         "speaker": "Cô Vương",
         "voiceRole": "formal",
         "hanzi": "你希望分数怎么样？",
-        "pinyin": "Nǐ xīwàng fēnshù zěnmeyàng?",
+        "pinyin": "nǐ xī wàng fēn shù zěn me yàng?",
         "vi": "Em mong điểm số thế nào?",
         "mode": "npc",
         "audio": "audio/formal-aca2098a6159.mp3",
@@ -1518,7 +1518,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我希望分数高一点儿。总之，我会努力。",
-        "pinyin": "Wǒ xīwàng fēnshù gāo yìdiǎnr. Zǒngzhī, wǒ huì nǔlì.",
+        "pinyin": "wǒ xī wàng fēn shù gāo yì diǎnr. zǒng zhī, wǒ huì nǔ lì.",
         "vi": "Em mong điểm cao hơn một chút. Tóm lại, em sẽ cố gắng.",
         "mode": "npc",
         "audio": "audio/male-b82832ce7d6d.mp3",
@@ -1531,7 +1531,7 @@
         "kind": "meaning-choice",
         "promptVi": "Từ 'trình độ' là từ nào?",
         "hanziPrompt": "水平",
-        "pinyinPrompt": "shuǐpíng",
+        "pinyinPrompt": "shuǐ píng",
         "options": [
           {
             "label": "trình độ",
@@ -1558,7 +1558,7 @@
         "kind": "meaning-choice",
         "promptVi": "Từ 'chuẩn bị bài trước' là từ nào?",
         "hanziPrompt": "预习",
-        "pinyinPrompt": "yùxí",
+        "pinyinPrompt": "yù xí",
         "options": [
           {
             "label": "chuẩn bị bài trước",
@@ -1612,22 +1612,22 @@
         "pairs": [
           {
             "hanzi": "水平",
-            "pinyin": "shuǐpíng",
+            "pinyin": "shuǐ píng",
             "vi": "trình độ"
           },
           {
             "hanzi": "预习",
-            "pinyin": "yùxí",
+            "pinyin": "yù xí",
             "vi": "chuẩn bị bài trước"
           },
           {
             "hanzi": "进步",
-            "pinyin": "jìnbù",
+            "pinyin": "jìn bù",
             "vi": "tiến bộ"
           },
           {
             "hanzi": "报名",
-            "pinyin": "bàomíng",
+            "pinyin": "bào míng",
             "vi": "đăng ký"
           }
         ],
@@ -1638,7 +1638,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ còn thiếu vào câu: '我已经___了。'",
         "hanziPrompt": "我已经___了。",
-        "pinyinPrompt": "Wǒ yǐjīng ___ le.",
+        "pinyinPrompt": "wǒ yǐ jīng ___ le.",
         "options": [
           {
             "label": "报名",
@@ -1671,32 +1671,32 @@
           "生词"
         ],
         "answer": "我每天预习生词",
-        "pinyinPrompt": "Wǒ měi tiān yùxí shēngcí.",
+        "pinyinPrompt": "wǒ měi tiān yù xí shēng cí.",
         "explainVi": "Bắt đầu bằng chủ ngữ, rồi đến mỗi ngày."
       }
     ],
     "roleplay": [
       {
         "npcHanzi": "你的水平怎么样？",
-        "npcPinyin": "Nǐ de shuǐpíng zěnmeyàng?",
+        "npcPinyin": "nǐ de shuǐ píng zěn me yàng?",
         "npcVi": "Trình độ của bạn thế nào?",
         "promptVi": "Trả lời thật về trình độ hiện tại:",
         "options": [
           {
             "hanzi": "我的水平还不高，但是进步了很多。",
-            "pinyin": "Wǒ de shuǐpíng hái bù gāo, dànshì jìnbù le hěn duō.",
+            "pinyin": "wǒ de shuǐ píng hái bù gāo, dàn shì jìn bù le hěn duō.",
             "vi": "Trình độ của mình chưa cao nhưng đã tiến bộ nhiều.",
             "correct": true
           },
           {
             "hanzi": "我的水平是茶。",
-            "pinyin": "Wǒ de shuǐpíng shì chá.",
+            "pinyin": "wǒ de shuǐ píng shì chá.",
             "vi": "Trình độ của mình là trà.",
             "correct": false
           },
           {
             "hanzi": "我没有水平的问题。",
-            "pinyin": "Wǒ méiyǒu shuǐpíng de wèntí.",
+            "pinyin": "wǒ méi yǒu shuǐ píng de wèn tí.",
             "vi": "Mình không có vấn đề trình độ.",
             "correct": false
           }
@@ -1708,25 +1708,25 @@
       },
       {
         "npcHanzi": "你报名了吗？",
-        "npcPinyin": "Nǐ bàomíng le ma?",
+        "npcPinyin": "nǐ bào míng le ma?",
         "npcVi": "Bạn đăng ký chưa?",
         "promptVi": "Xác nhận việc đăng ký thi:",
         "options": [
           {
             "hanzi": "我已经报名了。",
-            "pinyin": "Wǒ yǐjīng bàomíng le.",
+            "pinyin": "wǒ yǐ jīng bào míng le.",
             "vi": "Mình đã đăng ký rồi.",
             "correct": true
           },
           {
             "hanzi": "我报名米饭。",
-            "pinyin": "Wǒ bàomíng mǐfàn.",
+            "pinyin": "wǒ bào míng mǐ fàn.",
             "vi": "Mình đăng ký cơm.",
             "correct": false
           },
           {
             "hanzi": "我不考试。",
-            "pinyin": "Wǒ bù kǎoshì.",
+            "pinyin": "wǒ bù kǎo shì.",
             "vi": "Mình không thi.",
             "correct": false
           }
@@ -1738,25 +1738,25 @@
       },
       {
         "npcHanzi": "你希望分数高吗？",
-        "npcPinyin": "Nǐ xīwàng fēnshù gāo ma?",
+        "npcPinyin": "nǐ xī wàng fēn shù gāo ma?",
         "npcVi": "Bạn có mong điểm cao không?",
         "promptVi": "Nói mong muốn về điểm số:",
         "options": [
           {
             "hanzi": "我希望分数高一点儿。",
-            "pinyin": "Wǒ xīwàng fēnshù gāo yìdiǎnr.",
+            "pinyin": "wǒ xī wàng fēn shù gāo yì diǎnr.",
             "vi": "Mình mong điểm cao hơn một chút.",
             "correct": true
           },
           {
             "hanzi": "分数是我的家乡。",
-            "pinyin": "Fēnshù shì wǒ de jiāxiāng.",
+            "pinyin": "fēn shù shì wǒ de jiā xiāng.",
             "vi": "Điểm số là quê của mình.",
             "correct": false
           },
           {
             "hanzi": "我不要分数。",
-            "pinyin": "Wǒ bú yào fēnshù.",
+            "pinyin": "wǒ bú yào fēn shù.",
             "vi": "Mình không cần điểm.",
             "correct": false
           }
@@ -1798,7 +1798,7 @@
         "id": "lt-nc-t2-1",
         "speaker": "Linh",
         "hanzi": "你的中文水平怎么样？",
-        "pinyin": "Nǐ de Zhōngwén shuǐpíng zěnmeyàng?",
+        "pinyin": "nǐ de zhōng wén shuǐ píng zěn me yàng?",
         "vi": "Trình độ tiếng Trung của bạn thế nào?",
         "voiceRole": "female",
         "audio": "audio/female-46204bbbfa26.mp3",
@@ -1808,7 +1808,7 @@
         "id": "lt-nc-t2-2",
         "speaker": "Yubao",
         "hanzi": "我的水平还不高，但是进步了很多。",
-        "pinyin": "Wǒ de shuǐpíng hái bù gāo, dànshì jìnbù le hěn duō.",
+        "pinyin": "wǒ de shuǐ píng hái bù gāo, dàn shì jìn bù le hěn duō.",
         "vi": "Trình độ của mình vẫn chưa cao, nhưng đã tiến bộ nhiều.",
         "voiceRole": "male",
         "audio": "audio/male-98f2d68dac0c.mp3",
@@ -1818,7 +1818,7 @@
         "id": "lt-nc-t2-3",
         "speaker": "Yubao",
         "hanzi": "我每天预习生词，也复习课文。",
-        "pinyin": "Wǒ měi tiān yùxí shēngcí, yě fùxí kèwén.",
+        "pinyin": "wǒ měi tiān yù xí shēng cí, yě fù xí kè wén.",
         "vi": "Ngày nào mình cũng chuẩn bị từ mới trước, và ôn lại bài học.",
         "voiceRole": "male",
         "audio": "audio/male-38b6df5424bd.mp3",
@@ -1828,7 +1828,7 @@
         "id": "lt-nc-t2-4",
         "speaker": "Cô Vương",
         "hanzi": "你已经报名了，分数会不错的。",
-        "pinyin": "Nǐ yǐjīng bàomíng le, fēnshù huì búcuò de.",
+        "pinyin": "nǐ yǐ jīng bào míng le, fēn shù huì bú cuò de.",
         "vi": "Em đã đăng ký rồi, điểm số sẽ khá thôi.",
         "voiceRole": "formal",
         "audio": "audio/formal-6225d882a11c.mp3",
@@ -2072,14 +2072,14 @@
       "examples": [
         {
           "hanzi": "请做得清淡一点儿。",
-          "pinyin": "Qǐng zuò de qīngdàn yìdiǎnr.",
+          "pinyin": "qǐng zuò de qīng dàn yì diǎnr.",
           "vi": "Xin làm thanh đạm một chút ạ.",
           "audio": "audio/teacher-6d1818016e38.mp3",
           "audioSlow": "audio/slow-826870928911.mp3"
         },
         {
           "hanzi": "请少放糖，不要太甜。",
-          "pinyin": "Qǐng shǎo fàng táng, bú yào tài tián.",
+          "pinyin": "qǐng shǎo fàng táng, bú yào tài tián.",
           "vi": "Xin cho ít đường, đừng ngọt quá ạ.",
           "audio": "audio/teacher-8f33eb845a8e.mp3"
         }
@@ -2097,27 +2097,27 @@
       {
         "id": "p-nc-t3-1",
         "frame": "我想___一个包间。",
-        "pinyin": "wǒ xiǎng ___ yí gè bāojiān.",
+        "pinyin": "wǒ xiǎng ___ yí gè bāo jiān.",
         "meaningVi": "Mình muốn … một phòng riêng",
         "exampleHanzi": "我想预订一个包间。",
-        "examplePinyin": "Wǒ xiǎng yùdìng yí gè bāojiān.",
+        "examplePinyin": "wǒ xiǎng yù dìng yí gè bāo jiān.",
         "exampleVi": "Mình muốn đặt trước một phòng riêng.",
         "slots": {
           "promptVi": "Điền việc cần làm trước khi tới nhà hàng:",
           "choices": [
             {
               "hanzi": "预订",
-              "pinyin": "yùdìng",
+              "pinyin": "yù dìng",
               "vi": "đặt trước"
             },
             {
               "hanzi": "分数",
-              "pinyin": "fēnshù",
+              "pinyin": "fēn shù",
               "vi": "điểm số"
             },
             {
               "hanzi": "毕业",
-              "pinyin": "bìyè",
+              "pinyin": "bì yè",
               "vi": "tốt nghiệp"
             }
           ],
@@ -2129,27 +2129,27 @@
       {
         "id": "p-nc-t3-2",
         "frame": "你喜欢什么___？",
-        "pinyin": "nǐ xǐhuan shénme ___?",
+        "pinyin": "nǐ xǐ huan shén me ___?",
         "meaningVi": "Bạn thích … gì?",
         "exampleHanzi": "你喜欢什么口味？",
-        "examplePinyin": "Nǐ xǐhuan shénme kǒuwèi?",
+        "examplePinyin": "nǐ xǐ huan shén me kǒu wèi?",
         "exampleVi": "Bạn thích khẩu vị gì?",
         "slots": {
           "promptVi": "Điền khía cạnh về vị món ăn:",
           "choices": [
             {
               "hanzi": "口味",
-              "pinyin": "kǒuwèi",
+              "pinyin": "kǒu wèi",
               "vi": "khẩu vị"
             },
             {
               "hanzi": "分数",
-              "pinyin": "fēnshù",
+              "pinyin": "fēn shù",
               "vi": "điểm số"
             },
             {
               "hanzi": "经验",
-              "pinyin": "jīngyàn",
+              "pinyin": "jīng yàn",
               "vi": "kinh nghiệm"
             }
           ],
@@ -2160,17 +2160,17 @@
       {
         "id": "p-nc-t3-3",
         "frame": "请做得___一点儿。",
-        "pinyin": "qǐng zuò de ___ yìdiǎnr.",
+        "pinyin": "qǐng zuò de ___ yì diǎnr.",
         "meaningVi": "Xin làm … một chút",
         "exampleHanzi": "请做得清淡一点儿。",
-        "examplePinyin": "Qǐng zuò de qīngdàn yìdiǎnr.",
+        "examplePinyin": "qǐng zuò de qīng dàn yì diǎnr.",
         "exampleVi": "Xin làm thanh đạm một chút.",
         "slots": {
           "promptVi": "Điền yêu cầu về độ nhẹ của món:",
           "choices": [
             {
               "hanzi": "清淡",
-              "pinyin": "qīngdàn",
+              "pinyin": "qīng dàn",
               "vi": "thanh đạm"
             },
             {
@@ -2195,7 +2195,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我想预订一个包间。",
-        "pinyin": "Wǒ xiǎng yùdìng yí gè bāojiān.",
+        "pinyin": "wǒ xiǎng yù dìng yí gè bāo jiān.",
         "vi": "Mình muốn đặt trước một phòng riêng.",
         "mode": "npc",
         "audio": "audio/male-aa603dde94e7.mp3",
@@ -2205,7 +2205,7 @@
         "speaker": "Nhân viên",
         "voiceRole": "formal",
         "hanzi": "好的，几位？",
-        "pinyin": "Hǎo de, jǐ wèi?",
+        "pinyin": "hǎo de, jǐ wèi?",
         "vi": "Vâng, mấy vị ạ?",
         "mode": "npc",
         "audio": "audio/formal-53cf4975982e.mp3"
@@ -2214,26 +2214,26 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我们四位，晚上七点。",
-        "pinyin": "Wǒmen sì wèi, wǎnshang qī diǎn.",
+        "pinyin": "wǒ men sì wèi, wǎn shang qī diǎn.",
         "vi": "Chúng mình bốn người, tối bảy giờ.",
         "mode": "choice",
         "goalLabel": "Nói số người và giờ",
         "choices": [
           {
             "hanzi": "我们四位，晚上七点。",
-            "pinyin": "Wǒmen sì wèi, wǎnshang qī diǎn.",
+            "pinyin": "wǒ men sì wèi, wǎn shang qī diǎn.",
             "vi": "Chúng mình bốn người, tối bảy giờ.",
             "correct": true
           },
           {
             "hanzi": "我们四位，明天早上。",
-            "pinyin": "Wǒmen sì wèi, míngtiān zǎoshang.",
+            "pinyin": "wǒ men sì wèi, míng tiān zǎo shang.",
             "vi": "Chúng mình bốn người, sáng mai.",
             "correct": false
           },
           {
             "hanzi": "我一位，不要包间。",
-            "pinyin": "Wǒ yí wèi, bú yào bāojiān.",
+            "pinyin": "wǒ yí wèi, bú yào bāo jiān.",
             "vi": "Mình một người, không cần phòng riêng.",
             "correct": false
           }
@@ -2244,7 +2244,7 @@
         "speaker": "Nhân viên",
         "voiceRole": "formal",
         "hanzi": "你们喜欢什么口味？",
-        "pinyin": "Nǐmen xǐhuan shénme kǒuwèi?",
+        "pinyin": "nǐ men xǐ huan shén me kǒu wèi?",
         "vi": "Các bạn thích khẩu vị gì?",
         "mode": "npc",
         "audio": "audio/formal-29c18bb96890.mp3",
@@ -2254,7 +2254,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我朋友对鸡蛋过敏。",
-        "pinyin": "Wǒ péngyou duì jīdàn guòmǐn.",
+        "pinyin": "wǒ péng you duì jī dàn guò mǐn.",
         "vi": "Bạn mình dị ứng với trứng gà.",
         "mode": "shadow",
         "goalLabel": "Báo chuyện dị ứng",
@@ -2265,7 +2265,7 @@
         "speaker": "Nhân viên",
         "voiceRole": "formal",
         "hanzi": "好的，我们小心做。",
-        "pinyin": "Hǎo de, wǒmen xiǎoxīn zuò.",
+        "pinyin": "hǎo de, wǒ men xiǎo xīn zuò.",
         "vi": "Vâng, chúng tôi sẽ làm cẩn thận.",
         "mode": "npc",
         "audio": "audio/formal-d32ecbbf3921.mp3"
@@ -2274,7 +2274,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "请做得清淡一点儿，不要太甜。",
-        "pinyin": "Qǐng zuò de qīngdàn yìdiǎnr, bú yào tài tián.",
+        "pinyin": "qǐng zuò de qīng dàn yì diǎnr, bú yào tài tián.",
         "vi": "Xin làm thanh đạm một chút, đừng ngọt quá.",
         "mode": "tiles",
         "goalLabel": "Dặn bếp làm thanh đạm",
@@ -2294,7 +2294,7 @@
         "speaker": "Nhân viên",
         "voiceRole": "formal",
         "hanzi": "好的，清淡一点儿，没问题。",
-        "pinyin": "Hǎo de, qīngdàn yìdiǎnr, méi wèntí.",
+        "pinyin": "hǎo de, qīng dàn yì diǎnr, méi wèn tí.",
         "vi": "Vâng, thanh đạm một chút, không vấn đề gì.",
         "mode": "npc",
         "audio": "audio/formal-91e904096bdc.mp3"
@@ -2306,7 +2306,7 @@
         "kind": "meaning-choice",
         "promptVi": "Từ 'đặt trước' là từ nào?",
         "hanziPrompt": "预订",
-        "pinyinPrompt": "yùdìng",
+        "pinyinPrompt": "yù dìng",
         "options": [
           {
             "label": "đặt trước",
@@ -2333,7 +2333,7 @@
         "kind": "meaning-choice",
         "promptVi": "Từ 'khẩu vị' là từ nào?",
         "hanziPrompt": "口味",
-        "pinyinPrompt": "kǒuwèi",
+        "pinyinPrompt": "kǒu wèi",
         "options": [
           {
             "label": "khẩu vị",
@@ -2387,22 +2387,22 @@
         "pairs": [
           {
             "hanzi": "预订",
-            "pinyin": "yùdìng",
+            "pinyin": "yù dìng",
             "vi": "đặt trước"
           },
           {
             "hanzi": "包间",
-            "pinyin": "bāojiān",
+            "pinyin": "bāo jiān",
             "vi": "phòng riêng"
           },
           {
             "hanzi": "口味",
-            "pinyin": "kǒuwèi",
+            "pinyin": "kǒu wèi",
             "vi": "khẩu vị"
           },
           {
             "hanzi": "过敏",
-            "pinyin": "guòmǐn",
+            "pinyin": "guò mǐn",
             "vi": "dị ứng"
           }
         ],
@@ -2413,7 +2413,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ còn thiếu vào câu: '请做得___一点儿。'",
         "hanziPrompt": "请做得___一点儿。",
-        "pinyinPrompt": "Qǐng zuò de ___ yìdiǎnr.",
+        "pinyinPrompt": "qǐng zuò de ___ yì diǎnr.",
         "options": [
           {
             "label": "清淡",
@@ -2447,32 +2447,32 @@
           "包间"
         ],
         "answer": "我想预订一个包间",
-        "pinyinPrompt": "Wǒ xiǎng yùdìng yí gè bāojiān.",
+        "pinyinPrompt": "wǒ xiǎng yù dìng yí gè bāo jiān.",
         "explainVi": "Bắt đầu bằng chủ ngữ và muốn."
       }
     ],
     "roleplay": [
       {
         "npcHanzi": "你要预订包间吗？",
-        "npcPinyin": "Nǐ yào yùdìng bāojiān ma?",
+        "npcPinyin": "nǐ yào yù dìng bāo jiān ma?",
         "npcVi": "Bạn có muốn đặt phòng riêng không?",
         "promptVi": "Xác nhận đặt phòng riêng:",
         "options": [
           {
             "hanzi": "我想预订一个包间。",
-            "pinyin": "Wǒ xiǎng yùdìng yí gè bāojiān.",
+            "pinyin": "wǒ xiǎng yù dìng yí gè bāo jiān.",
             "vi": "Mình muốn đặt trước một phòng riêng.",
             "correct": true
           },
           {
             "hanzi": "我明天回家。",
-            "pinyin": "Wǒ míngtiān huí jiā.",
+            "pinyin": "wǒ míng tiān huí jiā.",
             "vi": "Mai mình về nhà.",
             "correct": false
           },
           {
             "hanzi": "包间是我的家乡。",
-            "pinyin": "Bāojiān shì wǒ de jiāxiāng.",
+            "pinyin": "bāo jiān shì wǒ de jiā xiāng.",
             "vi": "Phòng riêng là quê của mình.",
             "correct": false
           }
@@ -2484,25 +2484,25 @@
       },
       {
         "npcHanzi": "有人过敏吗？",
-        "npcPinyin": "Yǒu rén guòmǐn ma?",
+        "npcPinyin": "yǒu rén guò mǐn ma?",
         "npcVi": "Có ai bị dị ứng không?",
         "promptVi": "Báo rõ chuyện dị ứng của bạn:",
         "options": [
           {
             "hanzi": "我朋友对鸡蛋过敏。",
-            "pinyin": "Wǒ péngyou duì jīdàn guòmǐn.",
+            "pinyin": "wǒ péng you duì jī dàn guò mǐn.",
             "vi": "Bạn mình dị ứng với trứng gà.",
             "correct": true
           },
           {
             "hanzi": "我朋友喜欢鸡蛋过敏。",
-            "pinyin": "Wǒ péngyou xǐhuan jīdàn guòmǐn.",
+            "pinyin": "wǒ péng you xǐ huan jī dàn guò mǐn.",
             "vi": "Bạn mình thích dị ứng trứng gà.",
             "correct": false
           },
           {
             "hanzi": "没有人吃饭。",
-            "pinyin": "Méiyǒu rén chī fàn.",
+            "pinyin": "méi yǒu rén chī fàn.",
             "vi": "Không có ai ăn cơm.",
             "correct": false
           }
@@ -2514,25 +2514,25 @@
       },
       {
         "npcHanzi": "口味怎么样？清淡一点儿，可以吗？",
-        "npcPinyin": "Kǒuwèi zěnmeyàng? Qīngdàn yìdiǎnr, kěyǐ ma?",
+        "npcPinyin": "kǒu wèi zěn me yàng? qīng dàn yì diǎnr, kě yǐ ma?",
         "npcVi": "Khẩu vị thế nào? Thanh đạm một chút có được không?",
         "promptVi": "Đồng ý yêu cầu thanh đạm:",
         "options": [
           {
             "hanzi": "可以，请做得清淡一点儿。",
-            "pinyin": "Kěyǐ, qǐng zuò de qīngdàn yìdiǎnr.",
+            "pinyin": "kě yǐ, qǐng zuò de qīng dàn yì diǎnr.",
             "vi": "Được, xin làm thanh đạm một chút.",
             "correct": true
           },
           {
             "hanzi": "不可以，我要太甜。",
-            "pinyin": "Bù kěyǐ, wǒ yào tài tián.",
+            "pinyin": "bù kě yǐ, wǒ yào tài tián.",
             "vi": "Không được, mình muốn thật ngọt.",
             "correct": false
           },
           {
             "hanzi": "口味是我的分数。",
-            "pinyin": "Kǒuwèi shì wǒ de fēnshù.",
+            "pinyin": "kǒu wèi shì wǒ de fēn shù.",
             "vi": "Khẩu vị là điểm số của mình.",
             "correct": false
           }
@@ -2575,7 +2575,7 @@
         "id": "lt-nc-t3-1",
         "speaker": "Yubao",
         "hanzi": "我想预订一个包间。",
-        "pinyin": "Wǒ xiǎng yùdìng yí gè bāojiān.",
+        "pinyin": "wǒ xiǎng yù dìng yí gè bāo jiān.",
         "vi": "Mình muốn đặt trước một phòng riêng.",
         "voiceRole": "male",
         "audio": "audio/male-aa603dde94e7.mp3",
@@ -2585,7 +2585,7 @@
         "id": "lt-nc-t3-2",
         "speaker": "Nhân viên",
         "hanzi": "你们喜欢什么口味？",
-        "pinyin": "Nǐmen xǐhuan shénme kǒuwèi?",
+        "pinyin": "nǐ men xǐ huan shén me kǒu wèi?",
         "vi": "Các bạn thích khẩu vị gì?",
         "voiceRole": "formal",
         "audio": "audio/formal-29c18bb96890.mp3",
@@ -2595,7 +2595,7 @@
         "id": "lt-nc-t3-3",
         "speaker": "Yubao",
         "hanzi": "我朋友对鸡蛋过敏。",
-        "pinyin": "Wǒ péngyou duì jīdàn guòmǐn.",
+        "pinyin": "wǒ péng you duì jī dàn guò mǐn.",
         "vi": "Bạn mình dị ứng với trứng gà.",
         "voiceRole": "male",
         "audio": "audio/male-d375abd66670.mp3",
@@ -2605,7 +2605,7 @@
         "id": "lt-nc-t3-4",
         "speaker": "Yubao",
         "hanzi": "请做得清淡一点儿，不要太甜。",
-        "pinyin": "Qǐng zuò de qīngdàn yìdiǎnr, bú yào tài tián.",
+        "pinyin": "qǐng zuò de qīng dàn yì diǎnr, bú yào tài tián.",
         "vi": "Xin làm thanh đạm một chút, đừng ngọt quá.",
         "voiceRole": "male",
         "audio": "audio/male-6cdf19b01981.mp3",
@@ -2850,14 +2850,14 @@
       "examples": [
         {
           "hanzi": "这个手机有点儿问题，我想换一个。",
-          "pinyin": "Zhège shǒujī yǒu diǎnr wèntí, wǒ xiǎng huàn yí gè.",
+          "pinyin": "zhè ge shǒu jī yǒu diǎnr wèn tí, wǒ xiǎng huàn yí gè.",
           "vi": "Chiếc điện thoại này có chút vấn đề, mình muốn đổi một cái khác.",
           "audio": "audio/teacher-98d8743163bf.mp3",
           "audioSlow": "audio/slow-e3a4895df349.mp3"
         },
         {
           "hanzi": "如果有问题，可以退货，也可以换货。",
-          "pinyin": "Rúguǒ yǒu wèntí, kěyǐ tuìhuò, yě kěyǐ huànhuò.",
+          "pinyin": "rú guǒ yǒu wèn tí, kě yǐ tuì huò, yě kě yǐ huàn huò.",
           "vi": "Nếu có vấn đề thì có thể trả hàng, cũng có thể đổi hàng.",
           "audio": "audio/teacher-daf3d9c86195.mp3",
           "audioSlow": "audio/slow-61a7ba8b6d3c.mp3"
@@ -2876,27 +2876,27 @@
       {
         "id": "p-nc-t4-1",
         "frame": "这个手机___很好。",
-        "pinyin": "zhège shǒujī ___ hěn hǎo.",
+        "pinyin": "zhè ge shǒu jī ___ hěn hǎo.",
         "meaningVi": "Chiếc điện thoại này … rất tốt",
         "exampleHanzi": "这个手机质量很好。",
-        "examplePinyin": "Zhège shǒujī zhìliàng hěn hǎo.",
+        "examplePinyin": "zhè ge shǒu jī zhì liàng hěn hǎo.",
         "exampleVi": "Chiếc điện thoại này chất lượng rất tốt.",
         "slots": {
           "promptVi": "Điền khía cạnh độ bền, độ tốt của đồ:",
           "choices": [
             {
               "hanzi": "质量",
-              "pinyin": "zhìliàng",
+              "pinyin": "zhì liàng",
               "vi": "chất lượng"
             },
             {
               "hanzi": "家乡",
-              "pinyin": "jiāxiāng",
+              "pinyin": "jiā xiāng",
               "vi": "quê hương"
             },
             {
               "hanzi": "口味",
-              "pinyin": "kǒuwèi",
+              "pinyin": "kǒu wèi",
               "vi": "khẩu vị"
             }
           ],
@@ -2907,27 +2907,27 @@
       {
         "id": "p-nc-t4-2",
         "frame": "可以___一年。",
-        "pinyin": "kěyǐ ___ yì nián.",
+        "pinyin": "kě yǐ ___ yì nián.",
         "meaningVi": "Có thể … một năm",
         "exampleHanzi": "可以保修一年。",
-        "examplePinyin": "Kěyǐ bǎoxiū yì nián.",
+        "examplePinyin": "kě yǐ bǎo xiū yì nián.",
         "exampleVi": "Có thể bảo hành một năm.",
         "slots": {
           "promptVi": "Điền cam kết sửa chữa sau khi mua:",
           "choices": [
             {
               "hanzi": "保修",
-              "pinyin": "bǎoxiū",
+              "pinyin": "bǎo xiū",
               "vi": "bảo hành"
             },
             {
               "hanzi": "预习",
-              "pinyin": "yùxí",
+              "pinyin": "yù xí",
               "vi": "chuẩn bị bài trước"
             },
             {
               "hanzi": "报名",
-              "pinyin": "bàomíng",
+              "pinyin": "bào míng",
               "vi": "đăng ký"
             }
           ],
@@ -2938,27 +2938,27 @@
       {
         "id": "p-nc-t4-3",
         "frame": "___服务怎么样？",
-        "pinyin": "___ fúwù zěnmeyàng?",
+        "pinyin": "___ fú wù zěn me yàng?",
         "meaningVi": "Dịch vụ … thế nào?",
         "exampleHanzi": "售后服务怎么样？",
-        "examplePinyin": "Shòuhòu fúwù zěnmeyàng?",
+        "examplePinyin": "shòu hòu fú wù zěn me yàng?",
         "exampleVi": "Dịch vụ hậu mãi thế nào?",
         "slots": {
           "promptVi": "Điền phần chăm sóc sau khi bán hàng:",
           "choices": [
             {
               "hanzi": "售后",
-              "pinyin": "shòuhòu",
+              "pinyin": "shòu hòu",
               "vi": "hậu mãi"
             },
             {
               "hanzi": "专业",
-              "pinyin": "zhuānyè",
+              "pinyin": "zhuān yè",
               "vi": "chuyên ngành"
             },
             {
               "hanzi": "清淡",
-              "pinyin": "qīngdàn",
+              "pinyin": "qīng dàn",
               "vi": "thanh đạm"
             }
           ],
@@ -2973,7 +2973,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "这个手机质量怎么样？",
-        "pinyin": "Zhège shǒujī zhìliàng zěnmeyàng?",
+        "pinyin": "zhè ge shǒu jī zhì liàng zěn me yàng?",
         "vi": "Chiếc điện thoại này chất lượng thế nào?",
         "mode": "npc",
         "audio": "audio/male-e181fbfe2a4f.mp3",
@@ -2983,7 +2983,7 @@
         "speaker": "Nhân viên",
         "voiceRole": "formal",
         "hanzi": "质量很好，可以保修一年。",
-        "pinyin": "Zhìliàng hěn hǎo, kěyǐ bǎoxiū yì nián.",
+        "pinyin": "zhì liàng hěn hǎo, kě yǐ bǎo xiū yì nián.",
         "vi": "Chất lượng rất tốt, có thể bảo hành một năm.",
         "mode": "npc",
         "audio": "audio/formal-3d6dfcd6009c.mp3",
@@ -2993,26 +2993,26 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "如果有问题，可以退货吗？",
-        "pinyin": "Rúguǒ yǒu wèntí, kěyǐ tuìhuò ma?",
+        "pinyin": "rú guǒ yǒu wèn tí, kě yǐ tuì huò ma?",
         "vi": "Nếu có vấn đề, có thể trả hàng không?",
         "mode": "choice",
         "goalLabel": "Hỏi điều kiện trả hàng",
         "choices": [
           {
             "hanzi": "如果有问题，可以退货吗？",
-            "pinyin": "Rúguǒ yǒu wèntí, kěyǐ tuìhuò ma?",
+            "pinyin": "rú guǒ yǒu wèn tí, kě yǐ tuì huò ma?",
             "vi": "Nếu có vấn đề, có thể trả hàng không?",
             "correct": true
           },
           {
             "hanzi": "如果有问题，可以吃饭吗？",
-            "pinyin": "Rúguǒ yǒu wèntí, kěyǐ chī fàn ma?",
+            "pinyin": "rú guǒ yǒu wèn tí, kě yǐ chī fàn ma?",
             "vi": "Nếu có vấn đề, có thể ăn cơm không?",
             "correct": false
           },
           {
             "hanzi": "这个手机是我的家乡吗？",
-            "pinyin": "Zhège shǒujī shì wǒ de jiāxiāng ma?",
+            "pinyin": "zhè ge shǒu jī shì wǒ de jiā xiāng ma?",
             "vi": "Chiếc điện thoại này là quê của mình à?",
             "correct": false
           }
@@ -3024,7 +3024,7 @@
         "speaker": "Nhân viên",
         "voiceRole": "formal",
         "hanzi": "可以退货，也可以换货。",
-        "pinyin": "Kěyǐ tuìhuò, yě kěyǐ huànhuò.",
+        "pinyin": "kě yǐ tuì huò, yě kě yǐ huàn huò.",
         "vi": "Có thể trả hàng, cũng có thể đổi hàng.",
         "mode": "npc",
         "audio": "audio/formal-369cff7bf3d7.mp3",
@@ -3034,7 +3034,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "售后服务怎么样？",
-        "pinyin": "Shòuhòu fúwù zěnmeyàng?",
+        "pinyin": "shòu hòu fú wù zěn me yàng?",
         "vi": "Dịch vụ hậu mãi thế nào?",
         "mode": "tiles",
         "goalLabel": "Hỏi dịch vụ hậu mãi",
@@ -3050,7 +3050,7 @@
         "speaker": "Nhân viên",
         "voiceRole": "formal",
         "hanzi": "售后很好，有问题就来找我们。",
-        "pinyin": "Shòuhòu hěn hǎo, yǒu wèntí jiù lái zhǎo wǒmen.",
+        "pinyin": "shòu hòu hěn hǎo, yǒu wèn tí jiù lái zhǎo wǒ men.",
         "vi": "Hậu mãi rất tốt, có vấn đề cứ đến tìm chúng tôi.",
         "mode": "npc",
         "audio": "audio/formal-382c9b64269a.mp3",
@@ -3060,7 +3060,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "好的，我买这个。谢谢！",
-        "pinyin": "Hǎo de, wǒ mǎi zhège. Xièxie!",
+        "pinyin": "hǎo de, wǒ mǎi zhè ge. xiè xie!",
         "vi": "Được, mình mua cái này. Cảm ơn!",
         "mode": "shadow",
         "goalLabel": "Chốt mua hàng",
@@ -3073,7 +3073,7 @@
         "kind": "meaning-choice",
         "promptVi": "Từ 'chất lượng' là từ nào?",
         "hanziPrompt": "质量",
-        "pinyinPrompt": "zhìliàng",
+        "pinyinPrompt": "zhì liàng",
         "options": [
           {
             "label": "chất lượng",
@@ -3100,7 +3100,7 @@
         "kind": "meaning-choice",
         "promptVi": "Từ 'bảo hành' là từ nào?",
         "hanziPrompt": "保修",
-        "pinyinPrompt": "bǎoxiū",
+        "pinyinPrompt": "bǎo xiū",
         "options": [
           {
             "label": "bảo hành",
@@ -3154,22 +3154,22 @@
         "pairs": [
           {
             "hanzi": "质量",
-            "pinyin": "zhìliàng",
+            "pinyin": "zhì liàng",
             "vi": "chất lượng"
           },
           {
             "hanzi": "保修",
-            "pinyin": "bǎoxiū",
+            "pinyin": "bǎo xiū",
             "vi": "bảo hành"
           },
           {
             "hanzi": "退货",
-            "pinyin": "tuìhuò",
+            "pinyin": "tuì huò",
             "vi": "trả hàng"
           },
           {
             "hanzi": "换货",
-            "pinyin": "huànhuò",
+            "pinyin": "huàn huò",
             "vi": "đổi hàng"
           }
         ],
@@ -3180,7 +3180,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ còn thiếu vào câu: '___服务怎么样？'",
         "hanziPrompt": "___服务怎么样？",
-        "pinyinPrompt": "___ fúwù zěnmeyàng?",
+        "pinyinPrompt": "___ fú wù zěn me yàng?",
         "options": [
           {
             "label": "售后",
@@ -3214,32 +3214,32 @@
           "换货"
         ],
         "answer": "如果有问题，可以换货",
-        "pinyinPrompt": "Rúguǒ yǒu wèntí, kěyǐ huànhuò.",
+        "pinyinPrompt": "rú guǒ yǒu wèn tí, kě yǐ huàn huò.",
         "explainVi": "Bắt đầu bằng nếu, rồi đến có vấn đề."
       }
     ],
     "roleplay": [
       {
         "npcHanzi": "质量怎么样？",
-        "npcPinyin": "Zhìliàng zěnmeyàng?",
+        "npcPinyin": "zhì liàng zěn me yàng?",
         "npcVi": "Chất lượng thế nào?",
         "promptVi": "Đáp về chất lượng và bảo hành:",
         "options": [
           {
             "hanzi": "质量很好，可以保修一年。",
-            "pinyin": "Zhìliàng hěn hǎo, kěyǐ bǎoxiū yì nián.",
+            "pinyin": "zhì liàng hěn hǎo, kě yǐ bǎo xiū yì nián.",
             "vi": "Chất lượng rất tốt, có thể bảo hành một năm.",
             "correct": true
           },
           {
             "hanzi": "质量是我的专业。",
-            "pinyin": "Zhìliàng shì wǒ de zhuānyè.",
+            "pinyin": "zhì liàng shì wǒ de zhuān yè.",
             "vi": "Chất lượng là chuyên ngành của mình.",
             "correct": false
           },
           {
             "hanzi": "我不买了，再见。",
-            "pinyin": "Wǒ bù mǎi le, zài jiàn.",
+            "pinyin": "wǒ bù mǎi le, zài jiàn.",
             "vi": "Mình không mua nữa, tạm biệt.",
             "correct": false
           }
@@ -3251,25 +3251,25 @@
       },
       {
         "npcHanzi": "有问题可以退货吗？",
-        "npcPinyin": "Yǒu wèntí kěyǐ tuìhuò ma?",
+        "npcPinyin": "yǒu wèn tí kě yǐ tuì huò ma?",
         "npcVi": "Có vấn đề thì trả hàng được không?",
         "promptVi": "Xác nhận chính sách trả và đổi:",
         "options": [
           {
             "hanzi": "可以退货，也可以换货。",
-            "pinyin": "Kěyǐ tuìhuò, yě kěyǐ huànhuò.",
+            "pinyin": "kě yǐ tuì huò, yě kě yǐ huàn huò.",
             "vi": "Có thể trả hàng, cũng có thể đổi hàng.",
             "correct": true
           },
           {
             "hanzi": "可以吃饭。",
-            "pinyin": "Kěyǐ chī fàn.",
+            "pinyin": "kě yǐ chī fàn.",
             "vi": "Có thể ăn cơm.",
             "correct": false
           },
           {
             "hanzi": "不可以，什么都不可以。",
-            "pinyin": "Bù kěyǐ, shénme dōu bù kěyǐ.",
+            "pinyin": "bù kě yǐ, shén me dōu bù kě yǐ.",
             "vi": "Không được, gì cũng không được.",
             "correct": false
           }
@@ -3281,25 +3281,25 @@
       },
       {
         "npcHanzi": "售后怎么样？",
-        "npcPinyin": "Shòuhòu zěnmeyàng?",
+        "npcPinyin": "shòu hòu zěn me yàng?",
         "npcVi": "Hậu mãi thế nào?",
         "promptVi": "Đáp về dịch vụ hậu mãi:",
         "options": [
           {
             "hanzi": "售后很好，有问题就来找我们。",
-            "pinyin": "Shòuhòu hěn hǎo, yǒu wèntí jiù lái zhǎo wǒmen.",
+            "pinyin": "shòu hòu hěn hǎo, yǒu wèn tí jiù lái zhǎo wǒ men.",
             "vi": "Hậu mãi rất tốt, có vấn đề cứ đến tìm chúng tôi.",
             "correct": true
           },
           {
             "hanzi": "售后是清淡的。",
-            "pinyin": "Shòuhòu shì qīngdàn de.",
+            "pinyin": "shòu hòu shì qīng dàn de.",
             "vi": "Hậu mãi thì thanh đạm.",
             "correct": false
           },
           {
             "hanzi": "售后在我的家乡。",
-            "pinyin": "Shòuhòu zài wǒ de jiāxiāng.",
+            "pinyin": "shòu hòu zài wǒ de jiā xiāng.",
             "vi": "Hậu mãi ở quê mình.",
             "correct": false
           }
@@ -3342,7 +3342,7 @@
         "id": "lt-nc-t4-1",
         "speaker": "Yubao",
         "hanzi": "这个手机质量怎么样？",
-        "pinyin": "Zhège shǒujī zhìliàng zěnmeyàng?",
+        "pinyin": "zhè ge shǒu jī zhì liàng zěn me yàng?",
         "vi": "Chiếc điện thoại này chất lượng thế nào?",
         "voiceRole": "male",
         "audio": "audio/male-e181fbfe2a4f.mp3",
@@ -3352,7 +3352,7 @@
         "id": "lt-nc-t4-2",
         "speaker": "Nhân viên",
         "hanzi": "质量很好，可以保修一年。",
-        "pinyin": "Zhìliàng hěn hǎo, kěyǐ bǎoxiū yì nián.",
+        "pinyin": "zhì liàng hěn hǎo, kě yǐ bǎo xiū yì nián.",
         "vi": "Chất lượng rất tốt, có thể bảo hành một năm.",
         "voiceRole": "formal",
         "audio": "audio/formal-3d6dfcd6009c.mp3",
@@ -3362,7 +3362,7 @@
         "id": "lt-nc-t4-3",
         "speaker": "Yubao",
         "hanzi": "如果有问题，可以退货吗？",
-        "pinyin": "Rúguǒ yǒu wèntí, kěyǐ tuìhuò ma?",
+        "pinyin": "rú guǒ yǒu wèn tí, kě yǐ tuì huò ma?",
         "vi": "Nếu có vấn đề, có thể trả hàng không?",
         "voiceRole": "male",
         "audio": "audio/male-37b0d6a7c203.mp3",
@@ -3372,7 +3372,7 @@
         "id": "lt-nc-t4-4",
         "speaker": "Nhân viên",
         "hanzi": "可以退货，也可以换货。售后很好。",
-        "pinyin": "Kěyǐ tuìhuò, yě kěyǐ huànhuò. Shòuhòu hěn hǎo.",
+        "pinyin": "kě yǐ tuì huò, yě kě yǐ huàn huò. shòu hòu hěn hǎo.",
         "vi": "Có thể trả hàng, cũng có thể đổi hàng. Hậu mãi rất tốt.",
         "voiceRole": "formal",
         "audio": "audio/formal-f199acecf622.mp3",
@@ -4398,7 +4398,7 @@
         },
         {
           "hanzi": "我有一点儿发烧。",
-          "pinyin": "wǒ yǒu yì diǎn r fā shāo.",
+          "pinyin": "wǒ yǒu yì diǎnr fā shāo.",
           "vi": "Mình hơi sốt một chút.",
           "audio": "audio/teacher-1c7a0911d5ab.mp3"
         }
@@ -4878,7 +4878,7 @@
         "id": "lt-nc-t6-1",
         "speaker": "Linh",
         "hanzi": "玉宝，你怎么了？",
-        "pinyin": "Yù bǎo, nǐ zěn me le?",
+        "pinyin": "yù bǎo, nǐ zěn me le?",
         "vi": "Yubao, bạn sao vậy?",
         "voiceRole": "female",
         "audio": "audio/female-f4c718f1fb69.mp3",
@@ -5922,7 +5922,7 @@
       "examples": [
         {
           "hanzi": "我会说中文，有经验。",
-          "pinyin": "wǒ huì shuō Zhōng wén, yǒu jīng yàn.",
+          "pinyin": "wǒ huì shuō zhōng wén, yǒu jīng yàn.",
           "vi": "Mình biết nói tiếng Trung, có kinh nghiệm.",
           "audio": "audio/teacher-74a70a3957fc.mp3",
           "audioSlow": "audio/slow-8139b3a2bbd9.mp3"
@@ -6010,10 +6010,10 @@
       {
         "id": "p-nc-t8-3",
         "frame": "我的___是会说中文和用电脑。",
-        "pinyin": "wǒ de ___ shì huì shuō Zhōng wén hé yòng diàn nǎo.",
+        "pinyin": "wǒ de ___ shì huì shuō zhōng wén hé yòng diàn nǎo.",
         "meaningVi": "___ của mình là biết nói tiếng Trung và dùng máy tính.",
         "exampleHanzi": "我的能力是会说中文和用电脑。",
-        "examplePinyin": "wǒ de néng lì shì huì shuō Zhōng wén hé yòng diàn nǎo.",
+        "examplePinyin": "wǒ de néng lì shì huì shuō zhōng wén hé yòng diàn nǎo.",
         "exampleVi": "Năng lực của mình là biết nói tiếng Trung và dùng máy tính.",
         "slots": {
           "promptVi": "Điền từ chỉ khả năng làm việc của bản thân:",
@@ -6072,14 +6072,14 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我会说中文，还会用电脑。",
-        "pinyin": "wǒ huì shuō Zhōng wén, hái huì yòng diàn nǎo.",
+        "pinyin": "wǒ huì shuō zhōng wén, hái huì yòng diàn nǎo.",
         "vi": "Mình biết nói tiếng Trung, còn biết dùng máy tính.",
         "mode": "choice",
         "goalLabel": "Nêu năng lực phù hợp với công việc",
         "choices": [
           {
             "hanzi": "我会说中文，还会用电脑。",
-            "pinyin": "wǒ huì shuō Zhōng wén, hái huì yòng diàn nǎo.",
+            "pinyin": "wǒ huì shuō zhōng wén, hái huì yòng diàn nǎo.",
             "vi": "Mình biết nói tiếng Trung, còn biết dùng máy tính.",
             "correct": true
           },
@@ -6289,7 +6289,7 @@
           "我"
         ],
         "answer": "我会说中文有经验",
-        "pinyinPrompt": "wǒ huì shuō Zhōng wén, yǒu jīng yàn",
+        "pinyinPrompt": "wǒ huì shuō zhōng wén, yǒu jīng yàn",
         "explainVi": "Nêu việc làm được trước, kinh nghiệm sau — đúng cách nói trong phỏng vấn."
       }
     ],
@@ -6302,7 +6302,7 @@
         "options": [
           {
             "hanzi": "因为我会说中文，有经验。",
-            "pinyin": "yīn wèi wǒ huì shuō Zhōng wén, yǒu jīng yàn.",
+            "pinyin": "yīn wèi wǒ huì shuō zhōng wén, yǒu jīng yàn.",
             "vi": "Vì mình biết nói tiếng Trung, có kinh nghiệm.",
             "correct": true
           },
@@ -6414,7 +6414,7 @@
         "id": "lt-nc-t8-1",
         "speaker": "Linh",
         "hanzi": "玉宝，你找到兼职了吗？",
-        "pinyin": "Yù bǎo, nǐ zhǎo dào jiān zhí le ma?",
+        "pinyin": "yù bǎo, nǐ zhǎo dào jiān zhí le ma?",
         "vi": "Yubao, bạn tìm được việc làm thêm chưa?",
         "voiceRole": "female",
         "audio": "audio/female-b15b34ed267e.mp3",
@@ -6444,7 +6444,7 @@
         "id": "lt-nc-t8-4",
         "speaker": "Yubao",
         "hanzi": "准备好了。我会说中文，有经验。",
-        "pinyin": "zhǔn bèi hǎo le. wǒ huì shuō Zhōng wén, yǒu jīng yàn.",
+        "pinyin": "zhǔn bèi hǎo le. wǒ huì shuō zhōng wén, yǒu jīng yàn.",
         "vi": "Xong rồi. Mình biết nói tiếng Trung, có kinh nghiệm.",
         "voiceRole": "male",
         "audio": "audio/male-cd8b9263a86b.mp3",
@@ -6732,7 +6732,7 @@
         "skill": "doc",
         "promptVi": "Đọc đoạn văn và cho biết Yubao đã làm gì với vé của mình.",
         "passageHanzi": "玉宝的航班延误了两个小时。玉宝不退票，他改签明天的航班。",
-        "passagePinyin": "Yubao de háng bān yán wù le liǎng gè xiǎo shí. Yubao bù tuì piào, tā gǎi qiān míng tiān de háng bān.",
+        "passagePinyin": "yu bao de háng bān yán wù le liǎng gè xiǎo shí. yu bao bù tuì piào, tā gǎi qiān míng tiān de háng bān.",
         "passageVi": "Chuyến bay của Yubao bị chậm hai tiếng. Yubao không trả vé, cậu đổi sang chuyến bay ngày mai.",
         "options": [
           {

@@ -653,7 +653,7 @@
     "examples": [
       {
         "hanzi": "她会尽全力及时赶到这儿的。",
-        "pinyin": "tā huì jìn quán lì jí shí gǎn dào zhè ér de.",
+        "pinyin": "tā huì jìn quán lì jí shí gǎn dào zhèr de.",
         "vi": "Bạn ấy sẽ cố hết sức để đến đây kịp giờ.",
         "audio": "audio/teacher-3382eb40eba3.mp3",
         "audioSlow": "audio/slow-96ddb92addb6.mp3"
@@ -3462,7 +3462,7 @@
     "examples": [
       {
         "hanzi": "前天，他们离开了那儿。",
-        "pinyin": "qián tiān, tā men lí kāi le nà ér.",
+        "pinyin": "qián tiān, tā men lí kāi le nàr.",
         "vi": "Hôm kia họ đã rời khỏi đó.",
         "audio": "audio/teacher-22626ac65168.mp3"
       }
@@ -4137,16 +4137,16 @@
   {
     "id": "w4-193",
     "hanzi": "一块儿",
-    "pinyin": "yī kuài r",
+    "pinyin": "yī kuàir",
     "meaningVi": "cùng nhau, một miếng, một đồng",
     "radical": "一",
     "level": 4,
     "frequency": 11449,
-    "mnemonic": "Gắn với nét nhất căn bản, ghi nhớ cụm 「一块儿」 (yī kuài r) = cùng nhau, một miếng, một đồng.",
+    "mnemonic": "Gắn với nét nhất căn bản, ghi nhớ cụm 「一块儿」 (yī kuàir) = cùng nhau, một miếng, một đồng.",
     "examples": [
       {
         "hanzi": "我们一块儿去吃火锅吧。",
-        "pinyin": "wǒ men yī kuài ér qù chī huǒ guō ba.",
+        "pinyin": "wǒ men yī kuàir qù chī huǒ guō ba.",
         "vi": "Chúng mình cùng nhau đi ăn lẩu nhé.",
         "audio": "audio/teacher-b020902bdf53.mp3",
         "audioSlow": "audio/slow-26930d04eaf0.mp3"
@@ -4862,12 +4862,12 @@
   {
     "id": "w4-227",
     "hanzi": "老头儿",
-    "pinyin": "lǎo tóu r",
+    "pinyin": "lǎo tóur",
     "meaningVi": "ông già",
     "radical": "老",
     "level": 4,
     "frequency": 21642,
-    "mnemonic": "Gắn với bộ 老, ghi nhớ cụm 「老头儿」 (lǎo tóu r) = ông già.",
+    "mnemonic": "Gắn với bộ 老, ghi nhớ cụm 「老头儿」 (lǎo tóur) = ông già.",
     "examples": [
       {
         "hanzi": "那个老头儿每天都去公园散步。",
@@ -5078,12 +5078,12 @@
   {
     "id": "w4-237",
     "hanzi": "空儿",
-    "pinyin": "kòng r",
+    "pinyin": "kòngr",
     "meaningVi": "thời gian rảnh",
     "radical": "穴",
     "level": 4,
     "frequency": 34728,
-    "mnemonic": "Gắn với bộ 穴, ghi nhớ cụm 「空儿」 (kòng r) = thời gian rảnh.",
+    "mnemonic": "Gắn với bộ 穴, ghi nhớ cụm 「空儿」 (kòngr) = thời gian rảnh.",
     "examples": [
       {
         "hanzi": "你今天下午有空儿吗？",
@@ -5122,16 +5122,16 @@
   {
     "id": "w4-239",
     "hanzi": "聊天儿",
-    "pinyin": "liáo tiān r",
+    "pinyin": "liáo tiānr",
     "meaningVi": "tán gẫu, trò chuyện",
     "radical": "耳",
     "level": 4,
     "frequency": 102289,
-    "mnemonic": "Gắn với bộ nhĩ (đôi tai), ghi nhớ cụm 「聊天儿」 (liáo tiān r) = tán gẫu, trò chuyện.",
+    "mnemonic": "Gắn với bộ nhĩ (đôi tai), ghi nhớ cụm 「聊天儿」 (liáo tiānr) = tán gẫu, trò chuyện.",
     "examples": [
       {
         "hanzi": "他们在一边吃喝，一边聊天儿。",
-        "pinyin": "tā men zài yī biān chī hē, yī biān liáo tiān ér.",
+        "pinyin": "tā men zài yī biān chī hē, yī biān liáo tiānr.",
         "vi": "Họ vừa ăn uống vừa trò chuyện.",
         "audio": "audio/teacher-935a62d4dac0.mp3",
         "audioSlow": "audio/slow-7cc7299f11d4.mp3"

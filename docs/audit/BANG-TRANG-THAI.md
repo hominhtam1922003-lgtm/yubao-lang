@@ -149,7 +149,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-142 | Module thanh điệu GĐ1 — bóc câu theo âm tiết + luyện tai + tone pairs |  |  | CHƯA LÀM *(đặc tả SPEC-THANH-DIEU đã được Gaia duyệt ở lượt 6 — chờ thi công)* |
 | YL-143 | Module thanh điệu GĐ2 — so contour F0 của người học với mẫu |  |  | CHƯA LÀM *(đặc tả SPEC-THANH-DIEU đã được Gaia duyệt ở lượt 6 — chờ thi công)* |
 | YL-144 | Module thanh điệu GĐ3 — chấm tự động thanh theo từng âm tiết từ F0 |  |  | CHƯA LÀM *(đặc tả SPEC-THANH-DIEU đã được Gaia duyệt ở lượt 6 — chờ thi công)* |
-| YL-145 | Bot GĐ1 — nhật ký sự kiện + phân loại lỗi + bảng sau buổi học + drill đích danh |  |  | CHƯA LÀM *(đặc tả SPEC-BOT-LOI đã được Gaia duyệt ở lượt 7 — chờ thi công)* |
+| YL-145 | Bot GĐ1 — nhật ký sự kiện + phân loại lỗi + bảng sau buổi học + drill đích danh | A *(phần engine phân loại lỗi + attemptLog + summary + drill 100% taught_set; UI bảng sau buổi học bàn giao Tab B)* |  | ĐANG LÀM *(theo SPEC-BOT-LOI.md: errorClassifier.ts + attemptLogService.ts + test đầy đủ 4 tiêu chí GĐ1)* |
 | YL-146 | Bot GĐ2 — hồ sơ điểm yếu dài hạn + đồng bộ/tổng hợp ẩn danh + báo cáo bất thường |  |  | CHƯA LÀM *(đặc tả SPEC-BOT-LOI đã được Gaia duyệt ở lượt 7 — chờ thi công)* |
 | YL-147 | Bot GĐ3 — đón sự kiện nói/F0 vào hồ sơ lỗi chung |  |  | CHƯA LÀM *(đặc tả SPEC-BOT-LOI đã được Gaia duyệt ở lượt 7 — chờ thi công)* |
 | YL-148 | Thí điểm giọng 0 đồng — 200 file HSK 1 A/B (Azure F0 vs Google Neural2, Kokoro l |  |  | ĐÃ RÚT *(tiền đề chết: user chốt Edge TTS 09/12/2026, huỷ D-11)* |
@@ -187,7 +187,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-024 | 12 mục pinyin sai xác nhận (gồm cụm đa âm sai cách đọc theo ngữ cảnh) | C |  | CHỜ NGHIỆM THU *(đã sửa đủ 34 lượt trên 7 file: 遛狗 liú→liù ×19, 成为 wèi→wéi, 接种 zhǒng→zhòng ×2, 不得了 le→liǎo ×2, 睡觉 jué→jiào, 成绩 jī→jì, 麻将 jiāng→jiàng, 栅栏 shān→zhà, 照片 piān→piàn, 各奔东西 bēn→bèn, 咖哩 kā lī→kā lǐ ×2, 四个人 sì kǒu→sì gè, 着名→著名; cắm cổng cứng tầng câu checkZhSentencePolyphonePinyin 12 luật + test gieo thử)* |
 | DT2-025 | Biến điệu 一/不 không có quy ước thống nhất trong toàn kho | C |  | CHƯA LÀM |
 | DT2-026 | Quy ước thanh trung tính nửa vời | C |  | CHƯA LÀM |
-| DT2-027 | Track nang-cao stage-1 dùng chính tả khác toàn app + 儿 hoá 3 kiểu viết | C |  | ĐANG LÀM |
+| DT2-027 | Track nang-cao stage-1 dùng chính tả khác toàn app + 儿 hoá 3 kiểu viết | C |  | CHỜ NGHIỆM THU *(đã chuẩn hoá 384 trường pinyin ở nang-cao/stage-1 về chuẩn tách âm tiết thường, gỡ miễn trừ isNcStage1 khỏi verify-content-readings.mjs; thống nhất 124 trường 儿 hoá trên 18 file về 1 chuẩn duy nhất gắn liền -r + cổng cứng DT2027_NONSTANDARD_ERHUA → 0 lỗi)* |
 | DT2-028 | Phiên âm câu ví dụ ngữ pháp EN bị cụt ở 11/16 câu — cụt có hệ thống theo unit | C |  | CHỜ NGHIỆM THU *(đã bổ sung IPA trọn câu cho đủ 11/11 câu unit 6–16 trong englishCourse.ts → 16/16 phủ trọn câu; cắm cổng cứng checkEnCoursePhonetics chặn phiên âm cụt + test gieo thử)* |
 | DT2-029 | Một trường phiên âm chứa câu tiếng Việt thay vì IPA | C |  | CHỜ NGHIỆM THU *(đã sửa englishCourse.ts:869 sub='/wɪl fərˈɡet/'; cắm cổng cứng checkEnPhoneticsFormatAndCoverage chặn chữ tiếng Việt trong mọi trường phiên âm EN + test gieo thử)* |
 | DT2-030 | Chữ phồn thể lẫn vào corpus giản thể: 21 lượt / 12 ký tự / 16 câu | C |  | ĐÃ ĐÓNG |

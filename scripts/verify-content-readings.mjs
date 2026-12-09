@@ -234,56 +234,60 @@ export function checkZhPinyinIntegrity({ root = DEFAULT_ROOT } = {}) {
 
   for (const absFile of zhFiles) {
     const relFile = path.relative(root, absFile).replace(/\\/g, '/');
-    const isNcStage1 = relFile.startsWith('content/tracks/nang-cao/stage-1/');
     const data = JSON.parse(fs.readFileSync(absFile, 'utf8'));
 
-    if (!isNcStage1) {
-      const scanAux = (node, p, id, parentKey = '') => {
-        if (typeof node === 'string') {
-          if (SKIP_PINYIN_SCAN_FIELDS.has(parentKey)) return;
-          const hits = findGluedPinyinTokensInText(node);
-          for (const tok of hits) {
-            auxFieldErrors.push({ file: relFile, id, field: parentKey, path: p, token: tok, issue: `AUX_GLUED_PINYIN:${parentKey}:${tok}` });
-          }
-        } else if (Array.isArray(node)) {
-          node.forEach((v, i) => scanAux(v, `${p}[${i}]`, id, parentKey));
-        } else if (node && typeof node === 'object') {
-          const nid = node.id || id;
-          for (const [k, v] of Object.entries(node)) {
-            scanAux(v, `${p}.${k}`, nid, k);
+    const PINYIN_FIELD_NAMES = new Set(['pinyin', 'examplePinyin', 'pinyinPrompt', 'npcPinyin', 'passagePinyin']);
+    const ERHUA_SEP_R_RE = /([a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ])\s+r(?=\s|[.,!?;:"'）)]|$)/i;
+    const ERHUA_SEP_ER_RE = /\b(zhè|nà|nǎ|diǎn|wán|shì|tiáo|xià|huì|huǐ|hái|huà|hua|kòng|kuài|tóu|tiān|niǎo)\s+ér\b/i;
+    const scanAux = (node, p, id, parentKey = '') => {
+      if (typeof node === 'string') {
+        if (SKIP_PINYIN_SCAN_FIELDS.has(parentKey)) return;
+        const hits = findGluedPinyinTokensInText(node);
+        for (const tok of hits) {
+          auxFieldErrors.push({ file: relFile, id, field: parentKey, path: p, token: tok, issue: `AUX_GLUED_PINYIN:${parentKey}:${tok}` });
+        }
+        // DT2-027: enforce single unified fused erhua convention (-r, no separated ' r' or erhua ' ér')
+        if (PINYIN_FIELD_NAMES.has(parentKey)) {
+          if (ERHUA_SEP_R_RE.test(node) || ERHUA_SEP_ER_RE.test(node)) {
+            auxFieldErrors.push({ file: relFile, id, field: parentKey, path: p, token: node.slice(0, 60), issue: `DT2027_NONSTANDARD_ERHUA:${parentKey}` });
           }
         }
-      };
-      scanAux(data, '', null);
-    }
+      } else if (Array.isArray(node)) {
+        node.forEach((v, i) => scanAux(v, `${p}[${i}]`, id, parentKey));
+      } else if (node && typeof node === 'object') {
+        const nid = node.id || id;
+        for (const [k, v] of Object.entries(node)) {
+          scanAux(v, `${p}.${k}`, nid, k);
+        }
+      }
+    };
+    scanAux(data, '', null);
 
     if (relFile.endsWith('/words.json')) {
       const list = Array.isArray(data) ? data : data.words || [];
       for (const w of list) {
         recordWord(w.hanzi, w.pinyin, `${relFile}:${w.id}`);
-        if (!isNcStage1) {
-          const check = verifyZhPinyinPair(w.hanzi, w.pinyin);
-          if (!check.ok) {
-            for (const iss of check.issues) {
-              if (iss.startsWith('GLUED_')) gluedErrors.push({ file: relFile, id: w.id, hanzi: w.hanzi, pinyin: w.pinyin, issue: iss });
-              else mismatchErrors.push({ file: relFile, id: w.id, hanzi: w.hanzi, pinyin: w.pinyin, issue: iss });
-            }
+        const check = verifyZhPinyinPair(w.hanzi, w.pinyin);
+        if (!check.ok) {
+          for (const iss of check.issues) {
+            if (iss.startsWith('GLUED_')) gluedErrors.push({ file: relFile, id: w.id, hanzi: w.hanzi, pinyin: w.pinyin, issue: iss });
+            else mismatchErrors.push({ file: relFile, id: w.id, hanzi: w.hanzi, pinyin: w.pinyin, issue: iss });
           }
-          // Check parenthesized pinyin in mnemonic matches w.pinyin for the same headword
-          const mn = String(w.mnemonic || '');
-          const m = mn.match(/「([^」]+)」\s*\(([^)]+)\)/);
-          if (m && m[1] === w.hanzi) {
-            if (m[2].trim().toLowerCase() !== String(w.pinyin || '').trim().toLowerCase()) {
-              auxFieldErrors.push({
-                file: relFile,
-                id: w.id,
-                field: 'mnemonic',
-                hanzi: w.hanzi,
-                expected: w.pinyin,
-                got: m[2].trim(),
-                issue: `MNEMONIC_PINYIN_MISMATCH:${m[2].trim()}!=${w.pinyin}`,
-              });
-            }
+        }
+        // Check parenthesized pinyin in mnemonic matches w.pinyin for the same headword
+        const mn = String(w.mnemonic || '');
+        const m = mn.match(/「([^」]+)」\s*\(([^)]+)\)/);
+        if (m && m[1] === w.hanzi) {
+          if (m[2].trim().toLowerCase() !== String(w.pinyin || '').trim().toLowerCase()) {
+            auxFieldErrors.push({
+              file: relFile,
+              id: w.id,
+              field: 'mnemonic',
+              hanzi: w.hanzi,
+              expected: w.pinyin,
+              got: m[2].trim(),
+              issue: `MNEMONIC_PINYIN_MISMATCH:${m[2].trim()}!=${w.pinyin}`,
+            });
           }
         }
       }
@@ -293,13 +297,11 @@ export function checkZhPinyinIntegrity({ root = DEFAULT_ROOT } = {}) {
           for (const t of p.tokens || []) {
             if (t.w && t.pinyin) {
               recordWord(t.w, t.pinyin, `${relFile}:${r.id}`);
-              if (!isNcStage1) {
-                const check = verifyZhPinyinPair(t.w, t.pinyin);
-                if (!check.ok) {
-                  for (const iss of check.issues) {
-                    if (iss.startsWith('GLUED_')) gluedErrors.push({ file: relFile, id: r.id, hanzi: t.w, pinyin: t.pinyin, issue: iss });
-                    else mismatchErrors.push({ file: relFile, id: r.id, hanzi: t.w, pinyin: t.pinyin, issue: iss });
-                  }
+              const check = verifyZhPinyinPair(t.w, t.pinyin);
+              if (!check.ok) {
+                for (const iss of check.issues) {
+                  if (iss.startsWith('GLUED_')) gluedErrors.push({ file: relFile, id: r.id, hanzi: t.w, pinyin: t.pinyin, issue: iss });
+                  else mismatchErrors.push({ file: relFile, id: r.id, hanzi: t.w, pinyin: t.pinyin, issue: iss });
                 }
               }
             }

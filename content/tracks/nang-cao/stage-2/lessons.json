@@ -3515,7 +3515,7 @@
           },
           {
             "hanzi": "我去公园玩儿。",
-            "pinyin": "wǒ qù gōng yuán wán r.",
+            "pinyin": "wǒ qù gōng yuán wánr.",
             "vi": "Mình ra công viên chơi.",
             "correct": false
           },
@@ -4321,7 +4321,7 @@
         "options": [
           {
             "hanzi": "很乖，它喜欢和我玩儿。",
-            "pinyin": "hěn guāi tā xǐ huan hé wǒ wán r.",
+            "pinyin": "hěn guāi tā xǐ huan hé wǒ wánr.",
             "vi": "Rất ngoan, nó thích chơi với mình.",
             "correct": true
           },
@@ -5132,7 +5132,7 @@
         "id": "lt-nc-t15-1",
         "speaker": "Linh",
         "hanzi": "今天的课在线直播，我们早一点儿进教室吧。",
-        "pinyin": "jīn tiān de kè zài xiàn zhí bō wǒ men zǎo yī diǎn r jìn jiào shì ba",
+        "pinyin": "jīn tiān de kè zài xiàn zhí bō wǒ men zǎo yī diǎnr jìn jiào shì ba",
         "vi": "Buổi học hôm nay phát trực tiếp qua mạng, chúng mình vào lớp sớm một chút nhé.",
         "voiceRole": "female",
         "audio": "audio/female-254436128f0b.mp3",
@@ -5392,7 +5392,7 @@
       "examples": [
         {
           "hanzi": "先打包，再搬运，小心一点儿。",
-          "pinyin": "xiān dǎ bāo zài bān yùn xiǎo xīn yī diǎn r",
+          "pinyin": "xiān dǎ bāo zài bān yùn xiǎo xīn yī diǎnr",
           "vi": "Đóng gói trước, khuân sau, cẩn thận một chút.",
           "audio": "audio/teacher-29bf854cb942.mp3",
           "audioSlow": "audio/slow-a7d693e18a5c.mp3"
@@ -5554,7 +5554,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "搬运的时候小心一点儿，纸箱很多，也很大。",
-        "pinyin": "bān yùn de shí hou xiǎo xīn yī diǎn r zhǐ xiāng hěn duō yě hěn dà.",
+        "pinyin": "bān yùn de shí hou xiǎo xīn yī diǎnr zhǐ xiāng hěn duō yě hěn dà.",
         "vi": "Khi khuân phải cẩn thận một chút, thùng giấy nhiều và to lắm.",
         "mode": "npc",
         "audio": "audio/male-0d37689200cd.mp3",
@@ -5607,7 +5607,7 @@
           },
           {
             "hanzi": "我不知道在哪儿。",
-            "pinyin": "wǒ bù zhī dào zài nǎ r.",
+            "pinyin": "wǒ bù zhī dào zài nǎr.",
             "vi": "Mình không biết ở đâu.",
             "correct": false
           }
@@ -5640,7 +5640,7 @@
         "kind": "meaning-choice",
         "promptVi": "Câu này có nghĩa là gì?",
         "hanziPrompt": "先打包，再搬运，小心一点儿。",
-        "pinyinPrompt": "xiān dǎ bāo zài bān yùn xiǎo xīn yī diǎn r",
+        "pinyinPrompt": "xiān dǎ bāo zài bān yùn xiǎo xīn yī diǎnr",
         "options": [
           {
             "label": "Đóng gói trước, khuân sau, cẩn thận một chút",
@@ -5832,13 +5832,13 @@
         "options": [
           {
             "hanzi": "小心一点儿，慢慢来。",
-            "pinyin": "xiǎo xīn yī diǎn r màn màn lái.",
+            "pinyin": "xiǎo xīn yī diǎnr màn màn lái.",
             "vi": "Cẩn thận một chút, từ từ thôi.",
             "correct": true
           },
           {
             "hanzi": "快一点儿，不用小心。",
-            "pinyin": "kuài yī diǎn r bù yòng xiǎo xīn.",
+            "pinyin": "kuài yī diǎnr bù yòng xiǎo xīn.",
             "vi": "Nhanh lên, khỏi cần cẩn thận.",
             "correct": false
           },
@@ -5886,7 +5886,7 @@
         "id": "lt-nc-t16-1",
         "speaker": "Yubao",
         "hanzi": "先打包，再搬运，小心一点儿。",
-        "pinyin": "xiān dǎ bāo zài bān yùn xiǎo xīn yī diǎn r",
+        "pinyin": "xiān dǎ bāo zài bān yùn xiǎo xīn yī diǎnr",
         "vi": "Đóng gói trước, khuân sau, cẩn thận một chút.",
         "voiceRole": "male",
         "audio": "audio/male-4b7007eadcb6.mp3",

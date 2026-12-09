@@ -217,14 +217,14 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "有点儿难，但是我会努力。",
-        "pinyin": "yǒu diǎn r nán, dàn shì wǒ huì nǔ lì.",
+        "pinyin": "yǒu diǎnr nán, dàn shì wǒ huì nǔ lì.",
         "vi": "Hơi khó, nhưng mình sẽ cố gắng.",
         "mode": "choice",
         "goalLabel": "Trả lời về khó khăn",
         "choices": [
           {
             "hanzi": "有点儿难，但是我会努力。",
-            "pinyin": "yǒu diǎn r nán, dàn shì wǒ huì nǔ lì.",
+            "pinyin": "yǒu diǎnr nán, dàn shì wǒ huì nǔ lì.",
             "vi": "Hơi khó, nhưng mình sẽ cố gắng.",
             "correct": true
           },
@@ -1002,7 +1002,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "有点儿难，但是他很努力，顾客都喜欢他的店。",
-        "pinyin": "yǒu diǎn r nán, dàn shì tā hěn nǔ lì, gù kè dōu xǐ huan tā de diàn.",
+        "pinyin": "yǒu diǎnr nán, dàn shì tā hěn nǔ lì, gù kè dōu xǐ huan tā de diàn.",
         "vi": "Hơi khó, nhưng anh ấy rất cố gắng, khách hàng đều thích cửa hàng của anh ấy.",
         "mode": "shadow",
         "audio": "audio/male-34c56c16fc62.mp3",
