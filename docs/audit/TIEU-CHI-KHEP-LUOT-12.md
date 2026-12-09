@@ -2,17 +2,18 @@
 
 - **Người lập:** Tab N (Nghiên cứu / Đặc tả — **không sửa code, không tự phán quyết đóng mã**).
 - **Nguồn gốc tiêu chí:** Trích nguyên văn từ biên bản **Nghiệm thu Lượt 11** của Gaia (commit `f33e52b4`, đã đóng 9 mã `YL-023/038/048/073/100/142/145`, `DT2-027/042` và giữ chờ đúng **13 mã** bên dưới).
-- **Ảnh chụp đối chiếu thêm trên cây local:** `HEAD = a028abc3` (09/12/2026 ~19:58) để Gaia nhìn nhanh **mã nào đã vá đủ sẵn sàng đóng ngay (8 mã)** và **mã nào còn thiếu điều kiện thật (5 mã)**.
+- **Ảnh chụp đối chiếu thêm trên cây local:** `HEAD = 89872301` (09/12/2026 ~20:06, đã cập nhật thêm các commit `316357c5`, `0579936a`, `8ec09f29`, `ccbacfbc` và bản tái sinh `DT2-016` `EE6A54C2...` đang chờ Tab C commit) để Gaia nhìn nhanh **mã nào đã vá đủ sẵn sàng đóng ngay (8 mã + 1 mã chờ Tab C commit)** và **mã nào còn thiếu điều kiện thật (4 mã)**.
 
 ---
 
 ## Tóm tắt nhanh trước khi vào từng mã (13 mã giữ chờ từ Lượt 11)
 
-| Nhóm trạng thái (tại `a028abc3`) | Số lượng | Danh sách mã |
+| Nhóm trạng thái (tại `89872301`) | Số lượng | Danh sách mã |
 |---|---:|---|
-| **Đã vá đủ tiêu chí Lượt 11 — Sẵn sàng Gaia kiểm & đóng ngay Lượt 12** | **8 mã** | `YL-011`, `YL-042`, `YL-111` *(đóng gộp `DT2-020`)*, `YL-127`, `YL-146`, `YL-155`, `YL-156`, `DT2-021` |
-| **Đã vá đủ vế engine/kỹ thuật — Còn vế nội dung/tác vụ phụ tách bạch** | **3 mã** | `YL-016` *(engine đã nối production; phần sửa 18/32 bài đọc S2 thuộc C sau `YL-017`)* · `YL-105` *(engine + `WordItem.hanViet` đã xong; phần nội dung `usageNoteVi` thuộc `YL-151`)* · `YL-154` *(UI (b/c/d) + `backup_v3` đã nối; còn sửa 1 dòng `ProfileScreen.ts:110` vi phạm `DT2-050` + script peaks C + lọc MP3 bộ `CURATED`)* |
-| **Chưa đủ điều kiện đóng — Vẫn còn hạng mục thiếu thật** | **2 mã** | `YL-143` *(Tab C đã tạo 4 manifest `f0-contours-s{1..4}.json`, nhưng `SentenceToneBreakdown.ts:235` chưa nạp truyền `referenceContour` + còn chờ UAT iPhone thật)* · `DT2-016` *(file `二 w-093` vẫn giữ MD5 cũ `96E9AFBF...`, chưa sinh lại cho F0 rơi rõ trong lõi âm tiết)* |
+| **Đã vá đủ & ĐÃ COMMIT — Sẵn sàng Gaia kiểm & đóng ngay Lượt 12** | **8 mã** | `YL-011` (`a028abc3`), `YL-042` (`316357c5`+`da9ccd69`), `YL-111` *(đóng gộp `DT2-020`, `377826d1`+`8478e872`)*, `YL-127` (`316357c5`), `YL-146` (`787f0e49`), `YL-155` (`2a1ca562`+`404f027a`), `YL-156` (`6e301e58`), `DT2-021` (`87f3609e`+`0579936a`) |
+| **Đã sinh lại xong trên đĩa — Chỉ còn chờ Tab C commit & push** | **1 mã** | `DT2-016` *(file `二 w-093` đã đổi MD5 sang `EE6A54C2...`, F0 lõi rơi `-5,72 st` trong `dt2-016-round3-gaia-pack.md`, đang ở working tree chờ Tab C commit)* |
+| **Đã vá đủ vế engine/UI — Còn vế tách bạch hoặc 1 lỗi CI** | **3 mã** | `YL-016` *(engine đã nối `cc45c57c`; 18 bài đọc S2 thuộc C sau `YL-017`)* · `YL-105` *(engine + `WordItem.hanViet` xong `f19ce9ea`; nội dung `usageNoteVi` thuộc `YL-151`)* · `YL-154` *(UI b/c/d + `backup_v3` đã nối; **còn 1 dòng chặn CI** `ProfileScreen.ts:110` vi phạm `DT2-050` phía Tab B + đính chính `CURATED` + script peaks C)* |
+| **Chưa đủ điều kiện đóng trọn — Còn việc nối dây & máy thật** | **1 mã** | `YL-143` *(Tab C đã tạo 4 manifest `f0-contours-s{1..4}.json` tại `541b92a5`, nhưng **Tab B** chưa nối truyền `referenceContour` vào `SentenceToneBreakdown.ts:235` + còn UAT iPhone thật `UAT-07`)* |
 
 ---
 
@@ -34,7 +35,7 @@
 
 ### 3. `YL-042` — Điểm tiến bộ gộp 1 số + gán nhãn chứng chỉ giả (`A+B+C`)
 - **Còn thiếu tại Lượt 11:** Còn nhãn dải hiển thị thật tại `OnboardingScreen.ts:122,130,138`, `LangLabScreen.ts:584,618,718,762-763`, `foundationCourse.ts:653,656,1146,1149`, và `englishCourse.ts` / `japaneseCourse.ts`.
-- **Tình trạng hiện tại (`a028abc3`):** **Tab B (`2735f1c2` + `TAB-B.md`) & Tab C (`da9ccd69`) ĐÃ VÁ SẠCH 100%** — quét tĩnh trực tiếp trên đĩa với `HSK \d|CEFR [ABC]|JLPT N\d` ở `OnboardingScreen.ts`, `LangLabScreen.ts`, `foundationCourse.ts` ra **`0` kết quả**.
+- **Tình trạng hiện tại (`89872301`):** **Tab B (`2735f1c2` + `316357c5`) & Tab C (`da9ccd69`) ĐÃ COMMIT VÁ SẠCH 100%** — Tab B đã gỡ đủ 5 vị trí JLPT/N5–N4 còn lại trong `LangLabScreen.ts` và siết cổng quét tĩnh `yl042ThreeLayerProgress.test.ts` (`316357c5`), Tab C đã dọn sạch `foundationCourse`/`englishCourse`/`japaneseCourse` (`da9ccd69`); quét trực tiếp trên đĩa = **`0` kết quả**.
 - **Bằng chứng chứng minh đạt (Gaia kiểm Lượt 12):**
   1. Quét độc lập toàn bộ `src/screens/`, `src/components/`, `src/data/` (`foundationCourse.ts`, `englishCourse.ts`, `japaneseCourse.ts`): `0` nhãn dải chứng chỉ giả hiển thị (chỉ còn câu miễn trừ *"không phải chứng chỉ khảo thí"*).
   2. `yl042ThreeLayerProgress.test.ts` (`5/5`) + cổng QA dữ liệu cứng trong `da9ccd69` PASS.
@@ -55,7 +56,7 @@
 
 ### 6. `YL-127` — Phụ huynh hiểu nhầm báo cáo tiến bộ của con (`B`)
 - **Còn thiếu tại Lượt 11:** 2 điểm đích danh (`ParentAreaScreen.ts:196-198`, `ForParentsScreen.ts:55`) đã ĐẠT; chỉ giữ chờ đóng đồng bộ cùng `YL-042` khi quét tồn dư nhãn dải trên toàn UI về `0`.
-- **Tình trạng hiện tại (`a028abc3`):** **SẴN SÀNG ĐÓNG CÙNG `YL-042`** sau `2735f1c2` + `TAB-B.md` + `da9ccd69`.
+- **Tình trạng hiện tại (`89872301`):** **SẴN SÀNG ĐÓNG CÙNG `YL-042`** sau `2735f1c2` + `316357c5` + `da9ccd69`.
 - **Bằng chứng chứng minh đạt (Gaia kiểm Lượt 12):** Khớp cùng kết quả quét tĩnh `0` tồn dư nhãn dải của `YL-042` + `yl042ThreeLayerProgress.test.ts` (`5/5` PASS).
 
 ### 7. `YL-143` — Module thanh điệu GĐ2 — so contour F0 với mẫu (`A+B+C`)
@@ -102,7 +103,10 @@
 
 ### 12. `DT2-016` — 15 file từ đơn ZH nghi đọc sai (`C`)
 - **Còn thiếu tại Lượt 11:** Đạt `8/9` (`女士` bản mới ĐẠT). Giữ chờ **DUY NHẤT 1 file `二` (`w-093`, `public/audio/teacher-4089c1e626c9.mp3`)**: F0 lõi âm tiết vẫn phẳng `-0,4 st` (cú rơi chỉ ở đuôi tàn âm biên độ thấp, chưa đạt thanh 4 rơi rõ ngay trong lõi; số khai `-2,60 st` không khớp).
-- **Tình trạng hiện tại (`a028abc3`):** **CHƯA VÁ** — kiểm MD5 trực tiếp trên đĩa vẫn là **`96E9AFBF6D905EC467C753906A127117`** (trùng bản bị trả ở Lượt 11). **Chờ Tab C sinh lại riêng file `二` `w-093`.**
+- **Tình trạng hiện tại (`89872301`):** **ĐÃ SINH LẠI XONG TRÊN ĐĨA — ĐANG CHỜ TAB C COMMIT!** Kiểm tra trực tiếp trên đĩa lúc `20:04`:
+  - `public/audio/teacher-4089c1e626c9.mp3` (`4.076` bytes) đã đổi MD5 từ `96E9AFBF...` → **`EE6A54C22FBE0224165A197611C775A9`** (`zh-TW-HsiaoChenNeural -12% '二。'`).
+  - Theo `docs/audit/dt2-016-round3-gaia-pack.md:10` (đang ở working tree chờ Tab C commit): Whisper `zh` `'2'`/`'二'`, `-18,85 dBFS`, **F0 lõi 13 khung năng lượng cao (`≥ -12 dB`) rơi đơn điệu `Q1→Q3 = -5,46 st`, `coreDelta = -5,72 st`**.
+  - **Còn thiếu đúng 1 bước:** Tab C commit & push 4 file đang sửa (`teacher-4089c1e626c9.mp3`, `dt2-016-round2-regen-results.json`, `dt2-016-round3-gaia-pack.{json,md}`) sau khi xác nhận `qa:audio` PASS.
 - **Bằng chứng chứng minh đạt (Gaia kiểm Lượt 12):**
   1. MD5 của `public/audio/teacher-4089c1e626c9.mp3` đổi sang giá trị mới khác `96E9AFBF...`.
   2. Đo độc lập trên file mới: Whisper `zh` ra `"二"`, loudness đạt chuẩn `-16..-21 dBFS`, và **đường F0 trong phần lõi có năng lượng cao (không tính đuôi tàn âm) rơi thanh 4 rõ rệt** (`ΔF0` âm mạnh, khớp chuẩn lượt 9).
@@ -110,7 +114,7 @@
 
 ### 13. `DT2-021` — Dữ liệu stage tải nguyên khối dù bài chỉ dùng 6 từ (`A+B`)
 - **Còn thiếu tại Lượt 11:** Engine/chunk đạt (`54.492` byte, giảm `89,4%`), chỉ thiếu nối `loadTopicScopedStageBundle()` vào đường vào bài học production.
-- **Tình trạng hiện tại (`a028abc3`):** **ĐÃ VÁ XONG (`87f3609e`)** — `src/screens/DuoLessonScreen.ts:65, 265` đã gọi trực tiếp `await loadTopicScopedStageBundle(stageId, topicId, { track })` với `0` fetch `stage-1` nguyên khối ở Bài 1.
+- **Tình trạng hiện tại (`89872301`):** **ĐÃ VÁ & XÁC MINH XONG (`87f3609e` + `0579936a`)** — `src/screens/DuoLessonScreen.ts:65, 265` gọi trực tiếp `await loadTopicScopedStageBundle(stageId, topicId, { track })` với `0` fetch `stage-1` nguyên khối ở Bài 1; Tab B đã lật `DT2-021` sang `CHỜ NGHIỆM THU` trong `docs/audit/trang-thai/TAB-B.md` kèm test `dt2021StageChunkLoader.test.ts` (`2/2` PASS).
 - **Bằng chứng chứng minh đạt (Gaia kiểm Lượt 12):**
   1. Đọc `src/screens/DuoLessonScreen.ts:65, 265` xác nhận gọi thật `loadTopicScopedStageBundle()`.
   2. Test `dt2021StageChunkLoader.test.ts` + kiểm tra DOM Bài 1 không fetch `content/stage-1/words.ybc` nguyên khối PASS.
