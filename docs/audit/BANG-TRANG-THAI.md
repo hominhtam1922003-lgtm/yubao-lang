@@ -149,9 +149,9 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-142 | Module thanh điệu GĐ1 — bóc câu theo âm tiết + luyện tai + tone pairs |  |  | CHƯA LÀM *(N đã đặc tả, chờ Gaia duyệt)* |
 | YL-143 | Module thanh điệu GĐ2 — so contour F0 của người học với mẫu |  |  | CHƯA LÀM *(N đã đặc tả, chờ Gaia duyệt)* |
 | YL-144 | Module thanh điệu GĐ3 — chấm tự động thanh theo từng âm tiết từ F0 |  |  | CHƯA LÀM *(N đã đặc tả, chờ Gaia duyệt)* |
-| YL-145 | Bot GĐ1 — nhật ký sự kiện + phân loại lỗi + bảng sau buổi học + drill đích danh |  |  | CHƯA LÀM |
-| YL-146 | Bot GĐ2 — hồ sơ điểm yếu dài hạn + đồng bộ/tổng hợp ẩn danh + báo cáo bất thường |  |  | CHƯA LÀM |
-| YL-147 | Bot GĐ3 — đón sự kiện nói/F0 vào hồ sơ lỗi chung |  |  | CHƯA LÀM |
+| YL-145 | Bot GĐ1 — nhật ký sự kiện + phân loại lỗi + bảng sau buổi học + drill đích danh |  |  | CHƯA LÀM *(N đã đặc tả, chờ Gaia duyệt)* |
+| YL-146 | Bot GĐ2 — hồ sơ điểm yếu dài hạn + đồng bộ/tổng hợp ẩn danh + báo cáo bất thường |  |  | CHƯA LÀM *(N đã đặc tả, chờ Gaia duyệt)* |
+| YL-147 | Bot GĐ3 — đón sự kiện nói/F0 vào hồ sơ lỗi chung |  |  | CHƯA LÀM *(N đã đặc tả, chờ Gaia duyệt)* |
 | YL-148 | Thí điểm giọng 0 đồng — 200 file HSK 1 A/B (Azure F0 vs Google Neural2, Kokoro l |  |  | CHƯA LÀM |
 | YL-149 | Sinh lại toàn bộ audio theo lịch 0 đồng ~2 tháng + biến thể chậm/âm tiết + chuyể |  |  | CHƯA LÀM |
 | YL-150 | Backfill Hán-Việt + cờ giả bạn bè cho 1.315 từ ZH |  |  | CHƯA LÀM |
