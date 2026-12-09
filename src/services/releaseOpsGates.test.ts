@@ -26,6 +26,13 @@ import {
 } from '../../scripts/release-rollback.mjs';
 // @ts-expect-error ESM regression coverage gate script
 import { verifyRegressionGate } from '../../scripts/verify-regression-gate.mjs';
+import {
+  getContentStatusBadge,
+  runRepoAudit,
+  verifyExerciseAlignment,
+  verifyReadingQuestionAlignment,
+  // @ts-expect-error ESM content QA gates script
+} from '../../scripts/content-qa-gates.mjs';
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -435,6 +442,127 @@ describe('Block K Wave 2 — YL-040 (Deploy Parity, Stale-Deploy Detection, SW N
       expect(failGate.ok).toBe(false);
       expect(failGate.summary.coveredCount).toBe(1);
       expect(failGate.summary.missingCodes).toEqual(['YL-902', 'YL-903']);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('YL-021: qa:content quét đủ cả hai họ (stage chính + track bct/nang-cao) với coverage & alignment, và chặn đứng mọi ca vi phạm gieo thử', async () => {
+    // 1. Chạy trên kho thật (chế độ ratchet baseline đang cắm vào CI): đạt xanh + báo cáo đầy đủ coverage & alignment
+    const liveAudit = await runRepoAudit({ repoRoot: ROOT, silent: true });
+    expect(liveAudit.ok).toBe(true);
+    expect(liveAudit.zhWordsChecked).toBeGreaterThan(1000);
+    expect(liveAudit.trackWordsChecked).toBeGreaterThan(300);
+    expect(liveAudit.coverage.totalExamplesChecked).toBeGreaterThan(5000);
+    expect(liveAudit.coverage.byFamily['zh-main'].kind).toBe('main');
+    expect(liveAudit.coverage.byFamily['zh-bct'].kind).toBe('track');
+    expect(liveAudit.coverage.byFamily['zh-nang-cao'].kind).toBe('track');
+    expect(liveAudit.alignment.exercisesChecked).toBeGreaterThan(900);
+    expect(liveAudit.alignment.readingQuestionsChecked).toBeGreaterThan(250);
+    // Đúng lỗi YL-022 đã được cổng alignment phát hiện (trùng phương án khác chữ hoa ở BCT)
+    expect(liveAudit.alignment.exerciseErrors.some((e: { id: string }) => e.id === 'ex-bc-t22n-1')).toBe(true);
+    expect(getContentStatusBadge('pilot')).toContain('Chưa kiểm chứng');
+
+    // 2. Chế độ --strict trên kho đang có lỗi legacy -> PHẢI ĐỎ (không còn báo "sạch" giả)
+    const strictAudit = await runRepoAudit({ repoRoot: ROOT, strict: true, silent: true });
+    expect(strictAudit.ok).toBe(false);
+    expect(strictAudit.ratchetFailures.length).toBeGreaterThan(0);
+
+    // 3. Gieo thử kho tối giản SẠCH -> PASS, sau đó gieo từng lỗi (out-of-level, trùng option khác chữ hoa ở track, contentStatus sai) -> FAIL ngay
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yb-qa-content-'));
+    try {
+      const writeJson = (rel: string, data: unknown) => {
+        const full = path.join(tmp, rel);
+        fs.mkdirSync(path.dirname(full), { recursive: true });
+        fs.writeFileSync(full, JSON.stringify(data, null, 2), 'utf8');
+      };
+
+      writeJson('content/stage-1/words.json', [
+        {
+          id: 'w-1',
+          hanzi: '你好',
+          pinyin: 'nǐ hǎo',
+          meaningVi: 'Xin chào',
+          contentStatus: 'verified',
+          examples: [{ hanzi: '你好！', pinyin: 'nǐ hǎo!', vi: 'Xin chào!' }],
+        },
+      ]);
+      writeJson('content/tracks/bct/stage-1/words.json', [
+        {
+          id: 'bct-1',
+          hanzi: '公司',
+          pinyin: 'gōng sī',
+          meaningVi: 'Công ty',
+          contentStatus: 'pilot',
+          examples: [{ hanzi: '你好公司。', pinyin: 'nǐ hǎo gōng sī.', vi: 'Chào công ty.' }],
+        },
+      ]);
+      writeJson('content/tracks/bct/stage-1/lessons.json', [
+        {
+          id: 'bct-l1',
+          exercises: [
+            {
+              id: 'ex-ok-1',
+              kind: 'meaning-choice',
+              options: [
+                { label: 'Công ty', value: 'Công ty' },
+                { label: 'Nhà máy', value: 'Nhà máy' },
+              ],
+              answer: 'Công ty',
+            },
+          ],
+        },
+      ]);
+      writeJson('content/stage-1/readings.json', [
+        {
+          id: 'r-1',
+          questions: [{ id: 'rq-1', type: 'mcq', options: ['Đúng', 'Sai'], answer: 0 }],
+        },
+      ]);
+
+      // Kho sạch (không cần baseline) -> PASS 100%
+      const cleanRes = await runRepoAudit({ repoRoot: tmp, baselinePath: null, silent: true });
+      expect(cleanRes.ok).toBe(true);
+      expect(cleanRes.contentStatusSummary.verified).toBe(1);
+      expect(cleanRes.contentStatusSummary.pilot).toBe(1);
+
+      // Gieo ca 1: phương án trùng chỉ khác chữ hoa/thường trong họ track BCT (YL-022) + câu ví dụ có chữ ngoài trình + contentStatus không hợp lệ
+      writeJson('content/tracks/bct/stage-1/lessons.json', [
+        {
+          id: 'bct-l1',
+          exercises: [
+            {
+              id: 'ex-dup-case',
+              kind: 'listen-meaning',
+              options: [
+                { label: 'hội chợ triển lãm', value: 'hội chợ triển lãm' },
+                { label: 'Hội chợ triển lãm', value: 'Hội chợ triển lãm' },
+              ],
+              answer: 'hội chợ triển lãm',
+            },
+          ],
+        },
+      ]);
+      writeJson('content/stage-1/words.json', [
+        {
+          id: 'w-1',
+          hanzi: '你好',
+          pinyin: 'nǐ hǎo',
+          meaningVi: 'Xin chào',
+          contentStatus: 'unknown-tag',
+          examples: [{ hanzi: '你好量子计算机！', pinyin: 'nǐ hǎo', vi: 'Chào máy tính lượng tử!' }],
+        },
+      ]);
+
+      const dirtyRes = await runRepoAudit({ repoRoot: tmp, baselinePath: null, silent: true });
+      expect(dirtyRes.ok).toBe(false);
+      expect(dirtyRes.alignment.exerciseErrors.length).toBe(1);
+      expect(dirtyRes.coverage.totalOutOfLevel).toBe(1);
+      expect(dirtyRes.contentStatusErrors.length).toBe(1);
+
+      // Kiểm trực tiếp helper align bài đọc bắt được đáp án vượt biên / trùng chữ hoa thường
+      expect(verifyReadingQuestionAlignment({ options: ['A', 'a'], answer: 0 }).ok).toBe(false);
+      expect(verifyExerciseAlignment({ kind: 'match-pairs', pairs: [{ hanzi: '你', vi: 'bạn' }] }).ok).toBe(false);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }

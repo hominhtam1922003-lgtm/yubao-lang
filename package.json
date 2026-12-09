@@ -12,6 +12,7 @@
     "prereq:generate": "node scripts/generate-prereq-map.mjs",
     "prereq:check": "node scripts/generate-prereq-map.mjs --check",
     "qa:content": "node scripts/content-qa-gates.mjs --audit-repo",
+    "qa:content:strict": "node scripts/content-qa-gates.mjs --audit-repo --strict",
     "qa:audio": "node scripts/verify-audio-integrity.mjs",
     "audio:plan": "node scripts/generate-lang-audio.mjs --plan --out docs/audit/dt2-039-generation-plan.json",
     "qa:strokes": "node scripts/verify-strokes.mjs",

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "note": "YL-021 ratchet baseline for legacy Block C content debt (YL-015/018/019/022). CI fails immediately if any metric exceeds baseline or any new violation ID appears.",
+  "maxExerciseAlignmentErrors": 1,
+  "knownExerciseAlignmentIds": [
+    "ex-bc-t22n-1"
+  ],
+  "maxCoverageOutOfLevelByFamily": {
+    "zh-main": 784,
+    "zh-bct": 1,
+    "zh-nang-cao": 0,
+    "en-main": 2591,
+    "ja-main": 2577
+  }
+}

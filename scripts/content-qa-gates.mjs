@@ -25,6 +25,7 @@
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { pinyin } from 'pinyin-pro';
 
@@ -289,19 +290,83 @@ export function verifyWordInDictionary(opts) {
 // =========================================================================
 // CỔNG 4: KHỚP ĐÁP ÁN BÀI TẬP + KHỚP AUDIO BẰNG ASR (KIỂU PHOWHISPER)
 // =========================================================================
+export const VALID_CONTENT_STATUSES = new Set(['draft', 'pilot', 'verified']);
+
+export function getContentStatusBadge(status) {
+  if (status === 'pilot') return 'Chưa kiểm chứng (pilot)';
+  if (status === 'draft') return 'Bản nháp (chưa kiểm chứng)';
+  return null;
+}
+
+function normalizeOptionText(raw) {
+  return String(raw ?? '')
+    .normalize('NFC')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ');
+}
+
+function normalizeTileCompare(raw) {
+  return String(raw ?? '')
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[\s.,!?;:"'“”‘’()—–，。！？、·/\\-]+/g, '');
+}
+
 export function verifyExerciseAlignment(question) {
   const errors = [];
   if (!question || typeof question !== 'object') return { ok: false, errors: ['Câu hỏi không hợp lệ'] };
+
+  // Schema riêng của match-pairs (họ chính có answer:"matched", họ track nang-cao chỉ có pairs)
+  if (question.kind === 'match-pairs') {
+    if (!Array.isArray(question.pairs) || question.pairs.length < 2) {
+      errors.push('match-pairs phải có ít nhất 2 cặp ghép');
+    } else {
+      const leftSet = new Set();
+      const rightSet = new Set();
+      for (const pair of question.pairs) {
+        const left = normalizeOptionText(pair?.hanzi ?? pair?.left ?? pair?.text);
+        const right = normalizeOptionText(pair?.vi ?? pair?.right ?? pair?.meaning);
+        if (!left || !right) {
+          errors.push('match-pairs có cặp thiếu vế trái/phải');
+          continue;
+        }
+        if (leftSet.has(left)) errors.push(`match-pairs trùng vế trái "${left}"`);
+        if (rightSet.has(right)) errors.push(`match-pairs trùng vế phải "${right}"`);
+        leftSet.add(left);
+        rightSet.add(right);
+      }
+    }
+    return { ok: errors.length === 0, errors };
+  }
+
   if (!question.answer || String(question.answer).trim() === '') errors.push('Thiếu trường answer');
 
   if (Array.isArray(question.options) && question.options.length > 0) {
-    const vals = question.options.map((o) => String(o.value ?? '').trim());
-    const labels = question.options.map((o) => String(o.label ?? '').trim());
-    if (!vals.includes(String(question.answer).trim())) {
-      errors.push(`Đáp án "${question.answer}" không tồn tại trong options [${vals.join(', ')}]`);
+    const rawVals = question.options.map((o) => String(o?.value ?? '').trim());
+    const normVals = question.options.map((o) => normalizeOptionText(o?.value));
+    const normLabels = question.options.map((o) => normalizeOptionText(o?.label));
+    if (!rawVals.includes(String(question.answer ?? '').trim())) {
+      errors.push(`Đáp án "${question.answer}" không tồn tại trong options [${rawVals.join(', ')}]`);
     }
-    if (new Set(vals).size !== vals.length) errors.push('Có phương án trùng lặp value');
-    if (new Set(labels).size !== labels.length) errors.push('Có phương án trùng lặp label');
+    if (new Set(normVals).size !== normVals.length) {
+      errors.push('Có phương án trùng lặp value (sau chuẩn hoá trim + case-fold)');
+    }
+    if (new Set(normLabels).size !== normLabels.length) {
+      errors.push('Có phương án trùng lặp label (sau chuẩn hoá trim + case-fold)');
+    }
+  }
+
+  if ((question.kind === 'sentence-tiles' || question.kind === 'listen-tiles') && Array.isArray(question.tiles)) {
+    if (question.tiles.length === 0) {
+      errors.push(`${question.kind} có mảng tiles rỗng`);
+    } else if (question.answer) {
+      const tileChars = Array.from(normalizeTileCompare(question.tiles.join(''))).sort().join('');
+      const ansChars = Array.from(normalizeTileCompare(question.answer)).sort().join('');
+      if (tileChars !== ansChars) {
+        errors.push(`${question.kind} có tiles [${question.tiles.join(', ')}] không ghép được thành đáp án "${question.answer}"`);
+      }
+    }
   }
 
   if (question.kind === 'pattern-cloze' && question.targetText && question.sentenceTarget) {
@@ -312,6 +377,25 @@ export function verifyExerciseAlignment(question) {
     }
   }
 
+  return { ok: errors.length === 0, errors };
+}
+
+export function verifyReadingQuestionAlignment(question) {
+  const errors = [];
+  if (!question || typeof question !== 'object') return { ok: false, errors: ['Câu hỏi bài đọc không hợp lệ'] };
+  if (!Array.isArray(question.options) || question.options.length < 2) {
+    errors.push('Câu hỏi bài đọc thiếu options (>= 2 phương án)');
+    return { ok: false, errors };
+  }
+  const ansIdx = question.answer;
+  if (typeof ansIdx !== 'number' || !Number.isInteger(ansIdx) || ansIdx < 0 || ansIdx >= question.options.length) {
+    errors.push(`Chỉ số đáp án bài đọc không hợp lệ: ${String(ansIdx)} (options=${question.options.length})`);
+  }
+  const normOpts = question.options.map((o) => normalizeOptionText(typeof o === 'string' ? o : o?.label ?? o?.value));
+  if (normOpts.some((o) => !o)) errors.push('Câu hỏi bài đọc có phương án rỗng');
+  if (new Set(normOpts).size !== normOpts.length) {
+    errors.push('Câu hỏi bài đọc có phương án trùng lặp (sau chuẩn hoá trim + case-fold)');
+  }
   return { ok: errors.length === 0, errors };
 }
 
@@ -379,66 +463,240 @@ export async function verifyAudioFileWithAsr({ lang, audioFilePath, expectedText
 }
 
 // =========================================================================
-// CHẠY KIỂM ĐỊNH TOÀN BỘ KHO HIỆN CÓ (`--audit-repo`)
+// CHẠY KIỂM ĐỊNH TOÀN BỘ KHO HIỆN CÓ (`--audit-repo`, YL-021)
+// Quét đủ CẢ HAI HỌ sản xuất: stage chính (zh/en/ja) + track phụ (bct, nang-cao)
 // =========================================================================
-async function runRepoAudit() {
-  const repoRoot = process.cwd();
+function collectAllowedFromWord(lang, w, allowedSet) {
+  if (lang === 'zh') {
+    const txt = String(w.hanzi ?? '');
+    if (txt) allowedSet.add(txt);
+    for (const ch of txt) {
+      if (/[\u4e00-\u9fff]/.test(ch)) allowedSet.add(ch);
+    }
+  } else if (lang === 'en') {
+    const tokens = String(w.text ?? '')
+      .toLowerCase()
+      .replace(/[^a-z\s]/g, ' ')
+      .split(/\s+/)
+      .filter(Boolean);
+    for (const tok of tokens) allowedSet.add(tok);
+  } else {
+    if (w.text) allowedSet.add(String(w.text));
+    if (w.reading) allowedSet.add(String(w.reading));
+  }
+}
+
+function readJsonList(filePath, key) {
+  if (!fs.existsSync(filePath)) return [];
+  const raw = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  if (Array.isArray(raw)) return raw;
+  return Array.isArray(raw?.[key]) ? raw[key] : [];
+}
+
+/**
+ * Chạy toàn bộ cổng kiểm nội dung trên repo (hoặc thư mục fixture trong test):
+ * - Cổng đọc chuẩn từ điển + audio cho CẢ stage chính và track phụ (bct, nang-cao).
+ * - Cổng bao phủ từ vựng theo stage (`checkOutOfLevelSentence`) cho cả 2 họ.
+ * - Cổng khớp đáp án bài tập + câu hỏi bài đọc (`verifyExerciseAlignment`, `verifyReadingQuestionAlignment`)
+ *   bao gồm bắt phương án trùng sau chuẩn hoá trim + case-fold (YL-022).
+ * - Kiểm định trường `contentStatus` (`draft` | `pilot` | `verified`) nếu được khai báo.
+ * - Cổng ratchet baseline (`content/qa-content-baseline.json`): mọi lỗi mới > baseline hoặc chế độ `--strict` đều FAIL CI (exit 1).
+ * - Tùy chọn `--asr-url` / `--asr-cmd` chạy theo đợt phát hành local (0 đồng).
+ */
+export async function runRepoAudit(options = {}) {
+  const repoRoot = path.resolve(options.repoRoot ?? process.cwd());
+  const strict = Boolean(options.strict);
+  const updateBaseline = Boolean(options.updateBaseline);
+  const silent = Boolean(options.silent);
+  const baselinePath =
+    options.baselinePath === null
+      ? null
+      : path.resolve(repoRoot, options.baselinePath ?? 'content/qa-content-baseline.json');
+
+  const families = [
+    { id: 'zh-main', kind: 'main', lang: 'zh', baseDir: 'content', stages: [1, 2, 3, 4], inheritsZhMain: false },
+    { id: 'zh-bct', kind: 'track', lang: 'zh', baseDir: 'content/tracks/bct', stages: [1, 2, 3, 4], inheritsZhMain: true },
+    { id: 'zh-nang-cao', kind: 'track', lang: 'zh', baseDir: 'content/tracks/nang-cao', stages: [1, 2, 3, 4], inheritsZhMain: true },
+    { id: 'en-main', kind: 'main', lang: 'en', baseDir: 'content/en', stages: [1, 2, 3, 4], inheritsZhMain: false },
+    { id: 'ja-main', kind: 'main', lang: 'ja', baseDir: 'content/ja', stages: [1, 2, 3, 4], inheritsZhMain: false },
+  ];
+
   const report = {
     zhWordsChecked: 0,
     zhReadingErrors: [],
     zhAudioMissing: [],
+    trackWordsChecked: 0,
+    trackReadingErrors: [],
+    trackAudioMissing: [],
     enWordsChecked: 0,
     enIpaErrors: [],
     jaWordsChecked: 0,
     jaReadingErrors: [],
     trapsChecked: 0,
     trapErrors: [],
+    contentStatusSummary: { draft: 0, pilot: 0, verified: 0, unmarked: 0 },
+    contentStatusErrors: [],
+    coverage: {
+      totalExamplesChecked: 0,
+      totalOutOfLevel: 0,
+      byFamily: {},
+      sampleErrors: [],
+    },
+    alignment: {
+      exercisesChecked: 0,
+      readingQuestionsChecked: 0,
+      exerciseErrors: [],
+      readingQuestionErrors: [],
+    },
+    asrBatch: {
+      enabled: Boolean(options.asrUrl || options.asrCmd),
+      checked: 0,
+      failed: [],
+    },
+    ratchetFailures: [],
+    ok: true,
   };
 
-  // 1. Tiếng Trung (stage-1..4/words.json): kiểm âm đọc từng chữ bằng `pinyin-pro` + kiểm MP3 tồn tại
+  // Tích luỹ toàn bộ từ vựng zh-main để các track chuyên sâu (BCT / Nâng cao) kế thừa vốn HSK cơ bản
+  const zhMainAllAllowed = new Set();
   for (let s = 1; s <= 4; s++) {
-    const p = path.resolve(repoRoot, `content/stage-${s}/words.json`);
-    if (!fs.existsSync(p)) continue;
-    const raw = JSON.parse(fs.readFileSync(p, 'utf8'));
-    const list = Array.isArray(raw) ? raw : raw.words ?? [];
-    for (const w of list) {
-      report.zhWordsChecked += 1;
-      const check = verifyReadingAgainstDictionary({ lang: 'zh', text: w.hanzi, reading: w.pinyin });
-      if (!check.ok) report.zhReadingErrors.push({ id: w.id, hanzi: w.hanzi, pinyin: w.pinyin, reason: check.reason });
-      if (w.audio) {
-        const audioDisk = path.resolve(repoRoot, 'public', w.audio.replace(/^\/+/, ''));
-        if (!fs.existsSync(audioDisk)) report.zhAudioMissing.push({ id: w.id, audio: w.audio });
+    const words = readJsonList(path.resolve(repoRoot, `content/stage-${s}/words.json`), 'words');
+    for (const w of words) collectAllowedFromWord('zh', w, zhMainAllAllowed);
+  }
+
+  const asrCandidates = [];
+
+  for (const fam of families) {
+    const allowedCumulative = new Set(fam.inheritsZhMain ? zhMainAllAllowed : []);
+    const famCov = { checked: 0, outOfLevel: 0, kind: fam.kind };
+
+    for (const s of fam.stages) {
+      const stageDir = path.resolve(repoRoot, fam.baseDir, `stage-${s}`);
+      const wordsPath = path.join(stageDir, 'words.json');
+      const words = readJsonList(wordsPath, 'words');
+
+      // Nạp từ của stage hiện tại vào tập từ cho phép trước khi quét câu ví dụ của stage đó
+      for (const w of words) collectAllowedFromWord(fam.lang, w, allowedCumulative);
+
+      for (const w of words) {
+        // Kiểm tra trường contentStatus (nếu có)
+        if (w.contentStatus === undefined || w.contentStatus === null) {
+          report.contentStatusSummary.unmarked += 1;
+        } else if (VALID_CONTENT_STATUSES.has(w.contentStatus)) {
+          report.contentStatusSummary[w.contentStatus] += 1;
+        } else {
+          report.contentStatusErrors.push({
+            family: fam.id,
+            id: w.id,
+            contentStatus: w.contentStatus,
+            reason: `contentStatus không hợp lệ (chỉ chấp nhận draft|pilot|verified)`,
+          });
+        }
+
+        // Cổng đọc chuẩn từ điển + tồn tại audio (cho cả họ chính lẫn họ track)
+        if (fam.lang === 'zh') {
+          if (fam.kind === 'main') report.zhWordsChecked += 1;
+          else report.trackWordsChecked += 1;
+          const check = verifyReadingAgainstDictionary({ lang: 'zh', text: w.hanzi, reading: w.pinyin });
+          if (!check.ok) {
+            const errObj = { family: fam.id, id: w.id, hanzi: w.hanzi, pinyin: w.pinyin, reason: check.reason };
+            if (fam.kind === 'main') report.zhReadingErrors.push(errObj);
+            else report.trackReadingErrors.push(errObj);
+          }
+          if (w.audio) {
+            const audioDisk = path.resolve(repoRoot, 'public', String(w.audio).replace(/^\/+/, ''));
+            if (!fs.existsSync(audioDisk)) {
+              const missObj = { family: fam.id, id: w.id, audio: w.audio };
+              if (fam.kind === 'main') report.zhAudioMissing.push(missObj);
+              else report.trackAudioMissing.push(missObj);
+            } else if (options.asrUrl || options.asrCmd) {
+              asrCandidates.push({ lang: 'zh', id: w.id, expectedText: w.hanzi, audioFilePath: audioDisk });
+            }
+          }
+        } else if (fam.lang === 'en') {
+          report.enWordsChecked += 1;
+          const check = verifyReadingAgainstDictionary({ lang: 'en', text: w.text, reading: w.phonetic });
+          if (!check.ok) report.enIpaErrors.push({ id: w.id, text: w.text, phonetic: w.phonetic, reason: check.reason });
+        } else {
+          report.jaWordsChecked += 1;
+          const check = verifyReadingAgainstDictionary({ lang: 'ja', text: w.text, reading: w.reading });
+          if (!check.ok) report.jaReadingErrors.push({ id: w.id, text: w.text, reading: w.reading, reason: check.reason });
+        }
+
+        // Cổng 1: Bao phủ từ vựng theo stage trên câu ví dụ (hỗ trợ cả examples[] lẫn example đơn)
+        const examples = Array.isArray(w.examples) ? w.examples : (w.example ? [w.example] : []);
+        for (const ex of examples) {
+          const sentence = fam.lang === 'zh' ? ex?.hanzi : ex?.target;
+          if (!sentence) continue;
+          famCov.checked += 1;
+          report.coverage.totalExamplesChecked += 1;
+          const covCheck = checkOutOfLevelSentence(fam.lang, sentence, allowedCumulative);
+          if (!covCheck.ok) {
+            famCov.outOfLevel += 1;
+            report.coverage.totalOutOfLevel += 1;
+            if (report.coverage.sampleErrors.length < 15) {
+              report.coverage.sampleErrors.push({
+                family: fam.id,
+                stage: s,
+                wordId: w.id,
+                sentence,
+                unknownTokens: covCheck.unknownTokens.slice(0, 6),
+              });
+            }
+          }
+        }
+      }
+
+      // Cổng 4a: Khớp đáp án bài tập (lessons.json) trên cả họ chính lẫn track
+      const lessons = readJsonList(path.join(stageDir, 'lessons.json'), 'lessons');
+      for (const lesson of lessons) {
+        if (lesson.contentStatus !== undefined && !VALID_CONTENT_STATUSES.has(lesson.contentStatus)) {
+          report.contentStatusErrors.push({
+            family: fam.id,
+            id: lesson.id,
+            contentStatus: lesson.contentStatus,
+            reason: 'contentStatus bài học không hợp lệ',
+          });
+        }
+        for (const ex of lesson.exercises ?? []) {
+          report.alignment.exercisesChecked += 1;
+          const res = verifyExerciseAlignment(ex);
+          if (!res.ok) {
+            report.alignment.exerciseErrors.push({
+              family: fam.id,
+              stage: s,
+              lessonId: lesson.id,
+              id: ex.id,
+              kind: ex.kind,
+              errors: res.errors,
+            });
+          }
+        }
+      }
+
+      // Cổng 4b: Khớp đáp án câu hỏi bài đọc (readings.json)
+      const readings = readJsonList(path.join(stageDir, 'readings.json'), 'readings');
+      for (const reading of readings) {
+        for (const q of reading.questions ?? []) {
+          report.alignment.readingQuestionsChecked += 1;
+          const res = verifyReadingQuestionAlignment(q);
+          if (!res.ok) {
+            report.alignment.readingQuestionErrors.push({
+              family: fam.id,
+              stage: s,
+              readingId: reading.id,
+              id: q.id,
+              errors: res.errors,
+            });
+          }
+        }
       }
     }
+
+    report.coverage.byFamily[fam.id] = famCov;
   }
 
-  // 2. Tiếng Anh (content/en/stage-1..4/words.json): kiểm IPA chuẩn `/.../`
-  for (let s = 1; s <= 4; s++) {
-    const p = path.resolve(repoRoot, `content/en/stage-${s}/words.json`);
-    if (!fs.existsSync(p)) continue;
-    const raw = JSON.parse(fs.readFileSync(p, 'utf8'));
-    const list = Array.isArray(raw) ? raw : raw.words ?? [];
-    for (const w of list) {
-      report.enWordsChecked += 1;
-      const check = verifyReadingAgainstDictionary({ lang: 'en', text: w.text, reading: w.phonetic });
-      if (!check.ok) report.enIpaErrors.push({ id: w.id, text: w.text, phonetic: w.phonetic, reason: check.reason });
-    }
-  }
-
-  // 3. Tiếng Nhật (content/ja/stage-1..4/words.json): kiểm Furigana sạch 0 Kanji/Katakana/Latin
-  for (let s = 1; s <= 4; s++) {
-    const p = path.resolve(repoRoot, `content/ja/stage-${s}/words.json`);
-    if (!fs.existsSync(p)) continue;
-    const raw = JSON.parse(fs.readFileSync(p, 'utf8'));
-    const list = Array.isArray(raw) ? raw : raw.words ?? [];
-    for (const w of list) {
-      report.jaWordsChecked += 1;
-      const check = verifyReadingAgainstDictionary({ lang: 'ja', text: w.text, reading: w.reading });
-      if (!check.ok) report.jaReadingErrors.push({ id: w.id, text: w.text, reading: w.reading, reason: check.reason });
-    }
-  }
-
-  // 4. Kho bẫy ngữ pháp sinh sẵn (`content/explanations/vi-traps.json`)
+  // Kho bẫy ngữ pháp sinh sẵn (`content/explanations/vi-traps.json`)
   const trapsPath = path.resolve(repoRoot, 'content/explanations/vi-traps.json');
   if (fs.existsSync(trapsPath)) {
     const data = JSON.parse(fs.readFileSync(trapsPath, 'utf8'));
@@ -453,33 +711,154 @@ async function runRepoAudit() {
     }
   }
 
-  console.log(JSON.stringify({
-    zhWordsChecked: report.zhWordsChecked,
-    zhReadingErrorsCount: report.zhReadingErrors.length,
-    zhReadingErrorsSample: report.zhReadingErrors.slice(0, 10),
-    zhAudioMissingCount: report.zhAudioMissing.length,
-    enWordsChecked: report.enWordsChecked,
-    enIpaErrorsCount: report.enIpaErrors.length,
-    enIpaErrorsSample: report.enIpaErrors.slice(0, 10),
-    jaWordsChecked: report.jaWordsChecked,
-    jaReadingErrorsCount: report.jaReadingErrors.length,
-    jaReadingErrorsSample: report.jaReadingErrors.slice(0, 10),
-    trapsChecked: report.trapsChecked,
-    trapErrorsCount: report.trapErrors.length,
-  }, null, 2));
+  // Tùy chọn cổng ASR local theo đợt phát hành (`--asr-url` hoặc `--asr-cmd`)
+  if (options.asrUrl || options.asrCmd) {
+    const sampleLimit = Number(options.asrSample ?? 20);
+    const batch = asrCandidates.slice(0, sampleLimit);
+    for (const item of batch) {
+      report.asrBatch.checked += 1;
+      const res = await verifyAudioFileWithAsr({
+        lang: item.lang,
+        audioFilePath: item.audioFilePath,
+        expectedText: item.expectedText,
+        asrUrl: options.asrUrl,
+        asrCmd: options.asrCmd,
+      });
+      if (!res.ok) report.asrBatch.failed.push({ id: item.id, expectedText: item.expectedText, ...res });
+    }
+  }
 
-  const totalErr =
+  // Ghi/cập nhật ratchet baseline nếu chạy với `--update-baseline`
+  if (updateBaseline && baselinePath) {
+    const snapshot = {
+      schemaVersion: 1,
+      note: 'YL-021 ratchet baseline for legacy Block C content debt (YL-015/018/019/022). CI fails immediately if any metric exceeds baseline or any new violation ID appears.',
+      maxExerciseAlignmentErrors: report.alignment.exerciseErrors.length,
+      knownExerciseAlignmentIds: report.alignment.exerciseErrors.map((e) => e.id),
+      maxCoverageOutOfLevelByFamily: Object.fromEntries(
+        Object.entries(report.coverage.byFamily).map(([k, v]) => [k, v.outOfLevel]),
+      ),
+    };
+    fs.writeFileSync(baselinePath, `${JSON.stringify(snapshot, null, 2)}\n`, 'utf8');
+  }
+
+  // Đánh giá ngưỡng chặn CI
+  const hardErrors =
     report.zhReadingErrors.length +
     report.zhAudioMissing.length +
+    report.trackReadingErrors.length +
+    report.trackAudioMissing.length +
     report.enIpaErrors.length +
     report.jaReadingErrors.length +
-    report.trapErrors.length;
-  if (totalErr > 0) process.exit(1);
+    report.trapErrors.length +
+    report.contentStatusErrors.length +
+    report.alignment.readingQuestionErrors.length +
+    report.asrBatch.failed.length;
+
+  if (hardErrors > 0) {
+    report.ratchetFailures.push(`Hard gate errors > 0 (${hardErrors})`);
+  }
+
+  const baseline =
+    !strict && baselinePath && fs.existsSync(baselinePath)
+      ? JSON.parse(fs.readFileSync(baselinePath, 'utf8'))
+      : null;
+
+  if (!baseline) {
+    // Chế độ strict hoặc không có file baseline -> bắt buộc 0 vi phạm cho cả alignment và coverage
+    if (report.alignment.exerciseErrors.length > 0) {
+      report.ratchetFailures.push(`Exercise alignment errors: ${report.alignment.exerciseErrors.length} (expected 0)`);
+    }
+    if (report.coverage.totalOutOfLevel > 0) {
+      report.ratchetFailures.push(`Coverage out-of-level examples: ${report.coverage.totalOutOfLevel} (expected 0)`);
+    }
+  } else {
+    // Chế độ ratchet: không cho phép thêm bất kỳ lỗi alignment nào mới hoặc tăng số câu vượt trình ở bất kỳ họ nào
+    const knownIds = new Set(baseline.knownExerciseAlignmentIds ?? []);
+    const newAlignErrors = report.alignment.exerciseErrors.filter((e) => !knownIds.has(e.id));
+    if (newAlignErrors.length > 0) {
+      report.ratchetFailures.push(
+        `New exercise alignment violations detected: ${newAlignErrors.map((e) => e.id).join(', ')}`,
+      );
+    }
+    if (report.alignment.exerciseErrors.length > Number(baseline.maxExerciseAlignmentErrors ?? 0)) {
+      report.ratchetFailures.push(
+        `Exercise alignment errors (${report.alignment.exerciseErrors.length}) > baseline (${baseline.maxExerciseAlignmentErrors})`,
+      );
+    }
+    const maxCovMap = baseline.maxCoverageOutOfLevelByFamily ?? {};
+    for (const [famId, stats] of Object.entries(report.coverage.byFamily)) {
+      const cap = Number(maxCovMap[famId] ?? 0);
+      if (stats.outOfLevel > cap) {
+        report.ratchetFailures.push(`Coverage out-of-level [${famId}] (${stats.outOfLevel}) > baseline (${cap})`);
+      }
+    }
+  }
+
+  report.ok = report.ratchetFailures.length === 0;
+
+  if (!silent) {
+    console.log(JSON.stringify({
+      ok: report.ok,
+      strict,
+      baselineActive: Boolean(baseline),
+      zhWordsChecked: report.zhWordsChecked,
+      zhReadingErrorsCount: report.zhReadingErrors.length,
+      zhAudioMissingCount: report.zhAudioMissing.length,
+      trackWordsChecked: report.trackWordsChecked,
+      trackReadingErrorsCount: report.trackReadingErrors.length,
+      trackAudioMissingCount: report.trackAudioMissing.length,
+      enWordsChecked: report.enWordsChecked,
+      enIpaErrorsCount: report.enIpaErrors.length,
+      jaWordsChecked: report.jaWordsChecked,
+      jaReadingErrorsCount: report.jaReadingErrors.length,
+      trapsChecked: report.trapsChecked,
+      trapErrorsCount: report.trapErrors.length,
+      contentStatusSummary: report.contentStatusSummary,
+      contentStatusErrorsCount: report.contentStatusErrors.length,
+      coverage: {
+        totalExamplesChecked: report.coverage.totalExamplesChecked,
+        totalOutOfLevel: report.coverage.totalOutOfLevel,
+        byFamily: report.coverage.byFamily,
+        sampleErrors: report.coverage.sampleErrors.slice(0, 5),
+      },
+      alignment: {
+        exercisesChecked: report.alignment.exercisesChecked,
+        readingQuestionsChecked: report.alignment.readingQuestionsChecked,
+        exerciseErrorsCount: report.alignment.exerciseErrors.length,
+        exerciseErrorsSample: report.alignment.exerciseErrors.slice(0, 5),
+        readingQuestionErrorsCount: report.alignment.readingQuestionErrors.length,
+      },
+      asrBatch: report.asrBatch,
+      ratchetFailures: report.ratchetFailures,
+    }, null, 2));
+  }
+
+  return report;
 }
 
-if (process.argv.includes('--audit-repo')) {
-  runRepoAudit().catch((err) => {
-    console.error(err);
-    process.exit(1);
-  });
+const isMainEntry =
+  typeof process !== 'undefined' &&
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isMainEntry && process.argv.includes('--audit-repo')) {
+  const getArg = (flag) => {
+    const idx = process.argv.indexOf(flag);
+    return idx >= 0 ? process.argv[idx + 1] : undefined;
+  };
+  runRepoAudit({
+    strict: process.argv.includes('--strict'),
+    updateBaseline: process.argv.includes('--update-baseline'),
+    asrUrl: getArg('--asr-url'),
+    asrCmd: getArg('--asr-cmd'),
+    asrSample: getArg('--asr-sample') ? Number(getArg('--asr-sample')) : undefined,
+  })
+    .then((res) => {
+      if (!res.ok) process.exit(1);
+    })
+    .catch((err) => {
+      console.error(err);
+      process.exit(1);
+    });
 }
