@@ -461,12 +461,9 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         : unit.stage === 1 && (settings.startingLevel ?? 1) <= 2
           ? true
           : !brainPlan.hideHintsByDefault && (lang === 'en' ? true : getJapaneseFuriganaEnabled());
-  let userPinnedHints: boolean | null =
-    savedLangHintPref !== null
-      ? savedLangHintPref
-      : opts.mode === 'unit' && unit.stage === 1 && !isLegendary && (settings.startingLevel ?? 1) <= 2
-        ? true
-        : null;
+  let userPinnedHints: boolean | null = savedLangHintPref !== null ? savedLangHintPref : null;
+  /** Lựa chọn gạt gợi ý tức thì trên câu Nghe thuần (`hideHintsBeforeAnswer`) — tự reset về mặc định Tắt khi sang câu mới. */
+  let questionHintsOverride: boolean | null = null;
   let qStartedAt = Date.now();
   const autoStartLesson =
     typeof window !== 'undefined' && parseHashRoute(window.location.hash).query.get('autostart') === '1';
@@ -1036,6 +1033,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       return;
     }
     qIdx += 1;
+    questionHintsOverride = null;
     persistLangDraft(qIdx);
     qStartedAt = Date.now();
     initQ(queue[qIdx]);
@@ -1456,18 +1454,20 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     shell.setProgress(pct, `${qIdx + 1}/${queue.length}`);
     // Mini-Birdbrain Adaptive Hard Mode: chỉ ẩn gợi ý ở cấp >= 2 để người mới Cấp 1 luôn giữ Pinyin/Furigana/IPA
     const isHardBirdbrain = combo >= 4 && !q.isRetry && unit.stage >= 2 && userPinnedHints !== true;
-    const effectiveToggleHints =
-      userPinnedHints !== null
+    const effectiveToggleHints = q.hideHintsBeforeAnswer
+      ? questionHintsOverride !== null
+        ? questionHintsOverride
+        : false
+      : userPinnedHints !== null
         ? userPinnedHints
         : supportAutoHints
           ? true
-          : showHints && !q.hideHintsBeforeAnswer && !isHardBirdbrain;
-    const effHints =
-      userPinnedHints !== null
-        ? userPinnedHints
-        : feedback
-          ? true
-          : effectiveToggleHints;
+          : showHints && !isHardBirdbrain;
+    const effHints = feedback
+      ? true
+      : isPlacement
+        ? !q.hideHintsBeforeAnswer
+        : effectiveToggleHints;
 
     let bodyHtml = '';
 
@@ -1559,7 +1559,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
               (o) => `
               <button type="button" class="yw-match-card ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${feedback ? 'disabled' : ''}>
                 <span style="font-size:22px;font-weight:800;">${escapeHtml(o.label)}</span>
-                ${o.sub ? `<span style="font-size:12.5px;color:var(--ac-muted);">${escapeHtml(o.sub)}</span>` : ''}
+                ${effHints && o.sub ? `<span style="font-size:12.5px;color:var(--ac-muted);">${escapeHtml(o.sub)}</span>` : ''}
               </button>
             `,
             )
@@ -1884,10 +1884,14 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     });
     shell.body.querySelector('[data-ls-hints]')?.addEventListener('click', () => {
       const nextVal = !effectiveToggleHints;
-      showHints = nextVal;
-      userPinnedHints = nextVal;
-      supportAutoHints = false;
-      setLangHintsPreference(lang, nextVal);
+      if (q.hideHintsBeforeAnswer) {
+        questionHintsOverride = nextVal;
+      } else {
+        showHints = nextVal;
+        userPinnedHints = nextVal;
+        supportAutoHints = false;
+        setLangHintsPreference(lang, nextVal);
+      }
       render();
     });
     shell.body.querySelectorAll<HTMLElement>('[data-kids-speak-prompt]').forEach((b) => {
@@ -2218,11 +2222,25 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       return;
     }
     if (!typing && !isLegendary && !isPlacement && (e.key === 'p' || e.key === 'P')) {
-      const nextVal = userPinnedHints !== null ? !userPinnedHints : !(showHints || supportAutoHints);
-      showHints = nextVal;
-      userPinnedHints = nextVal;
-      supportAutoHints = false;
-      setLangHintsPreference(lang, nextVal);
+      const curQ = queue[qIdx];
+      if (!curQ) return;
+      if (curQ.hideHintsBeforeAnswer) {
+        const curEffective = questionHintsOverride !== null ? questionHintsOverride : false;
+        questionHintsOverride = !curEffective;
+      } else {
+        const isHardNow = combo >= 4 && !curQ.isRetry && unit.stage >= 2 && userPinnedHints !== true;
+        const curEffective =
+          userPinnedHints !== null
+            ? userPinnedHints
+            : supportAutoHints
+              ? true
+              : showHints && !isHardNow;
+        const nextVal = !curEffective;
+        showHints = nextVal;
+        userPinnedHints = nextVal;
+        supportAutoHints = false;
+        setLangHintsPreference(lang, nextVal);
+      }
       render();
       return;
     }

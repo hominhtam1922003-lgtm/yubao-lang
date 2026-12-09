@@ -215,6 +215,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
   let replayCompleted = false;
   let speed: 1 | 0.75 = 1;
   let showTranscript = false;
+  let showPinyin = settings.pinyinMode !== 'off';
   let rpIdx = 0;
   let rpAnswered: { picked: string; ok: boolean; expected: string } | null = null;
   let rpCorrect = 0;
@@ -390,7 +391,8 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
               <button type="button" class="btn btn-soft" data-rd-toggle-tr ${transcriptUnlocked ? '' : 'disabled'} title="${transcriptUnlocked ? 'Mở/ẩn bản chép lời đối chiếu' : 'Nghe xong 1 lượt mù đầu tiên để mở bản chép lời'}">${showTranscript ? 'Ẩn bản chép lời' : transcriptUnlocked ? 'Hiện bản chép lời' : 'Bản chép lời (nghe xong 1 lượt để mở)'}</button>
               ${
                 showTranscript
-                  ? `<button type="button" class="btn btn-listen" data-rd-replay-1x>${replayCompleted ? 'Đã nghe lại 1,0× ✓' : 'Bước 4: Nghe lại 1,0×'}</button>`
+                  ? `<button type="button" class="btn btn-listen" data-rd-replay-1x>${replayCompleted ? 'Đã nghe lại 1,0× ✓' : 'Bước 4: Nghe lại 1,0×'}</button>
+                     <button type="button" class="btn btn-sm ${showPinyin ? 'btn-comm' : 'btn-soft'}" data-rd-toggle-py>Pinyin: ${showPinyin ? 'Bật' : 'Tắt'}</button>`
                   : ''
               }
             </div>
@@ -405,7 +407,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
                       <div style="display:flex;gap:8px;align-items:stretch;">
                         <button type="button" data-rd-one="${idx}" class="yw-match-card ${playingIdx === idx ? 'is-selected' : ''}" style="flex:1;text-align:left;align-items:flex-start;padding:13px 16px;">
                           <div style="font-size:12px;font-weight:800;color:var(--ac-sky-deep);">${escapeHtml(tr.speaker)}</div>
-                          <div class="pinyin" style="font-size:13.5px;">${colorizeTonePinyin(tr.pinyin)}</div>
+                          ${showPinyin && tr.pinyin ? `<div class="pinyin" style="font-size:13.5px;">${colorizeTonePinyin(tr.pinyin)}</div>` : ''}
                           <div class="hanzi" lang="zh-Hans" style="font-size:21px;">${escapeHtml(formatHanziForDisplay(tr.hanzi))}</div>
                           <div style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(tr.vi)}</div>
                         </button>
@@ -462,6 +464,10 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
       shell.body.querySelector('[data-rd-toggle-tr]')?.addEventListener('click', () => {
         if (!transcriptUnlocked) return;
         showTranscript = !showTranscript;
+        render();
+      });
+      shell.body.querySelector('[data-rd-toggle-py]')?.addEventListener('click', () => {
+        showPinyin = !showPinyin;
         render();
       });
       shell.body.querySelectorAll<HTMLElement>('[data-rd-tone-breakdown]').forEach((b) => {
@@ -595,13 +601,14 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
 
     shell.body.innerHTML = `
       <section class="ac-question-stage">
-        <div style="margin-bottom:12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
           <span class="yw-room-pill is-legendary">Nhập vai thực chiến · Lượt ${rpIdx + 1}/${roleplayTurns.length}</span>
+          <button type="button" class="btn btn-sm ${showPinyin ? 'btn-comm' : 'btn-soft'}" data-rd-toggle-py>Pinyin: ${showPinyin ? 'Bật' : 'Tắt'}</button>
         </div>
 
         <div class="clay-card" style="padding:20px;margin-bottom:18px;">
           <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">Nhân vật nói với bạn</div>
-          <div class="pinyin" style="font-size:16px;">${colorizeTonePinyin(turn.npcPinyin)}</div>
+          ${showPinyin && turn.npcPinyin ? `<div class="pinyin" style="font-size:16px;">${colorizeTonePinyin(turn.npcPinyin)}</div>` : ''}
           <div class="hanzi" style="font-size:28px;margin:4px 0;">${escapeHtml(formatHanziForDisplay(turn.npcHanzi))}</div>
           <div style="font-size:14.5px;color:var(--ac-muted);margin-bottom:12px;">${escapeHtml(turn.npcVi)}</div>
           <button type="button" class="btn btn-sm btn-listen" data-rp-play>Nghe lại câu hỏi</button>
@@ -613,7 +620,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
             .map(
               (o) => `
               <button type="button" class="yw-match-card ${rpAnswered && o.correct ? 'is-correct' : rpAnswered && rpAnswered.picked === o.hanzi && !rpAnswered.ok ? 'is-wrong' : ''}" data-rp-pick="${escapeHtml(o.hanzi)}" data-rp-ok="${o.correct ? '1' : '0'}" style="text-align:left;align-items:flex-start;padding:13px 16px;" ${rpAnswered ? 'disabled' : ''}>
-                <span class="pinyin" style="font-size:13.5px;">${colorizeTonePinyin(o.pinyin)}</span>
+                ${(showPinyin || rpAnswered) && o.pinyin ? `<span class="pinyin" style="font-size:13.5px;">${colorizeTonePinyin(o.pinyin)}</span>` : ''}
                 <span class="hanzi" style="font-size:21px;">${escapeHtml(formatHanziForDisplay(o.hanzi))}</span>
                 <span style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(o.vi)}</span>
               </button>
@@ -635,6 +642,10 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
       </section>
     `;
 
+    shell.body.querySelector('[data-rd-toggle-py]')?.addEventListener('click', () => {
+      showPinyin = !showPinyin;
+      render();
+    });
     shell.body.querySelector('[data-rp-play]')?.addEventListener('click', () => {
       if (turn.npcAudio) {
         void audioService.play(turn.npcAudio, 1);

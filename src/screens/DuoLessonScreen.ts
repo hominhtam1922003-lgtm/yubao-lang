@@ -509,12 +509,9 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         : stageId === 1 && learnerLevel <= 2
           ? true
           : shouldShowPinyinForStage(stageId, settings.pinyinMode, isLegendary);
-  let userPinnedPinyin: boolean | null =
-    userManuallyDisabledPinyin
-      ? false
-      : opts.mode === 'unit' && stageId === 1 && !isLegendary && learnerLevel <= 2
-        ? true
-        : null;
+  let userPinnedPinyin: boolean | null = userManuallyDisabledPinyin ? false : null;
+  /** Lựa chọn gạt Pinyin tức thì trên chính câu Nghe thuần (`hidePinyinBeforeAnswer`) — tự reset về mặc định Tắt khi sang câu mới. */
+  let questionPinyinOverride: boolean | null = null;
   let feedback: {
     ok: boolean;
     msg: string;
@@ -1162,6 +1159,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       return;
     }
     qIdx += 1;
+    questionPinyinOverride = null;
     persistDuoDraft(qIdx);
     initQuestionState(queue[qIdx]);
     render();
@@ -1703,20 +1701,22 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         : Array.from({ length: maxHearts }, (_, i) => (i < hearts ? UI_SVG.heartFull : UI_SVG.heartEmpty)).join('');
 
     const isToneQuiz = q.kind === 'tone-identify' || q.kind === 'tone-pair';
-    const hideByNewMode =
-      userPinnedPinyin === null &&
-      settings.pinyinMode === 'new' &&
-      !q.isNewWord &&
-      q.kind !== 'listen-meaning' &&
-      q.kind !== 'meaning-to-hanzi';
-    const effectiveTogglePy =
-      userPinnedPinyin !== null
-        ? userPinnedPinyin
-        : isToneQuiz
-          ? false
-          : supportAutoPinyin
-            ? true
-            : showPinyin && !q.hidePinyinBeforeAnswer && !hideByNewMode;
+    const resolveEffectiveTogglePy = (targetQ: DuoQuestion): boolean => {
+      if (targetQ.kind === 'tone-identify' || targetQ.kind === 'tone-pair') return false;
+      // Chế độ Nghe thuần (`hidePinyinBeforeAnswer`): mặc định Tắt, nhưng bấm nút gạt/phím P áp hiệu lực TỨC THÌ ngay trong câu!
+      if (targetQ.hidePinyinBeforeAnswer) {
+        return questionPinyinOverride !== null ? questionPinyinOverride : false;
+      }
+      if (userPinnedPinyin !== null) return userPinnedPinyin;
+      if (supportAutoPinyin) return true;
+      const hideByNew =
+        settings.pinyinMode === 'new' &&
+        !targetQ.isNewWord &&
+        targetQ.kind !== 'listen-meaning' &&
+        targetQ.kind !== 'meaning-to-hanzi';
+      return showPinyin && !hideByNew;
+    };
+    const effectiveTogglePy = resolveEffectiveTogglePy(q);
     const effectiveShowPy = feedback
       ? true
       : isPlacement
@@ -1798,10 +1798,11 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             .map((opt) => {
               const isRight = feedback && opt.value === q.answer;
               const matchW = stageWordIndex.get(opt.label);
+              const optPy = opt.sub || matchW?.pinyin || pinyinForHanzi(opt.label);
               return `
                 <button type="button" class="yw-match-card ${isPreschool ? 'kids-option-card' : ''} ${isRight ? 'is-correct' : ''}" data-duo-opt="${escapeHtml(opt.value)}" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''} ${feedback ? 'disabled' : ''}>
                   ${isPreschool ? renderVisualCueTileHtml(matchW?.meaningVi ?? opt.label, opt.label, 54) : ''}
-                  ${(feedback || effectiveShowPy) && opt.sub ? `<span class="pinyin" style="font-size:14.5px;">${colorizeTonePinyin(opt.sub)}</span>` : ''}
+                  ${(feedback || effectiveShowPy) && optPy ? `<span class="pinyin" style="font-size:14.5px;">${colorizeTonePinyin(optPy)}</span>` : ''}
                   <span class="hanzi" style="font-size:34px;">${escapeHtml(formatHanziForDisplay(opt.label))}</span>
                 </button>
               `;
@@ -1959,7 +1960,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           <div style="text-align:center;padding:12px 20px;border-radius:16px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
             <div style="font-size:12px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(rc.structureVi)}</div>
             <div class="hanzi" style="font-size:38px;margin:2px 0;">${feedback ? escapeHtml(formatHanziForDisplay(rc.char)) : '？'}</div>
-            <div class="pinyin" style="font-size:15px;">${colorizeTonePinyin(rc.pinyin)}</div>
+            ${effectiveShowPy && rc.pinyin ? `<div class="pinyin" style="font-size:15px;">${colorizeTonePinyin(rc.pinyin)}</div>` : ''}
             <div style="font-size:13.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(rc.meaningVi)}</div>
           </div>
         </div>
@@ -2002,7 +2003,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         <div style="display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap;margin:16px 0 18px;padding:22px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);">
           <div data-duo-hw-target class="ac-mizige"></div>
           <div style="max-width:270px;display:flex;flex-direction:column;gap:8px;">
-            <div class="pinyin" style="font-size:19px;">${colorizeTonePinyin(q.pinyin ?? '')}</div>
+            ${effectiveShowPy && q.pinyin ? `<div class="pinyin" style="font-size:19px;">${colorizeTonePinyin(q.pinyin)}</div>` : ''}
             <div style="font-size:16px;font-weight:700;color:var(--ac-ink);">Nghĩa: ${escapeHtml(q.meaningVi ?? '')}</div>
             <div style="font-size:13.5px;color:var(--ac-brand-text);font-weight:700;" data-duo-hw-hint>${escapeHtml(strokeHint)}</div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
@@ -2167,13 +2168,15 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             ${
-              !isLegendary && !isPlacement
+              !isLegendary && !isPlacement && !isToneQuiz
                 ? `<button type="button" class="btn btn-sm ${effectiveTogglePy ? 'btn-comm' : 'btn-soft'}" data-duo-toggle-py>
                     Pinyin: ${effectiveTogglePy ? 'Bật' : 'Tắt'}
                   </button>`
-                : isPlacement
-                  ? `<span class="yw-room-pill is-sky">Xếp cấp · Chấm chuẩn</span>`
-                  : `<span class="yw-room-pill is-legendary">Ẩn Pinyin · Huyền Thoại</span>`
+                : isToneQuiz
+                  ? `<span class="yw-room-pill" data-tone-py-locked>Ẩn Pinyin · Luyện thanh điệu</span>`
+                  : isPlacement
+                    ? `<span class="yw-room-pill is-sky">Xếp cấp · Chấm chuẩn</span>`
+                    : `<span class="yw-room-pill is-legendary">Ẩn Pinyin · Huyền Thoại</span>`
             }
           </div>
         </div>
@@ -2449,10 +2452,14 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     });
     shell.body.querySelector('[data-duo-toggle-py]')?.addEventListener('click', () => {
       const nextVal = !effectiveTogglePy;
-      showPinyin = nextVal;
-      userPinnedPinyin = nextVal;
-      supportAutoPinyin = false;
-      void saveSettings({ pinyinMode: nextVal ? 'all' : 'off' });
+      if (q.hidePinyinBeforeAnswer) {
+        questionPinyinOverride = nextVal;
+      } else {
+        showPinyin = nextVal;
+        userPinnedPinyin = nextVal;
+        supportAutoPinyin = false;
+        void saveSettings({ pinyinMode: nextVal ? 'all' : 'off' });
+      }
       render();
     });
 
@@ -2834,11 +2841,29 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     const tag = document.activeElement?.tagName;
     const typingInField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
     if (!typingInField && !isLegendary && !isPlacement && (e.key === 'p' || e.key === 'P')) {
-      const nextVal = userPinnedPinyin !== null ? !userPinnedPinyin : !(showPinyin || supportAutoPinyin);
-      showPinyin = nextVal;
-      userPinnedPinyin = nextVal;
-      supportAutoPinyin = false;
-      void saveSettings({ pinyinMode: nextVal ? 'all' : 'off' });
+      const curQ = queue[qIdx];
+      if (!curQ || curQ.kind === 'tone-identify' || curQ.kind === 'tone-pair') return;
+      if (curQ.hidePinyinBeforeAnswer) {
+        const curEffective = questionPinyinOverride !== null ? questionPinyinOverride : false;
+        questionPinyinOverride = !curEffective;
+      } else {
+        const hideByNew =
+          settings.pinyinMode === 'new' &&
+          !curQ.isNewWord &&
+          curQ.kind !== 'listen-meaning' &&
+          curQ.kind !== 'meaning-to-hanzi';
+        const curEffective =
+          userPinnedPinyin !== null
+            ? userPinnedPinyin
+            : supportAutoPinyin
+              ? true
+              : showPinyin && !hideByNew;
+        const nextVal = !curEffective;
+        showPinyin = nextVal;
+        userPinnedPinyin = nextVal;
+        supportAutoPinyin = false;
+        void saveSettings({ pinyinMode: nextVal ? 'all' : 'off' });
+      }
       render();
       return;
     }
