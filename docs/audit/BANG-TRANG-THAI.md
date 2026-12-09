@@ -19,7 +19,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-011 | Cơ chế phạt đang bật: trừ tim, hồi tim bằng gem, streak freeze bán gem |  |  | CHƯA LÀM |
 | YL-012 | Mic thu âm lỗi trên iPhone/iPadOS — 6 điểm gãy trong recorder.ts |  |  | CHƯA LÀM |
 | YL-013 | Điểm % phát âm giả + suy luận lỗi thanh từ ASR | A |  | ĐANG LÀM |
-| YL-014 | Pinyin mặc định tắt cho người mới bắt đầu | B |  | ĐANG LÀM |
+| YL-014 | Pinyin mặc định tắt cho người mới bắt đầu | B |  | CHỜ NGHIỆM THU |
 | YL-015 | Câu ví dụ ZH rò rỉ từ stage sau ở quy mô lớn |  |  | CHƯA LÀM |
 | YL-016 | Bài đọc ZH rò rỉ + trường knownPercent là số ước lượng sai lệch |  |  | CHƯA LÀM |
 | YL-017 | Nguyên nhân gốc rò rỉ: hư từ cơ bản bị xếp stage quá cao |  |  | CHƯA LÀM |
@@ -137,7 +137,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-130 | Người học lớn tuổi/khuyết tật tiếp cận kém (chữ nhỏ, tương phản thấp, không hỗ t |  |  | CHƯA LÀM |
 | YL-131 | Học lúc mệt/ồn/mất tập trung — dữ liệu buổi nhiễu bị tính như điểm yếu thật |  |  | CHƯA LÀM |
 | YL-132 | Lệ thuộc gợi ý và đáp án mẫu — thuộc trong app, không dùng được ngoài đời |  |  | CHƯA LÀM |
-| YL-133 | Dữ liệu học lưu chưa mã hoá trong trình duyệt (localStorage/IndexedDB) — máy dùn | K |  | ĐANG LÀM |
+| YL-133 | Dữ liệu học lưu chưa mã hoá trong trình duyệt (localStorage/IndexedDB) — máy dùn | K |  | CHỜ NGHIỆM THU |
 | YL-134 | Firebase web API key hardcode trong repo công khai, còn trong lịch sử git | K |  | CHỜ NGHIỆM THU |
 | YL-135 | Bản thu giọng người học (gồm giọng trẻ em) không có chính sách vòng đời — không  |  |  | CHƯA LÀM |
 | YL-136 | XSS qua nội dung hiển thị — tên người dùng/nội dung tự do đánh cắp phiên | K |  | ĐANG LÀM |

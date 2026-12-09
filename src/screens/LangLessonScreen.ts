@@ -47,11 +47,14 @@ import {
   saveLangActiveStage,
 } from '../services/langProgressStore';
 import {
+  getLangHintsPreference,
+  setLangHintsPreference,
+} from '../services/hintPreferenceStore';
+import {
   getEnglishAccent,
   getJapaneseFuriganaEnabled,
   preloadLangAudioManifest,
   renderAudioSourceChipHtml,
-  setJapaneseFuriganaEnabled,
   speakLangText,
   stopLangSpeech,
 } from '../services/langSpeech';
@@ -380,14 +383,22 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   let attemptCount = 0;
   let earnedXp = 0;
   const isPlacement = opts.mode === 'placement';
+  const savedLangHintPref = getLangHintsPreference(lang);
   let showHints = isPlacement
     ? true
-    : !isLegendary &&
-      (unit.stage === 1 && (settings.startingLevel ?? 1) <= 2
-        ? true
-        : !brainPlan.hideHintsByDefault && (lang === 'en' ? true : getJapaneseFuriganaEnabled()));
+    : isLegendary
+      ? false
+      : savedLangHintPref !== null
+        ? savedLangHintPref
+        : unit.stage === 1 && (settings.startingLevel ?? 1) <= 2
+          ? true
+          : !brainPlan.hideHintsByDefault && (lang === 'en' ? true : getJapaneseFuriganaEnabled());
   let userPinnedHints: boolean | null =
-    opts.mode === 'unit' && unit.stage === 1 && !isLegendary && (settings.startingLevel ?? 1) <= 2 ? true : null;
+    savedLangHintPref !== null
+      ? savedLangHintPref
+      : opts.mode === 'unit' && unit.stage === 1 && !isLegendary && (settings.startingLevel ?? 1) <= 2
+        ? true
+        : null;
   let qStartedAt = Date.now();
   const autoStartLesson =
     typeof window !== 'undefined' && parseHashRoute(window.location.hash).query.get('autostart') === '1';
@@ -652,8 +663,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       isPlacement: opts.mode === 'placement',
       selfConfirmed: metaOpts?.selfConfirmed,
     });
-    // Nếu người học sai 2 câu liên tiếp -> tự bật lại gợi ý phiên âm/Furigana để kéo về vùng 80–85%
-    if (brainRes.band === 'support' && !isLegendary) {
+    // Chỉ tự hỗ trợ bật gợi ý khi người học CHƯA ghim lựa chọn tay (không bao giờ đè người đã tắt tay — YL-014)
+    if (brainRes.band === 'support' && !isLegendary && userPinnedHints === null) {
       showHints = true;
     }
     const isHardBirdbrain = combo >= 4 || brainRes.band === 'challenge';
@@ -1539,7 +1550,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     shell.body.querySelector('[data-ls-hints]')?.addEventListener('click', () => {
       showHints = !showHints;
       userPinnedHints = showHints;
-      if (lang === 'ja') setJapaneseFuriganaEnabled(showHints);
+      setLangHintsPreference(lang, showHints);
       render();
     });
     shell.body.querySelectorAll<HTMLElement>('[data-kids-speak-prompt]').forEach((b) => {
@@ -1718,14 +1729,14 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         pronReport = best.report;
         const matchedTranscript = best.transcript || res.transcript;
         const g = gradeLangTargetAnswer(lang, matchedTranscript, q.targetText ?? '', q.reading, q.phonetic);
-        if (g.ok || pronReport.scorePct >= 70) {
+        if (g.ok || pronReport.verdict === 'passed') {
           sessionOutcome.recordSpeaking('asr-passed');
           speakStatusIsErr = false;
-          speakStatus = `Máy nhận diện: “${matchedTranscript}” (Khớp ${pronReport.scorePct}%) — bấm "Tiếp tục" bên dưới.`;
-          finishQ(true, q, `Phát âm tốt (${pronReport.scorePct}%)! Máy nhận diện: "${matchedTranscript}".`);
+          speakStatus = `Đạt — máy nghe ra thành “${matchedTranscript}”. Bấm "Tiếp tục" bên dưới.`;
+          finishQ(true, q, `Đạt — máy nghe ra thành “${matchedTranscript}”.`);
         } else {
           sessionOutcome.recordSpeaking('asr-below-threshold');
-          // DT2-080: Lượt ASR trượt (<70%) ghi ok=false để theta.speak có lực kéo 2 chiều
+          // DT2-080: Lượt ASR trượt ghi ok=false để theta.speak có lực kéo 2 chiều
           recordBrainAttempt({
             lang,
             questionKind: 'quick-speak',
@@ -1734,7 +1745,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             isPlacement: opts.mode === 'placement',
           });
           speakStatusIsErr = true;
-          speakStatus = `Chưa đạt (${pronReport.scorePct}% / cần ≥70%) — máy nghe được “${matchedTranscript}”. Hãy nghe mẫu và bấm "Nói lại để chấm điểm".`;
+          speakStatus = `Chưa rõ — máy nghe ra thành “${matchedTranscript}”. ${pronReport.tipVi}`;
           render();
         }
       } catch (err) {
@@ -1832,6 +1843,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     if (!typing && !isLegendary && !isPlacement && (e.key === 'p' || e.key === 'P')) {
       showHints = !showHints;
       userPinnedHints = showHints;
+      setLangHintsPreference(lang, showHints);
       render();
       return;
     }

@@ -109,10 +109,14 @@ describe('YL-010: Onboarding tối đa 2 màn, hỏi band tuổi ngay màn 1, v�
 
     // Chạm 2: bấm "Vào Bài 1 ngay →"
     root.querySelector<HTMLButtonElement>('[data-ob-start]')?.click();
-    await flush(50);
+    for (let i = 0; i < 40 && !window.location.hash.includes('#/duo/unit/1/1'); i++) {
+      await flush(15);
+    }
     window.dispatchEvent(new HashChangeEvent('hashchange'));
     await waitForRouterIdle();
-    await flush(40);
+    for (let i = 0; i < 40 && !root.querySelector('.yw-study-stage.is-age-4-6'); i++) {
+      await flush(15);
+    }
 
     const elapsedSec = (Date.now() - t0) / 1000;
     expect(elapsedSec).toBeLessThan(60);

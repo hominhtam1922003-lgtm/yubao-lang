@@ -95,6 +95,7 @@ import {
   recordMistakeInFsrs,
   recordStudyActivity,
   resolveMistakeInFsrs,
+  saveSettings,
 } from '../services/srsEngine';
 import {
   getAdaptiveSessionPlan,
@@ -416,19 +417,26 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   let attemptCount = 0;
   let skippedCount = 0;
   let earnedXp = 0;
-  // Cấp 1 ở chế độ bài học thường (unit) cho người mới (mức 1-2) luôn mặc định BẬT Pinyin;
-  // Bài Kiểm tra Xếp cấp (placement) tuân thủ chặt ẩn/hiện Pinyin theo từng cấp độ để tránh lộ đáp án!
+  // YL-014: Người mới / Chặng 1 mặc định BẬT Pinyin; nếu người học đã chủ động tắt tay (`pinyinMode === 'off'`),
+  // ghi nhớ tuyệt đối lựa chọn đó và KHÔNG tự bật lại đè kể cả khi vào vùng support!
   const isPlacement = opts.mode === 'placement';
   const learnerLevel = settings.startingLevel ?? 1;
+  const userManuallyDisabledPinyin = settings.pinyinMode === 'off';
   let showPinyin = isPlacement
     ? true
-    : stageId === 1 && !isLegendary && learnerLevel <= 2
-      ? true
-      : learnerLevel >= 5 && settings.pinyinMode === 'off'
+    : isLegendary
+      ? false
+      : userManuallyDisabledPinyin
         ? false
-        : shouldShowPinyinForStage(stageId, settings.pinyinMode, isLegendary);
+        : stageId === 1 && learnerLevel <= 2
+          ? true
+          : shouldShowPinyinForStage(stageId, settings.pinyinMode, isLegendary);
   let userPinnedPinyin: boolean | null =
-    opts.mode === 'unit' && stageId === 1 && !isLegendary && learnerLevel <= 2 ? true : null;
+    userManuallyDisabledPinyin
+      ? false
+      : opts.mode === 'unit' && stageId === 1 && !isLegendary && learnerLevel <= 2
+        ? true
+        : null;
   let feedback: {
     ok: boolean;
     msg: string;
@@ -732,7 +740,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       isPlacement,
       selfConfirmed: metaOpts?.selfConfirmed,
     });
-    if (brainRes.band === 'support' && !isLegendary) {
+    // Chỉ tự hỗ trợ bật Pinyin khi người học CHƯA ghim lựa chọn tay (không bao giờ đè người đã tắt tay — YL-014)
+    if (brainRes.band === 'support' && !isLegendary && userPinnedPinyin === null) {
       showPinyin = true;
     }
     reviewLog.push({
@@ -1653,28 +1662,27 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       const py = q.pinyin || (q.hanzi ? pinyinForHanzi(q.hanzi) : '');
       const canRec = recorder.supported;
       const scoreHtml = lastSpeechScore
-        ? `<div style="margin-top:14px;padding:14px 16px;border-radius:16px;background:${lastSpeechScore.scorePct >= 70 ? 'var(--ac-brand-soft)' : 'var(--ac-err-soft)'};border:1.5px solid ${lastSpeechScore.scorePct >= 70 ? 'var(--ac-brand)' : 'var(--ac-err)'};">
+        ? `<div data-speak-verdict="${lastSpeechScore.verdict}" style="margin-top:14px;padding:14px 16px;border-radius:16px;background:${lastSpeechScore.verdict === 'passed' ? 'var(--ac-brand-soft)' : 'var(--ac-err-soft)'};border:1.5px solid ${lastSpeechScore.verdict === 'passed' ? 'var(--ac-brand)' : 'var(--ac-err)'};">
             <div style="font-weight:800;font-size:14.5px;margin-bottom:8px;color:var(--ac-ink);">
-              Độ chính xác phát âm: ${lastSpeechScore.scorePct}% (${lastSpeechScore.correctCount}/${lastSpeechScore.targetChars.length} chữ chuẩn)
+              Kết quả nhận dạng giọng nói: ${escapeHtml(lastSpeechScore.verdictLabelVi)} (${lastSpeechScore.correctCount}/${lastSpeechScore.targetChars.length} chữ máy nghe khớp)
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
               ${lastSpeechScore.chars
                 .map((c) => {
-                  const bg = c.status === 'correct' ? '#BBF7D0' : c.toneOnly ? '#FEF08A' : '#FECACA';
+                  const bg = c.status === 'correct' ? '#BBF7D0' : '#FECACA';
                   const title =
                     c.status === 'correct'
-                      ? 'Phát âm chuẩn'
-                      : c.toneOnly
-                        ? `Đúng âm, lệch thanh điệu (máy nghe: ${c.heard ?? ''})`
-                        : c.heard
-                          ? `Máy nghe: ${c.heard}`
-                          : 'Chưa nghe rõ chữ này';
+                      ? 'Máy nghe khớp chữ này'
+                      : c.heard
+                        ? `Máy nghe ra thành: ${c.heard}`
+                        : 'Chưa nghe rõ chữ này';
                   return `<span class="hanzi" title="${escapeHtml(title)}" style="padding:4px 10px;border-radius:10px;font-size:21px;background:${bg};color:#0F172A;">${escapeHtml(formatHanziForDisplay(c.char))}</span>`;
                 })
                 .join('')}
             </div>
-            ${lastSpeechScore.chars.some((c) => c.toneOnly) ? `<div style="font-size:12px;font-weight:700;color:#854D0E;margin-bottom:4px;">Màu vàng = đúng âm tiết nhưng lệch thanh điệu.</div>` : ''}
-            ${lastHeardText ? `<div style="font-size:12.5px;color:var(--ac-muted);">Máy nhận diện: “${escapeHtml(lastHeardText)}”</div>` : ''}
+            <div style="font-size:12.5px;color:var(--ac-ink-2);font-weight:600;margin-bottom:4px;">${escapeHtml(lastSpeechScore.reasonVi)}</div>
+            ${lastHeardText ? `<div style="font-size:12px;color:var(--ac-muted);margin-bottom:2px;">Bản chép nghe được: “${escapeHtml(lastHeardText)}”</div>` : ''}
+            <div style="font-size:11.5px;color:var(--ac-muted);">Lưu ý: nhận dạng giọng nói chỉ kiểm chữ máy nghe được, chưa đánh giá thanh điệu độc lập.</div>
           </div>`
         : '';
 
@@ -2020,6 +2028,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     shell.body.querySelector('[data-duo-toggle-py]')?.addEventListener('click', () => {
       showPinyin = !showPinyin;
       userPinnedPinyin = showPinyin;
+      void saveSettings({ pinyinMode: showPinyin ? 'all' : 'off' });
       render();
     });
 
@@ -2234,14 +2243,14 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         lastHeardText = best.transcript || res.transcript;
         const sc = best.score;
         lastSpeechScore = sc;
-        if (sc.scorePct >= 70) {
+        if (sc.verdict === 'passed') {
           sessionOutcome.recordSpeaking('asr-passed');
           speakStatusIsErr = false;
-          speakStatus = `Phát âm chuẩn (${sc.scorePct}%)! Bấm "Tiếp tục" bên dưới để sang câu tiếp theo.`;
-          finishQuestion(true, q, `Phát âm đạt ${sc.scorePct}% (${sc.correctCount}/${sc.targetChars.length} chữ chuẩn)!`);
+          speakStatus = `Đạt — ${sc.reasonVi} Bấm "Tiếp tục" bên dưới để sang câu tiếp theo.`;
+          finishQuestion(true, q, `Đạt — ${sc.reasonVi}`);
         } else {
           sessionOutcome.recordSpeaking('asr-below-threshold');
-          // DT2-080: Lượt ASR trượt (<70%) ghi ok=false vào brain để theta.speak có lực kéo hai chiều
+          // DT2-080: Lượt ASR trượt ghi ok=false vào brain để theta.speak có lực kéo hai chiều
           recordBrainAttempt({
             lang: 'zh',
             questionKind: 'quick-speak',
@@ -2250,7 +2259,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             isPlacement,
           });
           speakStatusIsErr = true;
-          speakStatus = `Chưa đạt (${sc.scorePct}% / cần ≥70%) — nghe mẫu rồi bấm "Nói lại để chấm điểm" đọc rõ các chữ màu vàng/đỏ nhé.`;
+          speakStatus = `Chưa rõ — ${sc.reasonVi} Nghe mẫu rồi bấm "Nói lại để chấm điểm" đọc rõ các chữ màu đỏ nhé.`;
           render();
         }
       } catch (err) {
@@ -2360,6 +2369,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     if (!typingInField && !isLegendary && !isPlacement && (e.key === 'p' || e.key === 'P')) {
       showPinyin = !showPinyin;
       userPinnedPinyin = showPinyin;
+      void saveSettings({ pinyinMode: showPinyin ? 'all' : 'off' });
       render();
       return;
     }
