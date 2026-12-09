@@ -329,7 +329,11 @@ export function checkZhPinyinIntegrity({ root = DEFAULT_ROOT } = {}) {
 }
 
 // =========================================================================
-// 3. YL-029 — JA Hepburn romaji convention gate for `っち` (`tch` only, no `cch`)
+// 3. YL-029 / DT2-022 / DT2-023 — JA Hepburn romaji convention gate
+//    - `っち` -> `tch` only (no `cch`) [YL-029 / DT2-023]
+//    - Published vowel-based long-vowel convention [DT2-022]:
+//      ū/ā use macron; native Japanese long-o (おお/おう, reading without ー) uses written-out oo/ou (no ō macron);
+//      katakana loanwords (reading with ー) keep ō macron.
 // =========================================================================
 export function verifyJaRomajiTchi(reading, romaji) {
   const r = String(reading || '').trim();
@@ -345,8 +349,20 @@ export function verifyJaRomajiTchi(reading, romaji) {
   return { ok: issues.length === 0, issues };
 }
 
+export function verifyJaRomajiLongO(reading, romaji) {
+  const r = String(reading || '').trim();
+  const rom = String(romaji || '').trim();
+  if (!/[ōŌ]/.test(rom)) return { ok: true, issues: [] };
+  // Native Japanese words (no katakana prolonged sound mark ー in reading) must spell out oo/ou
+  if (!r.includes('ー')) {
+    return { ok: false, issues: [`JA_ROMAJI_NATIVE_O_MACRON:reading=${r},romaji=${rom}(expected_oo_or_ou)`] };
+  }
+  return { ok: true, issues: [] };
+}
+
 export function checkJaRomajiConventions({ root = DEFAULT_ROOT } = {}) {
   let tchiChecked = 0;
+  let longOChecked = 0;
   const errors = [];
   for (const s of [1, 2, 3, 4]) {
     const rel = `content/ja/stage-${s}/words.json`;
@@ -360,9 +376,14 @@ export function checkJaRomajiConventions({ root = DEFAULT_ROOT } = {}) {
         const res = verifyJaRomajiTchi(w.reading, w.phonetic);
         if (!res.ok) errors.push({ file: rel, id: w.id, text: w.text, reading: w.reading, phonetic: w.phonetic, issues: res.issues });
       }
+      if (/[ōŌ]/.test(String(w.phonetic || '')) || /おお|おう/.test(String(w.reading || ''))) {
+        longOChecked++;
+        const resO = verifyJaRomajiLongO(w.reading, w.phonetic);
+        if (!resO.ok) errors.push({ file: rel, id: w.id, text: w.text, reading: w.reading, phonetic: w.phonetic, issues: resO.issues });
+      }
     }
   }
-  return { ok: errors.length === 0, tchiChecked, errors };
+  return { ok: errors.length === 0, tchiChecked, longOChecked, errors };
 }
 
 // =========================================================================

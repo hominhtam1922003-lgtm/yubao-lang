@@ -841,7 +841,7 @@
       "unitId": 5,
       "text": "遠い",
       "reading": "とおい",
-      "phonetic": "tōi",
+      "phonetic": "tooi",
       "meaningVi": "xa xôi",
       "example": {
         "target": "空港から市内まで少し遠いです。",
@@ -4551,7 +4551,7 @@
       "unitId": 7,
       "text": "氷",
       "reading": "こおり",
-      "phonetic": "kōri",
+      "phonetic": "koori",
       "meaningVi": "nước đá / băng",
       "example": {
         "target": "氷を少し入れてください。",
@@ -4847,7 +4847,7 @@
       "unitId": 8,
       "text": "大きい",
       "reading": "おおきい",
-      "phonetic": "ōkii",
+      "phonetic": "ookii",
       "meaningVi": "to lớn",
       "example": {
         "target": "東京駅はとても大きいです。",
@@ -5144,7 +5144,7 @@
       "unitId": 8,
       "text": "多い",
       "reading": "おおい",
-      "phonetic": "ōi",
+      "phonetic": "ooi",
       "meaningVi": "nhiều",
       "example": {
         "target": "休日は観光客が多いです。",
@@ -7944,7 +7944,7 @@
       "unitId": 7,
       "text": "大雨",
       "reading": "おおあめ",
-      "phonetic": "ōame",
+      "phonetic": "ooame",
       "meaningVi": "mưa to xối xả",
       "example": {
         "target": "大雨警報が出ているので気をつけて。",

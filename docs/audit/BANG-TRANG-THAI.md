@@ -109,7 +109,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-102 | Không có kiểm tra trì hoãn — tưởng đã thuộc vì mới ôn xong | A |  | ĐÃ ĐÓNG |
 | YL-103 | Dạy ngữ pháp sai phạm vi áp dụng — đúng mẫu câu, sai điều kiện dùng |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-104 | Câu mẫu/collocation không tự nhiên do dịch máy, ghép từ theo từ điển |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
-| YL-105 | Không dạy phân biệt từ gần nghĩa — người học dùng lẫn từ đồng/trường nghĩa |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt; Tab A đã xong phần engine lọc sense-overlap ở YL-026; phần nội dung gloss/usageNoteVi YL-024/DT2-037/DT2-042/YL-151 thuộc C)* |
+| YL-105 | Không dạy phân biệt từ gần nghĩa — người học dùng lẫn từ đồng/trường nghĩa | A *(phần engine; nội dung chờ C)* |  | ĐANG LÀM *(xây nearSynonymEngine.ts: phân cụm gần nghĩa, coachTip phân biệt khi nhầm & drill ngữ cảnh đối chiếu trong taught_set; phần gloss/usageNoteVi thuộc C)* |
 | YL-106 | Tab bị iOS Safari giết giữa buổi khi phát audio kèm phân tích F0 (jetsam; con số |  |  | ĐÃ ĐÓNG *(chấp nhận rủi ro — Gaia duyệt theo uỷ quyền của user 09/12/2026, đã rà từng mã)* |
 | YL-107 | Tải kho audio lớn làm nghẽn mạng 3G/4G, tốn cước người học (số file đúng: 8.463  |  |  | ĐÃ RÚT |
 | YL-108 | Mạng rớt giữa buổi làm phiên dở dang, đáp án/điểm không được ghi |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
@@ -182,8 +182,8 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-019 | Cache audio/strokes không có trần + không xin quyền lưu bền (nối YL-039) | A |  | ĐÃ ĐÓNG |
 | DT2-020 | Font CJK vừa nặng vừa thiếu glyph; không có font Nhật | C |  | CHƯA LÀM |
 | DT2-021 | Dữ liệu stage tải nguyên khối dù bài chỉ dùng 6 từ |  |  | CHƯA LÀM |
-| DT2-022 | Romaji âm dài: quy ước ngầm theo nguyên âm chưa được công bố — 7 mục ō-macron lệ | C |  | CHƯA LÀM |
-| DT2-023 | Họ っち viết 3 kiểu romaji trong 3 mục | C |  | CHƯA LÀM |
+| DT2-022 | Romaji âm dài: quy ước ngầm theo nguyên âm chưa được công bố — 7 mục ō-macron lệ | C |  | CHỜ NGHIỆM THU *(công bố quy ước âm dài theo nguyên âm: ū/ā macron, ō gốc Nhật viết liền oo/ou, ō katakana giữ macron; đã sửa đủ 7 mục 大盛り oomori · 遠い tooi · 氷 koori · 大きい ookii · 多い ooi · 大雨 ooame · 省エネ shouene + cổng cứng checkJaLongVowelRomaji)* |
+| DT2-023 | Họ っち viết 3 kiểu romaji trong 3 mục | C |  | CHỜ NGHIỆM THU *(trùng YL-029 đã ĐÃ ĐÓNG: 3/3 mục 抹茶 matcha · ストレッチ sutoretchi · 出張 shutchou đã thống nhất 1 kiểu + cổng cứng yl029_jaRomajiTchi = 0 lỗi)* |
 | DT2-024 | 12 mục pinyin sai xác nhận (gồm cụm đa âm sai cách đọc theo ngữ cảnh) | C |  | CHỜ NGHIỆM THU *(đã sửa đủ 34 lượt trên 7 file: 遛狗 liú→liù ×19, 成为 wèi→wéi, 接种 zhǒng→zhòng ×2, 不得了 le→liǎo ×2, 睡觉 jué→jiào, 成绩 jī→jì, 麻将 jiāng→jiàng, 栅栏 shān→zhà, 照片 piān→piàn, 各奔东西 bēn→bèn, 咖哩 kā lī→kā lǐ ×2, 四个人 sì kǒu→sì gè, 着名→著名; cắm cổng cứng tầng câu checkZhSentencePolyphonePinyin 12 luật + test gieo thử)* |
 | DT2-025 | Biến điệu 一/不 không có quy ước thống nhất trong toàn kho | C |  | CHƯA LÀM |
 | DT2-026 | Quy ước thanh trung tính nửa vời | C |  | CHƯA LÀM |
@@ -193,18 +193,18 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-030 | Chữ phồn thể lẫn vào corpus giản thể: 21 lượt / 12 ký tự / 16 câu | C |  | ĐÃ ĐÓNG |
 | DT2-031 | 10 ca cách đọc cấp câu JA sai thật (gồm 1 ca đọc sang từ khác hẳn) | C |  | ĐÃ ĐÓNG |
 | DT2-032 | Không có cổng kiểm cách đọc ở TẦNG CÂU cho JA (cấp từ đạt 0% sai, cấp câu vẫn lọ | C |  | ĐÃ ĐÓNG |
-| DT2-033 | 16 câu pattern `exampleTarget` không có trường reading | C |  | CHƯA LÀM |
+| DT2-033 | 16 câu pattern `exampleTarget` không có trường reading | C |  | ĐANG LÀM |
 | DT2-034 | Ký hiệu hàng ヴァ không thống nhất | C |  | ĐÃ ĐÓNG |
 | DT2-035 | Readings của 2 track phụ khai knownPercent = 100 phẳng ở 100% bài (giá trị giữ c | C |  | ĐÃ ĐÓNG |
 | DT2-036 | Kho câu ví dụ EN "loãng" ở cấp toàn kho: 8 khung chiếm 62% token, chỉ luân chuyể | C |  | CHƯA LÀM |
 | DT2-037 | Gloss không nhất quán đáng lo ở 19 nhóm headword (gồm 4 ca mâu thuẫn thật) | C |  | CHƯA LÀM |
-| DT2-038 | 7 câu khuôn trích nguyên dạng từ điển viết thường cho 7 ngày trong tuần | C |  | CHƯA LÀM |
+| DT2-038 | 7 câu khuôn trích nguyên dạng từ điển viết thường cho 7 ngày trong tuần | C |  | ĐANG LÀM |
 | DT2-039 | Phủ audio EN/JA sụp sau stage 1: câu ví dụ 5.346 câu gần như 0%, từ vựng stage 2 *(sinh full bằng Edge theo lệnh user 09/12; huỷ D-11)* | C |  | ĐÃ ĐÓNG |
 | DT2-040 | 66 file audio mồ côi + 16 mục manifest thừa trỏ tới text không còn tồn tại *(K đã shard header MP3 ZH/EN/JA + giữ 100% file + bắt MP3 hỏng gieo thử, không nới trần 60s)* | C |  | ĐÃ ĐÓNG |
 | DT2-041 | 4 ca lỗi dịch thật ở lớp dịch VI của ZH (gồm ca sai số tiền 500 → "ba nghìn tệ") | C |  | CHỜ NGHIỆM THU *(đã sửa đủ 4 ca: 五百→"năm trăm tệ" ở nang-cao/stage-2/lessons.json, 2 ca sót chữ Hán 收款→"thu tiền" ở bct/stage-2 readings & words, 初一→"lớp bảy" ở stage-4/words.json + cắm cổng cứng checkZhViTranslationClean chặn CJK lọt vào bản dịch VI)* |
 | DT2-042 | Hai kho từ EN trùng khái niệm không phối hợp: 16 cặp xác nhận cứng, không trường | C |  | CHƯA LÀM |
 | DT2-043 | Kho câu ví dụ JA bị MỘT khung duy nhất chiếm 49,9% — chỉ luân chuyển 13 types xu | C |  | CHƯA LÀM |
-| DT2-044 | 27 từ mang giá trị tần suất sentinel (1.000.000 / 9.999) do tra corpus trượt | C |  | CHƯA LÀM |
+| DT2-044 | 27 từ mang giá trị tần suất sentinel (1.000.000 / 9.999) do tra corpus trượt | C |  | ĐANG LÀM |
 | DT2-045 | TOÀN BỘ tính năng nét chữ chết: file dữ liệu đặt tên `#U<hex>.json`, code xin `< | K |  | ĐÃ RÚT |
 | DT2-046 | Dữ liệu nét thiếu 48 ký tự của 2 track (phủ 89,3%) và 37 dạng bộ thủ Kangxi *(đí | K |  | ĐÃ ĐÓNG |
 | DT2-047 | Ảnh chia sẻ og-image và icon-512 sản xuất xong nhưng chưa từng được nối dây | K |  | ĐÃ ĐÓNG |
