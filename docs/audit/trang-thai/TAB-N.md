@@ -4,7 +4,7 @@
 >
 > **Tuân thủ Luật Bảng Mới:** Tab N chỉ ghi tiến độ & bàn giao vào tệp này; **TUYỆT ĐỐI không sửa code** và **không sửa trực tiếp `docs/audit/BANG-TRANG-THAI.md`** (chỉ Gaia tổng hợp và lật `ĐÃ ĐÓNG` vào bảng chính). Sau hiệu lệnh `"đẩy"`, Tab N giữ đóng băng — không commit thêm cho tới khi run CI xanh.
 
-- **Cập nhật lần cuối (ĐÓNG BĂNG):** 09/12/2026 (~21:46, rà soát cuối đủ 5 tab trên `920c7f2b` & đóng băng [TONG-HOP-KHAI-BAO-LUOT-12.md](../TONG-HOP-KHAI-BAO-LUOT-12.md) + [GOI-CHOT-LUOT-12.md](../GOI-CHOT-LUOT-12.md) tại `090c54e6`, đồng bộ trọn [DANH-SACH-QUYET-DINH.md](../DANH-SACH-QUYET-DINH.md) tại commit đóng băng này).
+- **Cập nhật lần cuối (ĐÓNG BĂNG):** 09/12/2026 (~21:54, rút trọn bộ mẫu ngẫu nhiên cố định seed **744 mục** cho Vòng kiểm nội dung vào [MAU-KIEM-NOI-DUNG.md](../MAU-KIEM-NOI-DUNG.md) `5ae26b31`, cập nhật [DANH-SACH-QUYET-DINH.md](../DANH-SACH-QUYET-DINH.md) và đóng băng lại tài liệu Tab N chờ hiệu lệnh `"đẩy"`).
 
 ---
 
@@ -13,7 +13,7 @@
 | Nhóm công việc | Tệp sản phẩm chính | Trạng thái | Commit mới nhất |
 |---|---|---|---|
 | **Rà soát rủi ro & quyết định rủi ro** | `XU-LY-RUI-RO.md` (102/102 mã + cập nhật `YL-134` 4 Referrer / 3 API), `BANG-QUYET-DINH-RUI-RO.md` (13 mã nhóm b) | **XONG** | `83217559` *(cập nhật `YL-134` tối 09/12)* |
-| **Toàn bộ 28 Đặc tả & Nghiên cứu kỹ thuật (`SPEC-*`, `DAC-TA-*`, `NGHIEN-CUU-*`)** | 4 SPEC lớn, 20 `SPEC-YL-*`, `SPEC-DONG-GOI-STORE.md`, `SPEC-ANH-STORE.md`, `DAC-TA-KIEM-NOI-DUNG.md`, và **`NGHIEN-CUU-NHAP-VAI-GIONG.md`** *(phương án 0 đồng nhập vai giọng thật — **`CHƯA ĐƯỢC DUYỆT`**)* | **XONG** | **`38976e38`**, `4fe52adf`, `7f484bd4` |
+| **Toàn bộ 29 Đặc tả, Nghiên cứu & Bộ mẫu (`SPEC-*`, `DAC-TA-*`, `MAU-*`, `NGHIEN-CUU-*`)** | 4 SPEC lớn, 20 `SPEC-YL-*`, `SPEC-DONG-GOI-STORE.md`, `SPEC-ANH-STORE.md`, `DAC-TA-KIEM-NOI-DUNG.md`, **`MAU-KIEM-NOI-DUNG.md`** *(bộ mẫu ngẫu nhiên 744 mục cố định seed `2026120901/02/03`)*, và **`NGHIEN-CUU-NHAP-VAI-GIONG.md`** *(`CHƯA ĐƯỢC DUYỆT`)* | **ĐÃ ĐÓNG BĂNG 100%** | **`5ae26b31`**, `38976e38`, `4fe52adf` |
 | **Hỗ trợ Gaia nghiệm thu Lượt 11 → Lượt 12 & Sổ UAT** | **`GOI-CHOT-LUOT-12.md`** *(`BẢN CHỐT ĐÃ ĐÓNG BĂNG` 6 bước `090c54e6`)*, **`TONG-HOP-KHAI-BAO-LUOT-12.md`** *(rà cuối đủ 5 tab `090c54e6`)*, `LUOT-12-PHAM-VI.md`, `TRINH-TU-NGHIEM-THU-LUOT-12.md`, `TIEU-CHI-KHEP-LUOT-12.md`, `HO-SO-MO-MA-LUOT-12.md`, `SO-UAT.md`, `CHECKLIST-UAT-MAY-THAT.md` | **ĐÃ ĐÓNG BĂNG 100%** | **`090c54e6`**, `2f12ad7e` |
 | **Vận hành & Điều phối sống** | `HUONG-DAN-VAN-HANH.md`, `RUNBOOK-RA-MAT.md`, `CHECKLIST-PHAT-HANH.md`, **`DANH-SACH-QUYET-DINH.md`** *(`Q1–Q13`, đồng bộ `6ca67c33`/`0fb8a547`/`ddf4f65a`)*, `BANG-UU-TIEN.md`, `CHI-MUC-HO-SO.md` | **ĐÃ ĐÓNG BĂNG 100%** | commit đóng băng đợt này |
 | **Hồ sơ Store & Pháp lý (đồng bộ bước 1 TWA & trạng thái deploy)** | **`NGHIEN-CUU-STORE.md`** *(nghiên cứu đầy đủ 0 đồng vs tốn phí CH Play/App Store)*, `HO-SO-STORE.md`, `NOI-DUNG-STORE.md`, `BIEU-MAU-DATA-SAFETY-PRIVACY.md`, `DE-XUAT-DONG-GOI-STORE.md`, `HUONG-DAN-DONG-GOI-TWA-PWABUILDER.md`, `CHECKLIST-NOP-STORE.md`, `CHECKLIST-UAT.md` | **XONG PHẦN NGHIÊN CỨU & KỸ THUẬT** | **`4fc35c33`**, `0016c42b`, `12ec0749` |
