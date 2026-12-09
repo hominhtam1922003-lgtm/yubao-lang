@@ -184,7 +184,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-021 | Dữ liệu stage tải nguyên khối dù bài chỉ dùng 6 từ |  |  | CHƯA LÀM |
 | DT2-022 | Romaji âm dài: quy ước ngầm theo nguyên âm chưa được công bố — 7 mục ō-macron lệ | C |  | CHƯA LÀM |
 | DT2-023 | Họ っち viết 3 kiểu romaji trong 3 mục | C |  | CHƯA LÀM |
-| DT2-024 | 12 mục pinyin sai xác nhận (gồm cụm đa âm sai cách đọc theo ngữ cảnh) | C |  | ĐANG LÀM |
+| DT2-024 | 12 mục pinyin sai xác nhận (gồm cụm đa âm sai cách đọc theo ngữ cảnh) | C |  | CHỜ NGHIỆM THU *(đã sửa đủ 34 lượt trên 7 file: 遛狗 liú→liù ×19, 成为 wèi→wéi, 接种 zhǒng→zhòng ×2, 不得了 le→liǎo ×2, 睡觉 jué→jiào, 成绩 jī→jì, 麻将 jiāng→jiàng, 栅栏 shān→zhà, 照片 piān→piàn, 各奔东西 bēn→bèn, 咖哩 kā lī→kā lǐ ×2, 四个人 sì kǒu→sì gè, 着名→著名; cắm cổng cứng tầng câu checkZhSentencePolyphonePinyin 12 luật + test gieo thử)* |
 | DT2-025 | Biến điệu 一/不 không có quy ước thống nhất trong toàn kho | C |  | CHƯA LÀM |
 | DT2-026 | Quy ước thanh trung tính nửa vời | C |  | CHƯA LÀM |
 | DT2-027 | Track nang-cao stage-1 dùng chính tả khác toàn app + 儿 hoá 3 kiểu viết | C |  | CHƯA LÀM |

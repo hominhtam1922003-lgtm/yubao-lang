@@ -216,7 +216,7 @@
         "goalLabel": "Tự giới thiệu ngắn",
         "tilePrompt": [
           "我是",
-          "Yubao",
+          "玉宝",
           "我",
           "很高兴"
         ],
@@ -1402,7 +1402,7 @@
               "vi": "tên"
             }
           ],
-          "answerHanzi": "Yubao"
+          "answerHanzi": "玉宝"
         },
         "audio": "audio/teacher-8eb6f7e911b7.mp3"
       },
@@ -3346,7 +3346,7 @@
         "options": [
           {
             "hanzi": "我家有四个人。",
-            "pinyin": "wǒ jiā yǒu sì kǒu rén.",
+            "pinyin": "wǒ jiā yǒu sì gè rén.",
             "vi": "Nhà mình có 4 người.",
             "correct": true
           },

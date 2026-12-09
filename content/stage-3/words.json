@@ -412,7 +412,7 @@
     "examples": [
       {
         "hanzi": "我努力地改善我的成绩。",
-        "pinyin": "wǒ nǔ lì dì gǎi shàn wǒ de chéng jī.",
+        "pinyin": "wǒ nǔ lì dì gǎi shàn wǒ de chéng jì.",
         "vi": "Tôi nổ lực cải thiện thành tích của tôi.",
         "audio": "audio/teacher-d5e00afe54e4.mp3"
       }
@@ -1589,7 +1589,7 @@
     "examples": [
       {
         "hanzi": "我接种了流感疫苗。",
-        "pinyin": "wǒ jiē zhǒng le liú gǎn yì miáo.",
+        "pinyin": "wǒ jiē zhòng le liú gǎn yì miáo.",
         "vi": "Tôi đã tiêm vắc-xin phòng cúm.",
         "audio": "audio/teacher-e514782a85d4.mp3"
       }
@@ -2357,7 +2357,7 @@
     "examples": [
       {
         "hanzi": "我接种了流感疫苗。",
-        "pinyin": "wǒ jiē zhǒng le liú gǎn yì miáo.",
+        "pinyin": "wǒ jiē zhòng le liú gǎn yì miáo.",
         "vi": "Tôi đã tiêm vắc-xin phòng cúm.",
         "audio": "audio/teacher-e514782a85d4.mp3"
       }
@@ -4933,7 +4933,7 @@
     "examples": [
       {
         "hanzi": "我听说他打麻将很厉害。",
-        "pinyin": "wǒ tīng shuō tā dǎ má jiāng hěn lì hài.",
+        "pinyin": "wǒ tīng shuō tā dǎ má jiàng hěn lì hài.",
         "vi": "Mình nghe nói bạn ấy chơi mạt chược rất cừ.",
         "audio": "audio/teacher-807858e3b421.mp3"
       }

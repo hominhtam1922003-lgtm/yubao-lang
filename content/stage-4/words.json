@@ -1065,7 +1065,7 @@
     "examples": [
       {
         "hanzi": "毕业后大家就各奔东西分开了。",
-        "pinyin": "bì yè hòu dà jiā jiù gè bēn dōng xī fēn kāi le.",
+        "pinyin": "bì yè hòu dà jiā jiù gè bèn dōng xī fēn kāi le.",
         "vi": "Tốt nghiệp xong mọi người mỗi người một ngả chia tay nhau.",
         "audio": "audio/teacher-fe606e5e5d88.mp3",
         "audioSlow": "audio/slow-73f00e260425.mp3"
@@ -1152,7 +1152,7 @@
     "examples": [
       {
         "hanzi": "花园被木栅栏围了起来。",
-        "pinyin": "huā yuán bèi mù shān lán wéi le qǐ lái.",
+        "pinyin": "huā yuán bèi mù zhà lán wéi le qǐ lái.",
         "vi": "Khu vườn được bao quanh bởi một hàng rào gỗ.",
         "audio": "audio/teacher-89a9eebb853b.mp3"
       }
@@ -1648,7 +1648,7 @@
     "examples": [
       {
         "hanzi": "我把他叫做「矮子」，他就气得不得了。",
-        "pinyin": "wǒ bǎ tā jiào zuò 「 ǎi zi 」, tā jiù qì dé bù dé le.",
+        "pinyin": "wǒ bǎ tā jiào zuò 「 ǎi zi 」, tā jiù qì dé bù dé liǎo.",
         "vi": "Mình gọi cậu ấy là \"lùn\" thế là cậu ấy nổi giận đùng đùng.",
         "audio": "audio/teacher-15a11791f59d.mp3",
         "audioSlow": "audio/slow-8e46bc8e06c2.mp3"
@@ -2260,7 +2260,7 @@
     "examples": [
       {
         "hanzi": "我每天早上到公园里遛狗。",
-        "pinyin": "wǒ měi tiān zǎo shàng dào gōng yuán lǐ liú gǒu.",
+        "pinyin": "wǒ měi tiān zǎo shàng dào gōng yuán lǐ liù gǒu.",
         "vi": "Sáng nào tôi cũng dắt chó đi dạo tại công viên.",
         "audio": "audio/teacher-3553ccbe450f.mp3",
         "audioSlow": "audio/slow-e6dc9a0d906f.mp3"
@@ -3078,7 +3078,7 @@
     "examples": [
       {
         "hanzi": "我需要你的护照和三张照片。",
-        "pinyin": "wǒ xū yào nǐ de hù zhào hé sān zhāng zhào piān.",
+        "pinyin": "wǒ xū yào nǐ de hù zhào hé sān zhāng zhào piàn.",
         "vi": "Mình cần hộ chiếu và ba tấm ảnh của bạn.",
         "audio": "audio/teacher-50041259f144.mp3",
         "audioSlow": "audio/slow-0d511fa012c5.mp3"
@@ -3162,7 +3162,7 @@
     "mnemonic": "Gắn với bộ điền (ruộng / khung), ghi nhớ cụm 「画家」 (huà jiā) = họa sĩ.",
     "examples": [
       {
-        "hanzi": "她不但是一个演员，她还曾是一个着名的画家。",
+        "hanzi": "她不但是一个演员，她还曾是一个著名的画家。",
         "pinyin": "tā bù dàn shì yí gè yǎn yuán, tā hái céng shì yí gè zhù míng de huà jiā.",
         "vi": "Cô ấy không chỉ là diễn viên mà từng là họa sĩ nổi tiếng.",
         "audio": "audio/teacher-81a503a08211.mp3",

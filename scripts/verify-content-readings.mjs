@@ -1061,6 +1061,71 @@ export function checkZhViTranslationClean({ root = DEFAULT_ROOT } = {}) {
   return { ok: errors.length === 0, checked, errors };
 }
 
+// =========================================================================
+// 15. DT2-024 — Sentence-level ZH polyphone compound pinyin context gate
+// =========================================================================
+const ZH_COMPOUND_POLYPHONE_FORBIDDEN = [
+  { compound: '遛狗', badRe: /\bliú\s+gǒu\b/i, expected: 'liù gǒu' },
+  { compound: '成为', badRe: /\bchéng\s+wèi\b/i, expected: 'chéng wéi' },
+  { compound: '接种', badRe: /\bjiē\s+zhǒng\b/i, expected: 'jiē zhòng' },
+  { compound: '不得了', badRe: /\bbù\s+d[ée]\s+le\b/i, expected: 'bù dé liǎo' },
+  { compound: '睡觉', badRe: /\bshuì\s+jué\b/i, expected: 'shuì jiào' },
+  { compound: '成绩', badRe: /\bchéng\s+jī\b/i, expected: 'chéng jì' },
+  { compound: '麻将', badRe: /\bmá\s+jiāng\b/i, expected: 'má jiàng' },
+  { compound: '栅栏', badRe: /\bshān\s+lán\b/i, expected: 'zhà lán' },
+  { compound: '照片', badRe: /\bzhào\s+piān\b/i, expected: 'zhào piàn' },
+  { compound: '各奔东西', badRe: /\bgè\s+bēn\s+dōng\s+xī\b/i, expected: 'gè bèn dōng xī' },
+  { compound: '咖哩', badRe: /\bkā\s+lī\b/i, expected: 'kā lǐ' },
+  { compound: '四个人', badRe: /\bsì\s+kǒu\s+rén\b/i, expected: 'sì gè rén' },
+];
+
+export function verifyZhSentencePolyphonePinyin(hanzi, py) {
+  const hz = String(hanzi || '');
+  const p = String(py || '');
+  const issues = [];
+  for (const rule of ZH_COMPOUND_POLYPHONE_FORBIDDEN) {
+    if (hz.includes(rule.compound) && rule.badRe.test(p)) {
+      issues.push(`POLYPHONE_CONTEXT_MISMATCH:${rule.compound}:expected_${rule.expected.replace(/\s+/g, '_')}`);
+    }
+  }
+  return { ok: issues.length === 0, issues };
+}
+
+export function checkZhSentencePolyphonePinyin({ root = DEFAULT_ROOT } = {}) {
+  const errors = [];
+  let checked = 0;
+  function walk(dir, out = []) {
+    if (!fs.existsSync(dir)) return out;
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p, out);
+      else if (e.name.endsWith('.json')) out.push(p);
+    }
+    return out;
+  }
+  const PAIRS = [['hanzi', 'pinyin'], ['npcHanzi', 'npcPinyin'], ['hanziPrompt', 'pinyinPrompt'], ['exampleHanzi', 'examplePinyin'], ['passageHanzi', 'passagePinyin']];
+  for (const abs of walk(path.join(root, 'content'))) {
+    const rel = path.relative(root, abs).replace(/\\/g, '/');
+    if (rel.startsWith('content/en/') || rel.startsWith('content/ja/') || rel.endsWith('radicals.json') || rel.endsWith('vi-traps.json')) continue;
+    const data = JSON.parse(fs.readFileSync(abs, 'utf8'));
+    const scan = (node, p) => {
+      if (Array.isArray(node)) node.forEach((v, i) => scan(v, `${p}[${i}]`));
+      else if (node && typeof node === 'object') {
+        for (const [hk, pk] of PAIRS) {
+          if (typeof node[hk] === 'string' && typeof node[pk] === 'string') {
+            checked++;
+            const r = verifyZhSentencePolyphonePinyin(node[hk], node[pk]);
+            if (!r.ok) errors.push({ file: rel, path: p, hanzi: node[hk], pinyin: node[pk], issues: r.issues });
+          }
+        }
+        for (const [k, v] of Object.entries(node)) scan(v, `${p}.${k}`);
+      }
+    };
+    scan(data, '');
+  }
+  return { ok: errors.length === 0, checked, rulesCount: ZH_COMPOUND_POLYPHONE_FORBIDDEN.length, errors };
+}
+
 export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2017 = checkEnIpaAgainstCmudict({ root });
   const yl028 = checkZhPinyinIntegrity({ root });
@@ -1076,12 +1141,13 @@ export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const yl024_025 = checkZhGlossSafety({ root });
   const dt2028_029 = checkEnCoursePhonetics({ root });
   const dt2041 = checkZhViTranslationClean({ root });
+  const dt2024 = checkZhSentencePolyphonePinyin({ root });
 
   const ok =
     dt2017.ok && yl028.ok && yl029.ok && dt2030.ok && yl073.ok &&
     dt2032.ok && dt2034.ok && dt2035.ok && yl046.ok && yl048.ok &&
-    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok;
-  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041 };
+    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok;
+  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024 };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -1103,6 +1169,7 @@ if (isMain) {
     yl024_025_zhGlossSafety: { errors: res.yl024_025.errors.length },
     dt2028_029_enPhonetics: { subChecked: res.dt2028_029.subChecked, grammarChecked: res.dt2028_029.grammarChecked, dt2029Errors: res.dt2028_029.dt2029Errors.length, dt2028Errors: res.dt2028_029.dt2028Errors.length },
     dt2041_zhViClean: { checked: res.dt2041.checked, errors: res.dt2041.errors.length },
+    dt2024_zhPolyphoneSentence: { checked: res.dt2024.checked, rules: res.dt2024.rulesCount, errors: res.dt2024.errors.length },
   }, null, 2));
   if (!res.ok) {
     if (res.dt2017.errors.length) console.error('[DT2-017 errors]:', res.dt2017.errors.slice(0, 15));
@@ -1123,6 +1190,7 @@ if (isMain) {
     if (res.dt2028_029.dt2029Errors.length) console.error('[DT2-029 VI text in EN phonetics]:', res.dt2028_029.dt2029Errors);
     if (res.dt2028_029.dt2028Errors.length) console.error('[DT2-028 truncated EN grammar phonetics]:', res.dt2028_029.dt2028Errors);
     if (res.dt2041.errors.length) console.error('[DT2-041 ZH->VI translation errors]:', res.dt2041.errors);
+    if (res.dt2024.errors.length) console.error('[DT2-024 ZH sentence polyphone errors]:', res.dt2024.errors);
     process.exit(1);
   }
   console.log('[qa:readings] PASS — all Tab C reading/phonetics/translation gates green.');

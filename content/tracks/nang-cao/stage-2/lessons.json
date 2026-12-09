@@ -3941,14 +3941,14 @@
         "pinyin": "wǒ měi tiān liǎng cì",
         "meaningVi": "Mình mỗi ngày ___ hai lần.",
         "exampleHanzi": "我每天遛狗两次。",
-        "examplePinyin": "wǒ měi tiān liú gǒu liǎng cì",
+        "examplePinyin": "wǒ měi tiān liù gǒu liǎng cì",
         "exampleVi": "Mình mỗi ngày dắt chó đi dạo hai lần.",
         "slots": {
           "promptVi": "Nói việc dắt chó đi dạo:",
           "choices": [
             {
               "hanzi": "遛狗",
-              "pinyin": "liú gǒu",
+              "pinyin": "liù gǒu",
               "vi": "dắt chó đi dạo"
             },
             {
@@ -4077,7 +4077,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "那我也要遛狗吗？",
-        "pinyin": "nà wǒ yě yào liú gǒu ma?",
+        "pinyin": "nà wǒ yě yào liù gǒu ma?",
         "vi": "Vậy mình có phải dắt chó đi dạo không?",
         "mode": "choice",
         "goalLabel": "Hỏi thêm việc dắt chó",
@@ -4251,7 +4251,7 @@
           "我每天"
         ],
         "answer": "我每天遛狗",
-        "pinyinPrompt": "wǒ měi tiān liú gǒu"
+        "pinyinPrompt": "wǒ měi tiān liù gǒu"
       }
     ],
     "roleplay": [
@@ -4304,7 +4304,7 @@
           },
           {
             "hanzi": "我每天遛狗。",
-            "pinyin": "wǒ měi tiān liú gǒu.",
+            "pinyin": "wǒ měi tiān liù gǒu.",
             "vi": "Mình mỗi ngày dắt chó đi dạo.",
             "correct": false
           }
@@ -4583,7 +4583,7 @@
         "lookalikes": [
           {
             "hanzi": "遛狗",
-            "pinyin": "liú gǒu",
+            "pinyin": "liù gǒu",
             "vi": "dắt chó đi dạo"
           },
           {
@@ -4676,7 +4676,7 @@
             },
             {
               "hanzi": "遛狗",
-              "pinyin": "liú gǒu",
+              "pinyin": "liù gǒu",
               "vi": "dắt chó đi dạo"
             },
             {
@@ -4787,7 +4787,7 @@
           },
           {
             "hanzi": "我喜欢遛狗。",
-            "pinyin": "wǒ xǐ huan liú gǒu.",
+            "pinyin": "wǒ xǐ huan liù gǒu.",
             "vi": "Mình thích dắt chó đi dạo.",
             "correct": false
           }
@@ -5090,7 +5090,7 @@
           },
           {
             "hanzi": "去遛狗吧。",
-            "pinyin": "qù liú gǒu ba.",
+            "pinyin": "qù liù gǒu ba.",
             "vi": "Đi dắt chó đi dạo đi.",
             "correct": false
           }
@@ -5433,7 +5433,7 @@
             },
             {
               "hanzi": "遛狗",
-              "pinyin": "liú gǒu",
+              "pinyin": "liù gǒu",
               "vi": "dắt chó đi dạo"
             },
             {
@@ -5844,7 +5844,7 @@
           },
           {
             "hanzi": "先去遛狗吧。",
-            "pinyin": "xiān qù liú gǒu ba.",
+            "pinyin": "xiān qù liù gǒu ba.",
             "vi": "Đi dắt chó đi dạo trước đi.",
             "correct": false
           }
