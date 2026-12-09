@@ -2064,6 +2064,20 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     } else if (q.kind === 'quick-speak') {
       const py = q.pinyin || (q.hanzi ? pinyinForHanzi(q.hanzi) : '');
       const canRec = recorder.supported;
+      const micState = !hasAsr && !canRec
+        ? 'unsupported'
+        : micPermissionDenied
+          ? 'denied'
+          : isRecording || isListeningAsr || Boolean(recordedUrl) || Boolean(lastSpeechScore)
+            ? 'granted'
+            : 'ready';
+      const unsupportedReasonVi = !hasAsr && !canRec
+        ? 'Trình duyệt hoặc thiết bị hiện tại chưa hỗ trợ micro và nhận dạng giọng nói (hoặc trang chưa mở qua HTTPS). Bạn bấm "Nghe mẫu" rồi tự đọc theo, sau đó bấm "Mình đã tự đọc theo mẫu → Tiếp tục" nhé.'
+        : !hasAsr
+          ? 'Trình duyệt này chưa hỗ trợ chấm phát âm tự động — bạn dùng nút "Thu âm tự nghe" ngay bên trên để tự nghe lại giọng mình nhé.'
+          : !canRec
+            ? 'Trình duyệt này chưa hỗ trợ thu âm WAV cục bộ — bạn dùng nút "Nói để chấm điểm" hoặc tự đọc theo mẫu nhé.'
+            : '';
       const scoreHtml = lastSpeechScore
         ? `<div data-speak-verdict="${lastSpeechScore.verdict}" style="margin-top:14px;padding:14px 16px;border-radius:16px;background:${lastSpeechScore.verdict === 'passed' ? 'var(--ac-brand-soft)' : 'var(--ac-err-soft)'};border:1.5px solid ${lastSpeechScore.verdict === 'passed' ? 'var(--ac-brand)' : 'var(--ac-err)'};">
             <div style="font-weight:800;font-size:14.5px;margin-bottom:8px;color:var(--ac-ink);">
@@ -2098,7 +2112,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           </div>
           ${renderPeekPopoverHtml(effectiveShowPy)}
         </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <div data-mic-state="${micState}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
           <button type="button" class="btn btn-listen" data-duo-play="1">${UI_SVG.speaker} Nghe mẫu</button>
           <button type="button" class="btn btn-soft" data-duo-play="0.72">${UI_SVG.slow} Đọc chậm</button>
           ${
@@ -2119,9 +2133,21 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                 </button>${isRecording ? renderLiveMicMeterHtml() : ''}`
               : ''
           }
+          ${
+            !hasAsr && !canRec
+              ? `<button type="button" class="btn btn-soft" data-duo-mic-unavailable ${feedback ? 'disabled' : ''}>
+                  ${UI_SVG.mic} Micro không khả dụng
+                </button>`
+              : ''
+          }
           ${recordedUrl ? `<button type="button" class="btn btn-read" data-duo-play-rec>Nghe lại giọng mình</button>` : ''}
         </div>
-        ${speakStatus ? `<div data-duo-speak-status style="margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:700;background:${speakStatusIsErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};color:${speakStatusIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};">${escapeHtml(speakStatus)}</div>` : ''}
+        ${
+          unsupportedReasonVi && !feedback
+            ? `<div data-mic-unsupported-notice role="status" style="margin-top:10px;padding:10px 12px;border-radius:12px;font-size:13px;font-weight:600;background:var(--ac-gold-soft);border:1.5px solid rgba(217,119,6,0.45);color:var(--ac-ink);line-height:1.45;">${escapeHtml(unsupportedReasonVi)}</div>`
+            : ''
+        }
+        ${speakStatus ? `<div data-duo-speak-status role="status" style="margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:700;background:${speakStatusIsErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};color:${speakStatusIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};">${escapeHtml(speakStatus)}</div>` : ''}
         ${!isRecording ? renderMicQualityAdviceHtml(recorder.lastQualityReport) : ''}
         ${micPermissionDenied && !feedback ? renderMicPermissionRecoveryHtml() : ''}
         ${scoreHtml}
@@ -2803,13 +2829,19 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           if (myToken !== questionToken || queue[qIdx]?.id !== q.id) return;
           isListeningAsr = false;
           const kind = err instanceof RecognizeError ? err.kind : 'unknown';
-          if (kind === 'aborted') {
+          if (kind === 'aborted' && (controller.signal.aborted || stopController.signal.aborted)) {
             render();
             return;
           }
           asrFailedOnce = true;
           speakStatusIsErr = true;
-          speakStatus = `${recognizeErrorMessage(kind)} Bạn có thể thử nói lại, dùng "Thu âm tự nghe" để tự đối chiếu, hoặc bấm tắt bài nói 1 giờ.`;
+          if (kind === 'not-allowed') {
+            micPermissionDenied = true;
+          }
+          speakStatus =
+            kind === 'aborted'
+              ? 'Micro vừa tự ngắt (có thể trình duyệt chưa cấp quyền micro hoặc có ứng dụng khác đang dùng). Bạn thử bấm lại hoặc dùng "Thu âm tự nghe" nhé.'
+              : `${recognizeErrorMessage(kind)} Bạn có thể thử nói lại, dùng "Thu âm tự nghe" để tự đối chiếu, hoặc bấm tắt bài nói 1 giờ.`;
           render();
         }
       };
@@ -2863,13 +2895,23 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       stopAllMicCapture();
       audioService.stop();
       stopRecordedPlayback();
-      const okStart = await recorder.start();
+      let okStart = false;
+      try {
+        okStart = await recorder.start();
+      } catch (err) {
+        okStart = false;
+        const errName = err instanceof Error ? err.name : '';
+        if (/NotAllowedError|PermissionDeniedError/i.test(errName)) {
+          micPermissionDenied = true;
+        }
+      }
       if (myToken !== questionToken || queue[qIdx]?.id !== q.id) {
         if (okStart) void recorder.stop().catch(() => null);
         return;
       }
       if (okStart) {
         isRecording = true;
+        micPermissionDenied = false;
         speakStatusIsErr = false;
         speakStatus = 'Đang thu âm… đọc to câu mẫu rồi bấm "Dừng thu WAV".';
       } else {
@@ -2878,8 +2920,17 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         if (recorder.lastError === 'permission-denied') {
           micPermissionDenied = true;
         }
-        speakStatus = recorder.getLastErrorMessage();
+        speakStatus =
+          recorder.getLastErrorMessage() ||
+          'Chưa mở được micro trên thiết bị này — bạn kiểm tra quyền micro của trình duyệt hoặc tự đọc theo mẫu rồi bấm tiếp tục nhé.';
       }
+      render();
+    });
+
+    shell.body.querySelector('[data-duo-mic-unavailable]')?.addEventListener('click', () => {
+      speakStatusIsErr = true;
+      speakStatus =
+        'Trình duyệt hoặc thiết bị này chưa hỗ trợ micro/thu âm (hoặc trang chưa chạy qua HTTPS). Bạn nghe mẫu rồi tự đọc theo và bấm "Mình đã tự đọc theo mẫu → Tiếp tục" nhé.';
       render();
     });
 
@@ -2887,10 +2938,16 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       const st = await queryMicrophonePermissionState();
       if (st !== 'denied') {
         micPermissionDenied = false;
-      }
-      render();
-      if (!micPermissionDenied) {
+        speakStatusIsErr = false;
+        speakStatus = '';
+        render();
         shell.body.querySelector<HTMLButtonElement>('[data-duo-rec]')?.click();
+      } else {
+        micPermissionDenied = true;
+        speakStatusIsErr = true;
+        speakStatus =
+          'Trình duyệt vẫn đang chặn quyền micro — bạn mở biểu tượng ổ khoá trên thanh địa chỉ, chọn Cho phép Micro rồi bấm Thử lại nhé.';
+        render();
       }
     });
 
