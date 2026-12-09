@@ -4068,7 +4068,7 @@
         "pinyin": "wǒ men de ___ zài nà biān.",
         "meaningVi": "___ của chúng tôi ở phía bên kia.",
         "exampleHanzi": "我们的展位在那边。",
-        "examplePinyin": "wǒ men de zhǎn wèi zài nà biān.",
+        "examplePinyin": "wǒ men de zhǎn wèi zài nà bian.",
         "exampleVi": "Gian hàng của chúng tôi ở phía bên kia.",
         "slots": {
           "promptVi": "Điền từ 'gian hàng':",
@@ -6458,7 +6458,7 @@
         "skill": "giao-tiep",
         "promptVi": "Khách hàng phản ánh sản phẩm có vấn đề. Yubao nên nói gì?",
         "passageHanzi": "客户：我的产品有问题。玉宝：_____。",
-        "passagePinyin": "kè hù: wǒ de chǎn pǐn yǒu wèn tí. Yubao: _____.",
+        "passagePinyin": "kè hù: wǒ de chǎn pǐn yǒu wèn tí. Yù bǎo: _____.",
         "passageVi": "Khách: Sản phẩm của tôi có vấn đề. Yubao: _____.",
         "audioText": "客户：我的产品有问题。请问，该怎么回答？",
         "options": [

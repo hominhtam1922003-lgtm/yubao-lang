@@ -6493,7 +6493,7 @@
         "skill": "giao-tiep",
         "promptVi": "Yubao và Vương lão sư đang nói về thời gian gặp mặt. Hãy chọn câu trả lời đúng của Vương lão sư.",
         "passageHanzi": "王老师：包，你什么时候去学校？包：我上午十点去。王老师：__________",
-        "passagePinyin": "wáng lǎo shī ： bāo ， nǐ shén me shí hòu qù xué xiào ？ bāo ： wǒ shàng wǔ shí diǎn qù 。 wáng lǎo shī ：__________",
+        "passagePinyin": "wáng lǎo shī ： bāo ， nǐ shén me shí hou qù xué xiào ？ bāo ： wǒ shàng wǔ shí diǎn qù 。 wáng lǎo shī ：__________",
         "passageVi": "Vương lão sư: Yubao, khi nào em đến trường? Yubao: Em mười giờ sáng đến. Vương lão sư: _________",
         "audioText": "王老师：你什么时候去学校？我上午十点去。请问，王老师该怎么回答？",
         "options": [
@@ -6524,7 +6524,7 @@
         "skill": "doc",
         "promptVi": "Đọc đoạn văn sau và trả lời câu hỏi.",
         "passageHanzi": "小明家有四个人。爸爸、妈妈、姐姐和我。今天下午，我们一家去公园。天气很好，不冷也不热。我们在公园里看花，也喝茶。我们都非常高兴。明天是星期天，我也想去公园。",
-        "passagePinyin": "xiǎo míng jiā yǒu sì gè rén 。 bà bà 、 mā mā 、 jiě jiě hé wǒ 。 jīn tiān xià wǔ ， wǒ men yī jiā qù gōng yuán 。 tiān qì hěn hǎo ， bù lěng yě bù rè 。 wǒ men zài gōng yuán lǐ kàn huā ， yě hē chá 。 wǒ men dōu fēi cháng gāo xìng 。 míng tiān shì xīng qī tiān ， wǒ yě xiǎng qù gōng yuán 。",
+        "passagePinyin": "xiǎo míng jiā yǒu sì gè rén 。 bà ba 、 mā ma 、 jiě jie hé wǒ 。 jīn tiān xià wǔ ， wǒ men yī jiā qù gōng yuán 。 tiān qì hěn hǎo ， bù lěng yě bù rè 。 wǒ men zài gōng yuán lǐ kàn huā ， yě hē chá 。 wǒ men dōu fēi cháng gāo xìng 。 míng tiān shì xīng qī tiān ， wǒ yě xiǎng qù gōng yuán 。",
         "passageVi": "Nhà Tiểu Minh có bốn người. Bố, mẹ, chị gái và tôi. Chiều hôm nay, cả nhà chúng tôi đi công viên. Thời tiết rất tốt, không lạnh cũng không nóng. Chúng tôi ngắm hoa và uống trà trong công viên. Chúng tôi đều rất vui. Ngày mai là chủ nhật, tôi cũng muốn đi công viên.",
         "options": [
           {
@@ -6548,7 +6548,7 @@
         "skill": "doc",
         "promptVi": "Đọc đoạn văn sau và trả lời câu hỏi.",
         "passageHanzi": "王老师是我们的中文老师。他今年五十岁。王老师很高，他的眼睛大大的。他非常喜欢看书。有时候，他下午在学校教我们写汉字。我们都很喜欢王老师。",
-        "passagePinyin": "wáng lǎo shī shì wǒ men de zhōng wén lǎo shī 。 tā jīn nián wǔ shí suì 。 wáng lǎo shī hěn gāo ， tā de yǎn jīng dà dà de 。 tā fēi cháng xǐ huān kàn shū 。 yǒu shí hòu ， tā xià wǔ zài xué xiào jiào wǒ men xiě hàn zì 。 wǒ men dōu hěn xǐ huān wáng lǎo shī 。",
+        "passagePinyin": "wáng lǎo shī shì wǒ men de zhōng wén lǎo shī 。 tā jīn nián wǔ shí suì 。 wáng lǎo shī hěn gāo ， tā de yǎn jing dà dà de 。 tā fēi cháng xǐ huan kàn shū 。 yǒu shí hou ， tā xià wǔ zài xué xiào jiào wǒ men xiě hàn zì 。 wǒ men dōu hěn xǐ huan wáng lǎo shī 。",
         "passageVi": "Vương lão sư là giáo viên tiếng Trung của chúng tôi. Thầy ấy năm nay 50 tuổi. Vương lão sư rất cao, mắt thầy to. Thầy rất thích đọc sách. Thỉnh thoảng, buổi chiều thầy ở trường dạy chúng tôi viết chữ Hán. Chúng tôi đều rất thích Vương lão sư.",
         "options": [
           {

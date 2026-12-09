@@ -235,7 +235,7 @@ export function verifyZhPinyinPair(hanzi, py) {
 
 const ERHUA_SEP_R_RE = /([a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ])\s+r(?=\s|[.,!?;:"'）)\]}]|$)/i;
 const ERHUA_SEP_NEUTRAL_ER_RE = /([a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ])\s+er(?=\s|[.,!?;:"'）)\]}]|$)/i;
-const ERHUA_SEP_ER_RE = /\b(zhè|nà|nǎ|diǎn|wán|shì|tiáo|xià|huì|huǐ|hái|huà|hua|kòng|kuài|tóu|tou|tiān|niǎo)\s+ér\b/i;
+const ERHUA_SEP_ER_RE = /\b(zhè|nà|nǎ|diǎn|wán|shì|tiáo|xià|huì|huǐ|hái|huà|hua|kòng|kuài|tóu|tou|tiān|niǎo)\s+ér\b(?!\s+(?:zi|tóng|nǚ)\b)/i;
 
 export function hasNonstandardErhua(pinyinText) {
   const s = String(pinyinText || '');
@@ -2064,7 +2064,26 @@ export function checkZhFunctionWordsStagePolicy({ root = DEFAULT_ROOT } = {}) {
 //     Ensures every multi-character headword in ZH words.json (main + tracks)
 //     uses the exact same canonical pinyin across all examples, dialogues, and readings.
 // =========================================================================
-const CARD_PY_TOKEN_RE = /[a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]+/g;
+const CARD_PY_TOKEN_RE = /Wi-Fi|SSH|C\+\+|(?<![a-zA-Z])C(?![a-zA-Z])|[a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]+/g;
+
+function tokenizeZhCardUnits(hanzi) {
+  const s = String(hanzi || '');
+  const units = [];
+  const re = /[\u4e00-\u9fff]|Wi-Fi|SSH|C\+\+|(?<![a-zA-Z])C(?![a-zA-Z])/g;
+  let m;
+  while ((m = re.exec(s)) !== null) {
+    const tok = m[0];
+    if (tok === '儿' && units.length > 0 && /[\u4e00-\u9fff]/.test(units[units.length - 1]) && units[units.length - 1] !== '女') {
+      const nextCh = s[m.index + 1];
+      if (nextCh !== '子' && nextCh !== '童' && nextCh !== '女') {
+        units[units.length - 1] += '儿';
+        continue;
+      }
+    }
+    units.push(tok);
+  }
+  return units;
+}
 
 function isCardSubstringFalsePositive(eStr, pos, k) {
   if (k === '东西' && (eStr.slice(pos, pos + 3) === '东西方' || eStr.slice(Math.max(0, pos - 2), pos + 2) === '各奔东西')) return true;
@@ -2075,33 +2094,53 @@ function isCardSubstringFalsePositive(eStr, pos, k) {
   if (k === '马上' && pos > 0 && eStr[pos - 1] === '在') return true;
   if (k === '看来' && pos > 0 && eStr[pos - 1] === '起') return true;
   if (k === '为了' && pos > 0 && /[成作认以变]/.test(eStr[pos - 1])) return true;
+  if (k === '坐下' && eStr.slice(pos, pos + 3) === '坐下来') return true;
   return false;
 }
 
 export function verifyZhCardExamplePinyinPair(hanzi, pinyin, sortedCards) {
-  const eHz = Array.from(String(hanzi || '').replace(/[^\u4e00-\u9fff]/g, ''));
+  const units = tokenizeZhCardUnits(hanzi);
   const syls = (String(pinyin || '').match(CARD_PY_TOKEN_RE) || []).map((x) => x.toLowerCase());
-  if (eHz.length < 2 || eHz.length !== syls.length) return { ok: true, issues: [] };
-  const eStr = eHz.join('');
-  const covered = new Uint8Array(eHz.length);
+  if (units.length < 1 || units.length !== syls.length) {
+    return { ok: true, aligned: units.length === syls.length, issues: [] };
+  }
+  const covered = new Uint8Array(units.length);
   const issues = [];
+  // Build unit-boundary map so card keys match exact contiguous slices of units
+  const eStr = units.join('');
+  const charToUnit = new Map();
+  let off = 0;
+  for (let i = 0; i < units.length; i++) {
+    charToUnit.set(off, i);
+    off += units[i].length;
+  }
+  const endToUnit = new Map();
+  off = 0;
+  for (let i = 0; i < units.length; i++) {
+    off += units[i].length;
+    endToUnit.set(off, i + 1);
+  }
   for (const [k, cardSyls] of sortedCards) {
     if (!eStr.includes(k)) continue;
     let pos = eStr.indexOf(k);
     while (pos !== -1) {
-      let overlap = false;
-      for (let j = 0; j < k.length; j++) if (covered[pos + j]) { overlap = true; break; }
-      if (!overlap && !isCardSubstringFalsePositive(eStr, pos, k)) {
-        const slice = syls.slice(pos, pos + k.length);
-        if (slice.join(' ') !== cardSyls.join(' ')) {
-          issues.push(`${k}:card=${cardSyls.join(' ')}!=text=${slice.join(' ')}`);
+      const uStart = charToUnit.get(pos);
+      const uEnd = endToUnit.get(pos + k.length);
+      if (uStart !== undefined && uEnd !== undefined && uEnd - uStart === cardSyls.length) {
+        let overlap = false;
+        for (let j = uStart; j < uEnd; j++) if (covered[j]) { overlap = true; break; }
+        if (!overlap && !isCardSubstringFalsePositive(eStr, pos, k)) {
+          const slice = syls.slice(uStart, uEnd);
+          if (slice.join(' ') !== cardSyls.join(' ')) {
+            issues.push(`${k}:card=${cardSyls.join(' ')}!=text=${slice.join(' ')}`);
+          }
+          for (let j = uStart; j < uEnd; j++) covered[j] = 1;
         }
-        for (let j = 0; j < k.length; j++) covered[pos + j] = 1;
       }
       pos = eStr.indexOf(k, pos + 1);
     }
   }
-  return { ok: issues.length === 0, issues };
+  return { ok: issues.length === 0, aligned: true, issues };
 }
 
 export function checkZhCardExamplePinyinConsistency({ root = DEFAULT_ROOT } = {}) {
@@ -2116,10 +2155,10 @@ export function checkZhCardExamplePinyinConsistency({ root = DEFAULT_ROOT } = {}
     const abs = path.join(root, rel);
     if (!fs.existsSync(abs)) continue;
     for (const w of JSON.parse(fs.readFileSync(abs, 'utf8'))) {
-      const hz = Array.from(String(w.hanzi || '').replace(/[^\u4e00-\u9fff]/g, ''));
+      const units = tokenizeZhCardUnits(w.hanzi);
       const py = (String(w.pinyin || '').match(CARD_PY_TOKEN_RE) || []).map((x) => x.toLowerCase());
-      if (hz.length >= 2 && hz.length === py.length) {
-        const k = hz.join('');
+      const k = units.join('');
+      if (k.length >= 2 && units.length === py.length) {
         if (cardMap.has(k) && cardMap.get(k).join(' ') !== py.join(' ')) {
           errors.push({ file: rel, id: w.id, issue: `CARD_VS_CARD_CONFLICT:${k}:${cardMap.get(k).join(' ')}!=${py.join(' ')}` });
         } else if (!cardMap.has(k)) {
@@ -2141,6 +2180,7 @@ export function checkZhCardExamplePinyinConsistency({ root = DEFAULT_ROOT } = {}
   }
 
   let checked = 0;
+  let unaligned = 0;
   for (const abs of walk(path.join(root, 'content'))) {
     const rel = path.relative(root, abs).replace(/\\/g, '/');
     if (rel.startsWith('content/en/') || rel.startsWith('content/ja/') || rel.endsWith('radicals.json') || rel.endsWith('vi-traps.json') || rel.endsWith('qa-content-baseline.json')) continue;
@@ -2148,10 +2188,11 @@ export function checkZhCardExamplePinyinConsistency({ root = DEFAULT_ROOT } = {}
     const scan = (node, p) => {
       if (Array.isArray(node)) { node.forEach((v, i) => scan(v, `${p}[${i}]`)); return; }
       if (!node || typeof node !== 'object') return;
-      for (const [hk, pk] of [['hanzi', 'pinyin'], ['w', 'pinyin'], ['npcHanzi', 'npcPinyin']]) {
-        if (typeof node[hk] === 'string' && typeof node[pk] === 'string') {
+      for (const [hk, pk] of [['hanzi', 'pinyin'], ['w', 'pinyin'], ['npcHanzi', 'npcPinyin'], ['exampleHanzi', 'examplePinyin'], ['passageHanzi', 'passagePinyin'], ['sentenceHanzi', 'sentencePinyin']]) {
+        if (typeof node[hk] === 'string' && typeof node[pk] === 'string' && /[\u4e00-\u9fff]/.test(node[hk])) {
           checked++;
           const r = verifyZhCardExamplePinyinPair(node[hk], node[pk], sortedCards);
+          if (!r.aligned) unaligned++;
           if (!r.ok) errors.push({ file: rel, path: p, hanzi: node[hk], pinyin: node[pk], issues: r.issues });
         }
       }
@@ -2159,7 +2200,7 @@ export function checkZhCardExamplePinyinConsistency({ root = DEFAULT_ROOT } = {}
     };
     scan(data, '');
   }
-  return { ok: errors.length === 0, checked, canonicalWords: cardMap.size, errors };
+  return { ok: errors.length === 0 && unaligned === 0, checked, unaligned, canonicalWords: cardMap.size, errors };
 }
 
 export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
@@ -2227,7 +2268,7 @@ if (isMain) {
     enIpaCrossConsistency: { checked: res.enIpaCross.checked, uniqueWords: res.enIpaCross.uniqueWords, errors: res.enIpaCross.errors.length },
     jaKanaRomajiAlignment: { checked: res.jaKanaRomaji.checked, errors: res.jaKanaRomaji.errors.length },
     yl017_functionWordsStage: { checked: res.yl017FnStage.checked, errors: res.yl017FnStage.errors.length },
-    zhCardExamplePinyin: { checked: res.zhCardExample.checked, canonicalWords: res.zhCardExample.canonicalWords, errors: res.zhCardExample.errors.length },
+    zhCardExamplePinyin: { checked: res.zhCardExample.checked, unaligned: res.zhCardExample.unaligned, canonicalWords: res.zhCardExample.canonicalWords, errors: res.zhCardExample.errors.length },
   }, null, 2));
   if (!res.ok) {
     if (res.dt2017.errors.length) console.error('[DT2-017 errors]:', res.dt2017.errors.slice(0, 15));

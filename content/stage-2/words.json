@@ -3784,7 +3784,7 @@
     "examples": [
       {
         "hanzi": "鸟儿身上铺满了白色的羽毛。",
-        "pinyin": "niǎor shēn shàng pù mǎn le bái sè de yǔ máo.",
+        "pinyin": "niǎor shēn shang pù mǎn le bái sè de yǔ máo.",
         "vi": "Con chim phủ đầy lông trắng.",
         "audio": "audio/teacher-506b96a68870.mp3",
         "audioSlow": "audio/slow-0db70da05b67.mp3"
@@ -5749,7 +5749,7 @@
     "examples": [
       {
         "hanzi": "那个女孩儿笑起来真好看。",
-        "pinyin": "nà ge nǚ háir xiào qǐ lái zhēn hǎo kàn.",
+        "pinyin": "nà ge nǚ háir xiào qǐ lai zhēn hǎo kàn.",
         "vi": "Cô gái kia cười trông đẹp thật đấy.",
         "audio": "audio/teacher-00eac485ddbc.mp3",
         "audioSlow": "audio/slow-c9f427e7b5fc.mp3"
@@ -5979,12 +5979,12 @@
   {
     "id": "w2-291",
     "hanzi": "不一会儿",
-    "pinyin": "bù yī huǐr",
+    "pinyin": "bù yī huìr",
     "meaningVi": "chẳng mấy chốc, một lát sau",
     "radical": "一",
     "level": 2,
     "frequency": 35153,
-    "mnemonic": "Gắn với nét nhất căn bản, ghi nhớ cụm 「不一会儿」 (bù yī huǐr) = chẳng mấy chốc, một lát sau.",
+    "mnemonic": "Gắn với nét nhất căn bản, ghi nhớ cụm 「不一会儿」 (bù yī huìr) = chẳng mấy chốc, một lát sau.",
     "examples": [
       {
         "hanzi": "不一会儿，雨就停了。",
@@ -6215,7 +6215,7 @@
     "examples": [
       {
         "hanzi": "他讲了一个很好笑的笑话儿。",
-        "pinyin": "tā jiǎng le yī ge hěn hǎo xiào de xiào huàr.",
+        "pinyin": "tā jiǎng le yī ge hěn hǎo xiào de xiào huar.",
         "vi": "Bạn ấy vừa kể một trò cười rất buồn cười.",
         "audio": "audio/teacher-588a9fc5ed8a.mp3",
         "audioSlow": "audio/slow-8f4adb7e6933.mp3"

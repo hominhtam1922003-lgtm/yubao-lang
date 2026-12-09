@@ -5376,7 +5376,7 @@
         "id": "tr-23-2",
         "speaker": "Yubao",
         "hanzi": "有点儿紧张，也担心听不懂别人说话。",
-        "pinyin": "yǒu diǎnr jǐn zhāng, yě dān xīn tīng bù dǒng bié rén shuō huà.",
+        "pinyin": "yǒu diǎnr jǐn zhāng, yě dān xīn tīng bù dǒng bié ren shuō huà.",
         "vi": "Hơi hồi hộp một chút, cũng lo nghe không hiểu mọi người nói.",
         "voiceRole": "male",
         "audio": "audio/male-c3cabbe44a60.mp3",
@@ -6475,7 +6475,7 @@
         "skill": "giao-tiep",
         "promptVi": "Tiểu Minh và Yubao đang thảo luận về việc ăn tối. Hãy chọn câu trả lời phù hợp nhất cho Yubao.",
         "passageHanzi": "小明：我们去吃小笼包，怎么样？玉宝：_____。",
-        "passagePinyin": "xiǎo míng ： wǒ men qù chī xiǎo lóng bāo ， zěn me yàng ？Yubao：_____。",
+        "passagePinyin": "xiǎo míng ： wǒ men qù chī xiǎo lóng bāo ， zěn me yàng ？Yù bǎo：_____。",
         "passageVi": "Tiểu Minh: Chúng ta đi ăn tiểu long bao, thế nào? Yubao: _____.",
         "audioText": "小明：我们去吃小笼包，怎么样？请问，该怎么回答？",
         "options": [
@@ -6529,7 +6529,7 @@
         "skill": "doc",
         "promptVi": "Đọc đoạn văn và chọn đáp án đúng.",
         "passageHanzi": "小美是一个中学生。她很喜欢运动，每天下午放学后，她都去学校的体育馆跑步。她说，运动让她的身体很健康。",
-        "passagePinyin": "xiǎo měi shì yí gè zhōng xué shēng 。 tā hěn xǐ huān yùn dòng ， měi tiān xià wǔ fàng xué hòu ， tā dōu qù xué xiào de tǐ yù guǎn pǎo bù 。 tā shuō ， yùn dòng ràng tā de shēn tǐ hěn jiàn kāng 。",
+        "passagePinyin": "xiǎo měi shì yī ge zhōng xué sheng 。 tā hěn xǐ huan yùn dòng ， měi tiān xià wǔ fàng xué hòu ， tā dōu qù xué xiào de tǐ yù guǎn pǎo bù 。 tā shuō ， yùn dòng ràng tā de shēn tǐ hěn jiàn kāng 。",
         "passageVi": "Tiểu Mỹ là một học sinh trung học. Cô ấy rất thích vận động, mỗi buổi chiều sau khi tan học, cô ấy đều đến nhà thi đấu của trường để chạy bộ. Cô ấy nói, vận động giúp cơ thể cô ấy rất khỏe mạnh.",
         "options": [
           {
@@ -6553,7 +6553,7 @@
         "skill": "doc",
         "promptVi": "Đọc đoạn văn và chọn đáp án đúng.",
         "passageHanzi": "玉宝和王老师今天去商店买东西。王老师买了一部手机，玉宝买了一些水果。商店里的东西很多，也很便宜，他们都很高兴。",
-        "passagePinyin": "Yubao hé wáng lǎo shī jīn tiān qù shāng diàn mǎi dōng xī 。 wáng lǎo shī mǎi le yī bù shǒu jī ，Yubao mǎi le yī xiē shuǐ guǒ 。 shāng diàn lǐ de dōng xī hěn duō ， yě hěn pián yi ， tā men dōu hěn gāo xìng 。",
+        "passagePinyin": "Yù bǎo hé wáng lǎo shī jīn tiān qù shāng diàn mǎi dōng xi 。 wáng lǎo shī mǎi le yī bù shǒu jī ，Yù bǎo mǎi le yī xiē shuǐ guǒ 。 shāng diàn lǐ de dōng xi hěn duō ， yě hěn pián yi ， tā men dōu hěn gāo xìng 。",
         "passageVi": "Yubao và Vương lão sư hôm nay đến cửa hàng mua đồ. Vương lão sư mua một chiếc điện thoại, Yubao mua một ít trái cây. Đồ trong cửa hàng rất nhiều, cũng rất rẻ, họ đều rất vui.",
         "options": [
           {

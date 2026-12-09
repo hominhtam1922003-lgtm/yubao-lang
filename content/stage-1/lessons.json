@@ -613,7 +613,7 @@
         "pinyin": "duì bu qǐ! — ___.",
         "meaningVi": "Xin lỗi! — Không sao đâu.",
         "exampleHanzi": "对不起！没关系。",
-        "examplePinyin": "duì bu qǐ! méi guān xi.",
+        "examplePinyin": "duì bù qǐ! méi guān xi.",
         "exampleVi": "Xin lỗi! Không sao đâu.",
         "slots": {
           "promptVi": "Bạn làm rơi bút của Linh và xin lỗi, Linh đáp thế nào?",
@@ -6967,7 +6967,7 @@
         "skill": "giao-tiep",
         "promptVi": "Yubao gặp thầy/cô vào buổi sáng, cậu ấy nên nói gì?",
         "passageHanzi": "玉宝：老师，早上好！",
-        "passagePinyin": "Yubao: lǎo shī, zǎo shang hǎo!",
+        "passagePinyin": "Yù bǎo: lǎo shī, zǎo shang hǎo!",
         "passageVi": "Yubao: Em chào thầy/cô buổi sáng ạ!",
         "audioText": "",
         "options": [
@@ -6993,7 +6993,7 @@
         "skill": "giao-tiep",
         "promptVi": "Yubao muốn gọi đồ uống tại quán trà sữa, cậu ấy nên nói câu nào sau đây?",
         "passageHanzi": "玉宝：我要一杯奶茶，一杯冰咖啡。",
-        "passagePinyin": "Yubao: wǒ yào yī bēi nǎi chá, yī bēi bīng kā fēi.",
+        "passagePinyin": "Yù bǎo: wǒ yào yī bēi nǎi chá, yī bēi bīng kā fēi.",
         "passageVi": "Yubao: Cho mình một ly trà sữa, một ly cà phê đá.",
         "audioText": "",
         "options": [
@@ -7020,7 +7020,7 @@
         "skill": "doc",
         "promptVi": "Đọc đoạn văn và chọn câu trả lời đúng.",
         "passageHanzi": "小玲是我的同学。下午，小玲去买东西。小玲买了一个杯。杯很便宜，小玲很高兴。",
-        "passagePinyin": "Linh shì wǒ de tóng xué. xià wǔ, Linh qù mǎi dōng xi. Linh mǎi le yī ge bēi. bēi hěn pián yi, Linh hěn gāo xìng.",
+        "passagePinyin": "Xiǎo líng shì wǒ de tóng xué. xià wǔ, Xiǎo líng qù mǎi dōng xi. Xiǎo líng mǎi le yī ge bēi. bēi hěn pián yi, Xiǎo líng hěn gāo xìng.",
         "passageVi": "Linh là bạn học của mình. Buổi chiều, Linh đi mua đồ. Linh mua một cái cốc. Cái cốc rất rẻ, Linh rất vui.",
         "options": [
           {

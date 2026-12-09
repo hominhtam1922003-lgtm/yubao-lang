@@ -6315,7 +6315,7 @@
         "skill": "giao-tiep",
         "promptVi": "Khách hàng vừa khiếu nại. Chọn câu trả lời đúng của Yubao.",
         "passageHanzi": "经理：客户投诉了，产品有问题。玉宝：__________",
-        "passagePinyin": "jīng lǐ: kè hù tóu sù le, chǎn pǐn yǒu wèn tí. Yubao: __________",
+        "passagePinyin": "jīng lǐ: kè hù tóu sù le, chǎn pǐn yǒu wèn tí. Yù bǎo: __________",
         "passageVi": "Quản lý: Khách hàng đã khiếu nại, sản phẩm có vấn đề. Yubao: __________",
         "audioText": "经理：客户投诉了，产品有问题。请问，该怎么回答？",
         "options": [
@@ -6346,7 +6346,7 @@
         "skill": "doc",
         "promptVi": "Đọc đoạn văn và chọn câu đúng với nội dung.",
         "passageHanzi": "今天，玉宝和经理签订合同。玉宝先看合同的条款，条款很清楚。签订以后，合同明天生效。最后，经理盖章了。",
-        "passagePinyin": "jīn tiān, Yubao hé jīng lǐ qiān dìng hé tong. Yubao xiān kàn hé tong de tiáo kuǎn, tiáo kuǎn hěn qīng chu. qiān dìng yǐ hòu, hé tong míng tiān shēng xiào. zuì hòu, jīng lǐ gài zhāng le.",
+        "passagePinyin": "jīn tiān, Yù bǎo hé jīng lǐ qiān dìng hé tong. Yù bǎo xiān kàn hé tong de tiáo kuǎn, tiáo kuǎn hěn qīng chu. qiān dìng yǐ hòu, hé tong míng tiān shēng xiào. zuì hòu, jīng lǐ gài zhāng le.",
         "passageVi": "Hôm nay, Yubao và quản lý ký kết hợp đồng. Yubao xem các điều khoản của hợp đồng trước, điều khoản rất rõ ràng. Sau khi ký kết, hợp đồng có hiệu lực từ ngày mai. Cuối cùng, quản lý đã đóng dấu.",
         "options": [
           {
@@ -6434,7 +6434,7 @@
         "skill": "giao-tiep",
         "promptVi": "Đang có đợt khuyến mãi. Chọn câu nói đúng của Yubao với khách.",
         "passageHanzi": "消费者：今天有促销吗？玉宝：__________",
-        "passagePinyin": "xiāo fèi zhě: jīn tiān yǒu cù xiāo ma? Yubao: __________",
+        "passagePinyin": "xiāo fèi zhě: jīn tiān yǒu cù xiāo ma? Yù bǎo: __________",
         "passageVi": "Người tiêu dùng: Hôm nay có khuyến mãi không? Yubao: __________",
         "audioText": "消费者：今天有促销吗？请问，该怎么回答？",
         "options": [
@@ -6465,7 +6465,7 @@
         "skill": "doc",
         "promptVi": "Đọc đoạn văn và chọn câu đúng với nội dung.",
         "passageHanzi": "今天晚上，玉宝做主播。链接在手机上，消费者马上下单。今天的销量很好，经理很高兴。",
-        "passagePinyin": "jīn tiān wǎn shang, Yubao zuò zhǔ bō. liàn jiē zài shǒu jī shàng, xiāo fèi zhě mǎ shàng xià dān. jīn tiān de xiāo liàng hěn hǎo, jīng lǐ hěn gāo xìng.",
+        "passagePinyin": "jīn tiān wǎn shang, Yù bǎo zuò zhǔ bō. liàn jiē zài shǒu jī shàng, xiāo fèi zhě mǎ shàng xià dān. jīn tiān de xiāo liàng hěn hǎo, jīng lǐ hěn gāo xìng.",
         "passageVi": "Tối nay, Yubao làm người dẫn livestream. Đường link ở trên điện thoại, người tiêu dùng đặt hàng ngay. Doanh số hôm nay rất tốt, quản lý rất vui.",
         "options": [
           {

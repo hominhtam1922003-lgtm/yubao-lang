@@ -3312,7 +3312,7 @@
         "skill": "doc",
         "promptVi": "Đọc đoạn ngắn: Yubao cho rằng điều gì giúp thực hiện được ước mơ?",
         "passageHanzi": "为了实现未来的梦想，玉宝每天都用智能软件坚持练习中文。他认为只要坚持努力，就一定能提高效率，实现目标。",
-        "passagePinyin": "wèi le shí xiàn wèi lái de mèng xiǎng, Yubao měi tiān dōu yòng zhì néng ruǎn jiàn jiān chí liàn xí Zhōng wén. tā rèn wéi zhǐ yào jiān chí nǔ lì, jiù yí dìng néng tí gāo xiào lǜ, shí xiàn mù biāo.",
+        "passagePinyin": "wèi le shí xiàn wèi lái de mèng xiǎng, Yù bǎo měi tiān dōu yòng zhì néng ruǎn jiàn jiān chí liàn xí Zhōng wén. tā rèn wéi zhǐ yào jiān chí nǔ lì, jiù yī dìng néng tí gāo xiào lǜ, shí xiàn mù biāo.",
         "options": [
           {
             "label": "Chỉ cần kiên trì nỗ lực mỗi ngày",
@@ -3339,7 +3339,7 @@
         "skill": "doc",
         "promptVi": "Đọc thông báo: Gặp tình huống khẩn cấp ở hội chợ nên làm gì trước tiên?",
         "passageHanzi": "遇到紧急情况时，请大家先保持冷静，不要慌张，及时联系工作人员一起想办法解决。",
-        "passagePinyin": "yù dào jǐn jí qíng kuàng shí, qǐng dà jiā xiān bǎo chí lěng jìng, bú yào huāng zhāng, jí shí lián xì gōng zuò rén yuán yì qǐ xiǎng bàn fǎ jiě jué.",
+        "passagePinyin": "yù dào jǐn jí qíng kuàng shí, qǐng dà jiā xiān bǎo chí lěng jìng, bù yào huāng zhāng, jí shí lián xì gōng zuò rén yuán yī qǐ xiǎng bàn fǎ jiě jué.",
         "options": [
           {
             "label": "Giữ bình tĩnh và liên hệ kịp thời với nhân viên",

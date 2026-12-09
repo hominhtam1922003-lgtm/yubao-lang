@@ -6831,7 +6831,7 @@
         "skill": "giao-tiep",
         "promptVi": "Cuộc họp ngày mai phải đổi lịch, Yubao nên đề xuất thế nào cho lịch sự?",
         "passageHanzi": "玉宝：会议改期到星期五，可以吗？",
-        "passagePinyin": "Yubao: huì yì gǎi qī dào xīng qī wǔ, kě yǐ ma?",
+        "passagePinyin": "Yù bǎo: huì yì gǎi qī dào xīng qī wǔ, kě yǐ ma?",
         "passageVi": "Yubao: Cuộc họp đổi sang thứ Sáu, được không ạ?",
         "audioText": "",
         "options": [
@@ -6858,7 +6858,7 @@
         "skill": "giao-tiep",
         "promptVi": "Yubao gửi email kèm báo giá cho khách, câu kết thư nào chuẩn mực nhất?",
         "passageHanzi": "玉宝：附件是报价，请查收。",
-        "passagePinyin": "Yubao: fù jiàn shì bào jià, qǐng chá shōu.",
+        "passagePinyin": "Yù bǎo: fù jiàn shì bào jià, qǐng chá shōu.",
         "passageVi": "Yubao: Tệp đính kèm là báo giá, xin kiểm nhận.",
         "audioText": "",
         "options": [
@@ -6884,7 +6884,7 @@
         "skill": "doc",
         "promptVi": "Đọc đoạn văn và trả lời: Dây chuyền sản xuất một ngày làm được bao nhiêu sản phẩm?",
         "passageHanzi": "玉宝去工厂参观。在车间，经理说：这条生产线一天能生产五百个产品。工人很忙。",
-        "passagePinyin": "Yubao qù gōng chǎng cān guān. zài chē jiān, jīng lǐ shuō: zhè tiáo shēng chǎn xiàn yì tiān néng shēng chǎn wǔ bǎi gè chǎn pǐn. gōng rén hěn máng.",
+        "passagePinyin": "Yù bǎo qù gōng chǎng cān guān. zài chē jiān, jīng lǐ shuō: zhè tiáo shēng chǎn xiàn yī tiān néng shēng chǎn wǔ bǎi gè chǎn pǐn. gōng rén hěn máng.",
         "passageVi": "Yubao đi tham quan nhà máy. Trong phân xưởng, quản lý nói: dây chuyền này một ngày sản xuất được năm trăm sản phẩm. Công nhân rất bận.",
         "options": [
           {

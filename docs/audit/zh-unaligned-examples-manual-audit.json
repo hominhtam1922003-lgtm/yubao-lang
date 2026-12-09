@@ -1,0 +1,355 @@
+{
+  "audit": "Manual audit of all unaligned ZH examples & passages (previously skipped by naive 1:1 char aligner)",
+  "generatedAt": "2026-12-09T14:11:22.356Z",
+  "summary": {
+    "totalUnalignedPairsAudited": 144,
+    "wordExamplesAudited": 61,
+    "nonWordExamplePairsAudited": 83,
+    "totalEditsApplied": 38,
+    "remainingUnalignedAfterErhuaLatinAligner": 0
+  },
+  "edits": [
+    {
+      "file": "content/stage-1/words.json",
+      "id": "w-032",
+      "field": "examples[1].pinyin",
+      "hanzi": "她拥抱了一下儿子，然后让他上床睡觉。",
+      "before": "tā yōng bào le yī xiàr zi, rán hòu ràng tā shàng chuáng shuì jiào.",
+      "after": "tā yōng bào le yī xià ér zi, rán hòu ràng tā shàng chuáng shuì jiào.",
+      "reason": "一下儿子 không phải 儿 hoá (一下 + 儿子 = yī xià ér zi)"
+    },
+    {
+      "file": "content/stage-1/words.json",
+      "id": "w-297",
+      "field": "examples[0].pinyin",
+      "hanzi": "在这儿等到他回来为止。",
+      "before": "zài zhèr děng dào tā huí lái wéi zhǐ.",
+      "after": "zài zhèr děng dào tā huí lai wéi zhǐ.",
+      "reason": "Khớp thẻ 回来 (huí lai)"
+    },
+    {
+      "file": "content/stage-1/words.json",
+      "id": "w-324",
+      "field": "examples[0].pinyin",
+      "hanzi": "坐下来休息一会儿。",
+      "before": "zuò xià lái xiū xi yī huìr.",
+      "after": "zuò xià lai xiū xi yī huìr.",
+      "reason": "Khớp thẻ 下来 (xià lai)"
+    },
+    {
+      "file": "content/stage-1/words.json",
+      "id": "w3-076",
+      "field": "examples[0].pinyin",
+      "hanzi": "她拥抱了一下儿子，然后让他上床睡觉。",
+      "before": "tā yōng bào le yī xiàr zi, rán hòu ràng tā shàng chuáng shuì jiào.",
+      "after": "tā yōng bào le yī xià ér zi, rán hòu ràng tā shàng chuáng shuì jiào.",
+      "reason": "一下儿子 không phải 儿 hoá (一下 + 儿子 = yī xià ér zi)"
+    },
+    {
+      "file": "content/stage-2/words.json",
+      "id": "w2-189",
+      "field": "examples[0].pinyin",
+      "hanzi": "鸟儿身上铺满了白色的羽毛。",
+      "before": "niǎor shēn shàng pù mǎn le bái sè de yǔ máo.",
+      "after": "niǎor shēn shang pù mǎn le bái sè de yǔ máo.",
+      "reason": "Khớp thẻ 身上 (shēn shang)"
+    },
+    {
+      "file": "content/stage-2/words.json",
+      "id": "w2-280",
+      "field": "examples[0].pinyin",
+      "hanzi": "那个女孩儿笑起来真好看。",
+      "before": "nà ge nǚ háir xiào qǐ lái zhēn hǎo kàn.",
+      "after": "nà ge nǚ háir xiào qǐ lai zhēn hǎo kàn.",
+      "reason": "Khớp thẻ 起来 (qǐ lai)"
+    },
+    {
+      "file": "content/stage-2/words.json",
+      "id": "w2-291",
+      "field": "pinyin",
+      "hanzi": "不一会儿",
+      "before": "bù yī huǐr",
+      "after": "bù yī huìr",
+      "reason": "Sửa thẻ 不一会儿 khớp 一会儿 (yī huìr) và ví dụ (thanh 4 huìr)"
+    },
+    {
+      "file": "content/stage-2/words.json",
+      "id": "w2-302",
+      "field": "examples[0].pinyin",
+      "hanzi": "他讲了一个很好笑的笑话儿。",
+      "before": "tā jiǎng le yī ge hěn hǎo xiào de xiào huàr.",
+      "after": "tā jiǎng le yī ge hěn hǎo xiào de xiào huar.",
+      "reason": "Khớp thẻ 笑话儿 (xiào huar)"
+    },
+    {
+      "file": "content/stage-4/words.json",
+      "id": "w4-227",
+      "field": "examples[0].pinyin",
+      "hanzi": "那个老头儿每天都去公园散步。",
+      "before": "nà ge lǎo tour měi tiān dōu qù gōng yuán sàn bù.",
+      "after": "nà ge lǎo tóur měi tiān dōu qù gōng yuán sàn bù.",
+      "reason": "Khớp thẻ 老头儿 (lǎo tóur)"
+    },
+    {
+      "file": "content/stage-1/lessons.json",
+      "id": "st1-q1",
+      "field": "stageTestItems[0].passagePinyin",
+      "hanzi": "玉宝：老师，早上好！",
+      "before": "Yubao: lǎo shī, zǎo shang hǎo!",
+      "after": "Yù bǎo: lǎo shī, zǎo shang hǎo!",
+      "reason": "Đồng bộ tên 玉宝/小玲 sang pinyin chuẩn + vá lệch 东西/一定/一天/一个 bị che khuất"
+    },
+    {
+      "file": "content/stage-1/lessons.json",
+      "id": "st1-q2",
+      "field": "stageTestItems[1].passagePinyin",
+      "hanzi": "玉宝：我要一杯奶茶，一杯冰咖啡。",
+      "before": "Yubao: wǒ yào yī bēi nǎi chá, yī bēi bīng kā fēi.",
+      "after": "Yù bǎo: wǒ yào yī bēi nǎi chá, yī bēi bīng kā fēi.",
+      "reason": "Đồng bộ tên 玉宝/小玲 sang pinyin chuẩn + vá lệch 东西/一定/一天/一个 bị che khuất"
+    },
+    {
+      "file": "content/stage-1/lessons.json",
+      "id": "st1-q3",
+      "field": "stageTestItems[2].passagePinyin",
+      "hanzi": "小玲是我的同学。下午，小玲去买东西。小玲买了一个杯。杯很便宜，小玲很高兴。",
+      "before": "Linh shì wǒ de tóng xué. xià wǔ, Linh qù mǎi dōng xi. Linh mǎi le yī ge bēi. bēi hěn pián yi, Linh hěn gāo xìng.",
+      "after": "Xiǎo líng shì wǒ de tóng xué. xià wǔ, Xiǎo líng qù mǎi dōng xi. Xiǎo líng mǎi le yī ge bēi. bēi hěn pián yi, Xiǎo líng hěn gāo xìng.",
+      "reason": "Đồng bộ tên 玉宝/小玲 sang pinyin chuẩn + vá lệch 东西/一定/一天/一个 bị che khuất"
+    },
+    {
+      "file": "content/stage-3/lessons.json",
+      "id": "tr-23-2",
+      "field": "listeningTracks[1].pinyin",
+      "hanzi": "有点儿紧张，也担心听不懂别人说话。",
+      "before": "yǒu diǎnr jǐn zhāng, yě dān xīn tīng bù dǒng bié rén shuō huà.",
+      "after": "yǒu diǎnr jǐn zhāng, yě dān xīn tīng bù dǒng bié ren shuō huà.",
+      "reason": "Khớp thẻ 别人 (bié ren)"
+    },
+    {
+      "file": "content/stage-3/lessons.json",
+      "id": "st3-q1",
+      "field": "stageTestItems[0].passagePinyin",
+      "hanzi": "小明：我们去吃小笼包，怎么样？玉宝：_____。",
+      "before": "xiǎo míng ： wǒ men qù chī xiǎo lóng bāo ， zěn me yàng ？Yubao：_____。",
+      "after": "xiǎo míng ： wǒ men qù chī xiǎo lóng bāo ， zěn me yàng ？Yù bǎo：_____。",
+      "reason": "Đồng bộ tên 玉宝/小玲 sang pinyin chuẩn + vá lệch 东西/一定/一天/一个 bị che khuất"
+    },
+    {
+      "file": "content/stage-3/lessons.json",
+      "id": "st3-q4",
+      "field": "stageTestItems[3].passagePinyin",
+      "hanzi": "玉宝和王老师今天去商店买东西。王老师买了一部手机，玉宝买了一些水果。商店里的东西很多，也很便宜，他们都很高兴。",
+      "before": "Yubao hé wáng lǎo shī jīn tiān qù shāng diàn mǎi dōng xī 。 wáng lǎo shī mǎi le yī bù shǒu jī ，Yubao mǎi le yī xiē shuǐ guǒ 。 shāng diàn lǐ de dōng xī hěn duō ， yě hěn pián yi ， tā men dōu hěn gāo xìng 。",
+      "after": "Yù bǎo hé wáng lǎo shī jīn tiān qù shāng diàn mǎi dōng xī 。 wáng lǎo shī mǎi le yī bù shǒu jī ，Yù bǎo mǎi le yī xiē shuǐ guǒ 。 shāng diàn lǐ de dōng xī hěn duō ， yě hěn pián yi ， tā men dōu hěn gāo xìng 。",
+      "reason": "Đồng bộ tên 玉宝/小玲 sang pinyin chuẩn + vá lệch 东西/一定/一天/一个 bị che khuất"
+    },
+    {
+      "file": "content/stage-4/lessons.json",
+      "id": "st4-3",
+      "field": "stageTestItems[2].passagePinyin",
+      "hanzi": "为了实现未来的梦想，玉宝每天都用智能软件坚持练习中文。他认为只要坚持努力，就一定能提高效率，实现目标。",
+      "before": "wèi le shí xiàn wèi lái de mèng xiǎng, Yubao měi tiān dōu yòng zhì néng ruǎn jiàn jiān chí liàn xí Zhōng wén. tā rèn wéi zhǐ yào jiān chí nǔ lì, jiù yí dìng néng tí gāo xiào lǜ, shí xiàn mù biāo.",
+      "after": "wèi le shí xiàn wèi lái de mèng xiǎng, Yù bǎo měi tiān dōu yòng zhì néng ruǎn jiàn jiān chí liàn xí Zhōng wén. tā rèn wéi zhǐ yào jiān chí nǔ lì, jiù yī dìng néng tí gāo xiào lǜ, shí xiàn mù biāo.",
+      "reason": "Đồng bộ tên 玉宝/小玲 sang pinyin chuẩn + vá lệch 东西/一定/一天/一个 bị che khuất"
+    },
+    {
+      "file": "content/tracks/bct/stage-1/lessons.json",
+      "id": "st-bc-1-1",
+      "field": "stageTestItems[0].passagePinyin",
+      "hanzi": "玉宝：会议改期到星期五，可以吗？",
+      "before": "Yubao: huì yì gǎi qī dào xīng qī wǔ, kě yǐ ma?",
+      "after": "Yù bǎo: huì yì gǎi qī dào xīng qī wǔ, kě yǐ ma?",
+      "reason": "Đồng bộ tên 玉宝/小玲 sang pinyin chuẩn + vá lệch 东西/一定/一天/一个 bị che khuất"
+    },
+    {
+      "file": "content/tracks/bct/stage-1/lessons.json",
+      "id": "st-bc-1-2",
+      "field": "stageTestItems[1].passagePinyin",
+      "hanzi": "玉宝：附件是报价，请查收。",
+      "before": "Yubao: fù jiàn shì bào jià, qǐng chá shōu.",
+      "after": "Yù bǎo: fù jiàn shì bào jià, qǐng chá shōu.",
+      "reason": "Đồng bộ tên 玉宝/小玲 sang pinyin chuẩn + vá lệch 东西/一定/一天/一个 bị che khuất"
+    },
+    {
+      "file": "content/tracks/bct/stage-1/lessons.json",
+      "id": "st-bc-1-3",
+      "field": "stageTestItems[2].passagePinyin",
+      "hanzi": "玉宝去工厂参观。在车间，经理说：这条生产线一天能生产五百个产品。工人很忙。",
+      "before": "Yubao qù gōng chǎng cān guān. zài chē jiān, jīng lǐ shuō: zhè tiáo shēng chǎn xiàn yì tiān néng shēng chǎn wǔ bǎi gè chǎn pǐn. gōng rén hěn máng.",
+      "after": "Yù bǎo qù gōng chǎng cān guān. zài chē jiān, jīng lǐ shuō: zhè tiáo shēng chǎn xiàn yī tiān néng shēng chǎn wǔ bǎi gè chǎn pǐn. gōng rén hěn máng.",
+      "reason": "Đồng bộ tên 玉宝/小玲 sang pinyin chuẩn + vá lệch 东西/一定/一天/一个 bị che khuất"
+    },
+    {
+      "file": "content/tracks/bct/stage-2/lessons.json",
+      "id": "st-bc-2-1",
+      "field": "stageTestItems[0].passagePinyin",
+      "hanzi": "经理：客户投诉了，产品有问题。玉宝：__________",
+      "before": "jīng lǐ: kè hù tóu sù le, chǎn pǐn yǒu wèn tí. Yubao: __________",
+      "after": "jīng lǐ: kè hù tóu sù le, chǎn pǐn yǒu wèn tí. Yù bǎo: __________",
+      "reason": "Đồng bộ tên 玉宝/小玲 sang pinyin chuẩn + vá lệch 东西/一定/一天/一个 bị che khuất"
+    },
+    {
+      "file": "content/tracks/bct/stage-2/lessons.json",
+      "id": "st-bc-2-2",
+      "field": "stageTestItems[1].passagePinyin",
+      "hanzi": "今天，玉宝和经理签订合同。玉宝先看合同的条款，条款很清楚。签订以后，合同明天生效。最后，经理盖章了。",
+      "before": "jīn tiān, Yubao hé jīng lǐ qiān dìng hé tong. Yubao xiān kàn hé tong de tiáo kuǎn, tiáo kuǎn hěn qīng chu. qiān dìng yǐ hòu, hé tong míng tiān shēng xiào. zuì hòu, jīng lǐ gài zhāng le.",
+      "after": "jīn tiān, Yù bǎo hé jīng lǐ qiān dìng hé tong. Yù bǎo xiān kàn hé tong de tiáo kuǎn, tiáo kuǎn hěn qīng chu. qiān dìng yǐ hòu, hé tong míng tiān shēng xiào. zuì hòu, jīng lǐ gài zhāng le.",
+      "reason": "Đồng bộ tên 玉宝/小玲 sang pinyin chuẩn + vá lệch 东西/一定/一天/一个 bị che khuất"
+    },
+    {
+      "file": "content/tracks/bct/stage-2/lessons.json",
+      "id": "st-bc-2-5",
+      "field": "stageTestItems[4].passagePinyin",
+      "hanzi": "消费者：今天有促销吗？玉宝：__________",
+      "before": "xiāo fèi zhě: jīn tiān yǒu cù xiāo ma? Yubao: __________",
+      "after": "xiāo fèi zhě: jīn tiān yǒu cù xiāo ma? Yù bǎo: __________",
+      "reason": "Đồng bộ tên 玉宝/小玲 sang pinyin chuẩn + vá lệch 东西/一定/一天/一个 bị che khuất"
+    },
+    {
+      "file": "content/tracks/bct/stage-2/lessons.json",
+      "id": "st-bc-2-6",
+      "field": "stageTestItems[5].passagePinyin",
+      "hanzi": "今天晚上，玉宝做主播。链接在手机上，消费者马上下单。今天的销量很好，经理很高兴。",
+      "before": "jīn tiān wǎn shang, Yubao zuò zhǔ bō. liàn jiē zài shǒu jī shàng, xiāo fèi zhě mǎ shàng xià dān. jīn tiān de xiāo liàng hěn hǎo, jīng lǐ hěn gāo xìng.",
+      "after": "jīn tiān wǎn shang, Yù bǎo zuò zhǔ bō. liàn jiē zài shǒu jī shàng, xiāo fèi zhě mǎ shàng xià dān. jīn tiān de xiāo liàng hěn hǎo, jīng lǐ hěn gāo xìng.",
+      "reason": "Đồng bộ tên 玉宝/小玲 sang pinyin chuẩn + vá lệch 东西/一定/一天/一个 bị che khuất"
+    },
+    {
+      "file": "content/tracks/bct/stage-3/lessons.json",
+      "id": "st-bc-3-1",
+      "field": "stageTestItems[0].passagePinyin",
+      "hanzi": "客户：我的产品有问题。玉宝：_____。",
+      "before": "kè hù: wǒ de chǎn pǐn yǒu wèn tí. Yubao: _____.",
+      "after": "kè hù: wǒ de chǎn pǐn yǒu wèn tí. Yù bǎo: _____.",
+      "reason": "Đồng bộ tên 玉宝/小玲 sang pinyin chuẩn + vá lệch 东西/一定/一天/一个 bị che khuất"
+    },
+    {
+      "file": "content/tracks/nang-cao/stage-2/lessons.json",
+      "id": "st-nc-2-3",
+      "field": "stageTestItems[2].passagePinyin",
+      "hanzi": "玉宝在线听课。他听不懂的时候听录音。最后，他提交作业。",
+      "before": "Yubao zài xiàn tīng kè tā tīng bù dǒng de shí hou tīng lù yīn zuì hòu tā tí jiāo zuò yè",
+      "after": "Yù bǎo zài xiàn tīng kè tā tīng bù dǒng de shí hou tīng lù yīn zuì hòu tā tí jiāo zuò yè",
+      "reason": "Đồng bộ tên 玉宝/小玲 sang pinyin chuẩn + vá lệch 东西/一定/一天/一个 bị che khuất"
+    },
+    {
+      "file": "content/tracks/nang-cao/stage-3/lessons.json",
+      "id": "st-nc-3-1",
+      "field": "stageTestItems[0].passagePinyin",
+      "hanzi": "玉宝看完了一个电影。",
+      "before": "Yubao kàn wán le yí ge diàn yǐng.",
+      "after": "Yù bǎo kàn wán le yī ge diàn yǐng.",
+      "reason": "Đồng bộ tên 玉宝/小玲 sang pinyin chuẩn + vá lệch 东西/一定/一天/一个 bị che khuất"
+    },
+    {
+      "file": "content/tracks/nang-cao/stage-3/lessons.json",
+      "id": "st-nc-3-5",
+      "field": "stageTestItems[4].passagePinyin",
+      "hanzi": "小玲在网上看到一个新闻，很多人转发。",
+      "before": "Linh zài wǎng shang kàn dào yī ge xīn wén, hěn duō rén zhuǎn fā.",
+      "after": "Xiǎo líng zài wǎng shang kàn dào yī ge xīn wén, hěn duō rén zhuǎn fā.",
+      "reason": "Đồng bộ tên 玉宝/小玲 sang pinyin chuẩn + vá lệch 东西/一定/一天/一个 bị che khuất"
+    },
+    {
+      "file": "content/stage-2/words.json",
+      "id": "w2-291",
+      "field": "mnemonic",
+      "hanzi": "不一会儿",
+      "before": "Gắn với nét nhất căn bản, ghi nhớ cụm 「不一会儿」 (bù yī huǐr) = chẳng mấy chốc, một lát sau.",
+      "after": "Gắn với nét nhất căn bản, ghi nhớ cụm 「不一会儿」 (bù yī huìr) = chẳng mấy chốc, một lát sau.",
+      "reason": "Đồng bộ mnemonic với thẻ 不一会儿 (bù yī huìr)"
+    },
+    {
+      "file": "content/stage-2/readings.json",
+      "id": "story-c2",
+      "field": "paragraphs[].tokens[].pinyin",
+      "hanzi": "不一会儿",
+      "before": "bù yī huǐr",
+      "after": "bù yī huìr",
+      "reason": "Đồng bộ reading token 不一会儿 (bù yī huìr)"
+    },
+    {
+      "file": "content/stage-1/lessons.json",
+      "id": "p-t1-3",
+      "field": "examplePinyin",
+      "hanzi": "对不起！没关系。",
+      "before": "duì bu qǐ! méi guān xi.",
+      "after": "duì bù qǐ! méi guān xi.",
+      "reason": "Khớp thẻ 对不起 (duì bù qǐ)"
+    },
+    {
+      "file": "content/stage-2/lessons.json",
+      "id": "st2-q2",
+      "field": "passagePinyin",
+      "hanzi": "王老师：包，你什么时候去学校？包：我上午十点去。王老师：__________",
+      "before": "wáng lǎo shī ： bāo ， nǐ shén me shí hòu qù xué xiào ？ bāo ： wǒ shàng wǔ shí diǎn qù 。 wáng lǎo shī ：__________",
+      "after": "wáng lǎo shī ： bāo ， nǐ shén me shí hou qù xué xiào ？ bāo ： wǒ shàng wǔ shí diǎn qù 。 wáng lǎo shī ：__________",
+      "reason": "Đồng bộ stageTestItems với thẻ từ chuẩn (时候/爸爸/妈妈/姐姐/喜欢/眼睛)"
+    },
+    {
+      "file": "content/stage-2/lessons.json",
+      "id": "st2-q3",
+      "field": "passagePinyin",
+      "hanzi": "小明家有四个人。爸爸、妈妈、姐姐和我。今天下午，我们一家去公园。天气很好，不冷也不热。我们在公园里看花，也喝茶。我们都非常高兴。明天是星期天，我也想去公园。",
+      "before": "xiǎo míng jiā yǒu sì gè rén 。 bà bà 、 mā mā 、 jiě jiě hé wǒ 。 jīn tiān xià wǔ ， wǒ men yī jiā qù gōng yuán 。 tiān qì hěn hǎo ， bù lěng yě bù rè 。 wǒ men zài gōng yuán lǐ kàn huā ， yě hē chá 。 wǒ men dōu fēi cháng gāo xìng 。 míng tiān shì xīng qī tiān ， wǒ yě xiǎng qù gōng yuán 。",
+      "after": "xiǎo míng jiā yǒu sì gè rén 。 bà ba 、 mā ma 、 jiě jie hé wǒ 。 jīn tiān xià wǔ ， wǒ men yī jiā qù gōng yuán 。 tiān qì hěn hǎo ， bù lěng yě bù rè 。 wǒ men zài gōng yuán lǐ kàn huā ， yě hē chá 。 wǒ men dōu fēi cháng gāo xìng 。 míng tiān shì xīng qī tiān ， wǒ yě xiǎng qù gōng yuán 。",
+      "reason": "Đồng bộ stageTestItems với thẻ từ chuẩn (时候/爸爸/妈妈/姐姐/喜欢/眼睛)"
+    },
+    {
+      "file": "content/stage-2/lessons.json",
+      "id": "st2-q4",
+      "field": "passagePinyin",
+      "hanzi": "王老师是我们的中文老师。他今年五十岁。王老师很高，他的眼睛大大的。他非常喜欢看书。有时候，他下午在学校教我们写汉字。我们都很喜欢王老师。",
+      "before": "wáng lǎo shī shì wǒ men de zhōng wén lǎo shī 。 tā jīn nián wǔ shí suì 。 wáng lǎo shī hěn gāo ， tā de yǎn jīng dà dà de 。 tā fēi cháng xǐ huān kàn shū 。 yǒu shí hòu ， tā xià wǔ zài xué xiào jiào wǒ men xiě hàn zì 。 wǒ men dōu hěn xǐ huān wáng lǎo shī 。",
+      "after": "wáng lǎo shī shì wǒ men de zhōng wén lǎo shī 。 tā jīn nián wǔ shí suì 。 wáng lǎo shī hěn gāo ， tā de yǎn jing dà dà de 。 tā fēi cháng xǐ huan kàn shū 。 yǒu shí hou ， tā xià wǔ zài xué xiào jiào wǒ men xiě hàn zì 。 wǒ men dōu hěn xǐ huan wáng lǎo shī 。",
+      "reason": "Đồng bộ stageTestItems với thẻ từ chuẩn (时候/爸爸/妈妈/姐姐/喜欢/眼睛)"
+    },
+    {
+      "file": "content/stage-3/lessons.json",
+      "id": "st3-q3",
+      "field": "passagePinyin",
+      "hanzi": "小美是一个中学生。她很喜欢运动，每天下午放学后，她都去学校的体育馆跑步。她说，运动让她的身体很健康。",
+      "before": "xiǎo měi shì yí gè zhōng xué shēng 。 tā hěn xǐ huān yùn dòng ， měi tiān xià wǔ fàng xué hòu ， tā dōu qù xué xiào de tǐ yù guǎn pǎo bù 。 tā shuō ， yùn dòng ràng tā de shēn tǐ hěn jiàn kāng 。",
+      "after": "xiǎo měi shì yī ge zhōng xué sheng 。 tā hěn xǐ huan yùn dòng ， měi tiān xià wǔ fàng xué hòu ， tā dōu qù xué xiào de tǐ yù guǎn pǎo bù 。 tā shuō ， yùn dòng ràng tā de shēn tǐ hěn jiàn kāng 。",
+      "reason": "Đồng bộ stageTestItems với thẻ từ chuẩn (中学生/喜欢/东西/一个)"
+    },
+    {
+      "file": "content/stage-3/lessons.json",
+      "id": "st3-q4",
+      "field": "passagePinyin",
+      "hanzi": "玉宝和王老师今天去商店买东西。王老师买了一部手机，玉宝买了一些水果。商店里的东西很多，也很便宜，他们都很高兴。",
+      "before": "Yù bǎo hé wáng lǎo shī jīn tiān qù shāng diàn mǎi dōng xī 。 wáng lǎo shī mǎi le yī bù shǒu jī ，Yù bǎo mǎi le yī xiē shuǐ guǒ 。 shāng diàn lǐ de dōng xī hěn duō ， yě hěn pián yi ， tā men dōu hěn gāo xìng 。",
+      "after": "Yù bǎo hé wáng lǎo shī jīn tiān qù shāng diàn mǎi dōng xi 。 wáng lǎo shī mǎi le yī bù shǒu jī ，Yù bǎo mǎi le yī xiē shuǐ guǒ 。 shāng diàn lǐ de dōng xi hěn duō ， yě hěn pián yi ， tā men dōu hěn gāo xìng 。",
+      "reason": "Đồng bộ stageTestItems với thẻ từ chuẩn (中学生/喜欢/东西/一个)"
+    },
+    {
+      "file": "content/stage-4/lessons.json",
+      "id": "st4-4",
+      "field": "passagePinyin",
+      "hanzi": "遇到紧急情况时，请大家先保持冷静，不要慌张，及时联系工作人员一起想办法解决。",
+      "before": "yù dào jǐn jí qíng kuàng shí, qǐng dà jiā xiān bǎo chí lěng jìng, bú yào huāng zhāng, jí shí lián xì gōng zuò rén yuán yì qǐ xiǎng bàn fǎ jiě jué.",
+      "after": "yù dào jǐn jí qíng kuàng shí, qǐng dà jiā xiān bǎo chí lěng jìng, bù yào huāng zhāng, jí shí lián xì gōng zuò rén yuán yī qǐ xiǎng bàn fǎ jiě jué.",
+      "reason": "Đồng bộ stageTestItems với thẻ từ chuẩn (不要/一起)"
+    },
+    {
+      "file": "content/tracks/bct/stage-3/lessons.json",
+      "id": "p-bc-t22-2",
+      "field": "examplePinyin",
+      "hanzi": "我们的展位在那边。",
+      "before": "wǒ men de zhǎn wèi zài nà biān.",
+      "after": "wǒ men de zhǎn wèi zài nà bian.",
+      "reason": "Khớp thẻ 那边 (nà bian)"
+    },
+    {
+      "file": "content/tracks/nang-cao/stage-3/lessons.json",
+      "id": "st-nc-3-5",
+      "field": "passagePinyin",
+      "hanzi": "小玲在网上看到一个新闻，很多人转发。",
+      "before": "Xiǎo líng zài wǎng shang kàn dào yī ge xīn wén, hěn duō rén zhuǎn fā.",
+      "after": "Xiǎo líng zài wǎng shàng kàn dào yī ge xīn wén, hěn duō rén zhuǎn fā.",
+      "reason": "Khớp thẻ 网上 (wǎng shàng)"
+    }
+  ]
+}

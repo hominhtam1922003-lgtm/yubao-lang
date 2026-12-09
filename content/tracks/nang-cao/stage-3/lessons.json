@@ -6134,7 +6134,7 @@
         "skill": "giao-tiep",
         "promptVi": "Yubao vừa xem xong một bộ phim. Chọn câu Yubao nói đúng nhất về bộ phim:",
         "passageHanzi": "玉宝看完了一个电影。",
-        "passagePinyin": "Yubao kàn wán le yí ge diàn yǐng.",
+        "passagePinyin": "Yù bǎo kàn wán le yī ge diàn yǐng.",
         "passageVi": "Yubao vừa xem xong một bộ phim.",
         "options": [
           {
@@ -6252,7 +6252,7 @@
         "skill": "giao-tiep",
         "promptVi": "Linh thấy một tin lạ trên mạng. Chọn lời khuyên đúng nhất của Yubao:",
         "passageHanzi": "小玲在网上看到一个新闻，很多人转发。",
-        "passagePinyin": "Linh zài wǎng shang kàn dào yī ge xīn wén, hěn duō rén zhuǎn fā.",
+        "passagePinyin": "Xiǎo líng zài wǎng shàng kàn dào yī ge xīn wén, hěn duō rén zhuǎn fā.",
         "passageVi": "Linh thấy một tin tức trên mạng, rất nhiều người chuyển tiếp.",
         "options": [
           {
