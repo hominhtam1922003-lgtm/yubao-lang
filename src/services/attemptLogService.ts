@@ -52,6 +52,7 @@ import {
 import {
   hydrateFlaggedContentItemIds,
   isFlaggedContentItem,
+  syncAnonymousTelemetryOutboxForSession,
   upsertWeaknessProfilesFromSession,
 } from './weaknessProfile';
 
@@ -323,6 +324,7 @@ export function buildSessionDiagnosticSummary(
       if (persistedWeaknessSessionKeys.size >= 200) persistedWeaknessSessionKeys.clear();
       persistedWeaknessSessionKeys.add(dedupKey);
       void upsertWeaknessProfilesFromSession(orderedSession, historicalEvents, { scope }).catch(() => {});
+      void syncAnonymousTelemetryOutboxForSession(orderedSession).catch(() => {});
     }
   }
 

@@ -36,6 +36,9 @@ import {
   getActiveAccountScope,
   isQuotaExceededError,
   recordIdbWriteFailure,
+  safeScopedGetItem,
+  safeScopedRemoveItem,
+  safeScopedSetItem,
   safeStorageGetItem,
   safeStorageSetItem,
 } from './storageGuard';
@@ -556,6 +559,97 @@ export function buildAnonymousTelemetryBatch(
     byBucket.set(key, cur);
   }
   return Array.from(byBucket.values());
+}
+
+const ANON_TELEMETRY_OUTBOX_KEY = 'yubao-anon-telemetry-outbox-v1';
+const MAX_ANON_TELEMETRY_BUCKETS = 60;
+
+export function getAnonymousTelemetryOutbox(): AnonymousTelemetryBucket[] {
+  const raw = safeScopedGetItem(ANON_TELEMETRY_OUTBOX_KEY);
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as AnonymousTelemetryBucket[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function clearAnonymousTelemetryOutbox(): void {
+  safeScopedRemoveItem(ANON_TELEMETRY_OUTBOX_KEY, 'weaknessProfile:clearAnonTelemetryOutbox');
+}
+
+/**
+ * Thành phần tiêu thụ production cho `settings.anonymousContentTelemetryOptIn` (`MỚI-12D` / `YL-146` / `D-02` / `D-14`):
+ * - Đọc đúng nguồn chính tắc `settings.anonymousContentTelemetryOptIn` (khoá cứng `false` với mọi hồ sơ trẻ em / chưa khai tuổi).
+ * - Khi người lớn tắt hoặc chuyển sang hồ sơ trẻ em -> xoá sạch outbox cục bộ ngay lập tức và trả `optedIn: false`.
+ * - Khi người lớn chủ động bật -> gọi thật `buildAnonymousTelemetryBatch()` (0 `uid`, 0 `chosen`, 0 `promptPreview`),
+ *   cộng dồn vào outbox cục bộ giới hạn 60 bucket (0 gọi mạng ở V1 theo `D-14`).
+ */
+export function collectAnonymousTelemetryOutboxFromEvents(
+  events: readonly AttemptLogRecord[],
+  settings: Partial<SettingsRecord> | null | undefined,
+): { optedIn: boolean; addedBuckets: number; totalBuckets: number } {
+  const allowed = resolveAnonymousContentTelemetryOptIn(settings, settings?.anonymousContentTelemetryOptIn);
+  if (!allowed) {
+    clearAnonymousTelemetryOutbox();
+    return { optedIn: false, addedBuckets: 0, totalBuckets: 0 };
+  }
+  const dayTag = events[0]?.dayKey || getTrustedNowIso().slice(0, 10);
+  const batch = buildAnonymousTelemetryBatch(events, settings, {
+    requestedOptIn: true,
+    cohortHash: `cohort-${dayTag}`,
+  });
+  if (!batch || batch.length === 0) {
+    const existing = getAnonymousTelemetryOutbox();
+    return { optedIn: true, addedBuckets: 0, totalBuckets: existing.length };
+  }
+
+  const byKey = new Map<string, AnonymousTelemetryBucket>();
+  for (const b of getAnonymousTelemetryOutbox()) {
+    const k = `${b.bucketDay}::${b.lang}::${b.itemId}::${b.kind}`;
+    byKey.set(k, { ...b, diagTagCounts: { ...(b.diagTagCounts ?? {}) } });
+  }
+  for (const b of batch) {
+    const k = `${b.bucketDay}::${b.lang}::${b.itemId}::${b.kind}`;
+    const prev = byKey.get(k);
+    if (!prev) {
+      byKey.set(k, { ...b, diagTagCounts: { ...b.diagTagCounts } });
+    } else {
+      const mergedTags: Record<string, number> = { ...prev.diagTagCounts };
+      for (const [tag, cnt] of Object.entries(b.diagTagCounts)) {
+        mergedTags[tag] = (mergedTags[tag] ?? 0) + cnt;
+      }
+      byKey.set(k, {
+        ...prev,
+        attempts: prev.attempts + b.attempts,
+        wrong: prev.wrong + b.wrong,
+        predictedPSum: Number((prev.predictedPSum + b.predictedPSum).toFixed(4)),
+        diagTagCounts: mergedTags,
+      });
+    }
+  }
+  const merged = Array.from(byKey.values())
+    .sort((a, b) => b.bucketDay.localeCompare(a.bucketDay) || b.wrong - a.wrong)
+    .slice(0, MAX_ANON_TELEMETRY_BUCKETS);
+  safeScopedSetItem(ANON_TELEMETRY_OUTBOX_KEY, JSON.stringify(merged), 'weaknessProfile:saveAnonTelemetryOutbox');
+  return { optedIn: true, addedBuckets: batch.length, totalBuckets: merged.length };
+}
+
+/**
+ * Đọc `settings` hiện hành từ IndexedDB và chạy consumer `collectAnonymousTelemetryOutboxFromEvents`
+ * ở cuối buổi học (0 import vòng với `srsEngine.ts`, 0 gọi mạng).
+ */
+export async function syncAnonymousTelemetryOutboxForSession(
+  events: readonly AttemptLogRecord[],
+): Promise<{ optedIn: boolean; addedBuckets: number; totalBuckets: number }> {
+  try {
+    const db = await getDb();
+    const settings = await db.get('settings', 'user');
+    return collectAnonymousTelemetryOutboxFromEvents(events, settings);
+  } catch {
+    return { optedIn: false, addedBuckets: 0, totalBuckets: 0 };
+  }
 }
 
 // =========================================================================
