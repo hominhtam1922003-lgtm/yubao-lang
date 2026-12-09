@@ -8,6 +8,10 @@ import {
   renderVisualCueTileHtml,
   speakVietnamesePrompt,
 } from '../services/earlyLearnerAdapter';
+import {
+  createStudySessionTracker,
+  renderSessionRestScreenHtml,
+} from '../services/sessionTimerService';
 import { explainAnswerWithAi } from '../services/aiTutorService';
 import { audioService } from '../services/audioPlayer';
 import {
@@ -398,12 +402,16 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   let feedback: { ok: boolean; msg: string; coach?: string; deepExplain?: string[] } | null = null;
   let duoExplainBusy = false;
   let done = false;
+  let sessionRestReached = false;
+  let sessionRestSavedXp = 0;
+  let sessionRestStreak = progress.streak;
   let recordedSummary = false;
   let resolvedMistakesCount = 0;
   let heartEmptyPrompt = false;
   let showGrammarIntro = opts.mode === 'unit' && lessonWords.length > 0;
   let peekToken: { hanzi: string; pinyin: string; vi: string; audio?: string } | null = null;
   const startedAt = Date.now();
+  const sessionTracker = createStudySessionTracker(settings);
   const boostMult = getXpBoostMultiplier();
 
   // State cho match-pairs
@@ -674,6 +682,45 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     render();
   };
 
+  const triggerSessionRest = async () => {
+    if (sessionRestReached || done || disposed) return;
+    sessionRestReached = true;
+    stopAllMicCapture();
+    document.querySelector('.feedback-bar')?.remove();
+    audioService.stop();
+    stopRecordedPlayback();
+    destroyWriter();
+    // Lưu trọn tiến độ đã học được trước khi nghỉ (0 mất tiến độ, 0 phạt, 0 trừ streak/gem — DT2-003)
+    const xpToSave = Math.max(earnedXp, correctCount > 0 ? 10 : 0);
+    if (!recordedSummary && (xpToSave > 0 || attemptCount > 0)) {
+      recordedSummary = true;
+      const savedProg = await recordStudyActivity({
+        xpEarned: xpToSave,
+        source: 'lesson',
+        activityKey: `zh:session-rest:${track}:t${topicId}:l${lessonIndex}:${Math.floor(sessionTracker.startedAtMs / 60_000)}`,
+      });
+      sessionRestSavedXp = xpToSave;
+      sessionRestStreak = savedProg.streak;
+    } else {
+      const latestProg = await ensureProgress();
+      sessionRestSavedXp = xpToSave;
+      sessionRestStreak = latestProg.streak;
+    }
+    if (isPreschool) {
+      speakVietnamesePrompt(`Hoan hô! Bé đã học rất chăm chỉ suốt ${sessionTracker.limitMinutes} phút rồi! Giờ mình cho mắt nghỉ ngơi nhé!`);
+    }
+    render();
+  };
+
+  const sessionCheckTimer =
+    opts.mode !== 'placement'
+      ? window.setInterval(() => {
+          if (!disposed && !done && !sessionRestReached && sessionTracker.hasReachedLimit()) {
+            void triggerSessionRest();
+          }
+        }, 15_000)
+      : null;
+
   const goNext = () => {
     questionToken += 1;
     stopAllMicCapture();
@@ -681,6 +728,10 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     audioService.stop();
     stopRecordedPlayback();
     destroyWriter();
+    if (opts.mode !== 'placement' && sessionTracker.hasReachedLimit()) {
+      void triggerSessionRest();
+      return;
+    }
     if (qIdx + 1 >= queue.length) {
       done = true;
       render();
@@ -963,6 +1014,31 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   };
 
   const render = () => {
+    if (sessionRestReached) {
+      document.querySelector('.feedback-bar')?.remove();
+      shell.setProgress(100, 'Nghỉ ngơi');
+      shell.body.innerHTML = renderSessionRestScreenHtml({
+        ageBand,
+        limitMinutes: sessionTracker.limitMinutes,
+        answeredCount: attemptCount,
+        savedXp: sessionRestSavedXp,
+        streak: sessionRestStreak,
+        backHref: '#/path',
+      });
+      shell.body.querySelectorAll<HTMLElement>('[data-kids-speak-prompt]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          speakVietnamesePrompt(btn.dataset.kidsSpeakPrompt ?? 'Hoan hô! Bé giỏi quá!');
+        });
+      });
+      shell.body.querySelector('[data-rest-extend-5]')?.addEventListener('click', () => {
+        sessionTracker.extendMinutes(5);
+        sessionRestReached = false;
+        recordedSummary = false;
+        render();
+      });
+      return;
+    }
+
     if (done) {
       void renderSummary();
       return;
@@ -1521,6 +1597,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="yw-hearts-pill" title="Tim luyện tập">${heartsHtml}</span>
+            <span class="yw-room-pill" data-session-limit-chip title="Giới hạn phiên học mềm theo nhóm tuổi">Phiên ${sessionTracker.limitMinutes}p</span>
             ${boostSec > 0 ? `<span class="yw-combo-pill">XP ×2 · ${Math.ceil(boostSec / 60)}p</span>` : ''}
             ${combo >= 2 ? `<span class="yw-combo-pill">Combo ×${combo}</span>` : ''}
           </div>
@@ -2041,7 +2118,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   };
 
   const onKey = (e: KeyboardEvent) => {
-    if (done) return;
+    if (done || sessionRestReached) return;
     if (showGrammarIntro) {
       if (e.key === 'Enter') {
         e.preventDefault();
@@ -2104,6 +2181,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
 
   return () => {
     disposed = true;
+    if (sessionCheckTimer !== null) window.clearInterval(sessionCheckTimer);
     questionToken += 1;
     stopAllMicCapture();
     destroyWriter();

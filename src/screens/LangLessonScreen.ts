@@ -9,6 +9,10 @@ import {
   renderVisualCueTileHtml,
   speakVietnamesePrompt,
 } from '../services/earlyLearnerAdapter';
+import {
+  createStudySessionTracker,
+  renderSessionRestScreenHtml,
+} from '../services/sessionTimerService';
 import { explainAnswerWithAi } from '../services/aiTutorService';
 import { audioService } from '../services/audioPlayer';
 import { isGuestMode } from '../services/authService';
@@ -380,6 +384,9 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   let explainingBusy = false;
   let pronReport: PronunciationReport | null = null;
   let done = false;
+  let sessionRestReached = false;
+  let sessionRestSavedXp = 0;
+  let sessionRestStreak = 0;
   let recordedSummary = false;
   let outOfHeartsNotice = '';
   let showLessonReview = false;
@@ -387,6 +394,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   const placementStageCorrect: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0 };
   const reviewLog: Array<{ ok: boolean; title: string; answer: string }> = [];
   const startedAt = Date.now();
+  const sessionTracker = createStudySessionTracker(settings);
   const boostMult = getXpBoostMultiplier();
 
   let mpLeft: { id: string; target: string; reading?: string; phonetic?: string }[] = [];
@@ -593,12 +601,54 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     render();
   };
 
+  const triggerSessionRest = async () => {
+    if (sessionRestReached || done || disposed) return;
+    sessionRestReached = true;
+    stopAllMicCapture();
+    document.querySelector('.feedback-bar')?.remove();
+    stopLangSpeech();
+    stopRecordedPlayback();
+    // Lưu trọn tiến độ đã làm trước khi nghỉ (0 mất tiến độ, 0 phạt, 0 trừ chuỗi ngày/Ngọc — DT2-003)
+    const xpToSave = Math.max(earnedXp, correctCount > 0 ? 10 : 0);
+    if (!recordedSummary && (xpToSave > 0 || attemptCount > 0)) {
+      recordedSummary = true;
+      const savedProg = await recordStudyActivity({
+        xpEarned: xpToSave,
+        source: 'lesson',
+        activityKey: `${lang}:session-rest:u${unit.id}:s${stepIndex}:${Math.floor(sessionTracker.startedAtMs / 60_000)}`,
+      });
+      sessionRestSavedXp = xpToSave;
+      sessionRestStreak = savedProg.streak;
+    } else {
+      const latestProg = await ensureProgress();
+      sessionRestSavedXp = xpToSave;
+      sessionRestStreak = latestProg.streak;
+    }
+    if (isPreschool) {
+      speakVietnamesePrompt(`Hoan hô! Bé đã học rất chăm chỉ suốt ${sessionTracker.limitMinutes} phút rồi! Giờ mình cho mắt nghỉ ngơi nhé!`);
+    }
+    render();
+  };
+
+  const sessionCheckTimer =
+    opts.mode !== 'placement'
+      ? window.setInterval(() => {
+          if (!disposed && !done && !sessionRestReached && sessionTracker.hasReachedLimit()) {
+            void triggerSessionRest();
+          }
+        }, 15_000)
+      : null;
+
   const goNext = () => {
     questionToken += 1;
     stopAllMicCapture();
     document.querySelector('.feedback-bar')?.remove();
     stopLangSpeech();
     stopRecordedPlayback();
+    if (opts.mode !== 'placement' && sessionTracker.hasReachedLimit()) {
+      void triggerSessionRest();
+      return;
+    }
     if (qIdx + 1 >= queue.length) {
       done = true;
       render();
@@ -793,6 +843,31 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   };
 
   const render = () => {
+    if (sessionRestReached) {
+      document.querySelector('.feedback-bar')?.remove();
+      shell.setProgress(100, 'Nghỉ ngơi');
+      shell.body.innerHTML = renderSessionRestScreenHtml({
+        ageBand,
+        limitMinutes: sessionTracker.limitMinutes,
+        answeredCount: attemptCount,
+        savedXp: sessionRestSavedXp,
+        streak: sessionRestStreak,
+        backHref: `#/${lang}/path`,
+      });
+      shell.body.querySelectorAll<HTMLElement>('[data-kids-speak-prompt]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          speakVietnamesePrompt(btn.dataset.kidsSpeakPrompt ?? 'Hoan hô! Bé giỏi quá!');
+        });
+      });
+      shell.body.querySelector('[data-rest-extend-5]')?.addEventListener('click', () => {
+        sessionTracker.extendMinutes(5);
+        sessionRestReached = false;
+        recordedSummary = false;
+        render();
+      });
+      return;
+    }
+
     if (done) {
       void renderSummary();
       return;
@@ -1161,6 +1236,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="yw-hearts-pill">${isChildProfile || agePolicy.disableHeartsPenalty || opts.mode === 'placement' || opts.mode === 'recover-heart' ? (isPreschool ? '★ Học vui không phạt' : 'Không trừ Tim') : `${hearts}/${maxHearts} Tim`}</span>
+            <span class="yw-room-pill" data-session-limit-chip>Phiên ${sessionTracker.limitMinutes}p</span>
             ${combo >= 2 ? `<span class="yw-combo-pill">Combo ×${combo}</span>` : ''}
             ${isHardBirdbrain ? `<span class="yw-room-pill is-legendary">Thử thách nâng cao ×2 XP</span>` : ''}
           </div>
@@ -1586,6 +1662,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
 
   return () => {
     disposed = true;
+    if (sessionCheckTimer !== null) window.clearInterval(sessionCheckTimer);
     questionToken += 1;
     stopAllMicCapture();
     document.removeEventListener('keydown', onKey);
