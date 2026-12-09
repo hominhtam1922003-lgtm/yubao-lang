@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * Cổng kiểm toàn vẹn kho âm thanh & đối chiếu manifest ↔ file ↔ tham chiếu (DT2-040 / YL-037 / DT2-013 / DT2-039 / YL-044).
  *

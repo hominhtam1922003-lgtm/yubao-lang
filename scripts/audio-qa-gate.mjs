@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * Cổng kiểm chất lượng âm thanh 5 lớp (Yubao Lang — Khối Âm Thanh · YL-049 / DT2-013 / DT2-016 / YL-045 / YL-046):
  *
