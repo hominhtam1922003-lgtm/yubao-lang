@@ -205,7 +205,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-042 | Hai kho từ EN trùng khái niệm không phối hợp: 16 cặp xác nhận cứng, không trường | C |  | CHƯA LÀM |
 | DT2-043 | Kho câu ví dụ JA bị MỘT khung duy nhất chiếm 49,9% — chỉ luân chuyển 13 types xu | C |  | CHƯA LÀM |
 | DT2-044 | 27 từ mang giá trị tần suất sentinel (1.000.000 / 9.999) do tra corpus trượt | C |  | CHƯA LÀM |
-| DT2-045 | TOÀN BỘ tính năng nét chữ chết: file dữ liệu đặt tên `#U<hex>.json`, code xin `< | K |  | CHỜ NGHIỆM THU |
+| DT2-045 | TOÀN BỘ tính năng nét chữ chết: file dữ liệu đặt tên `#U<hex>.json`, code xin `< | K |  | ĐÃ RÚT |
 | DT2-046 | Dữ liệu nét thiếu 48 ký tự của 2 track (phủ 89,3%) và 37 dạng bộ thủ Kangxi *(đí | K |  | CHỜ NGHIỆM THU |
 | DT2-047 | Ảnh chia sẻ og-image và icon-512 sản xuất xong nhưng chưa từng được nối dây | C |  | CHƯA LÀM |
 | DT2-048 | [ĐÃ RÚT LẠI — KHÔNG PHẢI LỖI] Font 'Be Vietnam Pro' khai đứng đầu chồng font UI  |  |  | ĐÃ RÚT |
