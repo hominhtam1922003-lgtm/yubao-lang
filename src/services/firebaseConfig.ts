@@ -1,36 +1,66 @@
 /**
- * Cấu hình Firebase của app BaoBao — lấy từ Firebase Console
- * (project baobao-b23ad, Project settings → Your apps → BaoBao Web).
- * Đây là khoá công khai phía client, an toàn để nhúng trong mã
- * nguồn; dữ liệu được bảo vệ bằng Firestore Security Rules theo
- * uid của từng người dùng.
+ * Cấu hình Firebase phía client (`firebaseConfig.ts`, YL-134):
+ * - KHÔNG hardcode Firebase Web API key trong mã nguồn repo công khai.
+ * - Toàn bộ cấu hình được nạp ở thời điểm build qua biến môi trường `VITE_FIREBASE_*`
+ *   (GitHub Actions Secrets khi deploy, hoặc `.env.local` bị `.gitignore` khi chạy cục bộ).
+ * - Khi chưa cấu hình biến môi trường, app tự chạy sạch ở chế độ Khách (Guest/offline)
+ *   và `isFirebaseConfigured()` trả `false` thay vì gọi Firebase với khóa rỗng/giả.
  */
-export const FIREBASE_CONFIG = {
-  apiKey: 'AIzaSyB4NaZJcWGGJuLAa5AizJieIzZ4E7wZqic',
-  authDomain: 'baobao-b23ad.firebaseapp.com',
-  projectId: 'baobao-b23ad',
-  storageBucket: 'baobao-b23ad.firebasestorage.app',
-  messagingSenderId: '842379195464',
-  appId: '1:842379195464:web:8e7ab82e3a88e56e1c947d',
-};
+export interface FirebaseClientConfig {
+  apiKey: string;
+  authDomain: string;
+  projectId: string;
+  storageBucket: string;
+  messagingSenderId: string;
+  appId: string;
+}
 
-export function isFirebaseConfigured(): boolean {
-  return FIREBASE_CONFIG.apiKey !== 'CHUA-DIEN' && FIREBASE_CONFIG.projectId !== 'CHUA-DIEN';
+const PLACEHOLDER_RE = /^(?:|CHUA-DIEN|YOUR_[A-Z0-9_]+|REPLACE_ME|EXAMPLE)$/i;
+
+function readViteEnv(): Record<string, string | undefined> {
+  try {
+    const metaEnv = (import.meta as unknown as { env?: Record<string, string | undefined> }).env;
+    if (metaEnv && typeof metaEnv === 'object') return metaEnv;
+  } catch {
+    // ignore outside Vite/ESM
+  }
+  return {};
+}
+
+export function resolveFirebaseConfig(
+  env: Record<string, string | undefined> = readViteEnv(),
+): FirebaseClientConfig {
+  const clean = (v: string | undefined) => String(v ?? '').trim();
+  return {
+    apiKey: clean(env.VITE_FIREBASE_API_KEY),
+    authDomain: clean(env.VITE_FIREBASE_AUTH_DOMAIN),
+    projectId: clean(env.VITE_FIREBASE_PROJECT_ID),
+    storageBucket: clean(env.VITE_FIREBASE_STORAGE_BUCKET),
+    messagingSenderId: clean(env.VITE_FIREBASE_MESSAGING_SENDER_ID),
+    appId: clean(env.VITE_FIREBASE_APP_ID),
+  };
+}
+
+export const FIREBASE_CONFIG: FirebaseClientConfig = resolveFirebaseConfig();
+
+export function isFirebaseConfigured(cfg: FirebaseClientConfig = FIREBASE_CONFIG): boolean {
+  return (
+    !PLACEHOLDER_RE.test(cfg.apiKey) &&
+    !PLACEHOLDER_RE.test(cfg.projectId) &&
+    !PLACEHOLDER_RE.test(cfg.appId)
+  );
 }
 
 /**
  * Cloudflare Turnstile — xác minh chống bot cho form ĐĂNG KÝ.
- * Site key là mã CÔNG KHAI (nhúng trong app được); secret key chỉ
- * nằm ở Worker xác minh, tuyệt đối không đưa vào app/repo.
- * - TURNSTILE_SITE_KEY đang để trống = CHƯA cấu hình: form đăng ký
- *   hiện dòng "xác minh chống bot đang được bật" và tạm cho đăng
- *   ký bình thường (trạng thái tạm — phải báo rõ khi phát hành).
- * - Khi đã có site key: widget Turnstile bắt buộc phải qua mới
- *   đăng ký được; token được gửi sang TURNSTILE_VERIFY_ENDPOINT
- *   (Worker) để xác minh phía máy chủ trước khi tạo tài khoản.
+ * Site key là mã công khai phía widget (có thể ghi đè qua `VITE_TURNSTILE_SITE_KEY`);
+ * secret key chỉ nằm ở Cloudflare Worker, tuyệt đối không đưa vào repo.
  */
-export const TURNSTILE_SITE_KEY = '0x4AAAAAAGZ-G65L6608YRlo';
-export const TURNSTILE_VERIFY_ENDPOINT = 'https://yubao-otp.yubao-app.workers.dev/verify-turnstile';
+const viteEnv = readViteEnv();
+export const TURNSTILE_SITE_KEY = String(viteEnv.VITE_TURNSTILE_SITE_KEY ?? '0x4AAAAAAGZ-G65L6608YRlo').trim();
+export const TURNSTILE_VERIFY_ENDPOINT = String(
+  viteEnv.VITE_TURNSTILE_VERIFY_ENDPOINT ?? 'https://yubao-otp.yubao-app.workers.dev/verify-turnstile',
+).trim();
 
 export function isTurnstileConfigured(): boolean {
   return TURNSTILE_SITE_KEY.trim() !== '';

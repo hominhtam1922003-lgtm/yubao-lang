@@ -37,11 +37,19 @@ jobs:
         run: npm run qa:regression
       - name: Run Build Profile Inventory Parity Gate (YL-036)
         run: npm run qa:profile
+      - name: Run Hardcoded Secrets / API Key Guard (YL-134)
+        run: npm run qa:secrets
       - name: Run full test suite (Unit + AppSec + DOM Chaos E2E)
         run: npm test
       - name: Build sealed static bundle (.ybc + Zero-Key + Stroke/SW Guards)
         env:
             VITE_BASE: /
+            VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+            VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
+            VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+            VITE_FIREBASE_STORAGE_BUCKET: ${{ secrets.VITE_FIREBASE_STORAGE_BUCKET }}
+            VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+            VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
         run: npm run build
       - name: Verify built dist/strokes over real HTTP before deploy (DT2-045)
         run: |

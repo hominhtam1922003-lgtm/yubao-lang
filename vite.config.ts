@@ -160,10 +160,10 @@ function contentStaticPlugin(base: string): Plugin {
       }
       sealContentDirSync(contentRoot, targetContent, 'content');
 
-      // Kiểm định tự động chống rò rỉ Gemini API key / endpoint Google trực tiếp vào bundle client
+      // Kiểm định tự động chống rò rỉ Gemini API key / hardcoded Google API key vào bundle client (YL-134)
       const assetsDir = path.join(outDir, 'assets');
       if (fs.existsSync(assetsDir)) {
-        const PUBLIC_FIREBASE_WEB_KEY = 'AIzaSyB4NaZJcWGGJuLAa5AizJieIzZ4E7wZqic';
+        const allowedFirebaseWebKey = (process.env.VITE_FIREBASE_API_KEY || '').trim();
         const forbidden = [
           /generativelanguage\.googleapis\.com/i,
           /LOCAL_GEMINI_KEYS/,
@@ -179,7 +179,7 @@ function contentStaticPlugin(base: string): Plugin {
           }
           const foundKeys = body.match(/AIza[0-9A-Za-z\-_]{20,}/g) ?? [];
           for (const k of foundKeys) {
-            if (k !== PUBLIC_FIREBASE_WEB_KEY) {
+            if (!allowedFirebaseWebKey || k !== allowedFirebaseWebKey) {
               throw new Error(`[Yubao Zero-Key Guard] Phát hiện API key không được phép trong bundle client: ${f}`);
             }
           }
