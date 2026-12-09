@@ -528,18 +528,18 @@
           "王老师"
         ],
         "answer": 0,
-        "explainVi": "Bài đọc viết: 'Linh是我的同学。' (Linh là bạn học của tôi.)"
+        "explainVi": "Bài đọc viết: '小玲是我的同学。' (Linh là bạn học của tôi.)"
       },
       {
         "id": "rq2-2",
         "type": "tf",
-        "q": "Linh是中国人吗？",
+        "q": "小玲是中国人吗？",
         "options": [
           "对",
           "不对"
         ],
         "answer": 0,
-        "explainVi": "Bài đọc viết: 'Linh是中国人。' (Linh là người Trung Quốc.)"
+        "explainVi": "Bài đọc viết: '小玲是中国人。' (Linh là người Trung Quốc.)"
       },
       {
         "id": "rq2-3",
@@ -872,7 +872,7 @@
       {
         "id": "rq3-1",
         "type": "mcq",
-        "q": "Yubao今年几岁？",
+        "q": "玉宝今年几岁？",
         "options": [
           "九岁",
           "十岁",
@@ -884,7 +884,7 @@
       {
         "id": "rq3-2",
         "type": "tf",
-        "q": "一月一号是Yubao的生日吗？",
+        "q": "一月一号是玉宝的生日吗？",
         "options": [
           "是",
           "不是"
@@ -902,7 +902,7 @@
           "Yubao"
         ],
         "answer": 0,
-        "explainVi": "Bài đọc viết: Linh今年九岁 (Linh năm nay chín tuổi)."
+        "explainVi": "Bài đọc viết: 小玲今年九岁 (Linh năm nay chín tuổi)."
       }
     ],
     "audioFull": "audio/story-060d77bf15ab.mp3",
@@ -1244,13 +1244,13 @@
       {
         "id": "rq4-2",
         "type": "tf",
-        "q": "Linh认识我哥哥吗？",
+        "q": "小玲认识我哥哥吗？",
         "options": [
           "对",
           "不对"
         ],
         "answer": 0,
-        "explainVi": "Bài đọc viết: 'Linh认识我哥哥，Linh认识我姐姐。' (Linh biết anh và chị của tôi.)"
+        "explainVi": "Bài đọc viết: '小玲认识我哥哥，小玲认识我姐姐。' (Linh biết anh và chị của tôi.)"
       },
       {
         "id": "rq4-3",
@@ -3012,7 +3012,7 @@
           "水"
         ],
         "answer": 0,
-        "explainVi": "Trong bài: 「An要两杯奶茶，少糖。」 (An gọi hai ly trà sữa, ít đường.)"
+        "explainVi": "Trong bài: 「小安要两杯奶茶，少糖。」 (An gọi hai ly trà sữa, ít đường.)"
       },
       {
         "id": "scq1-2",
@@ -3047,7 +3047,7 @@
           "热咖啡"
         ],
         "answer": 1,
-        "explainVi": "Trong bài: 「Yubao要一杯冰咖啡，少糖。」 (Yubao gọi một ly cà phê đá.)"
+        "explainVi": "Trong bài: 「玉宝要一杯冰咖啡，少糖。」 (Yubao gọi một ly cà phê đá.)"
       }
     ],
     "audioFull": "audio/story-292ff79a52c5.mp3",

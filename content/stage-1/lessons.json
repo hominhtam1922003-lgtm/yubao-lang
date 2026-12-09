@@ -7024,19 +7024,19 @@
         "passageVi": "Linh là bạn học của mình. Buổi chiều, Linh đi mua đồ. Linh mua một cái cốc. Cái cốc rất rẻ, Linh rất vui.",
         "options": [
           {
-            "label": "Linh买了奶茶",
-            "value": "Linh买了奶茶"
+            "label": "小玲买了奶茶",
+            "value": "小玲买了奶茶"
           },
           {
-            "label": "Linh买了一个杯",
-            "value": "Linh买了一个杯"
+            "label": "小玲买了一个杯",
+            "value": "小玲买了一个杯"
           },
           {
             "label": "这个杯很贵",
             "value": "这个杯很贵"
           }
         ],
-        "answer": "Linh买了一个杯",
+        "answer": "小玲买了一个杯",
         "explainVi": "Trong bài đọc, Linh mua một cái cốc (「买了一个杯」), không mua trà sữa, và cốc rẻ chứ không đắt."
       },
       {
@@ -7113,7 +7113,7 @@
           }
         ],
         "answer": "Linh uống trà sữa, không uống cà phê.",
-        "explainVi": "Câu nghe được là 「Linh喝奶茶，不喝咖啡」 — Linh uống trà sữa, không uống cà phê.",
+        "explainVi": "Câu nghe được là 「小玲喝奶茶，不喝咖啡」 — Linh uống trà sữa, không uống cà phê.",
         "audio": "audio/teacher-1ad93380d197.mp3",
         "audioSlow": "audio/slow-1214b6cbe104.mp3"
       },

@@ -2226,7 +2226,7 @@
           "Đi học"
         ],
         "answer": 0,
-        "explainVi": "Đoạn 1: Yubao和Linh一起去看电影。"
+        "explainVi": "Đoạn 1: 玉宝和小玲一起去看电影。"
       },
       {
         "id": "q-r-nc-t21-2",
@@ -2249,7 +2249,7 @@
           "Mua quảng cáo"
         ],
         "answer": 0,
-        "explainVi": "Đoạn 3: Yubao推荐Linh也看这个电影，还推荐她看这本书。"
+        "explainVi": "Đoạn 3: 玉宝推荐小玲也看这个电影，还推荐她看这本书。"
       }
     ],
     "audioFull": "audio/story-1a7106cca447.mp3",
@@ -2951,7 +2951,7 @@
           "Sai"
         ],
         "answer": 1,
-        "explainVi": "Đoạn 2: 其实这是误会，Yubao不是那个意思。"
+        "explainVi": "Đoạn 2: 其实这是误会，玉宝不是那个意思。"
       },
       {
         "id": "q-r-nc-t23-3",
@@ -3982,7 +3982,7 @@
           "Sai"
         ],
         "answer": 0,
-        "explainVi": "Đoạn 3: Yubao道歉了，他们很快和好了。"
+        "explainVi": "Đoạn 3: 玉宝道歉了，他们很快和好了。"
       },
       {
         "id": "q-story-nc-c3-3",
@@ -4006,7 +4006,7 @@
           "Một quảng cáo"
         ],
         "answer": 0,
-        "explainVi": "Đoạn 3: 情节让Yubao很感动。"
+        "explainVi": "Đoạn 3: 情节让玉宝很感动。"
       }
     ],
     "audioFull": "audio/story-54bfb0b41bf3.mp3",

@@ -399,7 +399,7 @@
         "id": "ex-bc-t17g-6",
         "kind": "meaning-choice",
         "promptVi": "Câu sau có nghĩa là gì?",
-        "hanziPrompt": "经理主持会议，Yubao负责记录。",
+        "hanziPrompt": "经理主持会议，玉宝负责记录。",
         "pinyinPrompt": "jīng lǐ zhǔ chí huì yì, Yù bǎo fù zé jì lù.",
         "options": [
           {

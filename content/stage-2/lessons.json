@@ -334,8 +334,8 @@
       {
         "id": "ex-t9-4",
         "kind": "fill-blank",
-        "promptVi": "Điền từ đúng: 「Linh很___画画。」",
-        "hanziPrompt": "Linh很___画画。",
+        "promptVi": "Điền từ đúng: 「小玲很___画画。」",
+        "hanziPrompt": "小玲很___画画。",
         "pinyinPrompt": "Xiǎo líng hěn ___ huà huà.",
         "options": [
           {
@@ -373,8 +373,8 @@
       {
         "id": "ex-t9-6",
         "kind": "meaning-choice",
-        "promptVi": "「Yubao唱歌很好！」 nghĩa là gì?",
-        "hanziPrompt": "Yubao唱歌很好！",
+        "promptVi": "「玉宝唱歌很好！」 nghĩa là gì?",
+        "hanziPrompt": "玉宝唱歌很好！",
         "pinyinPrompt": "Yù bǎo chàng gē hěn hǎo!",
         "options": [
           {
@@ -4392,9 +4392,9 @@
           "四楼",
           "在",
           "房间",
-          "Yubao的"
+          "玉宝的"
         ],
-        "answer": "Yubao的房间在四楼",
+        "answer": "玉宝的房间在四楼",
         "pinyinPrompt": "Yù bǎo de fáng jiān zài sì lóu"
       },
       {
@@ -4651,10 +4651,10 @@
           "四楼",
           "在",
           "新房间",
-          "Yubao的"
+          "玉宝的"
         ],
-        "answer": "Yubao的新房间在四楼",
-        "explainVi": "Câu đúng: Yubao的新房间在四楼.",
+        "answer": "玉宝的新房间在四楼",
+        "explainVi": "Câu đúng: 玉宝的新房间在四楼.",
         "audio": "audio/teacher-ff939a6e43c9.mp3",
         "audioSlow": "audio/slow-396204fd037e.mp3"
       },

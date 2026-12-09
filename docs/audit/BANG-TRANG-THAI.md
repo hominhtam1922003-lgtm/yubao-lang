@@ -53,7 +53,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-045 | 246 câu ZH đọc quá nhanh cho cấp độ (gồm 37 câu HSK 1) | C |  | ĐÃ ĐÓNG |
 | YL-046 | Thanh 3 của giọng mẫu: có võng nhưng phần lớn nông — 1 file nhòe hẳn thành thanh | C+A |  | CHỜ NGHIỆM THU *(Tab C xong đo F0 84 từ + sinh lại 好 đạt 4,38st + zhTone3Catalog.json; Tab A xong nối engine duoSessionGenerator: isEligibleTone3TeachingSample + prioritizeDeepTone3Samples + pickEligibleToneIdentifyWord + yl046Tone3Filter.test.ts 200 câu = 0 reject PASS)* |
 | YL-047 | File ZH từ đơn từng "ASR không kết luận được" — hoá ra mù ở phép đo, không phải  |  |  | ĐÃ ĐÓNG |
-| YL-048 | Tên riêng Latin trong câu ZH bị đọc như âm tiết Hán | C |  | CHỜ NGHIỆM THU *(Tab C xong chuẩn hoá 30 file ZH + sinh lại 496 MP3 + 17 slow + Whisper 30/30 + hard error gate; Tab K bump SW cache khi phát hành)* |
+| YL-048 | Tên riêng Latin trong câu ZH bị đọc như âm tiết Hán | C |  | CHỜ NGHIỆM THU *(Vá khẩn: qa:strokes 780/780 đủ nét 玉+玲; sạch 55 tồn dư tên Latin ở tiles/answer/hanziPrompt/options/q trên 10 file; mở rộng cổng cứng LATIN_TOKENS_IN_ZH phủ toàn bộ tiles/answer/hanziPrompt/acceptedAnswers/CJK options & q → 0 vi phạm; 496 MP3 + 17 slow + Whisper 30/30 PASS)* |
 | YL-049 | Pipeline sinh audio qua kênh Edge không chính thức, không cổng ASR-ngược trong C | C |  | ĐÃ ĐÓNG |
 | YL-050 | FSRS chưa phải lịch ôn duy nhất — 3 cơ chế ôn song song không qua FSRS | A |  | ĐÃ ĐÓNG |
 | YL-052 | Mở link từ Zalo/Facebook/Messenger — webview chặn mic và storage | B |  | ĐÃ ĐÓNG |

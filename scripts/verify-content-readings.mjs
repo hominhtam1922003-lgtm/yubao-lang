@@ -848,11 +848,19 @@ export function checkZhTone3Catalog({ root = DEFAULT_ROOT } = {}) {
 
 // =========================================================================
 // 10. YL-048 — Hard error gate blocking undeclared Latin tokens in ZH content
+//     Covers primary ZH fields AND auxiliary exercise fields (tiles, answer, hanziPrompt,
+//     acceptedAnswers, and CJK-bearing options/label/value/q).
 // =========================================================================
+export function checkZhLatinTextForViolations(text) {
+  const toks = String(text || '').match(/[A-Za-zÀ-ỹ]{2,}/g) || [];
+  return toks.filter((t) => !ZH_ALLOWED_LATIN_EXCEPTIONS.has(t.toLowerCase()));
+}
+
 export function checkZhLatinPolicy({ root = DEFAULT_ROOT } = {}) {
   const ZH_TEXT_KEYS = new Set([
-    'hanzi', 'audioText', 'npcHanzi', 'exampleHanzi', 'passageHanzi', 'sentenceHanzi', 'titleHanzi', 'expectedHanzi', 'w',
+    'hanzi', 'hanziPrompt', 'audioText', 'npcHanzi', 'exampleHanzi', 'passageHanzi', 'sentenceHanzi', 'titleHanzi', 'expectedHanzi', 'acceptedAnswers', 'w',
   ]);
+  const CJK_AUX_KEYS = new Set(['answer', 'label', 'value', 'q', 'options']);
   const violations = [];
   let fieldsChecked = 0;
 
@@ -876,24 +884,42 @@ export function checkZhLatinPolicy({ root = DEFAULT_ROOT } = {}) {
       rel.endsWith('qa-content-baseline.json')
     ) continue;
     const data = JSON.parse(fs.readFileSync(absFile, 'utf8'));
-    const scan = (node, p) => {
-      if (Array.isArray(node)) node.forEach((v, i) => scan(v, `${p}[${i}]`));
-      else if (node && typeof node === 'object') {
-        for (const [k, v] of Object.entries(node)) {
-          if (ZH_TEXT_KEYS.has(k) && typeof v === 'string') {
-            fieldsChecked++;
-            const toks = v.match(/[A-Za-zÀ-ỹ]{2,}/g) || [];
-            const bad = toks.filter((t) => !ZH_ALLOWED_LATIN_EXCEPTIONS.has(t.toLowerCase()));
-            if (bad.length > 0) {
-              violations.push({ file: rel, path: `${p}.${k}`, tokens: bad, text: v.slice(0, 100) });
+    const scan = (node, p, parentKey = '') => {
+      if (Array.isArray(node)) {
+        const isZhTiles = parentKey === 'tiles' && node.some((x) => typeof x === 'string' && /[\u4e00-\u9fff]/.test(x));
+        node.forEach((v, i) => {
+          if (typeof v === 'string') {
+            const hasCjk = /[\u4e00-\u9fff]/.test(v);
+            const hasVi = VI_DIACRITIC_RE.test(v);
+            if (isZhTiles || parentKey === 'acceptedAnswers' || (parentKey === 'options' && hasCjk && !hasVi)) {
+              fieldsChecked++;
+              const bad = checkZhLatinTextForViolations(v);
+              if (bad.length > 0) violations.push({ file: rel, path: `${p}[${i}]`, field: parentKey, tokens: bad, text: v.slice(0, 100) });
             }
           } else {
-            scan(v, `${p}.${k}`);
+            scan(v, `${p}[${i}]`, parentKey);
+          }
+        });
+      } else if (node && typeof node === 'object') {
+        for (const [k, v] of Object.entries(node)) {
+          if (typeof v === 'string') {
+            const hasCjk = /[\u4e00-\u9fff]/.test(v);
+            const hasVi = VI_DIACRITIC_RE.test(v);
+            if (ZH_TEXT_KEYS.has(k) || (CJK_AUX_KEYS.has(k) && hasCjk && !hasVi)) {
+              const targetStr = (k === 'label' || k === 'value' || k === 'options') ? v.replace(/\s*\([^)]+\)\s*/g, ' ') : v;
+              fieldsChecked++;
+              const bad = checkZhLatinTextForViolations(targetStr);
+              if (bad.length > 0) {
+                violations.push({ file: rel, path: `${p}.${k}`, field: k, tokens: bad, text: v.slice(0, 100) });
+              }
+            }
+          } else {
+            scan(v, `${p}.${k}`, k);
           }
         }
       }
     };
-    scan(data, '');
+    scan(data, '', '');
   }
 
   return {

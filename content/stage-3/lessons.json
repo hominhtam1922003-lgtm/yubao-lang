@@ -371,8 +371,8 @@
       {
         "id": "ex-t17-6",
         "kind": "meaning-choice",
-        "promptVi": "「An是我的邻居。An很热情。」 nghĩa là gì?",
-        "hanziPrompt": "An是我的邻居。An很热情。",
+        "promptVi": "「小安是我的邻居。小安很热情。」 nghĩa là gì?",
+        "hanziPrompt": "小安是我的邻居。小安很热情。",
         "pinyinPrompt": "Xiǎo ān shì wǒ de lín jū. Xiǎo ān hěn rè qíng.",
         "options": [
           {
@@ -2759,8 +2759,8 @@
       {
         "id": "ex-t20-4",
         "kind": "fill-blank",
-        "promptVi": "Điền từ cổ vũ đúng: 「Yubao___！」",
-        "hanziPrompt": "Yubao___！",
+        "promptVi": "Điền từ cổ vũ đúng: 「玉宝___！」",
+        "hanziPrompt": "玉宝___！",
         "pinyinPrompt": "Yù bǎo ___!",
         "options": [
           {
@@ -5179,8 +5179,8 @@
       {
         "id": "ex-t23-4",
         "kind": "fill-blank",
-        "promptVi": "Điền tính từ đúng: 「Linh很聪明，很___。」",
-        "hanziPrompt": "Linh很聪明，很___。",
+        "promptVi": "Điền tính từ đúng: 「小玲很聪明，很___。」",
+        "hanziPrompt": "小玲很聪明，很___。",
         "pinyinPrompt": "Xiǎo líng hěn cōng ming, hěn ___.",
         "options": [
           {
@@ -5208,10 +5208,10 @@
         "promptVi": "Ghép câu: 'Gấu trúc Yubao rất đáng yêu.'",
         "tiles": [
           "可爱",
-          "Yubao",
+          "玉宝",
           "很"
         ],
-        "answer": "Yubao很可爱",
+        "answer": "玉宝很可爱",
         "pinyinPrompt": "Yù bǎo hěn kě ài"
       },
       {
@@ -5468,11 +5468,11 @@
         "tiles": [
           "可爱",
           "大熊猫",
-          "Yubao",
+          "玉宝",
           "很"
         ],
-        "answer": "大熊猫Yubao很可爱",
-        "explainVi": "Câu đúng: 大熊猫Yubao很可爱.",
+        "answer": "大熊猫玉宝很可爱",
+        "explainVi": "Câu đúng: 大熊猫玉宝很可爱.",
         "audio": "audio/teacher-ad7dee0fdb60.mp3",
         "audioSlow": "audio/slow-0144870ceb97.mp3"
       },

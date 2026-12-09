@@ -23,6 +23,7 @@ import { buildFreeTierGenerationPlan, extractLangSpokenCatalog, parseCourseWordT
 // @ts-expect-error ESM audio source map script
 import { buildAudioSourceMap } from '../../scripts/build-audio-source-map.mjs';
 import {
+  checkZhLatinTextForViolations,
   findGluedPinyinTokensInText,
   findTraditionalCharsOpenCc,
   verifyAllContentReadings,
@@ -752,6 +753,10 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     const badLatin = validateSpokenSourceText('我是Yubao', 'zh');
     expect(badLatin.ok).toBe(false);
     expect(badLatin.errors).toContain('LATIN_TOKENS_IN_ZH:Yubao');
+    // Cổng mở rộng phủ cả tiles / answer / hanziPrompt
+    expect(checkZhLatinTextForViolations('大熊猫Yubao很可爱')).toEqual(['Yubao']);
+    expect(checkZhLatinTextForViolations('Yubao的房间在四楼')).toEqual(['Yubao']);
+    expect(checkZhLatinTextForViolations('大熊猫玉宝很可爱')).toEqual([]);
 
     const badGate1 = runGate1TextAndAsr(
       { lang: 'zh', text: '我是Yubao' },
