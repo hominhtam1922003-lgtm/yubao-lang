@@ -1263,6 +1263,58 @@ export function checkNoSentinelFrequencies({ root = DEFAULT_ROOT } = {}) {
   return { ok: errors.length === 0, checked, errors };
 }
 
+// =========================================================================
+// 18. YL-023 — Bidirectional ZH polyphone pinyin <-> primary gloss gate
+//     Primary gloss (before parenthetical '; âm khác ...' note) MUST NOT contain
+//     meanings belonging to a different untaught reading of the same polyphone character.
+// =========================================================================
+const ZH_POLYPHONE_GLOSS_FORBIDDEN = [
+  { hanzi: '行', pinyin: 'xíng', forbiddenPrimaryRe: /\b(hàng|ngành)\b/i },
+  { hanzi: '乐', pinyin: 'lè', forbiddenPrimaryRe: /\bâm nhạc\b/i },
+  { hanzi: '长', pinyin: 'cháng', forbiddenPrimaryRe: /\btrưởng\b/i },
+  { hanzi: '得', pinyin: 'de', forbiddenPrimaryRe: /\b(đạt được|mắc)\b/i },
+  { hanzi: '着', pinyin: 'zhe', forbiddenPrimaryRe: /\b(nước cờ|chiêu trò)\b/i },
+  { hanzi: '只', pinyin: 'zhǐ', forbiddenPrimaryRe: /\b(lượng từ|con)\b/i },
+  { hanzi: '地', pinyin: 'dì', forbiddenPrimaryRe: /\btrợ từ\b/i },
+  { hanzi: '为', pinyin: 'wèi', forbiddenPrimaryRe: /(?:^|,)\s*là(?:\s|,|$)/i },
+  { hanzi: '种', pinyin: 'zhǒng', forbiddenPrimaryRe: /\btrồng\b/i },
+  { hanzi: '干', pinyin: 'gàn', forbiddenPrimaryRe: /\bkhô\b/i },
+  { hanzi: '卡', pinyin: 'kǎ', forbiddenPrimaryRe: /\b(kẹt|chặn)\b/i },
+  { hanzi: '差', pinyin: 'chà', forbiddenPrimaryRe: /\bkhác biệt\b/i },
+];
+
+export function verifyZhPolyphoneGlossAlignment(hanzi, py, meaningVi) {
+  const hz = String(hanzi || '').trim();
+  const p = String(py || '').trim().toLowerCase();
+  // Strip explicit cross-reference note "(... âm khác ...)" before checking primary taught gloss
+  const primary = String(meaningVi || '').replace(/\([^)]*âm khác[^)]*\)/gi, '').trim();
+  const issues = [];
+  for (const rule of ZH_POLYPHONE_GLOSS_FORBIDDEN) {
+    if (hz === rule.hanzi && p === rule.pinyin && rule.forbiddenPrimaryRe.test(primary)) {
+      issues.push(`POLYPHONE_GLOSS_MIXES_OTHER_READING:${hz}(${p}):primary="${primary}"`);
+    }
+  }
+  return { ok: issues.length === 0, issues };
+}
+
+export function checkZhPolyphoneGlossAlignment({ root = DEFAULT_ROOT } = {}) {
+  const errors = [];
+  let checked = 0;
+  for (const s of [1, 2, 3, 4]) {
+    const rel = `content/stage-${s}/words.json`;
+    const abs = path.join(root, rel);
+    if (!fs.existsSync(abs)) continue;
+    for (const w of JSON.parse(fs.readFileSync(abs, 'utf8'))) {
+      if (ZH_POLYPHONE_GLOSS_FORBIDDEN.some((r) => r.hanzi === w.hanzi)) {
+        checked++;
+        const res = verifyZhPolyphoneGlossAlignment(w.hanzi, w.pinyin, w.meaningVi);
+        if (!res.ok) errors.push({ file: rel, id: w.id, hanzi: w.hanzi, pinyin: w.pinyin, meaningVi: w.meaningVi, issues: res.issues });
+      }
+    }
+  }
+  return { ok: errors.length === 0, checked, rulesCount: ZH_POLYPHONE_GLOSS_FORBIDDEN.length, errors };
+}
+
 export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2017 = checkEnIpaAgainstCmudict({ root });
   const yl028 = checkZhPinyinIntegrity({ root });
@@ -1281,12 +1333,13 @@ export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2024 = checkZhSentencePolyphonePinyin({ root });
   const dt2038 = checkEnWeekdayCapitalization({ root });
   const dt2044 = checkNoSentinelFrequencies({ root });
+  const yl023 = checkZhPolyphoneGlossAlignment({ root });
 
   const ok =
     dt2017.ok && yl028.ok && yl029.ok && dt2030.ok && yl073.ok &&
     dt2032.ok && dt2034.ok && dt2035.ok && yl046.ok && yl048.ok &&
-    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok && dt2038.ok && dt2044.ok;
-  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024, dt2038, dt2044 };
+    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok && dt2038.ok && dt2044.ok && yl023.ok;
+  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024, dt2038, dt2044, yl023 };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -1311,6 +1364,7 @@ if (isMain) {
     dt2024_zhPolyphoneSentence: { checked: res.dt2024.checked, rules: res.dt2024.rulesCount, errors: res.dt2024.errors.length },
     dt2038_enWeekdays: { checked: res.dt2038.checked, errors: res.dt2038.errors.length },
     dt2044_sentinelFreq: { checked: res.dt2044.checked, errors: res.dt2044.errors.length },
+    yl023_polyphoneGloss: { checked: res.yl023.checked, rules: res.yl023.rulesCount, errors: res.yl023.errors.length },
   }, null, 2));
   if (!res.ok) {
     if (res.dt2017.errors.length) console.error('[DT2-017 errors]:', res.dt2017.errors.slice(0, 15));
@@ -1327,13 +1381,14 @@ if (isMain) {
     if (res.yl046.errors.length) console.error('[YL-046 ZH Tone 3 catalog errors]:', res.yl046.errors);
     if (res.yl048.violations.length) console.error('[YL-048 ZH Latin policy violations]:', res.yl048.violations.slice(0, 15));
     if (res.yl022.errors.length) console.error('[YL-022 duplicate exercise options]:', res.yl022.errors);
-    if (res.yl024_025.errors.length) console.error('[YL-024/025 ZH gloss safety errors]:', res.yl024_025.errors);
-    if (res.dt2028_029.dt2029Errors.length) console.error('[DT2-029 VI text in EN phonetics]:', res.dt2028_029.dt2029Errors);
+    if (res.yl024_025.errors.length) console.error('[YL-024/025/DT2-037 ZH gloss safety errors]:', res.yl024_025.errors);
+    if (res.dt2028_029.dt2029Errors.length) console.error('[DT2-029/018 VI/UK text in EN phonetics]:', res.dt2028_029.dt2029Errors);
     if (res.dt2028_029.dt2028Errors.length) console.error('[DT2-028 truncated EN grammar phonetics]:', res.dt2028_029.dt2028Errors);
     if (res.dt2041.errors.length) console.error('[DT2-041 ZH->VI translation errors]:', res.dt2041.errors);
     if (res.dt2024.errors.length) console.error('[DT2-024 ZH sentence polyphone errors]:', res.dt2024.errors);
     if (res.dt2038.errors.length) console.error('[DT2-038 EN lowercase weekday errors]:', res.dt2038.errors);
     if (res.dt2044.errors.length) console.error('[DT2-044 sentinel frequency errors]:', res.dt2044.errors);
+    if (res.yl023.errors.length) console.error('[YL-023 polyphone gloss errors]:', res.yl023.errors);
     process.exit(1);
   }
   console.log('[qa:readings] PASS — all Tab C reading/phonetics/translation gates green.');

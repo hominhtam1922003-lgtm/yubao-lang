@@ -1277,11 +1277,11 @@
     "id": "w3-047",
     "hanzi": "为",
     "pinyin": "wèi",
-    "meaningVi": "là, vì, để làm",
+    "meaningVi": "vì, cho, để (giới từ; âm khác wéi = là, làm)",
     "radical": "丶",
     "level": 3,
     "frequency": 58,
-    "mnemonic": "Gắn với bộ 丶, ghi nhớ cụm 「为」 (wèi) = là, vì, để làm.",
+    "mnemonic": "Ghi nhớ 「为」 (wèi) = vì, cho, để (khác với âm wéi = là, trở thành).",
     "examples": [
       {
         "hanzi": "一个人要为他的行为负责。",
@@ -1581,11 +1581,11 @@
     "id": "w3-061",
     "hanzi": "种",
     "pinyin": "zhǒng",
-    "meaningVi": "loại, chủng loại, trồng",
+    "meaningVi": "loại, chủng loại (danh từ/lượng từ; âm khác zhòng = trồng, tiêm chủng)",
     "radical": "禾",
     "level": 3,
     "frequency": 179,
-    "mnemonic": "Gắn với bộ hòa (cây lúa), ghi nhớ cụm 「种」 (zhǒng) = loại, chủng loại, trồng.",
+    "mnemonic": "Gắn với bộ hòa (lúa), ghi nhớ 「种」 (zhǒng) = loại, chủng loại (khác với âm zhòng = trồng, cấy).",
     "examples": [
       {
         "hanzi": "我接种了流感疫苗。",
@@ -1894,11 +1894,11 @@
     "id": "w3-075",
     "hanzi": "行",
     "pinyin": "xíng",
-    "meaningVi": "được, hàng, ngành",
+    "meaningVi": "đi, hành vi, được (động từ; âm khác háng = hàng, ngành)",
     "radical": "行",
     "level": 3,
     "frequency": 272,
-    "mnemonic": "Gắn với bộ 行, ghi nhớ cụm 「行」 (xíng) = được, hàng, ngành.",
+    "mnemonic": "Gắn với bộ hành (đi lại), ghi nhớ 「行」 (xíng) = đi, hành vi, được (khác với âm háng = hàng ngũ, ngành nghề).",
     "examples": [
       {
         "hanzi": "一个人要为他的行为负责。",
@@ -2456,11 +2456,11 @@
     "id": "w3-101",
     "hanzi": "干",
     "pinyin": "gàn",
-    "meaningVi": "làm, khô",
+    "meaningVi": "làm, thực hiện (động từ; âm khác gān = khô)",
     "radical": "十",
     "level": 3,
     "frequency": 463,
-    "mnemonic": "Gắn với nét thập, ghi nhớ cụm 「干」 (gàn) = làm, khô.",
+    "mnemonic": "Ghi nhớ 「干」 (gàn) = làm, thực hiện như 干什么 (khác với âm gān = khô ráo).",
     "examples": [
       {
         "hanzi": "你在干什么啊？",
@@ -3228,11 +3228,11 @@
     "id": "w3-137",
     "hanzi": "卡",
     "pinyin": "kǎ",
-    "meaningVi": "thẻ, kẹt, chặn",
+    "meaningVi": "thẻ, xe tải (danh từ; âm khác qiǎ = kẹt, chặn)",
     "radical": "卜",
     "level": 3,
     "frequency": 670,
-    "mnemonic": "Gắn với bộ 卜, ghi nhớ cụm 「卡」 (kǎ) = thẻ, kẹt, chặn.",
+    "mnemonic": "Ghi nhớ 「卡」 (kǎ) = thẻ, xe tải như 银行卡 / 卡车 (khác với âm qiǎ = mắc kẹt, chặn lại).",
     "examples": [
       {
         "hanzi": "他移开，让卡车通过。",
@@ -3979,11 +3979,11 @@
     "id": "w3-172",
     "hanzi": "差",
     "pinyin": "chà",
-    "meaningVi": "kém, lệch, khác biệt",
+    "meaningVi": "kém, thiếu, xấp xỉ (tính từ/động từ; âm khác chā = chênh lệch, khác biệt)",
     "radical": "工",
     "level": 3,
     "frequency": 968,
-    "mnemonic": "Gắn với bộ 工, ghi nhớ cụm 「差」 (chà) = kém, lệch, khác biệt.",
+    "mnemonic": "Ghi nhớ 「差」 (chà) = kém, thiếu như 很差 / 差不多 (khác với âm chā = chênh lệch, khác biệt).",
     "examples": [
       {
         "hanzi": "我的英文很差。",
@@ -5419,11 +5419,11 @@
     "id": "w3-239",
     "hanzi": "乐",
     "pinyin": "lè",
-    "meaningVi": "vui vẻ, âm nhạc",
+    "meaningVi": "vui vẻ, lạc quan (tính từ; âm khác yuè = âm nhạc)",
     "radical": "丿",
     "level": 3,
     "frequency": 1572,
-    "mnemonic": "Gắn với bộ 丿, ghi nhớ cụm 「乐」 (lè) = vui vẻ, âm nhạc.",
+    "mnemonic": "Ghi nhớ 「乐」 (lè) = vui vẻ như 快乐 (khác với âm yuè = âm nhạc như 音乐).",
     "examples": [
       {
         "hanzi": "生日快乐，小明！",

@@ -1576,15 +1576,15 @@
     "id": "w2-060",
     "hanzi": "得",
     "pinyin": "de",
-    "meaningVi": "đạt được, mắc (bệnh)",
+    "meaningVi": "trợ từ kết cấu (nối động từ với bổ ngữ mức độ; âm khác dé = đạt được)",
     "radical": "彳",
     "level": 2,
     "frequency": 58,
-    "mnemonic": "Gắn với bộ 彳, ghi nhớ cụm 「得」 (de) = đạt được, mắc (bệnh).",
+    "mnemonic": "Gắn với bộ xích (bước đi), ghi nhớ 「得」 (de) = trợ từ kết cấu sau động từ như 走得快 / 生活得很幸福 (khác với âm dé = đạt được).",
     "examples": [
       {
         "hanzi": "他们生活得很幸福。",
-        "pinyin": "tā men shēng huó dé hěn xìng fú.",
+        "pinyin": "tā men shēng huó de hěn xìng fú.",
         "vi": "Họ đã có một cuộc sống hạnh phúc.",
         "audio": "audio/teacher-5be6b7b1d226.mp3"
       }
@@ -1855,15 +1855,15 @@
     "id": "w2-073",
     "hanzi": "地",
     "pinyin": "dì",
-    "meaningVi": "trợ từ (chỉ trạng thái)",
+    "meaningVi": "đất, mặt đất, nơi chốn (danh từ; âm khác de = trợ từ trạng ngữ)",
     "radical": "土",
     "level": 2,
     "frequency": 132,
-    "mnemonic": "Gắn với bộ thổ (đất đai), ghi nhớ cụm 「地」 (dì) = trợ từ (chỉ trạng thái).",
+    "mnemonic": "Gắn với bộ thổ (đất), ghi nhớ 「地」 (dì) = đất, mặt đất, nơi chốn (khác với âm nhẹ de = trợ từ trạng ngữ).",
     "examples": [
       {
         "hanzi": "她整晚不停地哭。",
-        "pinyin": "tā zhěng wǎn bù tíng dì kū.",
+        "pinyin": "tā zhěng wǎn bù tíng de kū.",
         "vi": "Cô ấy đã khóc cả đêm.",
         "audio": "audio/teacher-90b9e0fa6aad.mp3"
       }
@@ -2134,11 +2134,11 @@
     "id": "w2-086",
     "hanzi": "长",
     "pinyin": "cháng",
-    "meaningVi": "dài, trưởng, lâu",
+    "meaningVi": "dài, lâu, giỏi về (tính từ; âm khác zhǎng = lớn lên, trưởng)",
     "radical": "长",
     "level": 2,
     "frequency": 246,
-    "mnemonic": "Gắn với bộ 长, ghi nhớ cụm 「长」 (cháng) = dài, trưởng, lâu.",
+    "mnemonic": "Ghi nhớ 「长」 (cháng) = dài, lâu, sở trường (khác với âm zhǎng = lớn lên, trưởng thành).",
     "examples": [
       {
         "hanzi": "她很擅长英语教学。",
