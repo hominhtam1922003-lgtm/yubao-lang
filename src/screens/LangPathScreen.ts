@@ -18,6 +18,7 @@ import {
   mergeUnitWords,
   type LangMicroLesson,
 } from '../services/langCourseEngine';
+import { getAgeBandPolicy, getEffectiveSessionLimitMinutes, resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { saveLangActiveStage, tryClaimLangChest } from '../services/langProgressStore';
 import { speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { activateXpBoost } from '../services/mistakeBank';
@@ -54,6 +55,11 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
   const initLp = loadLangProgress(lang);
   const lv = settings.startingLevel ?? 1;
   const preferredStageFromLevel: 1 | 2 | 3 | 4 = lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
+  const activeBand = resolveEffectiveAgeBand(settings);
+  const bandPolicy = getAgeBandPolicy(activeBand);
+  const sessionLimitMin = getEffectiveSessionLimitMinutes(settings);
+  void bandPolicy;
+  void sessionLimitMin;
   let activeStage: 1 | 2 | 3 | 4 = initLp.lastActiveStage ?? initLp.placedStage ?? preferredStageFromLevel;
   let stageExtraWords: LangVocabItem[] = await loadLangStageWords(lang, activeStage);
   let toastMsg = '';
@@ -483,7 +489,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                           : n.isLegendary
                             ? 'is-boss'
                             : '';
-                      const isLockedByF0 = activeStage === 1 && !f0Gate.mainPathUnlocked;
+                      const isLockedByF0 = activeBand !== '4-6' && activeStage === 1 && !f0Gate.mainPathUnlocked;
                       const glyph = isLockedByF0
                         ? NODE_SVG.lock
                         : n.done

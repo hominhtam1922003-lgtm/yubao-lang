@@ -1633,3 +1633,42 @@ html[data-theme='dark'] .feedback-bar.is-err {
     border-radius: 11px;
   }
 }
+
+/* =========================================================================
+ * DT2-002: Chế độ 4–6 tuổi (Mầm non · Audio-First · Target chạm >= 2cm / 76px)
+ * ========================================================================= */
+.yw-study-stage.is-age-4-6 .yw-match-card,
+.yw-study-stage.is-age-4-6 .btn-listen,
+.yw-study-stage.is-age-4-6 .btn-comm,
+.yw-study-stage.is-age-4-6 [data-kids-speak-prompt],
+.yw-study-stage.is-age-4-6 [data-duo-opt],
+.yw-study-stage.is-age-4-6 [data-ls-opt],
+.yw-study-stage.is-age-4-6 [data-duo-play],
+.yw-study-stage.is-age-4-6 [data-ls-play],
+.yw-study-stage.is-age-4-6 [data-mp-left],
+.yw-study-stage.is-age-4-6 [data-mp-right],
+.yw-study-stage.is-age-4-6 [data-lmp-l],
+.yw-study-stage.is-age-4-6 [data-lmp-r] {
+  min-height: 76px;
+  min-width: 76px;
+  border-radius: 20px;
+}
+
+.yw-study-stage.is-age-4-6 .kids-option-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 12px;
+  text-align: center;
+}
+
+.feedback-bar.is-age-4-6 [data-duo-next],
+.feedback-bar.is-age-4-6 [data-ls-next],
+.feedback-bar.is-age-4-6 [data-kids-speak-feedback] {
+  min-height: 76px;
+  min-width: 76px;
+  font-size: 17px;
+  border-radius: 18px;
+}

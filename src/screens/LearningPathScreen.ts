@@ -578,7 +578,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
                           : n.isLegendary
                             ? 'is-boss'
                             : '';
-                      const isLockedByF0 = stage.id === 1 && !f0Gate.mainPathUnlocked;
+                      const isLockedByF0 = activeBand !== '4-6' && stage.id === 1 && !f0Gate.mainPathUnlocked;
                       const glyph = isLockedByF0
                         ? NODE_SVG.lock
                         : n.done

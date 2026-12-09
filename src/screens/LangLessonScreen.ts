@@ -2,6 +2,13 @@ import confetti from 'canvas-confetti';
 import { renderFocusShell } from '../components/AppShell';
 import { openAuthModal } from '../components/AuthModal';
 import type { LangCode, LangUnit, LangVocabItem } from '../data/lang/langTypes';
+import { getAgeBandPolicy, isChildAgeBand, resolveEffectiveAgeBand } from '../services/ageBandPolicy';
+import {
+  adaptLangLessonForPreschool,
+  PRESCHOOL_TOUCH_MIN_PX,
+  renderVisualCueTileHtml,
+  speakVietnamesePrompt,
+} from '../services/earlyLearnerAdapter';
 import { explainAnswerWithAi } from '../services/aiTutorService';
 import { audioService } from '../services/audioPlayer';
 import { isGuestMode } from '../services/authService';
@@ -114,6 +121,10 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     if (w.reading) wordIndex.set(w.reading, w);
   }
   const isLegendary = opts.mode === 'legendary';
+  const ageBand = resolveEffectiveAgeBand(settings);
+  const agePolicy = getAgeBandPolicy(ageBand);
+  const isPreschool = ageBand === '4-6';
+  const isChildProfile = isChildAgeBand(ageBand);
   const maxHearts = isLegendary ? 3 : 5;
 
   let stepIndex = 1;
@@ -316,6 +327,17 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     stageEl.style.setProperty('--ac-brand-deep', course.accentDeep);
     stageEl.style.setProperty('--ac-brand-soft', course.accentSoft);
     stageEl.style.setProperty('--ac-brand-text', course.accentText);
+    stageEl.dataset.ageBand = ageBand;
+    if (isPreschool) {
+      stageEl.classList.add('is-age-4-6');
+    }
+  }
+
+  // Chế độ 4–6 tuổi (DT2-002): 2–3 từ lõi, 100% nghe + chạm hình, bỏ gõ phím / viết bắt buộc
+  if (isPreschool && opts.mode !== 'placement') {
+    const adapted = adaptLangLessonForPreschool(questions, introWords, allWords);
+    introWords = adapted.coreWords;
+    questions = adapted.queue;
   }
 
   if (questions.length === 0) {
@@ -537,7 +559,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       feedback = { ok: true, msg: msg ?? q.explainVi };
     } else {
       combo = 0;
-      if (!isUntaughtError && opts.mode !== 'placement' && opts.mode !== 'recover-heart') hearts = Math.max(0, hearts - 1);
+      if (!isUntaughtError && !isChildProfile && !agePolicy.disableHeartsPenalty && opts.mode !== 'placement' && opts.mode !== 'recover-heart') hearts = Math.max(0, hearts - 1);
       audioService.playSfx('err');
       if (!isUntaughtError && q.sourceWord) {
         recordLangMistake(lang, q.sourceWord, {
@@ -556,7 +578,10 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         expectedTarget: q.sentenceTarget ?? q.targetText,
         fallbackTip: q.coachTipVi,
       });
-      feedback = { ok: false, msg: msg ?? q.explainVi, coach, userRaw };
+      feedback = { ok: false, msg: msg ?? q.explainVi, coach: isPreschool ? undefined : coach, userRaw };
+    }
+    if (isPreschool && feedback) {
+      speakVietnamesePrompt(feedback.ok ? 'Giỏi lắm! Con làm đúng rồi!' : 'Thử nghe lại nhé, con sắp làm được rồi!');
     }
     if (!q.isRetry) {
       reviewLog.push({
@@ -773,7 +798,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       return;
     }
 
-    if (hearts <= 0 && !feedback && opts.mode !== 'placement' && opts.mode !== 'recover-heart') {
+    if (hearts <= 0 && !isChildProfile && !agePolicy.disableHeartsPenalty && !feedback && opts.mode !== 'placement' && opts.mode !== 'recover-heart') {
       document.querySelector('.feedback-bar')?.remove();
       shell.body.innerHTML = `
         <section class="clay-card" style="padding:32px 26px;max-width:520px;margin:20px auto 0;text-align:center;">
@@ -807,44 +832,54 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
 
     if (showGrammarIntro) {
       const g = unit.grammar;
+      const introAudioInstruction = 'Bé chạm từng hình để nghe từ mới nhé!';
       shell.setProgress(4, 'Từ mới');
       shell.body.innerHTML = `
         <section class="clay-card" style="padding:26px 24px;max-width:650px;margin:12px auto 0;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-            <span class="yw-room-pill">Làm quen từ mới · Chạm để nghe</span>
+            <span class="yw-room-pill">${isPreschool ? 'Nghe & Chạm hình (4–6 tuổi)' : 'Làm quen từ mới · Chạm để nghe'}</span>
             <span style="font-size:13px;font-weight:700;color:var(--ac-muted);">${escapeHtml(unit.levelBadge)} · ${escapeHtml(unit.title)}</span>
           </div>
           ${
-            unit.id === 1 && stepIndex === 1
-              ? `<div style="padding:10px 12px;border-radius:12px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:12px;font-size:12.5px;color:var(--ac-ink-2);font-weight:600;">
-                  ${
-                    lang === 'en'
-                      ? '💡 <strong>Mẹo cho người mới:</strong> Chạm từng thẻ để nghe phát âm mẫu; phần trong dấu <code>/.../</code> là ký hiệu IPA giúp đọc chuẩn từng âm.'
-                      : '💡 <strong>Mẹo cho người mới:</strong> Bài đầu bắt đầu bằng chữ mềm Hiragana dễ nhớ kèm cách đọc Rōmaji bên dưới — chạm từng thẻ để nghe phát âm mẫu.'
-                  }
+            isPreschool
+              ? `<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+                  <button type="button" class="btn btn-listen" data-kids-speak-prompt="${escapeHtml(introAudioInstruction)}" style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;">Nghe hướng dẫn</button>
+                  <div style="font-size:15px;font-weight:700;color:var(--ac-ink);flex:1;min-width:180px;">${escapeHtml(introAudioInstruction)}</div>
                 </div>`
-              : ''
+              : unit.id === 1 && stepIndex === 1
+                ? `<div style="padding:10px 12px;border-radius:12px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:12px;font-size:12.5px;color:var(--ac-ink-2);font-weight:600;">
+                    ${
+                      lang === 'en'
+                        ? '💡 <strong>Mẹo cho người mới:</strong> Chạm từng thẻ để nghe phát âm mẫu; phần trong dấu <code>/.../</code> là ký hiệu IPA giúp đọc chuẩn từng âm.'
+                        : '💡 <strong>Mẹo cho người mới:</strong> Bài đầu bắt đầu bằng chữ mềm Hiragana dễ nhớ kèm cách đọc Rōmaji bên dưới — chạm từng thẻ để nghe phát âm mẫu.'
+                    }
+                  </div>`
+                : ''
           }
           ${
             introWords.length > 0
-              ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px;margin-bottom:16px;">
+              ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${isPreschool ? '185px' : '175px'},1fr));gap:10px;margin-bottom:16px;">
                   ${introWords
-                    .map(
-                      (w, idx) => `
-                    <button type="button" class="yw-match-card" data-ls-intro-word="${idx}" style="min-height:80px;padding:10px 12px;text-align:left;align-items:flex-start;">
-                      ${lang === 'ja' && w.reading && w.reading !== w.text && /[\u4E00-\u9FFF]/.test(w.text) ? `<span style="font-size:12px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(w.reading)}</span>` : ''}
-                      <span style="font-size:19px;font-weight:800;color:var(--ac-ink);">${escapeHtml(w.text)}</span>
-                      <span style="font-size:12px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(w.phonetic)}</span>
-                      <span style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(w.meaningVi)}</span>
-                    </button>
-                  `,
+                    .map((w, idx) =>
+                      isPreschool
+                        ? `<button type="button" class="yw-match-card kids-option-card" data-ls-intro-word="${idx}" style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;padding:12px;">
+                            ${renderVisualCueTileHtml(w.meaningVi, w.text, 58)}
+                            <span style="font-size:20px;font-weight:800;color:var(--ac-ink);">${escapeHtml(w.text)}</span>
+                            <span style="font-size:12.5px;color:var(--ac-muted);font-weight:700;">${escapeHtml(w.meaningVi)}</span>
+                          </button>`
+                        : `<button type="button" class="yw-match-card" data-ls-intro-word="${idx}" style="min-height:80px;padding:10px 12px;text-align:left;align-items:flex-start;">
+                            ${lang === 'ja' && w.reading && w.reading !== w.text && /[\u4E00-\u9FFF]/.test(w.text) ? `<span style="font-size:12px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(w.reading)}</span>` : ''}
+                            <span style="font-size:19px;font-weight:800;color:var(--ac-ink);">${escapeHtml(w.text)}</span>
+                            <span style="font-size:12px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(w.phonetic)}</span>
+                            <span style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(w.meaningVi)}</span>
+                          </button>`,
                     )
                     .join('')}
                 </div>`
               : ''
           }
           ${
-            stepIndex === 1 && (settings.startingLevel ?? 1) >= 2
+            !isPreschool && stepIndex === 1 && (settings.startingLevel ?? 1) >= 2
               ? `<div style="padding:14px 16px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:18px;">
                   <div style="font-weight:800;font-size:17px;color:var(--ac-ink);margin-bottom:6px;">${escapeHtml(g.title)}</div>
                   <div style="padding:9px 12px;border-radius:11px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);font-weight:800;font-size:14px;color:var(--ac-brand-text);margin-bottom:10px;">
@@ -859,9 +894,14 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                 </div>`
               : ''
           }
-          <button type="button" class="btn btn-comm" data-lang-start style="width:100%;">Bắt đầu luyện tập →</button>
+          <button type="button" class="btn btn-comm" data-lang-start style="width:100%;${isPreschool ? `min-height:${PRESCHOOL_TOUCH_MIN_PX}px;font-size:18px;` : ''}">${isPreschool ? `Bắt đầu chơi & nghe (${introWords.length} từ) →` : 'Bắt đầu luyện tập →'}</button>
         </section>
       `;
+      shell.body.querySelectorAll<HTMLElement>('[data-kids-speak-prompt]').forEach((b) => {
+        b.addEventListener('click', () => {
+          speakVietnamesePrompt(b.dataset.kidsSpeakPrompt ?? introAudioInstruction);
+        });
+      });
       shell.body.querySelectorAll<HTMLElement>('[data-ls-intro-word]').forEach((b) => {
         b.addEventListener('click', () => {
           const w = introWords[Number(b.dataset.lsIntroWord)];
@@ -907,19 +947,20 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
               <div style="font-size:32px;font-weight:800;color:var(--ac-ink);">${escapeHtml(q.targetText ?? '')}</div>
               ${effHints && q.phonetic ? `<div style="font-size:14.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(q.phonetic)}${q.hanViet ? ` · Hán–Việt: ${escapeHtml(q.hanViet)}` : ''}</div>` : ''}
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
-                <button type="button" class="btn btn-sm btn-listen" data-ls-play="1">Nghe mẫu (R)</button>
-                <button type="button" class="btn btn-sm btn-soft" data-ls-play="0.72">Nghe chậm</button>
-                ${renderAudioSourceChipHtml(lang, q.targetText ?? '', q.sourceWord?.audio)}
+                <button type="button" class="btn ${isPreschool ? 'btn-listen' : 'btn-sm btn-listen'}" data-ls-play="1" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''}>Nghe mẫu${isPreschool ? '' : ' (R)'}</button>
+                <button type="button" class="btn ${isPreschool ? 'btn-soft' : 'btn-sm btn-soft'}" data-ls-play="0.72" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''}>Nghe chậm</button>
+                ${!isPreschool ? renderAudioSourceChipHtml(lang, q.targetText ?? '', q.sourceWord?.audio) : ''}
               </div>
             </div>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:${(q.options ?? []).length === 4 ? 'repeat(2,minmax(0,1fr))' : 'repeat(auto-fit,minmax(220px,1fr))'};gap:12px;">
+        <div style="display:grid;grid-template-columns:${isPreschool ? 'repeat(auto-fit,minmax(175px,1fr))' : (q.options ?? []).length === 4 ? 'repeat(2,minmax(0,1fr))' : 'repeat(auto-fit,minmax(220px,1fr))'};gap:12px;">
           ${(q.options ?? [])
             .map(
               (o) => `
-              <button type="button" class="yw-match-card ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${feedback ? 'disabled' : ''}>
-                <span style="font-size:16px;">${escapeHtml(o.label)}</span>
+              <button type="button" class="yw-match-card ${isPreschool ? 'kids-option-card' : ''} ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''} ${feedback ? 'disabled' : ''}>
+                ${isPreschool ? renderVisualCueTileHtml(o.label, '', 58) : ''}
+                <span style="font-size:${isPreschool ? '14px' : '16px'};${isPreschool ? 'color:var(--ac-muted);font-weight:700;' : ''}">${escapeHtml(o.label)}</span>
               </button>
             `,
             )
@@ -953,20 +994,22 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             ${renderAudioSourceChipHtml(lang, q.targetText ?? '', q.sourceWord?.audio)}
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-listen" data-ls-play="1">Nghe âm thanh</button>
-            <button type="button" class="btn btn-soft" data-ls-play="0.72">Nghe chậm</button>
+            <button type="button" class="btn btn-listen" data-ls-play="1" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''}>Nghe âm thanh</button>
+            <button type="button" class="btn btn-soft" data-ls-play="0.72" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''}>Nghe chậm</button>
           </div>
         </div>
-        <div style="display:grid;grid-template-columns:${(q.options ?? []).length === 4 ? 'repeat(2,minmax(0,1fr))' : 'repeat(auto-fit,minmax(180px,1fr))'};gap:12px;">
+        <div style="display:grid;grid-template-columns:${isPreschool ? 'repeat(auto-fit,minmax(175px,1fr))' : (q.options ?? []).length === 4 ? 'repeat(2,minmax(0,1fr))' : 'repeat(auto-fit,minmax(180px,1fr))'};gap:12px;">
           ${(q.options ?? [])
-            .map(
-              (o) => `
-              <button type="button" class="yw-match-card ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${feedback ? 'disabled' : ''}>
+            .map((o) => {
+              const foundW = wordIndex.get(o.label.toLowerCase()) ?? wordIndex.get(o.label);
+              return `
+              <button type="button" class="yw-match-card ${isPreschool ? 'kids-option-card' : ''} ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''} ${feedback ? 'disabled' : ''}>
+                ${isPreschool ? renderVisualCueTileHtml(foundW?.meaningVi ?? o.label, o.label, 54) : ''}
                 <span style="font-size:21px;font-weight:800;">${escapeHtml(o.label)}</span>
                 ${(feedback || effHints) && o.sub ? `<span style="font-size:12.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(o.sub)}</span>` : ''}
               </button>
-            `,
-            )
+            `;
+            })
             .join('')}
         </div>
       `;
@@ -1073,7 +1116,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                   <button type="button" class="btn btn-comm" data-lwb-check ${(!useKeyboard && wbChosen.length === 0) || (useKeyboard && !typedAnswer.trim()) ? 'disabled' : ''}>Kiểm tra đáp án</button>
                   ${!useKeyboard ? `<button type="button" class="btn btn-soft" data-lwb-clear ${wbChosen.length === 0 ? 'disabled' : ''}>Xếp lại</button>` : ''}
                 </div>
-                <button type="button" class="btn btn-sm btn-soft" data-ls-kb>${useKeyboard ? 'Dùng thẻ từ' : 'Dùng bàn phím'}</button>
+                ${!isPreschool ? `<button type="button" class="btn btn-sm btn-soft" data-ls-kb>${useKeyboard ? 'Dùng thẻ từ' : 'Dùng bàn phím'}</button>` : ''}
               </div>`
             : ''
         }
@@ -1117,7 +1160,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       <div class="ac-question-stage">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span class="yw-hearts-pill">${opts.mode === 'placement' || opts.mode === 'recover-heart' ? 'Không giới hạn' : `${hearts}/${maxHearts} Tim`}</span>
+            <span class="yw-hearts-pill">${isChildProfile || agePolicy.disableHeartsPenalty || opts.mode === 'placement' || opts.mode === 'recover-heart' ? (isPreschool ? '★ Học vui không phạt' : 'Không trừ Tim') : `${hearts}/${maxHearts} Tim`}</span>
             ${combo >= 2 ? `<span class="yw-combo-pill">Combo ×${combo}</span>` : ''}
             ${isHardBirdbrain ? `<span class="yw-room-pill is-legendary">Thử thách nâng cao ×2 XP</span>` : ''}
           </div>
@@ -1132,7 +1175,14 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           }
         </div>
         <div style="margin-bottom:10px;"><span class="yw-room-pill ${isLegendary ? 'is-legendary' : ''}">${escapeHtml(q.badge)}</span></div>
-        <h2 style="margin:0 0 14px;font-size:22px;font-weight:800;color:var(--ac-ink);">${escapeHtml(q.promptVi)}</h2>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;">
+          ${
+            isPreschool
+              ? `<button type="button" class="btn btn-listen" data-kids-speak-prompt="${escapeHtml(q.promptVi)}" style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;">Nghe hướng dẫn</button>`
+              : ''
+          }
+          <h2 style="margin:0;font-size:${isPreschool ? '19px' : '22px'};font-weight:800;color:var(--ac-ink);flex:1;min-width:180px;">${escapeHtml(q.promptVi)}</h2>
+        </div>
         ${bodyHtml}
       </div>
     `;
@@ -1140,11 +1190,12 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     document.querySelector('.feedback-bar')?.remove();
     if (feedback) {
       const bar = document.createElement('div');
-      bar.className = `feedback-bar ${feedback.ok ? 'is-ok' : 'is-err'}`;
+      bar.className = `feedback-bar ${feedback.ok ? 'is-ok' : 'is-err'} ${isPreschool ? 'is-age-4-6' : ''}`;
+      const feedbackSpeech = feedback.ok ? `Giỏi lắm! ${feedback.msg}` : `Thử nghe lại nhé! ${feedback.msg}`;
       bar.innerHTML = `
         <div class="feedback-bar-inner">
           <div style="flex:1;min-width:220px;">
-            <strong style="font-size:18px;">${feedback.ok ? (isHardBirdbrain ? 'Xuất sắc · Thử thách ×2 XP!' : 'Chính xác!') : 'Xem lại đáp án nhé'}</strong>
+            <strong style="font-size:18px;">${feedback.ok ? (isPreschool ? 'Giỏi lắm!' : isHardBirdbrain ? 'Xuất sắc · Thử thách ×2 XP!' : 'Chính xác!') : isPreschool ? 'Thử nghe lại nhé!' : 'Xem lại đáp án nhé'}</strong>
             <div style="font-size:14.5px;font-weight:600;margin-top:3px;">${escapeHtml(feedback.msg)}</div>
             ${feedback.coach ? `<div style="margin-top:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.78);color:#0F172A;font-size:13px;font-weight:600;">${escapeHtml(feedback.coach)}</div>` : ''}
             ${
@@ -1157,15 +1208,24 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           </div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             ${
-              !feedback.ok && !feedback.deepExplain
+              isPreschool
+                ? `<button type="button" class="btn btn-listen" data-kids-speak-feedback="${escapeHtml(feedbackSpeech)}" style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;">Nghe</button>`
+                : ''
+            }
+            ${
+              !isPreschool && !feedback.ok && !feedback.deepExplain
                 ? `<button type="button" class="btn btn-sm btn-soft" data-ls-explain ${explainingBusy ? 'disabled' : ''}>${explainingBusy ? 'Đang phân tích…' : 'Giải thích lỗi sâu'}</button>`
                 : ''
             }
-            <button type="button" class="btn ${feedback.ok ? 'btn-comm' : 'btn-soft'}" data-ls-next style="min-width:150px;">Tiếp tục (Enter)</button>
+            <button type="button" class="btn ${feedback.ok ? 'btn-comm' : 'btn-soft'}" data-ls-next style="min-width:150px;${isPreschool ? `min-height:${PRESCHOOL_TOUCH_MIN_PX}px;` : ''}">${isPreschool ? 'Tiếp theo →' : 'Tiếp tục (Enter)'}</button>
           </div>
         </div>
       `;
       document.body.appendChild(bar);
+      bar.querySelector('[data-kids-speak-feedback]')?.addEventListener('click', (e) => {
+        const el = e.currentTarget as HTMLElement;
+        speakVietnamesePrompt(el.dataset.kidsSpeakFeedback ?? feedbackSpeech);
+      });
       bar.querySelector('[data-ls-next]')?.addEventListener('click', goNext);
       bar.querySelector('[data-ls-explain]')?.addEventListener('click', async () => {
         if (!feedback || explainingBusy) return;
@@ -1224,6 +1284,11 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       userPinnedHints = showHints;
       if (lang === 'ja') setJapaneseFuriganaEnabled(showHints);
       render();
+    });
+    shell.body.querySelectorAll<HTMLElement>('[data-kids-speak-prompt]').forEach((b) => {
+      b.addEventListener('click', () => {
+        speakVietnamesePrompt(b.dataset.kidsSpeakPrompt ?? q.promptVi);
+      });
     });
     shell.body.querySelectorAll<HTMLElement>('[data-ls-play]').forEach((b) => {
       b.addEventListener('click', () => {
