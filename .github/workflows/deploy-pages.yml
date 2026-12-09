@@ -27,6 +27,8 @@ jobs:
           cache: "npm"
       - name: Install dependencies
         run: npm ci
+      - name: Run Prerequisite DAG Drift Guard (YL-001/002)
+        run: npm run prereq:check
       - name: Run 4-Gate Content Dictionary QA
         run: npm run qa:content
       - name: Run Audio Integrity & Manifest Gate (DT2-013/040/YL-037)
