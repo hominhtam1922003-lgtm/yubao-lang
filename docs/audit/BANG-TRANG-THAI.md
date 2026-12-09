@@ -32,7 +32,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-024 | 脚 và 腿 cùng gloss "chân" trong cùng stage 3 |  |  | CHƯA LÀM |
 | YL-025 | Gloss 感冒 w4-064 "hứng thú (với cái gì)" gây hiểu sai |  |  | CHƯA LÀM |
 | YL-026 | Đa đáp án thật do sense-overlap chưa được lọc (ZH 41% từ có nguy cơ) |  |  | CHƯA LÀM |
-| YL-027 | Đáp án nhiễu quá dễ đoán qua 3 kênh rò |  |  | CHƯA LÀM |
+| YL-027 | Đáp án nhiễu quá dễ đoán qua 3 kênh rò | A |  | ĐANG LÀM *(theo SPEC-YL-099-CHONG-HOC-TU-NHIEU.md)* |
 | YL-028 | Pinyin mâu thuẫn nội bộ (5 ca) + 2 ca dính âm tiết/vi phạm vị trí dấu thanh | C |  | CHỜ NGHIỆM THU *(lượt 8 KHÔNG ĐẠT: quét độc lập toàn kho còn 24 token pinyin dính ở trường phụ — mnemonic 8, cultureTipVi 11, usageNoteVi 5; 2 ca cũ zhè shíhòu / néng bùnéng còn nguyên văn; cổng verify-content-readings chưa quét các trường phụ nên PASS giả)* |
 | YL-029 | Romaji JA không nhất quán ở mẫu っち (3 kiểu cho cùng một mẫu) | C |  | ĐÃ ĐÓNG |
 | YL-030 | IPA tiếng Anh phủ 100% nhưng chưa kiểm đúng/sai từng từ |  |  | CHƯA LÀM |
@@ -44,7 +44,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-036 | Hồ sơ build ghi 6.682 file audio — thực tế 8.463 file | K |  | ĐÃ ĐÓNG |
 | YL-037 | 66 file audio mồ côi không nội dung nào trỏ tới | C |  | ĐÃ ĐÓNG |
 | YL-038 | 1.789 file audio không gắn được câu gốc — không đối chiếu ASR được |  |  | CHƯA LÀM |
-| YL-039 | Safari ITP xoá dữ liệu học local sau 7 ngày (nhóm người dùng tab Safari) | A |  | CHỜ NGHIỆM THU *(A xong phần engine/lưu trữ: detectPlatformEnv 6 thiết bị, safariItpGuard cooldown 7 ngày trustedClock + YL-053 + test chống trùng storage.persist PASS; phần UI thẻ AppShell/Profile chờ B)* |
+| YL-039 | Safari ITP xoá dữ liệu học local sau 7 ngày (nhóm người dùng tab Safari) | A+B |  | CHỜ NGHIỆM THU *(A xong engine detectPlatformEnv + safariItpGuard; B đã hoàn tất UI thẻ [data-shell-ios-itp-card] + hướng dẫn A2HS 2 bước + cooldown 7 ngày + chip [data-pr-storage-tier] trên AppShell & ProfileScreen + test yl039SafariItpUi 2/2 PASS)* |
 | YL-040 | Deploy nhầm bản cũ + service worker giữ bản cũ + không giám sát (cụm vận hành đã | K |  | ĐÃ ĐÓNG |
 | YL-041 | Streak cứng: gãy streak làm người học bỏ hẳn | A |  | ĐÃ ĐÓNG |
 | YL-042 | Điểm tiến bộ gộp 1 số + gán nhãn chứng chỉ giả | A |  | CHỜ NGHIỆM THU *(A xong phần engine 3 lớp coverage/verified/canDo + gỡ nhãn HSK/CEFR/JLPT giả trong yubaoScore.ts + test PASS; phần UI 5 màn hình chờ B)* |
@@ -57,7 +57,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-049 | Pipeline sinh audio qua kênh Edge không chính thức, không cổng ASR-ngược trong C | C |  | ĐÃ ĐÓNG |
 | YL-050 | FSRS chưa phải lịch ôn duy nhất — 3 cơ chế ôn song song không qua FSRS | A |  | ĐÃ ĐÓNG |
 | YL-052 | Mở link từ Zalo/Facebook/Messenger — webview chặn mic và storage | B |  | ĐÃ ĐÓNG |
-| YL-053 | Tab Safari và PWA Home Screen dùng hai kho dữ liệu riêng — tiến độ "biến mất" kh |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-053 | Tab Safari và PWA Home Screen dùng hai kho dữ liệu riêng — tiến độ "biến mất" kh | B |  | CHỜ NGHIỆM THU *(gộp cùng YL-039: cảnh báo kho tách biệt trong hướng dẫn cài Home Screen + thẻ khôi phục [data-shell-pwa-first-open] lần đầu mở PWA + test PASS)* |
 | YL-054 | Quyền mic/thông báo bị từ chối vĩnh viễn — app không xin lại được |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-055 | Duyệt riêng tư: học xong đóng tab là mất hết |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-056 | Máy đầy bộ nhớ — iOS evict toàn bộ dữ liệu web | K |  | CHỜ NGHIỆM THU *(đã nối dây production thật: runProductionQuotaGuard >=80% gọi checkQuotaAndPurgeMediaCaches trong initStoragePersistenceHooks [src/main.ts], onUserSignedInStoragePersist [authService.ts] & QuotaExceededError [storageGuard.ts] + test thật wave4BlockKGates PASS)* |
@@ -103,7 +103,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-096 | Xoá tài khoản nhầm/phụ huynh yêu cầu xoá — xoá cứng không hoàn tác hoặc xoá sót  | A+B |  | CHỜ NGHIỆM THU *(engine A đã ĐẠT lượt 8; B đã hoàn tất UI DeleteAccountModal 2 tầng ParentGate + gợi ý JSON + gõ XOA + requires-recent-login trên ForParentsScreen & ProfileScreen + test yl096DeleteAccountUi 3/3 PASS)* |
 | YL-097 | Chính đáp án đúng trong dữ liệu sai chính tả/ngữ pháp (các ca ngoài YL-022..026) |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-098 | Rò rỉ đáp án theo vị trí + học thuộc vị trí đáp án |  |  | ĐÃ ĐÓNG |
-| YL-099 | Học tủ theo pattern của bộ sinh bài (gaming the generator) |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-099 | Học tủ theo pattern của bộ sinh bài (gaming the generator) | A |  | ĐANG LÀM *(theo SPEC-YL-099-CHONG-HOC-TU-NHIEU.md — phần engine cân bằng nhiễu & xoay vòng top-6)* |
 | YL-100 | Bài thi thử lệch chuẩn kỳ thi thật (HSK/JLPT/CEFR) |  |  | CHƯA LÀM *(N đã xử lý + đặc tả SPEC-YL-100, SPEC ĐẠT CHUẨN — Gaia đã duyệt ở lượt 8, chờ thi công)* |
 | YL-101 | Độ khó nhảy vọt giữa các stage — vách dựng đứng trong lộ trình |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-102 | Không có kiểm tra trì hoãn — tưởng đã thuộc vì mới ôn xong | A |  | ĐÃ ĐÓNG |

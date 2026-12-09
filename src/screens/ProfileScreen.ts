@@ -41,6 +41,7 @@ import {
   setFontScale,
 } from '../services/accessibilityPrefs';
 import { ensureProgress, ensureSettings, saveSettings } from '../services/srsEngine';
+import { evaluateSafariItpGuard } from '../services/safariItpGuard';
 import { MAX_BACKUP_BYTES, sanitizeLearnerName, signBackupEnvelope } from '../services/securityGuard';
 import { resetAllBrainStates } from '../services/yubaoBrain';
 import { getYubaoScore } from '../services/yubaoScore';
@@ -278,12 +279,29 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
 
           <div style="padding:11px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
             <div style="font-size:13px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">Kiểm tra Môi trường Micro & Âm thanh trên thiết bị này</div>
-            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:${envDiag.warningsVi.length ? '8px' : '0'};">
-              <span class="chip">HTTPS/An toàn: ${envDiag.isSecureContext ? '✓' : '✕'}</span>
-              <span class="chip">Micro WAV: ${envDiag.hasMicrophoneApi ? '✓' : '✕'}</span>
-              <span class="chip">Chấm giọng ASR: ${envDiag.hasSpeechRecognition ? '✓' : 'Fallback WAV'}</span>
-              <span class="chip">TTS Neural: ${envDiag.hasSpeechSynthesis ? '✓' : '✕'}</span>
-            </div>
+            ${(() => {
+              const itp = evaluateSafariItpGuard({
+                isSignedIn: getAuthState().kind === 'signed-in',
+                progress,
+              });
+              const storageTierText =
+                itp.tier === 'cloud-protected'
+                  ? '☁ Đã sao lưu đám mây'
+                  : itp.tier === 'pwa-standalone'
+                    ? '✓ Đã cài Màn hình chính (an toàn)'
+                    : itp.tier === 'persisted-granted'
+                      ? '✓ Lưu bền trình duyệt'
+                      : itp.tier === 'at-risk-safari-tab'
+                        ? '⚠ Tab Safari (dễ mất sau 7 ngày nghỉ)'
+                        : 'Lưu cục bộ trên thiết bị';
+              return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:${envDiag.warningsVi.length ? '8px' : '0'};">
+                <span class="chip" data-pr-storage-tier="${itp.tier}">Lưu bền tiến độ: ${storageTierText}</span>
+                <span class="chip">HTTPS/An toàn: ${envDiag.isSecureContext ? '✓' : '✕'}</span>
+                <span class="chip">Micro WAV: ${envDiag.hasMicrophoneApi ? '✓' : '✕'}</span>
+                <span class="chip">Chấm giọng ASR: ${envDiag.hasSpeechRecognition ? '✓' : 'Fallback WAV'}</span>
+                <span class="chip">TTS Neural: ${envDiag.hasSpeechSynthesis ? '✓' : '✕'}</span>
+              </div>`;
+            })()}
             ${envDiag.warningsVi.map((w) => `<div style="font-size:12px;color:var(--ac-warn);font-weight:600;margin-top:3px;">• ${escapeHtml(w)}</div>`).join('')}
           </div>
         </div>

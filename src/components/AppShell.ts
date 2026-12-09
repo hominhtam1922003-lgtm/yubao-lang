@@ -43,7 +43,17 @@ import {
   XP_BOOST_GEM_PRICE,
 } from '../services/srsEngine';
 import { applyAccessibilityDocumentClasses } from '../services/accessibilityPrefs';
-import { bindInAppBrowserBanner, renderInAppBrowserBannerHtml } from '../services/platformEnv';
+import {
+  bindInAppBrowserBanner,
+  detectInAppBrowser,
+  detectPlatformEnv,
+  renderInAppBrowserBannerHtml,
+} from '../services/platformEnv';
+import {
+  dismissPwaFirstOpenRecoveryCard,
+  dismissSafariItpWarningFor7Days,
+  evaluateSafariItpGuard,
+} from '../services/safariItpGuard';
 import { clearSpeakingMute, isSpeakingMuted } from '../services/recorder';
 import {
   previewStreakFreezeOnOpen,
@@ -280,6 +290,57 @@ export function renderAppShell(opts: {
                 </div>`
               : ''
           }
+
+          ${(() => {
+            const platformEnv = detectPlatformEnv();
+            const inAppInfo = detectInAppBrowser();
+            const itpGuard = evaluateSafariItpGuard({
+              env: platformEnv,
+              isSignedIn: auth.kind === 'signed-in',
+              progress: opts.progress,
+            });
+            if (itpGuard.showPwaFirstOpenRecoveryCard) {
+              return `<div class="ac-rail-card" data-shell-pwa-first-open style="background:var(--ac-sky-soft, #E0F2FE);border-color:var(--ac-sky, #0284C7);">
+                <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);margin-bottom:4px;">Vừa cài Yubao ra Màn hình chính?</div>
+                <div style="font-size:12px;color:var(--ac-ink-2);line-height:1.5;margin-bottom:9px;">
+                  Bản ngoài Màn hình chính dùng kho riêng với tab Safari. Nếu trước đó bạn đã học trên Safari, hãy <strong>Đăng nhập</strong> hoặc <strong>Nhập file sao lưu JSON</strong> để mang toàn bộ tiến độ sang đây.
+                </div>
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                  <button type="button" class="btn btn-sm btn-comm" data-open-auth style="width:100%;">Đăng nhập lấy lại tiến độ</button>
+                  <div style="display:flex;gap:6px;">
+                    <a href="#/profile" class="btn btn-sm btn-soft" style="flex:1;text-align:center;">Nhập file JSON</a>
+                    <button type="button" class="btn btn-sm btn-soft" data-pwa-first-open-dismiss style="flex:1;">Tôi mới bắt đầu</button>
+                  </div>
+                </div>
+              </div>`;
+            }
+            if (itpGuard.showItpWarningCard && !inAppInfo.isInApp) {
+              const isCriOs = typeof navigator !== 'undefined' && /CriOS/i.test(navigator.userAgent ?? '');
+              return `<div class="ac-rail-card" data-shell-ios-itp-card data-itp-urgency="${itpGuard.urgency}" style="background:${itpGuard.urgency === 'elevated' ? 'var(--ac-gold-soft)' : 'var(--ac-sky-soft, #E0F2FE)'};border-color:${itpGuard.urgency === 'elevated' ? 'rgba(217,119,6,0.55)' : 'var(--ac-sky, #0284C7)'};">
+                <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);margin-bottom:4px;">Giữ an toàn tiến độ trên iPhone/iPad</div>
+                <div style="font-size:12px;color:var(--ac-ink-2);line-height:1.5;margin-bottom:9px;">
+                  ${
+                    itpGuard.urgency === 'elevated'
+                      ? `Bạn đã tích luỹ ${opts.progress.xp} XP. Safari có thể tự dọn dữ liệu trang web nếu bạn nghỉ học trên 7 ngày — hãy chọn 1 trong 2 cách miễn phí để không mất bài:`
+                      : 'Safari có thể tự dọn dữ liệu trang web nếu bạn nghỉ học trên 7 ngày. Hãy chọn 1 trong 2 cách miễn phí để không mất bài:'
+                  }
+                </div>
+                <div style="display:flex;flex-direction:column;gap:6px;">
+                  <button type="button" class="btn btn-sm btn-comm" data-itp-open-auth style="width:100%;">Đăng nhập lưu đám mây</button>
+                  <button type="button" class="btn btn-sm btn-soft" data-itp-show-a2hs style="width:100%;">Thêm vào Màn hình chính</button>
+                  <div data-itp-a2hs-steps style="display:none;padding:9px 10px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);font-size:11.5px;color:var(--ac-ink-2);line-height:1.5;text-align:left;">
+                    <div><strong>Bước 1:</strong> ${isCriOs ? 'Mở đường dẫn này bằng Safari, sau đó chạm nút <strong>Chia sẻ (□↑)</strong> ở thanh dưới.' : 'Chạm nút <strong>Chia sẻ (□↑)</strong> ở thanh dưới Safari.'}</div>
+                    <div><strong>Bước 2:</strong> Chọn <strong>"Thêm vào MH chính" (Add to Home Screen)</strong>.</div>
+                    <div style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--ac-border);color:var(--ac-warn-deep, #92400E);font-weight:700;">
+                      Lưu ý: bản ngoài Màn hình chính dùng kho riêng với tab Safari — hãy đăng nhập hoặc <a href="#/profile" style="color:var(--ac-brand-text);font-weight:800;">Tải file sao lưu JSON</a> trước khi cài để mang theo toàn bộ bài đã học.
+                    </div>
+                  </div>
+                  <button type="button" class="btn btn-sm btn-soft" data-itp-dismiss style="width:100%;font-size:11.5px;color:var(--ac-muted);">Nhắc lại sau 7 ngày</button>
+                </div>
+              </div>`;
+            }
+            return '';
+          })()}
 
           ${
             auth.kind !== 'signed-in'
@@ -556,6 +617,25 @@ export function renderAppShell(opts: {
   });
 
   bindInAppBrowserBanner(opts.root);
+  opts.root.querySelector('[data-itp-open-auth]')?.addEventListener('click', () => {
+    openAuthModal({
+      onSuccess: () => window.dispatchEvent(new HashChangeEvent('hashchange')),
+    });
+  });
+  opts.root.querySelector('[data-itp-show-a2hs]')?.addEventListener('click', () => {
+    const stepsEl = opts.root.querySelector<HTMLElement>('[data-itp-a2hs-steps]');
+    if (stepsEl) {
+      stepsEl.style.display = stepsEl.style.display === 'none' ? 'block' : 'none';
+    }
+  });
+  opts.root.querySelector('[data-itp-dismiss]')?.addEventListener('click', () => {
+    dismissSafariItpWarningFor7Days();
+    opts.root.querySelector('[data-shell-ios-itp-card]')?.remove();
+  });
+  opts.root.querySelector('[data-pwa-first-open-dismiss]')?.addEventListener('click', () => {
+    dismissPwaFirstOpenRecoveryCard();
+    opts.root.querySelector('[data-shell-pwa-first-open]')?.remove();
+  });
   opts.root.querySelector('[data-unmute-speaking]')?.addEventListener('click', () => {
     clearSpeakingMute();
     window.dispatchEvent(new HashChangeEvent('hashchange'));
