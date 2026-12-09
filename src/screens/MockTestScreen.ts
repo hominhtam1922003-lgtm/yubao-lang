@@ -1,10 +1,14 @@
 /**
- * Phòng Thi Thử Chứng Chỉ Tính Giờ (`MockTestScreen.ts`) — HSK 1–4 · CEFR A1–B2 · JLPT N5–N3:
- * - 16 câu chuẩn cấu trúc 4 phần: Nghe hiểu · Từ vựng · Ngữ pháp · Đọc hiểu (đồng hồ đếm ngược 8 phút).
- * - Chấm điểm độc lập 4 kỹ năng, cấp Chứng nhận Yubao Score (0–120) và cập nhật điểm thi cao nhất!
+ * Phòng Kiểm Tra Tổng Hợp Nội Bộ Tính Giờ (`MockTestScreen.ts` — YL-100 + YL-042 + YL-078):
+ * - Gọi trực tiếp `buildMockExamBlueprint` & `gradeMockExamAttempt` từ `mockExamGenerator.ts`:
+ *   + 16 câu cân bằng 4×4: Nghe hiểu · Từ vựng · Ngữ pháp · Đọc hiểu (8 phút).
+ *   + Lọc an toàn độ tuổi (`DT2-004`), sạch đồng âm, sạch khung mẫu template, không lặp từ giữa các phần.
+ *   + Chấm điểm CHỈ trên `taught_set` (tách riêng câu ngoài phạm vi đã học, không phạt và không bơm điểm giả).
+ * - Màn kết quả có `[data-mt-disclaimer]`, thống kê 4 kỹ năng, nút ôn kỹ năng yếu nhất (`< 75%`) và nút xem chi tiết đáp án.
  */
 import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderFocusShell } from '../components/AppShell';
+import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { audioService } from '../services/audioPlayer';
 import {
   loadStageLessons,
@@ -17,12 +21,21 @@ import type { ActiveLanguage } from '../services/db';
 import type { LessonItem, WordItem } from '../types/curriculum';
 import {
   loadLangCourse,
+  loadLangProgress,
   loadLangStageWords,
-  mergeUnitWords,
-  pickSmartLangDistractors,
 } from '../services/langCourseEngine';
 import { recordDailyQuestProgress } from '../services/langProgressStore';
 import { speakChineseTts, speakLangText, stopLangSpeech } from '../services/langSpeech';
+import { getDuoCompletedNodeKeys, getDuoCompletedUnitIds } from '../services/mistakeBank';
+import {
+  buildMockExamBlueprint,
+  gradeMockExamAttempt,
+  MOCK_EXAM_DISCLAIMER_VI,
+  MOCK_EXAM_DURATION_SEC,
+  type MockExamBlueprint,
+  type MockExamGradeResult,
+  type MockExamQuestion,
+} from '../services/mockExamGenerator';
 import {
   clearSessionDraft,
   loadValidSessionDraft,
@@ -30,247 +43,146 @@ import {
   saveSessionDraft,
   type MockTestSessionDraft,
 } from '../services/sessionDraft';
-import { ensureProgress, ensureSettings, recordStudyActivity } from '../services/srsEngine';
+import { ensureProgress, ensureSettings, getAllCards, recordStudyActivity } from '../services/srsEngine';
 import { getYubaoScore, saveMockBestScore } from '../services/yubaoScore';
 import { escapeHtml } from '../utils/html';
-import { shuffleWithSeed } from '../utils/shuffle';
 
-interface MockQ {
-  id: string;
-  section: 'Nghe hiểu' | 'Từ vựng' | 'Ngữ pháp' | 'Đọc hiểu';
-  promptVi: string;
-  stimulus?: string;
-  subStimulus?: string;
-  speakText?: string;
-  audioPath?: string;
-  options: { label: string; value: string }[];
-  answer: string;
-  explainVi: string;
+async function loadTaughtWordIdsForMock(
+  lang: ActiveLanguage,
+  stageWordsZh?: WordItem[],
+): Promise<Set<string> | undefined> {
+  const taught = new Set<string>();
+  const cards = await getAllCards().catch(() => []);
+  for (const c of cards) {
+    if (c.card.reps > 0) taught.add(c.itemId);
+  }
+
+  if (lang === 'zh') {
+    const completedTopicIds = new Set<number>(getDuoCompletedUnitIds());
+    for (const key of getDuoCompletedNodeKeys()) {
+      const m = key.match(/:t(\d+):/);
+      if (m) completedTopicIds.add(Number(m[1]));
+    }
+    if (stageWordsZh) {
+      for (const w of stageWordsZh) {
+        if (typeof w.topicId === 'number' && completedTopicIds.has(w.topicId)) {
+          taught.add(w.id);
+        }
+      }
+    }
+  } else {
+    const lp = loadLangProgress(lang);
+    const completedUnitIds = new Set<number>();
+    for (const stepKey of lp.completedSteps) {
+      const m = stepKey.match(/^u(\d+):/);
+      if (m) completedUnitIds.add(Number(m[1]));
+    }
+    if (completedUnitIds.size > 0) {
+      const course = await loadLangCourse(lang);
+      for (const u of course.units) {
+        if (!completedUnitIds.has(u.id)) continue;
+        for (const w of u.words) taught.add(w.id);
+      }
+    }
+  }
+
+  return taught.size > 0 ? taught : undefined;
 }
 
-async function buildMockExamQuestions(
+async function buildMockBlueprintFromRepo(
   lang: ActiveLanguage,
   targetStage: 1 | 2 | 3 | 4,
+  ageBand: ReturnType<typeof resolveEffectiveAgeBand>,
   errorBucket?: ContentLoadFailure[],
-): Promise<MockQ[]> {
-  const seed = Date.now() % 9999 + targetStage * 131;
+): Promise<MockExamBlueprint> {
+  const seed = (Date.now() % 9999) + targetStage * 131;
 
   if (lang === 'zh') {
     const [words, lessons] = await Promise.all([
-      withContentFallback('MockTestScreen', `stage-${targetStage}/words.json`, loadStageWords(targetStage), [] as WordItem[], errorBucket),
-      withContentFallback('MockTestScreen', `stage-${targetStage}/lessons.json`, loadStageLessons(targetStage), [] as LessonItem[], errorBucket),
+      withContentFallback(
+        'MockTestScreen',
+        `stage-${targetStage}/words.json`,
+        loadStageWords(targetStage),
+        [] as WordItem[],
+        errorBucket,
+      ),
+      withContentFallback(
+        'MockTestScreen',
+        `stage-${targetStage}/lessons.json`,
+        loadStageLessons(targetStage),
+        [] as LessonItem[],
+        errorBucket,
+      ),
     ]);
-    const validStagePatterns = shuffleWithSeed(
-      lessons
-        .flatMap((l) => l.patterns ?? [])
-        .filter((p) => {
-          const cs = p.slots?.choices ?? [];
-          const ans = p.slots?.answerHanzi?.trim() ?? '';
-          return cs.length >= 2 && new Set(cs.map((c) => c.hanzi.trim())).has(ans);
-        }),
-      seed + 59,
-    );
-    const picked = shuffleWithSeed(words, seed).slice(0, 16);
-    const out: MockQ[] = [];
-    picked.forEach((w, idx) => {
-      const section: MockQ['section'] =
-        idx < 4 ? 'Nghe hiểu' : idx < 8 ? 'Từ vựng' : idx < 12 ? 'Ngữ pháp' : 'Đọc hiểu';
-      const pickUniqueDist = (keyFn: (x: typeof w) => string, salt: number) => {
-        const seen = new Set<string>([keyFn(w)]);
-        const res: (typeof w)[] = [];
-        for (const cand of shuffleWithSeed(words, seed + idx * 17 + salt)) {
-          if (cand.id === w.id) continue;
-          const k = keyFn(cand);
-          if (!k || seen.has(k)) continue;
-          seen.add(k);
-          res.push(cand);
-          if (res.length >= 3) break;
-        }
-        return res;
-      };
-      if (section === 'Nghe hiểu') {
-        const dist = pickUniqueDist((x) => x.meaningVi.trim().toLowerCase(), 1);
-        out.push({
-          id: `mock-zh-${idx}`,
-          section,
-          promptVi: 'Nghe phát âm tiếng Trung và chọn nghĩa tiếng Việt đúng:',
-          audioPath: w.audio,
-          speakText: w.hanzi,
-          options: shuffleWithSeed([w, ...dist], seed + idx * 7).map((o) => ({ label: o.meaningVi, value: o.id })),
-          answer: w.id,
-          explainVi: `${w.hanzi} (${w.pinyin}) = ${w.meaningVi}`,
-        });
-      } else if (section === 'Từ vựng') {
-        const dist = pickUniqueDist((x) => x.hanzi.trim(), 2);
-        out.push({
-          id: `mock-zh-${idx}`,
-          section,
-          promptVi: 'Chọn chữ Hán đúng với nghĩa tiếng Việt sau:',
-          stimulus: w.meaningVi,
-          options: shuffleWithSeed([w, ...dist], seed + idx * 11).map((o) => ({ label: o.hanzi, value: o.id })),
-          answer: w.id,
-          explainVi: `${w.hanzi} (${w.pinyin}) = ${w.meaningVi}`,
-        });
-      } else if (section === 'Ngữ pháp') {
-        const pat = validStagePatterns[idx - 8];
-        if (pat) {
-          const uniqChoices: typeof pat.slots.choices = [];
-          const seenC = new Set<string>();
-          for (const c of pat.slots.choices) {
-            if (seenC.has(c.hanzi.trim())) continue;
-            seenC.add(c.hanzi.trim());
-            uniqChoices.push(c);
-          }
-          out.push({
-            id: `mock-zh-${idx}`,
-            section,
-            promptVi: pat.slots.promptVi || 'Chọn mảnh ngữ pháp đúng để hoàn thành câu:',
-            stimulus: pat.frame.replace(/_{2,}/g, '＿＿'),
-            subStimulus: targetStage <= 2 ? pat.pinyin : pat.meaningVi,
-            options: shuffleWithSeed(uniqChoices, seed + idx * 13).map((c) => ({
-              label: targetStage <= 2 ? `${c.hanzi} (${c.pinyin})` : c.hanzi,
-              value: c.hanzi,
-            })),
-            answer: pat.slots.answerHanzi,
-            explainVi: `${pat.exampleHanzi} (${pat.examplePinyin}) — ${pat.exampleVi}`,
-          });
-        } else {
-          // Dự phòng khi stage ít pattern: kiểm tra nhận diện Pinyin chuẩn (loại từ đồng âm)
-          const dist = pickUniqueDist((x) => x.pinyin.trim().toLowerCase(), 3);
-          out.push({
-            id: `mock-zh-${idx}`,
-            section,
-            promptVi: 'Chọn cách đọc Pinyin chuẩn của từ sau:',
-            stimulus: w.hanzi,
-            options: shuffleWithSeed([w, ...dist], seed + idx * 13).map((o) => ({ label: o.pinyin, value: o.id })),
-            answer: w.id,
-            explainVi: `${w.hanzi} đọc là ${w.pinyin} (${w.meaningVi}).`,
-          });
-        }
-      } else {
-        const ex0 = w.examples?.[0];
-        const dist = pickUniqueDist((x) => (x.examples?.[0]?.vi || x.meaningVi).trim().toLowerCase(), 4);
-        out.push({
-          id: `mock-zh-${idx}`,
-          section,
-          promptVi: 'Đọc câu mẫu và chọn nghĩa đúng nhất:',
-          stimulus: ex0?.hanzi || w.hanzi,
-          // HSK 3-4 ẩn Pinyin đúng chuẩn thi thật
-          subStimulus: targetStage <= 2 ? (ex0?.pinyin || w.pinyin) : undefined,
-          options: shuffleWithSeed([w, ...dist], seed + idx * 19).map((o) => ({
-            label: o.examples?.[0]?.vi || o.meaningVi,
-            value: o.id,
-          })),
-          answer: w.id,
-          explainVi: `${ex0?.hanzi || w.hanzi} → ${ex0?.vi || w.meaningVi}`,
-        });
-      }
+    const taughtWordIds = await loadTaughtWordIdsForMock('zh', words);
+    return buildMockExamBlueprint({
+      lang: 'zh',
+      stage: targetStage,
+      words,
+      lessons,
+      taughtWordIds,
+      ageBand,
+      seed,
     });
-    return out;
   }
 
-  // English or Japanese
-  const [course, extra] = await Promise.all([loadLangCourse(lang), loadLangStageWords(lang, targetStage)]);
+  const [course, extraStageWords, taughtWordIds] = await Promise.all([
+    loadLangCourse(lang),
+    loadLangStageWords(lang, targetStage),
+    loadTaughtWordIdsForMock(lang),
+  ]);
   const stageUnits = course.units.filter((u) => u.stage === targetStage);
-  const allWords = stageUnits.flatMap((u) => mergeUnitWords(u, extra));
-  const picked = shuffleWithSeed(allWords, seed).slice(0, 12);
-  const out: MockQ[] = [];
-
-  // 4 câu Nghe hiểu
-  picked.slice(0, 4).forEach((w, i) => {
-    const dist = pickSmartLangDistractors(w, allWords.filter((x) => x.unitId === w.unitId), allWords, 3, seed + i * 19);
-    out.push({
-      id: `mock-${lang}-l-${i}`,
-      section: 'Nghe hiểu',
-      promptVi: 'Nghe âm thanh mẫu và chọn nghĩa tiếng Việt chính xác:',
-      speakText: w.text,
-      options: shuffleWithSeed([w, ...dist], seed + i * 7).map((o) => ({ label: o.meaningVi, value: o.id })),
-      answer: w.id,
-      explainVi: `${w.text} (${w.phonetic}) = ${w.meaningVi}`,
-    });
+  return buildMockExamBlueprint({
+    lang,
+    stage: targetStage,
+    stageUnits,
+    extraStageWords,
+    taughtWordIds,
+    ageBand,
+    seed,
   });
+}
 
-  // 4 câu Từ vựng
-  picked.slice(4, 8).forEach((w, i) => {
-    const dist = pickSmartLangDistractors(w, allWords.filter((x) => x.unitId === w.unitId), allWords, 3, seed + i * 23);
-    out.push({
-      id: `mock-${lang}-v-${i}`,
-      section: 'Từ vựng',
-      promptVi: 'Chọn từ đúng với nghĩa tiếng Việt sau:',
-      stimulus: w.meaningVi,
-      options: shuffleWithSeed([w, ...dist], seed + i * 13).map((o) => ({ label: o.text, value: o.id })),
-      answer: w.id,
-      explainVi: `${w.text} (${w.phonetic}) = ${w.meaningVi}`,
-    });
-  });
-
-  // 4 câu Ngữ pháp (lấy từ patterns thực của stage)
-  stageUnits.forEach((u, i) => {
-    const pat = u.patterns[0];
-    if (!pat) return;
-    out.push({
-      id: `mock-${lang}-g-${i}`,
-      section: 'Ngữ pháp',
-      promptVi: pat.promptVi,
-      stimulus: pat.frame.replace(/_{2,}/g, '＿＿'),
-      subStimulus: pat.exampleVi,
-      options: shuffleWithSeed(pat.choices, seed + i * 29).map((c) => ({ label: c.text, value: c.text })),
-      answer: pat.answer,
-      explainVi: `${pat.exampleTarget} — ${pat.exampleVi}`,
-    });
-  });
-
-  // 4 câu Đọc hiểu (ưu tiên câu mẫu tự nhiên thật, tránh câu khung mẫu)
-  const naturalExWords = allWords.filter(
-    (w) => w.example?.target && !/Understanding "|You will often hear "|feels very /.test(w.example.target),
-  );
-  const readingPool = naturalExWords.length >= 4 ? naturalExWords : allWords;
-  shuffleWithSeed(readingPool, seed + 47).slice(0, 4).forEach((w, i) => {
-    const seenVi = new Set<string>([w.example.vi.trim().toLowerCase()]);
-    const dist: typeof readingPool = [];
-    for (const cand of shuffleWithSeed(readingPool, seed + i * 31)) {
-      if (cand.id === w.id) continue;
-      const vk = cand.example.vi.trim().toLowerCase();
-      if (!vk || seenVi.has(vk)) continue;
-      seenVi.add(vk);
-      dist.push(cand);
-      if (dist.length >= 3) break;
-    }
-    out.push({
-      id: `mock-${lang}-r-${i}`,
-      section: 'Đọc hiểu',
-      promptVi: 'Đọc câu sau và chọn bản dịch sát nghĩa nhất:',
-      stimulus: w.example.target,
-      // JLPT N5-N4 chỉ hiện Furigana khi có Kanji; N3 ẩn Furigana chuẩn thi thật
-      subStimulus: lang === 'ja' && targetStage <= 2 && /[\u4E00-\u9FFF]/.test(w.example.target) ? w.example.reading : undefined,
-      speakText: w.example.target,
-      options: shuffleWithSeed([w, ...dist], seed + i * 17).map((o) => ({ label: o.example.vi, value: o.id })),
-      answer: w.id,
-      explainVi: `${w.example.target} → "${w.example.vi}"`,
-    });
-  });
-
-  return out;
+function hydrateBlueprintFromDraft(draft: MockTestSessionDraft): MockExamBlueprint {
+  const questions: MockExamQuestion[] = draft.questionSnapshot.map((q, idx) => ({
+    ...q,
+    sourceItemId: `draft:${idx}:${q.id}`,
+    inTaughtSet: true,
+  }));
+  return {
+    lang: draft.lang,
+    stage: draft.stage,
+    scopeLabelVi: `Kiểm Tra Tổng Hợp Nội Bộ · ${draft.lang === 'zh' ? 'Tiếng Trung' : draft.lang === 'en' ? 'Tiếng Anh' : 'Tiếng Nhật'} · Chặng ${draft.stage}/4`,
+    disclaimerVi: MOCK_EXAM_DISCLAIMER_VI,
+    durationSec: MOCK_EXAM_DURATION_SEC,
+    questions,
+    uniqueSourceCount: questions.length,
+    taughtQuestionCount: questions.length,
+    untaughtQuestionCount: 0,
+  };
 }
 
 export async function renderMockTestScreen(root: HTMLElement, forcedLang?: ActiveLanguage): Promise<() => void> {
   const [, settings] = await Promise.all([ensureProgress(), ensureSettings()]);
   const lang: ActiveLanguage = forcedLang ?? settings.activeLang ?? 'zh';
+  const ageBand = resolveEffectiveAgeBand(settings);
   const backHref = lang === 'zh' ? '#/path' : `#/${lang}/path`;
   const accent = lang === 'zh' ? '#0F766E' : lang === 'en' ? '#2563EB' : '#BE123C';
-  const examName = lang === 'zh' ? 'HSK 1–4' : lang === 'en' ? 'CEFR A1–B2' : 'JLPT N5–N3';
 
-  const shell = renderFocusShell({ root, progressPct: 100, accentVar: accent, backHref, labelRight: 'Thi thử' });
+  const shell = renderFocusShell({ root, progressPct: 100, accentVar: accent, backHref, labelRight: 'Kiểm tra' });
 
   let phase: 'setup' | 'exam' | 'result' = 'setup';
   const initLv = settings.startingLevel ?? 1;
   let stage: 1 | 2 | 3 | 4 = initLv >= 5 ? 4 : initLv === 4 ? 3 : initLv === 3 ? 2 : 1;
-  let questions: MockQ[] = [];
+  let activeBlueprint: MockExamBlueprint | null = null;
+  let questions: MockExamQuestion[] = [];
   let qIdx = 0;
   let answers = new Map<string, string>();
-  let secLeft = 8 * 60;
+  let secLeft = MOCK_EXAM_DURATION_SEC;
   let timerId: number | null = null;
   let isNewBest = false;
+  let lastGradeResult: MockExamGradeResult | null = null;
+  let showAnswerReview = false;
   let examLoadErrors: ContentLoadFailure[] = [];
 
   const draftRouteKey = (st: 1 | 2 | 3 | 4 = stage) => `mock:${lang}:st${st}`;
@@ -309,7 +221,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
     }, 1000);
   };
 
-  const playStimulus = (q: MockQ) => {
+  const playStimulus = (q: MockExamQuestion) => {
     stopLangSpeech();
     if (q.audioPath) {
       void audioService.play(q.audioPath, 0.96).then((ok) => {
@@ -327,42 +239,49 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
   };
 
   const finishExam = async () => {
-    if (phase !== 'exam') return;
+    if (phase !== 'exam' || !activeBlueprint) return;
     stopTimer();
     clearSessionDraft(draftRouteKey(stage));
     phase = 'result';
-    const correct = questions.filter((q) => answers.get(q.id) === q.answer).length;
-    const pct = questions.length > 0 ? Math.round((correct / questions.length) * 100) : 0;
-    isNewBest = saveMockBestScore(lang, pct, stage);
-    if (pct >= 70) {
+    showAnswerReview = false;
+
+    const graded = gradeMockExamAttempt(activeBlueprint, answers);
+    lastGradeResult = graded;
+    isNewBest = graded.shouldRecordVerifiedStage ? saveMockBestScore(lang, graded.scorePct, stage) : false;
+
+    if (graded.hasGradedItems && graded.scorePct >= 70) {
       confetti({ particleCount: 90, spread: 75, origin: { y: 0.65 } });
       audioService.playSfx('cheer');
     }
     // Nộp bài trắng (0 câu đúng) không nhận XP/Ngọc; giới hạn 2 lượt nhận thưởng/ngày (DT2-066 H59)
-    const rewardXp = correct > 0 ? Math.max(15, correct * 5) : 0;
+    const rewardXp = graded.correctCount > 0 ? Math.max(15, graded.correctCount * 5) : 0;
     await recordStudyActivity({
       xpEarned: rewardXp,
       gemsEarned: rewardXp > 0 ? undefined : 0,
       source: 'exam',
       activityKey: `exam:${lang}:st${stage}`,
     });
-    if (correct > 0) {
-      recordDailyQuestProgress({ lessons: 1, highAcc: pct >= 90 ? 1 : 0 });
+    if (graded.correctCount > 0) {
+      recordDailyQuestProgress({ lessons: 1, highAcc: graded.scorePct >= 90 ? 1 : 0 });
     }
     render();
   };
 
   const startExam = async () => {
     examLoadErrors = [];
-    questions = await buildMockExamQuestions(lang, stage, examLoadErrors);
+    const bp = await buildMockBlueprintFromRepo(lang, stage, ageBand, examLoadErrors);
+    activeBlueprint = bp;
+    questions = bp.questions;
     if (questions.length === 0 && examLoadErrors.length > 0) {
       render();
       return;
     }
     clearSessionDraft(draftRouteKey(stage));
     answers = new Map();
+    lastGradeResult = null;
+    showAnswerReview = false;
     qIdx = 0;
-    secLeft = 8 * 60;
+    secLeft = bp.durationSec || MOCK_EXAM_DURATION_SEC;
     phase = 'exam';
     render();
     startCountdownTimer();
@@ -372,8 +291,11 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
   const resumeExamFromDraft = (draft: MockTestSessionDraft) => {
     examLoadErrors = [];
     stage = draft.stage;
-    questions = draft.questionSnapshot.map((q) => ({ ...q }));
+    activeBlueprint = hydrateBlueprintFromDraft(draft);
+    questions = activeBlueprint.questions;
     answers = new Map(draft.answers);
+    lastGradeResult = null;
+    showAnswerReview = false;
     qIdx = Math.max(0, Math.min(draft.qIdx, Math.max(0, questions.length - 1)));
     secLeft = Math.max(1, Math.round(draft.secLeft));
     phase = 'exam';
@@ -388,7 +310,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
       const savedDraft = savedDraftRaw && savedDraftRaw.kind === 'mock-test' ? savedDraftRaw : null;
       const draftBannerHtml = savedDraft
         ? renderSessionDraftBannerHtml({
-            summaryVi: `Phát hiện bài thi thử đang làm dở (câu ${Math.min(savedDraft.qIdx + 1, savedDraft.questionSnapshot.length)}/${savedDraft.questionSnapshot.length})`,
+            summaryVi: `Phát hiện bài kiểm tra đang làm dở (câu ${Math.min(savedDraft.qIdx + 1, savedDraft.questionSnapshot.length)}/${savedDraft.questionSnapshot.length})`,
             detailVi: `Đã trả lời ${savedDraft.answers.length}/${savedDraft.questionSnapshot.length} câu · còn ${Math.floor(savedDraft.secLeft / 60)}:${String(savedDraft.secLeft % 60).padStart(2, '0')} (giữ nguyên đồng hồ còn lại).`,
           })
         : '';
@@ -396,14 +318,14 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
       shell.body.innerHTML = `
         <section class="clay-card" style="padding:30px 26px;max-width:600px;margin:12px auto 0;text-align:center;">
           ${draftBannerHtml}
-          ${renderContentLoadErrorBanner(examLoadErrors, 'Lỗi tải đề thi thử')}
+          ${renderContentLoadErrorBanner(examLoadErrors, 'Lỗi tải đề kiểm tra nội bộ')}
           <div style="margin-bottom:10px;"><span class="yw-room-pill">Bài Kiểm Tra Tổng Hợp Nội Bộ · ${lang === 'zh' ? 'Tiếng Trung' : lang === 'en' ? 'Tiếng Anh' : 'Tiếng Nhật'}</span></div>
           <h1 style="margin:0 0 8px;font-size:25px;color:var(--ac-ink);">Đề Kiểm Tra 4 Kỹ Năng Nội Bộ (8 phút)</h1>
           <p style="margin:0 0 12px;font-size:14.5px;color:var(--ac-muted);line-height:1.55;">
-            16 câu tổng hợp: <strong>Nghe hiểu · Từ vựng · Ngữ pháp · Đọc hiểu</strong>. Đạt từ <strong>70%</strong> trở lên để xác nhận mốc kiểm chứng nội bộ (Đã học qua: <strong>${scoreInfo.coverage.coveragePct}%</strong> · Kiểm chứng cao nhất: <strong>${scoreInfo.verified.mockBestPct}%</strong>).
+            16 câu cân bằng 4×4: <strong>Nghe hiểu · Từ vựng · Ngữ pháp · Đọc hiểu</strong>. Đạt từ <strong>70%</strong> trở lên trên các câu thuộc phạm vi đã học để xác nhận mốc kiểm chứng nội bộ (Đã học qua: <strong>${scoreInfo.coverage.coveragePct}%</strong> · Kiểm chứng cao nhất: <strong>${scoreInfo.verified.mockBestPct}%</strong>).
           </p>
           <div data-mt-disclaimer style="margin:0 0 16px;padding:10px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:12.5px;color:var(--ac-ink-2);line-height:1.5;text-align:left;">
-            Bài kiểm tra nội bộ đánh giá mức độ nắm bài trong chương trình Yubao Lang — <strong>không thay thế kỳ thi chứng chỉ quốc tế HSK / CEFR / JLPT</strong>.
+            ${escapeHtml(MOCK_EXAM_DISCLAIMER_VI)} (Bài kiểm tra nội bộ — không thay thế kỳ thi chứng chỉ quốc tế.)
           </div>
           <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px;">
             ${([1, 2, 3, 4] as const)
@@ -439,51 +361,119 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
       return;
     }
 
-    if (phase === 'result') {
-      const correct = questions.filter((q) => answers.get(q.id) === q.answer).length;
-      const pct = questions.length > 0 ? Math.round((correct / questions.length) * 100) : 0;
-      const passed = pct >= 70;
+    if (phase === 'result' && activeBlueprint) {
+      const graded = lastGradeResult ?? gradeMockExamAttempt(activeBlueprint, answers);
+      const passed = graded.hasGradedItems && graded.scorePct >= 70;
       const scoreInfo = getYubaoScore(lang);
-      const sections: MockQ['section'][] = ['Nghe hiểu', 'Từ vựng', 'Ngữ pháp', 'Đọc hiểu'];
+      const qById = new Map(questions.map((q) => [q.id, q]));
 
-      shell.setProgress(100, `${pct}%`);
+      shell.setProgress(100, `${graded.scorePct}%`);
       shell.body.innerHTML = `
-        <section class="clay-card" style="padding:30px 26px;max-width:620px;margin:12px auto 0;text-align:center;">
-          <div style="margin-bottom:10px;"><span class="yw-room-pill ${passed ? '' : 'is-legendary'}">${passed ? 'ĐẠT MỐC KIỂM TRA NỘI BỘ' : 'CẦN ÔN THÊM'} ${isNewBest ? '· KỶ LỤC MỚI' : ''}</span></div>
-          <h1 style="margin:0 0 6px;font-size:26px;color:var(--ac-ink);">Kết quả: ${correct}/${questions.length} câu (${pct}%)</h1>
+        <section class="clay-card" data-mt-result-screen style="padding:30px 26px;max-width:660px;margin:12px auto 0;text-align:center;">
+          <div style="margin-bottom:10px;">
+            <span class="yw-room-pill ${passed ? '' : 'is-legendary'}">
+              ${!graded.hasGradedItems ? 'CHƯA ĐỦ DỮ KIỆN TRONG PHẠM VI ĐÃ HỌC' : passed ? 'ĐẠT MỐC KIỂM TRA NỘI BỘ' : 'CẦN ÔN THÊM'} ${isNewBest ? '· KỶ LỤC MỚI' : ''}
+            </span>
+          </div>
+          <h1 style="margin:0 0 6px;font-size:26px;color:var(--ac-ink);">
+            Kết quả: ${graded.correctCount}/${graded.gradedCount} câu đã học (${graded.scorePct}%)
+          </h1>
           <p style="margin:0 0 12px;font-size:14.5px;color:var(--ac-muted);">
             Yubao Score hiện tại: <strong style="color:var(--ac-brand-text);">${scoreInfo.score}/120 (${escapeHtml(scoreInfo.certLabel)})</strong> · Đã học qua: <strong>${scoreInfo.coverage.coveragePct}%</strong> · Can-do: <strong>${scoreInfo.canDo.unlockedCount}/4</strong>
           </p>
+          ${
+            graded.untaughtExcludedCount > 0
+              ? `<div data-mt-untaught-summary style="margin:0 0 12px;padding:10px 13px;border-radius:11px;background:var(--ac-sky-soft, #E0F2FE);border:1px solid var(--ac-sky, #0284C7);font-size:12.5px;color:var(--ac-ink);text-align:left;line-height:1.5;">
+                  <strong>Tách riêng câu ngoài phạm vi đã học:</strong> Có <strong>${graded.untaughtExcludedCount}/${graded.totalQuestions}</strong> câu chứa từ/mẫu bạn chưa học qua (làm đúng ${graded.untaughtCorrectCount}/${graded.untaughtExcludedCount}). Những câu này <strong>không bị trừ điểm</strong> và cũng không bơm điểm kiểm chứng.
+                </div>`
+              : ''
+          }
           <div data-mt-disclaimer style="margin:0 0 16px;padding:9px 12px;border-radius:11px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:12px;color:var(--ac-muted);">
-            Kết quả đánh giá nội bộ chương trình Yubao Lang — không phải chứng chỉ khảo thí chính thức (${escapeHtml(examName)}).
+            ${escapeHtml(activeBlueprint.disclaimerVi)}
           </div>
 
-          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;text-align:left;margin-bottom:20px;">
-            ${sections
-              .map((sec) => {
-                const list = questions.filter((q) => q.section === sec);
-                const ok = list.filter((q) => answers.get(q.id) === q.answer).length;
-                const sp = list.length ? Math.round((ok / list.length) * 100) : 0;
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;text-align:left;margin-bottom:16px;">
+            ${graded.sectionStats
+              .map((st) => {
+                const sp = st.pct ?? 0;
+                const badgeText =
+                  st.gradedTotal > 0
+                    ? `${st.correct}/${st.gradedTotal} (${sp}%)`
+                    : `0/0 (ngoài phạm vi: ${st.untaughtExcluded})`;
                 return `
-                  <div style="padding:12px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
-                    <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:6px;">
-                      <span>${sec}</span>
-                      <span style="color:${sp >= 75 ? 'var(--ac-brand-text)' : 'var(--ac-err)'};">${ok}/${list.length}</span>
+                  <div data-mt-sec-stat="${escapeHtml(st.section)}" style="padding:12px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
+                    <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:6px;gap:6px;">
+                      <span>${escapeHtml(st.section)}</span>
+                      <span style="color:${st.pct !== null && st.pct >= 75 ? 'var(--ac-brand-text)' : 'var(--ac-err)'};">${escapeHtml(badgeText)}</span>
                     </div>
-                    <div class="progress-track" style="height:7px;"><div class="progress-fill" style="--p:${sp / 100};background:${sp >= 75 ? 'var(--ac-brand)' : 'var(--ac-gold)'};"></div></div>
+                    <div class="progress-track" style="height:7px;"><div class="progress-fill" style="--p:${sp / 100};background:${st.pct !== null && st.pct >= 75 ? 'var(--ac-brand)' : 'var(--ac-gold)'};"></div></div>
+                    ${st.untaughtExcluded > 0 && st.gradedTotal > 0 ? `<div style="margin-top:4px;font-size:11px;color:var(--ac-muted);">Tách riêng ${st.untaughtExcluded} câu chưa học</div>` : ''}
                   </div>
                 `;
               })
               .join('')}
           </div>
 
+          ${
+            graded.weakestSection
+              ? `<div data-mt-weakest-box style="margin:0 0 18px;padding:12px 14px;border-radius:13px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.45);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;text-align:left;">
+                  <div style="font-size:13px;color:var(--ac-ink);line-height:1.45;">
+                    <strong>Kỹ năng cần ôn trước:</strong> ${escapeHtml(graded.weakestSection.section)} (${graded.weakestSection.pct}%)
+                  </div>
+                  <a href="${escapeHtml(graded.weakestSection.recommendedRoute)}" class="btn btn-sm btn-comm" data-mt-weakest-drill>${escapeHtml(graded.weakestSection.recommendedLabelVi)} →</a>
+                </div>`
+              : ''
+          }
+
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <button type="button" class="btn btn-soft" data-mt-review-answers>
+              ${showAnswerReview ? 'Ẩn chi tiết đáp án' : `Xem chi tiết kết quả (${graded.totalQuestions} câu)`}
+            </button>
             <button type="button" class="btn btn-comm" data-mt-retry>Làm đề mới</button>
-            <a href="#/profile" class="btn btn-listen">Xem Hồ sơ Tiến độ 3 Lớp</a>
+            <a href="#/profile" class="btn btn-listen" data-mt-view-profile>Xem Hồ sơ Tiến độ 3 Lớp</a>
             <a href="${backHref}" class="btn btn-soft">Về Lộ trình</a>
           </div>
+
+          ${
+            showAnswerReview
+              ? `<div data-mt-answer-review-list style="margin-top:18px;text-align:left;display:grid;gap:9px;">
+                  ${graded.questionResults
+                    .map((qr, idx) => {
+                      const qObj = qById.get(qr.questionId);
+                      const chosenOpt = qObj?.options.find((o) => o.value === qr.chosen)?.label ?? '(Chưa chọn)';
+                      const expectedOpt = qObj?.options.find((o) => o.value === qr.expected)?.label ?? qr.expected;
+                      const badge = !qr.countedInScore
+                        ? 'Ngoài phạm vi đã học (không tính điểm)'
+                        : qr.isRightRaw
+                          ? 'Đúng ✓'
+                          : 'Cần ôn lại ✕';
+                      const bg = !qr.countedInScore
+                        ? 'var(--ac-bg-soft)'
+                        : qr.isRightRaw
+                          ? 'var(--ac-brand-soft)'
+                          : 'var(--ac-err-soft)';
+                      return `
+                        <div data-mt-review-item="${idx + 1}" style="padding:11px 13px;border-radius:12px;background:${bg};border:1px solid var(--ac-border);font-size:13px;line-height:1.5;">
+                          <div style="display:flex;justify-content:space-between;gap:8px;font-weight:800;color:var(--ac-ink);">
+                            <span>Câu ${idx + 1} · ${escapeHtml(qr.section)}</span>
+                            <span>${escapeHtml(badge)}</span>
+                          </div>
+                          ${qObj?.stimulus ? `<div style="font-weight:700;color:var(--ac-ink);margin-top:2px;">${escapeHtml(qObj.stimulus)}</div>` : ''}
+                          <div style="color:var(--ac-ink-2);">Bạn chọn: <strong>${escapeHtml(chosenOpt)}</strong> · Đáp án đúng: <strong>${escapeHtml(expectedOpt)}</strong></div>
+                          ${qObj?.explainVi ? `<div style="font-size:12px;color:var(--ac-muted);margin-top:2px;">${escapeHtml(qObj.explainVi)}</div>` : ''}
+                        </div>
+                      `;
+                    })
+                    .join('')}
+                </div>`
+              : ''
+          }
         </section>
       `;
+      shell.body.querySelector('[data-mt-review-answers]')?.addEventListener('click', () => {
+        showAnswerReview = !showAnswerReview;
+        render();
+      });
       shell.body.querySelector('[data-mt-retry]')?.addEventListener('click', () => {
         phase = 'setup';
         render();
@@ -499,8 +489,9 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
 
     shell.body.innerHTML = `
       <div class="ac-question-stage">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
           <span class="yw-room-pill">${escapeHtml(q.section)} · Câu ${qIdx + 1}/${questions.length}</span>
+          ${q.untaught ? `<span class="chip" data-mt-q-untaught style="font-size:11.5px;">Câu tham khảo (ngoài phạm vi đã học)</span>` : ''}
           <span style="font-size:13px;font-weight:800;color:var(--ac-muted);">Đã làm ${answers.size}/${questions.length}</span>
         </div>
         <h2 style="margin:0 0 14px;font-size:21px;color:var(--ac-ink);">${escapeHtml(q.promptVi)}</h2>
