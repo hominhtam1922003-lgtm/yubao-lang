@@ -2,11 +2,11 @@
 
 > **Dành cho chủ sản phẩm (User).** Viết ngắn gọn, từng bước bấm được ngay, không thuật ngữ kỹ thuật thừa. Cập nhật mới nhất: **09/12/2026 (~20:20)** — Deploy **ĐÃ XANH**, web chính đã lên **`2638d6e`**, bổ sung hướng dẫn tự kiểm tra khi đăng nhập lỗi.
 
-### Trạng thái nhanh hiện tại (09/12/2026 · 20:20)
-- **Deploy CI (`deploy-pages.yml`):** **ĐÃ XANH** (Run `#48309333168`, vượt toàn bộ bước kiểm định & test không còn timeout).
-- **Web chính `https://yubao.online`:** **ĐÃ LÊN BẢN MỚI `2638d6e`** (`audioCacheName = yubao-lang-audio-v4`, `/privacy` mở thẳng HTTP `200`, **đã có đủ khóa Firebase** — hết lỗi *"Chưa cấu hình khóa Firebase"*).
-- **Đăng nhập Google:** Khóa Firebase đã nạp xong, **nhưng luồng đăng nhập Google đang được sửa tiếp** *(trong lúc chờ, bạn có thể dùng Chế độ Khách hoặc tab Đăng nhập bằng Email; xem Mục 5 bên dưới để tự kiểm tra khi gặp lỗi)*.
-- **Gương dự phòng `https://yubao-lang-mirror.pages.dev`:** đang chạy bản **Sync #4 `89f8149`** *(cũ hơn bản chính `2638d6e` — Tab K sẽ đồng bộ lại bản gương lên khớp `2638d6e`+ để 2 bên giống hệt nhau)*.
+### Trạng thái nhanh hiện tại (09/12/2026 · 20:30)
+- **Web chính `https://yubao.online`:** đang chạy ổn định ở bản **`2638d6e`** (`yubao-lang-audio-v4`, `/privacy` HTTP `200`, đã có đủ khóa Firebase — hết lỗi *"Chưa cấu hình khóa Firebase"*, đã có sửa nút gạt Pinyin `UAT-BUG-001`).
+- **Đợt cập nhật kế tiếp (gồm sửa đăng nhập Google chuyển trang `42a845c7` + chuẩn hoá thẻ `谁` `fad81a03` + `YL-143` `6d739b97`):** đã xong hết phần code, **ổ khoá duy nhất còn lại là CI Bước 16** *(bước chạy test quét vét cạn — Tab K đang xử lý trực tiếp)*. Ngay khi Bước 16 xanh và web lên bản mới, bạn chạy nhanh 5 phút theo [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md).
+- **Đăng nhập Google (đã chốt nguyên nhân tối 09/12):** Cấu hình trên Firebase Console **đã đúng hết** (`yubao.online` có trong miền được phép, Google đã bật `Enabled`). Lỗi do cách mở cửa sổ nhỏ (popup) cũ trên điện thoại — bản sửa chuyển sang mở toàn trang (redirect `42a845c7`) đã xong, chỉ chờ qua CI Bước 16 là lên web để bạn thử lại.
+- **Gương dự phòng `https://yubao-lang-mirror.pages.dev`:** đã đồng bộ **Sync #5 `v4` PASS** (`7465793f`), sẽ đồng bộ tiếp Sync #6 khớp 100% ngay sau khi bản mới lên web chính.
 - **Sổ trạng thái theo luật bảng mới:** mỗi tab ghi việc vào file riêng trong `docs/audit/trang-thai/TAB-{A,B,C,K,N}.md`; chỉ **Gaia** gộp vào bảng tổng `BANG-TRANG-THAI.md` khi nghiệm thu.
 
 ---
@@ -84,8 +84,8 @@ Mỗi lần bạn bấm **Push origin**, GitHub tự động chạy một loạt
 ## 4. Bản gương dự phòng (Failover) là gì & khi nào dùng?
 
 ### Hiểu đơn giản
-- **Bản chính:** `https://yubao.online` hiện chạy trên máy chủ **GitHub Pages** *(đã lên bản mới **`2638d6e`** sau khi Deploy xanh)*.
-- **Bản gương dự phòng:** **`https://yubao-lang-mirror.pages.dev`** là bản sao giống hệt đặt ở máy chủ khác (**Cloudflare Pages** — hiện đang ở bản **Sync #4 `89f8149`**, đang chờ Tab K đồng bộ lên khớp bản chính `2638d6e`+).
+- **Bản chính:** `https://yubao.online` hiện chạy trên máy chủ **GitHub Pages** *(đang ổn định ở bản **`2638d6e`**; đợt vá tiếp theo đang chờ Tab K mở khoá duy nhất CI Bước 16 — test quét vét cạn)*.
+- **Bản gương dự phòng:** **`https://yubao-lang-mirror.pages.dev`** là bản sao giống hệt đặt ở máy chủ khác (**Cloudflare Pages** — đã đồng bộ **Sync #5 `v4` PASS**). Sau khi đợt vá tiếp theo lên web chính, Tab K sẽ đồng bộ tiếp Sync #6 để 2 bên giống hệt nhau 100%.
 
 ### Khi nào KHÔNG cần chuyển sang bản gương?
 - Khi Deploy bị đỏ *(vì bản chính vẫn đang chạy bình thường)*.
