@@ -1,14 +1,14 @@
 {
   "ticket": "DT2-016",
   "round": 2,
-  "generatedAt": "2026-12-09T10:29:54.166856+00:00",
+  "generatedAt": "2026-12-09T10:55:22.889009+00:00",
   "whisperModel": "faster-whisper small (language='zh', silence-trimmed)",
   "loudnessTargetDbfs": -18.4,
   "summary": {
     "round1HumanPassUntouched": 10,
     "round1HumanFailTotal": 9,
-    "audioRegeneratedForRound2": 8,
-    "dataConflictHeldForGaiaDecision": 1
+    "audioRegeneratedForRound2": 9,
+    "dataConflictHeldForGaiaDecision": 0
   },
   "round1PassUntouched": [
     "东",
@@ -302,22 +302,59 @@
         "durationSec": 0.492
       },
       "status": "REGENERATED_PENDING_GAIA_ROUND2"
+    },
+    {
+      "id": "w2-055",
+      "hanzi": "着",
+      "pinyin": "zhe",
+      "audio": "audio/teacher-440d0702075f.mp3",
+      "gaiaRound1Issue": "gloss cũ 'nước cờ, chiêu trò' & audio cũ đọc zhāo lệch ngữ cảnh trợ từ zhe của Stage 2 — Gaia chốt giữ pinyin 'zhe', sửa gloss sang trợ từ trạng thái & sinh lại audio thanh nhẹ zhe thật",
+      "ttsConfig": {
+        "voice": "zh-CN-XiaoxiaoNeural",
+        "rate": "-20%",
+        "method": "carrier_extracted_neutral_tone_zhe",
+        "carrierPhrase": "坐着",
+        "boundaryValleyRatio": 0.0024,
+        "spokenText": "着 (tách âm tiết 2 thanh nhẹ zhe từ '坐着')"
+      },
+      "whisperZh": {
+        "raw": "這",
+        "prompted": "这"
+      },
+      "f0": {
+        "f0MedHz": 186.2,
+        "predictedTone": 4,
+        "dipSemitones": 0,
+        "symmetricDipSemitones": 0,
+        "startSt": -0.99,
+        "minSt": -4.97,
+        "endSt": -4.74,
+        "minPosRatio": 1,
+        "voicedFrames": 12,
+        "tone3Verdict": null,
+        "tone3Reason": null
+      },
+      "loudness": {
+        "activeRmsDbfs": -17.85,
+        "peakDbfs": -5.02,
+        "durationSec": 0.335
+      },
+      "glossUpdated": {
+        "sourceFile": "content/stage-2/words.json",
+        "pinyin": "zhe",
+        "meaningVi": "đang, giữ trạng thái (trợ từ gắn sau động từ)",
+        "mnemonic": "Gắn với bộ mục (đôi mắt), ghi nhớ cụm 「着」 (zhe) = trợ từ gắn sau động từ chỉ trạng thái đang duy trì (vd: 坐着)."
+      },
+      "status": "REGENERATED_PENDING_GAIA_ROUND2"
     }
   ],
-  "dataConflictPendingGaia": {
+  "dataConflictResolvedByGaia": {
     "id": "w2-055",
     "hanzi": "着",
     "sourceFile": "content/stage-2/words.json",
-    "currentPinyin": "zhe",
-    "currentMeaningVi": "nước cờ, chiêu trò, được",
-    "currentAudio": "audio/teacher-440d0702075f.mp3",
-    "actionTaken": "HELD_UNCHANGED_PER_GAIA_RULE",
-    "reason": "100% ngữ cảnh bài học Stage 2 dạy trợ từ trạng thái zhe, không dạy danh từ zhāo.",
-    "evidence": [
-      "content/stage-2/words.json#w2-055: examples[0].hanzi = '他常常坐着看书一连好几个小时。' (zuò zhe), topicId = 14",
-      "content/curriculum.json (Stage 2): 'Diễn tả hành động đang diễn ra với 正在 / 着' — '着 gắn sau động từ chỉ trạng thái duy trì', ví dụ '外面正在下着小雨。'",
-      "content/stage-2/readings.json: '听着雨声' và '看着外面'"
-    ],
-    "recommendedFixForGaiaApproval": "Giữ pinyin='zhe', sửa meaningVi & mnemonic sang nghĩa trợ từ trạng thái (đang / giữ nguyên trạng thái, gắn sau động từ), và sinh lại audio/teacher-440d0702075f.mp3 đọc đúng 'zhe' (hoặc tách từ zhāo nếu thật sự muốn dạy thêm)."
+    "decision": "KEEP_PINYIN_ZHE_FIX_GLOSS_AND_REGEN_NEUTRAL_ZHE_AUDIO",
+    "pinyin": "zhe",
+    "newMeaningVi": "đang, giữ trạng thái (trợ từ gắn sau động từ)",
+    "audio": "audio/teacher-440d0702075f.mp3"
   }
 }

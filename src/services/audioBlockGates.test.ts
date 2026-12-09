@@ -777,7 +777,7 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     }
   }, 15_000);
 
-  it('Tab C (DT2-016 vòng 2): sinh lại đủ 8 file FAIL vòng 1 kèm bằng chứng Whisper khoá zh + F0 + loudness chuẩn, giữ nguyên 10 file PASS và giữ 着 (w2-055) chờ Gaia chốt ngữ cảnh zhe', () => {
+  it('Tab C (DT2-016 vòng 2): sinh lại đủ 9/9 file FAIL vòng 1 (8 file âm + 着 w2-055 thanh nhẹ zhe thật & sửa gloss trợ từ trạng thái) kèm bằng chứng Whisper khoá zh + F0 + loudness chuẩn, giữ nguyên 10 file PASS', () => {
     const r2 = JSON.parse(
       fs.readFileSync(path.join(ROOT, 'docs/audit/dt2-016-round2-regen-results.json'), 'utf8'),
     ) as {
@@ -795,20 +795,21 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
         f0: { predictedTone: number; dipSemitones: number; tone3Verdict: string | null };
         loudness: { activeRmsDbfs: number; peakDbfs: number };
       }[];
-      dataConflictPendingGaia: {
+      dataConflictResolvedByGaia: {
         id: string;
         hanzi: string;
-        currentPinyin: string;
-        actionTaken: string;
-        evidence: string[];
+        decision: string;
+        pinyin: string;
+        newMeaningVi: string;
+        audio: string;
       };
     };
 
     expect(r2.summary.round1HumanPassUntouched).toBe(10);
     expect(r2.summary.round1HumanFailTotal).toBe(9);
-    expect(r2.summary.audioRegeneratedForRound2).toBe(8);
-    expect(r2.summary.dataConflictHeldForGaiaDecision).toBe(1);
-    expect(r2.regeneratedFiles.map((x) => x.hanzi)).toEqual(['灯笼', '很', '二', '忙', '女', '女士', '变化', '空儿']);
+    expect(r2.summary.audioRegeneratedForRound2).toBe(9);
+    expect(r2.summary.dataConflictHeldForGaiaDecision).toBe(0);
+    expect(r2.regeneratedFiles.map((x) => x.hanzi)).toEqual(['灯笼', '很', '二', '忙', '女', '女士', '变化', '空儿', '着']);
 
     for (const item of r2.regeneratedFiles) {
       expect(fs.existsSync(path.join(ROOT, 'public', item.audio)), `Missing regenerated file ${item.audio}`).toBe(true);
@@ -825,11 +826,20 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(nv.f0.tone3Verdict).toBe('deep');
     expect(nv.f0.dipSemitones).toBeGreaterThanOrEqual(1.0);
 
-    // 着 (w2-055) giữ nguyên chờ Gaia chốt vì toàn bộ ngữ cảnh Stage 2 dạy trợ từ zhe
-    expect(r2.dataConflictPendingGaia.id).toBe('w2-055');
-    expect(r2.dataConflictPendingGaia.hanzi).toBe('着');
-    expect(r2.dataConflictPendingGaia.currentPinyin).toBe('zhe');
-    expect(r2.dataConflictPendingGaia.actionTaken).toBe('HELD_UNCHANGED_PER_GAIA_RULE');
-    expect(r2.dataConflictPendingGaia.evidence.length).toBeGreaterThanOrEqual(3);
+    // 着 (w2-055): giữ pinyin='zhe', sửa gloss sang trợ từ trạng thái & sinh lại audio thanh nhẹ zhe thật
+    expect(r2.dataConflictResolvedByGaia.id).toBe('w2-055');
+    expect(r2.dataConflictResolvedByGaia.pinyin).toBe('zhe');
+    expect(r2.dataConflictResolvedByGaia.decision).toBe('KEEP_PINYIN_ZHE_FIX_GLOSS_AND_REGEN_NEUTRAL_ZHE_AUDIO');
+    const stage2Words = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/stage-2/words.json'), 'utf8')) as {
+      id: string;
+      pinyin: string;
+      meaningVi: string;
+      mnemonic: string;
+    }[];
+    const zheWord = stage2Words.find((w) => w.id === 'w2-055')!;
+    expect(zheWord.pinyin).toBe('zhe');
+    expect(zheWord.meaningVi).not.toContain('nước cờ');
+    expect(zheWord.meaningVi).not.toContain('chiêu trò');
+    expect(zheWord.meaningVi).toContain('trợ từ');
   }, 15_000);
 });

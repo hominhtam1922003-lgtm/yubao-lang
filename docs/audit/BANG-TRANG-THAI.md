@@ -176,7 +176,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-013 | 15 file audio hội thoại điền khuyết đọc cả ký tự `___` thành tiếng "下划线" | C |  | ĐÃ ĐÓNG |
 | DT2-014 | 64 file audio mồ côi thật (3,6%) — không xác định được nguồn sau 2 vòng khôi phụ | C |  | ĐÃ ĐÓNG |
 | DT2-015 | 65 file gần khớp 0,80–0,92 — ánh xạ khả năng cao đúng nhưng chưa ai chốt | C |  | ĐÃ ĐÓNG |
-| DT2-016 | 15 file từ đơn ZH nghi đọc sai + 4 file chưa kết luận — chờ nghe người thật | C |  | CHỜ NGHIỆM THU *(Vòng 2: đã sinh lại 8 file FAIL kèm Whisper+F0+loudness trong dt2-016-round2-regen-results.json; giữ nguyên 10 file PASS; giữ 着 w2-055 báo Gaia chốt vì 100% ngữ cảnh Stage 2 dạy trợ từ zhe)* |
+| DT2-016 | 15 file từ đơn ZH nghi đọc sai + 4 file chưa kết luận — chờ nghe người thật | C |  | CHỜ NGHIỆM THU *(Vòng 2 xong đủ 9/9: sinh lại 8 file FAIL + chốt 着 w2-055 theo Gaia giữ pinyin 'zhe', sửa gloss sang trợ từ trạng thái và sinh lại audio thanh nhẹ zhe thật tách từ 坐着; giữ nguyên 10 file PASS; bằng chứng Whisper+F0+loudness trong dt2-016-round2-regen-results.json)* |
 | DT2-017 | 4 IPA tiếng Anh sai xác nhận (gồm 1 ca mất 2 nguyên âm) | C |  | ĐÃ ĐÓNG |
 | DT2-018 | Ký hiệu ɒ chỉ xuất hiện đúng 1 lần trong toàn bộ dữ liệu |  |  | CHƯA LÀM |
 | DT2-019 | Cache audio/strokes không có trần + không xin quyền lưu bền (nối YL-039) | A |  | ĐÃ ĐÓNG |
