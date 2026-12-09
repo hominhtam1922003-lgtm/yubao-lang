@@ -155,15 +155,15 @@
       {
         "speaker": "Yubao",
         "voiceRole": "male",
-        "hanzi": "谢谢你，你很热情！我叫Yubao。",
-        "pinyin": "xiè xie nǐ, nǐ hěn rè qíng! wǒ jiào Yubao.",
+        "hanzi": "谢谢你，你很热情！我叫玉宝。",
+        "pinyin": "xiè xie nǐ, nǐ hěn rè qíng! wǒ jiào Yù bǎo.",
         "vi": "Cảm ơn bạn, bạn nhiệt tình quá! Mình tên là Yubao.",
         "mode": "choice",
         "goalLabel": "Chào hàng xóm mới",
         "choices": [
           {
-            "hanzi": "谢谢你，你很热情！我叫Yubao。",
-            "pinyin": "xiè xie nǐ, nǐ hěn rè qíng! wǒ jiào Yubao.",
+            "hanzi": "谢谢你，你很热情！我叫玉宝。",
+            "pinyin": "xiè xie nǐ, nǐ hěn rè qíng! wǒ jiào Yù bǎo.",
             "vi": "Cảm ơn bạn, bạn nhiệt tình quá! Mình tên là Yubao.",
             "correct": true
           },
@@ -185,8 +185,8 @@
       {
         "speaker": "Tiểu An",
         "voiceRole": "female",
-        "hanzi": "我叫An！周末我邀请你喝奶茶聊天。",
-        "pinyin": "wǒ jiào An! zhōu mò wǒ yāo qǐng nǐ hē nǎi chá liáo tiān.",
+        "hanzi": "我叫小安！周末我邀请你喝奶茶聊天。",
+        "pinyin": "wǒ jiào Xiǎo ān! zhōu mò wǒ yāo qǐng nǐ hē nǎi chá liáo tiān.",
         "vi": "Mình tên An! Cuối tuần mình mời bạn uống trà sữa trò chuyện.",
         "mode": "npc",
         "audio": "audio/female-2429b76a434a.mp3",
@@ -373,7 +373,7 @@
         "kind": "meaning-choice",
         "promptVi": "「An是我的邻居。An很热情。」 nghĩa là gì?",
         "hanziPrompt": "An是我的邻居。An很热情。",
-        "pinyinPrompt": "An shì wǒ de lín jū. An hěn rè qíng.",
+        "pinyinPrompt": "Xiǎo ān shì wǒ de lín jū. Xiǎo ān hěn rè qíng.",
         "options": [
           {
             "label": "An là hàng xóm của mình, cô ấy rất nhiệt tình.",
@@ -530,8 +530,8 @@
       {
         "id": "tr-17-2",
         "speaker": "Yubao",
-        "hanzi": "谢谢你这么热情！我来介绍一下，我叫Yubao。",
-        "pinyin": "xiè xie nǐ zhè me rè qíng! wǒ lái jiè shào yí xià, wǒ jiào Yubao.",
+        "hanzi": "谢谢你这么热情！我来介绍一下，我叫玉宝。",
+        "pinyin": "xiè xie nǐ zhè me rè qíng! wǒ lái jiè shào yí xià, wǒ jiào Yù bǎo.",
         "vi": "Cảm ơn bạn nhiệt tình quá! Để mình tự giới thiệu, mình tên là Yubao.",
         "voiceRole": "male",
         "audio": "audio/male-2ba93218c609.mp3",
@@ -662,7 +662,7 @@
         "id": "ng17-5",
         "kind": "listen-dialogue",
         "promptVi": "Nghe câu hội thoại trong bài và chọn ý nghĩa chính xác:",
-        "audioText": "谢谢你这么热情！我来介绍一下，我叫Yubao。",
+        "audioText": "谢谢你这么热情！我来介绍一下，我叫玉宝。",
         "options": [
           {
             "label": "Cảm ơn bạn nhiệt tình quá! Để mình tự giới thiệu, mình tên là Yubao.",
@@ -964,15 +964,15 @@
       {
         "speaker": "Yubao",
         "voiceRole": "male",
-        "hanzi": "我打算邀请An一起去公园！",
-        "pinyin": "wǒ dǎ suàn yāo qǐng An yì qǐ qù gōng yuán!",
+        "hanzi": "我打算邀请小安一起去公园！",
+        "pinyin": "wǒ dǎ suàn yāo qǐng Xiǎo ān yì qǐ qù gōng yuán!",
         "vi": "Mình dự định mời An cùng ra công viên!",
         "mode": "choice",
         "goalLabel": "Đề xuất kế hoạch",
         "choices": [
           {
-            "hanzi": "我打算邀请An一起去公园！",
-            "pinyin": "wǒ dǎ suàn yāo qǐng An yì qǐ qù gōng yuán!",
+            "hanzi": "我打算邀请小安一起去公园！",
+            "pinyin": "wǒ dǎ suàn yāo qǐng Xiǎo ān yì qǐ qù gōng yuán!",
             "vi": "Mình dự định mời An cùng ra công viên!",
             "correct": true
           },
@@ -1764,8 +1764,8 @@
       {
         "speaker": "Tiểu An",
         "voiceRole": "female",
-        "hanzi": "Yubao，这个电影好吗？",
-        "pinyin": "Yubao, zhè gè diàn yǐng hǎo ma?",
+        "hanzi": "玉宝，这个电影好吗？",
+        "pinyin": "Yù bǎo, zhè gè diàn yǐng hǎo ma?",
         "vi": "Yubao ơi, bộ phim này hay không?",
         "mode": "npc",
         "audio": "audio/female-8a38c7a58fc3.mp3"
@@ -2137,8 +2137,8 @@
       {
         "id": "tr-19-1",
         "speaker": "Tiểu An",
-        "hanzi": "Yubao，你觉得刚才那部电影怎么样？",
-        "pinyin": "Yubao, nǐ jué de gāng cái nà bù diàn yǐng zěn me yàng?",
+        "hanzi": "玉宝，你觉得刚才那部电影怎么样？",
+        "pinyin": "Yù bǎo, nǐ jué de gāng cái nà bù diàn yǐng zěn me yàng?",
         "vi": "Yubao ơi, bạn thấy bộ phim vừa xem thế nào?",
         "voiceRole": "female",
         "audio": "audio/female-06aa6a9bf271.mp3",
@@ -2448,8 +2448,8 @@
       "commonMistakeVi": "Đừng nhầm 赢 (thắng) với 输 (thua): 我们赢了 (thắng rồi) khác hẳn 我们输了 (thua rồi)!",
       "examples": [
         {
-          "hanzi": "比赛很精彩，Yubao很厉害！",
-          "pinyin": "bǐ sài hěn jīng cǎi, Yubao hěn lì hai!",
+          "hanzi": "比赛很精彩，玉宝很厉害！",
+          "pinyin": "bǐ sài hěn jīng cǎi, Yù bǎo hěn lì hai!",
           "vi": "Trận đấu rất đặc sắc, Yubao rất giỏi!",
           "audio": "audio/teacher-e7fa11e6a030.mp3"
         },
@@ -2507,10 +2507,10 @@
       {
         "id": "p-t20-2",
         "frame": "Yubao___！我们要赢！",
-        "pinyin": "Yubao ___, wǒ men yào yíng!",
+        "pinyin": "Yù bǎo ___, wǒ men yào yíng!",
         "meaningVi": "Yubao ___! Chúng mình phải thắng!",
-        "exampleHanzi": "Yubao加油！我们要赢！",
-        "examplePinyin": "Yubao jiā yóu! wǒ men yào yíng!",
+        "exampleHanzi": "玉宝加油！我们要赢！",
+        "examplePinyin": "Yù bǎo jiā yóu! wǒ men yào yíng!",
         "exampleVi": "Yubao cố lên! Chúng mình phải thắng!",
         "slots": {
           "promptVi": "Chọn từ cổ vũ 'cố lên!':",
@@ -2581,15 +2581,15 @@
       {
         "speaker": "Yubao",
         "voiceRole": "male",
-        "hanzi": "Yubao加油！我们一起加油！",
-        "pinyin": "Yubao jiā yóu! wǒ men yì qǐ jiā yóu!",
+        "hanzi": "玉宝加油！我们一起加油！",
+        "pinyin": "Yù bǎo jiā yóu! wǒ men yì qǐ jiā yóu!",
         "vi": "Yubao cố lên! Chúng mình cùng cổ vũ!",
         "mode": "choice",
         "goalLabel": "Cổ vũ đồng đội",
         "choices": [
           {
-            "hanzi": "Yubao加油！我们一起加油！",
-            "pinyin": "Yubao jiā yóu! wǒ men yì qǐ jiā yóu!",
+            "hanzi": "玉宝加油！我们一起加油！",
+            "pinyin": "Yù bǎo jiā yóu! wǒ men yì qǐ jiā yóu!",
             "vi": "Yubao cố lên! Chúng mình cùng cổ vũ!",
             "correct": true
           },
@@ -2611,8 +2611,8 @@
       {
         "speaker": "Linh",
         "voiceRole": "female",
-        "hanzi": "太好了！Yubao很厉害！",
-        "pinyin": "tài hǎo le! Yubao hěn lì hai!",
+        "hanzi": "太好了！玉宝很厉害！",
+        "pinyin": "tài hǎo le! Yù bǎo hěn lì hai!",
         "vi": "Tuyệt quá! Yubao giỏi thật!",
         "mode": "npc",
         "audio": "audio/female-6dafc023b5ac.mp3"
@@ -2761,7 +2761,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ cổ vũ đúng: 「Yubao___！」",
         "hanziPrompt": "Yubao___！",
-        "pinyinPrompt": "Yubao ___!",
+        "pinyinPrompt": "Yù bǎo ___!",
         "options": [
           {
             "label": "加油",
@@ -3380,8 +3380,8 @@
       {
         "speaker": "Linh",
         "voiceRole": "female",
-        "hanzi": "Yubao，我们去旅游！你选择城市，好吗？",
-        "pinyin": "Yubao, wǒ men qù lǚ yóu! nǐ xuǎn zé chéng shì, hǎo ma?",
+        "hanzi": "玉宝，我们去旅游！你选择城市，好吗？",
+        "pinyin": "Yù bǎo, wǒ men qù lǚ yóu! nǐ xuǎn zé chéng shì, hǎo ma?",
         "vi": "Yubao ơi, chúng mình đi du lịch! Bạn chọn thành phố nhé, được không?",
         "mode": "npc",
         "audio": "audio/female-51034818d439.mp3",
@@ -3755,8 +3755,8 @@
       {
         "id": "tr-21-1",
         "speaker": "Linh",
-        "hanzi": "Yubao，我们去哪个城市旅游？坐火车还是买机票？",
-        "pinyin": "Yubao, wǒ men qù nǎ gè chéng shì lǚ yóu? zuò huǒ chē hái shi mǎi jī piào?",
+        "hanzi": "玉宝，我们去哪个城市旅游？坐火车还是买机票？",
+        "pinyin": "Yù bǎo, wǒ men qù nǎ gè chéng shì lǚ yóu? zuò huǒ chē hái shi mǎi jī piào?",
         "vi": "Yubao ơi, mình đi du lịch thành phố nào? Đi tàu hỏa hay mua vé máy bay?",
         "voiceRole": "female",
         "audio": "audio/female-925850aebc8a.mp3",
@@ -4872,8 +4872,8 @@
       "commonMistakeVi": "Đừng phiên tên gấu trúc sang chữ Hán: tên riêng của Yubao luôn viết nguyên là 'Yubao' bằng chữ Latinh trong mọi câu ví dụ!",
       "examples": [
         {
-          "hanzi": "Linh很聪明，很耐心。",
-          "pinyin": "Linh hěn cōng ming, hěn nài xīn.",
+          "hanzi": "小玲很聪明，很耐心。",
+          "pinyin": "Xiǎo líng hěn cōng ming, hěn nài xīn.",
           "vi": "Linh vừa thông minh vừa kiên nhẫn.",
           "audio": "audio/teacher-5a2eb5bb0f35.mp3"
         },
@@ -4931,10 +4931,10 @@
       {
         "id": "p-t23-2",
         "frame": "Linh很聪明，很___。",
-        "pinyin": "Linh hěn cōng ming, hěn ___.",
+        "pinyin": "Xiǎo líng hěn cōng ming, hěn ___.",
         "meaningVi": "Linh rất thông minh, rất ___.",
-        "exampleHanzi": "Linh很聪明，很耐心。",
-        "examplePinyin": "Linh hěn cōng ming, hěn nài xīn.",
+        "exampleHanzi": "小玲很聪明，很耐心。",
+        "examplePinyin": "Xiǎo líng hěn cōng ming, hěn nài xīn.",
         "exampleVi": "Linh rất thông minh, rất kiên nhẫn.",
         "slots": {
           "promptVi": "Điền đức tính 'kiên nhẫn':",
@@ -4995,8 +4995,8 @@
       {
         "speaker": "Linh",
         "voiceRole": "female",
-        "hanzi": "Yubao，你紧张吗？你担心吗？",
-        "pinyin": "Yubao, nǐ jǐn zhāng ma? nǐ dān xīn ma?",
+        "hanzi": "玉宝，你紧张吗？你担心吗？",
+        "pinyin": "Yù bǎo, nǐ jǐn zhāng ma? nǐ dān xīn ma?",
         "vi": "Yubao ơi, bạn có hồi hộp không? Có lo lắng không?",
         "mode": "npc",
         "audio": "audio/female-eb3e5fecec3c.mp3"
@@ -5181,7 +5181,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền tính từ đúng: 「Linh很聪明，很___。」",
         "hanziPrompt": "Linh很聪明，很___。",
-        "pinyinPrompt": "Linh hěn cōng ming, hěn ___.",
+        "pinyinPrompt": "Xiǎo líng hěn cōng ming, hěn ___.",
         "options": [
           {
             "label": "耐心",
@@ -5212,7 +5212,7 @@
           "很"
         ],
         "answer": "Yubao很可爱",
-        "pinyinPrompt": "Yubao hěn kě ài"
+        "pinyinPrompt": "Yù bǎo hěn kě ài"
       },
       {
         "id": "ex-t23-6",
@@ -5365,8 +5365,8 @@
       {
         "id": "tr-23-1",
         "speaker": "Linh",
-        "hanzi": "Yubao，刚来中国的时候你紧张吗？",
-        "pinyin": "Yubao, gāng lái Zhōng guó de shí hou nǐ jǐn zhāng ma?",
+        "hanzi": "玉宝，刚来中国的时候你紧张吗？",
+        "pinyin": "Yù bǎo, gāng lái Zhōng guó de shí hou nǐ jǐn zhāng ma?",
         "vi": "Yubao ơi, hồi mới sang Trung Quốc bạn có hồi hộp không?",
         "voiceRole": "female",
         "audio": "audio/female-270a4cdbff3c.mp3",
@@ -5464,7 +5464,7 @@
         "id": "ng23-3",
         "kind": "listen-tiles",
         "promptVi": "Nghe câu hoàn chỉnh và chạm thẻ theo đúng thứ tự:",
-        "audioText": "大熊猫Yubao很可爱",
+        "audioText": "大熊猫玉宝很可爱",
         "tiles": [
           "可爱",
           "大熊猫",
@@ -6474,7 +6474,7 @@
         "id": "st3-q1",
         "skill": "giao-tiep",
         "promptVi": "Tiểu Minh và Yubao đang thảo luận về việc ăn tối. Hãy chọn câu trả lời phù hợp nhất cho Yubao.",
-        "passageHanzi": "小明：我们去吃小笼包，怎么样？Yubao：_____。",
+        "passageHanzi": "小明：我们去吃小笼包，怎么样？玉宝：_____。",
         "passagePinyin": "xiǎo míng ： wǒ men qù chī xiǎo lóng bāo ， zěn me yàng ？Yubao：_____。",
         "passageVi": "Tiểu Minh: Chúng ta đi ăn tiểu long bao, thế nào? Yubao: _____.",
         "audioText": "小明：我们去吃小笼包，怎么样？请问，该怎么回答？",
@@ -6552,7 +6552,7 @@
         "id": "st3-q4",
         "skill": "doc",
         "promptVi": "Đọc đoạn văn và chọn đáp án đúng.",
-        "passageHanzi": "Yubao和王老师今天去商店买东西。王老师买了一部手机，Yubao买了一些水果。商店里的东西很多，也很便宜，他们都很高兴。",
+        "passageHanzi": "玉宝和王老师今天去商店买东西。王老师买了一部手机，玉宝买了一些水果。商店里的东西很多，也很便宜，他们都很高兴。",
         "passagePinyin": "Yubao hé wáng lǎo shī jīn tiān qù shāng diàn mǎi dōng xī 。 wáng lǎo shī mǎi le yī bù shǒu jī ，Yubao mǎi le yī xiē shuǐ guǒ 。 shāng diàn lǐ de dōng xī hěn duō ， yě hěn pián yi ， tā men dōu hěn gāo xìng 。",
         "passageVi": "Yubao và Vương lão sư hôm nay đến cửa hàng mua đồ. Vương lão sư mua một chiếc điện thoại, Yubao mua một ít trái cây. Đồ trong cửa hàng rất nhiều, cũng rất rẻ, họ đều rất vui.",
         "options": [

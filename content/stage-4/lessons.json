@@ -191,8 +191,8 @@
       {
         "speaker": "An",
         "voiceRole": "male",
-        "hanzi": "Yubao的观点很有道理！大家同意吗？",
-        "pinyin": "Yubao de guān diǎn hěn yǒu dào lǐ! dà jiā tóng yì ma?",
+        "hanzi": "玉宝的观点很有道理！大家同意吗？",
+        "pinyin": "Yù bǎo de guān diǎn hěn yǒu dào lǐ! dà jiā tóng yì ma?",
         "vi": "Quan điểm của Yubao rất có lý! Mọi người đồng ý không?",
         "mode": "npc",
         "audio": "audio/male-c82013aee557.mp3",
@@ -547,8 +547,8 @@
       {
         "id": "tr-25-3",
         "speaker": "Tiểu Minh",
-        "hanzi": "Yubao的观点很有道理！不过时间够准备吗？",
-        "pinyin": "Yubao de guān diǎn hěn yǒu dào lǐ! bú guò shí jiān gòu zhǔn bèi ma?",
+        "hanzi": "玉宝的观点很有道理！不过时间够准备吗？",
+        "pinyin": "Yù bǎo de guān diǎn hěn yǒu dào lǐ! bú guò shí jiān gòu zhǔn bèi ma?",
         "vi": "Quan điểm của Yubao rất có lý! Tuy nhiên có đủ thời gian chuẩn bị không?",
         "voiceRole": "male",
         "audio": "audio/male-612b08278194.mp3",
@@ -962,8 +962,8 @@
       {
         "speaker": "Linh",
         "voiceRole": "female",
-        "hanzi": "Yubao，你有什么梦想？你的目标是什么？",
-        "pinyin": "Yubao, nǐ yǒu shén me mèng xiǎng? nǐ de mù biāo shì shén me?",
+        "hanzi": "玉宝，你有什么梦想？你的目标是什么？",
+        "pinyin": "Yù bǎo, nǐ yǒu shén me mèng xiǎng? nǐ de mù biāo shì shén me?",
         "vi": "Yubao ơi, bạn có ước mơ gì? Mục tiêu của bạn là gì?",
         "mode": "npc",
         "audio": "audio/female-ddade9457372.mp3",
@@ -1337,8 +1337,8 @@
       {
         "id": "tr-26-1",
         "speaker": "Linh",
-        "hanzi": "Yubao，你对未来有什么梦想和目标吗？",
-        "pinyin": "Yubao, nǐ duì wèi lái yǒu shén me mèng xiǎng hé mù biāo ma?",
+        "hanzi": "玉宝，你对未来有什么梦想和目标吗？",
+        "pinyin": "Yù bǎo, nǐ duì wèi lái yǒu shén me mèng xiǎng hé mù biāo ma?",
         "vi": "Yubao ơi, bạn có ước mơ và mục tiêu gì cho tương lai không?",
         "voiceRole": "female",
         "audio": "audio/female-dd5434fa9c96.mp3",
@@ -1772,8 +1772,8 @@
       {
         "speaker": "Linh",
         "voiceRole": "female",
-        "hanzi": "Yubao，人工智能有什么影响？",
-        "pinyin": "Yubao, rén gōng zhì néng yǒu shén me yǐng xiǎng?",
+        "hanzi": "玉宝，人工智能有什么影响？",
+        "pinyin": "Yù bǎo, rén gōng zhì néng yǒu shén me yǐng xiǎng?",
         "vi": "Yubao ơi, trí tuệ nhân tạo có ảnh hưởng gì?",
         "mode": "npc",
         "audio": "audio/female-b5963c0f401c.mp3"
@@ -2147,8 +2147,8 @@
       {
         "id": "tr-27-1",
         "speaker": "Linh",
-        "hanzi": "Yubao，你觉得人工智能对学习中文有什么影响？",
-        "pinyin": "Yubao, nǐ jué de rén gōng zhì néng duì xué xí Zhōng wén yǒu shén me yǐng xiǎng?",
+        "hanzi": "玉宝，你觉得人工智能对学习中文有什么影响？",
+        "pinyin": "Yù bǎo, nǐ jué de rén gōng zhì néng duì xué xí Zhōng wén yǒu shén me yǐng xiǎng?",
         "vi": "Yubao ơi, bạn thấy AI có ảnh hưởng gì tới việc học tiếng Trung?",
         "voiceRole": "female",
         "audio": "audio/female-329c3b795b8b.mp3",
@@ -3311,7 +3311,7 @@
         "id": "st4-3",
         "skill": "doc",
         "promptVi": "Đọc đoạn ngắn: Yubao cho rằng điều gì giúp thực hiện được ước mơ?",
-        "passageHanzi": "为了实现未来的梦想，Yubao每天都用智能软件坚持练习中文。他认为只要坚持努力，就一定能提高效率，实现目标。",
+        "passageHanzi": "为了实现未来的梦想，玉宝每天都用智能软件坚持练习中文。他认为只要坚持努力，就一定能提高效率，实现目标。",
         "passagePinyin": "wèi le shí xiàn wèi lái de mèng xiǎng, Yubao měi tiān dōu yòng zhì néng ruǎn jiàn jiān chí liàn xí Zhōng wén. tā rèn wéi zhǐ yào jiān chí nǔ lì, jiù yí dìng néng tí gāo xiào lǜ, shí xiàn mù biāo.",
         "options": [
           {

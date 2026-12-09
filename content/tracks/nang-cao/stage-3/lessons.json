@@ -143,8 +143,8 @@
       {
         "speaker": "Linh",
         "voiceRole": "female",
-        "hanzi": "Yubao,你对学习汉语有什么看法?",
-        "pinyin": "Yubao, nǐ duì xué xí Hàn yǔ yǒu shén me kàn fǎ?",
+        "hanzi": "玉宝,你对学习汉语有什么看法?",
+        "pinyin": "Yù bǎo, nǐ duì xué xí Hàn yǔ yǒu shén me kàn fǎ?",
         "vi": "Yubao này, bạn có quan điểm gì về việc học tiếng Trung?",
         "mode": "npc",
         "audio": "audio/female-4e34f68b36d8.mp3",
@@ -901,8 +901,8 @@
       {
         "speaker": "Linh",
         "voiceRole": "female",
-        "hanzi": "Yubao,去年旅游的时候,有什么难忘的事吗?",
-        "pinyin": "Yubao, qù nián lǚ yóu de shí hou, yǒu shén me nán wàng de shì ma?",
+        "hanzi": "玉宝,去年旅游的时候,有什么难忘的事吗?",
+        "pinyin": "Yù bǎo, qù nián lǚ yóu de shí hou, yǒu shén me nán wàng de shì ma?",
         "vi": "Yubao này, trong chuyến đi năm ngoái, có chuyện gì khó quên không?",
         "mode": "npc",
         "audio": "audio/female-02d3442878e4.mp3",
@@ -1643,8 +1643,8 @@
       {
         "speaker": "Linh",
         "voiceRole": "female",
-        "hanzi": "Yubao,这个城市和以前一样吗?",
-        "pinyin": "Yubao, zhè gè chéng shì hé yǐ qián yī yàng ma?",
+        "hanzi": "玉宝,这个城市和以前一样吗?",
+        "pinyin": "Yù bǎo, zhè gè chéng shì hé yǐ qián yī yàng ma?",
         "vi": "Yubao này, thành phố này có giống như trước không?",
         "mode": "npc",
         "audio": "audio/female-3e113e78210b.mp3"
@@ -2393,8 +2393,8 @@
       {
         "speaker": "Linh",
         "voiceRole": "female",
-        "hanzi": "Yubao,你看,路上的垃圾真多。",
-        "pinyin": "Yubao, nǐ kàn, lù shàng de lā jī zhēn duō.",
+        "hanzi": "玉宝,你看,路上的垃圾真多。",
+        "pinyin": "Yù bǎo, nǐ kàn, lù shàng de lā jī zhēn duō.",
         "vi": "Yubao này, bạn nhìn xem, rác trên đường thật nhiều.",
         "mode": "npc",
         "audio": "audio/female-08b96b703e77.mp3"
@@ -6133,7 +6133,7 @@
         "id": "st-nc-3-1",
         "skill": "giao-tiep",
         "promptVi": "Yubao vừa xem xong một bộ phim. Chọn câu Yubao nói đúng nhất về bộ phim:",
-        "passageHanzi": "Yubao看完了一个电影。",
+        "passageHanzi": "玉宝看完了一个电影。",
         "passagePinyin": "Yubao kàn wán le yí ge diàn yǐng.",
         "passageVi": "Yubao vừa xem xong một bộ phim.",
         "options": [
@@ -6251,7 +6251,7 @@
         "id": "st-nc-3-5",
         "skill": "giao-tiep",
         "promptVi": "Linh thấy một tin lạ trên mạng. Chọn lời khuyên đúng nhất của Yubao:",
-        "passageHanzi": "Linh在网上看到一个新闻，很多人转发。",
+        "passageHanzi": "小玲在网上看到一个新闻，很多人转发。",
         "passagePinyin": "Linh zài wǎng shang kàn dào yí ge xīn wén, hěn duō rén zhuǎn fā.",
         "passageVi": "Linh thấy một tin tức trên mạng, rất nhiều người chuyển tiếp.",
         "options": [

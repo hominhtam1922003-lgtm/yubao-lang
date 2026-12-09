@@ -25,8 +25,8 @@
           "audio": "audio/teacher-15abdfb94bc7.mp3"
         },
         {
-          "hanzi": "我是Yubao，很高兴！",
-          "pinyin": "wǒ shì Yubao, hěn gāo xìng!",
+          "hanzi": "我是玉宝，很高兴！",
+          "pinyin": "wǒ shì Yù bǎo, hěn gāo xìng!",
           "vi": "Mình là Yubao, rất vui!",
           "audio": "audio/teacher-875ffc9af4fc.mp3"
         }
@@ -198,8 +198,8 @@
             "correct": false
           },
           {
-            "hanzi": "我是Yubao。",
-            "pinyin": "wǒ shì Yubao.",
+            "hanzi": "我是玉宝。",
+            "pinyin": "wǒ shì Yù bǎo.",
             "vi": "Mình là Yubao.",
             "correct": false
           }
@@ -209,8 +209,8 @@
       {
         "speaker": "Yubao",
         "voiceRole": "male",
-        "hanzi": "我是Yubao，我很高兴！",
-        "pinyin": "wǒ shì Yubao, wǒ hěn gāo xìng!",
+        "hanzi": "我是玉宝，我很高兴！",
+        "pinyin": "wǒ shì Yù bǎo, wǒ hěn gāo xìng!",
         "vi": "Mình là Yubao, mình rất vui!",
         "mode": "tiles",
         "goalLabel": "Tự giới thiệu ngắn",
@@ -225,8 +225,8 @@
       {
         "speaker": "Linh",
         "voiceRole": "female",
-        "hanzi": "请问，你是Yubao吗？",
-        "pinyin": "qǐng wèn, nǐ shì Yubao ma?",
+        "hanzi": "请问，你是玉宝吗？",
+        "pinyin": "qǐng wèn, nǐ shì Yù bǎo ma?",
         "vi": "Xin hỏi, bạn là Yubao phải không?",
         "mode": "npc",
         "audio": "audio/female-afec710fcf30.mp3"
@@ -234,21 +234,21 @@
       {
         "speaker": "Yubao",
         "voiceRole": "male",
-        "hanzi": "是，我是Yubao！",
-        "pinyin": "shì, wǒ shì Yubao!",
+        "hanzi": "是，我是玉宝！",
+        "pinyin": "shì, wǒ shì Yù bǎo!",
         "vi": "Đúng, mình là Yubao!",
         "mode": "choice",
         "goalLabel": "Trả lời câu hỏi Có/Không",
         "choices": [
           {
-            "hanzi": "是，我是Yubao！",
-            "pinyin": "shì, wǒ shì Yubao!",
+            "hanzi": "是，我是玉宝！",
+            "pinyin": "shì, wǒ shì Yù bǎo!",
             "vi": "Đúng, mình là Yubao!",
             "correct": true
           },
           {
-            "hanzi": "不是，我是Linh。",
-            "pinyin": "bú shì, wǒ shì Linh.",
+            "hanzi": "不是，我是小玲。",
+            "pinyin": "bú shì, wǒ shì Xiǎo líng.",
             "vi": "Không phải, mình là Linh.",
             "correct": false
           },
@@ -428,8 +428,8 @@
             "correct": false
           },
           {
-            "hanzi": "我是Yubao。",
-            "pinyin": "wǒ shì Yubao.",
+            "hanzi": "我是玉宝。",
+            "pinyin": "wǒ shì Yù bǎo.",
             "vi": "Mình là Yubao.",
             "correct": false
           }
@@ -439,20 +439,20 @@
         "replyAudio": "audio/male-7bb36eed13a0.mp3"
       },
       {
-        "npcHanzi": "请问，你是Yubao吗？",
-        "npcPinyin": "qǐng wèn, nǐ shì Yubao ma?",
+        "npcHanzi": "请问，你是玉宝吗？",
+        "npcPinyin": "qǐng wèn, nǐ shì Yù bǎo ma?",
         "npcVi": "Xin hỏi, bạn là Yubao phải không?",
         "promptVi": "Trả lời đúng sự thật:",
         "options": [
           {
-            "hanzi": "是，我是Yubao！",
-            "pinyin": "shì, wǒ shì Yubao!",
+            "hanzi": "是，我是玉宝！",
+            "pinyin": "shì, wǒ shì Yù bǎo!",
             "vi": "Đúng, mình là Yubao!",
             "correct": true
           },
           {
-            "hanzi": "不是，我是Linh。",
-            "pinyin": "bú shì, wǒ shì Linh.",
+            "hanzi": "不是，我是小玲。",
+            "pinyin": "bú shì, wǒ shì Xiǎo líng.",
             "vi": "Không phải, mình là Linh.",
             "correct": false
           },
@@ -463,7 +463,7 @@
             "correct": false
           }
         ],
-        "expectedHanzi": "是，我是Yubao！",
+        "expectedHanzi": "是，我是玉宝！",
         "npcAudio": "audio/female-afec710fcf30.mp3",
         "replyAudio": "audio/male-88b77ecded13.mp3"
       },
@@ -1348,8 +1348,8 @@
       "commonMistakeVi": "Nên thêm 吗 cuối câu để hỏi Có/Không thật rõ ràng (vd: 「你是中国人吗？」); trong khẩu ngữ vẫn có thể lược 吗 và lên giọng cuối câu khi ngữ cảnh rõ ràng.",
       "examples": [
         {
-          "hanzi": "我叫Yubao，我是越南人。",
-          "pinyin": "wǒ jiào Yubao, wǒ shì Yuè nán rén.",
+          "hanzi": "我叫玉宝，我是越南人。",
+          "pinyin": "wǒ jiào Yù bǎo, wǒ shì Yuè nán rén.",
           "vi": "Mình tên là Yubao, mình là người Việt Nam.",
           "audio": "audio/teacher-00a89b3607fd.mp3"
         },
@@ -1380,15 +1380,15 @@
         "frame": "我叫___。",
         "pinyin": "wǒ jiào ___.",
         "meaningVi": "Mình tên là ___.",
-        "exampleHanzi": "我叫Yubao。",
-        "examplePinyin": "wǒ jiào Yubao.",
+        "exampleHanzi": "我叫玉宝。",
+        "examplePinyin": "wǒ jiào Yù bǎo.",
         "exampleVi": "Mình tên là Yubao.",
         "slots": {
           "promptVi": "Điền tên để nói 'Mình tên là Tiểu Linh':",
           "choices": [
             {
-              "hanzi": "Yubao",
-              "pinyin": "Yubao",
+              "hanzi": "玉宝",
+              "pinyin": "Yù bǎo",
               "vi": "Yubao (tên riêng)"
             },
             {
@@ -1483,21 +1483,21 @@
       {
         "speaker": "Yubao",
         "voiceRole": "male",
-        "hanzi": "你好！我叫Yubao。",
-        "pinyin": "nǐ hǎo! wǒ jiào Yubao.",
+        "hanzi": "你好！我叫玉宝。",
+        "pinyin": "nǐ hǎo! wǒ jiào Yù bǎo.",
         "vi": "Xin chào! Mình tên là Yubao.",
         "mode": "choice",
         "goalLabel": "Giới thiệu tên",
         "choices": [
           {
-            "hanzi": "你好！我叫Yubao。",
-            "pinyin": "nǐ hǎo! wǒ jiào Yubao.",
+            "hanzi": "你好！我叫玉宝。",
+            "pinyin": "nǐ hǎo! wǒ jiào Yù bǎo.",
             "vi": "Xin chào! Mình tên là Yubao.",
             "correct": true
           },
           {
-            "hanzi": "你叫Yubao。",
-            "pinyin": "nǐ jiào Yubao.",
+            "hanzi": "你叫玉宝。",
+            "pinyin": "nǐ jiào Yù bǎo.",
             "vi": "Bạn tên là Yubao.",
             "correct": false
           },
@@ -1513,8 +1513,8 @@
       {
         "speaker": "Linh",
         "voiceRole": "female",
-        "hanzi": "我叫Linh。很高兴认识你！",
-        "pinyin": "wǒ jiào Linh. hěn gāo xìng rèn shi nǐ!",
+        "hanzi": "我叫小玲。很高兴认识你！",
+        "pinyin": "wǒ jiào Xiǎo líng. hěn gāo xìng rèn shi nǐ!",
         "vi": "Mình tên là Linh. Rất vui được gặp bạn!",
         "mode": "npc",
         "audio": "audio/female-9e00fc1c5d5f.mp3"
@@ -1732,8 +1732,8 @@
         "promptVi": "Chào lại và giới thiệu tên mình là Yubao:",
         "options": [
           {
-            "hanzi": "你好！我叫Yubao。",
-            "pinyin": "nǐ hǎo! wǒ jiào Yubao.",
+            "hanzi": "你好！我叫玉宝。",
+            "pinyin": "nǐ hǎo! wǒ jiào Yù bǎo.",
             "vi": "Xin chào! Mình tên là Yubao.",
             "correct": true
           },
@@ -1750,7 +1750,7 @@
             "correct": false
           }
         ],
-        "expectedHanzi": "你好！我叫Yubao。",
+        "expectedHanzi": "你好！我叫玉宝。",
         "npcAudio": "audio/female-e713a8fa67d2.mp3",
         "replyAudio": "audio/male-f48e2b5c8022.mp3",
         "npcAudioSlow": "audio/slow-da7f01910ecb.mp3"
@@ -1858,8 +1858,8 @@
       {
         "id": "tr-2-2",
         "speaker": "Yubao",
-        "hanzi": "你好！我叫Yubao，你呢？",
-        "pinyin": "nǐ hǎo! wǒ jiào Yubao, nǐ ne?",
+        "hanzi": "你好！我叫玉宝，你呢？",
+        "pinyin": "nǐ hǎo! wǒ jiào Yù bǎo, nǐ ne?",
         "vi": "Xin chào! Mình tên là Yubao, còn bạn?",
         "voiceRole": "male",
         "audio": "audio/male-1ae12537ea55.mp3",
@@ -1991,7 +1991,7 @@
         "id": "ng2-5",
         "kind": "listen-dialogue",
         "promptVi": "Nghe câu hội thoại trong bài và chọn ý nghĩa chính xác:",
-        "audioText": "你好！我叫Yubao，你呢？",
+        "audioText": "你好！我叫玉宝，你呢？",
         "options": [
           {
             "label": "Xin chào! Mình tên là Yubao, còn bạn?",
@@ -2368,8 +2368,8 @@
       {
         "speaker": "Linh",
         "voiceRole": "female",
-        "hanzi": "谢谢你，Yubao！我很高兴！",
-        "pinyin": "xiè xie nǐ, Yubao! wǒ hěn gāo xìng!",
+        "hanzi": "谢谢你，玉宝！我很高兴！",
+        "pinyin": "xiè xie nǐ, Yù bǎo! wǒ hěn gāo xìng!",
         "vi": "Cảm ơn bạn, Yubao! Mình vui lắm!",
         "mode": "npc",
         "audio": "audio/female-f2a424a0a1b4.mp3"
@@ -3085,8 +3085,8 @@
       {
         "speaker": "Linh",
         "voiceRole": "female",
-        "hanzi": "Yubao，你家有几个人？",
-        "pinyin": "Yubao, nǐ jiā yǒu jǐ gè rén?",
+        "hanzi": "玉宝，你家有几个人？",
+        "pinyin": "Yù bǎo, nǐ jiā yǒu jǐ gè rén?",
         "vi": "Yubao, nhà bạn có mấy người?",
         "mode": "npc",
         "audio": "audio/female-853315af919c.mp3"
@@ -3460,8 +3460,8 @@
       {
         "id": "tr-4-1",
         "speaker": "Tiểu Linh (小玲)",
-        "hanzi": "Yubao，你家有几口人？",
-        "pinyin": "Yubao, nǐ jiā yǒu jǐ kǒu rén?",
+        "hanzi": "玉宝，你家有几口人？",
+        "pinyin": "Yù bǎo, nǐ jiā yǒu jǐ kǒu rén?",
         "vi": "Yubao ơi, nhà bạn có mấy người?",
         "voiceRole": "female",
         "audio": "audio/female-90e908efa2e1.mp3",
@@ -4175,8 +4175,8 @@
             "correct": false
           },
           {
-            "hanzi": "我叫Yubao。",
-            "pinyin": "wǒ jiào Yubao.",
+            "hanzi": "我叫玉宝。",
+            "pinyin": "wǒ jiào Yù bǎo.",
             "vi": "Mình tên là Yubao.",
             "correct": false
           }
@@ -4979,8 +4979,8 @@
             "correct": true
           },
           {
-            "hanzi": "我叫Yubao。",
-            "pinyin": "wǒ jiào Yubao.",
+            "hanzi": "我叫玉宝。",
+            "pinyin": "wǒ jiào Yù bǎo.",
             "vi": "Mình tên là Yubao.",
             "correct": false
           },
@@ -6966,7 +6966,7 @@
         "id": "st1-q1",
         "skill": "giao-tiep",
         "promptVi": "Yubao gặp thầy/cô vào buổi sáng, cậu ấy nên nói gì?",
-        "passageHanzi": "Yubao：老师，早上好！",
+        "passageHanzi": "玉宝：老师，早上好！",
         "passagePinyin": "Yubao: lǎo shī, zǎo shang hǎo!",
         "passageVi": "Yubao: Em chào thầy/cô buổi sáng ạ!",
         "audioText": "",
@@ -6992,7 +6992,7 @@
         "id": "st1-q2",
         "skill": "giao-tiep",
         "promptVi": "Yubao muốn gọi đồ uống tại quán trà sữa, cậu ấy nên nói câu nào sau đây?",
-        "passageHanzi": "Yubao：我要一杯奶茶，一杯冰咖啡。",
+        "passageHanzi": "玉宝：我要一杯奶茶，一杯冰咖啡。",
         "passagePinyin": "Yubao: wǒ yào yì bēi nǎi chá, yì bēi bīng kā fēi.",
         "passageVi": "Yubao: Cho mình một ly trà sữa, một ly cà phê đá.",
         "audioText": "",
@@ -7019,7 +7019,7 @@
         "id": "st1-q3",
         "skill": "doc",
         "promptVi": "Đọc đoạn văn và chọn câu trả lời đúng.",
-        "passageHanzi": "Linh是我的同学。下午，Linh去买东西。Linh买了一个杯。杯很便宜，Linh很高兴。",
+        "passageHanzi": "小玲是我的同学。下午，小玲去买东西。小玲买了一个杯。杯很便宜，小玲很高兴。",
         "passagePinyin": "Linh shì wǒ de tóng xué. xià wǔ, Linh qù mǎi dōng xi. Linh mǎi le yí gè bēi. bēi hěn pián yi, Linh hěn gāo xìng.",
         "passageVi": "Linh là bạn học của mình. Buổi chiều, Linh đi mua đồ. Linh mua một cái cốc. Cái cốc rất rẻ, Linh rất vui.",
         "options": [
@@ -7097,7 +7097,7 @@
         "passageHanzi": "",
         "passagePinyin": "",
         "passageVi": "",
-        "audioText": "Linh喝奶茶，不喝咖啡。",
+        "audioText": "小玲喝奶茶，不喝咖啡。",
         "options": [
           {
             "label": "Linh uống trà sữa, không uống cà phê.",

@@ -8,8 +8,8 @@
     "qa_max_rms_dbfs": -14.5,
     "qa_max_peak_dbfs": -0.1
   },
-  "total_files": 17820,
-  "normalized_files": 10968,
+  "total_files": 17837,
+  "normalized_files": 10985,
   "errors_count": 0,
   "before": {
     "active_rms_dbfs": {
@@ -286,7 +286,7 @@
   "after": {
     "active_rms_dbfs": {
       "all": {
-        "count": 17820,
+        "count": 17837,
         "min": -19.58,
         "p05": -18.87,
         "median": -18.43,
@@ -297,7 +297,7 @@
         "spread_p95_p05": 1.59
       },
       "zh": {
-        "count": 8106,
+        "count": 8123,
         "min": -19.58,
         "p05": -18.93,
         "median": -18.38,
@@ -332,7 +332,7 @@
     },
     "lufs": {
       "all": {
-        "count": 17820,
+        "count": 17837,
         "min": -26.17,
         "p05": -20.56,
         "median": -18.96,
@@ -343,7 +343,7 @@
         "spread_p95_p05": 2.91
       },
       "zh": {
-        "count": 8106,
+        "count": 8123,
         "min": -22.48,
         "p05": -20.47,
         "median": -19.04,
@@ -378,5 +378,15 @@
     },
     "violations_count": 0,
     "violations_sample": []
+  },
+  "yl048_delta_audit": {
+    "added_slow_files": 17,
+    "regenerated_files_normalized": 496,
+    "rms_range_dbfs": [
+      -18.48,
+      -18.24
+    ],
+    "peak_max_dbfs": -2.55,
+    "violations": 0
   }
 }

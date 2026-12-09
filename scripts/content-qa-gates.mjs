@@ -559,6 +559,19 @@ export async function runRepoAudit(options = {}) {
 
   // Tích luỹ toàn bộ từ vựng zh-main để các track chuyên sâu (BCT / Nâng cao) kế thừa vốn HSK cơ bản
   const zhMainAllAllowed = new Set();
+  const zhLatinPolicyPath = path.resolve(repoRoot, 'scripts/data/zh-latin-policy.json');
+  const zhProperNameAllowed = new Set();
+  if (fs.existsSync(zhLatinPolicyPath)) {
+    const policy = JSON.parse(fs.readFileSync(zhLatinPolicyPath, 'utf8'));
+    for (const info of Object.values(policy.properNameMap || {})) {
+      if (info?.hanzi) {
+        zhProperNameAllowed.add(info.hanzi);
+        for (const ch of info.hanzi) {
+          if (/[\u4e00-\u9fff]/.test(ch)) zhProperNameAllowed.add(ch);
+        }
+      }
+    }
+  }
   for (let s = 1; s <= 4; s++) {
     const words = readJsonList(path.resolve(repoRoot, `content/stage-${s}/words.json`), 'words');
     for (const w of words) collectAllowedFromWord('zh', w, zhMainAllAllowed);
@@ -567,7 +580,11 @@ export async function runRepoAudit(options = {}) {
   const asrCandidates = [];
 
   for (const fam of families) {
-    const allowedCumulative = new Set(fam.inheritsZhMain ? zhMainAllAllowed : []);
+    const allowedCumulative = new Set(
+      fam.lang === 'zh'
+        ? [...zhProperNameAllowed, ...(fam.inheritsZhMain ? zhMainAllAllowed : [])]
+        : [],
+    );
     const famCov = { checked: 0, outOfLevel: 0, kind: fam.kind };
 
     for (const s of fam.stages) {

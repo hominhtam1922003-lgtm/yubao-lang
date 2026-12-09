@@ -12,7 +12,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "早上好！我是Yubao。老师好！",
+        "hanzi": "早上好！我是玉宝。老师好！",
         "vi": "Chào buổi sáng! Mình là Yubao. Em chào thầy/cô ạ!",
         "tokens": [
           {
@@ -32,8 +32,8 @@
             "pinyin": "shì"
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "。",
@@ -55,7 +55,7 @@
         "audio": "audio/story-048344220cc5.mp3"
       },
       {
-        "hanzi": "同学是Linh。老师很好，Linh很好，大家很好。",
+        "hanzi": "同学是小玲。老师很好，小玲很好，大家很好。",
         "vi": "Bạn học là Linh. Thầy/cô rất tốt, Linh rất tốt, mọi người đều rất tốt.",
         "tokens": [
           {
@@ -68,8 +68,8 @@
             "pinyin": "shì"
           },
           {
-            "w": "Linh",
-            "pinyin": ""
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "。",
@@ -92,8 +92,8 @@
             "pinyin": ""
           },
           {
-            "w": "Linh",
-            "pinyin": ""
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "很",
@@ -254,7 +254,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "我叫Yubao。老师认识我，老师叫我的名字。",
+        "hanzi": "我叫玉宝。老师认识我，老师叫我的名字。",
         "vi": "Mình tên là Yubao. Thầy/cô biết mình, thầy/cô gọi tên mình.",
         "tokens": [
           {
@@ -266,8 +266,8 @@
             "pinyin": "jiào"
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "。",
@@ -319,12 +319,12 @@
         "audioSlow": "audio/slow-ad07a620c0f5.mp3"
       },
       {
-        "hanzi": "Linh是我的同学。Linh是中国人，我是越南人。",
+        "hanzi": "小玲是我的同学。小玲是中国人，我是越南人。",
         "vi": "Linh là bạn học của mình. Linh là người Trung Quốc, mình là người Việt Nam.",
         "tokens": [
           {
-            "w": "Linh",
-            "pinyin": ""
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "是",
@@ -348,8 +348,8 @@
             "pinyin": ""
           },
           {
-            "w": "Linh",
-            "pinyin": ""
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "是",
@@ -392,7 +392,7 @@
         "audioSlow": "audio/slow-acdc56634bf0.mp3"
       },
       {
-        "hanzi": "老师认识Yubao，老师认识Linh。大家认识我们。",
+        "hanzi": "老师认识玉宝，老师认识小玲。大家认识我们。",
         "vi": "Thầy/cô biết Yubao, thầy/cô biết Linh. Mọi người biết chúng mình.",
         "tokens": [
           {
@@ -404,8 +404,8 @@
             "pinyin": "rèn shi"
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "，",
@@ -420,8 +420,8 @@
             "pinyin": "rèn shi"
           },
           {
-            "w": "Linh",
-            "pinyin": ""
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "。",
@@ -452,12 +452,12 @@
         "audioSlow": "audio/slow-15a4db7165fc.mp3"
       },
       {
-        "hanzi": "Yubao是好同学，Linh是好同学。大家很高兴！",
+        "hanzi": "玉宝是好同学，小玲是好同学。大家很高兴！",
         "vi": "Yubao là bạn học tốt, Linh là bạn học tốt. Mọi người rất vui!",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "是",
@@ -477,8 +477,8 @@
             "pinyin": ""
           },
           {
-            "w": "Linh",
-            "pinyin": ""
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "是",
@@ -574,7 +574,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "我叫Yubao，我今年十岁。一月一号是我的生日。",
+        "hanzi": "我叫玉宝，我今年十岁。一月一号是我的生日。",
         "vi": "Mình tên là Yubao, năm nay mình mười tuổi. Ngày một tháng một là sinh nhật của mình.",
         "tokens": [
           {
@@ -586,8 +586,8 @@
             "pinyin": "jiào"
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "，",
@@ -725,12 +725,12 @@
         "audioSlow": "audio/slow-935a19ef9eb2.mp3"
       },
       {
-        "hanzi": "Linh今年九岁。Linh是我的同学。我的生日，Linh很高兴。",
+        "hanzi": "小玲今年九岁。小玲是我的同学。我的生日，小玲很高兴。",
         "vi": "Linh năm nay chín tuổi. Linh là bạn học của mình. Sinh nhật của mình, Linh rất vui.",
         "tokens": [
           {
-            "w": "Linh",
-            "pinyin": ""
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "今年",
@@ -750,8 +750,8 @@
             "pinyin": ""
           },
           {
-            "w": "Linh",
-            "pinyin": ""
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "是",
@@ -791,8 +791,8 @@
             "pinyin": ""
           },
           {
-            "w": "Linh",
-            "pinyin": ""
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "很",
@@ -1062,12 +1062,12 @@
         "audioSlow": "audio/slow-d33fc9a9aae4.mp3"
       },
       {
-        "hanzi": "Linh是我的朋友。Linh认识我哥哥，Linh认识我姐姐。",
+        "hanzi": "小玲是我的朋友。小玲认识我哥哥，小玲认识我姐姐。",
         "vi": "Linh là bạn của mình. Linh biết anh trai mình, Linh biết chị gái mình.",
         "tokens": [
           {
-            "w": "Linh",
-            "pinyin": ""
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "是",
@@ -1090,8 +1090,8 @@
             "pinyin": ""
           },
           {
-            "w": "Linh",
-            "pinyin": ""
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "认识",
@@ -1111,8 +1111,8 @@
             "pinyin": ""
           },
           {
-            "w": "Linh",
-            "pinyin": ""
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "认识",
@@ -2347,12 +2347,12 @@
         "audioSlow": "audio/slow-2980274f0ff7.mp3"
       },
       {
-        "hanzi": "Linh在车站。Linh怎么去地铁？地铁在车站左边。",
+        "hanzi": "小玲在车站。小玲怎么去地铁？地铁在车站左边。",
         "vi": "Linh ở ga tàu. Linh đi tàu điện ngầm thế nào? Tàu điện ngầm ở bên trái ga tàu.",
         "tokens": [
           {
-            "w": "Linh",
-            "pinyin": ""
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "在",
@@ -2368,8 +2368,8 @@
             "pinyin": ""
           },
           {
-            "w": "Linh",
-            "pinyin": ""
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "怎么",
@@ -2608,7 +2608,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "今天早上，Yubao去买东西。Yubao请问一个人：『你好，你叫什么名字？』",
+        "hanzi": "今天早上，玉宝去买东西。玉宝请问一个人：『你好，你叫什么名字？』",
         "vi": "Sáng nay, Yubao đi mua đồ. Yubao hỏi một người: 'Xin chào, bạn tên là gì?'",
         "tokens": [
           {
@@ -2624,8 +2624,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "去",
@@ -2644,8 +2644,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "请问",
@@ -2710,7 +2710,7 @@
         "audioSlow": "audio/slow-7e8be612e9d6.mp3"
       },
       {
-        "hanzi": "『你好，我叫An！』Yubao很高兴。『我叫Yubao！我们去买奶茶，好吗？』",
+        "hanzi": "『你好，我叫小安！』玉宝很高兴。『我叫玉宝！我们去买奶茶，好吗？』",
         "vi": "'Xin chào, mình tên là An!' Yubao rất vui. 'Mình tên là Yubao! Chúng mình đi mua trà sữa nhé?'",
         "tokens": [
           {
@@ -2736,8 +2736,8 @@
             "isNew": true
           },
           {
-            "w": "An",
-            "pinyin": ""
+            "w": "小安",
+            "pinyin": "Xiǎo ān"
           },
           {
             "w": "！",
@@ -2748,8 +2748,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "很",
@@ -2777,8 +2777,8 @@
             "isNew": true
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "！",
@@ -2829,12 +2829,12 @@
         "audioSlow": "audio/slow-d41a552def67.mp3"
       },
       {
-        "hanzi": "An要两杯奶茶，少糖。Yubao要一杯冰咖啡，少糖。",
+        "hanzi": "小安要两杯奶茶，少糖。玉宝要一杯冰咖啡，少糖。",
         "vi": "An gọi hai ly trà sữa, ít đường. Yubao gọi một ly cà phê đá, ít đường.",
         "tokens": [
           {
-            "w": "An",
-            "pinyin": ""
+            "w": "小安",
+            "pinyin": "Xiǎo ān"
           },
           {
             "w": "要",
@@ -2865,8 +2865,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "要",
@@ -2905,7 +2905,7 @@
         "audioSlow": "audio/slow-001f12238f0b.mp3"
       },
       {
-        "hanzi": "大家喝奶茶，喝咖啡，很高兴。An是Yubao的好朋友。他们很高兴！",
+        "hanzi": "大家喝奶茶，喝咖啡，很高兴。小安是玉宝的好朋友。他们很高兴！",
         "vi": "Mọi người uống trà sữa, uống cà phê, rất vui. An là bạn tốt của Yubao. Họ rất vui!",
         "tokens": [
           {
@@ -2949,16 +2949,16 @@
             "pinyin": ""
           },
           {
-            "w": "An",
-            "pinyin": ""
+            "w": "小安",
+            "pinyin": "Xiǎo ān"
           },
           {
             "w": "是",
             "pinyin": "shì"
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "的",

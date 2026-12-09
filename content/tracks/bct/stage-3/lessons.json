@@ -26,8 +26,8 @@
           "audioSlow": "audio/slow-1348857952a5.mp3"
         },
         {
-          "hanzi": "Yubao负责记录。",
-          "pinyin": "Yubao fù zé jì lù.",
+          "hanzi": "玉宝负责记录。",
+          "pinyin": "Yù bǎo fù zé jì lù.",
           "vi": "Yubao phụ trách ghi chép.",
           "audio": "audio/teacher-b0bd2eee09c2.mp3"
         }
@@ -152,8 +152,8 @@
       {
         "speaker": "经理",
         "voiceRole": "formal",
-        "hanzi": "我主持会议，Yubao负责记录。",
-        "pinyin": "wǒ zhǔ chí huì yì, Yubao fù zé jì lù.",
+        "hanzi": "我主持会议，玉宝负责记录。",
+        "pinyin": "wǒ zhǔ chí huì yì, Yù bǎo fù zé jì lù.",
         "vi": "Mình chủ trì cuộc họp, Yubao phụ trách ghi chép.",
         "mode": "npc",
         "goalLabel": "formal",
@@ -400,7 +400,7 @@
         "kind": "meaning-choice",
         "promptVi": "Câu sau có nghĩa là gì?",
         "hanziPrompt": "经理主持会议，Yubao负责记录。",
-        "pinyinPrompt": "jīng lǐ zhǔ chí huì yì, Yubao fù zé jì lù.",
+        "pinyinPrompt": "jīng lǐ zhǔ chí huì yì, Yù bǎo fù zé jì lù.",
         "options": [
           {
             "label": "Quản lý chủ trì cuộc họp, Yubao phụ trách ghi chép.",
@@ -6457,7 +6457,7 @@
         "id": "st-bc-3-1",
         "skill": "giao-tiep",
         "promptVi": "Khách hàng phản ánh sản phẩm có vấn đề. Yubao nên nói gì?",
-        "passageHanzi": "客户：我的产品有问题。Yubao：_____。",
+        "passageHanzi": "客户：我的产品有问题。玉宝：_____。",
         "passagePinyin": "kè hù: wǒ de chǎn pǐn yǒu wèn tí. Yubao: _____.",
         "passageVi": "Khách: Sản phẩm của tôi có vấn đề. Yubao: _____.",
         "audioText": "客户：我的产品有问题。请问，该怎么回答？",

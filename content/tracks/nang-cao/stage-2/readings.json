@@ -1533,7 +1533,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "今天有台风，还有暴雨。Yubao和Linh在家休息，不出门。",
+        "hanzi": "今天有台风，还有暴雨。玉宝和小玲在家休息，不出门。",
         "vi": "Hôm nay có bão, còn có mưa lớn. Yubao và Linh nghỉ ở nhà, không ra ngoài.",
         "tokens": [
           {
@@ -1567,16 +1567,16 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
             "pinyin": "hé"
           },
           {
-            "w": "Linh",
-            "pinyin": "Linh"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "在家",
@@ -1607,12 +1607,12 @@
         "audioSlow": "audio/slow-5303dc2bb3bb.mp3"
       },
       {
-        "hanzi": "Linh说，台风的时候要注意安全。她看了看天气，说明天还会降温。",
+        "hanzi": "小玲说，台风的时候要注意安全。她看了看天气，说明天还会降温。",
         "vi": "Linh nói, lúc có bão phải chú ý an toàn. Cô xem thời tiết, nói ngày mai trời còn lạnh xuống nữa.",
         "tokens": [
           {
-            "w": "Linh",
-            "pinyin": "Linh"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "说",
@@ -1704,7 +1704,7 @@
         "audioSlow": "audio/slow-9ff087019b14.mp3"
       },
       {
-        "hanzi": "后天没有台风了，但是高温，出门要防晒。Yubao很高兴，他想去公园看看花。",
+        "hanzi": "后天没有台风了，但是高温，出门要防晒。玉宝很高兴，他想去公园看看花。",
         "vi": "Ngày kia hết bão rồi, nhưng nắng nóng, ra ngoài phải chống nắng. Yubao rất vui, cậu muốn ra công viên ngắm hoa.",
         "tokens": [
           {
@@ -1757,8 +1757,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "很",
@@ -1866,12 +1866,12 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "Yubao的朋友有一只猫。朋友去外边几天，Yubao帮朋友照顾猫。",
+        "hanzi": "玉宝的朋友有一只猫。朋友去外边几天，玉宝帮朋友照顾猫。",
         "vi": "Bạn của Yubao có một con mèo. Người bạn đi ra ngoài mấy ngày, Yubao giúp bạn chăm sóc mèo.",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "的",
@@ -1926,8 +1926,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "帮",
@@ -1955,7 +1955,7 @@
         "audioSlow": "audio/slow-38524b20f286.mp3"
       },
       {
-        "hanzi": "这只猫很乖，毛很长。它喜欢在家睡觉，也喜欢和Yubao玩儿。",
+        "hanzi": "这只猫很乖，毛很长。它喜欢在家睡觉，也喜欢和玉宝玩儿。",
         "vi": "Con mèo này rất ngoan, lông rất dài. Nó thích ngủ ở nhà, cũng thích chơi với Yubao.",
         "tokens": [
           {
@@ -2032,8 +2032,8 @@
             "pinyin": "hé"
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "玩儿",
@@ -2048,12 +2048,12 @@
         "audioSlow": "audio/slow-f8930e724867.mp3"
       },
       {
-        "hanzi": "Yubao每天早上和晚上喂猫。他说，照顾小猫很有意思。",
+        "hanzi": "玉宝每天早上和晚上喂猫。他说，照顾小猫很有意思。",
         "vi": "Yubao mỗi ngày cho mèo ăn vào buổi sáng và buổi tối. Cậu nói, chăm sóc mèo con rất thú vị.",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "每",
@@ -2186,12 +2186,12 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "Yubao报名了一个中文课。这个课在线上，老师直播讲课。",
+        "hanzi": "玉宝报名了一个中文课。这个课在线上，老师直播讲课。",
         "vi": "Yubao đăng ký một khóa tiếng Trung. Khóa học này trực tuyến, thầy cô giảng bài qua phát trực tiếp.",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "报名",
@@ -2267,7 +2267,7 @@
         "audioSlow": "audio/slow-670d50ab7d59.mp3"
       },
       {
-        "hanzi": "上课的时候，Yubao好好听课。有问题，他就提问。听不懂的地方，他下课以后听录音。",
+        "hanzi": "上课的时候，玉宝好好听课。有问题，他就提问。听不懂的地方，他下课以后听录音。",
         "vi": "Trong giờ học, Yubao chăm chú nghe bài. Có thắc mắc, cậu đặt câu hỏi ngay. Chỗ nào nghe không hiểu, tan học cậu nghe bản ghi âm.",
         "tokens": [
           {
@@ -2287,8 +2287,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "好",
@@ -2387,7 +2387,7 @@
         "audioSlow": "audio/slow-aa8a288e2b0d.mp3"
       },
       {
-        "hanzi": "每天晚上，Yubao都按时提交作业。他的中文越来越好了。",
+        "hanzi": "每天晚上，玉宝都按时提交作业。他的中文越来越好了。",
         "vi": "Mỗi tối, Yubao đều nộp bài tập đúng giờ. Tiếng Trung của cậu ngày càng tốt hơn.",
         "tokens": [
           {
@@ -2407,8 +2407,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "都",
@@ -2521,7 +2521,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "今天Yubao和Linh搬家。他们先打包，把书放在纸箱里。",
+        "hanzi": "今天玉宝和小玲搬家。他们先打包，把书放在纸箱里。",
         "vi": "Hôm nay Yubao và Linh chuyển nhà. Họ đóng gói trước, để sách vào thùng giấy.",
         "tokens": [
           {
@@ -2529,16 +2529,16 @@
             "pinyin": "jīn tiān"
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
             "pinyin": "hé"
           },
           {
-            "w": "Linh",
-            "pinyin": "Linh"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "搬家",
@@ -2700,7 +2700,7 @@
         "audioSlow": "audio/slow-e07934a7cc0b.mp3"
       },
       {
-        "hanzi": "新家很安静，离学校很近。Yubao和Linh都很开心，他们在家喝茶休息。",
+        "hanzi": "新家很安静，离学校很近。玉宝和小玲都很开心，他们在家喝茶休息。",
         "vi": "Nhà mới rất yên tĩnh, rất gần trường. Yubao và Linh đều rất vui, họ uống trà nghỉ ngơi ở nhà.",
         "tokens": [
           {
@@ -2744,16 +2744,16 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
             "pinyin": "hé"
           },
           {
-            "w": "Linh",
-            "pinyin": "Linh"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "都",
@@ -2859,7 +2859,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "这一路，Yubao和Linh做了很多事。他们在银行转账，在学校修理电脑，还和团队一起去旅游。",
+        "hanzi": "这一路，玉宝和小玲做了很多事。他们在银行转账，在学校修理电脑，还和团队一起去旅游。",
         "vi": "Chặng đường này, Yubao và Linh đã làm rất nhiều việc. Họ chuyển khoản ở ngân hàng, sửa máy tính ở trường, còn cùng đoàn đi du lịch.",
         "tokens": [
           {
@@ -2879,16 +2879,16 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
             "pinyin": "hé"
           },
           {
-            "w": "Linh",
-            "pinyin": "Linh"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "做",
@@ -2987,7 +2987,7 @@
         "audioSlow": "audio/slow-11f4e34854de.mp3"
       },
       {
-        "hanzi": "有一天，台风来了，他们在家休息了两天。后来，Yubao照顾朋友的猫，又在线上课，每天按时提交作业。",
+        "hanzi": "有一天，台风来了，他们在家休息了两天。后来，玉宝照顾朋友的猫，又在线上课，每天按时提交作业。",
         "vi": "Một hôm, bão kéo tới, họ nghỉ ở nhà hai ngày. Sau đó, Yubao chăm mèo giúp bạn, lại học qua mạng, mỗi ngày nộp bài tập đúng giờ.",
         "tokens": [
           {
@@ -3060,8 +3060,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "照顾",
@@ -3129,7 +3129,7 @@
         "audioSlow": "audio/slow-7ae422e9a609.mp3"
       },
       {
-        "hanzi": "最后，他们打包东西，把纸箱带上电梯，住进了安静的新家。Linh说，我们真的像住在这里的人了。",
+        "hanzi": "最后，他们打包东西，把纸箱带上电梯，住进了安静的新家。小玲说，我们真的像住在这里的人了。",
         "vi": "Cuối cùng, họ đóng gói đồ đạc, mang thùng giấy lên thang máy, dọn vào căn nhà mới yên tĩnh. Linh nói, chúng mình thật sự giống người sống ở đây rồi.",
         "tokens": [
           {
@@ -3213,8 +3213,8 @@
             "pinyin": ""
           },
           {
-            "w": "Linh",
-            "pinyin": "Linh"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "说",
@@ -3269,7 +3269,7 @@
         "audioSlow": "audio/slow-c7f3858d577d.mp3"
       },
       {
-        "hanzi": "晚上，Yubao看手机。老师说，下一个地方在海边。Yubao很高兴，他说，好，我们去！",
+        "hanzi": "晚上，玉宝看手机。老师说，下一个地方在海边。玉宝很高兴，他说，好，我们去！",
         "vi": "Buổi tối, Yubao xem điện thoại. Thầy cô nói, điểm đến tiếp theo ở bên biển. Yubao rất vui, cậu nói, được, chúng mình đi!",
         "tokens": [
           {
@@ -3281,8 +3281,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "看",
@@ -3337,8 +3337,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "很",

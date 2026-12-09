@@ -415,8 +415,8 @@
         "promptVi": "Chào lại quản lý một cách lịch sự:",
         "options": [
           {
-            "hanzi": "您好！我是Yubao。",
-            "pinyin": "nín hǎo! wǒ shì Yubao.",
+            "hanzi": "您好！我是玉宝。",
+            "pinyin": "nín hǎo! wǒ shì Yù bǎo.",
             "vi": "Chào ngài ạ! Tôi là Yubao.",
             "correct": true
           },
@@ -433,7 +433,7 @@
             "correct": false
           }
         ],
-        "expectedHanzi": "您好！我是Yubao。",
+        "expectedHanzi": "您好！我是玉宝。",
         "npcAudio": "audio/female-c858ea01989c.mp3",
         "replyAudio": "audio/male-1795d2b74c85.mp3"
       },
@@ -649,8 +649,8 @@
       {
         "speaker": "Yubao",
         "voiceRole": "male",
-        "hanzi": "您好！我是Yubao，这是我的名片。",
-        "pinyin": "nín hǎo! wǒ shì Yubao, zhè shì wǒ de míng piàn.",
+        "hanzi": "您好！我是玉宝，这是我的名片。",
+        "pinyin": "nín hǎo! wǒ shì Yù bǎo, zhè shì wǒ de míng piàn.",
         "vi": "Chào ngài ạ! Tôi là Yubao, đây là danh thiếp của tôi.",
         "mode": "npc",
         "audio": "audio/male-41a9a5f4bd2a.mp3"
@@ -3836,8 +3836,8 @@
       {
         "speaker": "Chị Hà",
         "voiceRole": "female",
-        "hanzi": "Yubao，明天我们和经理开会。",
-        "pinyin": "Yubao, míng tiān wǒ men hé jīng lǐ kāi huì.",
+        "hanzi": "玉宝，明天我们和经理开会。",
+        "pinyin": "Yù bǎo, míng tiān wǒ men hé jīng lǐ kāi huì.",
         "vi": "Yubao, ngày mai chúng ta họp với quản lý.",
         "mode": "npc",
         "audio": "audio/female-6e9e31bb0039.mp3"
@@ -4606,8 +4606,8 @@
       {
         "speaker": "Chị Hà",
         "voiceRole": "female",
-        "hanzi": "Yubao，我给你发了邮件，你看了吗？",
-        "pinyin": "Yubao, wǒ gěi nǐ fā le yóu jiàn, nǐ kàn le ma?",
+        "hanzi": "玉宝，我给你发了邮件，你看了吗？",
+        "pinyin": "Yù bǎo, wǒ gěi nǐ fā le yóu jiàn, nǐ kàn le ma?",
         "vi": "Yubao, chị đã gửi email cho em, em xem chưa?",
         "mode": "npc",
         "audio": "audio/female-839cbf766bf9.mp3",
@@ -6830,7 +6830,7 @@
         "id": "st-bc-1-1",
         "skill": "giao-tiep",
         "promptVi": "Cuộc họp ngày mai phải đổi lịch, Yubao nên đề xuất thế nào cho lịch sự?",
-        "passageHanzi": "Yubao：会议改期到星期五，可以吗？",
+        "passageHanzi": "玉宝：会议改期到星期五，可以吗？",
         "passagePinyin": "Yubao: huì yì gǎi qī dào xīng qī wǔ, kě yǐ ma?",
         "passageVi": "Yubao: Cuộc họp đổi sang thứ Sáu, được không ạ?",
         "audioText": "",
@@ -6857,7 +6857,7 @@
         "id": "st-bc-1-2",
         "skill": "giao-tiep",
         "promptVi": "Yubao gửi email kèm báo giá cho khách, câu kết thư nào chuẩn mực nhất?",
-        "passageHanzi": "Yubao：附件是报价，请查收。",
+        "passageHanzi": "玉宝：附件是报价，请查收。",
         "passagePinyin": "Yubao: fù jiàn shì bào jià, qǐng chá shōu.",
         "passageVi": "Yubao: Tệp đính kèm là báo giá, xin kiểm nhận.",
         "audioText": "",
@@ -6883,7 +6883,7 @@
         "id": "st-bc-1-3",
         "skill": "doc",
         "promptVi": "Đọc đoạn văn và trả lời: Dây chuyền sản xuất một ngày làm được bao nhiêu sản phẩm?",
-        "passageHanzi": "Yubao去工厂参观。在车间，经理说：这条生产线一天能生产五百个产品。工人很忙。",
+        "passageHanzi": "玉宝去工厂参观。在车间，经理说：这条生产线一天能生产五百个产品。工人很忙。",
         "passagePinyin": "Yubao qù gōng chǎng cān guān. zài chē jiān, jīng lǐ shuō: zhè tiáo shēng chǎn xiàn yì tiān néng shēng chǎn wǔ bǎi gè chǎn pǐn. gōng rén hěn máng.",
         "passageVi": "Yubao đi tham quan nhà máy. Trong phân xưởng, quản lý nói: dây chuyền này một ngày sản xuất được năm trăm sản phẩm. Công nhân rất bận.",
         "options": [

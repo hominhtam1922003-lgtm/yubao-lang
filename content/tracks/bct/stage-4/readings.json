@@ -12,7 +12,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "到了新城市的第一天，Hà和Yubao一起开会，说本季度的计划。经理先发言，Yubao记录。",
+        "hanzi": "到了新城市的第一天，小河和玉宝一起开会，说本季度的计划。经理先发言，玉宝记录。",
         "vi": "Ngày đầu tiên tới thành phố mới, Hà và Yubao cùng họp, bàn kế hoạch của quý này. Quản lý phát biểu trước, Yubao ghi chép.",
         "tokens": [
           {
@@ -52,16 +52,16 @@
             "pinyin": ""
           },
           {
-            "w": "Hà",
-            "pinyin": ""
+            "w": "小河",
+            "pinyin": "Xiǎo hé"
           },
           {
             "w": "和",
             "pinyin": "hé"
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "一起",
@@ -117,8 +117,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "记录",
@@ -133,12 +133,12 @@
         "audioSlow": "audio/slow-39932d85493f.mp3"
       },
       {
-        "hanzi": "Yubao说，本季度的目标是销量增长，每个月要完成订单指标。预算里有运费和包装，成本不太高，利润也要增长。",
+        "hanzi": "玉宝说，本季度的目标是销量增长，每个月要完成订单指标。预算里有运费和包装，成本不太高，利润也要增长。",
         "vi": "Yubao nói, mục tiêu của quý này là doanh số tăng trưởng, mỗi tháng phải hoàn thành chỉ tiêu đơn hàng. Trong ngân sách có cước vận chuyển và bao bì, chi phí không quá cao, lợi nhuận cũng phải tăng.",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "说",
@@ -475,7 +475,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "今天，Yubao和Hà去调查新市场。他们先看客户的需求，再看对手的单价。",
+        "hanzi": "今天，玉宝和小河去调查新市场。他们先看客户的需求，再看对手的单价。",
         "vi": "Hôm nay, Yubao và Hà đi khảo sát thị trường mới. Họ xem nhu cầu của khách hàng trước, rồi xem đơn giá của đối thủ.",
         "tokens": [
           {
@@ -487,16 +487,16 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
             "pinyin": "hé"
           },
           {
-            "w": "Hà",
-            "pinyin": ""
+            "w": "小河",
+            "pinyin": "Xiǎo hé"
           },
           {
             "w": "去",
@@ -997,12 +997,12 @@
         "audioSlow": "audio/slow-ce139e01160a.mp3"
       },
       {
-        "hanzi": "Hà说，长期合作，双方都要满意。Yubao说，长期合作，双方共赢，我们还要加深合作。",
+        "hanzi": "小河说，长期合作，双方都要满意。玉宝说，长期合作，双方共赢，我们还要加深合作。",
         "vi": "Hà nói, hợp tác lâu dài thì hai bên đều phải hài lòng. Yubao nói, hợp tác lâu dài, hai bên cùng thắng, chúng ta còn phải tăng cường hợp tác.",
         "tokens": [
           {
-            "w": "Hà",
-            "pinyin": ""
+            "w": "小河",
+            "pinyin": "Xiǎo hé"
           },
           {
             "w": "说",
@@ -1045,8 +1045,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "说",
@@ -1756,7 +1756,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "到了一年的最后一天，Yubao和Hà到了最后一个城市。今天他们要和经理开会，说长期合作。这一年，他们去了很多城市，见了很多客户，也签订了很多合同。",
+        "hanzi": "到了一年的最后一天，玉宝和小河到了最后一个城市。今天他们要和经理开会，说长期合作。这一年，他们去了很多城市，见了很多客户，也签订了很多合同。",
         "vi": "Tới ngày cuối cùng của năm, Yubao và Hà tới thành phố cuối cùng. Hôm nay họ sẽ họp với quản lý, bàn hợp tác lâu dài. Năm nay, họ đã đi nhiều thành phố, gặp nhiều khách hàng và ký nhiều hợp đồng.",
         "tokens": [
           {
@@ -1796,16 +1796,16 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
             "pinyin": "hé"
           },
           {
-            "w": "Hà",
-            "pinyin": ""
+            "w": "小河",
+            "pinyin": "Xiǎo hé"
           },
           {
             "w": "到",
@@ -1980,7 +1980,7 @@
         "audioSlow": "audio/slow-2b1ccc79d71c.mp3"
       },
       {
-        "hanzi": "会上，经理先发言。他说，今年的业绩很好，订单和销量都增长了，双方都很满意。Yubao说，我们合作一年了，我们想做战略伙伴，长期合作，双方共赢。",
+        "hanzi": "会上，经理先发言。他说，今年的业绩很好，订单和销量都增长了，双方都很满意。玉宝说，我们合作一年了，我们想做战略伙伴，长期合作，双方共赢。",
         "vi": "Trong buổi họp, quản lý phát biểu trước. Anh nói, thành tích năm nay rất tốt, đơn hàng và doanh số đều tăng trưởng, hai bên đều rất hài lòng. Yubao nói, chúng ta hợp tác một năm rồi, chúng tôi muốn làm đối tác chiến lược, hợp tác lâu dài, hai bên cùng thắng.",
         "tokens": [
           {
@@ -2096,8 +2096,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "说",
@@ -2185,7 +2185,7 @@
         "audioSlow": "audio/slow-b5cf3dda4f8b.mp3"
       },
       {
-        "hanzi": "下午，双方签订了长期合同。经理在合同上盖章，合同生效了。Hà说，明年我们还要加深合作，开新市场。经理说，好，我们一起努力。",
+        "hanzi": "下午，双方签订了长期合同。经理在合同上盖章，合同生效了。小河说，明年我们还要加深合作，开新市场。经理说，好，我们一起努力。",
         "vi": "Buổi chiều, hai bên ký kết hợp đồng dài hạn. Quản lý đóng dấu lên hợp đồng, hợp đồng có hiệu lực. Hà nói, năm sau chúng ta còn phải tăng cường hợp tác, mở thị trường mới. Quản lý nói, được, chúng ta cùng nỗ lực.",
         "tokens": [
           {
@@ -2261,8 +2261,8 @@
             "pinyin": ""
           },
           {
-            "w": "Hà",
-            "pinyin": ""
+            "w": "小河",
+            "pinyin": "Xiǎo hé"
           },
           {
             "w": "说",
@@ -2357,7 +2357,7 @@
         "audioSlow": "audio/slow-d013ee8427b8.mp3"
       },
       {
-        "hanzi": "晚上是年会，大家一起吃饭。年会上先颁奖，再抽奖，大家都很开心。Yubao说，谢谢大家，今年我很开心。我们一起干杯，展望明年！明年见！",
+        "hanzi": "晚上是年会，大家一起吃饭。年会上先颁奖，再抽奖，大家都很开心。玉宝说，谢谢大家，今年我很开心。我们一起干杯，展望明年！明年见！",
         "vi": "Buổi tối là tiệc tất niên, mọi người cùng ăn cơm. Ở tiệc tất niên, trao giải trước, rồi bốc thăm trúng thưởng, mọi người đều rất vui. Yubao nói, cảm ơn mọi người, năm nay tôi rất vui. Chúng ta cùng nâng ly, hướng tới năm sau! Năm sau gặp lại!",
         "tokens": [
           {
@@ -2445,8 +2445,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "说",

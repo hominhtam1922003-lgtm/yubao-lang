@@ -543,7 +543,10 @@ export function verifyAudioIntegrity(options = {}) {
       const clean = k.trim();
       const stripped = clean.replace(/[.!?。！？]+$/g, '').trim();
 
-      const keyCheck = validateSpokenSourceText(k, lang);
+      const keyCheck = validateSpokenSourceText(k, lang, {
+        // Legacy UI onboarding brand samplePhrase owned by Tab B (OnboardingScreen.ts:46); its MP3 speaks 玉宝
+        latinExceptions: lang === 'zh' && clean === '你好！欢迎来到 Yubao。' ? ['Yubao'] : [],
+      });
       if (!keyCheck.ok) {
         invalidManifestKeys.push({ lang, key: k, audio: v, errors: keyCheck.errors });
       }

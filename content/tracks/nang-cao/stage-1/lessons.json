@@ -161,8 +161,8 @@
       {
         "speaker": "Cô Vương",
         "voiceRole": "formal",
-        "hanzi": "Yubao，你回来了！欢迎！",
-        "pinyin": "Yubao, nǐ huílái le! Huānyíng!",
+        "hanzi": "玉宝，你回来了！欢迎！",
+        "pinyin": "Yù bǎo, nǐ huílái le! Huānyíng!",
         "vi": "Yubao, em quay lại rồi! Chào mừng em!",
         "mode": "npc",
         "audio": "audio/formal-36cb12671c59.mp3"
@@ -643,8 +643,8 @@
       {
         "speaker": "Linh",
         "voiceRole": "female",
-        "hanzi": "Yubao，你来自哪里？",
-        "pinyin": "Yubao, nǐ láizì nǎlǐ?",
+        "hanzi": "玉宝，你来自哪里？",
+        "pinyin": "Yù bǎo, nǐ láizì nǎlǐ?",
         "vi": "Yubao, bạn đến từ đâu?",
         "mode": "npc",
         "audio": "audio/female-df9cbf5925b8.mp3",
@@ -1023,8 +1023,8 @@
       {
         "id": "lt-nc-t1-1",
         "speaker": "Linh",
-        "hanzi": "Yubao，你来自哪里？",
-        "pinyin": "Yubao, nǐ láizì nǎlǐ?",
+        "hanzi": "玉宝，你来自哪里？",
+        "pinyin": "Yù bǎo, nǐ láizì nǎlǐ?",
         "vi": "Yubao, bạn đến từ đâu?",
         "voiceRole": "female",
         "audio": "audio/female-df9cbf5925b8.mp3",
@@ -4877,8 +4877,8 @@
       {
         "id": "lt-nc-t6-1",
         "speaker": "Linh",
-        "hanzi": "Yubao，你怎么了？",
-        "pinyin": "Yubao, nǐ zěn me le?",
+        "hanzi": "玉宝，你怎么了？",
+        "pinyin": "Yù bǎo, nǐ zěn me le?",
         "vi": "Yubao, bạn sao vậy?",
         "voiceRole": "female",
         "audio": "audio/female-f4c718f1fb69.mp3",
@@ -6413,8 +6413,8 @@
       {
         "id": "lt-nc-t8-1",
         "speaker": "Linh",
-        "hanzi": "Yubao，你找到兼职了吗？",
-        "pinyin": "Yubao, nǐ zhǎo dào jiān zhí le ma?",
+        "hanzi": "玉宝，你找到兼职了吗？",
+        "pinyin": "Yù bǎo, nǐ zhǎo dào jiān zhí le ma?",
         "vi": "Yubao, bạn tìm được việc làm thêm chưa?",
         "voiceRole": "female",
         "audio": "audio/female-b15b34ed267e.mp3",
@@ -6731,7 +6731,7 @@
         "id": "st-nc-1-3",
         "skill": "doc",
         "promptVi": "Đọc đoạn văn và cho biết Yubao đã làm gì với vé của mình.",
-        "passageHanzi": "Yubao的航班延误了两个小时。Yubao不退票，他改签明天的航班。",
+        "passageHanzi": "玉宝的航班延误了两个小时。玉宝不退票，他改签明天的航班。",
         "passagePinyin": "Yubao de háng bān yán wù le liǎng gè xiǎo shí. Yubao bù tuì piào, tā gǎi qiān míng tiān de háng bān.",
         "passageVi": "Chuyến bay của Yubao bị chậm hai tiếng. Yubao không trả vé, cậu đổi sang chuyến bay ngày mai.",
         "options": [

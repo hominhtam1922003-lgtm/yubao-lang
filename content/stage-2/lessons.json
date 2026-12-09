@@ -29,8 +29,8 @@
           "audio": "audio/teacher-398a07927856.mp3"
         },
         {
-          "hanzi": "Linh周末在家画画。",
-          "pinyin": "Linh zhōu mò zài jiā huà huà.",
+          "hanzi": "小玲周末在家画画。",
+          "pinyin": "Xiǎo líng zhōu mò zài jiā huà huà.",
           "vi": "Linh cuối tuần vẽ tranh ở nhà.",
           "audio": "audio/teacher-dcc5518ea0c2.mp3"
         }
@@ -147,8 +147,8 @@
       {
         "speaker": "Linh",
         "voiceRole": "female",
-        "hanzi": "Yubao，周末你喜欢什么？",
-        "pinyin": "Yubao, zhōu mò nǐ xǐ huan shén me?",
+        "hanzi": "玉宝，周末你喜欢什么？",
+        "pinyin": "Yù bǎo, zhōu mò nǐ xǐ huan shén me?",
         "vi": "Yubao ơi, cuối tuần bạn thích gì?",
         "mode": "npc",
         "audio": "audio/female-4c83102b5eab.mp3"
@@ -336,7 +336,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ đúng: 「Linh很___画画。」",
         "hanziPrompt": "Linh很___画画。",
-        "pinyinPrompt": "Linh hěn ___ huà huà.",
+        "pinyinPrompt": "Xiǎo líng hěn ___ huà huà.",
         "options": [
           {
             "label": "喜欢",
@@ -375,7 +375,7 @@
         "kind": "meaning-choice",
         "promptVi": "「Yubao唱歌很好！」 nghĩa là gì?",
         "hanziPrompt": "Yubao唱歌很好！",
-        "pinyinPrompt": "Yubao chàng gē hěn hǎo!",
+        "pinyinPrompt": "Yù bǎo chàng gē hěn hǎo!",
         "options": [
           {
             "label": "Yubao hát rất hay!",
@@ -520,8 +520,8 @@
       {
         "id": "tr-9-1",
         "speaker": "Linh",
-        "hanzi": "Yubao，周末你喜欢做什么？",
-        "pinyin": "Yubao, zhōu mò nǐ xǐ huan zuò shén me?",
+        "hanzi": "玉宝，周末你喜欢做什么？",
+        "pinyin": "Yù bǎo, zhōu mò nǐ xǐ huan zuò shén me?",
         "vi": "Yubao ơi, cuối tuần bạn thích làm gì?",
         "voiceRole": "female",
         "audio": "audio/female-af5aa57c8cb0.mp3",
@@ -955,8 +955,8 @@
       {
         "speaker": "Linh",
         "voiceRole": "female",
-        "hanzi": "Yubao，今天天气好吗？下雨吗？",
-        "pinyin": "Yubao, jīn tiān tiān qì hǎo ma? xià yǔ ma?",
+        "hanzi": "玉宝，今天天气好吗？下雨吗？",
+        "pinyin": "Yù bǎo, jīn tiān tiān qì hǎo ma? xià yǔ ma?",
         "vi": "Yubao ơi, thời tiết hôm nay tốt không? Có mưa không?",
         "mode": "npc",
         "audio": "audio/female-0f663a5f6d6d.mp3"
@@ -1326,8 +1326,8 @@
       {
         "id": "tr-10-1",
         "speaker": "Linh",
-        "hanzi": "Yubao，今天天气怎么样？会下雨吗？",
-        "pinyin": "Yubao, jīn tiān tiān qì zěn me yàng? huì xià yǔ ma?",
+        "hanzi": "玉宝，今天天气怎么样？会下雨吗？",
+        "pinyin": "Yù bǎo, jīn tiān tiān qì zěn me yàng? huì xià yǔ ma?",
         "vi": "Yubao ơi, thời tiết hôm nay thế nào? Có mưa không?",
         "voiceRole": "female",
         "audio": "audio/female-9601a38e4720.mp3",
@@ -2566,8 +2566,8 @@
       {
         "speaker": "Đồng nghiệp",
         "voiceRole": "female",
-        "hanzi": "Yubao，你工作忙吗？",
-        "pinyin": "Yubao, nǐ gōng zuò máng ma?",
+        "hanzi": "玉宝，你工作忙吗？",
+        "pinyin": "Yù bǎo, nǐ gōng zuò máng ma?",
         "vi": "Yubao ơi, công việc của bạn có bận không?",
         "mode": "npc",
         "audio": "audio/female-27abd37288cf.mp3"
@@ -2936,8 +2936,8 @@
       {
         "id": "tr-12-1",
         "speaker": "Đồng nghiệp",
-        "hanzi": "Yubao，你最近工作忙吗？",
-        "pinyin": "Yubao, nǐ zuì jìn gōng zuò máng ma?",
+        "hanzi": "玉宝，你最近工作忙吗？",
+        "pinyin": "Yù bǎo, nǐ zuì jìn gōng zuò máng ma?",
         "vi": "Yubao ơi, dạo này công việc của bạn có bận không?",
         "voiceRole": "female",
         "audio": "audio/female-d9dda577a042.mp3",
@@ -4395,7 +4395,7 @@
           "Yubao的"
         ],
         "answer": "Yubao的房间在四楼",
-        "pinyinPrompt": "Yubao de fáng jiān zài sì lóu"
+        "pinyinPrompt": "Yù bǎo de fáng jiān zài sì lóu"
       },
       {
         "id": "ex-t14-6",
@@ -4646,7 +4646,7 @@
         "id": "ng14-3",
         "kind": "listen-tiles",
         "promptVi": "Nghe câu hoàn chỉnh và chạm thẻ theo đúng thứ tự:",
-        "audioText": "Yubao的新房间在四楼",
+        "audioText": "玉宝的新房间在四楼",
         "tiles": [
           "四楼",
           "在",
@@ -4983,8 +4983,8 @@
       {
         "speaker": "Linh",
         "voiceRole": "female",
-        "hanzi": "Yubao，你的房间好吗？",
-        "pinyin": "Yubao, nǐ de fáng jiān hǎo ma?",
+        "hanzi": "玉宝，你的房间好吗？",
+        "pinyin": "Yù bǎo, nǐ de fáng jiān hǎo ma?",
         "vi": "Yubao ơi, phòng của bạn tốt không?",
         "mode": "npc",
         "audio": "audio/female-0c72a7ccdcdf.mp3"
@@ -5356,8 +5356,8 @@
       {
         "id": "tr-15-1",
         "speaker": "Linh",
-        "hanzi": "Yubao，你搬进新房间了吗？",
-        "pinyin": "Yubao, nǐ bān jìn xīn fáng jiān le ma?",
+        "hanzi": "玉宝，你搬进新房间了吗？",
+        "pinyin": "Yù bǎo, nǐ bān jìn xīn fáng jiān le ma?",
         "vi": "Yubao ơi, bạn chuyển vào phòng mới chưa?",
         "voiceRole": "female",
         "audio": "audio/female-6b89c62c4937.mp3",
@@ -5854,8 +5854,8 @@
       {
         "speaker": "Linh",
         "voiceRole": "female",
-        "hanzi": "Yubao，你网购的东西送了吗？用银行卡付款方便吗？",
-        "pinyin": "Yubao, nǐ wǎng gòu de dōng xi sòng le ma? yòng yín háng kǎ fù kuǎn fāng biàn ma?",
+        "hanzi": "玉宝，你网购的东西送了吗？用银行卡付款方便吗？",
+        "pinyin": "Yù bǎo, nǐ wǎng gòu de dōng xi sòng le ma? yòng yín háng kǎ fù kuǎn fāng biàn ma?",
         "vi": "Yubao ơi, đồ bạn mua online giao tới chưa? Trả bằng thẻ ngân hàng tiện không?",
         "mode": "npc",
         "audio": "audio/female-0e2cbe89b627.mp3",

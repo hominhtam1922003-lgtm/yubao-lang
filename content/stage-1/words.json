@@ -10,8 +10,8 @@
     "mnemonic": "Hai người (亻) gặp nhau chúc điều tốt đẹp (好 = mẹ 女 bế con 子).",
     "examples": [
       {
-        "hanzi": "你好！我是Yubao。",
-        "pinyin": "nǐ hǎo! wǒ shì Yubao.",
+        "hanzi": "你好！我是玉宝。",
+        "pinyin": "nǐ hǎo! wǒ shì Yù bǎo.",
         "vi": "Xin chào! Mình là Yubao.",
         "audio": "audio/teacher-cf7ba996ebdc.mp3"
       },
@@ -231,8 +231,8 @@
     "mnemonic": "Chữ 我 như bàn tay cầm cây giáo bảo vệ chính mình.",
     "examples": [
       {
-        "hanzi": "我叫Yubao，你好！",
-        "pinyin": "wǒ jiào Yubao, nǐ hǎo!",
+        "hanzi": "我叫玉宝，你好！",
+        "pinyin": "wǒ jiào Yù bǎo, nǐ hǎo!",
         "vi": "Mình tên là Yubao, xin chào!",
         "audio": "audio/teacher-a1165a6c8d53.mp3"
       },
@@ -760,8 +760,8 @@
     "mnemonic": "Gắn với bộ 寸, ghi nhớ cụm 「对」 (duì) = đúng, đối diện.",
     "examples": [
       {
-        "pinyin": "duì, wǒ shì Yubao.",
-        "hanzi": "对，我是Yubao。",
+        "pinyin": "duì, wǒ shì Yù bǎo.",
+        "hanzi": "对，我是玉宝。",
         "vi": "Đúng, mình là Yubao.",
         "audio": "audio/teacher-44f77382ab20.mp3"
       },
@@ -4256,8 +4256,8 @@
         "audio": "audio/teacher-25de9622f689.mp3"
       },
       {
-        "hanzi": "Yubao很爱学习中文。",
-        "pinyin": "Yubao hěn ài xué xí Zhōng wén.",
+        "hanzi": "玉宝很爱学习中文。",
+        "pinyin": "Yù bǎo hěn ài xué xí Zhōng wén.",
         "vi": "Yubao rất yêu việc học tiếng Trung.",
         "audio": "audio/teacher-be765a85b3a0.mp3"
       }

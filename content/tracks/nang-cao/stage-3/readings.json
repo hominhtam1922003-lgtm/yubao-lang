@@ -12,20 +12,20 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "Yubao和Linh在海边说话。Linh问Yubao:你对学习汉语有什么看法?Yubao说:我的看法是,学习汉语要多说话,多交流。",
+        "hanzi": "玉宝和小玲在海边说话。小玲问玉宝:你对学习汉语有什么看法?玉宝说:我的看法是,学习汉语要多说话,多交流。",
         "vi": "Yubao và Linh nói chuyện ở bờ biển. Linh hỏi Yubao: bạn có quan điểm gì về việc học tiếng Trung? Yubao nói: quan điểm của mình là học tiếng Trung phải nói nhiều, trao đổi nhiều.",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
             "pinyin": "hé"
           },
           {
-            "w": "Linh",
-            "pinyin": "Linh"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "在",
@@ -44,16 +44,16 @@
             "pinyin": ""
           },
           {
-            "w": "Linh",
-            "pinyin": "Linh"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "问",
             "pinyin": "wèn"
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": ":",
@@ -93,8 +93,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "说",
@@ -167,12 +167,12 @@
         "audioSlow": "audio/slow-ec29354717b5.mp3"
       },
       {
-        "hanzi": "Linh有别的看法。她说:在线学习也可以交流,而且很方便。Yubao说:我的理由是,在学校可以常常和同学说话。",
+        "hanzi": "小玲有别的看法。她说:在线学习也可以交流,而且很方便。玉宝说:我的理由是,在学校可以常常和同学说话。",
         "vi": "Linh có cách nhìn khác. Cô ấy nói: học trực tuyến cũng có thể trao đổi, hơn nữa rất tiện. Yubao nói: lý do của mình là ở trường có thể thường xuyên nói chuyện với bạn học.",
         "tokens": [
           {
-            "w": "Linh",
-            "pinyin": "Linh"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "有",
@@ -249,8 +249,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "说",
@@ -317,7 +317,7 @@
         "audioSlow": "audio/slow-a02500237472.mp3"
       },
       {
-        "hanzi": "最后,他们都笑了。Yubao说:总之,多交流就会进步。他们总结了今天的看法,然后一起去喝茶。",
+        "hanzi": "最后,他们都笑了。玉宝说:总之,多交流就会进步。他们总结了今天的看法,然后一起去喝茶。",
         "vi": "Cuối cùng, hai bạn đều cười. Yubao nói: tóm lại, trao đổi nhiều sẽ tiến bộ. Hai bạn tổng kết lại quan điểm hôm nay, rồi cùng đi uống trà.",
         "tokens": [
           {
@@ -345,8 +345,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "说",
@@ -505,7 +505,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "去年,Yubao和Linh一起去旅游。那天的事,Yubao到现在还常常回忆。他说,那是他最难忘的一天。",
+        "hanzi": "去年,玉宝和小玲一起去旅游。那天的事,玉宝到现在还常常回忆。他说,那是他最难忘的一天。",
         "vi": "Năm ngoái, Yubao và Linh cùng đi du lịch. Chuyện hôm đó, đến giờ Yubao vẫn thường nhớ lại. Anh ấy nói, đó là ngày khó quên nhất của anh ấy.",
         "tokens": [
           {
@@ -517,16 +517,16 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
             "pinyin": "hé"
           },
           {
-            "w": "Linh",
-            "pinyin": "Linh"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "一起",
@@ -565,8 +565,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "到",
@@ -642,7 +642,7 @@
         "audioSlow": "audio/slow-737f2abc70f7.mp3"
       },
       {
-        "hanzi": "当时,他们在车站等火车。Yubao差点儿丢了手机,他很紧张。Linh也帮他找手机。",
+        "hanzi": "当时,他们在车站等火车。玉宝差点儿丢了手机,他很紧张。小玲也帮他找手机。",
         "vi": "Lúc đó, hai bạn đang ở ga chờ tàu. Yubao suýt làm mất điện thoại, anh ấy rất lo lắng. Linh cũng giúp anh ấy tìm điện thoại.",
         "tokens": [
           {
@@ -678,8 +678,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "差点儿",
@@ -718,8 +718,8 @@
             "pinyin": ""
           },
           {
-            "w": "Linh",
-            "pinyin": "Linh"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "也",
@@ -750,7 +750,7 @@
         "audioSlow": "audio/slow-50c96a50d627.mp3"
       },
       {
-        "hanzi": "幸好,一位老师找到了手机。Yubao对这件事的印象很好。他说:以后旅游,我要更小心。",
+        "hanzi": "幸好,一位老师找到了手机。玉宝对这件事的印象很好。他说:以后旅游,我要更小心。",
         "vi": "May mà một thầy cô đã tìm thấy điện thoại. Chuyện này để lại cho Yubao ấn tượng rất sâu sắc. Anh ấy nói: sau này đi du lịch, mình phải cẩn thận hơn.",
         "tokens": [
           {
@@ -786,8 +786,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "对",
@@ -933,20 +933,20 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "Yubao和Linh来到一个老城市。Linh问:这里和以前一样吗?Yubao说:不一样了,变化很大。",
+        "hanzi": "玉宝和小玲来到一个老城市。小玲问:这里和以前一样吗?玉宝说:不一样了,变化很大。",
         "vi": "Yubao và Linh đến một thành phố cổ. Linh hỏi: ở đây có giống như trước không? Yubao nói: không giống nữa, thay đổi rất lớn.",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
             "pinyin": "hé"
           },
           {
-            "w": "Linh",
-            "pinyin": "Linh"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "来到",
@@ -973,8 +973,8 @@
             "pinyin": ""
           },
           {
-            "w": "Linh",
-            "pinyin": "Linh"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "问",
@@ -1009,8 +1009,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "说",
@@ -1202,7 +1202,7 @@
         "audioSlow": "audio/slow-c80e3d5d0ad0.mp3"
       },
       {
-        "hanzi": "但是,有历史的老房子没有变。城市保留了老房子,因为老房子是城市的历史。Yubao说:新的和老的都很好。",
+        "hanzi": "但是,有历史的老房子没有变。城市保留了老房子,因为老房子是城市的历史。玉宝说:新的和老的都很好。",
         "vi": "Nhưng nhà cũ có lịch sử thì không thay đổi. Thành phố giữ lại chúng, vì chúng là lịch sử của thành phố. Yubao nói: cái mới và cái cũ đều rất tốt.",
         "tokens": [
           {
@@ -1303,8 +1303,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "说",
@@ -1413,20 +1413,20 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "Yubao和Linh在公园里走。公园里有很多垃圾,Yubao说:这样不好。垃圾太多,会污染环境,公园也不漂亮了。",
+        "hanzi": "玉宝和小玲在公园里走。公园里有很多垃圾,玉宝说:这样不好。垃圾太多,会污染环境,公园也不漂亮了。",
         "vi": "Yubao và Linh đi dạo trong công viên. Trong công viên có rất nhiều rác, Yubao nói: như vậy không tốt. Rác quá nhiều sẽ làm ô nhiễm môi trường, công viên cũng không đẹp nữa.",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
             "pinyin": "hé"
           },
           {
-            "w": "Linh",
-            "pinyin": "Linh"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "在",
@@ -1474,8 +1474,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "说",
@@ -1559,12 +1559,12 @@
         "audioSlow": "audio/slow-c62ed79885ff.mp3"
       },
       {
-        "hanzi": "Linh说:我们把垃圾分类,放好吧。他们先分类,然后把垃圾放好。公园很快就干净了,大家都很开心。",
+        "hanzi": "小玲说:我们把垃圾分类,放好吧。他们先分类,然后把垃圾放好。公园很快就干净了,大家都很开心。",
         "vi": "Linh nói: chúng mình phân loại rác và để gọn nhé. Hai bạn phân loại trước, rồi để rác gọn gàng. Công viên nhanh chóng sạch sẽ, mọi người đều rất vui.",
         "tokens": [
           {
-            "w": "Linh",
-            "pinyin": "Linh"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "说",
@@ -1701,12 +1701,12 @@
         "audioSlow": "audio/slow-b3fd27941c5e.mp3"
       },
       {
-        "hanzi": "Yubao说:在家,我们也应该节约水,节约电。环保是大家的事,不是一个人的事。为了我们的城市,我们从今天开始做环保。",
+        "hanzi": "玉宝说:在家,我们也应该节约水,节约电。环保是大家的事,不是一个人的事。为了我们的城市,我们从今天开始做环保。",
         "vi": "Yubao nói: ở nhà, chúng mình cũng nên tiết kiệm nước, tiết kiệm điện. Bảo vệ môi trường là việc của mọi người, không phải việc của một người. Vì thành phố của chúng mình, chúng mình bắt đầu bảo vệ môi trường từ hôm nay.",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "说",
@@ -1929,20 +1929,20 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "Yubao和Linh一起去看电影。这个电影的情节很好，主角是一个学生。",
+        "hanzi": "玉宝和小玲一起去看电影。这个电影的情节很好，主角是一个学生。",
         "vi": "Yubao và Linh cùng đi xem phim. Tình tiết của bộ phim này rất hay, nhân vật chính là một học sinh.",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
             "pinyin": "hé"
           },
           {
-            "w": "Linh",
-            "pinyin": "Linh"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "一起",
@@ -2107,7 +2107,7 @@
         "audioSlow": "audio/slow-97198ef5599a.mp3"
       },
       {
-        "hanzi": "结局很好，大家都很高兴。Yubao推荐Linh也看这个电影，还推荐她看这本书。",
+        "hanzi": "结局很好，大家都很高兴。玉宝推荐小玲也看这个电影，还推荐她看这本书。",
         "vi": "Kết cục rất đẹp, mọi người đều rất vui. Yubao giới thiệu Linh cũng xem bộ phim này, còn giới thiệu cô ấy đọc cuốn sách này.",
         "tokens": [
           {
@@ -2147,16 +2147,16 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "推荐",
             "pinyin": "tuī jiàn"
           },
           {
-            "w": "Linh",
-            "pinyin": "Linh"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "也",
@@ -2272,7 +2272,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "今天Yubao和Linh去参加朋友的婚礼。新娘很漂亮，大家都很高兴。",
+        "hanzi": "今天玉宝和小玲去参加朋友的婚礼。新娘很漂亮，大家都很高兴。",
         "vi": "Hôm nay Yubao và Linh đi dự đám cưới của bạn. Cô dâu rất xinh đẹp, mọi người đều rất vui.",
         "tokens": [
           {
@@ -2280,16 +2280,16 @@
             "pinyin": "jīn tiān"
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
             "pinyin": "hé"
           },
           {
-            "w": "Linh",
-            "pinyin": "Linh"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "去",
@@ -2437,12 +2437,12 @@
         "audioSlow": "audio/slow-3d90a08d0229.mp3"
       },
       {
-        "hanzi": "Yubao说：祝福你们，身体健康，大家都很高兴！大家听了都很感动。",
+        "hanzi": "玉宝说：祝福你们，身体健康，大家都很高兴！大家听了都很感动。",
         "vi": "Yubao nói: chúc phúc cho các bạn, luôn khỏe mạnh, mọi người đều vui vẻ! Mọi người nghe xong đều rất cảm động.",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "说",
@@ -2587,7 +2587,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "冬天很冷，Yubao和Linh一起去看雪。Linh说她很冷，Yubao笑了。",
+        "hanzi": "冬天很冷，玉宝和小玲一起去看雪。小玲说她很冷，玉宝笑了。",
         "vi": "Mùa đông rất lạnh, Yubao và Linh cùng đi ngắm tuyết. Linh nói cô ấy rất lạnh, Yubao bật cười.",
         "tokens": [
           {
@@ -2607,16 +2607,16 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
             "pinyin": "hé"
           },
           {
-            "w": "Linh",
-            "pinyin": "Linh"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "一起",
@@ -2639,8 +2639,8 @@
             "pinyin": ""
           },
           {
-            "w": "Linh",
-            "pinyin": "Linh"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "说",
@@ -2663,8 +2663,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "笑",
@@ -2683,12 +2683,12 @@
         "audioSlow": "audio/slow-0a18f7dd77c8.mp3"
       },
       {
-        "hanzi": "Linh很难过，她觉得Yubao不喜欢她。其实这是误会，Yubao不是那个意思。",
+        "hanzi": "小玲很难过，她觉得玉宝不喜欢她。其实这是误会，玉宝不是那个意思。",
         "vi": "Linh rất buồn, cô ấy cảm thấy Yubao không thích mình. Thật ra đây là hiểu lầm, Yubao không có ý đó.",
         "tokens": [
           {
-            "w": "Linh",
-            "pinyin": "Linh"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "很",
@@ -2711,8 +2711,8 @@
             "pinyin": "jué de"
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "不",
@@ -2752,8 +2752,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "不",
@@ -2784,20 +2784,20 @@
         "audioSlow": "audio/slow-988b4060951e.mp3"
       },
       {
-        "hanzi": "Yubao向Linh道歉，说：请你谅解。Linh笑了，说：没关系，我们和好吧。他们的矛盾不大，很快就好了。",
+        "hanzi": "玉宝向小玲道歉，说：请你谅解。小玲笑了，说：没关系，我们和好吧。他们的矛盾不大，很快就好了。",
         "vi": "Yubao xin lỗi Linh, nói: mong bạn thông cảm. Linh cười, nói: không sao, chúng mình làm hòa nhé. Mâu thuẫn của họ không lớn, rất nhanh đã ổn.",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "向",
             "pinyin": "xiàng"
           },
           {
-            "w": "Linh",
-            "pinyin": "Linh"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "道歉",
@@ -2833,8 +2833,8 @@
             "pinyin": ""
           },
           {
-            "w": "Linh",
-            "pinyin": "Linh"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "笑",
@@ -2986,12 +2986,12 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "Linh在网上看到一个新闻，很多人转发。她问Yubao：这是真的吗？",
+        "hanzi": "小玲在网上看到一个新闻，很多人转发。她问玉宝：这是真的吗？",
         "vi": "Linh thấy một tin tức trên mạng, rất nhiều người chuyển tiếp. Cô ấy hỏi Yubao: đây có thật không?",
         "tokens": [
           {
-            "w": "Linh",
-            "pinyin": "Linh"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "在",
@@ -3051,8 +3051,8 @@
             "pinyin": "wèn"
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "：",
@@ -3083,12 +3083,12 @@
         "audioSlow": "audio/slow-fa04b1039c88.mp3"
       },
       {
-        "hanzi": "Yubao说：先看新闻再说。谣言不一定是真的，不要很快转发。",
+        "hanzi": "玉宝说：先看新闻再说。谣言不一定是真的，不要很快转发。",
         "vi": "Yubao nói: xem tin tức trước rồi hãy nói. Tin đồn chưa chắc là thật, đừng chuyển tiếp quá nhanh.",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "说",
@@ -3169,7 +3169,7 @@
         "audioSlow": "audio/slow-29c04080eb87.mp3"
       },
       {
-        "hanzi": "后来新闻说，这是谣言。Yubao还说：隐私很重要，网上广告很多，我们要小心。Linh说：我明白了。",
+        "hanzi": "后来新闻说，这是谣言。玉宝还说：隐私很重要，网上广告很多，我们要小心。小玲说：我明白了。",
         "vi": "Sau đó tin tức nói đây là tin đồn. Yubao còn nói: sự riêng tư rất quan trọng, trên mạng quảng cáo rất nhiều, chúng mình phải cẩn thận. Linh nói: mình hiểu rồi.",
         "tokens": [
           {
@@ -3206,8 +3206,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "还",
@@ -3274,8 +3274,8 @@
             "pinyin": ""
           },
           {
-            "w": "Linh",
-            "pinyin": "Linh"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "说",
@@ -3366,7 +3366,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "这一站，Yubao和Linh先说看法，举例证明，还总结了很多故事。他们回忆当时去过的地方，印象很好。",
+        "hanzi": "这一站，玉宝和小玲先说看法，举例证明，还总结了很多故事。他们回忆当时去过的地方，印象很好。",
         "vi": "Ở chặng này, Yubao và Linh đầu tiên bày tỏ quan điểm, lấy ví dụ chứng minh, còn tổng kết rất nhiều câu chuyện. Họ nhớ lại những nơi đã đi qua lúc đó, ấn tượng rất tốt.",
         "tokens": [
           {
@@ -3386,16 +3386,16 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
             "pinyin": "hé"
           },
           {
-            "w": "Linh",
-            "pinyin": "Linh"
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "先",
@@ -3646,7 +3646,7 @@
         "audioSlow": "audio/slow-cdd7e7cb4581.mp3"
       },
       {
-        "hanzi": "后来他们看电影，情节让Yubao很感动；又参加婚礼，祝福新娘。路上有一点儿误会，Yubao道歉了，他们很快和好了。",
+        "hanzi": "后来他们看电影，情节让玉宝很感动；又参加婚礼，祝福新娘。路上有一点儿误会，玉宝道歉了，他们很快和好了。",
         "vi": "Sau đó họ xem phim, tình tiết khiến Yubao rất cảm động; rồi dự đám cưới, chúc phúc cho cô dâu. Trên đường có một chút hiểu lầm, Yubao đã xin lỗi, họ rất nhanh đã làm hòa.",
         "tokens": [
           {
@@ -3678,8 +3678,8 @@
             "pinyin": "ràng"
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "很",
@@ -3739,8 +3739,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": "Yubao"
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "道歉",

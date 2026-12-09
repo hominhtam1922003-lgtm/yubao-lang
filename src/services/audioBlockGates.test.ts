@@ -736,4 +736,44 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(audit.round4Spotlight.wang.verdict).toBe('deep');
     expect(audit.round4Spotlight.ke).toBeTruthy();
   }, 15_000);
+
+  it('Tab C (YL-048): 0 token Latin ngoài whitelist trong toàn kho ZH, cổng cứng chặn LATIN_TOKENS_IN_ZH, giữ whitelist Wi-Fi/SSH & bằng chứng Whisper >= 20 file', () => {
+    const all = verifyAllContentReadings({ root: ROOT });
+    expect(all.yl048.ok).toBe(true);
+    expect(all.yl048.fieldsChecked).toBeGreaterThanOrEqual(18_000);
+    expect(all.yl048.violations).toEqual([]);
+
+    // Cổng cứng chặn tên riêng Latin ngoài whitelist (SPEC-YL-048 mục 4.2)
+    const badLatin = validateSpokenSourceText('我是Yubao', 'zh');
+    expect(badLatin.ok).toBe(false);
+    expect(badLatin.errors).toContain('LATIN_TOKENS_IN_ZH:Yubao');
+
+    const badGate1 = runGate1TextAndAsr(
+      { lang: 'zh', text: '我是Yubao' },
+      { transcript: '我是玉宝', language: 'zh', silenceTrimmed: true },
+    );
+    expect(badGate1.status).toBe('FAIL');
+    expect(badGate1.issues.some((s: string) => s.includes('LATIN_TOKENS_IN_ZH:Yubao'))).toBe(true);
+
+    // Whitelist kỹ thuật hợp lệ vẫn PASS
+    expect(validateSpokenSourceText('这里有Wi-Fi吗？', 'zh').ok).toBe(true);
+    expect(validateSpokenSourceText('我经常使用SSH来远程连接到我的电脑。', 'zh').ok).toBe(true);
+    expect(validateSpokenSourceText('你好！我是玉宝。', 'zh').ok).toBe(true);
+
+    // Bằng chứng Whisper khoá zh sau sinh lại (>= 20 file, phủ đủ 9 tên riêng)
+    const verify = JSON.parse(
+      fs.readFileSync(path.join(ROOT, 'docs/audit/yl-048-whisper-verify.json'), 'utf8'),
+    ) as {
+      totalRegenerated: number;
+      sampleChecked: number;
+      samplePassed: number;
+      namesCovered: string[];
+    };
+    expect(verify.totalRegenerated).toBeGreaterThanOrEqual(490);
+    expect(verify.sampleChecked).toBeGreaterThanOrEqual(20);
+    expect(verify.samplePassed).toBe(verify.sampleChecked);
+    for (const name of ['玉宝', '小玲', '小安', '比尔', '约翰', '梅格', '爱丽丝', '简', '安妮']) {
+      expect(verify.namesCovered).toContain(name);
+    }
+  }, 15_000);
 });

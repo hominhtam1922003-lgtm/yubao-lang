@@ -16,7 +16,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "今天下午，Yubao、小玲和小明一起在教室讨论秋日文化节的活动计划。",
+        "hanzi": "今天下午，玉宝、小玲和小明一起在教室讨论秋日文化节的活动计划。",
         "vi": "Chiều nay, Yubao, Tiểu Linh và Tiểu Minh cùng nhau thảo luận kế hoạch hoạt động Lễ hội văn hóa mùa thu trong phòng học.",
         "audio": "audio/story-5dd05ee61cf0.mp3",
         "tokens": [
@@ -33,8 +33,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "、",
@@ -117,13 +117,13 @@
         "audioSlow": "audio/slow-09802b39f823.mp3"
       },
       {
-        "hanzi": "Yubao先说出了自己的观点：他认为可以办一个中越茶文化体验角，理由是大家都很喜欢喝茶。",
+        "hanzi": "玉宝先说出了自己的观点：他认为可以办一个中越茶文化体验角，理由是大家都很喜欢喝茶。",
         "vi": "Yubao nêu quan điểm của mình trước: cậu cho rằng có thể mở một góc trải nghiệm văn hóa trà Việt-Trung, lý do là mọi người đều thích uống trà.",
         "audio": "audio/story-53703743edb6.mp3",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "先",
@@ -578,7 +578,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "讨论结束后，Yubao和小玲在公园一边散步，一边聊起了对未来的梦想。",
+        "hanzi": "讨论结束后，玉宝和小玲在公园一边散步，一边聊起了对未来的梦想。",
         "vi": "Sau khi thảo luận xong, Yubao và Tiểu Linh vừa đi dạo trong công viên vừa trò chuyện về ước mơ tương lai.",
         "audio": "audio/story-c41f7b8ec192.mp3",
         "tokens": [
@@ -599,8 +599,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
@@ -676,13 +676,13 @@
         "audioSlow": "audio/slow-efc9c3c03bf9.mp3"
       },
       {
-        "hanzi": "Yubao说，刚来中国时他连点奶茶都紧张，但现在他的目标是成为中越文化交流的桥梁。",
+        "hanzi": "玉宝说，刚来中国时他连点奶茶都紧张，但现在他的目标是成为中越文化交流的桥梁。",
         "vi": "Yubao nói lúc mới sang Trung Quốc ngay cả gọi trà sữa cậu cũng hồi hộp, nhưng giờ mục tiêu của cậu là trở thành cầu nối giao lưu văn hóa Việt-Trung.",
         "audio": "audio/story-cb901421c04b.mp3",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "说",
@@ -1188,13 +1188,13 @@
         "audioSlow": "audio/slow-c4835e93f434.mp3"
       },
       {
-        "hanzi": "Yubao每天都会在智能手机上打开学习软件，按科学间隔复习生词和例句。",
+        "hanzi": "玉宝每天都会在智能手机上打开学习软件，按科学间隔复习生词和例句。",
         "vi": "Mỗi ngày Yubao đều mở ứng dụng học tập trên điện thoại thông minh, ôn từ mới và câu ví dụ theo chu kỳ khoa học.",
         "audio": "audio/story-3da4eef96a65.mp3",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "每",
@@ -1397,7 +1397,7 @@
         "audioSlow": "audio/slow-873625e31b81.mp3"
       },
       {
-        "hanzi": "不过Yubao认为，科技只是好帮手，真正把语言学好还是要靠自己的坚持和交流！",
+        "hanzi": "不过玉宝认为，科技只是好帮手，真正把语言学好还是要靠自己的坚持和交流！",
         "vi": "Tuy nhiên Yubao cho rằng công nghệ chỉ là trợ thủ đắc lực, để thực sự giỏi ngoại ngữ vẫn cần dựa vào sự kiên trì và giao tiếp của chính mình!",
         "audio": "audio/story-e4234e9bbc9d.mp3",
         "tokens": [
@@ -1410,8 +1410,8 @@
             "pinyin": "guò"
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "认为",
@@ -1580,7 +1580,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "秋日文化节终于开始了！Yubao和小玲的茶文化展位前人来人往，非常热闹。",
+        "hanzi": "秋日文化节终于开始了！玉宝和小玲的茶文化展位前人来人往，非常热闹。",
         "vi": "Lễ hội văn hóa mùa thu cuối cùng đã khai mạc! Trước gian hàng văn hóa trà của Yubao và Tiểu Linh người qua lại tấp nập, vô cùng náo nhiệt.",
         "audio": "audio/story-bc065f0746ec.mp3",
         "tokens": [
@@ -1617,8 +1617,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
@@ -1809,13 +1809,13 @@
         "audioSlow": "audio/slow-61adffe1f750.mp3"
       },
       {
-        "hanzi": "Yubao保持冷静，先问清楚情况，然后马上联系会场工作人员一起想办法寻找。",
+        "hanzi": "玉宝保持冷静，先问清楚情况，然后马上联系会场工作人员一起想办法寻找。",
         "vi": "Yubao giữ bình tĩnh, hỏi rõ tình hình trước rồi lập tức liên hệ nhân viên hội trường cùng tìm cách hỗ trợ.",
         "audio": "audio/story-cb8e94c1a960.mp3",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "保",
@@ -1916,7 +1916,7 @@
         "audioSlow": "audio/slow-c7ffe1bb4865.mp3"
       },
       {
-        "hanzi": "十分钟后，工作人员在茶桌旁边找到了手机！女士非常感谢Yubao的热心帮忙，Yubao笑着说：「不麻烦，能帮到您我很开心！」",
+        "hanzi": "十分钟后，工作人员在茶桌旁边找到了手机！女士非常感谢玉宝的热心帮忙，玉宝笑着说：「不麻烦，能帮到您我很开心！」",
         "vi": "Mười phút sau, nhân viên tìm thấy điện thoại ngay cạnh bàn trà! Vị khách vô cùng cảm ơn sự giúp đỡ nhiệt tình của Yubao, Yubao cười đáp: 'Không phiền đâu ạ, giúp được chị em rất vui!'",
         "audio": "audio/story-0011604aa446.mp3",
         "tokens": [
@@ -1994,8 +1994,8 @@
             "isNew": true
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "的",
@@ -2019,8 +2019,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "笑",
@@ -2150,7 +2150,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "秋天的体育场特别热闹。 Yubao和同学们一起去参加学校的体育运动会。虽然大家都觉得有一些紧张，但是Yubao看到很多体育老师在准备，心里觉得很有信心。大家一起看体育报纸，大家也说运动会的事情。",
+        "hanzi": "秋天的体育场特别热闹。 玉宝和同学们一起去参加学校的体育运动会。虽然大家都觉得有一些紧张，但是玉宝看到很多体育老师在准备，心里觉得很有信心。大家一起看体育报纸，大家也说运动会的事情。",
         "vi": "Sân vận động mùa thu đặc biệt náo nhiệt. Yubao và các bạn cùng nhau đi tham gia đại hội thể thao của trường. Mặc dù mọi người đều cảm thấy có chút căng thẳng, nhưng Yubao thấy rất nhiều giáo viên thể dục đang chuẩn bị, trong lòng cảm thấy rất tự tin. Mọi người cùng nhau đọc báo thể dục, mọi người cũng nói về các sự việc của đại hội.",
         "audio": "audio/story-cc9d6166c73c.mp3",
         "tokens": [
@@ -2179,8 +2179,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
@@ -2260,8 +2260,8 @@
             "pinyin": "dàn shì"
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "看到",
@@ -2378,7 +2378,7 @@
         "audioSlow": "audio/slow-ab7ee892a604.mp3"
       },
       {
-        "hanzi": "运动会上， Yubao准备了一个关于体育的新想法。他拿着报纸，去给同学们介绍这个体育建议。 Yubao认为体育运动可以帮助大家更好地学习。小明和小美也觉得Yubao的体育建议非常好，大家一起看报纸。",
+        "hanzi": "运动会上， 玉宝准备了一个关于体育的新想法。他拿着报纸，去给同学们介绍这个体育建议。 玉宝认为体育运动可以帮助大家更好地学习。小明和小美也觉得玉宝的体育建议非常好，大家一起看报纸。",
         "vi": "Tại đại hội thể thao, Yubao chuẩn bị một ý tưởng mới về thể dục. Cậu ấy cầm tờ báo, đi giới thiệu đề xuất thể dục này cho các bạn cùng lớp. Yubao cho rằng hoạt động thể dục có thể giúp mọi người học tập tốt hơn. Tiểu Minh và Tiểu Mỹ cũng cảm thấy đề xuất thể dục của Yubao rất tuyệt, mọi người cùng nhau xem báo.",
         "audio": "audio/story-91a8b840e21a.mp3",
         "tokens": [
@@ -2395,8 +2395,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "准备",
@@ -2501,8 +2501,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "认为",
@@ -2570,8 +2570,8 @@
             "pinyin": "jué de"
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "的",
@@ -2623,7 +2623,7 @@
         "audioSlow": "audio/slow-f2b6d77765e1.mp3"
       },
       {
-        "hanzi": "突然，大家看到很多体育东西在地上，一些同学很着急。 Yubao马上走过去帮助大家把体育东西放好。小美也在一旁帮忙，大家觉得Yubao是一个好同学。王老师看了报纸，觉得这次运动会非常有意思。",
+        "hanzi": "突然，大家看到很多体育东西在地上，一些同学很着急。 玉宝马上走过去帮助大家把体育东西放好。小美也在一旁帮忙，大家觉得玉宝是一个好同学。王老师看了报纸，觉得这次运动会非常有意思。",
         "vi": "Đột nhiên, mọi người thấy rất nhiều dụng cụ thể dục ở trên mặt đất, một vài bạn học rất lo lắng. Yubao lập tức đi tới giúp mọi người xếp dụng cụ thể dục ngay ngắn. Tiểu Mỹ cũng ở bên cạnh giúp đỡ, mọi người thấy Yubao là một người bạn tốt. Vương thầy giáo xem báo, cảm thấy đại hội thể thao lần này vô cùng thú vị.",
         "audio": "audio/story-4aa057c5cbac.mp3",
         "tokens": [
@@ -2693,8 +2693,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "马上",
@@ -2774,8 +2774,8 @@
             "pinyin": "jué de"
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "是",
@@ -2854,7 +2854,7 @@
         "audioSlow": "audio/slow-0f632e449da6.mp3"
       },
       {
-        "hanzi": "最后，大家都开心地参加了运动会。 Yubao觉得体育运动可以让大家成为更好的朋友。学校报纸写到了Yubao帮助大家的事情。这是一个快乐的一天，大家觉得下一次体育运动会一定非常好。",
+        "hanzi": "最后，大家都开心地参加了运动会。 玉宝觉得体育运动可以让大家成为更好的朋友。学校报纸写到了玉宝帮助大家的事情。这是一个快乐的一天，大家觉得下一次体育运动会一定非常好。",
         "vi": "Cuối cùng, mọi người đều vui vẻ tham gia đại hội thể thao. Yubao cảm thấy hoạt động thể dục có thể làm cho mọi người trở thành những người bạn tốt hơn. Báo trường đã viết về việc Yubao giúp đỡ mọi người. Đây là một ngày hạnh phúc, mọi người thấy đại hội thể thao lần tới nhất định sẽ rất tốt.",
         "audio": "audio/story-88dd052127ee.mp3",
         "tokens": [
@@ -2899,8 +2899,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "觉得",
@@ -2973,8 +2973,8 @@
             "pinyin": "le"
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "帮助",

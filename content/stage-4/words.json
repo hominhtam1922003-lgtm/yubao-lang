@@ -1469,8 +1469,8 @@
     "mnemonic": "Gắn với bộ chấm thủy (nước), ghi nhớ cụm 「演唱会」 (yǎn chàng huì) = buổi hòa nhạc, concert.",
     "examples": [
       {
-        "hanzi": "昨天是Alice去了演唱会。",
-        "pinyin": "zuó tiān shì Alice qù le yǎn chàng huì.",
+        "hanzi": "昨天是爱丽丝去了演唱会。",
+        "pinyin": "zuó tiān shì Ài lì sī qù le yǎn chàng huì.",
         "vi": "Hôm qua chính Alice đã đi xem buổi hòa nhạc.",
         "audio": "audio/teacher-87ebe5749949.mp3"
       }
@@ -4034,8 +4034,8 @@
     "mnemonic": "Gắn với bộ xước (con đường / di chuyển), ghi nhớ cụm 「运动会」 (yùn dòng huì) = hội thao, đại hội thể thao.",
     "examples": [
       {
-        "hanzi": "Jane在运动会之前把头发剃短了。",
-        "pinyin": "Jane zài yùn dòng huì zhī qián bǎ tóu fā tì duǎn le.",
+        "hanzi": "简在运动会之前把头发剃短了。",
+        "pinyin": "Jiǎn zài yùn dòng huì zhī qián bǎ tóu fā tì duǎn le.",
         "vi": "Jane đã cắt ngắn tóc trước Đại hội thể thao.",
         "audio": "audio/teacher-c3e1c32d5f46.mp3",
         "audioSlow": "audio/slow-6e9fa5d727df.mp3"
@@ -4360,8 +4360,8 @@
     "mnemonic": "Gắn với bộ 黑, ghi nhớ cụm 「黑板」 (hēi bǎn) = bảng đen.",
     "examples": [
       {
-        "hanzi": "Ann在黑板上写了些什么。",
-        "pinyin": "Ann zài hēi bǎn shàng xiě le xiē shén me.",
+        "hanzi": "安妮在黑板上写了些什么。",
+        "pinyin": "Ān nī zài hēi bǎn shàng xiě le xiē shén me.",
         "vi": "Ann đã viết vài chữ lên bảng đen.",
         "audio": "audio/teacher-a24d52f24e11.mp3"
       }
@@ -5093,8 +5093,8 @@
         "audio": "audio/teacher-7541fd95b108.mp3"
       },
       {
-        "hanzi": "老师认为Yubao进步特别快。",
-        "pinyin": "lǎo shī rèn wéi Yubao jìn bù tè bié kuài.",
+        "hanzi": "老师认为玉宝进步特别快。",
+        "pinyin": "lǎo shī rèn wéi Yù bǎo jìn bù tè bié kuài.",
         "vi": "Cô giáo nhận định Yubao tiến bộ đặc biệt nhanh.",
         "audio": "audio/teacher-2d4e5193e806.mp3"
       }
@@ -5852,8 +5852,8 @@
         "audio": "audio/teacher-a2227f1efa6a.mp3"
       },
       {
-        "hanzi": "Yubao在紧急情况下非常冷静。",
-        "pinyin": "Yubao zài jǐn jí qíng kuàng xià fēi cháng lěng jìng.",
+        "hanzi": "玉宝在紧急情况下非常冷静。",
+        "pinyin": "Yù bǎo zài jǐn jí qíng kuàng xià fēi cháng lěng jìng.",
         "vi": "Yubao trong tình huống khẩn cấp vô cùng bình tĩnh.",
         "audio": "audio/teacher-f0521fbc1757.mp3"
       }

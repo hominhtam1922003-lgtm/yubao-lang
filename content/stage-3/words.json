@@ -667,8 +667,8 @@
     "mnemonic": "Đáng (可) để yêu thương (爱) = dễ thương hết nấc!",
     "examples": [
       {
-        "hanzi": "大熊猫Yubao太可爱了！",
-        "pinyin": "dà xióng māo Yubao tài kě ài le!",
+        "hanzi": "大熊猫玉宝太可爱了！",
+        "pinyin": "dà xióng māo Yù bǎo tài kě ài le!",
         "vi": "Gấu trúc Yubao đáng yêu quá trời!",
         "audio": "audio/teacher-1477dee50284.mp3"
       },
@@ -776,8 +776,8 @@
     "mnemonic": "Làm việc gì cũng kỹ lưỡng chân thật (认真)!",
     "examples": [
       {
-        "hanzi": "Yubao学习中文非常认真。",
-        "pinyin": "Yubao xué xí Zhōng wén fēi cháng rèn zhēn.",
+        "hanzi": "玉宝学习中文非常认真。",
+        "pinyin": "Yù bǎo xué xí Zhōng wén fēi cháng rèn zhēn.",
         "vi": "Yubao học tiếng Trung vô cùng chăm chỉ.",
         "audio": "audio/teacher-b83ba0663895.mp3"
       },
@@ -1681,8 +1681,8 @@
     "mnemonic": "Gắn với nét nhất căn bản, ghi nhớ cụm 「一样」 (yī yàng) = giống nhau, y hệt.",
     "examples": [
       {
-        "hanzi": "这个班里没有人像Bill一样高。",
-        "pinyin": "zhè ge bān lǐ méi yǒu rén xiàng Bill yī yàng gāo.",
+        "hanzi": "这个班里没有人像比尔一样高。",
+        "pinyin": "zhè ge bān lǐ méi yǒu rén xiàng Bǐ ěr yī yàng gāo.",
         "vi": "Trong lớp này không có người cao như Bill.",
         "audio": "audio/teacher-74e4c89a2c5a.mp3",
         "audioSlow": "audio/slow-871be9f6f417.mp3"
@@ -3076,8 +3076,8 @@
     "mnemonic": "Gắn với bộ miên (mái nhà), ghi nhớ cụm 「容易」 (róng yì) = dễ, dễ dàng.",
     "examples": [
       {
-        "hanzi": "John 这人不容易说服。",
-        "pinyin": "John zhè rén bù róng yì shuō fú.",
+        "hanzi": "约翰 这人不容易说服。",
+        "pinyin": "Yuē hàn zhè rén bù róng yì shuō fú.",
         "vi": "Thuyết phục John là một việc khó.",
         "audio": "audio/teacher-a516ea1988ab.mp3"
       }
@@ -5705,8 +5705,8 @@
     "mnemonic": "Gắn với bộ 丨, ghi nhớ cụm 「中间」 (zhōng jiān) = ở giữa, trung tâm, giữa.",
     "examples": [
       {
-        "hanzi": "你坐在Meg和我的中间。",
-        "pinyin": "nǐ zuò zài Meg hé wǒ de zhōng jiān.",
+        "hanzi": "你坐在梅格和我的中间。",
+        "pinyin": "nǐ zuò zài Méi gé hé wǒ de zhōng jiān.",
         "vi": "Bạn ngồi giữa Meg và mình.",
         "audio": "audio/teacher-76227bbf33f2.mp3"
       }
@@ -5869,8 +5869,8 @@
     "mnemonic": "Gắn với bộ 工, ghi nhớ cụm 「差不多」 (chà bu duō) = gần như, hầu như, xấp xỉ.",
     "examples": [
       {
-        "hanzi": "差不多两周John的病才好了。",
-        "pinyin": "chà bu duō liǎng zhōu John de bìng cái hǎo le.",
+        "hanzi": "差不多两周约翰的病才好了。",
+        "pinyin": "chà bu duō liǎng zhōu Yuē hàn de bìng cái hǎo le.",
         "vi": "John mất gần hai tuần mới khỏi bệnh.",
         "audio": "audio/teacher-8de65263b826.mp3"
       }
@@ -6478,8 +6478,8 @@
     "partOfSpeech": "Tính từ",
     "examples": [
       {
-        "hanzi": "Yubao每次约会都很准时。",
-        "pinyin": "Yubao měi cì yuē huì dōu hěn zhǔn shí.",
+        "hanzi": "玉宝每次约会都很准时。",
+        "pinyin": "Yù bǎo měi cì yuē huì dōu hěn zhǔn shí.",
         "vi": "Yubao lần hẹn nào cũng rất đúng giờ.",
         "audio": "audio/teacher-0029ff0bbd23.mp3"
       },
@@ -6871,8 +6871,8 @@
         "audio": "audio/teacher-5fb0e628cf3f.mp3"
       },
       {
-        "hanzi": "Yubao拿着一个小灯笼拍照。",
-        "pinyin": "Yubao ná zhe yí gè xiǎo dēng long pāi zhào.",
+        "hanzi": "玉宝拿着一个小灯笼拍照。",
+        "pinyin": "Yù bǎo ná zhe yí gè xiǎo dēng long pāi zhào.",
         "vi": "Yubao cầm một chiếc đèn lồng nhỏ chụp ảnh.",
         "audio": "audio/teacher-fece9fa7c746.mp3"
       }

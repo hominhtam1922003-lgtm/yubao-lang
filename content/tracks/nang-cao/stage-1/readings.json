@@ -12,12 +12,12 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "Yubao又来到中国学习。这次，他想住得久一点儿，学得认真一点儿。",
+        "hanzi": "玉宝又来到中国学习。这次，他想住得久一点儿，学得认真一点儿。",
         "vi": "Yubao lại đến Trung Quốc học tập. Lần này, bạn ấy muốn ở lâu hơn một chút, học sâu hơn một chút.",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "又",
@@ -104,12 +104,12 @@
         "audioSlow": "audio/slow-db8673dee68f.mp3"
       },
       {
-        "hanzi": "Yubao来自越南，他的家乡在南方。他大学的专业是中文，今年毕业。",
+        "hanzi": "玉宝来自越南，他的家乡在南方。他大学的专业是中文，今年毕业。",
         "vi": "Yubao đến từ Việt Nam, quê của bạn ấy ở miền Nam. Chuyên ngành đại học của bạn ấy là tiếng Trung, năm nay tốt nghiệp.",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "来自",
@@ -194,7 +194,7 @@
         "audioSlow": "audio/slow-9d4a88c863ab.mp3"
       },
       {
-        "hanzi": "老师说：你的经验不多，但是你很努力。Yubao很高兴，他想在这里工作和生活。",
+        "hanzi": "老师说：你的经验不多，但是你很努力。玉宝很高兴，他想在这里工作和生活。",
         "vi": "Cô giáo nói: kinh nghiệm của em chưa nhiều, nhưng em rất cố gắng. Yubao rất vui, bạn ấy muốn làm việc và sống ở đây.",
         "tokens": [
           {
@@ -254,8 +254,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "很",
@@ -363,12 +363,12 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "Yubao想知道自己的中文水平怎么样。他每天预习生词，也复习课文。",
+        "hanzi": "玉宝想知道自己的中文水平怎么样。他每天预习生词，也复习课文。",
         "vi": "Yubao muốn biết trình độ tiếng Trung của mình thế nào. Ngày nào bạn ấy cũng chuẩn bị từ mới trước, và ôn lại bài học.",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "想",
@@ -504,7 +504,7 @@
         "audioSlow": "audio/slow-06ceffd02f87.mp3"
       },
       {
-        "hanzi": "结果，他的分数不错。老师表示，他的进步很大。Yubao决定努力学习。",
+        "hanzi": "结果，他的分数不错。老师表示，他的进步很大。玉宝决定努力学习。",
         "vi": "Kết quả, điểm số của bạn ấy khá tốt. Cô giáo cho biết sự tiến bộ của bạn ấy rất lớn. Yubao quyết định tiếp tục cố gắng.",
         "tokens": [
           {
@@ -573,8 +573,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "决定",
@@ -654,7 +654,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "晚上，Yubao和Linh去一家饭店吃饭。Yubao先打电话预订了一个包间。",
+        "hanzi": "晚上，玉宝和小玲去一家饭店吃饭。玉宝先打电话预订了一个包间。",
         "vi": "Buổi tối, Yubao và Linh đến một nhà hàng ăn cơm. Yubao gọi điện đặt trước một phòng riêng.",
         "tokens": [
           {
@@ -666,16 +666,16 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
             "pinyin": "hé"
           },
           {
-            "w": "Linh",
-            "pinyin": ""
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "去",
@@ -698,8 +698,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "先",
@@ -739,12 +739,12 @@
         "audioSlow": "audio/slow-83796043086d.mp3"
       },
       {
-        "hanzi": "Linh的朋友对鸡蛋过敏，因此他们点菜很小心。",
+        "hanzi": "小玲的朋友对鸡蛋过敏，因此他们点菜很小心。",
         "vi": "Bạn của Linh dị ứng với trứng gà, vì vậy họ gọi món rất cẩn thận.",
         "tokens": [
           {
-            "w": "Linh",
-            "pinyin": ""
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "的",
@@ -799,12 +799,12 @@
         "audioSlow": "audio/slow-b8a0030c7af0.mp3"
       },
       {
-        "hanzi": "Yubao说：请做得清淡一点儿。菜来了，口味很好，大家吃得很开心。",
+        "hanzi": "玉宝说：请做得清淡一点儿。菜来了，口味很好，大家吃得很开心。",
         "vi": "Yubao nói: xin làm thanh đạm một chút. Món ăn mang lên, vị rất ngon, mọi người ăn rất vui.",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "说",
@@ -957,12 +957,12 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "Yubao想买一个新手机。他先看手机的质量，也问了保修的时间。",
+        "hanzi": "玉宝想买一个新手机。他先看手机的质量，也问了保修的时间。",
         "vi": "Yubao muốn mua một chiếc điện thoại mới. Bạn ấy xem chất lượng điện thoại trước, và hỏi cả thời gian bảo hành.",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "想",
@@ -1130,12 +1130,12 @@
         "audioSlow": "audio/slow-d9e9e55b4450.mp3"
       },
       {
-        "hanzi": "Yubao问：售后服务怎么样？他表示售后很好。Yubao放心了，买了手机。",
+        "hanzi": "玉宝问：售后服务怎么样？他表示售后很好。玉宝放心了，买了手机。",
         "vi": "Yubao hỏi: dịch vụ hậu mãi thế nào? Người bán cho biết hậu mãi rất tốt. Yubao yên tâm, mua điện thoại.",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "问",
@@ -1188,8 +1188,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "放心",
@@ -1281,7 +1281,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "今天，Yubao和Linh去机场。他们的航班延误了。",
+        "hanzi": "今天，玉宝和小玲去机场。他们的航班延误了。",
         "vi": "Hôm nay, Yubao và Linh ra sân bay. Chuyến bay của họ bị chậm.",
         "tokens": [
           {
@@ -1293,16 +1293,16 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
             "pinyin": "hé"
           },
           {
-            "w": "Linh",
-            "pinyin": ""
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "去",
@@ -1345,12 +1345,12 @@
         "audioSlow": "audio/slow-c049c1456c57.mp3"
       },
       {
-        "hanzi": "Yubao说：我想改签明天的航班。Linh说：好，明天有直达的航班。",
+        "hanzi": "玉宝说：我想改签明天的航班。小玲说：好，明天有直达的航班。",
         "vi": "Yubao nói: Mình muốn đổi sang chuyến bay ngày mai. Linh nói: Được, ngày mai có chuyến bay thẳng.",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "说",
@@ -1390,8 +1390,8 @@
             "pinyin": ""
           },
           {
-            "w": "Linh",
-            "pinyin": ""
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "说",
@@ -1556,7 +1556,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "今天早上，Yubao生病了。他头疼，还发烧。",
+        "hanzi": "今天早上，玉宝生病了。他头疼，还发烧。",
         "vi": "Sáng nay, Yubao bị ốm. Cậu đau đầu, còn sốt nữa.",
         "tokens": [
           {
@@ -1572,8 +1572,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "生病",
@@ -1616,20 +1616,20 @@
         "audioSlow": "audio/slow-0eb9dafcc66c.mp3"
       },
       {
-        "hanzi": "Linh和Yubao去医院。医生问：你有什么症状？",
+        "hanzi": "小玲和玉宝去医院。医生问：你有什么症状？",
         "vi": "Linh và Yubao đi bệnh viện. Bác sĩ hỏi: Bạn có triệu chứng gì?",
         "tokens": [
           {
-            "w": "Linh",
-            "pinyin": ""
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "和",
             "pinyin": "hé"
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "去",
@@ -1811,20 +1811,20 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "Yubao和Linh去看房子。房子不大，但是很安静。",
+        "hanzi": "玉宝和小玲去看房子。房子不大，但是很安静。",
         "vi": "Yubao và Linh đi xem nhà. Căn nhà không lớn, nhưng rất yên tĩnh.",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
             "pinyin": "hé"
           },
           {
-            "w": "Linh",
-            "pinyin": ""
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "去",
@@ -1875,12 +1875,12 @@
         "audioSlow": "audio/slow-3169785a4afe.mp3"
       },
       {
-        "hanzi": "Yubao问：押金是多少钱？租期是多长？",
+        "hanzi": "玉宝问：押金是多少钱？租期是多长？",
         "vi": "Yubao hỏi: Tiền cọc là bao nhiêu? Thời hạn thuê là bao lâu?",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "问",
@@ -2066,12 +2066,12 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "Yubao想找一个兼职。他先写简历。",
+        "hanzi": "玉宝想找一个兼职。他先写简历。",
         "vi": "Yubao muốn tìm một việc làm thêm. Cậu viết sơ yếu lý lịch trước.",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "想",
@@ -2124,7 +2124,7 @@
         "audioSlow": "audio/slow-69f91127ad1f.mp3"
       },
       {
-        "hanzi": "今天上午，Yubao去面试。经理问：你会做什么？",
+        "hanzi": "今天上午，玉宝去面试。经理问：你会做什么？",
         "vi": "Sáng nay, Yubao đi phỏng vấn. Quản lý hỏi: Bạn biết làm gì?",
         "tokens": [
           {
@@ -2140,8 +2140,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "去",
@@ -2192,12 +2192,12 @@
         "audioSlow": "audio/slow-ac39f6d9ba32.mp3"
       },
       {
-        "hanzi": "Yubao说：我会说中文，会用电脑，有经验。经理说：好的，明天来上班。",
+        "hanzi": "玉宝说：我会说中文，会用电脑，有经验。经理说：好的，明天来上班。",
         "vi": "Yubao nói: Mình biết nói tiếng Trung, biết dùng máy tính, có kinh nghiệm. Quản lý nói: Được, ngày mai tới đi làm.",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "说",
@@ -2357,20 +2357,20 @@
     "newWords": [],
     "paragraphs": [
       {
-        "hanzi": "Yubao和Linh又来到中国。Yubao的中文水平越来越好，他想在这里学习和生活。",
+        "hanzi": "玉宝和小玲又来到中国。玉宝的中文水平越来越好，他想在这里学习和生活。",
         "vi": "Yubao và Linh lại tới Trung Quốc. Trình độ tiếng Trung của Yubao ngày càng tốt, cậu muốn học tập và sống ở đây.",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
             "pinyin": "hé"
           },
           {
-            "w": "Linh",
-            "pinyin": ""
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "又",
@@ -2389,8 +2389,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "的",
@@ -2453,7 +2453,7 @@
         "audioSlow": "audio/slow-53cd58272ce9.mp3"
       },
       {
-        "hanzi": "在南方，Yubao改签过航班，去医院看过病。",
+        "hanzi": "在南方，玉宝改签过航班，去医院看过病。",
         "vi": "Ở miền Nam, Yubao từng đổi vé máy bay, từng đi bệnh viện khám bệnh.",
         "tokens": [
           {
@@ -2469,8 +2469,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "改签",
@@ -2517,7 +2517,7 @@
         "audioSlow": "audio/slow-adf0d96d6e34.mp3"
       },
       {
-        "hanzi": "他们在西南看房子，签约了。房子很安静，物业很好。Yubao和Linh都很喜欢。",
+        "hanzi": "他们在西南看房子，签约了。房子很安静，物业很好。玉宝和小玲都很喜欢。",
         "vi": "Họ xem nhà ở miền Tây Nam và đã ký hợp đồng. Căn nhà rất yên tĩnh, ban quản lý rất tốt. Yubao và Linh đều rất thích.",
         "tokens": [
           {
@@ -2589,16 +2589,16 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
             "pinyin": "hé"
           },
           {
-            "w": "Linh",
-            "pinyin": ""
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "都",
@@ -2621,12 +2621,12 @@
         "audioSlow": "audio/slow-a15ce3d988c0.mp3"
       },
       {
-        "hanzi": "Yubao找到了一个兼职。经理说，他的中文能力很好。明天，Yubao要去上班了。",
+        "hanzi": "玉宝找到了一个兼职。经理说，他的中文能力很好。明天，玉宝要去上班了。",
         "vi": "Yubao đã tìm được một việc làm thêm. Quản lý nói năng lực tiếng Trung của cậu rất tốt. Ngày mai, Yubao sẽ đi làm.",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "找到",
@@ -2701,8 +2701,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "要",

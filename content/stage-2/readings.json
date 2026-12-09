@@ -3621,12 +3621,12 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "Yubao 住进了新房间。这个房间不大，但是很舒服。Yubao 上网买了一些东西。快递送到的时候，Yubao 高兴。房间里没有风，Yubao 觉得有一点儿热。",
+        "hanzi": "玉宝 住进了新房间。这个房间不大，但是很舒服。玉宝 上网买了一些东西。快递送到的时候，玉宝 高兴。房间里没有风，玉宝 觉得有一点儿热。",
         "vi": "Yubao đã dọn vào phòng mới. Căn phòng này không lớn nhưng rất thoải mái. Yubao lên mạng mua một vài món đồ. Khi bưu kiện được gửi đến, Yubao vui mừng. Trong phòng không có gió, Yubao cảm thấy hơi nóng.",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "住",
@@ -3685,8 +3685,8 @@
             "pinyin": "shū fu"
           },
           {
-            "w": "。Yubao",
-            "pinyin": ""
+            "w": "。玉宝",
+            "pinyin": "。Yù bǎo"
           },
           {
             "w": "上网",
@@ -3729,8 +3729,8 @@
             "pinyin": "shí hou"
           },
           {
-            "w": "，Yubao",
-            "pinyin": ""
+            "w": "，玉宝",
+            "pinyin": "，Yù bǎo"
           },
           {
             "w": "高兴",
@@ -3758,8 +3758,8 @@
             "isNew": true
           },
           {
-            "w": "，Yubao",
-            "pinyin": ""
+            "w": "，玉宝",
+            "pinyin": "，Yù bǎo"
           },
           {
             "w": "觉得",
@@ -3782,7 +3782,7 @@
         "audioSlow": "audio/slow-1f3ede7a4ecb.mp3"
       },
       {
-        "hanzi": "这时，外面下雨了。风从门外进来，房间里舒服了一些。Yubao 坐在椅子上，听着雨声。外边的风很大，Yubao 觉得这个天气真好。",
+        "hanzi": "这时，外面下雨了。风从门外进来，房间里舒服了一些。玉宝 坐在椅子上，听着雨声。外边的风很大，玉宝 觉得这个天气真好。",
         "vi": "Lúc này, bên ngoài trời đổ mưa. Gió từ ngoài cửa vào, căn phòng trở nên thoải mái hơn một chút. Yubao ngồi trên ghế, lắng nghe tiếng mưa. Gió bên ngoài rất lớn, Yubao cảm thấy thời tiết này thật tốt.",
         "tokens": [
           {
@@ -3855,8 +3855,8 @@
             "pinyin": "yī xiē"
           },
           {
-            "w": "。Yubao",
-            "pinyin": ""
+            "w": "。玉宝",
+            "pinyin": "。Yù bǎo"
           },
           {
             "w": "坐",
@@ -3920,8 +3920,8 @@
             "pinyin": "dà"
           },
           {
-            "w": "，Yubao",
-            "pinyin": ""
+            "w": "，玉宝",
+            "pinyin": "，Yù bǎo"
           },
           {
             "w": "觉得",
@@ -4105,7 +4105,7 @@
         "audioSlow": "audio/slow-154bcd928667.mp3"
       },
       {
-        "hanzi": "下雨的事情过去了，小明和小美回家了。Yubao 一个人在房间里。他觉得新房间很好，他也喜欢他的新朋友。Yubao 看着外面，想到了明天。",
+        "hanzi": "下雨的事情过去了，小明和小美回家了。玉宝 一个人在房间里。他觉得新房间很好，他也喜欢他的新朋友。玉宝 看着外面，想到了明天。",
         "vi": "Chuyện mưa đã qua, Tiểu Minh và Tiểu Mỹ về nhà. Yubao ở một mình trong phòng. Cậu thấy căn phòng mới rất tốt, cậu cũng thích những người bạn mới của mình. Yubao nhìn ra ngoài, nghĩ về ngày mai.",
         "tokens": [
           {
@@ -4153,8 +4153,8 @@
             "pinyin": "le"
           },
           {
-            "w": "。Yubao",
-            "pinyin": ""
+            "w": "。玉宝",
+            "pinyin": "。Yù bǎo"
           },
           {
             "w": "一",
@@ -4237,8 +4237,8 @@
             "pinyin": "péng you"
           },
           {
-            "w": "。Yubao",
-            "pinyin": ""
+            "w": "。玉宝",
+            "pinyin": "。Yù bǎo"
           },
           {
             "w": "看",

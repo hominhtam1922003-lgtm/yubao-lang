@@ -12,7 +12,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "今天，Yubao和Linh在河边说话。他们说将来的计划。Yubao将来想做老师，他很喜欢中文。",
+        "hanzi": "今天，玉宝和小玲在河边说话。他们说将来的计划。玉宝将来想做老师，他很喜欢中文。",
         "vi": "Hôm nay, Yubao và Linh nói chuyện bên bờ sông. Họ nói về kế hoạch tương lai. Sau này Yubao muốn trở thành giáo viên, cậu rất thích tiếng Trung.",
         "tokens": [
           {
@@ -24,16 +24,16 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
             "pinyin": "hé"
           },
           {
-            "w": "Linh",
-            "pinyin": ""
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "在",
@@ -81,8 +81,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "将来",
@@ -130,12 +130,12 @@
         "audioSlow": "audio/slow-5cf1a9f63641.mp3"
       },
       {
-        "hanzi": "Linh说，这个行业很有意思，但是也有挑战。Yubao说，我们慢慢来，在学习中成长。",
+        "hanzi": "小玲说，这个行业很有意思，但是也有挑战。玉宝说，我们慢慢来，在学习中成长。",
         "vi": "Linh nói, ngành này rất thú vị, nhưng cũng có thử thách. Yubao nói, chúng mình từng bước một, trưởng thành trong học tập.",
         "tokens": [
           {
-            "w": "Linh",
-            "pinyin": ""
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "说",
@@ -188,8 +188,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "说",
@@ -389,7 +389,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "今天，Yubao和Linh去看朋友的网店。朋友的网店主要卖水果和茶。",
+        "hanzi": "今天，玉宝和小玲去看朋友的网店。朋友的网店主要卖水果和茶。",
         "vi": "Hôm nay, Yubao và Linh đi xem cửa hàng online của một người bạn. Cửa hàng của bạn ấy chủ yếu bán trái cây và trà.",
         "tokens": [
           {
@@ -401,16 +401,16 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
             "pinyin": "hé"
           },
           {
-            "w": "Linh",
-            "pinyin": ""
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "去",
@@ -590,12 +590,12 @@
         "audioSlow": "audio/slow-99c6f97b6dfd.mp3"
       },
       {
-        "hanzi": "Yubao说，开网店也能赚钱，还能帮助家乡的朋友卖东西。他觉得创业很有意思。",
+        "hanzi": "玉宝说，开网店也能赚钱，还能帮助家乡的朋友卖东西。他觉得创业很有意思。",
         "vi": "Yubao nói, mở cửa hàng online cũng kiếm được tiền, còn giúp được bạn bè ở quê bán đồ. Cậu thấy khởi nghiệp rất thú vị.",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "说",
@@ -759,7 +759,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "今天，Yubao和Linh去社区做志愿者。他们帮助老人读书，也教孩子写字。",
+        "hanzi": "今天，玉宝和小玲去社区做志愿者。他们帮助老人读书，也教孩子写字。",
         "vi": "Hôm nay, Yubao và Linh tới cộng đồng làm tình nguyện viên. Họ giúp người già đọc sách, cũng dạy trẻ em viết chữ.",
         "tokens": [
           {
@@ -771,16 +771,16 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
             "pinyin": "hé"
           },
           {
-            "w": "Linh",
-            "pinyin": ""
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "去",
@@ -970,12 +970,12 @@
         "audioSlow": "audio/slow-8b128fc21d52.mp3"
       },
       {
-        "hanzi": "Yubao说，做志愿者很有意义。帮助别人，就是为社区做贡献。",
+        "hanzi": "玉宝说，做志愿者很有意义。帮助别人，就是为社区做贡献。",
         "vi": "Yubao nói, làm tình nguyện viên rất có ý nghĩa. Giúp người khác chính là đóng góp cho cộng đồng.",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "说",
@@ -1116,7 +1116,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "今天是旅游的最后一天。Yubao站在大家面前，回顾这三十四天。他去了很多城市，学了很多中文。",
+        "hanzi": "今天是旅游的最后一天。玉宝站在大家面前，回顾这三十四天。他去了很多城市，学了很多中文。",
         "vi": "Hôm nay là ngày cuối của chuyến đi. Yubao đứng trước mọi người, nhìn lại 34 ngày qua. Cậu đã đi nhiều thành phố, học được nhiều tiếng Trung.",
         "tokens": [
           {
@@ -1152,8 +1152,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "站",
@@ -1261,12 +1261,12 @@
         "audioSlow": "audio/slow-5ad923ea7ec7.mp3"
       },
       {
-        "hanzi": "Yubao展示了他们的照片。他说，这些照片很珍贵，因为照片里有朋友，也有回忆。",
+        "hanzi": "玉宝展示了他们的照片。他说，这些照片很珍贵，因为照片里有朋友，也有回忆。",
         "vi": "Yubao trình bày những tấm ảnh của họ. Cậu nói, những tấm ảnh này rất quý giá, vì trong ảnh có bạn bè, cũng có hồi ức.",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "展示",
@@ -1371,7 +1371,7 @@
         "audioSlow": "audio/slow-7871f3538e60.mp3"
       },
       {
-        "hanzi": "最后，Yubao说，我最大的收获是学会了努力。他想继续学中文，也希望再来中国。大家都很感动。",
+        "hanzi": "最后，玉宝说，我最大的收获是学会了努力。他想继续学中文，也希望再来中国。大家都很感动。",
         "vi": "Cuối cùng, Yubao nói, điều thu được lớn nhất của mình là học được cách cố gắng. Cậu muốn tiếp tục học tiếng Trung, cũng hy vọng lại tới Trung Quốc. Mọi người đều rất cảm động.",
         "tokens": [
           {
@@ -1383,8 +1383,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "说",
@@ -1571,7 +1571,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "三十四天以前，Yubao和Linh来到中国。他们去了很多城市，也认识了很多朋友。",
+        "hanzi": "三十四天以前，玉宝和小玲来到中国。他们去了很多城市，也认识了很多朋友。",
         "vi": "34 ngày trước, Yubao và Linh tới Trung Quốc. Họ đã đi nhiều thành phố, cũng quen được nhiều bạn bè.",
         "tokens": [
           {
@@ -1599,16 +1599,16 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
             "pinyin": "hé"
           },
           {
-            "w": "Linh",
-            "pinyin": ""
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "来到",
@@ -1806,7 +1806,7 @@
         "audioSlow": "audio/slow-0100a6b3cb86.mp3"
       },
       {
-        "hanzi": "今天，在旅游的最后一天，Yubao回顾这三十四天。他展示了珍贵的照片，也说了自己的收获。他说，我最大的收获是学会了努力。",
+        "hanzi": "今天，在旅游的最后一天，玉宝回顾这三十四天。他展示了珍贵的照片，也说了自己的收获。他说，我最大的收获是学会了努力。",
         "vi": "Hôm nay, vào ngày cuối của chuyến đi, Yubao nhìn lại 34 ngày qua. Cậu trình bày những tấm ảnh quý giá, cũng nói về điều mình thu được. Cậu nói, điều thu được lớn nhất của mình là học được cách cố gắng.",
         "tokens": [
           {
@@ -1846,8 +1846,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "回顾",
@@ -1995,7 +1995,7 @@
         "audioSlow": "audio/slow-1bbebdd56593.mp3"
       },
       {
-        "hanzi": "旅游结束了，但是他们的故事没有结束。Yubao说，我们继续学中文，将来再来中国。Linh笑了，她说，好，我们一起努力，一起成功。",
+        "hanzi": "旅游结束了，但是他们的故事没有结束。玉宝说，我们继续学中文，将来再来中国。小玲笑了，她说，好，我们一起努力，一起成功。",
         "vi": "Chuyến đi kết thúc rồi, nhưng câu chuyện của họ chưa kết thúc. Yubao nói, chúng mình tiếp tục học tiếng Trung, sau này lại tới Trung Quốc. Linh cười, cô nói, được, chúng mình cùng cố gắng, cùng thành công.",
         "tokens": [
           {
@@ -2043,8 +2043,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "说",
@@ -2097,8 +2097,8 @@
             "pinyin": ""
           },
           {
-            "w": "Linh",
-            "pinyin": ""
+            "w": "小玲",
+            "pinyin": "Xiǎo líng"
           },
           {
             "w": "笑",

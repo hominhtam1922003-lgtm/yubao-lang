@@ -156,9 +156,14 @@ export function countSpokenSyllables(text, lang = 'zh') {
   return total;
 }
 
+const ZH_LATIN_POLICY_PATH = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'data', 'zh-latin-policy.json');
+const DEFAULT_ZH_LATIN_EXCEPTIONS = fs.existsSync(ZH_LATIN_POLICY_PATH)
+  ? (JSON.parse(fs.readFileSync(ZH_LATIN_POLICY_PATH, 'utf8')).allowedTechnicalExceptions || [])
+  : ['wifi', 'wi', 'fi', 'app', 'hsk', 'ssh', 'ppt', 'pdf', 'vip', 'ktv', 'atm', 'usb', 'gps', 'ceo', 'ai', 'qr'];
+
 /**
  * Validate raw source text BEFORE sending to TTS or auditing content items.
- * Catches DT2-013 (`___`), YL-044 (escaped `\`), raw markup, and YL-048 (Latin proper names in ZH).
+ * Catches DT2-013 (`___`), YL-044 (escaped `\`), raw markup, and YL-048 (Latin proper names in ZH — HARD ERROR).
  */
 export function validateSpokenSourceText(text, lang = 'zh', options = {}) {
   const errors = [];
@@ -187,13 +192,16 @@ export function validateSpokenSourceText(text, lang = 'zh', options = {}) {
     errors.push('CONTAINS_MARKDOWN_SYNTAX');
   }
 
-  // YL-048: detect Latin tokens embedded in ZH text (e.g., Yubao, Linh)
+  // YL-048: HARD ERROR on undeclared Latin/Vietnamese-accented tokens (>=2 letters) embedded in ZH text
   if (lang === 'zh') {
-    const latinTokens = clean.match(/[A-Za-z]{2,}/g) || [];
-    const allowed = new Set((options.latinExceptions || []).map((s) => s.toLowerCase()));
+    const latinTokens = clean.match(/[A-Za-zÀ-ỹ]{2,}/g) || [];
+    const allowed = new Set([
+      ...DEFAULT_ZH_LATIN_EXCEPTIONS.map((s) => s.toLowerCase()),
+      ...(options.latinExceptions || []).map((s) => s.toLowerCase()),
+    ]);
     const undeclared = latinTokens.filter((t) => !allowed.has(t.toLowerCase()));
     if (undeclared.length > 0) {
-      warnings.push(`LATIN_TOKENS_IN_ZH:${undeclared.join(',')}`);
+      errors.push(`LATIN_TOKENS_IN_ZH:${undeclared.join(',')}`);
     }
   }
 
@@ -391,9 +399,9 @@ export function runGate0Format(item, mp3Buffer, options = {}) {
 export function runGate1TextAndAsr(item, asrResult, options = {}) {
   const issues = [];
   const lang = item.lang || 'zh';
-  const latinExceptions = item.latinExceptions || options.latinExceptions || ['Yubao', 'Linh'];
+  const latinExceptions = item.latinExceptions || options.latinExceptions || [];
 
-  // Static check on source text first (DT2-013 / YL-044)
+  // Static check on source text first (DT2-013 / YL-044 / YL-048)
   const srcCheck = validateSpokenSourceText(item.text, lang, { latinExceptions });
   if (!srcCheck.ok) {
     issues.push(...srcCheck.errors.map((e) => `SOURCE_${e}`));

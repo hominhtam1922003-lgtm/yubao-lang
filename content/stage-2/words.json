@@ -476,8 +476,8 @@
     "mnemonic": "三楼 (tầng 3), 上楼 (lên lầu), 下楼 (xuống lầu)!",
     "examples": [
       {
-        "hanzi": "Yubao的新房间在四楼。",
-        "pinyin": "Yubao de xīn fáng jiān zài sì lóu.",
+        "hanzi": "玉宝的新房间在四楼。",
+        "pinyin": "Yù bǎo de xīn fáng jiān zài sì lóu.",
         "vi": "Phòng mới của Yubao ở tầng 4.",
         "audio": "audio/teacher-ee91fb469da9.mp3"
       },
@@ -2137,8 +2137,8 @@
     "mnemonic": "Gắn với bộ 高, ghi nhớ cụm 「高」 (gāo) = Cao (họ), cao.",
     "examples": [
       {
-        "hanzi": "这个班里没有人像Bill一样高。",
-        "pinyin": "zhè ge bān lǐ méi yǒu rén xiàng Bill yī yàng gāo.",
+        "hanzi": "这个班里没有人像比尔一样高。",
+        "pinyin": "zhè ge bān lǐ méi yǒu rén xiàng Bǐ ěr yī yàng gāo.",
         "vi": "Trong lớp này không có người cao như Bill.",
         "audio": "audio/teacher-74e4c89a2c5a.mp3",
         "audioSlow": "audio/slow-871be9f6f417.mp3"
@@ -2383,8 +2383,8 @@
     "mnemonic": "Gắn với bộ nguyệt (mặt trăng / cơ thể), ghi nhớ cụm 「有人」 (yǒu rén) = có người, ai đó.",
     "examples": [
       {
-        "hanzi": "这个班里没有人像Bill一样高。",
-        "pinyin": "zhè ge bān lǐ méi yǒu rén xiàng Bill yī yàng gāo.",
+        "hanzi": "这个班里没有人像比尔一样高。",
+        "pinyin": "zhè ge bān lǐ méi yǒu rén xiàng Bǐ ěr yī yàng gāo.",
         "vi": "Trong lớp này không có người cao như Bill.",
         "audio": "audio/teacher-74e4c89a2c5a.mp3",
         "audioSlow": "audio/slow-871be9f6f417.mp3"
@@ -6632,8 +6632,8 @@
         "audio": "audio/teacher-7164cdf115a8.mp3"
       },
       {
-        "hanzi": "Yubao很喜欢喝奶茶。",
-        "pinyin": "Yubao hěn xǐ huan hē nǎi chá.",
+        "hanzi": "玉宝很喜欢喝奶茶。",
+        "pinyin": "Yù bǎo hěn xǐ huan hē nǎi chá.",
         "vi": "Yubao rất thích uống trà sữa.",
         "audio": "audio/teacher-f0419f3fe29c.mp3"
       }
@@ -7156,8 +7156,8 @@
     "partOfSpeech": "Danh từ",
     "examples": [
       {
-        "hanzi": "小玲陪Yubao去医院看病。",
-        "pinyin": "Xiǎo Líng péi Yubao qù yī yuàn kàn bìng.",
+        "hanzi": "小玲陪玉宝去医院看病。",
+        "pinyin": "Xiǎo Líng péi Yù bǎo qù yī yuàn kàn bìng.",
         "vi": "Tiểu Linh đi cùng Yubao tới bệnh viện khám bệnh.",
         "audio": "audio/teacher-caad6bd084f5.mp3"
       },

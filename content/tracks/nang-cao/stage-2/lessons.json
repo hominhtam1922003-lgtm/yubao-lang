@@ -522,8 +522,8 @@
       {
         "id": "lt-nc-t9-1",
         "speaker": "Linh",
-        "hanzi": "Yubao，你去银行做什么？",
-        "pinyin": "Yubao, nǐ qù yín háng zuò shén me?",
+        "hanzi": "玉宝，你去银行做什么？",
+        "pinyin": "Yù bǎo, nǐ qù yín háng zuò shén me?",
         "vi": "Yubao, bạn ra ngân hàng làm gì?",
         "voiceRole": "female",
         "audio": "audio/female-a29c0dc41627.mp3",
@@ -1692,8 +1692,8 @@
       {
         "speaker": "Linh",
         "voiceRole": "female",
-        "hanzi": "Yubao，你每周训练几次？",
-        "pinyin": "Yubao, nǐ měi zhōu xùn liàn jǐ cì?",
+        "hanzi": "玉宝，你每周训练几次？",
+        "pinyin": "Yù bǎo, nǐ měi zhōu xùn liàn jǐ cì?",
         "vi": "Yubao, mỗi tuần bạn tập luyện mấy lần?",
         "mode": "npc",
         "audio": "audio/female-9838b0d3ff38.mp3",
@@ -2076,8 +2076,8 @@
       {
         "id": "lt-nc-t11-1",
         "speaker": "Linh",
-        "hanzi": "Yubao，你每周训练几次？",
-        "pinyin": "Yubao, nǐ měi zhōu xùn liàn jǐ cì?",
+        "hanzi": "玉宝，你每周训练几次？",
+        "pinyin": "Yù bǎo, nǐ měi zhōu xùn liàn jǐ cì?",
         "vi": "Yubao, mỗi tuần bạn tập luyện mấy lần?",
         "voiceRole": "female",
         "audio": "audio/female-9838b0d3ff38.mp3",
@@ -3249,8 +3249,8 @@
       {
         "speaker": "Linh",
         "voiceRole": "female",
-        "hanzi": "Yubao，今天天气怎么样？",
-        "pinyin": "Yubao jīn tiān tiān qì zěn me yàng?",
+        "hanzi": "玉宝，今天天气怎么样？",
+        "pinyin": "Yù bǎo jīn tiān tiān qì zěn me yàng?",
         "vi": "Yubao ơi, thời tiết hôm nay thế nào?",
         "mode": "npc",
         "audio": "audio/female-326aad1893a4.mp3"
@@ -3620,8 +3620,8 @@
       {
         "id": "lt-nc-t13-1",
         "speaker": "Linh",
-        "hanzi": "Yubao，今天有台风，不要出门。",
-        "pinyin": "Yubao jīn tiān yǒu tái fēng bù yào chū mén",
+        "hanzi": "玉宝，今天有台风，不要出门。",
+        "pinyin": "Yù bǎo jīn tiān yǒu tái fēng bù yào chū mén",
         "vi": "Yubao ơi, hôm nay có bão, đừng ra ngoài.",
         "voiceRole": "female",
         "audio": "audio/female-74c635f12351.mp3",
@@ -4002,8 +4002,8 @@
       {
         "speaker": "Yubao",
         "voiceRole": "male",
-        "hanzi": "Linh，我明天去朋友家，你能帮我照顾猫吗？",
-        "pinyin": "Linh wǒ míng tiān qù péng you jiā nǐ néng bāng wǒ zhào gu māo ma?",
+        "hanzi": "小玲，我明天去朋友家，你能帮我照顾猫吗？",
+        "pinyin": "Xiǎo líng wǒ míng tiān qù péng you jiā nǐ néng bāng wǒ zhào gu māo ma?",
         "vi": "Linh ơi, ngày mai mình tới nhà bạn, bạn giúp mình chăm mèo được không?",
         "mode": "npc",
         "audio": "audio/male-c2d899a16031.mp3",
@@ -4757,8 +4757,8 @@
       {
         "speaker": "Linh",
         "voiceRole": "female",
-        "hanzi": "Yubao，今天的课是在线直播，你知道吗？",
-        "pinyin": "Yubao jīn tiān de kè shì zài xiàn zhí bō nǐ zhī dào ma?",
+        "hanzi": "玉宝，今天的课是在线直播，你知道吗？",
+        "pinyin": "Yù bǎo jīn tiān de kè shì zài xiàn zhí bō nǐ zhī dào ma?",
         "vi": "Yubao ơi, buổi học hôm nay phát trực tiếp qua mạng, bạn biết không?",
         "mode": "npc",
         "audio": "audio/female-aec13ec27110.mp3",
@@ -5514,8 +5514,8 @@
       {
         "speaker": "Yubao",
         "voiceRole": "male",
-        "hanzi": "Linh，明天我们搬家，先打包吧。",
-        "pinyin": "Linh míng tiān wǒ men bān jiā xiān dǎ bāo ba.",
+        "hanzi": "小玲，明天我们搬家，先打包吧。",
+        "pinyin": "Xiǎo líng míng tiān wǒ men bān jiā xiān dǎ bāo ba.",
         "vi": "Linh ơi, ngày mai chúng mình chuyển nhà, đóng gói trước nhé.",
         "mode": "npc",
         "audio": "audio/male-9e21770c7c70.mp3"
@@ -6181,7 +6181,7 @@
         "id": "st-nc-2-3",
         "skill": "doc",
         "promptVi": "Đọc đoạn văn và trả lời: Yubao làm gì trước khi nộp bài?",
-        "passageHanzi": "Yubao在线听课。他听不懂的时候听录音。最后，他提交作业。",
+        "passageHanzi": "玉宝在线听课。他听不懂的时候听录音。最后，他提交作业。",
         "passagePinyin": "Yubao zài xiàn tīng kè tā tīng bù dǒng de shí hou tīng lù yīn zuì hòu tā tí jiāo zuò yè",
         "passageVi": "Yubao nghe giảng qua mạng. Lúc nghe không hiểu, cậu nghe bản ghi âm. Cuối cùng, cậu nộp bài tập.",
         "options": [

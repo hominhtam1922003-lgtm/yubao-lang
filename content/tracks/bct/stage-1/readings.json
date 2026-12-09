@@ -12,7 +12,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "今天，Yubao去公司见经理。Yubao说：“您好！这是我的名片。”",
+        "hanzi": "今天，玉宝去公司见经理。玉宝说：“您好！这是我的名片。”",
         "vi": "Hôm nay, Yubao và chị Hà đến công ty gặp quản lý. Yubao nói: 'Chào ngài ạ! Đây là danh thiếp của tôi.'",
         "audio": "audio/story-2ddefe4ea4d8.mp3",
         "tokens": [
@@ -25,8 +25,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "去",
@@ -49,8 +49,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "说",
@@ -198,13 +198,13 @@
         "audioSlow": "audio/slow-46440423506f.mp3"
       },
       {
-        "hanzi": "Yubao想请教几个问题。经理说：“没问题，我们是朋友，也是客户。”大家很高兴。",
+        "hanzi": "玉宝想请教几个问题。经理说：“没问题，我们是朋友，也是客户。”大家很高兴。",
         "vi": "Yubao muốn xin chỉ dạy mấy vấn đề. Quản lý nói: 'Không vấn đề gì, chúng ta là bạn, cũng là khách hàng của nhau.' Mọi người đều rất vui.",
         "audio": "audio/story-d473bb10d8a0.mp3",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "想",
@@ -371,7 +371,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "今天，Yubao去一家公司。这家公司成立十年了，规模很大。",
+        "hanzi": "今天，玉宝去一家公司。这家公司成立十年了，规模很大。",
         "vi": "Hôm nay, Yubao đến một công ty. Công ty này đã thành lập mười năm, quy mô rất lớn.",
         "audio": "audio/story-723ff40761e4.mp3",
         "tokens": [
@@ -384,8 +384,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "去",
@@ -545,7 +545,7 @@
         "audioSlow": "audio/slow-cec87acebf12.mp3"
       },
       {
-        "hanzi": "他们的产品销售到很多国家。Yubao很喜欢他们的样品，想和他们合作。",
+        "hanzi": "他们的产品销售到很多国家。玉宝很喜欢他们的样品，想和他们合作。",
         "vi": "Sản phẩm của họ được bán đến nhiều quốc gia. Yubao rất thích mẫu hàng của họ, muốn hợp tác với họ.",
         "audio": "audio/story-18126af429d8.mp3",
         "tokens": [
@@ -587,8 +587,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "很",
@@ -695,7 +695,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "今天，Yubao看一个新产品。他问经理：“这个产品的单价是多少？”",
+        "hanzi": "今天，玉宝看一个新产品。他问经理：“这个产品的单价是多少？”",
         "vi": "Hôm nay, Yubao xem một sản phẩm mới. Cậu hỏi quản lý: 'Đơn giá của sản phẩm này là bao nhiêu?'",
         "audio": "audio/story-de0f3de59581.mp3",
         "tokens": [
@@ -708,8 +708,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "看",
@@ -906,13 +906,13 @@
         "audioSlow": "audio/slow-53cb65763ef8.mp3"
       },
       {
-        "hanzi": "Yubao看目录，目录上有单价和总价。他很高兴，想明天谈判。",
+        "hanzi": "玉宝看目录，目录上有单价和总价。他很高兴，想明天谈判。",
         "vi": "Yubao xem catalogue, trên catalogue có đơn giá và tổng giá. Cậu rất vui, muốn ngày mai đàm phán.",
         "audio": "audio/story-daa10957d5cb.mp3",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "看",
@@ -1048,7 +1048,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "今天，Yubao和经理看订单。Yubao说：“我想确认一下订单。”",
+        "hanzi": "今天，玉宝和经理看订单。玉宝说：“我想确认一下订单。”",
         "vi": "Hôm nay, Yubao và quản lý xem đơn hàng. Yubao nói: 'Tôi muốn xác nhận lại đơn hàng một chút.'",
         "audio": "audio/story-6e8b5997ce35.mp3",
         "tokens": [
@@ -1061,8 +1061,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
@@ -1085,8 +1085,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "说",
@@ -1230,13 +1230,13 @@
         "audioSlow": "audio/slow-64ae133274d7.mp3"
       },
       {
-        "hanzi": "Yubao看包装，包装很好。他很高兴，说：“明天我们签字！”",
+        "hanzi": "玉宝看包装，包装很好。他很高兴，说：“明天我们签字！”",
         "vi": "Yubao xem đóng gói, đóng gói rất tốt. Cậu rất vui, nói: 'Ngày mai chúng ta ký tên!'",
         "audio": "audio/story-6bd15877a8ba.mp3",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "看",
@@ -1375,7 +1375,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "今天上午，Yubao和经理开会。经理打电话给Yubao。",
+        "hanzi": "今天上午，玉宝和经理开会。经理打电话给玉宝。",
         "vi": "Sáng nay, Yubao họp với quản lý. Quản lý gọi điện cho Yubao.",
         "audio": "audio/story-15e89bd57472.mp3",
         "tokens": [
@@ -1392,8 +1392,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
@@ -1424,8 +1424,8 @@
             "pinyin": "gěi"
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "。",
@@ -1513,13 +1513,13 @@
         "audioSlow": "audio/slow-bededbd993aa.mp3"
       },
       {
-        "hanzi": "Yubao看日程，确认会议室和时间。Yubao很高兴，星期五见经理。",
+        "hanzi": "玉宝看日程，确认会议室和时间。玉宝很高兴，星期五见经理。",
         "vi": "Yubao xem lịch trình, xác nhận phòng họp và thời gian. Yubao rất vui, thứ Sáu gặp quản lý.",
         "audio": "audio/story-58c33f05141b.mp3",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "看",
@@ -1555,8 +1555,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "很",
@@ -1651,7 +1651,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "下午，Yubao在公司写邮件。Yubao发邮件给客户，附件是目录和报价。",
+        "hanzi": "下午，玉宝在公司写邮件。玉宝发邮件给客户，附件是目录和报价。",
         "vi": "Buổi chiều, Yubao ở công ty viết email. Yubao gửi email cho khách, tệp đính kèm là danh mục và báo giá.",
         "audio": "audio/story-2041921c3aed.mp3",
         "tokens": [
@@ -1664,8 +1664,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "在",
@@ -1688,8 +1688,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "发",
@@ -1740,7 +1740,7 @@
         "audioSlow": "audio/slow-d96af3efe51c.mp3"
       },
       {
-        "hanzi": "客户很快回复Yubao。客户说：附件收到了，谢谢！",
+        "hanzi": "客户很快回复玉宝。客户说：附件收到了，谢谢！",
         "vi": "Khách rất nhanh hồi đáp Yubao. Khách nói: đã nhận được tệp đính kèm, cảm ơn!",
         "audio": "audio/story-2b31b76f3bac.mp3",
         "tokens": [
@@ -1761,8 +1761,8 @@
             "pinyin": "huí fù"
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "。",
@@ -1809,13 +1809,13 @@
         "audioSlow": "audio/slow-6b8f0bdd93a9.mp3"
       },
       {
-        "hanzi": "Yubao很高兴。Yubao给经理打电话：客户确认订单了！",
+        "hanzi": "玉宝很高兴。玉宝给经理打电话：客户确认订单了！",
         "vi": "Yubao rất vui. Yubao gọi điện cho quản lý: khách đã xác nhận đơn hàng rồi!",
         "audio": "audio/story-6b2e774cabe5.mp3",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "很",
@@ -1830,8 +1830,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "给",
@@ -1998,7 +1998,7 @@
         "audioSlow": "audio/slow-35173a980959.mp3"
       },
       {
-        "hanzi": "经理吃特色菜，说：真好吃！Yubao给经理敬酒，大家干杯。",
+        "hanzi": "经理吃特色菜，说：真好吃！玉宝给经理敬酒，大家干杯。",
         "vi": "Quản lý ăn món đặc sản, nói: thật sự rất ngon! Yubao mời rượu quản lý, mọi người cạn ly.",
         "audio": "audio/story-2f734e4c7b31.mp3",
         "tokens": [
@@ -2040,8 +2040,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "给",
@@ -2189,7 +2189,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "今天，Yubao去工厂参观。工厂很大，工人很多。",
+        "hanzi": "今天，玉宝去工厂参观。工厂很大，工人很多。",
         "vi": "Hôm nay, Yubao đi tham quan nhà máy. Nhà máy rất lớn, công nhân rất nhiều.",
         "audio": "audio/story-7539a59b7f5e.mp3",
         "tokens": [
@@ -2202,8 +2202,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "去",
@@ -2257,7 +2257,7 @@
         "audioSlow": "audio/slow-d58765901e4f.mp3"
       },
       {
-        "hanzi": "在车间，Yubao看设备和生产线。经理说：这条生产线一天能生产五百个产品。",
+        "hanzi": "在车间，玉宝看设备和生产线。经理说：这条生产线一天能生产五百个产品。",
         "vi": "Trong phân xưởng, Yubao xem thiết bị và dây chuyền sản xuất. Quản lý nói: dây chuyền này một ngày sản xuất được năm trăm sản phẩm.",
         "audio": "audio/story-675c469b4cb5.mp3",
         "tokens": [
@@ -2275,8 +2275,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "看",
@@ -2364,13 +2364,13 @@
         "audioSlow": "audio/slow-71aa8ccd36ad.mp3"
       },
       {
-        "hanzi": "Yubao看样品，样品很好。Yubao给客户打电话：我们有新产品了！",
+        "hanzi": "玉宝看样品，样品很好。玉宝给客户打电话：我们有新产品了！",
         "vi": "Yubao xem hàng mẫu, hàng mẫu rất tốt. Yubao gọi điện cho khách: chúng ta có sản phẩm mới rồi!",
         "audio": "audio/story-ac9f623e886c.mp3",
         "tokens": [
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "看",
@@ -2401,8 +2401,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "给",
@@ -2507,7 +2507,7 @@
     ],
     "paragraphs": [
       {
-        "hanzi": "今天，Yubao和大家在公司开会。我们看订单，看日程。",
+        "hanzi": "今天，玉宝和大家在公司开会。我们看订单，看日程。",
         "vi": "Hôm nay, Yubao và mọi người họp ở công ty. Chúng tôi xem đơn hàng, xem lịch trình.",
         "audio": "audio/story-3db156add42f.mp3",
         "tokens": [
@@ -2520,8 +2520,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "和",
@@ -2702,7 +2702,7 @@
         "audioSlow": "audio/slow-260e399a0b2b.mp3"
       },
       {
-        "hanzi": "经理说：明天我们签字，好吗？Yubao说：好，我准备合同和发票。",
+        "hanzi": "经理说：明天我们签字，好吗？玉宝说：好，我准备合同和发票。",
         "vi": "Quản lý nói: ngày mai chúng ta ký tên nhé, được không? Yubao nói: được, tôi chuẩn bị hợp đồng và hóa đơn.",
         "audio": "audio/story-4f895ca31fdd.mp3",
         "tokens": [
@@ -2747,8 +2747,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "说",
@@ -2794,7 +2794,7 @@
         "audioSlow": "audio/slow-b7bbb2828a00.mp3"
       },
       {
-        "hanzi": "下午，经理又打电话来：下个星期，我们洽谈新订单和单价。Yubao看日程，很高兴。新的工作要开始了！",
+        "hanzi": "下午，经理又打电话来：下个星期，我们洽谈新订单和单价。玉宝看日程，很高兴。新的工作要开始了！",
         "vi": "Buổi chiều, quản lý lại gọi điện tới: tuần sau, chúng ta bàn bạc về đơn hàng mới và đơn giá. Yubao xem lịch trình, rất vui. Công việc mới sắp bắt đầu rồi!",
         "audio": "audio/story-289617f82ea8.mp3",
         "tokens": [
@@ -2872,8 +2872,8 @@
             "pinyin": ""
           },
           {
-            "w": "Yubao",
-            "pinyin": ""
+            "w": "玉宝",
+            "pinyin": "Yù bǎo"
           },
           {
             "w": "看",

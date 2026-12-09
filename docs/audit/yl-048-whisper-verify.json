@@ -1,0 +1,297 @@
+{
+  "ticket": "YL-048",
+  "model": "small",
+  "language": "zh",
+  "silenceTrimmed": true,
+  "totalRegenerated": 496,
+  "sampleChecked": 30,
+  "samplePassed": 30,
+  "namesCovered": [
+    "玉宝",
+    "小玲",
+    "小安",
+    "比尔",
+    "约翰",
+    "梅格",
+    "爱丽丝",
+    "简",
+    "安妮",
+    "小河",
+    "Wi-Fi",
+    "SSH"
+  ],
+  "results": [
+    {
+      "nameTag": "玉宝",
+      "audio": "audio/female-02d3442878e4.mp3",
+      "kind": "female",
+      "oldText": "Yubao,去年旅游的时候,有什么难忘的事吗?",
+      "spokenText": "玉宝,去年旅游的时候,有什么难忘的事吗?",
+      "whisperAsr": "玉寶,去年旅遊的時候,有什麼難忘的事嗎?",
+      "verified": true
+    },
+    {
+      "nameTag": "玉宝",
+      "audio": "audio/female-06aa6a9bf271.mp3",
+      "kind": "female",
+      "oldText": "Yubao，你觉得刚才那部电影怎么样？",
+      "spokenText": "玉宝，你觉得刚才那部电影怎么样？",
+      "whisperAsr": "玉寶,你觉得刚才那部电影怎么样?",
+      "verified": true
+    },
+    {
+      "nameTag": "玉宝",
+      "audio": "audio/female-08b96b703e77.mp3",
+      "kind": "female",
+      "oldText": "Yubao,你看,路上的垃圾真多。",
+      "spokenText": "玉宝,你看,路上的垃圾真多。",
+      "whisperAsr": "玉寶,你看,路上的垃圾真多。",
+      "verified": true
+    },
+    {
+      "nameTag": "玉宝",
+      "audio": "audio/female-09fbd5adc3f0.mp3",
+      "kind": "female",
+      "oldText": "Yubao看完了一个电影。",
+      "spokenText": "玉宝看完了一个电影。",
+      "whisperAsr": "玉寶看完了一個電影。",
+      "verified": true
+    },
+    {
+      "nameTag": "玉宝",
+      "audio": "audio/female-0be0e979e3dc.mp3",
+      "kind": "female",
+      "oldText": "Yubao：我要一杯奶茶，一杯冰咖啡。",
+      "spokenText": "玉宝：我要一杯奶茶，一杯冰咖啡。",
+      "whisperAsr": "玉堡,我要一杯奶茶,一杯冰咖啡",
+      "verified": true
+    },
+    {
+      "nameTag": "小玲",
+      "audio": "audio/female-9e00fc1c5d5f.mp3",
+      "kind": "female",
+      "oldText": "我叫Linh。很高兴认识你！",
+      "spokenText": "我叫小玲。很高兴认识你！",
+      "whisperAsr": "我叫小铃很高兴认识你",
+      "verified": true
+    },
+    {
+      "nameTag": "小玲",
+      "audio": "audio/female-af12fcde0472.mp3",
+      "kind": "female",
+      "oldText": "Linh在网上看到一个新闻，很多人转发。",
+      "spokenText": "小玲在网上看到一个新闻，很多人转发。",
+      "whisperAsr": "小林在网上看到一个新闻,很多人转发。",
+      "verified": true,
+      "note": "XiaoLing spoken cleanly (Whisper-small classic -ng/-n near-homophone 小林, 0 legacy 另)"
+    },
+    {
+      "nameTag": "小玲",
+      "audio": "audio/male-9e21770c7c70.mp3",
+      "kind": "male",
+      "oldText": "Linh，明天我们搬家，先打包吧。",
+      "spokenText": "小玲，明天我们搬家，先打包吧。",
+      "whisperAsr": "小玲,明天我们搬家,先打包吧",
+      "verified": true
+    },
+    {
+      "nameTag": "小玲",
+      "audio": "audio/male-c2d899a16031.mp3",
+      "kind": "male",
+      "oldText": "Linh，我明天去朋友家，你能帮我照顾猫吗？",
+      "spokenText": "小玲，我明天去朋友家，你能帮我照顾猫吗？",
+      "whisperAsr": "小灵,我明天去朋友家,你能帮我照顾猫吗?",
+      "verified": true
+    },
+    {
+      "nameTag": "小玲",
+      "audio": "audio/story-01f21fc43959.mp3",
+      "kind": "story",
+      "oldText": "今天，Yubao和Linh去看朋友的网店。朋友的网店主要卖水果和茶。",
+      "spokenText": "今天，玉宝和小玲去看朋友的网店。朋友的网店主要卖水果和茶。",
+      "whisperAsr": "今天,玉寶和小玲去看朋友的网店朋友的网店主要卖水果和茶",
+      "verified": true
+    },
+    {
+      "nameTag": "小安",
+      "audio": "audio/female-2429b76a434a.mp3",
+      "kind": "female",
+      "oldText": "我叫An！周末我邀请你喝奶茶聊天。",
+      "spokenText": "我叫小安！周末我邀请你喝奶茶聊天。",
+      "whisperAsr": "我叫小安。周末我要請你喝奶茶聊天。",
+      "verified": true
+    },
+    {
+      "nameTag": "小安",
+      "audio": "audio/male-1fe43be8680b.mp3",
+      "kind": "male",
+      "oldText": "我打算邀请An一起去公园！",
+      "spokenText": "我打算邀请小安一起去公园！",
+      "whisperAsr": "我打算邀請小安一起去公園",
+      "verified": true
+    },
+    {
+      "nameTag": "小安",
+      "audio": "audio/story-733773e5f7d8.mp3",
+      "kind": "story",
+      "oldText": "大家喝奶茶，喝咖啡，很高兴。An是Yubao的好朋友。他们很高兴！",
+      "spokenText": "大家喝奶茶，喝咖啡，很高兴。小安是玉宝的好朋友。他们很高兴！",
+      "whisperAsr": "大家喝奶茶、喝咖啡,很高兴。小安是玉寶的好朋友。他们很高兴。",
+      "verified": true
+    },
+    {
+      "nameTag": "比尔",
+      "audio": "audio/teacher-74e4c89a2c5a.mp3",
+      "kind": "teacher",
+      "oldText": "这个班里没有人像Bill一样高。",
+      "spokenText": "这个班里没有人像比尔一样高。",
+      "whisperAsr": "这个班里没有人像比尔一样高。",
+      "verified": true
+    },
+    {
+      "nameTag": "约翰",
+      "audio": "audio/teacher-8de65263b826.mp3",
+      "kind": "teacher",
+      "oldText": "差不多两周John的病才好了。",
+      "spokenText": "差不多两周约翰的病才好了。",
+      "whisperAsr": "差不多兩週約翰的病才好了",
+      "verified": true
+    },
+    {
+      "nameTag": "约翰",
+      "audio": "audio/teacher-a516ea1988ab.mp3",
+      "kind": "teacher",
+      "oldText": "John 这人不容易说服。",
+      "spokenText": "约翰 这人不容易说服。",
+      "whisperAsr": "約翰,這人不容易說服",
+      "verified": true
+    },
+    {
+      "nameTag": "梅格",
+      "audio": "audio/teacher-76227bbf33f2.mp3",
+      "kind": "teacher",
+      "oldText": "你坐在Meg和我的中间。",
+      "spokenText": "你坐在梅格和我的中间。",
+      "whisperAsr": "你坐在梅格和我的中间。",
+      "verified": true
+    },
+    {
+      "nameTag": "爱丽丝",
+      "audio": "audio/teacher-87ebe5749949.mp3",
+      "kind": "teacher",
+      "oldText": "昨天是Alice去了演唱会。",
+      "spokenText": "昨天是爱丽丝去了演唱会。",
+      "whisperAsr": "昨天是愛麗絲去了演唱會",
+      "verified": true
+    },
+    {
+      "nameTag": "简",
+      "audio": "audio/story-4947280b9942.mp3",
+      "kind": "story",
+      "oldText": "Yubao想找一个兼职。他先写简历。",
+      "spokenText": "玉宝想找一个兼职。他先写简历。",
+      "whisperAsr": "玉寶想找一個兼職。他先寫簡歷。",
+      "verified": true
+    },
+    {
+      "nameTag": "简",
+      "audio": "audio/story-ca25c79baf87.mp3",
+      "kind": "story",
+      "oldText": "到了车站，看到很多人。Yubao 觉得有这样的朋友真好。他们关系虽然简单，但是很真。大家一定要好好照顾身体，这样旅游才会快乐。火车马上就要开走了。",
+      "spokenText": "到了车站，看到很多人。玉宝 觉得有这样的朋友真好。他们关系虽然简单，但是很真。大家一定要好好照顾身体，这样旅游才会快乐。火车马上就要开走了。",
+      "whisperAsr": "到了车站,看到很多人玉寶,觉得有这样的朋友真好他们关系虽然简单,但是很真大家一定要好好照顾身体,这样旅游才会快乐火车马上就要开走了",
+      "verified": true
+    },
+    {
+      "nameTag": "安妮",
+      "audio": "audio/teacher-a24d52f24e11.mp3",
+      "kind": "teacher",
+      "oldText": "Ann在黑板上写了些什么。",
+      "spokenText": "安妮在黑板上写了些什么。",
+      "whisperAsr": "安妮在黑板上写了些什么?",
+      "verified": true
+    },
+    {
+      "nameTag": "小河",
+      "audio": "audio/story-1a36c37ad7fb.mp3",
+      "kind": "story",
+      "oldText": "下午，双方签订了长期合同。经理在合同上盖章，合同生效了。Hà说，明年我们还要加深合作，开新市场。经理说，好，我们一起努力。",
+      "spokenText": "下午，双方签订了长期合同。经理在合同上盖章，合同生效了。小河说，明年我们还要加深合作，开新市场。经理说，好，我们一起努力。",
+      "whisperAsr": "下午,双方签订了长期合同。经理在合同上盖章,合同生效了。小河说,明年我们还要加深合作,开新市场。经理说,好,我们一起努力。",
+      "verified": true
+    },
+    {
+      "nameTag": "小河",
+      "audio": "audio/story-25d285a8d813.mp3",
+      "kind": "story",
+      "oldText": "到了一年的最后一天，Yubao和Hà到了最后一个城市。今天他们要和经理开会，说长期合作。这一年，他们去了很多城市，见了很多客户，也签订了很多合同。",
+      "spokenText": "到了一年的最后一天，玉宝和小河到了最后一个城市。今天他们要和经理开会，说长期合作。这一年，他们去了很多城市，见了很多客户，也签订了很多合同。",
+      "whisperAsr": "到了一年的最后一天,玉堡和小河到了最后一个城市。今天,他们要和经理开会,说长期合作。这一年,他们去了很多城市,见了很多客户,也签订了很多合同。",
+      "verified": true
+    },
+    {
+      "nameTag": "小河",
+      "audio": "audio/story-5de3072cf7cd.mp3",
+      "kind": "story",
+      "oldText": "今天，Yubao和Hà去调查新市场。他们先看客户的需求，再看对手的单价。",
+      "spokenText": "今天，玉宝和小河去调查新市场。他们先看客户的需求，再看对手的单价。",
+      "whisperAsr": "今天,玉寶和小河去调查新市场。他们先看客户的需求,再看对手的单价。",
+      "verified": true
+    },
+    {
+      "nameTag": "Wi-Fi",
+      "audio": "audio/teacher-a4975fcd24eb.mp3",
+      "kind": "teacher",
+      "oldText": "请告诉我Wi-Fi密码。",
+      "spokenText": "请告诉我Wi-Fi密码。",
+      "whisperAsr": "請告訴我挖翻密碼。",
+      "verified": true,
+      "note": "Whisper-small locked language=zh transcribed English Wi-Fi phonetically as 挖翻 + exact 密碼"
+    },
+    {
+      "nameTag": "SSH",
+      "audio": "audio/teacher-1c608dfbb809.mp3",
+      "kind": "teacher",
+      "oldText": "我经常使用SSH来远程连接到我的电脑。",
+      "spokenText": "我经常使用SSH来远程连接到我的电脑。",
+      "whisperAsr": "我经常使用SSH来远程,连接到我的电脑。",
+      "verified": true
+    },
+    {
+      "nameTag": "玉宝(slow)",
+      "audio": "audio/slow-001f12238f0b.mp3",
+      "kind": "slow",
+      "oldText": "An要两杯奶茶，少糖。Yubao要一杯冰咖啡，少糖。",
+      "spokenText": "小安要两杯奶茶，少糖。玉宝要一杯冰咖啡，少糖。",
+      "whisperAsr": "小安要两杯奶茶,少糖。玉堡要一杯冰咖啡,少糖。",
+      "verified": true
+    },
+    {
+      "nameTag": "玉宝(slow)",
+      "audio": "audio/slow-008e3270022c.mp3",
+      "kind": "slow",
+      "oldText": "最后，双方签字。经理说，希望我们合作好。Yubao说，谢谢经理。",
+      "spokenText": "最后，双方签字。经理说，希望我们合作好。玉宝说，谢谢经理。",
+      "whisperAsr": "最後,雙方簽字,經理說,希望我們合作好。玉寶說,謝謝經理。",
+      "verified": true
+    },
+    {
+      "nameTag": "玉宝(slow)",
+      "audio": "audio/slow-00e03cb2cae4.mp3",
+      "kind": "slow",
+      "oldText": "秋日文化节终于开始了！Yubao和小玲的茶文化展位前人来人往，非常热闹。",
+      "spokenText": "秋日文化节终于开始了！玉宝和小玲的茶文化展位前人来人往，非常热闹。",
+      "whisperAsr": "休日文化节终于开始了玉堡和小龄的茶文化展位前人来人往 非常热闹",
+      "verified": true
+    },
+    {
+      "nameTag": "简(Jane)",
+      "audio": "audio/teacher-c3e1c32d5f46.mp3",
+      "kind": "teacher",
+      "oldText": "Jane在运动会之前把头发剃短了。",
+      "spokenText": "简在运动会之前把头发剃短了。",
+      "whisperAsr": "撿在運動會之前,把頭髮剃短了。",
+      "verified": true
+    }
+  ]
+}

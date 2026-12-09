@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "ticket": "YL-048",
+  "description": "Quy ước phát âm & chuyển ngữ tên riêng Latin trong nội dung tiếng Trung (ZH) theo SPEC-YL-048-TEN-RIENG-LATIN-ZH.md. Pinyin dùng dạng tách âm tiết có dấu thanh đồng bộ tuyệt đối với cổng YL-028.",
+  "properNameMap": {
+    "Yubao": { "hanzi": "玉宝", "pinyin": "Yù bǎo", "viDisplay": "Yubao" },
+    "Linh": { "hanzi": "小玲", "pinyin": "Xiǎo líng", "viDisplay": "Linh" },
+    "An": { "hanzi": "小安", "pinyin": "Xiǎo ān", "viDisplay": "An" },
+    "Bill": { "hanzi": "比尔", "pinyin": "Bǐ ěr", "viDisplay": "Bill" },
+    "John": { "hanzi": "约翰", "pinyin": "Yuē hàn", "viDisplay": "John" },
+    "Meg": { "hanzi": "梅格", "pinyin": "Méi gé", "viDisplay": "Meg" },
+    "Alice": { "hanzi": "爱丽丝", "pinyin": "Ài lì sī", "viDisplay": "Alice" },
+    "Jane": { "hanzi": "简", "pinyin": "Jiǎn", "viDisplay": "Jane" },
+    "Ann": { "hanzi": "安妮", "pinyin": "Ān nī", "viDisplay": "Ann" },
+    "Hà": { "hanzi": "小河", "pinyin": "Xiǎo hé", "viDisplay": "Hà" }
+  },
+  "allowedTechnicalExceptions": [
+    "wifi", "wi", "fi", "app", "hsk", "ssh", "ppt", "pdf",
+    "vip", "ktv", "atm", "usb", "gps", "ceo", "ai", "qr"
+  ]
+}

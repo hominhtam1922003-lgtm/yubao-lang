@@ -1,0 +1,5949 @@
+{
+  "ticket": "YL-048",
+  "totalAffectedAudio": 495,
+  "items": [
+    {
+      "audio": "audio/female-02d3442878e4.mp3",
+      "oldText": "Yubao,去年旅游的时候,有什么难忘的事吗?",
+      "spokenText": "玉宝,去年旅游的时候,有什么难忘的事吗?",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-06aa6a9bf271.mp3",
+      "oldText": "Yubao，你觉得刚才那部电影怎么样？",
+      "spokenText": "玉宝，你觉得刚才那部电影怎么样？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-08b96b703e77.mp3",
+      "oldText": "Yubao,你看,路上的垃圾真多。",
+      "spokenText": "玉宝,你看,路上的垃圾真多。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-09fbd5adc3f0.mp3",
+      "oldText": "Yubao看完了一个电影。",
+      "spokenText": "玉宝看完了一个电影。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-0be0e979e3dc.mp3",
+      "oldText": "Yubao：我要一杯奶茶，一杯冰咖啡。",
+      "spokenText": "玉宝：我要一杯奶茶，一杯冰咖啡。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-0c72a7ccdcdf.mp3",
+      "oldText": "Yubao，你的房间好吗？",
+      "spokenText": "玉宝，你的房间好吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-0e2cbe89b627.mp3",
+      "oldText": "Yubao，你网购的东西送了吗？用银行卡付款方便吗？",
+      "spokenText": "玉宝，你网购的东西送了吗？用银行卡付款方便吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-0f663a5f6d6d.mp3",
+      "oldText": "Yubao，今天天气好吗？下雨吗？",
+      "spokenText": "玉宝，今天天气好吗？下雨吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-2429b76a434a.mp3",
+      "oldText": "我叫An！周末我邀请你喝奶茶聊天。",
+      "spokenText": "我叫小安！周末我邀请你喝奶茶聊天。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-270a4cdbff3c.mp3",
+      "oldText": "Yubao，刚来中国的时候你紧张吗？",
+      "spokenText": "玉宝，刚来中国的时候你紧张吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-27abd37288cf.mp3",
+      "oldText": "Yubao，你工作忙吗？",
+      "spokenText": "玉宝，你工作忙吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-2d5467aa3691.mp3",
+      "oldText": "Yubao：附件是报价，请查收。",
+      "spokenText": "玉宝：附件是报价，请查收。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-30a1fa77aac2.mp3",
+      "oldText": "Yubao，本季度的计划做好了吗？",
+      "spokenText": "玉宝，本季度的计划做好了吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-4/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-326aad1893a4.mp3",
+      "oldText": "Yubao，今天天气怎么样？",
+      "spokenText": "玉宝，今天天气怎么样？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-329c3b795b8b.mp3",
+      "oldText": "Yubao，你觉得人工智能对学习中文有什么影响？",
+      "spokenText": "玉宝，你觉得人工智能对学习中文有什么影响？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-3e113e78210b.mp3",
+      "oldText": "Yubao,这个城市和以前一样吗?",
+      "spokenText": "玉宝,这个城市和以前一样吗?",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-4c83102b5eab.mp3",
+      "oldText": "Yubao，周末你喜欢什么？",
+      "spokenText": "玉宝，周末你喜欢什么？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-4e34f68b36d8.mp3",
+      "oldText": "Yubao,你对学习汉语有什么看法?",
+      "spokenText": "玉宝,你对学习汉语有什么看法?",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-51034818d439.mp3",
+      "oldText": "Yubao，我们去旅游！你选择城市，好吗？",
+      "spokenText": "玉宝，我们去旅游！你选择城市，好吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-6b89c62c4937.mp3",
+      "oldText": "Yubao，你搬进新房间了吗？",
+      "spokenText": "玉宝，你搬进新房间了吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-6dafc023b5ac.mp3",
+      "oldText": "太好了！Yubao很厉害！",
+      "spokenText": "太好了！玉宝很厉害！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-6e9e31bb0039.mp3",
+      "oldText": "Yubao，明天我们和经理开会。",
+      "spokenText": "玉宝，明天我们和经理开会。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-74c635f12351.mp3",
+      "oldText": "Yubao，今天有台风，不要出门。",
+      "spokenText": "玉宝，今天有台风，不要出门。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-839cbf766bf9.mp3",
+      "oldText": "Yubao，我给你发了邮件，你看了吗？",
+      "spokenText": "玉宝，我给你发了邮件，你看了吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-853315af919c.mp3",
+      "oldText": "Yubao，你家有几个人？",
+      "spokenText": "玉宝，你家有几个人？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-8a38c7a58fc3.mp3",
+      "oldText": "Yubao，这个电影好吗？",
+      "spokenText": "玉宝，这个电影好吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-90e908efa2e1.mp3",
+      "oldText": "Yubao，你家有几口人？",
+      "spokenText": "玉宝，你家有几口人？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-925850aebc8a.mp3",
+      "oldText": "Yubao，我们去哪个城市旅游？坐火车还是买机票？",
+      "spokenText": "玉宝，我们去哪个城市旅游？坐火车还是买机票？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-9601a38e4720.mp3",
+      "oldText": "Yubao，今天天气怎么样？会下雨吗？",
+      "spokenText": "玉宝，今天天气怎么样？会下雨吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-9838b0d3ff38.mp3",
+      "oldText": "Yubao，你每周训练几次？",
+      "spokenText": "玉宝，你每周训练几次？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-9e00fc1c5d5f.mp3",
+      "oldText": "我叫Linh。很高兴认识你！",
+      "spokenText": "我叫小玲。很高兴认识你！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-a29c0dc41627.mp3",
+      "oldText": "Yubao，你去银行做什么？",
+      "spokenText": "玉宝，你去银行做什么？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-a4048bd02ee8.mp3",
+      "oldText": "Yubao：会议改期到星期五，可以吗？",
+      "spokenText": "玉宝：会议改期到星期五，可以吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-aec13ec27110.mp3",
+      "oldText": "Yubao，今天的课是在线直播，你知道吗？",
+      "spokenText": "玉宝，今天的课是在线直播，你知道吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-af12fcde0472.mp3",
+      "oldText": "Linh在网上看到一个新闻，很多人转发。",
+      "spokenText": "小玲在网上看到一个新闻，很多人转发。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-af5aa57c8cb0.mp3",
+      "oldText": "Yubao，周末你喜欢做什么？",
+      "spokenText": "玉宝，周末你喜欢做什么？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-afec710fcf30.mp3",
+      "oldText": "请问，你是Yubao吗？",
+      "spokenText": "请问，你是玉宝吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-b15b34ed267e.mp3",
+      "oldText": "Yubao，你找到兼职了吗？",
+      "spokenText": "玉宝，你找到兼职了吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-b5963c0f401c.mp3",
+      "oldText": "Yubao，人工智能有什么影响？",
+      "spokenText": "玉宝，人工智能有什么影响？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-d9dda577a042.mp3",
+      "oldText": "Yubao，你最近工作忙吗？",
+      "spokenText": "玉宝，你最近工作忙吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-dd5434fa9c96.mp3",
+      "oldText": "Yubao，你对未来有什么梦想和目标吗？",
+      "spokenText": "玉宝，你对未来有什么梦想和目标吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-ddade9457372.mp3",
+      "oldText": "Yubao，你有什么梦想？你的目标是什么？",
+      "spokenText": "玉宝，你有什么梦想？你的目标是什么？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-df9cbf5925b8.mp3",
+      "oldText": "Yubao，你来自哪里？",
+      "spokenText": "玉宝，你来自哪里？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-e544a408de8c.mp3",
+      "oldText": "Yubao：老师，早上好！",
+      "spokenText": "玉宝：老师，早上好！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-eb3e5fecec3c.mp3",
+      "oldText": "Yubao，你紧张吗？你担心吗？",
+      "spokenText": "玉宝，你紧张吗？你担心吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-f2a424a0a1b4.mp3",
+      "oldText": "谢谢你，Yubao！我很高兴！",
+      "spokenText": "谢谢你，玉宝！我很高兴！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/female-f4c718f1fb69.mp3",
+      "oldText": "Yubao，你怎么了？",
+      "spokenText": "玉宝，你怎么了？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "female",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/formal-36cb12671c59.mp3",
+      "oldText": "Yubao，你回来了！欢迎！",
+      "spokenText": "玉宝，你回来了！欢迎！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/formal-bdf2af46b004.mp3",
+      "oldText": "我主持会议，Yubao负责记录。",
+      "spokenText": "我主持会议，玉宝负责记录。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/formal-c4a7233a8d6b.mp3",
+      "oldText": "今天晚上Yubao做主播。",
+      "spokenText": "今天晚上玉宝做主播。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/male-1ae12537ea55.mp3",
+      "oldText": "你好！我叫Yubao，你呢？",
+      "spokenText": "你好！我叫玉宝，你呢？",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-5%",
+      "kind": "male",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/male-1fe43be8680b.mp3",
+      "oldText": "我打算邀请An一起去公园！",
+      "spokenText": "我打算邀请小安一起去公园！",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-5%",
+      "kind": "male",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/male-2ba93218c609.mp3",
+      "oldText": "谢谢你这么热情！我来介绍一下，我叫Yubao。",
+      "spokenText": "谢谢你这么热情！我来介绍一下，我叫玉宝。",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-5%",
+      "kind": "male",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/male-3f4a1d871118.mp3",
+      "oldText": "我是Yubao，我很高兴！",
+      "spokenText": "我是玉宝，我很高兴！",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-5%",
+      "kind": "male",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/male-41a9a5f4bd2a.mp3",
+      "oldText": "您好！我是Yubao，这是我的名片。",
+      "spokenText": "您好！我是玉宝，这是我的名片。",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-5%",
+      "kind": "male",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/male-612b08278194.mp3",
+      "oldText": "Yubao的观点很有道理！不过时间够准备吗？",
+      "spokenText": "玉宝的观点很有道理！不过时间够准备吗？",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-5%",
+      "kind": "male",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/male-66d54212bb6a.mp3",
+      "oldText": "Yubao加油！我们一起加油！",
+      "spokenText": "玉宝加油！我们一起加油！",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-5%",
+      "kind": "male",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/male-88b77ecded13.mp3",
+      "oldText": "是，我是Yubao！",
+      "spokenText": "是，我是玉宝！",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-5%",
+      "kind": "male",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/male-9e21770c7c70.mp3",
+      "oldText": "Linh，明天我们搬家，先打包吧。",
+      "spokenText": "小玲，明天我们搬家，先打包吧。",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-5%",
+      "kind": "male",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/male-bc6fbad2f3dc.mp3",
+      "oldText": "谢谢你，你很热情！我叫Yubao。",
+      "spokenText": "谢谢你，你很热情！我叫玉宝。",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-5%",
+      "kind": "male",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/male-c2d899a16031.mp3",
+      "oldText": "Linh，我明天去朋友家，你能帮我照顾猫吗？",
+      "spokenText": "小玲，我明天去朋友家，你能帮我照顾猫吗？",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-5%",
+      "kind": "male",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/male-c82013aee557.mp3",
+      "oldText": "Yubao的观点很有道理！大家同意吗？",
+      "spokenText": "玉宝的观点很有道理！大家同意吗？",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-5%",
+      "kind": "male",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/male-f48e2b5c8022.mp3",
+      "oldText": "你好！我叫Yubao。",
+      "spokenText": "你好！我叫玉宝。",
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-5%",
+      "kind": "male",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-001f12238f0b.mp3",
+      "oldText": "An要两杯奶茶，少糖。Yubao要一杯冰咖啡，少糖。",
+      "spokenText": "小安要两杯奶茶，少糖。玉宝要一杯冰咖啡，少糖。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-008e3270022c.mp3",
+      "oldText": "最后，双方签字。经理说，希望我们合作好。Yubao说，谢谢经理。",
+      "spokenText": "最后，双方签字。经理说，希望我们合作好。玉宝说，谢谢经理。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-00e03cb2cae4.mp3",
+      "oldText": "秋日文化节终于开始了！Yubao和小玲的茶文化展位前人来人往，非常热闹。",
+      "spokenText": "秋日文化节终于开始了！玉宝和小玲的茶文化展位前人来人往，非常热闹。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-0144870ceb97.mp3",
+      "oldText": "大熊猫Yubao很可爱",
+      "spokenText": "大熊猫玉宝很可爱",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-04c46c4799e1.mp3",
+      "oldText": "仓库里还有库存。Yubao说，产品很好，我们很满意。经理说，谢谢，明天我们再合作。",
+      "spokenText": "仓库里还有库存。玉宝说，产品很好，我们很满意。经理说，谢谢，明天我们再合作。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-04e95d863be2.mp3",
+      "oldText": "Linh说，这个行业很有意思，但是也有挑战。Yubao说，我们慢慢来，在学习中成长。",
+      "spokenText": "小玲说，这个行业很有意思，但是也有挑战。玉宝说，我们慢慢来，在学习中成长。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-05388f4d1c31.mp3",
+      "oldText": "同学是Linh。老师很好，Linh很好，大家很好。",
+      "spokenText": "同学是小玲。老师很好，小玲很好，大家很好。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-05483bc76783.mp3",
+      "oldText": "今天Yubao和Linh搬家。他们先打包，把书放在纸箱里。",
+      "spokenText": "今天玉宝和小玲搬家。他们先打包，把书放在纸箱里。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-07901c4754ce.mp3",
+      "oldText": "Yubao说，好，我们明天在仓库见。经理说，明天见。双方都很满意。",
+      "spokenText": "玉宝说，好，我们明天在仓库见。经理说，明天见。双方都很满意。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-09802b39f823.mp3",
+      "oldText": "今天下午，Yubao、小玲和小明一起在教室讨论秋日文化节的活动计划。",
+      "spokenText": "今天下午，玉宝、小玲和小明一起在教室讨论秋日文化节的活动计划。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-0a18f7dd77c8.mp3",
+      "oldText": "冬天很冷，Yubao和Linh一起去看雪。Linh说她很冷，Yubao笑了。",
+      "spokenText": "冬天很冷，玉宝和小玲一起去看雪。小玲说她很冷，玉宝笑了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-0b96e3427e16.mp3",
+      "oldText": "Yubao和Linh来到一个老城市。Linh问:这里和以前一样吗?Yubao说:不一样了,变化很大。",
+      "spokenText": "玉宝和小玲来到一个老城市。小玲问:这里和以前一样吗?玉宝说:不一样了,变化很大。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-0cac9a8c4d5f.mp3",
+      "oldText": "Yubao，今天天气怎么样？会下雨吗？",
+      "spokenText": "玉宝，今天天气怎么样？会下雨吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-0d9119f980b7.mp3",
+      "oldText": "回访以后，Yubao记录了客户的满意度。这个月客户满意度很高，经理说Yubao的服务态度很好。",
+      "spokenText": "回访以后，玉宝记录了客户的满意度。这个月客户满意度很高，经理说玉宝的服务态度很好。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-0db3cf3b1caa.mp3",
+      "oldText": "经理吃特色菜，说：真好吃！Yubao给经理敬酒，大家干杯。",
+      "spokenText": "经理吃特色菜，说：真好吃！玉宝给经理敬酒，大家干杯。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-0e9b73440770.mp3",
+      "oldText": "晚上，经理给Yubao打电话。经理说，明天有会议，有一个大订单。Yubao说，好的，我准备。",
+      "spokenText": "晚上，经理给玉宝打电话。经理说，明天有会议，有一个大订单。玉宝说，好的，我准备。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-0eb9dafcc66c.mp3",
+      "oldText": "今天早上，Yubao生病了。他头疼，还发烧。",
+      "spokenText": "今天早上，玉宝生病了。他头疼，还发烧。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-0f632e449da6.mp3",
+      "oldText": "突然，大家看到很多体育东西在地上，一些同学很着急。 Yubao马上走过去帮助大家把体育东西放好。小美也在一旁帮忙，大家觉得Yubao是一个好同学。王老师看了报纸，觉得这次运动会非常有意思。",
+      "spokenText": "突然，大家看到很多体育东西在地上，一些同学很着急。 玉宝马上走过去帮助大家把体育东西放好。小美也在一旁帮忙，大家觉得玉宝是一个好同学。王老师看了报纸，觉得这次运动会非常有意思。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-10e396f62fa9.mp3",
+      "oldText": "今天的销量很好。经理很高兴，消费者也很满意。Yubao说，谢谢大家，明天见。",
+      "spokenText": "今天的销量很好。经理很高兴，消费者也很满意。玉宝说，谢谢大家，明天见。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-11f4e34854de.mp3",
+      "oldText": "这一路，Yubao和Linh做了很多事。他们在银行转账，在学校修理电脑，还和团队一起去旅游。",
+      "spokenText": "这一路，玉宝和小玲做了很多事。他们在银行转账，在学校修理电脑，还和团队一起去旅游。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-1214b6cbe104.mp3",
+      "oldText": "Linh喝奶茶，不喝咖啡。",
+      "spokenText": "小玲喝奶茶，不喝咖啡。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-13816d6485c8.mp3",
+      "oldText": "Yubao：我要一杯奶茶，一杯冰咖啡。",
+      "spokenText": "玉宝：我要一杯奶茶，一杯冰咖啡。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-1480be26bd2f.mp3",
+      "oldText": "今天，客户投诉了。产品的包装有问题，客户不满意。Yubao和经理一起看这个问题。",
+      "spokenText": "今天，客户投诉了。产品的包装有问题，客户不满意。玉宝和经理一起看这个问题。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-15a4db7165fc.mp3",
+      "oldText": "老师认识Yubao，老师认识Linh。大家认识我们。",
+      "spokenText": "老师认识玉宝，老师认识小玲。大家认识我们。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-16b1f4aae104.mp3",
+      "oldText": "Yubao，周末你喜欢做什么？",
+      "spokenText": "玉宝，周末你喜欢做什么？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-16f173479f5f.mp3",
+      "oldText": "后来有一个突发情况。Yubao先跟客户沟通，再解释问题，最后和大家一起做了应急方案。客户听了以后，说他了解了。",
+      "spokenText": "后来有一个突发情况。玉宝先跟客户沟通，再解释问题，最后和大家一起做了应急方案。客户听了以后，说他了解了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-194d1bca87fb.mp3",
+      "oldText": "一位客户说产品有问题。Yubao很有耐心，及时帮客户解决了问题。客户很满意。",
+      "spokenText": "一位客户说产品有问题。玉宝很有耐心，及时帮客户解决了问题。客户很满意。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-1958e5a1b48c.mp3",
+      "oldText": "Yubao向Linh道歉，说：请你谅解。Linh笑了，说：没关系，我们和好吧。他们的矛盾不大，很快就好了。",
+      "spokenText": "玉宝向小玲道歉，说：请你谅解。小玲笑了，说：没关系，我们和好吧。他们的矛盾不大，很快就好了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-1bbebdd56593.mp3",
+      "oldText": "今天，在旅游的最后一天，Yubao回顾这三十四天。他展示了珍贵的照片，也说了自己的收获。他说，我最大的收获是学会了努力。",
+      "spokenText": "今天，在旅游的最后一天，玉宝回顾这三十四天。他展示了珍贵的照片，也说了自己的收获。他说，我最大的收获是学会了努力。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-1c82ebedc7dc.mp3",
+      "oldText": "Linh是我的朋友。Linh认识我哥哥，Linh认识我姐姐。",
+      "spokenText": "小玲是我的朋友。小玲认识我哥哥，小玲认识我姐姐。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-1f068a4f054d.mp3",
+      "oldText": "Yubao做好了售后服务，客户满意度很高。在展会上，他记录了很多潜在客户，还认识了新客户。",
+      "spokenText": "玉宝做好了售后服务，客户满意度很高。在展会上，他记录了很多潜在客户，还认识了新客户。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-1f3ede7a4ecb.mp3",
+      "oldText": "Yubao 住进了新房间。这个房间不大，但是很舒服。Yubao 上网买了一些东西。快递送到的时候，Yubao 高兴。房间里没有风，Yubao 觉得有一点儿热。",
+      "spokenText": "玉宝 住进了新房间。这个房间不大，但是很舒服。玉宝 上网买了一些东西。快递送到的时候，玉宝 高兴。房间里没有风，玉宝 觉得有一点儿热。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-207da7ad7a63.mp3",
+      "oldText": "最后大家一起做了新方案：明天上午发货。Yubao及时给客户打电话解释，客户说他了解了。",
+      "spokenText": "最后大家一起做了新方案：明天上午发货。玉宝及时给客户打电话解释，客户说他了解了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-209fbfdb6d69.mp3",
+      "oldText": "会议以后，Yubao看记录。大家都知道自己的任务。我们开始做任务了。",
+      "spokenText": "会议以后，玉宝看记录。大家都知道自己的任务。我们开始做任务了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-21f57675c769.mp3",
+      "oldText": "每天晚上，Yubao都按时提交作业。他的中文越来越好了。",
+      "spokenText": "每天晚上，玉宝都按时提交作业。他的中文越来越好了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-237fd64de1da.mp3",
+      "oldText": "Yubao，你搬进新房间了吗？",
+      "spokenText": "玉宝，你搬进新房间了吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-2605d0e63c18.mp3",
+      "oldText": "Yubao问，明天可以到货吗？经理说，可以，物流没有延迟。快递员明天去仓库。",
+      "spokenText": "玉宝问，明天可以到货吗？经理说，可以，物流没有延迟。快递员明天去仓库。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-29c04080eb87.mp3",
+      "oldText": "Yubao说：先看新闻再说。谣言不一定是真的，不要很快转发。",
+      "spokenText": "玉宝说：先看新闻再说。谣言不一定是真的，不要很快转发。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-2a0c1ee6c963.mp3",
+      "oldText": "Linh和Yubao去医院。医生问：你有什么症状？",
+      "spokenText": "小玲和玉宝去医院。医生问：你有什么症状？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-2b1ccc79d71c.mp3",
+      "oldText": "到了一年的最后一天，Yubao和Hà到了最后一个城市。今天他们要和经理开会，说长期合作。这一年，他们去了很多城市，见了很多客户，也签订了很多合同。",
+      "spokenText": "到了一年的最后一天，玉宝和小河到了最后一个城市。今天他们要和经理开会，说长期合作。这一年，他们去了很多城市，见了很多客户，也签订了很多合同。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-2b3dd7b9c1c7.mp3",
+      "oldText": "下雨的事情过去了，小明和小美回家了。Yubao 一个人在房间里。他觉得新房间很好，他也喜欢他的新朋友。Yubao 看着外面，想到了明天。",
+      "spokenText": "下雨的事情过去了，小明和小美回家了。玉宝 一个人在房间里。他觉得新房间很好，他也喜欢他的新朋友。玉宝 看着外面，想到了明天。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-3169785a4afe.mp3",
+      "oldText": "Yubao和Linh去看房子。房子不大，但是很安静。",
+      "spokenText": "玉宝和小玲去看房子。房子不大，但是很安静。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-3404f7766e8e.mp3",
+      "oldText": "最后，经理给Yubao发票和收据。Yubao说，谢谢经理，明天我们再确认数量。",
+      "spokenText": "最后，经理给玉宝发票和收据。玉宝说，谢谢经理，明天我们再确认数量。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-36b9493305db.mp3",
+      "oldText": "Yubao说：请做得清淡一点儿。菜来了，口味很好，大家吃得很开心。",
+      "spokenText": "玉宝说：请做得清淡一点儿。菜来了，口味很好，大家吃得很开心。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-3782f6b4974a.mp3",
+      "oldText": "晚上有秒杀，产品很便宜。Yubao说，请大家马上下单。很多消费者下单了。",
+      "spokenText": "晚上有秒杀，产品很便宜。玉宝说，请大家马上下单。很多消费者下单了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-38388ba702f5.mp3",
+      "oldText": "Yubao说，刚来中国时他连点奶茶都紧张，但现在他的目标是成为中越文化交流的桥梁。",
+      "spokenText": "玉宝说，刚来中国时他连点奶茶都紧张，但现在他的目标是成为中越文化交流的桥梁。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-38524b20f286.mp3",
+      "oldText": "Yubao的朋友有一只猫。朋友去外边几天，Yubao帮朋友照顾猫。",
+      "spokenText": "玉宝的朋友有一只猫。朋友去外边几天，玉宝帮朋友照顾猫。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-387e19d9e400.mp3",
+      "oldText": "Yubao说：我会说中文，会用电脑，有经验。经理说：好的，明天来上班。",
+      "spokenText": "玉宝说：我会说中文，会用电脑，有经验。经理说：好的，明天来上班。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-38c5d9a318ac.mp3",
+      "oldText": "大家喝奶茶，喝咖啡，很高兴。An是Yubao的好朋友。他们很高兴！",
+      "spokenText": "大家喝奶茶，喝咖啡，很高兴。小安是玉宝的好朋友。他们很高兴！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-3920610b9964.mp3",
+      "oldText": "今天我们看数据。Yubao统计了订单和客户。经理说，请看图表。",
+      "spokenText": "今天我们看数据。玉宝统计了订单和客户。经理说，请看图表。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-396204fd037e.mp3",
+      "oldText": "Yubao的新房间在四楼",
+      "spokenText": "玉宝的新房间在四楼",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-3975dee9cdb6.mp3",
+      "oldText": "Yubao,去年旅游的时候,有什么难忘的事吗?",
+      "spokenText": "玉宝,去年旅游的时候,有什么难忘的事吗?",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-39932d85493f.mp3",
+      "oldText": "到了新城市的第一天，Hà和Yubao一起开会，说本季度的计划。经理先发言，Yubao记录。",
+      "spokenText": "到了新城市的第一天，小河和玉宝一起开会，说本季度的计划。经理先发言，玉宝记录。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-3bf3bf21a822.mp3",
+      "oldText": "Yubao说，本季度的目标是销量增长，每个月要完成订单指标。预算里有运费和包装，成本不太高，利润也要增长。",
+      "spokenText": "玉宝说，本季度的目标是销量增长，每个月要完成订单指标。预算里有运费和包装，成本不太高，利润也要增长。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-3c1fbc880037.mp3",
+      "oldText": "Yubao跟经理一起去了很多城市。他参加了很多会议，也参加了培训，学到了很多工作的方法。",
+      "spokenText": "玉宝跟经理一起去了很多城市。他参加了很多会议，也参加了培训，学到了很多工作的方法。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-3d2c40a087e4.mp3",
+      "oldText": "晚上，Yubao看手机。老师说，下一个地方在海边。Yubao很高兴，他说，好，我们去！",
+      "spokenText": "晚上，玉宝看手机。老师说，下一个地方在海边。玉宝很高兴，他说，好，我们去！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-3e0f4ffb4263.mp3",
+      "oldText": "Yubao，我们去旅游！你选择城市，好吗？",
+      "spokenText": "玉宝，我们去旅游！你选择城市，好吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-3e6b420dc5f1.mp3",
+      "oldText": "Yubao，今天的课是在线直播，你知道吗？",
+      "spokenText": "玉宝，今天的课是在线直播，你知道吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-3eeb0b979a67.mp3",
+      "oldText": "最后,他们都笑了。Yubao说:总之,多交流就会进步。他们总结了今天的看法,然后一起去喝茶。",
+      "spokenText": "最后,他们都笑了。玉宝说:总之,多交流就会进步。他们总结了今天的看法,然后一起去喝茶。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-40bcf9cce0b3.mp3",
+      "oldText": "Linh，我明天去朋友家，你能帮我照顾猫吗？",
+      "spokenText": "小玲，我明天去朋友家，你能帮我照顾猫吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-45f5559ade0f.mp3",
+      "oldText": "这个岗位负责客户。Yubao问，待遇怎么样？经理说，待遇很好。",
+      "spokenText": "这个岗位负责客户。玉宝问，待遇怎么样？经理说，待遇很好。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-490a236a3bdf.mp3",
+      "oldText": "今天，Yubao和Linh去看朋友的网店。朋友的网店主要卖水果和茶。",
+      "spokenText": "今天，玉宝和小玲去看朋友的网店。朋友的网店主要卖水果和茶。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-4a1fb777e4f5.mp3",
+      "oldText": "今天，Yubao去公司见经理。Yubao说：“您好！这是我的名片。”",
+      "spokenText": "今天，玉宝去公司见经理。玉宝说：“您好！这是我的名片。”",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-4a6d8861a5cd.mp3",
+      "oldText": "你好！我叫Yubao，你呢？",
+      "spokenText": "你好！我叫玉宝，你呢？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-4ca5f3a9cee0.mp3",
+      "oldText": "Yubao，你怎么了？",
+      "spokenText": "玉宝，你怎么了？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-4cfa1b8084bd.mp3",
+      "oldText": "今天晚上，Yubao做主播。Yubao介绍产品，消费者马上下单。今天的销量很好，大家都很高兴。",
+      "spokenText": "今天晚上，玉宝做主播。玉宝介绍产品，消费者马上下单。今天的销量很好，大家都很高兴。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-506844ac1067.mp3",
+      "oldText": "Yubao说：祝福你们，身体健康，大家都很高兴！大家听了都很感动。",
+      "spokenText": "玉宝说：祝福你们，身体健康，大家都很高兴！大家听了都很感动。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-50c96a50d627.mp3",
+      "oldText": "当时,他们在车站等火车。Yubao差点儿丢了手机,他很紧张。Linh也帮他找手机。",
+      "spokenText": "当时,他们在车站等火车。玉宝差点儿丢了手机,他很紧张。小玲也帮他找手机。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-51263b12e836.mp3",
+      "oldText": "Yubao看日程，确认会议室和时间。Yubao很高兴，星期五见经理。",
+      "spokenText": "玉宝看日程，确认会议室和时间。玉宝很高兴，星期五见经理。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-526011b6d15f.mp3",
+      "oldText": "后来新闻说，这是谣言。Yubao还说：隐私很重要，网上广告很多，我们要小心。Linh说：我明白了。",
+      "spokenText": "后来新闻说，这是谣言。玉宝还说：隐私很重要，网上广告很多，我们要小心。小玲说：我明白了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-5303dc2bb3bb.mp3",
+      "oldText": "今天有台风，还有暴雨。Yubao和Linh在家休息，不出门。",
+      "spokenText": "今天有台风，还有暴雨。玉宝和小玲在家休息，不出门。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-531f536f877a.mp3",
+      "oldText": "经理说，我们会处理，可以退换。我们还要赔偿客户。Yubao今天就回复客户。",
+      "spokenText": "经理说，我们会处理，可以退换。我们还要赔偿客户。玉宝今天就回复客户。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-53cd58272ce9.mp3",
+      "oldText": "Yubao和Linh又来到中国。Yubao的中文水平越来越好，他想在这里学习和生活。",
+      "spokenText": "玉宝和小玲又来到中国。玉宝的中文水平越来越好，他想在这里学习和生活。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-54c31fa0b586.mp3",
+      "oldText": "结局很好，大家都很高兴。Yubao推荐Linh也看这个电影，还推荐她看这本书。",
+      "spokenText": "结局很好，大家都很高兴。玉宝推荐小玲也看这个电影，还推荐她看这本书。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-5a6a4b00ed20.mp3",
+      "oldText": "Linh在网上看到一个新闻，很多人转发。",
+      "spokenText": "小玲在网上看到一个新闻，很多人转发。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-5abdb8e2979a.mp3",
+      "oldText": "今天，Yubao和经理推广新产品。这个产品很好，口碑也很好。消费者很喜欢这个产品。",
+      "spokenText": "今天，玉宝和经理推广新产品。这个产品很好，口碑也很好。消费者很喜欢这个产品。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-5ad923ea7ec7.mp3",
+      "oldText": "今天是旅游的最后一天。Yubao站在大家面前，回顾这三十四天。他去了很多城市，学了很多中文。",
+      "spokenText": "今天是旅游的最后一天。玉宝站在大家面前，回顾这三十四天。他去了很多城市，学了很多中文。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-5b975b681e0f.mp3",
+      "oldText": "Yubao，我们去哪个城市旅游？坐火车还是买机票？",
+      "spokenText": "玉宝，我们去哪个城市旅游？坐火车还是买机票？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-5ba303fac6a9.mp3",
+      "oldText": "Yubao想知道自己的中文水平怎么样。他每天预习生词，也复习课文。",
+      "spokenText": "玉宝想知道自己的中文水平怎么样。他每天预习生词，也复习课文。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-5c38fb7b123d.mp3",
+      "oldText": "今天Yubao和 经理去参加展会。他们的展位在门口，很多人来这里看展品。",
+      "spokenText": "今天玉宝和 经理去参加展会。他们的展位在门口，很多人来这里看展品。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-5cf1a9f63641.mp3",
+      "oldText": "今天，Yubao和Linh在河边说话。他们说将来的计划。Yubao将来想做老师，他很喜欢中文。",
+      "spokenText": "今天，玉宝和小玲在河边说话。他们说将来的计划。玉宝将来想做老师，他很喜欢中文。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-5ef03855a53f.mp3",
+      "oldText": "今天，Yubao去一家公司。这家公司成立十年了，规模很大。",
+      "spokenText": "今天，玉宝去一家公司。这家公司成立十年了，规模很大。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-602abb2cb1cf.mp3",
+      "oldText": "今天，Yubao和Linh去社区做志愿者。他们帮助老人读书，也教孩子写字。",
+      "spokenText": "今天，玉宝和小玲去社区做志愿者。他们帮助老人读书，也教孩子写字。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-619a0bddd5d6.mp3",
+      "oldText": "Yubao看目录，目录上有单价和总价。他很高兴，想明天谈判。",
+      "spokenText": "玉宝看目录，目录上有单价和总价。他很高兴，想明天谈判。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-670d50ab7d59.mp3",
+      "oldText": "Yubao报名了一个中文课。这个课在线上，老师直播讲课。",
+      "spokenText": "玉宝报名了一个中文课。这个课在线上，老师直播讲课。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-67e85e451424.mp3",
+      "oldText": "今天晚上，Yubao做主播。Yubao介绍产品，消费者看手机。链接在手机上。",
+      "spokenText": "今天晚上，玉宝做主播。玉宝介绍产品，消费者看手机。链接在手机上。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-69bd2d3a3650.mp3",
+      "oldText": "Yubao问：押金是多少钱？租期是多长？",
+      "spokenText": "玉宝问：押金是多少钱？租期是多长？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-69f91127ad1f.mp3",
+      "oldText": "Yubao想找一个兼职。他先写简历。",
+      "spokenText": "玉宝想找一个兼职。他先写简历。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-6b018668010d.mp3",
+      "oldText": "Yubao想请教几个问题。经理说：“没问题，我们是朋友，也是客户。”大家很高兴。",
+      "spokenText": "玉宝想请教几个问题。经理说：“没问题，我们是朋友，也是客户。”大家很高兴。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-6b41a3215193.mp3",
+      "oldText": "Yubao的观点很有道理！不过时间够准备吗？",
+      "spokenText": "玉宝的观点很有道理！不过时间够准备吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-6b8f0bdd93a9.mp3",
+      "oldText": "客户很快回复Yubao。客户说：附件收到了，谢谢！",
+      "spokenText": "客户很快回复玉宝。客户说：附件收到了，谢谢！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-6b9a61aad936.mp3",
+      "oldText": "幸好,一位老师找到了手机。Yubao对这件事的印象很好。他说:以后旅游,我要更小心。",
+      "spokenText": "幸好,一位老师找到了手机。玉宝对这件事的印象很好。他说:以后旅游,我要更小心。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-6e9fa5d727df.mp3",
+      "oldText": "Jane在运动会之前把头发剃短了。",
+      "spokenText": "简在运动会之前把头发剃短了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/words.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-71aa8ccd36ad.mp3",
+      "oldText": "在车间，Yubao看设备和生产线。经理说：这条生产线一天能生产五百个产品。",
+      "spokenText": "在车间，玉宝看设备和生产线。经理说：这条生产线一天能生产五百个产品。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-71d895168e19.mp3",
+      "oldText": "旅游结束了，但是他们的故事没有结束。Yubao说，我们继续学中文，将来再来中国。Linh笑了，她说，好，我们一起努力，一起成功。",
+      "spokenText": "旅游结束了，但是他们的故事没有结束。玉宝说，我们继续学中文，将来再来中国。小玲笑了，她说，好，我们一起努力，一起成功。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-737f2abc70f7.mp3",
+      "oldText": "去年,Yubao和Linh一起去旅游。那天的事,Yubao到现在还常常回忆。他说,那是他最难忘的一天。",
+      "spokenText": "去年,玉宝和小玲一起去旅游。那天的事,玉宝到现在还常常回忆。他说,那是他最难忘的一天。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-753bff837a4b.mp3",
+      "oldText": "今天，Yubao和经理看订单。Yubao说：“我想确认一下订单。”",
+      "spokenText": "今天，玉宝和经理看订单。玉宝说：“我想确认一下订单。”",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-77e1279d760d.mp3",
+      "oldText": "Yubao每天都会在智能手机上打开学习软件，按科学间隔复习生词和例句。",
+      "spokenText": "玉宝每天都会在智能手机上打开学习软件，按科学间隔复习生词和例句。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-7871f3538e60.mp3",
+      "oldText": "Yubao展示了他们的照片。他说，这些照片很珍贵，因为照片里有朋友，也有回忆。",
+      "spokenText": "玉宝展示了他们的照片。他说，这些照片很珍贵，因为照片里有朋友，也有回忆。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-789e20ff1b35.mp3",
+      "oldText": "新家很安静，离学校很近。Yubao和Linh都很开心，他们在家喝茶休息。",
+      "spokenText": "新家很安静，离学校很近。玉宝和小玲都很开心，他们在家喝茶休息。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-7a9b75b5fe63.mp3",
+      "oldText": "Yubao每天早上和晚上喂猫。他说，照顾小猫很有意思。",
+      "spokenText": "玉宝每天早上和晚上喂猫。他说，照顾小猫很有意思。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-7ada1b99274c.mp3",
+      "oldText": "最后，大家都开心地参加了运动会。 Yubao觉得体育运动可以让大家成为更好的朋友。学校报纸写到了Yubao帮助大家的事情。这是一个快乐的一天，大家觉得下一次体育运动会一定非常好。",
+      "spokenText": "最后，大家都开心地参加了运动会。 玉宝觉得体育运动可以让大家成为更好的朋友。学校报纸写到了玉宝帮助大家的事情。这是一个快乐的一天，大家觉得下一次体育运动会一定非常好。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-7ae422e9a609.mp3",
+      "oldText": "有一天，台风来了，他们在家休息了两天。后来，Yubao照顾朋友的猫，又在线上课，每天按时提交作业。",
+      "spokenText": "有一天，台风来了，他们在家休息了两天。后来，玉宝照顾朋友的猫，又在线上课，每天按时提交作业。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-7e8be612e9d6.mp3",
+      "oldText": "今天早上，Yubao去买东西。Yubao请问一个人：『你好，你叫什么名字？』",
+      "spokenText": "今天早上，玉宝去买东西。玉宝请问一个人：『你好，你叫什么名字？』",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-7f16f9a06d05.mp3",
+      "oldText": "Yubao说，做志愿者很有意义。帮助别人，就是为社区做贡献。",
+      "spokenText": "玉宝说，做志愿者很有意义。帮助别人，就是为社区做贡献。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-803e66f94932.mp3",
+      "oldText": "经理说，签订以后，合同明天生效。如果违约，要赔偿。Yubao说，我们不会违约。",
+      "spokenText": "经理说，签订以后，合同明天生效。如果违约，要赔偿。玉宝说，我们不会违约。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-8191a3394b02.mp3",
+      "oldText": "Yubao想买一个新手机。他先看手机的质量，也问了保修的时间。",
+      "spokenText": "玉宝想买一个新手机。他先看手机的质量，也问了保修的时间。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-83796043086d.mp3",
+      "oldText": "晚上，Yubao和Linh去一家饭店吃饭。Yubao先打电话预订了一个包间。",
+      "spokenText": "晚上，玉宝和小玲去一家饭店吃饭。玉宝先打电话预订了一个包间。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-839dd212ee9f.mp3",
+      "oldText": "今天，经理给Yubao打电话。经理说，产品已经发货了。Yubao说，太好了。",
+      "spokenText": "今天，经理给玉宝打电话。经理说，产品已经发货了。玉宝说，太好了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-8501f8c710eb.mp3",
+      "oldText": "Yubao说，如果数量多，我们可以让步。经理也让步。双方都满意。",
+      "spokenText": "玉宝说，如果数量多，我们可以让步。经理也让步。双方都满意。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-86035121848b.mp3",
+      "oldText": "今天Yubao和Linh去参加朋友的婚礼。新娘很漂亮，大家都很高兴。",
+      "spokenText": "今天玉宝和小玲去参加朋友的婚礼。新娘很漂亮，大家都很高兴。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-871be9f6f417.mp3",
+      "oldText": "这个班里没有人像Bill一样高。",
+      "spokenText": "这个班里没有人像比尔一样高。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-2/words.json",
+        "content/stage-3/words.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-886e9f3cf8ab.mp3",
+      "oldText": "今天，Yubao和经理在公司说收款。Yubao说，我们先给经理定金。经理说，可以。",
+      "spokenText": "今天，玉宝和经理在公司说收款。玉宝说，我们先给经理定金。经理说，可以。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-8a883300b463.mp3",
+      "oldText": "Yubao，你来自哪里？",
+      "spokenText": "玉宝，你来自哪里？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-8aefb7b73c22.mp3",
+      "oldText": "王老师告诉大家：坐火车要注意安全。小明和小美一直看地图，想找最好的地方。Yubao 觉得这次旅行一定会很好。大家都坐好了，准备出发，心情都很好。",
+      "spokenText": "王老师告诉大家：坐火车要注意安全。小明和小美一直看地图，想找最好的地方。玉宝 觉得这次旅行一定会很好。大家都坐好了，准备出发，心情都很好。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-8bc58ce35678.mp3",
+      "oldText": "Yubao准备了一件小礼物：一本书和一点茶。他说，礼物不贵，这是他的心意。",
+      "spokenText": "玉宝准备了一件小礼物：一本书和一点茶。他说，礼物不贵，这是他的心意。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-8c6715c01b1d.mp3",
+      "oldText": "Yubao问：售后服务怎么样？他表示售后很好。Yubao放心了，买了手机。",
+      "spokenText": "玉宝问：售后服务怎么样？他表示售后很好。玉宝放心了，买了手机。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-8d20e72acf23.mp3",
+      "oldText": "周末到了，小明和小美打算去旅游。他们找到 Yubao，问 Yubao 要不要一起去。Yubao 觉得大家关系很好，马上同意了。大家都在想怎么去，打算坐火车，因为这最方便。",
+      "spokenText": "周末到了，小明和小美打算去旅游。他们找到 玉宝，问 玉宝 要不要一起去。玉宝 觉得大家关系很好，马上同意了。大家都在想怎么去，打算坐火车，因为这最方便。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-90430fc240fd.mp3",
+      "oldText": "Yubao,你对学习汉语有什么看法?",
+      "spokenText": "玉宝,你对学习汉语有什么看法?",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-9175f6d76478.mp3",
+      "oldText": "Yubao负责公司的售后服务。他每天回访客户，听客户说产品的问题。",
+      "spokenText": "玉宝负责公司的售后服务。他每天回访客户，听客户说产品的问题。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-91e17192bc13.mp3",
+      "oldText": "Yubao，我给你发了邮件，你看了吗？",
+      "spokenText": "玉宝，我给你发了邮件，你看了吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-9218dfb46f2a.mp3",
+      "oldText": "Yubao，今天有台风，不要出门。",
+      "spokenText": "玉宝，今天有台风，不要出门。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-93144a714752.mp3",
+      "oldText": "Yubao找到了一个兼职。经理说，他的中文能力很好。明天，Yubao要去上班了。",
+      "spokenText": "玉宝找到了一个兼职。经理说，他的中文能力很好。明天，玉宝要去上班了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-9383bd6951b7.mp3",
+      "oldText": "Yubao是好同学，Linh是好同学。大家很高兴！",
+      "spokenText": "玉宝是好同学，小玲是好同学。大家很高兴！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-943b30eb29d3.mp3",
+      "oldText": "晚上是年会，大家一起吃饭。年会上先颁奖，再抽奖，大家都很开心。Yubao说，谢谢大家，今年我很开心。我们一起干杯，展望明年！明年见！",
+      "spokenText": "晚上是年会，大家一起吃饭。年会上先颁奖，再抽奖，大家都很开心。玉宝说，谢谢大家，今年我很开心。我们一起干杯，展望明年！明年见！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-95b373a2717b.mp3",
+      "oldText": "今天，Yubao和经理在仓库看产品。产品已经到货了。他们先看清单，再检验产品。",
+      "spokenText": "今天，玉宝和经理在仓库看产品。产品已经到货了。他们先看清单，再检验产品。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-962ea77e1d29.mp3",
+      "oldText": "今天有应聘。经理问，你来应聘什么岗位？Yubao说，我想应聘这个岗位。",
+      "spokenText": "今天有应聘。经理问，你来应聘什么岗位？玉宝说，我想应聘这个岗位。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-9753687b859b.mp3",
+      "oldText": "我叫Yubao，我今年十岁。一月一号是我的生日。",
+      "spokenText": "我叫玉宝，我今年十岁。一月一号是我的生日。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-978ec562d482.mp3",
+      "oldText": "他们的产品销售到很多国家。Yubao很喜欢他们的样品，想和他们合作。",
+      "spokenText": "他们的产品销售到很多国家。玉宝很喜欢他们的样品，想和他们合作。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-97b7dcd038c5.mp3",
+      "oldText": "Yubao的观点很有道理！大家同意吗？",
+      "spokenText": "玉宝的观点很有道理！大家同意吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-97fe6239b561.mp3",
+      "oldText": "最后，Yubao说，我最大的收获是学会了努力。他想继续学中文，也希望再来中国。大家都很感动。",
+      "spokenText": "最后，玉宝说，我最大的收获是学会了努力。他想继续学中文，也希望再来中国。大家都很感动。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-981ae00bd0ee.mp3",
+      "oldText": "Yubao，你家有几口人？",
+      "spokenText": "玉宝，你家有几口人？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-988b4060951e.mp3",
+      "oldText": "Linh很难过，她觉得Yubao不喜欢她。其实这是误会，Yubao不是那个意思。",
+      "spokenText": "小玲很难过，她觉得玉宝不喜欢她。其实这是误会，玉宝不是那个意思。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-99c694b687ed.mp3",
+      "oldText": "Yubao，你最近工作忙吗？",
+      "spokenText": "玉宝，你最近工作忙吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-9a2136b04add.mp3",
+      "oldText": "Yubao，你每周训练几次？",
+      "spokenText": "玉宝，你每周训练几次？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-9c975b648b55.mp3",
+      "oldText": "这时，外面下雨了。风从门外进来，房间里舒服了一些。Yubao 坐在椅子上，听着雨声。外边的风很大，Yubao 觉得这个天气真好。",
+      "spokenText": "这时，外面下雨了。风从门外进来，房间里舒服了一些。玉宝 坐在椅子上，听着雨声。外边的风很大，玉宝 觉得这个天气真好。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-9cf4c7bace40.mp3",
+      "oldText": "下午，客户说很满意。经理说，服务要改进，合作才好。Yubao很高兴。",
+      "spokenText": "下午，客户说很满意。经理说，服务要改进，合作才好。玉宝很高兴。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-9d4a88c863ab.mp3",
+      "oldText": "Yubao来自越南，他的家乡在南方。他大学的专业是中文，今年毕业。",
+      "spokenText": "玉宝来自越南，他的家乡在南方。他大学的专业是中文，今年毕业。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-9dd48a4fab70.mp3",
+      "oldText": "今天，Yubao和经理在公司谈判。双方先确认条件，再说单价。经理说，单价是他们的底线。",
+      "spokenText": "今天，玉宝和经理在公司谈判。双方先确认条件，再说单价。经理说，单价是他们的底线。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-9ff087019b14.mp3",
+      "oldText": "Linh说，台风的时候要注意安全。她看了看天气，说明天还会降温。",
+      "spokenText": "小玲说，台风的时候要注意安全。她看了看天气，说明天还会降温。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-a018011ef926.mp3",
+      "oldText": "但是,有历史的老房子没有变。城市保留了老房子,因为老房子是城市的历史。Yubao说:新的和老的都很好。",
+      "spokenText": "但是,有历史的老房子没有变。城市保留了老房子,因为老房子是城市的历史。玉宝说:新的和老的都很好。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-a02500237472.mp3",
+      "oldText": "Linh有别的看法。她说:在线学习也可以交流,而且很方便。Yubao说:我的理由是,在学校可以常常和同学说话。",
+      "spokenText": "小玲有别的看法。她说:在线学习也可以交流,而且很方便。玉宝说:我的理由是,在学校可以常常和同学说话。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-a15ce3d988c0.mp3",
+      "oldText": "他们在西南看房子，签约了。房子很安静，物业很好。Yubao和Linh都很喜欢。",
+      "spokenText": "他们在西南看房子，签约了。房子很安静，物业很好。玉宝和小玲都很喜欢。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-a26deca7c8a8.mp3",
+      "oldText": "老师说：你的经验不多，但是你很努力。Yubao很高兴，他想在这里工作和生活。",
+      "spokenText": "老师说：你的经验不多，但是你很努力。玉宝很高兴，他想在这里工作和生活。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-a5973fe07d5d.mp3",
+      "oldText": "Yubao看样品，样品很好。Yubao给客户打电话：我们有新产品了！",
+      "spokenText": "玉宝看样品，样品很好。玉宝给客户打电话：我们有新产品了！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-a7ad88bd6fa9.mp3",
+      "oldText": "Yubao看包装，包装很好。他很高兴，说：“明天我们签字！”",
+      "spokenText": "玉宝看包装，包装很好。他很高兴，说：“明天我们签字！”",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-a8c6c48d6280.mp3",
+      "oldText": "Yubao，你有什么梦想？你的目标是什么？",
+      "spokenText": "玉宝，你有什么梦想？你的目标是什么？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-aa28b170fa49.mp3",
+      "oldText": "结果，他的分数不错。老师表示，他的进步很大。Yubao决定努力学习。",
+      "spokenText": "结果，他的分数不错。老师表示，他的进步很大。玉宝决定努力学习。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-aa8a288e2b0d.mp3",
+      "oldText": "上课的时候，Yubao好好听课。有问题，他就提问。听不懂的地方，他下课以后听录音。",
+      "spokenText": "上课的时候，玉宝好好听课。有问题，他就提问。听不懂的地方，他下课以后听录音。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-aad33977849f.mp3",
+      "oldText": "Yubao，你觉得人工智能对学习中文有什么影响？",
+      "spokenText": "玉宝，你觉得人工智能对学习中文有什么影响？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-ab7ee892a604.mp3",
+      "oldText": "秋天的体育场特别热闹。 Yubao和同学们一起去参加学校的体育运动会。虽然大家都觉得有一些紧张，但是Yubao看到很多体育老师在准备，心里觉得很有信心。大家一起看体育报纸，大家也说运动会的事情。",
+      "spokenText": "秋天的体育场特别热闹。 玉宝和同学们一起去参加学校的体育运动会。虽然大家都觉得有一些紧张，但是玉宝看到很多体育老师在准备，心里觉得很有信心。大家一起看体育报纸，大家也说运动会的事情。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-abc207d2244c.mp3",
+      "oldText": "下午，经理又打电话来：下个星期，我们洽谈新订单和单价。Yubao看日程，很高兴。新的工作要开始了！",
+      "spokenText": "下午，经理又打电话来：下个星期，我们洽谈新订单和单价。玉宝看日程，很高兴。新的工作要开始了！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-ac39f6d9ba32.mp3",
+      "oldText": "今天上午，Yubao去面试。经理问：你会做什么？",
+      "spokenText": "今天上午，玉宝去面试。经理问：你会做什么？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-acdc56634bf0.mp3",
+      "oldText": "Linh是我的同学。Linh是中国人，我是越南人。",
+      "spokenText": "小玲是我的同学。小玲是中国人，我是越南人。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-acf2a4de368d.mp3",
+      "oldText": "Yubao说:在家,我们也应该节约水,节约电。环保是大家的事,不是一个人的事。为了我们的城市,我们从今天开始做环保。",
+      "spokenText": "玉宝说:在家,我们也应该节约水,节约电。环保是大家的事,不是一个人的事。为了我们的城市,我们从今天开始做环保。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-ad07a620c0f5.mp3",
+      "oldText": "我叫Yubao。老师认识我，老师叫我的名字。",
+      "spokenText": "我叫玉宝。老师认识我，老师叫我的名字。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-ade167cef0b1.mp3",
+      "oldText": "这个月，Yubao和经理签订了合同。合同生效了，这是一个大合同。客户投诉的时候，我们处理了，还赔偿了客户。",
+      "spokenText": "这个月，玉宝和经理签订了合同。合同生效了，这是一个大合同。客户投诉的时候，我们处理了，还赔偿了客户。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-adf0d96d6e34.mp3",
+      "oldText": "在南方，Yubao改签过航班，去医院看过病。",
+      "spokenText": "在南方，玉宝改签过航班，去医院看过病。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-ae240a049c8b.mp3",
+      "oldText": "后来他们看电影，情节让Yubao很感动；又参加婚礼，祝福新娘。路上有一点儿误会，Yubao道歉了，他们很快和好了。",
+      "spokenText": "后来他们看电影，情节让玉宝很感动；又参加婚礼，祝福新娘。路上有一点儿误会，玉宝道歉了，他们很快和好了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-b3fd27941c5e.mp3",
+      "oldText": "Linh说:我们把垃圾分类,放好吧。他们先分类,然后把垃圾放好。公园很快就干净了,大家都很开心。",
+      "spokenText": "小玲说:我们把垃圾分类,放好吧。他们先分类,然后把垃圾放好。公园很快就干净了,大家都很开心。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-b5cf3dda4f8b.mp3",
+      "oldText": "会上，经理先发言。他说，今年的业绩很好，订单和销量都增长了，双方都很满意。Yubao说，我们合作一年了，我们想做战略伙伴，长期合作，双方共赢。",
+      "spokenText": "会上，经理先发言。他说，今年的业绩很好，订单和销量都增长了，双方都很满意。玉宝说，我们合作一年了，我们想做战略伙伴，长期合作，双方共赢。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-b65e9f0af472.mp3",
+      "oldText": "Yubao说，开网店也能赚钱，还能帮助家乡的朋友卖东西。他觉得创业很有意思。",
+      "spokenText": "玉宝说，开网店也能赚钱，还能帮助家乡的朋友卖东西。他觉得创业很有意思。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-b66a4ed0efd9.mp3",
+      "oldText": "谢谢你这么热情！我来介绍一下，我叫Yubao。",
+      "spokenText": "谢谢你这么热情！我来介绍一下，我叫玉宝。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-b7bbb2828a00.mp3",
+      "oldText": "经理说：明天我们签字，好吗？Yubao说：好，我准备合同和发票。",
+      "spokenText": "经理说：明天我们签字，好吗？玉宝说：好，我准备合同和发票。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-b8a0030c7af0.mp3",
+      "oldText": "Linh的朋友对鸡蛋过敏，因此他们点菜很小心。",
+      "spokenText": "小玲的朋友对鸡蛋过敏，因此他们点菜很小心。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-bb831a1d5750.mp3",
+      "oldText": "后天没有台风了，但是高温，出门要防晒。Yubao很高兴，他想去公园看看花。",
+      "spokenText": "后天没有台风了，但是高温，出门要防晒。玉宝很高兴，他想去公园看看花。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-c049c1456c57.mp3",
+      "oldText": "今天，Yubao和Linh去机场。他们的航班延误了。",
+      "spokenText": "今天，玉宝和小玲去机场。他们的航班延误了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-c0aefb0b443f.mp3",
+      "oldText": "我经常使用SSH来远程连接到我的电脑。",
+      "spokenText": "我经常使用SSH来远程连接到我的电脑。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": true,
+      "sources": [
+        "content/stage-2/words.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-c49e6b922941.mp3",
+      "oldText": "Hà说，长期合作，双方都要满意。Yubao说，长期合作，双方共赢，我们还要加深合作。",
+      "spokenText": "小河说，长期合作，双方都要满意。玉宝说，长期合作，双方共赢，我们还要加深合作。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-c52c01c08526.mp3",
+      "oldText": "Yubao很高兴。Yubao给经理打电话：客户确认订单了！",
+      "spokenText": "玉宝很高兴。玉宝给经理打电话：客户确认订单了！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-c62ed79885ff.mp3",
+      "oldText": "Yubao和Linh在公园里走。公园里有很多垃圾,Yubao说:这样不好。垃圾太多,会污染环境,公园也不漂亮了。",
+      "spokenText": "玉宝和小玲在公园里走。公园里有很多垃圾,玉宝说:这样不好。垃圾太多,会污染环境,公园也不漂亮了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-c7f3858d577d.mp3",
+      "oldText": "最后，他们打包东西，把纸箱带上电梯，住进了安静的新家。Linh说，我们真的像住在这里的人了。",
+      "spokenText": "最后，他们打包东西，把纸箱带上电梯，住进了安静的新家。小玲说，我们真的像住在这里的人了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-c7ffe1bb4865.mp3",
+      "oldText": "Yubao保持冷静，先问清楚情况，然后马上联系会场工作人员一起想办法寻找。",
+      "spokenText": "玉宝保持冷静，先问清楚情况，然后马上联系会场工作人员一起想办法寻找。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-c867dea02612.mp3",
+      "oldText": "Yubao，刚来中国的时候你紧张吗？",
+      "spokenText": "玉宝，刚来中国的时候你紧张吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-ca1a25a0866e.mp3",
+      "oldText": "Yubao先说出了自己的观点：他认为可以办一个中越茶文化体验角，理由是大家都很喜欢喝茶。",
+      "spokenText": "玉宝先说出了自己的观点：他认为可以办一个中越茶文化体验角，理由是大家都很喜欢喝茶。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-cbc87ee43df3.mp3",
+      "oldText": "这个月有促销，产品很便宜。消费者很多，大家都很满意。Yubao很高兴。",
+      "spokenText": "这个月有促销，产品很便宜。消费者很多，大家都很满意。玉宝很高兴。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-cbefd1bb0053.mp3",
+      "oldText": "Yubao：会议改期到星期五，可以吗？",
+      "spokenText": "玉宝：会议改期到星期五，可以吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-ccf4e3760002.mp3",
+      "oldText": "我叫An！周末我邀请你喝奶茶聊天。",
+      "spokenText": "我叫小安！周末我邀请你喝奶茶聊天。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-d013ee8427b8.mp3",
+      "oldText": "下午，双方签订了长期合同。经理在合同上盖章，合同生效了。Hà说，明年我们还要加深合作，开新市场。经理说，好，我们一起努力。",
+      "spokenText": "下午，双方签订了长期合同。经理在合同上盖章，合同生效了。小河说，明年我们还要加深合作，开新市场。经理说，好，我们一起努力。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-d2c549c7dc42.mp3",
+      "oldText": "经理说，交货后，你们给尾款。总价有折扣，最低。Yubao很满意。",
+      "spokenText": "经理说，交货后，你们给尾款。总价有折扣，最低。玉宝很满意。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-d39017253553.mp3",
+      "oldText": "Yubao，你网购的东西送了吗？用银行卡付款方便吗？",
+      "spokenText": "玉宝，你网购的东西送了吗？用银行卡付款方便吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-d41a552def67.mp3",
+      "oldText": "『你好，我叫An！』Yubao很高兴。『我叫Yubao！我们去买奶茶，好吗？』",
+      "spokenText": "『你好，我叫小安！』玉宝很高兴。『我叫玉宝！我们去买奶茶，好吗？』",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-d57dbe369e73.mp3",
+      "oldText": "到了车站，看到很多人。Yubao 觉得有这样的朋友真好。他们关系虽然简单，但是很真。大家一定要好好照顾身体，这样旅游才会快乐。火车马上就要开走了。",
+      "spokenText": "到了车站，看到很多人。玉宝 觉得有这样的朋友真好。他们关系虽然简单，但是很真。大家一定要好好照顾身体，这样旅游才会快乐。火车马上就要开走了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-d58765901e4f.mp3",
+      "oldText": "今天，Yubao去工厂参观。工厂很大，工人很多。",
+      "spokenText": "今天，玉宝去工厂参观。工厂很大，工人很多。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-d723632047b0.mp3",
+      "oldText": "明天Yubao要去看经理。 大家说，送礼要得体，我们先了解一下这里的禁忌。",
+      "spokenText": "明天玉宝要去看经理。 大家说，送礼要得体，我们先了解一下这里的禁忌。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-d82c694b744c.mp3",
+      "oldText": "Yubao，你找到兼职了吗？",
+      "spokenText": "玉宝，你找到兼职了吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-d873e5f52a54.mp3",
+      "oldText": "不过Yubao认为，科技只是好帮手，真正把语言学好还是要靠自己的坚持和交流！",
+      "spokenText": "不过玉宝认为，科技只是好帮手，真正把语言学好还是要靠自己的坚持和交流！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-d936622f4aed.mp3",
+      "oldText": "经理说，我们录用你，明天可以上班。Yubao很高兴。明天九点，Yubao来上班。",
+      "spokenText": "经理说，我们录用你，明天可以上班。玉宝很高兴。明天九点，玉宝来上班。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-d96af3efe51c.mp3",
+      "oldText": "下午，Yubao在公司写邮件。Yubao发邮件给客户，附件是目录和报价。",
+      "spokenText": "下午，玉宝在公司写邮件。玉宝发邮件给客户，附件是目录和报价。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-db8673dee68f.mp3",
+      "oldText": "Yubao又来到中国学习。这次，他想住得久一点儿，学得认真一点儿。",
+      "spokenText": "玉宝又来到中国学习。这次，他想住得久一点儿，学得认真一点儿。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-dc7ab0ba5a9d.mp3",
+      "oldText": "十分钟后，工作人员在茶桌旁边找到了手机！女士非常感谢Yubao的热心帮忙，Yubao笑着说：「不麻烦，能帮到您我很开心！」",
+      "spokenText": "十分钟后，工作人员在茶桌旁边找到了手机！女士非常感谢玉宝的热心帮忙，玉宝笑着说：「不麻烦，能帮到您我很开心！」",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-de29ca9d6300.mp3",
+      "oldText": "Yubao先跟经理沟通，解释了产品到不了的问题。经理听了以后说，他了解我们的情况。",
+      "spokenText": "玉宝先跟经理沟通，解释了产品到不了的问题。经理听了以后说，他了解我们的情况。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-df339b677b3e.mp3",
+      "oldText": "Yubao送给经理一件纪念礼物。经理很高兴，说希望以后多合作。经理告诉Yubao，下一站大家要做新计划，更大的市场在等着他们。",
+      "spokenText": "玉宝送给经理一件纪念礼物。经理很高兴，说希望以后多合作。经理告诉玉宝，下一站大家要做新计划，更大的市场在等着他们。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-e0ff1e96e572.mp3",
+      "oldText": "一天下来，Yubao记录了三十位潜在客户。 大家说，这些潜在客户对公司很重要。",
+      "spokenText": "一天下来，玉宝记录了三十位潜在客户。 大家说，这些潜在客户对公司很重要。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-e18744cdfe44.mp3",
+      "oldText": "今天，Yubao和Hà去调查新市场。他们先看客户的需求，再看对手的单价。",
+      "spokenText": "今天，玉宝和小河去调查新市场。他们先看客户的需求，再看对手的单价。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-e7c98e136cb1.mp3",
+      "oldText": "今天晚上Yubao做主播。",
+      "spokenText": "今天晚上玉宝做主播。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-e858bb286708.mp3",
+      "oldText": "Yubao，你对未来有什么梦想和目标吗？",
+      "spokenText": "玉宝，你对未来有什么梦想和目标吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-e9895286d7f6.mp3",
+      "oldText": "这一站，Yubao和Linh先说看法，举例证明，还总结了很多故事。他们回忆当时去过的地方，印象很好。",
+      "spokenText": "这一站，玉宝和小玲先说看法，举例证明，还总结了很多故事。他们回忆当时去过的地方，印象很好。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-e9e970e53073.mp3",
+      "oldText": "今天我们开会。经理主持会议，Yubao负责记录。我们先分工，再做任务。",
+      "spokenText": "今天我们开会。经理主持会议，玉宝负责记录。我们先分工，再做任务。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-eaf78575d6f5.mp3",
+      "oldText": "Linh今年九岁。Linh是我的同学。我的生日，Linh很高兴。",
+      "spokenText": "小玲今年九岁。小玲是我的同学。我的生日，小玲很高兴。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-eb452ca445f0.mp3",
+      "oldText": "Yubao和Linh一起去看电影。这个电影的情节很好，主角是一个学生。",
+      "spokenText": "玉宝和小玲一起去看电影。这个电影的情节很好，主角是一个学生。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-ec29354717b5.mp3",
+      "oldText": "Yubao和Linh在海边说话。Linh问Yubao:你对学习汉语有什么看法?Yubao说:我的看法是,学习汉语要多说话,多交流。",
+      "spokenText": "玉宝和小玲在海边说话。小玲问玉宝:你对学习汉语有什么看法?玉宝说:我的看法是,学习汉语要多说话,多交流。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-ecb492c33d03.mp3",
+      "oldText": "王老师觉得他们关系很好，应该多活动。Yubao 心里想：这真是个好机会。大家都准备了一些好吃的，打算在火车上吃。这一路上，大家都很开心，关系更好了。",
+      "spokenText": "王老师觉得他们关系很好，应该多活动。玉宝 心里想：这真是个好机会。大家都准备了一些好吃的，打算在火车上吃。这一路上，大家都很开心，关系更好了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-efc9c3c03bf9.mp3",
+      "oldText": "讨论结束后，Yubao和小玲在公园一边散步，一边聊起了对未来的梦想。",
+      "spokenText": "讨论结束后，玉宝和小玲在公园一边散步，一边聊起了对未来的梦想。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-f0b534d4448e.mp3",
+      "oldText": "Yubao，你去银行做什么？",
+      "spokenText": "玉宝，你去银行做什么？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-f0d930ca1ac3.mp3",
+      "oldText": "Yubao说：我想改签明天的航班。Linh说：好，明天有直达的航班。",
+      "spokenText": "玉宝说：我想改签明天的航班。小玲说：好，明天有直达的航班。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-f162b5e9726a.mp3",
+      "oldText": "Linh在车站。Linh怎么去地铁？地铁在车站左边。",
+      "spokenText": "小玲在车站。小玲怎么去地铁？地铁在车站左边。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-f2b6d77765e1.mp3",
+      "oldText": "运动会上， Yubao准备了一个关于体育的新想法。他拿着报纸，去给同学们介绍这个体育建议。 Yubao认为体育运动可以帮助大家更好地学习。小明和小美也觉得Yubao的体育建议非常好，大家一起看报纸。",
+      "spokenText": "运动会上， 玉宝准备了一个关于体育的新想法。他拿着报纸，去给同学们介绍这个体育建议。 玉宝认为体育运动可以帮助大家更好地学习。小明和小美也觉得玉宝的体育建议非常好，大家一起看报纸。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-f5d7e461e100.mp3",
+      "oldText": "今天上午，Yubao和经理开会。经理打电话给Yubao。",
+      "spokenText": "今天上午，玉宝和经理开会。经理打电话给玉宝。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-f5fb43f386a0.mp3",
+      "oldText": "Yubao，你觉得刚才那部电影怎么样？",
+      "spokenText": "玉宝，你觉得刚才那部电影怎么样？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-f8656e4f1e58.mp3",
+      "oldText": "今天，Yubao和大家在公司开会。我们看订单，看日程。",
+      "spokenText": "今天，玉宝和大家在公司开会。我们看订单，看日程。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-f8930e724867.mp3",
+      "oldText": "这只猫很乖，毛很长。它喜欢在家睡觉，也喜欢和Yubao玩儿。",
+      "spokenText": "这只猫很乖，毛很长。它喜欢在家睡觉，也喜欢和玉宝玩儿。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-f9fb8912ce35.mp3",
+      "oldText": "三十四天以前，Yubao和Linh来到中国。他们去了很多城市，也认识了很多朋友。",
+      "spokenText": "三十四天以前，玉宝和小玲来到中国。他们去了很多城市，也认识了很多朋友。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-fa04b1039c88.mp3",
+      "oldText": "Linh在网上看到一个新闻，很多人转发。她问Yubao：这是真的吗？",
+      "spokenText": "小玲在网上看到一个新闻，很多人转发。她问玉宝：这是真的吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-fe375165e59f.mp3",
+      "oldText": "今天，Yubao和经理签订合同。Yubao先看合同的条款。条款很清楚，双方都满意。",
+      "spokenText": "今天，玉宝和经理签订合同。玉宝先看合同的条款。条款很清楚，双方都满意。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/slow-fef8ad43ee1c.mp3",
+      "oldText": "今天，Yubao看一个新产品。他问经理：“这个产品的单价是多少？”",
+      "spokenText": "今天，玉宝看一个新产品。他问经理：“这个产品的单价是多少？”",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "kind": "slow",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-0011604aa446.mp3",
+      "oldText": "十分钟后，工作人员在茶桌旁边找到了手机！女士非常感谢Yubao的热心帮忙，Yubao笑着说：「不麻烦，能帮到您我很开心！」",
+      "spokenText": "十分钟后，工作人员在茶桌旁边找到了手机！女士非常感谢玉宝的热心帮忙，玉宝笑着说：「不麻烦，能帮到您我很开心！」",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-01f21fc43959.mp3",
+      "oldText": "今天，Yubao和Linh去看朋友的网店。朋友的网店主要卖水果和茶。",
+      "spokenText": "今天，玉宝和小玲去看朋友的网店。朋友的网店主要卖水果和茶。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-02341bbe5654.mp3",
+      "oldText": "今天有应聘。经理问，你来应聘什么岗位？Yubao说，我想应聘这个岗位。",
+      "spokenText": "今天有应聘。经理问，你来应聘什么岗位？玉宝说，我想应聘这个岗位。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-02baf46f5a6b.mp3",
+      "oldText": "新家很安静，离学校很近。Yubao和Linh都很开心，他们在家喝茶休息。",
+      "spokenText": "新家很安静，离学校很近。玉宝和小玲都很开心，他们在家喝茶休息。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-03241aaa4718.mp3",
+      "oldText": "Linh说，台风的时候要注意安全。她看了看天气，说明天还会降温。",
+      "spokenText": "小玲说，台风的时候要注意安全。她看了看天气，说明天还会降温。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-048344220cc5.mp3",
+      "oldText": "早上好！我是Yubao。老师好！",
+      "spokenText": "早上好！我是玉宝。老师好！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-088818987ce3.mp3",
+      "oldText": "Yubao是好同学，Linh是好同学。大家很高兴！",
+      "spokenText": "玉宝是好同学，小玲是好同学。大家很高兴！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-0889730330f5.mp3",
+      "oldText": "晚上，Yubao和Linh去一家饭店吃饭。Yubao先打电话预订了一个包间。",
+      "spokenText": "晚上，玉宝和小玲去一家饭店吃饭。玉宝先打电话预订了一个包间。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-0a414026e08f.mp3",
+      "oldText": "Yubao说：先看新闻再说。谣言不一定是真的，不要很快转发。",
+      "spokenText": "玉宝说：先看新闻再说。谣言不一定是真的，不要很快转发。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-10478806ce01.mp3",
+      "oldText": "最后，经理给Yubao发票和收据。Yubao说，谢谢经理，明天我们再确认数量。",
+      "spokenText": "最后，经理给玉宝发票和收据。玉宝说，谢谢经理，明天我们再确认数量。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-1080dbacb83d.mp3",
+      "oldText": "一位客户说产品有问题。Yubao很有耐心，及时帮客户解决了问题。客户很满意。",
+      "spokenText": "一位客户说产品有问题。玉宝很有耐心，及时帮客户解决了问题。客户很满意。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-15e89bd57472.mp3",
+      "oldText": "今天上午，Yubao和经理开会。经理打电话给Yubao。",
+      "spokenText": "今天上午，玉宝和经理开会。经理打电话给玉宝。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-1769c01f6c42.mp3",
+      "oldText": "冬天很冷，Yubao和Linh一起去看雪。Linh说她很冷，Yubao笑了。",
+      "spokenText": "冬天很冷，玉宝和小玲一起去看雪。小玲说她很冷，玉宝笑了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-1771d1e46132.mp3",
+      "oldText": "但是,有历史的老房子没有变。城市保留了老房子,因为老房子是城市的历史。Yubao说:新的和老的都很好。",
+      "spokenText": "但是,有历史的老房子没有变。城市保留了老房子,因为老房子是城市的历史。玉宝说:新的和老的都很好。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-18126af429d8.mp3",
+      "oldText": "他们的产品销售到很多国家。Yubao很喜欢他们的样品，想和他们合作。",
+      "spokenText": "他们的产品销售到很多国家。玉宝很喜欢他们的样品，想和他们合作。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-1a36c37ad7fb.mp3",
+      "oldText": "下午，双方签订了长期合同。经理在合同上盖章，合同生效了。Hà说，明年我们还要加深合作，开新市场。经理说，好，我们一起努力。",
+      "spokenText": "下午，双方签订了长期合同。经理在合同上盖章，合同生效了。小河说，明年我们还要加深合作，开新市场。经理说，好，我们一起努力。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-1b09c6dfc2fd.mp3",
+      "oldText": "Yubao想买一个新手机。他先看手机的质量，也问了保修的时间。",
+      "spokenText": "玉宝想买一个新手机。他先看手机的质量，也问了保修的时间。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-1b5f55b51a02.mp3",
+      "oldText": "今天，Yubao和Linh在河边说话。他们说将来的计划。Yubao将来想做老师，他很喜欢中文。",
+      "spokenText": "今天，玉宝和小玲在河边说话。他们说将来的计划。玉宝将来想做老师，他很喜欢中文。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-1fce94af6d58.mp3",
+      "oldText": "有一天，台风来了，他们在家休息了两天。后来，Yubao照顾朋友的猫，又在线上课，每天按时提交作业。",
+      "spokenText": "有一天，台风来了，他们在家休息了两天。后来，玉宝照顾朋友的猫，又在线上课，每天按时提交作业。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-2041921c3aed.mp3",
+      "oldText": "下午，Yubao在公司写邮件。Yubao发邮件给客户，附件是目录和报价。",
+      "spokenText": "下午，玉宝在公司写邮件。玉宝发邮件给客户，附件是目录和报价。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-20f979fe9c13.mp3",
+      "oldText": "Yubao说：请做得清淡一点儿。菜来了，口味很好，大家吃得很开心。",
+      "spokenText": "玉宝说：请做得清淡一点儿。菜来了，口味很好，大家吃得很开心。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-229e8effa763.mp3",
+      "oldText": "Linh是我的同学。Linh是中国人，我是越南人。",
+      "spokenText": "小玲是我的同学。小玲是中国人，我是越南人。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-2449c312085e.mp3",
+      "oldText": "Linh今年九岁。Linh是我的同学。我的生日，Linh很高兴。",
+      "spokenText": "小玲今年九岁。小玲是我的同学。我的生日，小玲很高兴。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-25d285a8d813.mp3",
+      "oldText": "到了一年的最后一天，Yubao和Hà到了最后一个城市。今天他们要和经理开会，说长期合作。这一年，他们去了很多城市，见了很多客户，也签订了很多合同。",
+      "spokenText": "到了一年的最后一天，玉宝和小河到了最后一个城市。今天他们要和经理开会，说长期合作。这一年，他们去了很多城市，见了很多客户，也签订了很多合同。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-289617f82ea8.mp3",
+      "oldText": "下午，经理又打电话来：下个星期，我们洽谈新订单和单价。Yubao看日程，很高兴。新的工作要开始了！",
+      "spokenText": "下午，经理又打电话来：下个星期，我们洽谈新订单和单价。玉宝看日程，很高兴。新的工作要开始了！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-2b31b76f3bac.mp3",
+      "oldText": "客户很快回复Yubao。客户说：附件收到了，谢谢！",
+      "spokenText": "客户很快回复玉宝。客户说：附件收到了，谢谢！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-2b7a696da1bb.mp3",
+      "oldText": "今天，经理给Yubao打电话。经理说，产品已经发货了。Yubao说，太好了。",
+      "spokenText": "今天，经理给玉宝打电话。经理说，产品已经发货了。玉宝说，太好了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-2c32f845c9ec.mp3",
+      "oldText": "Yubao和Linh去看房子。房子不大，但是很安静。",
+      "spokenText": "玉宝和小玲去看房子。房子不大，但是很安静。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-2dd600f0dd2e.mp3",
+      "oldText": "仓库里还有库存。Yubao说，产品很好，我们很满意。经理说，谢谢，明天我们再合作。",
+      "spokenText": "仓库里还有库存。玉宝说，产品很好，我们很满意。经理说，谢谢，明天我们再合作。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-2ddefe4ea4d8.mp3",
+      "oldText": "今天，Yubao去公司见经理。Yubao说：“您好！这是我的名片。”",
+      "spokenText": "今天，玉宝去公司见经理。玉宝说：“您好！这是我的名片。”",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-2e5bea933875.mp3",
+      "oldText": "Linh在车站。Linh怎么去地铁？地铁在车站左边。",
+      "spokenText": "小玲在车站。小玲怎么去地铁？地铁在车站左边。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-2f734e4c7b31.mp3",
+      "oldText": "经理吃特色菜，说：真好吃！Yubao给经理敬酒，大家干杯。",
+      "spokenText": "经理吃特色菜，说：真好吃！玉宝给经理敬酒，大家干杯。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-2fabc22383bb.mp3",
+      "oldText": "结果，他的分数不错。老师表示，他的进步很大。Yubao决定努力学习。",
+      "spokenText": "结果，他的分数不错。老师表示，他的进步很大。玉宝决定努力学习。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-31134710dec6.mp3",
+      "oldText": "晚上，Yubao看手机。老师说，下一个地方在海边。Yubao很高兴，他说，好，我们去！",
+      "spokenText": "晚上，玉宝看手机。老师说，下一个地方在海边。玉宝很高兴，他说，好，我们去！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-31fb32f101e3.mp3",
+      "oldText": "后天没有台风了，但是高温，出门要防晒。Yubao很高兴，他想去公园看看花。",
+      "spokenText": "后天没有台风了，但是高温，出门要防晒。玉宝很高兴，他想去公园看看花。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-32d4c749439e.mp3",
+      "oldText": "Yubao说:在家,我们也应该节约水,节约电。环保是大家的事,不是一个人的事。为了我们的城市,我们从今天开始做环保。",
+      "spokenText": "玉宝说:在家,我们也应该节约水,节约电。环保是大家的事,不是一个人的事。为了我们的城市,我们从今天开始做环保。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-35126bd2a70f.mp3",
+      "oldText": "今天，Yubao和经理在公司说收款。Yubao说，我们先给经理定金。经理说，可以。",
+      "spokenText": "今天，玉宝和经理在公司说收款。玉宝说，我们先给经理定金。经理说，可以。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-360cbcb7029e.mp3",
+      "oldText": "Linh的朋友对鸡蛋过敏，因此他们点菜很小心。",
+      "spokenText": "小玲的朋友对鸡蛋过敏，因此他们点菜很小心。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-365b7dbcee99.mp3",
+      "oldText": "Yubao问：售后服务怎么样？他表示售后很好。Yubao放心了，买了手机。",
+      "spokenText": "玉宝问：售后服务怎么样？他表示售后很好。玉宝放心了，买了手机。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-37b73c62408f.mp3",
+      "oldText": "下午，客户说很满意。经理说，服务要改进，合作才好。Yubao很高兴。",
+      "spokenText": "下午，客户说很满意。经理说，服务要改进，合作才好。玉宝很高兴。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-37e677b42c38.mp3",
+      "oldText": "最后，他们打包东西，把纸箱带上电梯，住进了安静的新家。Linh说，我们真的像住在这里的人了。",
+      "spokenText": "最后，他们打包东西，把纸箱带上电梯，住进了安静的新家。小玲说，我们真的像住在这里的人了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-3958f9c43542.mp3",
+      "oldText": "经理说，我们会处理，可以退换。我们还要赔偿客户。Yubao今天就回复客户。",
+      "spokenText": "经理说，我们会处理，可以退换。我们还要赔偿客户。玉宝今天就回复客户。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-3acab313a0ef.mp3",
+      "oldText": "每天晚上，Yubao都按时提交作业。他的中文越来越好了。",
+      "spokenText": "每天晚上，玉宝都按时提交作业。他的中文越来越好了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-3da4eef96a65.mp3",
+      "oldText": "Yubao每天都会在智能手机上打开学习软件，按科学间隔复习生词和例句。",
+      "spokenText": "玉宝每天都会在智能手机上打开学习软件，按科学间隔复习生词和例句。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-3db156add42f.mp3",
+      "oldText": "今天，Yubao和大家在公司开会。我们看订单，看日程。",
+      "spokenText": "今天，玉宝和大家在公司开会。我们看订单，看日程。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-401a558c8c81.mp3",
+      "oldText": "今天Yubao和Linh搬家。他们先打包，把书放在纸箱里。",
+      "spokenText": "今天玉宝和小玲搬家。他们先打包，把书放在纸箱里。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-43e8093a2534.mp3",
+      "oldText": "当时,他们在车站等火车。Yubao差点儿丢了手机,他很紧张。Linh也帮他找手机。",
+      "spokenText": "当时,他们在车站等火车。玉宝差点儿丢了手机,他很紧张。小玲也帮他找手机。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-4434d40500e6.mp3",
+      "oldText": "Yubao说：祝福你们，身体健康，大家都很高兴！大家听了都很感动。",
+      "spokenText": "玉宝说：祝福你们，身体健康，大家都很高兴！大家听了都很感动。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-44a2369484e3.mp3",
+      "oldText": "Yubao准备了一件小礼物：一本书和一点茶。他说，礼物不贵，这是他的心意。",
+      "spokenText": "玉宝准备了一件小礼物：一本书和一点茶。他说，礼物不贵，这是他的心意。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-460aba9c48ad.mp3",
+      "oldText": "这一站，Yubao和Linh先说看法，举例证明，还总结了很多故事。他们回忆当时去过的地方，印象很好。",
+      "spokenText": "这一站，玉宝和小玲先说看法，举例证明，还总结了很多故事。他们回忆当时去过的地方，印象很好。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-46ab0a1e26b5.mp3",
+      "oldText": "今天晚上，Yubao做主播。Yubao介绍产品，消费者马上下单。今天的销量很好，大家都很高兴。",
+      "spokenText": "今天晚上，玉宝做主播。玉宝介绍产品，消费者马上下单。今天的销量很好，大家都很高兴。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-4729fcbfc289.mp3",
+      "oldText": "晚上有秒杀，产品很便宜。Yubao说，请大家马上下单。很多消费者下单了。",
+      "spokenText": "晚上有秒杀，产品很便宜。玉宝说，请大家马上下单。很多消费者下单了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-4936c7ec104c.mp3",
+      "oldText": "今天早上，Yubao生病了。他头疼，还发烧。",
+      "spokenText": "今天早上，玉宝生病了。他头疼，还发烧。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-4947280b9942.mp3",
+      "oldText": "Yubao想找一个兼职。他先写简历。",
+      "spokenText": "玉宝想找一个兼职。他先写简历。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-4aa057c5cbac.mp3",
+      "oldText": "突然，大家看到很多体育东西在地上，一些同学很着急。 Yubao马上走过去帮助大家把体育东西放好。小美也在一旁帮忙，大家觉得Yubao是一个好同学。王老师看了报纸，觉得这次运动会非常有意思。",
+      "spokenText": "突然，大家看到很多体育东西在地上，一些同学很着急。 玉宝马上走过去帮助大家把体育东西放好。小美也在一旁帮忙，大家觉得玉宝是一个好同学。王老师看了报纸，觉得这次运动会非常有意思。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-4f895ca31fdd.mp3",
+      "oldText": "经理说：明天我们签字，好吗？Yubao说：好，我准备合同和发票。",
+      "spokenText": "经理说：明天我们签字，好吗？玉宝说：好，我准备合同和发票。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-509e105ae1bb.mp3",
+      "oldText": "Yubao和Linh又来到中国。Yubao的中文水平越来越好，他想在这里学习和生活。",
+      "spokenText": "玉宝和小玲又来到中国。玉宝的中文水平越来越好，他想在这里学习和生活。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-53703743edb6.mp3",
+      "oldText": "Yubao先说出了自己的观点：他认为可以办一个中越茶文化体验角，理由是大家都很喜欢喝茶。",
+      "spokenText": "玉宝先说出了自己的观点：他认为可以办一个中越茶文化体验角，理由是大家都很喜欢喝茶。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-550b82bff1cf.mp3",
+      "oldText": "今天是旅游的最后一天。Yubao站在大家面前，回顾这三十四天。他去了很多城市，学了很多中文。",
+      "spokenText": "今天是旅游的最后一天。玉宝站在大家面前，回顾这三十四天。他去了很多城市，学了很多中文。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-55db85c782ee.mp3",
+      "oldText": "Yubao先跟经理沟通，解释了产品到不了的问题。经理听了以后说，他了解我们的情况。",
+      "spokenText": "玉宝先跟经理沟通，解释了产品到不了的问题。经理听了以后说，他了解我们的情况。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-563b8eb2f339.mp3",
+      "oldText": "我叫Yubao，我今年十岁。一月一号是我的生日。",
+      "spokenText": "我叫玉宝，我今年十岁。一月一号是我的生日。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-576088f2bded.mp3",
+      "oldText": "幸好,一位老师找到了手机。Yubao对这件事的印象很好。他说:以后旅游,我要更小心。",
+      "spokenText": "幸好,一位老师找到了手机。玉宝对这件事的印象很好。他说:以后旅游,我要更小心。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-58c33f05141b.mp3",
+      "oldText": "Yubao看日程，确认会议室和时间。Yubao很高兴，星期五见经理。",
+      "spokenText": "玉宝看日程，确认会议室和时间。玉宝很高兴，星期五见经理。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-591810f56877.mp3",
+      "oldText": "最后,他们都笑了。Yubao说:总之,多交流就会进步。他们总结了今天的看法,然后一起去喝茶。",
+      "spokenText": "最后,他们都笑了。玉宝说:总之,多交流就会进步。他们总结了今天的看法,然后一起去喝茶。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-5b0f2f79a51b.mp3",
+      "oldText": "Yubao想知道自己的中文水平怎么样。他每天预习生词，也复习课文。",
+      "spokenText": "玉宝想知道自己的中文水平怎么样。他每天预习生词，也复习课文。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-5dd05ee61cf0.mp3",
+      "oldText": "今天下午，Yubao、小玲和小明一起在教室讨论秋日文化节的活动计划。",
+      "spokenText": "今天下午，玉宝、小玲和小明一起在教室讨论秋日文化节的活动计划。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-5de3072cf7cd.mp3",
+      "oldText": "今天，Yubao和Hà去调查新市场。他们先看客户的需求，再看对手的单价。",
+      "spokenText": "今天，玉宝和小河去调查新市场。他们先看客户的需求，再看对手的单价。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-5e211af4d6d8.mp3",
+      "oldText": "会议以后，Yubao看记录。大家都知道自己的任务。我们开始做任务了。",
+      "spokenText": "会议以后，玉宝看记录。大家都知道自己的任务。我们开始做任务了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-5f063a38f1d5.mp3",
+      "oldText": "今天，客户投诉了。产品的包装有问题，客户不满意。Yubao和经理一起看这个问题。",
+      "spokenText": "今天，客户投诉了。产品的包装有问题，客户不满意。玉宝和经理一起看这个问题。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-601dfcd4bdf6.mp3",
+      "oldText": "最后，Yubao说，我最大的收获是学会了努力。他想继续学中文，也希望再来中国。大家都很感动。",
+      "spokenText": "最后，玉宝说，我最大的收获是学会了努力。他想继续学中文，也希望再来中国。大家都很感动。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-632c44056c95.mp3",
+      "oldText": "Linh说，这个行业很有意思，但是也有挑战。Yubao说，我们慢慢来，在学习中成长。",
+      "spokenText": "小玲说，这个行业很有意思，但是也有挑战。玉宝说，我们慢慢来，在学习中成长。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-638e7f0c6085.mp3",
+      "oldText": "Hà说，长期合作，双方都要满意。Yubao说，长期合作，双方共赢，我们还要加深合作。",
+      "spokenText": "小河说，长期合作，双方都要满意。玉宝说，长期合作，双方共赢，我们还要加深合作。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-63b511c68a2a.mp3",
+      "oldText": "在南方，Yubao改签过航班，去医院看过病。",
+      "spokenText": "在南方，玉宝改签过航班，去医院看过病。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-645e5a114aa1.mp3",
+      "oldText": "Linh很难过，她觉得Yubao不喜欢她。其实这是误会，Yubao不是那个意思。",
+      "spokenText": "小玲很难过，她觉得玉宝不喜欢她。其实这是误会，玉宝不是那个意思。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-65f68d4b5a0b.mp3",
+      "oldText": "旅游结束了，但是他们的故事没有结束。Yubao说，我们继续学中文，将来再来中国。Linh笑了，她说，好，我们一起努力，一起成功。",
+      "spokenText": "旅游结束了，但是他们的故事没有结束。玉宝说，我们继续学中文，将来再来中国。小玲笑了，她说，好，我们一起努力，一起成功。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-665665008518.mp3",
+      "oldText": "晚上，经理给Yubao打电话。经理说，明天有会议，有一个大订单。Yubao说，好的，我准备。",
+      "spokenText": "晚上，经理给玉宝打电话。经理说，明天有会议，有一个大订单。玉宝说，好的，我准备。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-675c469b4cb5.mp3",
+      "oldText": "在车间，Yubao看设备和生产线。经理说：这条生产线一天能生产五百个产品。",
+      "spokenText": "在车间，玉宝看设备和生产线。经理说：这条生产线一天能生产五百个产品。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-69837c0d33cb.mp3",
+      "oldText": "这个月，Yubao和经理签订了合同。合同生效了，这是一个大合同。客户投诉的时候，我们处理了，还赔偿了客户。",
+      "spokenText": "这个月，玉宝和经理签订了合同。合同生效了，这是一个大合同。客户投诉的时候，我们处理了，还赔偿了客户。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-6b2e774cabe5.mp3",
+      "oldText": "Yubao很高兴。Yubao给经理打电话：客户确认订单了！",
+      "spokenText": "玉宝很高兴。玉宝给经理打电话：客户确认订单了！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-6bd15877a8ba.mp3",
+      "oldText": "Yubao看包装，包装很好。他很高兴，说：“明天我们签字！”",
+      "spokenText": "玉宝看包装，包装很好。他很高兴，说：“明天我们签字！”",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-6cfb1d824925.mp3",
+      "oldText": "Yubao负责公司的售后服务。他每天回访客户，听客户说产品的问题。",
+      "spokenText": "玉宝负责公司的售后服务。他每天回访客户，听客户说产品的问题。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-6e8b5997ce35.mp3",
+      "oldText": "今天，Yubao和经理看订单。Yubao说：“我想确认一下订单。”",
+      "spokenText": "今天，玉宝和经理看订单。玉宝说：“我想确认一下订单。”",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-71e02a69f34f.mp3",
+      "oldText": "这一路，Yubao和Linh做了很多事。他们在银行转账，在学校修理电脑，还和团队一起去旅游。",
+      "spokenText": "这一路，玉宝和小玲做了很多事。他们在银行转账，在学校修理电脑，还和团队一起去旅游。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-723ff40761e4.mp3",
+      "oldText": "今天，Yubao去一家公司。这家公司成立十年了，规模很大。",
+      "spokenText": "今天，玉宝去一家公司。这家公司成立十年了，规模很大。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-72926fb7b17b.mp3",
+      "oldText": "Yubao每天早上和晚上喂猫。他说，照顾小猫很有意思。",
+      "spokenText": "玉宝每天早上和晚上喂猫。他说，照顾小猫很有意思。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-733773e5f7d8.mp3",
+      "oldText": "大家喝奶茶，喝咖啡，很高兴。An是Yubao的好朋友。他们很高兴！",
+      "spokenText": "大家喝奶茶，喝咖啡，很高兴。小安是玉宝的好朋友。他们很高兴！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-739846b24326.mp3",
+      "oldText": "Yubao和Linh在海边说话。Linh问Yubao:你对学习汉语有什么看法?Yubao说:我的看法是,学习汉语要多说话,多交流。",
+      "spokenText": "玉宝和小玲在海边说话。小玲问玉宝:你对学习汉语有什么看法?玉宝说:我的看法是,学习汉语要多说话,多交流。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-73a26b3642b0.mp3",
+      "oldText": "今天Yubao和Linh去参加朋友的婚礼。新娘很漂亮，大家都很高兴。",
+      "spokenText": "今天玉宝和小玲去参加朋友的婚礼。新娘很漂亮，大家都很高兴。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-74c0b174962d.mp3",
+      "oldText": "Yubao说，做志愿者很有意义。帮助别人，就是为社区做贡献。",
+      "spokenText": "玉宝说，做志愿者很有意义。帮助别人，就是为社区做贡献。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-7539a59b7f5e.mp3",
+      "oldText": "今天，Yubao去工厂参观。工厂很大，工人很多。",
+      "spokenText": "今天，玉宝去工厂参观。工厂很大，工人很多。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-770c12706cd4.mp3",
+      "oldText": "Linh说:我们把垃圾分类,放好吧。他们先分类,然后把垃圾放好。公园很快就干净了,大家都很开心。",
+      "spokenText": "小玲说:我们把垃圾分类,放好吧。他们先分类,然后把垃圾放好。公园很快就干净了,大家都很开心。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-7a398c0d9d96.mp3",
+      "oldText": "晚上是年会，大家一起吃饭。年会上先颁奖，再抽奖，大家都很开心。Yubao说，谢谢大家，今年我很开心。我们一起干杯，展望明年！明年见！",
+      "spokenText": "晚上是年会，大家一起吃饭。年会上先颁奖，再抽奖，大家都很开心。玉宝说，谢谢大家，今年我很开心。我们一起干杯，展望明年！明年见！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-7ae481a57e38.mp3",
+      "oldText": "Yubao报名了一个中文课。这个课在线上，老师直播讲课。",
+      "spokenText": "玉宝报名了一个中文课。这个课在线上，老师直播讲课。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-7b42b68809c0.mp3",
+      "oldText": "一天下来，Yubao记录了三十位潜在客户。 大家说，这些潜在客户对公司很重要。",
+      "spokenText": "一天下来，玉宝记录了三十位潜在客户。 大家说，这些潜在客户对公司很重要。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-7c6368d8185e.mp3",
+      "oldText": "Yubao的朋友有一只猫。朋友去外边几天，Yubao帮朋友照顾猫。",
+      "spokenText": "玉宝的朋友有一只猫。朋友去外边几天，玉宝帮朋友照顾猫。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-856aa1a8e5d5.mp3",
+      "oldText": "Yubao和Linh来到一个老城市。Linh问:这里和以前一样吗?Yubao说:不一样了,变化很大。",
+      "spokenText": "玉宝和小玲来到一个老城市。小玲问:这里和以前一样吗?玉宝说:不一样了,变化很大。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-874cbfdd10b1.mp3",
+      "oldText": "『你好，我叫An！』Yubao很高兴。『我叫Yubao！我们去买奶茶，好吗？』",
+      "spokenText": "『你好，我叫小安！』玉宝很高兴。『我叫玉宝！我们去买奶茶，好吗？』",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-87a296702bca.mp3",
+      "oldText": "后来他们看电影，情节让Yubao很感动；又参加婚礼，祝福新娘。路上有一点儿误会，Yubao道歉了，他们很快和好了。",
+      "spokenText": "后来他们看电影，情节让玉宝很感动；又参加婚礼，祝福新娘。路上有一点儿误会，玉宝道歉了，他们很快和好了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-87be5a8d04d9.mp3",
+      "oldText": "经理说，签订以后，合同明天生效。如果违约，要赔偿。Yubao说，我们不会违约。",
+      "spokenText": "经理说，签订以后，合同明天生效。如果违约，要赔偿。玉宝说，我们不会违约。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-87cb30ecdd65.mp3",
+      "oldText": "今天晚上，Yubao做主播。Yubao介绍产品，消费者看手机。链接在手机上。",
+      "spokenText": "今天晚上，玉宝做主播。玉宝介绍产品，消费者看手机。链接在手机上。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-88dd052127ee.mp3",
+      "oldText": "最后，大家都开心地参加了运动会。 Yubao觉得体育运动可以让大家成为更好的朋友。学校报纸写到了Yubao帮助大家的事情。这是一个快乐的一天，大家觉得下一次体育运动会一定非常好。",
+      "spokenText": "最后，大家都开心地参加了运动会。 玉宝觉得体育运动可以让大家成为更好的朋友。学校报纸写到了玉宝帮助大家的事情。这是一个快乐的一天，大家觉得下一次体育运动会一定非常好。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-8af4c87b4565.mp3",
+      "oldText": "Yubao 住进了新房间。这个房间不大，但是很舒服。Yubao 上网买了一些东西。快递送到的时候，Yubao 高兴。房间里没有风，Yubao 觉得有一点儿热。",
+      "spokenText": "玉宝 住进了新房间。这个房间不大，但是很舒服。玉宝 上网买了一些东西。快递送到的时候，玉宝 高兴。房间里没有风，玉宝 觉得有一点儿热。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-8d48f346fc90.mp3",
+      "oldText": "An要两杯奶茶，少糖。Yubao要一杯冰咖啡，少糖。",
+      "spokenText": "小安要两杯奶茶，少糖。玉宝要一杯冰咖啡，少糖。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-8d9579b6c9ad.mp3",
+      "oldText": "老师认识Yubao，老师认识Linh。大家认识我们。",
+      "spokenText": "老师认识玉宝，老师认识小玲。大家认识我们。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-8e0cf417ef4c.mp3",
+      "oldText": "后来新闻说，这是谣言。Yubao还说：隐私很重要，网上广告很多，我们要小心。Linh说：我明白了。",
+      "spokenText": "后来新闻说，这是谣言。玉宝还说：隐私很重要，网上广告很多，我们要小心。小玲说：我明白了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-8e5e9f7603f5.mp3",
+      "oldText": "今天有台风，还有暴雨。Yubao和Linh在家休息，不出门。",
+      "spokenText": "今天有台风，还有暴雨。玉宝和小玲在家休息，不出门。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-8f68fab00ce1.mp3",
+      "oldText": "Yubao说，本季度的目标是销量增长，每个月要完成订单指标。预算里有运费和包装，成本不太高，利润也要增长。",
+      "spokenText": "玉宝说，本季度的目标是销量增长，每个月要完成订单指标。预算里有运费和包装，成本不太高，利润也要增长。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-91a8b840e21a.mp3",
+      "oldText": "运动会上， Yubao准备了一个关于体育的新想法。他拿着报纸，去给同学们介绍这个体育建议。 Yubao认为体育运动可以帮助大家更好地学习。小明和小美也觉得Yubao的体育建议非常好，大家一起看报纸。",
+      "spokenText": "运动会上， 玉宝准备了一个关于体育的新想法。他拿着报纸，去给同学们介绍这个体育建议。 玉宝认为体育运动可以帮助大家更好地学习。小明和小美也觉得玉宝的体育建议非常好，大家一起看报纸。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-922949c69d9e.mp3",
+      "oldText": "Linh和Yubao去医院。医生问：你有什么症状？",
+      "spokenText": "小玲和玉宝去医院。医生问：你有什么症状？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-926b7480a256.mp3",
+      "oldText": "Yubao展示了他们的照片。他说，这些照片很珍贵，因为照片里有朋友，也有回忆。",
+      "spokenText": "玉宝展示了他们的照片。他说，这些照片很珍贵，因为照片里有朋友，也有回忆。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-9bf44babfc13.mp3",
+      "oldText": "后来有一个突发情况。Yubao先跟客户沟通，再解释问题，最后和大家一起做了应急方案。客户听了以后，说他了解了。",
+      "spokenText": "后来有一个突发情况。玉宝先跟客户沟通，再解释问题，最后和大家一起做了应急方案。客户听了以后，说他了解了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-9e97b04bc679.mp3",
+      "oldText": "今天的销量很好。经理很高兴，消费者也很满意。Yubao说，谢谢大家，明天见。",
+      "spokenText": "今天的销量很好。经理很高兴，消费者也很满意。玉宝说，谢谢大家，明天见。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-9fc71f889bec.mp3",
+      "oldText": "今天Yubao和 经理去参加展会。他们的展位在门口，很多人来这里看展品。",
+      "spokenText": "今天玉宝和 经理去参加展会。他们的展位在门口，很多人来这里看展品。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-a1c3aacbbb5d.mp3",
+      "oldText": "结局很好，大家都很高兴。Yubao推荐Linh也看这个电影，还推荐她看这本书。",
+      "spokenText": "结局很好，大家都很高兴。玉宝推荐小玲也看这个电影，还推荐她看这本书。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-a2d991045abf.mp3",
+      "oldText": "今天，Yubao和经理在公司谈判。双方先确认条件，再说单价。经理说，单价是他们的底线。",
+      "spokenText": "今天，玉宝和经理在公司谈判。双方先确认条件，再说单价。经理说，单价是他们的底线。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-a37dbed928df.mp3",
+      "oldText": "今天，Yubao和经理在仓库看产品。产品已经到货了。他们先看清单，再检验产品。",
+      "spokenText": "今天，玉宝和经理在仓库看产品。产品已经到货了。他们先看清单，再检验产品。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-a4dd8c727768.mp3",
+      "oldText": "三十四天以前，Yubao和Linh来到中国。他们去了很多城市，也认识了很多朋友。",
+      "spokenText": "三十四天以前，玉宝和小玲来到中国。他们去了很多城市，也认识了很多朋友。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-a68fb2349dd8.mp3",
+      "oldText": "Yubao做好了售后服务，客户满意度很高。在展会上，他记录了很多潜在客户，还认识了新客户。",
+      "spokenText": "玉宝做好了售后服务，客户满意度很高。在展会上，他记录了很多潜在客户，还认识了新客户。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-a824b4ca79d3.mp3",
+      "oldText": "Linh在网上看到一个新闻，很多人转发。她问Yubao：这是真的吗？",
+      "spokenText": "小玲在网上看到一个新闻，很多人转发。她问玉宝：这是真的吗？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-a8849dedfa39.mp3",
+      "oldText": "周末到了，小明和小美打算去旅游。他们找到 Yubao，问 Yubao 要不要一起去。Yubao 觉得大家关系很好，马上同意了。大家都在想怎么去，打算坐火车，因为这最方便。",
+      "spokenText": "周末到了，小明和小美打算去旅游。他们找到 玉宝，问 玉宝 要不要一起去。玉宝 觉得大家关系很好，马上同意了。大家都在想怎么去，打算坐火车，因为这最方便。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-a9d4e427208b.mp3",
+      "oldText": "王老师觉得他们关系很好，应该多活动。Yubao 心里想：这真是个好机会。大家都准备了一些好吃的，打算在火车上吃。这一路上，大家都很开心，关系更好了。",
+      "spokenText": "王老师觉得他们关系很好，应该多活动。玉宝 心里想：这真是个好机会。大家都准备了一些好吃的，打算在火车上吃。这一路上，大家都很开心，关系更好了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-ac9f623e886c.mp3",
+      "oldText": "Yubao看样品，样品很好。Yubao给客户打电话：我们有新产品了！",
+      "spokenText": "玉宝看样品，样品很好。玉宝给客户打电话：我们有新产品了！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-ade4c402ee27.mp3",
+      "oldText": "今天，Yubao和Linh去机场。他们的航班延误了。",
+      "spokenText": "今天，玉宝和小玲去机场。他们的航班延误了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-ae46c7128f27.mp3",
+      "oldText": "Yubao说：我会说中文，会用电脑，有经验。经理说：好的，明天来上班。",
+      "spokenText": "玉宝说：我会说中文，会用电脑，有经验。经理说：好的，明天来上班。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-b1999f48bf3b.mp3",
+      "oldText": "Linh有别的看法。她说:在线学习也可以交流,而且很方便。Yubao说:我的理由是,在学校可以常常和同学说话。",
+      "spokenText": "小玲有别的看法。她说:在线学习也可以交流,而且很方便。玉宝说:我的理由是,在学校可以常常和同学说话。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-b3c1f51082f0.mp3",
+      "oldText": "今天早上，Yubao去买东西。Yubao请问一个人：『你好，你叫什么名字？』",
+      "spokenText": "今天早上，玉宝去买东西。玉宝请问一个人：『你好，你叫什么名字？』",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-b862def7fb24.mp3",
+      "oldText": "Yubao和Linh在公园里走。公园里有很多垃圾,Yubao说:这样不好。垃圾太多,会污染环境,公园也不漂亮了。",
+      "spokenText": "玉宝和小玲在公园里走。公园里有很多垃圾,玉宝说:这样不好。垃圾太多,会污染环境,公园也不漂亮了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-b938e7a7fbf1.mp3",
+      "oldText": "今天，Yubao和经理签订合同。Yubao先看合同的条款。条款很清楚，双方都满意。",
+      "spokenText": "今天，玉宝和经理签订合同。玉宝先看合同的条款。条款很清楚，双方都满意。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-ba5362e1e6b9.mp3",
+      "oldText": "上课的时候，Yubao好好听课。有问题，他就提问。听不懂的地方，他下课以后听录音。",
+      "spokenText": "上课的时候，玉宝好好听课。有问题，他就提问。听不懂的地方，他下课以后听录音。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-bafa9d4bdf9f.mp3",
+      "oldText": "到了新城市的第一天，Hà和Yubao一起开会，说本季度的计划。经理先发言，Yubao记录。",
+      "spokenText": "到了新城市的第一天，小河和玉宝一起开会，说本季度的计划。经理先发言，玉宝记录。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-bb2d563008c1.mp3",
+      "oldText": "最后，双方签字。经理说，希望我们合作好。Yubao说，谢谢经理。",
+      "spokenText": "最后，双方签字。经理说，希望我们合作好。玉宝说，谢谢经理。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-bc065f0746ec.mp3",
+      "oldText": "秋日文化节终于开始了！Yubao和小玲的茶文化展位前人来人往，非常热闹。",
+      "spokenText": "秋日文化节终于开始了！玉宝和小玲的茶文化展位前人来人往，非常热闹。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-be97e201507d.mp3",
+      "oldText": "他们在西南看房子，签约了。房子很安静，物业很好。Yubao和Linh都很喜欢。",
+      "spokenText": "他们在西南看房子，签约了。房子很安静，物业很好。玉宝和小玲都很喜欢。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-c045481a1116.mp3",
+      "oldText": "同学是Linh。老师很好，Linh很好，大家很好。",
+      "spokenText": "同学是小玲。老师很好，小玲很好，大家很好。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-c2b10ff8121d.mp3",
+      "oldText": "回访以后，Yubao记录了客户的满意度。这个月客户满意度很高，经理说Yubao的服务态度很好。",
+      "spokenText": "回访以后，玉宝记录了客户的满意度。这个月客户满意度很高，经理说玉宝的服务态度很好。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-c32a4215082f.mp3",
+      "oldText": "这个岗位负责客户。Yubao问，待遇怎么样？经理说，待遇很好。",
+      "spokenText": "这个岗位负责客户。玉宝问，待遇怎么样？经理说，待遇很好。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-c3b46f85f8c3.mp3",
+      "oldText": "Yubao送给经理一件纪念礼物。经理很高兴，说希望以后多合作。经理告诉Yubao，下一站大家要做新计划，更大的市场在等着他们。",
+      "spokenText": "玉宝送给经理一件纪念礼物。经理很高兴，说希望以后多合作。经理告诉玉宝，下一站大家要做新计划，更大的市场在等着他们。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-c3daeb44c223.mp3",
+      "oldText": "今天我们开会。经理主持会议，Yubao负责记录。我们先分工，再做任务。",
+      "spokenText": "今天我们开会。经理主持会议，玉宝负责记录。我们先分工，再做任务。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-c417d5213e51.mp3",
+      "oldText": "Yubao说：我想改签明天的航班。Linh说：好，明天有直达的航班。",
+      "spokenText": "玉宝说：我想改签明天的航班。小玲说：好，明天有直达的航班。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-c41f7b8ec192.mp3",
+      "oldText": "讨论结束后，Yubao和小玲在公园一边散步，一边聊起了对未来的梦想。",
+      "spokenText": "讨论结束后，玉宝和小玲在公园一边散步，一边聊起了对未来的梦想。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-c67b820b3e93.mp3",
+      "oldText": "这时，外面下雨了。风从门外进来，房间里舒服了一些。Yubao 坐在椅子上，听着雨声。外边的风很大，Yubao 觉得这个天气真好。",
+      "spokenText": "这时，外面下雨了。风从门外进来，房间里舒服了一些。玉宝 坐在椅子上，听着雨声。外边的风很大，玉宝 觉得这个天气真好。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-c8fe5157aed7.mp3",
+      "oldText": "去年,Yubao和Linh一起去旅游。那天的事,Yubao到现在还常常回忆。他说,那是他最难忘的一天。",
+      "spokenText": "去年,玉宝和小玲一起去旅游。那天的事,玉宝到现在还常常回忆。他说,那是他最难忘的一天。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-ca25c79baf87.mp3",
+      "oldText": "到了车站，看到很多人。Yubao 觉得有这样的朋友真好。他们关系虽然简单，但是很真。大家一定要好好照顾身体，这样旅游才会快乐。火车马上就要开走了。",
+      "spokenText": "到了车站，看到很多人。玉宝 觉得有这样的朋友真好。他们关系虽然简单，但是很真。大家一定要好好照顾身体，这样旅游才会快乐。火车马上就要开走了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-cabba332cdd5.mp3",
+      "oldText": "Yubao向Linh道歉，说：请你谅解。Linh笑了，说：没关系，我们和好吧。他们的矛盾不大，很快就好了。",
+      "spokenText": "玉宝向小玲道歉，说：请你谅解。小玲笑了，说：没关系，我们和好吧。他们的矛盾不大，很快就好了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-cb8e94c1a960.mp3",
+      "oldText": "Yubao保持冷静，先问清楚情况，然后马上联系会场工作人员一起想办法寻找。",
+      "spokenText": "玉宝保持冷静，先问清楚情况，然后马上联系会场工作人员一起想办法寻找。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-cb901421c04b.mp3",
+      "oldText": "Yubao说，刚来中国时他连点奶茶都紧张，但现在他的目标是成为中越文化交流的桥梁。",
+      "spokenText": "玉宝说，刚来中国时他连点奶茶都紧张，但现在他的目标是成为中越文化交流的桥梁。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-cbb30791c93b.mp3",
+      "oldText": "Yubao问：押金是多少钱？租期是多长？",
+      "spokenText": "玉宝问：押金是多少钱？租期是多长？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-cc9d6166c73c.mp3",
+      "oldText": "秋天的体育场特别热闹。 Yubao和同学们一起去参加学校的体育运动会。虽然大家都觉得有一些紧张，但是Yubao看到很多体育老师在准备，心里觉得很有信心。大家一起看体育报纸，大家也说运动会的事情。",
+      "spokenText": "秋天的体育场特别热闹。 玉宝和同学们一起去参加学校的体育运动会。虽然大家都觉得有一些紧张，但是玉宝看到很多体育老师在准备，心里觉得很有信心。大家一起看体育报纸，大家也说运动会的事情。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-cccaa4cb3cde.mp3",
+      "oldText": "经理说，交货后，你们给尾款。总价有折扣，最低。Yubao很满意。",
+      "spokenText": "经理说，交货后，你们给尾款。总价有折扣，最低。玉宝很满意。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-cde9b0132ac6.mp3",
+      "oldText": "今天我们看数据。Yubao统计了订单和客户。经理说，请看图表。",
+      "spokenText": "今天我们看数据。玉宝统计了订单和客户。经理说，请看图表。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-ce4d2a95d14e.mp3",
+      "oldText": "老师说：你的经验不多，但是你很努力。Yubao很高兴，他想在这里工作和生活。",
+      "spokenText": "老师说：你的经验不多，但是你很努力。玉宝很高兴，他想在这里工作和生活。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-d1cd4cd668ed.mp3",
+      "oldText": "Yubao说，如果数量多，我们可以让步。经理也让步。双方都满意。",
+      "spokenText": "玉宝说，如果数量多，我们可以让步。经理也让步。双方都满意。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-d473bb10d8a0.mp3",
+      "oldText": "Yubao想请教几个问题。经理说：“没问题，我们是朋友，也是客户。”大家很高兴。",
+      "spokenText": "玉宝想请教几个问题。经理说：“没问题，我们是朋友，也是客户。”大家很高兴。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-d5489d6bd54d.mp3",
+      "oldText": "Linh是我的朋友。Linh认识我哥哥，Linh认识我姐姐。",
+      "spokenText": "小玲是我的朋友。小玲认识我哥哥，小玲认识我姐姐。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-daa10957d5cb.mp3",
+      "oldText": "Yubao看目录，目录上有单价和总价。他很高兴，想明天谈判。",
+      "spokenText": "玉宝看目录，目录上有单价和总价。他很高兴，想明天谈判。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-dadc790abec0.mp3",
+      "oldText": "会上，经理先发言。他说，今年的业绩很好，订单和销量都增长了，双方都很满意。Yubao说，我们合作一年了，我们想做战略伙伴，长期合作，双方共赢。",
+      "spokenText": "会上，经理先发言。他说，今年的业绩很好，订单和销量都增长了，双方都很满意。玉宝说，我们合作一年了，我们想做战略伙伴，长期合作，双方共赢。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-db24d6f82d22.mp3",
+      "oldText": "今天，在旅游的最后一天，Yubao回顾这三十四天。他展示了珍贵的照片，也说了自己的收获。他说，我最大的收获是学会了努力。",
+      "spokenText": "今天，在旅游的最后一天，玉宝回顾这三十四天。他展示了珍贵的照片，也说了自己的收获。他说，我最大的收获是学会了努力。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-de0f3de59581.mp3",
+      "oldText": "今天，Yubao看一个新产品。他问经理：“这个产品的单价是多少？”",
+      "spokenText": "今天，玉宝看一个新产品。他问经理：“这个产品的单价是多少？”",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-df7d690bf204.mp3",
+      "oldText": "Yubao和Linh一起去看电影。这个电影的情节很好，主角是一个学生。",
+      "spokenText": "玉宝和小玲一起去看电影。这个电影的情节很好，主角是一个学生。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-e03946dda422.mp3",
+      "oldText": "Yubao找到了一个兼职。经理说，他的中文能力很好。明天，Yubao要去上班了。",
+      "spokenText": "玉宝找到了一个兼职。经理说，他的中文能力很好。明天，玉宝要去上班了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-e1af456da2f2.mp3",
+      "oldText": "经理说，我们录用你，明天可以上班。Yubao很高兴。明天九点，Yubao来上班。",
+      "spokenText": "经理说，我们录用你，明天可以上班。玉宝很高兴。明天九点，玉宝来上班。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-e4234e9bbc9d.mp3",
+      "oldText": "不过Yubao认为，科技只是好帮手，真正把语言学好还是要靠自己的坚持和交流！",
+      "spokenText": "不过玉宝认为，科技只是好帮手，真正把语言学好还是要靠自己的坚持和交流！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-e462e5f52f3c.mp3",
+      "oldText": "明天Yubao要去看经理。 大家说，送礼要得体，我们先了解一下这里的禁忌。",
+      "spokenText": "明天玉宝要去看经理。 大家说，送礼要得体，我们先了解一下这里的禁忌。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-e74c545a26a0.mp3",
+      "oldText": "Yubao又来到中国学习。这次，他想住得久一点儿，学得认真一点儿。",
+      "spokenText": "玉宝又来到中国学习。这次，他想住得久一点儿，学得认真一点儿。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-e8bd8ed69c5c.mp3",
+      "oldText": "我叫Yubao。老师认识我，老师叫我的名字。",
+      "spokenText": "我叫玉宝。老师认识我，老师叫我的名字。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-ec0541bfc36f.mp3",
+      "oldText": "Yubao说，好，我们明天在仓库见。经理说，明天见。双方都很满意。",
+      "spokenText": "玉宝说，好，我们明天在仓库见。经理说，明天见。双方都很满意。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-ec0b6b10bf84.mp3",
+      "oldText": "今天，Yubao和经理推广新产品。这个产品很好，口碑也很好。消费者很喜欢这个产品。",
+      "spokenText": "今天，玉宝和经理推广新产品。这个产品很好，口碑也很好。消费者很喜欢这个产品。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-ecb4304c2474.mp3",
+      "oldText": "最后大家一起做了新方案：明天上午发货。Yubao及时给客户打电话解释，客户说他了解了。",
+      "spokenText": "最后大家一起做了新方案：明天上午发货。玉宝及时给客户打电话解释，客户说他了解了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-ef7dd2c53bbd.mp3",
+      "oldText": "Yubao跟经理一起去了很多城市。他参加了很多会议，也参加了培训，学到了很多工作的方法。",
+      "spokenText": "玉宝跟经理一起去了很多城市。他参加了很多会议，也参加了培训，学到了很多工作的方法。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-f055c95acc89.mp3",
+      "oldText": "Yubao来自越南，他的家乡在南方。他大学的专业是中文，今年毕业。",
+      "spokenText": "玉宝来自越南，他的家乡在南方。他大学的专业是中文，今年毕业。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-f1cb69328997.mp3",
+      "oldText": "今天，Yubao和Linh去社区做志愿者。他们帮助老人读书，也教孩子写字。",
+      "spokenText": "今天，玉宝和小玲去社区做志愿者。他们帮助老人读书，也教孩子写字。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-f2b5f2433f44.mp3",
+      "oldText": "Yubao说，开网店也能赚钱，还能帮助家乡的朋友卖东西。他觉得创业很有意思。",
+      "spokenText": "玉宝说，开网店也能赚钱，还能帮助家乡的朋友卖东西。他觉得创业很有意思。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-4/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-f6cf7b6e4d4e.mp3",
+      "oldText": "今天上午，Yubao去面试。经理问：你会做什么？",
+      "spokenText": "今天上午，玉宝去面试。经理问：你会做什么？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-1/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-f826bc35e0b4.mp3",
+      "oldText": "下雨的事情过去了，小明和小美回家了。Yubao 一个人在房间里。他觉得新房间很好，他也喜欢他的新朋友。Yubao 看着外面，想到了明天。",
+      "spokenText": "下雨的事情过去了，小明和小美回家了。玉宝 一个人在房间里。他觉得新房间很好，他也喜欢他的新朋友。玉宝 看着外面，想到了明天。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-f9b99e52e026.mp3",
+      "oldText": "这只猫很乖，毛很长。它喜欢在家睡觉，也喜欢和Yubao玩儿。",
+      "spokenText": "这只猫很乖，毛很长。它喜欢在家睡觉，也喜欢和玉宝玩儿。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/nang-cao/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-fbad85b99aac.mp3",
+      "oldText": "王老师告诉大家：坐火车要注意安全。小明和小美一直看地图，想找最好的地方。Yubao 觉得这次旅行一定会很好。大家都坐好了，准备出发，心情都很好。",
+      "spokenText": "王老师告诉大家：坐火车要注意安全。小明和小美一直看地图，想找最好的地方。玉宝 觉得这次旅行一定会很好。大家都坐好了，准备出发，心情都很好。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-fd4b73829bf7.mp3",
+      "oldText": "Yubao问，明天可以到货吗？经理说，可以，物流没有延迟。快递员明天去仓库。",
+      "spokenText": "玉宝问，明天可以到货吗？经理说，可以，物流没有延迟。快递员明天去仓库。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/story-fe7f3691543c.mp3",
+      "oldText": "这个月有促销，产品很便宜。消费者很多，大家都很满意。Yubao很高兴。",
+      "spokenText": "这个月有促销，产品很便宜。消费者很多，大家都很满意。玉宝很高兴。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "story",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/readings.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-0029ff0bbd23.mp3",
+      "oldText": "Yubao每次约会都很准时。",
+      "spokenText": "玉宝每次约会都很准时。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/words.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-00a89b3607fd.mp3",
+      "oldText": "我叫Yubao，我是越南人。",
+      "spokenText": "我叫玉宝，我是越南人。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-1477dee50284.mp3",
+      "oldText": "大熊猫Yubao太可爱了！",
+      "spokenText": "大熊猫玉宝太可爱了！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/words.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-1ad93380d197.mp3",
+      "oldText": "Linh喝奶茶，不喝咖啡。",
+      "spokenText": "小玲喝奶茶，不喝咖啡。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-1c608dfbb809.mp3",
+      "oldText": "我经常使用SSH来远程连接到我的电脑。",
+      "spokenText": "我经常使用SSH来远程连接到我的电脑。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": true,
+      "sources": [
+        "content/stage-2/words.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-2d4e5193e806.mp3",
+      "oldText": "老师认为Yubao进步特别快。",
+      "spokenText": "老师认为玉宝进步特别快。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/words.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-44f77382ab20.mp3",
+      "oldText": "对，我是Yubao。",
+      "spokenText": "对，我是玉宝。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/words.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-5a2eb5bb0f35.mp3",
+      "oldText": "Linh很聪明，很耐心。",
+      "spokenText": "小玲很聪明，很耐心。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-6398d85479b9.mp3",
+      "oldText": "你好！我叫Yubao，你呢？",
+      "spokenText": "你好！我叫玉宝，你呢？",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-66755b1806cd.mp3",
+      "oldText": "Yubao负责统计数据。",
+      "spokenText": "玉宝负责统计数据。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/words.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-74e4c89a2c5a.mp3",
+      "oldText": "这个班里没有人像Bill一样高。",
+      "spokenText": "这个班里没有人像比尔一样高。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-2/words.json",
+        "content/stage-3/words.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-76227bbf33f2.mp3",
+      "oldText": "你坐在Meg和我的中间。",
+      "spokenText": "你坐在梅格和我的中间。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/words.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-799eff1a9117.mp3",
+      "oldText": "Yubao加油！我们要赢！",
+      "spokenText": "玉宝加油！我们要赢！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-7a46d9667340.mp3",
+      "oldText": "谢谢你这么热情！我来介绍一下，我叫Yubao。",
+      "spokenText": "谢谢你这么热情！我来介绍一下，我叫玉宝。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-817edecda470.mp3",
+      "oldText": "今天Yubao做主播。",
+      "spokenText": "今天玉宝做主播。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-2/words.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-875ffc9af4fc.mp3",
+      "oldText": "我是Yubao，很高兴！",
+      "spokenText": "我是玉宝，很高兴！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-87ebe5749949.mp3",
+      "oldText": "昨天是Alice去了演唱会。",
+      "spokenText": "昨天是爱丽丝去了演唱会。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/words.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-8de65263b826.mp3",
+      "oldText": "差不多两周John的病才好了。",
+      "spokenText": "差不多两周约翰的病才好了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/words.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-8eb6f7e911b7.mp3",
+      "oldText": "我叫Yubao。",
+      "spokenText": "我叫玉宝。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-a1165a6c8d53.mp3",
+      "oldText": "我叫Yubao，你好！",
+      "spokenText": "我叫玉宝，你好！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/words.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-a24d52f24e11.mp3",
+      "oldText": "Ann在黑板上写了些什么。",
+      "spokenText": "安妮在黑板上写了些什么。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/words.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-a4975fcd24eb.mp3",
+      "oldText": "请告诉我Wi-Fi密码。",
+      "spokenText": "请告诉我Wi-Fi密码。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": true,
+      "sources": [
+        "content/stage-2/words.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-a516ea1988ab.mp3",
+      "oldText": "John 这人不容易说服。",
+      "spokenText": "约翰 这人不容易说服。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/words.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-ad7dee0fdb60.mp3",
+      "oldText": "大熊猫Yubao很可爱",
+      "spokenText": "大熊猫玉宝很可爱",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-b0bd2eee09c2.mp3",
+      "oldText": "Yubao负责记录。",
+      "spokenText": "玉宝负责记录。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/lessons.json",
+        "content/tracks/bct/stage-3/words.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-b83ba0663895.mp3",
+      "oldText": "Yubao学习中文非常认真。",
+      "spokenText": "玉宝学习中文非常认真。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/words.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-be765a85b3a0.mp3",
+      "oldText": "Yubao很爱学习中文。",
+      "spokenText": "玉宝很爱学习中文。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/words.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-c3e1c32d5f46.mp3",
+      "oldText": "Jane在运动会之前把头发剃短了。",
+      "spokenText": "简在运动会之前把头发剃短了。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/words.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-caad6bd084f5.mp3",
+      "oldText": "小玲陪Yubao去医院看病。",
+      "spokenText": "小玲陪玉宝去医院看病。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-2/words.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-cf7ba996ebdc.mp3",
+      "oldText": "你好！我是Yubao。",
+      "spokenText": "你好！我是玉宝。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-1/words.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-db99acfe1982.mp3",
+      "oldText": "Yubao负责这个任务。",
+      "spokenText": "玉宝负责这个任务。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/tracks/bct/stage-3/words.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-dcc5518ea0c2.mp3",
+      "oldText": "Linh周末在家画画。",
+      "spokenText": "小玲周末在家画画。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-2/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-e7fa11e6a030.mp3",
+      "oldText": "比赛很精彩，Yubao很厉害！",
+      "spokenText": "比赛很精彩，玉宝很厉害！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/lessons.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-ee91fb469da9.mp3",
+      "oldText": "Yubao的新房间在四楼。",
+      "spokenText": "玉宝的新房间在四楼。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-2/words.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-f0419f3fe29c.mp3",
+      "oldText": "Yubao很喜欢喝奶茶。",
+      "spokenText": "玉宝很喜欢喝奶茶。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-2/words.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-f0521fbc1757.mp3",
+      "oldText": "Yubao在紧急情况下非常冷静。",
+      "spokenText": "玉宝在紧急情况下非常冷静。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-4/words.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-fece9fa7c746.mp3",
+      "oldText": "Yubao拿着一个小灯笼拍照。",
+      "spokenText": "玉宝拿着一个小灯笼拍照。",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-3/words.json"
+      ]
+    },
+    {
+      "audio": "audio/teacher-ff939a6e43c9.mp3",
+      "oldText": "Yubao的新房间在四楼",
+      "spokenText": "玉宝的新房间在四楼",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-5%",
+      "kind": "teacher",
+      "isTechException": false,
+      "sources": [
+        "content/stage-2/lessons.json"
+      ]
+    }
+  ]
+}

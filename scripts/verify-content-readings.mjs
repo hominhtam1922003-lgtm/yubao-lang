@@ -23,6 +23,9 @@ const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const OPENCC_T2S = JSON.parse(fs.readFileSync(path.join(SCRIPT_DIR, 'opencc-trad-chars.json'), 'utf8'));
 const EN_CMUDICT_REF = JSON.parse(fs.readFileSync(path.join(SCRIPT_DIR, 'en-cmudict-ref.json'), 'utf8'));
 const JA_KANJI_READINGS_RAW = JSON.parse(fs.readFileSync(path.join(SCRIPT_DIR, 'ja-kanji-readings.json'), 'utf8'));
+const ZH_LATIN_POLICY = JSON.parse(fs.readFileSync(path.join(SCRIPT_DIR, 'data', 'zh-latin-policy.json'), 'utf8'));
+const ZH_PROPER_NAME_HANZI = new Set(Object.values(ZH_LATIN_POLICY.properNameMap || {}).map((v) => v.hanzi));
+const ZH_ALLOWED_LATIN_EXCEPTIONS = new Set((ZH_LATIN_POLICY.allowedTechnicalExceptions || []).map((s) => s.toLowerCase()));
 
 // Các từ đa âm ZH hợp lệ được phép có nhiều hơn 1 cách đọc theo ngữ cảnh rõ ràng
 export const ZH_VALID_POLYPHONES = new Set([
@@ -673,7 +676,8 @@ export function computeTrackReadingKnownPercent(reading, taughtVocabSet) {
   const hanziTokens = [];
   for (const p of reading?.paragraphs || []) {
     for (const t of p.tokens || []) {
-      if (/[\u4e00-\u9fff]/.test(t.w || '')) hanziTokens.push(t);
+      // Proper character names from YL-048 (玉宝, 小玲, 小安, 小河...) are non-vocabulary proper nouns, just like Latin "Yubao"/"Linh" before migration
+      if (/[\u4e00-\u9fff]/.test(t.w || '') && !ZH_PROPER_NAME_HANZI.has(t.w)) hanziTokens.push(t);
     }
   }
   if (hanziTokens.length === 0) {
@@ -804,6 +808,64 @@ export function checkZhTone3Catalog({ root = DEFAULT_ROOT } = {}) {
   };
 }
 
+// =========================================================================
+// 10. YL-048 — Hard error gate blocking undeclared Latin tokens in ZH content
+// =========================================================================
+export function checkZhLatinPolicy({ root = DEFAULT_ROOT } = {}) {
+  const ZH_TEXT_KEYS = new Set([
+    'hanzi', 'audioText', 'npcHanzi', 'exampleHanzi', 'passageHanzi', 'sentenceHanzi', 'titleHanzi', 'expectedHanzi', 'w',
+  ]);
+  const violations = [];
+  let fieldsChecked = 0;
+
+  function walk(dir, out = []) {
+    if (!fs.existsSync(dir)) return out;
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p, out);
+      else if (e.name.endsWith('.json')) out.push(p);
+    }
+    return out;
+  }
+
+  for (const absFile of walk(path.join(root, 'content'))) {
+    const rel = path.relative(root, absFile).replace(/\\/g, '/');
+    if (
+      rel.startsWith('content/en/') ||
+      rel.startsWith('content/ja/') ||
+      rel.endsWith('radicals.json') ||
+      rel.endsWith('vi-traps.json') ||
+      rel.endsWith('qa-content-baseline.json')
+    ) continue;
+    const data = JSON.parse(fs.readFileSync(absFile, 'utf8'));
+    const scan = (node, p) => {
+      if (Array.isArray(node)) node.forEach((v, i) => scan(v, `${p}[${i}]`));
+      else if (node && typeof node === 'object') {
+        for (const [k, v] of Object.entries(node)) {
+          if (ZH_TEXT_KEYS.has(k) && typeof v === 'string') {
+            fieldsChecked++;
+            const toks = v.match(/[A-Za-zÀ-ỹ]{2,}/g) || [];
+            const bad = toks.filter((t) => !ZH_ALLOWED_LATIN_EXCEPTIONS.has(t.toLowerCase()));
+            if (bad.length > 0) {
+              violations.push({ file: rel, path: `${p}.${k}`, tokens: bad, text: v.slice(0, 100) });
+            }
+          } else {
+            scan(v, `${p}.${k}`);
+          }
+        }
+      }
+    };
+    scan(data, '');
+  }
+
+  return {
+    ok: violations.length === 0,
+    fieldsChecked,
+    allowedExceptionsCount: ZH_ALLOWED_LATIN_EXCEPTIONS.size,
+    violations,
+  };
+}
+
 export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2017 = checkEnIpaAgainstCmudict({ root });
   const yl028 = checkZhPinyinIntegrity({ root });
@@ -814,9 +876,10 @@ export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2034 = checkJaVaRowConvention({ root });
   const dt2035 = checkTrackReadingsKnownPercent({ root });
   const yl046 = checkZhTone3Catalog({ root });
+  const yl048 = checkZhLatinPolicy({ root });
 
-  const ok = dt2017.ok && yl028.ok && yl029.ok && dt2030.ok && yl073.ok && dt2032.ok && dt2034.ok && dt2035.ok && yl046.ok;
-  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046 };
+  const ok = dt2017.ok && yl028.ok && yl029.ok && dt2030.ok && yl073.ok && dt2032.ok && dt2034.ok && dt2035.ok && yl046.ok && yl048.ok;
+  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048 };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -833,6 +896,7 @@ if (isMain) {
     dt2034_jaVaRow: { checked: res.dt2034.vaRowChecked, convention: res.dt2034.convention, errors: res.dt2034.errors.length },
     dt2035_trackKnownPercent: { checked: res.dt2035.checked, flat100Count: res.dt2035.flat100Count, errors: res.dt2035.errors.length },
     yl046_zhTone3Catalog: { total: res.yl046.total, deep: res.yl046.deep, shallow: res.yl046.shallow, reject: res.yl046.reject, haoDipSt: res.yl046.haoDipSt, errors: res.yl046.errors.length },
+    yl048_zhLatinPolicy: { fieldsChecked: res.yl048.fieldsChecked, allowedExceptions: res.yl048.allowedExceptionsCount, violations: res.yl048.violations.length },
   }, null, 2));
   if (!res.ok) {
     if (res.dt2017.errors.length) console.error('[DT2-017 errors]:', res.dt2017.errors.slice(0, 15));
@@ -847,7 +911,8 @@ if (isMain) {
     if (res.dt2034.errors.length) console.error('[DT2-034 JA ヴァ row errors]:', res.dt2034.errors);
     if (res.dt2035.errors.length) console.error('[DT2-035 track knownPercent errors]:', res.dt2035.errors.slice(0, 15));
     if (res.yl046.errors.length) console.error('[YL-046 ZH Tone 3 catalog errors]:', res.yl046.errors);
+    if (res.yl048.violations.length) console.error('[YL-048 ZH Latin policy violations]:', res.yl048.violations.slice(0, 15));
     process.exit(1);
   }
-  console.log('[qa:readings] PASS — DT2-017, YL-028, YL-029, DT2-030, YL-073, DT2-031/032, DT2-034, DT2-035, YL-046 all green.');
+  console.log('[qa:readings] PASS — DT2-017, YL-028, YL-029, DT2-030, YL-073, DT2-031/032, DT2-034, DT2-035, YL-046, YL-048 all green.');
 }

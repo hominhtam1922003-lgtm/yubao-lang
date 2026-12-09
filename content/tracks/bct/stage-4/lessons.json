@@ -143,8 +143,8 @@
       {
         "speaker": "Hà",
         "voiceRole": "female",
-        "hanzi": "Yubao，本季度的计划做好了吗？",
-        "pinyin": "Yubao, běn jì dù de jì huà zuò hǎo le ma?",
+        "hanzi": "玉宝，本季度的计划做好了吗？",
+        "pinyin": "Yù bǎo, běn jì dù de jì huà zuò hǎo le ma?",
         "vi": "Yubao, kế hoạch của quý này làm xong chưa?",
         "mode": "npc",
         "audio": "audio/female-30a1fa77aac2.mp3"
