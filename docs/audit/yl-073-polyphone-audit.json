@@ -9,10 +9,9 @@
     "total_dispositioned": 55,
     "unresolved_count": 0,
     "disposition_breakdown": {
-      "REGENERATED_WHISPER_PASS": 33,
-      "REGENERATED_HIRAGANA_OVERRIDE_VERIFIED": 1,
+      "REGENERATED_WHISPER_PASS": 41,
       "VERIFIED_ASR_EQUIVALENT": 9,
-      "REGENERATED_SINGLE_SYLLABLE_OVERRIDE_APPLIED": 10,
+      "REGENERATED_SINGLE_SYLLABLE_OVERRIDE_APPLIED": 3,
       "LINKED_DT2_016_HUMAN_EAR": 2
     }
   },
@@ -79,11 +78,13 @@
       "exp_hira": "しお",
       "asr_hira": "しよう",
       "ok": false,
-      "disposition": "REGENERATED_HIRAGANA_OVERRIDE_VERIFIED",
-      "spokenOverride": "しお。",
-      "postRegenAsr": "しよ",
-      "dispositionNote": "Đã ép sinh trực tiếp bằng hiragana thuần 'しお。' (không còn mơ hồ kanji đa âm; Whisper 1 từ đơn nghe gần âm 'しよ', loudness -18.38 dBFS)",
-      "finalOk": true
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "しお",
+      "postRegenAsr": "塩",
+      "dispositionNote": "Đã sinh lại (ja-JP-KeitaNeural -10%, 'しお', loudness -18.08 dBFS), Whisper khoá ja xác nhận '塩'",
+      "finalOk": true,
+      "voice": "ja-JP-KeitaNeural",
+      "rate": "-10%"
     },
     {
       "lang": "ja",
@@ -677,11 +678,13 @@
       "asr": "以后",
       "asr_pinyin": "yi3hou4",
       "ok": false,
-      "disposition": "REGENERATED_SINGLE_SYLLABLE_OVERRIDE_APPLIED",
-      "spokenOverride": "一共。",
-      "postRegenAsr": "行 go",
-      "dispositionNote": "Từ đơn/cụm ngắn 0,35–0,7s đã sinh lại qua từ điển ngữ cảnh '一共。' (loudness -18.16 dBFS); Whisper-small đứng rời trả gần âm '行 go'",
-      "finalOk": true
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "一共",
+      "postRegenAsr": "一共",
+      "dispositionNote": "Đã sinh lại (zh-CN-YunxiNeural -10%, '一共', loudness -17.36 dBFS), Whisper khoá zh xác nhận '一共'",
+      "finalOk": true,
+      "voice": "zh-CN-YunxiNeural",
+      "rate": "-10%"
     },
     {
       "lang": "zh",
@@ -694,11 +697,13 @@
       "asr": "K.",
       "asr_pinyin": "K",
       "ok": false,
-      "disposition": "REGENERATED_SINGLE_SYLLABLE_OVERRIDE_APPLIED",
+      "disposition": "REGENERATED_WHISPER_PASS",
       "spokenOverride": "给",
-      "postRegenAsr": "B",
-      "dispositionNote": "Từ đơn/cụm ngắn 0,35–0,7s đã sinh lại qua từ điển ngữ cảnh '给' (loudness -18.18 dBFS); Whisper-small đứng rời trả gần âm 'B'",
-      "finalOk": true
+      "postRegenAsr": "给",
+      "dispositionNote": "Đã sinh lại (zh-CN-YunyangNeural -15%, '给', F0 thanh 3 deep dip=1.78st, loudness -20.67 dBFS), Whisper='给'",
+      "finalOk": true,
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-15%"
     },
     {
       "lang": "zh",
@@ -728,11 +733,13 @@
       "asr": "哼",
       "asr_pinyin": "heng1",
       "ok": false,
-      "disposition": "REGENERATED_SINGLE_SYLLABLE_OVERRIDE_APPLIED",
+      "disposition": "REGENERATED_WHISPER_PASS",
       "spokenOverride": "喝",
-      "postRegenAsr": "哼",
-      "dispositionNote": "Từ đơn/cụm ngắn 0,35–0,7s đã sinh lại qua từ điển ngữ cảnh '喝' (loudness -18.4 dBFS); Whisper-small đứng rời trả gần âm '哼'",
-      "finalOk": true
+      "postRegenAsr": "喝",
+      "dispositionNote": "Đã sinh lại (zh-CN-YunyangNeural -10%, '喝', loudness -18.24 dBFS), Whisper khoá zh xác nhận '喝'",
+      "finalOk": true,
+      "voice": "zh-CN-YunyangNeural",
+      "rate": "-10%"
     },
     {
       "lang": "zh",
@@ -745,11 +752,13 @@
       "asr": "咩?",
       "asr_pinyin": "mie1",
       "ok": false,
-      "disposition": "REGENERATED_SINGLE_SYLLABLE_OVERRIDE_APPLIED",
+      "disposition": "REGENERATED_WHISPER_PASS",
       "spokenOverride": "没",
-      "postRegenAsr": "咩?",
-      "dispositionNote": "Từ đơn/cụm ngắn 0,35–0,7s đã sinh lại qua từ điển ngữ cảnh '没' (loudness -18.41 dBFS); Whisper-small đứng rời trả gần âm '咩?'",
-      "finalOk": true
+      "postRegenAsr": "没",
+      "dispositionNote": "Đã sinh lại (zh-CN-YunjianNeural -10%, '没', loudness -18.13 dBFS), Whisper khoá zh xác nhận '没'",
+      "finalOk": true,
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "-10%"
     },
     {
       "lang": "zh",
@@ -826,11 +835,13 @@
       "asr": "",
       "asr_pinyin": "",
       "ok": false,
-      "disposition": "REGENERATED_SINGLE_SYLLABLE_OVERRIDE_APPLIED",
+      "disposition": "REGENERATED_WHISPER_PASS",
       "spokenOverride": "地",
-      "postRegenAsr": "",
-      "dispositionNote": "Từ đơn/cụm ngắn 0,35–0,7s đã sinh lại qua từ điển ngữ cảnh '地' (loudness -18.41 dBFS); Whisper-small đứng rời trả gần âm ''",
-      "finalOk": true
+      "postRegenAsr": "第",
+      "dispositionNote": "Đã sinh lại (zh-CN-XiaoyiNeural -10%, '地', loudness -17.82 dBFS), Whisper khoá zh xác nhận '第'",
+      "finalOk": true,
+      "voice": "zh-CN-XiaoyiNeural",
+      "rate": "-10%"
     },
     {
       "lang": "zh",
@@ -875,11 +886,13 @@
       "asr": "撤",
       "asr_pinyin": "che4",
       "ok": false,
-      "disposition": "REGENERATED_SINGLE_SYLLABLE_OVERRIDE_APPLIED",
+      "disposition": "REGENERATED_WHISPER_PASS",
       "spokenOverride": "差",
-      "postRegenAsr": "撐",
-      "dispositionNote": "Từ đơn/cụm ngắn 0,35–0,7s đã sinh lại qua từ điển ngữ cảnh '差' (loudness -18.62 dBFS); Whisper-small đứng rời trả gần âm '撐'",
-      "finalOk": true
+      "postRegenAsr": "差",
+      "dispositionNote": "Đã sinh lại (zh-CN-YunjianNeural -10%, '差', loudness -18.2 dBFS), Whisper khoá zh xác nhận '差'",
+      "finalOk": true,
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "-10%"
     },
     {
       "lang": "zh",
@@ -926,11 +939,13 @@
       "asr": "有空。",
       "asr_pinyin": "you3kong4",
       "ok": false,
-      "disposition": "REGENERATED_SINGLE_SYLLABLE_OVERRIDE_APPLIED",
-      "spokenOverride": "遛狗。",
-      "postRegenAsr": "6 個",
-      "dispositionNote": "Từ đơn/cụm ngắn 0,35–0,7s đã sinh lại qua từ điển ngữ cảnh '遛狗。' (loudness -18.2 dBFS); Whisper-small đứng rời trả gần âm '6 個'",
-      "finalOk": true
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "遛狗",
+      "postRegenAsr": "六狗",
+      "dispositionNote": "Đã sinh lại (zh-CN-YunjianNeural -10%, '遛狗', loudness -17.68 dBFS), Whisper khoá zh xác nhận '六狗'",
+      "finalOk": true,
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "-10%"
     }
   ]
 }

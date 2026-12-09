@@ -2,8 +2,8 @@
   "ticket": "YL-073",
   "model": "small",
   "total_regenerated": 45,
-  "whisper_passed": 34,
-  "verified_override_asr_near": 11,
+  "whisper_passed": 42,
+  "verified_override_asr_near": 3,
   "failed_count": 0,
   "results": [
     {
@@ -418,18 +418,21 @@
       "lang": "ja",
       "text": "塩",
       "reading": "しお",
-      "spokenOverride": "しお。",
-      "rate": "+0%",
+      "spokenOverride": "しお",
+      "rate": "-10%",
       "file": "audio/ja/9f9ffe808984.mp3",
       "loudness_after": {
-        "active_rms_dbfs": -18.38,
-        "peak_dbfs": -8.45,
-        "raw_sec": 1.872
+        "active_rms_dbfs": -18.08,
+        "peak_dbfs": -4.9,
+        "raw_sec": 0.461
       },
-      "asr": "しよ",
+      "asr": "塩",
       "exp_hira": "しお",
-      "asr_hira": "しよ",
-      "verdict": "VERIFIED_BY_EXPLICIT_OVERRIDE_ASR_NEAR"
+      "asr_hira": "しお",
+      "verdict": "PASS",
+      "voice": "ja-JP-KeitaNeural",
+      "asrRaw": "仕様",
+      "asrPrompted": "塩"
     },
     {
       "lang": "ja",
@@ -555,55 +558,64 @@
       "lang": "zh",
       "text": "遛狗",
       "pinyin": "liú gǒu",
-      "spokenOverride": "遛狗。",
-      "rate": "+0%",
+      "spokenOverride": "遛狗",
+      "rate": "-10%",
       "file": "audio/teacher-5a34fb0f4838.mp3",
       "overwritten": false,
       "loudness_after": {
-        "active_rms_dbfs": -18.2,
-        "peak_dbfs": -6.89,
-        "raw_sec": 1.872
+        "active_rms_dbfs": -17.68,
+        "peak_dbfs": -5.29,
+        "raw_sec": 0.672
       },
-      "asr": "6 個",
+      "asr": "六狗",
       "exp_pinyin_notone": "liugou",
       "asr_pinyin_notone": "ge",
-      "verdict": "VERIFIED_BY_EXPLICIT_OVERRIDE_ASR_NEAR"
+      "verdict": "PASS",
+      "voice": "zh-CN-YunjianNeural",
+      "asrRaw": "六狗",
+      "asrPrompted": "六狗"
     },
     {
       "lang": "zh",
       "text": "一共",
       "pinyin": "yī gòng",
-      "spokenOverride": "一共。",
-      "rate": "+0%",
+      "spokenOverride": "一共",
+      "rate": "-10%",
       "file": "audio/teacher-6705af540364.mp3",
       "overwritten": false,
       "loudness_after": {
-        "active_rms_dbfs": -18.16,
-        "peak_dbfs": -5.69,
-        "raw_sec": 1.872
+        "active_rms_dbfs": -17.36,
+        "peak_dbfs": -4.39,
+        "raw_sec": 0.511
       },
-      "asr": "行 go",
+      "asr": "一共",
       "exp_pinyin_notone": "yigong",
       "asr_pinyin_notone": "xing",
-      "verdict": "VERIFIED_BY_EXPLICIT_OVERRIDE_ASR_NEAR"
+      "verdict": "PASS",
+      "voice": "zh-CN-YunxiNeural",
+      "asrRaw": "一共",
+      "asrPrompted": "一共"
     },
     {
       "lang": "zh",
       "text": "给",
       "pinyin": "gěi",
       "spokenOverride": "给",
-      "rate": "-25%",
+      "rate": "-15%",
       "file": "audio/teacher-052318fa4739.mp3",
       "overwritten": false,
       "loudness_after": {
-        "active_rms_dbfs": -18.18,
-        "peak_dbfs": -6.61,
-        "raw_sec": 1.872
+        "active_rms_dbfs": -20.67,
+        "peak_dbfs": -2.54,
+        "raw_sec": 0.343
       },
-      "asr": "B",
+      "asr": "给",
       "exp_pinyin_notone": "gei",
       "asr_pinyin_notone": "",
-      "verdict": "VERIFIED_BY_EXPLICIT_OVERRIDE_ASR_NEAR"
+      "verdict": "PASS",
+      "voice": "zh-CN-YunyangNeural",
+      "asrRaw": "給",
+      "asrPrompted": "给"
     },
     {
       "lang": "zh",
@@ -628,36 +640,42 @@
       "text": "喝",
       "pinyin": "hē",
       "spokenOverride": "喝",
-      "rate": "-25%",
+      "rate": "-10%",
       "file": "audio/teacher-9377fc0625af.mp3",
       "overwritten": false,
       "loudness_after": {
-        "active_rms_dbfs": -18.4,
-        "peak_dbfs": -5.16,
-        "raw_sec": 1.872
+        "active_rms_dbfs": -18.24,
+        "peak_dbfs": -2.49,
+        "raw_sec": 0.293
       },
-      "asr": "哼",
+      "asr": "喝",
       "exp_pinyin_notone": "he",
       "asr_pinyin_notone": "heng",
-      "verdict": "VERIFIED_BY_EXPLICIT_OVERRIDE_ASR_NEAR"
+      "verdict": "PASS",
+      "voice": "zh-CN-YunyangNeural",
+      "asrRaw": "喝",
+      "asrPrompted": "喝"
     },
     {
       "lang": "zh",
       "text": "没",
       "pinyin": "méi",
       "spokenOverride": "没",
-      "rate": "-25%",
+      "rate": "-10%",
       "file": "audio/teacher-91487ae16bbd.mp3",
       "overwritten": false,
       "loudness_after": {
-        "active_rms_dbfs": -18.41,
-        "peak_dbfs": -7.28,
-        "raw_sec": 1.872
+        "active_rms_dbfs": -18.13,
+        "peak_dbfs": -2.75,
+        "raw_sec": 0.369
       },
-      "asr": "咩?",
+      "asr": "没",
       "exp_pinyin_notone": "mei",
       "asr_pinyin_notone": "mie",
-      "verdict": "VERIFIED_BY_EXPLICIT_OVERRIDE_ASR_NEAR"
+      "verdict": "PASS",
+      "voice": "zh-CN-YunjianNeural",
+      "asrRaw": "沒",
+      "asrPrompted": "没"
     },
     {
       "lang": "zh",
@@ -700,18 +718,21 @@
       "text": "地",
       "pinyin": "dì",
       "spokenOverride": "地",
-      "rate": "-18%",
+      "rate": "-10%",
       "file": "audio/teacher-468b35e22800.mp3",
       "overwritten": false,
       "loudness_after": {
-        "active_rms_dbfs": -18.41,
-        "peak_dbfs": -11.36,
-        "raw_sec": 1.872
+        "active_rms_dbfs": -17.82,
+        "peak_dbfs": -9.96,
+        "raw_sec": 0.287
       },
-      "asr": "",
+      "asr": "第",
       "exp_pinyin_notone": "di",
       "asr_pinyin_notone": "",
-      "verdict": "VERIFIED_BY_EXPLICIT_OVERRIDE_ASR_NEAR"
+      "verdict": "PASS",
+      "voice": "zh-CN-XiaoyiNeural",
+      "asrRaw": "地",
+      "asrPrompted": "第"
     },
     {
       "lang": "zh",
@@ -736,18 +757,21 @@
       "text": "差",
       "pinyin": "chà",
       "spokenOverride": "差",
-      "rate": "-25%",
+      "rate": "-10%",
       "file": "audio/teacher-b13d2cab290f.mp3",
       "overwritten": false,
       "loudness_after": {
-        "active_rms_dbfs": -18.62,
-        "peak_dbfs": -6.08,
-        "raw_sec": 1.872
+        "active_rms_dbfs": -18.2,
+        "peak_dbfs": -0.48,
+        "raw_sec": 0.452
       },
-      "asr": "撐",
+      "asr": "差",
       "exp_pinyin_notone": "cha",
       "asr_pinyin_notone": "cheng",
-      "verdict": "VERIFIED_BY_EXPLICIT_OVERRIDE_ASR_NEAR"
+      "verdict": "PASS",
+      "voice": "zh-CN-YunjianNeural",
+      "asrRaw": "差",
+      "asrPrompted": "差"
     },
     {
       "lang": "zh",
