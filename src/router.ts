@@ -1,6 +1,42 @@
+import { audioService } from './services/audioPlayer';
 import { CURRENT_ONBOARDING_VERSION, resetDbHandle } from './services/db';
+import { stopLangSpeech } from './services/langSpeech';
 import { ensureSettings, saveSettings } from './services/srsEngine';
 import { escapeHtml } from './utils/html';
+
+/**
+ * MỚI-12H: Dừng triệt để mọi âm thanh MP3, Web Speech API (`speechSynthesis`) và thẻ `<audio>` rời
+ * mỗi khi chuyển màn hình hoặc dừng router để tiếng màn cũ không bao giờ lẫn sang màn mới.
+ */
+export function stopAllRouteAudio(): void {
+  try {
+    audioService.stop();
+  } catch {
+    // ignore audio stop error
+  }
+  try {
+    stopLangSpeech();
+  } catch {
+    // ignore speech stop error
+  }
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis) {
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      // ignore speechSynthesis cancel error
+    }
+  }
+  if (typeof document !== 'undefined') {
+    document.querySelectorAll('audio').forEach((el) => {
+      try {
+        el.pause();
+        el.currentTime = 0;
+      } catch {
+        // ignore stray audio element error
+      }
+    });
+  }
+}
 
 function isRecoverableDbError(err: unknown): boolean {
   if (!err) return false;
@@ -84,6 +120,7 @@ export function stopRouter(): void {
     }
     currentCleanup = null;
   }
+  stopAllRouteAudio();
   activeNavPromise = null;
 }
 
@@ -163,6 +200,8 @@ export async function startRouter(root: HTMLElement): Promise<void> {
         }
         currentCleanup = null;
       }
+      // MỚI-12H: Dừng sạch mọi luồng phát âm thanh & Web Speech của màn hình cũ trước khi dựng màn mới
+      stopAllRouteAudio();
       // Quét sạch mọi thanh phản hồi / modal rò rỉ khi người dùng bấm nút Back trình duyệt
       if (typeof document !== 'undefined') {
         document.querySelectorAll('.feedback-bar, .yw-guidebook-modal').forEach((el) => el.remove());
