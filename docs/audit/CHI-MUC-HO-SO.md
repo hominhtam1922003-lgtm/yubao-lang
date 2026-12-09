@@ -1,7 +1,7 @@
 # CHỈ MỤC TỔNG KẾT HỒ SƠ DỰ ÁN (`docs/audit/`) — YUBAO LANG
 
 - **Người lập:** Tab N (Nghiên cứu / Đặc tả — **không sửa code, không sửa `BANG-TRANG-THAI.md`**).
-- **Ngày cập nhật / Ảnh chụp:** 09/12/2026 (~20:05, hậu Lượt 11 `f33e52b4` + tiến độ local `0f828796`).
+- **Ngày cập nhật / Ảnh chụp:** 09/12/2026 (~20:07, hậu Lượt 11 `f33e52b4`, tách CI chống timeout `8ec09f29`, bộ `qa:twa` `ccbacfbc`, và mở sổ lỗi máy thật [SO-UAT.md](SO-UAT.md)).
 - **Trạng thái sổ cái tổng thể:** **`189 ĐÃ ĐÓNG`** · **`14 ĐÃ RÚT`** *(gồm 3 mã RÚT V2 `DT2-012`/`YL-144`/`YL-147`)* · **`17 CHỜ NGHIỆM THU Lượt 12`** · **`18 CHƯA LÀM`** *(chỉ còn **8 mã `LÀM`** nội dung Khối C + 10 mã đề xuất rút/hoãn V2; xem [BANG-UU-TIEN.md](BANG-UU-TIEN.md))*.
 
 ---
@@ -33,7 +33,8 @@
 | [BIEU-MAU-DATA-SAFETY-PRIVACY.md](BIEU-MAU-DATA-SAFETY-PRIVACY.md) | **Xong 100% căn cứ code** | Chờ **User** xác minh 5 mục ngoài code trên Firebase Console (`Q2`, `Q3`, `Q5`). |
 | [SPEC-ANH-STORE.md](SPEC-ANH-STORE.md) | **Đồng bộ mới nhất (`7f484bd4`)** | Chờ chụp 6 screenshot + feature graphic `1024×500` sau khi `yubao.online` lên bản mới (icon `180`/`512-maskable` Tab B đã làm ở `5d75a36f`). |
 | [CHECKLIST-UAT.md](CHECKLIST-UAT.md) | **Hoàn tất 19 kịch bản (`0016c42b`)** | Chờ **User** test trên 1 iPhone thật + 1 Android thật sau khi bản live lên khớp `HEAD`. |
-| [CHECKLIST-NOP-STORE.md](CHECKLIST-NOP-STORE.md) | **Tài liệu cổng Go/No-Go** | Sẽ rà lần cuối trước khi bấm Submit Store. |
+| [CHECKLIST-NOP-STORE.md](CHECKLIST-NOP-STORE.md) | **Cập nhật mới nhất (`e01ab662` — 22/40 `ĐẠT`)** | Web/PWA còn 3 điểm chặn ngắn (`ProfileScreen.ts:110` + `UAT-BUG-001`, `SW v4`, xác nhận `A2`); Play TWA đã xong 100% Bước 1 repo, còn ảnh `D4/D5` & tài khoản Play. |
+| [SO-UAT.md](SO-UAT.md) | **Mới mở (`89872301`)** | Sổ ghi lỗi User bắt trên máy thật — hiện có **`UAT-BUG-001`** (nút gạt Pinyin trong bài nghe, đã giao **Tab B**). |
 
 ---
 

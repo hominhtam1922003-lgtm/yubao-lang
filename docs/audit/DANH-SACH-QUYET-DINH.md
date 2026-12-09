@@ -1,14 +1,15 @@
 # DANH SÁCH QUYẾT ĐỊNH ĐANG CHỜ USER & GAIA CHỐT (TIỀN LƯỢT 11) — YUBAO LANG
 
 - **Người lập:** Tab N (Nghiên cứu / Đặc tả — **không sửa code, không tự quyết thay User/Gaia**).
-- **Ngày cập nhật / Ảnh chụp:** 09/12/2026 (~20:05, sau biên bản Lượt 11 `f33e52b4` & đối chiếu local `0f828796`; trạng thái Tab N ghi tại [trang-thai/TAB-N.md](trang-thai/TAB-N.md)).
-- **Hồ sơ hỗ trợ Gaia Lượt 12:** [TIEU-CHI-KHEP-LUOT-12.md](TIEU-CHI-KHEP-LUOT-12.md) (13 mã giữ chờ Lượt 11) & [HO-SO-MO-MA-LUOT-12.md](HO-SO-MO-MA-LUOT-12.md) (2 mã đề xuất mở mới).
+- **Ngày cập nhật / Ảnh chụp:** 09/12/2026 (~20:07, sau Lượt 11 `f33e52b4`, tách bước CI `8ec09f29`, bộ `qa:twa` `ccbacfbc`, và mở sổ lỗi máy thật [SO-UAT.md](SO-UAT.md); trạng thái Tab N ghi tại [trang-thai/TAB-N.md](trang-thai/TAB-N.md)).
+- **Hồ sơ hỗ trợ Gaia Lượt 12 & UAT:** [TIEU-CHI-KHEP-LUOT-12.md](TIEU-CHI-KHEP-LUOT-12.md) (13 mã giữ chờ) · [HO-SO-MO-MA-LUOT-12.md](HO-SO-MO-MA-LUOT-12.md) (2 mã mở mới) · [SO-UAT.md](SO-UAT.md) (`UAT-BUG-001`: nút gạt Pinyin trong bài nghe, đã giao Tab B).
 
-> ### Đã chốt / Gỡ khỏi danh sách treo (Cập nhật hậu Lượt 11 `f33e52b4` + `a028abc3`)
+> ### Đã chốt / Gỡ khỏi danh sách treo (Cập nhật `e01ab662`)
 > 1. **Nghiệm thu Lượt 11 (`f33e52b4`):** Gaia đã **ĐÓNG 9 mã** (`YL-023`, `YL-038`, `YL-048`, `YL-073`, `YL-100`, `YL-142`, `YL-145`, `DT2-027`, `DT2-042`).
 > 2. **Quyết định của Gaia — `DT2-012`, `YL-144`, `YL-147`: CHÍNH THỨC RÚT DIỆN HOÃN V2** *(chi tiết căn cứ & điều kiện mở lại ở Mục `Q9(A)` bên dưới)*.
-> 3. **`Q7` (`YL-011`) — ĐÃ ĐƯỢC CHỐT & VÁ XONG THEO TIÊU CHÍ LƯỢT 11:** Gaia cho giữ hàm `buyStreakFreezeWithGems` ở `srsEngine.ts` cho tương thích `DT2-071`, chỉ yêu cầu gỡ nút/handler & tooltip mua freeze — **Tab B đã hoàn tất ở `a028abc3`** → gỡ khỏi mục treo quyết định!
-> 4. **Chùm vá nối production cho Lượt 12 đã hạ cánh:** `YL-156` (`6e301e58`), `YL-155` (`2a1ca562` + `404f027a`), `YL-146` (`787f0e49`), `YL-105` (`f19ce9ea`), `YL-016` (`cc45c57c`), `DT2-021` (`87f3609e`), `YL-042` (`2735f1c2` + `da9ccd69`), `YL-111`/`DT2-020` (`377826d1` + `8478e872`), `DT2-025` (`f44bf28f`), `DT2-026` (`d862ed16`), `YL-030` (`e61da982`), `YL-143` F0 manifest (`541b92a5`).
+> 3. **`Q7` (`YL-011`) — ĐÃ XONG (`a028abc3`)**, **`YL-042`/`YL-127` — ĐÃ SẠCH 100% (`316357c5`+`da9ccd69`)**, **`DT2-021` — ĐÃ XÁC MINH (`87f3609e`+`0579936a`)**.
+> 4. **Mở khoá CI Timeout & Bước 1 Store (`8ec09f29` + `5d75a36f` + `ccbacfbc`):** Tab K đã tách 3 test nặng (`0` timeout trên `107` file, **`442/443` test PASS**), sửa xong `wave4BlockKGates.test.ts:61`, và hoàn tất 100% Bước 1 chuẩn bị PWA/TWA cùng Tab B (`npm run qa:twa` PASS 100%, `icon-180.png`, `icon-512-maskable.png`, `.gitignore`, `public/.nojekyll`, `BO-KIEM-CHUNG-SAU-PHAT-HANH-STORE.md`).
+> 5. **`DT2-016` (`二 w-093`):** Tab C đã sinh lại trên đĩa (`EE6A54C2...`, F0 lõi rơi `-5,72 st`), chỉ chờ Tab C commit.
 
 ---
 
@@ -62,12 +63,12 @@
 
 ---
 
-### `Q11` — Bấm `Push origin` đưa `yubao.online` (`374328e`) lên khớp `HEAD` (`f44bf28f`)
-- **Vấn đề:** Điểm đỏ duy nhất của CI (`domChaosAllScreens` Bước #14) đã được Tab B vá dứt điểm ở `2735f1c2`; toàn bộ 13/13 cổng QA (`qa:fonts`, `qa:regression`, `qa:audio`, `qa:strokes`...) đều đã XANH. Tuy nhiên `https://yubao.online` vẫn chạy bản cũ `374328e` vì các commit mới mới nằm ở local.
+### `Q11` — Thời điểm bấm `Push origin` đưa `yubao.online` (`374328e`) lên khớp `HEAD`
+- **Hiện trạng Deploy thực tế (`20:06`, `8ec09f29`):** Tab K đã tách 3 test nặng diệt sạch timeout CI (`442/443` test PASS), chỉ còn đúng **1 dòng chặn duy nhất** ở Bước `#15` là `src/screens/ProfileScreen.ts:110` (`DT2-050`, bàn giao Tab B) + lỗi UAT máy thật `UAT-BUG-001` (nút gạt Pinyin trong bài nghe, đã giao Tab B) + Tab K nâng `SW_AUDIO_CACHE_NAME v3→v4` (sau khi Tab C commit `DT2-016`).
 - **Các lựa chọn:**
-  - `[ ]` **A (Khuyến nghị mạnh) — Bấm `Push origin` NGAY bây giờ** để CI xanh đưa toàn bộ bản vá Wave 9–10 + tiền Lượt 11 (`/privacy`, `YL-111` font CJK, `YL-100` đề thi thử, `YL-011` 0 phạt, `YL-154` vòng nghe/shadowing, `YL-156` sync, `DT2-025`) lên `yubao.online` ngay hôm nay; sau khi Gaia đóng `YL-048` Lượt 11 sẽ đẩy thêm 1 commit gọn nâng `SW_AUDIO_CACHE_NAME v4`.
-  - `[ ]` **B — Chờ Gaia nghiệm thu xong toàn bộ 24 mã Lượt 11 + Tab K nâng `SW v4` rồi mới đẩy 1 lần.**
-- **Đề xuất của Tab N:** Chọn **Lựa chọn A** để xác nhận deploy CI xanh ngay và có bản live mới nhất cho UAT trên điện thoại thật.
+  - `[ ]` **A (Khuyến nghị):** Đợi **Tab B sửa 1 dòng `ProfileScreen.ts:110` (+ `UAT-BUG-001`) + Tab C commit `DT2-016` + Tab K nâng `SW v4`** (đều là việc rất ngắn) rồi bấm **Pull & Push origin 1 lần** để CI chạy xanh `15/15` bước đưa thẳng bản hoàn chỉnh (có `v4` & hết `UAT-BUG-001`) lên `yubao.online`, rồi Tab K đồng bộ gương chốt `--strict-sha`.
+  - `[ ]` **B:** Bấm Push ngay sau khi Tab B vá `ProfileScreen.ts:110` (chưa đợi `SW v4` / `UAT-BUG-001`), rồi đẩy tiếp đợt nhỏ thứ 2 ngay sau đó.
+- **Đề xuất của Tab N:** Chọn **Lựa chọn A** nếu 3 đầu việc ngắn trên xong trong vòng 15–20 phút tới (tránh phải chạy 2 lượt deploy CI liên tiếp); chọn **B** nếu muốn kiểm live ngay tức thì.
 
 ---
 
@@ -124,8 +125,10 @@
 
 | Mục chưa khép | Đang chờ ai? | Chờ chính xác cái gì? |
 |---|---|---|
-| **Mở khoá CI Deploy Bước `#15`** | **Tab B + Tab K** | **Tab B:** sửa 1 dòng `ProfileScreen.ts:110` (`DT2-050`); **Tab K:** commit tách 3 test nặng chống timeout CI + vá `wave4BlockKGates.test.ts:61` + bump `SW_AUDIO_CACHE_NAME v4`. |
-| **Đưa `yubao.online` (`374328e`) khớp `HEAD` & gương (`89f8149`)** | **User + Tab K** | **User:** bấm **Pull & Push origin** sau khi CI hết điểm chặn; **Tab K:** xác nhận `qa:live` + đồng bộ gương chốt `qa:mirror --strict-sha`. |
-| **Khép `DT2-016` & `YL-143`** | **Tab C + Tab B + User** | **Tab C:** sinh lại file `二 w-093` (`DT2-016`) cho F0 rơi rõ trong lõi; **Tab B:** nối `f0-contours-s*.json` vào `SentenceToneBreakdown.ts:235` (`YL-143`); **User:** chạy `CHECKLIST-UAT.md` (19 kịch bản) trên iPhone & Android thật. |
-| **Hồ sơ nộp Store (`Q1–Q6`)** | **User** | Tick chọn `Q1–Q6` trong tài liệu này, xác nhận hộp thư `privacy@yubao.online`, vùng Firestore, tài khoản demo 0-2FA và bộ ảnh Store (`SPEC-ANH-STORE.md`). |
+| **Mở khoá CI Deploy Bước `#15` (`1/443` test còn lại)** | **Tab B** | Đổi đúng 1 dòng `src/screens/ProfileScreen.ts:110` (`loadStageWords(stage).catch(() => [])` → `loadWithVaultFallback(...)`, cổng `DT2-050`) *(Tab K đã commit tách timeout CI & vá `wave4BlockKGates` ở `8ec09f29`!)*. |
+| **Vá lỗi máy thật `UAT-BUG-001`** ([SO-UAT.md](SO-UAT.md)) | **Tab B** | Sửa lỗi nút gạt Pinyin không có hiệu lực trong bài nghe (bắt lúc `20:02` ngày `09/12`) + thêm test DOM tái lập. |
+| **Commit `DT2-016` & nâng `SW_AUDIO_CACHE_NAME v4`** | **Tab C + Tab K** | **Tab C:** commit 4 file `DT2-016` `二 w-093` đã sinh lại trên đĩa (`EE6A54C2...`, F0 lõi `-5,72 st`); **Tab K:** nâng `SW_AUDIO_CACHE_NAME`/`AUDIO_CACHE` từ `v3 → v4` (`releaseVersion.ts:11`, `sw.js:3`). |
+| **Đưa `yubao.online` (`374328e`) khớp `HEAD` & gương (`89f8149`)** | **User + Tab K** | **User:** bấm **Pull & Push origin** sau khi Tab B/C/K xong 3 mục ngắn trên; **Tab K:** xác nhận `qa:live` + đồng bộ gương chốt `qa:mirror --strict-sha`. |
+| **Khép nốt `YL-143` & UAT máy thật** | **Tab B + User** | **Tab B:** nối `public/audio/zh/f0-contours-s*.json` vào `SentenceToneBreakdown.ts:235` (`YL-143`); **User:** chạy `CHECKLIST-UAT.md` (19 kịch bản) & kiểm lại `UAT-BUG-001` trên iPhone/Android thật. |
+| **Hồ sơ nộp Store (`Q1–Q6`)** | **User** | Tick chọn `Q1–Q6` trong tài liệu này, xác nhận hộp thư `privacy@yubao.online`, vùng Firestore, tài khoản demo 0-2FA và xuất ảnh Store còn lại (`feature-graphic 1024×500`, 6 screenshots `SPEC-ANH-STORE.md`). |
 | **Nghiệm thu Lượt 12 & gọn sổ cái** | **Gaia** | Kiểm 13 mã giữ chờ (`TIEU-CHI-KHEP-LUOT-12.md`) + 4 mã mới (`DT2-020/025/026`, `YL-030`), chốt `Q8` (8 mã) & `Q9(B)` (`YL-031/032`), mở 2 mã mới (`HO-SO-MO-MA-LUOT-12.md`). |
