@@ -120,6 +120,21 @@ export interface SettingsRecord {
   privacyPolicyVersion?: string;
   /** Mốc thời gian đồng ý chính sách bảo mật theo trustedClock (ISO UTC — YL-141). */
   privacyConsentAt?: string;
+  /** Bộ 19 trọng số FSRS-5 đã tối ưu riêng cho người học sau >= 1.000 lượt ôn sạch (YL-155). */
+  customFsrsWeights?: number[];
+  /** Báo cáo kiểm định holdout 20% của lần tối ưu FSRS gần nhất (YL-155). */
+  fsrsCalibrationReport?: {
+    trainedAt: string;
+    version: number;
+    accepted: boolean;
+    sampleCount: number;
+    logLossDefault: number;
+    logLossOptimized: number;
+    rmseDefault: number;
+    rmseOptimized: number;
+    predictedRetention: number;
+    observedRetention: number;
+  };
   onboardingDone: boolean;
   onboardingVersion?: number;
   reason?: string;

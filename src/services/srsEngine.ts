@@ -4,17 +4,24 @@ import {
   getDb,
   type ActiveLanguage,
   type CurrencyLedger,
+  type FsrsReviewLogRecord,
   type ProgressRecord,
   type SettingsFieldKey,
   type SettingsRecord,
   type SrsCardRecord,
 } from './db';
+import {
+  isValidFsrsWeightVector,
+  optimizeFsrsParameters,
+  type FsrsCalibrationReport,
+} from './fsrsOptimizer';
 import { resolveEffectiveAgeBand, resolveSafeTrackForSettings } from './ageBandPolicy';
 import { setActiveAntiGuessingAgeBand } from './antiGuessingGuard';
 import type { DistractorRelationTag } from './distractorDiagnostics';
 import { activateXpBoost, syncMistakeViewWithFsrs } from './mistakeBank';
 import {
   checkQuotaAndPurgeMediaCaches,
+  getActiveAccountScope,
   getOrCreateDeviceId,
   isQuotaExceededError,
   PROGRESS_MUTATION_LOCK,
@@ -88,7 +95,7 @@ export const FSRS_RETENTION_CONFIG = {
   maximumIntervalDays: 365,
 } as const;
 
-const coreScheduler = fsrs(
+let coreScheduler = fsrs(
   generatorParameters({
     request_retention: FSRS_RETENTION_CONFIG.coreRequestRetention,
     enable_fuzz: true,
@@ -96,13 +103,52 @@ const coreScheduler = fsrs(
   }),
 );
 
-const supplementalScheduler = fsrs(
+let supplementalScheduler = fsrs(
   generatorParameters({
     request_retention: FSRS_RETENTION_CONFIG.supplementalRequestRetention,
     enable_fuzz: true,
     maximum_interval: FSRS_RETENTION_CONFIG.maximumIntervalDays,
   }),
 );
+
+/** Áp dụng bộ 19 trọng số FSRS-5 đã qua kiểm định holdout (hoặc trả về bộ mặc định khi truyền `null` — YL-155). */
+export function applyOptimizedFsrsWeights(weights: readonly number[] | null): boolean {
+  if (weights === null) {
+    coreScheduler = fsrs(
+      generatorParameters({
+        request_retention: FSRS_RETENTION_CONFIG.coreRequestRetention,
+        enable_fuzz: true,
+        maximum_interval: FSRS_RETENTION_CONFIG.maximumIntervalDays,
+      }),
+    );
+    supplementalScheduler = fsrs(
+      generatorParameters({
+        request_retention: FSRS_RETENTION_CONFIG.supplementalRequestRetention,
+        enable_fuzz: true,
+        maximum_interval: FSRS_RETENTION_CONFIG.maximumIntervalDays,
+      }),
+    );
+    return true;
+  }
+  if (!isValidFsrsWeightVector(weights)) return false;
+  coreScheduler = fsrs(
+    generatorParameters({
+      request_retention: FSRS_RETENTION_CONFIG.coreRequestRetention,
+      enable_fuzz: true,
+      maximum_interval: FSRS_RETENTION_CONFIG.maximumIntervalDays,
+      w: weights,
+    }),
+  );
+  supplementalScheduler = fsrs(
+    generatorParameters({
+      request_retention: FSRS_RETENTION_CONFIG.supplementalRequestRetention,
+      enable_fuzz: true,
+      maximum_interval: FSRS_RETENTION_CONFIG.maximumIntervalDays,
+      w: weights,
+    }),
+  );
+  return true;
+}
 
 export function getCardRetentionTier(rec: Pick<SrsCardRecord, 'tags'>): 'core' | 'supplemental' {
   return rec.tags?.includes('supplemental') ? 'supplemental' : 'core';
@@ -182,10 +228,16 @@ function defaultSettings(): SettingsRecord {
   };
 }
 
-export async function safeDbPut<Store extends 'cards' | 'progress' | 'settings'>(
+export async function safeDbPut<Store extends 'cards' | 'progress' | 'settings' | 'fsrsReviewLog'>(
   db: Awaited<ReturnType<typeof getDb>>,
   store: Store,
-  value: Store extends 'cards' ? SrsCardRecord : Store extends 'progress' ? ProgressRecord : SettingsRecord,
+  value: Store extends 'cards'
+    ? SrsCardRecord
+    : Store extends 'progress'
+      ? ProgressRecord
+      : Store extends 'fsrsReviewLog'
+        ? FsrsReviewLogRecord
+        : SettingsRecord,
   context: string,
 ): Promise<boolean> {
   try {
@@ -942,23 +994,125 @@ export interface ReviewCardOptions {
   diagTag?: DistractorRelationTag;
 }
 
+let fsrsReviewLogSeq = 0;
+
+function inferCardLanguage(rec: Pick<SrsCardRecord, 'itemId' | 'tags'>): ActiveLanguage {
+  const tags = rec.tags ?? [];
+  if (rec.itemId.startsWith('en-') || tags.some((t) => t === 'lang:en' || t.startsWith('en-'))) return 'en';
+  if (rec.itemId.startsWith('ja-') || tags.some((t) => t === 'lang:ja' || t.startsWith('ja-'))) return 'ja';
+  return 'zh';
+}
+
+function buildFsrsReviewLogEntry(
+  rec: SrsCardRecord,
+  rating: ReviewRating,
+  nowMs: number,
+  scheduledDaysAfter: number,
+  clean: boolean,
+): FsrsReviewLogRecord {
+  fsrsReviewLogSeq = (fsrsReviewLogSeq + 1) % 1_000_000;
+  const dueTs = new Date(rec.card.due).getTime();
+  const lastRevTs = rec.card.last_review ? new Date(rec.card.last_review).getTime() : NaN;
+  const elapsedDays = Number.isFinite(lastRevTs)
+    ? Number(Math.max(0, (nowMs - lastRevTs) / 86_400_000).toFixed(4))
+    : Math.max(0, Number(rec.card.elapsed_days ?? 0) || 0);
+  const rawState = Number(rec.card.state ?? 0);
+  const safeState = (rawState >= 0 && rawState <= 3 ? rawState : 0) as 0 | 1 | 2 | 3;
+  const ratingNum = RATING_MAP[rating] as 1 | 2 | 3 | 4;
+
+  return {
+    id: `frev_${nowMs}_${String(fsrsReviewLogSeq).padStart(6, '0')}`,
+    scope: getActiveAccountScope(),
+    cardKey: rec.key,
+    lang: inferCardLanguage(rec),
+    tier: getCardRetentionTier(rec),
+    rating: ratingNum,
+    state: safeState,
+    dueTs: Number.isFinite(dueTs) ? dueTs : nowMs,
+    reviewTs: nowMs,
+    elapsedDays,
+    scheduledDays: Number(Math.max(0, scheduledDaysAfter).toFixed(4)),
+    stabilityBefore: Number(Math.max(0, Number(rec.card.stability ?? 0) || 0).toFixed(4)),
+    difficultyBefore: Number(Math.max(0, Number(rec.card.difficulty ?? 0) || 0).toFixed(4)),
+    clean,
+  };
+}
+
+/** Đọc nhật ký lượt ôn FSRS theo phạm vi tài khoản hiện hành (YL-155). */
+export async function listFsrsReviewLogs(opts?: {
+  scope?: string;
+  lang?: ActiveLanguage;
+  cleanOnly?: boolean;
+}): Promise<FsrsReviewLogRecord[]> {
+  const scope = opts?.scope ?? getActiveAccountScope();
+  const db = await getDb();
+  const all = (await db.getAll('fsrsReviewLog')) as FsrsReviewLogRecord[];
+  return all
+    .filter((l) => {
+      if (!l || l.scope !== scope) return false;
+      if (opts?.lang && l.lang !== opts.lang) return false;
+      if (opts?.cleanOnly && !l.clean) return false;
+      return true;
+    })
+    .sort((a, b) => a.reviewTs - b.reviewTs);
+}
+
+/** Chạy optimizer FSRS trên nhật ký hiện có của tài khoản và lưu + áp dụng ngay nếu holdout 20% cải thiện thật (YL-155). */
+export async function runAndApplyFsrsOptimization(): Promise<FsrsCalibrationReport> {
+  const logs = await listFsrsReviewLogs();
+  const settings = await ensureSettings();
+  const report = optimizeFsrsParameters(logs, {
+    previousVersion: settings.fsrsCalibrationReport?.version ?? 0,
+  });
+  if (report.accepted && isValidFsrsWeightVector(report.weightsUsed)) {
+    applyOptimizedFsrsWeights(report.weightsUsed);
+    await saveSettings({
+      customFsrsWeights: report.weightsUsed,
+      fsrsCalibrationReport: {
+        trainedAt: report.trainedAt,
+        version: report.version,
+        accepted: true,
+        sampleCount: report.sampleCount,
+        logLossDefault: report.logLossDefault,
+        logLossOptimized: report.logLossOptimized,
+        rmseDefault: report.rmseDefault,
+        rmseOptimized: report.rmseOptimized,
+        predictedRetention: report.predictedRetention,
+        observedRetention: report.observedRetention,
+      },
+    });
+  }
+  return report;
+}
+
 export async function reviewCard(
   rec: SrsCardRecord,
   rating: ReviewRating,
   opts?: ReviewCardOptions,
 ): Promise<SrsCardRecord> {
-  // YL-006 & YL-125: Sự kiện nhiễu (chưa dạy, lỗi hệ thống, câu nói chưa chấm được, bấm bừa) tuyệt đối không chạm FSRS
-  if (
+  const isNoisyExcluded = Boolean(
     opts?.untaught ||
-    opts?.systemError ||
-    opts?.diagTag === 'untaught-distractor' ||
-    opts?.ungraded ||
-    opts?.suspiciousGuess
-  ) {
-    return rec;
-  }
-  // YL-005 & YL-006: Lần làm lại sau khi đã xem đáp án không được phép kéo giãn interval/stability FSRS
-  if (opts?.seenAnswerRetry && rating !== 'Again') {
+      opts?.systemError ||
+      opts?.diagTag === 'untaught-distractor' ||
+      opts?.ungraded ||
+      opts?.suspiciousGuess,
+  );
+  const isSeenAnswerNonAgain = Boolean(opts?.seenAnswerRetry && rating !== 'Again');
+  const isCleanReview = !isNoisyExcluded && !opts?.seenAnswerRetry;
+
+  // YL-006, YL-005, YL-125 & YL-155: Sự kiện nhiễu tuyệt đối KHÔNG làm biến dạng thẻ FSRS,
+  // NHƯNG vẫn ghi đúng 1 dòng `fsrsReviewLog` gắn `clean: false` để kiểm chứng và loại khỏi tập huấn luyện!
+  if (isNoisyExcluded || isSeenAnswerNonAgain) {
+    const db = await getDb();
+    const nowMs = getTrustedNowMs();
+    const dirtyEntry = buildFsrsReviewLogEntry(
+      rec,
+      rating,
+      nowMs,
+      Number(rec.card.scheduled_days ?? 0) || 0,
+      false,
+    );
+    await safeDbPut(db, 'fsrsReviewLog', dirtyEntry, 'srsEngine:reviewCard:dirtyLog');
     return rec;
   }
   return withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
@@ -973,6 +1127,15 @@ export async function reviewCard(
       updatedAt: nowIso,
     };
     await safeDbPut(db, 'cards', next, 'srsEngine:reviewCard:card');
+    // YL-155: 100% lượt ôn FSRS ghi đúng 1 dòng vào `fsrsReviewLog` (gắn `clean: false` nếu `seenAnswerRetry`)
+    const logEntry = buildFsrsReviewLogEntry(
+      rec,
+      rating,
+      now.getTime(),
+      Number(res.card.scheduled_days ?? 0) || 0,
+      isCleanReview,
+    );
+    await safeDbPut(db, 'fsrsReviewLog', logEntry, 'srsEngine:reviewCard:fsrsLog');
     // YL-102: Ghi nhận bước kiểm tra trì hoãn (chỉ thăng cấp "đã thuộc" sau khi vượt khoảng trì hoãn thật >= RETENTION_CHECK_MIN_DELAY_MS)
     recordRetentionCheckAttempt(rec.itemId, rating !== 'Again', {
       nowMs: now.getTime(),
