@@ -513,6 +513,9 @@ function buildExpandedJaReadingDict(rawDict) {
 }
 
 const JA_EXPANDED_READINGS = buildExpandedJaReadingDict(JA_KANJI_READINGS_RAW);
+JA_EXPANDED_READINGS.set('戻', [...new Set([...(JA_EXPANDED_READINGS.get('戻') || []), 'もど'])]);
+JA_EXPANDED_READINGS.set('戻ります', [...new Set([...(JA_EXPANDED_READINGS.get('戻ります') || []), 'もどります'])]);
+JA_EXPANDED_READINGS.set('AI', [...new Set([...(JA_EXPANDED_READINGS.get('AI') || []), 'えーあい'])]);
 
 export function verifyJaSentenceReading(target, reading, { allowKatakanaInReading = false } = {}) {
   const rawTarget = String(target || '').trim();
@@ -615,6 +618,19 @@ export function extractJaSentencePairs({ root = DEFAULT_ROOT } = {}) {
       const mObj = line.match(/target:\s*'([^']+)',\s*reading:\s*'([^']+)'/);
       if (mObj) {
         pairs.push({ loc: `src/data/lang/japaneseCourse.ts:${idx + 1}`, target: mObj[1], reading: mObj[2], allowKatakana: true });
+        return;
+      }
+      // DT2-033: Every JA pattern exampleTarget MUST carry exampleReading on the next line and pass DP reading check
+      const mPat = line.match(/exampleTarget:\s*'([^']+)'/);
+      if (mPat) {
+        const nextLine = lines[idx + 1] || '';
+        const mRead = nextLine.match(/exampleReading:\s*'([^']+)'/);
+        pairs.push({
+          loc: `src/data/lang/japaneseCourse.ts:${idx + 1}`,
+          target: mPat[1],
+          reading: mRead ? mRead[1] : '',
+          allowKatakana: true,
+        });
       }
     });
   }

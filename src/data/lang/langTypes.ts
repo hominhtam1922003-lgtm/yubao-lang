@@ -37,6 +37,7 @@ export interface LangPatternItem {
   choices: { text: string; sub?: string; vi: string }[];
   answer: string;
   exampleTarget: string;
+  exampleReading?: string;
   exampleVi: string;
 }
 
