@@ -1,0 +1,186 @@
+{
+  "ticket": "YL-046",
+  "replacedCount": 6,
+  "replacements": [
+    {
+      "id": "w-014",
+      "hanzi": "好",
+      "oldAudio": "audio/teacher-a461f81f363c.mp3",
+      "newAudio": "audio/teacher-ec4589ca8bd2.mp3",
+      "deletedOld": true,
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-28%",
+      "spoken": "好",
+      "f0": {
+        "f0MedHz": 203.1,
+        "trimmedSec": 0.36,
+        "loudness": {
+          "activeRmsDbfs": -18.65,
+          "peakDbfs": -5.72
+        },
+        "predictedTone": 3,
+        "minSt": -2.38,
+        "startSt": -1.78,
+        "endSt": 2,
+        "dipSemitones": 4.38,
+        "symmetricDipSemitones": 0.6,
+        "minPosRatio": 0.33,
+        "unvoicedRatio": 0.333,
+        "voicedFrames": 22,
+        "verdict": "deep",
+        "reason": "DEEP_TONE3_DIP"
+      },
+      "whisperAsr": "好"
+    },
+    {
+      "id": "w-074",
+      "hanzi": "有",
+      "oldAudio": "audio/teacher-c62c20ac9918.mp3",
+      "newAudio": "audio/teacher-affbd455eeda.mp3",
+      "deletedOld": true,
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-28%",
+      "spoken": "有",
+      "f0": {
+        "f0MedHz": 209.3,
+        "trimmedSec": 0.41,
+        "loudness": {
+          "activeRmsDbfs": -18.61,
+          "peakDbfs": -5.87
+        },
+        "predictedTone": 3,
+        "minSt": -2.22,
+        "startSt": 0.12,
+        "endSt": -0.06,
+        "dipSemitones": 2.34,
+        "symmetricDipSemitones": 2.16,
+        "minPosRatio": 0.46,
+        "unvoicedRatio": 0,
+        "voicedFrames": 38,
+        "verdict": "deep",
+        "reason": "DEEP_TONE3_DIP"
+      },
+      "whisperAsr": "有"
+    },
+    {
+      "id": "w-173",
+      "hanzi": "找",
+      "oldAudio": "audio/teacher-b5697e2e7d12.mp3",
+      "newAudio": "audio/teacher-7561467d16d0.mp3",
+      "deletedOld": true,
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-28%",
+      "spoken": "找",
+      "f0": {
+        "f0MedHz": 207.6,
+        "trimmedSec": 0.38,
+        "loudness": {
+          "activeRmsDbfs": -18.62,
+          "peakDbfs": -5.3
+        },
+        "predictedTone": 3,
+        "minSt": -2.1,
+        "startSt": 0.02,
+        "endSt": -0.4,
+        "dipSemitones": 2.12,
+        "symmetricDipSemitones": 1.7,
+        "minPosRatio": 0.44,
+        "unvoicedRatio": 0.2,
+        "voicedFrames": 28,
+        "verdict": "deep",
+        "reason": "DEEP_TONE3_DIP"
+      },
+      "whisperAsr": "找"
+    },
+    {
+      "id": "w2-083",
+      "hanzi": "手",
+      "oldAudio": "audio/teacher-87a708164247.mp3",
+      "newAudio": "audio/teacher-cf901b1c3e8c.mp3",
+      "deletedOld": true,
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-25%",
+      "spoken": "手，",
+      "f0": {
+        "f0MedHz": 198.2,
+        "trimmedSec": 0.45,
+        "loudness": {
+          "activeRmsDbfs": -18.69,
+          "peakDbfs": -4.12
+        },
+        "predictedTone": 3,
+        "minSt": -2.61,
+        "startSt": -0.24,
+        "endSt": -1.96,
+        "dipSemitones": 2.37,
+        "symmetricDipSemitones": 0.66,
+        "minPosRatio": 0.5,
+        "unvoicedRatio": 0.5,
+        "voicedFrames": 21,
+        "verdict": "deep",
+        "reason": "DEEP_TONE3_DIP"
+      },
+      "whisperAsr": "手"
+    },
+    {
+      "id": "w2-145",
+      "hanzi": "左",
+      "oldAudio": "audio/teacher-b08d747709c4.mp3",
+      "newAudio": "audio/teacher-865eb1004e56.mp3",
+      "deletedOld": true,
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-20%",
+      "spoken": "左",
+      "f0": {
+        "f0MedHz": 206.1,
+        "trimmedSec": 0.4,
+        "loudness": {
+          "activeRmsDbfs": -18.88,
+          "peakDbfs": -6.66
+        },
+        "predictedTone": 3,
+        "minSt": -2.25,
+        "startSt": -0.88,
+        "endSt": -0.24,
+        "dipSemitones": 2,
+        "symmetricDipSemitones": 1.36,
+        "minPosRatio": 0.4,
+        "unvoicedRatio": 0.297,
+        "voicedFrames": 26,
+        "verdict": "deep",
+        "reason": "DEEP_TONE3_DIP"
+      },
+      "whisperAsr": "左"
+    },
+    {
+      "id": "w3-061",
+      "hanzi": "种",
+      "oldAudio": "audio/teacher-c7ebf6b27c9b.mp3",
+      "newAudio": "audio/teacher-287e219812e3.mp3",
+      "deletedOld": true,
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-20%",
+      "spoken": "肿",
+      "f0": {
+        "f0MedHz": 213,
+        "trimmedSec": 0.39,
+        "loudness": {
+          "activeRmsDbfs": -18.39,
+          "peakDbfs": -6.76
+        },
+        "predictedTone": 3,
+        "minSt": -1.77,
+        "startSt": 0.6,
+        "endSt": -0.38,
+        "dipSemitones": 2.37,
+        "symmetricDipSemitones": 1.39,
+        "minPosRatio": 0.38,
+        "unvoicedRatio": 0.167,
+        "voicedFrames": 30,
+        "verdict": "deep",
+        "reason": "DEEP_TONE3_DIP"
+      },
+      "whisperAsr": "中"
+    }
+  ]
+}

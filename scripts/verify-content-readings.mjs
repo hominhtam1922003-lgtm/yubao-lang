@@ -752,6 +752,58 @@ export function checkTrackReadingsKnownPercent({ root = DEFAULT_ROOT, tolerance 
   return { ok: errors.length === 0, checked, flat100Count, errors };
 }
 
+// =========================================================================
+// 9. YL-046 — Tone 3 F0 catalog & teaching model quality gate
+// =========================================================================
+export function checkZhTone3Catalog({ root = DEFAULT_ROOT } = {}) {
+  const runtimePath = path.join(root, 'src/data/zhTone3Catalog.json');
+  const reportPath = path.join(root, 'docs/audit/zh-tone3-f0-catalog.json');
+  const errors = [];
+
+  if (!fs.existsSync(runtimePath)) {
+    return { ok: false, total: 0, deep: 0, shallow: 0, reject: 0, errors: ['MISSING_ZH_TONE3_CATALOG_JSON'] };
+  }
+  if (!fs.existsSync(reportPath)) {
+    return { ok: false, total: 0, deep: 0, shallow: 0, reject: 0, errors: ['MISSING_ZH_TONE3_AUDIT_REPORT_JSON'] };
+  }
+
+  const catalog = JSON.parse(fs.readFileSync(runtimePath, 'utf8'));
+  const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+
+  const deep = catalog.deepWordIds || [];
+  const shallow = catalog.shallowWordIds || [];
+  const rejected = catalog.rejectedWordIds || [];
+  const total = deep.length + shallow.length + rejected.length;
+
+  if (total < 84) errors.push(`TONE3_CATALOG_INCOMPLETE:total=${total}<84`);
+  if (catalog.summary?.total !== total) errors.push(`TONE3_SUMMARY_MISMATCH:summary=${catalog.summary?.total},actual=${total}`);
+  if (!deep.includes('w-014')) errors.push('TONE3_HAO_W014_NOT_DEEP');
+
+  const seen = new Set();
+  for (const id of [...deep, ...shallow, ...rejected]) {
+    if (seen.has(id)) errors.push(`TONE3_DUPLICATE_WORD_ID:${id}`);
+    seen.add(id);
+  }
+
+  const hao = report.round4Spotlight?.hao;
+  if (!hao || hao.verdict !== 'deep' || hao.predictedTone !== 3 || hao.dipSemitones < 1.0) {
+    errors.push(`TONE3_HAO_F0_FAIL:${JSON.stringify(hao || null)}`);
+  }
+  if (!report.round4Spotlight?.wang || !report.round4Spotlight?.ke) {
+    errors.push('TONE3_MISSING_ROUND4_SPOTLIGHT');
+  }
+
+  return {
+    ok: errors.length === 0,
+    total,
+    deep: deep.length,
+    shallow: shallow.length,
+    reject: rejected.length,
+    haoDipSt: hao?.dipSemitones ?? 0,
+    errors,
+  };
+}
+
 export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2017 = checkEnIpaAgainstCmudict({ root });
   const yl028 = checkZhPinyinIntegrity({ root });
@@ -761,9 +813,10 @@ export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2032 = checkJaSentenceReadings({ root });
   const dt2034 = checkJaVaRowConvention({ root });
   const dt2035 = checkTrackReadingsKnownPercent({ root });
+  const yl046 = checkZhTone3Catalog({ root });
 
-  const ok = dt2017.ok && yl028.ok && yl029.ok && dt2030.ok && yl073.ok && dt2032.ok && dt2034.ok && dt2035.ok;
-  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035 };
+  const ok = dt2017.ok && yl028.ok && yl029.ok && dt2030.ok && yl073.ok && dt2032.ok && dt2034.ok && dt2035.ok && yl046.ok;
+  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046 };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -779,6 +832,7 @@ if (isMain) {
     dt2032_jaSentenceReadings: { checked: res.dt2032.checked, dictEntries: res.dt2032.dictEntries, errors: res.dt2032.errors.length },
     dt2034_jaVaRow: { checked: res.dt2034.vaRowChecked, convention: res.dt2034.convention, errors: res.dt2034.errors.length },
     dt2035_trackKnownPercent: { checked: res.dt2035.checked, flat100Count: res.dt2035.flat100Count, errors: res.dt2035.errors.length },
+    yl046_zhTone3Catalog: { total: res.yl046.total, deep: res.yl046.deep, shallow: res.yl046.shallow, reject: res.yl046.reject, haoDipSt: res.yl046.haoDipSt, errors: res.yl046.errors.length },
   }, null, 2));
   if (!res.ok) {
     if (res.dt2017.errors.length) console.error('[DT2-017 errors]:', res.dt2017.errors.slice(0, 15));
@@ -792,7 +846,8 @@ if (isMain) {
     if (res.dt2032.errors.length) console.error('[DT2-032 JA sentence reading errors]:', res.dt2032.errors.slice(0, 15));
     if (res.dt2034.errors.length) console.error('[DT2-034 JA ヴァ row errors]:', res.dt2034.errors);
     if (res.dt2035.errors.length) console.error('[DT2-035 track knownPercent errors]:', res.dt2035.errors.slice(0, 15));
+    if (res.yl046.errors.length) console.error('[YL-046 ZH Tone 3 catalog errors]:', res.yl046.errors);
     process.exit(1);
   }
-  console.log('[qa:readings] PASS — DT2-017, YL-028, YL-029, DT2-030, YL-073, DT2-031/032, DT2-034, DT2-035 all green.');
+  console.log('[qa:readings] PASS — DT2-017, YL-028, YL-029, DT2-030, YL-073, DT2-031/032, DT2-034, DT2-035, YL-046 all green.');
 }

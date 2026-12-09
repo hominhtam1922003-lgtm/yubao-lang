@@ -702,4 +702,38 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(flatCheck.issues.some((s: string) => s.includes('TRACK_READING_FLAT_100_PLACEHOLDER'))).toBe(true);
     expect(verifyTrackReadingKnownPercentEntry({ ...fakeFlat100, knownPercent: 60 }, fakeTaught).ok).toBe(true);
   }, 20_000);
+
+  it('Tab C (YL-046): đo F0 toàn bộ 84 từ đơn thanh 3, sinh lại 好 (w-014) đạt võng sâu >= 1,0 st (predTone=3), xuất zhTone3Catalog.json sạch 0 trùng lặp', () => {
+    const all = verifyAllContentReadings({ root: ROOT });
+    expect(all.yl046.ok).toBe(true);
+    expect(all.yl046.total).toBeGreaterThanOrEqual(84);
+    expect(all.yl046.haoDipSt).toBeGreaterThanOrEqual(1.0);
+
+    const catalog = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/zhTone3Catalog.json'), 'utf8')) as {
+      thresholds: { deepMinDipSemitones: number; shallowMinDipSemitones: number };
+      summary: { total: number; deep: number; shallow: number; reject: number };
+      deepWordIds: string[];
+      shallowWordIds: string[];
+      rejectedWordIds: string[];
+    };
+    expect(catalog.thresholds.deepMinDipSemitones).toBe(1.0);
+    expect(catalog.thresholds.shallowMinDipSemitones).toBe(0.35);
+    expect(catalog.deepWordIds).toContain('w-014');
+    expect(catalog.rejectedWordIds).not.toContain('w-014');
+    expect(catalog.deepWordIds.length + catalog.shallowWordIds.length + catalog.rejectedWordIds.length).toBe(catalog.summary.total);
+
+    const audit = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/audit/zh-tone3-f0-catalog.json'), 'utf8')) as {
+      round4Spotlight: {
+        hao: { id: string; verdict: string; predictedTone: number; dipSemitones: number; audio: string };
+        wang: { hanzi: string; verdict: string; predictedTone: number; dipSemitones: number };
+        ke: { hanzi: string; verdict: string };
+      };
+    };
+    expect(audit.round4Spotlight.hao.verdict).toBe('deep');
+    expect(audit.round4Spotlight.hao.predictedTone).toBe(3);
+    expect(audit.round4Spotlight.hao.dipSemitones).toBeGreaterThanOrEqual(1.0);
+    expect(fs.existsSync(path.join(ROOT, 'public', audit.round4Spotlight.hao.audio))).toBe(true);
+    expect(audit.round4Spotlight.wang.verdict).toBe('deep');
+    expect(audit.round4Spotlight.ke).toBeTruthy();
+  }, 15_000);
 });
