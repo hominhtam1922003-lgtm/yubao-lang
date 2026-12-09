@@ -2,6 +2,7 @@ import { createEmptyCard, fsrs, generatorParameters, Rating, State, type Grade }
 import type { CardFacet, ExampleSentence, ReviewRating } from '../types/curriculum';
 import {
   getDb,
+  type ActiveLanguage,
   type CurrencyLedger,
   type ProgressRecord,
   type SettingsFieldKey,
@@ -9,7 +10,8 @@ import {
   type SrsCardRecord,
 } from './db';
 import { resolveSafeTrackForSettings } from './ageBandPolicy';
-import { activateXpBoost } from './mistakeBank';
+import type { DistractorRelationTag } from './distractorDiagnostics';
+import { activateXpBoost, syncMistakeViewWithFsrs } from './mistakeBank';
 import {
   getOrCreateDeviceId,
   PROGRESS_MUTATION_LOCK,
@@ -68,7 +70,41 @@ export type StudyActivitySource =
   | 'legendary'
   | 'components';
 
-const scheduler = fsrs(generatorParameters({ enable_fuzz: true, maximum_interval: 365 }));
+/**
+ * Một nguồn hằng số duy nhất cho tham số giữ trí nhớ FSRS (YL-050):
+ * - Từ vựng / mục lõi (`core`): `request_retention = 0.90`
+ * - Từ bổ trợ / mở rộng (`supplemental`): `request_retention = 0.85`
+ * Mọi bộ lập lịch ôn tập trong ứng dụng (Review, Duo recap, Phòng Sửa Lỗi Sai) đều đọc từ hằng số này.
+ */
+export const FSRS_RETENTION_CONFIG = {
+  coreRequestRetention: 0.9,
+  supplementalRequestRetention: 0.85,
+  maximumIntervalDays: 365,
+} as const;
+
+const coreScheduler = fsrs(
+  generatorParameters({
+    request_retention: FSRS_RETENTION_CONFIG.coreRequestRetention,
+    enable_fuzz: true,
+    maximum_interval: FSRS_RETENTION_CONFIG.maximumIntervalDays,
+  }),
+);
+
+const supplementalScheduler = fsrs(
+  generatorParameters({
+    request_retention: FSRS_RETENTION_CONFIG.supplementalRequestRetention,
+    enable_fuzz: true,
+    maximum_interval: FSRS_RETENTION_CONFIG.maximumIntervalDays,
+  }),
+);
+
+export function getCardRetentionTier(rec: Pick<SrsCardRecord, 'tags'>): 'core' | 'supplemental' {
+  return rec.tags?.includes('supplemental') ? 'supplemental' : 'core';
+}
+
+function resolveSchedulerForCard(rec: Pick<SrsCardRecord, 'tags'>) {
+  return getCardRetentionTier(rec) === 'supplemental' ? supplementalScheduler : coreScheduler;
+}
 
 export function todayIsoDate(): string {
   return getTrustedIsoDate();
@@ -715,7 +751,7 @@ const RATING_MAP: Record<ReviewRating, Grade> = {
 
 export function previewIntervals(rec: SrsCardRecord): Record<ReviewRating, string> {
   const now = getTrustedNowDate();
-  const out = scheduler.repeat(rec.card, now);
+  const out = resolveSchedulerForCard(rec).repeat(rec.card, now);
   const fmt = (days: number) => {
     if (days < 1) return '< 1 ngày';
     if (days < 30) return `${Math.round(days)} ngày`;
@@ -729,13 +765,37 @@ export function previewIntervals(rec: SrsCardRecord): Record<ReviewRating, strin
   };
 }
 
-export async function reviewCard(rec: SrsCardRecord, rating: ReviewRating): Promise<SrsCardRecord> {
+export interface ReviewCardOptions {
+  /** Lỗi từ/nhiễu chưa dạy -> KHÔNG làm biến dạng lịch FSRS (YL-006). */
+  untaught?: boolean;
+  /** Lỗi hệ thống -> KHÔNG tính thành quên/lapses trong FSRS (YL-006). */
+  systemError?: boolean;
+  /** Làm lại sau khi đã xem đáp án ("đã xem đáp án") -> KHÔNG kéo giãn stability/interval FSRS (YL-005 / YL-006). */
+  seenAnswerRetry?: boolean;
+  /** Câu nói chưa chấm được (thiếu ASR) -> KHÔNG cập nhật FSRS (YL-008 / YL-006). */
+  ungraded?: boolean;
+  diagTag?: DistractorRelationTag;
+}
+
+export async function reviewCard(
+  rec: SrsCardRecord,
+  rating: ReviewRating,
+  opts?: ReviewCardOptions,
+): Promise<SrsCardRecord> {
+  // YL-006: Sự kiện nhiễu (chưa dạy, lỗi hệ thống, câu nói chưa chấm được) tuyệt đối không chạm FSRS
+  if (opts?.untaught || opts?.systemError || opts?.diagTag === 'untaught-distractor' || opts?.ungraded) {
+    return rec;
+  }
+  // YL-005 & YL-006: Lần làm lại sau khi đã xem đáp án không được phép kéo giãn interval/stability FSRS
+  if (opts?.seenAnswerRetry && rating !== 'Again') {
+    return rec;
+  }
   return withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
     const { db, rec: cur } = await readOrInitProgressUnlocked();
     const now = getTrustedNowDate();
     const nowIso = now.toISOString();
     const devId = getOrCreateDeviceId();
-    const res = scheduler.repeat(rec.card, now)[RATING_MAP[rating]];
+    const res = resolveSchedulerForCard(rec).repeat(rec.card, now)[RATING_MAP[rating]];
     const next: SrsCardRecord = {
       ...rec,
       card: res.card,
@@ -806,7 +866,215 @@ export function filterDueCards(cards: SrsCardRecord[], mode: 'due' | 'weak' | 'a
   const now = getTrustedNowMs();
   if (mode === 'all') return cards;
   if (mode === 'weak') {
-    return cards.filter((c) => c.card.lapses > 0 || c.card.state === State.Relearning || c.card.difficulty >= 6.5);
+    return cards.filter(
+      (c) =>
+        c.tags?.includes('mistake') ||
+        c.card.lapses > 0 ||
+        c.card.state === State.Relearning ||
+        c.card.difficulty >= 6.5,
+    );
   }
   return cards.filter((c) => new Date(c.card.due).getTime() <= now);
+}
+
+// =========================================================================
+// HỢP NHẤT LỊCH ÔN DUY NHẤT VỀ FSRS (YL-050)
+// =========================================================================
+
+function cardMatchesLanguage(rec: SrsCardRecord, lang: ActiveLanguage): boolean {
+  const tags = rec.tags ?? [];
+  if (lang === 'en') {
+    return rec.itemId.startsWith('en-') || tags.some((t) => t === 'lang:en' || t.startsWith('en-'));
+  }
+  if (lang === 'ja') {
+    return rec.itemId.startsWith('ja-') || tags.some((t) => t === 'lang:ja' || t.startsWith('ja-'));
+  }
+  return (
+    !rec.itemId.startsWith('en-') &&
+    !rec.itemId.startsWith('ja-') &&
+    !tags.some((t) => t === 'lang:en' || t === 'lang:ja' || t.startsWith('en-') || t.startsWith('ja-'))
+  );
+}
+
+/**
+ * Ghi nhận lỗi sai thực sự trực tiếp vào thẻ FSRS duy nhất `${itemId}:vocab` và gắn tag `'mistake'` (YL-050).
+ * Tuân thủ chặt bộ lọc YL-006: nếu `untaught` hoặc `systemError` thì bỏ qua hoàn toàn.
+ */
+export async function recordMistakeInFsrs(input: {
+  itemId: string;
+  lang?: ActiveLanguage;
+  hanzi: string;
+  pinyin: string;
+  meaningVi: string;
+  example?: ExampleSentence;
+  audio?: string;
+  tags?: string[];
+  untaught?: boolean;
+  systemError?: boolean;
+  diagTag?: DistractorRelationTag;
+}): Promise<SrsCardRecord | null> {
+  if (input.untaught || input.systemError || input.diagTag === 'untaught-distractor') {
+    return null;
+  }
+  return withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
+    const db = await getDb();
+    const key = `${input.itemId}:vocab`;
+    const now = getTrustedNowDate();
+    const nowIso = now.toISOString();
+    const existing = await db.get('cards', key);
+    const baseTags = new Set<string>([
+      ...(existing?.tags ?? []),
+      ...(input.tags ?? []),
+      ...(input.lang ? [`lang:${input.lang}`] : []),
+      'mistake',
+    ]);
+    const baseRec: SrsCardRecord = existing
+      ? {
+          ...existing,
+          tags: Array.from(baseTags),
+        }
+      : {
+          key,
+          itemId: input.itemId,
+          facet: 'vocab',
+          hanzi: input.hanzi,
+          pinyin: input.pinyin,
+          meaningVi: input.meaningVi,
+          example: input.example,
+          audio: input.audio,
+          tags: Array.from(baseTags),
+          card: createEmptyCard(now),
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        };
+    const graded = resolveSchedulerForCard(baseRec).repeat(baseRec.card, now)[Rating.Again];
+    const next: SrsCardRecord = {
+      ...baseRec,
+      card: graded.card,
+      updatedAt: nowIso,
+    };
+    await safeDbPut(db, 'cards', next, 'srsEngine:recordMistakeInFsrs');
+    return next;
+  });
+}
+
+/**
+ * Cập nhật kết quả ôn lỗi sai trực tiếp trên chính thẻ FSRS duy nhất `${itemId}:vocab` (YL-050):
+ * - Nếu `seenAnswerRetry && ok`: KHÔNG tính đạt, KHÔNG gỡ tag `'mistake'`, KHÔNG giãn lịch FSRS (YL-005).
+ * - Nếu `ok` thật: chấm `Good` trên FSRS; CHỈ gỡ tag `'mistake'` khi FSRS đã chuyển thẻ sang `State.Review`
+ *   với `due > now` (bỏ hẳn luật xóa riêng tách biệt FSRS), đồng thời đồng bộ view `mistakeBank`.
+ */
+export async function resolveMistakeInFsrs(
+  itemId: string,
+  ok: boolean,
+  opts?: ReviewCardOptions,
+): Promise<{ card: SrsCardRecord | null; resolved: boolean; skipped?: boolean }> {
+  if (opts?.untaught || opts?.systemError || opts?.diagTag === 'untaught-distractor' || opts?.ungraded) {
+    return { card: null, resolved: false, skipped: true };
+  }
+  if (opts?.seenAnswerRetry && ok) {
+    return { card: null, resolved: false, skipped: true };
+  }
+  return withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
+    const db = await getDb();
+    const key = `${itemId}:vocab`;
+    const existing = await db.get('cards', key);
+    if (!existing) {
+      return { card: null, resolved: false };
+    }
+    const now = getTrustedNowDate();
+    const nowMs = now.getTime();
+    const nowIso = now.toISOString();
+    const grade = ok ? Rating.Good : Rating.Again;
+    const res = resolveSchedulerForCard(existing).repeat(existing.card, now)[grade];
+    const isNowScheduledFuture = new Date(res.card.due).getTime() > nowMs && res.card.state === State.Review;
+    const resolved = Boolean(ok && isNowScheduledFuture);
+    const nextTags = resolved
+      ? (existing.tags ?? []).filter((t) => t !== 'mistake')
+      : Array.from(new Set([...(existing.tags ?? []), ...(ok ? [] : ['mistake'])]));
+
+    const next: SrsCardRecord = {
+      ...existing,
+      tags: nextTags,
+      card: res.card,
+      updatedAt: nowIso,
+    };
+    await safeDbPut(db, 'cards', next, 'srsEngine:resolveMistakeInFsrs');
+    syncMistakeViewWithFsrs(itemId, !resolved && nextTags.includes('mistake'));
+    return { card: next, resolved };
+  });
+}
+
+/**
+ * Lấy danh sách thẻ FSRS đang đến hạn (`due <= now` hoặc đang gắn tag `'mistake'`)
+ * để tiêm thẳng vào phiên học chính (DuoLessonScreen / LangLessonScreen) thay vì chỉ nằm ở ReviewScreen (YL-050).
+ */
+export async function getUnifiedDueCardsForSession(opts: {
+  lang: ActiveLanguage;
+  limit?: number;
+  excludeItemIds?: Set<string>;
+  preferMistakes?: boolean;
+  nowMs?: number;
+}): Promise<SrsCardRecord[]> {
+  const nowMs = opts.nowMs ?? getTrustedNowMs();
+  const limit = Math.max(0, opts.limit ?? 3);
+  if (limit === 0) return [];
+  const all = await getAllCards();
+  const candidates = all.filter((rec) => {
+    if (opts.excludeItemIds?.has(rec.itemId)) return false;
+    if (!cardMatchesLanguage(rec, opts.lang)) return false;
+    const dueMs = new Date(rec.card.due).getTime();
+    const isDue = Number.isFinite(dueMs) && dueMs <= nowMs;
+    const isMistake = Boolean(rec.tags?.includes('mistake'));
+    return isDue || isMistake;
+  });
+
+  candidates.sort((a, b) => {
+    if (opts.preferMistakes !== false) {
+      const am = a.tags?.includes('mistake') ? 0 : 1;
+      const bm = b.tags?.includes('mistake') ? 0 : 1;
+      if (am !== bm) return am - bm;
+    }
+    return new Date(a.card.due).getTime() - new Date(b.card.due).getTime();
+  });
+
+  return candidates.slice(0, limit);
+}
+
+/**
+ * Truy vấn lịch ôn FSRS chính tắc duy nhất cho 1 mục từ (YL-050):
+ * Dùng để kiểm chứng bất biến: 1 `itemId` chỉ có tối đa 1 lịch ôn duy nhất trên toàn hệ thống.
+ */
+export async function getCanonicalScheduleForItem(
+  itemId: string,
+  facet: CardFacet = 'vocab',
+): Promise<{
+  key: string;
+  matchingCardCount: number;
+  card: SrsCardRecord;
+  dueIso: string;
+  isDue: boolean;
+  isMistakeTagged: boolean;
+  retentionTier: 'core' | 'supplemental';
+  requestRetention: number;
+} | null> {
+  const all = await getAllCards();
+  const matches = all.filter((c) => c.itemId === itemId && c.facet === facet);
+  if (matches.length === 0) return null;
+  const rec = matches[0];
+  const dueMs = new Date(rec.card.due).getTime();
+  const tier = getCardRetentionTier(rec);
+  return {
+    key: rec.key,
+    matchingCardCount: matches.length,
+    card: rec,
+    dueIso: new Date(rec.card.due).toISOString(),
+    isDue: Number.isFinite(dueMs) && dueMs <= getTrustedNowMs(),
+    isMistakeTagged: Boolean(rec.tags?.includes('mistake')),
+    retentionTier: tier,
+    requestRetention:
+      tier === 'supplemental'
+        ? FSRS_RETENTION_CONFIG.supplementalRequestRetention
+        : FSRS_RETENTION_CONFIG.coreRequestRetention,
+  };
 }

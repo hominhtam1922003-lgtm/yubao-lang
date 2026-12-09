@@ -59,7 +59,12 @@ describe('duoSessionGenerator & hanziEngine — Hệ thống học tiếng Trung
     expect(nearTypo.typoNotice).toBeTruthy();
 
     expect(gradeChineseInput('我爱中国', '我爱中国', 'wǒ ài Zhōng guó').ok).toBe(true);
-    expect(gradeChineseInput('wo ai zhongguo', '我爱中国', 'wǒ ài Zhōng guó').ok).toBe(true);
+    // YL-007: gõ Pinyin đủ thanh đúng -> đạt; thiếu dấu thanh hoặc sai thanh -> SAI (toneError)
+    expect(gradeChineseInput('wo3 ai4 zhong1 guo2', '我爱中国', 'wǒ ài Zhōng guó').ok).toBe(true);
+    const missingTone = gradeChineseInput('wo ai zhongguo', '我爱中国', 'wǒ ài Zhōng guó');
+    expect(missingTone.ok).toBe(false);
+    expect(missingTone.toneError).toBe(true);
+    expect(missingTone.diagCode).toMatch(/^zh\.write\.tone\./);
     expect(gradeChineseInput('ni hao', '我爱中国', 'wǒ ài Zhōng guó').ok).toBe(false);
   });
 

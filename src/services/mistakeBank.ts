@@ -207,18 +207,27 @@ export function recordMistake(input: {
 }
 
 /**
- * Đánh dấu kết quả ôn 1 lỗi sai.
- * Đúng liên tiếp 2 lần sẽ tự động gỡ khỏi kho lỗi sai (đã khắc phục!).
+ * Đánh dấu kết quả ôn 1 lỗi sai (đồng bộ với FSRS — YL-050, YL-005):
+ * - Nếu `seenAnswerRetry: true`: KHÔNG cộng `streakCorrect` và KHÔNG gỡ lỗi (người học đã thấy đáp án trước đó).
+ * - Nếu `fsrsControlled: true`: không tự xóa theo luật "đúng 2 lần" tách rời FSRS — chỉ cập nhật thống kê,
+ *   việc gỡ thẻ khỏi góc nhìn lỗi sai do `syncMistakeViewWithFsrs` (FSRS quyết định khi hết đến hạn).
  */
-export function markMistakePracticed(id: string, ok: boolean): { resolved: boolean; remaining: number } {
+export function markMistakePracticed(
+  id: string,
+  ok: boolean,
+  opts?: { seenAnswerRetry?: boolean; fsrsControlled?: boolean },
+): { resolved: boolean; remaining: number } {
   const list = listMistakes();
   const idx = list.findIndex((m) => m.id === id);
   if (idx < 0) return { resolved: false, remaining: list.length };
+  if (opts?.seenAnswerRetry) {
+    return { resolved: false, remaining: list.length };
+  }
   const item = list[idx];
-  item.updatedAt = new Date().toISOString();
+  item.updatedAt = getTrustedNowIso();
   if (ok) {
     item.streakCorrect += 1;
-    if (item.streakCorrect >= 2) {
+    if (!opts?.fsrsControlled && item.streakCorrect >= 2) {
       list.splice(idx, 1);
       saveMistakes(list);
       return { resolved: true, remaining: list.length };
@@ -228,6 +237,23 @@ export function markMistakePracticed(id: string, ok: boolean): { resolved: boole
     item.streakCorrect = 0;
   }
   saveMistakes(list);
+  return { resolved: false, remaining: list.length };
+}
+
+/**
+ * Đồng bộ góc nhìn `mistakeBank` theo lịch FSRS duy nhất (YL-050):
+ * Khi FSRS xác nhận thẻ đã qua trạng thái ôn tập ổn định (hết tag `mistake` và `due > now`),
+ * tự động gỡ mục đó khỏi danh sách view lỗi sai để không tồn tại 2 lịch ôn song song.
+ */
+export function syncMistakeViewWithFsrs(id: string, isStillMistake: boolean): { resolved: boolean; remaining: number } {
+  const list = listMistakes();
+  const idx = list.findIndex((m) => m.id === id);
+  if (idx < 0) return { resolved: false, remaining: list.length };
+  if (!isStillMistake) {
+    list.splice(idx, 1);
+    saveMistakes(list);
+    return { resolved: true, remaining: list.length };
+  }
   return { resolved: false, remaining: list.length };
 }
 

@@ -237,6 +237,10 @@ export interface LangQuestion {
   hideHintsBeforeAnswer?: boolean;
   stageLevel?: number;
   isRetry?: boolean;
+  /** Cờ true nếu đây là lượt ôn lại sau khi người học đã xem đáp án ở nấc 3 (YL-005). */
+  seenAnswer?: boolean;
+  /** Cờ true nếu câu này được tiêm trực tiếp từ hàng đợi thẻ FSRS đến hạn (YL-050). */
+  isFsrsDue?: boolean;
   hasUntaughtDistractor?: boolean;
 }
 

@@ -27,7 +27,7 @@ import {
   type ContentLoadFailure,
   type RadicalsBundle,
 } from '../services/contentLoader';
-import { classifyDiagnosticCode } from '../services/distractorDiagnostics';
+import { classifyDiagnosticCode, type DistractorRelationTag } from '../services/distractorDiagnostics';
 import { getTaughtSet, resolveTaughtWordPool } from '../services/prereqGraph';
 import { isGuestMode } from '../services/authService';
 import {
@@ -40,10 +40,18 @@ import {
   buildVariedMistakeSession,
   gradeChineseInput,
   gradeVietnameseInput,
+  mapFsrsCardsToWordItems,
   shouldShowPinyinForStage,
   splitSentenceTokens,
   type DuoQuestion,
 } from '../services/duoSessionGenerator';
+import {
+  classifyCorrectOutcome,
+  createPromptFirstItemState,
+  evaluateWrongAttemptPrompt,
+  SessionOutcomeTracker,
+  type PromptFirstItemState,
+} from '../services/promptFirstFeedback';
 import {
   activateXpBoost,
   getDuoCompletedNodeKeys,
@@ -82,7 +90,10 @@ import {
   ensureProgress,
   ensureSettings,
   getGems,
+  getUnifiedDueCardsForSession,
+  recordMistakeInFsrs,
   recordStudyActivity,
+  resolveMistakeInFsrs,
 } from '../services/srsEngine';
 import {
   getAdaptiveSessionPlan,
@@ -250,6 +261,22 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         ? `Huyền Thoại · Chủ đề ${topicId}`
         : `Chủ đề ${topicId} · ${chosenSub?.labelVi ?? `Phần ${lessonIndex}`}`;
 
+      // YL-050: Nạp tối đa 3 thẻ FSRS đang đến hạn mở đầu phiên Duo chính (không chỉ nằm ở ReviewScreen)
+      let fsrsDueWords: WordItem[] = [];
+      if (!isLegendary) {
+        try {
+          const dueCards = await getUnifiedDueCardsForSession({
+            lang: 'zh',
+            limit: 3,
+            excludeItemIds: new Set(lessonWords.map((w) => w.id)),
+            preferMistakes: true,
+          });
+          fsrsDueWords = mapFsrsCardsToWordItems(dueCards, stageWords, stageId);
+        } catch {
+          fsrsDueWords = [];
+        }
+      }
+
       const taughtIds = getTaughtSet({
         prereqNodes: zhPrereqNodes,
         track,
@@ -258,15 +285,17 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         currentTopicId: topicId,
         currentLessonIndex: isLegendary ? microLessons.length : lessonIndex,
         currentLessonWords: lessonWords,
-        recapWords,
+        recapWords: [...fsrsDueWords, ...recapWords],
       });
-      const allowedPool = resolveTaughtWordPool(stageWords, taughtIds, [...lessonWords, ...recapWords]);
+      const allowedPool = resolveTaughtWordPool(stageWords, taughtIds, [...lessonWords, ...fsrsDueWords, ...recapWords]);
 
       questions = buildScaffoldedDuoSession({
         topicId,
         stage: stageId,
         lessonWords,
         recapWords,
+        fsrsDueWords,
+        maxFsrsDueOpening: 3,
         stagePool: stageWords,
         allowedPool,
         grammar: topicGrammar,
@@ -399,7 +428,20 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         : shouldShowPinyinForStage(stageId, settings.pinyinMode, isLegendary);
   let userPinnedPinyin: boolean | null =
     opts.mode === 'unit' && stageId === 1 && !isLegendary && learnerLevel <= 2 ? true : null;
-  let feedback: { ok: boolean; msg: string; coach?: string; deepExplain?: string[] } | null = null;
+  let feedback: {
+    ok: boolean;
+    msg: string;
+    coach?: string;
+    deepExplain?: string[];
+    ungraded?: boolean;
+    seenRetry?: boolean;
+  } | null = null;
+  const sessionOutcome = new SessionOutcomeTracker();
+  let promptState: PromptFirstItemState = createPromptFirstItemState({
+    kind: queue[0]?.kind ?? 'listen-meaning',
+    isSeenAnswerRetryItem: Boolean(queue[0]?.seenAnswer || queue[0]?.isRetry),
+  });
+  let activePromptHint: { tier: 1 | 2; label: string; text: string } | null = null;
   let duoExplainBusy = false;
   let done = false;
   let sessionRestReached = false;
@@ -513,6 +555,11 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     stopAllMicCapture();
     destroyWriter();
     feedback = null;
+    activePromptHint = null;
+    promptState = createPromptFirstItemState({
+      kind: q.kind,
+      isSeenAnswerRetryItem: Boolean(q.seenAnswer || q.isRetry),
+    });
     peekToken = null;
     mpSelectedLeft = null;
     mpSelectedRight = null;
@@ -559,10 +606,44 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     q: DuoQuestion & { stageLevel?: number },
     extraMsg?: string,
     userAnswerRaw?: string,
-    metaOpts?: { selfConfirmed?: boolean },
+    metaOpts?: {
+      selfConfirmed?: boolean;
+      ungraded?: boolean;
+      diagTag?: DistractorRelationTag;
+      diagCode?: string;
+      toneError?: boolean;
+      toneNoteVi?: string;
+    },
   ) => {
     if (feedback) return;
-    attemptCount += 1;
+
+    // YL-008: Luyện nói không có ASR -> ghi trạng thái riêng "chưa chấm được" (KHÔNG tính ĐẠT, KHÔNG cộng correctCount/combo/theta.speak!)
+    if (metaOpts?.ungraded) {
+      sessionOutcome.recordSpeaking('ungraded');
+      recordBrainAttempt({
+        lang: 'zh',
+        questionKind: q.kind,
+        ok: false,
+        itemId: q.sourceWord?.id ?? q.id,
+        isPlacement,
+        ungraded: true,
+        selfConfirmed: true,
+      });
+      reviewLog.push({
+        badge: `${q.badge} · Chưa chấm được`,
+        title: formatHanziForDisplay(q.sentenceHanzi ?? q.hanzi ?? q.promptVi),
+        answer: 'Chưa chấm được (thiếu ASR — tự luyện thu âm)',
+        ok: false,
+      });
+      feedback = {
+        ok: false,
+        ungraded: true,
+        msg: extraMsg ?? 'Đã ghi nhận luyện nói ở trạng thái "chưa chấm được" (thiếu ASR — không tính là ĐẠT).',
+      };
+      render();
+      return;
+    }
+
     const chosenOpt = !ok && userAnswerRaw && q.options ? q.options.find((o) => o.value === userAnswerRaw) : undefined;
     const isUntaughtError =
       !ok &&
@@ -571,9 +652,10 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           chosenOpt?.diagTag === 'untaught-distractor' ||
           (q.hasUntaughtDistractor && chosenOpt && chosenOpt.untaught),
       );
-    const diagTag = chosenOpt?.diagTag;
+    const diagTag = metaOpts?.diagTag ?? chosenOpt?.diagTag;
     const diagCode = !ok
-      ? classifyDiagnosticCode({
+      ? metaOpts?.diagCode ??
+        classifyDiagnosticCode({
           lang: 'zh',
           kind: q.kind,
           diagTag,
@@ -581,6 +663,58 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           untaught: isUntaughtError,
         })
       : undefined;
+
+    // YL-005: Phản hồi 3 nấc Prompt-First khi sai — nấc 1–2 tuyệt đối không lộ đáp án đúng, cho người học tự sửa tiếp
+    if (!ok && !isUntaughtError && !isPlacement && !q.seenAnswer && !q.isRetry) {
+      const dynamicCoachForHint =
+        buildSmartMistakeCoach({
+          kind: q.kind,
+          userAnswer: userAnswerRaw,
+          targetHanzi: q.sentenceHanzi ?? q.hanzi,
+          targetPinyin: q.sentencePinyin ?? q.pinyin,
+          word: q.sourceWord,
+          grammar: topicGrammar,
+        }) ?? q.coachTipVi;
+      const expectedTarget =
+        q.kind === 'translate-zh-vi'
+          ? (q.sentenceVi ?? q.answer)
+          : (q.sentenceHanzi ?? q.hanzi ?? q.answer);
+      const promptRes = evaluateWrongAttemptPrompt({
+        state: promptState,
+        kind: q.kind,
+        userRaw: userAnswerRaw,
+        expectedAnswer: expectedTarget,
+        expectedPinyin: q.sentencePinyin ?? q.pinyin,
+        coachTipVi: dynamicCoachForHint,
+        explainVi: q.explainVi,
+        toneError: metaOpts?.toneError,
+        toneNoteVi: metaOpts?.toneNoteVi,
+        chosenOptionValue: userAnswerRaw,
+        isPlacement,
+      });
+      promptState = promptRes.nextState;
+      if (!promptRes.revealsAnswer) {
+        audioService.playSfx('err');
+        activePromptHint = {
+          tier: promptRes.tier as 1 | 2,
+          label: promptRes.tierLabelVi,
+          text: promptRes.hintVi,
+        };
+        if (isPreschool) {
+          speakVietnamesePrompt('Thử chọn lại một lần nữa nhé, con sắp làm được rồi!');
+        }
+        render();
+        return;
+      }
+    }
+
+    const isSeenAnswerRetry = Boolean(q.seenAnswer || q.isRetry || promptState.isSeenAnswerRetryItem);
+    const correctCategory = ok ? classifyCorrectOutcome(promptState) : null;
+    const isSeenRetryPass = Boolean(ok && correctCategory === 'seen-answer-retry');
+
+    if (!isSeenAnswerRetry) {
+      attemptCount += 1;
+    }
 
     const brainRes = recordBrainAttempt({
       lang: 'zh',
@@ -591,6 +725,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       diagTag,
       diagCode,
       untaught: isUntaughtError,
+      seenAnswerRetry: isSeenAnswerRetry,
       isPlacement,
       selfConfirmed: metaOpts?.selfConfirmed,
     });
@@ -598,30 +733,51 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       showPinyin = true;
     }
     reviewLog.push({
-      badge: q.badge,
+      badge: isSeenAnswerRetry ? `${q.badge} · Đã xem đáp án` : q.badge,
       title: formatHanziForDisplay(q.sentenceHanzi ?? q.hanzi ?? q.promptVi),
       answer: q.explainVi,
-      ok,
+      ok: ok && !isSeenRetryPass,
     });
     if (ok) {
-      correctCount += 1;
-      if (opts.mode === 'placement' && q.stageLevel) {
-        placementStageCorrect[q.stageLevel] = (placementStageCorrect[q.stageLevel] ?? 0) + 1;
+      activePromptHint = null;
+      sessionOutcome.recordQuestionOutcome(correctCategory ?? 'first-try-correct', true);
+      if (isSeenRetryPass) {
+        // YL-005: Retry sau khi đã xem đáp án KHÔNG tính vào đúng lần đầu, không kéo giãn FSRS, không thưởng XP/combo
+        audioService.playSfx('ok');
+        feedback = {
+          ok: true,
+          seenRetry: true,
+          msg: `Đã ôn lại sau khi xem đáp án (ghi nhận riêng, không tính đạt lần đầu). ${extraMsg ?? q.explainVi}`,
+        };
+      } else {
+        correctCount += 1;
+        if (opts.mode === 'placement' && q.stageLevel) {
+          placementStageCorrect[q.stageLevel] = (placementStageCorrect[q.stageLevel] ?? 0) + 1;
+        }
+        combo += 1;
+        maxCombo = Math.max(maxCombo, combo);
+        const basePts = combo >= 3 ? 15 : 10;
+        earnedXp += basePts * (isLegendary ? 2 : 1) * boostMult;
+        audioService.playSfx(combo >= 3 ? 'cheer' : 'ok');
+        const fsrsTargetId = q.mistakeId ?? q.sourceWord?.id;
+        if (fsrsTargetId && (q.mistakeId || q.isFsrsDue)) {
+          // YL-050: Đồng bộ giải lỗi trực tiếp qua lịch FSRS duy nhất (không xóa bằng luật tách biệt)
+          void resolveMistakeInFsrs(fsrsTargetId, true).then((res) => {
+            if (res.resolved) resolvedMistakesCount += 1;
+          });
+          if (q.mistakeId) {
+            markMistakePracticed(q.mistakeId, true, { fsrsControlled: true });
+          }
+        }
+        if (q.kind === 'stroke-mini' && q.strokeChar) {
+          markHanziMastered(q.strokeChar);
+        }
+        const hintTag = correctCategory === 'hint-assisted-correct' ? ' (tự sửa đúng sau gợi ý)' : '';
+        feedback = { ok: true, msg: `${extraMsg ?? q.explainVi}${hintTag}` };
       }
-      combo += 1;
-      maxCombo = Math.max(maxCombo, combo);
-      const basePts = combo >= 3 ? 15 : 10;
-      earnedXp += basePts * (isLegendary ? 2 : 1) * boostMult;
-      audioService.playSfx(combo >= 3 ? 'cheer' : 'ok');
-      if (q.mistakeId) {
-        const res = markMistakePracticed(q.mistakeId, true);
-        if (res.resolved) resolvedMistakesCount += 1;
-      }
-      if (q.kind === 'stroke-mini' && q.strokeChar) {
-        markHanziMastered(q.strokeChar);
-      }
-      feedback = { ok: true, msg: extraMsg ?? q.explainVi };
     } else {
+      activePromptHint = null;
+      sessionOutcome.recordQuestionOutcome(isSeenAnswerRetry ? 'seen-answer-retry' : 'incorrect', false);
       combo = 0;
       // Cấm cơ chế phạt kiểu Hearts cho trẻ em & chính sách không phạt (DT2-002 / nguyên tắc kiểm toán)
       if (!isUntaughtError && !isChildProfile && !agePolicy.disableHeartsPenalty && opts.mode !== 'placement' && opts.mode !== 'recover-heart') {
@@ -630,7 +786,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       audioService.playSfx('err');
       if (!isUntaughtError) {
         if (q.mistakeId) {
-          markMistakePracticed(q.mistakeId, false);
+          markMistakePracticed(q.mistakeId, false, { fsrsControlled: true });
+          void resolveMistakeInFsrs(q.mistakeId, false);
         } else if (q.sourceWord) {
           recordMistake({
             id: q.sourceWord.id,
@@ -648,14 +805,28 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             chosenValue: userAnswerRaw,
             untaught: isUntaughtError,
           });
+          // YL-050: Đồng bộ lỗi sai thực sự vào thẻ FSRS duy nhất gắn tag 'mistake'
+          void recordMistakeInFsrs({
+            itemId: q.sourceWord.id,
+            lang: 'zh',
+            hanzi: q.sourceWord.hanzi,
+            pinyin: q.sourceWord.pinyin,
+            meaningVi: q.sourceWord.meaningVi,
+            audio: q.sourceWord.audio,
+            example: q.sourceWord.examples?.[0],
+            tags: [`topic-${topicId}`],
+            untaught: isUntaughtError,
+            diagTag,
+          });
         }
       }
       if (!q.isRetry && opts.mode !== 'placement') {
         queue.push({
           ...q,
           id: `${q.id}-retry`,
-          badge: 'Ôn lại câu vừa nhầm',
+          badge: 'Ôn lại (đã xem đáp án)',
           isRetry: true,
+          seenAnswer: true,
         });
       }
       if (hearts === 0 && !isChildProfile && !agePolicy.disableHeartsPenalty && opts.mode !== 'placement' && opts.mode !== 'recover-heart') {
@@ -941,6 +1112,22 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
           <span class="yw-combo-pill">Combo tối đa ×${maxCombo}</span>
           ${coinsDelta > 0 ? `<span class="yw-room-pill">+${coinsDelta} Ngọc</span>` : ''}
+          ${(() => {
+            const sum = sessionOutcome.getSummary();
+            const pills: string[] = [];
+            if (sum.gradedFirstPassCount > 0) {
+              pills.push(
+                `<span class="yw-room-pill" data-yl005-summary>Đúng lần đầu: ${sum.firstTryCorrect} · Sau gợi ý: ${sum.hintAssistedCorrect}${sum.seenAnswerRetryCorrect > 0 ? ` · Đã xem đáp án: ${sum.seenAnswerRetryCorrect}` : ''}</span>`,
+              );
+            }
+            const totalSpk = sum.speaking.asrPassed + sum.speaking.asrBelowThreshold + sum.speaking.ungraded;
+            if (totalSpk > 0) {
+              pills.push(
+                `<span class="yw-room-pill" data-yl008-speaking-summary>Nói: đạt ASR ${sum.speaking.asrPassed} · dưới ngưỡng ${sum.speaking.asrBelowThreshold} · chưa chấm được ${sum.speaking.ungraded} (${sum.ungradedSpeakingPct}%)</span>`,
+              );
+            }
+            return pills.join('');
+          })()}
         </div>
 
         ${
@@ -1525,7 +1712,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         ${
           !feedback
             ? `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1.5px solid var(--ac-border);">
-                ${recordedUrl ? `<button type="button" class="btn btn-comm" data-duo-speak-done>Xác nhận đã thu âm luyện nói</button>` : ''}
+                ${recordedUrl || !hasAsr || asrFailedOnce ? `<button type="button" class="btn btn-soft" data-duo-speak-done>Tiếp tục (chưa chấm được — thiếu ASR)</button>` : ''}
                 <button type="button" class="btn btn-soft" data-duo-speak-skip>Hiện không nói được (tắt bài nói 1 giờ)</button>
               </div>`
             : ''
@@ -1641,6 +1828,14 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           }
           <h2 style="margin:0;font-size:${isPreschool ? '19px' : '22px'};font-weight:800;line-height:1.38;color:var(--ac-ink);flex:1;min-width:180px;">${escapeHtml(q.promptVi)}</h2>
         </div>
+        ${
+          activePromptHint && !feedback
+            ? `<div data-prompt-first-hint="${activePromptHint.tier}" style="padding:12px 15px;border-radius:14px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.45);margin-bottom:14px;">
+                <div style="font-size:12px;font-weight:800;color:var(--ac-gold-deep);margin-bottom:3px;">${escapeHtml(activePromptHint.label)}</div>
+                <div style="font-size:14px;font-weight:600;color:var(--ac-ink);">${escapeHtml(activePromptHint.text)}</div>
+              </div>`
+            : ''
+        }
         ${bodyHtml}
       </div>
     `;
@@ -1714,15 +1909,29 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     document.querySelector('.feedback-bar')?.remove();
     if (feedback) {
       const bar = document.createElement('div');
-      bar.className = `feedback-bar ${feedback.ok ? 'is-ok' : 'is-err'} ${isPreschool ? 'is-age-4-6' : ''}`;
+      bar.className = `feedback-bar ${feedback.ungraded ? 'is-neutral' : feedback.ok ? 'is-ok' : 'is-err'} ${isPreschool ? 'is-age-4-6' : ''}`;
       const feedbackSpeech = feedback.ok ? `Giỏi lắm! ${feedback.msg}` : `Thử nghe lại nhé! ${feedback.msg}`;
       bar.innerHTML = `
         <div class="feedback-bar-inner">
           <div style="flex:1;min-width:220px;">
             <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
               ${feedback.ok ? UI_SVG.checkCircle : UI_SVG.xCircle}
-              <strong style="font-size:18px;">${feedback.ok ? (isPreschool ? 'Giỏi lắm!' : combo >= 3 ? `Combo ×${combo} · Xuất sắc!` : 'Chính xác!') : isPreschool ? 'Thử nghe lại nhé!' : 'Xem lại đáp án nhé'}</strong>
-              ${feedback.ok && !isPreschool ? `<span style="padding:2px 9px;border-radius:999px;background:rgba(255,255,255,0.6);font-size:12.5px;font-weight:800;">+${(combo >= 3 ? 15 : 10) * (isLegendary ? 2 : 1) * boostMult} XP</span>` : ''}
+              <strong style="font-size:18px;">${
+                feedback.ungraded
+                  ? 'Chưa chấm được (thiếu ASR)'
+                  : feedback.seenRetry
+                    ? 'Đã ôn lại (đã xem đáp án)'
+                    : feedback.ok
+                      ? isPreschool
+                        ? 'Giỏi lắm!'
+                        : combo >= 3
+                          ? `Combo ×${combo} · Xuất sắc!`
+                          : 'Chính xác!'
+                      : isPreschool
+                        ? 'Thử nghe lại nhé!'
+                        : 'Xem lại đáp án nhé'
+              }</strong>
+              ${feedback.ok && !feedback.seenRetry && !isPreschool ? `<span style="padding:2px 9px;border-radius:999px;background:rgba(255,255,255,0.6);font-size:12.5px;font-weight:800;">+${(combo >= 3 ? 15 : 10) * (isLegendary ? 2 : 1) * boostMult} XP</span>` : ''}
             </div>
             <div style="font-size:14.5px;font-weight:600;">${escapeHtml(feedback.msg)}</div>
             ${
@@ -1831,9 +2040,16 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       });
     });
 
-    shell.body.querySelectorAll<HTMLElement>('[data-duo-opt]').forEach((btn) => {
+    shell.body.querySelectorAll<HTMLButtonElement>('[data-duo-opt]').forEach((btn) => {
+      const val = btn.dataset.duoOpt ?? '';
+      if (!feedback && promptState.eliminatedOptionValues.includes(val)) {
+        btn.disabled = true;
+        btn.style.opacity = '0.42';
+        btn.style.textDecoration = 'line-through';
+        btn.dataset.eliminated = '1';
+      }
       btn.addEventListener('click', () => {
-        const val = btn.dataset.duoOpt ?? '';
+        if (btn.disabled || promptState.eliminatedOptionValues.includes(val)) return;
         finishQuestion(val === q.answer, q, undefined, val);
       });
     });
@@ -1930,7 +2146,12 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       } else {
         const raw = useKeyboardMode ? typedAnswer : wbChosen.map((t) => t.text).join('');
         const graded = gradeChineseInput(raw, q.answer, q.sentencePinyin);
-        finishQuestion(graded.ok, q, graded.note ?? q.explainVi, raw);
+        finishQuestion(graded.ok, q, graded.note ?? q.explainVi, raw, {
+          diagTag: graded.diagTag,
+          diagCode: graded.diagCode,
+          toneError: graded.toneError,
+          toneNoteVi: graded.note,
+        });
       }
     };
 
@@ -2011,10 +2232,12 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         const sc = best.score;
         lastSpeechScore = sc;
         if (sc.scorePct >= 70) {
+          sessionOutcome.recordSpeaking('asr-passed');
           speakStatusIsErr = false;
           speakStatus = `Phát âm chuẩn (${sc.scorePct}%)! Bấm "Tiếp tục" bên dưới để sang câu tiếp theo.`;
           finishQuestion(true, q, `Phát âm đạt ${sc.scorePct}% (${sc.correctCount}/${sc.targetChars.length} chữ chuẩn)!`);
         } else {
+          sessionOutcome.recordSpeaking('asr-below-threshold');
           // DT2-080: Lượt ASR trượt (<70%) ghi ok=false vào brain để theta.speak có lực kéo hai chiều
           recordBrainAttempt({
             lang: 'zh',
@@ -2105,7 +2328,9 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     });
 
     shell.body.querySelector('[data-duo-speak-done]')?.addEventListener('click', () => {
-      finishQuestion(true, q, 'Rất tốt! Luyện đọc mỗi ngày giúp phản xạ phát âm bật nhanh rõ rệt.', undefined, {
+      // YL-008: Bỏ đường tự xác nhận tính ĐẠT 100%; ghi nhận riêng trạng thái "chưa chấm được"
+      finishQuestion(false, q, 'Đã ghi nhận luyện nói ở trạng thái "chưa chấm được" (không có ASR — không tính là ĐẠT).', undefined, {
+        ungraded: true,
         selfConfirmed: true,
       });
     });
@@ -2151,7 +2376,12 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             finishQuestion(g.ok, q, g.typoNotice ?? q.explainVi, raw);
           } else {
             const g = gradeChineseInput(raw, q.answer, q.sentencePinyin);
-            finishQuestion(g.ok, q, g.note ?? q.explainVi, raw);
+            finishQuestion(g.ok, q, g.note ?? q.explainVi, raw, {
+              diagTag: g.diagTag,
+              diagCode: g.diagCode,
+              toneError: g.toneError,
+              toneNoteVi: g.note,
+            });
           }
         }
         return;

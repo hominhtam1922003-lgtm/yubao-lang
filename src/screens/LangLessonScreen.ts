@@ -82,9 +82,18 @@ import {
   getAllCards,
   getGems,
   HEART_REFILL_GEM_PRICE,
+  recordMistakeInFsrs,
   recordStudyActivity,
+  resolveMistakeInFsrs,
   spendGems,
 } from '../services/srsEngine';
+import {
+  classifyCorrectOutcome,
+  createPromptFirstItemState,
+  evaluateWrongAttemptPrompt,
+  SessionOutcomeTracker,
+  type PromptFirstItemState,
+} from '../services/promptFirstFeedback';
 import {
   getAdaptiveSessionPlan,
   initBrainFromPlacement,
@@ -239,6 +248,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             answer: brainPlan.promoteHardProduction ? w.text : w.id,
             explainVi: `${w.text} (${w.phonetic}) = ${w.meaningVi}`,
             sourceWord: w,
+            isFsrsDue: true,
             hideHintsBeforeAnswer: brainPlan.hideHintsByDefault,
           });
         }
@@ -380,7 +390,21 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   let qStartedAt = Date.now();
   let showGrammarIntro = opts.mode === 'unit' && (stepIndex === 1 || introWords.length > 0);
   let peekWord: { text: string; sub: string; vi: string } | null = null;
-  let feedback: { ok: boolean; msg: string; coach?: string; userRaw?: string; deepExplain?: string[] } | null = null;
+  let feedback: {
+    ok: boolean;
+    msg: string;
+    coach?: string;
+    userRaw?: string;
+    deepExplain?: string[];
+    ungraded?: boolean;
+    seenRetry?: boolean;
+  } | null = null;
+  const sessionOutcome = new SessionOutcomeTracker();
+  let promptState: PromptFirstItemState = createPromptFirstItemState({
+    kind: queue[0]?.kind ?? 'listen-meaning',
+    isSeenAnswerRetryItem: Boolean(queue[0]?.seenAnswer || queue[0]?.isRetry),
+  });
+  let activePromptHint: { tier: 1 | 2; label: string; text: string } | null = null;
   let explainingBusy = false;
   let pronReport: PronunciationReport | null = null;
   let done = false;
@@ -471,6 +495,11 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     questionToken += 1;
     stopAllMicCapture();
     feedback = null;
+    activePromptHint = null;
+    promptState = createPromptFirstItemState({
+      kind: q.kind,
+      isSeenAnswerRetryItem: Boolean(q.seenAnswer || q.isRetry),
+    });
     peekWord = null;
     mpSelL = null;
     mpSelR = null;
@@ -510,10 +539,36 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     q: LangQuestion,
     msg?: string,
     userRaw?: string,
-    metaOpts?: { selfConfirmed?: boolean },
+    metaOpts?: { selfConfirmed?: boolean; ungraded?: boolean },
   ) => {
     if (feedback) return;
-    attemptCount += 1;
+
+    // YL-008: Luyện nói không có ASR -> ghi trạng thái riêng "chưa chấm được" (KHÔNG tính ĐẠT, KHÔNG cộng correctCount/combo/theta.speak!)
+    if (metaOpts?.ungraded) {
+      sessionOutcome.recordSpeaking('ungraded');
+      recordBrainAttempt({
+        lang,
+        questionKind: q.kind,
+        ok: false,
+        itemId: q.sourceWord?.id ?? q.id,
+        isPlacement: opts.mode === 'placement',
+        ungraded: true,
+        selfConfirmed: true,
+      });
+      reviewLog.push({
+        ok: false,
+        title: q.sentenceTarget ?? q.targetText ?? q.badge,
+        answer: 'Chưa chấm được (thiếu ASR — tự luyện thu âm)',
+      });
+      feedback = {
+        ok: false,
+        ungraded: true,
+        msg: msg ?? 'Đã ghi nhận luyện nói ở trạng thái "chưa chấm được" (thiếu ASR — không tính là ĐẠT).',
+      };
+      render();
+      return;
+    }
+
     const chosenOpt = !ok && userRaw && q.options ? q.options.find((o) => o.value === userRaw) : undefined;
     const isUntaughtError =
       !ok &&
@@ -533,6 +588,53 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         })
       : undefined;
 
+    // YL-005: Phản hồi 3 nấc Prompt-First khi sai — nấc 1–2 tuyệt đối không lộ đáp án đúng
+    if (!ok && !isUntaughtError && opts.mode !== 'placement' && !q.seenAnswer && !q.isRetry) {
+      const coachForHint = buildLangMistakeCoach({
+        lang,
+        userRaw,
+        expectedTarget: q.sentenceTarget ?? q.targetText,
+        fallbackTip: q.coachTipVi,
+      });
+      const expectedTarget =
+        q.kind === 'translate-to-vi'
+          ? (q.sentenceVi ?? q.answer)
+          : (q.sentenceTarget ?? q.targetText ?? q.answer);
+      const promptRes = evaluateWrongAttemptPrompt({
+        state: promptState,
+        kind: q.kind,
+        userRaw,
+        expectedAnswer: expectedTarget,
+        expectedPinyin: q.phonetic,
+        coachTipVi: coachForHint,
+        explainVi: q.explainVi,
+        chosenOptionValue: userRaw,
+        isPlacement: false,
+      });
+      promptState = promptRes.nextState;
+      if (!promptRes.revealsAnswer) {
+        audioService.playSfx('err');
+        activePromptHint = {
+          tier: promptRes.tier as 1 | 2,
+          label: promptRes.tierLabelVi,
+          text: promptRes.hintVi,
+        };
+        if (isPreschool) {
+          speakVietnamesePrompt('Thử chọn lại một lần nữa nhé, con sắp làm được rồi!');
+        }
+        render();
+        return;
+      }
+    }
+
+    const isSeenAnswerRetry = Boolean(q.seenAnswer || q.isRetry || promptState.isSeenAnswerRetryItem);
+    const correctCategory = ok ? classifyCorrectOutcome(promptState) : null;
+    const isSeenRetryPass = Boolean(ok && correctCategory === 'seen-answer-retry');
+
+    if (!isSeenAnswerRetry) {
+      attemptCount += 1;
+    }
+
     const brainRes = recordBrainAttempt({
       lang,
       questionKind: q.kind,
@@ -543,6 +645,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       diagTag,
       diagCode,
       untaught: isUntaughtError,
+      seenAnswerRetry: isSeenAnswerRetry,
       isPlacement: opts.mode === 'placement',
       selfConfirmed: metaOpts?.selfConfirmed,
     });
@@ -552,20 +655,40 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     }
     const isHardBirdbrain = combo >= 4 || brainRes.band === 'challenge';
     if (ok) {
-      correctCount += 1;
-      combo += 1;
-      maxCombo = Math.max(maxCombo, combo);
-      if (opts.mode === 'placement' && q.stageLevel) {
-        placementStageCorrect[q.stageLevel] = (placementStageCorrect[q.stageLevel] ?? 0) + 1;
+      activePromptHint = null;
+      sessionOutcome.recordQuestionOutcome(correctCategory ?? 'first-try-correct', true);
+      if (isSeenRetryPass) {
+        // YL-005: Retry sau khi đã xem đáp án KHÔNG tính vào đạt lần đầu, không kéo giãn FSRS, không thưởng XP/combo
+        audioService.playSfx('ok');
+        feedback = {
+          ok: true,
+          seenRetry: true,
+          msg: `Đã ôn lại sau khi xem đáp án (ghi nhận riêng, không tính đạt lần đầu). ${msg ?? q.explainVi}`,
+        };
+      } else {
+        correctCount += 1;
+        combo += 1;
+        maxCombo = Math.max(maxCombo, combo);
+        if (opts.mode === 'placement' && q.stageLevel) {
+          placementStageCorrect[q.stageLevel] = (placementStageCorrect[q.stageLevel] ?? 0) + 1;
+        }
+        const pts = (isHardBirdbrain ? 20 : combo >= 3 ? 15 : 10) * (isLegendary ? 2 : 1) * boostMult;
+        earnedXp += pts;
+        audioService.playSfx(combo >= 3 ? 'cheer' : 'ok');
+        const fsrsTargetId = q.sourceWord?.id ?? q.answer;
+        if (opts.mode === 'mistakes' && fsrsTargetId) {
+          void resolveMistakeInFsrs(fsrsTargetId, true).then((res) => {
+            if (res.resolved) resolveLangMistake(lang, fsrsTargetId);
+          });
+        } else if (q.isFsrsDue && q.sourceWord?.id) {
+          void resolveMistakeInFsrs(q.sourceWord.id, true);
+        }
+        const hintTag = correctCategory === 'hint-assisted-correct' ? ' (tự sửa đúng sau gợi ý)' : '';
+        feedback = { ok: true, msg: `${msg ?? q.explainVi}${hintTag}` };
       }
-      const pts = (isHardBirdbrain ? 20 : combo >= 3 ? 15 : 10) * (isLegendary ? 2 : 1) * boostMult;
-      earnedXp += pts;
-      audioService.playSfx(combo >= 3 ? 'cheer' : 'ok');
-      if (opts.mode === 'mistakes' && q.answer) {
-        resolveLangMistake(lang, q.answer);
-      }
-      feedback = { ok: true, msg: msg ?? q.explainVi };
     } else {
+      activePromptHint = null;
+      sessionOutcome.recordQuestionOutcome(isSeenAnswerRetry ? 'seen-answer-retry' : 'incorrect', false);
       combo = 0;
       if (!isUntaughtError && !isChildProfile && !agePolicy.disableHeartsPenalty && opts.mode !== 'placement' && opts.mode !== 'recover-heart') hearts = Math.max(0, hearts - 1);
       audioService.playSfx('err');
@@ -576,9 +699,26 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           chosenValue: userRaw,
           untaught: isUntaughtError,
         });
+        // YL-050: Đồng bộ lỗi sai EN/JA vào thẻ FSRS duy nhất gắn tag 'mistake'
+        void recordMistakeInFsrs({
+          itemId: q.sourceWord.id,
+          lang,
+          hanzi: q.sourceWord.text,
+          pinyin:
+            q.sourceWord.reading && q.sourceWord.reading !== q.sourceWord.text
+              ? `${q.sourceWord.reading} · ${q.sourceWord.phonetic}`
+              : q.sourceWord.phonetic,
+          meaningVi: q.sourceWord.meaningVi,
+          example: q.sourceWord.example
+            ? { hanzi: q.sourceWord.example.target, pinyin: q.sourceWord.example.reading ?? '', vi: q.sourceWord.example.vi }
+            : undefined,
+          tags: [`${lang}-u${q.sourceWord.unitId ?? unit.id}`],
+          untaught: isUntaughtError,
+          diagTag,
+        });
       }
       if (!q.isRetry && opts.mode !== 'placement') {
-        queue.push({ ...q, id: `${q.id}-retry`, badge: 'Ôn lại câu vừa nhầm', isRetry: true });
+        queue.push({ ...q, id: `${q.id}-retry`, badge: 'Ôn lại (đã xem đáp án)', isRetry: true, seenAnswer: true });
       }
       const coach = buildLangMistakeCoach({
         lang,
@@ -593,7 +733,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     }
     if (!q.isRetry) {
       reviewLog.push({
-        ok,
+        ok: ok && !isSeenRetryPass,
         title: q.sentenceTarget ?? q.targetText ?? q.badge,
         answer: q.explainVi,
       });
@@ -786,6 +926,22 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
           <span class="yw-combo-pill">Combo tối đa ×${maxCombo}</span>
           ${coinsDelta > 0 ? `<span class="yw-room-pill">+${coinsDelta} Ngọc</span>` : ''}
+          ${(() => {
+            const sum = sessionOutcome.getSummary();
+            const pills: string[] = [];
+            if (sum.gradedFirstPassCount > 0) {
+              pills.push(
+                `<span class="yw-room-pill" data-yl005-summary>Đúng lần đầu: ${sum.firstTryCorrect} · Sau gợi ý: ${sum.hintAssistedCorrect}${sum.seenAnswerRetryCorrect > 0 ? ` · Đã xem đáp án: ${sum.seenAnswerRetryCorrect}` : ''}</span>`,
+              );
+            }
+            const totalSpk = sum.speaking.asrPassed + sum.speaking.asrBelowThreshold + sum.speaking.ungraded;
+            if (totalSpk > 0) {
+              pills.push(
+                `<span class="yw-room-pill" data-yl008-speaking-summary>Nói: đạt ASR ${sum.speaking.asrPassed} · dưới ngưỡng ${sum.speaking.asrBelowThreshold} · chưa chấm được ${sum.speaking.ungraded} (${sum.ungradedSpeakingPct}%)</span>`,
+              );
+            }
+            return pills.join('');
+          })()}
         </div>
 
         ${
@@ -1223,7 +1379,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         ${
           !feedback
             ? `<div style="display:flex;gap:10px;padding-top:12px;border-top:1.5px solid var(--ac-border);flex-wrap:wrap;">
-                ${recordedUrl ? `<button type="button" class="btn btn-comm" data-ls-spdone>Xác nhận đã thu âm luyện nói</button>` : ''}
+                ${recordedUrl || !hasAsr || asrFailedOnce ? `<button type="button" class="btn btn-soft" data-ls-spdone>Tiếp tục (chưa chấm được — thiếu ASR)</button>` : ''}
                 <button type="button" class="btn btn-soft" data-ls-spskip>Hiện không nói được (tắt bài nói 1 giờ)</button>
               </div>`
             : ''
@@ -1259,6 +1415,14 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           }
           <h2 style="margin:0;font-size:${isPreschool ? '19px' : '22px'};font-weight:800;color:var(--ac-ink);flex:1;min-width:180px;">${escapeHtml(q.promptVi)}</h2>
         </div>
+        ${
+          activePromptHint && !feedback
+            ? `<div data-prompt-first-hint="${activePromptHint.tier}" style="padding:12px 15px;border-radius:14px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.45);margin-bottom:14px;">
+                <div style="font-size:12px;font-weight:800;color:var(--ac-gold-deep);margin-bottom:3px;">${escapeHtml(activePromptHint.label)}</div>
+                <div style="font-size:14px;font-weight:600;color:var(--ac-ink);">${escapeHtml(activePromptHint.text)}</div>
+              </div>`
+            : ''
+        }
         ${bodyHtml}
       </div>
     `;
@@ -1266,12 +1430,26 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     document.querySelector('.feedback-bar')?.remove();
     if (feedback) {
       const bar = document.createElement('div');
-      bar.className = `feedback-bar ${feedback.ok ? 'is-ok' : 'is-err'} ${isPreschool ? 'is-age-4-6' : ''}`;
+      bar.className = `feedback-bar ${feedback.ungraded ? 'is-neutral' : feedback.ok ? 'is-ok' : 'is-err'} ${isPreschool ? 'is-age-4-6' : ''}`;
       const feedbackSpeech = feedback.ok ? `Giỏi lắm! ${feedback.msg}` : `Thử nghe lại nhé! ${feedback.msg}`;
       bar.innerHTML = `
         <div class="feedback-bar-inner">
           <div style="flex:1;min-width:220px;">
-            <strong style="font-size:18px;">${feedback.ok ? (isPreschool ? 'Giỏi lắm!' : isHardBirdbrain ? 'Xuất sắc · Thử thách ×2 XP!' : 'Chính xác!') : isPreschool ? 'Thử nghe lại nhé!' : 'Xem lại đáp án nhé'}</strong>
+            <strong style="font-size:18px;">${
+              feedback.ungraded
+                ? 'Chưa chấm được (thiếu ASR)'
+                : feedback.seenRetry
+                  ? 'Đã ôn lại (đã xem đáp án)'
+                  : feedback.ok
+                    ? isPreschool
+                      ? 'Giỏi lắm!'
+                      : isHardBirdbrain
+                        ? 'Xuất sắc · Thử thách ×2 XP!'
+                        : 'Chính xác!'
+                    : isPreschool
+                      ? 'Thử nghe lại nhé!'
+                      : 'Xem lại đáp án nhé'
+            }</strong>
             <div style="font-size:14.5px;font-weight:600;margin-top:3px;">${escapeHtml(feedback.msg)}</div>
             ${feedback.coach ? `<div style="margin-top:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.78);color:#0F172A;font-size:13px;font-weight:600;">${escapeHtml(feedback.coach)}</div>` : ''}
             ${
@@ -1372,9 +1550,16 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         speakLangText(lang, txt, Number(b.dataset.lsPlay) || 1);
       });
     });
-    shell.body.querySelectorAll<HTMLElement>('[data-ls-opt]').forEach((b) => {
+    shell.body.querySelectorAll<HTMLButtonElement>('[data-ls-opt]').forEach((b) => {
+      const val = b.dataset.lsOpt ?? '';
+      if (!feedback && promptState.eliminatedOptionValues.includes(val)) {
+        b.disabled = true;
+        b.style.opacity = '0.42';
+        b.style.textDecoration = 'line-through';
+        b.dataset.eliminated = '1';
+      }
       b.addEventListener('click', () => {
-        const val = b.dataset.lsOpt ?? '';
+        if (b.disabled || promptState.eliminatedOptionValues.includes(val)) return;
         finishQ(val === q.answer, q, undefined, val);
       });
     });
@@ -1531,10 +1716,12 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         const matchedTranscript = best.transcript || res.transcript;
         const g = gradeLangTargetAnswer(lang, matchedTranscript, q.targetText ?? '', q.reading, q.phonetic);
         if (g.ok || pronReport.scorePct >= 70) {
+          sessionOutcome.recordSpeaking('asr-passed');
           speakStatusIsErr = false;
           speakStatus = `Máy nhận diện: “${matchedTranscript}” (Khớp ${pronReport.scorePct}%) — bấm "Tiếp tục" bên dưới.`;
           finishQ(true, q, `Phát âm tốt (${pronReport.scorePct}%)! Máy nhận diện: "${matchedTranscript}".`);
         } else {
+          sessionOutcome.recordSpeaking('asr-below-threshold');
           // DT2-080: Lượt ASR trượt (<70%) ghi ok=false để theta.speak có lực kéo 2 chiều
           recordBrainAttempt({
             lang,
@@ -1608,7 +1795,11 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       if (recordedUrl) void playRecordedAudio(recordedUrl);
     });
     shell.body.querySelector('[data-ls-spdone]')?.addEventListener('click', () =>
-      finishQ(true, q, undefined, undefined, { selfConfirmed: true }),
+      // YL-008: Bỏ đường tự xác nhận tính ĐẠT 100%; ghi nhận riêng trạng thái "chưa chấm được"
+      finishQ(false, q, 'Đã ghi nhận luyện nói ở trạng thái "chưa chấm được" (không có ASR — không tính là ĐẠT).', undefined, {
+        ungraded: true,
+        selfConfirmed: true,
+      }),
     );
     shell.body.querySelector('[data-ls-spskip]')?.addEventListener('click', () => {
       snoozeSpeakingExercises(60);

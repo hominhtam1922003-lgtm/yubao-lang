@@ -19,17 +19,20 @@ import {
 import { buildRadicalAssemblyChallenge, type RadicalBuildChallenge } from './hanziEngine';
 import type { MistakeItem } from './mistakeBank';
 import {
+  computeSurfaceTones,
   gradeChineseAnswer,
+  gradePinyinTwoLayer,
   gradeVietnameseTranslation,
   levenshtein,
   normalizePinyinInput,
   normalizeViAnswer,
+  type ChineseGradeResult,
 } from './translationGrader';
 import type { CurriculumMeta, GrammarSpotlight, LessonItem, PatternItem, WordItem } from '../types/curriculum';
 import { pinyinForHanzi } from '../utils/pinyinLookup';
 import { shuffleWithSeed } from '../utils/shuffle';
 
-export { levenshtein, normalizePinyinInput, normalizeViAnswer };
+export { computeSurfaceTones, gradePinyinTwoLayer, levenshtein, normalizePinyinInput, normalizeViAnswer };
 
 export type DuoQuestionKind =
   | 'listen-meaning'
@@ -87,6 +90,10 @@ export interface DuoQuestion {
   sourceWord?: WordItem;
   mistakeId?: string;
   isRetry?: boolean;
+  /** Cờ true nếu đây là lượt ôn lại sau khi người học đã xem đáp án ở nấc 3 (YL-005). */
+  seenAnswer?: boolean;
+  /** Cờ true nếu câu này được tiêm trực tiếp từ hàng đợi thẻ FSRS đến hạn (YL-050). */
+  isFsrsDue?: boolean;
   isNewWord?: boolean;
   /** Ép ẩn Pinyin trước khi trả lời (cho bài Nghe thuần / Cấp 3-4 / Huyền Thoại). */
   hidePinyinBeforeAnswer?: boolean;
@@ -343,13 +350,53 @@ export function gradeVietnameseInput(userRaw: string, expectedRaw: string): { ok
   return gradeVietnameseTranslation(userRaw, expectedRaw);
 }
 
-/** Chấm câu tiếng Trung (chấp nhận Giản thể, Phồn thể, Pinyin có dấu/số thanh/không dấu). */
+/** Chấm câu tiếng Trung 2 lớp (Giản thể, Phồn thể, Pinyin chuẩn thanh bề mặt sau biến điệu — YL-007). */
 export function gradeChineseInput(
   userRaw: string,
   expectedHanzi: string,
   expectedPinyin?: string,
-): { ok: boolean; note?: string } {
+): ChineseGradeResult {
   return gradeChineseAnswer(userRaw, expectedHanzi, expectedPinyin);
+}
+
+/**
+ * Xây câu hỏi nhận diện thanh điệu đơn (`tone-identify`) đúng quy ước thanh nhẹ (YL-009):
+ * - TUYỆT ĐỐI không ép thanh nhẹ (5) về Thanh 1!
+ * - Có phương án Thanh nhẹ ('5') riêng biệt để chấm đúng khái niệm.
+ * - Dùng thanh bề mặt sau biến điệu khi từ có nhiều âm tiết.
+ */
+export function buildToneIdentifyQuestion(toneWord: WordItem): DuoQuestion {
+  const surfaceTones = computeSurfaceTones(toneWord.hanzi, toneWord.pinyin);
+  const rawTones = detectAllTones(toneWord.pinyin);
+  const t1 = surfaceTones[0] ?? rawTones[0] ?? 5;
+  const ansTone = String(t1);
+  const toneOpts: DuoOption[] = [
+    { label: 'Thanh 1 (ā)', sub: 'Đọc cao ngang · 55', value: '1' },
+    { label: 'Thanh 2 (á)', sub: 'Đi lên như dấu sắc · 35', value: '2' },
+    { label: 'Thanh 3 (ǎ)', sub: 'Trầm xuống rồi lên · 214', value: '3' },
+    { label: 'Thanh 4 (à)', sub: 'Xuống mạnh dứt khoát · 51', value: '4' },
+    { label: 'Thanh nhẹ (a)', sub: 'Đọc nhẹ, ngắn, không dấu thanh', value: '5' },
+  ].map((o) =>
+    o.value === ansTone
+      ? o
+      : { ...o, diagTag: 'tone-only', relationTags: ['tone-only'], diagDetail: `${ansTone}->${o.value}` },
+  );
+  const toneLabel = t1 === 5 ? 'Thanh nhẹ (không dấu thanh)' : `Thanh ${t1}`;
+  return {
+    id: `duo-tone-${toneWord.id}`,
+    kind: 'tone-identify',
+    badge: 'Luyện tai · Thanh điệu',
+    promptVi: `Nghe và chọn đúng thanh điệu của "${toneWord.hanzi}":`,
+    hanzi: toneWord.hanzi,
+    pinyin: toneWord.pinyin,
+    meaningVi: toneWord.meaningVi,
+    audio: toneWord.audio,
+    options: toneOpts,
+    answer: ansTone,
+    explainVi: `"${toneWord.hanzi}" đọc là ${toneWord.pinyin} — mang ${toneLabel}.`,
+    sourceWord: toneWord,
+    hidePinyinBeforeAnswer: true,
+  };
 }
 
 /**
@@ -655,6 +702,10 @@ export interface BuildSessionParams {
   lessonWords: WordItem[];
   recapWords?: WordItem[];
   stagePool: WordItem[];
+  /** Các thẻ FSRS đang đến hạn — được đặt mở đầu phiên Duo tối đa `maxFsrsDueOpening` thẻ (YL-050). */
+  fsrsDueWords?: WordItem[];
+  /** Giới hạn số thẻ FSRS đến hạn mở đầu phiên Duo (mặc định 3 — YL-050). */
+  maxFsrsDueOpening?: number;
   /** Tập từ đã dạy (`taught_set`) của người học; nếu không truyền mặc định = lessonWords ∪ recapWords (YL-001). */
   allowedPool?: WordItem[];
   grammar?: GrammarSpotlight;
@@ -674,12 +725,57 @@ export interface BuildSessionParams {
  * - Kích hoạt 29 bộ `patterns` (khung mẫu câu thay slot ngữ pháp) có sẵn trong giáo trình.
  * - Chế độ `isLegendary`: ẩn 100% Pinyin, ưu tiên Nghe thuần, Nghe xếp câu, Xếp câu Việt→Trung & Cặp thanh điệu.
  */
+/**
+ * Ánh xạ các thẻ FSRS đang đến hạn (`SrsCardRecord[]`) sang `WordItem[]` để nạp thẳng vào phiên Duo (YL-050).
+ * Nếu thẻ thuộc chặng trước không nằm trong `stageWords` hiện tại vẫn dựng được `WordItem` hợp lệ từ chính dữ liệu thẻ.
+ */
+export function mapFsrsCardsToWordItems(
+  dueCards: ReadonlyArray<{
+    itemId: string;
+    hanzi: string;
+    pinyin: string;
+    meaningVi: string;
+    audio?: string;
+    example?: { hanzi: string; pinyin: string; vi: string };
+  }>,
+  stageWords: readonly WordItem[],
+  fallbackTopicId = 1,
+): WordItem[] {
+  const byId = new Map(stageWords.map((w) => [w.id, w]));
+  const out: WordItem[] = [];
+  const seen = new Set<string>();
+  for (const c of dueCards) {
+    if (!c.itemId || seen.has(c.itemId)) continue;
+    seen.add(c.itemId);
+    const found = byId.get(c.itemId);
+    if (found) {
+      out.push(found);
+      continue;
+    }
+    if (!c.hanzi || !c.meaningVi) continue;
+    out.push({
+      id: c.itemId,
+      topicId: fallbackTopicId,
+      hanzi: c.hanzi,
+      pinyin: c.pinyin || '',
+      meaningVi: c.meaningVi,
+      radical: '',
+      level: 1,
+      audio: c.audio,
+      examples: c.example ? [c.example] : [],
+    });
+  }
+  return out;
+}
+
 export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuestion[] {
   const {
     topicId,
     stage,
     lessonWords,
     recapWords = [],
+    fsrsDueWords = [],
+    maxFsrsDueOpening = 3,
     stagePool,
     grammar,
     patterns = [],
@@ -718,10 +814,10 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
   const sessionWords = [...focusWords, ...interleave];
   if (sessionWords.length === 0) return [];
 
-  // Xây allowedPool cứng (taught_set) = hợp allowedPool truyền vào + lessonWords + recapWords (YL-001)
+  // Xây allowedPool cứng (taught_set) = hợp allowedPool truyền vào + lessonWords + recapWords + fsrsDueWords (YL-001, YL-050)
   const effectiveAllowedPool: WordItem[] = [];
   const seenAllowedIds = new Set<string>();
-  for (const w of [...lessonWords, ...recapWords, ...(params.allowedPool ?? [])]) {
+  for (const w of [...lessonWords, ...recapWords, ...fsrsDueWords, ...(params.allowedPool ?? [])]) {
     if (seenAllowedIds.has(w.id)) continue;
     seenAllowedIds.add(w.id);
     effectiveAllowedPool.push(w);
@@ -783,6 +879,39 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     );
     return { options, hasUntaughtDistractor };
   };
+
+  // BẬC 0 (YL-050): Mở đầu phiên học chính bằng tối đa N thẻ FSRS đến hạn (không tách rời khỏi phiên chính)
+  if (!isLegendary && fsrsDueWords.length > 0 && maxFsrsDueOpening > 0) {
+    const seenOpening = new Set<string>();
+    const openingDue = fsrsDueWords
+      .filter((w) => {
+        if (seenOpening.has(w.id)) return false;
+        seenOpening.add(w.id);
+        return true;
+      })
+      .slice(0, maxFsrsDueOpening);
+    openingDue.forEach((w, idx) => {
+      const built = pickMeaningOpts(w, 3 + idx * 7);
+      qs.push({
+        id: `duo-fsrs-${w.id}-${idx}`,
+        kind: 'listen-meaning',
+        badge: 'Ôn FSRS đến hạn',
+        promptVi: 'Ôn đúng lúc sắp quên — nghe và chọn nghĩa tiếng Việt đúng:',
+        hanzi: w.hanzi,
+        pinyin: w.pinyin,
+        meaningVi: w.meaningVi,
+        audio: w.audio,
+        options: built.options,
+        answer: w.id,
+        explainVi: `${w.hanzi} (${w.pinyin}) = ${w.meaningVi}`,
+        coachTipVi: buildSmartMistakeCoach({ kind: 'listen-meaning', word: w, grammar }),
+        sourceWord: w,
+        isFsrsDue: true,
+        hidePinyinBeforeAnswer: stage >= 2,
+        hasUntaughtDistractor: built.hasUntaughtDistractor || undefined,
+      });
+    });
+  }
 
   // BẬC 1: Nạp từ mới — người mới tinh giới thiệu ĐỦ 100% toàn bộ từ lõi trong bài (không bỏ sót từ nào!)
   const introWords = focusWords.slice(
@@ -994,7 +1123,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
   if (!isGentleBeginner && !isSoftStarter && !isStage1Beginner) {
     const twoSylWord = sessionWords.find((w) => detectAllTones(w.pinyin).length === 2);
     if (twoSylWord) {
-      const [t1, t2] = detectAllTones(twoSylWord.pinyin);
+      const [t1, t2] = computeSurfaceTones(twoSylWord.hanzi, twoSylWord.pinyin);
       const correctPair = `${t1}-${t2}`;
       const allPairs = ['1-1', '1-2', '1-4', '2-1', '2-3', '2-4', '3-1', '3-2', '3-3', '3-4', '4-1', '4-2', '4-4', '1-5', '2-5', '4-5'];
       const distractorPairs = shuffleWithSeed(
@@ -1019,7 +1148,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
         id: `duo-tp-${twoSylWord.id}`,
         kind: 'tone-pair',
         badge: 'Luyện tai · Cặp thanh điệu',
-        promptVi: `Nghe từ 2 âm tiết "${twoSylWord.hanzi}" và chọn đúng cặp thanh điệu:`,
+        promptVi: `Nghe từ 2 âm tiết "${twoSylWord.hanzi}" và chọn đúng cặp thanh điệu (thanh đọc thực tế):`,
         hanzi: twoSylWord.hanzi,
         pinyin: twoSylWord.pinyin,
         meaningVi: twoSylWord.meaningVi,
@@ -1036,36 +1165,8 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
         sourceWord: twoSylWord,
         hidePinyinBeforeAnswer: true,
       });
-    } else {
-      const toneWord = sessionWords[0];
-      const tones = detectAllTones(toneWord.pinyin);
-      const t1 = tones[0] ?? 1;
-      const ansTone = String(t1 === 5 ? 1 : t1);
-      const toneOpts: DuoOption[] = [
-        { label: 'Thanh 1 (ā)', sub: 'Đọc cao ngang · 55', value: '1' },
-        { label: 'Thanh 2 (á)', sub: 'Đi lên như dấu sắc · 35', value: '2' },
-        { label: 'Thanh 3 (ǎ)', sub: 'Trầm xuống rồi lên · 214', value: '3' },
-        { label: 'Thanh 4 (à)', sub: 'Xuống mạnh dứt khoát · 51', value: '4' },
-      ].map((o) =>
-        o.value === ansTone
-          ? o
-          : { ...o, diagTag: 'tone-only', relationTags: ['tone-only'], diagDetail: `${ansTone}->${o.value}` },
-      );
-      qs.push({
-        id: `duo-tone-${toneWord.id}`,
-        kind: 'tone-identify',
-        badge: 'Luyện tai · Thanh điệu',
-        promptVi: `Nghe và chọn đúng thanh điệu của "${toneWord.hanzi}":`,
-        hanzi: toneWord.hanzi,
-        pinyin: toneWord.pinyin,
-        meaningVi: toneWord.meaningVi,
-        audio: toneWord.audio,
-        options: toneOpts,
-        answer: ansTone,
-        explainVi: `"${toneWord.hanzi}" đọc là ${toneWord.pinyin} — mang Thanh ${t1}.`,
-        sourceWord: toneWord,
-        hidePinyinBeforeAnswer: true,
-      });
+    } else if (sessionWords[0]) {
+      qs.push(buildToneIdentifyQuestion(sessionWords[0]));
     }
   }
 

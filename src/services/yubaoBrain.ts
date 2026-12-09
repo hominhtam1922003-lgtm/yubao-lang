@@ -34,16 +34,37 @@ import { getTrustedNowIso, getTrustedNowMs } from './trustedClock';
 export type BrainSkill = 'listen' | 'read' | 'write' | 'speak';
 export type DifficultyBand = 'support' | 'optimal' | 'challenge';
 
+export interface ItemBetaRecord {
+  attempts: number;
+  correct: number;
+  beta: number;
+  updatedAt: string;
+}
+
+export type BrainExclusionReason =
+  | 'untaught'
+  | 'system-error'
+  | 'seen-answer-retry'
+  | 'ungraded-speaking'
+  | 'placement'
+  | 'match-pairs-no-fail';
+
 export interface LangBrainState {
   theta: Record<BrainSkill, number>; // Năng lực IRT [-2.5 .. +2.5]
   attempts: number;
   correct: number;
   streakCorrect: number;
   streakMiss: number;
-  /** Số lượt luyện nói tự xác nhận (không có ASR chấm điểm — tách riêng, không nuôi theta.speak — DT2-080). */
+  /** Số lượt luyện nói tự xác nhận / chưa chấm được (không có ASR — tách riêng, không nuôi theta.speak — DT2-080, YL-008). */
   selfConfirmedSpeakCount?: number;
+  /** Số lượt luyện nói ghi trạng thái "chưa chấm được" (không có ASR — YL-008). */
+  ungradedSpeakCount?: number;
+  /** Số lượt làm lại sau khi đã xem đáp án ("đã xem đáp án" — tách riêng, không nuôi IRT — YL-005, YL-006). */
+  seenAnswerRetryCount?: number;
   /** Số lượt nói có ASR chấm thật (dùng để kiểm soát kênh speak_shadow trong adaptiveLessonGenerator — DT2-080). */
   verifiedSpeakAttempts?: number;
+  /** Bảng hiệu chuẩn độ khó β theo từng `itemId` chỉ từ dữ liệu sạch (YL-006). */
+  itemBetaMap?: Record<string, ItemBetaRecord>;
   updatedAt: string;
 }
 
@@ -57,6 +78,7 @@ const THETA_MAX = 2.5;
 const MAX_BRAIN_ATTEMPTS = 1_000_000;
 const MAX_STREAK_CORRECT = 200;
 const MAX_STREAK_MISS = 100;
+const MAX_ITEM_BETA_ENTRIES = 300;
 const STREAK_DECAY_MS = 3 * 86_400_000; // 3 ngày không học -> xả chuỗi streak cũ (H120)
 const THETA_DECAY_GRACE_MS = 14 * 86_400_000; // >14 ngày không học -> bắt đầu decay nhẹ về 0 (DT2-064)
 
@@ -108,7 +130,10 @@ function defaultLangBrain(): LangBrainState {
     streakCorrect: 0,
     streakMiss: 0,
     selfConfirmedSpeakCount: 0,
+    ungradedSpeakCount: 0,
+    seenAnswerRetryCount: 0,
     verifiedSpeakAttempts: 0,
+    itemBetaMap: {},
     updatedAt: getTrustedNowIso(),
   };
 }
@@ -181,6 +206,26 @@ export function sanitizeLangBrainState(
     }
   }
 
+  const rawItemBeta = src.itemBetaMap && typeof src.itemBetaMap === 'object' ? src.itemBetaMap : {};
+  const itemBetaEntries: Array<[string, ItemBetaRecord]> = [];
+  for (const [k, v] of Object.entries(rawItemBeta)) {
+    if (!k || !v || typeof v !== 'object') continue;
+    const itemAttempts = finiteNonNegInt(v.attempts, MAX_BRAIN_ATTEMPTS);
+    if (itemAttempts <= 0) continue;
+    const itemCorrect = Math.min(itemAttempts, finiteNonNegInt(v.correct, MAX_BRAIN_ATTEMPTS));
+    const itemBeta = Number(clamp(Number(v.beta ?? 0), THETA_MIN, THETA_MAX).toFixed(4));
+    const itemUpdated =
+      typeof v.updatedAt === 'string' && Number.isFinite(Date.parse(v.updatedAt))
+        ? v.updatedAt
+        : updatedAt;
+    itemBetaEntries.push([k.slice(0, 80), { attempts: itemAttempts, correct: itemCorrect, beta: itemBeta, updatedAt: itemUpdated }]);
+  }
+  itemBetaEntries.sort((a, b) => b[1].updatedAt.localeCompare(a[1].updatedAt));
+  const itemBetaMap: Record<string, ItemBetaRecord> = {};
+  for (const [k, v] of itemBetaEntries.slice(0, MAX_ITEM_BETA_ENTRIES)) {
+    itemBetaMap[k] = v;
+  }
+
   return {
     theta: { listen, read, write, speak },
     attempts,
@@ -188,7 +233,10 @@ export function sanitizeLangBrainState(
     streakCorrect,
     streakMiss,
     selfConfirmedSpeakCount: finiteNonNegInt(src.selfConfirmedSpeakCount, MAX_BRAIN_ATTEMPTS),
+    ungradedSpeakCount: finiteNonNegInt(src.ungradedSpeakCount ?? src.selfConfirmedSpeakCount, MAX_BRAIN_ATTEMPTS),
+    seenAnswerRetryCount: finiteNonNegInt(src.seenAnswerRetryCount, MAX_BRAIN_ATTEMPTS),
     verifiedSpeakAttempts: Math.min(attempts, finiteNonNegInt(src.verifiedSpeakAttempts, MAX_BRAIN_ATTEMPTS)),
+    itemBetaMap,
     updatedAt,
   };
 }
@@ -318,7 +366,10 @@ export function initBrainFromPlacement(lang: ActiveLanguage, placedStage: 1 | 2 
     streakCorrect: 0,
     streakMiss: 0,
     selfConfirmedSpeakCount: 0,
+    ungradedSpeakCount: 0,
+    seenAnswerRetryCount: 0,
     verifiedSpeakAttempts: 0,
+    itemBetaMap: store[lang]?.itemBetaMap ?? {},
     updatedAt: getTrustedNowIso(),
   };
   store[lang] = next;
@@ -387,6 +438,109 @@ export function predictSuccessProbability(theta: number, beta: number): number {
   return 1 / (1 + Math.exp(-(theta - beta)));
 }
 
+/**
+ * Hiệu chuẩn độ khó β của từng item từ tập lượt làm SẠCH bằng Bayesian shrinkage về prior theo loại câu hỏi (YL-006):
+ * - Khi chưa có lượt sạch: β = `priorBeta`.
+ * - Khi có nhiều lượt sạch: β dịch dần về log-odds sai thực tế (`-ln(p / (1 - p))`), kẹp trong `[-2.5, +2.5]`.
+ */
+export function computeBayesianItemBeta(
+  priorBeta: number,
+  cleanAttempts: number,
+  cleanCorrect: number,
+  priorStrength = 4,
+): number {
+  const safePrior = clamp(priorBeta, THETA_MIN, THETA_MAX);
+  const n = Math.max(0, cleanAttempts);
+  if (n <= 0) return Number(safePrior.toFixed(4));
+  const c = Math.max(0, Math.min(n, cleanCorrect));
+  const priorP = predictSuccessProbability(0, safePrior);
+  const smoothedP = clamp((c + priorStrength * priorP) / (n + priorStrength), 0.05, 0.95);
+  const empiricalBeta = -Math.log(smoothedP / (1 - smoothedP));
+  return Number(clamp(empiricalBeta, THETA_MIN, THETA_MAX).toFixed(4));
+}
+
+/** Lấy độ khó β hiệu dụng cho 1 `itemId` (ưu tiên β đã hiệu chuẩn theo item từ dữ liệu sạch, fallback theo `questionKind` — YL-006). */
+export function getEffectiveItemBeta(
+  lang: ActiveLanguage,
+  itemId: string | undefined,
+  questionKind: string,
+  isHardVariant = false,
+): number {
+  const meta = QUESTION_DIFFICULTY_BETA[questionKind] ?? { skill: 'read' as BrainSkill, beta: 0 };
+  const st = getLangBrainState(lang);
+  const itemRec = itemId ? st.itemBetaMap?.[itemId] : undefined;
+  const baseBeta = itemRec && itemRec.attempts > 0 ? itemRec.beta : meta.beta;
+  return Number(clamp(baseBeta + (isHardVariant ? 0.35 : 0), THETA_MIN, THETA_MAX).toFixed(4));
+}
+
+export interface AttemptCalibrationEvent {
+  itemId: string;
+  questionKind: string;
+  ok: boolean;
+  untaught?: boolean;
+  systemError?: boolean;
+  seenAnswerRetry?: boolean;
+  ungraded?: boolean;
+  selfConfirmed?: boolean;
+  diagTag?: DistractorRelationTag;
+  /** Cờ dữ liệu lịch sử trước khi vá YL-001/005/008 — được hạ trọng số khi hiệu chuẩn chuyển tiếp (YL-006). */
+  isLegacyNoisy?: boolean;
+}
+
+/**
+ * Hiệu chuẩn lại bảng β theo item từ nhật ký làm bài hỗn hợp (YL-006):
+ * - Loại bỏ tuyệt đối mọi sự kiện nhiễu: `untaught`, `systemError`, `untaught-distractor`, `seenAnswerRetry`, `ungraded`, `selfConfirmed`.
+ * - Hạ trọng số sự kiện lịch sử bị nhiễm (`isLegacyNoisy`) xuống `legacyWeight` (mặc định 0.2).
+ */
+export function recalibrateItemBetasFromCleanLog(
+  events: readonly AttemptCalibrationEvent[],
+  opts?: { legacyWeight?: number; priorStrength?: number },
+): {
+  itemBetas: Record<string, { cleanAttempts: number; cleanCorrect: number; beta: number }>;
+  cleanCount: number;
+  excludedCount: number;
+  excludedByReason: Record<string, number>;
+} {
+  const legacyWeight = clamp(opts?.legacyWeight ?? 0.2, 0, 1);
+  const priorStrength = Math.max(1, opts?.priorStrength ?? 4);
+  const buckets = new Map<string, { weightedN: number; weightedOk: number; priorBeta: number }>();
+  let cleanCount = 0;
+  let excludedCount = 0;
+  const excludedByReason: Record<string, number> = {};
+
+  for (const ev of events) {
+    let reason: BrainExclusionReason | null = null;
+    if (ev.untaught || ev.diagTag === 'untaught-distractor') reason = 'untaught';
+    else if (ev.systemError) reason = 'system-error';
+    else if (ev.seenAnswerRetry) reason = 'seen-answer-retry';
+    else if (ev.ungraded || ev.selfConfirmed) reason = 'ungraded-speaking';
+
+    if (reason) {
+      excludedCount += 1;
+      excludedByReason[reason] = (excludedByReason[reason] ?? 0) + 1;
+      continue;
+    }
+
+    cleanCount += 1;
+    const w = ev.isLegacyNoisy ? legacyWeight : 1;
+    const priorBeta = (QUESTION_DIFFICULTY_BETA[ev.questionKind] ?? { beta: 0 }).beta;
+    const cur = buckets.get(ev.itemId) ?? { weightedN: 0, weightedOk: 0, priorBeta };
+    cur.weightedN += w;
+    cur.weightedOk += ev.ok ? w : 0;
+    buckets.set(ev.itemId, cur);
+  }
+
+  const itemBetas: Record<string, { cleanAttempts: number; cleanCorrect: number; beta: number }> = {};
+  for (const [itemId, b] of buckets.entries()) {
+    itemBetas[itemId] = {
+      cleanAttempts: Number(b.weightedN.toFixed(2)),
+      cleanCorrect: Number(b.weightedOk.toFixed(2)),
+      beta: computeBayesianItemBeta(b.priorBeta, b.weightedN, b.weightedOk, priorStrength),
+    };
+  }
+  return { itemBetas, cleanCount, excludedCount, excludedByReason };
+}
+
 export function getLangBrainState(lang: ActiveLanguage): LangBrainState {
   const st = loadBrainStore()[lang];
   return sanitizeLangBrainState(st, { applyDecay: true });
@@ -399,9 +553,12 @@ export function getOverallTheta(state: LangBrainState): number {
 
 /**
  * Cập nhật năng lực IRT 4 kỹ năng tức thì sau mỗi câu trả lời (< 0.2ms).
- * - `untaught: true`: bỏ qua hoàn toàn khi sai nhiễu chưa dạy (YL-001/YL-004).
+ * Bộ lọc sạch dữ liệu đầu vào (YL-006, YL-005, YL-008, DT2-064, DT2-080):
+ * - `untaught: true` / `diagTag === 'untaught-distractor'`: bỏ qua hoàn toàn (KHÔNG phạt theta/streak/β-item).
+ * - `systemError: true`: lỗi hệ thống (mất mạng, hỏng audio/nội dung, lỗi chấm) -> bỏ qua hoàn toàn.
+ * - `seenAnswerRetry: true`: lượt retry sau khi đã lộ đáp án -> KHÔNG nuôi theta/streak/β-item (tăng `seenAnswerRetryCount`).
+ * - `ungraded: true` / `selfConfirmed: true`: lượt nói chưa chấm được (thiếu ASR) -> KHÔNG nuôi `theta.speak` (tăng `ungradedSpeakCount`).
  * - `isPlacement: true`: không đốt attempts K=0.28 giữa chừng bài placement (placement khởi tạo theta sạch lúc kết thúc — DT2-064 H76).
- * - `selfConfirmed: true`: lượt nói tự xác nhận KHÔNG nuôi `theta.speak` (chỉ tăng `selfConfirmedSpeakCount` — DT2-080).
  * - `questionKind === 'match-pairs'` (miễn trượt, chỉ có ok=true): không thổi `theta.read` vô hạn (DT2-080 H171).
  */
 export function recordBrainAttempt(opts: {
@@ -411,49 +568,75 @@ export function recordBrainAttempt(opts: {
   responseMs?: number;
   isHardVariant?: boolean;
   itemId?: string;
+  /** Độ khó β truyền tường minh cho item (nếu bỏ trống sẽ dùng β đã hiệu chuẩn theo `itemId` rồi mới fallback loại câu hỏi — YL-006). */
+  itemBeta?: number;
   diagTag?: DistractorRelationTag;
   diagCode?: string;
-  /** Sai vì mục/nhiễu chưa dạy -> KHÔNG phạt theta/IRT và KHÔNG tính là lỗi người học (YL-001 / YL-004). */
+  /** Sai vì mục/nhiễu chưa dạy -> KHÔNG phạt theta/IRT và KHÔNG tính là lỗi người học (YL-001 / YL-004 / YL-006). */
   untaught?: boolean;
+  /** Lỗi hệ thống (lỗi đề/âm thanh/bộ chấm) -> KHÔNG tính là lỗi người học (YL-006). */
+  systemError?: boolean;
+  /** Lượt làm lại sau khi đã thấy đáp án ("đã xem đáp án") -> KHÔNG tính đạt cho IRT (YL-005 / YL-006). */
+  seenAnswerRetry?: boolean;
   /** Bài thi xếp cấp -> không cập nhật Elo từng câu, chờ initBrainFromPlacement ở cuối bài (DT2-064 H76). */
   isPlacement?: boolean;
-  /** Câu nói tự xác nhận (không qua ASR chấm thật) -> tách riêng, trọng số 0 với theta.speak (DT2-080). */
+  /** Câu nói chưa chấm được (không có ASR) -> tách riêng, trọng số 0 với theta.speak (YL-008). */
+  ungraded?: boolean;
+  /** Câu nói tự xác nhận (không qua ASR chấm thật) -> tách riêng, trọng số 0 với theta.speak (DT2-080 / YL-008). */
   selfConfirmed?: boolean;
 }): {
   state: LangBrainState;
   predictedBefore: number;
   band: DifficultyBand;
+  effectiveBetaUsed: number;
+  excludedReason?: BrainExclusionReason;
   skippedUntaught?: boolean;
+  skippedSystemError?: boolean;
+  skippedSeenAnswerRetry?: boolean;
   skippedSelfConfirmed?: boolean;
+  skippedUngraded?: boolean;
 } {
   const store = loadBrainStore();
   const cur = sanitizeLangBrainState(store[opts.lang], { applyDecay: true });
   const meta = QUESTION_DIFFICULTY_BETA[opts.questionKind] ?? { skill: 'read' as BrainSkill, beta: 0 };
-  const effectiveBeta = meta.beta + (opts.isHardVariant ? 0.35 : 0);
+  const calibratedBase =
+    typeof opts.itemBeta === 'number' && Number.isFinite(opts.itemBeta)
+      ? opts.itemBeta
+      : opts.itemId && cur.itemBetaMap?.[opts.itemId] && cur.itemBetaMap[opts.itemId].attempts > 0
+        ? cur.itemBetaMap[opts.itemId].beta
+        : meta.beta;
+  const effectiveBeta = Number(clamp(calibratedBase + (opts.isHardVariant ? 0.35 : 0), THETA_MIN, THETA_MAX).toFixed(4));
   const predicted = predictSuccessProbability(cur.theta[meta.skill], effectiveBeta);
 
-  if (!opts.ok && (opts.untaught || opts.diagTag === 'untaught-distractor')) {
+  // YL-006: Chặn sự kiện nhiễu "chưa dạy" (untaught / untaught-distractor) trước khi chạm vào theta/FSRS
+  if (opts.untaught || opts.diagTag === 'untaught-distractor') {
     return {
       state: cur,
       predictedBefore: predicted,
       band: classifyDifficultyBand(cur),
+      effectiveBetaUsed: effectiveBeta,
+      excludedReason: 'untaught',
       skippedUntaught: true,
     };
   }
 
-  if (opts.isPlacement) {
+  // YL-006: Chặn lỗi hệ thống (audio/network/content/grader) khỏi năng lực người học
+  if (opts.systemError) {
     return {
       state: cur,
       predictedBefore: predicted,
       band: classifyDifficultyBand(cur),
+      effectiveBetaUsed: effectiveBeta,
+      excludedReason: 'system-error',
+      skippedSystemError: true,
     };
   }
 
-  // DT2-080: Lượt tự xác nhận nói KHÔNG nuôi theta.speak, chỉ ghi bộ đếm riêng `selfConfirmedSpeakCount`
-  if (opts.selfConfirmed) {
+  // YL-005 & YL-006: Lượt retry sau khi đã xem đáp án KHÔNG nuôi theta/attempts/streak/itemBeta
+  if (opts.seenAnswerRetry) {
     const nextState: LangBrainState = {
       ...cur,
-      selfConfirmedSpeakCount: (cur.selfConfirmedSpeakCount ?? 0) + 1,
+      seenAnswerRetryCount: Math.min(MAX_BRAIN_ATTEMPTS, (cur.seenAnswerRetryCount ?? 0) + 1),
       updatedAt: getTrustedNowIso(),
     };
     store[opts.lang] = nextState;
@@ -462,7 +645,40 @@ export function recordBrainAttempt(opts: {
       state: nextState,
       predictedBefore: predicted,
       band: classifyDifficultyBand(nextState),
+      effectiveBetaUsed: effectiveBeta,
+      excludedReason: 'seen-answer-retry',
+      skippedSeenAnswerRetry: true,
+    };
+  }
+
+  if (opts.isPlacement) {
+    return {
+      state: cur,
+      predictedBefore: predicted,
+      band: classifyDifficultyBand(cur),
+      effectiveBetaUsed: effectiveBeta,
+      excludedReason: 'placement',
+    };
+  }
+
+  // YL-008 & DT2-080: Lượt nói chưa chấm được / tự xác nhận KHÔNG nuôi theta.speak, chỉ ghi bộ đếm tách riêng
+  if (opts.ungraded || opts.selfConfirmed) {
+    const nextState: LangBrainState = {
+      ...cur,
+      selfConfirmedSpeakCount: Math.min(MAX_BRAIN_ATTEMPTS, (cur.selfConfirmedSpeakCount ?? 0) + 1),
+      ungradedSpeakCount: Math.min(MAX_BRAIN_ATTEMPTS, (cur.ungradedSpeakCount ?? 0) + 1),
+      updatedAt: getTrustedNowIso(),
+    };
+    store[opts.lang] = nextState;
+    saveOneLangBrain(opts.lang, nextState);
+    return {
+      state: nextState,
+      predictedBefore: predicted,
+      band: classifyDifficultyBand(nextState),
+      effectiveBetaUsed: effectiveBeta,
+      excludedReason: 'ungraded-speaking',
       skippedSelfConfirmed: true,
+      skippedUngraded: true,
     };
   }
 
@@ -472,6 +688,8 @@ export function recordBrainAttempt(opts: {
       state: cur,
       predictedBefore: predicted,
       band: classifyDifficultyBand(cur),
+      effectiveBetaUsed: effectiveBeta,
+      excludedReason: 'match-pairs-no-fail',
     };
   }
 
@@ -486,6 +704,21 @@ export function recordBrainAttempt(opts: {
     [meta.skill]: Number(clamp(cur.theta[meta.skill] + delta, THETA_MIN, THETA_MAX).toFixed(4)),
   };
 
+  // YL-006: Hiệu chuẩn độ khó β theo từng `itemId` từ chính dữ liệu sạch này
+  const nowIso = getTrustedNowIso();
+  const nextItemBetaMap: Record<string, ItemBetaRecord> = { ...(cur.itemBetaMap ?? {}) };
+  if (opts.itemId) {
+    const prevItem = nextItemBetaMap[opts.itemId];
+    const nextItemAttempts = Math.min(MAX_BRAIN_ATTEMPTS, (prevItem?.attempts ?? 0) + 1);
+    const nextItemCorrect = Math.min(nextItemAttempts, (prevItem?.correct ?? 0) + (opts.ok ? 1 : 0));
+    nextItemBetaMap[opts.itemId] = {
+      attempts: nextItemAttempts,
+      correct: nextItemCorrect,
+      beta: computeBayesianItemBeta(meta.beta, nextItemAttempts, nextItemCorrect),
+      updatedAt: nowIso,
+    };
+  }
+
   const nextAttempts = Math.min(MAX_BRAIN_ATTEMPTS, cur.attempts + 1);
   const nextState: LangBrainState = {
     theta: nextTheta,
@@ -494,11 +727,14 @@ export function recordBrainAttempt(opts: {
     streakCorrect: opts.ok ? Math.min(nextAttempts, Math.min(MAX_STREAK_CORRECT, cur.streakCorrect + 1)) : 0,
     streakMiss: opts.ok ? 0 : Math.min(nextAttempts, Math.min(MAX_STREAK_MISS, cur.streakMiss + 1)),
     selfConfirmedSpeakCount: cur.selfConfirmedSpeakCount ?? 0,
+    ungradedSpeakCount: cur.ungradedSpeakCount ?? 0,
+    seenAnswerRetryCount: cur.seenAnswerRetryCount ?? 0,
     verifiedSpeakAttempts:
       meta.skill === 'speak'
         ? Math.min(nextAttempts, (cur.verifiedSpeakAttempts ?? 0) + 1)
         : (cur.verifiedSpeakAttempts ?? 0),
-    updatedAt: getTrustedNowIso(),
+    itemBetaMap: nextItemBetaMap,
+    updatedAt: nowIso,
   };
 
   store[opts.lang] = nextState;
@@ -508,6 +744,7 @@ export function recordBrainAttempt(opts: {
     state: nextState,
     predictedBefore: predicted,
     band: classifyDifficultyBand(nextState),
+    effectiveBetaUsed: effectiveBeta,
   };
 }
 
