@@ -203,15 +203,15 @@ describe('langCourseEngine — Trường Anh (A1–B2), Trường Nhật (N5–N
     expect(computePlacedStageFromScores({ 1: 2, 2: 2, 3: 1, 4: 0 })).toBe(3);
     expect(computePlacedStageFromScores({ 1: 2, 2: 1, 3: 1, 4: 2 })).toBe(4);
 
-    // Kiểm định Bảng xếp hạng tuần cố định theo tuần -> người học có thể leo thật lên Hạng #1!
+    // DT2-005: Bảng tiến độ tuần KHÔNG còn đối thủ giả hay XP mô phỏng — chỉ trả về đúng 1 bản ghi người học thật!
     const lowStandings = buildWeeklyLeagueStandings(0, 0, 'Minh', '2026-12-07');
     const highStandings = buildWeeklyLeagueStandings(0, 250, 'Minh', '2026-12-07');
-    expect(lowStandings.findIndex((r) => r.isMe)).toBeGreaterThan(3);
-    expect(highStandings.findIndex((r) => r.isMe)).toBe(0);
-    // Điểm đối thủ không bị nhảy theo điểm người chơi
-    const rivalLow = lowStandings.filter((r) => !r.isMe).map((r) => r.xp);
-    const rivalHigh = highStandings.filter((r) => !r.isMe).map((r) => r.xp);
-    expect(rivalHigh).toEqual(rivalLow);
+    expect(lowStandings).toHaveLength(1);
+    expect(lowStandings[0].isMe).toBe(true);
+    expect(lowStandings[0].xp).toBe(0);
+    expect(highStandings).toHaveLength(1);
+    expect(highStandings[0].isMe).toBe(true);
+    expect(highStandings[0].xp).toBe(250);
   });
 
   it('Đợt 1–4: Multi-Speaker TTS, Chấm phát âm từng từ, Giải thích lỗi sâu AI, Hội thoại AI & Yubao Score 0–120', async () => {
