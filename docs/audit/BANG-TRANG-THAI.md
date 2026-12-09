@@ -104,7 +104,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-097 | Chính đáp án đúng trong dữ liệu sai chính tả/ngữ pháp (các ca ngoài YL-022..026) |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-098 | Rò rỉ đáp án theo vị trí + học thuộc vị trí đáp án |  |  | ĐÃ ĐÓNG |
 | YL-099 | Học tủ theo pattern của bộ sinh bài (gaming the generator) | A |  | CHỜ NGHIỆM THU *(A xong phần engine theo SPEC-YL-099: distractorBalance + xoay vòng top-6 theo seed + bịt 3 kênh rò YL-027 + test 300 câu & wave1EngineGuards leakage=0 PASS; phần khung ví dụ lặp DT2-036/043 & backfill POS YL-151 thuộc C)* |
-| YL-100 | Bài thi thử lệch chuẩn kỳ thi thật (HSK/JLPT/CEFR) |  |  | CHƯA LÀM *(N đã xử lý + đặc tả SPEC-YL-100, SPEC ĐẠT CHUẨN — Gaia đã duyệt ở lượt 8, chờ thi công)* |
+| YL-100 | Bài thi thử lệch chuẩn kỳ thi thật (HSK/JLPT/CEFR) | A |  | CHỜ NGHIỆM THU *(A xong engine thuần hàm mockExamGenerator.ts: đủ 16 câu 4×4 cho 12 tổ hợp ZH/EN/JA × Chặng 1..4, lọc ageContentGate DT2-004, chặn đồng âm Pinyin/Kana, lọc 8 khung EN + 1 khung JA, ưu tiên examples[1] ZH, nhãn trung thực + yl100MockExam.test.ts 3/3 PASS; phần nối UI MockTestScreen.ts chờ B)* |
 | YL-101 | Độ khó nhảy vọt giữa các stage — vách dựng đứng trong lộ trình |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-102 | Không có kiểm tra trì hoãn — tưởng đã thuộc vì mới ôn xong | A |  | ĐÃ ĐÓNG |
 | YL-103 | Dạy ngữ pháp sai phạm vi áp dụng — đúng mẫu câu, sai điều kiện dùng |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
