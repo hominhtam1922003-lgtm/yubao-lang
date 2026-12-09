@@ -372,7 +372,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
       } else if (tab === 'verbs') {
         mainHtml = `
           <section class="clay-card" style="padding:18px;overflow-x:auto;">
-            <h2 style="margin:0 0 6px;font-size:17px;color:var(--ac-ink);">Bảng Chia Thể Động Từ Tiếng Nhật (3 Nhóm Chuẩn N5–N3)</h2>
+            <h2 style="margin:0 0 6px;font-size:17px;color:var(--ac-ink);">Bảng Chia Thể Động Từ Tiếng Nhật (3 Nhóm Cốt Lõi)</h2>
             <p style="margin:0 0 14px;font-size:13.5px;color:var(--ac-muted);">Chạm bất kỳ dạng động từ nào để nghe giọng Tokyo chuẩn — nắm trọn ます · て · た · ない · Khả năng trong 1 bảng!</p>
             <div style="display:flex;flex-direction:column;gap:10px;">
               ${JAPANESE_VERB_CONJUGATIONS.map(

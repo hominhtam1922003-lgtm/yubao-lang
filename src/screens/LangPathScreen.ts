@@ -350,8 +350,8 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
         const lv = settings.startingLevel ?? 1;
         const lvName = lv <= 1 ? 'Nhập môn (4 từ/bài · Bật gợi ý)' : lv === 2 ? 'Cơ bản (5 từ/bài · Bật gợi ý)' : lv === 3 ? 'Giao tiếp (Đủ dạng bài)' : lv === 4 ? 'Đọc hiểu (Nâng dần độ khó)' : 'Chuyên sâu (Tối giản gợi ý)';
         const reasonMeta: Record<string, { label: string; cta: string; href: string }> = {
-          career: { label: 'Mục tiêu Sự nghiệp · Ưu tiên công sở & chứng chỉ', cta: 'Thi thử chứng chỉ →', href: `#/${lang}/mock-test` },
-          exam: { label: `Mục tiêu Chứng chỉ ${lang === 'en' ? 'CEFR' : 'JLPT'} · Luyện sát đề`, cta: 'Vào Thi thử →', href: `#/${lang}/mock-test` },
+          career: { label: 'Mục tiêu Sự nghiệp · Ưu tiên giao tiếp công sở', cta: 'Kiểm tra tổng hợp →', href: `#/${lang}/mock-test` },
+          exam: { label: 'Mục tiêu Luyện kiểm tra · Ôn đều 4 kỹ năng nội bộ', cta: 'Vào Kiểm tra tổng hợp →', href: `#/${lang}/mock-test` },
           travel: { label: 'Mục tiêu Du lịch · Ưu tiên nghe nói tình huống', cta: 'Mở Radio & Nhập vai →', href: `#/${lang}/radio` },
           culture: { label: 'Mục tiêu Phim ảnh & Văn hóa · Ưu tiên đọc hiểu', cta: 'Mở Truyện tương tác →', href: `#/${lang}/stories` },
           brain: { label: 'Mục tiêu Thói quen mỗi ngày · Nhẹ nhàng cùng FSRS', cta: 'Mở Ôn tập FSRS →', href: '#/review' },

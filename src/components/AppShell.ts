@@ -99,9 +99,9 @@ const LANG_THEME: Record<
   ActiveLanguage,
   { name: string; sub: string; mark: string; brand: string; deep: string; soft: string; text: string }
 > = {
-  zh: { name: 'Yubao Hoa Ngữ', sub: 'HSK 1–4 · 4 Kỹ năng', mark: '中', brand: '#0F766E', deep: '#115E59', soft: '#F0FDFA', text: '#0F766E' },
-  en: { name: 'Yubao Anh Ngữ', sub: 'CEFR A1–B2 · 44 IPA', mark: 'EN', brand: '#2563EB', deep: '#1E40AF', soft: '#EFF6FF', text: '#1D4ED8' },
-  ja: { name: 'Yubao Nhật Ngữ', sub: 'JLPT N5–N3 · Kana & Kanji', mark: '日', brand: '#BE123C', deep: '#9F1239', soft: '#FFF1F2', text: '#BE123C' },
+  zh: { name: 'Yubao Hoa Ngữ', sub: 'Lộ trình 4 chặng · 4 Kỹ năng', mark: '中', brand: '#0F766E', deep: '#115E59', soft: '#F0FDFA', text: '#0F766E' },
+  en: { name: 'Yubao Anh Ngữ', sub: 'Lộ trình 4 chặng · 44 IPA', mark: 'EN', brand: '#2563EB', deep: '#1E40AF', soft: '#EFF6FF', text: '#1D4ED8' },
+  ja: { name: 'Yubao Nhật Ngữ', sub: 'Lộ trình 4 chặng · Kana & Kanji', mark: '日', brand: '#BE123C', deep: '#9F1239', soft: '#FFF1F2', text: '#BE123C' },
 };
 
 export function renderAppShell(opts: {
@@ -169,29 +169,29 @@ export function renderAppShell(opts: {
           { href: '#/pinyin-lab', label: 'Pinyin & Thanh điệu', short: 'Pinyin', icon: NAV_ICONS.sound, active: hash.startsWith('#/pinyin-lab'), mobileCore: false },
           { href: '#/stories', label: 'Truyện tương tác', short: 'Truyện', icon: NAV_ICONS.stories, active: hash.startsWith('#/stories'), mobileCore: false },
           { href: '#/radio', label: 'Radio & Nhập vai', short: 'Radio', icon: NAV_ICONS.radio, active: hash.startsWith('#/radio'), mobileCore: false },
-          { href: '#/mock-test', label: 'Thi thử HSK', short: 'Thi thử', icon: NAV_ICONS.exam, active: hash.startsWith('#/mock-test'), mobileCore: true },
+          { href: '#/mock-test', label: 'Kiểm tra tổng hợp', short: 'Kiểm tra', icon: NAV_ICONS.exam, active: hash.startsWith('#/mock-test'), mobileCore: true },
           { href: '#/review', label: 'Ôn tập FSRS', short: 'Ôn tập', icon: NAV_ICONS.review, active: hash.startsWith('#/review'), mobileCore: true },
           { href: '#/leaderboard', label: 'Xếp hạng', short: 'Xếp hạng', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true },
           { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile'), mobileCore: true },
         ]
       : lang === 'en'
         ? [
-            { href: '#/en/path', label: 'Lộ trình CEFR', short: 'Học', icon: NAV_ICONS.path, active: hash.startsWith('#/en/path'), mobileCore: true },
+            { href: '#/en/path', label: 'Lộ trình học', short: 'Học', icon: NAV_ICONS.path, active: hash.startsWith('#/en/path'), mobileCore: true },
             { href: '#/en/phonics', label: '44 Âm IPA & Thì', short: 'IPA', icon: NAV_ICONS.sound, active: hash.startsWith('#/en/phonics'), mobileCore: false },
             { href: '#/en/stories', label: 'Truyện tương tác', short: 'Truyện', icon: NAV_ICONS.stories, active: hash.startsWith('#/en/stories'), mobileCore: false },
             { href: '#/en/radio', label: 'Radio & Nhập vai', short: 'Radio', icon: NAV_ICONS.radio, active: hash.startsWith('#/en/radio'), mobileCore: false },
-            { href: '#/en/mock-test', label: 'Thi thử CEFR', short: 'Thi thử', icon: NAV_ICONS.exam, active: hash.startsWith('#/en/mock-test'), mobileCore: true },
+            { href: '#/en/mock-test', label: 'Kiểm tra tổng hợp', short: 'Kiểm tra', icon: NAV_ICONS.exam, active: hash.startsWith('#/en/mock-test'), mobileCore: true },
             { href: '#/review', label: 'Ôn tập FSRS', short: 'Ôn tập', icon: NAV_ICONS.review, active: hash.startsWith('#/review'), mobileCore: true },
             { href: '#/leaderboard', label: 'Xếp hạng', short: 'Xếp hạng', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true },
             { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile'), mobileCore: true },
           ]
         : [
-            { href: '#/ja/path', label: 'Lộ trình N5–N3', short: 'Học', icon: NAV_ICONS.path, active: hash.startsWith('#/ja/path'), mobileCore: true },
+            { href: '#/ja/path', label: 'Lộ trình học', short: 'Học', icon: NAV_ICONS.path, active: hash.startsWith('#/ja/path'), mobileCore: true },
             { href: '#/ja/kana', label: 'Kana & Chia thể', short: 'Kana', icon: NAV_ICONS.sound, active: hash.startsWith('#/ja/kana'), mobileCore: false },
             { href: '#/ja/kanji', label: '100 Kanji Hán–Việt', short: 'Kanji', icon: NAV_ICONS.hanzi, active: hash.startsWith('#/ja/kanji'), mobileCore: false },
             { href: '#/ja/stories', label: 'Truyện tương tác', short: 'Truyện', icon: NAV_ICONS.stories, active: hash.startsWith('#/ja/stories'), mobileCore: false },
             { href: '#/ja/radio', label: 'Radio & Nhập vai', short: 'Radio', icon: NAV_ICONS.radio, active: hash.startsWith('#/ja/radio'), mobileCore: false },
-            { href: '#/ja/mock-test', label: 'Thi thử JLPT', short: 'Thi thử', icon: NAV_ICONS.exam, active: hash.startsWith('#/ja/mock-test'), mobileCore: true },
+            { href: '#/ja/mock-test', label: 'Kiểm tra tổng hợp', short: 'Kiểm tra', icon: NAV_ICONS.exam, active: hash.startsWith('#/ja/mock-test'), mobileCore: true },
             { href: '#/review', label: 'Ôn tập FSRS', short: 'Ôn tập', icon: NAV_ICONS.review, active: hash.startsWith('#/review'), mobileCore: true },
             { href: '#/leaderboard', label: 'Xếp hạng', short: 'Xếp hạng', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true },
             { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile'), mobileCore: true },

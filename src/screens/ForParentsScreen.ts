@@ -52,7 +52,7 @@ export async function renderForParentsScreen(root: HTMLElement): Promise<() => v
         <section class="clay-card" data-fp-section="what-we-teach" style="padding:22px;margin-bottom:16px;">
           <h2 style="margin:0 0 10px;font-size:18px;font-weight:800;color:var(--ac-ink);">1. Ứng dụng dạy gì cho con?</h2>
           <p style="margin:0 0 12px;font-size:14px;color:var(--ac-ink-2);line-height:1.6;">
-            Yubao Lang dạy 3 ngôn ngữ <strong>Tiếng Trung (HSK 1–4)</strong>, <strong>Tiếng Anh (CEFR A1–B2)</strong> và <strong>Tiếng Nhật (JLPT N5–N3)</strong> cho người học Việt Nam, hoàn toàn <strong>miễn phí và không quảng cáo</strong>.
+            Yubao Lang dạy 3 ngôn ngữ <strong>Tiếng Trung (4 chặng)</strong>, <strong>Tiếng Anh (4 chặng)</strong> và <strong>Tiếng Nhật (4 chặng)</strong> cho người học Việt Nam, hoàn toàn <strong>miễn phí và không quảng cáo</strong>.
           </p>
           <ul style="margin:0;padding-left:20px;display:grid;gap:7px;font-size:13.5px;color:var(--ac-ink-2);line-height:1.55;">
             <li><strong>Nhóm 4–6 tuổi (Mầm non):</strong> Học bằng nghe tiếng và chạm hình lớn (nút chạm ≥ 2 cm), mỗi bài chỉ 2–3 từ lõi, <strong>không bắt viết nét hay gõ chữ</strong>; phiên nghỉ tự động sau <strong>8 phút</strong>.</li>

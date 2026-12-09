@@ -435,8 +435,8 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
         const lv = settings.startingLevel ?? 1;
         const lvName = lv <= 1 ? 'Nhập môn (4 từ/bài · Bật Pinyin)' : lv === 2 ? 'Cơ bản (5 từ/bài · Bật Pinyin)' : lv === 3 ? 'Giao tiếp (Đủ dạng bài)' : lv === 4 ? 'Đọc hiểu (Pinyin từ mới)' : 'Chuyên sâu (Ẩn Pinyin mặc định)';
         const reasonMeta: Record<string, { label: string; cta: string; href: string }> = {
-          career: { label: 'Mục tiêu Sự nghiệp · Ưu tiên giao tiếp công sở', cta: 'Thi thử HSK →', href: '#/mock-test' },
-          exam: { label: 'Mục tiêu Chứng chỉ HSK · Luyện sát đề thi', cta: 'Vào Thi thử HSK →', href: '#/mock-test' },
+          career: { label: 'Mục tiêu Sự nghiệp · Ưu tiên giao tiếp công sở', cta: 'Kiểm tra tổng hợp →', href: '#/mock-test' },
+          exam: { label: 'Mục tiêu Luyện kiểm tra · Ôn đều 4 kỹ năng nội bộ', cta: 'Vào Kiểm tra tổng hợp →', href: '#/mock-test' },
           travel: { label: 'Mục tiêu Du lịch · Ưu tiên nghe nói thực chiến', cta: 'Mở Radio & Nhập vai →', href: '#/radio' },
           culture: { label: 'Mục tiêu Phim ảnh & Văn hóa · Ưu tiên đọc hiểu', cta: 'Mở Truyện tương tác →', href: '#/stories' },
           brain: { label: 'Mục tiêu Thói quen mỗi ngày · Nhẹ nhàng cùng FSRS', cta: 'Mở Ôn tập FSRS →', href: '#/review' },

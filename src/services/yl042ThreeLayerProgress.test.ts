@@ -131,4 +131,32 @@ describe('SPEC-YL-042 (+ YL-127): Tách tiến bộ 3 lớp độc lập & gỡ 
     expect(note!.textContent).toContain('không phải chứng chỉ khảo thí');
     cleanup();
   });
+
+  it('5) Quét toàn bộ UI & metadata (index.html, manifest, privacy, src/components, src/screens): 0 nhãn dải chứng chỉ tồn dư', () => {
+    const repo = process.cwd();
+    const listTs = (dir: string) =>
+      fs
+        .readdirSync(path.resolve(repo, dir))
+        .filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'))
+        .map((f) => path.join(dir, f));
+    const files = [
+      'index.html',
+      'public/manifest.webmanifest',
+      'public/privacy/index.html',
+      ...listTs('src/components'),
+      ...listTs('src/screens'),
+    ];
+    const forbiddenRe =
+      /HSK\s*1\s*[–-]\s*4|CEFR\s*A1\s*[–-]\s*B2|JLPT\s*N5\s*[–-]\s*N3|N5\s*[–-]\s*N3|Thi thử HSK|Thi thử CEFR|Thi thử JLPT|Lộ trình CEFR|Lộ trình N5|Chứng chỉ HSK|Chứng chỉ CEFR|Chứng chỉ JLPT|examName/i;
+    const violations: string[] = [];
+    for (const rel of files) {
+      const content = fs.readFileSync(path.resolve(repo, rel), 'utf8');
+      content.split(/\r?\n/).forEach((ln, idx) => {
+        if (forbiddenRe.test(ln)) {
+          violations.push(`${rel}:${idx + 1}: ${ln.trim()}`);
+        }
+      });
+    }
+    expect(violations).toEqual([]);
+  });
 });
