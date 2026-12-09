@@ -40,7 +40,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-032 | EN không khoá theo CEFR; JA chia stage theo quota chủ đề, nhãn cấp tự gắn |  |  | CHƯA LÀM |
 | YL-033 | Gõ Hán tự: so khớp tuyệt đối, sai 1 chữ sai cả câu, không chỉ chữ sai | A |  | ĐÃ ĐÓNG |
 | YL-034 | Gõ EN/VI: chuẩn hoá tốt nhưng vẫn là bảng luật cứng | A |  | ĐÃ ĐÓNG |
-| YL-035 | Dictation có type + dữ liệu thật nhưng không màn hình nào render — dữ liệu chết |  |  | CHƯA LÀM |
+| YL-035 | Dictation có type + dữ liệu thật nhưng không màn hình nào render — dữ liệu chết | B | Đang dựng giao diện chép chính tả nối 28/28 bài `dictation` trong `content/stage-{1..4}/lessons.json` qua `ListeningCycle4Step` (4 bước bắt buộc + hỗ trợ gõ/chọn thẻ cho trẻ 4–11) | ĐANG LÀM |
 | YL-036 | Hồ sơ build ghi 6.682 file audio — thực tế 8.463 file | K |  | ĐÃ ĐÓNG |
 | YL-037 | 66 file audio mồ côi không nội dung nào trỏ tới | C |  | ĐÃ ĐÓNG |
 | YL-038 | 1.789 file audio không gắn được câu gốc — không đối chiếu ASR được |  |  | CHƯA LÀM |
@@ -158,7 +158,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-151 | Backfill partOfSpeech/usageNoteVi/literalVi cho 1.091 từ ZH (17% → ≥95%) |  |  | CHƯA LÀM *(đặc tả SPEC-BACKFILL đã được Gaia duyệt ở lượt 7 — chờ thi công)* |
 | YL-152 | Backfill ngữ pháp: phủ GrammarSpotlight 100% topic + bổ sung chuyên đề thiếu hẳn |  |  | CHƯA LÀM *(đặc tả SPEC-BACKFILL đã được Gaia duyệt ở lượt 7 — chờ thi công)* |
 | YL-153 | Dạng bài tự tạo câu (free production) + chấm bằng grader sẵn có | A+B | Engine A (`freeProductionGrader.ts` + `recordFreeProductionPass`) đã đạt ở `YL-132`; Tab B đã rà & hoàn thiện `FreeProductionCard` + cổng `GrammarSpotlight` (`productionPromptVi`, `grammarMustMatchRe`, nút `[data-fp-grammar-complete]` khoá tới khi đạt >= 1 câu, gộp ví dụ ngữ pháp chống sao chép, khoá cứng AI cho hồ sơ trẻ) trên `DuoLessonScreen`/`LangLessonScreen` + `yl153FreeProductionUi.test.ts` (2/2 PASS) | CHỜ NGHIỆM THU |
-| YL-154 | Vòng nghe chuẩn 4 bước cho mọi bài nghe + retention check + shadowing overlay +  |  |  | CHƯA LÀM *(đặc tả SPEC-VONG-HOC đã được Gaia duyệt ở lượt 7 — chờ thi công)* |
+| YL-154 | Vòng nghe chuẩn 4 bước cho mọi bài nghe + retention check + shadowing overlay +  | B *(phần (a) vòng nghe 4 bước + Extensive Listening >= 95%)* | Đang dựng bộ lọc Extensive Listening `>= 95%` trên `Stories`/`Radio`/`LangStories`/`LangRadio`, nối 28 bài `dictation` `YL-035` vào `ListeningCycle4Step` + test | ĐANG LÀM |
 | YL-155 | Hợp nhất lịch ôn FSRS (phần chờ dữ liệu) + re-optimize tham số |  |  | CHƯA LÀM *(đặc tả SPEC-VONG-HOC đã được Gaia duyệt ở lượt 7 — chờ thi công)* |
 | YL-156 | Bản sao tiến độ ngoài máy (đồng bộ) — chống mất trắng tiến độ |  |  | CHƯA LÀM *(đặc tả SPEC-VONG-HOC đã được Gaia duyệt ở lượt 7 — chờ thi công)* |
 | DT2-001 | Không khai band tuổi khi tạo hồ sơ — app không có khái niệm "trẻ em" (KP-01) | B |  | ĐÃ ĐÓNG |
@@ -188,7 +188,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-025 | Biến điệu 一/不 không có quy ước thống nhất trong toàn kho | C |  | CHƯA LÀM |
 | DT2-026 | Quy ước thanh trung tính nửa vời | C |  | CHƯA LÀM |
 | DT2-027 | Track nang-cao stage-1 dùng chính tả khác toàn app + 儿 hoá 3 kiểu viết | C |  | CHƯA LÀM |
-| DT2-028 | Phiên âm câu ví dụ ngữ pháp EN bị cụt ở 11/16 câu — cụt có hệ thống theo unit | C |  | ĐANG LÀM |
+| DT2-028 | Phiên âm câu ví dụ ngữ pháp EN bị cụt ở 11/16 câu — cụt có hệ thống theo unit | C |  | CHỜ NGHIỆM THU *(đã bổ sung IPA trọn câu cho đủ 11/11 câu unit 6–16 trong englishCourse.ts → 16/16 phủ trọn câu; cắm cổng cứng checkEnCoursePhonetics chặn phiên âm cụt + test gieo thử)* |
 | DT2-029 | Một trường phiên âm chứa câu tiếng Việt thay vì IPA | C |  | CHỜ NGHIỆM THU *(đã sửa englishCourse.ts:869 sub='/wɪl fərˈɡet/'; cắm cổng cứng checkEnPhoneticsFormatAndCoverage chặn chữ tiếng Việt trong mọi trường phiên âm EN + test gieo thử)* |
 | DT2-030 | Chữ phồn thể lẫn vào corpus giản thể: 21 lượt / 12 ký tự / 16 câu | C |  | ĐÃ ĐÓNG |
 | DT2-031 | 10 ca cách đọc cấp câu JA sai thật (gồm 1 ca đọc sang từ khác hẳn) | C |  | ĐÃ ĐÓNG |

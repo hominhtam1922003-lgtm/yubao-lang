@@ -512,7 +512,7 @@ const ENGLISH_UNITS: LangUnit[] = [
       explainVi: 'Khi chỉ đường, dùng trực tiếp động từ nguyên thể đứng đầu câu (Go straight, Turn left at the corner).',
       vsVietnameseVi: 'Rất gần tiếng Việt ("Đi thẳng", "Rẽ trái"), chỉ cần nhớ cặp giới từ "next to" (bên cạnh) và "across from" (đối diện).',
       commonMistakeVi: 'Thiếu "to" trong "next to": sai "next the bank" → đúng "next to the bank".',
-      example: { target: 'Turn left at the corner, and the museum is next to the park.', phonetic: '/tɜːrn left æt ðə ˈkɔːrnər/', vi: 'Rẽ trái ở góc phố, bảo tàng nằm ngay cạnh công viên.' },
+      example: { target: 'Turn left at the corner, and the museum is next to the park.', phonetic: '/tɜːrn left æt ðə ˈkɔːrnər, ænd ðə mjuˈziːəm ɪz nekst tuː ðə pɑːrk/', vi: 'Rẽ trái ở góc phố, bảo tàng nằm ngay cạnh công viên.' },
     },
     patterns: [
       {
@@ -598,7 +598,7 @@ const ENGLISH_UNITS: LangUnit[] = [
       explainVi: 'Dùng "should" (nên) và "shouldn\'t" (không nên) để khuyên ai đó làm gì; động từ sau đó luôn ở dạng nguyên thể.',
       vsVietnameseVi: 'Giống hệt chữ "nên / không nên" trong tiếng Việt.',
       commonMistakeVi: 'Sai "You should to rest" → Đúng "You should rest".',
-      example: { target: 'You should drink warm water and take a rest.', phonetic: '/juː ʃʊd drɪŋk wɔːrm ˈwɔːtər/', vi: 'Bạn nên uống nước ấm và nghỉ ngơi.' },
+      example: { target: 'You should drink warm water and take a rest.', phonetic: '/juː ʃʊd drɪŋk wɔːrm ˈwɔːtər ænd teɪk ə rest/', vi: 'Bạn nên uống nước ấm và nghỉ ngơi.' },
     },
     patterns: [
       {
@@ -683,7 +683,7 @@ const ENGLISH_UNITS: LangUnit[] = [
       explainVi: 'Dùng "be going to" khi bạn đã lên kế hoạch hoặc dự định sẵn cho cuối tuần / tương lai gần.',
       vsVietnameseVi: 'Tương đương "định sẽ / sắp sửa" trong tiếng Việt.',
       commonMistakeVi: 'Quên to-be: sai "I going to watch a movie" → đúng "I am going to watch a movie".',
-      example: { target: 'We are going to watch a movie this Saturday.', phonetic: '/wiː ɑːr ˈɡoʊɪŋ tuː wɑːtʃ ə ˈmuːvi/', vi: 'Thứ Bảy này chúng tôi dự định đi xem phim.' },
+      example: { target: 'We are going to watch a movie this Saturday.', phonetic: '/wiː ɑːr ˈɡoʊɪŋ tuː wɑːtʃ ə ˈmuːvi ðɪs ˈsætərdeɪ/', vi: 'Thứ Bảy này chúng tôi dự định đi xem phim.' },
     },
     patterns: [
       {
@@ -772,7 +772,7 @@ const ENGLISH_UNITS: LangUnit[] = [
       explainVi: 'Dùng Hiện tại hoàn thành cho hành động vừa xong, kinh nghiệm sống hoặc việc bắt đầu trong quá khứ kéo dài đến hiện tại.',
       vsVietnameseVi: 'Tương đương "đã ... rồi" hoặc "đã làm được bao lâu" trong tiếng Việt.',
       commonMistakeVi: 'Dùng nhầm Quá khứ đơn với "since / for": sai "I work here since 2022" → đúng "I have worked here since 2022".',
-      example: { target: 'I have finished the report before the deadline.', phonetic: '/aɪ hæv ˈfɪnɪʃt ðə rɪˈpɔːrt/', vi: 'Tôi đã hoàn thành báo cáo trước hạn chót.' },
+      example: { target: 'I have finished the report before the deadline.', phonetic: '/aɪ hæv ˈfɪnɪʃt ðə rɪˈpɔːrt bɪˈfɔːr ðə ˈdedlaɪn/', vi: 'Tôi đã hoàn thành báo cáo trước hạn chót.' },
     },
     patterns: [
       {
@@ -857,7 +857,7 @@ const ENGLISH_UNITS: LangUnit[] = [
       explainVi: 'Diễn tả tình huống có thật có thể xảy ra ở hiện tại hoặc tương lai.',
       vsVietnameseVi: 'Giống "Nếu ... thì sẽ ...", nhưng KHÔNG dùng "will" trong vế "If"!',
       commonMistakeVi: 'Sai "If it will rain, I will stay home" → Đúng "If it rains, I will stay home".',
-      example: { target: 'If the internet drops, I will reconnect right away.', phonetic: '/ɪf ði ˈɪntərnet drɑːps/', vi: 'Nếu mạng bị rớt, tôi sẽ kết nối lại ngay.' },
+      example: { target: 'If the internet drops, I will reconnect right away.', phonetic: '/ɪf ði ˈɪntərnet drɑːps, aɪ wɪl ˌriːkəˈnekt raɪt əˈweɪ/', vi: 'Nếu mạng bị rớt, tôi sẽ kết nối lại ngay.' },
     },
     patterns: [
       {
@@ -866,7 +866,7 @@ const ENGLISH_UNITS: LangUnit[] = [
         promptVi: 'Chọn động từ ở Hiện tại đơn cho vế điều kiện "If":',
         choices: [
           { text: 'forget', sub: '/fərˈɡet/', vi: 'quên' },
-          { text: 'will forget', sub: 'sai ngữ pháp sau If', vi: 'không dùng will sau If' },
+          { text: 'will forget', sub: '/wɪl fərˈɡet/', vi: 'không dùng will sau If' },
           { text: 'forgot', sub: '/fərˈɡɑːt/', vi: 'quá khứ' },
         ],
         answer: 'forget',
@@ -940,7 +940,7 @@ const ENGLISH_UNITS: LangUnit[] = [
       explainVi: 'Dùng Quá khứ tiếp diễn cho bối cảnh đang diễn ra, và Quá khứ đơn cho sự việc bất ngờ chen ngang.',
       vsVietnameseVi: 'Tương đương "Trong lúc tôi đang ... thì đột nhiên ...".',
       commonMistakeVi: 'Quên chia Quá khứ cho động từ bất quy tắc (go→went, see→saw, meet→met).',
-      example: { target: 'While I was walking in Kyoto, I met an old friend.', phonetic: '/waɪl aɪ wəz ˈwɔːkɪŋ ɪn ˈkjoʊtoʊ/', vi: 'Trong lúc đang đi dạo ở Kyoto, tôi gặp một người bạn cũ.' },
+      example: { target: 'While I was walking in Kyoto, I met an old friend.', phonetic: '/waɪl aɪ wəz ˈwɔːkɪŋ ɪn ˈkjoʊtoʊ, aɪ met ən oʊld frend/', vi: 'Trong lúc đang đi dạo ở Kyoto, tôi gặp một người bạn cũ.' },
     },
     patterns: [
       {
@@ -1022,7 +1022,7 @@ const ENGLISH_UNITS: LangUnit[] = [
       explainVi: 'Rất hay dùng khi giới thiệu món ăn, lễ hội hoặc công trình văn hóa (is celebrated, is made from, was built).',
       vsVietnameseVi: 'Tương đương "được tổ chức / được làm từ / được xây dựng".',
       commonMistakeVi: 'Thiếu động từ to-be trong bị động: sai "Tet celebrated in spring" → đúng "Tet is celebrated in spring".',
-      example: { target: 'Pho is made from rice noodles and slow-cooked broth.', phonetic: '/fɜːr ɪz meɪd frʌm raɪs ˈnuːdəlz/', vi: 'Phở được làm từ bánh phở gạo và nước dùng ninh chậm.' },
+      example: { target: 'Pho is made from rice noodles and slow-cooked broth.', phonetic: '/fɜːr ɪz meɪd frʌm raɪs ˈnuːdəlz ænd ˌsloʊˈkʊkt brɔːθ/', vi: 'Phở được làm từ bánh phở gạo và nước dùng ninh chậm.' },
     },
     patterns: [
       {
@@ -1107,7 +1107,7 @@ const ENGLISH_UNITS: LangUnit[] = [
       explainVi: 'Dùng "would / could" giúp lời đề nghị trong đàm phán trở nên mềm mỏng, chuyên nghiệp thay vì ép buộc.',
       vsVietnameseVi: 'Giống cách nói khéo "Nếu chúng ta có thể... thì sẽ thuận lợi hơn rất nhiều".',
       commonMistakeVi: 'Nói quá cứng "You must reduce the price" → lịch sự chuẩn B2: "Would it be possible to adjust the pricing?".',
-      example: { target: 'If we extended the timeline by a week, we could guarantee top quality.', phonetic: '/ɪf wiː ɪkˈstendɪd ðə ˈtaɪmlaɪn/', vi: 'Nếu gia hạn tiến độ thêm một tuần, chúng tôi có thể đảm bảo chất lượng tốt nhất.' },
+      example: { target: 'If we extended the timeline by a week, we could guarantee top quality.', phonetic: '/ɪf wiː ɪkˈstendɪd ðə ˈtaɪmlaɪn baɪ ə wiːk, wiː kʊd ˌɡærənˈtiː tɑːp ˈkwɑːləti/', vi: 'Nếu gia hạn tiến độ thêm một tuần, chúng tôi có thể đảm bảo chất lượng tốt nhất.' },
     },
     patterns: [
       {
@@ -1189,7 +1189,7 @@ const ENGLISH_UNITS: LangUnit[] = [
       explainVi: 'Dùng "Despite" trước cụm danh từ (khác "Although" đứng trước mệnh đề S+V) và "therefore/consequently" để chốt hệ quả.',
       vsVietnameseVi: 'Phân biệt cực rõ: "Although it rained" (Mặc dù trời mưa) vs "Despite the rain" (Bất chấp cơn mưa).',
       commonMistakeVi: 'Sai "Despite of the challenge" → Đúng "Despite the challenge" (KHÔNG có "of" sau Despite!).',
-      example: { target: 'Despite the challenges, renewable energy is expanding rapidly.', phonetic: '/dɪˈspaɪt ðə ˈtʃælɪndʒɪz/', vi: 'Bất chấp các thách thức, năng lượng tái tạo đang mở rộng nhanh chóng.' },
+      example: { target: 'Despite the challenges, renewable energy is expanding rapidly.', phonetic: '/dɪˈspaɪt ðə ˈtʃælɪndʒɪz, rɪˈnjuːəbl ˈenərdʒi ɪz ɪkˈspændɪŋ ˈræpɪdli/', vi: 'Bất chấp các thách thức, năng lượng tái tạo đang mở rộng nhanh chóng.' },
     },
     patterns: [
       {
@@ -1271,7 +1271,7 @@ const ENGLISH_UNITS: LangUnit[] = [
       explainVi: 'Người bản xứ dùng cụm động từ cực nhiều trong giao tiếp hằng ngày. Chú ý "look forward to" đi với V-ing!',
       vsVietnameseVi: 'Không dịch từng từ lẻ (vd "break a leg" nghĩa là "chúc may mắn", không phải gãy chân!).',
       commonMistakeVi: 'Sai "I look forward to see you" → Đúng "I look forward to seeing you".',
-      example: { target: 'I really look forward to seeing you next week.', phonetic: '/aɪ ˈriːəli lʊk ˈfɔːrwərd tuː ˈsiːɪŋ juː/', vi: 'Tôi thực sự mong chờ được gặp bạn vào tuần tới.' },
+      example: { target: 'I really look forward to seeing you next week.', phonetic: '/aɪ ˈriːəli lʊk ˈfɔːrwərd tuː ˈsiːɪŋ juː nekst wiːk/', vi: 'Tôi thực sự mong chờ được gặp bạn vào tuần tới.' },
     },
     patterns: [
       {
@@ -1353,7 +1353,7 @@ const ENGLISH_UNITS: LangUnit[] = [
       explainVi: 'Mệnh đề quan hệ giúp bạn ghép 2 câu ngắn đơn điệu thành 1 câu trôi chảy, giàu thông tin chuẩn B2.',
       vsVietnameseVi: 'Tương đương chữ "người mà / cái mà" trong tiếng Việt, nhưng tiếng Anh KHÔNG lặp lại đại từ sau nó.',
       commonMistakeVi: 'Sai "The book which I read it" → Đúng "The book which I read" (bỏ "it"!).',
-      example: { target: 'She is the mentor who inspired me to speak confidently.', phonetic: '/ʃiː ɪz ðə ˈmentɔːr huː ɪnˈspaɪərd miː/', vi: 'Cô ấy là người hướng dẫn đã truyền cảm hứng cho tôi nói tự tin.' },
+      example: { target: 'She is the mentor who inspired me to speak confidently.', phonetic: '/ʃiː ɪz ðə ˈmentɔːr huː ɪnˈspaɪərd miː tuː spiːk ˈkɑːnfɪdəntli/', vi: 'Cô ấy là người hướng dẫn đã truyền cảm hứng cho tôi nói tự tin.' },
     },
     patterns: [
       {

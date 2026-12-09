@@ -937,6 +937,84 @@ export function checkZhGlossSafety({ root = DEFAULT_ROOT } = {}) {
   return { ok: errors.length === 0, errors };
 }
 
+// =========================================================================
+// 13. DT2-029 + DT2-028 — EN phonetics: no Vietnamese text in IPA/sub fields & full-sentence grammar IPA coverage
+// =========================================================================
+export function verifyEnPhoneticNoVietnamese(phonetic) {
+  const s = String(phonetic || '').trim();
+  if (!s) return { ok: true, issues: [] };
+  if (VI_DIACRITIC_RE.test(s) || /[áàảãạéèẻẽẹíìỉĩịóòỏõọúùủũụýỳỷỹỵ]/i.test(s)) {
+    return { ok: false, issues: [`VI_TEXT_IN_EN_PHONETIC:${s}`] };
+  }
+  return { ok: true, issues: [] };
+}
+
+export function verifyEnGrammarPhoneticCoverage(target, phonetic) {
+  const tWords = String(target || '')
+    .replace(/[^A-Za-z0-9'\-\s]/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  const pTokens = String(phonetic || '')
+    .replace(/[\/,.;:!?()]/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (tWords.length >= 4 && pTokens.length < Math.max(3, tWords.length - 2)) {
+    return { ok: false, targetWords: tWords.length, phoneticTokens: pTokens.length, issue: `TRUNCATED_EN_PHONETIC:${pTokens.length}/${tWords.length}` };
+  }
+  return { ok: true, targetWords: tWords.length, phoneticTokens: pTokens.length };
+}
+
+export function checkEnCoursePhonetics({ root = DEFAULT_ROOT } = {}) {
+  const srcPath = path.join(root, 'src/data/lang/englishCourse.ts');
+  const src = fs.readFileSync(srcPath, 'utf8');
+  const dt2029Errors = [];
+  const dt2028Errors = [];
+  let subChecked = 0;
+  let grammarChecked = 0;
+
+  // Check every sub: '...' in englishCourse.ts (DT2-029)
+  const subRe = /sub:\s*'([^']+)'/g;
+  let m;
+  while ((m = subRe.exec(src))) {
+    subChecked++;
+    const res = verifyEnPhoneticNoVietnamese(m[1]);
+    if (!res.ok) dt2029Errors.push({ field: 'sub', value: m[1], issues: res.issues });
+  }
+  // Check every phonetic: '...' in englishCourse.ts (DT2-029)
+  const phRe = /phonetic:\s*'([^']+)'/g;
+  while ((m = phRe.exec(src))) {
+    const res = verifyEnPhoneticNoVietnamese(m[1]);
+    if (!res.ok) dt2029Errors.push({ field: 'phonetic', value: m[1], issues: res.issues });
+  }
+  // Check every EN words.json phonetic (DT2-029)
+  for (const s of [1, 2, 3, 4]) {
+    const abs = path.join(root, `content/en/stage-${s}/words.json`);
+    if (!fs.existsSync(abs)) continue;
+    const raw = JSON.parse(fs.readFileSync(abs, 'utf8'));
+    for (const w of Array.isArray(raw) ? raw : raw.words || []) {
+      const res = verifyEnPhoneticNoVietnamese(w.phonetic);
+      if (!res.ok) dt2029Errors.push({ file: `content/en/stage-${s}/words.json`, id: w.id, value: w.phonetic, issues: res.issues });
+    }
+  }
+  // Check all 16 grammar example pairs in englishCourse.ts (DT2-028)
+  const exRe = /example:\s*\{\s*target:\s*'([^']+)',\s*phonetic:\s*'([^']+)'/g;
+  while ((m = exRe.exec(src))) {
+    grammarChecked++;
+    const cov = verifyEnGrammarPhoneticCoverage(m[1], m[2]);
+    if (!cov.ok) dt2028Errors.push({ target: m[1], phonetic: m[2], ...cov });
+  }
+
+  return {
+    ok: dt2029Errors.length === 0 && dt2028Errors.length === 0,
+    subChecked,
+    grammarChecked,
+    dt2029Errors,
+    dt2028Errors,
+  };
+}
+
 export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2017 = checkEnIpaAgainstCmudict({ root });
   const yl028 = checkZhPinyinIntegrity({ root });
@@ -950,12 +1028,13 @@ export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const yl048 = checkZhLatinPolicy({ root });
   const yl022 = checkAllLessonsUniqueOptions({ root });
   const yl024_025 = checkZhGlossSafety({ root });
+  const dt2028_029 = checkEnCoursePhonetics({ root });
 
   const ok =
     dt2017.ok && yl028.ok && yl029.ok && dt2030.ok && yl073.ok &&
     dt2032.ok && dt2034.ok && dt2035.ok && yl046.ok && yl048.ok &&
-    yl022.ok && yl024_025.ok;
-  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025 };
+    yl022.ok && yl024_025.ok && dt2028_029.ok;
+  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029 };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -975,6 +1054,7 @@ if (isMain) {
     yl048_zhLatinPolicy: { fieldsChecked: res.yl048.fieldsChecked, allowedExceptions: res.yl048.allowedExceptionsCount, violations: res.yl048.violations.length },
     yl022_uniqueOptions: { exercisesChecked: res.yl022.exercisesChecked, errors: res.yl022.errors.length },
     yl024_025_zhGlossSafety: { errors: res.yl024_025.errors.length },
+    dt2028_029_enPhonetics: { subChecked: res.dt2028_029.subChecked, grammarChecked: res.dt2028_029.grammarChecked, dt2029Errors: res.dt2028_029.dt2029Errors.length, dt2028Errors: res.dt2028_029.dt2028Errors.length },
   }, null, 2));
   if (!res.ok) {
     if (res.dt2017.errors.length) console.error('[DT2-017 errors]:', res.dt2017.errors.slice(0, 15));
@@ -992,7 +1072,9 @@ if (isMain) {
     if (res.yl048.violations.length) console.error('[YL-048 ZH Latin policy violations]:', res.yl048.violations.slice(0, 15));
     if (res.yl022.errors.length) console.error('[YL-022 duplicate exercise options]:', res.yl022.errors);
     if (res.yl024_025.errors.length) console.error('[YL-024/025 ZH gloss safety errors]:', res.yl024_025.errors);
+    if (res.dt2028_029.dt2029Errors.length) console.error('[DT2-029 VI text in EN phonetics]:', res.dt2028_029.dt2029Errors);
+    if (res.dt2028_029.dt2028Errors.length) console.error('[DT2-028 truncated EN grammar phonetics]:', res.dt2028_029.dt2028Errors);
     process.exit(1);
   }
-  console.log('[qa:readings] PASS — DT2-017, YL-028, YL-029, DT2-030, YL-073, DT2-031/032, DT2-034, DT2-035, YL-046, YL-048, YL-022, YL-024/025 all green.');
+  console.log('[qa:readings] PASS — DT2-017, YL-028, YL-029, DT2-030, YL-073, DT2-031/032, DT2-034, DT2-035, YL-046, YL-048, YL-022, YL-024/025, DT2-028/029 all green.');
 }
