@@ -568,12 +568,12 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     </div>`;
   };
 
-  const renderPeekHtml = (): string => {
+  const renderPeekHtml = (showHints: boolean): string => {
     if (!peekWord) return '';
     return `
       <div class="ac-peek-popover">
         <div>
-          <div style="font-size:19px;font-weight:800;color:var(--ac-ink);">${escapeHtml(peekWord.text)} <span style="font-size:13.5px;color:var(--ac-brand-text);font-weight:700;">${escapeHtml(peekWord.sub)}</span></div>
+          <div style="font-size:19px;font-weight:800;color:var(--ac-ink);">${escapeHtml(peekWord.text)} ${showHints && peekWord.sub ? `<span data-tile-phonetic style="font-size:13.5px;color:var(--ac-brand-text);font-weight:700;">${escapeHtml(peekWord.sub)}</span>` : ''}</div>
           <div style="font-size:13.5px;color:var(--ac-ink-2);font-weight:600;margin-top:2px;">${escapeHtml(peekWord.vi)}</div>
         </div>
         <div style="display:flex;gap:6px;">
@@ -1468,11 +1468,10 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         : supportAutoHints
           ? true
           : showHints && !isHardBirdbrain;
-    const effHints = feedback
-      ? true
-      : isPlacement
-        ? !q.hideHintsBeforeAnswer
-        : effectiveToggleHints;
+    // D2: Giữ đúng trạng thái công tắc IPA/Phiên âm ngay cả sau khi trả lời (kể cả khung phản hồi & tra cứu chạm chữ).
+    const effHints = isPlacement
+      ? Boolean(feedback || !q.hideHintsBeforeAnswer)
+      : effectiveToggleHints;
 
     let bodyHtml = '';
 
@@ -1548,7 +1547,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
               <button type="button" class="yw-match-card ${isPreschool ? 'kids-option-card' : ''} ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''} ${feedback ? 'disabled' : ''}>
                 ${isPreschool ? renderVisualCueTileHtml(foundW?.meaningVi ?? o.label, o.label, 54) : ''}
                 <span style="font-size:21px;font-weight:800;">${escapeHtml(o.label)}</span>
-                ${(feedback || effHints) && optPh ? `<span data-tile-phonetic style="font-size:12.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(optPh)}</span>` : ''}
+                ${effHints && optPh ? `<span data-tile-phonetic style="font-size:12.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(optPh)}</span>` : ''}
               </button>
             `;
             })
@@ -1660,7 +1659,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                      <button type="button" class="btn btn-sm btn-soft" data-ls-play="1" style="margin-top:8px;">Nghe gợi ý</button>`
             }
           </div>
-          ${toVi ? renderPeekHtml() : ''}
+          ${toVi ? renderPeekHtml(effHints) : ''}
         </div>
         ${
           useKeyboard
@@ -1792,10 +1791,31 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
 
     document.querySelector('.feedback-bar')?.remove();
     if (feedback) {
+      const stripPhoneticIfHidden = (raw: string): string => {
+        if (effHints) return raw;
+        let out = raw;
+        const candidates = [q.phonetic, q.sourceWord?.phonetic, q.reading, q.sentenceReading]
+          .map((s) => s?.trim())
+          .filter((s): s is string => Boolean(s && s !== q.targetText && s !== q.sentenceTarget));
+        for (const ph of candidates) {
+          const escaped = ph.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          out = out.replace(new RegExp(`\\s*\\(${escaped}\\)`, 'gi'), '');
+          if (ph.startsWith('/') && ph.endsWith('/')) {
+            out = out.replace(new RegExp(`\\s*${escaped}`, 'g'), '');
+          }
+        }
+        // Gỡ thêm IPA dạng (/.../) hoặc /.../ còn sót trong giải thích EN khi nút IPA đang Tắt
+        if (lang === 'en') {
+          out = out.replace(/\s*\(\/[^/]+\/\)/g, '').replace(/\s*\/[^/\s][^/]*\//g, '');
+        }
+        return out.replace(/\s{2,}/g, ' ').trim();
+      };
       const bar = document.createElement('div');
       bar.className = `feedback-bar ${feedback.ungraded ? 'is-neutral' : feedback.ok ? 'is-ok' : 'is-err'} ${isPreschool ? 'is-age-4-6' : ''}`;
-      const adaptedFeedbackMsg = adaptExplanationForAgeBand(feedback.msg, ageBand);
-      const adaptedCoach = feedback.coach ? adaptExplanationForAgeBand(feedback.coach, ageBand) : null;
+      const adaptedFeedbackMsg = adaptExplanationForAgeBand(stripPhoneticIfHidden(feedback.msg), ageBand);
+      const adaptedCoach = feedback.coach
+        ? adaptExplanationForAgeBand(stripPhoneticIfHidden(feedback.coach), ageBand)
+        : null;
       const deeperNote = adaptedCoach?.deeperVi ?? adaptedFeedbackMsg.deeperVi;
       const feedbackSpeech = feedback.ok
         ? `Giỏi lắm! ${adaptedFeedbackMsg.simpleVi}`

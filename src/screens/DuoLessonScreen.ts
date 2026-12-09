@@ -627,14 +627,14 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     </div>`;
   };
 
-  const renderPeekPopoverHtml = (): string => {
+  const renderPeekPopoverHtml = (showPinyin: boolean): string => {
     if (!peekToken) return '';
     return `
       <div class="ac-peek-popover">
         <div>
           <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;">
             <span class="hanzi" style="font-size:22px;">${escapeHtml(formatHanziForDisplay(peekToken.hanzi))}</span>
-            ${peekToken.pinyin ? `<span class="pinyin" style="font-size:15px;">${colorizeTonePinyin(peekToken.pinyin)}</span>` : ''}
+            ${showPinyin && peekToken.pinyin ? `<span class="pinyin" style="font-size:15px;">${colorizeTonePinyin(peekToken.pinyin)}</span>` : ''}
           </div>
           <div style="font-size:13.5px;color:var(--ac-ink-2);font-weight:600;margin-top:2px;">${escapeHtml(peekToken.vi)}</div>
         </div>
@@ -1717,10 +1717,12 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       return showPinyin && !hideByNew;
     };
     const effectiveTogglePy = resolveEffectiveTogglePy(q);
-    const effectiveShowPy = feedback
-      ? true
-      : isPlacement
-        ? !q.hidePinyinBeforeAnswer
+    // D2: Tôn trọng công tắc Pinyin ở cả trước lẫn sau khi trả lời (kể cả khung phản hồi & tra cứu chạm chữ).
+    // Chỉ riêng bài xếp lớp (không có nút gạt) và bài nhận diện thanh điệu (khoá D-07 trước khi trả lời) mới tự mở sau khi chấm.
+    const effectiveShowPy = isPlacement
+      ? Boolean(feedback || !q.hidePinyinBeforeAnswer)
+      : isToneQuiz
+        ? Boolean(feedback)
         : effectiveTogglePy;
     const retryBanner = q.isRetry
       ? `<div style="padding:10px 14px;border-radius:14px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.4);font-size:13.5px;font-weight:700;color:var(--ac-gold-deep);margin-bottom:14px;">Ôn lại câu vừa nhầm — hoàn thành đúng để ghi nhớ chắc chắn.</div>`
@@ -1746,7 +1748,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                   </div>`
                 : ''
             }
-            ${renderPeekPopoverHtml()}
+            ${renderPeekPopoverHtml(effectiveShowPy)}
           </div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(${isPreschool ? '180px' : '220px'},1fr));gap:12px;">
@@ -1804,7 +1806,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                 <button type="button" class="yw-match-card ${isPreschool ? 'kids-option-card' : ''} ${isRight ? 'is-correct' : ''}" data-duo-opt="${escapeHtml(opt.value)}" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''} ${feedback ? 'disabled' : ''}>
                   ${isPreschool ? renderVisualCueTileHtml(matchW?.meaningVi ?? opt.label, opt.label, 54) : ''}
                   <span class="hanzi" style="font-size:34px;">${escapeHtml(formatHanziForDisplay(opt.label))}</span>
-                  ${(feedback || effectiveShowPy) && optPy ? `<span class="pinyin" data-tile-phonetic style="font-size:14.5px;">${colorizeTonePinyin(optPy)}</span>` : ''}
+                  ${effectiveShowPy && optPy ? `<span class="pinyin" data-tile-phonetic style="font-size:14.5px;">${colorizeTonePinyin(optPy)}</span>` : ''}
                 </button>
               `;
             })
@@ -1836,7 +1838,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
               <button type="button" class="btn btn-sm btn-soft" data-duo-play="0.72">${UI_SVG.slow} Đọc chậm</button>
             </div>
           </div>
-          ${renderPeekPopoverHtml()}
+          ${renderPeekPopoverHtml(effectiveShowPy)}
         </div>
         ${renderWordBankBlock(false)}
       `;
@@ -2055,7 +2057,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             ${renderPeekableSentence(q.hanzi ?? '', 34)}
             <div style="font-size:14.5px;color:var(--ac-muted);">${escapeHtml(q.meaningVi ?? '')}</div>
           </div>
-          ${renderPeekPopoverHtml()}
+          ${renderPeekPopoverHtml(effectiveShowPy)}
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
           <button type="button" class="btn btn-listen" data-duo-play="1">${UI_SVG.speaker} Nghe mẫu</button>
@@ -2310,10 +2312,26 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     // Thanh phản hồi cố định đáy chuẩn Duolingo
     document.querySelector('.feedback-bar')?.remove();
     if (feedback) {
+      const stripPinyinIfHidden = (raw: string): string => {
+        if (effectiveShowPy) return raw;
+        let out = raw;
+        const candidates = [q.pinyin, q.sentencePinyin, q.sourceWord?.pinyin]
+          .map((s) => s?.trim())
+          .filter((s): s is string => Boolean(s));
+        for (const py of candidates) {
+          const escaped = py.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          out = out.replace(new RegExp(`\\s*\\(${escaped}\\)`, 'gi'), '');
+        }
+        // Gỡ thêm mọi cụm ngoặc đơn mang dấu thanh Pinyin ngay sau Hán tự (vd: "你好 (nǐ hǎo)")
+        out = out.replace(/([\u4e00-\u9fff])\s*\([^)]*[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ][^)]*\)/gi, '$1');
+        return out.replace(/\s{2,}/g, ' ').trim();
+      };
       const bar = document.createElement('div');
       bar.className = `feedback-bar ${feedback.ungraded ? 'is-neutral' : feedback.ok ? 'is-ok' : 'is-err'} ${isPreschool ? 'is-age-4-6' : ''}`;
-      const adaptedFeedbackMsg = adaptExplanationForAgeBand(feedback.msg, ageBand);
-      const adaptedCoach = feedback.coach ? adaptExplanationForAgeBand(feedback.coach, ageBand) : null;
+      const adaptedFeedbackMsg = adaptExplanationForAgeBand(stripPinyinIfHidden(feedback.msg), ageBand);
+      const adaptedCoach = feedback.coach
+        ? adaptExplanationForAgeBand(stripPinyinIfHidden(feedback.coach), ageBand)
+        : null;
       const deeperNote = adaptedCoach?.deeperVi ?? adaptedFeedbackMsg.deeperVi;
       const feedbackSpeech = feedback.ok
         ? `Giỏi lắm! ${adaptedFeedbackMsg.simpleVi}`
