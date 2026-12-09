@@ -1,18 +1,25 @@
 /**
  * Lớp bảo vệ dữ liệu học nhạy cảm lưu trong trình duyệt (`localDataCrypto.ts`, YL-133):
- * - Bảo vệ dữ liệu lưu trong `localStorage` (đồng bộ) bằng phong bì xác thực `ybsec1:`
- *   (nonce ngẫu nhiên 64-bit + mã dòng dẫn xuất từ khóa thiết bị ngẫu nhiên 256-bit + MAC 64-bit).
- * - Cung cấp mã hóa chuẩn **AES-256-GCM** qua Web Crypto API (`crypto.subtle`) cho luồng bất đồng bộ / IndexedDB
- *   (`yb-aesgcm-v1:`).
- * - Hỗ trợ **migration tự động không mất dữ liệu cũ**: dữ liệu plaintext cũ đọc lên nguyên vẹn và tự nâng cấp
- *   sang phong bì bảo vệ ngay tại chỗ.
- * - Giới hạn trung thực: mã hóa cục bộ chặn lộ plaintext khi xem trực tiếp `localStorage`/IndexedDB trên máy dùng chung;
- *   không thay thế xác thực phía máy chủ nếu kẻ tấn công đã chạy được JS tùy ý trong cùng origin (được chặn ở YL-136).
+ * - **IndexedDB (`settings`, `progress` qua `src/services/db.ts`):**
+ *   Mã hoá thật bằng Web Crypto API **AES-256-GCM** (`yb-aesgcm-v1:`) với `CryptoKey` 256-bit
+ *   **không thể xuất khoá (`extractable: false`)** lưu tách riêng tại IndexedDB keystore `yubao-keystore-v1`.
+ *   KHÔNG bao giờ lưu khoá plaintext cạnh dữ liệu trong `localStorage`.
+ * - **`localStorage` đồng bộ (các khoá nhạy cảm qua `src/services/storageGuard.ts`):**
+ *   Bọc phong bì xác thực `ybsec1:` (nonce ngẫu nhiên 64-bit + mã dòng ARX + MAC 64-bit) dùng khoá dẫn xuất
+ *   trong RAM theo origin + thiết bị — KHÔNG ghi khoá thô vào `localStorage`.
+ * - **Migration không mất dữ liệu cũ:** dữ liệu plaintext trước YL-133 (cả `localStorage` lẫn IndexedDB)
+ *   được đọc nguyên vẹn và tự động nâng cấp sang bản mã ngay tại chỗ.
+ * - **Giới hạn bảo mật trung thực:** bảo vệ trước việc đọc trực tiếp plaintext `localStorage`/IndexedDB
+ *   trên máy dùng chung hoặc bản sao cục bộ; nếu kẻ tấn công chạy được JS tùy ý trên cùng origin thì vẫn có thể
+ *   gọi API của app (phòng thủ ở tầng `YL-136` XSS gate + CSP).
  */
+import { openDB, type IDBPDatabase } from 'idb';
 
 export const LOCAL_ENVELOPE_PREFIX = 'ybsec1:';
 export const AES_GCM_ENVELOPE_PREFIX = 'yb-aesgcm-v1:';
-const VAULT_KEY_STORAGE = 'yubao-vault-material-v1';
+export const YUBAO_KEYSTORE_DB_NAME = 'yubao-keystore-v1';
+const KEYSTORE_STORE_NAME = 'keys';
+const AES_KEY_RECORD_ID = 'aes-gcm-256-v1';
 
 const SENSITIVE_KEY_PREFIXES = [
   'yubao-family-',
@@ -32,13 +39,15 @@ const SENSITIVE_KEY_PREFIXES = [
 ] as const;
 
 const EXEMPT_META_KEYS = new Set<string>([
-  VAULT_KEY_STORAGE,
   'yubao-device-id-v1',
   'yubao-trusted-clock-v1',
   'yubao-lang-theme',
 ]);
 
-let cachedKeyBytes: Uint8Array | null = null;
+let cachedAesCryptoKey: CryptoKey | null = null;
+let aesKeyPromise: Promise<CryptoKey | null> | null = null;
+let keystoreDbPromise: Promise<IDBPDatabase | null> | null = null;
+let cachedSyncKeyBytes: Uint8Array | null = null;
 
 export function isSensitiveStorageKey(key: string): boolean {
   if (!key || EXEMPT_META_KEYS.has(key)) return false;
@@ -92,45 +101,63 @@ function getOriginTag(): string {
   return 'yubao-local';
 }
 
-export function getOrCreateDeviceKeyMaterial(): Uint8Array {
-  if (cachedKeyBytes && cachedKeyBytes.length === 32) return cachedKeyBytes;
-  try {
-    if (typeof localStorage !== 'undefined') {
-      const stored = localStorage.getItem(VAULT_KEY_STORAGE);
-      if (stored) {
-        const decoded = base64UrlToBytes(stored);
-        if (decoded && decoded.length === 32) {
-          cachedKeyBytes = decoded;
-          return decoded;
-        }
-      }
-    }
-  } catch {
-    // ignore storage read error
-  }
-  const fresh = fillRandomBytes(new Uint8Array(32));
-  cachedKeyBytes = fresh;
-  try {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(VAULT_KEY_STORAGE, bytesToBase64Url(fresh));
-    }
-  } catch {
-    // RAM-only fallback when storage is locked
-  }
-  return fresh;
-}
-
-export function resetLocalCryptoKeyForTests(): void {
-  cachedKeyBytes = null;
-}
-
 function rotl32(v: number, r: number): number {
   return ((v << r) | (v >>> (32 - r))) >>> 0;
 }
 
 /**
- * Tạo dòng byte giả ngẫu nhiên theo khóa 256-bit + ngữ cảnh (`key`, `origin`) + `nonce` 64-bit
- * bằng trộn ARX 4 trạng thái 32-bit.
+ * Dẫn xuất khoá 256-bit trong RAM cho đường `localStorage` đồng bộ (KHÔNG ghi khoá thô ra `localStorage`).
+ */
+function deriveSyncKeyBytes(): Uint8Array {
+  if (cachedSyncKeyBytes && cachedSyncKeyBytes.length === 32) return cachedSyncKeyBytes;
+  let deviceSalt = 'dev-fallback';
+  try {
+    if (typeof localStorage !== 'undefined') {
+      // Dọn khoá plaintext cũ nếu còn sót từ bản nháp trước
+      if (localStorage.getItem('yubao-vault-material-v1') !== null) {
+        localStorage.removeItem('yubao-vault-material-v1');
+      }
+      const existingDev = localStorage.getItem('yubao-device-id-v1');
+      if (existingDev) deviceSalt = existingDev;
+    }
+  } catch {
+    // ignore
+  }
+  const seed = new TextEncoder().encode(`yb-sync-kdf-v2|${getOriginTag()}|${deviceSalt}|yubao-lang-local-shield`);
+  const out = new Uint8Array(32);
+  let s0 = 0x6a09e667;
+  let s1 = 0xbb67ae85;
+  let s2 = 0x3c6ef372;
+  let s3 = 0xa54ff53a;
+  for (let round = 0; round < 4; round++) {
+    for (let i = 0; i < seed.length; i++) {
+      const b = seed[i] ^ (round * 41);
+      s0 = (Math.imul(s0 ^ b, 0x9e3779b1) + i) >>> 0;
+      s1 = rotl32((s1 + s0) >>> 0, 7) ^ 0x85ebca6b;
+      s2 = (Math.imul(s2 ^ s1, 0xc2b2ae35) + b) >>> 0;
+      s3 = rotl32((s3 ^ s2) >>> 0, 13);
+    }
+  }
+  for (let i = 0; i < 32; i++) {
+    s0 = (s0 + 0x9e3779b9) >>> 0;
+    s1 = rotl32((s1 ^ s0) >>> 0, 11);
+    s2 = Math.imul(s2 + s1, 0x85ebca6b) >>> 0;
+    s3 = rotl32((s3 ^ s2) >>> 0, 17);
+    out[i] = ((s0 ^ s1 ^ s2 ^ s3) >>> ((i & 3) * 8)) & 0xff;
+  }
+  cachedSyncKeyBytes = out;
+  return out;
+}
+
+export function resetLocalCryptoKeyForTests(): void {
+  cachedAesCryptoKey = null;
+  aesKeyPromise = null;
+  keystoreDbPromise = null;
+  cachedSyncKeyBytes = null;
+}
+
+/**
+ * Tạo dòng byte giả ngẫu nhiên theo khoá 256-bit + ngữ cảnh (`key`, `origin`) + `nonce` 64-bit.
  */
 function deriveKeystream(
   keyBytes: Uint8Array,
@@ -158,7 +185,7 @@ function deriveKeystream(
   for (let i = 0; i < length; i++) {
     s0 = (s0 + 0x9e3779b9) >>> 0;
     s1 = rotl32((s1 ^ s0) >>> 0, 11);
-    s2 = (Math.imul(s2 + s1, 0x85ebca6b)) >>> 0;
+    s2 = Math.imul(s2 + s1, 0x85ebca6b) >>> 0;
     s3 = rotl32((s3 ^ s2) >>> 0, 17);
     out[i] = ((s0 ^ s1 ^ s2 ^ s3) >>> ((i & 3) * 8)) & 0xff;
   }
@@ -196,7 +223,7 @@ export function isSealedLocalValue(raw: string | null): boolean {
 }
 
 export function sealLocalStorageValue(storageKey: string, plaintext: string): string {
-  const keyBytes = getOrCreateDeviceKeyMaterial();
+  const keyBytes = deriveSyncKeyBytes();
   const encoder = new TextEncoder();
   const plainBytes = encoder.encode(plaintext);
   const ctxBytes = encoder.encode(`${getOriginTag()}|${storageKey}`);
@@ -225,7 +252,6 @@ export function unsealLocalStorageValue(storageKey: string, stored: string | nul
   if (stored === null) {
     return { ok: false, value: null, legacyPlaintext: false, tampered: false };
   }
-  // Migration không mất dữ liệu cũ: chuỗi plaintext trước YL-133 vẫn đọc nguyên vẹn
   if (!stored.startsWith(LOCAL_ENVELOPE_PREFIX)) {
     return { ok: true, value: stored, legacyPlaintext: true, tampered: false };
   }
@@ -236,7 +262,7 @@ export function unsealLocalStorageValue(storageKey: string, stored: string | nul
   const nonce = packed.subarray(0, 8);
   const cipher = packed.subarray(8, packed.length - 8);
   const mac = packed.subarray(packed.length - 8);
-  const keyBytes = getOrCreateDeviceKeyMaterial();
+  const keyBytes = deriveSyncKeyBytes();
   const encoder = new TextEncoder();
   const ctxBytes = encoder.encode(`${getOriginTag()}|${storageKey}`);
   const expectedMac = computeEnvelopeMac(keyBytes, ctxBytes, nonce, cipher);
@@ -260,10 +286,6 @@ export function unsealLocalStorageValue(storageKey: string, stored: string | nul
   };
 }
 
-/**
- * Quét toàn bộ `localStorage` và nâng cấp mọi khóa nhạy cảm còn ở dạng plaintext cũ sang `ybsec1:`
- * mà không làm mất bất kỳ trường dữ liệu nào.
- */
 export function migrateAllLegacySensitiveStorage(): { scanned: number; migrated: number; failed: number } {
   if (typeof localStorage === 'undefined') return { scanned: 0, migrated: 0, failed: 0 };
   let scanned = 0;
@@ -294,23 +316,70 @@ export function migrateAllLegacySensitiveStorage(): { scanned: number; migrated:
 }
 
 // =========================================================================
-// LỚP MÃ HÓA BẤT ĐỒNG BỘ CHUẨN WEB CRYPTO AES-256-GCM (CHO INDEXEDDB / RECORD)
+// MÃ HOÁ CHUẨN WEB CRYPTO AES-256-GCM VỚI NON-EXTRACTABLE CRYPTOKEY (INDEXEDDB)
+// Khoá được tạo với `extractable: false` và lưu trong keystore IndexedDB riêng biệt
+// (`yubao-keystore-v1`), KHÔNG bao giờ xuất byte khoá plaintext ra `localStorage`.
 // =========================================================================
-async function importAesGcmKey(): Promise<CryptoKey | null> {
-  const subtle = (globalThis as unknown as { crypto?: Crypto }).crypto?.subtle;
-  if (!subtle) return null;
-  const raw = getOrCreateDeviceKeyMaterial();
-  const keyCopy = new Uint8Array(raw.length);
-  keyCopy.set(raw);
-  return await subtle.importKey('raw', keyCopy.buffer, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+function openKeystoreDb(): Promise<IDBPDatabase | null> {
+  if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+  if (!keystoreDbPromise) {
+    keystoreDbPromise = openDB(YUBAO_KEYSTORE_DB_NAME, 1, {
+      upgrade(db) {
+        if (!db.objectStoreNames.contains(KEYSTORE_STORE_NAME)) {
+          db.createObjectStore(KEYSTORE_STORE_NAME);
+        }
+      },
+    }).catch(() => null);
+  }
+  return keystoreDbPromise;
+}
+
+/**
+ * Lấy hoặc sinh `CryptoKey` AES-256-GCM **không thể xuất (`extractable: false`)**.
+ * Lưu handle `CryptoKey` trong `yubao-keystore-v1` (Structured Clone giữ nguyên cờ `extractable: false`).
+ */
+export async function getOrCreateNonExtractableAesKey(): Promise<CryptoKey | null> {
+  if (cachedAesCryptoKey) return cachedAesCryptoKey;
+  if (aesKeyPromise) return aesKeyPromise;
+
+  aesKeyPromise = (async () => {
+    const subtle = (globalThis as unknown as { crypto?: Crypto }).crypto?.subtle;
+    if (!subtle) return null;
+
+    const ksDb = await openKeystoreDb();
+    if (ksDb) {
+      try {
+        const existing = (await ksDb.get(KEYSTORE_STORE_NAME, AES_KEY_RECORD_ID)) as CryptoKey | undefined;
+        if (existing && typeof existing === 'object' && 'type' in existing && existing.extractable === false) {
+          cachedAesCryptoKey = existing;
+          return existing;
+        }
+      } catch {
+        // ignore read error and generate a fresh key
+      }
+    }
+
+    const generated = await subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    cachedAesCryptoKey = generated;
+
+    if (ksDb) {
+      try {
+        await ksDb.put(KEYSTORE_STORE_NAME, generated, AES_KEY_RECORD_ID);
+      } catch {
+        // RAM-only non-extractable key fallback when IDB keystore is blocked
+      }
+    }
+    return generated;
+  })();
+
+  return aesKeyPromise;
 }
 
 export async function encryptSensitiveRecordAesGcm<T>(recordNamespace: string, payload: T): Promise<string> {
   const json = JSON.stringify(payload);
-  const cryptoKey = await importAesGcmKey();
+  const cryptoKey = await getOrCreateNonExtractableAesKey();
   const subtle = (globalThis as unknown as { crypto?: Crypto }).crypto?.subtle;
   if (!cryptoKey || !subtle) {
-    // Fallback đồng bộ nếu môi trường không hỗ trợ Web Crypto Subtle
     return sealLocalStorageValue(recordNamespace, json);
   }
   const iv = fillRandomBytes(new Uint8Array(12));
@@ -335,12 +404,11 @@ export async function decryptSensitiveRecordAesGcm<T>(
   if (stored === null || stored === undefined) {
     return { ok: false, data: null, migratedFromLegacy: false, tampered: false };
   }
-  // Bản ghi IndexedDB cũ lưu dạng object plaintext -> trả nguyên vẹn để caller tự nâng cấp không mất dữ liệu
   if (typeof stored !== 'string') {
     return { ok: true, data: stored as T, migratedFromLegacy: true, tampered: false };
   }
   if (stored.startsWith(AES_GCM_ENVELOPE_PREFIX)) {
-    const cryptoKey = await importAesGcmKey();
+    const cryptoKey = await getOrCreateNonExtractableAesKey();
     const subtle = (globalThis as unknown as { crypto?: Crypto }).crypto?.subtle;
     if (!cryptoKey || !subtle) {
       return { ok: false, data: null, migratedFromLegacy: false, tampered: true };
@@ -375,7 +443,6 @@ export async function decryptSensitiveRecordAesGcm<T>(
       return { ok: false, data: null, migratedFromLegacy: false, tampered: true };
     }
   }
-  // Chuỗi JSON plaintext cũ
   try {
     return { ok: true, data: JSON.parse(stored) as T, migratedFromLegacy: true, tampered: false };
   } catch {

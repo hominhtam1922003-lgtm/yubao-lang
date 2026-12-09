@@ -5,7 +5,7 @@
     "topicId": 9,
     "title": "Ở Trương Gia Giới bàn điều kiện",
     "mode": "fluent",
-    "knownPercent": 100,
+    "knownPercent": 93,
     "newWords": [
       "让步",
       "协议"
@@ -348,7 +348,7 @@
     "topicId": 10,
     "title": "Ở Vũ Hán bàn thanh toán",
     "mode": "fluent",
-    "knownPercent": 100,
+    "knownPercent": 95,
     "newWords": [
       "定金",
       "尾款"
@@ -691,7 +691,7 @@
     "topicId": 11,
     "title": "Ở Trường Sa chờ hàng tới",
     "mode": "fluent",
-    "knownPercent": 100,
+    "knownPercent": 95,
     "newWords": [
       "发货",
       "到货"
@@ -1038,7 +1038,7 @@
     "topicId": 12,
     "title": "Ở Tây An kiểm hàng trong kho",
     "mode": "fluent",
-    "knownPercent": 100,
+    "knownPercent": 89,
     "newWords": [
       "检验",
       "合格"
@@ -1412,7 +1412,7 @@
     "topicId": 13,
     "title": "Ngày xử lý khiếu nại của Yubao",
     "mode": "fluent",
-    "knownPercent": 100,
+    "knownPercent": 92,
     "newWords": [
       "投诉",
       "处理"
@@ -1768,7 +1768,7 @@
     "topicId": 14,
     "title": "Ngày ký hợp đồng lớn",
     "mode": "fluent",
-    "knownPercent": 100,
+    "knownPercent": 86,
     "newWords": [
       "条款",
       "签订"
@@ -2130,7 +2130,7 @@
     "topicId": 15,
     "title": "Quảng bá sản phẩm ở thị trường lớn",
     "mode": "fluent",
-    "knownPercent": 100,
+    "knownPercent": 95,
     "newWords": [
       "推广",
       "渠道"
@@ -2515,7 +2515,7 @@
     "topicId": 16,
     "title": "Buổi livestream đầu tiên của Yubao",
     "mode": "fluent",
-    "knownPercent": 100,
+    "knownPercent": 91,
     "newWords": [
       "主播",
       "下单"
@@ -2864,7 +2864,7 @@
     "topicId": 200,
     "title": "Chương 2: Hợp đồng lớn ký xong",
     "mode": "fluent",
-    "knownPercent": 100,
+    "knownPercent": 95,
     "isStoryChapter": true,
     "chapterNumber": 2,
     "cliffhangerVi": "Đêm cuối ở Nam Kinh, quản lý Vương gọi điện báo ngày mai có cuộc họp gấp vì một đơn hàng lớn bất ngờ — lớn tới mức cả đoàn phải ở lại họp bàn cách vận hành ngay. Đơn hàng đó là của ai, và vì sao phải họp gấp như vậy?",

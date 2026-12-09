@@ -5,7 +5,7 @@
     "topicId": 1,
     "title": "Buổi gặp đối tác đầu tiên",
     "mode": "fluent",
-    "knownPercent": 100,
+    "knownPercent": 93,
     "newWords": [
       "交换",
       "部门"
@@ -364,7 +364,7 @@
     "topicId": 2,
     "title": "Thăm công ty ở Thâm Quyến",
     "mode": "fluent",
-    "knownPercent": 100,
+    "knownPercent": 91,
     "newWords": [
       "生产",
       "销售"
@@ -688,7 +688,7 @@
     "topicId": 3,
     "title": "Hỏi giá ở Quế Lâm",
     "mode": "fluent",
-    "knownPercent": 100,
+    "knownPercent": 92,
     "newWords": [
       "单价",
       "优惠"
@@ -1041,7 +1041,7 @@
     "topicId": 4,
     "title": "Chốt đơn ở Dương Sóc",
     "mode": "fluent",
-    "knownPercent": 100,
+    "knownPercent": 92,
     "newWords": [
       "确认",
       "数量"
@@ -1368,7 +1368,7 @@
     "topicId": 5,
     "title": "Cuộc họp đổi sang thứ Sáu",
     "mode": "fluent",
-    "knownPercent": 100,
+    "knownPercent": 85,
     "newWords": [
       "日程",
       "改期"
@@ -1644,7 +1644,7 @@
     "topicId": 6,
     "title": "Email gửi đối tác",
     "mode": "fluent",
-    "knownPercent": 100,
+    "knownPercent": 79,
     "newWords": [
       "附件",
       "查收"
@@ -1923,7 +1923,7 @@
     "topicId": 7,
     "title": "Bữa tiệc chiêu đãi ở phố cổ",
     "mode": "fluent",
-    "knownPercent": 100,
+    "knownPercent": 94,
     "newWords": [
       "特色菜",
       "满意"
@@ -2182,7 +2182,7 @@
     "topicId": 8,
     "title": "Một ngày ở nhà máy",
     "mode": "fluent",
-    "knownPercent": 100,
+    "knownPercent": 90,
     "newWords": [
       "车间",
       "生产线"
@@ -2498,7 +2498,7 @@
     "topicId": 100,
     "title": "Chương 1: Đơn hàng đầu tiên của đoàn",
     "mode": "fluent",
-    "knownPercent": 100,
+    "knownPercent": 89,
     "isStoryChapter": true,
     "chapterNumber": 1,
     "cliffhangerVi": "Đơn hàng đầu tiên đã chốt, nhưng tuần sau đoàn phải bước vào vòng bàn bạc về đơn hàng mới và đơn giá với phía đối tác — nơi mỗi con số đều phải tính toán cẩn thận. Liệu Yubao có giữ được mức giá tốt cho công ty?",

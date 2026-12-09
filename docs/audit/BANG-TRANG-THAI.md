@@ -191,11 +191,11 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-028 | Phiên âm câu ví dụ ngữ pháp EN bị cụt ở 11/16 câu — cụt có hệ thống theo unit |  |  | CHƯA LÀM |
 | DT2-029 | Một trường phiên âm chứa câu tiếng Việt thay vì IPA |  |  | CHƯA LÀM |
 | DT2-030 | Chữ phồn thể lẫn vào corpus giản thể: 21 lượt / 12 ký tự / 16 câu | C |  | CHỜ NGHIỆM THU |
-| DT2-031 | 10 ca cách đọc cấp câu JA sai thật (gồm 1 ca đọc sang từ khác hẳn) | C |  | ĐANG LÀM |
-| DT2-032 | Không có cổng kiểm cách đọc ở TẦNG CÂU cho JA (cấp từ đạt 0% sai, cấp câu vẫn lọ | C |  | ĐANG LÀM |
+| DT2-031 | 10 ca cách đọc cấp câu JA sai thật (gồm 1 ca đọc sang từ khác hẳn) | C |  | CHỜ NGHIỆM THU |
+| DT2-032 | Không có cổng kiểm cách đọc ở TẦNG CÂU cho JA (cấp từ đạt 0% sai, cấp câu vẫn lọ | C |  | CHỜ NGHIỆM THU |
 | DT2-033 | 16 câu pattern `exampleTarget` không có trường reading | C |  | CHƯA LÀM |
-| DT2-034 | Ký hiệu hàng ヴァ không thống nhất | C |  | ĐANG LÀM |
-| DT2-035 | Readings của 2 track phụ khai knownPercent = 100 phẳng ở 100% bài (giá trị giữ c | C |  | ĐANG LÀM |
+| DT2-034 | Ký hiệu hàng ヴァ không thống nhất | C |  | CHỜ NGHIỆM THU |
+| DT2-035 | Readings của 2 track phụ khai knownPercent = 100 phẳng ở 100% bài (giá trị giữ c | C |  | CHỜ NGHIỆM THU |
 | DT2-036 | Kho câu ví dụ EN "loãng" ở cấp toàn kho: 8 khung chiếm 62% token, chỉ luân chuyể | C |  | CHƯA LÀM |
 | DT2-037 | Gloss không nhất quán đáng lo ở 19 nhóm headword (gồm 4 ca mâu thuẫn thật) | C |  | CHƯA LÀM |
 | DT2-038 | 7 câu khuôn trích nguyên dạng từ điển viết thường cho 7 ngày trong tuần | C |  | CHƯA LÀM |

@@ -6679,13 +6679,13 @@
       "meaningVi": "quy trình các bước",
       "example": {
         "target": "正しい手順に沿って進めましょう。",
-        "reading": "ただしいじゅんにそってすすめましょう。",
+        "reading": "ただしいてじゅんにそってすすめましょう。",
         "vi": "Thực hiện theo đúng trình tự từng bước nhé."
       },
       "examples": [
         {
           "target": "正しい手順に沿って進めましょう。",
-          "reading": "ただしいじゅんにそってすすめましょう。",
+          "reading": "ただしいてじゅんにそってすすめましょう。",
           "vi": "Thực hiện theo đúng trình tự từng bước nhé."
         },
         {
@@ -7770,13 +7770,13 @@
       "meaningVi": "tiêu hóa",
       "example": {
         "target": "よく噛んで食べると消化にいいです。",
-        "reading": "よくかんでたべるとしょうかいいです。",
+        "reading": "よくかんでたべるとしょうかにいいです。",
         "vi": "Nhai kỹ rất tốt cho hệ tiêu hóa."
       },
       "examples": [
         {
           "target": "よく噛んで食べると消化にいいです。",
-          "reading": "よくかんでたべるとしょうかいいです。",
+          "reading": "よくかんでたべるとしょうかにいいです。",
           "vi": "Nhai kỹ rất tốt cho hệ tiêu hóa."
         },
         {
@@ -8601,13 +8601,13 @@
       "meaningVi": "liên kết phối hợp chặt",
       "example": {
         "target": "開発とデザイン部門が密に連携します。",
-        "reading": "かいはつとでざいんぶもんがみちにれんけいします。",
+        "reading": "かいはつとでざいんぶもんがみつにれんけいします。",
         "vi": "Bộ phận kỹ thuật và thiết kế phối hợp chặt chẽ."
       },
       "examples": [
         {
           "target": "開発とデザイン部門が密に連携します。",
-          "reading": "かいはつとでざいんぶもんがみちにれんけいします。",
+          "reading": "かいはつとでざいんぶもんがみつにれんけいします。",
           "vi": "Bộ phận kỹ thuật và thiết kế phối hợp chặt chẽ."
         },
         {

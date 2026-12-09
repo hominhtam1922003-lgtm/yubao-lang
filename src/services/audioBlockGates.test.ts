@@ -27,6 +27,9 @@ import {
   verifyAllContentReadings,
   verifyEnIpaEntry,
   verifyJaRomajiTchi,
+  verifyJaSentenceReading,
+  verifyJaVaRowConvention,
+  verifyTrackReadingKnownPercentEntry,
   verifyZhPinyinPair,
   // @ts-expect-error ESM Tab C reading/phonetics QA gates
 } from '../../scripts/verify-content-readings.mjs';
@@ -598,5 +601,74 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(applyTtsReadingOverrides('长', 'zh', { expectedReading: 'cháng' }).spokenText).toBe('常');
     expect(applyTtsReadingOverrides('只', 'zh', { expectedReading: 'zhǐ' }).spokenText).toBe('纸');
     expect(fs.existsSync(path.join(ROOT, 'docs/audit/yl-073-regen-whisper-results.json'))).toBe(true);
+  }, 20_000);
+
+  it('Tab C (DT2-031 · DT2-032 · DT2-034 · DT2-035): 10 ca đọc câu JA đã sửa & xác nhận Whisper, cổng DP cấp câu bắt đủ 10/10 ca gieo thử, hàng ヴァ thống nhất ゔ行, 64 bài track phụ tính lại knownPercent thật (0 bài khai 100 phẳng)', () => {
+    const all = verifyAllContentReadings({ root: ROOT });
+    expect(all.ok).toBe(true);
+    expect(all.dt2032.checked).toBeGreaterThanOrEqual(4_370);
+    expect(all.dt2032.errors).toEqual([]);
+    expect(all.dt2034.vaRowChecked).toBeGreaterThanOrEqual(2);
+    expect(all.dt2034.errors).toEqual([]);
+    expect(all.dt2035.checked).toBe(64);
+    expect(all.dt2035.flat100Count).toBe(0);
+    expect(all.dt2035.errors).toEqual([]);
+
+    // DT2-031 + DT2-032: gieo thử đủ cả 10 ca lỗi cũ + ca lỗi mới -> cổng DP cấp câu PHẢI ĐỎ 100%
+    const seededDt2031 = [
+      ['いろいろな意見を聞くのは楽しいです。', 'いろいろなきけんをきくのはたのしいです。'],
+      ['日本で働くために、毎日日本語で話すようにしています。', 'にほんですはたらくために、まいにちにほんごではなすようにしています。'],
+      ['先生のおかげです！これからも日本で活躍するために勉強を続けます。', 'せんせいのおかげです！これからもにほんのかつやくするためにべんきょうをつづけます。'],
+      ['駅の近くに家があります。', 'えきのちかくにいがあります。'],
+      ['食後の片付けをみんなでします。', 'しょくごのかたづけをみんなでした。'],
+      ['斬新なアイデアに驚きました。', 'ざんしなあいであにおどろきました。'],
+      ['正しい手順に沿って進めましょう。', 'ただしいじゅんにそってすすめましょう。'],
+      ['よく噛んで食べると消化にいいです。', 'よくかんでたべるとしょうかいいです。'],
+      ['開発とデザイン部門が密に連携します。', 'かいはつとでざいんぶもんがみちにれんけいします。'],
+      ['優秀賞をいただき大変栄誉に存じます。', 'ゆうしゅうしょうをいただいきたいへんえいよにぞんじます。'],
+      ['毎日日本語を勉強します。', 'まいにちにほんごをべんきょうしました。'],
+      ['朝ごはんを食べます。', 'あさごはんをのべます。'],
+    ];
+    for (const [target, badReading] of seededDt2031) {
+      expect(verifyJaSentenceReading(target, badReading).ok, `Must catch seeded JA error: ${target} -> ${badReading}`).toBe(false);
+    }
+    expect(verifyJaSentenceReading('いろいろな意見を聞くのは楽しいです。', 'いろいろないけんをきくのはたのしいです。').ok).toBe(true);
+    expect(verifyJaSentenceReading('正しい手順に沿って進めましょう。', 'ただしいてじゅんにそってすすめましょう。').ok).toBe(true);
+
+    // Bằng chứng Whisper cho 10 ca DT2-031 + 1 ca DT2-034
+    const whisperProof = JSON.parse(
+      fs.readFileSync(path.join(ROOT, 'docs/audit/dt2-031-ja-whisper-results.json'), 'utf8'),
+    ) as { id: string; verified: boolean }[];
+    expect(whisperProof.length).toBe(11);
+    expect(whisperProof.every((r) => r.verified)).toBe(true);
+
+    // DT2-034: hàng ヴァ bắt buộc dùng Hiragana ゔ行, chặn ば行 & Katakana ヴ trong reading
+    expect(verifyJaVaRowConvention('公園でヴァイオリンの演奏を聞きました。', 'こうえんでばいおりんのえんそうをききました。').ok).toBe(false);
+    expect(verifyJaVaRowConvention('公園でヴァイオリンの演奏を聞きました。', 'こうえんでヴァイおりんのえんそうをききました。').ok).toBe(false);
+    expect(verifyJaVaRowConvention('公園でヴァイオリンの演奏を聞きました。', 'こうえんでゔぁいおりんのえんそうをききました。').ok).toBe(true);
+
+    // DT2-035: gieo thử 1 bài track phụ khai knownPercent = 100 phẳng khi có newWords -> cổng PHẢI ĐỎ
+    const fakeTaught = new Set(['我', '是', '学生', '学习', '中文']);
+    const fakeFlat100 = {
+      id: 'r-seeded-flat-100',
+      knownPercent: 100,
+      newWords: ['水平'],
+      paragraphs: [
+        {
+          tokens: [
+            { w: '我' },
+            { w: '学习' },
+            { w: '中文' },
+            { w: '水平', isNew: true },
+            { w: '提高' },
+          ],
+        },
+      ],
+    };
+    const flatCheck = verifyTrackReadingKnownPercentEntry(fakeFlat100, fakeTaught);
+    expect(flatCheck.ok).toBe(false);
+    expect(flatCheck.computed).toBe(60);
+    expect(flatCheck.issues.some((s: string) => s.includes('TRACK_READING_FLAT_100_PLACEHOLDER'))).toBe(true);
+    expect(verifyTrackReadingKnownPercentEntry({ ...fakeFlat100, knownPercent: 60 }, fakeTaught).ok).toBe(true);
   }, 20_000);
 });

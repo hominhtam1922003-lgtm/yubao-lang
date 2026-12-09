@@ -38,7 +38,8 @@
     { "surface": "大家", "matchMode": "exact", "expectedReading": "おおや", "spokenOverride": "おおや", "reason": "Chủ nhà trọ (khác たいか)" },
     { "surface": "生物", "matchMode": "exact", "expectedReading": "せいぶつ", "spokenOverride": "せいぶつ", "reason": "Sinh vật (khác なまもの = đồ sống)" },
     { "surface": "意見", "matchMode": "exact", "expectedReading": "いけん", "spokenOverride": "いけん", "reason": "Liên kết DT2-031 tránh nhầm きけん" },
-    { "surface": "斬新", "matchMode": "exact", "expectedReading": "ざんしん", "spokenOverride": "ざんしん", "reason": "Liên kết DT2-031 đảm bảo đủ âm mũi ん" }
+    { "surface": "斬新", "matchMode": "exact", "expectedReading": "ざんしん", "spokenOverride": "ざんしん", "reason": "Liên kết DT2-031 đảm bảo đủ âm mũi ん" },
+    { "surface": "栄誉", "matchMode": "exact", "expectedReading": "えいよ", "spokenOverride": "えいよ", "reason": "Liên kết DT2-031 đọc rõ âm ngắn えいよ (tránh nhầm えいよう)" }
   ],
   "zh": [
     { "surface": "长", "matchMode": "exact", "expectedReading": "cháng", "spokenOverride": "常", "ssmlPhoneme": "chang 2", "reason": "TTS đọc nhầm thành zhǎng thanh 3 khi đứng rời (DT2-016 xác nhận bằng Whisper+F0)" },

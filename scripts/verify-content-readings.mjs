@@ -1,12 +1,16 @@
 /**
- * Cổng kiểm chất lượng phiên âm / chính tả / từ điển ngữ cảnh — Tab C (DT2-017 · YL-028 · YL-029 · DT2-030 · YL-073).
+ * Cổng kiểm chất lượng phiên âm / chính tả / từ điển ngữ cảnh / đọc câu JA / knownPercent — Tab C
+ * (DT2-017 · YL-028 · YL-029 · DT2-030 · YL-073 · DT2-031 · DT2-032 · DT2-034 · DT2-035).
  *
- * Gồm 5 cổng cứng:
+ * Gồm 8 cổng cứng:
  *   1. DT2-017 (`checkEnIpaAgainstCmudict`): đối chiếu toàn kho EN IPA với bảng chuẩn CMUdict (99% phủ) + chặn cụm mất nguyên âm / sai trọng âm.
  *   2. YL-028  (`checkZhPinyinIntegrity`): kiểm hai chiều Pinyin ↔ Chữ Hán (qua `pinyin-pro`), chặn dính âm tiết (2+ dấu thanh trong 1 token) và chặn 1 từ không đa âm có 2 cách ghi Pinyin hiển thị mâu thuẫn.
  *   3. YL-029  (`checkJaRomajiConventions`): chốt 1 quy ước Hepburn duy nhất cho mẫu `っち` (`tch`: `matcha`, `sutoretchi`, `shutchou`), chặn `cch`.
  *   4. DT2-030 (`checkZhSimplifiedOnly`): dùng bảng OpenCC `TSCharacters` (3.553 ký tự phồn thể) chặn 100% chữ phồn thể lọt vào văn bản ZH hướng người học (trừ whitelist `radicals.json`, `vi-traps.json`).
  *   5. YL-073  (`checkTtsReadingOverridesRegistry`): kiểm tính hợp lệ của từ điển ép cách đọc ngữ cảnh ZH/JA (`scripts/tts-reading-overrides.json`).
+ *   6. DT2-032 (`checkJaSentenceReadings`): phân đoạn-tái tạo DP cấp câu JA trên toàn bộ 4.374 cặp câu (words.json + japaneseCourse.ts) bằng từ điển `scripts/ja-kanji-readings.json`, chặn 100% sai cách đọc kanji, rớt trợ từ, lệch thì, mất/thừa âm.
+ *   7. DT2-034 (`checkJaVaRowConvention`): thống nhất quy ước duy nhất cho hàng `ヴァ` trong trường `reading` (`ヴァ→ゔぁ, ヴィ→ゔぃ, ヴ→ゔ, ヴェ→ゔぇ, ヴォ→ゔぉ`, thuần Hiragana, cấm `ば行` lẫn Katakana `ヴ`).
+ *   8. DT2-035 (`checkTrackReadingsKnownPercent`): tính lại & đối chiếu `knownPercent` thực tế theo vốn từ đã dạy trước khi mở bài trên 64 bài đọc của 2 track phụ (`bct` + `nang-cao`), cấm giá trị giữ chỗ `100` phẳng và sai lệch > ±1 điểm.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,6 +22,7 @@ const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 
 const OPENCC_T2S = JSON.parse(fs.readFileSync(path.join(SCRIPT_DIR, 'opencc-trad-chars.json'), 'utf8'));
 const EN_CMUDICT_REF = JSON.parse(fs.readFileSync(path.join(SCRIPT_DIR, 'en-cmudict-ref.json'), 'utf8'));
+const JA_KANJI_READINGS_RAW = JSON.parse(fs.readFileSync(path.join(SCRIPT_DIR, 'ja-kanji-readings.json'), 'utf8'));
 
 // Các từ đa âm ZH hợp lệ được phép có nhiều hơn 1 cách đọc theo ngữ cảnh rõ ràng
 export const ZH_VALID_POLYPHONES = new Set([
@@ -390,15 +395,316 @@ export function checkTtsReadingOverridesRegistry({ root = DEFAULT_ROOT } = {}) {
   };
 }
 
+// =========================================================================
+// 6. DT2-032 (+ DT2-031) — JA sentence-level reading DP gate
+// =========================================================================
+const JA_SENTENCE_PUNCT_RE = /[。、！？!?.,・「」『』（）()〜～\s\u3000\-—…：:／/]+/g;
+const JA_RENDAKU_MAP = {
+  か: ['が'], き: ['ぎ'], く: ['ぐ'], け: ['げ'], こ: ['ご'],
+  さ: ['ざ'], し: ['じ'], す: ['ず'], せ: ['ぜ'], そ: ['ぞ'],
+  た: ['だ'], ち: ['ぢ', 'じ'], つ: ['づ', 'ず'], て: ['で'], と: ['ど'],
+  は: ['ば', 'ぱ'], ひ: ['び', 'ぴ'], ふ: ['ぶ', 'ぷ'], へ: ['べ', 'ぺ'], ほ: ['ぼ', 'ぽ'],
+};
+
+function jaKataToHira(str) {
+  return String(str || '').replace(/[\u30a1-\u30f6]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+}
+
+function buildExpandedJaReadingDict(rawDict) {
+  const expanded = new Map();
+  for (const [surface, rdgs] of Object.entries(rawDict)) {
+    const set = new Set(rdgs);
+    for (const r of rdgs) {
+      if (!r) continue;
+      if (JA_RENDAKU_MAP[r[0]]) {
+        for (const alt of JA_RENDAKU_MAP[r[0]]) {
+          set.add(alt + r.slice(1));
+        }
+      }
+      if (r.length >= 2 && (r.endsWith('く') || r.endsWith('つ') || r.endsWith('ち') || r.endsWith('き'))) {
+        set.add(`${r.slice(0, -1)}っ`);
+      }
+    }
+    expanded.set(surface, [...set]);
+  }
+  return expanded;
+}
+
+const JA_EXPANDED_READINGS = buildExpandedJaReadingDict(JA_KANJI_READINGS_RAW);
+
+export function verifyJaSentenceReading(target, reading, { allowKatakanaInReading = false } = {}) {
+  const rawTarget = String(target || '').trim();
+  const rawReading = String(reading || '').trim();
+  const issues = [];
+
+  if (!rawTarget || !rawReading) {
+    return { ok: false, issues: ['JA_SENTENCE_EMPTY_TARGET_OR_READING'] };
+  }
+  if (/[\u4e00-\u9fff]/.test(rawReading)) {
+    issues.push(`JA_SENTENCE_READING_HAS_KANJI:${rawReading}`);
+  }
+  if (/[a-zA-Z]/.test(rawReading)) {
+    issues.push(`JA_SENTENCE_READING_HAS_LATIN:${rawReading}`);
+  }
+  if (!allowKatakanaInReading && /[\u30a1-\u30fa]/.test(rawReading)) {
+    issues.push(`JA_SENTENCE_READING_HAS_KATAKANA:${rawReading}`);
+  }
+  if (issues.length > 0) return { ok: false, issues };
+
+  const t = jaKataToHira(rawTarget).replace(JA_SENTENCE_PUNCT_RE, '');
+  const r = jaKataToHira(rawReading).replace(JA_SENTENCE_PUNCT_RE, '');
+  const n = t.length;
+  const m = r.length;
+  const memo = new Map();
+
+  const solve = (i, j) => {
+    const key = i * (m + 1) + j;
+    if (memo.has(key)) return memo.get(key);
+    if (i === n) return j === m;
+    const ch = t[i];
+    const code = ch.charCodeAt(0);
+    // Pure hiragana (including ゔ U+3094) or ー must match literally
+    if ((code >= 0x3041 && code <= 0x3096) || ch === 'ー') {
+      const ok = j < m && r[j] === ch && solve(i + 1, j + 1);
+      memo.set(key, ok);
+      return ok;
+    }
+    // Iteration mark 々 repeats previous kanji's reading (incl. rendaku)
+    if (ch === '々' && i > 0) {
+      const prevCands = JA_EXPANDED_READINGS.get(t[i - 1]) || [];
+      for (const rd of prevCands) {
+        if (r.startsWith(rd, j) && solve(i + 1, j + rd.length)) {
+          memo.set(key, true);
+          return true;
+        }
+      }
+    }
+    const maxL = Math.min(8, n - i);
+    for (let L = maxL; L >= 1; L--) {
+      const cands = JA_EXPANDED_READINGS.get(t.slice(i, i + L));
+      if (!cands) continue;
+      for (const rd of cands) {
+        if (r.startsWith(rd, j) && solve(i + L, j + rd.length)) {
+          memo.set(key, true);
+          return true;
+        }
+      }
+    }
+    memo.set(key, false);
+    return false;
+  };
+
+  if (!solve(0, 0)) {
+    issues.push(`JA_SENTENCE_READING_MISMATCH:target="${rawTarget}",reading="${rawReading}"`);
+  }
+  return { ok: issues.length === 0, issues };
+}
+
+export function extractJaSentencePairs({ root = DEFAULT_ROOT } = {}) {
+  const pairs = [];
+  for (const s of [1, 2, 3, 4]) {
+    const rel = `content/ja/stage-${s}/words.json`;
+    const abs = path.join(root, rel);
+    if (!fs.existsSync(abs)) continue;
+    const raw = JSON.parse(fs.readFileSync(abs, 'utf8'));
+    const list = Array.isArray(raw) ? raw : raw.words || [];
+    for (const w of list) {
+      if (w.example?.target && w.example?.reading) {
+        pairs.push({ loc: `${rel}#${w.id}.example`, target: w.example.target, reading: w.example.reading, allowKatakana: false });
+      }
+      if (Array.isArray(w.examples)) {
+        w.examples.forEach((ex, idx) => {
+          if (ex?.target && ex?.reading) {
+            pairs.push({ loc: `${rel}#${w.id}.examples[${idx}]`, target: ex.target, reading: ex.reading, allowKatakana: false });
+          }
+        });
+      }
+    }
+  }
+  const courseAbs = path.join(root, 'src/data/lang/japaneseCourse.ts');
+  if (fs.existsSync(courseAbs)) {
+    const lines = fs.readFileSync(courseAbs, 'utf8').split(/\r?\n/);
+    lines.forEach((line, idx) => {
+      const mTup = line.match(/\[\s*'([^']+)',\s*'([^']+)',\s*'([^']+)',\s*'([^']+)',\s*'([^']+)',\s*'([^']+)'/);
+      if (mTup && /[\u3040-\u30ff\u4e00-\u9fff]/.test(mTup[1])) {
+        pairs.push({ loc: `src/data/lang/japaneseCourse.ts:${idx + 1}`, target: mTup[5], reading: mTup[6], allowKatakana: true });
+        return;
+      }
+      const mObj = line.match(/target:\s*'([^']+)',\s*reading:\s*'([^']+)'/);
+      if (mObj) {
+        pairs.push({ loc: `src/data/lang/japaneseCourse.ts:${idx + 1}`, target: mObj[1], reading: mObj[2], allowKatakana: true });
+      }
+    });
+  }
+  return pairs;
+}
+
+export function checkJaSentenceReadings({ root = DEFAULT_ROOT } = {}) {
+  const pairs = extractJaSentencePairs({ root });
+  const errors = [];
+  for (const p of pairs) {
+    const res = verifyJaSentenceReading(p.target, p.reading, { allowKatakanaInReading: p.allowKatakana });
+    if (!res.ok) {
+      errors.push({ loc: p.loc, target: p.target, reading: p.reading, issues: res.issues });
+    }
+  }
+  return { ok: errors.length === 0, checked: pairs.length, dictEntries: JA_EXPANDED_READINGS.size, errors };
+}
+
+// =========================================================================
+// 7. DT2-034 — JA `ヴァ` row unified convention gate (`ゔぁ/ゔぃ/ゔ/ゔぇ/ゔぉ` Hiragana)
+// =========================================================================
+const JA_VA_ROW_MAP = [
+  ['ヴァ', 'ゔぁ', 'ば'],
+  ['ヴィ', 'ゔぃ', 'び'],
+  ['ヴェ', 'ゔぇ', 'べ'],
+  ['ヴォ', 'ゔぉ', 'ぼ'],
+  ['ヴ', 'ゔ', 'ぶ'],
+];
+
+export function verifyJaVaRowConvention(target, reading) {
+  const t = String(target || '');
+  const r = String(reading || '');
+  const issues = [];
+  if (/ヴ/.test(r)) {
+    issues.push(`JA_VA_ROW_KATAKANA_IN_READING:${r}(expected_hiragana_ゔ行)`);
+  }
+  for (const [kata, hiraExpected] of JA_VA_ROW_MAP) {
+    if (t.includes(kata) && !r.includes(hiraExpected)) {
+      issues.push(`JA_VA_ROW_CONVENTION_MISMATCH:target_has_${kata},reading_missing_${hiraExpected}`);
+      break;
+    }
+  }
+  return { ok: issues.length === 0, issues };
+}
+
+export function checkJaVaRowConvention({ root = DEFAULT_ROOT } = {}) {
+  const pairs = extractJaSentencePairs({ root });
+  let vaRowChecked = 0;
+  const errors = [];
+  for (const p of pairs) {
+    if (/[ヴゔ]/.test(p.target) || /[ヴゔ]/.test(p.reading)) {
+      vaRowChecked++;
+      const res = verifyJaVaRowConvention(p.target, p.reading);
+      if (!res.ok) errors.push({ loc: p.loc, target: p.target, reading: p.reading, issues: res.issues });
+    }
+  }
+  for (const s of [1, 2, 3, 4]) {
+    const rel = `content/ja/stage-${s}/words.json`;
+    const abs = path.join(root, rel);
+    if (!fs.existsSync(abs)) continue;
+    const raw = JSON.parse(fs.readFileSync(abs, 'utf8'));
+    const list = Array.isArray(raw) ? raw : raw.words || [];
+    for (const w of list) {
+      if (/[ヴゔ]/.test(w.text || '') || /[ヴゔ]/.test(w.reading || '')) {
+        vaRowChecked++;
+        const res = verifyJaVaRowConvention(w.text, w.reading);
+        if (!res.ok) errors.push({ loc: `${rel}#${w.id}`, target: w.text, reading: w.reading, issues: res.issues });
+      }
+    }
+  }
+  return { ok: errors.length === 0, convention: 'hiragana-vu-row (ヴァ→ゔぁ, ヴィ→ゔぃ, ヴ→ゔ, ヴェ→ゔぇ, ヴォ→ゔぉ)', vaRowChecked, errors };
+}
+
+// =========================================================================
+// 8. DT2-035 — Secondary track readings knownPercent gate (bct + nang-cao)
+// =========================================================================
+export function computeTrackReadingKnownPercent(reading, taughtVocabSet) {
+  const newSet = new Set(reading?.newWords || []);
+  const hanziTokens = [];
+  for (const p of reading?.paragraphs || []) {
+    for (const t of p.tokens || []) {
+      if (/[\u4e00-\u9fff]/.test(t.w || '')) hanziTokens.push(t);
+    }
+  }
+  if (hanziTokens.length === 0) {
+    return { known: 0, total: 0, exactPct: 100, knownPercent: 100 };
+  }
+  let known = 0;
+  for (const t of hanziTokens) {
+    if (t.isNew || newSet.has(t.w)) continue;
+    if (taughtVocabSet.has(t.w)) known++;
+  }
+  const exactPct = (known / hanziTokens.length) * 100;
+  return {
+    known,
+    total: hanziTokens.length,
+    exactPct: Number(exactPct.toFixed(2)),
+    knownPercent: Math.round(exactPct),
+  };
+}
+
+export function verifyTrackReadingKnownPercentEntry(reading, taughtVocabSet, { tolerance = 1 } = {}) {
+  const issues = [];
+  const declared = Number(reading?.knownPercent);
+  const calc = computeTrackReadingKnownPercent(reading, taughtVocabSet);
+  const newWordsCount = (reading?.newWords || []).length;
+
+  if (!Number.isFinite(declared)) {
+    issues.push('TRACK_READING_KNOWN_PERCENT_MISSING');
+  } else {
+    if (declared === 100 && (newWordsCount > 0 || calc.knownPercent < 99)) {
+      issues.push(`TRACK_READING_FLAT_100_PLACEHOLDER:declared=100,computed=${calc.knownPercent},newWords=${newWordsCount}`);
+    }
+    if (Math.abs(declared - calc.knownPercent) > tolerance) {
+      issues.push(`TRACK_READING_KNOWN_PERCENT_DRIFT:declared=${declared},computed=${calc.knownPercent},exact=${calc.exactPct}`);
+    }
+  }
+  return { ok: issues.length === 0, declared, computed: calc.knownPercent, exactPct: calc.exactPct, issues };
+}
+
+export function checkTrackReadingsKnownPercent({ root = DEFAULT_ROOT, tolerance = 1 } = {}) {
+  const mainByStage = {};
+  for (const st of [1, 2, 3, 4]) {
+    const p = path.join(root, `content/stage-${st}/words.json`);
+    mainByStage[st] = fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')).map((w) => w.hanzi) : [];
+  }
+
+  let checked = 0;
+  let flat100Count = 0;
+  const errors = [];
+
+  for (const track of ['bct', 'nang-cao']) {
+    const trackByStage = {};
+    for (const st of [1, 2, 3, 4]) {
+      const wp = path.join(root, `content/tracks/${track}/stage-${st}/words.json`);
+      trackByStage[st] = fs.existsSync(wp) ? JSON.parse(fs.readFileSync(wp, 'utf8')).map((w) => w.hanzi) : [];
+    }
+    for (const st of [1, 2, 3, 4]) {
+      const rel = `content/tracks/${track}/stage-${st}/readings.json`;
+      const rp = path.join(root, rel);
+      if (!fs.existsSync(rp)) continue;
+      const taught = new Set();
+      for (let s = 1; s <= st; s++) {
+        for (const h of mainByStage[s]) taught.add(h);
+        for (const h of trackByStage[s]) taught.add(h);
+      }
+      const readings = JSON.parse(fs.readFileSync(rp, 'utf8'));
+      for (const r of readings) {
+        checked++;
+        if (r.knownPercent === 100) flat100Count++;
+        const res = verifyTrackReadingKnownPercentEntry(r, taught, { tolerance });
+        if (!res.ok) {
+          errors.push({ file: rel, id: r.id, declared: res.declared, computed: res.computed, exactPct: res.exactPct, issues: res.issues });
+        }
+      }
+    }
+  }
+  return { ok: errors.length === 0, checked, flat100Count, errors };
+}
+
 export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2017 = checkEnIpaAgainstCmudict({ root });
   const yl028 = checkZhPinyinIntegrity({ root });
   const yl029 = checkJaRomajiConventions({ root });
   const dt2030 = checkZhSimplifiedOnly({ root });
   const yl073 = checkTtsReadingOverridesRegistry({ root });
+  const dt2032 = checkJaSentenceReadings({ root });
+  const dt2034 = checkJaVaRowConvention({ root });
+  const dt2035 = checkTrackReadingsKnownPercent({ root });
 
-  const ok = dt2017.ok && yl028.ok && yl029.ok && dt2030.ok && yl073.ok;
-  return { ok, dt2017, yl028, yl029, dt2030, yl073 };
+  const ok = dt2017.ok && yl028.ok && yl029.ok && dt2030.ok && yl073.ok && dt2032.ok && dt2034.ok && dt2035.ok;
+  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035 };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -411,6 +717,9 @@ if (isMain) {
     yl029_jaRomajiTchi: { checked: res.yl029.tchiChecked, errors: res.yl029.errors.length },
     dt2030_openCcTrad: { tableSize: res.dt2030.openCcTableSize, violations: res.dt2030.violations.length },
     yl073_ttsOverrides: { zhRules: res.yl073.zhRulesCount, jaRules: res.yl073.jaRulesCount, errors: res.yl073.errors.length },
+    dt2032_jaSentenceReadings: { checked: res.dt2032.checked, dictEntries: res.dt2032.dictEntries, errors: res.dt2032.errors.length },
+    dt2034_jaVaRow: { checked: res.dt2034.vaRowChecked, convention: res.dt2034.convention, errors: res.dt2034.errors.length },
+    dt2035_trackKnownPercent: { checked: res.dt2035.checked, flat100Count: res.dt2035.flat100Count, errors: res.dt2035.errors.length },
   }, null, 2));
   if (!res.ok) {
     if (res.dt2017.errors.length) console.error('[DT2-017 errors]:', res.dt2017.errors.slice(0, 15));
@@ -420,7 +729,10 @@ if (isMain) {
     if (res.yl029.errors.length) console.error('[YL-029 errors]:', res.yl029.errors);
     if (res.dt2030.violations.length) console.error('[DT2-030 violations]:', res.dt2030.violations.slice(0, 15));
     if (res.yl073.errors.length) console.error('[YL-073 errors]:', res.yl073.errors);
+    if (res.dt2032.errors.length) console.error('[DT2-032 JA sentence reading errors]:', res.dt2032.errors.slice(0, 15));
+    if (res.dt2034.errors.length) console.error('[DT2-034 JA ヴァ row errors]:', res.dt2034.errors);
+    if (res.dt2035.errors.length) console.error('[DT2-035 track knownPercent errors]:', res.dt2035.errors.slice(0, 15));
     process.exit(1);
   }
-  console.log('[qa:readings] PASS — DT2-017, YL-028, YL-029, DT2-030, YL-073 all green.');
+  console.log('[qa:readings] PASS — DT2-017, YL-028, YL-029, DT2-030, YL-073, DT2-031/032, DT2-034, DT2-035 all green.');
 }

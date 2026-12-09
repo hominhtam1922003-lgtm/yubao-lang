@@ -1244,7 +1244,7 @@ const JAPANESE_UNITS: LangUnit[] = [
       ['環境', 'かんきょう', 'kankyou', 'môi trường', '環境を守ることが大切です。', 'かんきょうをまもることがたいせつです。', 'Bảo vệ môi trường rất quan trọng.', 'Hoàn Cảnh'],
       ['伝統', 'でんとう', 'dentou', 'truyền thống', '京都には古い伝統が残っています。', 'きょうとにはふるいでんとうがのこっています。', 'Kyoto lưu giữ nhiều truyền thống cổ xưa.', 'Truyền Thống'],
       ['興味', 'きょうみ', 'kyoumi', 'sự hứng thú', '日本建築に興味があります。', 'にほんけんちくにきょうみがあります。', 'Tôi hứng thú với kiến trúc Nhật Bản.', 'Hứng Vị'],
-      ['意見', 'いけん', 'iken', 'ý kiến', 'いろいろな意見を聞くのは楽しいです。', 'いろいろなきけんをきくのはたのしいです。', 'Lắng nghe nhiều ý kiến thật thú vị.', 'Ý Kiến'],
+      ['意見', 'いけん', 'iken', 'ý kiến', 'いろいろな意見を聞くのは楽しいです。', 'いろいろないけんをきくのはたのしいです。', 'Lắng nghe nhiều ý kiến thật thú vị.', 'Ý Kiến'],
       ['おかげで', 'おかげで', 'okage de', 'nhờ có...', '皆さんのおかげで成功しました。', 'みなさんのおかげでせいこうしました。', 'Nhờ có mọi người mà đã thành công.'],
       ['社会', 'しゃかい', 'shakai', 'xã hội', '国際社会で活躍したいです。', 'こくさいしゃかいでかつやくしたいです。', 'Tôi muốn phát triển trong xã hội quốc tế.', 'Xã Hội'],
       ['情報', 'じょうほう', 'jouhou', 'thông tin', '正確な情報を集めます。', 'せいかくなじょうほうをあつめます。', 'Thu thập thông tin chính xác.', 'Tình Báo'],
@@ -1303,7 +1303,7 @@ const JAPANESE_UNITS: LangUnit[] = [
       explainVi: 'Hai cấu trúc cực hay xuất hiện trong phỏng vấn xin việc/du học Nhật Bản để trình bày mục tiêu và thói quen rèn luyện.',
       vsVietnameseVi: 'Tương đương "Để ... tôi luôn cố gắng duy trì việc ...".',
       commonMistakeVi: 'Trước ために dùng động từ nguyên thể (Vる) hoặc Danh từ + の (将来のために).',
-      example: { target: '日本で働くために、毎日日本語で話すようにしています。', reading: 'にほんですはたらくために、まいにちにほんごではなすようにしています。', phonetic: 'Nihon de hataraku tame ni, mainichi Nihongo de hanasu you ni shite imasu.', vi: 'Để làm việc tại Nhật, mỗi ngày tôi đều cố gắng nói tiếng Nhật.' },
+      example: { target: '日本で働くために、毎日日本語で話すようにしています。', reading: 'にほんではたらくために、まいにちにほんごではなすようにしています。', phonetic: 'Nihon de hataraku tame ni, mainichi Nihongo de hanasu you ni shite imasu.', vi: 'Để làm việc tại Nhật, mỗi ngày tôi đều cố gắng nói tiếng Nhật.' },
     },
     patterns: [
       {
@@ -1338,7 +1338,7 @@ const JAPANESE_UNITS: LangUnit[] = [
       subtitleVi: 'Chặng tổng kết N3 — tự tin trò chuyện trôi chảy bằng tiếng Nhật',
       lines: [
         { speaker: 'Sakura', target: 'N3コース完了おめでとうございます！ここまでよく続けましたね。', reading: 'えぬさんこーすかんりょうおめでとうございます！ここまでよくつづけましたね。', vi: 'Chúc mừng bạn hoàn thành khóa N3! Bạn đã duy trì đến đây thật xuất sắc.' },
-        { speaker: 'Minh', target: '先生のおかげです！これからも日本で活躍するために勉強を続けます。', reading: 'せんせいのおかげです！これからもにほんのかつやくするためにべんきょうをつづけます。', vi: 'Nhờ có cô đấy ạ! Từ giờ em vẫn sẽ tiếp tục học để tỏa sáng tại Nhật Bản.' },
+        { speaker: 'Minh', target: '先生のおかげです！これからも日本で活躍するために勉強を続けます。', reading: 'せんせいのおかげです！これからもにほんでかつやくするためにべんきょうをつづけます。', vi: 'Nhờ có cô đấy ạ! Từ giờ em vẫn sẽ tiếp tục học để tỏa sáng tại Nhật Bản.' },
       ],
       questions: [
         {

@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import 'fake-indexeddb/auto';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -26,12 +27,19 @@ import {
   sanitizeUrl,
 } from '../utils/html';
 import { renderAppShell } from '../components/AppShell';
-import { ensureProgress, ensureSettings } from './srsEngine';
+import {
+  getDb,
+  readRawIdbRecord,
+  resetDbHandle,
+  writeRawIdbRecordForTests,
+} from './db';
+import { ensureProgress, ensureSettings, saveSettings } from './srsEngine';
 import {
   AES_GCM_ENVELOPE_PREFIX,
   LOCAL_ENVELOPE_PREFIX,
   decryptSensitiveRecordAesGcm,
   encryptSensitiveRecordAesGcm,
+  getOrCreateNonExtractableAesKey,
   isSealedLocalValue,
   migrateAllLegacySensitiveStorage,
   resetLocalCryptoKeyForTests,
@@ -175,27 +183,93 @@ describe('Block K Wave 3 — An ninh & Chịu lỗi (YL-134, YL-133, YL-136, YL-
       resetStorageDiagnosticsForTests();
       expect(JSON.parse(safeStorageGetItem('yubao-family-snap-v1:child-1')!)).toEqual({ child: 'An', band: '4-6' });
 
-      // 5. Lớp mã hóa bất đồng bộ chuẩn Web Crypto AES-256-GCM cho bản ghi IndexedDB + migration bản ghi cũ
+      // 5. Khoá AES-256-GCM PHẢI là non-extractable (`extractable === false`) & KHÔNG có khoá plaintext trong localStorage
+      const aesKey = await getOrCreateNonExtractableAesKey();
+      expect(aesKey).not.toBeNull();
+      expect(aesKey!.extractable).toBe(false);
+      expect(localStorage.getItem('yubao-vault-material-v1')).toBeNull();
+      await expect(crypto.subtle.exportKey('raw', aesKey!)).rejects.toThrow();
+
+      // 6. Đường ghi/đọc THẬT qua IndexedDB (`db.ts` + `saveSettings` / `ensureSettings` / `ensureProgress`):
+      //    đọc THÔ trực tiếp từ store nền KHÔNG thấy nội dung gốc mà chỉ thấy phong bì `yb-aesgcm-v1:`
+      resetDbHandle();
+      const savedSettings = await saveSettings({
+        learnerName: 'Bé Minh Anh',
+        ageBand: '7-11',
+        reason: 'học tiếng Trung tại nhà',
+        onboardingDone: true,
+      });
+      expect(savedSettings.learnerName).toBe('Bé Minh Anh');
+
+      const rawSettings = (await readRawIdbRecord('settings', 'user')) as { id?: string; __enc?: string } | undefined;
+      expect(rawSettings).toBeTruthy();
+      expect(rawSettings?.id).toBe('user');
+      expect(typeof rawSettings?.__enc).toBe('string');
+      expect(rawSettings!.__enc!.startsWith(AES_GCM_ENVELOPE_PREFIX)).toBe(true);
+      const rawSettingsStr = JSON.stringify(rawSettings);
+      expect(rawSettingsStr).not.toContain('Bé Minh Anh');
+      expect(rawSettingsStr).not.toContain('học tiếng Trung tại nhà');
+      expect(rawSettingsStr).not.toContain('7-11');
+
+      // Đọc qua đường app thật (`ensureSettings`) -> giải mã nguyên vẹn 100%, kể cả sau khi xóa cache khoá trong RAM (nạp lại CryptoKey từ yubao-keystore-v1)
+      resetLocalCryptoKeyForTests();
+      const loadedSettings = await ensureSettings();
+      expect(loadedSettings.learnerName).toBe('Bé Minh Anh');
+      expect(loadedSettings.ageBand).toBe('7-11');
+      expect(loadedSettings.reason).toBe('học tiếng Trung tại nhà');
+
+      // Đường ghi qua `db.transaction(['cards', 'progress', 'settings'], 'readwrite')` (đường restore backup trong authService)
+      const db = await getDb();
+      const progressNow = await ensureProgress();
+      const tx = db.transaction(['cards', 'progress', 'settings'], 'readwrite');
+      await tx.objectStore('progress').put({
+        ...progressNow,
+        xp: 777,
+        completedLessons: ['secret-lesson-zh-99'],
+      });
+      await tx.done;
+
+      const rawProgress = (await readRawIdbRecord('progress', 'main')) as { id?: string; __enc?: string } | undefined;
+      expect(rawProgress?.__enc?.startsWith(AES_GCM_ENVELOPE_PREFIX)).toBe(true);
+      expect(JSON.stringify(rawProgress)).not.toContain('secret-lesson-zh-99');
+      expect(JSON.stringify(rawProgress)).not.toContain('777');
+      const loadedProgress = await ensureProgress();
+      expect(loadedProgress.xp).toBe(777);
+      expect(loadedProgress.completedLessons).toContain('secret-lesson-zh-99');
+
+      // 7. Di trú không mất dữ liệu cũ trên IndexedDB: ghi thẳng bản ghi plaintext cũ vào store nền -> đọc lên nguyên vẹn & tự nâng cấp sang AES-256-GCM
+      await writeRawIdbRecordForTests('settings', {
+        id: 'user',
+        learnerName: 'Hồ Sơ Cũ',
+        activeLang: 'zh',
+        track: 'co-ban',
+        onboardingDone: true,
+        dailyGoalMinutes: 10,
+        pinyinMode: 'all',
+        theme: 'light',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+      });
+      const migratedSettings = await ensureSettings();
+      expect(migratedSettings.learnerName).toBe('Hồ Sơ Cũ');
+      const upgradedRawIdb = (await readRawIdbRecord('settings', 'user')) as { __enc?: string } | undefined;
+      expect(upgradedRawIdb?.__enc?.startsWith(AES_GCM_ENVELOPE_PREFIX)).toBe(true);
+      expect(JSON.stringify(upgradedRawIdb)).not.toContain('Hồ Sơ Cũ');
+
+      // 8. Kiểm định thêm helper AES-GCM trực tiếp (sai namespace AAD -> từ chối)
       const secretRecord = { id: 'user', learnerName: 'Linh Chi', ageBand: '7-11', xp: 980 };
       const encrypted = await encryptSensitiveRecordAesGcm('idb:settings', secretRecord);
       expect(encrypted.startsWith(AES_GCM_ENVELOPE_PREFIX)).toBe(true);
       expect(encrypted).not.toContain('Linh Chi');
-      const decrypted = await decryptSensitiveRecordAesGcm<typeof secretRecord>('idb:settings', encrypted);
-      expect(decrypted.ok).toBe(true);
-      expect(decrypted.migratedFromLegacy).toBe(false);
-      expect(decrypted.data).toEqual(secretRecord);
-
-      // Sai namespace AAD -> AES-GCM từ chối giải mã
       const wrongAad = await decryptSensitiveRecordAesGcm<typeof secretRecord>('idb:other', encrypted);
       expect(wrongAad.ok).toBe(false);
       expect(wrongAad.tampered).toBe(true);
 
-      // Bản ghi IndexedDB cũ dạng object plaintext -> đọc giữ nguyên và báo `migratedFromLegacy: true`
       const legacyIdb = await decryptSensitiveRecordAesGcm<typeof secretRecord>('idb:settings', secretRecord);
       expect(legacyIdb.ok).toBe(true);
       expect(legacyIdb.migratedFromLegacy).toBe(true);
       expect(legacyIdb.data).toEqual(secretRecord);
     } finally {
+      resetDbHandle();
       if (origDesc) Object.defineProperty(globalThis, 'localStorage', origDesc);
     }
   });

@@ -4901,14 +4901,14 @@
                       "meaningVi":  "ngôi nhà",
                       "example":  {
                                       "target":  "駅の近くに家があります。",
-                                      "reading":  "えきのちかくにいがあります。",
+                                      "reading":  "えきのちかくにいえがあります。",
                                       "vi":  "Gần nhà ga có một ngôi nhà."
                                   },
                       "hanViet":  "Gia",
                       "examples":  [
                                        {
                                            "target":  "駅の近くに家があります。",
-                                           "reading":  "えきのちかくにいがあります。",
+                                           "reading":  "えきのちかくにいえがあります。",
                                            "vi":  "Gần nhà ga có một ngôi nhà."
                                        },
                                        {
@@ -8518,13 +8518,13 @@
                       "meaningVi":  "biểu diễn nhạc cụ",
                       "example":  {
                                       "target":  "公園でヴァイオリンの演奏を聞きました。",
-                                      "reading":  "こうえんでばいおりんのえんそうをききました。",
+                                      "reading":  "こうえんでゔぁいおりんのえんそうをききました。",
                                       "vi":  "Tôi nghe biểu diễn đàn violin ở công viên."
                                   },
                       "examples":  [
                                        {
                                            "target":  "公園でヴァイオリンの演奏を聞きました。",
-                                           "reading":  "こうえんでばいおりんのえんそうをききました。",
+                                           "reading":  "こうえんでゔぁいおりんのえんそうをききました。",
                                            "vi":  "Tôi nghe biểu diễn đàn violin ở công viên."
                                        },
                                        {

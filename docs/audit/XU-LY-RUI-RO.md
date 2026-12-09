@@ -904,7 +904,7 @@
 | `YL-130` | **(c) PHẢI SỬA** | **B** | `app.css` thiếu `:focus-visible`, thiếu tuỳ chọn cỡ chữ lớn & chế độ hỗ trợ nghe kém | Giao B thêm `:focus-visible`, cỡ chữ lớn & chế độ không âm thanh |
 | `YL-131` | **(b) CHẤP NHẬN RỦI RO** | — | Hồ sơ lỗi miễn nhiễm nhiễu đơn buổi (`DT2-079`/`YL-145`: ≥ 2 buổi); IRT tự phục hồi | Trình user duyệt chấp nhận rủi ro |
 | `YL-132` | **(c) PHẢI SỬA** | **A** *(phối hợp B)* | Phủ chống lộ đáp án ở `YL-005` **ĐÃ ĐÓNG**; còn phần tự tạo câu `YL-153` + vòng nghe `YL-154` | Giao A+B thi công theo `SPEC-VONG-HOC.md` (`YL-153`/`YL-154`) |
-| `YL-133` | **(a) ĐÃ PHỦ** | *(đang K · CHỜ NGHIỆM THU)* | `d884367b` (`ybsec1` Web Crypto AES-256-GCM cho storage nhạy cảm + di trú 0 mất dữ liệu) | Nghiệm thu `d884367b` rồi đóng `YL-133` |
+| `YL-133` | **(a) ĐÃ PHỦ** | *(đang K · CHỜ NGHIỆM THU)* | `db.ts` bọc **Web Crypto AES-256-GCM** (`extractable: false` tại `yubao-keystore-v1`) cho IndexedDB `settings`/`progress` + `storageGuard.ts` bọc đồng bộ `ybsec1:` cho `localStorage` nhạy cảm (0 khoá plaintext cạnh dữ liệu) + di trú 0 mất dữ liệu | Nghiệm thu bản nối thật vào `db.ts` + test đọc thô rồi đóng `YL-133` |
 | `YL-134` | **(a) ĐÃ PHỦ** | *(đang K · CHỜ NGHIỆM THU)* | `a87fd476` (chuyển Firebase config sang env lúc build + CI secret scanner) | Nghiệm thu `a87fd476` + nhắc user rotate key cũ trên Console rồi đóng `YL-134` |
 | `YL-135` | **(c) PHẢI SỬA** | **B** | Phủ lớn bởi `DT2-007` (`fa73f598`) & `DT2-011`; còn chốt văn bản vòng đời `D-13` + auto-revoke PCM | Giao B hoàn tất trên `ForParentsScreen.ts` & `recorder.ts` (`YL-012`) |
 | `YL-136` | **(a) ĐÃ PHỦ** | *(đang K · CHỜ NGHIỆM THU)* | `3328f4ab` (cổng sanitize XSS thống nhất + CI static XSS gate + attack payload tests) | Nghiệm thu `3328f4ab` rồi đóng `YL-136` |
@@ -986,8 +986,12 @@
 
 ### YL-133 · Dữ liệu học lưu chưa mã hoá trong trình duyệt (localStorage/IndexedDB)
 - **Phân loại:** **(a) ĐÃ PHỦ** *(đang `K | CHỜ NGHIỆM THU`)*
-- **Bằng chứng thật trong code:** Commit `d884367b` (Khối K) đã triển khai lớp mã hoá `ybsec1` bằng Web Crypto API **AES-256-GCM** cho lưu trữ nhạy cảm trên trình duyệt kèm di trú không mất dữ liệu cũ.
-- **Đề xuất cho Gaia:** Nghiệm thu `d884367b` rồi đóng `YL-133`.
+- **Bằng chứng thật trong code:**
+  - **IndexedDB (`src/services/db.ts` + `src/services/localDataCrypto.ts`):** đường đọc/ghi thật của các store nhạy cảm (`settings`, `progress`, kể cả qua `db.transaction`) được bọc trong suốt bằng **Web Crypto API AES-256-GCM** (`yb-aesgcm-v1:`) dùng `CryptoKey` **không thể xuất khoá (`extractable: false`)** lưu tách riêng ở IndexedDB keystore `yubao-keystore-v1`; bản ghi plaintext cũ tự nâng cấp sang AES-256-GCM khi đọc mà không mất dữ liệu.
+  - **`localStorage` (`src/services/storageGuard.ts` + `src/services/localDataCrypto.ts`):** các khoá nhạy cảm (`yubao-family-*`, `yubao-brain-*`, `yubao-mistake-*`, `yubao-local-owner-uid`, `yubao_cloud_sync_meta_*`...) được bọc phong bì xác thực đồng bộ `ybsec1:` (nonce 64-bit + mã dòng ARX + MAC 64-bit) với khoá dẫn xuất trong RAM — **không lưu khoá plaintext cạnh dữ liệu trong `localStorage`**, kèm di trú tự động không mất dữ liệu cũ.
+  - **Giới hạn trung thực:** bảo vệ trước đọc trực tiếp plaintext `localStorage`/IndexedDB trên máy dùng chung hoặc bản sao cục bộ; nếu kẻ tấn công chạy được JS tuỳ ý trên cùng origin thì vẫn gọi được API ứng dụng (được phòng thủ riêng ở tầng XSS `YL-136` + CSP).
+  - **Kiểm chứng:** `src/services/securityWave3Gates.test.ts` kiểm tra đọc thô trực tiếp bản ghi IndexedDB (`readRawIdbRecord`) không lộ plaintext, kiểm `extractable === false` + `exportKey` bị từ chối + 0 khoá plaintext trong `localStorage`, và kiểm di trú dữ liệu cũ không mất trường nào.
+- **Đề xuất cho Gaia:** Nghiệm thu bản nối thật vào `db.ts` + test đọc thô rồi đóng `YL-133`.
 
 ### YL-134 · Firebase web API key hardcode trong repo công khai, còn trong lịch sử git
 - **Phân loại:** **(a) ĐÃ PHỦ** *(phần code & CI đang `K | CHỜ NGHIỆM THU`)*

@@ -1,6 +1,12 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { Card as FsrsCard } from 'ts-fsrs';
 import type { CardFacet, ExampleSentence } from '../types/curriculum';
+import {
+  AES_GCM_ENVELOPE_PREFIX,
+  LOCAL_ENVELOPE_PREFIX,
+  decryptSensitiveRecordAesGcm,
+  encryptSensitiveRecordAesGcm,
+} from './localDataCrypto';
 
 export type ActiveLanguage = 'zh' | 'en' | 'ja';
 export type CurriculumTrack = 'co-ban' | 'bct' | 'nang-cao';
@@ -17,6 +23,8 @@ export interface SrsCardRecord {
   audio?: string;
   tags: string[];
   card: FsrsCard;
+  /** Số lần vượt qua bài tự tạo câu (free production — YL-132 / YL-153, tiêu chí mastered 5 lớp). */
+  freeProductionPassedCount?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -117,13 +125,117 @@ export interface SettingsRecord {
   fieldUpdatedAt?: Partial<Record<SettingsFieldKey, string>>;
 }
 
+export const YUBAO_DB_NAME = 'yubao-lang-db-v1';
+export const YUBAO_DB_VERSION = 2;
+
+export type AttemptConfidenceTier = 'verified' | 'low-asr-unverified' | 'f0-calibrated';
+
+/** Nhật ký sự kiện làm bài cục bộ (IndexedDB v2 — SPEC-BOT-LOI / YL-082 / YL-145). */
+export interface AttemptLogRecord {
+  id: string;
+  scope: string;
+  ts: number;
+  dayKey: string;
+  sessionId: string;
+  lang: ActiveLanguage;
+  itemId: string;
+  wordId?: string;
+  kind: string;
+  skill: 'listen' | 'read' | 'write' | 'speak';
+  chosen: string;
+  expected: string;
+  correct: boolean;
+  responseMs?: number;
+  diagTag?: string;
+  diagCode?: string;
+  untaught: boolean;
+  seenAnswerRetry: boolean;
+  flaggedContent?: boolean;
+  predictedP: number;
+  confidenceTier: AttemptConfidenceTier;
+  promptPreview?: string;
+}
+
+export type WeaknessStatus = 'new' | 'persistent' | 'improving' | 'resolved';
+
+/** Hồ sơ điểm yếu dài hạn gom theo mã lỗi 4 tầng (IndexedDB v2 — SPEC-BOT-LOI / YL-082 / YL-146). */
+export interface WeaknessProfileRecord {
+  key: string;
+  scope: string;
+  lang: ActiveLanguage;
+  diagCode: string;
+  status: WeaknessStatus;
+  totalAttempts: number;
+  totalWrong: number;
+  wrongSessionIds: string[];
+  cleanSessionStreak: number;
+  recentAttemptsWindow: Array<{ ts: number; sessionId: string; ok: boolean }>;
+  firstSeenAt: string;
+  lastSeenAt: string;
+  resolvedAt?: string;
+}
+
+/** Nhật ký lượt ôn FSRS phục vụ optimizer sau này (IndexedDB v2 — SPEC-VONG-HOC / YL-082 / YL-155). */
+export interface FsrsReviewLogRecord {
+  id: string;
+  scope: string;
+  cardKey: string;
+  lang: ActiveLanguage;
+  tier: 'core' | 'supplemental';
+  rating: 1 | 2 | 3 | 4;
+  state: 0 | 1 | 2 | 3;
+  dueTs: number;
+  reviewTs: number;
+  elapsedDays: number;
+  scheduledDays: number;
+  stabilityBefore: number;
+  difficultyBefore: number;
+  clean: boolean;
+}
+
 interface YubaoLangDb extends DBSchema {
   cards: { key: string; value: SrsCardRecord };
   progress: { key: 'main'; value: ProgressRecord };
   settings: { key: 'user'; value: SettingsRecord };
+  attemptLog: {
+    key: string;
+    value: AttemptLogRecord;
+    indexes: {
+      byTs: number;
+      bySession: string;
+      byDiagCode: string;
+      byScope: string;
+    };
+  };
+  weaknessProfile: {
+    key: string;
+    value: WeaknessProfileRecord;
+    indexes: {
+      byScope: string;
+      byStatus: WeaknessStatus;
+    };
+  };
+  fsrsReviewLog: {
+    key: string;
+    value: FsrsReviewLogRecord;
+    indexes: {
+      byScope: string;
+      byCardKey: string;
+      byReviewTs: number;
+    };
+  };
 }
 
-type StoreName = 'cards' | 'progress' | 'settings';
+type StoreName = 'cards' | 'progress' | 'settings' | 'attemptLog' | 'weaknessProfile' | 'fsrsReviewLog';
+
+const ALL_STORE_NAMES: readonly StoreName[] = [
+  'cards',
+  'progress',
+  'settings',
+  'attemptLog',
+  'weaknessProfile',
+  'fsrsReviewLog',
+];
 
 /**
  * Bộ lưu trữ dự phòng trong RAM khi IndexedDB bị trình duyệt chặn (Safari ẩn danh / WebView bị khóa / lỗi quota).
@@ -134,11 +246,21 @@ function createMemoryFallbackDb(): IDBPDatabase<YubaoLangDb> {
     cards: new Map(),
     progress: new Map(),
     settings: new Map(),
+    attemptLog: new Map(),
+    weaknessProfile: new Map(),
+    fsrsReviewLog: new Map(),
   };
-  const keyOf = (store: StoreName, val: Record<string, unknown>): string =>
-    store === 'cards' ? String(val.key ?? '') : String(val.id ?? 'main');
+  const keyOf = (store: StoreName, val: Record<string, unknown>): string => {
+    if (store === 'cards' || store === 'weaknessProfile') return String(val.key ?? '');
+    return String(val.id ?? 'main');
+  };
 
   const api = {
+    version: YUBAO_DB_VERSION,
+    objectStoreNames: {
+      contains: (name: string) => (ALL_STORE_NAMES as readonly string[]).includes(name),
+      length: ALL_STORE_NAMES.length,
+    },
     async get(store: StoreName, key: string) {
       return stores[store].get(key);
     },
@@ -179,23 +301,218 @@ function createMemoryFallbackDb(): IDBPDatabase<YubaoLangDb> {
   return api as unknown as IDBPDatabase<YubaoLangDb>;
 }
 
+const ENCRYPTED_IDB_STORES = new Set<StoreName>(['settings', 'progress']);
+
+interface EncryptedIdbEnvelope {
+  id: string;
+  __enc: string;
+}
+
+function isEncryptedIdbEnvelope(val: unknown): val is EncryptedIdbEnvelope {
+  if (!val || typeof val !== 'object') return false;
+  const rec = val as Record<string, unknown>;
+  return (
+    typeof rec.__enc === 'string' &&
+    (rec.__enc.startsWith(AES_GCM_ENVELOPE_PREFIX) || rec.__enc.startsWith(LOCAL_ENVELOPE_PREFIX))
+  );
+}
+
+async function sealIdbRecordIfSensitive(store: StoreName, val: Record<string, unknown>): Promise<Record<string, unknown>> {
+  if (!ENCRYPTED_IDB_STORES.has(store) || isEncryptedIdbEnvelope(val)) return val;
+  const id = String(val.id ?? (store === 'settings' ? 'user' : 'main'));
+  const ciphertext = await encryptSensitiveRecordAesGcm(`idb:${store}`, val);
+  return { id, __enc: ciphertext };
+}
+
+async function unsealIdbRecordIfSensitive(
+  rawDb: IDBPDatabase<YubaoLangDb>,
+  store: StoreName,
+  raw: unknown,
+): Promise<unknown> {
+  if (!raw || !ENCRYPTED_IDB_STORES.has(store)) return raw;
+  if (isEncryptedIdbEnvelope(raw)) {
+    const dec = await decryptSensitiveRecordAesGcm<Record<string, unknown>>(`idb:${store}`, raw.__enc);
+    return dec.ok ? dec.data : undefined;
+  }
+  // Migration tự động không mất dữ liệu cũ (YL-133): đọc nguyên vẹn bản ghi plaintext cũ và tự nâng cấp tại chỗ sang AES-256-GCM
+  if (typeof raw === 'object') {
+    try {
+      const sealed = await sealIdbRecordIfSensitive(store, raw as Record<string, unknown>);
+      await rawDb.put(store, sealed as never);
+    } catch {
+      // không chặn luồng đọc nếu storage tạm thời chỉ-đọc
+    }
+  }
+  return raw;
+}
+
+/**
+ * Bọc `IDBPDatabase` bằng tầng mã hoá Web Crypto AES-256-GCM trong suốt cho các store nhạy cảm
+ * (`settings`, `progress` — YL-133). Toàn bộ caller hiện hữu (`srsEngine`, `authService`, ...)
+ * tự động mã hoá khi ghi và giải mã + di trú bản cũ khi đọc mà không cần đổi API.
+ */
+function wrapEncryptedDb(rawDb: IDBPDatabase<YubaoLangDb>): IDBPDatabase<YubaoLangDb> {
+  const wrapper = {
+    get version() {
+      return rawDb.version;
+    },
+    get objectStoreNames() {
+      return rawDb.objectStoreNames;
+    },
+    async get(store: StoreName, key: string) {
+      const raw = await rawDb.get(store, key as never);
+      return await unsealIdbRecordIfSensitive(rawDb, store, raw);
+    },
+    async getAll(store: StoreName) {
+      const all = await rawDb.getAll(store);
+      if (!ENCRYPTED_IDB_STORES.has(store)) return all;
+      const out: unknown[] = [];
+      for (const item of all) {
+        const plain = await unsealIdbRecordIfSensitive(rawDb, store, item);
+        if (plain !== undefined) out.push(plain);
+      }
+      return out;
+    },
+    async put(store: StoreName, val: Record<string, unknown>) {
+      const toWrite = await sealIdbRecordIfSensitive(store, val);
+      return await rawDb.put(store, toWrite as never);
+    },
+    async delete(store: StoreName, key: string) {
+      return await rawDb.delete(store, key as never);
+    },
+    async clear(store: StoreName) {
+      return await rawDb.clear(store);
+    },
+    transaction(names: StoreName | StoreName[], mode?: IDBTransactionMode) {
+      const list = Array.isArray(names) ? names : [names];
+      const hasEncrypted = list.some((n) => ENCRYPTED_IDB_STORES.has(n));
+      if (!hasEncrypted) {
+        return rawDb.transaction(names as never, mode as never);
+      }
+      // Khi giao dịch có chứa store mã hoá AES-256-GCM (`settings`/`progress`), thực thi từng thao tác
+      // qua `rawDb` và đợi hoàn tất trong `tx.done` để tránh `TransactionInactiveError` trên Safari/fake-indexeddb
+      // khi `crypto.subtle` chạy bất đồng bộ giữa các bước trong cùng vòng lặp.
+      const pendingOps: Promise<unknown>[] = [];
+
+      return {
+        objectStore(store: StoreName) {
+          return {
+            put(val: Record<string, unknown>) {
+              const op = (async () => {
+                const toWrite = await sealIdbRecordIfSensitive(store, val);
+                return await rawDb.put(store, toWrite as never);
+              })();
+              pendingOps.push(op);
+              return op;
+            },
+            get(key: string) {
+              return (async () => {
+                const raw = await rawDb.get(store, key as never);
+                return await unsealIdbRecordIfSensitive(rawDb, store, raw);
+              })();
+            },
+            getAll() {
+              return (async () => {
+                const all = await rawDb.getAll(store);
+                if (!ENCRYPTED_IDB_STORES.has(store)) return all;
+                const out: unknown[] = [];
+                for (const item of all) {
+                  const plain = await unsealIdbRecordIfSensitive(rawDb, store, item);
+                  if (plain !== undefined) out.push(plain);
+                }
+                return out;
+              })();
+            },
+            clear() {
+              const op = rawDb.clear(store);
+              pendingOps.push(op);
+              return op;
+            },
+          };
+        },
+        get done() {
+          return Promise.all(pendingOps).then(() => undefined);
+        },
+      };
+    },
+  };
+
+  return new Proxy(rawDb as unknown as Record<string, unknown>, {
+    get(target, prop, receiver) {
+      if (prop in wrapper) {
+        return (wrapper as Record<PropertyKey, unknown>)[prop];
+      }
+      const v = Reflect.get(target, prop, receiver);
+      return typeof v === 'function' ? v.bind(target) : v;
+    },
+  }) as unknown as IDBPDatabase<YubaoLangDb>;
+}
+
+let rawDbPromise: Promise<IDBPDatabase<YubaoLangDb>> | null = null;
 let dbPromise: Promise<IDBPDatabase<YubaoLangDb>> | null = null;
 
-export function getDb(): Promise<IDBPDatabase<YubaoLangDb>> {
-  if (!dbPromise) {
+function getRawDb(): Promise<IDBPDatabase<YubaoLangDb>> {
+  if (!rawDbPromise) {
     if (typeof indexedDB === 'undefined') {
-      dbPromise = Promise.resolve(createMemoryFallbackDb());
+      rawDbPromise = Promise.resolve(createMemoryFallbackDb());
     } else {
-      dbPromise = openDB<YubaoLangDb>('yubao-lang-db-v1', 1, {
-        upgrade(db) {
-          if (!db.objectStoreNames.contains('cards')) db.createObjectStore('cards', { keyPath: 'key' });
-          if (!db.objectStoreNames.contains('progress')) db.createObjectStore('progress', { keyPath: 'id' });
-          if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings', { keyPath: 'id' });
+      rawDbPromise = openDB<YubaoLangDb>(YUBAO_DB_NAME, YUBAO_DB_VERSION, {
+        upgrade(db, oldVersion) {
+          if (oldVersion < 1) {
+            if (!db.objectStoreNames.contains('cards')) db.createObjectStore('cards', { keyPath: 'key' });
+            if (!db.objectStoreNames.contains('progress')) db.createObjectStore('progress', { keyPath: 'id' });
+            if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings', { keyPath: 'id' });
+          } else {
+            // Đảm bảo tương thích phòng thủ nếu v1 thiếu store nào
+            if (!db.objectStoreNames.contains('cards')) db.createObjectStore('cards', { keyPath: 'key' });
+            if (!db.objectStoreNames.contains('progress')) db.createObjectStore('progress', { keyPath: 'id' });
+            if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings', { keyPath: 'id' });
+          }
+          // Nâng cấp v1 -> v2 (YL-082): bổ sung 3 store mở rộng mà giữ nguyên 100% dữ liệu cards/progress/settings cũ
+          if (oldVersion < 2) {
+            if (!db.objectStoreNames.contains('attemptLog')) {
+              const attemptStore = db.createObjectStore('attemptLog', { keyPath: 'id' });
+              attemptStore.createIndex('byTs', 'ts');
+              attemptStore.createIndex('bySession', 'sessionId');
+              attemptStore.createIndex('byDiagCode', 'diagCode');
+              attemptStore.createIndex('byScope', 'scope');
+            }
+            if (!db.objectStoreNames.contains('weaknessProfile')) {
+              const weakStore = db.createObjectStore('weaknessProfile', { keyPath: 'key' });
+              weakStore.createIndex('byScope', 'scope');
+              weakStore.createIndex('byStatus', 'status');
+            }
+            if (!db.objectStoreNames.contains('fsrsReviewLog')) {
+              const reviewStore = db.createObjectStore('fsrsReviewLog', { keyPath: 'id' });
+              reviewStore.createIndex('byScope', 'scope');
+              reviewStore.createIndex('byCardKey', 'cardKey');
+              reviewStore.createIndex('byReviewTs', 'reviewTs');
+            }
+          }
         },
       }).catch(() => createMemoryFallbackDb());
     }
   }
+  return rawDbPromise;
+}
+
+export function getDb(): Promise<IDBPDatabase<YubaoLangDb>> {
+  if (!dbPromise) {
+    dbPromise = getRawDb().then((raw) => wrapEncryptedDb(raw));
+  }
   return dbPromise;
+}
+
+/** Đọc bản ghi THÔ trực tiếp trong store nền (không giải mã) — phục vụ kiểm định YL-133 xác nhận không lộ plaintext trên đĩa. */
+export async function readRawIdbRecord(store: StoreName, key: string): Promise<unknown> {
+  const rawDb = await getRawDb();
+  return await rawDb.get(store, key as never);
+}
+
+/** Ghi bản ghi THÔ trực tiếp vào store nền (không mã hoá) — phục vụ test giả lập dữ liệu plaintext cũ để kiểm di trú YL-133. */
+export async function writeRawIdbRecordForTests(store: StoreName, val: Record<string, unknown>): Promise<void> {
+  const rawDb = await getRawDb();
+  await rawDb.put(store, val as never);
 }
 
 const dbClearedListeners = new Set<() => void>();
@@ -219,17 +536,16 @@ function notifyDbCleared(): void {
 }
 
 export function resetDbHandle(): void {
+  rawDbPromise = null;
   dbPromise = null;
   notifyDbCleared();
 }
 
-/** Xóa sạch toàn bộ bản ghi học tập trong IndexedDB (dùng khi đăng xuất / chuyển tài khoản — DT2-057). */
+/** Xóa sạch toàn bộ bản ghi học tập trong IndexedDB (dùng khi đăng xuất / chuyển tài khoản — DT2-057 / YL-082). */
 export async function clearAllDbStores(): Promise<void> {
   const db = await getDb();
-  const tx = db.transaction(['cards', 'progress', 'settings'], 'readwrite');
-  await tx.objectStore('cards').clear();
-  await tx.objectStore('progress').clear();
-  await tx.objectStore('settings').clear();
-  await tx.done;
+  const presentStores = ALL_STORE_NAMES.filter((name) => !db.objectStoreNames || db.objectStoreNames.contains(name));
+  // Xóa từng store qua `db.clear(name)` để tương thích tuyệt đối cả store mã hoá (YL-133) lẫn store thường, không bị IDB auto-commit giữa chừng
+  await Promise.all(presentStores.map((name) => db.clear(name)));
   notifyDbCleared();
 }
