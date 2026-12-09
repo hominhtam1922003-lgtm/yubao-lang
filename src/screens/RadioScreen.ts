@@ -6,6 +6,10 @@ import {
   renderListeningCycleStepperHtml,
   type ListeningCycleState,
 } from '../components/ListeningCycle4Step';
+import {
+  closeSentenceToneBreakdownModal,
+  openSentenceToneBreakdownModal,
+} from '../components/SentenceToneBreakdown';
 import { parseHashRoute } from '../router';
 import { getAccessibilityPrefs } from '../services/accessibilityPrefs';
 import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
@@ -398,12 +402,15 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
                   ${tracks
                     .map(
                       (tr, idx) => `
-                      <button type="button" data-rd-one="${idx}" class="yw-match-card ${playingIdx === idx ? 'is-selected' : ''}" style="text-align:left;align-items:flex-start;padding:13px 16px;">
-                        <div style="font-size:12px;font-weight:800;color:var(--ac-sky-deep);">${escapeHtml(tr.speaker)}</div>
-                        <div class="pinyin" style="font-size:13.5px;">${colorizeTonePinyin(tr.pinyin)}</div>
-                        <div class="hanzi" style="font-size:21px;">${escapeHtml(formatHanziForDisplay(tr.hanzi))}</div>
-                        <div style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(tr.vi)}</div>
-                      </button>
+                      <div style="display:flex;gap:8px;align-items:stretch;">
+                        <button type="button" data-rd-one="${idx}" class="yw-match-card ${playingIdx === idx ? 'is-selected' : ''}" style="flex:1;text-align:left;align-items:flex-start;padding:13px 16px;">
+                          <div style="font-size:12px;font-weight:800;color:var(--ac-sky-deep);">${escapeHtml(tr.speaker)}</div>
+                          <div class="pinyin" style="font-size:13.5px;">${colorizeTonePinyin(tr.pinyin)}</div>
+                          <div class="hanzi" lang="zh-Hans" style="font-size:21px;">${escapeHtml(formatHanziForDisplay(tr.hanzi))}</div>
+                          <div style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(tr.vi)}</div>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-soft" data-rd-tone-breakdown="${idx}" style="align-self:center;white-space:nowrap;">🔍 Bóc thanh</button>
+                      </div>
                     `,
                     )
                     .join('')}
@@ -456,6 +463,20 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
         if (!transcriptUnlocked) return;
         showTranscript = !showTranscript;
         render();
+      });
+      shell.body.querySelectorAll<HTMLElement>('[data-rd-tone-breakdown]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const i = Number(b.dataset.rdToneBreakdown);
+          const tr = tracks[i];
+          if (!tr) return;
+          openSentenceToneBreakdownModal({
+            hanzi: tr.hanzi,
+            pinyin: tr.pinyin,
+            vi: tr.vi,
+            audio: tr.audio,
+            audioSlow: tr.audioSlow,
+          });
+        });
       });
       shell.body.querySelectorAll<HTMLElement>('[data-rd-one]').forEach((b) => {
         b.addEventListener('click', () => {
@@ -668,6 +689,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
   render();
   return () => {
     disposed = true;
+    closeSentenceToneBreakdownModal();
     disposeDictation?.();
     disposeDictation = null;
     unsubOsInterrupt();

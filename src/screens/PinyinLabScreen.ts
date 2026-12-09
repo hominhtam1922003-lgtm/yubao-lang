@@ -1,6 +1,12 @@
 import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderAppShell } from '../components/AppShell';
+import { mountSentenceToneBreakdown } from '../components/SentenceToneBreakdown';
+import { renderToneContourSvg } from '../components/ToneContourSvg';
 import { audioService } from '../services/audioPlayer';
+import {
+  ALL_20_TONE_PAIRS,
+  pickConfusableTonePairDistractors,
+} from '../services/toneBreakdown';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import {
   loadStageWords,
@@ -84,13 +90,32 @@ const SANDHI_RULES = [
   },
   {
     title: '3. Biến điệu chữ “一” (yī → yí trước T4 · yì trước T1/T2/T3)',
-    ruleVi: 'Đứng một mình / đếm số đọc yī; đứng trước thanh 4 đọc yí; đứng trước thanh 1, 2, 3 đọc yì.',
+    ruleVi: 'Đứng một mình / đếm số (一、二、三) hay số thứ tự (第一) giữ yī; đứng trước thanh 4 đọc yí; đứng trước thanh 1, 2, 3 đọc yì.',
     examples: [
       { hanzi: '一个', written: 'yī gè', spoken: 'yí gè', approxVi: 'í cưa', vi: 'một cái' },
       { hanzi: '一天', written: 'yī tiān', spoken: 'yì tiān', approxVi: 'ì thiên', vi: 'một ngày' },
       { hanzi: '一起', written: 'yī qǐ', spoken: 'yì qǐ', approxVi: 'ì chỉ', vi: 'cùng nhau' },
     ],
   },
+  {
+    title: '4. Quy tắc Nửa thanh 3 (21 — chỉ hạ thấp, không hất đuôi lên)',
+    ruleVi: 'Thanh 3 đứng trước Thanh 1, 2, 4 hoặc Thanh nhẹ chỉ cần hạ giọng xuống thấp ngắn (21), KHÔNG cần hất lên như thanh 3 đầy đủ (214) — đọc tự nhiên hơn hẳn!',
+    examples: [
+      { hanzi: '老师', written: 'lǎo shī (214+55)', spoken: 'lǎo(21) shī', approxVi: 'lảo(thấp) sư', vi: 'thầy / cô giáo' },
+      { hanzi: '很忙', written: 'hěn máng (214+35)', spoken: 'hěn(21) máng', approxVi: 'hẩn(thấp) máng', vi: 'rất bận' },
+      { hanzi: '喜欢', written: 'xǐ huan (214+•)', spoken: 'xǐ(21) huan', approxVi: 'xỉ(thấp) hoan', vi: 'thích' },
+    ],
+  },
+];
+
+const BREAKDOWN_PRESETS = [
+  { hanzi: '你好！', pinyin: 'nǐ hǎo!', vi: 'Xin chào! (Biến điệu 3+3 → 2+3)' },
+  { hanzi: '我很好。', pinyin: 'wǒ hěn hǎo.', vi: 'Tôi rất khỏe. (Chuỗi thanh 3 liên tiếp)' },
+  { hanzi: '这不是我的。', pinyin: 'zhè bù shì wǒ de.', vi: 'Cái này không phải của tôi. (bù → bú)' },
+  { hanzi: '一共有十个。', pinyin: 'yī gòng yǒu shí gè.', vi: 'Tổng cộng có 10 cái. (yī → yí)' },
+  { hanzi: '老师很忙。', pinyin: 'lǎo shī hěn máng.', vi: 'Thầy/cô giáo rất bận. (Nửa thanh 3: 21)' },
+  { hanzi: '这里有Wi-Fi吗？', pinyin: 'zhè lǐ yǒu Wi-Fi ma?', vi: 'Ở đây có Wi-Fi không? (Token Latin + 3+3)' },
+  { hanzi: '我有一点儿累。', pinyin: 'wǒ yǒu yī diǎnr lèi.', vi: 'Tôi hơi mệt một chút. (Nhi hoá 儿 + 一)' },
 ];
 
 interface SoundGroup {
@@ -324,9 +349,14 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
     settings,
   });
 
-  let tab: 'tones' | 'chart' | 'minimal' | 'tone-pairs' | 'quiz' = 'tones';
+  let tab: 'tones' | 'chart' | 'minimal' | 'tone-pairs' | 'breakdown' | 'quiz' = 'tones';
   let toneGroupIdx = 0;
   let activeSymbol = 'b';
+  let breakdownPresetIdx = 0;
+  let customHanzi = BREAKDOWN_PRESETS[0].hanzi;
+  let customPinyin = BREAKDOWN_PRESETS[0].pinyin;
+  let customVi = BREAKDOWN_PRESETS[0].vi;
+  let breakdownCleanup: (() => void) | null = null;
 
   // Minimal Pairs quiz
   let mpQuiz: { pair: (typeof VIET_MINIMAL_PAIRS)[number]; pickTarget: 'a' | 'b' }[] = [];
@@ -379,16 +409,12 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
 
   const startTonePairsQuiz = () => {
     const seed = Date.now() % 10000;
-    const allPairs = ['1-1', '1-2', '1-4', '2-1', '2-3', '2-4', '3-1', '3-2', '3-3', '3-4', '4-1', '4-2', '4-4', '1-5', '2-5', '4-5'];
     tpQuiz = shuffleWithSeed(twoSylEligible, seed)
       .slice(0, 8)
       .map((w, i) => {
         const [a, b] = detectAllTones(w.pinyin);
-        const pair = `${a}-${b}`;
-        const others = shuffleWithSeed(
-          allPairs.filter((p) => p !== pair),
-          seed + i * 19,
-        ).slice(0, 3);
+        const pair = ALL_20_TONE_PAIRS.includes(`${a}-${b}`) ? `${a}-${b}` : '2-3';
+        const others = pickConfusableTonePairDistractors(pair, seed + i * 19);
         return { word: w, pair, options: shuffleWithSeed([pair, ...others], seed + i * 31) };
       });
     tpIdx = 0;
@@ -533,9 +559,14 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
           </div>
         </section>
 
-        <!-- 3 Quy tắc Biến điệu (Tone Sandhi) bắt buộc -->
+        <!-- 4 Quy tắc Biến điệu (Tone Sandhi) bắt buộc — gồm Nửa thanh 3 (YL-142) -->
         <section class="clay-card" style="padding:20px;">
-          <h2 style="margin:0 0 6px;font-size:19px;">🔄 3 Quy Tắc Biến Điệu Sống Còn (Tone Sandhi)</h2>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+            <h2 style="margin:0;font-size:19px;">🔄 4 Quy Tắc Biến Điệu Sống Còn (Tone Sandhi)</h2>
+            <span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ac-muted);font-weight:700;">
+              Nửa thanh 3: ${renderToneContourSvg('21', { width: 38, height: 24, showColor: false })}
+            </span>
+          </div>
           <div style="font-size:13px;color:var(--ac-muted);margin-bottom:14px;">Người bản xứ luôn đọc biến điệu tự động — chạm từng ví dụ để nghe cách đọc chuẩn thực tế!</div>
           <div style="display:flex;flex-direction:column;gap:12px;">
             ${SANDHI_RULES.map(
@@ -768,6 +799,30 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
           </section>
         `;
       }
+    } else if (tab === 'breakdown') {
+      mainHtml = `
+        <section class="clay-card" style="padding:20px;">
+          <div style="margin-bottom:12px;">
+            <h2 style="margin:0 0 4px;font-size:19px;color:var(--ac-ink);">🔍 Bóc câu theo âm tiết & đường cao độ (5 bậc Triệu Nguyên Nhậm)</h2>
+            <div style="font-size:13px;color:var(--ac-muted);">Chọn nhanh câu mẫu phủ đủ 4 quy tắc biến điệu (kể cả nửa thanh 3) hoặc nhập câu Hán tự bất kỳ để nghe chậm giữ cao độ.</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+            ${BREAKDOWN_PRESETS.map(
+              (p, i) => `
+              <button type="button" class="btn btn-sm ${breakdownPresetIdx === i ? 'btn-comm' : 'btn-soft'}" data-py-bd-preset="${i}" lang="zh-Hans">
+                ${escapeHtml(p.hanzi)}
+              </button>
+            `,
+            ).join('')}
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:14px;">
+            <input type="text" data-py-bd-hanzi value="${escapeHtml(customHanzi)}" placeholder="Nhập câu Hán tự (vd: 老师很忙)" lang="zh-Hans" style="padding:8px 12px;border-radius:10px;border:1.5px solid var(--ac-border);background:var(--ac-surface);color:var(--ac-ink);font-size:14px;" />
+            <input type="text" data-py-bd-pinyin value="${escapeHtml(customPinyin)}" placeholder="Pinyin (để trống sẽ tự suy)" style="padding:8px 12px;border-radius:10px;border:1.5px solid var(--ac-border);background:var(--ac-surface);color:var(--ac-ink);font-size:14px;" />
+            <button type="button" class="btn btn-sm btn-comm" data-py-bd-apply>Bóc câu</button>
+          </div>
+          <div data-py-breakdown-host></div>
+        </section>
+      `;
     } else if (quizDone) {
       const pct = Math.round((quizScore / Math.max(1, quizItems.length)) * 100);
       mainHtml = `
@@ -836,21 +891,57 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
       <div style="margin-bottom:14px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <div>
           <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Pinyin, Thanh Điệu & Biến Điệu</h1>
-          <div style="font-size:14px;color:var(--ac-muted);">21 thanh mẫu · 35 vận mẫu · 5 thanh điệu · 3 quy tắc biến điệu & 8 bộ cặp âm người Việt hay nhầm.</div>
+          <div style="font-size:14px;color:var(--ac-muted);">21 thanh mẫu · 35 vận mẫu · 5 thanh điệu · 4 quy tắc biến điệu (gồm nửa thanh 3) & bóc câu theo đường cao độ.</div>
         </div>
         <a href="#/duo/foundation/1" class="btn btn-sm btn-comm" style="white-space:nowrap;">Học Chặng 0 Pinyin tương tác (4 bài) →</a>
       </div>
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
-        <button type="button" class="btn btn-sm ${tab === 'tones' ? 'btn-comm' : 'btn-soft'}" data-py-tab="tones">1. 5 Thanh & Biến điệu</button>
+        <button type="button" class="btn btn-sm ${tab === 'tones' ? 'btn-comm' : 'btn-soft'}" data-py-tab="tones">1. 5 Thanh & 4 Biến điệu</button>
         <button type="button" class="btn btn-sm ${tab === 'chart' ? 'btn-comm' : 'btn-soft'}" data-py-tab="chart">2. Đủ 21×35 Pinyin</button>
         <button type="button" class="btn btn-sm ${tab === 'minimal' ? 'btn-comm' : 'btn-soft'}" data-py-tab="minimal">3. Cặp âm Việt</button>
         <button type="button" class="btn btn-sm ${tab === 'tone-pairs' ? 'btn-comm' : 'btn-soft'}" data-py-tab="tone-pairs">4. Cặp 2 thanh điệu</button>
-        <button type="button" class="btn btn-sm ${tab === 'quiz' ? 'btn-comm' : 'btn-soft'}" data-py-tab="quiz">5. Thử thách 10 câu</button>
+        <button type="button" class="btn btn-sm ${tab === 'breakdown' ? 'btn-comm' : 'btn-soft'}" data-py-tab="breakdown">5. Bóc câu</button>
+        <button type="button" class="btn btn-sm ${tab === 'quiz' ? 'btn-comm' : 'btn-soft'}" data-py-tab="quiz">6. Thử thách 10 câu</button>
       </div>
 
       ${mainHtml}
     `;
+
+    breakdownCleanup?.();
+    breakdownCleanup = null;
+    if (tab === 'breakdown') {
+      const bdHost = body.querySelector<HTMLElement>('[data-py-breakdown-host]');
+      if (bdHost) {
+        breakdownCleanup = mountSentenceToneBreakdown(bdHost, {
+          hanzi: customHanzi,
+          pinyin: customPinyin,
+          vi: customVi || undefined,
+        });
+      }
+      body.querySelectorAll<HTMLElement>('[data-py-bd-preset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.pyBdPreset) || 0;
+          const preset = BREAKDOWN_PRESETS[i];
+          if (!preset) return;
+          breakdownPresetIdx = i;
+          customHanzi = preset.hanzi;
+          customPinyin = preset.pinyin;
+          customVi = preset.vi;
+          render();
+        });
+      });
+      body.querySelector('[data-py-bd-apply]')?.addEventListener('click', () => {
+        const hIn = body.querySelector<HTMLInputElement>('[data-py-bd-hanzi]');
+        const pIn = body.querySelector<HTMLInputElement>('[data-py-bd-pinyin]');
+        const nextH = hIn?.value.trim() || BREAKDOWN_PRESETS[0].hanzi;
+        breakdownPresetIdx = -1;
+        customHanzi = nextH;
+        customPinyin = pIn?.value.trim() ?? '';
+        customVi = '';
+        render();
+      });
+    }
 
     body.querySelectorAll<HTMLElement>('[data-py-tab]').forEach((b) => {
       b.addEventListener('click', () => {
@@ -1062,6 +1153,8 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
   render();
   return () => {
     disposed = true;
+    breakdownCleanup?.();
+    breakdownCleanup = null;
     stopLangSpeech();
     audioService.stop();
   };

@@ -322,6 +322,79 @@ async function ensureFirebase() {
   return fbRuntime;
 }
 
+/**
+ * Cổng Firestore hợp lệ duy nhất cho tài liệu sao lưu đám mây `users/{uid}/yubao_lang/backup_v3` (DT2-053):
+ * - Mọi đọc / ghi / xoá Firestore trong toàn ứng dụng PHẢI đi qua 3 hàm cổng này (cấm gọi `getDoc`/`setDoc`/`deleteDoc` rải rác).
+ * - Khóa cứng `CLOUD_BACKUP_DOC_ID === 'backup_v3'`, đúng 2 khóa `{ json, updatedAt }` khớp `firestore.rules`,
+ *   và kiểm soát trần kích thước 512 KB (`MAX_BACKUP_BYTES` / `MAX_FIRESTORE_DOC_UTF8_BYTES`) ngay tại cổng ghi.
+ */
+async function readCloudBackupDocViaGate(
+  uid: string,
+): Promise<{ exists: boolean; json?: string; serverNowMs?: number }> {
+  if (testCloudTransport) {
+    return testCloudTransport.readDoc(uid, CLOUD_BACKUP_DOC_ID);
+  }
+  const { db } = await ensureFirebase();
+  const { doc, getDoc } = await import('firebase/firestore');
+  const ref = doc(db, 'users', uid, 'yubao_lang', CLOUD_BACKUP_DOC_ID);
+  const snap = await getDoc(ref);
+  const snapData = snap.exists() ? snap.data() : undefined;
+  return {
+    exists: snap.exists(),
+    json: snapData ? (snapData.json as string | undefined) : undefined,
+  };
+}
+
+async function writeCloudBackupDocViaGate(
+  uid: string,
+  payload: { json: string; updatedAt: string },
+  opts?: { merge?: boolean },
+): Promise<void> {
+  const utf8Bytes = getUtf8ByteLength(payload.json);
+  if (payload.json.length > MAX_BACKUP_BYTES || utf8Bytes > MAX_FIRESTORE_DOC_UTF8_BYTES) {
+    throw Object.assign(
+      new Error(
+        `Dữ liệu sao lưu (${payload.json.length.toLocaleString('en-US')} ký tự / ${Math.round(utf8Bytes / 1000)} KB UTF-8) vượt quá giới hạn đám mây 512 KB (524.288 ký tự). Hãy tải file sao lưu JSON để bảo toàn tiến độ.`,
+      ),
+      { code: 'payload-too-large' },
+    );
+  }
+  const strictDocPayload = { json: payload.json, updatedAt: payload.updatedAt };
+  if (testCloudTransport) {
+    await testCloudTransport.writeDoc(uid, CLOUD_BACKUP_DOC_ID, strictDocPayload);
+    return;
+  }
+  const { db } = await ensureFirebase();
+  const { doc, setDoc } = await import('firebase/firestore');
+  const ref = doc(db, 'users', uid, 'yubao_lang', CLOUD_BACKUP_DOC_ID);
+  await setDoc(ref, strictDocPayload, { merge: opts?.merge ?? true });
+}
+
+async function deleteCloudBackupDocViaGate(
+  uid: string,
+  opts?: { ignoreNotFound?: boolean },
+): Promise<void> {
+  try {
+    if (testCloudTransport) {
+      if (testCloudTransport.deleteDoc) {
+        await testCloudTransport.deleteDoc(uid, CLOUD_BACKUP_DOC_ID);
+      }
+      return;
+    }
+    const { db } = await ensureFirebase();
+    const { deleteDoc, doc } = await import('firebase/firestore');
+    const ref = doc(db, 'users', uid, 'yubao_lang', CLOUD_BACKUP_DOC_ID);
+    await deleteDoc(ref);
+  } catch (err) {
+    const rawCode =
+      typeof err === 'object' && err !== null && 'code' in err ? String((err as { code?: unknown }).code ?? '') : '';
+    if (opts?.ignoreNotFound && (rawCode === 'not-found' || rawCode === 'firestore/not-found')) {
+      return;
+    }
+    throw err;
+  }
+}
+
 function toUserView(u: import('firebase/auth').User): AuthUserView {
   const pid = u.providerData[0]?.providerId ?? '';
   const provider: AuthUserView['provider'] =
@@ -840,21 +913,12 @@ export async function resetAllProgressAndCloud(): Promise<{ ok: boolean; error?:
     const currentUser = state.user;
     try {
       const serialized = JSON.stringify(signBackupEnvelope(cleanSnapshot));
-      if (testCloudTransport) {
-        if (testCloudTransport.deleteDoc) {
-          await testCloudTransport.deleteDoc(currentUser.uid, CLOUD_BACKUP_DOC_ID);
-        }
-        await testCloudTransport.writeDoc(currentUser.uid, CLOUD_BACKUP_DOC_ID, {
-          json: serialized,
-          updatedAt: tombstoneAt,
-        });
-      } else {
-        const { db } = await ensureFirebase();
-        const { deleteDoc, doc, setDoc } = await import('firebase/firestore');
-        const ref = doc(db, 'users', currentUser.uid, 'yubao_lang', CLOUD_BACKUP_DOC_ID);
-        await deleteDoc(ref).catch(() => {});
-        await setDoc(ref, { json: serialized, updatedAt: tombstoneAt }, { merge: false });
-      }
+      await deleteCloudBackupDocViaGate(currentUser.uid, { ignoreNotFound: true });
+      await writeCloudBackupDocViaGate(
+        currentUser.uid,
+        { json: serialized, updatedAt: tombstoneAt },
+        { merge: false },
+      );
       writePersistedSyncMeta(currentUser.uid, {
         lastSyncAt: tombstoneAt,
         lastSyncError: null,
@@ -950,33 +1014,15 @@ export async function syncCloudProgress(): Promise<{ ok: boolean; error?: string
       const prevOwnerUid = getLocalOwnerUid();
       const switchedAccount = Boolean(prevOwnerUid && prevOwnerUid !== currentUser.uid);
 
-      // Bước 1: Đọc bản cloud TRƯỚC khi chụp local (loại bỏ cửa sổ đua đọc-ghi DT2-077 H95)
-      let cloudExists = false;
-      let cloudRaw: string | undefined;
-      let writeCloudDoc: (payload: { json: string; updatedAt: string }) => Promise<void>;
-
-      if (testCloudTransport) {
-        const transport = testCloudTransport;
-        const readRes = await transport.readDoc(currentUser.uid, CLOUD_BACKUP_DOC_ID);
-        if (typeof readRes.serverNowMs === 'number' && Number.isFinite(readRes.serverNowMs)) {
-          syncServerClock(readRes.serverNowMs);
-        }
-        cloudExists = readRes.exists;
-        cloudRaw = readRes.json;
-        writeCloudDoc = (payload) => transport.writeDoc(currentUser.uid, CLOUD_BACKUP_DOC_ID, payload);
-      } else {
-        const { db } = await ensureFirebase();
-        const { doc, getDoc, setDoc } = await import('firebase/firestore');
-        const ref = doc(db, 'users', currentUser.uid, 'yubao_lang', CLOUD_BACKUP_DOC_ID);
-        const snap = await getDoc(ref);
-        cloudExists = snap.exists();
-        const snapData = snap.exists() ? snap.data() : undefined;
-        cloudRaw = snapData ? (snapData.json as string | undefined) : undefined;
-        // Giữ nguyên đúng 2 khóa `{ json, updatedAt }` khớp chặt `firestore.rules` (`hasOnly(['json', 'updatedAt'])`)
-        writeCloudDoc = async (payload) => {
-          await setDoc(ref, { json: payload.json, updatedAt: payload.updatedAt }, { merge: true });
-        };
+      // Bước 1: Đọc bản cloud qua cổng Firestore hợp lệ duy nhất TRƯỚC khi chụp local (loại bỏ cửa sổ đua đọc-ghi DT2-077 H95)
+      const readRes = await readCloudBackupDocViaGate(currentUser.uid);
+      if (typeof readRes.serverNowMs === 'number' && Number.isFinite(readRes.serverNowMs)) {
+        syncServerClock(readRes.serverNowMs);
       }
+      const cloudExists = readRes.exists;
+      const cloudRaw = readRes.json;
+      const writeCloudDoc = (payload: { json: string; updatedAt: string }) =>
+        writeCloudBackupDocViaGate(currentUser.uid, payload, { merge: true });
 
       // Bước 2: Kiểm định bản cloud — CẤM GHI ĐÈ nếu bản cloud tồn tại nhưng hỏng / lệch phiên bản / chứa trường schema mới / bị kẹp biên số dư (DT2-058, DT2-059)
       let cloudBackup: LangCloudBackup | null = null;
@@ -1325,29 +1371,16 @@ export async function deleteAccountCompletely(opts?: {
 
     const uid = state.user.uid;
 
-    // Bước 1: Xoá cứng tài liệu Firestore `backup_v3` TRƯỚC khi thu hồi phiên Auth
+    // Bước 1: Xoá cứng tài liệu Firestore `backup_v3` qua cổng hợp lệ TRƯỚC khi thu hồi phiên Auth
     try {
-      if (testCloudTransport) {
-        if (testCloudTransport.deleteDoc) {
-          await testCloudTransport.deleteDoc(uid, CLOUD_BACKUP_DOC_ID);
-        }
-      } else {
-        const { db } = await ensureFirebase();
-        const { deleteDoc, doc } = await import('firebase/firestore');
-        const ref = doc(db, 'users', uid, 'yubao_lang', CLOUD_BACKUP_DOC_ID);
-        await deleteDoc(ref);
-      }
+      await deleteCloudBackupDocViaGate(uid, { ignoreNotFound: true });
     } catch (err) {
-      const rawCode =
-        typeof err === 'object' && err !== null && 'code' in err ? String((err as { code?: unknown }).code ?? '') : '';
-      if (rawCode !== 'not-found' && rawCode !== 'firestore/not-found') {
-        return {
-          ok: false,
-          code: 'cloud-delete-failed',
-          error: mapFirebaseError(err),
-          dataAlreadyCleared: false,
-        };
-      }
+      return {
+        ok: false,
+        code: 'cloud-delete-failed',
+        error: mapFirebaseError(err),
+        dataAlreadyCleared: false,
+      };
     }
 
     // Bước 2: Xoá định danh tài khoản trên Firebase Auth (`deleteUser`)

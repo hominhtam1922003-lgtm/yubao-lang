@@ -7,7 +7,16 @@ import {
   mountFreeProductionCard,
 } from '../components/FreeProductionCard';
 import { renderListeningCycleStepperHtml } from '../components/ListeningCycle4Step';
+import {
+  closeSentenceToneBreakdownModal,
+  openSentenceToneBreakdownModal,
+} from '../components/SentenceToneBreakdown';
 import { mountSessionDiagnosticSummary } from '../components/SessionDiagnosticSummary';
+import {
+  renderToneContourSvg,
+  renderTonePairContourSvg,
+  toneDigitToContourShape,
+} from '../components/ToneContourSvg';
 import { requestVoiceCloudGate } from '../components/VoiceConsentModal';
 import { parseHashRoute } from '../router';
 import { getAccessibilityPrefs } from '../services/accessibilityPrefs';
@@ -1147,6 +1156,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   const goNext = () => {
     questionToken += 1;
     stopAllMicCapture();
+    closeSentenceToneBreakdownModal();
     document.querySelector('.feedback-bar')?.remove();
     audioService.stop();
     stopRecordedPlayback();
@@ -1878,19 +1888,20 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       `;
     } else if (q.kind === 'tone-identify' || q.kind === 'tone-pair') {
       const py = q.pinyin || '';
+      // D-07: Đường cao độ (pitch contour) là tín hiệu thị giác chính; tắt tô màu thanh trước khi trả lời để tránh dư thừa / rò đáp án
       bodyHtml = `
-        <div style="padding:10px 12px;border-radius:12px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin:0 0 12px;font-size:12.5px;color:var(--ac-ink-2);display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-          <strong style="color:var(--ac-ink);">Ký hiệu thanh điệu:</strong>
-          <span><strong style="color:#0284C7;">Thanh 1 (ā)</strong> cao ngang</span>
-          <span>· <strong style="color:#D97706;">Thanh 2 (á)</strong> đi lên</span>
-          <span>· <strong style="color:#059669;">Thanh 3 (ǎ)</strong> xuống rồi lên</span>
-          <span>· <strong style="color:#E11D48;">Thanh 4 (à)</strong> xuống mạnh</span>
-          <span>· <strong style="color:#64748B;">Nhẹ (•)</strong> đọc lướt</span>
+        <div data-tone-contour-legend style="padding:10px 12px;border-radius:12px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin:0 0 12px;font-size:12.5px;color:var(--ac-ink-2);display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <strong style="color:var(--ac-ink);">Đường cao độ 5 bậc:</strong>
+          <span>${renderToneContourSvg('55', { width: 28, height: 18 })} T1 ngang</span>
+          <span>· ${renderToneContourSvg('35', { width: 28, height: 18 })} T2 lên</span>
+          <span>· ${renderToneContourSvg('214', { width: 28, height: 18 })} T3 võng</span>
+          <span>· ${renderToneContourSvg('51', { width: 28, height: 18 })} T4 rơi</span>
+          <span>· ${renderToneContourSvg('dot', { width: 28, height: 18 })} Nhẹ</span>
         </div>
         <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0 18px;">
           <div class="yw-transcript-box" style="flex:1;min-width:220px;">
-            ${feedback && py ? `<div class="pinyin" style="font-size:16px;">${colorizeTonePinyin(py)}</div>` : `<div style="font-size:13px;font-weight:700;color:var(--ac-muted);">${escapeHtml(adaptInstructionForAgeBand('Nghe kỹ đường cao độ thanh điệu', ageBand))}</div>`}
-            <div class="hanzi" style="font-size:32px;">${escapeHtml(formatHanziForDisplay(q.hanzi ?? ''))}</div>
+            ${feedback && py ? `<div class="pinyin" style="font-size:16px;">${escapeHtml(py)}</div>` : `<div style="font-size:13px;font-weight:700;color:var(--ac-muted);">${escapeHtml(adaptInstructionForAgeBand('Nghe kỹ đường cao độ thanh điệu', ageBand))}</div>`}
+            <div class="hanzi" lang="zh-Hans" style="font-size:32px;color:var(--ac-ink);">${escapeHtml(formatHanziForDisplay(q.hanzi ?? ''))}</div>
             <div style="font-size:14px;color:var(--ac-muted);">${escapeHtml(q.meaningVi ?? '')}</div>
             <div style="display:flex;gap:8px;margin-top:8px;">
               <button type="button" class="btn btn-sm btn-listen" data-duo-play="1">${UI_SVG.speaker} Nghe thanh điệu</button>
@@ -1900,15 +1911,23 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         </div>
         <div class="yw-tone-grid">
           ${(q.options ?? [])
-            .map(
-              (opt) => `
+            .map((opt) => {
+              const contourHtml =
+                q.kind === 'tone-pair'
+                  ? renderTonePairContourSvg(opt.value, { showColor: false })
+                  : renderToneContourSvg(toneDigitToContourShape((Number(opt.value) || 5) as 1 | 2 | 3 | 4 | 5), {
+                      width: 48,
+                      height: 32,
+                      showColor: false,
+                    });
+              return `
               <button type="button" class="yw-tone-card ${feedback && opt.value === q.answer ? 'is-selected' : ''}" data-duo-opt="${escapeHtml(opt.value)}" ${feedback ? 'disabled' : ''}>
-                ${q.kind === 'tone-pair' ? renderTonePairSvg(opt.value) : (TONE_SVG_MINI[opt.value] ?? '')}
+                ${contourHtml}
                 <strong style="font-size:15px;">${escapeHtml(opt.label)}</strong>
                 ${q.kind === 'tone-identify' ? `<span style="font-size:12px;color:var(--ac-muted);">${escapeHtml(opt.sub ?? '')}</span>` : ''}
               </button>
-            `,
-            )
+            `;
+            })
             .join('')}
         </div>
       `;
@@ -2352,6 +2371,11 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                 : ''
             }
             ${
+              !isPreschool && (q.sentenceHanzi || q.hanzi) && /[\u4e00-\u9fff]/.test(q.sentenceHanzi ?? q.hanzi ?? '')
+                ? `<button type="button" class="btn btn-sm btn-soft" data-open-tone-breakdown>🔍 Bóc thanh câu này</button>`
+                : ''
+            }
+            ${
               !isPreschool && !feedback.ok && !feedback.deepExplain
                 ? `<button type="button" class="btn btn-sm btn-soft" data-duo-explain ${duoExplainBusy ? 'disabled' : ''}>${duoExplainBusy ? 'Đang phân tích…' : 'Giải thích lỗi sâu'}</button>`
                 : ''
@@ -2373,6 +2397,17 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         );
       });
       bar.querySelector('[data-duo-next]')?.addEventListener('click', goNext);
+      bar.querySelector('[data-open-tone-breakdown]')?.addEventListener('click', () => {
+        const hz = q.sentenceHanzi ?? q.hanzi ?? '';
+        const py = q.sentencePinyin ?? q.pinyin ?? '';
+        if (!hz) return;
+        openSentenceToneBreakdownModal({
+          hanzi: hz,
+          pinyin: py,
+          vi: q.sentenceVi ?? q.meaningVi,
+          audio: q.audio,
+        });
+      });
       bar.querySelector('[data-duo-explain]')?.addEventListener('click', async () => {
         if (!feedback || duoExplainBusy) return;
         duoExplainBusy = true;

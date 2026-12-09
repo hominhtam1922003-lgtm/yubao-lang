@@ -1,5 +1,9 @@
 import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderAppShell, renderFocusShell } from '../components/AppShell';
+import {
+  closeSentenceToneBreakdownModal,
+  openSentenceToneBreakdownModal,
+} from '../components/SentenceToneBreakdown';
 import { audioService } from '../services/audioPlayer';
 import {
   currentTrack,
@@ -351,6 +355,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
                       <span class="chip" style="font-size:11.5px;">Đoạn ${st.idx + 1}/${reading.paragraphs.length}</span>
                       <button type="button" class="btn btn-sm btn-listen" data-st-play="${st.idx}">Nghe đoạn</button>
                       <button type="button" class="btn btn-sm btn-soft" data-st-play-slow="${st.idx}">Chậm</button>
+                      <button type="button" class="btn btn-sm btn-soft" data-st-tone-breakdown="${st.idx}">🔍 Bóc thanh câu này</button>
                     </div>
                     <div style="display:flex;flex-wrap:wrap;gap:6px 4px;line-height:1.5;margin-bottom:6px;">
                       ${(p.tokens ?? [])
@@ -455,6 +460,21 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
     });
     shell.body.querySelectorAll<HTMLElement>('[data-st-play-slow]').forEach((b) => {
       b.addEventListener('click', () => playParaAudio(Number(b.dataset.stPlaySlow), 0.72));
+    });
+    shell.body.querySelectorAll<HTMLElement>('[data-st-tone-breakdown]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const idx = Number(b.dataset.stToneBreakdown);
+        const para = reading.paragraphs[idx];
+        if (!para) return;
+        const hz = para.zh || (para.tokens ?? []).map((t) => t.w).join('');
+        const py = para.pinyin || (para.tokens ?? []).map((t) => t.pinyin).filter(Boolean).join(' ');
+        openSentenceToneBreakdownModal({
+          hanzi: hz,
+          pinyin: py,
+          vi: para.vi,
+          audio: para.audio,
+        });
+      });
     });
     shell.body.querySelectorAll<HTMLElement>('[data-st-tok]').forEach((b) => {
       b.addEventListener('click', () => {
@@ -569,6 +589,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
   playParaAudio(0, 1);
   return () => {
     disposed = true;
+    closeSentenceToneBreakdownModal();
     stopLangSpeech();
     audioService.stop();
   };
