@@ -331,6 +331,16 @@ export function mapFirebaseError(err: unknown): string {
       return 'Trình duyệt đang chặn bộ nhớ phiên (hoặc ở chế độ Duyệt riêng tư) nên không thể hoàn tất quay lại từ Google. Hãy tắt Duyệt riêng tư, bật Cookie hoặc đăng nhập bằng Email.';
     case 'auth/email-already-in-use':
       return 'Email này đã có tài khoản. Hãy chuyển sang tab Đăng nhập.';
+    case 'auth/invalid-email':
+      return 'Địa chỉ email chưa đúng định dạng (ví dụ: ten@gmail.com).';
+    case 'auth/missing-password':
+      return 'Vui lòng nhập mật khẩu của bạn.';
+    case 'auth/user-not-found':
+      return 'Không tìm thấy tài khoản với email này. Hãy kiểm tra lại hoặc chuyển sang tạo tài khoản mới.';
+    case 'auth/user-disabled':
+      return 'Tài khoản này đang bị tạm khoá. Vui lòng liên hệ hỗ trợ để được kiểm tra.';
+    case 'auth/account-exists-with-different-credential':
+      return 'Email này đã được đăng ký bằng phương thức khác (Google hoặc Email). Hãy thử đăng nhập bằng phương thức ban đầu.';
     case 'auth/wrong-password':
     case 'auth/invalid-credential':
       return 'Email hoặc mật khẩu chưa chính xác.';

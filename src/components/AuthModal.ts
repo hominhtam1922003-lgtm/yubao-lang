@@ -101,6 +101,13 @@ export function openAuthModal(opts?: AuthModalOptions): void {
   let statusMsg = opts?.initialErrorVi ?? '';
   let statusErr = Boolean(opts?.initialErrorVi);
   let busy = false;
+  let modalClosed = false;
+  const isModalOpen = () => !modalClosed && activeModal === backdrop && backdrop.isConnected;
+  const closeThisModal = () => {
+    modalClosed = true;
+    closeAuthModal();
+  };
+  const EMAIL_FORMAT_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   // Điều 11 NĐ 13/2023/NĐ-CP & COPPA YL-140: bất biến chống tick sẵn — LUÔN khởi tạo false mỗi lần mở modal.
   let consentChecked = false;
   const requiresParentalConsent = Boolean(opts?.isParentalAccountSetup);
@@ -238,7 +245,7 @@ export function openAuthModal(opts?: AuthModalOptions): void {
 
         ${
           statusMsg
-            ? `<div style="margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13px;font-weight:700;background:${statusErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};color:${statusErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};">
+            ? `<div data-auth-status data-auth-status-err="${statusErr ? '1' : '0'}" role="${statusErr ? 'alert' : 'status'}" style="margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13px;font-weight:700;background:${statusErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};color:${statusErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};">
                 ${escapeHtml(statusMsg)}
               </div>`
             : ''
@@ -256,9 +263,9 @@ export function openAuthModal(opts?: AuthModalOptions): void {
       </div>
     `;
 
-    backdrop.querySelector('[data-auth-close]')?.addEventListener('click', closeAuthModal);
+    backdrop.querySelector('[data-auth-close]')?.addEventListener('click', closeThisModal);
     backdrop.querySelector('[data-auth-guest]')?.addEventListener('click', () => {
-      closeAuthModal();
+      closeThisModal();
       opts?.onContinueGuest?.();
     });
     backdrop.querySelectorAll<HTMLElement>('[data-auth-tab]').forEach((b) => {
@@ -352,6 +359,7 @@ export function openAuthModal(opts?: AuthModalOptions): void {
       statusErr = false;
       render();
       const res = await signInWithGoogle({ parentalConsentAccepted: requiresParentalConsent });
+      if (!isModalOpen()) return;
       if (res.ok && res.redirecting) {
         statusErr = false;
         statusMsg = 'Đang chuyển tới trang đăng nhập Google…';
@@ -361,7 +369,7 @@ export function openAuthModal(opts?: AuthModalOptions): void {
       busy = false;
       if (res.ok) {
         await recordPrivacyConsent('google', { parentalConsentAccepted: requiresParentalConsent });
-        closeAuthModal();
+        closeThisModal();
         if (opts?.onSuccess) {
           opts.onSuccess();
         } else {
@@ -376,18 +384,25 @@ export function openAuthModal(opts?: AuthModalOptions): void {
 
     const triggerSmsSend = async (rawNumber: string) => {
       if (!assertConsentsOrError()) return;
+      if (!rawNumber.trim()) {
+        statusErr = true;
+        statusMsg = 'Vui lòng nhập số điện thoại của bạn (ví dụ: 0912345678).';
+        render();
+        return;
+      }
       busy = true;
       statusMsg = '';
       render();
       const res = await sendPhoneSmsOtp(rawNumber, recaptchaHost);
+      if (!isModalOpen()) return;
       busy = false;
       if (res.ok && res.phoneE164) {
         phoneSentTo = res.phoneE164;
         otpDraft = '';
         statusErr = false;
         statusMsg = 'Đã gửi mã SMS thành công!';
-        render();
         startSmsCooldown();
+        render();
       } else {
         statusErr = true;
         statusMsg = res.error ?? 'Không gửi được mã SMS.';
@@ -424,14 +439,21 @@ export function openAuthModal(opts?: AuthModalOptions): void {
       if (!assertConsentsOrError()) return;
       const code = cardHost.querySelector<HTMLInputElement>('[data-otp-input]')?.value ?? otpDraft;
       otpDraft = code.replace(/\D/g, '').slice(0, 6);
+      if (!/^\d{6}$/.test(otpDraft)) {
+        statusErr = true;
+        statusMsg = 'Mã xác minh SMS gồm đúng 6 chữ số.';
+        render();
+        return;
+      }
       busy = true;
       statusMsg = '';
       render();
       const res = await verifyPhoneSmsOtp(otpDraft);
+      if (!isModalOpen()) return;
       busy = false;
       if (res.ok) {
         await recordPrivacyConsent('phone', { parentalConsentAccepted: requiresParentalConsent });
-        closeAuthModal();
+        closeThisModal();
         if (opts?.onSuccess) {
           opts.onSuccess();
         } else {
@@ -446,9 +468,24 @@ export function openAuthModal(opts?: AuthModalOptions): void {
 
     backdrop.querySelector('[data-em-submit]')?.addEventListener('click', async () => {
       if (!assertConsentsOrError()) return;
-      const email = backdrop.querySelector<HTMLInputElement>('[data-em-email]')?.value ?? emailDraft;
+      const email = (backdrop.querySelector<HTMLInputElement>('[data-em-email]')?.value ?? emailDraft).trim();
       const pass = backdrop.querySelector<HTMLInputElement>('[data-em-pass]')?.value ?? passDraft;
       const name = backdrop.querySelector<HTMLInputElement>('[data-em-name]')?.value ?? nameDraft;
+      emailDraft = email;
+      passDraft = pass;
+      nameDraft = name;
+      if (!EMAIL_FORMAT_RE.test(email)) {
+        statusErr = true;
+        statusMsg = 'Địa chỉ email chưa đúng định dạng (ví dụ: ten@gmail.com).';
+        render();
+        return;
+      }
+      if (!pass) {
+        statusErr = true;
+        statusMsg = 'Vui lòng nhập mật khẩu của bạn.';
+        render();
+        return;
+      }
       if (emailMode === 'signup') {
         const pwdCheck = validateSignupPassword(pass);
         if (!pwdCheck.ok) {
@@ -462,10 +499,11 @@ export function openAuthModal(opts?: AuthModalOptions): void {
       statusMsg = '';
       render();
       const res = emailMode === 'signup' ? await signUpWithEmail(email, pass, name) : await signInWithEmail(email, pass);
+      if (!isModalOpen()) return;
       busy = false;
       if (res.ok) {
         await recordPrivacyConsent('email', { parentalConsentAccepted: requiresParentalConsent });
-        closeAuthModal();
+        closeThisModal();
         if (opts?.onSuccess) {
           opts.onSuccess();
         } else {
@@ -479,15 +517,23 @@ export function openAuthModal(opts?: AuthModalOptions): void {
     });
 
     backdrop.querySelector('[data-em-reset]')?.addEventListener('click', async () => {
-      const email = backdrop.querySelector<HTMLInputElement>('[data-em-email]')?.value ?? emailDraft;
+      const email = (backdrop.querySelector<HTMLInputElement>('[data-em-email]')?.value ?? emailDraft).trim();
+      emailDraft = email;
+      if (!EMAIL_FORMAT_RE.test(email)) {
+        statusErr = true;
+        statusMsg = 'Vui lòng nhập địa chỉ email hợp lệ của tài khoản cần khôi phục mật khẩu.';
+        render();
+        return;
+      }
       busy = true;
       statusMsg = '';
       render();
       const res = await sendPasswordReset(email);
+      if (!isModalOpen()) return;
       busy = false;
       if (res.ok) {
         statusErr = false;
-        statusMsg = `Đã gửi email khôi phục mật khẩu tới ${email.trim()}. Kiểm tra hộp thư đến hoặc Spam nhé.`;
+        statusMsg = `Đã gửi email khôi phục mật khẩu tới ${email}. Kiểm tra hộp thư đến hoặc Spam nhé.`;
       } else {
         statusErr = true;
         statusMsg = res.error ?? 'Không gửi được email khôi phục.';
@@ -497,7 +543,7 @@ export function openAuthModal(opts?: AuthModalOptions): void {
   };
 
   backdrop.addEventListener('click', (e) => {
-    if (e.target === backdrop || e.target === cardHost) closeAuthModal();
+    if (e.target === backdrop || e.target === cardHost) closeThisModal();
   });
 
   render();
