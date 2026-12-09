@@ -122,7 +122,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-115 | AudioContext treo theo chính sách autoplay + rò rỉ buffer sau nhiều câu (Đính ch |  |  | CHƯA LÀM |
 | YL-116 | Codec/phần cứng giải mã không đồng nhất: máy cũ không phát được định dạng đã chọ |  |  | CHƯA LÀM |
 | YL-117 | Sửa lỗi này sinh lỗi kia — không có test giữ lỗi (regression) | K |  | CHỜ NGHIỆM THU |
-| YL-118 | Nội dung đẩy từng phần làm app nửa cũ nửa mới (audio mới chạy trên code cũ) |  |  | CHƯA LÀM |
+| YL-118 | Nội dung đẩy từng phần làm app nửa cũ nửa mới (audio mới chạy trên code cũ) | K |  | CHỜ NGHIỆM THU |
 | YL-119 | GitHub Pages/CDN sập hoặc chạm giới hạn — không có nhà dự phòng |  |  | CHƯA LÀM |
 | YL-120 | Tên miền yubao.online hết hạn 30/11/2027 — mất miền là mất toàn bộ người học |  |  | CHƯA LÀM |
 | YL-121 | Chứng chỉ HTTPS hết hạn/gia hạn thất bại trên miền tuỳ chỉnh |  |  | CHƯA LÀM |

@@ -273,21 +273,98 @@ function contentStaticPlugin(base: string): Plugin {
       }
       const indexHtmlPath = path.join(outDir, 'index.html');
       const indexBody = fs.existsSync(indexHtmlPath) ? fs.readFileSync(indexHtmlPath, 'utf8') : '';
-      const releaseMeta = {
-        schemaVersion: 1,
-        commitSha,
-        shortSha: commitSha.slice(0, 7),
-        builtAt: new Date().toISOString(),
+      const swSha256 = crypto.createHash('sha256').update(swBody).digest('hex');
+      const indexSha256 = crypto.createHash('sha256').update(indexBody).digest('hex');
+      const shortSha = commitSha.slice(0, 7);
+      const releaseId = `${SW_CACHE_NAME}:${shortSha}`;
+      const builtAt = new Date().toISOString();
+
+      // YL-118: Xuất `dist/release-manifest.json` gắn chặt nội dung (.ybc) + audio manifest + SW version + index
+      // vào một bản phát hành nguyên tử có chữ ký SHA-256 (`bundleDigest`), chặn trạng thái nửa cũ nửa mới.
+      const collectHashedEntries = (
+        baseDir: string,
+        predicate: (relPosix: string) => boolean,
+      ): Record<string, { sha256: string; bytes: number }> => {
+        const entries: Array<[string, { sha256: string; bytes: number }]> = [];
+        const walk = (dir: string) => {
+          if (!fs.existsSync(dir)) return;
+          for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+            const abs = path.join(dir, e.name);
+            if (e.isDirectory()) {
+              walk(abs);
+            } else {
+              const relPosix = path.relative(outDir, abs).replace(/\\/g, '/');
+              if (predicate(relPosix)) {
+                const raw = fs.readFileSync(abs);
+                entries.push([
+                  relPosix,
+                  {
+                    sha256: crypto.createHash('sha256').update(raw).digest('hex'),
+                    bytes: raw.length,
+                  },
+                ]);
+              }
+            }
+          }
+        };
+        walk(baseDir);
+        entries.sort(([a], [b]) => a.localeCompare(b));
+        return Object.fromEntries(entries);
+      };
+
+      const contentFiles = collectHashedEntries(targetContent, (rel) => rel.endsWith('.ybc'));
+      const audioManifests = collectHashedEntries(
+        path.join(outDir, 'audio'),
+        (rel) => rel.endsWith('/manifest.json') || rel === 'audio/manifest.json',
+      );
+      const digestPayload = {
+        releaseId,
         releaseNum: RELEASE_NUM,
         swCacheName: SW_CACHE_NAME,
         strokesCacheName: SW_STROKES_CACHE_NAME,
         audioCacheName: SW_AUDIO_CACHE_NAME,
         contentVaultVer: CONTENT_VAULT_VER,
-        swSha256: crypto.createHash('sha256').update(swBody).digest('hex'),
-        indexSha256: crypto.createHash('sha256').update(indexBody).digest('hex'),
+        assets: {
+          sw: { path: 'sw.js', sha256: swSha256 },
+          index: { path: 'index.html', sha256: indexSha256 },
+        },
+        contentFiles,
+        audioManifests,
+      };
+      const bundleDigest = crypto.createHash('sha256').update(JSON.stringify(digestPayload)).digest('hex');
+
+      const releaseManifest = {
+        schemaVersion: 1,
+        commitSha,
+        shortSha,
+        builtAt,
+        ...digestPayload,
+        bundleDigest,
+      };
+      fs.writeFileSync(
+        path.join(outDir, 'release-manifest.json'),
+        `${JSON.stringify(releaseManifest, null, 2)}\n`,
+        'utf8',
+      );
+
+      const releaseMeta = {
+        schemaVersion: 1,
+        releaseId,
+        bundleDigest,
+        commitSha,
+        shortSha,
+        builtAt,
+        releaseNum: RELEASE_NUM,
+        swCacheName: SW_CACHE_NAME,
+        strokesCacheName: SW_STROKES_CACHE_NAME,
+        audioCacheName: SW_AUDIO_CACHE_NAME,
+        contentVaultVer: CONTENT_VAULT_VER,
+        swSha256,
+        indexSha256,
         contentYbcCount: countFilesWithExt(targetContent, '.ybc'),
         strokeFilesCount: countFilesWithExt(distStrokes, '.json'),
         audioFilesCount: countFilesWithExt(path.join(outDir, 'audio'), '.mp3'),
+        audioManifestCount: Object.keys(audioManifests).length,
       };
       fs.writeFileSync(path.join(outDir, 'release-meta.json'), `${JSON.stringify(releaseMeta, null, 2)}\n`, 'utf8');
     },

@@ -189,6 +189,50 @@ export async function checkLiveDeployOnce({
     });
   }
 
+  // 2b. YL-118: Kiểm tra manifest phát hành nguyên tử `/release-manifest.json` đồng khớp với `/release-meta.json`
+  if (liveMeta?.bundleDigest || liveMeta?.releaseId) {
+    try {
+      const manRes = await fetchImpl(`${base}/release-manifest.json?t=${ts}`, { cache: 'no-store' });
+      details.checks.releaseManifestStatus = manRes.status;
+      if (!manRes.ok) {
+        issues.push({
+          code: 'ATOMIC_MANIFEST_MISSING',
+          message: `Live thiếu /release-manifest.json (HTTP ${manRes.status}) trong khi release-meta.json khai báo bản nguyên tử ${liveMeta.releaseId ?? ''}.`,
+        });
+      } else {
+        const liveMan = await manRes.json();
+        details.liveManifestReleaseId = liveMan?.releaseId ?? null;
+        if (liveMeta.releaseId && liveMan?.releaseId !== liveMeta.releaseId) {
+          issues.push({
+            code: 'ATOMIC_MANIFEST_DRIFT',
+            message: `release-manifest.json releaseId="${liveMan?.releaseId}" lệch release-meta.json ("${liveMeta.releaseId}") — phát hiện trạng thái nửa cũ nửa mới.`,
+          });
+        }
+        if (liveMeta.bundleDigest && liveMan?.bundleDigest !== liveMeta.bundleDigest) {
+          issues.push({
+            code: 'ATOMIC_MANIFEST_DRIFT',
+            message: 'bundleDigest của /release-manifest.json lệch /release-meta.json.',
+          });
+        }
+        if (
+          (expectedCacheName && liveMan?.swCacheName !== expectedCacheName) ||
+          (expectedVaultVer && liveMan?.contentVaultVer !== expectedVaultVer) ||
+          (expectedAudioCacheName && liveMan?.audioCacheName !== expectedAudioCacheName)
+        ) {
+          issues.push({
+            code: 'ATOMIC_MANIFEST_VERSION_MISMATCH',
+            message: `release-manifest.json có bộ version không khớp đích deploy (sw=${liveMan?.swCacheName}, vault=${liveMan?.contentVaultVer}, audio=${liveMan?.audioCacheName}).`,
+          });
+        }
+      }
+    } catch (err) {
+      issues.push({
+        code: 'ATOMIC_MANIFEST_FETCH_ERROR',
+        message: `Lỗi tải /release-manifest.json: ${err instanceof Error ? err.message : String(err)}`,
+      });
+    }
+  }
+
   // 3. Kiểm tra niêm phong .ybc + file nét chữ live
   try {
     const [jsonRes, ybcRes, strokeOneRes, strokeTrackRes] = await Promise.all([

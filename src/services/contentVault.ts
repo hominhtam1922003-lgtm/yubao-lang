@@ -8,7 +8,7 @@
  *   và duy trì bộ đếm lỗi + bộ đếm lần rơi fallback + log tường minh.
  */
 import { safeJsonParse } from './securityGuard';
-import { CONTENT_VAULT_VER } from '../config/releaseVersion';
+import { CONTENT_VAULT_VER, SW_CACHE_NAME } from '../config/releaseVersion';
 
 export { CONTENT_VAULT_VER };
 
@@ -19,10 +19,17 @@ export type ContentVaultErrorCode =
   | 'no-fetch'
   | 'invalid-path'
   | 'throttled'
+  | 'version-mismatch'
   | 'network'
   | 'http-error'
   | 'corrupt-vault'
   | 'parse-error';
+
+export interface AtomicReleaseLock {
+  expectedReleaseId: string;
+  reasons: string[];
+  detectedAt: string;
+}
 
 export type ContentVaultResult<T> =
   | { status: 'ok'; data: T; source: 'cache' | 'ybc' | 'json'; path: string }
@@ -96,6 +103,21 @@ let vaultErrorCount = 0;
 let fallbackCount = 0;
 let throttleHitCount = 0;
 let recentErrors: ContentVaultErrorEvent[] = [];
+let atomicReleaseLock: AtomicReleaseLock | null = null;
+
+export function setAtomicReleaseLock(lock: AtomicReleaseLock): void {
+  atomicReleaseLock = { ...lock, reasons: [...lock.reasons] };
+  decodedCache.clear();
+  inFlightRequests.clear();
+}
+
+export function getAtomicReleaseLock(): AtomicReleaseLock | null {
+  return atomicReleaseLock ? { ...atomicReleaseLock, reasons: [...atomicReleaseLock.reasons] } : null;
+}
+
+export function clearAtomicReleaseLock(): void {
+  atomicReleaseLock = null;
+}
 
 function pushVaultError(ev: ContentVaultErrorEvent, isFallback = false): void {
   if (isFallback) {
@@ -148,6 +170,7 @@ export function clearContentVaultDiagnostics(): void {
 export function resetVaultCacheForTests(): void {
   decodedCache.clear();
   inFlightRequests.clear();
+  atomicReleaseLock = null;
 }
 
 export function resetVaultFetchThrottle(): void {
@@ -195,6 +218,17 @@ export async function fetchSealedContentResult<T>(
     return errRes;
   }
 
+  if (atomicReleaseLock) {
+    const errRes: ContentVaultResult<T> = {
+      status: 'error',
+      code: 'version-mismatch',
+      message: `Phiên bản đang chạy lệch bản phát hành nguyên tử (${atomicReleaseLock.expectedReleaseId}): ${atomicReleaseLock.reasons.join('; ')}. Cần tải lại trọn bộ.`,
+      path: cleanRel,
+    };
+    pushVaultError({ path: cleanRel, code: 'version-mismatch', message: errRes.message, at: new Date().toISOString() });
+    return errRes;
+  }
+
   if (!options?.bypassCache && decodedCache.has(cleanRel)) {
     return toSuccessResult(decodedCache.get(cleanRel) as T, 'cache', cleanRel);
   }
@@ -236,7 +270,7 @@ export async function fetchSealedContentResult<T>(
       const ybcRel = cleanRel.replace(/\.json$/, '.ybc');
       let res: Response;
       try {
-        res = await fetch(`${base}${ybcRel}?v=${CONTENT_VAULT_VER}`);
+        res = await fetch(`${base}${ybcRel}?v=${CONTENT_VAULT_VER}&rv=${encodeURIComponent(SW_CACHE_NAME)}`);
       } catch (err) {
         return {
           status: 'error',

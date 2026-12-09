@@ -14,7 +14,18 @@ import {
   SW_STROKES_CACHE_NAME,
 } from '../config/releaseVersion';
 import { renderStatusScreen } from '../screens/StatusScreen';
-import { checkLiveReleaseHealth, evaluateReleaseDrift, getClientReleaseInfo } from './releaseMonitor';
+import {
+  clearAtomicReleaseLock,
+  fetchSealedContentResult,
+  getAtomicReleaseLock,
+  resetVaultCacheForTests,
+} from './contentVault';
+import {
+  checkLiveReleaseHealth,
+  evaluateReleaseDrift,
+  getClientReleaseInfo,
+  verifyAtomicReleaseAlignment,
+} from './releaseMonitor';
 // @ts-expect-error ESM deploy verification script
 import { readExpectedReleaseFromRepo, verifyLiveDeploy } from '../../scripts/verify-live-deploy.mjs';
 import {
@@ -337,14 +348,22 @@ describe('Block K Wave 2 — YL-040 (Deploy Parity, Stale-Deploy Detection, SW N
       const swBody = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
       fs.writeFileSync(path.join(distDir, 'index.html'), indexHtml, 'utf8');
       fs.writeFileSync(path.join(distDir, 'sw.js'), swBody, 'utf8');
-      fs.writeFileSync(path.join(distDir, 'content/en/stage-1/words.ybc'), Buffer.from([0x59, 0x42, 0x43, 0x31, 0xaa, 0xbb]));
+      const ybcBytes = Buffer.from([0x59, 0x42, 0x43, 0x31, 0xaa, 0xbb]);
+      fs.writeFileSync(path.join(distDir, 'content/en/stage-1/words.ybc'), ybcBytes);
       for (const ch of ['一', '专', '日']) {
         fs.copyFileSync(path.join(ROOT, 'public/strokes', `${ch}.json`), path.join(distDir, 'strokes', `${ch}.json`));
       }
+      const swHash = crypto.createHash('sha256').update(swBody).digest('hex');
+      const indexHash = crypto.createHash('sha256').update(indexHtml).digest('hex');
+      const ybcHash = crypto.createHash('sha256').update(ybcBytes).digest('hex');
+      const releaseId = `${SW_CACHE_NAME}:${goodSha.slice(0, 7)}`;
+      const bundleDigest = crypto.createHash('sha256').update(`${releaseId}:${ybcHash}`).digest('hex');
       fs.writeFileSync(
-        path.join(distDir, 'release-meta.json'),
+        path.join(distDir, 'release-manifest.json'),
         JSON.stringify({
           schemaVersion: 1,
+          releaseId,
+          bundleDigest,
           commitSha: goodSha,
           shortSha: goodSha.slice(0, 7),
           builtAt: '2026-12-09T07:00:00.000Z',
@@ -353,8 +372,27 @@ describe('Block K Wave 2 — YL-040 (Deploy Parity, Stale-Deploy Detection, SW N
           strokesCacheName: SW_STROKES_CACHE_NAME,
           audioCacheName: SW_AUDIO_CACHE_NAME,
           contentVaultVer: CONTENT_VAULT_VER,
-          swSha256: crypto.createHash('sha256').update(swBody).digest('hex'),
-          indexSha256: crypto.createHash('sha256').update(indexHtml).digest('hex'),
+          contentFiles: { 'content/en/stage-1/words.ybc': { sha256: ybcHash, bytes: ybcBytes.length } },
+          audioManifests: {},
+        }),
+        'utf8',
+      );
+      fs.writeFileSync(
+        path.join(distDir, 'release-meta.json'),
+        JSON.stringify({
+          schemaVersion: 1,
+          releaseId,
+          bundleDigest,
+          commitSha: goodSha,
+          shortSha: goodSha.slice(0, 7),
+          builtAt: '2026-12-09T07:00:00.000Z',
+          releaseNum: RELEASE_NUM,
+          swCacheName: SW_CACHE_NAME,
+          strokesCacheName: SW_STROKES_CACHE_NAME,
+          audioCacheName: SW_AUDIO_CACHE_NAME,
+          contentVaultVer: CONTENT_VAULT_VER,
+          swSha256: swHash,
+          indexSha256: indexHash,
         }),
         'utf8',
       );
@@ -565,6 +603,141 @@ describe('Block K Wave 2 — YL-040 (Deploy Parity, Stale-Deploy Detection, SW N
       expect(verifyExerciseAlignment({ kind: 'match-pairs', pairs: [{ hanzi: '你', vi: 'bạn' }] }).ok).toBe(false);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('YL-118: phát hành nguyên tử — SW không kẹt cache audio/manifest.json, client từ chối trộn bản nửa cũ nửa mới & cổng dist chặn sai lệch hash manifest', async () => {
+    // 1. Kiểm định SW: `/audio/en/manifest.json` phải đi network-first vào CACHE_NAME (KHÔNG vào AUDIO_CACHE cache-first), còn `.mp3` giữ ở AUDIO_CACHE
+    const swCode = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
+    const store = new Map<string, Map<string, Response>>();
+    const mockCaches = {
+      open: async (name: string) => {
+        if (!store.has(name)) store.set(name, new Map());
+        const m = store.get(name)!;
+        return {
+          match: async (req: Request) => m.get(req.url),
+          put: async (req: Request, res: Response) => {
+            m.set(req.url, res);
+          },
+          keys: async () => Array.from(m.keys()).map((u) => new Request(u)),
+          delete: async (req: Request) => m.delete(req.url),
+        };
+      },
+      match: async () => undefined,
+      keys: async () => Array.from(store.keys()),
+      delete: async (k: string) => store.delete(k),
+    };
+    const fetchLog: Array<{ url: string; cache?: RequestCache }> = [];
+    const mockSwFetch = async (req: Request, init?: RequestInit) => {
+      fetchLog.push({ url: req.url, cache: init?.cache });
+      return new Response('{"v":2}', { status: 200, headers: { 'content-type': 'application/json' } });
+    };
+    const listeners: Record<string, (ev: unknown) => void> = {};
+    vm.runInNewContext(swCode, {
+      self: {
+        location: { origin: 'https://yubao.online' },
+        skipWaiting: () => {},
+        clients: { claim: () => Promise.resolve() },
+        addEventListener: (t: string, fn: (ev: unknown) => void) => {
+          listeners[t] = fn;
+        },
+      },
+      caches: mockCaches,
+      fetch: mockSwFetch,
+      URL,
+      Request,
+      Response,
+      Promise,
+      Set,
+    });
+
+    // Nạp /audio/en/manifest.json -> phải đi network-first (`no-cache`), KHÔNG bị chui vào SW_AUDIO_CACHE_NAME
+    let pMan: Promise<Response> | null = null;
+    listeners.fetch({
+      request: new Request('https://yubao.online/audio/en/manifest.json', { method: 'GET' }),
+      respondWith: (rp: Promise<Response>) => {
+        pMan = rp;
+      },
+    });
+    await pMan!;
+    expect(fetchLog[0]?.cache).toBe('no-cache');
+    expect(store.get(SW_AUDIO_CACHE_NAME)?.has('https://yubao.online/audio/en/manifest.json')).toBeFalsy();
+
+    // Nạp /audio/en/abc123.mp3 -> vẫn cache-first vào SW_AUDIO_CACHE_NAME
+    let pMp3: Promise<Response> | null = null;
+    listeners.fetch({
+      request: new Request('https://yubao.online/audio/en/abc123.mp3', { method: 'GET' }),
+      respondWith: (rp: Promise<Response>) => {
+        pMp3 = rp;
+      },
+    });
+    await pMp3!;
+    expect(store.get(SW_AUDIO_CACHE_NAME)?.has('https://yubao.online/audio/en/abc123.mp3')).toBe(true);
+
+    // 2. Client phát hiện server đã nhảy sang bản phát hành nguyên tử mới -> khoá `contentVault` ở `version-mismatch`
+    resetVaultCacheForTests();
+    clearAtomicReleaseLock();
+    try {
+      const splitFetch = (async () =>
+        new Response(
+          JSON.stringify({
+            schemaVersion: 1,
+            releaseId: `yubao-lang-v${RELEASE_NUM + 1}:deadbee`,
+            bundleDigest: 'abc123digest',
+            commitSha: 'deadbeef00000000000000000000000000000000',
+            shortSha: 'deadbee',
+            builtAt: '2026-12-09T09:00:00.000Z',
+            releaseNum: RELEASE_NUM + 1,
+            swCacheName: `yubao-lang-v${RELEASE_NUM + 1}`,
+            strokesCacheName: `yubao-lang-strokes-v${RELEASE_NUM + 1}`,
+            audioCacheName: SW_AUDIO_CACHE_NAME,
+            contentVaultVer: `20261210-v${RELEASE_NUM + 1}`,
+            contentFiles: { 'content/stage-1/words.ybc': { sha256: 'aa', bytes: 10 } },
+            audioManifests: { 'audio/en/manifest.json': { sha256: 'bb', bytes: 10 } },
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        )) as typeof fetch;
+
+      const mismatch = await verifyAtomicReleaseAlignment(splitFetch);
+      expect(mismatch.aligned).toBe(false);
+      expect(mismatch.status).toBe('version-mismatch');
+      expect(getAtomicReleaseLock()).not.toBeNull();
+
+      // Khi đang bị lệch phiên bản nguyên tử, contentVault PHẢI từ chối nạp nội dung mới vào code cũ
+      const blocked = await fetchSealedContentResult('content/stage-1/words.json');
+      expect(blocked.status).toBe('error');
+      if (blocked.status === 'error') {
+        expect(blocked.code).toBe('version-mismatch');
+      }
+
+      // Khi khớp phiên bản nguyên tử -> mở khoá sạch
+      const alignedFetch = (async () =>
+        new Response(
+          JSON.stringify({
+            schemaVersion: 1,
+            releaseId: `${SW_CACHE_NAME}:1234567`,
+            bundleDigest: 'aligned123',
+            commitSha: '1234567890abcdef1234567890abcdef12345678',
+            shortSha: '1234567',
+            builtAt: '2026-12-09T09:00:00.000Z',
+            releaseNum: RELEASE_NUM,
+            swCacheName: SW_CACHE_NAME,
+            strokesCacheName: SW_STROKES_CACHE_NAME,
+            audioCacheName: SW_AUDIO_CACHE_NAME,
+            contentVaultVer: CONTENT_VAULT_VER,
+            contentFiles: { 'content/stage-1/words.ybc': { sha256: 'aa', bytes: 10 } },
+            audioManifests: { 'audio/en/manifest.json': { sha256: 'bb', bytes: 10 } },
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        )) as typeof fetch;
+
+      const okAlign = await verifyAtomicReleaseAlignment(alignedFetch);
+      expect(okAlign.aligned).toBe(true);
+      expect(okAlign.status).toBe('aligned');
+      expect(getAtomicReleaseLock()).toBeNull();
+    } finally {
+      clearAtomicReleaseLock();
+      resetVaultCacheForTests();
     }
   });
 });

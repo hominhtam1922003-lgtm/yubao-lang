@@ -33,6 +33,18 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// YL-118: Khi client phát hiện lệch bản phát hành nguyên tử, cho phép xóa sạch mọi cache SW trước khi nạp lại trọn bộ
+self.addEventListener('message', (event) => {
+  if (event?.data?.type === 'YUBAO_ATOMIC_PURGE') {
+    event.waitUntil(
+      caches
+        .keys()
+        .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+        .then(() => self.skipWaiting()),
+    );
+  }
+});
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -67,9 +79,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Audio tĩnh đã băm nội dung (<hash>.mp3): cache-first trên AUDIO_CACHE có trần dung lượng,
-  // tên cache đã đổi sang v3 để tự động xóa sạch cache cũ khi nâng cấp.
-  if (url.pathname.includes('/audio/')) {
+  // YL-118: Chỉ file audio đã băm nội dung (<hash>.mp3) mới dùng cache-first trong AUDIO_CACHE.
+  // Riêng `/audio/.../manifest.json` KHÔNG bao giờ bị kẹt trong AUDIO_CACHE — đi network-first ở nhánh dưới cùng CACHE_NAME.
+  if (url.pathname.includes('/audio/') && url.pathname.endsWith('.mp3')) {
     event.respondWith(
       caches.open(AUDIO_CACHE).then((cache) =>
         cache.match(req).then(

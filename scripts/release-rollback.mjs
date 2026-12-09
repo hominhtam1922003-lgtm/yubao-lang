@@ -128,6 +128,60 @@ export function verifyDistHealth(distDir) {
     }
   }
 
+  // YL-118: Kiểm tra manifest phát hành nguyên tử `dist/release-manifest.json`
+  const manifestPath = path.join(distDir, 'release-manifest.json');
+  if (!fs.existsSync(manifestPath)) {
+    issues.push({ code: 'MISSING_RELEASE_MANIFEST', message: 'Thiếu dist/release-manifest.json (phát hành nguyên tử YL-118).' });
+  } else {
+    try {
+      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+      if (!manifest?.releaseId || !manifest?.bundleDigest) {
+        issues.push({ code: 'INVALID_RELEASE_MANIFEST', message: 'release-manifest.json thiếu releaseId hoặc bundleDigest.' });
+      }
+      if (meta?.releaseId && manifest?.releaseId !== meta.releaseId) {
+        issues.push({
+          code: 'ATOMIC_RELEASE_ID_MISMATCH',
+          message: `release-manifest.json releaseId="${manifest?.releaseId}" lệch release-meta.json ("${meta.releaseId}").`,
+        });
+      }
+      if (meta?.bundleDigest && manifest?.bundleDigest !== meta.bundleDigest) {
+        issues.push({
+          code: 'ATOMIC_DIGEST_MISMATCH',
+          message: 'bundleDigest trong release-manifest.json lệch release-meta.json.',
+        });
+      }
+      if (meta && (manifest?.swCacheName !== meta.swCacheName || manifest?.contentVaultVer !== meta.contentVaultVer || manifest?.audioCacheName !== meta.audioCacheName)) {
+        issues.push({
+          code: 'ATOMIC_VERSION_MISMATCH',
+          message: 'Bộ phiên bản SW/Vault/Audio giữa release-manifest.json và release-meta.json không đồng nhất.',
+        });
+      }
+      const listedEntries = [
+        ...Object.entries(manifest?.contentFiles || {}),
+        ...Object.entries(manifest?.audioManifests || {}),
+      ];
+      if (Object.keys(manifest?.contentFiles || {}).length === 0) {
+        issues.push({ code: 'MANIFEST_EMPTY_CONTENT', message: 'release-manifest.json không liệt kê file .ybc nào.' });
+      }
+      for (const [relPosix, info] of listedEntries) {
+        const diskPath = path.join(distDir, ...relPosix.split('/'));
+        if (!fs.existsSync(diskPath)) {
+          issues.push({ code: 'MANIFEST_FILE_MISSING', message: `Thiếu file đã niêm yết trong release-manifest.json: ${relPosix}` });
+          break;
+        }
+        if (info?.sha256 && sha256File(diskPath) !== info.sha256) {
+          issues.push({ code: 'MANIFEST_FILE_HASH_MISMATCH', message: `Hash lệch với release-manifest.json: ${relPosix}` });
+          break;
+        }
+      }
+    } catch (err) {
+      issues.push({
+        code: 'INVALID_RELEASE_MANIFEST',
+        message: `Lỗi parse release-manifest.json: ${err instanceof Error ? err.message : String(err)}`,
+      });
+    }
+  }
+
   return { ok: issues.length === 0, issues, meta };
 }
 
