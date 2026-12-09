@@ -63,6 +63,9 @@ export function computeIntegrityDigest(input: string): string {
 }
 
 export function stripDangerousKeys<T>(val: T): T {
+  if (val instanceof Date) {
+    return new Date(val.getTime()) as unknown as T;
+  }
   if (Array.isArray(val)) {
     return val.map((item) => stripDangerousKeys(item)) as unknown as T;
   }
@@ -472,18 +475,44 @@ export function validateAndSanitizeBackup(
         )
       : undefined;
 
+  const reviveCardDate = (raw: unknown): Date | undefined => {
+    if (raw instanceof Date && Number.isFinite(raw.getTime())) return new Date(raw.getTime());
+    if (typeof raw === 'string' || typeof raw === 'number') {
+      const d = new Date(raw);
+      if (Number.isFinite(d.getTime())) return d;
+    }
+    return undefined;
+  };
+
   const safeCards = Array.isArray(parsed.cards)
-    ? parsed.cards.slice(0, 5000).filter((c) => c && typeof c.key === 'string' && typeof c.hanzi === 'string').map((c) => ({
-        ...c,
-        hanzi: String(c.hanzi).slice(0, 120),
-        pinyin: String(c.pinyin ?? '').slice(0, 180),
-        meaningVi: String(c.meaningVi ?? '').slice(0, 220),
-        audio: c.audio && isSafeInternalAssetPath(c.audio) ? c.audio : undefined,
-        tags: Array.isArray(c.tags) ? c.tags.slice(0, 10).map((t) => String(t).slice(0, 40)) : [],
-        ...(typeof c.freeProductionPassedCount === 'number' && Number.isFinite(c.freeProductionPassedCount)
-          ? { freeProductionPassedCount: clampInt(c.freeProductionPassedCount, 0, 10_000, 0) }
-          : {}),
-      }))
+    ? parsed.cards
+        .slice(0, 5000)
+        .filter((c) => c && typeof c.key === 'string' && typeof c.hanzi === 'string')
+        .map((c) => {
+          const rawCard = c.card && typeof c.card === 'object' ? c.card : undefined;
+          const due = reviveCardDate(rawCard?.due);
+          const lastReview = reviveCardDate(rawCard?.last_review);
+          return {
+            ...c,
+            ...(rawCard
+              ? {
+                  card: {
+                    ...rawCard,
+                    ...(due ? { due } : {}),
+                    ...(lastReview ? { last_review: lastReview } : {}),
+                  },
+                }
+              : {}),
+            hanzi: String(c.hanzi).slice(0, 120),
+            pinyin: String(c.pinyin ?? '').slice(0, 180),
+            meaningVi: String(c.meaningVi ?? '').slice(0, 220),
+            audio: c.audio && isSafeInternalAssetPath(c.audio) ? c.audio : undefined,
+            tags: Array.isArray(c.tags) ? c.tags.slice(0, 10).map((t) => String(t).slice(0, 40)) : [],
+            ...(typeof c.freeProductionPassedCount === 'number' && Number.isFinite(c.freeProductionPassedCount)
+              ? { freeProductionPassedCount: clampInt(c.freeProductionPassedCount, 0, 10_000, 0) }
+              : {}),
+          };
+        })
     : [];
 
   const fallbackTs = typeof parsed.exportedAt === 'string' ? parsed.exportedAt.slice(0, 40) : new Date().toISOString();
