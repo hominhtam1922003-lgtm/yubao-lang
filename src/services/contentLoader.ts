@@ -7,6 +7,7 @@ import {
 import { escapeHtml } from '../utils/html';
 import type { CurriculumTrack } from './db';
 import type { PrereqMapFile } from './prereqGraph';
+import { hydrateReadingWithRealKnownPercent } from './readingCoverage';
 import { ensureSettings } from './srsEngine';
 
 export class ContentLoadError extends Error {
@@ -252,12 +253,53 @@ export async function loadStageReadings(stage = 1): Promise<ReadingItem[]> {
   syncTrack(track);
   const key = `${track}:${stage}`;
   if (!cache.readingsByStage.has(key)) {
-    const readings = await fetchJson<ReadingItem[]>(
+    const rawReadings = await fetchJson<ReadingItem[]>(
       `${stageDirForTrack(track, stage)}/readings.json`
     );
+    // YL-016: tự động tính lại `knownPercent` bằng máy từ `taught_set` qua `hydrateReadingWithRealKnownPercent`
+    // để mọi màn hình production (StoriesScreen thư viện + đọc theo chủ đề) nhận đúng % đã học thật (sai lệch = 0).
+    let readings = rawReadings;
+    try {
+      const stagesToLoad = Array.from({ length: Math.max(1, Math.min(4, Math.round(stage))) }, (_, idx) => idx + 1);
+      const wordLists = await Promise.all(
+        stagesToLoad.map(async (s) => {
+          try {
+            return await loadStageWords(s);
+          } catch {
+            return null;
+          }
+        }),
+      );
+      const corpusUpToStage = wordLists.filter((arr): arr is WordItem[] => Array.isArray(arr)).flat();
+      if (corpusUpToStage.length > 0) {
+        readings = rawReadings.map((reading) => {
+          const taughtWords = corpusUpToStage.filter((w) => {
+            const lv = Number(w.level) || 1;
+            if (lv < reading.stage) return true;
+            if (lv === reading.stage && typeof w.topicId === 'number') return w.topicId <= reading.topicId;
+            return lv === reading.stage;
+          });
+          return hydrateReadingWithRealKnownPercent(reading, {
+            taughtWords,
+            allCorpusWords: corpusUpToStage,
+          });
+        });
+      }
+    } catch {
+      // Giữ nguyên dữ liệu bài đọc nếu chưa tải được ngân hàng từ trong môi trường cục bộ
+    }
     cache.readingsByStage.set(key, readings);
   }
   return cache.readingsByStage.get(key)!;
+}
+
+/** Bổ sung từ vựng đã nạp qua chunk chủ đề vào `wordIndex` để `lookupWord()` luôn tra được (DT2-021). */
+export function registerLoadedWordsInIndex(words: readonly WordItem[]): void {
+  for (const w of words) {
+    if (!w) continue;
+    if (w.hanzi) cache.wordIndex.set(w.hanzi, w);
+    if (w.id) cache.wordIndex.set(w.id, w);
+  }
 }
 
 export function resolveStageForTopic(topicId: number): number {

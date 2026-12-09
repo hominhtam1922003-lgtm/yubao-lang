@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { ReadingItem, WordItem } from '../types/curriculum';
+import { loadStageReadings, resetContentLoaderCacheForTests } from './contentLoader';
+import { resetVaultCacheForTests, resetVaultFetchThrottle } from './contentVault';
 import {
   auditReadingsKnownPercent,
   computeRealReadingKnownPercent,
@@ -87,5 +89,53 @@ describe('YL-016: Tính knownPercent thật bằng máy từ taught_set (sai l�
     expect(rep.oovTokens).toEqual(['量子力学']);
     expect(rep.computedKnownPercent).toBe(50);
     expect(rep.driftPoints).toBe(50);
+  });
+
+  it('nối production (YL-016): loadStageReadings(1) (đường nạp thật của StoriesScreen) tự động hydrate knownPercent cho 100% bài đọc với sai lệch = 0', async () => {
+    resetContentLoaderCacheForTests();
+    resetVaultCacheForTests();
+    resetVaultFetchThrottle();
+
+    const origFetch = globalThis.fetch;
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      const urlStr = String(input);
+      const cleanRel = urlStr.split('?')[0].replace(/^\/+/, '');
+      const fullPath = path.join(rootDir, cleanRel);
+      if (fs.existsSync(fullPath)) {
+        const body = fs.readFileSync(fullPath, 'utf8');
+        return new Response(body, { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      return new Response('Not Found', { status: 404 });
+    }) as typeof fetch;
+
+    try {
+      const hydratedStage1 = await loadStageReadings(1);
+      const stage1Words = allWords.filter((w) => (Number(w.level) || 1) === 1);
+      expect(hydratedStage1.length).toBeGreaterThanOrEqual(8);
+
+      for (const r of hydratedStage1) {
+        const taughtUpTo = stage1Words.filter((w) => typeof w.topicId !== 'number' || w.topicId <= r.topicId);
+        const check = computeRealReadingKnownPercent(r, {
+          taughtWords: taughtUpTo,
+          allCorpusWords: stage1Words,
+        });
+        expect(check.driftPoints, `production loadStageReadings(1) reading ${r.id} phải có drift = 0`).toBe(0);
+        expect(r.knownPercent).toBe(check.computedKnownPercent);
+      }
+
+      // Kiểm chứng trực tiếp bài r-t5: knownPercent trả về qua đường nạp thật khác số 100% khai tay ảo nếu thực tế < 100%
+      const rawRt5 = allReadings.find((r) => r.id === 'r-t5')!;
+      const prodRt5 = hydratedStage1.find((r) => r.id === 'r-t5')!;
+      const rt5Check = computeRealReadingKnownPercent(rawRt5, {
+        taughtWords: stage1Words.filter((w) => typeof w.topicId !== 'number' || w.topicId <= rawRt5.topicId),
+        allCorpusWords: stage1Words,
+      });
+      expect(prodRt5.knownPercent).toBe(rt5Check.computedKnownPercent);
+    } finally {
+      globalThis.fetch = origFetch;
+      resetContentLoaderCacheForTests();
+      resetVaultCacheForTests();
+      resetVaultFetchThrottle();
+    }
   });
 });
