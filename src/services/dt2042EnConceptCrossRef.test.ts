@@ -49,7 +49,7 @@ describe('DT2-042: Bảng tham chiếu chéo 13 cặp khái niệm EN giữa eng
     ];
 
     // Khi đích là `fine`, `okay` (cùng khái niệm) bị loại khỏi tập nhiễu!
-    const distractors = pickSmartLangDistractors(fineWord, pool, pool, 3, 42, true, 'en');
+    const distractors = pickSmartLangDistractors(fineWord, pool, pool, 3, 42, true, pool, { lang: 'en' });
     expect(distractors.length).toBe(3);
     expect(distractors.some((d) => d.text.toLowerCase() === 'okay')).toBe(false);
 

@@ -91,9 +91,10 @@ export function computeRealReadingKnownPercent(
   const oovTokens: string[] = [];
 
   for (const para of reading.paragraphs ?? []) {
-    const tokens = Array.isArray(para.tokens) && para.tokens.length > 0
-      ? para.tokens
-      : Array.from(extractHanziOnly(para.hanzi)).map((ch) => ({ w: ch, pinyin: '' }));
+    const tokens: Array<{ w: string; pinyin: string; isNew?: boolean }> =
+      Array.isArray(para.tokens) && para.tokens.length > 0
+        ? para.tokens
+        : Array.from(extractHanziOnly(para.hanzi)).map((ch) => ({ w: ch, pinyin: '' }));
 
     for (const tok of tokens) {
       const clean = extractHanziOnly(tok.w);
