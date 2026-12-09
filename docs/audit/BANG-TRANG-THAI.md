@@ -170,7 +170,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-007 | Giọng trẻ rời thiết bị tới server Apple/Google qua Web Speech API — không thông  | B |  | CHỜ NGHIỆM THU |
 | DT2-008 | Tiếng Việt hướng dẫn/giải thích chưa theo chuẩn cho trẻ: 20% usageNoteVi chứa th | B |  | ĐANG LÀM |
 | DT2-009 | Thông báo lỗi đổ lỗi cho người dùng + văn hành chính trẻ không hiểu (KP-09) |  |  | CHƯA LÀM |
-| DT2-010 | Chưa có hoạt động ôn ở nhà / worksheet in được từ từ yếu của con (KP-10) |  |  | CHƯA LÀM |
+| DT2-010 | Chưa có hoạt động ôn ở nhà / worksheet in được từ từ yếu của con (KP-10) | A |  | ĐANG LÀM |
 | DT2-011 | Chưa có parent gate cho cài đặt nhạy cảm + chưa có trang "Dành cho phụ huynh" (K | B |  | CHỜ NGHIỆM THU |
 | DT2-012 | Bật lại AI live cho hồ sơ trẻ mà chưa có bộ lọc an toàn trẻ em riêng (KP-12) |  |  | CHƯA LÀM |
 | DT2-013 | 15 file audio hội thoại điền khuyết đọc cả ký tự `___` thành tiếng "下划线" | C |  | ĐÃ ĐÓNG |
@@ -179,7 +179,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-016 | 15 file từ đơn ZH nghi đọc sai + 4 file chưa kết luận — chờ nghe người thật | C |  | CHỜ NGHIỆM THU |
 | DT2-017 | 4 IPA tiếng Anh sai xác nhận (gồm 1 ca mất 2 nguyên âm) | C |  | ĐANG LÀM |
 | DT2-018 | Ký hiệu ɒ chỉ xuất hiện đúng 1 lần trong toàn bộ dữ liệu |  |  | CHƯA LÀM |
-| DT2-019 | Cache audio/strokes không có trần + không xin quyền lưu bền (nối YL-039) |  |  | CHƯA LÀM |
+| DT2-019 | Cache audio/strokes không có trần + không xin quyền lưu bền (nối YL-039) | A |  | ĐANG LÀM |
 | DT2-020 | Font CJK vừa nặng vừa thiếu glyph; không có font Nhật | C |  | CHƯA LÀM |
 | DT2-021 | Dữ liệu stage tải nguyên khối dù bài chỉ dùng 6 từ |  |  | CHƯA LÀM |
 | DT2-022 | Romaji âm dài: quy ước ngầm theo nguyên âm chưa được công bố — 7 mục ō-macron lệ | C |  | CHƯA LÀM |
