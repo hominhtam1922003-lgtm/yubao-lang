@@ -1,7 +1,12 @@
 # ĐẶC TẢ KỸ THUẬT — NHÓM 1: MODULE DẠY THANH ĐIỆU 3 GIAI ĐOẠN (`YL-142` / `YL-143` / `YL-144`)
 
 - **Người lập:** Tab N (Nghiên cứu / Đặc tả) — **không sửa code**.
-- **Ngày lập / Snapshot đối chiếu:** 09/12/2026 (`main` tại commit `82bdfb14` + nhánh đang làm `YL-007/009` ở `translationGrader.ts` / `duoSessionGenerator.ts`).
+- **Ngày lập gốc:** 09/12/2026 (`82bdfb14`) · **Cập nhật đồng bộ Lượt N-3:** 09/12/2026 (tại commit `1f73ed04`).
+- **Tóm tắt thay đổi so với bản gốc (Lượt N-3):**
+  1. **`YL-046` đã thi công xong cả 2 tầng C+A** (`94232ed4` + `11878890`, `CHỜ NGHIỆM THU`): file `好` (`w-014`) đã được sinh lại đạt **4,38 st (`deep`)**, `src/data/zhTone3Catalog.json` (84 từ) đã có sẵn và nối vào `duoSessionGenerator.ts` — `YL-142` dùng trực tiếp catalog này làm nguồn mẫu sạch.
+  2. **`YL-048` (`8f567e54`)** đã Hán hoá 10 tên riêng Latin (`Yubao`, `Bill`…) trên 30 tệp ZH → nhóm ngoại lệ #1 ở Mục 1.1 thu hẹp đáng kể (vẫn giữ quy tắc khớp Latin cho thuật ngữ kỹ thuật như `Wi-Fi`).
+  3. **`YL-135` (`b439cf47` + `a21a2dcc`) & `YL-071` (`48fb6958`)** đã bổ sung sẵn `VOICE_RECORDING_POLICY`, `zeroFillAudioBuffer`, `purgeAllRecordedBuffers`, `audioQualityAnalyzer`, 400ms early-zero fallback & live mic level meter vào `src/services/recorder.ts` — `YL-143` kế thừa trực tiếp và chỉ còn phụ thuộc sửa 6 điểm gãy mic iOS (`YL-012`) + thêm `stopWithPcm()`.
+  4. **`YL-007`/`YL-009`** đã hoàn tất (`ĐÃ ĐÓNG`); giữ nguyên toàn bộ kiến trúc 3 giai đoạn và cổng cứng `D-07`/`D-08`/`D-13`.
 - **Phạm vi mã:**
   - `YL-142` — Module thanh điệu GĐ1: bóc câu theo âm tiết + luyện tai HVPT + cặp thanh 4×4 + 4 quy tắc biến điệu.
   - `YL-143` — Module thanh điệu GĐ2: so contour F0 của người học chồng lên contour mẫu.
@@ -44,10 +49,10 @@
 | Câu hỏi thanh điệu trong phiên | `src/services/duoSessionGenerator.ts:364-396` (`buildToneIdentifyQuestion`) & `:1036-1085` (`tone-pair`) | `tone-identify` đã sửa nhận thanh nhẹ `'5'` + gắn `diagTag: 'tone-only'`. Tuy nhiên `tone-pair` vẫn **bị khoá ngoài với mọi người mới Stage 1 (`isStage1Beginner`)**, `allPairs` thiếu 4 cặp (`1-3`, `2-2`, `4-3`, `3-5`), và **chưa có trọng số ma trận 4×4** (cặp `2-3`/`3-2` chưa có mật độ cao nhất). | Mở luyện tai theo lộ trình từ Stage 1; sinh `tone-pair` & `minimal-pair` có trọng số 4×4 (ưu tiên cặp `2-3`/`3-2`). |
 | Phòng luyện Pinyin | `src/screens/PinyinLabScreen.ts:66-96, 327-395, 530-545, 703-860` | Đã có 3 quy tắc biến điệu (`SANDHI_RULES`), tab `tones`/`minimal`/`tone-pairs`/`quiz`, nhưng **thiếu quy tắc 4 (nửa thanh 3)**, **chưa có đường cong cao độ SVG**, và bị cô lập ngoài phiên học chính. | Bổ sung thẻ quy tắc 4, vẽ SVG contour tĩnh, nối trực tiếp sang màn "bóc câu". |
 | Màn bóc câu theo âm tiết | *(chưa có trong `src/`)* | Hoàn toàn chưa có `alignSentenceSyllables`, chưa có UI bóc từng âm tiết của `ExampleSentence` kèm SVG contour & nghe từng âm tiết/nghe chậm giữ pitch. | Xây mới trong `YL-142`. |
-| Thu âm PCM & Mic iOS | `src/services/recorder.ts:273-528` | Vẫn dùng `ScriptProcessorNode` (deprecated), chưa xử lý `interrupted`, chưa kiểm lặng sớm 300–500ms, chưa có level meter (`YL-012` đang `CHƯA LÀM`); hàm `stop()` hiện chỉ trả `blobUrl: string \| null`, **chưa trả mảng `Float32Array` PCM** cho F0. | Đợi `YL-012` đóng + mở rộng `stopWithPcm()` trả `{ url, pcm, sampleRate }` sống trong RAM. |
+| Thu âm PCM & Mic iOS | `src/services/recorder.ts` | Đã có `VOICE_RECORDING_POLICY`, `purgeAllRecordedBuffers` (`YL-135`), `audioQualityAnalyzer` + 400ms early-zero + live level meter (`YL-071`). Vẫn còn 6 điểm gãy iOS (`YL-012` `CHƯA LÀM`) và `stop()` chưa trả mảng `Float32Array` PCM cho F0. | Đợi `YL-012` đóng + mở rộng `stopWithPcm()` trả `{ url, pcm, sampleRate }` sống trong RAM. |
 | Trích F0 YIN & phân loại | `scripts/audio-qa-gate.mjs:464-620` (`extractF0Track`, `classifySyllableToneContour`) | Đã viết thuần JS (zero external deps, YIN 32ms/10ms, chuyển semitone tương đối), mới nằm trong thư mục `scripts/` (Node CLI), **chưa đưa vào `src/`**, chưa có lọc nhảy octave/median smoothing và chưa có trạng thái `unmeasurable` đầy đủ cho mic thực tế. | Tách lõi thuần TS sang `src/services/toneF0Core.ts`, bổ sung tiền xử lý mic thật & trạng thái `unmeasurable`. |
-| Chấm nói bằng ASR hiện tại | `src/services/speechScore.ts:8, 22, 188, 248` | Vẫn suy `toneOnly: true` và tính `scorePct: 0..100` từ Web Speech ASR — vi phạm luật cấm ASR chấm thanh (`YL-013`, `D-07`). | Ngăn cứng 0 kết nối giữa `speechScore.ts` và module thanh điệu `YL-142…144`. |
-| Kiểm duyệt chất lượng audio mẫu | `docs/audit/XU-LY-RUI-RO.md` (`YL-046`) | File từ đơn `好` (`audio/teacher-a461f81f363c.mp3`) nhòe sang thanh 2; 84 file từ đơn thanh 3 chưa có denylist lọc mẫu dạy. | Cổng `YL-046` loại file không đạt trước khi đưa vào tập mẫu dạy thanh điệu. |
+| Chấm nói bằng ASR hiện tại | `src/services/speechScore.ts:8, 22, 188, 248` | Đã có phòng thủ `'policy-blocked'` (`YL-135`), nhưng vẫn dùng Web Speech ASR — vi phạm luật cấm ASR chấm thanh (`YL-013`, `D-07`). | Ngăn cứng 0 kết nối giữa `speechScore.ts` và module thanh điệu `YL-142…144`. |
+| Kiểm duyệt chất lượng audio mẫu | `src/data/zhTone3Catalog.json` (`YL-046` `94232ed4` + `11878890`) | **Đã xong nền:** `好` đạt **4,38 st (`deep`)**; đủ catalog 84 từ đơn thanh 3 (`70 deep / 9 shallow / 5 reject`) và đã lọc `reject` khỏi `duoSessionGenerator.ts`. | Tái sử dụng trực tiếp `zhTone3Catalog.json` cho toàn bộ bài luyện tai & mẫu F0 của `YL-142`/`YL-143`. |
 
 ---
 

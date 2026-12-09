@@ -1,7 +1,8 @@
 # ĐẶC TẢ KỸ THUẬT — `YL-111` (TRÙNG 1–1 `DT2-020`): SUBSET FONT CJK (SC + JP) PHỦ 100% GLYPH CORPUS & GẮN `lang`
 
 - **Người lập:** Tab N (Nghiên cứu / Đặc tả) — **không sửa code**.
-- **Ngày lập / Snapshot đối chiếu:** 09/12/2026 (`main` tại commit `e86758d0`, đối chiếu số đo thực tế Mục 26 `BAO-CAO-TONG-HOP.md`).
+- **Ngày lập gốc:** 09/12/2026 (`e86758d0`) · **Cập nhật đồng bộ Lượt N-3:** 09/12/2026 (tại commit `1f73ed04`).
+- **Tóm tắt thay đổi so với bản gốc (Lượt N-3):** Toàn bộ thiết kế kỹ thuật vẫn hợp lệ 100%; cập nhật bổ sung: (1) kho chữ viết nét đã mở rộng thêm 2 ký tự `玉`/`玲` lên **1.590 chữ** (`bdf76b43`) — script trích codepoint cần quét luôn kho mới nhất (bao gồm cả `content/tracks/**` sau đợt chuẩn hoá tên riêng `YL-048` `8f567e54`); (2) `BANG-UU-TIEN.md` đề xuất giữ `YL-111` làm mã thi công duy nhất và đóng gộp `DT2-020`.
 - **Mã chính:** **`YL-111`** (**P2 · ĐÃ XẢY RA** — `PERF-07`: Font thiếu glyph: chữ Hán hiếm/bộ thủ/kanji hiện ô vuông hoặc hiển thị sai biến thể glyph ngôn ngữ khác).
 - **Mã trùng 1–1:** **`DT2-020`** (`C | CHƯA LÀM` — Font CJK vừa nặng vừa thiếu glyph; không có font Nhật). Hoàn tất đặc tả này **đóng đồng thời cả `YL-111` và `DT2-020`**.
 - **Tài liệu nguồn & luật đã chốt (`D-01 → D-14`):**

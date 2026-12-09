@@ -1,7 +1,11 @@
 # ĐẶC TẢ KỸ THUẬT — NHÓM 3: BACKFILL NỘI DUNG TỪ VỰNG & NGỮ PHÁP (`YL-150` / `YL-151` / `YL-152`)
 
 - **Người lập:** Tab N (Nghiên cứu / Đặc tả) — **không sửa code**.
-- **Ngày lập / Snapshot đối chiếu:** 09/12/2026 (`main` sau commit `f49f5eba`).
+- **Ngày lập gốc:** 09/12/2026 (`f49f5eba`) · **Cập nhật đồng bộ Lượt N-3:** 09/12/2026 (tại commit `1f73ed04`).
+- **Tóm tắt thay đổi so với bản gốc (Lượt N-3):**
+  1. **`YL-153` đã sẵn sàng nối ngay cho `YL-152`:** Commit `606ad899` (`YL-153`, `CHỜ NGHIỆM THU`) đã thêm sẵn `productionPromptVi?: string` & `grammarMustMatchRe?: string` vào `src/types/curriculum.ts` & `src/data/lang/langTypes.ts`, đồng thời gắn nút cổng `[data-fp-grammar-complete]` trong `FreeProductionCard.ts` — `YL-152` điền thẳng dữ liệu vào 2 trường có sẵn này để kích hoạt cổng ngữ pháp ngay mà không phải chờ xây UI.
+  2. **Bảo toàn trường `ageBand` bắt buộc (`DT2-004`):** Commit `36c64f90` đã điền `ageBand` cho 4.324/4.324 mục từ và cắm hard gate `verifyWordAgeBandGate` vào `runRepoAudit` + `ai-content-factory` → mọi script backfill `YL-150/151/152` **bắt buộc giữ nguyên `ageBand`** 100% không ghi đè/xóa mất trường này.
+  3. **Hưởng lợi đồng bộ với 3 engine vừa hạ cánh:** `YL-099` (`01e022ca` `distractorBalance.ts`), `YL-026` (`c145db8d`), `YL-105` (`1f1fe34e` `nearSynonymEngine.ts`) sẽ đọc trực tiếp `partOfSpeech` & `usageNoteVi` khi `YL-151` hoàn tất.
 - **Phạm vi mã:**
   - `YL-150` — Backfill `hanViet` + cờ giả bạn bè (`falseFriendLevel` + `falseFriendNoteVi`) cho **1.315 từ ZH** lõi (và mở rộng tương thích 335 từ 2 track phụ).
   - `YL-151` — Backfill `partOfSpeech` / `usageNoteVi` / `literalVi` cho **1.091 từ ZH** còn thiếu (nâng độ phủ từ **17,0% → ≥ 95%**).

@@ -1,7 +1,8 @@
 # ĐẶC TẢ KỸ THUẬT — `YL-097`: SỬA TRIỆT ĐỂ ĐÁP ÁN ĐÚNG SAI CHÍNH TẢ / PINYIN / DỊCH NGHĨA & CỔNG CHỐNG TÁI PHÁT
 
 - **Người lập:** Tab N (Nghiên cứu / Đặc tả) — **không sửa code**.
-- **Ngày lập / Snapshot đối chiếu:** 09/12/2026 (`main` tại commit `e2a68f8f`, sau khi `DT2-017` [4 IPA EN] và `DT2-030` [21 phồn thể ZH] đã **ĐÃ ĐÓNG**, còn `DT2-031`/`DT2-032` [10 cách đọc câu JA + cổng] đang **CHỜ NGHIỆM THU**).
+- **Ngày lập gốc:** 09/12/2026 (`e2a68f8f`) · **Cập nhật đồng bộ Lượt N-3:** 09/12/2026 (tại commit `1f73ed04`).
+- **Tóm tắt thay đổi so với bản gốc (Lượt N-3):** 3/4 mã con trong phạm vi gốc đã được Tab C thi công và lật `CHỜ NGHIỆM THU`: **`DT2-024`** (`aac2b02e` — 34 lỗi pinyin đa âm ZH + cổng cấp câu), **`DT2-041`** (`8ad98415` — 4 lỗi dịch VI `500/收款/初一` + cổng CJK-in-VI), và **`DT2-038`** (`e54f997b` — 7 câu thứ ngày EN + cổng weekday). **Phạm vi còn lại duy nhất chưa thi công của đặc tả này là `DT2-037` (19 nhóm headword gloss / 4 ca mâu thuẫn thật + cổng `checkHeadwordGlossConsistency`).**
 - **Mã chính:** **`YL-097`** (**P2** — `ACAD-09`: Chính đáp án đúng trong dữ liệu sai chính tả / ngữ pháp / phiên âm / dịch nghĩa — các ca ngoài cụm `YL-022..026`).
 - **Mã con còn mở gộp khép qua đặc tả này:**
   - **`DT2-024`** (`C | CHƯA LÀM` — 12 mục pinyin ZH sai xác nhận / 31 lượt + 2 ca hanzi↔pinyin lệch câu).
@@ -24,10 +25,10 @@
 | IPA tiếng Anh sai (`sedentary`...) | `DT2-017` | **ĐÃ ĐÓNG** | 0 *(đã xong + có cổng CMUdict)* |
 | Chữ phồn thể lẫn trong ZH giản thể | `DT2-030` | **ĐÃ ĐÓNG** | 0 *(đã xong + có cổng OpenCC)* |
 | Cách đọc cấp câu JA sai (10 ca + cổng) | `DT2-031` / `DT2-032` | **CHỜ NGHIỆM THU** | Chờ Gaia nghiệm thu |
-| **Pinyin ZH sai xác nhận ở từ & câu** | **`DT2-024`** | **`CHƯA LÀM`** | **31 lượt / 12 mục** (`遛狗` 17 lượt; đa âm `成为/接种/不得了/睡觉/成绩/麻将/栅栏/照片/各奔东西/咖哩`; + 2 ca lệch câu `四口人↔四个人`) |
-| **Gloss mâu thuẫn giữa các bản ghi cùng headword** | **`DT2-037`** | **`CHƯA LÀM`** | **19 nhóm headword** (trong đó **4 ca mâu thuẫn thật**) |
-| **Lỗi dịch VI của ZH (số tiền, sót chữ Hán)** | **`DT2-041`** | **`CHƯA LÀM`** | **4 ca xác nhận** (`五百` → "ba nghìn tệ", 2 chỗ sót chữ `收款` chưa dịch, `初一` → "lớp 7") |
-| **Viết thường 7 ngày trong tuần ở câu khuôn EN** | **`DT2-038`** | **`CHƯA LÀM`** | **7 câu** (`monday..sunday` viết thường sai chính tả EN) |
+| **Pinyin ZH sai xác nhận ở từ & câu** | **`DT2-024`** | **`CHỜ NGHIỆM THU`** (`aac2b02e`) | Đã sửa 34 lỗi đa âm trên 7 tệp + thêm cổng đa âm cấp câu *(chờ Gaia duyệt)* |
+| **Gloss mâu thuẫn giữa các bản ghi cùng headword** | **`DT2-037`** | **`CHƯA LÀM`** *(mục duy nhất còn lại)* | **19 nhóm headword** (trong đó **4 ca mâu thuẫn thật**) + cổng `checkHeadwordGlossConsistency` |
+| **Lỗi dịch VI của ZH (số tiền, sót chữ Hán)** | **`DT2-041`** | **`CHỜ NGHIỆM THU`** (`8ad98415`) | Đã sửa 4 ca (`500`/`收款`/`初一`) + thêm cổng CJK-in-VI *(chờ Gaia duyệt)* |
+| **Viết thường 7 ngày trong tuần ở câu khuôn EN** | **`DT2-038`** | **`CHỜ NGHIỆM THU`** (`e54f997b`) | Đã viết hoa 7 câu + đồng bộ manifest + thêm cổng weekday *(chờ Gaia duyệt)* |
 
 ---
 

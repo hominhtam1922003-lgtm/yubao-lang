@@ -1,7 +1,12 @@
 # ĐẶC TẢ KỸ THUẬT — NHÓM 2: BOT THEO DÕI LỖI NGƯỜI HỌC 3 GIAI ĐOẠN (`YL-145` / `YL-146` / `YL-147`)
 
 - **Người lập:** Tab N (Nghiên cứu / Đặc tả) — **không sửa code**.
-- **Ngày lập / Snapshot đối chiếu:** 09/12/2026 (`main` sau commit `b4abeaad` — Khối A đã xong `YL-001…004`, `DT2-057/064/075/079/080` ĐÃ ĐÓNG và `YL-005/006/007/008/009/050` CHỜ NGHIỆM THU).
+- **Ngày lập gốc:** 09/12/2026 (`b4abeaad`) · **Cập nhật đồng bộ Lượt N-3:** 09/12/2026 (tại commit `1f73ed04`).
+- **Tóm tắt thay đổi so với bản gốc (Lượt N-3):**
+  1. **Trạng thái nền đã nâng cấp:** `YL-050` đã **`ĐÃ ĐÓNG`**; `YL-084` (`d04ce6b7`), `YL-140` (`3af24447`/`a21a2dcc`), `YL-141` (`e88b14e5`/`29561788`), `YL-026` (`c145db8d`), `YL-105` (`1f1fe34e`), `YL-153` (`606ad899`) đã hạ cánh trên cây.
+  2. **Tái sử dụng cờ khoá trẻ em có sẵn (`YL-146`):** `src/services/ageBandPolicy.ts:68-132` (`a21a2dcc`) **đã có sẵn trường `allowAnonymousTelemetry: false`** cho mọi nhóm tuổi (`4-6`/`7-11` khoá cứng) — `YL-146` đọc trực tiếp trường này thay vì tạo cờ trùng lặp.
+  3. **Bảo toàn schema `db.ts` mới khi lên `version: 2` (`YL-145`):** `SettingsRecord` hiện đã có thêm `privacyPolicyVersion` & `privacyConsentAt` (`a21a2dcc`), và `db.ts` đã có `isUsingMemoryFallbackDb()` + `safeDbPut` quota rescue (`YL-084` `d04ce6b7`) — mọi thao tác ghi `attemptLog` phải đi qua cơ chế bắt `QuotaExceededError` này.
+  4. **Bố cục summary (`YL-145`):** `DuoLessonScreen` & `LangLessonScreen` hiện đã gắn `FreeProductionCard` (`YL-153`) ở màn tổng kết bài — `SessionDiagnosticSummary.ts` đặt gọn phía trên/cạnh `FreeProductionCard`, không ghi đè container `[data-yl153-free-prod-host]`.
 - **Phạm vi mã:**
   - `YL-145` — Bot GĐ1: nhật ký sự kiện (`attemptLog`) + bộ phân loại lỗi 4 tầng theo `diagTag` + bảng sau buổi học (tối đa 3 điểm yếu) + drill đích danh.
   - `YL-146` — Bot GĐ2: hồ sơ điểm yếu dài hạn 4 trạng thái + đồng bộ tài khoản & tổng hợp ẩn danh opt-in tách biệt (`D-02`) + nén sự kiện thô sau 90 ngày (`D-05`) + báo cáo bất thường nội dung (`p < 0,01`, ≥ 30 lượt, ≥ 10 người).
