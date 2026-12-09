@@ -60,7 +60,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-053 | Tab Safari và PWA Home Screen dùng hai kho dữ liệu riêng — tiến độ "biến mất" kh |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-054 | Quyền mic/thông báo bị từ chối vĩnh viễn — app không xin lại được |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-055 | Duyệt riêng tư: học xong đóng tab là mất hết |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
-| YL-056 | Máy đầy bộ nhớ — iOS evict toàn bộ dữ liệu web |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-056 | Máy đầy bộ nhớ — iOS evict toàn bộ dữ liệu web | K |  | ĐANG LÀM |
 | YL-057 | Tab bị kill khi chuyển app/khoá màn hình giữa buổi học |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-058 | Cập nhật iOS/Safari làm gãy API cũ |  |  | ĐÃ ĐÓNG *(chấp nhận rủi ro — user duyệt 09/12/2026)* |
 | YL-059 | Hết pin/sập nguồn/Safari crash giữa buổi học |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
@@ -86,7 +86,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-079 | Đồng hồ máy sai/chỉnh giờ — lịch FSRS lệch, ôn dồn cục hoặc biến mất nhiều ngày |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-080 | Đổi múi giờ/du lịch — ngày học và hạn ôn nhảy cóc |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-081 | File sao lưu mất/bị sửa/nhập nhầm bản cũ ghi đè bản mới |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
-| YL-082 | Nâng cấp app đổi schema — migration gãy, dữ liệu cũ không đọc được |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-082 | Nâng cấp app đổi schema — migration gãy, dữ liệu cũ không đọc được | A |  | ĐANG LÀM |
 | YL-083 | Hai tab/hai cửa sổ mở cùng lúc ghi đè, tranh chấp nhau |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-084 | Quota localStorage/IndexedDB đầy vì dữ liệu phình — ghi mới thất bại im lặng |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-085 | Quên mật khẩu, không khôi phục được — mất tài khoản + tiến độ |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
@@ -100,7 +100,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-093 | Đổi số điện thoại/mất email — mất kênh khôi phục duy nhất |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-094 | Trẻ tự đăng ký sai thông tin (tuổi/email/cấp độ), không sửa được |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-095 | Đăng nhập qua Google/Apple bị mất phía nhà cung cấp (khoá/xoá tài khoản, đổi App |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
-| YL-096 | Xoá tài khoản nhầm/phụ huynh yêu cầu xoá — xoá cứng không hoàn tác hoặc xoá sót  |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-096 | Xoá tài khoản nhầm/phụ huynh yêu cầu xoá — xoá cứng không hoàn tác hoặc xoá sót  | A |  | ĐANG LÀM |
 | YL-097 | Chính đáp án đúng trong dữ liệu sai chính tả/ngữ pháp (các ca ngoài YL-022..026) |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-098 | Rò rỉ đáp án theo vị trí + học thuộc vị trí đáp án |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-099 | Học tủ theo pattern của bộ sinh bài (gaming the generator) |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
@@ -136,12 +136,12 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-129 | Nội dung không phù hợp độ tuổi lẫn vào kho học của trẻ em (đã có bằng chứng quét |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-130 | Người học lớn tuổi/khuyết tật tiếp cận kém (chữ nhỏ, tương phản thấp, không hỗ t |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-131 | Học lúc mệt/ồn/mất tập trung — dữ liệu buổi nhiễu bị tính như điểm yếu thật |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
-| YL-132 | Lệ thuộc gợi ý và đáp án mẫu — thuộc trong app, không dùng được ngoài đời |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-132 | Lệ thuộc gợi ý và đáp án mẫu — thuộc trong app, không dùng được ngoài đời | A |  | ĐANG LÀM |
 | YL-133 | Dữ liệu học lưu chưa mã hoá trong trình duyệt (localStorage/IndexedDB) — máy dùn | K |  | CHỜ NGHIỆM THU *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-134 | Firebase web API key hardcode trong repo công khai, còn trong lịch sử git | K |  | CHỜ NGHIỆM THU *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-135 | Bản thu giọng người học (gồm giọng trẻ em) không có chính sách vòng đời — không  |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-136 | XSS qua nội dung hiển thị — tên người dùng/nội dung tự do đánh cắp phiên | K |  | CHỜ NGHIỆM THU *(N đã xử lý, chờ Gaia duyệt)* |
-| YL-137 | Dữ liệu tổng hợp "ẩn danh" bị tái định danh khi mẫu nhỏ |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-137 | Dữ liệu tổng hợp "ẩn danh" bị tái định danh khi mẫu nhỏ | K |  | ĐANG LÀM |
 | YL-138 | Bên thứ ba nhúng (font, analytics, CDN) thu thập dữ liệu trẻ em ngoài ý muốn |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-139 | Chụp màn hình/chia sẻ báo cáo làm lộ thông tin cá nhân |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-140 | Rủi ro pháp lý dữ liệu trẻ em — COPPA và quy định tương đương ở thị trường phát  |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
@@ -207,7 +207,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-044 | 27 từ mang giá trị tần suất sentinel (1.000.000 / 9.999) do tra corpus trượt | C |  | CHƯA LÀM |
 | DT2-045 | TOÀN BỘ tính năng nét chữ chết: file dữ liệu đặt tên `#U<hex>.json`, code xin `< | K |  | ĐÃ RÚT |
 | DT2-046 | Dữ liệu nét thiếu 48 ký tự của 2 track (phủ 89,3%) và 37 dạng bộ thủ Kangxi *(đí | K |  | ĐÃ ĐÓNG |
-| DT2-047 | Ảnh chia sẻ og-image và icon-512 sản xuất xong nhưng chưa từng được nối dây | C |  | CHƯA LÀM |
+| DT2-047 | Ảnh chia sẻ og-image và icon-512 sản xuất xong nhưng chưa từng được nối dây | K |  | CHỜ NGHIỆM THU |
 | DT2-048 | [ĐÃ RÚT LẠI — KHÔNG PHẢI LỖI] Font 'Be Vietnam Pro' khai đứng đầu chồng font UI  |  |  | ĐÃ RÚT |
 | DT2-049 | IndexedDB mở lỗi → app rơi lặng lẽ sang DB trong RAM: toàn bộ tiến độ mất khi re | B |  | CHƯA LÀM |
 | DT2-050 | contentVault gộp mọi lỗi nạp thành `null` + throttle tự kích hoạt: một điểm mù h | K |  | ĐÃ ĐÓNG |
