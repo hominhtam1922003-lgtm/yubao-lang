@@ -55,6 +55,8 @@ export interface EvaluateWrongAttemptInput {
   explainVi?: string;
   toneError?: boolean;
   toneNoteVi?: string;
+  /** Gợi ý diff theo từng ký tự Hán (không lộ đáp án đúng) từ YL-033. */
+  charDiffHintVi?: string;
   chosenOptionValue?: string;
   /** Cho phép tắt prompt-first ở chế độ thi xếp cấp (placement chấm 1 lần). */
   isPlacement?: boolean;
@@ -319,6 +321,13 @@ export function evaluateWrongAttemptPrompt(input: EvaluateWrongAttemptInput): Ev
       hintVi =
         safeToneNote ||
         'Đúng phần âm tiết nhưng lệch dấu thanh điệu — kiểm tra lại thanh 1/2/3/4 (hoặc biến điệu) và sửa lại nhé.';
+    } else if (input.charDiffHintVi) {
+      const safeCharDiff = sanitizeHintAgainstAnswerLeak(
+        input.charDiffHintVi,
+        input.expectedAnswer,
+        input.expectedPinyin,
+      );
+      hintVi = safeCharDiff || `Chưa khớp hoàn toàn: ${buildMaskedDiffHint(input.userRaw ?? '', input.expectedAnswer).summaryVi} Hãy tự sửa lại nhé!`;
     } else {
       const diff = buildMaskedDiffHint(input.userRaw ?? '', input.expectedAnswer);
       hintVi = `Chưa khớp hoàn toàn: ${diff.summaryVi} Hãy tự sửa lại nhé!`;

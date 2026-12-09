@@ -17,6 +17,7 @@
  * - Theta nói 2 chiều: lượt tự xác nhận (`selfConfirmed: true`) KHÔNG nuôi `theta.speak` (tách riêng `selfConfirmedSpeakCount`),
  *   lượt ASR trượt ghi `ok: false` để kéo `theta.speak` xuống đúng công thức IRT.
  */
+import { isImplausiblyFastResponse } from './antiGuessingGuard';
 import type { ActiveLanguage, SrsCardRecord } from './db';
 import type { DistractorRelationTag } from './distractorDiagnostics';
 import { unwrapSignedStore, wrapSignedStore } from './securityGuard';
@@ -46,6 +47,7 @@ export type BrainExclusionReason =
   | 'system-error'
   | 'seen-answer-retry'
   | 'ungraded-speaking'
+  | 'suspicious-guess'
   | 'placement'
   | 'match-pairs-no-fail';
 
@@ -61,6 +63,8 @@ export interface LangBrainState {
   ungradedSpeakCount?: number;
   /** Số lượt làm lại sau khi đã xem đáp án ("đã xem đáp án" — tách riêng, không nuôi IRT — YL-005, YL-006). */
   seenAnswerRetryCount?: number;
+  /** Số lượt trả lời ngẫu nhiên / quá nhanh bị chặn khỏi IRT (YL-125). */
+  suspiciousGuessCount?: number;
   /** Số lượt nói có ASR chấm thật (dùng để kiểm soát kênh speak_shadow trong adaptiveLessonGenerator — DT2-080). */
   verifiedSpeakAttempts?: number;
   /** Bảng hiệu chuẩn độ khó β theo từng `itemId` chỉ từ dữ liệu sạch (YL-006). */
@@ -132,6 +136,7 @@ function defaultLangBrain(): LangBrainState {
     selfConfirmedSpeakCount: 0,
     ungradedSpeakCount: 0,
     seenAnswerRetryCount: 0,
+    suspiciousGuessCount: 0,
     verifiedSpeakAttempts: 0,
     itemBetaMap: {},
     updatedAt: getTrustedNowIso(),
@@ -235,6 +240,7 @@ export function sanitizeLangBrainState(
     selfConfirmedSpeakCount: finiteNonNegInt(src.selfConfirmedSpeakCount, MAX_BRAIN_ATTEMPTS),
     ungradedSpeakCount: finiteNonNegInt(src.ungradedSpeakCount ?? src.selfConfirmedSpeakCount, MAX_BRAIN_ATTEMPTS),
     seenAnswerRetryCount: finiteNonNegInt(src.seenAnswerRetryCount, MAX_BRAIN_ATTEMPTS),
+    suspiciousGuessCount: finiteNonNegInt(src.suspiciousGuessCount, MAX_BRAIN_ATTEMPTS),
     verifiedSpeakAttempts: Math.min(attempts, finiteNonNegInt(src.verifiedSpeakAttempts, MAX_BRAIN_ATTEMPTS)),
     itemBetaMap,
     updatedAt,
@@ -368,6 +374,7 @@ export function initBrainFromPlacement(lang: ActiveLanguage, placedStage: 1 | 2 
     selfConfirmedSpeakCount: 0,
     ungradedSpeakCount: 0,
     seenAnswerRetryCount: 0,
+    suspiciousGuessCount: 0,
     verifiedSpeakAttempts: 0,
     itemBetaMap: store[lang]?.itemBetaMap ?? {},
     updatedAt: getTrustedNowIso(),
@@ -584,6 +591,8 @@ export function recordBrainAttempt(opts: {
   ungraded?: boolean;
   /** Câu nói tự xác nhận (không qua ASR chấm thật) -> tách riêng, trọng số 0 với theta.speak (DT2-080 / YL-008). */
   selfConfirmed?: boolean;
+  /** Lượt bấm ngẫu nhiên / quá nhanh bị bộ chống gaming gắn cờ -> KHÔNG cập nhật theta và KHÔNG tính đạt (YL-125). */
+  suspiciousGuess?: boolean;
 }): {
   state: LangBrainState;
   predictedBefore: number;
@@ -595,6 +604,7 @@ export function recordBrainAttempt(opts: {
   skippedSeenAnswerRetry?: boolean;
   skippedSelfConfirmed?: boolean;
   skippedUngraded?: boolean;
+  skippedSuspiciousGuess?: boolean;
 } {
   const store = loadBrainStore();
   const cur = sanitizeLangBrainState(store[opts.lang], { applyDecay: true });
@@ -629,6 +639,25 @@ export function recordBrainAttempt(opts: {
       effectiveBetaUsed: effectiveBeta,
       excludedReason: 'system-error',
       skippedSystemError: true,
+    };
+  }
+
+  // YL-125: Chặn lượt bấm quá nhanh / đoán mò ngẫu nhiên — KHÔNG cập nhật theta/attempts/correct/itemBetaMap
+  if (opts.suspiciousGuess || isImplausiblyFastResponse(opts.questionKind, opts.responseMs)) {
+    const nextState: LangBrainState = {
+      ...cur,
+      suspiciousGuessCount: Math.min(MAX_BRAIN_ATTEMPTS, (cur.suspiciousGuessCount ?? 0) + 1),
+      updatedAt: getTrustedNowIso(),
+    };
+    store[opts.lang] = nextState;
+    saveOneLangBrain(opts.lang, nextState);
+    return {
+      state: nextState,
+      predictedBefore: predicted,
+      band: classifyDifficultyBand(nextState),
+      effectiveBetaUsed: effectiveBeta,
+      excludedReason: 'suspicious-guess',
+      skippedSuspiciousGuess: true,
     };
   }
 
@@ -729,6 +758,7 @@ export function recordBrainAttempt(opts: {
     selfConfirmedSpeakCount: cur.selfConfirmedSpeakCount ?? 0,
     ungradedSpeakCount: cur.ungradedSpeakCount ?? 0,
     seenAnswerRetryCount: cur.seenAnswerRetryCount ?? 0,
+    suspiciousGuessCount: cur.suspiciousGuessCount ?? 0,
     verifiedSpeakAttempts:
       meta.skill === 'speak'
         ? Math.min(nextAttempts, (cur.verifiedSpeakAttempts ?? 0) + 1)

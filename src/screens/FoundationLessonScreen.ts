@@ -26,6 +26,7 @@ import { recordDailyQuestProgress } from '../services/langProgressStore';
 import { speakChineseTts, speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { recordStudyActivity } from '../services/srsEngine';
 import type { WordItem } from '../types/curriculum';
+import { normalizeSyllableAnswer } from '../services/translationGrader';
 import { escapeHtml } from '../utils/html';
 import { shuffleDeranged, shuffleWithSeed } from '../utils/shuffle';
 
@@ -654,7 +655,8 @@ export async function renderFoundationLessonScreen(
 
     shell.body.querySelector('[data-f0-check-build]')?.addEventListener('click', () => {
       const joined = buildChosen.map((c) => c.text).join(q.buildJoiner ?? '');
-      const ok = joined === q.answer;
+      // YL-034: syllable-build đi qua chuẩn hóa mềm giống các dạng gõ khác (bỏ so sánh trần `joined === q.answer`)
+      const ok = normalizeSyllableAnswer(joined) === normalizeSyllableAnswer(q.answer);
       if (ok && q.speakText) playSound(q.speakText, 0.92);
       finishAnswer(ok, q.explainVi);
     });

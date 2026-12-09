@@ -16,6 +16,9 @@ import {
   getOrCreateDeviceId,
   PROGRESS_MUTATION_LOCK,
   recordIdbWriteFailure,
+  safeScopedGetItem,
+  safeScopedRemoveItem,
+  safeScopedSetItem,
   safeStorageGetItem,
   safeStorageSetItem,
   withExclusiveLock,
@@ -508,6 +511,12 @@ export async function buyPracticePassWithGems(
   });
 }
 
+const STREAK_GRACE_WEEK_KEY = 'yubao-streak-grace-week-v1';
+const RETENTION_CHECK_STORE_KEY = 'yubao-retention-check-v1';
+
+/** Khoảng trì hoãn thực tối thiểu (10 phút theo đồng hồ tin cậy) trước khi thẻ vừa đạt được tính "đã thuộc" (YL-102). */
+export const RETENTION_CHECK_MIN_DELAY_MS = 10 * 60_000;
+
 export function computeStreak(activeDates: string[], frozenDates: string[]): number {
   const today = todayIsoDate();
   const set = new Set([...activeDates, ...frozenDates].filter((d) => isPlausibleActivityDate(d)));
@@ -524,6 +533,136 @@ export function computeStreak(activeDates: string[], frozenDates: string[]): num
     }
   }
   return count;
+}
+
+export interface StreakCushionResult {
+  frozenDates: string[];
+  freezesLeft: number;
+  freezesLedger: CurrencyLedger;
+  freezesUpdatedAt?: string;
+  appliedMode: 'none' | 'auto-freeze' | 'weekly-grace' | 'broken-preserved';
+  cushionedDates: string[];
+  freezesConsumed: number;
+}
+
+/**
+ * Cơ chế đệm streak (YL-041 + DT2-060):
+ * - Nếu người học lỡ 1..N ngày (N ≤ freezesLeft): tự động tiêu thụ freeze sẵn có để lấp ngày lỡ (`auto-freeze`).
+ * - Nếu lỡ đúng 1 ngày nhưng `freezesLeft === 0`: tự động áp 1 lần ân hạn miễn phí mỗi tuần (`weekly-grace`) để 1 ngày nghỉ không phá gãy chuỗi.
+ * - Nếu nghỉ dài vượt quá đệm (gãy streak): chuỗi bắt đầu lại từ 1 khi học lại, TUYỆT ĐỐI KHÔNG xóa XP, bestStreak, bài đã xong, thẻ FSRS hay Ngọc!
+ */
+export function applyStreakCushion(
+  cur: ProgressRecord,
+  today: string,
+  devId: string,
+  nowIso: string,
+): StreakCushionResult {
+  const freezesLedger = cloneLedger(cur.freezesLedger, cur.freezesLeft);
+  const coveredPrior = [...cur.activeDates, ...cur.frozenDates]
+    .filter((d) => isPlausibleActivityDate(d) && d < today)
+    .sort();
+  if (coveredPrior.length === 0) {
+    return {
+      frozenDates: [...cur.frozenDates],
+      freezesLeft: cur.freezesLeft,
+      freezesLedger,
+      freezesUpdatedAt: cur.freezesUpdatedAt,
+      appliedMode: 'none',
+      cushionedDates: [],
+      freezesConsumed: 0,
+    };
+  }
+  const lastCovered = coveredPrior[coveredPrior.length - 1];
+  const gapDays: string[] = [];
+  for (let step = 1; step <= 7; step++) {
+    const d = shiftIsoDate(lastCovered, step);
+    if (d >= today) break;
+    gapDays.push(d);
+  }
+  if (gapDays.length === 0) {
+    return {
+      frozenDates: [...cur.frozenDates],
+      freezesLeft: cur.freezesLeft,
+      freezesLedger,
+      freezesUpdatedAt: cur.freezesUpdatedAt,
+      appliedMode: 'none',
+      cushionedDates: [],
+      freezesConsumed: 0,
+    };
+  }
+
+  // Nhánh 1 (DT2-060): Tự động tiêu thụ freeze hiện có nếu đủ phủ khoảng nghỉ (1..MAX_STREAK_FREEZES ngày)
+  if (gapDays.length <= cur.freezesLeft && gapDays.length <= MAX_STREAK_FREEZES) {
+    const nextFrozen = Array.from(new Set([...cur.frozenDates, ...gapDays])).sort();
+    freezesLedger.spent[devId] = (freezesLedger.spent[devId] ?? 0) + gapDays.length;
+    return {
+      frozenDates: nextFrozen,
+      freezesLeft: Math.max(0, cur.freezesLeft - gapDays.length),
+      freezesLedger,
+      freezesUpdatedAt: nowIso,
+      appliedMode: 'auto-freeze',
+      cushionedDates: gapDays,
+      freezesConsumed: gapDays.length,
+    };
+  }
+
+  // Nhánh 2 (YL-041): Ân hạn miễn phí 1 ngày/tuần khi lỡ đúng 1 ngày và đã hết freeze
+  const wk = currentWeekKey();
+  const usedGraceWeek = safeScopedGetItem(STREAK_GRACE_WEEK_KEY);
+  if (gapDays.length === 1 && usedGraceWeek !== wk) {
+    safeScopedSetItem(STREAK_GRACE_WEEK_KEY, wk, 'srsEngine:streakWeeklyGrace');
+    const nextFrozen = Array.from(new Set([...cur.frozenDates, gapDays[0]])).sort();
+    return {
+      frozenDates: nextFrozen,
+      freezesLeft: cur.freezesLeft,
+      freezesLedger,
+      freezesUpdatedAt: cur.freezesUpdatedAt,
+      appliedMode: 'weekly-grace',
+      cushionedDates: [gapDays[0]],
+      freezesConsumed: 0,
+    };
+  }
+
+  // Nhánh 3: Khoảng nghỉ dài hơn đệm -> gãy streak nhưng giữ nguyên 100% thành quả đã học
+  return {
+    frozenDates: [...cur.frozenDates],
+    freezesLeft: cur.freezesLeft,
+    freezesLedger,
+    freezesUpdatedAt: cur.freezesUpdatedAt,
+    appliedMode: 'broken-preserved',
+    cushionedDates: [],
+    freezesConsumed: 0,
+  };
+}
+
+/** Tính nhịp học tuần (YL-041): đếm số ngày học/đệm trong 7 ngày của tuần hiện tại so với mục tiêu tuần (mặc định 4 ngày). */
+export function computeWeeklyRhythm(
+  activeDates: readonly string[],
+  frozenDates: readonly string[] = [],
+  goalDays = 4,
+  refDate = todayIsoDate(),
+): { weekKey: string; activeDaysInWeek: number; coveredDaysInWeek: number; goalDays: number; goalMet: boolean } {
+  const safeGoal = Math.max(1, Math.min(7, Math.round(goalDays)));
+  const activeSet = new Set(activeDates.filter((d) => isPlausibleActivityDate(d)));
+  const coveredSet = new Set([...activeDates, ...frozenDates].filter((d) => isPlausibleActivityDate(d)));
+  let activeDaysInWeek = 0;
+  let coveredDaysInWeek = 0;
+  for (let i = 0; i < 7; i++) {
+    const key = shiftIsoDate(refDate, -i);
+    if (activeSet.has(key)) activeDaysInWeek += 1;
+    if (coveredSet.has(key)) coveredDaysInWeek += 1;
+  }
+  return {
+    weekKey: currentWeekKey(),
+    activeDaysInWeek,
+    coveredDaysInWeek,
+    goalDays: safeGoal,
+    goalMet: coveredDaysInWeek >= safeGoal,
+  };
+}
+
+export function resetStreakGraceForTests(): void {
+  safeScopedRemoveItem(STREAK_GRACE_WEEK_KEY, 'srsEngine:resetStreakGrace');
 }
 
 export async function recordStudyActivity(opts: {
@@ -638,7 +777,9 @@ export async function recordStudyActivity(opts: {
     dailyActivityGemsEarned += gemsAdd;
 
     const activeDates = cur.activeDates.includes(today) ? cur.activeDates : [...cur.activeDates, today];
-    const streak = Math.max(1, computeStreak(activeDates, cur.frozenDates));
+    // YL-041 + DT2-060: Áp dụng cơ chế đệm streak (tự tiêu thụ freeze sẵn có hoặc ân hạn 1 ngày/tuần; gãy streak không xóa thành quả đã học)
+    const cushion = applyStreakCushion(cur, today, devId, nowIso);
+    const streak = Math.max(1, computeStreak(activeDates, cushion.frozenDates));
     const completedLessons =
       opts.completedLessonId && !cur.completedLessons.includes(opts.completedLessonId)
         ? [...cur.completedLessons, opts.completedLessonId]
@@ -681,6 +822,10 @@ export async function recordStudyActivity(opts: {
       dailyXpByDevice,
       dailyXpDate: effectiveDailyDate,
       activeDates,
+      frozenDates: cushion.frozenDates,
+      freezesLeft: cushion.freezesLeft,
+      freezesLedger: cushion.freezesLedger,
+      freezesUpdatedAt: cushion.freezesUpdatedAt,
       streak,
       bestStreak: Math.max(cur.bestStreak, streak),
       completedLessons,
@@ -774,6 +919,8 @@ export interface ReviewCardOptions {
   seenAnswerRetry?: boolean;
   /** Câu nói chưa chấm được (thiếu ASR) -> KHÔNG cập nhật FSRS (YL-008 / YL-006). */
   ungraded?: boolean;
+  /** Lượt bấm ngẫu nhiên / quá nhanh -> KHÔNG cập nhật FSRS (YL-125). */
+  suspiciousGuess?: boolean;
   diagTag?: DistractorRelationTag;
 }
 
@@ -782,8 +929,14 @@ export async function reviewCard(
   rating: ReviewRating,
   opts?: ReviewCardOptions,
 ): Promise<SrsCardRecord> {
-  // YL-006: Sự kiện nhiễu (chưa dạy, lỗi hệ thống, câu nói chưa chấm được) tuyệt đối không chạm FSRS
-  if (opts?.untaught || opts?.systemError || opts?.diagTag === 'untaught-distractor' || opts?.ungraded) {
+  // YL-006 & YL-125: Sự kiện nhiễu (chưa dạy, lỗi hệ thống, câu nói chưa chấm được, bấm bừa) tuyệt đối không chạm FSRS
+  if (
+    opts?.untaught ||
+    opts?.systemError ||
+    opts?.diagTag === 'untaught-distractor' ||
+    opts?.ungraded ||
+    opts?.suspiciousGuess
+  ) {
     return rec;
   }
   // YL-005 & YL-006: Lần làm lại sau khi đã xem đáp án không được phép kéo giãn interval/stability FSRS
@@ -802,6 +955,15 @@ export async function reviewCard(
       updatedAt: nowIso,
     };
     await safeDbPut(db, 'cards', next, 'srsEngine:reviewCard:card');
+    // YL-102: Ghi nhận bước kiểm tra trì hoãn (chỉ thăng cấp "đã thuộc" sau khi vượt khoảng trì hoãn thật >= RETENTION_CHECK_MIN_DELAY_MS)
+    recordRetentionCheckAttempt(rec.itemId, rating !== 'Again', {
+      nowMs: now.getTime(),
+      seenAnswerRetry: opts?.seenAnswerRetry,
+      ungraded: opts?.ungraded,
+      suspiciousGuess: opts?.suspiciousGuess,
+      untaught: opts?.untaught,
+      systemError: opts?.systemError,
+    });
     const totalReviewsByDevice = cloneCounter(cur.totalReviewsByDevice, cur.totalReviews, cur.deviceId ?? devId);
     totalReviewsByDevice[devId] = (totalReviewsByDevice[devId] ?? 0) + 1;
     await safeDbPut(
@@ -969,7 +1131,13 @@ export async function resolveMistakeInFsrs(
   ok: boolean,
   opts?: ReviewCardOptions,
 ): Promise<{ card: SrsCardRecord | null; resolved: boolean; skipped?: boolean }> {
-  if (opts?.untaught || opts?.systemError || opts?.diagTag === 'untaught-distractor' || opts?.ungraded) {
+  if (
+    opts?.untaught ||
+    opts?.systemError ||
+    opts?.diagTag === 'untaught-distractor' ||
+    opts?.ungraded ||
+    opts?.suspiciousGuess
+  ) {
     return { card: null, resolved: false, skipped: true };
   }
   if (opts?.seenAnswerRetry && ok) {
@@ -1020,13 +1188,15 @@ export async function getUnifiedDueCardsForSession(opts: {
   const limit = Math.max(0, opts.limit ?? 3);
   if (limit === 0) return [];
   const all = await getAllCards();
+  const delayedIds = new Set(getItemsNeedingDelayedRetentionCheck(nowMs));
   const candidates = all.filter((rec) => {
     if (opts.excludeItemIds?.has(rec.itemId)) return false;
     if (!cardMatchesLanguage(rec, opts.lang)) return false;
     const dueMs = new Date(rec.card.due).getTime();
     const isDue = Number.isFinite(dueMs) && dueMs <= nowMs;
     const isMistake = Boolean(rec.tags?.includes('mistake'));
-    return isDue || isMistake;
+    const needsDelayedCheck = delayedIds.has(rec.itemId);
+    return isDue || isMistake || needsDelayedCheck;
   });
 
   candidates.sort((a, b) => {
@@ -1077,4 +1247,225 @@ export async function getCanonicalScheduleForItem(
         ? FSRS_RETENTION_CONFIG.supplementalRequestRetention
         : FSRS_RETENTION_CONFIG.coreRequestRetention,
   };
+}
+
+// =========================================================================
+// KIỂM TRA TRÌ HOÃN TRƯỚC KHI TÍNH "ĐÃ THUỘC" (RETENTION CHECK — YL-102)
+// =========================================================================
+
+export type RetentionMasteryStatus = 'unlearned' | 'provisional' | 'verified-mastered';
+
+export interface RetentionCheckEntry {
+  itemId: string;
+  status: RetentionMasteryStatus;
+  firstPassedAtMs: number | null;
+  lastPassedAtMs: number | null;
+  lastVerifiedAtMs: number | null;
+  delayedChecksPassed: number;
+}
+
+function loadRetentionStore(): Record<string, RetentionCheckEntry> {
+  try {
+    const raw = safeScopedGetItem(RETENTION_CHECK_STORE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, RetentionCheckEntry>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveRetentionStore(store: Record<string, RetentionCheckEntry>): void {
+  // Giới hạn 2.000 mục gần nhất để không phình localStorage
+  const entries = Object.entries(store);
+  const trimmed =
+    entries.length > 2000
+      ? Object.fromEntries(
+          entries
+            .sort((a, b) => (b[1].lastPassedAtMs ?? 0) - (a[1].lastPassedAtMs ?? 0))
+            .slice(0, 2000),
+        )
+      : store;
+  safeScopedSetItem(RETENTION_CHECK_STORE_KEY, JSON.stringify(trimmed), 'srsEngine:saveRetentionStore');
+}
+
+/**
+ * Ghi nhận kết quả kiểm tra trí nhớ cho 1 mục từ theo cơ chế Retention Check trì hoãn (YL-102):
+ * - Đạt lần đầu (hoặc đạt lặp lại ngay trong cùng phiên khi chưa qua khoảng trì hoãn thật `minDelayMs`):
+ *   CHỈ ở trạng thái `'provisional'` ("mới đạt tạm thời — chờ kiểm tra trì hoãn"), CHƯA tính `"đã thuộc"`.
+ * - Đạt lại SAU KHI đã trôi qua ít nhất `minDelayMs` (mặc định 10 phút theo đồng hồ tin cậy):
+ *   thăng cấp lên `'verified-mastered'` ("đã thuộc" được kiểm chứng trì hoãn!).
+ * - Lượt sai thật: hạ về `'unlearned'` để phải kiểm lại từ đầu.
+ * - Lượt nhiễu (`seenAnswerRetry`, `ungraded`, `suspiciousGuess`, `untaught`, `systemError`): bỏ qua tuyệt đối.
+ */
+export function recordRetentionCheckAttempt(
+  itemId: string,
+  ok: boolean,
+  opts?: {
+    nowMs?: number;
+    minDelayMs?: number;
+    seenAnswerRetry?: boolean;
+    ungraded?: boolean;
+    suspiciousGuess?: boolean;
+    untaught?: boolean;
+    systemError?: boolean;
+  },
+): {
+  entry: RetentionCheckEntry;
+  promotedToMastered: boolean;
+  isVerifiedMastered: boolean;
+  delayRemainingMs: number;
+  skipped?: boolean;
+} {
+  const store = loadRetentionStore();
+  const prev: RetentionCheckEntry = store[itemId] ?? {
+    itemId,
+    status: 'unlearned',
+    firstPassedAtMs: null,
+    lastPassedAtMs: null,
+    lastVerifiedAtMs: null,
+    delayedChecksPassed: 0,
+  };
+  const nowMs = opts?.nowMs ?? getTrustedNowMs();
+  const minDelayMs = Math.max(1000, opts?.minDelayMs ?? RETENTION_CHECK_MIN_DELAY_MS);
+
+  if (
+    opts?.seenAnswerRetry ||
+    opts?.ungraded ||
+    opts?.suspiciousGuess ||
+    opts?.untaught ||
+    opts?.systemError
+  ) {
+    const elapsed = prev.firstPassedAtMs !== null ? Math.max(0, nowMs - prev.firstPassedAtMs) : 0;
+    return {
+      entry: prev,
+      promotedToMastered: false,
+      isVerifiedMastered: prev.status === 'verified-mastered',
+      delayRemainingMs: prev.status === 'verified-mastered' ? 0 : Math.max(0, minDelayMs - elapsed),
+      skipped: true,
+    };
+  }
+
+  if (!ok) {
+    const next: RetentionCheckEntry = {
+      ...prev,
+      status: 'unlearned',
+      firstPassedAtMs: null,
+      lastPassedAtMs: prev.lastPassedAtMs,
+      lastVerifiedAtMs: prev.lastVerifiedAtMs,
+    };
+    store[itemId] = next;
+    saveRetentionStore(store);
+    return {
+      entry: next,
+      promotedToMastered: false,
+      isVerifiedMastered: false,
+      delayRemainingMs: minDelayMs,
+    };
+  }
+
+  // Trường hợp trả lời ĐÚNG thật:
+  if (prev.firstPassedAtMs === null) {
+    // Lần đầu đạt -> tạm thời ('provisional'), CHƯA tính là "đã thuộc" cho tới khi qua retention check trì hoãn!
+    const next: RetentionCheckEntry = {
+      ...prev,
+      status: 'provisional',
+      firstPassedAtMs: nowMs,
+      lastPassedAtMs: nowMs,
+    };
+    store[itemId] = next;
+    saveRetentionStore(store);
+    return {
+      entry: next,
+      promotedToMastered: false,
+      isVerifiedMastered: false,
+      delayRemainingMs: minDelayMs,
+    };
+  }
+
+  const elapsedMs = Math.max(0, nowMs - prev.firstPassedAtMs);
+  if (elapsedMs < minDelayMs) {
+    // Mới ôn xong & làm lại quá sớm (chưa đủ khoảng trì hoãn thật) -> giữ nguyên 'provisional', KHÔNG tính "đã thuộc"!
+    const next: RetentionCheckEntry = {
+      ...prev,
+      status: prev.status === 'verified-mastered' ? 'verified-mastered' : 'provisional',
+      lastPassedAtMs: nowMs,
+    };
+    store[itemId] = next;
+    saveRetentionStore(store);
+    return {
+      entry: next,
+      promotedToMastered: false,
+      isVerifiedMastered: next.status === 'verified-mastered',
+      delayRemainingMs: next.status === 'verified-mastered' ? 0 : Math.max(0, minDelayMs - elapsedMs),
+    };
+  }
+
+  // Đã vượt qua khoảng trì hoãn thật và trả lời đúng lại -> xác nhận "đã thuộc" ('verified-mastered')!
+  const wasAlreadyMastered = prev.status === 'verified-mastered';
+  const next: RetentionCheckEntry = {
+    ...prev,
+    status: 'verified-mastered',
+    lastPassedAtMs: nowMs,
+    lastVerifiedAtMs: nowMs,
+    delayedChecksPassed: prev.delayedChecksPassed + 1,
+  };
+  store[itemId] = next;
+  saveRetentionStore(store);
+  return {
+    entry: next,
+    promotedToMastered: !wasAlreadyMastered,
+    isVerifiedMastered: true,
+    delayRemainingMs: 0,
+  };
+}
+
+export function getItemRetentionStatus(
+  itemId: string,
+  nowMs = getTrustedNowMs(),
+  minDelayMs = RETENTION_CHECK_MIN_DELAY_MS,
+): {
+  status: RetentionMasteryStatus;
+  isVerifiedMastered: boolean;
+  isDueForDelayedCheck: boolean;
+  firstPassedAtMs: number | null;
+  delayedChecksPassed: number;
+} {
+  const entry = loadRetentionStore()[itemId];
+  if (!entry) {
+    return {
+      status: 'unlearned',
+      isVerifiedMastered: false,
+      isDueForDelayedCheck: false,
+      firstPassedAtMs: null,
+      delayedChecksPassed: 0,
+    };
+  }
+  const isDueForDelayedCheck =
+    entry.status === 'provisional' &&
+    entry.firstPassedAtMs !== null &&
+    nowMs - entry.firstPassedAtMs >= minDelayMs;
+  return {
+    status: entry.status,
+    isVerifiedMastered: entry.status === 'verified-mastered',
+    isDueForDelayedCheck,
+    firstPassedAtMs: entry.firstPassedAtMs,
+    delayedChecksPassed: entry.delayedChecksPassed,
+  };
+}
+
+export function getItemsNeedingDelayedRetentionCheck(
+  nowMs = getTrustedNowMs(),
+  minDelayMs = RETENTION_CHECK_MIN_DELAY_MS,
+): string[] {
+  const store = loadRetentionStore();
+  return Object.values(store)
+    .filter(
+      (e) => e.status === 'provisional' && e.firstPassedAtMs !== null && nowMs - e.firstPassedAtMs >= minDelayMs,
+    )
+    .map((e) => e.itemId);
+}
+
+export function clearRetentionCheckStoreForTests(): void {
+  safeScopedRemoveItem(RETENTION_CHECK_STORE_KEY, 'srsEngine:clearRetentionCheck');
 }

@@ -3,14 +3,16 @@
  * - Nhận dạng giọng nói bằng Web Speech API (SpeechRecognition / webkitSpeechRecognition).
  * - Hỗ trợ `interimResults` (hiển thị chữ nghe được trực tiếp), dừng nhẹ có chấm điểm (`stopSignal`),
  *   và lấy tối đa 5 phương án thay thế (`maxAlternatives = 5`).
- * - Với Tiếng Trung: chuẩn hóa số Ả Rập -> chữ Hán, Phồn thể -> Giản thể, và đối chiếu đồng âm chuẩn thanh điệu
- *   qua `pinyin-pro` (tránh phạt oan các chữ phát âm giống hệt nhau như 他/她/它, 在/再, 做/坐, 3/三)
- *   trong khi vẫn bắt lỗi lệch thanh điệu (`toneOnly: true`).
+ * - Với Tiếng Trung: chuẩn hóa số Ả Rập -> chữ Hán, Phồn thể -> Giản thể, và đối chiếu đồng âm
+ *   qua `pinyin-pro` (tránh phạt oan các chữ phát âm giống hệt nhau như 他/她/它, 在/再, 做/坐, 3/三).
+ * - YL-013: Cấm tuyệt đối suy luận lỗi thanh điệu từ ASR (ASR tự sửa thanh 42–65%) và cấm hiển thị % phát âm giả;
+ *   chỉ trả kết luận định tính `verdict: 'passed' | 'unclear'` cùng lý do từ bản máy nghe được.
  */
 import { pinyin } from 'pinyin-pro';
 import { toSimplifiedHanzi } from '../utils/hanziScript';
 
 export type ScoredCharStatus = 'correct' | 'wrong' | 'missing';
+export type SpeakingVerdict = 'passed' | 'unclear';
 
 export interface ScoredChar {
   /** Ký tự chữ Hán trong câu mẫu. */
@@ -18,12 +20,15 @@ export interface ScoredChar {
   status: ScoredCharStatus;
   /** Ký tự máy nghe được ở vị trí tương ứng (khi bị thay thế). */
   heard?: string;
-  /** Đúng thanh mẫu & vận mẫu nhưng lệch thanh điệu (vd: mǎi vs mài). */
-  toneOnly?: boolean;
 }
 
 export interface PronunciationScore {
-  /** Điểm 0–100: tỉ lệ điểm đúng trên max(độ dài mẫu, độ dài nghe). */
+  /** Kết luận định tính duy nhất cho phản hồi người học (YL-013 — không hiển thị % giả). */
+  verdict: SpeakingVerdict;
+  verdictLabelVi: string;
+  /** Lý do nghe được bằng tiếng Việt (không chứa % và không suy thanh điệu từ ASR). */
+  reasonVi: string;
+  /** @internal Tỉ lệ khớp nội bộ dùng để chọn alternative tốt nhất — TUYỆT ĐỐI KHÔNG hiển thị % ra UI (YL-013). */
   scorePct: number;
   correctCount: number;
   targetChars: string[];
@@ -151,10 +156,6 @@ function getContextPinyinVariants(chars: string[], idx: number): string[] {
   return base;
 }
 
-function stripToneNum(py: string): string {
-  return py.replace(/[0-5]$/g, '');
-}
-
 function isPhoneticExactMatch(
   chA: string,
   varsA: string[],
@@ -169,15 +170,6 @@ function isPhoneticExactMatch(
   if (varsA.length === 0 || varsB.length === 0) return false;
   for (const va of varsA) {
     if (varsB.includes(va)) return true;
-  }
-  return false;
-}
-
-function isSameSyllableDifferentTone(varsA: string[], varsB: string[]): boolean {
-  if (varsA.length === 0 || varsB.length === 0) return false;
-  const basesA = new Set(varsA.map(stripToneNum));
-  for (const vb of varsB) {
-    if (basesA.has(stripToneNum(vb))) return true;
   }
   return false;
 }
@@ -231,7 +223,6 @@ export function scorePronunciation(target: string, heard: string): Pronunciation
   const chars: ScoredChar[] = [];
   const extra: string[] = [];
   let correctCount = 0;
-  let partialTonePoints = 0;
   let prevA = -1;
   let prevB = -1;
   const anchors: Array<[number, number]> = [...matchA.entries()].sort((x, y) => x[0] - y[0]);
@@ -240,14 +231,11 @@ export function scorePronunciation(target: string, heard: string): Pronunciation
   for (const [ai, bi] of anchors) {
     const segA = a.slice(prevA + 1, ai);
     const segB = b.slice(prevB + 1, bi);
-    const segStartA = prevA + 1;
-    const segStartB = prevB + 1;
     const pairs = Math.min(segA.length, segB.length);
     for (let k = 0; k < segA.length; k++) {
       if (k < pairs) {
-        const toneOnly = isSameSyllableDifferentTone(varsA[segStartA + k], varsB[segStartB + k]);
-        if (toneOnly) partialTonePoints += 0.5;
-        chars.push({ char: segA[k], status: 'wrong', heard: segB[k], ...(toneOnly ? { toneOnly: true } : {}) });
+        // YL-013: CẤM tuyệt đối suy luận lỗi thanh điệu (`toneOnly`) từ kết quả ASR!
+        chars.push({ char: segA[k], status: 'wrong', heard: segB[k] });
       } else {
         chars.push({ char: segA[k], status: 'missing' });
       }
@@ -266,10 +254,32 @@ export function scorePronunciation(target: string, heard: string): Pronunciation
     prevB = bi;
   }
 
-  // Tính điểm có phạt chữ đọc thừa để tránh đọc bừa một tràng dài vẫn đạt 100%
+  // Tính tỉ lệ khớp nội bộ (có phạt chữ đọc thừa) chỉ để xếp hạng alternative & kết luận Đạt / Chưa rõ — KHÔNG hiển thị % (YL-013)
   const denom = Math.max(n, m);
-  const scorePct = denom === 0 ? 0 : Math.round(((correctCount + partialTonePoints) / denom) * 100);
-  return { scorePct, correctCount, targetChars: a, heardChars: b, chars, extra };
+  const scorePct = denom === 0 ? 0 : Math.round((correctCount / denom) * 100);
+  const passed = n > 0 && scorePct >= 70;
+  const verdict: SpeakingVerdict = passed ? 'passed' : 'unclear';
+  const verdictLabelVi = passed ? 'Đạt' : 'Chưa rõ';
+  const heardDisplay = (heard ?? '').trim();
+  const wrongChars = chars.filter((c) => c.status !== 'correct');
+  let reasonVi: string;
+  if (passed) {
+    reasonVi = heardDisplay
+      ? `Máy nghe ra thành “${heardDisplay}”, khớp các chữ chính của câu mẫu.`
+      : 'Máy nghe rõ và khớp câu mẫu.';
+  } else if (!heardDisplay || m === 0) {
+    reasonVi = 'Máy chưa nghe rõ tiếng. Hãy đọc to, chậm và gần micro hơn.';
+  } else {
+    const mismatchList = wrongChars
+      .slice(0, 3)
+      .map((c) => (c.heard ? `“${c.char}” (máy nghe ra “${c.heard}”)` : `“${c.char}” (chưa nghe rõ)`))
+      .join(', ');
+    reasonVi = mismatchList
+      ? `Máy nghe ra thành “${heardDisplay}” — chưa khớp ở: ${mismatchList}.`
+      : `Máy nghe ra thành “${heardDisplay}” — khác với câu mẫu, hãy nghe lại mẫu và đọc rõ từng chữ.`;
+  }
+
+  return { verdict, verdictLabelVi, reasonVi, scorePct, correctCount, targetChars: a, heardChars: b, chars, extra };
 }
 
 /** Chọn phương án ASR có điểm phát âm tiếng Trung cao nhất từ danh sách alternatives. */

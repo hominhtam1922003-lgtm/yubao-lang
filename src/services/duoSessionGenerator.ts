@@ -20,6 +20,7 @@ import { buildRadicalAssemblyChallenge, type RadicalBuildChallenge } from './han
 import type { MistakeItem } from './mistakeBank';
 import {
   computeSurfaceTones,
+  diffHanziByChar,
   gradeChineseAnswer,
   gradePinyinTwoLayer,
   gradeVietnameseTranslation,
@@ -27,7 +28,10 @@ import {
   normalizePinyinInput,
   normalizeViAnswer,
   type ChineseGradeResult,
+  type HanziCharDiffResult,
 } from './translationGrader';
+
+export { diffHanziByChar, type HanziCharDiffResult };
 import type { CurriculumMeta, GrammarSpotlight, LessonItem, PatternItem, WordItem } from '../types/curriculum';
 import { pinyinForHanzi } from '../utils/pinyinLookup';
 import { shuffleWithSeed } from '../utils/shuffle';

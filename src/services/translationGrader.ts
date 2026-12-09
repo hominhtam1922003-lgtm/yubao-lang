@@ -290,6 +290,24 @@ export function levenshtein(a: string, b: string): number {
   return prev[n];
 }
 
+export function normalizeSoftText(raw: string): string {
+  return (raw ?? '')
+    .normalize('NFC')
+    .replace(/[’‘`´]/g, "'")
+    .replace(/[–—]/g, '-')
+    .replace(/[\u3000\s]+/g, ' ')
+    .trim();
+}
+
+/** Chuẩn hóa chung cho ghép âm tiết / từ ở Foundation (YL-034 — không còn `joined === q.answer` trần). */
+export function normalizeSyllableAnswer(raw: string): string {
+  return normalizeSoftText(raw)
+    .toLowerCase()
+    .replace(/[.,!?;:()[\]{}"“”'、。！？，：；·\-\s]+/g, '');
+}
+
+const VI_NEGATION_WORDS = new Set(['không', 'chưa', 'chẳng', 'đừng', 'chớ', 'phi']);
+
 const VI_SYNONYM_RULES: [RegExp, string][] = [
   // Đại từ nhân xưng linh hoạt (dùng biên chữ Unicode \p{L} chuẩn tiếng Việt!)
   [/(?<!\p{L})(mình|tớ|em)(?!\p{L})/gu, 'tôi'],
@@ -303,11 +321,19 @@ const VI_SYNONYM_RULES: [RegExp, string][] = [
   [/(?<!\p{L})má(?!\p{L})/gu, 'mẹ'],
   [/(?<!\p{L})cám ơn(?!\p{L})/gu, 'cảm ơn'],
   [/(?<!\p{L})(đừng khách sáo|không có chi|không sao đâu|không có gì đâu)(?!\p{L})/gu, 'không có gì'],
+  [/(?<!\p{L})(chào tạm biệt)(?!\p{L})/gu, 'tạm biệt'],
+  [/(?<!\p{L})(chào bạn|xin chào bạn)(?!\p{L})/gu, 'xin chào'],
+  [/(?<!\p{L})(buổi sáng tốt lành)(?!\p{L})/gu, 'chào buổi sáng'],
   [/(?<!\p{L})(thưa thầy|thầy giáo)(?!\p{L})/gu, 'thầy'],
   [/(?<!\p{L})(thưa cô|cô giáo)(?!\p{L})/gu, 'cô'],
   [/(?<!\p{L})rất vui được gặp(?!\p{L})/gu, 'rất vui gặp'],
   [/(?<!\p{L})xin lỗi cho(?: tôi)? hỏi(?!\p{L})/gu, 'xin lỗi'],
   [/(?<!\p{L})xin hỏi(?!\p{L})/gu, 'cho hỏi'],
+  // Ngôn ngữ & thời gian
+  [/(?<!\p{L})(tiếng hoa|hoa ngữ|trung văn)(?!\p{L})/gu, 'tiếng trung'],
+  [/(?<!\p{L})(anh ngữ)(?!\p{L})/gu, 'tiếng anh'],
+  [/(?<!\p{L})(nhật ngữ)(?!\p{L})/gu, 'tiếng nhật'],
+  [/(?<!\p{L})(hiện tại|lúc này)(?!\p{L})/gu, 'bây giờ'],
   // Động từ & tính từ phổ biến
   [/(?<!\p{L})(quá|lắm)(?!\p{L})/gu, 'rất'],
   [/(?<!\p{L})yêu thích(?!\p{L})/gu, 'thích'],
@@ -322,13 +348,33 @@ const VI_SYNONYM_RULES: [RegExp, string][] = [
   [/(?<!\p{L})mua sắm(?!\p{L})/gu, 'mua'],
 ];
 
-const VI_FILLER_TAIL = /(?:\s+(?:nhé|nha|ạ|ơi|nhỉ|đấy|vậy|thế|luôn))+$/gu;
+const VI_FILLER_TAIL = /(?:\s+(?:nhé|nha|ạ|ơi|nhỉ|đấy|vậy|thế|luôn|nhé bạn|đi))+$/gu;
+const VI_POLITE_HEAD = /^(?:xin hãy|vui lòng|làm ơn)\s+/gu;
 
 export function canonicalVietnamese(s: string): string {
-  let out = normalizeViAnswer(s);
+  let out = normalizeViAnswer(normalizeSoftText(s));
+  out = out.replace(VI_POLITE_HEAD, '');
   for (const [re, rep] of VI_SYNONYM_RULES) out = out.replace(re, rep);
   out = out.replace(VI_FILLER_TAIL, ' ');
   return out.replace(/\s+/g, ' ').trim();
+}
+
+function expandSoftExpectedVariants(expectedRaw: string): string[] {
+  const base = normalizeSoftText(expectedRaw);
+  const out = new Set<string>([base]);
+  // Bỏ phần giải thích trong ngoặc đơn (vd: "Xin chào (lịch sự)" -> chấp nhận "Xin chào")
+  const noParen = base.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+  if (noParen) out.add(noParen);
+  // Tách các nhánh phân cách bằng "/" (vd: "tốt / khỏe" -> chấp nhận "tốt" hoặc "khỏe")
+  for (const src of [base, noParen]) {
+    if (src.includes('/')) {
+      for (const part of src.split('/')) {
+        const clean = part.trim();
+        if (clean) out.add(clean);
+      }
+    }
+  }
+  return Array.from(out);
 }
 
 const VI_TIME_ADVERBS = [
@@ -364,33 +410,192 @@ function matchesAllowedVietnameseReorder(a: string, b: string): boolean {
   return false;
 }
 
-/** Chấm câu dịch tiếng Việt thông minh (đồng nghĩa + tiểu từ + đảo trạng ngữ thời gian hợp lệ + dung sai 1 lỗi gõ). */
+/** Chấm câu dịch tiếng Việt bằng chuẩn hóa mềm (YL-034: dấu câu/khoảng trắng/hoa thường/biến thể ngoặc-gạch chéo/đồng nghĩa/đảo trạng ngữ + dung sai gõ phím có bảo vệ phủ định). */
 export function gradeVietnameseTranslation(
   userRaw: string,
   expectedRaw: string,
 ): { ok: boolean; typoNotice?: string } {
-  const u = normalizeViAnswer(userRaw);
-  const e = normalizeViAnswer(expectedRaw);
+  const u = normalizeViAnswer(normalizeSoftText(userRaw));
   if (!u) return { ok: false };
-  if (u === e) return { ok: true };
-
   const cu = canonicalVietnamese(u);
-  const ce = canonicalVietnamese(e);
-  if (cu === ce) return { ok: true };
+  const cuWords = cu.split(' ').filter(Boolean);
 
-  // Chấp nhận đảo trạng ngữ thời gian hợp lệ ("Hôm nay tôi đi học" ↔ "Tôi đi học hôm nay") — TUYỆT ĐỐI không chấp nhận xếp từ lộn xộn ngược chủ-vị!
-  if (matchesAllowedVietnameseReorder(cu, ce)) {
-    return { ok: true };
+  const expectedVariants = expandSoftExpectedVariants(expectedRaw);
+  for (const variant of expectedVariants) {
+    const e = normalizeViAnswer(variant);
+    if (!e) continue;
+    if (u === e) return { ok: true };
+    const ce = canonicalVietnamese(e);
+    if (cu === ce) return { ok: true };
+    if (matchesAllowedVietnameseReorder(cu, ce)) return { ok: true };
   }
 
-  // Dung sai 1 lỗi gõ phím cho câu ≥ 6 ký tự (chỉ khi cùng số từ để không bỏ qua mất/thêm từ)
-  const cuWords = cu.split(' ').filter(Boolean);
-  const ceWords = ce.split(' ').filter(Boolean);
-  if (ce.length >= 6 && cuWords.length === ceWords.length && levenshtein(cu, ce) <= 1) {
-    return { ok: true, typoNotice: `Gần chuẩn chính tả! Câu mẫu: “${expectedRaw}”` };
+  // Dung sai lỗi gõ phím mềm (1 ký tự cho câu >= 6 ký tự; tối đa 2 ký tự cho câu dài >= 16 ký tự)
+  // luôn bảo vệ từ phủ định (không/chưa/chẳng/đừng) để không chấm sai nghĩa!
+  for (const variant of expectedVariants) {
+    const ce = canonicalVietnamese(variant);
+    const ceWords = ce.split(' ').filter(Boolean);
+    if (ce.length < 6 || cuWords.length !== ceWords.length) continue;
+    const negationChanged = ceWords.some(
+      (ew, idx) => (VI_NEGATION_WORDS.has(ew) || VI_NEGATION_WORDS.has(cuWords[idx])) && ew !== cuWords[idx],
+    );
+    if (negationChanged) continue;
+    const maxDist = ce.length >= 16 ? 2 : 1;
+    if (levenshtein(cu, ce) <= maxDist) {
+      return { ok: true, typoNotice: `Gần chuẩn chính tả! Câu mẫu: “${expectedRaw}”` };
+    }
   }
 
   return { ok: false };
+}
+
+export type HanziDiffStatus = 'correct' | 'wrong' | 'missing' | 'extra';
+
+export interface HanziCharDiffItem {
+  index: number;
+  expected?: string;
+  got?: string;
+  status: HanziDiffStatus;
+}
+
+export interface HanziCharDiffResult {
+  items: HanziCharDiffItem[];
+  correctCount: number;
+  expectedLength: number;
+  wrongCount: number;
+  missingCount: number;
+  extraCount: number;
+  /** Mẫu che kín chữ sai/thiếu (vd: "我今天去学□") dùng cho Prompt-First không lộ đáp án (YL-005 + YL-033). */
+  maskedSummary: string;
+  /** Giải thích chi tiết vị trí sai (không lộ chữ đúng) cho phản hồi ngay. */
+  feedbackVi: string;
+  /** Cờ true khi chỉ lệch 1 chữ trên câu >= 4 chữ — ghi nhận đúng từng ký tự thay vì "không biết gì" (YL-033). */
+  partialCredit: boolean;
+  charAccuracyRatio: number;
+}
+
+/**
+ * Căn chỉnh từng ký tự Hán bằng LCS (YL-033):
+ * Chỉ rõ vị trí đúng / sai / thiếu / thừa từng ký tự — sai 1 chữ trong câu 6 chữ
+ * vẫn ghi nhận 5/6 chữ đúng và chỉ đích danh đúng vị trí chữ sai!
+ */
+export function diffHanziByChar(userHanzi: string, expectedHanzi: string): HanziCharDiffResult {
+  const a = Array.from(toSimplifiedHanzi(expectedHanzi).replace(/[，。！？、,.!?“”"'：:\s]/g, ''));
+  const b = Array.from(toSimplifiedHanzi(userHanzi).replace(/[，。！？、,.!?“”"'：:\s]/g, ''));
+  const n = a.length;
+  const m = b.length;
+
+  const dp: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) {
+      dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    }
+  }
+
+  const anchors: Array<[number, number]> = [];
+  let i = 0;
+  let j = 0;
+  while (i < n && j < m) {
+    if (a[i] === b[j]) {
+      anchors.push([i, j]);
+      i += 1;
+      j += 1;
+    } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+      i += 1;
+    } else {
+      j += 1;
+    }
+  }
+  anchors.push([n, m]);
+
+  const items: HanziCharDiffItem[] = [];
+  const maskChars: string[] = [];
+  let correctCount = 0;
+  let wrongCount = 0;
+  let missingCount = 0;
+  let extraCount = 0;
+  let prevA = -1;
+  let prevB = -1;
+
+  for (const [ai, bi] of anchors) {
+    const segA = a.slice(prevA + 1, ai);
+    const segB = b.slice(prevB + 1, bi);
+    const pairs = Math.min(segA.length, segB.length);
+    for (let k = 0; k < segA.length; k++) {
+      const pos = prevA + 1 + k;
+      if (k < pairs) {
+        wrongCount += 1;
+        items.push({ index: pos, expected: segA[k], got: segB[k], status: 'wrong' });
+        maskChars.push('□');
+      } else {
+        missingCount += 1;
+        items.push({ index: pos, expected: segA[k], status: 'missing' });
+        maskChars.push('□');
+      }
+    }
+    for (let k = pairs; k < segB.length; k++) {
+      extraCount += 1;
+      items.push({ index: prevA + 1 + segA.length, got: segB[k], status: 'extra' });
+    }
+    if (ai < n) {
+      correctCount += 1;
+      items.push({ index: ai, expected: a[ai], got: b[bi], status: 'correct' });
+      maskChars.push(a[ai]);
+    }
+    prevA = ai;
+    prevB = bi;
+  }
+
+  const expectedLength = Math.max(1, n);
+  const maskedSummary = maskChars.join('');
+  const errorTotal = wrongCount + missingCount + extraCount;
+  const charAccuracyRatio = Number((correctCount / Math.max(expectedLength, m)).toFixed(4));
+  const partialCredit = n >= 4 && errorTotal === 1 && correctCount === n - (missingCount + wrongCount);
+
+  const wrongNotes = items
+    .filter((it) => it.status !== 'correct')
+    .slice(0, 3)
+    .map((it) => {
+      if (it.status === 'wrong') return `sai chữ thứ ${it.index + 1} (bạn gõ “${it.got}”)`;
+      if (it.status === 'missing') return `thiếu chữ ở vị trí thứ ${it.index + 1}`;
+      return `thừa chữ “${it.got}”`;
+    });
+  const feedbackVi =
+    errorTotal === 0
+      ? `Chính xác hoàn toàn (${correctCount}/${expectedLength} chữ).`
+      : `Đúng ${correctCount}/${expectedLength} chữ (${maskedSummary}) — ${wrongNotes.join(', ')}.`;
+
+  return {
+    items,
+    correctCount,
+    expectedLength: n,
+    wrongCount,
+    missingCount,
+    extraCount,
+    maskedSummary,
+    feedbackVi,
+    partialCredit,
+    charAccuracyRatio,
+  };
+}
+
+/** Các biến thể chuẩn được duyệt (erhua Bắc Kinh ↔ phổ thông miền Nam — YL-033). */
+const APPROVED_ZH_EQUIVALENTS: ReadonlyArray<[RegExp, string]> = [
+  [/哪儿/g, '哪里'],
+  [/这儿/g, '这里'],
+  [/那儿/g, '那里'],
+  [/一点儿/g, '一点'],
+  [/一块儿/g, '一块'],
+  [/好玩儿/g, '好玩'],
+  [/有空儿/g, '有空'],
+];
+
+function canonicalApprovedZh(s: string): string {
+  let out = toSimplifiedHanzi(s).replace(/[，。！？、,.!?“”"'：:\s]/g, '').trim();
+  for (const [re, rep] of APPROVED_ZH_EQUIVALENTS) {
+    out = out.replace(re, rep);
+  }
+  return out;
 }
 
 export interface ChineseGradeResult {
@@ -401,13 +606,19 @@ export interface ChineseGradeResult {
   toneError?: boolean;
   expectedSurfaceTones?: ToneNumber[];
   userTones?: ToneNumber[];
+  /** Kết quả diff từng ký tự Hán khi gõ chữ Hán (YL-033). */
+  hanziDiff?: HanziCharDiffResult;
+  /** Cờ ghi nhận đúng gần hết (chỉ sai 1 ký tự trên câu >= 4 chữ — YL-033). */
+  partialCredit?: boolean;
   diagTag?: DistractorRelationTag;
   diagCode?: string;
 }
 
 /**
- * Chấm câu tiếng Trung (YL-007):
- * - Chấp nhận Giản thể, Phồn thể.
+ * Chấm câu tiếng Trung (YL-007 + YL-033):
+ * - Chấp nhận Giản thể, Phồn thể và các biến thể tương đương đã duyệt (哪儿↔哪里, 这儿↔这里, 一点儿↔一点...).
+ * - Khi gõ chữ Hán có sai sót: trả `hanziDiff` chi tiết từng ký tự (`correct`/`wrong`/`missing`/`extra`)
+ *   chỉ rõ đúng vị trí ký tự sai thay vì hủy mù toàn câu!
  * - Với Pinyin (dấu thanh hoặc số thanh): chấm 2 lớp theo thanh BỀ MẶT sau biến điệu (你好 = [2, 3]);
  *   sai thanh hoặc thiếu dấu thanh cho âm tiết có thanh 1–4 → trả `ok: false`, `toneError: true`, `diagCode: zh.write.tone.*`!
  */
@@ -419,11 +630,34 @@ export function gradeChineseAnswer(
   const cleanUserZh = toSimplifiedHanzi(userRaw).replace(/[，。！？、,.!?“”"'：:\s]/g, '').trim();
   const cleanExpZh = toSimplifiedHanzi(expectedHanzi).replace(/[，。！？、,.!?“”"'：:\s]/g, '').trim();
   if (!cleanUserZh) return { ok: false };
+
+  const hasHanziChars = /[\u4E00-\u9FFF]/.test(cleanUserZh);
   if (cleanUserZh === cleanExpZh) {
     const usedTrad = userRaw.trim() !== toSimplifiedHanzi(userRaw).trim();
+    const diff = diffHanziByChar(cleanUserZh, cleanExpZh);
     return {
       ok: true,
+      hanziDiff: diff,
       note: usedTrad ? `Chính xác (Phồn thể)! Dạng Giản thể: ${expectedHanzi}` : undefined,
+    };
+  }
+  // Tương đương đã duyệt (vd 哪儿 ↔ 哪里, 一点儿 ↔ 一点)
+  if (hasHanziChars && canonicalApprovedZh(cleanUserZh) === canonicalApprovedZh(cleanExpZh)) {
+    const diff = diffHanziByChar(canonicalApprovedZh(cleanUserZh), canonicalApprovedZh(cleanExpZh));
+    return {
+      ok: true,
+      hanziDiff: diff,
+      note: `Chính xác (biến thể tương đương được chấp nhận)! Câu mẫu: ${expectedHanzi}`,
+    };
+  }
+  if (hasHanziChars) {
+    const diff = diffHanziByChar(cleanUserZh, cleanExpZh);
+    return {
+      ok: false,
+      hanziDiff: diff,
+      partialCredit: diff.partialCredit,
+      note: diff.feedbackVi,
+      diagCode: 'zh.write.char.mismatch',
     };
   }
   if (expectedPinyin) {

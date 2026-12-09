@@ -53,6 +53,7 @@ import {
   splitSentenceTokens,
   type DuoQuestion,
 } from '../services/duoSessionGenerator';
+import { SessionGamingDetector } from '../services/antiGuessingGuard';
 import {
   classifyCorrectOutcome,
   createPromptFirstItemState,
@@ -100,6 +101,7 @@ import {
   getGems,
   getUnifiedDueCardsForSession,
   recordMistakeInFsrs,
+  recordRetentionCheckAttempt,
   recordStudyActivity,
   resolveMistakeInFsrs,
   saveSettings,
@@ -457,6 +459,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     seenRetry?: boolean;
   } | null = null;
   const sessionOutcome = new SessionOutcomeTracker();
+  const gamingDetector = new SessionGamingDetector();
+  let qShownAtMs = Date.now();
   let promptState: PromptFirstItemState = createPromptFirstItemState({
     kind: queue[0]?.kind ?? 'listen-meaning',
     isSeenAnswerRetryItem: Boolean(queue[0]?.seenAnswer || queue[0]?.isRetry),
@@ -578,6 +582,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     destroyWriter();
     feedback = null;
     activePromptHint = null;
+    qShownAtMs = Date.now();
     promptState = createPromptFirstItemState({
       kind: q.kind,
       isSeenAnswerRetryItem: Boolean(q.seenAnswer || q.isRetry),
@@ -635,9 +640,11 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       diagCode?: string;
       toneError?: boolean;
       toneNoteVi?: string;
+      charDiffHintVi?: string;
     },
   ) => {
     if (feedback) return;
+    const responseMs = Math.max(0, Date.now() - qShownAtMs);
 
     // YL-008: Luyện nói không có ASR -> ghi trạng thái riêng "chưa chấm được" (KHÔNG tính ĐẠT, KHÔNG cộng correctCount/combo/theta.speak!)
     if (metaOpts?.ungraded) {
@@ -664,6 +671,45 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       };
       render();
       return;
+    }
+
+    // YL-125: Phát hiện bấm quá nhanh / đoán mò ngẫu nhiên -> không cập nhật theta & không tính ĐẠT
+    if (
+      !isPlacement &&
+      !q.seenAnswer &&
+      !q.isRetry &&
+      q.kind !== 'match-pairs' &&
+      q.kind !== 'stroke-mini' &&
+      q.kind !== 'quick-speak'
+    ) {
+      const optIdx = userAnswerRaw && q.options ? q.options.findIndex((o) => o.value === userAnswerRaw) : -1;
+      const guessCheck = gamingDetector.evaluate({
+        kind: q.kind,
+        responseMs,
+        ok,
+        optionIndex: optIdx >= 0 ? optIdx : undefined,
+      });
+      if (guessCheck.suspicious) {
+        recordBrainAttempt({
+          lang: 'zh',
+          questionKind: q.kind,
+          ok,
+          responseMs,
+          itemId: q.sourceWord?.id ?? q.id,
+          suspiciousGuess: true,
+        });
+        audioService.playSfx('err');
+        feedback = {
+          ok: false,
+          ungraded: true,
+          msg: guessCheck.noticeVi ?? 'Bạn bấm quá nhanh — lượt này không tính đạt và không cập nhật năng lực.',
+        };
+        if (!q.isRetry) {
+          queue.push({ ...q, id: `${q.id}-recheck`, badge: 'Làm lại cẩn thận hơn', isRetry: false });
+        }
+        render();
+        return;
+      }
     }
 
     const chosenOpt = !ok && userAnswerRaw && q.options ? q.options.find((o) => o.value === userAnswerRaw) : undefined;
@@ -711,6 +757,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         explainVi: q.explainVi,
         toneError: metaOpts?.toneError,
         toneNoteVi: metaOpts?.toneNoteVi,
+        charDiffHintVi: metaOpts?.charDiffHintVi,
         chosenOptionValue: userAnswerRaw,
         isPlacement,
       });
@@ -742,6 +789,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       lang: 'zh',
       questionKind: q.kind,
       ok,
+      responseMs,
       isHardVariant: Boolean(q.hidePinyinBeforeAnswer || isLegendary),
       itemId: q.sourceWord?.id ?? q.id,
       diagTag,
@@ -751,6 +799,12 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       isPlacement,
       selfConfirmed: metaOpts?.selfConfirmed,
     });
+    // YL-102: Ghi nhận retention check trì hoãn cho mục từ thật (không tính "đã thuộc" ngay khi mới đạt lần đầu)
+    if (q.sourceWord?.id && !isUntaughtError && !isPlacement) {
+      recordRetentionCheckAttempt(q.sourceWord.id, ok, {
+        seenAnswerRetry: isSeenAnswerRetry,
+      });
+    }
     // Chỉ tự hỗ trợ bật Pinyin khi người học CHƯA ghim lựa chọn tay (không bao giờ đè người đã tắt tay — YL-014)
     if (brainRes.band === 'support' && !isLegendary && userPinnedPinyin === null) {
       showPinyin = true;
@@ -2174,6 +2228,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           diagCode: graded.diagCode,
           toneError: graded.toneError,
           toneNoteVi: graded.note,
+          charDiffHintVi: graded.hanziDiff?.feedbackVi,
         });
       }
     };
@@ -2423,6 +2478,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
               diagCode: g.diagCode,
               toneError: g.toneError,
               toneNoteVi: g.note,
+              charDiffHintVi: g.hanziDiff?.feedbackVi,
             });
           }
         }

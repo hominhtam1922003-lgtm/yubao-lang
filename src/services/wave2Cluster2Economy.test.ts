@@ -307,11 +307,11 @@ describe('Khối A Đợt 2 — Cụm 2: Kinh tế Xu/Ngọc & Đồng hồ tin 
       }
     }
 
-    // Có thể mua thêm Streak Freeze (150 Ngọc) khi còn đủ Ngọc (sink sẵn có khác)
+    // Có thể mua thêm Streak Freeze (150 Ngọc) khi còn đủ Ngọc (sink sẵn có khác; lưu ý ngày 3 nghỉ đã tự tiêu thụ 1 freeze theo YL-041/DT2-060 nên 0 -> 1)
     const freezeRes = await buyStreakFreezeWithGems();
     if (freezeRes.ok) {
       // Kiểm chứng giao dịch trừ đúng 150 Ngọc vào sổ cái
-      expect(freezeRes.progress?.freezesLeft).toBe(2);
+      expect(freezeRes.progress?.freezesLeft).toBe(1);
       expect(STREAK_FREEZE_GEM_PRICE).toBe(150);
     }
 

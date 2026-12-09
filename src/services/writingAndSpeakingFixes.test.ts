@@ -43,11 +43,13 @@ describe('Writing calibration & Speaking scoring fixes', () => {
     // Phồn thể -> 100%
     expect(scorePronunciation('学习中文', '學習中文').scorePct).toBe(100);
 
-    // Lệch thanh điệu -> đánh dấu toneOnly, không pass ngưỡng 70% cho chữ đơn
-    const toneErr = scorePronunciation('买', '卖');
-    expect(toneErr.scorePct).toBe(50);
-    expect(toneErr.chars[0]?.status).toBe('wrong');
-    expect(toneErr.chars[0]?.toneOnly).toBe(true);
+    // YL-013: Sai chữ khác âm (买 vs 卖) -> verdict = 'unclear', KHÔNG suy luận toneOnly từ ASR, KHÔNG chứa %
+    const mismatchErr = scorePronunciation('买', '卖');
+    expect(mismatchErr.verdict).toBe('unclear');
+    expect(mismatchErr.chars[0]?.status).toBe('wrong');
+    expect('toneOnly' in (mismatchErr.chars[0] ?? {})).toBe(false);
+    expect(mismatchErr.reasonVi).not.toContain('%');
+    expect(mismatchErr.reasonVi).not.toMatch(/thanh điệu|lệch thanh/i);
 
     // Sai hẳn chữ -> 0%
     expect(scorePronunciation('猫', '狗').scorePct).toBe(0);

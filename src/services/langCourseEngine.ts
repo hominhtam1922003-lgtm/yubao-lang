@@ -302,6 +302,56 @@ function normalizeJa(raw: string): string {
     .trim();
 }
 
+const EN_SOFT_NUMBER_WORDS: Record<string, string> = {
+  '0': 'zero', '1': 'one', '2': 'two', '3': 'three', '4': 'four',
+  '5': 'five', '6': 'six', '7': 'seven', '8': 'eight', '9': 'nine',
+  '10': 'ten', '11': 'eleven', '12': 'twelve', '13': 'thirteen', '14': 'fourteen',
+  '15': 'fifteen', '16': 'sixteen', '17': 'seventeen', '18': 'eighteen', '19': 'nineteen', '20': 'twenty',
+};
+
+const EN_SOFT_SYNONYM_RULES: ReadonlyArray<[RegExp, string]> = [
+  [/\b(?:hi|hey)\b/g, 'hello'],
+  [/\b(?:bye bye|bye)\b/g, 'goodbye'],
+  [/\bthanks\b/g, 'thank you'],
+  [/\b(?:ok|alright)\b/g, 'okay'],
+  [/\b(?:mom|mum)\b/g, 'mother'],
+  [/\bdad\b/g, 'father'],
+  [/\btv\b/g, 'television'],
+  [/\bphone\b/g, 'telephone'],
+  [/\bfilm\b/g, 'movie'],
+  [/\bshop\b/g, 'store'],
+  [/\bwanna\b/g, 'want to'],
+  [/\bgonna\b/g, 'going to'],
+  [/\bhave got\b/g, 'have'],
+  [/\b(?:lots of|a lot of)\b/g, 'a lot of'],
+  [/\bplease\b/g, 'please'],
+];
+
+function canonicalSoftEn(raw: string): string {
+  let out = normalizeEn(raw);
+  out = out.replace(/\b(\d{1,2})\b/g, (m) => EN_SOFT_NUMBER_WORDS[m] ?? m);
+  for (const [re, rep] of EN_SOFT_SYNONYM_RULES) {
+    out = out.replace(re, rep);
+  }
+  return out.replace(/\s+/g, ' ').trim();
+}
+
+function expandEnExpectedVariants(expectedTarget: string): string[] {
+  const base = expectedTarget.normalize('NFC').trim();
+  const out = new Set<string>([base]);
+  const noParen = base.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+  if (noParen) out.add(noParen);
+  for (const src of [base, noParen]) {
+    if (src.includes('/')) {
+      for (const part of src.split('/')) {
+        const clean = part.trim();
+        if (clean) out.add(clean);
+      }
+    }
+  }
+  return Array.from(out);
+}
+
 const EN_CRITICAL_WORDS = new Set(['not', 'no', 'never', 'is', 'are', 'was', 'were', 'in', 'on', 'at', 'to', 'for', 'of']);
 
 export function gradeLangTargetAnswer(
@@ -313,18 +363,31 @@ export function gradeLangTargetAnswer(
 ): { ok: boolean; note?: string } {
   if (lang === 'en') {
     const u = normalizeEn(userRaw);
-    const e = normalizeEn(expectedTarget);
     if (!u) return { ok: false };
-    if (u === e) return { ok: true };
-    const uWords = u.split(' ');
-    const eWords = e.split(' ');
-    // Chỉ châm chước lỗi đánh máy 1 ký tự khi cùng số từ, câu dài >= 8 ký tự và không lệch từ khóa ngữ pháp/phủ định
-    if (e.length >= 8 && uWords.length === eWords.length && levenshtein(u, e) <= 1) {
-      const hasCriticalMismatch = eWords.some(
-        (ew, idx) => (EN_CRITICAL_WORDS.has(ew) || EN_CRITICAL_WORDS.has(uWords[idx])) && ew !== uWords[idx],
-      );
-      if (!hasCriticalMismatch) {
-        return { ok: true, note: `Gần chuẩn tuyệt đối (chú ý chính tả: "${expectedTarget}").` };
+    const cu = canonicalSoftEn(userRaw);
+    const variants = expandEnExpectedVariants(expectedTarget);
+    for (const v of variants) {
+      const e = normalizeEn(v);
+      if (!e) continue;
+      if (u === e) return { ok: true };
+      const ce = canonicalSoftEn(v);
+      if (cu === ce) return { ok: true };
+    }
+    // Dung sai gõ phím mềm (1 ký tự cho >= 8 ký tự; tối đa 2 ký tự cho >= 18 ký tự), bảo vệ từ khóa phủ định/giới từ
+    for (const v of variants) {
+      const ce = canonicalSoftEn(v);
+      const uWords = cu.split(' ').filter(Boolean);
+      const eWords = ce.split(' ').filter(Boolean);
+      if (ce.length >= 8 && uWords.length === eWords.length) {
+        const maxDist = ce.length >= 18 ? 2 : 1;
+        if (levenshtein(cu, ce) <= maxDist) {
+          const hasCriticalMismatch = eWords.some(
+            (ew, idx) => (EN_CRITICAL_WORDS.has(ew) || EN_CRITICAL_WORDS.has(uWords[idx])) && ew !== uWords[idx],
+          );
+          if (!hasCriticalMismatch) {
+            return { ok: true, note: `Gần chuẩn tuyệt đối (chú ý chính tả: "${expectedTarget}").` };
+          }
+        }
       }
     }
     return { ok: false };

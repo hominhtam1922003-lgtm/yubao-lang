@@ -86,6 +86,7 @@ import {
   recognizeErrorMessage,
   recognizeOnce,
 } from '../services/speechScore';
+import { SessionGamingDetector } from '../services/antiGuessingGuard';
 import {
   addCardToSrs,
   ensureProgress,
@@ -94,6 +95,7 @@ import {
   getGems,
   HEART_REFILL_GEM_PRICE,
   recordMistakeInFsrs,
+  recordRetentionCheckAttempt,
   recordStudyActivity,
   resolveMistakeInFsrs,
   spendGems,
@@ -425,6 +427,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     seenRetry?: boolean;
   } | null = null;
   const sessionOutcome = new SessionOutcomeTracker();
+  const gamingDetector = new SessionGamingDetector();
   let promptState: PromptFirstItemState = createPromptFirstItemState({
     kind: queue[0]?.kind ?? 'listen-meaning',
     isSeenAnswerRetryItem: Boolean(queue[0]?.seenAnswer || queue[0]?.isRetry),
@@ -594,6 +597,45 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       return;
     }
 
+    // YL-125: Phát hiện bấm quá nhanh / đoán mò ngẫu nhiên -> không cập nhật theta & không tính ĐẠT
+    const responseMs = Math.max(0, Date.now() - qStartedAt);
+    if (
+      opts.mode !== 'placement' &&
+      !q.seenAnswer &&
+      !q.isRetry &&
+      q.kind !== 'match-pairs' &&
+      q.kind !== 'quick-speak'
+    ) {
+      const optIdx = userRaw && q.options ? q.options.findIndex((o) => o.value === userRaw) : -1;
+      const guessCheck = gamingDetector.evaluate({
+        kind: q.kind,
+        responseMs,
+        ok,
+        optionIndex: optIdx >= 0 ? optIdx : undefined,
+      });
+      if (guessCheck.suspicious) {
+        recordBrainAttempt({
+          lang,
+          questionKind: q.kind,
+          ok,
+          responseMs,
+          itemId: q.sourceWord?.id ?? q.id,
+          suspiciousGuess: true,
+        });
+        audioService.playSfx('err');
+        feedback = {
+          ok: false,
+          ungraded: true,
+          msg: guessCheck.noticeVi ?? 'Bạn bấm quá nhanh — lượt này không tính đạt và không cập nhật năng lực.',
+        };
+        if (!q.isRetry) {
+          queue.push({ ...q, id: `${q.id}-recheck`, badge: 'Làm lại cẩn thận hơn', isRetry: false });
+        }
+        render();
+        return;
+      }
+    }
+
     const chosenOpt = !ok && userRaw && q.options ? q.options.find((o) => o.value === userRaw) : undefined;
     const isUntaughtError =
       !ok &&
@@ -664,7 +706,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       lang,
       questionKind: q.kind,
       ok,
-      responseMs: Date.now() - qStartedAt,
+      responseMs,
       isHardVariant: Boolean(q.hideHintsBeforeAnswer || isLegendary),
       itemId: q.sourceWord?.id ?? q.id,
       diagTag,
@@ -674,6 +716,12 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       isPlacement: opts.mode === 'placement',
       selfConfirmed: metaOpts?.selfConfirmed,
     });
+    // YL-102: Ghi nhận retention check trì hoãn cho mục từ EN/JA thật
+    if (q.sourceWord?.id && !isUntaughtError && opts.mode !== 'placement') {
+      recordRetentionCheckAttempt(q.sourceWord.id, ok, {
+        seenAnswerRetry: isSeenAnswerRetry,
+      });
+    }
     // Chỉ tự hỗ trợ bật gợi ý khi người học CHƯA ghim lựa chọn tay (không bao giờ đè người đã tắt tay — YL-014)
     if (brainRes.band === 'support' && !isLegendary && userPinnedHints === null) {
       showHints = true;

@@ -19,6 +19,10 @@ export interface PronTokenResult {
 }
 
 export interface PronunciationReport {
+  /** Kết luận định tính (YL-013 — bỏ hiển thị điểm % giả). */
+  verdict: 'passed' | 'unclear';
+  verdictLabelVi: string;
+  /** @internal Tỉ lệ khớp nội bộ dùng để chọn alternative tốt nhất — KHÔNG hiển thị % ra UI (YL-013). */
   scorePct: number;
   tokens: PronTokenResult[];
   tipVi: string;
@@ -258,10 +262,12 @@ export function evaluatePronunciation(
   }
 
   if (expToks.length === 0) {
-    return { scorePct: 100, tokens: [], tipVi: 'Phát âm rõ ràng.' };
+    return { verdict: 'passed', verdictLabelVi: 'Đạt', scorePct: 100, tokens: [], tipVi: 'Máy nghe rõ ràng.' };
   }
   if (gotToks.length === 0) {
     return {
+      verdict: 'unclear',
+      verdictLabelVi: 'Chưa rõ',
       scorePct: 0,
       tokens: expToks.map((token) => ({ token, status: 'miss' as const })),
       tipVi: 'Máy chưa nghe được tiếng rõ ràng. Hãy bấm micro và đọc to, chậm hơn.',
@@ -322,12 +328,14 @@ export function evaluatePronunciation(
     results.push({ token: tok, status: 'miss' });
   }
 
-  // Phạt từ đọc thừa để tránh đọc bừa một câu dài vẫn đạt điểm cao
+  // Phạt từ đọc thừa để tránh đọc bừa một câu dài vẫn đạt
   const denom = Math.max(n, m);
   const scorePct = Math.round((points / denom) * 100);
+  const verdict: 'passed' | 'unclear' = scorePct >= 70 ? 'passed' : 'unclear';
+  const verdictLabelVi = verdict === 'passed' ? 'Đạt' : 'Chưa rõ';
   const missed = results.filter((r) => r.status !== 'hit').map((r) => r.token);
 
-  let tipVi = 'Phát âm rất rõ ràng và tự nhiên!';
+  let tipVi = 'Máy nghe rõ và khớp với câu mẫu.';
   if (scorePct < 100) {
     if (lang === 'en') {
       const hasTh = missed.some((w) => w.includes('th'));
@@ -337,16 +345,17 @@ export function evaluatePronunciation(
       } else if (hasEnding) {
         tipVi = 'Người Việt hay nuốt phụ âm cuối (-s, -ed, -t, -d). Hãy bật rõ âm đuôi các từ tô đỏ/vàng nhé.';
       } else {
-        tipVi = `Thử đọc chậm hơn và nhấn rõ trọng âm vào: ${missed.slice(0, 3).join(', ')}.`;
+        tipVi = `Máy nghe chưa rõ ở: ${missed.slice(0, 3).join(', ')}. Thử đọc chậm và nhấn rõ từng từ nhé.`;
       }
     } else if (lang === 'ja') {
-      tipVi = 'Chú ý đọc đều nhịp từng âm tiết (mora), giữ rõ trường âm và trợ từ (は · が · を · に · で).';
+      tipVi = 'Máy nghe chưa khớp hết — chú ý đọc đều nhịp từng âm tiết (mora), giữ rõ trường âm và trợ từ (は · が · を · に · で).';
     } else {
-      tipVi = 'Chú ý giữ rõ 4 thanh điệu tiếng Trung, đặc biệt thanh 3 xuống sâu và thanh 4 dứt khoát.';
+      // YL-013: Cấm suy luận lỗi thanh điệu tiếng Trung từ ASR
+      tipVi = `Máy nghe chưa khớp rõ ở: ${missed.slice(0, 3).join(' · ')}. Nghe lại mẫu và đọc rõ từng chữ (nhận dạng giọng nói không đánh giá thanh điệu độc lập).`;
     }
   }
 
-  return { scorePct, tokens: results, tipVi };
+  return { verdict, verdictLabelVi, scorePct, tokens: results, tipVi };
 }
 
 /** Chấm tất cả alternatives từ Web Speech API và chọn bản khớp cao nhất (hỗ trợ cả Kanji/Kana Nhật). */
@@ -407,8 +416,8 @@ export function renderPronunciationReportHtml(report: PronunciationReport, lang:
   return `
     <div style="padding:12px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:12px;text-align:left;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <span style="font-size:12.5px;font-weight:800;color:var(--ac-ink);">Phân tích phát âm từng từ</span>
-        <span class="yw-room-pill" style="padding:2px 9px;font-size:11.5px;">Độ khớp: ${report.scorePct}%</span>
+        <span style="font-size:12.5px;font-weight:800;color:var(--ac-ink);">Đối chiếu lời máy nghe được</span>
+        <span class="yw-room-pill" data-pron-verdict="${report.verdict}" style="padding:2px 9px;font-size:11.5px;">${escapeHtml(report.verdictLabelVi)}</span>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">${pills}</div>
       <div style="font-size:12.5px;color:var(--ac-ink-2);font-weight:600;">${escapeHtml(report.tipVi)}</div>
