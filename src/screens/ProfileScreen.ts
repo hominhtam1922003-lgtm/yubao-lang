@@ -8,7 +8,13 @@ import {
 import { openAuthModalWithComplianceGate } from '../services/childComplianceGuard';
 import { flushCloudSyncQueueNow, getCloudSyncStatusSnapshot } from '../services/cloudSyncQueue';
 import { compactOldAttemptLogs } from '../services/attemptLogCompactor';
-import { loadStageWords, resolveStageForTopic } from '../services/contentLoader';
+import {
+  loadStageWords,
+  resolveStageForTopic,
+  withContentFallback,
+  type ContentLoadFailure,
+} from '../services/contentLoader';
+import type { WordItem } from '../types/curriculum';
 import { loadLangCourse } from '../services/langCourseEngine';
 import {
   build14DayRetentionCheckSession,
@@ -107,7 +113,19 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       const m = unitKey.match(/:t(\d+)$/);
       const tid = m ? Number(m[1]) : 1;
       const stage = resolveStageForTopic(tid);
-      const words = await loadStageWords(stage).catch(() => []);
+      const loadErrors: ContentLoadFailure[] = [];
+      const words = await withContentFallback(
+        'ProfileScreen:retention14d',
+        `stage-${stage}/words.json`,
+        loadStageWords(stage),
+        [] as WordItem[],
+        loadErrors,
+      );
+      if (loadErrors.length > 0 && words.length === 0) {
+        syncNotice = `Lỗi tải từ vựng chặng ${stage} (${loadErrors[0].message}) — vui lòng thử lại.`;
+        render();
+        return;
+      }
       const unitWords = words.filter((w) => w.topicId === tid);
       qs = build14DayRetentionCheckSession({
         unitKey,
