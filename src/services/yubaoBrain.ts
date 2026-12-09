@@ -899,12 +899,10 @@ export function pickCardsAtRiskOfForgetting(
     if (opts.excludeIds?.has(rec.itemId)) continue;
     if (opts.lang) {
       const tags = rec.tags ?? [];
+      const isEnCard = rec.itemId.startsWith('en-') || tags.some((t) => t === 'lang:en' || t.startsWith('en-'));
+      const isJaCard = rec.itemId.startsWith('ja-') || tags.some((t) => t === 'lang:ja' || t.startsWith('ja-'));
       const matchesLang =
-        opts.lang === 'en'
-          ? rec.itemId.startsWith('en-') || tags.some((t) => t.startsWith('en'))
-          : opts.lang === 'ja'
-            ? rec.itemId.startsWith('ja-') || tags.some((t) => t.startsWith('ja'))
-            : !rec.itemId.startsWith('en-') && !rec.itemId.startsWith('ja-');
+        opts.lang === 'en' ? isEnCard : opts.lang === 'ja' ? isJaCard : !isEnCard && !isJaCard;
       if (!matchesLang) continue;
     }
     const r = computeFsrsRetrievability(rec.card, nowMs);

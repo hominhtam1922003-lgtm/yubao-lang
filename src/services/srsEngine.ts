@@ -24,6 +24,7 @@ import { setActiveAntiGuessingAgeBand } from './antiGuessingGuard';
 import { resolveAnonymousContentTelemetryOptIn } from './weaknessProfile';
 import type { DistractorRelationTag } from './distractorDiagnostics';
 import { activateXpBoost, syncMistakeViewWithFsrs } from './mistakeBank';
+import { resolveLangMistake } from './langProgressStore';
 import {
   checkQuotaAndPurgeMediaCaches,
   emitProgressMutated,
@@ -1229,12 +1230,22 @@ export async function reviewCard(
     const nowIso = now.toISOString();
     const devId = getOrCreateDeviceId();
     const res = resolveSchedulerForCard(rec).repeat(rec.card, now)[RATING_MAP[rating]];
+    const isNowScheduledFuture = new Date(res.card.due).getTime() > now.getTime() && res.card.state === State.Review;
+    const hadMistakeTag = Boolean(rec.tags?.includes('mistake'));
+    const resolvedMistake = Boolean(hadMistakeTag && rating !== 'Again' && isNowScheduledFuture);
+    const nextTags = resolvedMistake
+      ? (rec.tags ?? []).filter((t) => t !== 'mistake')
+      : (rec.tags ?? []);
     const next: SrsCardRecord = {
       ...rec,
+      tags: nextTags,
       card: res.card,
       updatedAt: nowIso,
     };
     await safeDbPut(db, 'cards', next, 'srsEngine:reviewCard:card');
+    if (resolvedMistake) {
+      syncCardMistakeStoreWithFsrs(next, false);
+    }
     // YL-155: 100% lượt ôn FSRS ghi đúng 1 dòng vào `fsrsReviewLog` (gắn `clean: false` nếu `seenAnswerRetry`)
     const logEntry = buildFsrsReviewLogEntry(
       rec,
@@ -1354,6 +1365,18 @@ function cardMatchesLanguage(rec: SrsCardRecord, lang: ActiveLanguage): boolean 
   );
 }
 
+function syncCardMistakeStoreWithFsrs(rec: Pick<SrsCardRecord, 'itemId' | 'tags'>, isMistakeActive: boolean): void {
+  if (cardMatchesLanguage(rec as SrsCardRecord, 'en')) {
+    if (!isMistakeActive) resolveLangMistake('en', rec.itemId);
+    return;
+  }
+  if (cardMatchesLanguage(rec as SrsCardRecord, 'ja')) {
+    if (!isMistakeActive) resolveLangMistake('ja', rec.itemId);
+    return;
+  }
+  syncMistakeViewWithFsrs(rec.itemId, isMistakeActive);
+}
+
 /**
  * Ghi nhận lỗi sai thực sự trực tiếp vào thẻ FSRS duy nhất `${itemId}:vocab` và gắn tag `'mistake'` (YL-050).
  * Tuân thủ chặt bộ lọc YL-006: nếu `untaught` hoặc `systemError` thì bỏ qua hoàn toàn.
@@ -1380,10 +1403,17 @@ export async function recordMistakeInFsrs(input: {
     const now = getTrustedNowDate();
     const nowIso = now.toISOString();
     const existing = await db.get('cards', key);
+    const mergedPriorTags = [...(existing?.tags ?? []), ...(input.tags ?? [])];
+    const langPrefixTag =
+      input.lang === 'en' && !mergedPriorTags.some((t) => t.startsWith('en-'))
+        ? ['en-mistake']
+        : input.lang === 'ja' && !mergedPriorTags.some((t) => t.startsWith('ja-'))
+          ? ['ja-mistake']
+          : [];
     const baseTags = new Set<string>([
-      ...(existing?.tags ?? []),
-      ...(input.tags ?? []),
+      ...mergedPriorTags,
       ...(input.lang ? [`lang:${input.lang}`] : []),
+      ...langPrefixTag,
       'mistake',
     ]);
     const baseRec: SrsCardRecord = existing
@@ -1464,7 +1494,7 @@ export async function resolveMistakeInFsrs(
       updatedAt: nowIso,
     };
     await safeDbPut(db, 'cards', next, 'srsEngine:resolveMistakeInFsrs');
-    syncMistakeViewWithFsrs(itemId, !resolved && nextTags.includes('mistake'));
+    syncCardMistakeStoreWithFsrs(next, !resolved && nextTags.includes('mistake'));
     return { card: next, resolved };
   });
 }
