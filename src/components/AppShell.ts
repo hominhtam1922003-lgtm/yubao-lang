@@ -71,6 +71,8 @@ import { getYubaoScore } from '../services/yubaoScore';
 import { getCdnStatus } from '../services/cdnResilience';
 import { resolveDomLangForActiveLanguage } from '../services/cjkFontPolicy';
 import { openAuthModalWithComplianceGate } from '../services/childComplianceGuard';
+import { flushCloudSyncQueueNow, getCloudSyncStatusSnapshot } from '../services/cloudSyncQueue';
+import { renderCloudSyncIndicatorHtml } from './CloudSyncIndicator';
 import { renderSchoolSwitcherHtml } from './SchoolSwitcher';
 
 export type NavTab = 'path' | 'lab' | 'stories' | 'radio' | 'review' | 'leaderboard' | 'profile';
@@ -130,6 +132,7 @@ export function renderAppShell(opts: {
           : opts.settings.activeLang ?? 'zh');
   const theme = LANG_THEME[lang];
   const auth = getAuthState();
+  const syncSnap = getCloudSyncStatusSnapshot();
   const vaultDiag = getContentVaultDiagnostics();
   const storageDiag = getStorageDiagnostics();
   const cdnStatus = getCdnStatus();
@@ -291,6 +294,7 @@ export function renderAppShell(opts: {
             <span class="ac-stat-chip" data-freeze-chip title="${escapeHtml(streakPreview.freezeTooltipVi)}">${NAV_ICONS.freeze}<span data-freeze-count>${effectiveFreezesLeft}</span></span>
             <span class="ac-stat-chip" title="Ngọc học tập">${NAV_ICONS.gem}<span>${gems.toLocaleString('en-US')}</span></span>
           </div>
+          ${renderCloudSyncIndicatorHtml(syncSnap, { variant: 'shell' })}
           ${
             speakingMuted
               ? `<div class="ac-rail-card" data-speaking-muted-banner style="padding:10px 12px;background:var(--ac-gold-soft);border-color:rgba(245,158,11,0.45);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
@@ -689,6 +693,15 @@ export function renderAppShell(opts: {
         res.deletedCaches.length > 0
           ? `Đã giải phóng ${res.deletedCaches.length} kho đệm media (giữ nguyên toàn bộ tiến độ học).`
           : 'Đã kiểm tra kho đệm media (tiến độ học được giữ nguyên).';
+    }
+  });
+  opts.root.querySelector('[data-sync-flush-now]')?.addEventListener('click', async () => {
+    const res = await flushCloudSyncQueueNow();
+    const lbl = opts.root.querySelector<HTMLElement>('[data-shell-sync-indicator] [data-sync-indicator-label]');
+    if (lbl && !res.ok && res.error) {
+      lbl.textContent = res.error;
+    } else if (res.ok) {
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
     }
   });
   opts.root.querySelector('[data-unmute-speaking]')?.addEventListener('click', () => {

@@ -1,5 +1,6 @@
 import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderFocusShell } from '../components/AppShell';
+import { renderPostLessonSyncPromptHtml } from '../components/CloudSyncIndicator';
 import { openAuthModalWithComplianceGate } from '../services/childComplianceGuard';
 import {
   buildFreeProductionPromptFromWord,
@@ -1155,17 +1156,11 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           })()}
         </div>
 
-        ${
-          isGuestMode()
-            ? `<div style="margin-bottom:18px;padding:14px 16px;border-radius:16px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);text-align:left;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-                 <div style="flex:1;min-width:200px;">
-                   <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);">Lưu Chuỗi ngày & Đồng bộ đám mây</div>
-                   <div style="font-size:12.5px;color:var(--ac-muted);">Đăng nhập Google, SĐT SMS hoặc Email để không mất tiến độ khi đổi máy.</div>
-                 </div>
-                 <button type="button" class="btn btn-sm btn-comm" data-ls-guest-auth>Tạo tài khoản / Đăng nhập</button>
-               </div>`
-            : ''
-        }
+        ${renderPostLessonSyncPromptHtml({
+          xp: Math.max(progress.xp, totalXp),
+          isSignedIn: !isGuestMode(),
+          authBtnAttr: 'data-ls-guest-auth',
+        })}
 
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;">
           <a href="${escapeHtml(nextHref)}" class="btn btn-comm">${escapeHtml(opts.mode === 'placement' ? `Vào ngay ${placedMeta.shortLabel} →` : nextLabel)}</a>
@@ -1212,6 +1207,9 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           window.location.hash = `#/${lang}/path`;
         },
       });
+    });
+    shell.body.querySelector('[data-post-lesson-sync-dismiss]')?.addEventListener('click', () => {
+      shell.body.querySelector('[data-post-lesson-safari-sync]')?.remove();
     });
 
     const freeProdHost = shell.body.querySelector<HTMLElement>('[data-yl153-free-prod-host]');

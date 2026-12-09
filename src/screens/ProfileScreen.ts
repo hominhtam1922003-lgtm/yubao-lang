@@ -1,5 +1,7 @@
 import { renderAppShell } from '../components/AppShell';
+import { renderCloudSyncIndicatorHtml } from '../components/CloudSyncIndicator';
 import { openAuthModalWithComplianceGate } from '../services/childComplianceGuard';
+import { flushCloudSyncQueueNow, getCloudSyncStatusSnapshot } from '../services/cloudSyncQueue';
 import { requestDeleteAccountFlow } from '../components/DeleteAccountModal';
 import { openParentGateModal } from '../components/ParentGateModal';
 import { openSignOutConfirmModal } from '../components/SignOutConfirmModal';
@@ -172,6 +174,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
             }
           </div>
         </div>
+        ${renderCloudSyncIndicatorHtml(getCloudSyncStatusSnapshot(), { variant: 'profile' })}
         ${
           curAuth.kind === 'signed-in' && curAuth.lastSyncError
             ? `<div data-pr-sync-error style="padding:10px 12px;margin-bottom:8px;border-radius:11px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);color:var(--ac-err-deep);font-size:13px;font-weight:700;">⚠ Lỗi đồng bộ đám mây: ${escapeHtml(curAuth.lastSyncError)}</div>`
@@ -422,6 +425,13 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
           onSuccess: () => render(),
         });
       });
+    });
+    body.querySelector('[data-sync-flush-now]')?.addEventListener('click', async () => {
+      const res = await flushCloudSyncQueueNow();
+      syncNotice = res.ok
+        ? 'Đã xả hàng đợi và sao lưu đám mây thành công!'
+        : (res.error ?? 'Chưa thể sao lưu lúc này — dữ liệu vẫn được giữ trong hàng đợi ngoại tuyến.');
+      render();
     });
     body.querySelector('[data-pr-copy-cert]')?.addEventListener('click', async () => {
       const txt = `Yubao Lang — Tóm tắt tiến độ 3 lớp nội bộ của ${settings.learnerName}: Tiếng Trung (Đã học ${zhScore.coverage.coveragePct}% · Kiểm chứng ${zhScore.verified.mockBestPct}% · Can-do ${zhScore.canDo.unlockedCount}/4) · Tiếng Anh (Đã học ${enScore.coverage.coveragePct}% · Kiểm chứng ${enScore.verified.mockBestPct}% · Can-do ${enScore.canDo.unlockedCount}/4) · Tiếng Nhật (Đã học ${jaScore.coverage.coveragePct}% · Kiểm chứng ${jaScore.verified.mockBestPct}% · Can-do ${jaScore.canDo.unlockedCount}/4). (Thống kê tiến độ nội bộ chương trình Yubao, không phải chứng chỉ khảo thí HSK/CEFR/JLPT.)`;

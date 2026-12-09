@@ -14,6 +14,7 @@ import './styles/app.css';
 import { audioService } from './services/audioPlayer';
 import { installGlobalAudioUnlockHook } from './services/audioUnlock';
 import { initAuthService } from './services/authService';
+import { installCloudSyncQueueHooks } from './services/cloudSyncQueue';
 import { initStoragePersistenceHooks } from './services/cacheBudgetManager';
 import {
   getRecorderAudioContextForUnlock,
@@ -47,6 +48,8 @@ installVoiceLifecyclePurgeHooks();
 
 // Khởi động Auth + Cloud Sync ngay lập tức (bất đồng bộ, không chặn màn hình đầu tiên, bỏ cửa sổ đua 400ms — DT2-057)
 void initAuthService();
+// YL-156: Móc tự xả hàng đợi đồng bộ đám mây khi có mạng lại hoặc mở lại tab
+installCloudSyncQueueHooks();
 
 const root = document.getElementById('app');
 if (root) {
