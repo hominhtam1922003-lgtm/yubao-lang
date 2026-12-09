@@ -12,7 +12,12 @@ import {
 import { ENGLISH_COURSE } from '../data/lang/englishCourse';
 import { JAPANESE_COURSE } from '../data/lang/japaneseCourse';
 // @ts-expect-error ESM verification script
-import { buildAudioCoverageCensus, formatAudioCoverageTable, verifyAudioIntegrity } from '../../scripts/verify-audio-integrity.mjs';
+import {
+  buildAudioCoverageCensus,
+  formatAudioCoverageTable,
+  inspectAudioHeaderFiles,
+  verifyAudioIntegrity,
+} from '../../scripts/verify-audio-integrity.mjs';
 // @ts-expect-error ESM audio generator & planner script
 import { buildFreeTierGenerationPlan, extractLangSpokenCatalog, parseCourseWordTuples } from '../../scripts/generate-lang-audio.mjs';
 import {
@@ -122,8 +127,11 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     }
   });
 
-  it('DT2-040 + YL-037: 0 file mồ côi, 0 mục manifest thừa/lỗi escape, 0 tham chiếu gãy; thêm file mồ côi mới là đỏ CI', () => {
-    const audit = verifyAudioIntegrity({ root: ROOT });
+  it('DT2-040 + YL-037 (refs/manifests/orphans + shard ZH + gieo thử MP3 mồ côi & MP3 hỏng): 0 lỗi toàn kho, bắt cứng ca gieo thử', () => {
+    // Quét 100% tham chiếu/mồ côi/manifest/độ phủ + 100% header MP3 nhóm ZH (~6.782 file);
+    // 2 nhóm EN & JA tách shard riêng bên dưới để chạy song song không bao giờ chạm trần timeout.
+    // Trong CI, `npm run qa:audio` vẫn chạy tuần tự 100% toàn kho 16.496+ file trong 1 bước nối tiếp.
+    const audit = verifyAudioIntegrity({ root: ROOT, headerBuckets: ['zh'] });
     expect(audit.summary.brokenRefsCount).toBe(0);
     expect(audit.summary.orphanFilesCount).toBe(0);
     expect(audit.summary.invalidMp3sCount).toBe(0);
@@ -132,7 +140,7 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(audit.summary.underscoreSpokenItemsCount).toBe(0);
     expect(audit.ok).toBe(true);
 
-    // Regression test: any newly dropped unreferenced MP3 triggers RED CI immediately
+    // Regression test: gieo thử 1 MP3 mồ côi + 1 MP3 hỏng header MPEG -> cổng PHẢI ĐỎ ngay lập tức
     const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'yb-audio-ci-'));
     try {
       fs.mkdirSync(path.join(tmpRoot, 'public/audio/en'), { recursive: true });
@@ -142,22 +150,44 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
       const sampleMp3 = fs.readFileSync(path.join(ROOT, 'public/audio/teacher-d5c62bd13b3e.mp3'));
       fs.writeFileSync(path.join(tmpRoot, 'public/audio/en/good.mp3'), sampleMp3);
       fs.writeFileSync(path.join(tmpRoot, 'public/audio/en/orphan-junk.mp3'), sampleMp3);
-      fs.writeFileSync(path.join(tmpRoot, 'public/audio/en/manifest.json'), JSON.stringify({ hello: 'audio/en/good.mp3' }));
+      fs.writeFileSync(path.join(tmpRoot, 'public/audio/en/corrupt-broken.mp3'), Buffer.alloc(512, 0x41));
+      fs.writeFileSync(
+        path.join(tmpRoot, 'public/audio/en/manifest.json'),
+        JSON.stringify({ hello: 'audio/en/good.mp3', world: 'audio/en/corrupt-broken.mp3' }),
+      );
       fs.writeFileSync(
         path.join(tmpRoot, 'content/en/stage-1/words.json'),
-        JSON.stringify({ words: [{ text: 'hello' }] }),
+        JSON.stringify({ words: [{ text: 'hello' }, { text: 'world' }] }),
       );
 
       const failRes = verifyAudioIntegrity({ root: tmpRoot });
       expect(failRes.ok).toBe(false);
       expect(failRes.summary.orphanFilesCount).toBe(1);
       expect(failRes.orphanFiles).toEqual(['audio/en/orphan-junk.mp3']);
+      expect(failRes.summary.invalidMp3sCount).toBe(1);
+      expect(failRes.invalidMp3s[0]?.audio).toBe('audio/en/corrupt-broken.mp3');
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
     }
-    // Quét thực 8.383+ header MP3 + toàn bộ content JSON & manifest trên đĩa: bản CLI `qa:audio` mất ~26s trên máy yếu
-    // nên khi chạy trong full suite song song dễ vượt trần 20s cũ; đặt riêng trần 60s cho test này (không nới trần toàn cục).
-  }, 60_000);
+  }, 30_000);
+
+  it('DT2-040 (shard header EN): quét 100% file MP3 tiếng Anh hợp lệ >=200B & chuẩn MPEG header', () => {
+    const res = inspectAudioHeaderFiles({ root: ROOT, bucket: 'en' });
+    expect(res.totalChecked).toBeGreaterThanOrEqual(4_600);
+    expect(res.invalidMp3s).toEqual([]);
+  }, 20_000);
+
+  it('DT2-040 (shard header JA + đối chiếu đủ 100% kho): quét 100% file MP3 tiếng Nhật & tổng 3 shard = 100% file trên đĩa', () => {
+    const ja = inspectAudioHeaderFiles({ root: ROOT, bucket: 'ja' });
+    const allMp3 = walkFiles(path.join(ROOT, 'public/audio')).filter((p) => p.endsWith('.mp3'));
+    const enCount = allMp3.filter((p) => p.replace(/\\/g, '/').includes('/audio/en/')).length;
+    const jaCount = allMp3.filter((p) => p.replace(/\\/g, '/').includes('/audio/ja/')).length;
+    const zhCount = allMp3.length - enCount - jaCount;
+    expect(ja.totalChecked).toBe(jaCount);
+    expect(ja.totalChecked).toBeGreaterThanOrEqual(5_000);
+    expect(ja.invalidMp3s).toEqual([]);
+    expect(zhCount + enCount + ja.totalChecked).toBe(ja.totalDiskMp3s);
+  }, 20_000);
 
   it('DT2-013: toàn bộ 15 file điền khuyết đã sinh lại sạch `___`, đạt G0/G4/G5 và đã nâng AUDIO_CACHE lên v3', () => {
     const fixedItems = [

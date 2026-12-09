@@ -364,12 +364,79 @@ export function formatAudioCoverageTable(census) {
 }
 
 /**
+ * Phân nhóm đường dẫn audio tương đối theo ngôn ngữ/thư mục (`zh` | `en` | `ja`)
+ * để shard quét 100% header MP3 trong suite song song mà không nới trần timeout (DT2-040).
+ */
+export function classifyAudioBucket(relAudioPath) {
+  const norm = normalizeRelAudio(relAudioPath);
+  if (norm.startsWith('audio/en/')) return 'en';
+  if (norm.startsWith('audio/ja/')) return 'ja';
+  return 'zh';
+}
+
+/**
+ * Quét 100% header MPEG + kích thước >= 200 byte cho một phân vùng (hoặc toàn bộ kho nếu `bucket` bỏ trống).
+ * Tái sử dụng 1 buffer 4KB cố định + `fstatSync` để giảm số syscall NTFS trên Windows.
+ */
+export function inspectAudioHeaderFiles({ root = DEFAULT_ROOT, mp3Files = null, bucket = null } = {}) {
+  const pubDir = path.join(root, 'public');
+  const audioDir = path.join(pubDir, 'audio');
+  const allFiles =
+    Array.isArray(mp3Files)
+      ? mp3Files
+      : walkFiles(audioDir)
+          .filter((p) => p.endsWith('.mp3'))
+          .map((p) => normalizeRelAudio(path.relative(pubDir, p)));
+  const targetFiles = bucket ? allFiles.filter((rel) => classifyAudioBucket(rel) === bucket) : allFiles;
+
+  const invalidMp3s = [];
+  const durationByRel = new Map();
+  const sharedBuf = Buffer.allocUnsafe(4096);
+
+  for (const rel of targetFiles) {
+    const abs = path.join(pubDir, rel);
+    let fd;
+    try {
+      fd = fs.openSync(abs, 'r');
+      const size = fs.fstatSync(fd).size;
+      if (size < 200) {
+        invalidMp3s.push({ audio: rel, reason: `TOO_SMALL:${size}` });
+        continue;
+      }
+      const bytesToRead = Math.min(size, sharedBuf.length);
+      const readLen = fs.readSync(fd, sharedBuf, 0, bytesToRead, 0);
+      const view = readLen === sharedBuf.length ? sharedBuf : sharedBuf.subarray(0, readLen);
+      const info = inspectMp3Buffer(view);
+      if (!info.valid) {
+        invalidMp3s.push({ audio: rel, reason: info.reason });
+      } else {
+        const kbps = info.bitrateKbps || 48;
+        durationByRel.set(rel, Number(((size * 8) / (kbps * 1000)).toFixed(3)));
+      }
+    } catch (err) {
+      invalidMp3s.push({ audio: rel, reason: `IO_ERROR:${err instanceof Error ? err.message : String(err)}` });
+    } finally {
+      if (fd !== undefined) fs.closeSync(fd);
+    }
+  }
+
+  return {
+    bucket: bucket || 'all',
+    totalDiskMp3s: allFiles.length,
+    totalChecked: targetFiles.length,
+    invalidMp3s,
+    durationByRel,
+  };
+}
+
+/**
  * Full repository audio integrity audit + Language × Stage coverage census.
  */
 export function verifyAudioIntegrity(options = {}) {
   const root = options.root || DEFAULT_ROOT;
   const pubDir = path.join(root, 'public');
   const audioDir = path.join(pubDir, 'audio');
+  const headerBuckets = Array.isArray(options.headerBuckets) ? new Set(options.headerBuckets) : null;
 
   const mp3Files = walkFiles(audioDir)
     .filter((p) => p.endsWith('.mp3'))
@@ -392,23 +459,12 @@ export function verifyAudioIntegrity(options = {}) {
     }
   }
 
-  // 1. Inspect every MP3 file header
-  for (const rel of mp3Files) {
-    const abs = path.join(pubDir, rel);
-    const stat = fs.statSync(abs);
-    if (stat.size < 200) {
-      invalidMp3s.push({ audio: rel, reason: `TOO_SMALL:${stat.size}` });
-      continue;
-    }
-    const fd = fs.openSync(abs, 'r');
-    const headBuf = Buffer.alloc(Math.min(stat.size, 4096));
-    fs.readSync(fd, headBuf, 0, headBuf.length, 0);
-    fs.closeSync(fd);
-    const info = inspectMp3Buffer(headBuf);
-    if (!info.valid) {
-      invalidMp3s.push({ audio: rel, reason: info.reason });
-    }
-  }
+  // 1. Inspect MP3 file headers (100% mặc định khi chạy CLI `qa:audio`, hoặc lọc theo `headerBuckets` khi shard song song)
+  const filesToInspectHeaders = headerBuckets
+    ? mp3Files.filter((rel) => headerBuckets.has(classifyAudioBucket(rel)))
+    : mp3Files;
+  const headerScan = inspectAudioHeaderFiles({ root, mp3Files: filesToInspectHeaders });
+  invalidMp3s.push(...headerScan.invalidMp3s);
 
   // 2. Scan content/**/*.json for direct audio refs & DT2-013 underscore spoken-text bugs
   for (const f of walkFiles(path.join(root, 'content')).filter((p) => p.endsWith('.json'))) {
