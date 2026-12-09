@@ -14,10 +14,60 @@ let currentCleanup: (() => void) | null = null;
 let teardownActiveRouter: (() => void) | null = null;
 let activeNavPromise: Promise<void> | null = null;
 let navSeq = 0;
+let lastReturnableRouteHash: string | null = null;
+let activeFocusBackHref: string | null = null;
+
+function isReturnableAppRoute(hash: string): boolean {
+  const { parts } = parseHashRoute(hash);
+  if (parts.length === 0) return false;
+  const p0 = parts[0];
+  if (
+    p0 === 'path' ||
+    p0 === 'review' ||
+    p0 === 'profile' ||
+    p0 === 'leaderboard' ||
+    p0 === 'hanzi-lab' ||
+    p0 === 'pinyin-lab' ||
+    p0 === 'parents' ||
+    p0 === 'for-parents' ||
+    p0 === 'privacy' ||
+    p0 === 'status' ||
+    p0 === 'ai-tutor'
+  ) {
+    return true;
+  }
+  if ((p0 === 'stories' || p0 === 'radio') && parts.length === 1) {
+    return true;
+  }
+  if (p0 === 'en' || p0 === 'ja') {
+    const p1 = parts[1] ?? 'path';
+    if (p1 === 'path' || p1 === 'phonics' || p1 === 'kana' || p1 === 'kanji' || p1 === 'lab' || p1 === 'ai-tutor') {
+      return true;
+    }
+    if ((p1 === 'stories' || p1 === 'radio') && parts.length === 2) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * D12: Trả về đúng màn hình điều hướng mà người học vừa đứng trước khi mở màn hình bài tập/chi tiết (`renderFocusShell`).
+ * Nếu vào thẳng qua deep-link (không có lịch sử trước đó), rơi về `defaultFallback`.
+ */
+export function getFocusBackHref(defaultFallback: string): string {
+  const curHash = typeof window !== 'undefined' ? window.location.hash : '';
+  if (activeFocusBackHref && activeFocusBackHref.startsWith('#/') && activeFocusBackHref !== curHash) {
+    return activeFocusBackHref;
+  }
+  return defaultFallback;
+}
 
 /** Gỡ toàn bộ listener của router hiện tại và dọn màn hình đang mở (dùng khi khởi tạo lại hoặc teardown test). */
 export function stopRouter(): void {
   navSeq += 1;
+  lastReturnableRouteHash = null;
+  activeFocusBackHref = null;
   if (teardownActiveRouter) {
     try {
       teardownActiveRouter();
@@ -118,7 +168,13 @@ export async function startRouter(root: HTMLElement): Promise<void> {
         document.querySelectorAll('.feedback-bar, .yw-guidebook-modal').forEach((el) => el.remove());
       }
 
-      const { parts } = parseHashRoute(window.location.hash);
+      const curHashForHistory = window.location.hash || '#/';
+      const { parts } = parseHashRoute(curHashForHistory);
+      if (isReturnableAppRoute(curHashForHistory)) {
+        activeFocusBackHref = null;
+      } else if (lastReturnableRouteHash && lastReturnableRouteHash !== curHashForHistory) {
+        activeFocusBackHref = lastReturnableRouteHash;
+      }
 
       try {
         let cleanup: (() => void) | void = undefined;
@@ -301,7 +357,11 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           return;
         }
         currentCleanup = typeof cleanup === 'function' ? cleanup : null;
-        root.dataset.route = window.location.hash || '#/';
+        const settledHash = window.location.hash || '#/';
+        root.dataset.route = settledHash;
+        if (isReturnableAppRoute(settledHash)) {
+          lastReturnableRouteHash = settledHash;
+        }
       } catch (err) {
         if (seq !== navSeq) return;
         // D1: Nếu gặp lỗi kết nối IndexedDB (vd. connection is closing khi đổi sang lộ trình Trung),

@@ -59,14 +59,16 @@ function renderMilestoneRing(fraction: number, color: string): string {
 export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): Promise<() => void> {
   const [progress, settings, course] = await Promise.all([ensureProgress(), ensureSettings(), loadLangCourse(lang)]);
   const initLp = loadLangProgress(lang);
-  const lv = settings.startingLevel ?? 1;
-  const preferredStageFromLevel: 1 | 2 | 3 | 4 = lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
   const activeBand = resolveEffectiveAgeBand(settings);
   const bandPolicy = getAgeBandPolicy(activeBand);
   const sessionLimitMin = getEffectiveSessionLimitMinutes(settings);
   void bandPolicy;
   void sessionLimitMin;
-  let activeStage: 1 | 2 | 3 | 4 = initLp.lastActiveStage ?? initLp.placedStage ?? preferredStageFromLevel;
+  // D12: Không kế thừa `settings.startingLevel` (cấp tiếng Trung) sang EN/JA khiến lộ trình mới mở nhảy thẳng Chặng 4.
+  // Khi ngôn ngữ này chưa chọn chặng hoặc chưa xếp lớp riêng -> luôn mặc định mở Chặng 1.
+  const savedLangStage = initLp.lastActiveStage ?? initLp.placedStage;
+  let activeStage: 1 | 2 | 3 | 4 =
+    savedLangStage === 2 || savedLangStage === 3 || savedLangStage === 4 ? savedLangStage : 1;
   let stageExtraWords: LangVocabItem[] = filterLangWordsForAgeBand(await loadLangStageWords(lang, activeStage), activeBand);
   let toastMsg = '';
   let searchQuery = '';

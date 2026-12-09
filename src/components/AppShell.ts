@@ -69,6 +69,7 @@ import {
   reconcileStreakFreezeOnOpen,
 } from '../services/streakDisplayService';
 import { getHanziScriptMode, setHanziScriptMode } from '../utils/hanziScript';
+import { getFocusBackHref } from '../router';
 import { escapeHtml, safeHref } from '../utils/html';
 import { getYubaoScore } from '../services/yubaoScore';
 import { getCdnStatus } from '../services/cdnResilience';
@@ -180,7 +181,7 @@ export function renderAppShell(opts: {
           { href: '#/radio', label: 'Radio & Nhập vai', short: 'Radio', icon: NAV_ICONS.radio, active: hash.startsWith('#/radio'), mobileCore: false },
           { href: '#/mock-test', label: 'Kiểm tra tổng hợp', short: 'Kiểm tra', icon: NAV_ICONS.exam, active: hash.startsWith('#/mock-test'), mobileCore: true },
           { href: '#/review', label: 'Ôn tập FSRS', short: 'Ôn tập', icon: NAV_ICONS.review, active: hash.startsWith('#/review'), mobileCore: true },
-          { href: '#/leaderboard', label: 'Xếp hạng', short: 'Xếp hạng', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true },
+          { href: '#/leaderboard', label: 'Tiến độ tuần', short: 'Tiến độ', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true },
           { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile'), mobileCore: true },
         ]
       : lang === 'en'
@@ -191,7 +192,7 @@ export function renderAppShell(opts: {
             { href: '#/en/radio', label: 'Radio & Nhập vai', short: 'Radio', icon: NAV_ICONS.radio, active: hash.startsWith('#/en/radio'), mobileCore: false },
             { href: '#/en/mock-test', label: 'Kiểm tra tổng hợp', short: 'Kiểm tra', icon: NAV_ICONS.exam, active: hash.startsWith('#/en/mock-test'), mobileCore: true },
             { href: '#/review', label: 'Ôn tập FSRS', short: 'Ôn tập', icon: NAV_ICONS.review, active: hash.startsWith('#/review'), mobileCore: true },
-            { href: '#/leaderboard', label: 'Xếp hạng', short: 'Xếp hạng', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true },
+            { href: '#/leaderboard', label: 'Tiến độ tuần', short: 'Tiến độ', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true },
             { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile'), mobileCore: true },
           ]
         : [
@@ -202,7 +203,7 @@ export function renderAppShell(opts: {
             { href: '#/ja/radio', label: 'Radio & Nhập vai', short: 'Radio', icon: NAV_ICONS.radio, active: hash.startsWith('#/ja/radio'), mobileCore: false },
             { href: '#/ja/mock-test', label: 'Kiểm tra tổng hợp', short: 'Kiểm tra', icon: NAV_ICONS.exam, active: hash.startsWith('#/ja/mock-test'), mobileCore: true },
             { href: '#/review', label: 'Ôn tập FSRS', short: 'Ôn tập', icon: NAV_ICONS.review, active: hash.startsWith('#/review'), mobileCore: true },
-            { href: '#/leaderboard', label: 'Xếp hạng', short: 'Xếp hạng', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true },
+            { href: '#/leaderboard', label: 'Tiến độ tuần', short: 'Tiến độ', icon: NAV_ICONS.trophy, active: hash.startsWith('#/leaderboard'), mobileCore: true },
             { href: '#/profile', label: 'Hồ sơ', short: 'Hồ sơ', icon: NAV_ICONS.user, active: hash.startsWith('#/profile'), mobileCore: true },
           ];
   const navItems = allNavItems.filter((n) => {
@@ -756,10 +757,11 @@ export function renderFocusShell(opts: {
   labelRight?: string;
   lang?: ActiveLanguage;
 }): { body: HTMLElement; setProgress: (pct: number, labelRight?: string) => void } {
-  const backHref = opts.backHref ?? '#/path';
+  const fallbackBackHref = opts.backHref ?? '#/path';
+  const backHref = getFocusBackHref(fallbackBackHref);
   const resolvedLang: ActiveLanguage =
     opts.lang ??
-    (backHref.startsWith('#/ja') ? 'ja' : backHref.startsWith('#/en') ? 'en' : 'zh');
+    (fallbackBackHref.startsWith('#/ja') ? 'ja' : fallbackBackHref.startsWith('#/en') ? 'en' : 'zh');
   const targetDomLang = resolveDomLangForActiveLanguage(resolvedLang);
   const ramBannerHtml = renderMemoryFallbackBannerHtml();
   opts.root.innerHTML = `
