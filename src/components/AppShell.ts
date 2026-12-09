@@ -45,6 +45,7 @@ import {
 import { getHanziScriptMode, setHanziScriptMode } from '../utils/hanziScript';
 import { escapeHtml, safeHref } from '../utils/html';
 import { getYubaoScore } from '../services/yubaoScore';
+import { getCdnStatus } from '../services/cdnResilience';
 import { openAuthModal } from './AuthModal';
 import { renderSchoolSwitcherHtml } from './SchoolSwitcher';
 
@@ -107,6 +108,7 @@ export function renderAppShell(opts: {
   const auth = getAuthState();
   const vaultDiag = getContentVaultDiagnostics();
   const storageDiag = getStorageDiagnostics();
+  const cdnStatus = getCdnStatus();
   const gems = getGems(opts.progress);
   const todayXp = getTodayXp(opts.progress);
   const dailyGoal = Math.max(25, (opts.settings.dailyGoalMinutes ?? 10) * 5);
@@ -273,6 +275,18 @@ export function renderAppShell(opts: {
                 : ''
           }
 
+          ${
+            cdnStatus.mode !== 'online'
+              ? `<div class="ac-rail-card" data-shell-cdn-outage style="background:var(--ac-warn-soft, #FFFBEB);border-color:var(--ac-warn, #D97706);">
+                  <div style="font-size:13px;font-weight:800;color:var(--ac-warn-deep, #92400E);margin-bottom:4px;">${cdnStatus.mode === 'offline' ? '📡 Đang học ngoại tuyến (Offline)' : '⚠ Máy chủ nội dung tạm gián đoạn'}</div>
+                  <div style="font-size:12px;color:var(--ac-ink-2);margin-bottom:8px;">${escapeHtml(cdnStatus.message)}</div>
+                  <div style="display:flex;gap:6px;">
+                    <button type="button" class="btn btn-sm btn-soft" onclick="window.location.reload()" style="flex:1;">Thử kết nối lại</button>
+                    <a href="#/status" class="btn btn-sm btn-soft" style="text-align:center;">Trạng thái</a>
+                  </div>
+                </div>`
+              : ''
+          }
           ${
             vaultDiag.fallbackCount > 0 && vaultDiag.lastError
               ? `<div class="ac-rail-card" data-shell-content-error style="background:var(--ac-err-soft);border-color:var(--ac-err);">

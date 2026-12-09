@@ -16,8 +16,14 @@ async function trimCache(cacheName, maxEntries) {
   }
 }
 
-self.addEventListener('install', () => {
-  self.skipWaiting();
+self.addEventListener('install', (event) => {
+  // YL-119: Đệm sẵn khung ứng dụng cốt lõi để mở lại vẫn chạy offline khi GitHub Pages/CDN sập
+  event.waitUntil(
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll(['./', './index.html']).catch(() => {}))
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener('activate', (event) => {
@@ -62,7 +68,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Dữ liệu nét chữ dùng URL không gắn hash (<ký tự>.json): network-first (no-cache) để bản sửa tới máy ngay lập tức,
-  // chỉ rơi về STROKES_CACHE khi mất mạng; không bao giờ cache phản hồi lỗi hoặc không phải JSON.
+  // rơi về STROKES_CACHE khi mất mạng HOẶC CDN trả 5xx/429 (YL-119); không bao giờ cache phản hồi lỗi hoặc không phải JSON.
   if (url.pathname.includes('/strokes/')) {
     event.respondWith(
       fetch(req, { cache: 'no-cache' })
@@ -71,6 +77,10 @@ self.addEventListener('fetch', (event) => {
           if (res.ok && ct.includes('json')) {
             const copy = res.clone();
             caches.open(STROKES_CACHE).then((c) => c.put(req, copy));
+            return res;
+          }
+          if (res.status >= 500 || res.status === 429) {
+            return caches.open(STROKES_CACHE).then((c) => c.match(req).then((hit) => hit || res));
           }
           return res;
         })
@@ -99,6 +109,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // YL-119: Khi CDN/GitHub Pages trả 5xx/429 hoặc mất mạng -> tự động phục vụ bản đệm CACHE_NAME để học tiếp offline
   event.respondWith(
     fetch(req, { cache: 'no-cache' })
       .then((res) => {
@@ -107,9 +118,15 @@ self.addEventListener('fetch', (event) => {
           (url.pathname.endsWith('.ybc') ||
             url.pathname.endsWith('.json') ||
             url.pathname.endsWith('.js') ||
-            url.pathname.endsWith('.css'))
+            url.pathname.endsWith('.css') ||
+            req.mode === 'navigate' ||
+            url.pathname.endsWith('/index.html'))
         ) {
           caches.open(CACHE_NAME).then((c) => c.put(req, res.clone()));
+          return res;
+        }
+        if (res.status >= 500 || res.status === 429) {
+          return caches.match(req).then((hit) => hit || res);
         }
         return res;
       })

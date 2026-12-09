@@ -1,7 +1,20 @@
 // @vitest-environment happy-dom
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
+import {
+  getCdnStatus,
+  probeCdnReachability,
+  resetCdnStatusForTests,
+} from './cdnResilience';
+import {
+  fetchSealedContentResult,
+  resetVaultCacheForTests,
+  resetVaultFetchThrottle,
+  sealContentJsonToBytes,
+} from './contentVault';
+import { SW_CACHE_NAME } from '../config/releaseVersion';
 import { isFirebaseConfigured, resolveFirebaseConfig } from './firebaseConfig';
 import {
   escapeAttr,
@@ -247,5 +260,120 @@ describe('Block K Wave 3 — An ninh & Chịu lỗi (YL-134, YL-133, YL-136, YL-
     expect(root.querySelector('script')).toBeNull();
     expect(root.querySelector('img[onerror]')).toBeNull();
     expect(root.querySelector('[href^="javascript:"]')).toBeNull();
+  });
+
+  it('YL-119: khi GitHub Pages/CDN trả HTTP 503 hoặc mất mạng -> báo lỗi rõ trên UI & vẫn tiếp tục học offline từ cache SW + contentVault', async () => {
+    resetCdnStatusForTests();
+    resetVaultCacheForTests();
+    resetVaultFetchThrottle();
+
+    // 1. Kiểm định Service Worker: khi CDN trả HTTP 503 (resolve chứ không reject!), SW PHẢI trả lại bản đệm từ CACHE_NAME
+    const swCode = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
+    const store = new Map<string, Map<string, Response>>();
+    const mockCaches = {
+      open: async (name: string) => {
+        if (!store.has(name)) store.set(name, new Map());
+        const m = store.get(name)!;
+        return {
+          match: async (req: Request) => m.get(req.url),
+          put: async (req: Request, res: Response) => {
+            m.set(req.url, res);
+          },
+          addAll: async () => {},
+          keys: async () => Array.from(m.keys()).map((u) => new Request(u)),
+          delete: async (req: Request) => m.delete(req.url),
+        };
+      },
+      match: async (req: Request) => {
+        for (const m of store.values()) {
+          if (m.has(req.url)) return m.get(req.url);
+        }
+        return undefined;
+      },
+      keys: async () => Array.from(store.keys()),
+      delete: async (k: string) => store.delete(k),
+    };
+    let cdnDown = false;
+    const mockSwFetch = async () => {
+      if (cdnDown) return new Response('GitHub Pages 503 Outage', { status: 503 });
+      return new Response('YBC1_CACHED_LESSON', { status: 200 });
+    };
+    const listeners: Record<string, (ev: unknown) => void> = {};
+    vm.runInNewContext(swCode, {
+      self: {
+        location: { origin: 'https://yubao.online' },
+        skipWaiting: () => {},
+        clients: { claim: () => Promise.resolve() },
+        addEventListener: (t: string, fn: (ev: unknown) => void) => {
+          listeners[t] = fn;
+        },
+      },
+      caches: mockCaches,
+      fetch: mockSwFetch,
+      URL,
+      Request,
+      Response,
+      Promise,
+      Set,
+    });
+
+    const lessonReq = new Request('https://yubao.online/content/stage-1/words.ybc', { method: 'GET' });
+    // Lần 1 (online): nạp thành công & lưu vào CACHE_NAME
+    let p1: Promise<Response> | null = null;
+    listeners.fetch({ request: lessonReq, respondWith: (p: Promise<Response>) => { p1 = p; } });
+    const r1 = await p1!;
+    expect(r1.status).toBe(200);
+    expect(store.get(SW_CACHE_NAME)?.has(lessonReq.url)).toBe(true);
+
+    // Lần 2 (GitHub Pages trả 503): SW tự rơi về bản đệm 200 để tiếp tục học offline
+    cdnDown = true;
+    let p2: Promise<Response> | null = null;
+    listeners.fetch({ request: lessonReq, respondWith: (p: Promise<Response>) => { p2 = p; } });
+    const r2 = await p2!;
+    expect(r2.status).toBe(200);
+    expect(await r2.text()).toBe('YBC1_CACHED_LESSON');
+
+    // 2. contentVault + cdnResilience + AppShell: khi CDN sập 503 -> hiện banner rõ ràng & vẫn trả bài từ cache
+    const origFetch = globalThis.fetch;
+    try {
+      const sampleJson = JSON.stringify([{ id: 'w-1', hanzi: '你好', pinyin: 'nǐ hǎo', meaningVi: 'Xin chào' }]);
+      const sealed = sealContentJsonToBytes('content/stage-1/words.json', sampleJson);
+
+      // Lượt đầu tải thành công
+      globalThis.fetch = (async () => new Response(sealed, { status: 200 })) as typeof fetch;
+      const first = await fetchSealedContentResult<Array<{ id: string }>>('content/stage-1/words.json');
+      expect(first.status).toBe('ok');
+      expect(getCdnStatus().mode).toBe('online');
+
+      // CDN sập trả 503 khi thử làm mới (`bypassCache: true`) -> chuyển trạng thái `cdn-outage` NHƯNG vẫn trả dữ liệu cache
+      globalThis.fetch = (async () => new Response('Service Unavailable', { status: 503 })) as typeof fetch;
+      const offlineContinue = await fetchSealedContentResult<Array<{ id: string }>>('content/stage-1/words.json', {
+        bypassCache: true,
+      });
+      expect(offlineContinue.status).toBe('ok');
+      if (offlineContinue.status === 'ok') {
+        expect(offlineContinue.source).toBe('cache');
+        expect(offlineContinue.data[0].id).toBe('w-1');
+      }
+      expect(getCdnStatus().mode).toBe('cdn-outage');
+      expect(getCdnStatus().message).toContain('HTTP 503');
+
+      // AppShell hiển thị banner cảnh báo rõ ràng cho người học
+      const root = document.createElement('div');
+      const [progress, settings] = await Promise.all([ensureProgress(), ensureSettings()]);
+      renderAppShell({ root, lang: 'zh', progress, settings });
+      const banner = root.querySelector('[data-shell-cdn-outage]');
+      expect(banner).not.toBeNull();
+      expect(banner?.textContent).toContain('offline');
+
+      // Probe hồi phục khi CDN trả 200 trở lại
+      const recovered = await probeCdnReachability((async () => new Response('{}', { status: 200 })) as typeof fetch);
+      expect(recovered.mode).toBe('online');
+      expect(fs.existsSync(path.join(ROOT, 'docs/ops/CDN-FAILOVER-PROPOSAL.md'))).toBe(true);
+    } finally {
+      globalThis.fetch = origFetch;
+      resetCdnStatusForTests();
+      resetVaultCacheForTests();
+    }
   });
 });

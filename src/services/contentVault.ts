@@ -9,6 +9,7 @@
  */
 import { safeJsonParse } from './securityGuard';
 import { CONTENT_VAULT_VER, SW_CACHE_NAME } from '../config/releaseVersion';
+import { markCdnRecovered, recordCdnOutageFailure } from './cdnResilience';
 
 export { CONTENT_VAULT_VER };
 
@@ -347,12 +348,14 @@ export async function fetchSealedContentResult<T>(
     const primary = isProd ? await tryYbc() : await tryJson();
     if (primary.status !== 'error') {
       decodedCache.set(cleanRel, primary.data);
+      markCdnRecovered();
       return primary;
     }
 
     const secondary = isProd ? await tryJson() : await tryYbc();
     if (secondary.status !== 'error') {
       decodedCache.set(cleanRel, secondary.data);
+      markCdnRecovered();
       return secondary;
     }
 
@@ -363,6 +366,19 @@ export async function fetchSealedContentResult<T>(
         : secondary.code === 'corrupt-vault' || secondary.code === 'parse-error'
           ? secondary
           : primary;
+
+    const isCdnOrNetworkOutage =
+      bestErr.code === 'network' ||
+      (bestErr.code === 'http-error' &&
+        typeof bestErr.httpStatus === 'number' &&
+        (bestErr.httpStatus >= 500 || bestErr.httpStatus === 429));
+    if (isCdnOrNetworkOutage) {
+      recordCdnOutageFailure(bestErr.message, bestErr.httpStatus);
+      // YL-119: Khi CDN/GitHub Pages sập hoặc mất mạng -> vẫn cho học tiếp từ bộ nhớ đệm nếu bài đã từng nạp
+      if (decodedCache.has(cleanRel)) {
+        return toSuccessResult(decodedCache.get(cleanRel) as T, 'cache', cleanRel);
+      }
+    }
 
     pushVaultError({
       path: cleanRel,
