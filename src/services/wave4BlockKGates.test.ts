@@ -2,7 +2,15 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
+import {
+  CACHE_BUDGET_CONFIG,
+  SW_AUDIO_CACHE_NAME,
+  SW_CACHE_NAME,
+  SW_STROKES_CACHE_NAME,
+} from '../config/releaseVersion';
+import { checkQuotaAndPurgeMediaCaches, safeScopedGetItem, safeScopedSetItem } from './storageGuard';
 // @ts-expect-error ESM asset census & OG/icon build gate script
 import { verifyBuildAssets } from '../../scripts/verify-build-assets.mjs';
 import {
@@ -168,6 +176,96 @@ describe('Block K Wave 4 — Asset Gate (DT2-047), K-Anonymity (YL-137) & SW Med
       expect(failGate.issues.some((i: { code: string }) => i.code === 'REPORT_PII_LEAK')).toBe(true);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('YL-056: SW đặt trần cả AUDIO_CACHE (<=600) & STROKES_CACHE (<=300), xử lý YUBAO_PURGE_MEDIA_CACHES & tự xả cache media khi quota >= 80% không chạm tiến độ', async () => {
+    // 1. Xác nhận cấu hình trần bộ nhớ SW đạt ngưỡng đặc tả YL-056
+    expect(CACHE_BUDGET_CONFIG.audio.maxEntries).toBeLessThanOrEqual(600);
+    expect(CACHE_BUDGET_CONFIG.strokes.maxEntries).toBeLessThanOrEqual(300);
+
+    // 2. Kiểm tra SW message handler `YUBAO_PURGE_MEDIA_CACHES`: chỉ xóa AUDIO_CACHE + STROKES_CACHE, giữ nguyên CACHE_NAME
+    const swCode = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
+    const deletedBySw: string[] = [];
+    const listeners: Record<string, (ev: unknown) => void> = {};
+    vm.runInNewContext(swCode, {
+      self: {
+        location: { origin: 'https://yubao.online' },
+        skipWaiting: () => {},
+        clients: { claim: () => Promise.resolve() },
+        addEventListener: (t: string, fn: (ev: unknown) => void) => {
+          listeners[t] = fn;
+        },
+      },
+      caches: {
+        open: async () => ({ keys: async () => [], match: async () => undefined, put: async () => {}, delete: async () => true }),
+        keys: async () => [SW_CACHE_NAME, SW_AUDIO_CACHE_NAME, SW_STROKES_CACHE_NAME],
+        delete: async (k: string) => {
+          deletedBySw.push(k);
+          return true;
+        },
+      },
+      fetch: async () => new Response('', { status: 200 }),
+      URL,
+      Request,
+      Response,
+      Promise,
+      Set,
+    });
+
+    let waitPromise: Promise<unknown> | null = null;
+    listeners.message({
+      data: { type: 'YUBAO_PURGE_MEDIA_CACHES' },
+      waitUntil: (p: Promise<unknown>) => {
+        waitPromise = p;
+      },
+    });
+    await waitPromise!;
+    expect(deletedBySw).toEqual([SW_AUDIO_CACHE_NAME, SW_STROKES_CACHE_NAME]);
+    expect(deletedBySw).not.toContain(SW_CACHE_NAME);
+
+    // 3. Kiểm tra storageGuard: ở 50% không xóa; ở 85% tự xả chỉ cache media, KHÔNG xóa tiến độ người học
+    const memMap = new Map<string, string>();
+    const origDesc = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      writable: true,
+      value: {
+        get length() { return memMap.size; },
+        clear: () => memMap.clear(),
+        getItem: (k: string) => (memMap.has(k) ? memMap.get(k)! : null),
+        key: (i: number) => Array.from(memMap.keys())[i] ?? null,
+        removeItem: (k: string) => memMap.delete(k),
+        setItem: (k: string, v: string) => memMap.set(k, String(v)),
+      },
+    });
+    try {
+      safeScopedSetItem('yubao-brain-irt-v2:zh', '{"xp":500}', 'test:yl056');
+
+      const mockCacheSet = new Set([SW_CACHE_NAME, SW_AUDIO_CACHE_NAME, SW_STROKES_CACHE_NAME]);
+      const mockCachesApi = {
+        delete: async (k: string) => mockCacheSet.delete(k),
+      };
+
+      const lowRes = await checkQuotaAndPurgeMediaCaches({
+        storageApi: { estimate: async () => ({ usage: 50, quota: 100 }) },
+        cachesApi: mockCachesApi,
+      });
+      expect(lowRes.purged).toBe(false);
+      expect(mockCacheSet.size).toBe(3);
+
+      const highRes = await checkQuotaAndPurgeMediaCaches({
+        storageApi: { estimate: async () => ({ usage: 85, quota: 100 }) },
+        cachesApi: mockCachesApi,
+      });
+      expect(highRes.purged).toBe(true);
+      expect(highRes.usageRatio).toBe(0.85);
+      expect(highRes.deletedCaches).toEqual([SW_AUDIO_CACHE_NAME, SW_STROKES_CACHE_NAME]);
+      expect(mockCacheSet.has(SW_CACHE_NAME)).toBe(true);
+      // Dữ liệu tiến độ của người học vẫn nguyên vẹn 100%
+      expect(safeScopedGetItem('yubao-brain-irt-v2:zh')).toBe('{"xp":500}');
+    } finally {
+      if (origDesc) Object.defineProperty(globalThis, 'localStorage', origDesc);
     }
   });
 });

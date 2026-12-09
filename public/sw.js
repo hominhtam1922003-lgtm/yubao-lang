@@ -105,6 +105,12 @@ self.addEventListener('message', (event) => {
         trimCacheLru(CACHE_NAME, CACHE_BUDGET.shell),
       ]),
     );
+  } else if (event?.data?.type === 'YUBAO_PURGE_MEDIA_CACHES') {
+    // YL-056: Khi bộ nhớ trình duyệt chạm ngưỡng >= 80% quota, xả sạch chỉ cache media (audio + strokes),
+    // tuyệt đối không chạm CACHE_NAME hay IndexedDB tiến độ người học.
+    event.waitUntil(
+      Promise.all([caches.delete(AUDIO_CACHE), caches.delete(STROKES_CACHE)]),
+    );
   }
 });
 

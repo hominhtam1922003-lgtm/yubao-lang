@@ -13,6 +13,7 @@ import {
   sealLocalStorageValue,
   unsealLocalStorageValue,
 } from './localDataCrypto';
+import { SW_AUDIO_CACHE_NAME, SW_STROKES_CACHE_NAME } from '../config/releaseVersion';
 
 export interface StorageWriteFailure {
   key: string;
@@ -361,4 +362,69 @@ export function safeScopedSetItem(baseKey: string, value: string, context: strin
 
 export function safeScopedRemoveItem(baseKey: string, context: string): boolean {
   return safeStorageRemoveItem(accountScopedKey(baseKey), context);
+}
+
+// =========================================================================
+// CHỦ ĐỘNG GIẢI PHÓNG CACHE MEDIA KHI QUOTA >= 80% BẢO VỆ INDEXEDDB (YL-056)
+// =========================================================================
+export interface StorageQuotaPurgeResult {
+  supported: boolean;
+  usageRatio: number;
+  purged: boolean;
+  deletedCaches: string[];
+}
+
+/**
+ * Kiểm tra `navigator.storage.estimate()`: nếu `usage / quota >= threshold` (mặc định 0.8),
+ * chủ động xóa CHỈ cache media (`SW_AUDIO_CACHE_NAME`, `SW_STROKES_CACHE_NAME`) để tránh iOS evict
+ * toàn bộ dữ liệu web; tuyệt đối KHÔNG xóa IndexedDB hay `localStorage` tiến độ người học.
+ */
+export async function checkQuotaAndPurgeMediaCaches(opts?: {
+  threshold?: number;
+  storageApi?: { estimate?: () => Promise<{ usage?: number; quota?: number }> } | null;
+  cachesApi?: { delete: (cacheName: string) => Promise<boolean> } | null;
+}): Promise<StorageQuotaPurgeResult> {
+  const threshold = Number(opts?.threshold ?? 0.8);
+  const storageApi =
+    opts?.storageApi !== undefined
+      ? opts.storageApi
+      : typeof navigator !== 'undefined'
+        ? (navigator as unknown as { storage?: { estimate?: () => Promise<{ usage?: number; quota?: number }> } }).storage
+        : null;
+  if (!storageApi || typeof storageApi.estimate !== 'function') {
+    return { supported: false, usageRatio: 0, purged: false, deletedCaches: [] };
+  }
+  try {
+    const est = await storageApi.estimate();
+    const usage = Number(est?.usage ?? 0);
+    const quota = Number(est?.quota ?? 0);
+    if (!Number.isFinite(usage) || !Number.isFinite(quota) || quota <= 0) {
+      return { supported: true, usageRatio: 0, purged: false, deletedCaches: [] };
+    }
+    const usageRatio = Number((usage / quota).toFixed(4));
+    if (usageRatio < threshold) {
+      return { supported: true, usageRatio, purged: false, deletedCaches: [] };
+    }
+
+    const cachesApi =
+      opts?.cachesApi !== undefined
+        ? opts.cachesApi
+        : typeof caches !== 'undefined'
+          ? caches
+          : null;
+    const deletedCaches: string[] = [];
+    if (cachesApi && typeof cachesApi.delete === 'function') {
+      for (const name of [SW_AUDIO_CACHE_NAME, SW_STROKES_CACHE_NAME]) {
+        const removed = await cachesApi.delete(name).catch(() => false);
+        if (removed) deletedCaches.push(name);
+      }
+    }
+    // Gửi thêm tín hiệu tới SW đang hoạt động nếu có
+    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.controller?.postMessage({ type: 'YUBAO_PURGE_MEDIA_CACHES' });
+    }
+    return { supported: true, usageRatio, purged: true, deletedCaches };
+  } catch {
+    return { supported: true, usageRatio: 0, purged: false, deletedCaches: [] };
+  }
 }
