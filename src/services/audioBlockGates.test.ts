@@ -49,6 +49,7 @@ import {
   verifyJaRomajiLongO,
   verifyJaRomajiTchi,
   verifyJaKanaRomajiPair,
+  verifyZhFunctionWordStageCeiling,
   verifyZhReadingStageCoverageEntry,
   verifyJaSentenceReading,
   verifyJaVaRowConvention,
@@ -859,13 +860,21 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(r2.dataConflictResolvedByGaia.id).toBe('w2-055');
     expect(r2.dataConflictResolvedByGaia.pinyin).toBe('zhe');
     expect(r2.dataConflictResolvedByGaia.decision).toBe('KEEP_PINYIN_ZHE_FIX_GLOSS_AND_REGEN_NEUTRAL_ZHE_AUDIO');
-    const stage2Words = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/stage-2/words.json'), 'utf8')) as {
-      id: string;
-      pinyin: string;
-      meaningVi: string;
-      mnemonic: string;
-    }[];
-    const zheWord = stage2Words.find((w) => w.id === 'w2-055')!;
+    const stage1And2Words = [
+      ...(JSON.parse(fs.readFileSync(path.join(ROOT, 'content/stage-1/words.json'), 'utf8')) as {
+        id: string;
+        pinyin: string;
+        meaningVi: string;
+        mnemonic: string;
+      }[]),
+      ...(JSON.parse(fs.readFileSync(path.join(ROOT, 'content/stage-2/words.json'), 'utf8')) as {
+        id: string;
+        pinyin: string;
+        meaningVi: string;
+        mnemonic: string;
+      }[]),
+    ];
+    const zheWord = stage1And2Words.find((w) => w.id === 'w2-055')!;
     expect(zheWord.pinyin).toBe('zhe');
     expect(zheWord.meaningVi).not.toContain('nước cờ');
     expect(zheWord.meaningVi).not.toContain('chiêu trò');
@@ -1118,5 +1127,19 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(verifyJaKanaRomajiPair('しんかんせん', 'shinkasei').ok).toBe(false);
     expect(verifyJaKanaRomajiPair('がっこう', 'gakkou').ok).toBe(true);
     expect(verifyJaKanaRomajiPair('まっちゃ', 'matcha').ok).toBe(true);
+  }, 15_000);
+
+  it('Tab C (YL-017): 75 hư từ cơ bản ZH đã hạ đúng chặng (57->S1, 18->S2), 0 hư từ cốt lõi nằm ở S3/S4 & gieo thử bị chặn cứng', () => {
+    const all = verifyAllContentReadings({ root: ROOT });
+    expect(all.yl017FnStage.ok).toBe(true);
+    expect(all.yl017FnStage.checked).toBe(75);
+    expect(all.yl017FnStage.errors).toEqual([]);
+
+    // Gieo thử hư từ cốt lõi 把/常常 bị đẩy lên chặng 3/4 -> cổng PHẢI đỏ
+    const badMap = new Map<string, number>([['把', 3], ['常常', 4]]);
+    const badRes = verifyZhFunctionWordStageCeiling(badMap);
+    expect(badRes.ok).toBe(false);
+    expect(badRes.errors.some((e: { hanzi: string }) => e.hanzi === '把')).toBe(true);
+    expect(badRes.errors.some((e: { hanzi: string }) => e.hanzi === '常常')).toBe(true);
   }, 15_000);
 });

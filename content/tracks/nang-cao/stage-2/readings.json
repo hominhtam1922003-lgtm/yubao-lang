@@ -5,7 +5,7 @@
     "topicId": 9,
     "title": "Yubao đi ngân hàng chuyển tiền",
     "mode": "fluent",
-    "knownPercent": 83,
+    "knownPercent": 86,
     "newWords": [
       "转账",
       "手续费"
@@ -380,7 +380,7 @@
     "topicId": 10,
     "title": "Điện thoại hỏng ở Vũ Hán",
     "mode": "fluent",
-    "knownPercent": 82,
+    "knownPercent": 85,
     "newWords": [
       "屏幕",
       "维修"
@@ -774,7 +774,7 @@
     "topicId": 11,
     "title": "Đội chạy của Yubao",
     "mode": "fluent",
-    "knownPercent": 79,
+    "knownPercent": 81,
     "newWords": [
       "训练",
       "冠军"
@@ -2179,7 +2179,7 @@
     "topicId": 15,
     "title": "Khóa học qua mạng",
     "mode": "fluent",
-    "knownPercent": 88,
+    "knownPercent": 90,
     "newWords": [
       "在线",
       "提交"
@@ -2514,7 +2514,7 @@
     "topicId": 16,
     "title": "Ngày chuyển nhà",
     "mode": "fluent",
-    "knownPercent": 83,
+    "knownPercent": 85,
     "newWords": [
       "打包",
       "纸箱"
@@ -2850,7 +2850,7 @@
     "topicId": 16,
     "title": "Khép lại miền Đông, hướng về biển",
     "mode": "fluent",
-    "knownPercent": 89,
+    "knownPercent": 92,
     "isStoryChapter": true,
     "chapterNumber": 2,
     "newWords": [

@@ -1,0 +1,780 @@
+{
+  "ticket": "YL-017",
+  "generatedAt": "2026-12-09T13:45:19.811Z",
+  "totalRestaged": 75,
+  "movedToStage1": 57,
+  "movedToStage2": 18,
+  "stageCountsAfter": {
+    "stage1": 452,
+    "stage2": 324,
+    "stage3": 269,
+    "stage4": 270,
+    "total": 1315
+  },
+  "leakageBefore": {
+    "totalSentencesS1To3": 1281,
+    "leakedSentences": 412,
+    "leakedPct": 32.16,
+    "leakedTokenHits": 631,
+    "movedFunctionWordLeakHits": 205
+  },
+  "leakageAfter": {
+    "totalSentencesS1To3": 1283,
+    "leakedSentences": 354,
+    "leakedPct": 27.59,
+    "leakedTokenHits": 501,
+    "movedFunctionWordLeakHits": 11
+  },
+  "movedWords": [
+    {
+      "id": "w2-054",
+      "hanzi": "就",
+      "pinyin": "jiù",
+      "fromStage": 2,
+      "fromTopicId": 11,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "adverb"
+    },
+    {
+      "id": "w2-055",
+      "hanzi": "着",
+      "pinyin": "zhe",
+      "fromStage": 2,
+      "fromTopicId": 14,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "particle-aspect"
+    },
+    {
+      "id": "w2-056",
+      "hanzi": "啊",
+      "pinyin": "a",
+      "fromStage": 2,
+      "fromTopicId": 11,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "particle-modal"
+    },
+    {
+      "id": "w2-057",
+      "hanzi": "让",
+      "pinyin": "ràng",
+      "fromStage": 2,
+      "fromTopicId": 11,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "preposition-causative"
+    },
+    {
+      "id": "w2-058",
+      "hanzi": "但",
+      "pinyin": "dàn",
+      "fromStage": 2,
+      "fromTopicId": 12,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "conjunction"
+    },
+    {
+      "id": "w2-059",
+      "hanzi": "自己",
+      "pinyin": "zì jǐ",
+      "fromStage": 2,
+      "fromTopicId": 11,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "pronoun"
+    },
+    {
+      "id": "w2-060",
+      "hanzi": "得",
+      "pinyin": "de",
+      "fromStage": 2,
+      "fromTopicId": 13,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "particle-structural"
+    },
+    {
+      "id": "w2-061",
+      "hanzi": "过",
+      "pinyin": "guò",
+      "fromStage": 2,
+      "fromTopicId": 13,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "particle-aspect"
+    },
+    {
+      "id": "w2-062",
+      "hanzi": "从",
+      "pinyin": "cóng",
+      "fromStage": 2,
+      "fromTopicId": 14,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "preposition"
+    },
+    {
+      "id": "w2-063",
+      "hanzi": "等",
+      "pinyin": "děng",
+      "fromStage": 2,
+      "fromTopicId": 11,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "particle-listing"
+    },
+    {
+      "id": "w2-065",
+      "hanzi": "已经",
+      "pinyin": "yǐ jīng",
+      "fromStage": 2,
+      "fromTopicId": 10,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "adverb"
+    },
+    {
+      "id": "w2-067",
+      "hanzi": "最",
+      "pinyin": "zuì",
+      "fromStage": 2,
+      "fromTopicId": 11,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "adverb-degree"
+    },
+    {
+      "id": "w2-068",
+      "hanzi": "因为",
+      "pinyin": "yīn wèi",
+      "fromStage": 2,
+      "fromTopicId": 11,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "conjunction"
+    },
+    {
+      "id": "w2-069",
+      "hanzi": "次",
+      "pinyin": "cì",
+      "fromStage": 2,
+      "fromTopicId": 11,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "classifier"
+    },
+    {
+      "id": "w2-070",
+      "hanzi": "但是",
+      "pinyin": "dàn shì",
+      "fromStage": 2,
+      "fromTopicId": 11,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "conjunction"
+    },
+    {
+      "id": "w2-072",
+      "hanzi": "可能",
+      "pinyin": "kě néng",
+      "fromStage": 2,
+      "fromTopicId": 15,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "modal"
+    },
+    {
+      "id": "w2-073",
+      "hanzi": "地",
+      "pinyin": "dì",
+      "fromStage": 2,
+      "fromTopicId": 11,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "particle-adverbial-noun"
+    },
+    {
+      "id": "w2-075",
+      "hanzi": "跟",
+      "pinyin": "gēn",
+      "fromStage": 2,
+      "fromTopicId": 14,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "preposition"
+    },
+    {
+      "id": "w2-077",
+      "hanzi": "比",
+      "pinyin": "bǐ",
+      "fromStage": 2,
+      "fromTopicId": 11,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "preposition-comparison"
+    },
+    {
+      "id": "w2-078",
+      "hanzi": "所以",
+      "pinyin": "suǒ yǐ",
+      "fromStage": 2,
+      "fromTopicId": 13,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "conjunction"
+    },
+    {
+      "id": "w2-082",
+      "hanzi": "位",
+      "pinyin": "wèi",
+      "fromStage": 2,
+      "fromTopicId": 11,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "classifier"
+    },
+    {
+      "id": "w2-088",
+      "hanzi": "条",
+      "pinyin": "tiáo",
+      "fromStage": 2,
+      "fromTopicId": 13,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "classifier"
+    },
+    {
+      "id": "w2-094",
+      "hanzi": "每",
+      "pinyin": "měi",
+      "fromStage": 2,
+      "fromTopicId": 9,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "determiner"
+    },
+    {
+      "id": "w2-101",
+      "hanzi": "虽然",
+      "pinyin": "suī rán",
+      "fromStage": 2,
+      "fromTopicId": 10,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "conjunction"
+    },
+    {
+      "id": "w2-117",
+      "hanzi": "往",
+      "pinyin": "wǎng",
+      "fromStage": 2,
+      "fromTopicId": 11,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "preposition"
+    },
+    {
+      "id": "w2-124",
+      "hanzi": "离",
+      "pinyin": "lí",
+      "fromStage": 2,
+      "fromTopicId": 10,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "preposition"
+    },
+    {
+      "id": "w2-125",
+      "hanzi": "经常",
+      "pinyin": "jīng cháng",
+      "fromStage": 2,
+      "fromTopicId": 10,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "adverb-frequency"
+    },
+    {
+      "id": "w3-011",
+      "hanzi": "其实",
+      "pinyin": "qí shí",
+      "fromStage": 3,
+      "fromTopicId": 24,
+      "toStage": 2,
+      "toTopicId": 16,
+      "category": "adverb"
+    },
+    {
+      "id": "w3-019",
+      "hanzi": "突然",
+      "pinyin": "tū rán",
+      "fromStage": 3,
+      "fromTopicId": 24,
+      "toStage": 2,
+      "toTopicId": 16,
+      "category": "adverb"
+    },
+    {
+      "id": "w3-031",
+      "hanzi": "刚才",
+      "pinyin": "gāng cái",
+      "fromStage": 3,
+      "fromTopicId": 24,
+      "toStage": 2,
+      "toTopicId": 16,
+      "category": "time-function"
+    },
+    {
+      "id": "w3-045",
+      "hanzi": "把",
+      "pinyin": "bǎ",
+      "fromStage": 3,
+      "fromTopicId": 18,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "preposition-disposal"
+    },
+    {
+      "id": "w3-046",
+      "hanzi": "被",
+      "pinyin": "bèi",
+      "fromStage": 3,
+      "fromTopicId": 24,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "preposition-passive"
+    },
+    {
+      "id": "w3-047",
+      "hanzi": "为",
+      "pinyin": "wèi",
+      "fromStage": 3,
+      "fromTopicId": 18,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "preposition"
+    },
+    {
+      "id": "w3-048",
+      "hanzi": "中",
+      "pinyin": "zhōng",
+      "fromStage": 3,
+      "fromTopicId": 18,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "locative"
+    },
+    {
+      "id": "w3-049",
+      "hanzi": "如果",
+      "pinyin": "rú guǒ",
+      "fromStage": 3,
+      "fromTopicId": 18,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "conjunction"
+    },
+    {
+      "id": "w3-050",
+      "hanzi": "又",
+      "pinyin": "yòu",
+      "fromStage": 3,
+      "fromTopicId": 18,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "adverb"
+    },
+    {
+      "id": "w3-052",
+      "hanzi": "该",
+      "pinyin": "gāi",
+      "fromStage": 3,
+      "fromTopicId": 18,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "modal"
+    },
+    {
+      "id": "w3-053",
+      "hanzi": "更",
+      "pinyin": "gèng",
+      "fromStage": 3,
+      "fromTopicId": 20,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "adverb-degree"
+    },
+    {
+      "id": "w3-054",
+      "hanzi": "需要",
+      "pinyin": "xū yào",
+      "fromStage": 3,
+      "fromTopicId": 18,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "modal"
+    },
+    {
+      "id": "w3-055",
+      "hanzi": "才",
+      "pinyin": "cái",
+      "fromStage": 3,
+      "fromTopicId": 18,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "adverb"
+    },
+    {
+      "id": "w3-057",
+      "hanzi": "向",
+      "pinyin": "xiàng",
+      "fromStage": 3,
+      "fromTopicId": 18,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "preposition"
+    },
+    {
+      "id": "w3-059",
+      "hanzi": "应该",
+      "pinyin": "yīng gāi",
+      "fromStage": 3,
+      "fromTopicId": 18,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "modal"
+    },
+    {
+      "id": "w3-061",
+      "hanzi": "种",
+      "pinyin": "zhǒng",
+      "fromStage": 3,
+      "fromTopicId": 17,
+      "toStage": 2,
+      "toTopicId": 16,
+      "category": "classifier"
+    },
+    {
+      "id": "w3-063",
+      "hanzi": "一定",
+      "pinyin": "yī dìng",
+      "fromStage": 3,
+      "fromTopicId": 18,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "adverb"
+    },
+    {
+      "id": "w3-065",
+      "hanzi": "一直",
+      "pinyin": "yī zhí",
+      "fromStage": 3,
+      "fromTopicId": 23,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "adverb"
+    },
+    {
+      "id": "w3-068",
+      "hanzi": "一样",
+      "pinyin": "yī yàng",
+      "fromStage": 3,
+      "fromTopicId": 20,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "comparison"
+    },
+    {
+      "id": "w3-070",
+      "hanzi": "而且",
+      "pinyin": "ér qiě",
+      "fromStage": 3,
+      "fromTopicId": 23,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "conjunction"
+    },
+    {
+      "id": "w3-071",
+      "hanzi": "必须",
+      "pinyin": "bì xū",
+      "fromStage": 3,
+      "fromTopicId": 17,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "modal"
+    },
+    {
+      "id": "w3-075",
+      "hanzi": "行",
+      "pinyin": "xíng",
+      "fromStage": 3,
+      "fromTopicId": 18,
+      "toStage": 2,
+      "toTopicId": 16,
+      "category": "modal-verb"
+    },
+    {
+      "id": "w3-076",
+      "hanzi": "然后",
+      "pinyin": "rán hòu",
+      "fromStage": 3,
+      "fromTopicId": 18,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "conjunction"
+    },
+    {
+      "id": "w3-080",
+      "hanzi": "张",
+      "pinyin": "zhāng",
+      "fromStage": 3,
+      "fromTopicId": 18,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "classifier"
+    },
+    {
+      "id": "w3-085",
+      "hanzi": "只有",
+      "pinyin": "zhǐ yǒu",
+      "fromStage": 3,
+      "fromTopicId": 18,
+      "toStage": 2,
+      "toTopicId": 16,
+      "category": "conjunction"
+    },
+    {
+      "id": "w3-086",
+      "hanzi": "或者",
+      "pinyin": "huò zhě",
+      "fromStage": 3,
+      "fromTopicId": 21,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "conjunction"
+    },
+    {
+      "id": "w3-089",
+      "hanzi": "别人",
+      "pinyin": "bié ren",
+      "fromStage": 3,
+      "fromTopicId": 18,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "pronoun"
+    },
+    {
+      "id": "w3-090",
+      "hanzi": "可是",
+      "pinyin": "kě shì",
+      "fromStage": 3,
+      "fromTopicId": 18,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "conjunction"
+    },
+    {
+      "id": "w3-091",
+      "hanzi": "以后",
+      "pinyin": "yǐ hòu",
+      "fromStage": 3,
+      "fromTopicId": 24,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "time-function"
+    },
+    {
+      "id": "w3-099",
+      "hanzi": "只要",
+      "pinyin": "zhǐ yào",
+      "fromStage": 3,
+      "fromTopicId": 17,
+      "toStage": 2,
+      "toTopicId": 16,
+      "category": "conjunction"
+    },
+    {
+      "id": "w3-102",
+      "hanzi": "关于",
+      "pinyin": "guān yú",
+      "fromStage": 3,
+      "fromTopicId": 22,
+      "toStage": 2,
+      "toTopicId": 16,
+      "category": "preposition"
+    },
+    {
+      "id": "w3-108",
+      "hanzi": "以前",
+      "pinyin": "yǐ qián",
+      "fromStage": 3,
+      "fromTopicId": 24,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "time-function"
+    },
+    {
+      "id": "w3-110",
+      "hanzi": "别的",
+      "pinyin": "bié de",
+      "fromStage": 3,
+      "fromTopicId": 18,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "pronoun"
+    },
+    {
+      "id": "w3-127",
+      "hanzi": "终于",
+      "pinyin": "zhōng yú",
+      "fromStage": 3,
+      "fromTopicId": 24,
+      "toStage": 2,
+      "toTopicId": 16,
+      "category": "adverb"
+    },
+    {
+      "id": "w3-130",
+      "hanzi": "除了",
+      "pinyin": "chú le",
+      "fromStage": 3,
+      "fromTopicId": 20,
+      "toStage": 2,
+      "toTopicId": 16,
+      "category": "preposition"
+    },
+    {
+      "id": "w3-131",
+      "hanzi": "总是",
+      "pinyin": "zǒng shì",
+      "fromStage": 3,
+      "fromTopicId": 21,
+      "toStage": 2,
+      "toTopicId": 16,
+      "category": "adverb"
+    },
+    {
+      "id": "w3-141",
+      "hanzi": "辆",
+      "pinyin": "liàng",
+      "fromStage": 3,
+      "fromTopicId": 20,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "classifier"
+    },
+    {
+      "id": "w3-145",
+      "hanzi": "好像",
+      "pinyin": "hǎo xiàng",
+      "fromStage": 3,
+      "fromTopicId": 22,
+      "toStage": 2,
+      "toTopicId": 16,
+      "category": "adverb"
+    },
+    {
+      "id": "w3-146",
+      "hanzi": "愿意",
+      "pinyin": "yuàn yì",
+      "fromStage": 3,
+      "fromTopicId": 23,
+      "toStage": 2,
+      "toTopicId": 16,
+      "category": "modal"
+    },
+    {
+      "id": "w3-157",
+      "hanzi": "马上",
+      "pinyin": "mǎ shàng",
+      "fromStage": 3,
+      "fromTopicId": 23,
+      "toStage": 2,
+      "toTopicId": 16,
+      "category": "adverb"
+    },
+    {
+      "id": "w3-176",
+      "hanzi": "几乎",
+      "pinyin": "jī hū",
+      "fromStage": 3,
+      "fromTopicId": 24,
+      "toStage": 2,
+      "toTopicId": 16,
+      "category": "adverb"
+    },
+    {
+      "id": "w3-187",
+      "hanzi": "后来",
+      "pinyin": "hòu lái",
+      "fromStage": 3,
+      "fromTopicId": 24,
+      "toStage": 2,
+      "toTopicId": 16,
+      "category": "time-function"
+    },
+    {
+      "id": "w3-213",
+      "hanzi": "一边",
+      "pinyin": "yī biān",
+      "fromStage": 3,
+      "fromTopicId": 19,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "conjunction"
+    },
+    {
+      "id": "w3-222",
+      "hanzi": "遍",
+      "pinyin": "biàn",
+      "fromStage": 3,
+      "fromTopicId": 17,
+      "toStage": 2,
+      "toTopicId": 16,
+      "category": "classifier"
+    },
+    {
+      "id": "w3-242",
+      "hanzi": "大概",
+      "pinyin": "dà gài",
+      "fromStage": 3,
+      "fromTopicId": 24,
+      "toStage": 2,
+      "toTopicId": 16,
+      "category": "adverb"
+    },
+    {
+      "id": "w3-283",
+      "hanzi": "的话",
+      "pinyin": "de huà",
+      "fromStage": 3,
+      "fromTopicId": 20,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "particle-conditional"
+    },
+    {
+      "id": "w4-028",
+      "hanzi": "常常",
+      "pinyin": "cháng cháng",
+      "fromStage": 4,
+      "fromTopicId": 27,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "adverb-frequency"
+    },
+    {
+      "id": "w4-080",
+      "hanzi": "不但",
+      "pinyin": "bù dàn",
+      "fromStage": 4,
+      "fromTopicId": 26,
+      "toStage": 1,
+      "toTopicId": 8,
+      "category": "conjunction"
+    }
+  ]
+}

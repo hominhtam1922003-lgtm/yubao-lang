@@ -2006,6 +2006,57 @@ export function checkJaKanaRomajiAlignment({ root = DEFAULT_ROOT } = {}) {
   return { ok: errors.length === 0, checked, errors };
 }
 
+// =========================================================================
+// 25. YL-017 — Core ZH Function-Word Stage Ceiling Gate
+//     Blocks fundamental HSK-1/2 function words (particles, prepositions,
+//     conjunctions, core adverbs, basic classifiers) from ever drifting back
+//     into Stage 3/4 and re-introducing systematic YL-015/YL-016 leakage.
+// =========================================================================
+const YL017_STAGE1_FUNCTION_WORDS = [
+  '把', '被', '为', '中', '如果', '又', '该', '更', '需要', '才', '向', '应该',
+  '一定', '一直', '一样', '而且', '必须', '然后', '张', '或者', '别人', '可是',
+  '以后', '以前', '别的', '辆', '一边', '的话', '常常', '不但',
+  '就', '着', '啊', '让', '但', '自己', '得', '过', '从', '等', '已经', '最',
+  '因为', '次', '但是', '可能', '地', '跟', '比', '所以', '位', '条', '每',
+  '虽然', '往', '离', '经常',
+];
+const YL017_STAGE2_MAX_FUNCTION_WORDS = [
+  '其实', '突然', '刚才', '种', '行', '只有', '只要', '关于', '终于',
+  '除了', '总是', '好像', '愿意', '马上', '几乎', '后来', '遍', '大概',
+];
+
+export function verifyZhFunctionWordStageCeiling(wordStageMap) {
+  const errors = [];
+  for (const w of YL017_STAGE1_FUNCTION_WORDS) {
+    const st = wordStageMap.get(w);
+    if (st === undefined || st > 1) {
+      errors.push({ hanzi: w, expectedMaxStage: 1, actualStage: st ?? null, issue: 'CORE_FUNCTION_WORD_STAGE_TOO_HIGH' });
+    }
+  }
+  for (const w of YL017_STAGE2_MAX_FUNCTION_WORDS) {
+    const st = wordStageMap.get(w);
+    if (st === undefined || st > 2) {
+      errors.push({ hanzi: w, expectedMaxStage: 2, actualStage: st ?? null, issue: 'INTERMEDIATE_FUNCTION_WORD_STAGE_TOO_HIGH' });
+    }
+  }
+  return { ok: errors.length === 0, checked: YL017_STAGE1_FUNCTION_WORDS.length + YL017_STAGE2_MAX_FUNCTION_WORDS.length, errors };
+}
+
+export function checkZhFunctionWordsStagePolicy({ root = DEFAULT_ROOT } = {}) {
+  const wordStageMap = new Map();
+  for (let s = 1; s <= 4; s++) {
+    const words = JSON.parse(fs.readFileSync(path.join(root, `content/stage-${s}/words.json`), 'utf8'));
+    for (const w of words) {
+      const hz = String(w.hanzi || '').replace(/[^\u4e00-\u9fff]/g, '');
+      if (!hz) continue;
+      if (!wordStageMap.has(hz) || s < wordStageMap.get(hz)) {
+        wordStageMap.set(hz, s);
+      }
+    }
+  }
+  return verifyZhFunctionWordStageCeiling(wordStageMap);
+}
+
 export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2017 = checkEnIpaAgainstCmudict({ root });
   const yl028 = checkZhPinyinIntegrity({ root });
@@ -2031,12 +2082,13 @@ export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const yl016Readings = checkZhReadingsStageCoverage({ root });
   const enIpaCross = checkEnIpaCrossConsistency({ root });
   const jaKanaRomaji = checkJaKanaRomajiAlignment({ root });
+  const yl017FnStage = checkZhFunctionWordsStagePolicy({ root });
 
   const ok =
     dt2017.ok && yl028.ok && yl029.ok && dt2030.ok && yl073.ok &&
     dt2032.ok && dt2034.ok && dt2035.ok && yl046.ok && yl048.ok &&
-    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok && dt2038.ok && dt2044.ok && yl023.ok && dt2025.ok && dt2026.ok && yl042Course.ok && yl016Readings.ok && enIpaCross.ok && jaKanaRomaji.ok;
-  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024, dt2038, dt2044, yl023, dt2025, dt2026, yl042Course, yl016Readings, enIpaCross, jaKanaRomaji };
+    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok && dt2038.ok && dt2044.ok && yl023.ok && dt2025.ok && dt2026.ok && yl042Course.ok && yl016Readings.ok && enIpaCross.ok && jaKanaRomaji.ok && yl017FnStage.ok;
+  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024, dt2038, dt2044, yl023, dt2025, dt2026, yl042Course, yl016Readings, enIpaCross, jaKanaRomaji, yl017FnStage };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -2068,6 +2120,7 @@ if (isMain) {
     yl016_readingStageLeak: { checked: res.yl016Readings.checked, maxDrift: res.yl016Readings.maxDrift, errors: res.yl016Readings.errors.length },
     enIpaCrossConsistency: { checked: res.enIpaCross.checked, uniqueWords: res.enIpaCross.uniqueWords, errors: res.enIpaCross.errors.length },
     jaKanaRomajiAlignment: { checked: res.jaKanaRomaji.checked, errors: res.jaKanaRomaji.errors.length },
+    yl017_functionWordsStage: { checked: res.yl017FnStage.checked, errors: res.yl017FnStage.errors.length },
   }, null, 2));
   if (!res.ok) {
     if (res.dt2017.errors.length) console.error('[DT2-017 errors]:', res.dt2017.errors.slice(0, 15));
@@ -2096,6 +2149,7 @@ if (isMain) {
     if (res.yl016Readings.errors.length) console.error('[YL-016 reading stage-leak / drift errors]:', res.yl016Readings.errors.slice(0, 15));
     if (res.enIpaCross.errors.length) console.error('[EN cross-source IPA consistency errors]:', res.enIpaCross.errors.slice(0, 15));
     if (res.jaKanaRomaji.errors.length) console.error('[JA kana<->romaji alignment errors]:', res.jaKanaRomaji.errors.slice(0, 15));
+    if (res.yl017FnStage.errors.length) console.error('[YL-017 core function-word stage errors]:', res.yl017FnStage.errors.slice(0, 15));
     process.exit(1);
   }
   console.log('[qa:readings] PASS — all Tab C reading/phonetics/translation gates green.');

@@ -578,28 +578,6 @@
     "ageBand": "7-11"
   },
   {
-    "id": "w4-028",
-    "hanzi": "常常",
-    "pinyin": "cháng cháng",
-    "meaningVi": "thường xuyên, hay",
-    "radical": "巾",
-    "level": 4,
-    "frequency": 2773,
-    "mnemonic": "Gắn với bộ 巾, ghi nhớ cụm 「常常」 (cháng cháng) = thường xuyên, hay.",
-    "examples": [
-      {
-        "hanzi": "父亲常常在空闲时间读侦探小说。",
-        "pinyin": "fù qīn cháng cháng zài kòng xián shí jiān dú zhēn tàn xiǎo shuō.",
-        "vi": "Bố thường đọc tiểu thuyết trinh thám vào lúc rảnh.",
-        "audio": "audio/teacher-262b530292ba.mp3",
-        "audioSlow": "audio/slow-591eaee34bcf.mp3"
-      }
-    ],
-    "audio": "audio/teacher-46c8d2b5ed36.mp3",
-    "topicId": 27,
-    "ageBand": "7-11"
-  },
-  {
     "id": "w4-029",
     "hanzi": "平时",
     "pinyin": "píng shí",
@@ -1700,28 +1678,6 @@
     ],
     "audio": "audio/teacher-62203c11fec0.mp3",
     "topicId": 27,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w4-080",
-    "hanzi": "不但",
-    "pinyin": "bù dàn",
-    "meaningVi": "không chỉ",
-    "radical": "一",
-    "level": 4,
-    "frequency": 4161,
-    "mnemonic": "Gắn với nét nhất căn bản, ghi nhớ cụm 「不但」 (bù dàn) = không chỉ.",
-    "examples": [
-      {
-        "hanzi": "他不但会说英语，还会说汉语。",
-        "pinyin": "tā bù dàn huì shuō yīng yǔ, hái huì shuō hàn yǔ.",
-        "vi": "Bạn ấy không chỉ biết nói tiếng Anh, còn biết nói tiếng Trung.",
-        "audio": "audio/teacher-8062adb680c0.mp3",
-        "audioSlow": "audio/slow-1909a928d71e.mp3"
-      }
-    ],
-    "audio": "audio/teacher-c72278a40377.mp3",
-    "topicId": 26,
     "ageBand": "7-11"
   },
   {

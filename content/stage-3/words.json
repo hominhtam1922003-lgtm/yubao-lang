@@ -295,38 +295,6 @@
     "ageBand": "7-11"
   },
   {
-    "id": "w3-011",
-    "hanzi": "其实",
-    "pinyin": "qí shí",
-    "meaningVi": "thực ra, kỳ thực",
-    "radical": "八",
-    "level": 3,
-    "frequency": 405,
-    "mnemonic": "Dùng để giải thích sự thật nhẹ nhàng, bất ngờ!",
-    "examples": [
-      {
-        "hanzi": "其实学中文并没有想象中那么难。",
-        "pinyin": "qí shí xué Zhōng wén bìng méi yǒu xiǎng xiàng zhōng nà me nán.",
-        "vi": "Thực ra học tiếng Trung không hề khó như tưởng tượng đâu.",
-        "audio": "audio/teacher-6ece68865373.mp3",
-        "audioSlow": "audio/slow-aaeba7795ce5.mp3"
-      },
-      {
-        "hanzi": "其实礼物一直在我的背包里！",
-        "pinyin": "qí shí lǐ wù yī zhí zài wǒ de bēi bāo lǐ!",
-        "vi": "Thực ra món quà vẫn luôn ở trong ba lô của mình!",
-        "audio": "audio/teacher-a378339c16ff.mp3",
-        "audioSlow": "audio/slow-5034eab1c8b1.mp3"
-      }
-    ],
-    "audio": "audio/teacher-17738bc9f519.mp3",
-    "literalVi": "其 (ấy) + 实 (sự thật)",
-    "usageNoteVi": "Đứng đầu câu hoặc sau chủ ngữ.",
-    "partOfSpeech": "Phó từ",
-    "topicId": 24,
-    "ageBand": "7-11"
-  },
-  {
     "id": "w3-012",
     "hanzi": "解决",
     "pinyin": "jiě jué",
@@ -491,37 +459,6 @@
     ],
     "audio": "audio/teacher-02acdeeafbed.mp3",
     "topicId": 19,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-019",
-    "hanzi": "突然",
-    "pinyin": "tū rán",
-    "meaningVi": "đột nhiên, bỗng nhiên",
-    "radical": "穴",
-    "level": 3,
-    "frequency": 644,
-    "mnemonic": "Diễn tả tình huống bất ngờ ập tới khiến câu chuyện hấp dẫn!",
-    "examples": [
-      {
-        "hanzi": "上车前，他突然发现手机不见了。",
-        "pinyin": "shàng chē qián, tā tū rán fā xiàn shǒu jī bù jiàn le.",
-        "vi": "Trước khi lên tàu, cậu ấy bỗng phát hiện không thấy điện thoại đâu.",
-        "audio": "audio/teacher-955fae037800.mp3",
-        "audioSlow": "audio/slow-71a6bb73f891.mp3"
-      },
-      {
-        "hanzi": "天气突然变冷了。",
-        "pinyin": "tiān qì tū rán biàn lěng le.",
-        "vi": "Thời tiết đột nhiên trở lạnh.",
-        "audio": "audio/teacher-97f80d2dce36.mp3"
-      }
-    ],
-    "audio": "audio/teacher-2d497c548e2a.mp3",
-    "literalVi": "突 (bật ra bất ngờ) + 然 (trạng thái)",
-    "usageNoteVi": "突然下雨了 (bỗng nhiên đổ mưa).",
-    "partOfSpeech": "Phó từ / Tính từ",
-    "topicId": 24,
     "ageBand": "7-11"
   },
   {
@@ -823,36 +760,6 @@
     "usageNoteVi": "认真学习 (học tập chăm chỉ nghiêm túc).",
     "partOfSpeech": "Tính từ",
     "topicId": 23,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-031",
-    "hanzi": "刚才",
-    "pinyin": "gāng cái",
-    "meaningVi": "vừa nãy, lúc nãy",
-    "radical": "刂",
-    "level": 3,
-    "frequency": 1149,
-    "mnemonic": "Chỉ vài phút trước thôi — 刚才你在哪儿？(Vừa nãy bạn ở đâu thế?).",
-    "examples": [
-      {
-        "hanzi": "刚才谁给你打电话了？",
-        "pinyin": "gāng cái shéi gěi nǐ dǎ diàn huà le?",
-        "vi": "Vừa nãy ai gọi điện cho bạn thế?",
-        "audio": "audio/teacher-e254af9953e1.mp3"
-      },
-      {
-        "hanzi": "我刚才才想起这件事！",
-        "pinyin": "wǒ gāng cái cái xiǎng qǐ zhè jiàn shì!",
-        "vi": "Vừa nãy mình mới nhớ ra chuyện này!",
-        "audio": "audio/teacher-4a3eb8dfff27.mp3"
-      }
-    ],
-    "audio": "audio/teacher-84a2cc03824c.mp3",
-    "literalVi": "刚 (vừa mới) + 才 (mới đây)",
-    "usageNoteVi": "Có thể đứng đầu câu: 刚才下雨了.",
-    "partOfSpeech": "Danh từ",
-    "topicId": 24,
     "ageBand": "7-11"
   },
   {
@@ -1232,135 +1139,6 @@
     "ageBand": "7-11"
   },
   {
-    "id": "w3-045",
-    "hanzi": "把",
-    "pinyin": "bǎ",
-    "meaningVi": "cầm, nắm, câu chữ bả",
-    "radical": "扌",
-    "level": 3,
-    "frequency": 50,
-    "mnemonic": "Gắn với bộ tài gẩy (hành động bằng tay), ghi nhớ cụm 「把」 (bǎ) = cầm, nắm, câu chữ bả.",
-    "examples": [
-      {
-        "hanzi": "我要把他射下来。",
-        "pinyin": "wǒ yào bǎ tā shè xià lái.",
-        "vi": "Tao sẽ bắn hạ nó.",
-        "audio": "audio/teacher-7a12bda8cbdf.mp3"
-      }
-    ],
-    "audio": "audio/teacher-347c36281eac.mp3",
-    "topicId": 18,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-046",
-    "hanzi": "被",
-    "pinyin": "bèi",
-    "meaningVi": "bị, được, chăn",
-    "radical": "衤",
-    "level": 3,
-    "frequency": 54,
-    "mnemonic": "Gắn với bộ y (quần áo), ghi nhớ cụm 「被」 (bèi) = bị, được, chăn.",
-    "examples": [
-      {
-        "hanzi": "我的表被偷了。",
-        "pinyin": "wǒ de biǎo bèi tōu le.",
-        "vi": "Đồng hồ của tôi bị trộm mất rồi.",
-        "audio": "audio/teacher-373f9c617efb.mp3"
-      }
-    ],
-    "audio": "audio/teacher-91e31c1792ac.mp3",
-    "topicId": 24,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-047",
-    "hanzi": "为",
-    "pinyin": "wèi",
-    "meaningVi": "vì, cho, để (giới từ; âm khác wéi = là, làm)",
-    "radical": "丶",
-    "level": 3,
-    "frequency": 58,
-    "mnemonic": "Ghi nhớ 「为」 (wèi) = vì, cho, để (khác với âm wéi = là, trở thành).",
-    "examples": [
-      {
-        "hanzi": "一个人要为他的行为负责。",
-        "pinyin": "yī ge rén yào wèi tā de xíng wéi fù zé.",
-        "vi": "Một người phải có trách nhiệm với những hành động của mình.",
-        "audio": "audio/teacher-cb87bf5b17cb.mp3",
-        "audioSlow": "audio/slow-4439c247bb2b.mp3"
-      }
-    ],
-    "audio": "audio/teacher-3adda8fbc690.mp3",
-    "topicId": 18,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-048",
-    "hanzi": "中",
-    "pinyin": "zhōng",
-    "meaningVi": "trung, trong, Trung Quốc",
-    "radical": "丨",
-    "level": 3,
-    "frequency": 71,
-    "mnemonic": "Gắn với bộ 丨, ghi nhớ cụm 「中」 (zhōng) = trung, trong, Trung Quốc.",
-    "examples": [
-      {
-        "hanzi": "变量的声明在C和C++中极其重要。",
-        "pinyin": "biàn liàng de shēng míng zài C hé C++ zhōng jí qí zhòng yào.",
-        "vi": "Khai báo biến trong C/C++ vô cùng quan trọng.",
-        "audio": "audio/teacher-ebe72cea09cb.mp3",
-        "audioSlow": "audio/slow-d4f1b1ee8260.mp3"
-      }
-    ],
-    "audio": "audio/teacher-c0c892b55398.mp3",
-    "topicId": 18,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-049",
-    "hanzi": "如果",
-    "pinyin": "rú guǒ",
-    "meaningVi": "nếu, giả sử",
-    "radical": "女",
-    "level": 3,
-    "frequency": 89,
-    "mnemonic": "Gắn với bộ nữ (phụ nữ), ghi nhớ cụm 「如果」 (rú guǒ) = nếu, giả sử.",
-    "examples": [
-      {
-        "hanzi": "如果我可以像那样的话...",
-        "pinyin": "rú guǒ wǒ kě yǐ xiàng nà yàng de huà...",
-        "vi": "Giá mà tôi cũng như vậy...",
-        "audio": "audio/teacher-b99bbce07891.mp3",
-        "audioSlow": "audio/slow-4e6d13d7e7b8.mp3"
-      }
-    ],
-    "audio": "audio/teacher-0759989c656d.mp3",
-    "topicId": 18,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-050",
-    "hanzi": "又",
-    "pinyin": "yòu",
-    "meaningVi": "lại, vừa... vừa...",
-    "radical": "又",
-    "level": 3,
-    "frequency": 91,
-    "mnemonic": "Gắn với bộ 又, ghi nhớ cụm 「又」 (yòu) = lại, vừa... vừa...",
-    "examples": [
-      {
-        "hanzi": "那又怎样?",
-        "pinyin": "nà yòu zěn yàng?",
-        "vi": "Thì sao?",
-        "audio": "audio/teacher-43ebbbdcafe0.mp3"
-      }
-    ],
-    "audio": "audio/teacher-305dbcbf7acb.mp3",
-    "topicId": 18,
-    "ageBand": "7-11"
-  },
-  {
     "id": "w3-051",
     "hanzi": "可",
     "pinyin": "kě",
@@ -1379,93 +1157,6 @@
     ],
     "audio": "audio/teacher-4dcdc635eeb5.mp3",
     "topicId": 24,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-052",
-    "hanzi": "该",
-    "pinyin": "gāi",
-    "meaningVi": "đến lúc phải, đáng lẽ nên",
-    "radical": "讠",
-    "level": 3,
-    "frequency": 116,
-    "mnemonic": "Gắn với bộ ngôn (lời nói), ghi nhớ cụm 「该」 (gāi) = nên, phải.",
-    "examples": [
-      {
-        "hanzi": "我该去睡觉了。",
-        "pinyin": "wǒ gāi qù shuì jiào le.",
-        "vi": "Tôi phải đi ngủ.",
-        "audio": "audio/teacher-326d68e1d642.mp3"
-      }
-    ],
-    "audio": "audio/teacher-316397ae3c68.mp3",
-    "topicId": 18,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-053",
-    "hanzi": "更",
-    "pinyin": "gèng",
-    "meaningVi": "hơn, càng",
-    "radical": "曰",
-    "level": 3,
-    "frequency": 127,
-    "mnemonic": "Gắn với bộ 曰, ghi nhớ cụm 「更」 (gèng) = hơn, càng.",
-    "examples": [
-      {
-        "hanzi": "你的车很快，但是我的更快。",
-        "pinyin": "nǐ de chē hěn kuài, dàn shì wǒ de gèng kuài.",
-        "vi": "Xe của mày rất nhanh, nhưng xe của tao nhanh hơn.",
-        "audio": "audio/teacher-35a3785f3597.mp3",
-        "audioSlow": "audio/slow-0a301ddf41e0.mp3"
-      }
-    ],
-    "audio": "audio/teacher-8afc01326dfb.mp3",
-    "topicId": 20,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-054",
-    "hanzi": "需要",
-    "pinyin": "xū yào",
-    "meaningVi": "cần, nhu cầu",
-    "radical": "雨",
-    "level": 3,
-    "frequency": 131,
-    "mnemonic": "Gắn với bộ vũ (mưa / thời tiết), ghi nhớ cụm 「需要」 (xū yào) = cần, nhu cầu.",
-    "examples": [
-      {
-        "hanzi": "我们的眼睛需要时间来适应黑暗。",
-        "pinyin": "wǒ men de yǎn jing xū yào shí jiān lái shì yìng hēi àn.",
-        "vi": "Mắt của chúng ta cần thời gian để điều chỉnh với bóng tối.",
-        "audio": "audio/teacher-45e9e1300344.mp3",
-        "audioSlow": "audio/slow-8a60ef41f760.mp3"
-      }
-    ],
-    "audio": "audio/teacher-39d3a0c97f75.mp3",
-    "topicId": 18,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-055",
-    "hanzi": "才",
-    "pinyin": "cái",
-    "meaningVi": "mới, tài năng",
-    "radical": "扌",
-    "level": 3,
-    "frequency": 133,
-    "mnemonic": "Gắn với bộ tài gẩy (hành động bằng tay), ghi nhớ cụm 「才」 (cái) = mới, tài năng.",
-    "examples": [
-      {
-        "hanzi": "我不知道应该说什么才好。",
-        "pinyin": "wǒ bù zhī dao yīng gāi shuō shén me cái hǎo.",
-        "vi": "Tôi hết lời để nói.",
-        "audio": "audio/teacher-3358b4b11d65.mp3",
-        "audioSlow": "audio/slow-9396206b8c3a.mp3"
-      }
-    ],
-    "audio": "audio/teacher-28978aa8c0af.mp3",
-    "topicId": 18,
     "ageBand": "7-11"
   },
   {
@@ -1491,28 +1182,6 @@
     "ageBand": "7-11"
   },
   {
-    "id": "w3-057",
-    "hanzi": "向",
-    "pinyin": "xiàng",
-    "meaningVi": "hướng về, đối với, về phía",
-    "radical": "口",
-    "level": 3,
-    "frequency": 165,
-    "mnemonic": "Gắn với bộ khẩu (miệng / lời nói), ghi nhớ cụm 「向」 (xiàng) = hướng về, đối với, về phía.",
-    "examples": [
-      {
-        "hanzi": "帕克夫人面带微笑向他打招呼。",
-        "pinyin": "pà kè fū rén miàn dài wēi xiào xiàng tā dǎ zhāo hū.",
-        "vi": "Bà Parker mỉm cười chào anh ấy.",
-        "audio": "audio/teacher-fa345fb37c16.mp3",
-        "audioSlow": "audio/slow-7f2cb88d0452.mp3"
-      }
-    ],
-    "audio": "audio/teacher-ac3c9441737d.mp3",
-    "topicId": 18,
-    "ageBand": "7-11"
-  },
-  {
     "id": "w3-058",
     "hanzi": "起",
     "pinyin": "qǐ",
@@ -1531,28 +1200,6 @@
     ],
     "audio": "audio/teacher-f621d1030ea3.mp3",
     "topicId": 17,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-059",
-    "hanzi": "应该",
-    "pinyin": "yīng gāi",
-    "meaningVi": "nên, phải (lời khuyên)",
-    "radical": "广",
-    "level": 3,
-    "frequency": 174,
-    "mnemonic": "Gắn với bộ nghiễm (mái che), ghi nhớ cụm 「应该」 (yīng gāi) = nên, phải.",
-    "examples": [
-      {
-        "hanzi": "我认为这个消息应该通知大家。",
-        "pinyin": "wǒ rèn wéi zhè ge xiāo xī yīng gāi tōng zhī dà jiā.",
-        "vi": "Tôi thấy tin đó nên báo cho mọi người biết.",
-        "audio": "audio/teacher-f00866631237.mp3",
-        "audioSlow": "audio/slow-a67dbf497ddf.mp3"
-      }
-    ],
-    "audio": "audio/teacher-726828f14eed.mp3",
-    "topicId": 18,
     "ageBand": "7-11"
   },
   {
@@ -1575,27 +1222,6 @@
     ],
     "audio": "audio/teacher-5eb856bd87a8.mp3",
     "topicId": 18,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-061",
-    "hanzi": "种",
-    "pinyin": "zhǒng",
-    "meaningVi": "loại, chủng loại (danh từ/lượng từ; âm khác zhòng = trồng, tiêm chủng)",
-    "radical": "禾",
-    "level": 3,
-    "frequency": 179,
-    "mnemonic": "Gắn với bộ hòa (lúa), ghi nhớ 「种」 (zhǒng) = loại, chủng loại (khác với âm zhòng = trồng, cấy).",
-    "examples": [
-      {
-        "hanzi": "我接种了流感疫苗。",
-        "pinyin": "wǒ jiē zhòng le liú gǎn yì miáo.",
-        "vi": "Tôi đã tiêm vắc-xin phòng cúm.",
-        "audio": "audio/teacher-e514782a85d4.mp3"
-      }
-    ],
-    "audio": "audio/teacher-287e219812e3.mp3",
-    "topicId": 17,
     "ageBand": "7-11"
   },
   {
@@ -1631,28 +1257,6 @@
     "ageBand": "7-11"
   },
   {
-    "id": "w3-063",
-    "hanzi": "一定",
-    "pinyin": "yī dìng",
-    "meaningVi": "nhất định, chắc chắn",
-    "radical": "一",
-    "level": 3,
-    "frequency": 198,
-    "mnemonic": "Gắn với nét nhất căn bản, ghi nhớ cụm 「一定」 (yī dìng) = nhất định, chắc chắn.",
-    "examples": [
-      {
-        "hanzi": "到了最后，大家一定要靠自己学习。",
-        "pinyin": "dào le zuì hòu, dà jiā yī dìng yào kào zì jǐ xué xí.",
-        "vi": "Rốt cuộc, ai cũng phải tự học thôi.",
-        "audio": "audio/teacher-5d2acbca042b.mp3",
-        "audioSlow": "audio/slow-b83feb7a2573.mp3"
-      }
-    ],
-    "audio": "audio/teacher-3157c3e25fdd.mp3",
-    "topicId": 18,
-    "ageBand": "7-11"
-  },
-  {
     "id": "w3-064",
     "hanzi": "生活",
     "pinyin": "shēng huó",
@@ -1670,28 +1274,6 @@
       }
     ],
     "audio": "audio/teacher-526c4f03779e.mp3",
-    "topicId": 23,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-065",
-    "hanzi": "一直",
-    "pinyin": "yī zhí",
-    "meaningVi": "luôn luôn, suốt, thẳng",
-    "radical": "一",
-    "level": 3,
-    "frequency": 203,
-    "mnemonic": "Gắn với nét nhất căn bản, ghi nhớ cụm 「一直」 (yī zhí) = luôn luôn, suốt, thẳng.",
-    "examples": [
-      {
-        "hanzi": "不要担心，我会一直在你身边。",
-        "pinyin": "bù yào dān xīn, wǒ huì yī zhí zài nǐ shēn biān.",
-        "vi": "Đừng lo lắng, anh sẽ luôn ở bên em.",
-        "audio": "audio/teacher-23b6223dc36c.mp3",
-        "audioSlow": "audio/slow-26565a6813da.mp3"
-      }
-    ],
-    "audio": "audio/teacher-f3a9cadd679c.mp3",
     "topicId": 23,
     "ageBand": "7-11"
   },
@@ -1740,28 +1322,6 @@
     "ageBand": "7-11"
   },
   {
-    "id": "w3-068",
-    "hanzi": "一样",
-    "pinyin": "yī yàng",
-    "meaningVi": "giống nhau, y hệt",
-    "radical": "一",
-    "level": 3,
-    "frequency": 235,
-    "mnemonic": "Gắn với nét nhất căn bản, ghi nhớ cụm 「一样」 (yī yàng) = giống nhau, y hệt.",
-    "examples": [
-      {
-        "hanzi": "这个班里没有人像比尔一样高。",
-        "pinyin": "zhè ge bān lǐ méi yǒu rén xiàng Bǐ ěr yī yàng gāo.",
-        "vi": "Trong lớp này không có người cao như Bill.",
-        "audio": "audio/teacher-74e4c89a2c5a.mp3",
-        "audioSlow": "audio/slow-871be9f6f417.mp3"
-      }
-    ],
-    "audio": "audio/teacher-cfde66c0eb4e.mp3",
-    "topicId": 20,
-    "ageBand": "7-11"
-  },
-  {
     "id": "w3-069",
     "hanzi": "只是",
     "pinyin": "zhǐ shì",
@@ -1781,49 +1341,6 @@
     ],
     "audio": "audio/teacher-b8a93138f803.mp3",
     "topicId": 18,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-070",
-    "hanzi": "而且",
-    "pinyin": "ér qiě",
-    "meaningVi": "hơn nữa, mặt khác",
-    "radical": "而",
-    "level": 3,
-    "frequency": 239,
-    "mnemonic": "Gắn với bộ 而, ghi nhớ cụm 「而且」 (ér qiě) = hơn nữa, mặt khác.",
-    "examples": [
-      {
-        "hanzi": "她不但漂亮，而且聪明。",
-        "pinyin": "tā bù dàn piào liang, ér qiě cōng míng.",
-        "vi": "Bạn ấy vừa đẹp vừa thông minh.",
-        "audio": "audio/teacher-48e26d17d20a.mp3"
-      }
-    ],
-    "audio": "audio/teacher-ba4665f27e82.mp3",
-    "topicId": 23,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-071",
-    "hanzi": "必须",
-    "pinyin": "bì xū",
-    "meaningVi": "bắt buộc, phải",
-    "radical": "心",
-    "level": 3,
-    "frequency": 241,
-    "mnemonic": "Gắn với bộ tâm (trái tim / cảm xúc), ghi nhớ cụm 「必须」 (bì xū) = bắt buộc, phải.",
-    "examples": [
-      {
-        "hanzi": "你必须停止吸烟。",
-        "pinyin": "nǐ bì xū tíng zhǐ xī yān.",
-        "vi": "Bạn phải ngưng hút thuốc.",
-        "audio": "audio/teacher-e88e10001bef.mp3",
-        "ageBand": "adult"
-      }
-    ],
-    "audio": "audio/teacher-f1273ef7bdc2.mp3",
-    "topicId": 17,
     "ageBand": "7-11"
   },
   {
@@ -1891,50 +1408,6 @@
     "ageBand": "7-11"
   },
   {
-    "id": "w3-075",
-    "hanzi": "行",
-    "pinyin": "xíng",
-    "meaningVi": "đi, hành vi, được (động từ; âm khác háng = hàng, ngành)",
-    "radical": "行",
-    "level": 3,
-    "frequency": 272,
-    "mnemonic": "Gắn với bộ hành (đi lại), ghi nhớ 「行」 (xíng) = đi, hành vi, được (khác với âm háng = hàng ngũ, ngành nghề).",
-    "examples": [
-      {
-        "hanzi": "一个人要为他的行为负责。",
-        "pinyin": "yī ge rén yào wèi tā de xíng wéi fù zé.",
-        "vi": "Một người phải có trách nhiệm với những hành động của mình.",
-        "audio": "audio/teacher-cb87bf5b17cb.mp3",
-        "audioSlow": "audio/slow-4439c247bb2b.mp3"
-      }
-    ],
-    "audio": "audio/teacher-74935055740c.mp3",
-    "topicId": 18,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-076",
-    "hanzi": "然后",
-    "pinyin": "rán hòu",
-    "meaningVi": "sau đó, rồi thì",
-    "radical": "灬",
-    "level": 3,
-    "frequency": 275,
-    "mnemonic": "Gắn với bộ hỏa bốn chấm (lửa / nóng), ghi nhớ cụm 「然后」 (rán hòu) = sau đó, rồi thì.",
-    "examples": [
-      {
-        "hanzi": "她拥抱了一下儿子，然后让他上床睡觉。",
-        "pinyin": "tā yōng bào le yī xiàr zi, rán hòu ràng tā shàng chuáng shuì jiào.",
-        "vi": "Cô ấy ôm con vào lòng, sau đó để nó ngủ trên giường.",
-        "audio": "audio/teacher-0b3dd4fa70dc.mp3",
-        "audioSlow": "audio/slow-ecb7df77de2c.mp3"
-      }
-    ],
-    "audio": "audio/teacher-a971437ebcc8.mp3",
-    "topicId": 18,
-    "ageBand": "7-11"
-  },
-  {
     "id": "w3-077",
     "hanzi": "放",
     "pinyin": "fàng",
@@ -1996,27 +1469,6 @@
       }
     ],
     "audio": "audio/teacher-4aedb829c5fd.mp3",
-    "topicId": 18,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-080",
-    "hanzi": "张",
-    "pinyin": "zhāng",
-    "meaningVi": "tấm, tờ, trương (họ Trương)",
-    "radical": "弓",
-    "level": 3,
-    "frequency": 316,
-    "mnemonic": "Gắn với bộ 弓, ghi nhớ cụm 「张」 (zhāng) = tấm, tờ, trương (họ Trương).",
-    "examples": [
-      {
-        "hanzi": "那是一张近照吗？",
-        "pinyin": "nà shì yī zhāng jìn zhào ma?",
-        "vi": "Tấm hình này có mới không?",
-        "audio": "audio/teacher-b80dbd69bbb8.mp3"
-      }
-    ],
-    "audio": "audio/teacher-bcdd9c43f5e9.mp3",
     "topicId": 18,
     "ageBand": "7-11"
   },
@@ -2107,49 +1559,6 @@
     "ageBand": "7-11"
   },
   {
-    "id": "w3-085",
-    "hanzi": "只有",
-    "pinyin": "zhǐ yǒu",
-    "meaningVi": "chỉ có, duy chỉ",
-    "radical": "口",
-    "level": 3,
-    "frequency": 374,
-    "mnemonic": "Gắn với bộ khẩu (miệng / lời nói), ghi nhớ cụm 「只有」 (zhǐ yǒu) = chỉ có, duy chỉ.",
-    "examples": [
-      {
-        "hanzi": "世界语只有16个语法规则。",
-        "pinyin": "shì jiè yǔ zhǐ yǒu 16 gè yǔ fǎ guī zé.",
-        "vi": "Tiếng Esperanto chỉ có 16 quy tắc ngữ pháp.",
-        "audio": "audio/teacher-a13d4b80df3b.mp3"
-      }
-    ],
-    "audio": "audio/teacher-3174c8e323ec.mp3",
-    "topicId": 18,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-086",
-    "hanzi": "或者",
-    "pinyin": "huò zhě",
-    "meaningVi": "hoặc, hoặc là, có lẽ",
-    "radical": "戈",
-    "level": 3,
-    "frequency": 382,
-    "mnemonic": "Gắn với bộ 戈, ghi nhớ cụm 「或者」 (huò zhě) = hoặc, hoặc là, có lẽ.",
-    "examples": [
-      {
-        "hanzi": "他在城市里一直受到噪音或者其他的干扰。",
-        "pinyin": "tā zài chéng shì lǐ yī zhí shòu dào zào yīn huò zhě qí tā de gān rǎo.",
-        "vi": "Bạn ấy luôn bị tiếng ồn và các thứ khác làm phiền ở thành phố.",
-        "audio": "audio/teacher-f63dd7cddac2.mp3",
-        "audioSlow": "audio/slow-75a45ed06156.mp3"
-      }
-    ],
-    "audio": "audio/teacher-2b850219ea4a.mp3",
-    "topicId": 21,
-    "ageBand": "7-11"
-  },
-  {
     "id": "w3-087",
     "hanzi": "女人",
     "pinyin": "nǚ rén",
@@ -2191,70 +1600,6 @@
     ],
     "audio": "audio/teacher-4ae405baf8ad.mp3",
     "topicId": 23,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-089",
-    "hanzi": "别人",
-    "pinyin": "bié ren",
-    "meaningVi": "người khác",
-    "radical": "刂",
-    "level": 3,
-    "frequency": 397,
-    "mnemonic": "Gắn với bộ đao đứng (cắt / chia), ghi nhớ cụm 「别人」 (bié ren) = người khác.",
-    "examples": [
-      {
-        "hanzi": "他只是责怪别人，从不自责。",
-        "pinyin": "tā zhǐ shì zé guài bié rén, cóng bù zì zé.",
-        "vi": "Anh chỉ trách người chứ không trách mình.",
-        "audio": "audio/teacher-5dba7e7ac4a0.mp3",
-        "audioSlow": "audio/slow-e818b475a06d.mp3"
-      }
-    ],
-    "audio": "audio/teacher-a6d160f51f49.mp3",
-    "topicId": 18,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-090",
-    "hanzi": "可是",
-    "pinyin": "kě shì",
-    "meaningVi": "nhưng, nhưng mà",
-    "radical": "口",
-    "level": 3,
-    "frequency": 404,
-    "mnemonic": "Gắn với bộ khẩu (miệng / lời nói), ghi nhớ cụm 「可是」 (kě shì) = nhưng, nhưng mà.",
-    "examples": [
-      {
-        "hanzi": "可是太贵了！",
-        "pinyin": "kě shì tài guì le!",
-        "vi": "Nhưng mà nó đắt quá!",
-        "audio": "audio/teacher-3d5ccb578a62.mp3"
-      }
-    ],
-    "audio": "audio/teacher-0078a94a612c.mp3",
-    "topicId": 18,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-091",
-    "hanzi": "以后",
-    "pinyin": "yǐ hòu",
-    "meaningVi": "sau này, sau khi, sau đó",
-    "radical": "人",
-    "level": 3,
-    "frequency": 407,
-    "mnemonic": "Gắn với bộ nhân (người), ghi nhớ cụm 「以后」 (yǐ hòu) = sau này, sau khi, sau đó.",
-    "examples": [
-      {
-        "hanzi": "以后再讲。",
-        "pinyin": "yǐ hòu zài jiǎng.",
-        "vi": "Hôm sau mình nói chuyện này nhé.",
-        "audio": "audio/teacher-c26255c1482e.mp3"
-      }
-    ],
-    "audio": "audio/teacher-db2446c397e4.mp3",
-    "topicId": 24,
     "ageBand": "7-11"
   },
   {
@@ -2410,28 +1755,6 @@
     "ageBand": "7-11"
   },
   {
-    "id": "w3-099",
-    "hanzi": "只要",
-    "pinyin": "zhǐ yào",
-    "meaningVi": "chỉ cần",
-    "radical": "口",
-    "level": 3,
-    "frequency": 452,
-    "mnemonic": "Gắn với bộ khẩu (miệng / lời nói), ghi nhớ cụm 「只要」 (zhǐ yào) = chỉ cần.",
-    "examples": [
-      {
-        "hanzi": "你只要在这里写下你的姓名和地址就行了。",
-        "pinyin": "nǐ zhǐ yào zài zhè lǐ xiě xià nǐ de xìng míng hé dì zhǐ jiù xíng le.",
-        "vi": "Bạn chỉ cần viết tên và địa chỉ của mình vào đây là được.",
-        "audio": "audio/teacher-51f9d112202f.mp3",
-        "audioSlow": "audio/slow-4916b425452f.mp3"
-      }
-    ],
-    "audio": "audio/teacher-6f93334cfa5c.mp3",
-    "topicId": 17,
-    "ageBand": "7-11"
-  },
-  {
     "id": "w3-100",
     "hanzi": "不同",
     "pinyin": "bù tóng",
@@ -2471,28 +1794,6 @@
     ],
     "audio": "audio/teacher-7186c0c53dcc.mp3",
     "topicId": 17,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-102",
-    "hanzi": "关于",
-    "pinyin": "guān yú",
-    "meaningVi": "về, đối với, liên quan đến",
-    "radical": "丷",
-    "level": 3,
-    "frequency": 478,
-    "mnemonic": "Gắn với bộ 丷, ghi nhớ cụm 「关于」 (guān yú) = về, đối với, liên quan đến.",
-    "examples": [
-      {
-        "hanzi": "我在找关于古罗马历史的书。",
-        "pinyin": "wǒ zài zhǎo guān yú gǔ luó mǎ lì shǐ de shū.",
-        "vi": "Mình đang tìm sách về lịch sử La Mã cổ đại.",
-        "audio": "audio/teacher-5ddd42c30d10.mp3",
-        "audioSlow": "audio/slow-bf009bb5af38.mp3"
-      }
-    ],
-    "audio": "audio/teacher-a8436576e527.mp3",
-    "topicId": 22,
     "ageBand": "7-11"
   },
   {
@@ -2602,27 +1903,6 @@
     "ageBand": "7-11"
   },
   {
-    "id": "w3-108",
-    "hanzi": "以前",
-    "pinyin": "yǐ qián",
-    "meaningVi": "trước đây, trước khi",
-    "radical": "人",
-    "level": 3,
-    "frequency": 524,
-    "mnemonic": "Gắn với bộ nhân (người), ghi nhớ cụm 「以前」 (yǐ qián) = trước đây, trước khi.",
-    "examples": [
-      {
-        "hanzi": "我以前在山里。",
-        "pinyin": "wǒ yǐ qián zài shān lǐ.",
-        "vi": "Tôi từ trên núi xuống.",
-        "audio": "audio/teacher-7c8a2518b6c7.mp3"
-      }
-    ],
-    "audio": "audio/teacher-5fcf353b2fc4.mp3",
-    "topicId": 24,
-    "ageBand": "7-11"
-  },
-  {
     "id": "w3-109",
     "hanzi": "特别",
     "pinyin": "tè bié",
@@ -2641,28 +1921,6 @@
       }
     ],
     "audio": "audio/teacher-51f210cf2982.mp3",
-    "topicId": 18,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-110",
-    "hanzi": "别的",
-    "pinyin": "bié de",
-    "meaningVi": "khác, cái khác (khẩu ngữ)",
-    "radical": "刂",
-    "level": 3,
-    "frequency": 543,
-    "mnemonic": "Gắn với bộ đao đứng (cắt / chia), ghi nhớ cụm 「别的」 (bié de) = khác, cái khác.",
-    "examples": [
-      {
-        "hanzi": "这个窝棚是个很特别的地方。",
-        "pinyin": "zhè ge wō péng shì gè hěn tè bié de dì fāng.",
-        "vi": "Cái lán này là một nơi rất đặc biệt.",
-        "audio": "audio/teacher-76ef4bbb98ec.mp3",
-        "audioSlow": "audio/slow-3246e2a1b1f8.mp3"
-      }
-    ],
-    "audio": "audio/teacher-0ca368e54587.mp3",
     "topicId": 18,
     "ageBand": "7-11"
   },
@@ -3010,28 +2268,6 @@
     "ageBand": "7-11"
   },
   {
-    "id": "w3-127",
-    "hanzi": "终于",
-    "pinyin": "zhōng yú",
-    "meaningVi": "cuối cùng",
-    "radical": "纟",
-    "level": 3,
-    "frequency": 625,
-    "mnemonic": "Gắn với bộ mịch (sợi tơ / kết nối), ghi nhớ cụm 「终于」 (zhōng yú) = cuối cùng.",
-    "examples": [
-      {
-        "hanzi": "我的生意终于走上了正轨。",
-        "pinyin": "wǒ de shēng yì zhōng yú zǒu shàng le zhèng guǐ.",
-        "vi": "Công việc kinh doanh của mình cuối cùng cũng đi đúng quỹ đạo.",
-        "audio": "audio/teacher-0e2a67556c3b.mp3",
-        "audioSlow": "audio/slow-261c7358a0fa.mp3"
-      }
-    ],
-    "audio": "audio/teacher-509fb73255af.mp3",
-    "topicId": 24,
-    "ageBand": "7-11"
-  },
-  {
     "id": "w3-128",
     "hanzi": "子",
     "pinyin": "zǐ",
@@ -3071,50 +2307,6 @@
       }
     ],
     "audio": "audio/teacher-ef0bb38c900d.mp3",
-    "topicId": 21,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-130",
-    "hanzi": "除了",
-    "pinyin": "chú le",
-    "meaningVi": "ngoài ra, trừ... ra",
-    "radical": "阝",
-    "level": 3,
-    "frequency": 638,
-    "mnemonic": "Gắn với bộ 阝, ghi nhớ cụm 「除了」 (chú le) = ngoài ra, trừ... ra.",
-    "examples": [
-      {
-        "hanzi": "除了雨天，我都是骑车去上班的。",
-        "pinyin": "chú le yǔ tiān, wǒ dōu shì qí chē qù shàng bān de.",
-        "vi": "Trừ những ngày mưa, mình toàn đạp xe đi làm.",
-        "audio": "audio/teacher-60f30d91ae51.mp3",
-        "audioSlow": "audio/slow-6a8f64967b67.mp3"
-      }
-    ],
-    "audio": "audio/teacher-90fbbf1abf18.mp3",
-    "topicId": 20,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-131",
-    "hanzi": "总是",
-    "pinyin": "zǒng shì",
-    "meaningVi": "luôn luôn",
-    "radical": "心",
-    "level": 3,
-    "frequency": 638,
-    "mnemonic": "Gắn với bộ tâm (trái tim / cảm xúc), ghi nhớ cụm 「总是」 (zǒng shì) = luôn luôn.",
-    "examples": [
-      {
-        "hanzi": "威尼斯的圣马可广场在夏季总是挤满了游客。",
-        "pinyin": "wēi ní sī de shèng mǎ kě guǎng chǎng zài xià jì zǒng shì jǐ mǎn le yóu kè.",
-        "vi": "Quảng trường St. Mark ở Venice luôn đông nghẹt khách du lịch vào mùa hè.",
-        "audio": "audio/teacher-426a2dc711af.mp3",
-        "audioSlow": "audio/slow-d569396c1a47.mp3"
-      }
-    ],
-    "audio": "audio/teacher-d80e7712c9fc.mp3",
     "topicId": 21,
     "ageBand": "7-11"
   },
@@ -3311,27 +2503,6 @@
     "ageBand": "7-11"
   },
   {
-    "id": "w3-141",
-    "hanzi": "辆",
-    "pinyin": "liàng",
-    "meaningVi": "chiếc (lượng từ xe)",
-    "radical": "车",
-    "level": 3,
-    "frequency": 699,
-    "mnemonic": "Gắn với bộ xa (xe cộ), ghi nhớ cụm 「辆」 (liàng) = chiếc (lượng từ xe).",
-    "examples": [
-      {
-        "hanzi": "这条路上的车辆不多。",
-        "pinyin": "zhè tiáo lù shàng de chē liàng bù duō.",
-        "vi": "Con đường này không có nhiều xe đi lại.",
-        "audio": "audio/teacher-3f99dac062f4.mp3"
-      }
-    ],
-    "audio": "audio/teacher-c1d040460310.mp3",
-    "topicId": 20,
-    "ageBand": "7-11"
-  },
-  {
     "id": "w3-142",
     "hanzi": "刚刚",
     "pinyin": "gāng gang",
@@ -3392,50 +2563,6 @@
     ],
     "audio": "audio/teacher-59725c635998.mp3",
     "topicId": 21,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-145",
-    "hanzi": "好像",
-    "pinyin": "hǎo xiàng",
-    "meaningVi": "hình như, hình như là",
-    "radical": "女",
-    "level": 3,
-    "frequency": 738,
-    "mnemonic": "Gắn với bộ nữ (phụ nữ), ghi nhớ cụm 「好像」 (hǎo xiàng) = hình như, hình như là.",
-    "examples": [
-      {
-        "hanzi": "好像我成电灯泡了。我该走了。",
-        "pinyin": "hǎo xiàng wǒ chéng diàn dēng pào le. wǒ gāi zǒu le.",
-        "vi": "Tôi là người thứ ba rùi, vậy phải đi thôi.",
-        "audio": "audio/teacher-e0d835452a80.mp3",
-        "audioSlow": "audio/slow-8afd43a65539.mp3"
-      }
-    ],
-    "audio": "audio/teacher-8c64d20c894a.mp3",
-    "topicId": 22,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-146",
-    "hanzi": "愿意",
-    "pinyin": "yuàn yì",
-    "meaningVi": "bằng lòng, sẵn sàng, muốn",
-    "radical": "心",
-    "level": 3,
-    "frequency": 738,
-    "mnemonic": "Gắn với bộ tâm (trái tim / cảm xúc), ghi nhớ cụm 「愿意」 (yuàn yì) = bằng lòng, sẵn sàng, muốn.",
-    "examples": [
-      {
-        "hanzi": "人人都愿意相信美梦可以成真。",
-        "pinyin": "rén rén dōu yuàn yì xiāng xìn měi mèng kě yǐ chéng zhēn.",
-        "vi": "Ai cũng muốn tin rằng mọi giấc mơ đều có thể trở thành hiện thực.",
-        "audio": "audio/teacher-e251b5b54a95.mp3",
-        "audioSlow": "audio/slow-a435a89e0226.mp3"
-      }
-    ],
-    "audio": "audio/teacher-00504aa8a19a.mp3",
-    "topicId": 23,
     "ageBand": "7-11"
   },
   {
@@ -3651,28 +2778,6 @@
     ],
     "audio": "audio/teacher-368b148f57f2.mp3",
     "topicId": 21,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-157",
-    "hanzi": "马上",
-    "pinyin": "mǎ shàng",
-    "meaningVi": "ngay lập tức, lập tức",
-    "radical": "马",
-    "level": 3,
-    "frequency": 847,
-    "mnemonic": "Gắn với bộ mã (con ngựa), ghi nhớ cụm 「马上」 (mǎ shàng) = ngay lập tức, lập tức.",
-    "examples": [
-      {
-        "hanzi": "不立即解决，那桩事会马上告吹的。",
-        "pinyin": "bù lì jí jiě jué, nà zhuāng shì huì mǎ shàng gào chuī de.",
-        "vi": "Không giải quyết ngay thì việc đó sẽ hỏng bây giờ đây.",
-        "audio": "audio/teacher-2fc41e3c9276.mp3",
-        "audioSlow": "audio/slow-b29132f579d8.mp3"
-      }
-    ],
-    "audio": "audio/teacher-eefc0e3d185d.mp3",
-    "topicId": 23,
     "ageBand": "7-11"
   },
   {
@@ -4063,28 +3168,6 @@
     "ageBand": "7-11"
   },
   {
-    "id": "w3-176",
-    "hanzi": "几乎",
-    "pinyin": "jī hū",
-    "meaningVi": "hầu như, gần như",
-    "radical": "几",
-    "level": 3,
-    "frequency": 1001,
-    "mnemonic": "Gắn với bộ 几, ghi nhớ cụm 「几乎」 (jī hū) = hầu như, gần như.",
-    "examples": [
-      {
-        "hanzi": "在明天前完成报告几乎是不可能的。",
-        "pinyin": "zài míng tiān qián wán chéng bào gào jī hū shì bù kě néng de.",
-        "vi": "Gần như không thể hoàn thành báo cáo trước ngày mai.",
-        "audio": "audio/teacher-066bf20f989c.mp3",
-        "audioSlow": "audio/slow-fc138ebd4879.mp3"
-      }
-    ],
-    "audio": "audio/teacher-74530310af4b.mp3",
-    "topicId": 24,
-    "ageBand": "7-11"
-  },
-  {
     "id": "w3-177",
     "hanzi": "查",
     "pinyin": "chá",
@@ -4295,28 +3378,6 @@
     ],
     "audio": "audio/teacher-757dcc23d394.mp3",
     "topicId": 22,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-187",
-    "hanzi": "后来",
-    "pinyin": "hòu lái",
-    "meaningVi": "sau này, sau đó",
-    "radical": "口",
-    "level": 3,
-    "frequency": 1055,
-    "mnemonic": "Gắn với bộ khẩu (miệng / lời nói), ghi nhớ cụm 「后来」 (hòu lái) = sau này, sau đó.",
-    "examples": [
-      {
-        "hanzi": "我们聊了一会儿，后来就散了。",
-        "pinyin": "wǒ men liáo le yī huìr, hòu lái jiù sàn le.",
-        "vi": "Chúng mình trò chuyện một lúc, sau đó thì giải tán.",
-        "audio": "audio/teacher-728290a0d06f.mp3",
-        "audioSlow": "audio/slow-86f29f690fdc.mp3"
-      }
-    ],
-    "audio": "audio/teacher-eaffa2aaef09.mp3",
-    "topicId": 24,
     "ageBand": "7-11"
   },
   {
@@ -4858,28 +3919,6 @@
     "ageBand": "7-11"
   },
   {
-    "id": "w3-213",
-    "hanzi": "一边",
-    "pinyin": "yī biān",
-    "meaningVi": "vừa... vừa..., một bên",
-    "radical": "一",
-    "level": 3,
-    "frequency": 1241,
-    "mnemonic": "Gắn với nét nhất căn bản, ghi nhớ cụm 「一边」 (yī biān) = vừa... vừa..., một bên.",
-    "examples": [
-      {
-        "hanzi": "她喜欢一边听歌一边做饭。",
-        "pinyin": "tā xǐ huan yī biān tīng gē yī biān zuò fàn.",
-        "vi": "Bạn ấy thích vừa nghe nhạc vừa nấu cơm.",
-        "audio": "audio/teacher-4b892fcac746.mp3",
-        "audioSlow": "audio/slow-f32262ca3d8b.mp3"
-      }
-    ],
-    "audio": "audio/teacher-91a91ecdb80f.mp3",
-    "topicId": 19,
-    "ageBand": "7-11"
-  },
-  {
     "id": "w3-214",
     "hanzi": "鞋",
     "pinyin": "xié",
@@ -5047,28 +4086,6 @@
       }
     ],
     "audio": "audio/teacher-916b3d9aad02.mp3",
-    "topicId": 17,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-222",
-    "hanzi": "遍",
-    "pinyin": "biàn",
-    "meaningVi": "lượt, khắp, lần",
-    "radical": "辶",
-    "level": 3,
-    "frequency": 1358,
-    "mnemonic": "Gắn với bộ xước (con đường / di chuyển), ghi nhớ cụm 「遍」 (biàn) = lượt, khắp, lần.",
-    "examples": [
-      {
-        "hanzi": "不好意思，能请您重复一遍吗？",
-        "pinyin": "bù hǎo yì si, néng qǐng nín chóng fù yī biàn ma?",
-        "vi": "Xin lỗi, bạn có thể nhắc lại giúp mình được không?",
-        "audio": "audio/teacher-7a7dc8384c23.mp3",
-        "audioSlow": "audio/slow-c9140596ed9f.mp3"
-      }
-    ],
-    "audio": "audio/teacher-7c7ef64c6f9e.mp3",
     "topicId": 17,
     "ageBand": "7-11"
   },
@@ -5476,28 +4493,6 @@
       }
     ],
     "audio": "audio/teacher-a4cc7cd79903.mp3",
-    "topicId": 24,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-242",
-    "hanzi": "大概",
-    "pinyin": "dà gài",
-    "meaningVi": "đại khái, có lẽ, khoảng",
-    "radical": "大",
-    "level": 3,
-    "frequency": 1611,
-    "mnemonic": "Gắn với bộ đại (to lớn), ghi nhớ cụm 「大概」 (dà gài) = đại khái, có lẽ, khoảng.",
-    "examples": [
-      {
-        "hanzi": "警察大概从一个月前就开始找被偷物品了。",
-        "pinyin": "jǐng chá dà gài cóng yī ge yuè qián jiù kāi shǐ zhǎo bèi tōu wù pǐn le.",
-        "vi": "Cảnh sát đã bắt đầu tìm kiếm đồ bị trộm từ khoảng một tháng trước.",
-        "audio": "audio/teacher-ba9e6e1dd035.mp3",
-        "audioSlow": "audio/slow-b954f7076202.mp3"
-      }
-    ],
-    "audio": "audio/teacher-d4ab92933cf9.mp3",
     "topicId": 24,
     "ageBand": "7-11"
   },
@@ -6378,28 +5373,6 @@
     ],
     "audio": "audio/teacher-7bf4593697a7.mp3",
     "topicId": 22,
-    "ageBand": "7-11"
-  },
-  {
-    "id": "w3-283",
-    "hanzi": "的话",
-    "pinyin": "de huà",
-    "meaningVi": "nếu như, nếu",
-    "radical": "白",
-    "level": 3,
-    "frequency": 2226,
-    "mnemonic": "Gắn với bộ bạch (màu trắng), ghi nhớ cụm 「的话」 (de huà) = nếu như, nếu.",
-    "examples": [
-      {
-        "hanzi": "如果你爱我的话，也要爱我的狗。",
-        "pinyin": "rú guǒ nǐ ài wǒ de huà, yě yào ài wǒ de gǒu.",
-        "vi": "Thương em thương cả đường đi lối về.",
-        "audio": "audio/teacher-c79f97f61be6.mp3",
-        "audioSlow": "audio/slow-83fab1fdc9ef.mp3"
-      }
-    ],
-    "audio": "audio/teacher-761500f5fe79.mp3",
-    "topicId": 20,
     "ageBand": "7-11"
   },
   {
