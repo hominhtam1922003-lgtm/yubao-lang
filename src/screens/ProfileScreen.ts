@@ -2,6 +2,9 @@ import { renderAppShell } from '../components/AppShell';
 import { renderCloudSyncIndicatorHtml } from '../components/CloudSyncIndicator';
 import { openAuthModalWithComplianceGate } from '../services/childComplianceGuard';
 import { flushCloudSyncQueueNow, getCloudSyncStatusSnapshot } from '../services/cloudSyncQueue';
+import { compactOldAttemptLogs } from '../services/attemptLogCompactor';
+import { resolveAnonymousContentTelemetryOptIn } from '../services/weaknessProfile';
+import { safeScopedGetItem, safeScopedSetItem } from '../services/storageGuard';
 import { requestDeleteAccountFlow } from '../components/DeleteAccountModal';
 import { openParentGateModal } from '../components/ParentGateModal';
 import { openSignOutConfirmModal } from '../components/SignOutConfirmModal';
@@ -75,6 +78,14 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
   const enScore = getYubaoScore('en');
   const jaScore = getYubaoScore('ja');
   let syncNotice = '';
+  const TELEMETRY_OPTIN_KEY = 'yubao-anonymous-telemetry-optin-v1';
+  const readTelemetryOptIn = () =>
+    resolveAnonymousContentTelemetryOptIn(
+      settings,
+      safeScopedGetItem(TELEMETRY_OPTIN_KEY) === '1',
+    );
+  // YL-146 (D-05): Tự nén sự kiện thô quá 90 ngày lúc mở Hồ sơ (không chặn render)
+  void compactOldAttemptLogs().catch(() => {});
 
   const langsActive = (zhDone > 0 ? 1 : 0) + (enP.completedSteps.length > 0 ? 1 : 0) + (jaP.completedSteps.length > 0 ? 1 : 0);
   const totalSymbols = zhHanzi + enP.masteredSymbols.length + jaP.masteredSymbols.length;
@@ -382,13 +393,30 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
             )
             .join('')}
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);margin-bottom:12px;">
           <div>
             <div style="font-size:13px;font-weight:800;color:var(--ac-ink);">Gửi giọng nói chấm phát âm Web Speech (Apple/Google)</div>
             <div style="font-size:12px;color:var(--ac-muted);">Trạng thái: <strong data-pr-voice-state>${isVoiceCloudAllowedForSettings(settings) ? 'Đang bật' : 'Đang tắt'}</strong> · Cần Cổng phụ huynh để thay đổi</div>
           </div>
           <button type="button" class="btn btn-sm btn-soft" data-pr-toggle-voice-cloud>${isVoiceCloudAllowedForSettings(settings) ? 'Tắt gửi giọng' : 'Bật gửi giọng'}</button>
         </div>
+        ${(() => {
+          const isExplicitAdult = settings.ageBand === 'adult';
+          const telemetryOn = readTelemetryOptIn();
+          return `
+            <div data-pr-telemetry-card data-telemetry-locked="${isExplicitAdult ? '0' : '1'}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);margin-bottom:16px;">
+              <div style="flex:1;min-width:220px;">
+                <div style="font-size:13px;font-weight:800;color:var(--ac-ink);">Đóng góp thống kê ẩn danh phát hiện câu hỏi hỏng (tách biệt đồng bộ tài khoản)</div>
+                <div style="font-size:12px;color:var(--ac-muted);line-height:1.45;">
+                  Trạng thái: <strong data-pr-telemetry-state>${telemetryOn ? 'Đang bật (Người lớn tự chọn)' : isExplicitAdult ? 'Đang tắt (mặc định)' : 'Khoá cứng tắt (bảo vệ trẻ em · chỉ mở cho hồ sơ Người lớn)'}</strong> · 0 tên/email/đáp án gõ tự do · ngưỡng chống tái định danh ≥ 10 người học.
+                </div>
+              </div>
+              <button type="button" class="btn btn-sm ${telemetryOn ? 'btn-comm' : 'btn-soft'}" data-pr-toggle-telemetry ${isExplicitAdult ? '' : 'disabled aria-disabled="true"'}>
+                ${isExplicitAdult ? (telemetryOn ? 'Tắt đóng góp ẩn danh' : 'Bật đóng góp ẩn danh') : 'Đã khoá tắt'}
+              </button>
+            </div>
+          `;
+        })()}
         <div style="font-size:13px;font-weight:700;color:var(--ac-muted);margin-bottom:8px;">Mục tiêu mỗi ngày:</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
           ${([5, 10, 15, 20] as const)
@@ -582,6 +610,20 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
           render();
         },
       });
+    });
+    body.querySelector<HTMLButtonElement>('[data-pr-toggle-telemetry]')?.addEventListener('click', () => {
+      if (settings.ageBand !== 'adult') {
+        safeScopedSetItem(TELEMETRY_OPTIN_KEY, '0', 'profile:telemetry-locked-child');
+        syncNotice = 'Hồ sơ trẻ em hoặc chưa khai tuổi luôn khoá cứng tắt thống kê ẩn danh (D-02 / YL-140).';
+        render();
+        return;
+      }
+      const next = !readTelemetryOptIn();
+      safeScopedSetItem(TELEMETRY_OPTIN_KEY, next ? '1' : '0', 'profile:telemetry-toggle');
+      syncNotice = next
+        ? 'Đã bật đóng góp thống kê ẩn danh phát hiện câu hỏi hỏng (0 thông tin cá nhân, 0 đáp án gõ tự do).'
+        : 'Đã tắt đóng góp thống kê ẩn danh.';
+      render();
     });
     body.querySelectorAll<HTMLElement>('[data-pr-goal]').forEach((b) => {
       b.addEventListener('click', async () => {
