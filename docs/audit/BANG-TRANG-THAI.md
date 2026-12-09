@@ -47,7 +47,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-039 | Safari ITP xoá dữ liệu học local sau 7 ngày (nhóm người dùng tab Safari) | A |  | ĐANG LÀM *(A làm phần engine/lưu trữ SPEC-YL-039)* |
 | YL-040 | Deploy nhầm bản cũ + service worker giữ bản cũ + không giám sát (cụm vận hành đã | K |  | ĐÃ ĐÓNG |
 | YL-041 | Streak cứng: gãy streak làm người học bỏ hẳn | A |  | ĐÃ ĐÓNG |
-| YL-042 | Điểm tiến bộ gộp 1 số + gán nhãn chứng chỉ giả | A |  | ĐANG LÀM *(A làm phần engine 3 lớp SPEC-YL-042)* |
+| YL-042 | Điểm tiến bộ gộp 1 số + gán nhãn chứng chỉ giả | A |  | CHỜ NGHIỆM THU *(A xong phần engine 3 lớp coverage/verified/canDo + gỡ nhãn HSK/CEFR/JLPT giả trong yubaoScore.ts + test PASS; phần UI 5 màn hình chờ B)* |
 | YL-043 | Vòng nghe chưa chuẩn hoá: Radio hiện transcript ngay + phát bằng Web Speech TTS |  |  | CHƯA LÀM *(N đã xử lý + đặc tả SPEC-YL-043, SPEC ĐẠT CHUẨN — Gaia đã duyệt ở lượt 8, chờ thi công)* |
 | YL-044 | 2 file EN bị cắt cụt ở "o'clock" — audio đọc ra "backslash", tra cứu không bao g |  |  | ĐÃ ĐÓNG |
 | YL-045 | 246 câu ZH đọc quá nhanh cho cấp độ (gồm 37 câu HSK 1) | C |  | ĐÃ ĐÓNG |
@@ -100,7 +100,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-093 | Đổi số điện thoại/mất email — mất kênh khôi phục duy nhất |  |  | ĐÃ ĐÓNG *(chấp nhận rủi ro — Gaia duyệt theo uỷ quyền của user 09/12/2026, đã rà từng mã)* |
 | YL-094 | Trẻ tự đăng ký sai thông tin (tuổi/email/cấp độ), không sửa được |  |  | ĐÃ ĐÓNG |
 | YL-095 | Đăng nhập qua Google/Apple bị mất phía nhà cung cấp (khoá/xoá tài khoản, đổi App |  |  | ĐÃ ĐÓNG *(chấp nhận rủi ro — Gaia duyệt theo uỷ quyền của user 09/12/2026, đã rà từng mã)* |
-| YL-096 | Xoá tài khoản nhầm/phụ huynh yêu cầu xoá — xoá cứng không hoàn tác hoặc xoá sót  | A |  | CHỜ NGHIỆM THU *(engine ĐẠT lượt 8: deleteAccountCompletely + purgeAllScopedKeysForUid, test yl096 2/2; còn chờ B làm UI DeleteAccountModal)* |
+| YL-096 | Xoá tài khoản nhầm/phụ huynh yêu cầu xoá — xoá cứng không hoàn tác hoặc xoá sót  | A+B |  | ĐANG LÀM *(engine A đã ĐẠT lượt 8; B đang làm UI DeleteAccountModal theo SPEC-YL-096)* |
 | YL-097 | Chính đáp án đúng trong dữ liệu sai chính tả/ngữ pháp (các ca ngoài YL-022..026) |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-098 | Rò rỉ đáp án theo vị trí + học thuộc vị trí đáp án |  |  | ĐÃ ĐÓNG |
 | YL-099 | Học tủ theo pattern của bộ sinh bài (gaming the generator) |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |

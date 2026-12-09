@@ -97,10 +97,19 @@ export function countValidLangSymbols(lang: 'en' | 'ja', symbols: readonly strin
   return valid.size;
 }
 
+export type StageIndex = 1 | 2 | 3 | 4;
+
 export interface MockBestRecord {
   zh?: number; // 0..100
   en?: number;
   ja?: number;
+  /** Chặng cao nhất đã vượt mốc kiểm tra nội bộ >= 70% theo ngôn ngữ (YL-042). */
+  verifiedStages?: Partial<Record<ActiveLanguage, StageIndex>>;
+}
+
+function sanitizeStage(raw: unknown): StageIndex | undefined {
+  if (raw === 1 || raw === 2 || raw === 3 || raw === 4) return raw;
+  return undefined;
 }
 
 export function loadMockBestScores(): MockBestRecord {
@@ -115,22 +124,45 @@ export function loadMockBestScores(): MockBestRecord {
       }
       return {};
     }
+    const rawStages = verified.data.verifiedStages;
+    const verifiedStages: Partial<Record<ActiveLanguage, StageIndex>> = {};
+    if (rawStages && typeof rawStages === 'object') {
+      const sz = sanitizeStage(rawStages.zh);
+      const se = sanitizeStage(rawStages.en);
+      const sj = sanitizeStage(rawStages.ja);
+      if (sz) verifiedStages.zh = sz;
+      if (se) verifiedStages.en = se;
+      if (sj) verifiedStages.ja = sj;
+    }
     return {
       zh: typeof verified.data.zh === 'number' ? Math.max(0, Math.min(100, Math.round(verified.data.zh))) : undefined,
       en: typeof verified.data.en === 'number' ? Math.max(0, Math.min(100, Math.round(verified.data.en))) : undefined,
       ja: typeof verified.data.ja === 'number' ? Math.max(0, Math.min(100, Math.round(verified.data.ja))) : undefined,
+      ...(Object.keys(verifiedStages).length > 0 ? { verifiedStages } : {}),
     };
   } catch {
     return {};
   }
 }
 
-export function saveMockBestScore(lang: ActiveLanguage, pct: number): boolean {
+export function saveMockBestScore(lang: ActiveLanguage, pct: number, stage?: StageIndex): boolean {
   const cur = loadMockBestScores();
   const prev = cur[lang] ?? 0;
   const clean = Math.max(0, Math.min(100, Math.round(pct)));
+  let changed = false;
   if (clean > prev) {
     cur[lang] = clean;
+    changed = true;
+  }
+  const cleanStage = sanitizeStage(stage);
+  if (clean >= 70 && cleanStage) {
+    const prevStage = cur.verifiedStages?.[lang] ?? 0;
+    if (cleanStage > prevStage) {
+      cur.verifiedStages = { ...(cur.verifiedStages ?? {}), [lang]: cleanStage };
+      changed = true;
+    }
+  }
+  if (changed) {
     return safeScopedSetItem(MOCK_BEST_KEY, wrapSignedStore(MOCK_BEST_KEY, cur), `yubaoScore:saveMockBest(${lang})`);
   }
   return false;
@@ -140,17 +172,90 @@ export function clearMockBestScores(): void {
   safeScopedRemoveItem(MOCK_BEST_KEY, 'yubaoScore:clear');
 }
 
+/** Bảng Can-do đời thường 4 chặng × 3 ngôn ngữ — 0 dùng tên kỳ thi khảo thí HSK/CEFR/JLPT (YL-042, D-09, D-10). */
+export const STAGE_CAN_DO_VI: Record<ActiveLanguage, Record<StageIndex, string>> = {
+  zh: {
+    1: 'Chào hỏi, tự giới thiệu, hỏi giá và giao tiếp cơ bản hằng ngày.',
+    2: 'Kể chuyện sinh hoạt, đi lại, mua sắm và hỏi đường bằng câu ngắn.',
+    3: 'Trao đổi công việc/học tập quen thuộc và đọc đoạn văn ngắn.',
+    4: 'Diễn đạt quan điểm và đọc hiểu tình huống đa dạng theo chương trình Yubao.',
+  },
+  en: {
+    1: 'Chào hỏi, giới thiệu bản thân, hỏi giờ/giá và trò chuyện tình huống ngắn.',
+    2: 'Kể lại thói quen, lịch trình hằng ngày, mua sắm và đi du lịch cơ bản.',
+    3: 'Thảo luận chủ đề học tập, công việc quen thuộc và viết đoạn phản hồi rõ ý.',
+    4: 'Trình bày quan điểm mạch lạc và đọc hiểu văn bản đời sống đa dạng theo chương trình Yubao.',
+  },
+  ja: {
+    1: 'Đọc bảng chữ cái Kana, chào hỏi lịch sự, tự giới thiệu và gọi món cơ bản.',
+    2: 'Hỏi đường, mua sắm, nói về thời gian, gia đình và sinh hoạt hằng ngày.',
+    3: 'Kể trải nghiệm, xin phép, bày tỏ mong muốn và đọc mẩu hội thoại ngắn quen thuộc.',
+    4: 'Trao đổi ý kiến trong tình huống đời sống/học tập đa dạng theo chương trình Yubao.',
+  },
+};
+
+export interface ProgressCoverageLayer {
+  completedSteps: number;
+  targetSteps: number;
+  symbolsMastered: number;
+  targetSymbols: number;
+  legendaries: number;
+  targetLegendaries: number;
+  /** Tỉ lệ khối lượng chương trình đã học qua (0..100%). */
+  coveragePct: number;
+  /** Chặng lộ trình hiện tại theo khối lượng học (1..4). */
+  currentStage: StageIndex;
+}
+
+export interface ProgressVerifiedLayer {
+  /** Chỉ true khi người học đã hoàn thành ít nhất 1 bài kiểm tra nội bộ (mockBestPct > 0). */
+  hasVerifiedAttempt: boolean;
+  /** True khi đạt mốc kiểm tra nội bộ >= 70%. */
+  passedInternalBenchmark: boolean;
+  mockBestPct: number;
+  /** Chặng cao nhất đã vượt mốc >= 70% (lưu theo chặng trong mock-best store, null nếu chưa đạt). */
+  verifiedStage: StageIndex | null;
+  /** Nhãn trung thực: "Chưa kiểm chứng (chưa làm bài kiểm tra)" hoặc "Đã kiểm chứng nội bộ · Cao nhất X%". */
+  statusLabelVi: string;
+}
+
+export interface ProgressCanDoLayer {
+  /** Số mục tiêu năng lực thực tế (Can-do) đã mở khoá theo chặng đã hoàn thành (0..4). */
+  unlockedCount: number;
+  totalCount: 4;
+  /** Mô tả đời thường bằng tiếng Việt cho phụ huynh/người học (không dùng mã chứng chỉ). */
+  currentCanDoVi: string;
+  items: { stage: StageIndex; unlocked: boolean; descriptionVi: string }[];
+}
+
 export interface YubaoScoreSummary {
   lang: ActiveLanguage;
-  score: number; // 0..120
+  /** Giữ tương thích ngược DT2-073/DT2-074 (chỉ số nội bộ phụ trợ 0..120). */
+  score: number;
+  /** Giữ tương thích ngược type; KHÔNG dùng để in nhãn chứng chỉ đã đạt trên UI. */
   cefrBand: 'A1' | 'A2' | 'B1' | 'B2';
-  /** Mức tiến độ nội bộ theo lộ trình 4 chặng (KHÔNG thay thế chứng chỉ khảo thí độc lập — DT2-073). */
+  /**
+   * YL-042:
+   * - Khi `mockBestPct === 0`: CHỈ trả `"Chặng N · Chưa kiểm chứng"` (0 chứa HSK/A1-B2/N5-N3!).
+   * - Khi `mockBestPct > 0`: trả `"Chặng N · Kiểm tra nội bộ X%"` (0 tuyên bố chứng chỉ khảo thí).
+   */
   levelBand: string;
-  /** Nhãn tiến độ nội bộ minh bạch theo lộ trình học (DT2-073, DT2-074). */
+  /** Giữ tương thích ngược DT2-073: `"Tiến độ nội bộ · Chặng N (Chương trình Yubao)"` (bỏ khẳng định HSK/CEFR/JLPT theo D-09/D-10). */
   certLabel: string;
   nextMilestone: number;
   mockBestPct: number;
+  /** 3 LỚP TIẾN BỘ ĐỘC LẬP — BẮT BUỘC DÙNG ĐỂ RENDER UI (YL-042). */
+  coverage: ProgressCoverageLayer;
+  verified: ProgressVerifiedLayer;
+  canDo: ProgressCanDoLayer;
 }
+
+const CAN_DO_THRESHOLDS: Record<StageIndex, number> = {
+  1: 25,
+  2: 50,
+  3: 75,
+  4: 95,
+};
 
 export function calculateYubaoScoreFromMetrics(opts: {
   lang: ActiveLanguage;
@@ -161,61 +266,90 @@ export function calculateYubaoScoreFromMetrics(opts: {
   legendaries: number;
   targetLegendaries?: number;
   mockBestPct: number;
+  verifiedStage?: StageIndex | null;
 }): YubaoScoreSummary {
-  const stepPts = Math.min(60, Math.round((Math.max(0, opts.completedSteps) / Math.max(1, opts.targetSteps)) * 60));
-  const symPts = Math.min(24, Math.round((Math.max(0, opts.symbolsMastered) / Math.max(1, opts.targetSymbols)) * 24));
+  const safeCompleted = Math.max(0, opts.completedSteps);
+  const safeTargetSteps = Math.max(1, opts.targetSteps);
+  const safeSymbols = Math.max(0, opts.symbolsMastered);
+  const safeTargetSymbols = Math.max(1, opts.targetSymbols);
+  const safeLeg = Math.max(0, opts.legendaries);
   const targetLeg = Math.max(1, opts.targetLegendaries ?? 4);
-  const legPts = Math.min(16, Math.round((Math.max(0, opts.legendaries) / targetLeg) * 16));
-  const mockPts = Math.min(20, Math.round((Math.max(0, Math.min(100, opts.mockBestPct)) / 100) * 20));
+  const cleanMockPct = Math.max(0, Math.min(100, Math.round(opts.mockBestPct)));
+
+  const stepPts = Math.min(60, Math.round((safeCompleted / safeTargetSteps) * 60));
+  const symPts = Math.min(24, Math.round((safeSymbols / safeTargetSymbols) * 24));
+  const legPts = Math.min(16, Math.round((safeLeg / targetLeg) * 16));
+  const mockPts = Math.min(20, Math.round((cleanMockPct / 100) * 20));
   const score = Math.max(0, Math.min(120, stepPts + symPts + legPts + mockPts));
 
   const cefrBand: 'A1' | 'A2' | 'B1' | 'B2' =
     score >= 90 ? 'B2' : score >= 60 ? 'B1' : score >= 30 ? 'A2' : 'A1';
 
-  // Nhãn minh bạch: điểm tiến độ nội bộ theo lộ trình (KHÔNG tuyên bố tương đương chứng chỉ khảo thí — DT2-073)
-  const certLabel =
-    opts.lang === 'zh'
-      ? score >= 90
-        ? 'Tiến độ nội bộ · Chặng 4 (Mục tiêu HSK 4)'
-        : score >= 60
-          ? 'Tiến độ nội bộ · Chặng 3 (Mục tiêu HSK 3)'
-          : score >= 30
-            ? 'Tiến độ nội bộ · Chặng 2 (Mục tiêu HSK 2)'
-            : 'Tiến độ nội bộ · Chặng 1 (Mục tiêu HSK 1)'
-      : opts.lang === 'en'
-        ? score >= 90
-          ? 'Tiến độ nội bộ · Chặng 4 (Mục tiêu B2)'
-          : score >= 60
-            ? 'Tiến độ nội bộ · Chặng 3 (Mục tiêu B1)'
-            : score >= 30
-              ? 'Tiến độ nội bộ · Chặng 2 (Mục tiêu A2)'
-              : 'Tiến độ nội bộ · Chặng 1 (Mục tiêu A1)'
-        : score >= 90
-          ? 'Tiến độ nội bộ · Chặng 4 (Mục tiêu N3)'
-          : score >= 60
-            ? 'Tiến độ nội bộ · Chặng 3 (Mục tiêu N4)'
-            : score >= 30
-              ? 'Tiến độ nội bộ · Chặng 2 (Mục tiêu N5+)'
-              : 'Tiến độ nội bộ · Chặng 1 (Mục tiêu N5)';
+  // Lớp 1: Đã học qua (coverage) — thuần khối lượng chương trình, KHÔNG cộng lẫn điểm kiểm tra
+  const stepRatio = Math.min(1, safeCompleted / safeTargetSteps);
+  const symRatio = Math.min(1, safeSymbols / safeTargetSymbols);
+  const legRatio = Math.min(1, safeLeg / targetLeg);
+  const coveragePct = Math.max(0, Math.min(100, Math.round((stepRatio * 0.6 + symRatio * 0.24 + legRatio * 0.16) * 100)));
+  const currentStage: StageIndex =
+    coveragePct >= 75 ? 4 : coveragePct >= 50 ? 3 : coveragePct >= 25 ? 2 : 1;
 
-  const levelBand =
-    opts.lang === 'zh'
-      ? score >= 90
-        ? 'Chặng 4 · HSK 4'
-        : score >= 60
-          ? 'Chặng 3 · HSK 3'
-          : score >= 30
-            ? 'Chặng 2 · HSK 2'
-            : 'Chặng 1 · HSK 1'
-      : opts.lang === 'en'
-        ? `Chặng ${score >= 90 ? 4 : score >= 60 ? 3 : score >= 30 ? 2 : 1} · ${cefrBand}`
-        : score >= 90
-          ? 'Chặng 4 · N3'
-          : score >= 60
-            ? 'Chặng 3 · N4'
-            : score >= 30
-              ? 'Chặng 2 · N5+'
-              : 'Chặng 1 · N5';
+  const coverage: ProgressCoverageLayer = {
+    completedSteps: safeCompleted,
+    targetSteps: safeTargetSteps,
+    symbolsMastered: safeSymbols,
+    targetSymbols: safeTargetSymbols,
+    legendaries: safeLeg,
+    targetLegendaries: targetLeg,
+    coveragePct,
+    currentStage,
+  };
+
+  // Lớp 2: Đã kiểm chứng (verified) — độc lập với khối lượng đã học qua
+  const hasVerifiedAttempt = cleanMockPct > 0;
+  const passedInternalBenchmark = cleanMockPct >= 70;
+  const verifiedStage: StageIndex | null = passedInternalBenchmark
+    ? sanitizeStage(opts.verifiedStage) ?? null
+    : null;
+  const verified: ProgressVerifiedLayer = {
+    hasVerifiedAttempt,
+    passedInternalBenchmark,
+    mockBestPct: cleanMockPct,
+    verifiedStage,
+    statusLabelVi: hasVerifiedAttempt
+      ? `Đã kiểm chứng nội bộ · Cao nhất ${cleanMockPct}%`
+      : 'Chưa kiểm chứng (chưa làm bài kiểm tra)',
+  };
+
+  // Lớp 3: Mục tiêu Can-do đời thường (0 dùng mã chứng chỉ khảo thí)
+  const canDoMap = STAGE_CAN_DO_VI[opts.lang];
+  const canDoItems = ([1, 2, 3, 4] as StageIndex[]).map((stage) => {
+    const unlocked =
+      coveragePct >= CAN_DO_THRESHOLDS[stage] ||
+      (verifiedStage !== null && verifiedStage >= stage);
+    return {
+      stage,
+      unlocked,
+      descriptionVi: canDoMap[stage],
+    };
+  });
+  const unlockedItems = canDoItems.filter((it) => it.unlocked);
+  const currentCanDoVi =
+    unlockedItems.length > 0
+      ? unlockedItems[unlockedItems.length - 1].descriptionVi
+      : 'Đang xây nền tảng chặng 1 — hoàn thành các bài đầu tiên để mở mốc Can-do đầu tiên.';
+  const canDo: ProgressCanDoLayer = {
+    unlockedCount: unlockedItems.length,
+    totalCount: 4,
+    currentCanDoVi,
+    items: canDoItems,
+  };
+
+  // Nhãn trung thực: TUYỆT ĐỐI không gắn HSK / CEFR / A1-B2 / JLPT / N5-N3 ở dạng đã đạt
+  const stageNum: StageIndex = score >= 90 ? 4 : score >= 60 ? 3 : score >= 30 ? 2 : 1;
+  const certLabel = `Tiến độ nội bộ · Chặng ${stageNum} (Chương trình Yubao)`;
+  const levelBand = hasVerifiedAttempt
+    ? `Chặng ${stageNum} · Kiểm tra nội bộ ${cleanMockPct}%`
+    : `Chặng ${stageNum} · Chưa kiểm chứng`;
 
   const nextMilestone = score < 30 ? 30 : score < 60 ? 60 : score < 90 ? 90 : 120;
 
@@ -226,13 +360,17 @@ export function calculateYubaoScoreFromMetrics(opts: {
     levelBand,
     certLabel,
     nextMilestone,
-    mockBestPct: opts.mockBestPct,
+    mockBestPct: cleanMockPct,
+    coverage,
+    verified,
+    canDo,
   };
 }
 
 export function getYubaoScore(lang: ActiveLanguage): YubaoScoreSummary {
   const mocks = loadMockBestScores();
   const mockBestPct = mocks[lang] ?? 0;
+  const verifiedStage = mocks.verifiedStages?.[lang] ?? null;
   const denom = YUBAO_SCORE_DENOMINATORS[lang];
 
   if (lang === 'zh') {
@@ -245,6 +383,7 @@ export function getYubaoScore(lang: ActiveLanguage): YubaoScoreSummary {
       legendaries: countValidZhLegendaries(getDuoLegendaryKeys()),
       targetLegendaries: denom.targetLegendaries,
       mockBestPct,
+      verifiedStage,
     });
   }
 
@@ -258,5 +397,6 @@ export function getYubaoScore(lang: ActiveLanguage): YubaoScoreSummary {
     legendaries: countValidLangLegendaries(lp.legendaryUnits),
     targetLegendaries: denom.targetLegendaries,
     mockBestPct,
+    verifiedStage,
   });
 }
