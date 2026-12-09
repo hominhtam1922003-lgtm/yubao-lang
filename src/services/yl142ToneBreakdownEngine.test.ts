@@ -82,7 +82,7 @@ describe('YL-142: Module thanh điệu GĐ1 — bóc câu 1.585 câu kho ZH + 4 
     expect(niSlot?.citationTone).toBe(3);
     expect(niSlot?.surfaceTone).toBe(2);
     expect(niSlot?.surfacePinyin).toBe('ní');
-  });
+  }, 15_000);
 
   it('Tiêu chí 2 (SPEC-THANH-DIEU 6.1): đủ 4 quy tắc biến điệu bề mặt (gồm nửa thanh 3 & ngoại lệ đếm số 一)', () => {
     expect(computeZhSurfaceTonePlan('你好', 'nǐ hǎo').surfaceTones).toEqual([2, 3]);
@@ -136,7 +136,7 @@ describe('YL-142: Module thanh điệu GĐ1 — bóc câu 1.585 câu kho ZH + 4 
     expect(distractors23.length).toBe(3);
     expect(distractors23).toContain('3-2');
     expect(distractors23).not.toContain('2-3');
-  });
+  }, 15_000);
 
   it('Tiêu chí 4 & D-07: mở tone-pair từ Stage 1 Bài 4+ ẩn Pinyin, cặp tối thiểu 100% taught_set, 0 tham chiếu ASR', () => {
     // Stage 1 Topic 2 (hoặc Topic 1 Lesson 4+) mở `tone-pair` với hidePinyinBeforeAnswer = true

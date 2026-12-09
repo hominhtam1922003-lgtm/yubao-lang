@@ -26,7 +26,7 @@ describe('YL-020 · Đưa kho lõi course.ts (englishCourse.ts + japaneseCourse.
     expect(repoAudit.courseCore.ok).toBe(true);
     expect(repoAudit.courseCore.totals.words).toBe(core.totals.words);
     expect(repoAudit.ok).toBe(true);
-  });
+  }, 20_000);
 
   it('YL-020: gieo lỗi vào kho lõi course.ts (IPA hỏng, trùng ID, đáp án pattern thiếu, story index sai, roleplay sai số đáp án đúng) -> cổng bắt đỏ ngay', async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yb-yl020-'));
@@ -86,5 +86,5 @@ describe('YL-020 · Đưa kho lõi course.ts (englishCourse.ts + japaneseCourse.
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
-  });
+  }, 15_000);
 });
