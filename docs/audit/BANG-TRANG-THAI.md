@@ -44,10 +44,10 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-036 | Hồ sơ build ghi 6.682 file audio — thực tế 8.463 file | K |  | ĐÃ ĐÓNG |
 | YL-037 | 66 file audio mồ côi không nội dung nào trỏ tới | C |  | ĐÃ ĐÓNG |
 | YL-038 | 1.789 file audio không gắn được câu gốc — không đối chiếu ASR được |  |  | CHƯA LÀM |
-| YL-039 | Safari ITP xoá dữ liệu học local sau 7 ngày (nhóm người dùng tab Safari) |  |  | CHƯA LÀM *(N đã xử lý + đặc tả SPEC-YL-039, SPEC ĐẠT CHUẨN — Gaia đã duyệt ở lượt 8, chờ thi công)* |
+| YL-039 | Safari ITP xoá dữ liệu học local sau 7 ngày (nhóm người dùng tab Safari) | A |  | ĐANG LÀM *(A làm phần engine/lưu trữ SPEC-YL-039)* |
 | YL-040 | Deploy nhầm bản cũ + service worker giữ bản cũ + không giám sát (cụm vận hành đã | K |  | ĐÃ ĐÓNG |
 | YL-041 | Streak cứng: gãy streak làm người học bỏ hẳn | A |  | ĐÃ ĐÓNG |
-| YL-042 | Điểm tiến bộ gộp 1 số + gán nhãn chứng chỉ giả |  |  | CHƯA LÀM *(N đã xử lý + đặc tả SPEC-YL-042, SPEC ĐẠT CHUẨN — Gaia đã duyệt ở lượt 8, chờ thi công)* |
+| YL-042 | Điểm tiến bộ gộp 1 số + gán nhãn chứng chỉ giả | A |  | ĐANG LÀM *(A làm phần engine 3 lớp SPEC-YL-042)* |
 | YL-043 | Vòng nghe chưa chuẩn hoá: Radio hiện transcript ngay + phát bằng Web Speech TTS |  |  | CHƯA LÀM *(N đã xử lý + đặc tả SPEC-YL-043, SPEC ĐẠT CHUẨN — Gaia đã duyệt ở lượt 8, chờ thi công)* |
 | YL-044 | 2 file EN bị cắt cụt ở "o'clock" — audio đọc ra "backslash", tra cứu không bao g |  |  | ĐÃ ĐÓNG |
 | YL-045 | 246 câu ZH đọc quá nhanh cho cấp độ (gồm 37 câu HSK 1) | C |  | ĐÃ ĐÓNG |
@@ -88,7 +88,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-081 | File sao lưu mất/bị sửa/nhập nhầm bản cũ ghi đè bản mới |  |  | ĐÃ ĐÓNG |
 | YL-082 | Nâng cấp app đổi schema — migration gãy, dữ liệu cũ không đọc được | A |  | ĐÃ ĐÓNG |
 | YL-083 | Hai tab/hai cửa sổ mở cùng lúc ghi đè, tranh chấp nhau |  |  | ĐÃ ĐÓNG |
-| YL-084 | Quota localStorage/IndexedDB đầy vì dữ liệu phình — ghi mới thất bại im lặng |  |  | CHƯA LÀM *(N đã xử lý + đặc tả SPEC-YL-084, SPEC ĐẠT CHUẨN — Gaia đã duyệt ở lượt 8, chờ thi công)* |
+| YL-084 | Quota localStorage/IndexedDB đầy vì dữ liệu phình — ghi mới thất bại im lặng | A |  | ĐANG LÀM *(A làm phần engine DB/quota SPEC-YL-084)* |
 | YL-085 | Quên mật khẩu, không khôi phục được — mất tài khoản + tiến độ |  |  | ĐÃ ĐÓNG |
 | YL-086 | Đăng nhập kẹt vòng lặp — thành công nhưng bị đá về màn hình đăng nhập |  |  | ĐÃ ĐÓNG |
 | YL-087 | Học khách lâu ngày rồi đăng ký — dữ liệu khách bị mất/gán nhầm |  |  | ĐÃ ĐÓNG |
@@ -176,7 +176,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-013 | 15 file audio hội thoại điền khuyết đọc cả ký tự `___` thành tiếng "下划线" | C |  | ĐÃ ĐÓNG |
 | DT2-014 | 64 file audio mồ côi thật (3,6%) — không xác định được nguồn sau 2 vòng khôi phụ | C |  | ĐÃ ĐÓNG |
 | DT2-015 | 65 file gần khớp 0,80–0,92 — ánh xạ khả năng cao đúng nhưng chưa ai chốt | C |  | ĐÃ ĐÓNG |
-| DT2-016 | 15 file từ đơn ZH nghi đọc sai + 4 file chưa kết luận — chờ nghe người thật | C |  | CHỜ NGHIỆM THU *(gói nghe thử CHƯA ĐẠT ở lượt 8: file dt2-016-human-ear.html không có trong repo — 0/19 file; dữ kiện máy hiện có chỉ 14 entry, 0 kết luận tai người — chờ user nghe chốt, không đóng)* |
+| DT2-016 | 15 file từ đơn ZH nghi đọc sai + 4 file chưa kết luận — chờ nghe người thật | C |  | ĐANG LÀM *(Gaia chốt vòng 1: 10 PASS / 9 FAIL — đang sinh lại 8 file + kiểm 着)* |
 | DT2-017 | 4 IPA tiếng Anh sai xác nhận (gồm 1 ca mất 2 nguyên âm) | C |  | ĐÃ ĐÓNG |
 | DT2-018 | Ký hiệu ɒ chỉ xuất hiện đúng 1 lần trong toàn bộ dữ liệu |  |  | CHƯA LÀM |
 | DT2-019 | Cache audio/strokes không có trần + không xin quyền lưu bền (nối YL-039) | A |  | ĐÃ ĐÓNG |
