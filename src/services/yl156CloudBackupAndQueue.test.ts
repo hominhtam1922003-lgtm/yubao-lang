@@ -109,7 +109,7 @@ describe('YL-156 · Bản sao tiến độ ngoài máy (backup_v3 0 sai lệch F
     for (const w of sampleWords) {
       await addCardToSrs({
         itemId: w.id,
-        facet: 'meaning',
+        facet: 'vocab',
         hanzi: w.hanzi,
         pinyin: w.pinyin,
         meaningVi: w.meaningVi,
@@ -220,7 +220,8 @@ describe('YL-156 · Bản sao tiến độ ngoài máy (backup_v3 0 sai lệch F
       userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',
       platform: 'iPhone',
       maxTouchPoints: 5,
-      isStandalone: false,
+      navigatorStandalone: false,
+      displayModeStandalone: false,
     });
     expect(shouldShowSafariPostLesson1SyncPrompt({ xp: 0, isSignedIn: false, env: safariEnv }).show).toBe(false);
     const afterL1 = shouldShowSafariPostLesson1SyncPrompt({ xp: 20, isSignedIn: false, env: safariEnv });

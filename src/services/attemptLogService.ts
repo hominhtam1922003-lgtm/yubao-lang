@@ -111,8 +111,9 @@ export interface AppendAttemptEventInput {
  * `untaught`, `seenAnswerRetry`, `confidenceTier` và cô lập tài khoản theo `scope` (DT2-075).
  */
 export async function appendAttemptEvent(input: AppendAttemptEventInput): Promise<AttemptLogRecord> {
-  const ts = typeof input.ts === 'number' && Number.isFinite(input.ts) ? Math.round(input.ts) : getTrustedNowMs();
-  const dayKey = input.dayKey || getTrustedIsoDate(new Date(ts));
+  const hasExplicitTs = typeof input.ts === 'number' && Number.isFinite(input.ts);
+  const ts = hasExplicitTs ? Math.round(input.ts!) : getTrustedNowMs();
+  const dayKey = input.dayKey || (hasExplicitTs ? new Date(ts).toISOString().slice(0, 10) : getTrustedIsoDate());
   const scope = input.scope || getActiveAccountScope();
   const skill: ErrorSkill = input.skill ?? inferSkillFromKind(input.kind);
   const confidenceTier: AttemptConfidenceTier =

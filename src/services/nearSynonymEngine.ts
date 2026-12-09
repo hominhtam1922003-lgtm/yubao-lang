@@ -272,7 +272,7 @@ export function zhWordToNearSynonymUnit(w: WordItem): NearSynonymUnit {
     meaningVi: w.meaningVi,
     usageNoteVi: w.usageNoteVi,
     literalVi: w.literalVi,
-    hanViet: w.hanViet,
+    hanViet: (w as WordItem & { hanViet?: string }).hanViet,
     partOfSpeech: w.partOfSpeech,
     exampleTarget: ex?.hanzi,
     exampleReading: ex?.pinyin,
