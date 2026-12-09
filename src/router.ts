@@ -203,8 +203,9 @@ export async function startRouter(root: HTMLElement): Promise<void> {
       // MỚI-12H: Dừng sạch mọi luồng phát âm thanh & Web Speech của màn hình cũ trước khi dựng màn mới
       stopAllRouteAudio();
       // Quét sạch mọi thanh phản hồi / modal rò rỉ khi người dùng bấm nút Back trình duyệt
+      // (GIỮ LẠI AuthModal báo lỗi quay về từ Google Redirect để không tự xoá im lặng khi router đổi hash ban đầu).
       if (typeof document !== 'undefined') {
-        document.querySelectorAll('.feedback-bar, .yw-guidebook-modal').forEach((el) => el.remove());
+        document.querySelectorAll('.feedback-bar, .yw-guidebook-modal:not([data-auth-redirect-error="1"])').forEach((el) => el.remove());
       }
 
       const curHashForHistory = window.location.hash || '#/';

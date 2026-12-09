@@ -12,8 +12,7 @@ import './styles/cjk-fonts.css';
 import './styles/app.css';
 import { audioService } from './services/audioPlayer';
 import { installGlobalAudioUnlockHook } from './services/audioUnlock';
-import { installAuthModalRedirectBridge } from './components/AuthModal';
-import { initAuthService } from './services/authService';
+import { bootstrapAppAuthAndRouter } from './services/appBootstrap';
 import { installCloudSyncQueueHooks } from './services/cloudSyncQueue';
 import { initStoragePersistenceHooks } from './services/cacheBudgetManager';
 import {
@@ -21,7 +20,6 @@ import {
   installVoiceLifecyclePurgeHooks,
 } from './services/recorder';
 import { probeStorageEphemerality } from './services/storageGuard';
-import { startRouter } from './router';
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
@@ -46,14 +44,11 @@ installGlobalAudioUnlockHook(() => [
 // YL-135 (D-13): Tự huỷ tức thì mọi bản thu giọng nói trong RAM khi ẩn trang, đóng tab hoặc đổi tài khoản
 installVoiceLifecyclePurgeHooks();
 
-// Móc mở lại AuthModal kèm lỗi tiếng Việt nếu Google Redirect trên di động thất bại/huỷ
-installAuthModalRedirectBridge();
-// Khởi động Auth + Cloud Sync ngay lập tức (bất đồng bộ, không chặn màn hình đầu tiên, bỏ cửa sổ đua 400ms — DT2-057)
-void initAuthService();
 // YL-156: Móc tự xả hàng đợi đồng bộ đám mây khi có mạng lại hoặc mở lại tab
 installCloudSyncQueueHooks();
 
 const root = document.getElementById('app');
 if (root) {
-  void startRouter(root);
+  // Phối hợp Auth Redirect Bridge + initAuthService + startRouter không đua vòng đẩy về trang chủ
+  void bootstrapAppAuthAndRouter(root);
 }

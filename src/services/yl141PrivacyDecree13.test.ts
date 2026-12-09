@@ -21,6 +21,7 @@ const authMocks = vi.hoisted(() => ({
   sendPasswordReset: vi.fn().mockResolvedValue({ ok: true }),
   resetPhoneRecaptcha: vi.fn(),
   getAuthState: vi.fn().mockReturnValue({ kind: 'guest' }),
+  onAuthState: vi.fn(() => () => {}),
   isGuestMode: vi.fn().mockReturnValue(true),
   exportFullBackup: vi.fn().mockResolvedValue({}),
   resetAllProgressAndCloud: vi.fn().mockResolvedValue({ ok: true }),

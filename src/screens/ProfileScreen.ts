@@ -44,6 +44,7 @@ import {
   exportFullBackup,
   getAuthState,
   importBackupSafely,
+  onAuthState,
   resetAllProgressAndCloud,
   syncCloudProgress,
 } from '../services/authService';
@@ -97,7 +98,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     fsrsTelemetry = null;
   }
   const currentMicPerm: MicPermissionState = micPermState;
-  const body = renderAppShell({ root, progress, settings });
+  let body = renderAppShell({ root, progress, settings });
   const zhDone = getDuoCompletedNodeKeys().length;
   const zhHanzi = getMasteredHanziList().length;
   const zhLegs = getDuoLegendaryKeys().length;
@@ -931,12 +932,26 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
   };
 
   let disposed = false;
+  let lastAuthSig = `${getAuthState().kind}:${(() => {
+    const a = getAuthState();
+    return a.kind === 'signed-in' ? `${a.user.uid}:${a.syncStatus ?? ''}:${a.lastSyncError ?? ''}` : '';
+  })()}`;
+  const unsubAuth = onAuthState((nextAuth) => {
+    if (disposed) return;
+    const nextSig = `${nextAuth.kind}:${nextAuth.kind === 'signed-in' ? `${nextAuth.user.uid}:${nextAuth.syncStatus ?? ''}:${nextAuth.lastSyncError ?? ''}` : ''}`;
+    if (nextSig !== lastAuthSig) {
+      lastAuthSig = nextSig;
+      body = renderAppShell({ root, progress, settings });
+      render();
+    }
+  });
   const unsubInstall = subscribeAppInstallChange(() => {
     if (!disposed) render();
   });
   render();
   return () => {
     disposed = true;
+    unsubAuth();
     unsubInstall();
     stopLangSpeech();
   };

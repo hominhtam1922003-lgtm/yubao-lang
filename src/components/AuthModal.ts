@@ -82,8 +82,95 @@ export interface AuthModalOptions {
   isParentalAccountSetup?: boolean;
   /** Hiển thị ngay lỗi tiếng Việt khi quay lại từ Google Redirect thất bại/huỷ. */
   initialErrorVi?: string;
+  /** Mã lỗi Firebase thật (vd. `auth/unauthorized-domain`) để hiển thị rõ khi chẩn đoán. */
+  initialErrorCode?: string;
+  /** Đánh dấu modal báo lỗi quay về từ Google Redirect để router không tự xoá lúc đổi hash ban đầu. */
+  isRedirectError?: boolean;
   onSuccess?: () => void;
   onContinueGuest?: () => void;
+}
+
+/**
+ * Chuẩn hoá hiển thị lỗi đăng nhập phía modal (`AuthModal.ts`):
+ * - Bỏ ánh xạ nuốt lỗi kiểu "Chưa kết nối được mạng" / "Tạm chưa kết nối được" cho các lỗi không phải lỗi mạng.
+ * - Mỗi mã lỗi Firebase có một thông báo tiếng Việt đúng bản chất + giữ nguyên mã lỗi gốc để chẩn đoán.
+ */
+export function resolveAuthModalError(
+  rawCode: string | undefined,
+  serviceError: string | undefined,
+  fallbackVi: string,
+): { messageVi: string; code: string } {
+  const raw = String(rawCode ?? '').trim();
+  const code = raw && raw !== 'unknown' ? raw : '';
+  const exactMap: Record<string, string> = {
+    'auth/network-request-failed':
+      'Chưa kết nối được mạng Internet. Tiến độ học trên máy vẫn an toàn — bạn kiểm tra Wi-Fi/4G rồi thử lại nhé.',
+    'auth/unauthorized-domain':
+      'Tên miền hiện tại chưa được cấp phép đăng nhập trong cấu hình xác thực. Bạn mở lại ứng dụng tại yubao.online hoặc kiểm tra danh sách tên miền được phép nhé.',
+    'auth/app-not-authorized':
+      'Ứng dụng hiện tại chưa được cấp phép xác thực với hệ thống tài khoản (sai khóa cấu hình hoặc tên miền).',
+    'auth/operation-not-allowed':
+      'Phương thức đăng nhập này hiện đang tắt trên hệ thống tài khoản. Bạn hãy thử phương thức khác (Google / Email) hoặc kiểm tra cấu hình bật phương thức này nhé.',
+    'auth/billing-not-enabled':
+      'Tính năng gửi tin nhắn SMS xác minh hiện đang tạm ngưng trên hệ thống. Bạn chọn đăng nhập bằng Google hoặc Email để vào học ngay nhé.',
+    'auth/invalid-api-key':
+      'Khóa cấu hình dịch vụ tài khoản của bản dựng này chưa đúng. Dữ liệu học trên máy vẫn được giữ an toàn.',
+    'auth/api-key-not-valid':
+      'Khóa cấu hình dịch vụ tài khoản của bản dựng này chưa đúng. Dữ liệu học trên máy vẫn được giữ an toàn.',
+    'auth/configuration-not-found':
+      'Cấu hình dịch vụ đăng nhập chưa được khởi tạo cho ứng dụng này.',
+    'auth/invalid-oauth-provider':
+      'Cấu hình đăng nhập Google (OAuth) chưa khớp. Bạn hãy thử đăng nhập bằng Email nhé.',
+    'auth/invalid-oauth-client-id':
+      'Cấu hình đăng nhập Google (OAuth) chưa khớp. Bạn hãy thử đăng nhập bằng Email nhé.',
+    'auth/admin-restricted-operation':
+      'Thao tác tạo tài khoản mới hiện đang bị giới hạn bởi cấu hình quản trị.',
+    'auth/operation-not-supported-in-this-environment':
+      'Trình duyệt hiện tại không hỗ trợ phương thức đăng nhập này (cần HTTPS và bật lưu trữ phiên). Bạn thử mở bằng Safari hoặc Chrome thường nhé.',
+    'auth/argument-error':
+      'Thông tin gửi tới hệ thống xác thực bị thiếu hoặc sai cấu trúc. Bạn tải lại trang rồi thử lại nhé.',
+    'auth/internal-error':
+      'Hệ thống xác thực gặp lỗi nội bộ khi xử lý đăng nhập (không phải lỗi mất mạng). Bạn thử tải lại trang hoặc chọn phương thức đăng nhập khác nhé.',
+    'auth/timeout':
+      'Yêu cầu xác thực phản hồi quá lâu nên tạm dừng. Bạn thử lại sau giây lát nhé.',
+    'auth/captcha-check-failed':
+      'Chưa hoàn tất bước kiểm tra bảo mật chống bot cho số điện thoại. Bạn thử tắt trình chặn quảng cáo, tải lại trang hoặc đăng nhập bằng Google / Email nhé.',
+    'auth/invalid-app-credential':
+      'Chưa hoàn tất bước kiểm tra bảo mật chống bot cho số điện thoại. Bạn thử tắt trình chặn quảng cáo, tải lại trang hoặc đăng nhập bằng Google / Email nhé.',
+    'auth/missing-client-identifier':
+      'Chưa hoàn tất bước kiểm tra bảo mật chống bot cho số điện thoại. Bạn thử tắt trình chặn quảng cáo, tải lại trang hoặc đăng nhập bằng Google / Email nhé.',
+    'auth/recaptcha-render-timeout':
+      'Không tải được khung kiểm tra bảo mật chống bot đúng thời gian. Bạn tắt trình chặn quảng cáo, tải lại trang hoặc dùng Google / Email nhé.',
+    'auth/phone-send-timeout':
+      'Hệ thống gửi mã SMS phản hồi quá lâu nên tạm dừng. Bạn thử lại sau ít phút hoặc đăng nhập bằng Google / Email nhé.',
+    'auth/redirect-storage-partitioned':
+      'Trình duyệt đang chặn giữ phiên khi quay lại từ Google (do Duyệt riêng tư hoặc chặn Cookie/Storage bên thứ ba). Bạn hãy mở bằng trình duyệt thường hoặc đăng nhập bằng Email nhé.',
+    'auth/web-storage-unsupported':
+      'Trình duyệt đang chặn bộ nhớ phiên (Duyệt riêng tư / tắt Cookie) nên không thể hoàn tất quay lại từ Google. Bạn tắt Duyệt riêng tư, bật Cookie hoặc đăng nhập bằng Email nhé.',
+    'auth/missing-initial-state':
+      'Trình duyệt không giữ được trạng thái phiên khi quay lại từ Google (thường do Duyệt riêng tư hoặc chặn Cookie bên thứ ba). Bạn thử lại bằng trình duyệt thường hoặc dùng Email nhé.',
+    'auth/redirect-empty-result':
+      'Bạn đã huỷ đăng nhập Google trước khi hoàn tất, hoặc trình duyệt chưa giữ được phiên quay lại. Bạn có thể bấm thử lại hoặc đăng nhập bằng Email.',
+  };
+  if (code && exactMap[code]) {
+    return { messageVi: exactMap[code], code };
+  }
+  const cleanService = String(serviceError ?? '').trim();
+  // Nếu có mã lỗi Firebase thật khác `auth/network-request-failed` nhưng thông báo bị nuốt sang câu lỗi mạng chung -> sửa về đúng bản chất.
+  const swallowedAsNetwork =
+    code !== 'auth/network-request-failed' &&
+    /chưa kết nối được mạng|tạm chưa kết nối được dịch vụ tài khoản/i.test(cleanService);
+  if (code && (!cleanService || swallowedAsNetwork)) {
+    return {
+      messageVi:
+        'Không thể hoàn tất đăng nhập do lỗi từ hệ thống xác thực (không phải lỗi mất mạng). Dữ liệu học trên máy vẫn an toàn — bạn hãy xem mã lỗi bên dưới để chẩn đoán hoặc dùng phương thức đăng nhập khác nhé.',
+      code,
+    };
+  }
+  return {
+    messageVi: cleanService || fallbackVi,
+    code,
+  };
 }
 
 export function openAuthModal(opts?: AuthModalOptions): void {
@@ -98,8 +185,13 @@ export function openAuthModal(opts?: AuthModalOptions): void {
   let emailDraft = '';
   let nameDraft = '';
   let passDraft = '';
-  let statusMsg = opts?.initialErrorVi ?? '';
-  let statusErr = Boolean(opts?.initialErrorVi);
+  const initResolved =
+    opts?.initialErrorVi || opts?.initialErrorCode
+      ? resolveAuthModalError(opts?.initialErrorCode, opts?.initialErrorVi, 'Đăng nhập Google chưa hoàn tất.')
+      : { messageVi: '', code: '' };
+  let statusMsg = initResolved.messageVi;
+  let statusCode = initResolved.code;
+  let statusErr = Boolean(statusMsg);
   let busy = false;
   let modalClosed = false;
   const isModalOpen = () => !modalClosed && activeModal === backdrop && backdrop.isConnected;
@@ -114,12 +206,16 @@ export function openAuthModal(opts?: AuthModalOptions): void {
   let parentalConsentChecked = false;
   const isAllConsentsSatisfied = () => consentChecked && (!requiresParentalConsent || parentalConsentChecked);
   const CONSENT_REQUIRED_MSG =
-    'Vui lòng đọc và tích chọn đồng ý Chính sách Bảo vệ Dữ liệu Cá nhân trước khi tiếp tục.';
+    'Bạn hãy đọc và tích chọn đồng ý Chính sách Bảo vệ Dữ liệu Cá nhân trước khi tiếp tục nhé.';
   const PARENTAL_CONSENT_REQUIRED_MSG =
-    'Vui lòng tích chọn xác nhận bạn là cha/mẹ hoặc người giám hộ hợp pháp đồng ý tạo tài khoản cho hồ sơ trẻ em.';
+    'Phụ huynh hãy tích chọn xác nhận là cha/mẹ hoặc người giám hộ hợp pháp đồng ý tạo tài khoản cho hồ sơ trẻ em nhé.';
 
   const backdrop = document.createElement('div');
   backdrop.className = 'yw-guidebook-modal';
+  backdrop.setAttribute('data-auth-modal', '1');
+  if (opts?.isRedirectError) {
+    backdrop.setAttribute('data-auth-redirect-error', '1');
+  }
   backdrop.setAttribute('role', 'dialog');
   backdrop.setAttribute('aria-modal', 'true');
 
@@ -246,7 +342,12 @@ export function openAuthModal(opts?: AuthModalOptions): void {
         ${
           statusMsg
             ? `<div data-auth-status data-auth-status-err="${statusErr ? '1' : '0'}" role="${statusErr ? 'alert' : 'status'}" style="margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13px;font-weight:700;background:${statusErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};color:${statusErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};">
-                ${escapeHtml(statusMsg)}
+                <div>${escapeHtml(statusMsg)}</div>
+                ${
+                  statusErr && statusCode
+                    ? `<div data-auth-error-code style="margin-top:6px;font-size:11.5px;font-weight:700;opacity:0.88;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">Mã lỗi Firebase: ${escapeHtml(statusCode)}</div>`
+                    : ''
+                }
               </div>`
             : ''
         }
@@ -272,6 +373,7 @@ export function openAuthModal(opts?: AuthModalOptions): void {
       b.addEventListener('click', () => {
         tab = b.dataset.authTab as typeof tab;
         statusMsg = '';
+        statusCode = '';
         render();
       });
     });
@@ -279,6 +381,7 @@ export function openAuthModal(opts?: AuthModalOptions): void {
       b.addEventListener('click', () => {
         emailMode = b.dataset.emMode as typeof emailMode;
         statusMsg = '';
+        statusCode = '';
         render();
       });
     });
@@ -322,12 +425,14 @@ export function openAuthModal(opts?: AuthModalOptions): void {
       if (!consentChecked) {
         statusErr = true;
         statusMsg = CONSENT_REQUIRED_MSG;
+        statusCode = '';
         render();
         return false;
       }
       if (requiresParentalConsent && !parentalConsentChecked) {
         statusErr = true;
         statusMsg = PARENTAL_CONSENT_REQUIRED_MSG;
+        statusCode = '';
         render();
         return false;
       }
@@ -356,6 +461,7 @@ export function openAuthModal(opts?: AuthModalOptions): void {
       if (!assertConsentsOrError()) return;
       busy = true;
       statusMsg = '';
+      statusCode = '';
       statusErr = false;
       render();
       const res = await signInWithGoogle({ parentalConsentAccepted: requiresParentalConsent });
@@ -363,6 +469,7 @@ export function openAuthModal(opts?: AuthModalOptions): void {
       if (res.ok && res.redirecting) {
         statusErr = false;
         statusMsg = 'Đang chuyển tới trang đăng nhập Google…';
+        statusCode = '';
         render();
         return;
       }
@@ -376,8 +483,10 @@ export function openAuthModal(opts?: AuthModalOptions): void {
           window.dispatchEvent(new HashChangeEvent('hashchange'));
         }
       } else {
+        const resolved = resolveAuthModalError(res.code, res.error, 'Đăng nhập Google thất bại.');
         statusErr = true;
-        statusMsg = res.error ?? 'Đăng nhập Google thất bại.';
+        statusMsg = resolved.messageVi;
+        statusCode = resolved.code;
         render();
       }
     });
@@ -386,12 +495,14 @@ export function openAuthModal(opts?: AuthModalOptions): void {
       if (!assertConsentsOrError()) return;
       if (!rawNumber.trim()) {
         statusErr = true;
-        statusMsg = 'Vui lòng nhập số điện thoại của bạn (ví dụ: 0912345678).';
+        statusMsg = 'Bạn hãy nhập số điện thoại của mình (ví dụ: 0912345678) nhé.';
+        statusCode = '';
         render();
         return;
       }
       busy = true;
       statusMsg = '';
+      statusCode = '';
       render();
       const res = await sendPhoneSmsOtp(rawNumber, recaptchaHost);
       if (!isModalOpen()) return;
@@ -401,11 +512,14 @@ export function openAuthModal(opts?: AuthModalOptions): void {
         otpDraft = '';
         statusErr = false;
         statusMsg = 'Đã gửi mã SMS thành công!';
+        statusCode = '';
         startSmsCooldown();
         render();
       } else {
+        const resolved = resolveAuthModalError(res.code, res.error, 'Không gửi được mã SMS.');
         statusErr = true;
-        statusMsg = res.error ?? 'Không gửi được mã SMS.';
+        statusMsg = resolved.messageVi;
+        statusCode = resolved.code;
         render();
       }
     };
@@ -442,11 +556,13 @@ export function openAuthModal(opts?: AuthModalOptions): void {
       if (!/^\d{6}$/.test(otpDraft)) {
         statusErr = true;
         statusMsg = 'Mã xác minh SMS gồm đúng 6 chữ số.';
+        statusCode = '';
         render();
         return;
       }
       busy = true;
       statusMsg = '';
+      statusCode = '';
       render();
       const res = await verifyPhoneSmsOtp(otpDraft);
       if (!isModalOpen()) return;
@@ -460,8 +576,10 @@ export function openAuthModal(opts?: AuthModalOptions): void {
           window.dispatchEvent(new HashChangeEvent('hashchange'));
         }
       } else {
+        const resolved = resolveAuthModalError(res.code, res.error, 'Mã xác minh chưa đúng.');
         statusErr = true;
-        statusMsg = res.error ?? 'Mã xác minh chưa đúng.';
+        statusMsg = resolved.messageVi;
+        statusCode = resolved.code;
         render();
       }
     });
@@ -477,12 +595,14 @@ export function openAuthModal(opts?: AuthModalOptions): void {
       if (!EMAIL_FORMAT_RE.test(email)) {
         statusErr = true;
         statusMsg = 'Địa chỉ email chưa đúng định dạng (ví dụ: ten@gmail.com).';
+        statusCode = '';
         render();
         return;
       }
       if (!pass) {
         statusErr = true;
-        statusMsg = 'Vui lòng nhập mật khẩu của bạn.';
+        statusMsg = 'Bạn hãy nhập mật khẩu để tiếp tục nhé.';
+        statusCode = '';
         render();
         return;
       }
@@ -491,12 +611,14 @@ export function openAuthModal(opts?: AuthModalOptions): void {
         if (!pwdCheck.ok) {
           statusErr = true;
           statusMsg = pwdCheck.errorVi ?? 'Mật khẩu chưa đạt yêu cầu an toàn.';
+          statusCode = '';
           render();
           return;
         }
       }
       busy = true;
       statusMsg = '';
+      statusCode = '';
       render();
       const res = emailMode === 'signup' ? await signUpWithEmail(email, pass, name) : await signInWithEmail(email, pass);
       if (!isModalOpen()) return;
@@ -510,8 +632,10 @@ export function openAuthModal(opts?: AuthModalOptions): void {
           window.dispatchEvent(new HashChangeEvent('hashchange'));
         }
       } else {
+        const resolved = resolveAuthModalError(res.code, res.error, 'Không thể xác thực tài khoản.');
         statusErr = true;
-        statusMsg = res.error ?? 'Không thể xác thực tài khoản.';
+        statusMsg = resolved.messageVi;
+        statusCode = resolved.code;
         render();
       }
     });
@@ -521,12 +645,14 @@ export function openAuthModal(opts?: AuthModalOptions): void {
       emailDraft = email;
       if (!EMAIL_FORMAT_RE.test(email)) {
         statusErr = true;
-        statusMsg = 'Vui lòng nhập địa chỉ email hợp lệ của tài khoản cần khôi phục mật khẩu.';
+        statusMsg = 'Bạn hãy nhập đúng địa chỉ email của tài khoản cần khôi phục mật khẩu nhé.';
+        statusCode = '';
         render();
         return;
       }
       busy = true;
       statusMsg = '';
+      statusCode = '';
       render();
       const res = await sendPasswordReset(email);
       if (!isModalOpen()) return;
@@ -534,9 +660,12 @@ export function openAuthModal(opts?: AuthModalOptions): void {
       if (res.ok) {
         statusErr = false;
         statusMsg = `Đã gửi email khôi phục mật khẩu tới ${email}. Kiểm tra hộp thư đến hoặc Spam nhé.`;
+        statusCode = '';
       } else {
+        const resolved = resolveAuthModalError(res.code, res.error, 'Không gửi được email khôi phục.');
         statusErr = true;
-        statusMsg = res.error ?? 'Không gửi được email khôi phục.';
+        statusMsg = resolved.messageVi;
+        statusCode = resolved.code;
       }
       render();
     });
@@ -566,13 +695,16 @@ export function installAuthModalRedirectBridge(): () => void {
       openAuthModal({
         initialTab: 'google',
         initialErrorVi: outcome.error,
+        initialErrorCode: outcome.code,
+        isRedirectError: true,
       });
     } else if (outcome.status === 'success') {
       clearLastGoogleRedirectOutcome();
       closeAuthModal();
       if (typeof window !== 'undefined') {
-        if (outcome.returnHash && window.location.hash !== outcome.returnHash) {
-          window.location.hash = outcome.returnHash;
+        const targetHash = outcome.returnHash || '#/profile';
+        if (window.location.hash !== targetHash) {
+          window.location.hash = targetHash;
         } else {
           window.dispatchEvent(new HashChangeEvent('hashchange'));
         }

@@ -57,7 +57,10 @@ const FORBIDDEN_SERVICE_COPY_PATTERNS = FORBIDDEN_UI_COPY_PATTERNS.filter(
 );
 
 function scanServiceCopyViolations(src: string): string[] {
-  const codeOnly = stripTsComments(src);
+  // Bỏ comment và các chuỗi lỗi tiếng Anh nội bộ (chỉ dùng cho log chẩn đoán / withBoundedTimeout, không hiện lên UI)
+  const codeOnly = stripTsComments(src)
+    .replace(/new Error\('reCAPTCHA[^']*'\)/g, "new Error('')")
+    .replace(/'reCAPTCHA render'/g, "''");
   const hits: string[] = [];
   for (const rule of FORBIDDEN_SERVICE_COPY_PATTERNS) {
     if (rule.re.test(codeOnly)) hits.push(rule.label);

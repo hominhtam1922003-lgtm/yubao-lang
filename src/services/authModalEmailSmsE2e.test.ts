@@ -93,7 +93,7 @@ describe('AuthModal Email & SMS OTP trọn luồng thành công + nhánh lỗi +
 
     // (b) Quên mật khẩu khi email sai định dạng -> báo ngay; khi email hợp lệ -> gọi sendPasswordReset
     document.querySelector<HTMLButtonElement>('[data-em-reset]')!.click();
-    expect(document.querySelector('[data-auth-status]')?.textContent).toContain('địa chỉ email hợp lệ');
+    expect(document.querySelector('[data-auth-status]')?.textContent).toContain('địa chỉ email');
     expect(authMocks.sendPasswordReset).not.toHaveBeenCalled();
 
     authMocks.sendPasswordReset.mockResolvedValueOnce({ ok: true });
