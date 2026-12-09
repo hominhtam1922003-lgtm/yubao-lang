@@ -68,7 +68,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
       if (m) completedTopicIds.add(Number(m[1]));
     }
     const knownWordsZh = [...w1, ...w2, ...w3, ...w4]
-      .filter((w) => completedTopicIds.has(w.topicId))
+      .filter((w) => typeof w.topicId === 'number' && completedTopicIds.has(w.topicId))
       .map((w) => w.hanzi);
     const knownZhTokens = buildKnownTokenSet('zh', knownWordsZh);
     const lv = settings.startingLevel ?? 1;

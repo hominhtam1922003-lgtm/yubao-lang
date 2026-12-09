@@ -74,13 +74,14 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
     const allStageWords = [...w1, ...w2, ...w3, ...w4];
     const wordsByTopic = new Map<number, string[]>();
     for (const w of allStageWords) {
+      if (typeof w.topicId !== 'number') continue;
       const arr = wordsByTopic.get(w.topicId) ?? [];
       arr.push(w.hanzi);
       wordsByTopic.set(w.topicId, arr);
     }
     const knownZhTokens = buildKnownTokenSet(
       'zh',
-      allStageWords.filter((w) => completedTopicIds.has(w.topicId)).map((w) => w.hanzi),
+      allStageWords.filter((w) => typeof w.topicId === 'number' && completedTopicIds.has(w.topicId)).map((w) => w.hanzi),
     );
     const lv = settings.startingLevel ?? 1;
     let activeStage = lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
