@@ -1,8 +1,9 @@
 /**
  * Module Drill Đích Danh Tiếng Nhật cho L1 Người Việt — "Độ dài là nghĩa" (`jaDurationDrill.ts`) — YL-154(d).
  *
- * Khai thác trực tiếp kho từ tiếng Nhật `content/ja/stage-{1..4}/words.json` (67 từ trường âm + 71 từ âm ngắt `っ/ッ`,
- * 100% có `reading` + MP3 sau DT2-039) kết hợp bộ 7 cặp tối thiểu kinh điển N5–N4 (`SPEC-VONG-HOC.md` Mục 3.4.2):
+ * Khai thác trực tiếp kho từ tiếng Nhật `content/ja/stage-{1..4}/words.json` (67 từ trường âm + 71 từ âm ngắt `っ/ッ` —
+ * `buildJaDurationDrill()` lọc cứng chỉ dùng từ có sẵn `reading` + tệp `audio` MP3 thật trong kho),
+ * đi kèm bảng 7 cặp tối thiểu minh hoạ N5–N4 theo `SPEC-VONG-HOC.md` Mục 3.4.2:
  * - Trường âm (`long-vowel`): `ー`, `おう`, `えい`, `ああ`, `いい`, `うう`, `ええ`, `おお`
  * - Âm ngắt 促音 (`geminate`): `っ` / `ッ`
  * - Hiển thị nhịp phách mora (`● ● ●` vs `● ● — ●` / `● ◌ ●`) sau khi trả lời.
@@ -20,7 +21,11 @@ export interface CuratedJaDurationMinimalPair {
   tipVi: string;
 }
 
-/** 7 cặp tối thiểu độ dài kinh điển N5–N4 theo đúng SPEC-VONG-HOC Mục 3.4.2. */
+/**
+ * Bảng 7 cặp tối thiểu độ dài tham khảo sư phạm N5–N4 theo `SPEC-VONG-HOC` Mục 3.4.2 (dùng để minh hoạ quy tắc nhịp phách mora;
+ * lưu ý không phải mọi cặp kinh điển đều có tệp MP3 riêng trong kho Stage 1–4 nên KHÔNG nạp thẳng vào bài nghe —
+ * `buildJaDurationDrill()` luôn sinh bài từ kho từ thật có lọc cứng tệp MP3 tồn tại).
+ */
 export const CURATED_JA_DURATION_MINIMAL_PAIRS: readonly CuratedJaDurationMinimalPair[] = [
   {
     id: 'obasan-obaasan',

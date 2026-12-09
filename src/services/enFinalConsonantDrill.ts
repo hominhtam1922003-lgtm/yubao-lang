@@ -1,7 +1,7 @@
 /**
  * Module Drill Đích Danh Tiếng Anh cho L1 Người Việt — "Giữ âm cuối" (`enFinalConsonantDrill.ts`) — YL-154(d).
  *
- * Khai thác trực tiếp ~972 / 1.314 từ EN có phụ âm cuối trong `content/en/stage-{1..4}/words.json` (100% có IPA + MP3 sau DT2-039),
+ * Khai thác trực tiếp ~972 / 1.314 từ EN có phụ âm cuối trong `content/en/stage-{1..4}/words.json` (bộ sinh drill lọc cứng chỉ chọn từ có sẵn `audio` MP3 thật trong kho),
  * gom theo đúng 5 họ phụ âm cuối người Việt hay nuốt nhất (SPEC-VONG-HOC Mục 3.4.1):
  * 1) `stops-td`: /-t, -d/
  * 2) `stops-kg`: /-k, -g/
@@ -64,7 +64,11 @@ export interface CuratedEnFinalConsonantSet {
   words: Array<{ text: string; ipa: string; meaningVi: string; family: EnFinalConsonantFamily }>;
 }
 
-/** Bộ cặp tối thiểu nền cố định chuẩn SPEC-VONG-HOC Mục 3.4.1 cho bài luyện tai riêng. */
+/**
+ * Bảng cặp tối thiểu tham khảo sư phạm theo `SPEC-VONG-HOC` Mục 3.4.1 (dùng để minh hoạ/hướng dẫn phân biệt âm cuối;
+ * lưu ý một số từ minh hoạ như `cap`/`cab`/`back`/`leaf` không nằm trong kho MP3 Stage 1–4 nên KHÔNG đưa trực tiếp vào drill nghe —
+ * `buildEnFinalConsonantDrill()` luôn sinh bài từ kho từ thật có lọc cứng tệp MP3 tồn tại).
+ */
 export const CURATED_EN_FINAL_CONSONANT_SETS: readonly CuratedEnFinalConsonantSet[] = [
   {
     id: 'cat-cap-cab',
