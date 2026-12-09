@@ -9,8 +9,12 @@ import {
   resolveLangAudioSource,
   setLangAudioManifestForTest,
 } from './langSpeech';
+import { ENGLISH_COURSE } from '../data/lang/englishCourse';
+import { JAPANESE_COURSE } from '../data/lang/japaneseCourse';
 // @ts-expect-error ESM verification script
-import { verifyAudioIntegrity } from '../../scripts/verify-audio-integrity.mjs';
+import { buildAudioCoverageCensus, formatAudioCoverageTable, verifyAudioIntegrity } from '../../scripts/verify-audio-integrity.mjs';
+// @ts-expect-error ESM audio generator & planner script
+import { buildFreeTierGenerationPlan, extractLangSpokenCatalog, parseCourseWordTuples } from '../../scripts/generate-lang-audio.mjs';
 import {
   classifySyllableToneContour,
   computeZhSurfaceTones,
@@ -379,4 +383,64 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(genSrc).toContain('--allow-emergency-edge');
     expect(genSrc).toContain('validateSpokenSourceText');
   });
+
+  it('DT2-039 (1)(2)(3): trích đủ 100% tuple EN/JA, vá đủ ZH r-t7 + 4 pattern + 14 audioText rỗng, xuất bảng phủ ngôn ngữ × chặng & kế hoạch free-tier', () => {
+    // (1) Tuple extractor covers 100% of live ENGLISH_COURSE & JAPANESE_COURSE words and tuple examples
+    const enSrc = fs.readFileSync(path.join(ROOT, 'src/data/lang/englishCourse.ts'), 'utf8');
+    const jaSrc = fs.readFileSync(path.join(ROOT, 'src/data/lang/japaneseCourse.ts'), 'utf8');
+    const enTuples = parseCourseWordTuples(enSrc, 'makeWords');
+    const jaTuples = parseCourseWordTuples(jaSrc, 'makeJaWords');
+
+    const expectedEnWords = ENGLISH_COURSE.units.flatMap((u) => u.words);
+    const expectedJaWords = JAPANESE_COURSE.units.flatMap((u) => u.words);
+    expect(enTuples.length).toBe(expectedEnWords.length);
+    expect(jaTuples.length).toBe(expectedJaWords.length);
+
+    const enCatalogSet = new Set(
+      extractLangSpokenCatalog('en', { root: ROOT, coreOnly: false }).map((x: { text: string }) => x.text),
+    );
+    const jaCatalogSet = new Set(
+      extractLangSpokenCatalog('ja', { root: ROOT, coreOnly: false }).map((x: { text: string }) => x.text),
+    );
+
+    for (const w of expectedEnWords) {
+      expect(enCatalogSet.has(w.text), `Missing EN course word tuple: ${w.text}`).toBe(true);
+      expect(enCatalogSet.has(w.example.target), `Missing EN course example tuple: ${w.example.target}`).toBe(true);
+    }
+    for (const w of expectedJaWords) {
+      expect(jaCatalogSet.has(w.text), `Missing JA course word tuple: ${w.text}`).toBe(true);
+      expect(jaCatalogSet.has(w.example.target), `Missing JA course example tuple: ${w.example.target}`).toBe(true);
+    }
+
+    // (2) Local ZH patches: r-t7 paragraph[2] & audioSentences[2], 4 missing patterns, 0 stray empty audioText
+    const readings1 = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/stage-1/readings.json'), 'utf8')) as {
+      id: string;
+      paragraphs: { hanzi: string; audio?: string }[];
+      audioSentences?: string[];
+    }[];
+    const rt7 = readings1.find((r) => r.id === 'r-t7')!;
+    expect(rt7.paragraphs[2].audio).toBeTruthy();
+    expect(rt7.audioSentences?.[2]).toBe(rt7.paragraphs[2].audio);
+    expect(fs.existsSync(path.join(ROOT, 'public', rt7.paragraphs[2].audio!))).toBe(true);
+
+    // (3) Language × Stage coverage census in QA: ZH 100%, EN/JA stages 0..4 reported cleanly
+    const census = buildAudioCoverageCensus({ root: ROOT });
+    expect(census.zhMissingCount).toBe(0);
+    const table = formatAudioCoverageTable(census);
+    expect(table).toContain('| ZH   | stage-1');
+    expect(table).toContain('| EN   | stage-1');
+    expect(table).toContain('| EN   | stage-4');
+    expect(table).toContain('| JA   | stage-1');
+    expect(table).toContain('| JA   | stage-4');
+
+    // Ready-to-run free-tier plan (Google Neural2, NO Edge TTS)
+    const plan = buildFreeTierGenerationPlan({ root: ROOT });
+    expect(plan.policy.unofficialEdgeFrozen).toBe(true);
+    expect(plan.policy.enJaProvider).toBe('google-cloud-tts-neural2-free');
+    expect(plan.summary.en.missingUnique).toBeGreaterThan(3500);
+    expect(plan.summary.ja.missingUnique).toBeGreaterThan(3500);
+    expect(plan.summary.en.byCategory['course-example'].total).toBeGreaterThanOrEqual(190);
+    expect(plan.summary.ja.byCategory['course-example'].total).toBeGreaterThanOrEqual(165);
+    expect(fs.existsSync(path.join(ROOT, 'docs/audit/dt2-039-generation-plan.json'))).toBe(true);
+  }, 20_000);
 });

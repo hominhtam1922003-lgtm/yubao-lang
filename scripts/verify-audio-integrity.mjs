@@ -1,20 +1,22 @@
 /**
- * Cổng kiểm toàn vẹn kho âm thanh & đối chiếu manifest ↔ file ↔ tham chiếu (DT2-040 / YL-037 / DT2-013 / DT2-039 / YL-044).
+ * Cổng kiểm toàn vẹn kho âm thanh & census độ phủ theo Ngôn ngữ × Chặng (DT2-039 / DT2-040 / YL-037 / DT2-013 / YL-044).
  *
  * Kiểm bắt buộc (đỏ CI ngay nếu vi phạm):
- *   1. 0 tham chiếu audio gãy trong `content/` và `src/` và `manifest.json`.
+ *   1. 0 tham chiếu audio gãy trong `content/`, `src/` và `manifest.json`.
  *   2. 0 file MP3 mồ côi trong `public/audio/` (file mới không có nội dung/manifest trỏ tới = ĐỎ CI).
  *   3. 0 mục manifest thừa / lỗi escape (`\`) / trỏ tới text không còn tồn tại trong ứng dụng.
  *   4. 0 file MP3 rỗng hoặc hỏng header MPEG.
  *   5. 0 mục có audio nhưng text đọc (`audioText` / `passageHanzi` không có `audioText` sạch) còn chứa `___`.
+ *   6. 100% phủ audio ZH trên toàn bộ chặng & track (words, examples, readings, paragraphs, dialogue, listeningTracks, patterns, roleplay, grammarSpotlight, listeningSteps).
  *
- * Đồng thời xuất bảng độ phủ audio theo ngôn ngữ × chặng (DT2-039).
+ * Đồng thời xuất bảng census độ phủ audio theo Ngôn ngữ × Chặng mỗi lần chạy QA (DT2-039 mục 3).
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inspectMp3Buffer, validateSpokenSourceText } from './audio-qa-gate.mjs';
+import { extractFoundationSpeaks, extractLangSpokenCatalog, ONBOARDING_SAMPLES } from './generate-lang-audio.mjs';
 
 const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -51,44 +53,37 @@ function addDemandText(set, raw) {
  */
 export function collectSpokenDemand(root = DEFAULT_ROOT) {
   const demand = { zh: new Set(), en: new Set(), ja: new Set() };
-  const coverage = {
-    en: { wordsTotal: 0, wordsCovered: 0, examplesTotal: 0, examplesCovered: 0 },
-    ja: { wordsTotal: 0, wordsCovered: 0, examplesTotal: 0, examplesCovered: 0 },
-    zh: { directRefs: 0 },
-  };
 
-  // 1. content/en & content/ja JSON
   for (const lang of ['en', 'ja']) {
+    for (const item of extractLangSpokenCatalog(lang, { root, coreOnly: false })) {
+      addDemandText(demand[lang], item.text);
+    }
+    // Also accept readings / kana / extra course literals referenced via manifest
     for (const f of walkFiles(path.join(root, 'content', lang)).filter((p) => p.endsWith('.json'))) {
       const raw = JSON.parse(fs.readFileSync(f, 'utf8'));
       const list = Array.isArray(raw) ? raw : raw.words || [];
       for (const w of list) {
-        if (w.text) {
-          addDemandText(demand[lang], w.text);
-          coverage[lang].wordsTotal++;
-        }
         addDemandText(demand[lang], w.reading);
         addDemandText(demand[lang], w.kana);
-        if (w.example?.target) {
-          addDemandText(demand[lang], w.example.target);
-          coverage[lang].examplesTotal++;
-        }
-        if (Array.isArray(w.examples)) {
-          for (const ex of w.examples) {
-            if (ex?.target) {
-              addDemandText(demand[lang], ex.target);
-              coverage[lang].examplesTotal++;
-            }
-          }
-        }
+      }
+    }
+    for (const rel of lang === 'en'
+      ? ['src/data/lang/englishCourse.ts', 'src/data/lang/englishIpaData.ts']
+      : ['src/data/lang/japaneseCourse.ts', 'src/data/lang/japaneseKanaData.ts']) {
+      const abs = path.join(root, rel);
+      if (!fs.existsSync(abs)) continue;
+      const body = fs.readFileSync(abs, 'utf8');
+      for (const m of body.matchAll(/'([^'\\\r\n]*(?:\\.[^'\\\r\n]*)*)'|"([^"\\\r\n]*(?:\\.[^"\\\r\n]*)*)"/g)) {
+        const val = (m[1] ?? m[2] ?? '').replace(/\\'/g, "'").replace(/\\"/g, '"');
+        if (val && val !== 'line') addDemandText(demand[lang], val);
       }
     }
   }
 
-  // 2. content/ ZH JSON (bỏ qua prereq-map.json vì chỉ chứa ID đồ thị tiên quyết, không có văn bản đọc)
+  // ZH content JSON
   for (const f of walkFiles(path.join(root, 'content')).filter((p) => p.endsWith('.json'))) {
     const rel = path.relative(root, f).replace(/\\/g, '/');
-    if (rel.startsWith('content/en/') || rel.startsWith('content/ja/') || rel === 'content/prereq-map.json') continue;
+    if (rel.startsWith('content/en/') || rel.startsWith('content/ja/')) continue;
     const data = JSON.parse(fs.readFileSync(f, 'utf8'));
     const scan = (node) => {
       if (Array.isArray(node)) node.forEach(scan);
@@ -102,7 +97,7 @@ export function collectSpokenDemand(root = DEFAULT_ROOT) {
     scan(data);
   }
 
-  // 3. src/data/foundationCourse.ts
+  // Foundation & active screens
   const fcPath = path.join(root, 'src', 'data', 'foundationCourse.ts');
   if (fs.existsSync(fcPath)) {
     const fc = fs.readFileSync(fcPath, 'utf8');
@@ -118,23 +113,6 @@ export function collectSpokenDemand(root = DEFAULT_ROOT) {
     }
   }
 
-  // 4. src/data/lang/ files (handles both keyed fields & tuple strings cleanly)
-  for (const [lang, files] of [
-    ['en', ['src/data/lang/englishCourse.ts', 'src/data/lang/englishIpaData.ts']],
-    ['ja', ['src/data/lang/japaneseCourse.ts', 'src/data/lang/japaneseKanaData.ts']],
-  ]) {
-    for (const rel of files) {
-      const abs = path.join(root, rel);
-      if (!fs.existsSync(abs)) continue;
-      const body = fs.readFileSync(abs, 'utf8');
-      for (const m of body.matchAll(/'([^'\\\r\n]*(?:\\.[^'\\\r\n]*)*)'|"([^"\\\r\n]*(?:\\.[^"\\\r\n]*)*)"/g)) {
-        const val = (m[1] ?? m[2] ?? '').replace(/\\'/g, "'").replace(/\\"/g, '"');
-        if (val && val !== 'line') addDemandText(demand[lang], val);
-      }
-    }
-  }
-
-  // 5. Active ZH & Onboarding screens
   for (const rel of [
     'src/screens/OnboardingScreen.ts',
     'src/services/duoSessionGenerator.ts',
@@ -158,11 +136,235 @@ export function collectSpokenDemand(root = DEFAULT_ROOT) {
     }
   }
 
-  return { demand, coverage };
+  return demand;
 }
 
 /**
- * Full repository audio integrity audit.
+ * Build Language × Stage audio coverage census (DT2-039 mục 3).
+ * Covers ZH (Stage 0 + main stages 1..4 + bct 1..4 + nang-cao 1..4), EN (Stage 0..4), JA (Stage 0..4).
+ */
+export function buildAudioCoverageCensus({ root = DEFAULT_ROOT, mp3Set } = {}) {
+  const pubDir = path.join(root, 'public');
+  const audioDir = path.join(pubDir, 'audio');
+  const filesSet =
+    mp3Set ||
+    new Set(
+      walkFiles(audioDir)
+        .filter((p) => p.endsWith('.mp3'))
+        .map((p) => normalizeRelAudio(path.relative(pubDir, p))),
+    );
+
+  const hasMp3 = (rel) => Boolean(rel && filesSet.has(normalizeRelAudio(rel)));
+  const rows = [];
+  const zhMissingItems = [];
+
+  // ---- 1. ZH Stage 0 (Foundation + Onboarding via zh/manifest.json) ----
+  const zhMfPath = path.join(audioDir, 'zh', 'manifest.json');
+  const zhMf = fs.existsSync(zhMfPath) ? JSON.parse(fs.readFileSync(zhMfPath, 'utf8')) : {};
+  const zhStage0Texts = [...new Set([...extractFoundationSpeaks('zh', root), ...ONBOARDING_SAMPLES.zh])];
+  let zh0Covered = 0;
+  for (const t of zhStage0Texts) {
+    if (hasMp3(zhMf[t])) zh0Covered++;
+    else zhMissingItems.push({ stage: 'stage-0', category: 'foundation', text: t });
+  }
+  rows.push({
+    lang: 'ZH',
+    stage: 'stage-0',
+    covered: zh0Covered,
+    total: zhStage0Texts.length,
+    missing: zhStage0Texts.length - zh0Covered,
+    coveragePct: zhStage0Texts.length ? Number(((zh0Covered / zhStage0Texts.length) * 100).toFixed(1)) : 100,
+    breakdown: { foundationAndOnboarding: `${zh0Covered}/${zhStage0Texts.length}` },
+  });
+
+  // ---- 2. ZH Stages 1..4 (main + bct + nang-cao) ----
+  const zhStageGroups = [
+    { label: 'stage-1', dirs: ['content/stage-1'] },
+    { label: 'stage-2', dirs: ['content/stage-2'] },
+    { label: 'stage-3', dirs: ['content/stage-3'] },
+    { label: 'stage-4', dirs: ['content/stage-4'] },
+    { label: 'bct-s1..4', dirs: ['content/tracks/bct/stage-1', 'content/tracks/bct/stage-2', 'content/tracks/bct/stage-3', 'content/tracks/bct/stage-4'] },
+    { label: 'nc-s1..4', dirs: ['content/tracks/nang-cao/stage-1', 'content/tracks/nang-cao/stage-2', 'content/tracks/nang-cao/stage-3', 'content/tracks/nang-cao/stage-4'] },
+  ];
+
+  for (const grp of zhStageGroups) {
+    const c = {
+      words: [0, 0],
+      examples: [0, 0],
+      readings: [0, 0],
+      paragraphs: [0, 0],
+      dialogue: [0, 0],
+      listeningTracks: [0, 0],
+      patterns: [0, 0],
+      roleplay: [0, 0],
+      grammarExamples: [0, 0],
+      listeningSteps: [0, 0],
+    };
+    const count = (cat, ok, info) => {
+      c[cat][1]++;
+      if (ok) c[cat][0]++;
+      else zhMissingItems.push({ stage: grp.label, category: cat, ...info });
+    };
+
+    for (const dirRel of grp.dirs) {
+      const wordsFile = path.join(root, dirRel, 'words.json');
+      if (fs.existsSync(wordsFile)) {
+        const raw = JSON.parse(fs.readFileSync(wordsFile, 'utf8'));
+        const list = Array.isArray(raw) ? raw : raw.words || [];
+        for (const w of list) {
+          count('words', hasMp3(w.audio), { id: w.id, text: w.hanzi });
+          for (const ex of w.examples || []) {
+            count('examples', hasMp3(ex.audio), { id: w.id, text: ex.hanzi });
+          }
+        }
+      }
+
+      const readingsFile = path.join(root, dirRel, 'readings.json');
+      if (fs.existsSync(readingsFile)) {
+        const arr = JSON.parse(fs.readFileSync(readingsFile, 'utf8'));
+        for (const r of arr) {
+          count('readings', hasMp3(r.audioFull), { id: r.id });
+          (r.paragraphs || []).forEach((p, idx) => {
+            const paraOk = hasMp3(p.audio) && hasMp3(r.audioSentences?.[idx] || p.audio);
+            count('paragraphs', paraOk, { id: `${r.id}[${idx}]`, text: p.hanzi });
+          });
+        }
+      }
+
+      const lessonsFile = path.join(root, dirRel, 'lessons.json');
+      if (fs.existsSync(lessonsFile)) {
+        const arr = JSON.parse(fs.readFileSync(lessonsFile, 'utf8'));
+        for (const l of arr) {
+          for (const d of l.dialogue || []) count('dialogue', hasMp3(d.audio), { id: l.id, text: d.hanzi });
+          for (const t of l.listeningTracks || []) count('listeningTracks', hasMp3(t.audio), { id: l.id, text: t.hanzi });
+          for (const p of l.patterns || []) count('patterns', hasMp3(p.audio), { id: p.id, text: p.exampleHanzi });
+          for (const rp of l.roleplay || []) {
+            count('roleplay', hasMp3(rp.npcAudio) && hasMp3(rp.replyAudio), { id: l.id, text: rp.npcHanzi });
+          }
+          for (const ge of l.grammarSpotlight?.examples || []) {
+            count('grammarExamples', hasMp3(ge.audio), { id: l.id, text: ge.hanzi });
+          }
+          for (const ex of l.exercises || []) {
+            if ('audioText' in ex || ex.kind === 'dictation' || String(ex.kind).startsWith('listen-')) {
+              count('listeningSteps', hasMp3(ex.audio), { id: ex.id, text: ex.audioText });
+            }
+          }
+          for (const st of l.stageTestItems || []) {
+            if ('audioText' in st || st.skill === 'nghe') {
+              count('listeningSteps', hasMp3(st.audio), { id: st.id, text: st.audioText });
+            }
+          }
+        }
+      }
+    }
+
+    const covered = Object.values(c).reduce((s, [ok]) => s + ok, 0);
+    const total = Object.values(c).reduce((s, [, tot]) => s + tot, 0);
+    rows.push({
+      lang: 'ZH',
+      stage: grp.label,
+      covered,
+      total,
+      missing: total - covered,
+      coveragePct: total ? Number(((covered / total) * 100).toFixed(1)) : 100,
+      breakdown: Object.fromEntries(Object.entries(c).map(([k, [ok, tot]]) => [k, `${ok}/${tot}`])),
+    });
+  }
+
+  // ---- 3. EN & JA Stages 0..4 (tuple-aware catalog vs manifest.json) ----
+  const enJaSummary = {};
+  for (const lang of ['en', 'ja']) {
+    const mfPath = path.join(audioDir, lang, 'manifest.json');
+    const mf = fs.existsSync(mfPath) ? JSON.parse(fs.readFileSync(mfPath, 'utf8')) : {};
+    const mfLower = new Set();
+    for (const [k, v] of Object.entries(mf)) {
+      if (!hasMp3(v)) continue;
+      const clean = k.trim().toLowerCase();
+      mfLower.add(clean);
+      mfLower.add(clean.replace(/[.!?。！？]+$/g, '').trim());
+    }
+
+    const catalog = extractLangSpokenCatalog(lang, { root, coreOnly: false });
+    const uniqueByStage = new Map();
+    const seenGlobal = new Set();
+    let globalCovered = 0;
+    let globalTotal = 0;
+
+    for (const item of catalog) {
+      const lower = item.text.toLowerCase();
+      if (seenGlobal.has(lower)) continue;
+      seenGlobal.add(lower);
+
+      const stripped = lower.replace(/[.!?。！？]+$/g, '').trim();
+      const ok = mfLower.has(lower) || mfLower.has(stripped);
+      globalTotal++;
+      if (ok) globalCovered++;
+
+      const stKey = `stage-${item.stage}`;
+      if (!uniqueByStage.has(stKey)) {
+        uniqueByStage.set(stKey, { covered: 0, total: 0, cats: {} });
+      }
+      const bucket = uniqueByStage.get(stKey);
+      bucket.total++;
+      if (ok) bucket.covered++;
+      if (!bucket.cats[item.category]) bucket.cats[item.category] = [0, 0];
+      bucket.cats[item.category][1]++;
+      if (ok) bucket.cats[item.category][0]++;
+    }
+
+    for (const stNum of [0, 1, 2, 3, 4]) {
+      const stKey = `stage-${stNum}`;
+      const b = uniqueByStage.get(stKey) || { covered: 0, total: 0, cats: {} };
+      rows.push({
+        lang: lang.toUpperCase(),
+        stage: stKey,
+        covered: b.covered,
+        total: b.total,
+        missing: b.total - b.covered,
+        coveragePct: b.total ? Number(((b.covered / b.total) * 100).toFixed(1)) : 0,
+        breakdown: Object.fromEntries(Object.entries(b.cats).map(([k, [ok, tot]]) => [k, `${ok}/${tot}`])),
+      });
+    }
+
+    enJaSummary[lang] = {
+      covered: globalCovered,
+      total: globalTotal,
+      missing: globalTotal - globalCovered,
+      coveragePct: globalTotal ? Number(((globalCovered / globalTotal) * 100).toFixed(1)) : 0,
+    };
+  }
+
+  return {
+    rows,
+    zhMissingCount: zhMissingItems.length,
+    zhMissingItems,
+    en: enJaSummary.en,
+    ja: enJaSummary.ja,
+  };
+}
+
+/**
+ * Format Language × Stage audio coverage census into a readable ASCII/Markdown table for QA logs.
+ */
+export function formatAudioCoverageTable(census) {
+  const lines = [
+    '| Lang | Stage     | Covered / Total | Coverage | Missing | Breakdown |',
+    '|------|-----------|-----------------|----------|---------|-----------|',
+  ];
+  for (const r of census.rows) {
+    const ratio = `${r.covered}/${r.total}`.padEnd(15);
+    const pct = `${r.coveragePct.toFixed(1)}%`.padStart(6);
+    const miss = String(r.missing).padStart(7);
+    const bStr = Object.entries(r.breakdown)
+      .map(([k, v]) => `${k}:${v}`)
+      .join(' · ');
+    lines.push(`| ${r.lang.padEnd(4)} | ${r.stage.padEnd(9)} | ${ratio} | ${pct}   | ${miss} | ${bStr} |`);
+  }
+  return lines.join('\n');
+}
+
+/**
+ * Full repository audio integrity audit + Language × Stage coverage census.
  */
 export function verifyAudioIntegrity(options = {}) {
   const root = options.root || DEFAULT_ROOT;
@@ -190,8 +392,7 @@ export function verifyAudioIntegrity(options = {}) {
     }
   }
 
-  // 1. Inspect every MP3 file header (tái dùng 1 buffer 4 KB thay vì cấp phát 8.383 buffer mới)
-  const sharedHeadBuf = Buffer.allocUnsafe(4096);
+  // 1. Inspect every MP3 file header
   for (const rel of mp3Files) {
     const abs = path.join(pubDir, rel);
     const stat = fs.statSync(abs);
@@ -200,10 +401,10 @@ export function verifyAudioIntegrity(options = {}) {
       continue;
     }
     const fd = fs.openSync(abs, 'r');
-    const readLen = Math.min(stat.size, 4096);
-    fs.readSync(fd, sharedHeadBuf, 0, readLen, 0);
+    const headBuf = Buffer.alloc(Math.min(stat.size, 4096));
+    fs.readSync(fd, headBuf, 0, headBuf.length, 0);
     fs.closeSync(fd);
-    const info = inspectMp3Buffer(sharedHeadBuf.subarray(0, readLen));
+    const info = inspectMp3Buffer(headBuf);
     if (!info.valid) {
       invalidMp3s.push({ audio: rel, reason: info.reason });
     }
@@ -229,7 +430,6 @@ export function verifyAudioIntegrity(options = {}) {
         node.forEach((v, i) => scan(v, `${p}[${i}]`));
       } else if (node && typeof node === 'object') {
         if ((node.audio || node.audioSlow) && !p.includes('.patterns[')) {
-          // Determine the actual spoken text associated with this audio item
           const spoken =
             typeof node.audioText === 'string' && node.audioText.trim()
               ? node.audioText
@@ -270,7 +470,7 @@ export function verifyAudioIntegrity(options = {}) {
   }
 
   // 4. Audit zh/en/ja manifests against files AND active spoken demand
-  const { demand, coverage } = collectSpokenDemand(root);
+  const demand = collectSpokenDemand(root);
   const manifestStats = {};
 
   for (const lang of ['zh', 'en', 'ja']) {
@@ -280,21 +480,16 @@ export function verifyAudioIntegrity(options = {}) {
     const entries = Object.entries(mf);
     manifestStats[lang] = entries.length;
 
-    const mfLower = new Set();
     for (const [k, v] of entries) {
       trackRef(v, `public/audio/${lang}/manifest.json:${k}`);
       const clean = k.trim();
       const stripped = clean.replace(/[.!?。！？]+$/g, '').trim();
-      mfLower.add(clean.toLowerCase());
-      if (stripped) mfLower.add(stripped.toLowerCase());
 
-      // Check broken key syntax (YL-044 / DT2-013)
       const keyCheck = validateSpokenSourceText(k, lang);
       if (!keyCheck.ok) {
         invalidManifestKeys.push({ lang, key: k, audio: v, errors: keyCheck.errors });
       }
 
-      // Check manifest key still exists in active spoken demand (DT2-040)
       const hit =
         demand[lang].has(clean) ||
         demand[lang].has(clean.toLowerCase()) ||
@@ -303,33 +498,14 @@ export function verifyAudioIntegrity(options = {}) {
         staleManifestEntries.push({ lang, key: k, audio: v });
       }
     }
-
-    // Coverage census for EN/JA words.json (DT2-039 / DT2-051)
-    if (lang === 'en' || lang === 'ja') {
-      for (const f of walkFiles(path.join(root, 'content', lang)).filter((p) => p.endsWith('.json'))) {
-        const raw = JSON.parse(fs.readFileSync(f, 'utf8'));
-        const list = Array.isArray(raw) ? raw : raw.words || [];
-        for (const w of list) {
-          if (w.text) {
-            const k = w.text.trim().toLowerCase();
-            if (mfLower.has(k) || mfLower.has(k.replace(/[.!?。！？]+$/g, '').trim())) {
-              coverage[lang].wordsCovered++;
-            }
-          }
-          const exList = [...(w.example?.target ? [w.example.target] : []), ...(Array.isArray(w.examples) ? w.examples.map((e) => e?.target).filter(Boolean) : [])];
-          for (const exText of exList) {
-            const k = exText.trim().toLowerCase();
-            if (mfLower.has(k) || mfLower.has(k.replace(/[.!?。！？]+$/g, '').trim())) {
-              coverage[lang].examplesCovered++;
-            }
-          }
-        }
-      }
-    }
   }
 
   // 5. Find orphan MP3 files
   const orphanFiles = mp3Files.filter((f) => !referenced.has(f)).sort();
+
+  // 6. Language × Stage coverage census (DT2-039 mục 3)
+  const enforceZhFullCoverage = options.enforceZhFullCoverage ?? fs.existsSync(path.join(root, 'content/stage-1/readings.json'));
+  const census = buildAudioCoverageCensus({ root, mp3Set });
 
   const ok =
     brokenRefs.length === 0 &&
@@ -337,7 +513,8 @@ export function verifyAudioIntegrity(options = {}) {
     invalidMp3s.length === 0 &&
     invalidManifestKeys.length === 0 &&
     staleManifestEntries.length === 0 &&
-    underscoreSpokenItems.length === 0;
+    underscoreSpokenItems.length === 0 &&
+    (!enforceZhFullCoverage || census.zhMissingCount === 0);
 
   return {
     ok,
@@ -351,14 +528,13 @@ export function verifyAudioIntegrity(options = {}) {
       invalidManifestKeysCount: invalidManifestKeys.length,
       staleManifestEntriesCount: staleManifestEntries.length,
       underscoreSpokenItemsCount: underscoreSpokenItems.length,
-      coverage: {
-        enWordsPct: coverage.en.wordsTotal ? Number(((coverage.en.wordsCovered / coverage.en.wordsTotal) * 100).toFixed(1)) : 0,
-        enExamplesPct: coverage.en.examplesTotal ? Number(((coverage.en.examplesCovered / coverage.en.examplesTotal) * 100).toFixed(1)) : 0,
-        jaWordsPct: coverage.ja.wordsTotal ? Number(((coverage.ja.wordsCovered / coverage.ja.wordsTotal) * 100).toFixed(1)) : 0,
-        jaExamplesPct: coverage.ja.examplesTotal ? Number(((coverage.ja.examplesCovered / coverage.ja.examplesTotal) * 100).toFixed(1)) : 0,
-        raw: coverage,
+      zhMissingItemsCount: census.zhMissingCount,
+      coverageByLang: {
+        en: census.en,
+        ja: census.ja,
       },
     },
+    census,
     brokenRefs,
     orphanFiles,
     invalidMp3s,
@@ -372,6 +548,9 @@ const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPat
 if (isMain) {
   const result = verifyAudioIntegrity();
   console.log('[qa:audio] Summary:', JSON.stringify(result.summary, null, 2));
+  console.log('\n[qa:audio] BẢNG ĐỘ PHỦ AUDIO THEO NGÔN NGỮ × CHẶNG (DT2-039):');
+  console.log(formatAudioCoverageTable(result.census));
+  console.log('');
   if (!result.ok) {
     if (result.brokenRefs.length) console.error('[qa:audio] Broken refs:', result.brokenRefs.slice(0, 20));
     if (result.orphanFiles.length) console.error('[qa:audio] Orphan files:', result.orphanFiles.slice(0, 20));
@@ -379,7 +558,8 @@ if (isMain) {
     if (result.invalidManifestKeys.length) console.error('[qa:audio] Invalid manifest keys:', result.invalidManifestKeys);
     if (result.staleManifestEntries.length) console.error('[qa:audio] Stale manifest entries:', result.staleManifestEntries);
     if (result.underscoreSpokenItems.length) console.error('[qa:audio] Underscore spoken items:', result.underscoreSpokenItems);
+    if (result.census.zhMissingCount) console.error('[qa:audio] ZH missing audio items:', result.census.zhMissingItems.slice(0, 20));
     process.exit(1);
   }
-  console.log('[qa:audio] PASS — 0 broken refs, 0 orphans, 0 stale/invalid manifest entries, 0 underscore spoken items.');
+  console.log('[qa:audio] PASS — 0 broken refs, 0 orphans, 0 stale/invalid manifest entries, 0 underscore spoken items, 100% ZH coverage.');
 }
