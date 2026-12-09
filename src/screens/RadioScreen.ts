@@ -1,5 +1,11 @@
 import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderAppShell, renderFocusShell } from '../components/AppShell';
+import {
+  canRevealListeningTranscript,
+  renderListeningCycleStepperHtml,
+  type ListeningCycleState,
+} from '../components/ListeningCycle4Step';
+import { getAccessibilityPrefs } from '../services/accessibilityPrefs';
 import { audioService } from '../services/audioPlayer';
 import {
   currentTrack,
@@ -121,6 +127,9 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
   let playingIdx = -1;
   let pausedAtIdx = -1;
   let autoplayBlockedNotice = false;
+  let audioErrorNotice = '';
+  let blindListenCount = 0;
+  let replayCompleted = false;
   let speed: 1 | 0.75 = 1;
   let showTranscript = false;
   let rpIdx = 0;
@@ -132,12 +141,19 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
 
   const playTrackSeq = (idx: number) => {
     if (idx < 0 || idx >= tracks.length) {
+      if (idx >= tracks.length && tracks.length > 0) {
+        blindListenCount += 1;
+        if (showTranscript && speed === 1) {
+          replayCompleted = true;
+        }
+      }
       playingIdx = -1;
       pausedAtIdx = -1;
       render();
       return;
     }
     autoplayBlockedNotice = false;
+    audioErrorNotice = '';
     pausedAtIdx = -1;
     playingIdx = idx;
     render();
@@ -161,17 +177,16 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
     stopLangSpeech();
     void audioService.play(src, speed === 0.75 && !tr.audioSlow ? 0.75 : 1, nextAfter).then((ok) => {
       if (ok || playingIdx !== idx) return;
-      // YL-064: Bị chặn Autoplay -> TUYỆT ĐỐI không rơi sang giọng máy TTS!
-      if (audioService.getLastFailureReason() === 'autoplay-blocked') {
-        pausedAtIdx = idx;
-        playingIdx = -1;
+      // YL-064 + YL-043/YL-154: Có MP3 thật -> TUYỆT ĐỐI không rơi tự động sang giọng máy TTS!
+      const reason = audioService.getLastFailureReason();
+      pausedAtIdx = idx;
+      playingIdx = -1;
+      if (reason === 'autoplay-blocked') {
         autoplayBlockedNotice = true;
-        if (!disposed) render();
-        return;
+      } else {
+        audioErrorNotice = 'Chưa tải được file âm thanh mẫu MP3 (kiểm tra kết nối mạng) — hãy bấm thử lại.';
       }
-      if (tr.hanzi) {
-        speakChineseTts(tr.hanzi, speed === 0.75 ? 0.75 : 1, nextAfter);
-      }
+      if (!disposed) render();
     });
   };
 
@@ -241,12 +256,22 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
     }
 
     if (mode === 'radio') {
+      const deafAssistMode = getAccessibilityPrefs().deafFriendlyMode;
+      const listenState: ListeningCycleState = {
+        step: showTranscript ? (replayCompleted ? 'replay' : 'diff') : blindListenCount > 0 ? 'dictation' : 'blind',
+        blindListenCount,
+        replayCompleted,
+        deafAssistMode,
+      };
+      const transcriptUnlocked = canRevealListeningTranscript(listenState);
+      if (!transcriptUnlocked) showTranscript = false;
       shell.setProgress(playingIdx >= 0 ? Math.min(48, 15 + Math.round(((playingIdx + 1) / Math.max(1, tracks.length)) * 33)) : 25);
       shell.body.innerHTML = `
         <section class="ac-question-stage">
           <div style="margin-bottom:10px;">
             <span class="yw-room-pill is-sky">Đài Radio Yubao · Tập ${topicId}</span>
           </div>
+          ${renderListeningCycleStepperHtml(listenState)}
           <h2 style="margin:0 0 6px;font-size:23px;font-weight:800;color:var(--ac-ink);">${escapeHtml(topicMeta?.title ?? `Tập ${topicId}`)}</h2>
           <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);">Nghe liền mạch ${tracks.length} câu thoại mẫu trước khi mở phụ đề để luyện phản xạ nghe tự nhiên.</p>
 
@@ -263,6 +288,14 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
                 ? `<div data-audio-autoplay-prompt style="margin:0 auto 14px;max-width:440px;padding:10px 13px;border-radius:12px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.45);font-size:13px;font-weight:700;color:var(--ac-ink);">🔊 Trình duyệt tạm chặn tự phát — chạm nút Phát bên dưới để nghe giọng mẫu.</div>`
                 : ''
             }
+            ${
+              audioErrorNotice
+                ? `<div data-rd-audio-error style="margin:0 auto 14px;max-width:460px;padding:10px 13px;border-radius:12px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);font-size:13px;font-weight:700;color:var(--ac-err-deep);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                    <span>${escapeHtml(audioErrorNotice)}</span>
+                    <button type="button" class="btn btn-sm btn-soft" data-rd-retry-mp3>Thử phát lại MP3</button>
+                  </div>`
+                : ''
+            }
             <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
               ${
                 pausedAtIdx >= 0 && playingIdx < 0
@@ -271,7 +304,12 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
               }
               <button type="button" class="btn ${pausedAtIdx >= 0 && playingIdx < 0 ? 'btn-soft' : 'btn-comm'}" data-rd-play-all>${playingIdx >= 0 ? 'Dừng phát' : 'Phát toàn bộ Radio'}</button>
               <button type="button" class="btn btn-soft" data-rd-speed>${speed === 1 ? 'Chuyển sang chậm' : 'Chuyển tốc độ chuẩn'}</button>
-              <button type="button" class="btn btn-soft" data-rd-toggle-tr>${showTranscript ? 'Ẩn bản chép lời' : 'Hiện bản chép lời'}</button>
+              <button type="button" class="btn btn-soft" data-rd-toggle-tr ${transcriptUnlocked ? '' : 'disabled'} title="${transcriptUnlocked ? 'Mở/ẩn bản chép lời đối chiếu' : 'Nghe xong 1 lượt mù đầu tiên để mở bản chép lời'}">${showTranscript ? 'Ẩn bản chép lời' : transcriptUnlocked ? 'Hiện bản chép lời' : 'Bản chép lời (nghe xong 1 lượt để mở)'}</button>
+              ${
+                showTranscript
+                  ? `<button type="button" class="btn btn-listen" data-rd-replay-1x>${replayCompleted ? 'Đã nghe lại 1,0× ✓' : 'Bước 4: Nghe lại 1,0×'}</button>`
+                  : ''
+              }
             </div>
           </div>
 
@@ -304,6 +342,14 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
         </section>
       `;
 
+      shell.body.querySelector('[data-rd-retry-mp3]')?.addEventListener('click', () => {
+        const startIdx = pausedAtIdx >= 0 ? pausedAtIdx : 0;
+        playTrackSeq(startIdx);
+      });
+      shell.body.querySelector('[data-rd-replay-1x]')?.addEventListener('click', () => {
+        speed = 1;
+        playTrackSeq(0);
+      });
       shell.body.querySelector('[data-radio-resume-interrupted]')?.addEventListener('click', () => {
         const startIdx = pausedAtIdx >= 0 ? pausedAtIdx : 0;
         playTrackSeq(startIdx);
@@ -323,6 +369,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
         render();
       });
       shell.body.querySelector('[data-rd-toggle-tr]')?.addEventListener('click', () => {
+        if (!transcriptUnlocked) return;
         showTranscript = !showTranscript;
         render();
       });

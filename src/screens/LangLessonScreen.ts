@@ -1,8 +1,14 @@
 import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderFocusShell } from '../components/AppShell';
 import { openAuthModal } from '../components/AuthModal';
+import {
+  buildFreeProductionPromptFromWord,
+  mountFreeProductionCard,
+} from '../components/FreeProductionCard';
+import { renderListeningCycleStepperHtml } from '../components/ListeningCycle4Step';
 import { requestVoiceCloudGate } from '../components/VoiceConsentModal';
 import { parseHashRoute } from '../router';
+import { getAccessibilityPrefs } from '../services/accessibilityPrefs';
 import type { LangCode, LangUnit, LangVocabItem } from '../data/lang/langTypes';
 import {
   getAgeBandPolicy,
@@ -1148,6 +1154,12 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         </div>
 
         ${
+          opts.mode === 'unit' && !isPreschool
+            ? `<div data-yl153-free-prod-host></div>`
+            : ''
+        }
+
+        ${
           showLessonReview && reviewLog.length > 0
             ? `<div style="margin-top:14px;text-align:left;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;">
                 ${reviewLog
@@ -1177,6 +1189,29 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         },
       });
     });
+
+    const freeProdHost = shell.body.querySelector<HTMLElement>('[data-yl153-free-prod-host]');
+    if (freeProdHost && opts.mode === 'unit' && !isPreschool) {
+      const microWords = buildLangMicroLessons(unit, stageExtraWords, lang)[stepIndex - 1]?.words ?? unit.vocab;
+      const targetW = microWords[0];
+      if (targetW) {
+        const fpPrompt = buildFreeProductionPromptFromWord({
+          id: `${lang}-fp-${targetW.id}`,
+          lang,
+          targetWord: targetW.text,
+          targetPinyinOrReading: targetW.reading && targetW.reading !== targetW.text ? targetW.reading : targetW.phonetic,
+          forbiddenExampleSentences: [
+            ...(targetW.example ? [targetW.example.target] : []),
+            ...(targetW.examples ?? []).map((e) => e.target),
+          ],
+        });
+        mountFreeProductionCard(freeProdHost, {
+          prompt: fpPrompt,
+          itemIdForSrs: targetW.id,
+          ageBand,
+        });
+      }
+    }
   };
 
   const render = () => {
@@ -1628,6 +1663,16 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           }
         </div>
         <div style="margin-bottom:10px;"><span class="yw-room-pill ${isLegendary ? 'is-legendary' : ''}">${escapeHtml(adaptBadgeForAgeBand(q.badge, ageBand))}</span></div>
+        ${
+          q.kind === 'listen-meaning' || q.kind === 'listen-target' || q.kind === 'listen-tap'
+            ? renderListeningCycleStepperHtml({
+                step: feedback ? 'replay' : 'blind',
+                blindListenCount: feedback ? 1 : 0,
+                replayCompleted: false,
+                deafAssistMode: getAccessibilityPrefs().deafFriendlyMode,
+              })
+            : ''
+        }
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;">
           ${(() => {
             const displayPrompt = adaptInstructionForAgeBand(q.promptVi, ageBand);

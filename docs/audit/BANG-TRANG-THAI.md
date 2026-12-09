@@ -136,7 +136,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-129 | Nội dung không phù hợp độ tuổi lẫn vào kho học của trẻ em (đã có bằng chứng quét |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-130 | Người học lớn tuổi/khuyết tật tiếp cận kém (chữ nhỏ, tương phản thấp, không hỗ t | B |  | ĐÃ ĐÓNG |
 | YL-131 | Học lúc mệt/ồn/mất tập trung — dữ liệu buổi nhiễu bị tính như điểm yếu thật |  |  | ĐÃ ĐÓNG *(chấp nhận rủi ro — Gaia duyệt theo uỷ quyền của user 09/12/2026, đã rà từng mã)* |
-| YL-132 | Lệ thuộc gợi ý và đáp án mẫu — thuộc trong app, không dùng được ngoài đời | A+B |  | ĐANG LÀM *(engine A đã ĐẠT lượt 8: freeProductionGrader + mastered 5 lớp; B đang làm UI YL-153 & vòng nghe 4 bước YL-154)* |
+| YL-132 | Lệ thuộc gợi ý và đáp án mẫu — thuộc trong app, không dùng được ngoài đời | A+B |  | CHỜ NGHIỆM THU *(engine A đã ĐẠT lượt 8; B đã hoàn tất UI YL-153 FreeProductionCard nối gradeFreeProduction + recordFreeProductionPass vào DuoLessonScreen/LangLessonScreen & vòng nghe 4 bước YL-154 ListeningCycle4Step trên Duo/Lang/Radio/LangRadio + test yl132FreeProdAndListeningUi 3/3 PASS)* |
 | YL-133 | Dữ liệu học lưu chưa mã hoá trong trình duyệt (localStorage/IndexedDB) — máy dùn | K |  | ĐÃ ĐÓNG |
 | YL-134 | Firebase web API key hardcode trong repo công khai, còn trong lịch sử git | K |  | ĐÃ ĐÓNG |
 | YL-135 | Bản thu giọng người học (gồm giọng trẻ em) không có chính sách vòng đời — không  | B |  | CHỜ NGHIỆM THU *(xong phần Tab B theo SPEC-YL-135: RAM cap=1/zero-fill/TTL 5p/pagehide/visibilitychange/account-scope/profile-switch, policy-blocked ở speechScore + 3 màn hình mic, bảng 4 mục D-13 ở ForParentsScreen, cổng tĩnh CI + test 5/5 PASS; phần gọi tường minh purgeAllRecordedBuffers trong authService.ts bàn giao Tab A)* |

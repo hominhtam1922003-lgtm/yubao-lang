@@ -1,7 +1,13 @@
 import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderFocusShell } from '../components/AppShell';
 import { renderLangAppShell } from '../components/LangShell';
+import {
+  canRevealListeningTranscript,
+  renderListeningCycleStepperHtml,
+  type ListeningCycleState,
+} from '../components/ListeningCycle4Step';
 import type { LangCode } from '../data/lang/langTypes';
+import { getAccessibilityPrefs } from '../services/accessibilityPrefs';
 import { audioService } from '../services/audioPlayer';
 import { loadLangCourse, loadLangProgress, markLangStepDone } from '../services/langCourseEngine';
 import { preloadLangAudioManifest, renderAudioSourceChipHtml, speakLangText, stopLangSpeech } from '../services/langSpeech';
@@ -90,6 +96,8 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
   let playingIdx = -1;
   let pausedAtIdx = -1;
   let autoplayBlockedNotice = false;
+  let blindListenCount = 0;
+  let replayCompleted = false;
   let speed: 1 | 0.72 = 1;
   let showTranscript = false;
   let rpIdx = 0;
@@ -104,6 +112,12 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
 
   const playSeq = (idx: number) => {
     if (idx < 0 || idx >= ep.tracks.length) {
+      if (idx >= ep.tracks.length && ep.tracks.length > 0) {
+        blindListenCount += 1;
+        if (showTranscript && speed === 1) {
+          replayCompleted = true;
+        }
+      }
       playingIdx = -1;
       pausedAtIdx = -1;
       render();
@@ -158,10 +172,20 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
     }
 
     if (mode === 'radio') {
+      const deafAssistMode = getAccessibilityPrefs().deafFriendlyMode;
+      const listenState: ListeningCycleState = {
+        step: showTranscript ? (replayCompleted ? 'replay' : 'diff') : blindListenCount > 0 ? 'dictation' : 'blind',
+        blindListenCount,
+        replayCompleted,
+        deafAssistMode,
+      };
+      const transcriptUnlocked = canRevealListeningTranscript(listenState);
+      if (!transcriptUnlocked) showTranscript = false;
       shell.setProgress(playingIdx >= 0 ? 35 : 22);
       shell.body.innerHTML = `
         <section class="ac-question-stage">
           <div style="margin-bottom:10px;"><span class="yw-room-pill">${escapeHtml(unit.levelBadge)} · Đài Radio Tập ${unit.id}</span></div>
+          ${renderListeningCycleStepperHtml(listenState)}
           <h2 style="margin:0 0 6px;font-size:23px;color:var(--ac-ink);">${escapeHtml(ep.title)}</h2>
           <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);">${escapeHtml(ep.subtitleVi)}</p>
 
@@ -186,7 +210,7 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
               }
               <button type="button" class="btn ${pausedAtIdx >= 0 && playingIdx < 0 ? 'btn-soft' : 'btn-comm'}" data-lrd-play>${playingIdx >= 0 ? 'Dừng phát' : 'Phát toàn bộ Radio'}</button>
               <button type="button" class="btn btn-soft" data-lrd-spd>${speed === 1 ? 'Chuyển sang chậm' : 'Chuyển tốc độ chuẩn'}</button>
-              <button type="button" class="btn btn-soft" data-lrd-tr>${showTranscript ? 'Ẩn bản chép lời' : 'Hiện bản chép lời'}</button>
+              <button type="button" class="btn btn-soft" data-lrd-tr ${transcriptUnlocked ? '' : 'disabled'}>${showTranscript ? 'Ẩn bản chép lời' : transcriptUnlocked ? 'Hiện bản chép lời' : 'Bản chép lời (nghe xong 1 lượt để mở)'}</button>
             </div>
           </div>
 

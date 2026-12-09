@@ -1,8 +1,14 @@
 import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderFocusShell } from '../components/AppShell';
 import { openAuthModal } from '../components/AuthModal';
+import {
+  buildFreeProductionPromptFromWord,
+  mountFreeProductionCard,
+} from '../components/FreeProductionCard';
+import { renderListeningCycleStepperHtml } from '../components/ListeningCycle4Step';
 import { requestVoiceCloudGate } from '../components/VoiceConsentModal';
 import { parseHashRoute } from '../router';
+import { getAccessibilityPrefs } from '../services/accessibilityPrefs';
 import {
   getAgeBandPolicy,
   isChildAgeBand,
@@ -1360,6 +1366,12 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         </div>
 
         ${
+          opts.mode === 'unit' && !isPreschool && lessonWords.length > 0
+            ? `<div data-yl153-free-prod-host></div>`
+            : ''
+        }
+
+        ${
           showLessonReview && reviewLog.length > 0
             ? `<div style="margin-top:14px;text-align:left;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;">
                 ${reviewLog
@@ -1386,6 +1398,23 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         },
       });
     });
+
+    const freeProdHost = shell.body.querySelector<HTMLElement>('[data-yl153-free-prod-host]');
+    if (freeProdHost && opts.mode === 'unit' && !isPreschool && lessonWords.length > 0) {
+      const targetW = lessonWords[0];
+      const fpPrompt = buildFreeProductionPromptFromWord({
+        id: `zh-fp-${targetW.id}`,
+        lang: 'zh',
+        targetWord: targetW.hanzi,
+        targetPinyinOrReading: targetW.pinyin,
+        forbiddenExampleSentences: (targetW.examples ?? []).map((e) => e.hanzi),
+      });
+      mountFreeProductionCard(freeProdHost, {
+        prompt: fpPrompt,
+        itemIdForSrs: targetW.id,
+        ageBand,
+      });
+    }
 
     shell.body.querySelectorAll<HTMLElement>('[data-kids-speak-prompt]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -2068,6 +2097,16 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         <div style="margin-bottom:10px;">
           <span class="yw-room-pill ${isLegendary ? 'is-legendary' : isComponents ? 'is-sky' : ''}">${escapeHtml(adaptBadgeForAgeBand(q.badge, ageBand))}</span>
         </div>
+        ${
+          q.kind === 'listen-meaning' || q.kind === 'listen-hanzi' || q.kind === 'listen-tap'
+            ? renderListeningCycleStepperHtml({
+                step: feedback ? 'replay' : 'blind',
+                blindListenCount: feedback ? 1 : 0,
+                replayCompleted: false,
+                deafAssistMode: getAccessibilityPrefs().deafFriendlyMode,
+              })
+            : ''
+        }
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;">
           ${(() => {
             const displayPrompt = adaptInstructionForAgeBand(q.promptVi, ageBand);
@@ -2227,6 +2266,11 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                 : ''
             }
             ${
+              q.kind === 'listen-meaning' || q.kind === 'listen-hanzi' || q.kind === 'listen-tap'
+                ? `<button type="button" class="btn btn-sm btn-listen" data-lc-replay-1x>${UI_SVG.speaker} Nghe lại 1,0×</button>`
+                : ''
+            }
+            ${
               !isPreschool && !feedback.ok && !feedback.deepExplain
                 ? `<button type="button" class="btn btn-sm btn-soft" data-duo-explain ${duoExplainBusy ? 'disabled' : ''}>${duoExplainBusy ? 'Đang phân tích…' : 'Giải thích lỗi sâu'}</button>`
                 : ''
@@ -2239,6 +2283,13 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       bar.querySelector('[data-kids-speak-feedback]')?.addEventListener('click', (e) => {
         const el = e.currentTarget as HTMLElement;
         speakVietnamesePrompt(el.dataset.kidsSpeakFeedback ?? feedbackSpeech);
+      });
+      bar.querySelector('[data-lc-replay-1x]')?.addEventListener('click', () => {
+        playWordAudio(
+          q.sourceWord?.audio && q.audio === q.sourceWord.audio && q.sentenceHanzi && q.sentenceHanzi !== q.sourceWord.hanzi ? undefined : q.audio,
+          q.sentenceHanzi ?? q.hanzi,
+          1,
+        );
       });
       bar.querySelector('[data-duo-next]')?.addEventListener('click', goNext);
       bar.querySelector('[data-duo-explain]')?.addEventListener('click', async () => {
