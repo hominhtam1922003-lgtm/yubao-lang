@@ -40,7 +40,9 @@ jobs:
             VITE_BASE: /
         run: npm run build
       - name: Verify built dist/strokes over real HTTP before deploy (DT2-045)
-        run: npm run qa:strokes:dist
+        run: |
+          npm run qa:strokes:dist
+          npm run ops:verify-dist
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
@@ -62,4 +64,8 @@ jobs:
         env:
           LIVE_URL: ${{ steps.deployment.outputs.page_url }}
           EXPECTED_SHA: ${{ github.sha }}
-        run: node scripts/verify-live-deploy.mjs --url "${LIVE_URL}" --expected-sha "${EXPECTED_SHA}" --retries 12 --delay-ms 10000
+        run: |
+          node scripts/verify-live-deploy.mjs --url "${LIVE_URL}" --expected-sha "${EXPECTED_SHA}" --retries 12 --delay-ms 10000
+          echo "### Last-Known-Good Release (YL-122)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Verified Commit SHA: \`${EXPECTED_SHA}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Rollback workflow: \`Actions → Rollback Yubao Lang Production (YL-122)\`" >> "$GITHUB_STEP_SUMMARY"

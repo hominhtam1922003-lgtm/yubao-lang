@@ -17,6 +17,9 @@
     "qa:strokes": "node scripts/verify-strokes.mjs",
     "qa:strokes:dist": "node scripts/verify-strokes.mjs --dist",
     "qa:live": "node scripts/verify-live-deploy.mjs",
+    "ops:verify-dist": "node scripts/release-rollback.mjs --verify-dist dist",
+    "ops:snapshot": "node scripts/release-rollback.mjs --snapshot --dist dist --archive .release-archive",
+    "ops:rollback": "node scripts/release-rollback.mjs --rollback --dist dist --archive .release-archive",
     "worker:dev": "npx wrangler dev -c workers/wrangler.toml",
     "worker:deploy": "npx wrangler deploy -c workers/wrangler.toml",
     "worker:secret": "npx wrangler secret put GEMINI_API_KEYS -c workers/wrangler.toml"

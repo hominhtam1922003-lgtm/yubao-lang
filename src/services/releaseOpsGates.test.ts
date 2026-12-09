@@ -2,6 +2,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
+import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import { describe, expect, it } from 'vitest';
@@ -16,6 +17,13 @@ import { renderStatusScreen } from '../screens/StatusScreen';
 import { checkLiveReleaseHealth, evaluateReleaseDrift, getClientReleaseInfo } from './releaseMonitor';
 // @ts-expect-error ESM deploy verification script
 import { readExpectedReleaseFromRepo, verifyLiveDeploy } from '../../scripts/verify-live-deploy.mjs';
+import {
+  executeRollback,
+  shouldTriggerRollback,
+  snapshotGoodBuild,
+  verifyDistHealth,
+  // @ts-expect-error ESM rollback script
+} from '../../scripts/release-rollback.mjs';
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -304,5 +312,84 @@ describe('Block K Wave 2 — YL-040 (Deploy Parity, Stale-Deploy Detection, SW N
     expect(deployYml).toContain('github.sha');
     expect(monitorYml).toContain('scripts/verify-live-deploy.mjs');
     expect(monitorYml).toContain('schedule:');
+  });
+
+  it('YL-122: kiểm thử rollback trên bản dựng thật — lưu last-known-good, chặn bản gãy .ybc/.json/sw.js và khôi phục sạch về bản tốt', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yb-rollback-'));
+    try {
+      const distDir = path.join(tmp, 'dist');
+      const archiveDir = path.join(tmp, '.release-archive');
+      const goodSha = '1111111goodrelease0000000000000000000000';
+
+      // Tạo bản dựng thật thu gọn nhưng đầy đủ cấu trúc (index.html, sw.js, release-meta.json, content/*.ybc, strokes/*.json)
+      fs.mkdirSync(path.join(distDir, 'content/en/stage-1'), { recursive: true });
+      fs.mkdirSync(path.join(distDir, 'strokes'), { recursive: true });
+      const indexHtml = '<!doctype html><html><head><title>Yubao Lang</title></head><body><div id="app"></div></body></html>';
+      const swBody = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
+      fs.writeFileSync(path.join(distDir, 'index.html'), indexHtml, 'utf8');
+      fs.writeFileSync(path.join(distDir, 'sw.js'), swBody, 'utf8');
+      fs.writeFileSync(path.join(distDir, 'content/en/stage-1/words.ybc'), Buffer.from([0x59, 0x42, 0x43, 0x31, 0xaa, 0xbb]));
+      for (const ch of ['一', '专', '日']) {
+        fs.copyFileSync(path.join(ROOT, 'public/strokes', `${ch}.json`), path.join(distDir, 'strokes', `${ch}.json`));
+      }
+      fs.writeFileSync(
+        path.join(distDir, 'release-meta.json'),
+        JSON.stringify({
+          schemaVersion: 1,
+          commitSha: goodSha,
+          shortSha: goodSha.slice(0, 7),
+          builtAt: '2026-12-09T07:00:00.000Z',
+          releaseNum: RELEASE_NUM,
+          swCacheName: SW_CACHE_NAME,
+          strokesCacheName: SW_STROKES_CACHE_NAME,
+          audioCacheName: SW_AUDIO_CACHE_NAME,
+          contentVaultVer: CONTENT_VAULT_VER,
+          swSha256: crypto.createHash('sha256').update(swBody).digest('hex'),
+          indexSha256: crypto.createHash('sha256').update(indexHtml).digest('hex'),
+        }),
+        'utf8',
+      );
+
+      // 1. Bản dựng tốt đạt verifyDistHealth & lưu được last-known-good
+      expect(verifyDistHealth(distDir).ok).toBe(true);
+      const snap = snapshotGoodBuild({ distDir, archiveDir });
+      expect(snap.ok).toBe(true);
+      expect(snap.record.commitSha).toBe(goodSha);
+
+      // 2. Giả lập bản dựng mới gãy dữ liệu (hỏng header YBC1 + lộ raw JSON + sửa lậu sw.js)
+      fs.writeFileSync(path.join(distDir, 'content/en/stage-1/words.ybc'), Buffer.from('CORRUPT_DATA'));
+      fs.writeFileSync(path.join(distDir, 'content/en/stage-1/words.json'), '[{"leaked":true}]', 'utf8');
+      fs.writeFileSync(path.join(distDir, 'sw.js'), `${swBody}\n// tampered`, 'utf8');
+
+      const brokenHealth = verifyDistHealth(distDir);
+      expect(brokenHealth.ok).toBe(false);
+      const brokenCodes = brokenHealth.issues.map((i: { code: string }) => i.code);
+      expect(brokenCodes).toContain('YBC_INVALID_MAGIC');
+      expect(brokenCodes).toContain('RAW_JSON_EXPOSED');
+      expect(brokenCodes).toContain('SW_HASH_MISMATCH');
+
+      // Điều kiện kích hoạt rollback phải bật TRUE và snapshot phải từ chối ghi đè bản hỏng lên last-known-good
+      const decision = shouldTriggerRollback({ candidateHealth: brokenHealth });
+      expect(decision.trigger).toBe(true);
+      expect(decision.reasons.length).toBeGreaterThanOrEqual(3);
+      expect(snapshotGoodBuild({ distDir, archiveDir }).ok).toBe(false);
+
+      // 3. Thực thi rollback -> khôi phục nguyên trạng bản tốt, giữ bản lỗi ở failed-build để truy vết
+      const rb = executeRollback({ archiveDir, targetDistDir: distDir });
+      expect(rb.ok).toBe(true);
+      expect(rb.restoredMeta.commitSha).toBe(goodSha);
+      expect(fs.existsSync(path.join(distDir, 'content/en/stage-1/words.json'))).toBe(false);
+      expect(fs.existsSync(path.join(rb.failedBackupDir, 'content/en/stage-1/words.json'))).toBe(true);
+      expect(verifyDistHealth(distDir).ok).toBe(true);
+
+      // 4. Xác nhận workflow rollback & runbook tồn tại trong repo
+      const rbWorkflow = fs.readFileSync(path.join(ROOT, '.github/workflows/rollback-pages.yml'), 'utf8');
+      expect(rbWorkflow).toContain('target_ref');
+      expect(rbWorkflow).toContain('release-rollback.mjs --verify-dist');
+      expect(rbWorkflow).toContain('verify-live-deploy.mjs');
+      expect(fs.existsSync(path.join(ROOT, 'docs/ops/ROLLBACK-RUNBOOK.md'))).toBe(true);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
   });
 });
