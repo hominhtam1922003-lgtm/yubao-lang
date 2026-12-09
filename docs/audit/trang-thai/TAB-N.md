@@ -2,7 +2,7 @@
 
 > **Tuân thủ Luật Bảng Mới:** Tab N chỉ ghi tiến độ & bàn giao vào tệp này; **TUYỆT ĐỐI không sửa code** và **không sửa trực tiếp `docs/audit/BANG-TRANG-THAI.md`** (chỉ Gaia tổng hợp và lật `ĐÃ ĐÓNG` vào bảng chính).
 
-- **Cập nhật lần cuối:** 09/12/2026 (~21:12, dựng bảng đối chiếu 5 sổ tab [TONG-HOP-KHAI-BAO-LUOT-12.md](../TONG-HOP-KHAI-BAO-LUOT-12.md) `cee35f05`, soạn [NGHIEN-CUU-STORE.md](../NGHIEN-CUU-STORE.md) `4fc35c33` chốt lộ trình 0 đồng vs tốn phí, và đồng bộ [DANH-SACH-QUYET-DINH.md](../DANH-SACH-QUYET-DINH.md) theo mốc `D5`/`D6+D7`/`MỚI-12D` consumer & 2 điểm chặn CI Tab B).
+- **Cập nhật lần cuối:** 09/12/2026 (~21:18, soạn đặc tả vòng kiểm nội dung 4 mảng hậu Lượt 12 [DAC-TA-KIEM-NOI-DUNG.md](../DAC-TA-KIEM-NOI-DUNG.md) `4fe52adf`, cập nhật đúng thực tế deploy đỏ 3 run & live `a870568` tại `HUONG-DAN-VAN-HANH.md`/`SO-UAT.md` `2f12ad7e`, và đồng bộ `DANH-SACH-QUYET-DINH.md`).
 
 ---
 
@@ -11,9 +11,9 @@
 | Nhóm công việc | Tệp sản phẩm chính | Trạng thái | Commit mới nhất |
 |---|---|---|---|
 | **Rà soát rủi ro & quyết định rủi ro** | `XU-LY-RUI-RO.md` (102/102 mã + cập nhật `YL-134` 4 Referrer / 3 API), `BANG-QUYET-DINH-RUI-RO.md` (13 mã nhóm b) | **XONG** | `83217559` *(cập nhật `YL-134` tối 09/12)* |
-| **Toàn bộ 26 Đặc tả kỹ thuật (`SPEC-*`)** | 4 SPEC lớn (`THANH-DIEU`, `BOT-LOI`, `BACKFILL`, `VONG-HOC`), 20 `SPEC-YL-*`, `SPEC-DONG-GOI-STORE.md`, `SPEC-ANH-STORE.md` | **XONG & ĐÃ RÀ ĐỒNG BỘ** | `7f484bd4` *(đề xuất huỷ/đóng gộp `SPEC-YL-097`; đồng bộ 5 SPEC còn phần chưa thi công)* |
-| **Hỗ trợ Gaia nghiệm thu Lượt 11 → Lượt 12 & Sổ UAT** | **`TONG-HOP-KHAI-BAO-LUOT-12.md`** *(đối chiếu 5 sổ + cờ thiếu bằng chứng + ô `Gaia kiểm:`)*, **`GOI-CHOT-LUOT-12.md`**, `LUOT-12-PHAM-VI.md`, `TRINH-TU-NGHIEM-THU-LUOT-12.md`, `TIEU-CHI-KHEP-LUOT-12.md`, `HO-SO-MO-MA-LUOT-12.md`, `SO-UAT.md`, `CHECKLIST-UAT-MAY-THAT.md` | **XONG PHẦN CÓ TRÊN REPO** | `cee35f05`, `4ba2aab8`, `384c5e6a`, `7aefb3d3` |
-| **Vận hành & Điều phối sống** | `HUONG-DAN-VAN-HANH.md`, `RUNBOOK-RA-MAT.md`, `CHECKLIST-PHAT-HANH.md`, **`DANH-SACH-QUYET-DINH.md`**, `BANG-UU-TIEN.md`, `CHI-MUC-HO-SO.md` | **XONG & ĐỒNG BỘ LIVE `a870568b`** | `e91f4d08`, `c73c2043` + commit đợt này |
+| **Toàn bộ 27 Đặc tả kỹ thuật (`SPEC-*` + `DAC-TA-KIEM-NOI-DUNG.md`)** | 4 SPEC lớn, 20 `SPEC-YL-*`, `SPEC-DONG-GOI-STORE.md`, `SPEC-ANH-STORE.md`, và **`DAC-TA-KIEM-NOI-DUNG.md`** *(4 mảng đáp án / nghĩa TV 3 ngôn ngữ / ngữ cảnh ví dụ / chữ nghĩa lời giảng-UI hậu Lượt 12)* | **XONG** | **`4fe52adf`**, `7f484bd4` |
+| **Hỗ trợ Gaia nghiệm thu Lượt 11 → Lượt 12 & Sổ UAT** | `TONG-HOP-KHAI-BAO-LUOT-12.md`, `GOI-CHOT-LUOT-12.md`, `LUOT-12-PHAM-VI.md`, `TRINH-TU-NGHIEM-THU-LUOT-12.md`, `TIEU-CHI-KHEP-LUOT-12.md`, `HO-SO-MO-MA-LUOT-12.md`, **`SO-UAT.md`** *(đúng thực tế deploy đỏ 3 run)*, `CHECKLIST-UAT-MAY-THAT.md` | **XONG PHẦN CÓ TRÊN REPO** | **`2f12ad7e`**, `cee35f05`, `4ba2aab8` |
+| **Vận hành & Điều phối sống** | **`HUONG-DAN-VAN-HANH.md`** *(đúng thực tế deploy đỏ 3 run, live `a870568`, K+A+B đang thông đường)*, `RUNBOOK-RA-MAT.md`, `CHECKLIST-PHAT-HANH.md`, **`DANH-SACH-QUYET-DINH.md`**, `BANG-UU-TIEN.md`, `CHI-MUC-HO-SO.md` | **XONG & ĐỒNG BỘ THỰC TẾ `21:18`** | **`2f12ad7e`** + commit đợt này |
 | **Hồ sơ Store & Pháp lý (đồng bộ bước 1 TWA & trạng thái deploy)** | **`NGHIEN-CUU-STORE.md`** *(nghiên cứu đầy đủ 0 đồng vs tốn phí CH Play/App Store)*, `HO-SO-STORE.md`, `NOI-DUNG-STORE.md`, `BIEU-MAU-DATA-SAFETY-PRIVACY.md`, `DE-XUAT-DONG-GOI-STORE.md`, `HUONG-DAN-DONG-GOI-TWA-PWABUILDER.md`, `CHECKLIST-NOP-STORE.md`, `CHECKLIST-UAT.md` | **XONG PHẦN NGHIÊN CỨU & KỸ THUẬT** | **`4fc35c33`**, `0016c42b`, `12ec0749` |
 
 ---

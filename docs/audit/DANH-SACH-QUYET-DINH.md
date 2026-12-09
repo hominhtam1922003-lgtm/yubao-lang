@@ -1,13 +1,13 @@
 # DANH SÁCH QUYẾT ĐỊNH ĐANG CHỜ USER & GAIA CHỐT (TIỀN LƯỢT 11) — YUBAO LANG
 
 - **Người lập:** Tab N (Nghiên cứu / Đặc tả — **không sửa code, không tự quyết thay User/Gaia**).
-- **Ngày cập nhật / Ảnh chụp:** 09/12/2026 (~21:12, sau khi Tab A xong trọn **`D5` `614f3a95`**, **`D6+D7` `173c7332`**, **`MỚI-12D` consumer `b54b9f99`**; Tab B xong `508eec7e`; Tab C xong `63b6ed49`; Tab K chốt báo cáo `21:08` còn đúng 2 điểm chặn CI phía Tab B; và Tab N hoàn tất **[TONG-HOP-KHAI-BAO-LUOT-12.md](TONG-HOP-KHAI-BAO-LUOT-12.md)** `cee35f05` + **[NGHIEN-CUU-STORE.md](NGHIEN-CUU-STORE.md)** `4fc35c33`).
-- **Hồ sơ hỗ trợ Gaia Lượt 12 & User UAT:** **[TONG-HOP-KHAI-BAO-LUOT-12.md](TONG-HOP-KHAI-BAO-LUOT-12.md)** *(đối chiếu 5 sổ tab + cờ thiếu bằng chứng + ô `Gaia kiểm:`)* · **[GOI-CHOT-LUOT-12.md](GOI-CHOT-LUOT-12.md)** · **[NGHIEN-CUU-STORE.md](NGHIEN-CUU-STORE.md)** *(chốt 0 đồng vs tốn phí)* · [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md) · [SO-UAT.md](SO-UAT.md).
+- **Ngày cập nhật / Ảnh chụp:** 09/12/2026 (~21:18, sau khi Tab N soạn **[DAC-TA-KIEM-NOI-DUNG.md](DAC-TA-KIEM-NOI-DUNG.md)** `4fe52adf` & cập nhật đúng thực tế deploy đỏ 3 run tại `2f12ad7e`; Tab A thêm `qa:engine-probe` `4d4c6a55` + purge outbox `9b741abd`; Tab B thêm `D10` `03c6f497`; Tab C xong kiểm tay 38 câu ZH `570c23cd`; Tab K hoàn tất rà 6 nhóm cổng nặng `73028856`).
+- **Hồ sơ hỗ trợ Gaia Lượt 12, Hậu Lượt 12 & User UAT:** **[TONG-HOP-KHAI-BAO-LUOT-12.md](TONG-HOP-KHAI-BAO-LUOT-12.md)** · **[GOI-CHOT-LUOT-12.md](GOI-CHOT-LUOT-12.md)** · **[DAC-TA-KIEM-NOI-DUNG.md](DAC-TA-KIEM-NOI-DUNG.md)** *(vòng kiểm nội dung 4 mảng sau Lượt 12)* · **[NGHIEN-CUU-STORE.md](NGHIEN-CUU-STORE.md)** · [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md) · [SO-UAT.md](SO-UAT.md).
 
-> ### Đã chốt / Gỡ khỏi danh sách treo (Cập nhật `4fc35c33`)
-> 1. **Deploy ĐÃ XANH TRỞ LẠI (2 run liên tiếp `#48313964402` + `#48315608006`):** Live `https://yubao.online` chạy ổn định ở **`a870568b`**; Gương Cloudflare lên **Sync #7 (`18a1bdf5`, `qa:mirror` PASS `0` sai lệch)**.
-> 2. **Browser API key (`YL-134`) ĐÃ XONG 4 REFERRER (`HTTP 200 OK`):** Gaia thêm đủ `baobao-b23ad.firebaseapp.com/*` + `yubao-lang-mirror.pages.dev/*` tối 09/12, giữ nguyên **3 API** → `UAT-BUG-003` đã chuyển **`CHỜ USER KIỂM LẠI TRÊN MÁY THẬT`**.
-> 3. **Chùm sửa đợt D đã hạ cánh gần trọn:** Tab A xong `D5` (`614f3a95`), `D6+D7` (`173c7332`), `MỚI-12D` consumer (`b54b9f99`), Probe 3 ngôn ngữ (`5ff0dfcc`+`903fa02f`); Tab B xong `UAT-BUG-004`/`MỚI-12C` (`4a603a71`+`508eec7e`), `YL-155-UI` (`17c2bc4d`), `D1` (`ef2280d1`), `D2`/`MỚI-12F` (`25177d90`); Tab C xong `YL-017` (`efc0739d`), `MỚI-12E` (`f10d2bf4`), kiểm 6 clip (`7558e567`) & cổng 4 tầng (`63b6ed49`, `90/90` PASS).
+> ### Tình trạng thật tại `21:18` (chỉ ghi việc đã xảy ra — không ghi trước kết quả chưa có)
+> 1. **Đường deploy CI hiện ĐANG ĐỎ 3 run liên tiếp sau mốc `a870568`** (`#48317560846`, `#48318074775`, `#48319211099` và các run nối tiếp đợt sửa D) — đội **K + A** *(cùng B xử lý 2 điểm chặn Bước `#17` Test 7 `MỚI-12G` & Bước `#18` `d2FeedbackAndPeekRespectToggle.test.ts:145`)* đang thông đường. **Live `https://yubao.online` vẫn chạy an toàn ở `a870568`**; gương Cloudflare đang ở **Sync #7 (`18a1bdf5`, `qa:mirror` chuẩn `0` sai lệch)** chờ deploy xanh mới đồng bộ lại.
+> 2. **Browser API key (`YL-134`) ĐÃ XONG 4 REFERRER (`HTTP 200 OK`):** Gaia thêm đủ `baobao-b23ad.firebaseapp.com/*` + `yubao-lang-mirror.pages.dev/*` tối 09/12, giữ nguyên **3 API**; bản redirect `42a845c7` đã có trong live `a870568` → `UAT-BUG-003` ở trạng thái **`CHỜ USER KIỂM LẠI TRÊN MÁY THẬT`**.
+> 3. **Chùm sửa sau `a870568` đã commit cục bộ (CHƯA lên live do deploy đỏ):** Tab A (`D5` `614f3a95`, `D6+D7` `173c7332`, `MỚI-12D` `b54b9f99`+`9b741abd`, `qa:engine-probe` `4d4c6a55`); Tab B (`listen-tap`/`MỚI-12C` `4a603a71`+`508eec7e`, `D1` `ef2280d1`, `D2` `25177d90`, `D8+D9` `eb7623c7`, `D10` `03c6f497`); Tab C (`YL-017` `efc0739d`, `MỚI-12E` `f10d2bf4`, kiểm 38 câu ZH `570c23cd`, chống lẫn clip `7558e567`+`63b6ed49`, hồ sơ F0 `二` `985ad181`).
 
 ---
 
@@ -63,12 +63,12 @@
 
 ---
 
-### `Q11` — Nhịp `Push origin` kế tiếp đưa chùm vá `D1`/`D2`/`D5`/`D6+D7`/`listen-tap`/`MỚI-12E`/`YL-017` lên live *(bản `a870568b` đã lên live xanh!)*
-- **Hiện trạng Deploy thực tế (`21:12`):** Bản **`a870568b`** **ĐÃ LÊN LIVE XANH** → User có thể kiểm lại ngay `UAT-BUG-001/002/003` trên điện thoại! Theo báo cáo `21:08` của Tab K, trên cây local (`HEAD = 4fc35c33`) Bước `#1–#16` đã XANH 100% (gồm cả `prereq:check` sau `f10d2bf4`), chỉ còn **đúng 2 điểm chặn CI phía Tab B**: (1) Test 7 `MỚI-12G` (nút quay lại `✕`, Bước `#17`) và (2) sửa 1 dòng regex tại `d2FeedbackAndPeekRespectToggle.test.ts:145` (Bước `#18`, bắt nhầm chữ `ú` trong `đúng` sau `173c7332`).
+### `Q11` — Thông đường Deploy CI (đang đỏ 3 run liên tiếp sau `a870568`) & Nhịp Push đưa đợt sửa D lên live
+- **Hiện trạng Deploy thực tế (`21:18`):** Live chính đang giữ an toàn ở **`a870568`** (chứa sẵn Google redirect `42a845c7` + `谁` `fad81a03`). Đường deploy các commit sau `a870568` đang **ĐỎ 3 run liên tiếp** (`#48317560846`, `#48318074775`, `#48319211099` + các run kế tiếp đợt D); đội **K + A** *(phối hợp Tab B cho 2 điểm chặn Bước `#17` Test 7 `MỚI-12G` & Bước `#18` `d2FeedbackAndPeekRespectToggle.test.ts:145`)* đang xử lý thông đường.
 - **Các lựa chọn:**
-  - `[ ]` **A (Khuyến nghị):** Chờ Tab B chốt đúng 2 điểm trên (để `qa:display-toggles` đạt `14/14` & toàn bộ test suite xanh 100%) rồi bấm **Push origin 1 lần** đưa trọn chùm vá lên `yubao.online` & đồng bộ gương Sync #8.
-  - `[ ]` **B:** Bấm Push ngay để đẩy tài liệu/commit mới lên remote (CI sẽ dừng tại Bước `#17/#18` và giữ nguyên bản live `a870568b` an toàn cho tới khi Tab B chốt xong).
-- **Đề xuất của Tab N:** Trong lúc chờ Tab B chốt 2 điểm trên, User kiểm luôn `UAT-BUG-001/002/003` trên live `a870568b`; rồi chọn **A** ngay khi Tab K báo xanh trọn tuyến!
+  - `[ ]` **A (Khuyến nghị):** Đợi K + A + B thông xong 2 điểm chặn trên (chạy xanh thật tại local `qa:display-toggles 14/14` & `npm test`) rồi mới bấm **Push origin** lấy run Actions xanh toàn tuyến đưa trọn chùm D lên live & đồng bộ gương Sync #8.
+  - `[ ]` **B:** Bấm Push ngay khi muốn đẩy tài liệu lên remote (lưu ý CI sẽ tiếp tục dừng đỏ ở Bước `#17/#18` và giữ nguyên bản live `a870568` an toàn).
+- **Đề xuất của Tab N:** Trong lúc chờ K+A+B thông đường CI, User có thể kiểm lại `UAT-BUG-001/002/003` trên bản live `a870568` hiện tại; chọn **A** cho nhịp Push lên live!
 
 ---
 
@@ -130,4 +130,4 @@
 | **Kiểm lại trên điện thoại thật (`UAT-BUG-001/002/003` trên live `a870568b`)** | **User** | Live `https://yubao.online` đã ở `a870568b` + 4 Referrer trả `HTTP 200 OK` → User kiểm ngay `1A` (đăng nhập Google), `2A` (nút gạt Pinyin), `2C` (`谁`) theo [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md); sau nhịp Push kế kiểm thêm `listen-tap` (`2B`/`3B`/`4B`). |
 | **Nạp 2 tệp nguồn `RECHECK-LIVE-2026-12-09.md` (`D1–D12`) & `RECHECK-2026-12-09.md`** | **User / Gaia** | Đặt 2 tệp vào `docs/audit/` (hoặc dán nội dung vào chat) để Tab N đối chiếu kín nốt các mục `D*` ngoài `D1/D2/D5/D6/D7` vào [GOI-CHOT-LUOT-12.md](GOI-CHOT-LUOT-12.md). |
 | **Chốt lộ trình Store & 5 mục pháp lý (`Q1–Q6`)** | **User** | Đọc [NGHIEN-CUU-STORE.md](NGHIEN-CUU-STORE.md) (`4fc35c33`), tick chọn `Q1–Q6`, xác nhận hộp thư `privacy@yubao.online`, vùng Firestore, tài khoản demo 0-2FA, chạy [CHECKLIST-UAT.md](CHECKLIST-UAT.md) và xuất ảnh Store còn lại nếu chọn lên Store. |
-| **Nghiệm thu Lượt 12 & gọn sổ cái** | **Gaia** | Chạy Lượt 12 theo [TONG-HOP-KHAI-BAO-LUOT-12.md](TONG-HOP-KHAI-BAO-LUOT-12.md) (`cee35f05`) & [GOI-CHOT-LUOT-12.md](GOI-CHOT-LUOT-12.md) (`4ba2aab8`) (**11/13 mã giữ chờ đủ điều kiện khép** + 5 mã nội dung C + 3 mã RÚT V2 + 8 mã mới + `D1/D2/D5/D6+D7` + chốt `Q8`/`Q9(B)`). |
+| **Nghiệm thu Lượt 12 & Khởi động Vòng kiểm nội dung 4 mảng hậu Lượt 12** | **Gaia** | (1) Chạy Lượt 12 theo [TONG-HOP-KHAI-BAO-LUOT-12.md](TONG-HOP-KHAI-BAO-LUOT-12.md) (`cee35f05`) & [GOI-CHOT-LUOT-12.md](GOI-CHOT-LUOT-12.md) (`4ba2aab8`) sau khi đường CI thông & có `CÂY CUỐI LƯỢT 12`; (2) Mở vòng kiểm nội dung hệ thống 4 mảng `(a)/(b)/(c)/(d)` theo **[DAC-TA-KIEM-NOI-DUNG.md](DAC-TA-KIEM-NOI-DUNG.md)** (`4fe52adf`). |
