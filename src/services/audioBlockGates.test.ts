@@ -23,6 +23,7 @@ import { buildFreeTierGenerationPlan, extractLangSpokenCatalog, parseCourseWordT
 // @ts-expect-error ESM audio source map script
 import { buildAudioSourceMap } from '../../scripts/build-audio-source-map.mjs';
 import {
+  findGluedPinyinTokensInText,
   findTraditionalCharsOpenCc,
   verifyAllContentReadings,
   verifyEnIpaEntry,
@@ -544,13 +545,29 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(dt2015.summary.total_verified).toBeGreaterThanOrEqual(150);
     expect(dt2015.summary.remaining_unverified_near_matches).toBe(0);
 
-    // 4. DT2-016: có bằng chứng Whisper+F0 trên bể 369 từ đơn & bản kiểm lại sau sinh lại 长 (cháng)
+    // 4. DT2-016: có bằng chứng Whisper+F0 trên bể 369 từ đơn + đủ phiếu nghe thử 19 file (15 nghi sai + 4 chưa kết luận) cho user tự chốt
     const dt2016Recheck = JSON.parse(
       fs.readFileSync(path.join(ROOT, 'docs/audit/dt2-016-priority-recheck.json'), 'utf8'),
     ) as { priority_15_and_4: { hanzi: string; verdict: string; f0: { predicted_tone: number } }[] };
     const chang = dt2016Recheck.priority_15_and_4.find((r) => r.hanzi === '长');
     expect(chang?.verdict).toBe('CONFIRMED_PASS');
     expect(chang?.f0.predicted_tone).toBe(2);
+
+    const dt2016Pack = JSON.parse(
+      fs.readFileSync(path.join(ROOT, 'docs/audit/dt2-016-human-ear-19.json'), 'utf8'),
+    ) as {
+      totalFiles: number;
+      suspect15Count: number;
+      open4Count: number;
+      items: { id: string; audioFile: string; ambiguityVi: string; humanVerdict: string }[];
+    };
+    expect(dt2016Pack.totalFiles).toBe(19);
+    expect(dt2016Pack.suspect15Count).toBe(15);
+    expect(dt2016Pack.open4Count).toBe(4);
+    expect(dt2016Pack.items.every((it) => it.humanVerdict === 'PENDING_USER_REVIEW')).toBe(true);
+    expect(dt2016Pack.items.every((it) => it.ambiguityVi.length > 20)).toBe(true);
+    expect(dt2016Pack.items.every((it) => fs.existsSync(path.join(ROOT, 'public', it.audioFile)))).toBe(true);
+    expect(fs.existsSync(path.join(ROOT, 'docs/audit/dt2-016-human-ear-review.html'))).toBe(true);
   }, 30_000);
 
   it('Tab C (YL-073 · DT2-017 · YL-028 · YL-029 · DT2-030): từ điển ép đọc ngữ cảnh ZH/JA, 4 IPA EN khớp CMUdict, Pinyin sạch mâu thuẫn & dính âm tiết, romaji っち thống nhất, 0 phồn thể OpenCC', () => {
@@ -561,6 +578,7 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(all.yl028.conflicts).toEqual([]);
     expect(all.yl028.gluedErrors).toEqual([]);
     expect(all.yl028.mismatchErrors).toEqual([]);
+    expect(all.yl028.auxFieldErrors).toEqual([]);
     expect(all.yl029.errors).toEqual([]);
     expect(all.dt2030.violations).toEqual([]);
     expect(all.yl073.errors).toEqual([]);
@@ -574,11 +592,14 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(verifyEnIpaEntry('sedentary', '/ˈsed.ən.ter.i/', 'adj').ok).toBe(true);
     expect(verifyEnIpaEntry('overhead', '/ˈoʊvərˌhed/', 'n').ok).toBe(true);
 
-    // YL-028: bắt dính âm tiết (shíhòu, bùnéng) & sai âm đọc Pinyin↔Hán tự
+    // YL-028: bắt dính âm tiết (shíhòu, bùnéng) cả ở trường chính lẫn trường phụ mnemonic/usageNoteVi/cultureTipVi
     expect(verifyZhPinyinPair('这时候', 'zhè shíhòu').ok).toBe(false);
     expect(verifyZhPinyinPair('能不能', 'néng bùnéng').ok).toBe(false);
     expect(verifyZhPinyinPair('喝', 'zhāng').ok).toBe(false);
     expect(verifyZhPinyinPair('这时候', 'zhè shí hòu').ok).toBe(true);
+    expect(findGluedPinyinTokensInText('ghi nhớ cụm 「这时候」 (zhè shíhòu) = lúc này')).toEqual(['shíhòu']);
+    expect(findGluedPinyinTokensInText('ghi nhớ cụm 「能不能」 (néng bùnéng) = có thể hay không')).toEqual(['bùnéng']);
+    expect(findGluedPinyinTokensInText('ghi nhớ cụm 「这时候」 (zhè shí hòu) = lúc này')).toEqual([]);
 
     // YL-029: bắt kiểu cch lệch chuẩn Hepburn cho mẫu っち
     expect(verifyJaRomajiTchi('まっちゃ', 'maccha').ok).toBe(false);
@@ -600,7 +621,17 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(applyTtsReadingOverrides('体', 'ja').spokenText).toBe('からだ');
     expect(applyTtsReadingOverrides('长', 'zh', { expectedReading: 'cháng' }).spokenText).toBe('常');
     expect(applyTtsReadingOverrides('只', 'zh', { expectedReading: 'zhǐ' }).spokenText).toBe('纸');
-    expect(fs.existsSync(path.join(ROOT, 'docs/audit/yl-073-regen-whisper-results.json'))).toBe(true);
+    const yl073Regen = JSON.parse(
+      fs.readFileSync(path.join(ROOT, 'docs/audit/yl-073-regen-whisper-results.json'), 'utf8'),
+    ) as { total_regenerated: number; failed_count: number };
+    expect(yl073Regen.total_regenerated).toBeGreaterThanOrEqual(45);
+    expect(yl073Regen.failed_count).toBe(0);
+    const yl073Audit = JSON.parse(
+      fs.readFileSync(path.join(ROOT, 'docs/audit/yl-073-polyphone-audit.json'), 'utf8'),
+    ) as { summary: { total_mismatches: number; total_dispositioned: number; unresolved_count: number } };
+    expect(yl073Audit.summary.total_mismatches).toBe(55);
+    expect(yl073Audit.summary.total_dispositioned).toBe(55);
+    expect(yl073Audit.summary.unresolved_count).toBe(0);
   }, 20_000);
 
   it('Tab C (DT2-031 · DT2-032 · DT2-034 · DT2-035): 10 ca đọc câu JA đã sửa & xác nhận Whisper, cổng DP cấp câu bắt đủ 10/10 ca gieo thử, hàng ヴァ thống nhất ゔ行, 64 bài track phụ tính lại knownPercent thật (0 bài khai 100 phẳng)', () => {

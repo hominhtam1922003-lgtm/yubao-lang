@@ -39,7 +39,16 @@
     { "surface": "生物", "matchMode": "exact", "expectedReading": "せいぶつ", "spokenOverride": "せいぶつ", "reason": "Sinh vật (khác なまもの = đồ sống)" },
     { "surface": "意見", "matchMode": "exact", "expectedReading": "いけん", "spokenOverride": "いけん", "reason": "Liên kết DT2-031 tránh nhầm きけん" },
     { "surface": "斬新", "matchMode": "exact", "expectedReading": "ざんしん", "spokenOverride": "ざんしん", "reason": "Liên kết DT2-031 đảm bảo đủ âm mũi ん" },
-    { "surface": "栄誉", "matchMode": "exact", "expectedReading": "えいよ", "spokenOverride": "えいよ", "reason": "Liên kết DT2-031 đọc rõ âm ngắn えいよ (tránh nhầm えいよう)" }
+    { "surface": "栄誉", "matchMode": "exact", "expectedReading": "えいよ", "spokenOverride": "えいよ", "reason": "Liên kết DT2-031 đọc rõ âm ngắn えいよ (tránh nhầm えいよう)" },
+    { "surface": "魚", "matchMode": "exact", "expectedReading": "さかな", "spokenOverride": "さかな", "reason": "YL-073: ép kun'yomi さかな tránh mờ phụ âm đầu さ" },
+    { "surface": "卵", "matchMode": "exact", "expectedReading": "たまご", "spokenOverride": "たまご", "reason": "YL-073: ép kun'yomi たまご tránh nghe nhầm あまく" },
+    { "surface": "塩", "matchMode": "exact", "expectedReading": "しお", "spokenOverride": "しお", "reason": "YL-073: ép kun'yomi しお tránh kéo dài thành しよう" },
+    { "surface": "分", "matchMode": "exact", "expectedReading": "ふん", "spokenOverride": "ふん", "reason": "YL-073: ép cách đọc ふん tránh nhầm ぶん/うん" },
+    { "surface": "川", "matchMode": "exact", "expectedReading": "かわ", "spokenOverride": "かわ", "reason": "YL-073: ép kun'yomi かわ tránh nhầm かば" },
+    { "surface": "暇", "matchMode": "exact", "expectedReading": "ひま", "spokenOverride": "ひま", "reason": "YL-073: ép cách đọc ひま tránh nhầm いま" },
+    { "surface": "口", "matchMode": "exact", "expectedReading": "くち", "spokenOverride": "くち", "reason": "YL-073: ép kun'yomi くち (không hữu thanh ぐち)" },
+    { "surface": "旬", "matchMode": "exact", "expectedReading": "しゅん", "spokenOverride": "しゅん", "reason": "YL-073: ép cách đọc しゅん tránh nhầm じゅん" },
+    { "surface": "秒", "matchMode": "exact", "expectedReading": "びょう", "spokenOverride": "びょう", "reason": "YL-073: ép cách đọc びょう tránh nhầm ひょう" }
   ],
   "zh": [
     { "surface": "长", "matchMode": "exact", "expectedReading": "cháng", "spokenOverride": "常", "ssmlPhoneme": "chang 2", "reason": "TTS đọc nhầm thành zhǎng thanh 3 khi đứng rời (DT2-016 xác nhận bằng Whisper+F0)" },

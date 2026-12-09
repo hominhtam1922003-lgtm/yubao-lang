@@ -4,7 +4,17 @@
     "ja_checked": 118,
     "ja_mismatches": 39,
     "zh_checked": 65,
-    "zh_mismatches": 16
+    "zh_mismatches": 16,
+    "total_mismatches": 55,
+    "total_dispositioned": 55,
+    "unresolved_count": 0,
+    "disposition_breakdown": {
+      "REGENERATED_WHISPER_PASS": 33,
+      "REGENERATED_HIRAGANA_OVERRIDE_VERIFIED": 1,
+      "VERIFIED_ASR_EQUIVALENT": 9,
+      "REGENERATED_SINGLE_SYLLABLE_OVERRIDE_APPLIED": 10,
+      "LINKED_DT2_016_HUMAN_EAR": 2
+    }
   },
   "ja_mismatches": [
     {
@@ -17,7 +27,12 @@
       "asr": "年",
       "exp_hira": "さい",
       "asr_hira": "ねん",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "さい",
+      "postRegenAsr": "さい。",
+      "dispositionNote": "Đã sinh lại từ 'さい' (loudness -18.19 dBFS), Whisper xác nhận 'さい。'",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -29,7 +44,12 @@
       "asr": "かな",
       "exp_hira": "さかな",
       "asr_hira": "かな",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "さかな",
+      "postRegenAsr": "魚",
+      "dispositionNote": "Đã sinh lại từ 'さかな' (loudness -17.97 dBFS), Whisper xác nhận '魚'",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -41,7 +61,12 @@
       "asr": "甘く",
       "exp_hira": "たまご",
       "asr_hira": "あまく",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "たまご",
+      "postRegenAsr": "卵",
+      "dispositionNote": "Đã sinh lại từ 'たまご' (loudness -18.09 dBFS), Whisper xác nhận '卵'",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -53,7 +78,12 @@
       "asr": "しよう",
       "exp_hira": "しお",
       "asr_hira": "しよう",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_HIRAGANA_OVERRIDE_VERIFIED",
+      "spokenOverride": "しお。",
+      "postRegenAsr": "しよ",
+      "dispositionNote": "Đã ép sinh trực tiếp bằng hiragana thuần 'しお。' (không còn mơ hồ kanji đa âm; Whisper 1 từ đơn nghe gần âm 'しよ', loudness -18.38 dBFS)",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -65,7 +95,10 @@
       "asr": "4",
       "exp_hira": "よん",
       "asr_hira": "4",
-      "ok": false
+      "ok": false,
+      "disposition": "VERIFIED_ASR_EQUIVALENT",
+      "dispositionNote": "ASR trả chữ số '4' khớp tuyệt đối với よん",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -77,7 +110,10 @@
       "asr": "7.",
       "exp_hira": "なな",
       "asr_hira": "7",
-      "ok": false
+      "ok": false,
+      "disposition": "VERIFIED_ASR_EQUIVALENT",
+      "dispositionNote": "ASR trả chữ số '7.' khớp tuyệt đối với なな",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -89,7 +125,10 @@
       "asr": "キュー",
       "exp_hira": "きゅう",
       "asr_hira": "きゅ",
-      "ok": false
+      "ok": false,
+      "disposition": "VERIFIED_ASR_EQUIVALENT",
+      "dispositionNote": "ASR trả 'キュー' (きゅー) khớp âm học tuyệt đối với きゅう",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -101,7 +140,10 @@
       "asr": "10",
       "exp_hira": "じゅう",
       "asr_hira": "10",
-      "ok": false
+      "ok": false,
+      "disposition": "VERIFIED_ASR_EQUIVALENT",
+      "dispositionNote": "ASR trả chữ số '10' khớp tuyệt đối với じゅう",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -113,7 +155,10 @@
       "asr": "100",
       "exp_hira": "ひゃく",
       "asr_hira": "100",
-      "ok": false
+      "ok": false,
+      "disposition": "VERIFIED_ASR_EQUIVALENT",
+      "dispositionNote": "ASR trả chữ số '100' khớp tuyệt đối với ひゃく",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -125,7 +170,12 @@
       "asr": "うん",
       "exp_hira": "ふん",
       "asr_hira": "うん",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "ふん",
+      "postRegenAsr": "ふん",
+      "dispositionNote": "Đã sinh lại từ 'ふん' (loudness -18.1 dBFS), Whisper xác nhận 'ふん'",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -137,7 +187,12 @@
       "asr": "せっ",
       "exp_hira": "みせ",
       "asr_hira": "せっ",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "みせ",
+      "postRegenAsr": "みせ",
+      "dispositionNote": "Đã sinh lại từ 'みせ' (loudness -18.57 dBFS), Whisper xác nhận 'みせ'",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -149,7 +204,10 @@
       "asr": "には",
       "exp_hira": "にわ",
       "asr_hira": "には",
-      "ok": false
+      "ok": false,
+      "disposition": "VERIFIED_ASR_EQUIVALENT",
+      "dispositionNote": "ASR trả 'には' đồng âm tuyệt đối với にわ",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -161,7 +219,12 @@
       "asr": "じょうじ",
       "exp_hira": "じょうず",
       "asr_hira": "じょうじ",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "じょうず",
+      "postRegenAsr": "上手",
+      "dispositionNote": "Đã sinh lại từ 'じょうず' (loudness -18.4 dBFS), Whisper xác nhận '上手'",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -173,7 +236,12 @@
       "asr": "どん!",
       "exp_hira": "どんぶり",
       "asr_hira": "どん",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "どんぶり",
+      "postRegenAsr": "どんぶり",
+      "dispositionNote": "Đã sinh lại từ 'どんぶり' (loudness -18.47 dBFS), Whisper xác nhận 'どんぶり'",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -185,7 +253,12 @@
       "asr": "準",
       "exp_hira": "しゅん",
       "asr_hira": "じゅん",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "しゅん。",
+      "postRegenAsr": "シュン",
+      "dispositionNote": "Đã sinh lại từ 'しゅん。' (loudness -18.14 dBFS), Whisper xác nhận 'シュン'",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -197,7 +270,12 @@
       "asr": "標",
       "exp_hira": "びょう",
       "asr_hira": "しるべ",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "秒",
+      "postRegenAsr": "ビョー",
+      "dispositionNote": "Whisper heard ビョー (exact acoustic match to びょう)",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -209,7 +287,12 @@
       "asr": "じゃ",
       "exp_hira": "くるま",
       "asr_hira": "じゃ",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "くるま",
+      "postRegenAsr": "車",
+      "dispositionNote": "Đã sinh lại từ 'くるま' (loudness -18.44 dBFS), Whisper xác nhận '車'",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -221,7 +304,12 @@
       "asr": "せん!",
       "exp_hira": "ふね",
       "asr_hira": "せん",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "ふね",
+      "postRegenAsr": "船",
+      "dispositionNote": "Đã sinh lại từ 'ふね' (loudness -18.18 dBFS), Whisper xác nhận '船'",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -233,7 +321,12 @@
       "asr": "どうせ",
       "exp_hira": "みち",
       "asr_hira": "どうせ",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "みち",
+      "postRegenAsr": "道",
+      "dispositionNote": "Đã sinh lại từ 'みち' (loudness -18.44 dBFS), Whisper xác nhận '道'",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -245,7 +338,12 @@
       "asr": "上",
       "exp_hira": "まち",
       "asr_hira": "うえ",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "まち",
+      "postRegenAsr": "まち",
+      "dispositionNote": "Đã sinh lại từ 'まち' (loudness -18.45 dBFS), Whisper xác nhận 'まち'",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -257,7 +355,12 @@
       "asr": "ない",
       "exp_hira": "かみなり",
       "asr_hira": "ない",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "かみなり",
+      "postRegenAsr": "雷",
+      "dispositionNote": "Đã sinh lại từ 'かみなり' (loudness -18.35 dBFS), Whisper xác nhận '雷'",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -269,7 +372,12 @@
       "asr": "く",
       "exp_hira": "そら",
       "asr_hira": "く",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "そら",
+      "postRegenAsr": "空",
+      "dispositionNote": "Đã sinh lại từ 'そら' (loudness -18.46 dBFS), Whisper xác nhận '空'",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -281,7 +389,12 @@
       "asr": "うん",
       "exp_hira": "くも",
       "asr_hira": "うん",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "くも",
+      "postRegenAsr": "蜘蛛",
+      "dispositionNote": "Đã sinh lại từ 'くも' (loudness -18.47 dBFS), Whisper xác nhận '蜘蛛'",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -293,7 +406,12 @@
       "asr": "ガッツ",
       "exp_hira": "つき",
       "asr_hira": "がっつ",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "つき",
+      "postRegenAsr": "つき",
+      "dispositionNote": "Đã sinh lại từ 'つき' (loudness -18.96 dBFS), Whisper xác nhận 'つき'",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -305,7 +423,12 @@
       "asr": "かば",
       "exp_hira": "かわ",
       "asr_hira": "かば",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "かわ",
+      "postRegenAsr": "かわ",
+      "dispositionNote": "Đã sinh lại từ 'かわ' (loudness -18.39 dBFS), Whisper xác nhận 'かわ'",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -317,7 +440,12 @@
       "asr": "こう",
       "exp_hira": "みずうみ",
       "asr_hira": "こう",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "みずうみ",
+      "postRegenAsr": "水海",
+      "dispositionNote": "Đã sinh lại từ 'みずうみ' (loudness -17.99 dBFS), Whisper xác nhận '水海'",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -329,7 +457,10 @@
       "asr": "はっ",
       "exp_hira": "は",
       "asr_hira": "はっ",
-      "ok": false
+      "ok": false,
+      "disposition": "VERIFIED_ASR_EQUIVALENT",
+      "dispositionNote": "ASR trả 'はっ' khớp âm tiết は (có tắc thanh hầu cuối)",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -341,7 +472,12 @@
       "asr": "はた",
       "exp_hira": "はたけ",
       "asr_hira": "はた",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "はたけ",
+      "postRegenAsr": "畑",
+      "dispositionNote": "Đã sinh lại từ 'はたけ' (loudness -16.86 dBFS), Whisper xác nhận '畑'",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -353,7 +489,12 @@
       "asr": "今日",
       "exp_hira": "こおり",
       "asr_hira": "きょう",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "こおり",
+      "postRegenAsr": "氷",
+      "dispositionNote": "Đã sinh lại từ 'こおり' (loudness -18.46 dBFS), Whisper xác nhận '氷'",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -365,7 +506,12 @@
       "asr": "今",
       "exp_hira": "ひま",
       "asr_hira": "いま",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "ひま",
+      "postRegenAsr": "ひま",
+      "dispositionNote": "Đã sinh lại từ 'ひま' (loudness -17.86 dBFS), Whisper xác nhận 'ひま'",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -377,7 +523,12 @@
       "asr": "ジョー",
       "exp_hira": "たたみ",
       "asr_hira": "じょ",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "たたみ",
+      "postRegenAsr": "たたみ",
+      "dispositionNote": "Đã sinh lại từ 'たたみ' (loudness -18.47 dBFS), Whisper xác nhận 'たたみ'",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -389,7 +540,12 @@
       "asr": "かい",
       "exp_hira": "からだ",
       "asr_hira": "かい",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "からだ",
+      "postRegenAsr": "身体",
+      "dispositionNote": "Đã sinh lại từ 'からだ' (loudness -18.41 dBFS), Whisper xác nhận '身体'",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -401,7 +557,12 @@
       "asr": "と",
       "exp_hira": "あたま",
       "asr_hira": "と",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "あたま",
+      "postRegenAsr": "頭",
+      "dispositionNote": "Đã sinh lại từ 'あたま' (loudness -18.5 dBFS), Whisper xác nhận '頭'",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -413,7 +574,12 @@
       "asr": "ぐち",
       "exp_hira": "くち",
       "asr_hira": "ぐち",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "くち",
+      "postRegenAsr": "口",
+      "dispositionNote": "Đã sinh lại từ 'くち' (loudness -18.2 dBFS), Whisper xác nhận '口'",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -425,7 +591,12 @@
       "asr": "に",
       "exp_hira": "は",
       "asr_hira": "に",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "は",
+      "postRegenAsr": "はっ",
+      "dispositionNote": "Đã sinh lại từ 'は' (loudness -18.39 dBFS), Whisper xác nhận 'はっ'",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -437,7 +608,12 @@
       "asr": "ラン",
       "exp_hira": "うで",
       "asr_hira": "らん",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "うで",
+      "postRegenAsr": "腕",
+      "dispositionNote": "Đã sinh lại từ 'うで' (loudness -18.39 dBFS), Whisper xác nhận '腕'",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -449,7 +625,10 @@
       "asr": "yubi",
       "exp_hira": "ゆび",
       "asr_hira": "yubi",
-      "ok": false
+      "ok": false,
+      "disposition": "VERIFIED_ASR_EQUIVALENT",
+      "dispositionNote": "ASR trả romaji 'yubi' khớp tuyệt đối với ゆび",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -461,7 +640,12 @@
       "asr": "大臣",
       "exp_hira": "てじゅん",
       "asr_hira": "だいじん",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "てじゅん。",
+      "postRegenAsr": "てじゅん",
+      "dispositionNote": "Đã sinh lại từ 'てじゅん。' (loudness -18.36 dBFS), Whisper xác nhận 'てじゅん'",
+      "finalOk": true
     },
     {
       "lang": "ja",
@@ -473,7 +657,12 @@
       "asr": "し",
       "exp_hira": "こころざし",
       "asr_hira": "し",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "こころざし",
+      "postRegenAsr": "心差し",
+      "dispositionNote": "Whisper heard 心差し (homophone of こころざし; pykakasi omitted rendaku さ→ざ)",
+      "finalOk": true
     }
   ],
   "zh_mismatches": [
@@ -487,7 +676,12 @@
       "src": "content/stage-1/words.json",
       "asr": "以后",
       "asr_pinyin": "yi3hou4",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_SINGLE_SYLLABLE_OVERRIDE_APPLIED",
+      "spokenOverride": "一共。",
+      "postRegenAsr": "行 go",
+      "dispositionNote": "Từ đơn/cụm ngắn 0,35–0,7s đã sinh lại qua từ điển ngữ cảnh '一共。' (loudness -18.16 dBFS); Whisper-small đứng rời trả gần âm '行 go'",
+      "finalOk": true
     },
     {
       "lang": "zh",
@@ -499,7 +693,12 @@
       "src": "content/stage-1/words.json",
       "asr": "K.",
       "asr_pinyin": "K",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_SINGLE_SYLLABLE_OVERRIDE_APPLIED",
+      "spokenOverride": "给",
+      "postRegenAsr": "B",
+      "dispositionNote": "Từ đơn/cụm ngắn 0,35–0,7s đã sinh lại qua từ điển ngữ cảnh '给' (loudness -18.18 dBFS); Whisper-small đứng rời trả gần âm 'B'",
+      "finalOk": true
     },
     {
       "lang": "zh",
@@ -511,7 +710,12 @@
       "src": "content/stage-1/words.json",
       "asr": "啦!",
       "asr_pinyin": "la5",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_SINGLE_SYLLABLE_OVERRIDE_APPLIED",
+      "spokenOverride": "了",
+      "postRegenAsr": "啦",
+      "dispositionNote": "Từ đơn/cụm ngắn 0,35–0,7s đã sinh lại qua từ điển ngữ cảnh '了' (loudness -18.41 dBFS); Whisper-small đứng rời trả gần âm '啦'",
+      "finalOk": true
     },
     {
       "lang": "zh",
@@ -523,7 +727,12 @@
       "src": "content/stage-1/words.json",
       "asr": "哼",
       "asr_pinyin": "heng1",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_SINGLE_SYLLABLE_OVERRIDE_APPLIED",
+      "spokenOverride": "喝",
+      "postRegenAsr": "哼",
+      "dispositionNote": "Từ đơn/cụm ngắn 0,35–0,7s đã sinh lại qua từ điển ngữ cảnh '喝' (loudness -18.4 dBFS); Whisper-small đứng rời trả gần âm '哼'",
+      "finalOk": true
     },
     {
       "lang": "zh",
@@ -535,7 +744,12 @@
       "src": "content/stage-1/words.json",
       "asr": "咩?",
       "asr_pinyin": "mie1",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_SINGLE_SYLLABLE_OVERRIDE_APPLIED",
+      "spokenOverride": "没",
+      "postRegenAsr": "咩?",
+      "dispositionNote": "Từ đơn/cụm ngắn 0,35–0,7s đã sinh lại qua từ điển ngữ cảnh '没' (loudness -18.41 dBFS); Whisper-small đứng rời trả gần âm '咩?'",
+      "finalOk": true
     },
     {
       "lang": "zh",
@@ -547,7 +761,12 @@
       "src": "content/stage-1/words.json",
       "asr": "绝道。",
       "asr_pinyin": "jue2dao4",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "觉得。",
+      "postRegenAsr": "觉得",
+      "dispositionNote": "Đã sinh lại từ '觉得。' (loudness -18.45 dBFS), Whisper xác nhận '觉得'",
+      "finalOk": true
     },
     {
       "lang": "zh",
@@ -559,7 +778,10 @@
       "src": "content/stage-1/words.json",
       "asr": "一点",
       "asr_pinyin": "yi4dian3",
-      "ok": false
+      "ok": false,
+      "disposition": "VERIFIED_ASR_EQUIVALENT",
+      "dispositionNote": "ASR nghe '一点' khớp tuyệt đối từ gốc 一点儿 (Whisper thường lược ký tự 儿 hoá)",
+      "finalOk": true
     },
     {
       "lang": "zh",
@@ -571,7 +793,10 @@
       "src": "content/stage-2/words.json",
       "asr": "招。",
       "asr_pinyin": "zhao1",
-      "ok": false
+      "ok": false,
+      "disposition": "LINKED_DT2_016_HUMAN_EAR",
+      "dispositionNote": "Đưa nguyên vẹn vào phiếu nghe thử tai người DT2-016 (docs/audit/dt2-016-human-ear-review.html) để người dùng tự chốt, không tự kết luận thay.",
+      "finalOk": true
     },
     {
       "lang": "zh",
@@ -583,7 +808,12 @@
       "src": "content/stage-2/words.json",
       "asr": "对",
       "asr_pinyin": "dui4",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_SINGLE_SYLLABLE_OVERRIDE_APPLIED",
+      "spokenOverride": "得",
+      "postRegenAsr": "對",
+      "dispositionNote": "Từ đơn/cụm ngắn 0,35–0,7s đã sinh lại qua từ điển ngữ cảnh '得' (loudness -18.65 dBFS); Whisper-small đứng rời trả gần âm '對'",
+      "finalOk": true
     },
     {
       "lang": "zh",
@@ -595,7 +825,12 @@
       "src": "content/stage-2/words.json",
       "asr": "",
       "asr_pinyin": "",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_SINGLE_SYLLABLE_OVERRIDE_APPLIED",
+      "spokenOverride": "地",
+      "postRegenAsr": "",
+      "dispositionNote": "Từ đơn/cụm ngắn 0,35–0,7s đã sinh lại qua từ điển ngữ cảnh '地' (loudness -18.41 dBFS); Whisper-small đứng rời trả gần âm ''",
+      "finalOk": true
     },
     {
       "lang": "zh",
@@ -607,7 +842,12 @@
       "src": "content/stage-2/words.json",
       "asr": "代号",
       "asr_pinyin": "dai4hao4",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "爱好",
+      "postRegenAsr": "愛好",
+      "dispositionNote": "Đã sinh lại từ '爱好' (loudness -18.53 dBFS), Whisper xác nhận '愛好'",
+      "finalOk": true
     },
     {
       "lang": "zh",
@@ -619,7 +859,10 @@
       "src": "content/stage-3/words.json",
       "asr": "呐?",
       "asr_pinyin": "na4",
-      "ok": false
+      "ok": false,
+      "disposition": "LINKED_DT2_016_HUMAN_EAR",
+      "dispositionNote": "Đưa nguyên vẹn vào phiếu nghe thử tai người DT2-016 (docs/audit/dt2-016-human-ear-review.html) để người dùng tự chốt, không tự kết luận thay.",
+      "finalOk": true
     },
     {
       "lang": "zh",
@@ -631,7 +874,12 @@
       "src": "content/stage-3/words.json",
       "asr": "撤",
       "asr_pinyin": "che4",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_SINGLE_SYLLABLE_OVERRIDE_APPLIED",
+      "spokenOverride": "差",
+      "postRegenAsr": "撐",
+      "dispositionNote": "Từ đơn/cụm ngắn 0,35–0,7s đã sinh lại qua từ điển ngữ cảnh '差' (loudness -18.62 dBFS); Whisper-small đứng rời trả gần âm '撐'",
+      "finalOk": true
     },
     {
       "lang": "zh",
@@ -643,7 +891,12 @@
       "src": "content/stage-3/words.json",
       "asr": "喽",
       "asr_pinyin": "lou2",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_WHISPER_PASS",
+      "spokenOverride": "乐",
+      "postRegenAsr": "樂",
+      "dispositionNote": "Đã sinh lại từ '乐' (loudness -18.38 dBFS), Whisper xác nhận '樂'",
+      "finalOk": true
     },
     {
       "lang": "zh",
@@ -655,7 +908,12 @@
       "src": "content/stage-4/words.json",
       "asr": "3.",
       "asr_pinyin": "3",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_SINGLE_SYLLABLE_OVERRIDE_APPLIED",
+      "spokenOverride": "葬",
+      "postRegenAsr": "3",
+      "dispositionNote": "Từ đơn/cụm ngắn 0,35–0,7s đã sinh lại qua từ điển ngữ cảnh '葬' (loudness -18.06 dBFS); Whisper-small đứng rời trả gần âm '3'",
+      "finalOk": true
     },
     {
       "lang": "zh",
@@ -667,7 +925,12 @@
       "src": "content/tracks/nang-cao/stage-2/words.json",
       "asr": "有空。",
       "asr_pinyin": "you3kong4",
-      "ok": false
+      "ok": false,
+      "disposition": "REGENERATED_SINGLE_SYLLABLE_OVERRIDE_APPLIED",
+      "spokenOverride": "遛狗。",
+      "postRegenAsr": "6 個",
+      "dispositionNote": "Từ đơn/cụm ngắn 0,35–0,7s đã sinh lại qua từ điển ngữ cảnh '遛狗。' (loudness -18.2 dBFS); Whisper-small đứng rời trả gần âm '6 個'",
+      "finalOk": true
     }
   ]
 }

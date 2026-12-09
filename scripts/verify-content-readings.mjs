@@ -128,6 +128,21 @@ export function checkEnIpaAgainstCmudict({ root = DEFAULT_ROOT } = {}) {
 // 2. YL-028 — Bidirectional ZH Pinyin ↔ Hanzi + consistency + no glued syllables
 // =========================================================================
 const TONE_VOWELS_RE = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/g;
+const VI_DIACRITIC_RE = /[đĐăĂâÂêÊôÔơƠưƯạảãấầẩẫậắằẳẵặẹẻẽếềểễệịỉĩọỏõốồổỗộớờởỡợụủũứừửữựỳýỷỹỵ]/;
+
+export function findGluedPinyinTokensInText(text) {
+  const hits = [];
+  const str = String(text || '');
+  const tokens = str.split(/[\s,，。！？?!.;:：；'"“”‘’()（）\[\]【】\/\-—+·=<>]+/).filter(Boolean);
+  for (const tok of tokens) {
+    if (VI_DIACRITIC_RE.test(tok)) continue;
+    const toneCount = (tok.match(TONE_VOWELS_RE) || []).length;
+    if (toneCount >= 2) {
+      hits.push(tok);
+    }
+  }
+  return hits;
+}
 
 function stripToneMarks(py) {
   const map = {
@@ -182,6 +197,7 @@ export function checkZhPinyinIntegrity({ root = DEFAULT_ROOT } = {}) {
   const wordPinyins = new Map();
   const gluedErrors = [];
   const mismatchErrors = [];
+  const auxFieldErrors = [];
 
   const recordWord = (hanzi, py, src) => {
     const k = String(hanzi || '').trim();
@@ -208,10 +224,36 @@ export function checkZhPinyinIntegrity({ root = DEFAULT_ROOT } = {}) {
     return !rel.startsWith('content/en/') && !rel.startsWith('content/ja/') && !rel.endsWith('radicals.json') && !rel.endsWith('vi-traps.json');
   });
 
+  // Auxiliary text fields scanned across ALL ZH content JSONs (YL-028 return fix: mnemonic, usageNoteVi, literalVi, cultureTipVi, examples[].pinyin, etc.)
+  const AUX_PINYIN_FIELDS = new Set([
+    'mnemonic', 'usageNoteVi', 'literalVi', 'cultureTipVi', 'examplePinyin', 'pinyinPrompt', 'npcPinyin', 'grammarNoteVi', 'noteVi',
+  ]);
+
   for (const absFile of zhFiles) {
     const relFile = path.relative(root, absFile).replace(/\\/g, '/');
     const isNcStage1 = relFile.startsWith('content/tracks/nang-cao/stage-1/');
     const data = JSON.parse(fs.readFileSync(absFile, 'utf8'));
+
+    if (!isNcStage1) {
+      const scanAux = (node, p, id) => {
+        if (Array.isArray(node)) {
+          node.forEach((v, i) => scanAux(v, `${p}[${i}]`, id));
+        } else if (node && typeof node === 'object') {
+          const nid = node.id || id;
+          for (const [k, v] of Object.entries(node)) {
+            if (typeof v === 'string' && (AUX_PINYIN_FIELDS.has(k) || k === 'pinyin')) {
+              const hits = findGluedPinyinTokensInText(v);
+              for (const tok of hits) {
+                auxFieldErrors.push({ file: relFile, id: nid, field: k, path: `${p}.${k}`, token: tok, issue: `AUX_GLUED_PINYIN:${k}:${tok}` });
+              }
+            } else if (v && typeof v === 'object') {
+              scanAux(v, `${p}.${k}`, nid);
+            }
+          }
+        }
+      };
+      scanAux(data, '', null);
+    }
 
     if (relFile.endsWith('/words.json')) {
       const list = Array.isArray(data) ? data : data.words || [];
@@ -223,6 +265,22 @@ export function checkZhPinyinIntegrity({ root = DEFAULT_ROOT } = {}) {
             for (const iss of check.issues) {
               if (iss.startsWith('GLUED_')) gluedErrors.push({ file: relFile, id: w.id, hanzi: w.hanzi, pinyin: w.pinyin, issue: iss });
               else mismatchErrors.push({ file: relFile, id: w.id, hanzi: w.hanzi, pinyin: w.pinyin, issue: iss });
+            }
+          }
+          // Check parenthesized pinyin in mnemonic matches w.pinyin for the same headword
+          const mn = String(w.mnemonic || '');
+          const m = mn.match(/「([^」]+)」\s*\(([^)]+)\)/);
+          if (m && m[1] === w.hanzi) {
+            if (m[2].trim().toLowerCase() !== String(w.pinyin || '').trim().toLowerCase()) {
+              auxFieldErrors.push({
+                file: relFile,
+                id: w.id,
+                field: 'mnemonic',
+                hanzi: w.hanzi,
+                expected: w.pinyin,
+                got: m[2].trim(),
+                issue: `MNEMONIC_PINYIN_MISMATCH:${m[2].trim()}!=${w.pinyin}`,
+              });
             }
           }
         }
@@ -260,10 +318,11 @@ export function checkZhPinyinIntegrity({ root = DEFAULT_ROOT } = {}) {
   }
 
   return {
-    ok: conflicts.length === 0 && gluedErrors.length === 0 && mismatchErrors.length === 0,
+    ok: conflicts.length === 0 && gluedErrors.length === 0 && mismatchErrors.length === 0 && auxFieldErrors.length === 0,
     conflicts,
     gluedErrors,
     mismatchErrors,
+    auxFieldErrors,
   };
 }
 
@@ -713,7 +772,7 @@ if (isMain) {
   console.log('[qa:readings] Summary:', JSON.stringify({
     ok: res.ok,
     dt2017_enIpa: { checked: res.dt2017.checked, dictCovered: res.dt2017.dictCovered, errors: res.dt2017.errors.length },
-    yl028_zhPinyin: { conflicts: res.yl028.conflicts.length, glued: res.yl028.gluedErrors.length, mismatch: res.yl028.mismatchErrors.length },
+    yl028_zhPinyin: { conflicts: res.yl028.conflicts.length, glued: res.yl028.gluedErrors.length, mismatch: res.yl028.mismatchErrors.length, auxFieldErrors: res.yl028.auxFieldErrors.length },
     yl029_jaRomajiTchi: { checked: res.yl029.tchiChecked, errors: res.yl029.errors.length },
     dt2030_openCcTrad: { tableSize: res.dt2030.openCcTableSize, violations: res.dt2030.violations.length },
     yl073_ttsOverrides: { zhRules: res.yl073.zhRulesCount, jaRules: res.yl073.jaRulesCount, errors: res.yl073.errors.length },
@@ -726,6 +785,7 @@ if (isMain) {
     if (res.yl028.conflicts.length) console.error('[YL-028 conflicts]:', res.yl028.conflicts);
     if (res.yl028.gluedErrors.length) console.error('[YL-028 glued]:', res.yl028.gluedErrors);
     if (res.yl028.mismatchErrors.length) console.error('[YL-028 mismatch]:', res.yl028.mismatchErrors.slice(0, 15));
+    if (res.yl028.auxFieldErrors.length) console.error('[YL-028 auxFieldErrors]:', res.yl028.auxFieldErrors.slice(0, 15));
     if (res.yl029.errors.length) console.error('[YL-029 errors]:', res.yl029.errors);
     if (res.dt2030.violations.length) console.error('[DT2-030 violations]:', res.dt2030.violations.slice(0, 15));
     if (res.yl073.errors.length) console.error('[YL-073 errors]:', res.yl073.errors);
