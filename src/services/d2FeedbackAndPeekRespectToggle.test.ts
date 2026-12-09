@@ -142,7 +142,9 @@ describe('D2: Công tắc Pinyin / IPA / Phiên âm được tôn trọng trong 
       expect(fbOff?.querySelectorAll('.pinyin').length ?? 0).toBe(0);
       const msgOff = fbOff?.querySelector('[data-feedback-msg]')?.textContent ?? '';
       // Không rò cụm ngoặc đơn mang dấu thanh Pinyin trong câu giải thích
-      expect(msgOff).not.toMatch(/\([^)]*[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ][^)]*\)/i);
+      // (loại trừ cụm trạng thái tiếng Việt "(tự sửa đúng sau gợi ý)" có chữ "đúng" mang ký tự `ú` trùng dải nguyên âm Pinyin)
+      const msgOffWithoutViStatus = msgOff.replace(/\(tự sửa đúng sau gợi ý\)/gi, '');
+      expect(msgOffWithoutViStatus).not.toMatch(/\([^)]*[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ][^)]*\)/i);
 
       // Gạt Bật ngay khi khung phản hồi đang mở -> Pinyin hiện lại tức thì trên câu hỏi & lời giải thích!
       root.querySelector<HTMLButtonElement>('[data-duo-toggle-py]')!.click();
