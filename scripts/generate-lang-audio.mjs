@@ -12,7 +12,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validateSpokenSourceText } from './audio-qa-gate.mjs';
+import { inspectMp3Buffer, validateSpokenSourceText } from './audio-qa-gate.mjs';
 
 const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CONCURRENCY = Math.max(1, Number(process.env.TTS_CONCURRENCY || 6));
@@ -255,6 +255,8 @@ export function extractLangSpokenCatalog(lang, { root = DEFAULT_ROOT, coreOnly =
         const raw = unescapeJsString(m[1] ?? m[2] ?? '').trim();
         // Strip parenthetical reading hints like "来ます (きます)" -> "来ます"
         const clean = raw.replace(/\s*\([^)]*\)\s*/g, '').trim();
+        // Bỏ qua nhãn ký hiệu không phát âm được (vd: 'っ· ー' từ 'っ (Sokuon) · ー (Trường âm)')
+        if (/^[っッー·・\s]+$/.test(clean)) continue;
         add(clean, 0, 'lab-kana-kanji', kanaRel);
       }
     }
@@ -388,29 +390,60 @@ export function buildFreeTierGenerationPlan({ root = DEFAULT_ROOT } = {}) {
   return plan;
 }
 
-async function synthToFile(MsEdgeTTS, OUTPUT_FORMAT, voice, text, absPath, retries = 3, force = false) {
+function isValidExistingMp3(absPath) {
+  if (!fs.existsSync(absPath)) return false;
+  try {
+    const stat = fs.statSync(absPath);
+    if (stat.size < 256) return false;
+    const buf = fs.readFileSync(absPath);
+    const info = inspectMp3Buffer(buf);
+    return info.valid && info.durationSec >= 0.08;
+  } catch {
+    return false;
+  }
+}
+
+async function synthToFile(MsEdgeTTS, OUTPUT_FORMAT, voice, text, absPath, retries = 4, force = false) {
   const srcCheck = validateSpokenSourceText(text, voice.startsWith('zh') ? 'zh' : voice.startsWith('ja') ? 'ja' : 'en');
   if (!srcCheck.ok) {
     throw new Error(`Blocked unsafe TTS source text (${srcCheck.errors.join(',')}): ${JSON.stringify(text)}`);
   }
-  if (!force && fs.existsSync(absPath) && fs.statSync(absPath).size > 200) return false;
+  if (!force && isValidExistingMp3(absPath)) return false;
   fs.mkdirSync(path.dirname(absPath), { recursive: true });
   let lastErr;
   for (let attempt = 1; attempt <= retries; attempt++) {
     const tts = new MsEdgeTTS();
+    const timer = setTimeout(() => {
+      try { tts.close(); } catch {}
+    }, 25_000);
     try {
       await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-      const { audioStream } = tts.toStream(text);
+      // Với tiếng Nhật chứa dấu '/' ngăn cặp từ (vd: '右 / 左'), đọc ngắt '、' thay vì 'スラッシュ'
+      const spokenText = voice.startsWith('ja-') ? text.replace(/\s*\/\s*/g, '、') : text;
+      const { audioStream } = tts.toStream(spokenText);
       const chunks = [];
       for await (const ch of audioStream) chunks.push(ch);
       const buf = Buffer.concat(chunks);
-      if (buf.length < 200) throw new Error(`Empty audio (${buf.length} bytes)`);
-      fs.writeFileSync(absPath, buf);
+      if (buf.length < 256) throw new Error(`Empty/short audio (${buf.length} bytes)`);
+      const mp3Info = inspectMp3Buffer(buf);
+      if (!mp3Info.valid || mp3Info.durationSec < 0.08) {
+        throw new Error(`Invalid MPEG buffer (valid=${mp3Info.valid}, dur=${mp3Info.durationSec}s)`);
+      }
+      const tmpPath = `${absPath}.${process.pid}.${attempt}.tmp`;
+      fs.writeFileSync(tmpPath, buf);
+      try {
+        fs.renameSync(tmpPath, absPath);
+      } catch {
+        fs.writeFileSync(absPath, buf);
+        try { fs.unlinkSync(tmpPath); } catch {}
+      }
       return true;
     } catch (err) {
       lastErr = err;
-      await new Promise((r) => setTimeout(r, 350 * attempt));
+      const jitter = Math.floor(Math.random() * 250);
+      await new Promise((r) => setTimeout(r, 450 * attempt + jitter));
     } finally {
+      clearTimeout(timer);
       try { tts.close(); } catch {}
     }
   }
@@ -420,21 +453,23 @@ async function synthToFile(MsEdgeTTS, OUTPUT_FORMAT, voice, text, absPath, retri
 async function runPool(items, concurrency, worker) {
   let nextIdx = 0;
   let generated = 0;
-  let failed = 0;
+  let skipped = 0;
+  const failedItems = [];
   async function runner() {
     while (nextIdx < items.length) {
       const i = nextIdx++;
+      const item = items[i];
       try {
-        const created = await worker(items[i], i);
+        const created = await worker(item, i);
         if (created) generated++;
+        else skipped++;
       } catch (err) {
-        failed++;
-        console.error(`[yubao-audio] Lỗi mục #${i}:`, err?.message || err);
+        failedItems.push({ item, error: err?.message || String(err) });
       }
     }
   }
   await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, () => runner()));
-  return { generated, failed };
+  return { generated, skipped, failed: failedItems.length, failedItems };
 }
 
 async function runZh(MsEdgeTTS, OUTPUT_FORMAT, root) {
@@ -510,69 +545,197 @@ async function runZh(MsEdgeTTS, OUTPUT_FORMAT, root) {
   );
 }
 
-async function runEnJa(MsEdgeTTS, OUTPUT_FORMAT, lang, coreOnly, forceShortJa = false, root = DEFAULT_ROOT) {
+function saveManifestAtomic(manifestPath, manifest) {
+  const payload = JSON.stringify(manifest, null, 2) + '\n';
+  const tmpPath = `${manifestPath}.${process.pid}.tmp`;
+  fs.writeFileSync(tmpPath, payload, 'utf8');
+  try {
+    fs.renameSync(tmpPath, manifestPath);
+  } catch {
+    fs.writeFileSync(manifestPath, payload, 'utf8');
+    try { fs.unlinkSync(tmpPath); } catch {}
+  }
+}
+
+async function runEnJa(
+  MsEdgeTTS,
+  OUTPUT_FORMAT,
+  lang,
+  coreOnly,
+  forceShortJa = false,
+  root = DEFAULT_ROOT,
+  opts = {},
+) {
   const pubDir = path.join(root, 'public');
+  // Giữ ĐÚNG voice đã dùng cho toàn bộ tồn kho EN/JA hiện tại (không đổi voice)
   const defaultVoice = lang === 'en' ? 'en-US-AriaNeural' : 'ja-JP-NanamiNeural';
   const outDir = path.join(pubDir, 'audio', lang);
   fs.mkdirSync(outDir, { recursive: true });
   const manifestPath = path.join(outDir, 'manifest.json');
   const manifest = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, 'utf8')) : {};
 
-  const catalog = extractLangSpokenCatalog(lang, { root, coreOnly });
-  const texts = [...new Set(catalog.map((c) => c.text))];
+  const batchSize = Math.max(1, Number(opts.batchSize || 500));
+  const maxRounds = Math.max(1, Number(opts.maxRounds || 6));
+  const concurrency = Math.max(1, Number(opts.concurrency || CONCURRENCY));
+  const limit = opts.limit ? Math.max(1, Number(opts.limit)) : null;
 
-  let items = texts.map((text) => {
-    const rel = `audio/${lang}/${sha12(text)}.mp3`;
-    const isShortJa = lang === 'ja' && /^[\u3040-\u30ff]{1,2}$/.test(text);
-    const voice = isShortJa ? 'ja-JP-KeitaNeural' : defaultVoice;
-    return { text, rel, abs: path.join(pubDir, rel), voice, force: forceShortJa && isShortJa };
-  });
+  let pendingItems;
   if (forceShortJa) {
-    items = items.filter((it) => it.force || !fs.existsSync(it.abs));
+    const catalog = extractLangSpokenCatalog(lang, { root, coreOnly });
+    const texts = [...new Set(catalog.map((c) => c.text))];
+    pendingItems = texts
+      .map((text) => {
+        const rel = `audio/${lang}/${sha12(text)}.mp3`;
+        const isShortJa = lang === 'ja' && /^[\u3040-\u30ff]{1,2}$/.test(text);
+        const voice = isShortJa ? 'ja-JP-KeitaNeural' : defaultVoice;
+        return { text, rel, abs: path.join(pubDir, rel), voice, force: isShortJa, stage: 0, category: 'short-kana' };
+      })
+      .filter((it) => it.force || !isValidExistingMp3(it.abs));
+  } else {
+    // Khớp 100% danh sách thiếu của plan DT2-039 (dedupe không phân biệt hoa/thường & bỏ dấu câu cuối theo langSpeech.ts)
+    const plan = buildFreeTierGenerationPlan({ root });
+    let planItems = plan.itemsToGenerate[lang] || [];
+    if (coreOnly) planItems = planItems.filter((it) => it.stage <= 1);
+    pendingItems = planItems.map((it) => {
+      const isShortJa = lang === 'ja' && /^[\u3040-\u30ff]{1,2}$/.test(it.text);
+      const voice = isShortJa ? 'ja-JP-KeitaNeural' : defaultVoice;
+      return {
+        text: it.text,
+        rel: it.relPath,
+        abs: path.join(pubDir, it.relPath),
+        voice,
+        force: false,
+        stage: it.stage,
+        category: it.category,
+      };
+    });
   }
 
-  console.log(`[yubao-audio:${lang}] Tổng ${items.length} mục (concurrency=${CONCURRENCY})...`);
-  let processed = 0;
-  const { generated, failed } = await runPool(items, CONCURRENCY, async (t) => {
-    const created = await synthToFile(MsEdgeTTS, OUTPUT_FORMAT, t.voice, t.text, t.abs, 3, t.force);
-    manifest[t.text] = t.rel;
-    processed++;
-    if (processed % 100 === 0) {
-      fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
-    }
-    return created;
-  });
+  if (limit && pendingItems.length > limit) {
+    pendingItems = pendingItems.slice(0, limit);
+  }
 
-  fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
-  console.log(`[yubao-audio:${lang}] Hoàn tất! Sinh mới: ${generated}, lỗi: ${failed}, manifest: ${Object.keys(manifest).length} mục.`);
+  const totalBatches = Math.ceil(pendingItems.length / batchSize);
+  console.log(
+    `[yubao-audio:${lang}] Bắt đầu sinh ${pendingItems.length} mục thiếu | voice=${defaultVoice}` +
+      (lang === 'ja' ? ' (kana 1-2: ja-JP-KeitaNeural)' : '') +
+      ` | batches=${totalBatches} (size=${batchSize}) | concurrency=${concurrency}`,
+  );
+
+  let totalGenerated = 0;
+  let totalReused = 0;
+  const generatedLog = [];
+  const permanentFailed = [];
+
+  for (let b = 0; b < totalBatches; b++) {
+    const start = b * batchSize;
+    const batchItems = pendingItems.slice(start, start + batchSize);
+    let queue = batchItems;
+    let batchGen = 0;
+    let batchReused = 0;
+    let processedInBatch = 0;
+
+    for (let round = 1; round <= maxRounds && queue.length > 0; round++) {
+      const roundConcurrency = round === 1 ? concurrency : Math.max(2, Math.floor(concurrency / 2));
+      if (round > 1) {
+        const waitMs = Math.min(8000, 1500 * round);
+        console.log(
+          `[yubao-audio:${lang}] Đợt ${b + 1}/${totalBatches} — Thử lại vòng ${round}/${maxRounds} cho ${queue.length} mục lỗi (chờ ${waitMs}ms, concurrency=${roundConcurrency})...`,
+        );
+        await new Promise((r) => setTimeout(r, waitMs));
+      }
+
+      const { generated, skipped, failedItems } = await runPool(queue, roundConcurrency, async (t) => {
+        const created = await synthToFile(MsEdgeTTS, OUTPUT_FORMAT, t.voice, t.text, t.abs, 4, t.force);
+        manifest[t.text] = t.rel;
+        generatedLog.push({
+          lang,
+          stage: t.stage,
+          category: t.category,
+          text: t.text,
+          rel: t.rel,
+          voice: t.voice,
+          created,
+        });
+        processedInBatch++;
+        if (processedInBatch % 25 === 0) {
+          saveManifestAtomic(manifestPath, manifest);
+        }
+        return created;
+      });
+
+      batchGen += generated;
+      batchReused += skipped;
+      saveManifestAtomic(manifestPath, manifest);
+      queue = failedItems.map((f) => f.item);
+      if (round === maxRounds && failedItems.length > 0) {
+        permanentFailed.push(...failedItems);
+      }
+    }
+
+    totalGenerated += batchGen;
+    totalReused += batchReused;
+    console.log(
+      `[yubao-audio:${lang}] Xong đợt ${b + 1}/${totalBatches} (${Math.min(start + batchSize, pendingItems.length)}/${pendingItems.length}): ` +
+        `sinh mới=${batchGen}, tái dùng=${batchReused}, còn lỗi=${queue.length} | manifest=${Object.keys(manifest).length}`,
+    );
+  }
+
+  saveManifestAtomic(manifestPath, manifest);
+  if (opts.outGenerated) {
+    const outPath = path.resolve(root, opts.outGenerated);
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, JSON.stringify({ lang, voice: defaultVoice, count: generatedLog.length, items: generatedLog }, null, 2) + '\n', 'utf8');
+  }
+
+  console.log(
+    `[yubao-audio:${lang}] HOÀN TẤT! Sinh mới: ${totalGenerated}, tái dùng đĩa: ${totalReused}, lỗi còn lại: ${permanentFailed.length}, manifest: ${Object.keys(manifest).length} mục.`,
+  );
+  if (permanentFailed.length > 0) {
+    console.error(`[yubao-audio:${lang}] Mẫu lỗi còn lại:`, permanentFailed.slice(0, 10).map((f) => ({ text: f.item.text, err: f.error })));
+    process.exitCode = 2;
+  }
+}
+
+function getArgValue(args, flag) {
+  const idx = args.indexOf(flag);
+  return idx !== -1 && args[idx + 1] && !args[idx + 1].startsWith('--') ? args[idx + 1] : null;
 }
 
 async function main() {
   const args = process.argv.slice(2);
   if (args.includes('--plan')) {
     const plan = buildFreeTierGenerationPlan({ root: DEFAULT_ROOT });
-    const outIdx = args.indexOf('--out');
-    if (outIdx !== -1 && args[outIdx + 1]) {
-      const outPath = path.resolve(DEFAULT_ROOT, args[outIdx + 1]);
+    const outArg = getArgValue(args, '--out');
+    if (outArg) {
+      const outPath = path.resolve(DEFAULT_ROOT, outArg);
       fs.mkdirSync(path.dirname(outPath), { recursive: true });
       fs.writeFileSync(outPath, JSON.stringify(plan, null, 2) + '\n', 'utf8');
-      console.log(`[yubao-audio:plan] Đã xuất kế hoạch sinh EN/JA (free tier) tại: ${outPath}`);
+      console.log(`[yubao-audio:plan] Đã xuất kế hoạch sinh EN/JA tại: ${outPath}`);
     }
     console.log(JSON.stringify(plan.summary, null, 2));
     return;
   }
 
-  // YL-049: Freeze unofficial Edge TTS endpoint for production releases; require explicit emergency flag.
+  // YL-049: Kênh Edge TTS yêu cầu cờ tường minh `--allow-emergency-edge` (DT2-039 chạy theo lệnh chốt của user 09/12/2026).
   if (!args.includes('--allow-emergency-edge')) {
     console.error(
-      '[yubao-audio] ĐÃ ĐÓNG BĂNG kênh Edge TTS không chính thức cho bản phát hành (YL-049). ' +
-        'Vui lòng sinh audio chính thức qua Azure F0 (ZH) / Google Neural2 (EN/JA) và đưa qua cổng kiểm 5 lớp (`scripts/audio-qa-gate.mjs`). ' +
-        'Dùng `--plan` để xuất danh sách file chờ sinh free-tier; chỉ truyền `--allow-emergency-edge` cho sửa lỗi khẩn cấp có kiểm soát.',
+      '[yubao-audio] Kênh Edge TTS yêu cầu cờ tường minh `--allow-emergency-edge` (YL-049). ' +
+        'Dùng `--plan` để xem danh sách file thiếu.',
     );
     process.exit(1);
   }
 
-  const mode = args.find((a) => !a.startsWith('-')) || 'zh';
+  const opts = {
+    limit: getArgValue(args, '--limit'),
+    batchSize: getArgValue(args, '--batch-size'),
+    maxRounds: getArgValue(args, '--max-rounds'),
+    concurrency: getArgValue(args, '--concurrency'),
+    outGenerated: getArgValue(args, '--out-generated'),
+  };
+
+  const flagValues = new Set(Object.values(opts).filter(Boolean));
+  const mode = args.find((a) => !a.startsWith('-') && !flagValues.has(a)) || 'zh';
   let MsEdgeTTS, OUTPUT_FORMAT;
   try {
     ({ MsEdgeTTS, OUTPUT_FORMAT } = await import('msedge-tts'));
@@ -581,11 +744,11 @@ async function main() {
     process.exit(1);
   }
   if (mode === 'zh') await runZh(MsEdgeTTS, OUTPUT_FORMAT, DEFAULT_ROOT);
-  else if (mode === 'en-core') await runEnJa(MsEdgeTTS, OUTPUT_FORMAT, 'en', true, false, DEFAULT_ROOT);
-  else if (mode === 'ja-core') await runEnJa(MsEdgeTTS, OUTPUT_FORMAT, 'ja', true, false, DEFAULT_ROOT);
-  else if (mode === 'ja-singles') await runEnJa(MsEdgeTTS, OUTPUT_FORMAT, 'ja', true, true, DEFAULT_ROOT);
-  else if (mode === 'en') await runEnJa(MsEdgeTTS, OUTPUT_FORMAT, 'en', false, false, DEFAULT_ROOT);
-  else if (mode === 'ja') await runEnJa(MsEdgeTTS, OUTPUT_FORMAT, 'ja', false, false, DEFAULT_ROOT);
+  else if (mode === 'en-core') await runEnJa(MsEdgeTTS, OUTPUT_FORMAT, 'en', true, false, DEFAULT_ROOT, opts);
+  else if (mode === 'ja-core') await runEnJa(MsEdgeTTS, OUTPUT_FORMAT, 'ja', true, false, DEFAULT_ROOT, opts);
+  else if (mode === 'ja-singles') await runEnJa(MsEdgeTTS, OUTPUT_FORMAT, 'ja', true, true, DEFAULT_ROOT, opts);
+  else if (mode === 'en') await runEnJa(MsEdgeTTS, OUTPUT_FORMAT, 'en', false, false, DEFAULT_ROOT, opts);
+  else if (mode === 'ja') await runEnJa(MsEdgeTTS, OUTPUT_FORMAT, 'ja', false, false, DEFAULT_ROOT, opts);
   else {
     console.error('Mode hợp lệ: --plan | zh | en-core | ja-core | en | ja');
     process.exit(1);

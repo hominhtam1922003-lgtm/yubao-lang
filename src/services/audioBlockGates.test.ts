@@ -94,22 +94,22 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
       words?: { text: string; example?: { target: string } }[];
     };
     const stage3Words = Array.isArray(enStage3) ? enStage3 : (enStage3.words ?? []);
-    const unbackedStage3 = stage3Words.find((w) => !enManifest[w.text] && !enManifest[w.text.toLowerCase()]);
-    expect(unbackedStage3).toBeTruthy();
+    expect(stage3Words.length).toBeGreaterThan(0);
 
     setLangAudioManifestForTest('en', enManifest);
     try {
-      // Stage 1 word present in manifest -> packaged-mp3
-      const backedKey = Object.keys(enManifest)[0];
+      // Stage 1 & Stage 3 words present in manifest -> packaged-mp3 (100% phủ sau DT2-039)
+      const backedKey = stage3Words[0].text;
       expect(resolveLangAudioSource('en', backedKey)).toBe('packaged-mp3');
       const backedChip = renderAudioSourceChipHtml('en', backedKey);
       expect(backedChip).toContain('data-audio-source="packaged-mp3"');
       expect(backedChip).toContain('MP3 đóng gói');
       expect(backedChip).not.toMatch(/bản xứ/i);
 
-      // Stage 3 word NOT in manifest -> device-tts (honest label!)
-      expect(resolveLangAudioSource('en', unbackedStage3!.text)).toBe('device-tts');
-      const deviceChip = renderAudioSourceChipHtml('en', unbackedStage3!.text);
+      // Synthetic phrase NOT in manifest -> device-tts (honest fallback label!)
+      const unbackedText = '__dt2_051_synthetic_unbacked_phrase__';
+      expect(resolveLangAudioSource('en', unbackedText)).toBe('device-tts');
+      const deviceChip = renderAudioSourceChipHtml('en', unbackedText);
       expect(deviceChip).toContain('data-audio-source="device-tts"');
       expect(deviceChip).toContain('Giọng thiết bị (TTS)');
       expect(deviceChip).not.toMatch(/bản xứ/i);
@@ -424,9 +424,14 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(rt7.audioSentences?.[2]).toBe(rt7.paragraphs[2].audio);
     expect(fs.existsSync(path.join(ROOT, 'public', rt7.paragraphs[2].audio!))).toBe(true);
 
-    // (3) Language × Stage coverage census in QA: ZH 100%, EN/JA stages 0..4 reported cleanly
+    // (3) Language × Stage coverage census in QA: ZH 100%, EN & JA stages 0..4 >= 99% (100% sau khi sinh full DT2-039)
     const census = buildAudioCoverageCensus({ root: ROOT });
     expect(census.zhMissingCount).toBe(0);
+    expect(census.en.coveragePct).toBeGreaterThanOrEqual(99);
+    expect(census.ja.coveragePct).toBeGreaterThanOrEqual(99);
+    for (const row of census.rows) {
+      expect(row.coveragePct, `${row.lang} ${row.stage} coverage`).toBeGreaterThanOrEqual(99);
+    }
     const table = formatAudioCoverageTable(census);
     expect(table).toContain('| ZH   | stage-1');
     expect(table).toContain('| EN   | stage-1');
@@ -434,14 +439,16 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(table).toContain('| JA   | stage-1');
     expect(table).toContain('| JA   | stage-4');
 
-    // Ready-to-run free-tier plan (Google Neural2, NO Edge TTS)
+    // Plan DT2-039 sau khi sinh full EN/JA: 0 mục thiếu, phủ 100% từ vựng & câu ví dụ stage 1..4
     const plan = buildFreeTierGenerationPlan({ root: ROOT });
-    expect(plan.policy.unofficialEdgeFrozen).toBe(true);
-    expect(plan.policy.enJaProvider).toBe('google-cloud-tts-neural2-free');
-    expect(plan.summary.en.missingUnique).toBeGreaterThan(3500);
-    expect(plan.summary.ja.missingUnique).toBeGreaterThan(3500);
-    expect(plan.summary.en.byCategory['course-example'].total).toBeGreaterThanOrEqual(190);
-    expect(plan.summary.ja.byCategory['course-example'].total).toBeGreaterThanOrEqual(165);
+    expect(plan.summary.en.missingUnique).toBe(0);
+    expect(plan.summary.ja.missingUnique).toBe(0);
+    expect(plan.summary.en.coveragePct).toBe(100);
+    expect(plan.summary.ja.coveragePct).toBe(100);
+    expect(plan.summary.en.byCategory['course-example'].covered).toBe(plan.summary.en.byCategory['course-example'].total);
+    expect(plan.summary.ja.byCategory['course-example'].covered).toBe(plan.summary.ja.byCategory['course-example'].total);
+    expect(plan.summary.en.byCategory['stage-example'].covered).toBe(plan.summary.en.byCategory['stage-example'].total);
+    expect(plan.summary.ja.byCategory['stage-example'].covered).toBe(plan.summary.ja.byCategory['stage-example'].total);
     expect(fs.existsSync(path.join(ROOT, 'docs/audit/dt2-039-generation-plan.json'))).toBe(true);
-  }, 20_000);
+  }, 30_000);
 });
