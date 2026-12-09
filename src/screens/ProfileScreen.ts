@@ -2,11 +2,13 @@ import { renderAppShell } from '../components/AppShell';
 import { openAuthModal } from '../components/AuthModal';
 import { requestDeleteAccountFlow } from '../components/DeleteAccountModal';
 import { openParentGateModal } from '../components/ParentGateModal';
+import { openSignOutConfirmModal } from '../components/SignOutConfirmModal';
 import {
   getAgeBandPolicy,
   getAllAgeBandPolicies,
   getEffectiveSessionLimitMinutes,
   isAgeBandExplicitlySet,
+  isChildAgeBand,
   isVoiceCloudAllowedForSettings,
   normalizeAgeBand,
   resolveEffectiveAgeBand,
@@ -16,7 +18,6 @@ import {
   getAuthState,
   importBackupSafely,
   resetAllProgressAndCloud,
-  signOutAccount,
   syncCloudProgress,
 } from '../services/authService';
 import { loadLangProgress } from '../services/langProgressStore';
@@ -477,14 +478,24 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       render();
     });
     body.querySelector('[data-pr-logout]')?.addEventListener('click', () => {
-      openParentGateModal({
-        actionLabelVi: 'đăng xuất tài khoản khỏi thiết bị này',
-        onPass: async () => {
-          await signOutAccount();
-          syncNotice = 'Đã đăng xuất về chế độ Khách.';
-          render();
-        },
-      });
+      const openConfirm = () => {
+        openSignOutConfirmModal({
+          onSignedOut: ({ forcedWithoutSync }) => {
+            syncNotice = forcedWithoutSync
+              ? 'Đã đăng xuất về chế độ Khách. Toàn bộ dữ liệu đã đồng bộ trước đó trên tài khoản của bạn vẫn còn nguyên trên đám mây — bấm Đăng nhập bất cứ lúc nào để quay lại!'
+              : 'Đã đồng bộ và đăng xuất an toàn về chế độ Khách. Toàn bộ tiến độ tài khoản của bạn vẫn được giữ nguyên trên đám mây — bấm Đăng nhập bất cứ lúc nào để quay lại!';
+            render();
+          },
+        });
+      };
+      if (isChildAgeBand(resolveEffectiveAgeBand(settings))) {
+        openParentGateModal({
+          actionLabelVi: 'đăng xuất tài khoản khỏi thiết bị này',
+          onPass: openConfirm,
+        });
+      } else {
+        openConfirm();
+      }
     });
     body.querySelector('[data-pr-test-en]')?.addEventListener('click', () => {
       speakLangText('en', 'Hello! Welcome to Yubao Language Academy.', 0.96);

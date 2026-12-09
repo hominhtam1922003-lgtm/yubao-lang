@@ -94,7 +94,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-087 | Học khách lâu ngày rồi đăng ký — dữ liệu khách bị mất/gán nhầm |  |  | ĐÃ ĐÓNG |
 | YL-088 | Một người nhiều tài khoản trùng lặp, không gộp được |  |  | ĐÃ ĐÓNG *(chấp nhận rủi ro — Gaia duyệt theo uỷ quyền của user 09/12/2026, đã rà từng mã)* |
 | YL-089 | Dùng chung tài khoản (anh em/bạn bè/phụ huynh) — hồ sơ lỗi và FSRS nhiễu chéo |  |  | ĐÃ ĐÓNG |
-| YL-090 | Đăng xuất nhầm/người khác đăng xuất hộ — tưởng mất hoặc mất thật dữ liệu khách |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-090 | Đăng xuất nhầm/người khác đăng xuất hộ — tưởng mất hoặc mất thật dữ liệu khách | B |  | CHỜ NGHIỆM THU *(xong phần Tab B theo SPEC-YL-090: SignOutConfirmModal đồng bộ trước khi đăng xuất timeout 4s + cảnh báo mất mạng + tải JSON/thử lại/cưỡng chế + trấn an tâm lý trên ProfileScreen + test yl090SafeSignOutUi 3/3 PASS; hàm engine signOutAccountSafely trong authService.ts bàn giao Tab A)* |
 | YL-091 | Tài khoản bị người khác đăng nhập (mật khẩu yếu/dùng chung/lộ qua máy chung) | B |  | ĐÃ ĐÓNG |
 | YL-092 | Phiên đăng nhập hết hạn giữa buổi thi thử/bài dài |  |  | ĐÃ ĐÓNG |
 | YL-093 | Đổi số điện thoại/mất email — mất kênh khôi phục duy nhất |  |  | ĐÃ ĐÓNG *(chấp nhận rủi ro — Gaia duyệt theo uỷ quyền của user 09/12/2026, đã rà từng mã)* |
