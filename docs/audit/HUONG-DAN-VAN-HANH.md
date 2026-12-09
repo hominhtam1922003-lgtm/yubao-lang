@@ -1,17 +1,17 @@
 # HƯỚNG DẪN TỰ VẬN HÀNH HÀNG NGÀY — YUBAO LANG
 
-> **Dành cho chủ sản phẩm (User).** Viết ngắn gọn, từng bước bấm được ngay, không thuật ngữ kỹ thuật thừa. Cập nhật cuối tối: **09/12/2026 (~21:05)** — Deploy **ĐÃ XANH TRỞ LẠI**, web chính đang chạy từ bản **`a870568` trở đi**, đăng nhập Google chờ bạn kiểm lại trực tiếp trên máy thật.
+> **Dành cho chủ sản phẩm (User).** Viết ngắn gọn, từng bước bấm được ngay, không thuật ngữ kỹ thuật thừa. Cập nhật thực tế: **09/12/2026 (~21:16)** — Đường đưa lên web (Deploy) **đang ĐỎ 3 lượt liên tiếp**, web chính vẫn đang chạy an toàn ở bản **`a870568`**, đội **K + A** *(cùng B ở 2 điểm chặn)* đang xử lý thông đường.
 
-### Trạng thái nhanh cuối tối nay (09/12/2026 · 21:05)
-- **Đưa lên web (Deploy) ĐÃ XANH TRỞ LẠI:** 2 lượt liên tiếp (`#48313964402` và `#48315608006`) đều chạy xanh toàn tuyến không lỗi.
-- **Web chính `https://yubao.online`:** đang chạy ổn định từ bản **`a870568` trở đi** (`yubao-lang-audio-v4`, `/privacy` hoạt động bình thường, đã có đủ khóa Firebase, đã mang lên live: nút gạt Pinyin `UAT-BUG-001`, chuẩn hoá thẻ `谁` + 58 ca đa âm `UAT-BUG-002`, bản sửa đăng nhập Google chuyển trang `42a845c7` + Email/SMS `55452cd1`, `YL-143`, `YL-154(c)`, và kiểm đọc 3 ngôn ngữ).
-- **Đăng nhập Google — CHỜ BẠN KIỂM LẠI TRÊN MÁY THẬT:**
-  - Cấu hình Firebase Console đã đúng hết (`yubao.online` trong miền được phép, Google đã bật).
-  - Gaia đã bổ sung đủ **4 địa chỉ được phép** cho khóa Browser API trên Google Cloud (`yubao.online/*`, `www.yubao.online/*`, `baobao-b23ad.firebaseapp.com/*`, `yubao-lang-mirror.pages.dev/*`, giữ nguyên giới hạn 3 API) và đã đo thông `200 OK` (hết lỗi 403).
-  - Bản sửa chuyển trang (redirect) cũng đã lên web chính `a870568` → bạn chỉ cần mở điện thoại kiểm lại Mục `1A` trong [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md).
-- **Đợt sửa kế tiếp đang nằm trên máy tính (chưa lên web chính):** gồm sửa `listen-tap` (`4a603a71`), sửa màn lỗi tải trang `D1` (`ef2280d1`), giữ tắt phiên âm ở khung phản hồi `D2` (`25177d90`), đồng nhất phiên âm thẻ↔ví dụ Tiếng Trung (`f10d2bf4`), `YL-017` (`efc0739d`). Cổng kiểm mới của Tab K đang chủ động chặn lại để chờ Tab B vá nốt 1 mục cuối (nút `✕` quay lại đúng trang vừa đứng) rồi sẽ lên web xanh gọn 1 lượt — trong lúc đó bản chính `a870568` vẫn chạy bình thường.
-- **Gương dự phòng `https://yubao-lang-mirror.pages.dev`:** đã đồng bộ **Sync #7 (`18a1bdf5`, `v4` PASS 0 sai lệch)**; sẽ kéo về khớp 100% web chính ngay sau lượt lên web kế tiếp.
-- **Luật bảng mới đang chạy trơn tru:** cả 5 tab đều ghi tiến độ vào sổ riêng trong `docs/audit/trang-thai/TAB-{A,B,C,K,N}.md`, không đụng `BANG-TRANG-THAI.md` nên không còn xung đột khi 5 tab làm song song.
+### Trạng thái thật hiện tại (09/12/2026 · 21:16 — chỉ ghi việc đã xảy ra)
+- **Đưa lên web (Deploy) ĐANG ĐỎ 3 LƯỢT LIÊN TIẾP (sau mốc `a870568`):**
+  - Các lượt đẩy mới nhất (`#48317560846`, `#48318074775`, `#48319211099` và các lượt nối tiếp trong đợt sửa D) đang dừng đỏ ở cổng kiểm tự động (Bước `#5` trước đó đã thông; hiện còn vướng ở Bước `#17` kiểm nút quay lại `✕` & Bước `#18` lỗi khớp chữ trong 1 bài test).
+  - **Đội K + A** *(phối hợp Tab B cho 2 điểm chặn Bước `#17`/`#18`)* **đang xử lý thông đường** — hiện **chưa có lượt deploy xanh mới** sau `a870568`.
+- **Web chính `https://yubao.online`:** vẫn đang chạy an toàn ở bản **`a870568`** (`yubao-lang-audio-v4`, `/privacy` hoạt động bình thường, đã có đủ khóa Firebase, đã có sửa nút gạt Pinyin `UAT-BUG-001`, thẻ `谁` `UAT-BUG-002`, bản sửa đăng nhập Google chuyển trang `42a845c7` + Email/SMS `55452cd1`, `YL-143`, `YL-154(c)`).
+  - *Lưu ý rõ:* mọi bản sửa làm **sau `a870568`** (như `listen-tap` `4a603a71`, `D1`, `D2`, `D5`, `D6+D7`, `D10`, `MỚI-12E`, `YL-017`) **CHƯA lên web chính** do đường deploy đang đỏ.
+- **Đăng nhập Google (`UAT-BUG-003`) — CHỜ BẠN KIỂM LẠI TRÊN MÁY THẬT:**
+  - Bản sửa chuyển trang `42a845c7` đã nằm trong bản live **`a870568`**; Firebase Console đúng hết; Gaia đã bổ sung đủ **4 địa chỉ được phép** cho khóa Browser API (`yubao.online/*`, `www.yubao.online/*`, `baobao-b23ad.firebaseapp.com/*`, `yubao-lang-mirror.pages.dev/*`, giữ nguyên giới hạn 3 API, đã đo trả `200 OK`). Hiện đang chờ bạn kiểm lại trực tiếp trên điện thoại theo Mục `1A` trong [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md).
+- **Gương dự phòng `https://yubao-lang-mirror.pages.dev`:** đang ở **Sync #7 (`18a1bdf5`, bản `770696d`, `qa:mirror` chuẩn `0` sai lệch)**; sẽ đồng bộ lại khớp 100% web chính chỉ sau khi đường deploy xanh trở lại.
+- **Luật bảng mới đang vận hành:** cả 5 tab ghi tiến độ vào sổ riêng trong `docs/audit/trang-thai/TAB-{A,B,C,K,N}.md`, không sửa chung `BANG-TRANG-THAI.md` nên không xảy ra xung đột bảng.
 
 ---
 
@@ -89,8 +89,8 @@ Mỗi lần bạn bấm **Push origin**, GitHub tự động chạy một loạt
 ## 4. Bản gương dự phòng (Failover) là gì & khi nào dùng?
 
 ### Hiểu đơn giản
-- **Bản chính:** `https://yubao.online` hiện chạy trên máy chủ **GitHub Pages** *(đang ổn định từ bản **`a870568` trở đi** sau 2 đợt Deploy xanh liên tiếp)*.
-- **Bản gương dự phòng:** **`https://yubao-lang-mirror.pages.dev`** là bản sao giống hệt đặt ở máy chủ khác (**Cloudflare Pages** — đã đồng bộ **Sync #7 `v4` PASS 0 sai lệch**). Sau đợt lên web kế tiếp, Tab K sẽ kéo gương về khớp 100% cùng bản chính.
+- **Bản chính:** `https://yubao.online` hiện chạy trên máy chủ **GitHub Pages** *(đang giữ an toàn ở bản **`a870568`**; đường deploy đợt mới đang đỏ 3 lượt liên tiếp và đội K + A + B đang xử lý thông đường — bản chính vẫn hoạt động bình thường)*.
+- **Bản gương dự phòng:** **`https://yubao-lang-mirror.pages.dev`** là bản sao đặt ở máy chủ khác (**Cloudflare Pages** — đang ở **Sync #7 `v4` PASS 0 sai lệch**). Chỉ đồng bộ lại bản mới sau khi đường deploy xanh trở lại.
 
 ### Khi nào KHÔNG cần chuyển sang bản gương?
 - Khi Deploy bị đỏ *(vì bản chính vẫn đang chạy bình thường)*.

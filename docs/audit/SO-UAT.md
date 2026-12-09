@@ -4,16 +4,18 @@
 - **Mục đích:** Theo dõi tập trung mọi lỗi do **User bắt trực tiếp trên điện thoại / máy thật** (tách biệt với sổ lỗi kiểm toán tự động `SO-LOI-DOT-1/2.md`).
 - **Quy ước ghi mục:** Mỗi lỗi UAT phát sinh được ghi thành **1 mục riêng (`UAT-BUG-001`, `UAT-BUG-002`, …)** gồm đủ: **Thời điểm bắt**, **Hiện tượng**, **Màn hình / Dạng bài**, **Tab chủ**, **Trạng thái**, và **Bằng chứng xác nhận đóng** (commit vá + User xác nhận lại trên máy thật).
 
+- **Trạng thái hạ tầng hiện tại (`09/12/2026 ~21:16`):** Live chính `https://yubao.online` đang chạy an toàn ở bản **`a870568`**; **đường deploy CI hiện đang ĐỎ 3 run liên tiếp** sau mốc `a870568` (`#48317560846`, `#48318074775`, `#48319211099` và các run kế tiếp của đợt sửa D), đội **K + A** *(phối hợp B ở 2 điểm chặn Bước `#17/#18`)* đang xử lý thông đường — mọi bản vá commit sau `a870568` (gồm `UAT-BUG-004`) **chưa lên live**.
+
 ---
 
 ## Bảng tổng hợp nhanh
 
 | Mã UAT | Thời điểm bắt | Tóm tắt hiện tượng | Màn hình / Dạng bài | Tab chủ | Trạng thái |
 |---|---|---|---|---|---|
-| **`UAT-BUG-001`** | `09/12/2026 20:02` | Nút gạt bật/tắt Pinyin không có hiệu lực trong bài nghe | Bài nghe ZH/EN/JA (`DuoLessonScreen`, `LangLessonScreen`, `RadioScreen`) | **Tab B** | **`ĐÃ LÊN LIVE a870568b (2638d6e1 + 58a744a1) — CHỜ USER KIỂM LẠI`** |
-| **`UAT-BUG-002`** | `09/12/2026 tối` | Pinyin của chữ **`谁`** không nhất quán giữa **`shéi`** và **`shuí`** (+ 49 ca đa âm ngữ cảnh) | Thẻ từ & câu ví dụ ZH (`content/stage-{1..4}/words.json`, `readings.json`) | **Tab C** | **`ĐÃ LÊN LIVE a870568b (fad81a03 + a870568b) — CHỜ USER KIỂM LẠI`** |
-| **`UAT-BUG-003`** | `09/12/2026 tối` | Đăng nhập Google lỗi trên di động *(Deploy đã xanh Run `#48315608006` tại `a870568b`, bản redirect `42a845c7` + Email/SMS `55452cd1` đã lên live, Browser API key đã bổ sung đủ 4 HTTP Referrer trả `HTTP 200 OK`, Firebase Console đúng hết)* | `AuthModal` & `authService.ts` (`signInWithRedirect` / `getRedirectResult` — `42a845c7`, gia cố Email/SMS `55452cd1`) | **Tab B + Tab K + Gaia** | **`CHỜ USER KIỂM LẠI TRÊN MÁY THẬT`** |
-| **`UAT-BUG-004`** | `09/12/2026 20:31` | Dạng bài **`listen-tap`** (nghe ghép từ): bấm nút **`Phiên âm` / `IPA`** vô hiệu *(liên thông `MỚI-12C`: `translate-to-target` & `pattern-cloze`)* | `LangLessonScreen.ts` & `DuoLessonScreen.ts` (`4a603a71` + `903fa02f` `bankTilePhonetics` 3 ngôn ngữ) | **Tab B** *(sửa `4a603a71`)* + **Tab A** *(`903fa02f`)* + **Tab K** *(cổng `qa:display-toggles`)* | **`ĐÃ VÁ (4a603a71 + 903fa02f) — CHỜ PUSH & USER KIỂM LẠI`** *(cổng mở rộng `(a)`/`(c)` của K đang chờ B vá tiếp)* |
+| **`UAT-BUG-001`** | `09/12/2026 20:02` | Nút gạt bật/tắt Pinyin không có hiệu lực trong bài nghe | Bài nghe ZH/EN/JA (`DuoLessonScreen`, `LangLessonScreen`, `RadioScreen`) | **Tab B** | **`ĐÃ LÊN LIVE a870568 (2638d6e1 + 58a744a1) — CHỜ USER KIỂM LẠI`** |
+| **`UAT-BUG-002`** | `09/12/2026 tối` | Pinyin của chữ **`谁`** không nhất quán giữa **`shéi`** và **`shuí`** (+ 49 ca đa âm ngữ cảnh) | Thẻ từ & câu ví dụ ZH (`content/stage-{1..4}/words.json`, `readings.json`) | **Tab C** | **`ĐÃ LÊN LIVE a870568 (fad81a03 + a870568b) — CHỜ USER KIỂM LẠI`** |
+| **`UAT-BUG-003`** | `09/12/2026 tối` | Đăng nhập Google lỗi trên di động *(bản redirect `42a845c7` + Email/SMS `55452cd1` đã nằm trên live `a870568`, Browser API key đã bổ sung đủ 4 HTTP Referrer trả `HTTP 200 OK`, Firebase Console đúng hết; lưu ý đường deploy các commit mới sau `a870568` hiện đang đỏ 3 run liên tiếp)* | `AuthModal` & `authService.ts` (`signInWithRedirect` / `getRedirectResult` — `42a845c7`, gia cố Email/SMS `55452cd1`) | **Tab B + Tab K + Gaia** | **`CHỜ USER KIỂM LẠI TRÊN MÁY THẬT`** *(trên bản live `a870568`)* |
+| **`UAT-BUG-004`** | `09/12/2026 20:31` | Dạng bài **`listen-tap`** (nghe ghép từ): bấm nút **`Phiên âm` / `IPA`** vô hiệu *(liên thông `MỚI-12C`: `translate-to-target` & `pattern-cloze`)* | `LangLessonScreen.ts` & `DuoLessonScreen.ts` (`4a603a71` + `508eec7e` + `903fa02f`) | **Tab B** + **Tab A** + **Tab K** | **`ĐÃ VÁ TRÊN LOCAL — CHƯA LÊN LIVE (DEPLOY ĐANG ĐỎ 3 RUN, K+A+B ĐANG THÔNG ĐƯỜNG)`** |
 
 ---
 
@@ -35,28 +37,28 @@
 - **Trạng thái:** **`ĐÃ LÊN LIVE a870568b (fad81a03 + a870568b) — CHỜ USER KIỂM LẠI`** — Tab C đã thống nhất `9/9` `shuí → shéi`, sửa thêm 49 ca lệch đa âm ngữ cảnh (tổng **58 ca** trên `都/得/地/便宜/行/调/处/落/着`), đối chiếu Whisper `15/15` ca đa âm PASS (`a870568b`), mở rộng cổng cứng `dt2024_zhPolyphoneSentence` lên **44 luật** (`17.097/17.097` trường = `0` lỗi), và **đã lên live `https://yubao.online` ở `a870568b`** (Run `#48315608006`).
 - **Bằng chứng xác nhận đóng:** Commit `fad81a03` + `a870568b` đã lên live *(chờ User kiểm lại Mục `2C` trong [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md) để lật `ĐÃ KHÉP`)*.
 
-### `UAT-BUG-003` — Đăng nhập Google lỗi trên điện thoại *(deploy đã xanh, bản redirect đã lên live, 4 referrer API key đã bổ sung)*
+### `UAT-BUG-003` — Đăng nhập Google lỗi trên điện thoại *(bản redirect đã có ở live `a870568`, 4 referrer API key đã bổ sung; chờ kiểm máy thật)*
 - **Thời điểm bắt:** `09/12/2026 · tối (+07:00)` (User mở hộp thoại Đăng nhập trên `https://yubao.online`).
-- **Kết quả kiểm chứng & trạng thái mới nhất (09/12/2026 ~20:55):**
-  1. **Deploy CI đã XANH 2 run liên tiếp & bản redirect đã lên live:** Run `#48313964402` (`9f91e3ed`) & Run `#48315608006` (**`a870568b`**) đều **`build: success` + `deploy: success`**. Live `https://yubao.online` đã khớp **`a870568b`** (`verify-live-deploy` PASS `attempt 1/4`), mang trọn bản vá **`signInWithRedirect` + `getRedirectResult` (`42a845c7`)** và gia cố Email/SMS (`55452cd1`) của Tab B (và hết 100% lỗi `"Chưa cấu hình khóa Firebase."`). Gương Cloudflare đã lên Sync #7 (`18a1bdf5`, `qa:mirror` PASS `0` sai lệch).
+- **Kết quả kiểm chứng & trạng thái thật (`09/12/2026 ~21:16`):**
+  1. **Bản live hiện hành `a870568` đã mang bản sửa redirect:** Run `#48315608006` đã đưa `a870568` lên live `https://yubao.online` (mang sẵn `42a845c7` `signInWithRedirect` + `getRedirectResult` và `55452cd1` Email/SMS; hết lỗi `"Chưa cấu hình khóa Firebase."`). *(Lưu ý: các run deploy mới hơn sau `a870568` hiện đang **ĐỎ 3 run liên tiếp**, K+A+B đang thông đường — không ảnh hưởng bản `a870568` đang chạy trên live.)*
   2. **Firebase Console ĐÚNG HẾT:** miền `yubao.online` đã nằm trong *Authorized domains* và Google provider đang `Enabled`.
-  3. **Browser API key (`YL-134`) đã bổ sung đủ 4 HTTP Referrer (Gaia thao tác tối 09/12):** đã thêm `https://baobao-b23ad.firebaseapp.com/*` + `https://yubao-lang-mirror.pages.dev/*` cùng 2 miền `yubao.online/*` & `www.yubao.online/*`, **giữ nguyên giới hạn 3 API**. Đo xác nhận lại của Tab K (`TAB-K.md:62`): `Referer: https://baobao-b23ad.firebaseapp.com/` đã trả **`HTTP 200 OK`** (hết hẳn `HTTP 403 PERMISSION_DENIED`!).
-- **Màn hình / Dạng bài:** `AuthModal` & `src/services/authService.ts` trên `https://yubao.online` (live `a870568b`).
-- **Tab chủ:** **Tab B** *(đã lên live `42a845c7` + `55452cd1`)* · **Tab K** *(CI xanh `#48315608006` + xác minh `HTTP 200 OK`)* · **Gaia** *(đã bổ sung 4 HTTP Referrer)*.
-- **Trạng thái:** **`CHỜ USER KIỂM LẠI TRÊN MÁY THẬT`** *(mọi vế code, deploy live `a870568b`, Firebase Console và 4 HTTP Referrer Browser API key đều đã xong 100%)*.
+  3. **Browser API key (`YL-134`) đã bổ sung đủ 4 HTTP Referrer (Gaia thao tác tối 09/12):** thêm `https://baobao-b23ad.firebaseapp.com/*` + `https://yubao-lang-mirror.pages.dev/*` cùng 2 miền `yubao.online/*` & `www.yubao.online/*`, **giữ nguyên giới hạn 3 API**. Đo thực tế `Referer: https://baobao-b23ad.firebaseapp.com/` đã trả **`HTTP 200 OK`**.
+- **Màn hình / Dạng bài:** `AuthModal` & `src/services/authService.ts` trên `https://yubao.online` (live `a870568`).
+- **Tab chủ:** **Tab B** *(bản sửa đã nằm trong live `a870568`)* · **Tab K** *(xác minh live `a870568` & `HTTP 200 OK`)* · **Gaia** *(4 HTTP Referrer)*.
+- **Trạng thái:** **`CHỜ USER KIỂM LẠI TRÊN MÁY THẬT`** *(chưa khép cho tới khi User chạm thử thành công thật trên điện thoại)*.
 - **Bằng chứng xác nhận đóng:** User chạm đăng nhập Google thành công trên điện thoại thật tại `https://yubao.online` theo [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md) (Mục `1A`).
 
 ### `UAT-BUG-004` — Dạng bài `listen-tap`: nút gạt `Phiên âm` / `IPA` vô hiệu *(liên thông `MỚI-12C`)*
 - **Thời điểm bắt:** `09/12/2026 · 20:31 (+07:00)` (User bắt trực tiếp trên máy thật và đã xác nhận từ mã nguồn).
 - **Hiện tượng:** Khi đang làm dạng bài nghe ghép từ (**`listen-tap`**), bấm nút gạt **`Phiên âm: Bật / Tắt`** (hoặc **`IPA: Bật / Tắt`**) chỉ đổi màu/nhãn nút nhưng nội dung câu & các thẻ từ ghép bên dưới **không hề ẩn hay hiện phiên âm** (vô hiệu hoàn toàn).
-- **Bản vá đã hạ cánh trên `HEAD = 770696d7`:**
+- **Tình trạng bản vá (`21:16` — ĐÃ VÁ TRÊN LOCAL, CHƯA LÊN LIVE):**
   - **Tab A (`903fa02f`):** bổ sung `bankTilePhonetics?: Record<string, string>` + `buildZhBankTilePhonetics()` & `buildLangBankTilePhonetics()` cho toàn bộ câu `listen-tap`/`word-bank`/`translate-to-target` trên cả 3 ngôn ngữ ZH/EN/JA.
-  - **Tab B (`4a603a71`):** tạo `src/utils/langPhoneticLookup.ts`, nối phiên âm cho từng thẻ `[data-lwb-add]`/`[data-lwb-rm]` (`LangLessonScreen.ts`) & `[data-wb-pick]`/`[data-wb-remove]` (`DuoLessonScreen.ts`), đồng thời vá trọn `translate-to-target` & `pattern-cloze` (`MỚI-12C`); `listenTapAndAllKindsPhoneticToggle.test.ts` (**3/3 PASS**).
-  - **Tab K (`TAB-K.md`):** nối vào cổng chặn deploy `npm run qa:display-toggles` (`11/14` PASS; mở rộng thêm 2 test mới Lớp `(a)` giữ `Tắt` trong khung phản hồi `.feedback-bar` & Lớp `(c)` nút `✕` quay về đúng trang vừa đứng đang bắt đỏ chờ Tab B vá nốt trước nhịp Push kế).
+  - **Tab B (`4a603a71` + `508eec7e`):** tạo `src/utils/langPhoneticLookup.ts`, nối phiên âm cho từng thẻ `[data-lwb-add]`/`[data-lwb-rm]` (`LangLessonScreen.ts`) & `[data-wb-pick]`/`[data-wb-remove]` (`DuoLessonScreen.ts`), đồng thời vá trọn `translate-to-target` & 100% khung đề `pattern-cloze` (`MỚI-12C`); `listenTapAndAllKindsPhoneticToggle.test.ts` (**3/3 PASS**).
+  - **Đường lên live đang bị chặn:** CI hiện **đỏ 3 run liên tiếp** sau `a870568` (đang dừng ở Bước `#17` Test 7 `MỚI-12G` & Bước `#18` `d2FeedbackAndPeekRespectToggle.test.ts:145`); đội **K + A** *(cùng B)* đang xử lý thông đường — nên bản vá `UAT-BUG-004` **chưa có trên `https://yubao.online`**.
 - **Màn hình / Dạng bài:** `LangLessonScreen.ts` & `DuoLessonScreen.ts` (3 ngôn ngữ ZH/EN/JA).
-- **Tab chủ:** **Tab B** *(`4a603a71`)* + **Tab A** *(`903fa02f`)* + **Tab K** *(`qa:display-toggles`)*.
-- **Trạng thái:** **`ĐÃ VÁ (4a603a71 + 903fa02f) — CHỜ PUSH & USER KIỂM LẠI`** *(đã xong phần `listen-tap` + `MỚI-12C`; đang chờ Tab B vá nốt 2 lỗi cổng mở rộng `(a)`/`(c)` của Tab K để Push nhịp kế)*.
-- **Bằng chứng xác nhận đóng:** `npm run qa:display-toggles` PASS `14/14` + Deploy lên live + User xác nhận lại Mục `2B`/`3B`/`4B` trong [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md).
+- **Tab chủ:** **Tab B** *(`4a603a71`, `508eec7e`)* + **Tab A** *(`903fa02f`)* + **Tab K** *(đang thông đường CI)*.
+- **Trạng thái:** **`ĐÃ VÁ TRÊN LOCAL — CHƯA LÊN LIVE (DEPLOY ĐANG ĐỎ 3 RUN, K+A+B ĐANG THÔNG ĐƯỜNG)`**.
+- **Bằng chứng xác nhận đóng:** CI deploy xanh thật đưa `4a603a71`/`508eec7e` lên `https://yubao.online` + User xác nhận lại Mục `2B`/`3B`/`4B` trong [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md).
 
 ---
 
