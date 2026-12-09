@@ -27,10 +27,10 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-019 | Ví dụ bị template chi phối (EN 59%; JA tiêm từ N3 vào mọi mục) |  |  | CHƯA LÀM |
 | YL-020 | Hai kho từ tách rời: kho lõi course.ts nằm ngoài mọi cổng QA |  |  | CHƯA LÀM |
 | YL-021 | Cổng kiểm nội dung chưa cắm vào CI audit (coverage/alignment/ASR) — QA báo "sạch | K |  | ĐÃ ĐÓNG |
-| YL-022 | Câu BCT có 2 option giống hệt nhau, chọn một bản bị chấm sai |  |  | CHƯA LÀM |
+| YL-022 | Câu BCT có 2 option giống hệt nhau, chọn một bản bị chấm sai | C |  | CHỜ NGHIỆM THU *(đã sửa phương án trùng ở ex-bc-t22n-1 bct/stage-3/lessons.json, alignment.exerciseErrorsCount = 0; cắm hard gate checkAllLessonsUniqueOptions 688 câu = 0 lỗi trong verify-content-readings.mjs + test gieo thử)* |
 | YL-023 | Từ đa âm gộp nghĩa của âm đọc khác vào gloss (12 mục xác nhận — lỗi theo LỚP, cậ |  |  | CHƯA LÀM |
-| YL-024 | 脚 và 腿 cùng gloss "chân" trong cùng stage 3 |  |  | CHƯA LÀM |
-| YL-025 | Gloss 感冒 w4-064 "hứng thú (với cái gì)" gây hiểu sai |  |  | CHƯA LÀM |
+| YL-024 | 脚 và 腿 cùng gloss "chân" trong cùng stage 3 | C |  | CHỜ NGHIỆM THU *(đã tách nghĩa rõ: 脚 w3-180 = "bàn chân" vs 腿 w3-211 = "cẳng chân, đùi" + mnemonic phân biệt + hard gate checkZhGlossSafety)* |
+| YL-025 | Gloss 感冒 w4-064 "hứng thú (với cái gì)" gây hiểu sai | C |  | CHỜ NGHIỆM THU *(đã sửa 感冒 w4-064 về nghĩa đúng "cảm lạnh, cảm cúm" ở meaningVi & mnemonic + hard gate checkZhGlossSafety)* |
 | YL-026 | Đa đáp án thật do sense-overlap chưa được lọc (ZH 41% từ có nguy cơ) |  |  | CHƯA LÀM |
 | YL-027 | Đáp án nhiễu quá dễ đoán qua 3 kênh rò | A |  | CHỜ NGHIỆM THU *(distractorBalance.ts: normalizeOptionGlossForChoice + inferCoarsePos + computeDistractorBalanceScore nối vào pickSmartDistractors ZH & pickSmartLangDistractors EN/JA + yl099AntiGamingDistractors.test.ts 300 câu PASS: attacker độ dài <=33%, tỷ số <=1.45, POS >=65% ZH/EN & >=60% JA, leakage=0)* |
 | YL-028 | Pinyin mâu thuẫn nội bộ (5 ca) + 2 ca dính âm tiết/vi phạm vị trí dấu thanh | C |  | CHỜ NGHIỆM THU *(Trả lại lần 2 đã xử dứt: 24 token dính ở mnemonic/cultureTipVi/usageNoteVi + 4 answer chép chính tả BCT stage-2 đều đã sạch; cổng verify-content-readings.mjs mở rộng quét đệ quy MỌI trường chuỗi ZH -> 0 lỗi)* |
