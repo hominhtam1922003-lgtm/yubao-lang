@@ -21,7 +21,7 @@ const ENGLISH_UNITS: LangUnit[] = [
   {
     id: 1,
     stage: 1,
-    levelBadge: 'CEFR A1',
+    levelBadge: 'Chặng 1',
     title: 'Chào hỏi & Tự giới thiệu',
     subtitle: 'Chào tự nhiên, giới thiệu tên, quốc tịch và hỏi thăm sức khỏe',
     grammar: {
@@ -142,7 +142,7 @@ const ENGLISH_UNITS: LangUnit[] = [
   {
     id: 2,
     stage: 1,
-    levelBadge: 'CEFR A1',
+    levelBadge: 'Chặng 1',
     title: 'Đồ ăn, Thức uống & Gọi món',
     subtitle: 'Gọi cà phê, đồ ăn sáng, hỏi thực đơn và thanh toán lịch sự',
     grammar: {
@@ -233,7 +233,7 @@ const ENGLISH_UNITS: LangUnit[] = [
   {
     id: 3,
     stage: 1,
-    levelBadge: 'CEFR A1',
+    levelBadge: 'Chặng 1',
     title: 'Gia đình, Bạn bè & Thói quen',
     subtitle: 'Giới thiệu người thân và kể hoạt động hằng ngày với Hiện tại đơn',
     grammar: {
@@ -323,7 +323,7 @@ const ENGLISH_UNITS: LangUnit[] = [
   {
     id: 4,
     stage: 1,
-    levelBadge: 'CEFR A1',
+    levelBadge: 'Chặng 1',
     title: 'Số đếm, Giờ giấc & Mua sắm',
     subtitle: 'Hỏi giá tiền, xem đồng hồ, chọn cỡ đồ và mặc cả cơ bản',
     grammar: {
@@ -415,7 +415,7 @@ const ENGLISH_UNITS: LangUnit[] = [
   {
     id: 5,
     stage: 2,
-    levelBadge: 'CEFR A2',
+    levelBadge: 'Chặng 2',
     title: 'Du lịch, Sân bay & Khách sạn',
     subtitle: 'Làm thủ tục bay, hỏi cổng lên máy bay và nhận phòng khách sạn',
     grammar: {
@@ -460,7 +460,7 @@ const ENGLISH_UNITS: LangUnit[] = [
     story: {
       unitId: 5,
       title: 'Nhận phòng tại khách sạn London',
-      subtitleVi: 'Tình huống check-in khách sạn chuẩn A2',
+      subtitleVi: 'Tình huống check-in khách sạn Chặng 2',
       lines: [
         { speaker: 'Receptionist', target: 'Good evening! Welcome to Thames Hotel. How may I help you?', vi: 'Chào buổi tối! Chào mừng tới khách sạn Thames. Tôi giúp gì được bạn?' },
         { speaker: 'Lan', target: 'Hello, I have a reservation under the name Lan Nguyen.', vi: 'Xin chào, tôi có đặt phòng dưới tên Lan Nguyễn.' },
@@ -503,7 +503,7 @@ const ENGLISH_UNITS: LangUnit[] = [
   {
     id: 6,
     stage: 2,
-    levelBadge: 'CEFR A2',
+    levelBadge: 'Chặng 2',
     title: 'Chỉ đường, Phố xá & Phương tiện',
     subtitle: 'Hỏi đường, đi tàu điện ngầm và mô tả vị trí các địa điểm',
     grammar: {
@@ -589,7 +589,7 @@ const ENGLISH_UNITS: LangUnit[] = [
   {
     id: 7,
     stage: 2,
-    levelBadge: 'CEFR A2',
+    levelBadge: 'Chặng 2',
     title: 'Sức khỏe, Bác sĩ & Thời tiết',
     subtitle: 'Diễn đạt triệu chứng khi ốm, lời khuyên should và nói về thời tiết',
     grammar: {
@@ -674,7 +674,7 @@ const ENGLISH_UNITS: LangUnit[] = [
   {
     id: 8,
     stage: 2,
-    levelBadge: 'CEFR A2',
+    levelBadge: 'Chặng 2',
     title: 'Sở thích, Phim ảnh & Cuối tuần',
     subtitle: 'Rủ bạn đi chơi, nói về kế hoạch tương lai với "be going to"',
     grammar: {
@@ -763,7 +763,7 @@ const ENGLISH_UNITS: LangUnit[] = [
   {
     id: 9,
     stage: 3,
-    levelBadge: 'CEFR B1',
+    levelBadge: 'Chặng 3',
     title: 'Công việc, Văn phòng & Sự nghiệp',
     subtitle: 'Trao đổi deadline, lịch họp, đồng nghiệp và phỏng vấn xin việc',
     grammar: {
@@ -848,7 +848,7 @@ const ENGLISH_UNITS: LangUnit[] = [
   {
     id: 10,
     stage: 3,
-    levelBadge: 'CEFR B1',
+    levelBadge: 'Chặng 3',
     title: 'Công nghệ, Internet & Làm việc từ xa',
     subtitle: 'Trao đổi họp trực tuyến, bảo mật tài khoản và ứng dụng số',
     grammar: {
@@ -931,7 +931,7 @@ const ENGLISH_UNITS: LangUnit[] = [
   {
     id: 11,
     stage: 3,
-    levelBadge: 'CEFR B1',
+    levelBadge: 'Chặng 3',
     title: 'Quan điểm, Tranh luận & Kể chuyện quá khứ',
     subtitle: 'Nêu ý kiến lịch sự, đồng tình/phản biện và kể trải nghiệm đáng nhớ',
     grammar: {
@@ -972,7 +972,7 @@ const ENGLISH_UNITS: LangUnit[] = [
     story: {
       unitId: 11,
       title: 'Tranh luận nhỏ về cách học ngoại ngữ',
-      subtitleVi: 'Cách đưa quan điểm và phản biện văn minh bằng tiếng Anh B1',
+      subtitleVi: 'Cách đưa quan điểm và phản biện văn minh bằng tiếng Anh Chặng 3',
       lines: [
         { speaker: 'Oliver', target: 'In my opinion, watching movies is the best way to learn English.', vi: 'Theo mình, xem phim là cách học tiếng Anh tốt nhất.' },
         { speaker: 'Lan', target: 'I agree it helps listening; however, speaking aloud every day is also essential.', vi: 'Mình đồng ý nó giúp luyện nghe; tuy nhiên nói thành tiếng mỗi ngày cũng thiết yếu.' },
@@ -1013,7 +1013,7 @@ const ENGLISH_UNITS: LangUnit[] = [
   {
     id: 12,
     stage: 3,
-    levelBadge: 'CEFR B1',
+    levelBadge: 'Chặng 3',
     title: 'Văn hóa, Lễ hội & Đời sống Xã hội',
     subtitle: 'Giới thiệu văn hóa Việt Nam, ẩm thực và phong tục với bạn quốc tế',
     grammar: {
@@ -1098,15 +1098,15 @@ const ENGLISH_UNITS: LangUnit[] = [
   {
     id: 13,
     stage: 4,
-    levelBadge: 'CEFR B2',
+    levelBadge: 'Chặng 4',
     title: 'Đàm phán, Thương mại & Thuyết trình',
     subtitle: 'Trình bày đề xuất, thương lượng điều khoản và chốt phương án chuyên nghiệp',
     grammar: {
-      title: 'Câu điều kiện loại 2 & Ngôn ngữ ngoại giao B2',
+      title: 'Câu điều kiện loại 2 & Ngôn ngữ ngoại giao Chặng 4',
       formula: 'If we + V2 (quá khứ), we could/would + V (nguyên thể)',
       explainVi: 'Dùng "would / could" giúp lời đề nghị trong đàm phán trở nên mềm mỏng, chuyên nghiệp thay vì ép buộc.',
       vsVietnameseVi: 'Giống cách nói khéo "Nếu chúng ta có thể... thì sẽ thuận lợi hơn rất nhiều".',
-      commonMistakeVi: 'Nói quá cứng "You must reduce the price" → lịch sự chuẩn B2: "Would it be possible to adjust the pricing?".',
+      commonMistakeVi: 'Nói quá cứng "You must reduce the price" → lịch sự Chặng 4: "Would it be possible to adjust the pricing?".',
       example: { target: 'If we extended the timeline by a week, we could guarantee top quality.', phonetic: '/ɪf wiː ɪkˈstendɪd ðə ˈtaɪmlaɪn baɪ ə wiːk, wiː kʊd ˌɡærənˈtiː tɑːp ˈkwɑːləti/', vi: 'Nếu gia hạn tiến độ thêm một tuần, chúng tôi có thể đảm bảo chất lượng tốt nhất.' },
     },
     patterns: [
@@ -1139,7 +1139,7 @@ const ENGLISH_UNITS: LangUnit[] = [
     story: {
       unitId: 13,
       title: 'Chốt thỏa thuận hợp tác quốc tế',
-      subtitleVi: 'Luyện sắc thái ngoại giao trong đàm phán B2',
+      subtitleVi: 'Luyện sắc thái ngoại giao trong đàm phán Chặng 4',
       lines: [
         { speaker: 'Director', target: 'Thank you for your proposal. Our main concern is the budget.', vi: 'Cảm ơn bản đề xuất của bạn. Mối quan tâm chính của chúng tôi là ngân sách.' },
         { speaker: 'Lan', target: 'I understand. If we split the rollout into two milestones, we could lower initial costs.', vi: 'Tôi hiểu ạ. Nếu tách đợt triển khai thành hai cột mốc, ta có thể giảm chi phí ban đầu.' },
@@ -1180,7 +1180,7 @@ const ENGLISH_UNITS: LangUnit[] = [
   {
     id: 14,
     stage: 4,
-    levelBadge: 'CEFR B2',
+    levelBadge: 'Chặng 4',
     title: 'Học thuật, Môi trường & Vấn đề Toàn cầu',
     subtitle: 'Phân tích nguyên nhân–hệ quả, xu hướng bền vững và lập luận mạch lạc',
     grammar: {
@@ -1221,7 +1221,7 @@ const ENGLISH_UNITS: LangUnit[] = [
     story: {
       unitId: 14,
       title: 'Hội thảo Thành phố Xanh',
-      subtitleVi: 'Luyện đọc hiểu bài phân tích học thuật chuẩn B2',
+      subtitleVi: 'Luyện đọc hiểu bài phân tích học thuật Chặng 4',
       lines: [
         { speaker: 'Speaker', target: 'Despite rapid urban growth, green public transit cuts emissions dramatically.', vi: 'Bất chấp đô thị hóa nhanh, giao thông công cộng xanh giảm khí thải rõ rệt.' },
         { speaker: 'Host', target: 'What evidence shows the biggest impact so far?', vi: 'Bằng chứng nào cho thấy tác động lớn nhất tới nay?' },
@@ -1262,7 +1262,7 @@ const ENGLISH_UNITS: LangUnit[] = [
   {
     id: 15,
     stage: 4,
-    levelBadge: 'CEFR B2',
+    levelBadge: 'Chặng 4',
     title: 'Cụm Động Từ & Thành Ngữ Bản Xứ',
     subtitle: 'Nói tự nhiên như người bản xứ với Phrasal Verbs & Idioms thông dụng nhất',
     grammar: {
@@ -1344,13 +1344,13 @@ const ENGLISH_UNITS: LangUnit[] = [
   {
     id: 16,
     stage: 4,
-    levelBadge: 'CEFR B2',
+    levelBadge: 'Chặng 4',
     title: 'Lưu loát, Phỏng vấn & Giao tiếp Tự tin',
-    subtitle: 'Tổng hợp phản xạ toàn diện A1–B2: phỏng vấn, diễn đạt sắc thái và kể câu chuyện cá nhân',
+    subtitle: 'Tổng hợp phản xạ toàn diện Chặng 1–4: phỏng vấn, diễn đạt sắc thái và kể câu chuyện cá nhân',
     grammar: {
       title: 'Mệnh đề quan hệ (who · which · that) nối câu mượt mà',
       formula: 'Danh từ + who (người) / which (vật) / that + Mệnh đề bổ nghĩa',
-      explainVi: 'Mệnh đề quan hệ giúp bạn ghép 2 câu ngắn đơn điệu thành 1 câu trôi chảy, giàu thông tin chuẩn B2.',
+      explainVi: 'Mệnh đề quan hệ giúp bạn ghép 2 câu ngắn đơn điệu thành 1 câu trôi chảy, giàu thông tin ở Chặng 4.',
       vsVietnameseVi: 'Tương đương chữ "người mà / cái mà" trong tiếng Việt, nhưng tiếng Anh KHÔNG lặp lại đại từ sau nó.',
       commonMistakeVi: 'Sai "The book which I read it" → Đúng "The book which I read" (bỏ "it"!).',
       example: { target: 'She is the mentor who inspired me to speak confidently.', phonetic: '/ʃiː ɪz ðə ˈmentɔːr huː ɪnˈspaɪərd miː tuː spiːk ˈkɑːnfɪdəntli/', vi: 'Cô ấy là người hướng dẫn đã truyền cảm hứng cho tôi nói tự tin.' },
@@ -1385,7 +1385,7 @@ const ENGLISH_UNITS: LangUnit[] = [
     story: {
       unitId: 16,
       title: 'Lễ tốt nghiệp Học Viện Quốc Tế',
-      subtitleVi: 'Chặng tổng kết B2 — tự tin diễn đạt hành trình học của chính bạn',
+      subtitleVi: 'Chặng tổng kết 4 — tự tin diễn đạt hành trình học của chính bạn',
       lines: [
         { speaker: 'Emma', target: 'Congratulations on reaching Level B2! How do you feel?', vi: 'Chúc mừng bạn đã chạm mốc B2! Bạn cảm thấy thế nào?' },
         { speaker: 'Minh', target: 'I feel proud and grateful. Every daily lesson helped me grow more confident.', vi: 'Em thấy tự hào và biết ơn. Mỗi bài học hằng ngày đã giúp em tự tin hơn nhiều.' },
@@ -1404,7 +1404,7 @@ const ENGLISH_UNITS: LangUnit[] = [
     radio: {
       unitId: 16,
       title: 'Radio Tập 16 · Tự tin trả lời phỏng vấn quốc tế',
-      subtitleVi: 'Luyện nghe câu trả lời chuẩn B2 gây ấn tượng mạnh',
+      subtitleVi: 'Luyện nghe câu trả lời Chặng 4 gây ấn tượng mạnh',
       tracks: [
         { speaker: 'Interviewer', target: 'What motivates you most in your career?', vi: 'Điều gì tạo động lực lớn nhất cho bạn trong sự nghiệp?' },
         { speaker: 'Speaker', target: 'I am passionate about building products which genuinely help people grow.', vi: 'Tôi đam mê xây dựng những sản phẩm thực sự giúp mọi người tiến bộ.' },
@@ -1427,16 +1427,16 @@ const ENGLISH_UNITS: LangUnit[] = [
 export const ENGLISH_COURSE: LangCourseBundle = {
   lang: 'en',
   schoolNameVi: 'Yubao · Trường Quốc Tế Anh Ngữ',
-  schoolSubVi: 'CEFR A1–B2 · 44 Âm IPA',
+  schoolSubVi: '4 Chặng nội bộ · 44 Âm IPA',
   accentColor: '#2563EB',
   accentDeep: '#1D4ED8',
   accentSoft: '#EFF6FF',
   accentText: '#1D4ED8',
   stages: [
-    { id: 1, shortLabel: 'Cấp 1 · A1', title: 'Cấp 1 · Nhập môn A1', levelRange: 'CEFR A1' },
-    { id: 2, shortLabel: 'Cấp 2 · A2', title: 'Cấp 2 · Đời sống A2', levelRange: 'CEFR A2' },
-    { id: 3, shortLabel: 'Cấp 3 · B1', title: 'Cấp 3 · Công sở B1', levelRange: 'CEFR B1' },
-    { id: 4, shortLabel: 'Cấp 4 · B2', title: 'Cấp 4 · Lưu loát B2', levelRange: 'CEFR B2' },
+    { id: 1, shortLabel: 'Chặng 1', title: 'Chặng 1 · Nhập môn', levelRange: 'Chặng 1' },
+    { id: 2, shortLabel: 'Chặng 2', title: 'Chặng 2 · Đời sống', levelRange: 'Chặng 2' },
+    { id: 3, shortLabel: 'Chặng 3', title: 'Chặng 3 · Công sở', levelRange: 'Chặng 3' },
+    { id: 4, shortLabel: 'Chặng 4', title: 'Chặng 4 · Lưu loát', levelRange: 'Chặng 4' },
   ],
   units: ENGLISH_UNITS,
 };

@@ -33,7 +33,7 @@ const JAPANESE_UNITS: LangUnit[] = [
   {
     id: 1,
     stage: 1,
-    levelBadge: 'JLPT N5',
+    levelBadge: 'Chặng 1',
     title: 'Chào hỏi & Tự giới thiệu',
     subtitle: 'Chào theo buổi, giới thiệu bản thân và làm quen với cấu trúc A は B です',
     grammar: {
@@ -124,7 +124,7 @@ const JAPANESE_UNITS: LangUnit[] = [
   {
     id: 2,
     stage: 1,
-    levelBadge: 'JLPT N5',
+    levelBadge: 'Chặng 1',
     title: 'Ẩm thực, Ramen & Gọi món',
     subtitle: 'Gọi món với "〜をください", khen ngon và nói "Itadakimasu"',
     grammar: {
@@ -211,7 +211,7 @@ const JAPANESE_UNITS: LangUnit[] = [
   {
     id: 3,
     stage: 1,
-    levelBadge: 'JLPT N5',
+    levelBadge: 'Chặng 1',
     title: 'Số đếm, Giờ giấc & Cửa hàng tiện lợi',
     subtitle: 'Hỏi giá "いくらですか", xem giờ và mua đồ tại Konbini Nhật Bản',
     grammar: {
@@ -297,7 +297,7 @@ const JAPANESE_UNITS: LangUnit[] = [
   {
     id: 4,
     stage: 1,
-    levelBadge: 'JLPT N5',
+    levelBadge: 'Chặng 1',
     title: 'Gia đình, Bạn bè & Sở thích',
     subtitle: 'Trợ từ sở hữu の và nói điều mình yêu thích với "〜が好きです"',
     grammar: {
@@ -384,7 +384,7 @@ const JAPANESE_UNITS: LangUnit[] = [
   {
     id: 5,
     stage: 2,
-    levelBadge: 'JLPT N5+',
+    levelBadge: 'Chặng 2',
     title: 'Tàu điện, Đường phố & Du lịch Nhật',
     subtitle: 'Đi Shinkansen, hỏi nhà ga và phân biệt trợ từ へ / に / で',
     grammar: {
@@ -468,7 +468,7 @@ const JAPANESE_UNITS: LangUnit[] = [
   {
     id: 6,
     stage: 2,
-    levelBadge: 'JLPT N5+',
+    levelBadge: 'Chặng 2',
     title: 'Lịch trình Hằng ngày & Động từ ます',
     subtitle: 'Chia động từ lịch sự ます / ません / ました và trợ từ thời gian に',
     grammar: {
@@ -552,7 +552,7 @@ const JAPANESE_UNITS: LangUnit[] = [
   {
     id: 7,
     stage: 2,
-    levelBadge: 'JLPT N5+',
+    levelBadge: 'Chặng 2',
     title: 'Thời tiết, Bốn mùa & Hoa Anh Đào',
     subtitle: 'Nói về mùa xuân Hanami, trời nóng lạnh và cảm thán với ね',
     grammar: {
@@ -635,7 +635,7 @@ const JAPANESE_UNITS: LangUnit[] = [
   {
     id: 8,
     stage: 2,
-    levelBadge: 'JLPT N5+',
+    levelBadge: 'Chặng 2',
     title: 'Tính từ い / な & Miêu tả',
     subtitle: 'Phân biệt chính xác 2 nhóm tính từ tiếng Nhật để nói chuẩn tự nhiên',
     grammar: {
@@ -721,7 +721,7 @@ const JAPANESE_UNITS: LangUnit[] = [
   {
     id: 9,
     stage: 3,
-    levelBadge: 'JLPT N4',
+    levelBadge: 'Chặng 3',
     title: 'Thể て · Nhờ vả, Cho phép & Đang làm',
     subtitle: 'Chinh phục "xương sống" ngữ pháp Nhật: Vてください · Vています · Vてもいいですか',
     grammar: {
@@ -805,7 +805,7 @@ const JAPANESE_UNITS: LangUnit[] = [
   {
     id: 10,
     stage: 3,
-    levelBadge: 'JLPT N4',
+    levelBadge: 'Chặng 3',
     title: 'Thể た · Kinh nghiệm & Kế hoạch',
     subtitle: 'Kể trải nghiệm đã từng làm (Vたことがある) và dự định muốn làm (Vたい)',
     grammar: {
@@ -888,7 +888,7 @@ const JAPANESE_UNITS: LangUnit[] = [
   {
     id: 11,
     stage: 3,
-    levelBadge: 'JLPT N4',
+    levelBadge: 'Chặng 3',
     title: 'Sức khỏe, Bệnh viện & Lời khuyên',
     subtitle: 'Miêu tả triệu chứng ốm và đưa lời khuyên với "Vたほうがいいです"',
     grammar: {
@@ -896,7 +896,7 @@ const JAPANESE_UNITS: LangUnit[] = [
       formula: 'V (thể た) + ほうがいいです (Nên...) · V (thể ない) + ほうがいいです (Không nên...)',
       explainVi: 'Khi khuyên bạn bè đi khám bác sĩ hoặc nghỉ ngơi, dùng Vたほうがいいです nghe cực kỳ tự nhiên.',
       vsVietnameseVi: 'Tương đương "nên làm ... thì tốt hơn" trong tiếng Việt.',
-      commonMistakeVi: 'Dùng thể từ điển trước ほうがいい → chuẩn N4 là dùng thể た (休んだほうがいいです).',
+      commonMistakeVi: 'Dùng thể từ điển trước ほうがいい → chuẩn tự nhiên là dùng thể た (休んだほうがいいです).',
       example: { target: '熱がありますから、早く休んだほうがいいですよ。', reading: 'ねつがありますから、はやくやすんだほうがいいですよ。', phonetic: 'Netsu ga arimasu kara, hayaku yasunda hou ga ii desu yo.', vi: 'Bạn bị sốt rồi, nên nghỉ ngơi sớm thì hơn nhé.' },
     },
     patterns: [
@@ -972,7 +972,7 @@ const JAPANESE_UNITS: LangUnit[] = [
   {
     id: 12,
     stage: 3,
-    levelBadge: 'JLPT N4',
+    levelBadge: 'Chặng 3',
     title: 'Công việc, Công sở & Văn hóa Nhật',
     subtitle: 'Trao đổi lịch họp, nói lý do với から / ので và phép lịch sự công ty Nhật',
     grammar: {
@@ -1059,7 +1059,7 @@ const JAPANESE_UNITS: LangUnit[] = [
   {
     id: 13,
     stage: 4,
-    levelBadge: 'JLPT N3',
+    levelBadge: 'Chặng 4',
     title: 'Thể Khả Năng & Diễn đạt Năng lực',
     subtitle: 'Nói "có thể làm gì" gọn mượt với Thể Khả Năng (話せます · 読めます) & 〜ようになります',
     grammar: {
@@ -1142,7 +1142,7 @@ const JAPANESE_UNITS: LangUnit[] = [
   {
     id: 14,
     stage: 4,
-    levelBadge: 'JLPT N3',
+    levelBadge: 'Chặng 4',
     title: 'Kính ngữ Keigo (尊敬語 · 謙譲語)',
     subtitle: 'Giao tiếp chuẩn mực với khách hàng, cấp trên và đối tác Nhật Bản',
     grammar: {
@@ -1226,7 +1226,7 @@ const JAPANESE_UNITS: LangUnit[] = [
   {
     id: 15,
     stage: 4,
-    levelBadge: 'JLPT N3',
+    levelBadge: 'Chặng 4',
     title: 'Văn hóa, Công nghệ & Đời sống Hiện đại',
     subtitle: 'Thảo luận xu hướng công nghệ, bảo vệ môi trường và nét đẹp văn hóa Nhật Bản',
     grammar: {
@@ -1268,7 +1268,7 @@ const JAPANESE_UNITS: LangUnit[] = [
     story: {
       unitId: 15,
       title: 'Trò chuyện về Truyền thống và Công nghệ',
-      subtitleVi: 'Luyện bày tỏ quan điểm bằng と思います ở trình độ N3',
+      subtitleVi: 'Luyện bày tỏ quan điểm bằng と思います ở Chặng 4',
       lines: [
         { speaker: 'Kenji', target: '日本のどんな文化に興味がありますか。', reading: 'にほんのどんなぶんかにきょうみがありますか。', vi: 'Bạn hứng thú với nét văn hóa nào của Nhật Bản?' },
         { speaker: 'An', target: '古い伝統と最新の技術が一緒に並んでいるところが素晴らしいと思います！', reading: 'ふるいでんとうとさいしんのぎじゅつがいっしょにならんでいるところがすばらしいとおもいます！', vi: 'Mình thấy tuyệt vời nhất là truyền thống cổ kính và công nghệ tối tân cùng song hành!' },
@@ -1286,7 +1286,7 @@ const JAPANESE_UNITS: LangUnit[] = [
     radio: {
       unitId: 15,
       title: 'Radio Tập 15 · Bảo vệ môi trường đô thị',
-      subtitleVi: 'Luyện nghe bản tin văn hóa – xã hội N3',
+      subtitleVi: 'Luyện nghe bản tin văn hóa – xã hội Chặng 4',
       tracks: [
         { speaker: 'Host', target: '環境のためにどんなことを心がけていますか。', reading: 'かんきょうのためにどんなことをこころがけていますか。', vi: 'Bạn thường chú ý làm gì để bảo vệ môi trường?' },
         { speaker: 'Guest', target: 'エコバッグを持ち歩いて、電車を利用するようにしています。', reading: 'えこばっぐをもちあるいて、でんしゃをりようするようにしています。', vi: 'Mình luôn mang túi vải tái sử dụng và cố gắng đi tàu điện.' },
@@ -1309,9 +1309,9 @@ const JAPANESE_UNITS: LangUnit[] = [
   {
     id: 16,
     stage: 4,
-    levelBadge: 'JLPT N3',
+    levelBadge: 'Chặng 4',
     title: 'Đàm thoại Tự nhiên & Phỏng vấn Nhật Bản',
-    subtitle: 'Chặng tổng kết N5–N3: phỏng vấn tự tin, trao đổi trôi chảy như người bản xứ',
+    subtitle: 'Chặng tổng kết 1–4: phỏng vấn tự tin, trao đổi trôi chảy như người bản xứ',
     grammar: {
       title: 'Nêu mục đích "〜ために" & Cố gắng "〜ようにしています"',
       formula: 'V (nguyên thể) + ために (Để làm...) · V (nguyên thể) + ようにしています (Luôn cố gắng duy trì...)',
@@ -1351,7 +1351,7 @@ const JAPANESE_UNITS: LangUnit[] = [
     story: {
       unitId: 16,
       title: 'Lễ tốt nghiệp Học Viện Sakura',
-      subtitleVi: 'Chặng tổng kết N3 — tự tin trò chuyện trôi chảy bằng tiếng Nhật',
+      subtitleVi: 'Chặng tổng kết 4 — tự tin trò chuyện trôi chảy bằng tiếng Nhật',
       lines: [
         { speaker: 'Sakura', target: 'N3コース完了おめでとうございます！ここまでよく続けましたね。', reading: 'えぬさんこーすかんりょうおめでとうございます！ここまでよくつづけましたね。', vi: 'Chúc mừng bạn hoàn thành khóa N3! Bạn đã duy trì đến đây thật xuất sắc.' },
         { speaker: 'Minh', target: '先生のおかげです！これからも日本で活躍するために勉強を続けます。', reading: 'せんせいのおかげです！これからもにほんでかつやくするためにべんきょうをつづけます。', vi: 'Nhờ có cô đấy ạ! Từ giờ em vẫn sẽ tiếp tục học để tỏa sáng tại Nhật Bản.' },
@@ -1369,7 +1369,7 @@ const JAPANESE_UNITS: LangUnit[] = [
     radio: {
       unitId: 16,
       title: 'Radio Tập 16 · Phỏng vấn vào công ty Nhật Bản',
-      subtitleVi: 'Nghe mẫu trả lời mục tiêu nghề nghiệp chuẩn N3',
+      subtitleVi: 'Nghe mẫu trả lời mục tiêu nghề nghiệp Chặng 4',
       tracks: [
         { speaker: 'Interviewer', target: '将来の目標を教えてください。', reading: 'しょうらいのもくひょうをおしえてください。', vi: 'Hãy chia sẻ mục tiêu tương lai của bạn.' },
         { speaker: 'Candidate', target: 'ベトナムと日本の架け橋として活躍するために、毎日努力を続けています。', reading: 'ベトナムとにほんのかけはしとしてかつやくするために、まいにちどりょくをつづけています。', vi: 'Để trở thành cầu nối giữa Việt Nam và Nhật Bản, em nỗ lực học hỏi mỗi ngày.' },
@@ -1393,16 +1393,16 @@ const JAPANESE_UNITS: LangUnit[] = [
 export const JAPANESE_COURSE: LangCourseBundle = {
   lang: 'ja',
   schoolNameVi: 'Yubao Nhật Ngữ',
-  schoolSubVi: 'JLPT N5–N3 · Kana & Kanji',
+  schoolSubVi: '4 Chặng nội bộ · Kana & Kanji',
   accentColor: '#E11D48',
   accentDeep: '#BE123C',
   accentSoft: '#FFF1F2',
   accentText: '#BE123C',
   stages: [
-    { id: 1, shortLabel: 'Cấp 1 · N5', title: 'Cấp 1 · Nhập môn N5', levelRange: 'JLPT N5' },
-    { id: 2, shortLabel: 'Cấp 2 · N5+', title: 'Cấp 2 · Giao tiếp N5+', levelRange: 'JLPT N5+' },
-    { id: 3, shortLabel: 'Cấp 3 · N4', title: 'Cấp 3 · Đời sống N4', levelRange: 'JLPT N4' },
-    { id: 4, shortLabel: 'Cấp 4 · N3', title: 'Cấp 4 · Trung cấp N3', levelRange: 'JLPT N3' },
+    { id: 1, shortLabel: 'Chặng 1', title: 'Chặng 1 · Nhập môn', levelRange: 'Chặng 1' },
+    { id: 2, shortLabel: 'Chặng 2', title: 'Chặng 2 · Giao tiếp', levelRange: 'Chặng 2' },
+    { id: 3, shortLabel: 'Chặng 3', title: 'Chặng 3 · Đời sống', levelRange: 'Chặng 3' },
+    { id: 4, shortLabel: 'Chặng 4', title: 'Chặng 4 · Trung cấp', levelRange: 'Chặng 4' },
   ],
   units: JAPANESE_UNITS,
 };

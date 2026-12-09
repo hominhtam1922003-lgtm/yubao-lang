@@ -650,10 +650,10 @@ const ZH_FOUNDATION: FoundationCourseMeta = {
 const JA_FOUNDATION: FoundationCourseMeta = {
   lang: 'ja',
   stageTitleVi: 'Chặng 0 · Nhập môn Hiragana, Katakana & Cách ghép âm',
-  stageSubtitleVi: 'Hiểu 3 hệ chữ tiếng Nhật, học 5 nguyên âm, ghép từ Kana cơ bản, âm đục/ngắt trước khi vào JLPT N5',
+  stageSubtitleVi: 'Hiểu 3 hệ chữ tiếng Nhật, học 5 nguyên âm, ghép từ Kana cơ bản, âm đục/ngắt trước khi vào Chặng 1',
   skipLabelVi: 'Tôi đã thuộc Hiragana & Katakana — Bỏ qua Chặng 0',
   afterStageHref: '#/ja/lesson/1/1',
-  afterStageLabelVi: 'Vào Chủ đề 1 · JLPT N5 →',
+  afterStageLabelVi: 'Vào Chủ đề 1 · Chặng 1 →',
   lessons: [
     {
       id: 'ja-f0-1',
@@ -1122,7 +1122,7 @@ const JA_FOUNDATION: FoundationCourseMeta = {
           id: 'ja-f0-4-q4',
           kind: 'match-pairs',
           badgeVi: 'Tốt nghiệp Chặng 0 Tiếng Nhật',
-          promptVi: 'Ghép 4 từ Katakana & Kanji Hán–Việt để mở khóa Chủ đề 1 JLPT N5:',
+          promptVi: 'Ghép 4 từ Katakana & Kanji Hán–Việt để mở khóa Chủ đề 1 (Chặng 1):',
           pairs: [
             { id: 'j4-1', left: 'ベトナム', leftSub: 'Betonamu', right: 'Việt Nam', speakText: 'ベトナム' },
             { id: 'j4-2', left: 'コーヒー', leftSub: 'kōhī', right: 'Cà phê', speakText: 'コーヒー' },
@@ -1130,7 +1130,7 @@ const JA_FOUNDATION: FoundationCourseMeta = {
             { id: 'j4-4', left: '先生', leftSub: 'Tiên Sinh · せんせい', right: 'Thầy cô giáo', speakText: 'せんせい' },
           ],
           answer: 'ALL_MATCHED',
-          explainVi: 'Chúc mừng bạn hoàn thành Chặng 0 Tiếng Nhật! Giờ vào Chủ đề 1 JLPT N5 sẽ cực kỳ nhẹ nhàng!',
+          explainVi: 'Chúc mừng bạn hoàn thành Chặng 0 Tiếng Nhật! Giờ vào Chủ đề 1 (Chặng 1) sẽ cực kỳ nhẹ nhàng!',
         },
       ],
     },
@@ -1143,10 +1143,10 @@ const JA_FOUNDATION: FoundationCourseMeta = {
 const EN_FOUNDATION: FoundationCourseMeta = {
   lang: 'en',
   stageTitleVi: 'Chặng 0 · Nhập môn Tiếng Anh từ 1 từ → 2 từ → 3 từ',
-  stageSubtitleVi: 'Làm chủ phát âm cơ bản và ghép dần từ 1 từ đơn → cụm 2 từ → câu 3–4 từ giao tiếp trước khi vào CEFR A1',
+  stageSubtitleVi: 'Làm chủ phát âm cơ bản và ghép dần từ 1 từ đơn → cụm 2 từ → câu 3–4 từ giao tiếp trước khi vào Chặng 1',
   skipLabelVi: 'Tôi đã biết cơ bản — Bỏ qua Chặng 0',
   afterStageHref: '#/en/lesson/1/1',
-  afterStageLabelVi: 'Vào Chủ đề 1 · CEFR A1 →',
+  afterStageLabelVi: 'Vào Chủ đề 1 · Chặng 1 →',
   lessons: [
     {
       id: 'en-f0-1',
@@ -1521,7 +1521,7 @@ const EN_FOUNDATION: FoundationCourseMeta = {
           id: 'en-f0-4-q4',
           kind: 'match-pairs',
           badgeVi: 'Tốt nghiệp Chặng 0 Tiếng Anh',
-          promptVi: 'Nối 4 câu giao tiếp thực chiến với nghĩa đúng để mở khóa Chủ đề 1 CEFR A1:',
+          promptVi: 'Nối 4 câu giao tiếp thực chiến với nghĩa đúng để mở khóa Chủ đề 1 (Chặng 1):',
           pairs: [
             { id: 'e4-1', left: 'Nice to meet you', right: 'Rất vui được gặp bạn', speakText: 'Nice to meet you' },
             { id: 'e4-2', left: 'I am from Vietnam', right: 'Tôi đến từ Việt Nam', speakText: 'I am from Vietnam' },
@@ -1529,7 +1529,7 @@ const EN_FOUNDATION: FoundationCourseMeta = {
             { id: 'e4-4', left: 'I want a coffee', right: 'Tôi muốn một ly cà phê', speakText: 'I want a coffee' },
           ],
           answer: 'ALL_MATCHED',
-          explainVi: 'Chúc mừng bạn tốt nghiệp Chặng 0 Tiếng Anh! Bạn đã đi trọn bậc thang 1 từ → 2 từ → 3 từ → 4 từ và sẵn sàng vào CEFR A1!',
+          explainVi: 'Chúc mừng bạn tốt nghiệp Chặng 0 Tiếng Anh! Bạn đã đi trọn bậc thang 1 từ → 2 từ → 3 từ → 4 từ và sẵn sàng vào Chặng 1!',
         },
       ],
     },

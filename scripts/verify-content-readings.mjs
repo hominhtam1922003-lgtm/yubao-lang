@@ -1625,6 +1625,37 @@ export function checkZhNeutralToneConvention({ root = DEFAULT_ROOT } = {}) {
   return { ok: errors.length === 0, checked, rulesCount: DT2026_NEUTRAL_TONE_RULES.length, errors };
 }
 
+// =========================================================================
+// 21. YL-042 / YL-127 — Zero fake certificate labels (CEFR/JLPT/HSK ranges)
+//     in course metadata fields (englishCourse.ts, japaneseCourse.ts, foundationCourse.ts)
+// =========================================================================
+export function checkCourseDataNoCertLabels({ root = DEFAULT_ROOT } = {}) {
+  const targets = [
+    'src/data/lang/englishCourse.ts',
+    'src/data/lang/japaneseCourse.ts',
+    'src/data/foundationCourse.ts',
+  ];
+  const META_FIELD_RE = /^\s*(?:levelBadge|subtitle|schoolSubVi|shortLabel|levelRange|stageSubtitleVi|afterStageLabelVi)\s*:\s*['"]([^'"]+)['"]/;
+  const CERT_LABEL_RE = /\b(?:CEFR|JLPT|HSK\s*[1-4]|A1|A2|B1|B2|N5\+?|N4|N3)\b/i;
+  const errors = [];
+  let checked = 0;
+
+  for (const rel of targets) {
+    const abs = path.join(root, rel);
+    if (!fs.existsSync(abs)) continue;
+    const lines = fs.readFileSync(abs, 'utf8').split(/\r?\n/);
+    lines.forEach((ln, idx) => {
+      const m = ln.match(META_FIELD_RE);
+      if (!m) return;
+      checked += 1;
+      if (CERT_LABEL_RE.test(m[1])) {
+        errors.push({ file: rel, line: idx + 1, value: m[1] });
+      }
+    });
+  }
+  return { ok: errors.length === 0, checked, errors };
+}
+
 export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2017 = checkEnIpaAgainstCmudict({ root });
   const yl028 = checkZhPinyinIntegrity({ root });
@@ -1646,12 +1677,13 @@ export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const yl023 = checkZhPolyphoneGlossAlignment({ root });
   const dt2025 = checkZhYiBuSandhiConvention({ root });
   const dt2026 = checkZhNeutralToneConvention({ root });
+  const yl042Course = checkCourseDataNoCertLabels({ root });
 
   const ok =
     dt2017.ok && yl028.ok && yl029.ok && dt2030.ok && yl073.ok &&
     dt2032.ok && dt2034.ok && dt2035.ok && yl046.ok && yl048.ok &&
-    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok && dt2038.ok && dt2044.ok && yl023.ok && dt2025.ok && dt2026.ok;
-  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024, dt2038, dt2044, yl023, dt2025, dt2026 };
+    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok && dt2038.ok && dt2044.ok && yl023.ok && dt2025.ok && dt2026.ok && yl042Course.ok;
+  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024, dt2038, dt2044, yl023, dt2025, dt2026, yl042Course };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -1679,6 +1711,7 @@ if (isMain) {
     yl023_polyphoneGloss: { checked: res.yl023.checked, rules: res.yl023.rulesCount, errors: res.yl023.errors.length },
     dt2025_yiBuCitation: { checked: res.dt2025.checked, convention: res.dt2025.convention, errors: res.dt2025.errors.length },
     dt2026_neutralTone: { checked: res.dt2026.checked, rules: res.dt2026.rulesCount, errors: res.dt2026.errors.length },
+    yl042_courseDataCertLabels: { checked: res.yl042Course.checked, errors: res.yl042Course.errors.length },
   }, null, 2));
   if (!res.ok) {
     if (res.dt2017.errors.length) console.error('[DT2-017 errors]:', res.dt2017.errors.slice(0, 15));
