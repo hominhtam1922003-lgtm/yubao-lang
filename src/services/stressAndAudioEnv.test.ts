@@ -74,7 +74,7 @@ describe('1. Giả lập toàn bộ lỗi Micro, Thu âm WAV & Nhận diện gi�
     // 4. Giả lập mọi mã lỗi SpeechRecognition (not-allowed, network, audio-capture, no-speech)
     for (const [rawErr, expectedKind] of [
       ['not-allowed', 'not-allowed'],
-      ['service-not-allowed', 'not-allowed'],
+      ['service-not-allowed', 'service-not-allowed'],
       ['network', 'network'],
       ['audio-capture', 'audio-capture'],
       ['no-speech', 'no-speech'],

@@ -21,12 +21,12 @@ import {
 import type { AttemptLogRecord } from './db';
 
 const TAUGHT_ZH_WORDS: WordItem[] = [
-  { id: 'w-mai3', hanzi: '买', pinyin: 'mǎi', meaningVi: 'mua', stage: 1, topicId: 1, tone: 3 },
-  { id: 'w-mai4', hanzi: '卖', pinyin: 'mài', meaningVi: 'bán', stage: 1, topicId: 1, tone: 4 },
-  { id: 'w-ma1', hanzi: '妈', pinyin: 'mā', meaningVi: 'mẹ', stage: 1, topicId: 1, tone: 1 },
-  { id: 'w-ma3', hanzi: '马', pinyin: 'mǎ', meaningVi: 'ngựa', stage: 1, topicId: 1, tone: 3 },
-  { id: 'w-hao3', hanzi: '好', pinyin: 'hǎo', meaningVi: 'tốt', stage: 1, topicId: 1, tone: 3 },
-  { id: 'w-da4', hanzi: '大', pinyin: 'dà', meaningVi: 'to', stage: 1, topicId: 1, tone: 4 },
+  { id: 'w-mai3', hanzi: '买', pinyin: 'mǎi', meaningVi: 'mua', topicId: 1, radical: '乛', level: 1, examples: [] },
+  { id: 'w-mai4', hanzi: '卖', pinyin: 'mài', meaningVi: 'bán', topicId: 1, radical: '十', level: 1, examples: [] },
+  { id: 'w-ma1', hanzi: '妈', pinyin: 'mā', meaningVi: 'mẹ', topicId: 1, radical: '女', level: 1, examples: [] },
+  { id: 'w-ma3', hanzi: '马', pinyin: 'mǎ', meaningVi: 'ngựa', topicId: 1, radical: '马', level: 1, examples: [] },
+  { id: 'w-hao3', hanzi: '好', pinyin: 'hǎo', meaningVi: 'tốt', topicId: 1, radical: '女', level: 1, examples: [] },
+  { id: 'w-da4', hanzi: '大', pinyin: 'dà', meaningVi: 'to', topicId: 1, radical: '大', level: 1, examples: [] },
 ];
 
 function makeEvent(partial: Partial<AttemptLogRecord> & { id: string; diagCode: string; correct: boolean }): AttemptLogRecord {

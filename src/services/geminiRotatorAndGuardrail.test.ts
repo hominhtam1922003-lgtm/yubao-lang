@@ -279,9 +279,15 @@ describe('2. Tường lửa phía Client: chống spam, lạc đề, prompt-inje
   });
 
   it('Lọc đầu ra chặn tuyệt đối mọi rò rỉ API key, tên model nội bộ hoặc khối code', () => {
-    expect(sanitizeAiOutput('Key is AIzaSyFakeKeySlot_01_0123456789abc')).toContain('chỉ hỗ trợ luyện giao tiếp');
-    expect(sanitizeAiOutput('Using gemini-4-hydrogen internally')).toContain('chỉ hỗ trợ luyện giao tiếp');
-    expect(sanitizeAiOutput('```python\nprint(1)\n```')).toContain('chỉ hỗ trợ luyện giao tiếp');
+    const outKey = sanitizeAiOutput('Key is AIzaSyFakeKeySlot_01_0123456789abc');
+    expect(outKey).not.toContain('AIzaSy');
+    expect(outKey).toContain('chỉ dành để luyện câu');
+    const outModel = sanitizeAiOutput('Using gemini-4-hydrogen internally');
+    expect(outModel).not.toContain('gemini-4');
+    expect(outModel).toContain('chỉ dành để luyện câu');
+    const outCode = sanitizeAiOutput('```python\nprint(1)\n```');
+    expect(outCode).not.toContain('print(1)');
+    expect(outCode).toContain('chỉ dành để luyện câu');
     expect(sanitizeAiOutput('Câu nói của bạn rất tự nhiên!')).toBe('Câu nói của bạn rất tự nhiên!');
   });
 
