@@ -219,19 +219,19 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-056 | Họ ghi localStorage nuốt lỗi 100% im lặng: tiến độ EN/JA + ngân hàng lỗi mất nga | A |  | ĐÃ ĐÓNG |
 | DT2-057 | Merge đồng bộ kiểu max/union làm HỒI SINH tiền tệ đã tiêu, không thu hồi được gì | A |  | ĐÃ ĐÓNG |
 | DT2-058 | Backup đám mây hỏng/không qua kiểm hợp lệ bị ghi đè bằng local trơn trong lúc đồ | A |  | ĐÃ ĐÓNG |
-| DT2-059 | Clamp sanitize cắt trúng số dư HỢP LỆ của người học nặng, rồi ghi ngược giá trị  | A |  | CHƯA LÀM |
+| DT2-059 | Clamp sanitize cắt trúng số dư HỢP LỆ của người học nặng, rồi ghi ngược giá trị  | A |  | ĐANG LÀM |
 | DT2-060 | Streak freeze mua được bằng gems nhưng KHÔNG có đường tiêu thụ — tính năng giữ c | B |  | CHƯA LÀM |
 | DT2-061 | Nút "Hồi ngay" Tim ở ZH nạp đầy MIỄN PHÍ — thiếu hẳn lệnh trừ gems mà EN/JA có | B |  | CHƯA LÀM |
 | DT2-062 | Hết Tim ở ZH không chặn gì — chỉ hiện banner, trong khi EN/JA chặn cứng bằng màn | B |  | CHƯA LÀM |
 | DT2-063 | Nhãn thưởng trên UI lệch với thứ được cộng thật: toast rương ZH ghi "+25 Xu" như | B |  | CHƯA LÀM |
 | DT2-064 | Theta IRT không có vòng đời: không đường reset trong production, không khoá theo | A |  | CHƯA LÀM |
 | DT2-065 | XP Boost chạy theo thời gian thực từ lúc kích hoạt nhưng không áp cho bài đang h | B |  | CHƯA LÀM |
-| DT2-066 | Vòng farm XP/gems không giới hạn: không trần ngày, không chống trùng theo bài, c | A |  | CHƯA LÀM |
+| DT2-066 | Vòng farm XP/gems không giới hạn: không trần ngày, không chống trùng theo bài, c | A |  | ĐANG LÀM |
 | DT2-067 | Phủ tiến độ quest ngày lệch hệ thống: ôn FSRS, thi thử, Match/Radio/Stories ZH v | A |  | CHƯA LÀM |
 | DT2-068 | Kế toán XP phiên ôn FSRS mất đối xứng: thoát giữa chừng mất sạch XP phiên (trạng | A |  | CHƯA LÀM |
-| DT2-069 | Trần nhận thưởng quest ngày chỉ theo THIẾT BỊ, không theo tài khoản + khoá ngày  | A |  | CHƯA LÀM |
-| DT2-070 | Năm cơ chế nữa khoá cứng vào đồng hồ máy (streak, boost, XP tuần, XP ngày, thẻ F | A |  | CHƯA LÀM |
-| DT2-071 | Kinh tế gems lạm phát cấu trúc: nguồn ~800–900/tuần ở nhịp học thật, toàn repo c | A |  | CHƯA LÀM |
+| DT2-069 | Trần nhận thưởng quest ngày chỉ theo THIẾT BỊ, không theo tài khoản + khoá ngày  | A |  | ĐANG LÀM |
+| DT2-070 | Năm cơ chế nữa khoá cứng vào đồng hồ máy (streak, boost, XP tuần, XP ngày, thẻ F | A |  | ĐANG LÀM |
+| DT2-071 | Kinh tế gems lạm phát cấu trúc: nguồn ~800–900/tuần ở nhịp học thật, toàn repo c | A |  | ĐANG LÀM |
 | DT2-072 | "Chữ ký chống sửa" điểm thi thử + envelope backup là FNV-1a với salt ghi cứng tr | K |  | ĐÃ ĐÓNG |
 | DT2-073 | Yubao Score (kèm nhãn tương đương chứng chỉ HSK 4+ · B2 · N3+) tính từ danh sách | A |  | CHƯA LÀM |
 | DT2-074 | Mẫu số Score nhỏ hơn khoá học thật ~3,4–3,6 lần: người học thật chỉ xong stage 1 | A |  | CHƯA LÀM |
