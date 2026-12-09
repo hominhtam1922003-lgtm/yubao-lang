@@ -24,6 +24,8 @@ import {
   verifyDistHealth,
   // @ts-expect-error ESM rollback script
 } from '../../scripts/release-rollback.mjs';
+// @ts-expect-error ESM regression coverage gate script
+import { verifyRegressionGate } from '../../scripts/verify-regression-gate.mjs';
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -388,6 +390,51 @@ describe('Block K Wave 2 — YL-040 (Deploy Parity, Stale-Deploy Detection, SW N
       expect(rbWorkflow).toContain('release-rollback.mjs --verify-dist');
       expect(rbWorkflow).toContain('verify-live-deploy.mjs');
       expect(fs.existsSync(path.join(ROOT, 'docs/ops/ROLLBACK-RUNBOOK.md'))).toBe(true);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('YL-117: cổng regression bắt buộc 100% mã ĐÃ ĐÓNG đều có test giữ lỗi đang chạy & đỏ ngay nếu thiếu hoặc bị .skip', () => {
+    // 1. Toàn bộ các mã ĐÃ ĐÓNG hiện hành trên repo đều phải được phủ 100%
+    const liveGate = verifyRegressionGate({ root: ROOT });
+    expect(liveGate.summary.totalClosedCodes).toBeGreaterThanOrEqual(20);
+    expect(liveGate.summary.missingCount).toBe(0);
+    expect(liveGate.summary.coveragePct).toBe(100);
+    expect(liveGate.ok).toBe(true);
+
+    // 2. Gieo thử 1 mã ĐÃ ĐÓNG không có test + 1 mã có test nhưng bị `it.skip` -> cổng PHẢI ĐỎ ngay
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yb-reg-gate-'));
+    try {
+      fs.mkdirSync(path.join(tmp, 'docs/audit'), { recursive: true });
+      fs.mkdirSync(path.join(tmp, 'src/services'), { recursive: true });
+      fs.writeFileSync(
+        path.join(tmp, 'docs/audit/BANG-TRANG-THAI.md'),
+        [
+          '| Mã | Tên ngắn | Tab | Phụ thuộc | Trạng thái |',
+          '|---|---|---|---|---|',
+          '| YL-901 | Lỗi có test thật | K |  | ĐÃ ĐÓNG |',
+          '| YL-902 | Lỗi quên viết test | K |  | ĐÃ ĐÓNG |',
+          '| YL-903 | Lỗi bị skip test | K |  | ĐÃ ĐÓNG |',
+        ].join('\n'),
+        'utf8',
+      );
+      fs.writeFileSync(
+        path.join(tmp, 'src/services/sample.test.ts'),
+        [
+          "import { describe, it, expect } from 'vitest';",
+          "describe('sample', () => {",
+          "  it('YL-901 active', () => { expect(1 + 1).toBe(2); });",
+          "  it.skip('YL-903 skipped', () => { expect(true).toBe(true); });",
+          '});',
+        ].join('\n'),
+        'utf8',
+      );
+
+      const failGate = verifyRegressionGate({ root: tmp });
+      expect(failGate.ok).toBe(false);
+      expect(failGate.summary.coveredCount).toBe(1);
+      expect(failGate.summary.missingCodes).toEqual(['YL-902', 'YL-903']);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
