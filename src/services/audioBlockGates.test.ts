@@ -48,6 +48,7 @@ import {
   verifyExerciseOptionsUnique,
   verifyJaRomajiLongO,
   verifyJaRomajiTchi,
+  verifyJaKanaRomajiPair,
   verifyZhReadingStageCoverageEntry,
   verifyJaSentenceReading,
   verifyJaVaRowConvention,
@@ -1093,5 +1094,29 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     const tonePeaks = extractWaveformPeaks64FromPcm(tone);
     expect(tonePeaks.length).toBe(64);
     expect(Math.max(...tonePeaks)).toBe(100);
+  }, 15_000);
+
+  it('Tab C (Nhất quán cách đọc 3 ngôn ngữ ZH+EN+JA): ZH 15/15 Whisper đa âm PASS, EN 0 xung đột IPA xuyên nguồn, JA 100% kana↔romaji khớp & gieo thử bị chặn cứng', () => {
+    const all = verifyAllContentReadings({ root: ROOT });
+    // ZH: 15/15 mẫu đa âm đối chiếu Whisper thật PASS
+    const zh15 = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/audit/zh-polyphone-15-whisper-verify.json'), 'utf8'));
+    expect(zh15.passed).toBe(15);
+    expect(zh15.failed).toBe(0);
+
+    // EN: 0 thiếu & 0 xung đột IPA giữa words.json (S1-4) + englishCourse.ts + englishIpaData.ts
+    expect(all.enIpaCross.ok).toBe(true);
+    expect(all.enIpaCross.checked).toBeGreaterThanOrEqual(1500);
+    expect(all.enIpaCross.errors).toEqual([]);
+
+    // JA: 100% khớp kana <-> romaji toàn bộ words.json + japaneseCourse.ts + japaneseKanaData.ts
+    expect(all.jaKanaRomaji.ok).toBe(true);
+    expect(all.jaKanaRomaji.checked).toBeGreaterThanOrEqual(1550);
+    expect(all.jaKanaRomaji.errors).toEqual([]);
+
+    // Gieo thử ca lệch JA kana <-> romaji -> cổng PHẢI đỏ
+    expect(verifyJaKanaRomajiPair('がっこう', 'gakou').ok).toBe(false);
+    expect(verifyJaKanaRomajiPair('しんかんせん', 'shinkasei').ok).toBe(false);
+    expect(verifyJaKanaRomajiPair('がっこう', 'gakkou').ok).toBe(true);
+    expect(verifyJaKanaRomajiPair('まっちゃ', 'matcha').ok).toBe(true);
   }, 15_000);
 });

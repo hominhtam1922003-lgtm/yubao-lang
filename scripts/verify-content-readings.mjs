@@ -1807,6 +1807,205 @@ export function checkZhReadingsStageCoverage({ root = DEFAULT_ROOT } = {}) {
   return { ok: errors.length === 0, checked, maxDrift, errors };
 }
 
+// =========================================================================
+// 23. EN Cross-Source IPA Completeness & Consistency Gate
+//     Verifies words.json (S1-4) + englishCourse.ts (words/patterns/grammar) + englishIpaData.ts
+//     have 0 missing IPAs and 0 cross-source IPA conflicts.
+// =========================================================================
+export function checkEnIpaCrossConsistency({ root = DEFAULT_ROOT } = {}) {
+  const enMap = new Map();
+  const errors = [];
+  let checked = 0;
+
+  const record = (word, rawIpa, loc) => {
+    const key = String(word || '').trim().toLowerCase();
+    const ipa = String(rawIpa || '').replace(/\s*\(UK:[^)]+\)/, '').trim();
+    checked++;
+    if (!ipa || !ipa.startsWith('/') || !ipa.endsWith('/')) {
+      errors.push({ loc, word, ipa, issue: 'MISSING_OR_MALFORMED_IPA' });
+      return;
+    }
+    if (!enMap.has(key)) enMap.set(key, new Map());
+    const m = enMap.get(key);
+    if (!m.has(ipa)) m.set(ipa, []);
+    m.get(ipa).push(loc);
+  };
+
+  for (let s = 1; s <= 4; s++) {
+    const rel = `content/en/stage-${s}/words.json`;
+    const raw = JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
+    for (const w of Array.isArray(raw) ? raw : raw.words || []) {
+      record(w.text, w.phonetic || w.ipa, `${rel}#${w.id}`);
+    }
+  }
+
+  const ecPath = path.join(root, 'src/data/lang/englishCourse.ts');
+  if (fs.existsSync(ecPath)) {
+    const ec = fs.readFileSync(ecPath, 'utf8');
+    const tupleRe = /\[\s*'([^']+)'\s*,\s*'(\/[^']+)'\s*,\s*'([^']+)'\s*,\s*'([^']+)'\s*,\s*'([^']+)'/g;
+    let m;
+    while ((m = tupleRe.exec(ec)) !== null) record(m[1], m[2], 'englishCourse.ts:word');
+    const patRe = /\{\s*text:\s*'([^']+)'\s*,\s*sub:\s*'([^']+)'/g;
+    while ((m = patRe.exec(ec)) !== null) {
+      if (enMap.has(m[1].trim().toLowerCase())) record(m[1], m[2], 'englishCourse.ts:pattern');
+    }
+  }
+
+  const ipaPath = path.join(root, 'src/data/lang/englishIpaData.ts');
+  if (fs.existsSync(ipaPath)) {
+    const ipaSrc = fs.readFileSync(ipaPath, 'utf8');
+    const itemRe = /example:\s*'([^']+)'\s*,\s*wordIpa:\s*'([^']+)'/g;
+    let m;
+    while ((m = itemRe.exec(ipaSrc)) !== null) {
+      if (enMap.has(m[1].trim().toLowerCase())) record(m[1], m[2], 'englishIpaData.ts');
+    }
+  }
+
+  for (const [word, variants] of enMap.entries()) {
+    if (variants.size > 1) {
+      errors.push({ word, issue: 'CROSS_SOURCE_IPA_CONFLICT', variants: Object.fromEntries(variants) });
+    }
+  }
+
+  return { ok: errors.length === 0, checked, uniqueWords: enMap.size, errors };
+}
+
+// =========================================================================
+// 24. JA Kana <-> Romaji Display Alignment Gate
+//     Verifies kana (reading) and romaji (phonetic/sub/romaji) match 1-to-1 across
+//     content/ja/stage-{1..4}/words.json + japaneseCourse.ts + japaneseKanaData.ts.
+// =========================================================================
+const JA_KANA_ROMAJI_MAP = {
+  きゃ: 'kya', きゅ: 'kyu', きょ: 'kyo', しゃ: 'sha', しゅ: 'shu', しょ: 'sho',
+  ちゃ: 'cha', ちゅ: 'chu', ちょ: 'cho', にゃ: 'nya', にゅ: 'nyu', にょ: 'nyo',
+  ひゃ: 'hya', ひゅ: 'hyu', ひょ: 'hyo', みゃ: 'mya', みゅ: 'myu', みょ: 'myo',
+  りゃ: 'rya', りゅ: 'ryu', りょ: 'ryo', ぎゃ: 'gya', ぎゅ: 'gyu', ぎょ: 'gyo',
+  じゃ: 'ja', じゅ: 'ju', じょ: 'jo', びゃ: 'bya', びゅ: 'byu', びょ: 'byo',
+  ぴゃ: 'pya', ぴゅ: 'pyu', ぴょ: 'pyo', ふぁ: 'fa', ふぃ: 'fi', ふぇ: 'fe', ふぉ: 'fo',
+  てぃ: 'ti', でぃ: 'di', とぅ: 'tu', どぅ: 'du', うぃ: 'wi', うぇ: 'we', うぉ: 'wo',
+  ゔぁ: 'va', ゔぃ: 'vi', ゔぇ: 've', ゔぉ: 'vo', ゔ: 'vu',
+  ちぇ: 'che', しぇ: 'she', じぇ: 'je', つぁ: 'tsa', つぃ: 'tsi', つぇ: 'tse', つぉ: 'tso',
+  あ: 'a', い: 'i', う: 'u', え: 'e', お: 'o', か: 'ka', き: 'ki', く: 'ku', け: 'ke', こ: 'ko',
+  さ: 'sa', し: 'shi', す: 'su', せ: 'se', そ: 'so', た: 'ta', ち: 'chi', つ: 'tsu', て: 'te', と: 'to',
+  な: 'na', に: 'ni', ぬ: 'nu', ね: 'ne', の: 'no', は: 'ha', ひ: 'hi', ふ: 'fu', へ: 'he', ほ: 'ho',
+  ま: 'ma', み: 'mi', む: 'mu', め: 'me', も: 'mo', や: 'ya', ゆ: 'yu', よ: 'yo',
+  ら: 'ra', り: 'ri', る: 'ru', れ: 're', ろ: 'ro', わ: 'wa', を: 'o', ん: 'n',
+  が: 'ga', ぎ: 'gi', ぐ: 'gu', げ: 'ge', ご: 'go', ざ: 'za', じ: 'ji', ず: 'zu', ぜ: 'ze', ぞ: 'zo',
+  だ: 'da', ぢ: 'ji', づ: 'zu', で: 'de', ど: 'do', ば: 'ba', び: 'bi', ぶ: 'bu', べ: 'be', ぼ: 'bo',
+  ぱ: 'pa', ぴ: 'pi', ぷ: 'pu', ぺ: 'pe', ぽ: 'po',
+  ぁ: 'a', ぃ: 'i', ぅ: 'u', ぇ: 'e', ぉ: 'o', ゃ: 'ya', ゅ: 'yu', ょ: 'yo', ゎ: 'wa',
+};
+
+export function kanaToHepburnRomaji(raw) {
+  const h = String(raw || '')
+    .replace(/[\u30a1-\u30f6]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60))
+    .replace(/[^ぁ-んゔー]/g, '');
+  let out = '';
+  for (let i = 0; i < h.length; i += 1) {
+    const ch = h[i];
+    if (ch === 'っ') {
+      const r = JA_KANA_ROMAJI_MAP[h.slice(i + 1, i + 3)] || JA_KANA_ROMAJI_MAP[h[i + 1] || ''] || '';
+      out += r.startsWith('ch') ? 't' : (r ? r[0] : '');
+      continue;
+    }
+    if (ch === 'ー') {
+      if (out.length && 'aeiou'.includes(out[out.length - 1])) out += out[out.length - 1];
+      continue;
+    }
+    const pair = h.slice(i, i + 2);
+    if (JA_KANA_ROMAJI_MAP[pair]) {
+      out += JA_KANA_ROMAJI_MAP[pair];
+      i += 1;
+      continue;
+    }
+    out += JA_KANA_ROMAJI_MAP[ch] || ch;
+  }
+  return out;
+}
+
+export function verifyJaKanaRomajiPair(kana, romaji) {
+  const norm = (s) =>
+    String(s || '')
+      .toLowerCase()
+      .replace(/ā/g, 'aa')
+      .replace(/ī/g, 'ii')
+      .replace(/ū/g, 'uu')
+      .replace(/ē/g, 'ee')
+      .replace(/ō/g, 'ou')
+      .replace(/[^a-z]/g, '')
+      .replace(/oo/g, 'ou')
+      .replace(/ei/g, 'ee')
+      .replace(/wo/g, 'o')
+      .replace(/wa/g, 'ha')
+      .replace(/m(?=[bmp])/g, 'n');
+  const expected = kanaToHepburnRomaji(kana);
+  const nExp = norm(expected);
+  const nGot = norm(romaji);
+  if (nExp === nGot) return { ok: true, expected };
+  // Allow sentence directional particle へ -> e (e.g., きょうとへいきます -> kyouto e ikimasu)
+  if (String(kana || '').includes('へ') && nExp.replace(/he/g, 'e') === nGot.replace(/he/g, 'e')) {
+    return { ok: true, expected };
+  }
+  return { ok: false, expected, got: String(romaji || '') };
+}
+
+export function checkJaKanaRomajiAlignment({ root = DEFAULT_ROOT } = {}) {
+  const errors = [];
+  let checked = 0;
+
+  for (let s = 1; s <= 4; s++) {
+    const rel = `content/ja/stage-${s}/words.json`;
+    const raw = JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
+    for (const w of Array.isArray(raw) ? raw : raw.words || []) {
+      checked++;
+      const r = verifyJaKanaRomajiPair(w.reading, w.phonetic);
+      if (!r.ok) errors.push({ loc: `${rel}#${w.id}`, text: w.text, reading: w.reading, phonetic: w.phonetic, expected: r.expected });
+    }
+  }
+
+  const jcPath = path.join(root, 'src/data/lang/japaneseCourse.ts');
+  if (fs.existsSync(jcPath)) {
+    const jc = fs.readFileSync(jcPath, 'utf8');
+    const pairRe = /reading:\s*'([^']+)'\s*,\s*phonetic:\s*'([^']+)'/g;
+    let m;
+    while ((m = pairRe.exec(jc)) !== null) {
+      checked++;
+      const r = verifyJaKanaRomajiPair(m[1], m[2]);
+      if (!r.ok) errors.push({ loc: 'japaneseCourse.ts:grammar', reading: m[1], phonetic: m[2], expected: r.expected });
+    }
+    const patRe = /\{\s*text:\s*'([^']+)'\s*,\s*sub:\s*'([^']+)'/g;
+    while ((m = patRe.exec(jc)) !== null) {
+      if (!/[\u4e00-\u9fffA-Za-z0-9]/.test(m[1])) {
+        checked++;
+        const okParticle = (m[1] === 'へ' && m[2] === 'e') || (m[1] === 'は' && m[2] === 'wa') || (m[1] === 'を' && (m[2] === 'o' || m[2] === 'wo'));
+        const r = okParticle ? { ok: true } : verifyJaKanaRomajiPair(m[1], m[2]);
+        if (!r.ok) errors.push({ loc: 'japaneseCourse.ts:pattern', reading: m[1], phonetic: m[2], expected: r.expected });
+      }
+    }
+  }
+
+  const jkPath = path.join(root, 'src/data/lang/japaneseKanaData.ts');
+  if (fs.existsSync(jkPath)) {
+    const jk = fs.readFileSync(jkPath, 'utf8');
+    const jkRe = /kana:\s*'([^']+)'\s*,\s*romaji:\s*'([^']+)'\s*,\s*row:\s*'[^']*'\s*,\s*example:\s*'([^']+)'/g;
+    let m;
+    while ((m = jkRe.exec(jk)) !== null) {
+      checked++;
+      const baseRom = m[2].replace(/\s*\(.*\)/, '').trim();
+      const r1 = verifyJaKanaRomajiPair(m[1], baseRom);
+      if (!r1.ok) errors.push({ loc: 'japaneseKanaData.ts:char', reading: m[1], phonetic: m[2], expected: r1.expected });
+      const exM = m[3].match(/^([^\s(]+)\s*\(([^)]+)\)/);
+      if (exM) {
+        checked++;
+        const r2 = verifyJaKanaRomajiPair(exM[1], exM[2]);
+        if (!r2.ok) errors.push({ loc: 'japaneseKanaData.ts:example', reading: exM[1], phonetic: exM[2], expected: r2.expected });
+      }
+    }
+  }
+
+  return { ok: errors.length === 0, checked, errors };
+}
+
 export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2017 = checkEnIpaAgainstCmudict({ root });
   const yl028 = checkZhPinyinIntegrity({ root });
@@ -1830,12 +2029,14 @@ export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2026 = checkZhNeutralToneConvention({ root });
   const yl042Course = checkCourseDataNoCertLabels({ root });
   const yl016Readings = checkZhReadingsStageCoverage({ root });
+  const enIpaCross = checkEnIpaCrossConsistency({ root });
+  const jaKanaRomaji = checkJaKanaRomajiAlignment({ root });
 
   const ok =
     dt2017.ok && yl028.ok && yl029.ok && dt2030.ok && yl073.ok &&
     dt2032.ok && dt2034.ok && dt2035.ok && yl046.ok && yl048.ok &&
-    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok && dt2038.ok && dt2044.ok && yl023.ok && dt2025.ok && dt2026.ok && yl042Course.ok && yl016Readings.ok;
-  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024, dt2038, dt2044, yl023, dt2025, dt2026, yl042Course, yl016Readings };
+    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok && dt2038.ok && dt2044.ok && yl023.ok && dt2025.ok && dt2026.ok && yl042Course.ok && yl016Readings.ok && enIpaCross.ok && jaKanaRomaji.ok;
+  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024, dt2038, dt2044, yl023, dt2025, dt2026, yl042Course, yl016Readings, enIpaCross, jaKanaRomaji };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -1865,6 +2066,8 @@ if (isMain) {
     dt2026_neutralTone: { checked: res.dt2026.checked, rules: res.dt2026.rulesCount, errors: res.dt2026.errors.length },
     yl042_courseDataCertLabels: { checked: res.yl042Course.checked, errors: res.yl042Course.errors.length },
     yl016_readingStageLeak: { checked: res.yl016Readings.checked, maxDrift: res.yl016Readings.maxDrift, errors: res.yl016Readings.errors.length },
+    enIpaCrossConsistency: { checked: res.enIpaCross.checked, uniqueWords: res.enIpaCross.uniqueWords, errors: res.enIpaCross.errors.length },
+    jaKanaRomajiAlignment: { checked: res.jaKanaRomaji.checked, errors: res.jaKanaRomaji.errors.length },
   }, null, 2));
   if (!res.ok) {
     if (res.dt2017.errors.length) console.error('[DT2-017 errors]:', res.dt2017.errors.slice(0, 15));
@@ -1891,6 +2094,8 @@ if (isMain) {
     if (res.yl023.errors.length) console.error('[YL-023 polyphone gloss errors]:', res.yl023.errors);
     if (res.yl042Course.errors.length) console.error('[YL-042 course cert label errors]:', res.yl042Course.errors);
     if (res.yl016Readings.errors.length) console.error('[YL-016 reading stage-leak / drift errors]:', res.yl016Readings.errors.slice(0, 15));
+    if (res.enIpaCross.errors.length) console.error('[EN cross-source IPA consistency errors]:', res.enIpaCross.errors.slice(0, 15));
+    if (res.jaKanaRomaji.errors.length) console.error('[JA kana<->romaji alignment errors]:', res.jaKanaRomaji.errors.slice(0, 15));
     process.exit(1);
   }
   console.log('[qa:readings] PASS — all Tab C reading/phonetics/translation gates green.');
