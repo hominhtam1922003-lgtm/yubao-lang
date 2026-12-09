@@ -18,19 +18,29 @@ import type { LangCourseBundle, LangVocabItem } from '../data/lang/langTypes';
 import type { LessonItem, PatternItem, ReadingItem, WordItem } from '../types/curriculum';
 import type { RadicalsBundle } from './contentLoader';
 import type { ActiveLanguage } from './db';
+import { normalizeOptionGlossForChoice } from './distractorBalance';
+import { normalizeExactPinyinKey } from './distractorDiagnostics';
 import {
   buildComponentSession,
   buildHeartRecoverySession,
+  buildPlacementTestSession,
   buildScaffoldedDuoSession,
   buildTopicMicroLessons,
+  buildVariedMistakeSession,
+  computeSurfaceTones,
+  normalizeViAnswer,
   type DuoQuestion,
 } from './duoSessionGenerator';
 import {
   buildLangHeartRecoverySession,
   buildLangLessonSession,
   buildLangMicroLessons,
+  buildLangPlacementSession,
   type LangQuestion,
 } from './langCourseEngine';
+import type { MistakeItem } from './mistakeBank';
+import type { CurriculumMeta } from '../types/curriculum';
+import { computeZhSurfaceTonePlan } from './toneBreakdown';
 
 export type MechanicalViolationCode =
   | 'answer_not_in_taught_set'
@@ -38,7 +48,10 @@ export type MechanicalViolationCode =
   | 'distractor_matches_answer'
   | 'duplicate_options'
   | 'duplicate_pairs'
-  | 'distractor_tile_duplicates_answer';
+  | 'distractor_tile_duplicates_answer'
+  | 'answer_source_meaning_mismatch'
+  | 'answer_context_frame_mismatch'
+  | 'homophone_distractor_collision';
 
 export interface MechanicalViolation {
   lang: ActiveLanguage;
@@ -87,6 +100,9 @@ const ALL_CODES: MechanicalViolationCode[] = [
   'duplicate_options',
   'duplicate_pairs',
   'distractor_tile_duplicates_answer',
+  'answer_source_meaning_mismatch',
+  'answer_context_frame_mismatch',
+  'homophone_distractor_collision',
 ];
 
 function emptyCodeCounts(): Record<MechanicalViolationCode, number> {
@@ -97,6 +113,9 @@ function emptyCodeCounts(): Record<MechanicalViolationCode, number> {
     duplicate_options: 0,
     duplicate_pairs: 0,
     distractor_tile_duplicates_answer: 0,
+    answer_source_meaning_mismatch: 0,
+    answer_context_frame_mismatch: 0,
+    homophone_distractor_collision: 0,
   };
 }
 
@@ -342,12 +361,530 @@ export function checkBankTileDistractors(params: {
   }
 }
 
+function normalizeSentenceLoose(raw: string | undefined): string {
+  return String(raw ?? '')
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/[.,!?;:"'“”‘’()（）—–\-。、，：；！？「」『』《》【】・…\s\u3000]/g, '');
+}
+
+/**
+ * Lớp 2a: Kiểm đồng âm thuần ở câu nghe-chọn-từ (`listen-hanzi` ZH, `listen-target` EN/JA).
+ * Nếu 1 phương án nhiễu có cùng âm đọc chính xác với đáp án đúng (vd `他/她/它` cùng `tā`,
+ * `see/sea` cùng `/siː/`, `橋/箸` cùng `はし`), người nghe thuần KHÔNG thể phân biệt bằng tai.
+ */
+export function checkPureListeningHomophoneCollision(params: {
+  lang: ActiveLanguage;
+  layer: 'dynamic' | 'static';
+  ref: string;
+  kind: string;
+  answer: string;
+  options: Array<{ label: string; sub?: string; value: string }>;
+  out: MechanicalViolation[];
+}): void {
+  const { lang, layer, ref, kind, answer, options, out } = params;
+  if (kind !== 'listen-hanzi' && kind !== 'listen-target') return;
+  const normAns = normalizeMechanicalKey(answer);
+  const correctOpt = options.find((o) => normalizeMechanicalKey(o.value) === normAns);
+  if (!correctOpt?.sub) return;
+
+  const phoneticKey = (sub: string | undefined): string => {
+    const raw = (sub ?? '').trim();
+    if (!raw) return '';
+    if (lang === 'zh') return normalizeExactPinyinKey(raw);
+    if (lang === 'ja') {
+      // Định dạng JA có thể là `kana · romaji` hoặc chỉ `romaji` — lấy phần romaji chuẩn cuối cùng sau dấu `·`
+      const parts = raw.split('·').map((s) => s.trim()).filter(Boolean);
+      return normalizeMechanicalKey(parts[parts.length - 1] ?? raw);
+    }
+    return normalizeMechanicalKey(raw);
+  };
+
+  const correctPh = phoneticKey(correctOpt.sub);
+  if (!correctPh) return;
+
+  for (const opt of options) {
+    if (normalizeMechanicalKey(opt.value) === normAns) continue;
+    const distPh = phoneticKey(opt.sub);
+    if (distPh && distPh === correctPh) {
+      out.push({
+        lang,
+        layer,
+        code: 'homophone_distractor_collision',
+        ref,
+        kind,
+        detail: `Câu nghe thuần có phương án nhiễu "${opt.label}" (${opt.sub}) trùng hệt âm đọc với đáp án "${correctOpt.label}" (${correctOpt.sub})`,
+      });
+      return;
+    }
+  }
+}
+
+/**
+ * Lớp 2b: Kiểm khớp khung câu điền chỗ trống (`frame` + `answer` === `exampleSentence`).
+ */
+export function checkClozeFrameSubstitution(params: {
+  lang: ActiveLanguage;
+  layer: 'dynamic' | 'static';
+  ref: string;
+  kind: string;
+  frame: string | undefined;
+  answer: string;
+  expectedSentence: string | undefined;
+  out: MechanicalViolation[];
+}): void {
+  const { lang, layer, ref, kind, frame, answer, expectedSentence, out } = params;
+  if (!frame || !expectedSentence) return;
+  if (!/[_＿]{2,}/.test(frame)) return;
+  const filled = frame.replace(/[_＿]{2,}/, answer);
+  const normFilled = normalizeSentenceLoose(filled);
+  const normExpected = normalizeSentenceLoose(expectedSentence);
+  if (!normFilled || !normExpected) return;
+  // Một số khung mẫu câu rút gọn (vd "A：谢谢你！— ___。" vs example "不客气！" hoặc câu đầy đủ chứa cả vế)
+  if (normFilled !== normExpected && !normExpected.includes(normFilled) && !normFilled.includes(normExpected)) {
+    out.push({
+      lang,
+      layer,
+      code: 'answer_context_frame_mismatch',
+      ref,
+      kind,
+      detail: `Điền đáp án "${answer}" vào khung "${frame}" ra "${filled}", không khớp câu mẫu "${expectedSentence}"`,
+    });
+  }
+}
+
+/**
+ * Lớp 2c: Kiểm khớp tuyệt đối giữa đáp án đúng / phương án đúng / giải thích / ngữ cảnh câu với `sourceWord` gốc.
+ * Bắt lỗi đáp án lấy nhầm từ đồng âm, sai nghĩa tiếng Việt, hoặc gán nhầm ví dụ của từ khác.
+ */
+export function checkZhSourceAlignment(params: {
+  q: DuoQuestion;
+  ref: string;
+  wordById: Map<string, WordItem>;
+  out: MechanicalViolation[];
+}): void {
+  const { q, ref, wordById, out } = params;
+
+  // 1) Đồng âm trong câu nghe thuần
+  if (q.options && q.options.length > 0) {
+    checkPureListeningHomophoneCollision({
+      lang: 'zh',
+      layer: 'dynamic',
+      ref,
+      kind: q.kind,
+      answer: q.answer,
+      options: q.options,
+      out,
+    });
+  }
+
+  // 2) Match-pairs: từng cặp (hanzi, vi) phải khớp đúng nguồn wordById
+  if (q.pairs && q.pairs.length > 0) {
+    for (const p of q.pairs) {
+      const src = wordById.get(p.id);
+      if (!src) continue;
+      if (
+        normalizeMechanicalKey(p.hanzi) !== normalizeMechanicalKey(src.hanzi) ||
+        normalizeMechanicalKey(p.vi) !== normalizeMechanicalKey(src.meaningVi)
+      ) {
+        out.push({
+          lang: 'zh',
+          layer: 'dynamic',
+          code: 'answer_source_meaning_mismatch',
+          ref,
+          kind: q.kind,
+          detail: `Cặp ghép (${p.hanzi} = "${p.vi}") lệch với từ nguồn ${src.id} (${src.hanzi} = "${src.meaningVi}")`,
+        });
+      }
+    }
+  }
+
+  // 3) Khung cloze-blank / pattern
+  if (q.kind === 'cloze-blank') {
+    checkClozeFrameSubstitution({
+      lang: 'zh',
+      layer: 'dynamic',
+      ref,
+      kind: q.kind,
+      frame: q.hanzi,
+      answer: q.answer,
+      expectedSentence: q.sentenceHanzi,
+      out,
+    });
+  }
+
+  // 4) Đối chiếu trực tiếp với `sourceWord`
+  const sw = q.sourceWord;
+  if (!sw) {
+    if (q.kind === 'radical-build' && q.radicalChallenge) {
+      if (
+        q.hanzi !== q.radicalChallenge.char ||
+        q.answer !== q.radicalChallenge.radical ||
+        normalizeMechanicalKey(q.meaningVi) !== normalizeMechanicalKey(q.radicalChallenge.meaningVi)
+      ) {
+        out.push({
+          lang: 'zh',
+          layer: 'dynamic',
+          code: 'answer_source_meaning_mismatch',
+          ref,
+          kind: q.kind,
+          detail: `Câu chiết tự (${q.hanzi}, ans=${q.answer}) lệch với radicalChallenge (${q.radicalChallenge.char}, rad=${q.radicalChallenge.radical})`,
+        });
+      }
+    }
+    return;
+  }
+
+  const normAns = normalizeMechanicalKey(q.answer);
+  const correctOpt = q.options?.find((o) => normalizeMechanicalKey(o.value) === normAns);
+
+  if (q.kind === 'listen-meaning') {
+    if (q.answer !== sw.id) {
+      out.push({
+        lang: 'zh',
+        layer: 'dynamic',
+        code: 'answer_source_meaning_mismatch',
+        ref,
+        kind: q.kind,
+        detail: `Đáp án "${q.answer}" không khớp sourceWord.id "${sw.id}"`,
+      });
+    }
+    if (normalizeMechanicalKey(q.hanzi) !== normalizeMechanicalKey(sw.hanzi)) {
+      out.push({
+        lang: 'zh',
+        layer: 'dynamic',
+        code: 'answer_source_meaning_mismatch',
+        ref,
+        kind: q.kind,
+        detail: `Đề hanzi "${q.hanzi}" lệch sourceWord.hanzi "${sw.hanzi}"`,
+      });
+    }
+    const expectedLabel = normalizeMechanicalKey(normalizeOptionGlossForChoice(sw.meaningVi));
+    const expectedRaw = normalizeMechanicalKey(sw.meaningVi);
+    if (correctOpt) {
+      const gotLabel = normalizeMechanicalKey(correctOpt.label);
+      if (gotLabel !== expectedLabel && gotLabel !== expectedRaw) {
+        out.push({
+          lang: 'zh',
+          layer: 'dynamic',
+          code: 'answer_source_meaning_mismatch',
+          ref,
+          kind: q.kind,
+          detail: `Nhãn phương án đúng "${correctOpt.label}" lệch nghĩa nguồn "${sw.meaningVi}" của từ "${sw.hanzi}"`,
+        });
+      }
+    }
+    if (q.explainVi && !q.explainVi.includes(sw.hanzi)) {
+      out.push({
+        lang: 'zh',
+        layer: 'dynamic',
+        code: 'answer_source_meaning_mismatch',
+        ref,
+        kind: q.kind,
+        detail: `Giải thích "${q.explainVi}" không chứa từ nguồn "${sw.hanzi}"`,
+      });
+    }
+  } else if (q.kind === 'listen-hanzi' || q.kind === 'meaning-to-hanzi' || q.kind === 'cloze-blank') {
+    if (normalizeMechanicalKey(q.answer) !== normalizeMechanicalKey(sw.hanzi)) {
+      out.push({
+        lang: 'zh',
+        layer: 'dynamic',
+        code: 'answer_source_meaning_mismatch',
+        ref,
+        kind: q.kind,
+        detail: `Đáp án "${q.answer}" lệch sourceWord.hanzi "${sw.hanzi}"`,
+      });
+    }
+    if (correctOpt && normalizeMechanicalKey(correctOpt.label) !== normalizeMechanicalKey(sw.hanzi)) {
+      out.push({
+        lang: 'zh',
+        layer: 'dynamic',
+        code: 'answer_source_meaning_mismatch',
+        ref,
+        kind: q.kind,
+        detail: `Nhãn đáp án đúng "${correctOpt.label}" lệch sourceWord.hanzi "${sw.hanzi}"`,
+      });
+    }
+    if (correctOpt?.sub && sw.pinyin && normalizeExactPinyinKey(correctOpt.sub) !== normalizeExactPinyinKey(sw.pinyin)) {
+      out.push({
+        lang: 'zh',
+        layer: 'dynamic',
+        code: 'answer_source_meaning_mismatch',
+        ref,
+        kind: q.kind,
+        detail: `Pinyin phương án đúng "${correctOpt.sub}" lệch sourceWord.pinyin "${sw.pinyin}" (nguy cơ lấy nhầm từ đồng âm/đa âm)`,
+      });
+    }
+    if (q.kind === 'meaning-to-hanzi' && normalizeMechanicalKey(q.meaningVi) !== normalizeMechanicalKey(sw.meaningVi)) {
+      out.push({
+        lang: 'zh',
+        layer: 'dynamic',
+        code: 'answer_source_meaning_mismatch',
+        ref,
+        kind: q.kind,
+        detail: `Đề nghĩa "${q.meaningVi}" lệch sourceWord.meaningVi "${sw.meaningVi}"`,
+      });
+    }
+  } else if (q.kind === 'tone-pair') {
+    const plan = computeZhSurfaceTonePlan(sw.hanzi, sw.pinyin);
+    const expectedPair = plan.surfaceTones.length >= 2 ? `${plan.surfaceTones[0]}-${plan.surfaceTones[1]}` : '';
+    if (expectedPair && q.answer !== expectedPair) {
+      out.push({
+        lang: 'zh',
+        layer: 'dynamic',
+        code: 'answer_context_frame_mismatch',
+        ref,
+        kind: q.kind,
+        detail: `Đáp án cặp thanh "${q.answer}" lệch thanh bề mặt thực tế "${expectedPair}" của "${sw.hanzi}" (${sw.pinyin})`,
+      });
+    }
+  } else if (q.kind === 'tone-identify') {
+    const tones = computeSurfaceTones(sw.hanzi, sw.pinyin);
+    if (tones.length > 0 && q.answer !== String(tones[0])) {
+      out.push({
+        lang: 'zh',
+        layer: 'dynamic',
+        code: 'answer_context_frame_mismatch',
+        ref,
+        kind: q.kind,
+        detail: `Đáp án thanh điệu "${q.answer}" lệch thanh bề mặt "${tones[0]}" của "${sw.hanzi}" (${sw.pinyin})`,
+      });
+    }
+  } else if (q.kind === 'translate-zh-vi' || q.kind === 'word-bank' || q.kind === 'listen-tap') {
+    const exMatch = (sw.examples ?? []).find(
+      (ex) => normalizeSentenceLoose(ex.hanzi) === normalizeSentenceLoose(q.sentenceHanzi),
+    );
+    if (!exMatch) {
+      out.push({
+        lang: 'zh',
+        layer: 'dynamic',
+        code: 'answer_context_frame_mismatch',
+        ref,
+        kind: q.kind,
+        detail: `Câu ngữ cảnh "${q.sentenceHanzi}" không khớp bất kỳ ví dụ nào của từ nguồn "${sw.hanzi}" (${sw.id})`,
+      });
+    } else if (normalizeMechanicalKey(q.sentenceVi) !== normalizeMechanicalKey(exMatch.vi)) {
+      out.push({
+        lang: 'zh',
+        layer: 'dynamic',
+        code: 'answer_source_meaning_mismatch',
+        ref,
+        kind: q.kind,
+        detail: `Nghĩa câu "${q.sentenceVi}" lệch bản dịch gốc "${exMatch.vi}" của câu "${exMatch.hanzi}"`,
+      });
+    }
+    if (q.kind === 'translate-zh-vi' && exMatch) {
+      if (normalizeMechanicalKey(q.answer) !== normalizeMechanicalKey(normalizeViAnswer(exMatch.vi))) {
+        out.push({
+          lang: 'zh',
+          layer: 'dynamic',
+          code: 'answer_source_meaning_mismatch',
+          ref,
+          kind: q.kind,
+          detail: `Đáp án dịch "${q.answer}" lệch bản dịch chuẩn của "${exMatch.hanzi}" ("${exMatch.vi}")`,
+        });
+      }
+    } else if ((q.kind === 'word-bank' || q.kind === 'listen-tap') && exMatch) {
+      if (normalizeSentenceLoose(q.answer) !== normalizeSentenceLoose(exMatch.hanzi)) {
+        out.push({
+          lang: 'zh',
+          layer: 'dynamic',
+          code: 'answer_context_frame_mismatch',
+          ref,
+          kind: q.kind,
+          detail: `Đáp án xếp câu "${q.answer}" lệch câu ví dụ gốc "${exMatch.hanzi}"`,
+        });
+      }
+    }
+  }
+}
+
+export function checkLangSourceAlignment(params: {
+  lang: 'en' | 'ja';
+  q: LangQuestion;
+  ref: string;
+  wordById: Map<string, LangVocabItem>;
+  out: MechanicalViolation[];
+}): void {
+  const { lang, q, ref, wordById, out } = params;
+
+  // 1) Đồng âm trong câu nghe thuần
+  if (q.options && q.options.length > 0) {
+    checkPureListeningHomophoneCollision({
+      lang,
+      layer: 'dynamic',
+      ref,
+      kind: q.kind,
+      answer: q.answer,
+      options: q.options,
+      out,
+    });
+  }
+
+  // 2) Match-pairs khớp đúng nguồn
+  if (q.pairs && q.pairs.length > 0) {
+    for (const p of q.pairs) {
+      const src = wordById.get(p.id);
+      if (!src) continue;
+      if (
+        normalizeMechanicalKey(p.target) !== normalizeMechanicalKey(src.text) ||
+        normalizeMechanicalKey(p.vi) !== normalizeMechanicalKey(src.meaningVi)
+      ) {
+        out.push({
+          lang,
+          layer: 'dynamic',
+          code: 'answer_source_meaning_mismatch',
+          ref,
+          kind: q.kind,
+          detail: `Cặp ghép (${p.target} = "${p.vi}") lệch từ nguồn ${src.id} (${src.text} = "${src.meaningVi}")`,
+        });
+      }
+    }
+  }
+
+  // 3) Khung pattern-cloze khớp câu mẫu
+  if (q.kind === 'pattern-cloze') {
+    checkClozeFrameSubstitution({
+      lang,
+      layer: 'dynamic',
+      ref,
+      kind: q.kind,
+      frame: q.targetText,
+      answer: q.answer,
+      expectedSentence: q.sentenceTarget,
+      out,
+    });
+  }
+
+  // 4) Đối chiếu trực tiếp với `sourceWord`
+  const sw = q.sourceWord;
+  if (!sw) return;
+
+  const normAns = normalizeMechanicalKey(q.answer);
+  const correctOpt = q.options?.find((o) => normalizeMechanicalKey(o.value) === normAns);
+
+  if (q.kind === 'listen-meaning') {
+    if (q.answer !== sw.id) {
+      out.push({
+        lang,
+        layer: 'dynamic',
+        code: 'answer_source_meaning_mismatch',
+        ref,
+        kind: q.kind,
+        detail: `Đáp án "${q.answer}" không khớp sourceWord.id "${sw.id}"`,
+      });
+    }
+    if (normalizeMechanicalKey(q.targetText) !== normalizeMechanicalKey(sw.text)) {
+      out.push({
+        lang,
+        layer: 'dynamic',
+        code: 'answer_source_meaning_mismatch',
+        ref,
+        kind: q.kind,
+        detail: `Đề targetText "${q.targetText}" lệch sourceWord.text "${sw.text}"`,
+      });
+    }
+    const expectedLabel = normalizeMechanicalKey(normalizeOptionGlossForChoice(sw.meaningVi));
+    const expectedRaw = normalizeMechanicalKey(sw.meaningVi);
+    if (correctOpt) {
+      const gotLabel = normalizeMechanicalKey(correctOpt.label);
+      if (gotLabel !== expectedLabel && gotLabel !== expectedRaw) {
+        out.push({
+          lang,
+          layer: 'dynamic',
+          code: 'answer_source_meaning_mismatch',
+          ref,
+          kind: q.kind,
+          detail: `Nhãn đáp án đúng "${correctOpt.label}" lệch nghĩa nguồn "${sw.meaningVi}" của "${sw.text}"`,
+        });
+      }
+    }
+  } else if (q.kind === 'listen-target' || q.kind === 'meaning-to-target') {
+    if (normalizeMechanicalKey(q.answer) !== normalizeMechanicalKey(sw.text)) {
+      out.push({
+        lang,
+        layer: 'dynamic',
+        code: 'answer_source_meaning_mismatch',
+        ref,
+        kind: q.kind,
+        detail: `Đáp án "${q.answer}" lệch sourceWord.text "${sw.text}"`,
+      });
+    }
+    if (correctOpt && normalizeMechanicalKey(correctOpt.label) !== normalizeMechanicalKey(sw.text)) {
+      out.push({
+        lang,
+        layer: 'dynamic',
+        code: 'answer_source_meaning_mismatch',
+        ref,
+        kind: q.kind,
+        detail: `Nhãn phương án đúng "${correctOpt.label}" lệch sourceWord.text "${sw.text}"`,
+      });
+    }
+    if (q.kind === 'meaning-to-target' && normalizeMechanicalKey(q.meaningVi) !== normalizeMechanicalKey(sw.meaningVi)) {
+      out.push({
+        lang,
+        layer: 'dynamic',
+        code: 'answer_source_meaning_mismatch',
+        ref,
+        kind: q.kind,
+        detail: `Đề nghĩa "${q.meaningVi}" lệch sourceWord.meaningVi "${sw.meaningVi}"`,
+      });
+    }
+  } else if (q.kind === 'listen-tap' || q.kind === 'translate-to-vi' || q.kind === 'translate-to-target') {
+    const allEx = [sw.example, ...(sw.examples ?? [])].filter((e): e is NonNullable<typeof e> => Boolean(e?.target));
+    const exMatch = allEx.find((ex) => normalizeSentenceLoose(ex.target) === normalizeSentenceLoose(q.sentenceTarget));
+    if (!exMatch) {
+      out.push({
+        lang,
+        layer: 'dynamic',
+        code: 'answer_context_frame_mismatch',
+        ref,
+        kind: q.kind,
+        detail: `Câu ngữ cảnh "${q.sentenceTarget}" không khớp ví dụ nào của từ nguồn "${sw.text}" (${sw.id})`,
+      });
+    } else if (normalizeMechanicalKey(q.sentenceVi) !== normalizeMechanicalKey(exMatch.vi)) {
+      out.push({
+        lang,
+        layer: 'dynamic',
+        code: 'answer_source_meaning_mismatch',
+        ref,
+        kind: q.kind,
+        detail: `Nghĩa câu "${q.sentenceVi}" lệch bản dịch gốc "${exMatch.vi}" của "${exMatch.target}"`,
+      });
+    }
+    if (q.kind === 'translate-to-vi' && exMatch) {
+      if (normalizeMechanicalKey(q.answer) !== normalizeMechanicalKey(exMatch.vi)) {
+        out.push({
+          lang,
+          layer: 'dynamic',
+          code: 'answer_source_meaning_mismatch',
+          ref,
+          kind: q.kind,
+          detail: `Đáp án dịch "${q.answer}" lệch nghĩa gốc "${exMatch.vi}"`,
+        });
+      }
+    } else if ((q.kind === 'listen-tap' || q.kind === 'translate-to-target') && exMatch) {
+      if (normalizeSentenceLoose(q.answer) !== normalizeSentenceLoose(exMatch.target)) {
+        out.push({
+          lang,
+          layer: 'dynamic',
+          code: 'answer_context_frame_mismatch',
+          ref,
+          kind: q.kind,
+          detail: `Đáp án câu "${q.answer}" lệch câu ví dụ gốc "${exMatch.target}"`,
+        });
+      }
+    }
+  }
+}
+
 function checkZhDynamicQuestion(
   q: DuoQuestion,
   ref: string,
   allowedIds: Set<string>,
   allowedHanzi: Set<string>,
   allowedChars: Set<string>,
+  wordById: Map<string, WordItem>,
   out: MechanicalViolation[],
 ): void {
   // 1) Đáp án thuộc taught_set
@@ -443,6 +980,9 @@ function checkZhDynamicQuestion(
       out,
     });
   }
+
+  // 5) Lớp 2: Khớp nghĩa/ngữ cảnh/đồng âm với từ nguồn sinh ra câu hỏi
+  checkZhSourceAlignment({ q, ref, wordById, out });
 }
 
 function isAnswerCoveredByGrammarOrInflection(
@@ -485,6 +1025,7 @@ function checkLangDynamicQuestion(
   ref: string,
   allowedIds: Set<string>,
   allowedTexts: Set<string>,
+  wordById: Map<string, LangVocabItem>,
   cumulativeGrammarText: string,
   grammarSlotTracker: { count: number; patternIds: Set<string> },
   out: MechanicalViolation[],
@@ -569,6 +1110,9 @@ function checkLangDynamicQuestion(
       out,
     });
   }
+
+  // 5) Lớp 2: Khớp nghĩa/ngữ cảnh/đồng âm với từ nguồn sinh ra câu hỏi
+  checkLangSourceAlignment({ lang, q, ref, wordById, out });
 }
 
 export function runMechanicalAnswerBankAudit(opts: MechanicalAuditOptions = {}): FullMechanicalAuditReport {
@@ -591,10 +1135,9 @@ export function runMechanicalAnswerBankAudit(opts: MechanicalAuditOptions = {}):
   };
 
   // ==================== 1. ZH DYNAMIC (ALL 28 TOPICS × ALL MICRO-LESSONS × SEEDS) ====================
-  const curriculum = readJsonIfExists<{
-    stages: Array<{ id: number; topics: Array<{ id: number; title?: string }> }>;
-  }>(path.join(repoRoot, 'content/curriculum.json'));
+  const curriculum = readJsonIfExists<CurriculumMeta>(path.join(repoRoot, 'content/curriculum.json'));
   const radicalsBundle = readJsonIfExists<RadicalsBundle>(path.join(repoRoot, 'content/radicals.json'));
+  const zhWordsByStage: WordItem[][] = [[], [], [], []];
 
   if (curriculum) {
     const cumulativeZhWords: WordItem[] = [];
@@ -610,6 +1153,7 @@ export function runMechanicalAnswerBankAudit(opts: MechanicalAuditOptions = {}):
     for (const stageMeta of curriculum.stages) {
       const stage = stageMeta.id as 1 | 2 | 3 | 4;
       const words = loadWords(path.join(repoRoot, `content/stage-${stage}/words.json`));
+      zhWordsByStage[stage - 1] = words;
       const lessons = loadLessons(path.join(repoRoot, `content/stage-${stage}/lessons.json`));
       const patternsByTopic = new Map<number, PatternItem[]>();
       for (const l of lessons) {
@@ -628,6 +1172,7 @@ export function runMechanicalAnswerBankAudit(opts: MechanicalAuditOptions = {}):
           addCumulativeZh(micro.words);
           const allowedPool = [...cumulativeZhWords];
           const allowedIds = new Set(allowedPool.map((w) => w.id));
+          const zhWordById = new Map(allowedPool.map((w) => [w.id, w]));
           const allowedHanzi = new Set(allowedPool.map((w) => w.hanzi.trim()));
           const allowedChars = new Set<string>();
           for (const w of allowedPool) {
@@ -658,20 +1203,49 @@ export function runMechanicalAnswerBankAudit(opts: MechanicalAuditOptions = {}):
                 allowedIds,
                 allowedHanzi,
                 allowedChars,
+                zhWordById,
                 violations,
               );
             }
           }
         }
 
-        // Auxiliary ZH sessions: Component + Heart Recovery (1 seed per topic)
+        // Auxiliary ZH sessions: Legendary + Component + Heart Recovery (1 seed per topic)
         if (includeAuxiliary && micros.length > 0) {
           const topicWords = micros.flatMap((m) => m.words);
           const allowedIds = new Set(cumulativeZhWords.map((w) => w.id));
+          const zhWordById = new Map(cumulativeZhWords.map((w) => [w.id, w]));
           const allowedHanzi = new Set(cumulativeZhWords.map((w) => w.hanzi.trim()));
           const allowedChars = new Set<string>();
           for (const w of cumulativeZhWords) {
             for (const ch of Array.from(w.hanzi)) allowedChars.add(ch);
+          }
+
+          const legQs = buildScaffoldedDuoSession({
+            stage,
+            topicId: topic.id,
+            lessonWords: micros[0].words,
+            recapWords: micros.length > 1 ? micros[micros.length - 1].words : [],
+            stagePool: words,
+            allowedPool: cumulativeZhWords,
+            patterns: topicPatterns,
+            radicalsBundle,
+            isLegendary: true,
+            startingLevel: 4,
+            lessonIndex: 1,
+            seed: 9000 + stage * 100 + topic.id * 19,
+          });
+          for (const q of legQs) {
+            countQuestion('zh', 'dynamic');
+            checkZhDynamicQuestion(
+              q,
+              `zh:legendary:s${stage}:t${topic.id}:${q.id}`,
+              allowedIds,
+              allowedHanzi,
+              allowedChars,
+              zhWordById,
+              violations,
+            );
           }
 
           const compQs = buildComponentSession({
@@ -690,6 +1264,7 @@ export function runMechanicalAnswerBankAudit(opts: MechanicalAuditOptions = {}):
               allowedIds,
               allowedHanzi,
               allowedChars,
+              zhWordById,
               violations,
             );
           }
@@ -703,9 +1278,111 @@ export function runMechanicalAnswerBankAudit(opts: MechanicalAuditOptions = {}):
               allowedIds,
               allowedHanzi,
               allowedChars,
+              zhWordById,
               violations,
             );
           }
+        }
+      }
+    }
+
+    // Auxiliary ZH global sessions: Homophone-stress Mistake Session + Placement Test Session
+    if (includeAuxiliary && cumulativeZhWords.length >= 10) {
+      const allZhIds = new Set(cumulativeZhWords.map((w) => w.id));
+      const allZhById = new Map(cumulativeZhWords.map((w) => [w.id, w]));
+      const allZhHanzi = new Set(cumulativeZhWords.map((w) => w.hanzi.trim()));
+      const allZhChars = new Set<string>();
+      for (const w of cumulativeZhWords) {
+        for (const ch of Array.from(w.hanzi)) allZhChars.add(ch);
+      }
+
+      // Gieo chính các cặp từ đồng âm thật trong kho (vd 他/她/它, 在/再, 做/作...) vào buildVariedMistakeSession
+      const byExactPy = new Map<string, WordItem[]>();
+      for (const w of cumulativeZhWords) {
+        const pk = normalizeExactPinyinKey(w.pinyin);
+        if (!pk) continue;
+        const arr = byExactPy.get(pk) ?? [];
+        arr.push(w);
+        byExactPy.set(pk, arr);
+      }
+      const homophoneGroups = Array.from(byExactPy.values()).filter(
+        (g) => new Set(g.map((w) => w.hanzi.trim())).size >= 2,
+      );
+      const homophoneWords = homophoneGroups.flatMap((g) => g).slice(0, 21);
+      // Cũng gieo trực tiếp từng nhóm đồng âm thật (vd 他/她/它, 坐/做, 在/再) vào phiên Legendary nghe thuần
+      for (let gIdx = 0; gIdx < homophoneGroups.length; gIdx++) {
+        const grp = homophoneGroups[gIdx];
+        const pad = cumulativeZhWords.filter((w) => !grp.some((x) => x.id === w.id)).slice(0, 4);
+        const stressWords = [...grp.slice(0, 4), ...pad].slice(0, 6);
+        const stressQs = buildScaffoldedDuoSession({
+          stage: 1,
+          topicId: grp[0].topicId ?? 1,
+          lessonWords: stressWords,
+          stagePool: cumulativeZhWords,
+          allowedPool: [...grp, ...pad, ...cumulativeZhWords.slice(0, 12)],
+          isLegendary: true,
+          startingLevel: 4,
+          lessonIndex: 2,
+          seed: 7700 + gIdx * 13,
+        });
+        for (const q of stressQs) {
+          countQuestion('zh', 'dynamic');
+          checkZhDynamicQuestion(
+            q,
+            `zh:homophone-stress:g${gIdx}:${q.id}`,
+            allZhIds,
+            allZhHanzi,
+            allZhChars,
+            allZhById,
+            violations,
+          );
+        }
+      }
+      for (let batch = 0; batch < homophoneWords.length; batch += 7) {
+        const sub = homophoneWords.slice(batch, batch + 7);
+        const mistakes: MistakeItem[] = sub.map((w) => ({
+          id: w.id,
+          hanzi: w.hanzi,
+          pinyin: w.pinyin,
+          meaningVi: w.meaningVi,
+          audio: w.audio,
+          topicId: w.topicId ?? 1,
+          stage: 1,
+          misses: 2,
+          streakCorrect: 0,
+          updatedAt: '2026-12-09T00:00:00.000Z',
+        }));
+        const mQs = buildVariedMistakeSession(mistakes, cumulativeZhWords, cumulativeZhWords, 401 + batch);
+        for (const q of mQs) {
+          countQuestion('zh', 'dynamic');
+          checkZhDynamicQuestion(
+            q,
+            `zh:mistake-homophone:b${batch}:${q.id}`,
+            allZhIds,
+            allZhHanzi,
+            allZhChars,
+            allZhById,
+            violations,
+          );
+        }
+      }
+
+      if (zhWordsByStage.every((arr) => arr.length > 0)) {
+        const place = buildPlacementTestSession(
+          [zhWordsByStage[0], zhWordsByStage[1], zhWordsByStage[2], zhWordsByStage[3]],
+          curriculum,
+        );
+        for (const q of place.questions) {
+          countQuestion('zh', 'dynamic');
+          checkZhDynamicQuestion(
+            q,
+            `zh:placement:${q.id}`,
+            allZhIds,
+            allZhHanzi,
+            allZhChars,
+            allZhById,
+            violations,
+          );
         }
       }
     }
@@ -756,6 +1433,7 @@ export function runMechanicalAnswerBankAudit(opts: MechanicalAuditOptions = {}):
         addCumulativeLang(micro.words);
         const allowedPool = [...cumulativeLangWords];
         const allowedIds = new Set(allowedPool.map((w) => w.id));
+        const langWordById = new Map(allowedPool.map((w) => [w.id, w]));
         const allowedTexts = new Set(allowedPool.map((w) => normalizeMechanicalKey(w.text)));
         for (const w of allowedPool) {
           if (w.reading) allowedTexts.add(normalizeMechanicalKey(w.reading));
@@ -781,6 +1459,7 @@ export function runMechanicalAnswerBankAudit(opts: MechanicalAuditOptions = {}):
               `${lang}:s${unit.stage}:u${unit.id}:step${micro.stepIndex}:seed${seed}:${q.id}`,
               allowedIds,
               allowedTexts,
+              langWordById,
               cumulativeGrammarText,
               grammarSlotTracker,
               violations,
@@ -791,7 +1470,38 @@ export function runMechanicalAnswerBankAudit(opts: MechanicalAuditOptions = {}):
 
       if (includeAuxiliary && cumulativeLangWords.length >= 4) {
         const allowedIds = new Set(cumulativeLangWords.map((w) => w.id));
+        const langWordById = new Map(cumulativeLangWords.map((w) => [w.id, w]));
         const allowedTexts = new Set(cumulativeLangWords.map((w) => normalizeMechanicalKey(w.text)));
+        for (const w of cumulativeLangWords) {
+          if (w.reading) allowedTexts.add(normalizeMechanicalKey(w.reading));
+        }
+
+        const legQs = buildLangLessonSession({
+          lang,
+          unit,
+          stepIndex: 1,
+          allCourseWords,
+          extraStageWords: extra,
+          allowedPool: cumulativeLangWords,
+          isLegendary: true,
+          startingLevel: 4,
+          seed: 8800 + unit.id * 43,
+        });
+        for (const q of legQs) {
+          countQuestion(lang, 'dynamic');
+          checkLangDynamicQuestion(
+            lang,
+            q,
+            `${lang}:legendary:u${unit.id}:${q.id}`,
+            allowedIds,
+            allowedTexts,
+            langWordById,
+            cumulativeGrammarText,
+            grammarSlotTracker,
+            violations,
+          );
+        }
+
         const healQs = buildLangHeartRecoverySession(course, cumulativeLangWords, unit.id * 53 + 11);
         for (const q of healQs) {
           countQuestion(lang, 'dynamic');
@@ -801,6 +1511,7 @@ export function runMechanicalAnswerBankAudit(opts: MechanicalAuditOptions = {}):
             `${lang}:heal:u${unit.id}:${q.id}`,
             allowedIds,
             allowedTexts,
+            langWordById,
             cumulativeGrammarText,
             grammarSlotTracker,
             violations,
@@ -810,6 +1521,73 @@ export function runMechanicalAnswerBankAudit(opts: MechanicalAuditOptions = {}):
     }
     byLang[lang].grammarSlotNotStandaloneVocab = grammarSlotTracker.count;
     byLang[lang].grammarSlotPatternIds = Array.from(grammarSlotTracker.patternIds).sort();
+
+    // Auxiliary EN/JA Placement Test + Homophone-Group Stress Session
+    if (includeAuxiliary) {
+      const allLangIds = new Set(allCourseWords.map((w) => w.id));
+      const allLangById = new Map(allCourseWords.map((w) => [w.id, w]));
+      const allLangTexts = new Set(allCourseWords.map((w) => normalizeMechanicalKey(w.text)));
+      for (const w of allCourseWords) {
+        if (w.reading) allLangTexts.add(normalizeMechanicalKey(w.reading));
+      }
+      const fullGrammarText = normalizeMechanicalKey(grammarChunks.join(' '));
+      const placeQs = buildLangPlacementSession(course);
+      for (const q of placeQs) {
+        countQuestion(lang, 'dynamic');
+        checkLangDynamicQuestion(
+          lang,
+          q,
+          `${lang}:placement:${q.id}`,
+          allLangIds,
+          allLangTexts,
+          allLangById,
+          fullGrammarText,
+          grammarSlotTracker,
+          violations,
+        );
+      }
+
+      // Gieo trực tiếp toàn bộ cặp đồng âm thật EN (vd sore/soar) & JA (vd 熱い/厚い, 橋/はし, 切る/着る) vào phiên Legendary
+      const bySound = new Map<string, LangVocabItem[]>();
+      for (const w of allCourseWords) {
+        const sk = normalizeMechanicalKey(lang === 'ja' ? (w.reading || w.phonetic) : w.phonetic);
+        if (!sk) continue;
+        const arr = bySound.get(sk) ?? [];
+        arr.push(w);
+        bySound.set(sk, arr);
+      }
+      const langHomos = Array.from(bySound.values()).filter(
+        (g) => new Set(g.map((w) => normalizeMechanicalKey(w.text))).size >= 2,
+      );
+      langHomos.forEach((grp, gIdx) => {
+        const pad = allCourseWords.filter((w) => !grp.some((x) => x.id === w.id)).slice(0, 6);
+        const syntheticUnit = { ...course.units[0], words: [...grp.slice(0, 4), ...pad].slice(0, 6) };
+        const stressQs = buildLangLessonSession({
+          lang,
+          unit: syntheticUnit,
+          stepIndex: 1,
+          allCourseWords,
+          allowedPool: [...grp, ...pad],
+          isLegendary: true,
+          startingLevel: 4,
+          seed: 6600 + gIdx * 17,
+        });
+        for (const q of stressQs) {
+          countQuestion(lang, 'dynamic');
+          checkLangDynamicQuestion(
+            lang,
+            q,
+            `${lang}:homophone-stress:g${gIdx}:${q.id}`,
+            allLangIds,
+            allLangTexts,
+            allLangById,
+            fullGrammarText,
+            grammarSlotTracker,
+            violations,
+          );
+        }
+      });
+    }
   }
 
   // ==================== 3. STATIC EXERCISES (FOUNDATION + LESSONS + READINGS + STORIES + RADIO) ====================
@@ -853,6 +1631,14 @@ export function runMechanicalAnswerBankAudit(opts: MechanicalAuditOptions = {}):
     ];
     for (const cfg of zhTrackDirs) {
       for (const st of cfg.stages) {
+        const stageWords = loadWords(path.join(repoRoot, `${cfg.baseRel}/stage-${st}/words.json`));
+        const stageWordsByHanzi = new Map<string, WordItem[]>();
+        for (const w of stageWords) {
+          const hk = w.hanzi.trim();
+          const arr = stageWordsByHanzi.get(hk) ?? [];
+          arr.push(w);
+          stageWordsByHanzi.set(hk, arr);
+        }
         const lessons = loadLessons(path.join(repoRoot, `${cfg.baseRel}/stage-${st}/lessons.json`));
         for (const lesson of lessons) {
           for (const ex of lesson.exercises ?? []) {
@@ -868,6 +1654,53 @@ export function runMechanicalAnswerBankAudit(opts: MechanicalAuditOptions = {}):
                 options: ex.options.map((o) => ({ label: o.label, value: o.value })),
                 out: violations,
               });
+              checkPureListeningHomophoneCollision({
+                lang: 'zh',
+                layer: 'static',
+                ref,
+                kind: ex.kind,
+                answer: ex.answer,
+                options: ex.options.map((o) => ({ label: o.label, sub: o.sub, value: o.value })),
+                out: violations,
+              });
+              // Kiểm đối chiếu nguồn cho bài tập tĩnh có hanziPrompt trùng từ trong stageWords
+              if (ex.hanziPrompt) {
+                const matched = stageWordsByHanzi.get(ex.hanziPrompt.trim());
+                if (matched && matched.length === 1) {
+                  const src = matched[0];
+                  if (ex.pinyinPrompt && normalizeExactPinyinKey(ex.pinyinPrompt) !== normalizeExactPinyinKey(src.pinyin)) {
+                    violations.push({
+                      lang: 'zh',
+                      layer: 'static',
+                      code: 'answer_source_meaning_mismatch',
+                      ref,
+                      kind: ex.kind,
+                      detail: `Bài tĩnh hanziPrompt="${ex.hanziPrompt}" có pinyinPrompt="${ex.pinyinPrompt}" lệch từ nguồn "${src.pinyin}"`,
+                    });
+                  }
+                  const cOpt = ex.options.find((o) => normalizeMechanicalKey(o.value) === normalizeMechanicalKey(ex.answer));
+                  if (cOpt) {
+                    const lbl = normalizeMechanicalKey(cOpt.label);
+                    const mean = normalizeMechanicalKey(src.meaningVi);
+                    const isViGloss =
+                      !/[\u4e00-\u9fff]/.test(lbl) && !/^[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ\s]+$/i.test(lbl);
+                    if (isViGloss && mean) {
+                      const toks = mean.split(/[\s/,;()]+/).filter((t) => t.length >= 2);
+                      const hasOverlap = toks.some((t) => lbl.includes(t)) || lbl.includes(mean) || mean.includes(lbl);
+                      if (!hasOverlap) {
+                        violations.push({
+                          lang: 'zh',
+                          layer: 'static',
+                          code: 'answer_source_meaning_mismatch',
+                          ref,
+                          kind: ex.kind,
+                          detail: `Bài tĩnh "${ex.hanziPrompt}" có đáp án nghĩa "${cOpt.label}" lệch nghĩa nguồn "${src.meaningVi}"`,
+                        });
+                      }
+                    }
+                  }
+                }
+              }
             }
             if (ex.pairs && ex.pairs.length > 0) {
               checkPairsIntegrity({
@@ -891,6 +1724,16 @@ export function runMechanicalAnswerBankAudit(opts: MechanicalAuditOptions = {}):
                 kind: 'pattern-cloze',
                 answer: pat.slots.answerHanzi,
                 options: pat.slots.choices.map((c) => ({ label: c.hanzi, value: c.hanzi })),
+                out: violations,
+              });
+              checkClozeFrameSubstitution({
+                lang: 'zh',
+                layer: 'static',
+                ref,
+                kind: 'pattern-cloze',
+                frame: pat.frame,
+                answer: pat.slots.answerHanzi,
+                expectedSentence: pat.exampleHanzi,
                 out: violations,
               });
             }
@@ -920,13 +1763,24 @@ export function runMechanicalAnswerBankAudit(opts: MechanicalAuditOptions = {}):
       for (const unit of course.units) {
         for (const pat of unit.patterns ?? []) {
           countQuestion(lang, 'static');
+          const patRef = `${lang}:static:pat:u${unit.id}:${pat.id}`;
           checkOptionsIntegrity({
             lang,
             layer: 'static',
-            ref: `${lang}:static:pat:u${unit.id}:${pat.id}`,
+            ref: patRef,
             kind: 'pattern-cloze',
             answer: pat.answer,
             options: pat.choices.map((c) => ({ label: c.text, value: c.text })),
+            out: violations,
+          });
+          checkClozeFrameSubstitution({
+            lang,
+            layer: 'static',
+            ref: patRef,
+            kind: 'pattern-cloze',
+            frame: pat.frame,
+            answer: pat.answer,
+            expectedSentence: pat.exampleTarget,
             out: violations,
           });
         }
