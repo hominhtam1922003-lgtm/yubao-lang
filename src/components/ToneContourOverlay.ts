@@ -342,7 +342,7 @@ export function mountToneContourOverlay(
       .join('');
 
     host.innerHTML = `
-      <section data-tone-contour-overlay style="margin-top:12px;padding:14px 16px;border-radius:16px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);text-align:left;">
+      <section data-tone-contour-overlay data-overlay-ref-source="${opts.referenceContour ? 'manifest' : 'chao-fallback'}" style="margin-top:12px;padding:14px 16px;border-radius:16px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);text-align:left;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <div>
             <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);">So đường cao độ F0 (GĐ2 · Nhìn bằng mắt)</div>

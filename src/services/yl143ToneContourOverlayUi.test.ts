@@ -11,8 +11,13 @@
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import fs from 'node:fs';
+import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { mountSentenceToneBreakdown } from '../components/SentenceToneBreakdown';
+import {
+  clearF0ManifestCacheForTests,
+  mountSentenceToneBreakdown,
+} from '../components/SentenceToneBreakdown';
 import { mountToneContourOverlay } from '../components/ToneContourOverlay';
 import type { ShadowRecorder } from './recorder';
 
@@ -144,6 +149,46 @@ describe('YL-143: ToneContourOverlay DOM UI & D-13 RAM lifecycle (Tab B)', () =>
       expect(host.querySelector('[data-tone-contour-overlay]')).toBeNull();
     } finally {
       cleanup();
+    }
+  });
+
+  it('loads real referenceContour from public/audio/zh/f0-contours-s1.json into ToneContourOverlay (YL-143)', async () => {
+    clearF0ManifestCacheForTests();
+    const manifestPath = path.resolve(process.cwd(), 'public/audio/zh/f0-contours-s1.json');
+    const manifestRaw = fs.readFileSync(manifestPath, 'utf8');
+    const parsed = JSON.parse(manifestRaw) as Record<string, { durSec: number; medianHz: number; st: Array<number | null> }>;
+    const sampleAudioKey = Object.keys(parsed)[0];
+    expect(sampleAudioKey).toBeTruthy();
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = typeof input === 'string' ? input : input.toString();
+        if (url.includes('f0-contours-s1.json')) {
+          return new Response(manifestRaw, { status: 200, headers: { 'Content-Type': 'application/json' } });
+        }
+        return new Response('Not Found', { status: 404 });
+      }),
+    );
+
+    const host = document.getElementById('app')!;
+    const cleanup = mountSentenceToneBreakdown(host, {
+      hanzi: '你好',
+      pinyin: 'nǐ hǎo',
+      vi: 'xin chào',
+      audio: sampleAudioKey,
+    });
+    try {
+      host.querySelector<HTMLButtonElement>('[data-stb-toggle-overlay]')!.click();
+      await new Promise((r) => setTimeout(r, 40));
+      const ov = host.querySelector('[data-tone-contour-overlay]');
+      expect(ov).toBeTruthy();
+      expect(ov?.getAttribute('data-overlay-ref-source')).toBe('manifest');
+      expect(host.querySelector('[data-overlay-ref-path]')?.getAttribute('d')).toBeTruthy();
+    } finally {
+      cleanup();
+      vi.unstubAllGlobals();
+      clearF0ManifestCacheForTests();
     }
   });
 });

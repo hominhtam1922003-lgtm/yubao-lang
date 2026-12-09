@@ -15,8 +15,75 @@ import {
 } from '../services/toneBreakdown';
 import { formatHanziForDisplay } from '../utils/hanziScript';
 import { escapeHtml } from '../utils/html';
-import { mountToneContourOverlay } from './ToneContourOverlay';
+import { mountToneContourOverlay, type ReferenceF0ManifestEntry } from './ToneContourOverlay';
 import { renderToneContourSvg } from './ToneContourSvg';
+
+type F0ManifestMap = Record<string, ReferenceF0ManifestEntry>;
+const f0ManifestCache = new Map<number, F0ManifestMap | null>();
+const f0ManifestInflight = new Map<number, Promise<F0ManifestMap | null>>();
+
+function normalizeAudioManifestKey(audioPath: string): string {
+  return audioPath.trim().replace(/^\/+/, '');
+}
+
+async function fetchF0StageManifest(stage: number): Promise<F0ManifestMap | null> {
+  if (f0ManifestCache.has(stage)) return f0ManifestCache.get(stage) ?? null;
+  const inflight = f0ManifestInflight.get(stage);
+  if (inflight) return inflight;
+
+  const base =
+    typeof import.meta !== 'undefined' &&
+    typeof (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL === 'string'
+      ? (import.meta as unknown as { env?: { BASE_URL?: string } }).env!.BASE_URL!
+      : '/';
+  const cleanBase = base.endsWith('/') ? base : `${base}/`;
+  const url = `${cleanBase}audio/zh/f0-contours-s${stage}.json`;
+  const req = (async () => {
+    try {
+      if (typeof fetch !== 'function') return null;
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      const json = (await res.json()) as F0ManifestMap;
+      if (!json || typeof json !== 'object') return null;
+      f0ManifestCache.set(stage, json);
+      return json;
+    } catch {
+      return null;
+    } finally {
+      f0ManifestInflight.delete(stage);
+    }
+  })();
+  f0ManifestInflight.set(stage, req);
+  return req;
+}
+
+/**
+ * Tra cứu contour F0 mẫu thực tế từ `public/audio/zh/f0-contours-s{1..4}.json` (YL-143) theo đường dẫn audio.
+ * Tự động cache trong RAM theo stage; trả `null` an toàn nếu offline hoặc chưa có mục khớp.
+ */
+export async function loadReferenceF0ContourForAudio(
+  audioPath: string | undefined,
+): Promise<ReferenceF0ManifestEntry | null> {
+  if (!audioPath) return null;
+  const normKey = normalizeAudioManifestKey(audioPath);
+  if (!normKey) return null;
+  const fileName = normKey.split('/').pop() ?? normKey;
+
+  for (const stage of [1, 2, 3, 4]) {
+    const map = await fetchF0StageManifest(stage);
+    if (!map) continue;
+    const direct = map[normKey] ?? map[`audio/${fileName}`];
+    if (direct && Array.isArray(direct.st) && direct.st.length > 0) {
+      return direct;
+    }
+  }
+  return null;
+}
+
+export function clearF0ManifestCacheForTests(): void {
+  f0ManifestCache.clear();
+  f0ManifestInflight.clear();
+}
 
 export interface SentenceToneBreakdownOptions {
   hanzi: string;
@@ -68,6 +135,9 @@ export function mountSentenceToneBreakdown(
 
   let showSurface = Boolean(opts.initialShowSurface);
   let showF0Overlay = false;
+  let resolvedRefContour: ReferenceF0ManifestEntry | null | undefined = undefined;
+  let loadingRefContour = false;
+  let disposed = false;
   let overlayCleanup: (() => void) | null = null;
   let activeSlotIdx: number | null = null;
   let selectedSlotIdx: number | null = null;
@@ -236,6 +306,17 @@ export function mountSentenceToneBreakdown(
           hanzi: opts.hanzi,
           pinyin: opts.pinyin,
           audio: opts.audio,
+          referenceContour: resolvedRefContour ?? null,
+        });
+      }
+      if (opts.audio && resolvedRefContour === undefined && !loadingRefContour) {
+        loadingRefContour = true;
+        void loadReferenceF0ContourForAudio(opts.audio).then((entry) => {
+          loadingRefContour = false;
+          resolvedRefContour = entry;
+          if (!disposed && showF0Overlay && entry) {
+            render();
+          }
         });
       }
     }
@@ -265,6 +346,7 @@ export function mountSentenceToneBreakdown(
 
   render();
   return () => {
+    disposed = true;
     overlayCleanup?.();
     overlayCleanup = null;
     clearPlayback();
