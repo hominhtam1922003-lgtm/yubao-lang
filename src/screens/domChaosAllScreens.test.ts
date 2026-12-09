@@ -257,13 +257,13 @@ describe('DOM Chaos E2E — Render thật toàn bộ 19 màn hình & 5 môi trư
     const phoneIn = document.querySelector<HTMLInputElement>('[data-phone-input]');
     if (phoneIn) phoneIn.value = '0123';
     document.querySelector<HTMLButtonElement>('[data-send-sms]')?.click();
-    await waitForCondition(() => Boolean(document.body.textContent?.includes('Số điện thoại không hợp lệ')));
-    expect(document.body.textContent).toContain('Số điện thoại không hợp lệ');
+    await waitForCondition(() => Boolean(document.body.textContent?.includes('Số điện thoại chưa đúng định dạng')));
+    expect(document.body.textContent).toContain('Số điện thoại chưa đúng định dạng');
     document.querySelector<HTMLButtonElement>('[data-auth-tab="email"]')?.click();
     document.querySelector<HTMLButtonElement>('[data-em-mode="login"]')?.click();
     document.querySelector<HTMLButtonElement>('[data-em-reset]')?.click();
-    await waitForCondition(() => Boolean(document.body.textContent?.includes('email hợp lệ')));
-    expect(document.body.textContent).toContain('email hợp lệ');
+    await waitForCondition(() => Boolean(document.body.textContent?.includes('địa chỉ email')));
+    expect(document.body.textContent).toContain('địa chỉ email');
     closeAuthModal();
     expect(document.querySelector('.yw-guidebook-modal')).toBeNull();
 

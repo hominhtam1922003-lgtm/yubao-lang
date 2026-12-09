@@ -412,13 +412,19 @@ export function validateAndSanitizeBackup(
   backup?: LangCloudBackup;
 } {
   if (typeof rawText !== 'string' || rawText.length === 0) {
-    return { ok: false, code: 'empty', error: 'File sao lưu rỗng.', integrityStatus: 'invalid' };
+    return {
+      ok: false,
+      code: 'empty',
+      error: 'Tệp sao lưu đang trống, chưa có dữ liệu học bên trong. Bạn hãy chọn lại tệp sao lưu khác nhé.',
+      integrityStatus: 'invalid',
+    };
   }
   if (rawText.length > MAX_BACKUP_BYTES) {
     return {
       ok: false,
       code: 'payload-too-large',
-      error: 'File sao lưu vượt quá giới hạn 512 KB (524.288 ký tự).',
+      error:
+        'Tệp sao lưu hơi lớn (tối đa 512 KB). Dữ liệu đang học trên máy vẫn an toàn — bạn kiểm tra lại xem đã chọn đúng tệp sao lưu chưa nhé.',
       integrityStatus: 'invalid',
     };
   }
@@ -426,27 +432,40 @@ export function validateAndSanitizeBackup(
     return {
       ok: false,
       code: 'prototype-pollution',
-      error: 'Phát hiện cấu trúc JSON độc hại (Prototype Pollution).',
+      error:
+        'Tệp này có nội dung lạ nên ứng dụng không mở để giữ an toàn cho máy. Dữ liệu đang học vẫn còn nguyên — bạn hãy chọn tệp sao lưu chính chủ của Yubao Lang nhé.',
       integrityStatus: 'invalid',
     };
   }
 
   const parsed = safeJsonParse<LangCloudBackup & { version?: number; integrity?: string }>(rawText, MAX_BACKUP_BYTES);
   if (!parsed || typeof parsed !== 'object') {
-    return { ok: false, code: 'invalid-format', error: 'Định dạng file sao lưu Yubao Lang không hợp lệ.', integrityStatus: 'invalid' };
+    return {
+      ok: false,
+      code: 'invalid-format',
+      error:
+        'Tệp này chưa đúng định dạng sao lưu của Yubao Lang. Dữ liệu trên máy vẫn an toàn — bạn chọn lại tệp sao lưu đã xuất từ ứng dụng nhé.',
+      integrityStatus: 'invalid',
+    };
   }
   const rawVersion: unknown = parsed.version;
   if (typeof rawVersion === 'number' && rawVersion > 2) {
     return {
       ok: false,
       code: 'schema-version-unsupported',
-      error: `Bản sao lưu dùng phiên bản mới hơn (v${rawVersion}). Vui lòng cập nhật ứng dụng để đồng bộ mà không ghi đè dữ liệu.`,
+      error: `Tệp sao lưu này được tạo từ phiên bản ứng dụng mới hơn (v${rawVersion}). Dữ liệu trên máy vẫn an toàn — bạn hãy cập nhật ứng dụng rồi nhập lại nhé.`,
       integrityStatus: 'invalid',
     };
   }
   const sourceVersion = rawVersion === 1 ? 1 : rawVersion === 2 ? 2 : null;
   if (sourceVersion === null || !parsed.progress || !parsed.settings) {
-    return { ok: false, code: 'invalid-format', error: 'Định dạng file sao lưu Yubao Lang không hợp lệ.', integrityStatus: 'invalid' };
+    return {
+      ok: false,
+      code: 'invalid-format',
+      error:
+        'Tệp này chưa đúng định dạng sao lưu của Yubao Lang. Dữ liệu trên máy vẫn an toàn — bạn chọn lại tệp sao lưu đã xuất từ ứng dụng nhé.',
+      integrityStatus: 'invalid',
+    };
   }
   const migratedFromVersion = sourceVersion < 2 ? sourceVersion : undefined;
 
@@ -459,7 +478,8 @@ export function validateAndSanitizeBackup(
       return {
         ok: false,
         code: 'invalid-integrity',
-        error: 'File sao lưu bị hỏng hoặc đã bị sửa đổi (mã kiểm tra toàn vẹn không khớp).',
+        error:
+          'Tệp sao lưu có dấu hiệu bị hỏng hoặc đã chỉnh sửa (mã kiểm tra toàn vẹn không khớp). Dữ liệu đang học trên máy vẫn an toàn — bạn chọn lại tệp sao lưu khác nhé.',
         integrityStatus: 'invalid',
       };
     }
@@ -468,11 +488,13 @@ export function validateAndSanitizeBackup(
     return {
       ok: false,
       code: 'missing-integrity',
-      error: 'Cảnh báo: File sao lưu thiếu mã kiểm tra toàn vẹn nên bị từ chối để tránh nạp nhầm dữ liệu hỏng.',
+      error:
+        'Tệp sao lưu này thiếu mã kiểm tra toàn vẹn nên ứng dụng tạm không nhập vào để bảo vệ tiến độ đang học. Bạn hãy chọn tệp vừa xuất gần đây nhất nhé.',
       integrityStatus: 'missing',
     };
   } else {
-    warning = 'Bản sao lưu chưa có mã kiểm tra toàn vẹn (định dạng cũ) — chỉ kiểm định cấu trúc & kẹp biên dữ liệu.';
+    warning =
+      'Bản sao lưu này thuộc định dạng cũ nên chưa có mã kiểm tra toàn vẹn. Ứng dụng đã kiểm tra an toàn và giữ nguyên tiến độ học cho bạn.';
   }
 
   const p = parsed.progress;
@@ -775,7 +797,8 @@ export function validateAndSanitizeBackup(
 
   const wasClamped = clampedFields.length > 0;
   if (wasClamped) {
-    const clampWarn = `Phát hiện giá trị số dư vượt trần hợp lệ và đã kẹp biên (${clampedFields.join(', ')}) — chặn ghi đè ngược lên đám mây.`;
+    const clampWarn =
+      'Một vài chỉ số trong bản sao lưu hơi bất thường nên ứng dụng đã tự điều chỉnh về mức an toàn và tạm không ghi ngược lên đám mây.';
     warning = warning ? `${warning} ${clampWarn}` : clampWarn;
   }
 

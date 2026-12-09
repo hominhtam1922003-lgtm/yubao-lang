@@ -270,49 +270,49 @@ export function mapFirebaseError(err: unknown): string {
   const normalizedCode = rawCode.startsWith('firestore/') ? rawCode.slice('firestore/'.length) : rawCode;
   switch (normalizedCode) {
     case 'permission-denied':
-      return 'Không có quyền đồng bộ dữ liệu đám mây (Firestore Rules từ chối truy cập). Vui lòng thử đăng nhập lại hoặc liên hệ hỗ trợ.';
+      return 'Tài khoản tạm chưa đồng bộ được lên đám mây lúc này. Dữ liệu học vẫn còn trên máy — bạn thử đăng nhập lại rồi đồng bộ sau nhé.';
     case 'unauthenticated':
-      return 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để tiếp tục đồng bộ.';
+      return 'Phiên đăng nhập đã hết hạn. Dữ liệu trên máy vẫn an toàn — bạn đăng nhập lại để tiếp tục đồng bộ nhé.';
     case 'unavailable':
-      return 'Dịch vụ đồng bộ đám mây tạm thời không kết nối được (mất mạng hoặc máy chủ bận). Tiến độ vẫn đang được giữ trên máy này.';
+      return 'Tạm chưa kết nối được với đám mây (do mạng yếu hoặc máy chủ đang bận). Tiến độ học vẫn đang được giữ an toàn trên máy — bạn thử lại sau ít phút nhé.';
     case 'deadline-exceeded':
-      return 'Kết nối đồng bộ đám mây quá thời gian chờ. Vui lòng kiểm tra mạng rồi thử lại.';
+      return 'Kết nối đồng bộ hơi lâu nên tạm dừng. Dữ liệu trên máy vẫn còn nguyên — bạn kiểm tra mạng rồi thử lại nhé.';
     case 'resource-exhausted':
-      return 'Dữ liệu sao lưu quá lớn hoặc tạm vượt hạn mức đám mây. Hãy tải file sao lưu JSON để giữ bản phòng hờ.';
+      return 'Dữ liệu sao lưu hơi nặng hoặc đám mây đang quá tải tạm thời. Bạn hãy tải bản sao lưu về máy để giữ phòng hờ nhé.';
     case 'invalid-argument':
-      return 'Dữ liệu đồng bộ vượt quá kích thước cho phép hoặc sai định dạng. Hãy tải file sao lưu JSON để bảo toàn tiến độ.';
+      return 'Dữ liệu đồng bộ hơi lớn hoặc chưa khớp định dạng. Bạn hãy tải bản sao lưu về máy để giữ an toàn tiến độ nhé.';
     case 'failed-precondition':
-      return 'Không thể đồng bộ do điều kiện trạng thái đám mây chưa sẵn sàng. Vui lòng tải lại trang và thử lại.';
+      return 'Đám mây đang bận cập nhật nên chưa đồng bộ ngay được. Dữ liệu trên máy vẫn an toàn — bạn tải lại trang rồi thử lại nhé.';
     case 'aborted':
     case 'cancelled':
-      return 'Phiên đồng bộ đám mây bị gián đoạn trước khi hoàn tất. Vui lòng bấm đồng bộ lại.';
+      return 'Quá trình đồng bộ vừa bị ngắt giữa chừng. Dữ liệu trên máy vẫn còn nguyên — bạn bấm đồng bộ lại nhé.';
     case 'auth/invalid-phone-number':
     case 'auth/missing-phone-number':
-      return 'Số điện thoại chưa đúng định dạng (vd: 0912345678 hoặc +84912345678).';
+      return 'Số điện thoại chưa đúng định dạng (ví dụ: 0912345678 hoặc +84912345678).';
     case 'auth/invalid-verification-code':
-      return 'Mã xác minh SMS 6 số chưa đúng. Vui lòng kiểm tra lại tin nhắn.';
+      return 'Mã xác minh SMS 6 số chưa đúng. Bạn kiểm tra lại tin nhắn rồi nhập lại nhé.';
     case 'auth/code-expired':
     case 'auth/session-expired':
-      return 'Mã xác minh đã hết hạn. Vui lòng bấm gửi lại mã mới.';
+      return 'Mã xác minh đã hết hạn. Bạn bấm gửi lại mã mới nhé.';
     case 'auth/too-many-requests':
-      return 'Bạn thao tác hơi nhanh. Vui lòng đợi ít phút rồi thử lại.';
+      return 'Hệ thống đang tạm nghỉ một chút để giữ an toàn cho tài khoản. Bạn chờ ít phút rồi thử lại nhé.';
     case 'auth/quota-exceeded':
-      return 'Đã vượt hạn mức gửi SMS hôm nay. Vui lòng thử đăng nhập bằng Google hoặc Email.';
+      return 'Hôm nay hệ thống tạm hết lượt gửi tin nhắn SMS. Bạn chuyển sang đăng nhập bằng Google hoặc Email cho nhanh nhé.';
     case 'auth/operation-not-allowed':
-      return 'Phương thức đăng nhập bằng SĐT chưa bật trong Firebase Console (Authentication → Sign-in method → Phone).';
+      return 'Đăng nhập bằng số điện thoại hiện đang tạm tắt. Bạn hãy dùng Google hoặc Email ngay bên cạnh nhé.';
     case 'auth/billing-not-enabled':
-      return 'Xác minh SMS thực tế cần bật gói Blaze trên Firebase Console (hoặc dùng số điện thoại test trong Firebase Auth).';
+      return 'Tính năng gửi tin nhắn SMS đang tạm bảo trì. Bạn chọn đăng nhập bằng Google hoặc Email để vào học ngay nhé.';
     case 'auth/unauthorized-domain':
     case 'auth/app-not-authorized':
-      return 'Tên miền hiện tại chưa được cấp phép trong Firebase Console (Authentication → Settings → Authorized domains).';
+      return 'Địa chỉ web hiện tại chưa hỗ trợ đăng nhập trực tiếp. Bạn mở lại ứng dụng tại yubao.online rồi thử lại nhé.';
     case 'auth/captcha-check-failed':
     case 'auth/invalid-app-credential':
     case 'auth/missing-client-identifier':
-      return 'Không thể xác minh reCAPTCHA cho số điện thoại. Hãy tắt trình chặn quảng cáo hoặc kiểm tra tên miền được cấp phép trên Firebase Console rồi thử lại.';
+      return 'Chưa hoàn tất bước kiểm tra bảo mật cho số điện thoại. Bạn thử tắt trình chặn quảng cáo, tải lại trang hoặc đăng nhập bằng Google / Email nhé.';
     case 'auth/network-request-failed':
-      return 'Lỗi kết nối mạng. Vui lòng kiểm tra Internet rồi thử lại.';
+      return 'Chưa kết nối được mạng. Tiến độ học trên máy vẫn an toàn — bạn kiểm tra Internet rồi thử lại nhé.';
     case 'auth/internal-error':
-      return 'Dịch vụ xác minh SMS gặp lỗi kết nối reCAPTCHA hoặc cấu hình Firebase. Vui lòng thử lại hoặc đăng nhập bằng Google / Email.';
+      return 'Hệ thống gửi mã SMS đang gặp trục trặc nhỏ. Bạn thử lại sau ít phút hoặc đăng nhập bằng Google / Email nhé.';
     case 'auth/popup-closed-by-user':
       return 'Bạn đã đóng cửa sổ đăng nhập Google trước khi hoàn tất.';
     case 'auth/popup-blocked':
@@ -321,11 +321,11 @@ export function mapFirebaseError(err: unknown): string {
     case 'auth/redirect-cancelled-by-user':
       return 'Phiên đăng nhập Google đã bị huỷ trước khi hoàn tất. Bạn có thể bấm thử lại hoặc đăng nhập bằng Email.';
     case 'auth/redirect-operation-pending':
-      return 'Đang có một phiên đăng nhập Google đang xử lý. Vui lòng đợi vài giây rồi thử lại.';
+      return 'Đăng nhập Google đang được xử lý dở. Bạn chờ vài giây rồi thử lại nhé.';
     case 'auth/invalid-action-code':
     case 'auth/invalid-continue-uri':
     case 'auth/unauthorized-continue-uri':
-      return 'Liên kết quay lại sau khi đăng nhập Google không hợp lệ. Vui lòng mở trực tiếp tại yubao.online bằng Safari hoặc Chrome và thử lại.';
+      return 'Đường dẫn quay lại sau khi đăng nhập Google đã cũ hoặc bị gián đoạn. Bạn mở trực tiếp yubao.online bằng Safari hoặc Chrome rồi thử lại nhé.';
     case 'auth/web-storage-unsupported':
     case 'auth/missing-initial-state':
       return 'Trình duyệt đang chặn bộ nhớ phiên (hoặc ở chế độ Duyệt riêng tư) nên không thể hoàn tất quay lại từ Google. Hãy tắt Duyệt riêng tư, bật Cookie hoặc đăng nhập bằng Email.';
@@ -334,11 +334,11 @@ export function mapFirebaseError(err: unknown): string {
     case 'auth/invalid-email':
       return 'Địa chỉ email chưa đúng định dạng (ví dụ: ten@gmail.com).';
     case 'auth/missing-password':
-      return 'Vui lòng nhập mật khẩu của bạn.';
+      return 'Bạn hãy nhập mật khẩu để tiếp tục nhé.';
     case 'auth/user-not-found':
       return 'Không tìm thấy tài khoản với email này. Hãy kiểm tra lại hoặc chuyển sang tạo tài khoản mới.';
     case 'auth/user-disabled':
-      return 'Tài khoản này đang bị tạm khoá. Vui lòng liên hệ hỗ trợ để được kiểm tra.';
+      return 'Tài khoản này đang tạm khoá. Bạn hãy liên hệ đội ngũ hỗ trợ để được mở lại nhé.';
     case 'auth/account-exists-with-different-credential':
       return 'Email này đã được đăng ký bằng phương thức khác (Google hoặc Email). Hãy thử đăng nhập bằng phương thức ban đầu.';
     case 'auth/wrong-password':
@@ -347,20 +347,26 @@ export function mapFirebaseError(err: unknown): string {
     case 'auth/weak-password':
       return 'Mật khẩu cần tối thiểu 6 ký tự.';
     case 'auth/requires-recent-login':
-      return 'Để bảo vệ tài khoản khỏi xoá nhầm, vui lòng đăng nhập lại gần đây rồi thực hiện Xoá tài khoản một lần nữa để hoàn tất xoá định danh đăng nhập.';
+      return 'Để tránh xoá nhầm tài khoản, bạn hãy đăng nhập lại một lần nữa rồi bấm Xoá tài khoản để hoàn tất nhé.';
     default: {
-      const msg = err instanceof Error ? err.message : 'Không thể kết nối dịch vụ tài khoản lúc này.';
+      const msg = err instanceof Error ? err.message : '';
       if (/requested action is invalid/i.test(msg)) {
-        return 'Phiên đăng nhập Google không hợp lệ hoặc bị gián đoạn trên trình duyệt di động. Vui lòng thử lại bằng Safari/Chrome thường hoặc đăng nhập bằng Email.';
+        return 'Phiên đăng nhập Google vừa bị gián đoạn trên trình duyệt di động. Bạn mở lại bằng Safari/Chrome thường hoặc đăng nhập bằng Email nhé.';
       }
-      return rawCode ? `${msg} (${rawCode})` : msg;
+      if (rawCode) {
+        console.warn('[Yubao Auth] Unmapped auth/cloud error code:', rawCode, msg);
+      }
+      if (!msg || /^Firebase:/i.test(msg) || /Missing or insufficient permissions/i.test(msg)) {
+        return 'Tạm chưa kết nối được dịch vụ tài khoản lúc này. Dữ liệu học trên máy vẫn an toàn — bạn thử lại sau ít phút nhé.';
+      }
+      return msg;
     }
   }
 }
 
 async function ensureFirebase() {
   if (!isFirebaseConfigured()) {
-    throw new Error('Chưa cấu hình khóa Firebase.');
+    throw new Error('Tính năng tài khoản đám mây chưa sẵn sàng trên bản này. Tiến độ học vẫn đang được lưu an toàn trên máy của bạn.');
   }
   if (fbRuntime) return fbRuntime;
   const [{ initializeApp, getApps }, { getAuth }, { getFirestore }] = await Promise.all([
@@ -405,7 +411,7 @@ async function writeCloudBackupDocViaGate(
   if (payload.json.length > MAX_BACKUP_BYTES || utf8Bytes > MAX_FIRESTORE_DOC_UTF8_BYTES) {
     throw Object.assign(
       new Error(
-        `Dữ liệu sao lưu (${payload.json.length.toLocaleString('en-US')} ký tự / ${Math.round(utf8Bytes / 1000)} KB UTF-8) vượt quá giới hạn đám mây 512 KB (524.288 ký tự). Hãy tải file sao lưu JSON để bảo toàn tiến độ.`,
+        'Bản sao lưu hiện hơi lớn (vượt mức 512 KB cho phép trên đám mây). Dữ liệu trên máy vẫn an toàn — bạn hãy tải tệp sao lưu về máy để giữ phòng hờ nhé.',
       ),
       { code: 'payload-too-large' },
     );
@@ -930,7 +936,12 @@ export async function importBackupSafely(
 }> {
   const check = validateAndSanitizeBackup(rawText, opts?.requireIntegrityChecksum ?? true);
   if (!check.ok || !check.backup) {
-    return { ok: false, error: check.error ?? 'File sao lưu không hợp lệ hoặc bị hỏng dữ liệu.' };
+    return {
+      ok: false,
+      error:
+        check.error ??
+        'Tệp sao lưu chưa đúng định dạng hoặc bị lỗi. Dữ liệu đang học trên máy vẫn an toàn — bạn chọn lại tệp sao lưu khác nhé.',
+    };
   }
 
   return withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
@@ -961,7 +972,7 @@ export async function importBackupSafely(
         isOlderThanLocal: true,
         importedExportedAt: imported.exportedAt,
         localUpdatedAt: localBackup.progress.updatedAt,
-        error: `File sao lưu (${imported.exportedAt.slice(0, 16).replace('T', ' ')}) CŨ HƠN tiến độ trên máy (${localBackup.progress.updatedAt.slice(0, 16).replace('T', ' ')}). Hãy xác nhận nếu bạn thực sự muốn ghi đè, hoặc chọn Gộp an toàn.`,
+        error: `Tệp sao lưu (${imported.exportedAt.slice(0, 16).replace('T', ' ')}) cũ hơn tiến độ đang học trên máy (${localBackup.progress.updatedAt.slice(0, 16).replace('T', ' ')}). Bạn hãy xác nhận nếu muốn thay bằng bản cũ này, hoặc chọn Gộp an toàn nhé.`,
       };
     }
 
@@ -1151,18 +1162,20 @@ export async function syncCloudProgress(): Promise<{ ok: boolean; error?: string
         if (!checked.ok || !checked.backup) {
           const errMsg =
             checked.error ??
-            'Bản sao lưu đám mây không đọc được hoặc thuộc phiên bản mới hơn — đã giữ nguyên bản trên đám mây để tránh mất dữ liệu.';
+            'Bản sao lưu trên đám mây tạm chưa đọc được hoặc thuộc phiên bản ứng dụng mới hơn. Ứng dụng đã giữ nguyên cả hai bản để tránh mất tiến độ — bạn cập nhật ứng dụng rồi thử đồng bộ lại nhé.';
           console.warn('[Yubao Sync] Aborting sync to protect unreadable cloud backup:', checked.code, errMsg);
           return recordSyncFailure(errMsg, checked.code ?? 'cloud-backup-unreadable');
         }
         if (checked.wasClamped) {
-          const errMsg = `Bản sao lưu đám mây có số dư vượt ngưỡng kẹp biên (${(checked.clampedFields ?? []).join(', ')}) — đã dừng ghi ngược để bảo toàn dữ liệu gốc trên đám mây.`;
+          const errMsg =
+            'Bản sao lưu trên đám mây có vài chỉ số bất thường nên ứng dụng tạm dừng ghi đè để giữ an toàn dữ liệu gốc. Tiến độ học trên máy vẫn còn nguyên — bạn hãy tải tệp sao lưu dự phòng nhé.';
           console.warn('[Yubao Sync] Aborting cloud write-back for clamped backup (DT2-059):', checked.clampedFields);
           return recordSyncFailure(errMsg, 'cloud-backup-clamped');
         }
         const blockingCoerced = (checked.coercedFields ?? []).filter((f) => INCOMPATIBLE_CLOUD_COERCE_FIELDS.has(f));
         if (blockingCoerced.length > 0) {
-          const errMsg = `Bản sao lưu đám mây chứa giá trị cài đặt không nhận diện được (${blockingCoerced.join(', ')}) — đã dừng ghi đè để tránh đưa nhầm về mặc định.`;
+          const errMsg =
+            'Bản sao lưu trên đám mây có vài cài đặt của phiên bản mới hơn nên ứng dụng tạm dừng ghi đè để giữ nguyên tiến độ. Bạn hãy cập nhật ứng dụng rồi đồng bộ lại nhé.';
           console.warn('[Yubao Sync] Aborting overwrite due to unknown cloud schema fields:', blockingCoerced);
           return recordSyncFailure(errMsg, 'cloud-backup-incompatible-fields');
         }
@@ -1193,14 +1206,16 @@ export async function syncCloudProgress(): Promise<{ ok: boolean; error?: string
       // Bước 4: Kiểm định riêng tư D-02 + đóng dấu toàn vẹn + kiểm tra kích thước + ghi cloud (YL-156)
       const privacyAudit = auditCloudBackupPrivacy(finalData);
       if (!privacyAudit.ok) {
-        const errMsg = `Phát hiện dữ kiện riêng tư không được phép tải lên đám mây (${privacyAudit.forbiddenKeysFound.join(', ')}) — đã dừng đồng bộ theo D-02.`;
+        const errMsg =
+          'Ứng dụng tạm dừng tải lên đám mây để bảo vệ dữ liệu riêng tư trên máy của bạn. Tiến độ học trên máy vẫn được giữ nguyên.';
         console.warn('[Yubao Sync] Blocked cloud upload by D-02 privacy audit:', privacyAudit.forbiddenKeysFound);
         return recordSyncFailure(errMsg, 'privacy-audit-failed');
       }
       const serialized = JSON.stringify(signBackupEnvelope(finalData));
       const utf8Bytes = getUtf8ByteLength(serialized);
       if (serialized.length > MAX_BACKUP_BYTES || utf8Bytes > MAX_FIRESTORE_DOC_UTF8_BYTES) {
-        const errMsg = `Dữ liệu sao lưu (${serialized.length.toLocaleString('en-US')} ký tự / ${Math.round(utf8Bytes / 1000)} KB UTF-8) vượt quá giới hạn đám mây 512 KB (524.288 ký tự). Hãy tải file sao lưu JSON để bảo toàn tiến độ.`;
+        const errMsg =
+          'Bản sao lưu hiện hơi lớn (vượt mức 512 KB cho phép trên đám mây). Dữ liệu trên máy vẫn an toàn — bạn hãy tải tệp sao lưu về máy để giữ phòng hờ nhé.';
         console.warn('[Yubao Sync] Payload exceeded MAX_BACKUP_BYTES:', utf8Bytes);
         return recordSyncFailure(errMsg, 'payload-too-large');
       }
@@ -1450,7 +1465,7 @@ export async function consumeGoogleRedirectResult(): Promise<GoogleRedirectOutco
       clearPendingGoogleRedirect();
       const outcome: GoogleRedirectOutcome = {
         status: 'error',
-        error: 'Chưa cấu hình khóa Firebase để hoàn tất đăng nhập Google.',
+        error: 'Tính năng đăng nhập Google chưa sẵn sàng trên bản này. Tiến độ học trên máy vẫn được giữ an toàn.',
         code: 'firebase-not-configured',
       };
       emitGoogleRedirectOutcome(outcome);
@@ -1614,7 +1629,7 @@ export async function sendPhoneSmsOtp(
 ): Promise<{ ok: boolean; phoneE164?: string; error?: string }> {
   const e164 = normalizeVietnamPhoneE164(rawPhone);
   if (!e164) {
-    return { ok: false, error: 'Số điện thoại không hợp lệ. Nhập dạng 0912345678 hoặc +84912345678.' };
+    return { ok: false, error: 'Số điện thoại chưa đúng định dạng. Bạn nhập kiểu 0912345678 hoặc +84912345678 nhé.' };
   }
   try {
     const { auth } = await ensureFirebase();
@@ -1649,7 +1664,7 @@ export async function sendPhoneSmsOtp(
 
 export async function verifyPhoneSmsOtp(code: string): Promise<{ ok: boolean; error?: string; syncOk?: boolean; syncError?: string }> {
   if (!pendingPhoneConfirm) {
-    return { ok: false, error: 'Phiên gửi mã SMS đã hết. Vui lòng bấm gửi lại mã.' };
+    return { ok: false, error: 'Phiên gửi mã SMS đã hết hạn. Bạn bấm gửi lại mã mới nhé.' };
   }
   const trimmed = code.replace(/\D/g, '');
   if (!/^\d{6}$/.test(trimmed)) {
@@ -1705,7 +1720,7 @@ export async function signInWithEmail(
 export async function sendPasswordReset(email: string): Promise<{ ok: boolean; error?: string }> {
   const clean = email.trim();
   if (!clean || !clean.includes('@')) {
-    return { ok: false, error: 'Vui lòng nhập địa chỉ email hợp lệ để nhận link đặt lại mật khẩu.' };
+    return { ok: false, error: 'Bạn hãy nhập đúng địa chỉ email (ví dụ: ten@gmail.com) để nhận liên kết đặt lại mật khẩu nhé.' };
   }
   try {
     const { auth } = await ensureFirebase();
@@ -1757,7 +1772,7 @@ export async function deleteAccountCompletely(opts?: {
       return {
         ok: false,
         code: 'not-signed-in',
-        error: 'Bạn đang ở chế độ Khách (không có tài khoản đám mây). Dùng mục Xoá toàn bộ tiến độ cục bộ.',
+        error: 'Bạn đang học ở chế độ Khách nên chưa có tài khoản đám mây. Nếu muốn làm mới bài học, bạn chọn mục Xoá tiến độ trên máy này nhé.',
         dataAlreadyCleared: false,
       };
     }
@@ -1795,7 +1810,7 @@ export async function deleteAccountCompletely(opts?: {
         const { auth } = await ensureFirebase();
         const { deleteUser } = await import('firebase/auth');
         if (!auth.currentUser) {
-          throw Object.assign(new Error('Phiên đăng nhập không còn hiệu lực. Vui lòng đăng nhập lại.'), {
+          throw Object.assign(new Error('Phiên đăng nhập đã hết hạn. Bạn đăng nhập lại rồi thử tiếp nhé.'), {
             code: 'auth/requires-recent-login',
           });
         }
@@ -1894,7 +1909,8 @@ export async function signOutAccountSafely(opts?: {
         resolve({
           ok: false,
           timedOut: true,
-          error: 'Mạng chậm chưa kịp đồng bộ lên đám mây. Hãy thử lại hoặc tải file sao lưu JSON trước khi đăng xuất.',
+          error:
+            'Mạng hơi chậm nên chưa kịp lưu bài học mới nhất lên đám mây. Dữ liệu vẫn còn trên máy — bạn thử lại hoặc tải tệp sao lưu dự phòng trước khi đăng xuất nhé.',
         });
       }, timeoutMs);
     });

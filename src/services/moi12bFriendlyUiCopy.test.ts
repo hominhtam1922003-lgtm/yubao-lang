@@ -19,7 +19,9 @@ import {
 } from '../components/ParentGateModal';
 import { closeSignOutConfirmModal, openSignOutConfirmModal } from '../components/SignOutConfirmModal';
 import { renderProfileScreen } from '../screens/ProfileScreen';
+import { mapFirebaseError } from './authService';
 import { clearAllDbStores, resetDbHandle } from './db';
+import { validateAndSanitizeBackup } from './securityGuard';
 import { saveSettings } from './srsEngine';
 import { resetStorageDiagnosticsForTests } from './storageGuard';
 
@@ -37,11 +39,30 @@ const FORBIDDEN_UI_COPY_PATTERNS: Array<{ label: string; re: RegExp }> = [
   { label: 'mã kiểm tra toàn vẹn', re: /mã kiểm tra toàn vẹn/i },
   { label: 'Firestore Rules', re: /Firestore Rules/i },
   { label: 'Firebase Console', re: /Firebase Console/i },
-  { label: 'reCAPTCHA', re: /reCAPTCHA/i },
+  { label: 'reCAPTCHA', re: /\breCAPTCHA\b/ },
   { label: 'mốc xóa chống hồi sinh', re: /mốc xóa chống hồi sinh/i },
   { label: 'IRT về dải mặc định', re: /IRT về dải mặc định/i },
   { label: 'điều kiện trạng thái', re: /điều kiện trạng thái/i },
+  { label: 'gói Blaze', re: /gói Blaze/i },
+  { label: 'Authorized domains', re: /Authorized domains/i },
+  { label: 'Prototype Pollution', re: /Prototype Pollution/i },
+  { label: 'thao tác hơi nhanh', re: /thao tác hơi nhanh/i },
+  { label: 'không còn hiệu lực', re: /không còn hiệu lực/i },
 ];
+
+/** Các cụm cấm cho tầng dịch vụ (ngoại trừ 3 cụm `mã kiểm tra toàn vẹn` đang được Block K assert trực tiếp trong `securityGuard.ts`). */
+const FORBIDDEN_SERVICE_COPY_PATTERNS = FORBIDDEN_UI_COPY_PATTERNS.filter(
+  (r) => r.label !== 'mã kiểm tra toàn vẹn',
+);
+
+function scanServiceCopyViolations(src: string): string[] {
+  const codeOnly = stripTsComments(src);
+  const hits: string[] = [];
+  for (const rule of FORBIDDEN_SERVICE_COPY_PATTERNS) {
+    if (rule.re.test(codeOnly)) hits.push(rule.label);
+  }
+  return hits;
+}
 
 function stripTsComments(src: string): string {
   return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
@@ -186,5 +207,83 @@ describe('MỚI-12B (phần UI Tab B): Xoá văn hành chính & thuật ngữ k�
     } finally {
       cleanup();
     }
+  });
+
+  it('4. MỚI-12B (tầng dịch vụ): quét tĩnh authService.ts & securityGuard.ts sạch văn hành chính/kỹ thuật', () => {
+    for (const rel of ['src/services/authService.ts', 'src/services/securityGuard.ts']) {
+      const src = fs.readFileSync(path.resolve(REPO_ROOT, rel), 'utf8');
+      expect(scanServiceCopyViolations(src), `${rel} still contains bureaucratic/technical copy`).toEqual([]);
+    }
+    // Thử răng cổng dịch vụ với chuỗi gieo lỗi
+    expect(scanServiceCopyViolations(`return 'Lỗi reCAPTCHA trên Firebase Console (gói Blaze)';`)).toEqual([
+      'Firebase Console',
+      'reCAPTCHA',
+      'gói Blaze',
+    ]);
+  });
+
+  it('5. MỚI-12B (tầng dịch vụ): mapFirebaseError & validateAndSanitizeBackup trả tiếng Việt đời thường, không lộ mã nội bộ', () => {
+    const authCodes = [
+      'permission-denied',
+      'unauthenticated',
+      'unavailable',
+      'deadline-exceeded',
+      'resource-exhausted',
+      'invalid-argument',
+      'failed-precondition',
+      'aborted',
+      'auth/invalid-verification-code',
+      'auth/code-expired',
+      'auth/too-many-requests',
+      'auth/quota-exceeded',
+      'auth/operation-not-allowed',
+      'auth/billing-not-enabled',
+      'auth/unauthorized-domain',
+      'auth/captcha-check-failed',
+      'auth/network-request-failed',
+      'auth/internal-error',
+      'auth/redirect-operation-pending',
+      'auth/invalid-action-code',
+      'auth/missing-password',
+      'auth/user-disabled',
+      'auth/requires-recent-login',
+    ];
+    for (const code of authCodes) {
+      const msg = mapFirebaseError({ code });
+      expect(scanServiceCopyViolations(msg), `mapFirebaseError(${code}) => "${msg}"`).toEqual([]);
+      expect(msg.length).toBeGreaterThan(15);
+    }
+
+    // Nhánh default không lộ mã gốc (auth/weird-code) hay chuỗi tiếng Anh Firebase
+    const fallbackMsg = mapFirebaseError({ code: 'auth/weird-code', message: 'Firebase: Error (auth/weird-code).' });
+    expect(fallbackMsg).not.toContain('auth/weird-code');
+    expect(fallbackMsg).not.toContain('Firebase:');
+    expect(scanServiceCopyViolations(fallbackMsg)).toEqual([]);
+
+    // Nhánh requested action is invalid trên di động giữ hướng dẫn Safari/Chrome nhưng bỏ "không hợp lệ" & "Vui lòng"
+    const mobileErr = mapFirebaseError(new Error('The requested action is invalid.'));
+    expect(mobileErr).toContain('Safari/Chrome');
+    expect(scanServiceCopyViolations(mobileErr)).toEqual([]);
+
+    // securityGuard: các nhánh lỗi đều trả tiếng Việt đời thường, giữ nguyên mã `code`
+    const emptyRes = validateAndSanitizeBackup('', true);
+    expect(emptyRes.ok).toBe(false);
+    expect(emptyRes.code).toBe('empty');
+    expect(scanServiceCopyViolations(emptyRes.error ?? '')).toEqual([]);
+
+    const bigRes = validateAndSanitizeBackup('x'.repeat(600_000), true);
+    expect(bigRes.ok).toBe(false);
+    expect(bigRes.code).toBe('payload-too-large');
+    expect(scanServiceCopyViolations(bigRes.error ?? '')).toEqual([]);
+
+    const protoRes = validateAndSanitizeBackup('{"__proto__":{"polluted":true}}', true);
+    expect(protoRes.ok).toBe(false);
+    expect(protoRes.code).toBe('prototype-pollution');
+    expect(scanServiceCopyViolations(protoRes.error ?? '')).toEqual([]);
+
+    const futureRes = validateAndSanitizeBackup(JSON.stringify({ version: 99, progress: {}, settings: {} }), false);
+    expect(futureRes.ok).toBe(false);
+    expect(futureRes.code).toBe('schema-version-unsupported');
+    expect(scanServiceCopyViolations(futureRes.error ?? '')).toEqual([]);
   });
 });

@@ -226,7 +226,7 @@ describe('UAT Google Sign-In Mobile Redirect & authDomain Hardening (Tab B)', ()
     expect(safeStorageGetItem(PENDING_GOOGLE_REDIRECT_KEY)).toBeNull();
     // AuthModal bridge tự mở lại modal hiển thị lỗi tiếng Việt dễ hiểu
     expect(document.querySelector('[role="dialog"]')).not.toBeNull();
-    expect(document.querySelector('[role="dialog"]')?.textContent).toContain('Phiên đăng nhập Google không hợp lệ');
+    expect(document.querySelector('[role="dialog"]')?.textContent).toContain('Phiên đăng nhập Google vừa bị gián đoạn');
     closeAuthModal();
 
     // --- Nhánh C: Huỷ giữa chừng (getRedirectResult trả null khi đang có cờ pending) -> báo rõ trong modal ---
