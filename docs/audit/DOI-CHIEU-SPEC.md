@@ -1,85 +1,58 @@
-# BẢNG ĐỐI CHIẾU THI CÔNG THEO SPEC (BẢN CẬP NHẬT ĐỢT 3) — YUBAO LANG
+# BẢNG ĐỐI CHIẾU THI CÔNG THEO SPEC (BẢN CẬP NHẬT ĐỢT 4 — LƯỢT N-1) — YUBAO LANG
 
 - **Người lập:** Tab N (Nghiên cứu / Đặc tả) — **không sửa code, không tự lật trạng thái bảng**.
-- **Thời điểm đối chiếu:** 09/12/2026 (~18:15) trên cây local tại `HEAD` commit `d66c4ac2`.
-- **Trọng tâm cập nhật đợt 3:**
-  - **`YL-026`** *(Tab A — `c145db8d`, vừa lật `CHỜ NGHIỆM THU`)*: lọc cứng chồng lấn nghĩa `detectSenseOverlap` trong ZH/EN/JA pickers, `match-pairs` & `mockExamGenerator`.
-  - **Các vá lệch `YL-153` & `YL-154` / `YL-035`** *(Tab B — `606ad899` `CHỜ NGHIỆM THU`, `7c85db91` nối đủ 28 bài `dictation` qua `ListeningCycle4Step`)*.
-  - **`YL-048` nâng cache `v4`**: kiểm chứng trực tiếp `releaseVersion.ts:11` & `public/sw.js:3` (**chưa nâng — vẫn đang `v3`**).
-  - **Cập nhật tiến triển vá lệch từ đợt 2:** **`YL-141` (`29561788`) đã vá xong 100% khớp nối `SettingsRecord` + trang tĩnh `public/privacy/index.html` + dọn metadata Store**; **`YL-100` (`7692c5f5`)** Tab A hoàn thiện thêm `taught_set` & `gradeMockExamAttempt`, nhưng **`MockTestScreen.ts` vẫn chưa nối**.
+- **Thời điểm đối chiếu:** 09/12/2026 (~18:17) trên cây local tại `HEAD` commit `e54f997b`.
+- **Trọng tâm đối chiếu Lượt N-1:**
+  - **`YL-100` phần UI (`MockTestScreen.ts`)**: xác minh trực tiếp — **CHƯA nối vào `mockExamGenerator.ts`** (Tab A xong 100% ở `7900b579` + `7692c5f5`, `MockTestScreen.ts` chưa đổi từ sau `a893e081`).
+  - **Vá lệch `YL-141` (`29561788`)**: **ĐÃ VÁ XONG 100%** khớp nối `SettingsRecord` + trang tĩnh `public/privacy/index.html` + dọn metadata Store.
+  - **`YL-154` (`7d95413c` + `7c85db91` + `dafd69c1`)**: **hoàn tất phần `(a)`** (28 bài `dictation` + Extensive Listening ≥ 95% trên 4 màn `Stories`/`Radio` ZH/EN/JA); ghi rõ 3 điểm lệch nhỏ ở `(a)` và 3 phần `(b)/(c)/(d)` chưa thi công.
+  - **Bổ sung mã vừa hạ cánh:** `YL-026` (`c145db8d`), `YL-153` (`606ad899`), `YL-105` engine (`1f1fe34e`), `YL-048` cache (`v3` chưa nâng `v4`), `bdf76b43` (1.590 file nét viết).
 - **Tính chất tài liệu:** **Tài liệu kỹ thuật hỗ trợ Gaia nghiệm thu — KHÔNG phải phán quyết đóng/trả mã.** Gaia tự kiểm định độc lập và quyết định trên `BANG-TRANG-THAI.md`.
 
 ---
 
-## Phần A — Tổng hợp nhanh mức khớp SPEC tại `d66c4ac2`
+## Phần A — Tổng hợp nhanh mức khớp SPEC tại `e54f997b`
 
-### Nhóm 1 — Các mã trọng tâm đợt 3 & điểm vá lệch mới nhất
-
-| Mã | Commit trên cây & Trạng thái bảng | Mức khớp SPEC | Đã làm đúng trọng tâm | Điểm lệch / thiếu cần Gaia chú ý |
+| Mã | Commit trên cây | Mức khớp SPEC | Đã làm đúng trọng tâm | Điểm lệch / thiếu cần Gaia chú ý |
 |---|---|---|---|---|
-| **`YL-026`** | `c145db8d` *(A)* · `CHỜ NGHIỆM THU` *(bảng còn ghi `ĐANG LÀM`? Đã có commit test 224 dòng)* | **~95%** *(xong toàn bộ câu sinh động)* | `distractorDiagnostics.ts:201` (`length >= 1`); `duoSessionGenerator.ts:664-805, 1096` & `langCourseEngine.ts:684-805, 959` mặc định `avoidSenseOverlap = true` (giữ luật `YL-001` không rò ngoài `allowedPool`); `mockExamGenerator.ts:25, 163, 247` (`7692c5f5`); test toàn kho `yl026SenseOverlapFilter.test.ts` (224 dòng) | **2 lưu ý phạm vi:** (1) Các câu trắc nghiệm **đóng cứng `choices`** trong `lessons.json` (`patterns`/`exercises`) không đi qua 2 picker động (cần dựa cổng nội dung C/K); (2) Phần `detectSenseOverlap` trong `mockExamGenerator.ts` chưa có hiệu lực live trên màn Thi thử vì `MockTestScreen.ts` chưa gọi `mockExamGenerator.ts` (`YL-100`). |
-| **`YL-153`** | `05c67759` *(A)* + `dafd69c1` + **`606ad899`** *(B)* · `CHỜ NGHIỆM THU` | **~92%** *(đã vá xong cổng `GrammarSpotlight`)* | `FreeProductionCard.ts` (+56 dòng) thêm `grammarTitle`, `grammarFormula`, nút **`[data-fp-grammar-complete]`** khoá tới khi đạt ≥ 1 câu; `DuoLessonScreen.ts:1430-1448` & `LangLessonScreen.ts:1223-1244` truyền đủ `grammarId`, `grammarMustMatchRe`, `productionPromptVi`, gộp ví dụ ngữ pháp vào `forbiddenExampleSentences`; `yl153FreeProductionUi.test.ts` (157 dòng) | **Lệch nhẹ vị trí:** `FreeProductionCard` vẫn gắn ở màn tổng kết cuối bài (`summary`) cho `lessonWords[0]` (không khoá nút thoát bài tổng và `duoSessionGenerator.ts` chưa có dạng câu `'free-production'` xen giữa bài); tuy nhiên cổng nút `Hoàn thành ngữ pháp` & `recordFreeProductionPass` đã đáp ứng gần trọn `SPEC-VONG-HOC.md` Mục 2.1. |
-| **`YL-154` / `YL-035`** | `dafd69c1` + **`7c85db91`** *(B)* · `YL-154` `ĐANG LÀM` | **`YL-035`: ~98%** · **`YL-154`: ~55%** *(~85% mục `(a)`, 0% `(b)/(c)/(d)`)* | **`7c85db91` đã vá lỗ hổng lớn:** nối đủ **28/28 bài `dictation`** thật qua `mountListeningCycle4Step` trong `RadioScreen.ts` (+109 dòng), thêm chế độ chọn thẻ `tiles` cho trẻ `4–11` (`DT2-002`), chấp nhận cả Hán tự & Pinyin (`acceptedPinyinAnswer`), `yl035DictationUi.test.ts` (190 dòng) | **Còn lệch / đang làm:** (1) Chưa có commit **Extensive Listening ≥ 95%** (Tab B đang làm); (2) `DuoLessonScreen.ts:2100, 2270` & `LangLessonScreen` vẫn chỉ có stepper tĩnh + nút `Nghe lại 1,0×` không khoá `Tiếp tục` (28 bài dictation gắn ở `RadioScreen`); (3) `ListeningCycle4Step.ts:360` nhảy thẳng `step = 'replay'` khi nộp Bước 2 (bỏ qua pill active `'diff'`); (4) Chưa có `(b)` Retention 14 ngày, `(c)` Shadowing Waveform (`YL-012`), `(d)` 2 drill EN/JA. |
-| **`YL-048`** *(bump cache `v4`)* | `8f567e54` *(C)* · `CHỜ NGHIỆM THU` | **~95%** *(xong 100% C, **VẪN CHƯA nâng cache `v4`**)* | 30 file ZH + 496 MP3 + 17 slow + Whisper 30/30 + hard error gate `LATIN_TOKENS_IN_ZH` | **CHƯA VÁ (`CHƯA ĐẠT` phần K):** kiểm trực tiếp tại `d66c4ac2` xác nhận `src/config/releaseVersion.ts:11` và `public/sw.js:3` **VẪN LÀ `'yubao-lang-audio-v3'`** — chưa nâng lên `'yubao-lang-audio-v4'`! |
-| **`YL-100`** | `7900b579` + **`7692c5f5`** *(A)* · `CHỜ NGHIỆM THU` *(phần A)* | **~60%** *(xong 100% engine A, **VẪN CHƯA nối UI B**)* | `7692c5f5` nâng cấp hoàn chỉnh `mockExamGenerator.ts` (+617 dòng): ưu tiên `taught_set`, `gradeMockExamAttempt` chấm chỉ trên `taught_set` (mẫu số 0 = 0%, tách `weakestSection < 75%`), lọc `detectSenseOverlap`, +89 dòng test | **LỆCH CHÍNH GIỮ NGUYÊN:** `src/screens/MockTestScreen.ts` vẫn có **0 dòng import** `mockExamGenerator` / `buildMockExamBlueprint` / `gradeMockExamAttempt` — màn live vẫn chạy hàm nội bộ cũ `buildMockExamQuestions()` (không lọc tuổi, không lọc đồng âm Pinyin, không dùng `taught_set`, chưa có nút ôn kỹ năng yếu nhất ở `:461-484`). |
-| **`YL-141` & `YL-140`** | `e88b14e5` + `3af24447` + `a21a2dcc` + **`29561788`** *(A+B)* · `CHỜ NGHIỆM THU` | **~99%** *(**ĐÃ VÁ XONG** điểm lệch đợt 2!)* | **`29561788` đã vá dứt điểm 100%:** `privacyConsent.ts:51-58` gọi `saveSettings({ privacyPolicyVersion, privacyConsentAt })` nối khít vào `SettingsRecord` của `a21a2dcc`; tạo trang HTML tĩnh `public/privacy/index.html` (186 dòng) song song `#/privacy`; thêm checkbox phụ huynh riêng ở `AuthModal.ts`; xoá sạch `"chuẩn Duolingo"` & `"HSK 1–4 / A1–B2 / N5–N3"` ở `index.html:12,17` & `manifest.webmanifest:4` | **0 lỗi kỹ thuật lệch SPEC.** Chỉ còn mục ngoài code cho user: xác nhận hộp thư thật `privacy@yubao.online` (`privacyConsent.ts:18`) & điền tên chủ thể pháp lý thật vào `public/privacy/index.html`. |
-
-### Nhóm 2 — Trạng thái ngắn gọn các mã SPEC còn lại (đã đối chiếu từ đợt 1–2)
-
-| Mã | Mức khớp SPEC hiện tại | Ghi chú cập nhật tại `d66c4ac2` |
-|---|---|---|
-| **`YL-046`**, **`YL-078`**, **`YL-096`**, **`YL-135`** | **~98–100%** | Cả 2 tầng A+B/C đều đã nối đủ; giữ 2 lưu ý cạnh nhỏ từ đợt 2 (`authService.ts:1292-1304` tombstone `requires-recent-login` ở `YL-096`; `registerVoiceCloudPolicyGuard` toàn cục ở `main.ts` cho `YL-135`). |
-| **`YL-064`** | **~95%** | Lệch nhỏ giữ nguyên: `LangLessonScreen.ts` vẫn chưa có `[data-audio-autoplay-prompt]` cho `'autoplay-blocked'`. |
-| **`YL-039`**, **`YL-042`**, **`YL-084`**, **`YL-090`**, **`YL-043`**, **`YL-054`**, **`YL-071`**, **`YL-099`** | **Đã có code + test** | `YL-042` nay đã sạch cả ở `index.html` & `manifest.webmanifest` nhờ `29561788`. |
-| **`YL-111`** *(gộp `DT2-020`)* | **`CHƯA LÀM` (0%)** | Mã SPEC duyệt ở lượt 8 duy nhất chưa có commit thi công trên cây. |
+| **`YL-100`** *(UI + Engine)* | `7900b579` + `7692c5f5` *(A)* · **UI B chưa có commit** | **~60% tổng** *(A: 100%, **B: 0% phần nối**)* | Tab A xong trọn `mockExamGenerator.ts` (`buildMockExamBlueprint` 16 câu 4×4, ưu tiên `taught_set`, `ageContentGate`, chặn đồng âm Pinyin/Kana & `detectSenseOverlap`, lọc 8 EN + 1 JA template, `gradeMockExamAttempt` tách `weakestSection < 75%`) + `yl100MockExam.test.ts` | **LỆCH CHÍNH (UI chưa nối):** `src/screens/MockTestScreen.ts` dừng từ `a893e081`, có **0 dòng import** `mockExamGenerator.ts` — `startExam()` (`:357`) vẫn gọi hàm nội bộ cũ `buildMockExamQuestions()` (`:51-247`) chưa lọc tuổi/đồng âm/template/taught_set, và màn kết quả (`:461-484`) chưa hiển thị nút gợi ý ôn kỹ năng yếu nhất (`< 75%`). |
+| **`YL-141`** *(+ `YL-140`)* | `e88b14e5` + `3af24447` + `a21a2dcc` + **`29561788`** *(A+B)* | **~99%** *(**ĐÃ VÁ XONG** lệch đợt 2)* | `privacyConsent.ts:51-58` đã gọi `await saveSettings({ privacyPolicyVersion, privacyConsentAt })` nối khít vào `SettingsRecord` (`a21a2dcc`); tạo trang tĩnh `public/privacy/index.html` (186 dòng) song song `#/privacy`; `AuthModal.ts` khoá cứng checkbox `checked=false` + thêm checkbox phụ huynh riêng; xoá sạch `"chuẩn Duolingo"` & `"HSK 1–4 / A1–B2 / N5–N3"` ở `index.html:12,17` & `manifest.webmanifest:4` | **0 lỗi kỹ thuật lệch SPEC.** Chỉ còn mục ngoài code cho user: xác nhận hộp thư `privacy@yubao.online` (`privacyConsent.ts:18`) hoạt động thật và điền tên chủ thể pháp lý thật vào `public/privacy/index.html`. |
+| **`YL-154`** *(+ `YL-035`)* | `dafd69c1` + `7c85db91` + **`7d95413c`** *(B)* | **Phần `(a)`: ~94%** · **Toàn mã `YL-154`: ~58%** | `ListeningCycle4Step.ts` cài đủ 4 bước + `tiles` cho trẻ `4–11` + Pinyin; `7c85db91` nối đủ **28/28 bài `dictation`** (`YL-035`) vào `RadioScreen.ts`; **`7d95413c`** dựng `extensiveListeningCoverage.ts` (157 dòng) đủ 3 ngưỡng (`>= 95%`, `85..94%`, `< 85%`) + sắp xếp ưu tiên trên cả 4 màn `Stories`/`Radio`/`LangStories`/`LangRadio` + test 160 dòng | **3 lệch nhỏ ở `(a)` + 3 phần chưa làm:** (1) `LangRadioScreen.ts:34-41` & `LangStoriesScreen.ts:27-35` chỉ tính `knownLangTokens` từ unit đã xong trong `doneSet`, **chưa gom thêm thẻ FSRS đã ôn** như comment `extensiveListeningCoverage.ts:3`; (2) `ListeningCycle4Step.ts:360` nhảy `step = 'replay'` khi nộp Bước 2 (bỏ qua pill active `'diff'`), và `DuoLessonScreen.ts:2100, 2270` / `LangLessonScreen` không khoá `Tiếp tục` chờ `replayCompleted`; (3) **0% code** cho `(b)` Retention 14 ngày, `(c)` Shadowing Waveform (`YL-012`), `(d)` 2 drill L1 EN/JA. |
+| **`YL-153`** | `05c67759` *(A)* + `dafd69c1` + **`606ad899`** *(B)* | **~92%** | `FreeProductionCard.ts` có cổng `GrammarSpotlight` (`[data-fp-grammar-complete]` khoá tới khi đạt ≥ 1 câu), `DuoLessonScreen.ts:1430-1448` & `LangLessonScreen.ts:1223-1244` truyền đủ `grammarMustMatchRe`/`productionPromptVi` + gộp ví dụ ngữ pháp chống copy | **Lệch nhẹ vị trí:** vẫn gắn ở màn tổng kết (`summary`) cho `lessonWords[0]`, chưa phải loại câu `'free-production'` xen trong vòng bài (`duoSessionGenerator.ts`) và chưa chặn nút rời bài tổng. |
+| **`YL-026`** | **`c145db8d`** *(A)* + `7692c5f5` | **~95%** | `distractorDiagnostics.ts:201`, `duoSessionGenerator.ts:664-805, 1096`, `langCourseEngine.ts:684-805, 959`, `mockExamGenerator.ts:25, 163, 247` lọc cứng `avoidSenseOverlap = true` (giữ `YL-001`) + test toàn kho 224 dòng | (1) Không phủ các câu `choices` đóng cứng trong JSON nội dung; (2) Nhánh `mockExamGenerator.ts` chưa chạy live vì `MockTestScreen.ts` chưa nối (`YL-100`). |
+| **`YL-105`** | **`1f1fe34e`** *(A)* | **~50%** *(xong engine A, bàn giao B/C)* | `src/services/nearSynonymEngine.ts` (466 dòng) + nối vào `duoSessionGenerator.ts`/`langCourseEngine.ts` + test 93 dòng | Đã ghi rõ bàn giao UI cho Tab B & nội dung cho Tab C (đồng thời trùng phần nội dung với `YL-151` `usageNoteVi`). |
+| **`YL-048`** *(cache `v4`)* | `8f567e54` *(C)* | **~95%** *(xong C, **CHƯA nâng cache `v4`**)* | 30 file ZH + 496 MP3 + 17 slow + Whisper 30/30 + hard error gate | **CHƯA VÁ:** `src/config/releaseVersion.ts:11` & `public/sw.js:3` vẫn là **`'yubao-lang-audio-v3'`**. |
+| **`YL-046` / `078` / `096` / `135`** | Đủ cả 2 tầng A+B/C | **~98–100%** | Khớp SPEC ở cả engine & UI | Lưu ý nhỏ: `YL-064` thiếu `[data-audio-autoplay-prompt]` trên `LangLessonScreen.ts`; `YL-096` lưu ý tombstone `requires-recent-login` ở `authService.ts:1292-1304`. |
+| **`YL-111`** | Đang làm dở trong working tree *(chưa commit)* | **Đang thi công** | Xuất hiện các tệp untracked `cjkFontPolicy.ts`, `extract-cjk-corpus-codepoints.mjs` | Chưa commit — chưa tính đối chiếu nghiệm thu. |
 
 ---
 
-## Phần B — Chi tiết đối chiếu kỹ thuật đợt 3 (trích dẫn `file:dòng`)
+## Phần B — Chi tiết đối chiếu Lượt N-1 (trích dẫn `file:dòng`)
 
-### 1. `YL-026` — Chặn đa đáp án thật do chồng lấn nghĩa (`sense-overlap`) — Commit `c145db8d` + `7692c5f5`
-- **Đã làm đúng yêu cầu:**
-  1. `src/services/distractorDiagnostics.ts:198-201`: sửa bộ tách nghĩa `extractMeaningSenses` từ `.filter((s) => s.length >= 2)` sang `.filter((s) => s.length >= 1)` để không bỏ lọt nghĩa tiếng Việt cực ngắn.
-  2. `src/services/duoSessionGenerator.ts:660-805`: thêm tuỳ chọn `avoidSenseOverlap?: boolean` (mặc định **`true`**) vào `pickSmartDistractors()`, duy trì `chosenMeanings: string[] = [target.meaningVi]` và chặn mọi ứng viên chồng lấn nghĩa với cả target lẫn distractor đã chọn (`:702, :773`). Bảo toàn bất biến `YL-001` bằng cách chỉ nới lỏng `enforceSenseFilter = false` bên trong chính `primaryPool` khi bể đã học quá nhỏ (`:789-791`), không rò ra `stagePool` trái phép.
-  3. `src/services/duoSessionGenerator.ts:1096` & `src/services/langCourseEngine.ts:959`: chặn chồng lấn nghĩa trong cả bài ghép cặp `match-pairs` 4×2 (ZH/EN/JA).
-  4. `src/services/langCourseEngine.ts:681-805`: đồng bộ đầy đủ `avoidSenseOverlap = true` vào `pickSmartLangDistractors()` cho EN và JA.
-  5. `src/services/mockExamGenerator.ts:25, 163, 187, 247, 275, 348, 375, 463, 632, 658, 748`: đã nối `detectSenseOverlap` (`avoidSenseOverlap: true`) vào cả 3 ngôn ngữ của bộ sinh đề thi nội bộ.
-  6. `src/services/yl026SenseOverlapFilter.test.ts` (224 dòng): kiểm thử trực tiếp trên dữ liệu thật ZH/EN/JA + cặp `match-pairs`.
-- **Lệch / Giới hạn còn tồn tại cần Gaia ghi nhận:**
-  1. **Không phủ câu trắc nghiệm có `choices` đóng cứng trong JSON nội dung** (`lessons.json` `patterns` / `exercises`) — chỉ phủ 100% câu sinh động. (Các câu đóng cứng phải kiểm qua cổng nội dung `qa:content`.)
-  2. **Nhánh `mockExamGenerator.ts` chưa chạy trên UI thực tế** vì `MockTestScreen.ts` chưa gọi `buildMockExamBlueprint()` (`YL-100`).
-  3. **`BANG-TRANG-THAI.md` chưa đồng bộ trạng thái?** *(Kiểm lúc `c6c3a807` bảng ghi `ĐANG LÀM`, nhưng `c145db8d` đã cập nhật `BANG-TRANG-THAI.md` +6/-6 dòng ngay sau đó — Gaia đối chiếu log thực tế.)*
+### 1. `YL-100` phần UI (`MockTestScreen.ts`) vs `SPEC-YL-100-DE-THI-THU-NOI-BO.md`
+- **Kiểm tra lịch sử commit:** 3 commit gần nhất của `src/screens/MockTestScreen.ts` là `a893e081` (`YL-042`), `76bb92b0` (`YL-078`), `8da402bc` (`YL-052`). **Chưa có commit nào của Tab B sau `7900b579` / `7692c5f5`!**
+- **Danh sách lệch cụ thể tại `src/screens/MockTestScreen.ts`:**
+  1. `:1-37` & `:51-247` & `:357`: không import `buildMockExamBlueprint` hay `gradeMockExamAttempt` từ `src/services/mockExamGenerator.ts`; vẫn chạy hàm cục bộ cũ `buildMockExamQuestions()`:
+     - `:59-73`: không lọc `ageContentGate` theo `settings.ageBand` → trẻ `7-11` vẫn có thể gặp từ người lớn khi thi thử.
+     - `:91-102`: phần Nghe hiểu ZH không lọc đồng âm Pinyin và không lọc `detectSenseOverlap`.
+     - `:200-221`: phần Ngữ pháp & Đọc hiểu EN/JA vẫn dùng logic cũ (lọt 5 khung EN + khung `会話で` JA, không chống lặp `sourceItemId`, không ưu tiên `taught_set`).
+  2. `:334-336` & `:443-484`: vẫn tính điểm gộp trên cả 16 câu mà chưa gọi `gradeMockExamAttempt` (tách số câu ngoài `taught_set`), và **chưa đánh dấu kỹ năng yếu nhất (`< 75%`) + nút gợi ý luyện đúng kỹ năng yếu đó** (`SPEC-YL-100` §2.2.2).
+  3. **Khuyến nghị cho Gaia:** chỉ duyệt **phần engine Tab A** của `YL-100`; **chưa thể đóng trọn `YL-100`** cho tới khi Tab B nối xong `MockTestScreen.ts` vào `buildMockExamBlueprint` + `gradeMockExamAttempt`.
 
-### 2. Vá lệch `YL-153` (`606ad899`) & `YL-154` / `YL-035` (`7c85db91`)
-- **`YL-153` (`606ad899` — đã vá rất sát `SPEC-VONG-HOC.md` Mục 2.1):**
-  - Đã thêm đầy đủ cổng `GrammarSpotlight`: `FreeProductionCard.ts` render nút `[data-fp-grammar-complete]` bị khoá `disabled` cho tới khi `passed === true`; `DuoLessonScreen.ts:1430-1448` và `LangLessonScreen.ts:1223-1244` truyền `grammarId`, `grammarMustMatchRe`, `productionPromptVi` và gộp ví dụ ngữ pháp vào `forbiddenExampleSentences`; có test `yl153FreeProductionUi.test.ts` (157 dòng).
-  - **Lệch nhẹ còn lại:** `FreeProductionCard` nằm ở màn tổng kết (`summary`) sau khi kết thúc lượt câu hỏi (user vẫn có thể bấm rời bài học mà không hoàn thành thẻ ngữ pháp nếu không chạm vào), và `duoSessionGenerator.ts` chưa sinh loại câu `'free-production'` xen trong vòng bài.
-- **`YL-035` + `YL-154(a)` (`7c85db91` — bước tiến lớn):**
-  - Đã hoàn thiện `ListeningCycle4Step.ts` (thêm `acceptedPinyinAnswer` với `normalizePinyinCompact`, thêm chế độ thẻ chạm `tiles` cho nhóm `4-6`/`7-11` đúng `DT2-002` & `SPEC-VONG-HOC.md` §3.1).
-  - Đã nối **28/28 bài `dictation`** trong `content/stage-{1..4}/lessons.json` vào `RadioScreen.ts` đi qua đủ 4 bước bắt buộc (`yl035DictationUi.test.ts`, 190 dòng).
-  - **Điểm lệch / chưa xong cho `YL-154`:**
-    1. **Extensive Listening ≥ 95% (`SPEC-VONG-HOC` §3.1):** chưa thấy commit trên cây (Tab B đang làm).
-    2. **Vị trí gắn 28 bài `dictation` & màn bài học:** 28 bài gắn ở `RadioScreen.ts`; trong khi `DuoLessonScreen.ts:2100, 2270` & `LangLessonScreen.ts` vẫn chỉ hiển thị stepper tĩnh + nút `Nghe lại 1,0×` không khoá nút `Tiếp tục`.
-    3. **Nhảy trạng thái pill Bước 3 (`ListeningCycle4Step.ts:360`):** nộp Bước 2 vẫn gán thẳng `state.step = 'replay'`, làm pill `3. Đối chiếu` nhảy sang `done ✓` thay vì `active`.
-    4. **3 hạng mục mở rộng của `YL-154` chưa làm:** `(b)` Retention Check 14 ngày, `(c)` Shadowing Waveform (chặn bởi `YL-012`), `(d)` 2 drill EN/JA.
+### 2. Vá lệch `YL-141` (`29561788`) vs `SPEC-YL-141-NGHI-DINH-13.md`
+- **Các điểm đã vá đạt 100% so với báo cáo lệch đợt 2:**
+  1. `src/services/privacyConsent.ts:51-58`: `recordPrivacyConsent()` đã gọi `await saveSettings({ privacyPolicyVersion: record.policyVersion, privacyConsentAt: record.consentedAt })` → dữ liệu đồng ý nay đã chảy thẳng vào `SettingsRecord` (`db.ts:119-122`) và đồng bộ qua `MERGEABLE_SETTINGS_FIELDS` (`authService.ts:461-462`).
+  2. `public/privacy/index.html` (186 dòng): trang HTML tĩnh công khai song song `#/privacy` đáp ứng bot kiểm duyệt Google Play / Apple App Store.
+  3. `src/components/AuthModal.ts`: bổ sung checkbox đồng ý phụ huynh riêng (`parentalConsentAccepted`) cho hồ sơ trẻ em (`YL-140` / Điều 20 NĐ 13).
+  4. `index.html:12, 17` & `public/manifest.webmanifest:4`: xoá sạch nhãn hiệu `"chuẩn Duolingo"` và chuỗi `"HSK 1–4 / A1–B2 / N5–N3"`.
+- **Mục ngoài code còn lại (không phải lỗi code):** user xác nhận hộp thư thật `privacy@yubao.online` (`src/services/privacyConsent.ts:18`) và điền tên chủ thể pháp lý thật trong `public/privacy/index.html`.
 
-### 3. `YL-048` nâng cache `SW_AUDIO_CACHE_NAME` lên `v4` — **CHƯA LÀM**
-- Đo trực tiếp tại commit `d66c4ac2`:
-  - `src/config/releaseVersion.ts:11`: `export const SW_AUDIO_CACHE_NAME = 'yubao-lang-audio-v3';`
-  - `public/sw.js:3`: `const AUDIO_CACHE = 'yubao-lang-audio-v3';`
-- **Kết luận đối chiếu:** Cả 2 file **vẫn ở `v3`**, chưa được Tab K nâng lên `'yubao-lang-audio-v4'`. Vì `YL-048` (`8f567e54`) và `YL-073`/`DT2-016` đã ghi đè tại chỗ hàng trăm tệp MP3 giữ nguyên tên file cũ, bắt buộc nâng lên `'yubao-lang-audio-v4'` (và giữ đồng bộ ở cả `releaseVersion.ts:11` lẫn `public/sw.js:3`) trước khi phát hành chính thức.
-
-### 4. `YL-141` (`29561788`) — ĐÃ VÁ SẠCH LỆCH KHỚP NỐI ĐỢT 2
-- `src/services/privacyConsent.ts:51-58`: đã gọi `await saveSettings({ privacyPolicyVersion: record.policyVersion, privacyConsentAt: record.consentedAt })` — nối khít 100% vào schema `SettingsRecord` (`a21a2dcc`) và `MERGEABLE_SETTINGS_FIELDS` (`authService.ts:461-462`) để đồng bộ `backup_v3`!
-- `public/privacy/index.html` (186 dòng): đã tạo trang HTML tĩnh song song `#/privacy` cho bot kiểm duyệt Store.
-- `index.html:12,17` & `public/manifest.webmanifest:4`: đã xoá sạch `"chuẩn Duolingo"` và `"HSK 1–4 / A1–B2 / N5–N3"` — gỡ luôn 2 điểm chặn lớn `C2`/`C3` trong `CHECKLIST-NOP-STORE.md`!
-
----
-
-## Phần C — 3 việc lệch SPEC ưu tiên cao nhất còn lại ngay lúc này
-
-| Ưu tiên | Mã | File:Dòng cần xử lý | Việc còn thiếu | Tab |
-|---|---|---|---|---|
-| **1** | **`YL-100`** | `src/screens/MockTestScreen.ts:51-247, 357, 461-484` | Nối `buildMockExamBlueprint()` + `gradeMockExamAttempt()` (truyền `settings.ageBand` & `taught_set`), tách hiển thị câu ngoài `taught_set` và thêm nút gợi ý ôn kỹ năng yếu nhất (`< 75%`) | **Tab B** |
-| **2** | **`YL-048`** | `src/config/releaseVersion.ts:11`, `public/sw.js:3` | Nâng `SW_AUDIO_CACHE_NAME` / `AUDIO_CACHE` từ `'yubao-lang-audio-v3'` lên `'yubao-lang-audio-v4'` | **Tab K** |
-| **3** | **`YL-154`** | `StoriesScreen.ts`, `RadioScreen.ts`, `LangStoriesScreen.ts`, `LangRadioScreen.ts` | Hoàn tất bộ lọc Extensive Listening `≥ 95%` (đang làm), cân nhắc giữ trạng thái active Bước 3 `'diff'` trên `ListeningCycle4Step.ts`, và tách rõ phần `(b)/(c)/(d)` vào đợt sau `YL-012` | **Tab B** *(+ A sau `YL-012`)* |
+### 3. `YL-154` (`7d95413c` + `7c85db91`) vs `SPEC-VONG-HOC.md` §3
+- **Đã làm đúng SPEC §3.1 (Hạng mục `(a)`):**
+  1. `src/services/extensiveListeningCoverage.ts:1-157`: đủ 3 tier `extensive-ready` (`>= 95%`), `moderate` (`85%..94%`), `needs-prereq` (`< 85%`), `sortForExtensiveListening` (`:133-146`) đẩy bài ≥ 95% lên đầu, `renderExtensiveBadgeHtml` (`:149-157`) gắn `[data-extensive-badge]` và `[data-coverage-pct]`.
+  2. Đã tích hợp trên đủ **4/4 màn hình thư viện**: `StoriesScreen.ts`, `RadioScreen.ts`, `LangStoriesScreen.ts`, `LangRadioScreen.ts`, kèm bộ test 160 dòng (`yl154ExtensiveListening.test.ts`).
+  3. `7c85db91`: nối toàn bộ **28/28 bài `dictation`** (`YL-035`) qua `mountListeningCycle4Step` trong `RadioScreen.ts`, có chế độ thẻ chạm `tiles` cho trẻ `4–11` và chấp nhận Pinyin (`normalizePinyinCompact`).
+- **3 điểm lệch nhỏ ở `(a)` & phần chưa làm của `YL-154`:**
+  1. **Lệch nguồn `taught_set` (`LangRadioScreen.ts:33-41`, `LangStoriesScreen.ts:27-35`):** `knownLangTokens` chỉ gom từ các unit đã hoàn tất trong `doneSet` (`/^u(\d+):/`), **chưa cộng thêm thẻ FSRS đã ôn trong IndexedDB** (trái nhẹ với chú thích `extensiveListeningCoverage.ts:3` *"từ đã hoàn thành trong lộ trình + thẻ FSRS đã ôn"* — người học ôn từ lẻ qua `#/review` chưa được cộng vào `knownCoveragePct` của EN/JA).
+  2. **Lệch bước 3 & bài học (`ListeningCycle4Step.ts:360`, `DuoLessonScreen.ts:2100, 2270`):** nộp Bước 2 nhảy `state.step = 'replay'` (bỏ qua nhãn active Bước 3 `'diff'`); trên `DuoLessonScreen` / `LangLessonScreen` nút `Nghe lại 1,0×` vẫn là tuỳ chọn, không khoá nút `Tiếp tục`.
+  3. **3 hạng mục mở rộng của `YL-154` chưa làm:** `(b)` Retention Check 14 ngày (`unitCompletedAt`, `delayedRetentionPct`), `(c)` Shadowing Waveform (`YL-012`), `(d)` 2 drill L1 EN/JA (`enFinalConsonantDrill.ts`, `jaDurationDrill.ts`). Nếu Gaia nghiệm thu `7d95413c`, đề xuất ghi rõ **"Đạt phần `YL-154(a)`"** và giữ mở `YL-154(b)/(c)/(d)` (hoặc tách mã con) thay vì đóng cả 4 phần.
