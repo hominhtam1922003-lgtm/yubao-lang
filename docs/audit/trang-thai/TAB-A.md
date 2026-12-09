@@ -2,7 +2,17 @@
 
 > **Tuân thủ Luật Bảng Mới:** Tab A chỉ ghi trạng thái, gói bằng chứng Lượt 12, kết quả quét 0-caller và commit hash vào tệp này; **KHÔNG sửa trực tiếp `docs/audit/BANG-TRANG-THAI.md`** (chỉ Gaia tổng hợp và lật `ĐÃ ĐÓNG` vào bảng chính).
 
-- **Cập nhật lần cuối:** 09/12/2026 (~21:36, chốt `MỚI-12A` quét toàn bộ kho phiên âm EN `0 / 1.629` token lỗi ngoài chuẩn GenAm `f87a4645` + dựng & chạy Kiểm cơ học ngân hàng đáp án 3 ngôn ngữ trên `23.821` câu hỏi, vá dứt toàn bộ `52` lỗi sinh đề `26 ZH + 7 EN + 19 JA -> 0` tại `52b1dbf1`; `tsc = 0`, `qa:engine-probe` 26/26 PASS, `qa:display-toggles` 14/14 PASS, `wave1EngineGuards` 7/7 PASS).
+- **Cập nhật lần cuối:** 09/12/2026 (~21:42, hoàn tất **Kiểm tích hợp trước push** trên cây local gộp đủ 5 tab `HEAD = 931c774c`: **`0` lỗi tích hợp**, `tsc = 0`, `prereq:check = PASS`, `qa:regression = 176/176`, `qa:engine-probe = 6/6 tệp · 26/26 PASS`, toàn bộ Vitest toàn kho = **`129/129 tệp · 529/529 PASS (100%)`**; chốt đủ số đo `MỚI-12A` & Kiểm cơ học ngân hàng đáp án 3 ngôn ngữ).
+- **Kiểm tích hợp trước push trên cây local mới nhất (`HEAD = 931c774c` — đã gồm commit local của cả 5 tab A/B/C/K/N, kể cả Tab C `3b52c115` `YL-150` + `931c774c`, Tab B `be199e8f` `MỚI-12B` + `79bee85d` `D4`, Tab A `f87a4645` + `52b1dbf1`, Tab N `4d7f2b30` + `0ed802f5`, Tab K `15979cec`):**
+  - **Kết luận: XANH 100% — `0` lỗi thuộc Tab A, `0` xung đột/lỗi tích hợp từ 4 tab còn lại.**
+  - `npx tsc --noEmit` = **`0` lỗi**
+  - `npm run prereq:check` = **PASS** (`checksum=7732f399f118e479`, `zh=217/252/255`, `en=260`, `ja=259`)
+  - `npm run qa:regression` = **PASS (`176/176` mã ĐÃ ĐÓNG = `100%`, `testFilesScanned = 129`, `missingCount = 0`)**
+  - `npm run qa:engine-probe` = **PASS (`6/6` tệp · `26/26` ca trong `6,00s`)**
+  - Trọn bộ Vitest toàn kho (`npx vitest run`, bao gồm `exerciseAnswerIntegrityAudit.test.ts` `5/5`, `wave1EngineGuards.test.ts` `7/7`, `dt2018AdaptiveIpaGuard.test.ts` `4/4`, `qa:display-toggles` `14/14`, toàn bộ test engine & UI của 5 tab) = **PASS (`129/129` tệp · `529/529` ca · `100%` trong `192,55s`)**.
+- **Số liệu tổng kết 2 đợt kiểm soát trước khi đẩy (ghi đủ số):**
+  - **Quét token IPA tiếng Anh (`MỚI-12A` — `22807059`, `105a3b93`, `f87a4645`):** trước khi vá phát hiện **`3` token `ɒ`** trong `adaptiveLessonGenerator.ts:77/81` (đã sửa **`3/3 -> 0`**); quét toàn bộ **`1.629` chuỗi phiên âm Anh** ngoài whitelist (`1.314` `content/en/stage-1..4/words.json` + `67` `englishCourse.ts` + `6` `adaptiveLessonGenerator.ts` + `184` `langPhoneticLookup.ts` + `58` `foundationCourse.ts`) → **`0 / 1.629`** token ngoài bảng IPA chuẩn GenAm (`1` ký hiệu `ɒ` giữ chủ đích trong whitelist sư phạm `englishIpaData.ts`).
+  - **Kiểm cơ học ngân hàng đáp án 3 ngôn ngữ (`52b1dbf1`):** quét **`23.821` câu hỏi** (`9.478` ZH · `7.188` EN · `7.155` JA, gồm `1.595` câu tầng tĩnh + `22.226` câu tầng động) → phát hiện **`52` vi phạm cơ học ở tầng sinh đề (`26` ZH `duo-pat-*` chưa thuộc `taught_set` + `7` EN & `19` JA `distractor_tile_duplicates_answer`)**, `0` vi phạm tầng tĩnh, `0` lỗi phương án/cặp trùng hoặc nhiễu trùng đáp án → **đã xử lý dứt `52 / 52 -> 0` vi phạm** (`exerciseAnswerIntegrityAudit.test.ts` **5/5 PASS**; tách riêng biến đếm tham chiếu `522` EN / `333` JA `pattern-cloze` thuộc `unit.grammar` để Gaia rà Vòng Kiểm Nội Dung).
 - **Đối chiếu các run CI đỏ cùng Tab K (`TAB-K.md` Mục 1):**
   - **Kết luận: `0` lỗi thuộc Tab A.** Toàn bộ 3 run đỏ (`#48319211099` `25177d90`, `#48319842047` `173c7332`, `#48320518420` `eb7623c7`) đều XANH trọn Bước `#1–#16` và cùng gãy 1 điểm duy nhất tại Bước `#17` (`displayToggleWiringGate.test.ts:851` Test 7 `MỚI-12G` Tab B — đã vá ở `709b84e0`); điểm phụ Bước `#18` (`d2FeedbackAndPeekRespectToggle.test.ts:145`) đã được Tab K vá dứt ở `15979cec`.
   - **Số liệu xác nhận chạy lại trên `HEAD = 15979cec`:** `npx tsc --noEmit` = **`0` lỗi** · `npm run prereq:check` = **PASS** · `npm run qa:engine-probe` = **6/6 tệp · 25/25 PASS (`6,98s`)** · `npm run qa:display-toggles` = **3/3 tệp · 14/14 PASS (`12,77s`)** · `npm run qa:regression` = **176/176 PASS (`100%`)** · 11 bộ engine cốt lõi = **11/11 tệp · 55/55 PASS (`9,82s`)**.
@@ -11,7 +21,7 @@
   ```bash
   npm run qa:engine-probe
   ```
-  *(Tương đương `npx vitest run src/services/threeLangCoreLoopProbe.test.ts src/services/wave12ProductionWiringProbe.test.ts src/services/dt2018AdaptiveIpaGuard.test.ts src/services/recheckD5ZhProgressCounters.test.ts src/services/recheckD6D7SessionIntegrity.test.ts src/services/recheckMoi12dTelemetryConsumer.test.ts` — đo thực tế **6/6 tệp · 25/25 PASS** trong `~5,95s`, đồng thời nằm trong `npm test` và `npm run qa:regression` **176/176 = 100%**.)*
+  *(Tương đương `npx vitest run src/services/threeLangCoreLoopProbe.test.ts src/services/wave12ProductionWiringProbe.test.ts src/services/dt2018AdaptiveIpaGuard.test.ts src/services/recheckD5ZhProgressCounters.test.ts src/services/recheckD6D7SessionIntegrity.test.ts src/services/recheckMoi12dTelemetryConsumer.test.ts` — đo thực tế **6/6 tệp · 26/26 PASS** trong `~6,00s`, đồng thời nằm trong `npm test` **129/129 tệp · 529/529 PASS** và `npm run qa:regression` **176/176 = 100%**.)*
 
 ---
 
