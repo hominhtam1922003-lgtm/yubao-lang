@@ -44,6 +44,11 @@ import {
   getLangBrainState,
   predictSuccessProbability,
 } from './yubaoBrain';
+import {
+  buildNearSynonymContrastDrill,
+  langWordToNearSynonymUnit,
+  zhWordToNearSynonymUnit,
+} from './nearSynonymEngine';
 import { hydrateFlaggedContentItemIds, isFlaggedContentItem } from './weaknessProfile';
 
 export const MAX_SESSION_SUMMARY_WEAKNESSES = 3; // D-03
@@ -541,11 +546,53 @@ export function buildTargetedDiagnosticDrill(opts: {
   const seed = opts.seed ?? 20261209;
   const code = (opts.targetDiagCode || '').toLowerCase();
 
+  const isNearSynonymDrill =
+    code.includes('near-synonym') ||
+    code.includes('.vocab.contrast') ||
+    code.includes('.vocab.same-topic') ||
+    code.includes('.vocab.meaning');
+
   if (opts.lang === 'zh') {
     const pool = (opts.taughtZhWords ?? []).filter((w) => w && w.id && w.hanzi && w.pinyin && w.meaningVi);
     if (pool.length === 0) return [];
     const taughtIdSet = new Set(pool.map((w) => w.id));
     const targetTones = extractTargetToneDigits(code);
+
+    const questions: TargetedDrillQuestion[] = [];
+    if (isNearSynonymDrill) {
+      const contrastItems = buildNearSynonymContrastDrill('zh', pool.map(zhWordToNearSynonymUnit), {
+        count: desiredCount,
+        seed,
+      });
+      for (const cq of contrastItems) {
+        if (!taughtIdSet.has(cq.targetId) || !taughtIdSet.has(cq.contrastId)) continue;
+        const safeOpts: TargetedDrillOption[] = cq.options
+          .filter((o) => taughtIdSet.has(o.value))
+          .map((o) => ({
+            wordId: o.value,
+            label: o.label,
+            subLabel: o.sub,
+            isCorrect: o.value === cq.targetId,
+          }));
+        const correctOpt = safeOpts.find((o) => o.isCorrect);
+        if (!correctOpt || safeOpts.length < 2) continue;
+        questions.push({
+          id: cq.id,
+          lang: 'zh',
+          targetDiagCode: opts.targetDiagCode,
+          kind: 'meaning-to-hanzi',
+          targetWordId: cq.targetId,
+          promptVi: `${cq.promptVi} "${cq.sentenceBlanked}" (${cq.sentenceVi})`,
+          promptTarget: cq.sentenceBlanked,
+          promptPhonetic: cq.sentenceReading,
+          answer: correctOpt.label,
+          options: safeOpts,
+          distractorWordIds: safeOpts.filter((o) => !o.isCorrect).map((o) => o.wordId),
+          verifiedInTaughtSet: true,
+        });
+      }
+      if (questions.length >= desiredCount) return questions.slice(0, desiredCount);
+    }
 
     const isToneDrill = code.includes('.tone.') || code.includes('.sandhi.');
     const isLookalikeDrill = code.includes('.hanzi.lookalike') || code.includes('.hanzi.radical') || code.includes('.hanzi.homophone');
@@ -572,9 +619,8 @@ export function buildTargetedDiagnosticDrill(opts: {
     });
 
     const randomized = seededPickOrder(scored, seed).sort((a, b) => b.score - a.score);
-    const questions: TargetedDrillQuestion[] = [];
 
-    for (let i = 0; i < desiredCount; i++) {
+    for (let i = 0; questions.length < desiredCount; i++) {
       const target = randomized[i % randomized.length].word;
       const others = pool.filter((o) => o.id !== target.id && o.hanzi !== target.hanzi);
 
@@ -659,7 +705,42 @@ export function buildTargetedDiagnosticDrill(opts: {
   const isWrite = code.includes('.write.');
   const questions: TargetedDrillQuestion[] = [];
 
-  for (let i = 0; i < desiredCount; i++) {
+  if (isNearSynonymDrill) {
+    const contrastItems = buildNearSynonymContrastDrill(opts.lang, pool.map(langWordToNearSynonymUnit), {
+      count: desiredCount,
+      seed,
+    });
+    for (const cq of contrastItems) {
+      if (!taughtIdSet.has(cq.targetId) || !taughtIdSet.has(cq.contrastId)) continue;
+      const safeOpts: TargetedDrillOption[] = cq.options
+        .filter((o) => taughtIdSet.has(o.value))
+        .map((o) => ({
+          wordId: o.value,
+          label: o.label,
+          subLabel: o.sub,
+          isCorrect: o.value === cq.targetId,
+        }));
+      const correctOpt = safeOpts.find((o) => o.isCorrect);
+      if (!correctOpt || safeOpts.length < 2) continue;
+      questions.push({
+        id: cq.id,
+        lang: opts.lang,
+        targetDiagCode: opts.targetDiagCode,
+        kind: 'meaning-to-target',
+        targetWordId: cq.targetId,
+        promptVi: `${cq.promptVi} "${cq.sentenceBlanked}" (${cq.sentenceVi})`,
+        promptTarget: cq.sentenceBlanked,
+        promptPhonetic: cq.sentenceReading,
+        answer: correctOpt.label,
+        options: safeOpts,
+        distractorWordIds: safeOpts.filter((o) => !o.isCorrect).map((o) => o.wordId),
+        verifiedInTaughtSet: true,
+      });
+    }
+    if (questions.length >= desiredCount) return questions.slice(0, desiredCount);
+  }
+
+  for (let i = 0; questions.length < desiredCount; i++) {
     const target = randomized[i % randomized.length];
     const distractors = seededPickOrder(
       pool.filter((o) => o.id !== target.id && o.text !== target.text),

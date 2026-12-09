@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { ENGLISH_COURSE } from '../data/lang/englishCourse';
 import { JAPANESE_COURSE } from '../data/lang/japaneseCourse';
 import type { WordItem } from '../types/curriculum';
+import { buildTargetedDiagnosticDrill } from './attemptLogService';
 import { buildSmartMistakeCoach } from './duoSessionGenerator';
 import { buildLangMistakeCoach } from './langCourseEngine';
 import {
@@ -88,6 +89,32 @@ describe('YL-105 (phần engine) · Động cơ phân biệt từ gần nghĩa Z
       expect(q.options.length).toBe(2);
       expect(q.sentenceBlanked).toContain('＿＿');
       expect(q.contrastTipVi.length).toBeGreaterThan(15);
+    }
+  });
+
+  it('Vá Lượt 10 YL-105 (production wiring): buildTargetedDiagnosticDrill gọi thật buildNearSynonymContrastDrill khi diagCode thuộc nhóm near-synonym (0% rò rỉ taught_set)', () => {
+    const zhWords = loadZhWords([1]).slice(0, 140);
+    const taughtIds = new Set(zhWords.map((w) => w.id));
+
+    const drill = buildTargetedDiagnosticDrill({
+      lang: 'zh',
+      targetDiagCode: 'zh.vocab.contrast.near-synonym',
+      taughtZhWords: zhWords,
+      questionCount: 5,
+      seed: 2026,
+    });
+    expect(drill.length).toBe(5);
+    // Phải có ít nhất 2 câu đối chiếu ngữ cảnh đi ra từ buildNearSynonymContrastDrill (`ns-drill-zh-...` và có chỗ trống `＿＿`)
+    const contrastQuestions = drill.filter((q) => q.id.startsWith('ns-drill-zh-'));
+    expect(contrastQuestions.length).toBeGreaterThanOrEqual(2);
+    for (const q of contrastQuestions) {
+      expect(q.promptTarget).toContain('＿＿');
+      expect(q.options.length).toBe(2);
+    }
+    for (const q of drill) {
+      expect(q.verifiedInTaughtSet).toBe(true);
+      expect(taughtIds.has(q.targetWordId)).toBe(true);
+      expect(q.options.every((o) => taughtIds.has(o.wordId))).toBe(true);
     }
   });
 });

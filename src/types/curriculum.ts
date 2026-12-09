@@ -24,6 +24,8 @@ export interface WordItem {
   literalVi?: string;
   usageNoteVi?: string;
   partOfSpeech?: string;
+  /** Âm Hán-Việt hỗ trợ đối chiếu nghĩa / YL-105 / YL-150. */
+  hanViet?: string;
   /** Nhãn nhóm tuổi tối thiểu phù hợp của nội dung (DT2-004). */
   ageBand?: '4-6' | '7-11' | '12+' | 'adult';
   audio?: string;
