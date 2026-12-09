@@ -1,6 +1,7 @@
 import confetti from 'canvas-confetti';
 import { renderFocusShell } from '../components/AppShell';
 import { openAuthModal } from '../components/AuthModal';
+import { parseHashRoute } from '../router';
 import type { LangCode, LangUnit, LangVocabItem } from '../data/lang/langTypes';
 import { getAgeBandPolicy, isChildAgeBand, resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import {
@@ -388,7 +389,9 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   let userPinnedHints: boolean | null =
     opts.mode === 'unit' && unit.stage === 1 && !isLegendary && (settings.startingLevel ?? 1) <= 2 ? true : null;
   let qStartedAt = Date.now();
-  let showGrammarIntro = opts.mode === 'unit' && (stepIndex === 1 || introWords.length > 0);
+  const autoStartLesson =
+    typeof window !== 'undefined' && parseHashRoute(window.location.hash).query.get('autostart') === '1';
+  let showGrammarIntro = opts.mode === 'unit' && (stepIndex === 1 || introWords.length > 0) && !autoStartLesson;
   let peekWord: { text: string; sub: string; vi: string } | null = null;
   let feedback: {
     ok: boolean;

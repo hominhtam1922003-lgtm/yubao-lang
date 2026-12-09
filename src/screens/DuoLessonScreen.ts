@@ -1,6 +1,7 @@
 import confetti from 'canvas-confetti';
 import { renderFocusShell } from '../components/AppShell';
 import { openAuthModal } from '../components/AuthModal';
+import { parseHashRoute } from '../router';
 import { getAgeBandPolicy, isChildAgeBand, resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import {
   adaptDuoLessonForPreschool,
@@ -450,7 +451,9 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   let recordedSummary = false;
   let resolvedMistakesCount = 0;
   let heartEmptyPrompt = false;
-  let showGrammarIntro = opts.mode === 'unit' && lessonWords.length > 0;
+  const autoStartLesson =
+    typeof window !== 'undefined' && parseHashRoute(window.location.hash).query.get('autostart') === '1';
+  let showGrammarIntro = opts.mode === 'unit' && lessonWords.length > 0 && !autoStartLesson;
   let peekToken: { hanzi: string; pinyin: string; vi: string; audio?: string } | null = null;
   const startedAt = Date.now();
   const sessionTracker = createStudySessionTracker(settings);

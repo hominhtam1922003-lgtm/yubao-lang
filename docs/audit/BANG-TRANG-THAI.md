@@ -15,7 +15,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-007 | Chấm pinyin xoá cả dấu thanh — sai thanh vẫn được tính đúng | A |  | CHỜ NGHIỆM THU |
 | YL-008 | Quick-speak: nút tự xác nhận cho qua 100% không chấm | A |  | CHỜ NGHIỆM THU |
 | YL-009 | Bài tone-identify ép đáp án thanh nhẹ (neutral tone) = Thanh 1 | A |  | CHỜ NGHIỆM THU |
-| YL-010 | Onboarding 7 màn chặn cửa vào của người mới | B |  | ĐANG LÀM |
+| YL-010 | Onboarding 7 màn chặn cửa vào của người mới | B |  | CHỜ NGHIỆM THU |
 | YL-011 | Cơ chế phạt đang bật: trừ tim, hồi tim bằng gem, streak freeze bán gem |  |  | CHƯA LÀM |
 | YL-012 | Mic thu âm lỗi trên iPhone/iPadOS — 6 điểm gãy trong recorder.ts |  |  | CHƯA LÀM |
 | YL-013 | Điểm % phát âm giả + suy luận lỗi thanh từ ASR | A |  | ĐANG LÀM |
@@ -138,7 +138,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-131 | Học lúc mệt/ồn/mất tập trung — dữ liệu buổi nhiễu bị tính như điểm yếu thật |  |  | CHƯA LÀM |
 | YL-132 | Lệ thuộc gợi ý và đáp án mẫu — thuộc trong app, không dùng được ngoài đời |  |  | CHƯA LÀM |
 | YL-133 | Dữ liệu học lưu chưa mã hoá trong trình duyệt (localStorage/IndexedDB) — máy dùn | K |  | ĐANG LÀM |
-| YL-134 | Firebase web API key hardcode trong repo công khai, còn trong lịch sử git | K |  | ĐANG LÀM |
+| YL-134 | Firebase web API key hardcode trong repo công khai, còn trong lịch sử git | K |  | CHỜ NGHIỆM THU |
 | YL-135 | Bản thu giọng người học (gồm giọng trẻ em) không có chính sách vòng đời — không  |  |  | CHƯA LÀM |
 | YL-136 | XSS qua nội dung hiển thị — tên người dùng/nội dung tự do đánh cắp phiên | K |  | ĐANG LÀM |
 | YL-137 | Dữ liệu tổng hợp "ẩn danh" bị tái định danh khi mẫu nhỏ |  |  | CHƯA LÀM |
