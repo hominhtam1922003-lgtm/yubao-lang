@@ -405,6 +405,73 @@ describe('Khối A Đợt 2 — Cụm 3 (DT2-064, 067, 068, 073, 074, 075, 076, 
     expect(YUBAO_SCORE_DENOMINATORS.zh.targetSteps).toBe(302);
     expect(YUBAO_SCORE_DENOMINATORS.en.targetSteps).toBe(292);
     expect(YUBAO_SCORE_DENOMINATORS.ja.targetSteps).toBe(291);
+
+    // Kiểm tra hồi quy DT2-074 lượt 5: hoàn thành 100% khóa học (gồm các unit EN/JA có 15–18 micro) phải đạt đúng 120/120 ở CẢ 3 ngôn ngữ!
+    // 1) ZH 100%: 302 bước + 729 chữ Hán + 28 Huyền Thoại + 100% thi thử
+    let zhFullCount = 0;
+    for (let t = 1; t <= 28; t++) {
+      for (const kind of ['comp', 'story', 'radio'] as const) {
+        markDuoNodeCompleted(`co-ban:t${t}:${kind}`);
+        zhFullCount += 1;
+      }
+      for (let l = 1; l <= 10 && zhFullCount < 302; l++) {
+        markDuoNodeCompleted(`co-ban:t${t}:l${l}`);
+        zhFullCount += 1;
+      }
+      markDuoLegendaryCompleted(`co-ban:t${t}`);
+    }
+    for (let i = 0; i < 729; i++) {
+      markHanziMastered(String.fromCharCode(0x4e00 + i));
+    }
+    saveMockBestScore('zh', 100);
+    expect(getYubaoScore('zh').score).toBe(120);
+
+    // 2) EN 100%: 260 micro (gồm unit u10/u11/u14 có tới s18!) + 32 story/radio = 292 bước + 44 IPA + 16 Huyền Thoại + 100% thi thử
+    const enFullSteps: string[] = [];
+    for (let u = 1; u <= 16; u++) {
+      enFullSteps.push(`u${u}:story`, `u${u}:radio`);
+      const microCount = u === 10 || u === 11 || u === 14 ? 18 : u <= 6 ? 16 : 16;
+      for (let s = 1; s <= microCount && enFullSteps.length < 292; s++) {
+        enFullSteps.push(`u${u}:s${s}`);
+      }
+    }
+    // Khóa vượt ngưỡng (s19, u17) vẫn phải bị lọc bỏ
+    enFullSteps.push('u10:s19', 'u17:s1');
+    const enIpa44 = [
+      'iː', 'ɪ', 'e', 'æ', 'ɑː', 'ɒ', 'ɔː', 'ʊ', 'uː', 'ʌ', 'ɜː', 'ə',
+      'eɪ', 'aɪ', 'ɔɪ', 'aʊ', 'əʊ', 'ɪə', 'eə', 'ʊə',
+      'p', 'b', 't', 'd', 'k', 'g', 'tʃ', 'dʒ', 'f', 'v', 'θ', 'ð',
+      's', 'z', 'ʃ', 'ʒ', 'm', 'n', 'ŋ', 'h', 'l', 'r', 'w', 'j',
+    ];
+    saveLangProgress('en', {
+      completedSteps: enFullSteps,
+      legendaryUnits: Array.from({ length: 16 }, (_, i) => i + 1),
+      claimedChests: [],
+      masteredSymbols: enIpa44,
+      mistakes: [],
+    });
+    saveMockBestScore('en', 100);
+    expect(getYubaoScore('en').score).toBe(120);
+
+    // 3) JA 100%: 259 micro (mọi unit 16–17 micro gồm s15/s16/s17!) + 32 story/radio = 291 bước + 201 Kana/Kanji + 16 Huyền Thoại + 100% thi thử
+    const jaFullSteps: string[] = [];
+    for (let u = 1; u <= 16; u++) {
+      jaFullSteps.push(`u${u}:story`, `u${u}:radio`);
+      const microCount = u <= 3 ? 17 : 16;
+      for (let s = 1; s <= microCount && jaFullSteps.length < 291; s++) {
+        jaFullSteps.push(`u${u}:s${s}`);
+      }
+    }
+    jaFullSteps.push('u1:s19', 'u99:s1');
+    saveLangProgress('ja', {
+      completedSteps: jaFullSteps,
+      legendaryUnits: Array.from({ length: 16 }, (_, i) => i + 1),
+      claimedChests: [],
+      masteredSymbols: Array.from({ length: 201 }, (_, i) => String.fromCharCode(0x4e00 + i)),
+      mistakes: [],
+    });
+    saveMockBestScore('ja', 100);
+    expect(getYubaoScore('ja').score).toBe(120);
   });
 
   it('DT2-075: cô lập hoàn toàn các store tiến độ/thưởng theo uid — A, B và Khách trên cùng máy không rò rỉ dữ kiện tại chỗ', async () => {

@@ -65,6 +65,7 @@ import {
   HEART_REFILL_GEM_PRICE,
   PRACTICE_PASS_GEM_PRICE,
   recordStudyActivity,
+  spendGems,
   STREAK_FREEZE_GEM_PRICE,
   todayIsoDate,
   XP_BOOST_GEM_PRICE,
@@ -324,30 +325,58 @@ describe('Khối A Đợt 2 — Cụm 2: Kinh tế Xu/Ngọc & Đồng hồ tin 
     expect(sinkSourceRatio).toBeGreaterThanOrEqual(ECONOMY_CONFIG.targetWeeklySinkSourceRatioMin);
     expect(sinkSourceRatio).toBeLessThanOrEqual(ECONOMY_CONFIG.targetWeeklySinkSourceRatioMax);
 
-    // 3. Xác minh nối dây UI thật trên AppShell (Gaia lượt 4 DT2-071): nút mua XP Boost (80 Ngọc) & Gói Luyện Tuần (60 Ngọc) chạy thật!
+    // 3. Xác minh Cửa hàng Ngọc trên AppShell (DT2-071 lượt 5):
+    //    (a) Đủ Ngọc: bấm mua XP Boost (80 Ngọc) & Gói Luyện Tuần (60 Ngọc) -> trừ Ngọc thật (DB + DOM) + hiệu lực áp dụng ngay!
     await clearAllDbStores();
+    await clearAllLocalLearningData();
     await earnGems(200); // 50 + 200 = 250 Ngọc
     const progBeforeUi = await ensureProgress();
     const settingsUi = await ensureSettings();
     const root = document.createElement('div');
     renderAppShell({ root, progress: progBeforeUi, settings: settingsUi });
 
+    expect(root.querySelector('[data-gem-shop]')).not.toBeNull();
+    expect(root.querySelector('[data-gem-shop-balance]')?.textContent).toContain(`${getGems(progBeforeUi)} Ngọc`);
     const boostBtn = root.querySelector<HTMLButtonElement>('[data-buy-boost]');
     const passBtn = root.querySelector<HTMLButtonElement>('[data-buy-pass]');
     expect(boostBtn).not.toBeNull();
     expect(passBtn).not.toBeNull();
 
     boostBtn!.click();
-    await new Promise((r) => setTimeout(r, 20));
+    await new Promise((r) => setTimeout(r, 25));
     const afterBoostUi = await ensureProgress();
     expect(getGems(afterBoostUi)).toBe(getGems(progBeforeUi) - XP_BOOST_GEM_PRICE);
+    expect(root.querySelector('[data-gem-shop-balance]')?.textContent).toContain(`${getGems(afterBoostUi)} Ngọc`);
     expect(getXpBoostRemainingSec()).toBeGreaterThan(0);
 
     passBtn!.click();
-    await new Promise((r) => setTimeout(r, 20));
+    await new Promise((r) => setTimeout(r, 25));
     const afterPassUi = await ensureProgress();
     expect(getGems(afterPassUi)).toBe(getGems(afterBoostUi) - PRACTICE_PASS_GEM_PRICE);
+    expect(root.querySelector('[data-gem-shop-balance]')?.textContent).toContain(`${getGems(afterPassUi)} Ngọc`);
     expect(afterPassUi.purchasedPasses ?? []).toContain(`weekly-drill:${currentWeekKey()}`);
+
+    //    (b) Thiếu Ngọc: khởi tạo tài khoản chỉ còn 30 Ngọc (< 60 & 80) -> bấm cả 2 nút đều bị chặn, số dư & hiệu lực giữ nguyên!
+    await clearAllDbStores();
+    await clearAllLocalLearningData();
+    await spendGems(20); // 50 - 20 = 30 Ngọc
+    const poorProg = await ensureProgress();
+    expect(getGems(poorProg)).toBe(30);
+    const poorRoot = document.createElement('div');
+    renderAppShell({ root: poorRoot, progress: poorProg, settings: settingsUi });
+
+    poorRoot.querySelector<HTMLButtonElement>('[data-buy-boost]')!.click();
+    await new Promise((r) => setTimeout(r, 25));
+    expect(getGems(await ensureProgress())).toBe(30);
+    expect(getXpBoostRemainingSec()).toBe(0);
+    expect(poorRoot.querySelector('[data-gem-shop-msg]')?.textContent).toContain(`${XP_BOOST_GEM_PRICE}`);
+
+    poorRoot.querySelector<HTMLButtonElement>('[data-buy-pass]')!.click();
+    await new Promise((r) => setTimeout(r, 25));
+    const stillPoor = await ensureProgress();
+    expect(getGems(stillPoor)).toBe(30);
+    expect(stillPoor.purchasedPasses ?? []).toEqual([]);
+    expect(poorRoot.querySelector('[data-gem-shop-msg]')?.textContent).toContain(`${PRACTICE_PASS_GEM_PRICE}`);
   });
 
   it('DT2-059: bảo toàn nguyên số dư hợp lệ 600.000 XP / 60.000 Ngọc qua khôi phục & sync; chặn ghi đè cloud nếu bản đọc bị clamp (10^9)', async () => {

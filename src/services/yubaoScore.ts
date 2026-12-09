@@ -29,11 +29,12 @@ export const YUBAO_SCORE_DENOMINATORS: Record<
   ja: { targetSteps: 291, targetSymbols: 201, targetLegendaries: 16 },
 };
 
-// Mẫu định danh hợp lệ khớp danh mục khóa học thật (chặn rác localStorage + khóa ma topicId >= 29 / unitId >= 17 — DT2-073)
+// Mẫu định danh hợp lệ khớp danh mục khóa học thật (chặn rác localStorage + khóa ma topicId >= 29 / unitId >= 17 — DT2-073, DT2-074)
+// EN/JA thực tế có tối đa 18 micro-lesson mỗi unit (EN u10/u11/u14 = 18; JA các unit 16–17) nên nới dải s1..s18.
 const VALID_ZH_NODE_RE = /^(co-ban|bct|nang-cao):t([1-9]|1\d|2[0-8]):(l([1-9]|1[0-4])|comp|story|radio)$/;
 const VALID_ZH_LEGENDARY_RE = /^(co-ban|bct|nang-cao):t([1-9]|1\d|2[0-8])$/;
 const VALID_SINGLE_HANZI_RE = /^[\u4E00-\u9FFF]$/;
-const VALID_LANG_STEP_RE = /^u([1-9]|1[0-6]):(s([1-9]|1[0-4])|story|radio)$/;
+const VALID_LANG_STEP_RE = /^u([1-9]|1[0-6]):(s([1-9]|1[0-8])|story|radio)$/;
 const VALID_EN_IPA_RE = /^\/?[^\s0-9]{1,8}\/?$/;
 const VALID_JA_SYMBOL_RE = /^[\u3040-\u30FF\u4E00-\u9FFF]{1,3}$/;
 
