@@ -21,7 +21,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-013 | Điểm % phát âm giả + suy luận lỗi thanh từ ASR | A |  | ĐÃ ĐÓNG |
 | YL-014 | Pinyin mặc định tắt cho người mới bắt đầu | B |  | ĐÃ ĐÓNG |
 | YL-015 | Câu ví dụ ZH rò rỉ từ stage sau ở quy mô lớn |  |  | CHƯA LÀM |
-| YL-016 | Bài đọc ZH rò rỉ + trường knownPercent là số ước lượng sai lệch | A *(phần engine tính `knownPercent` thật bằng máy từ `taught_set` & chốt quy ước OOV; phần viết lại các đoạn bài đọc rò rỉ S2 bàn giao Tab C)* |  | ĐANG LÀM *(dựng readingCoverage.ts + test 32 bài đọc thật Stage 1–4)* |
+| YL-016 | Bài đọc ZH rò rỉ + trường knownPercent là số ước lượng sai lệch | A *(xong phần engine tính `knownPercent` thật bằng máy + quy ước OOV minh bạch `readingCoverage.ts`; phần chỉnh sửa nội dung các đoạn bài đọc rò rỉ S2 bàn giao Tab C)* | Đã dựng `src/services/readingCoverage.ts` (`READING_KNOWN_PERCENT_POLICY` chốt quy ước `oovPolicy: 'count-as-unknown'` + loại dấu câu/Latin + miễn phạt danh từ riêng, `computeRealReadingKnownPercent`, `hydrateReadingWithRealKnownPercent`, `auditReadingsKnownPercent` phát hiện rò rỉ stage & OOV), kèm `yl016ReadingCoverage.test.ts` (3/3 PASS: đo đủ 32 bài đọc thật Stage 1–4, sai lệch sau hydrate = đúng 0, kiểm OOV tính vào mẫu số). Bàn giao Tab C: sửa các đoạn bài đọc rò rỉ S2 sau khi chốt `YL-017` | CHỜ NGHIỆM THU |
 | YL-017 | Nguyên nhân gốc rò rỉ: hư từ cơ bản bị xếp stage quá cao |  |  | CHƯA LÀM |
 | YL-018 | Câu ví dụ EN rò rỉ + 43–51% token nội dung nằm ngoài từ điển app |  |  | CHƯA LÀM |
 | YL-019 | Ví dụ bị template chi phối (EN 59%; JA tiêm từ N3 vào mọi mục) |  |  | CHƯA LÀM |
