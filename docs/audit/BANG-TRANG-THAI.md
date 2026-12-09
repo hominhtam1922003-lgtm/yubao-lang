@@ -141,7 +141,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-134 | Firebase web API key hardcode trong repo công khai, còn trong lịch sử git | K |  | CHỜ NGHIỆM THU *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-135 | Bản thu giọng người học (gồm giọng trẻ em) không có chính sách vòng đời — không  |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-136 | XSS qua nội dung hiển thị — tên người dùng/nội dung tự do đánh cắp phiên | K |  | CHỜ NGHIỆM THU *(N đã xử lý, chờ Gaia duyệt)* |
-| YL-137 | Dữ liệu tổng hợp "ẩn danh" bị tái định danh khi mẫu nhỏ | K |  | ĐANG LÀM |
+| YL-137 | Dữ liệu tổng hợp "ẩn danh" bị tái định danh khi mẫu nhỏ | K |  | CHỜ NGHIỆM THU |
 | YL-138 | Bên thứ ba nhúng (font, analytics, CDN) thu thập dữ liệu trẻ em ngoài ý muốn |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-139 | Chụp màn hình/chia sẻ báo cáo làm lộ thông tin cá nhân |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-140 | Rủi ro pháp lý dữ liệu trẻ em — COPPA và quy định tương đương ở thị trường phát  |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |

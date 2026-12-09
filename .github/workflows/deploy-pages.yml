@@ -43,6 +43,8 @@ jobs:
         run: npm run qa:xss
       - name: Run OG / Twitter Meta & Icon Asset Census Gate (DT2-047)
         run: npm run qa:assets
+      - name: Run K-Anonymity & Content Anomaly Privacy Gate (YL-137)
+        run: npm run qa:anonymity
       - name: Run full test suite (Unit + AppSec + DOM Chaos E2E)
         run: npm test
       - name: Build sealed static bundle (.ybc + Zero-Key + Stroke/SW Guards)

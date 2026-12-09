@@ -5,6 +5,14 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error ESM asset census & OG/icon build gate script
 import { verifyBuildAssets } from '../../scripts/verify-build-assets.mjs';
+import {
+  MIN_DISTINCT_LEARNERS,
+  buildContentAnomalyReport,
+  formatContentAnomalyMarkdown,
+  validateAnonymousTelemetryRecord,
+  verifyAnonymityGate,
+  // @ts-expect-error ESM k-anonymity & content anomaly report script
+} from '../../scripts/generate-content-anomaly-report.mjs';
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -62,6 +70,102 @@ describe('Block K Wave 4 — Asset Gate (DT2-047), K-Anonymity (YL-137) & SW Med
       expect(orphanCheck.ok).toBe(false);
       expect(orphanCheck.issues.some((i: { code: string }) => i.code === 'MANIFEST_MISSING_ICON_512')).toBe(true);
       expect(orphanCheck.orphanIcons).toContain('icons/orphan-unused.png');
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('YL-137: cổng k-anonymity (>= 10 người học phân biệt & >= 30 lượt) loại 100% mục mẫu nhỏ, chặn hồ sơ trẻ em/PII và gắn cờ đỏ item hỏng (p < 0.01)', () => {
+    // 1. Cổng CI trên repo thật PASS + đã nối vào deploy-pages.yml
+    const liveGate = verifyAnonymityGate({ root: ROOT });
+    expect(liveGate.ok).toBe(true);
+    expect(liveGate.issues).toEqual([]);
+    const deployYml = fs.readFileSync(path.join(ROOT, '.github/workflows/deploy-pages.yml'), 'utf8');
+    expect(deployYml).toContain('npm run qa:anonymity');
+
+    // 2. Bộ dữ liệu hỗn hợp: 1 mục hỏng 15 người (40 lượt, 85% sai vs 20% IRT), 1 mục mẫu nhỏ 6 người, 1 mục 9 người (sát ngưỡng), 1 mục bình thường 12 người
+    const records: Array<Record<string, unknown>> = [];
+    for (let i = 0; i < 15; i++) {
+      const attempts = i < 10 ? 3 : 2; // tổng 40 lượt
+      const wrong = i < 11 ? attempts : i === 11 ? 1 : 0; // tổng 34/40 = 85% sai
+      records.push({
+        itemId: 'ex-broken-15',
+        lang: 'zh',
+        kind: 'listen-meaning',
+        cohortHash: `adult-${i}`,
+        attempts,
+        wrong,
+        predictedPSum: attempts * 0.8, // kỳ vọng đúng 80% -> sai 20%
+        optIn: true,
+        isChildAgeBand: false,
+      });
+    }
+    for (let i = 0; i < 6; i++) {
+      records.push({
+        itemId: 'ex-small-6',
+        lang: 'zh',
+        kind: 'meaning-choice',
+        cohortHash: `small-${i}`,
+        attempts: 8,
+        wrong: 8,
+        predictedPSum: 6.4,
+        optIn: true,
+      });
+    }
+    for (let i = 0; i < 9; i++) {
+      records.push({
+        itemId: 'ex-edge-9',
+        lang: 'en',
+        kind: 'meaning-choice',
+        cohortHash: `edge-${i}`,
+        attempts: 5,
+        wrong: 5,
+        predictedPSum: 4,
+        optIn: true,
+      });
+    }
+    for (let i = 0; i < 12; i++) {
+      records.push({
+        itemId: 'ex-healthy-12',
+        lang: 'ja',
+        kind: 'meaning-choice',
+        cohortHash: `ok-${i}`,
+        attempts: 3,
+        wrong: 1, // 12/36 = 33% vs 30% -> bình thường, không RED_FLAG
+        predictedPSum: 2.1,
+        optIn: true,
+      });
+    }
+    // Chặn tuyệt đối hồ sơ trẻ em, opt-out và trường PII/gõ tự do
+    expect(validateAnonymousTelemetryRecord({ itemId: 'x', cohortHash: 'c', attempts: 2, wrong: 1, predictedPSum: 1, ageBand: '4-6' }).ok).toBe(false);
+    expect(validateAnonymousTelemetryRecord({ itemId: 'x', cohortHash: 'c', attempts: 2, wrong: 1, predictedPSum: 1, optIn: false }).ok).toBe(false);
+    expect(validateAnonymousTelemetryRecord({ itemId: 'x', cohortHash: 'c', attempts: 2, wrong: 1, predictedPSum: 1, uid: 'u1' }).ok).toBe(false);
+    expect(validateAnonymousTelemetryRecord({ itemId: 'x', cohortHash: 'c', attempts: 2, wrong: 1, predictedPSum: 1, freeTextAnswer: 'tôi tên An' }).ok).toBe(false);
+
+    const report = buildContentAnomalyReport(records);
+    expect(report.kAnonymityPolicy.minDistinctLearners).toBe(MIN_DISTINCT_LEARNERS);
+    expect(report.summary.suppressedSmallCohortItemsCount).toBe(2); // cả 6 người và 9 người đều bị loại 100%
+    expect(report.items.map((x: { itemId: string }) => x.itemId)).toEqual(['ex-broken-15', 'ex-healthy-12']);
+    expect(report.flaggedItemIds).toEqual(['ex-broken-15']);
+
+    const md = formatContentAnomalyMarkdown(report);
+    expect(md).toContain('ex-broken-15');
+    expect(md).not.toContain('ex-small-6');
+    expect(md).not.toContain('ex-edge-9');
+
+    // 3. Gieo thử 1 file báo cáo rò rỉ mục chỉ có 5 người học vào docs/audit/ -> cổng CI PHẢI BẮT ĐƯỢC NGAY
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yb-yl137-'));
+    try {
+      fs.mkdirSync(path.join(tmp, 'docs', 'audit'), { recursive: true });
+      fs.writeFileSync(
+        path.join(tmp, 'docs', 'audit', 'content-anomaly-2026-12-09.json'),
+        JSON.stringify({ items: [{ itemId: 'leaked-small-5', distinctLearners: 5, email: 'bad@example.com' }] }),
+        'utf8',
+      );
+      const failGate = verifyAnonymityGate({ root: tmp });
+      expect(failGate.ok).toBe(false);
+      expect(failGate.issues.some((i: { code: string }) => i.code === 'K_ANONYMITY_VIOLATION')).toBe(true);
+      expect(failGate.issues.some((i: { code: string }) => i.code === 'REPORT_PII_LEAK')).toBe(true);
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
