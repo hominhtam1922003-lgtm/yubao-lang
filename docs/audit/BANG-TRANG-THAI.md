@@ -15,11 +15,11 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-007 | Chấm pinyin xoá cả dấu thanh — sai thanh vẫn được tính đúng | A |  | CHỜ NGHIỆM THU |
 | YL-008 | Quick-speak: nút tự xác nhận cho qua 100% không chấm | A |  | CHỜ NGHIỆM THU |
 | YL-009 | Bài tone-identify ép đáp án thanh nhẹ (neutral tone) = Thanh 1 | A |  | CHỜ NGHIỆM THU |
-| YL-010 | Onboarding 7 màn chặn cửa vào của người mới |  |  | CHƯA LÀM |
+| YL-010 | Onboarding 7 màn chặn cửa vào của người mới | B |  | ĐANG LÀM |
 | YL-011 | Cơ chế phạt đang bật: trừ tim, hồi tim bằng gem, streak freeze bán gem |  |  | CHƯA LÀM |
 | YL-012 | Mic thu âm lỗi trên iPhone/iPadOS — 6 điểm gãy trong recorder.ts |  |  | CHƯA LÀM |
 | YL-013 | Điểm % phát âm giả + suy luận lỗi thanh từ ASR |  |  | CHƯA LÀM |
-| YL-014 | Pinyin mặc định tắt cho người mới bắt đầu |  |  | CHƯA LÀM |
+| YL-014 | Pinyin mặc định tắt cho người mới bắt đầu | B |  | ĐANG LÀM |
 | YL-015 | Câu ví dụ ZH rò rỉ từ stage sau ở quy mô lớn |  |  | CHƯA LÀM |
 | YL-016 | Bài đọc ZH rò rỉ + trường knownPercent là số ước lượng sai lệch |  |  | CHƯA LÀM |
 | YL-017 | Nguyên nhân gốc rò rỉ: hư từ cơ bản bị xếp stage quá cao |  |  | CHƯA LÀM |
@@ -164,11 +164,11 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-001 | Không khai band tuổi khi tạo hồ sơ — app không có khái niệm "trẻ em" (KP-01) | B |  | CHỜ NGHIỆM THU |
 | DT2-002 | Band 4–6 bị khoá ngoài: hướng dẫn 100% bằng chữ, viết nét + gõ chữ bắt buộc (KP- | B |  | CHỜ NGHIỆM THU |
 | DT2-003 | Không có điểm dừng phiên theo band, không có giới hạn thời gian mềm của phụ huyn | B |  | CHỜ NGHIỆM THU |
-| DT2-004 | Nội dung người lớn nằm sẵn trong kho chung, không cổng tuổi — hẹn hò ở stage 1 Z | C |  | CHƯA LÀM |
-| DT2-005 | Bảng xếp hạng dùng "bạn cùng giải" GIẢ — tên trẻ em hardcode + XP mô phỏng (KP-0 | C |  | CHƯA LÀM |
+| DT2-004 | Nội dung người lớn nằm sẵn trong kho chung, không cổng tuổi — hẹn hò ở stage 1 Z | B |  | ĐANG LÀM |
+| DT2-005 | Bảng xếp hạng dùng "bạn cùng giải" GIẢ — tên trẻ em hardcode + XP mô phỏng (KP-0 | B |  | ĐANG LÀM |
 | DT2-006 | Không có khu vực phụ huynh: 0 hồ sơ con, 0 báo cáo, 0 khoá nội dung (KP-06) | B |  | CHỜ NGHIỆM THU |
-| DT2-007 | Giọng trẻ rời thiết bị tới server Apple/Google qua Web Speech API — không thông  |  |  | CHƯA LÀM |
-| DT2-008 | Tiếng Việt hướng dẫn/giải thích chưa theo chuẩn cho trẻ: 20% usageNoteVi chứa th |  |  | CHƯA LÀM |
+| DT2-007 | Giọng trẻ rời thiết bị tới server Apple/Google qua Web Speech API — không thông  | B |  | ĐANG LÀM |
+| DT2-008 | Tiếng Việt hướng dẫn/giải thích chưa theo chuẩn cho trẻ: 20% usageNoteVi chứa th | B |  | ĐANG LÀM |
 | DT2-009 | Thông báo lỗi đổ lỗi cho người dùng + văn hành chính trẻ không hiểu (KP-09) |  |  | CHƯA LÀM |
 | DT2-010 | Chưa có hoạt động ôn ở nhà / worksheet in được từ từ yếu của con (KP-10) |  |  | CHƯA LÀM |
 | DT2-011 | Chưa có parent gate cho cài đặt nhạy cảm + chưa có trang "Dành cho phụ huynh" (K | B |  | CHỜ NGHIỆM THU |
