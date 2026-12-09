@@ -1,0 +1,338 @@
+/**
+ * Bộ Chấm Bài Tự Tạo Câu 2 Tầng (Free Production Grader — YL-132 / YL-153, SPEC-VONG-HOC mục 2):
+ * - Tầng 1 (bắt buộc, 0 đồng, offline 100%, < 2ms):
+ *   1) Tường lửa `aiGuardrail.ts` (`inspectTutorMessage`) chặn > 180 ký tự, prompt injection, đường dẫn file.
+ *   2) Kiểm độ dài tối thiểu theo ngôn ngữ (ZH >= 5 chữ Hán, EN >= 5 từ, JA >= 6 ký tự kana/kanji).
+ *   3) Kiểm chứa từ đích (hỗ trợ Giản/Phồn thể cho ZH) và mẫu ngữ pháp (`grammarMustMatchRe`) nếu có.
+ *   4) Chống sao chép nguyên văn câu ví dụ (`similarity >= 0.85` bằng Levenshtein chuẩn hoá -> `copied-example`).
+ *   5) Tái sử dụng `diffHanziByChar` (YL-033) cho ZH khi có câu sửa chuẩn & chuẩn hoá mềm EN/JA (YL-034).
+ * - Tầng 2 (tuỳ chọn khi online & được phép):
+ *   - KHOÁ TẮT TUYỆT ĐỐI với mọi hồ sơ trẻ em (`isChildAgeBand === true`: 4-6 / 7-11 / 12+) cho tới khi DT2-012 đóng.
+ *   - Nếu offline hoặc AI lỗi/hết quota -> hạ cấp êm về kết quả Tầng 1 (`layerUsed: 'local-rules'`), không bao giờ chặn kẹt người học.
+ */
+
+import { isChildAgeBand, resolveEffectiveAgeBand, type AgeBand } from './ageBandPolicy';
+import { inspectTutorMessage, sanitizeAiOutput } from './aiGuardrail';
+import type { ActiveLanguage } from './db';
+import {
+  diffHanziByChar,
+  levenshtein,
+  normalizeSoftText,
+  type HanziCharDiffResult,
+} from './translationGrader';
+import { toSimplifiedHanzi } from '../utils/hanziScript';
+
+export const COPY_SIMILARITY_REJECT_THRESHOLD = 0.85;
+
+export interface FreeProductionPrompt {
+  id: string;
+  lang: ActiveLanguage;
+  targetWord: string;
+  targetPinyinOrReading?: string;
+  /** Các dạng biến thể/chia hợp lệ của từ đích (vd động từ EN quá khứ/chia ngôi hoặc thể chia JA). */
+  acceptedTargetVariants?: string[];
+  grammarId?: string;
+  /** Regex mẫu cấu trúc tối thiểu, vd '把.{1,12}[完到好掉走来去给在成]'. */
+  grammarMustMatchRe?: string;
+  /** Mọi câu ví dụ của từ/ngữ pháp đó để chặn sao chép nguyên văn (>= 85% giống). */
+  forbiddenExampleSentences: string[];
+  /** ZH >= 5 chữ Hán; EN >= 5 từ; JA >= 6 ký tự kana/kanji. */
+  minCharsOrWords: number;
+  promptVi: string;
+}
+
+export type FreeProductionReason =
+  | 'guardrail-blocked'
+  | 'too-short'
+  | 'missing-target-word'
+  | 'missing-grammar-pattern'
+  | 'copied-example'
+  | 'char-typo'
+  | 'grammar-invalid';
+
+export interface FreeProductionAiVerdict {
+  grammatical: boolean;
+  natural: boolean;
+  wrongSpan: string;
+  hintVi: string;
+  corrected: string;
+}
+
+export interface FreeProductionGradeResult {
+  ok: boolean;
+  layerUsed: 'local-rules' | 'local-plus-ai';
+  reasons: FreeProductionReason[];
+  /** Diff từng chữ sai (tái sử dụng `diffHanziByChar` từ YL-033 cho ZH). */
+  charDiff?: HanziCharDiffResult;
+  /** Gợi mở sửa 1 câu ngắn không thuật ngữ (theo luật prompt-first YL-005). */
+  hintVi: string;
+  suggestedCorrection?: string;
+  /** Độ tương đồng cao nhất với câu ví dụ cấm (0..1). */
+  maxExampleSimilarity?: number;
+}
+
+/** Schema JSON cứng bắt buộc cho Tầng 2 AI xác nhận ngữ nghĩa (SPEC-VONG-HOC mục 2.1). */
+export const FREE_PRODUCTION_RESPONSE_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    grammatical: { type: 'BOOLEAN' },
+    natural: { type: 'BOOLEAN' },
+    wrongSpan: { type: 'STRING' },
+    hintVi: { type: 'STRING' },
+    corrected: { type: 'STRING' },
+  },
+  required: ['grammatical', 'natural', 'wrongSpan', 'hintVi', 'corrected'],
+} as const;
+
+function normalizeForComparison(raw: string, lang: ActiveLanguage): string {
+  const trimmed = String(raw ?? '').trim();
+  if (!trimmed) return '';
+  if (lang === 'zh') {
+    return toSimplifiedHanzi(trimmed)
+      .replace(/[，。！？、,.!?“”"'：:；;（）()\[\]\s]/g, '')
+      .trim();
+  }
+  if (lang === 'ja') {
+    return trimmed
+      .replace(/[。、！？「」『』・（）().,!?\s]/g, '')
+      .trim();
+  }
+  return normalizeSoftText(trimmed);
+}
+
+function countMeaningfulUnits(raw: string, lang: ActiveLanguage): number {
+  if (lang === 'zh') {
+    const hanzi = toSimplifiedHanzi(raw).match(/[\u4e00-\u9fff]/g);
+    return hanzi ? hanzi.length : 0;
+  }
+  if (lang === 'ja') {
+    const jpChars = raw.match(/[\u3040-\u30ff\u4e00-\u9fff]/g);
+    return jpChars ? jpChars.length : 0;
+  }
+  const words = normalizeSoftText(raw)
+    .split(/\s+/)
+    .filter((w) => /[a-z0-9]/i.test(w));
+  return words.length;
+}
+
+function escapeRegExp(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function containsTargetWord(raw: string, prompt: FreeProductionPrompt): boolean {
+  const candidates = [prompt.targetWord, ...(prompt.acceptedTargetVariants ?? [])]
+    .map((c) => String(c ?? '').trim())
+    .filter(Boolean);
+  if (candidates.length === 0) return true;
+
+  if (prompt.lang === 'zh') {
+    const normUser = normalizeForComparison(raw, 'zh');
+    return candidates.some((c) => {
+      const normCand = normalizeForComparison(c, 'zh');
+      return normCand.length > 0 && normUser.includes(normCand);
+    });
+  }
+  if (prompt.lang === 'ja') {
+    const normUser = normalizeForComparison(raw, 'ja');
+    return candidates.some((c) => {
+      // Bỏ dấu 〜/~ chỉ vị trí nối trong mẫu ngữ pháp Nhật (vd 〜てみる -> てみる)
+      const cleaned = c.replace(/[〜~]/g, '');
+      const normCand = normalizeForComparison(cleaned, 'ja');
+      return normCand.length > 0 && normUser.includes(normCand);
+    });
+  }
+  const normUser = normalizeForComparison(raw, 'en');
+  return candidates.some((c) => {
+    const normCand = normalizeForComparison(c, 'en');
+    if (!normCand) return false;
+    const re = new RegExp(`(^|\\s)${escapeRegExp(normCand)}(\\s|$)`, 'i');
+    return re.test(normUser);
+  });
+}
+
+/** Tính độ tương đồng chuẩn hoá [0..1] giữa câu người học và câu ví dụ để chặn sao chép nguyên văn. */
+export function computeNormalizedSimilarity(userText: string, exampleText: string, lang: ActiveLanguage): number {
+  const a = normalizeForComparison(userText, lang);
+  const b = normalizeForComparison(exampleText, lang);
+  if (!a || !b) return 0;
+  const maxLen = Math.max(a.length, b.length);
+  if (maxLen === 0) return 0;
+  const dist = levenshtein(a, b);
+  return Math.max(0, Math.min(1, 1 - dist / maxLen));
+}
+
+function defaultMinUnits(lang: ActiveLanguage): number {
+  if (lang === 'zh') return 5;
+  if (lang === 'en') return 5;
+  return 6;
+}
+
+/**
+ * Tầng 1 — Kiểm cục bộ bắt buộc (0 đồng, offline 100%, < 2ms):
+ * Kiểm tường lửa, độ dài, từ đích, mẫu ngữ pháp và chống sao chép câu ví dụ.
+ */
+export function gradeFreeProductionLocal(
+  userInput: string,
+  prompt: FreeProductionPrompt,
+): FreeProductionGradeResult {
+  const raw = String(userInput ?? '').trim();
+
+  // 1) Tường lửa aiGuardrail.ts
+  const guard = inspectTutorMessage(raw);
+  if (!guard.allowed) {
+    return {
+      ok: false,
+      layerUsed: 'local-rules',
+      reasons: ['guardrail-blocked'],
+      hintVi: guard.messageVi ?? 'Nội dung không hợp lệ — hãy viết một câu luyện tập ngắn gọn, tự nhiên nhé!',
+    };
+  }
+
+  const reasons: FreeProductionReason[] = [];
+  const minUnits = Math.max(1, prompt.minCharsOrWords || defaultMinUnits(prompt.lang));
+  const unitCount = countMeaningfulUnits(raw, prompt.lang);
+  if (unitCount < minUnits) {
+    reasons.push('too-short');
+  }
+
+  if (!containsTargetWord(raw, prompt)) {
+    reasons.push('missing-target-word');
+  }
+
+  if (prompt.grammarMustMatchRe) {
+    try {
+      const re = new RegExp(prompt.grammarMustMatchRe, 'u');
+      const targetText = prompt.lang === 'zh' ? toSimplifiedHanzi(raw) : raw;
+      if (!re.test(targetText)) {
+        reasons.push('missing-grammar-pattern');
+      }
+    } catch {
+      // Không để regex cấu hình lỗi làm sập luồng chấm
+    }
+  }
+
+  // 4) Chống sao chép nguyên văn câu ví dụ (similarity >= 0.85)
+  let maxExampleSimilarity = 0;
+  for (const ex of prompt.forbiddenExampleSentences ?? []) {
+    const sim = computeNormalizedSimilarity(raw, ex, prompt.lang);
+    if (sim > maxExampleSimilarity) {
+      maxExampleSimilarity = sim;
+    }
+  }
+  if (maxExampleSimilarity >= COPY_SIMILARITY_REJECT_THRESHOLD) {
+    reasons.push('copied-example');
+  }
+
+  if (reasons.length > 0) {
+    let hintVi = 'Hãy chỉnh lại câu của bạn và thử gửi lại nhé!';
+    if (reasons.includes('copied-example')) {
+      hintVi = 'Câu này gần giống hệt câu mẫu — hãy đổi chủ ngữ hoặc hoàn cảnh thành câu của riêng bạn nhé!';
+    } else if (reasons.includes('missing-target-word')) {
+      hintVi = `Câu của bạn chưa dùng từ đích "${prompt.targetWord}" — hãy đưa từ này vào một câu hoàn chỉnh nhé!`;
+    } else if (reasons.includes('missing-grammar-pattern')) {
+      hintVi = `Câu chưa đúng khung cấu trúc cần luyện — hãy kiểm tra lại trật tự thành phần sau "${prompt.targetWord}" nhé!`;
+    } else if (reasons.includes('too-short')) {
+      const unitLabel = prompt.lang === 'en' ? 'từ' : prompt.lang === 'zh' ? 'chữ Hán' : 'ký tự tiếng Nhật';
+      hintVi = `Câu còn hơi ngắn (${unitCount}/${minUnits} ${unitLabel}) — hãy viết thêm bối cảnh hoặc chủ ngữ để thành câu trọn vẹn nhé!`;
+    }
+    return {
+      ok: false,
+      layerUsed: 'local-rules',
+      reasons,
+      hintVi,
+      maxExampleSimilarity: Number(maxExampleSimilarity.toFixed(3)),
+    };
+  }
+
+  return {
+    ok: true,
+    layerUsed: 'local-rules',
+    reasons: [],
+    hintVi: 'Tuyệt vời! Bạn đã tự đặt được câu hoàn chỉnh có dùng đúng từ đích theo cách riêng của mình.',
+    maxExampleSimilarity: Number(maxExampleSimilarity.toFixed(3)),
+  };
+}
+
+export interface GradeFreeProductionOptions {
+  /** Band tuổi của hồ sơ — mọi hồ sơ trẻ em (`isChildAgeBand === true`) KHOÁ TẮT Tầng 2 AI (DT2-012). */
+  ageBand?: AgeBand;
+  /** Trạng thái kết nối mạng (mặc định đọc `navigator.onLine` nếu có). */
+  online?: boolean;
+  /** Bộ xác nhận ngữ nghĩa Tầng 2 (tiêm từ service AI hoặc mock trong test). */
+  aiVerifier?: (userInput: string, prompt: FreeProductionPrompt) => Promise<FreeProductionAiVerdict | null>;
+}
+
+/**
+ * Chấm bài tự tạo câu đủ 2 tầng (YL-132 / YL-153):
+ * - Luôn chạy Tầng 1 cục bộ trước.
+ * - Chỉ gọi Tầng 2 AI khi: Tầng 1 đạt + có `aiVerifier` + đang online + hồ sơ KHÔNG phải trẻ em.
+ * - Lỗi mạng/quota ở Tầng 2 tự động hạ cấp êm về kết quả Tầng 1 (`local-rules`).
+ */
+export async function gradeFreeProduction(
+  userInput: string,
+  prompt: FreeProductionPrompt,
+  opts?: GradeFreeProductionOptions,
+): Promise<FreeProductionGradeResult> {
+  const localRes = gradeFreeProductionLocal(userInput, prompt);
+  if (!localRes.ok) {
+    return localRes;
+  }
+
+  const effectiveBand = resolveEffectiveAgeBand(opts?.ageBand ? { ageBand: opts.ageBand } : null);
+  const isOnline =
+    typeof opts?.online === 'boolean'
+      ? opts.online
+      : typeof navigator === 'undefined'
+        ? true
+        : navigator.onLine !== false;
+
+  // Luật bất biến riêng tư trẻ em (SPEC-VONG-HOC / DT2-012): khoá tắt AI live với mọi hồ sơ trẻ em
+  if (!opts?.aiVerifier || !isOnline || isChildAgeBand(effectiveBand)) {
+    return localRes;
+  }
+
+  try {
+    const verdict = await opts.aiVerifier(userInput, prompt);
+    if (!verdict || typeof verdict.grammatical !== 'boolean') {
+      return localRes;
+    }
+
+    const safeHint = sanitizeAiOutput(verdict.hintVi || '', 160);
+    const safeCorrected = sanitizeAiOutput(verdict.corrected || '', 180);
+
+    if (!verdict.grammatical) {
+      const charDiff =
+        prompt.lang === 'zh' && safeCorrected
+          ? diffHanziByChar(userInput, safeCorrected)
+          : undefined;
+      const reasons: FreeProductionReason[] = ['grammar-invalid'];
+      if (charDiff && (charDiff.wrongCount > 0 || charDiff.missingCount > 0)) {
+        reasons.push('char-typo');
+      }
+      return {
+        ok: false,
+        layerUsed: 'local-plus-ai',
+        reasons,
+        charDiff,
+        hintVi:
+          safeHint ||
+          charDiff?.feedbackVi ||
+          'Câu đã có từ đích nhưng cấu trúc ngữ pháp chưa tự nhiên — hãy xem gợi ý và sửa lại nhé!',
+        suggestedCorrection: safeCorrected || undefined,
+        maxExampleSimilarity: localRes.maxExampleSimilarity,
+      };
+    }
+
+    return {
+      ok: true,
+      layerUsed: 'local-plus-ai',
+      reasons: [],
+      hintVi: safeHint || 'Câu của bạn đúng ngữ pháp và dùng từ đích rất tự nhiên!',
+      suggestedCorrection: !verdict.natural && safeCorrected ? safeCorrected : undefined,
+      maxExampleSimilarity: localRes.maxExampleSimilarity,
+    };
+  } catch {
+    // Hạ cấp êm về kết quả Tầng 1 khi offline / lỗi mạng / hết quota — không chặn kẹt người học
+    return localRes;
+  }
+}

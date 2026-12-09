@@ -1472,3 +1472,41 @@ export function getItemsNeedingDelayedRetentionCheck(
 export function clearRetentionCheckStoreForTests(): void {
   safeScopedRemoveItem(RETENTION_CHECK_STORE_KEY, 'srsEngine:clearRetentionCheck');
 }
+
+// =========================================================================
+// TIÊU CHÍ MASTERED 5 LỚP GẮN FREE PRODUCTION (YL-132 / YL-153)
+// =========================================================================
+export const FIVE_LAYER_MASTERY_MIN_STABILITY_DAYS = 7;
+
+/**
+ * Thẻ từ chỉ đạt trạng thái "mastered 5 lớp" khi vừa bền trí nhớ FSRS (`stability >= 7` ngày)
+ * vừa đã vượt qua tối thiểu 1 lượt tự tạo câu (`freeProductionPassedCount >= 1`).
+ */
+export function isCardFiveLayerMastered(
+  rec: Pick<SrsCardRecord, 'card' | 'freeProductionPassedCount'> | null | undefined,
+): boolean {
+  if (!rec) return false;
+  const prodCount = typeof rec.freeProductionPassedCount === 'number' ? rec.freeProductionPassedCount : 0;
+  const stability = typeof rec.card?.stability === 'number' ? rec.card.stability : 0;
+  return prodCount >= 1 && stability >= FIVE_LAYER_MASTERY_MIN_STABILITY_DAYS;
+}
+
+/** Ghi nhận 1 lượt tự tạo câu đạt cho thẻ FSRS chuẩn tắc (`itemId:facet`) trong vùng khóa loại trừ. */
+export async function recordFreeProductionPass(
+  itemId: string,
+  facet: CardFacet = 'vocab',
+): Promise<SrsCardRecord | null> {
+  return withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
+    const db = await getDb();
+    const key = `${itemId}:${facet}`;
+    const existing = await db.get('cards', key);
+    if (!existing) return null;
+    const updated: SrsCardRecord = {
+      ...existing,
+      freeProductionPassedCount: (existing.freeProductionPassedCount ?? 0) + 1,
+      updatedAt: getTrustedNowIso(),
+    };
+    await safeDbPut(db, 'cards', updated, 'srsEngine:recordFreeProductionPass');
+    return updated;
+  });
+}
