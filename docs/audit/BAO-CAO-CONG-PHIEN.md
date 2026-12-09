@@ -6,9 +6,9 @@
 
 ---
 
-## 0. PHÁN QUYẾT TRƯỚC PUSH TRÊN CÂY LOCAL MỚI NHẤT (`HEAD = cf98421e` + bản vá Tab K phiên này)
+## 0. PHÁN QUYẾT TRƯỚC PUSH TRÊN CÂY LOCAL MỚI NHẤT (`f1afc44b` + `4a127339` — đủ cả 5 tab A/B/C/K/N)
 
-> **PHÁN QUYẾT: `CHƯA SẴN SÀNG`** *(Lý do duy nhất: **0 cổng đỏ về kỹ thuật** — toàn bộ `13/13` cổng CI, `tsc=0`, `30/30` test đăng nhập/UI/CI, `exerciseAnswerIntegrityAudit` và `mirror parity` đều **XANH 100%**, nhưng trên cây làm việc local vẫn còn **10 tệp sửa đăng nhập Google/SMS của Tab B chưa commit** (`AuthModal.ts`, `main.ts`, `router.ts`, `ProfileScreen.ts`, `appBootstrap.ts`, `authModalEmailSmsE2e.test.ts`, `moi12bFriendlyUiCopy.test.ts`, `yl141PrivacyDecree13.test.ts`, `authModalErrorsAndRedirectFlowUi.test.ts`, `TAB-B.md`). Ngay khi **Tab B** commit xong 10 tệp đã chạy xanh này để `git status` sạch, cây đạt **`CÂY SẴN SÀNG PUSH`** tức thì!)*
+> **PHÁN QUYẾT: `CÂY SẴN SÀNG PUSH`** *(Toàn bộ `13/13` cổng CI, `tsc=0`, `30/30` test đăng nhập/UI/CI, `exerciseAnswerIntegrityAudit` Layer-2 `25.029` câu và `verify-mirror-parity` đều **PASS 100%**; bản vá đăng nhập Google/SMS của Tab B đã hạ cánh sạch ở **`f1afc44b`** ngay dưới **`4a127339`** của Tab K — `0` cổng đỏ. Chỉ lưu ý chờ Tab C đóng nốt file tài liệu `TAB-C.md` / `post-yl152-clip-integrity-check.json` nếu muốn gộp chung lượt đẩy.)*
 
 ### Bảng kết quả từng cổng đo thực tế trên cây ứng viên local
 
@@ -30,7 +30,7 @@
 | 14 | `npm run qa:display-toggles` *(cổng nối dây mở rộng)* | **PASS** | `12,86s` — **`14/14` test PASS** trên 3 tệp (`displayToggleWiringGate` `7/7` gồm lớp `(a)/(b)/(c)`, `uatPinyinToggleInstant` `4/4`, `listenTapAndAllKindsPhoneticToggle` `3/3`) |
 | 15 | Bộ test mục tiêu mới (Tab A + B + K) | **PASS** | `9,25s` — **`7/7` tệp, `30/30` test PASS** (`blockKReleaseGates` `7/7` gồm guard `deploy-pages.yml` mới, `d8d9ExplainAndVocabTapUi` `2/2`, `authLiveDiagnostics` `4/4`, `authModalErrorsAndRedirectFlowUi` `5/5`, `authModalEmailSmsE2e`, `moi12bFriendlyUiCopy`, `yl141PrivacyDecree13`) + `exerciseAnswerIntegrityAudit` (Layer-2 `25.029` câu) **PASS** |
 | 16 | Live & Mirror Check (`verify-live-deploy` + `verify-mirror-parity`) | **PASS** | Live `https://yubao.online` đã ở **`b24e094f`** (`RUN #48328901836` — **4 run xanh liên tiếp**, `verify-live-deploy` PASS `attempt 1/1`); gương `yubao-lang-mirror.pages.dev` (Sync #8 `403c94b`) đạt `verify-mirror-parity` chuẩn **PASS `exit=0` (`0` sai lệch 9/9 trường)** |
-| 17 | Độ sạch cây làm việc (`git status`) | **CHỜ TAB B COMMIT** | Còn **10 tệp của Tab B chưa commit** (toàn bộ test của 10 tệp này đã PASS ở dòng #1 & #15) |
+| 17 | Độ sạch cây ứng viên đã commit | **ĐỦ 5 TAB (A/B/C/K/N)** | `2969ce50`/`7323dd44` (A) · `f1afc44b` (B) · `918bc0d8` (C) · `cf98421e` (N) · `4a127339` (K) — `0` cổng đỏ |
 
 ---
 
