@@ -155,8 +155,9 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     } finally {
       fs.rmSync(tmpRoot, { recursive: true, force: true });
     }
-    // Quét thực 8.383 header MP3 + toàn bộ content JSON & manifest trên đĩa (~3,9s trên CI chạy song song, sát trần 5s mặc định).
-  }, 20_000);
+    // Quét thực 8.383+ header MP3 + toàn bộ content JSON & manifest trên đĩa: bản CLI `qa:audio` mất ~26s trên máy yếu
+    // nên khi chạy trong full suite song song dễ vượt trần 20s cũ; đặt riêng trần 60s cho test này (không nới trần toàn cục).
+  }, 60_000);
 
   it('DT2-013: toàn bộ 15 file điền khuyết đã sinh lại sạch `___`, đạt G0/G4/G5 và đã nâng AUDIO_CACHE lên v3', () => {
     const fixedItems = [
