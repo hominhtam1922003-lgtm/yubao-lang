@@ -6,10 +6,10 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 
 | Mã | Tên ngắn | Tab | Phụ thuộc | Trạng thái |
 |---|---|---|---|---|
-| YL-001 | Rò rỉ đáp án nhiễu ZH: pool = toàn bộ stage, thi từ chưa học trong stage | A |  | CHỜ NGHIỆM THU |
-| YL-002 | Rò rỉ đáp án nhiễu EN/JA: pool cấp unit vẫn chứa từ chưa dạy theo step, không có | A |  | CHỜ NGHIỆM THU |
-| YL-003 | Câu nghe ở buổi ôn lỗi/hồi tim ZH có thể chứa 2 đáp án đồng âm | A |  | CHỜ NGHIỆM THU |
-| YL-004 | Picker không xuất thẻ quan hệ chẩn đoán (relationTags) | A |  | CHỜ NGHIỆM THU |
+| YL-001 | Rò rỉ đáp án nhiễu ZH: pool = toàn bộ stage, thi từ chưa học trong stage | A |  | ĐÃ ĐÓNG |
+| YL-002 | Rò rỉ đáp án nhiễu EN/JA: pool cấp unit vẫn chứa từ chưa dạy theo step, không có | A |  | ĐÃ ĐÓNG |
+| YL-003 | Câu nghe ở buổi ôn lỗi/hồi tim ZH có thể chứa 2 đáp án đồng âm | A |  | ĐÃ ĐÓNG |
+| YL-004 | Picker không xuất thẻ quan hệ chẩn đoán (relationTags) | A |  | ĐÃ ĐÓNG |
 | YL-005 | Phản hồi khi sai lộ trọn đáp án + retry biết trước đáp án vẫn tính qua |  |  | CHƯA LÀM |
 | YL-006 | IRT/FSRS hiệu chuẩn lệch vì dữ liệu nhiễu (lỗi hệ thống bị tính thành lỗi người  |  |  | CHƯA LÀM |
 | YL-007 | Chấm pinyin xoá cả dấu thanh — sai thanh vẫn được tính đúng |  |  | CHƯA LÀM |
@@ -42,7 +42,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-034 | Gõ EN/VI: chuẩn hoá tốt nhưng vẫn là bảng luật cứng |  |  | CHƯA LÀM |
 | YL-035 | Dictation có type + dữ liệu thật nhưng không màn hình nào render — dữ liệu chết |  |  | CHƯA LÀM |
 | YL-036 | Hồ sơ build ghi 6.682 file audio — thực tế 8.463 file |  |  | CHƯA LÀM |
-| YL-037 | 66 file audio mồ côi không nội dung nào trỏ tới | C |  | CHỜ NGHIỆM THU |
+| YL-037 | 66 file audio mồ côi không nội dung nào trỏ tới | C |  | ĐÃ ĐÓNG |
 | YL-038 | 1.789 file audio không gắn được câu gốc — không đối chiếu ASR được |  |  | CHƯA LÀM |
 | YL-039 | Safari ITP xoá dữ liệu học local sau 7 ngày (nhóm người dùng tab Safari) |  |  | CHƯA LÀM |
 | YL-040 | Deploy nhầm bản cũ + service worker giữ bản cũ + không giám sát (cụm vận hành đã |  |  | CHƯA LÀM |
@@ -173,7 +173,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-010 | Chưa có hoạt động ôn ở nhà / worksheet in được từ từ yếu của con (KP-10) |  |  | CHƯA LÀM |
 | DT2-011 | Chưa có parent gate cho cài đặt nhạy cảm + chưa có trang "Dành cho phụ huynh" (K |  |  | CHƯA LÀM |
 | DT2-012 | Bật lại AI live cho hồ sơ trẻ mà chưa có bộ lọc an toàn trẻ em riêng (KP-12) |  |  | CHƯA LÀM |
-| DT2-013 | 15 file audio hội thoại điền khuyết đọc cả ký tự `___` thành tiếng "下划线" | C |  | CHỜ NGHIỆM THU |
+| DT2-013 | 15 file audio hội thoại điền khuyết đọc cả ký tự `___` thành tiếng "下划线" | C |  | ĐÃ ĐÓNG |
 | DT2-014 | 64 file audio mồ côi thật (3,6%) — không xác định được nguồn sau 2 vòng khôi phụ |  |  | CHƯA LÀM |
 | DT2-015 | 65 file gần khớp 0,80–0,92 — ánh xạ khả năng cao đúng nhưng chưa ai chốt |  |  | CHƯA LÀM |
 | DT2-016 | 15 file từ đơn ZH nghi đọc sai + 4 file chưa kết luận — chờ nghe người thật |  |  | CHƯA LÀM |
@@ -200,21 +200,21 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-037 | Gloss không nhất quán đáng lo ở 19 nhóm headword (gồm 4 ca mâu thuẫn thật) | C |  | CHƯA LÀM |
 | DT2-038 | 7 câu khuôn trích nguyên dạng từ điển viết thường cho 7 ngày trong tuần | C |  | CHƯA LÀM |
 | DT2-039 | Phủ audio EN/JA sụp sau stage 1: câu ví dụ 5.346 câu gần như 0%, từ vựng stage 2 | C |  | CHƯA LÀM |
-| DT2-040 | 66 file audio mồ côi + 16 mục manifest thừa trỏ tới text không còn tồn tại | C |  | CHỜ NGHIỆM THU |
+| DT2-040 | 66 file audio mồ côi + 16 mục manifest thừa trỏ tới text không còn tồn tại | C |  | ĐÃ ĐÓNG |
 | DT2-041 | 4 ca lỗi dịch thật ở lớp dịch VI của ZH (gồm ca sai số tiền 500 → "ba nghìn tệ") | C |  | CHƯA LÀM |
 | DT2-042 | Hai kho từ EN trùng khái niệm không phối hợp: 16 cặp xác nhận cứng, không trường | C |  | CHƯA LÀM |
 | DT2-043 | Kho câu ví dụ JA bị MỘT khung duy nhất chiếm 49,9% — chỉ luân chuyển 13 types xu | C |  | CHƯA LÀM |
 | DT2-044 | 27 từ mang giá trị tần suất sentinel (1.000.000 / 9.999) do tra corpus trượt | C |  | CHƯA LÀM |
 | DT2-045 | TOÀN BỘ tính năng nét chữ chết: file dữ liệu đặt tên `#U<hex>.json`, code xin `< | K |  | ĐÃ RÚT |
-| DT2-046 | Dữ liệu nét thiếu 48 ký tự của 2 track (phủ 89,3%) và 37 dạng bộ thủ Kangxi *(đí | K |  | CHỜ NGHIỆM THU |
+| DT2-046 | Dữ liệu nét thiếu 48 ký tự của 2 track (phủ 89,3%) và 37 dạng bộ thủ Kangxi *(đí | K |  | ĐÃ ĐÓNG |
 | DT2-047 | Ảnh chia sẻ og-image và icon-512 sản xuất xong nhưng chưa từng được nối dây | C |  | CHƯA LÀM |
 | DT2-048 | [ĐÃ RÚT LẠI — KHÔNG PHẢI LỖI] Font 'Be Vietnam Pro' khai đứng đầu chồng font UI  |  |  | ĐÃ RÚT |
 | DT2-049 | IndexedDB mở lỗi → app rơi lặng lẽ sang DB trong RAM: toàn bộ tiến độ mất khi re | B |  | CHƯA LÀM |
-| DT2-050 | contentVault gộp mọi lỗi nạp thành `null` + throttle tự kích hoạt: một điểm mù h | K |  | CHỜ NGHIỆM THU |
-| DT2-051 | Giao diện ghi "phát âm bản xứ" trong khi ~75% từ và ~100% câu ví dụ EN/JA là giọ | C |  | CHỜ NGHIỆM THU |
-| DT2-052 | Số nét khai tay trong radicals.json lệch quy ước của chính kho dữ liệu nét (2/18 | K |  | CHỜ NGHIỆM THU |
-| DT2-053 | firestore.rules chỉ cho phép `backup_v2` nhưng code ghi `backup_v3` — sao lưu đá | K |  | CHỜ NGHIỆM THU |
-| DT2-054 | Service worker cache-first tuyệt đối cho /audio/ và /strokes/, không đường vô hi | K |  | CHỜ NGHIỆM THU |
+| DT2-050 | contentVault gộp mọi lỗi nạp thành `null` + throttle tự kích hoạt: một điểm mù h | K |  | ĐÃ ĐÓNG |
+| DT2-051 | Giao diện ghi "phát âm bản xứ" trong khi ~75% từ và ~100% câu ví dụ EN/JA là giọ | C |  | ĐÃ ĐÓNG |
+| DT2-052 | Số nét khai tay trong radicals.json lệch quy ước của chính kho dữ liệu nét (2/18 | K |  | ĐÃ ĐÓNG |
+| DT2-053 | firestore.rules chỉ cho phép `backup_v2` nhưng code ghi `backup_v3` — sao lưu đá | K |  | ĐÃ ĐÓNG |
+| DT2-054 | Service worker cache-first tuyệt đối cho /audio/ và /strokes/, không đường vô hi | K |  | ĐÃ ĐÓNG |
 | DT2-055 | Thanh thị giác thanh điệu Chặng 0 ép hiển thị 100% trong khi dữ kiện ghi 0/4 bài | B |  | CHƯA LÀM |
 | DT2-056 | Họ ghi localStorage nuốt lỗi 100% im lặng: tiến độ EN/JA + ngân hàng lỗi mất nga | A |  | CHƯA LÀM |
 | DT2-057 | Merge đồng bộ kiểu max/union làm HỒI SINH tiền tệ đã tiêu, không thu hồi được gì | A |  | CHƯA LÀM |
@@ -232,7 +232,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-069 | Trần nhận thưởng quest ngày chỉ theo THIẾT BỊ, không theo tài khoản + khoá ngày  | A |  | CHƯA LÀM |
 | DT2-070 | Năm cơ chế nữa khoá cứng vào đồng hồ máy (streak, boost, XP tuần, XP ngày, thẻ F | A |  | CHƯA LÀM |
 | DT2-071 | Kinh tế gems lạm phát cấu trúc: nguồn ~800–900/tuần ở nhịp học thật, toàn repo c | A |  | CHƯA LÀM |
-| DT2-072 | "Chữ ký chống sửa" điểm thi thử + envelope backup là FNV-1a với salt ghi cứng tr | K |  | CHỜ NGHIỆM THU |
+| DT2-072 | "Chữ ký chống sửa" điểm thi thử + envelope backup là FNV-1a với salt ghi cứng tr | K |  | ĐÃ ĐÓNG |
 | DT2-073 | Yubao Score (kèm nhãn tương đương chứng chỉ HSK 4+ · B2 · N3+) tính từ danh sách | A |  | CHƯA LÀM |
 | DT2-074 | Mẫu số Score nhỏ hơn khoá học thật ~3,4–3,6 lần: người học thật chỉ xong stage 1 | A |  | CHƯA LÀM |
 | DT2-075 | Store quest ngày không khoá theo tài khoản: tiến độ + claim rò rỉ giữa các tài k | A |  | CHƯA LÀM |
