@@ -115,7 +115,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-108 | Mạng rớt giữa buổi làm phiên dở dang, đáp án/điểm không được ghi |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-109 | Xử lý âm thanh liên tục làm máy nóng, tụt pin, bị bóp hiệu năng |  |  | ĐÃ ĐÓNG *(chấp nhận rủi ro — Gaia duyệt theo uỷ quyền của user 09/12/2026, đã rà từng mã)* |
 | YL-110 | Màn hình nhỏ: chữ Hán/kana và phiên âm chen chúc, khó đọc, bấm nhầm | B |  | ĐÃ ĐÓNG |
-| YL-111 | Font thiếu glyph: chữ Hán hiếm/kanji hiện ô vuông hoặc glyph ngôn ngữ khác (đã đ | A *(phần engine/dữ kiện; CSS/DOM bàn giao B, WOFF2 bàn giao C)* |  | ĐANG LÀM *(theo SPEC-YL-111: cjkFontPolicy.ts + scripts/extract-cjk-corpus-codepoints.mjs + scripts/data/cjk-corpus-codepoints.json + test phủ codepoint)* |
+| YL-111 | Font thiếu glyph: chữ Hán hiếm/kanji hiện ô vuông hoặc glyph ngôn ngữ khác (đã đ | A *(xong engine/codepoint; UI bàn giao B, WOFF2 bàn giao C)* |  | CHỜ NGHIỆM THU *(Tab A xong phần engine/dữ kiện theo SPEC-YL-111: cjkFontPolicy.ts [resolveDomLangForActiveLanguage/resolveCjkFontCssVar/analyzeCorpusGlyphCoverage/formatUnicodeRangesForSubset], scripts/extract-cjk-corpus-codepoints.mjs, scripts/data/cjk-corpus-codepoints.json [ZH=2.081 gồm bộ thủ radicals.json, JA=1.348 gồm shinjitai+Kana] + yl111CjkFontPolicy.test.ts 3/3 PASS; bàn giao UI CSS --ac-font-ja & DOM lang="zh-Hans"/"ja" cho Tab B; bàn giao tạo 4 WOFF2 subset + verify-font-glyphs cho Tab C)* |
 | YL-112 | Không tải được Google Fonts (mạng chặn/chậm/offline) làm vỡ giao diện (Đính chín |  |  | ĐÃ RÚT |
 | YL-113 | CPU yếu: animation/chuyển cảnh giật, mất tập trung | B |  | ĐÃ ĐÓNG |
 | YL-114 | Dung lượng cài PWA + precache lần đầu quá lớn — bỏ cài/cài thất bại (Đính chính  |  |  | ĐÃ RÚT |
