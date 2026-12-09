@@ -1,47 +1,61 @@
 # Báo Cáo Cổng Phát Hành Phiên — Khối K (`yubao-lang`)
 
-- **Thời điểm chốt:** 2026-12-09 19:39 (+07:00)
-- **Trạng thái bảng (`BANG-TRANG-THAI.md` sau merge đính chính Lượt 10 `ba74035b` → `2a083297`):** `238` dòng · **`180 ĐÃ ĐÓNG`** · `11 ĐÃ RÚT` · `22 CHỜ NGHIỆM THU` · `0 ĐANG LÀM` · `25 CHƯA LÀM`
-- **Tình trạng `origin/main`:** `2a083297` (Run `#48301178034`: bước `#1–#13` XANH, gãy đúng bước `#14` `npm test` — đã bắt đúng lỗi gốc bàn giao Tab B bên dưới).
+- **Thời điểm chốt:** 2026-12-09 19:42 (+07:00)
+- **Trạng thái bảng (`BANG-TRANG-THAI.md`):** `238` dòng · **`180 ĐÃ ĐÓNG`** · `11 ĐÃ RÚT` · `22 CHỜ NGHIỆM THU` · `0 ĐANG LÀM` · `25 CHƯA LÀM`
 
 ---
 
-## 1. Kết quả 3 việc Đợt mới (Canh CI → Giữ cổng `YL-117` → Cắm `qa:fonts` `YL-111` & `CHECKLIST-PHAT-HANH.md`)
+## 0. Tóm tắt Trạng thái Phát hành Hiện tại (Đo trực tiếp 19:39 +07:00)
 
-| Việc | Kết quả | Commit SHA | Bằng chứng đo thực tế & Bàn giao |
+| Kênh | Trạng thái | Commit / Số đo thực tế | Điểm chặn / Hành động |
 |---|---|---|---|
-| **1. Canh chùm push hiện tại tới Deploy xanh + Live/Gương** | **Bắt đúng nguyên nhân gốc Run `#48301178034` Bước `#14` — bàn giao 2 dòng cho Tab B** | *(commit đợt này)* | **Run `#48301178034` (`2a083297`):** bước `#1–#13` PASS toàn bộ trên CI; chỉ gãy **Bước `#14` (`Run full test suite`)**. *(Ghi chú: web Actions yêu cầu đăng nhập để đọc log trực tuyến nên đã chạy tái lập trọn bộ Vitest `103` file tại local — `417/419` PASS, tái hiện chính xác lỗi thật.)*<br>**Nguyên nhân gốc xác nhận tại `src/screens/domChaosAllScreens.test.ts:357` (`Chaos 4–5`):**<br>• `src/screens/LangLessonScreen.ts:1308` (`const render = () => {`) thiếu `if (disposed) return;`.<br>• `src/screens/LangLessonScreen.ts:1858–1880` (`[data-ls-explain]` async click): gọi `await explainAnswerWithAi(...)` rồi gọi `render()` không kiểm `if (disposed) return;`. Khi người học bấm chuyển trang gấp (`burst`), `cleanup()` đặt `disposed = true` và gỡ `.feedback-bar`, nhưng ngay sau đó `explainAnswerWithAi` resolve (nhánh fallback khi fetch 500) và gọi lại `render()`, **tái gắn `<div class="feedback-bar">` (có `feedback.deepExplain`) vào `document.body` sau khi rời màn hình**.<br>**Bàn giao rõ cho Tab B (K không tự sửa màn hình của B):** thêm `if (disposed) return;` đầu `render()` (`LangLessonScreen.ts:1308`) và ngay sau `await explainAnswerWithAi(...)` (`LangLessonScreen.ts:1877`), đồng thời kiểm tương tự ở `DuoLessonScreen.ts`.<br>*(Phía K cũng đã gắn trần timeout `15_000ms` kèm lý do cho 2 test quét kho lớn `yl038AudioSourceMapGate.test.ts` & `wave10ContentRegressionGates.test.ts` chống timeout ngẫu nhiên trên runner CI 2 vCPU.)* |
-| **2. Giữ cổng `YL-117` (`qa:regression`) Lượt 10 & tiền kiểm Lượt 11** | **PASS `166/166` (`100%`, `0` missing)** | `831c39e4`, `2a083297` | Sau merge đính chính Lượt 10 (`ba74035b` → `2a083297`, hạ `YL-155` về chờ): `npm run qa:regression` **PASS `166/166` mã `ĐÃ ĐÓNG` (`100%`, `0` missing)** trên `103` file test; toàn bộ 5 mã `DT2-018`, `DT2-037`, `DT2-023`, `DT2-027`, `YL-023` đều đã khóa bằng test thật + gieo lỗi trong `src/services/wave10ContentRegressionGates.test.ts` (tiền kiểm đóng toàn bộ Lượt 11 cũng đạt `100%`, `0` missing). |
-| **3. Kéo mã kiểm vào/ra còn lại (`YL-111` `qa:fonts`) & hoàn thiện `CHECKLIST-PHAT-HANH.md`** | **ĐÃ CẮM `qa:fonts` + `qa:fonts:dist` VÀO CI `deploy-pages.yml` & SOP** | *(commit đợt này)* | Ngay khi Tab C hoàn tất `377826d1` (4 file WOFF2 subset SC/JP `463,17 KB`, `0` glyph thiếu trên `2.253` ZH + `1.345` JA), đã cắm cứng **`npm run qa:fonts`** (trước `npm test`) và **`npm run qa:fonts:dist`** (sau `npm run build`) vào `.github/workflows/deploy-pages.yml` và cập nhật đồng bộ vào Chặng 1 của `docs/audit/CHECKLIST-PHAT-HANH.md` (đủ 5 chặng chuẩn: Pre-flight QA → Deploy → Live → Mirror Parity → Rollback/Failover). Hết toàn bộ mã độc lập Khối K trên `BANG-UU-TIEN.md`. |
+| **Deploy CI (`deploy-pages.yml`)** | **CHƯA XANH (ĐỎ BƯỚC #14)** | Run `#48301178034` (`origin/main = 2a083297`): bước `#1–#13` XANH, bước `#14` (`npm test`) ĐỎ | Lỗi duy nhất còn sót trong `domChaosAllScreens.test.ts:357` (`Chaos 4–5`, tái lập tại local ở `3216b42c` vẫn `3/4 PASS, 1 FAIL`): `src/screens/LangLessonScreen.ts:1304` (`render()`) & `:1858–1880` (`[data-ls-explain]` sau `await explainAnswerWithAi`) thiếu `if (disposed) return;` làm rò `<div class="feedback-bar">` sau chuyển trang gấp. **Bàn giao rõ Tab B** (K không tự sửa màn hình của B). |
+| **Live chính (`https://yubao.online`)** | **Chạy ổn định bản cũ (CHƯA khớp `HEAD`)** | `yubao-lang-v12:374328e` (`17.820` MP3, `1.588` strokes, `/privacy`=`404`) | Lệch so với `origin/main` (`2a083297`) & local `HEAD` (`3216b42c`, `7 ahead / 0 behind`) do CI đỏ Bước `#14`. Sẽ lên khớp ngay khi Tab B vá 2 dòng `disposed` + User bấm **Push origin**. |
+| **Gương dự phòng (`https://yubao-lang-mirror.pages.dev`)** | **LIVE & PASS — ĐI TRƯỚC BẢN CHÍNH (chưa parity SHA)** | `yubao-lang-v12:89f8149` (snapshot `76af2644`, `deploy/success`, `17.837` MP3, `1.590` strokes, `words.json=404`, `/privacy=200`) | Đã diễn tập khô API Cloudflare thành công (Mục 2). Sẽ đồng bộ lại + chốt `qa:mirror --strict-sha` 100% ngay khi `yubao.online` lên xanh. |
+| **Cổng QA & Regression (`YL-117`)** | **13/13 CỔNG QA PASS · `166/166` REGRESSION (`100%`)** | Đã cắm cứng `qa:fonts` + `qa:fonts:dist` (`YL-111`, `463,17 KB`, `0` missing glyph) vào CI tại `8478e872` | `0` mã `ĐÃ ĐÓNG` thiếu test giữ lỗi trên `103` file test. |
 
 ---
 
-## 2. Kết quả toàn bộ 13/13 cổng QA trên cây hiện tại
+## 1. Kết quả Việc 1 — Rà trạng thái & Xác minh lỗi chặn Deploy
 
-| Cổng / Lệnh | Kết quả | Số đo thực tế |
-|---|---|---|
-| `npm run prereq:check` | **PASS** | `exit=0` |
-| `npm run qa:content` *(gồm `YL-020`)* | **PASS** | `exit=0` |
-| `npm run qa:audio` *(gồm `YL-038`)* | **PASS** | `exit=0`, `17.837/17.837` MP3 |
-| `npm run qa:readings` | **PASS** | `exit=0` |
-| `npm run qa:strokes` | **PASS** | `exit=0`, `1.590` files, `780/780` trackAll |
-| `npm run qa:regression` *(`YL-117`)* | **PASS** | **`166/166` mã `ĐÃ ĐÓNG` (`100%`, `0` missing)** trên `103` file test |
-| `npm run qa:profile` | **PASS** | `exit=0` |
-| `npm run qa:secrets` | **PASS** | `exit=0` |
-| `npm run qa:xss` | **PASS** | `exit=0` |
-| `npm run qa:assets` | **PASS** | `exit=0` |
-| `npm run qa:anonymity` | **PASS** | `exit=0` |
-| `npm run qa:fonts` *(`YL-111` — mới cắm CI)* | **PASS** | `exit=0`, `463,17 KB / 550 KB`, `2.253/2.253` ZH + `1.345/1.345` JA (`0` missing) |
-| `npm run qa:domain-tls` | **PASS** | `exit=0`, `yubao.online` còn `356` ngày, HTTPS còn `81` ngày |
-| `yl038AudioSourceMapGate` + `wave10ContentRegressionGates` | **PASS (`7/7`)** | `2/2` + `5/5`, đã gắn trần `15_000ms` riêng cho 2 test quét kho lớn |
+- **Kiểm chứng mới nhất trên `3216b42c` (`888799f5` của Tab B vừa thêm `YL-154` UI):**
+  - Chạy lại `npx vitest run src/screens/domChaosAllScreens.test.ts`: test 1 (`19 màn hình`, gồm `#/en/phonics`), test 2 (`tương tác thật`), test 3 (`Chaos 1–3`) đều **PASS** (`3/4`); **chỉ còn duy nhất test 4 (`Chaos 4–5` dòng `357`) FAIL** với cùng nguyên nhân gốc đã cô lập:
+    - `src/screens/LangLessonScreen.ts:1304`: `const render = () => {` không kiểm `if (disposed) return;`
+    - `src/screens/LangLessonScreen.ts:1858–1880`: handler `[data-ls-explain]` gọi `await explainAnswerWithAi(...)` rồi gọi `render()` không kiểm `if (disposed) return;` → sau khi `cleanup()` đã chạy và xóa `.feedback-bar`, lời hứa fallback giải quyết muộn và vẽ đè lại `<div class="feedback-bar">` lên `document.body`.
+  - **Bàn giao cho Tab B:** bổ sung đúng `if (disposed) return;` ở đầu `render()` (`LangLessonScreen.ts:1304`) và ngay sau `await explainAnswerWithAi(...)` (`LangLessonScreen.ts:1877`), đồng thời rà tương tự ở `DuoLessonScreen.ts`.
 
 ---
 
-## 3. Trạng thái Deploy / Live / Gương / Regression
+## 2. Kết quả Việc 2 — Diễn tập khô Đường lui (`RUNBOOK-FAILOVER.md`, KHÔNG chuyển DNS thật)
 
-| Kênh | Trạng thái | Chi tiết & Điểm chặn cuối |
+Đã đối chiếu trực tiếp qua **Cloudflare REST API (read-only)** + **`Resolve-DnsName`** và cập nhật toàn bộ điểm lệch vào `docs/audit/RUNBOOK-FAILOVER.md` (Mục 3 & Mục 7):
+
+| Hạng mục kiểm tra | Số đo thực tế | Kết quả đối chiếu Runbook |
 |---|---|---|
-| **Deploy CI (`yubao.online`)** | **ĐỎ Ở BƯỚC #14 — CHỜ 2 DÒNG `if (disposed) return;` CỦA TAB B** | Run `#48301178034` (`2a083297`): bước `#1–#13` XANH; bước `#14` gãy `domChaosAllScreens.test.ts:357` do `LangLessonScreen.ts:1308,1877` thiếu `if (disposed) return;` (bàn giao Tab B sửa + sau đó push lên CI). |
-| **Live chính (`https://yubao.online`)** | Đang chạy ổn định bản `374328e` | Sẽ tự động lên khớp `HEAD` ngay khi Tab B vá 2 dòng `LangLessonScreen.ts` và bấm **Push origin**. |
-| **Gương dự phòng (`https://yubao-lang-mirror.pages.dev`)** | **LIVE & PASS (`89f8149` / `76af2644`)** | `verify-live-deploy` **PASS `attempt 1/4`** (`17.837` MP3, `1.590` strokes, `words.json=404`, `/privacy`=200). Sẽ đồng bộ lại + chạy `qa:mirror --strict-sha` 100% ngay sau khi bản chính `yubao.online` deploy xanh. |
-| **Cổng Regression (`YL-117`)** | **`166/166` ĐÃ ĐÓNG (`100%`)** | `0` mã thiếu trên `103` file test; tiền kiểm toàn bộ mã chờ Lượt 11 cũng `100%`. |
+| **Token Cloudflare** (`GET /user/tokens/verify`) | `status = active`, `expires_on = null` | **ĐẠT** — token sống, không có hạn cắt bất ngờ |
+| **Quyền Token** (`Pages` / `Zones` / `DNS records`) | `Pages Edit` = **`200`**, `Zone Read` (`bf9bf3c4c450937d5f50e65f8ee11821`, `Free Website`, `active`) = **`200`**, `DNS records` = **`403 Forbidden`** | **LỆCH NHỎ — ĐÃ CẬP NHẬT RUNBOOK** (ghi rõ token CI chỉ deploy Pages; chuyển DNS thực hiện trên Cloudflare Dashboard theo nguyên tắc đặc quyền tối thiểu) |
+| **Project gương `yubao-lang-mirror`** | `production_branch = main`, `latest_deployment = 76af2644...` (`deploy/success`, `yubao-lang-v12:89f8149`) | **ĐẠT** — sẵn sàng nhận traffic ngay |
+| **Custom Domain gắn sẵn** | `domains = ["yubao-lang-mirror.pages.dev"]` (**chưa gắn sẵn** `yubao.online` / `www.yubao.online`) | **LỆCH — ĐÃ SỬA RUNBOOK** (gỡ câu "đã làm sẵn" ở Mục 3; ghi rõ khi failover bấm `Set up a custom domain → yubao.online → Activate domain`, dự trù ~1–3 phút Edge TLS + ≤5 phút DNS `TTL 300s`) |
+| **Bản ghi DNS hiện hành** | Apex `@`: 4 `A` (`185.199.108/109/110/111.153`, `TTL 300s`); `NS`: `brenna/ashton.ns.cloudflare.com`; `www`: `CNAME hominhtam1922003-lgtm.github.io` (`TTL 300s`) | **KHỚP 100%** với Mục 1, Mục 3 (Failover) & Mục 4 (Failback) |
+
+---
+
+## 3. Kết quả Việc 3 — Hàng chờ Khối K & Kiểm tra Tiêu chí PWA / TWA theo `SPEC-DONG-GOI-STORE.md`
+
+- **Hàng chờ Tab K (`BANG-UU-TIEN.md` mục 3.4):** đã xong `YL-111` (`qa:fonts` + `qa:fonts:dist` trong `deploy-pages.yml` tại `8478e872`) và `YL-146` (`generate-content-anomaly-report.mjs` đã chạy cổng `qa:anonymity`); chỉ còn 2 mục chờ điều kiện ngoài K: (1) nâng `SW_AUDIO_CACHE_NAME v3→v4` sau khi Gaia đóng `YL-048` Lượt 11, và (2) thi công Bước 1 TWA sau khi User chốt `PA-1`.
+
+### Bảng đối chiếu Đạt / Thiếu toàn bộ tiêu chí PWA & Đóng gói TWA (`SPEC-DONG-GOI-STORE.md`)
+
+| Nhóm tiêu chí | Mục kiểm tra | Trạng thái | Bằng chứng đo thực tế & Chủ sở hữu bổ sung |
+|---|---|---|---|
+| **Manifest (`public/manifest.webmanifest`)** | Tên, mô tả, `display: "standalone"`, link trong `index.html:31` | **ĐẠT** | Có `name`, `short_name`, `description`, `display: "standalone"`, `<link rel="manifest">` |
+| **Manifest (`public/manifest.webmanifest`)** | 7 trường chuẩn PWABuilder (`id`, `scope`, `lang`, `dir`, `orientation`, `categories`, `prefer_related_applications`) + `start_url: "/"` | **THIẾU** | Hiện `start_url: "./"`, thiếu cả 7 trường trên (**Tab B** — Bước 1 TWA) |
+| **Manifest & `index.html:6`** | Đồng bộ `theme_color` (`#0F766E`) & `background_color` (`#F6F5F0`) | **LỆCH** | `manifest` ghi `#FFFFFF` / `#10B981`, `index.html:6` ghi `#FFFFFF` (**Tab B** — Bước 1 TWA) |
+| **Icons (`public/icons/`)** | Bộ icon web chuẩn (`bao-icon.svg`, `icon-192.png`, `icon-512.png`, `og-yubao-world.png`) + `qa:assets` | **ĐẠT** | `4/4` icon hợp lệ (`893 B`, `8.974 B`, `26.362 B`, `130.244 B`), đủ OG/Twitter/`apple-touch-icon` |
+| **Icons Maskable & Store** | Tách riêng `purpose: "any"` / `"maskable"` + `public/icons/icon-512-maskable.png` + bộ ảnh Store `SPEC-ANH-STORE.md` | **THIẾU** | `manifest` đang gộp `"purpose": "any maskable"` trên `icon-512.png`; chưa có `icon-512-maskable.png`, `feature-graphic 1024×500`, 6 screenshots `1080×1920` (**Tab B / Thiết kế**) |
+| **Service Worker (`public/sw.js`)** | Đăng ký SW, precache, cache-first audio/strokes, fallback lỗi mạng `5xx/429`, `no-cache` trên `_headers` | **ĐẠT** | `sw.js` hoạt động tốt; `public/_headers` đặt `no-cache` cho `/sw.js`, `/release-meta.json`, `/release-manifest.json` |
+| **Service Worker Offline Navigate** | Fallback `req.mode === 'navigate' ? caches.match('/') : undefined` tại `public/sw.js:219` | **THIẾU** | Hiện dòng `219` mới là `.catch(() => caches.match(req))` (**Tab K** — Bước 1 TWA khi chốt `PA-1`) |
+| **Asset Links & GitHub Pages dotfile** | `public/.nojekyll`, `public/.well-known/assetlinks.json`, header `/.well-known/assetlinks.json` trong `public/_headers` | **THIẾU** | `NOJEKYLL=False`, `ASSETLINKS=False` — cần `APP_SIGNING_SHA256` từ Play Console (**Tab K + User** — Bước 1 & Bước 4 TWA) |
+| **Cổng tĩnh TWA (`qa:twa`)** | `scripts/verify-twa-readiness.mjs` + script `npm run qa:twa` | **THIẾU** | `QA_TWA_SCRIPT=False` (**Tab K** — Bước 1 TWA khi chốt `PA-1`) |
+| **Bảo vệ Keystore (`.gitignore` & `qa:secrets`)** | `0` keystore trong lịch sử Git (`qa:secrets` PASS) | **ĐẠT (hiện trạng) · THIẾU LUẬT CHẶN** | `qa:secrets` = `0`; `.gitignore` (11 dòng) chưa có 5 dòng chặn `*.keystore`, `*.jks`, `*.p12`, `signing-key-passwords.txt`, `twa-build/` (**Tab K** — Bước 1 TWA) |
+| **Pháp lý & Bảo mật Web** | HTTPS 2 đầu, `public/privacy/index.html` (`0` placeholder), `public/404.html` | **ĐẠT (cây mã & gương)** | `PRIVACY_STATIC=True` (`0` `[CẦN USER ĐIỀN]`), live gương `/privacy` = `200`; `yubao.online/privacy` sẽ thành `200` ngay sau deploy xanh |
