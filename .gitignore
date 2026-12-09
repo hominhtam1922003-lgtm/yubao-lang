@@ -9,3 +9,8 @@ dist
 workers/.dev.vars
 src/config/geminiKeys.local.ts
 *.keys.local.*
+*.keystore
+*.jks
+*.p12
+signing-key-passwords.txt
+twa-build/

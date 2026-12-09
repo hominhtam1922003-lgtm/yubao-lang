@@ -33,6 +33,8 @@
     "qa:domain-tls": "node scripts/verify-domain-tls.mjs --domain yubao.online --warn-days 60",
     "qa:live": "node scripts/verify-live-deploy.mjs",
     "qa:mirror": "node scripts/verify-mirror-parity.mjs",
+    "qa:twa": "node scripts/verify-twa-readiness.mjs",
+    "qa:twa:live": "node scripts/verify-twa-readiness.mjs --live",
     "ops:verify-dist": "node scripts/release-rollback.mjs --verify-dist dist",
     "ops:snapshot": "node scripts/release-rollback.mjs --snapshot --dist dist --archive .release-archive",
     "ops:rollback": "node scripts/release-rollback.mjs --rollback --dist dist --archive .release-archive",
