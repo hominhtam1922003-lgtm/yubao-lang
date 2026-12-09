@@ -238,6 +238,8 @@ export interface LangQuestion {
   options?: LangOption[];
   pairs?: { id: string; target: string; reading?: string; phonetic?: string; vi: string }[];
   bankTiles?: string[];
+  /** Bản đồ phiên âm chính tắc từ kho học liệu cho từng thẻ `bankTiles` (IPA chuẩn Anh-Mỹ cho EN · Kana·Romaji cho JA — hỗ trợ `UAT-BUG-004`). */
+  bankTilePhonetics?: Record<string, string>;
   answer: string;
   explainVi: string;
   coachTipVi?: string;
@@ -564,6 +566,35 @@ function getJaDictByFirstChar(vocabPool: LangVocabItem[]): Map<string, string[]>
   }
   jaDictByFirstCharCache.set(vocabPool, byFirst);
   return byFirst;
+}
+
+/**
+ * Trích bản đồ phiên âm từ kho học liệu chính tắc cho từng thẻ `bankTiles` của EN/JA
+ * (hỗ trợ Tab B cho `listen-tap` / `translate-to-target` — dùng đúng IPA chuẩn Anh-Mỹ cho EN và Kana·Romaji cho JA).
+ */
+export function buildLangBankTilePhonetics(
+  lang: LangCode,
+  tiles: readonly string[],
+  vocabPool: readonly LangVocabItem[],
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  const byKey = new Map<string, LangVocabItem>();
+  for (const w of vocabPool) {
+    const raw = w.text.trim();
+    if (!raw) continue;
+    const key = lang === 'en' ? raw.toLowerCase() : raw;
+    if (!byKey.has(key)) byKey.set(key, w);
+  }
+  for (const tile of tiles) {
+    const trimmed = tile.trim();
+    if (!trimmed || out[tile]) continue;
+    const key = lang === 'en' ? trimmed.replace(/[.,!?;:"“”()]+/g, '').toLowerCase() : trimmed;
+    const hit = byKey.get(key);
+    if (!hit) continue;
+    const formatted = lang === 'en' ? (hit.phonetic || hit.reading || '').trim() : formatLangSub('ja', hit).trim();
+    if (formatted) out[tile] = formatted;
+  }
+  return out;
 }
 
 export function splitLangTargetTiles(lang: LangCode, sentence: string, vocabPool: LangVocabItem[] = []): string[] {
@@ -1081,7 +1112,9 @@ export function buildLangLessonSession(params: {
   const ltEx = ltWord ? pickExampleForWord(ltWord, seed + 5) : undefined;
   if (ltWord && ltEx?.target) {
     const tiles = splitLangTargetTiles(lang, ltEx.target, pool);
-    const extra = pickDistractors(ltWord, 53, 2).map((d) => d.text);
+    const extraWords = pickDistractors(ltWord, 53, 2);
+    const extra = extraWords.map((d) => d.text);
+    const ltapTiles = shuffleWithSeed([...tiles, ...extra], seed + 55);
     qs.push({
       id: `${lang}-ltap-${ltWord.id}`,
       kind: 'listen-tap',
@@ -1090,7 +1123,8 @@ export function buildLangLessonSession(params: {
       sentenceTarget: ltEx.target,
       sentenceReading: ltEx.reading,
       sentenceVi: ltEx.vi,
-      bankTiles: shuffleWithSeed([...tiles, ...extra], seed + 55),
+      bankTiles: ltapTiles,
+      bankTilePhonetics: buildLangBankTilePhonetics(lang, ltapTiles, [ltWord, ...extraWords, ...effectiveAllowedPool, ...pool]),
       answer: ltEx.target,
       explainVi: `${ltEx.target} — ${ltEx.vi}`,
       coachTipVi: unit.grammar.vsVietnameseVi,
@@ -1174,7 +1208,9 @@ export function buildLangLessonSession(params: {
   if (wToTarget) {
     const exTgtObj = pickExampleForWord(wToTarget, seed + 29);
     const targetToks = splitLangTargetTiles(lang, exTgtObj.target, pool);
-    const distractors = pickDistractors(wToTarget, 83, 2).map((d) => d.text);
+    const distractorWords = pickDistractors(wToTarget, 83, 2);
+    const distractors = distractorWords.map((d) => d.text);
+    const targetBankTiles = shuffleWithSeed([...targetToks, ...distractors], seed + 89);
     qs.push({
       id: `${lang}-totarget-${wToTarget.id}`,
       kind: 'translate-to-target',
@@ -1183,7 +1219,8 @@ export function buildLangLessonSession(params: {
       sentenceTarget: exTgtObj.target,
       sentenceReading: exTgtObj.reading,
       sentenceVi: exTgtObj.vi,
-      bankTiles: shuffleWithSeed([...targetToks, ...distractors], seed + 89),
+      bankTiles: targetBankTiles,
+      bankTilePhonetics: buildLangBankTilePhonetics(lang, targetBankTiles, [wToTarget, ...distractorWords, ...effectiveAllowedPool, ...pool]),
       answer: exTgtObj.target,
       explainVi: `${exTgtObj.target} — ${exTgtObj.vi}`,
       coachTipVi: unit.grammar.commonMistakeVi,

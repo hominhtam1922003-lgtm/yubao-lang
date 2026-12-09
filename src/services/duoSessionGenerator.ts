@@ -99,6 +99,8 @@ export interface DuoQuestion {
   options?: DuoOption[];
   pairs?: { id: string; hanzi: string; pinyin: string; vi: string; audio?: string }[];
   bankTiles?: string[];
+  /** Bản đồ phiên âm chuẩn ngữ cảnh cho từng thẻ từ `bankTiles` (hỗ trợ đa âm ZH & `UAT-BUG-004`). */
+  bankTilePhonetics?: Record<string, string>;
   radicalChallenge?: RadicalBuildChallenge;
   strokeChar?: string;
   answer: string;
@@ -637,6 +639,56 @@ function getZhDictByFirstChar(vocabList: WordItem[]): Map<string, string[]> {
   }
   zhDictByFirstCharCache.set(vocabList, byFirst);
   return byFirst;
+}
+
+/**
+ * Trích bản đồ Pinyin chuẩn ngữ cảnh cho từng thẻ trong `bankTiles` (hỗ trợ đa âm như `谁/shéi`, `银行/yín háng`, `都/dōu`):
+ * - Ưu tiên cắt thẳng từ `sentencePinyin` khi số âm tiết khớp 1-1 với số chữ Hán trong `sentenceHanzi`.
+ * - Fallback về `word.pinyin` trong từ điển `wordPool` cho thẻ nhiễu hoặc câu pha chữ Latin.
+ */
+export function buildZhBankTilePhonetics(
+  tiles: readonly string[],
+  sentenceHanzi: string,
+  sentencePinyin: string,
+  wordPool: readonly WordItem[],
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  const cjkChars = Array.from(sentenceHanzi).filter((ch) => /[\u4E00-\u9FFF]/.test(ch));
+  const rawSyllables = sentencePinyin
+    .replace(/[，。！？、；：“”‘’（）().,!?;:\-—…·]/g, ' ')
+    .split(/[\s']+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  if (cjkChars.length > 0 && rawSyllables.length === cjkChars.length) {
+    const cleanSentence = cjkChars.join('');
+    let cursor = 0;
+    for (const tile of tiles) {
+      const tileCjk = Array.from(tile).filter((ch) => /[\u4E00-\u9FFF]/.test(ch)).join('');
+      if (!tileCjk) continue;
+      let pos = cleanSentence.indexOf(tileCjk, cursor);
+      if (pos < 0) pos = cleanSentence.indexOf(tileCjk);
+      if (pos >= 0 && pos + tileCjk.length <= rawSyllables.length) {
+        if (!out[tile]) {
+          out[tile] = rawSyllables.slice(pos, pos + tileCjk.length).join(' ');
+        }
+        if (pos === cursor) cursor = pos + tileCjk.length;
+      }
+    }
+  }
+
+  const byHanzi = new Map<string, string>();
+  for (const w of wordPool) {
+    const k = w.hanzi.trim();
+    if (k && w.pinyin && !byHanzi.has(k)) byHanzi.set(k, w.pinyin.trim());
+  }
+  for (const tile of tiles) {
+    if (out[tile]) continue;
+    const hit = byHanzi.get(tile.trim());
+    if (hit) out[tile] = hit;
+  }
+
+  return out;
 }
 
 export function splitSentenceTokens(sentence: string, vocabList: WordItem[]): string[] {
@@ -1268,6 +1320,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
         sentenceVi: lg.vi,
         audio: matchedAudio,
         bankTiles: shuffleWithSeed(lg.tiles, seed + 29 + idx * 17),
+        bankTilePhonetics: buildZhBankTilePhonetics(lg.tiles, lg.hanzi, lg.pinyin, pool),
         answer: lg.hanzi,
         explainVi: `${lg.hanzi} (${lg.pinyin}) — ${lg.vi}`,
         coachTipVi: lg.tipVi,
@@ -1455,6 +1508,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
             avoidHomophones: true,
           }).filter((d) => !tokSet.has(d.hanzi))
     ).map((d) => d.hanzi);
+    const ltapTiles = shuffleWithSeed([...toks, ...distractors], seed + 73);
     qs.push({
       id: `duo-ltap-${listenTapWord.id}`,
       kind: 'listen-tap',
@@ -1464,7 +1518,8 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
       sentencePinyin: ex.pinyin,
       sentenceVi: ex.vi,
       audio: ex.audio,
-      bankTiles: shuffleWithSeed([...toks, ...distractors], seed + 73),
+      bankTiles: ltapTiles,
+      bankTilePhonetics: buildZhBankTilePhonetics(ltapTiles, ex.hanzi, ex.pinyin, [...effectiveAllowedPool, ...pool]),
       answer: toks.join(''),
       explainVi: `${ex.hanzi} (${ex.pinyin}) — ${ex.vi}`,
       coachTipVi: buildSmartMistakeCoach({ kind: 'listen-tap', targetHanzi: ex.hanzi, word: listenTapWord, grammar }),
@@ -1605,6 +1660,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
             (d) => !tokSet.has(d.hanzi),
           )
     ).map((d) => d.hanzi);
+    const wbTiles = shuffleWithSeed([...toks, ...distractors], seed + 91);
     qs.push({
       id: `duo-wb-${wbWord.id}`,
       kind: 'word-bank',
@@ -1614,7 +1670,8 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
       sentencePinyin: ex.pinyin,
       sentenceVi: ex.vi,
       audio: ex.audio,
-      bankTiles: shuffleWithSeed([...toks, ...distractors], seed + 91),
+      bankTiles: wbTiles,
+      bankTilePhonetics: buildZhBankTilePhonetics(wbTiles, ex.hanzi, ex.pinyin, [...effectiveAllowedPool, ...pool]),
       answer: toks.join(''),
       explainVi: `${ex.hanzi} (${ex.pinyin}) — ${ex.vi}`,
       coachTipVi: buildSmartMistakeCoach({ kind: 'word-bank', targetHanzi: ex.hanzi, word: wbWord, grammar }),
