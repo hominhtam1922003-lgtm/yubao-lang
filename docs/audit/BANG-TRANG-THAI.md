@@ -64,26 +64,26 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-057 | Tab bị kill khi chuyển app/khoá màn hình giữa buổi học |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-058 | Cập nhật iOS/Safari làm gãy API cũ |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-059 | Hết pin/sập nguồn/Safari crash giữa buổi học |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
-| YL-060 | Chặn cookie/storage bên thứ ba, nhúng iframe vỡ luồng học |  |  | CHƯA LÀM |
-| YL-061 | Lockdown Mode/giới hạn phụ huynh/MDM chặn Web Audio và mic |  |  | CHƯA LÀM |
-| YL-062 | Thông báo nhắc ôn không bao giờ tới dù đã cấp quyền |  |  | CHƯA LÀM |
-| YL-063 | Gạt im lặng (silent switch) làm mất tiếng phần phát bằng Web Audio |  |  | CHƯA LÀM |
-| YL-064 | Autoplay bị chặn + AudioContext kẹt suspended/interrupted — bấm nghe lần đầu khô |  |  | CHƯA LÀM |
-| YL-065 | Tai nghe Bluetooth/AirPods đổi route giữa chừng làm ngắt/lệch tiếng |  |  | CHƯA LÀM |
-| YL-066 | File audio tải dở/mạng chập chờn phát rè, cụt, im lặng |  |  | CHƯA LÀM |
-| YL-067 | Âm lượng không chuẩn hoá giữa các file — câu to câu nhỏ | C |  | CHỜ NGHIỆM THU |
-| YL-068 | Cache audio cũ sống mãi sau khi đã thay file đã sửa |  |  | CHƯA LÀM |
-| YL-069 | Bấm nhanh/bấm trùng: hai file phát chồng nhau |  |  | CHƯA LÀM |
-| YL-070 | Nghe điện thoại/Siri/thông báo cắt ngang rồi không phát tiếp |  |  | CHƯA LÀM |
-| YL-071 | Bản ghi người học câm/rè do mic sai nguồn, AGC Safari, ồn nền |  |  | CHƯA LÀM |
-| YL-072 | File audio 404/thiếu trong gói nội dung (câu có chữ không tiếng) |  |  | CHƯA LÀM |
-| YL-073 | TTS đọc sai cách đọc đa âm ZH / kanji JA theo ngữ cảnh ở các file chưa đối chiếu | C |  | ĐANG LÀM |
-| YL-074 | Người học tự xoá dữ liệu trình duyệt — mất toàn bộ tiến độ |  |  | CHƯA LÀM |
-| YL-075 | Đổi máy/mất máy/hỏng máy — tiến độ không đi theo người học |  |  | CHƯA LÀM |
-| YL-076 | Dữ liệu hỏng một phần — một bản ghi lỗi làm app treo/trắng trang |  |  | CHƯA LÀM |
-| YL-077 | Xung đột đồng bộ 2 máy — last-write-wins ghi đè mất buổi học |  |  | CHƯA LÀM |
-| YL-078 | Mất mạng/app đóng giữa buổi — kết quả phiên không được lưu |  |  | CHƯA LÀM |
-| YL-079 | Đồng hồ máy sai/chỉnh giờ — lịch FSRS lệch, ôn dồn cục hoặc biến mất nhiều ngày |  |  | CHƯA LÀM |
+| YL-060 | Chặn cookie/storage bên thứ ba, nhúng iframe vỡ luồng học |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-061 | Lockdown Mode/giới hạn phụ huynh/MDM chặn Web Audio và mic |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-062 | Thông báo nhắc ôn không bao giờ tới dù đã cấp quyền |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-063 | Gạt im lặng (silent switch) làm mất tiếng phần phát bằng Web Audio |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-064 | Autoplay bị chặn + AudioContext kẹt suspended/interrupted — bấm nghe lần đầu khô |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-065 | Tai nghe Bluetooth/AirPods đổi route giữa chừng làm ngắt/lệch tiếng |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-066 | File audio tải dở/mạng chập chờn phát rè, cụt, im lặng |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-067 | Âm lượng không chuẩn hoá giữa các file — câu to câu nhỏ | C |  | CHỜ NGHIỆM THU *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-068 | Cache audio cũ sống mãi sau khi đã thay file đã sửa |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-069 | Bấm nhanh/bấm trùng: hai file phát chồng nhau |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-070 | Nghe điện thoại/Siri/thông báo cắt ngang rồi không phát tiếp |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-071 | Bản ghi người học câm/rè do mic sai nguồn, AGC Safari, ồn nền |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-072 | File audio 404/thiếu trong gói nội dung (câu có chữ không tiếng) |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-073 | TTS đọc sai cách đọc đa âm ZH / kanji JA theo ngữ cảnh ở các file chưa đối chiếu | C |  | ĐANG LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-074 | Người học tự xoá dữ liệu trình duyệt — mất toàn bộ tiến độ |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-075 | Đổi máy/mất máy/hỏng máy — tiến độ không đi theo người học |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-076 | Dữ liệu hỏng một phần — một bản ghi lỗi làm app treo/trắng trang |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-077 | Xung đột đồng bộ 2 máy — last-write-wins ghi đè mất buổi học |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-078 | Mất mạng/app đóng giữa buổi — kết quả phiên không được lưu |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-079 | Đồng hồ máy sai/chỉnh giờ — lịch FSRS lệch, ôn dồn cục hoặc biến mất nhiều ngày |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-080 | Đổi múi giờ/du lịch — ngày học và hạn ôn nhảy cóc |  |  | CHƯA LÀM |
 | YL-081 | File sao lưu mất/bị sửa/nhập nhầm bản cũ ghi đè bản mới |  |  | CHƯA LÀM |
 | YL-082 | Nâng cấp app đổi schema — migration gãy, dữ liệu cũ không đọc được |  |  | CHƯA LÀM |

@@ -16,7 +16,7 @@
 | Đợt | Phạm vi mã | Số mã | (a) ĐÃ PHỦ | (b) CHẤP NHẬN | (c) PHẢI SỬA | (d) HẾT Ý NGHĨA | Trạng thái |
 |---|---|---:|---:|---:|---:|---:|---|
 | Đợt 1 | `YL-039 → YL-059` *(không có YL-051)* | 20 | 3 | 1 | 15 | 1 | Hoàn tất, chờ Gaia duyệt |
-| Đợt 2 | `YL-060 → YL-079` | 20 | — | — | — | — | Chưa làm |
+| Đợt 2 | `YL-060 → YL-079` | 20 | 10 | 2 | 7 | 1 | Hoàn tất, chờ Gaia duyệt |
 | Đợt 3 | `YL-080 → YL-099` | 20 | — | — | — | — | Chưa làm |
 | Đợt 4 | `YL-100 → YL-120` | 21 | — | — | — | — | Chưa làm |
 | Đợt 5 | `YL-121 → YL-141` | 21 | — | — | — | — | Chưa làm |
@@ -414,3 +414,160 @@
   - **Tiêu chí nghiệm thu đo được:**
     - Test tự động: sau mỗi câu trả lời trong `DuoLessonScreen`/`LangLessonScreen`/`MockTestScreen`, `localStorage` đã chứa bản ghi draft mới nhất **mà không cần** bắn `pagehide`/`visibilitychange`.
     - Test tự động: ghi chuỗi JSON cắt cụt/hỏng vào key draft trong `localStorage` → màn hình mở bình thường từ câu 1, 0 exception, draft hỏng bị dọn sạch.
+
+---
+
+# ĐỢT 2 — `YL-060 → YL-079` (20 mã)
+
+- **Snapshot đối chiếu Đợt 2:** `main` tại commit `70f3d162` (09/12/2026; đã gồm Gaia nghiệm thu lượt 5 `5b97ac38`, Tab C `d76dd372`, Tab A `e683e7d9`, Tab B `fa73f598`, Khối K `dfc18a95` / `70f3d162`).
+
+## Bảng tóm tắt nhanh Đợt 2
+
+| Mã | Nhóm | Tab chủ đề xuất | Liên thông / bằng chứng phủ | Đề xuất cho Gaia |
+|---|---|---|---|---|
+| `YL-060` | **(a) ĐÃ PHỦ** | — | `public/_headers` (`X-Frame-Options: DENY`, `frame-ancestors 'none'`); `DT2-056` ĐÃ ĐÓNG | Đóng `YL-060` (vế RAM IDB nối `DT2-049`/`YL-055`) |
+| `YL-061` | **(b) CHẤP NHẬN RỦI RO** | — | Giọng đọc dùng `HTMLAudioElement`; mic bị chặn có `snoozeSpeakingExercises` | Trình user duyệt đóng dạng chấp nhận rủi ro |
+| `YL-062` | **(d) HẾT Ý NGHĨA** | — | 0 dòng code dùng `Notification` / `PushManager` trong toàn `src/` | Đóng dạng hết ý nghĩa (app không có Web Push) |
+| `YL-063` | **(c) PHẢI SỬA** | **B** | Giọng mẫu dùng `HTMLAudioElement`; chỉ `recorder.ts:224` phát lại bản thu qua Web Audio bị câm | Giao B ghép cùng `YL-012` trong `recorder.ts` |
+| `YL-064` | **(c) PHẢI SỬA** | **B** | `audioPlayer.ts:118` & `recorder.ts:231/357` chưa xử lý `interrupted` + lỗi autoplay | Giao B ghép cùng `YL-012` |
+| `YL-065` | **(b) CHẤP NHẬN RỦI RO** | — | OS tự chuyển route phát; mất mic khi đổi tai nghe che bởi `YL-012` | Trình user duyệt đóng dạng chấp nhận rủi ro |
+| `YL-066` | **(c) PHẢI SỬA** | **B** | `sw.js` đã lọc HTTP 200 (`DT2-054`), nhưng `audioPlayer.ts:play()` thiếu timeout/retry khi `stalled` | Giao B thêm timeout 8s + retry 1 lần ở `audioPlayer.ts` |
+| `YL-067` | **(a) ĐÃ PHỦ** | *(đang C · CHỜ NGHIỆM THU)* | Commit `d76dd372`: chuẩn hoá toàn kho + cổng G6 (`npm run qa:loudness`) | Nghiệm thu `d76dd372` và đóng `YL-067` |
+| `YL-068` | **(a) ĐÃ PHỦ** | — | `DT2-054` & `YL-040` **ĐÃ ĐÓNG**, `YL-118` CHỜ NGHIỆM THU (`AUDIO_CACHE v3` + `activate` cleanup) | Đóng `YL-068` |
+| `YL-069` | **(a) ĐÃ PHỦ** | — | `audioPlayer.ts:29-68` (`playSeq` + `this.stop()`) & `langSpeech.ts:329` (`stopLangSpeech()`) | Đóng `YL-069` *(nhắc B thêm `audioService.stop()` trong `playRecordedAudio`)* |
+| `YL-070` | **(c) PHẢI SỬA** | **B** | Chưa xử lý `interrupted` & `pause` bất ngờ từ OS trên `RadioScreen`/`LangRadioScreen` | Giao B xử lý `interrupted` + listener `pause` |
+| `YL-071` | **(c) PHẢI SỬA** | **B** | `recorder.ts` chưa có live level meter + early silence 300–500ms + cảnh báo ồn nền | Giao B gộp chung cụm `YL-012` |
+| `YL-072` | **(a) ĐÃ PHỦ** | — | `DT2-039` & `DT2-040` **ĐÃ ĐÓNG** (17.820 MP3, 0 brokenRefs) + CI `npm run qa:audio` | Đóng `YL-072` |
+| `YL-073` | **(c) PHẢI SỬA** | **C** *(đang C · ĐANG LÀM)* | `generate-lang-audio.mjs` chưa có từ điển ép đọc ngữ cảnh đa âm ZH / kanji JA | Khớp Tab C đang làm |
+| `YL-074` | **(a) ĐÃ PHỦ** | — | `DT2-053/057/058/078` **ĐÃ ĐÓNG** (cloud `backup_v3` + xuất/nhập JSON); nhắc Guest ở `YL-156` | Đóng `YL-074` (nối nhắc Guest sang `YL-156`) |
+| `YL-075` | **(a) ĐÃ PHỦ** | — | `DT2-053/057/058/075/078` **ĐÃ ĐÓNG** (đồng bộ đa máy Google/OTP/Email + JSON backup) | Đóng `YL-075` (retry queue ở `YL-156`) |
+| `YL-076` | **(a) ĐÃ PHỦ** | — | `DT2-050/058/059/064` **ĐÃ ĐÓNG** + `try/catch` & sanitize ở mọi store + `domChaosAllScreens.test.ts` | Đóng `YL-076` (vế mở IDB lỗi nối `DT2-049`) |
+| `YL-077` | **(a) ĐÃ PHỦ** | — | `DT2-057`, `DT2-076`, `DT2-077` **ĐÃ ĐÓNG** (CRDT G/PN-Counter + field LWW + Web Locks) | Đóng `YL-077` |
+| `YL-078` | **(c) PHẢI SỬA** | **B** *(phối hợp A)* | `ReviewScreen` đã phủ (`DT2-068` ĐÃ ĐÓNG); `Duo`/`Lang`/`MockTest` còn giữ tiến độ trên RAM | Gộp `sessionDraft.ts` (`YL-057/059`) + `cloudSyncQueue.ts` (`YL-156`) |
+| `YL-079` | **(a) ĐÃ PHỦ** | — | `DT2-070` & `DT2-069` **ĐÃ ĐÓNG** (`trustedClock.ts` neo server + monotonic clock) | Đóng `YL-079` |
+
+---
+
+## Chi tiết từng mã Đợt 2
+
+### YL-060 · Chặn cookie/storage bên thứ ba, nhúng iframe vỡ luồng học
+- **Phân loại:** **(a) ĐÃ PHỦ**
+- **Bằng chứng thật trong code:**
+  - `public/_headers:2, 8` đặt cứng `X-Frame-Options: DENY` và CSP `frame-ancestors 'none'` — cấm tuyệt đối nhúng Yubao Lang trong iframe bên thứ ba từ tầng HTTP.
+  - Khi trình duyệt chặn cookie/storage (`Block All Cookies`): `DT2-056` (**ĐÃ ĐÓNG**, `src/services/storageGuard.ts:153-180`) đã giữ đệm RAM + verify read-back + hiển thị cảnh báo ở `AppShell.ts:261`; phần còn sót cho `db.ts` rơi RAM và `LangShell.ts` đã được đóng gói cụ thể ở `DT2-049` và `YL-055`.
+- **Đề xuất cho Gaia:** Đóng `YL-060` (ghi rõ đã phủ bởi `public/_headers` + `DT2-056`; vế IDB RAM theo dõi ở `DT2-049`/`YL-055`).
+
+### YL-061 · Lockdown Mode/giới hạn phụ huynh/MDM chặn Web Audio và mic
+- **Phân loại:** **(b) CHẤP NHẬN RỦI RO**
+- **Hiện trạng đo trong code:** `src/services/audioPlayer.ts:38-69` phát toàn bộ giọng đọc mẫu bằng `HTMLAudioElement` (`new Audio`, không lệ thuộc Web Audio); `AudioContext` chỉ dùng cho 5 âm SFX phụ trợ và được bọc `try/catch`. Khi mic bị chính sách OS/MDM chặn, `src/services/recorder.ts:72-84, 346-349` bắt `NotAllowedError`/`SecurityError` an toàn và có lối thoát `snoozeSpeakingExercises` (60 phút) không chặn bài học.
+- **Lý do trình user duyệt chấp nhận (Xác suất × Tác động):** Xác suất rất thấp (tỷ lệ máy bật Lockdown Mode / MDM khoá audio rất nhỏ ở nhóm người học phổ thông); tác động đã hạ cấp mềm (nghe/đọc/viết chạy 100% bình thường, không trắng trang); không có và không được tìm cách vượt chính sách MDM/Lockdown của Apple.
+
+### YL-062 · Thông báo nhắc ôn không bao giờ tới dù đã cấp quyền
+- **Phân loại:** **(d) HẾT Ý NGHĨA**
+- **Tiền đề đã chết:** Quét toàn bộ `src/` cho `Notification` / `PushManager` / `serviceWorker.ready`: **0 dòng code**. Ứng dụng hiện **không triển khai tính năng Web Push hay xin quyền thông báo nhắc ôn**, nên tiền đề "đã cấp quyền thông báo nhưng nhắc ôn không tới" không tồn tại.
+
+### YL-063 · Gạt im lặng (silent switch) làm mất tiếng phần phát bằng Web Audio
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code:** Giọng mẫu MP3 (`audioPlayer.ts:45`) dùng `HTMLAudioElement` (hoạt động bình thường theo kênh Media) và SFX dùng `AudioContext` (im lặng khi gạt nút im lặng là hợp lý). Tuy nhiên `src/services/recorder.ts:224-257` (`playRecordedAudio`) ưu tiên phát lại bản thu giọng người học bằng **Web Audio (`ctx.createBufferSource()`)** trước `<audio>`, khiến trên iPhone gạt im lặng người học nghe được giọng mẫu nhưng bấm "Nghe lại giọng mình" lại câm!
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **B** (ghép cùng `YL-012` trong `src/services/recorder.ts`).
+  - **Hướng sửa:** Trong `playRecordedAudio()` (`recorder.ts:224-271`), thiết lập `(navigator as any).audioSession.type = 'playback'` (khi WebKit iOS 17+ hỗ trợ) hoặc ưu tiên phát WAV Blob bằng `<audio playsinline>` sạch trước, chỉ fallback sang `AudioBufferSourceNode` nếu `<audio>.play()` báo lỗi; thêm gợi ý nhỏ khi iOS bật silent switch.
+  - **Nghiệm thu:** Test đơn vị kiểm thứ tự ưu tiên `<audio playsinline>` / `audioSession.type = 'playback'` + test máy thật iPhone gạt nút im lặng vẫn nghe lại được bản thu giọng mình.
+
+### YL-064 · Autoplay bị chặn + AudioContext kẹt suspended/interrupted — bấm nghe lần đầu không tiếng
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code:** `src/services/audioPlayer.ts:118` và `src/services/recorder.ts:231, 357, 383` chỉ kiểm `ctx.state === 'suspended'`, **chưa xử lý trạng thái `'interrupted'`** đặc thù của iOS Safari. Tại `audioPlayer.ts:59-67`, khi `audio.play()` ném `NotAllowedError` do chính sách autoplay, hàm nuốt lỗi trả `false` khiến các màn hình nhầm là lỗi tải file MP3 và nhảy sang TTS/im lặng.
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **B** (`src/services/audioPlayer.ts`, `src/services/recorder.ts`, ghép cùng `YL-012`).
+  - **Hướng sửa:** Bổ sung helper `ensureAudioContextRunning(ctx)` xử lý cả `'suspended'` lẫn `'interrupted'`; trong `audioPlayer.play()` phân biệt `err.name === 'NotAllowedError'` để không rơi sang TTS giả mà hiển thị trạng thái "Chạm để phát âm thanh".
+  - **Nghiệm thu:** Test giả lập `ctx.state = 'interrupted'` xác nhận `ctx.resume()` được gọi; test giả lập `audio.play()` reject `NotAllowedError` trả mã/trạng thái phân biệt autoplay.
+
+### YL-065 · Tai nghe Bluetooth/AirPods đổi route giữa chừng làm ngắt/lệch tiếng
+- **Phân loại:** **(b) CHẤP NHẬN RỦI RO**
+- **Hiện trạng đo trong code:** `audioPlayer.ts`, `langSpeech.ts`, `recorder.ts` không gắn listener `devicechange`. Khi đổi route Bluetooth lúc đang phát câu ngắn 2–4 giây, hệ điều hành tự định tuyến lại và người học chạm nút phát lại tức thì; lúc đang thu âm, sự cố mất track sẽ được kiểm lặng sớm 300–500ms + `track.onended` trong `YL-012` phát hiện.
+- **Lý do trình user duyệt chấp nhận (Xác suất × Tác động):** Xác suất thấp giữa 1 câu 3 giây × tác động nhẹ (1 chạm nghe/thu lại); trên WebKit iOS không có API điều khiển audio routing cấp thấp nên không đáng dựng lớp xử lý phức tạp ngoài lưới bảo vệ đã có của `YL-012`.
+
+### YL-066 · File audio tải dở/mạng chập chờn phát rè, cụt, im lặng
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code:** `public/sw.js:79` (`DT2-054`) đã chặn cache phản hồi không phải `HTTP 200`, nhưng `src/services/audioPlayer.ts:38-69` **chưa có timeout/stalled watchdog và chưa có retry** khi mạng di động rớt giữa lúc tải MP3 → sự kiện `ended`/`error` có thể không bắn, làm UI kẹt im lặng.
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **B** (`src/services/audioPlayer.ts`).
+  - **Hướng sửa:** Thêm watchdog 8.000ms (kết hợp lắng nghe `stalled`/`abort`) trong `audioPlayer.play()`; nếu quá hạn hoặc lỗi mạng lần 1, tự thử nạp lại tối đa 1 lần (cache-bust nhẹ hoặc kiểm `navigator.onLine`); quá 2 lần thì giải phóng `this.current`, gọi `onEnd` và trả `false` kèm callback báo mạng chậm.
+  - **Nghiệm thu:** Test giả lập `<audio>` treo không bắn `ended`/`error` → watchdog giải phóng sạch sau timeout, không kẹt nút phát; lỗi mạng lần 1 tự retry thành công ở lần 2.
+
+### YL-067 · Âm lượng không chuẩn hoá giữa các file — câu to câu nhỏ
+- **Phân loại:** **(a) ĐÃ PHỦ** *(đang `C | CHỜ NGHIỆM THU`)*
+- **Bằng chứng thật trong code:** Commit `d76dd372` (Tab C) đã chuẩn hoá âm lượng toàn kho audio (`scripts/normalize-audio-loudness.py`, báo cáo `docs/audit/yl-067-loudness-report.json`, cổng G6 trong `scripts/audio-qa-gate.mjs` + script `npm run qa:loudness`).
+- **Đề xuất cho Gaia:** Nghiệm thu commit `d76dd372` (`npm run qa:loudness` + `npm run qa:audio`) rồi đóng `YL-067`.
+
+### YL-068 · Cache audio cũ sống mãi sau khi đã thay file đã sửa
+- **Phân loại:** **(a) ĐÃ PHỦ**
+- **Bằng chứng thật trong code:** `DT2-054` (**ĐÃ ĐÓNG**) + `YL-040` (**ĐÃ ĐÓNG**) + `YL-118` (`K | CHỜ NGHIỆM THU`, `2f0dffd0`): `public/sw.js:3, 23-34` phiên bản hóa `AUDIO_CACHE = 'yubao-lang-audio-v3'` kèm xoá sạch cache cũ trong `activate` và trần 600 mục; `releaseMonitor.ts:68-70` đối chiếu `audioCacheName` với `/release-meta.json` (`no-store`) và `forceRefreshAppRelease()` xả cache khi lệch phiên bản; bảo vệ bởi `audioBlockGates.test.ts:235-237` và `blockKReleaseGates.test.ts`.
+- **Đề xuất cho Gaia:** Đóng `YL-068`.
+
+### YL-069 · Bấm nhanh/bấm trùng: hai file phát chồng nhau
+- **Phân loại:** **(a) ĐÃ PHỦ**
+- **Bằng chứng thật trong code:** `src/services/audioPlayer.ts:29-68` chặn chồng âm tuyệt đối bằng `this.stop()` + bộ đếm `this.playSeq` kiểm lại ngay sau `await audio.play()`; `src/services/langSpeech.ts:329-344, 424-433` huỷ `speakDelayTimer`/`speechWatchdog`/`speechSynthesis.cancel()` trước mọi lượt mới; có test trong `stressAndAudioEnv.test.ts`. *(Ghi chú nhỏ: khi Tab B làm `YL-012` ở `recorder.ts:226`, thêm 1 dòng `audioService.stop()` vào `playRecordedAudio` để khoá luôn trường hợp bấm song song mẫu + bản thu.)*
+- **Đề xuất cho Gaia:** Đóng `YL-069`.
+
+### YL-070 · Nghe điện thoại/Siri/thông báo cắt ngang rồi không phát tiếp
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code:** `audioPlayer.ts` và `recorder.ts` không xử lý `AudioContext.state === 'interrupted'`; trong `src/screens/RadioScreen.ts:121-162` và `LangRadioScreen.ts`, khi OS gửi sự kiện `pause` cắt ngang (cuộc gọi/Siri), biến `playingIdx` vẫn giữ `>= 0` làm UI kẹt chữ `"Dừng phát"` dù âm thanh đã tắt hẳn.
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **B** (`src/services/audioPlayer.ts`, `src/screens/RadioScreen.ts`, `src/screens/LangRadioScreen.ts`).
+  - **Hướng sửa:** Thêm `onInterrupted` / listener `pause` bất ngờ trên `HTMLAudioElement` trong `audioPlayer.ts` (khi `!ended && seq === playSeq`) để đồng bộ trạng thái UI Radio về "Đã tạm dừng — bấm để tiếp tục", đồng thời gọi `ctx.resume()` khi `AudioContext` thoát `'interrupted'`.
+  - **Nghiệm thu:** Test giả lập sự kiện `pause` từ OS khi đang phát Radio → nút đổi sang "Tiếp tục phát", bấm 1 lần phát tiếp đúng lượt bị cắt ngang.
+
+### YL-071 · Bản ghi người học câm/rè do mic sai nguồn, AGC Safari, ồn nền
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code:** `src/services/recorder.ts:86-100, 366-372` chỉ kiểm `isSilentPcmBuffer` *sau khi đã bấm Dừng* (lúc mất cả lượt thu), chưa có live level meter hiển thị tín hiệu mic trong lúc nói, chưa có kiểm lặng sớm 300–500ms, và chưa ước lượng SNR để cảnh báo ồn nền/mic rè.
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **B** (gộp thẳng vào đợt thi công `YL-012` trong `src/services/recorder.ts`, `DuoLessonScreen.ts`, `LangLessonScreen.ts`).
+  - **Hướng sửa:** Bổ sung `AnalyserNode` live level meter trong phiên thu + kiểm lặng sớm 300–500ms tự chuyển đường thu + kiểm ngưỡng SNR đơn giản báo *"Nền đang hơi ồn hoặc mic nhỏ — thử lại gần máy hơn"* thay vì đổ lỗi người dùng hay chấm sai.
+  - **Nghiệm thu:** Bộ test `recorder` giả lập luồng toàn 0 sau 400ms tự chuyển fallback; giả lập PCM ồn nền phẳng báo cảnh báo thân thiện.
+
+### YL-072 · File audio 404/thiếu trong gói nội dung (câu có chữ không tiếng)
+- **Phân loại:** **(a) ĐÃ PHỦ**
+- **Bằng chứng thật trong code:** `DT2-039` (**ĐÃ ĐÓNG**, `2df4d32f`, phủ 100% EN/JA/ZH — 17.820 MP3 xác nhận ở `70f3d162`) + `DT2-040` / `YL-037` (**ĐÃ ĐÓNG**) + cổng CI cứng `npm run qa:audio` (`scripts/verify-audio-integrity.mjs` chạy trong `.github/workflows/deploy-pages.yml:33` và `src/services/audioBlockGates.test.ts:127`) khẳng định `brokenRefsCount === 0` và `invalidMp3sCount === 0`.
+- **Đề xuất cho Gaia:** Đóng `YL-072`.
+
+### YL-073 · TTS đọc sai cách đọc đa âm ZH / kanji JA theo ngữ cảnh ở các file chưa đối chiếu
+- **Phân loại:** **(c) PHẢI SỬA** *(đang `C | ĐANG LÀM`)*
+- **Hiện trạng đo trong code:** `scripts/generate-lang-audio.mjs` chưa có từ điển ép cách đọc ngữ cảnh cho từ đa âm ZH (như nhóm lỗi đã xác nhận ở `DT2-024`) và kanji đa âm JA (`DT2-031`) khi gọi Edge TTS; các file phát sinh mới chưa tra qua bảng ép đọc này.
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **C** (Tab C đã nhận `ĐANG LÀM`).
+  - **Hướng sửa:** Tạo bảng từ điển ép cách đọc ngữ cảnh `scripts/data/tts-reading-overrides.json` (ZH đa âm + JA kanji theo từ/cụm), nối vào `scripts/generate-lang-audio.mjs` (áp SSML/kana/pinyin override trước khi gọi TTS), sinh lại toàn bộ file dính lỗi, cắm kiểm tra từ điển này vào `audio-qa-gate.mjs` / `qa:audio`, và đối chiếu mẫu bằng Whisper.
+  - **Nghiệm thu:** 100% ca đa âm trong từ điển có file MP3 sinh lại qua `npm run qa:audio` (0 mồ côi, 0 gãy) và xác nhận Whisper khớp âm đọc đúng ngữ cảnh.
+
+### YL-074 · Người học tự xoá dữ liệu trình duyệt — mất toàn bộ tiến độ
+- **Phân loại:** **(a) ĐÃ PHỦ**
+- **Bằng chứng thật trong code:** Tài khoản đăng nhập đã được bảo vệ toàn diện bởi `backup_v3` + CRDT merge (`DT2-053`, `DT2-057`, `DT2-058` **ĐÃ ĐÓNG**); người dùng không đăng nhập đã có Xuất/Nhập file sao lưu JSON an toàn (`DT2-078` **ĐÃ ĐÓNG** trong `ProfileScreen.ts` / `authService.ts`). Phần lời nhắc mềm bật đồng bộ sau Bài 1 cho khách được gom xử lý tại `YL-156` (`SPEC-VONG-HOC.md`) và `YL-039`.
+- **Đề xuất cho Gaia:** Đóng `YL-074` (dẫn chiếu `DT2-053/057/058/078` + `YL-156` để tránh trùng sổ).
+
+### YL-075 · Đổi máy/mất máy/hỏng máy — tiến độ không đi theo người học
+- **Phân loại:** **(a) ĐÃ PHỦ**
+- **Bằng chứng thật trong code:** Đồng bộ đa thiết bị theo tài khoản (Google / SMS OTP / Email) trên Firestore `backup_v3` + CRDT merge + phân vùng `uid` + xuất/nhập file JSON đã **ĐÃ ĐÓNG** qua `DT2-053`, `DT2-057`, `DT2-058`, `DT2-075`, `DT2-078`. Phần hàng đợi retry khi rớt mạng & kiểm định 0 sai lệch FSRS theo dõi tập trung tại `YL-156` (`SPEC-VONG-HOC.md`).
+- **Đề xuất cho Gaia:** Đóng `YL-075`.
+
+### YL-076 · Dữ liệu hỏng một phần — một bản ghi lỗi làm app treo/trắng trang
+- **Phân loại:** **(a) ĐÃ PHỦ**
+- **Bằng chứng thật trong code:** Toàn bộ tầng đọc dữ liệu đã cô lập & bọc `try/catch` + sanitize từng trường (`mistakeBank.ts`, `langProgressStore.ts`, `yubaoBrain.ts` tách riêng 3 khóa `zh/en/ja` ở `DT2-064` **ĐÃ ĐÓNG**, `yubaoScore.ts` tự reset bản hỏng, `securityGuard.ts` `validateAndSanitizeBackup` ở `DT2-058`/`DT2-059` **ĐÃ ĐÓNG**, `contentVault.ts` ở `DT2-050` **ĐÃ ĐÓNG**), được kiểm tự động trong `domChaosAllScreens.test.ts` và `webAppSecAttacks.test.ts`. *(Phần hiển thị cảnh báo khi `openDB` rơi sang RAM theo dõi tại `DT2-049`.)*
+- **Đề xuất cho Gaia:** Đóng `YL-076`.
+
+### YL-077 · Xung đột đồng bộ 2 máy — last-write-wins ghi đè mất buổi học
+- **Phân loại:** **(a) ĐÃ PHỦ**
+- **Bằng chứng thật trong code:** Đã giải quyết hoàn toàn tại **`DT2-057` (ĐÃ ĐÓNG)**, **`DT2-076` (ĐÃ ĐÓNG)** và **`DT2-077` (ĐÃ ĐÓNG)**: `src/services/authService.ts` (`mergeFullBackups`: G-Counter `xpByDevice`/`dailyXpByDevice`/`weeklyXpByDevice`, PN-Counter `gemsLedger`/`freezesLedger`, field-level LWW `fieldUpdatedAt` cho `settings`, union tập bài học + tombstone) + Web Locks `CLOUD_SYNC_LOCK` trong `storageGuard.ts` + bộ test `wave2Cluster1DataIntegrity.test.ts`.
+- **Đề xuất cho Gaia:** Đóng `YL-077`.
+
+### YL-078 · Mất mạng/app đóng giữa buổi — kết quả phiên không được lưu
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code:** Buổi ôn FSRS (`ReviewScreen.ts:96`) đã lưu tức thì theo từng thẻ (`DT2-068` **ĐÃ ĐÓNG**) và toàn bộ dữ liệu lưu cục bộ không cần mạng. Tuy nhiên bài học chính (`DuoLessonScreen.ts`, `LangLessonScreen.ts`) và bài thi thử (`MockTestScreen.ts`) vẫn giữ tiến độ câu trên RAM tới câu cuối (trùng phạm vi `YL-057`/`YL-059`), và đồng bộ cloud khi rớt mạng chưa có retry queue (`YL-156`).
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **B** (gộp vào `sessionDraft.ts` của `YL-057`/`YL-059`, phối hợp **A** cho `cloudSyncQueue.ts` của `YL-156`).
+  - **Hướng sửa:** Lưu checkpoint phiên vào `localStorage` (`safeScopedSetItem`) ngay sau mỗi câu trả lời + tự xả đồng bộ cloud khi `online` trở lại.
+  - **Nghiệm thu:** Test đóng/mở lại giữa bài khôi phục đúng câu đang làm; test hoàn thành bài lúc `navigator.onLine = false` lưu trọn cục bộ và tự sync khi online lại.
+
+### YL-079 · Đồng hồ máy sai/chỉnh giờ — lịch FSRS lệch, ôn dồn cục hoặc biến mất nhiều ngày
+- **Phân loại:** **(a) ĐÃ PHỦ**
+- **Bằng chứng thật trong code:** Đã giải quyết hoàn toàn bởi **`DT2-070` (ĐÃ ĐÓNG)** và **`DT2-069` (ĐÃ ĐÓNG)** (`src/services/trustedClock.ts`: neo server Firestore `serverUpdatedAt`, tiến theo `performance.now()`, vạch cao nhất lưu bền; áp cho FSRS due, streak, XP ngày/tuần, boost, quest, snooze bài nói — Gaia đã probe độc lập ±3 ngày đạt tại lượt 4).
+- **Đề xuất cho Gaia:** Đóng `YL-079`.
