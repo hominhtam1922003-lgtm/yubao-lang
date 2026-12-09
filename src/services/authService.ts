@@ -53,12 +53,16 @@ import {
   CLOUD_SYNC_LOCK,
   PROGRESS_MUTATION_LOCK,
   purgeAllScopedKeysForUid,
+  safeScopedGetItem,
+  safeScopedRemoveItem,
+  safeScopedSetItem,
   safeStorageGetItem,
   safeStorageRemoveItem,
   safeStorageSetItem,
   setActiveAccountScope,
   withExclusiveLock,
 } from './storageGuard';
+import { clearSessionDraft } from './sessionDraft';
 import { getTrustedNowIso, syncServerClock } from './trustedClock';
 import {
   exportBrainCloudSnapshot,
@@ -71,8 +75,28 @@ import {
 import { clearMockBestScores } from './yubaoScore';
 
 export const CLOUD_BACKUP_DOC_ID = 'backup_v3' as const;
+export const PENDING_CLOUD_SYNC_KEY = 'yubao-pending-cloud-sync-v1';
 const SYNC_META_KEY_PREFIX = 'yubao_cloud_sync_meta_v1:';
 const LOCAL_OWNER_UID_KEY = 'yubao-local-owner-uid-v1';
+
+const NON_RETRYABLE_SYNC_CODES = new Set([
+  'cloud-backup-unreadable',
+  'cloud-backup-clamped',
+  'cloud-backup-incompatible-fields',
+  'payload-too-large',
+]);
+
+export function hasPendingOfflineSync(): boolean {
+  return safeScopedGetItem(PENDING_CLOUD_SYNC_KEY) === '1';
+}
+
+export function markPendingOfflineSync(): void {
+  safeScopedSetItem(PENDING_CLOUD_SYNC_KEY, '1', 'authService:markPendingOfflineSync');
+}
+
+export function clearPendingOfflineSync(): void {
+  safeScopedRemoveItem(PENDING_CLOUD_SYNC_KEY, 'authService:clearPendingOfflineSync');
+}
 
 export interface CloudSyncTransport {
   readDoc: (uid: string, docId: string) => Promise<{ exists: boolean; json?: string; serverNowMs?: number }>;
@@ -768,6 +792,8 @@ async function clearAllLocalLearningDataUnlocked(): Promise<void> {
   clearLangLocalData();
   resetAllBrainStates();
   clearMockBestScores();
+  clearSessionDraft();
+  clearPendingOfflineSync();
 }
 
 /** Xóa sạch toàn bộ dữ liệu học cục bộ của tài khoản hiện tại (KHÔNG ảnh hưởng tài khoản khác trên cùng máy — DT2-057, DT2-075, DT2-076). */
@@ -880,6 +906,9 @@ export async function syncCloudProgress(): Promise<{ ok: boolean; error?: string
     const prevLastSyncAt = state.lastSyncAt ?? readPersistedSyncMeta(currentUser.uid).lastSyncAt;
     const recordSyncFailure = (errMsg: string, code?: string): { ok: false; error: string; code?: string } => {
       const errAt = new Date().toISOString();
+      if (!code || !NON_RETRYABLE_SYNC_CODES.has(code)) {
+        markPendingOfflineSync();
+      }
       writePersistedSyncMeta(currentUser.uid, {
         lastSyncAt: prevLastSyncAt,
         lastSyncError: errMsg,
@@ -895,6 +924,13 @@ export async function syncCloudProgress(): Promise<{ ok: boolean; error?: string
       });
       return { ok: false, error: errMsg, code };
     };
+
+    if (!testCloudTransport && typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return recordSyncFailure(
+        'Đang mất mạng — tiến độ đã lưu cục bộ trên máy này và sẽ tự đồng bộ khi có mạng lại.',
+        'offline',
+      );
+    }
 
     notify({
       kind: 'signed-in',
@@ -997,6 +1033,7 @@ export async function syncCloudProgress(): Promise<{ ok: boolean; error?: string
       }
 
       await writeCloudDoc({ json: serialized, updatedAt: finalData.exportedAt });
+      clearPendingOfflineSync();
       writePersistedSyncMeta(currentUser.uid, {
         lastSyncAt: finalData.exportedAt,
         lastSyncError: null,
@@ -1037,7 +1074,48 @@ export function triggerBackgroundSync(context: string): Promise<{ ok: boolean; e
   });
 }
 
+let onlineSyncCleanup: (() => void) | null = null;
+
+/**
+ * Đăng ký listener `window.addEventListener('online', ...)` (1 lần duy nhất, debounce 1500ms mặc định)
+ * để tự xả đồng bộ đám mây nền khi mạng hồi phục sau lúc học offline (YL-078).
+ */
+export function installOnlineSyncListener(debounceMs = 1500): () => void {
+  if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') {
+    return () => {};
+  }
+  if (onlineSyncCleanup) {
+    onlineSyncCleanup();
+    onlineSyncCleanup = null;
+  }
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const onOnline = () => {
+    if (state.kind !== 'signed-in' || !hasPendingOfflineSync()) return;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = null;
+      if (state.kind === 'signed-in' && hasPendingOfflineSync()) {
+        void syncCloudProgress();
+      }
+    }, Math.max(0, debounceMs));
+  };
+  window.addEventListener('online', onOnline);
+  const cleanup = () => {
+    if (timer) {
+      clearTimeout(timer);
+      timer = null;
+    }
+    window.removeEventListener('online', onOnline);
+    if (onlineSyncCleanup === cleanup) {
+      onlineSyncCleanup = null;
+    }
+  };
+  onlineSyncCleanup = cleanup;
+  return cleanup;
+}
+
 export async function initAuthService(): Promise<void> {
+  installOnlineSyncListener(1500);
   if (!isFirebaseConfigured()) {
     notify({ kind: 'guest' });
     return;

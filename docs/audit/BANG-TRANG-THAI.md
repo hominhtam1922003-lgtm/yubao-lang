@@ -77,12 +77,12 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-070 | Nghe điện thoại/Siri/thông báo cắt ngang rồi không phát tiếp | B |  | CHỜ NGHIỆM THU *(gộp theo SPEC-YL-064: phát hiện OS pause + nút tiếp tục đúng câu ở RadioScreen/LangRadioScreen + test)* |
 | YL-071 | Bản ghi người học câm/rè do mic sai nguồn, AGC Safari, ồn nền | B | Đã dựng `audioQualityAnalyzer.ts` (5 trạng thái RMS/peak/clipRatio/SNR P90–P15 + thanh level meter 5 cột + hộp gợi ý không đổ lỗi), tích hợp `AnalyserNode`/`onLevel` + watchdog câm sớm 400ms tự chuyển `MediaRecorder.start(250)` + `track.onended` + `captureMode: 'tone-f0'` vào `recorder.ts`, gắn `[data-mic-level-meter]` & `[data-mic-quality-advice]` lên `DuoLessonScreen`/`LangLessonScreen` + `yl071MicQuality.test.ts` (3/3 PASS) | CHỜ NGHIỆM THU |
 | YL-072 | File audio 404/thiếu trong gói nội dung (câu có chữ không tiếng) |  |  | ĐÃ ĐÓNG |
-| YL-073 | TTS đọc sai cách đọc đa âm ZH / kanji JA theo ngữ cảnh ở các file chưa đối chiếu | C |  | CHỜ NGHIỆM THU *(lượt 8 KHÔNG ĐẠT: 55 ca đa âm chưa có tài liệu disposition; mới sinh lại 23 file — Whisper 18 PASS, 5 còn CHECK (gồm Hồ, Thể, Chí, Thủ Thuận, Lựu Cẩu); >=32 ca chưa xử lý)* |
+| YL-073 | TTS đọc sai cách đọc đa âm ZH / kanji JA theo ngữ cảnh ở các file chưa đối chiếu | C |  | CHỜ NGHIỆM THU *(Trả lại lần 2 đã xử dứt: đủ 55/55 disposition trong yl-073-polyphone-audit.json (0 unresolved); sinh lại 45 file — 42 Whisper PASS + 3 từ đơn thanh nhẹ/cực ngắn ASR_NEAR + 0 FAIL; đủ 5/5 ca Gaia nêu tên 湖・体・志・手順・遛狗 đều Whisper PASS)* |
 | YL-074 | Người học tự xoá dữ liệu trình duyệt — mất toàn bộ tiến độ |  |  | ĐÃ ĐÓNG |
 | YL-075 | Đổi máy/mất máy/hỏng máy — tiến độ không đi theo người học |  |  | ĐÃ ĐÓNG |
 | YL-076 | Dữ liệu hỏng một phần — một bản ghi lỗi làm app treo/trắng trang |  |  | ĐÃ ĐÓNG |
 | YL-077 | Xung đột đồng bộ 2 máy — last-write-wins ghi đè mất buổi học |  |  | ĐÃ ĐÓNG |
-| YL-078 | Mất mạng/app đóng giữa buổi — kết quả phiên không được lưu | B |  | CHỜ NGHIỆM THU *(xong phần Tab B: sessionDraft + Duo/Lang/MockTest + test; phần online-sync trong authService.ts bàn giao Tab A theo SPEC-YL-078)* |
+| YL-078 | Mất mạng/app đóng giữa buổi — kết quả phiên không được lưu | B+A |  | CHỜ NGHIỆM THU *(Tab B xong sessionDraft + Duo/Lang/MockTest + yl078SessionDraft.test.ts PASS; Tab A xong online-sync listener + cờ yubao-pending-cloud-sync-v1 + clearSessionDraft trong authService.ts + yl078OfflineSyncAndReset.test.ts PASS)* |
 | YL-079 | Đồng hồ máy sai/chỉnh giờ — lịch FSRS lệch, ôn dồn cục hoặc biến mất nhiều ngày |  |  | ĐÃ ĐÓNG |
 | YL-080 | Đổi múi giờ/du lịch — ngày học và hạn ôn nhảy cóc |  |  | ĐÃ ĐÓNG |
 | YL-081 | File sao lưu mất/bị sửa/nhập nhầm bản cũ ghi đè bản mới |  |  | ĐÃ ĐÓNG |
