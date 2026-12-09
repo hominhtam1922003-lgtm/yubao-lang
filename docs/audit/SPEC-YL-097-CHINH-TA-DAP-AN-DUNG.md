@@ -1,8 +1,17 @@
 # ĐẶC TẢ KỸ THUẬT — `YL-097`: SỬA TRIỆT ĐỂ ĐÁP ÁN ĐÚNG SAI CHÍNH TẢ / PINYIN / DỊCH NGHĨA & CỔNG CHỐNG TÁI PHÁT
 
+> **[RÀ SOÁT ĐỒNG BỘ 09/12/2026 (~19:50, commit `dec4824f`) — ĐỀ XUẤT HUỶ SPEC / ĐÓNG GỘP `YL-097` (xem `Q8` trong `DANH-SACH-QUYET-DINH.md`)]**
+> Thực tế thi công đã **vượt qua và hoàn tất 100% phạm vi** của đặc tả này qua các mã con riêng lẻ, toàn bộ đã được Gaia nghiệm thu **`ĐÃ ĐÓNG`** trên `BANG-TRANG-THAI.md`:
+> - `DT2-024` (34 lỗi pinyin đa âm ZH + cổng cấp câu): **ĐÃ ĐÓNG** (Lượt 10)
+> - `DT2-037` (19 nhóm headword gloss / 4 ca mâu thuẫn thật): **ĐÃ ĐÓNG** (Lượt 10)
+> - `DT2-038` (7 ngày trong tuần viết hoa EN + đồng bộ manifest): **ĐÃ ĐÓNG** (Lượt 10)
+> - `DT2-041` (4 lỗi dịch VI `500`/`收款`/`初一` + cổng CJK-in-VI): **ĐÃ ĐÓNG** (Lượt 9)
+> - Toàn bộ mã nền liên quan (`DT2-017`, `DT2-030`, `DT2-031`, `DT2-032`, `YL-021`, `YL-028`): **ĐÃ ĐÓNG 100%**.
+>
+> **Kết luận rà soát:** Không còn hạng mục nào để thi công theo đặc tả này. Giữ tệp làm hồ sơ lưu trữ đối chiếu và **đề xuất Gaia đóng gộp `YL-097` (huỷ nhu cầu thi công mới)** tại quyết định `Q8`.
+
 - **Người lập:** Tab N (Nghiên cứu / Đặc tả) — **không sửa code**.
-- **Ngày lập gốc:** 09/12/2026 (`e2a68f8f`) · **Cập nhật đồng bộ Lượt N-3:** 09/12/2026 (tại commit `1f73ed04`).
-- **Tóm tắt thay đổi so với bản gốc (Lượt N-3):** 3/4 mã con trong phạm vi gốc đã được Tab C thi công và lật `CHỜ NGHIỆM THU`: **`DT2-024`** (`aac2b02e` — 34 lỗi pinyin đa âm ZH + cổng cấp câu), **`DT2-041`** (`8ad98415` — 4 lỗi dịch VI `500/收款/初一` + cổng CJK-in-VI), và **`DT2-038`** (`e54f997b` — 7 câu thứ ngày EN + cổng weekday). **Phạm vi còn lại duy nhất chưa thi công của đặc tả này là `DT2-037` (19 nhóm headword gloss / 4 ca mâu thuẫn thật + cổng `checkHeadwordGlossConsistency`).**
+- **Ngày lập gốc:** 09/12/2026 (`e2a68f8f`) · **Rà soát lần cuối:** 09/12/2026 (`dec4824f` — 4/4 mã con ĐÃ ĐÓNG → đề xuất huỷ SPEC / đóng gộp `YL-097`).
 - **Mã chính:** **`YL-097`** (**P2** — `ACAD-09`: Chính đáp án đúng trong dữ liệu sai chính tả / ngữ pháp / phiên âm / dịch nghĩa — các ca ngoài cụm `YL-022..026`).
 - **Mã con còn mở gộp khép qua đặc tả này:**
   - **`DT2-024`** (`C | CHƯA LÀM` — 12 mục pinyin ZH sai xác nhận / 31 lượt + 2 ca hanzi↔pinyin lệch câu).

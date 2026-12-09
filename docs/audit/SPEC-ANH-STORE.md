@@ -1,8 +1,8 @@
 # ĐẶC TẢ BỘ ẢNH ĐĂNG STORE — YUBAO LANG
 
 - **Người lập:** Tab N (Nghiên cứu / Đặc tả — **không sửa code**).
-- **Ngày lập / Đồng bộ bản cuối:** 09/12/2026 (đồng bộ 1–1 với [NOI-DUNG-STORE.md](file:///c:/Users/Administrator/Documents/GitHub/yubao-lang/docs/audit/NOI-DUNG-STORE.md) bản cuối, [DE-XUAT-DONG-GOI-STORE.md](file:///c:/Users/Administrator/Documents/GitHub/yubao-lang/docs/audit/DE-XUAT-DONG-GOI-STORE.md) lộ trình 3 chặng, hệ màu `src/styles/app.css:10-55`, `public/icons/bao-icon.svg`, và cây code tại `5991c1de`: 1.590 chữ viết nét, 28 bài dictation 4 bước `YL-035`, Extensive Listening ≥ 95% `YL-154(a)`, trang tĩnh `/privacy`).
-- **Phạm vi:** Biểu tượng ứng dụng (`1024×1024`, `512×512`, `180×180`), Feature Graphic Google Play (`1024×500`), bộ 6 ảnh chụp màn hình (Screenshots) cho điện thoại & máy tính bảng (VI + EN), và tiêu chí nghiệm thu trước khi tải lên Store.
+- **Ngày lập / Rà soát đồng bộ mới nhất:** 09/12/2026 (`dec4824f` — **GIỮ NGUYÊN GIÁ TRỊ**, cập nhật 3 điểm đồng bộ với `SPEC-DONG-GOI-STORE.md`, `YL-100`, `YL-042` và `YL-111` 4 file WOFF2 Noto Sans CJK SC/JP 463 KB).
+- **Phạm vi:** Biểu tượng ứng dụng (`1024×1024`, `512×512` `any` + `icon-512-maskable.png`, `180×180`), Feature Graphic Google Play (`1024×500`), bộ 6 ảnh chụp màn hình (Screenshots) cho điện thoại & máy tính bảng (VI + EN), và tiêu chí nghiệm thu trước khi tải lên Store.
 
 ---
 
@@ -11,7 +11,7 @@
 ### 1.1 Hệ màu & phông chữ chuẩn của Yubao Lang (`src/styles/app.css:10-55`)
 Bộ ảnh Store phải dùng đúng ngôn ngữ thiết kế **Yubao Atelier** (sạch, ấm, giáo dục — không lòe loẹt kiểu game gacha):
 - **Nền giấy ngà ấm áp:** `#F6F5F0` · **Bề mặt thẻ:** `#FFFFFF` · **Viền nhẹ:** `#E5E2D9`
-- **Màu thương hiệu chính (Ngọc Bích):** `#0F766E` (đậm `#115E59`, nền mềm `#F0FDFA`, `theme_color` PWA `#10B981`)
+- **Màu thương hiệu chính (Ngọc Bích):** `#0F766E` (đậm `#115E59`, nền mềm `#F0FDFA`; đồng bộ `theme_color` PWA = `#0F766E` & `background_color` = `#F6F5F0` theo `SPEC-DONG-GOI-STORE.md`)
 - **Màu nhấn sư phạm:** Thiên thanh `#0284C7` (kỹ năng nghe) · Hổ phách `#D97706` (mốc ôn tập) · Tím `#7C3AED` (tự tạo câu / kiểm chứng)
 - **Màu chữ:** Chính `#111827` · Phụ `#374151` · Chú thích `#6B7280`
 - **Mascot gốc (`public/icons/bao-icon.svg`):** Gấu trúc Bảo — nền hồng phấn `#FFE3E8`, nét tím than `#3D3654`, má hồng `#FF6B81`.
@@ -39,7 +39,7 @@ Bộ ảnh Store phải dùng đúng ngôn ngữ thiết kế **Yubao Atelier** 
 | Tệp đích (đề xuất trong `docs/store-assets/icons/` & `public/icons/`) | Kích thước | Định dạng & Kênh màu | Quy tắc vùng an toàn & Bo góc | Ghi chú kiểm duyệt |
 |---|---|---|---|---|
 | **Apple App Store Icon** (`appstore-icon-1024.png`) | **`1024×1024 px`** | **PNG 24-bit RGB (`colorType: 2`), KHÔNG kênh alpha** (`hasAlpha: false`), sRGB | **Nền vuông kín 100% (KHÔNG bo góc sẵn — iOS tự cắt squircle)**. Nhân vật Gấu trúc Bảo nằm gọn trong khung trung tâm **72% (`738×738 px`)**, đệm tối thiểu `143 px` mỗi cạnh | Apple / Xcode **từ chối build** nếu có bất kỳ pixel trong suốt nào. Nền đề xuất: `#FFE3E8` (giữ bản sắc `bao-icon.svg`) hoặc dải màu tinh gọn Ngọc Bích `#0F766E → #14B8A6` tương phản cao trên cả Light/Dark mode iOS |
-| **Google Play Hi-Res Icon** (`play-icon-512.png`) | **`512×512 px`** | **PNG 32-bit**, `< 1 MB`, sRGB | **Nền vuông kín 100% (KHÔNG bo góc sẵn, KHÔNG đổ bóng ngoài — Google Play tự áp mặt nạ bo góc/tròn)**. Tai và mặt gấu nằm trọn trong vòng tròn an toàn đường kính **66% (`338 px`)** (đệm tối thiểu `87 px` mỗi cạnh) | Đồng bộ làm `public/icons/icon-512.png` (`purpose: "any maskable"`) để hiển thị đẹp trên mọi launcher Android |
+| **Google Play Hi-Res Icon** (`play-icon-512.png` + `public/icons/icon-512-maskable.png`) | **`512×512 px`** | **PNG 32-bit**, `< 1 MB`, sRGB | **Nền vuông kín 100% (KHÔNG bo góc sẵn, KHÔNG đổ bóng ngoài — Google Play tự áp mặt nạ bo góc/tròn)**. Tai và mặt gấu nằm trọn trong vòng tròn an toàn đường kính **66% (`338 px`)** (đệm tối thiểu `87 px` mỗi cạnh) | **Tách riêng 2 entry trong `manifest.webmanifest`** (`icon-512.png` với `purpose: "any"` và `icon-512-maskable.png` với `purpose: "maskable"` — khớp `SPEC-DONG-GOI-STORE.md` & audit Tab K `52a58d3b`, không gộp `"any maskable"`) |
 | **iOS Home Screen Icon** (`public/icons/icon-180.png`) | **`180×180 px`** | **PNG 24-bit RGB (`colorType: 2`), KHÔNG kênh alpha** | Nền vuông kín 100%, cùng bố cục bản `1024×1024` | Cập nhật `index.html:30` `<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png" />` để không bị viền đen trên iPhone |
 
 ---
@@ -86,7 +86,7 @@ Bộ ảnh Store phải dùng đúng ngôn ngữ thiết kế **Yubao Atelier** 
   - **1 dòng phụ đề ngắn (≤ 12 từ)** giải thích lợi ích thật — không lặp lại tiêu đề.
 - **Vùng thân ảnh (~80% chiều cao dưới cùng):**
   - Khung máy thanh mảnh đặt **ảnh chụp 100% UI thật của app** (không vẽ UI giả bằng Figma khác với app thật!).
-  - **Điều kiện chụp trước:** chỉ chụp sau khi hoàn tất vá `YL-100` UI (`MockTestScreen` nối `buildMockExamBlueprint`) và đã đảm bảo 0 chuỗi `"Duolingo"` / `"Đạt Chứng nhận HSK/CEFR/JLPT"` trên mọi màn hình!
+  - **Điều kiện chụp trước:** `YL-100` UI (`4e11ed10`), `YL-042` (`512a8bfe`, 0 nhãn giả toàn UI) và `YL-111` (4 WOFF2 Noto Sans CJK SC/JP `377826d1`, 0 ô vuông) **đều đã hoàn tất trên cây local** — chỉ cần chụp ngay sau khi bấm **Push origin** đưa bản mới lên `https://yubao.online` (hoặc chụp từ bản `npm run build` + `vite preview` khớp `HEAD`).
 
 ### 4.3 Kịch bản chi tiết từng ảnh trong bộ 6 Screenshots (100% tính năng thật)
 

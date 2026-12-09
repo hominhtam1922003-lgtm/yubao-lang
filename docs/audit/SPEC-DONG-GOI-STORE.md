@@ -1,7 +1,7 @@
 # ĐẶC TẢ THI CÔNG ĐÓNG GÓI LÊN STORE (ANDROID TWA / PWABUILDER) — YUBAO LANG
 
 - **Người lập:** Tab N (Nghiên cứu / Đặc tả — **không sửa code**).
-- **Ngày lập / Ảnh chụp đối chiếu:** 09/12/2026 (nâng cấp từ bản nghiên cứu [HUONG-DAN-DONG-GOI-TWA-PWABUILDER.md](HUONG-DAN-DONG-GOI-TWA-PWABUILDER.md) và [DE-XUAT-DONG-GOI-STORE.md](DE-XUAT-DONG-GOI-STORE.md) thành **SPEC thi công hoàn chỉnh** có cổng kiểm sau từng bước & đường lui khi gãy).
+- **Ngày lập / Rà soát đồng bộ mới nhất:** 09/12/2026 (`dec4824f` — **GIỮ NGUYÊN GIÁ TRỊ THI CÔNG**, đã được Tab K đối chiếu từng tiêu chí Đạt/Thiếu tại `BAO-CAO-CONG-PHIEN.md` Mục 3 ở commit `52a58d3b`; cập nhật lại điều kiện tiên quyết `P2`/`P3` khớp `YL-156` đã nối và `CHECKLIST-UAT.md` 19 kịch bản).
 - **Phạm vi thi công chính:** Đóng gói **Android Trusted Web Activity (TWA)** qua **PWABuilder / Bubblewrap** cho **Google Play** (Phương án `PA-1` khuyến nghị; gói `.aab` ~2–4 MB, nạp động kho 17.837 MP3 + 1.590 nét viết từ `https://yubao.online` + gương `yubao-lang-mirror.pages.dev`).
 - **Luật bất biến bắt buộc (`D-02`, `D-09`, `D-10`, `D-13`, `D-14`, `YL-134`):**
   1. **0 khoá ký số lọt vào Git:** Tuyệt đối không commit `*.keystore`, `*.jks`, `*.p12`, `signing-key-passwords.txt` hay thư mục build Android vào repo (`qa:secrets` chặn cứng).
@@ -16,8 +16,8 @@
 | # | Điều kiện tiên quyết | Ai xác nhận | Bằng chứng đạt |
 |---|---|---|---|
 | **P1** | User đã chốt **`PA-1`** (duyệt ngoại lệ `\$25` Google Play ngoài `D-14`) và chốt `Q2` (Families Policy) + `Q3` (có ẩn SMS OTP trên bản Store không) trong [DANH-SACH-QUYET-DINH.md](DANH-SACH-QUYET-DINH.md) | **User** | Đánh dấu chốt trên `DANH-SACH-QUYET-DINH.md` + đã mở tài khoản Google Play Console |
-| **P2** | Bản chính `https://yubao.online` đã deploy xanh khớp `HEAD` (0 lỗi TS, `SW_AUDIO_CACHE_NAME = yubao-lang-audio-v4` sau khi Gaia duyệt `YL-048`, `YL-156` đã nối `scheduleAutoCloudSync`) | **Tab K + Gaia** | `deploy-pages.yml` xanh + `npm run qa:live` PASS + `npm run qa:mirror -- --strict-sha` PASS |
-| **P3** | Đã chạy xong [CHECKLIST-UAT.md](CHECKLIST-UAT.md) trên 1 iPhone thật + 1 Android thật | **User** | Biên bản UAT đạt **8/8 P0 PASS** và **6/6 P1 PASS** |
+| **P2** | Bản chính `https://yubao.online` đã deploy xanh khớp `HEAD` (`YL-156` & `domChaos` đã vá xong trên cây local; chờ User bấm **Push origin** + Tab K nâng `SW_AUDIO_CACHE_NAME = yubao-lang-audio-v4` sau khi Gaia duyệt `YL-048`) | **Tab K + Gaia** | `deploy-pages.yml` xanh + `npm run qa:live` PASS + `npm run qa:mirror -- --strict-sha` PASS |
+| **P3** | Đã chạy xong [CHECKLIST-UAT.md](CHECKLIST-UAT.md) (**19 kịch bản**) trên 1 iPhone thật + 1 Android thật | **User** | Biên bản UAT đạt **9/9 P0 PASS** và **7/7 P1 PASS** |
 | **P4** | Thông tin pháp lý thật đã điền đủ trong `public/privacy/index.html` & `src/services/privacyConsent.ts:18` (hộp thư nhận/gửi được thật) | **User** | `https://yubao.online/privacy` trả HTTP `200`, `0` chuỗi `[CẦN USER ĐIỀN]` |
 | **P5** | Đã xuất đủ bộ đồ hoạ Google Play theo [SPEC-ANH-STORE.md](SPEC-ANH-STORE.md) từ đúng bản live | **Tab B / Thiết kế** | Đủ `play-icon-512.png`, `icon-512-maskable.png`, `feature-graphic-vi/en-1024x500.png`, 6 screenshots `1080×1920` (VI+EN) |
 

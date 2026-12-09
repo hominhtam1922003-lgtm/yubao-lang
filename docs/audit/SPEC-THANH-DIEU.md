@@ -1,12 +1,10 @@
 # ĐẶC TẢ KỸ THUẬT — NHÓM 1: MODULE DẠY THANH ĐIỆU 3 GIAI ĐOẠN (`YL-142` / `YL-143` / `YL-144`)
 
 - **Người lập:** Tab N (Nghiên cứu / Đặc tả) — **không sửa code**.
-- **Ngày lập gốc:** 09/12/2026 (`82bdfb14`) · **Cập nhật đồng bộ Lượt N-3:** 09/12/2026 (tại commit `1f73ed04`).
-- **Tóm tắt thay đổi so với bản gốc (Lượt N-3):**
-  1. **`YL-046` đã thi công xong cả 2 tầng C+A** (`94232ed4` + `11878890`, `CHỜ NGHIỆM THU`): file `好` (`w-014`) đã được sinh lại đạt **4,38 st (`deep`)**, `src/data/zhTone3Catalog.json` (84 từ) đã có sẵn và nối vào `duoSessionGenerator.ts` — `YL-142` dùng trực tiếp catalog này làm nguồn mẫu sạch.
-  2. **`YL-048` (`8f567e54`)** đã Hán hoá 10 tên riêng Latin (`Yubao`, `Bill`…) trên 30 tệp ZH → nhóm ngoại lệ #1 ở Mục 1.1 thu hẹp đáng kể (vẫn giữ quy tắc khớp Latin cho thuật ngữ kỹ thuật như `Wi-Fi`).
-  3. **`YL-135` (`b439cf47` + `a21a2dcc`) & `YL-071` (`48fb6958`)** đã bổ sung sẵn `VOICE_RECORDING_POLICY`, `zeroFillAudioBuffer`, `purgeAllRecordedBuffers`, `audioQualityAnalyzer`, 400ms early-zero fallback & live mic level meter vào `src/services/recorder.ts` — `YL-143` kế thừa trực tiếp và chỉ còn phụ thuộc sửa 6 điểm gãy mic iOS (`YL-012`) + thêm `stopWithPcm()`.
-  4. **`YL-007`/`YL-009`** đã hoàn tất (`ĐÃ ĐÓNG`); giữ nguyên toàn bộ kiến trúc 3 giai đoạn và cổng cứng `D-07`/`D-08`/`D-13`.
+- **Ngày lập gốc:** 09/12/2026 (`82bdfb14`) · **Rà soát & cập nhật lần cuối:** 09/12/2026 (tại commit `dec4824f`).
+- **Trạng thái rà soát SPEC (`dec4824f`) — GIỮ NGUYÊN GIÁ TRỊ CHO GĐ3 (HOÃN V2):**
+  - **GĐ1 (`YL-142`) & GĐ2 (`YL-143`):** ĐÃ THI CÔNG XONG cả engine A & UI B (`CHỜ NGHIỆM THU` Lượt 11); toàn bộ mã nền `YL-012`, `YL-046`, `YL-071`, `YL-135`, `YL-007`, `YL-009` đều đã **`ĐÃ ĐÓNG`** (`DT2-025` đã thống nhất `一`/`不` về âm gốc `yī`/`bù` khớp tuyệt đối luật `D-07`). Còn 1 bàn giao nhỏ của GĐ2 là script trích contour mẫu offline `scripts/extract-zh-f0-contours.mjs` (Tab C) & UAT iPhone thật (`UAT-07`).
+  - **GĐ3 (`YL-144` — phần duy nhất `CHƯA LÀM`):** **CÒN NGUYÊN GIÁ TRỊ cho V2** và đề xuất **`HOÃN V2` (`Q9`)** vì bị chặn cứng bởi luật `D-08` (chưa có ≥ 300 bản thu người Việt chấm tay `κ ≥ 0,80`). Cờ khoá cứng `ENABLE_AUTO_F0_TONE_GRADING = false` & hàm kiểm cổng `evaluateD08CalibrationGate` đã được cài sẵn trong `src/config/featureFlags.ts` (`9352b156`, test 2/2 PASS).
 - **Phạm vi mã:**
   - `YL-142` — Module thanh điệu GĐ1: bóc câu theo âm tiết + luyện tai HVPT + cặp thanh 4×4 + 4 quy tắc biến điệu.
   - `YL-143` — Module thanh điệu GĐ2: so contour F0 của người học chồng lên contour mẫu.

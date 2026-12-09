@@ -1,11 +1,11 @@
 # ĐẶC TẢ KỸ THUẬT — NHÓM 3: BACKFILL NỘI DUNG TỪ VỰNG & NGỮ PHÁP (`YL-150` / `YL-151` / `YL-152`)
 
 - **Người lập:** Tab N (Nghiên cứu / Đặc tả) — **không sửa code**.
-- **Ngày lập gốc:** 09/12/2026 (`f49f5eba`) · **Cập nhật đồng bộ Lượt N-3:** 09/12/2026 (tại commit `1f73ed04`).
-- **Tóm tắt thay đổi so với bản gốc (Lượt N-3):**
-  1. **`YL-153` đã sẵn sàng nối ngay cho `YL-152`:** Commit `606ad899` (`YL-153`, `CHỜ NGHIỆM THU`) đã thêm sẵn `productionPromptVi?: string` & `grammarMustMatchRe?: string` vào `src/types/curriculum.ts` & `src/data/lang/langTypes.ts`, đồng thời gắn nút cổng `[data-fp-grammar-complete]` trong `FreeProductionCard.ts` — `YL-152` điền thẳng dữ liệu vào 2 trường có sẵn này để kích hoạt cổng ngữ pháp ngay mà không phải chờ xây UI.
-  2. **Bảo toàn trường `ageBand` bắt buộc (`DT2-004`):** Commit `36c64f90` đã điền `ageBand` cho 4.324/4.324 mục từ và cắm hard gate `verifyWordAgeBandGate` vào `runRepoAudit` + `ai-content-factory` → mọi script backfill `YL-150/151/152` **bắt buộc giữ nguyên `ageBand`** 100% không ghi đè/xóa mất trường này.
-  3. **Hưởng lợi đồng bộ với 3 engine vừa hạ cánh:** `YL-099` (`01e022ca` `distractorBalance.ts`), `YL-026` (`c145db8d`), `YL-105` (`1f1fe34e` `nearSynonymEngine.ts`) sẽ đọc trực tiếp `partOfSpeech` & `usageNoteVi` khi `YL-151` hoàn tất.
+- **Ngày lập gốc:** 09/12/2026 (`f49f5eba`) · **Rà soát & cập nhật lần cuối:** 09/12/2026 (tại commit `dec4824f` — **GIỮ NGUYÊN GIÁ TRỊ THI CÔNG** cho cả 3 mã `YL-150/151/152`, đồng bộ lại các điểm code đã vượt trước).
+- **Tóm tắt thay đổi đồng bộ đến `dec4824f`:**
+  1. **Schema có sẵn vượt bản gốc (`src/types/curriculum.ts`):** `WordItem` (`curriculum.ts:28`) **đã có sẵn `hanViet?: string`**; `GrammarSpotlight` (`curriculum.ts:42-43`) **đã có sẵn `productionPromptVi?: string` & `grammarMustMatchRe?: string`** (do `YL-153` đã **`ĐÃ ĐÓNG`** ở Lượt 9). Khi thi công chỉ cần thêm 2 trường `falseFriendLevel`/`falseFriendNoteVi` vào `WordItem` và `grammarId`/`processabilityStage` vào `GrammarSpotlight`.
+  2. **Toàn bộ mã nền đã `ĐÃ ĐÓNG`:** `YL-021`, `DT2-004`, `DT2-008`, `DT2-030`, `YL-026`, `YL-027`, `YL-099`, `YL-153` đều đã **`ĐÃ ĐÓNG`** → mọi script backfill `YL-150/151/152` **bắt buộc giữ nguyên `ageBand`** (`DT2-004`), tuân thủ văn phong dễ hiểu (`DT2-008`), và nuôi thẳng cho `YL-026`/`YL-027`/`YL-099`/`YL-105`/`YL-153`.
+  3. **Cảnh báo vận hành mới cho `YL-152` (`Q12`):** kho bản build trên gương Cloudflare Pages Free hiện ở ~`19.581 / 20.000` tệp (dư ~`419` tệp). Nếu `YL-152` sinh thêm nhiều file MP3 ví dụ mới cho 19 chuyên đề ngữ pháp (vượt ~`350` file mới), cần phối hợp Tab K tách `public/audio/` sang Cloudflare R2 trước hoặc tái dùng tối đa các câu ví dụ sẵn có trong kho.
 - **Phạm vi mã:**
   - `YL-150` — Backfill `hanViet` + cờ giả bạn bè (`falseFriendLevel` + `falseFriendNoteVi`) cho **1.315 từ ZH** lõi (và mở rộng tương thích 335 từ 2 track phụ).
   - `YL-151` — Backfill `partOfSpeech` / `usageNoteVi` / `literalVi` cho **1.091 từ ZH** còn thiếu (nâng độ phủ từ **17,0% → ≥ 95%**).
@@ -36,7 +36,7 @@
 | `content/tracks/nang-cao/stage-*/words.json` | 165 | 0 (0%) | 0 (0%) | 165 (100%) | 165 | 165 | 165 |
 | *Đối chứng:* `content/ja/stage-1/words.json` | 340 | **267 (78,5%)** | 0 | — | — | — | — |
 
-- **Schema `WordItem` (`src/types/curriculum.ts:12-27`):** đã có `partOfSpeech?: string`, `usageNoteVi?: string`, `literalVi?: string`, `mnemonic?: string`; **CHƯA có** `hanViet?: string`, `falseFriendLevel?: 0 | 1 | 2`, `falseFriendNoteVi?: string`, `contentStatus?: 'draft' | 'pilot' | 'verified'`.
+- **Schema `WordItem` (`src/types/curriculum.ts:14-33`):** đã có `partOfSpeech?: string`, `usageNoteVi?: string`, `literalVi?: string`, `mnemonic?: string`, **`hanViet?: string`** (đã bổ sung tại dòng `28`) và `ageBand`; **CHƯA có** `falseFriendLevel?: 0 | 1 | 2`, `falseFriendNoteVi?: string`, `contentStatus?: 'draft' | 'pilot' | 'verified'`.
 - **Số mục cần backfill chính xác:**
   - `YL-150`: **1.315 từ lõi ZH** (ưu tiên Stage 1 → 4; khuyến nghị làm thêm 335 từ 2 track phụ ở đợt nối tiếp để đồng nhất 100%).
   - `YL-151`: đúng **1.091 từ lõi ZH** (S1: 331 · S2: 269 · S3: 251 · S4: 240).
@@ -224,10 +224,10 @@ export interface GrammarSpotlight {
 
 ## 6. Bảng mã phụ thuộc
 
-| Mã đích | Phụ thuộc | Trạng thái hiện tại | Ghi chú |
+| Mã đích | Phụ thuộc | Trạng thái hiện tại (`dec4824f`) | Ghi chú |
 |---|---|---|---|
-| `YL-150`, `YL-151` | `YL-021` (cổng nội dung trong CI) | `K \| CHỜ NGHIỆM THU` (`b26d2405`) | Đã có nền `runRepoAudit` để cắm cổng QA 2 chiều ngay. |
-| `YL-151` | `DT2-008` (chuẩn tiếng Việt dễ hiểu cho trẻ) | `B \| ĐANG LÀM` | Áp quy tắc cấm thuật ngữ nặng ngay lúc viết 1.091 `usageNoteVi` mới để không phải viết lại 2 lần. |
-| `YL-151` → mở khoá | `YL-027` (nhiễu cùng từ loại POS) | `CHƯA LÀM` | POS đạt ≥ 95% cho phép bật tiêu chí nhiễu `same-pos` trên toàn kho ZH. |
-| `YL-152` (phần cổng qua bài) | `YL-153` (dạng bài tự tạo câu) | `CHƯA LÀM` *(đặc tả tại `SPEC-VONG-HOC.md`)* | Phần authoring 19 chuyên đề & 100% spotlight của Tab C chạy ĐỘC LẬP trước; phần khoá qua bài bằng free production nối khi `YL-153` xong. |
-| `YL-152` (ví dụ mới) | `DT2-030` (không phồn thể), `YL-015/018` (coverage) | `CHƯA LÀM` | Mọi ví dụ ngữ pháp mới phải qua cổng giản thể & không rò từ ngoài stage ngay từ đầu. |
+| `YL-150`, `YL-151` | `YL-021` (cổng nội dung trong CI) | **`ĐÃ ĐÓNG`** (Lượt 6) | Đã có nền `runRepoAudit` chạy cứng trong CI để cắm cổng QA 2 chiều ngay. |
+| `YL-151` | `DT2-008` (chuẩn tiếng Việt dễ hiểu cho trẻ) | **`ĐÃ ĐÓNG`** (Lượt 7) | Áp quy tắc cấm thuật ngữ nặng ngay lúc viết 1.091 `usageNoteVi` mới. |
+| `YL-151` → nuôi dữ liệu | `YL-027` (nhiễu cùng từ loại POS) | **`ĐÃ ĐÓNG`** (Lượt 9) | POS đạt ≥ 95% sẽ tối đa hoá hiệu lực lọc `same-pos` của `YL-027` trên toàn kho ZH. |
+| `YL-152` (phần cổng qua bài) | `YL-153` (dạng bài tự tạo câu) | **`ĐÃ ĐÓNG`** (Lượt 9) | `productionPromptVi` & `grammarMustMatchRe` đã có sẵn trong `curriculum.ts:42-43` & `FreeProductionCard.ts`; điền dữ liệu là chạy ngay. |
+| `YL-152` (ví dụ mới) | `DT2-030` (không phồn thể), `YL-015/018` (coverage) | `DT2-030`: **`ĐÃ ĐÓNG`** (Lượt 7) · `YL-015/018`: `CHƯA LÀM` | Mọi ví dụ ngữ pháp mới phải qua cổng giản thể (`DT2-030`), giữ nguyên `ageBand` (`DT2-004`), không rò từ ngoài stage và chú ý trần 20.000 tệp Cloudflare (`Q12`). |
