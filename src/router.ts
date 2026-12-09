@@ -1,6 +1,14 @@
-import { CURRENT_ONBOARDING_VERSION } from './services/db';
+import { CURRENT_ONBOARDING_VERSION, resetDbHandle } from './services/db';
 import { ensureSettings, saveSettings } from './services/srsEngine';
 import { escapeHtml } from './utils/html';
+
+function isRecoverableDbError(err: unknown): boolean {
+  if (!err) return false;
+  const name = err instanceof Error ? err.name : '';
+  const msg = err instanceof Error ? err.message : String(err);
+  return /InvalidStateError|TransactionInactiveError|AbortError|VersionError|UnknownError|DataError|NotFoundError/i.test(name) ||
+    /indexeddb|idb|database|object store|transaction|closing|connection/i.test(msg);
+}
 
 let currentCleanup: (() => void) | null = null;
 let teardownActiveRouter: (() => void) | null = null;
@@ -78,12 +86,22 @@ export async function startRouter(root: HTMLElement): Promise<void> {
   // Gỡ sạch listener cũ (nếu startRouter được gọi lại) để tránh rò rỉ listener & tranh chấp navSeq
   stopRouter();
 
-  const settings = await ensureSettings();
-  document.documentElement.dataset.theme = settings.theme;
+  try {
+    const settings = await ensureSettings();
+    document.documentElement.dataset.theme = settings.theme;
+  } catch {
+    resetDbHandle();
+    try {
+      const settings = await ensureSettings();
+      document.documentElement.dataset.theme = settings.theme;
+    } catch {
+      document.documentElement.dataset.theme = 'light';
+    }
+  }
 
   let activeNavHash: string | null = null;
 
-  const navigate = async () => {
+  const navigate = async (allowDbRetry = true) => {
     const seq = ++navSeq;
     activeNavHash = window.location.hash;
     const run = (async () => {
@@ -286,13 +304,64 @@ export async function startRouter(root: HTMLElement): Promise<void> {
         root.dataset.route = window.location.hash || '#/';
       } catch (err) {
         if (seq !== navSeq) return;
+        // D1: Nếu gặp lỗi kết nối IndexedDB (vd. connection is closing khi đổi sang lộ trình Trung),
+        // tự đặt lại kết nối DB và thử nạp lại 1 lần trong im lặng trước khi hiện màn hình lỗi.
+        if (allowDbRetry && isRecoverableDbError(err)) {
+          resetDbHandle();
+          activeNavPromise = null;
+          activeNavHash = null;
+          await navigate(false);
+          return;
+        }
+        const errText = err instanceof Error ? err.message : 'Lỗi không xác định';
+        const curHash = window.location.hash || '#/path';
+        const fallbackHome = curHash.startsWith('#/en')
+          ? '#/en/path'
+          : curHash.startsWith('#/ja')
+            ? '#/ja/path'
+            : '#/path';
+        root.dataset.route = `error:${curHash}`;
         root.innerHTML = `
-          <div style="max-width:520px;margin:48px auto;padding:24px;" class="clay-card">
+          <div data-router-error-card style="max-width:540px;margin:48px auto;padding:24px;" class="clay-card">
             <h2 style="margin:0 0 8px;">Không tải được màn hình</h2>
-            <p style="color:var(--ac-muted);margin:0 0 16px;">${escapeHtml(err instanceof Error ? err.message : 'Lỗi không xác định')}</p>
-            <a href="#/path" class="btn btn-comm">Về Lộ trình học</a>
+            <p style="color:var(--ac-muted);margin:0 0 16px;line-height:1.5;">${escapeHtml(errText)}</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+              <a href="${fallbackHome}" class="btn btn-comm" data-router-recover-home>Về Lộ trình học</a>
+              <button type="button" class="btn btn-soft" data-router-retry>Thử tải lại</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--ac-border);font-size:12.5px;">
+              <span style="color:var(--ac-muted);font-weight:600;align-self:center;">Hoặc chuyển nhanh:</span>
+              <a href="#/path" class="btn btn-sm btn-soft" data-router-escape="zh">Lộ trình Trung</a>
+              <a href="#/en/path" class="btn btn-sm btn-soft" data-router-escape="en">Lộ trình Anh</a>
+              <a href="#/ja/path" class="btn btn-sm btn-soft" data-router-escape="ja">Lộ trình Nhật</a>
+            </div>
           </div>
         `;
+        const recoverTo = (targetHash: string) => {
+          resetDbHandle();
+          if (window.location.hash === targetHash) {
+            void navigate(true);
+          } else {
+            window.location.hash = targetHash;
+            void navigate(true);
+          }
+        };
+        root.querySelector<HTMLAnchorElement>('[data-router-recover-home]')?.addEventListener('click', (ev) => {
+          ev.preventDefault();
+          recoverTo(fallbackHome);
+        });
+        root.querySelector<HTMLButtonElement>('[data-router-retry]')?.addEventListener('click', () => {
+          resetDbHandle();
+          void navigate(true);
+        });
+        root.querySelectorAll<HTMLAnchorElement>('[data-router-escape]').forEach((link) => {
+          link.addEventListener('click', (ev) => {
+            const href = link.getAttribute('href');
+            if (!href) return;
+            ev.preventDefault();
+            recoverTo(href);
+          });
+        });
       }
     })();
 
@@ -317,10 +386,14 @@ export async function startRouter(root: HTMLElement): Promise<void> {
     const target = ev.target as HTMLElement | null;
     const anchor = target?.closest?.('a[href^="#/"]') as HTMLAnchorElement | null;
     if (!anchor) return;
+    if (anchor.hasAttribute('data-router-recover-home') || anchor.hasAttribute('data-router-escape')) return;
     const href = anchor.getAttribute('href');
     if (href && href === window.location.hash) {
       ev.preventDefault();
-      void navigate();
+      if (root.querySelector('[data-router-error-card]') || /Không tải được màn hình|Lỗi tải nội dung/.test(root.textContent ?? '')) {
+        resetDbHandle();
+      }
+      void navigate(true);
     }
   };
 
