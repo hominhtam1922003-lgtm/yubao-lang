@@ -9,6 +9,7 @@ import {
   type ContentLoadFailure,
 } from '../services/contentLoader';
 import { detectAllTones, detectSyllableTone } from '../services/duoSessionGenerator';
+import { recordDailyQuestProgress } from '../services/langProgressStore';
 import { ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
 import type { WordItem } from '../types/curriculum';
 import { formatHanziForDisplay } from '../utils/hanziScript';
@@ -955,6 +956,10 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
           source: 'lab',
           activityKey: 'lab:pinyin-tonepair',
         }).catch(() => {});
+        if (tpScore > 0) {
+          const acc = tpQuiz.length > 0 ? Math.round((tpScore / tpQuiz.length) * 100) : 0;
+          recordDailyQuestProgress({ symbols: tpScore, highAcc: acc >= 90 ? 1 : 0 });
+        }
         render();
         return;
       }
@@ -1017,6 +1022,10 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
           source: 'lab',
           activityKey: 'lab:pinyin-tonequiz',
         });
+        if (quizScore > 0) {
+          const acc = quizItems.length > 0 ? Math.round((quizScore / quizItems.length) * 100) : 0;
+          recordDailyQuestProgress({ symbols: quizScore, highAcc: acc >= 90 ? 1 : 0 });
+        }
         quizCoins = Math.max(0, getGems(after) - getGems(before));
         render();
         return;

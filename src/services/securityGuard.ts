@@ -11,8 +11,14 @@
  */
 import type { LangCloudBackup } from './authService';
 import type { CurrencyLedger, SettingsFieldKey } from './db';
-import type { DailyQuestCloudSnapshot, DailyQuestDayProgress, DailyQuestId } from './langProgressStore';
-import type { DuoCloudSnapshot } from './mistakeBank';
+import {
+  sortAndCapLangMistakes,
+  type DailyQuestCloudSnapshot,
+  type DailyQuestDayProgress,
+  type DailyQuestId,
+} from './langProgressStore';
+import { sortAndCapZhMistakes, type DuoCloudSnapshot } from './mistakeBank';
+import type { LangBrainState, YubaoBrainStore } from './yubaoBrain';
 
 /** 512 KB tính theo ký tự (524.288 ký tự) — khớp trực tiếp `request.resource.data.json.size() <= 524288` trong `firestore.rules`. */
 export const MAX_BACKUP_BYTES = 512 * 1024;
@@ -237,6 +243,44 @@ function sanitizeDailyQuests(raw: unknown): DailyQuestCloudSnapshot | undefined 
   };
 }
 
+function sanitizeBrainState(raw: unknown): YubaoBrainStore | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const src = raw as Partial<YubaoBrainStore>;
+  const sanitizeOne = (entry: Partial<LangBrainState> | undefined): LangBrainState => {
+    const attempts = clampInt(entry?.attempts, 0, 1_000_000, 0);
+    const correct = Math.min(attempts, clampInt(entry?.correct, 0, 1_000_000, 0));
+    const streakCorrect = Math.min(attempts, clampInt(entry?.streakCorrect, 0, 200, 0));
+    const streakMiss = streakCorrect > 0 ? 0 : Math.min(attempts, clampInt(entry?.streakMiss, 0, 100, 0));
+    const clampTheta = (v: unknown) => {
+      const n = Number(v);
+      return Number.isFinite(n) ? Number(Math.max(-2.5, Math.min(2.5, n)).toFixed(4)) : 0;
+    };
+    return {
+      theta: {
+        listen: clampTheta(entry?.theta?.listen),
+        read: clampTheta(entry?.theta?.read),
+        write: clampTheta(entry?.theta?.write),
+        speak: clampTheta(entry?.theta?.speak),
+      },
+      attempts,
+      correct,
+      streakCorrect,
+      streakMiss,
+      selfConfirmedSpeakCount: clampInt(entry?.selfConfirmedSpeakCount, 0, 1_000_000, 0),
+      verifiedSpeakAttempts: Math.min(attempts, clampInt(entry?.verifiedSpeakAttempts, 0, 1_000_000, 0)),
+      updatedAt:
+        typeof entry?.updatedAt === 'string' && Number.isFinite(Date.parse(entry.updatedAt))
+          ? entry.updatedAt.slice(0, 40)
+          : new Date().toISOString(),
+    };
+  };
+  return {
+    zh: sanitizeOne(src.zh),
+    en: sanitizeOne(src.en),
+    ja: sanitizeOne(src.ja),
+  };
+}
+
 function emptyDuoSnapshot(): DuoCloudSnapshot {
   return {
     mistakes: [],
@@ -442,6 +486,10 @@ export function validateAndSanitizeBackup(
         ? p.purchasedPasses.slice(0, 200).map((x) => String(x).slice(0, 64))
         : undefined,
       lastBoostShopDate: typeof p.lastBoostShopDate === 'string' ? p.lastBoostShopDate.slice(0, 20) : undefined,
+      resetTombstoneAt:
+        typeof p.resetTombstoneAt === 'string' && Number.isFinite(Date.parse(p.resetTombstoneAt))
+          ? p.resetTombstoneAt.slice(0, 40)
+          : undefined,
     },
     settings: {
       id: 'user',
@@ -459,9 +507,40 @@ export function validateAndSanitizeBackup(
       fieldUpdatedAt: safeFieldUpdatedAt,
     },
     cards: safeCards,
-    duoState: parsed.duoState && typeof parsed.duoState === 'object' ? parsed.duoState : emptyDuoSnapshot(),
-    langState: parsed.langState && typeof parsed.langState === 'object' ? parsed.langState : {},
+    duoState:
+      parsed.duoState && typeof parsed.duoState === 'object'
+        ? {
+            ...parsed.duoState,
+            mistakes: Array.isArray(parsed.duoState.mistakes) ? sortAndCapZhMistakes(parsed.duoState.mistakes, 80) : [],
+          }
+        : emptyDuoSnapshot(),
+    langState:
+      parsed.langState && typeof parsed.langState === 'object'
+        ? {
+            ...(parsed.langState.en
+              ? {
+                  en: {
+                    ...parsed.langState.en,
+                    mistakes: Array.isArray(parsed.langState.en.mistakes)
+                      ? sortAndCapLangMistakes(parsed.langState.en.mistakes, 60)
+                      : [],
+                  },
+                }
+              : {}),
+            ...(parsed.langState.ja
+              ? {
+                  ja: {
+                    ...parsed.langState.ja,
+                    mistakes: Array.isArray(parsed.langState.ja.mistakes)
+                      ? sortAndCapLangMistakes(parsed.langState.ja.mistakes, 60)
+                      : [],
+                  },
+                }
+              : {}),
+          }
+        : {},
     dailyQuests: sanitizeDailyQuests(parsed.dailyQuests),
+    brainState: sanitizeBrainState(parsed.brainState),
   };
 
   const wasClamped = clampedFields.length > 0;

@@ -1,9 +1,10 @@
 import { renderAppShell } from '../components/AppShell';
 import { openAuthModal } from '../components/AuthModal';
 import {
-  applyBackupLocally,
   exportFullBackup,
   getAuthState,
+  importBackupSafely,
+  resetAllProgressAndCloud,
   signOutAccount,
   syncCloudProgress,
 } from '../services/authService';
@@ -24,7 +25,8 @@ import {
   getMasteredHanziList,
 } from '../services/mistakeBank';
 import { ensureProgress, ensureSettings, saveSettings } from '../services/srsEngine';
-import { MAX_BACKUP_BYTES, sanitizeLearnerName, signBackupEnvelope, validateAndSanitizeBackup } from '../services/securityGuard';
+import { MAX_BACKUP_BYTES, sanitizeLearnerName, signBackupEnvelope } from '../services/securityGuard';
+import { resetAllBrainStates } from '../services/yubaoBrain';
 import { getYubaoScore } from '../services/yubaoScore';
 import { getHanziScriptMode, setHanziScriptMode } from '../utils/hanziScript';
 import { escapeHtml } from '../utils/html';
@@ -273,11 +275,13 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1.5px solid var(--ac-border);">
           <a href="#/welcome" class="btn btn-sm btn-soft">Chạy lại chọn ngôn ngữ & xếp cấp</a>
+          <button type="button" class="btn btn-sm btn-soft" data-pr-reset-brain>Đặt lại mức độ thích ứng (IRT)</button>
           <button type="button" class="btn btn-sm btn-soft" data-pr-export>Tải file sao lưu JSON</button>
           <label class="btn btn-sm btn-soft" style="cursor:pointer;">
-            Nhập file sao lưu JSON
+            Nhập file sao lưu JSON (Gộp an toàn)
             <input type="file" accept=".json" data-pr-import style="display:none;" />
           </label>
+          <button type="button" class="btn btn-sm btn-soft" style="color:var(--ac-err);" data-pr-reset-all>Xóa toàn bộ tiến độ</button>
         </div>
       </section>
     `;
@@ -291,14 +295,31 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       });
     });
     body.querySelector('[data-pr-copy-cert]')?.addEventListener('click', async () => {
-      const txt = `Yubao Lang — Chứng nhận năng lực của ${settings.learnerName}: Tiếng Trung ${zhScore.score}/120 (${zhScore.certLabel}) · Tiếng Anh ${enScore.score}/120 (${enScore.certLabel}) · Tiếng Nhật ${jaScore.score}/120 (${jaScore.certLabel}) · Tổng ${progress.xp} XP.`;
+      const txt = `Yubao Lang — Tóm tắt tiến độ nội bộ của ${settings.learnerName}: Tiếng Trung ${zhScore.score}/120 (${zhScore.certLabel}) · Tiếng Anh ${enScore.score}/120 (${enScore.certLabel}) · Tiếng Nhật ${jaScore.score}/120 (${jaScore.certLabel}) · Tổng ${progress.xp} XP. (Điểm tự tính theo tiến độ học nội bộ, không phải chứng chỉ khảo thí.)`;
       try {
         await navigator.clipboard.writeText(txt);
-        syncNotice = 'Đã sao chép tóm tắt Chứng nhận Yubao Score vào bộ nhớ tạm!';
+        syncNotice = 'Đã sao chép tóm tắt tiến độ nội bộ Yubao Score vào bộ nhớ tạm!';
       } catch {
         syncNotice = txt;
       }
       render();
+    });
+    body.querySelector('[data-pr-reset-brain]')?.addEventListener('click', () => {
+      resetAllBrainStates();
+      syncNotice = 'Đã đặt lại mức độ thích ứng IRT về dải mặc định cho cả 3 ngôn ngữ.';
+      render();
+    });
+    body.querySelector('[data-pr-reset-all]')?.addEventListener('click', async () => {
+      const confirmed =
+        typeof window !== 'undefined' && typeof window.confirm === 'function'
+          ? window.confirm('Bạn có chắc chắn muốn XÓA TOÀN BỘ tiến độ học (cục bộ và đám mây) của tài khoản này không? Thao tác này không thể hoàn tác.')
+          : true;
+      if (!confirmed) return;
+      const res = await resetAllProgressAndCloud();
+      syncNotice = res.ok
+        ? 'Đã xóa toàn bộ tiến độ học (cục bộ & đám mây) và ghi nhận mốc xóa chống hồi sinh.'
+        : (res.error ?? 'Không thể xóa dữ liệu trên đám mây lúc này — dữ liệu cục bộ đã được dọn sạch.');
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
     });
     body.querySelector('[data-pr-sync]')?.addEventListener('click', async () => {
       const r = await syncCloudProgress();
@@ -369,12 +390,13 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         return;
       }
       try {
-        const check = validateAndSanitizeBackup(await file.text(), true);
-        if (check.ok && check.backup) {
-          await applyBackupLocally(check.backup);
-          syncNotice = 'Đã kiểm tra toàn vẹn & khôi phục toàn bộ tiến độ!';
+        const res = await importBackupSafely(await file.text(), { mode: 'merge', requireIntegrityChecksum: true });
+        if (res.ok) {
+          syncNotice = res.isOlderThanLocal
+            ? 'File sao lưu cũ hơn tiến độ hiện tại — đã GỘP an toàn để bảo toàn toàn bộ bài học và lịch ôn FSRS mới hơn!'
+            : 'Đã kiểm tra toàn vẹn & gộp khôi phục toàn bộ tiến độ an toàn!';
         } else {
-          syncNotice = check.error ?? 'File sao lưu không hợp lệ hoặc bị hỏng dữ liệu.';
+          syncNotice = res.error ?? 'File sao lưu không hợp lệ hoặc bị hỏng dữ liệu.';
         }
         render();
       } catch {

@@ -5,11 +5,31 @@
  *   1) Item Response Theory (IRT / Elo 4 kỹ năng: Nghe · Đọc · Viết · Nói) giữ xác suất làm đúng
  *      trong vùng vàng 80%–85% (P = 1 / (1 + e^(-(θ - β)))).
  *   2) FSRS-5 Retrievability R(t, S) = (1 + (19/81) * t / S)^(-0.5) phát hiện chính xác từ "sắp quên"
- *      (R ∈ [0.50, 0.86]) để tự động tiêm 1–2 câu ôn tập đúng thời điểm vào ngay giữa bài học mới.
+ *      (R ∈ [0.50, 0.88]) để tự động tiêm 1–2 câu ôn tập đúng thời điểm vào ngay giữa bài học mới.
+ *
+ * Bảo đảm toàn vẹn & vòng đời (DT2-064, DT2-075, DT2-080):
+ * - Tách riêng 3 khóa lưu trữ theo từng ngôn ngữ + khóa chặt theo tài khoản `uid` (`accountScopedKey`)
+ *   để 1 ngôn ngữ hỏng JSON không kéo sập 2 ngôn ngữ còn lại và không rò theta giữa 2 tài khoản cùng máy.
+ * - Kiểm tra bất biến liên trường nghiêm ngặt (`Number.isFinite`, `correct <= attempts`, `streakCorrect <= attempts`,
+ *   `streakMiss <= attempts`) + mã kiểm tra toàn vẹn checksum.
+ * - Vòng đời đầy đủ: khởi tạo từ Placement (`initBrainFromPlacement`), decay theo `updatedAt`, nút reset trong Profile,
+ *   đồng bộ 2 chiều vào `LangCloudBackup`.
+ * - Theta nói 2 chiều: lượt tự xác nhận (`selfConfirmed: true`) KHÔNG nuôi `theta.speak` (tách riêng `selfConfirmedSpeakCount`),
+ *   lượt ASR trượt ghi `ok: false` để kéo `theta.speak` xuống đúng công thức IRT.
  */
 import type { ActiveLanguage, SrsCardRecord } from './db';
 import type { DistractorRelationTag } from './distractorDiagnostics';
-import { safeStorageGetItem, safeStorageRemoveItem, safeStorageSetItem } from './storageGuard';
+import { unwrapSignedStore, wrapSignedStore } from './securityGuard';
+import {
+  getActiveAccountScope,
+  onAccountScopeChange,
+  safeScopedGetItem,
+  safeScopedRemoveItem,
+  safeScopedSetItem,
+  safeStorageGetItem,
+  safeStorageRemoveItem,
+} from './storageGuard';
+import { getTrustedNowIso, getTrustedNowMs } from './trustedClock';
 
 export type BrainSkill = 'listen' | 'read' | 'write' | 'speak';
 export type DifficultyBand = 'support' | 'optimal' | 'challenge';
@@ -20,15 +40,25 @@ export interface LangBrainState {
   correct: number;
   streakCorrect: number;
   streakMiss: number;
+  /** Số lượt luyện nói tự xác nhận (không có ASR chấm điểm — tách riêng, không nuôi theta.speak — DT2-080). */
+  selfConfirmedSpeakCount?: number;
+  /** Số lượt nói có ASR chấm thật (dùng để kiểm soát kênh speak_shadow trong adaptiveLessonGenerator — DT2-080). */
+  verifiedSpeakAttempts?: number;
   updatedAt: string;
 }
 
 export type YubaoBrainStore = Record<ActiveLanguage, LangBrainState>;
 
-const BRAIN_STORAGE_KEY = 'yubao-brain-irt-v1';
+const LEGACY_BRAIN_STORAGE_KEY = 'yubao-brain-irt-v1';
+const BRAIN_LANG_KEY_PREFIX = 'yubao-brain-irt-v2:';
 const TARGET_SUCCESS_PROB = 0.82; // Vùng vàng 80–85% chuẩn Birdbrain
 const THETA_MIN = -2.5;
 const THETA_MAX = 2.5;
+const MAX_BRAIN_ATTEMPTS = 1_000_000;
+const MAX_STREAK_CORRECT = 200;
+const MAX_STREAK_MISS = 100;
+const STREAK_DECAY_MS = 3 * 86_400_000; // 3 ngày không học -> xả chuỗi streak cũ (H120)
+const THETA_DECAY_GRACE_MS = 14 * 86_400_000; // >14 ngày không học -> bắt đầu decay nhẹ về 0 (DT2-064)
 
 /** Độ khó chuẩn hóa β cho từng dạng câu hỏi (âm = dễ nhận diện, dương = sản xuất/khó). */
 export const QUESTION_DIFFICULTY_BETA: Record<string, { skill: BrainSkill; beta: number }> = {
@@ -37,6 +67,8 @@ export const QUESTION_DIFFICULTY_BETA: Record<string, { skill: BrainSkill; beta:
   'tone-identify': { skill: 'listen', beta: -0.35 },
   'listen-target': { skill: 'listen', beta: -0.25 },
   'listen-hanzi': { skill: 'listen', beta: -0.2 },
+  'meaning-to-hanzi': { skill: 'read', beta: -0.1 },
+  'meaning-to-target': { skill: 'read', beta: -0.1 },
   'radical-build': { skill: 'read', beta: 0.05 },
   'tone-pair': { skill: 'listen', beta: 0.15 },
   'pattern-cloze': { skill: 'read', beta: 0.25 },
@@ -51,6 +83,22 @@ export const QUESTION_DIFFICULTY_BETA: Record<string, { skill: BrainSkill; beta:
 };
 
 let memoryBrainStore: YubaoBrainStore | null = null;
+let memoryBrainScope: string | null = null;
+
+// Tự động xóa cache RAM mỗi khi đổi tài khoản / đăng xuất (DT2-064, DT2-075)
+onAccountScopeChange(() => {
+  memoryBrainStore = null;
+  memoryBrainScope = null;
+});
+
+export function invalidateBrainCache(): void {
+  memoryBrainStore = null;
+  memoryBrainScope = null;
+}
+
+function brainLangBaseKey(lang: ActiveLanguage): string {
+  return `${BRAIN_LANG_KEY_PREFIX}${lang}`;
+}
 
 function defaultLangBrain(): LangBrainState {
   return {
@@ -59,7 +107,9 @@ function defaultLangBrain(): LangBrainState {
     correct: 0,
     streakCorrect: 0,
     streakMiss: 0,
-    updatedAt: new Date().toISOString(),
+    selfConfirmedSpeakCount: 0,
+    verifiedSpeakAttempts: 0,
+    updatedAt: getTrustedNowIso(),
   };
 }
 
@@ -72,50 +122,264 @@ function defaultBrainStore(): YubaoBrainStore {
 }
 
 function clamp(v: number, lo: number, hi: number): number {
+  if (!Number.isFinite(v)) return lo <= 0 && hi >= 0 ? 0 : lo;
   return Math.max(lo, Math.min(hi, v));
 }
 
-export function loadBrainStore(): YubaoBrainStore {
-  if (memoryBrainStore) return memoryBrainStore;
-  const base = defaultBrainStore();
-  try {
-    const raw = safeStorageGetItem(BRAIN_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<YubaoBrainStore>;
-      for (const lang of ['zh', 'en', 'ja'] as const) {
-        const src = parsed?.[lang];
-        if (src && typeof src === 'object') {
-          base[lang] = {
-            theta: {
-              listen: clamp(Number(src.theta?.listen ?? 0) || 0, THETA_MIN, THETA_MAX),
-              read: clamp(Number(src.theta?.read ?? 0) || 0, THETA_MIN, THETA_MAX),
-              write: clamp(Number(src.theta?.write ?? 0) || 0, THETA_MIN, THETA_MAX),
-              speak: clamp(Number(src.theta?.speak ?? 0) || 0, THETA_MIN, THETA_MAX),
-            },
-            attempts: Math.max(0, Number(src.attempts ?? 0) || 0),
-            correct: Math.max(0, Number(src.correct ?? 0) || 0),
-            streakCorrect: Math.max(0, Number(src.streakCorrect ?? 0) || 0),
-            streakMiss: Math.max(0, Number(src.streakMiss ?? 0) || 0),
-            updatedAt: typeof src.updatedAt === 'string' ? src.updatedAt : base[lang].updatedAt,
-          };
+function finiteNonNegInt(v: unknown, max: number): number {
+  const n = Number(v);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.min(max, Math.round(n));
+}
+
+/**
+ * Chuẩn hóa & cưỡng chế bất biến liên trường cho 1 trạng thái não ngôn ngữ (DT2-064 H129/H132/H134):
+ * - Mọi trường đều hữu hạn (`Number.isFinite`), không lọt Infinity/NaN.
+ * - `theta` kẹp trong `[-2.5, +2.5]`.
+ * - `correct <= attempts`, `streakCorrect <= min(attempts, 200)`, `streakMiss <= min(attempts, 100)`.
+ * - Áp decay tự nhiên nếu lâu ngày không học (xả streak sau >3 ngày, kéo nhẹ theta về 0 sau >14 ngày).
+ */
+export function sanitizeLangBrainState(
+  src: Partial<LangBrainState> | null | undefined,
+  opts?: { applyDecay?: boolean },
+): LangBrainState {
+  const fallback = defaultLangBrain();
+  if (!src || typeof src !== 'object') return fallback;
+
+  const attempts = finiteNonNegInt(src.attempts, MAX_BRAIN_ATTEMPTS);
+  const correct = Math.min(attempts, finiteNonNegInt(src.correct, MAX_BRAIN_ATTEMPTS));
+  let streakCorrect = Math.min(attempts, finiteNonNegInt(src.streakCorrect, MAX_STREAK_CORRECT));
+  let streakMiss = Math.min(attempts, finiteNonNegInt(src.streakMiss, MAX_STREAK_MISS));
+  // Không thể đồng thời có cả chuỗi đúng và chuỗi sai > 0
+  if (streakCorrect > 0 && streakMiss > 0) {
+    streakMiss = 0;
+  }
+
+  let listen = Number(clamp(Number(src.theta?.listen ?? 0), THETA_MIN, THETA_MAX).toFixed(4));
+  let read = Number(clamp(Number(src.theta?.read ?? 0), THETA_MIN, THETA_MAX).toFixed(4));
+  let write = Number(clamp(Number(src.theta?.write ?? 0), THETA_MIN, THETA_MAX).toFixed(4));
+  let speak = Number(clamp(Number(src.theta?.speak ?? 0), THETA_MIN, THETA_MAX).toFixed(4));
+
+  const updatedAt =
+    typeof src.updatedAt === 'string' && Number.isFinite(Date.parse(src.updatedAt))
+      ? src.updatedAt
+      : fallback.updatedAt;
+
+  if (opts?.applyDecay !== false) {
+    const elapsedMs = Math.max(0, getTrustedNowMs() - Date.parse(updatedAt));
+    if (elapsedMs > STREAK_DECAY_MS) {
+      streakCorrect = 0;
+      streakMiss = 0;
+    }
+    if (elapsedMs > THETA_DECAY_GRACE_MS) {
+      const weeksInactive = Math.min(52, (elapsedMs - THETA_DECAY_GRACE_MS) / (7 * 86_400_000));
+      const factor = Math.pow(0.95, weeksInactive);
+      listen = Number((listen * factor).toFixed(4));
+      read = Number((read * factor).toFixed(4));
+      write = Number((write * factor).toFixed(4));
+      speak = Number((speak * factor).toFixed(4));
+    }
+  }
+
+  return {
+    theta: { listen, read, write, speak },
+    attempts,
+    correct,
+    streakCorrect,
+    streakMiss,
+    selfConfirmedSpeakCount: finiteNonNegInt(src.selfConfirmedSpeakCount, MAX_BRAIN_ATTEMPTS),
+    verifiedSpeakAttempts: Math.min(attempts, finiteNonNegInt(src.verifiedSpeakAttempts, MAX_BRAIN_ATTEMPTS)),
+    updatedAt,
+  };
+}
+
+function loadOneLangBrainFromStorage(lang: ActiveLanguage): LangBrainState {
+  const baseKey = brainLangBaseKey(lang);
+  const raw = safeScopedGetItem(baseKey);
+  if (raw) {
+    const unwrapped = unwrapSignedStore<Partial<LangBrainState>>(baseKey, raw);
+    if (unwrapped.ok && unwrapped.data) {
+      return sanitizeLangBrainState(unwrapped.data);
+    }
+    // Cho phép đọc bản JSON chưa ký nếu có trong quá trình chuyển đổi (vẫn qua sanitize liên trường chặt)
+    try {
+      const parsed = JSON.parse(raw) as Partial<LangBrainState> & { d?: Partial<LangBrainState> };
+      if (parsed && !('s' in parsed) && typeof parsed === 'object') {
+        return sanitizeLangBrainState(parsed);
+      }
+    } catch {
+      // Hỏng cú pháp JSON của ngôn ngữ này -> chỉ reset đúng ngôn ngữ này, 2 ngôn ngữ kia an toàn tuyệt đối (DT2-064 H126)!
+    }
+    return defaultLangBrain();
+  }
+
+  // Fallback migrate một lần từ khóa v1 cũ CHỈ khi đang ở chế độ Guest (tài khoản đăng nhập không đọc kho chung)
+  if (getActiveAccountScope() === 'guest') {
+    try {
+      const legacyRaw = safeStorageGetItem(LEGACY_BRAIN_STORAGE_KEY);
+      if (legacyRaw) {
+        const parsed = JSON.parse(legacyRaw) as Partial<YubaoBrainStore>;
+        if (parsed?.[lang]) {
+          return sanitizeLangBrainState(parsed[lang]);
         }
       }
+    } catch {
+      // ignore corrupted legacy JSON
     }
-  } catch {
-    // corrupted JSON falls back to defaults
   }
-  memoryBrainStore = base;
-  return base;
+
+  return defaultLangBrain();
+}
+
+function saveOneLangBrain(lang: ActiveLanguage, state: LangBrainState): boolean {
+  const clean = sanitizeLangBrainState(state, { applyDecay: false });
+  const baseKey = brainLangBaseKey(lang);
+  return safeScopedSetItem(baseKey, wrapSignedStore(baseKey, clean), `yubaoBrain:save(${lang})`);
+}
+
+export function loadBrainStore(): YubaoBrainStore {
+  const scope = getActiveAccountScope();
+  if (memoryBrainStore && memoryBrainScope === scope) {
+    return memoryBrainStore;
+  }
+  const store: YubaoBrainStore = {
+    zh: loadOneLangBrainFromStorage('zh'),
+    en: loadOneLangBrainFromStorage('en'),
+    ja: loadOneLangBrainFromStorage('ja'),
+  };
+  memoryBrainStore = store;
+  memoryBrainScope = scope;
+  return store;
 }
 
 function saveBrainStore(store: YubaoBrainStore): boolean {
+  const scope = getActiveAccountScope();
   memoryBrainStore = store;
-  return safeStorageSetItem(BRAIN_STORAGE_KEY, JSON.stringify(store), 'yubaoBrain:saveBrainStore');
+  memoryBrainScope = scope;
+  let allOk = true;
+  for (const lang of ['zh', 'en', 'ja'] as const) {
+    if (!saveOneLangBrain(lang, store[lang])) allOk = false;
+  }
+  return allOk;
+}
+
+/** Đặt lại mức độ thích ứng IRT của 1 ngôn ngữ về mặc định (dùng được trong Profile production — DT2-064). */
+export function resetLangBrain(lang: ActiveLanguage): LangBrainState {
+  const store = loadBrainStore();
+  const fresh = defaultLangBrain();
+  store[lang] = fresh;
+  saveOneLangBrain(lang, fresh);
+  return fresh;
+}
+
+/** Đặt lại toàn bộ 3 ngôn ngữ của tài khoản hiện tại về mặc định (Profile / Reset tiến độ — DT2-064, DT2-076). */
+export function resetAllBrainStates(): void {
+  const fresh = defaultBrainStore();
+  memoryBrainStore = fresh;
+  memoryBrainScope = getActiveAccountScope();
+  for (const lang of ['zh', 'en', 'ja'] as const) {
+    safeScopedRemoveItem(brainLangBaseKey(lang), `yubaoBrain:reset(${lang})`);
+  }
+  if (getActiveAccountScope() === 'guest') {
+    safeStorageRemoveItem(LEGACY_BRAIN_STORAGE_KEY, 'yubaoBrain:resetLegacy');
+  }
 }
 
 export function resetBrainStoreForTests(): void {
   memoryBrainStore = null;
-  safeStorageRemoveItem(BRAIN_STORAGE_KEY, 'yubaoBrain:reset');
+  memoryBrainScope = null;
+  for (const lang of ['zh', 'en', 'ja'] as const) {
+    safeScopedRemoveItem(brainLangBaseKey(lang), `yubaoBrain:resetTest(${lang})`);
+  }
+  safeStorageRemoveItem(LEGACY_BRAIN_STORAGE_KEY, 'yubaoBrain:resetTestLegacy');
+}
+
+/**
+ * Khởi tạo/hiệu chuẩn sạch theta IRT từ kết quả thi xếp cấp (`placement`) — DT2-064:
+ * - Stage 1 -> 0.00 (optimal mới bắt đầu)
+ * - Stage 2 -> 0.45 (sơ trung)
+ * - Stage 3 -> 0.90 (trung cấp)
+ * - Stage 4 -> 1.35 (nâng cao)
+ * Reset `attempts = 0` và `streakCorrect/streakMiss = 0` để người học vẫn giữ pha hội tụ nhanh K=0.28!
+ */
+export function initBrainFromPlacement(lang: ActiveLanguage, placedStage: 1 | 2 | 3 | 4): LangBrainState {
+  const baseByStage: Record<1 | 2 | 3 | 4, number> = {
+    1: 0,
+    2: 0.45,
+    3: 0.9,
+    4: 1.35,
+  };
+  const thetaVal = baseByStage[placedStage] ?? 0;
+  const store = loadBrainStore();
+  const next: LangBrainState = {
+    theta: { listen: thetaVal, read: thetaVal, write: thetaVal, speak: Number((thetaVal * 0.7).toFixed(4)) },
+    attempts: 0,
+    correct: 0,
+    streakCorrect: 0,
+    streakMiss: 0,
+    selfConfirmedSpeakCount: 0,
+    verifiedSpeakAttempts: 0,
+    updatedAt: getTrustedNowIso(),
+  };
+  store[lang] = next;
+  saveOneLangBrain(lang, next);
+  return next;
+}
+
+export function exportBrainCloudSnapshot(): YubaoBrainStore {
+  const st = loadBrainStore();
+  return {
+    zh: sanitizeLangBrainState(st.zh, { applyDecay: false }),
+    en: sanitizeLangBrainState(st.en, { applyDecay: false }),
+    ja: sanitizeLangBrainState(st.ja, { applyDecay: false }),
+  };
+}
+
+export function mergeBrainCloudSnapshots(
+  a?: Partial<YubaoBrainStore> | null,
+  b?: Partial<YubaoBrainStore> | null,
+): YubaoBrainStore {
+  const out = defaultBrainStore();
+  for (const lang of ['zh', 'en', 'ja'] as const) {
+    const sa = a?.[lang] ? sanitizeLangBrainState(a[lang], { applyDecay: false }) : null;
+    const sb = b?.[lang] ? sanitizeLangBrainState(b[lang], { applyDecay: false }) : null;
+    if (!sa && !sb) {
+      out[lang] = defaultLangBrain();
+      continue;
+    }
+    if (sa && !sb) {
+      out[lang] = sa;
+      continue;
+    }
+    if (!sa && sb) {
+      out[lang] = sb;
+      continue;
+    }
+    // Ưu tiên nhánh có hoạt động nhiều hơn hoặc mốc `updatedAt` mới hơn; giữ bất biến liên trường
+    const pickA =
+      sa!.attempts === 0 && sb!.attempts > 0
+        ? false
+        : sb!.attempts === 0 && sa!.attempts > 0
+          ? true
+          : sa!.updatedAt >= sb!.updatedAt;
+    out[lang] = pickA ? sa! : sb!;
+  }
+  return out;
+}
+
+export function importBrainCloudSnapshot(
+  snap?: Partial<YubaoBrainStore> | null,
+  opts?: { replace?: boolean },
+): void {
+  if (!snap || typeof snap !== 'object') return;
+  const effective = opts?.replace
+    ? {
+        zh: sanitizeLangBrainState(snap.zh, { applyDecay: false }),
+        en: sanitizeLangBrainState(snap.en, { applyDecay: false }),
+        ja: sanitizeLangBrainState(snap.ja, { applyDecay: false }),
+      }
+    : mergeBrainCloudSnapshots(exportBrainCloudSnapshot(), snap);
+  saveBrainStore(effective);
 }
 
 /** Xác suất trả lời đúng theo mô hình logistic Rasch / IRT: P = 1 / (1 + e^(-(θ - β))). */
@@ -124,7 +388,8 @@ export function predictSuccessProbability(theta: number, beta: number): number {
 }
 
 export function getLangBrainState(lang: ActiveLanguage): LangBrainState {
-  return loadBrainStore()[lang];
+  const st = loadBrainStore()[lang];
+  return sanitizeLangBrainState(st, { applyDecay: true });
 }
 
 export function getOverallTheta(state: LangBrainState): number {
@@ -134,8 +399,10 @@ export function getOverallTheta(state: LangBrainState): number {
 
 /**
  * Cập nhật năng lực IRT 4 kỹ năng tức thì sau mỗi câu trả lời (< 0.2ms).
- * Có trọng số phản xạ nhanh (nếu trả lời đúng nhanh < 4.5s -> tăng mạnh hơn nhẹ)
- * và giảm chấn khi sai liên tiếp để hạ độ khó êm.
+ * - `untaught: true`: bỏ qua hoàn toàn khi sai nhiễu chưa dạy (YL-001/YL-004).
+ * - `isPlacement: true`: không đốt attempts K=0.28 giữa chừng bài placement (placement khởi tạo theta sạch lúc kết thúc — DT2-064 H76).
+ * - `selfConfirmed: true`: lượt nói tự xác nhận KHÔNG nuôi `theta.speak` (chỉ tăng `selfConfirmedSpeakCount` — DT2-080).
+ * - `questionKind === 'match-pairs'` (miễn trượt, chỉ có ok=true): không thổi `theta.read` vô hạn (DT2-080 H171).
  */
 export function recordBrainAttempt(opts: {
   lang: ActiveLanguage;
@@ -148,9 +415,19 @@ export function recordBrainAttempt(opts: {
   diagCode?: string;
   /** Sai vì mục/nhiễu chưa dạy -> KHÔNG phạt theta/IRT và KHÔNG tính là lỗi người học (YL-001 / YL-004). */
   untaught?: boolean;
-}): { state: LangBrainState; predictedBefore: number; band: DifficultyBand; skippedUntaught?: boolean } {
+  /** Bài thi xếp cấp -> không cập nhật Elo từng câu, chờ initBrainFromPlacement ở cuối bài (DT2-064 H76). */
+  isPlacement?: boolean;
+  /** Câu nói tự xác nhận (không qua ASR chấm thật) -> tách riêng, trọng số 0 với theta.speak (DT2-080). */
+  selfConfirmed?: boolean;
+}): {
+  state: LangBrainState;
+  predictedBefore: number;
+  band: DifficultyBand;
+  skippedUntaught?: boolean;
+  skippedSelfConfirmed?: boolean;
+} {
   const store = loadBrainStore();
-  const cur = store[opts.lang];
+  const cur = sanitizeLangBrainState(store[opts.lang], { applyDecay: true });
   const meta = QUESTION_DIFFICULTY_BETA[opts.questionKind] ?? { skill: 'read' as BrainSkill, beta: 0 };
   const effectiveBeta = meta.beta + (opts.isHardVariant ? 0.35 : 0);
   const predicted = predictSuccessProbability(cur.theta[meta.skill], effectiveBeta);
@@ -161,6 +438,40 @@ export function recordBrainAttempt(opts: {
       predictedBefore: predicted,
       band: classifyDifficultyBand(cur),
       skippedUntaught: true,
+    };
+  }
+
+  if (opts.isPlacement) {
+    return {
+      state: cur,
+      predictedBefore: predicted,
+      band: classifyDifficultyBand(cur),
+    };
+  }
+
+  // DT2-080: Lượt tự xác nhận nói KHÔNG nuôi theta.speak, chỉ ghi bộ đếm riêng `selfConfirmedSpeakCount`
+  if (opts.selfConfirmed) {
+    const nextState: LangBrainState = {
+      ...cur,
+      selfConfirmedSpeakCount: (cur.selfConfirmedSpeakCount ?? 0) + 1,
+      updatedAt: getTrustedNowIso(),
+    };
+    store[opts.lang] = nextState;
+    saveOneLangBrain(opts.lang, nextState);
+    return {
+      state: nextState,
+      predictedBefore: predicted,
+      band: classifyDifficultyBand(nextState),
+      skippedSelfConfirmed: true,
+    };
+  }
+
+  // DT2-080 H171: match-pairs là dạng miễn-trượt (luôn gọi ok=true khi ghép xong) -> không thổi đơn điệu theta.read
+  if (opts.questionKind === 'match-pairs' && opts.ok) {
+    return {
+      state: cur,
+      predictedBefore: predicted,
+      band: classifyDifficultyBand(cur),
     };
   }
 
@@ -175,17 +486,23 @@ export function recordBrainAttempt(opts: {
     [meta.skill]: Number(clamp(cur.theta[meta.skill] + delta, THETA_MIN, THETA_MAX).toFixed(4)),
   };
 
+  const nextAttempts = Math.min(MAX_BRAIN_ATTEMPTS, cur.attempts + 1);
   const nextState: LangBrainState = {
     theta: nextTheta,
-    attempts: cur.attempts + 1,
-    correct: cur.correct + (opts.ok ? 1 : 0),
-    streakCorrect: opts.ok ? cur.streakCorrect + 1 : 0,
-    streakMiss: opts.ok ? 0 : cur.streakMiss + 1,
-    updatedAt: new Date().toISOString(),
+    attempts: nextAttempts,
+    correct: Math.min(nextAttempts, cur.correct + (opts.ok ? 1 : 0)),
+    streakCorrect: opts.ok ? Math.min(nextAttempts, Math.min(MAX_STREAK_CORRECT, cur.streakCorrect + 1)) : 0,
+    streakMiss: opts.ok ? 0 : Math.min(nextAttempts, Math.min(MAX_STREAK_MISS, cur.streakMiss + 1)),
+    selfConfirmedSpeakCount: cur.selfConfirmedSpeakCount ?? 0,
+    verifiedSpeakAttempts:
+      meta.skill === 'speak'
+        ? Math.min(nextAttempts, (cur.verifiedSpeakAttempts ?? 0) + 1)
+        : (cur.verifiedSpeakAttempts ?? 0),
+    updatedAt: getTrustedNowIso(),
   };
 
   store[opts.lang] = nextState;
-  saveBrainStore(store);
+  saveOneLangBrain(opts.lang, nextState);
 
   return {
     state: nextState,
@@ -281,7 +598,7 @@ export function pickOptimalQuestionKind<T extends string>(
  * Đường cong quên FSRS-5 chuẩn: R(t, S) = (1 + (19/81) * t / S)^(-0.5)
  * Trả về xác suất còn nhớ tại thời điểm `nowMs` trong khoảng [0..1].
  */
-export function computeFsrsRetrievability(card: SrsCardRecord['card'], nowMs = Date.now()): number {
+export function computeFsrsRetrievability(card: SrsCardRecord['card'], nowMs = getTrustedNowMs()): number {
   const stability = Number(card?.stability ?? 0);
   if (!Number.isFinite(stability) || stability <= 0) return 0.5;
   const lastRev = card?.last_review ? Date.parse(String(card.last_review)) : Number.NaN;
@@ -291,14 +608,14 @@ export function computeFsrsRetrievability(card: SrsCardRecord['card'], nowMs = D
 }
 
 /**
- * Tìm chính xác các thẻ đang bước vào "cửa sổ sắp quên" (R ∈ [0.45, 0.86], ưu tiên sát ngưỡng 0.78 nhất)
+ * Tìm chính xác các thẻ đang bước vào "cửa sổ sắp quên" (R <= 0.88 hoặc lapses > 0, ưu tiên sát ngưỡng 0.78 nhất)
  * để tiêm tự động vào bài học mới trước khi người học quên hẳn.
  */
 export function pickCardsAtRiskOfForgetting(
   cards: SrsCardRecord[],
   opts: { lang?: ActiveLanguage; excludeIds?: Set<string>; limit?: number; nowMs?: number } = {},
 ): Array<{ card: SrsCardRecord; retrievability: number }> {
-  const nowMs = opts.nowMs ?? Date.now();
+  const nowMs = opts.nowMs ?? getTrustedNowMs();
   const limit = opts.limit ?? 2;
   const scored: Array<{ card: SrsCardRecord; retrievability: number; urgency: number }> = [];
 
@@ -316,15 +633,12 @@ export function pickCardsAtRiskOfForgetting(
     }
     const r = computeFsrsRetrievability(rec.card, nowMs);
     const lapses = Number(rec.card?.lapses ?? 0);
-    // Ưu tiên từ sắp rớt khỏi vùng 0.80 hoặc đã từng quên nhiều lần
     if (r <= 0.88 || lapses > 0) {
-      const urgency = Math.abs(r - 0.72) - Math.min(0.2, lapses * 0.05);
+      const urgency = Math.abs(r - 0.78) - Math.min(0.25, lapses * 0.05);
       scored.push({ card: rec, retrievability: r, urgency });
     }
   }
 
-  return scored
-    .sort((a, b) => a.urgency - b.urgency)
-    .slice(0, limit)
-    .map(({ card, retrievability }) => ({ card, retrievability }));
+  scored.sort((a, b) => a.urgency - b.urgency);
+  return scored.slice(0, limit).map(({ card, retrievability }) => ({ card, retrievability }));
 }

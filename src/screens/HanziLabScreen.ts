@@ -16,6 +16,7 @@ import {
   RADICAL_THEME_GROUPS,
   type RadicalBuildChallenge,
 } from '../services/hanziEngine';
+import { recordDailyQuestProgress } from '../services/langProgressStore';
 import {
   getCompletedRadicals,
   getMasteredHanziList,
@@ -209,6 +210,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
         },
         onComplete: async () => {
           markHanziMastered(selectedChar);
+          recordDailyQuestProgress({ symbols: 1 });
           audioService.playSfx('ok');
           setStatusUi(`🎉 Hoàn thành viết chữ "${selectedChar}" (Mức ${writeLevel})! Đã lưu vào kho thành thạo — bấm "Viết lại" để luyện thêm.`);
           await recordStudyActivity({
@@ -670,6 +672,10 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
           source: 'lab',
           activityKey: 'lab:hanzi-asm',
         });
+        if (asmScore > 0) {
+          const acc = asmQuiz.length > 0 ? Math.round((asmScore / asmQuiz.length) * 100) : 0;
+          recordDailyQuestProgress({ symbols: asmScore, highAcc: acc >= 90 ? 1 : 0 });
+        }
         asmCoins = Math.max(0, getGems(after) - getGems(before));
         render();
         return;

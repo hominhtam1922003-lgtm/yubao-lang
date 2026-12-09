@@ -280,3 +280,59 @@ export function setDeviceIdForTests(id: string | null): void {
     }
   }
 }
+
+// =========================================================================
+// PHÂN VÙNG KHO LOCAL THEO TÀI KHOẢN / UID (DT2-075, DT2-064)
+// Đảm bảo tài khoản A, tài khoản B và Khách ('guest') trên cùng 1 trình duyệt
+// không bao giờ đọc/ghi chung kho tiến độ, nhiệm vụ, rương, lỗi hay theta IRT!
+// =========================================================================
+let activeAccountUid: string | null = null;
+const accountScopeListeners = new Set<(scope: string) => void>();
+
+export function getActiveAccountScope(): string {
+  return activeAccountUid ? `u:${activeAccountUid}` : 'guest';
+}
+
+export function getActiveAccountUid(): string | null {
+  return activeAccountUid;
+}
+
+export function setActiveAccountScope(uid: string | null): void {
+  const clean = typeof uid === 'string' && uid.trim().length > 0 ? uid.trim().slice(0, 128) : null;
+  if (clean === activeAccountUid) return;
+  activeAccountUid = clean;
+  const scope = getActiveAccountScope();
+  accountScopeListeners.forEach((fn) => {
+    try {
+      fn(scope);
+    } catch {
+      // ignore listener errors
+    }
+  });
+}
+
+export function onAccountScopeChange(fn: (scope: string) => void): () => void {
+  accountScopeListeners.add(fn);
+  return () => accountScopeListeners.delete(fn);
+}
+
+/**
+ * Tạo khóa localStorage gắn chặt theo uid hiện hành (DT2-075):
+ * - Tài khoản đã đăng nhập (`uid`): `${baseKey}::u:${uid}` — cô lập tuyệt đối giữa từng tài khoản và với Khách.
+ * - Chế độ Khách (`guest`): dùng trực tiếp `${baseKey}` riêng cho Khách (tương thích ngược 100% dữ liệu Khách cũ).
+ */
+export function accountScopedKey(baseKey: string): string {
+  return activeAccountUid ? `${baseKey}::u:${activeAccountUid}` : baseKey;
+}
+
+export function safeScopedGetItem(baseKey: string): string | null {
+  return safeStorageGetItem(accountScopedKey(baseKey));
+}
+
+export function safeScopedSetItem(baseKey: string, value: string, context: string): boolean {
+  return safeStorageSetItem(accountScopedKey(baseKey), value, context);
+}
+
+export function safeScopedRemoveItem(baseKey: string, context: string): boolean {
+  return safeStorageRemoveItem(accountScopedKey(baseKey), context);
+}

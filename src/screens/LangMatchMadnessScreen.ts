@@ -113,7 +113,8 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
       activityKey: `match:${lang}:${stageFilter}`,
     });
     if (matchedPairs > 0) {
-      recordDailyQuestProgress({ lessons: 1, highAcc: misses <= 2 ? 1 : 0 });
+      const acc = matchedPairs + misses > 0 ? Math.round((matchedPairs / (matchedPairs + misses)) * 100) : 0;
+      recordDailyQuestProgress({ lessons: 1, highAcc: matchedPairs >= 3 && acc >= 90 ? 1 : 0 });
     }
     earnedCoins = Math.max(0, getGems(after) - getGems(before));
     if (!disposed) render();
@@ -211,7 +212,7 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
     }
 
     if (phase === 'summary') {
-      const acc = matchedPairs + misses > 0 ? Math.round((matchedPairs / (matchedPairs + misses)) * 100) : 100;
+      const acc = matchedPairs + misses > 0 ? Math.round((matchedPairs / (matchedPairs + misses)) * 100) : 0;
       shell.body.innerHTML = `
         <section class="clay-card" style="padding:32px 26px;max-width:580px;margin:16px auto 0;text-align:center;">
           <div style="margin-bottom:10px;"><span class="yw-room-pill ${isNewBest ? 'is-legendary' : ''}">${isNewBest ? 'Kỷ lục mới' : 'Hết giờ'}</span></div>

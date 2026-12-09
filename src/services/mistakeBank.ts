@@ -1,14 +1,15 @@
 import type { DistractorRelationTag } from './distractorDiagnostics';
-import { safeStorageGetItem, safeStorageRemoveItem, safeStorageSetItem } from './storageGuard';
-import { clampFutureDeadlineMs, getTrustedIsoDate, getTrustedNowMs } from './trustedClock';
+import {
+  safeScopedGetItem,
+  safeScopedRemoveItem,
+  safeScopedSetItem,
+} from './storageGuard';
+import { clampFutureDeadlineMs, getTrustedIsoDate, getTrustedNowIso, getTrustedNowMs } from './trustedClock';
 
 export const MAX_XP_BOOST_MINUTES = 30;
 const MAX_XP_BOOST_MS = MAX_XP_BOOST_MINUTES * 60_000;
 const DUO_BOOST_DAILY_FREE_BASE = 'yubao-duo-boost-free-date-v1';
-
-function scopedWorldKey(k: string): string {
-  return k;
-}
+const MIN_DISTINCT_SESSION_GAP_MS = 30 * 60_000; // 30 phút giữa 2 lần sai tính là 2 buổi khác nhau (DT2-079)
 
 export interface MistakeItem {
   id: string;
@@ -31,6 +32,10 @@ export interface MistakeItem {
   /** Bộ đếm tích lũy theo mã lỗi chẩn đoán (dùng cho bot theo dõi lỗi YL-145). */
   diagCounts?: Record<string, number>;
   lastChosenValue?: string;
+  /** Lịch sử các mốc thời gian mắc lỗi (tối đa 10 mốc gần nhất) để tính ngưỡng "3 lần sai qua 2 buổi" (DT2-079). */
+  missTimestamps?: string[];
+  /** Các ngày tin cậy YYYY-MM-DD đã mắc lỗi. */
+  sessionDates?: string[];
 }
 
 export interface MatchMadnessRecord {
@@ -41,6 +46,10 @@ export interface MatchMadnessRecord {
 }
 
 export interface DuoCloudSnapshot {
+  /** Phiên bản cấu trúc snapshot ZH để đối chiếu khi nhập sao lưu (DT2-078). */
+  version?: number;
+  /** Mốc thời gian xuất/cập nhật snapshot ZH (DT2-078). */
+  updatedAt?: string;
   mistakes: MistakeItem[];
   matchBest: MatchMadnessRecord;
   completedUnitIds: number[];
@@ -64,33 +73,63 @@ const DUO_BOOST_BASE = 'yubao-duo-xp-boost-v1';
 const MAX_MISTAKES = 80;
 
 function mistakeKey(): string {
-  return scopedWorldKey(MISTAKE_STORAGE_BASE);
+  return MISTAKE_STORAGE_BASE;
 }
 
 function matchBestKey(): string {
-  return scopedWorldKey(MATCH_BEST_BASE);
+  return MATCH_BEST_BASE;
 }
 
 function duoUnitsKey(): string {
-  return scopedWorldKey(DUO_UNITS_BASE);
+  return DUO_UNITS_BASE;
+}
+
+/** Sắp xếp ưu tiên chẩn đoán thống nhất (số lần sai giảm dần -> độ mới giảm dần) rồi cắt trần (DT2-079). */
+export function sortAndCapZhMistakes(items: MistakeItem[], cap = MAX_MISTAKES): MistakeItem[] {
+  return [...items]
+    .filter((x): x is MistakeItem => Boolean(x && typeof x.id === 'string' && typeof x.hanzi === 'string'))
+    .sort((a, b) => (b.misses - a.misses) || (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''))
+    .slice(0, cap);
+}
+
+/** Đếm số buổi học phân biệt từ danh sách mốc thời gian/ngày mắc lỗi (DT2-079). */
+export function countDistinctErrorSessions(missTimestamps?: string[], sessionDates?: string[]): number {
+  const dateCount = new Set((sessionDates ?? []).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))).size;
+  const times = (missTimestamps ?? [])
+    .map((t) => Date.parse(t))
+    .filter((ms) => Number.isFinite(ms))
+    .sort((a, b) => a - b);
+  let sessionCount = 0;
+  let lastMs = -Infinity;
+  for (const ms of times) {
+    if (ms - lastMs >= MIN_DISTINCT_SESSION_GAP_MS) {
+      sessionCount += 1;
+      lastMs = ms;
+    }
+  }
+  return Math.max(dateCount, sessionCount);
+}
+
+/** Ngưỡng chẩn đoán chính thức: "≥ 3 lần sai qua ≥ 2 buổi học khác nhau" (DT2-079). */
+export function isConfirmedZhDiagnosticMistake(item: Pick<MistakeItem, 'misses' | 'missTimestamps' | 'sessionDates'>): boolean {
+  return item.misses >= 3 && countDistinctErrorSessions(item.missTimestamps, item.sessionDates) >= 2;
 }
 
 export function listMistakes(): MistakeItem[] {
   try {
-    const raw = safeStorageGetItem(mistakeKey());
+    const raw = safeScopedGetItem(mistakeKey());
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed
-      .filter((x): x is MistakeItem => Boolean(x && typeof x.id === 'string' && typeof x.hanzi === 'string'))
-      .sort((a, b) => (b.misses - a.misses) || b.updatedAt.localeCompare(a.updatedAt));
+    return sortAndCapZhMistakes(parsed, MAX_MISTAKES);
   } catch {
     return [];
   }
 }
 
 function saveMistakes(items: MistakeItem[]): boolean {
-  return safeStorageSetItem(mistakeKey(), JSON.stringify(items.slice(0, MAX_MISTAKES)), 'mistakeBank:saveMistakes');
+  const capped = sortAndCapZhMistakes(items, MAX_MISTAKES);
+  return safeScopedSetItem(mistakeKey(), JSON.stringify(capped), 'mistakeBank:saveMistakes');
 }
 
 export function recordMistake(input: {
@@ -118,13 +157,16 @@ export function recordMistake(input: {
   if (!cleanHanzi) return listMistakes();
   const list = listMistakes();
   const key = input.id || cleanHanzi;
-  const now = new Date().toISOString();
+  const now = getTrustedNowIso();
+  const today = getTrustedIsoDate();
   const diagKey = input.diagCode || input.diagTag;
   const existing = list.find((m) => m.id === key || m.hanzi === cleanHanzi);
   if (existing) {
     existing.misses += 1;
     existing.streakCorrect = 0;
     existing.updatedAt = now;
+    existing.missTimestamps = [...(existing.missTimestamps ?? []), now].slice(-10);
+    existing.sessionDates = Array.from(new Set([...(existing.sessionDates ?? []), today])).slice(-10);
     if (input.pinyin) existing.pinyin = input.pinyin;
     if (input.meaningVi) existing.meaningVi = input.meaningVi;
     if (input.audio) existing.audio = input.audio;
@@ -152,6 +194,8 @@ export function recordMistake(input: {
       misses: 1,
       streakCorrect: 0,
       updatedAt: now,
+      missTimestamps: [now],
+      sessionDates: [today],
       lastDiagTag: input.diagTag,
       lastDiagCode: input.diagCode,
       lastChosenValue: input.chosenValue,
@@ -159,7 +203,7 @@ export function recordMistake(input: {
     });
   }
   saveMistakes(list);
-  return list;
+  return listMistakes();
 }
 
 /**
@@ -192,25 +236,25 @@ export function getMistakeCount(): number {
 }
 
 export function clearMistakes(): void {
-  safeStorageRemoveItem(mistakeKey(), 'mistakeBank:clearMistakes');
+  safeScopedRemoveItem(mistakeKey(), 'mistakeBank:clearMistakes');
 }
 
 export function clearDuoLocalData(): void {
-  safeStorageRemoveItem(mistakeKey(), 'mistakeBank:clear(mistakes)');
-  safeStorageRemoveItem(matchBestKey(), 'mistakeBank:clear(matchBest)');
-  safeStorageRemoveItem(duoUnitsKey(), 'mistakeBank:clear(units)');
-  safeStorageRemoveItem(scopedWorldKey(DUO_NODES_BASE), 'mistakeBank:clear(nodes)');
-  safeStorageRemoveItem(scopedWorldKey(DUO_LEGENDARY_BASE), 'mistakeBank:clear(legendary)');
-  safeStorageRemoveItem(scopedWorldKey(DUO_HANZI_BASE), 'mistakeBank:clear(hanzi)');
-  safeStorageRemoveItem(scopedWorldKey(DUO_RADICALS_BASE), 'mistakeBank:clear(radicals)');
-  safeStorageRemoveItem(scopedWorldKey(DUO_CHESTS_BASE), 'mistakeBank:clear(chests)');
-  safeStorageRemoveItem(scopedWorldKey(DUO_BOOST_BASE), 'mistakeBank:clear(boost)');
-  safeStorageRemoveItem(scopedWorldKey(DUO_BOOST_DAILY_FREE_BASE), 'mistakeBank:clear(boostFreeDate)');
+  safeScopedRemoveItem(mistakeKey(), 'mistakeBank:clear(mistakes)');
+  safeScopedRemoveItem(matchBestKey(), 'mistakeBank:clear(matchBest)');
+  safeScopedRemoveItem(duoUnitsKey(), 'mistakeBank:clear(units)');
+  safeScopedRemoveItem(DUO_NODES_BASE, 'mistakeBank:clear(nodes)');
+  safeScopedRemoveItem(DUO_LEGENDARY_BASE, 'mistakeBank:clear(legendary)');
+  safeScopedRemoveItem(DUO_HANZI_BASE, 'mistakeBank:clear(hanzi)');
+  safeScopedRemoveItem(DUO_RADICALS_BASE, 'mistakeBank:clear(radicals)');
+  safeScopedRemoveItem(DUO_CHESTS_BASE, 'mistakeBank:clear(chests)');
+  safeScopedRemoveItem(DUO_BOOST_BASE, 'mistakeBank:clear(boost)');
+  safeScopedRemoveItem(DUO_BOOST_DAILY_FREE_BASE, 'mistakeBank:clear(boostFreeDate)');
 }
 
 export function getMatchMadnessBest(): MatchMadnessRecord {
   try {
-    const raw = safeStorageGetItem(matchBestKey());
+    const raw = safeScopedGetItem(matchBestKey());
     if (!raw) return { bestScore: 0, bestPairs: 0, totalRuns: 0, updatedAt: '' };
     const parsed = JSON.parse(raw) as Partial<MatchMadnessRecord>;
     return {
@@ -231,15 +275,15 @@ export function saveMatchMadnessRun(score: number, pairs: number): { record: Mat
     bestScore: Math.max(prev.bestScore, score),
     bestPairs: Math.max(prev.bestPairs, pairs),
     totalRuns: prev.totalRuns + 1,
-    updatedAt: new Date().toISOString(),
+    updatedAt: getTrustedNowIso(),
   };
-  safeStorageSetItem(matchBestKey(), JSON.stringify(next), 'mistakeBank:saveMatchMadnessRun');
+  safeScopedSetItem(matchBestKey(), JSON.stringify(next), 'mistakeBank:saveMatchMadnessRun');
   return { record: next, isNewBest };
 }
 
 export function getDuoCompletedUnitIds(): number[] {
   try {
-    const raw = safeStorageGetItem(duoUnitsKey());
+    const raw = safeScopedGetItem(duoUnitsKey());
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -253,13 +297,13 @@ export function markDuoUnitCompleted(topicId: number): number[] {
   const set = new Set(getDuoCompletedUnitIds());
   if (topicId > 0) set.add(topicId);
   const arr = Array.from(set).sort((a, b) => a - b);
-  safeStorageSetItem(duoUnitsKey(), JSON.stringify(arr), 'mistakeBank:markDuoUnitCompleted');
+  safeScopedSetItem(duoUnitsKey(), JSON.stringify(arr), 'mistakeBank:markDuoUnitCompleted');
   return arr;
 }
 
 function readStringList(baseKey: string): string[] {
   try {
-    const raw = safeStorageGetItem(scopedWorldKey(baseKey));
+    const raw = safeScopedGetItem(baseKey);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
@@ -272,7 +316,7 @@ function addStringItem(baseKey: string, val: string): string[] {
   const prev = readStringList(baseKey);
   if (prev.includes(val)) return prev;
   const next = [...prev, val];
-  safeStorageSetItem(scopedWorldKey(baseKey), JSON.stringify(next), `mistakeBank:addStringItem(${baseKey})`);
+  safeScopedSetItem(baseKey, JSON.stringify(next), `mistakeBank:addStringItem(${baseKey})`);
   return next;
 }
 
@@ -317,6 +361,17 @@ export function markPathChestClaimed(chestKey: string): string[] {
 }
 
 /**
+ * Kiểm tra tươi + đánh dấu nhận rương nguyên tử (chống nhận trùng từ tab thứ 2 / render cũ — DT2-073 H200/H201).
+ * Trả về `true` duy nhất lần đầu tiên nhận rương đó.
+ */
+export function tryClaimPathChest(chestKey: string): boolean {
+  const prev = readStringList(DUO_CHESTS_BASE);
+  if (prev.includes(chestKey)) return false;
+  safeScopedSetItem(DUO_CHESTS_BASE, JSON.stringify([...prev, chestKey]), 'mistakeBank:tryClaimPathChest');
+  return true;
+}
+
+/**
  * Kích hoạt XP Boost ×2 trong `minutes` phút (mặc định 15 phút, trần cứng 30 phút theo đồng hồ tin cậy — DT2-070).
  * Với nguồn `legendary`: tối đa 1 lần thưởng miễn phí/ngày để chặn vòng lặp farm Boost (DT2-066 H150).
  */
@@ -327,27 +382,27 @@ export function activateXpBoost(
   const source = opts?.source ?? 'manual';
   const today = getTrustedIsoDate();
   if (source === 'legendary') {
-    const lastFreeDate = safeStorageGetItem(scopedWorldKey(DUO_BOOST_DAILY_FREE_BASE));
+    const lastFreeDate = safeScopedGetItem(DUO_BOOST_DAILY_FREE_BASE);
     if (lastFreeDate === today) {
-      return safeStorageGetItem(scopedWorldKey(DUO_BOOST_BASE)) ?? '';
+      return safeScopedGetItem(DUO_BOOST_BASE) ?? '';
     }
-    safeStorageSetItem(scopedWorldKey(DUO_BOOST_DAILY_FREE_BASE), today, 'mistakeBank:activateXpBoost:freeDate');
+    safeScopedSetItem(DUO_BOOST_DAILY_FREE_BASE, today, 'mistakeBank:activateXpBoost:freeDate');
   }
   const safeMin = Math.max(1, Math.min(MAX_XP_BOOST_MINUTES, Math.round(minutes)));
   const untilMs = getTrustedNowMs() + safeMin * 60_000;
   const until = new Date(untilMs).toISOString();
-  safeStorageSetItem(scopedWorldKey(DUO_BOOST_BASE), until, 'mistakeBank:activateXpBoost');
+  safeScopedSetItem(DUO_BOOST_BASE, until, 'mistakeBank:activateXpBoost');
   return until;
 }
 
 export function canClaimDailyFreeBoost(): boolean {
   const today = getTrustedIsoDate();
-  return safeStorageGetItem(scopedWorldKey(DUO_BOOST_DAILY_FREE_BASE)) !== today;
+  return safeScopedGetItem(DUO_BOOST_DAILY_FREE_BASE) !== today;
 }
 
 export function getXpBoostRemainingSec(): number {
   try {
-    const raw = safeStorageGetItem(scopedWorldKey(DUO_BOOST_BASE));
+    const raw = safeScopedGetItem(DUO_BOOST_BASE);
     if (!raw) return 0;
     const parsed = Date.parse(raw);
     const now = getTrustedNowMs();
@@ -356,7 +411,7 @@ export function getXpBoostRemainingSec(): number {
     const clamped = clampFutureDeadlineMs(parsed, MAX_XP_BOOST_MS);
     if (clamped <= now) return 0;
     if (clamped < parsed) {
-      safeStorageSetItem(scopedWorldKey(DUO_BOOST_BASE), new Date(clamped).toISOString(), 'mistakeBank:clampBoost');
+      safeScopedSetItem(DUO_BOOST_BASE, new Date(clamped).toISOString(), 'mistakeBank:clampBoost');
     }
     return Math.ceil((clamped - now) / 1000);
   } catch {
@@ -369,8 +424,10 @@ export function getXpBoostMultiplier(): number {
 }
 
 export function exportDuoCloudSnapshot(): DuoCloudSnapshot {
-  const xpBoostUntil = safeStorageGetItem(scopedWorldKey(DUO_BOOST_BASE)) ?? undefined;
+  const xpBoostUntil = safeScopedGetItem(DUO_BOOST_BASE) ?? undefined;
   return {
+    version: 2,
+    updatedAt: getTrustedNowIso(),
     mistakes: listMistakes(),
     matchBest: getMatchMadnessBest(),
     completedUnitIds: getDuoCompletedUnitIds(),
@@ -397,52 +454,28 @@ export function importDuoCloudSnapshot(
   const effective = opts?.replace ? snap : mergeDuoCloudSnapshots(exportDuoCloudSnapshot(), snap);
   if (Array.isArray(effective.mistakes)) saveMistakes(effective.mistakes);
   if (effective.matchBest && typeof effective.matchBest.bestScore === 'number') {
-    safeStorageSetItem(matchBestKey(), JSON.stringify(effective.matchBest), 'mistakeBank:import(matchBest)');
+    safeScopedSetItem(matchBestKey(), JSON.stringify(effective.matchBest), 'mistakeBank:import(matchBest)');
   }
   if (Array.isArray(effective.completedUnitIds)) {
-    safeStorageSetItem(duoUnitsKey(), JSON.stringify(effective.completedUnitIds), 'mistakeBank:import(units)');
+    safeScopedSetItem(duoUnitsKey(), JSON.stringify(effective.completedUnitIds), 'mistakeBank:import(units)');
   }
   if (Array.isArray(effective.completedNodeKeys)) {
-    safeStorageSetItem(
-      scopedWorldKey(DUO_NODES_BASE),
-      JSON.stringify(effective.completedNodeKeys),
-      'mistakeBank:import(nodes)',
-    );
+    safeScopedSetItem(DUO_NODES_BASE, JSON.stringify(effective.completedNodeKeys), 'mistakeBank:import(nodes)');
   }
   if (Array.isArray(effective.legendaryUnitKeys)) {
-    safeStorageSetItem(
-      scopedWorldKey(DUO_LEGENDARY_BASE),
-      JSON.stringify(effective.legendaryUnitKeys),
-      'mistakeBank:import(legendary)',
-    );
+    safeScopedSetItem(DUO_LEGENDARY_BASE, JSON.stringify(effective.legendaryUnitKeys), 'mistakeBank:import(legendary)');
   }
   if (Array.isArray(effective.masteredHanzi)) {
-    safeStorageSetItem(
-      scopedWorldKey(DUO_HANZI_BASE),
-      JSON.stringify(effective.masteredHanzi),
-      'mistakeBank:import(hanzi)',
-    );
+    safeScopedSetItem(DUO_HANZI_BASE, JSON.stringify(effective.masteredHanzi), 'mistakeBank:import(hanzi)');
   }
   if (Array.isArray(effective.completedRadicals)) {
-    safeStorageSetItem(
-      scopedWorldKey(DUO_RADICALS_BASE),
-      JSON.stringify(effective.completedRadicals),
-      'mistakeBank:import(radicals)',
-    );
+    safeScopedSetItem(DUO_RADICALS_BASE, JSON.stringify(effective.completedRadicals), 'mistakeBank:import(radicals)');
   }
   if (Array.isArray(effective.claimedChests)) {
-    safeStorageSetItem(
-      scopedWorldKey(DUO_CHESTS_BASE),
-      JSON.stringify(effective.claimedChests),
-      'mistakeBank:import(chests)',
-    );
+    safeScopedSetItem(DUO_CHESTS_BASE, JSON.stringify(effective.claimedChests), 'mistakeBank:import(chests)');
   }
   if (typeof effective.xpBoostUntil === 'string') {
-    safeStorageSetItem(
-      scopedWorldKey(DUO_BOOST_BASE),
-      effective.xpBoostUntil,
-      'mistakeBank:import(boost)',
-    );
+    safeScopedSetItem(DUO_BOOST_BASE, effective.xpBoostUntil, 'mistakeBank:import(boost)');
   }
 }
 
@@ -471,7 +504,23 @@ export function mergeDuoCloudSnapshots(
   for (const m of [...(b?.mistakes ?? []), ...(a?.mistakes ?? [])]) {
     if (!m || typeof m.id !== 'string') continue;
     const prev = mMap.get(m.id);
-    if (!prev || (m.updatedAt ?? '') >= (prev.updatedAt ?? '')) mMap.set(m.id, m);
+    if (!prev) {
+      mMap.set(m.id, { ...m });
+    } else {
+      const newer = (m.updatedAt ?? '') >= (prev.updatedAt ?? '') ? m : prev;
+      const mergedTs = Array.from(new Set([...(prev.missTimestamps ?? []), ...(m.missTimestamps ?? [])]))
+        .sort()
+        .slice(-10);
+      const mergedDates = Array.from(new Set([...(prev.sessionDates ?? []), ...(m.sessionDates ?? [])]))
+        .sort()
+        .slice(-10);
+      mMap.set(m.id, {
+        ...newer,
+        misses: Math.max(prev.misses, m.misses),
+        missTimestamps: mergedTs.length > 0 ? mergedTs : undefined,
+        sessionDates: mergedDates.length > 0 ? mergedDates : undefined,
+      });
+    }
   }
 
   const ma = a?.matchBest;
@@ -503,8 +552,16 @@ export function mergeDuoCloudSnapshots(
           ? new Date(msB).toISOString()
           : undefined;
 
+  const updatedAt =
+    (a?.updatedAt ?? '') >= (b?.updatedAt ?? '')
+      ? (a?.updatedAt || getTrustedNowIso())
+      : (b?.updatedAt || getTrustedNowIso());
+
   return {
-    mistakes: Array.from(mMap.values()).slice(0, MAX_MISTAKES),
+    version: Math.max(a?.version ?? 2, b?.version ?? 2),
+    updatedAt,
+    // Sắp xếp ưu tiên chẩn đoán trước khi cắt trần (chống đuổi mù số lần sai — DT2-079)
+    mistakes: sortAndCapZhMistakes(Array.from(mMap.values()), MAX_MISTAKES),
     matchBest,
     completedUnitIds: uniqNum(a?.completedUnitIds, b?.completedUnitIds),
     completedNodeKeys: uniqStr(a?.completedNodeKeys, b?.completedNodeKeys),

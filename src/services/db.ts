@@ -69,6 +69,8 @@ export interface ProgressRecord {
   purchasedPasses?: string[];
   /** Ngày gần nhất đã mua XP Boost bằng Ngọc (tối đa 1 lượt/ngày — DT2-071). */
   lastBoostShopDate?: string;
+  /** Mốc tombstone xóa toàn bộ tiến độ (ISO) — thắng merge union/max để chặn hồi sinh dữ kiện cũ (DT2-076). */
+  resetTombstoneAt?: string;
 }
 
 export const CURRENT_ONBOARDING_VERSION = 2;

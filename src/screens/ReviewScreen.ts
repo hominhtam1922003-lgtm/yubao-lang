@@ -3,6 +3,7 @@ import { State } from 'ts-fsrs';
 import { renderAppShell } from '../components/AppShell';
 import { audioService } from '../services/audioPlayer';
 import type { SrsCardRecord } from '../services/db';
+import { recordDailyQuestProgress } from '../services/langProgressStore';
 import { speakChineseTts, speakLangText, stopLangSpeech } from '../services/langSpeech';
 import {
   ensureProgress,
@@ -10,10 +11,8 @@ import {
   filterDueCards,
   getAllCards,
   previewIntervals,
-  recordStudyActivity,
-  reviewCard,
+  reviewCardAndAward,
 } from '../services/srsEngine';
-import { getTrustedNowMs } from '../services/trustedClock';
 import type { ReviewRating } from '../types/curriculum';
 import { formatHanziForDisplay } from '../utils/hanziScript';
 import { escapeHtml } from '../utils/html';
@@ -41,7 +40,9 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   let idx = 0;
   let flipped = false;
   let reviewed = 0;
-  let reviewedDueInBatch = 0;
+  let sessionXpEarned = 0;
+  let questCreditedForQueue = false;
+  let queueGeneration = 0;
   let ratingBusy = false;
   let disposed = false;
 
@@ -56,9 +57,13 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
       filter = 'all';
       queue = filterDueCards(scoped, 'all');
     }
+    queueGeneration += 1;
     idx = 0;
     flipped = false;
-    reviewedDueInBatch = 0;
+    // Reset bộ đếm phiên khi đổi bộ lọc/queue (DT2-068 H202: không dồn reviewed từ queue trước)
+    reviewed = 0;
+    sessionXpEarned = 0;
+    questCreditedForQueue = false;
   };
   rebuildQueue(true);
 
@@ -85,29 +90,33 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     const cur = queue[idx];
     if (!cur || !flipped || ratingBusy) return;
     ratingBusy = true;
-    // Chỉ tính thưởng cho thẻ thực sự đến hạn FSRS theo đồng hồ tin cậy — chặn kênh farm ôn sớm 'all' (DT2-066 H190)
-    const wasDue = new Date(cur.card.due).getTime() <= getTrustedNowMs();
-    const updated = await reviewCard(cur, rating);
-    const pos = allCards.findIndex((c) => c.key === updated.key);
-    if (pos >= 0) allCards[pos] = updated;
-    reviewed += 1;
-    if (wasDue) reviewedDueInBatch += 1;
-    audioService.playSfx(rating === 'Again' ? 'err' : 'ok');
-    if (idx + 1 >= queue.length) {
-      confetti({ particleCount: 60, spread: 70, origin: { y: 0.65 } });
-      if (reviewedDueInBatch > 0) {
-        await recordStudyActivity({
-          xpEarned: reviewedDueInBatch * 6,
-          source: 'review',
-          activityKey: `review:${langFilter}:${filter}:${reviewedDueInBatch}`,
-        });
+    const myGen = queueGeneration;
+    try {
+      // Ghi XP ngay theo từng thẻ cùng giao dịch ôn FSRS (DT2-068: thoát giữa chừng không mất XP, đổi lọc không trả trùng!)
+      const res = await reviewCardAndAward(cur, rating, 6);
+      const pos = allCards.findIndex((c) => c.key === res.card.key);
+      if (pos >= 0) allCards[pos] = res.card;
+      audioService.playSfx(rating === 'Again' ? 'err' : 'ok');
+
+      // Nếu người dùng đã đổi bộ lọc trong lúc ghi (bảo vệ thêm tầng generation token — DT2-068 H198)
+      if (myGen !== queueGeneration) return;
+
+      reviewed += 1;
+      sessionXpEarned += res.xpAwarded;
+      if (!questCreditedForQueue && (res.wasDue || reviewed >= 3)) {
+        questCreditedForQueue = true;
+        // Nối phiên ôn FSRS vào Daily Quest Bài học (DT2-067)
+        recordDailyQuestProgress({ lessons: 1 });
       }
-      reviewedDueInBatch = 0;
+      if (idx + 1 >= queue.length) {
+        confetti({ particleCount: 60, spread: 70, origin: { y: 0.65 } });
+      }
+      idx += 1;
+      flipped = false;
+    } finally {
+      ratingBusy = false;
+      if (!disposed) render();
     }
-    idx += 1;
-    flipped = false;
-    ratingBusy = false;
-    if (!disposed) render();
   };
 
   const render = () => {
@@ -170,6 +179,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     const bindFilters = () => {
       body.querySelectorAll<HTMLElement>('[data-rv-lang]').forEach((b) => {
         b.addEventListener('click', () => {
+          if (ratingBusy) return; // Chặn đua đổi bộ lọc khi đang ghi thẻ (DT2-068 H198)
           langFilter = b.dataset.rvLang as typeof langFilter;
           filter = 'due';
           rebuildQueue(true);
@@ -178,6 +188,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
       });
       body.querySelectorAll<HTMLElement>('[data-rv-f]').forEach((b) => {
         b.addEventListener('click', () => {
+          if (ratingBusy) return;
           filter = b.dataset.rvF as typeof filter;
           rebuildQueue();
           render();
@@ -190,7 +201,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
         ${headerHtml}
         <section class="clay-card" style="padding:36px 26px;text-align:center;">
           <h2 style="margin:0 0 8px;font-size:22px;color:var(--ac-ink);">
-            ${reviewed > 0 ? `Xuất sắc! Đã ôn xong ${reviewed} thẻ FSRS` : langScoped.length === 0 ? 'Chưa có thẻ nào trong mục này' : 'Bạn đã hoàn thành toàn bộ thẻ đến hạn!'}
+            ${reviewed > 0 ? `Xuất sắc! Đã ôn xong ${reviewed} thẻ FSRS${sessionXpEarned > 0 ? ` (+${sessionXpEarned} XP)` : ''}` : langScoped.length === 0 ? 'Chưa có thẻ nào trong mục này' : 'Bạn đã hoàn thành toàn bộ thẻ đến hạn!'}
           </h2>
           <p style="margin:0 0 20px;font-size:14.5px;color:var(--ac-muted);">
             ${langScoped.length === 0 ? 'Hoàn thành Bài 1 ở bất kỳ ngôn ngữ nào để tự động nạp thẻ vào kho FSRS.' : 'Chuyển sang tab "Tất cả" để ôn sớm hoặc tiếp tục Lộ trình học.'}

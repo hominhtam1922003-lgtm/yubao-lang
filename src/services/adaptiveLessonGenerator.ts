@@ -115,11 +115,13 @@ export function inferLearnerProfile(lang: ActiveLanguage, preferredTopic?: strin
   const plan = getAdaptiveSessionPlan(lang);
   const band = classifyDifficultyBand(state);
 
+  // Chỉ xếp kỹ năng 'speak' làm thế mạnh conversational khi có lượt ASR chấm thật (chặn mìn speak_shadow từ tự xác nhận — DT2-080)
+  const effectiveSpeakTheta = (state.verifiedSpeakAttempts ?? 0) > 0 ? state.theta.speak : Math.min(0, state.theta.speak);
   const entries: Array<[BrainSkill, number]> = [
     ['listen', state.theta.listen],
     ['read', state.theta.read],
     ['write', state.theta.write],
-    ['speak', state.theta.speak],
+    ['speak', effectiveSpeakTheta],
   ];
   entries.sort((a, b) => b[1] - a[1]);
   const strongest = entries[0][0];

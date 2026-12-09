@@ -10,6 +10,7 @@ import {
   withContentFallback,
   type ContentLoadFailure,
 } from '../services/contentLoader';
+import { recordDailyQuestProgress } from '../services/langProgressStore';
 import { getDuoCompletedNodeKeys, markDuoNodeCompleted } from '../services/mistakeBank';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import { ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
@@ -196,6 +197,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
         confetti({ particleCount: 70, spread: 70, origin: { y: 0.65 } });
         audioService.playSfx('cheer');
         markDuoNodeCompleted(`${track}:t${topicId}:radio`);
+        recordDailyQuestProgress({ lessons: 1 });
         void (async () => {
           const before = await ensureProgress();
           const after = await recordStudyActivity({

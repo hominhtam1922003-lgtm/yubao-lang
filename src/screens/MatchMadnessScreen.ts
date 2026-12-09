@@ -8,6 +8,7 @@ import {
   type ContentLoadFailure,
 } from '../services/contentLoader';
 import { isGuestMode } from '../services/authService';
+import { recordDailyQuestProgress } from '../services/langProgressStore';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import { getMatchMadnessBest, saveMatchMadnessRun } from '../services/mistakeBank';
 import { ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
@@ -181,6 +182,10 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
       source: 'match',
       activityKey: `match:zh:${selectedStage}`,
     });
+    if (matchedPairs > 0) {
+      const acc = matchedPairs + misses > 0 ? Math.round((matchedPairs / (matchedPairs + misses)) * 100) : 0;
+      recordDailyQuestProgress({ lessons: 1, highAcc: matchedPairs >= 3 && acc >= 90 ? 1 : 0 });
+    }
     earnedCoins = Math.max(0, getGems(after) - getGems(before));
     if (!disposed) render();
   };
@@ -328,7 +333,7 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
     if (phase === 'summary') {
       shell.setProgress(100);
       const stars = matchedPairs >= 36 ? '⭐⭐⭐' : matchedPairs >= 24 ? '⭐⭐' : matchedPairs >= 12 ? '⭐' : '🌱';
-      const acc = matchedPairs + misses > 0 ? Math.round((matchedPairs / (matchedPairs + misses)) * 100) : 100;
+      const acc = matchedPairs + misses > 0 ? Math.round((matchedPairs / (matchedPairs + misses)) * 100) : 0;
       shell.body.innerHTML = `
         <section class="clay-card" style="padding:32px 26px;max-width:600px;margin:16px auto 0;text-align:center;">
           <div style="margin-bottom:10px;"><span class="yw-room-pill ${isNewBest ? 'is-legendary' : ''}">${isNewBest ? 'Kỷ lục mới' : 'Hoàn thành'}</span></div>

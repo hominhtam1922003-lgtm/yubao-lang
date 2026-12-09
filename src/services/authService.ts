@@ -54,10 +54,18 @@ import {
   safeStorageGetItem,
   safeStorageRemoveItem,
   safeStorageSetItem,
+  setActiveAccountScope,
   withExclusiveLock,
 } from './storageGuard';
 import { getTrustedNowIso, syncServerClock } from './trustedClock';
-import { resetBrainStoreForTests } from './yubaoBrain';
+import {
+  exportBrainCloudSnapshot,
+  importBrainCloudSnapshot,
+  invalidateBrainCache,
+  mergeBrainCloudSnapshots,
+  resetAllBrainStates,
+  type YubaoBrainStore,
+} from './yubaoBrain';
 import { clearMockBestScores } from './yubaoScore';
 
 export const CLOUD_BACKUP_DOC_ID = 'backup_v3' as const;
@@ -67,6 +75,7 @@ const LOCAL_OWNER_UID_KEY = 'yubao-local-owner-uid-v1';
 export interface CloudSyncTransport {
   readDoc: (uid: string, docId: string) => Promise<{ exists: boolean; json?: string; serverNowMs?: number }>;
   writeDoc: (uid: string, docId: string, payload: { json: string; updatedAt: string }) => Promise<void>;
+  deleteDoc?: (uid: string, docId: string) => Promise<void>;
 }
 
 let testCloudTransport: CloudSyncTransport | null = null;
@@ -144,6 +153,8 @@ export interface LangCloudBackup {
   langState: MultiLangCloudSnapshot;
   /** Nhiệm vụ ngày đồng bộ theo tài khoản để áp trần 1 lần/ngày xuyên thiết bị (DT2-069). */
   dailyQuests?: DailyQuestCloudSnapshot;
+  /** Trạng thái Yubao Brain IRT 3 ngôn ngữ đồng bộ đám mây (DT2-064). */
+  brainState?: YubaoBrainStore;
 }
 
 let state: AuthState = { kind: 'guest' };
@@ -305,6 +316,7 @@ async function exportFullBackupUnlocked(): Promise<LangCloudBackup> {
     duoState: exportDuoCloudSnapshot(),
     langState: exportMultiLangCloudSnapshot(),
     dailyQuests: exportDailyQuestCloudSnapshot(),
+    brainState: exportBrainCloudSnapshot(),
   };
 }
 
@@ -421,6 +433,36 @@ const MERGEABLE_SETTINGS_FIELDS: SettingsFieldKey[] = [
 export function mergeFullBackups(local: LangCloudBackup, cloud: LangCloudBackup): LangCloudBackup {
   const pA = local.progress;
   const pB = cloud.progress;
+
+  // 0. Cơ chế Tombstone thắng Union/Max (DT2-076):
+  // Nếu một phía vừa thực hiện "Xóa toàn bộ tiến độ" tại mốc mới hơn mọi cập nhật của phía còn lại,
+  // tombstone thắng tuyệt đối để máy cũ không hồi sinh dữ kiện đã xóa!
+  const tombA = pA.resetTombstoneAt ?? '';
+  const tombB = pB.resetTombstoneAt ?? '';
+  const tsLocalActivity = pA.updatedAt ?? local.exportedAt ?? '';
+  const tsCloudActivity = pB.updatedAt ?? cloud.exportedAt ?? '';
+  if (tombB && tombB > tombA && tombB >= tsLocalActivity) {
+    return {
+      ...cloud,
+      exportedAt: getTrustedNowIso(),
+      progress: {
+        ...cloud.progress,
+        resetTombstoneAt: tombB,
+      },
+    };
+  }
+  if (tombA && tombA > tombB && tombA >= tsCloudActivity) {
+    return {
+      ...local,
+      exportedAt: getTrustedNowIso(),
+      progress: {
+        ...local.progress,
+        resetTombstoneAt: tombA,
+      },
+    };
+  }
+  const latestTombstone = tombA >= tombB ? (tombA || undefined) : tombB;
+
   const unionStr = (a: string[] = [], b: string[] = []) => Array.from(new Set([...a, ...b]));
   const cardMap = new Map<string, SrsCardRecord>();
   for (const c of [...cloud.cards, ...local.cards]) {
@@ -547,6 +589,7 @@ export function mergeFullBackups(local: LangCloudBackup, cloud: LangCloudBackup)
       (pA.lastBoostShopDate ?? '') >= (pB.lastBoostShopDate ?? '')
         ? pA.lastBoostShopDate
         : pB.lastBoostShopDate,
+    resetTombstoneAt: latestTombstone,
     updatedAt: getTrustedNowIso(),
   };
 
@@ -597,6 +640,7 @@ export function mergeFullBackups(local: LangCloudBackup, cloud: LangCloudBackup)
     duoState: mergeDuoCloudSnapshots(local.duoState, cloud.duoState),
     langState: mergeMultiLangCloudSnapshots(local.langState, cloud.langState),
     dailyQuests: mergeDailyQuestCloudSnapshots(local.dailyQuests, cloud.dailyQuests),
+    brainState: mergeBrainCloudSnapshots(local.brainState, cloud.brainState),
   };
 }
 
@@ -620,6 +664,9 @@ async function applyBackupLocallyUnlocked(
   if (backup.dailyQuests) {
     importDailyQuestCloudSnapshot(backup.dailyQuests, { replace: opts?.replace });
   }
+  if (backup.brainState) {
+    importBrainCloudSnapshot(backup.brainState, { replace: opts?.replace });
+  }
 }
 
 export async function applyBackupLocally(
@@ -631,24 +678,169 @@ export async function applyBackupLocally(
   });
 }
 
+/**
+ * Nhập file sao lưu JSON an toàn (DT2-078):
+ * - Mặc định GỘP (`mode: 'merge'`) qua `mergeFullBackups`: so mốc `updatedAt` từng thẻ FSRS (không làm lùi stability/due),
+ *   giữ tiến độ mới hơn ở cả 3 ngôn ngữ ZH/EN/JA, XP, Ngọc, Brain và Quest.
+ * - So `exportedAt` với mốc local hiện tại; nếu `mode === 'replace'` trên file cũ hơn mà chưa có xác nhận (`allowOlderReplace`),
+ *   từ chối và trả `requiresConfirmation: true` để UI cảnh báo rõ.
+ */
+export async function importBackupSafely(
+  rawText: string,
+  opts?: {
+    mode?: 'merge' | 'replace';
+    requireIntegrityChecksum?: boolean;
+    allowOlderReplace?: boolean;
+  },
+): Promise<{
+  ok: boolean;
+  error?: string;
+  warning?: string;
+  requiresConfirmation?: boolean;
+  isOlderThanLocal?: boolean;
+  importedExportedAt?: string;
+  localUpdatedAt?: string;
+  modeApplied?: 'merge' | 'replace';
+}> {
+  const check = validateAndSanitizeBackup(rawText, opts?.requireIntegrityChecksum ?? true);
+  if (!check.ok || !check.backup) {
+    return { ok: false, error: check.error ?? 'File sao lưu không hợp lệ hoặc bị hỏng dữ liệu.' };
+  }
+
+  return withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
+    const localBackup = await exportFullBackupUnlocked();
+    const imported = check.backup!;
+    const importedMs = Date.parse(imported.exportedAt || imported.progress.updatedAt || '');
+    const localProgressMs = Date.parse(localBackup.progress.updatedAt || '');
+    const localDuoMs = Date.parse(localBackup.duoState?.updatedAt || '');
+    const localMs = Math.max(
+      Number.isFinite(localProgressMs) ? localProgressMs : 0,
+      Number.isFinite(localDuoMs) ? localDuoMs : 0,
+    );
+    const localHasData =
+      localBackup.progress.xp > 0 ||
+      localBackup.cards.length > 0 ||
+      localBackup.duoState.completedNodeKeys.length > 0 ||
+      (localBackup.langState.en?.completedSteps.length ?? 0) > 0 ||
+      (localBackup.langState.ja?.completedSteps.length ?? 0) > 0;
+    const isOlderThanLocal = Boolean(
+      localHasData && Number.isFinite(importedMs) && localMs > 0 && importedMs < localMs,
+    );
+
+    const mode = opts?.mode ?? 'merge';
+    if (mode === 'replace' && isOlderThanLocal && !opts?.allowOlderReplace) {
+      return {
+        ok: false,
+        requiresConfirmation: true,
+        isOlderThanLocal: true,
+        importedExportedAt: imported.exportedAt,
+        localUpdatedAt: localBackup.progress.updatedAt,
+        error: `File sao lưu (${imported.exportedAt.slice(0, 16).replace('T', ' ')}) CŨ HƠN tiến độ trên máy (${localBackup.progress.updatedAt.slice(0, 16).replace('T', ' ')}). Hãy xác nhận nếu bạn thực sự muốn ghi đè, hoặc chọn Gộp an toàn.`,
+      };
+    }
+
+    const finalBackup = mode === 'replace' ? imported : mergeFullBackups(localBackup, imported);
+    await applyBackupLocallyUnlocked(finalBackup, { replace: mode === 'replace' });
+    return {
+      ok: true,
+      warning: check.warning,
+      isOlderThanLocal,
+      importedExportedAt: imported.exportedAt,
+      localUpdatedAt: localBackup.progress.updatedAt,
+      modeApplied: mode,
+    };
+  });
+}
+
 async function clearAllLocalLearningDataUnlocked(): Promise<void> {
   await clearAllDbStores();
   clearDuoLocalData();
   clearLangLocalData();
-  resetBrainStoreForTests();
+  resetAllBrainStates();
   clearMockBestScores();
 }
 
-/** Xóa sạch toàn bộ dữ liệu học cục bộ (dùng khi đăng xuất / đổi tài khoản để chặn merge chéo — DT2-057). */
+/** Xóa sạch toàn bộ dữ liệu học cục bộ của tài khoản hiện tại (KHÔNG ảnh hưởng tài khoản khác trên cùng máy — DT2-057, DT2-075, DT2-076). */
 export async function clearAllLocalLearningData(): Promise<void> {
   return withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
     await clearAllLocalLearningDataUnlocked();
   });
 }
 
-/** Hỗ trợ test đặt phiên đăng nhập giả lập để kiểm thử trực tiếp `syncCloudProgress()`. */
+/**
+ * Xóa toàn bộ tiến độ của tài khoản hiện tại (cục bộ + đám mây) kèm Tombstone chống hồi sinh (DT2-076):
+ * - Dọn sạch toàn bộ dữ liệu học trong IndexedDB + tất cả store local scoped của tài khoản hiện tại
+ *   (tài khoản khác trên cùng thiết bị hoàn toàn không bị ảnh hưởng!).
+ * - Ghi mốc `resetTombstoneAt` mới nhất vào bản ghi sạch và đẩy lên đám mây (hoặc gọi deleteDoc + ghi tombstone)
+ *   để mọi máy cũ còn dữ liệu cũ khi đồng bộ đều nhận tombstone và tự dọn sạch thay vì hồi sinh!
+ */
+export async function resetAllProgressAndCloud(): Promise<{ ok: boolean; error?: string; tombstoneAt: string }> {
+  return withExclusiveLock(CLOUD_SYNC_LOCK, async () => {
+    const tombstoneAt = getTrustedNowIso();
+    const cleanSnapshot = await withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
+      await clearAllLocalLearningDataUnlocked();
+      const fresh = await exportFullBackupUnlocked();
+      const withTombstone: LangCloudBackup = {
+        ...fresh,
+        exportedAt: tombstoneAt,
+        progress: {
+          ...fresh.progress,
+          updatedAt: tombstoneAt,
+          resetTombstoneAt: tombstoneAt,
+        },
+      };
+      await applyBackupLocallyUnlocked(withTombstone, { replace: true });
+      return withTombstone;
+    });
+
+    if (state.kind !== 'signed-in') {
+      return { ok: true, tombstoneAt };
+    }
+
+    const currentUser = state.user;
+    try {
+      const serialized = JSON.stringify(signBackupEnvelope(cleanSnapshot));
+      if (testCloudTransport) {
+        if (testCloudTransport.deleteDoc) {
+          await testCloudTransport.deleteDoc(currentUser.uid, CLOUD_BACKUP_DOC_ID);
+        }
+        await testCloudTransport.writeDoc(currentUser.uid, CLOUD_BACKUP_DOC_ID, {
+          json: serialized,
+          updatedAt: tombstoneAt,
+        });
+      } else {
+        const { db } = await ensureFirebase();
+        const { deleteDoc, doc, setDoc } = await import('firebase/firestore');
+        const ref = doc(db, 'users', currentUser.uid, 'yubao_lang', CLOUD_BACKUP_DOC_ID);
+        await deleteDoc(ref).catch(() => {});
+        await setDoc(ref, { json: serialized, updatedAt: tombstoneAt }, { merge: false });
+      }
+      writePersistedSyncMeta(currentUser.uid, {
+        lastSyncAt: tombstoneAt,
+        lastSyncError: null,
+        lastSyncErrorAt: null,
+      });
+      notify({
+        kind: 'signed-in',
+        user: currentUser,
+        lastSyncAt: tombstoneAt,
+        lastSyncError: null,
+        lastSyncErrorAt: null,
+        syncStatus: 'ok',
+      });
+      return { ok: true, tombstoneAt };
+    } catch (err) {
+      const mapped = mapFirebaseError(err);
+      return { ok: false, error: mapped, tombstoneAt };
+    }
+  });
+}
+
+/** Hỗ trợ test đặt phiên đăng nhập giả lập để kiểm thử trực tiếp `syncCloudProgress()` & cô lập uid (DT2-075). */
 export function setAuthUserForTests(user: AuthUserView | null): void {
   if (!user) {
+    setActiveAccountScope(null);
+    invalidateBrainCache();
     notify({ kind: 'guest' });
   } else {
     notifySignedIn(user);
@@ -656,6 +848,8 @@ export function setAuthUserForTests(user: AuthUserView | null): void {
 }
 
 function notifySignedIn(user: AuthUserView): void {
+  setActiveAccountScope(user.uid);
+  invalidateBrainCache();
   const persisted = readPersistedSyncMeta(user.uid);
   notify({
     kind: 'signed-in',
@@ -722,19 +916,15 @@ export async function syncCloudProgress(): Promise<{ ok: boolean; error?: string
         writeCloudDoc = (payload) => transport.writeDoc(currentUser.uid, CLOUD_BACKUP_DOC_ID, payload);
       } else {
         const { db } = await ensureFirebase();
-        const { doc, getDoc, serverTimestamp, setDoc } = await import('firebase/firestore');
+        const { doc, getDoc, setDoc } = await import('firebase/firestore');
         const ref = doc(db, 'users', currentUser.uid, 'yubao_lang', CLOUD_BACKUP_DOC_ID);
         const snap = await getDoc(ref);
         cloudExists = snap.exists();
         const snapData = snap.exists() ? snap.data() : undefined;
-        const serverTs = snapData?.serverUpdatedAt as { toMillis?: () => number } | undefined;
-        if (serverTs && typeof serverTs.toMillis === 'function') {
-          const ms = serverTs.toMillis();
-          if (Number.isFinite(ms) && ms > 0) syncServerClock(ms);
-        }
         cloudRaw = snapData ? (snapData.json as string | undefined) : undefined;
+        // Giữ nguyên đúng 2 khóa `{ json, updatedAt }` khớp chặt `firestore.rules` (`hasOnly(['json', 'updatedAt'])`)
         writeCloudDoc = async (payload) => {
-          await setDoc(ref, { ...payload, serverUpdatedAt: serverTimestamp() }, { merge: true });
+          await setDoc(ref, { json: payload.json, updatedAt: payload.updatedAt }, { merge: true });
         };
       }
 
@@ -777,7 +967,12 @@ export async function syncCloudProgress(): Promise<{ ok: boolean; error?: string
           : cloudBackup
             ? mergeFullBackups(freshLocal, cloudBackup)
             : freshLocal;
-        await applyBackupLocallyUnlocked(merged, { replace: switchedAccount });
+        const tombstoneReplaced = Boolean(
+          cloudBackup?.progress.resetTombstoneAt &&
+            cloudBackup.progress.resetTombstoneAt === merged.progress.resetTombstoneAt &&
+            cloudBackup.progress.resetTombstoneAt >= (freshLocal.progress.updatedAt ?? ''),
+        );
+        await applyBackupLocallyUnlocked(merged, { replace: switchedAccount || tombstoneReplaced });
         setLocalOwnerUid(currentUser.uid);
         return merged;
       });
@@ -990,8 +1185,14 @@ export async function signOutAccount(): Promise<void> {
   } catch (err) {
     console.warn('[Yubao Auth] Lỗi khi đăng xuất Firebase:', err);
   }
-  // Dọn sạch toàn bộ dữ liệu học cục bộ và chủ sở hữu khi đăng xuất để tài khoản sau không thấy dữ kiện của tài khoản trước (DT2-057)
-  await clearAllLocalLearningData();
+  // Cô lập hoàn toàn theo uid (DT2-057, DT2-075):
+  // - Dọn sạch IndexedDB chung & chuyển account scope về 'guest' để người tiếp theo KHÔNG thấy tiến độ của tài khoản vừa đăng xuất.
+  // - Các store localStorage gắn khóa `::u:${uid}` của tài khoản cũ vẫn giữ nguyên riêng biệt để khi tài khoản đó đăng nhập lại không mất dữ kiện cục bộ!
+  await withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
+    await clearAllDbStores();
+  });
   setLocalOwnerUid(null);
+  setActiveAccountScope(null);
+  invalidateBrainCache();
   notify({ kind: 'guest' });
 }

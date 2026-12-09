@@ -11,6 +11,7 @@ import {
   withContentFallback,
   type ContentLoadFailure,
 } from '../services/contentLoader';
+import { recordDailyQuestProgress } from '../services/langProgressStore';
 import { getDuoCompletedNodeKeys, markDuoNodeCompleted } from '../services/mistakeBank';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import {
@@ -242,6 +243,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
         confetti({ particleCount: 70, spread: 70, origin: { y: 0.65 } });
         audioService.playSfx('cheer');
         markDuoNodeCompleted(`${track}:t${topicId}:story`);
+        recordDailyQuestProgress({ lessons: 1 });
         void (async () => {
           const before = await ensureProgress();
           const after = await recordStudyActivity({

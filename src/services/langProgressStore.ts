@@ -6,8 +6,9 @@
 
 import type { LangCode, LangVocabItem } from '../data/lang/langTypes';
 import type { DistractorRelationTag } from './distractorDiagnostics';
-import { safeStorageGetItem, safeStorageRemoveItem, safeStorageSetItem } from './storageGuard';
-import { getTrustedIsoDate, shiftIsoDate } from './trustedClock';
+import { safeScopedGetItem, safeScopedRemoveItem, safeScopedSetItem } from './storageGuard';
+import { getTrustedIsoDate, getTrustedNowIso, shiftIsoDate } from './trustedClock';
+import { countDistinctErrorSessions } from './mistakeBank';
 
 export interface LangMistakeEntry {
   id: string;
@@ -17,6 +18,12 @@ export interface LangMistakeEntry {
   phonetic: string;
   meaningVi: string;
   misses: number;
+  /** Mốc thời gian sai gần nhất (ISO) phục vụ ưu tiên đuổi mục & theo dõi lỗi (DT2-079). */
+  updatedAt?: string;
+  /** Lịch sử tối đa 10 mốc ISO gần nhất để tính ngưỡng "3 lần sai qua 2 buổi" (DT2-079). */
+  missTimestamps?: string[];
+  /** Các ngày tin cậy YYYY-MM-DD đã mắc lỗi. */
+  sessionDates?: string[];
   /** Thẻ chẩn đoán gần nhất của đáp án nhiễu người học chọn nhầm (YL-004). */
   lastDiagTag?: DistractorRelationTag;
   /** Mã lỗi 4 tầng gần nhất (vd `ja.listen.register.keigo`). */
@@ -59,17 +66,38 @@ function emptyStore(): LangProgressStore {
   };
 }
 
+const MAX_LANG_MISTAKES = 60;
+
+/** Sắp xếp ưu tiên chẩn đoán thống nhất (misses giảm dần -> updatedAt mới nhất giảm dần) rồi cắt trần (DT2-079). */
+export function sortAndCapLangMistakes(items: LangMistakeEntry[], cap = MAX_LANG_MISTAKES): LangMistakeEntry[] {
+  return [...items]
+    .filter((m): m is LangMistakeEntry => Boolean(m && typeof m.id === 'string'))
+    .sort((a, b) => (b.misses - a.misses) || (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''))
+    .slice(0, cap);
+}
+
+/** Kiểm tra ngưỡng chẩn đoán "≥ 3 lần sai qua ≥ 2 buổi khác nhau" cho EN/JA (DT2-079). */
+export function isConfirmedLangDiagnosticMistake(
+  entry: Pick<LangMistakeEntry, 'misses' | 'missTimestamps' | 'sessionDates'>,
+): boolean {
+  return entry.misses >= 3 && countDistinctErrorSessions(entry.missTimestamps, entry.sessionDates) >= 2;
+}
+
+export function getConfirmedLangMistakes(lang: LangCode): LangMistakeEntry[] {
+  return loadLangProgress(lang).mistakes.filter((m) => isConfirmedLangDiagnosticMistake(m));
+}
+
 export function loadLangProgress(lang: LangCode): LangProgressStore {
   try {
-    const raw = safeStorageGetItem(storeKey(lang));
+    const raw = safeScopedGetItem(storeKey(lang));
     if (!raw) return emptyStore();
     const parsed = JSON.parse(raw) as Partial<LangProgressStore>;
     return {
-      completedSteps: Array.isArray(parsed.completedSteps) ? parsed.completedSteps : [],
-      legendaryUnits: Array.isArray(parsed.legendaryUnits) ? parsed.legendaryUnits : [],
-      claimedChests: Array.isArray(parsed.claimedChests) ? parsed.claimedChests : [],
-      masteredSymbols: Array.isArray(parsed.masteredSymbols) ? parsed.masteredSymbols : [],
-      mistakes: Array.isArray(parsed.mistakes) ? parsed.mistakes : [],
+      completedSteps: Array.isArray(parsed.completedSteps) ? parsed.completedSteps.filter((x): x is string => typeof x === 'string') : [],
+      legendaryUnits: Array.isArray(parsed.legendaryUnits) ? parsed.legendaryUnits.filter((x): x is number => typeof x === 'number' && Number.isFinite(x)) : [],
+      claimedChests: Array.isArray(parsed.claimedChests) ? parsed.claimedChests.filter((x): x is number => typeof x === 'number' && Number.isFinite(x)) : [],
+      masteredSymbols: Array.isArray(parsed.masteredSymbols) ? parsed.masteredSymbols.filter((x): x is string => typeof x === 'string') : [],
+      mistakes: Array.isArray(parsed.mistakes) ? sortAndCapLangMistakes(parsed.mistakes, MAX_LANG_MISTAKES) : [],
       matchBestScore: typeof parsed.matchBestScore === 'number' ? parsed.matchBestScore : 0,
       placedStage: parsed.placedStage && parsed.placedStage >= 1 && parsed.placedStage <= 4 ? parsed.placedStage : undefined,
       placedStageUpdatedAt: typeof parsed.placedStageUpdatedAt === 'string' ? parsed.placedStageUpdatedAt : undefined,
@@ -84,13 +112,17 @@ export function loadLangProgress(lang: LangCode): LangProgressStore {
 }
 
 export function saveLangProgress(lang: LangCode, data: LangProgressStore): boolean {
-  return safeStorageSetItem(storeKey(lang), JSON.stringify(data), `langProgressStore:saveLangProgress(${lang})`);
+  const clean: LangProgressStore = {
+    ...data,
+    mistakes: sortAndCapLangMistakes(data.mistakes ?? [], MAX_LANG_MISTAKES),
+  };
+  return safeScopedSetItem(storeKey(lang), JSON.stringify(clean), `langProgressStore:saveLangProgress(${lang})`);
 }
 
 export function clearLangLocalData(): void {
-  safeStorageRemoveItem(storeKey('en'), 'langProgressStore:clear(en)');
-  safeStorageRemoveItem(storeKey('ja'), 'langProgressStore:clear(ja)');
-  safeStorageRemoveItem(DAILY_QUESTS_KEY, 'langProgressStore:clear(dailyQuests)');
+  safeScopedRemoveItem(storeKey('en'), 'langProgressStore:clear(en)');
+  safeScopedRemoveItem(storeKey('ja'), 'langProgressStore:clear(ja)');
+  safeScopedRemoveItem(DAILY_QUESTS_KEY, 'langProgressStore:clear(dailyQuests)');
 }
 
 export function markLangStepDone(lang: LangCode, stepKey: string): void {
@@ -102,13 +134,18 @@ export function markLangStepDone(lang: LangCode, stepKey: string): void {
   recordDailyQuestProgress({ lessons: 1 });
 }
 
-export function markLangLegendaryDone(lang: LangCode, unitId: number): void {
+export function markLangLegendaryDone(
+  lang: LangCode,
+  unitId: number,
+  opts?: { highAcc?: boolean },
+): void {
   const st = loadLangProgress(lang);
   if (!st.legendaryUnits.includes(unitId)) {
     st.legendaryUnits.push(unitId);
     saveLangProgress(lang, st);
   }
-  recordDailyQuestProgress({ lessons: 1, highAcc: 1 });
+  // DT2-067 H142: KHÔNG ghi highAcc vô điều kiện — chỉ tính khi thực sự đạt accuracy >= 90%
+  recordDailyQuestProgress({ lessons: 1, highAcc: opts?.highAcc ? 1 : 0 });
 }
 
 export function markLangChestClaimed(lang: LangCode, unitId: number): void {
@@ -117,6 +154,15 @@ export function markLangChestClaimed(lang: LangCode, unitId: number): void {
     st.claimedChests.push(unitId);
     saveLangProgress(lang, st);
   }
+}
+
+/** Kiểm tra tươi + đánh dấu nhận rương EN/JA nguyên tử (chống nhận trùng tab thứ 2 / render cũ — DT2-073 H200/H201). */
+export function tryClaimLangChest(lang: LangCode, unitId: number): boolean {
+  const st = loadLangProgress(lang);
+  if (st.claimedChests.includes(unitId)) return false;
+  st.claimedChests.push(unitId);
+  saveLangProgress(lang, st);
+  return true;
 }
 
 export function markLangSymbolMastered(lang: LangCode, sym: string): void {
@@ -155,10 +201,15 @@ export function recordLangMistake(
     return;
   }
   const st = loadLangProgress(lang);
+  const now = getTrustedNowIso();
+  const today = getTrustedIsoDate();
   const diagKey = diag?.diagCode || diag?.diagTag;
   const existing = st.mistakes.find((m) => m.id === word.id);
   if (existing) {
     existing.misses += 1;
+    existing.updatedAt = now;
+    existing.missTimestamps = [...(existing.missTimestamps ?? []), now].slice(-10);
+    existing.sessionDates = Array.from(new Set([...(existing.sessionDates ?? []), today])).slice(-10);
     if (diag?.diagTag) existing.lastDiagTag = diag.diagTag;
     if (diag?.diagCode) existing.lastDiagCode = diag.diagCode;
     if (diag?.chosenValue) existing.lastChosenValue = diag.chosenValue;
@@ -174,13 +225,17 @@ export function recordLangMistake(
       phonetic: word.phonetic,
       meaningVi: word.meaningVi,
       misses: 1,
+      updatedAt: now,
+      missTimestamps: [now],
+      sessionDates: [today],
       lastDiagTag: diag?.diagTag,
       lastDiagCode: diag?.diagCode,
       lastChosenValue: diag?.chosenValue,
       diagCounts: diagKey ? { [diagKey]: 1 } : undefined,
     });
   }
-  st.mistakes = st.mistakes.slice(0, 60);
+  // Đuổi mục theo ưu tiên chẩn đoán (misses giảm dần -> updatedAt giảm dần) thay vì cắt đuôi mù thứ tự chèn (DT2-079)
+  st.mistakes = sortAndCapLangMistakes(st.mistakes, MAX_LANG_MISTAKES);
   saveLangProgress(lang, st);
 }
 
@@ -240,8 +295,25 @@ function mergeOneLangStore(a?: LangProgressStore, b?: LangProgressStore): LangPr
   const sb = b ?? emptyStore();
   const mistakeMap = new Map<string, LangMistakeEntry>();
   for (const m of [...sb.mistakes, ...sa.mistakes]) {
+    if (!m || typeof m.id !== 'string') continue;
     const prev = mistakeMap.get(m.id);
-    if (!prev || m.misses > prev.misses) mistakeMap.set(m.id, m);
+    if (!prev) {
+      mistakeMap.set(m.id, { ...m });
+    } else {
+      const newer = (m.updatedAt ?? '') >= (prev.updatedAt ?? '') ? m : prev;
+      const mergedTs = Array.from(new Set([...(prev.missTimestamps ?? []), ...(m.missTimestamps ?? [])]))
+        .sort()
+        .slice(-10);
+      const mergedDates = Array.from(new Set([...(prev.sessionDates ?? []), ...(m.sessionDates ?? [])]))
+        .sort()
+        .slice(-10);
+      mistakeMap.set(m.id, {
+        ...newer,
+        misses: Math.max(prev.misses, m.misses),
+        missTimestamps: mergedTs.length > 0 ? mergedTs : undefined,
+        sessionDates: mergedDates.length > 0 ? mergedDates : undefined,
+      });
+    }
   }
   // placedStage gộp theo mốc thời gian mới nhất thắng (không chốt 1 chiều bằng Math.max — DT2-057)
   let placedStage: 1 | 2 | 3 | 4 | undefined;
@@ -271,7 +343,7 @@ function mergeOneLangStore(a?: LangProgressStore, b?: LangProgressStore): LangPr
     legendaryUnits: unionNumbers(sa.legendaryUnits, sb.legendaryUnits),
     claimedChests: unionNumbers(sa.claimedChests, sb.claimedChests),
     masteredSymbols: unionStrings(sa.masteredSymbols, sb.masteredSymbols),
-    mistakes: Array.from(mistakeMap.values()).slice(0, 60),
+    mistakes: sortAndCapLangMistakes(Array.from(mistakeMap.values()), MAX_LANG_MISTAKES),
     matchBestScore: Math.max(sa.matchBestScore ?? 0, sb.matchBestScore ?? 0),
     placedStage,
     placedStageUpdatedAt,
@@ -432,7 +504,7 @@ function normalizeDailyQuestState(parsed: Partial<DailyQuestCloudSnapshot> | nul
 function loadDailyQuestState(): DailyQuestState {
   const today = getTrustedIsoDate();
   try {
-    const raw = safeStorageGetItem(DAILY_QUESTS_KEY);
+    const raw = safeScopedGetItem(DAILY_QUESTS_KEY);
     if (!raw) return normalizeDailyQuestState(null, today);
     const parsed = JSON.parse(raw) as Partial<DailyQuestCloudSnapshot>;
     return normalizeDailyQuestState(parsed, today);
@@ -457,7 +529,7 @@ function saveDailyQuestState(st: DailyQuestState): boolean {
       },
     }),
   };
-  return safeStorageSetItem(DAILY_QUESTS_KEY, JSON.stringify(synced), 'langProgressStore:saveDailyQuestState');
+  return safeScopedSetItem(DAILY_QUESTS_KEY, JSON.stringify(synced), 'langProgressStore:saveDailyQuestState');
 }
 
 export function exportDailyQuestCloudSnapshot(): DailyQuestCloudSnapshot {

@@ -737,6 +737,36 @@ export async function reviewCard(rec: SrsCardRecord, rating: ReviewRating): Prom
   });
 }
 
+/**
+ * Ôn 1 thẻ FSRS và ghi XP ngay lập tức theo từng thẻ (DT2-068):
+ * - Thoát giữa chừng sau 5/10 thẻ -> giữ nguyên XP của 5 thẻ đã ghi DB (không mất trắng!).
+ * - Đổi bộ lọc giữa phiên -> không bao giờ trả trùng XP của queue trước (mỗi thẻ chỉ thưởng theo `review-card:${key}`).
+ * - Chỉ thưởng XP cho thẻ thực sự đến hạn theo đồng hồ tin cậy (chống farm tab 'all' — DT2-066 H190).
+ */
+export async function reviewCardAndAward(
+  rec: SrsCardRecord,
+  rating: ReviewRating,
+  xpPerDueCard = 6,
+): Promise<{ card: SrsCardRecord; wasDue: boolean; xpAwarded: number; gemsAwarded: number }> {
+  const wasDue = new Date(rec.card.due).getTime() <= getTrustedNowMs();
+  const before = await ensureProgress();
+  const updated = await reviewCard(rec, rating);
+  if (!wasDue || xpPerDueCard <= 0) {
+    return { card: updated, wasDue, xpAwarded: 0, gemsAwarded: 0 };
+  }
+  const after = await recordStudyActivity({
+    xpEarned: xpPerDueCard,
+    source: 'review',
+    activityKey: `review-card:${rec.key}`,
+  });
+  return {
+    card: updated,
+    wasDue: true,
+    xpAwarded: Math.max(0, after.xp - before.xp),
+    gemsAwarded: Math.max(0, getGems(after) - getGems(before)),
+  };
+}
+
 /** Bản đọc không khóa dùng nội bộ trong vùng găng `PROGRESS_MUTATION_LOCK` (ví dụ `authService.ts`). */
 export async function readProgressAndSettingsUnlocked(): Promise<{
   progress: ProgressRecord;

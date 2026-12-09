@@ -26,7 +26,7 @@ import {
   getDuoCompletedNodeKeys,
   getDuoCompletedUnitIds,
   getDuoLegendaryKeys,
-  markPathChestClaimed,
+  tryClaimPathChest,
 } from '../services/mistakeBank';
 import {
   earnGems,
@@ -683,11 +683,17 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
       b.addEventListener('click', async () => {
         const cKey = b.dataset.claimChest;
         if (!cKey) return;
-        markPathChestClaimed(cKey);
-        activateXpBoost(15);
+        // Kiểm tra tươi & chốt nhận rương nguyên tử (chống nhận trùng từ tab thứ 2 / render cũ — DT2-073 H200/H201)
+        if (!tryClaimPathChest(cKey)) {
+          toastMsg = 'Rương thưởng này đã được nhận rồi.';
+          render();
+          return;
+        }
+        activateXpBoost(15, { source: 'legendary' });
         progress = await earnGems(25);
+        void triggerBackgroundSync('LearningPath:claimChest');
         audioService.playSfx('coin');
-        toastMsg = 'Đã mở Rương Thưởng: +25 Xu và kích hoạt XP Boost ×2 trong 15 phút.';
+        toastMsg = 'Đã mở Rương Thưởng: +25 Ngọc và kích hoạt XP Boost ×2 trong 15 phút.';
         render();
       });
     });

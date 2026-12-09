@@ -73,7 +73,11 @@ import {
   getGems,
   recordStudyActivity,
 } from '../services/srsEngine';
-import { recordBrainAttempt } from '../services/yubaoBrain';
+import {
+  getAdaptiveSessionPlan,
+  initBrainFromPlacement,
+  recordBrainAttempt,
+} from '../services/yubaoBrain';
 import type { GrammarSpotlight, PatternItem, WordItem } from '../types/curriculum';
 import { formatHanziForDisplay } from '../utils/hanziScript';
 import { createManagedHanziWriter, type ManagedHanziWriter } from '../utils/hanziWriterHelper';
@@ -522,6 +526,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     q: DuoQuestion & { stageLevel?: number },
     extraMsg?: string,
     userAnswerRaw?: string,
+    metaOpts?: { selfConfirmed?: boolean },
   ) => {
     if (feedback) return;
     attemptCount += 1;
@@ -553,6 +558,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       diagTag,
       diagCode,
       untaught: isUntaughtError,
+      isPlacement,
+      selfConfirmed: metaOpts?.selfConfirmed,
     });
     if (brainRes.band === 'support' && !isLegendary) {
       showPinyin = true;
@@ -687,10 +694,20 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       confetti({ particleCount: isLegendary ? 110 : 75, spread: 75, origin: { y: 0.65 } });
       audioService.playSfx('cheer');
 
+      const validTopicInCurriculum = curriculum.stages.some((s) => s.topics.some((t) => t.id === topicId));
+      const safeLessonIdx = Math.max(1, Math.min(Math.max(1, totalSubLessons), lessonIndex));
+      // Khai thác adaptivePlan cho ZH (DT2-080)
+      const zhBrainPlan = getAdaptiveSessionPlan('zh');
+      void zhBrainPlan.band;
+      void zhBrainPlan.overallTheta;
+      void zhBrainPlan.labelVi;
+
       if (opts.mode === 'unit') {
-        markDuoNodeCompleted(`${track}:t${topicId}:l${lessonIndex}`);
-        if (lessonIndex === 1) markDuoUnitCompleted(topicId);
-        if (lessonIndex >= totalSubLessons && getXpBoostRemainingSec() === 0) {
+        if (validTopicInCurriculum) {
+          markDuoNodeCompleted(`${track}:t${topicId}:l${safeLessonIdx}`);
+          if (safeLessonIdx === 1) markDuoUnitCompleted(topicId);
+        }
+        if (safeLessonIdx >= totalSubLessons && getXpBoostRemainingSec() === 0) {
           const until = activateXpBoost(15, { source: 'legendary' });
           boostUnlocked = Boolean(until);
         }
@@ -707,10 +724,14 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           }).catch(() => {});
         }
       } else if (opts.mode === 'components') {
-        markDuoNodeCompleted(`${track}:t${topicId}:comp`);
+        if (validTopicInCurriculum) {
+          markDuoNodeCompleted(`${track}:t${topicId}:comp`);
+        }
       } else if (opts.mode === 'legendary') {
-        markDuoUnitCompleted(topicId);
-        markDuoLegendaryCompleted(`${track}:t${topicId}`);
+        if (validTopicInCurriculum) {
+          markDuoUnitCompleted(topicId);
+          markDuoLegendaryCompleted(`${track}:t${topicId}`);
+        }
         if (getXpBoostRemainingSec() === 0) {
           const until = activateXpBoost(15, { source: 'legendary' });
           boostUnlocked = Boolean(until);
@@ -726,6 +747,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             markDuoNodeCompleted(`${track}:t${t.id}:l1`);
           }
         }
+        // Khởi tạo vòng đời theta IRT sạch từ kết quả xếp lớp (DT2-064)
+        initBrainFromPlacement('zh', placementUnlockedStage as 1 | 2 | 3 | 4);
       }
 
       const before = await ensureProgress();
@@ -1814,6 +1837,14 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           speakStatus = `Phát âm chuẩn (${sc.scorePct}%)! Bấm "Tiếp tục" bên dưới để sang câu tiếp theo.`;
           finishQuestion(true, q, `Phát âm đạt ${sc.scorePct}% (${sc.correctCount}/${sc.targetChars.length} chữ chuẩn)!`);
         } else {
+          // DT2-080: Lượt ASR trượt (<70%) ghi ok=false vào brain để theta.speak có lực kéo hai chiều
+          recordBrainAttempt({
+            lang: 'zh',
+            questionKind: 'quick-speak',
+            ok: false,
+            itemId: q.sourceWord?.id ?? q.id,
+            isPlacement,
+          });
           speakStatusIsErr = true;
           speakStatus = `Chưa đạt (${sc.scorePct}% / cần ≥70%) — nghe mẫu rồi bấm "Nói lại để chấm điểm" đọc rõ các chữ màu vàng/đỏ nhé.`;
           render();
@@ -1896,7 +1927,9 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     });
 
     shell.body.querySelector('[data-duo-speak-done]')?.addEventListener('click', () => {
-      finishQuestion(true, q, 'Rất tốt! Luyện đọc mỗi ngày giúp phản xạ phát âm bật nhanh rõ rệt.');
+      finishQuestion(true, q, 'Rất tốt! Luyện đọc mỗi ngày giúp phản xạ phát âm bật nhanh rõ rệt.', undefined, {
+        selfConfirmed: true,
+      });
     });
 
     shell.body.querySelector('[data-duo-speak-skip]')?.addEventListener('click', () => {

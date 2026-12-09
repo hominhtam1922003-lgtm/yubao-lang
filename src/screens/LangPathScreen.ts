@@ -15,11 +15,10 @@ import {
   loadLangCourse,
   loadLangProgress,
   loadLangStageWords,
-  markLangChestClaimed,
   mergeUnitWords,
   type LangMicroLesson,
 } from '../services/langCourseEngine';
-import { saveLangActiveStage } from '../services/langProgressStore';
+import { saveLangActiveStage, tryClaimLangChest } from '../services/langProgressStore';
 import { speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { activateXpBoost } from '../services/mistakeBank';
 import { earnGems, ensureProgress, ensureSettings } from '../services/srsEngine';
@@ -662,9 +661,15 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
       b.addEventListener('click', async () => {
         const uid = Number(b.dataset.langChest);
         if (!uid) return;
-        markLangChestClaimed(lang, uid);
-        activateXpBoost(15);
+        // Kiểm tra tươi & chốt nhận rương nguyên tử (chống nhận trùng từ tab thứ 2 / render cũ — DT2-073 H200/H201)
+        if (!tryClaimLangChest(lang, uid)) {
+          toastMsg = 'Rương thưởng này đã được nhận rồi.';
+          render();
+          return;
+        }
+        activateXpBoost(15, { source: 'legendary' });
         await earnGems(25);
+        void triggerBackgroundSync(`LangPath:${lang}:claimChest`);
         audioService.playSfx('coin');
         toastMsg = 'Đã mở Rương Thưởng: +25 Ngọc và kích hoạt XP Boost ×2 trong 15 phút.';
         render();

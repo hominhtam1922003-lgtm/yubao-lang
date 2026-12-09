@@ -76,6 +76,7 @@ import {
 } from '../services/srsEngine';
 import {
   getAdaptiveSessionPlan,
+  initBrainFromPlacement,
   pickCardsAtRiskOfForgetting,
   recordBrainAttempt,
 } from '../services/yubaoBrain';
@@ -474,7 +475,13 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
 
   initQ(queue[0]);
 
-  const finishQ = (ok: boolean, q: LangQuestion, msg?: string, userRaw?: string) => {
+  const finishQ = (
+    ok: boolean,
+    q: LangQuestion,
+    msg?: string,
+    userRaw?: string,
+    metaOpts?: { selfConfirmed?: boolean },
+  ) => {
     if (feedback) return;
     attemptCount += 1;
     const chosenOpt = !ok && userRaw && q.options ? q.options.find((o) => o.value === userRaw) : undefined;
@@ -506,6 +513,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       diagTag,
       diagCode,
       untaught: isUntaughtError,
+      isPlacement: opts.mode === 'placement',
+      selfConfirmed: metaOpts?.selfConfirmed,
     });
     // Nếu người học sai 2 câu liên tiếp -> tự bật lại gợi ý phiên âm/Furigana để kéo về vùng 80–85%
     if (brainRes.band === 'support' && !isLegendary) {
@@ -586,10 +595,10 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   const renderSummary = async () => {
     document.querySelector('.feedback-bar')?.remove();
     shell.setProgress(100, '100%');
-    const acc = attemptCount > 0 ? Math.round((correctCount / attemptCount) * 100) : 100;
+    const acc = attemptCount > 0 ? Math.round((correctCount / attemptCount) * 100) : 0;
     const elapsedSec = Math.max(5, Math.round((Date.now() - startedAt) / 1000));
     const minStr = `${Math.floor(elapsedSec / 60)}:${String(elapsedSec % 60).padStart(2, '0')}`;
-    const totalXp = Math.max(25, earnedXp + (acc === 100 ? 15 * boostMult : 0));
+    const totalXp = Math.max(25, earnedXp + (acc === 100 && attemptCount > 0 ? 15 * boostMult : 0));
     let coinsDelta = 0;
 
     if (!recordedSummary) {
@@ -613,7 +622,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           }).catch(() => {});
         }
       } else if (opts.mode === 'legendary') {
-        markLangLegendaryDone(lang, unit.id);
+        markLangLegendaryDone(lang, unit.id, { highAcc: acc >= 90 });
         saveLangActiveStage(lang, unit.stage);
         activateXpBoost(15, { source: 'legendary' });
       } else if (opts.mode === 'placement') {
@@ -624,6 +633,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           for (let s = 1; s <= 14; s++) unlockKeys.push(`u${pu.id}:s${s}`);
         }
         applyLangPlacementStage(lang, placedStageResult, unlockKeys);
+        // Khởi tạo vòng đời theta IRT sạch từ kết quả xếp lớp (DT2-064)
+        initBrainFromPlacement(lang, placedStageResult);
       } else if (opts.mode !== 'recover-heart') {
         recordDailyQuestProgress({ lessons: 1, highAcc: acc >= 90 ? 1 : 0 });
       }
@@ -1383,6 +1394,14 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           speakStatus = `Máy nhận diện: “${matchedTranscript}” (Khớp ${pronReport.scorePct}%) — bấm "Tiếp tục" bên dưới.`;
           finishQ(true, q, `Phát âm tốt (${pronReport.scorePct}%)! Máy nhận diện: "${matchedTranscript}".`);
         } else {
+          // DT2-080: Lượt ASR trượt (<70%) ghi ok=false để theta.speak có lực kéo 2 chiều
+          recordBrainAttempt({
+            lang,
+            questionKind: 'quick-speak',
+            ok: false,
+            itemId: q.sourceWord?.id ?? q.id,
+            isPlacement: opts.mode === 'placement',
+          });
           speakStatusIsErr = true;
           speakStatus = `Chưa đạt (${pronReport.scorePct}% / cần ≥70%) — máy nghe được “${matchedTranscript}”. Hãy nghe mẫu và bấm "Nói lại để chấm điểm".`;
           render();
@@ -1447,7 +1466,9 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     shell.body.querySelector('[data-ls-playrec]')?.addEventListener('click', () => {
       if (recordedUrl) void playRecordedAudio(recordedUrl);
     });
-    shell.body.querySelector('[data-ls-spdone]')?.addEventListener('click', () => finishQ(true, q));
+    shell.body.querySelector('[data-ls-spdone]')?.addEventListener('click', () =>
+      finishQ(true, q, undefined, undefined, { selfConfirmed: true }),
+    );
     shell.body.querySelector('[data-ls-spskip]')?.addEventListener('click', () => {
       snoozeSpeakingExercises(60);
       goNext();

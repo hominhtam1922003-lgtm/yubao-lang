@@ -276,7 +276,7 @@ export async function renderFoundationLessonScreen(
   const renderDone = async () => {
     clearFeedbackBar();
     shell.setProgress(100, '100%');
-    const acc = attemptCount > 0 ? Math.round((correctCount / attemptCount) * 100) : 100;
+    const acc = attemptCount > 0 ? Math.round((correctCount / attemptCount) * 100) : 0;
     const xp = 25 + (acc >= 90 ? 10 : 0);
 
     if (!recordedDone) {

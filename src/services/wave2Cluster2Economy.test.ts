@@ -195,20 +195,23 @@ describe('Khối A Đợt 2 — Cụm 2: Kinh tế Xu/Ngọc & Đồng hồ tin 
     expect(afterSpam.xp).toBeLessThanOrEqual(ECONOMY_CONFIG.dailyActivityXpCap);
     expect(getGems(afterSpam) - 50).toBeLessThanOrEqual(ECONOMY_CONFIG.dailyActivityGemsCap);
 
-    // 4. Kiểm định tĩnh 100% các màn hình gọi `recordStudyActivity` đều truyền `activityKey` và `source`
+    // 4. Kiểm định tĩnh 100% điểm gọi `recordStudyActivity` (17 màn hình + reviewCardAndAward trong srsEngine) đều truyền `activityKey` và `source`
     const screensDir = path.resolve(process.cwd(), 'src/screens');
-    const screenFiles = fs.readdirSync(screensDir).filter((f) => f.endsWith('.ts'));
+    const filesToScan = [
+      ...fs.readdirSync(screensDir).filter((f) => f.endsWith('.ts')).map((f) => path.join(screensDir, f)),
+      path.resolve(process.cwd(), 'src/services/srsEngine.ts'),
+    ];
     let callCount = 0;
     const missingDedup: string[] = [];
-    for (const file of screenFiles) {
-      const content = fs.readFileSync(path.join(screensDir, file), 'utf8');
+    for (const filePath of filesToScan) {
+      const content = fs.readFileSync(filePath, 'utf8');
       const regex = /recordStudyActivity\s*\(\s*\{([\s\S]*?)\}\s*\)/g;
       let m: RegExpExecArray | null;
       while ((m = regex.exec(content)) !== null) {
         callCount += 1;
         const body = m[1];
         if (!body.includes('activityKey') || !body.includes('source')) {
-          missingDedup.push(`${file}:${body.trim().slice(0, 60)}`);
+          missingDedup.push(`${path.basename(filePath)}:${body.trim().slice(0, 60)}`);
         }
       }
     }

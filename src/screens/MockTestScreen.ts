@@ -21,6 +21,7 @@ import {
   mergeUnitWords,
   pickSmartLangDistractors,
 } from '../services/langCourseEngine';
+import { recordDailyQuestProgress } from '../services/langProgressStore';
 import { speakChineseTts, speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { ensureProgress, ensureSettings, recordStudyActivity } from '../services/srsEngine';
 import { getYubaoScore, saveMockBestScore } from '../services/yubaoScore';
@@ -308,6 +309,9 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
       source: 'exam',
       activityKey: `exam:${lang}:st${stage}`,
     });
+    if (correct > 0) {
+      recordDailyQuestProgress({ lessons: 1, highAcc: pct >= 90 ? 1 : 0 });
+    }
     render();
   };
 
