@@ -1,6 +1,11 @@
 # HƯỚNG DẪN TỰ VẬN HÀNH HÀNG NGÀY — YUBAO LANG
 
-> **Dành cho chủ sản phẩm (User).** Viết ngắn gọn, từng bước bấm được ngay, không thuật ngữ kỹ thuật thừa. Khi cần kiểm tra trang web, xem tiến độ sửa lỗi hay xử lý sự cố, chỉ cần mở đúng mục bên dưới.
+> **Dành cho chủ sản phẩm (User).** Viết ngắn gọn, từng bước bấm được ngay, không thuật ngữ kỹ thuật thừa. Cập nhật mới nhất: **09/12/2026** (đã cập nhật **luật bảng trạng thái riêng từng tab**, tình trạng sửa timeout CI và phiên bản hiện tại của bản gương Cloudflare).
+
+### Trạng thái nhanh hiện tại (09/12/2026)
+- **Web chính `https://yubao.online`:** đang chạy ổn định bản `374328e` *(chờ xong đợt sửa timeout CI + 1 dòng ở `ProfileScreen.ts:110` rồi bấm **Push origin** là tự cập nhật lên bản mới nhất)*.
+- **Gương dự phòng `https://yubao-lang-mirror.pages.dev`:** đang chạy ổn định bản **Sync #4 `89f8149`** *(mới hơn bản chính, đã có `/privacy`, `17.837` file âm thanh, `1.590` nét chữ)*.
+- **Sổ trạng thái theo luật bảng mới:** mỗi tab ghi việc vào file riêng trong `docs/audit/trang-thai/TAB-{A,B,C,K,N}.md`; chỉ **Gaia** gộp vào bảng tổng `BANG-TRANG-THAI.md` khi nghiệm thu.
 
 ---
 
@@ -23,9 +28,13 @@
 
 ---
 
-## 2. Cách đọc bảng trạng thái `BANG-TRANG-THAI.md` (1 phút)
+## 2. Cách đọc bảng trạng thái theo Luật Bảng Mới (1 phút)
 
-Mở file [BANG-TRANG-THAI.md](BANG-TRANG-THAI.md). Đây là **sổ theo dõi chung duy nhất** của toàn bộ dự án.
+### Luật bảng mới — Tránh đụng hàng khi nhiều tab chạy cùng lúc
+- **Bảng tổng chính thức:** [BANG-TRANG-THAI.md](BANG-TRANG-THAI.md) — **chỉ Gaia được sửa và lật `ĐÃ ĐÓNG`** sau mỗi lượt nghiệm thu.
+- **Sổ riêng của từng tab (`docs/audit/trang-thai/`):** mỗi tab chỉ ghi việc đang làm / đã làm xong vào file riêng của mình để không ghi đè lẫn nhau:
+  - `TAB-A.md` (lõi học & tính điểm) · `TAB-B.md` (màn hình & giao diện) · `TAB-C.md` (bài học & âm thanh) · `TAB-K.md` (cổng kiểm & đưa lên web) · `TAB-N.md` (nghiên cứu & giấy tờ).
+- Khi muốn xem **đội nào vừa xong gì trong giờ qua**, mở file trong `docs/audit/trang-thai/`; khi muốn xem **tổng kết chính thức đã được Gaia xác nhận**, mở cuối file [BANG-TRANG-THAI.md](BANG-TRANG-THAI.md).
 
 ### 5 cột cần nhìn
 | Cột | Ý nghĩa dễ hiểu |
@@ -57,7 +66,7 @@ Mỗi lần bạn bấm **Push origin**, GitHub tự động chạy một loạt
 1. Mở trang GitHub của dự án → bấm tab **Actions** trên thanh menu.
 2. Bấm vào dòng **`Deploy Yubao Lang to GitHub Pages`** mới nhất có dấu **X đỏ**.
 3. Nhìn xem **bước nào bị đánh dấu X đỏ** rồi gửi đúng tên bước đó + ảnh chụp (hoặc 10 dòng lỗi cuối) cho đúng tab xử lý:
-   - Đỏ ở bước **TypeScript / Build (`npm run build`)** hoặc **Test lõi (`npm test`)** → báo **Tab A** (nếu lỗi ở `src/services/`) hoặc **Tab B** (nếu lỗi ở `src/screens/` hoặc `src/components/`).
+   - Đỏ ở bước **TypeScript / Build (`npm run build`)** hoặc **Test lõi / Test quét nặng bị hết giờ (timeout)** → báo **Tab A** (nếu lỗi ở `src/services/`), **Tab B** (nếu lỗi ở `src/screens/` hoặc `src/components/`), hoặc **Tab K** (nếu do timeout chạy song song trên máy chủ GitHub — Tab K đã tách nhóm 3 bài test quét nặng sang bước chạy riêng nối tiếp để tránh lỗi này).
    - Đỏ ở bước **Kiểm nội dung / Đọc / Âm thanh / Nét chữ / Font (`qa:content`, `qa:readings`, `qa:audio`, `qa:strokes`, `qa:fonts`)** → báo **Tab C**.
    - Đỏ ở bước **Kiểm hồi quy / Bảo mật / Hồ sơ build / Deploy (`qa:regression`, `qa:secrets`, `qa:profile`, `Deploy`)** → báo **Tab K**.
 4. Sau khi tab sửa xong và báo lại, bạn chỉ cần bấm **Push origin** thêm 1 lần → đợi dấu **tích xanh** là xong.
@@ -73,8 +82,8 @@ Mỗi lần bạn bấm **Push origin**, GitHub tự động chạy một loạt
 ## 4. Bản gương dự phòng (Failover) là gì & khi nào dùng?
 
 ### Hiểu đơn giản
-- **Bản chính:** `https://yubao.online` hiện chạy trên máy chủ **GitHub Pages**.
-- **Bản gương dự phòng:** **`https://yubao-lang-mirror.pages.dev`** là bản sao giống hệt đặt ở máy chủ khác (**Cloudflare Pages**).
+- **Bản chính:** `https://yubao.online` hiện chạy trên máy chủ **GitHub Pages** *(hiện ở bản `374328e`, sẽ tự lên bản mới nhất ngay sau khi CI xanh)*.
+- **Bản gương dự phòng:** **`https://yubao-lang-mirror.pages.dev`** là bản sao giống hệt đặt ở máy chủ khác (**Cloudflare Pages** — hiện đang chạy bản **Sync #4 `89f8149`**, `19.577 / 20.000` tệp, đã xác minh hoạt động bình thường). Sau khi bản chính lên bản mới nhất, Tab K sẽ đồng bộ lại bản gương để 2 bên giống hệt nhau 100%.
 
 ### Khi nào KHÔNG cần chuyển sang bản gương?
 - Khi Deploy bị đỏ *(vì bản chính vẫn đang chạy bình thường)*.
