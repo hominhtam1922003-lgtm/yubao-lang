@@ -8,7 +8,7 @@
 
 ## 0. Đường đi nhanh cho User & Gaia
 
-- **Dành cho User vận hành hằng ngày:** [HUONG-DAN-VAN-HANH.md](HUONG-DAN-VAN-HANH.md) *(3 phút: kiểm live, đọc bảng mới, xử lý deploy đỏ, khi nào dùng gương)*.
+- **Dành cho User vận hành & tự kiểm sau mỗi deploy:** [HUONG-DAN-VAN-HANH.md](HUONG-DAN-VAN-HANH.md) *(3 phút)* + [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md) *(5 phút trên điện thoại thật: nút gạt Pinyin, thẻ `谁`, đăng nhập Google)*.
 - **Dành cho User chốt ra mắt & nộp Store (6 bước):**
   1. [DANH-SACH-QUYET-DINH.md](DANH-SACH-QUYET-DINH.md) — Tick chốt `Q1–Q6` & xem bảng việc đang chờ ai.
   2. [RUNBOOK-RA-MAT.md](RUNBOOK-RA-MAT.md) + [SPEC-DONG-GOI-STORE.md](SPEC-DONG-GOI-STORE.md) — Quy trình ra mắt 6 giai đoạn & đặc tả thi công Android TWA.
@@ -16,7 +16,7 @@
   4. [HO-SO-STORE.md](HO-SO-STORE.md) + [BIEU-MAU-DATA-SAFETY-PRIVACY.md](BIEU-MAU-DATA-SAFETY-PRIVACY.md) — Hoàn thiện thông tin pháp lý & đối chiếu 5 mục ngoài code.
   5. [NOI-DUNG-STORE.md](NOI-DUNG-STORE.md) + [SPEC-ANH-STORE.md](SPEC-ANH-STORE.md) — Nội dung đăng tải VI+EN & đặc tả bộ ảnh.
   6. [CHECKLIST-NOP-STORE.md](CHECKLIST-NOP-STORE.md) + `BO-KIEM-CHUNG-SAU-PHAT-HANH-STORE.md` *(Khối K)* — Cổng Go/No-Go trước & sau khi lên Store.
-- **Dành cho Gaia chạy Nghiệm thu Lượt 12:** [TIEU-CHI-KHEP-LUOT-12.md](TIEU-CHI-KHEP-LUOT-12.md) (13 mã giữ chờ) + [HO-SO-MO-MA-LUOT-12.md](HO-SO-MO-MA-LUOT-12.md) (2 mã mới) + [DOI-CHIEU-SPEC.md](DOI-CHIEU-SPEC.md) (Đợt 10) + thư mục sổ riêng từng tab `docs/audit/trang-thai/TAB-{A,B,C,K,N}.md`.
+- **Dành cho Gaia chạy Nghiệm thu Lượt 12:** [LUOT-12-PHAM-VI.md](LUOT-12-PHAM-VI.md) *(gói trọn 4 khối đã đánh dấu `[SẴN SÀNG KIỂM]`)* + [TIEU-CHI-KHEP-LUOT-12.md](TIEU-CHI-KHEP-LUOT-12.md) + [HO-SO-MO-MA-LUOT-12.md](HO-SO-MO-MA-LUOT-12.md) + đủ 5 sổ riêng `docs/audit/trang-thai/TAB-{A,B,C,K,N}.md`.
 
 ---
 
@@ -34,7 +34,7 @@
 | [SPEC-ANH-STORE.md](SPEC-ANH-STORE.md) | **Đồng bộ mới nhất (`7f484bd4`)** | Chờ chụp 6 screenshot + feature graphic `1024×500` sau khi `yubao.online` lên bản mới (icon `180`/`512-maskable` Tab B đã làm ở `5d75a36f`). |
 | [CHECKLIST-UAT.md](CHECKLIST-UAT.md) | **Hoàn tất 19 kịch bản (`0016c42b`)** | Chờ **User** test trên 1 iPhone thật + 1 Android thật sau khi bản live lên khớp `HEAD`. |
 | [CHECKLIST-NOP-STORE.md](CHECKLIST-NOP-STORE.md) | **Cập nhật mới nhất (`e01ab662` — 22/40 `ĐẠT`)** | Web/PWA còn 3 điểm chặn ngắn (`ProfileScreen.ts:110` + `UAT-BUG-001`, `SW v4`, xác nhận `A2`); Play TWA đã xong 100% Bước 1 repo, còn ảnh `D4/D5` & tài khoản Play. |
-| [SO-UAT.md](SO-UAT.md) | **Mới mở (`89872301`)** | Sổ ghi lỗi User bắt trên máy thật — hiện có **`UAT-BUG-001`** (nút gạt Pinyin trong bài nghe, đã giao **Tab B**). |
+| [SO-UAT.md](SO-UAT.md) · [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md) | **Hoàn tất (`0d56c8df`)** | Sổ lỗi máy thật (`UAT-BUG-001/002/003` đều đã có commit vá!) + danh sách 5 phút plain-language để User tự kiểm sau mỗi lần deploy. |
 
 ---
 

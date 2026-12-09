@@ -11,8 +11,8 @@
 | Mã UAT | Thời điểm bắt | Tóm tắt hiện tượng | Màn hình / Dạng bài | Tab chủ | Trạng thái |
 |---|---|---|---|---|---|
 | **`UAT-BUG-001`** | `09/12/2026 20:02` | Nút gạt bật/tắt Pinyin không có hiệu lực trong bài nghe | Bài nghe ZH/EN/JA (`DuoLessonScreen`, `LangLessonScreen`, `RadioScreen`) | **Tab B** | **`ĐÃ LÊN LIVE 2638d6e (+ 58a744a1) — CHỜ USER KIỂM LẠI`** |
-| **`UAT-BUG-002`** | `09/12/2026 tối` | Pinyin của chữ **`谁`** không nhất quán giữa **`shéi`** và **`shuí`** trong cùng kho bài học | Thẻ từ & câu ví dụ ZH (`content/stage-{1..4}/words.json`, `readings.json`) | **Tab C** | **`ĐÃ SỬA TRÊN ĐĨA (0 shuí / 15 shéi) — CHỜ TAB C COMMIT`** |
-| **`UAT-BUG-003`** | `09/12/2026 tối` | Modal đăng nhập báo `"Chưa cấu hình khóa Firebase"` (bản cũ `374328e`) → sau deploy `2638d6e` **đã có khoá**, còn **lỗi luồng đăng nhập Google** | `AuthModal` & `authService.ts` trên live `https://yubao.online` (`2638d6e`) | **Tab A + Tab B + Tab K** | **`HẾT LỖI THIẾU KHOÁ TRÊN 2638d6e · ĐANG SỬA LUỒNG GOOGLE`** |
+| **`UAT-BUG-002`** | `09/12/2026 tối` | Pinyin của chữ **`谁`** không nhất quán giữa **`shéi`** và **`shuí`** (+ 49 ca đa âm ngữ cảnh) | Thẻ từ & câu ví dụ ZH (`content/stage-{1..4}/words.json`, `readings.json`) | **Tab C** | **`ĐÃ VÁ & COMMIT (fad81a03) — CHỜ PUSH & USER KIỂM LẠI`** |
+| **`UAT-BUG-003`** | `09/12/2026 tối` | Modal đăng nhập báo `"Chưa cấu hình khóa Firebase"` (bản cũ `374328e`) → sau `2638d6e` **đã có khoá**, nâng cấp **đăng nhập Google Redirect trên di động/PWA** | `AuthModal` & `authService.ts` (`signInWithRedirect` / `getRedirectResult`) | **Tab B + Tab K** | **`ĐÃ VÁ & COMMIT (42a845c7) — CHỜ PUSH & USER KIỂM LẠI`** |
 
 ---
 
@@ -31,18 +31,18 @@
 - **Hiện tượng:** Cùng một từ **`谁`** (ai) nhưng chỗ hiển thị `shéi` (mục từ gốc `words.json:1511`, câu `tā shì shéi?`), chỗ khác lại hiển thị `shuí` (`nǐ de zhōng wén lǎo shī shì shuí?`, `wǒ zhèng zài gēn shuí jiǎng huà?`, `shuí yě bù gōng zuò...`), gây rối cho người mới học.
 - **Màn hình / Dạng bài:** Thẻ từ vựng, câu ví dụ & bài học Tiếng Trung (`content/stage-{1..4}/words.json` & `lessons.json`; đo trực tiếp trên cây `2638d6e1` thấy **6** vị trí `shéi` lẫn với **9** vị trí `shuí`).
 - **Tab chủ:** **Tab C** *(Nội dung / Âm thanh)*.
-- **Trạng thái:** **`ĐÃ GIAO TAB C (ĐANG THI CÔNG)`** — yêu cầu: (1) chuẩn hoá 100% `谁` về **1 cách đọc thống nhất duy nhất** trên toàn kho; (2) cắm cổng QA cứng **"một từ một cách đọc"** trong `scripts/verify-content-readings.mjs` (+ test gieo lỗi `audioBlockGates.test.ts`) để bắt mọi từ khác bị ghi 2 biến thể đọc lẫn nhau.
-- **Bằng chứng xác nhận đóng:** *(chờ commit Tab C + `qa:readings` PASS + User kiểm lại trên bản mới)*.
+- **Trạng thái:** **`ĐÃ VÁ & COMMIT (fad81a03) — CHỜ PUSH & USER KIỂM LẠI`** — Tab C đã thống nhất `9/9` `shuí → shéi`, sửa thêm 49 ca lệch đa âm ngữ cảnh (tổng **58 ca** trên `都/得/地/便宜/行/调/处/落/着`), mở rộng cổng cứng `dt2024_zhPolyphoneSentence` lên **44 luật** (`17.097/17.097` trường = `0` lỗi, `audioBlockGates.test.ts` 19/19 PASS).
+- **Bằng chứng xác nhận đóng:** Commit `fad81a03` *(chờ Push lên live & User kiểm lại Mục 2 trong [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md))*.
 
-### `UAT-BUG-003` — Modal đăng nhập: đã hết `"Chưa cấu hình khóa Firebase"` trên live `2638d6e`, đang sửa luồng đăng nhập Google
+### `UAT-BUG-003` — Modal đăng nhập: đã hết `"Chưa cấu hình khóa Firebase"` trên live `2638d6e` & đã vá luồng Google Redirect di động (`42a845c7`)
 - **Thời điểm bắt:** `09/12/2026 · tối (+07:00)` (User mở hộp thoại Đăng nhập trên `https://yubao.online`).
 - **Diễn biến 2 bước đã xác minh:**
-  1. **Vế 1 (ĐÃ XONG TRÊN LIVE `2638d6e`):** Lỗi `"Chưa cấu hình khóa Firebase."` xuất hiện do bản live cũ `374328e` build trước khi nạp 6 secret `VITE_FIREBASE_*`. Sau khi Deploy Run `#48309333168` chạy xanh lên **`2638d6e`**, Tab K đã mở kiểm trực tiếp `AuthModal` trên `https://yubao.online`: thông báo thiếu khoá **đã biến mất 100%** trên cả 3 tab `Google`/`SMS`/`Email`.
-  2. **Vế 2 (ĐANG SỬA):** Luồng bấm đăng nhập bằng nút **Google** (`src/services/authService.ts:1294-1297`, hiện dùng `signInWithPopup`) đang được xử lý tiếp để hoạt động ổn định trên cả desktop và điện thoại/PWA *(xem thêm Mục 5 `"Đăng nhập lỗi thì kiểm gì trước?"` trong [HUONG-DAN-VAN-HANH.md](HUONG-DAN-VAN-HANH.md))*.
+  1. **Vế 1 (ĐÃ XONG TRÊN LIVE `2638d6e`):** Lỗi `"Chưa cấu hình khóa Firebase."` do bản live cũ `374328e` đã **biến mất 100%** sau Deploy Run `#48309333168` (`TAB-K.md` `7465793f`).
+  2. **Vế 2 (ĐÃ VÁ & COMMIT `42a845c7` — Tab B):** Chuyển luồng Google Sign-In trên điện thoại / PWA standalone sang **`signInWithRedirect`**, xử lý đầy đủ `getRedirectResult` khi quay về app và gia cố `authDomain` (`src/services/authService.ts:1367,1434,1460,1571`).
 - **Màn hình / Dạng bài:** `AuthModal` & `src/services/authService.ts` trên `https://yubao.online`.
-- **Tab chủ:** **Tab A + Tab B** *(luồng Google Sign-In)* & **Tab K** *(xác minh live)*.
-- **Trạng thái:** **`HẾT LỖI THIẾU KHOÁ TRÊN 2638d6e · ĐANG SỬA LUỒNG GOOGLE`**.
-- **Bằng chứng xác nhận đóng:** Commit sửa luồng đăng nhập Google + deploy xanh lên `https://yubao.online` + User đăng nhập thành công bằng nút Google trên điện thoại thật.
+- **Tab chủ:** **Tab B** *(luồng Google Redirect)* & **Tab K** *(xác minh live)*.
+- **Trạng thái:** **`ĐÃ VÁ & COMMIT (42a845c7) — CHỜ PUSH & USER KIỂM LẠI`**.
+- **Bằng chứng xác nhận đóng:** Commit `42a845c7` + Push lên `https://yubao.online` + User đăng nhập Google thành công trên điện thoại theo Mục 3 của [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md).
 
 ---
 
