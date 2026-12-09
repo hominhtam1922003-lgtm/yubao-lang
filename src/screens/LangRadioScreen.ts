@@ -88,6 +88,8 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
 
   let mode: 'radio' | 'roleplay' | 'done' = 'radio';
   let playingIdx = -1;
+  let pausedAtIdx = -1;
+  let autoplayBlockedNotice = false;
   let speed: 1 | 0.72 = 1;
   let showTranscript = false;
   let rpIdx = 0;
@@ -103,9 +105,12 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
   const playSeq = (idx: number) => {
     if (idx < 0 || idx >= ep.tracks.length) {
       playingIdx = -1;
+      pausedAtIdx = -1;
       render();
       return;
     }
+    autoplayBlockedNotice = false;
+    pausedAtIdx = -1;
     playingIdx = idx;
     render();
     const tr = ep.tracks[idx];
@@ -168,8 +173,18 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
               <span>Tốc độ: ${speed === 1 ? 'Tốc độ thường (1,0×)' : 'Nghe chậm rõ ràng (0,72×)'}</span>
               ${renderAudioSourceChipHtml(lang, ep.tracks[Math.max(0, playingIdx)]?.target ?? '')}
             </div>
+            ${
+              autoplayBlockedNotice
+                ? `<div data-audio-autoplay-prompt style="margin:0 auto 14px;max-width:440px;padding:10px 13px;border-radius:12px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.45);font-size:13px;font-weight:700;color:var(--ac-ink);">🔊 Trình duyệt tạm chặn tự phát — chạm nút Phát bên dưới để nghe giọng mẫu.</div>`
+                : ''
+            }
             <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-              <button type="button" class="btn btn-comm" data-lrd-play>${playingIdx >= 0 ? 'Dừng phát' : 'Phát toàn bộ Radio'}</button>
+              ${
+                pausedAtIdx >= 0 && playingIdx < 0
+                  ? `<button type="button" class="btn btn-comm" data-radio-resume-interrupted>Tiếp tục từ câu ${pausedAtIdx + 1}/${ep.tracks.length}</button>`
+                  : ''
+              }
+              <button type="button" class="btn ${pausedAtIdx >= 0 && playingIdx < 0 ? 'btn-soft' : 'btn-comm'}" data-lrd-play>${playingIdx >= 0 ? 'Dừng phát' : 'Phát toàn bộ Radio'}</button>
               <button type="button" class="btn btn-soft" data-lrd-spd>${speed === 1 ? 'Chuyển sang chậm' : 'Chuyển tốc độ chuẩn'}</button>
               <button type="button" class="btn btn-soft" data-lrd-tr>${showTranscript ? 'Ẩn bản chép lời' : 'Hiện bản chép lời'}</button>
             </div>
@@ -200,10 +215,15 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
         </section>
       `;
 
+      shell.body.querySelector('[data-radio-resume-interrupted]')?.addEventListener('click', () => {
+        const startIdx = pausedAtIdx >= 0 ? pausedAtIdx : 0;
+        playSeq(startIdx);
+      });
       shell.body.querySelector('[data-lrd-play]')?.addEventListener('click', () => {
         if (playingIdx >= 0) {
           stopLangSpeech();
           playingIdx = -1;
+          pausedAtIdx = -1;
           render();
           return;
         }
@@ -308,9 +328,17 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
     });
   };
 
+  const unsubOsInterrupt = audioService.onOsInterrupted(() => {
+    if (disposed || mode !== 'radio' || playingIdx < 0) return;
+    pausedAtIdx = playingIdx;
+    playingIdx = -1;
+    render();
+  });
+
   render();
   return () => {
     disposed = true;
+    unsubOsInterrupt();
     playingIdx = -1;
     stopLangSpeech();
   };

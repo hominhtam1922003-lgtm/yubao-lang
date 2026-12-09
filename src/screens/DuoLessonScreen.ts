@@ -155,11 +155,22 @@ function speakFallbackZh(text: string, rate = 1): void {
   speakChineseTts(text, rate);
 }
 
-function playWordAudio(audio?: string, fallbackHanzi?: string, rate = 1): void {
+function playWordAudio(
+  audio?: string,
+  fallbackHanzi?: string,
+  rate = 1,
+  onAutoplayBlocked?: () => void,
+): void {
   stopLangSpeech();
   if (audio) {
-    void audioService.play(audio, rate).then((ok) => {
-      if (!ok && fallbackHanzi) {
+    void audioService.playDetailed(audio, { rate }).then((res) => {
+      if (res.ok) return;
+      if (res.reason === 'autoplay-blocked') {
+        // YL-064: Trình duyệt chặn tự phát không phải thiếu file -> tuyệt đối không nhảy sang TTS giọng robot
+        onAutoplayBlocked?.();
+        return;
+      }
+      if (res.reason !== 'superseded' && fallbackHanzi) {
         speakChineseTts(fallbackHanzi, rate);
       }
     });
@@ -491,6 +502,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     isSeenAnswerRetryItem: Boolean(queue[0]?.seenAnswer || queue[0]?.isRetry),
   });
   let activePromptHint: { tier: 1 | 2; label: string; text: string } | null = null;
+  let autoplayBlockedHint = false;
   let duoExplainBusy = false;
   let done = false;
   let sessionRestReached = false;
@@ -610,6 +622,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     destroyWriter();
     feedback = null;
     activePromptHint = null;
+    autoplayBlockedHint = false;
     qShownAtMs = Date.now();
     promptState = createPromptFirstItemState({
       kind: q.kind,
@@ -1095,7 +1108,17 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     ) {
       window.setTimeout(() => {
         if (disposed) return;
-        playWordAudio(nextQ.sourceWord?.audio && nextQ.audio === nextQ.sourceWord.audio && nextQ.sentenceHanzi && nextQ.sentenceHanzi !== nextQ.sourceWord.hanzi ? undefined : nextQ.audio, nextQ.sentenceHanzi ?? nextQ.hanzi, 1);
+        playWordAudio(
+          nextQ.sourceWord?.audio && nextQ.audio === nextQ.sourceWord.audio && nextQ.sentenceHanzi && nextQ.sentenceHanzi !== nextQ.sourceWord.hanzi ? undefined : nextQ.audio,
+          nextQ.sentenceHanzi ?? nextQ.hanzi,
+          1,
+          () => {
+            if (!disposed && !feedback) {
+              autoplayBlockedHint = true;
+              render();
+            }
+          },
+        );
       }, 200);
     }
   };
@@ -2065,6 +2088,14 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
               </div>`
             : ''
         }
+        ${
+          autoplayBlockedHint && !feedback
+            ? `<div data-audio-autoplay-prompt style="padding:10px 14px;border-radius:14px;background:var(--ac-sky-soft, #E0F2FE);border:1.5px solid var(--ac-sky, #0284C7);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                <span style="font-size:13.5px;font-weight:700;color:var(--ac-ink);">Trình duyệt tạm chặn tự phát âm thanh — chạm nút loa để nghe giọng bản xứ.</span>
+                <button type="button" class="btn btn-sm btn-listen" data-duo-play="1">${UI_SVG.speaker} Chạm để nghe</button>
+              </div>`
+            : ''
+        }
         ${bodyHtml}
       </div>
     `;
@@ -2285,6 +2316,10 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
 
     shell.body.querySelectorAll<HTMLElement>('[data-duo-play]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (autoplayBlockedHint) {
+          autoplayBlockedHint = false;
+          shell.body.querySelector('[data-audio-autoplay-prompt]')?.remove();
+        }
         const rate = Number(btn.dataset.duoPlay) || 1;
         playWordAudio(q.sourceWord?.audio && q.audio === q.sourceWord.audio && q.sentenceHanzi && q.sentenceHanzi !== q.sourceWord.hanzi ? undefined : q.audio, q.sentenceHanzi ?? q.hanzi, rate);
       });
@@ -2687,7 +2722,17 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   if (!showGrammarIntro && queue[0]?.audio) {
     window.setTimeout(() => {
       if (disposed) return;
-      playWordAudio(queue[0].sourceWord?.audio && queue[0].audio === queue[0].sourceWord.audio && queue[0].sentenceHanzi && queue[0].sentenceHanzi !== queue[0].sourceWord.hanzi ? undefined : queue[0].audio, queue[0].sentenceHanzi ?? queue[0].hanzi, 1);
+      playWordAudio(
+        queue[0].sourceWord?.audio && queue[0].audio === queue[0].sourceWord.audio && queue[0].sentenceHanzi && queue[0].sentenceHanzi !== queue[0].sourceWord.hanzi ? undefined : queue[0].audio,
+        queue[0].sentenceHanzi ?? queue[0].hanzi,
+        1,
+        () => {
+          if (!disposed && !feedback) {
+            autoplayBlockedHint = true;
+            render();
+          }
+        },
+      );
     }, 220);
   }
 

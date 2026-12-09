@@ -16,7 +16,6 @@ import { renderLangLessonScreen } from '../screens/LangLessonScreen';
 import { renderMockTestScreen } from '../screens/MockTestScreen';
 import { clearAllDbStores, resetDbHandle } from './db';
 import {
-  clearSessionDraft,
   loadValidSessionDraft,
   saveSessionDraft,
   SESSION_DRAFT_KEY,

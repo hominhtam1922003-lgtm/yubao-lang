@@ -1,16 +1,57 @@
 import { triggerHaptic } from '../utils/haptics';
+import {
+  configureIosPlaybackAudioSession,
+  ensureAudioContextRunning,
+  type AudioPlayFailureReason,
+  type AudioPlayResult,
+} from './audioUnlock';
 import { isSafeInternalAssetPath } from './securityGuard';
 
+export type { AudioPlayFailureReason, AudioPlayResult } from './audioUnlock';
+
 const base = import.meta.env.BASE_URL;
+const DEFAULT_STALLED_TIMEOUT_MS = 8_000;
 
 class AudioService {
   private current: HTMLAudioElement | null = null;
   private playSeq = 0;
   private audioCtx: AudioContext | null = null;
   private sfxEnabled = true;
+  private stoppedByApp = false;
+  private lastFailureReason: AudioPlayFailureReason = 'none';
+  private osInterruptListeners = new Set<() => void>();
 
   setSfxEnabled(enabled: boolean) {
     this.sfxEnabled = enabled;
+  }
+
+  getLastFailureReason(): AudioPlayFailureReason {
+    return this.lastFailureReason;
+  }
+
+  getAudioContextForUnlock(): AudioContext | null {
+    return this.audioCtx;
+  }
+
+  /**
+   * Đăng ký nhận thông báo khi hệ điều hành (cuộc gọi / Siri / thông báo iOS)
+   * bất ngờ bắn `pause` cắt ngang luồng phát hiện tại (YL-070).
+   */
+  onOsInterrupted(fn: () => void): () => void {
+    this.osInterruptListeners.add(fn);
+    return () => {
+      this.osInterruptListeners.delete(fn);
+    };
+  }
+
+  private emitOsInterrupted() {
+    for (const fn of Array.from(this.osInterruptListeners)) {
+      try {
+        fn();
+      } catch {
+        // ignore listener errors
+      }
+    }
   }
 
   resolveUrl(relPath: string): string {
@@ -29,43 +70,256 @@ class AudioService {
   stop() {
     this.playSeq += 1;
     if (this.current) {
-      this.current.pause();
-      this.current.currentTime = 0;
+      const el = this.current;
       this.current = null;
+      this.stoppedByApp = true;
+      try {
+        el.pause();
+        el.currentTime = 0;
+      } catch {
+        // ignore
+      } finally {
+        this.stoppedByApp = false;
+      }
     }
   }
 
-  async play(relPath: string, rate = 1, onEnd?: () => void): Promise<boolean> {
+  /**
+   * Phát file audio có phân biệt rõ nguyên nhân lỗi (YL-064 / YL-066 / YL-070):
+   * - `NotAllowedError` -> `reason: 'autoplay-blocked'`, 0 lần retry (tránh rơi lặng sang TTS).
+   * - Lỗi mạng/giải mã hoặc `stalled` vượt `timeoutMs` -> tự retry tối đa 1 lần khi đang online (`YL-066`).
+   * - OS bắn `pause` bất ngờ (cuộc gọi/Siri) -> `reason: 'interrupted-by-os'` & bắn `onOsInterrupted` (`YL-070`).
+   */
+  async playDetailed(
+    relPath: string,
+    opts?: {
+      rate?: number;
+      onEnd?: () => void;
+      timeoutMs?: number;
+      maxRetries?: number;
+    },
+  ): Promise<AudioPlayResult> {
+    const rate = opts?.rate ?? 1;
+    const onEnd = opts?.onEnd;
+    const timeoutMs = Math.max(20, opts?.timeoutMs ?? DEFAULT_STALLED_TIMEOUT_MS);
+    const maxRetries = opts?.maxRetries ?? 1;
+
     this.stop();
     const seq = this.playSeq;
+    this.lastFailureReason = 'none';
+
     if (typeof Audio === 'undefined' || !relPath || !isSafeInternalAssetPath(relPath)) {
+      this.lastFailureReason = 'invalid-path';
       onEnd?.();
-      return false;
+      return { ok: false, reason: 'invalid-path', retried: false };
     }
-    const audio = new Audio(this.resolveUrl(relPath));
-    audio.setAttribute?.('playsinline', '');
-    audio.playbackRate = Math.max(0.5, Math.min(2, rate));
-    this.current = audio;
-    let finished = false;
-    const finish = () => {
-      if (finished) return;
-      finished = true;
-      if (this.current === audio) this.current = null;
-      if (seq === this.playSeq) onEnd?.();
-    };
-    audio.addEventListener('ended', finish, { once: true });
-    audio.addEventListener('error', finish, { once: true });
-    try {
-      await audio.play();
-      if (seq !== this.playSeq) {
-        audio.pause();
-        return false;
-      }
-      return true;
-    } catch {
-      finish();
-      return false;
+
+    configureIosPlaybackAudioSession();
+
+    const attemptOnce = (isRetry: boolean): Promise<AudioPlayResult> =>
+      new Promise<AudioPlayResult>((resolve) => {
+        if (seq !== this.playSeq) {
+          resolve({ ok: false, reason: 'superseded', retried: isRetry });
+          return;
+        }
+        const url = isRetry ? `${this.resolveUrl(relPath)}${relPath.includes('?') ? '&' : '?'}retry=1` : this.resolveUrl(relPath);
+        const audio = new Audio(url);
+        audio.setAttribute?.('playsinline', '');
+        audio.playbackRate = Math.max(0.5, Math.min(2, rate));
+        this.current = audio;
+
+        let playSettled = false;
+        let endedHandled = false;
+        let watchdogId: ReturnType<typeof setTimeout> | null = null;
+
+        const clearWatchdog = () => {
+          if (watchdogId !== null) {
+            clearTimeout(watchdogId);
+            watchdogId = null;
+          }
+        };
+
+        const cleanupPlayback = (fireOnEnd: boolean) => {
+          clearWatchdog();
+          if (this.current === audio) this.current = null;
+          if (fireOnEnd && !endedHandled) {
+            endedHandled = true;
+            if (seq === this.playSeq) onEnd?.();
+          }
+        };
+
+        const settlePlay = (res: AudioPlayResult) => {
+          if (playSettled) return;
+          playSettled = true;
+          clearWatchdog();
+          resolve(res);
+        };
+
+        const armWatchdog = () => {
+          clearWatchdog();
+          watchdogId = setTimeout(() => {
+            if (seq !== this.playSeq) {
+              settlePlay({ ok: false, reason: 'superseded', retried: isRetry });
+              return;
+            }
+            this.stoppedByApp = true;
+            try {
+              audio.pause();
+            } catch {
+              // ignore
+            } finally {
+              this.stoppedByApp = false;
+            }
+            this.lastFailureReason = 'stalled-timeout';
+            if (!playSettled) {
+              cleanupPlayback(false);
+              settlePlay({ ok: false, reason: 'stalled-timeout', retried: isRetry });
+            } else {
+              cleanupPlayback(true);
+            }
+          }, timeoutMs);
+        };
+
+        audio.addEventListener(
+          'ended',
+          () => {
+            cleanupPlayback(true);
+          },
+          { once: true },
+        );
+
+        audio.addEventListener(
+          'error',
+          () => {
+            if (!playSettled) {
+              cleanupPlayback(false);
+              this.lastFailureReason = 'network-or-decode';
+              settlePlay({ ok: false, reason: 'network-or-decode', retried: isRetry });
+            } else {
+              this.lastFailureReason = 'network-or-decode';
+              cleanupPlayback(true);
+            }
+          },
+          { once: true },
+        );
+
+        audio.addEventListener('stalled', () => {
+          if (seq === this.playSeq && !endedHandled) {
+            armWatchdog();
+          }
+        });
+
+        audio.addEventListener('playing', () => {
+          clearWatchdog();
+        });
+
+        audio.addEventListener('pause', () => {
+          // YL-070: Cuộc gọi / Siri / OS tự tạm dừng phát (không phải do app gọi stop() hoặc hết bài)
+          if (!audio.ended && !this.stoppedByApp && seq === this.playSeq && playSettled && !endedHandled) {
+            clearWatchdog();
+            if (this.current === audio) this.current = null;
+            endedHandled = true;
+            this.lastFailureReason = 'interrupted-by-os';
+            this.emitOsInterrupted();
+          }
+        });
+
+        // Bảo vệ khi audio.play() bị treo vĩnh viễn không resolve/reject (mạng rớt / stalled)
+        armWatchdog();
+
+        let playPromise: Promise<void> | undefined;
+        try {
+          playPromise = audio.play();
+        } catch (syncErr) {
+          const errName = (syncErr as { name?: string })?.name ?? '';
+          const reason: AudioPlayFailureReason = errName === 'NotAllowedError' ? 'autoplay-blocked' : 'network-or-decode';
+          this.lastFailureReason = reason;
+          cleanupPlayback(false);
+          settlePlay({ ok: false, reason, retried: isRetry });
+          return;
+        }
+
+        if (!playPromise || typeof playPromise.then !== 'function') {
+          if (seq !== this.playSeq) {
+            this.stoppedByApp = true;
+            try {
+              audio.pause();
+            } finally {
+              this.stoppedByApp = false;
+            }
+            cleanupPlayback(false);
+            settlePlay({ ok: false, reason: 'superseded', retried: isRetry });
+            return;
+          }
+          clearWatchdog();
+          settlePlay({ ok: true, reason: 'none', retried: isRetry });
+          return;
+        }
+
+        playPromise
+          .then(() => {
+            if (seq !== this.playSeq) {
+              this.stoppedByApp = true;
+              try {
+                audio.pause();
+              } finally {
+                this.stoppedByApp = false;
+              }
+              cleanupPlayback(false);
+              settlePlay({ ok: false, reason: 'superseded', retried: isRetry });
+              return;
+            }
+            if (playSettled) {
+              // Đã quá hạn watchdog -> dừng ngay âm thanh tới muộn
+              this.stoppedByApp = true;
+              try {
+                audio.pause();
+              } finally {
+                this.stoppedByApp = false;
+              }
+              return;
+            }
+            clearWatchdog();
+            this.lastFailureReason = 'none';
+            settlePlay({ ok: true, reason: 'none', retried: isRetry });
+          })
+          .catch((err) => {
+            const errName = (err as { name?: string })?.name ?? '';
+            const reason: AudioPlayFailureReason =
+              seq !== this.playSeq
+                ? 'superseded'
+                : errName === 'NotAllowedError'
+                  ? 'autoplay-blocked'
+                  : 'network-or-decode';
+            this.lastFailureReason = reason;
+            cleanupPlayback(false);
+            settlePlay({ ok: false, reason, retried: isRetry });
+          });
+      });
+
+    let res = await attemptOnce(false);
+    // YL-066: Retry đúng 1 lần khi lỗi mạng/stalled và đang online; TUYỆT ĐỐI không retry khi autoplay-blocked / superseded!
+    const isOnline = typeof navigator === 'undefined' || navigator.onLine !== false;
+    if (
+      !res.ok &&
+      maxRetries > 0 &&
+      isOnline &&
+      (res.reason === 'network-or-decode' || res.reason === 'stalled-timeout') &&
+      seq === this.playSeq
+    ) {
+      res = await attemptOnce(true);
     }
+
+    if (!res.ok && res.reason !== 'superseded' && res.reason !== 'autoplay-blocked' && seq === this.playSeq) {
+      onEnd?.();
+    }
+    return res;
+  }
+
+  /** Giữ 100% tương thích ngược cho mọi caller hiện hành. */
+  async play(relPath: string, rate = 1, onEnd?: () => void): Promise<boolean> {
+    const res = await this.playDetailed(relPath, { rate, onEnd });
+    return res.ok;
   }
 
   async playSequence(relPaths: string[], rate = 1, onEnd?: () => void): Promise<boolean> {
@@ -103,10 +357,26 @@ class AudioService {
 
   private getCtx(): AudioContext | null {
     if (!this.sfxEnabled || typeof window === 'undefined') return null;
+    if (this.audioCtx) return this.audioCtx;
     const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctor) return null;
-    if (!this.audioCtx) this.audioCtx = new Ctor();
+    this.audioCtx = new Ctor();
+    try {
+      this.audioCtx.onstatechange = () => {
+        const st = this.audioCtx?.state as string | undefined;
+        if (st === 'interrupted') {
+          this.emitOsInterrupted();
+        }
+      };
+    } catch {
+      // ignore in mock environments
+    }
     return this.audioCtx;
+  }
+
+  /** Dùng cho kiểm thử tự động (chèn mock AudioContext có state = 'interrupted'). */
+  setAudioContextForTests(ctx: AudioContext | null) {
+    this.audioCtx = ctx;
   }
 
   playSfx(kind: 'pop' | 'ok' | 'err' | 'coin' | 'cheer') {
@@ -115,8 +385,10 @@ class AudioService {
     );
     const ctx = this.getCtx();
     if (!ctx) return;
-    if (ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
+    // YL-064: Đánh thức cả 'suspended' lẫn 'interrupted' (trạng thái đặc thù iOS Safari)
+    const st = ctx.state as string;
+    if (st === 'suspended' || st === 'interrupted') {
+      void ensureAudioContextRunning(ctx);
     }
     const now = ctx.currentTime;
 

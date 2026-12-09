@@ -51,9 +51,9 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-043 | Vòng nghe chưa chuẩn hoá: Radio hiện transcript ngay + phát bằng Web Speech TTS |  |  | CHƯA LÀM *(N đã xử lý + đặc tả SPEC-YL-043, chờ Gaia duyệt)* |
 | YL-044 | 2 file EN bị cắt cụt ở "o'clock" — audio đọc ra "backslash", tra cứu không bao g |  |  | ĐÃ ĐÓNG |
 | YL-045 | 246 câu ZH đọc quá nhanh cho cấp độ (gồm 37 câu HSK 1) | C |  | ĐÃ ĐÓNG |
-| YL-046 | Thanh 3 của giọng mẫu: có võng nhưng phần lớn nông — 1 file nhòe hẳn thành thanh |  |  | CHƯA LÀM *(N đã xử lý + đặc tả SPEC-YL-046, chờ Gaia duyệt)* |
+| YL-046 | Thanh 3 của giọng mẫu: có võng nhưng phần lớn nông — 1 file nhòe hẳn thành thanh | C |  | ĐANG LÀM *(theo đặc tả SPEC-YL-046)* |
 | YL-047 | File ZH từ đơn từng "ASR không kết luận được" — hoá ra mù ở phép đo, không phải  |  |  | ĐÃ ĐÓNG |
-| YL-048 | Tên riêng Latin trong câu ZH bị đọc như âm tiết Hán |  |  | CHƯA LÀM *(N đã xử lý + đặc tả SPEC-YL-048, chờ Gaia duyệt)* |
+| YL-048 | Tên riêng Latin trong câu ZH bị đọc như âm tiết Hán | C |  | ĐANG LÀM *(theo đặc tả SPEC-YL-048)* |
 | YL-049 | Pipeline sinh audio qua kênh Edge không chính thức, không cổng ASR-ngược trong C | C |  | ĐÃ ĐÓNG |
 | YL-050 | FSRS chưa phải lịch ôn duy nhất — 3 cơ chế ôn song song không qua FSRS | A |  | ĐÃ ĐÓNG |
 | YL-052 | Mở link từ Zalo/Facebook/Messenger — webview chặn mic và storage | B |  | CHỜ NGHIỆM THU *(theo đặc tả SPEC-YL-052)* |
@@ -67,14 +67,14 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-060 | Chặn cookie/storage bên thứ ba, nhúng iframe vỡ luồng học |  |  | ĐÃ ĐÓNG |
 | YL-061 | Lockdown Mode/giới hạn phụ huynh/MDM chặn Web Audio và mic |  |  | ĐÃ ĐÓNG *(chấp nhận rủi ro — Gaia duyệt theo uỷ quyền của user 09/12/2026, đã rà từng mã)* |
 | YL-062 | Thông báo nhắc ôn không bao giờ tới dù đã cấp quyền |  |  | ĐÃ RÚT |
-| YL-063 | Gạt im lặng (silent switch) làm mất tiếng phần phát bằng Web Audio | B |  | ĐANG LÀM *(gộp theo SPEC-YL-064)* |
-| YL-064 | Autoplay bị chặn + AudioContext kẹt suspended/interrupted — bấm nghe lần đầu khô | B |  | ĐANG LÀM *(theo SPEC-YL-064)* |
+| YL-063 | Gạt im lặng (silent switch) làm mất tiếng phần phát bằng Web Audio | B |  | CHỜ NGHIỆM THU *(gộp theo SPEC-YL-064: audioSession='playback' + ưu tiên `<audio playsinline>` + test)* |
+| YL-064 | Autoplay bị chặn + AudioContext kẹt suspended/interrupted — bấm nghe lần đầu khô | B |  | CHỜ NGHIỆM THU *(theo SPEC-YL-064: audioUnlock + playDetailed + không fallback TTS khi NotAllowedError + test 5/5 PASS)* |
 | YL-065 | Tai nghe Bluetooth/AirPods đổi route giữa chừng làm ngắt/lệch tiếng |  |  | ĐÃ ĐÓNG *(chấp nhận rủi ro — Gaia duyệt theo uỷ quyền của user 09/12/2026, đã rà từng mã)* |
-| YL-066 | File audio tải dở/mạng chập chờn phát rè, cụt, im lặng | B |  | ĐANG LÀM *(gộp theo SPEC-YL-064)* |
+| YL-066 | File audio tải dở/mạng chập chờn phát rè, cụt, im lặng | B |  | CHỜ NGHIỆM THU *(gộp theo SPEC-YL-064: watchdog stalled + retry 1 lần khi online + test)* |
 | YL-067 | Âm lượng không chuẩn hoá giữa các file — câu to câu nhỏ | C |  | ĐÃ ĐÓNG |
 | YL-068 | Cache audio cũ sống mãi sau khi đã thay file đã sửa |  |  | ĐÃ ĐÓNG |
 | YL-069 | Bấm nhanh/bấm trùng: hai file phát chồng nhau |  |  | ĐÃ ĐÓNG |
-| YL-070 | Nghe điện thoại/Siri/thông báo cắt ngang rồi không phát tiếp | B |  | ĐANG LÀM *(gộp theo SPEC-YL-064)* |
+| YL-070 | Nghe điện thoại/Siri/thông báo cắt ngang rồi không phát tiếp | B |  | CHỜ NGHIỆM THU *(gộp theo SPEC-YL-064: phát hiện OS pause + nút tiếp tục đúng câu ở RadioScreen/LangRadioScreen + test)* |
 | YL-071 | Bản ghi người học câm/rè do mic sai nguồn, AGC Safari, ồn nền |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-072 | File audio 404/thiếu trong gói nội dung (câu có chữ không tiếng) |  |  | ĐÃ ĐÓNG |
 | YL-073 | TTS đọc sai cách đọc đa âm ZH / kanji JA theo ngữ cảnh ở các file chưa đối chiếu | C |  | CHỜ NGHIỆM THU *(N đã xử lý, chờ Gaia duyệt)* |

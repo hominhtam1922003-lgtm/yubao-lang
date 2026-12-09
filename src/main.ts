@@ -11,8 +11,11 @@ import '@fontsource/be-vietnam-pro/latin-800.css';
 import '@fontsource/noto-sans-sc/chinese-simplified-400.css';
 import '@fontsource/noto-sans-sc/chinese-simplified-700.css';
 import './styles/app.css';
+import { audioService } from './services/audioPlayer';
+import { installGlobalAudioUnlockHook } from './services/audioUnlock';
 import { initAuthService } from './services/authService';
 import { initStoragePersistenceHooks } from './services/cacheBudgetManager';
+import { getRecorderAudioContextForUnlock } from './services/recorder';
 import { startRouter } from './router';
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
@@ -26,6 +29,12 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 
 // DT2-019: Xin quyền lưu bền (navigator.storage.persist) sau tương tác đầu & đọc chẩn đoán bộ nhớ
 initStoragePersistenceHooks();
+
+// YL-064: Hook mở khóa AudioContext (cả suspended & interrupted trên iOS Safari) ngay lần chạm/phím đầu tiên
+installGlobalAudioUnlockHook(() => [
+  audioService.getAudioContextForUnlock(),
+  getRecorderAudioContextForUnlock(),
+]);
 
 // Khởi động Auth + Cloud Sync ngay lập tức (bất đồng bộ, không chặn màn hình đầu tiên, bỏ cửa sổ đua 400ms — DT2-057)
 void initAuthService();

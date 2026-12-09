@@ -1,3 +1,5 @@
+import { audioService } from './audioPlayer';
+import { configureIosPlaybackAudioSession, ensureAudioContextRunning } from './audioUnlock';
 import { detectInAppBrowser } from './platformEnv';
 import { safeStorageGetItem, safeStorageRemoveItem, safeStorageSetItem } from './storageGuard';
 import { clampFutureDeadlineMs, getTrustedNowMs } from './trustedClock';
@@ -222,20 +224,52 @@ export function stopRecordedPlayback(): void {
 }
 
 /**
- * Phát lại bản thu an toàn tuyệt đối trên iPadOS/iOS Safari, Chrome iOS, Android & Desktop:
- * 1) Ưu tiên Web Audio API (AudioBuffer đã lưu sẵn hoặc decodeAudioData) — vượt qua mọi lỗi blob MP4 của WebKit.
- * 2) Dự phòng bằng phần tử <audio playsinline> sạch (KHÔNG gán currentTime = 0 trước khi nạp metadata).
+ * Phát lại bản thu an toàn tuyệt đối trên iPadOS/iOS Safari, Chrome iOS, Android & Desktop (YL-063 + YL-064):
+ * 1) Dừng ngay giọng mẫu đang phát qua `audioService.stop()` để chống phát chồng (YL-069).
+ * 2) Đặt `navigator.audioSession.type = 'playback'` (iOS 17+) và ưu tiên `<audio playsinline>`
+ *    kênh Media để phát tiếng bình thường ngay cả khi iPhone gạt nút im lặng (YL-063).
+ * 3) Fallback sang Web Audio API (`AudioBufferSourceNode` + `ensureAudioContextRunning` xử lý cả `'suspended'` và `'interrupted'`)
+ *    nếu `<audio>.play()` ném lỗi giải mã trên WebKit cũ.
  */
+export function getRecorderAudioContextForUnlock(): AudioContext | null {
+  return sharedAudioCtx;
+}
+
 export async function playRecordedAudio(url: string): Promise<boolean> {
   if (!url) return false;
+  audioService.stop();
   stopRecordedPlayback();
+  configureIosPlaybackAudioSession();
 
+  // 1) Ưu tiên <audio playsinline> kênh Media (vượt nút gạt im lặng iPhone — YL-063)
+  if (typeof Audio !== 'undefined') {
+    try {
+      const el = new Audio();
+      el.setAttribute?.('playsinline', '');
+      el.preload = 'auto';
+      el.src = url;
+      activeHtmlAudio = el;
+      el.load?.();
+      await el.play();
+      return true;
+    } catch {
+      if (activeHtmlAudio) {
+        try {
+          activeHtmlAudio.pause();
+        } catch {
+          // ignore
+        }
+        activeHtmlAudio = null;
+      }
+      // Rơi xuống Web Audio API bên dưới
+    }
+  }
+
+  // 2) Fallback Web Audio API (xử lý cả 'suspended' và 'interrupted' — YL-064)
   const ctx = getAudioContext();
   if (ctx) {
     try {
-      if (ctx.state === 'suspended') {
-        await ctx.resume();
-      }
+      await ensureAudioContextRunning(ctx);
       let audioBuf = recordedBufferCache.get(url);
       if (!audioBuf) {
         const res = await fetch(url);
@@ -257,22 +291,10 @@ export async function playRecordedAudio(url: string): Promise<boolean> {
         return true;
       }
     } catch {
-      // Rơi xuống HTMLAudioElement bên dưới
+      return false;
     }
   }
-
-  try {
-    const el = new Audio();
-    el.setAttribute('playsinline', '');
-    el.preload = 'auto';
-    el.src = url;
-    activeHtmlAudio = el;
-    el.load();
-    await el.play();
-    return true;
-  } catch {
-    return false;
-  }
+  return false;
 }
 
 export function createShadowRecorder(): ShadowRecorder {
@@ -357,15 +379,9 @@ export function createShadowRecorder(): ShadowRecorder {
       recorder = null;
       usingPcm = false;
 
-      // Mở khóa AudioContext ngay trong cử chỉ chạm đầu tiên (bắt buộc trên iOS/iPadOS)
+      // Mở khóa AudioContext (xử lý cả 'suspended' và 'interrupted' — YL-064) ngay trong cử chỉ chạm đầu tiên
       const ctx = getAudioContext();
-      if (ctx && ctx.state === 'suspended') {
-        try {
-          await ctx.resume();
-        } catch {
-          // ignore
-        }
-      }
+      await ensureAudioContextRunning(ctx);
 
       try {
         stream = await navigator.mediaDevices.getUserMedia({
@@ -384,14 +400,8 @@ export function createShadowRecorder(): ShadowRecorder {
         }
       }
 
-      // Đảm bảo AudioContext đã thực sự `running` SAU khi hộp thoại xin quyền micro đóng lại
-      if (ctx && ctx.state === 'suspended') {
-        try {
-          await ctx.resume();
-        } catch {
-          // ignore
-        }
-      }
+      // Đảm bảo AudioContext đã thực sự `running` SAU khi hộp thoại xin quyền micro đóng lại (YL-064)
+      await ensureAudioContextRunning(ctx);
 
       // Ưu tiên thu PCM WAV trực tiếp qua Web Audio API chỉ khi AudioContext đang chạy (tránh bị 0 mẫu khi suspended)
       if (ctx && ctx.state === 'running' && typeof ctx.createScriptProcessor === 'function') {

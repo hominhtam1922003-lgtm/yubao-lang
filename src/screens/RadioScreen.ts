@@ -119,6 +119,8 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
   let mode: 'radio' | 'roleplay' | 'done' | 'empty' =
     tracks.length > 0 ? 'radio' : roleplayTurns.length > 0 ? 'roleplay' : 'empty';
   let playingIdx = -1;
+  let pausedAtIdx = -1;
+  let autoplayBlockedNotice = false;
   let speed: 1 | 0.75 = 1;
   let showTranscript = false;
   let rpIdx = 0;
@@ -131,9 +133,12 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
   const playTrackSeq = (idx: number) => {
     if (idx < 0 || idx >= tracks.length) {
       playingIdx = -1;
+      pausedAtIdx = -1;
       render();
       return;
     }
+    autoplayBlockedNotice = false;
+    pausedAtIdx = -1;
     playingIdx = idx;
     render();
     const tr = tracks[idx];
@@ -155,7 +160,16 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
     }
     stopLangSpeech();
     void audioService.play(src, speed === 0.75 && !tr.audioSlow ? 0.75 : 1, nextAfter).then((ok) => {
-      if (!ok && playingIdx === idx && tr.hanzi) {
+      if (ok || playingIdx !== idx) return;
+      // YL-064: Bị chặn Autoplay -> TUYỆT ĐỐI không rơi sang giọng máy TTS!
+      if (audioService.getLastFailureReason() === 'autoplay-blocked') {
+        pausedAtIdx = idx;
+        playingIdx = -1;
+        autoplayBlockedNotice = true;
+        if (!disposed) render();
+        return;
+      }
+      if (tr.hanzi) {
         speakChineseTts(tr.hanzi, speed === 0.75 ? 0.75 : 1, nextAfter);
       }
     });
@@ -244,8 +258,18 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
               ${playingIdx >= 0 ? `Đang phát lượt ${playingIdx + 1}/${tracks.length} · ${escapeHtml(tracks[playingIdx]?.speaker ?? 'Phát thanh viên')}` : 'Bấm Phát Radio để nghe toàn bộ cuộc trò chuyện'}
             </div>
             <div style="font-size:13px;color:var(--ac-muted);margin-bottom:16px;">Tốc độ hiện tại: ${speed === 1 ? 'Tốc độ thường (1,0×)' : 'Nghe chậm rõ thanh điệu'}</div>
+            ${
+              autoplayBlockedNotice
+                ? `<div data-audio-autoplay-prompt style="margin:0 auto 14px;max-width:440px;padding:10px 13px;border-radius:12px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.45);font-size:13px;font-weight:700;color:var(--ac-ink);">🔊 Trình duyệt tạm chặn tự phát — chạm nút Phát bên dưới để nghe giọng mẫu.</div>`
+                : ''
+            }
             <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-              <button type="button" class="btn btn-comm" data-rd-play-all>${playingIdx >= 0 ? 'Dừng phát' : 'Phát toàn bộ Radio'}</button>
+              ${
+                pausedAtIdx >= 0 && playingIdx < 0
+                  ? `<button type="button" class="btn btn-comm" data-radio-resume-interrupted>Tiếp tục từ câu ${pausedAtIdx + 1}/${tracks.length}</button>`
+                  : ''
+              }
+              <button type="button" class="btn ${pausedAtIdx >= 0 && playingIdx < 0 ? 'btn-soft' : 'btn-comm'}" data-rd-play-all>${playingIdx >= 0 ? 'Dừng phát' : 'Phát toàn bộ Radio'}</button>
               <button type="button" class="btn btn-soft" data-rd-speed>${speed === 1 ? 'Chuyển sang chậm' : 'Chuyển tốc độ chuẩn'}</button>
               <button type="button" class="btn btn-soft" data-rd-toggle-tr>${showTranscript ? 'Ẩn bản chép lời' : 'Hiện bản chép lời'}</button>
             </div>
@@ -280,10 +304,15 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
         </section>
       `;
 
+      shell.body.querySelector('[data-radio-resume-interrupted]')?.addEventListener('click', () => {
+        const startIdx = pausedAtIdx >= 0 ? pausedAtIdx : 0;
+        playTrackSeq(startIdx);
+      });
       shell.body.querySelector('[data-rd-play-all]')?.addEventListener('click', () => {
         if (playingIdx >= 0) {
           audioService.stop();
           playingIdx = -1;
+          pausedAtIdx = -1;
           render();
           return;
         }
@@ -307,7 +336,16 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
           const playRate = speed === 0.75 && !tr.audioSlow ? 0.75 : 1;
           if (src) {
             void audioService.play(src, playRate).then((ok) => {
-              if (!ok && tr.hanzi) speakChineseTts(tr.hanzi, playRate);
+              if (!ok) {
+                if (audioService.getLastFailureReason() === 'autoplay-blocked') {
+                  autoplayBlockedNotice = true;
+                  pausedAtIdx = i;
+                  playingIdx = -1;
+                  if (!disposed) render();
+                  return;
+                }
+                if (tr.hanzi) speakChineseTts(tr.hanzi, playRate);
+              }
             });
           } else if (tr.hanzi) {
             speakChineseTts(tr.hanzi, playRate);
@@ -434,9 +472,17 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
     });
   };
 
+  const unsubOsInterrupt = audioService.onOsInterrupted(() => {
+    if (disposed || mode !== 'radio' || playingIdx < 0) return;
+    pausedAtIdx = playingIdx;
+    playingIdx = -1;
+    render();
+  });
+
   render();
   return () => {
     disposed = true;
+    unsubOsInterrupt();
     playingIdx = -1;
     stopLangSpeech();
     audioService.stop();
