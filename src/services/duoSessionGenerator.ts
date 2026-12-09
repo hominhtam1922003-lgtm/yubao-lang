@@ -9,6 +9,7 @@
  */
 
 import type { RadicalsBundle } from './contentLoader';
+import zhTone3Catalog from '../data/zhTone3Catalog.json';
 import {
   analyzeZhDistractorRelation,
   inferPrebakedZhOptionDiag,
@@ -363,15 +364,90 @@ export function gradeChineseInput(
   return gradeChineseAnswer(userRaw, expectedHanzi, expectedPinyin);
 }
 
+const TONE3_DEEP_WORD_IDS = new Set<string>(zhTone3Catalog.deepWordIds);
+const TONE3_SHALLOW_WORD_IDS = new Set<string>(zhTone3Catalog.shallowWordIds);
+const TONE3_REJECTED_WORD_IDS = new Set<string>(zhTone3Catalog.rejectedWordIds);
+
+export type Tone3SampleTier = 'deep' | 'shallow' | 'reject' | 'unclassified';
+
+/** Tra hạng chất lượng F0 đo thật của từ đơn thanh 3 theo `zhTone3Catalog.json` (YL-046). */
+export function getTone3SampleTier(wordId: string): Tone3SampleTier {
+  if (TONE3_REJECTED_WORD_IDS.has(wordId)) return 'reject';
+  if (TONE3_DEEP_WORD_IDS.has(wordId)) return 'deep';
+  if (TONE3_SHALLOW_WORD_IDS.has(wordId)) return 'shallow';
+  return 'unclassified';
+}
+
 /**
- * Xây câu hỏi nhận diện thanh điệu đơn (`tone-identify`) đúng quy ước thanh nhẹ (YL-009):
+ * Kiểm tra một từ có đủ chuẩn làm mẫu dạy thanh 3 trong `tone-identify` / module thanh điệu hay không (YL-046).
+ * Trả `false` tuyệt đối với mọi ID thuộc `rejectedWordIds` trong `src/data/zhTone3Catalog.json`.
+ */
+export function isEligibleTone3TeachingSample(wordId: string): boolean {
+  return !TONE3_REJECTED_WORD_IDS.has(wordId);
+}
+
+/**
+ * Loại 100% từ thuộc `rejectedWordIds` và ưu tiên nhóm `deepWordIds` lên đầu trước khi chọn mẫu dạy thanh 3 (YL-046).
+ */
+export function prioritizeDeepTone3Samples<T extends Pick<WordItem, 'id'>>(words: readonly T[]): T[] {
+  const deep: T[] = [];
+  const otherEligible: T[] = [];
+  const shallow: T[] = [];
+  for (const w of words) {
+    if (!isEligibleTone3TeachingSample(w.id)) continue;
+    if (TONE3_DEEP_WORD_IDS.has(w.id)) {
+      deep.push(w);
+    } else if (TONE3_SHALLOW_WORD_IDS.has(w.id)) {
+      shallow.push(w);
+    } else {
+      otherEligible.push(w);
+    }
+  }
+  return [...deep, ...otherEligible, ...shallow];
+}
+
+/**
+ * Chọn 1 từ mẫu hợp lệ cho bài `tone-identify` từ tập ứng viên (YL-046):
+ * - Cấm tuyệt đối mọi từ thuộc `rejectedWordIds`.
+ * - Ưu tiên chọn xoay vòng theo `seed` trong nhóm `deepWordIds` nếu có, tránh chọn từ nông (`shallowWordIds`) khi còn mẫu sâu.
+ */
+export function pickEligibleToneIdentifyWord(
+  candidates: readonly WordItem[],
+  seed = 0,
+  fallbackPool?: readonly WordItem[],
+): WordItem | null {
+  const selectFrom = (list: readonly WordItem[]): WordItem | null => {
+    const eligible = prioritizeDeepTone3Samples(list);
+    if (eligible.length === 0) return null;
+    const deepOnly = eligible.filter((w) => TONE3_DEEP_WORD_IDS.has(w.id));
+    if (deepOnly.length > 0) {
+      return deepOnly[Math.abs(seed) % deepOnly.length];
+    }
+    const nonShallow = eligible.filter((w) => !TONE3_SHALLOW_WORD_IDS.has(w.id));
+    const bucket = nonShallow.length > 0 ? nonShallow : eligible;
+    return bucket[Math.abs(seed) % bucket.length];
+  };
+  return selectFrom(candidates) ?? (fallbackPool ? selectFrom(fallbackPool) : null);
+}
+
+/**
+ * Xây câu hỏi nhận diện thanh điệu đơn (`tone-identify`) đúng quy ước thanh nhẹ (YL-009)
+ * và lọc mẫu thanh 3 đạt chuẩn F0 theo `zhTone3Catalog.json` (YL-046):
  * - TUYỆT ĐỐI không ép thanh nhẹ (5) về Thanh 1!
  * - Có phương án Thanh nhẹ ('5') riêng biệt để chấm đúng khái niệm.
  * - Dùng thanh bề mặt sau biến điệu khi từ có nhiều âm tiết.
+ * - Nếu `toneWord` nằm trong `rejectedWordIds` và có `fallbackPool`, tự động thay bằng mẫu hợp lệ (ưu tiên `deepWordIds`).
  */
-export function buildToneIdentifyQuestion(toneWord: WordItem): DuoQuestion {
-  const surfaceTones = computeSurfaceTones(toneWord.hanzi, toneWord.pinyin);
-  const rawTones = detectAllTones(toneWord.pinyin);
+export function buildToneIdentifyQuestion(
+  toneWord: WordItem,
+  fallbackPool?: readonly WordItem[],
+  seed = 0,
+): DuoQuestion {
+  const resolvedWord = isEligibleTone3TeachingSample(toneWord.id)
+    ? toneWord
+    : (fallbackPool ? pickEligibleToneIdentifyWord(fallbackPool, seed) : null) ?? toneWord;
+  const surfaceTones = computeSurfaceTones(resolvedWord.hanzi, resolvedWord.pinyin);
+  const rawTones = detectAllTones(resolvedWord.pinyin);
   const t1 = surfaceTones[0] ?? rawTones[0] ?? 5;
   const ansTone = String(t1);
   const toneOpts: DuoOption[] = [
@@ -387,18 +463,18 @@ export function buildToneIdentifyQuestion(toneWord: WordItem): DuoQuestion {
   );
   const toneLabel = t1 === 5 ? 'Thanh nhẹ (không dấu thanh)' : `Thanh ${t1}`;
   return {
-    id: `duo-tone-${toneWord.id}`,
+    id: `duo-tone-${resolvedWord.id}`,
     kind: 'tone-identify',
     badge: 'Luyện tai · Thanh điệu',
-    promptVi: `Nghe và chọn đúng thanh điệu của "${toneWord.hanzi}":`,
-    hanzi: toneWord.hanzi,
-    pinyin: toneWord.pinyin,
-    meaningVi: toneWord.meaningVi,
-    audio: toneWord.audio,
+    promptVi: `Nghe và chọn đúng thanh điệu của "${resolvedWord.hanzi}":`,
+    hanzi: resolvedWord.hanzi,
+    pinyin: resolvedWord.pinyin,
+    meaningVi: resolvedWord.meaningVi,
+    audio: resolvedWord.audio,
     options: toneOpts,
     answer: ansTone,
-    explainVi: `"${toneWord.hanzi}" đọc là ${toneWord.pinyin} — mang ${toneLabel}.`,
-    sourceWord: toneWord,
+    explainVi: `"${resolvedWord.hanzi}" đọc là ${resolvedWord.pinyin} — mang ${toneLabel}.`,
+    sourceWord: resolvedWord,
     hidePinyinBeforeAnswer: true,
   };
 }
@@ -1169,8 +1245,11 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
         sourceWord: twoSylWord,
         hidePinyinBeforeAnswer: true,
       });
-    } else if (sessionWords[0]) {
-      qs.push(buildToneIdentifyQuestion(sessionWords[0]));
+    } else if (sessionWords.length > 0) {
+      const toneCandidate = pickEligibleToneIdentifyWord(sessionWords, seed + 43, effectiveAllowedPool);
+      if (toneCandidate) {
+        qs.push(buildToneIdentifyQuestion(toneCandidate, effectiveAllowedPool, seed + 43));
+      }
     }
   }
 
