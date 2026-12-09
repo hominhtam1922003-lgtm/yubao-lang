@@ -19,7 +19,8 @@
 | Đợt 2 | `YL-060 → YL-079` | 20 | 10 | 2 | 7 | 1 | Hoàn tất, chờ Gaia duyệt |
 | Đợt 3 | `YL-080 → YL-099` | 20 | 10 | 3 | 7 | 0 | Hoàn tất, chờ Gaia duyệt |
 | Đợt 4 | `YL-100 → YL-120` | 21 | 7 | 2 | 8 | 4 | Hoàn tất, chờ Gaia duyệt |
-| Đợt 5 | `YL-121 → YL-141` | 21 | — | — | — | — | Chưa làm |
+| Đợt 5 | `YL-121 → YL-141` | 21 | 9 | 5 | 7 | 0 | Hoàn tất, chờ Gaia duyệt |
+| **Tổng cộng** | **`YL-039 → YL-141`** | **102** | **39** | **13** | **44** | **6** | **102/102 hoàn tất, chờ Gaia duyệt** |
 
 ---
 
@@ -880,3 +881,162 @@
 - **Phân loại:** **(a) ĐÃ PHỦ** *(đang `K | CHỜ NGHIỆM THU`)*
 - **Bằng chứng thật trong code:** Commit `dfc18a95` (Khối K) đã tích hợp giám sát hạn tên miền (< 60 ngày báo đỏ) định kỳ 6 giờ/lần trong `.github/workflows/monitor-live.yml`.
 - **Đề xuất cho Gaia:** Nghiệm thu `dfc18a95` (kèm nhắc user bật auto-renew tại nhà đăng ký miền) rồi đóng `YL-120`.
+
+---
+
+# ĐỢT 5 — `YL-121 → YL-141` (21 mã)
+
+- **Snapshot đối chiếu Đợt 5:** `main` tại commit `a60369a2` (09/12/2026; đã gồm Khối K `dfc18a95` / `6b7115ce` / `d884367b` / `a87fd476` / `3328f4ab`, Khối A `e683e7d9`, Tab B `24ed9342` / `00d183f0` / `fa73f598` / `25feae98` / `2636b645` / `bbb997a5`).
+
+## Bảng tóm tắt nhanh Đợt 5
+
+| Mã | Nhóm | Tab chủ đề xuất | Liên thông / bằng chứng phủ | Đề xuất cho Gaia |
+|---|---|---|---|---|
+| `YL-121` | **(a) ĐÃ PHỦ** | *(đang K · CHỜ NGHIỆM THU)* | `dfc18a95` (giám sát hạn chứng chỉ HTTPS/TLS < 60 ngày mỗi 6h trong `monitor-live.yml`) | Nghiệm thu `dfc18a95` rồi đóng `YL-121` |
+| `YL-122` | **(a) ĐÃ PHỦ** | *(đã K · ĐÃ ĐÓNG)* | `6b7115ce` (`release-rollback.mjs`, `rollback-pages.yml`, `ROLLBACK-RUNBOOK.md`) — đã **ĐÃ ĐÓNG** | Đã đóng tại `1f3e1a61` |
+| `YL-123` | **(b) CHẤP NHẬN RỦI RO** | — | CI/CD & rollback đã tự động hoá 100%; bus factor = 1 là đặc thù dự án cá nhân 0 đồng | Trình user duyệt chấp nhận rủi ro |
+| `YL-124` | **(b) CHẤP NHẬN RỦI RO** | — | 17.820 MP3 đóng gói tĩnh 100% trong repo (`70f3d162`), runtime không gọi API TTS ngoài | Trình user duyệt chấp nhận rủi ro |
+| `YL-125` | **(a) ĐÃ PHỦ** | *(đang A · CHỜ NGHIỆM THU)* | `e683e7d9` (Khối A: chống bấm bừa đoán mò `anti-guessing`) | Nghiệm thu `e683e7d9` rồi đóng `YL-125` |
+| `YL-126` | **(b) CHẤP NHẬN RỦI RO** | — | Thi thử là tự đánh giá nội bộ (`DT2-073` ĐÃ ĐÓNG), không cấp chứng chỉ khảo thí thật | Trình user duyệt chấp nhận rủi ro |
+| `YL-127` | **(c) PHẢI SỬA** | **B** | Phủ 1 phần `DT2-006/011/073`; còn badge chứng chỉ ở `ProfileScreen.ts` & tách 3 lớp báo cáo | Giao B gộp cùng `YL-042` trên `ParentAreaScreen`/`ProfileScreen` |
+| `YL-128` | **(a) ĐÃ PHỦ** | — | `DT2-003` (giới hạn phiên mềm) + `DT2-005` (bỏ BXH giả) + `DT2-001` + `YL-041` + 0 Web Push | Nghiệm thu `DT2-003/005` & `YL-041` rồi đóng `YL-128` *(gỡ Tim ở `YL-011`)* |
+| `YL-129` | **(a) ĐÃ PHỦ** | *(đang DT2-004 · CHỜ NGHIỆM THU)* | `24ed9342` (`DT2-004`, `ageContentGate.ts` chặn nội dung người lớn theo band tuổi) | Nghiệm thu `DT2-004` rồi đóng đồng thời `YL-129` |
+| `YL-130` | **(c) PHẢI SỬA** | **B** | `app.css` thiếu `:focus-visible`, thiếu tuỳ chọn cỡ chữ lớn & chế độ hỗ trợ nghe kém | Giao B thêm `:focus-visible`, cỡ chữ lớn & chế độ không âm thanh |
+| `YL-131` | **(b) CHẤP NHẬN RỦI RO** | — | Hồ sơ lỗi miễn nhiễm nhiễu đơn buổi (`DT2-079`/`YL-145`: ≥ 2 buổi); IRT tự phục hồi | Trình user duyệt chấp nhận rủi ro |
+| `YL-132` | **(c) PHẢI SỬA** | **A** *(phối hợp B)* | Phủ chống lộ đáp án ở `YL-005` **ĐÃ ĐÓNG**; còn phần tự tạo câu `YL-153` + vòng nghe `YL-154` | Giao A+B thi công theo `SPEC-VONG-HOC.md` (`YL-153`/`YL-154`) |
+| `YL-133` | **(a) ĐÃ PHỦ** | *(đang K · CHỜ NGHIỆM THU)* | `d884367b` (`ybsec1` Web Crypto AES-256-GCM cho storage nhạy cảm + di trú 0 mất dữ liệu) | Nghiệm thu `d884367b` rồi đóng `YL-133` |
+| `YL-134` | **(a) ĐÃ PHỦ** | *(đang K · CHỜ NGHIỆM THU)* | `a87fd476` (chuyển Firebase config sang env lúc build + CI secret scanner) | Nghiệm thu `a87fd476` + nhắc user rotate key cũ trên Console rồi đóng `YL-134` |
+| `YL-135` | **(c) PHẢI SỬA** | **B** | Phủ lớn bởi `DT2-007` (`fa73f598`) & `DT2-011`; còn chốt văn bản vòng đời `D-13` + auto-revoke PCM | Giao B hoàn tất trên `ForParentsScreen.ts` & `recorder.ts` (`YL-012`) |
+| `YL-136` | **(a) ĐÃ PHỦ** | *(đang K · CHỜ NGHIỆM THU)* | `3328f4ab` (cổng sanitize XSS thống nhất + CI static XSS gate + attack payload tests) | Nghiệm thu `3328f4ab` rồi đóng `YL-136` |
+| `YL-137` | **(c) PHẢI SỬA** | **K** *(phối hợp A)* | Hiện chưa có tầng tổng hợp ẩn danh; khoá cứng ngưỡng `≥ 10 người` khi xây `YL-146` (`SPEC-BOT-LOI`) | Gộp ràng buộc cứng vào `YL-146` |
+| `YL-138` | **(a) ĐÃ PHỦ** | — | 100% font tự host, 0 analytics/ads bên thứ ba, CSP chặt, Web Speech trẻ tắt mặc định (`DT2-007`) | Nghiệm thu `DT2-007` rồi đóng `YL-138` |
+| `YL-139` | **(b) CHẤP NHẬN RỦI RO** | — | Văn bản chia sẻ `ProfileScreen.ts:298` không chứa email/SĐT/`uid`/ngày sinh; không chặn được OS screenshot | Trình user duyệt chấp nhận rủi ro |
+| `YL-140` | **(c) PHẢI SỬA** | **B** *(phối hợp A)* | Kỹ thuật trẻ em gần đủ (`DT2-001/004/005/006/007/011`); còn `#/privacy` công khai + `deleteUser` (`YL-096`) + `DT2-012` | Giao B dựng `#/privacy`, A làm `YL-096`; trình user duyệt phạm vi thị trường |
+| `YL-141` | **(c) PHẢI SỬA** | **B** *(phối hợp A)* | Thị trường VN bắt buộc NĐ 13/2023/NĐ-CP: cần `#/privacy` tiếng Việt đủ mục + checkbox đồng ý không tick sẵn + `YL-096` | Giao B dựng `#/privacy` & checkbox ở `AuthModal.ts`; A làm `YL-096` |
+
+---
+
+## Chi tiết từng mã Đợt 5
+
+### YL-121 · Chứng chỉ HTTPS hết hạn/gia hạn thất bại trên miền tuỳ chỉnh
+- **Phân loại:** **(a) ĐÃ PHỦ** *(đang `K | CHỜ NGHIỆM THU`)*
+- **Bằng chứng thật trong code:** Commit `dfc18a95` (Khối K) đã tích hợp kiểm tra hạn chứng chỉ HTTPS/TLS (< 60 ngày cảnh báo đỏ) định kỳ 6 giờ/lần trong `.github/workflows/monitor-live.yml` và `scripts/verify-live-deploy.mjs`.
+- **Đề xuất cho Gaia:** Nghiệm thu `dfc18a95` rồi đóng `YL-121`.
+
+### YL-122 · Không có đường lui khi bản mới gãy dữ liệu — rollback mù
+- **Phân loại:** **(a) ĐÃ PHỦ** *(đã **ĐÃ ĐÓNG** bởi Gaia tại `1f3e1a61`)*
+- **Bằng chứng thật trong code:** Commit `6b7115ce` (Khối K: `scripts/release-rollback.mjs`, `.github/workflows/rollback-pages.yml`, `docs/ops/ROLLBACK-RUNBOOK.md`, last-known-good snapshot).
+
+### YL-123 · Một người duy nhất nắm quy trình phát hành — bus factor 1
+- **Phân loại:** **(b) CHẤP NHẬN RỦI RO**
+- **Hiện trạng đo trong code:** Toàn bộ quy trình kiểm định, build, deploy, giám sát 6h và rollback đã được tự động hoá bằng mã nguồn trong `.github/workflows/` (`deploy-pages.yml`, `monitor-live.yml`, `rollback-pages.yml`) kèm `docs/ops/ROLLBACK-RUNBOOK.md` và `docs/ops/CDN-FAILOVER-PROPOSAL.md`.
+- **Lý do trình user duyệt chấp nhận (Xác suất × Tác động):** Dự án cá nhân ngân sách 0 đồng tất yếu có bus factor = 1 ở tầng nhân sự; rủi ro thao tác đã được giảm thiểu tối đa nhờ CI/CD tự động hoá hoàn toàn.
+
+### YL-124 · Dịch vụ TTS/API bên thứ ba đổi điều khoản/ngừng free tier/chạm quota giữa đợt sinh
+- **Phân loại:** **(b) CHẤP NHẬN RỦI RO**
+- **Hiện trạng đo trong code:** Toàn bộ **17.820 file MP3** (`70f3d162`) đã được sinh xong và đóng gói tĩnh 100% trong repo (`public/audio/`), runtime ứng dụng **không gọi bất kỳ API TTS bên thứ ba nào**. Kênh Edge TTS (chốt ngày 09/12/2026) chỉ dùng ngoại tuyến khi bổ sung nội dung mới và `generate-lang-audio.mjs --plan` đã giữ sẵn kế hoạch dự phòng Google Neural2 / Azure F0.
+- **Lý do trình user duyệt chấp nhận (Xác suất × Tác động):** Xác suất trung bình với Edge TTS ở đợt sinh mới × tác động cực thấp tới người dùng thật vì kho audio đã đóng gói tĩnh 100%.
+
+### YL-125 · Bấm bừa đoán mò qua bài (gaming) khiến IRT tưởng người học đã giỏi
+- **Phân loại:** **(a) ĐÃ PHỦ** *(đang `A | CHỜ NGHIỆM THU`)*
+- **Bằng chứng thật trong code:** Commit `e683e7d9` (Khối A) đã triển khai cơ chế chống bấm bừa đoán mò (`anti-guessing`) bảo vệ cập nhật IRT trong cùng cụm `YL-013/033/034/041/102/125`.
+- **Đề xuất cho Gaia:** Nghiệm thu `e683e7d9` rồi đóng `YL-125`.
+
+### YL-126 · Gian lận thi thử — tra đáp án ngoài, dùng máy dịch/AI làm hộ
+- **Phân loại:** **(b) CHẤP NHẬN RỦI RO**
+- **Hiện trạng đo trong code:** Bài thi thử chỉ phục vụ tự đánh giá tiến độ nội bộ (`DT2-073` **ĐÃ ĐÓNG**, không cấp chứng chỉ khảo thí chính thức); mặt chống sửa tay điểm số đã được phủ bởi `DT2-072` (**ĐÃ ĐÓNG**).
+- **Lý do trình user duyệt chấp nhận (Xác suất × Tác động):** Xác suất trung bình × tác động rất thấp (tự tra đáp án chỉ thiệt người học, không làm sai lệch quyền lợi cộng đồng); cơ chế giám thị/khoá tab không phù hợp với ứng dụng tự học và gây khó chịu.
+
+### YL-127 · Phụ huynh hiểu nhầm báo cáo tiến bộ của con
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code:** Đã có bước tiến lớn ở `DT2-006` (`2636b645`, `ParentAreaScreen.ts`), `DT2-011` (**ĐÃ ĐÓNG**, `ForParentsScreen.ts`) và `DT2-073` (**ĐÃ ĐÓNG**, đổi `certLabel`). Tuy nhiên `ProfileScreen.ts:164, 170, 176` vẫn còn badge `"✓ Đạt Chứng nhận HSK/CEFR/JLPT"` và báo cáo phụ huynh cần tách bạch 3 lớp (*Đã học qua / Đã kiểm chứng / Can-do*) bằng lời giải thích đời thường.
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **B** (`src/screens/ParentAreaScreen.ts`, `src/screens/ProfileScreen.ts` — gộp trực tiếp vào `YL-042`).
+  - **Nghiệm thu:** Báo cáo phụ huynh hiển thị rõ 3 lớp độc lập kèm dòng chú thích *"Hoàn thành bài học là khối lượng đã luyện, không phải chứng chỉ thi HSK/JLPT/CEFR"*; 0 badge chứng chỉ giả.
+
+### YL-128 · Học quá sức vì cơ chế thúc ép (thông báo, streak, bảng xếp hạng, mục tiêu ngày)
+- **Phân loại:** **(a) ĐÃ PHỦ**
+- **Bằng chứng thật trong code:** (1) 0 Web Push/Notification (`YL-062`); (2) `DT2-005` (`00d183f0`, `B | CHỜ NGHIỆM THU`) xoá sạch bảng xếp hạng giả + `DT2-001` ẩn hoàn toàn bảng xếp hạng với trẻ em; (3) `DT2-003` (`25feae98`, `B | CHỜ NGHIỆM THU`) áp giới hạn phiên mềm + màn nghỉ dịu dàng theo band tuổi (8/15/25/30 phút, 0 phạt); (4) `YL-041` (`e683e7d9`, `A | CHỜ NGHIỆM THU`) bổ sung streak cushion. *(Phần gỡ phạt Tim cho người lớn theo dõi gọn tại `YL-011`.)*
+- **Đề xuất cho Gaia:** Nghiệm thu `DT2-003`, `DT2-005`, `YL-041` rồi đóng `YL-128`.
+
+### YL-129 · Nội dung không phù hợp độ tuổi lẫn vào kho học của trẻ em
+- **Phân loại:** **(a) ĐÃ PHỦ** *(đang `DT2-004` `B | CHỜ NGHIỆM THU`)*
+- **Bằng chứng thật trong code:** Commit `24ed9342` (`DT2-004`: `src/services/ageContentGate.ts` + `src/services/dt2004AgeContentGate.test.ts`) kết hợp `DT2-001` (`57ee513e`) đã dựng cổng nội dung theo nhóm tuổi chặn chủ đề người lớn (hẹn hò/rượu/BCT) khỏi hồ sơ trẻ em.
+- **Đề xuất cho Gaia:** Nghiệm thu `DT2-004` (`24ed9342`) rồi đóng đồng thời `YL-129`.
+
+### YL-130 · Người học lớn tuổi/khuyết tật tiếp cận kém (chữ nhỏ, tương phản thấp, không hỗ trợ nghe kém)
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code:** Kiểm `src/styles/app.css`: **chưa có `:focus-visible`** cho điều hướng bàn phím (`hasFocusVisible: false`), chưa có `@media (prefers-reduced-motion: reduce)` (`YL-113`), chưa có tuỳ chọn phóng to cỡ chữ (`fontScale: 'normal' | 'large'`) và chưa có chế độ "Hỗ trợ nghe kém / Không âm thanh" bỏ qua bài nghe thuần.
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **B** (`src/styles/app.css`, `src/screens/ProfileScreen.ts`, `DuoLessonScreen.ts`, `LangLessonScreen.ts`).
+  - **Hướng sửa:** Thêm quy tắc `:focus-visible` viền rõ ≥ 2px trên mọi phần tử tương tác trong `app.css`; thêm 2 công tắc trợ năng trong Cài đặt (`Cỡ chữ lớn` áp class `.ac-font-large` tăng 15% cỡ chữ toàn trang; `Chế độ không âm thanh / Hỗ trợ nghe kém` bỏ qua câu nghe thuần không có chữ trong hàng đợi bài học).
+  - **Nghiệm thu:** Test CSS có `:focus-visible` + `.ac-font-large`; test bộ sinh phiên khi bật chế độ không âm thanh trả 0 câu nghe thuần mù chữ.
+
+### YL-131 · Học lúc mệt/ồn/mất tập trung — dữ liệu buổi nhiễu bị tính như điểm yếu thật
+- **Phân loại:** **(b) CHẤP NHẬN RỦI RO**
+- **Hiện trạng đo trong code:** `DT2-079` (**ĐÃ ĐÓNG**) và `SPEC-BOT-LOI.md` (`YL-145`) đã yêu cầu ngưỡng **≥ 3 lần sai qua ≥ 2 buổi phân biệt (cách nhau ≥ 30 phút/khác ngày)** nên 1 buổi mệt/ồn **không bao giờ** bị kết tội thành điểm yếu thật; `theta` IRT có biên kẹp `[-2.5, +2.5]` (`DT2-064` **ĐÃ ĐÓNG**) và tự phục hồi nhanh ở buổi tỉnh táo sau.
+- **Lý do trình user duyệt chấp nhận (Xác suất × Tác động):** Xác suất trung bình × tác động thấp sau lớp bảo vệ đa buổi `DT2-079`/`YL-145`; tự động loại bỏ "buổi nhiễu" quá sớm dễ lọc nhầm lúc người học gặp bài thật sự khó.
+
+### YL-132 · Lệ thuộc gợi ý và đáp án mẫu — thuộc trong app, không dùng được ngoài đời
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code:** Đã đóng vế chống lộ đáp án ở `YL-005` (**ĐÃ ĐÓNG**, `1f3e1a61`/`b4abeaad`: prompt-first + retry sau xem đáp án không tính qua). Phần lõi xây năng lực dùng ngoài đời là bài tự tạo câu (`YL-153`) + vòng nghe 4 bước mù chữ (`YL-154(a)`) + kiểm tra trì hoãn (`YL-102`/`YL-154(b)`).
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **A** (`YL-153`) + **B** (`YL-154`), đã đặc tả chi tiết đầy đủ tại `docs/audit/SPEC-VONG-HOC.md`.
+  - **Nghiệm thu:** Đóng khi `YL-153` và `YL-154(a)(b)` đạt nghiệm thu.
+
+### YL-133 · Dữ liệu học lưu chưa mã hoá trong trình duyệt (localStorage/IndexedDB)
+- **Phân loại:** **(a) ĐÃ PHỦ** *(đang `K | CHỜ NGHIỆM THU`)*
+- **Bằng chứng thật trong code:** Commit `d884367b` (Khối K) đã triển khai lớp mã hoá `ybsec1` bằng Web Crypto API **AES-256-GCM** cho lưu trữ nhạy cảm trên trình duyệt kèm di trú không mất dữ liệu cũ.
+- **Đề xuất cho Gaia:** Nghiệm thu `d884367b` rồi đóng `YL-133`.
+
+### YL-134 · Firebase web API key hardcode trong repo công khai, còn trong lịch sử git
+- **Phân loại:** **(a) ĐÃ PHỦ** *(phần code & CI đang `K | CHỜ NGHIỆM THU`)*
+- **Bằng chứng thật trong code:** Commit `a87fd476` (Khối K) đã chuyển toàn bộ cấu hình Firebase sang biến môi trường lúc build + cắm CI secret scanner chặn tái phát.
+- **Đề xuất cho Gaia:** Nghiệm thu `a87fd476`, nhắc user bấm rotate API key cũ trên Google Cloud Console 1 lần (vì key cũ vẫn nằm trong git history) và giữ HTTP referrer restriction cho `yubao.online`, rồi đóng `YL-134`.
+
+### YL-135 · Bản thu giọng người học (gồm giọng trẻ em) không có chính sách vòng đời
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code:** `DT2-007` (`fa73f598`, `B | CHỜ NGHIỆM THU`) đã thêm modal công bố quyền riêng tư Web Speech + tắt mặc định cho trẻ em (`isVoiceCloudAllowedForSettings`); `DT2-011` (**ĐÃ ĐÓNG**) đã nêu luồng Web Speech trên `ForParentsScreen.ts:68`. Tuy nhiên chưa chốt công khai chính sách vòng đời bản thu cục bộ (`D-13`: lưu 0 giây trên server, chỉ giữ trong RAM của câu hiện tại, tự huỷ ngay khi chuyển câu/unmount) và cần test bảo đảm `recorder.ts` xoá sạch `recordedBufferCache` + `URL.revokeObjectURL` ở mọi lối thoát màn hình.
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **B** (`src/services/recorder.ts`, `src/screens/ForParentsScreen.ts`, ghép `YL-012` / `DT2-007`).
+  - **Hướng sửa:** Thêm hàm `purgeAllRecordedBuffers()` gọi trong cleanup unmount của mọi màn có thu âm; bổ sung mục "Vòng đời bản thu giọng nói (D-13)" rõ ràng trên `ForParentsScreen.ts` (và `#/privacy`).
+  - **Nghiệm thu:** Test xác nhận `recordedBufferCache.size === 0` và `URL.revokeObjectURL` được gọi sau khi chuyển câu/unmount; 0 request mạng chứa audio/PCM.
+
+### YL-136 · XSS qua nội dung hiển thị — tên người dùng/nội dung tự do đánh cắp phiên
+- **Phân loại:** **(a) ĐÃ PHỦ** *(đang `K | CHỜ NGHIỆM THU`)*
+- **Bằng chứng thật trong code:** Commit `3328f4ab` (Khối K) đã xây cổng sanitize XSS thống nhất, cắm CI static XSS gate và bộ test payload tấn công XSS.
+- **Đề xuất cho Gaia:** Nghiệm thu `3328f4ab` rồi đóng `YL-136`.
+
+### YL-137 · Dữ liệu tổng hợp "ẩn danh" bị tái định danh khi mẫu nhỏ
+- **Phân loại:** **(c) PHẢI SỬA** *(ràng buộc thiết kế gộp bắt buộc vào `YL-146`)*
+- **Hiện trạng đo trong code:** Ứng dụng hiện **chưa thu thập hay truyền dữ liệu tổng hợp ẩn danh tập thể** — tính năng này chỉ mở ở Bot GĐ2 (`YL-146`), nơi `SPEC-BOT-LOI.md` Mục 3.3 đã đặt cổng cứng **k-anonymity ≥ 10 người học phân biệt/mục & ≥ 30 lượt**, opt-in riêng mặc định tắt, khoá cứng tắt cho trẻ em, và cấm gửi đáp án gõ tự do.
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **K** (script báo cáo & kiểm định `YL-146`) phối hợp **A** (`SPEC-BOT-LOI.md`).
+  - **Nghiệm thu:** Test `generate-content-anomaly-report.mjs` (thuộc `YL-146`) loại bỏ 100% mục có `< 10` người học phân biệt trước khi xuất báo cáo.
+
+### YL-138 · Bên thứ ba nhúng (font, analytics, CDN) thu thập dữ liệu trẻ em ngoài ý muốn
+- **Phân loại:** **(a) ĐÃ PHỦ**
+- **Bằng chứng thật trong code:** Kiểm trực tiếp `index.html`, `src/main.ts`, `public/_headers`: tự host 100% font (`@fontsource`), **0 script analytics/quảng cáo/tracking pixel**, CSP chặt trong `public/_headers` (`font-src 'self' data:`, `object-src 'none'`), và Web Speech bên ngoài đã khoá tắt mặc định cho trẻ em tại `DT2-007` (`fa73f598`, `B | CHỜ NGHIỆM THU`).
+- **Đề xuất cho Gaia:** Nghiệm thu `DT2-007` rồi đóng `YL-138`.
+
+### YL-139 · Chụp màn hình/chia sẻ báo cáo làm lộ thông tin cá nhân
+- **Phân loại:** **(b) CHẤP NHẬN RỦI RO**
+- **Hiện trạng đo trong code:** Văn bản sao chép ở `src/screens/ProfileScreen.ts:298` chỉ chứa tên hiển thị (`learnerName`) và tiến độ học — **0 chứa email, số điện thoại, `uid`, địa chỉ hay ngày sinh**; app không có nút đăng công khai ảnh chụp màn hình lên mạng xã hội.
+- **Lý do trình user duyệt chấp nhận (Xác suất × Tác động):** Xác suất thấp × tác động rất thấp; web app không thể chặn chức năng chụp màn hình của hệ điều hành, chỉ cần duy trì nguyên tắc không in email/SĐT/tuổi vào thẻ tóm tắt tiến độ.
+
+### YL-140 · Rủi ro pháp lý dữ liệu trẻ em — COPPA và quy định tương đương ở thị trường phát hành
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code:** Phần lớn yêu cầu kỹ thuật đã được triển khai qua cụm `DT2-001` (band tuổi), `DT2-004` (lọc nội dung), `DT2-005` (bỏ BXH giả), `DT2-006` (khu phụ huynh), `DT2-007` (công bố & tắt mặc định Web Speech trẻ), `DT2-011` (**ĐÃ ĐÓNG**: Parent Gate + trang Dành cho phụ huynh + xuất/xoá dữ liệu). Còn thiếu: (1) trang **Chính sách bảo mật công khai `#/privacy`** có địa chỉ liên hệ phụ huynh, (2) xoá hẳn tài khoản Firebase Auth `deleteUser()` (`YL-096`), và (3) bộ lọc an toàn trẻ em trước khi mở AI live (`DT2-012`).
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **B** (dựng route `#/privacy` công khai gắn từ `AuthModal.ts` & `ForParentsScreen.ts`, phối hợp **A** ở `YL-096` và **A/C** ở `DT2-012`).
+  - **Nghiệm thu:** Route `#/privacy` truy cập được không cần đăng nhập, nêu đủ quyền phụ huynh & kênh liên hệ; `YL-096` và `DT2-012` hoàn tất trước khi phát hành cho nhóm trẻ em ở thị trường áp COPPA.
+
+### YL-141 · Rủi ro pháp lý Việt Nam — Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code:** Với thị trường mục tiêu chính là Việt Nam, Nghị định 13/2023/NĐ-CP (đặc biệt Điều 11 đồng ý minh bạch không tick sẵn, Điều 20 dữ liệu trẻ em từ đủ 7 tuổi trở lên, Điều 25 chuyển dữ liệu ra nước ngoài qua Firebase/Google/Cloudflare, quyền truy cập/xuất/xoá) đòi hỏi hoàn thiện 3 hạng mục kỹ thuật trên nền `DT2-001/006/007/011`:
+  1. Trang **`#/privacy` (Chính sách Bảo vệ Dữ liệu Cá nhân bằng tiếng Việt)** trình bày đủ: loại dữ liệu thu thập, mục đích xử lý, bên xử lý/chuyển dữ liệu ra nước ngoài (Firebase/Google/Cloudflare), thời gian lưu giữ, quyền xuất/xoá/rút lại đồng ý, và đầu mối liên hệ của chủ dự án.
+  2. **Hộp kiểm đồng ý rõ ràng (mặc định KHÔNG tick sẵn)** kèm liên kết tới `#/privacy` ngay trong biểu mẫu đăng ký/đăng nhập của `src/components/AuthModal.ts` (và ghi nhận thời điểm đồng ý `privacyConsentAt` trong `SettingsRecord`).
+  3. Hoàn thiện xoá toàn bộ tài khoản (kể cả Firebase Auth `deleteUser()`) tại `YL-096`.
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **B** (`src/screens/PrivacyScreen.ts` *(mới)*, `src/router.ts`, `src/components/AuthModal.ts`, phối hợp **A** ở `YL-096`). *(Hồ sơ thủ tục hành chính DPIA/chuyển dữ liệu ra nước ngoài thuộc trách nhiệm pháp lý của chủ sản phẩm trước khi mở rộng thương mại.)*
+  - **Nghiệm thu:** Test DOM `AuthModal`: nút đăng ký bị khoá khi chưa tự tay tick hộp đồng ý chính sách bảo mật (mặc định `checked === false`); route `#/privacy` mở được ở chế độ Khách và có đủ 6 mục bắt buộc của NĐ 13/2023/NĐ-CP.
