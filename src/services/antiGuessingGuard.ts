@@ -2,7 +2,9 @@
  * Bộ Phát Hiện Trả Lời Ngẫu Nhiên / Quá Nhanh (Anti-Guessing Guard — YL-125):
  * - Chặn hành vi bấm bừa đoán mò (gaming) để IRT không tưởng nhầm người học đã giỏi
  *   và không tính đạt giả cho các lượt bấm nhanh phi tự nhiên.
- * - Hai lớp kiểm tra bổ trợ nhau:
+ * - Miễn trừ band 4–6 (DT2-002): trẻ mầm non chưa biết đọc, học bằng nghe + chạm hình lớn
+ *   trong phiên ngắn 2–3 từ lõi và không chịu cơ chế phạt/đẩy câu làm lại hay thông báo hành chính.
+ * - Hai lớp kiểm tra bổ trợ nhau cho band 7–11, 12+ và người lớn:
  *   1) Ngưỡng phản xạ tối thiểu theo từng dạng câu hỏi (`getMinHumanResponseMs`):
  *      - Dạng nghe/thanh điệu: tối thiểu 550 ms (chưa đủ nghe hết âm tiết đã bấm).
  *      - Dạng trắc nghiệm đọc: tối thiểu 450 ms.
@@ -13,6 +15,10 @@
  *      - Đánh bừa ngẫu nhiên (`random-guessing`: ≥5 câu gần nhất trung vị < 1.100 ms & tỉ lệ đúng ≤ 40%).
  */
 
+import { getAgeBandPolicy, type AgeBand } from './ageBandPolicy';
+import { onDbCleared } from './db';
+import { onAccountScopeChange } from './storageGuard';
+
 export type SuspiciousGuessReason = 'too-fast' | 'rapid-burst' | 'same-slot-spam' | 'random-guessing';
 
 export interface GuessEvaluationInput {
@@ -21,6 +27,8 @@ export interface GuessEvaluationInput {
   ok: boolean;
   /** Chỉ số vị trí phương án trắc nghiệm (0..3) nếu là câu MCQ. */
   optionIndex?: number;
+  /** Band tuổi tường minh (nếu bỏ trống sẽ lấy theo band đang hoạt động của hồ sơ). */
+  ageBand?: AgeBand;
 }
 
 export interface GuessEvaluationResult {
@@ -28,6 +36,33 @@ export interface GuessEvaluationResult {
   reason?: SuspiciousGuessReason;
   minExpectedMs: number;
   noticeVi?: string;
+  /** True khi lượt này được miễn chống bấm bừa theo chính sách band tuổi (band 4–6 — DT2-002). */
+  exemptByAgeBand?: boolean;
+}
+
+let activeAgeBandHint: AgeBand | undefined;
+
+onAccountScopeChange(() => {
+  activeAgeBandHint = undefined;
+});
+
+onDbCleared(() => {
+  activeAgeBandHint = undefined;
+});
+
+/** Đồng bộ band tuổi đang hoạt động từ tầng settings (`srsEngine.ts`) cho toàn bộ guard chống bấm bừa. */
+export function setActiveAntiGuessingAgeBand(band?: AgeBand): void {
+  activeAgeBandHint = band;
+}
+
+export function getActiveAntiGuessingAgeBand(): AgeBand | undefined {
+  return activeAgeBandHint;
+}
+
+/** Band 4–6 được miễn cơ chế chống bấm bừa / đẩy câu làm lại theo đặc tả DT2-002. */
+export function isAgeBandExemptFromAntiGuessing(band?: AgeBand): boolean {
+  if (!band) return false;
+  return getAgeBandPolicy(band).exemptFromAntiGuessing;
 }
 
 const LISTEN_KINDS = new Set([
@@ -55,7 +90,11 @@ export function getMinHumanResponseMs(kind: string): number {
 }
 
 /** Kiểm tra đơn lẻ 1 lượt trả lời có nhanh phi tự nhiên hay không (dùng được ở cả tầng engine `recordBrainAttempt`). */
-export function isImplausiblyFastResponse(kind: string, responseMs?: number): boolean {
+export function isImplausiblyFastResponse(kind: string, responseMs?: number, ageBand?: AgeBand): boolean {
+  const effectiveBand = ageBand ?? activeAgeBandHint;
+  if (isAgeBandExemptFromAntiGuessing(effectiveBand)) {
+    return false;
+  }
   if (typeof responseMs !== 'number' || !Number.isFinite(responseMs) || responseMs < 0) {
     return false;
   }
@@ -72,9 +111,18 @@ interface RecordedSessionTap {
 export class SessionGamingDetector {
   private history: RecordedSessionTap[] = [];
   private flaggedCount = 0;
+  private readonly explicitAgeBand?: AgeBand;
+
+  constructor(opts?: { ageBand?: AgeBand }) {
+    this.explicitAgeBand = opts?.ageBand;
+  }
 
   evaluate(input: GuessEvaluationInput): GuessEvaluationResult {
     const minExpectedMs = getMinHumanResponseMs(input.kind);
+    const effectiveBand = input.ageBand ?? this.explicitAgeBand ?? activeAgeBandHint;
+    if (isAgeBandExemptFromAntiGuessing(effectiveBand)) {
+      return { suspicious: false, minExpectedMs, exemptByAgeBand: true };
+    }
     const hasRt = typeof input.responseMs === 'number' && Number.isFinite(input.responseMs) && input.responseMs >= 0;
 
     if (!hasRt) {

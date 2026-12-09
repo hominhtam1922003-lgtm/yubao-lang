@@ -9,7 +9,8 @@ import {
   type SettingsRecord,
   type SrsCardRecord,
 } from './db';
-import { resolveSafeTrackForSettings } from './ageBandPolicy';
+import { resolveEffectiveAgeBand, resolveSafeTrackForSettings } from './ageBandPolicy';
+import { setActiveAntiGuessingAgeBand } from './antiGuessingGuard';
 import type { DistractorRelationTag } from './distractorDiagnostics';
 import { activateXpBoost, syncMistakeViewWithFsrs } from './mistakeBank';
 import {
@@ -249,6 +250,7 @@ async function readOrInitSettingsUnlocked(): Promise<{
     rec = defaultSettings();
     await safeDbPut(db, 'settings', rec, 'srsEngine:ensureSettings:init');
   }
+  setActiveAntiGuessingAgeBand(resolveEffectiveAgeBand(rec));
   return { db, rec };
 }
 
@@ -329,6 +331,7 @@ export async function saveSettings(
           }
         : mergedRaw;
     await safeDbPut(db, 'settings', next, 'srsEngine:saveSettings');
+    setActiveAntiGuessingAgeBand(resolveEffectiveAgeBand(next));
     if (next.theme && next.theme !== cur.theme) {
       safeStorageSetItem('yubao-lang-theme', next.theme, 'srsEngine:saveSettings:theme');
     }

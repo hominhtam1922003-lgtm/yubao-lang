@@ -39,6 +39,11 @@ export interface AgeBandPolicy {
   allowLeaderboard: boolean;
   /** Cấm cơ chế phạt kiểu Hearts (luôn bật để bảo vệ trải nghiệm không phạt). */
   disableHeartsPenalty: boolean;
+  /**
+   * Miễn cơ chế chống bấm bừa / đẩy câu làm lại (YL-125) cho band 4–6 (DT2-002):
+   * trẻ mầm non chỉ nghe + chạm hình lớn trong phiên ngắn 2–3 từ lõi, không bị chặn tốc độ chạm hay phạt làm lại.
+   */
+  exemptFromAntiGuessing: boolean;
 }
 
 const POLICIES: Record<AgeBand, AgeBandPolicy> = {
@@ -58,6 +63,7 @@ const POLICIES: Record<AgeBand, AgeBandPolicy> = {
     allowedTracks: ['co-ban'],
     allowLeaderboard: false,
     disableHeartsPenalty: true,
+    exemptFromAntiGuessing: true,
   },
   '7-11': {
     band: '7-11',
@@ -75,6 +81,7 @@ const POLICIES: Record<AgeBand, AgeBandPolicy> = {
     allowedTracks: ['co-ban'],
     allowLeaderboard: false,
     disableHeartsPenalty: true,
+    exemptFromAntiGuessing: false,
   },
   '12+': {
     band: '12+',
@@ -92,6 +99,7 @@ const POLICIES: Record<AgeBand, AgeBandPolicy> = {
     allowedTracks: ['co-ban', 'nang-cao'],
     allowLeaderboard: false,
     disableHeartsPenalty: true,
+    exemptFromAntiGuessing: false,
   },
   adult: {
     band: 'adult',
@@ -109,6 +117,7 @@ const POLICIES: Record<AgeBand, AgeBandPolicy> = {
     allowedTracks: ['co-ban', 'bct', 'nang-cao'],
     allowLeaderboard: true,
     disableHeartsPenalty: true,
+    exemptFromAntiGuessing: false,
   },
 };
 

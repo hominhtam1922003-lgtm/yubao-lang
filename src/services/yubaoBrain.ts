@@ -17,8 +17,12 @@
  * - Theta nói 2 chiều: lượt tự xác nhận (`selfConfirmed: true`) KHÔNG nuôi `theta.speak` (tách riêng `selfConfirmedSpeakCount`),
  *   lượt ASR trượt ghi `ok: false` để kéo `theta.speak` xuống đúng công thức IRT.
  */
-import { isImplausiblyFastResponse } from './antiGuessingGuard';
-import type { ActiveLanguage, SrsCardRecord } from './db';
+import {
+  getActiveAntiGuessingAgeBand,
+  isAgeBandExemptFromAntiGuessing,
+  isImplausiblyFastResponse,
+} from './antiGuessingGuard';
+import type { ActiveLanguage, AgeBand, SrsCardRecord } from './db';
 import type { DistractorRelationTag } from './distractorDiagnostics';
 import { unwrapSignedStore, wrapSignedStore } from './securityGuard';
 import {
@@ -593,6 +597,8 @@ export function recordBrainAttempt(opts: {
   selfConfirmed?: boolean;
   /** Lượt bấm ngẫu nhiên / quá nhanh bị bộ chống gaming gắn cờ -> KHÔNG cập nhật theta và KHÔNG tính đạt (YL-125). */
   suspiciousGuess?: boolean;
+  /** Band tuổi tường minh (band 4–6 được miễn anti-guessing theo DT2-002). */
+  ageBand?: AgeBand;
 }): {
   state: LangBrainState;
   predictedBefore: number;
@@ -643,7 +649,10 @@ export function recordBrainAttempt(opts: {
   }
 
   // YL-125: Chặn lượt bấm quá nhanh / đoán mò ngẫu nhiên — KHÔNG cập nhật theta/attempts/correct/itemBetaMap
-  if (opts.suspiciousGuess || isImplausiblyFastResponse(opts.questionKind, opts.responseMs)) {
+  // DT2-002: Miễn trừ band 4–6 (nghe + chạm hình, không phạt tốc độ bấm hay đẩy câu làm lại)
+  const effectiveBand = opts.ageBand ?? getActiveAntiGuessingAgeBand();
+  const exemptAntiGuess = isAgeBandExemptFromAntiGuessing(effectiveBand);
+  if (!exemptAntiGuess && (opts.suspiciousGuess || isImplausiblyFastResponse(opts.questionKind, opts.responseMs, effectiveBand))) {
     const nextState: LangBrainState = {
       ...cur,
       suspiciousGuessCount: Math.min(MAX_BRAIN_ATTEMPTS, (cur.suspiciousGuessCount ?? 0) + 1),

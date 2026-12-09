@@ -198,8 +198,29 @@ export function getDb(): Promise<IDBPDatabase<YubaoLangDb>> {
   return dbPromise;
 }
 
+const dbClearedListeners = new Set<() => void>();
+
+/** Đăng ký callback chạy khi DB bị reset/xóa sạch (chuyển tài khoản, test reset) để xóa cache trạng thái phụ thuộc settings. */
+export function onDbCleared(cb: () => void): () => void {
+  dbClearedListeners.add(cb);
+  return () => {
+    dbClearedListeners.delete(cb);
+  };
+}
+
+function notifyDbCleared(): void {
+  for (const cb of dbClearedListeners) {
+    try {
+      cb();
+    } catch {
+      /* ignore */
+    }
+  }
+}
+
 export function resetDbHandle(): void {
   dbPromise = null;
+  notifyDbCleared();
 }
 
 /** Xóa sạch toàn bộ bản ghi học tập trong IndexedDB (dùng khi đăng xuất / chuyển tài khoản — DT2-057). */
@@ -210,4 +231,5 @@ export async function clearAllDbStores(): Promise<void> {
   await tx.objectStore('progress').clear();
   await tx.objectStore('settings').clear();
   await tx.done;
+  notifyDbCleared();
 }

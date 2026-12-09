@@ -8,7 +8,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  getAgeBandPolicy,
+} from './ageBandPolicy';
+import {
+  getActiveAntiGuessingAgeBand,
   getMinHumanResponseMs,
+  isAgeBandExemptFromAntiGuessing,
   isImplausiblyFastResponse,
   SessionGamingDetector,
 } from './antiGuessingGuard';
@@ -31,6 +36,7 @@ import {
   resetStreakGraceForTests,
   RETENTION_CHECK_MIN_DELAY_MS,
   reviewCard,
+  saveSettings,
   spendGems,
 } from './srsEngine';
 import {
@@ -420,6 +426,49 @@ describe('Khối A — Cụm mới (YL-013, YL-033, YL-034, YL-041, YL-102, YL-1
         expect(ev.suspicious).toBe(false);
       }
       expect(dReal.getFlaggedCount()).toBe(0);
+    });
+
+    it('DT2-002 × YL-125: band 4–6 được miễn cơ chế chống bấm bừa & đẩy câu làm lại; band 7–11/12+/adult vẫn áp đủ', async () => {
+      expect(getAgeBandPolicy('4-6').exemptFromAntiGuessing).toBe(true);
+      expect(getAgeBandPolicy('7-11').exemptFromAntiGuessing).toBe(false);
+      expect(getAgeBandPolicy('12+').exemptFromAntiGuessing).toBe(false);
+      expect(getAgeBandPolicy('adult').exemptFromAntiGuessing).toBe(false);
+      expect(isAgeBandExemptFromAntiGuessing('4-6')).toBe(true);
+      expect(isAgeBandExemptFromAntiGuessing('7-11')).toBe(false);
+
+      // Khi lưu hồ sơ band 4–6 -> engine tự đồng bộ miễn anti-guessing cho cả SessionGamingDetector lẫn yubaoBrain
+      await saveSettings({ ageBand: '4-6', activeLang: 'zh' });
+      expect(getActiveAntiGuessingAgeBand()).toBe('4-6');
+      expect(isImplausiblyFastResponse('listen-meaning', 20)).toBe(false);
+
+      const dKids = new SessionGamingDetector();
+      for (let i = 0; i < 6; i++) {
+        const res = dKids.evaluate({ kind: 'listen-meaning', responseMs: 25, ok: i % 3 === 0, optionIndex: 0 });
+        expect(res.suspicious).toBe(false);
+        expect(res.exemptByAgeBand).toBe(true);
+      }
+      expect(dKids.getFlaggedCount()).toBe(0);
+
+      const brainKids = recordBrainAttempt({
+        lang: 'zh',
+        questionKind: 'listen-meaning',
+        ok: true,
+        responseMs: 25,
+        itemId: 'kids-word-1',
+      });
+      expect(brainKids.skippedSuspiciousGuess).toBeUndefined();
+      expect(brainKids.state.suspiciousGuessCount ?? 0).toBe(0);
+
+      // Chuyển sang band 7–11 và adult -> chống bấm bừa hoạt động trở lại ngay lập tức
+      for (const band of ['7-11', '12+', 'adult'] as const) {
+        await saveSettings({ ageBand: band, activeLang: 'zh' });
+        expect(getActiveAntiGuessingAgeBand()).toBe(band);
+        expect(isImplausiblyFastResponse('listen-meaning', 25)).toBe(true);
+        const det = new SessionGamingDetector();
+        const ev = det.evaluate({ kind: 'listen-meaning', responseMs: 25, ok: true, optionIndex: 0 });
+        expect(ev.suspicious).toBe(true);
+        expect(ev.reason).toBe('too-fast');
+      }
     });
   });
 });
