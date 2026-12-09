@@ -86,10 +86,10 @@ export function collectSpokenDemand(root = DEFAULT_ROOT) {
     }
   }
 
-  // 2. content/ ZH JSON
+  // 2. content/ ZH JSON (bỏ qua prereq-map.json vì chỉ chứa ID đồ thị tiên quyết, không có văn bản đọc)
   for (const f of walkFiles(path.join(root, 'content')).filter((p) => p.endsWith('.json'))) {
     const rel = path.relative(root, f).replace(/\\/g, '/');
-    if (rel.startsWith('content/en/') || rel.startsWith('content/ja/')) continue;
+    if (rel.startsWith('content/en/') || rel.startsWith('content/ja/') || rel === 'content/prereq-map.json') continue;
     const data = JSON.parse(fs.readFileSync(f, 'utf8'));
     const scan = (node) => {
       if (Array.isArray(node)) node.forEach(scan);
@@ -191,7 +191,8 @@ export function verifyAudioIntegrity(options = {}) {
     }
   }
 
-  // 1. Inspect every MP3 file header (lightweight first-frame check or full inspect)
+  // 1. Inspect every MP3 file header (tái dùng 1 buffer 4 KB thay vì cấp phát 8.383 buffer mới)
+  const sharedHeadBuf = Buffer.allocUnsafe(4096);
   for (const rel of mp3Files) {
     const abs = path.join(pubDir, rel);
     const stat = fs.statSync(abs);
@@ -200,10 +201,10 @@ export function verifyAudioIntegrity(options = {}) {
       continue;
     }
     const fd = fs.openSync(abs, 'r');
-    const headBuf = Buffer.alloc(Math.min(stat.size, 4096));
-    fs.readSync(fd, headBuf, 0, headBuf.length, 0);
+    const readLen = Math.min(stat.size, 4096);
+    fs.readSync(fd, sharedHeadBuf, 0, readLen, 0);
     fs.closeSync(fd);
-    const info = inspectMp3Buffer(headBuf);
+    const info = inspectMp3Buffer(sharedHeadBuf.subarray(0, readLen));
     if (!info.valid) {
       invalidMp3s.push({ audio: rel, reason: info.reason });
     }

@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { openAuthModal, closeAuthModal } from '../components/AuthModal';
-import { startRouter } from '../router';
+import { startRouter, stopRouter, waitForRouterIdle } from '../router';
 import { resetDbHandle } from '../services/db';
 
 // Mock canvas-confetti để chạy sạch trong happy-dom (không có canvas 2D context)
@@ -105,6 +105,7 @@ describe('DOM Chaos E2E — Render thật toàn bộ 19 màn hình & 5 môi trư
   });
 
   afterEach(() => {
+    stopRouter();
     closeAuthModal();
     document.querySelectorAll('.feedback-bar, .yw-guidebook-modal').forEach((e) => e.remove());
     vi.restoreAllMocks();
@@ -170,7 +171,7 @@ describe('DOM Chaos E2E — Render thật toàn bộ 19 màn hình & 5 môi trư
     for (const hash of routesToVisit) {
       window.location.hash = hash;
       window.dispatchEvent(new HashChangeEvent('hashchange'));
-      await flushAsync(45);
+      await waitForRouterIdle();
       expect(root.innerHTML.trim().length, `Màn hình rỗng tại ${hash}`).toBeGreaterThan(80);
       expect(root.textContent, `Lỗi màn hình tại ${hash}`).not.toContain('Không tải được màn hình');
 
@@ -217,14 +218,14 @@ describe('DOM Chaos E2E — Render thật toàn bộ 19 màn hình & 5 môi trư
     // 3. Phòng Gọi Thoại (sắp ra mắt): hiển thị hồ sơ Yubao Brain, không còn chatbot chữ
     window.location.hash = '#/en/ai-tutor';
     window.dispatchEvent(new HashChangeEvent('hashchange'));
-    await flushAsync(45);
+    await waitForRouterIdle();
     expect(root.textContent).toContain('Gọi Thoại Thực Chiến');
     expect(root.querySelector('[data-ai-input]')).toBeNull();
 
     // 4. Mock Test: bắt đầu thi 16 câu, chọn đáp án và nộp bài
     window.location.hash = '#/en/mock-test';
     window.dispatchEvent(new HashChangeEvent('hashchange'));
-    await flushAsync(45);
+    await waitForRouterIdle();
     root.querySelector<HTMLButtonElement>('[data-mt-start]')?.click();
     await flushAsync(45);
     for (let i = 0; i < 16; i++) {

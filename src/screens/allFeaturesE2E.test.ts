@@ -11,7 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { startRouter } from '../router';
+import { startRouter, stopRouter, waitForRouterIdle } from '../router';
 import { resetDbHandle } from '../services/db';
 import { saveSettings } from '../services/srsEngine';
 
@@ -64,12 +64,13 @@ function installCleanStorage() {
   Object.defineProperty(window, 'localStorage', { value: store, configurable: true, writable: true });
 }
 
-const flush = (ms = 35) => new Promise((r) => setTimeout(r, ms));
+const flush = (ms = 20) => new Promise((r) => setTimeout(r, ms));
 
-async function goto(hash: string, waitMs = 45) {
+async function goto(hash: string) {
   window.location.hash = hash;
   window.dispatchEvent(new HashChangeEvent('hashchange'));
-  await flush(waitMs);
+  // Chờ deterministically cho tới khi dynamic import + render màn hình của router hoàn tất (không đoán mò bằng sleep cố định 45ms)
+  await waitForRouterIdle();
 }
 
 describe('All Features Interactive E2E Audit', () => {
@@ -85,6 +86,7 @@ describe('All Features Interactive E2E Audit', () => {
   });
 
   afterEach(() => {
+    stopRouter();
     document.querySelectorAll('.feedback-bar, .yw-guidebook-modal').forEach((e) => e.remove());
     vi.restoreAllMocks();
   });
@@ -119,17 +121,21 @@ describe('All Features Interactive E2E Audit', () => {
 
     // 2. PinyinLab: Tone quiz & Minimal pairs
     await goto('#/pinyin-lab');
-    expect(root.textContent).toContain('Pinyin');
+    expect(root.dataset.route).toBe('#/pinyin-lab');
+    expect(root.textContent).toContain('Pinyin, Thanh Điệu & Biến Điệu');
     root.querySelector<HTMLElement>('[data-py-start-quiz]')?.click();
     await flush(20);
     root.querySelector<HTMLElement>('[data-quiz-pick]')?.click();
 
     // 3. LangLab: EN Phonics + JA Kana + JA Kanji (search + animate + reset + quiz)
     await goto('#/en/phonics');
+    expect(root.dataset.route).toBe('#/en/phonics');
     expect(root.textContent).toContain('IPA');
     await goto('#/ja/kana');
+    expect(root.dataset.route).toBe('#/ja/kana');
     expect(root.textContent).toContain('Hiragana');
     await goto('#/ja/kanji');
+    expect(root.dataset.route).toBe('#/ja/kanji');
     expect(root.querySelector('[data-ja-hw]')).not.toBeNull();
     root.querySelector<HTMLElement>('[data-kj-anim]')?.click();
     root.querySelector<HTMLElement>('[data-kj-reset]')?.click();
