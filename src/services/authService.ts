@@ -97,8 +97,181 @@ import { clearMockBestScores } from './yubaoScore';
 
 export const CLOUD_BACKUP_DOC_ID = 'backup_v3' as const;
 export const PENDING_CLOUD_SYNC_KEY = 'yubao-pending-cloud-sync-v1';
+export const AUTH_DIAGNOSTICS_KEY = 'yubao-auth-diagnostics-v1';
+const MAX_AUTH_DIAGNOSTICS = 15;
 const SYNC_META_KEY_PREFIX = 'yubao_cloud_sync_meta_v1:';
 const LOCAL_OWNER_UID_KEY = 'yubao-local-owner-uid-v1';
+
+export type AuthDiagnosticFlow =
+  | 'auth-init'
+  | 'google-popup'
+  | 'google-redirect-start'
+  | 'google-redirect-result'
+  | 'phone-recaptcha-render'
+  | 'phone-sms-send'
+  | 'phone-otp-verify'
+  | 'email-signin'
+  | 'email-signup'
+  | 'password-reset';
+
+export interface AuthDiagnosticEntry {
+  at: string;
+  flow: AuthDiagnosticFlow;
+  outcome: 'ok' | 'cancelled' | 'error';
+  /** Mã lỗi nguyên văn từ Firebase SDK (vd `auth/billing-not-enabled`, `auth/unauthorized-domain`, `auth/popup-blocked`). */
+  code: string;
+  rawMessage?: string;
+  mode?: 'popup' | 'redirect';
+  authDomain?: string;
+  origin?: string;
+}
+
+const authDiagnosticsBuffer: AuthDiagnosticEntry[] = [];
+
+function getSafeRuntimeOrigin(): string | undefined {
+  try {
+    if (typeof window !== 'undefined' && window.location?.origin) {
+      return window.location.origin;
+    }
+  } catch {
+    // ignore
+  }
+  return undefined;
+}
+
+function getSafeRuntimeHostname(): string {
+  try {
+    if (typeof window !== 'undefined' && window.location?.hostname) {
+      return window.location.hostname.trim().toLowerCase();
+    }
+  } catch {
+    // ignore
+  }
+  return '';
+}
+
+export function isCrossOriginAuthDomain(
+  hostname = getSafeRuntimeHostname(),
+  authDomain = FIREBASE_CONFIG.authDomain,
+): boolean {
+  const host = hostname.trim().toLowerCase();
+  const domain = String(authDomain ?? '').trim().toLowerCase();
+  if (!host || !domain || host === 'localhost' || host === '127.0.0.1') return false;
+  return host !== domain;
+}
+
+/**
+ * Trích xuất mã lỗi Firebase nguyên văn (`error.code`), tuyệt đối không nuốt mã lỗi.
+ * Hỗ trợ cả trường hợp Firebase bọc mã lỗi trong `Error("Firebase: Error (auth/...).")`.
+ */
+export function extractRawFirebaseErrorCode(err: unknown): string {
+  if (typeof err === 'object' && err !== null && 'code' in err) {
+    const raw = String((err as { code?: unknown }).code ?? '').trim();
+    if (raw) return raw;
+  }
+  const msg = err instanceof Error ? err.message : typeof err === 'string' ? err : '';
+  const match = msg.match(/\(((?:auth|firestore|app-check|storage)\/[a-z0-9-]+)\)/i);
+  if (match?.[1]) return match[1].toLowerCase();
+  return 'unknown';
+}
+
+function extractRawErrorMessage(err: unknown): string | undefined {
+  const msg = err instanceof Error ? err.message : typeof err === 'string' ? err : '';
+  const cleaned = msg.trim();
+  return cleaned ? cleaned.slice(0, 240) : undefined;
+}
+
+function loadPersistedAuthDiagnostics(): AuthDiagnosticEntry[] {
+  try {
+    const raw = safeStorageGetItem(AUTH_DIAGNOSTICS_KEY);
+    if (!raw) return [...authDiagnosticsBuffer];
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      return parsed.filter((x): x is AuthDiagnosticEntry => Boolean(x && typeof x.code === 'string' && typeof x.flow === 'string'));
+    }
+  } catch {
+    // ignore parse error
+  }
+  return [...authDiagnosticsBuffer];
+}
+
+function recordAuthDiagnostic(
+  partial: Omit<AuthDiagnosticEntry, 'at' | 'authDomain' | 'origin'> & {
+    authDomain?: string;
+    origin?: string;
+  },
+): AuthDiagnosticEntry {
+  const entry: AuthDiagnosticEntry = {
+    at: new Date().toISOString(),
+    flow: partial.flow,
+    outcome: partial.outcome,
+    code: partial.code || 'unknown',
+    ...(partial.rawMessage ? { rawMessage: partial.rawMessage } : {}),
+    ...(partial.mode ? { mode: partial.mode } : {}),
+    authDomain: partial.authDomain ?? (FIREBASE_CONFIG.authDomain || undefined),
+    origin: partial.origin ?? getSafeRuntimeOrigin(),
+  };
+
+  const existing = loadPersistedAuthDiagnostics();
+  existing.push(entry);
+  const trimmed = existing.slice(-MAX_AUTH_DIAGNOSTICS);
+  authDiagnosticsBuffer.length = 0;
+  authDiagnosticsBuffer.push(...trimmed);
+  safeStorageSetItem(AUTH_DIAGNOSTICS_KEY, JSON.stringify(trimmed), 'authService:recordAuthDiagnostic');
+
+  if (entry.outcome === 'error' || entry.outcome === 'cancelled') {
+    console.error(`[Yubao Auth][${entry.flow}] code=${entry.code}`, {
+      outcome: entry.outcome,
+      code: entry.code,
+      rawMessage: entry.rawMessage,
+      mode: entry.mode,
+      authDomain: entry.authDomain,
+      origin: entry.origin,
+      at: entry.at,
+    });
+  } else {
+    console.info(`[Yubao Auth][${entry.flow}] code=${entry.code}`, {
+      mode: entry.mode,
+      authDomain: entry.authDomain,
+      origin: entry.origin,
+    });
+  }
+  return entry;
+}
+
+export function getAuthDiagnostics(): AuthDiagnosticEntry[] {
+  return loadPersistedAuthDiagnostics();
+}
+
+export function getLastAuthDiagnostic(): AuthDiagnosticEntry | null {
+  const list = loadPersistedAuthDiagnostics();
+  return list.length > 0 ? list[list.length - 1] : null;
+}
+
+export function clearAuthDiagnostics(): void {
+  authDiagnosticsBuffer.length = 0;
+  safeStorageRemoveItem(AUTH_DIAGNOSTICS_KEY, 'authService:clearAuthDiagnostics');
+}
+
+// Gắn đầu đọc chẩn đoán chỉ-đọc (0 PII) lên globalThis để kiểm ngay mã lỗi nguyên văn trên Chrome DevTools live
+try {
+  if (typeof globalThis !== 'undefined') {
+    (globalThis as Record<string, unknown>).__YUBAO_AUTH_DIAG__ = {
+      list: () => getAuthDiagnostics(),
+      last: () => getLastAuthDiagnostic(),
+      clear: () => clearAuthDiagnostics(),
+      config: () => ({
+        configured: isFirebaseConfigured(),
+        authDomain: FIREBASE_CONFIG.authDomain,
+        projectId: FIREBASE_CONFIG.projectId,
+        origin: getSafeRuntimeOrigin(),
+        crossOriginAuthDomain: isCrossOriginAuthDomain(),
+      }),
+    };
+  }
+} catch {
+  // ignore in restricted realms
+}
 
 const NON_RETRYABLE_SYNC_CODES = new Set([
   'cloud-backup-unreadable',
@@ -218,6 +391,8 @@ let fbRuntime: {
 } | null = null;
 let pendingPhoneConfirm: import('firebase/auth').ConfirmationResult | null = null;
 let activeRecaptcha: import('firebase/auth').RecaptchaVerifier | null = null;
+let authStateUnsubscribe: (() => void) | null = null;
+let googleAuthInFlight = false;
 
 function notify(next: AuthState) {
   state = next;
@@ -308,7 +483,12 @@ export function mapFirebaseError(err: unknown): string {
     case 'auth/captcha-check-failed':
     case 'auth/invalid-app-credential':
     case 'auth/missing-client-identifier':
+    case 'auth/recaptcha-render-timeout':
       return 'Chưa hoàn tất bước kiểm tra bảo mật cho số điện thoại. Bạn thử tắt trình chặn quảng cáo, tải lại trang hoặc đăng nhập bằng Google / Email nhé.';
+    case 'auth/phone-send-timeout':
+      return 'Hệ thống gửi mã SMS phản hồi hơi lâu nên tạm dừng. Bạn thử lại sau ít phút hoặc đăng nhập bằng Google / Email nhé.';
+    case 'auth/redirect-storage-partitioned':
+      return 'Trình duyệt đang chặn giữ phiên khi quay lại từ trang đăng nhập Google. Bạn thử mở trực tiếp trên trình duyệt thường hoặc đăng nhập bằng Email nhé.';
     case 'auth/network-request-failed':
       return 'Chưa kết nối được mạng. Tiến độ học trên máy vẫn an toàn — bạn kiểm tra Internet rồi thử lại nhé.';
     case 'auth/internal-error':
@@ -1315,21 +1495,38 @@ interface PendingGoogleRedirectState {
 export type GoogleRedirectOutcome =
   | { status: 'none' }
   | { status: 'success'; user: AuthUserView; syncOk: boolean; syncError?: string; returnHash?: string }
-  | { status: 'cancelled'; error: string }
-  | { status: 'error'; error: string; code?: string };
+  | { status: 'cancelled'; error: string; code?: string; returnHash?: string }
+  | { status: 'error'; error: string; code?: string; returnHash?: string };
 
 export interface GoogleAuthDriver {
   signInWithPopup: () => Promise<{ user: AuthUserView }>;
   signInWithRedirect: () => Promise<void>;
   getRedirectResult: () => Promise<{ user: AuthUserView } | null>;
+  /** Tuỳ chọn: giả lập `auth.currentUser` đã hydrate sẵn sau `authStateReady()` dù `getRedirectResult` trả null. */
+  getCurrentUser?: () => Promise<AuthUserView | null>;
+}
+
+export interface PhoneAuthDriver {
+  renderRecaptcha: (
+    container: HTMLElement,
+    callbacks: { onExpired: () => void; onError: () => void },
+  ) => Promise<{ clear: () => void }>;
+  signInWithPhoneNumber: (
+    phoneE164: string,
+  ) => Promise<{ confirm: (code: string) => Promise<{ user: AuthUserView }> }>;
 }
 
 let testGoogleAuthDriver: GoogleAuthDriver | null = null;
+let testPhoneAuthDriver: PhoneAuthDriver | null = null;
 let lastGoogleRedirectOutcome: GoogleRedirectOutcome = { status: 'none' };
 const googleRedirectListeners = new Set<(outcome: GoogleRedirectOutcome) => void>();
 
 export function setGoogleAuthDriverForTests(driver: GoogleAuthDriver | null): void {
   testGoogleAuthDriver = driver;
+}
+
+export function setPhoneAuthDriverForTests(driver: PhoneAuthDriver | null): void {
+  testPhoneAuthDriver = driver;
 }
 
 export function getLastGoogleRedirectOutcome(): GoogleRedirectOutcome {
@@ -1378,6 +1575,10 @@ function readPendingGoogleRedirect(nowMs = Date.now()): PendingGoogleRedirectSta
   } catch {
     return null;
   }
+}
+
+export function hasPendingGoogleRedirect(nowMs = Date.now()): boolean {
+  return readPendingGoogleRedirect(nowMs) !== null;
 }
 
 function writePendingGoogleRedirect(pending: PendingGoogleRedirectState): void {
@@ -1449,24 +1650,40 @@ export function shouldUseGoogleRedirect(opts?: {
     navigatorStandalone: opts?.standalone,
     displayModeStandalone: opts?.standalone,
   });
-  if (env.isStandalonePwa || env.isIos) return true;
-  if (/Android|Mobile|Mobi|Tablet|Windows Phone|Silk\//i.test(ua)) return true;
-  if (viewportWidth > 0 && viewportWidth <= 768 && (coarsePointer || maxTouchPoints > 0)) return true;
+  const isMobileUa = /Android|Mobile|Mobi|Tablet|Windows Phone|Silk\//i.test(ua);
+  // Chỉ dùng redirect trên thiết bị di động/máy tính bảng thật (iOS / Android / Mobile UA).
+  // Trên Chrome/Edge/Firefox máy tính (kể cả cài PWA desktop hoặc laptop màn cảm ứng thu nhỏ cửa sổ <=768px),
+  // LUÔN ưu tiên signInWithPopup để tránh Chrome 115+ Third-Party Storage Partitioning làm mất phiên redirect
+  // khi authDomain khác origin (yubao.online vs baobao-b23ad.firebaseapp.com)!
+  if (env.isIos || isMobileUa) return true;
+  const isDesktopOs = /Windows NT|Macintosh|X11|CrOS/i.test(ua) && !env.isIos;
+  if (isDesktopOs) return false;
+  if (env.isStandalonePwa) return true;
+  if (viewportWidth > 0 && viewportWidth <= 768 && coarsePointer) return true;
   return false;
 }
 
 /**
  * Xử lý kết quả trả về từ `signInWithRedirect` khi ứng dụng tải lại (thành công / thất bại / huỷ giữa chừng).
+ * - Luôn đối chiếu thêm `auth.authStateReady()` + `auth.currentUser` trước khi kết luận huỷ (tránh bỏ rơi phiên).
+ * - Luôn ghi lại mã lỗi nguyên văn (`error.code` hoặc `auth/redirect-storage-partitioned`) vào log chẩn đoán.
  */
 export async function consumeGoogleRedirectResult(): Promise<GoogleRedirectOutcome> {
   const pending = readPendingGoogleRedirect();
   if (!testGoogleAuthDriver && !isFirebaseConfigured()) {
     if (pending) {
       clearPendingGoogleRedirect();
+      recordAuthDiagnostic({
+        flow: 'google-redirect-result',
+        outcome: 'error',
+        code: 'firebase-not-configured',
+        mode: 'redirect',
+      });
       const outcome: GoogleRedirectOutcome = {
         status: 'error',
         error: 'Tính năng đăng nhập Google chưa sẵn sàng trên bản này. Tiến độ học trên máy vẫn được giữ an toàn.',
         code: 'firebase-not-configured',
+        returnHash: pending.returnHash,
       };
       emitGoogleRedirectOutcome(outcome);
       return outcome;
@@ -1479,11 +1696,24 @@ export async function consumeGoogleRedirectResult(): Promise<GoogleRedirectOutco
     if (testGoogleAuthDriver) {
       const res = await testGoogleAuthDriver.getRedirectResult();
       userView = res?.user ?? null;
+      if (!userView && pending && testGoogleAuthDriver.getCurrentUser) {
+        userView = await testGoogleAuthDriver.getCurrentUser();
+      }
     } else {
       const { auth } = await ensureFirebase();
       const { getRedirectResult } = await import('firebase/auth');
       const cred = await getRedirectResult(auth);
       userView = cred?.user ? toUserView(cred.user) : null;
+      // Phòng trường hợp SDK đã hydrate `auth.currentUser` qua persistence trước hoặc song song `getRedirectResult`
+      if (!userView && pending) {
+        const authWithReady = auth as import('firebase/auth').Auth & { authStateReady?: () => Promise<void> };
+        if (typeof authWithReady.authStateReady === 'function') {
+          await authWithReady.authStateReady().catch(() => {});
+        }
+        if (auth.currentUser) {
+          userView = toUserView(auth.currentUser);
+        }
+      }
     }
 
     if (userView) {
@@ -1494,6 +1724,12 @@ export async function consumeGoogleRedirectResult(): Promise<GoogleRedirectOutco
       void onUserSignedInStoragePersist();
       await recordPrivacyConsent('google', { parentalConsentAccepted }).catch(() => {});
       const syncRes = await syncCloudProgress();
+      recordAuthDiagnostic({
+        flow: 'google-redirect-result',
+        outcome: 'ok',
+        code: 'ok',
+        mode: 'redirect',
+      });
       const outcome: GoogleRedirectOutcome = {
         status: 'success',
         user: userView,
@@ -1507,10 +1743,24 @@ export async function consumeGoogleRedirectResult(): Promise<GoogleRedirectOutco
 
     if (pending && state.kind !== 'signed-in') {
       clearPendingGoogleRedirect();
+      const crossOrigin = !testGoogleAuthDriver && isCrossOriginAuthDomain();
+      const diagCode = crossOrigin ? 'auth/redirect-storage-partitioned' : 'auth/redirect-empty-result';
+      recordAuthDiagnostic({
+        flow: 'google-redirect-result',
+        outcome: 'cancelled',
+        code: diagCode,
+        mode: 'redirect',
+        rawMessage: crossOrigin
+          ? `getRedirectResult returned null across cross-origin authDomain (${FIREBASE_CONFIG.authDomain})`
+          : 'getRedirectResult returned null while redirect pending flag was set',
+      });
       const outcome: GoogleRedirectOutcome = {
         status: 'cancelled',
-        error:
-          'Bạn đã huỷ đăng nhập Google trước khi hoàn tất, hoặc trình duyệt chưa giữ được phiên quay lại. Bạn có thể bấm thử lại hoặc đăng nhập bằng Email.',
+        code: diagCode,
+        returnHash: pending.returnHash,
+        error: crossOrigin
+          ? mapFirebaseError({ code: 'auth/redirect-storage-partitioned' })
+          : 'Bạn đã huỷ đăng nhập Google trước khi hoàn tất, hoặc trình duyệt chưa giữ được phiên quay lại. Bạn có thể bấm thử lại hoặc đăng nhập bằng Email.',
       };
       emitGoogleRedirectOutcome(outcome);
       return outcome;
@@ -1522,11 +1772,19 @@ export async function consumeGoogleRedirectResult(): Promise<GoogleRedirectOutco
     return { status: 'none' };
   } catch (err) {
     clearPendingGoogleRedirect();
-    const rawCode = String((err as { code?: string })?.code ?? '').trim() || undefined;
+    const rawCode = extractRawFirebaseErrorCode(err);
+    recordAuthDiagnostic({
+      flow: 'google-redirect-result',
+      outcome: 'error',
+      code: rawCode,
+      rawMessage: extractRawErrorMessage(err),
+      mode: 'redirect',
+    });
     const outcome: GoogleRedirectOutcome = {
       status: 'error',
       error: mapFirebaseError(err),
-      code: rawCode,
+      code: rawCode === 'unknown' ? undefined : rawCode,
+      returnHash: pending?.returnHash,
     };
     emitGoogleRedirectOutcome(outcome);
     return outcome;
@@ -1546,8 +1804,14 @@ export async function initAuthService(): Promise<void> {
     if (testGoogleAuthDriver) return;
     const { auth } = await ensureFirebase();
     const { onAuthStateChanged } = await import('firebase/auth');
-    onAuthStateChanged(auth, async (u) => {
+    if (authStateUnsubscribe) {
+      authStateUnsubscribe();
+      authStateUnsubscribe = null;
+    }
+    authStateUnsubscribe = onAuthStateChanged(auth, async (u) => {
       if (!u) {
+        // Không ghi đè về Guest khi luồng Google popup đang hoàn tất hoặc vừa ký xong
+        if (googleAuthInFlight) return;
         notify({ kind: 'guest' });
         return;
       }
@@ -1559,7 +1823,13 @@ export async function initAuthService(): Promise<void> {
       }
     });
   } catch (err) {
-    console.warn('[Yubao Auth] Khởi tạo Firebase Auth thất bại, chuyển sang chế độ Khách:', err);
+    const rawCode = extractRawFirebaseErrorCode(err);
+    recordAuthDiagnostic({
+      flow: 'auth-init',
+      outcome: 'error',
+      code: rawCode,
+      rawMessage: extractRawErrorMessage(err),
+    });
     notify({ kind: 'guest' });
   }
 }
@@ -1567,11 +1837,19 @@ export async function initAuthService(): Promise<void> {
 export async function signInWithGoogle(opts?: {
   parentalConsentAccepted?: boolean;
   forceMode?: 'popup' | 'redirect';
-}): Promise<{ ok: boolean; redirecting?: boolean; error?: string; syncOk?: boolean; syncError?: string }> {
+}): Promise<{ ok: boolean; redirecting?: boolean; error?: string; code?: string; syncOk?: boolean; syncError?: string }> {
   const inApp = detectInAppBrowser();
   if (inApp.isInApp && opts?.forceMode !== 'popup') {
+    recordAuthDiagnostic({
+      flow: 'google-redirect-start',
+      outcome: 'error',
+      code: 'auth/in-app-browser-blocked',
+      rawMessage: `Blocked Google sign-in inside in-app browser (${inApp.appName ?? 'unknown'})`,
+      mode: 'redirect',
+    });
     return {
       ok: false,
+      code: 'auth/in-app-browser-blocked',
       error: `Google không cho phép đăng nhập trong trình duyệt nhúng ${inApp.appName ?? 'ứng dụng'}. Hãy bấm ⋯ hoặc ⋮ chọn "Mở bằng Safari / Chrome", hoặc dùng tab Email ngay bên cạnh.`,
     };
   }
@@ -1586,6 +1864,12 @@ export async function signInWithGoogle(opts?: {
         returnHash,
         parentalConsentAccepted: Boolean(opts?.parentalConsentAccepted),
       });
+      recordAuthDiagnostic({
+        flow: 'google-redirect-start',
+        outcome: 'ok',
+        code: 'redirect-started',
+        mode: 'redirect',
+      });
       if (testGoogleAuthDriver) {
         await testGoogleAuthDriver.signInWithRedirect();
       } else {
@@ -1598,10 +1882,19 @@ export async function signInWithGoogle(opts?: {
       return { ok: true, redirecting: true };
     } catch (err) {
       clearPendingGoogleRedirect();
-      return { ok: false, error: mapFirebaseError(err) };
+      const rawCode = extractRawFirebaseErrorCode(err);
+      recordAuthDiagnostic({
+        flow: 'google-redirect-start',
+        outcome: 'error',
+        code: rawCode,
+        rawMessage: extractRawErrorMessage(err),
+        mode: 'redirect',
+      });
+      return { ok: false, code: rawCode, error: mapFirebaseError(err) };
     }
   }
 
+  googleAuthInFlight = true;
   try {
     let userView: AuthUserView;
     if (testGoogleAuthDriver) {
@@ -1616,68 +1909,223 @@ export async function signInWithGoogle(opts?: {
       userView = toUserView(cred.user);
     }
     notifySignedIn(userView);
+    void onUserSignedInStoragePersist();
+    recordAuthDiagnostic({
+      flow: 'google-popup',
+      outcome: 'ok',
+      code: 'ok',
+      mode: 'popup',
+    });
     const syncRes = await syncCloudProgress();
     return { ok: true, redirecting: false, syncOk: syncRes.ok, syncError: syncRes.ok ? undefined : syncRes.error };
   } catch (err) {
-    return { ok: false, error: mapFirebaseError(err) };
+    const rawCode = extractRawFirebaseErrorCode(err);
+    recordAuthDiagnostic({
+      flow: 'google-popup',
+      outcome: 'error',
+      code: rawCode,
+      rawMessage: extractRawErrorMessage(err),
+      mode: 'popup',
+    });
+    return { ok: false, code: rawCode, error: mapFirebaseError(err) };
+  } finally {
+    googleAuthInFlight = false;
   }
+}
+
+const DEFAULT_RECAPTCHA_RENDER_TIMEOUT_MS = 15_000;
+const DEFAULT_PHONE_SMS_SEND_TIMEOUT_MS = 25_000;
+
+function withBoundedTimeout<T>(promise: Promise<T>, timeoutMs: number, timeoutCode: string, label: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      reject(Object.assign(new Error(`${label} timed out after ${timeoutMs}ms`), { code: timeoutCode }));
+    }, Math.max(20, timeoutMs));
+    promise.then(
+      (val) => {
+        clearTimeout(timer);
+        resolve(val);
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      },
+    );
+  });
 }
 
 export async function sendPhoneSmsOtp(
   rawPhone: string,
   recaptchaContainer: HTMLElement,
-): Promise<{ ok: boolean; phoneE164?: string; error?: string }> {
+  opts?: { renderTimeoutMs?: number; sendTimeoutMs?: number },
+): Promise<{ ok: boolean; phoneE164?: string; error?: string; code?: string }> {
   const e164 = normalizeVietnamPhoneE164(rawPhone);
   if (!e164) {
-    return { ok: false, error: 'Số điện thoại chưa đúng định dạng. Bạn nhập kiểu 0912345678 hoặc +84912345678 nhé.' };
+    recordAuthDiagnostic({
+      flow: 'phone-sms-send',
+      outcome: 'error',
+      code: 'auth/invalid-phone-number',
+      rawMessage: 'Invalid Vietnam phone number format',
+    });
+    return {
+      ok: false,
+      code: 'auth/invalid-phone-number',
+      error: 'Số điện thoại chưa đúng định dạng. Bạn nhập kiểu 0912345678 hoặc +84912345678 nhé.',
+    };
   }
+
+  const renderTimeoutMs = opts?.renderTimeoutMs ?? DEFAULT_RECAPTCHA_RENDER_TIMEOUT_MS;
+  const sendTimeoutMs = opts?.sendTimeoutMs ?? DEFAULT_PHONE_SMS_SEND_TIMEOUT_MS;
+  let recaptchaErrorReject: ((err: Error & { code?: string }) => void) | null = null;
+  const recaptchaErrorPromise = new Promise<never>((_, reject) => {
+    recaptchaErrorReject = reject;
+  });
+  let stage: 'phone-recaptcha-render' | 'phone-sms-send' = 'phone-recaptcha-render';
+
   try {
-    const { auth } = await ensureFirebase();
-    auth.languageCode = 'vi';
-    const { RecaptchaVerifier, signInWithPhoneNumber } = await import('firebase/auth');
     resetPhoneRecaptcha(false);
     recaptchaContainer.innerHTML = '';
     // Tạo phần tử con mới tinh mỗi lần gửi để tránh lỗi "reCAPTCHA has already been rendered in this element"
     const freshSlot = document.createElement('div');
     freshSlot.id = `yb-recaptcha-${Date.now()}`;
     recaptchaContainer.appendChild(freshSlot);
-    activeRecaptcha = new RecaptchaVerifier(auth, freshSlot, {
-      size: 'invisible',
-      'expired-callback': () => {
-        resetPhoneRecaptcha(false);
-      },
-      'error-callback': () => {
-        resetPhoneRecaptcha(false);
-      },
-    });
-    if (typeof activeRecaptcha.render === 'function') {
-      await activeRecaptcha.render();
+
+    if (testPhoneAuthDriver) {
+      const handle = await withBoundedTimeout(
+        testPhoneAuthDriver.renderRecaptcha(freshSlot, {
+          onExpired: () => {
+            recaptchaErrorReject?.(
+              Object.assign(new Error('captcha challenge expired before SMS verification completed'), {
+                code: 'auth/captcha-check-failed',
+              }),
+            );
+          },
+          onError: () => {
+            recaptchaErrorReject?.(
+              Object.assign(new Error('captcha error-callback triggered'), {
+                code: 'auth/captcha-check-failed',
+              }),
+            );
+          },
+        }),
+        renderTimeoutMs,
+        'auth/recaptcha-render-timeout',
+        'captcha render',
+      );
+      activeRecaptcha = handle as unknown as import('firebase/auth').RecaptchaVerifier;
+      stage = 'phone-sms-send';
+      const confirmRes = await Promise.race([
+        withBoundedTimeout(
+          testPhoneAuthDriver.signInWithPhoneNumber(e164),
+          sendTimeoutMs,
+          'auth/phone-send-timeout',
+          'signInWithPhoneNumber',
+        ),
+        recaptchaErrorPromise,
+      ]);
+      pendingPhoneConfirm = confirmRes as unknown as import('firebase/auth').ConfirmationResult;
+    } else {
+      const { auth } = await ensureFirebase();
+      auth.languageCode = 'vi';
+      const { RecaptchaVerifier, signInWithPhoneNumber } = await import('firebase/auth');
+      // KHÔNG gọi resetPhoneRecaptcha() ngay bên trong error-callback lúc signInWithPhoneNumber đang await,
+      // tránh phá huỷ verifier giữa chừng gây treo "Đang gửi mã..."; thay vào đó từ chối sạch kèm mã lỗi thật.
+      activeRecaptcha = new RecaptchaVerifier(auth, freshSlot, {
+        size: 'invisible',
+        'expired-callback': () => {
+          recaptchaErrorReject?.(
+            Object.assign(new Error('captcha challenge expired before SMS send completed'), {
+              code: 'auth/captcha-check-failed',
+            }),
+          );
+        },
+        'error-callback': () => {
+          recaptchaErrorReject?.(
+            Object.assign(new Error('captcha error-callback fired'), {
+              code: 'auth/captcha-check-failed',
+            }),
+          );
+        },
+      });
+      if (typeof activeRecaptcha.render === 'function') {
+        await withBoundedTimeout(
+          activeRecaptcha.render(),
+          renderTimeoutMs,
+          'auth/recaptcha-render-timeout',
+          'captcha render',
+        );
+      }
+      stage = 'phone-sms-send';
+      pendingPhoneConfirm = await Promise.race([
+        withBoundedTimeout(
+          signInWithPhoneNumber(auth, e164, activeRecaptcha),
+          sendTimeoutMs,
+          'auth/phone-send-timeout',
+          'signInWithPhoneNumber',
+        ),
+        recaptchaErrorPromise,
+      ]);
     }
-    pendingPhoneConfirm = await signInWithPhoneNumber(auth, e164, activeRecaptcha);
+
+    recordAuthDiagnostic({
+      flow: 'phone-sms-send',
+      outcome: 'ok',
+      code: 'ok',
+    });
     return { ok: true, phoneE164: e164 };
   } catch (err) {
+    const rawCode = extractRawFirebaseErrorCode(err);
+    recordAuthDiagnostic({
+      flow: stage,
+      outcome: 'error',
+      code: rawCode,
+      rawMessage: extractRawErrorMessage(err),
+    });
     resetPhoneRecaptcha(false);
     recaptchaContainer.innerHTML = '';
-    return { ok: false, error: mapFirebaseError(err) };
+    return { ok: false, code: rawCode, error: mapFirebaseError(err) };
   }
 }
 
-export async function verifyPhoneSmsOtp(code: string): Promise<{ ok: boolean; error?: string; syncOk?: boolean; syncError?: string }> {
+export async function verifyPhoneSmsOtp(
+  code: string,
+): Promise<{ ok: boolean; error?: string; code?: string; syncOk?: boolean; syncError?: string }> {
   if (!pendingPhoneConfirm) {
-    return { ok: false, error: 'Phiên gửi mã SMS đã hết hạn. Bạn bấm gửi lại mã mới nhé.' };
+    recordAuthDiagnostic({
+      flow: 'phone-otp-verify',
+      outcome: 'error',
+      code: 'auth/session-expired',
+      rawMessage: 'No active pendingPhoneConfirm',
+    });
+    return { ok: false, code: 'auth/session-expired', error: 'Phiên gửi mã SMS đã hết hạn. Bạn bấm gửi lại mã mới nhé.' };
   }
   const trimmed = code.replace(/\D/g, '');
   if (!/^\d{6}$/.test(trimmed)) {
-    return { ok: false, error: 'Mã xác minh SMS gồm đúng 6 chữ số.' };
+    return { ok: false, code: 'auth/invalid-verification-code', error: 'Mã xác minh SMS gồm đúng 6 chữ số.' };
   }
   try {
     const cred = await pendingPhoneConfirm.confirm(trimmed);
     resetPhoneRecaptcha(true);
-    notifySignedIn(toUserView(cred.user));
+    const userView =
+      'providerData' in cred.user ? toUserView(cred.user) : (cred.user as unknown as AuthUserView);
+    notifySignedIn(userView);
+    void onUserSignedInStoragePersist();
+    recordAuthDiagnostic({
+      flow: 'phone-otp-verify',
+      outcome: 'ok',
+      code: 'ok',
+    });
     const syncRes = await syncCloudProgress();
     return { ok: true, syncOk: syncRes.ok, syncError: syncRes.ok ? undefined : syncRes.error };
   } catch (err) {
-    return { ok: false, error: mapFirebaseError(err) };
+    const rawCode = extractRawFirebaseErrorCode(err);
+    recordAuthDiagnostic({
+      flow: 'phone-otp-verify',
+      outcome: 'error',
+      code: rawCode,
+      rawMessage: extractRawErrorMessage(err),
+    });
+    return { ok: false, code: rawCode, error: mapFirebaseError(err) };
   }
 }
 
@@ -1685,7 +2133,7 @@ export async function signUpWithEmail(
   email: string,
   password: string,
   displayName: string,
-): Promise<{ ok: boolean; error?: string; syncOk?: boolean; syncError?: string }> {
+): Promise<{ ok: boolean; error?: string; code?: string; syncOk?: boolean; syncError?: string }> {
   try {
     const { auth } = await ensureFirebase();
     const { createUserWithEmailAndPassword, updateProfile } = await import('firebase/auth');
@@ -1694,41 +2142,67 @@ export async function signUpWithEmail(
       await updateProfile(cred.user, { displayName: displayName.trim() }).catch(() => {});
     }
     notifySignedIn(toUserView(cred.user));
+    void onUserSignedInStoragePersist();
+    recordAuthDiagnostic({ flow: 'email-signup', outcome: 'ok', code: 'ok' });
     const syncRes = await syncCloudProgress();
     return { ok: true, syncOk: syncRes.ok, syncError: syncRes.ok ? undefined : syncRes.error };
   } catch (err) {
-    return { ok: false, error: mapFirebaseError(err) };
+    const rawCode = extractRawFirebaseErrorCode(err);
+    recordAuthDiagnostic({
+      flow: 'email-signup',
+      outcome: 'error',
+      code: rawCode,
+      rawMessage: extractRawErrorMessage(err),
+    });
+    return { ok: false, code: rawCode, error: mapFirebaseError(err) };
   }
 }
 
 export async function signInWithEmail(
   email: string,
   password: string,
-): Promise<{ ok: boolean; error?: string; syncOk?: boolean; syncError?: string }> {
+): Promise<{ ok: boolean; error?: string; code?: string; syncOk?: boolean; syncError?: string }> {
   try {
     const { auth } = await ensureFirebase();
     const { signInWithEmailAndPassword } = await import('firebase/auth');
     const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
     notifySignedIn(toUserView(cred.user));
+    void onUserSignedInStoragePersist();
+    recordAuthDiagnostic({ flow: 'email-signin', outcome: 'ok', code: 'ok' });
     const syncRes = await syncCloudProgress();
     return { ok: true, syncOk: syncRes.ok, syncError: syncRes.ok ? undefined : syncRes.error };
   } catch (err) {
-    return { ok: false, error: mapFirebaseError(err) };
+    const rawCode = extractRawFirebaseErrorCode(err);
+    recordAuthDiagnostic({
+      flow: 'email-signin',
+      outcome: 'error',
+      code: rawCode,
+      rawMessage: extractRawErrorMessage(err),
+    });
+    return { ok: false, code: rawCode, error: mapFirebaseError(err) };
   }
 }
 
-export async function sendPasswordReset(email: string): Promise<{ ok: boolean; error?: string }> {
+export async function sendPasswordReset(email: string): Promise<{ ok: boolean; error?: string; code?: string }> {
   const clean = email.trim();
   if (!clean || !clean.includes('@')) {
-    return { ok: false, error: 'Bạn hãy nhập đúng địa chỉ email (ví dụ: ten@gmail.com) để nhận liên kết đặt lại mật khẩu nhé.' };
+    return { ok: false, code: 'auth/invalid-email', error: 'Bạn hãy nhập đúng địa chỉ email (ví dụ: ten@gmail.com) để nhận liên kết đặt lại mật khẩu nhé.' };
   }
   try {
     const { auth } = await ensureFirebase();
     const { sendPasswordResetEmail } = await import('firebase/auth');
     await sendPasswordResetEmail(auth, clean);
+    recordAuthDiagnostic({ flow: 'password-reset', outcome: 'ok', code: 'ok' });
     return { ok: true };
   } catch (err) {
-    return { ok: false, error: mapFirebaseError(err) };
+    const rawCode = extractRawFirebaseErrorCode(err);
+    recordAuthDiagnostic({
+      flow: 'password-reset',
+      outcome: 'error',
+      code: rawCode,
+      rawMessage: extractRawErrorMessage(err),
+    });
+    return { ok: false, code: rawCode, error: mapFirebaseError(err) };
   }
 }
 
