@@ -158,7 +158,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-151 | Backfill partOfSpeech/usageNoteVi/literalVi cho 1.091 từ ZH (17% → ≥95%) |  |  | CHƯA LÀM *(đặc tả SPEC-BACKFILL đã được Gaia duyệt ở lượt 7 — chờ thi công)* |
 | YL-152 | Backfill ngữ pháp: phủ GrammarSpotlight 100% topic + bổ sung chuyên đề thiếu hẳn |  |  | CHƯA LÀM *(đặc tả SPEC-BACKFILL đã được Gaia duyệt ở lượt 7 — chờ thi công)* |
 | YL-153 | Dạng bài tự tạo câu (free production) + chấm bằng grader sẵn có | A+B | Engine A (`freeProductionGrader.ts` + `recordFreeProductionPass`) đã đạt ở `YL-132`; Tab B đã rà & hoàn thiện `FreeProductionCard` + cổng `GrammarSpotlight` (`productionPromptVi`, `grammarMustMatchRe`, nút `[data-fp-grammar-complete]` khoá tới khi đạt >= 1 câu, gộp ví dụ ngữ pháp chống sao chép, khoá cứng AI cho hồ sơ trẻ) trên `DuoLessonScreen`/`LangLessonScreen` + `yl153FreeProductionUi.test.ts` (2/2 PASS) | CHỜ NGHIỆM THU |
-| YL-154 | Vòng nghe chuẩn 4 bước cho mọi bài nghe + retention check + shadowing overlay +  | B *(phần (a) vòng nghe 4 bước + Extensive Listening >= 95%)* | Đang dựng bộ lọc Extensive Listening `>= 95%` trên `Stories`/`Radio`/`LangStories`/`LangRadio`, nối 28 bài `dictation` `YL-035` vào `ListeningCycle4Step` + test | ĐANG LÀM |
+| YL-154 | Vòng nghe chuẩn 4 bước cho mọi bài nghe + retention check + shadowing overlay +  | B *(xong mục (a) vòng nghe 4 bước + 28 dictation YL-035 + Extensive Listening >= 95%; chờ A/C ở mục (b)/(c)/(d))* | Đã dựng `ListeningCycle4Step.ts` (4 bước bắt buộc + diff 3 màu + khoá nghe lại 1,0× + 28/28 `dictation` `YL-035`), `extensiveListeningCoverage.ts` tính độ phủ từ thật & đẩy bài `>= 95%` lên đầu trên `StoriesScreen`/`RadioScreen`/`LangStoriesScreen`/`LangRadioScreen`, vá lỗi TDZ cleanup thư viện EN/JA + `yl154ExtensiveListening.test.ts` (2/2 PASS) | CHỜ NGHIỆM THU |
 | YL-155 | Hợp nhất lịch ôn FSRS (phần chờ dữ liệu) + re-optimize tham số |  |  | CHƯA LÀM *(đặc tả SPEC-VONG-HOC đã được Gaia duyệt ở lượt 7 — chờ thi công)* |
 | YL-156 | Bản sao tiến độ ngoài máy (đồng bộ) — chống mất trắng tiến độ |  |  | CHƯA LÀM *(đặc tả SPEC-VONG-HOC đã được Gaia duyệt ở lượt 7 — chờ thi công)* |
 | DT2-001 | Không khai band tuổi khi tạo hồ sơ — app không có khái niệm "trẻ em" (KP-01) | B |  | ĐÃ ĐÓNG |
@@ -193,7 +193,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-030 | Chữ phồn thể lẫn vào corpus giản thể: 21 lượt / 12 ký tự / 16 câu | C |  | ĐÃ ĐÓNG |
 | DT2-031 | 10 ca cách đọc cấp câu JA sai thật (gồm 1 ca đọc sang từ khác hẳn) | C |  | ĐÃ ĐÓNG |
 | DT2-032 | Không có cổng kiểm cách đọc ở TẦNG CÂU cho JA (cấp từ đạt 0% sai, cấp câu vẫn lọ | C |  | ĐÃ ĐÓNG |
-| DT2-033 | 16 câu pattern `exampleTarget` không có trường reading | C |  | ĐANG LÀM |
+| DT2-033 | 16 câu pattern `exampleTarget` không có trường reading | C |  | CHỜ NGHIỆM THU *(đã thêm exampleReading vào LangPattern [langTypes.ts] + điền đủ 16/16 câu trong japaneseCourse.ts + cắm thẳng vào cổng DP cấp câu DT2-032 → 4.390/4.390 cặp PASS)* |
 | DT2-034 | Ký hiệu hàng ヴァ không thống nhất | C |  | ĐÃ ĐÓNG |
 | DT2-035 | Readings của 2 track phụ khai knownPercent = 100 phẳng ở 100% bài (giá trị giữ c | C |  | ĐÃ ĐÓNG |
 | DT2-036 | Kho câu ví dụ EN "loãng" ở cấp toàn kho: 8 khung chiếm 62% token, chỉ luân chuyể | C |  | CHƯA LÀM |

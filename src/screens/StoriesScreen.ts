@@ -11,8 +11,15 @@ import {
   withContentFallback,
   type ContentLoadFailure,
 } from '../services/contentLoader';
+import {
+  buildKnownTokenSet,
+  evaluateExtensiveListeningCoverage,
+  renderExtensiveBadgeHtml,
+  sortForExtensiveListening,
+  type ExtensiveListeningEval,
+} from '../services/extensiveListeningCoverage';
 import { recordDailyQuestProgress } from '../services/langProgressStore';
-import { getDuoCompletedNodeKeys, markDuoNodeCompleted } from '../services/mistakeBank';
+import { getDuoCompletedNodeKeys, getDuoCompletedUnitIds, markDuoNodeCompleted } from '../services/mistakeBank';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import {
   addCardToSrs,
@@ -43,14 +50,27 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
   if (!topicId) {
     // THƯ VIỆN TRUYỆN TƯƠNG TÁC (32 bài đọc chia 4 Cấp)
     const loadErrors: ContentLoadFailure[] = [];
-    const [r1, r2, r3, r4] = await Promise.all([
+    const [r1, r2, r3, r4, w1, w2, w3, w4] = await Promise.all([
       withContentFallback('StoriesScreen:lib', 'stage-1/readings.json', loadStageReadings(1), [] as ReadingItem[], loadErrors),
       withContentFallback('StoriesScreen:lib', 'stage-2/readings.json', loadStageReadings(2), [] as ReadingItem[], loadErrors),
       withContentFallback('StoriesScreen:lib', 'stage-3/readings.json', loadStageReadings(3), [] as ReadingItem[], loadErrors),
       withContentFallback('StoriesScreen:lib', 'stage-4/readings.json', loadStageReadings(4), [] as ReadingItem[], loadErrors),
+      withContentFallback('StoriesScreen:lib', 'stage-1/words.json', loadStageWords(1), [] as WordItem[], loadErrors),
+      withContentFallback('StoriesScreen:lib', 'stage-2/words.json', loadStageWords(2), [] as WordItem[], loadErrors),
+      withContentFallback('StoriesScreen:lib', 'stage-3/words.json', loadStageWords(3), [] as WordItem[], loadErrors),
+      withContentFallback('StoriesScreen:lib', 'stage-4/words.json', loadStageWords(4), [] as WordItem[], loadErrors),
     ]);
     const byStage = [r1, r2, r3, r4];
     const doneNodes = new Set(getDuoCompletedNodeKeys());
+    const completedTopicIds = new Set<number>(getDuoCompletedUnitIds());
+    for (const k of doneNodes) {
+      const m = k.match(/:t(\d+):/);
+      if (m) completedTopicIds.add(Number(m[1]));
+    }
+    const knownWordsZh = [...w1, ...w2, ...w3, ...w4]
+      .filter((w) => completedTopicIds.has(w.topicId))
+      .map((w) => w.hanzi);
+    const knownZhTokens = buildKnownTokenSet('zh', knownWordsZh);
     const lv = settings.startingLevel ?? 1;
     let activeStage = lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
 
@@ -68,7 +88,21 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
     }
 
     const renderLib = () => {
-      const list = byStage[activeStage - 1] ?? [];
+      const rawList = byStage[activeStage - 1] ?? [];
+      const evalMap = new Map<string, ExtensiveListeningEval>();
+      for (const r of rawList) {
+        evalMap.set(
+          r.id,
+          evaluateExtensiveListeningCoverage({
+            lang: 'zh',
+            texts: r.paragraphs.map((p) => p.hanzi),
+            knownTokens: knownZhTokens,
+            topicCompleted: completedTopicIds.has(r.topicId),
+            prereqTopicId: r.topicId,
+          }),
+        );
+      }
+      const list = sortForExtensiveListening(rawList, (r) => evalMap.get(r.id)!);
       body.innerHTML = `
         <div style="margin-bottom:16px;">
           <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Truyện Tương Tác</h1>
@@ -108,8 +142,9 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
                   </div>
                   <h3 style="margin:0;font-size:16.5px;color:var(--ac-ink);">${escapeHtml(primaryTitle)}</h3>
                   ${subCjk ? `<div class="hanzi" style="font-size:14px;color:var(--ac-brand-deep);font-weight:600;margin-top:-4px;">${escapeHtml(subCjk)}</div>` : ''}
+                  ${renderExtensiveBadgeHtml(evalMap.get(r.id)!)}
                   <div style="font-size:13px;color:var(--ac-muted);">
-                    ${r.paragraphs.length} đoạn thoại · ${r.questions.length} câu hỏi xen giữa · ${r.knownPercent}% quen thuộc
+                    ${r.paragraphs.length} đoạn thoại · ${r.questions.length} câu hỏi xen giữa · ${evalMap.get(r.id)!.knownCoveragePct}% từ đã học
                   </div>
                   <a href="#/stories/${r.topicId}" class="btn btn-sm btn-comm" style="margin-top:auto;">Mở truyện →</a>
                 </article>

@@ -14,16 +14,24 @@ import {
   currentTrack,
   loadCurriculum,
   loadStageLessons,
+  loadStageWords,
   renderContentLoadErrorBanner,
   resolveStageForTopic,
   withContentFallback,
   type ContentLoadFailure,
 } from '../services/contentLoader';
+import {
+  buildKnownTokenSet,
+  evaluateExtensiveListeningCoverage,
+  renderExtensiveBadgeHtml,
+  sortForExtensiveListening,
+  type ExtensiveListeningEval,
+} from '../services/extensiveListeningCoverage';
 import { recordDailyQuestProgress } from '../services/langProgressStore';
-import { getDuoCompletedNodeKeys, markDuoNodeCompleted } from '../services/mistakeBank';
+import { getDuoCompletedNodeKeys, getDuoCompletedUnitIds, markDuoNodeCompleted } from '../services/mistakeBank';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import { ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
-import type { ExerciseItem, LessonItem } from '../types/curriculum';
+import type { ExerciseItem, LessonItem, WordItem } from '../types/curriculum';
 import { formatHanziForDisplay } from '../utils/hanziScript';
 import { escapeHtml } from '../utils/html';
 import { colorizeTonePinyin } from '../utils/pinyinLookup';
@@ -51,6 +59,29 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
   if (!topicId) {
     // THƯ VIỆN ĐÀI RADIO (112 track) & NHẬP VAI (29 kịch bản)
     const doneNodes = new Set(getDuoCompletedNodeKeys());
+    const completedTopicIds = new Set<number>(getDuoCompletedUnitIds());
+    for (const k of doneNodes) {
+      const m = k.match(/:t(\d+):/);
+      if (m) completedTopicIds.add(Number(m[1]));
+    }
+    const libLoadErrors: ContentLoadFailure[] = [];
+    const [w1, w2, w3, w4] = await Promise.all([
+      withContentFallback('RadioScreen:lib', 'stage-1/words.json', loadStageWords(1), [] as WordItem[], libLoadErrors),
+      withContentFallback('RadioScreen:lib', 'stage-2/words.json', loadStageWords(2), [] as WordItem[], libLoadErrors),
+      withContentFallback('RadioScreen:lib', 'stage-3/words.json', loadStageWords(3), [] as WordItem[], libLoadErrors),
+      withContentFallback('RadioScreen:lib', 'stage-4/words.json', loadStageWords(4), [] as WordItem[], libLoadErrors),
+    ]);
+    const allStageWords = [...w1, ...w2, ...w3, ...w4];
+    const wordsByTopic = new Map<number, string[]>();
+    for (const w of allStageWords) {
+      const arr = wordsByTopic.get(w.topicId) ?? [];
+      arr.push(w.hanzi);
+      wordsByTopic.set(w.topicId, arr);
+    }
+    const knownZhTokens = buildKnownTokenSet(
+      'zh',
+      allStageWords.filter((w) => completedTopicIds.has(w.topicId)).map((w) => w.hanzi),
+    );
     const lv = settings.startingLevel ?? 1;
     let activeStage = lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
 
@@ -63,6 +94,20 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
 
     const renderLib = () => {
       const stage = curriculum.stages.find((s) => s.id === activeStage) ?? curriculum.stages[0];
+      const evalMap = new Map<number, ExtensiveListeningEval>();
+      for (const t of stage.topics) {
+        evalMap.set(
+          t.id,
+          evaluateExtensiveListeningCoverage({
+            lang: 'zh',
+            texts: wordsByTopic.get(t.id) ?? [],
+            knownTokens: knownZhTokens,
+            topicCompleted: completedTopicIds.has(t.id),
+            prereqTopicId: t.id,
+          }),
+        );
+      }
+      const sortedTopics = sortForExtensiveListening(stage.topics, (t) => evalMap.get(t.id)!);
       body.innerHTML = `
         <div style="margin-bottom:16px;">
           <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Đài Radio & Nhập Vai Thực Chiến</h1>
@@ -82,9 +127,10 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
         </div>
 
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:12px;">
-          ${stage.topics
+          ${sortedTopics
             .map((t) => {
               const isDone = doneNodes.has(`${track}:t${t.id}:radio`);
+              const ev = evalMap.get(t.id)!;
               return `
                 <article class="clay-card" style="padding:16px;display:flex;flex-direction:column;gap:8px;">
                   <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -92,6 +138,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
                     ${isDone ? `<span style="font-size:12px;font-weight:800;color:var(--ac-brand-text);">Đã nghe</span>` : ''}
                   </div>
                   <h3 style="margin:0;font-size:16.5px;">${escapeHtml(t.title)}</h3>
+                  ${renderExtensiveBadgeHtml(ev)}
                   <div style="font-size:13px;color:var(--ac-muted);">${escapeHtml(t.subtitle)}</div>
                   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;">
                     <a href="#/radio/${t.id}" class="btn btn-sm btn-listen" style="flex:1;">Nghe Radio &amp; Nhập vai →</a>

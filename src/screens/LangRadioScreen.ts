@@ -9,6 +9,13 @@ import {
 import type { LangCode } from '../data/lang/langTypes';
 import { getAccessibilityPrefs } from '../services/accessibilityPrefs';
 import { audioService } from '../services/audioPlayer';
+import {
+  buildKnownTokenSet,
+  evaluateExtensiveListeningCoverage,
+  renderExtensiveBadgeHtml,
+  sortForExtensiveListening,
+  type ExtensiveListeningEval,
+} from '../services/extensiveListeningCoverage';
 import { loadLangCourse, loadLangProgress, markLangStepDone } from '../services/langCourseEngine';
 import { preloadLangAudioManifest, renderAudioSourceChipHtml, speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
@@ -23,9 +30,32 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
   if (!unitId) {
     const lv = settings.startingLevel ?? 1;
     let activeStage: 1 | 2 | 3 | 4 = lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
+    const completedUnits = new Set<number>();
+    for (const stepKey of doneSet) {
+      const m = stepKey.match(/^u(\d+):/);
+      if (m) completedUnits.add(Number(m[1]));
+    }
+    const knownLangTokens = buildKnownTokenSet(
+      lang,
+      course.units.filter((u) => completedUnits.has(u.id)).flatMap((u) => u.words.map((w) => w.text)),
+    );
     const body = renderLangAppShell({ root, lang, progress, settings });
     const renderLib = () => {
-      const units = course.units.filter((u) => u.stage === activeStage);
+      const rawUnits = course.units.filter((u) => u.stage === activeStage);
+      const evalMap = new Map<number, ExtensiveListeningEval>();
+      for (const u of rawUnits) {
+        evalMap.set(
+          u.id,
+          evaluateExtensiveListeningCoverage({
+            lang,
+            texts: (u.radio.tracks ?? []).map((l) => l.target),
+            knownTokens: knownLangTokens,
+            topicCompleted: completedUnits.has(u.id),
+            prereqTopicId: u.id,
+          }),
+        );
+      }
+      const units = sortForExtensiveListening(rawUnits, (u) => evalMap.get(u.id)!);
       body.innerHTML = `
         <div style="margin-bottom:16px;">
           <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Đài Radio & Nhập Vai · ${escapeHtml(course.schoolNameVi)}</h1>
@@ -53,6 +83,7 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
                     ${isDone ? `<span style="font-size:12px;font-weight:800;color:var(--ac-brand-text);">Đã nghe</span>` : ''}
                   </div>
                   <h3 style="margin:0;font-size:17px;color:var(--ac-ink);">${escapeHtml(u.radio.title)}</h3>
+                  ${renderExtensiveBadgeHtml(evalMap.get(u.id)!)}
                   <div style="font-size:13px;color:var(--ac-muted);">${escapeHtml(u.radio.subtitleVi)}</div>
                   <a href="#/${lang}/radio/${u.id}" class="btn btn-sm btn-listen" style="margin-top:auto;">Nghe Radio & Nhập vai →</a>
                 </article>
@@ -70,10 +101,9 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
     };
     renderLib();
     return () => {
-    disposed = true;
-    playingIdx = -1;
-    stopLangSpeech();
-  };
+      stopLangSpeech();
+      audioService.stop();
+    };
   }
 
   const unit = course.units.find((u) => u.id === unitId) ?? course.units[0];

@@ -3,6 +3,13 @@ import { renderFocusShell } from '../components/AppShell';
 import { renderLangAppShell } from '../components/LangShell';
 import type { LangCode } from '../data/lang/langTypes';
 import { audioService } from '../services/audioPlayer';
+import {
+  buildKnownTokenSet,
+  evaluateExtensiveListeningCoverage,
+  renderExtensiveBadgeHtml,
+  sortForExtensiveListening,
+  type ExtensiveListeningEval,
+} from '../services/extensiveListeningCoverage';
 import { loadLangCourse, loadLangProgress, markLangStepDone } from '../services/langCourseEngine';
 import { getJapaneseFuriganaEnabled, speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
@@ -17,9 +24,32 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
   if (!unitId) {
     const lv = settings.startingLevel ?? 1;
     let activeStage: 1 | 2 | 3 | 4 = lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
+    const completedUnits = new Set<number>();
+    for (const stepKey of doneSet) {
+      const m = stepKey.match(/^u(\d+):/);
+      if (m) completedUnits.add(Number(m[1]));
+    }
+    const knownLangTokens = buildKnownTokenSet(
+      lang,
+      course.units.filter((u) => completedUnits.has(u.id)).flatMap((u) => u.words.map((w) => w.text)),
+    );
     const body = renderLangAppShell({ root, lang, progress, settings });
     const renderLib = () => {
-      const units = course.units.filter((u) => u.stage === activeStage);
+      const rawUnits = course.units.filter((u) => u.stage === activeStage);
+      const evalMap = new Map<number, ExtensiveListeningEval>();
+      for (const u of rawUnits) {
+        evalMap.set(
+          u.id,
+          evaluateExtensiveListeningCoverage({
+            lang,
+            texts: u.story.lines.map((l) => l.target),
+            knownTokens: knownLangTokens,
+            topicCompleted: completedUnits.has(u.id),
+            prereqTopicId: u.id,
+          }),
+        );
+      }
+      const units = sortForExtensiveListening(rawUnits, (u) => evalMap.get(u.id)!);
       body.innerHTML = `
         <div style="margin-bottom:16px;">
           <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Truyện Tương Tác · ${escapeHtml(course.schoolNameVi)}</h1>
@@ -47,6 +77,7 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
                     ${isDone ? `<span style="font-size:12px;font-weight:800;color:var(--ac-brand-text);">Đã đọc</span>` : ''}
                   </div>
                   <h3 style="margin:0;font-size:17px;color:var(--ac-ink);">${escapeHtml(u.story.title)}</h3>
+                  ${renderExtensiveBadgeHtml(evalMap.get(u.id)!)}
                   <div style="font-size:13px;color:var(--ac-muted);">${escapeHtml(u.story.subtitleVi)}</div>
                   <a href="#/${lang}/stories/${u.id}" class="btn btn-sm btn-comm" style="margin-top:auto;">Mở truyện →</a>
                 </article>
@@ -64,9 +95,9 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
     };
     renderLib();
     return () => {
-    disposed = true;
-    stopLangSpeech();
-  };
+      stopLangSpeech();
+      audioService.stop();
+    };
   }
 
   const unit = course.units.find((u) => u.id === unitId) ?? course.units[0];
