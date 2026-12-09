@@ -42,7 +42,6 @@ import {
   runRepoAudit,
   verifyExerciseAlignment,
   verifyReadingQuestionAlignment,
-  // @ts-expect-error ESM content QA gates script
 } from '../../scripts/content-qa-gates.mjs';
 import {
   syncBuildProfile,

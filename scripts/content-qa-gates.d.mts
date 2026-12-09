@@ -20,12 +20,25 @@ export function verifyWordInDictionary(opts: {
   meaningMap?: Map<string, string[]>;
 }): { ok: boolean; reason?: string };
 
+export const VALID_CONTENT_STATUSES: Set<string>;
+
+export function getContentStatusBadge(status?: string | null): string | null;
+
 export function verifyExerciseAlignment(question: {
   kind?: string;
   targetText?: string;
   sentenceTarget?: string;
   answer?: string;
   options?: Array<{ label?: string; value?: string }>;
+  pairs?: Array<{ hanzi?: string; left?: string; text?: string; vi?: string; right?: string; meaning?: string }>;
+  tiles?: string[];
+}): { ok: boolean; errors: string[] };
+
+export function verifyReadingQuestionAlignment(question: {
+  id?: string;
+  type?: string;
+  options?: Array<string | { label?: string; value?: string }>;
+  answer?: number;
 }): { ok: boolean; errors: string[] };
 
 export function verifyAsrTranscriptMatch(
@@ -34,3 +47,44 @@ export function verifyAsrTranscriptMatch(
   asrTranscript: string,
   maxCer?: number,
 ): { ok: boolean; cer: number; expectedNorm: string; gotNorm: string; regenerate: boolean };
+
+export function runRepoAudit(options?: {
+  repoRoot?: string;
+  strict?: boolean;
+  updateBaseline?: boolean;
+  silent?: boolean;
+  baselinePath?: string | null;
+  asrUrl?: string;
+  asrCmd?: string;
+  asrSample?: number;
+}): Promise<{
+  ok: boolean;
+  zhWordsChecked: number;
+  zhReadingErrors: Array<Record<string, unknown>>;
+  zhAudioMissing: Array<Record<string, unknown>>;
+  trackWordsChecked: number;
+  trackReadingErrors: Array<Record<string, unknown>>;
+  trackAudioMissing: Array<Record<string, unknown>>;
+  enWordsChecked: number;
+  enIpaErrors: Array<Record<string, unknown>>;
+  jaWordsChecked: number;
+  jaReadingErrors: Array<Record<string, unknown>>;
+  trapsChecked: number;
+  trapErrors: Array<Record<string, unknown>>;
+  contentStatusSummary: { draft: number; pilot: number; verified: number; unmarked: number };
+  contentStatusErrors: Array<Record<string, unknown>>;
+  coverage: {
+    totalExamplesChecked: number;
+    totalOutOfLevel: number;
+    byFamily: Record<string, { checked: number; outOfLevel: number; kind: string }>;
+    sampleErrors: Array<Record<string, unknown>>;
+  };
+  alignment: {
+    exercisesChecked: number;
+    readingQuestionsChecked: number;
+    exerciseErrors: Array<{ id: string; family: string; stage: number; lessonId: string; kind: string; errors: string[] }>;
+    readingQuestionErrors: Array<Record<string, unknown>>;
+  };
+  asrBatch: { enabled: boolean; checked: number; failed: Array<Record<string, unknown>> };
+  ratchetFailures: string[];
+}>;
