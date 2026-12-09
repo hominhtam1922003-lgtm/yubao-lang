@@ -1,0 +1,3281 @@
+{
+  "audit": "200-File Warehouse Random Whisper + Loudness Audit (ZH 100 · EN 50 · JA 50)",
+  "generatedAt": "2026-12-09T12:10:17.987250+00:00",
+  "seed": 20261209200,
+  "whisperModel": "faster-whisper small (language locked zh/en/ja, silence-trimmed)",
+  "summary": {
+    "totalSampled": 200,
+    "passed": 197,
+    "failed": 3,
+    "passRatePct": 98.5
+  },
+  "byLang": {
+    "zh": {
+      "checked": 100,
+      "passed": 97,
+      "failed": 3
+    },
+    "en": {
+      "checked": 50,
+      "passed": 50,
+      "failed": 0
+    },
+    "ja": {
+      "checked": 50,
+      "passed": 50,
+      "failed": 0
+    }
+  },
+  "failures": [
+    {
+      "lang": "zh",
+      "text": "医生说我发烧三十八度。",
+      "audio": "audio/teacher-c04535373941.mp3",
+      "source": "content/stage-2/words.json#w2-c018#ex0",
+      "asr": "醫生說我發燒38度",
+      "similarity": 0.7,
+      "asrOk": false,
+      "loudness": {
+        "activeRmsDbfs": -18.29,
+        "peakDbfs": -5.49,
+        "durationSec": 2.736,
+        "loudOk": true
+      },
+      "verdict": "FAIL"
+    },
+    {
+      "lang": "zh",
+      "text": "画儿",
+      "audio": "audio/teacher-3b12a45f2b80.mp3",
+      "source": "content/stage-2/words.json#w2-294",
+      "asr": "花",
+      "similarity": 0.5,
+      "asrOk": false,
+      "loudness": {
+        "activeRmsDbfs": -18.48,
+        "peakDbfs": -5.84,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "FAIL"
+    },
+    {
+      "lang": "zh",
+      "text": "有空儿",
+      "audio": "audio/teacher-e00678567fbb.mp3",
+      "source": "content/stage-2/words.json#w2-303",
+      "asr": "有空",
+      "similarity": 0.667,
+      "asrOk": false,
+      "loudness": {
+        "activeRmsDbfs": -18.63,
+        "peakDbfs": -5.58,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "FAIL"
+    }
+  ],
+  "results": [
+    {
+      "lang": "zh",
+      "text": "东方",
+      "audio": "audio/teacher-7bce10d75e53.mp3",
+      "source": "content/stage-4/words.json#w4-111",
+      "asr": "东方",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.46,
+        "peakDbfs": -3.34,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "在十字路口右转。",
+      "audio": "audio/teacher-ad2df08efcf7.mp3",
+      "source": "content/stage-4/words.json#w4-131#ex0",
+      "asr": "在十字路口右转。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.57,
+        "peakDbfs": -5.6,
+        "durationSec": 2.208,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "别的",
+      "audio": "audio/teacher-0ca368e54587.mp3",
+      "source": "content/stage-3/words.json#w3-110",
+      "asr": "别的",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.51,
+        "peakDbfs": -5.71,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "双方签订了合同。",
+      "audio": "audio/teacher-f70667e1cb67.mp3",
+      "source": "content/tracks/bct/stage-2/words.json#w-bc-t14-2#ex1",
+      "asr": "双方签订了合同",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.42,
+        "peakDbfs": -5.27,
+        "durationSec": 2.208,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "他喜欢和朋友一起遛狗。",
+      "audio": "audio/teacher-1405dd9cc317.mp3",
+      "source": "content/tracks/nang-cao/stage-2/words.json#w-nc-t14-3#ex1",
+      "asr": "他喜歡和朋友一起遛狗",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.46,
+        "peakDbfs": -4.84,
+        "durationSec": 2.616,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "号码",
+      "audio": "audio/teacher-9ddf90e2370f.mp3",
+      "source": "content/stage-3/words.json#w3-276",
+      "asr": "好嗎?",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17,
+        "peakDbfs": -3.97,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "他转发了这个新闻。",
+      "audio": "audio/teacher-9e3c2ce58b15.mp3",
+      "source": "content/tracks/nang-cao/stage-3/words.json#w-nc-t24-3#ex1",
+      "asr": "他转发了这个新闻",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.59,
+        "peakDbfs": -3.66,
+        "durationSec": 2.136,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "声音",
+      "audio": "audio/teacher-68630f328ddc.mp3",
+      "source": "content/stage-3/words.json#w3-027",
+      "asr": "声音",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.41,
+        "peakDbfs": -3.15,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "第二",
+      "audio": "audio/teacher-c8ef7f94e8c6.mp3",
+      "source": "content/stage-1/words.json#w-208",
+      "asr": "第二",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -16.82,
+        "peakDbfs": -5.87,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "这是最低的单价。",
+      "audio": "audio/teacher-bf212730dd9d.mp3",
+      "source": "content/tracks/bct/stage-1/words.json#w-bc-t3-4#ex1",
+      "asr": "这是最低的单价",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.41,
+        "peakDbfs": -6.18,
+        "durationSec": 1.992,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "我喜欢这里的风俗。",
+      "audio": "audio/teacher-917d5daea8a1.mp3",
+      "source": "content/tracks/nang-cao/stage-3/words.json#w-nc-t22-4#ex1",
+      "asr": "我喜欢这里的风俗",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.41,
+        "peakDbfs": -5,
+        "durationSec": 2.208,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "小安是我的新邻居。",
+      "audio": "audio/teacher-03ce3f0cb2fc.mp3",
+      "source": "content/stage-3/words.json#w3-c001#ex0",
+      "asr": "小安是我的新鄰居",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.97,
+        "peakDbfs": -4.19,
+        "durationSec": 2.256,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "队员们一起跑步。",
+      "audio": "audio/teacher-b18f57c01e7d.mp3",
+      "source": "content/tracks/nang-cao/stage-2/words.json#w-nc-t11-2#ex0",
+      "asr": "隊員們一起跑步。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.23,
+        "peakDbfs": -4.51,
+        "durationSec": 2.088,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "这是张舒服的椅子。",
+      "audio": "audio/teacher-a5444e0557e0.mp3",
+      "source": "content/stage-2/words.json#w2-181#ex0",
+      "asr": "這是張舒服的椅子",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.33,
+        "peakDbfs": -4.21,
+        "durationSec": 2.208,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "转账需要带银行卡。",
+      "audio": "audio/teacher-f65ba468e719.mp3",
+      "source": "content/tracks/nang-cao/stage-2/words.json#w-nc-t9-1#ex1",
+      "asr": "轉帳需要帶銀行卡。",
+      "similarity": 0.875,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.08,
+        "peakDbfs": -4.88,
+        "durationSec": 2.256,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "我打算周末去郊外玩。",
+      "audio": "audio/teacher-be1afbecc8d4.mp3",
+      "source": "content/stage-3/words.json#w3-034#ex0",
+      "asr": "我打算周末去教外丸。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.79,
+        "peakDbfs": -4.65,
+        "durationSec": 2.52,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "今年的利润增长了很多。",
+      "audio": "audio/teacher-612c53527d57.mp3",
+      "source": "content/tracks/bct/stage-4/words.json#w-bc-t25-4#ex0",
+      "asr": "今年的利润增长了很多",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.69,
+        "peakDbfs": -4.98,
+        "durationSec": 2.76,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "变成",
+      "audio": "audio/teacher-985784f4aacf.mp3",
+      "source": "content/stage-3/words.json#w3-158",
+      "asr": "变成。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.67,
+        "peakDbfs": -7.39,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "我们进行练习。",
+      "audio": "audio/teacher-d36728033e8a.mp3",
+      "source": "content/tracks/nang-cao/stage-1/words.json#w-nc-t0-22#ex0",
+      "asr": "我们进行练习",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.47,
+        "peakDbfs": -6.18,
+        "durationSec": 1.896,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "我们吃面包夹黄油。",
+      "audio": "audio/teacher-7a4242d16f5e.mp3",
+      "source": "content/stage-1/words.json#w-335#ex0",
+      "asr": "我们吃面,包加黄油。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.07,
+        "peakDbfs": -4.95,
+        "durationSec": 2.4,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "它有改善了。",
+      "audio": "audio/teacher-89f655dcf201.mp3",
+      "source": "content/stage-1/words.json#w-168#ex0",
+      "asr": "他又改善了",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.43,
+        "peakDbfs": -6.45,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "我们欢迎新人。",
+      "audio": "audio/teacher-8fc2729d7a1d.mp3",
+      "source": "content/tracks/bct/stage-3/words.json#w-bc-t20-2#ex1",
+      "asr": "我们欢迎新人。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.46,
+        "peakDbfs": -6.38,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "医生说我发烧三十八度。",
+      "audio": "audio/teacher-c04535373941.mp3",
+      "source": "content/stage-2/words.json#w2-c018#ex0",
+      "asr": "醫生說我發燒38度",
+      "similarity": 0.7,
+      "asrOk": false,
+      "loudness": {
+        "activeRmsDbfs": -18.29,
+        "peakDbfs": -5.49,
+        "durationSec": 2.736,
+        "loudOk": true
+      },
+      "verdict": "FAIL"
+    },
+    {
+      "lang": "zh",
+      "text": "预习",
+      "audio": "audio/teacher-5177ba52954e.mp3",
+      "source": "content/tracks/nang-cao/stage-1/words.json#w-nc-t2-2",
+      "asr": "預習",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.4,
+        "peakDbfs": -9.08,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "我们在高速公路上开车。",
+      "audio": "audio/teacher-27b25e4b445f.mp3",
+      "source": "content/stage-4/words.json#w4-115#ex0",
+      "asr": "我們在高速公路上開車",
+      "similarity": 0.9,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.69,
+        "peakDbfs": -5.39,
+        "durationSec": 2.568,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "画儿",
+      "audio": "audio/teacher-3b12a45f2b80.mp3",
+      "source": "content/stage-2/words.json#w2-294",
+      "asr": "花",
+      "similarity": 0.5,
+      "asrOk": false,
+      "loudness": {
+        "activeRmsDbfs": -18.48,
+        "peakDbfs": -5.84,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "FAIL"
+    },
+    {
+      "lang": "zh",
+      "text": "他有很多经验。",
+      "audio": "audio/teacher-3eb2c4f9aed1.mp3",
+      "source": "content/tracks/nang-cao/stage-1/words.json#w-nc-t1-5#ex0",
+      "asr": "他有很多經驗",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.74,
+        "peakDbfs": -6.96,
+        "durationSec": 1.944,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "经理，您好！",
+      "audio": "audio/teacher-15b6a89c75d4.mp3",
+      "source": "content/tracks/bct/stage-1/words.json#w-bc-t0-6#ex0",
+      "asr": "經理,你好!",
+      "similarity": 0.75,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -19.02,
+        "peakDbfs": -5.75,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "节目",
+      "audio": "audio/teacher-421bdf439fb9.mp3",
+      "source": "content/stage-3/words.json#w3-028",
+      "asr": "节目",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.39,
+        "peakDbfs": -7.23,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "奶奶",
+      "audio": "audio/teacher-1d67ec83409d.mp3",
+      "source": "content/stage-2/words.json#w2-195",
+      "asr": "奶奶",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.45,
+        "peakDbfs": -5.96,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "成立",
+      "audio": "audio/teacher-1e8971a6fae8.mp3",
+      "source": "content/tracks/bct/stage-1/words.json#w-bc-t2-1",
+      "asr": "成立!",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.43,
+        "peakDbfs": -7.12,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "坐高铁去上海快得很。",
+      "audio": "audio/teacher-6f82d433f504.mp3",
+      "source": "content/stage-4/words.json#w4-233#ex0",
+      "asr": "做高鐵去上海快得很",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.42,
+        "peakDbfs": -4.02,
+        "durationSec": 2.592,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "刚才",
+      "audio": "audio/teacher-84a2cc03824c.mp3",
+      "source": "content/stage-3/words.json#w3-031",
+      "asr": "剛才",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -19.12,
+        "peakDbfs": -6.04,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "我们有两个渠道。",
+      "audio": "audio/teacher-d5ffe479fc1b.mp3",
+      "source": "content/tracks/bct/stage-2/words.json#w-bc-t15-2#ex1",
+      "asr": "我们有两个渠道",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.46,
+        "peakDbfs": -7.01,
+        "durationSec": 1.944,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "他会是我妹妹的好丈夫的。",
+      "audio": "audio/teacher-893b401abada.mp3",
+      "source": "content/stage-2/words.json#w2-144#ex0",
+      "asr": "她会是我妹妹的好丈夫的。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.56,
+        "peakDbfs": -6.7,
+        "durationSec": 2.64,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "主角",
+      "audio": "audio/teacher-0256cc43d709.mp3",
+      "source": "content/tracks/nang-cao/stage-3/words.json#w-nc-t21-2",
+      "asr": "主角",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.65,
+        "peakDbfs": -6.86,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "大数据在生活中很有用。",
+      "audio": "audio/teacher-743356d5d995.mp3",
+      "source": "content/stage-4/words.json#w4-c021#ex1",
+      "asr": "大数据在生活中很有用",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.31,
+        "peakDbfs": -5.06,
+        "durationSec": 2.76,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "不一会儿",
+      "audio": "audio/teacher-30c3561bd388.mp3",
+      "source": "content/stage-2/words.json#w2-291",
+      "asr": "不一会儿",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.46,
+        "peakDbfs": -4.41,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "我们祝福新娘。",
+      "audio": "audio/teacher-5fea2c5dc45a.mp3",
+      "source": "content/tracks/nang-cao/stage-3/words.json#w-nc-t22-3#ex1",
+      "asr": "我们祝福新娘!",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.08,
+        "peakDbfs": -4.02,
+        "durationSec": 1.896,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "我想去地铁站。",
+      "audio": "audio/teacher-d4bff891dba9.mp3",
+      "source": "content/stage-1/words.json#w-071#ex0",
+      "asr": "我想去地铁站",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.62,
+        "peakDbfs": -4.95,
+        "durationSec": 1.896,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "理想",
+      "audio": "audio/teacher-207ade1428a8.mp3",
+      "source": "content/stage-4/words.json#w4-c012",
+      "asr": "理想",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.95,
+        "peakDbfs": -4.35,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "矿泉水",
+      "audio": "audio/teacher-ac8dc11743a5.mp3",
+      "source": "content/stage-4/words.json#w4-204",
+      "asr": "礦泉水",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.61,
+        "peakDbfs": -6.14,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "我们女同志怎么不行？妇女能顶半边天嘛！",
+      "audio": "audio/teacher-f10600b90f94.mp3",
+      "source": "content/stage-3/words.json#w3-229#ex0",
+      "asr": "我们女同志怎么不行?妇女能顶半边添吗?",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.19,
+        "peakDbfs": -4.61,
+        "durationSec": 4.752,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "她负责销售。",
+      "audio": "audio/teacher-f5597a31d569.mp3",
+      "source": "content/tracks/bct/stage-1/words.json#w-bc-t2-5#ex1",
+      "asr": "他负责销售",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.99,
+        "peakDbfs": -6.04,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "我们先做预算，再做计划。",
+      "audio": "audio/teacher-eb79b86fecf6.mp3",
+      "source": "content/tracks/bct/stage-4/words.json#w-bc-t25-3#ex1",
+      "asr": "我们先做预算,再做计划。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.65,
+        "peakDbfs": -4.78,
+        "durationSec": 2.88,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "到货",
+      "audio": "audio/teacher-a46c75a17ec8.mp3",
+      "source": "content/tracks/bct/stage-2/words.json#w-bc-t11-3",
+      "asr": "到貨。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.71,
+        "peakDbfs": -5.89,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "我的同事们都很热情。",
+      "audio": "audio/teacher-adb7a77003aa.mp3",
+      "source": "content/stage-2/words.json#w2-047#ex0",
+      "asr": "我的同事们都很热情。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.18,
+        "peakDbfs": -4.82,
+        "durationSec": 2.568,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "我们已经有那篇课文了吗？",
+      "audio": "audio/teacher-8e3e916b25f8.mp3",
+      "source": "content/stage-4/words.json#w4-234#ex0",
+      "asr": "我們已經有那篇課文了嗎?",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.52,
+        "peakDbfs": -5.04,
+        "durationSec": 2.688,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "有空儿",
+      "audio": "audio/teacher-e00678567fbb.mp3",
+      "source": "content/stage-2/words.json#w2-303",
+      "asr": "有空",
+      "similarity": 0.667,
+      "asrOk": false,
+      "loudness": {
+        "activeRmsDbfs": -18.63,
+        "peakDbfs": -5.58,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "FAIL"
+    },
+    {
+      "lang": "zh",
+      "text": "你们班有多少同学？",
+      "audio": "audio/teacher-b5ea01d1aa64.mp3",
+      "source": "content/stage-1/words.json#w-097#ex1",
+      "asr": "你们班有多少同学?",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.02,
+        "peakDbfs": -4.48,
+        "durationSec": 2.208,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "说话要得体。",
+      "audio": "audio/teacher-b9bbcc638068.mp3",
+      "source": "content/tracks/bct/stage-3/words.json#w-bc-t24-3#ex1",
+      "asr": "说话要得体。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.47,
+        "peakDbfs": -4.68,
+        "durationSec": 1.92,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "希望你每天都快乐！",
+      "audio": "audio/teacher-a5199d178018.mp3",
+      "source": "content/stage-1/words.json#w1-c002#ex1",
+      "asr": "希望你每天都快乐。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.31,
+        "peakDbfs": -5.18,
+        "durationSec": 2.208,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "我们都很高兴。",
+      "audio": "audio/teacher-ac40b0bbf867.mp3",
+      "source": "content/stage-1/words.json#w-013#ex1",
+      "asr": "我們都很高興",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.45,
+        "peakDbfs": -6.22,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "我们的仓库很大。",
+      "audio": "audio/teacher-5542148d69cf.mp3",
+      "source": "content/tracks/bct/stage-1/words.json#w-bc-t0-25#ex1",
+      "asr": "我們的倉庫很大。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.71,
+        "peakDbfs": -4.31,
+        "durationSec": 1.944,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "健康",
+      "audio": "audio/teacher-9e66a494190f.mp3",
+      "source": "content/stage-3/words.json#w3-170",
+      "asr": "健康",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.45,
+        "peakDbfs": -6.6,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "你的进步很大。",
+      "audio": "audio/teacher-7337f37adb0a.mp3",
+      "source": "content/tracks/nang-cao/stage-1/words.json#w-nc-t2-3#ex1",
+      "asr": "你的进步很大",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.16,
+        "peakDbfs": -5.43,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "明天上午九点有考试。",
+      "audio": "audio/teacher-1f4b1480d1d3.mp3",
+      "source": "content/stage-2/words.json#w2-031#ex0",
+      "asr": "明天上午9點有考試",
+      "similarity": 0.889,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.36,
+        "peakDbfs": -5.97,
+        "durationSec": 2.424,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "我咳嗽，还有点发烧。",
+      "audio": "audio/teacher-f90fb69d340e.mp3",
+      "source": "content/stage-4/words.json#w4-121#ex0",
+      "asr": "我咳嗽,还有点发烧。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.89,
+        "peakDbfs": -3.21,
+        "durationSec": 2.52,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "小玲是我的新同学。",
+      "audio": "audio/teacher-a7aafba9ab17.mp3",
+      "source": "content/stage-1/words.json#w-065#ex0",
+      "asr": "小琳是我的新同學",
+      "similarity": 0.875,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.97,
+        "peakDbfs": -4.36,
+        "durationSec": 2.328,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "误会",
+      "audio": "audio/teacher-1d83f2a4c7f7.mp3",
+      "source": "content/tracks/nang-cao/stage-3/words.json#w-nc-t23-1",
+      "asr": "誤會",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.75,
+        "peakDbfs": -3.88,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "祝你一路平安，到达后发消息。",
+      "audio": "audio/teacher-ddd52033ae41.mp3",
+      "source": "content/stage-2/words.json#w2-290#ex0",
+      "asr": "祝你一路平安,到达后发消息。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.79,
+        "peakDbfs": -5.35,
+        "durationSec": 3.168,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "看来",
+      "audio": "audio/teacher-bf5e95a8732c.mp3",
+      "source": "content/stage-3/words.json#w3-150",
+      "asr": "看來",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.94,
+        "peakDbfs": -5.42,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "这个婚礼很热闹。",
+      "audio": "audio/teacher-506a54231b0f.mp3",
+      "source": "content/tracks/nang-cao/stage-3/words.json#w-nc-t22-1#ex1",
+      "asr": "这个婚礼很热闹。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.85,
+        "peakDbfs": -4.91,
+        "durationSec": 2.04,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "出口",
+      "audio": "audio/teacher-a6df2b8156c9.mp3",
+      "source": "content/tracks/bct/stage-1/words.json#w-bc-t0-22",
+      "asr": "出口",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.71,
+        "peakDbfs": -3.93,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "能不能",
+      "audio": "audio/teacher-0d2a4e4aa5cd.mp3",
+      "source": "content/stage-4/words.json#w4-042",
+      "asr": "能不能?",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.37,
+        "peakDbfs": -6.76,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "他移开，让卡车通过。",
+      "audio": "audio/teacher-10c98208ec1d.mp3",
+      "source": "content/stage-3/words.json#w3-137#ex0",
+      "asr": "他移开,让卡车通过。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.43,
+        "peakDbfs": -3.9,
+        "durationSec": 2.616,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "他们每星期日都去教堂做礼拜。",
+      "audio": "audio/teacher-1c6d3ebff3a1.mp3",
+      "source": "content/stage-1/words.json#w-372#ex0",
+      "asr": "他们每星期日都去教堂做礼拜。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.11,
+        "peakDbfs": -4.05,
+        "durationSec": 3.264,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "请客",
+      "audio": "audio/teacher-c0c8be86e17d.mp3",
+      "source": "content/stage-4/words.json#w4-183",
+      "asr": "请客。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.49,
+        "peakDbfs": -6.69,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "飞机",
+      "audio": "audio/teacher-30f4d11c2bea.mp3",
+      "source": "content/stage-1/words.json#w-256",
+      "asr": "飞机",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.93,
+        "peakDbfs": -6.32,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "请及时回复客户。",
+      "audio": "audio/teacher-ad9df9101eba.mp3",
+      "source": "content/tracks/bct/stage-3/words.json#w-bc-t21-5#ex1",
+      "asr": "请及时回复客户。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.51,
+        "peakDbfs": -4.14,
+        "durationSec": 2.184,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "路上",
+      "audio": "audio/teacher-58d9b330769a.mp3",
+      "source": "content/stage-2/words.json#w2-156",
+      "asr": "路上",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.27,
+        "peakDbfs": -5.54,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "再走一步的话，你就已经跌下楼梯了。",
+      "audio": "audio/teacher-51ddf1aaf7a0.mp3",
+      "source": "content/stage-4/words.json#w4-113#ex0",
+      "asr": "再走一步的话,你就已经跌下楼梯了。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.18,
+        "peakDbfs": -3.85,
+        "durationSec": 3.456,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "今天天气怎么样？",
+      "audio": "audio/teacher-b3d81bdf9077.mp3",
+      "source": "content/stage-2/words.json#w2-c005#ex0",
+      "asr": "今天天气怎么样",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -19.08,
+        "peakDbfs": -6.09,
+        "durationSec": 1.944,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "这本书是关于中国的。",
+      "audio": "audio/teacher-d9d894e34d9a.mp3",
+      "source": "content/tracks/nang-cao/stage-1/words.json#w-nc-t0-20#ex1",
+      "asr": "這本書是關於中國的。",
+      "similarity": 0.889,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.27,
+        "peakDbfs": -4.09,
+        "durationSec": 2.496,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "这里的需求很大。",
+      "audio": "audio/teacher-5c3b908c14ae.mp3",
+      "source": "content/tracks/bct/stage-4/words.json#w-bc-t26-2#ex0",
+      "asr": "这里的需求很大",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.6,
+        "peakDbfs": -5.04,
+        "durationSec": 2.016,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "北方",
+      "audio": "audio/teacher-bdca89e69877.mp3",
+      "source": "content/stage-4/words.json#w4-106",
+      "asr": "北方",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.86,
+        "peakDbfs": -5.34,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "下班",
+      "audio": "audio/teacher-0b47f5554491.mp3",
+      "source": "content/stage-1/words.json#w-318",
+      "asr": "下班",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.82,
+        "peakDbfs": -5.86,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "应该",
+      "audio": "audio/teacher-726828f14eed.mp3",
+      "source": "content/stage-3/words.json#w3-059",
+      "asr": "应该",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.66,
+        "peakDbfs": -5.29,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "他毕业后决定马上回国发展。",
+      "audio": "audio/teacher-3799c0103526.mp3",
+      "source": "content/stage-2/words.json#w2-251#ex0",
+      "asr": "他毕业后,决定马上回国发展。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.24,
+        "peakDbfs": -5.73,
+        "durationSec": 3.216,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "那又怎样?",
+      "audio": "audio/teacher-43ebbbdcafe0.mp3",
+      "source": "content/stage-3/words.json#w3-050#ex0",
+      "asr": "那又怎樣?",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.43,
+        "peakDbfs": -6.02,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "这是我见过最美的景色了。",
+      "audio": "audio/teacher-19dd694d2adc.mp3",
+      "source": "content/stage-2/words.json#w2-296#ex0",
+      "asr": "這是我見過最美的景色了",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.01,
+        "peakDbfs": -5.51,
+        "durationSec": 2.592,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "手机没电了，现在我们怎么办？",
+      "audio": "audio/teacher-f8667f77fc0e.mp3",
+      "source": "content/stage-3/words.json#w3-227#ex0",
+      "asr": "手机没电了,现在我们怎么办?",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.61,
+        "peakDbfs": -5.28,
+        "durationSec": 3.12,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "欢迎周末来我家做客。",
+      "audio": "audio/teacher-4c733dccedd4.mp3",
+      "source": "content/stage-4/words.json#w4-205#ex0",
+      "asr": "歡迎週末來我家作客。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.54,
+        "peakDbfs": -5.08,
+        "durationSec": 2.568,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "不好意思",
+      "audio": "audio/teacher-6de9d7ea584f.mp3",
+      "source": "content/stage-2/words.json#w2-194",
+      "asr": "不好意思",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.4,
+        "peakDbfs": -4.72,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "身高",
+      "audio": "audio/teacher-a831d3413d27.mp3",
+      "source": "content/stage-4/words.json#w4-114",
+      "asr": "身高",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.99,
+        "peakDbfs": -4.83,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "那是一只有恶意的兔子。",
+      "audio": "audio/teacher-4020ad340f48.mp3",
+      "source": "content/stage-3/words.json#w3-128#ex0",
+      "asr": "那是一直有恶意的兔子",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -19.02,
+        "peakDbfs": -6.07,
+        "durationSec": 2.424,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "多练习以后，我说话越来越自信了。",
+      "audio": "audio/teacher-c0aa01c54601.mp3",
+      "source": "content/stage-3/words.json#w3-c022#ex0",
+      "asr": "多练习以后,我说话越来越自信了。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.3,
+        "peakDbfs": -5.67,
+        "durationSec": 3.336,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "的话",
+      "audio": "audio/teacher-761500f5fe79.mp3",
+      "source": "content/stage-3/words.json#w3-283",
+      "asr": "的话",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.45,
+        "peakDbfs": -4.09,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "他没有意向。",
+      "audio": "audio/teacher-0ae61a10d0a2.mp3",
+      "source": "content/tracks/bct/stage-3/words.json#w-bc-t22-4#ex1",
+      "asr": "他沒有意想。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.16,
+        "peakDbfs": -5.57,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "这些老照片对我来说很珍贵。",
+      "audio": "audio/teacher-2e850c50f0ac.mp3",
+      "source": "content/tracks/nang-cao/stage-4/words.json#w-nc-t28-4#ex1",
+      "asr": "这些老照片对我来说很珍贵。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.92,
+        "peakDbfs": -4.48,
+        "durationSec": 3.144,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "不要",
+      "audio": "audio/teacher-8184814b82a1.mp3",
+      "source": "content/stage-1/words.json#w-185",
+      "asr": "不要",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.61,
+        "peakDbfs": -4.86,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "别担心，一切都会顺利的！",
+      "audio": "audio/teacher-9d1d3759cdc4.mp3",
+      "source": "content/stage-3/words.json#w3-005#ex0",
+      "asr": "别担心,一切都会顺利的",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.66,
+        "peakDbfs": -5.08,
+        "durationSec": 2.784,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "常用",
+      "audio": "audio/teacher-b97e0e11fdab.mp3",
+      "source": "content/stage-4/words.json#w4-181",
+      "asr": "常用",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.36,
+        "peakDbfs": -6.44,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "我们提前到上午九点开会。",
+      "audio": "audio/teacher-d5cfada770df.mp3",
+      "source": "content/tracks/bct/stage-1/words.json#w-bc-t5-3#ex0",
+      "asr": "我們提前到上午9點開會",
+      "similarity": 0.909,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.53,
+        "peakDbfs": -4.47,
+        "durationSec": 2.64,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "经过",
+      "audio": "audio/teacher-2083f9ae600a.mp3",
+      "source": "content/stage-3/words.json#w3-161",
+      "asr": "經過",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.43,
+        "peakDbfs": -4.66,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "科学家",
+      "audio": "audio/teacher-83074f253eef.mp3",
+      "source": "content/stage-2/words.json#w2-209",
+      "asr": "科学家",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.59,
+        "peakDbfs": -4.81,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "我们社区有一个小公园和一个图书馆。",
+      "audio": "audio/teacher-cf05b7cc58e6.mp3",
+      "source": "content/tracks/nang-cao/stage-4/words.json#w-nc-t27-2#ex0",
+      "asr": "我们社区有一个小公园和一个图书馆",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.32,
+        "peakDbfs": -3.86,
+        "durationSec": 3.648,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "一切都不会改变。",
+      "audio": "audio/teacher-f8657f4f6903.mp3",
+      "source": "content/stage-3/words.json#w3-104#ex0",
+      "asr": "一切都不会改变。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.59,
+        "peakDbfs": -4.37,
+        "durationSec": 2.04,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "离开",
+      "audio": "audio/teacher-e342826f9c4b.mp3",
+      "source": "content/stage-3/words.json#w3-114",
+      "asr": "離開。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.88,
+        "peakDbfs": -6.6,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "zh",
+      "text": "回顾",
+      "audio": "audio/teacher-41f797dda751.mp3",
+      "source": "content/tracks/nang-cao/stage-4/words.json#w-nc-t28-1",
+      "asr": "回顧",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.44,
+        "peakDbfs": -6.55,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "My grandmother shared her secret recipe.",
+      "audio": "audio/en/6fcde03347ac.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "My grandmother shared her secret recipe.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.41,
+        "peakDbfs": -2.73,
+        "durationSec": 3.216,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "You will often hear \"generation\" in natural conversation.",
+      "audio": "audio/en/45c4b4281248.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "You will often hear generation in natural conversation.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.48,
+        "peakDbfs": -2.7,
+        "durationSec": 4.032,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "We try to unpack well every single day.",
+      "audio": "audio/en/25df9d6fd858.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "We try to unpack well every single day.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.43,
+        "peakDbfs": -1.82,
+        "durationSec": 3.408,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "You will often hear \"child\" in natural conversation.",
+      "audio": "audio/en/67a0da5d50ba.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "You will often hear child in natural conversation.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.46,
+        "peakDbfs": -2.38,
+        "durationSec": 3.744,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "We practice how to interpret clearly in real life.",
+      "audio": "audio/en/9591132b30d7.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "We practice how to interpret clearly in real life.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.42,
+        "peakDbfs": -1.15,
+        "durationSec": 3.72,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "We try to write well every single day.",
+      "audio": "audio/en/053bbfb74bb8.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "We try to write well every single day.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.45,
+        "peakDbfs": -1.52,
+        "durationSec": 3.096,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "You will often hear \"no pain no gain\" in natural conversation.",
+      "audio": "audio/en/3e1c233e5d16.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "You will often hear no pain, no gain in natural conversation.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.41,
+        "peakDbfs": -1.44,
+        "durationSec": 4.56,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "Of course! You are always invited.",
+      "audio": "audio/en/f23e8099469f.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "Of course, you are always invited.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.11,
+        "peakDbfs": -4.74,
+        "durationSec": 3.912,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "We try to cultivate well every single day.",
+      "audio": "audio/en/fd68c23f3731.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "We try to cultivate well every single day.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.44,
+        "peakDbfs": -1.39,
+        "durationSec": 3.384,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "Every new standard starts with a bold trailblazer.",
+      "audio": "audio/en/cdb630920079.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "Every new standard starts with a bold trailblazer.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.49,
+        "peakDbfs": -1.95,
+        "durationSec": 3.768,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "Speak gradually so everyone understands your message.",
+      "audio": "audio/en/9640dcdc88cd.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "Speak gradually so everyone understands your message.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.48,
+        "peakDbfs": -1.31,
+        "durationSec": 4.032,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "The jury reached a unanimous verdict.",
+      "audio": "audio/en/b812df381bcc.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "The jury reached a unanimous verdict.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.44,
+        "peakDbfs": -3.89,
+        "durationSec": 3.144,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "Review local statutes before launching abroad.",
+      "audio": "audio/en/ae28378f302c.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "Review local statutes before launching abroad.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.49,
+        "peakDbfs": -3.02,
+        "durationSec": 3.624,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "We try to illustrate well every single day.",
+      "audio": "audio/en/9d0d789cf6b1.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "We try to illustrate well every single day.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.42,
+        "peakDbfs": -1.34,
+        "durationSec": 3.384,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "Better drainage prevents urban floods.",
+      "audio": "audio/en/d755e74ecfc8.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "Better drainage prevents urban floods.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.42,
+        "peakDbfs": -1.41,
+        "durationSec": 3.096,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "You will often hear \"waiter\" in natural conversation.",
+      "audio": "audio/en/15f798b0050d.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "You will often hear waiter in natural conversation.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.4,
+        "peakDbfs": -2.51,
+        "durationSec": 3.72,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "You will often hear \"correlation\" in natural conversation.",
+      "audio": "audio/en/3aa7264b4d47.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "You will often hear correlation in natural conversation.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.41,
+        "peakDbfs": -2.62,
+        "durationSec": 4.056,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "You will often hear \"duration\" in natural conversation.",
+      "audio": "audio/en/c73ec606a749.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "You will often hear duration in natural conversation.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.46,
+        "peakDbfs": -2.55,
+        "durationSec": 3.888,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "This year I will master English.",
+      "audio": "audio/en/93d4e37f9b22.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "This year I will master English.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.41,
+        "peakDbfs": -2.74,
+        "durationSec": 2.736,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "Whole foods nourish both focus and mood.",
+      "audio": "audio/en/c8426336b883.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "Whole Foods nourish both focus and mood.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.4,
+        "peakDbfs": -4.45,
+        "durationSec": 3.288,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "We practice how to allocate clearly in real life.",
+      "audio": "audio/en/2cf37d6a7c7a.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "We practice how to allocate clearly in real life.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.53,
+        "peakDbfs": -1.46,
+        "durationSec": 3.744,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "This experience feels genuinely modern today.",
+      "audio": "audio/en/9854234ff10c.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "This experience feels genuinely modern today.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.43,
+        "peakDbfs": -3.66,
+        "durationSec": 3.576,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "I ran a few quick errands before lunch.",
+      "audio": "audio/en/3865c1fd7444.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "I ran a few quick errands before lunch.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.42,
+        "peakDbfs": -2.19,
+        "durationSec": 3.192,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "You will often hear \"ancestor\" in natural conversation.",
+      "audio": "audio/en/1d6f051f4a73.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "You will often hear Ancestor in natural conversation.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.4,
+        "peakDbfs": -1.31,
+        "durationSec": 4.032,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "Every mistake is a helpful clue for what to review next.",
+      "audio": "audio/en/c6eeb5d25e26.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "Every mistake is a helpful clue for what to review next.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.49,
+        "peakDbfs": -2.64,
+        "durationSec": 4.056,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "Thank you for the kind compliment!",
+      "audio": "audio/en/5f572a41f1f8.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "Thank you for the kind compliment.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.44,
+        "peakDbfs": -2.73,
+        "durationSec": 2.64,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "That meal was amazing—I am completely full!",
+      "audio": "audio/en/f9f19b67917a.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "That meal was amazing. I am completely full.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.43,
+        "peakDbfs": -1.74,
+        "durationSec": 3.624,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "Where are you from?",
+      "audio": "audio/en/7bc5e7f6b591.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "Where are you from?",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.46,
+        "peakDbfs": -4.5,
+        "durationSec": 1.968,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "You will often hear \"police station\" in natural conversation.",
+      "audio": "audio/en/d35055be551e.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "You will often hear police station in natural conversation.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.55,
+        "peakDbfs": -1.41,
+        "durationSec": 4.344,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "Delegates from twelve nations attended the summit.",
+      "audio": "audio/en/3e37942c37f0.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "Delegates from 12 nations attended the summit.",
+      "similarity": 0.857,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.43,
+        "peakDbfs": -2.19,
+        "durationSec": 3.648,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "We try to try on well every single day.",
+      "audio": "audio/en/12913a6103a4.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "We try to try on well every single day.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.42,
+        "peakDbfs": -1.63,
+        "durationSec": 3.36,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "His Japanese etiquette was truly impeccable.",
+      "audio": "audio/en/021312b93826.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "His Japanese etiquette was truly impeccable.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.55,
+        "peakDbfs": -1.34,
+        "durationSec": 3.528,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "Keep a clean bandage in your travel kit.",
+      "audio": "audio/en/5a973fbe5426.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "Keep a clean bandage in your travel kit.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.5,
+        "peakDbfs": -3.18,
+        "durationSec": 3.12,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "You will often hear \"partnership\" in natural conversation.",
+      "audio": "audio/en/5fdb0a3b6a30.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "You will often hear partnership in natural conversation.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.42,
+        "peakDbfs": -2.38,
+        "durationSec": 3.984,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "Thank you for being a wonderful host.",
+      "audio": "audio/en/8fe6d2d4e6cd.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "Thank you for being a wonderful host.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.49,
+        "peakDbfs": -1.49,
+        "durationSec": 2.904,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "You will often hear \"beginner\" in natural conversation.",
+      "audio": "audio/en/3533a45866e9.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "You will often hear beginner in natural conversation.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.35,
+        "peakDbfs": -2.31,
+        "durationSec": 3.84,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "a blessing in disguise",
+      "audio": "audio/en/946911060452.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "A blessing in disguise.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.53,
+        "peakDbfs": -1.5,
+        "durationSec": 2.4,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "You will often hear \"privacy\" in natural conversation.",
+      "audio": "audio/en/afe18151cb1b.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "You will often hear privacy in natural conversation.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.46,
+        "peakDbfs": -1.53,
+        "durationSec": 3.888,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "You will often hear \"desk\" in natural conversation.",
+      "audio": "audio/en/6ce911644682.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "You will often hear desk in natural conversation.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.57,
+        "peakDbfs": -2.33,
+        "durationSec": 3.744,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "Save all project slides inside the shared folder.",
+      "audio": "audio/en/15d0d5afabfd.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "Save all project slides inside the shared folder.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.4,
+        "peakDbfs": -2.88,
+        "durationSec": 3.888,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "We try to pursue well every single day.",
+      "audio": "audio/en/d7f7e44638bb.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "We try to pursue well every single day.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.44,
+        "peakDbfs": -1.46,
+        "durationSec": 3.192,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "You will often hear \"resilience\" in natural conversation.",
+      "audio": "audio/en/9f56a3974f39.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "You will often hear resilience in natural conversation.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.47,
+        "peakDbfs": -2.21,
+        "durationSec": 3.984,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "Everyone agrees that it feels very feasible.",
+      "audio": "audio/en/6f6eadbe4c5e.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "Everyone agrees that it feels very feasible.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.5,
+        "peakDbfs": -1.68,
+        "durationSec": 3.408,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "Wear comfortable shoes for sightseeing.",
+      "audio": "audio/en/08ff6bbd4d3e.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "Wear comfortable shoes for sightseeing.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.41,
+        "peakDbfs": -1.43,
+        "durationSec": 3,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "Climate action requires global cooperation.",
+      "audio": "audio/en/800f8d3b7955.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "Climate action requires global cooperation.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.46,
+        "peakDbfs": -1.64,
+        "durationSec": 3.696,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "the best of both worlds",
+      "audio": "audio/en/0dd1b6f953f5.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "the best of both worlds.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.39,
+        "peakDbfs": -1.52,
+        "durationSec": 2.448,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "You can apply \"deference\" naturally in B2 discussions.",
+      "audio": "audio/en/1f78768cb1ba.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "You can apply deference naturally in B2 discussions.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.43,
+        "peakDbfs": -1.28,
+        "durationSec": 4.032,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "Build a clean, scalable architecture from day one.",
+      "audio": "audio/en/055582c3073b.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "Build a clean, scalable architecture from day one.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.42,
+        "peakDbfs": -1.35,
+        "durationSec": 4.008,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "Native speakers often say \"out of the blue\" in conversation.",
+      "audio": "audio/en/2fcf5e0997bc.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "Native speakers often say, out of the blue in conversation.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.26,
+        "peakDbfs": -1.18,
+        "durationSec": 4.44,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "en",
+      "text": "Wash your hands before eating.",
+      "audio": "audio/en/0e04b6607135.mp3",
+      "source": "public/audio/en/manifest.json",
+      "asr": "Wash your hands before eating.",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.45,
+        "peakDbfs": -1.27,
+        "durationSec": 2.616,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "都市化",
+      "audio": "audio/ja/9487fb5fd03d.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "年か",
+      "similarity": 0.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.34,
+        "peakDbfs": -5.47,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "涼しくなると食欲が出てきます。",
+      "audio": "audio/ja/956cb523a7c5.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "涼しくなると食欲が出てきます",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.41,
+        "peakDbfs": -5.29,
+        "durationSec": 3.456,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "会話で「レシート」をよく使います。",
+      "audio": "audio/ja/ff0e5f1f2210.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "会話でレシートをよく使います",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.46,
+        "peakDbfs": -6.69,
+        "durationSec": 3.408,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "お忙しい中お返事ありがとうございます。",
+      "audio": "audio/ja/72dac069912c.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "お忙しい中を返事ありがとうございます。",
+      "similarity": 0.944,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.4,
+        "peakDbfs": -5.94,
+        "durationSec": 3.792,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "会話で「こちらこそ」をよく使います。",
+      "audio": "audio/ja/29185d9c31fa.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "会話でこちらこそをよく使います",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.43,
+        "peakDbfs": -6.46,
+        "durationSec": 3.72,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "危ない",
+      "audio": "audio/ja/95e1afe94339.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "危ない",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.4,
+        "peakDbfs": -8.8,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "白川郷の雪景色は絵のようです。",
+      "audio": "audio/ja/bcc5312c5fe8.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "白川号の行き景色は絵のようです",
+      "similarity": 0.857,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.47,
+        "peakDbfs": -6.1,
+        "durationSec": 3.816,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "会話で「念願」をよく使います。",
+      "audio": "audio/ja/3395e85c2461.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "会話で念願をよく使います",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.46,
+        "peakDbfs": -6.35,
+        "durationSec": 3.336,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "定期券",
+      "audio": "audio/ja/ffea659b17ae.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "定期券",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.53,
+        "peakDbfs": -8.85,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "会話で「体」をよく使います。",
+      "audio": "audio/ja/da621a8aaa63.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "会話で対応よく使います",
+      "similarity": 0.818,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.44,
+        "peakDbfs": -6.79,
+        "durationSec": 3.24,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "食べます",
+      "audio": "audio/ja/ff55adcf8d52.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "食べます",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.48,
+        "peakDbfs": -8.71,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "会議で通訳の仕事をしています。",
+      "audio": "audio/ja/b2b6e1634a73.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "会議で通訳の仕事をしています",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.41,
+        "peakDbfs": -6.59,
+        "durationSec": 3.384,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "日本語教師を目指しています。",
+      "audio": "audio/ja/72f17c3fc5e1.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "日本語教師を目指しています",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.47,
+        "peakDbfs": -5.97,
+        "durationSec": 3.048,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "会話で「聞こえる」をよく使います。",
+      "audio": "audio/ja/314589513e0b.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "会話で聞こえるをよく使います",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.48,
+        "peakDbfs": -7.08,
+        "durationSec": 3.48,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "こちらの用紙にお名前をご記入ください。",
+      "audio": "audio/ja/953b7141e897.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "こちらの用紙にお名前をご記入ください",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.45,
+        "peakDbfs": -6.35,
+        "durationSec": 3.888,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "会話で「押す」をよく使います。",
+      "audio": "audio/ja/b4b8f8747526.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "会話でオスをよく使います",
+      "similarity": 0.833,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.43,
+        "peakDbfs": -6.12,
+        "durationSec": 3.36,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "会話で「正しい」をよく使います。",
+      "audio": "audio/ja/27be8b3ebf05.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "会話で正しいをよく使います",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.37,
+        "peakDbfs": -6.14,
+        "durationSec": 3.48,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "日本の四季折々の風景が好きです。",
+      "audio": "audio/ja/e1b70d494820.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "日本の式おりおりの風景が好きです",
+      "similarity": 0.733,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.45,
+        "peakDbfs": -7.08,
+        "durationSec": 3.648,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "会話で「買える」をよく使います。",
+      "audio": "audio/ja/7faae7f15ab7.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "会話で帰るをよく使います",
+      "similarity": 0.846,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.51,
+        "peakDbfs": -6.81,
+        "durationSec": 3.288,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "会話で「学校」をよく使います。",
+      "audio": "audio/ja/a9717dbb4ca9.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "会話で学校をよく使います",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.42,
+        "peakDbfs": -7.34,
+        "durationSec": 3.408,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "ゆっくり話してください。",
+      "audio": "audio/ja/a7693683d547.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "ゆっくり話してください",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.46,
+        "peakDbfs": -6.27,
+        "durationSec": 2.592,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "会話で「実用化」をよく使います。",
+      "audio": "audio/ja/e1ee23a2f35a.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "会話で実用化をよく使います",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.38,
+        "peakDbfs": -6.96,
+        "durationSec": 3.504,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "会話で「弾く」をよく使います。",
+      "audio": "audio/ja/e33e902a458c.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "会話で弾くをよく使います",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.47,
+        "peakDbfs": -6.7,
+        "durationSec": 3.312,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "苦手だけ集中して効率的に復習します。",
+      "audio": "audio/ja/f7df13c8933f.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "苦手だけ集中して効率的に復習します",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.42,
+        "peakDbfs": -5.94,
+        "durationSec": 4.368,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "音読み",
+      "audio": "audio/ja/75673b0e7a3f.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "おんよみ",
+      "similarity": 0.333,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.45,
+        "peakDbfs": -9.86,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "読まない",
+      "audio": "audio/ja/12ae7e2042c8.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "読まない",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.42,
+        "peakDbfs": -8.58,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "会話で「外出」をよく使います。",
+      "audio": "audio/ja/21768c4a9d23.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "会話で外出をよく使います",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.56,
+        "peakDbfs": -6.58,
+        "durationSec": 3.312,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "会話で「水泳」をよく使います。",
+      "audio": "audio/ja/55f1725b8ef3.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "会話で、スイエーをよく使います",
+      "similarity": 0.833,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.47,
+        "peakDbfs": -7.22,
+        "durationSec": 3.504,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "会話で「記憶」をよく使います。",
+      "audio": "audio/ja/fc66a938d73b.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "会話で記憶をよく使います",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.54,
+        "peakDbfs": -7.18,
+        "durationSec": 3.456,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "温かくチームをまとめる統率力があります。",
+      "audio": "audio/ja/796a092eede7.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "温かくチームをまとめる逃走力があります",
+      "similarity": 0.895,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.42,
+        "peakDbfs": -5.4,
+        "durationSec": 4.128,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "JLPT N3に挑戦したいです！",
+      "audio": "audio/ja/ef117c98e348.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "JLPTN3に挑戦したいです。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.42,
+        "peakDbfs": -6.92,
+        "durationSec": 3.888,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "運動会にぴったりの晴天です。",
+      "audio": "audio/ja/62760b2f3137.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "運動会にぴったりの整点です",
+      "similarity": 0.846,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.41,
+        "peakDbfs": -7.67,
+        "durationSec": 3.384,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "温かいご配慮に感謝いたします。",
+      "audio": "audio/ja/e1b3d8f9d6f8.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "温かいご配慮に感謝いたします",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.47,
+        "peakDbfs": -5.94,
+        "durationSec": 3.432,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "夏は帽子をかぶります。",
+      "audio": "audio/ja/41384db24b7b.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "夏は帽子をかぶります。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.43,
+        "peakDbfs": -6.08,
+        "durationSec": 2.784,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "ここは撮影禁止です。",
+      "audio": "audio/ja/c675c1c51114.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "ここは撮影禁止です",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.4,
+        "peakDbfs": -5.83,
+        "durationSec": 2.736,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "日本語は楽しいです。",
+      "audio": "audio/ja/a73363882b86.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "日本語は楽しいです。",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.39,
+        "peakDbfs": -6.75,
+        "durationSec": 2.592,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "友だちが日本から来ます。",
+      "audio": "audio/ja/fce6aaf43baf.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "友達が日本から来ます",
+      "similarity": 0.818,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.41,
+        "peakDbfs": -5.93,
+        "durationSec": 2.784,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "会話で「遅い」をよく使います。",
+      "audio": "audio/ja/7706b18a39c7.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "会話で遅いをよく使います",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.44,
+        "peakDbfs": -6.67,
+        "durationSec": 3.192,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "フォークでパスタを食べます。",
+      "audio": "audio/ja/1b280ec0c857.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "フォークでパスタを食べます",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.41,
+        "peakDbfs": -6.07,
+        "durationSec": 2.712,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "会話で「花粉症」をよく使います。",
+      "audio": "audio/ja/f5d3ff54b7a2.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "会話で花粉症をよく使います",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.45,
+        "peakDbfs": -6.42,
+        "durationSec": 3.624,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "会話で「駐車場」をよく使います。",
+      "audio": "audio/ja/612cc81f7314.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "会話で駐車場をよく使います",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.41,
+        "peakDbfs": -7.17,
+        "durationSec": 3.6,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "昨日小さな地震がありました。",
+      "audio": "audio/ja/b2c56900f6f7.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "昨日小さな地震がありました",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.41,
+        "peakDbfs": -6.21,
+        "durationSec": 3.096,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "終わる",
+      "audio": "audio/ja/b9a0bbca64df.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "終わる",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.46,
+        "peakDbfs": -9.42,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "この川はとても長いです。",
+      "audio": "audio/ja/4e6aff0c9f41.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "この皮はとても長いです",
+      "similarity": 0.909,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.39,
+        "peakDbfs": -6.69,
+        "durationSec": 2.952,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "会話で「積極的」をよく使います。",
+      "audio": "audio/ja/e522cc7788f4.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "会話で積極的をよく使います",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.5,
+        "peakDbfs": -6.79,
+        "durationSec": 3.816,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "京都には有名なお寺がたくさんあります。",
+      "audio": "audio/ja/6fa747b1fb32.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "京都には有名なお寺がたくさんあります",
+      "similarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.45,
+        "peakDbfs": -7.48,
+        "durationSec": 3.84,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "がくせい",
+      "audio": "audio/ja/58f16b7e1247.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "学生",
+      "similarity": 0.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.47,
+        "peakDbfs": -5.8,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "友だちとゲームをします。",
+      "audio": "audio/ja/f01d2970a395.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "友達とゲームをします",
+      "similarity": 0.818,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.5,
+        "peakDbfs": -5.75,
+        "durationSec": 2.64,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "会話で「敬語」をよく使います。",
+      "audio": "audio/ja/06c6d96cd423.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "会話で経合をよく使います",
+      "similarity": 0.833,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.45,
+        "peakDbfs": -6.91,
+        "durationSec": 3.312,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    },
+    {
+      "lang": "ja",
+      "text": "会話で「いってきます」をよく使います。",
+      "audio": "audio/ja/f7418f306d55.mp3",
+      "source": "public/audio/ja/manifest.json",
+      "asr": "会話で言ってきます およく使います",
+      "similarity": 0.875,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.47,
+        "peakDbfs": -5.71,
+        "durationSec": 3.936,
+        "loudOk": true
+      },
+      "verdict": "PASS"
+    }
+  ]
+}
