@@ -27,12 +27,16 @@ function walkTestFiles(dir, out = []) {
   return out;
 }
 
-/** Trích xuất danh sách mã `ĐÃ ĐÓNG` từ bảng trạng thái markdown. */
+/**
+ * Trích xuất danh sách mã `ĐÃ ĐÓNG` có sửa mã nguồn từ bảng trạng thái markdown:
+ * - Bắt cả dạng `ĐÃ ĐÓNG` lẫn `ĐÃ ĐÓNG *(Lượt 11: ...)*` (tránh bỏ sót các mã đóng có ghi chú nghiệm thu).
+ * - Loại trừ các mã đóng theo diện `chấp nhận rủi ro` (không có sửa code đi kèm).
+ */
 export function parseClosedCodesFromBoard(boardMarkdown) {
   const closed = [];
   for (const line of String(boardMarkdown || '').split(/\r?\n/)) {
-    const m = line.match(/^\|\s*((?:YL|DT2)-\d+)\s*\|\s*([^|]+)\|\s*([^|]*)\|\s*[^|]*\|\s*ĐÃ ĐÓNG\s*\|/);
-    if (m) {
+    const m = line.match(/^\|\s*((?:YL|DT2)-\d+)\s*\|\s*([^|]+)\|\s*([^|]*)\|\s*[^|]*\|\s*(ĐÃ ĐÓNG[^|]*)\|/);
+    if (m && !/chấp nhận rủi ro/i.test(m[4])) {
       closed.push({ id: m[1].trim(), title: m[2].trim(), tab: m[3].trim() });
     }
   }

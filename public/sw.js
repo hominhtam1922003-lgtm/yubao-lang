@@ -1,6 +1,6 @@
 const CACHE_NAME = 'yubao-lang-v12';
 const STROKES_CACHE = 'yubao-lang-strokes-v12';
-const AUDIO_CACHE = 'yubao-lang-audio-v3';
+const AUDIO_CACHE = 'yubao-lang-audio-v4';
 const ACTIVE_CACHES = new Set([CACHE_NAME, STROKES_CACHE, AUDIO_CACHE]);
 
 // Đồng bộ cứng với `CACHE_BUDGET_CONFIG` trong `src/config/releaseVersion.ts` (DT2-019)

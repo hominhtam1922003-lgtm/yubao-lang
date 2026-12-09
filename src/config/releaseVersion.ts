@@ -8,7 +8,8 @@ export const RELEASE_DATE_TAG = '20261209';
 
 export const SW_CACHE_NAME = `yubao-lang-v${RELEASE_NUM}`;
 export const SW_STROKES_CACHE_NAME = `yubao-lang-strokes-v${RELEASE_NUM}`;
-export const SW_AUDIO_CACHE_NAME = 'yubao-lang-audio-v3';
+// Nâng v3 -> v4 sau khi Gaia đóng YL-048 + YL-073 ở Lượt 11 (xả sạch cache MP3 cũ trên máy người học)
+export const SW_AUDIO_CACHE_NAME = 'yubao-lang-audio-v4';
 
 export const CONTENT_VAULT_VER = `${RELEASE_DATE_TAG}-v${RELEASE_NUM}`;
 

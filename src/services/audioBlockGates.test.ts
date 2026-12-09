@@ -297,9 +297,9 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     }
 
     expect(verifiedMp3Count).toBe(15);
-    expect(SW_AUDIO_CACHE_NAME).toBe('yubao-lang-audio-v3');
+    expect(SW_AUDIO_CACHE_NAME).toBe('yubao-lang-audio-v4');
     const sw = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
-    expect(sw).toContain("const AUDIO_CACHE = 'yubao-lang-audio-v3';");
+    expect(sw).toContain("const AUDIO_CACHE = 'yubao-lang-audio-v4';");
   });
 
   it('Cổng kiểm 5 lớp (YL-049): kiểm đủ G0 (MP3) · G1 (text/ASR/artifacts) · G3 (F0 contour, không tin ASR) · G4 (≤4 ât/s) · G5 (≥11 ât bắt buộc chậm + quarantine)', () => {
