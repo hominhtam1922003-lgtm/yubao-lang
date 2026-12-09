@@ -994,9 +994,12 @@
 - **Đề xuất cho Gaia:** Nghiệm thu bản nối thật vào `db.ts` + test đọc thô rồi đóng `YL-133`.
 
 ### YL-134 · Firebase web API key hardcode trong repo công khai, còn trong lịch sử git
-- **Phân loại:** **(a) ĐÃ PHỦ** *(phần code & CI đang `K | CHỜ NGHIỆM THU`)*
-- **Bằng chứng thật trong code:** Commit `a87fd476` (Khối K) đã chuyển toàn bộ cấu hình Firebase sang biến môi trường lúc build + cắm CI secret scanner chặn tái phát.
-- **Đề xuất cho Gaia:** Nghiệm thu `a87fd476`, nhắc user bấm rotate API key cũ trên Google Cloud Console 1 lần (vì key cũ vẫn nằm trong git history) và giữ HTTP referrer restriction cho `yubao.online`, rồi đóng `YL-134`.
+- **Phân loại:** **(a) ĐÃ PHỦ** *(vế code & CI đã đóng ở Lượt 7 `a87fd476`)*
+- **Bằng chứng thật trong code:** Commit `a87fd476` (Khối K) đã chuyển toàn bộ cấu hình Firebase sang biến môi trường lúc build (`VITE_FIREBASE_*`) + cắm CI secret scanner (`npm run qa:secrets`) + Zero-Key guard chặn tái phát.
+- **Cập nhật cấu hình Google Cloud Console (09/12/2026 — Gaia đã thực hiện):**
+  - **Application restrictions (HTTP Referrers — nay có 4 referrer):** `https://yubao.online/*`, `https://www.yubao.online/*`, **`https://baobao-b23ad.firebaseapp.com/*`**, và **`https://yubao-lang-mirror.pages.dev/*`**. *(Lý do mở từ 2 lên 4 referrer tối 09/12: trước đó khoá 2 referrer làm trang trung gian `baobao-b23ad.firebaseapp.com/__/auth/handler` của luồng đăng nhập Google trả `HTTP 403 PERMISSION_DENIED` — xem `SO-UAT.md` `UAT-BUG-003` / đối chiếu ghi nhận Gaia `UAT-BUG-004`, đồng thời gương Cloudflare Pages `yubao-lang-mirror.pages.dev` cũng cần gọi xác thực khi failover.)*
+  - **API restrictions:** **giữ nguyên giới hạn đúng 3 API** (không mở rộng thêm API ngoài phạm vi Firebase Auth/Firestore đã chốt).
+- **Ghi chú vận hành:** Giữ nguyên cấu hình 4 referrer + giới hạn 3 API nêu trên; nếu thay đổi miền chính hoặc gương trong tương lai, chỉ cập nhật đúng danh sách HTTP Referrer theo SOP `CHECKLIST-PHAT-HANH.md`.
 
 ### YL-135 · Bản thu giọng người học (gồm giọng trẻ em) không có chính sách vòng đời
 - **Phân loại:** **(c) PHẢI SỬA**
