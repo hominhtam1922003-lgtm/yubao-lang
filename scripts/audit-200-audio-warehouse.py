@@ -1,3 +1,4 @@
+import argparse
 import json
 import random
 import re
@@ -119,14 +120,19 @@ console.log(JSON.stringify(out));
 
 
 def main():
-    rng = random.Random(SEED)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--seed", type=int, default=SEED)
+    ap.add_argument("--out", type=str, default="docs/audit/audio-200-sample-audit.json")
+    args = ap.parse_args()
+    seed = args.seed
+    rng = random.Random(seed)
     zh_pool, en_pool, ja_pool = collect_pools()
     sampled = (
         rng.sample(zh_pool, min(100, len(zh_pool)))
         + rng.sample(en_pool, min(50, len(en_pool)))
         + rng.sample(ja_pool, min(50, len(ja_pool)))
     )
-    print(f"200-file warehouse sample: ZH=100, EN=50, JA=50 (total={len(sampled)}, seed={SEED})")
+    print(f"200-file warehouse sample: ZH=100, EN=50, JA=50 (total={len(sampled)}, seed={seed})", flush=True)
     model = WhisperModel("small", device="cpu", compute_type="int8")
 
     node_in = []
@@ -204,7 +210,7 @@ def main():
     report = {
         "audit": "200-File Warehouse Random Whisper + Loudness Audit (ZH 100 · EN 50 · JA 50)",
         "generatedAt": datetime.now(timezone.utc).isoformat(),
-        "seed": SEED,
+        "seed": seed,
         "whisperModel": "faster-whisper small (language locked zh/en/ja, silence-trimmed)",
         "summary": {
             "totalSampled": len(results),
@@ -216,7 +222,7 @@ def main():
         "failures": failures,
         "results": results,
     }
-    out_path = REPO / "docs/audit/audio-200-sample-audit.json"
+    out_path = REPO / args.out
     out_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"\nSUMMARY: {pass_count}/{len(results)} PASS ({report['summary']['passRatePct']}%), {len(failures)} FAIL")
     print("By lang:", by_lang)

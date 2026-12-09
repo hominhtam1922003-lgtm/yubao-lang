@@ -2,7 +2,7 @@
 
 - **Ngày chốt:** 09/12/2026
 - **Vai trò:** Tab C (Nội dung / Audio — không đụng engine Tab A, màn hình Tab B, CI Block K)
-- **Trạng thái cổng kiểm cuối phiên:** `qa:strokes` **780/780 PASS** (`1.590` file nét, `13/13` HTTP) · `qa:fonts` + `qa:fonts:dist` **PASS** (`463,17 KB ≤ 550 KB`, `0` thiếu glyph trên `2.253` ZH + `1.345` JA, `0` file `noto-sans-sc` cũ trong `dist/assets/`) · `qa:readings` **PASS (20/20 cổng, `0` lỗi)** · `qa:audio` **PASS (`17.837/17.837` MP3, `0` lỗi)** · `qa:content` **PASS (`ok: true`, `exerciseErrorsCount = 0`, `0` thiếu audio)** · `extract-zh-f0-contours --verify` **PASS (`1.591/1.591`)** · `vitest run src/services/audioBlockGates.test.ts` **17/17 PASS**
+- **Trạng thái cổng kiểm cuối phiên:** `qa:strokes` **780/780 PASS** (`1.590` file nét, `13/13` HTTP) · `qa:fonts` + `qa:fonts:dist` **PASS** (`463,17 KB ≤ 550 KB`, `0` thiếu glyph trên `2.253` ZH + `1.345` JA, `0` file `noto-sans-sc` cũ trong `dist/assets/`) · `qa:readings` **PASS (22/22 cổng, `0` lỗi)** · `qa:audio` **PASS (`17.837/17.837` MP3, `0` lỗi)** · `extract-zh-f0-contours --verify` **PASS (`1.591/1.591`)** · `extract-waveform-peaks --verify` **PASS (`8.161/8.161`, 12 manifest)** · `vitest run src/services/audioBlockGates.test.ts` **20/20 PASS** · `vitest run src/services/yl016ReadingCoverage.test.ts` **4/4 PASS**
 
 ---
 
@@ -58,7 +58,12 @@
 | **Đợt mới · `YL-143` (bàn giao C)** | CHỜ NGHIỆM THU | `541b92a5` | Dựng `scripts/extract-zh-f0-contours.mjs` (YIN 16 kHz khớp 1–1 `toneF0Core.ts`) và trích offline 4 manifest `public/audio/zh/f0-contours-s{1..4}.json` phủ **1.591/1.591** từ + câu ngắn Stage 1–4 (`0` thiếu, `0` lỗi schema) + cổng `--verify` & test trong `audioBlockGates.test.ts`. |
 | **Đợt mới · `DT2-025`** | CHỜ NGHIỆM THU | `f44bf28f` | Chốt quy ước âm gốc GB/T 16159-2012 cho `一` (`yī`) và `不` (`bù`), chuẩn hoá **565 vị trí** trên toàn kho ZH (nhất quán 100% với biến điệu 3+3 và engine đọc thật `YL-142`) + cổng cứng `dt2025_yiBuCitation` (**17.731/17.731** trường = **`0` lỗi**). |
 | **Đợt mới · `DT2-026`** | CHỜ NGHIỆM THU | `d862ed16` | Chốt bảng 25 mục thanh trung tính chuẩn Hiện Đại Hán Ngữ Từ Điển (`这个/那个/一个/东西/告诉/意思/喜欢/朋友/知道…`, giữ nguyên `东西方`/`各奔东西`), chuẩn hoá **509 vị trí** trên 34 file ZH + cổng cứng `dt2026_neutralTone` (**17.731/17.731** trường = **`0` lỗi**). |
-| **Đợt mới · `YL-030`** | CHỜ NGHIỆM THU | *(commit này)* | Đối chiếu toàn bộ **1.314/1.314** từ EN với CMUdict (1.215 từ đơn + 86 cụm ghép) & chuẩn Oxford/MW (13 từ hiện đại OOV) → mở rộng `scripts/en-cmudict-ref.json` đạt **100,0% phủ 1.314/1.314**; sửa 2 ca (`contemporary`, `mindfulness`); nâng cổng `verifyEnIpaEntry` kiểm ký tự IPA + khung phụ âm + khoảng cách âm vị → **`0` lỗi**, xuất `docs/audit/yl-030-en-ipa-audit.json`. |
+| **Đợt mới · `YL-030`** | CHỜ NGHIỆM THU | `e61da982` | Đối chiếu toàn bộ **1.314/1.314** từ EN với CMUdict (1.215 từ đơn + 86 cụm ghép) & chuẩn Oxford/MW (13 từ hiện đại OOV) → mở rộng `scripts/en-cmudict-ref.json` đạt **100,0% phủ 1.314/1.314**; sửa 2 ca (`contemporary`, `mindfulness`); nâng cổng `verifyEnIpaEntry` kiểm ký tự IPA + khung phụ âm + khoảng cách âm vị → **`0` lỗi**, xuất `docs/audit/yl-030-en-ipa-audit.json`. |
+| **Vá sau Lượt 11 · `YL-042/YL-127` (dữ kiện C)** | CHỜ NGHIỆM THU | `da9ccd69` | Gỡ sạch 100% nhãn dải chứng chỉ giả (`CEFR A1–B2`, `JLPT N5–N3`) trên `englishCourse.ts` (27 điểm), `japaneseCourse.ts` (23 điểm), `foundationCourse.ts` (8 điểm) + cắm cổng cứng `yl042_courseDataCertLabels` (`72` trường = `0` lỗi). |
+| **Vá sau Lượt 11 · `DT2-016` (`二` vòng cuối)** | CHỜ NGHIỆM THU | `8408bca0` | Sinh lại RIÊNG file `二` (`w-093`, `public/audio/teacher-4089c1e626c9.mp3`) bằng `zh-TW-HsiaoChenNeural -12% '二。'`, MD5 `96E9AFBF→EE6A54C2` (4.076B, `0,414s`, `-18,85 dBFS`), Whisper `zh` = `'2'`/`'二'`, **F0 lõi (13 khung) rơi đơn điệu thanh 4 `Q1→Q3 = -5,46 st`, `coreDelta = -5,72 st`**; đồng bộ lại `public/audio/zh/f0-contours-s1.json`. |
+| **Vá sau Lượt 11 · `YL-016` (phần C + `YL-017`)** | CHỜ NGHIỆM THU | `ea1f929f` | Chuẩn hoá 14 từ Stage-1 (`level: 1`) + `w-073 在` (`topicId: 5`); sửa sạch **35 đoạn** trên 18 bài đọc rò rỉ (`stage-1..4/readings.json`), nướng `knownPercent` (`maxDrift = 0`) vào **32/32** bài đọc; sinh lại **70 MP3** (35 thường + 35 chậm), **Whisper khoá `zh` PASS 35/35** (`minSim = 0,9063`); cắm cổng cứng `yl016_readingStageLeak` (**0/32 bài rò rỉ, `maxDrift = 0`**). |
+| **Đợt mới #1 · `UAT-BUG-002` (Đa âm ngữ cảnh)** | CHỜ NGHIỆM THU | `fad81a03` | Thống nhất **9/9** `谁` (`shuí → shéi`) + sửa **49 ca lệch đa âm pinyin↔audio** (`都`, `得`, `地`, `便宜`, `两行`, `调大`, `用处`, `落下`, `饿不着`, tổng **58 ca**); mở rộng cổng cứng `dt2024_zhPolyphoneSentence` lên **44 luật ngữ cảnh + quét token đọc** (**17.097/17.097 trường = `0` lỗi**). |
+| **Đợt mới #2 · `YL-154(c)` (Waveform peaks)** | CHỜ NGHIỆM THU | `2f294fb7` | Dựng `scripts/extract-waveform-peaks.mjs` + xuất 12 manifest `public/audio/{zh,en,ja}/peaks-s{1..4}.json` phủ **8.161/8.161** MP3 (`0` thiếu, `0` lỗi schema) + cổng `--verify` & test `audioBlockGates.test.ts` (**20/20 PASS**). |
 
 ---
 
@@ -72,3 +77,14 @@
     1. `audio/teacher-c04535373941.mp3` (`医生说我发烧三十八度。`) → ASR `'醫生說我發燒38度'` (đúng âm 100%, chỉ khác hiển thị số Ả Rập `38`).
     2. `audio/teacher-3b12a45f2b80.mp3` (`画儿`) → ASR `'花'` (từ đơn 1 âm tiết có `儿` hoá; loudness `-18,48 dBFS`).
     3. `audio/teacher-e00678567fbb.mp3` (`有空儿`) → ASR `'有空'` (Whisper bỏ hậu tố `儿` trên từ erhua; loudness `-18,63 dBFS`).
+
+### Kiểm định kỳ Đợt 2 (seed mới `20261209202`, `docs/audit/audio-200-sample-audit-round2.json`)
+- **Tổng hợp trước xử lý:** **196 / 200 PASS (98,0%)** · **Loudness G6: 200 / 200 PASS (0 vi phạm)**:
+  - **EN:** **50 / 50 PASS (100,0%)**, `0 FAIL`
+  - **JA:** **50 / 50 PASS (100,0%)**, `0 FAIL`
+  - **ZH:** **96 / 100 PASS (96,0%)**, `4` ca bị gắn cờ gồm:
+    1. `audio/teacher-5613f379c956.mp3` (`禁忌`) → ASR cũ `'近期'` (**ĐÃ SINH LẠI NGAY** bằng `zh-CN-XiaoxiaoNeural -12%`, MD5 `4E38A472→14EF6259`, `-17,81 dBFS` → Whisper `zh` = **`'禁忌'` PASS 100%**).
+    2. `audio/teacher-5974d9d8cfa2.mp3` (`洗衣机`) → ASR cũ `'CG'` (**ĐÃ SINH LẠI NGAY** bằng `zh-CN-XiaoxiaoNeural -12%`, MD5 `9D01E796→8CAB4DE2`, `-18,18 dBFS` → Whisper `zh` = **`'洗衣機'`** = `'洗衣机'` **PASS 100%**).
+    3. `audio/teacher-507874b6346f.mp3` (`长大`) → ASR `'長大'` (khớp 100% chữ Hán, chỉ khác phồn/giản thể; loudness `-17,55 dBFS`).
+    4. `audio/teacher-d6c4e6abf937.mp3` (`一下儿`) → ASR `'一下'` (Whisper bỏ hậu tố erhua `儿`; loudness `-17,41 dBFS`).
+- **Tỷ lệ thực sau khi sinh lại 2 ca trượt thật:** **199 / 200 (99,5%)** tính cả `長大` phồn thể, **0 lỗi âm thanh thật còn tồn**, **200 / 200 Loudness G6 PASS**.
