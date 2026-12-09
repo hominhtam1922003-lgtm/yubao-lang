@@ -130,7 +130,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         loadErrors,
       );
       if (loadErrors.length > 0 && words.length === 0) {
-        syncNotice = `Lỗi tải từ vựng chặng ${stage} (${loadErrors[0].message}) — vui lòng thử lại.`;
+        syncNotice = `Chưa tải được danh sách từ của chặng ${stage} lúc này. Bạn kiểm tra mạng rồi thử lại nhé.`;
         render();
         return;
       }
@@ -155,7 +155,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       });
     }
     if (qs.length === 0) {
-      syncNotice = 'Không tải được từ vựng của chủ đề này để chạy Kiểm tra trí nhớ 14 ngày.';
+      syncNotice = 'Chưa tải được từ vựng của chủ đề này để mở bài kiểm tra 14 ngày — bạn thử bấm lại sau giây lát nhé.';
       render();
       return;
     }
@@ -276,7 +276,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         ${renderCloudSyncIndicatorHtml(getCloudSyncStatusSnapshot(), { variant: 'profile' })}
         ${
           curAuth.kind === 'signed-in' && curAuth.lastSyncError
-            ? `<div data-pr-sync-error style="padding:10px 12px;margin-bottom:8px;border-radius:11px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);color:var(--ac-err-deep);font-size:13px;font-weight:700;">⚠ Lỗi đồng bộ đám mây: ${escapeHtml(curAuth.lastSyncError)}</div>`
+            ? `<div data-pr-sync-error style="padding:10px 12px;margin-bottom:8px;border-radius:11px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);color:var(--ac-err-deep);font-size:13px;font-weight:700;">⚠ Chưa lưu lên mây được: ${escapeHtml(curAuth.lastSyncError)} (bài học trên máy vẫn an toàn).</div>`
             : ''
         }
         ${syncNotice ? `<div style="padding:10px 12px;border-radius:11px;background:var(--ac-brand-soft);color:var(--ac-brand-text);font-size:13px;font-weight:700;">${escapeHtml(syncNotice)}</div>` : ''}
@@ -651,8 +651,8 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     body.querySelector('[data-sync-flush-now]')?.addEventListener('click', async () => {
       const res = await flushCloudSyncQueueNow();
       syncNotice = res.ok
-        ? 'Đã xả hàng đợi và sao lưu đám mây thành công!'
-        : (res.error ?? 'Chưa thể sao lưu lúc này — dữ liệu vẫn được giữ trong hàng đợi ngoại tuyến.');
+        ? 'Đã lưu toàn bộ bài học mới nhất lên đám mây!'
+        : (res.error ?? 'Chưa lưu lên mây được lúc này — bài học vẫn nằm an toàn trên máy và sẽ tự gửi lại khi có mạng.');
       render();
     });
     body.querySelector<HTMLButtonElement>('[data-pr-start-retention-check]')?.addEventListener('click', (e) => {
@@ -724,7 +724,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     });
     body.querySelector('[data-pr-reset-brain]')?.addEventListener('click', () => {
       resetAllBrainStates();
-      syncNotice = 'Đã đặt lại mức độ thích ứng IRT về dải mặc định cho cả 3 ngôn ngữ.';
+      syncNotice = 'Đã đặt lại độ khó gợi ý bài học về mức mặc định cho cả 3 ngôn ngữ.';
       render();
     });
     body.querySelector('[data-pr-reset-all]')?.addEventListener('click', () => {
@@ -734,8 +734,8 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         onPass: async () => {
           const res = await resetAllProgressAndCloud();
           syncNotice = res.ok
-            ? 'Đã xóa toàn bộ tiến độ học (cục bộ & đám mây) và ghi nhận mốc xóa chống hồi sinh.'
-            : (res.error ?? 'Không thể xóa dữ liệu trên đám mây lúc này — dữ liệu cục bộ đã được dọn sạch.');
+            ? 'Đã xóa sạch toàn bộ tiến độ học trên máy và trên tài khoản của bạn.'
+            : (res.error ?? 'Bài học trên máy đã được dọn sạch, còn phần trên mây chưa xóa kịp vì mất kết nối — bạn thử lại khi có mạng nhé.');
           window.dispatchEvent(new HashChangeEvent('hashchange'));
         },
       });
@@ -758,7 +758,9 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     });
     body.querySelector('[data-pr-sync]')?.addEventListener('click', async () => {
       const r = await syncCloudProgress();
-      syncNotice = r.ok ? 'Đã đồng bộ 2 chiều thành công lên đám mây!' : (r.error ?? 'Không đồng bộ được.');
+      syncNotice = r.ok
+        ? 'Đã đồng bộ xong tiến độ giữa máy này và đám mây!'
+        : (r.error ?? 'Chưa đồng bộ được lúc này — bài học trên máy vẫn an toàn, bạn thử bấm lại khi mạng ổn định nhé.');
       render();
     });
     body.querySelector('[data-pr-logout]')?.addEventListener('click', () => {
@@ -861,7 +863,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     body.querySelector<HTMLButtonElement>('[data-pr-toggle-telemetry]')?.addEventListener('click', () => {
       if (settings.ageBand !== 'adult') {
         safeScopedSetItem(TELEMETRY_OPTIN_KEY, '0', 'profile:telemetry-locked-child');
-        syncNotice = 'Hồ sơ trẻ em hoặc chưa khai tuổi luôn khoá cứng tắt thống kê ẩn danh (D-02 / YL-140).';
+        syncNotice = 'Hồ sơ trẻ em hoặc chưa chọn độ tuổi luôn tắt sẵn thống kê ẩn danh để bảo vệ an toàn cho bé.';
         render();
         return;
       }
@@ -907,7 +909,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       const file = (e.target as HTMLInputElement).files?.[0];
       if (!file) return;
       if (file.size > MAX_BACKUP_BYTES) {
-        syncNotice = 'File sao lưu vượt quá giới hạn 512 KB (524.288 ký tự) và bị từ chối.';
+        syncNotice = 'Tệp sao lưu lớn hơn mức cho phép (tối đa 512 KB) nên chưa mở được — bạn chọn đúng tệp sao lưu vừa tải từ Yubao Lang nhé.';
         render();
         return;
       }
@@ -916,13 +918,13 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         if (res.ok) {
           syncNotice = res.isOlderThanLocal
             ? 'File sao lưu cũ hơn tiến độ hiện tại — đã GỘP an toàn để bảo toàn toàn bộ bài học và lịch ôn FSRS mới hơn!'
-            : 'Đã kiểm tra toàn vẹn & gộp khôi phục toàn bộ tiến độ an toàn!';
+            : 'Đã kiểm tra xong tệp sao lưu và khôi phục an toàn toàn bộ tiến độ học của bạn!';
         } else {
-          syncNotice = res.error ?? 'File sao lưu không hợp lệ hoặc bị hỏng dữ liệu.';
+          syncNotice = res.error ?? 'Tệp sao lưu này chưa đúng định dạng hoặc bị thiếu dữ liệu — tiến độ hiện tại trên máy vẫn giữ nguyên, bạn chọn tệp khác nhé.';
         }
         render();
       } catch {
-        syncNotice = 'File sao lưu không hợp lệ.';
+        syncNotice = 'Không đọc được tệp sao lưu này — tiến độ hiện tại trên máy vẫn an toàn, bạn thử chọn lại đúng tệp .json đã xuất từ ứng dụng nhé.';
         render();
       }
     });

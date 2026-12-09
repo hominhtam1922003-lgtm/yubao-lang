@@ -103,7 +103,7 @@ export function openParentGateModal(opts: ParentGateOptions): void {
         </div>
 
         <p style="margin:0 0 14px;font-size:13.5px;color:var(--ac-muted);line-height:1.5;">
-          Để <strong>${escapeHtml(opts.actionLabelVi)}</strong>, vui lòng giải phép toán nhỏ dưới đây nhằm đảm bảo trẻ không bấm nhầm vào cài đặt nhạy cảm.
+          Để <strong>${escapeHtml(opts.actionLabelVi)}</strong>, phụ huynh giải giúp phép tính nhỏ bên dưới để bé không bấm nhầm nhé.
         </p>
 
         <div style="padding:16px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);text-align:center;margin-bottom:14px;">
@@ -153,7 +153,7 @@ export function openParentGateModal(opts: ParentGateOptions): void {
         closeParentGateModal();
         void opts.onPass();
       } else {
-        errorMsg = 'Kết quả chưa đúng. Vui lòng thử lại với phép toán mới nhé.';
+        errorMsg = 'Đáp án chưa khớp rồi — mình thử tính lại với phép tính mới bên trên nhé.';
         challenge = generateParentGateChallenge();
         render();
       }

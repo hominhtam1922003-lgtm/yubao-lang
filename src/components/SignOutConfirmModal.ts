@@ -62,7 +62,7 @@ export function openSignOutConfirmModal(opts?: SignOutConfirmModalOptions): void
       opts?.onSignedOut?.({ forcedWithoutSync });
     } catch {
       busy = false;
-      unsyncedError = 'Chưa thể hoàn tất đăng xuất lúc này — vui lòng thử lại.';
+      unsyncedError = 'Chưa đăng xuất được lúc này — tài khoản và bài học trên máy vẫn an toàn, bạn thử bấm lại sau vài giây nhé.';
       render();
     }
   };
@@ -78,19 +78,21 @@ export function openSignOutConfirmModal(opts?: SignOutConfirmModalOptions): void
     try {
       const timeoutPromise = new Promise<{ ok: false; error: string }>((resolve) => {
         window.setTimeout(
-          () => resolve({ ok: false, error: 'Mạng chậm chưa kịp đồng bộ lên đám mây.' }),
+          () => resolve({ ok: false, error: 'Mạng hơi chậm nên chưa kịp gửi bài mới lên mây — bạn có thể tải tệp sao lưu về máy hoặc thử đồng bộ lại nhé.' }),
           syncTimeoutMs,
         );
       });
       syncRes = await Promise.race([syncFn(), timeoutPromise]);
     } catch {
-      syncRes = { ok: false, error: 'Không kết nối được máy chủ đồng bộ đám mây.' };
+      syncRes = { ok: false, error: 'Chưa kết nối được để lưu bài lên mây — bài vừa học vẫn còn nguyên trên máy, bạn kiểm tra mạng rồi thử lại hoặc tải tệp sao lưu trước nhé.' };
     }
 
     if (!syncRes.ok) {
       // YL-090: Đồng bộ thất bại -> DỪNG LẠI, giữ nguyên phiên & IndexedDB để tránh mất bài vừa học offline!
       busy = false;
-      unsyncedError = syncRes.error || 'Chưa thể đồng bộ tiến độ lên đám mây lúc này.';
+      unsyncedError =
+        syncRes.error ||
+        'Chưa gửi được bài học mới nhất lên mây lúc này — bài học trên máy vẫn an toàn, bạn thử lại hoặc tải tệp sao lưu trước khi thoát nhé.';
       render();
       return;
     }
@@ -121,7 +123,7 @@ export function openSignOutConfirmModal(opts?: SignOutConfirmModalOptions): void
         ${
           unsyncedError
             ? `<div data-so-unsynced-warn role="alert" style="margin-bottom:14px;padding:12px 14px;border-radius:13px;background:var(--ac-gold-soft);border:1.5px solid rgba(217,119,6,0.55);font-size:13px;color:var(--ac-ink);line-height:1.5;">
-                <div style="font-weight:800;color:#92400E;margin-bottom:4px;">⚠ Chưa thể đồng bộ tiến độ mới nhất lên đám mây</div>
+                <div style="font-weight:800;color:#92400E;margin-bottom:4px;">⚠ Chưa kịp lưu bài học mới nhất lên mây</div>
                 <div>${escapeHtml(unsyncedError)} Nếu đăng xuất ngay, các bài bạn vừa học lúc mất mạng trên máy này có thể chưa được lưu trên mây.</div>
               </div>`
             : ''
