@@ -48,7 +48,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-040 | Deploy nhầm bản cũ + service worker giữ bản cũ + không giám sát (cụm vận hành đã | K |  | ĐÃ ĐÓNG |
 | YL-041 | Streak cứng: gãy streak làm người học bỏ hẳn | A |  | ĐÃ ĐÓNG |
 | YL-042 | Điểm tiến bộ gộp 1 số + gán nhãn chứng chỉ giả | A+B |  | CHỜ NGHIỆM THU *(A xong engine 3 lớp; B đã hoàn tất UI tách 3 lớp độc lập + gỡ 100% nhãn chứng chỉ giả trên 5 màn hình Profile/MockTest/AppShell/LearningPath/ParentArea + test yl042ThreeLayerProgress 4/4 PASS)* |
-| YL-043 | Vòng nghe chưa chuẩn hoá: Radio hiện transcript ngay + phát bằng Web Speech TTS |  |  | CHƯA LÀM *(N đã xử lý + đặc tả SPEC-YL-043, SPEC ĐẠT CHUẨN — Gaia đã duyệt ở lượt 8, chờ thi công)* |
+| YL-043 | Vòng nghe chưa chuẩn hoá: Radio hiện transcript ngay + phát bằng Web Speech TTS | B |  | CHỜ NGHIỆM THU *(theo SPEC-YL-043: khoá bản chép lời & Nhập vai tới sau 1 lượt nghe mù trên Radio ZH/EN/JA, ngoại lệ trợ năng nghe kém YL-130, gỡ 100% fallback tự động speakChineseTts khi có MP3 + ListeningCycle4Step + test yl043ListeningCycle 3/3 PASS)* |
 | YL-044 | 2 file EN bị cắt cụt ở "o'clock" — audio đọc ra "backslash", tra cứu không bao g |  |  | ĐÃ ĐÓNG |
 | YL-045 | 246 câu ZH đọc quá nhanh cho cấp độ (gồm 37 câu HSK 1) | C |  | ĐÃ ĐÓNG |
 | YL-046 | Thanh 3 của giọng mẫu: có võng nhưng phần lớn nông — 1 file nhòe hẳn thành thanh | C+A |  | CHỜ NGHIỆM THU *(Tab C xong đo F0 84 từ + sinh lại 好 đạt 4,38st + zhTone3Catalog.json; Tab A xong nối engine duoSessionGenerator: isEligibleTone3TeachingSample + prioritizeDeepTone3Samples + pickEligibleToneIdentifyWord + yl046Tone3Filter.test.ts 200 câu = 0 reject PASS)* |

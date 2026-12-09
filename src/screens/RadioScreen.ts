@@ -335,8 +335,8 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
           <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;">
             ${
               roleplayTurns.length > 0
-                ? `<button type="button" class="btn btn-comm" data-rd-goto-rp>Vào Nhập vai thực chiến (${roleplayTurns.length} lượt) →</button>`
-                : `<button type="button" class="btn btn-comm" data-rd-finish>Hoàn thành tập Radio</button>`
+                ? `<button type="button" class="btn btn-comm" data-rd-goto-rp ${transcriptUnlocked ? '' : 'disabled'} title="${transcriptUnlocked ? 'Vào luyện đối đáp nhập vai' : 'Nghe xong 1 lượt Radio để mở Nhập vai'}">Vào Nhập vai thực chiến (${roleplayTurns.length} lượt) →</button>`
+                : `<button type="button" class="btn btn-comm" data-rd-finish ${transcriptUnlocked ? '' : 'disabled'}>Hoàn thành tập Radio</button>`
             }
           </div>
         </section>
@@ -384,14 +384,14 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
           if (src) {
             void audioService.play(src, playRate).then((ok) => {
               if (!ok) {
+                pausedAtIdx = i;
+                playingIdx = -1;
                 if (audioService.getLastFailureReason() === 'autoplay-blocked') {
                   autoplayBlockedNotice = true;
-                  pausedAtIdx = i;
-                  playingIdx = -1;
-                  if (!disposed) render();
-                  return;
+                } else {
+                  audioErrorNotice = 'Chưa tải được file âm thanh mẫu MP3 (kiểm tra kết nối mạng) — hãy bấm thử lại.';
                 }
-                if (tr.hanzi) speakChineseTts(tr.hanzi, playRate);
+                if (!disposed) render();
               }
             });
           } else if (tr.hanzi) {
@@ -401,20 +401,20 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
         });
       });
       shell.body.querySelector('[data-rd-goto-rp]')?.addEventListener('click', () => {
+        if (!transcriptUnlocked) return;
         audioService.stop();
         playingIdx = -1;
         mode = 'roleplay';
         render();
         const first = roleplayTurns[0];
         if (first?.npcAudio) {
-          void audioService.play(first.npcAudio, 1).then((ok) => {
-            if (!ok && first.npcHanzi) speakChineseTts(first.npcHanzi, 0.95);
-          });
+          void audioService.play(first.npcAudio, 1);
         } else if (first?.npcHanzi) {
           speakChineseTts(first.npcHanzi, 0.95);
         }
       });
       shell.body.querySelector('[data-rd-finish]')?.addEventListener('click', () => {
+        if (!transcriptUnlocked) return;
         audioService.stop();
         mode = 'done';
         render();
@@ -471,9 +471,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
 
     shell.body.querySelector('[data-rp-play]')?.addEventListener('click', () => {
       if (turn.npcAudio) {
-        void audioService.play(turn.npcAudio, 1).then((ok) => {
-          if (!ok && turn.npcHanzi) speakChineseTts(turn.npcHanzi, 0.95);
-        });
+        void audioService.play(turn.npcAudio, 1);
       } else if (turn.npcHanzi) {
         speakChineseTts(turn.npcHanzi, 0.95);
       }
@@ -486,9 +484,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
           rpCorrect += 1;
           audioService.playSfx('ok');
           if (turn.replyAudio) {
-            void audioService.play(turn.replyAudio, 1).then((played) => {
-              if (!played && turn.expectedHanzi) speakChineseTts(turn.expectedHanzi, 0.95);
-            });
+            void audioService.play(turn.replyAudio, 1);
           } else if (turn.expectedHanzi) {
             speakChineseTts(turn.expectedHanzi, 0.95);
           }
@@ -510,9 +506,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
       render();
       const nextTurn = roleplayTurns[rpIdx];
       if (nextTurn?.npcAudio) {
-        void audioService.play(nextTurn.npcAudio, 1).then((played) => {
-          if (!played && nextTurn.npcHanzi) speakChineseTts(nextTurn.npcHanzi, 0.95);
-        });
+        void audioService.play(nextTurn.npcAudio, 1);
       } else if (nextTurn?.npcHanzi) {
         speakChineseTts(nextTurn.npcHanzi, 0.95);
       }
