@@ -27,7 +27,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
+import vm from 'node:vm';
 import { pinyin } from 'pinyin-pro';
+import ts from 'typescript';
 
 const execFileAsync = promisify(execFile);
 
@@ -585,6 +587,214 @@ function readJsonList(filePath, key) {
   return Array.isArray(raw?.[key]) ? raw[key] : [];
 }
 
+function loadTranspiledCourseModule(absFilePath, exportName) {
+  const src = fs.readFileSync(absFilePath, 'utf8');
+  const { outputText } = ts.transpileModule(src, {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+    },
+  });
+  const mod = { exports: {} };
+  vm.runInNewContext(outputText, { module: mod, exports: mod.exports });
+  return mod.exports[exportName];
+}
+
+/**
+ * YL-020: Đưa kho lõi `src/data/lang/englishCourse.ts` và `src/data/lang/japaneseCourse.ts`
+ * vào cùng hệ thống cổng QA (`qa:content`) — xoá hoàn toàn vùng mù giữa 2 kho từ tách rời:
+ * - Kiểm định toàn bộ từ vựng lõi (trùng ID, thiếu nghĩa/ví dụ, IPA EN / Hiragana JA chuẩn từ điển).
+ * - Kiểm định toàn bộ mẫu câu (`patterns`), câu hỏi đọc hiểu (`story.questions`), hội thoại (`radio.roleplay`).
+ * - Đối chiếu audio của kho lõi với `public/audio/{en,ja}/manifest.json` (và tồn tại file `.mp3` thật trên đĩa).
+ * - Kiểm kê rõ độ giao nhau giữa kho lõi `course.ts` và kho `content/{en,ja}/stage-*\/words.json`.
+ */
+export function auditLangCourseCore({ repoRoot = process.cwd() } = {}) {
+  const root = path.resolve(repoRoot);
+  const specs = [
+    { lang: 'en', rel: 'src/data/lang/englishCourse.ts', exportName: 'ENGLISH_COURSE' },
+    { lang: 'ja', rel: 'src/data/lang/japaneseCourse.ts', exportName: 'JAPANESE_COURSE' },
+  ];
+
+  const langs = {};
+  const errors = [];
+  const totals = { units: 0, words: 0, patterns: 0, storyQuestions: 0, roleplays: 0 };
+
+  for (const spec of specs) {
+    const absPath = path.resolve(root, spec.rel);
+    if (!fs.existsSync(absPath)) continue;
+
+    let course;
+    try {
+      course = loadTranspiledCourseModule(absPath, spec.exportName);
+    } catch (err) {
+      errors.push({
+        lang: spec.lang,
+        kind: 'course-load-error',
+        file: spec.rel,
+        reason: err instanceof Error ? err.message : String(err),
+      });
+      continue;
+    }
+
+    const units = Array.isArray(course?.units) ? course.units : [];
+    const manifestPath = path.resolve(root, 'public', 'audio', spec.lang, 'manifest.json');
+    const hasManifest = fs.existsSync(manifestPath);
+    const mfLower = new Set();
+    if (hasManifest) {
+      const mf = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+      const pubDir = path.resolve(root, 'public');
+      for (const [k, v] of Object.entries(mf || {})) {
+        const relAudio = String(v || '').replace(/^\/+/, '').replace(/\\/g, '/');
+        if (!relAudio || !fs.existsSync(path.join(pubDir, relAudio))) continue;
+        const clean = k.trim().toLowerCase();
+        mfLower.add(clean);
+        mfLower.add(clean.replace(/[.!?。！？]+$/g, '').trim());
+      }
+    }
+
+    const hasManifestAudio = (text) => {
+      if (!hasManifest) return true;
+      const lower = String(text || '').trim().toLowerCase();
+      if (!lower) return false;
+      const stripped = lower.replace(/[.!?。！？]+$/g, '').trim();
+      return mfLower.has(lower) || mfLower.has(stripped);
+    };
+
+    const stageHeadwords = new Set();
+    for (let s = 1; s <= 4; s++) {
+      const stageWords = readJsonList(path.resolve(root, 'content', spec.lang, `stage-${s}`, 'words.json'), 'words');
+      for (const sw of stageWords) {
+        const key = String(sw?.text || '').trim().toLowerCase();
+        if (key) stageHeadwords.add(key);
+      }
+    }
+
+    const seenWordIds = new Set();
+    let unitCount = 0;
+    let wordCount = 0;
+    let patternCount = 0;
+    let storyQCount = 0;
+    let roleplayCount = 0;
+    let overlapWithStage = 0;
+
+    for (const u of units) {
+      unitCount += 1;
+      for (const w of u.words ?? []) {
+        wordCount += 1;
+        const id = String(w?.id ?? '').trim();
+        const text = String(w?.text ?? '').trim();
+        const meaningVi = String(w?.meaningVi ?? '').trim();
+        if (!id || !text || !meaningVi) {
+          errors.push({ lang: spec.lang, kind: 'word-missing-field', unitId: u.id, id, text });
+          continue;
+        }
+        if (seenWordIds.has(id)) {
+          errors.push({ lang: spec.lang, kind: 'duplicate-word-id', unitId: u.id, id, text });
+        }
+        seenWordIds.add(id);
+
+        if (stageHeadwords.has(text.toLowerCase())) overlapWithStage += 1;
+
+        const readingVal = spec.lang === 'en' ? w.phonetic : w.reading;
+        const rdCheck = verifyReadingAgainstDictionary({ lang: spec.lang, text, reading: readingVal });
+        if (!rdCheck.ok) {
+          errors.push({
+            lang: spec.lang,
+            kind: 'word-reading-invalid',
+            unitId: u.id,
+            id,
+            text,
+            reading: readingVal,
+            reason: rdCheck.reason,
+          });
+        }
+
+        if (!w.example?.target || !w.example?.vi) {
+          errors.push({ lang: spec.lang, kind: 'word-missing-example', unitId: u.id, id, text });
+        }
+
+        if (!hasManifestAudio(text)) {
+          errors.push({ lang: spec.lang, kind: 'course-word-audio-missing', unitId: u.id, id, text });
+        }
+        if (w.example?.target && !hasManifestAudio(w.example.target)) {
+          errors.push({
+            lang: spec.lang,
+            kind: 'course-example-audio-missing',
+            unitId: u.id,
+            id,
+            target: w.example.target,
+          });
+        }
+      }
+
+      for (const p of u.patterns ?? []) {
+        patternCount += 1;
+        const choices = Array.isArray(p?.choices) ? p.choices : [];
+        const choiceTexts = choices.map((c) => String(c?.text ?? '').trim()).filter(Boolean);
+        const normSet = new Set(choiceTexts.map((x) => x.toLowerCase()));
+        if (choices.length < 2 || normSet.size !== choiceTexts.length) {
+          errors.push({ lang: spec.lang, kind: 'pattern-invalid-or-duplicate-choices', unitId: u.id, id: p?.id });
+        }
+        if (!p?.answer || !choiceTexts.includes(String(p.answer).trim())) {
+          errors.push({ lang: spec.lang, kind: 'pattern-answer-not-in-choices', unitId: u.id, id: p?.id, answer: p?.answer });
+        }
+        if (!p?.exampleTarget || !p?.exampleVi) {
+          errors.push({ lang: spec.lang, kind: 'pattern-missing-example', unitId: u.id, id: p?.id });
+        }
+      }
+
+      for (const q of u.story?.questions ?? []) {
+        storyQCount += 1;
+        const qRes = verifyReadingQuestionAlignment(q);
+        if (!qRes.ok) {
+          errors.push({ lang: spec.lang, kind: 'story-question-alignment', unitId: u.id, id: q?.id, errors: qRes.errors });
+        }
+      }
+
+      for (const [turnIdx, turn] of (u.radio?.roleplay ?? []).entries()) {
+        roleplayCount += 1;
+        const opts = Array.isArray(turn?.options) ? turn.options : [];
+        const optTexts = opts.map((o) => String(o?.target ?? '').trim().toLowerCase()).filter(Boolean);
+        const correctCount = opts.filter((o) => o?.correct === true).length;
+        if (opts.length < 2 || new Set(optTexts).size !== optTexts.length || correctCount !== 1) {
+          errors.push({
+            lang: spec.lang,
+            kind: 'roleplay-alignment',
+            unitId: u.id,
+            turnIdx,
+            optionsCount: opts.length,
+            correctCount,
+          });
+        }
+      }
+    }
+
+    langs[spec.lang] = {
+      file: spec.rel,
+      units: unitCount,
+      words: wordCount,
+      patterns: patternCount,
+      storyQuestions: storyQCount,
+      roleplays: roleplayCount,
+      overlapWithStageWords: overlapWithStage,
+      uniqueToCourse: Math.max(0, wordCount - overlapWithStage),
+      manifestChecked: hasManifest,
+    };
+    totals.units += unitCount;
+    totals.words += wordCount;
+    totals.patterns += patternCount;
+    totals.storyQuestions += storyQCount;
+    totals.roleplays += roleplayCount;
+  }
+
+  return {
+    ok: errors.length === 0,
+    langs,
+    totals,
+    errors,
+  };
+}
+
 /**
  * Chạy toàn bộ cổng kiểm nội dung trên repo (hoặc thư mục fixture trong test):
  * - Cổng đọc chuẩn từ điển + audio cho CẢ stage chính và track phụ (bct, nang-cao).
@@ -641,6 +851,12 @@ export async function runRepoAudit(options = {}) {
       readingQuestionsChecked: 0,
       exerciseErrors: [],
       readingQuestionErrors: [],
+    },
+    courseCore: {
+      ok: true,
+      langs: {},
+      totals: { units: 0, words: 0, patterns: 0, storyQuestions: 0, roleplays: 0 },
+      errors: [],
     },
     asrBatch: {
       enabled: Boolean(options.asrUrl || options.asrCmd),
@@ -827,6 +1043,9 @@ export async function runRepoAudit(options = {}) {
     report.coverage.byFamily[fam.id] = famCov;
   }
 
+  // YL-020: Đưa kho lõi `src/data/lang/englishCourse.ts` + `japaneseCourse.ts` vào chung cổng `qa:content`
+  report.courseCore = auditLangCourseCore({ repoRoot });
+
   // Kho bẫy ngữ pháp sinh sẵn (`content/explanations/vi-traps.json`)
   const trapsPath = path.resolve(repoRoot, 'content/explanations/vi-traps.json');
   if (fs.existsSync(trapsPath)) {
@@ -885,6 +1104,7 @@ export async function runRepoAudit(options = {}) {
     report.contentStatusErrors.length +
     report.ageBandErrors.length +
     report.alignment.readingQuestionErrors.length +
+    report.courseCore.errors.length +
     report.asrBatch.failed.length;
 
   if (hardErrors > 0) {
