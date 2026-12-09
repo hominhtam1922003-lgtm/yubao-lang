@@ -41,7 +41,7 @@ function createMockRecorder(samples: Float32Array, url: string, sampleRate = 16_
     supported: true,
     lastError: null,
     lastQualityReport: null,
-    activePipeline: 'audio-worklet',
+    activePipeline: 'worklet',
     getLastErrorMessage: () => '',
     start: vi.fn(async () => true),
     stop: vi.fn(async () => url),
