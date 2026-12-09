@@ -12,7 +12,9 @@ permissions:
 
 concurrency:
   group: "pages"
-  cancel-in-progress: true
+  # Tab K: giữ false theo mẫu chuẩn GitHub Pages — không huỷ ngang job `deploy` đang đẩy lên live
+  # (tránh sự cố như Run #48323267283 bị cancelled ngay khi build đã 25/25 PASS); các run chờ thừa vẫn tự gọn còn tối đa 1 pending.
+  cancel-in-progress: false
 
 jobs:
   build:

@@ -108,7 +108,7 @@ describe('D8 & D9: Nút "Giải thích lỗi sâu" & phản hồi chạm thẻ t
     window.location.hash = '#/duo/unit/1/1?autostart=1';
     const cZh = await renderDuoLessonScreen(root, { mode: 'unit', topicId: 1, lessonIndex: 1 });
     try {
-      for (let qGuard = 0; qGuard < 8; qGuard++) {
+      for (let qGuard = 0; qGuard < 12; qGuard++) {
         const opts = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-duo-opt]'));
         if (opts.length >= 2) {
           // Bấm phương án cuối cùng 2 lần (nếu vô tình trúng đáp án đúng, sang câu kế)
@@ -117,6 +117,25 @@ describe('D8 & D9: Nút "Giải thích lỗi sâu" & phản hồi chạm thẻ t
             const open = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-duo-opt]')).filter((b) => !b.disabled);
             open[open.length - 1]?.click();
             await flush(20);
+          }
+        } else {
+          // Tab K flake fix: nếu câu kế là xếp từ/nói/nghe không có [data-duo-opt], nộp đáp án sai hoặc bỏ qua thay vì break sớm
+          const wbPick = root.querySelector<HTMLButtonElement>('[data-wb-pick]');
+          if (wbPick) {
+            for (let attempt = 0; attempt < 2 && !document.querySelector('.feedback-bar'); attempt++) {
+              offset += 2500;
+              root.querySelector<HTMLButtonElement>('[data-wb-pick]')?.click();
+              await flush(10);
+              root.querySelector<HTMLButtonElement>('[data-wb-check]')?.click();
+              await flush(20);
+            }
+          } else {
+            const skipBtn = root.querySelector<HTMLButtonElement>('[data-duo-cant-listen], [data-duo-speak-skip]');
+            if (skipBtn) {
+              skipBtn.click();
+              await flush(20);
+              continue;
+            }
           }
         }
         const errBar = document.querySelector<HTMLElement>('.feedback-bar.is-err');
@@ -146,7 +165,7 @@ describe('D8 & D9: Nút "Giải thích lỗi sâu" & phản hồi chạm thẻ t
     window.location.hash = '#/en/lesson/1/1?autostart=1';
     const cEn = await renderLangLessonScreen(root, { lang: 'en', mode: 'unit', unitId: 1, stepIndex: 1 });
     try {
-      for (let qGuard = 0; qGuard < 8; qGuard++) {
+      for (let qGuard = 0; qGuard < 12; qGuard++) {
         const opts = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-ls-opt]'));
         if (opts.length >= 2) {
           for (let attempt = 0; attempt < 2 && !document.querySelector('.feedback-bar'); attempt++) {
@@ -154,6 +173,24 @@ describe('D8 & D9: Nút "Giải thích lỗi sâu" & phản hồi chạm thẻ t
             const open = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-ls-opt]')).filter((b) => !b.disabled);
             open[open.length - 1]?.click();
             await flush(20);
+          }
+        } else {
+          const wbPick = root.querySelector<HTMLButtonElement>('[data-wb-pick]');
+          if (wbPick) {
+            for (let attempt = 0; attempt < 2 && !document.querySelector('.feedback-bar'); attempt++) {
+              offset += 2500;
+              root.querySelector<HTMLButtonElement>('[data-wb-pick]')?.click();
+              await flush(10);
+              root.querySelector<HTMLButtonElement>('[data-wb-check]')?.click();
+              await flush(20);
+            }
+          } else {
+            const skipBtn = root.querySelector<HTMLButtonElement>('[data-ls-spskip], [data-ls-cant-listen]');
+            if (skipBtn) {
+              skipBtn.click();
+              await flush(20);
+              continue;
+            }
           }
         }
         const errBar = document.querySelector<HTMLElement>('.feedback-bar.is-err');
