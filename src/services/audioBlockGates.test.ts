@@ -45,6 +45,11 @@ import {
   // @ts-expect-error ESM YL-150/151 2-way Han-Viet, false friends & metadata gate
 } from '../../scripts/verify-zh-backfill.mjs';
 import {
+  checkGrammarBackfill,
+  verifyGrammarSpotlightSpec,
+  // @ts-expect-error ESM YL-152 19-topic grammar backfill gate
+} from '../../scripts/verify-grammar-backfill.mjs';
+import {
   checkZhLatinTextForViolations,
   findGluedPinyinTokensInText,
   findTraditionalCharsOpenCc,
@@ -915,7 +920,7 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(all.yl029.errors).toEqual([]);
     expect(all.dt2024.checked).toBeGreaterThanOrEqual(8_500);
     expect(all.dt2024.errors).toEqual([]);
-    expect(all.dt2028_029.grammarChecked).toBe(16);
+    expect(all.dt2028_029.grammarChecked).toBeGreaterThanOrEqual(16);
     expect(all.dt2028_029.dt2028Errors).toEqual([]);
     expect(all.dt2028_029.dt2029Errors).toEqual([]);
     expect(all.dt2032.checked).toBeGreaterThanOrEqual(4_390);
@@ -1277,5 +1282,22 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(verifyZhMetadataWordEntry({ hanzi: '手机', meaningVi: 'điện thoại', partOfSpeech: 'noun', literalVi: '手 (tay) + 机 (máy)', usageNoteVi: 'Dùng gọi điện thoại di động trong đời sống hằng ngày.' }, { stage: 1 }).ok).toBe(false);
     expect(verifyZhMetadataWordEntry({ hanzi: '起来', meaningVi: 'đứng dậy', partOfSpeech: 'Động từ', literalVi: '起 (dậy) + 来 (đến)', usageNoteVi: 'Đây là bổ ngữ xu hướng phức hợp đặt sau động từ chính.' }, { stage: 1 }).ok).toBe(false);
     expect(verifyZhMetadataWordEntry({ hanzi: '手机', meaningVi: 'điện thoại', partOfSpeech: 'Danh từ', literalVi: 'điện thoại', usageNoteVi: 'Dùng gọi điện thoại di động trong đời sống hằng ngày.' }, { stage: 1 }).ok).toBe(false);
+  }, 15_000);
+
+  it('Tab C (YL-152): phủ 100% topic ZH/EN/JA + đủ 19/19 chuyên đề ngữ pháp thiếu hẳn (12 ZH · 4 EN · 3 JA) đạt chuẩn QĐ7 & gieo lỗi bị chặn cứng', () => {
+    const res = checkGrammarBackfill({ root: ROOT });
+    expect(res.ok).toBe(true);
+    expect(res.zhTopicsCovered).toBe(28);
+    expect(res.zhSpotlightsTotal).toBeGreaterThanOrEqual(41);
+    expect(res.enUnitsCovered).toBe(16);
+    expect(res.jaUnitsCovered).toBe(16);
+    expect(res.mandatoryIdsFound).toBe(19);
+    expect(res.mandatoryIdsTotal).toBe(19);
+    expect(res.errors).toEqual([]);
+
+    // Gieo thử spotlight dài >120 từ & thiếu commonMistakeVi / ví dụ < 2 -> cổng PHẢI đỏ
+    const tooLong = Array.from({ length: 130 }, () => 'từ').join(' ');
+    expect(verifyGrammarSpotlightSpec({ title: 'Test', formula: 'A+B', explainVi: tooLong, vsVietnameseVi: 'một hai ba bốn năm sáu bảy tám chín mười', commonMistakeVi: 'một hai ba bốn năm sáu bảy tám chín mười', productionPromptVi: 'Viết câu', grammarMustMatchRe: 'A', examples: [{ hanzi: 'a', audio: 'audio/teacher-3495e8d398ea.mp3' }, { hanzi: 'b', audio: 'audio/teacher-3495e8d398ea.mp3' }] }, { lang: 'zh', root: ROOT, strictNew: true }).ok).toBe(false);
+    expect(verifyGrammarSpotlightSpec({ title: 'Test', formula: 'A+B', explainVi: 'Giải thích ngắn gọn.', vsVietnameseVi: 'ngắn', commonMistakeVi: 'ngắn', productionPromptVi: 'Viết câu', grammarMustMatchRe: 'A', examples: [{ target: 'a' }] }, { lang: 'en', root: ROOT, strictNew: true }).ok).toBe(false);
   }, 15_000);
 });

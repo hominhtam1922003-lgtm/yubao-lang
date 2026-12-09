@@ -1302,7 +1302,32 @@
     "xp": 30,
     "coinReward": 35,
     "newWords": [],
-    "readingId": "r-t10"
+    "readingId": "r-t10",
+    "grammarSpotlight": {
+      "grammarId": "zh-bi-comparison",
+      "title": "Câu so sánh hơn với 「比」 & Mức độ 「得多 / 一点儿」",
+      "formula": "A + 比 + B + Tính từ (+ 得多 / 一点儿)  |  Phủ định: A + 没有 + B + Tính từ",
+      "explainVi": "Dùng chữ 比 (bǐ) đặt giữa hai đối tượng A và B rồi mới đặt tính từ ở cuối câu để nói A hơn B. Muốn nhấn mạnh hơn nhiều thì thêm 得多 sau tính từ, hơn chút ít thì thêm 一点儿.",
+      "vsVietnameseVi": "Tiếng Việt đặt tính từ trước (\"nóng hơn năm ngoái\"), còn tiếng Trung đặt 比 + B trước rồi mới đưa tính từ ra cuối (\"比去年热\").",
+      "commonMistakeVi": "Cấm ghép 很 trước tính từ trong câu 比: sai \"他比我很高\" → đúng \"他比我高得多\" (hoặc \"他比我高\").",
+      "processabilityStage": 2,
+      "productionPromptVi": "Tự viết 1 câu so sánh thời tiết hai mùa hoặc hai ngày bằng mẫu 「A + 比 + B + Tính từ」.",
+      "grammarMustMatchRe": "比.+[热冷高大快慢多好贵远近长短凉快舒服]",
+      "examples": [
+        {
+          "hanzi": "今年夏天比去年热。",
+          "pinyin": "jīn nián xià tiān bǐ qù nián rè.",
+          "vi": "Mùa hè năm nay nóng hơn năm ngoái.",
+          "audio": "audio/teacher-3495e8d398ea.mp3"
+        },
+        {
+          "hanzi": "秋天比夏天凉快得多。",
+          "pinyin": "qiū tiān bǐ xià tiān liáng kuai de duō.",
+          "vi": "Mùa thu mát hơn mùa hè nhiều.",
+          "audio": "audio/teacher-3907c711e186.mp3"
+        }
+      ]
+    }
   },
   {
     "id": "t10-nghe",
@@ -2108,7 +2133,32 @@
     "xp": 30,
     "coinReward": 35,
     "newWords": [],
-    "readingId": "r-t11"
+    "readingId": "r-t11",
+    "grammarSpotlight": {
+      "grammarId": "zh-de-degree-comp",
+      "title": "Bổ ngữ trạng thái 「Động từ + 得 + 很 / 太 + Tính từ」",
+      "formula": "Chủ ngữ + Động từ + 得 (de) + 很 / 真 / 太 + Tính từ",
+      "explainVi": "Muốn khen hoặc nhận xét một hành động làm đến mức độ nào (chơi rất vui, sống rất hạnh phúc, nói rất giỏi), ta đặt trợ từ 得 ngay sau động từ rồi nối với cụm tính từ đánh giá.",
+      "vsVietnameseVi": "Tiếng Việt nói thẳng \"chơi rất vui\" không cần từ nối, còn tiếng Trung bắt buộc chèn chữ 得 ở giữa hành động và mức độ (\"玩得很开心\").",
+      "commonMistakeVi": "Khi động từ có tân ngữ đi kèm phải lặp lại động từ: sai \"他说汉语很好得\" → đúng \"他说汉语说得很好\".",
+      "processabilityStage": 2,
+      "productionPromptVi": "Tự đặt 1 câu nhận xét mức độ của một hoạt động hằng ngày có dùng mẫu 「Động từ + 得 + 很 + Tính từ」.",
+      "grammarMustMatchRe": "得[很真太不]",
+      "examples": [
+        {
+          "hanzi": "我今天玩得很开心。",
+          "pinyin": "wǒ jīn tiān wán de hěn kāi xīn.",
+          "vi": "Hôm nay tôi chơi rất vui.",
+          "audio": "audio/teacher-d90698382fc1.mp3"
+        },
+        {
+          "hanzi": "他们生活得很幸福。",
+          "pinyin": "tā men shēng huó de hěn xìng fú.",
+          "vi": "Họ sống rất hạnh phúc.",
+          "audio": "audio/teacher-5be6b7b1d226.mp3"
+        }
+      ]
+    }
   },
   {
     "id": "t11-nghe",
@@ -2912,7 +2962,32 @@
     "xp": 30,
     "coinReward": 35,
     "newWords": [],
-    "readingId": "r-t12"
+    "readingId": "r-t12",
+    "grammarSpotlight": {
+      "grammarId": "zh-result-comp",
+      "title": "Bổ ngữ kết quả 「Động từ + 完 / 见 / 懂 / 到 / 好 / 错」",
+      "formula": "Động từ + Kết quả (完 / 见 / 懂 / 到 / 好 / 错) + 了  |  Phủ định: 没 + V + Kết quả",
+      "explainVi": "Tiếng Trung ghép trực tiếp một chữ chỉ kết quả ngay sau động từ để báo hành động đã đạt kết quả đó: 做完 (làm xong), 买到 (mua được), 找到 (tìm thấy), 听懂 (nghe hiểu).",
+      "vsVietnameseVi": "Rất gần với tiếng Việt (\"làm xong\", \"mua được\", \"tìm thấy\"), chỉ cần nhớ khi phủ định việc đã qua phải dùng 没 chứ không dùng 不.",
+      "commonMistakeVi": "Dùng sai 不 để phủ định hành động chưa làm xong: sai \"我不看完\" → đúng \"我没看完\" (tôi chưa xem xong).",
+      "processabilityStage": 2,
+      "productionPromptVi": "Tự viết 1 câu kể việc bạn đã làm xong hoặc tìm thấy đồ vật bằng 「做完 / 买到 / 找到 / 看完」.",
+      "grammarMustMatchRe": "[做看买找听学写吃][完到见懂好错]",
+      "examples": [
+        {
+          "hanzi": "我做完我的功课后，就读这本书。",
+          "pinyin": "wǒ zuò wán wǒ de gōng kè hòu, jiù dú zhè běn shū.",
+          "vi": "Mình đọc sách này sau khi làm xong bài tập.",
+          "audio": "audio/teacher-3d52a66c654a.mp3"
+        },
+        {
+          "hanzi": "我买到了一辆新摩托车。",
+          "pinyin": "wǒ mǎi dào le yī liàng xīn mó tuō chē.",
+          "vi": "Tôi mua được một chiếc xe máy mới.",
+          "audio": "audio/teacher-7ff16467b069.mp3"
+        }
+      ]
+    }
   },
   {
     "id": "t12-nghe",
@@ -4523,7 +4598,32 @@
     "xp": 30,
     "coinReward": 35,
     "newWords": [],
-    "readingId": "r-t14"
+    "readingId": "r-t14",
+    "grammarSpotlight": {
+      "grammarId": "zh-cunxian",
+      "title": "Câu tồn hiện 「Nơi chốn + 有 / 放着 / 坐着 + Người / Vật」",
+      "formula": "Nơi chốn (không thêm 在) + 有 / Động từ + 着 / 了 + Số lượng + Người / Vật",
+      "explainVi": "Dùng để miêu tả ở một vị trí nào đó đang có, đang đặt hoặc xuất hiện người/vật gì. Từ chỉ nơi chốn (như 房间里, 公园里, 门口) đứng thẳng làm chủ ngữ mở đầu câu.",
+      "vsVietnameseVi": "Tiếng Việt nói \"Ở trong phòng có một chiếc giường lớn\", còn tiếng Trung lược chữ 在 ở đầu và nói thẳng \"房间里有一张大床\".",
+      "commonMistakeVi": "Thêm thừa chữ 在 vào đầu chủ ngữ nơi chốn: sai \"在桌子上放着书\" → đúng \"桌子上放着一本书\" (hoặc \"房间里有一张大床\").",
+      "processabilityStage": 2,
+      "productionPromptVi": "Tự viết 1 câu tả đồ vật trong phòng hoặc người ở công viên theo mẫu 「Nơi chốn + 有 + Số lượng + Vật/Người」.",
+      "grammarMustMatchRe": "(上|里|里面|门口|旁边)有",
+      "examples": [
+        {
+          "hanzi": "房间里有一张大床。",
+          "pinyin": "fáng jiān lǐ yǒu yī zhāng dà chuáng.",
+          "vi": "Trong phòng có một chiếc giường lớn.",
+          "audio": "audio/teacher-d2385c80d0c5.mp3"
+        },
+        {
+          "hanzi": "公园里有很多人在跳舞。",
+          "pinyin": "gōng yuán lǐ yǒu hěn duō rén zài tiào wǔ.",
+          "vi": "Trong công viên có rất nhiều người đang nhảy múa.",
+          "audio": "audio/teacher-e84b1342dc68.mp3"
+        }
+      ]
+    }
   },
   {
     "id": "t14-nghe",
@@ -5332,7 +5432,32 @@
     "xp": 30,
     "coinReward": 35,
     "newWords": [],
-    "readingId": "r-t15"
+    "readingId": "r-t15",
+    "grammarSpotlight": {
+      "grammarId": "zh-liheci",
+      "title": "Động từ ly hợp 「见面 · 帮忙 · 睡觉 · 聊天 · 唱歌」",
+      "formula": "Gặp ai: 跟 + Ai + 见面  |  Giúp ai: 帮 + Ai + 的忙  |  Tách được: 睡了觉 / 聊一会儿天",
+      "explainVi": "Động từ ly hợp là nhóm động từ 2 chữ mang sẵn đối tượng bên trong (như 见+面 = gặp mặt, 帮+忙 = giúp việc, 睡+觉 = ngủ). Vì đã có đối tượng rồi nên không gắn thêm người/vật trực tiếp ngay phía sau.",
+      "vsVietnameseVi": "Tiếng Việt nói thẳng \"gặp anh ấy\", \"giúp tôi\", nhưng tiếng Trung phải đưa đối tượng lên trước bằng 跟 (\"跟他见面\") hoặc chen vào giữa (\"帮我的忙\").",
+      "commonMistakeVi": "Gắn tân ngữ trực tiếp ngay sau động từ ly hợp: sai \"见面他\" hoặc \"帮忙我\" → đúng \"跟他见面\" và \"帮我的忙\" (hoặc \"请你帮忙\").",
+      "processabilityStage": 2,
+      "productionPromptVi": "Tự viết 1 câu rủ bạn gặp mặt hoặc nhờ giúp đỡ dùng đúng động từ ly hợp 「见面」 hoặc 「帮忙」.",
+      "grammarMustMatchRe": "(见面|帮忙|帮.+忙|睡觉|唱歌)",
+      "examples": [
+        {
+          "hanzi": "我们在学校的大门前见面吧。",
+          "pinyin": "wǒ men zài xué xiào de dà mén qián jiàn miàn ba.",
+          "vi": "Chúng mình gặp nhau ở trước cổng lớn của trường nhé.",
+          "audio": "audio/teacher-97083e16cd33.mp3"
+        },
+        {
+          "hanzi": "我有点儿小事情想请你帮忙。",
+          "pinyin": "wǒ yǒu diǎnr xiǎo shì qing xiǎng qǐng nǐ bāng máng.",
+          "vi": "Mình có chút việc nhỏ muốn nhờ bạn giúp.",
+          "audio": "audio/teacher-f36072996723.mp3"
+        }
+      ]
+    }
   },
   {
     "id": "t15-nghe",

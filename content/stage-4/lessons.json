@@ -1313,7 +1313,32 @@
     "xp": 40,
     "coinReward": 45,
     "newWords": [],
-    "readingId": "r-t26"
+    "readingId": "r-t26",
+    "grammarSpotlight": {
+      "grammarId": "zh-rhetorical-question",
+      "title": "Câu phản vấn 「不是…吗？」 & 「难道…吗？」",
+      "formula": "Chủ ngữ + 不是 + Điều hiển nhiên + 吗？  |  难道 + … + 吗？",
+      "explainVi": "Câu phản vấn mượn hình thức câu hỏi nhưng không nhằm hỏi thông tin mà để nhấn mạnh điều đã rõ ràng hoặc kéo người nghe đồng tình. Dạng phủ định \"不是…吗？\" luôn mang sắc thái khẳng định mạnh.",
+      "vsVietnameseVi": "Rất gần tiếng Việt \"chẳng phải là… sao?\" hoặc \"lẽ nào… sao?\". Dùng trong hội thoại giúp câu tự nhiên và giàu cảm xúc hơn.",
+      "commonMistakeVi": "Quên rằng câu phủ định trong phản vấn mang nghĩa khẳng định mạnh: \"你不是知道吗？\" nghĩa là \"Chẳng phải bạn đã biết rồi sao!\", không phải hỏi thật.",
+      "processabilityStage": 3,
+      "productionPromptVi": "Tự đặt 1 câu xác nhận/phản vấn dùng mẫu 「…，不是吗？」 hoặc 「难道…吗？」.",
+      "grammarMustMatchRe": "(不是.+吗|难道.+吗|不是吗)",
+      "examples": [
+        {
+          "hanzi": "树上有些苹果，不是吗？",
+          "pinyin": "shù shàng yǒu xiē píng guǒ, bù shì ma?",
+          "vi": "Trên cây có mấy quả táo, chẳng phải vậy sao?",
+          "audio": "audio/teacher-f0fddd691b2d.mp3"
+        },
+        {
+          "hanzi": "玉宝的观点很有道理！不过时间够准备吗？",
+          "pinyin": "Yù bǎo de guān diǎn hěn yǒu dào lǐ! bù guò shí jiān gòu zhǔn bèi ma?",
+          "vi": "Quan điểm của Yubao rất có lý! Nhưng liệu thời gian có đủ chuẩn bị không?",
+          "audio": "audio/male-612b08278194.mp3"
+        }
+      ]
+    }
   },
   {
     "id": "t26-nghe",
@@ -2123,7 +2148,32 @@
     "xp": 40,
     "coinReward": 45,
     "newWords": [],
-    "readingId": "r-t27"
+    "readingId": "r-t27",
+    "grammarSpotlight": {
+      "grammarId": "zh-bei-passive",
+      "title": "Câu bị động 「被 / 叫 / 让」: Nhấn mạnh điều đã xảy ra với đối tượng",
+      "formula": "Đối tượng chịu tác động + 被 (+ Tác nhân) + Động từ + Thành phần sau (了 / 完 / 走…)",
+      "explainVi": "Dùng 被 (bèi) khi muốn nhấn mạnh vật hoặc người bị tác động (như đồng hồ bị trộm mất, nhà bị lấy đồ). Với 被 có thể lược người gây ra, còn trong khẩu ngữ dùng 叫/让 thì bắt buộc nêu rõ người gây ra.",
+      "vsVietnameseVi": "Gần với câu \"bị/được\" của tiếng Việt, nhưng tiếng Trung thường dùng 被 cho sự việc ngoài ý muốn và luôn cần thành phần kết quả/trạng thái sau động từ.",
+      "commonMistakeVi": "Kết thúc bằng động từ trần 1 chữ sau 被 hoặc lược tác nhân sau 叫/让: sai \"表被偷\" → đúng \"我的表被偷了\".",
+      "processabilityStage": 3,
+      "productionPromptVi": "Tự viết 1 câu bị động kể một sự cố nhỏ dùng mẫu 「Vật + 被 + Động từ + 了」.",
+      "grammarMustMatchRe": "被.+了",
+      "examples": [
+        {
+          "hanzi": "我的表被偷了。",
+          "pinyin": "wǒ de biǎo bèi tōu le.",
+          "vi": "Đồng hồ của tôi bị trộm mất rồi.",
+          "audio": "audio/teacher-373f9c617efb.mp3"
+        },
+        {
+          "hanzi": "我们走开的时候，房子被盗窃了。",
+          "pinyin": "wǒ men zǒu kāi de shí hou, fáng zi bèi dào qiè le.",
+          "vi": "Lúc cả nhà đi vắng, ngôi nhà đã bị trộm đột nhập.",
+          "audio": "audio/teacher-8304d03004a6.mp3"
+        }
+      ]
+    }
   },
   {
     "id": "t27-nghe",
@@ -2933,7 +2983,32 @@
     "xp": 40,
     "coinReward": 45,
     "newWords": [],
-    "readingId": "r-t28"
+    "readingId": "r-t28",
+    "grammarSpotlight": {
+      "grammarId": "zh-serial-pivotal",
+      "title": "Câu liên động 「坐车去…」 & Câu kiêm ngữ 「让 / 请 + Ai + Làm gì」",
+      "formula": "Liên động: S + V1 (phương tiện/trước) + V2 (mục đích/sau)  |  Kiêm ngữ: S + 请 / 让 + Ai + V2",
+      "explainVi": "Câu liên động xếp hai hành động nối tiếp theo đúng thứ tự thời gian (ngồi xe trước rồi mới đến nơi: 坐出租车去). Câu kiêm ngữ dùng 请/让 nhờ hoặc khiến ai làm hành động tiếp theo (请听老师说).",
+      "vsVietnameseVi": "Tiếng Việt hay nói \"đi làm bằng tàu điện\", nhưng tiếng Trung luôn đặt phương tiện trước đích đến theo trình tự thật (\"坐出租车去\").",
+      "commonMistakeVi": "Đảo ngược thứ tự phương tiện và mục đích giống tiếng Việt: sai \"去上班坐地铁\" → đúng \"坐地铁去上班\" (hoặc \"我们坐出租车去吧\").",
+      "processabilityStage": 3,
+      "productionPromptVi": "Tự đặt 1 câu liên động đi bằng phương tiện nào tới đâu, hoặc câu nhờ ai làm gì bằng 「坐…去 / 请… / 让…」.",
+      "grammarMustMatchRe": "(坐.+去|骑.+去|请.+[说坐帮听看]|让.+[帮说做看解决发生])",
+      "examples": [
+        {
+          "hanzi": "我们坐出租车去吧。",
+          "pinyin": "wǒ men zuò chū zū chē qù ba.",
+          "vi": "Chúng mình bắt taxi đi nhé.",
+          "audio": "audio/teacher-61e6c1a01c45.mp3"
+        },
+        {
+          "hanzi": "不要再让这种事发生了！",
+          "pinyin": "bù yào zài ràng zhè zhǒng shì fā shēng le!",
+          "vi": "Đừng để chuyện như thế này xảy ra thêm nữa nhé!",
+          "audio": "audio/teacher-a7ad0f6100c4.mp3"
+        }
+      ]
+    }
   },
   {
     "id": "t28-nghe",

@@ -1,0 +1,150 @@
+{
+  "id": "YL-152",
+  "mandatoryIds": 19,
+  "zhNewSpotlights": 12,
+  "enNewSpotlights": 4,
+  "jaNewSpotlights": 3,
+  "totalDiskMp3s": 17851,
+  "newEnJaGrammarMp3s": [
+    {
+      "lang": "en",
+      "voice": "en-US-JennyNeural",
+      "text": "The subway is faster than the bus during rush hour.",
+      "audio": "audio/en/85faac51c8a2.mp3",
+      "rmsDbfs": -18.21,
+      "durSec": 2.6,
+      "asr": "The subway is faster than the bus during rush hour.",
+      "sim": 1.0
+    },
+    {
+      "lang": "en",
+      "voice": "en-US-JennyNeural",
+      "text": "Walking is the healthiest way, and it is as cheap as riding a bike.",
+      "audio": "audio/en/532a16bef52d.mp3",
+      "rmsDbfs": -18.22,
+      "durSec": 3.52,
+      "asr": "Walking is the healthiest way, and it is as cheap as riding a bike.",
+      "sim": 1.0
+    },
+    {
+      "lang": "en",
+      "voice": "en-US-JennyNeural",
+      "text": "This video call is clear, isn't it?",
+      "audio": "audio/en/7a65b794886f.mp3",
+      "rmsDbfs": -18.24,
+      "durSec": 2.08,
+      "asr": "This video call is clear, isn't it?",
+      "sim": 1.0
+    },
+    {
+      "lang": "en",
+      "voice": "en-US-JennyNeural",
+      "text": "You don't share your password, do you?",
+      "audio": "audio/en/500a6fcc96af.mp3",
+      "rmsDbfs": -18.12,
+      "durSec": 1.89,
+      "asr": "You don't share your password, do you?",
+      "sim": 1.0
+    },
+    {
+      "lang": "en",
+      "voice": "en-US-JennyNeural",
+      "text": "I used to live in a small town, but now I am used to city life.",
+      "audio": "audio/en/80e42dc0d85d.mp3",
+      "rmsDbfs": -18.21,
+      "durSec": 3.57,
+      "asr": "I used to live in a small town, but now I am used to city life.",
+      "sim": 1.0
+    },
+    {
+      "lang": "en",
+      "voice": "en-US-JennyNeural",
+      "text": "She got used to speaking in public after joining the debate club.",
+      "audio": "audio/en/51d7e9327338.mp3",
+      "rmsDbfs": -18.2,
+      "durSec": 3.35,
+      "asr": "She got used to speaking in public after joining the debate club.",
+      "sim": 1.0
+    },
+    {
+      "lang": "en",
+      "voice": "en-US-JennyNeural",
+      "text": "The manager told me that they would review the contract the next day.",
+      "audio": "audio/en/8df1f02a5544.mp3",
+      "rmsDbfs": -18.14,
+      "durSec": 3.26,
+      "asr": "The manager told me that they would review the contract the next day",
+      "sim": 0.993
+    },
+    {
+      "lang": "en",
+      "voice": "en-US-JennyNeural",
+      "text": "She said that the proposal was ready for the client.",
+      "audio": "audio/en/8602b18c6e88.mp3",
+      "rmsDbfs": -18.19,
+      "durSec": 2.51,
+      "asr": "She said that the proposal was ready for the client.",
+      "sim": 1.0
+    },
+    {
+      "lang": "ja",
+      "voice": "ja-JP-NanamiNeural",
+      "text": "雨ですから、傘を忘れないでください。",
+      "audio": "audio/ja/43ecb7e80fac.mp3",
+      "rmsDbfs": -17.94,
+      "durSec": 2.85,
+      "asr": "雨ですから傘を忘れないでください",
+      "sim": 0.941
+    },
+    {
+      "lang": "ja",
+      "voice": "ja-JP-NanamiNeural",
+      "text": "今日は暖かいですから、コートを着なくてもいいです。",
+      "audio": "audio/ja/3c551cc10bb3.mp3",
+      "rmsDbfs": -17.81,
+      "durSec": 3.52,
+      "asr": "今日は暖かいですからコートを着なくてもいいです",
+      "sim": 0.958
+    },
+    {
+      "lang": "ja",
+      "voice": "ja-JP-NanamiNeural",
+      "text": "会社に着いたら、すぐ連絡してください。",
+      "audio": "audio/ja/1abde4b7d4d0.mp3",
+      "rmsDbfs": -17.95,
+      "durSec": 2.94,
+      "asr": "会社についたらすぐ連絡してください",
+      "sim": 0.889
+    },
+    {
+      "lang": "ja",
+      "voice": "ja-JP-NanamiNeural",
+      "text": "このボタンを押すと、コピーが始まります。",
+      "audio": "audio/ja/1256a9235fb1.mp3",
+      "rmsDbfs": -17.83,
+      "durSec": 2.9,
+      "asr": "このボタンを押すとコピーが始まります",
+      "sim": 0.947
+    },
+    {
+      "lang": "ja",
+      "voice": "ja-JP-NanamiNeural",
+      "text": "会議のあとで、社長にほめられました。",
+      "audio": "audio/ja/dd3c1e19d18d.mp3",
+      "rmsDbfs": -18.01,
+      "durSec": 2.75,
+      "asr": "会議の後で社長に褒められました",
+      "sim": 0.788
+    },
+    {
+      "lang": "ja",
+      "voice": "ja-JP-NanamiNeural",
+      "text": "このプロジェクトを担当させてください。",
+      "audio": "audio/ja/6f3dfae9074c.mp3",
+      "rmsDbfs": -17.81,
+      "durSec": 2.49,
+      "asr": "このプロジェクトを担当させてください",
+      "sim": 0.973
+    }
+  ]
+}

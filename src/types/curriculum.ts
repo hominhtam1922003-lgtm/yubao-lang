@@ -39,11 +39,15 @@ export interface WordItem {
 }
 
 export interface GrammarSpotlight {
+  /** Mã điểm ngữ pháp chuẩn (YL-152 — nối Bot YL-145 & cổng phủ 19 chuyên đề P2-COV-04). */
+  grammarId?: string;
   title: string;
   formula: string;
   explainVi: string;
   vsVietnameseVi?: string;
   commonMistakeVi?: string;
+  /** Bậc sản sinh theo Processability Theory (1 = nhận diện, 2 = điền khung, 3 = tự tạo câu YL-153). */
+  processabilityStage?: 1 | 2 | 3;
   /** YL-152 / YL-153: đề bài tự tạo câu ứng dụng điểm ngữ pháp và mẫu regex kiểm chứng tối thiểu. */
   productionPromptVi?: string;
   grammarMustMatchRe?: string;

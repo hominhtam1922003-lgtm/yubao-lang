@@ -17,6 +17,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pinyin } from 'pinyin-pro';
 import { checkZhHanVietBackfill, checkZhMetadataBackfill } from './verify-zh-backfill.mjs';
+import { checkGrammarBackfill } from './verify-grammar-backfill.mjs';
 
 const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -2236,12 +2237,13 @@ export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const zhCardExample = checkZhCardExamplePinyinConsistency({ root });
   const yl150HanViet = checkZhHanVietBackfill({ root });
   const yl151Metadata = checkZhMetadataBackfill({ root });
+  const yl152Grammar = checkGrammarBackfill({ root });
 
   const ok =
     dt2017.ok && yl028.ok && yl029.ok && dt2030.ok && yl073.ok &&
     dt2032.ok && dt2034.ok && dt2035.ok && yl046.ok && yl048.ok &&
-    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok && dt2038.ok && dt2044.ok && yl023.ok && dt2025.ok && dt2026.ok && yl042Course.ok && yl016Readings.ok && enIpaCross.ok && jaKanaRomaji.ok && yl017FnStage.ok && zhCardExample.ok && yl150HanViet.ok && yl151Metadata.ok;
-  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024, dt2038, dt2044, yl023, dt2025, dt2026, yl042Course, yl016Readings, enIpaCross, jaKanaRomaji, yl017FnStage, zhCardExample, yl150HanViet, yl151Metadata };
+    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok && dt2038.ok && dt2044.ok && yl023.ok && dt2025.ok && dt2026.ok && yl042Course.ok && yl016Readings.ok && enIpaCross.ok && jaKanaRomaji.ok && yl017FnStage.ok && zhCardExample.ok && yl150HanViet.ok && yl151Metadata.ok && yl152Grammar.ok;
+  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024, dt2038, dt2044, yl023, dt2025, dt2026, yl042Course, yl016Readings, enIpaCross, jaKanaRomaji, yl017FnStage, zhCardExample, yl150HanViet, yl151Metadata, yl152Grammar };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -2277,6 +2279,7 @@ if (isMain) {
     zhCardExamplePinyin: { checked: res.zhCardExample.checked, tracksChecked: res.zhCardExample.tracksChecked, unaligned: res.zhCardExample.unaligned, canonicalWords: res.zhCardExample.canonicalWords, errors: res.zhCardExample.errors.length },
     yl150_zhHanViet: { totalWords: res.yl150HanViet.totalWords, coreWords: res.yl150HanViet.coreWords, trackWords: res.yl150HanViet.trackWords, falseFriends: res.yl150HanViet.falseFriends, errors: res.yl150HanViet.errors.length },
     yl151_zhMetadata: { totalWords: res.yl151Metadata.totalWords, coreComplete: res.yl151Metadata.coreComplete, coreCoveragePct: res.yl151Metadata.coreCoveragePct, trackComplete: res.yl151Metadata.trackComplete, duplicateTemplatesCount: res.yl151Metadata.duplicateTemplatesCount, errors: res.yl151Metadata.errors.length },
+    yl152_grammarBackfill: { zhTopicsCovered: res.yl152Grammar.zhTopicsCovered, zhSpotlightsTotal: res.yl152Grammar.zhSpotlightsTotal, enUnitsCovered: res.yl152Grammar.enUnitsCovered, jaUnitsCovered: res.yl152Grammar.jaUnitsCovered, mandatoryIds: `${res.yl152Grammar.mandatoryIdsFound}/${res.yl152Grammar.mandatoryIdsTotal}`, errors: res.yl152Grammar.errors.length },
   }, null, 2));
   if (!res.ok) {
     if (res.dt2017.errors.length) console.error('[DT2-017 errors]:', res.dt2017.errors.slice(0, 15));
@@ -2309,6 +2312,7 @@ if (isMain) {
     if (res.zhCardExample.errors.length) console.error('[ZH card<->example pinyin errors]:', res.zhCardExample.errors.slice(0, 15));
     if (res.yl150HanViet.errors.length) console.error('[YL-150 ZH Han-Viet & False Friends errors]:', res.yl150HanViet.errors.slice(0, 15));
     if (res.yl151Metadata.errors.length) console.error('[YL-151 ZH POS/literalVi/usageNoteVi errors]:', res.yl151Metadata.errors.slice(0, 15));
+    if (res.yl152Grammar.errors.length) console.error('[YL-152 Grammar Backfill errors]:', res.yl152Grammar.errors.slice(0, 15));
     process.exit(1);
   }
   console.log('[qa:readings] PASS — all Tab C reading/phonetics/translation gates green.');

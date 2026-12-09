@@ -2113,7 +2113,32 @@
     "xp": 35,
     "coinReward": 40,
     "newWords": [],
-    "readingId": "r-t19"
+    "readingId": "r-t19",
+    "grammarSpotlight": {
+      "grammarId": "zh-ba-sentence",
+      "title": "Câu chữ 「把」: Xử lý dứt điểm một đối tượng xác định",
+      "formula": "Chủ ngữ + 把 + Đối tượng xác định + Động từ + Kết quả / Vị trí / 了",
+      "explainVi": "Khi muốn nhấn mạnh hành động đã tác động làm thay đổi vị trí hoặc trạng thái của một vật cụ thể (đóng cửa lại, giao gói hàng tới cửa, làm xong việc), ta đưa vật đó lên trước động từ bằng chữ 把.",
+      "vsVietnameseVi": "Tiếng Việt đặt vật sau động từ (\"đóng cửa lại\", \"làm xong việc\"), còn câu chữ 把 đảo vật lên trước rồi chốt bằng động từ kèm kết quả (\"把门关上\", \"把工作做完\").",
+      "commonMistakeVi": "Để động từ trần 1 chữ đứng cuối câu chữ 把: sai \"把书看\" → đúng \"把书看完\"; khi phủ định đặt 没 trước 把 (\"没把门关上\").",
+      "processabilityStage": 3,
+      "productionPromptVi": "Tự đặt 1 câu dùng mẫu 「把 + Đối tượng + Động từ + Kết quả」 (như đóng cửa, làm xong việc, gửi đồ).",
+      "grammarMustMatchRe": "把.+[完上好到在了给放关开送]",
+      "examples": [
+        {
+          "hanzi": "快递员把包裹送到门口了。",
+          "pinyin": "kuài dì yuán bǎ bāo guǒ sòng dào mén kǒu le.",
+          "vi": "Anh giao hàng đã đưa gói hàng tới trước cửa rồi.",
+          "audio": "audio/teacher-02124b225905.mp3"
+        },
+        {
+          "hanzi": "请把门关上，开空调吧。",
+          "pinyin": "qǐng bǎ mén guān shàng, kāi kōng tiáo ba.",
+          "vi": "Hãy đóng cửa lại rồi bật điều hòa nhé.",
+          "audio": "audio/teacher-5854ef39ea63.mp3"
+        }
+      ]
+    }
   },
   {
     "id": "t19-nghe",
@@ -2921,7 +2946,32 @@
     "xp": 35,
     "coinReward": 40,
     "newWords": [],
-    "readingId": "r-t20"
+    "readingId": "r-t20",
+    "grammarSpotlight": {
+      "grammarId": "zh-potential-comp",
+      "title": "Bổ ngữ khả năng 「Động từ + 得 / 不 + 懂 / 见 / 完 / 到」",
+      "formula": "Khẳng định: V + 得 + Kết quả (听得懂)  |  Phủ định: V + 不 + Kết quả (听不懂)",
+      "explainVi": "Chèn 得 (có thể làm nổi) hoặc 不 (không thể làm nổi) vào giữa động từ và kết quả để nói về khả năng thực hiện được hay không trong thực tế.",
+      "vsVietnameseVi": "Tiếng Việt dùng \"có thể / không thể\" trước động từ, còn tiếng Trung kẹp gọn 得/不 ngay giữa động từ và kết quả (\"听不懂\" = nghe không hiểu nổi).",
+      "commonMistakeVi": "Nhầm lẫn giữa 听不懂 (năng lực/điều kiện không nghe hiểu nổi) với 没听懂 (vừa rồi chưa kịp nghe hiểu lần đó).",
+      "processabilityStage": 3,
+      "productionPromptVi": "Tự viết 1 câu nói việc bạn nghe hiểu hay không nghe hiểu nổi bằng 「听得懂 / 听不懂」 hoặc 「比得上」.",
+      "grammarMustMatchRe": "[听看找买做吃说比饿][得不][懂见完到上着]",
+      "examples": [
+        {
+          "hanzi": "老师，我每天都在复习，但是这个问题我听不懂。",
+          "pinyin": "lǎo shī, wǒ měi tiān dōu zài fù xí, dàn shì zhè ge wèn tí wǒ tīng bù dǒng.",
+          "vi": "Thưa cô, ngày nào em cũng ôn bài, nhưng câu hỏi này em nghe không hiểu ạ.",
+          "audio": "audio/male-ee1989cede2b.mp3"
+        },
+        {
+          "hanzi": "有点儿紧张，也担心听不懂别人说话。",
+          "pinyin": "yǒu diǎnr jǐn zhāng, yě dān xīn tīng bù dǒng bié ren shuō huà.",
+          "vi": "Hơi hồi hộp một chút, cũng lo nghe không hiểu mọi người nói.",
+          "audio": "audio/male-c3cabbe44a60.mp3"
+        }
+      ]
+    }
   },
   {
     "id": "t20-nghe",
@@ -3731,7 +3781,32 @@
     "xp": 35,
     "coinReward": 40,
     "newWords": [],
-    "readingId": "r-t21"
+    "readingId": "r-t21",
+    "grammarSpotlight": {
+      "grammarId": "zh-directional-comp",
+      "title": "Bổ ngữ xu hướng 「进 / 出 / 上 / 下 / 回 + 来 / 去」",
+      "formula": "Động từ di chuyển + 来 (hướng về người nói) / 去 (đi xa người nói)",
+      "explainVi": "Ghép 来 hoặc 去 sau động từ di chuyển để chỉ rõ hướng: hướng về phía người nói dùng 来 (进来 mời vào, 回来 quay về đây), đi xa người nói dùng 去 (出去 đi ra kia). Còn dùng với 停下来 (dừng lại).",
+      "vsVietnameseVi": "Tiếng Việt nói \"vào đây\", \"đi ra kia\", tương ứng rất rõ với 进来 và 出去; riêng vị trí địa điểm trong tiếng Trung phải chen vào trước 来/去.",
+      "commonMistakeVi": "Đặt địa điểm ra sau 来/去: sai \"走进来教室\" → đúng \"走进教室来\" (hoặc dừng câu gọn \"我可以进来吗？\").",
+      "processabilityStage": 3,
+      "productionPromptVi": "Tự đặt 1 câu chỉ hướng di chuyển dùng 「进来 / 回来 / 停下来」.",
+      "grammarMustMatchRe": "(进来|回来|下来|出去|回去|上去)",
+      "examples": [
+        {
+          "hanzi": "我可以进来吗？",
+          "pinyin": "wǒ kě yǐ jìn lái ma?",
+          "vi": "Em có thể vào trong được không ạ?",
+          "audio": "audio/teacher-0e56422940a3.mp3"
+        },
+        {
+          "hanzi": "走了一个小时后，我们停下来休息。",
+          "pinyin": "zǒu le yī ge xiǎo shí hòu, wǒ men tíng xià lai xiū xi.",
+          "vi": "Sau khi đi bộ một tiếng, chúng tôi dừng lại nghỉ ngơi.",
+          "audio": "audio/teacher-2515d81c74e1.mp3"
+        }
+      ]
+    }
   },
   {
     "id": "t21-nghe",
@@ -4538,7 +4613,32 @@
     "xp": 35,
     "coinReward": 40,
     "newWords": [],
-    "readingId": "r-t22"
+    "readingId": "r-t22",
+    "grammarSpotlight": {
+      "grammarId": "zh-reduplication",
+      "title": "Trùng điệp động từ 「VV / V一V」 & Tính từ 「AABB」",
+      "formula": "Động từ: 看看 · 试试看 (làm nhẹ/thử chút)  |  Tính từ: 高高兴兴 · 干干净净 (rất, thật)",
+      "explainVi": "Lặp đôi động từ (看看 xem chút, 试试 thử xem) làm giọng nói nhẹ nhàng, lịch sự và thoải mái hơn. Khi lặp đôi tính từ 2 chữ thành AABB (như 高高兴兴), nghĩa lại nhấn mạnh mức độ cao hơn.",
+      "vsVietnameseVi": "Giống cách người Việt nói \"xem thử chút\", \"nghe qua chút\" cho mềm câu; riêng tính từ AABB đã mang sẵn mức độ cao nên không cần thêm 很 phía trước.",
+      "commonMistakeVi": "Thêm thừa 很 trước tính từ trùng điệp AABB: sai \"很高高兴兴\" → đúng \"高高兴兴地去玩儿\"; còn 看看 chữ sau đọc nhẹ.",
+      "processabilityStage": 3,
+      "productionPromptVi": "Tự viết 1 câu nhờ xem thử hoặc rủ thử làm việc gì bằng động từ trùng điệp 「看看 / 试试看」.",
+      "grammarMustMatchRe": "(看看|试试|想想|说说|听听|聊聊|走走|高高兴兴|干干净净)",
+      "examples": [
+        {
+          "hanzi": "请问，可以看看菜单吗？",
+          "pinyin": "qǐng wèn, kě yǐ kàn kan cài dān ma?",
+          "vi": "Xin hỏi, mình xem qua thực đơn một chút được không?",
+          "audio": "audio/teacher-dd7f1a89ca82.mp3"
+        },
+        {
+          "hanzi": "我们试试看！",
+          "pinyin": "wǒ men shì shì kàn!",
+          "vi": "Chúng ta hãy thử xem nào!",
+          "audio": "audio/teacher-4efa496bfa61.mp3"
+        }
+      ]
+    }
   },
   {
     "id": "t22-nghe",

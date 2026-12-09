@@ -42,15 +42,20 @@ export interface LangPatternItem {
 }
 
 export interface LangGrammarSpotlight {
+  /** Mã điểm ngữ pháp chuẩn (YL-152 — cổng phủ 19 chuyên đề P2-COV-04). */
+  grammarId?: string;
   title: string;
   formula: string;
   explainVi: string;
   vsVietnameseVi: string;
   commonMistakeVi: string;
+  /** Bậc sản sinh theo Processability Theory (1 = nhận diện, 2 = điền khung, 3 = tự tạo câu YL-153). */
+  processabilityStage?: 1 | 2 | 3;
   /** YL-152 / YL-153: đề bài tự tạo câu ứng dụng điểm ngữ pháp và mẫu regex kiểm chứng tối thiểu. */
   productionPromptVi?: string;
   grammarMustMatchRe?: string;
   example: LangExample;
+  examples?: LangExample[];
 }
 
 export interface LangStoryLine {
@@ -107,6 +112,8 @@ export interface LangUnit {
   title: string;
   subtitle: string;
   grammar: LangGrammarSpotlight;
+  /** Chuyên đề ngữ pháp bổ sung của unit (YL-152 — phủ đủ 4 chuyên đề EN & 3 chuyên đề JA thiếu). */
+  extraGrammars?: LangGrammarSpotlight[];
   patterns: LangPatternItem[];
   words: LangVocabItem[];
   story: LangStory;

@@ -514,6 +514,24 @@ const ENGLISH_UNITS: LangUnit[] = [
       commonMistakeVi: 'Thiếu "to" trong "next to": sai "next the bank" → đúng "next to the bank".',
       example: { target: 'Turn left at the corner, and the museum is next to the park.', phonetic: '/tɜːrn left æt ðə ˈkɔːrnər, ænd ðə mjuˈziːəm ɪz nekst tuː ðə pɑːrk/', vi: 'Rẽ trái ở góc phố, bảo tàng nằm ngay cạnh công viên.' },
     },
+    extraGrammars: [
+      {
+        grammarId: 'en-comparatives-system',
+        title: 'Hệ thống so sánh (-er / more · -est / the most · as...as)',
+        formula: 'Ngắn: adj-er than / the adj-est  |  Dài: more adj than / the most adj  |  Bằng: as + adj + as',
+        explainVi: 'Tính từ ngắn (1 âm tiết) thêm -er/-est (faster, the fastest); tính từ dài dùng more/the most (more convenient, the most convenient). Nhớ 3 ngoại lệ vàng: good → better → the best, bad → worse → the worst, far → farther → the farthest.',
+        vsVietnameseVi: 'Tiếng Việt chỉ ghép chữ "hơn" hoặc "nhất" sau mọi tính từ, còn tiếng Anh phân biệt tính từ ngắn/dài và luôn bắt buộc có "the" trước so sánh nhất.',
+        commonMistakeVi: 'Quên "the" trước so sánh nhất hoặc ghép kép: sai "more better" và "best route" → đúng "better" và "the best route".',
+        processabilityStage: 2,
+        productionPromptVi: 'Tự viết 1 câu so sánh hai phương tiện di chuyển bằng "-er than / more ... than" hoặc "as ... as".',
+        grammarMustMatchRe: '\\b(faster|cheaper|closer|better|worse|more\\s+\\w+\\s+than|the\\s+most|the\\s+best|as\\s+\\w+\\s+as)\\b',
+        example: { target: 'The subway is faster than the bus during rush hour.', phonetic: '/ðə ˈsʌbweɪ ɪz ˈfæstər ðæn ðə bʌs ˈdjʊrɪŋ rʌʃ ˈaʊər/', vi: 'Tàu điện ngầm nhanh hơn xe buýt vào giờ cao điểm.' },
+        examples: [
+          { target: 'The subway is faster than the bus during rush hour.', phonetic: '/ðə ˈsʌbweɪ ɪz ˈfæstər ðæn ðə bʌs ˈdjʊrɪŋ rʌʃ ˈaʊər/', vi: 'Tàu điện ngầm nhanh hơn xe buýt vào giờ cao điểm.' },
+          { target: 'Walking is the healthiest way, and it is as cheap as riding a bike.', phonetic: '/ˈwɔːkɪŋ ɪz ðə ˈhelθiəst weɪ, ænd ɪt ɪz æz tʃiːp æz ˈraɪdɪŋ ə baɪk/', vi: 'Đi bộ là cách khỏe mạnh nhất, và rẻ ngang đi xe đạp.' },
+        ],
+      },
+    ],
     patterns: [
       {
         id: 'en-p6-1',
@@ -859,6 +877,24 @@ const ENGLISH_UNITS: LangUnit[] = [
       commonMistakeVi: 'Sai "If it will rain, I will stay home" → Đúng "If it rains, I will stay home".',
       example: { target: 'If the internet drops, I will reconnect right away.', phonetic: '/ɪf ði ˈɪntərnet drɑːps, aɪ wɪl ˌriːkəˈnekt raɪt əˈweɪ/', vi: 'Nếu mạng bị rớt, tôi sẽ kết nối lại ngay.' },
     },
+    extraGrammars: [
+      {
+        grammarId: 'en-tag-questions',
+        title: 'Câu hỏi đuôi (Tag Questions: isn\'t it? · don\'t you? · aren\'t I?)',
+        formula: 'Vế khẳng định, trợ động từ PHỦ ĐỊNH + S?  |  Vế phủ định, trợ động từ KHẲNG ĐỊNH + S?',
+        explainVi: 'Câu hỏi đuôi gắn ở cuối câu trần thuật để xác nhận thông tin hoặc kéo người nghe đồng ý. Quy tắc đảo cực: vế trước khẳng định thì đuôi phủ định, vế trước phủ định thì đuôi khẳng định. Đặc biệt: "I am ..., aren\'t I?" và câu mệnh lệnh dùng "will you?".',
+        vsVietnameseVi: 'Tiếng Việt chỉ cần thêm "đúng không?" hoặc "phải không?" cho mọi câu, còn tiếng Anh phải lặp đúng trợ động từ và đại từ chủ ngữ của vế trước.',
+        commonMistakeVi: 'Dùng "right?" cho mọi tình huống hoặc quên đảo cực: sai "You work remotely, do you?" → đúng "You work remotely, don\'t you?".',
+        processabilityStage: 3,
+        productionPromptVi: 'Tự đặt 1 câu hỏi đuôi xác nhận thông tin công việc/công nghệ có đảo cực trợ động từ.',
+        grammarMustMatchRe: ',\\s*(isn\'t|aren\'t|don\'t|doesn\'t|didn\'t|won\'t|can\'t|is|are|do|does|did|will|can)\\s+(it|you|he|she|we|they|I)\\?',
+        example: { target: 'This video call is clear, isn\'t it?', phonetic: '/ðɪs ˈvɪdioʊ kɔːl ɪz klɪr, ˈɪzənt ɪt/', vi: 'Cuộc gọi video này rõ nét lắm, đúng không?' },
+        examples: [
+          { target: 'This video call is clear, isn\'t it?', phonetic: '/ðɪs ˈvɪdioʊ kɔːl ɪz klɪr, ˈɪzənt ɪt/', vi: 'Cuộc gọi video này rõ nét lắm, đúng không?' },
+          { target: 'You don\'t share your password, do you?', phonetic: '/juː doʊnt ʃer jʊr ˈpæswɜːrd, duː juː/', vi: 'Bạn không chia sẻ mật khẩu của mình đâu, phải không?' },
+        ],
+      },
+    ],
     patterns: [
       {
         id: 'en-p10-1',
@@ -942,6 +978,24 @@ const ENGLISH_UNITS: LangUnit[] = [
       commonMistakeVi: 'Quên chia Quá khứ cho động từ bất quy tắc (go→went, see→saw, meet→met).',
       example: { target: 'While I was walking in Kyoto, I met an old friend.', phonetic: '/waɪl aɪ wəz ˈwɔːkɪŋ ɪn ˈkjoʊtoʊ, aɪ met ən oʊld frend/', vi: 'Trong lúc đang đi dạo ở Kyoto, tôi gặp một người bạn cũ.' },
     },
+    extraGrammars: [
+      {
+        grammarId: 'en-used-to',
+        title: 'Phân biệt "used to + V" (thói quen xưa) vs "be / get used to + V-ing" (quen với)',
+        formula: 'Thói quen đã bỏ: S + used to + V (nguyên thể)  |  Quen với việc gì: S + be/get used to + V-ing / Danh từ',
+        explainVi: 'Dùng "used to + V nguyên thể" kể thói quen trước đây nay không còn làm nữa. Ngược lại, "be/get used to + V-ing" diễn tả việc bản thân đã quen hoặc đang dần quen với một hoàn cảnh mới.',
+        vsVietnameseVi: 'Tiếng Việt tách rõ hai cụm "đã từng" và "quen với", còn tiếng Anh nhìn gần giống hệt nhau nên chỉ cần nhìn có "be/get" phía trước hay không là phân biệt được ngay.',
+        commonMistakeVi: 'Dùng V nguyên thể sau "be used to": sai "I am used to wake up early" → đúng "I am used to waking up early" (vì "to" ở đây là giới từ).',
+        processabilityStage: 3,
+        productionPromptVi: 'Tự viết 1 câu kể thói quen cũ dùng "used to + V" hoặc việc bạn đã quen làm bằng "am used to + V-ing".',
+        grammarMustMatchRe: '\\b(used to\\s+[a-z]+|(am|is|are|was|were|get|got)\\s+used to\\s+[a-z]+ing)\\b',
+        example: { target: 'I used to live in a small town, but now I am used to city life.', phonetic: '/aɪ juːst tuː lɪv ɪn ə smɔːl taʊn, bʌt naʊ aɪ æm juːst tuː ˈsɪti laɪf/', vi: 'Trước đây tôi từng sống ở thị trấn nhỏ, nhưng giờ tôi đã quen với cuộc sống thành phố.' },
+        examples: [
+          { target: 'I used to live in a small town, but now I am used to city life.', phonetic: '/aɪ juːst tuː lɪv ɪn ə smɔːl taʊn, bʌt naʊ aɪ æm juːst tuː ˈsɪti laɪf/', vi: 'Trước đây tôi từng sống ở thị trấn nhỏ, nhưng giờ tôi đã quen với cuộc sống thành phố.' },
+          { target: 'She got used to speaking in public after joining the debate club.', phonetic: '/ʃiː ɡɑːt juːst tuː ˈspiːkɪŋ ɪn ˈpʌblɪk ˈæftər ˈdʒɔɪnɪŋ ðə dɪˈbeɪt klʌb/', vi: 'Cô ấy đã quen nói trước đám đông sau khi tham gia câu lạc bộ tranh biện.' },
+        ],
+      },
+    ],
     patterns: [
       {
         id: 'en-p11-1',
@@ -1109,6 +1163,24 @@ const ENGLISH_UNITS: LangUnit[] = [
       commonMistakeVi: 'Nói quá cứng "You must reduce the price" → lịch sự Chặng 4: "Would it be possible to adjust the pricing?".',
       example: { target: 'If we extended the timeline by a week, we could guarantee top quality.', phonetic: '/ɪf wiː ɪkˈstendɪd ðə ˈtaɪmlaɪn baɪ ə wiːk, wiː kʊd ˌɡærənˈtiː tɑːp ˈkwɑːləti/', vi: 'Nếu gia hạn tiến độ thêm một tuần, chúng tôi có thể đảm bảo chất lượng tốt nhất.' },
     },
+    extraGrammars: [
+      {
+        grammarId: 'en-reported-speech',
+        title: 'Câu tường thuật (Reported Speech: lùi thì · say vs tell · đổi trạng từ)',
+        formula: 'S + said (that) / told + Ai + (that) + S + V (lùi 1 thì)  |  now→then · tomorrow→the next day',
+        explainVi: 'Khi thuật lại lời người khác trong cuộc họp hay đàm phán, động từ thường lùi một thì (is→was, will→would, can→could), đồng thời đổi đại từ và mốc thời gian (today→that day, tomorrow→the next day). Nhớ: "tell" đi thẳng với người nghe, còn "say" không đi trực tiếp với người nghe.',
+        vsVietnameseVi: 'Tiếng Việt thuật lại lời nói không cần lùi thì ("Anh ấy nói ngày mai sẽ gửi"), còn tiếng Anh bắt buộc lùi "will → would" và đổi "tomorrow → the next day".',
+        commonMistakeVi: 'Viết "said me" thay vì "told me": sai "He said me he will send it tomorrow" → đúng "He told me that he would send it the next day".',
+        processabilityStage: 3,
+        productionPromptVi: 'Tự thuật lại 1 lời hứa trong cuộc họp dùng "told me that ... would ..." hoặc "said that ...".',
+        grammarMustMatchRe: '\\b(told\\s+\\w+\\s+(that\\s+)?|said\\s+(that\\s+)?)\\w+\\s+(was|were|would|could|had)\\b',
+        example: { target: 'The manager told me that they would review the contract the next day.', phonetic: '/ðə ˈmænɪdʒər toʊld miː ðæt ðeɪ wʊd rɪˈvjuː ðə ˈkɑːntrækt ðə nekst deɪ/', vi: 'Người quản lý nói với tôi rằng họ sẽ xem lại hợp đồng vào ngày hôm sau.' },
+        examples: [
+          { target: 'The manager told me that they would review the contract the next day.', phonetic: '/ðə ˈmænɪdʒər toʊld miː ðæt ðeɪ wʊd rɪˈvjuː ðə ˈkɑːntrækt ðə nekst deɪ/', vi: 'Người quản lý nói với tôi rằng họ sẽ xem lại hợp đồng vào ngày hôm sau.' },
+          { target: 'She said that the proposal was ready for the client.', phonetic: '/ʃiː sed ðæt ðə prəˈpoʊzəl wəz ˈredi fɔːr ðə ˈklaɪənt/', vi: 'Cô ấy nói rằng bản đề xuất đã sẵn sàng gửi cho khách hàng.' },
+        ],
+      },
+    ],
     patterns: [
       {
         id: 'en-p13-1',

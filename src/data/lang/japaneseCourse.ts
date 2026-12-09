@@ -563,6 +563,24 @@ const JAPANESE_UNITS: LangUnit[] = [
       commonMistakeVi: 'Chia quá khứ tính từ い sai thành "暑いでした" → Đúng phải là "暑かったです"!',
       example: { target: '春の京都はとてもきれいですね。', reading: 'はるのきょうとはとてもきれいですね。', phonetic: 'Haru no Kyouto wa totemo kirei desu ne.', vi: 'Kyoto mùa xuân đẹp quá nhỉ.' },
     },
+    extraGrammars: [
+      {
+        grammarId: 'ja-nai-form-system',
+        title: 'Hệ thống thể ない (〜ないでください · 〜なければならない · 〜なくてもいい)',
+        formula: 'Nhóm I: đuôi う→あ+ない (riêng う→わ+ない) · Nhóm II: bỏ る+ない · Nhóm III: しない / こない',
+        explainVi: 'Thể ngắn phủ định ない là chìa khóa tạo 3 mẫu cực thông dụng: Vないでください (xin đừng làm), Vなければなりません (phải làm), và Vなくてもいいです (không cần làm cũng được). Chú ý động từ nhóm I kết thúc bằng う phải đổi thành わ (買う → かわない).',
+        vsVietnameseVi: 'Tiếng Việt chỉ cần thêm "đừng / phải / không cần" trước động từ giữ nguyên, còn tiếng Nhật bắt buộc chia động từ sang thể ない trước khi ghép đuôi mẫu câu.',
+        commonMistakeVi: 'Quên đổi う thành わ ở động từ nhóm I: sai "買いない (kainai)" → đúng "買わない (kawanai)"; sai "忘れらない" → đúng "忘れない".',
+        processabilityStage: 2,
+        productionPromptVi: 'Tự viết 1 câu nhắc nhở thời tiết dùng 「〜ないでください」 hoặc 「〜なくてもいいです」.',
+        grammarMustMatchRe: '(ないでください|なければなりません|なくてもいいです)',
+        example: { target: '雨ですから、傘を忘れないでください。', reading: 'あめですから、かさをわすれないでください。', phonetic: 'Ame desu kara, kasa o wasurenaide kudasai.', vi: 'Vì trời mưa nên xin đừng quên mang ô nhé.' },
+        examples: [
+          { target: '雨ですから、傘を忘れないでください。', reading: 'あめですから、かさをわすれないでください。', phonetic: 'Ame desu kara, kasa o wasurenaide kudasai.', vi: 'Vì trời mưa nên xin đừng quên mang ô nhé.' },
+          { target: '今日は暖かいですから、コートを着なくてもいいです。', reading: 'きょうはあたたかいですから、こーとをきなくてもいいです。', phonetic: 'Kyou wa atatakai desu kara, kooto o kinakute mo ii desu.', vi: 'Hôm nay trời ấm nên không cần mặc áo khoác cũng được.' },
+        ],
+      },
+    ],
     patterns: [
       {
         id: 'ja-p7-1',
@@ -983,6 +1001,24 @@ const JAPANESE_UNITS: LangUnit[] = [
       commonMistakeVi: 'Sai "雨ので行きません" → Đúng "雨なので行きません" (danh từ + なので).',
       example: { target: '電車が遅れたので、少し遅刻します。', reading: 'でんしゃがおくれたので、すこしちこくします。', phonetic: 'Densha ga okureta node, sukoshi chikoku shimasu.', vi: 'Vì tàu điện bị trễ nên tôi sẽ đến muộn một chút.' },
     },
+    extraGrammars: [
+      {
+        grammarId: 'ja-conditionals-4',
+        title: 'Phân biệt 4 mẫu điều kiện 「と / ば / たら / なら」',
+        formula: 'と (quy luật tự nhiên) · ば (điều kiện chung) · たら (xong rồi mới làm / đa năng) · なら (theo lời đối phương)',
+        explainVi: 'Tiếng Nhật chia "nếu" thành 4 sắc thái: と dùng cho quy luật tất yếu (hễ bấm nút là chạy); ば nêu điều kiện giả định chung; たら đa năng nhất (dùng được cho nhờ vả, dự định sau khi xong việc); なら đáp lại chủ đề người kia vừa nhắc tới.',
+        vsVietnameseVi: 'Tiếng Việt dùng chung chữ "nếu ... thì ...", nhưng trong tiếng Nhật dùng nhầm と cho câu nhờ vả hay rủ rê sẽ nghe sai ngữ pháp ngay.',
+        commonMistakeVi: 'Dùng と cho câu nhờ vả hoặc ý chí cá nhân: sai "駅に着くと電話してください" → đúng "駅に着いたら電話してください".',
+        processabilityStage: 3,
+        productionPromptVi: 'Tự đặt 1 câu điều kiện công việc/đời sống phân biệt đúng 「たら」 (nhờ vả) hoặc 「と」 (quy luật).',
+        grammarMustMatchRe: '(たら|なら|ば|と、)',
+        example: { target: '会社に着いたら、すぐ連絡してください。', reading: 'かいしゃについたら、すぐれんらくしてください。', phonetic: 'Kaisha ni tsuitara, sugu renraku shite kudasai.', vi: 'Khi nào tới công ty thì hãy liên hệ ngay nhé.' },
+        examples: [
+          { target: '会社に着いたら、すぐ連絡してください。', reading: 'かいしゃについたら、すぐれんらくしてください。', phonetic: 'Kaisha ni tsuitara, sugu renraku shite kudasai.', vi: 'Khi nào tới công ty thì hãy liên hệ ngay nhé.' },
+          { target: 'このボタンを押すと、コピーが始まります。', reading: 'このぼたんをおすと、こぴーがはじまります。', phonetic: 'Kono botan o osu to, kopii ga hajimarimasu.', vi: 'Hễ nhấn nút này là máy sẽ bắt đầu in sao.' },
+        ],
+      },
+    ],
     patterns: [
       {
         id: 'ja-p12-1',
@@ -1153,6 +1189,24 @@ const JAPANESE_UNITS: LangUnit[] = [
       commonMistakeVi: 'Dùng Tôn kính ngữ cho chính mình (sai "わたしが召し上がります" → phải dùng "わたしがいただきます"!).',
       example: { target: '社長はもういらっしゃいましたか。', reading: 'しゃちょうはもういらっしゃいましたか。', phonetic: 'Shachou wa mou irasshaimashita ka.', vi: 'Giám đốc đã đến chưa ạ?' },
     },
+    extraGrammars: [
+      {
+        grammarId: 'ja-passive-causative',
+        title: 'Thể Bị động (〜られる) & Thể Sai khiến (〜させる)',
+        formula: 'Bị động: A は B に V(ら)れる  |  Sai khiến: A は B に/を V(さ)せる (nhờ/cho phép/bắt làm)',
+        explainVi: 'Thể Bị động (〜られる) dùng khi chủ ngữ chịu tác động từ người khác (gồm cả bị động phiền toái めいわくのうけみ như bị mưa ướt, bị khen/nhắc). Thể Sai khiến (〜させる) dùng khi cấp trên giao việc hoặc xin phép làm gì (〜させてください = xin hãy cho phép em làm).',
+        vsVietnameseVi: 'Tiếng Việt phân biệt rõ "bị/được" và "bắt/cho phép", còn tiếng Nhật chia trực tiếp vào đuôi động từ và phải chọn đúng trợ từ に cho tác nhân.',
+        commonMistakeVi: 'Dùng sai trợ từ tác nhân hoặc nhầm bị động với thể khả năng cùng đuôi られる: sai "社長をほめられました" → đúng "社長にほめられました".',
+        processabilityStage: 3,
+        productionPromptVi: 'Tự đặt 1 câu bị động có tác nhân 「〜に〜られました」 hoặc xin phép lịch sự bằng sai khiến 「〜させてください」.',
+        grammarMustMatchRe: '(られました|れました|させてください|させました)',
+        example: { target: '会議のあとで、社長にほめられました。', reading: 'かいぎのあとで、しゃちょうにほめられました。', phonetic: 'Kaigi no ato de, shachou ni homeraremashita.', vi: 'Sau cuộc họp, tôi đã được giám đốc khen ngợi.' },
+        examples: [
+          { target: '会議のあとで、社長にほめられました。', reading: 'かいぎのあとで、しゃちょうにほめられました。', phonetic: 'Kaigi no ato de, shachou ni homeraremashita.', vi: 'Sau cuộc họp, tôi đã được giám đốc khen ngợi.' },
+          { target: 'このプロジェクトを担当させてください。', reading: 'このぷろじぇくとをたんとうさせてください。', phonetic: 'Kono purojekuto o tantou sasete kudasai.', vi: 'Xin hãy cho phép tôi phụ trách dự án này ạ.' },
+        ],
+      },
+    ],
     patterns: [
       {
         id: 'ja-p14-1',

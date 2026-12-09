@@ -2,7 +2,7 @@
 
 - **Ngày chốt:** 09/12/2026
 - **Vai trò:** Tab C (Nội dung / Audio — không đụng engine Tab A, màn hình Tab B, CI Block K)
-- **Trạng thái cổng kiểm cuối phiên:** `qa:strokes` **780/780 PASS** (`1.590` file nét, `13/13` HTTP) · `qa:fonts` + `qa:fonts:dist` **PASS** (`463,17 KB ≤ 550 KB`, `0` thiếu glyph trên `2.253` ZH + `1.345` JA) · `qa:readings` **PASS (26/26 cổng, `0` lỗi)** · `qa:audio` **PASS (`17.837/17.837` MP3, `0` đụng độ, `0` bất thường độ dài, `0` lỗi)** · `qa:profile` **PASS (`sai lệch 0`)** · `audit-clip-integrity.py` **PASS (`0` đụng độ · `0` bất thường độ dài · `0/5.183` multi-burst · `90/90` Whisper 3 ngôn ngữ PASS, `0` hallucination)** · `vitest` (`audioBlockGates` 24/24) **PASS**
+- **Trạng thái cổng kiểm cuối phiên:** `qa:strokes` **780/780 PASS** (`1.590` file nét, `13/13` HTTP) · `qa:fonts` **PASS** (`463,17 KB ≤ 550 KB`, `0` thiếu glyph trên `2.251` ZH + `1.345` JA) · `qa:readings` **PASS (29/29 cổng, `0` lỗi)** · `qa:audio` **PASS (`17.851/17.851` MP3, `0` đụng độ, `0` bất thường độ dài, `0` lỗi)** · `qa:profile` **PASS (`sai lệch 0`)** · `prereq:check` **PASS** · `audit-clip-integrity.py` **PASS (`0` đụng độ · `0` bất thường độ dài · `0/5.183` multi-burst · `15/15` pre-push & `90/90` full Whisper PASS, `0` hallucination)** · `vitest` (`audioBlockGates` 27/27 + `yl016` 4/4 + `yl099` 3/3 = **34/34 PASS**)
 
 ---
 
@@ -10,15 +10,15 @@
 
 | Chỉ số | Giá trị đo thực tế | Ngưỡng nghiệm thu | Trạng thái |
 |---|---:|---:|---|
-| Tổng file MP3 trên đĩa | **17.837** | khớp 100% tham chiếu | **PASS** |
-| File MP3 được tham chiếu | **17.837 / 17.837** | 100% | **PASS** |
+| Tổng file MP3 trên đĩa | **17.851** | khớp 100% tham chiếu | **PASS** |
+| File MP3 được tham chiếu | **17.851 / 17.851** | 100% | **PASS** |
 | File mồ côi (`orphanFilesCount`) | **0** | 0 | **PASS** |
 | Tham chiếu gãy (`brokenRefsCount`) | **0** | 0 | **PASS** |
 | Manifest thừa / khóa lỗi (`stale/invalid`) | **0 / 0** | 0 | **PASS** |
 | MP3 lỗi header / rỗng (`invalidMp3sCount`) | **0** | 0 | **PASS** |
 | Độ phủ audio ZH (`stage-0..4` + `bct` + `nang-cao`) | **100,0%** (`0` thiếu) | 100% | **PASS** |
-| Độ phủ audio EN (`4.606 / 4.606`) | **100,0%** (`0` thiếu) | ≥ 99% | **PASS** |
-| Độ phủ audio JA (`4.817 / 4.817`) | **100,0%** (`0` thiếu) | ≥ 99% | **PASS** |
+| Độ phủ audio EN (`4.614 / 4.614`) | **100,0%** (`0` thiếu) | ≥ 99% | **PASS** |
+| Độ phủ audio JA (`4.823 / 4.823`) | **100,0%** (`0` thiếu) | ≥ 99% | **PASS** |
 | Biến thể chậm ZH (`zhSlow` manifest) | **2.079** (`0` vi phạm `YL-045`) | 0 vi phạm | **PASS** |
 | Chuẩn hoá âm lượng toàn kho (`YL-067` / G6) | Median **`-18,43 dBFS`**, spread P95–P05 **`1,59 dB`**, **`0` vi phạm** | 0 vi phạm | **PASS** |
 | Catalog F0 thanh 3 ZH (`YL-046`) | **84 từ đơn**: **70 `deep` / 9 `shallow` / 5 `reject`** (`好` = `4,38 st`, `很` = `1,46 st`, `女` = `2,04 st`, `给` = `2,04 st`) | `好` ≥ `1,0 st` | **PASS** |
@@ -78,7 +78,10 @@
 | **Đợt mới #14 · `YL-150` (Backfill Hán-Việt + Cờ giả bạn bè ZH)** | CHỜ NGHIỆM THU | `3b52c115` | Backfill **1.650/1.650 từ ZH** (1.315 lõi + 335 track) từ `ph0ngp/hanviet-pinyin-wordlist` + bảng lọc Nôm `scripts/data/unihan-hanviet-map.json` (35,25 KB, 929 chữ), **33 giả bạn bè `level 2` + 32 `level 1`**, cổng QA 2 chiều `scripts/verify-zh-backfill.mjs` (Gate #27 `qa:readings`, `0` lỗi) + `audioBlockGates.test.ts` (**25/25 PASS**). |
 | **Đợt mới #15 · Quét nhánh phụ `bct`/`nang-cao` (8.119 cặp)** | CHỜ NGHIỆM THU | `931c774c` | Quét đủ 24 tệp track (`0` xung đột thẻ, `0` unaligned, `0` lệch paragraph↔tokens), mở rộng Gate #26 sang `hanziPrompt/pinyinPrompt` + tách `tracksChecked=8.119`, vá sạch **2 ca lệch thật** (`网上`, `对不起`). |
 | **Đợt mới #16 · `YL-151` (Backfill POS/literalVi/usageNoteVi ZH)** | CHỜ NGHIỆM THU | `0fb8a547` | Nâng độ phủ **17,0% → 100,0%** (**1.650/1.650 từ ZH**), khoá 12 nhãn POS chuẩn, `0` thuật ngữ `DT2-008`, `0` mẫu lặp >3 từ, Gate #28 `yl151_zhMetadata` (`qa:readings` 28/28 PASS + `audioBlockGates` 26/26 PASS + `yl099AntiGamingDistractors` 3/3 PASS). |
-| **Đợt mới #17 · Gộp bằng chứng audio thành 1 mục trong `TAB-C.md`** | CHỜ NGHIỆM THU | *(commit local)* | Gom đủ 4 trụ cột audio (`peaks`, kiểm 200 file, sửa clip lẫn + cổng chống lẫn clip, `DT2-016` `二`) vào Mục `3` duy nhất trong `docs/audit/trang-thai/TAB-C.md` cho Lượt 12 đối chiếu một lần. |
+| **Đợt mới #17 · Gộp bằng chứng audio thành 1 mục trong `TAB-C.md`** | CHỜ NGHIỆM THU | `c580cfd5` | Gom đủ 4 trụ cột audio (`peaks`, kiểm 200 file, sửa clip lẫn + cổng chống lẫn clip, `DT2-016` `二`) vào Mục `3` duy nhất trong `docs/audit/trang-thai/TAB-C.md` cho Lượt 12 đối chiếu một lần. |
+| **Đợt mới #18 · Số liệu đầy đủ quét `bct`/`nang-cao` trong `TAB-C.md`** | CHỜ NGHIỆM THU | `71562763` | Ghi chi tiết bảng số liệu nhánh phụ (`bct` 4.083/0/0 · `nang-cao` 4.036/1/1 · tổng 8.119 cặp, 1 lệch, 1/1 đã sửa) vào `TAB-C.md` & `docs/audit/zh-tracks-bct-nc-reading-consistency.json`. |
+| **Đợt mới #19 · Kiểm tích hợp trước push toàn bộ cổng Tab C** | CHỜ NGHIỆM THU | `964c977d` | 10/10 cổng CLI PASS (`FAILED=0`), 33/33 Vitest PASS, cổng 4 tầng chống lẫn clip (`seed=202612099`) `17.837/17.837` MP3 (`0` đụng độ, `0` bất thường, `0/5.183` multi-burst, Whisper `15/15 PASS`, `0` hallucination); `0` lỗi Tab C & `0` lỗi rò tab khác. |
+| **Đợt mới #20 · `YL-152` (Backfill ngữ pháp 100% topic + 19 chuyên đề thiếu ZH/EN/JA + 14 MP3 EN/JA)** | CHỜ NGHIỆM THU | *(commit local)* | Bổ sung đủ **19/19** chuyên đề ngữ pháp bắt buộc (`12 ZH` trên `stage-{2..4}/lessons.json` + `4 EN` + `3 JA` → phủ **28/28 ZH · 16/16 EN · 16/16 JA**), sinh + G6 + Whisper PASS **14/14 MP3** ví dụ mới (tổng kho `17.851/17.851 MP3`, đồng bộ `qa:profile:sync`), cắm Gate #29 `yl152_grammarBackfill` (`qa:readings` **29/29 PASS**, `qa:audio`/`qa:fonts`/`qa:content`/`qa:profile`/`prereq:check`/`peaks --verify`/`tsc` PASS, Vitest **34/34 PASS**). |
 
 ---
 
