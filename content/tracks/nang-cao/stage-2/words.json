@@ -13,13 +13,15 @@
         "hanzi": "我想转账给妈妈。",
         "pinyin": "wǒ xiǎng zhuǎn zhàng gěi mā ma.",
         "vi": "Mình muốn chuyển khoản cho mẹ.",
-        "audio": "audio/teacher-c9197c6ca6bb.mp3"
+        "audio": "audio/teacher-c9197c6ca6bb.mp3",
+        "audioSlow": "audio/slow-6a33e0e04fd2.mp3"
       },
       {
         "hanzi": "转账需要带银行卡。",
         "pinyin": "zhuǎn zhàng xū yào dài yín háng kǎ.",
         "vi": "Chuyển khoản cần mang thẻ ngân hàng.",
-        "audio": "audio/teacher-f65ba468e719.mp3"
+        "audio": "audio/teacher-f65ba468e719.mp3",
+        "audioSlow": "audio/slow-05308fb4cf57.mp3"
       }
     ],
     "literalVi": "Bộ xa (车) — tiền 'chạy' qua ngân hàng như xe chạy.",
@@ -69,7 +71,8 @@
         "hanzi": "手续费是十块钱。",
         "pinyin": "shǒu xù fèi shì shí kuài qián.",
         "vi": "Phí thủ tục là mười tệ.",
-        "audio": "audio/teacher-20ecab193640.mp3"
+        "audio": "audio/teacher-20ecab193640.mp3",
+        "audioSlow": "audio/slow-18dfe6e16ad7.mp3"
       },
       {
         "hanzi": "转账的手续费不高。",
@@ -209,7 +212,8 @@
         "hanzi": "维修需要三天。",
         "pinyin": "wéi xiū xū yào sān tiān.",
         "vi": "Sửa chữa cần ba ngày.",
-        "audio": "audio/teacher-b026388318c8.mp3"
+        "audio": "audio/teacher-b026388318c8.mp3",
+        "audioSlow": "audio/slow-5153a05cca51.mp3"
       },
       {
         "hanzi": "这家店的维修很好。",
@@ -237,7 +241,8 @@
         "hanzi": "配件要换新的。",
         "pinyin": "pèi jiàn yào huàn xīn de.",
         "vi": "Linh kiện phải thay cái mới.",
-        "audio": "audio/teacher-759471ba70f5.mp3"
+        "audio": "audio/teacher-759471ba70f5.mp3",
+        "audioSlow": "audio/slow-dbc2fff257cb.mp3"
       },
       {
         "hanzi": "这个配件多少钱？",
@@ -293,7 +298,8 @@
         "hanzi": "我每周训练三次。",
         "pinyin": "wǒ měi zhōu xùn liàn sān cì.",
         "vi": "Mình tập luyện ba lần mỗi tuần.",
-        "audio": "audio/teacher-17d9ba338c34.mp3"
+        "audio": "audio/teacher-17d9ba338c34.mp3",
+        "audioSlow": "audio/slow-00f37df42fb9.mp3"
       },
       {
         "hanzi": "训练很累，但是我很开心。",
@@ -377,13 +383,15 @@
         "hanzi": "一个队员受伤了。",
         "pinyin": "yí gè duì yuán shòu shāng le.",
         "vi": "Một đội viên bị thương rồi.",
-        "audio": "audio/teacher-74d00441b0b7.mp3"
+        "audio": "audio/teacher-74d00441b0b7.mp3",
+        "audioSlow": "audio/slow-3654155efb49.mp3"
       },
       {
         "hanzi": "跑步的时候要小心，不要受伤。",
         "pinyin": "pǎo bù de shí hou yào xiǎo xīn, bú yào shòu shāng.",
         "vi": "Khi chạy bộ phải cẩn thận, đừng để bị thương.",
-        "audio": "audio/teacher-0abe37389465.mp3"
+        "audio": "audio/teacher-0abe37389465.mp3",
+        "audioSlow": "audio/slow-2f32407e86b2.mp3"
       }
     ],
     "literalVi": "Chữ 受 là chịu, nhận — 受伤 là 'chịu' vết thương.",
@@ -405,7 +413,8 @@
         "hanzi": "我们配合得很好。",
         "pinyin": "wǒ men pèi hé de hěn hǎo.",
         "vi": "Chúng mình phối hợp rất tốt.",
-        "audio": "audio/teacher-b99b4bc03dec.mp3"
+        "audio": "audio/teacher-b99b4bc03dec.mp3",
+        "audioSlow": "audio/slow-8980276c1443.mp3"
       },
       {
         "hanzi": "队员要配合。",
@@ -461,13 +470,15 @@
         "hanzi": "团队一共二十个人。",
         "pinyin": "tuán duì yí gòng èr shí gè rén.",
         "vi": "Đoàn có tổng cộng hai mươi người.",
-        "audio": "audio/teacher-f3d8b44593bd.mp3"
+        "audio": "audio/teacher-f3d8b44593bd.mp3",
+        "audioSlow": "audio/slow-1d5840dc1ff4.mp3"
       },
       {
         "hanzi": "我跟团队一起去很多地方。",
         "pinyin": "wǒ gēn tuán duì yì qǐ qù hěn duō dì fang.",
         "vi": "Mình cùng đoàn đi nhiều nơi.",
-        "audio": "audio/teacher-9e1cd1fdad2d.mp3"
+        "audio": "audio/teacher-9e1cd1fdad2d.mp3",
+        "audioSlow": "audio/slow-13961908488b.mp3"
       }
     ],
     "literalVi": "Chữ 团 là tròn, tụ lại — 团队 là nhóm người 'tụ' thành một khối.",
@@ -607,7 +618,8 @@
         "hanzi": "暴雨很大，我们不去公园了。",
         "pinyin": "bào yǔ hěn dà wǒ men bù qù gōng yuán le",
         "vi": "Mưa lớn quá, chúng mình không ra công viên nữa.",
-        "audio": "audio/teacher-7102e9f7704d.mp3"
+        "audio": "audio/teacher-7102e9f7704d.mp3",
+        "audioSlow": "audio/slow-c011a29f94a7.mp3"
       }
     ],
     "literalVi": "Mưa dữ dội",
@@ -663,7 +675,8 @@
         "hanzi": "降温了，多穿一点儿衣服吧。",
         "pinyin": "jiàng wēn le duō chuān yī diǎn r yī fu ba",
         "vi": "Trời lạnh xuống rồi, mặc thêm chút áo đi.",
-        "audio": "audio/teacher-7e2be50374fb.mp3"
+        "audio": "audio/teacher-7e2be50374fb.mp3",
+        "audioSlow": "audio/slow-51695a66de48.mp3"
       }
     ],
     "literalVi": "Nhiệt hạ xuống",
@@ -769,7 +782,8 @@
         "hanzi": "我每天晚上遛狗。",
         "pinyin": "wǒ měi tiān wǎn shang liú gǒu",
         "vi": "Mỗi tối mình dắt chó đi dạo.",
-        "audio": "audio/teacher-602c457458ce.mp3"
+        "audio": "audio/teacher-602c457458ce.mp3",
+        "audioSlow": "audio/slow-01cdc4922be8.mp3"
       },
       {
         "hanzi": "他喜欢和朋友一起遛狗。",
@@ -831,7 +845,8 @@
         "hanzi": "这只猫很乖，喜欢在家睡觉。",
         "pinyin": "zhè zhǐ māo hěn guāi xǐ huan zài jiā shuì jiào",
         "vi": "Con mèo này rất ngoan, không chạy lung tung ra ngoài.",
-        "audio": "audio/teacher-4a4c288db006.mp3"
+        "audio": "audio/teacher-4a4c288db006.mp3",
+        "audioSlow": "audio/slow-c35a69f1cdca.mp3"
       }
     ],
     "literalVi": "Biết nghe lời",
@@ -1021,7 +1036,8 @@
         "hanzi": "书放在纸箱里。",
         "pinyin": "shū fàng zài zhǐ xiāng lǐ",
         "vi": "Sách để trong thùng giấy.",
-        "audio": "audio/teacher-dddabd4e64f0.mp3"
+        "audio": "audio/teacher-dddabd4e64f0.mp3",
+        "audioSlow": "audio/slow-af05c2687430.mp3"
       },
       {
         "hanzi": "这个纸箱太小了。",

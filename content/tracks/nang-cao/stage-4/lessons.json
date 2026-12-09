@@ -143,7 +143,8 @@
         "pinyin": "nǐ jiāng lái xiǎng zuò shén me gōng zuò?",
         "vi": "Sau này bạn muốn làm công việc gì?",
         "mode": "npc",
-        "audio": "audio/female-f1250a670810.mp3"
+        "audio": "audio/female-f1250a670810.mp3",
+        "audioSlow": "audio/slow-75200b39758b.mp3"
       },
       {
         "speaker": "Yubao",
@@ -173,7 +174,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-52017f716ea9.mp3"
+        "audio": "audio/male-52017f716ea9.mp3",
+        "audioSlow": "audio/slow-e19bc6308983.mp3"
       },
       {
         "speaker": "Linh",
@@ -182,7 +184,8 @@
         "pinyin": "zhè gè háng yè zěn me yàng?",
         "vi": "Ngành này thế nào?",
         "mode": "npc",
-        "audio": "audio/female-321542036417.mp3"
+        "audio": "audio/female-321542036417.mp3",
+        "audioSlow": "audio/slow-97d61758e3de.mp3"
       },
       {
         "speaker": "Yubao",
@@ -197,7 +200,8 @@
           "很有意思",
           "我很喜欢"
         ],
-        "audio": "audio/male-1e1344b06e9a.mp3"
+        "audio": "audio/male-1e1344b06e9a.mp3",
+        "audioSlow": "audio/slow-a531fb6590d5.mp3"
       },
       {
         "speaker": "Linh",
@@ -206,7 +210,8 @@
         "pinyin": "xué Zhōng wén nán ma?",
         "vi": "Học tiếng Trung có khó không?",
         "mode": "npc",
-        "audio": "audio/female-3adce6aa19d5.mp3"
+        "audio": "audio/female-3adce6aa19d5.mp3",
+        "audioSlow": "audio/slow-eba9c0be0e1a.mp3"
       },
       {
         "speaker": "Yubao",
@@ -236,7 +241,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-31abc5a17fe4.mp3"
+        "audio": "audio/male-31abc5a17fe4.mp3",
+        "audioSlow": "audio/slow-d6ac8b26d731.mp3"
       },
       {
         "speaker": "Linh",
@@ -245,7 +251,8 @@
         "pinyin": "wǒ men màn màn lái, nǐ yī dìng néng chéng gōng.",
         "vi": "Chúng mình từng bước một, bạn nhất định sẽ thành công.",
         "mode": "npc",
-        "audio": "audio/female-55b4f827ce82.mp3"
+        "audio": "audio/female-55b4f827ce82.mp3",
+        "audioSlow": "audio/slow-91eb64d0687e.mp3"
       },
       {
         "speaker": "Yubao",
@@ -254,7 +261,8 @@
         "pinyin": "xiè xie nǐ, wǒ huì yì zhí nǔ lì, zài chéng zhǎng zhōng miàn duì tiǎo zhàn.",
         "vi": "Cảm ơn bạn, mình sẽ tiếp tục cố gắng, trong quá trình trưởng thành sẽ đối mặt với thử thách.",
         "mode": "shadow",
-        "audio": "audio/male-f970c7d004a2.mp3"
+        "audio": "audio/male-f970c7d004a2.mp3",
+        "audioSlow": "audio/slow-01feca657e7b.mp3"
       }
     ],
     "exercises": [
@@ -763,7 +771,8 @@
           "hanzi": "他开网店，生意不错，也能赚钱。",
           "pinyin": "tā kāi wǎng diàn, shēng yi bù cuò, yě néng zhuàn qián.",
           "vi": "Anh ấy mở cửa hàng online, buôn bán khá tốt, cũng kiếm được tiền.",
-          "audio": "audio/teacher-056abf809453.mp3"
+          "audio": "audio/teacher-056abf809453.mp3",
+          "audioSlow": "audio/slow-86f5e32def13.mp3"
         }
       ]
     },
@@ -867,7 +876,8 @@
           ],
           "answerHanzi": "创业"
         },
-        "audio": "audio/teacher-9726388e8541.mp3"
+        "audio": "audio/teacher-9726388e8541.mp3",
+        "audioSlow": "audio/slow-06c7f67c179e.mp3"
       }
     ],
     "dialogue": [
@@ -878,7 +888,8 @@
         "pinyin": "zhè jiā wǎng diàn zhǔ yào mài shén me?",
         "vi": "Cửa hàng online này chủ yếu bán gì?",
         "mode": "npc",
-        "audio": "audio/female-e8a9e761cf80.mp3"
+        "audio": "audio/female-e8a9e761cf80.mp3",
+        "audioSlow": "audio/slow-f541149e600d.mp3"
       },
       {
         "speaker": "Yubao",
@@ -908,7 +919,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-db038b4b7951.mp3"
+        "audio": "audio/male-db038b4b7951.mp3",
+        "audioSlow": "audio/slow-fdb891a91c28.mp3"
       },
       {
         "speaker": "Linh",
@@ -917,7 +929,8 @@
         "pinyin": "shēng yi zěn me yàng?",
         "vi": "Việc buôn bán thế nào?",
         "mode": "npc",
-        "audio": "audio/female-2100de168c95.mp3"
+        "audio": "audio/female-2100de168c95.mp3",
+        "audioSlow": "audio/slow-c1182280ce39.mp3"
       },
       {
         "speaker": "Yubao",
@@ -932,7 +945,8 @@
           "不错",
           "顾客很多"
         ],
-        "audio": "audio/male-977667371e27.mp3"
+        "audio": "audio/male-977667371e27.mp3",
+        "audioSlow": "audio/slow-229e29b7899b.mp3"
       },
       {
         "speaker": "Linh",
@@ -941,7 +955,8 @@
         "pinyin": "tā wèi shén me xiǎng chuàng yè?",
         "vi": "Vì sao anh ấy muốn khởi nghiệp?",
         "mode": "npc",
-        "audio": "audio/female-5d2b158c266c.mp3"
+        "audio": "audio/female-5d2b158c266c.mp3",
+        "audioSlow": "audio/slow-6346649e2f3a.mp3"
       },
       {
         "speaker": "Yubao",
@@ -971,7 +986,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-46173454c031.mp3"
+        "audio": "audio/male-46173454c031.mp3",
+        "audioSlow": "audio/slow-3512aa28388a.mp3"
       },
       {
         "speaker": "Linh",
@@ -989,7 +1005,8 @@
         "pinyin": "yǒu diǎn r nán, dàn shì tā hěn nǔ lì, gù kè dōu xǐ huan tā de diàn.",
         "vi": "Hơi khó, nhưng anh ấy rất cố gắng, khách hàng đều thích cửa hàng của anh ấy.",
         "mode": "shadow",
-        "audio": "audio/male-34c56c16fc62.mp3"
+        "audio": "audio/male-34c56c16fc62.mp3",
+        "audioSlow": "audio/slow-aa9f86b7dbb0.mp3"
       }
     ],
     "exercises": [
@@ -1170,7 +1187,8 @@
         ],
         "expectedHanzi": "生意不错，顾客很多。",
         "npcAudio": "audio/female-e821e93aef30.mp3",
-        "replyAudio": "audio/male-977667371e27.mp3"
+        "replyAudio": "audio/male-977667371e27.mp3",
+        "replyAudioSlow": "audio/slow-229e29b7899b.mp3"
       },
       {
         "npcHanzi": "你想创业吗？",
@@ -1199,7 +1217,8 @@
         ],
         "expectedHanzi": "我想创业，开一家网店赚钱。",
         "npcAudio": "audio/female-366c002648af.mp3",
-        "replyAudio": "audio/male-c10f9cb1ad7f.mp3"
+        "replyAudio": "audio/male-c10f9cb1ad7f.mp3",
+        "replyAudioSlow": "audio/slow-48095473d0ae.mp3"
       }
     ]
   },
@@ -1492,13 +1511,15 @@
           "hanzi": "做志愿者很有意义。",
           "pinyin": "zuò zhì yuàn zhě hěn yǒu yì yì.",
           "vi": "Làm tình nguyện viên rất có ý nghĩa.",
-          "audio": "audio/teacher-700a347fc462.mp3"
+          "audio": "audio/teacher-700a347fc462.mp3",
+          "audioSlow": "audio/slow-e12338a29dbe.mp3"
         },
         {
           "hanzi": "帮助别人，我的心里很温暖。",
           "pinyin": "bāng zhù bié ren, wǒ de xīn li hěn wēn nuǎn.",
           "vi": "Giúp người khác, trong lòng mình rất ấm áp.",
-          "audio": "audio/teacher-453d948ef89d.mp3"
+          "audio": "audio/teacher-453d948ef89d.mp3",
+          "audioSlow": "audio/slow-6b464660a84f.mp3"
         }
       ]
     },
@@ -1540,7 +1561,8 @@
           ],
           "answerHanzi": "志愿者"
         },
-        "audio": "audio/teacher-700a347fc462.mp3"
+        "audio": "audio/teacher-700a347fc462.mp3",
+        "audioSlow": "audio/slow-e12338a29dbe.mp3"
       },
       {
         "id": "p-nc-t27-2",
@@ -1613,7 +1635,8 @@
         "pinyin": "jīn tiān wǒ men qù shè qū zuò shén me?",
         "vi": "Hôm nay chúng mình tới cộng đồng làm gì?",
         "mode": "npc",
-        "audio": "audio/female-cd21fd52c245.mp3"
+        "audio": "audio/female-cd21fd52c245.mp3",
+        "audioSlow": "audio/slow-74a25b0fbd11.mp3"
       },
       {
         "speaker": "Yubao",
@@ -1643,7 +1666,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-ecb3b8e19d25.mp3"
+        "audio": "audio/male-ecb3b8e19d25.mp3",
+        "audioSlow": "audio/slow-7ee477d9e811.mp3"
       },
       {
         "speaker": "Linh",
@@ -1652,7 +1676,8 @@
         "pinyin": "nǐ jué de zuò zhì yuàn zhě zěn me yàng?",
         "vi": "Bạn thấy làm tình nguyện viên thế nào?",
         "mode": "npc",
-        "audio": "audio/female-d7185f0010ac.mp3"
+        "audio": "audio/female-d7185f0010ac.mp3",
+        "audioSlow": "audio/slow-5f662186e29d.mp3"
       },
       {
         "speaker": "Yubao",
@@ -1667,7 +1692,8 @@
           "很有",
           "意义我很开心"
         ],
-        "audio": "audio/male-5b77c2ef82ce.mp3"
+        "audio": "audio/male-5b77c2ef82ce.mp3",
+        "audioSlow": "audio/slow-6cbcf2d2586f.mp3"
       },
       {
         "speaker": "Linh",
@@ -1676,7 +1702,8 @@
         "pinyin": "lǎo rén shuō shén me?",
         "vi": "Người già nói gì?",
         "mode": "npc",
-        "audio": "audio/female-75571a1d319f.mp3"
+        "audio": "audio/female-75571a1d319f.mp3",
+        "audioSlow": "audio/slow-a376c281af62.mp3"
       },
       {
         "speaker": "Yubao",
@@ -1706,7 +1733,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-2b2a9aacf9c6.mp3"
+        "audio": "audio/male-2b2a9aacf9c6.mp3",
+        "audioSlow": "audio/slow-3746aad38504.mp3"
       },
       {
         "speaker": "Linh",
@@ -1724,7 +1752,8 @@
         "pinyin": "wǒ men míng tiān hái lái, wèi shè qū zuò gòng xiàn.",
         "vi": "Ngày mai chúng mình vẫn tới, đóng góp cho cộng đồng.",
         "mode": "shadow",
-        "audio": "audio/male-3f6459722bc3.mp3"
+        "audio": "audio/male-3f6459722bc3.mp3",
+        "audioSlow": "audio/slow-224c690b6389.mp3"
       }
     ],
     "exercises": [
@@ -1905,7 +1934,8 @@
         ],
         "expectedHanzi": "我帮助老人读书，也教孩子写字。",
         "npcAudio": "audio/female-dc8ea6cef0a3.mp3",
-        "replyAudio": "audio/male-2f31c54942dc.mp3"
+        "replyAudio": "audio/male-2f31c54942dc.mp3",
+        "replyAudioSlow": "audio/slow-858a322fac52.mp3"
       },
       {
         "npcHanzi": "做志愿者以后，你觉得怎么样？",
@@ -1934,7 +1964,8 @@
         ],
         "expectedHanzi": "我觉得很温暖，也很开心。",
         "npcAudio": "audio/female-28bd26a60724.mp3",
-        "replyAudio": "audio/male-484d88582272.mp3"
+        "replyAudio": "audio/male-484d88582272.mp3",
+        "npcAudioSlow": "audio/slow-8b206ad4d4ab.mp3"
       }
     ]
   },
@@ -2227,13 +2258,15 @@
           "hanzi": "回顾一下，我最大的收获是学会了努力。",
           "pinyin": "huí gù yī xià, wǒ zuì dà de shōu huò shì xué huì le nǔ lì.",
           "vi": "Nhìn lại, điều thu được lớn nhất của mình là đã học được cách cố gắng.",
-          "audio": "audio/teacher-8e2ab1797600.mp3"
+          "audio": "audio/teacher-8e2ab1797600.mp3",
+          "audioSlow": "audio/slow-3a71a800b974.mp3"
         },
         {
           "hanzi": "这些照片很珍贵，我要好好展示给大家看。",
           "pinyin": "zhè xiē zhào piàn hěn zhēn guì, wǒ yào hǎo hǎo zhǎn shì gěi dà jiā kàn.",
           "vi": "Những tấm ảnh này rất quý giá, mình sẽ trình bày cho mọi người xem.",
-          "audio": "audio/teacher-13bb281aceda.mp3"
+          "audio": "audio/teacher-13bb281aceda.mp3",
+          "audioSlow": "audio/slow-53f0dd4d79db.mp3"
         }
       ]
     },
@@ -2275,7 +2308,8 @@
           ],
           "answerHanzi": "回顾"
         },
-        "audio": "audio/teacher-5fc9a3ab7ce6.mp3"
+        "audio": "audio/teacher-5fc9a3ab7ce6.mp3",
+        "audioSlow": "audio/slow-7da5523881bd.mp3"
       },
       {
         "id": "p-nc-t28-2",
@@ -2306,7 +2340,8 @@
           ],
           "answerHanzi": "展示"
         },
-        "audio": "audio/teacher-3b9c239d0cca.mp3"
+        "audio": "audio/teacher-3b9c239d0cca.mp3",
+        "audioSlow": "audio/slow-281246ea9aff.mp3"
       },
       {
         "id": "p-nc-t28-3",
@@ -2348,7 +2383,8 @@
         "pinyin": "jīn tiān nǐ yào zhǎn shì shén me?",
         "vi": "Hôm nay bạn sẽ trình bày gì?",
         "mode": "npc",
-        "audio": "audio/female-512fe0a27b1a.mp3"
+        "audio": "audio/female-512fe0a27b1a.mp3",
+        "audioSlow": "audio/slow-742da3540281.mp3"
       },
       {
         "speaker": "Yubao",
@@ -2378,7 +2414,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-6a24a6ab40f5.mp3"
+        "audio": "audio/male-6a24a6ab40f5.mp3",
+        "audioSlow": "audio/slow-7995b124ee4e.mp3"
       },
       {
         "speaker": "Linh",
@@ -2387,7 +2424,8 @@
         "pinyin": "nǐ zuì dà de shōu huò shì shén me?",
         "vi": "Điều thu được lớn nhất của bạn là gì?",
         "mode": "npc",
-        "audio": "audio/female-4a0c97da156b.mp3"
+        "audio": "audio/female-4a0c97da156b.mp3",
+        "audioSlow": "audio/slow-982adc4625d5.mp3"
       },
       {
         "speaker": "Yubao",
@@ -2402,7 +2440,8 @@
           "是学会了中文也",
           "认识了很多朋友"
         ],
-        "audio": "audio/male-871d16ac6d8d.mp3"
+        "audio": "audio/male-871d16ac6d8d.mp3",
+        "audioSlow": "audio/slow-4b07e82d757d.mp3"
       },
       {
         "speaker": "Linh",
@@ -2411,7 +2450,8 @@
         "pinyin": "zhè xiē zhào piàn zěn me yàng?",
         "vi": "Những tấm ảnh này thế nào?",
         "mode": "npc",
-        "audio": "audio/female-649463311235.mp3"
+        "audio": "audio/female-649463311235.mp3",
+        "audioSlow": "audio/slow-496309723e80.mp3"
       },
       {
         "speaker": "Yubao",
@@ -2441,7 +2481,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-4f2e2e4f14ed.mp3"
+        "audio": "audio/male-4f2e2e4f14ed.mp3",
+        "audioSlow": "audio/slow-222ed24611cd.mp3"
       },
       {
         "speaker": "Linh",
@@ -2450,7 +2491,8 @@
         "pinyin": "lǚ yóu jié shù le, nǐ hái xiǎng jì xù xué Zhōng wén ma?",
         "vi": "Chuyến đi kết thúc rồi, bạn còn muốn tiếp tục học tiếng Trung không?",
         "mode": "npc",
-        "audio": "audio/female-041fb33eb850.mp3"
+        "audio": "audio/female-041fb33eb850.mp3",
+        "audioSlow": "audio/slow-d415822fe468.mp3"
       },
       {
         "speaker": "Yubao",
@@ -2459,7 +2501,8 @@
         "pinyin": "wǒ xiǎng jì xù xué Zhōng wén, yě xiǎng jì xù nǔ lì. xiè xie dà jiā!",
         "vi": "Mình muốn tiếp tục học tiếng Trung, cũng muốn tiếp tục cố gắng. Cảm ơn mọi người!",
         "mode": "shadow",
-        "audio": "audio/male-7b07a58a94b4.mp3"
+        "audio": "audio/male-7b07a58a94b4.mp3",
+        "audioSlow": "audio/slow-96fcba96efcd.mp3"
       }
     ],
     "exercises": [
@@ -2611,7 +2654,8 @@
         ],
         "expectedHanzi": "回顾一下，我去了很多城市，学了很多东西。",
         "npcAudio": "audio/female-676a626980c8.mp3",
-        "replyAudio": "audio/male-5d6bacdd3bd4.mp3"
+        "replyAudio": "audio/male-5d6bacdd3bd4.mp3",
+        "replyAudioSlow": "audio/slow-bb2ce438ad04.mp3"
       },
       {
         "npcHanzi": "你最大的收获是什么？",
@@ -2640,7 +2684,9 @@
         ],
         "expectedHanzi": "我最大的收获是认识了很多朋友。",
         "npcAudio": "audio/female-4a0c97da156b.mp3",
-        "replyAudio": "audio/male-e6e822c059cb.mp3"
+        "replyAudio": "audio/male-e6e822c059cb.mp3",
+        "npcAudioSlow": "audio/slow-982adc4625d5.mp3",
+        "replyAudioSlow": "audio/slow-2549f46141e6.mp3"
       },
       {
         "npcHanzi": "旅游结束以后，你想做什么？",
@@ -2669,7 +2715,9 @@
         ],
         "expectedHanzi": "我想继续学中文，继续努力。",
         "npcAudio": "audio/female-56ba5f7f3319.mp3",
-        "replyAudio": "audio/male-1c06a82e685a.mp3"
+        "replyAudio": "audio/male-1c06a82e685a.mp3",
+        "npcAudioSlow": "audio/slow-1b2d9751c864.mp3",
+        "replyAudioSlow": "audio/slow-c1a349e40938.mp3"
       }
     ]
   },

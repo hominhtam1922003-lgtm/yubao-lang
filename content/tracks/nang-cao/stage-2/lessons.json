@@ -22,7 +22,8 @@
           "hanzi": "转账需要带银行卡和护照。",
           "pinyin": "zhuǎn zhàng xū yào dài yín háng kǎ hé hù zhào.",
           "vi": "Chuyển khoản cần mang thẻ ngân hàng và hộ chiếu.",
-          "audio": "audio/teacher-0477acf266ea.mp3"
+          "audio": "audio/teacher-0477acf266ea.mp3",
+          "audioSlow": "audio/slow-7656394507a8.mp3"
         },
         {
           "hanzi": "手续费是十块钱，不贵。",
@@ -70,7 +71,8 @@
           ],
           "answerHanzi": "银行卡"
         },
-        "audio": "audio/teacher-f65ba468e719.mp3"
+        "audio": "audio/teacher-f65ba468e719.mp3",
+        "audioSlow": "audio/slow-05308fb4cf57.mp3"
       },
       {
         "id": "p-nc-t9-2",
@@ -182,7 +184,8 @@
         "pinyin": "kě yǐ. qǐng wèn nín yào zhuǎn zhàng duō shao qián?",
         "vi": "Được ạ. Xin hỏi anh/chị muốn chuyển bao nhiêu tiền?",
         "mode": "npc",
-        "audio": "audio/formal-23678ee22114.mp3"
+        "audio": "audio/formal-23678ee22114.mp3",
+        "audioSlow": "audio/slow-8f734c59d6cc.mp3"
       },
       {
         "speaker": "Yubao",
@@ -198,7 +201,8 @@
           "五百块钱",
           "给妈妈"
         ],
-        "audio": "audio/male-7d198737fd08.mp3"
+        "audio": "audio/male-7d198737fd08.mp3",
+        "audioSlow": "audio/slow-d9af96c9fbd3.mp3"
       },
       {
         "speaker": "Nhân viên",
@@ -207,7 +211,8 @@
         "pinyin": "hǎo de. zhuǎn zhàng xū yào dài yín háng kǎ hé hù zhào.",
         "vi": "Vâng. Chuyển khoản cần mang thẻ ngân hàng và hộ chiếu.",
         "mode": "npc",
-        "audio": "audio/formal-47eb39ee5e67.mp3"
+        "audio": "audio/formal-47eb39ee5e67.mp3",
+        "audioSlow": "audio/slow-4cc76aa8aa28.mp3"
       },
       {
         "speaker": "Yubao",
@@ -217,7 +222,8 @@
         "vi": "Mình mang đủ cả. Tỷ giá hôm nay thế nào?",
         "mode": "pinyin",
         "goalLabel": "Hỏi tỷ giá hôm nay",
-        "audio": "audio/male-d68cc25f1c9f.mp3"
+        "audio": "audio/male-d68cc25f1c9f.mp3",
+        "audioSlow": "audio/slow-078645ea4793.mp3"
       },
       {
         "speaker": "Nhân viên",
@@ -226,7 +232,8 @@
         "pinyin": "jīn tiān huì lǜ hěn hǎo, shǒu xù fèi shì shí kuài qián.",
         "vi": "Hôm nay tỷ giá rất tốt, phí thủ tục là mười tệ.",
         "mode": "npc",
-        "audio": "audio/formal-4395b2391eaf.mp3"
+        "audio": "audio/formal-4395b2391eaf.mp3",
+        "audioSlow": "audio/slow-e9a2a6a079d8.mp3"
       },
       {
         "speaker": "Yubao",
@@ -236,7 +243,8 @@
         "vi": "Vậy mình chuyển khoản bằng tài khoản, không dùng tiền mặt.",
         "mode": "shadow",
         "goalLabel": "Chốt cách chuyển tiền",
-        "audio": "audio/male-7cba26879cdf.mp3"
+        "audio": "audio/male-7cba26879cdf.mp3",
+        "audioSlow": "audio/slow-93c9508dfcf0.mp3"
       },
       {
         "speaker": "Nhân viên",
@@ -790,7 +798,8 @@
           "hanzi": "我的手机屏幕坏了，不能开机。",
           "pinyin": "wǒ de shǒu jī píng mù huài le, bù néng kāi jī.",
           "vi": "Màn hình điện thoại của mình hỏng rồi, không mở máy được.",
-          "audio": "audio/teacher-6b92e027ecc1.mp3"
+          "audio": "audio/teacher-6b92e027ecc1.mp3",
+          "audioSlow": "audio/slow-39d61d2f57f5.mp3"
         },
         {
           "hanzi": "电脑坏了，不能上网。",
@@ -941,7 +950,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-f090b459acc4.mp3"
+        "audio": "audio/male-f090b459acc4.mp3",
+        "audioSlow": "audio/slow-39d61d2f57f5.mp3"
       },
       {
         "speaker": "Thợ sửa",
@@ -975,7 +985,8 @@
         "pinyin": "pèi jiàn yào huàn xīn de, dà gài yào sān tiān.",
         "vi": "Linh kiện phải thay cái mới, khoảng ba ngày.",
         "mode": "npc",
-        "audio": "audio/male-bb910c1216cc.mp3"
+        "audio": "audio/male-bb910c1216cc.mp3",
+        "audioSlow": "audio/slow-5f507f13a4aa.mp3"
       },
       {
         "speaker": "Yubao",
@@ -985,7 +996,8 @@
         "vi": "Điện thoại còn bảo hành, sửa chữa có miễn phí không?",
         "mode": "pinyin",
         "goalLabel": "Hỏi sửa có miễn phí không",
-        "audio": "audio/male-ac1aa1bd14eb.mp3"
+        "audio": "audio/male-ac1aa1bd14eb.mp3",
+        "audioSlow": "audio/slow-7e4b671a3623.mp3"
       },
       {
         "speaker": "Thợ sửa",
@@ -1004,7 +1016,8 @@
         "vi": "Tốt quá! Ba ngày nữa mình tới lấy điện thoại.",
         "mode": "shadow",
         "goalLabel": "Hẹn ngày lấy máy",
-        "audio": "audio/male-4b29f276b67c.mp3"
+        "audio": "audio/male-4b29f276b67c.mp3",
+        "audioSlow": "audio/slow-f340354e76a7.mp3"
       },
       {
         "speaker": "Thợ sửa",
@@ -1190,7 +1203,8 @@
         ],
         "expectedHanzi": "我的手机屏幕坏了，不能开机。",
         "npcAudio": "audio/female-5095d85a9b40.mp3",
-        "replyAudio": "audio/male-f090b459acc4.mp3"
+        "replyAudio": "audio/male-f090b459acc4.mp3",
+        "replyAudioSlow": "audio/slow-39d61d2f57f5.mp3"
       },
       {
         "npcHanzi": "要换配件，大概三天。",
@@ -1558,13 +1572,15 @@
           "hanzi": "我每周训练三次。",
           "pinyin": "wǒ měi zhōu xùn liàn sān cì.",
           "vi": "Mình tập luyện ba lần mỗi tuần.",
-          "audio": "audio/teacher-17d9ba338c34.mp3"
+          "audio": "audio/teacher-17d9ba338c34.mp3",
+          "audioSlow": "audio/slow-00f37df42fb9.mp3"
         },
         {
           "hanzi": "我跑步的最好成绩是十分钟。",
           "pinyin": "wǒ pǎo bù de zuì hǎo chéng jì shì shí fēn zhōng.",
           "vi": "Thành tích chạy tốt nhất của mình là mười phút.",
-          "audio": "audio/teacher-444009d0faaa.mp3"
+          "audio": "audio/teacher-444009d0faaa.mp3",
+          "audioSlow": "audio/slow-f5b819e544a3.mp3"
         }
       ]
     },
@@ -1606,7 +1622,8 @@
           ],
           "answerHanzi": "三"
         },
-        "audio": "audio/teacher-17d9ba338c34.mp3"
+        "audio": "audio/teacher-17d9ba338c34.mp3",
+        "audioSlow": "audio/slow-00f37df42fb9.mp3"
       },
       {
         "id": "p-nc-t11-2",
@@ -1679,7 +1696,8 @@
         "pinyin": "Yubao, nǐ měi zhōu xùn liàn jǐ cì?",
         "vi": "Yubao, mỗi tuần bạn tập luyện mấy lần?",
         "mode": "npc",
-        "audio": "audio/female-9838b0d3ff38.mp3"
+        "audio": "audio/female-9838b0d3ff38.mp3",
+        "audioSlow": "audio/slow-9a2136b04add.mp3"
       },
       {
         "speaker": "Yubao",
@@ -1709,7 +1727,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-b75ff0010348.mp3"
+        "audio": "audio/male-b75ff0010348.mp3",
+        "audioSlow": "audio/slow-3b27db8031de.mp3"
       },
       {
         "speaker": "Linh",
@@ -1733,7 +1752,8 @@
           "配合",
           "得很好"
         ],
-        "audio": "audio/male-67c3dee23a3b.mp3"
+        "audio": "audio/male-67c3dee23a3b.mp3",
+        "audioSlow": "audio/slow-8980276c1443.mp3"
       },
       {
         "speaker": "Linh",
@@ -1742,7 +1762,8 @@
         "pinyin": "shàng cì bǐ sài, nǐ de zuì hǎo chéng jì shì shén me?",
         "vi": "Giải lần trước, thành tích tốt nhất của bạn là gì?",
         "mode": "npc",
-        "audio": "audio/female-23e293751fae.mp3"
+        "audio": "audio/female-23e293751fae.mp3",
+        "audioSlow": "audio/slow-ab0fc2924d1f.mp3"
       },
       {
         "speaker": "Yubao",
@@ -1752,7 +1773,8 @@
         "vi": "Thành tích chạy tốt nhất của mình là mười phút.",
         "mode": "pinyin",
         "goalLabel": "Nói thành tích tốt nhất",
-        "audio": "audio/male-142d3a707f46.mp3"
+        "audio": "audio/male-142d3a707f46.mp3",
+        "audioSlow": "audio/slow-f5b819e544a3.mp3"
       },
       {
         "speaker": "Linh",
@@ -1761,7 +1783,8 @@
         "pinyin": "yǒu yí gè duì yuán shòu shāng le, nǐ zhī dào ma?",
         "vi": "Có một đội viên bị thương rồi, bạn biết không?",
         "mode": "npc",
-        "audio": "audio/female-0ab6fb7cf624.mp3"
+        "audio": "audio/female-0ab6fb7cf624.mp3",
+        "audioSlow": "audio/slow-5f3a5226da92.mp3"
       },
       {
         "speaker": "Yubao",
@@ -1771,7 +1794,8 @@
         "vi": "Mình biết. Anh ấy nghỉ hai ngày rồi, giờ đỡ nhiều rồi.",
         "mode": "shadow",
         "goalLabel": "Cập nhật tình hình đội viên",
-        "audio": "audio/male-8c9694e86bd0.mp3"
+        "audio": "audio/male-8c9694e86bd0.mp3",
+        "audioSlow": "audio/slow-22984a506580.mp3"
       },
       {
         "speaker": "Linh",
@@ -1780,7 +1804,8 @@
         "pinyin": "míng tiān de bǐ sài, wǒ men yì qǐ jiā yóu!",
         "vi": "Giải ngày mai, chúng mình cùng cố lên nhé!",
         "mode": "npc",
-        "audio": "audio/female-024558cd2810.mp3"
+        "audio": "audio/female-024558cd2810.mp3",
+        "audioSlow": "audio/slow-caed46308d63.mp3"
       }
     ],
     "exercises": [
@@ -1957,7 +1982,8 @@
         ],
         "expectedHanzi": "我每周训练三次。",
         "npcAudio": "audio/female-dfbd5428b9f6.mp3",
-        "replyAudio": "audio/male-dc64a8b80155.mp3"
+        "replyAudio": "audio/male-dc64a8b80155.mp3",
+        "replyAudioSlow": "audio/slow-00f37df42fb9.mp3"
       },
       {
         "npcHanzi": "队员们配合得怎么样？",
@@ -1986,7 +2012,8 @@
         ],
         "expectedHanzi": "我们配合得很好。",
         "npcAudio": "audio/female-f6bc03516d52.mp3",
-        "replyAudio": "audio/male-67c3dee23a3b.mp3"
+        "replyAudio": "audio/male-67c3dee23a3b.mp3",
+        "replyAudioSlow": "audio/slow-8980276c1443.mp3"
       },
       {
         "npcHanzi": "明天比赛，你准备好了吗？",
@@ -2325,7 +2352,8 @@
           "hanzi": "明天早上八点集合，请按时到。",
           "pinyin": "míng tiān zǎo shang bā diǎn jí hé, qǐng àn shí dào.",
           "vi": "Sáng mai tám giờ tập trung, xin đến đúng giờ.",
-          "audio": "audio/teacher-40de014cb037.mp3"
+          "audio": "audio/teacher-40de014cb037.mp3",
+          "audioSlow": "audio/slow-9558c30189a9.mp3"
         },
         {
           "hanzi": "大家请准时集合。",
@@ -2404,7 +2432,8 @@
           ],
           "answerHanzi": "按时"
         },
-        "audio": "audio/teacher-3d450440e421.mp3"
+        "audio": "audio/teacher-3d450440e421.mp3",
+        "audioSlow": "audio/slow-3eb1c37f2566.mp3"
       },
       {
         "id": "p-nc-t12-3",
@@ -2446,7 +2475,8 @@
         "pinyin": "dà jiā hǎo, wǒ shì nǐ men de dǎo yóu.",
         "vi": "Chào mọi người, mình là hướng dẫn viên của các bạn.",
         "mode": "npc",
-        "audio": "audio/formal-5970ab257733.mp3"
+        "audio": "audio/formal-5970ab257733.mp3",
+        "audioSlow": "audio/slow-8acc0ed64abe.mp3"
       },
       {
         "speaker": "Hướng dẫn viên",
@@ -2455,7 +2485,8 @@
         "pinyin": "míng tiān zǎo shang bā diǎn jí hé, qǐng àn shí dào.",
         "vi": "Sáng mai tám giờ tập trung, xin đến đúng giờ.",
         "mode": "npc",
-        "audio": "audio/formal-10eeb1b2787d.mp3"
+        "audio": "audio/formal-10eeb1b2787d.mp3",
+        "audioSlow": "audio/slow-9558c30189a9.mp3"
       },
       {
         "speaker": "Yubao",
@@ -2494,7 +2525,8 @@
         "pinyin": "jīn tiān tuán duì yí gòng èr shí gè rén, wǒ men qù hěn duō dì fang.",
         "vi": "Hôm nay đoàn có tổng cộng hai mươi người, chúng ta sẽ đi nhiều nơi.",
         "mode": "npc",
-        "audio": "audio/formal-397cf2617a84.mp3"
+        "audio": "audio/formal-397cf2617a84.mp3",
+        "audioSlow": "audio/slow-63f6a5d38d79.mp3"
       },
       {
         "speaker": "Yubao",
@@ -2520,7 +2552,8 @@
         "vi": "Bạn hướng dẫn ơi, chúng mình mua quà lưu niệm được không?",
         "mode": "pinyin",
         "goalLabel": "Hỏi mua quà lưu niệm",
-        "audio": "audio/female-5969071a7af9.mp3"
+        "audio": "audio/female-5969071a7af9.mp3",
+        "audioSlow": "audio/slow-ed490636951f.mp3"
       },
       {
         "speaker": "Hướng dẫn viên",
@@ -2529,7 +2562,8 @@
         "pinyin": "kě yǐ, xià wǔ yǒu shí jiān mǎi jì niàn pǐn.",
         "vi": "Được, buổi chiều có thời gian mua quà lưu niệm.",
         "mode": "npc",
-        "audio": "audio/formal-6d265d8fe88d.mp3"
+        "audio": "audio/formal-6d265d8fe88d.mp3",
+        "audioSlow": "audio/slow-5972c7213bd0.mp3"
       },
       {
         "speaker": "Yubao",
@@ -2539,7 +2573,8 @@
         "vi": "Mình muốn mua một món quà lưu niệm tặng mẹ.",
         "mode": "shadow",
         "goalLabel": "Nói ý định mua quà tặng mẹ",
-        "audio": "audio/male-2978f4479771.mp3"
+        "audio": "audio/male-2978f4479771.mp3",
+        "audioSlow": "audio/slow-d50210fffaf9.mp3"
       },
       {
         "speaker": "Hướng dẫn viên",
@@ -2548,7 +2583,8 @@
         "pinyin": "zǒng zhī, dà jiā yào àn shí jí hé, zhù yì ān quán.",
         "vi": "Tóm lại, mọi người phải tập trung đúng giờ và chú ý an toàn.",
         "mode": "npc",
-        "audio": "audio/formal-dcebb0139e51.mp3"
+        "audio": "audio/formal-dcebb0139e51.mp3",
+        "audioSlow": "audio/slow-3fcd86bb5c96.mp3"
       }
     ],
     "exercises": [
@@ -3093,7 +3129,8 @@
           "hanzi": "台风的时候，最好不要出门。",
           "pinyin": "tái fēng de shí hou zuì hǎo bù yào chū mén",
           "vi": "Lúc có bão, tốt nhất đừng ra ngoài.",
-          "audio": "audio/teacher-0b66244aa4c0.mp3"
+          "audio": "audio/teacher-0b66244aa4c0.mp3",
+          "audioSlow": "audio/slow-1c340940c5e2.mp3"
         },
         {
           "hanzi": "暴雨的时候，要注意安全。",
@@ -3141,7 +3178,8 @@
           ],
           "answerHanzi": "出门"
         },
-        "audio": "audio/teacher-0b66244aa4c0.mp3"
+        "audio": "audio/teacher-0b66244aa4c0.mp3",
+        "audioSlow": "audio/slow-1c340940c5e2.mp3"
       },
       {
         "id": "p-nc-t13-2",
@@ -3203,7 +3241,8 @@
           ],
           "answerHanzi": "降温"
         },
-        "audio": "audio/teacher-a9300707686c.mp3"
+        "audio": "audio/teacher-a9300707686c.mp3",
+        "audioSlow": "audio/slow-116ef656b4da.mp3"
       }
     ],
     "dialogue": [
@@ -3253,7 +3292,8 @@
         "pinyin": "tái fēng de shí hou zuì hǎo bù yào chū mén.",
         "vi": "Lúc có bão, tốt nhất đừng ra ngoài.",
         "mode": "npc",
-        "audio": "audio/female-3c9087012342.mp3"
+        "audio": "audio/female-3c9087012342.mp3",
+        "audioSlow": "audio/slow-1c340940c5e2.mp3"
       },
       {
         "speaker": "Yubao",
@@ -3843,7 +3883,8 @@
           "hanzi": "麻烦你帮我喂一下猫。",
           "pinyin": "má fan nǐ bāng wǒ wèi yī xià māo",
           "vi": "Phiền bạn giúp mình cho mèo ăn nhé.",
-          "audio": "audio/teacher-83f2c5243c3c.mp3"
+          "audio": "audio/teacher-83f2c5243c3c.mp3",
+          "audioSlow": "audio/slow-b09b8848b997.mp3"
         },
         {
           "hanzi": "麻烦你帮我照顾小狗。",
@@ -3891,7 +3932,8 @@
           ],
           "answerHanzi": "喂"
         },
-        "audio": "audio/teacher-83f2c5243c3c.mp3"
+        "audio": "audio/teacher-83f2c5243c3c.mp3",
+        "audioSlow": "audio/slow-b09b8848b997.mp3"
       },
       {
         "id": "p-nc-t14-2",
@@ -3964,7 +4006,8 @@
         "pinyin": "Linh wǒ míng tiān qù péng you jiā nǐ néng bāng wǒ zhào gu māo ma?",
         "vi": "Linh ơi, ngày mai mình tới nhà bạn, bạn giúp mình chăm mèo được không?",
         "mode": "npc",
-        "audio": "audio/male-c2d899a16031.mp3"
+        "audio": "audio/male-c2d899a16031.mp3",
+        "audioSlow": "audio/slow-40bcf9cce0b3.mp3"
       },
       {
         "speaker": "Linh",
@@ -4003,7 +4046,8 @@
         "pinyin": "má fan nǐ bāng wǒ wèi yī xià māo zǎo shang yī cì wǎn shang yī cì.",
         "vi": "Phiền bạn giúp mình cho mèo ăn, sáng và tối mỗi buổi một lần.",
         "mode": "npc",
-        "audio": "audio/male-7cc42992732d.mp3"
+        "audio": "audio/male-7cc42992732d.mp3",
+        "audioSlow": "audio/slow-1798745f3208.mp3"
       },
       {
         "speaker": "Linh",
@@ -4593,13 +4637,15 @@
           "hanzi": "先在线听课，然后提交作业。",
           "pinyin": "xiān zài xiàn tīng kè rán hòu tí jiāo zuò yè",
           "vi": "Trước tiên nghe giảng qua mạng, sau đó nộp bài tập.",
-          "audio": "audio/teacher-d1d0cb4681ca.mp3"
+          "audio": "audio/teacher-d1d0cb4681ca.mp3",
+          "audioSlow": "audio/slow-024e4c65b407.mp3"
         },
         {
           "hanzi": "有问题，可以在直播的时候提问。",
           "pinyin": "yǒu wèn tí kě yǐ zài zhí bō de shí hou tí wèn",
           "vi": "Có thắc mắc thì có thể đặt câu hỏi trong buổi phát trực tiếp.",
-          "audio": "audio/teacher-c5db9d32d573.mp3"
+          "audio": "audio/teacher-c5db9d32d573.mp3",
+          "audioSlow": "audio/slow-43574af6b82f.mp3"
         }
       ]
     },
@@ -4641,7 +4687,8 @@
           ],
           "answerHanzi": "在线听课"
         },
-        "audio": "audio/teacher-d1d0cb4681ca.mp3"
+        "audio": "audio/teacher-d1d0cb4681ca.mp3",
+        "audioSlow": "audio/slow-024e4c65b407.mp3"
       },
       {
         "id": "p-nc-t15-2",
@@ -4714,7 +4761,8 @@
         "pinyin": "Yubao jīn tiān de kè shì zài xiàn zhí bō nǐ zhī dào ma?",
         "vi": "Yubao ơi, buổi học hôm nay phát trực tiếp qua mạng, bạn biết không?",
         "mode": "npc",
-        "audio": "audio/female-aec13ec27110.mp3"
+        "audio": "audio/female-aec13ec27110.mp3",
+        "audioSlow": "audio/slow-3e6b420dc5f1.mp3"
       },
       {
         "speaker": "Yubao",
@@ -4744,7 +4792,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-61ab0ab8e3a8.mp3"
+        "audio": "audio/male-61ab0ab8e3a8.mp3",
+        "audioSlow": "audio/slow-a98ba4e21b76.mp3"
       },
       {
         "speaker": "Linh",
@@ -4753,7 +4802,8 @@
         "pinyin": "shàng kè de shí hou yǒu wèn tí kě yǐ tí wèn.",
         "vi": "Trong giờ học, có thắc mắc có thể đặt câu hỏi.",
         "mode": "npc",
-        "audio": "audio/female-753cbbf95c8a.mp3"
+        "audio": "audio/female-753cbbf95c8a.mp3",
+        "audioSlow": "audio/slow-f7c9999da809.mp3"
       },
       {
         "speaker": "Yubao",
@@ -4768,7 +4818,8 @@
           "听不懂的地方",
           "我听录音"
         ],
-        "audio": "audio/male-f11066637ef9.mp3"
+        "audio": "audio/male-f11066637ef9.mp3",
+        "audioSlow": "audio/slow-09dc2f5c845c.mp3"
       },
       {
         "speaker": "Linh",
@@ -5343,13 +5394,15 @@
           "hanzi": "先打包，再搬运，小心一点儿。",
           "pinyin": "xiān dǎ bāo zài bān yùn xiǎo xīn yī diǎn r",
           "vi": "Đóng gói trước, khuân sau, cẩn thận một chút.",
-          "audio": "audio/teacher-29bf854cb942.mp3"
+          "audio": "audio/teacher-29bf854cb942.mp3",
+          "audioSlow": "audio/slow-a7d693e18a5c.mp3"
         },
         {
           "hanzi": "书放在纸箱里，我们坐电梯下楼。",
           "pinyin": "shū fàng zài zhǐ xiāng lǐ wǒ men Zuò diàn tī xià lóu",
           "vi": "Sách để trong thùng giấy, chúng mình đi thang máy xuống lầu.",
-          "audio": "audio/teacher-839e72512d1a.mp3"
+          "audio": "audio/teacher-839e72512d1a.mp3",
+          "audioSlow": "audio/slow-6858988b8e68.mp3"
         }
       ]
     },
@@ -5422,7 +5475,8 @@
           ],
           "answerHanzi": "纸箱"
         },
-        "audio": "audio/teacher-dddabd4e64f0.mp3"
+        "audio": "audio/teacher-dddabd4e64f0.mp3",
+        "audioSlow": "audio/slow-af05c2687430.mp3"
       },
       {
         "id": "p-nc-t16-3",
@@ -5503,7 +5557,8 @@
         "pinyin": "bān yùn de shí hou xiǎo xīn yī diǎn r zhǐ xiāng hěn duō yě hěn dà.",
         "vi": "Khi khuân phải cẩn thận một chút, thùng giấy nhiều và to lắm.",
         "mode": "npc",
-        "audio": "audio/male-0d37689200cd.mp3"
+        "audio": "audio/male-0d37689200cd.mp3",
+        "audioSlow": "audio/slow-2b1be3df6aa8.mp3"
       },
       {
         "speaker": "Linh",
@@ -5517,7 +5572,8 @@
           "我们用电梯吧",
           "不用走楼梯"
         ],
-        "audio": "audio/female-be0ceea668d9.mp3"
+        "audio": "audio/female-be0ceea668d9.mp3",
+        "audioSlow": "audio/slow-317706a1ee9e.mp3"
       },
       {
         "speaker": "Yubao",

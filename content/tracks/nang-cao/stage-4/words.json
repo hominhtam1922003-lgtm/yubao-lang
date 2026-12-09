@@ -19,7 +19,8 @@
         "hanzi": "你将来想做什么工作？",
         "pinyin": "nǐ jiāng lái xiǎng zuò shén me gōng zuò?",
         "vi": "Sau này bạn muốn làm công việc gì?",
-        "audio": "audio/teacher-43018598a685.mp3"
+        "audio": "audio/teacher-43018598a685.mp3",
+        "audioSlow": "audio/slow-75200b39758b.mp3"
       }
     ],
     "literalVi": "tương lai, sau này",
@@ -41,13 +42,15 @@
         "hanzi": "他在旅游行业工作了很多年。",
         "pinyin": "tā zài lǚ yóu háng yè gōng zuò le hěn duō nián.",
         "vi": "Anh ấy đã làm trong ngành du lịch nhiều năm.",
-        "audio": "audio/teacher-5afc91d53671.mp3"
+        "audio": "audio/teacher-5afc91d53671.mp3",
+        "audioSlow": "audio/slow-7cdc386b3abc.mp3"
       },
       {
         "hanzi": "你将来想去哪个行业工作？",
         "pinyin": "nǐ jiāng lái xiǎng qù nǎ gè háng yè gōng zuò?",
         "vi": "Sau này bạn muốn đi làm ở ngành nghề nào?",
-        "audio": "audio/teacher-3b5371a11b0c.mp3"
+        "audio": "audio/teacher-3b5371a11b0c.mp3",
+        "audioSlow": "audio/slow-02fe9c0a85d0.mp3"
       }
     ],
     "literalVi": "ngành nghề",
@@ -69,13 +72,15 @@
         "hanzi": "孩子在爸爸妈妈的爱里慢慢成长。",
         "pinyin": "hái zi zài bà ba mā ma de ài lǐ màn man chéng zhǎng.",
         "vi": "Trẻ con lớn lên trong tình yêu thương của bố mẹ.",
-        "audio": "audio/teacher-51f38f8050a9.mp3"
+        "audio": "audio/teacher-51f38f8050a9.mp3",
+        "audioSlow": "audio/slow-410f9f1825dd.mp3"
       },
       {
         "hanzi": "这本书讲了一个孩子成长的故事。",
         "pinyin": "zhè běn shū jiǎng le yí gè hái zi chéng zhǎng de gù shi.",
         "vi": "Cuốn sách này kể câu chuyện trưởng thành của một đứa trẻ.",
-        "audio": "audio/teacher-203bbd529a6e.mp3"
+        "audio": "audio/teacher-203bbd529a6e.mp3",
+        "audioSlow": "audio/slow-c2e5a27d9234.mp3"
       }
     ],
     "literalVi": "trưởng thành, lớn lên",
@@ -97,13 +102,15 @@
         "hanzi": "学中文对我来说是一个很大的挑战。",
         "pinyin": "xué zhōng wén duì wǒ lái shuō shì yí gè hěn dà de tiǎo zhàn.",
         "vi": "Học tiếng Trung đối với mình là một thử thách rất lớn.",
-        "audio": "audio/teacher-e5ccc51179f5.mp3"
+        "audio": "audio/teacher-e5ccc51179f5.mp3",
+        "audioSlow": "audio/slow-64de6fe4ec05.mp3"
       },
       {
         "hanzi": "这次比赛是一个不小的挑战。",
         "pinyin": "zhè cì bǐ sài shì yí gè bù xiǎo de tiǎo zhàn.",
         "vi": "Cuộc thi lần này là một thử thách không hề nhỏ.",
-        "audio": "audio/teacher-75256dff5a4b.mp3"
+        "audio": "audio/teacher-75256dff5a4b.mp3",
+        "audioSlow": "audio/slow-5de6bcf31c8e.mp3"
       }
     ],
     "literalVi": "thử thách, thách thức",
@@ -125,13 +132,15 @@
         "hanzi": "只要努力学习，你一定会成功。",
         "pinyin": "zhǐ yào nǔ lì xué xí, nǐ yí dìng huì chéng gōng.",
         "vi": "Chỉ cần chăm chỉ học, bạn nhất định sẽ thành công.",
-        "audio": "audio/teacher-c644c0b65e21.mp3"
+        "audio": "audio/teacher-c644c0b65e21.mp3",
+        "audioSlow": "audio/slow-fdb043e07682.mp3"
       },
       {
         "hanzi": "他努力了很多年，最后成功了。",
         "pinyin": "tā nǔ lì le hěn duō nián, zuì hòu chéng gōng le.",
         "vi": "Anh ấy đã cố gắng nhiều năm, cuối cùng đã thành công.",
-        "audio": "audio/teacher-9f78e17dc8ad.mp3"
+        "audio": "audio/teacher-9f78e17dc8ad.mp3",
+        "audioSlow": "audio/slow-ec46690cff69.mp3"
       }
     ],
     "literalVi": "thành công",
@@ -153,13 +162,15 @@
         "hanzi": "他大学毕业以后，决定自己创业。",
         "pinyin": "tā dà xué bì yè yǐ hòu, jué dìng zì jǐ chuàng yè.",
         "vi": "Sau khi tốt nghiệp đại học, anh ấy quyết định tự khởi nghiệp.",
-        "audio": "audio/teacher-ab2c52d54fa1.mp3"
+        "audio": "audio/teacher-ab2c52d54fa1.mp3",
+        "audioSlow": "audio/slow-a86969f0525a.mp3"
       },
       {
         "hanzi": "创业不容易，他每天工作到很晚。",
         "pinyin": "chuàng yè bù róng yì, tā měi tiān gōng zuò dào hěn wǎn.",
         "vi": "Khởi nghiệp không dễ, ngày nào anh ấy cũng làm việc đến tận khuya.",
-        "audio": "audio/teacher-f7ff1815716e.mp3"
+        "audio": "audio/teacher-f7ff1815716e.mp3",
+        "audioSlow": "audio/slow-bec41477cd9b.mp3"
       }
     ],
     "literalVi": "khởi nghiệp",
@@ -181,13 +192,15 @@
         "hanzi": "她开了一家网店，卖家乡的茶。",
         "pinyin": "tā kāi le yì jiā wǎng diàn, mài jiā xiāng de chá.",
         "vi": "Cô ấy mở một cửa hàng trực tuyến, bán trà của quê nhà.",
-        "audio": "audio/teacher-287e6adc8e6d.mp3"
+        "audio": "audio/teacher-287e6adc8e6d.mp3",
+        "audioSlow": "audio/slow-8fdbfcc59ed1.mp3"
       },
       {
         "hanzi": "我常常在这家网店买衣服。",
         "pinyin": "wǒ cháng cháng zài zhè jiā wǎng diàn mǎi yī fu.",
         "vi": "Mình thường mua quần áo ở cửa hàng trực tuyến này.",
-        "audio": "audio/teacher-18964dc6540c.mp3"
+        "audio": "audio/teacher-18964dc6540c.mp3",
+        "audioSlow": "audio/slow-82c234ce7879.mp3"
       }
     ],
     "literalVi": "cửa hàng trực tuyến",
@@ -209,7 +222,8 @@
         "hanzi": "顾客们都说这家店的茶好喝。",
         "pinyin": "gù kè men dōu shuō zhè jiā diàn de chá hǎo hē.",
         "vi": "Khách hàng đều nói trà của quán này ngon.",
-        "audio": "audio/teacher-bde468894510.mp3"
+        "audio": "audio/teacher-bde468894510.mp3",
+        "audioSlow": "audio/slow-60f4b7edd858.mp3"
       },
       {
         "hanzi": "店里的人对顾客很热情。",
@@ -237,13 +251,15 @@
         "hanzi": "他家的生意很好，每天都很忙。",
         "pinyin": "tā jiā de shēng yi hěn hǎo, měi tiān dōu hěn máng.",
         "vi": "Việc buôn bán của nhà anh ấy rất tốt, ngày nào cũng bận rộn.",
-        "audio": "audio/teacher-d6837d9af86a.mp3"
+        "audio": "audio/teacher-d6837d9af86a.mp3",
+        "audioSlow": "audio/slow-d0bf9c59e4a5.mp3"
       },
       {
         "hanzi": "今年的生意比去年好多了。",
         "pinyin": "jīn nián de shēng yi bǐ qù nián hǎo duō le.",
         "vi": "Việc kinh doanh năm nay tốt hơn năm ngoái nhiều.",
-        "audio": "audio/teacher-ea8fd196e8f0.mp3"
+        "audio": "audio/teacher-ea8fd196e8f0.mp3",
+        "audioSlow": "audio/slow-9db835ccfda6.mp3"
       }
     ],
     "literalVi": "việc buôn bán, kinh doanh",
@@ -265,13 +281,15 @@
         "hanzi": "他每天努力工作，就是为了多赚钱。",
         "pinyin": "tā měi tiān nǔ lì gōng zuò, jiù shì wèi le duō zhuàn qián.",
         "vi": "Ngày nào anh ấy cũng chăm chỉ làm việc, chính là để kiếm được nhiều tiền hơn.",
-        "audio": "audio/teacher-7021f5524e7b.mp3"
+        "audio": "audio/teacher-7021f5524e7b.mp3",
+        "audioSlow": "audio/slow-4fd187d22554.mp3"
       },
       {
         "hanzi": "赚钱重要，但是身体更重要。",
         "pinyin": "zhuàn qián zhòng yào, dàn shì shēn tǐ gèng zhòng yào.",
         "vi": "Kiếm tiền quan trọng, nhưng sức khỏe còn quan trọng hơn.",
-        "audio": "audio/teacher-c1089d722024.mp3"
+        "audio": "audio/teacher-c1089d722024.mp3",
+        "audioSlow": "audio/slow-ff84a5e2b79b.mp3"
       }
     ],
     "literalVi": "kiếm tiền",
@@ -293,13 +311,15 @@
         "hanzi": "周末他去社区做志愿者，帮助老人。",
         "pinyin": "zhōu mò tā qù shè qū zuò zhì yuàn zhě, bāng zhù lǎo rén.",
         "vi": "Cuối tuần anh ấy đến khu dân cư làm tình nguyện viên, giúp đỡ người cao tuổi.",
-        "audio": "audio/teacher-20db9aa05508.mp3"
+        "audio": "audio/teacher-20db9aa05508.mp3",
+        "audioSlow": "audio/slow-8df49b13b347.mp3"
       },
       {
         "hanzi": "志愿者们都很热情，大家很喜欢他们。",
         "pinyin": "zhì yuàn zhě men dōu hěn rè qíng, dà jiā hěn xǐ huan tā men.",
         "vi": "Các tình nguyện viên đều rất nhiệt tình, mọi người đều quý mến họ.",
-        "audio": "audio/teacher-c018188d8c0c.mp3"
+        "audio": "audio/teacher-c018188d8c0c.mp3",
+        "audioSlow": "audio/slow-92b2d34d9e9b.mp3"
       }
     ],
     "literalVi": "tình nguyện viên",
@@ -321,13 +341,15 @@
         "hanzi": "我们社区有一个小公园和一个图书馆。",
         "pinyin": "wǒ men shè qū yǒu yí gè xiǎo gōng yuán hé yí gè tú shū guǎn.",
         "vi": "Khu dân cư của mình có một công viên nhỏ và một thư viện.",
-        "audio": "audio/teacher-cf05b7cc58e6.mp3"
+        "audio": "audio/teacher-cf05b7cc58e6.mp3",
+        "audioSlow": "audio/slow-d78c63551b31.mp3"
       },
       {
         "hanzi": "我很喜欢我们社区，这里的人都很热情。",
         "pinyin": "wǒ hěn xǐ huan wǒ men shè qū, zhè lǐ de rén dōu hěn rè qíng.",
         "vi": "Mình rất thích khu dân cư của mình, mọi người ở đây đều nhiệt tình.",
-        "audio": "audio/teacher-33f7e248c0f6.mp3"
+        "audio": "audio/teacher-33f7e248c0f6.mp3",
+        "audioSlow": "audio/slow-cbb5e3d7f696.mp3"
       }
     ],
     "literalVi": "cộng đồng, khu dân cư",
@@ -349,13 +371,15 @@
         "hanzi": "每个人都能为社区做一点儿贡献。",
         "pinyin": "měi gè rén dōu néng wèi shè qū zuò yì diǎn r gòng xiàn.",
         "vi": "Ai cũng có thể đóng góp một chút cho cộng đồng.",
-        "audio": "audio/teacher-8fdc86d2a937.mp3"
+        "audio": "audio/teacher-8fdc86d2a937.mp3",
+        "audioSlow": "audio/slow-6f0c48f44bf8.mp3"
       },
       {
         "hanzi": "她为学校做了很大的贡献。",
         "pinyin": "tā wèi xué xiào zuò le hěn dà de gòng xiàn.",
         "vi": "Cô ấy đã có đóng góp rất lớn cho nhà trường.",
-        "audio": "audio/teacher-936ef2414bbf.mp3"
+        "audio": "audio/teacher-936ef2414bbf.mp3",
+        "audioSlow": "audio/slow-5d12f77cd407.mp3"
       }
     ],
     "literalVi": "đóng góp, cống hiến",
@@ -377,13 +401,15 @@
         "hanzi": "老师的话让我心里很温暖。",
         "pinyin": "lǎo shī de huà ràng wǒ xīn lǐ hěn wēn nuǎn.",
         "vi": "Lời nói của thầy cô khiến lòng mình rất ấm áp.",
-        "audio": "audio/teacher-a2787831fb4f.mp3"
+        "audio": "audio/teacher-a2787831fb4f.mp3",
+        "audioSlow": "audio/slow-8cce4a94962b.mp3"
       },
       {
         "hanzi": "奶奶做的饭让我觉得很温暖。",
         "pinyin": "nǎi nai zuò de fàn ràng wǒ jué de hěn wēn nuǎn.",
         "vi": "Bữa cơm bà nấu khiến mình cảm thấy rất ấm áp.",
-        "audio": "audio/teacher-530dcf3dd674.mp3"
+        "audio": "audio/teacher-530dcf3dd674.mp3",
+        "audioSlow": "audio/slow-1b368bea8b68.mp3"
       }
     ],
     "literalVi": "ấm áp",
@@ -405,13 +431,15 @@
         "hanzi": "帮助别人是一件很有意义的事。",
         "pinyin": "bāng zhù bié rén shì yí jiàn hěn yǒu yì yì de shì.",
         "vi": "Giúp đỡ người khác là một việc rất có ý nghĩa.",
-        "audio": "audio/teacher-63a961f5d7f5.mp3"
+        "audio": "audio/teacher-63a961f5d7f5.mp3",
+        "audioSlow": "audio/slow-976f49b345a1.mp3"
       },
       {
         "hanzi": "这次比赛对我来说很有意义。",
         "pinyin": "zhè cì bǐ sài duì wǒ lái shuō hěn yǒu yì yì.",
         "vi": "Cuộc thi lần này đối với mình rất có ý nghĩa.",
-        "audio": "audio/teacher-f1df75f5a5b0.mp3"
+        "audio": "audio/teacher-f1df75f5a5b0.mp3",
+        "audioSlow": "audio/slow-a8b85f48540b.mp3"
       }
     ],
     "literalVi": "ý nghĩa",
@@ -433,13 +461,15 @@
         "hanzi": "回顾这一年，我学到了很多东西。",
         "pinyin": "huí gù zhè yì nián, wǒ xué dào le hěn duō dōng xi.",
         "vi": "Nhìn lại một năm qua, mình đã học được rất nhiều điều.",
-        "audio": "audio/teacher-cc932044b0f8.mp3"
+        "audio": "audio/teacher-cc932044b0f8.mp3",
+        "audioSlow": "audio/slow-dce8363a81e4.mp3"
       },
       {
         "hanzi": "上课前，老师让我们先回顾一下昨天学的东西。",
         "pinyin": "shàng kè qián, lǎo shī ràng wǒ men xiān huí gù yí xià zuó tiān xué de dōng xi.",
         "vi": "Trước giờ học, thầy cô cho chúng mình ôn lại những gì đã học hôm qua trước.",
-        "audio": "audio/teacher-d15ad6b44035.mp3"
+        "audio": "audio/teacher-d15ad6b44035.mp3",
+        "audioSlow": "audio/slow-abfa325e5edc.mp3"
       }
     ],
     "literalVi": "nhìn lại, hồi tưởng",
@@ -461,7 +491,8 @@
         "hanzi": "学中文以后，我最大的收获是认识了很多新朋友。",
         "pinyin": "xué zhōng wén yǐ hòu, wǒ zuì dà de shōu huò shì rèn shi le hěn duō xīn péng you.",
         "vi": "Sau khi học tiếng Trung, điều thu được lớn nhất của mình là quen biết thêm nhiều bạn mới.",
-        "audio": "audio/teacher-37cdf38b9a53.mp3"
+        "audio": "audio/teacher-37cdf38b9a53.mp3",
+        "audioSlow": "audio/slow-52ac17e8ba3b.mp3"
       },
       {
         "hanzi": "努力学习，就会有收获。",
@@ -489,13 +520,15 @@
         "hanzi": "学生在课上展示了自己的照片。",
         "pinyin": "xué shēng zài kè shàng zhǎn shì le zì jǐ de zhào piàn.",
         "vi": "Học sinh đã giới thiệu những bức ảnh của mình trong giờ học.",
-        "audio": "audio/teacher-acfaa1c1abe5.mp3"
+        "audio": "audio/teacher-acfaa1c1abe5.mp3",
+        "audioSlow": "audio/slow-c99122480379.mp3"
       },
       {
         "hanzi": "她展示了她做的中国菜，大家都说好吃。",
         "pinyin": "tā zhǎn shì le tā zuò de zhōng guó cài, dà jiā dōu shuō hǎo chī.",
         "vi": "Cô ấy giới thiệu món ăn Trung Quốc do mình nấu, ai cũng khen ngon.",
-        "audio": "audio/teacher-321b93e5b1f8.mp3"
+        "audio": "audio/teacher-321b93e5b1f8.mp3",
+        "audioSlow": "audio/slow-55034f24cf9d.mp3"
       }
     ],
     "literalVi": "trình bày, trưng bày",
@@ -523,7 +556,8 @@
         "hanzi": "这些老照片对我来说很珍贵。",
         "pinyin": "zhè xiē lǎo zhào piàn duì wǒ lái shuō hěn zhēn guì.",
         "vi": "Những bức ảnh cũ này đối với mình rất quý giá.",
-        "audio": "audio/teacher-2e850c50f0ac.mp3"
+        "audio": "audio/teacher-2e850c50f0ac.mp3",
+        "audioSlow": "audio/slow-b6e32ab88ed1.mp3"
       }
     ],
     "literalVi": "quý giá, trân quý",
@@ -545,13 +579,15 @@
         "hanzi": "休息十分钟以后，我们继续上课。",
         "pinyin": "xiū xi shí fēn zhōng yǐ hòu, wǒ men jì xù shàng kè.",
         "vi": "Nghỉ mười phút xong, chúng mình tiếp tục học.",
-        "audio": "audio/teacher-370fdc1dc93a.mp3"
+        "audio": "audio/teacher-370fdc1dc93a.mp3",
+        "audioSlow": "audio/slow-bafa7d8fffd7.mp3"
       },
       {
         "hanzi": "虽然学习很难，他还是继续努力。",
         "pinyin": "suī rán xué xí hěn nán, tā hái shì jì xù nǔ lì.",
         "vi": "Tuy việc học rất khó, anh ấy vẫn tiếp tục cố gắng.",
-        "audio": "audio/teacher-fb8e01367494.mp3"
+        "audio": "audio/teacher-fb8e01367494.mp3",
+        "audioSlow": "audio/slow-34280abaa7c4.mp3"
       }
     ],
     "literalVi": "tiếp tục",

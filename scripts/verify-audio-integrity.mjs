@@ -88,7 +88,7 @@ export function collectSpokenDemand(root = DEFAULT_ROOT) {
     const scan = (node) => {
       if (Array.isArray(node)) node.forEach(scan);
       else if (node && typeof node === 'object') {
-        for (const k of ['hanzi', 'exampleHanzi', 'audioText', 'passageHanzi', 'sentenceHanzi', 'text', 'zh', 'titleHanzi']) {
+        for (const k of ['hanzi', 'exampleHanzi', 'audioText', 'passageHanzi', 'sentenceHanzi', 'text', 'zh', 'titleHanzi', 'npcHanzi', 'expectedHanzi']) {
           if (typeof node[k] === 'string') addDemandText(demand.zh, node[k]);
         }
         for (const v of Object.values(node)) scan(v);
@@ -465,6 +465,7 @@ export function verifyAudioIntegrity(options = {}) {
     : mp3Files;
   const headerScan = inspectAudioHeaderFiles({ root, mp3Files: filesToInspectHeaders });
   invalidMp3s.push(...headerScan.invalidMp3s);
+  const mp3DurationByRel = headerScan.durationByRel;
 
   // 2. Scan content/**/*.json for direct audio refs & DT2-013 underscore spoken-text bugs
   for (const f of walkFiles(path.join(root, 'content')).filter((p) => p.endsWith('.json'))) {
@@ -556,12 +557,127 @@ export function verifyAudioIntegrity(options = {}) {
     }
   }
 
+  // 4b. Audit ZH slow-manifest.json (YL-045)
+  const slowMfPath = path.join(audioDir, 'zh', 'slow-manifest.json');
+  const zhSlowManifest = fs.existsSync(slowMfPath) ? JSON.parse(fs.readFileSync(slowMfPath, 'utf8')) : {};
+  if (fs.existsSync(slowMfPath)) {
+    const slowEntries = Object.entries(zhSlowManifest);
+    manifestStats.zhSlow = slowEntries.length;
+    for (const [k, v] of slowEntries) {
+      trackRef(v, `public/audio/zh/slow-manifest.json:${k}`);
+      const clean = k.trim();
+      const stripped = clean.replace(/[.!?。！？]+$/g, '').trim();
+      const keyCheck = validateSpokenSourceText(k, 'zh');
+      if (!keyCheck.ok) {
+        invalidManifestKeys.push({ lang: 'zh-slow', key: k, audio: v, errors: keyCheck.errors });
+      }
+      const hit = demand.zh.has(clean) || (stripped && demand.zh.has(stripped));
+      if (!hit) {
+        staleManifestEntries.push({ lang: 'zh-slow', key: k, audio: v });
+      }
+    }
+  }
+
   // 5. Find orphan MP3 files
   const orphanFiles = mp3Files.filter((f) => !referenced.has(f)).sort();
 
   // 6. Language × Stage coverage census (DT2-039 mục 3)
   const enforceZhFullCoverage = options.enforceZhFullCoverage ?? fs.existsSync(path.join(root, 'content/stage-1/readings.json'));
   const census = buildAudioCoverageCensus({ root, mp3Set });
+
+  // 7. YL-045 Speaking-rate & mandatory slow-variant gate (ZH sentences > 4.0 syl/s OR >= 11 syllables)
+  const yl045Violations = [];
+  if (enforceZhFullCoverage) {
+    const checkedNormalRel = new Set();
+    for (const f of walkFiles(path.join(root, 'content')).filter((p) => p.endsWith('.json'))) {
+      const relFile = path.relative(root, f).replace(/\\/g, '/');
+      if (relFile.startsWith('content/en/') || relFile.startsWith('content/ja/')) continue;
+      const data = JSON.parse(fs.readFileSync(f, 'utf8'));
+      const checkZhSentence = (text, normalRel, slowRel, id) => {
+        if (!text || !normalRel) return;
+        const norm = normalizeRelAudio(normalRel);
+        if (checkedNormalRel.has(norm)) return;
+        checkedNormalRel.add(norm);
+        const syl = (String(text).match(/[\u4e00-\u9fff]/g) || []).length;
+        const dur = mp3DurationByRel.get(norm) || 0;
+        if (dur <= 0.1) return;
+        const rawSps = syl / dur;
+        const isFast = syl >= 5 && rawSps > 4.0;
+        const isLong = syl >= 11;
+        if (!isFast && !isLong) return;
+
+        const resolvedSlow = normalizeRelAudio(slowRel || zhSlowManifest[String(text).trim()] || '');
+        if (!resolvedSlow || !mp3Set.has(resolvedSlow)) {
+          yl045Violations.push({ id, file: norm, reason: isFast ? 'FAST_ZH_MISSING_SLOW' : 'LONG_ZH_GTE11_MISSING_SLOW', syl, rawSps: Number(rawSps.toFixed(2)) });
+          return;
+        }
+        const slowDur = mp3DurationByRel.get(resolvedSlow) || 0;
+        const slowSps = slowDur > 0.1 ? syl / slowDur : 99;
+        if (slowDur < dur * 1.12 || slowSps > 4.0) {
+          yl045Violations.push({
+            id,
+            file: norm,
+            slowFile: resolvedSlow,
+            reason: 'SLOW_VARIANT_TOO_FAST',
+            syl,
+            normalSps: Number(rawSps.toFixed(2)),
+            slowSps: Number(slowSps.toFixed(2)),
+            ratio: Number((slowDur / dur).toFixed(2)),
+          });
+        }
+      };
+
+      if (relFile.endsWith('/words.json')) {
+        const list = Array.isArray(data) ? data : data.words || [];
+        for (const w of list) {
+          for (const ex of w.examples || []) checkZhSentence(ex.hanzi, ex.audio, ex.audioSlow, w.id);
+        }
+      } else if (relFile.endsWith('/readings.json')) {
+        for (const r of data) {
+          for (const p of r.paragraphs || []) checkZhSentence(p.hanzi, p.audio, p.audioSlow, r.id);
+        }
+      } else if (relFile.endsWith('/lessons.json')) {
+        for (const l of data) {
+          for (const d of l.dialogue || []) checkZhSentence(d.hanzi, d.audio, d.audioSlow, l.id);
+          for (const t of l.listeningTracks || []) checkZhSentence(t.hanzi, t.audio, t.audioSlow, t.id);
+          for (const p of l.patterns || []) checkZhSentence(p.exampleHanzi, p.audio, p.audioSlow, p.id);
+          for (const rp of l.roleplay || []) {
+            checkZhSentence(rp.npcHanzi, rp.npcAudio, rp.npcAudioSlow, l.id);
+            checkZhSentence(rp.expectedHanzi, rp.replyAudio, rp.replyAudioSlow, l.id);
+          }
+          for (const ex of l.grammarSpotlight?.examples || []) checkZhSentence(ex.hanzi, ex.audio, ex.audioSlow, l.id);
+          for (const g of l.grammarNotes || []) {
+            for (const ex of g.examples || []) checkZhSentence(ex.hanzi, ex.audio, ex.audioSlow, l.id);
+          }
+          for (const arrKey of ['exercises', 'stageTestItems']) {
+            for (const ex of l[arrKey] || []) {
+              const spoken = ex.audioText || ex.passageHanzi || ex.sentenceHanzi || ex.hanzi || ex.answer || '';
+              checkZhSentence(spoken, ex.audio, ex.audioSlow, ex.id);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // 8. YL-067 Loudness consistency report verification (when present in full repo)
+  const loudnessReportPath = path.join(root, 'docs', 'audit', 'yl-067-loudness-report.json');
+  let loudnessSummary = null;
+  let loudnessViolationsCount = 0;
+  if (enforceZhFullCoverage && fs.existsSync(loudnessReportPath)) {
+    const lr = JSON.parse(fs.readFileSync(loudnessReportPath, 'utf8'));
+    loudnessViolationsCount = Number(lr?.after?.violations_count ?? 0) + Number(lr?.errors_count ?? 0);
+    if (Number(lr?.total_files) !== mp3Files.length) {
+      loudnessViolationsCount += Math.abs(mp3Files.length - Number(lr?.total_files || 0));
+    }
+    loudnessSummary = {
+      totalAudited: lr?.total_files ?? 0,
+      normalizedFiles: lr?.normalized_files ?? 0,
+      afterMedianRmsDbfs: lr?.after?.active_rms_dbfs?.all?.median ?? null,
+      afterSpreadP95P05Db: lr?.after?.active_rms_dbfs?.all?.spread_p95_p05 ?? null,
+      violationsCount: loudnessViolationsCount,
+    };
+  }
 
   const ok =
     brokenRefs.length === 0 &&
@@ -570,7 +686,7 @@ export function verifyAudioIntegrity(options = {}) {
     invalidManifestKeys.length === 0 &&
     staleManifestEntries.length === 0 &&
     underscoreSpokenItems.length === 0 &&
-    (!enforceZhFullCoverage || census.zhMissingCount === 0);
+    (!enforceZhFullCoverage || (census.zhMissingCount === 0 && yl045Violations.length === 0 && loudnessViolationsCount === 0));
 
   return {
     ok,
@@ -585,6 +701,8 @@ export function verifyAudioIntegrity(options = {}) {
       staleManifestEntriesCount: staleManifestEntries.length,
       underscoreSpokenItemsCount: underscoreSpokenItems.length,
       zhMissingItemsCount: census.zhMissingCount,
+      yl045ViolationsCount: yl045Violations.length,
+      loudnessSummary,
       coverageByLang: {
         en: census.en,
         ja: census.ja,
@@ -597,6 +715,7 @@ export function verifyAudioIntegrity(options = {}) {
     invalidManifestKeys,
     staleManifestEntries,
     underscoreSpokenItems,
+    yl045Violations,
   };
 }
 
@@ -615,7 +734,9 @@ if (isMain) {
     if (result.staleManifestEntries.length) console.error('[qa:audio] Stale manifest entries:', result.staleManifestEntries);
     if (result.underscoreSpokenItems.length) console.error('[qa:audio] Underscore spoken items:', result.underscoreSpokenItems);
     if (result.census.zhMissingCount) console.error('[qa:audio] ZH missing audio items:', result.census.zhMissingItems.slice(0, 20));
+    if (result.yl045Violations?.length) console.error('[qa:audio] YL-045 fast/long ZH missing valid slow:', result.yl045Violations.slice(0, 20));
+    if (result.summary.loudnessSummary?.violationsCount) console.error('[qa:audio] YL-067 loudness violations:', result.summary.loudnessSummary);
     process.exit(1);
   }
-  console.log('[qa:audio] PASS — 0 broken refs, 0 orphans, 0 stale/invalid manifest entries, 0 underscore spoken items, 100% ZH coverage.');
+  console.log('[qa:audio] PASS — 0 broken refs, 0 orphans, 0 stale/invalid manifest entries, 0 underscore spoken items, 100% ZH coverage, 0 YL-045 speed violations.');
 }

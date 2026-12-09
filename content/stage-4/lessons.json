@@ -26,13 +26,15 @@
           "hanzi": "我认为这个计划很有道理。",
           "pinyin": "wǒ rèn wéi zhè gè jì huà hěn yǒu dào lǐ.",
           "vi": "Mình cho rằng kế hoạch này rất có lý.",
-          "audio": "audio/teacher-ef6b288a9061.mp3"
+          "audio": "audio/teacher-ef6b288a9061.mp3",
+          "audioSlow": "audio/slow-f0736354b9c1.mp3"
         },
         {
           "hanzi": "你的观点很有道理，我同意！",
           "pinyin": "nǐ de guān diǎn hěn yǒu dào lǐ, wǒ tóng yì!",
           "vi": "Quan điểm của bạn rất có lý, mình đồng ý!",
-          "audio": "audio/teacher-512c6a484b28.mp3"
+          "audio": "audio/teacher-512c6a484b28.mp3",
+          "audioSlow": "audio/slow-a00398598997.mp3"
         }
       ]
     },
@@ -77,7 +79,8 @@
           ],
           "answerHanzi": "认为"
         },
-        "audio": "audio/teacher-b402893ff81d.mp3"
+        "audio": "audio/teacher-b402893ff81d.mp3",
+        "audioSlow": "audio/slow-ec1dd710ffff.mp3"
       },
       {
         "id": "p-t25-2",
@@ -108,7 +111,8 @@
           ],
           "answerHanzi": "道理"
         },
-        "audio": "audio/teacher-512c6a484b28.mp3"
+        "audio": "audio/teacher-512c6a484b28.mp3",
+        "audioSlow": "audio/slow-a00398598997.mp3"
       },
       {
         "id": "p-t25-3",
@@ -150,7 +154,8 @@
         "pinyin": "wǒ men yì qǐ tǎo lùn jié rì, hǎo ma? dà jiā yǒu shén me yì jiàn?",
         "vi": "Chúng mình cùng thảo luận ngày lễ nhé? Mọi người có ý kiến gì không?",
         "mode": "npc",
-        "audio": "audio/female-6f3cda196529.mp3"
+        "audio": "audio/female-6f3cda196529.mp3",
+        "audioSlow": "audio/slow-8a908ab54c27.mp3"
       },
       {
         "speaker": "Yubao",
@@ -180,7 +185,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-c9b4652254ea.mp3"
+        "audio": "audio/male-c9b4652254ea.mp3",
+        "audioSlow": "audio/slow-b5bc2fb9b4f3.mp3"
       },
       {
         "speaker": "An",
@@ -189,7 +195,8 @@
         "pinyin": "Yubao de guān diǎn hěn yǒu dào lǐ! dà jiā tóng yì ma?",
         "vi": "Quan điểm của Yubao rất có lý! Mọi người đồng ý không?",
         "mode": "npc",
-        "audio": "audio/male-c82013aee557.mp3"
+        "audio": "audio/male-c82013aee557.mp3",
+        "audioSlow": "audio/slow-97b7dcd038c5.mp3"
       },
       {
         "speaker": "Yubao",
@@ -204,7 +211,8 @@
           "准备",
           "节日很精彩"
         ],
-        "audio": "audio/male-3f3966ae9499.mp3"
+        "audio": "audio/male-3f3966ae9499.mp3",
+        "audioSlow": "audio/slow-5592d5e82697.mp3"
       },
       {
         "speaker": "Linh",
@@ -213,7 +221,8 @@
         "pinyin": "méi yǒu rén fǎn duì, dà jiā tóng yì zhè gè jì huà!",
         "vi": "Không ai phản đối, mọi người đồng ý kế hoạch này!",
         "mode": "npc",
-        "audio": "audio/female-34093746b5c2.mp3"
+        "audio": "audio/female-34093746b5c2.mp3",
+        "audioSlow": "audio/slow-e41d0114eadd.mp3"
       },
       {
         "speaker": "Yubao",
@@ -420,7 +429,8 @@
         ],
         "expectedHanzi": "我认为这个计划很有道理，我同意！",
         "npcAudio": "audio/female-094eb31fd546.mp3",
-        "replyAudio": "audio/male-38b4db0fca4e.mp3"
+        "replyAudio": "audio/male-38b4db0fca4e.mp3",
+        "replyAudioSlow": "audio/slow-826fdec0803e.mp3"
       },
       {
         "npcHanzi": "明天是节日，我们休息，好吗？",
@@ -449,7 +459,9 @@
         ],
         "expectedHanzi": "我不反对，理由是明天大家很方便。",
         "npcAudio": "audio/female-b1337285a29c.mp3",
-        "replyAudio": "audio/male-6473759df877.mp3"
+        "replyAudio": "audio/male-6473759df877.mp3",
+        "npcAudioSlow": "audio/slow-19299581ad0a.mp3",
+        "replyAudioSlow": "audio/slow-aa88215cae86.mp3"
       },
       {
         "npcHanzi": "我们一起讨论，好吗？",
@@ -942,7 +954,8 @@
           ],
           "answerHanzi": "目标"
         },
-        "audio": "audio/teacher-d7c313abb79e.mp3"
+        "audio": "audio/teacher-d7c313abb79e.mp3",
+        "audioSlow": "audio/slow-c225bcf38bd6.mp3"
       }
     ],
     "dialogue": [
@@ -953,7 +966,8 @@
         "pinyin": "Yubao, nǐ yǒu shén me mèng xiǎng? nǐ de mù biāo shì shén me?",
         "vi": "Yubao ơi, bạn có ước mơ gì? Mục tiêu của bạn là gì?",
         "mode": "npc",
-        "audio": "audio/female-ddade9457372.mp3"
+        "audio": "audio/female-ddade9457372.mp3",
+        "audioSlow": "audio/slow-a8c6c48d6280.mp3"
       },
       {
         "speaker": "Yubao",
@@ -983,7 +997,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-9d2f6c6a6f37.mp3"
+        "audio": "audio/male-9d2f6c6a6f37.mp3",
+        "audioSlow": "audio/slow-93e59c88d2ac.mp3"
       },
       {
         "speaker": "Linh",
@@ -992,7 +1007,8 @@
         "pinyin": "wǒ de lǐ xiǎng shì lǎo shī! wǒ hěn xǐ huan zhè gè zhí yè!",
         "vi": "Lý tưởng của mình là làm giáo viên! Mình rất thích nghề này!",
         "mode": "npc",
-        "audio": "audio/female-821b1eb7c671.mp3"
+        "audio": "audio/female-821b1eb7c671.mp3",
+        "audioSlow": "audio/slow-d5d450a690fe.mp3"
       },
       {
         "speaker": "Yubao",
@@ -1016,7 +1032,8 @@
         "pinyin": "wǒ men yì qǐ nǔ lì, shí xiàn wèi lái de zhí yè mù biāo!",
         "vi": "Chúng mình cùng nỗ lực, thực hiện mục tiêu nghề nghiệp tương lai nhé!",
         "mode": "npc",
-        "audio": "audio/female-c8e77dc674ed.mp3"
+        "audio": "audio/female-c8e77dc674ed.mp3",
+        "audioSlow": "audio/slow-a85a8bf8fa92.mp3"
       },
       {
         "speaker": "Yubao",
@@ -1223,7 +1240,8 @@
         ],
         "expectedHanzi": "我今年的目标是实现梦想！",
         "npcAudio": "audio/female-8a88a92cdc2e.mp3",
-        "replyAudio": "audio/male-f3f63e0e9ddc.mp3"
+        "replyAudio": "audio/male-f3f63e0e9ddc.mp3",
+        "replyAudioSlow": "audio/slow-ffc63726a59f.mp3"
       },
       {
         "npcHanzi": "你打算怎么实现目标？",
@@ -1281,7 +1299,8 @@
         ],
         "expectedHanzi": "我有梦想！我们一起努力，加油！",
         "npcAudio": "audio/female-f0ffd1b7c510.mp3",
-        "replyAudio": "audio/male-c5cd49e5e8b3.mp3"
+        "replyAudio": "audio/male-c5cd49e5e8b3.mp3",
+        "replyAudioSlow": "audio/slow-6665024eba08.mp3"
       }
     ]
   },
@@ -1638,7 +1657,8 @@
           "hanzi": "我认为智能软件很有影响！",
           "pinyin": "wǒ rèn wéi zhì néng ruǎn jiàn hěn yǒu yǐng xiǎng!",
           "vi": "Mình cho rằng phần mềm thông minh có ảnh hưởng lớn!",
-          "audio": "audio/teacher-f848f4753a1e.mp3"
+          "audio": "audio/teacher-f848f4753a1e.mp3",
+          "audioSlow": "audio/slow-aaec5b26d19c.mp3"
         }
       ]
     },
@@ -1786,7 +1806,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-928735859608.mp3"
+        "audio": "audio/male-928735859608.mp3",
+        "audioSlow": "audio/slow-2961a83680d4.mp3"
       },
       {
         "speaker": "Linh",
@@ -1795,7 +1816,8 @@
         "pinyin": "kē jì fā zhǎn tài kuài le! shù jù yào ān quán!",
         "vi": "Công nghệ phát triển nhanh quá! Dữ liệu phải an toàn!",
         "mode": "npc",
-        "audio": "audio/female-8219e845eca2.mp3"
+        "audio": "audio/female-8219e845eca2.mp3",
+        "audioSlow": "audio/slow-fd11a5bee99f.mp3"
       },
       {
         "speaker": "Yubao",
@@ -1810,7 +1832,8 @@
           "很有道理",
           "科技很方便"
         ],
-        "audio": "audio/male-8c6bcdaa3a8c.mp3"
+        "audio": "audio/male-8c6bcdaa3a8c.mp3",
+        "audioSlow": "audio/slow-b7eab2612fd7.mp3"
       },
       {
         "speaker": "Linh",
@@ -1819,7 +1842,8 @@
         "pinyin": "wǒ men yì qǐ jiè shào zhè gè zhì néng ruǎn jiàn, hǎo ma?",
         "vi": "Chúng mình cùng giới thiệu phần mềm thông minh này nhé?",
         "mode": "npc",
-        "audio": "audio/female-f3fc3b02464f.mp3"
+        "audio": "audio/female-f3fc3b02464f.mp3",
+        "audioSlow": "audio/slow-c87edf7740aa.mp3"
       },
       {
         "speaker": "Yubao",
@@ -1903,7 +1927,8 @@
           }
         ],
         "answer": "软件",
-        "audio": "audio/teacher-06546825e557.mp3"
+        "audio": "audio/teacher-06546825e557.mp3",
+        "audioSlow": "audio/slow-130210fb1754.mp3"
       },
       {
         "id": "ex-t27-3",
@@ -2055,7 +2080,8 @@
         ],
         "expectedHanzi": "我希望软件很安全，很方便！",
         "npcAudio": "audio/female-a191022fbefb.mp3",
-        "replyAudio": "audio/male-6f5646f47565.mp3"
+        "replyAudio": "audio/male-6f5646f47565.mp3",
+        "replyAudioSlow": "audio/slow-8729cd749b75.mp3"
       },
       {
         "npcHanzi": "人工智能发展很快！",
@@ -2559,7 +2585,8 @@
         "pinyin": "má fan nǐ bāng máng! wǒ de shǒu jī bú jiàn le!",
         "vi": "Phiền bạn giúp mình! Điện thoại của mình mất rồi!",
         "mode": "npc",
-        "audio": "audio/female-9667d2e70f5e.mp3"
+        "audio": "audio/female-9667d2e70f5e.mp3",
+        "audioSlow": "audio/slow-4ffec8618047.mp3"
       },
       {
         "speaker": "Yubao",
@@ -2589,7 +2616,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-fbd055d51d66.mp3"
+        "audio": "audio/male-fbd055d51d66.mp3",
+        "audioSlow": "audio/slow-111285b43c7f.mp3"
       },
       {
         "speaker": "Khách tham quan",
@@ -2598,7 +2626,8 @@
         "pinyin": "gāng cái wǒ zài gōng yuán sàn bù! shǒu jī zài gōng yuán!",
         "vi": "Vừa nãy chị đi dạo ở công viên! Điện thoại ở công viên rồi!",
         "mode": "npc",
-        "audio": "audio/female-2c73b1026d2f.mp3"
+        "audio": "audio/female-2c73b1026d2f.mp3",
+        "audioSlow": "audio/slow-53defd52a460.mp3"
       },
       {
         "speaker": "Yubao",
@@ -2622,7 +2651,8 @@
         "pinyin": "shǒu jī zài gōng yuán! tài gǎn xiè nǐ de bāng máng le! má fan nǐ le!",
         "vi": "Điện thoại ở công viên! Cảm ơn bạn đã giúp nhiều lắm! Làm phiền bạn rồi!",
         "mode": "npc",
-        "audio": "audio/female-64854216e460.mp3"
+        "audio": "audio/female-64854216e460.mp3",
+        "audioSlow": "audio/slow-e33e5e230ac8.mp3"
       },
       {
         "speaker": "Yubao",
@@ -2858,7 +2888,9 @@
         ],
         "expectedHanzi": "没关系，安全重要，我原谅你！",
         "npcAudio": "audio/female-1db76ac2ddd0.mp3",
-        "replyAudio": "audio/male-ea4453d73994.mp3"
+        "replyAudio": "audio/male-ea4453d73994.mp3",
+        "npcAudioSlow": "audio/slow-22daa11ddfd6.mp3",
+        "replyAudioSlow": "audio/slow-151db99c06c4.mp3"
       },
       {
         "npcHanzi": "太感谢你的帮忙了！麻烦你了！",
@@ -2887,7 +2919,8 @@
         ],
         "expectedHanzi": "不麻烦！我很开心！",
         "npcAudio": "audio/female-81325b909a9b.mp3",
-        "replyAudio": "audio/male-6b76d4d28a0a.mp3"
+        "replyAudio": "audio/male-6b76d4d28a0a.mp3",
+        "npcAudioSlow": "audio/slow-6c60c2cd3bd6.mp3"
       }
     ]
   },
@@ -3246,7 +3279,8 @@
         ],
         "answer": "你说得很有道理，不过周六大家时间更方便。",
         "explainVi": "Dùng 「有道理，不过…」 giúp ghi nhận đối phương trước khi nêu góp ý riêng.",
-        "audio": "audio/female-1108c00f528c.mp3"
+        "audio": "audio/female-1108c00f528c.mp3",
+        "audioSlow": "audio/slow-9b0765957960.mp3"
       },
       {
         "id": "st4-2",

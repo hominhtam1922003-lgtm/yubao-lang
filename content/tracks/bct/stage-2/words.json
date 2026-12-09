@@ -41,7 +41,8 @@
         "hanzi": "如果您让步，我们也可以让步。",
         "pinyin": "rú guǒ nín ràng bù, wǒ men yě kě yǐ ràng bù.",
         "vi": "Nếu ngài nhượng bộ, chúng tôi cũng có thể nhượng bộ.",
-        "audio": "audio/teacher-f033edbde460.mp3"
+        "audio": "audio/teacher-f033edbde460.mp3",
+        "audioSlow": "audio/slow-7db1719afed9.mp3"
       },
       {
         "hanzi": "双方都让步，合作很好。",
@@ -69,7 +70,8 @@
         "hanzi": "单价是我们的底线。",
         "pinyin": "dān jià shì wǒ men de dǐ xiàn.",
         "vi": "Đơn giá là giới hạn cuối của chúng tôi.",
-        "audio": "audio/teacher-89865364d298.mp3"
+        "audio": "audio/teacher-89865364d298.mp3",
+        "audioSlow": "audio/slow-950ea5c8f7d4.mp3"
       },
       {
         "hanzi": "我们有底线。",
@@ -153,7 +155,8 @@
         "hanzi": "我们先给经理定金。",
         "pinyin": "wǒ men xiān gěi jīng lǐ dìng jīn.",
         "vi": "Chúng ta đưa quản lý tiền cọc trước.",
-        "audio": "audio/teacher-acbbe0f764cf.mp3"
+        "audio": "audio/teacher-acbbe0f764cf.mp3",
+        "audioSlow": "audio/slow-f0692d10055a.mp3"
       },
       {
         "hanzi": "定金是多少？",
@@ -181,7 +184,8 @@
         "hanzi": "交货后，我们给尾款。",
         "pinyin": "jiāo huò hòu, wǒ men gěi wěi kuǎn.",
         "vi": "Sau khi giao hàng, chúng ta trả tiền còn lại.",
-        "audio": "audio/teacher-b3f553042991.mp3"
+        "audio": "audio/teacher-b3f553042991.mp3",
+        "audioSlow": "audio/slow-2b0f3a16a3d8.mp3"
       },
       {
         "hanzi": "尾款和发票在一起。",
@@ -265,7 +269,8 @@
         "hanzi": "发票和收据都在这里。",
         "pinyin": "fā piào hé shōu jù dōu zài zhè lǐ.",
         "vi": "Hóa đơn và biên lai đều ở đây.",
-        "audio": "audio/teacher-6a1923c6d4d4.mp3"
+        "audio": "audio/teacher-6a1923c6d4d4.mp3",
+        "audioSlow": "audio/slow-7d826a56b92c.mp3"
       },
       {
         "hanzi": "请给我收据。",
@@ -321,7 +326,8 @@
         "hanzi": "产品已经发货了。",
         "pinyin": "chǎn pǐn yǐ jīng fā huò le.",
         "vi": "Sản phẩm đã được gửi đi rồi.",
-        "audio": "audio/teacher-86c65d1c405e.mp3"
+        "audio": "audio/teacher-86c65d1c405e.mp3",
+        "audioSlow": "audio/slow-715414c7eb03.mp3"
       },
       {
         "hanzi": "今天发货，明天到货。",
@@ -349,7 +355,8 @@
         "hanzi": "明天可以到货。",
         "pinyin": "míng tiān kě yǐ dào huò.",
         "vi": "Ngày mai hàng có thể tới.",
-        "audio": "audio/teacher-55b0ac7baa39.mp3"
+        "audio": "audio/teacher-55b0ac7baa39.mp3",
+        "audioSlow": "audio/slow-4e7ba7514ffe.mp3"
       },
       {
         "hanzi": "产品到货了吗？",
@@ -405,7 +412,8 @@
         "hanzi": "快递员在仓库。",
         "pinyin": "kuài dì yuán zài cāng kù.",
         "vi": "Nhân viên giao hàng đang ở kho.",
-        "audio": "audio/teacher-d3677dcb62e4.mp3"
+        "audio": "audio/teacher-d3677dcb62e4.mp3",
+        "audioSlow": "audio/slow-5a94653c7a08.mp3"
       },
       {
         "hanzi": "快递员给我们产品。",
@@ -461,7 +469,8 @@
         "hanzi": "工人检验产品。",
         "pinyin": "gōng rén jiǎn yàn chǎn pǐn.",
         "vi": "Công nhân kiểm tra sản phẩm.",
-        "audio": "audio/teacher-9d17833ef98b.mp3"
+        "audio": "audio/teacher-9d17833ef98b.mp3",
+        "audioSlow": "audio/slow-8cdbe77cf716.mp3"
       },
       {
         "hanzi": "我们检验样品。",
@@ -489,7 +498,8 @@
         "hanzi": "产品都合格。",
         "pinyin": "chǎn pǐn dōu hé gé.",
         "vi": "Sản phẩm đều đạt chuẩn.",
-        "audio": "audio/teacher-c1259f52cb40.mp3"
+        "audio": "audio/teacher-c1259f52cb40.mp3",
+        "audioSlow": "audio/slow-b4db7347cf33.mp3"
       },
       {
         "hanzi": "样品合格了吗？",
@@ -517,7 +527,8 @@
         "hanzi": "我们先看清单。",
         "pinyin": "wǒ men xiān kàn qīng dān.",
         "vi": "Chúng ta xem danh sách trước.",
-        "audio": "audio/teacher-04be82e2cd75.mp3"
+        "audio": "audio/teacher-04be82e2cd75.mp3",
+        "audioSlow": "audio/slow-39b9ea4c5bd9.mp3"
       },
       {
         "hanzi": "清单在这里。",
@@ -545,7 +556,8 @@
         "hanzi": "不合格的产品退回。",
         "pinyin": "bù hé gé de chǎn pǐn tuì huí.",
         "vi": "Sản phẩm không đạt chuẩn thì trả lại.",
-        "audio": "audio/teacher-a4363552670d.mp3"
+        "audio": "audio/teacher-a4363552670d.mp3",
+        "audioSlow": "audio/slow-a710261eae3c.mp3"
       },
       {
         "hanzi": "我们退回样品。",
@@ -657,13 +669,15 @@
         "hanzi": "我们会赔偿客户。",
         "pinyin": "wǒ men huì péi cháng kè hù.",
         "vi": "Chúng tôi sẽ bồi thường cho khách hàng.",
-        "audio": "audio/teacher-0a61346c817b.mp3"
+        "audio": "audio/teacher-0a61346c817b.mp3",
+        "audioSlow": "audio/slow-7b0dff76992e.mp3"
       },
       {
         "hanzi": "如果产品有问题，我们赔偿。",
         "pinyin": "rú guǒ chǎn pǐn yǒu wèn tí, wǒ men péi cháng.",
         "vi": "Nếu sản phẩm có vấn đề, chúng tôi sẽ bồi thường.",
-        "audio": "audio/teacher-0783c93a98ef.mp3"
+        "audio": "audio/teacher-0783c93a98ef.mp3",
+        "audioSlow": "audio/slow-8730c1514fec.mp3"
       }
     ],
     "literalVi": "Chữ 赔 có bộ 贝 (vỏ sò = tiền) — đền bằng tiền.",
@@ -965,7 +979,8 @@
         "hanzi": "产品的口碑很好。",
         "pinyin": "chǎn pǐn de kǒu bēi hěn hǎo.",
         "vi": "Tiếng tăm của sản phẩm rất tốt.",
-        "audio": "audio/teacher-0dccdca61d4e.mp3"
+        "audio": "audio/teacher-0dccdca61d4e.mp3",
+        "audioSlow": "audio/slow-061037658601.mp3"
       },
       {
         "hanzi": "口碑好，客户就多。",

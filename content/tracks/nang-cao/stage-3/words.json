@@ -13,13 +13,15 @@
         "hanzi": "我对这个问题有我的看法",
         "pinyin": "wǒ duì zhè gè wèn tí yǒu wǒ de kàn fǎ",
         "vi": "Mình có quan điểm của mình về vấn đề này.",
-        "audio": "audio/teacher-c661db03d958.mp3"
+        "audio": "audio/teacher-c661db03d958.mp3",
+        "audioSlow": "audio/slow-da1095c25ac8.mp3"
       },
       {
         "hanzi": "你对在线学习有什么看法",
         "pinyin": "nǐ duì zài xiàn xué xí yǒu shén me kàn fǎ",
         "vi": "Bạn có quan điểm gì về việc học trực tuyến?",
-        "audio": "audio/teacher-8d6d987fa33a.mp3"
+        "audio": "audio/teacher-8d6d987fa33a.mp3",
+        "audioSlow": "audio/slow-bfd81a42fc1b.mp3"
       }
     ],
     "literalVi": "cách nhìn nhận một việc",
@@ -41,7 +43,8 @@
         "hanzi": "这个事可以证明你的看法",
         "pinyin": "zhè gè shì kě yǐ zhèng míng nǐ de kàn fǎ",
         "vi": "Ví dụ này có thể chứng minh quan điểm của bạn.",
-        "audio": "audio/teacher-ac60a3327621.mp3"
+        "audio": "audio/teacher-ac60a3327621.mp3",
+        "audioSlow": "audio/slow-dbb20610c6e4.mp3"
       },
       {
         "hanzi": "他的分数证明他很努力",
@@ -69,13 +72,15 @@
         "hanzi": "说看法的时候,举例很重要",
         "pinyin": "shuō kàn fǎ de shí hou, jǔ lì hěn zhòng yào",
         "vi": "Khi nói quan điểm, nêu ví dụ rất quan trọng.",
-        "audio": "audio/teacher-602a3214eab3.mp3"
+        "audio": "audio/teacher-602a3214eab3.mp3",
+        "audioSlow": "audio/slow-60e3275e04ae.mp3"
       },
       {
         "hanzi": "我举例来说,他常常练习说话",
         "pinyin": "wǒ jǔ lì lái shuō, tā cháng cháng liàn xí shuō huà",
         "vi": "Mình lấy ví dụ nhé: anh ấy thường xuyên luyện nói.",
-        "audio": "audio/teacher-a76c684610ba.mp3"
+        "audio": "audio/teacher-a76c684610ba.mp3",
+        "audioSlow": "audio/slow-2bf0272ad3cf.mp3"
       }
     ],
     "literalVi": "đưa ra một ví dụ cụ thể",
@@ -97,13 +102,15 @@
         "hanzi": "最后,我们总结一下今天的看法",
         "pinyin": "zuì hòu, wǒ men zǒng jié yī xià jīn tiān de kàn fǎ",
         "vi": "Cuối cùng, chúng mình tổng kết lại quan điểm hôm nay.",
-        "audio": "audio/teacher-1eec5c83e07b.mp3"
+        "audio": "audio/teacher-1eec5c83e07b.mp3",
+        "audioSlow": "audio/slow-0947ee7ea815.mp3"
       },
       {
         "hanzi": "老师让我们总结今天的课",
         "pinyin": "lǎo shī ràng wǒ men zǒng jié jīn tiān de kè",
         "vi": "Thầy cô bảo chúng mình tổng kết tiết học này.",
-        "audio": "audio/teacher-0f6ead8a82e3.mp3"
+        "audio": "audio/teacher-0f6ead8a82e3.mp3",
+        "audioSlow": "audio/slow-6f5fa1eada0a.mp3"
       }
     ],
     "literalVi": "nói lại ý chính sau khi bàn xong",
@@ -131,7 +138,8 @@
         "hanzi": "我们和同学常常交流学习的办法",
         "pinyin": "wǒ men hé tóng xué cháng cháng jiāo liú xué xí de bàn fǎ",
         "vi": "Chúng mình thường trao đổi với bạn học về cách học.",
-        "audio": "audio/teacher-3e179705db6f.mp3"
+        "audio": "audio/teacher-3e179705db6f.mp3",
+        "audioSlow": "audio/slow-0a8776a0c812.mp3"
       }
     ],
     "literalVi": "nói chuyện qua lại để hiểu nhau",
@@ -153,13 +161,15 @@
         "hanzi": "我常常回忆去年旅游的事",
         "pinyin": "wǒ cháng cháng huí yì qù nián lǚ yóu de shì",
         "vi": "Mình thường nhớ lại chuyện chuyến đi năm ngoái.",
-        "audio": "audio/teacher-3b5007e9307e.mp3"
+        "audio": "audio/teacher-3b5007e9307e.mp3",
+        "audioSlow": "audio/slow-901f87b1efd0.mp3"
       },
       {
         "hanzi": "这张照片让我回忆起老朋友",
         "pinyin": "zhè zhāng zhào piàn ràng wǒ huí yì qǐ lǎo péng you",
         "vi": "Tấm ảnh này làm mình nhớ tới người bạn cũ.",
-        "audio": "audio/teacher-7ecaa0e44757.mp3"
+        "audio": "audio/teacher-7ecaa0e44757.mp3",
+        "audioSlow": "audio/slow-bcb7c591f9f6.mp3"
       }
     ],
     "literalVi": "nghĩ lại chuyện đã qua",
@@ -181,7 +191,8 @@
         "hanzi": "我对这个城市的印象很好",
         "pinyin": "wǒ duì zhè gè chéng shì de yìn xiàng hěn hǎo",
         "vi": "Thành phố này để lại cho mình ấn tượng rất sâu sắc.",
-        "audio": "audio/teacher-29e88e6bedc8.mp3"
+        "audio": "audio/teacher-29e88e6bedc8.mp3",
+        "audioSlow": "audio/slow-be6ca5720448.mp3"
       },
       {
         "hanzi": "我对他的印象很好",
@@ -215,7 +226,8 @@
         "hanzi": "当时天气很冷,但是我们很开心",
         "pinyin": "dāng shí tiān qì hěn lěng, dàn shì wǒ men hěn kāi xīn",
         "vi": "Lúc đó trời rất lạnh, nhưng chúng mình rất vui.",
-        "audio": "audio/teacher-9d3b5795f009.mp3"
+        "audio": "audio/teacher-9d3b5795f009.mp3",
+        "audioSlow": "audio/slow-f3c5cf835662.mp3"
       }
     ],
     "literalVi": "chỉ thời điểm trong câu chuyện quá khứ",
@@ -243,7 +255,8 @@
         "hanzi": "他差点儿丢了手机,幸好找到了",
         "pinyin": "tā chà diǎnr diū le shǒu jī, xìng hǎo zhǎo dào le",
         "vi": "Anh ấy suýt làm mất điện thoại, may mà tìm thấy rồi.",
-        "audio": "audio/teacher-57c23b01a232.mp3"
+        "audio": "audio/teacher-57c23b01a232.mp3",
+        "audioSlow": "audio/slow-0d330fbb9421.mp3"
       }
     ],
     "literalVi": "chuyện xấu gần như đã xảy ra",
@@ -265,7 +278,8 @@
         "hanzi": "幸好,老师开车送我们去车站",
         "pinyin": "xìng hǎo, lǎo shī kāi chē sòng wǒ men qù chē zhàn",
         "vi": "May mà thầy cô lái xe đưa chúng mình ra ga.",
-        "audio": "audio/teacher-5811e044c6f0.mp3"
+        "audio": "audio/teacher-5811e044c6f0.mp3",
+        "audioSlow": "audio/slow-43d4da7ff3ee.mp3"
       },
       {
         "hanzi": "下雨了,幸好我带了伞",
@@ -299,7 +313,8 @@
         "hanzi": "他的汉语水平变化很大,进步很快",
         "pinyin": "tā de Hàn yǔ shuǐ píng biàn huà hěn dà, jìn bù hěn kuài",
         "vi": "Trình độ tiếng Trung của anh ấy thay đổi rất nhiều, tiến bộ rất nhanh.",
-        "audio": "audio/teacher-8e788a42ee80.mp3"
+        "audio": "audio/teacher-8e788a42ee80.mp3",
+        "audioSlow": "audio/slow-991eecafe429.mp3"
       }
     ],
     "literalVi": "sự khác đi so với trước",
@@ -321,13 +336,15 @@
         "hanzi": "城市改造了老路,现在很干净",
         "pinyin": "chéng shì gǎi zào le lǎo lù, xiàn zài hěn gān jìng",
         "vi": "Thành phố đã cải tạo con phố cũ, giờ rất sạch sẽ.",
-        "audio": "audio/teacher-5fe4e015667b.mp3"
+        "audio": "audio/teacher-5fe4e015667b.mp3",
+        "audioSlow": "audio/slow-55f26985f25d.mp3"
       },
       {
         "hanzi": "改造以后,公园比以前漂亮多了",
         "pinyin": "gǎi zào yǐ hòu, gōng yuán bǐ yǐ qián piào liang duō le",
         "vi": "Sau khi cải tạo, công viên đẹp hơn trước nhiều.",
-        "audio": "audio/teacher-f15b1e348a0f.mp3"
+        "audio": "audio/teacher-f15b1e348a0f.mp3",
+        "audioSlow": "audio/slow-9164d4c0e253.mp3"
       }
     ],
     "literalVi": "sửa cái cũ thành tốt hơn, tiện hơn",
@@ -349,13 +366,15 @@
         "hanzi": "这几年,城市建设了很多新学校",
         "pinyin": "zhè jǐ nián, chéng shì jiàn shè le hěn duō xīn xué xiào",
         "vi": "Mấy năm nay, thành phố xây dựng nhiều trường học mới.",
-        "audio": "audio/teacher-21fe4f3ac768.mp3"
+        "audio": "audio/teacher-21fe4f3ac768.mp3",
+        "audioSlow": "audio/slow-334d293a14ca.mp3"
       },
       {
         "hanzi": "地铁建设得很快,大家去上班很方便",
         "pinyin": "dì tiě jiàn shè de hěn kuài, dà jiā qù shàng bān hěn fāng biàn",
         "vi": "Tàu điện ngầm được xây rất nhanh, mọi người đi làm rất tiện.",
-        "audio": "audio/teacher-b23356422b9a.mp3"
+        "audio": "audio/teacher-b23356422b9a.mp3",
+        "audioSlow": "audio/slow-1c54fe5ea7dc.mp3"
       }
     ],
     "literalVi": "làm nên đường, cầu, nhà mới",
@@ -377,13 +396,15 @@
         "hanzi": "老房子有历史,所以城市保留了老房子",
         "pinyin": "lǎo fáng zi yǒu lì shǐ, suǒ yǐ chéng shì bǎo liú le lǎo fáng zi",
         "vi": "Nhà cũ có lịch sử nên thành phố đã giữ lại chúng.",
-        "audio": "audio/teacher-6753c7a82297.mp3"
+        "audio": "audio/teacher-6753c7a82297.mp3",
+        "audioSlow": "audio/slow-08e055a9120d.mp3"
       },
       {
         "hanzi": "我们应该保留老文化,也应该学习新东西",
         "pinyin": "wǒ men yīng gāi bǎo liú lǎo wén huà, yě yīng gāi xué xí xīn dōng xi",
         "vi": "Chúng mình nên giữ lại văn hóa cũ, cũng nên học điều mới.",
-        "audio": "audio/teacher-09555b998f36.mp3"
+        "audio": "audio/teacher-09555b998f36.mp3",
+        "audioSlow": "audio/slow-d4ad3d8ff05f.mp3"
       }
     ],
     "literalVi": "không bỏ đi mà giữ nguyên cái cũ có giá trị",
@@ -405,13 +426,15 @@
         "hanzi": "现在的生活很现代,买东西很方便",
         "pinyin": "xiàn zài de shēng huó hěn xiàn dài, mǎi dōng xi hěn fāng biàn",
         "vi": "Cuộc sống bây giờ rất hiện đại, mua đồ rất tiện.",
-        "audio": "audio/teacher-42a3fd847bff.mp3"
+        "audio": "audio/teacher-42a3fd847bff.mp3",
+        "audioSlow": "audio/slow-27d961abd8a7.mp3"
       },
       {
         "hanzi": "现代城市里有地铁,也有老路",
         "pinyin": "xiàn dài chéng shì lǐ yǒu dì tiě, yě yǒu lǎo lù",
         "vi": "Trong thành phố hiện đại có tàu điện ngầm, cũng có phố cũ.",
-        "audio": "audio/teacher-16906777d296.mp3"
+        "audio": "audio/teacher-16906777d296.mp3",
+        "audioSlow": "audio/slow-f5be8d13a21e.mp3"
       }
     ],
     "literalVi": "mới, tiện nghi, thuộc thời nay",
@@ -433,13 +456,15 @@
         "hanzi": "我们不应该把垃圾放在路上",
         "pinyin": "wǒ men bù yīng gāi bǎ lā jī fàng zài lù shàng",
         "vi": "Chúng mình không nên để rác trên đường.",
-        "audio": "audio/teacher-b26f31628a2a.mp3"
+        "audio": "audio/teacher-b26f31628a2a.mp3",
+        "audioSlow": "audio/slow-4b74608851bf.mp3"
       },
       {
         "hanzi": "垃圾太多,城市就不干净了",
         "pinyin": "lā jī tài duō, chéng shì jiù bù gān jìng le",
         "vi": "Rác quá nhiều thì thành phố sẽ không sạch nữa.",
-        "audio": "audio/teacher-053282f123c8.mp3"
+        "audio": "audio/teacher-053282f123c8.mp3",
+        "audioSlow": "audio/slow-bd6173dc8518.mp3"
       }
     ],
     "literalVi": "đồ bỏ đi sau khi dùng",
@@ -461,7 +486,8 @@
         "hanzi": "把垃圾分类以后,城市会更干净",
         "pinyin": "bǎ lā jī fēn lèi yǐ hòu, chéng shì huì gèng gān jìng",
         "vi": "Sau khi phân loại rác, thành phố sẽ sạch hơn.",
-        "audio": "audio/teacher-37d500217746.mp3"
+        "audio": "audio/teacher-37d500217746.mp3",
+        "audioSlow": "audio/slow-df8a7bfa893e.mp3"
       },
       {
         "hanzi": "我们在家也分类垃圾",
@@ -489,13 +515,15 @@
         "hanzi": "我们应该节约水,也应该节约电",
         "pinyin": "wǒ men yīng gāi jié yuē shuǐ, yě yīng gāi jié yuē diàn",
         "vi": "Chúng mình nên tiết kiệm nước, cũng nên tiết kiệm điện.",
-        "audio": "audio/teacher-3d8e59e54844.mp3"
+        "audio": "audio/teacher-3d8e59e54844.mp3",
+        "audioSlow": "audio/slow-ddf0d0ff430b.mp3"
       },
       {
         "hanzi": "分类和节约都是环保的好办法",
         "pinyin": "fēn lèi hé jié yuē dōu shì huán bǎo de hǎo bàn fǎ",
         "vi": "Phân loại và tiết kiệm đều là cách hay để bảo vệ môi trường.",
-        "audio": "audio/teacher-e2572bfae54e.mp3"
+        "audio": "audio/teacher-e2572bfae54e.mp3",
+        "audioSlow": "audio/slow-cd9f5616bceb.mp3"
       }
     ],
     "literalVi": "dùng ít đi, không lãng phí",
@@ -545,7 +573,8 @@
         "hanzi": "环保不是一个人的事,是大家的事",
         "pinyin": "huán bǎo bù shì yī gè rén de shì, shì dà jiā de shì",
         "vi": "Bảo vệ môi trường không phải việc của một người, mà là việc của mọi người.",
-        "audio": "audio/teacher-62f97d811b24.mp3"
+        "audio": "audio/teacher-62f97d811b24.mp3",
+        "audioSlow": "audio/slow-fe447a28e520.mp3"
       },
       {
         "hanzi": "骑自行车去上班很环保",
@@ -657,7 +686,8 @@
         "hanzi": "这个电影的结局很好。",
         "pinyin": "zhè ge diàn yǐng de jié jú hěn hǎo.",
         "vi": "Kết cục của bộ phim này rất đẹp.",
-        "audio": "audio/teacher-5afd8ecf13c5.mp3"
+        "audio": "audio/teacher-5afd8ecf13c5.mp3",
+        "audioSlow": "audio/slow-6a20f7ae9602.mp3"
       },
       {
         "hanzi": "你喜欢这个结局吗？",
@@ -691,7 +721,8 @@
         "hanzi": "老师推荐我们看这个电影。",
         "pinyin": "lǎo shī tuī jiàn wǒ men kàn zhè ge diàn yǐng.",
         "vi": "Thầy giới thiệu chúng mình xem bộ phim này.",
-        "audio": "audio/teacher-125fbfa876c8.mp3"
+        "audio": "audio/teacher-125fbfa876c8.mp3",
+        "audioSlow": "audio/slow-2c1e801d373e.mp3"
       }
     ],
     "literalVi": "đẩy lên + tiến cử",
@@ -797,7 +828,8 @@
         "hanzi": "这里的风俗很有意思。",
         "pinyin": "zhè lǐ de fēng sú hěn yǒu yì si.",
         "vi": "Phong tục ở đây rất thú vị.",
-        "audio": "audio/teacher-7bc63aa1fe8c.mp3"
+        "audio": "audio/teacher-7bc63aa1fe8c.mp3",
+        "audioSlow": "audio/slow-e1f14c6a1006.mp3"
       },
       {
         "hanzi": "我喜欢这里的风俗。",
@@ -825,7 +857,8 @@
         "hanzi": "大家一起庆祝。",
         "pinyin": "dà jiā yì qǐ qìng zhù.",
         "vi": "Mọi người cùng nhau chúc mừng.",
-        "audio": "audio/teacher-32a407892a45.mp3"
+        "audio": "audio/teacher-32a407892a45.mp3",
+        "audioSlow": "audio/slow-8da8af67d7c6.mp3"
       },
       {
         "hanzi": "我们唱歌庆祝。",
@@ -909,7 +942,8 @@
         "hanzi": "请你谅解。",
         "pinyin": "qǐng nǐ liàng jiě.",
         "vi": "Mong bạn thông cảm.",
-        "audio": "audio/teacher-371576666bdb.mp3"
+        "audio": "audio/teacher-371576666bdb.mp3",
+        "audioSlow": "audio/slow-e6e6c7c29df4.mp3"
       },
       {
         "hanzi": "谢谢你的谅解。",
@@ -1077,7 +1111,8 @@
         "hanzi": "网上广告很多。",
         "pinyin": "wǎng shang guǎng gào hěn duō.",
         "vi": "Trên mạng quảng cáo rất nhiều.",
-        "audio": "audio/teacher-62bfa130c7d5.mp3"
+        "audio": "audio/teacher-62bfa130c7d5.mp3",
+        "audioSlow": "audio/slow-45b568380c16.mp3"
       },
       {
         "hanzi": "这个广告很有意思。",
@@ -1105,7 +1140,8 @@
         "hanzi": "他有很多粉丝。",
         "pinyin": "tā yǒu hěn duō fěn sī.",
         "vi": "Anh ấy có rất nhiều người hâm mộ.",
-        "audio": "audio/teacher-b194e59e88aa.mp3"
+        "audio": "audio/teacher-b194e59e88aa.mp3",
+        "audioSlow": "audio/slow-54e4471d5f4f.mp3"
       },
       {
         "hanzi": "粉丝喜欢看他的电影。",

@@ -50,7 +50,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-042 | Điểm tiến bộ gộp 1 số + gán nhãn chứng chỉ giả |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-043 | Vòng nghe chưa chuẩn hoá: Radio hiện transcript ngay + phát bằng Web Speech TTS |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-044 | 2 file EN bị cắt cụt ở "o'clock" — audio đọc ra "backslash", tra cứu không bao g |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
-| YL-045 | 246 câu ZH đọc quá nhanh cho cấp độ (gồm 37 câu HSK 1) | C |  | ĐANG LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-045 | 246 câu ZH đọc quá nhanh cho cấp độ (gồm 37 câu HSK 1) | C |  | CHỜ NGHIỆM THU *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-046 | Thanh 3 của giọng mẫu: có võng nhưng phần lớn nông — 1 file nhòe hẳn thành thanh |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-047 | File ZH từ đơn từng "ASR không kết luận được" — hoá ra mù ở phép đo, không phải  |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-048 | Tên riêng Latin trong câu ZH bị đọc như âm tiết Hán |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
@@ -71,7 +71,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-064 | Autoplay bị chặn + AudioContext kẹt suspended/interrupted — bấm nghe lần đầu khô |  |  | CHƯA LÀM |
 | YL-065 | Tai nghe Bluetooth/AirPods đổi route giữa chừng làm ngắt/lệch tiếng |  |  | CHƯA LÀM |
 | YL-066 | File audio tải dở/mạng chập chờn phát rè, cụt, im lặng |  |  | CHƯA LÀM |
-| YL-067 | Âm lượng không chuẩn hoá giữa các file — câu to câu nhỏ | C |  | ĐANG LÀM |
+| YL-067 | Âm lượng không chuẩn hoá giữa các file — câu to câu nhỏ | C |  | CHỜ NGHIỆM THU |
 | YL-068 | Cache audio cũ sống mãi sau khi đã thay file đã sửa |  |  | CHƯA LÀM |
 | YL-069 | Bấm nhanh/bấm trùng: hai file phát chồng nhau |  |  | CHƯA LÀM |
 | YL-070 | Nghe điện thoại/Siri/thông báo cắt ngang rồi không phát tiếp |  |  | CHƯA LÀM |
@@ -174,9 +174,9 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-011 | Chưa có parent gate cho cài đặt nhạy cảm + chưa có trang "Dành cho phụ huynh" (K | B |  | CHỜ NGHIỆM THU |
 | DT2-012 | Bật lại AI live cho hồ sơ trẻ mà chưa có bộ lọc an toàn trẻ em riêng (KP-12) |  |  | CHƯA LÀM |
 | DT2-013 | 15 file audio hội thoại điền khuyết đọc cả ký tự `___` thành tiếng "下划线" | C |  | ĐÃ ĐÓNG |
-| DT2-014 | 64 file audio mồ côi thật (3,6%) — không xác định được nguồn sau 2 vòng khôi phụ | C |  | ĐANG LÀM |
-| DT2-015 | 65 file gần khớp 0,80–0,92 — ánh xạ khả năng cao đúng nhưng chưa ai chốt | C |  | ĐANG LÀM |
-| DT2-016 | 15 file từ đơn ZH nghi đọc sai + 4 file chưa kết luận — chờ nghe người thật | C |  | ĐANG LÀM |
+| DT2-014 | 64 file audio mồ côi thật (3,6%) — không xác định được nguồn sau 2 vòng khôi phụ | C |  | CHỜ NGHIỆM THU |
+| DT2-015 | 65 file gần khớp 0,80–0,92 — ánh xạ khả năng cao đúng nhưng chưa ai chốt | C |  | CHỜ NGHIỆM THU |
+| DT2-016 | 15 file từ đơn ZH nghi đọc sai + 4 file chưa kết luận — chờ nghe người thật | C |  | CHỜ NGHIỆM THU |
 | DT2-017 | 4 IPA tiếng Anh sai xác nhận (gồm 1 ca mất 2 nguyên âm) |  |  | CHƯA LÀM |
 | DT2-018 | Ký hiệu ɒ chỉ xuất hiện đúng 1 lần trong toàn bộ dữ liệu |  |  | CHƯA LÀM |
 | DT2-019 | Cache audio/strokes không có trần + không xin quyền lưu bền (nối YL-039) |  |  | CHƯA LÀM |

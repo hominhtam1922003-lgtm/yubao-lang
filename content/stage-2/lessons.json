@@ -77,7 +77,8 @@
           ],
           "answerHanzi": "画画"
         },
-        "audio": "audio/teacher-d0c0060535ef.mp3"
+        "audio": "audio/teacher-d0c0060535ef.mp3",
+        "audioSlow": "audio/slow-aa55a446995f.mp3"
       },
       {
         "id": "p-t9-2",
@@ -180,7 +181,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-de11c24e7935.mp3"
+        "audio": "audio/male-de11c24e7935.mp3",
+        "audioSlow": "audio/slow-c86aff1956bc.mp3"
       },
       {
         "speaker": "Linh",
@@ -189,7 +191,8 @@
         "pinyin": "nǐ xǐ huan huà huà ma? wǒ zhōu mò xǐ huan huà huà.",
         "vi": "Bạn có thích vẽ tranh không? Cuối tuần mình thích vẽ tranh.",
         "mode": "npc",
-        "audio": "audio/female-e5e99829cf2c.mp3"
+        "audio": "audio/female-e5e99829cf2c.mp3",
+        "audioSlow": "audio/slow-99aaf377f0b3.mp3"
       },
       {
         "speaker": "Yubao",
@@ -213,7 +216,8 @@
         "pinyin": "tài hǎo le! wǒ men zhōu mò qù gōng yuán, hǎo ma?",
         "vi": "Tuyệt quá! Cuối tuần chúng mình ra công viên nhé?",
         "mode": "npc",
-        "audio": "audio/female-34974aa37d8a.mp3"
+        "audio": "audio/female-34974aa37d8a.mp3",
+        "audioSlow": "audio/slow-b059c1067ae2.mp3"
       },
       {
         "speaker": "Yubao",
@@ -881,7 +885,8 @@
           ],
           "answerHanzi": "凉快"
         },
-        "audio": "audio/teacher-5697e5974e2e.mp3"
+        "audio": "audio/teacher-5697e5974e2e.mp3",
+        "audioSlow": "audio/slow-a3e1889ce7ad.mp3"
       },
       {
         "id": "p-t10-2",
@@ -1018,7 +1023,8 @@
         "pinyin": "xià tiān tài rè, qiū tiān hěn liáng kuai, wǒ xǐ huan qiū tiān!",
         "vi": "Mùa hè nóng quá, mùa thu rất mát, mình thích mùa thu!",
         "mode": "npc",
-        "audio": "audio/female-ca388e4d418f.mp3"
+        "audio": "audio/female-ca388e4d418f.mp3",
+        "audioSlow": "audio/slow-216b90649710.mp3"
       },
       {
         "speaker": "Yubao",
@@ -1639,7 +1645,8 @@
           "hanzi": "明天有考试，我在教室复习。",
           "pinyin": "míng tiān yǒu kǎo shì, wǒ zài jiào shì fù xí.",
           "vi": "Ngày mai có kỳ thi, mình ôn bài ở phòng học.",
-          "audio": "audio/teacher-87d1e639ac3c.mp3"
+          "audio": "audio/teacher-87d1e639ac3c.mp3",
+          "audioSlow": "audio/slow-46fc8131e9b5.mp3"
         }
       ]
     },
@@ -1757,7 +1764,8 @@
         "pinyin": "tóng xué men, míng tiān yǒu kǎo shì, nǐ men zhǔn bèi hǎo le ma?",
         "vi": "Các em ơi, ngày mai có bài kiểm tra, các em chuẩn bị xong chưa?",
         "mode": "npc",
-        "audio": "audio/formal-97a00506485f.mp3"
+        "audio": "audio/formal-97a00506485f.mp3",
+        "audioSlow": "audio/slow-7a6b6fce4e3c.mp3"
       },
       {
         "speaker": "Yubao",
@@ -1787,7 +1795,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-fe1693f173be.mp3"
+        "audio": "audio/male-fe1693f173be.mp3",
+        "audioSlow": "audio/slow-2752b23d946e.mp3"
       },
       {
         "speaker": "Cô Vương",
@@ -2591,7 +2600,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-d97b0fa1708e.mp3"
+        "audio": "audio/male-d97b0fa1708e.mp3",
+        "audioSlow": "audio/slow-ab9fda38dab9.mp3"
       },
       {
         "speaker": "Đồng nghiệp",
@@ -2623,7 +2633,8 @@
         "pinyin": "tài hǎo le! wǒ men qù hē kā fēi, hǎo ma?",
         "vi": "Tuyệt quá! Chúng mình đi uống cà phê nhé?",
         "mode": "npc",
-        "audio": "audio/female-0f5fc9786eae.mp3"
+        "audio": "audio/female-0f5fc9786eae.mp3",
+        "audioSlow": "audio/slow-3706c45a9940.mp3"
       },
       {
         "speaker": "Yubao",
@@ -4093,7 +4104,8 @@
           ],
           "answerHanzi": "空调"
         },
-        "audio": "audio/teacher-c5dc8c4c6d53.mp3"
+        "audio": "audio/teacher-c5dc8c4c6d53.mp3",
+        "audioSlow": "audio/slow-28e9c3b01f10.mp3"
       },
       {
         "id": "p-t14-2",
@@ -4166,7 +4178,8 @@
         "pinyin": "nǐ hǎo! fáng jiān zài sān lóu, lǐ miàn yǒu chuáng.",
         "vi": "Xin chào! Phòng ở tầng 3, bên trong có giường.",
         "mode": "npc",
-        "audio": "audio/female-92cc65343e22.mp3"
+        "audio": "audio/female-92cc65343e22.mp3",
+        "audioSlow": "audio/slow-345511268f95.mp3"
       },
       {
         "speaker": "Yubao",
@@ -4196,7 +4209,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-6037ef291ee9.mp3"
+        "audio": "audio/male-6037ef291ee9.mp3",
+        "audioSlow": "audio/slow-fe39e69b161f.mp3"
       },
       {
         "speaker": "Chủ nhà",
@@ -4853,7 +4867,8 @@
           "hanzi": "上网很快！",
           "pinyin": "shàng wǎng hěn kuài!",
           "vi": "Lên mạng nhanh lắm!",
-          "audio": "audio/teacher-c81a61dff321.mp3"
+          "audio": "audio/teacher-c81a61dff321.mp3",
+          "audioSlow": "audio/slow-c9a15563e797.mp3"
         }
       ]
     },
@@ -4898,7 +4913,8 @@
           ],
           "answerHanzi": "上网"
         },
-        "audio": "audio/teacher-fab7b99d357e.mp3"
+        "audio": "audio/teacher-fab7b99d357e.mp3",
+        "audioSlow": "audio/slow-ea0bc478b7e0.mp3"
       },
       {
         "id": "p-t15-2",
@@ -5025,7 +5041,8 @@
           "很",
           "快"
         ],
-        "audio": "audio/male-5a8aa5660c74.mp3"
+        "audio": "audio/male-5a8aa5660c74.mp3",
+        "audioSlow": "audio/slow-c9a15563e797.mp3"
       },
       {
         "speaker": "Linh",
@@ -5034,7 +5051,8 @@
         "pinyin": "qǐng gào su wǒ nǐ de fáng jiān zài jǐ lóu?",
         "vi": "Cho mình biết phòng bạn ở tầng mấy nhé?",
         "mode": "npc",
-        "audio": "audio/female-7f8c2b7a9ff3.mp3"
+        "audio": "audio/female-7f8c2b7a9ff3.mp3",
+        "audioSlow": "audio/slow-cee0474629ba.mp3"
       },
       {
         "speaker": "Yubao",
@@ -5118,7 +5136,8 @@
           }
         ],
         "answer": "照片",
-        "audio": "audio/teacher-3ce85b9a409a.mp3"
+        "audio": "audio/teacher-3ce85b9a409a.mp3",
+        "audioSlow": "audio/slow-9dd9579dfd31.mp3"
       },
       {
         "id": "ex-t15-3",
@@ -5774,7 +5793,8 @@
         "pinyin": "nǐ hǎo! wǒ sòng kuài dì. bāo guǒ shì nǐ de ma?",
         "vi": "Xin chào! Tôi giao hàng đây. Gói hàng là của bạn phải không?",
         "mode": "npc",
-        "audio": "audio/male-4484062e651d.mp3"
+        "audio": "audio/male-4484062e651d.mp3",
+        "audioSlow": "audio/slow-1a8e2deb9418.mp3"
       },
       {
         "speaker": "Yubao",
@@ -5828,7 +5848,8 @@
           "谢谢",
           "你"
         ],
-        "audio": "audio/male-a4339f10f623.mp3"
+        "audio": "audio/male-a4339f10f623.mp3",
+        "audioSlow": "audio/slow-77421cf63503.mp3"
       },
       {
         "speaker": "Linh",
@@ -5837,7 +5858,8 @@
         "pinyin": "Yubao, nǐ wǎng gòu de dōng xi sòng le ma? yòng yín háng kǎ fù kuǎn fāng biàn ma?",
         "vi": "Yubao ơi, đồ bạn mua online giao tới chưa? Trả bằng thẻ ngân hàng tiện không?",
         "mode": "npc",
-        "audio": "audio/female-0e2cbe89b627.mp3"
+        "audio": "audio/female-0e2cbe89b627.mp3",
+        "audioSlow": "audio/slow-d39017253553.mp3"
       },
       {
         "speaker": "Yubao",
@@ -6044,7 +6066,8 @@
         ],
         "expectedHanzi": "我在家！谢谢你！",
         "npcAudio": "audio/female-4ab43bd71b24.mp3",
-        "replyAudio": "audio/male-304eacb7298e.mp3"
+        "replyAudio": "audio/male-304eacb7298e.mp3",
+        "npcAudioSlow": "audio/slow-7989e6dac291.mp3"
       },
       {
         "npcHanzi": "你用银行卡付款吗？",
@@ -6462,7 +6485,8 @@
         ],
         "answer": "好，我们一起去吧。",
         "explainVi": "Câu hỏi hỏi về việc đi ăn, lựa chọn 'Được, chúng ta cùng đi thôi' là phản hồi hợp lý nhất về mặt ngữ nghĩa.",
-        "audio": "audio/female-28d1a2d58a25.mp3"
+        "audio": "audio/female-28d1a2d58a25.mp3",
+        "audioSlow": "audio/slow-63f7001f313b.mp3"
       },
       {
         "id": "st2-q2",
@@ -6492,7 +6516,8 @@
         ],
         "answer": "好的，学校见。",
         "explainVi": "Khi Yubao trả lời thời gian đến trường, Vương lão sư phản hồi bằng 'Được, hẹn gặp ở trường' là phù hợp nhất.",
-        "audio": "audio/female-b2ff3781db38.mp3"
+        "audio": "audio/female-b2ff3781db38.mp3",
+        "audioSlow": "audio/slow-c4f9846da1fa.mp3"
       },
       {
         "id": "st2-q3",

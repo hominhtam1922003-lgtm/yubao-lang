@@ -13,7 +13,8 @@
         "hanzi": "他把我错认为我妈妈了。",
         "pinyin": "tā bǎ wǒ cuò rèn wéi wǒ mā mā le.",
         "vi": "Anh ta đã nhận nhầm tôi thành mẹ tôi.",
-        "audio": "audio/teacher-02cd7f7d2c73.mp3"
+        "audio": "audio/teacher-02cd7f7d2c73.mp3",
+        "audioSlow": "audio/slow-3f85f878c023.mp3"
       }
     ],
     "audio": "audio/teacher-24c8be3d549b.mp3",
@@ -59,7 +60,8 @@
         "hanzi": "今天有一件很重要的事情。",
         "pinyin": "jīn tiān yǒu yí jiàn hěn zhòng yào de shì qing.",
         "vi": "Hôm nay có một việc rất quan trọng.",
-        "audio": "audio/teacher-cfde638758a0.mp3"
+        "audio": "audio/teacher-cfde638758a0.mp3",
+        "audioSlow": "audio/slow-c63a14cef75a.mp3"
       }
     ],
     "audio": "audio/teacher-9baebe70ba47.mp3",
@@ -82,13 +84,15 @@
         "hanzi": "今天的篮球比赛太精彩了！",
         "pinyin": "jīn tiān de lán qiú bǐ sài tài jīng cǎi le!",
         "vi": "Trận bóng rổ hôm nay đặc sắc quá!",
-        "audio": "audio/teacher-14c41dc1997c.mp3"
+        "audio": "audio/teacher-14c41dc1997c.mp3",
+        "audioSlow": "audio/slow-c8024d979381.mp3"
       },
       {
         "hanzi": "小明参加了学校的跑步比赛。",
         "pinyin": "Xiǎo Míng cān jiā le xué xiào de pǎo bù bǐ sài.",
         "vi": "Tiểu Minh tham gia giải chạy bộ của trường.",
-        "audio": "audio/teacher-7c1904127a48.mp3"
+        "audio": "audio/teacher-7c1904127a48.mp3",
+        "audioSlow": "audio/slow-4bc634e61f92.mp3"
       }
     ],
     "audio": "audio/teacher-a18beded0a9d.mp3",
@@ -117,7 +121,8 @@
         "hanzi": "妈妈总是很担心我的身体。",
         "pinyin": "mā ma zǒng shì hěn dān xīn wǒ de shēn tǐ.",
         "vi": "Mẹ lúc nào cũng lo cho sức khỏe của mình.",
-        "audio": "audio/teacher-52d2468b4999.mp3"
+        "audio": "audio/teacher-52d2468b4999.mp3",
+        "audioSlow": "audio/slow-b25268438f96.mp3"
       }
     ],
     "audio": "audio/teacher-96b69a663ee5.mp3",
@@ -146,7 +151,8 @@
         "hanzi": "大家的关系越来越好了。",
         "pinyin": "dà jiā de guān xi yuè lái yuè hǎo le.",
         "vi": "Mối quan hệ của mọi người ngày càng thân hơn.",
-        "audio": "audio/teacher-ac7a31539dfe.mp3"
+        "audio": "audio/teacher-ac7a31539dfe.mp3",
+        "audioSlow": "audio/slow-b0e030ad37fc.mp3"
       }
     ],
     "audio": "audio/teacher-5563d7eb306e.mp3",
@@ -169,7 +175,8 @@
         "hanzi": "出门旅游一定要注意安全！",
         "pinyin": "chū mén lǚ yóu yí dìng yào zhù yì ān quán!",
         "vi": "Ra ngoài du lịch nhất định phải chú ý an toàn!",
-        "audio": "audio/teacher-6b52cca5e63c.mp3"
+        "audio": "audio/teacher-6b52cca5e63c.mp3",
+        "audioSlow": "audio/slow-79138a1bdc39.mp3"
       },
       {
         "hanzi": "坐高铁又快又安全。",
@@ -198,13 +205,15 @@
         "hanzi": "大家决定周六一起看电影。",
         "pinyin": "dà jiā jué dìng zhōu liù yì qǐ kàn diàn yǐng.",
         "vi": "Mọi người quyết định thứ Bảy cùng đi xem phim.",
-        "audio": "audio/teacher-04d94fce7a9a.mp3"
+        "audio": "audio/teacher-04d94fce7a9a.mp3",
+        "audioSlow": "audio/slow-8b843b40d974.mp3"
       },
       {
         "hanzi": "这是一个很好的决定！",
         "pinyin": "zhè shì yí gè hěn hǎo de jué dìng!",
         "vi": "Đây là một quyết định rất tuyệt!",
-        "audio": "audio/teacher-acf6f8b809ae.mp3"
+        "audio": "audio/teacher-acf6f8b809ae.mp3",
+        "audioSlow": "audio/slow-fb9672441095.mp3"
       }
     ],
     "audio": "audio/teacher-810617b6bbee.mp3",
@@ -227,13 +236,15 @@
         "hanzi": "坐火车去旅游是个不错的选择。",
         "pinyin": "zuò huǒ chē qù lǚ yóu shì gè bú cuò de xuǎn zé.",
         "vi": "Đi du lịch bằng tàu hỏa là một lựa chọn rất ổn.",
-        "audio": "audio/teacher-1855476a6b7e.mp3"
+        "audio": "audio/teacher-1855476a6b7e.mp3",
+        "audioSlow": "audio/slow-2a3e7494ecb4.mp3"
       },
       {
         "hanzi": "我们可以选择周六或者周日出发。",
         "pinyin": "wǒ men kě yǐ xuǎn zé zhōu liù huò zhě zhōu rì chū fā.",
         "vi": "Chúng mình có thể chọn xuất phát thứ Bảy hoặc Chủ nhật.",
-        "audio": "audio/teacher-aa6f1582f6b1.mp3"
+        "audio": "audio/teacher-aa6f1582f6b1.mp3",
+        "audioSlow": "audio/slow-e362eaf1123d.mp3"
       }
     ],
     "audio": "audio/teacher-51c386a61ec8.mp3",
@@ -256,7 +267,8 @@
         "hanzi": "这次旅行是了解文化的好机会。",
         "pinyin": "zhè cì lǚ xíng shì liǎo jiě wén huà de hǎo jī huì.",
         "vi": "Chuyến đi này là cơ hội tốt để tìm hiểu văn hóa.",
-        "audio": "audio/teacher-0e5123d7916d.mp3"
+        "audio": "audio/teacher-0e5123d7916d.mp3",
+        "audioSlow": "audio/slow-b1a15b9ee470.mp3"
       },
       {
         "hanzi": "有机会欢迎你去越南玩！",
@@ -285,13 +297,15 @@
         "hanzi": "其实学中文并没有想象中那么难。",
         "pinyin": "qí shí xué Zhōng wén bìng méi yǒu xiǎng xiàng zhōng nà me nán.",
         "vi": "Thực ra học tiếng Trung không hề khó như tưởng tượng đâu.",
-        "audio": "audio/teacher-6ece68865373.mp3"
+        "audio": "audio/teacher-6ece68865373.mp3",
+        "audioSlow": "audio/slow-aaeba7795ce5.mp3"
       },
       {
         "hanzi": "其实礼物一直在我的背包里！",
         "pinyin": "qí shí lǐ wù yì zhí zài wǒ de bēi bāo lǐ!",
         "vi": "Thực ra món quà vẫn luôn ở trong ba lô của mình!",
-        "audio": "audio/teacher-a378339c16ff.mp3"
+        "audio": "audio/teacher-a378339c16ff.mp3",
+        "audioSlow": "audio/slow-5034eab1c8b1.mp3"
       }
     ],
     "audio": "audio/teacher-17738bc9f519.mp3",
@@ -314,13 +328,15 @@
         "hanzi": "别担心，这个问题很快就能解决。",
         "pinyin": "bié dān xīn, zhè gè wèn tí hěn kuài jiù néng jiě jué.",
         "vi": "Đừng lo, vấn đề này rất nhanh sẽ giải quyết được thôi.",
-        "audio": "audio/teacher-8f75c828f117.mp3"
+        "audio": "audio/teacher-8f75c828f117.mp3",
+        "audioSlow": "audio/slow-ba08a78ca6d7.mp3"
       },
       {
         "hanzi": "大家一起想办法解决了困难。",
         "pinyin": "dà jiā yì qǐ xiǎng bàn fǎ jiě jué le kùn nan.",
         "vi": "Mọi người cùng nghĩ cách giải quyết khó khăn.",
-        "audio": "audio/teacher-7ff21a7366f8.mp3"
+        "audio": "audio/teacher-7ff21a7366f8.mp3",
+        "audioSlow": "audio/slow-81ceadc90ea0.mp3"
       }
     ],
     "audio": "audio/teacher-0b244bf3ba77.mp3",
@@ -472,7 +488,8 @@
         "hanzi": "上车前，他突然发现手机不见了。",
         "pinyin": "shàng chē qián, tā tū rán fā xiàn shǒu jī bú jiàn le.",
         "vi": "Trước khi lên tàu, cậu ấy bỗng phát hiện không thấy điện thoại đâu.",
-        "audio": "audio/teacher-955fae037800.mp3"
+        "audio": "audio/teacher-955fae037800.mp3",
+        "audioSlow": "audio/slow-71a6bb73f891.mp3"
       },
       {
         "hanzi": "天气突然变冷了。",
@@ -501,7 +518,8 @@
         "hanzi": "我在检查这里有没有激光警报装置。",
         "pinyin": "wǒ zài jiǎn chá zhè lǐ yǒu méi yǒu jī guāng jǐng bào zhuāng zhì.",
         "vi": "Tôi đang kiểm tra xem ở đây có thiết bị báo động laser hay không.",
-        "audio": "audio/teacher-681f6ba5b365.mp3"
+        "audio": "audio/teacher-681f6ba5b365.mp3",
+        "audioSlow": "audio/slow-a18a00ec9ec8.mp3"
       }
     ],
     "audio": "audio/teacher-4e852d2b84ee.mp3",
@@ -541,13 +559,15 @@
         "hanzi": "这部电影的音乐太好听了！",
         "pinyin": "zhè bù diàn yǐng de yīn yuè tài hǎo tīng le!",
         "vi": "Nhạc của bộ phim này hay quá trời!",
-        "audio": "audio/teacher-ef3b9cb46372.mp3"
+        "audio": "audio/teacher-ef3b9cb46372.mp3",
+        "audioSlow": "audio/slow-d246a8630b46.mp3"
       },
       {
         "hanzi": "学习累了我就听一会儿音乐。",
         "pinyin": "xué xí lèi le wǒ jiù tīng yí huìr yīn yuè.",
         "vi": "Học mệt thì mình nghe nhạc một lát.",
-        "audio": "audio/teacher-dec1193046a4.mp3"
+        "audio": "audio/teacher-dec1193046a4.mp3",
+        "audioSlow": "audio/slow-3ff6fd1865e6.mp3"
       }
     ],
     "audio": "audio/teacher-5a2c170fbe25.mp3",
@@ -570,7 +590,8 @@
         "hanzi": "他还没有把情况了解清楚就急忙发表意见。",
         "pinyin": "tā hái méi yǒu bǎ qíng kuàng liǎo jiě qīng chǔ jiù jí máng fā biǎo yì jiàn.",
         "vi": "Anh ta chưa biết rõ tình hình đã phát biểu ý kiến ngay.",
-        "audio": "audio/teacher-3f9e992afc5a.mp3"
+        "audio": "audio/teacher-3f9e992afc5a.mp3",
+        "audioSlow": "audio/slow-eaa39ce9c28c.mp3"
       }
     ],
     "audio": "audio/teacher-2e4c30b719d5.mp3",
@@ -596,7 +617,8 @@
         "hanzi": "奶奶小时候常给我讲故事。",
         "pinyin": "nǎi nai xiǎo shí hou cháng gěi wǒ jiǎng gù shi.",
         "vi": "Hồi nhỏ bà thường kể chuyện cho mình nghe.",
-        "audio": "audio/teacher-2be9585376b9.mp3"
+        "audio": "audio/teacher-2be9585376b9.mp3",
+        "audioSlow": "audio/slow-b4fb0da6b56d.mp3"
       }
     ],
     "audio": "audio/teacher-7334e4cbf525.mp3",
@@ -683,7 +705,8 @@
         "hanzi": "请问可以把声音调大一点儿吗？",
         "pinyin": "qǐng wèn kě yǐ bǎ shēng yīn tiáo dà yì diǎnr ma?",
         "vi": "Bạn có thể chỉnh âm lượng to lên chút không?",
-        "audio": "audio/teacher-3e339635e130.mp3"
+        "audio": "audio/teacher-3e339635e130.mp3",
+        "audioSlow": "audio/slow-20a0358be986.mp3"
       }
     ],
     "audio": "audio/teacher-68630f328ddc.mp3",
@@ -706,7 +729,8 @@
         "hanzi": "我周末爱看中国音乐节目。",
         "pinyin": "wǒ zhōu mò ài kàn Zhōng guó yīn yuè jié mù.",
         "vi": "Cuối tuần mình thích xem chương trình âm nhạc Trung Quốc.",
-        "audio": "audio/teacher-315f34f3d4a6.mp3"
+        "audio": "audio/teacher-315f34f3d4a6.mp3",
+        "audioSlow": "audio/slow-edc054c4cff1.mp3"
       },
       {
         "hanzi": "今晚的节目太精彩了！",
@@ -813,7 +837,8 @@
         "hanzi": "据说山上的天气变化很快。",
         "pinyin": "jù shuō shān shàng de tiān qì biàn huà hěn kuài.",
         "vi": "Nghe nói thời tiết trên núi thay đổi rất nhanh.",
-        "audio": "audio/teacher-97203f81e2e0.mp3"
+        "audio": "audio/teacher-97203f81e2e0.mp3",
+        "audioSlow": "audio/slow-b46688005120.mp3"
       }
     ],
     "audio": "audio/teacher-0bba5e6b1609.mp3",
@@ -833,13 +858,15 @@
         "hanzi": "不好意思，我忘记带雨伞了。",
         "pinyin": "bù hǎo yì si, wǒ wàng jì dài yǔ sǎn le.",
         "vi": "Ngại quá, mình quên mang ô rồi.",
-        "audio": "audio/teacher-18d69b203c78.mp3"
+        "audio": "audio/teacher-18d69b203c78.mp3",
+        "audioSlow": "audio/slow-e66d76d22fe9.mp3"
       },
       {
         "hanzi": "我永远不会忘记这次旅行！",
         "pinyin": "wǒ yǒng yuǎn bú huì wàng jì zhè cì lǚ xíng!",
         "vi": "Mình sẽ không bao giờ quên chuyến du lịch này!",
-        "audio": "audio/teacher-8d02776d819a.mp3"
+        "audio": "audio/teacher-8d02776d819a.mp3",
+        "audioSlow": "audio/slow-d0ff27242a4e.mp3"
       }
     ],
     "audio": "audio/teacher-bf184ff8a64f.mp3",
@@ -911,13 +938,15 @@
         "hanzi": "我对中国传统文化很感兴趣。",
         "pinyin": "wǒ duì Zhōng guó chuán tǒng wén huà hěn gǎn xìng qù.",
         "vi": "Mình rất hứng thú với văn hóa truyền thống Trung Quốc.",
-        "audio": "audio/teacher-9d4c4aa94da2.mp3"
+        "audio": "audio/teacher-9d4c4aa94da2.mp3",
+        "audioSlow": "audio/slow-29f2b45a4c6f.mp3"
       },
       {
         "hanzi": "学习语言也是在学习文化。",
         "pinyin": "xué xí yǔ yán yě shì zài xué xí wén huà.",
         "vi": "Học ngôn ngữ cũng chính là học văn hóa.",
-        "audio": "audio/teacher-02bb5d3b8879.mp3"
+        "audio": "audio/teacher-02bb5d3b8879.mp3",
+        "audioSlow": "audio/slow-e9deae50d342.mp3"
       }
     ],
     "audio": "audio/teacher-d61e7838cad1.mp3",
@@ -940,7 +969,8 @@
         "hanzi": "我想买一份礼物送给妈妈。",
         "pinyin": "wǒ xiǎng mǎi yí fèn lǐ wù sòng gěi mā ma.",
         "vi": "Mình muốn mua một món quà tặng mẹ.",
-        "audio": "audio/teacher-d78452d9a185.mp3"
+        "audio": "audio/teacher-d78452d9a185.mp3",
+        "audioSlow": "audio/slow-87a501664968.mp3"
       },
       {
         "hanzi": "这份礼物太可爱了！",
@@ -1018,7 +1048,8 @@
         "hanzi": "中国和越南有很多相似的传统节日。",
         "pinyin": "Zhōng guó hé Yuè nán yǒu hěn duō xiāng sì de chuán tǒng jié rì.",
         "vi": "Trung Quốc và Việt Nam có rất nhiều ngày lễ truyền thống giống nhau.",
-        "audio": "audio/teacher-d0c31d3ef82b.mp3"
+        "audio": "audio/teacher-d0c31d3ef82b.mp3",
+        "audioSlow": "audio/slow-4a4aff95a337.mp3"
       },
       {
         "hanzi": "祝大家节日快乐！",
@@ -1047,7 +1078,8 @@
         "hanzi": "用手机地图找路非常方便。",
         "pinyin": "yòng shǒu jī dì tú zhǎo lù fēi cháng fāng biàn.",
         "vi": "Dùng bản đồ điện thoại tìm đường rất tiện.",
-        "audio": "audio/teacher-cc9addc3b5bb.mp3"
+        "audio": "audio/teacher-cc9addc3b5bb.mp3",
+        "audioSlow": "audio/slow-3c5d0d85f9fa.mp3"
       },
       {
         "hanzi": "请问，酒店在地图的哪里？",
@@ -1076,13 +1108,15 @@
         "hanzi": "今天路上堵车，我差点迟到了。",
         "pinyin": "jīn tiān lù shang dǔ chē, wǒ chà diǎn chí dào le.",
         "vi": "Hôm nay tắc đường, suýt nữa mình đến muộn.",
-        "audio": "audio/teacher-d1d6955986d8.mp3"
+        "audio": "audio/teacher-d1d6955986d8.mp3",
+        "audioSlow": "audio/slow-c3a3300c5da1.mp3"
       },
       {
         "hanzi": "明天的约会千万别迟到哦！",
         "pinyin": "míng tiān de yuē huì qiān wàn bié chí dào o!",
         "vi": "Buổi hẹn ngày mai nhất định đừng đến muộn nha!",
-        "audio": "audio/teacher-117e4e2e8a59.mp3"
+        "audio": "audio/teacher-117e4e2e8a59.mp3",
+        "audioSlow": "audio/slow-c1766d8bd60e.mp3"
       }
     ],
     "audio": "audio/teacher-b40d3ea878b0.mp3",
@@ -1105,13 +1139,15 @@
         "hanzi": "你的行李收拾好了吗？",
         "pinyin": "nǐ de xíng li shōu shi hǎo le ma?",
         "vi": "Hành lý của bạn xếp xong chưa?",
-        "audio": "audio/teacher-5b1cf09cfece.mp3"
+        "audio": "audio/teacher-5b1cf09cfece.mp3",
+        "audioSlow": "audio/slow-afa09d0acfca.mp3"
       },
       {
         "hanzi": "请问可以把行李放在这里吗？",
         "pinyin": "qǐng wèn kě yǐ bǎ xíng li fàng zài zhè lǐ ma?",
         "vi": "Xin hỏi có thể gửi hành lý ở đây không ạ?",
-        "audio": "audio/teacher-627fca875b58.mp3"
+        "audio": "audio/teacher-627fca875b58.mp3",
+        "audioSlow": "audio/slow-12be9519eca0.mp3"
       }
     ],
     "audio": "audio/teacher-c02af6b781b8.mp3",
@@ -1203,7 +1239,8 @@
         "hanzi": "一个人要为他的行为负责。",
         "pinyin": "yí gè rén yào wèi tā de xíng wéi fù zé.",
         "vi": "Một người phải có trách nhiệm với những hành động của mình.",
-        "audio": "audio/teacher-cb87bf5b17cb.mp3"
+        "audio": "audio/teacher-cb87bf5b17cb.mp3",
+        "audioSlow": "audio/slow-4439c247bb2b.mp3"
       }
     ],
     "audio": "audio/teacher-3adda8fbc690.mp3",
@@ -1223,7 +1260,8 @@
         "hanzi": "变量的声明在C和C++中极其重要。",
         "pinyin": "biàn liàng de shēng míng zài C hé C++ zhōng jí qí zhòng yào.",
         "vi": "Khai báo biến trong C/C++ vô cùng quan trọng.",
-        "audio": "audio/teacher-ebe72cea09cb.mp3"
+        "audio": "audio/teacher-ebe72cea09cb.mp3",
+        "audioSlow": "audio/slow-d4f1b1ee8260.mp3"
       }
     ],
     "audio": "audio/teacher-c0c892b55398.mp3",
@@ -1243,7 +1281,8 @@
         "hanzi": "如果我可以像那样的话...",
         "pinyin": "rú guǒ wǒ kě yǐ xiàng nà yàng de huà...",
         "vi": "Giá mà tôi cũng như vậy...",
-        "audio": "audio/teacher-b99bbce07891.mp3"
+        "audio": "audio/teacher-b99bbce07891.mp3",
+        "audioSlow": "audio/slow-4e6d13d7e7b8.mp3"
       }
     ],
     "audio": "audio/teacher-0759989c656d.mp3",
@@ -1323,7 +1362,8 @@
         "hanzi": "你的车很快，但是我的更快。",
         "pinyin": "nǐ de chē hěn kuài, dàn shì wǒ de gèng kuài.",
         "vi": "Xe của mày rất nhanh, nhưng xe của tao nhanh hơn.",
-        "audio": "audio/teacher-35a3785f3597.mp3"
+        "audio": "audio/teacher-35a3785f3597.mp3",
+        "audioSlow": "audio/slow-0a301ddf41e0.mp3"
       }
     ],
     "audio": "audio/teacher-8afc01326dfb.mp3",
@@ -1343,7 +1383,8 @@
         "hanzi": "我们的眼睛需要时间来适应黑暗。",
         "pinyin": "wǒ men de yǎn jīng xū yào shí jiān lái shì yìng hēi àn.",
         "vi": "Mắt của chúng ta cần thời gian để điều chỉnh với bóng tối.",
-        "audio": "audio/teacher-45e9e1300344.mp3"
+        "audio": "audio/teacher-45e9e1300344.mp3",
+        "audioSlow": "audio/slow-8a60ef41f760.mp3"
       }
     ],
     "audio": "audio/teacher-39d3a0c97f75.mp3",
@@ -1363,7 +1404,8 @@
         "hanzi": "我不知道应该说什么才好。",
         "pinyin": "wǒ bù zhī dào yīng gāi shuō shén me cái hǎo.",
         "vi": "Tôi hết lời để nói.",
-        "audio": "audio/teacher-3358b4b11d65.mp3"
+        "audio": "audio/teacher-3358b4b11d65.mp3",
+        "audioSlow": "audio/slow-9396206b8c3a.mp3"
       }
     ],
     "audio": "audio/teacher-28978aa8c0af.mp3",
@@ -1383,7 +1425,8 @@
         "hanzi": "如果我可以像那样的话...",
         "pinyin": "rú guǒ wǒ kě yǐ xiàng nà yàng de huà...",
         "vi": "Giá mà tôi cũng như vậy...",
-        "audio": "audio/teacher-b99bbce07891.mp3"
+        "audio": "audio/teacher-b99bbce07891.mp3",
+        "audioSlow": "audio/slow-4e6d13d7e7b8.mp3"
       }
     ],
     "audio": "audio/teacher-aae428ba7134.mp3",
@@ -1403,7 +1446,8 @@
         "hanzi": "帕克夫人面带微笑向他打招呼。",
         "pinyin": "pà kè fū rén miàn dài wēi xiào xiàng tā dǎ zhāo hū.",
         "vi": "Bà Parker mỉm cười chào anh ấy.",
-        "audio": "audio/teacher-fa345fb37c16.mp3"
+        "audio": "audio/teacher-fa345fb37c16.mp3",
+        "audioSlow": "audio/slow-7f2cb88d0452.mp3"
       }
     ],
     "audio": "audio/teacher-ac3c9441737d.mp3",
@@ -1443,7 +1487,8 @@
         "hanzi": "我认为这个消息应该通知大家。",
         "pinyin": "wǒ rèn wéi zhè ge xiāo xī yīng gāi tōng zhī dà jiā.",
         "vi": "Tôi thấy tin đó nên báo cho mọi người biết.",
-        "audio": "audio/teacher-f00866631237.mp3"
+        "audio": "audio/teacher-f00866631237.mp3",
+        "audioSlow": "audio/slow-a67dbf497ddf.mp3"
       }
     ],
     "audio": "audio/teacher-726828f14eed.mp3",
@@ -1463,7 +1508,8 @@
         "hanzi": "她给了她父亲一条领带。",
         "pinyin": "tā gěi le tā fù qīn yī tiáo lǐng dài.",
         "vi": "Cô ấy đã đưa cho bố cô một chiếc cà vạt.",
-        "audio": "audio/teacher-d3b1d0dc6984.mp3"
+        "audio": "audio/teacher-d3b1d0dc6984.mp3",
+        "audioSlow": "audio/slow-b60416a5597b.mp3"
       }
     ],
     "audio": "audio/teacher-5eb856bd87a8.mp3",
@@ -1503,13 +1549,15 @@
         "hanzi": "我发现这家店的奶茶特别好喝。",
         "pinyin": "wǒ fā xiàn zhè jiā diàn de nǎi chá tè bié hǎo hē.",
         "vi": "Mình phát hiện trà sữa quán này uống ngon đặc biệt.",
-        "audio": "audio/teacher-8b3df2a59b70.mp3"
+        "audio": "audio/teacher-8b3df2a59b70.mp3",
+        "audioSlow": "audio/slow-3177660e6f6d.mp3"
       },
       {
         "hanzi": "下车后我们才发现拿错了包。",
         "pinyin": "xià chē hòu wǒ men cái fā xiàn ná cuò le bāo.",
         "vi": "Xuống tàu xong tụi mình mới phát hiện cầm nhầm túi.",
-        "audio": "audio/teacher-965d50f9c8c9.mp3"
+        "audio": "audio/teacher-965d50f9c8c9.mp3",
+        "audioSlow": "audio/slow-882000fb21f7.mp3"
       }
     ],
     "audio": "audio/teacher-c8becbf85f5e.mp3",
@@ -1532,7 +1580,8 @@
         "hanzi": "到了最后，大家一定要靠自己学习。",
         "pinyin": "dào le zuì hòu, dà jiā yí dìng yào kào zì jǐ xué xí.",
         "vi": "Rốt cuộc, ai cũng phải tự học thôi.",
-        "audio": "audio/teacher-5d2acbca042b.mp3"
+        "audio": "audio/teacher-5d2acbca042b.mp3",
+        "audioSlow": "audio/slow-b83feb7a2573.mp3"
       }
     ],
     "audio": "audio/teacher-3157c3e25fdd.mp3",
@@ -1572,7 +1621,8 @@
         "hanzi": "不要担心，我会一直在你身边。",
         "pinyin": "bú yào dān xīn, wǒ huì yì zhí zài nǐ shēn biān.",
         "vi": "Đừng lo lắng, anh sẽ luôn ở bên em.",
-        "audio": "audio/teacher-23b6223dc36c.mp3"
+        "audio": "audio/teacher-23b6223dc36c.mp3",
+        "audioSlow": "audio/slow-26565a6813da.mp3"
       }
     ],
     "audio": "audio/teacher-f3a9cadd679c.mp3",
@@ -1592,7 +1642,8 @@
         "hanzi": "不要再让这种事发生了！",
         "pinyin": "bú yào zài ràng zhè zhǒng shì fā shēng le!",
         "vi": "Đừng để chuyện này tái diễn nữa nhé!",
-        "audio": "audio/teacher-a7ad0f6100c4.mp3"
+        "audio": "audio/teacher-a7ad0f6100c4.mp3",
+        "audioSlow": "audio/slow-709432e69653.mp3"
       }
     ],
     "audio": "audio/teacher-2b04dfb6ca47.mp3",
@@ -1612,7 +1663,8 @@
         "hanzi": "援救人员为了找到孩子，仔细搜索了那个区域。",
         "pinyin": "yuán jiù rén yuán wèi le zhǎo dào hái zi, zǐ xì sōu suǒ le nà ge qū yù.",
         "vi": "Đội cứu hộ đã lùng sục khắp khu vực đó để tìm đứa trẻ.",
-        "audio": "audio/teacher-2465a2e2bac3.mp3"
+        "audio": "audio/teacher-2465a2e2bac3.mp3",
+        "audioSlow": "audio/slow-af43a44c875e.mp3"
       }
     ],
     "audio": "audio/teacher-07344f5f7c5e.mp3",
@@ -1632,7 +1684,8 @@
         "hanzi": "这个班里没有人像Bill一样高。",
         "pinyin": "zhè ge bān lǐ méi yǒu rén xiàng Bill yī yàng gāo.",
         "vi": "Trong lớp này không có người cao như Bill.",
-        "audio": "audio/teacher-74e4c89a2c5a.mp3"
+        "audio": "audio/teacher-74e4c89a2c5a.mp3",
+        "audioSlow": "audio/slow-871be9f6f417.mp3"
       }
     ],
     "audio": "audio/teacher-cfde66c0eb4e.mp3",
@@ -1652,7 +1705,8 @@
         "hanzi": "我只是不知道应该说什么而已……",
         "pinyin": "wǒ zhǐ shì bù zhī dào yīng gāi shuō shén me ér yǐ ……",
         "vi": "Tôi không biết nên nói gì cả...",
-        "audio": "audio/teacher-5e78d88c6b74.mp3"
+        "audio": "audio/teacher-5e78d88c6b74.mp3",
+        "audioSlow": "audio/slow-150c07dd3b63.mp3"
       }
     ],
     "audio": "audio/teacher-b8a93138f803.mp3",
@@ -1752,7 +1806,8 @@
         "hanzi": "我爱你胜过其他任何一个人。",
         "pinyin": "wǒ ài nǐ shèng guò qí tā rèn hé yí gè rén.",
         "vi": "Anh yêu thương em nhiều hơn ai hết.",
-        "audio": "audio/teacher-6a932d995c79.mp3"
+        "audio": "audio/teacher-6a932d995c79.mp3",
+        "audioSlow": "audio/slow-f55ade797f4a.mp3"
       }
     ],
     "audio": "audio/teacher-b6fbc4e4e7d5.mp3",
@@ -1772,7 +1827,8 @@
         "hanzi": "一个人要为他的行为负责。",
         "pinyin": "yí gè rén yào wèi tā de xíng wéi fù zé.",
         "vi": "Một người phải có trách nhiệm với những hành động của mình.",
-        "audio": "audio/teacher-cb87bf5b17cb.mp3"
+        "audio": "audio/teacher-cb87bf5b17cb.mp3",
+        "audioSlow": "audio/slow-4439c247bb2b.mp3"
       }
     ],
     "audio": "audio/teacher-74935055740c.mp3",
@@ -1792,7 +1848,8 @@
         "hanzi": "她拥抱了一下儿子，然后让他上床睡觉。",
         "pinyin": "tā yōng bào le yī xià ér zi, rán hòu ràng tā shàng chuáng shuì jiào.",
         "vi": "Cô ấy ôm con vào lòng, sau đó để nó ngủ trên giường.",
-        "audio": "audio/teacher-0b3dd4fa70dc.mp3"
+        "audio": "audio/teacher-0b3dd4fa70dc.mp3",
+        "audioSlow": "audio/slow-ecb7df77de2c.mp3"
       }
     ],
     "audio": "audio/teacher-a971437ebcc8.mp3",
@@ -1832,7 +1889,8 @@
         "hanzi": "他在城市里一直受到噪音或者其他的干扰。",
         "pinyin": "tā zài chéng shì lǐ yì zhí shòu dào zào yīn huò zhě qí tā de gān rǎo.",
         "vi": "Bạn ấy luôn bị tiếng ồn và các thứ khác làm phiền ở thành phố.",
-        "audio": "audio/teacher-f63dd7cddac2.mp3"
+        "audio": "audio/teacher-f63dd7cddac2.mp3",
+        "audioSlow": "audio/slow-75a45ed06156.mp3"
       }
     ],
     "audio": "audio/teacher-6432653d74bf.mp3",
@@ -1852,7 +1910,8 @@
         "hanzi": "得不到的东西就最想得到。",
         "pinyin": "dé bú dào de dōng xī jiù zuì xiǎng de dào.",
         "vi": "Cái gì không có được thì mình lại càng muốn có.",
-        "audio": "audio/teacher-2b785a87772b.mp3"
+        "audio": "audio/teacher-2b785a87772b.mp3",
+        "audioSlow": "audio/slow-4bb1a0a2771a.mp3"
       }
     ],
     "audio": "audio/teacher-4aedb829c5fd.mp3",
@@ -1892,7 +1951,8 @@
         "hanzi": "总的来说，这部电影从剧本到银幕是成功的。",
         "pinyin": "zǒng de lái shuō, zhè bù diàn yǐng cóng jù běn dào yín mù shì chéng gōng de.",
         "vi": "Nói tóm lại, bộ phim này từ kịch bản đến cách trình chiếu đều thành công.",
-        "audio": "audio/teacher-0defb16f6276.mp3"
+        "audio": "audio/teacher-0defb16f6276.mp3",
+        "audioSlow": "audio/slow-50886d87bfb4.mp3"
       }
     ],
     "audio": "audio/teacher-4aacdd027de5.mp3",
@@ -1912,7 +1972,8 @@
         "hanzi": "在某种程度上我能了解你。",
         "pinyin": "zài mǒu zhǒng chéng dù shàng wǒ néng liǎo jiě nǐ.",
         "vi": "Tôi có thể hiểu bạn ở mức độ nào đó.",
-        "audio": "audio/teacher-ee148abe078b.mp3"
+        "audio": "audio/teacher-ee148abe078b.mp3",
+        "audioSlow": "audio/slow-4a54481dffe6.mp3"
       }
     ],
     "audio": "audio/teacher-c9ee9a5727e7.mp3",
@@ -1992,7 +2053,8 @@
         "hanzi": "他在城市里一直受到噪音或者其他的干扰。",
         "pinyin": "tā zài chéng shì lǐ yì zhí shòu dào zào yīn huò zhě qí tā de gān rǎo.",
         "vi": "Bạn ấy luôn bị tiếng ồn và các thứ khác làm phiền ở thành phố.",
-        "audio": "audio/teacher-f63dd7cddac2.mp3"
+        "audio": "audio/teacher-f63dd7cddac2.mp3",
+        "audioSlow": "audio/slow-75a45ed06156.mp3"
       }
     ],
     "audio": "audio/teacher-2b850219ea4a.mp3",
@@ -2012,7 +2074,8 @@
         "hanzi": "他把自己化装成一个女人。",
         "pinyin": "tā bǎ zì jǐ huà zhuāng chéng yī gè nǚ rén.",
         "vi": "Anh ấy đã đóng giả làm con gái.",
-        "audio": "audio/teacher-3372fcf598bd.mp3"
+        "audio": "audio/teacher-3372fcf598bd.mp3",
+        "audioSlow": "audio/slow-440e53379bf2.mp3"
       }
     ],
     "audio": "audio/teacher-da1e917ad336.mp3",
@@ -2032,7 +2095,8 @@
         "hanzi": "汤姆不能把他的真实感受告诉玛丽。",
         "pinyin": "tāng mǔ bù néng bǎ tā de zhēn shí gǎn shòu gào sù mǎ lì.",
         "vi": "Tom không nói được với Mary cảm xúc thực sự của anh ấy.",
-        "audio": "audio/teacher-ee4a7ceb1b85.mp3"
+        "audio": "audio/teacher-ee4a7ceb1b85.mp3",
+        "audioSlow": "audio/slow-bfab16f25518.mp3"
       }
     ],
     "audio": "audio/teacher-4ae405baf8ad.mp3",
@@ -2052,7 +2116,8 @@
         "hanzi": "他只是责怪别人，从不自责。",
         "pinyin": "tā zhǐ shì zé guài bié rén, cóng bù zì zé.",
         "vi": "Anh chỉ trách người chứ không trách mình.",
-        "audio": "audio/teacher-5dba7e7ac4a0.mp3"
+        "audio": "audio/teacher-5dba7e7ac4a0.mp3",
+        "audioSlow": "audio/slow-e818b475a06d.mp3"
       }
     ],
     "audio": "audio/teacher-a6d160f51f49.mp3",
@@ -2112,7 +2177,8 @@
         "hanzi": "在企业整顿中，要坚持高标准，严要求，防止走过场。",
         "pinyin": "zài qǐ yè zhěng dùn zhōng, yào jiān chí gāo biāo zhǔn, yán yāo qiú, fáng zhǐ zǒu guò chǎng.",
         "vi": "Trong lúc doanh nghiệp đang tổ chức lại, phải kiên trì với tiêu chuẩn cao, yêu cầu nghiêm ngặt, ngăn chặn việc làm chiếu lệ hời hợt.",
-        "audio": "audio/teacher-923f79d93851.mp3"
+        "audio": "audio/teacher-923f79d93851.mp3",
+        "audioSlow": "audio/slow-8e19a1f15e0a.mp3"
       }
     ],
     "audio": "audio/teacher-5a37a661bfac.mp3",
@@ -2132,7 +2198,8 @@
         "hanzi": "我抓到了这个男人正在偷钱。",
         "pinyin": "wǒ zhuā dào le zhè gè nán rén zhèng zài tōu qián.",
         "vi": "Tôi đã bắt kịp thằng ăn cắp tiền này.",
-        "audio": "audio/teacher-e504c36708e9.mp3"
+        "audio": "audio/teacher-e504c36708e9.mp3",
+        "audioSlow": "audio/slow-78d46972603b.mp3"
       }
     ],
     "audio": "audio/teacher-7f8d64a43a27.mp3",
@@ -2152,7 +2219,8 @@
         "hanzi": "人人都愿意相信美梦可以成真。",
         "pinyin": "rén rén dōu yuàn yì xiāng xìn měi mèng kě yǐ chéng zhēn.",
         "vi": "Ai cũng muốn tin rằng mọi giấc mơ đều có thể trở thành hiện thực.",
-        "audio": "audio/teacher-e251b5b54a95.mp3"
+        "audio": "audio/teacher-e251b5b54a95.mp3",
+        "audioSlow": "audio/slow-a435a89e0226.mp3"
       }
     ],
     "audio": "audio/teacher-fc21e5ac7678.mp3",
@@ -2172,7 +2240,8 @@
         "hanzi": "消磨时间的最有效办法当然还是聊天吹牛侃大山。",
         "pinyin": "xiāo mó shí jiān de zuì yǒu xiào bàn fǎ dāng rán hái shì liáo tiān chuī niú kǎn dà shān.",
         "vi": "Biện pháp hiệu quả nhất để giết thời gian nhất đương nhiên vẫn là chuyện trò, chém gió, buôn chuyện.",
-        "audio": "audio/teacher-822b9a5ad4fb.mp3"
+        "audio": "audio/teacher-822b9a5ad4fb.mp3",
+        "audioSlow": "audio/slow-f0dd18b2df00.mp3"
       }
     ],
     "audio": "audio/teacher-b853b4729360.mp3",
@@ -2212,7 +2281,8 @@
         "hanzi": "人人都愿意相信美梦可以成真。",
         "pinyin": "rén rén dōu yuàn yì xiāng xìn měi mèng kě yǐ chéng zhēn.",
         "vi": "Ai cũng muốn tin rằng mọi giấc mơ đều có thể trở thành hiện thực.",
-        "audio": "audio/teacher-e251b5b54a95.mp3"
+        "audio": "audio/teacher-e251b5b54a95.mp3",
+        "audioSlow": "audio/slow-a435a89e0226.mp3"
       }
     ],
     "audio": "audio/teacher-ba776774da9b.mp3",
@@ -2252,7 +2322,8 @@
         "hanzi": "你只要在这里写下你的姓名和地址就行了。",
         "pinyin": "nǐ zhǐ yào zài zhè lǐ xiě xià nǐ de xìng míng hé dì zhǐ jiù xíng le.",
         "vi": "Bạn chỉ cần viết tên và địa chỉ của mình vào đây là được.",
-        "audio": "audio/teacher-51f9d112202f.mp3"
+        "audio": "audio/teacher-51f9d112202f.mp3",
+        "audioSlow": "audio/slow-4916b425452f.mp3"
       }
     ],
     "audio": "audio/teacher-6f93334cfa5c.mp3",
@@ -2312,7 +2383,8 @@
         "hanzi": "我在找关于古罗马历史的书。",
         "pinyin": "wǒ zài zhǎo guān yú gǔ luó mǎ lì shǐ de shū.",
         "vi": "Mình đang tìm sách về lịch sử La Mã cổ đại.",
-        "audio": "audio/teacher-5ddd42c30d10.mp3"
+        "audio": "audio/teacher-5ddd42c30d10.mp3",
+        "audioSlow": "audio/slow-bf009bb5af38.mp3"
       }
     ],
     "audio": "audio/teacher-a8436576e527.mp3",
@@ -2332,7 +2404,8 @@
         "hanzi": "外交谈判帮助结束了冲突。",
         "pinyin": "wài jiāo tán pàn bāng zhù jié shù le chōng tū.",
         "vi": "Đàm phán ngoại giao đã giúp chấm dứt xung đột.",
-        "audio": "audio/teacher-f73ece600c77.mp3"
+        "audio": "audio/teacher-f73ece600c77.mp3",
+        "audioSlow": "audio/slow-e0af0e8ee313.mp3"
       }
     ],
     "audio": "audio/teacher-2d61713489d6.mp3",
@@ -2452,7 +2525,8 @@
         "hanzi": "他买了一把特别大的屠刀，拿出来不停地磨呀抢呀。",
         "pinyin": "tā mǎi le yī bǎ tè bié dà de tú dāo, ná chū lái bù tíng dì mó ya qiǎng ya.",
         "vi": "Anh ta mua một con dao bầu thật to, đem ra cứ mài mài liếc liếc mãi.",
-        "audio": "audio/teacher-7464c6bf7f32.mp3"
+        "audio": "audio/teacher-7464c6bf7f32.mp3",
+        "audioSlow": "audio/slow-413fa6392ff4.mp3"
       }
     ],
     "audio": "audio/teacher-51f210cf2982.mp3",
@@ -2472,7 +2546,8 @@
         "hanzi": "这个窝棚是个很特别的地方。",
         "pinyin": "zhè ge wō péng shì gè hěn tè bié de dì fāng.",
         "vi": "Cái lán này là một nơi rất đặc biệt.",
-        "audio": "audio/teacher-76ef4bbb98ec.mp3"
+        "audio": "audio/teacher-76ef4bbb98ec.mp3",
+        "audioSlow": "audio/slow-3246e2a1b1f8.mp3"
       }
     ],
     "audio": "audio/teacher-0ca368e54587.mp3",
@@ -2512,7 +2587,8 @@
         "hanzi": "尤其是要注意你吃的和喝的东西。",
         "pinyin": "yóu qí shì yào zhù yì nǐ chī de hé hē de dōng xī.",
         "vi": "Bạn đặc biệt phải chú ý đồ ăn thức uống của mình.",
-        "audio": "audio/teacher-288d95732e66.mp3"
+        "audio": "audio/teacher-288d95732e66.mp3",
+        "audioSlow": "audio/slow-4a892cf87185.mp3"
       }
     ],
     "audio": "audio/teacher-a667dd26b2ac.mp3",
@@ -2632,7 +2708,8 @@
         "hanzi": "他提出改革研究方法的意见。",
         "pinyin": "tā tí chū gǎi gé yán jiū fāng fǎ de yì jiàn.",
         "vi": "Nó đề xuất ý kiến cải cách phương pháp nghiên cứu.",
-        "audio": "audio/teacher-a8053cc2c706.mp3"
+        "audio": "audio/teacher-a8053cc2c706.mp3",
+        "audioSlow": "audio/slow-1bdfcda7d5df.mp3"
       }
     ],
     "audio": "audio/teacher-b124472af94d.mp3",
@@ -2672,7 +2749,8 @@
         "hanzi": "我们没机会赢那些一流选手。",
         "pinyin": "wǒ men méi jī huì yíng nà xiē yì liú xuǎn shǒu.",
         "vi": "Mình không có cơ hội thắng những tay đua top đầu đâu.",
-        "audio": "audio/teacher-e8fb42469847.mp3"
+        "audio": "audio/teacher-e8fb42469847.mp3",
+        "audioSlow": "audio/slow-71efa279281e.mp3"
       }
     ],
     "audio": "audio/teacher-f367f1da9628.mp3",
@@ -2712,7 +2790,8 @@
         "hanzi": "玩这些电脑游戏要反应灵敏。",
         "pinyin": "wán zhè xiē diàn nǎo yóu xì yào fǎn yìng líng mǐn.",
         "vi": "Chơi trò chơi điện tử này cần phải phản ứng nhanh nhạy.",
-        "audio": "audio/teacher-305ce7036916.mp3"
+        "audio": "audio/teacher-305ce7036916.mp3",
+        "audioSlow": "audio/slow-0b8800c949c9.mp3"
       }
     ],
     "audio": "audio/teacher-d39f5746e547.mp3",
@@ -2732,7 +2811,8 @@
         "hanzi": "我看见了马库斯的房子。",
         "pinyin": "wǒ kàn jiàn le mǎ kù sī de fáng zi.",
         "vi": "Tôi đã thấy nhà của Marcus.",
-        "audio": "audio/teacher-f6da6f1f5142.mp3"
+        "audio": "audio/teacher-f6da6f1f5142.mp3",
+        "audioSlow": "audio/slow-ac0a63a9965f.mp3"
       }
     ],
     "audio": "audio/teacher-6d7bccf74404.mp3",
@@ -2752,7 +2832,8 @@
         "hanzi": "北京的秋天一般地说气候比较凉爽。",
         "pinyin": "běi jīng de qiū tiān yì bān dì shuō qì hòu bǐ jiào liáng shuǎng.",
         "vi": "Mùa thu của Bắc Kinh nói chung khí hậu tương đối mát mẻ dễ chịu.",
-        "audio": "audio/teacher-003ebdf56b23.mp3"
+        "audio": "audio/teacher-003ebdf56b23.mp3",
+        "audioSlow": "audio/slow-b8177c374587.mp3"
       }
     ],
     "audio": "audio/teacher-0b0b1ecf5fe9.mp3",
@@ -2792,7 +2873,8 @@
         "hanzi": "他没有去，换句话说，他去的这个事实无案可查。",
         "pinyin": "tā méi yǒu qù, huàn jù huà shuō, tā qù de zhè ge shì shí wú àn kě chá.",
         "vi": "Anh ấy không đi, nói cách khác, chẳng có gì chứng minh anh ấy đã đi cả.",
-        "audio": "audio/teacher-a66bee2dd353.mp3"
+        "audio": "audio/teacher-a66bee2dd353.mp3",
+        "audioSlow": "audio/slow-6e3484516e8b.mp3"
       }
     ],
     "audio": "audio/teacher-9134366e3a7d.mp3",
@@ -2812,7 +2894,8 @@
         "hanzi": "我的生意终于走上了正轨。",
         "pinyin": "wǒ de shēng yì zhōng yú zǒu shàng le zhèng guǐ.",
         "vi": "Công việc kinh doanh của mình cuối cùng cũng đi đúng quỹ đạo.",
-        "audio": "audio/teacher-0e2a67556c3b.mp3"
+        "audio": "audio/teacher-0e2a67556c3b.mp3",
+        "audioSlow": "audio/slow-261c7358a0fa.mp3"
       }
     ],
     "audio": "audio/teacher-509fb73255af.mp3",
@@ -2832,7 +2915,8 @@
         "hanzi": "那是一只有惡意的兔子。",
         "pinyin": "nà shì yī zhī yǒu è yì de tù zi.",
         "vi": "Đó là một con thỏ hung ác.",
-        "audio": "audio/teacher-4020ad340f48.mp3"
+        "audio": "audio/teacher-4020ad340f48.mp3",
+        "audioSlow": "audio/slow-6fa74c4a3733.mp3"
       }
     ],
     "audio": "audio/teacher-17f19cb84ac9.mp3",
@@ -2872,7 +2956,8 @@
         "hanzi": "除了雨天，我都是骑车去上班的。",
         "pinyin": "chú le yǔ tiān, wǒ dōu shì qí chē qù shàng bān de.",
         "vi": "Trừ những ngày mưa, mình toàn đạp xe đi làm.",
-        "audio": "audio/teacher-60f30d91ae51.mp3"
+        "audio": "audio/teacher-60f30d91ae51.mp3",
+        "audioSlow": "audio/slow-6a8f64967b67.mp3"
       }
     ],
     "audio": "audio/teacher-90fbbf1abf18.mp3",
@@ -2892,7 +2977,8 @@
         "hanzi": "威尼斯的圣马可广场在夏季总是挤满了游客。",
         "pinyin": "wēi ní sī de shèng mǎ kě guǎng chǎng zài xià jì zǒng shì jǐ mǎn le yóu kè.",
         "vi": "Quảng trường St. Mark ở Venice luôn đông nghẹt khách du lịch vào mùa hè.",
-        "audio": "audio/teacher-426a2dc711af.mp3"
+        "audio": "audio/teacher-426a2dc711af.mp3",
+        "audioSlow": "audio/slow-d569396c1a47.mp3"
       }
     ],
     "audio": "audio/teacher-d80e7712c9fc.mp3",
@@ -2912,7 +2998,8 @@
         "hanzi": "他张开双臂, 似乎要拥抱这个世界。",
         "pinyin": "tā zhāng kāi shuāng bì, sì hū yào yōng bào zhè ge shì jiè.",
         "vi": "Nó mở rộng hai cánh tay như muốn ôm trọn cả thế giới này.",
-        "audio": "audio/teacher-ad13998874bc.mp3"
+        "audio": "audio/teacher-ad13998874bc.mp3",
+        "audioSlow": "audio/slow-6f168280ceff.mp3"
       }
     ],
     "audio": "audio/teacher-87f6a4c6cc52.mp3",
@@ -3032,7 +3119,8 @@
         "hanzi": "感到惊讶、感到惊奇就是明白的开始。",
         "pinyin": "gǎn dào jīng yà, gǎn dào jīng qí jiù shì míng bái de kāi shǐ.",
         "vi": "Cảm thấy ngạc nhiên, thấy kỳ lạ chính là khởi đầu của sự thấu hiểu.",
-        "audio": "audio/teacher-da684451bb3b.mp3"
+        "audio": "audio/teacher-da684451bb3b.mp3",
+        "audioSlow": "audio/slow-8430372a3ec7.mp3"
       }
     ],
     "audio": "audio/teacher-208e687ffead.mp3",
@@ -3072,7 +3160,8 @@
         "hanzi": "许多词是根据拼写来发音的，不过有些不是。",
         "pinyin": "xǔ duō cí shì gēn jù pīn xiě lái fā yīn de, bù guò yǒu xiē bú shì.",
         "vi": "Nhiều từ phát âm theo cách đánh vần, nhưng có một số thì không.",
-        "audio": "audio/teacher-f885d9696d8b.mp3"
+        "audio": "audio/teacher-f885d9696d8b.mp3",
+        "audioSlow": "audio/slow-1a82e2ef2db5.mp3"
       }
     ],
     "audio": "audio/teacher-48bac57eb164.mp3",
@@ -3172,7 +3261,8 @@
         "hanzi": "好像我成电灯泡了。我该走了。",
         "pinyin": "hǎo xiàng wǒ chéng diàn dēng pào le. wǒ gāi zǒu le.",
         "vi": "Tôi là người thứ ba rùi, vậy phải đi thôi.",
-        "audio": "audio/teacher-e0d835452a80.mp3"
+        "audio": "audio/teacher-e0d835452a80.mp3",
+        "audioSlow": "audio/slow-8afd43a65539.mp3"
       }
     ],
     "audio": "audio/teacher-8c64d20c894a.mp3",
@@ -3192,7 +3282,8 @@
         "hanzi": "人人都愿意相信美梦可以成真。",
         "pinyin": "rén rén dōu yuàn yì xiāng xìn měi mèng kě yǐ chéng zhēn.",
         "vi": "Ai cũng muốn tin rằng mọi giấc mơ đều có thể trở thành hiện thực.",
-        "audio": "audio/teacher-e251b5b54a95.mp3"
+        "audio": "audio/teacher-e251b5b54a95.mp3",
+        "audioSlow": "audio/slow-a435a89e0226.mp3"
       }
     ],
     "audio": "audio/teacher-00504aa8a19a.mp3",
@@ -3212,7 +3303,8 @@
         "hanzi": "在企业整顿中，要坚持高标准，严要求，防止走过场。",
         "pinyin": "zài qǐ yè zhěng dùn zhōng, yào jiān chí gāo biāo zhǔn, yán yāo qiú, fáng zhǐ zǒu guò chǎng.",
         "vi": "Trong lúc doanh nghiệp đang tổ chức lại, phải kiên trì với tiêu chuẩn cao, yêu cầu nghiêm ngặt, ngăn chặn việc làm chiếu lệ hời hợt.",
-        "audio": "audio/teacher-923f79d93851.mp3"
+        "audio": "audio/teacher-923f79d93851.mp3",
+        "audioSlow": "audio/slow-8e19a1f15e0a.mp3"
       }
     ],
     "audio": "audio/teacher-90b518e1bacc.mp3",
@@ -3272,7 +3364,8 @@
         "hanzi": "她一个人看来看去，大约看了半个小时。",
         "pinyin": "tā yí gè rén kàn lái kàn qù, dà yuē kàn le bàn gè xiǎo shí.",
         "vi": "Cô ngắm đi ngắm lại một mình độ nửa giờ.",
-        "audio": "audio/teacher-99f5ad421b07.mp3"
+        "audio": "audio/teacher-99f5ad421b07.mp3",
+        "audioSlow": "audio/slow-e00443baf0af.mp3"
       }
     ],
     "audio": "audio/teacher-bf5e95a8732c.mp3",
@@ -3312,7 +3405,8 @@
         "hanzi": "北京的秋天一般地说气候比较凉爽。",
         "pinyin": "běi jīng de qiū tiān yì bān dì shuō qì hòu bǐ jiào liáng shuǎng.",
         "vi": "Mùa thu của Bắc Kinh nói chung khí hậu tương đối mát mẻ dễ chịu.",
-        "audio": "audio/teacher-003ebdf56b23.mp3"
+        "audio": "audio/teacher-003ebdf56b23.mp3",
+        "audioSlow": "audio/slow-b8177c374587.mp3"
       }
     ],
     "audio": "audio/teacher-9cf1f1ec097c.mp3",
@@ -3352,7 +3446,8 @@
         "hanzi": "很难说明天的天气将会怎样。",
         "pinyin": "hěn nán shuō míng tiān de tiān qì jiāng huì zěn yàng.",
         "vi": "Thật khó để đoán trước thời tiết ngày mai thế nào.",
-        "audio": "audio/teacher-0990239d14d3.mp3"
+        "audio": "audio/teacher-0990239d14d3.mp3",
+        "audioSlow": "audio/slow-c7d8b5006595.mp3"
       }
     ],
     "audio": "audio/teacher-9d301411da0a.mp3",
@@ -3392,7 +3487,8 @@
         "hanzi": "昨天，我收到一封用英语写的信。",
         "pinyin": "zuó tiān, wǒ shōu dào yī fēng yòng yīng yǔ xiě de xìn.",
         "vi": "Hôm qua, tôi có nhận một bức thư viết bằng tiếng Anh.",
-        "audio": "audio/teacher-e98e090535cd.mp3"
+        "audio": "audio/teacher-e98e090535cd.mp3",
+        "audioSlow": "audio/slow-5fac8b268a2a.mp3"
       }
     ],
     "audio": "audio/teacher-368b148f57f2.mp3",
@@ -3412,7 +3508,8 @@
         "hanzi": "不立即解决，那桩事会马上告吹的。",
         "pinyin": "bù lì jí jiě jué, nà zhuāng shì huì mǎ shàng gào chuī de.",
         "vi": "Không giải quyết ngay thì việc đó sẽ hỏng bây giờ đây.",
-        "audio": "audio/teacher-2fc41e3c9276.mp3"
+        "audio": "audio/teacher-2fc41e3c9276.mp3",
+        "audioSlow": "audio/slow-b29132f579d8.mp3"
       }
     ],
     "audio": "audio/teacher-eefc0e3d185d.mp3",
@@ -3452,7 +3549,8 @@
         "hanzi": "他在城市里一直受到噪音或者其他的干扰。",
         "pinyin": "tā zài chéng shì lǐ yì zhí shòu dào zào yīn huò zhě qí tā de gān rǎo.",
         "vi": "Bạn ấy luôn bị tiếng ồn và các thứ khác làm phiền ở thành phố.",
-        "audio": "audio/teacher-f63dd7cddac2.mp3"
+        "audio": "audio/teacher-f63dd7cddac2.mp3",
+        "audioSlow": "audio/slow-75a45ed06156.mp3"
       }
     ],
     "audio": "audio/teacher-3f9c1c6359ac.mp3",
@@ -3492,7 +3590,8 @@
         "hanzi": "我每天都从那座教堂前经过。",
         "pinyin": "wǒ měi tiān dōu cóng nà zuò jiào táng qián jīng guò.",
         "vi": "Ngày nào mình cũng đi qua nhà thờ đó.",
-        "audio": "audio/teacher-59b04ec57cc5.mp3"
+        "audio": "audio/teacher-59b04ec57cc5.mp3",
+        "audioSlow": "audio/slow-2df48256862d.mp3"
       }
     ],
     "audio": "audio/teacher-2083f9ae600a.mp3",
@@ -3572,7 +3671,8 @@
         "hanzi": "赶快点，否则要错过公共汽车了。",
         "pinyin": "gǎn kuài diǎn, fǒu zé yào cuò guò gōng gòng qì chē le.",
         "vi": "Nhanh lên không bạn lỡ xe buýt.",
-        "audio": "audio/teacher-2185ac84d9df.mp3"
+        "audio": "audio/teacher-2185ac84d9df.mp3",
+        "audioSlow": "audio/slow-73fa3c4c1c37.mp3"
       }
     ],
     "audio": "audio/teacher-18b886a4758d.mp3",
@@ -3592,7 +3692,8 @@
         "hanzi": "怕伤害了他的感情，我沒有告诉他真相。",
         "pinyin": "pà shāng hài le tā de gǎn qíng, wǒ méi yǒu gào sù tā zhēn xiàng.",
         "vi": "Vì sợ làm tổn thương cảm xúc của anh ấy nên tôi đã không nói sự thật.",
-        "audio": "audio/teacher-25b47a7ad416.mp3"
+        "audio": "audio/teacher-25b47a7ad416.mp3",
+        "audioSlow": "audio/slow-aca8c2984c2c.mp3"
       }
     ],
     "audio": "audio/teacher-815bb9da6e25.mp3",
@@ -3632,7 +3733,8 @@
         "hanzi": "考试前，你根本没复习，能考好吗？ – 可也是。",
         "pinyin": "kǎo shì qián, nǐ gēn běn méi fù xí, néng kǎo hǎo ma? – kě yě shì.",
         "vi": "Trước kỳ thi cậu căn bản chẳng ôn tập gì, có thi tốt nổi không? – Cũng đúng.",
-        "audio": "audio/teacher-cca43b6fb261.mp3"
+        "audio": "audio/teacher-cca43b6fb261.mp3",
+        "audioSlow": "audio/slow-b89e2f8dda87.mp3"
       }
     ],
     "audio": "audio/teacher-f38a98bd3798.mp3",
@@ -3672,7 +3774,8 @@
         "hanzi": "他想要成功，即使是以他的健康作为代价。",
         "pinyin": "tā xiǎng yào chéng gōng, jí shǐ shì yǐ tā de jiàn kāng zuò wéi dài jià.",
         "vi": "Anh ấy muốn thành công tới mức đánh đổi cả sức khỏe của mình.",
-        "audio": "audio/teacher-1e0ad9bee6c8.mp3"
+        "audio": "audio/teacher-1e0ad9bee6c8.mp3",
+        "audioSlow": "audio/slow-8a1c9bc574d2.mp3"
       }
     ],
     "audio": "audio/teacher-9e66a494190f.mp3",
@@ -3732,7 +3835,8 @@
         "hanzi": "她已经能够结婚了，也就是说，她是有夫之妇。",
         "pinyin": "tā yǐ jīng néng gòu jié hūn le, yě jiù shì shuō, tā shì yǒu fū zhī fù.",
         "vi": "Cô ấy đã có thể kết hôn rồi, nói cách khác, cô ấy là người phụ nữ đã có chồng.",
-        "audio": "audio/teacher-0ee3b44e0aba.mp3"
+        "audio": "audio/teacher-0ee3b44e0aba.mp3",
+        "audioSlow": "audio/slow-2987b85f5d68.mp3"
       }
     ],
     "audio": "audio/teacher-9aebe39e06b5.mp3",
@@ -3752,7 +3856,8 @@
         "hanzi": "不要担心，我会一直在你身边。",
         "pinyin": "bú yào dān xīn, wǒ huì yì zhí zài nǐ shēn biān.",
         "vi": "Đừng lo lắng, anh sẽ luôn ở bên em.",
-        "audio": "audio/teacher-23b6223dc36c.mp3"
+        "audio": "audio/teacher-23b6223dc36c.mp3",
+        "audioSlow": "audio/slow-26565a6813da.mp3"
       }
     ],
     "audio": "audio/teacher-ebe2d567b4ac.mp3",
@@ -3772,7 +3877,8 @@
         "hanzi": "要完成实验，三个月太短了。",
         "pinyin": "yào wán chéng shí yàn, sān gè yuè tài duǎn le.",
         "vi": "Ba tháng là quá ngắn để hoàn thành thí nghiệm.",
-        "audio": "audio/teacher-b88133631b71.mp3"
+        "audio": "audio/teacher-b88133631b71.mp3",
+        "audioSlow": "audio/slow-c3f08ace53a5.mp3"
       }
     ],
     "audio": "audio/teacher-4c15cc09ee0a.mp3",
@@ -3792,7 +3898,8 @@
         "hanzi": "在明天前完成报告几乎是不可能的。",
         "pinyin": "zài míng tiān qián wán chéng bào gào jī hū shì bù kě néng de.",
         "vi": "Gần như không thể hoàn thành báo cáo trước ngày mai.",
-        "audio": "audio/teacher-066bf20f989c.mp3"
+        "audio": "audio/teacher-066bf20f989c.mp3",
+        "audioSlow": "audio/slow-fc138ebd4879.mp3"
       }
     ],
     "audio": "audio/teacher-74530310af4b.mp3",
@@ -3812,7 +3919,8 @@
         "hanzi": "他没有去，换句话说，他去的这个事实无案可查。",
         "pinyin": "tā méi yǒu qù, huàn jù huà shuō, tā qù de zhè ge shì shí wú àn kě chá.",
         "vi": "Anh ấy không đi, nói cách khác, chẳng có gì chứng minh anh ấy đã đi cả.",
-        "audio": "audio/teacher-a66bee2dd353.mp3"
+        "audio": "audio/teacher-a66bee2dd353.mp3",
+        "audioSlow": "audio/slow-6e3484516e8b.mp3"
       }
     ],
     "audio": "audio/teacher-2aed8c2eaab9.mp3",
@@ -3952,7 +4060,8 @@
         "hanzi": "这个国家的主要产品之一是咖啡。",
         "pinyin": "zhè ge guó jiā de zhǔ yào chǎn pǐn zhī yī shì kā fēi.",
         "vi": "Cà phê là một trong những sản phẩm chủ lực của đất nước này.",
-        "audio": "audio/teacher-24aae8232795.mp3"
+        "audio": "audio/teacher-24aae8232795.mp3",
+        "audioSlow": "audio/slow-75aa83112746.mp3"
       }
     ],
     "audio": "audio/teacher-c770a1044f83.mp3",
@@ -3972,7 +4081,8 @@
         "hanzi": "哈巴罗夫斯克是俄罗斯远东地區最大的城市之一。",
         "pinyin": "hā bā luó fū sī kè shì é luó sī yuǎn dōng dì qū zuì dà de chéng shì zhī yī.",
         "vi": "Khabarovsk là một trong những thành phố lớn nhất vùng Viễn Đông nước Nga.",
-        "audio": "audio/teacher-b1b47edcc28f.mp3"
+        "audio": "audio/teacher-b1b47edcc28f.mp3",
+        "audioSlow": "audio/slow-7f108f215b44.mp3"
       }
     ],
     "audio": "audio/teacher-5a24ff5c7cfc.mp3",
@@ -4012,7 +4122,8 @@
         "hanzi": "我们聊了一会儿，后来就散了。",
         "pinyin": "wǒ men liáo le yī huì er, hòu lái jiù sàn le.",
         "vi": "Chúng mình trò chuyện một lúc, sau đó thì giải tán.",
-        "audio": "audio/teacher-728290a0d06f.mp3"
+        "audio": "audio/teacher-728290a0d06f.mp3",
+        "audioSlow": "audio/slow-86f29f690fdc.mp3"
       }
     ],
     "audio": "audio/teacher-eaffa2aaef09.mp3",
@@ -4032,7 +4143,8 @@
         "hanzi": "不要再把我当成“正常”人！",
         "pinyin": "bú yào zài bǎ wǒ dàng chéng “ zhèng cháng ” rén!",
         "vi": "Đừng coi tôi như người \"bình thường\"!",
-        "audio": "audio/teacher-91666d541c4d.mp3"
+        "audio": "audio/teacher-91666d541c4d.mp3",
+        "audioSlow": "audio/slow-9d3a67ea9bb8.mp3"
       }
     ],
     "audio": "audio/teacher-3d1c7d843b00.mp3",
@@ -4092,7 +4204,8 @@
         "hanzi": "我在海上已经生活了好几个月。",
         "pinyin": "wǒ zài hǎi shàng yǐ jīng shēng huó le hǎo jǐ gè yuè.",
         "vi": "Tôi đã sống hàng tháng trên biển.",
-        "audio": "audio/teacher-43719d5edc05.mp3"
+        "audio": "audio/teacher-43719d5edc05.mp3",
+        "audioSlow": "audio/slow-a71aefc82021.mp3"
       }
     ],
     "audio": "audio/teacher-74e228341c04.mp3",
@@ -4112,7 +4225,8 @@
         "hanzi": "他心脏停止了跳动, 随即死亡。",
         "pinyin": "tā xīn zàng tíng zhǐ le tiào dòng, suí jí sǐ wáng.",
         "vi": "Tim ông ta ngừng đập và chết ngay sau đó.",
-        "audio": "audio/teacher-dac6fe9aa15b.mp3"
+        "audio": "audio/teacher-dac6fe9aa15b.mp3",
+        "audioSlow": "audio/slow-0c211c58b287.mp3"
       }
     ],
     "audio": "audio/teacher-83eb25cdd4dd.mp3",
@@ -4152,7 +4266,8 @@
         "hanzi": "如果他年轻一点，他将很适合这个职位。",
         "pinyin": "rú guǒ tā nián qīng yì diǎn, tā jiāng hěn shì hé zhè ge zhí wèi.",
         "vi": "Nếu trẻ hơn chút, cậu ấy rất hợp với vị trí này.",
-        "audio": "audio/teacher-cd14c40b06f4.mp3"
+        "audio": "audio/teacher-cd14c40b06f4.mp3",
+        "audioSlow": "audio/slow-9be44988b332.mp3"
       }
     ],
     "audio": "audio/teacher-111699c9a842.mp3",
@@ -4172,7 +4287,8 @@
         "hanzi": "公司的职員设法隐瞞，但真相不久便水落石出了。",
         "pinyin": "gōng sī de zhí yuán shè fǎ yǐn mán, dàn zhēn xiàng bù jiǔ biàn shuǐ luò shí chū le.",
         "vi": "Nhân viên trong công ty đó đã cố che giấu sự thật, nhưng cái kim trong bọc lâu ngày cũng lòi ra.",
-        "audio": "audio/teacher-ab3d5185c565.mp3"
+        "audio": "audio/teacher-ab3d5185c565.mp3",
+        "audioSlow": "audio/slow-67abec850c80.mp3"
       }
     ],
     "audio": "audio/teacher-ae2a2f361971.mp3",
@@ -4212,7 +4328,8 @@
         "hanzi": "只有为数不多的几个电视节目值得关注。",
         "pinyin": "zhǐ yǒu wéi shù bù duō de jǐ gè diàn shì jié mù zhí de guān zhù.",
         "vi": "Chỉ có một số ít chương trình truyền hình đáng xem.",
-        "audio": "audio/teacher-ce272ed0aaf6.mp3"
+        "audio": "audio/teacher-ce272ed0aaf6.mp3",
+        "audioSlow": "audio/slow-1d80cad1c9ee.mp3"
       }
     ],
     "audio": "audio/teacher-608c3c908ca7.mp3",
@@ -4272,7 +4389,8 @@
         "hanzi": "消磨时间的最有效办法当然还是聊天吹牛侃大山。",
         "pinyin": "xiāo mó shí jiān de zuì yǒu xiào bàn fǎ dāng rán hái shì liáo tiān chuī niú kǎn dà shān.",
         "vi": "Biện pháp hiệu quả nhất để giết thời gian nhất đương nhiên vẫn là chuyện trò, chém gió, buôn chuyện.",
-        "audio": "audio/teacher-822b9a5ad4fb.mp3"
+        "audio": "audio/teacher-822b9a5ad4fb.mp3",
+        "audioSlow": "audio/slow-f0dd18b2df00.mp3"
       }
     ],
     "audio": "audio/teacher-6bcd4f3eeb22.mp3",
@@ -4332,7 +4450,8 @@
         "hanzi": "工厂的废料导致了严重的环境污染。",
         "pinyin": "gōng chǎng de fèi liào dǎo zhì le yán zhòng de huán jìng wū rǎn.",
         "vi": "Chất thải nhà máy đã gây ô nhiễm môi trường nghiêm trọng.",
-        "audio": "audio/teacher-b644d977f7cd.mp3"
+        "audio": "audio/teacher-b644d977f7cd.mp3",
+        "audioSlow": "audio/slow-db78f8816638.mp3"
       }
     ],
     "audio": "audio/teacher-8f9b0e15625b.mp3",
@@ -4352,7 +4471,8 @@
         "hanzi": "昨天，我收到一封用英语写的信。",
         "pinyin": "zuó tiān, wǒ shōu dào yī fēng yòng yīng yǔ xiě de xìn.",
         "vi": "Hôm qua, tôi có nhận một bức thư viết bằng tiếng Anh.",
-        "audio": "audio/teacher-e98e090535cd.mp3"
+        "audio": "audio/teacher-e98e090535cd.mp3",
+        "audioSlow": "audio/slow-5fac8b268a2a.mp3"
       }
     ],
     "audio": "audio/teacher-ba44305dcc4a.mp3",
@@ -4372,7 +4492,8 @@
         "hanzi": "我深信事情会往更好的方向转变。",
         "pinyin": "wǒ shēn xìn shì qíng huì wǎng gèng hǎo de fāng xiàng zhuǎn biàn.",
         "vi": "Mình tin chắc mọi chuyện sẽ chuyển biến theo chiều hướng tốt hơn.",
-        "audio": "audio/teacher-a25988d8e853.mp3"
+        "audio": "audio/teacher-a25988d8e853.mp3",
+        "audioSlow": "audio/slow-47648c6e6b8c.mp3"
       }
     ],
     "audio": "audio/teacher-469a15bdcdcd.mp3",
@@ -4392,7 +4513,8 @@
         "hanzi": "这小女孩如果没人关心的话，就要走上歪路了。",
         "pinyin": "zhè xiǎo nǚ hái rú guǒ méi rén guān xīn de huà, jiù yào zǒu shàng wāi lù le.",
         "vi": "Cô bé này nếu không được quan tâm sẽ dễ sa ngã.",
-        "audio": "audio/teacher-623a88bf6123.mp3"
+        "audio": "audio/teacher-623a88bf6123.mp3",
+        "audioSlow": "audio/slow-8f9f9f9bbc27.mp3"
       }
     ],
     "audio": "audio/teacher-ab3c2cb58257.mp3",
@@ -4412,7 +4534,8 @@
         "hanzi": "下一个节假日正好是周日。",
         "pinyin": "xià yí gè jié jià rì zhèng hǎo shì zhōu rì.",
         "vi": "Kỳ nghỉ tới rơi đúng vào ngày chủ nhật.",
-        "audio": "audio/teacher-a92fa19af498.mp3"
+        "audio": "audio/teacher-a92fa19af498.mp3",
+        "audioSlow": "audio/slow-204830f172be.mp3"
       }
     ],
     "audio": "audio/teacher-fb5e7bfc7228.mp3",
@@ -4472,7 +4595,8 @@
         "hanzi": "听到这个好消息，我心里很高兴。",
         "pinyin": "tīng dào zhè ge hǎo xiāo xī, wǒ xīn lǐ hěn gāo xìng.",
         "vi": "Nghe được tin vui này, trong lòng mình rất vui.",
-        "audio": "audio/teacher-643f9b6e9c33.mp3"
+        "audio": "audio/teacher-643f9b6e9c33.mp3",
+        "audioSlow": "audio/slow-e571bd3be9aa.mp3"
       }
     ],
     "audio": "audio/teacher-4695c955890c.mp3",
@@ -4532,7 +4656,8 @@
         "hanzi": "她喜欢一边听歌一边做饭。",
         "pinyin": "tā xǐ huān yī biān tīng gē yī biān zuò fàn.",
         "vi": "Bạn ấy thích vừa nghe nhạc vừa nấu cơm.",
-        "audio": "audio/teacher-4b892fcac746.mp3"
+        "audio": "audio/teacher-4b892fcac746.mp3",
+        "audioSlow": "audio/slow-f32262ca3d8b.mp3"
       }
     ],
     "audio": "audio/teacher-91a91ecdb80f.mp3",
@@ -4612,7 +4737,8 @@
         "hanzi": "直到那时，他才意识到他已经上当受骗。",
         "pinyin": "zhí dào nà shí, tā cái yì shí dào tā yǐ jīng shàng dàng shòu piàn.",
         "vi": "Đến lúc đó anh ta mới nhận ra mình bị lừa.",
-        "audio": "audio/teacher-be0e71ab51ee.mp3"
+        "audio": "audio/teacher-be0e71ab51ee.mp3",
+        "audioSlow": "audio/slow-f1dc664fbc57.mp3"
       }
     ],
     "audio": "audio/teacher-7ee0c9d241dd.mp3",
@@ -4652,7 +4778,8 @@
         "hanzi": "汽笛声响起，船开始慢慢地驶离港口。",
         "pinyin": "qì dí shēng xiǎng qǐ, chuán kāi shǐ màn màn dì shǐ lí gǎng kǒu.",
         "vi": "Tiếng còi tàu vang lên, con tàu từ từ rời cảng.",
-        "audio": "audio/teacher-eed28ca1d99f.mp3"
+        "audio": "audio/teacher-eed28ca1d99f.mp3",
+        "audioSlow": "audio/slow-d5aa45cd50fa.mp3"
       }
     ],
     "audio": "audio/teacher-94cc158c3211.mp3",
@@ -4692,7 +4819,8 @@
         "hanzi": "要做蛋糕，你要用到鸡蛋，黄油和糖。",
         "pinyin": "yào zuò dàn gāo, nǐ yào yòng dào jī dàn, huáng yóu hé táng.",
         "vi": "Để làm bánh kem, bạn cần dùng trứng, bơ và đường.",
-        "audio": "audio/teacher-c106d560db1e.mp3"
+        "audio": "audio/teacher-c106d560db1e.mp3",
+        "audioSlow": "audio/slow-1b7a3eee4c14.mp3"
       }
     ],
     "audio": "audio/teacher-916b3d9aad02.mp3",
@@ -4712,7 +4840,8 @@
         "hanzi": "不好意思，能请您重复一遍吗？",
         "pinyin": "bù hǎo yì sī, néng qǐng nín chóng fù yī biàn ma?",
         "vi": "Xin lỗi, bạn có thể nhắc lại giúp mình được không?",
-        "audio": "audio/teacher-7a7dc8384c23.mp3"
+        "audio": "audio/teacher-7a7dc8384c23.mp3",
+        "audioSlow": "audio/slow-c9140596ed9f.mp3"
       }
     ],
     "audio": "audio/teacher-7c7ef64c6f9e.mp3",
@@ -4752,7 +4881,8 @@
         "hanzi": "主人听到那句话，不由得哈哈大笑起来。",
         "pinyin": "zhǔ rén tīng dào nà jù huà, bù yóu de hā hā dà xiào qǐ lái.",
         "vi": "Chủ nhân nghe thấy câu nói đó, không thể kìm được mà bật cười lớn.",
-        "audio": "audio/teacher-8e6c3dba6020.mp3"
+        "audio": "audio/teacher-8e6c3dba6020.mp3",
+        "audioSlow": "audio/slow-b3cea094f65b.mp3"
       }
     ],
     "audio": "audio/teacher-04647e6fcb71.mp3",
@@ -4772,7 +4902,8 @@
         "hanzi": "变量的声明在C和C++中极其重要。",
         "pinyin": "biàn liàng de shēng míng zài C hé C++ zhōng jí qí zhòng yào.",
         "vi": "Khai báo biến trong C/C++ vô cùng quan trọng.",
-        "audio": "audio/teacher-ebe72cea09cb.mp3"
+        "audio": "audio/teacher-ebe72cea09cb.mp3",
+        "audioSlow": "audio/slow-d4f1b1ee8260.mp3"
       }
     ],
     "audio": "audio/teacher-b2d0fb8218a6.mp3",
@@ -4812,7 +4943,8 @@
         "hanzi": "手机没电了，现在我们怎么办？",
         "pinyin": "shǒu jī méi diàn le, xiàn zài wǒ men zěn me bàn?",
         "vi": "Điện thoại hết pin rồi, bây giờ chúng ta tính sao đây?",
-        "audio": "audio/teacher-f8667f77fc0e.mp3"
+        "audio": "audio/teacher-f8667f77fc0e.mp3",
+        "audioSlow": "audio/slow-35167cc38929.mp3"
       }
     ],
     "audio": "audio/teacher-a584c3855a51.mp3",
@@ -4852,7 +4984,8 @@
         "hanzi": "我们女同志怎么不行？妇女能顶半边天嘛！",
         "pinyin": "wǒ men nǚ tóng zhì zěn me bù xíng? fù nǚ néng dǐng bàn biān tiān ma!",
         "vi": "Phụ nữ chúng tôi sao lại không được? Phụ nữ có thể gánh vác nửa bầu trời mà!",
-        "audio": "audio/teacher-f10600b90f94.mp3"
+        "audio": "audio/teacher-f10600b90f94.mp3",
+        "audioSlow": "audio/slow-9ffee35f5908.mp3"
       }
     ],
     "audio": "audio/teacher-e2e8c5864f7d.mp3",
@@ -4912,7 +5045,8 @@
         "hanzi": "通过努力，她的汉语水平提高了很多。",
         "pinyin": "tōng guò nǔ lì, tā de hàn yǔ shuǐ píng tí gāo le hěn duō.",
         "vi": "Qua sự nỗ lực, trình độ tiếng Trung của bạn ấy đã nâng cao rất nhiều.",
-        "audio": "audio/teacher-5c9a3c1832ca.mp3"
+        "audio": "audio/teacher-5c9a3c1832ca.mp3",
+        "audioSlow": "audio/slow-b74b1d36e9c3.mp3"
       }
     ],
     "audio": "audio/teacher-1e88b2fcad2a.mp3",
@@ -5012,7 +5146,8 @@
         "hanzi": "昨天，我收到一封用英语写的信。",
         "pinyin": "zuó tiān, wǒ shōu dào yī fēng yòng yīng yǔ xiě de xìn.",
         "vi": "Hôm qua, tôi có nhận một bức thư viết bằng tiếng Anh.",
-        "audio": "audio/teacher-e98e090535cd.mp3"
+        "audio": "audio/teacher-e98e090535cd.mp3",
+        "audioSlow": "audio/slow-5fac8b268a2a.mp3"
       }
     ],
     "audio": "audio/teacher-ce243810da29.mp3",
@@ -5032,7 +5167,8 @@
         "hanzi": "她不会乘飞机因为害怕坠机。",
         "pinyin": "tā bú huì chéng fēi jī yīn wèi hài pà zhuì jī.",
         "vi": "Bạn ấy không đi máy bay vì sợ tai nạn.",
-        "audio": "audio/teacher-902626a67991.mp3"
+        "audio": "audio/teacher-902626a67991.mp3",
+        "audioSlow": "audio/slow-39cbcf0a626d.mp3"
       }
     ],
     "audio": "audio/teacher-478637ce9bba.mp3",
@@ -5072,7 +5208,8 @@
         "hanzi": "事实上，事情并不是这样的。",
         "pinyin": "shì shí shàng, shì qíng bìng bú shì zhè yàng de.",
         "vi": "Thực ra, sự việc không phải như thế này.",
-        "audio": "audio/teacher-50e07ffe853f.mp3"
+        "audio": "audio/teacher-50e07ffe853f.mp3",
+        "audioSlow": "audio/slow-e882cae4dac9.mp3"
       }
     ],
     "audio": "audio/teacher-08df70345c08.mp3",
@@ -5112,7 +5249,8 @@
         "hanzi": "警察大概从一个月前就开始找被偷物品了。",
         "pinyin": "jǐng chá dà gài cóng yí gè yuè qián jiù kāi shǐ zhǎo bèi tōu wù pǐn le.",
         "vi": "Cảnh sát đã bắt đầu tìm kiếm đồ bị trộm từ khoảng một tháng trước.",
-        "audio": "audio/teacher-ba9e6e1dd035.mp3"
+        "audio": "audio/teacher-ba9e6e1dd035.mp3",
+        "audioSlow": "audio/slow-b954f7076202.mp3"
       }
     ],
     "audio": "audio/teacher-d4ab92933cf9.mp3",
@@ -5172,7 +5310,8 @@
         "hanzi": "我爸爸对我的爱和照顾不比我妈妈少。",
         "pinyin": "wǒ bà bà duì wǒ de ài hé zhào gù bù bǐ wǒ mā mā shǎo.",
         "vi": "Bố yêu thương và chăm sóc mình không thua gì mẹ.",
-        "audio": "audio/teacher-adb0f0fb19aa.mp3"
+        "audio": "audio/teacher-adb0f0fb19aa.mp3",
+        "audioSlow": "audio/slow-d86dd61e9c94.mp3"
       }
     ],
     "audio": "audio/teacher-0999fe899318.mp3",
@@ -5192,7 +5331,8 @@
         "hanzi": "他还没有把情况了解清楚就急忙发表意见。",
         "pinyin": "tā hái méi yǒu bǎ qíng kuàng liǎo jiě qīng chǔ jiù jí máng fā biǎo yì jiàn.",
         "vi": "Anh ta chưa biết rõ tình hình đã phát biểu ý kiến ngay.",
-        "audio": "audio/teacher-3f9e992afc5a.mp3"
+        "audio": "audio/teacher-3f9e992afc5a.mp3",
+        "audioSlow": "audio/slow-eaa39ce9c28c.mp3"
       }
     ],
     "audio": "audio/teacher-f97fe4bfbbbd.mp3",
@@ -5252,7 +5392,8 @@
         "hanzi": "汽笛声响起，船开始慢慢地驶离港口。",
         "pinyin": "qì dí shēng xiǎng qǐ, chuán kāi shǐ màn màn dì shǐ lí gǎng kǒu.",
         "vi": "Tiếng còi tàu vang lên, con tàu từ từ rời cảng.",
-        "audio": "audio/teacher-eed28ca1d99f.mp3"
+        "audio": "audio/teacher-eed28ca1d99f.mp3",
+        "audioSlow": "audio/slow-d5aa45cd50fa.mp3"
       }
     ],
     "audio": "audio/teacher-af52adcc7b09.mp3",
@@ -5272,7 +5413,8 @@
         "hanzi": "这是我听过最好笑的笑话。",
         "pinyin": "zhè shì wǒ tīng guò zuì hǎo xiào de xiào huà.",
         "vi": "Đó là truyện cười vui nhất mà tôi đã từng nghe.",
-        "audio": "audio/teacher-d7f2a3148953.mp3"
+        "audio": "audio/teacher-d7f2a3148953.mp3",
+        "audioSlow": "audio/slow-2928a83377de.mp3"
       }
     ],
     "audio": "audio/teacher-02fa030395cd.mp3",
@@ -5381,7 +5523,8 @@
         "hanzi": "他的兴趣爱好是收集旧邮票。",
         "pinyin": "tā de xìng qù ài hào shì shōu jí jiù yóu piào.",
         "vi": "Sở thích của bạn ấy là sưu tầm tem cũ.",
-        "audio": "audio/teacher-78d36c81d924.mp3"
+        "audio": "audio/teacher-78d36c81d924.mp3",
+        "audioSlow": "audio/slow-03dd2bf22a07.mp3"
       }
     ],
     "audio": "audio/teacher-632d18cc71ee.mp3",
@@ -5421,7 +5564,8 @@
         "hanzi": "飞往北京的飞机就要起飞了。",
         "pinyin": "fēi wǎng běi jīng de fēi jī jiù yào qǐ fēi le.",
         "vi": "Máy bay đến Bắc Kinh sắp cất cánh.",
-        "audio": "audio/teacher-cf00ae5c121b.mp3"
+        "audio": "audio/teacher-cf00ae5c121b.mp3",
+        "audioSlow": "audio/slow-d3ee683ff278.mp3"
       }
     ],
     "audio": "audio/teacher-d947ff99f697.mp3",
@@ -5441,7 +5585,8 @@
         "hanzi": "我认识史密斯先生有好多年了。",
         "pinyin": "wǒ rèn shí shǐ mì sī xiān shēng yǒu hǎo duō nián le.",
         "vi": "Mình quen ông Smith đã nhiều năm rồi.",
-        "audio": "audio/teacher-675199bbac56.mp3"
+        "audio": "audio/teacher-675199bbac56.mp3",
+        "audioSlow": "audio/slow-3b0498fd403b.mp3"
       }
     ],
     "audio": "audio/teacher-3c0d1dc625f3.mp3",
@@ -5501,7 +5646,8 @@
         "hanzi": "由此可见，她是很有前途的电影演员。",
         "pinyin": "yóu cǐ kě jiàn, tā shì hěn yǒu qián tú de diàn yǐng yǎn yuán.",
         "vi": "Điều này cho thấy, cô ấy là một diễn viên điện ảnh rất có tiền đồ.",
-        "audio": "audio/teacher-9966c30df413.mp3"
+        "audio": "audio/teacher-9966c30df413.mp3",
+        "audioSlow": "audio/slow-1a760f9f6560.mp3"
       }
     ],
     "audio": "audio/teacher-df5018637859.mp3",
@@ -5541,7 +5687,8 @@
         "hanzi": "他以优异的成绩毕业于剑桥大学。",
         "pinyin": "tā yǐ yōu yì de chéng jì bì yè yú jiàn qiáo dà xué.",
         "vi": "Bạn ấy tốt nghiệp Đại học Cambridge với thành tích xuất sắc.",
-        "audio": "audio/teacher-0c0fe14b1bec.mp3"
+        "audio": "audio/teacher-0c0fe14b1bec.mp3",
+        "audioSlow": "audio/slow-3bdcbe38db5b.mp3"
       }
     ],
     "audio": "audio/teacher-3f479908ce51.mp3",
@@ -5601,7 +5748,8 @@
         "hanzi": "我们明天的见面地点在哪里？",
         "pinyin": "wǒ men míng tiān de jiàn miàn dì diǎn zài nǎ lǐ?",
         "vi": "Địa điểm hẹn gặp ngày mai của chúng ta ở đâu?",
-        "audio": "audio/teacher-9e5a2986cf4b.mp3"
+        "audio": "audio/teacher-9e5a2986cf4b.mp3",
+        "audioSlow": "audio/slow-7c4ab4ecb1a7.mp3"
       }
     ],
     "audio": "audio/teacher-ed2d4ec38df2.mp3",
@@ -5641,7 +5789,8 @@
         "hanzi": "我觉得这个网站的概念非常好。",
         "pinyin": "wǒ jué de zhè ge wǎng zhàn de gài niàn fēi cháng hǎo.",
         "vi": "Mình thấy ý tưởng của trang web này rất hay.",
-        "audio": "audio/teacher-52f190b93841.mp3"
+        "audio": "audio/teacher-52f190b93841.mp3",
+        "audioSlow": "audio/slow-716400b07f13.mp3"
       }
     ],
     "audio": "audio/teacher-b19890399e90.mp3",
@@ -5661,7 +5810,8 @@
         "hanzi": "好像我成电灯泡了。我该走了。",
         "pinyin": "hǎo xiàng wǒ chéng diàn dēng pào le. wǒ gāi zǒu le.",
         "vi": "Tôi là người thứ ba rùi, vậy phải đi thôi.",
-        "audio": "audio/teacher-e0d835452a80.mp3"
+        "audio": "audio/teacher-e0d835452a80.mp3",
+        "audioSlow": "audio/slow-8afd43a65539.mp3"
       }
     ],
     "audio": "audio/teacher-f06f38991105.mp3",
@@ -5681,7 +5831,8 @@
         "hanzi": "如果没有太阳，那所有生物都会死。",
         "pinyin": "rú guǒ méi yǒu tài yáng, nà suǒ yǒu shēng wù dū huì sǐ.",
         "vi": "Nếu không có mặt trời thì tất cả động vật đều sẽ chết.",
-        "audio": "audio/teacher-7a4ce6d287ba.mp3"
+        "audio": "audio/teacher-7a4ce6d287ba.mp3",
+        "audioSlow": "audio/slow-219766b32b7d.mp3"
       }
     ],
     "audio": "audio/teacher-9c30e3e76d5e.mp3",
@@ -5741,7 +5892,8 @@
         "hanzi": "要做蛋糕，你要用到鸡蛋，黄油和糖。",
         "pinyin": "yào zuò dàn gāo, nǐ yào yòng dào jī dàn, huáng yóu hé táng.",
         "vi": "Để làm bánh kem, bạn cần dùng trứng, bơ và đường.",
-        "audio": "audio/teacher-c106d560db1e.mp3"
+        "audio": "audio/teacher-c106d560db1e.mp3",
+        "audioSlow": "audio/slow-1b7a3eee4c14.mp3"
       }
     ],
     "audio": "audio/teacher-d07620d89e27.mp3",
@@ -5761,7 +5913,8 @@
         "hanzi": "零度以下的气温持續了好几天。",
         "pinyin": "líng dù yǐ xià de qì wēn chí xù le hǎo jǐ tiān.",
         "vi": "Nhiệt độ dưới 0 độ đã kéo dài mấy ngày nay.",
-        "audio": "audio/teacher-9ee603ffc537.mp3"
+        "audio": "audio/teacher-9ee603ffc537.mp3",
+        "audioSlow": "audio/slow-13b5b4586c07.mp3"
       }
     ],
     "audio": "audio/teacher-13b319ea45cd.mp3",
@@ -5781,7 +5934,8 @@
         "hanzi": "她很会打扮，所以不管穿上什么都合适。",
         "pinyin": "tā hěn huì dǎ bàn, suǒ yǐ bù guǎn chuān shàng shén me dōu hé shì.",
         "vi": "Bạn ấy rất biết cách ăn mặc nên mặc gì cũng hợp.",
-        "audio": "audio/teacher-5c2af901583a.mp3"
+        "audio": "audio/teacher-5c2af901583a.mp3",
+        "audioSlow": "audio/slow-541305380570.mp3"
       }
     ],
     "audio": "audio/teacher-c63029133756.mp3",
@@ -5801,7 +5955,8 @@
         "hanzi": "意大利的国际号码前缀是三十九(+39)。",
         "pinyin": "yì dà lì de guó jì hào mǎ qián zhuì shì sān shí jiǔ (+39).",
         "vi": "Mã vùng quốc tế của Ý là +39.",
-        "audio": "audio/teacher-c6b3ec275a8e.mp3"
+        "audio": "audio/teacher-c6b3ec275a8e.mp3",
+        "audioSlow": "audio/slow-03a178d569fa.mp3"
       }
     ],
     "audio": "audio/teacher-9ddf90e2370f.mp3",
@@ -5841,7 +5996,8 @@
         "hanzi": "他还是个孩子，犯不上跟他生气。",
         "pinyin": "tā hái shì gè hái zi, fàn bù shàng gēn tā shēng qì.",
         "vi": "Nó vẫn còn là đứa trẻ con, không đáng tức giận với nó.",
-        "audio": "audio/teacher-30f75c265f61.mp3"
+        "audio": "audio/teacher-30f75c265f61.mp3",
+        "audioSlow": "audio/slow-c36adb21b0fd.mp3"
       }
     ],
     "audio": "audio/teacher-c9b54e2c0b8e.mp3",
@@ -5881,7 +6037,8 @@
         "hanzi": "你能把我的名字加到等候批准的申请人名单上吗？",
         "pinyin": "nǐ néng bǎ wǒ de míng zì jiā dào děng hòu pī zhǔn de shēn qǐng rén míng dān shàng ma?",
         "vi": "Bạn thêm tên mình vào danh sách chờ duyệt được không?",
-        "audio": "audio/teacher-f0468d4b1429.mp3"
+        "audio": "audio/teacher-f0468d4b1429.mp3",
+        "audioSlow": "audio/slow-a9eed94f8ca0.mp3"
       }
     ],
     "audio": "audio/teacher-43e9981c9cd5.mp3",
@@ -5907,7 +6064,8 @@
         "hanzi": "谢谢你这么热情地招待我！",
         "pinyin": "xiè xie nǐ zhè me rè qíng de zhāo dài wǒ!",
         "vi": "Cảm ơn bạn đã tiếp đón mình nhiệt tình như vậy!",
-        "audio": "audio/teacher-b5161bdde34e.mp3"
+        "audio": "audio/teacher-b5161bdde34e.mp3",
+        "audioSlow": "audio/slow-1117994548d7.mp3"
       }
     ],
     "audio": "audio/teacher-07072e3f969a.mp3",
@@ -5930,7 +6088,8 @@
         "hanzi": "春天到了，公园里到处都是花。",
         "pinyin": "chūn tiān dào le, gōng yuán lǐ dào chù dōu shì huā.",
         "vi": "Mùa xuân đến rồi, trong công viên khắp nơi đều là hoa.",
-        "audio": "audio/teacher-1e9764fd3e7b.mp3"
+        "audio": "audio/teacher-1e9764fd3e7b.mp3",
+        "audioSlow": "audio/slow-2a5cf5581de2.mp3"
       }
     ],
     "audio": "audio/teacher-7bf4593697a7.mp3",
@@ -5950,7 +6109,8 @@
         "hanzi": "如果你爱我的话，也要爱我的狗。",
         "pinyin": "rú guǒ nǐ ài wǒ de huà, yě yào ài wǒ de gǒu.",
         "vi": "Thương em thương cả đường đi lối về.",
-        "audio": "audio/teacher-c79f97f61be6.mp3"
+        "audio": "audio/teacher-c79f97f61be6.mp3",
+        "audioSlow": "audio/slow-83fab1fdc9ef.mp3"
       }
     ],
     "audio": "audio/teacher-761500f5fe79.mp3",
@@ -5970,7 +6130,8 @@
         "hanzi": "你可以骑上我的摩托车去遛一圈。",
         "pinyin": "nǐ kě yǐ qí shàng wǒ de mó tuō chē qù liú yī quān.",
         "vi": "Bạn có thể lấy xe máy của mình đi lượn một vòng.",
-        "audio": "audio/teacher-68948aedfbbf.mp3"
+        "audio": "audio/teacher-68948aedfbbf.mp3",
+        "audioSlow": "audio/slow-84e2ebce8eb7.mp3"
       }
     ],
     "audio": "audio/teacher-a2357f3c242a.mp3",
@@ -5990,7 +6151,8 @@
         "hanzi": "我喜欢喝茶的时候跟朋友聊天。",
         "pinyin": "wǒ xǐ huan hē chá de shí hou gēn péng you liáo tiān.",
         "vi": "Mình thích trò chuyện cùng bạn bè lúc uống trà.",
-        "audio": "audio/teacher-8c0f4a429d2e.mp3"
+        "audio": "audio/teacher-8c0f4a429d2e.mp3",
+        "audioSlow": "audio/slow-65de9647b3be.mp3"
       },
       {
         "hanzi": "我们聊得很开心！",
@@ -6048,7 +6210,8 @@
         "hanzi": "这位演员演得非常自然！",
         "pinyin": "zhè wèi yǎn yuán yǎn de fēi cháng zì rán!",
         "vi": "Diễn viên này diễn rất tự nhiên!",
-        "audio": "audio/teacher-c27a57ec9c48.mp3"
+        "audio": "audio/teacher-c27a57ec9c48.mp3",
+        "audioSlow": "audio/slow-4aa13173ca47.mp3"
       },
       {
         "hanzi": "小玲很喜欢这位女演员。",
@@ -6083,7 +6246,8 @@
         "hanzi": "学中文每天进步一点点，加油！",
         "pinyin": "xué Zhōng wén měi tiān jìn bù yì diǎn diǎn, jiā yóu!",
         "vi": "Học tiếng Trung mỗi ngày tiến bộ một chút, cố lên!",
-        "audio": "audio/teacher-a0a7fdbfca96.mp3"
+        "audio": "audio/teacher-a0a7fdbfca96.mp3",
+        "audioSlow": "audio/slow-c3ea0f29b1e6.mp3"
       }
     ],
     "audio": "audio/teacher-719b404c4684.mp3",
@@ -6141,7 +6305,8 @@
         "hanzi": "过节的时候家里特别热闹。",
         "pinyin": "guò jié de shí hou jiā lǐ tè bié rè nao.",
         "vi": "Dịp lễ tết trong nhà đặc biệt đông vui.",
-        "audio": "audio/teacher-892e7d1288ba.mp3"
+        "audio": "audio/teacher-892e7d1288ba.mp3",
+        "audioSlow": "audio/slow-f71b942fae3b.mp3"
       }
     ],
     "audio": "audio/teacher-709efd5ab429.mp3",
@@ -6164,7 +6329,8 @@
         "hanzi": "第一次上台说话，我有点儿紧张。",
         "pinyin": "dì yī cì shàng tái shuō huà, wǒ yǒu diǎnr jǐn zhāng.",
         "vi": "Lần đầu lên sân khấu phát biểu, mình hơi hồi hộp.",
-        "audio": "audio/teacher-70836f2ac8cf.mp3"
+        "audio": "audio/teacher-70836f2ac8cf.mp3",
+        "audioSlow": "audio/slow-0c48136ec49b.mp3"
       },
       {
         "hanzi": "深呼吸，别紧张！",
@@ -6225,13 +6391,15 @@
         "hanzi": "我来介绍一下，这是我的朋友小明。",
         "pinyin": "wǒ lái jiè shào yí xià, zhè shì wǒ de péng you Xiǎo Míng.",
         "vi": "Để mình giới thiệu một chút, đây là bạn mình Tiểu Minh.",
-        "audio": "audio/teacher-d812ccb55659.mp3"
+        "audio": "audio/teacher-d812ccb55659.mp3",
+        "audioSlow": "audio/slow-0ddfbf8018d5.mp3"
       },
       {
         "hanzi": "请你介绍一下你的家乡吧。",
         "pinyin": "qǐng nǐ jiè shào yí xià nǐ de jiā xiāng ba.",
         "vi": "Bạn giới thiệu một chút về quê hương bạn nhé.",
-        "audio": "audio/teacher-d76e88a80bb7.mp3"
+        "audio": "audio/teacher-d76e88a80bb7.mp3",
+        "audioSlow": "audio/slow-f37037070cc3.mp3"
       }
     ],
     "audio": "audio/teacher-ab2621ddfecb.mp3",
@@ -6254,7 +6422,8 @@
         "hanzi": "我想邀请你参加周末聚会。",
         "pinyin": "wǒ xiǎng yāo qǐng nǐ cān jiā zhōu mò jù huì.",
         "vi": "Mình muốn mời bạn tham gia buổi tụ tập cuối tuần.",
-        "audio": "audio/teacher-67cf5f47abb1.mp3"
+        "audio": "audio/teacher-67cf5f47abb1.mp3",
+        "audioSlow": "audio/slow-ba579aa181f7.mp3"
       },
       {
         "hanzi": "谢谢你的热情邀请！",
@@ -6341,7 +6510,8 @@
         "hanzi": "我们四个人一起去吧！",
         "pinyin": "wǒ men sì gè rén yì qǐ qù ba!",
         "vi": "Bốn đứa mình cùng đi nhé!",
-        "audio": "audio/teacher-e082fe13e1ef.mp3"
+        "audio": "audio/teacher-e082fe13e1ef.mp3",
+        "audioSlow": "audio/slow-289913f15171.mp3"
       },
       {
         "hanzi": "跟好朋友在一起真开心。",
@@ -6370,7 +6540,8 @@
         "hanzi": "这部电影的故事非常感人。",
         "pinyin": "zhè bù diàn yǐng de gù shi fēi cháng gǎn rén.",
         "vi": "Cốt truyện bộ phim này vô cùng cảm động.",
-        "audio": "audio/teacher-4bb08bd3c454.mp3"
+        "audio": "audio/teacher-4bb08bd3c454.mp3",
+        "audioSlow": "audio/slow-7c3e63057fad.mp3"
       },
       {
         "hanzi": "你看过这部新电影吗？",
@@ -6428,7 +6599,8 @@
         "hanzi": "这部电影的结局太精彩了！",
         "pinyin": "zhè bù diàn yǐng de jié jú tài jīng cǎi le!",
         "vi": "Cái kết của bộ phim này đặc sắc quá!",
-        "audio": "audio/teacher-ef19c65867f2.mp3"
+        "audio": "audio/teacher-ef19c65867f2.mp3",
+        "audioSlow": "audio/slow-8707eba8695a.mp3"
       },
       {
         "hanzi": "演员们的表演很精彩。",
@@ -6463,7 +6635,8 @@
         "hanzi": "周末我们一起去打篮球吧。",
         "pinyin": "zhōu mò wǒ men yì qǐ qù dǎ lán qiú ba.",
         "vi": "Cuối tuần mình cùng đi chơi bóng rổ nhé.",
-        "audio": "audio/teacher-fd52a1b00894.mp3"
+        "audio": "audio/teacher-fd52a1b00894.mp3",
+        "audioSlow": "audio/slow-7678358e5db8.mp3"
       }
     ],
     "audio": "audio/teacher-a5f4bc1f0847.mp3",
@@ -6492,7 +6665,8 @@
         "hanzi": "跑步让我身体越来越健康。",
         "pinyin": "pǎo bù ràng wǒ shēn tǐ yuè lái yuè jiàn kāng.",
         "vi": "Chạy bộ giúp sức khỏe mình ngày càng tốt hơn.",
-        "audio": "audio/teacher-46bc5f74c42b.mp3"
+        "audio": "audio/teacher-46bc5f74c42b.mp3",
+        "audioSlow": "audio/slow-38e39c9da5c9.mp3"
       }
     ],
     "audio": "audio/teacher-f9ab5c7b2a48.mp3",
@@ -6515,13 +6689,15 @@
         "hanzi": "输了没关系，下次继续加油！",
         "pinyin": "shū le méi guān xi, xià cì jì xù jiā yóu!",
         "vi": "Thua cũng không sao, lần sau tiếp tục cố lên nhé!",
-        "audio": "audio/teacher-9493cdfe49c1.mp3"
+        "audio": "audio/teacher-9493cdfe49c1.mp3",
+        "audioSlow": "audio/slow-9d0f8a67cfbf.mp3"
       },
       {
         "hanzi": "不管赢还是输，开心最重要。",
         "pinyin": "bù guǎn yíng hái shi shū, kāi xīn zuì zhòng yào.",
         "vi": "Dù thắng hay thua thì vui vẻ vẫn quan trọng nhất.",
-        "audio": "audio/teacher-fdc77cc35be4.mp3"
+        "audio": "audio/teacher-fdc77cc35be4.mp3",
+        "audioSlow": "audio/slow-e62a01d2eb19.mp3"
       }
     ],
     "audio": "audio/teacher-4d4e3de9a502.mp3",
@@ -6602,7 +6778,8 @@
         "hanzi": "我已经订好两间酒店房间了。",
         "pinyin": "wǒ yǐ jīng dìng hǎo liǎng jiān jiǔ diàn fáng jiān le.",
         "vi": "Mình đã đặt xong hai phòng khách sạn rồi.",
-        "audio": "audio/teacher-c41520c62863.mp3"
+        "audio": "audio/teacher-c41520c62863.mp3",
+        "audioSlow": "audio/slow-bda93b25485c.mp3"
       },
       {
         "hanzi": "这家酒店离景点很近。",
@@ -6637,7 +6814,8 @@
         "hanzi": "请问，机票和酒店都订好了吗？",
         "pinyin": "qǐng wèn, jī piào hé jiǔ diàn dōu dìng hǎo le ma?",
         "vi": "Cho hỏi vé máy bay và khách sạn đều đặt xong chưa?",
-        "audio": "audio/teacher-4f378a69b5e0.mp3"
+        "audio": "audio/teacher-4f378a69b5e0.mp3",
+        "audioSlow": "audio/slow-533d518eee03.mp3"
       }
     ],
     "audio": "audio/teacher-0dd2fd056ea9.mp3",
@@ -6660,7 +6838,8 @@
         "hanzi": "中秋节大家一起吃月饼、赏月。",
         "pinyin": "Zhōng qiū jié dà jiā yì qǐ chī yuè bǐng, shǎng yuè.",
         "vi": "Tết Trung Thu mọi người cùng ăn bánh Trung Thu và ngắm trăng.",
-        "audio": "audio/teacher-51922551319a.mp3"
+        "audio": "audio/teacher-51922551319a.mp3",
+        "audioSlow": "audio/slow-b32ee3d226af.mp3"
       },
       {
         "hanzi": "祝你中秋节快乐！",
@@ -6718,13 +6897,15 @@
         "hanzi": "月饼是中秋节的传统美食。",
         "pinyin": "yuè bǐng shì Zhōng qiū jié de chuán tǒng měi shí.",
         "vi": "Bánh Trung Thu là món ngon truyền thống dịp Trung Thu.",
-        "audio": "audio/teacher-84f3a81f25b7.mp3"
+        "audio": "audio/teacher-84f3a81f25b7.mp3",
+        "audioSlow": "audio/slow-8dc8fbb593ec.mp3"
       },
       {
         "hanzi": "我喜欢穿着传统服装拍照。",
         "pinyin": "wǒ xǐ huan chuān zhe chuán tǒng fú zhuāng pāi zhào.",
         "vi": "Mình thích mặc trang phục truyền thống chụp ảnh.",
-        "audio": "audio/teacher-4b9c83383768.mp3"
+        "audio": "audio/teacher-4b9c83383768.mp3",
+        "audioSlow": "audio/slow-da2d1d9681e9.mp3"
       }
     ],
     "audio": "audio/teacher-e1dae9998c14.mp3",
@@ -6747,13 +6928,15 @@
         "hanzi": "这次和大家一起旅游，我特别开心！",
         "pinyin": "zhè cì hé dà jiā yì qǐ lǚ yóu, wǒ tè bié kāi xīn!",
         "vi": "Chuyến du lịch cùng mọi người lần này mình vui cực kỳ!",
-        "audio": "audio/teacher-536858f22f9e.mp3"
+        "audio": "audio/teacher-536858f22f9e.mp3",
+        "audioSlow": "audio/slow-1406be259859.mp3"
       },
       {
         "hanzi": "看到你进步，我也为你开心。",
         "pinyin": "kàn dào nǐ jìn bù, wǒ yě wèi nǐ kāi xīn.",
         "vi": "Thấy bạn tiến bộ, mình cũng vui thay cho bạn.",
-        "audio": "audio/teacher-3a3b8828df1c.mp3"
+        "audio": "audio/teacher-3a3b8828df1c.mp3",
+        "audioSlow": "audio/slow-a9368152fb51.mp3"
       }
     ],
     "audio": "audio/teacher-c9b79ac7813f.mp3",
@@ -6776,7 +6959,8 @@
         "hanzi": "谢谢你这么耐心地教我！",
         "pinyin": "xiè xie nǐ zhè me nài xīn de jiāo wǒ!",
         "vi": "Cảm ơn bạn đã kiên nhẫn chỉ dạy mình như vậy!",
-        "audio": "audio/teacher-c0e991b4e904.mp3"
+        "audio": "audio/teacher-c0e991b4e904.mp3",
+        "audioSlow": "audio/slow-62758112dfe9.mp3"
       },
       {
         "hanzi": "学语言需要一点儿耐心。",
@@ -6805,7 +6989,8 @@
         "hanzi": "多练习以后，我说话越来越自信了。",
         "pinyin": "duō liàn xí yǐ hòu, wǒ shuō huà yuè lái yuè zì xìn le.",
         "vi": "Sau khi luyện nhiều, mình nói chuyện ngày càng tự tin hơn.",
-        "audio": "audio/teacher-c0aa01c54601.mp3"
+        "audio": "audio/teacher-c0aa01c54601.mp3",
+        "audioSlow": "audio/slow-fa01dd23953b.mp3"
       },
       {
         "hanzi": "相信自己，自信一点儿！",
@@ -6834,13 +7019,15 @@
         "hanzi": "这真是一次有趣的经历！",
         "pinyin": "zhè zhēn shì yí cì yǒu qù de jīng lì!",
         "vi": "Đây đúng là một trải nghiệm thú vị!",
-        "audio": "audio/teacher-40aaed63a614.mp3"
+        "audio": "audio/teacher-40aaed63a614.mp3",
+        "audioSlow": "audio/slow-7f4e94c96390.mp3"
       },
       {
         "hanzi": "我们一起经历了很多快乐的时光。",
         "pinyin": "wǒ men yì qǐ jīng lì le hěn duō kuài lè de shí guāng.",
         "vi": "Chúng mình đã cùng trải qua biết bao khoảnh khắc vui vẻ.",
-        "audio": "audio/teacher-785f3fcd0ab2.mp3"
+        "audio": "audio/teacher-785f3fcd0ab2.mp3",
+        "audioSlow": "audio/slow-098345edca9c.mp3"
       }
     ],
     "audio": "audio/teacher-e06c3e20e680.mp3",
@@ -6869,7 +7056,8 @@
         "hanzi": "那是令我最难忘的一天。",
         "pinyin": "nà shì lìng wǒ zuì nán wàng de yì tiān.",
         "vi": "Đó là ngày đáng nhớ nhất đối với mình.",
-        "audio": "audio/teacher-d9f25d5695f2.mp3"
+        "audio": "audio/teacher-d9f25d5695f2.mp3",
+        "audioSlow": "audio/slow-ca9a9d38fa0c.mp3"
       }
     ],
     "audio": "audio/teacher-31a0c0e4a099.mp3",

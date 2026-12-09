@@ -521,7 +521,8 @@
           "hanzi": "老师好！",
           "pinyin": "lǎo shī hǎo!",
           "vi": "Em chào thầy/cô ạ!",
-          "audio": "audio/teacher-d5c62bd13b3e.mp3"
+          "audio": "audio/teacher-d5c62bd13b3e.mp3",
+          "audioSlow": "audio/slow-b11a238e2c69.mp3"
         },
         {
           "hanzi": "大家早上好！",
@@ -572,7 +573,8 @@
           ],
           "answerHanzi": "老师"
         },
-        "audio": "audio/teacher-d5c62bd13b3e.mp3"
+        "audio": "audio/teacher-d5c62bd13b3e.mp3",
+        "audioSlow": "audio/slow-b11a238e2c69.mp3"
       },
       {
         "id": "p-t1-2",
@@ -646,7 +648,8 @@
         "vi": "Chào buổi sáng! Xin chào!",
         "mode": "npc",
         "goalLabel": "Chào buổi sáng",
-        "audio": "audio/female-b75ed0e136cc.mp3"
+        "audio": "audio/female-b75ed0e136cc.mp3",
+        "audioSlow": "audio/slow-6090dba0df9c.mp3"
       },
       {
         "speaker": "Yubao",
@@ -676,7 +679,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-109bae52f470.mp3"
+        "audio": "audio/male-109bae52f470.mp3",
+        "audioSlow": "audio/slow-46f534d407b9.mp3"
       },
       {
         "speaker": "Linh",
@@ -685,7 +689,8 @@
         "pinyin": "xiè xie nǐ!",
         "vi": "Cảm ơn bạn!",
         "mode": "npc",
-        "audio": "audio/female-9e30c5b4d85b.mp3"
+        "audio": "audio/female-9e30c5b4d85b.mp3",
+        "audioSlow": "audio/slow-f74acc34b21d.mp3"
       },
       {
         "speaker": "Yubao",
@@ -699,7 +704,8 @@
           "不",
           "客气"
         ],
-        "audio": "audio/male-d9a2ced1f253.mp3"
+        "audio": "audio/male-d9a2ced1f253.mp3",
+        "audioSlow": "audio/slow-1dd95097cbff.mp3"
       },
       {
         "speaker": "Cô Vương",
@@ -1471,7 +1477,8 @@
         "pinyin": "nǐ hǎo! qǐng wèn nǐ jiào shén me míng zi?",
         "vi": "Xin chào! Xin hỏi bạn tên là gì?",
         "mode": "npc",
-        "audio": "audio/female-e713a8fa67d2.mp3"
+        "audio": "audio/female-e713a8fa67d2.mp3",
+        "audioSlow": "audio/slow-da7f01910ecb.mp3"
       },
       {
         "speaker": "Yubao",
@@ -1745,7 +1752,8 @@
         ],
         "expectedHanzi": "你好！我叫Yubao。",
         "npcAudio": "audio/female-e713a8fa67d2.mp3",
-        "replyAudio": "audio/male-f48e2b5c8022.mp3"
+        "replyAudio": "audio/male-f48e2b5c8022.mp3",
+        "npcAudioSlow": "audio/slow-da7f01910ecb.mp3"
       },
       {
         "npcHanzi": "你是中国人吗？",
@@ -2217,7 +2225,8 @@
           ],
           "answerHanzi": "岁"
         },
-        "audio": "audio/teacher-df07154e3c5a.mp3"
+        "audio": "audio/teacher-df07154e3c5a.mp3",
+        "audioSlow": "audio/slow-c9167c33959d.mp3"
       },
       {
         "id": "p-t3-2",
@@ -2329,7 +2338,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-0a97cee73092.mp3"
+        "audio": "audio/male-0a97cee73092.mp3",
+        "audioSlow": "audio/slow-5c851ee13e87.mp3"
       },
       {
         "speaker": "Linh",
@@ -2338,7 +2348,8 @@
         "pinyin": "wǔ yuè shí hào shì wǒ de shēng rì! wǒ jīn nián èr shí suì.",
         "vi": "Ngày 10 tháng 5 là sinh nhật mình! Năm nay mình 20 tuổi.",
         "mode": "npc",
-        "audio": "audio/female-73cb966d03eb.mp3"
+        "audio": "audio/female-73cb966d03eb.mp3",
+        "audioSlow": "audio/slow-1ec67936a2f6.mp3"
       },
       {
         "speaker": "Yubao",
@@ -2600,7 +2611,8 @@
         ],
         "expectedHanzi": "我今年二十岁。",
         "npcAudio": "audio/female-6d0e6ce44850.mp3",
-        "replyAudio": "audio/male-5f09be5a6073.mp3"
+        "replyAudio": "audio/male-5f09be5a6073.mp3",
+        "npcAudioSlow": "audio/slow-c9167c33959d.mp3"
       }
     ]
   },
@@ -3034,7 +3046,8 @@
           ],
           "answerHanzi": "哥哥"
         },
-        "audio": "audio/teacher-ff0f68b43587.mp3"
+        "audio": "audio/teacher-ff0f68b43587.mp3",
+        "audioSlow": "audio/slow-55cc48753c2f.mp3"
       },
       {
         "id": "p-t4-3",
@@ -3106,7 +3119,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-afc617468118.mp3"
+        "audio": "audio/male-afc617468118.mp3",
+        "audioSlow": "audio/slow-2c0d37860744.mp3"
       },
       {
         "speaker": "Linh",
@@ -3115,7 +3129,8 @@
         "pinyin": "nǐ yǒu gē ge ma?",
         "vi": "Bạn có anh trai không?",
         "mode": "npc",
-        "audio": "audio/female-553f6a2cc663.mp3"
+        "audio": "audio/female-553f6a2cc663.mp3",
+        "audioSlow": "audio/slow-e6b1501cf26a.mp3"
       },
       {
         "speaker": "Yubao",
@@ -3130,7 +3145,8 @@
           "没有",
           "哥哥"
         ],
-        "audio": "audio/male-7084d6af1a37.mp3"
+        "audio": "audio/male-7084d6af1a37.mp3",
+        "audioSlow": "audio/slow-55cc48753c2f.mp3"
       },
       {
         "speaker": "Linh",
@@ -3809,7 +3825,8 @@
           ],
           "answerHanzi": "点"
         },
-        "audio": "audio/teacher-e7f0ee7de5d0.mp3"
+        "audio": "audio/teacher-e7f0ee7de5d0.mp3",
+        "audioSlow": "audio/slow-ab1bb2264b1f.mp3"
       },
       {
         "id": "p-t5-2",
@@ -3882,7 +3899,8 @@
         "pinyin": "xiàn zài jǐ diǎn?",
         "vi": "Bây giờ là mấy giờ?",
         "mode": "npc",
-        "audio": "audio/male-3df259b2409e.mp3"
+        "audio": "audio/male-3df259b2409e.mp3",
+        "audioSlow": "audio/slow-ab1bb2264b1f.mp3"
       },
       {
         "speaker": "Linh",
@@ -3891,7 +3909,8 @@
         "pinyin": "xiàn zài xià wǔ liǎng diǎn bàn.",
         "vi": "Bây giờ là 2 giờ rưỡi chiều.",
         "mode": "npc",
-        "audio": "audio/female-4d6802d52489.mp3"
+        "audio": "audio/female-4d6802d52489.mp3",
+        "audioSlow": "audio/slow-b447e616204a.mp3"
       },
       {
         "speaker": "Yubao",
@@ -3921,7 +3940,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-f60afa14a61b.mp3"
+        "audio": "audio/male-f60afa14a61b.mp3",
+        "audioSlow": "audio/slow-8253797fc6e8.mp3"
       },
       {
         "speaker": "Linh",
@@ -4543,7 +4563,8 @@
           "hanzi": "我要一杯热奶茶，少糖。",
           "pinyin": "wǒ yào yì bēi rè nǎi chá, shǎo táng.",
           "vi": "Cho mình một ly trà sữa nóng, ít đường.",
-          "audio": "audio/teacher-b4a77c1a1f1e.mp3"
+          "audio": "audio/teacher-b4a77c1a1f1e.mp3",
+          "audioSlow": "audio/slow-4a6eeae805c1.mp3"
         },
         {
           "hanzi": "请问，你们要喝什么？",
@@ -4594,7 +4615,8 @@
           ],
           "answerHanzi": "奶茶"
         },
-        "audio": "audio/teacher-4678cd70c83a.mp3"
+        "audio": "audio/teacher-4678cd70c83a.mp3",
+        "audioSlow": "audio/slow-79abd1da9b8d.mp3"
       },
       {
         "id": "p-t6-2",
@@ -4697,7 +4719,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-b87696f965bc.mp3"
+        "audio": "audio/male-b87696f965bc.mp3",
+        "audioSlow": "audio/slow-4a6eeae805c1.mp3"
       },
       {
         "speaker": "Nhân viên",
@@ -4706,7 +4729,8 @@
         "pinyin": "hǎo de! nǐ de péng you yào hē shén me?",
         "vi": "Vâng ạ! Bạn của bạn muốn uống gì?",
         "mode": "npc",
-        "audio": "audio/female-0bbee73a7442.mp3"
+        "audio": "audio/female-0bbee73a7442.mp3",
+        "audioSlow": "audio/slow-a9d64565bbe4.mp3"
       },
       {
         "speaker": "Yubao",
@@ -4815,7 +4839,8 @@
           }
         ],
         "answer": "奶茶",
-        "audio": "audio/teacher-7b8e4ec6f31a.mp3"
+        "audio": "audio/teacher-7b8e4ec6f31a.mp3",
+        "audioSlow": "audio/slow-f827c76e515c.mp3"
       },
       {
         "id": "ex-t6-3",
@@ -5348,13 +5373,15 @@
           "hanzi": "请问，这个多少钱？",
           "pinyin": "qǐng wèn, zhè gè duō shao qián?",
           "vi": "Xin hỏi, cái này bao nhiêu tiền ạ?",
-          "audio": "audio/teacher-ffc220ed0836.mp3"
+          "audio": "audio/teacher-ffc220ed0836.mp3",
+          "audioSlow": "audio/slow-f898580ae3d1.mp3"
         },
         {
           "hanzi": "三十块太贵了！二十块，好吗？",
           "pinyin": "sān shí kuài tài guì le! èr shí kuài, hǎo ma?",
           "vi": "30 tệ đắt quá! 20 tệ, được không ạ?",
-          "audio": "audio/teacher-4b002fc6fe83.mp3"
+          "audio": "audio/teacher-4b002fc6fe83.mp3",
+          "audioSlow": "audio/slow-b2f29840ca84.mp3"
         }
       ]
     },
@@ -5399,7 +5426,8 @@
           ],
           "answerHanzi": "钱"
         },
-        "audio": "audio/teacher-ffc220ed0836.mp3"
+        "audio": "audio/teacher-ffc220ed0836.mp3",
+        "audioSlow": "audio/slow-f898580ae3d1.mp3"
       },
       {
         "id": "p-t7-2",
@@ -5502,7 +5530,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-f4ed9ba2e196.mp3"
+        "audio": "audio/male-f4ed9ba2e196.mp3",
+        "audioSlow": "audio/slow-f898580ae3d1.mp3"
       },
       {
         "speaker": "Chủ tiệm",
@@ -5757,7 +5786,8 @@
         ],
         "expectedHanzi": "请问，这个多少钱？",
         "npcAudio": "audio/female-4ed03323dd61.mp3",
-        "replyAudio": "audio/male-f4ed9ba2e196.mp3"
+        "replyAudio": "audio/male-f4ed9ba2e196.mp3",
+        "replyAudioSlow": "audio/slow-f898580ae3d1.mp3"
       },
       {
         "npcHanzi": "这个五十块。",
@@ -6165,7 +6195,8 @@
           "hanzi": "请问，去车站怎么走？",
           "pinyin": "qǐng wèn, qù chē zhàn zěn me zǒu?",
           "vi": "Xin hỏi, đi đến nhà ga đi đường nào ạ?",
-          "audio": "audio/teacher-fb68112d16a6.mp3"
+          "audio": "audio/teacher-fb68112d16a6.mp3",
+          "audioSlow": "audio/slow-6895a38fa40c.mp3"
         },
         {
           "hanzi": "地铁在右边，不远。",
@@ -6216,7 +6247,8 @@
           ],
           "answerHanzi": "车站"
         },
-        "audio": "audio/teacher-fb68112d16a6.mp3"
+        "audio": "audio/teacher-fb68112d16a6.mp3",
+        "audioSlow": "audio/slow-6895a38fa40c.mp3"
       },
       {
         "id": "p-t8-2",
@@ -6539,7 +6571,8 @@
         ],
         "expectedHanzi": "请问，去车站怎么走？",
         "npcAudio": "audio/female-51f444adff7f.mp3",
-        "replyAudio": "audio/male-0f7104bad80b.mp3"
+        "replyAudio": "audio/male-0f7104bad80b.mp3",
+        "replyAudioSlow": "audio/slow-6895a38fa40c.mp3"
       },
       {
         "npcHanzi": "地铁在右边！",
@@ -6979,7 +7012,8 @@
         ],
         "answer": "我要一杯奶茶，一杯冰咖啡",
         "explainVi": "Khi gọi món, cấu trúc 「我要…」 (Tôi muốn…) là cách nói rõ ràng và lịch sự để gọi đồ.",
-        "audio": "audio/female-0be0e979e3dc.mp3"
+        "audio": "audio/female-0be0e979e3dc.mp3",
+        "audioSlow": "audio/slow-13816d6485c8.mp3"
       },
       {
         "id": "st1-q3",

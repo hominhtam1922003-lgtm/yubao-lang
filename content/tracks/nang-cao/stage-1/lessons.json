@@ -22,13 +22,15 @@
           "hanzi": "首先听，其次说，总之要努力。",
           "pinyin": "Shǒuxiān tīng, qícì shuō, zǒngzhī yào nǔlì.",
           "vi": "Trước tiên nghe, tiếp theo nói, tóm lại phải cố gắng.",
-          "audio": "audio/teacher-ec4636332b8b.mp3"
+          "audio": "audio/teacher-ec4636332b8b.mp3",
+          "audioSlow": "audio/slow-a25d1571e1f0.mp3"
         },
         {
           "hanzi": "总之，通过努力，我学得很好。",
           "pinyin": "Zǒngzhī, tōngguò nǔlì, wǒ xué de hěn hǎo.",
           "vi": "Tóm lại, nhờ cố gắng, mình học rất tốt.",
-          "audio": "audio/teacher-06b9fdba47f2.mp3"
+          "audio": "audio/teacher-06b9fdba47f2.mp3",
+          "audioSlow": "audio/slow-f0e5200cc6f9.mp3"
         }
       ]
     },
@@ -193,7 +195,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-b3a0030cc195.mp3"
+        "audio": "audio/male-b3a0030cc195.mp3",
+        "audioSlow": "audio/slow-c8aed851c36c.mp3"
       },
       {
         "speaker": "Linh",
@@ -202,7 +205,8 @@
         "pinyin": "Nǐ zhè cì lái, bùjǐn xué Zhōngwén, érqiě xiǎng tígāo shuǐpíng.",
         "vi": "Lần này bạn đến, không chỉ học tiếng Trung mà còn muốn nâng cao trình độ.",
         "mode": "npc",
-        "audio": "audio/female-43a6216324a8.mp3"
+        "audio": "audio/female-43a6216324a8.mp3",
+        "audioSlow": "audio/slow-6bc70a8d38be.mp3"
       },
       {
         "speaker": "Yubao",
@@ -220,7 +224,8 @@
           "总之",
           "要努力。"
         ],
-        "audio": "audio/male-bc4003db5824.mp3"
+        "audio": "audio/male-bc4003db5824.mp3",
+        "audioSlow": "audio/slow-a25d1571e1f0.mp3"
       },
       {
         "speaker": "Cô Vương",
@@ -229,7 +234,8 @@
         "pinyin": "Suīrán xuéxí hěn nán, dànshì zhídé nǔlì.",
         "vi": "Mặc dù học rất khó, nhưng rất đáng để cố gắng.",
         "mode": "npc",
-        "audio": "audio/formal-b60be863eeb3.mp3"
+        "audio": "audio/formal-b60be863eeb3.mp3",
+        "audioSlow": "audio/slow-07afc55b98d8.mp3"
       },
       {
         "speaker": "Yubao",
@@ -430,7 +436,8 @@
         ],
         "expectedHanzi": "我不仅学中文，而且学文化。",
         "npcAudio": "audio/female-9b9f17aef6b0.mp3",
-        "replyAudio": "audio/male-6f44710daadb.mp3"
+        "replyAudio": "audio/male-6f44710daadb.mp3",
+        "replyAudioSlow": "audio/slow-1a2803d43706.mp3"
       },
       {
         "npcHanzi": "你怎么学习？",
@@ -515,13 +522,15 @@
           "hanzi": "我来自越南，从事服务工作。",
           "pinyin": "Wǒ láizì Yuènán, cóngshì fúwù gōngzuò.",
           "vi": "Mình đến từ Việt Nam, làm công việc dịch vụ.",
-          "audio": "audio/teacher-e3228e3f7796.mp3"
+          "audio": "audio/teacher-e3228e3f7796.mp3",
+          "audioSlow": "audio/slow-61d5b919759b.mp3"
         },
         {
           "hanzi": "我的专业是中文，今年毕业。",
           "pinyin": "Wǒ de zhuānyè shì Zhōngwén, jīnnián bìyè.",
           "vi": "Chuyên ngành của mình là tiếng Trung, năm nay tốt nghiệp.",
-          "audio": "audio/teacher-c023d115401b.mp3"
+          "audio": "audio/teacher-c023d115401b.mp3",
+          "audioSlow": "audio/slow-f0299cd0f1a3.mp3"
         }
       ]
     },
@@ -594,7 +603,8 @@
           ],
           "answerHanzi": "中文"
         },
-        "audio": "audio/teacher-09c7b8a3ffe7.mp3"
+        "audio": "audio/teacher-09c7b8a3ffe7.mp3",
+        "audioSlow": "audio/slow-6d680af77cec.mp3"
       },
       {
         "id": "p-nc-t1-3",
@@ -625,7 +635,8 @@
           ],
           "answerHanzi": "服务"
         },
-        "audio": "audio/teacher-c66a411b044b.mp3"
+        "audio": "audio/teacher-c66a411b044b.mp3",
+        "audioSlow": "audio/slow-5156933ecc80.mp3"
       }
     ],
     "dialogue": [
@@ -636,7 +647,8 @@
         "pinyin": "Yubao, nǐ láizì nǎlǐ?",
         "vi": "Yubao, bạn đến từ đâu?",
         "mode": "npc",
-        "audio": "audio/female-df9cbf5925b8.mp3"
+        "audio": "audio/female-df9cbf5925b8.mp3",
+        "audioSlow": "audio/slow-8a883300b463.mp3"
       },
       {
         "speaker": "Yubao",
@@ -666,7 +678,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-f65d5439a741.mp3"
+        "audio": "audio/male-f65d5439a741.mp3",
+        "audioSlow": "audio/slow-968104aca0c6.mp3"
       },
       {
         "speaker": "Cô Vương",
@@ -675,7 +688,8 @@
         "pinyin": "Nǐ dàxué xué shénme zhuānyè?",
         "vi": "Em học chuyên ngành gì ở đại học?",
         "mode": "npc",
-        "audio": "audio/formal-9563b5d6279e.mp3"
+        "audio": "audio/formal-9563b5d6279e.mp3",
+        "audioSlow": "audio/slow-72d62b0ebe2c.mp3"
       },
       {
         "speaker": "Yubao",
@@ -713,7 +727,8 @@
           "一些",
           "经验。"
         ],
-        "audio": "audio/male-9e62073c5e0b.mp3"
+        "audio": "audio/male-9e62073c5e0b.mp3",
+        "audioSlow": "audio/slow-c987f91e9511.mp3"
       },
       {
         "speaker": "Cô Vương",
@@ -722,7 +737,8 @@
         "pinyin": "Hěn hǎo! Nǐ de jīngyàn zhídé dàjiā xuéxí.",
         "vi": "Rất tốt! Kinh nghiệm của em đáng để mọi người học hỏi.",
         "mode": "npc",
-        "audio": "audio/formal-a2e254acc252.mp3"
+        "audio": "audio/formal-a2e254acc252.mp3",
+        "audioSlow": "audio/slow-b5debb489530.mp3"
       },
       {
         "speaker": "Yubao",
@@ -912,7 +928,8 @@
         ],
         "expectedHanzi": "我来自越南，家乡在南方。",
         "npcAudio": "audio/female-49c35a8b0ae4.mp3",
-        "replyAudio": "audio/male-b63cb436368c.mp3"
+        "replyAudio": "audio/male-b63cb436368c.mp3",
+        "npcAudioSlow": "audio/slow-ba39b3833a66.mp3"
       },
       {
         "npcHanzi": "你学什么专业？",
@@ -941,7 +958,8 @@
         ],
         "expectedHanzi": "我的专业是中文。",
         "npcAudio": "audio/female-5ca6b457d099.mp3",
-        "replyAudio": "audio/male-2903c9c3b730.mp3"
+        "replyAudio": "audio/male-2903c9c3b730.mp3",
+        "replyAudioSlow": "audio/slow-6d680af77cec.mp3"
       },
       {
         "npcHanzi": "你有经验吗？",
@@ -970,7 +988,8 @@
         ],
         "expectedHanzi": "我从事服务工作，有一些经验。",
         "npcAudio": "audio/female-de5b6ffc74cc.mp3",
-        "replyAudio": "audio/male-9e62073c5e0b.mp3"
+        "replyAudio": "audio/male-9e62073c5e0b.mp3",
+        "replyAudioSlow": "audio/slow-c987f91e9511.mp3"
       }
     ]
   },
@@ -1281,13 +1300,15 @@
           "hanzi": "我打算参加考试，希望分数高一点儿。",
           "pinyin": "Wǒ dǎsuàn cānjiā kǎoshì, xīwàng fēnshù gāo yìdiǎnr.",
           "vi": "Mình dự định tham gia kỳ thi, mong điểm cao hơn một chút.",
-          "audio": "audio/teacher-b510113e93b9.mp3"
+          "audio": "audio/teacher-b510113e93b9.mp3",
+          "audioSlow": "audio/slow-9676da84686d.mp3"
         },
         {
           "hanzi": "通过预习，我进步了很多。",
           "pinyin": "Tōngguò yùxí, wǒ jìnbù le hěn duō.",
           "vi": "Nhờ chuẩn bị bài trước, mình tiến bộ nhiều.",
-          "audio": "audio/teacher-7d3157cc4bdd.mp3"
+          "audio": "audio/teacher-7d3157cc4bdd.mp3",
+          "audioSlow": "audio/slow-66e44f9b7d9e.mp3"
         }
       ]
     },
@@ -1360,7 +1381,8 @@
           ],
           "answerHanzi": "预习"
         },
-        "audio": "audio/teacher-56b1160bd0cd.mp3"
+        "audio": "audio/teacher-56b1160bd0cd.mp3",
+        "audioSlow": "audio/slow-2f1df0aa7318.mp3"
       },
       {
         "id": "p-nc-t2-3",
@@ -1402,7 +1424,8 @@
         "pinyin": "Nǐ de Zhōngwén shuǐpíng zěnmeyàng?",
         "vi": "Trình độ tiếng Trung của bạn thế nào?",
         "mode": "npc",
-        "audio": "audio/female-46204bbbfa26.mp3"
+        "audio": "audio/female-46204bbbfa26.mp3",
+        "audioSlow": "audio/slow-f0fdc16ea339.mp3"
       },
       {
         "speaker": "Yubao",
@@ -1432,7 +1455,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-98f2d68dac0c.mp3"
+        "audio": "audio/male-98f2d68dac0c.mp3",
+        "audioSlow": "audio/slow-3b97488be708.mp3"
       },
       {
         "speaker": "Cô Vương",
@@ -1451,7 +1475,8 @@
         "vi": "Ngày nào em cũng chuẩn bị từ mới trước, và ôn lại bài học.",
         "mode": "shadow",
         "goalLabel": "Kể thói quen học",
-        "audio": "audio/male-38b6df5424bd.mp3"
+        "audio": "audio/male-38b6df5424bd.mp3",
+        "audioSlow": "audio/slow-8887a289e994.mp3"
       },
       {
         "speaker": "Linh",
@@ -1486,7 +1511,8 @@
         "pinyin": "Nǐ xīwàng fēnshù zěnmeyàng?",
         "vi": "Em mong điểm số thế nào?",
         "mode": "npc",
-        "audio": "audio/formal-aca2098a6159.mp3"
+        "audio": "audio/formal-aca2098a6159.mp3",
+        "audioSlow": "audio/slow-e9107023827e.mp3"
       },
       {
         "speaker": "Yubao",
@@ -1495,7 +1521,8 @@
         "pinyin": "Wǒ xīwàng fēnshù gāo yìdiǎnr. Zǒngzhī, wǒ huì nǔlì.",
         "vi": "Em mong điểm cao hơn một chút. Tóm lại, em sẽ cố gắng.",
         "mode": "npc",
-        "audio": "audio/male-b82832ce7d6d.mp3"
+        "audio": "audio/male-b82832ce7d6d.mp3",
+        "audioSlow": "audio/slow-90ffd3f3a174.mp3"
       }
     ],
     "exercises": [
@@ -1676,7 +1703,8 @@
         ],
         "expectedHanzi": "我的水平还不高，但是进步了很多。",
         "npcAudio": "audio/female-07d8e947d646.mp3",
-        "replyAudio": "audio/male-98f2d68dac0c.mp3"
+        "replyAudio": "audio/male-98f2d68dac0c.mp3",
+        "replyAudioSlow": "audio/slow-3b97488be708.mp3"
       },
       {
         "npcHanzi": "你报名了吗？",
@@ -1705,7 +1733,8 @@
         ],
         "expectedHanzi": "我已经报名了。",
         "npcAudio": "audio/female-832c33864c47.mp3",
-        "replyAudio": "audio/male-02201fe12f22.mp3"
+        "replyAudio": "audio/male-02201fe12f22.mp3",
+        "replyAudioSlow": "audio/slow-a1cdaeeeb981.mp3"
       },
       {
         "npcHanzi": "你希望分数高吗？",
@@ -2045,7 +2074,8 @@
           "hanzi": "请做得清淡一点儿。",
           "pinyin": "Qǐng zuò de qīngdàn yìdiǎnr.",
           "vi": "Xin làm thanh đạm một chút ạ.",
-          "audio": "audio/teacher-6d1818016e38.mp3"
+          "audio": "audio/teacher-6d1818016e38.mp3",
+          "audioSlow": "audio/slow-826870928911.mp3"
         },
         {
           "hanzi": "请少放糖，不要太甜。",
@@ -2093,7 +2123,8 @@
           ],
           "answerHanzi": "预订"
         },
-        "audio": "audio/teacher-fe38317eb158.mp3"
+        "audio": "audio/teacher-fe38317eb158.mp3",
+        "audioSlow": "audio/slow-6a803883de09.mp3"
       },
       {
         "id": "p-nc-t3-2",
@@ -2155,7 +2186,8 @@
           ],
           "answerHanzi": "清淡"
         },
-        "audio": "audio/teacher-6d1818016e38.mp3"
+        "audio": "audio/teacher-6d1818016e38.mp3",
+        "audioSlow": "audio/slow-826870928911.mp3"
       }
     ],
     "dialogue": [
@@ -2166,7 +2198,8 @@
         "pinyin": "Wǒ xiǎng yùdìng yí gè bāojiān.",
         "vi": "Mình muốn đặt trước một phòng riêng.",
         "mode": "npc",
-        "audio": "audio/male-aa603dde94e7.mp3"
+        "audio": "audio/male-aa603dde94e7.mp3",
+        "audioSlow": "audio/slow-6a803883de09.mp3"
       },
       {
         "speaker": "Nhân viên",
@@ -2214,7 +2247,8 @@
         "pinyin": "Nǐmen xǐhuan shénme kǒuwèi?",
         "vi": "Các bạn thích khẩu vị gì?",
         "mode": "npc",
-        "audio": "audio/formal-29c18bb96890.mp3"
+        "audio": "audio/formal-29c18bb96890.mp3",
+        "audioSlow": "audio/slow-f795b8ddb4d4.mp3"
       },
       {
         "speaker": "Yubao",
@@ -2224,7 +2258,8 @@
         "vi": "Bạn mình dị ứng với trứng gà.",
         "mode": "shadow",
         "goalLabel": "Báo chuyện dị ứng",
-        "audio": "audio/male-d375abd66670.mp3"
+        "audio": "audio/male-d375abd66670.mp3",
+        "audioSlow": "audio/slow-ce35b2b089df.mp3"
       },
       {
         "speaker": "Nhân viên",
@@ -2252,7 +2287,8 @@
           "太",
           "甜。"
         ],
-        "audio": "audio/male-6cdf19b01981.mp3"
+        "audio": "audio/male-6cdf19b01981.mp3",
+        "audioSlow": "audio/slow-3196523f0e30.mp3"
       },
       {
         "speaker": "Nhân viên",
@@ -2443,7 +2479,8 @@
         ],
         "expectedHanzi": "我想预订一个包间。",
         "npcAudio": "audio/female-c94df41082a9.mp3",
-        "replyAudio": "audio/male-aa603dde94e7.mp3"
+        "replyAudio": "audio/male-aa603dde94e7.mp3",
+        "replyAudioSlow": "audio/slow-6a803883de09.mp3"
       },
       {
         "npcHanzi": "有人过敏吗？",
@@ -2472,7 +2509,8 @@
         ],
         "expectedHanzi": "我朋友对鸡蛋过敏。",
         "npcAudio": "audio/female-5f19ed854c9f.mp3",
-        "replyAudio": "audio/male-d375abd66670.mp3"
+        "replyAudio": "audio/male-d375abd66670.mp3",
+        "replyAudioSlow": "audio/slow-ce35b2b089df.mp3"
       },
       {
         "npcHanzi": "口味怎么样？清淡一点儿，可以吗？",
@@ -2501,7 +2539,8 @@
         ],
         "expectedHanzi": "可以，请做得清淡一点儿。",
         "npcAudio": "audio/female-067bba949db5.mp3",
-        "replyAudio": "audio/male-63996154fb04.mp3"
+        "replyAudio": "audio/male-63996154fb04.mp3",
+        "npcAudioSlow": "audio/slow-4526e900ca7b.mp3"
       }
     ]
   },
@@ -2813,13 +2852,15 @@
           "hanzi": "这个手机有点儿问题，我想换一个。",
           "pinyin": "Zhège shǒujī yǒu diǎnr wèntí, wǒ xiǎng huàn yí gè.",
           "vi": "Chiếc điện thoại này có chút vấn đề, mình muốn đổi một cái khác.",
-          "audio": "audio/teacher-98d8743163bf.mp3"
+          "audio": "audio/teacher-98d8743163bf.mp3",
+          "audioSlow": "audio/slow-e3a4895df349.mp3"
         },
         {
           "hanzi": "如果有问题，可以退货，也可以换货。",
           "pinyin": "Rúguǒ yǒu wèntí, kěyǐ tuìhuò, yě kěyǐ huànhuò.",
           "vi": "Nếu có vấn đề thì có thể trả hàng, cũng có thể đổi hàng.",
-          "audio": "audio/teacher-daf3d9c86195.mp3"
+          "audio": "audio/teacher-daf3d9c86195.mp3",
+          "audioSlow": "audio/slow-61a7ba8b6d3c.mp3"
         }
       ]
     },
@@ -2923,7 +2964,8 @@
           ],
           "answerHanzi": "售后"
         },
-        "audio": "audio/teacher-9a9a59983d7e.mp3"
+        "audio": "audio/teacher-9a9a59983d7e.mp3",
+        "audioSlow": "audio/slow-d8b84fc1512f.mp3"
       }
     ],
     "dialogue": [
@@ -2934,7 +2976,8 @@
         "pinyin": "Zhège shǒujī zhìliàng zěnmeyàng?",
         "vi": "Chiếc điện thoại này chất lượng thế nào?",
         "mode": "npc",
-        "audio": "audio/male-e181fbfe2a4f.mp3"
+        "audio": "audio/male-e181fbfe2a4f.mp3",
+        "audioSlow": "audio/slow-2cc78e4653d0.mp3"
       },
       {
         "speaker": "Nhân viên",
@@ -2943,7 +2986,8 @@
         "pinyin": "Zhìliàng hěn hǎo, kěyǐ bǎoxiū yì nián.",
         "vi": "Chất lượng rất tốt, có thể bảo hành một năm.",
         "mode": "npc",
-        "audio": "audio/formal-3d6dfcd6009c.mp3"
+        "audio": "audio/formal-3d6dfcd6009c.mp3",
+        "audioSlow": "audio/slow-c57f5bc98e51.mp3"
       },
       {
         "speaker": "Yubao",
@@ -2973,7 +3017,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-37b0d6a7c203.mp3"
+        "audio": "audio/male-37b0d6a7c203.mp3",
+        "audioSlow": "audio/slow-cfef9c60eb10.mp3"
       },
       {
         "speaker": "Nhân viên",
@@ -2982,7 +3027,8 @@
         "pinyin": "Kěyǐ tuìhuò, yě kěyǐ huànhuò.",
         "vi": "Có thể trả hàng, cũng có thể đổi hàng.",
         "mode": "npc",
-        "audio": "audio/formal-369cff7bf3d7.mp3"
+        "audio": "audio/formal-369cff7bf3d7.mp3",
+        "audioSlow": "audio/slow-166b1837e1ad.mp3"
       },
       {
         "speaker": "Yubao",
@@ -2997,7 +3043,8 @@
           "服务",
           "怎么样？"
         ],
-        "audio": "audio/male-0c00d80aa229.mp3"
+        "audio": "audio/male-0c00d80aa229.mp3",
+        "audioSlow": "audio/slow-d8b84fc1512f.mp3"
       },
       {
         "speaker": "Nhân viên",
@@ -3006,7 +3053,8 @@
         "pinyin": "Shòuhòu hěn hǎo, yǒu wèntí jiù lái zhǎo wǒmen.",
         "vi": "Hậu mãi rất tốt, có vấn đề cứ đến tìm chúng tôi.",
         "mode": "npc",
-        "audio": "audio/formal-382c9b64269a.mp3"
+        "audio": "audio/formal-382c9b64269a.mp3",
+        "audioSlow": "audio/slow-a87f16b824ae.mp3"
       },
       {
         "speaker": "Yubao",
@@ -3198,7 +3246,8 @@
         ],
         "expectedHanzi": "质量很好，可以保修一年。",
         "npcAudio": "audio/female-a8a8e1f2ed9e.mp3",
-        "replyAudio": "audio/male-adbd0f92fe6f.mp3"
+        "replyAudio": "audio/male-adbd0f92fe6f.mp3",
+        "replyAudioSlow": "audio/slow-c57f5bc98e51.mp3"
       },
       {
         "npcHanzi": "有问题可以退货吗？",
@@ -3227,7 +3276,8 @@
         ],
         "expectedHanzi": "可以退货，也可以换货。",
         "npcAudio": "audio/female-095958c778d0.mp3",
-        "replyAudio": "audio/male-f32adfa22891.mp3"
+        "replyAudio": "audio/male-f32adfa22891.mp3",
+        "replyAudioSlow": "audio/slow-166b1837e1ad.mp3"
       },
       {
         "npcHanzi": "售后怎么样？",
@@ -3256,7 +3306,8 @@
         ],
         "expectedHanzi": "售后很好，有问题就来找我们。",
         "npcAudio": "audio/female-e55113e3d1cc.mp3",
-        "replyAudio": "audio/male-3e9dbeb633e0.mp3"
+        "replyAudio": "audio/male-3e9dbeb633e0.mp3",
+        "replyAudioSlow": "audio/slow-a87f16b824ae.mp3"
       }
     ]
   },
@@ -3677,7 +3728,8 @@
           ],
           "answerHanzi": "直达"
         },
-        "audio": "audio/teacher-3c931c683c4c.mp3"
+        "audio": "audio/teacher-3c931c683c4c.mp3",
+        "audioSlow": "audio/slow-92f9e42b84e6.mp3"
       }
     ],
     "dialogue": [
@@ -3697,7 +3749,8 @@
         "pinyin": "wǒ de háng bān yán wù le.",
         "vi": "Chuyến bay của mình bị chậm rồi.",
         "mode": "npc",
-        "audio": "audio/male-acc7ed6906c6.mp3"
+        "audio": "audio/male-acc7ed6906c6.mp3",
+        "audioSlow": "audio/slow-219cc7c58f07.mp3"
       },
       {
         "speaker": "Nhân viên",
@@ -3745,7 +3798,8 @@
         "pinyin": "kě yǐ. míng tiān zǎo shang bā diǎn yǒu zhí dá de háng bān.",
         "vi": "Được. Sáng mai 8 giờ có chuyến bay thẳng.",
         "mode": "npc",
-        "audio": "audio/formal-5bb3cd68e105.mp3"
+        "audio": "audio/formal-5bb3cd68e105.mp3",
+        "audioSlow": "audio/slow-06b5acb7308c.mp3"
       },
       {
         "speaker": "Yubao",
@@ -3765,7 +3819,8 @@
           "的",
           "航班"
         ],
-        "audio": "audio/male-8d331f5453eb.mp3"
+        "audio": "audio/male-8d331f5453eb.mp3",
+        "audioSlow": "audio/slow-78e0651fdacc.mp3"
       },
       {
         "speaker": "Nhân viên",
@@ -3784,7 +3839,8 @@
         "vi": "Cảm ơn bạn! Đổi vé xong, mình rất yên tâm.",
         "mode": "shadow",
         "goalLabel": "Cảm ơn nhân viên",
-        "audio": "audio/male-89fdd5df8854.mp3"
+        "audio": "audio/male-89fdd5df8854.mp3",
+        "audioSlow": "audio/slow-bf041b505190.mp3"
       }
     ],
     "exercises": [
@@ -3990,7 +4046,8 @@
         ],
         "expectedHanzi": "我想改签明天的航班。",
         "npcAudio": "audio/female-490f3083078d.mp3",
-        "replyAudio": "audio/male-fdddef77b66c.mp3"
+        "replyAudio": "audio/male-fdddef77b66c.mp3",
+        "npcAudioSlow": "audio/slow-0950bcfc46b2.mp3"
       },
       {
         "npcHanzi": "明天有直达的航班，你要吗？",
@@ -4019,7 +4076,8 @@
         ],
         "expectedHanzi": "要，我要直达的航班。",
         "npcAudio": "audio/female-6b015953e080.mp3",
-        "replyAudio": "audio/male-0f7fcf028af4.mp3"
+        "replyAudio": "audio/male-0f7fcf028af4.mp3",
+        "npcAudioSlow": "audio/slow-574631a63620.mp3"
       }
     ]
   },
@@ -4335,7 +4393,8 @@
           "hanzi": "我头疼得厉害。",
           "pinyin": "wǒ tóu téng de lì hai.",
           "vi": "Mình đau đầu dữ dội.",
-          "audio": "audio/teacher-cd4da6d31e78.mp3"
+          "audio": "audio/teacher-cd4da6d31e78.mp3",
+          "audioSlow": "audio/slow-9a0a91d7b6c9.mp3"
         },
         {
           "hanzi": "我有一点儿发烧。",
@@ -4383,7 +4442,8 @@
           ],
           "answerHanzi": "厉害"
         },
-        "audio": "audio/teacher-cd4da6d31e78.mp3"
+        "audio": "audio/teacher-cd4da6d31e78.mp3",
+        "audioSlow": "audio/slow-9a0a91d7b6c9.mp3"
       },
       {
         "id": "p-nc-t6-2",
@@ -5104,7 +5164,8 @@
           "hanzi": "租期是一年，这个房子很安静。",
           "pinyin": "zū qī shì yì nián, zhè gè fáng zi hěn ān jìng.",
           "vi": "Thời hạn thuê là một năm, căn nhà này rất yên tĩnh.",
-          "audio": "audio/teacher-01a26f86411d.mp3"
+          "audio": "audio/teacher-01a26f86411d.mp3",
+          "audioSlow": "audio/slow-7c88b9d2074d.mp3"
         }
       ]
     },
@@ -5208,7 +5269,8 @@
           ],
           "answerHanzi": "安静"
         },
-        "audio": "audio/teacher-65822dbf2526.mp3"
+        "audio": "audio/teacher-65822dbf2526.mp3",
+        "audioSlow": "audio/slow-93f522cd4ff4.mp3"
       }
     ],
     "dialogue": [
@@ -5219,7 +5281,8 @@
         "pinyin": "nǐ hǎo, zhè gè fáng zi hěn dà, yě hěn ān jìng.",
         "vi": "Xin chào, căn nhà này rộng, lại rất yên tĩnh.",
         "mode": "npc",
-        "audio": "audio/formal-36d34efd27c1.mp3"
+        "audio": "audio/formal-36d34efd27c1.mp3",
+        "audioSlow": "audio/slow-458c90b7501a.mp3"
       },
       {
         "speaker": "Yubao",
@@ -5861,7 +5924,8 @@
           "hanzi": "我会说中文，有经验。",
           "pinyin": "wǒ huì shuō Zhōng wén, yǒu jīng yàn.",
           "vi": "Mình biết nói tiếng Trung, có kinh nghiệm.",
-          "audio": "audio/teacher-74a70a3957fc.mp3"
+          "audio": "audio/teacher-74a70a3957fc.mp3",
+          "audioSlow": "audio/slow-8139b3a2bbd9.mp3"
         },
         {
           "hanzi": "我会用电脑。",
@@ -5940,7 +6004,8 @@
           ],
           "answerHanzi": "简历"
         },
-        "audio": "audio/teacher-60669282785a.mp3"
+        "audio": "audio/teacher-60669282785a.mp3",
+        "audioSlow": "audio/slow-3e217a45ac35.mp3"
       },
       {
         "id": "p-nc-t8-3",
@@ -5971,7 +6036,8 @@
           ],
           "answerHanzi": "能力"
         },
-        "audio": "audio/teacher-21c28f954a52.mp3"
+        "audio": "audio/teacher-21c28f954a52.mp3",
+        "audioSlow": "audio/slow-b35684d7283e.mp3"
       }
     ],
     "dialogue": [
@@ -6058,7 +6124,8 @@
           "在",
           "这里"
         ],
-        "audio": "audio/male-83d4e917f37a.mp3"
+        "audio": "audio/male-83d4e917f37a.mp3",
+        "audioSlow": "audio/slow-eabd901437e3.mp3"
       },
       {
         "speaker": "Quản lý",

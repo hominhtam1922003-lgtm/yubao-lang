@@ -1017,6 +1017,91 @@ export function formatGateResultsCsv(evaluations) {
   return [header, ...rows].join('\n') + '\n';
 }
 
+/**
+ * Measure active speech RMS dBFS & peak dBFS on Float32Array PCM samples (YL-067).
+ */
+export function measurePcmLoudness(samples, sampleRate = 24000, options = {}) {
+  const frameLen = Math.max(1, Math.round(sampleRate * ((options.frameMs ?? 20) / 1000)));
+  const nFrames = Math.max(1, Math.floor(samples.length / frameLen));
+  const frameRms = [];
+  let peakRms = 0;
+  let peakAmp = 0;
+
+  for (let i = 0; i < samples.length; i++) {
+    const a = Math.abs(samples[i]);
+    if (a > peakAmp) peakAmp = a;
+  }
+
+  for (let f = 0; f < nFrames; f++) {
+    let sumSq = 0;
+    const base = f * frameLen;
+    for (let j = 0; j < frameLen; j++) {
+      const v = samples[base + j] ?? 0;
+      sumSq += v * v;
+    }
+    const r = Math.sqrt(sumSq / frameLen + 1e-12);
+    frameRms.push(r);
+    if (r > peakRms) peakRms = r;
+  }
+
+  const thresh = Math.max(0.004, peakRms * Math.pow(10, -35 / 20));
+  let activeSumSq = 0;
+  let activeFrames = 0;
+  for (let f = 0; f < nFrames; f++) {
+    if (frameRms[f] >= thresh) {
+      activeSumSq += frameRms[f] * frameRms[f];
+      activeFrames++;
+    }
+  }
+  const activeRms = activeFrames > 0 ? Math.sqrt(activeSumSq / activeFrames) : peakRms;
+  const activeRmsDbfs = Number((20 * Math.log10(Math.max(activeRms, 1e-9))).toFixed(2));
+  const peakDbfs = Number((20 * Math.log10(Math.max(peakAmp, 1e-9))).toFixed(2));
+  return { activeRmsDbfs, peakDbfs, activeFrames, totalFrames: nFrames };
+}
+
+/**
+ * Layer 6 (G6 — YL-067): Loudness consistency & digital clipping gate.
+ * Accepts either pre-measured `{ activeRmsDbfs, peakDbfs }` or raw `Float32Array` PCM.
+ */
+export function runGate6Loudness(pcmOrMetrics, options = {}) {
+  const targetDbfs = options.targetDbfs ?? -18.0;
+  const toleranceDb = options.toleranceDb ?? 3.5;
+  const maxPeakDbfs = options.maxPeakDbfs ?? -0.1;
+
+  const metrics =
+    pcmOrMetrics instanceof Float32Array || Array.isArray(pcmOrMetrics)
+      ? measurePcmLoudness(pcmOrMetrics, options.sampleRate ?? 24000)
+      : {
+          activeRmsDbfs: Number(pcmOrMetrics?.activeRmsDbfs ?? pcmOrMetrics?.active_rms_dbfs),
+          peakDbfs: Number(pcmOrMetrics?.peakDbfs ?? pcmOrMetrics?.peak_dbfs),
+        };
+
+  const issues = [];
+  if (!Number.isFinite(metrics.activeRmsDbfs)) {
+    issues.push('MISSING_LOUDNESS_METRIC');
+  } else {
+    const delta = Number((metrics.activeRmsDbfs - targetDbfs).toFixed(2));
+    if (Math.abs(delta) > toleranceDb) {
+      issues.push(`LOUDNESS_OUT_OF_BAND:${metrics.activeRmsDbfs}dBFS(target=${targetDbfs}±${toleranceDb})`);
+    }
+  }
+  if (Number.isFinite(metrics.peakDbfs) && metrics.peakDbfs > maxPeakDbfs) {
+    issues.push(`PEAK_CLIPPING_RISK:${metrics.peakDbfs}dBFS>${maxPeakDbfs}dBFS`);
+  }
+
+  return {
+    gate: 'G6',
+    status: issues.length === 0 ? 'PASS' : 'FAIL',
+    issues,
+    metrics: {
+      ...metrics,
+      targetDbfs,
+      toleranceDb,
+      maxPeakDbfs,
+    },
+  };
+}
+
 // ============================================================================
 // 6. CLI Entrypoint (inspect single MP3 or batch manifest JSON)
 // ============================================================================

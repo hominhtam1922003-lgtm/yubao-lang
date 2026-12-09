@@ -100,7 +100,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-e74c545a26a0.mp3"
+        "audio": "audio/story-e74c545a26a0.mp3",
+        "audioSlow": "audio/slow-db8673dee68f.mp3"
       },
       {
         "hanzi": "Yubao来自越南，他的家乡在南方。他大学的专业是中文，今年毕业。",
@@ -189,7 +190,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-f055c95acc89.mp3"
+        "audio": "audio/story-f055c95acc89.mp3",
+        "audioSlow": "audio/slow-9d4a88c863ab.mp3"
       },
       {
         "hanzi": "老师说：你的经验不多，但是你很努力。Yubao很高兴，他想在这里工作和生活。",
@@ -300,7 +302,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-ce4d2a95d14e.mp3"
+        "audio": "audio/story-ce4d2a95d14e.mp3",
+        "audioSlow": "audio/slow-a26deca7c8a8.mp3"
       }
     ],
     "questions": [
@@ -441,7 +444,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-5b0f2f79a51b.mp3"
+        "audio": "audio/story-5b0f2f79a51b.mp3",
+        "audioSlow": "audio/slow-5ba303fac6a9.mp3"
       },
       {
         "hanzi": "他报名参加考试。考试以前，他有一点儿紧张。",
@@ -496,7 +500,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-8a50115f5fc6.mp3"
+        "audio": "audio/story-8a50115f5fc6.mp3",
+        "audioSlow": "audio/slow-06ceffd02f87.mp3"
       },
       {
         "hanzi": "结果，他的分数不错。老师表示，他的进步很大。Yubao决定努力学习。",
@@ -588,7 +593,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-2fabc22383bb.mp3"
+        "audio": "audio/story-2fabc22383bb.mp3",
+        "audioSlow": "audio/slow-aa28b170fa49.mp3"
       }
     ],
     "questions": [
@@ -729,7 +735,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-0889730330f5.mp3"
+        "audio": "audio/story-0889730330f5.mp3",
+        "audioSlow": "audio/slow-83796043086d.mp3"
       },
       {
         "hanzi": "Linh的朋友对鸡蛋过敏，因此他们点菜很小心。",
@@ -788,7 +795,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-360cbcb7029e.mp3"
+        "audio": "audio/story-360cbcb7029e.mp3",
+        "audioSlow": "audio/slow-b8a0030c7af0.mp3"
       },
       {
         "hanzi": "Yubao说：请做得清淡一点儿。菜来了，口味很好，大家吃得很开心。",
@@ -888,7 +896,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-20f979fe9c13.mp3"
+        "audio": "audio/story-20f979fe9c13.mp3",
+        "audioSlow": "audio/slow-36b9493305db.mp3"
       }
     ],
     "questions": [
@@ -1041,7 +1050,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-1b09c6dfc2fd.mp3"
+        "audio": "audio/story-1b09c6dfc2fd.mp3",
+        "audioSlow": "audio/slow-8191a3394b02.mp3"
       },
       {
         "hanzi": "店里的人说：如果有问题，可以退货，也可以换货。",
@@ -1116,7 +1126,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-4305652ff0b1.mp3"
+        "audio": "audio/story-4305652ff0b1.mp3",
+        "audioSlow": "audio/slow-d9e9e55b4450.mp3"
       },
       {
         "hanzi": "Yubao问：售后服务怎么样？他表示售后很好。Yubao放心了，买了手机。",
@@ -1209,7 +1220,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-365b7dbcee99.mp3"
+        "audio": "audio/story-365b7dbcee99.mp3",
+        "audioSlow": "audio/slow-8c6715c01b1d.mp3"
       }
     ],
     "questions": [
@@ -1329,7 +1341,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-ade4c402ee27.mp3"
+        "audio": "audio/story-ade4c402ee27.mp3",
+        "audioSlow": "audio/slow-c049c1456c57.mp3"
       },
       {
         "hanzi": "Yubao说：我想改签明天的航班。Linh说：好，明天有直达的航班。",
@@ -1422,7 +1435,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-c417d5213e51.mp3"
+        "audio": "audio/story-c417d5213e51.mp3",
+        "audioSlow": "audio/slow-f0d930ca1ac3.mp3"
       },
       {
         "hanzi": "他们不退票。他们在家休息，明天早上去机场。",
@@ -1481,7 +1495,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-2432194219f2.mp3"
+        "audio": "audio/story-2432194219f2.mp3",
+        "audioSlow": "audio/slow-a2111e596add.mp3"
       }
     ],
     "questions": [
@@ -1597,7 +1612,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-4936c7ec104c.mp3"
+        "audio": "audio/story-4936c7ec104c.mp3",
+        "audioSlow": "audio/slow-0eb9dafcc66c.mp3"
       },
       {
         "hanzi": "Linh和Yubao去医院。医生问：你有什么症状？",
@@ -1661,7 +1677,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-922949c69d9e.mp3"
+        "audio": "audio/story-922949c69d9e.mp3",
+        "audioSlow": "audio/slow-2a0c1ee6c963.mp3"
       },
       {
         "hanzi": "医生诊断以后说：不严重，不用住院，打针以后回家休息。",
@@ -1733,7 +1750,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-63bba55582e7.mp3"
+        "audio": "audio/story-63bba55582e7.mp3",
+        "audioSlow": "audio/slow-5b78b0048bb5.mp3"
       }
     ],
     "questions": [
@@ -1853,7 +1871,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-2c32f845c9ec.mp3"
+        "audio": "audio/story-2c32f845c9ec.mp3",
+        "audioSlow": "audio/slow-3169785a4afe.mp3"
       },
       {
         "hanzi": "Yubao问：押金是多少钱？租期是多长？",
@@ -1913,7 +1932,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-cbb30791c93b.mp3"
+        "audio": "audio/story-cbb30791c93b.mp3",
+        "audioSlow": "audio/slow-69bd2d3a3650.mp3"
       },
       {
         "hanzi": "他们今天签约。物业的人说：有问题就给我们打电话。",
@@ -1985,7 +2005,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-84994debf3ee.mp3"
+        "audio": "audio/story-84994debf3ee.mp3",
+        "audioSlow": "audio/slow-86cff0efb74f.mp3"
       }
     ],
     "questions": [
@@ -2099,7 +2120,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-4947280b9942.mp3"
+        "audio": "audio/story-4947280b9942.mp3",
+        "audioSlow": "audio/slow-69f91127ad1f.mp3"
       },
       {
         "hanzi": "今天上午，Yubao去面试。经理问：你会做什么？",
@@ -2166,7 +2188,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-f6cf7b6e4d4e.mp3"
+        "audio": "audio/story-f6cf7b6e4d4e.mp3",
+        "audioSlow": "audio/slow-ac39f6d9ba32.mp3"
       },
       {
         "hanzi": "Yubao说：我会说中文，会用电脑，有经验。经理说：好的，明天来上班。",
@@ -2273,7 +2296,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-ae46c7128f27.mp3"
+        "audio": "audio/story-ae46c7128f27.mp3",
+        "audioSlow": "audio/slow-387e19d9e400.mp3"
       }
     ],
     "questions": [
@@ -2425,7 +2449,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-509e105ae1bb.mp3"
+        "audio": "audio/story-509e105ae1bb.mp3",
+        "audioSlow": "audio/slow-53cd58272ce9.mp3"
       },
       {
         "hanzi": "在南方，Yubao改签过航班，去医院看过病。",
@@ -2488,7 +2513,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-63b511c68a2a.mp3"
+        "audio": "audio/story-63b511c68a2a.mp3",
+        "audioSlow": "audio/slow-adf0d96d6e34.mp3"
       },
       {
         "hanzi": "他们在西南看房子，签约了。房子很安静，物业很好。Yubao和Linh都很喜欢。",
@@ -2591,7 +2617,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-be97e201507d.mp3"
+        "audio": "audio/story-be97e201507d.mp3",
+        "audioSlow": "audio/slow-a15ce3d988c0.mp3"
       },
       {
         "hanzi": "Yubao找到了一个兼职。经理说，他的中文能力很好。明天，Yubao要去上班了。",
@@ -2698,7 +2725,8 @@
             "pinyin": ""
           }
         ],
-        "audio": "audio/story-e03946dda422.mp3"
+        "audio": "audio/story-e03946dda422.mp3",
+        "audioSlow": "audio/slow-93144a714752.mp3"
       }
     ],
     "questions": [

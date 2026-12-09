@@ -526,7 +526,8 @@
           "hanzi": "我负责市场部门。",
           "pinyin": "wǒ fù zé shì chǎng bù mén.",
           "vi": "Tôi phụ trách bộ phận thị trường.",
-          "audio": "audio/teacher-e34d156a6183.mp3"
+          "audio": "audio/teacher-e34d156a6183.mp3",
+          "audioSlow": "audio/slow-cd5f8e3b02ca.mp3"
         }
       ]
     },
@@ -568,7 +569,8 @@
           ],
           "answerHanzi": "职位"
         },
-        "audio": "audio/teacher-e6f3a57323b1.mp3"
+        "audio": "audio/teacher-e6f3a57323b1.mp3",
+        "audioSlow": "audio/slow-f755b58b02ba.mp3"
       },
       {
         "id": "p-bc-t1-2",
@@ -599,7 +601,8 @@
           ],
           "answerHanzi": "市场"
         },
-        "audio": "audio/teacher-e34d156a6183.mp3"
+        "audio": "audio/teacher-e34d156a6183.mp3",
+        "audioSlow": "audio/slow-cd5f8e3b02ca.mp3"
       },
       {
         "id": "p-bc-t1-3",
@@ -659,7 +662,8 @@
         "pinyin": "xiè xie! zhè shì wǒ de míng piàn. wǒ shì zhè jiā gōng sī de jīng lǐ.",
         "vi": "Cảm ơn! Đây là danh thiếp của tôi. Tôi là quản lý của công ty này.",
         "mode": "npc",
-        "audio": "audio/formal-2bb63ccb854e.mp3"
+        "audio": "audio/formal-2bb63ccb854e.mp3",
+        "audioSlow": "audio/slow-e63062d599f7.mp3"
       },
       {
         "speaker": "Yubao",
@@ -689,7 +693,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-21f69b167d24.mp3"
+        "audio": "audio/male-21f69b167d24.mp3",
+        "audioSlow": "audio/slow-8985d41cb57a.mp3"
       },
       {
         "speaker": "Quản lý",
@@ -698,7 +703,8 @@
         "pinyin": "wǒ fù zé shì chǎng bù mén, tā shì fù zé rén.",
         "vi": "Tôi phụ trách bộ phận thị trường, cô ấy là người phụ trách.",
         "mode": "npc",
-        "audio": "audio/formal-316a55738edf.mp3"
+        "audio": "audio/formal-316a55738edf.mp3",
+        "audioSlow": "audio/slow-51b2674c970a.mp3"
       },
       {
         "speaker": "Yubao",
@@ -725,7 +731,8 @@
         "pinyin": "wǒ men jiāo huàn míng piàn le, yǐ hòu duō hé zuò!",
         "vi": "Chúng ta đã trao đổi danh thiếp rồi, sau này hợp tác nhiều nhé!",
         "mode": "npc",
-        "audio": "audio/formal-777b449d6b62.mp3"
+        "audio": "audio/formal-777b449d6b62.mp3",
+        "audioSlow": "audio/slow-013bba3cd79f.mp3"
       },
       {
         "speaker": "Yubao",
@@ -917,7 +924,8 @@
         ],
         "expectedHanzi": "您好！这是我的名片。",
         "npcAudio": "audio/female-c858ea01989c.mp3",
-        "replyAudio": "audio/male-7515c2af3260.mp3"
+        "replyAudio": "audio/male-7515c2af3260.mp3",
+        "replyAudioSlow": "audio/slow-bcc1c9c213d8.mp3"
       },
       {
         "npcHanzi": "我是这家公司的经理。",
@@ -975,7 +983,8 @@
         ],
         "expectedHanzi": "我想向您请教几个问题。",
         "npcAudio": "audio/female-4d964f31833f.mp3",
-        "replyAudio": "audio/male-2eaf915791c6.mp3"
+        "replyAudio": "audio/male-2eaf915791c6.mp3",
+        "npcAudioSlow": "audio/slow-cd5f8e3b02ca.mp3"
       }
     ]
   },
@@ -1308,13 +1317,15 @@
           "hanzi": "我们公司成立十年了。",
           "pinyin": "wǒ men gōng sī chéng lì shí nián le.",
           "vi": "Công ty chúng tôi đã thành lập được mười năm.",
-          "audio": "audio/teacher-e43fe20ab9ae.mp3"
+          "audio": "audio/teacher-e43fe20ab9ae.mp3",
+          "audioSlow": "audio/slow-bbd778ba895d.mp3"
         },
         {
           "hanzi": "我们主要生产手机。",
           "pinyin": "wǒ men zhǔ yào shēng chǎn shǒu jī.",
           "vi": "Chúng tôi chủ yếu sản xuất điện thoại.",
-          "audio": "audio/teacher-ed1b45279dfe.mp3"
+          "audio": "audio/teacher-ed1b45279dfe.mp3",
+          "audioSlow": "audio/slow-4ce67769b67d.mp3"
         }
       ]
     },
@@ -1356,7 +1367,8 @@
           ],
           "answerHanzi": "成立"
         },
-        "audio": "audio/teacher-e43fe20ab9ae.mp3"
+        "audio": "audio/teacher-e43fe20ab9ae.mp3",
+        "audioSlow": "audio/slow-bbd778ba895d.mp3"
       },
       {
         "id": "p-bc-t2-2",
@@ -1387,7 +1399,8 @@
           ],
           "answerHanzi": "生产"
         },
-        "audio": "audio/teacher-ed1b45279dfe.mp3"
+        "audio": "audio/teacher-ed1b45279dfe.mp3",
+        "audioSlow": "audio/slow-4ce67769b67d.mp3"
       },
       {
         "id": "p-bc-t2-3",
@@ -1418,7 +1431,8 @@
           ],
           "answerHanzi": "销售"
         },
-        "audio": "audio/teacher-108172910954.mp3"
+        "audio": "audio/teacher-108172910954.mp3",
+        "audioSlow": "audio/slow-96ced099424d.mp3"
       }
     ],
     "dialogue": [
@@ -1429,7 +1443,8 @@
         "pinyin": "jīng lǐ, nín hǎo! qǐng nín jiè shào yī xià guì gōng sī.",
         "vi": "Chào quản lý ạ! Mời ngài giới thiệu một chút về quý công ty.",
         "mode": "npc",
-        "audio": "audio/female-57a01aca33be.mp3"
+        "audio": "audio/female-57a01aca33be.mp3",
+        "audioSlow": "audio/slow-0aaf5ea7beca.mp3"
       },
       {
         "speaker": "Quản lý",
@@ -1438,7 +1453,8 @@
         "pinyin": "wǒ men gōng sī chéng lì shí nián le, guī mó hěn dà.",
         "vi": "Công ty chúng tôi đã thành lập mười năm, quy mô rất lớn.",
         "mode": "npc",
-        "audio": "audio/formal-5f96e723ed72.mp3"
+        "audio": "audio/formal-5f96e723ed72.mp3",
+        "audioSlow": "audio/slow-fd02b94cf41a.mp3"
       },
       {
         "speaker": "Quản lý",
@@ -1447,7 +1463,8 @@
         "pinyin": "wǒ men zhǔ yào shēng chǎn shǒu jī, yě shēng chǎn diàn nǎo.",
         "vi": "Chúng tôi chủ yếu sản xuất điện thoại, cũng sản xuất máy tính.",
         "mode": "npc",
-        "audio": "audio/formal-c36eb50d7f48.mp3"
+        "audio": "audio/formal-c36eb50d7f48.mp3",
+        "audioSlow": "audio/slow-ed05ae7fc530.mp3"
       },
       {
         "speaker": "Yubao",
@@ -1477,7 +1494,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-c72c14e1191d.mp3"
+        "audio": "audio/male-c72c14e1191d.mp3",
+        "audioSlow": "audio/slow-a7d2319f3af1.mp3"
       },
       {
         "speaker": "Quản lý",
@@ -1486,7 +1504,8 @@
         "pinyin": "xiāo shòu dào hěn duō guó jiā, Yuè nán yě yǒu.",
         "vi": "Bán đến nhiều quốc gia, ở Việt Nam cũng có.",
         "mode": "npc",
-        "audio": "audio/formal-0e6d71987075.mp3"
+        "audio": "audio/formal-0e6d71987075.mp3",
+        "audioSlow": "audio/slow-7c04f620a164.mp3"
       },
       {
         "speaker": "Yubao",
@@ -1511,7 +1530,8 @@
         "pinyin": "hǎo, zhè biān qǐng! zhè shì wǒ men de yàng pǐn.",
         "vi": "Được, mời đi lối này! Đây là mẫu hàng của chúng tôi.",
         "mode": "npc",
-        "audio": "audio/formal-58079cb413a3.mp3"
+        "audio": "audio/formal-58079cb413a3.mp3",
+        "audioSlow": "audio/slow-bd1cf85610e2.mp3"
       },
       {
         "speaker": "Yubao",
@@ -1703,7 +1723,8 @@
         ],
         "expectedHanzi": "我们公司成立十年了。",
         "npcAudio": "audio/female-3686155d87d9.mp3",
-        "replyAudio": "audio/male-dec00605e2c6.mp3"
+        "replyAudio": "audio/male-dec00605e2c6.mp3",
+        "replyAudioSlow": "audio/slow-bbd778ba895d.mp3"
       },
       {
         "npcHanzi": "贵公司主要生产什么？",
@@ -1732,7 +1753,8 @@
         ],
         "expectedHanzi": "我们主要生产手机。",
         "npcAudio": "audio/female-dc6b980051f1.mp3",
-        "replyAudio": "audio/male-c6435a31e552.mp3"
+        "replyAudio": "audio/male-c6435a31e552.mp3",
+        "replyAudioSlow": "audio/slow-4ce67769b67d.mp3"
       },
       {
         "npcHanzi": "产品销售到哪里？",
@@ -2098,7 +2120,8 @@
           "hanzi": "这个产品的单价是多少？",
           "pinyin": "zhè gè chǎn pǐn de dān jià shì duō shao?",
           "vi": "Đơn giá của sản phẩm này là bao nhiêu?",
-          "audio": "audio/teacher-8544f1feebe2.mp3"
+          "audio": "audio/teacher-8544f1feebe2.mp3",
+          "audioSlow": "audio/slow-10ed562932f8.mp3"
         },
         {
           "hanzi": "买一千个，总价有优惠。",
@@ -2146,7 +2169,8 @@
           ],
           "answerHanzi": "单价"
         },
-        "audio": "audio/teacher-8544f1feebe2.mp3"
+        "audio": "audio/teacher-8544f1feebe2.mp3",
+        "audioSlow": "audio/slow-10ed562932f8.mp3"
       },
       {
         "id": "p-bc-t3-2",
@@ -2219,7 +2243,8 @@
         "pinyin": "jīng lǐ, qǐng wèn, zhè gè chǎn pǐn de dān jià shì duō shao?",
         "vi": "Thưa quản lý, xin hỏi đơn giá của sản phẩm này là bao nhiêu ạ?",
         "mode": "npc",
-        "audio": "audio/male-8d668dcaac48.mp3"
+        "audio": "audio/male-8d668dcaac48.mp3",
+        "audioSlow": "audio/slow-cf58d7569ee9.mp3"
       },
       {
         "speaker": "Quản lý",
@@ -2228,7 +2253,8 @@
         "pinyin": "dān jià shì wǔ shí yuán.",
         "vi": "Đơn giá là năm mươi tệ.",
         "mode": "npc",
-        "audio": "audio/formal-329f3adc8656.mp3"
+        "audio": "audio/formal-329f3adc8656.mp3",
+        "audioSlow": "audio/slow-77ed0d610e77.mp3"
       },
       {
         "speaker": "Yubao",
@@ -2258,7 +2284,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-6ac02f9b8d26.mp3"
+        "audio": "audio/male-6ac02f9b8d26.mp3",
+        "audioSlow": "audio/slow-0345dc8a1421.mp3"
       },
       {
         "speaker": "Quản lý",
@@ -2285,7 +2312,8 @@
           "单价",
           "吗"
         ],
-        "audio": "audio/male-318115cb7473.mp3"
+        "audio": "audio/male-318115cb7473.mp3",
+        "audioSlow": "audio/slow-e831e5a80b09.mp3"
       },
       {
         "speaker": "Quản lý",
@@ -2294,7 +2322,8 @@
         "pinyin": "shì, zhè shì zuì dī de le. nín kàn, zhè shì wǒ men de mù lù.",
         "vi": "Đúng, đây là giá thấp nhất rồi. Ngài xem, đây là catalogue của chúng tôi.",
         "mode": "npc",
-        "audio": "audio/formal-c5c960103cd5.mp3"
+        "audio": "audio/formal-c5c960103cd5.mp3",
+        "audioSlow": "audio/slow-100a5a5e32b6.mp3"
       },
       {
         "speaker": "Yubao",
@@ -2303,7 +2332,8 @@
         "pinyin": "hǎo, wǒ xiān kàn mù lù, zài hé nín tán pàn.",
         "vi": "Vâng, tôi xem catalogue trước, rồi đàm phán với ngài sau ạ.",
         "mode": "pinyin",
-        "audio": "audio/male-ac704646b3db.mp3"
+        "audio": "audio/male-ac704646b3db.mp3",
+        "audioSlow": "audio/slow-e7eaa6ee4c03.mp3"
       },
       {
         "speaker": "Quản lý",
@@ -2312,7 +2342,8 @@
         "pinyin": "méi wèn tí! mù lù shang yǒu dān jià hé zǒng jià.",
         "vi": "Không vấn đề gì! Trên catalogue có đơn giá và tổng giá.",
         "mode": "npc",
-        "audio": "audio/formal-da2a8edaf4e7.mp3"
+        "audio": "audio/formal-da2a8edaf4e7.mp3",
+        "audioSlow": "audio/slow-53db74ea8c83.mp3"
       }
     ],
     "exercises": [
@@ -2495,7 +2526,8 @@
         ],
         "expectedHanzi": "买很多，有优惠吗？",
         "npcAudio": "audio/female-27754b859a3c.mp3",
-        "replyAudio": "audio/male-5032ec806b89.mp3"
+        "replyAudio": "audio/male-5032ec806b89.mp3",
+        "npcAudioSlow": "audio/slow-dddbfc5138b1.mp3"
       },
       {
         "npcHanzi": "买一千个，总价有优惠。",
@@ -2524,7 +2556,8 @@
         ],
         "expectedHanzi": "这是最低的单价吗？",
         "npcAudio": "audio/female-f575e8e1ee76.mp3",
-        "replyAudio": "audio/male-318115cb7473.mp3"
+        "replyAudio": "audio/male-318115cb7473.mp3",
+        "replyAudioSlow": "audio/slow-e831e5a80b09.mp3"
       },
       {
         "npcHanzi": "您看，这是我们的目录。",
@@ -2893,7 +2926,8 @@
           "hanzi": "再确认一下规格和尺寸。",
           "pinyin": "zài què rèn yī xià guī gé hé chǐ cun.",
           "vi": "Xác nhận lại quy cách và kích thước một lần nữa.",
-          "audio": "audio/teacher-4f69f7949421.mp3"
+          "audio": "audio/teacher-4f69f7949421.mp3",
+          "audioSlow": "audio/slow-d5ccda702880.mp3"
         }
       ]
     },
@@ -2935,7 +2969,8 @@
           ],
           "answerHanzi": "确认"
         },
-        "audio": "audio/teacher-9097be7baa6d.mp3"
+        "audio": "audio/teacher-9097be7baa6d.mp3",
+        "audioSlow": "audio/slow-d7e52c9ae5f0.mp3"
       },
       {
         "id": "p-bc-t4-2",
@@ -3056,7 +3091,8 @@
         "pinyin": "duì, shù liàng méi cuò. zài què rèn yī xià guī gé.",
         "vi": "Đúng, số lượng không sai. Xác nhận lại quy cách một lần nữa nhé.",
         "mode": "npc",
-        "audio": "audio/formal-f94dd9aa4c4f.mp3"
+        "audio": "audio/formal-f94dd9aa4c4f.mp3",
+        "audioSlow": "audio/slow-ca3e72b2cc0e.mp3"
       },
       {
         "speaker": "Yubao",
@@ -3083,7 +3119,8 @@
         "pinyin": "bāo zhuāng hěn hǎo, nín fàng xīn.",
         "vi": "Đóng gói rất tốt, ngài cứ yên tâm.",
         "mode": "npc",
-        "audio": "audio/formal-757d035b59a5.mp3"
+        "audio": "audio/formal-757d035b59a5.mp3",
+        "audioSlow": "audio/slow-40e5dae7e98c.mp3"
       },
       {
         "speaker": "Yubao",
@@ -3101,7 +3138,8 @@
         "pinyin": "kě yǐ! hé tong wǒ yǐ jīng zhǔn bèi hǎo le.",
         "vi": "Được! Hợp đồng tôi đã chuẩn bị xong rồi.",
         "mode": "npc",
-        "audio": "audio/formal-d41fb5fe1ced.mp3"
+        "audio": "audio/formal-d41fb5fe1ced.mp3",
+        "audioSlow": "audio/slow-3d25fa719fb6.mp3"
       }
     ],
     "exercises": [
@@ -3677,13 +3715,15 @@
           "hanzi": "会议改期到星期五，可以吗？",
           "pinyin": "huì yì gǎi qī dào xīng qī wǔ, kě yǐ ma?",
           "vi": "Cuộc họp đổi sang thứ Sáu, được không?",
-          "audio": "audio/teacher-186497d2a32c.mp3"
+          "audio": "audio/teacher-186497d2a32c.mp3",
+          "audioSlow": "audio/slow-2397595a0d64.mp3"
         },
         {
           "hanzi": "我们提前到上午九点开会。",
           "pinyin": "wǒ men tí qián dào shàng wǔ jiǔ diǎn kāi huì.",
           "vi": "Chúng ta dời lên họp lúc chín giờ sáng.",
-          "audio": "audio/teacher-d5cfada770df.mp3"
+          "audio": "audio/teacher-d5cfada770df.mp3",
+          "audioSlow": "audio/slow-e65d27ba459e.mp3"
         }
       ]
     },
@@ -3725,7 +3765,8 @@
           ],
           "answerHanzi": "改期"
         },
-        "audio": "audio/teacher-186497d2a32c.mp3"
+        "audio": "audio/teacher-186497d2a32c.mp3",
+        "audioSlow": "audio/slow-2397595a0d64.mp3"
       },
       {
         "id": "p-bc-t5-2",
@@ -3756,7 +3797,8 @@
           ],
           "answerHanzi": "提前"
         },
-        "audio": "audio/teacher-d5cfada770df.mp3"
+        "audio": "audio/teacher-d5cfada770df.mp3",
+        "audioSlow": "audio/slow-e65d27ba459e.mp3"
       },
       {
         "id": "p-bc-t5-3",
@@ -3855,7 +3897,8 @@
         "pinyin": "kě yǐ. wǒ men tí qián dào shàng wǔ jiǔ diǎn kāi huì.",
         "vi": "Được. Chúng ta dời lên họp lúc chín giờ sáng.",
         "mode": "npc",
-        "audio": "audio/formal-f896751b76d0.mp3"
+        "audio": "audio/formal-f896751b76d0.mp3",
+        "audioSlow": "audio/slow-ebe9c8ec83ee.mp3"
       },
       {
         "speaker": "Yubao",
@@ -3881,7 +3924,8 @@
         "pinyin": "huì yì shì zài sān lóu, wǒ fā rì chéng gěi nǐ.",
         "vi": "Phòng họp ở tầng ba, chị gửi lịch trình cho em.",
         "mode": "npc",
-        "audio": "audio/female-ca3bffb7b580.mp3"
+        "audio": "audio/female-ca3bffb7b580.mp3",
+        "audioSlow": "audio/slow-98130e9935f7.mp3"
       },
       {
         "speaker": "Yubao",
@@ -3890,7 +3934,8 @@
         "pinyin": "hǎo de, wǒ què rèn rì chéng, xiè xie jīng lǐ!",
         "vi": "Vâng, tôi xác nhận lịch trình, cảm ơn quản lý!",
         "mode": "npc",
-        "audio": "audio/male-291d12970e2f.mp3"
+        "audio": "audio/male-291d12970e2f.mp3",
+        "audioSlow": "audio/slow-808728ddd866.mp3"
       }
     ],
     "exercises": [
@@ -4071,7 +4116,8 @@
         ],
         "expectedHanzi": "改期到星期五，可以吗？",
         "npcAudio": "audio/female-a056d0203632.mp3",
-        "replyAudio": "audio/male-32bb976db870.mp3"
+        "replyAudio": "audio/male-32bb976db870.mp3",
+        "npcAudioSlow": "audio/slow-f2f91328b3a0.mp3"
       },
       {
         "npcHanzi": "我们提前到上午九点，可以吗？",
@@ -4100,7 +4146,8 @@
         ],
         "expectedHanzi": "可以，我提前到公司。",
         "npcAudio": "audio/female-ba122300fc3f.mp3",
-        "replyAudio": "audio/male-5f848ac52897.mp3"
+        "replyAudio": "audio/male-5f848ac52897.mp3",
+        "npcAudioSlow": "audio/slow-fb5d2fe3c00d.mp3"
       },
       {
         "npcHanzi": "请把日程发给我。",
@@ -4446,7 +4493,8 @@
           "hanzi": "请尽快回复客户的邮件。",
           "pinyin": "qǐng jǐn kuài huí fù kè hù de yóu jiàn.",
           "vi": "Xin hồi đáp email của khách càng sớm càng tốt.",
-          "audio": "audio/teacher-7ef443ae8d85.mp3"
+          "audio": "audio/teacher-7ef443ae8d85.mp3",
+          "audioSlow": "audio/slow-8eabfd02fc96.mp3"
         }
       ]
     },
@@ -4519,7 +4567,8 @@
           ],
           "answerHanzi": "尽快"
         },
-        "audio": "audio/teacher-ed1e3133b5d9.mp3"
+        "audio": "audio/teacher-ed1e3133b5d9.mp3",
+        "audioSlow": "audio/slow-89e573225c9a.mp3"
       },
       {
         "id": "p-bc-t6-3",
@@ -4561,7 +4610,8 @@
         "pinyin": "Yubao, wǒ gěi nǐ fā le yóu jiàn, nǐ kàn le ma?",
         "vi": "Yubao, chị đã gửi email cho em, em xem chưa?",
         "mode": "npc",
-        "audio": "audio/female-839cbf766bf9.mp3"
+        "audio": "audio/female-839cbf766bf9.mp3",
+        "audioSlow": "audio/slow-91e17192bc13.mp3"
       },
       {
         "speaker": "Yubao",
@@ -4591,7 +4641,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-e8f69f11fd84.mp3"
+        "audio": "audio/male-e8f69f11fd84.mp3",
+        "audioSlow": "audio/slow-bd8a3b1ea655.mp3"
       },
       {
         "speaker": "Quản lý",
@@ -4618,7 +4669,8 @@
           "的",
           "回复"
         ],
-        "audio": "audio/male-c739d2f84faf.mp3"
+        "audio": "audio/male-c739d2f84faf.mp3",
+        "audioSlow": "audio/slow-533fa86953a6.mp3"
       },
       {
         "speaker": "Chị Hà",
@@ -4657,7 +4709,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-f5acf813c2c1.mp3"
+        "audio": "audio/male-f5acf813c2c1.mp3",
+        "audioSlow": "audio/slow-24cc02cac114.mp3"
       },
       {
         "speaker": "Quản lý",
@@ -4666,7 +4719,8 @@
         "pinyin": "qǐng jǐn kuài huí fù kè hù de yóu jiàn.",
         "vi": "Xin hồi đáp email của khách càng sớm càng tốt.",
         "mode": "npc",
-        "audio": "audio/formal-04bd3efcbc5a.mp3"
+        "audio": "audio/formal-04bd3efcbc5a.mp3",
+        "audioSlow": "audio/slow-8eabfd02fc96.mp3"
       },
       {
         "speaker": "Yubao",
@@ -4857,7 +4911,8 @@
         ],
         "expectedHanzi": "我看了。附件是目录吗？",
         "npcAudio": "audio/female-9c3959bdec3c.mp3",
-        "replyAudio": "audio/male-3d97610b7e94.mp3"
+        "replyAudio": "audio/male-3d97610b7e94.mp3",
+        "npcAudioSlow": "audio/slow-01a9ad718f22.mp3"
       },
       {
         "npcHanzi": "请尽快回复客户的邮件。",
@@ -4886,7 +4941,8 @@
         ],
         "expectedHanzi": "好的，我今天尽快回复。",
         "npcAudio": "audio/female-ed92b12a627d.mp3",
-        "replyAudio": "audio/male-c40974dcaa53.mp3"
+        "replyAudio": "audio/male-c40974dcaa53.mp3",
+        "npcAudioSlow": "audio/slow-8eabfd02fc96.mp3"
       },
       {
         "npcHanzi": "附件是新报价，请查收。",
@@ -5307,7 +5363,8 @@
           ],
           "answerHanzi": "特色菜"
         },
-        "audio": "audio/teacher-f0699b87af7c.mp3"
+        "audio": "audio/teacher-f0699b87af7c.mp3",
+        "audioSlow": "audio/slow-b7092dd02f27.mp3"
       },
       {
         "id": "p-bc-t7-3",
@@ -5338,7 +5395,8 @@
           ],
           "answerHanzi": "招待"
         },
-        "audio": "audio/teacher-a2732aee6c68.mp3"
+        "audio": "audio/teacher-a2732aee6c68.mp3",
+        "audioSlow": "audio/slow-facc668697dc.mp3"
       }
     ],
     "dialogue": [
@@ -5349,7 +5407,8 @@
         "pinyin": "jīn tiān wǒ men zhāo dài kè hù, dà jiā qǐng zuò!",
         "vi": "Hôm nay chúng ta chiêu đãi khách, mọi người xin mời ngồi!",
         "mode": "npc",
-        "audio": "audio/female-650062d700e2.mp3"
+        "audio": "audio/female-650062d700e2.mp3",
+        "audioSlow": "audio/slow-2fae2babadfc.mp3"
       },
       {
         "speaker": "Quản lý",
@@ -5388,7 +5447,8 @@
             "correct": false
           }
         ],
-        "audio": "audio/male-f9f3104885c0.mp3"
+        "audio": "audio/male-f9f3104885c0.mp3",
+        "audioSlow": "audio/slow-b7092dd02f27.mp3"
       },
       {
         "speaker": "Quản lý",
@@ -5397,7 +5457,8 @@
         "pinyin": "wǒ hěn mǎn yì, cài hěn hǎo chī, chá yě hěn hǎo hē.",
         "vi": "Tôi rất hài lòng, món ăn rất ngon, trà cũng rất ngon.",
         "mode": "npc",
-        "audio": "audio/formal-be2971b55a33.mp3"
+        "audio": "audio/formal-be2971b55a33.mp3",
+        "audioSlow": "audio/slow-a429a103fcf4.mp3"
       },
       {
         "speaker": "Yubao",
@@ -5623,7 +5684,9 @@
         ],
         "expectedHanzi": "这是我们的特色菜，请吃！",
         "npcAudio": "audio/female-a369a7d6eeb2.mp3",
-        "replyAudio": "audio/male-f9f3104885c0.mp3"
+        "replyAudio": "audio/male-f9f3104885c0.mp3",
+        "npcAudioSlow": "audio/slow-56753956a933.mp3",
+        "replyAudioSlow": "audio/slow-b7092dd02f27.mp3"
       },
       {
         "npcHanzi": "我很满意，谢谢大家！",
@@ -5992,7 +6055,8 @@
           "hanzi": "这条生产线一天能生产五百个产品。",
           "pinyin": "zhè tiáo shēng chǎn xiàn yì tiān néng shēng chǎn wǔ bǎi gè chǎn pǐn.",
           "vi": "Dây chuyền này một ngày sản xuất được năm trăm sản phẩm.",
-          "audio": "audio/teacher-539d09586ece.mp3"
+          "audio": "audio/teacher-539d09586ece.mp3",
+          "audioSlow": "audio/slow-6cf834577238.mp3"
         },
         {
           "hanzi": "工人一天生产多少样品？",
@@ -6040,7 +6104,8 @@
           ],
           "answerHanzi": "生产线"
         },
-        "audio": "audio/teacher-539d09586ece.mp3"
+        "audio": "audio/teacher-539d09586ece.mp3",
+        "audioSlow": "audio/slow-6cf834577238.mp3"
       },
       {
         "id": "p-bc-t8-2",
@@ -6071,7 +6136,8 @@
           ],
           "answerHanzi": "参观"
         },
-        "audio": "audio/teacher-c1174f21040f.mp3"
+        "audio": "audio/teacher-c1174f21040f.mp3",
+        "audioSlow": "audio/slow-7c30da879f19.mp3"
       },
       {
         "id": "p-bc-t8-3",
@@ -6113,7 +6179,8 @@
         "pinyin": "huān yíng cān guān wǒ men de gōng chǎng!",
         "vi": "Hoan nghênh tham quan nhà máy của chúng tôi!",
         "mode": "npc",
-        "audio": "audio/formal-4d956d0aaaea.mp3"
+        "audio": "audio/formal-4d956d0aaaea.mp3",
+        "audioSlow": "audio/slow-7c30da879f19.mp3"
       },
       {
         "speaker": "Yubao",
@@ -6170,7 +6237,8 @@
         "pinyin": "shì xīn de. zhè tiáo shēng chǎn xiàn yì tiān néng shēng chǎn hěn duō chǎn pǐn.",
         "vi": "Là mới. Dây chuyền này một ngày sản xuất được rất nhiều sản phẩm.",
         "mode": "npc",
-        "audio": "audio/formal-020eff961b54.mp3"
+        "audio": "audio/formal-020eff961b54.mp3",
+        "audioSlow": "audio/slow-260c2ba6246b.mp3"
       },
       {
         "speaker": "Yubao",
@@ -6197,7 +6265,8 @@
         "pinyin": "yì tiān wǔ bǎi gè. wǒ men de chǎn pǐn hěn hǎo.",
         "vi": "Một ngày năm trăm cái. Sản phẩm của chúng tôi rất tốt.",
         "mode": "npc",
-        "audio": "audio/formal-cff609c9287e.mp3"
+        "audio": "audio/formal-cff609c9287e.mp3",
+        "audioSlow": "audio/slow-c7eb88e67bf2.mp3"
       },
       {
         "speaker": "Chị Hà",
@@ -6206,7 +6275,8 @@
         "pinyin": "cān guān wán le, wǒ men qù kàn yàng pǐn, què rèn dìng dān ba!",
         "vi": "Tham quan xong rồi, chúng ta đi xem hàng mẫu, xác nhận đơn hàng nào!",
         "mode": "npc",
-        "audio": "audio/female-d2261d06068e.mp3"
+        "audio": "audio/female-d2261d06068e.mp3",
+        "audioSlow": "audio/slow-defb8280db80.mp3"
       },
       {
         "speaker": "Yubao",
@@ -6396,7 +6466,8 @@
         ],
         "expectedHanzi": "谢谢！我很高兴参观工厂。",
         "npcAudio": "audio/female-624a4bc6ef57.mp3",
-        "replyAudio": "audio/male-93e0178a695c.mp3"
+        "replyAudio": "audio/male-93e0178a695c.mp3",
+        "npcAudioSlow": "audio/slow-7c30da879f19.mp3"
       },
       {
         "npcHanzi": "这是车间，设备都是新的。",
@@ -6425,7 +6496,8 @@
         ],
         "expectedHanzi": "这条生产线一天能生产多少产品？",
         "npcAudio": "audio/female-18e449b2f07a.mp3",
-        "replyAudio": "audio/male-3aba2a0dec9c.mp3"
+        "replyAudio": "audio/male-3aba2a0dec9c.mp3",
+        "replyAudioSlow": "audio/slow-aa12b94ab0b9.mp3"
       },
       {
         "npcHanzi": "参观完了，你学到了什么？",
@@ -6454,7 +6526,8 @@
         ],
         "expectedHanzi": "我学到了很多，工人很忙，产品很好。",
         "npcAudio": "audio/female-4b9d21151f65.mp3",
-        "replyAudio": "audio/male-3583ad2686ab.mp3"
+        "replyAudio": "audio/male-3583ad2686ab.mp3",
+        "replyAudioSlow": "audio/slow-25616e7b465d.mp3"
       }
     ]
   },
@@ -6777,7 +6850,8 @@
         ],
         "answer": "会议改期到星期五，可以吗？",
         "explainVi": "Đổi lịch thì dùng 改期到 + ngày mới và kết bằng 可以吗？ để đề xuất lịch sự.",
-        "audio": "audio/female-a4048bd02ee8.mp3"
+        "audio": "audio/female-a4048bd02ee8.mp3",
+        "audioSlow": "audio/slow-cbefd1bb0053.mp3"
       },
       {
         "id": "st-bc-1-2",

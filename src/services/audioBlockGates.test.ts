@@ -20,6 +20,8 @@ import {
 } from '../../scripts/verify-audio-integrity.mjs';
 // @ts-expect-error ESM audio generator & planner script
 import { buildFreeTierGenerationPlan, extractLangSpokenCatalog, parseCourseWordTuples } from '../../scripts/generate-lang-audio.mjs';
+// @ts-expect-error ESM audio source map script
+import { buildAudioSourceMap } from '../../scripts/build-audio-source-map.mjs';
 import {
   classifySyllableToneContour,
   computeZhSurfaceTones,
@@ -27,12 +29,14 @@ import {
   extractF0Track,
   formatGateResultsCsv,
   inspectMp3Buffer,
+  measurePcmLoudness,
   promoteAudioIfPassed,
   runGate0Format,
   runGate1TextAndAsr,
   runGate23ToneF0,
   runGate4SpeakingRate,
   runGate5Variants,
+  runGate6Loudness,
   validateSpokenSourceText,
   // @ts-expect-error ESM audio QA gate script
 } from '../../scripts/audio-qa-gate.mjs';
@@ -480,5 +484,60 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(plan.summary.en.byCategory['stage-example'].covered).toBe(plan.summary.en.byCategory['stage-example'].total);
     expect(plan.summary.ja.byCategory['stage-example'].covered).toBe(plan.summary.ja.byCategory['stage-example'].total);
     expect(fs.existsSync(path.join(ROOT, 'docs/audit/dt2-039-generation-plan.json'))).toBe(true);
+  }, 30_000);
+
+  it('Đợt dọn kho audio (YL-045 · YL-067 · DT2-014 · DT2-015 · DT2-016): tốc độ ZH có bản chậm, loudness chuẩn hoá, 100% ánh xạ nguồn & chứng cứ Whisper/F0', () => {
+    // 1. YL-045: slow-manifest tồn tại, đủ >=2000 mục, 0 câu nhanh/dài thiếu bản chậm hợp lệ
+    const slowMfPath = path.join(ROOT, 'public/audio/zh/slow-manifest.json');
+    expect(fs.existsSync(slowMfPath)).toBe(true);
+    const slowMf = JSON.parse(fs.readFileSync(slowMfPath, 'utf8')) as Record<string, string>;
+    expect(Object.keys(slowMf).length).toBeGreaterThanOrEqual(2000);
+    // Câu nhanh nhất từng ghi nhận trong sổ lỗi (4.78 ât/s) bắt buộc đã có bản chậm tồn tại
+    expect(slowMf['我一点都不知道这会给你带来那么多问题。']).toBeTruthy();
+    expect(fs.existsSync(path.join(ROOT, 'public', slowMf['我一点都不知道这会给你带来那么多问题。']))).toBe(true);
+
+    // 2. YL-067: cổng đo loudness G6 bắt đúng file quá nhỏ / quá to / clipping và báo cáo toàn kho đạt 0 vi phạm
+    const quietSine = new Float32Array(24000).map((_, i) => 0.005 * Math.sin((2 * Math.PI * 300 * i) / 24000));
+    const normSine = new Float32Array(24000).map((_, i) => 0.178 * Math.sin((2 * Math.PI * 300 * i) / 24000));
+    expect(measurePcmLoudness(normSine, 24000).activeRmsDbfs).toBeCloseTo(-18.0, 0);
+    expect(runGate6Loudness(normSine, { sampleRate: 24000 }).status).toBe('PASS');
+    expect(runGate6Loudness(quietSine, { sampleRate: 24000 }).status).toBe('FAIL');
+    expect(runGate6Loudness({ activeRmsDbfs: -18.0, peakDbfs: 0.0 }).status).toBe('FAIL');
+
+    const loudnessReportPath = path.join(ROOT, 'docs/audit/yl-067-loudness-report.json');
+    expect(fs.existsSync(loudnessReportPath)).toBe(true);
+    const lr = JSON.parse(fs.readFileSync(loudnessReportPath, 'utf8')) as {
+      total_files: number;
+      errors_count: number;
+      after: { violations_count: number; active_rms_dbfs: { all: { spread_p95_p05: number; median: number } } };
+    };
+    expect(lr.errors_count).toBe(0);
+    expect(lr.after.violations_count).toBe(0);
+    expect(lr.after.active_rms_dbfs.all.spread_p95_p05).toBeLessThanOrEqual(3.0);
+
+    // 3. DT2-014 & DT2-015: 100% file MP3 trên đĩa ánh xạ deterministic về nguồn, 0 mồ côi, 0 gần khớp chưa chốt
+    const srcMap = buildAudioSourceMap({ root: ROOT });
+    expect(srcMap.summary.unmappedCount).toBe(0);
+    expect(srcMap.summary.emptyTextCount).toBe(0);
+    expect(srcMap.summary.mappedTotal).toBe(srcMap.summary.totalMp3sOnDisk);
+
+    const dt2014 = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/audit/dt2-014-orphan-resolution.json'), 'utf8')) as {
+      currentRepo: { unmappedOrphansRemaining: number };
+    };
+    expect(dt2014.currentRepo.unmappedOrphansRemaining).toBe(0);
+
+    const dt2015 = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/audit/dt2-015-nearmatch-verification.json'), 'utf8')) as {
+      summary: { total_verified: number; confirmed_match: number; remaining_unverified_near_matches: number };
+    };
+    expect(dt2015.summary.total_verified).toBeGreaterThanOrEqual(150);
+    expect(dt2015.summary.remaining_unverified_near_matches).toBe(0);
+
+    // 4. DT2-016: có bằng chứng Whisper+F0 trên bể 369 từ đơn & bản kiểm lại sau sinh lại 长 (cháng)
+    const dt2016Recheck = JSON.parse(
+      fs.readFileSync(path.join(ROOT, 'docs/audit/dt2-016-priority-recheck.json'), 'utf8'),
+    ) as { priority_15_and_4: { hanzi: string; verdict: string; f0: { predicted_tone: number } }[] };
+    const chang = dt2016Recheck.priority_15_and_4.find((r) => r.hanzi === '长');
+    expect(chang?.verdict).toBe('CONFIRMED_PASS');
+    expect(chang?.f0.predicted_tone).toBe(2);
   }, 30_000);
 });

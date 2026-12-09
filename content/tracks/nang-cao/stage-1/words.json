@@ -75,7 +75,8 @@
         "hanzi": "我努力学习，因此中文越来越好。",
         "pinyin": "Wǒ nǔlì xuéxí, yīncǐ Zhōngwén yuè lái yuè hǎo.",
         "vi": "Mình cố gắng học, vì vậy tiếng Trung ngày càng tốt.",
-        "audio": "audio/teacher-c2973958a9ca.mp3"
+        "audio": "audio/teacher-c2973958a9ca.mp3",
+        "audioSlow": "audio/slow-1de4fff00fcb.mp3"
       }
     ],
     "literalVi": "vì điều này mà",
@@ -125,13 +126,15 @@
         "hanzi": "通过学习，我认识了很多朋友。",
         "pinyin": "Tōngguò xuéxí, wǒ rènshi le hěn duō péngyou.",
         "vi": "Nhờ học tập, mình quen được nhiều bạn.",
-        "audio": "audio/teacher-ed5f1d76c541.mp3"
+        "audio": "audio/teacher-ed5f1d76c541.mp3",
+        "audioSlow": "audio/slow-54ae7d7ca9b8.mp3"
       },
       {
         "hanzi": "通过努力，我找到了好办法。",
         "pinyin": "Tōngguò nǔlì, wǒ zhǎodào le hǎo bànfǎ.",
         "vi": "Nhờ cố gắng, mình tìm ra cách hay.",
-        "audio": "audio/teacher-7633dade9437.mp3"
+        "audio": "audio/teacher-7633dade9437.mp3",
+        "audioSlow": "audio/slow-1d21ec47182f.mp3"
       }
     ],
     "literalVi": "đi qua, nhờ qua",
@@ -153,7 +156,8 @@
         "hanzi": "根据老师的话，我每天练习。",
         "pinyin": "Gēnjù lǎoshī de huà, wǒ měi tiān liànxí.",
         "vi": "Theo lời cô, ngày nào mình cũng luyện tập.",
-        "audio": "audio/teacher-cfab9bcc0e64.mp3"
+        "audio": "audio/teacher-cfab9bcc0e64.mp3",
+        "audioSlow": "audio/slow-534bd4e61420.mp3"
       },
       {
         "hanzi": "根据时间，我们先吃饭。",
@@ -215,7 +219,8 @@
         "hanzi": "大家都很忙，甚至晚上也工作。",
         "pinyin": "Dàjiā dōu hěn máng, shènzhì wǎnshang yě gōngzuò.",
         "vi": "Mọi người đều bận, thậm chí tối cũng làm việc.",
-        "audio": "audio/teacher-957c61c413ed.mp3"
+        "audio": "audio/teacher-957c61c413ed.mp3",
+        "audioSlow": "audio/slow-9fac1e6542a6.mp3"
       }
     ],
     "literalVi": "thậm chí đến mức",
@@ -243,7 +248,8 @@
         "hanzi": "她不仅会唱歌，而且会跳舞。",
         "pinyin": "Tā bùjǐn huì chànggē, érqiě huì tiàowǔ.",
         "vi": "Cô ấy không chỉ biết hát mà còn biết nhảy.",
-        "audio": "audio/teacher-8857f30c53a3.mp3"
+        "audio": "audio/teacher-8857f30c53a3.mp3",
+        "audioSlow": "audio/slow-b0273b527bcb.mp3"
       }
     ],
     "literalVi": "không chỉ là",
@@ -293,13 +299,15 @@
         "hanzi": "这个菜不但好吃，而且便宜。",
         "pinyin": "Zhège cài búdàn hǎochī, érqiě piányi.",
         "vi": "Món này không chỉ ngon mà còn rẻ.",
-        "audio": "audio/teacher-c6e6bf815666.mp3"
+        "audio": "audio/teacher-c6e6bf815666.mp3",
+        "audioSlow": "audio/slow-8c3492edf825.mp3"
       },
       {
         "hanzi": "她不但会说中文，而且会说英语。",
         "pinyin": "Tā búdàn huì shuō Zhōngwén, érqiě huì shuō Yīngyǔ.",
         "vi": "Cô ấy không chỉ nói được tiếng Trung mà còn nói được tiếng Anh.",
-        "audio": "audio/teacher-9b45fe8a413b.mp3"
+        "audio": "audio/teacher-9b45fe8a413b.mp3",
+        "audioSlow": "audio/slow-893f91f30fd5.mp3"
       }
     ],
     "literalVi": "không chỉ riêng",
@@ -741,7 +749,8 @@
         "hanzi": "我从事服务工作。",
         "pinyin": "Wǒ cóngshì fúwù gōngzuò.",
         "vi": "Mình làm công việc dịch vụ.",
-        "audio": "audio/teacher-c66a411b044b.mp3"
+        "audio": "audio/teacher-c66a411b044b.mp3",
+        "audioSlow": "audio/slow-5156933ecc80.mp3"
       },
       {
         "hanzi": "她从事什么工作？",
@@ -769,7 +778,8 @@
         "hanzi": "我的专业是中文。",
         "pinyin": "Wǒ de zhuānyè shì Zhōngwén.",
         "vi": "Chuyên ngành của mình là tiếng Trung.",
-        "audio": "audio/teacher-09c7b8a3ffe7.mp3"
+        "audio": "audio/teacher-09c7b8a3ffe7.mp3",
+        "audioSlow": "audio/slow-6d680af77cec.mp3"
       },
       {
         "hanzi": "他学什么专业？",
@@ -881,7 +891,8 @@
         "hanzi": "我每天预习生词。",
         "pinyin": "Wǒ měi tiān yùxí shēngcí.",
         "vi": "Ngày nào mình cũng chuẩn bị từ mới trước.",
-        "audio": "audio/teacher-56b1160bd0cd.mp3"
+        "audio": "audio/teacher-56b1160bd0cd.mp3",
+        "audioSlow": "audio/slow-2f1df0aa7318.mp3"
       },
       {
         "hanzi": "预习很有用。",
@@ -993,13 +1004,15 @@
         "hanzi": "我想预订一个包间。",
         "pinyin": "Wǒ xiǎng yùdìng yí gè bāojiān.",
         "vi": "Mình muốn đặt trước một phòng riêng.",
-        "audio": "audio/teacher-fe38317eb158.mp3"
+        "audio": "audio/teacher-fe38317eb158.mp3",
+        "audioSlow": "audio/slow-6a803883de09.mp3"
       },
       {
         "hanzi": "我们预订了明天晚上的包间。",
         "pinyin": "Wǒmen yùdìng le míngtiān wǎnshang de bāojiān.",
         "vi": "Chúng mình đã đặt phòng riêng tối mai.",
-        "audio": "audio/teacher-937e104ffb29.mp3"
+        "audio": "audio/teacher-937e104ffb29.mp3",
+        "audioSlow": "audio/slow-fd9d17f6c8e5.mp3"
       }
     ],
     "literalVi": "đặt trước một chỗ",
@@ -1111,7 +1124,8 @@
         "hanzi": "请做得清淡一点儿。",
         "pinyin": "Qǐng zuò de qīngdàn yìdiǎnr.",
         "vi": "Xin làm thanh đạm một chút ạ.",
-        "audio": "audio/teacher-6d1818016e38.mp3"
+        "audio": "audio/teacher-6d1818016e38.mp3",
+        "audioSlow": "audio/slow-826870928911.mp3"
       }
     ],
     "literalVi": "trong và nhạt nhẹ",
@@ -1245,7 +1259,8 @@
         "hanzi": "售后服务怎么样？",
         "pinyin": "Shòuhòu fúwù zěnmeyàng?",
         "vi": "Dịch vụ hậu mãi thế nào?",
-        "audio": "audio/teacher-9a9a59983d7e.mp3"
+        "audio": "audio/teacher-9a9a59983d7e.mp3",
+        "audioSlow": "audio/slow-d8b84fc1512f.mp3"
       },
       {
         "hanzi": "这家店售后很好。",
@@ -1307,7 +1322,8 @@
         "hanzi": "如果航班延误，我可以退票吗？",
         "pinyin": "rú guǒ háng bān yán wù, wǒ kě yǐ tuì piào ma?",
         "vi": "Nếu chuyến bay bị chậm, mình có thể trả vé không?",
-        "audio": "audio/teacher-9e98bfc0da08.mp3"
+        "audio": "audio/teacher-9e98bfc0da08.mp3",
+        "audioSlow": "audio/slow-9b5bfdbf7492.mp3"
       }
     ],
     "literalVi": "退 (lùi/trả) + 票 (vé)",
@@ -1329,13 +1345,15 @@
         "hanzi": "我的航班是明天早上八点。",
         "pinyin": "wǒ de háng bān shì míng tiān zǎo shang bā diǎn.",
         "vi": "Chuyến bay của mình là 8 giờ sáng mai.",
-        "audio": "audio/teacher-9aae60a09c09.mp3"
+        "audio": "audio/teacher-9aae60a09c09.mp3",
+        "audioSlow": "audio/slow-9a9c1da28b43.mp3"
       },
       {
         "hanzi": "这个航班直达，不用换飞机。",
         "pinyin": "zhè gè háng bān zhí dá, bù yòng huàn fēi jī.",
         "vi": "Chuyến bay này đi thẳng, không cần đổi máy bay.",
-        "audio": "audio/teacher-3c931c683c4c.mp3"
+        "audio": "audio/teacher-3c931c683c4c.mp3",
+        "audioSlow": "audio/slow-92f9e42b84e6.mp3"
       }
     ],
     "literalVi": "航 (bay/hàng không) + 班 (chuyến/ca)",
@@ -1363,7 +1381,8 @@
         "hanzi": "因为天气不好，航班延误了。",
         "pinyin": "yīn wèi tiān qì bù hǎo, háng bān yán wù le.",
         "vi": "Vì thời tiết xấu nên chuyến bay bị chậm.",
-        "audio": "audio/teacher-f3c00df087d0.mp3"
+        "audio": "audio/teacher-f3c00df087d0.mp3",
+        "audioSlow": "audio/slow-164c93cf7cbb.mp3"
       }
     ],
     "literalVi": "延 (kéo dài) + 误 (lỡ/trễ)",
@@ -1469,13 +1488,15 @@
         "hanzi": "医生诊断以后，我就放心了。",
         "pinyin": "yī shēng zhěn duàn yǐ hòu, wǒ jiù fàng xīn le.",
         "vi": "Sau khi bác sĩ chẩn đoán, mình yên tâm rồi.",
-        "audio": "audio/teacher-a1783517886e.mp3"
+        "audio": "audio/teacher-a1783517886e.mp3",
+        "audioSlow": "audio/slow-bacaa2d094f2.mp3"
       },
       {
         "hanzi": "请医生先诊断，再说怎么办。",
         "pinyin": "qǐng yī shēng xiān zhěn duàn, zài shuō zěn me bàn.",
         "vi": "Mời bác sĩ chẩn đoán trước, rồi nói cách xử lý sau.",
-        "audio": "audio/teacher-6e28c06aff81.mp3"
+        "audio": "audio/teacher-6e28c06aff81.mp3",
+        "audioSlow": "audio/slow-cfb60eb1cc76.mp3"
       }
     ],
     "literalVi": "诊 (khám) + 断 (phán đoán)",
@@ -1531,7 +1552,8 @@
         "hanzi": "我不想住院，我想回家休息。",
         "pinyin": "wǒ bù xiǎng zhù yuàn, wǒ xiǎng huí jiā xiū xi.",
         "vi": "Mình không muốn nằm viện, mình muốn về nhà nghỉ.",
-        "audio": "audio/teacher-9981fdc88fc4.mp3"
+        "audio": "audio/teacher-9981fdc88fc4.mp3",
+        "audioSlow": "audio/slow-3f61fcc7954f.mp3"
       }
     ],
     "literalVi": "住 (ở lại) + 院 (viện)",
@@ -1727,7 +1749,8 @@
         "hanzi": "面试的时候，我有点儿紧张。",
         "pinyin": "miàn shì de shí hou, wǒ yǒu diǎn r jǐn zhāng.",
         "vi": "Lúc phỏng vấn, mình hơi hồi hộp.",
-        "audio": "audio/teacher-21ad36c346e2.mp3"
+        "audio": "audio/teacher-21ad36c346e2.mp3",
+        "audioSlow": "audio/slow-ab0969c354ae.mp3"
       }
     ],
     "literalVi": "面 (mặt/đối diện) + 试 (thử)",
@@ -1777,7 +1800,8 @@
         "hanzi": "这个兼职的薪水怎么样？",
         "pinyin": "zhè gè jiān zhí de xīn shuǐ zěn me yàng?",
         "vi": "Lương của việc làm thêm này thế nào?",
-        "audio": "audio/teacher-3aa98d492608.mp3"
+        "audio": "audio/teacher-3aa98d492608.mp3",
+        "audioSlow": "audio/slow-e2356eb6f960.mp3"
       },
       {
         "hanzi": "薪水每个月十五号给。",
