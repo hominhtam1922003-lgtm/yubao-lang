@@ -213,19 +213,6 @@ function playWordAudio(
   }
 }
 
-const TONE_SVG_MINI: Record<string, string> = {
-  '1': '<svg width="56" height="24" viewBox="0 0 64 26"><path d="M8 7 L56 7" stroke="#0284C7" stroke-width="4" stroke-linecap="round" fill="none"/></svg>',
-  '2': '<svg width="56" height="24" viewBox="0 0 64 26"><path d="M10 20 L54 6" stroke="#D97706" stroke-width="4" stroke-linecap="round" fill="none"/></svg>',
-  '3': '<svg width="56" height="24" viewBox="0 0 64 26"><path d="M8 10 Q28 24 56 8" stroke="#059669" stroke-width="4" stroke-linecap="round" fill="none"/></svg>',
-  '4': '<svg width="56" height="24" viewBox="0 0 64 26"><path d="M10 6 L54 21" stroke="#E11D48" stroke-width="4" stroke-linecap="round" fill="none"/></svg>',
-  '5': '<svg width="56" height="24" viewBox="0 0 64 26"><circle cx="32" cy="14" r="4.5" fill="#64748B"/></svg>',
-};
-
-function renderTonePairSvg(pairCode: string): string {
-  const [a, b] = pairCode.split('-');
-  return `<div style="display:flex;align-items:center;justify-content:center;gap:4px;">${TONE_SVG_MINI[a] ?? ''}${TONE_SVG_MINI[b] ?? ''}</div>`;
-}
-
 export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMode): Promise<() => void> {
   const loadErrors: ContentLoadFailure[] = [];
   const [curriculum, progress, settings, track, radicalsBundle, prereqMap] = await Promise.all([

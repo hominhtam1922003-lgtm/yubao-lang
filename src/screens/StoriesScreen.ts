@@ -466,8 +466,8 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
         const idx = Number(b.dataset.stToneBreakdown);
         const para = reading.paragraphs[idx];
         if (!para) return;
-        const hz = para.zh || (para.tokens ?? []).map((t) => t.w).join('');
-        const py = para.pinyin || (para.tokens ?? []).map((t) => t.pinyin).filter(Boolean).join(' ');
+        const hz = (para.tokens ?? []).map((t) => t.w).join('');
+        const py = (para.tokens ?? []).map((t) => t.pinyin).filter(Boolean).join(' ');
         openSentenceToneBreakdownModal({
           hanzi: hz,
           pinyin: py,
