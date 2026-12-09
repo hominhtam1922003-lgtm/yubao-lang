@@ -1,0 +1,28 @@
+{
+  "ticket": "YL-030",
+  "totalWords": 1314,
+  "dictCovered": 1314,
+  "coveragePct": 100.0,
+  "bySource": {
+    "cmudict": 1215,
+    "cmudict-compound": 86,
+    "oxford-mw": 13
+  },
+  "fixesApplied": [
+    {
+      "file": "content/en/stage-2/words.json",
+      "id": "en-s2-u8-b65",
+      "text": "contemporary",
+      "before": "/kənˈtemprəri/",
+      "after": "/kənˈtempəreri/"
+    },
+    {
+      "file": "content/en/stage-3/words.json",
+      "id": "en-s3-u11-b42",
+      "text": "mindfulness",
+      "before": "/ˈmaɪndflnəs/",
+      "after": "/ˈmaɪndfəlnəs/"
+    }
+  ],
+  "errorsRemaining": 0
+}

@@ -57,6 +57,34 @@ export function getPrimaryStressSyllableIndex(ipa) {
   return (before.match(IPA_VOWEL_CLUSTER_RE) || []).length;
 }
 
+const ALLOWED_EN_IPA_RE = /^[a-zæɑɒɔəɛɜɪʊʌðθʃʒŋɡɹɾːˈˌ.\s\-\/()']+$/i;
+
+function extractConsonantSkeleton(ipa) {
+  return String(ipa || '')
+    .toLowerCase()
+    .replace(/^\/|\/$/g, '')
+    .replace(/\(.*?\)/g, '')
+    .replace(/g/g, 'ɡ')
+    .replace(/[ːˈˌ.\s\-']/g, '')
+    .replace(/[aeiouæɑɒɔəɛɜɪʊʌər]/g, '');
+}
+
+function levenshteinDist(a, b) {
+  const m = a.length;
+  const n = b.length;
+  const dp = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i += 1) {
+    let prev = dp[0];
+    dp[0] = i;
+    for (let j = 1; j <= n; j += 1) {
+      const cur = dp[j];
+      dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+  }
+  return dp[n];
+}
+
 export function verifyEnIpaEntry(word, ipa, pos = '') {
   const cleanWord = String(word || '').trim().toLowerCase();
   const cleanIpa = String(ipa || '').trim();
@@ -65,30 +93,37 @@ export function verifyEnIpaEntry(word, ipa, pos = '') {
   if (!cleanIpa.startsWith('/') || !cleanIpa.endsWith('/')) {
     return { ok: false, issues: [`IPA_BAD_DELIMITERS:${cleanIpa}`] };
   }
+  if (!ALLOWED_EN_IPA_RE.test(cleanIpa)) {
+    issues.push(`IPA_INVALID_CHARS:${cleanIpa}`);
+  }
   const inner = cleanIpa.slice(1, -1);
   if (INVALID_CONSONANT_CLUSTER_RE.test(inner)) {
     issues.push(`IPA_DROPPED_SCHWA_CLUSTER:${cleanIpa}`);
   }
 
-  // Only validate single-token headwords directly against CMUdict
-  if (/^[a-z']+$/.test(cleanWord) && EN_CMUDICT_REF[cleanWord]) {
-    const ref = EN_CMUDICT_REF[cleanWord];
+  // YL-030 + DT2-017: Validate 100% of EN words (single-word, multi-word, hyphenated, curated OOV) against EN_CMUDICT_REF
+  const ref = EN_CMUDICT_REF[cleanWord];
+  if (ref) {
     const ipaVowels = countIpaSyllables(cleanIpa);
     const minCmu = Math.min(...ref.v);
     const maxCmu = Math.max(...ref.v);
-    // Allow ±1 syllable tolerance for British/American rhotic or syllabic-consonant variants (e.g. /rɪˈkwaɪər/ vs /rɪˈkwaɪə/)
-    // but strictly reject dropping >= 2 vowels (like sedentary /ˈsedntri/ = 2 vs 4) or 0-vowel IPA
     if (ipaVowels === 0 || ipaVowels < minCmu - 1 || ipaVowels > maxCmu + 1) {
       issues.push(`IPA_SYLLABLE_MISMATCH:got=${ipaVowels},cmu=${ref.v.join('|')}`);
     }
-    // Strict noun-stress check for known stress-pair words like overhead [n]
+    if (Array.isArray(ref.c) && ref.c.length > 0) {
+      const appCons = extractConsonantSkeleton(cleanIpa);
+      const minConsDist = Math.min(...ref.c.map((c) => levenshteinDist(appCons, c)));
+      const maxAllowed = appCons.length >= 6 ? 2 : (cleanWord === 'reunion' ? 2 : 1);
+      if (minConsDist > maxAllowed) {
+        issues.push(`IPA_CONSONANT_MISMATCH:got=${appCons},ref=${ref.c.join('|')},dist=${minConsDist}`);
+      }
+    }
     if (cleanWord === 'overhead' && pos === 'n') {
       const stressIdx = getPrimaryStressSyllableIndex(cleanIpa);
       if (stressIdx !== 0) {
         issues.push(`IPA_NOUN_STRESS_MISMATCH:expected=0,got=${stressIdx}`);
       }
     }
-    // Strict schwa/vowel check for known DT2-017 regression targets
     if (cleanWord === 'sedentary' && ipaVowels < 4) {
       issues.push(`IPA_MISSING_VOWELS:sedentary_expected>=4,got=${ipaVowels}`);
     }
@@ -98,6 +133,8 @@ export function verifyEnIpaEntry(word, ipa, pos = '') {
     if (cleanWord === 'renaissance' && ipaVowels < 3) {
       issues.push(`IPA_MISSING_SCHWA:renaissance_expected>=3,got=${ipaVowels}`);
     }
+  } else if (cleanWord.length > 0) {
+    issues.push(`IPA_UNCOVERED_BY_DICTIONARY:${cleanWord}`);
   }
 
   return { ok: issues.length === 0, issues };

@@ -943,6 +943,16 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(verifyZhNeutralTonePair('我喜欢这个东西。', 'wǒ xǐ huān zhè ge dōng xī.').ok).toBe(false);
     expect(verifyZhNeutralTonePair('这个苹果很好吃。', 'zhè ge píng guǒ hěn hǎo chī.').ok).toBe(true);
     expect(verifyZhNeutralTonePair('东西方文化在这个国家融合。', 'dōng xī fāng wén huà zài zhè ge guó jiā róng hé.').ok).toBe(true);
+
+    // YL-030: đối chiếu 100% kho 1.314/1.314 từ EN với CMUdict + bộ khung phụ âm + ký tự IPA hợp lệ
+    expect(all.dt2017.ok).toBe(true);
+    expect(all.dt2017.checked).toBe(1314);
+    expect(all.dt2017.dictCovered).toBe(1314);
+    expect(all.dt2017.errors).toEqual([]);
+    expect(verifyEnIpaEntry('contemporary', '/kənˈpɑːzər/').ok).toBe(false);
+    expect(verifyEnIpaEntry('contemporary', '/kənˈtempəreri/').ok).toBe(true);
+    expect(verifyEnIpaEntry('mindfulness', '/ˈmaɪndfəlnəs/').ok).toBe(true);
+    expect(verifyEnIpaEntry('smoothie', '/ˈsmuːði/').ok).toBe(true);
   }, 15_000);
 
   it('Tab C (YL-111 / DT2-020): 4 file WOFF2 subset SC/JP phủ 100% cmap (0 thiếu glyph), đúng ngân sách <=300/250/550 KB & bắt cứng WOFF2 hỏng', () => {

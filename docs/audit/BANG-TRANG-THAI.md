@@ -35,7 +35,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-027 | Đáp án nhiễu quá dễ đoán qua 3 kênh rò | A |  | ĐÃ ĐÓNG |
 | YL-028 | Pinyin mâu thuẫn nội bộ (5 ca) + 2 ca dính âm tiết/vi phạm vị trí dấu thanh | C |  | ĐÃ ĐÓNG |
 | YL-029 | Romaji JA không nhất quán ở mẫu っち (3 kiểu cho cùng một mẫu) | C |  | ĐÃ ĐÓNG |
-| YL-030 | IPA tiếng Anh phủ 100% nhưng chưa kiểm đúng/sai từng từ |  |  | CHƯA LÀM |
+| YL-030 | IPA tiếng Anh phủ 100% nhưng chưa kiểm đúng/sai từng từ | C |  | CHỜ NGHIỆM THU *(Đối chiếu toàn bộ **1.314/1.314** từ EN trên 4 chặng với CMUdict [1.215 từ đơn + 86 cụm ghép tách theo từ] & chuẩn Oxford/Merriam-Webster [13 từ hiện đại OOV] → mở rộng `scripts/en-cmudict-ref.json` đạt **100,0% phủ 1.314/1.314**; sửa 2 ca rớt nguyên âm/schwa [`contemporary` `/kənˈtemprəri/→/kənˈtempəreri/`, `mindfulness` `/ˈmaɪndflnəs/→/ˈmaɪndfəlnəs/`]; nâng cổng `verifyEnIpaEntry` trong `verify-content-readings.mjs` kiểm thêm bộ ký tự IPA hợp lệ + khung phụ âm + khoảng cách âm vị với CMUdict + test gieo thử trong `audioBlockGates.test.ts` → **1.314/1.314 PASS, 0 lỗi**, xuất báo cáo `docs/audit/yl-030-en-ipa-audit.json`)* |
 | YL-031 | Bao phủ HSK chỉ ~54%; stage 4 không phải HSK 4 |  |  | CHƯA LÀM |
 | YL-032 | EN không khoá theo CEFR; JA chia stage theo quota chủ đề, nhãn cấp tự gắn |  |  | CHƯA LÀM |
 | YL-033 | Gõ Hán tự: so khớp tuyệt đối, sai 1 chữ sai cả câu, không chỉ chữ sai | A |  | ĐÃ ĐÓNG |
