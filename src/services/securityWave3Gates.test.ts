@@ -4,6 +4,17 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { isFirebaseConfigured, resolveFirebaseConfig } from './firebaseConfig';
 import {
+  escapeAttr,
+  escapeHtml,
+  renderSafeFormattedText,
+  safeHref,
+  sanitizeCssColor,
+  sanitizeFreeText,
+  sanitizeUrl,
+} from '../utils/html';
+import { renderAppShell } from '../components/AppShell';
+import { ensureProgress, ensureSettings } from './srsEngine';
+import {
   AES_GCM_ENVELOPE_PREFIX,
   LOCAL_ENVELOPE_PREFIX,
   decryptSensitiveRecordAesGcm,
@@ -21,6 +32,8 @@ import {
 } from './storageGuard';
 // @ts-expect-error ESM secret scanner script
 import { scanRepoForHardcodedSecrets, scanTextForHardcodedSecrets } from '../../scripts/verify-no-hardcoded-secrets.mjs';
+// @ts-expect-error ESM XSS static sanitization gate script
+import { auditRepoXssSanitization, scanSourceForXssSinks } from '../../scripts/verify-xss-sanitization.mjs';
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -113,9 +126,12 @@ describe('Block K Wave 3 — An ninh & Chịu lỗi (YL-134, YL-133, YL-136, YL-
       resetStorageDiagnosticsForTests();
       expect(safeScopedGetItem('yubao-family-roster-v1')).toBe(sensitivePayload);
 
-      // 2. Sửa lậu 1 ký tự trong bản mã `ybsec1:` -> từ chối đọc với `tampered: true`
-      const lastChar = rawOnDisk!.slice(-1);
-      const flipped = rawOnDisk!.slice(0, -1) + (lastChar === 'A' ? 'B' : 'A');
+      // 2. Sửa lậu 1 byte ở giữa bản mã `ybsec1:` (không nằm ở bit padding cuối base64) -> từ chối đọc với `tampered: true`
+      const midIdx = LOCAL_ENVELOPE_PREFIX.length + 12;
+      const flipped =
+        rawOnDisk!.slice(0, midIdx) +
+        (rawOnDisk![midIdx] === 'A' ? 'B' : 'A') +
+        rawOnDisk!.slice(midIdx + 1);
       const tamperedRes = unsealLocalStorageValue('yubao-family-roster-v1', flipped);
       expect(tamperedRes.ok).toBe(false);
       expect(tamperedRes.tampered).toBe(true);
@@ -162,5 +178,74 @@ describe('Block K Wave 3 — An ninh & Chịu lỗi (YL-134, YL-133, YL-136, YL-
     } finally {
       if (origDesc) Object.defineProperty(globalThis, 'localStorage', origDesc);
     }
+  });
+
+  it('YL-136: một đường escape/sanitize duy nhất (src/utils/html.ts) chặn toàn bộ payload XSS mẫu, URL độc hại, CSS injection & quét sạch toàn kho', async () => {
+    // 1. Cổng tĩnh quét 100% file nguồn src/: 0 điểm nội suy tự do chưa escape & 0 hàm escapeHtml viết lại rải rác
+    const repoAudit = auditRepoXssSanitization(ROOT);
+    expect(repoAudit.filesScanned).toBeGreaterThan(60);
+    expect(repoAudit.findings).toEqual([]);
+    expect(repoAudit.ok).toBe(true);
+
+    // Gieo thử 1 dòng nội suy tên người dùng chưa escape + 1 hàm escape trùng -> cổng PHẢI BẮT ĐƯỢC NGAY
+    const seededBad = scanSourceForXssSinks(
+      [
+        'function escapeHtml(s: string) { return s; }',
+        'el.innerHTML = `<div>${user.displayName}</div><img src="${user.photoURL}" />`;',
+      ].join('\n'),
+      'src/screens/FakeScreen.ts',
+    );
+    expect(seededBad.some((f: { ruleId: string }) => f.ruleId === 'DUPLICATE_ESCAPE_HELPER')).toBe(true);
+    expect(seededBad.some((f: { ruleId: string }) => f.ruleId === 'UNESCAPED_FREEFORM_INTERPOLATION')).toBe(true);
+    expect(seededBad.some((f: { ruleId: string }) => f.ruleId === 'UNSANITIZED_URL_ATTR')).toBe(true);
+
+    // 2. Bộ payload tấn công XSS kinh điển (HTML tags, event handlers, backtick breakout, BiDi spoof, javascript:/data: URLs, CSS injection)
+    const payloads = [
+      '<script>window.__xss=1</script>',
+      '<img src=x onerror="alert(1)">',
+      '<svg/onload=alert(1)>',
+      '"><iframe src="javascript:alert(1)"></iframe>',
+      '`onfocus=alert(1)`',
+      'Bé An \u202E<script>steal()</script>',
+    ];
+    for (const p of payloads) {
+      const escaped = sanitizeFreeText(p);
+      expect(escaped).not.toContain('<script');
+      expect(escaped).not.toContain('<img');
+      expect(escaped).not.toContain('<svg');
+      expect(escaped).not.toContain('<iframe');
+      expect(escaped).not.toContain('`');
+      expect(escaped).not.toContain('\u202E');
+
+      // Kiểm chứng render thật trên DOM: 0 phần tử thực thi được sinh ra
+      const box = document.createElement('div');
+      box.innerHTML = `<span title="${escapeAttr(p)}">${renderSafeFormattedText(p)}</span>`;
+      expect(box.querySelector('script, img, svg, iframe')).toBeNull();
+    }
+
+    // URL & CSS sanitizer
+    expect(safeHref('javascript:alert(1)')).toBe('#/');
+    expect(safeHref('JaVa\tScRiPt:alert(1)')).toBe('#/');
+    expect(safeHref('data:text/html,<script>alert(1)</script>')).toBe('#/');
+    expect(safeHref('//evil.example.com/phish')).toBe('#/');
+    expect(safeHref('#/profile')).toBe('#/profile');
+    expect(sanitizeUrl('https://yubao.online/help', { allowExternalHttps: true })).toBe('https://yubao.online/help');
+    expect(sanitizeUrl('http://insecure.example.com', { allowExternalHttps: true })).toBe('#/');
+    expect(sanitizeCssColor('#fff;background:url(javascript:alert(1))')).toBe('#2563EB');
+    expect(sanitizeCssColor('#0F766E')).toBe('#0F766E');
+    expect(escapeHtml('a`b')).toBe('a&#96;b');
+
+    // 3. Render thật AppShell với tên người học chứa payload XSS -> 0 script/img/svg sinh trong DOM
+    const root = document.createElement('div');
+    const [progress, settings] = await Promise.all([ensureProgress(), ensureSettings()]);
+    renderAppShell({
+      root,
+      lang: 'zh',
+      progress,
+      settings: { ...settings, learnerName: '<img src=x onerror=alert(1)><script>alert(2)</script>' },
+    });
+    expect(root.querySelector('script')).toBeNull();
+    expect(root.querySelector('img[onerror]')).toBeNull();
+    expect(root.querySelector('[href^="javascript:"]')).toBeNull();
   });
 });

@@ -1,3 +1,5 @@
+import { escapeHtml, safeHref, sanitizeCssColor } from '../utils/html';
+
 /**
  * Thanh chuyển nhanh 3 Trường Ngoại Ngữ (Hoa · Anh · Nhật) tách riêng siêu nhẹ (~0.8 kB)
  * để không kéo dữ liệu khóa Anh/Nhật vào bundle của Trường Hoa Ngữ.
@@ -13,13 +15,13 @@ export function renderSchoolSwitcherHtml(active: 'zh' | 'en' | 'ja'): string {
       ${items
         .map(
           (it) => `
-        <a href="${it.href}" style="display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 4px;border-radius:9px;text-decoration:none;font-size:12.5px;font-weight:800;${
+        <a href="${safeHref(it.href)}" style="display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 4px;border-radius:9px;text-decoration:none;font-size:12.5px;font-weight:800;${
           active === it.id
-            ? `background:var(--ac-surface);color:${it.color};box-shadow:0 1px 4px rgba(15,23,42,0.1);`
+            ? `background:var(--ac-surface);color:${sanitizeCssColor(it.color)};box-shadow:0 1px 4px rgba(15,23,42,0.1);`
             : 'color:var(--ac-muted);'
         }">
-          <span>${it.badge}</span>
-          <span>${it.label}</span>
+          <span>${escapeHtml(it.badge)}</span>
+          <span>${escapeHtml(it.label)}</span>
         </a>
       `,
         )

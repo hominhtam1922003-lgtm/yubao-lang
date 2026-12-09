@@ -23,6 +23,7 @@
     "qa:profile": "node scripts/verify-build-profile.mjs",
     "qa:profile:sync": "node scripts/verify-build-profile.mjs --sync",
     "qa:secrets": "node scripts/verify-no-hardcoded-secrets.mjs",
+    "qa:xss": "node scripts/verify-xss-sanitization.mjs",
     "qa:live": "node scripts/verify-live-deploy.mjs",
     "ops:verify-dist": "node scripts/release-rollback.mjs --verify-dist dist",
     "ops:snapshot": "node scripts/release-rollback.mjs --snapshot --dist dist --archive .release-archive",

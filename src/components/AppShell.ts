@@ -43,7 +43,7 @@ import {
   XP_BOOST_GEM_PRICE,
 } from '../services/srsEngine';
 import { getHanziScriptMode, setHanziScriptMode } from '../utils/hanziScript';
-import { escapeHtml } from '../utils/html';
+import { escapeHtml, safeHref } from '../utils/html';
 import { getYubaoScore } from '../services/yubaoScore';
 import { openAuthModal } from './AuthModal';
 import { renderSchoolSwitcherHtml } from './SchoolSwitcher';
@@ -212,7 +212,7 @@ export function renderAppShell(opts: {
           ${navItems
             .map(
               (n) => `
-              <a href="${n.href}" class="ac-nav-item ${n.active ? 'is-active' : ''} ${n.mobileCore ? 'is-mobile-core' : ''}">
+              <a href="${safeHref(n.href)}" class="ac-nav-item ${n.active ? 'is-active' : ''} ${n.mobileCore ? 'is-mobile-core' : ''}">
                 ${n.icon}
                 <span class="ac-nav-label-full">${escapeHtml(n.label)}</span>
                 <span class="ac-nav-label-short">${escapeHtml(n.short)}</span>
@@ -405,19 +405,19 @@ export function renderAppShell(opts: {
 
           <div class="ac-rail-card">
             <div class="ac-rail-title"><span>Luyện tập nhanh</span></div>
-            <a href="${mistakesHref}" class="ac-rail-link">
+            <a href="${safeHref(mistakesHref)}" class="ac-rail-link">
               <span>Sửa lỗi sai</span>
               <span class="ac-rail-sub" style="${mistakeCount > 0 ? 'color:var(--ac-err);' : ''}">${mistakeCount > 0 ? `${mistakeCount} từ` : 'Trống'}</span>
             </a>
-            <a href="${matchHref}" class="ac-rail-link">
+            <a href="${safeHref(matchHref)}" class="ac-rail-link">
               <span>Ghép cặp 60 giây</span>
               <span class="ac-rail-sub">Phản xạ</span>
             </a>
-            <a href="${placementHref}" class="ac-rail-link">
+            <a href="${safeHref(placementHref)}" class="ac-rail-link">
               <span>Kiểm tra xếp cấp</span>
               <span class="ac-rail-sub">Nhảy cấp</span>
             </a>
-            <a href="${healHref}" class="ac-rail-link">
+            <a href="${safeHref(healHref)}" class="ac-rail-link">
               <span>Ôn 5 câu hồi Tim</span>
               <span class="ac-rail-sub" style="color:var(--ac-brand-text);">Miễn phí</span>
             </a>
