@@ -10,6 +10,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { validateSpokenSourceText } from './audio-qa-gate.mjs';
 
 const mode = process.argv[2] || 'zh';
 const CONCURRENCY = Math.max(1, Number(process.env.TTS_CONCURRENCY || 6));
@@ -40,11 +41,15 @@ function extractFoundationSpeaks(lang) {
 
 const ONBOARDING_SAMPLES = {
   zh: ['你好', '你好！欢迎来到 Yubao。'],
-  en: ["How's it going?", 'Hello! Welcome to Yubao.'],
-  ja: ['おはようございます', 'こんにちは！Yubaoへようこそ。'],
+  en: ["How's it going?", 'Hello! Welcome to Yubao Language Academy.'],
+  ja: ['おはよう', 'こんにちは！はじめまして。'],
 };
 
 async function synthToFile(MsEdgeTTS, OUTPUT_FORMAT, voice, text, absPath, retries = 3, force = false) {
+  const srcCheck = validateSpokenSourceText(text, voice.startsWith('zh') ? 'zh' : voice.startsWith('ja') ? 'ja' : 'en');
+  if (!srcCheck.ok) {
+    throw new Error(`Blocked unsafe TTS source text (${srcCheck.errors.join(',')}): ${JSON.stringify(text)}`);
+  }
   if (!force && fs.existsSync(absPath) && fs.statSync(absPath).size > 200) return false;
   fs.mkdirSync(path.dirname(absPath), { recursive: true });
   let lastErr;
@@ -195,8 +200,18 @@ async function runEnJa(MsEdgeTTS, OUTPUT_FORMAT, lang, coreOnly, forceShortJa = 
     const absSrc = path.join(root, relSrc);
     if (!fs.existsSync(absSrc)) continue;
     const body = fs.readFileSync(absSrc, 'utf8');
-    for (const m of body.matchAll(/(?:target|text|sampleWord|exampleWord|kana|reading|word|npcText|line):\s*'([^'\r\n]+)'/g)) {
-      const v = m[1].trim();
+    // Match keyed fields with proper escaped-quote handling (fixes YL-044 o'clock bug)
+    for (const m of body.matchAll(
+      /(?:target|text|sampleWord|exampleWord|kana|reading|word|npcText|line):\s*(?:'([^'\\\r\n]*(?:\\.[^'\\\r\n]*)*)'|"([^"\\\r\n]*(?:\\.[^"\\\r\n]*)*)")/g,
+    )) {
+      const v = (m[1] ?? m[2] ?? '').replace(/\\'/g, "'").replace(/\\"/g, '"').trim();
+      if (v && v !== 'line' && langFilter.test(v)) texts.add(v);
+    }
+    // Also extract tuple-style example sentences [target, reading/ipa, vi] (fixes DT2-039 structural gap)
+    for (const m of body.matchAll(
+      /\[\s*(?:'([^'\\\r\n]*(?:\\.[^'\\\r\n]*)*)'|"([^"\\\r\n]*(?:\\.[^"\\\r\n]*)*)")\s*,\s*(?:'[^'\\\r\n]*(?:\\.[^'\\\r\n]*)*'|"[^"\\\r\n]*(?:\\.[^"\\\r\n]*)*")\s*,\s*(?:'[^'\\\r\n]*(?:\\.[^'\\\r\n]*)*'|"[^"\\\r\n]*(?:\\.[^"\\\r\n]*)*")\s*\]/g,
+    )) {
+      const v = (m[1] ?? m[2] ?? '').replace(/\\'/g, "'").replace(/\\"/g, '"').trim();
       if (v && langFilter.test(v)) texts.add(v);
     }
   }
@@ -245,6 +260,15 @@ async function runEnJa(MsEdgeTTS, OUTPUT_FORMAT, lang, coreOnly, forceShortJa = 
 }
 
 async function main() {
+  // YL-049: Freeze unofficial Edge TTS endpoint for production releases; require explicit emergency flag.
+  if (!process.argv.includes('--allow-emergency-edge')) {
+    console.error(
+      '[yubao-audio] ĐÃ ĐÓNG BĂNG kênh Edge TTS không chính thức cho bản phát hành (YL-049). ' +
+        'Vui lòng sinh audio chính thức qua Azure F0 (ZH) / Google Neural2 (EN/JA) và đưa qua cổng kiểm 5 lớp (`scripts/audio-qa-gate.mjs`). ' +
+        'Chỉ truyền `--allow-emergency-edge` cho sửa lỗi khẩn cấp có kiểm soát.',
+    );
+    process.exit(1);
+  }
   let MsEdgeTTS, OUTPUT_FORMAT;
   try {
     ({ MsEdgeTTS, OUTPUT_FORMAT } = await import('msedge-tts'));

@@ -37,6 +37,8 @@ import {
 import {
   getEnglishAccent,
   getJapaneseFuriganaEnabled,
+  preloadLangAudioManifest,
+  renderAudioSourceChipHtml,
   setJapaneseFuriganaEnabled,
   speakLangText,
   stopLangSpeech,
@@ -94,6 +96,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     loadLangCourse(lang),
     ensureSettings(),
     loadPrereqMap().catch(() => null),
+    preloadLangAudioManifest(lang),
   ]);
   const langPrereqNodes = prereqMap?.tracks?.[lang] ?? [];
   const langProg = loadLangProgress(lang);
@@ -781,8 +784,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
               ? `<div style="padding:10px 12px;border-radius:12px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:12px;font-size:12.5px;color:var(--ac-ink-2);font-weight:600;">
                   ${
                     lang === 'en'
-                      ? '💡 <strong>Mẹo cho người mới:</strong> Chạm từng thẻ để nghe phát âm bản xứ; phần trong dấu <code>/.../</code> là ký hiệu IPA giúp đọc chuẩn từng âm.'
-                      : '💡 <strong>Mẹo cho người mới:</strong> Bài đầu bắt đầu bằng chữ mềm Hiragana dễ nhớ kèm cách đọc Rōmaji bên dưới — chạm từng thẻ để nghe phát âm chuẩn.'
+                      ? '💡 <strong>Mẹo cho người mới:</strong> Chạm từng thẻ để nghe phát âm mẫu; phần trong dấu <code>/.../</code> là ký hiệu IPA giúp đọc chuẩn từng âm.'
+                      : '💡 <strong>Mẹo cho người mới:</strong> Bài đầu bắt đầu bằng chữ mềm Hiragana dễ nhớ kèm cách đọc Rōmaji bên dưới — chạm từng thẻ để nghe phát âm mẫu.'
                   }
                 </div>`
               : ''
@@ -868,9 +871,10 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
               ${effHints && q.reading && q.reading !== q.targetText && (lang !== 'ja' || /[\u4E00-\u9FFF]/.test(q.targetText ?? '')) ? `<div style="font-size:14.5px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(q.reading)}</div>` : ''}
               <div style="font-size:32px;font-weight:800;color:var(--ac-ink);">${escapeHtml(q.targetText ?? '')}</div>
               ${effHints && q.phonetic ? `<div style="font-size:14.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(q.phonetic)}${q.hanViet ? ` · Hán–Việt: ${escapeHtml(q.hanViet)}` : ''}</div>` : ''}
-              <div style="display:flex;gap:8px;margin-top:8px;">
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
                 <button type="button" class="btn btn-sm btn-listen" data-ls-play="1">Nghe mẫu (R)</button>
                 <button type="button" class="btn btn-sm btn-soft" data-ls-play="0.72">Nghe chậm</button>
+                ${renderAudioSourceChipHtml(lang, q.targetText ?? '', q.sourceWord?.audio)}
               </div>
             </div>
           </div>
@@ -909,7 +913,10 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     } else if (q.kind === 'listen-target') {
       bodyHtml = `
         <div style="padding:20px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);margin:14px 0 20px;">
-          <div style="font-size:14px;color:var(--ac-muted);font-weight:600;margin-bottom:12px;">Nghe kỹ âm thanh bản xứ rồi chọn đúng từ tương ứng.</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <div style="font-size:14px;color:var(--ac-muted);font-weight:600;">Nghe kỹ âm thanh mẫu rồi chọn đúng từ tương ứng.</div>
+            ${renderAudioSourceChipHtml(lang, q.targetText ?? '', q.sourceWord?.audio)}
+          </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <button type="button" class="btn btn-listen" data-ls-play="1">Nghe âm thanh</button>
             <button type="button" class="btn btn-soft" data-ls-play="0.72">Nghe chậm</button>
@@ -989,17 +996,19 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             ${
               isListenTap
                 ? `<div style="font-size:13.5px;font-weight:700;color:var(--ac-muted);">Nghe kỹ cả câu (Nghĩa: “${escapeHtml(q.sentenceVi ?? '')}”)</div>
-                   <div style="display:flex;gap:8px;margin-top:8px;">
+                   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
                      <button type="button" class="btn btn-sm btn-listen" data-ls-play="1">Nghe cả câu</button>
                      <button type="button" class="btn btn-sm btn-soft" data-ls-play="0.72">Nghe chậm</button>
+                     ${renderAudioSourceChipHtml(lang, q.sentenceTarget ?? '')}
                    </div>`
                 : toVi
                   ? `${effHints && q.sentenceReading && q.sentenceReading !== q.sentenceTarget ? `<div style="font-size:14px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(q.sentenceReading)}</div>` : ''}
                      ${renderPeekableTarget(q.sentenceTarget ?? '', 24)}
                      <div style="font-size:12px;color:var(--ac-muted);margin-top:2px;">Chạm từng từ gạch chấm để nghe & tra nghĩa nhanh</div>
-                     <div style="display:flex;gap:8px;margin-top:8px;">
-                       <button type="button" class="btn btn-sm btn-listen" data-ls-play="1">Nghe chuẩn</button>
+                     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
+                       <button type="button" class="btn btn-sm btn-listen" data-ls-play="1">Nghe mẫu</button>
                        <button type="button" class="btn btn-sm btn-soft" data-ls-play="0.72">Nghe chậm</button>
+                       ${renderAudioSourceChipHtml(lang, q.sentenceTarget ?? '')}
                      </div>`
                   : `<div style="font-size:12px;font-weight:800;color:var(--ac-muted);text-transform:uppercase;">Dịch sang ${lang === 'en' ? 'Tiếng Anh' : 'Tiếng Nhật'}</div>
                      <div style="font-size:20px;font-weight:800;color:var(--ac-ink);">“${escapeHtml(q.sentenceVi ?? '')}”</div>
@@ -1042,9 +1051,10 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           ${effHints && q.phonetic ? `<div style="font-size:14px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(q.phonetic)}</div>` : ''}
           <div style="font-size:14.5px;color:var(--ac-muted);">${escapeHtml(q.meaningVi ?? '')}</div>
         </div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">
           <button type="button" class="btn btn-listen" data-ls-play="1">Nghe mẫu</button>
           <button type="button" class="btn btn-soft" data-ls-play="0.72">Đọc chậm</button>
+          ${renderAudioSourceChipHtml(lang, q.targetText ?? '', q.sourceWord?.audio)}
           ${
             hasAsr
               ? isListeningAsr

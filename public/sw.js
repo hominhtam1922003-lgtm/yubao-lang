@@ -1,6 +1,6 @@
 const CACHE_NAME = 'yubao-lang-v12';
 const STROKES_CACHE = 'yubao-lang-strokes-v12';
-const AUDIO_CACHE = 'yubao-lang-audio-v2';
+const AUDIO_CACHE = 'yubao-lang-audio-v3';
 const ACTIVE_CACHES = new Set([CACHE_NAME, STROKES_CACHE, AUDIO_CACHE]);
 const MAX_AUDIO_CACHE_ENTRIES = 600;
 

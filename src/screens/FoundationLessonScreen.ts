@@ -57,7 +57,7 @@ export async function renderFoundationLessonScreen(
   const lesson = getFoundationLesson(lang, lessonNum);
   const theme = LANG_ACCENT[lang] ?? LANG_ACCENT.zh;
 
-  // Nạp toàn bộ bản đồ audio MP3 bản xứ (Chặng 1–4 + câu ví dụ + manifest Chặng 0) cho Tiếng Trung để không bao giờ bị mất tiếng
+  // Nạp toàn bộ bản đồ audio MP3 đóng gói (Chặng 1–4 + câu ví dụ + manifest Chặng 0) cho Tiếng Trung để không bao giờ bị mất tiếng
   const zhAudioByHanzi = new Map<string, string>();
   if (lang === 'zh') {
     const base = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/').replace(/\/?$/, '/');
@@ -365,7 +365,7 @@ export async function renderFoundationLessonScreen(
           }
 
           <div style="font-size:12.5px;font-weight:800;color:var(--ac-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px;">
-            Chạm từng thẻ bên dưới để nghe phát âm chuẩn:
+            Chạm từng thẻ bên dưới để nghe phát âm mẫu:
           </div>
           <div style="display:grid;grid-template-columns:${slide.cards.length === 4 ? 'repeat(2,minmax(0,1fr))' : 'repeat(auto-fill,minmax(195px,1fr))'};gap:10px;margin-bottom:16px;">
             ${slide.cards

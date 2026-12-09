@@ -29,6 +29,8 @@ jobs:
         run: npm ci
       - name: Run 4-Gate Content Dictionary QA
         run: npm run qa:content
+      - name: Run Audio Integrity & Manifest Gate (DT2-013/040/YL-037)
+        run: npm run qa:audio
       - name: Run Stroke Data & Naming Gate (DT2-045/046/052)
         run: npm run qa:strokes
       - name: Run full test suite (Unit + AppSec + DOM Chaos E2E)

@@ -1,11 +1,19 @@
 /**
- * Bộ Phát Âm Thanh Lai (Hybrid MP3-First + Multi-Speaker Neural TTS) (`langSpeech.ts`):
- * 1. Nếu có file MP3 bản xứ (`public/audio/<lang>/manifest.json` hoặc `audioPath`), phát MP3 thật ngay.
- * 2. Nếu phát qua Neural TTS trình duyệt: tự động xếp hạng giọng Natural/Neural tốt nhất VÀ tách giọng
- *    Nam / Nữ / Dẫn chuyện theo tên nhân vật trong Truyện & Radio để hội thoại nghe sống động như 2 người nói!
+ * Bộ Phát Âm Thanh Lai (Hybrid MP3-First + Multi-Speaker Web Speech TTS) (`langSpeech.ts`):
+ * 1. Nếu có file MP3 đóng gói (`public/audio/<lang>/manifest.json` hoặc `audioPath`), phát MP3 thật ngay.
+ * 2. Nếu chưa có MP3 đóng gói, tự động rơi về Web Speech API của thiết bị và báo rõ nguồn phát cho UI (DT2-051).
  */
 import type { LangCode } from '../data/lang/langTypes';
 import { audioService } from './audioPlayer';
+
+export type AudioPlaybackSource = 'packaged-mp3' | 'dev-tts' | 'device-tts' | 'pending-manifest';
+
+export interface AudioSourceBadge {
+  source: AudioPlaybackSource;
+  labelVi: string;
+  shortLabelVi: string;
+  isPackagedMp3: boolean;
+}
 
 export type EnglishAccent = 'en-US' | 'en-GB';
 export type SpeakerRole = 'default' | 'female' | 'male' | 'narrator';
@@ -55,6 +63,105 @@ function lookupManifestAudio(lang: string, clean: string): string | null {
     return lowerMap.get(clean.toLowerCase()) ?? (stripped ? lowerMap.get(stripped.toLowerCase()) ?? null : null);
   }
   return null;
+}
+
+function hydrateManifestCache(lang: string, data: Record<string, string> | null): void {
+  mp3ManifestCache.set(lang, data);
+  if (!data) {
+    mp3ManifestLowerCache.delete(lang);
+    return;
+  }
+  const lower = new Map<string, string>();
+  for (const [k, v] of Object.entries(data)) {
+    const lk = k.trim().toLowerCase();
+    if (!lower.has(lk)) lower.set(lk, v);
+    const stripped = lk.replace(/[.!?。！？]+$/g, '').trim();
+    if (stripped && !lower.has(stripped)) lower.set(stripped, v);
+  }
+  mp3ManifestLowerCache.set(lang, lower);
+}
+
+/**
+ * Nạp trước manifest audio của ngôn ngữ để màn hình hiển thị đúng nguồn âm thanh (DT2-051).
+ */
+export function preloadLangAudioManifest(lang: LangCode | 'zh'): Promise<Record<string, string> | null> {
+  return ensureMp3Manifest(lang);
+}
+
+/**
+ * Chỉ dùng cho unit test nhằm nạp/xóa nhanh manifest trong bộ nhớ.
+ */
+export function setLangAudioManifestForTest(lang: string, data: Record<string, string> | null | undefined): void {
+  if (data === undefined) {
+    mp3ManifestCache.delete(lang);
+    mp3ManifestLowerCache.delete(lang);
+    return;
+  }
+  hydrateManifestCache(lang, data);
+}
+
+/**
+ * Xác định trung thực nguồn phát thực tế của một chuỗi văn bản theo manifest đã nạp (DT2-051):
+ * - `'packaged-mp3'`: có file MP3 đóng gói (`explicitAudioPath` hoặc trúng `manifest.json`).
+ * - `'device-tts'`: không có MP3 đóng gói → rơi xuống giọng máy Web Speech của thiết bị.
+ * - `'pending-manifest'`: manifest chưa nạp xong.
+ */
+export function resolveLangAudioSource(
+  lang: LangCode | 'zh',
+  text: string,
+  explicitAudioPath?: string,
+): AudioPlaybackSource {
+  if (explicitAudioPath && explicitAudioPath.trim()) return 'packaged-mp3';
+  const clean = text.trim();
+  if (!clean) return 'device-tts';
+  if (!mp3ManifestCache.has(lang)) return 'pending-manifest';
+  return lookupManifestAudio(lang, clean) ? 'packaged-mp3' : 'device-tts';
+}
+
+export function getAudioSourceBadge(source: AudioPlaybackSource): AudioSourceBadge {
+  if (source === 'packaged-mp3') {
+    return {
+      source,
+      labelVi: 'Nguồn âm thanh: MP3 đóng gói',
+      shortLabelVi: 'MP3 đóng gói',
+      isPackagedMp3: true,
+    };
+  }
+  if (source === 'dev-tts') {
+    return {
+      source,
+      labelVi: 'Nguồn âm thanh: Giọng thử nghiệm (Dev)',
+      shortLabelVi: 'Dev TTS',
+      isPackagedMp3: false,
+    };
+  }
+  if (source === 'pending-manifest') {
+    return {
+      source,
+      labelVi: 'Âm thanh luyện nghe',
+      shortLabelVi: 'Âm thanh mẫu',
+      isPackagedMp3: false,
+    };
+  }
+  return {
+    source: 'device-tts',
+    labelVi: 'Nguồn âm thanh: Giọng đọc thiết bị (TTS)',
+    shortLabelVi: 'Giọng thiết bị (TTS)',
+    isPackagedMp3: false,
+  };
+}
+
+export function renderAudioSourceChipHtml(
+  lang: LangCode | 'zh',
+  text: string,
+  explicitAudioPath?: string,
+): string {
+  const source = resolveLangAudioSource(lang, text, explicitAudioPath);
+  const badge = getAudioSourceBadge(source);
+  const bg = badge.isPackagedMp3 ? 'var(--ac-brand-soft)' : 'var(--ac-bg-soft)';
+  const color = badge.isPackagedMp3 ? 'var(--ac-brand-text)' : 'var(--ac-muted)';
+  const border = badge.isPackagedMp3 ? 'var(--ac-brand)' : 'var(--ac-border)';
+  return `<span data-audio-source="${badge.source}" title="${badge.labelVi}" style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;background:${bg};color:${color};border:1px solid ${border};">${badge.shortLabelVi}</span>`;
 }
 
 export interface AudioEnvDiagnostics {
@@ -122,15 +229,7 @@ async function ensureMp3Manifest(lang: string): Promise<Record<string, string> |
         return null;
       }
       const data = (await res.json()) as Record<string, string>;
-      mp3ManifestCache.set(lang, data);
-      const lower = new Map<string, string>();
-      for (const [k, v] of Object.entries(data)) {
-        const lk = k.trim().toLowerCase();
-        if (!lower.has(lk)) lower.set(lk, v);
-        const stripped = lk.replace(/[.!?。！？]+$/g, '').trim();
-        if (stripped && !lower.has(stripped)) lower.set(stripped, v);
-      }
-      mp3ManifestLowerCache.set(lang, lower);
+      hydrateManifestCache(lang, data);
       return data;
     } catch {
       mp3ManifestCache.set(lang, null);
@@ -261,7 +360,7 @@ export function speakLangText(
     return;
   }
 
-  // 1. Ưu tiên phát MP3 bản xứ nếu đã có file audio đóng gói (kèm fallback nếu file lỗi)
+  // 1. Ưu tiên phát MP3 đóng gói nếu đã có file audio (kèm fallback sang Web Speech thiết bị nếu chưa có/lỗi)
   if (explicitAudioPath) {
     void audioService.play(explicitAudioPath, rate, onEnd).then((ok) => {
       if (!ok) void playLiveDevTtsOrFallback(lang, clean, rate, onEnd, speakerName);

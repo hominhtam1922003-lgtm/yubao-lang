@@ -12,6 +12,7 @@
     "prereq:generate": "node scripts/generate-prereq-map.mjs",
     "prereq:check": "node scripts/generate-prereq-map.mjs --check",
     "qa:content": "node scripts/content-qa-gates.mjs --audit-repo",
+    "qa:audio": "node scripts/verify-audio-integrity.mjs",
     "qa:strokes": "node scripts/verify-strokes.mjs",
     "qa:strokes:dist": "node scripts/verify-strokes.mjs --dist",
     "worker:dev": "npx wrangler dev -c workers/wrangler.toml",

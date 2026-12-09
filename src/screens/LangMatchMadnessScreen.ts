@@ -169,7 +169,7 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
         <section class="clay-card" style="padding:32px 26px;max-width:600px;margin:16px auto 0;text-align:center;">
           <div style="margin-bottom:10px;"><span class="yw-room-pill">Match Madness · 60 giây</span></div>
           <h1 style="margin:0 0 8px;font-size:25px;color:var(--ac-ink);">Ghép cặp 60 giây · ${escapeHtml(course.schoolNameVi)}</h1>
-          <p style="margin:0 0 18px;color:var(--ac-muted);font-size:14.5px;">Chạm từ bên trái để nghe phát âm bản xứ rồi nối nhanh với nghĩa bên phải. Combo liên tiếp nhân điểm tới <strong>×5</strong>.</p>
+          <p style="margin:0 0 18px;color:var(--ac-muted);font-size:14.5px;">Chạm từ bên trái để nghe phát âm mẫu rồi nối nhanh với nghĩa bên phải. Combo liên tiếp nhân điểm tới <strong>×5</strong>.</p>
           <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
             ${(['all', 1, 2, 3, 4] as const)
               .map(

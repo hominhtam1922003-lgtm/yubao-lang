@@ -1,0 +1,381 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { SW_AUDIO_CACHE_NAME } from '../config/releaseVersion';
+import {
+  getAudioSourceBadge,
+  renderAudioSourceChipHtml,
+  resolveLangAudioSource,
+  setLangAudioManifestForTest,
+} from './langSpeech';
+// @ts-expect-error ESM verification script
+import { verifyAudioIntegrity } from '../../scripts/verify-audio-integrity.mjs';
+import {
+  classifySyllableToneContour,
+  computeZhSurfaceTones,
+  evaluateAudioCandidate,
+  extractF0Track,
+  formatGateResultsCsv,
+  inspectMp3Buffer,
+  promoteAudioIfPassed,
+  runGate0Format,
+  runGate1TextAndAsr,
+  runGate23ToneF0,
+  runGate4SpeakingRate,
+  runGate5Variants,
+  validateSpokenSourceText,
+  // @ts-expect-error ESM audio QA gate script
+} from '../../scripts/audio-qa-gate.mjs';
+
+const ROOT = path.resolve(__dirname, '..', '..');
+
+function walkFiles(dir: string, out: string[] = []): string[] {
+  if (!fs.existsSync(dir)) return out;
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) walkFiles(p, out);
+    else out.push(p);
+  }
+  return out;
+}
+
+/** Synthesize a clean mono PCM Float32Array tone sweep for pure-JS F0 tracker testing. */
+function synthPitchContourPcm(hzTimeline: (tRatio: number) => number, durationSec = 0.36, sampleRate = 24000): Float32Array {
+  const n = Math.floor(durationSec * sampleRate);
+  const out = new Float32Array(n);
+  let phase = 0;
+  for (let i = 0; i < n; i++) {
+    const ratio = i / Math.max(1, n - 1);
+    const hz = hzTimeline(ratio);
+    const env = Math.min(1, i / 400, (n - 1 - i) / 400);
+    phase += (2 * Math.PI * hz) / sampleRate;
+    out[i] = 0.5 * env * Math.sin(phase);
+  }
+  return out;
+}
+
+describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer Gate (YL-049)', () => {
+  it('DT2-051: không còn nhãn sai "phát âm bản xứ" trên giao diện nghe + hiển thị đúng nguồn MP3 vs giọng thiết bị', () => {
+    const forbiddenLabelPatterns = [
+      /phát âm bản xứ/i,
+      /âm thanh bản xứ/i,
+      /MP3 bản xứ/i,
+      /câu bản xứ/i,
+      /mẫu bản xứ/i,
+      /hội thoại bản xứ/i,
+      /câu thoại bản xứ/i,
+      /chuẩn bản xứ/i,
+      /thu âm MP3 bản xứ/i,
+    ];
+    const violations: string[] = [];
+    for (const file of walkFiles(path.join(ROOT, 'src'))) {
+      if (file.includes('.test.')) continue;
+      // Only exempt linguistic idiom/subtitle descriptions in englishCourse/foundationCourse (none of which claim audio source)
+      const rel = path.relative(ROOT, file).replace(/\\/g, '/');
+      if (rel === 'src/data/lang/englishCourse.ts' || rel === 'src/data/foundationCourse.ts') continue;
+      const text = fs.readFileSync(file, 'utf8');
+      for (const rx of forbiddenLabelPatterns) {
+        if (rx.test(text)) violations.push(`${rel} matched ${rx}`);
+      }
+    }
+    expect(violations).toEqual([]);
+
+    // Verify honest dynamic audio source resolution against REAL EN manifest & Stage 3 words
+    const enManifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/audio/en/manifest.json'), 'utf8')) as Record<
+      string,
+      string
+    >;
+    const enStage3 = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/en/stage-3/words.json'), 'utf8')) as {
+      words?: { text: string; example?: { target: string } }[];
+    };
+    const stage3Words = Array.isArray(enStage3) ? enStage3 : (enStage3.words ?? []);
+    const unbackedStage3 = stage3Words.find((w) => !enManifest[w.text] && !enManifest[w.text.toLowerCase()]);
+    expect(unbackedStage3).toBeTruthy();
+
+    setLangAudioManifestForTest('en', enManifest);
+    try {
+      // Stage 1 word present in manifest -> packaged-mp3
+      const backedKey = Object.keys(enManifest)[0];
+      expect(resolveLangAudioSource('en', backedKey)).toBe('packaged-mp3');
+      const backedChip = renderAudioSourceChipHtml('en', backedKey);
+      expect(backedChip).toContain('data-audio-source="packaged-mp3"');
+      expect(backedChip).toContain('MP3 đóng gói');
+      expect(backedChip).not.toMatch(/bản xứ/i);
+
+      // Stage 3 word NOT in manifest -> device-tts (honest label!)
+      expect(resolveLangAudioSource('en', unbackedStage3!.text)).toBe('device-tts');
+      const deviceChip = renderAudioSourceChipHtml('en', unbackedStage3!.text);
+      expect(deviceChip).toContain('data-audio-source="device-tts"');
+      expect(deviceChip).toContain('Giọng thiết bị (TTS)');
+      expect(deviceChip).not.toMatch(/bản xứ/i);
+
+      // Explicit audioPath always resolves as packaged-mp3
+      expect(resolveLangAudioSource('en', 'anything', 'audio/en/custom.mp3')).toBe('packaged-mp3');
+      expect(getAudioSourceBadge('device-tts').isPackagedMp3).toBe(false);
+    } finally {
+      setLangAudioManifestForTest('en', undefined);
+    }
+  });
+
+  it('DT2-040 + YL-037: 0 file mồ côi, 0 mục manifest thừa/lỗi escape, 0 tham chiếu gãy; thêm file mồ côi mới là đỏ CI', () => {
+    const audit = verifyAudioIntegrity({ root: ROOT });
+    expect(audit.summary.brokenRefsCount).toBe(0);
+    expect(audit.summary.orphanFilesCount).toBe(0);
+    expect(audit.summary.invalidMp3sCount).toBe(0);
+    expect(audit.summary.invalidManifestKeysCount).toBe(0);
+    expect(audit.summary.staleManifestEntriesCount).toBe(0);
+    expect(audit.summary.underscoreSpokenItemsCount).toBe(0);
+    expect(audit.ok).toBe(true);
+
+    // Regression test: any newly dropped unreferenced MP3 triggers RED CI immediately
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'yb-audio-ci-'));
+    try {
+      fs.mkdirSync(path.join(tmpRoot, 'public/audio/en'), { recursive: true });
+      fs.mkdirSync(path.join(tmpRoot, 'content/en/stage-1'), { recursive: true });
+      fs.mkdirSync(path.join(tmpRoot, 'src/data/lang'), { recursive: true });
+
+      const sampleMp3 = fs.readFileSync(path.join(ROOT, 'public/audio/teacher-d5c62bd13b3e.mp3'));
+      fs.writeFileSync(path.join(tmpRoot, 'public/audio/en/good.mp3'), sampleMp3);
+      fs.writeFileSync(path.join(tmpRoot, 'public/audio/en/orphan-junk.mp3'), sampleMp3);
+      fs.writeFileSync(path.join(tmpRoot, 'public/audio/en/manifest.json'), JSON.stringify({ hello: 'audio/en/good.mp3' }));
+      fs.writeFileSync(
+        path.join(tmpRoot, 'content/en/stage-1/words.json'),
+        JSON.stringify({ words: [{ text: 'hello' }] }),
+      );
+
+      const failRes = verifyAudioIntegrity({ root: tmpRoot });
+      expect(failRes.ok).toBe(false);
+      expect(failRes.summary.orphanFilesCount).toBe(1);
+      expect(failRes.orphanFiles).toEqual(['audio/en/orphan-junk.mp3']);
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it('DT2-013: toàn bộ 15 file điền khuyết đã sinh lại sạch `___`, đạt G0/G4/G5 và đã nâng AUDIO_CACHE lên v3', () => {
+    const fixedItems = [
+      { file: 'content/tracks/nang-cao/stage-1/lessons.json', id: 'ex-nc-t1n-4', audio: 'audio/teacher-8631b80c1d47.mp3', slow: 'audio/slow-5156933ecc80.mp3', expectedText: '我从事服务工作。' },
+      { file: 'content/tracks/nang-cao/stage-1/lessons.json', id: 'ex-nc-t2n-4', audio: 'audio/teacher-a4facffe36ef.mp3', slow: 'audio/slow-a954cd928ff1.mp3', expectedText: '我的水平还不高。' },
+      { file: 'content/tracks/nang-cao/stage-1/lessons.json', id: 'ex-nc-t3n-4', audio: 'audio/teacher-405dc2a3607a.mp3', slow: 'audio/slow-826870928911.mp3', expectedText: '请做得清淡一点儿。' },
+      { file: 'content/tracks/nang-cao/stage-1/lessons.json', id: 'ex-nc-t4n-4', audio: 'audio/teacher-c7e75db9c6fa.mp3', slow: 'audio/slow-d8b84fc1512f.mp3', expectedText: '售后服务怎么样？' },
+      { file: 'content/stage-2/lessons.json', id: 'st2-q1', audio: 'audio/female-28d1a2d58a25.mp3' },
+      { file: 'content/stage-2/lessons.json', id: 'st2-q2', audio: 'audio/female-b2ff3781db38.mp3' },
+      { file: 'content/stage-3/lessons.json', id: 'st3-q1', audio: 'audio/female-29f0d566ff13.mp3' },
+      { file: 'content/stage-3/lessons.json', id: 'st3-q2', audio: 'audio/female-d9a1e0899812.mp3' },
+      { file: 'content/tracks/bct/stage-2/lessons.json', id: 'st-bc-2-1', audio: 'audio/female-2f95879a7e95.mp3' },
+      { file: 'content/tracks/bct/stage-2/lessons.json', id: 'st-bc-2-5', audio: 'audio/female-b633c3d03694.mp3' },
+      { file: 'content/tracks/bct/stage-3/lessons.json', id: 'st-bc-3-1', audio: 'audio/female-f0a9c02d0a82.mp3' },
+    ];
+
+    let verifiedMp3Count = 0;
+    for (const item of fixedItems) {
+      const lessons = JSON.parse(fs.readFileSync(path.join(ROOT, item.file), 'utf8')) as Record<string, unknown>[];
+      let found: Record<string, unknown> | null = null;
+      for (const l of lessons) {
+        for (const arrKey of ['exercises', 'stageTestItems']) {
+          const arr = l[arrKey];
+          if (Array.isArray(arr)) {
+            const hit = arr.find((x: Record<string, unknown>) => x.id === item.id);
+            if (hit) found = hit as Record<string, unknown>;
+          }
+        }
+      }
+      expect(found, `Missing item ${item.id}`).toBeTruthy();
+      const audioText = String(found!.audioText || '');
+      expect(audioText.length).toBeGreaterThan(4);
+      expect(audioText).not.toMatch(/_{2,}/);
+      if (item.expectedText) expect(audioText).toBe(item.expectedText);
+
+      // For stageTestItems, ensure answer is NOT leaked into audioText
+      if (item.id.startsWith('st')) {
+        const answer = String(found!.answer || '');
+        expect(audioText).not.toContain(answer);
+      }
+
+      const buf = fs.readFileSync(path.join(ROOT, 'public', item.audio));
+      const g0 = runGate0Format({ text: audioText, lang: 'zh', variant: 'normal' }, buf);
+      expect(g0.status).toBe('PASS');
+      const g4 = runGate4SpeakingRate(
+        { text: audioText, lang: 'zh', variant: 'normal' },
+        Math.max(0.15, g0.metrics.durationSec - 0.25),
+      );
+      expect(g4.status).toBe('PASS');
+      expect(g4.metrics.sylPerSec).toBeLessThanOrEqual(4.0);
+      verifiedMp3Count++;
+
+      if (item.slow) {
+        const slowBuf = fs.readFileSync(path.join(ROOT, 'public', item.slow));
+        const g0Slow = runGate0Format({ text: audioText, lang: 'zh', variant: 'slow' }, slowBuf);
+        expect(g0Slow.status).toBe('PASS');
+        const g4Slow = runGate4SpeakingRate(
+          { text: audioText, lang: 'zh', variant: 'slow' },
+          Math.max(0.15, g0Slow.metrics.durationSec - 0.25),
+        );
+        expect(g4Slow.status).toBe('PASS');
+        const g5 = runGate5Variants(
+          { text: audioText, lang: 'zh', requiredVariants: ['normal', 'slow'] },
+          {
+            normal: { exists: true, durationSec: g0.metrics.durationSec, gateVerdict: 'PASS' },
+            slow: { exists: true, durationSec: g0Slow.metrics.durationSec, gateVerdict: 'PASS' },
+          },
+        );
+        expect(g5.status).toBe('PASS');
+        verifiedMp3Count++;
+      }
+    }
+
+    expect(verifiedMp3Count).toBe(15);
+    expect(SW_AUDIO_CACHE_NAME).toBe('yubao-lang-audio-v3');
+    const sw = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
+    expect(sw).toContain("const AUDIO_CACHE = 'yubao-lang-audio-v3';");
+  });
+
+  it('Cổng kiểm 5 lớp (YL-049): kiểm đủ G0 (MP3) · G1 (text/ASR/artifacts) · G3 (F0 contour, không tin ASR) · G4 (≤4 ât/s) · G5 (≥11 ât bắt buộc chậm + quarantine)', () => {
+    const validMp3 = fs.readFileSync(path.join(ROOT, 'public/audio/teacher-d5c62bd13b3e.mp3'));
+
+    // --- Layer 1: G0 ---
+    expect(inspectMp3Buffer(validMp3).valid).toBe(true);
+    expect(runGate0Format({ text: '老师好！', lang: 'zh' }, Buffer.from('not-an-mp3')).status).toBe('FAIL');
+
+    // --- Layer 2: G1 (text sanitizer + reverse ASR + forbidden spoken artifacts) ---
+    expect(validateSpokenSourceText('我从事___工作。', 'zh').errors).toContain('CONTAINS_BLANK_UNDERSCORES');
+    expect(validateSpokenSourceText('I wake up at seven o\\', 'en').errors).toContain('CONTAINS_BACKSLASH_ESCAPE');
+    // ASR must lock language="zh" and trim silence (YL-047 / DT2-016)
+    const badAsrConfig = runGate1TextAndAsr(
+      { text: '你好', lang: 'zh' },
+      { transcript: '你好', language: 'auto', silenceTrimmed: false },
+    );
+    expect(badAsrConfig.status).toBe('FAIL');
+    expect(badAsrConfig.issues).toContain('ASR_LANGUAGE_NOT_LOCKED:auto');
+    expect(badAsrConfig.issues).toContain('ASR_SILENCE_NOT_TRIMMED');
+    // Forbidden spoken artifact ("下划线" / "字幕") is always rejected
+    const spokenArtifact = runGate1TextAndAsr(
+      { text: '我从事服务工作。', lang: 'zh' },
+      { transcript: '我从事下划线下划线工作', language: 'zh', silenceTrimmed: true },
+    );
+    expect(spokenArtifact.status).toBe('FAIL');
+    expect(spokenArtifact.issues).toContain('FORBIDDEN_SPOKEN_ARTIFACT:下划线');
+
+    // --- Layer 3: G2/G3 (surface tone sandhi + pure-JS YIN F0 contour — NEVER trusts ASR) ---
+    expect(computeZhSurfaceTones('你好', 'nǐ hǎo').surfaceString).toBe('23');
+    expect(computeZhSurfaceTones('我很好', 'wǒ hěn hǎo').surfaceString).toBe('223');
+    expect(computeZhSurfaceTones('一共', 'yī gòng').surfaceString).toBe('24');
+    expect(computeZhSurfaceTones('一家', 'yī jiā').surfaceString).toBe('41');
+    expect(computeZhSurfaceTones('一、二、三。', 'yī, èr, sān.').surfaceString).toBe('141');
+    expect(computeZhSurfaceTones('不要', 'bù yào').surfaceString).toBe('24');
+    expect(computeZhSurfaceTones('对不起', 'duì bu qǐ').surfaceString).toBe('403');
+    expect(computeZhSurfaceTones('老师', 'lǎo shī').halfThirdIndices).toEqual([0]);
+
+    // Missing F0 -> HARD FAIL (ASR cannot certify tones)
+    const noF0 = runGate23ToneF0({ text: '你好', pinyin: 'nǐ hǎo', lang: 'zh', tier: 'C' }, null);
+    expect(noF0.status).toBe('FAIL');
+    expect(noF0.issues).toContain('MISSING_F0_VERIFICATION_ASR_NOT_TRUSTED');
+
+    // Pure-JS YIN F0 extraction + tone contour classification on real synthesized PCM waves
+    const medianHz = 210;
+    const t1Track = extractF0Track(synthPitchContourPcm(() => 260));
+    const t2Track = extractF0Track(synthPitchContourPcm((r) => 185 + 75 * r));
+    const t3Track = extractF0Track(synthPitchContourPcm((r) => 195 - 65 * Math.sin(Math.PI * r)));
+    const t4Track = extractF0Track(synthPitchContourPcm((r) => 275 - 105 * r));
+
+    expect(classifySyllableToneContour(t1Track.filter((f: { voiced: boolean }) => f.voiced).map((f: { f0Hz: number }) => f.f0Hz), medianHz).predictedTone).toBe(1);
+    expect(classifySyllableToneContour(t2Track.filter((f: { voiced: boolean }) => f.voiced).map((f: { f0Hz: number }) => f.f0Hz), medianHz).predictedTone).toBe(2);
+    expect(classifySyllableToneContour(t3Track.filter((f: { voiced: boolean }) => f.voiced).map((f: { f0Hz: number }) => f.f0Hz), medianHz).predictedTone).toBe(3);
+    expect(classifySyllableToneContour(t4Track.filter((f: { voiced: boolean }) => f.voiced).map((f: { f0Hz: number }) => f.f0Hz), medianHz).predictedTone).toBe(4);
+
+    // Tier C 你好 (surface 23): PASS when F0 is 2+3, FAIL when Tone 3 collapses to Tone 2 (YL-046)
+    const passF0 = runGate23ToneF0(
+      { text: '你好', pinyin: 'nǐ hǎo', lang: 'zh', tier: 'C' },
+      {
+        speakerMedianHz: medianHz,
+        syllableContours: [
+          { f0Hz: t2Track.filter((f: { voiced: boolean }) => f.voiced).map((f: { f0Hz: number }) => f.f0Hz) },
+          { f0Hz: t3Track.filter((f: { voiced: boolean }) => f.voiced).map((f: { f0Hz: number }) => f.f0Hz) },
+        ],
+      },
+    );
+    expect(passF0.status).toBe('PASS');
+
+    const collapsedTone3 = runGate23ToneF0(
+      { text: '好', pinyin: 'hǎo', lang: 'zh', tier: 'B' },
+      {
+        speakerMedianHz: medianHz,
+        syllableContours: [
+          { f0Hz: t2Track.filter((f: { voiced: boolean }) => f.voiced).map((f: { f0Hz: number }) => f.f0Hz) },
+        ],
+      },
+    );
+    expect(collapsedTone3.status).toBe('FAIL');
+
+    // --- Layer 4: G4 (Speaking rate ≤ 4.0 syl/s) ---
+    expect(runGate4SpeakingRate({ text: '我明天下午去学校看朋友。', lang: 'zh', variant: 'normal' }, 2.2).status).toBe('FAIL'); // 11/2.2 = 5.0 syl/s
+    expect(runGate4SpeakingRate({ text: '我明天下午去学校看朋友。', lang: 'zh', variant: 'normal' }, 4.0).status).toBe('PASS'); // 11/4.0 = 2.75 syl/s
+
+    // --- Layer 5: G5 (ZH >= 11 syllables MUST have slow 0.75-0.8x variant + Promotion/Quarantine) ---
+    const longZhMissingSlow = runGate5Variants(
+      { text: '我明天下午去学校看我的朋友。', lang: 'zh' }, // 13 syllables
+      { normal: { exists: true, durationSec: 4.5, gateVerdict: 'PASS' } },
+    );
+    expect(longZhMissingSlow.status).toBe('FAIL');
+    expect(longZhMissingSlow.issues[0]).toContain('MISSING_MANDATORY_SLOW_VARIANT_GE11');
+
+    // Full end-to-end promotion gate: FAIL -> QUARANTINE (existing repo file preserved!); PASS -> promoted!
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yb-gate-promote-'));
+    try {
+      const prodFile = path.join(tmp, 'public/audio/item.mp3');
+      const stageBad = path.join(tmp, 'staging/bad.mp3');
+      const stageGood = path.join(tmp, 'staging/good.mp3');
+      const ledgerPath = path.join(tmp, 'gen-ledger.jsonl');
+      fs.mkdirSync(path.dirname(prodFile), { recursive: true });
+      fs.mkdirSync(path.dirname(stageBad), { recursive: true });
+      fs.writeFileSync(prodFile, Buffer.from('OLD_SAFE_AUDIO'));
+      fs.writeFileSync(stageBad, validMp3);
+      fs.writeFileSync(stageGood, validMp3);
+
+      // Bad candidate (missing F0 + artifact in ASR) must be QUARANTINED and NOT overwrite prodFile
+      const badEval = evaluateAudioCandidate({
+        item: { id: 'P001', text: '老师好！', pinyin: 'lǎo shī hǎo', lang: 'zh', tier: 'A' },
+        mp3Buffer: validMp3,
+        asrResult: { transcript: '老师下划线好', language: 'zh', silenceTrimmed: true },
+        f0Input: null,
+      });
+      expect(badEval.verdict).toBe('QUARANTINE');
+      expect(badEval.canPromoteToRepo).toBe(false);
+      const qRec = promoteAudioIfPassed({ stagingPath: stageBad, targetPath: prodFile, evaluation: badEval, ledgerPath });
+      expect(qRec.promoted).toBe(false);
+      expect(fs.readFileSync(prodFile, 'utf8')).toBe('OLD_SAFE_AUDIO');
+
+      // Good candidate passing all 5 layers -> promoted cleanly
+      const goodEval = evaluateAudioCandidate({
+        item: { id: 'P002', text: '你好', pinyin: 'nǐ hǎo', lang: 'zh', tier: 'C' },
+        mp3Buffer: validMp3,
+        asrResult: { transcript: '你好', language: 'zh', silenceTrimmed: true },
+        f0Input: {
+          speakerMedianHz: medianHz,
+          syllableContours: [
+            { f0Hz: t2Track.filter((f: { voiced: boolean }) => f.voiced).map((f: { f0Hz: number }) => f.f0Hz) },
+            { f0Hz: t3Track.filter((f: { voiced: boolean }) => f.voiced).map((f: { f0Hz: number }) => f.f0Hz) },
+          ],
+        },
+        voicedDurationSec: 0.9,
+      });
+      expect(goodEval.verdict).toBe('PASS');
+      expect(goodEval.canPromoteToRepo).toBe(true);
+      const pRec = promoteAudioIfPassed({ stagingPath: stageGood, targetPath: prodFile, evaluation: goodEval, ledgerPath });
+      expect(pRec.promoted).toBe(true);
+      expect(fs.readFileSync(prodFile).equals(validMp3)).toBe(true);
+
+      const csv = formatGateResultsCsv([badEval, goodEval]);
+      expect(csv).toContain('P001,QUARANTINE');
+      expect(csv).toContain('P002,PASS');
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+
+    // Verify Edge TTS generator is frozen by default (YL-049)
+    const genSrc = fs.readFileSync(path.join(ROOT, 'scripts/generate-lang-audio.mjs'), 'utf8');
+    expect(genSrc).toContain('--allow-emergency-edge');
+    expect(genSrc).toContain('validateSpokenSourceText');
+  });
+});

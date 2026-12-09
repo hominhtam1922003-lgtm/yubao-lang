@@ -6254,6 +6254,7 @@
                 "passageHanzi": "经理：客户投诉了，产品有问题。Yubao：__________",
                 "passagePinyin": "jīng lǐ: kè hù tóu sù le, chǎn pǐn yǒu wèn tí. Yubao: __________",
                 "passageVi": "Quản lý: Khách hàng đã khiếu nại, sản phẩm có vấn đề. Yubao: __________",
+                "audioText": "经理：客户投诉了，产品有问题。请问，该怎么回答？",
                 "options": [
                     {
                         "label": "我们会处理，可以退换。",
@@ -6371,6 +6372,7 @@
                 "passageHanzi": "消费者：今天有促销吗？Yubao：__________",
                 "passagePinyin": "xiāo fèi zhě: jīn tiān yǒu cù xiāo ma? Yubao: __________",
                 "passageVi": "Người tiêu dùng: Hôm nay có khuyến mãi không? Yubao: __________",
+                "audioText": "消费者：今天有促销吗？请问，该怎么回答？",
                 "options": [
                     {
                         "label": "有，今天促销，产品很便宜。",

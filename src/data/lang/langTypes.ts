@@ -21,7 +21,7 @@ export interface LangVocabItem {
   meaningVi: string;
   pos?: string;
   noteVi?: string;
-  audio?: string; // Đường dẫn MP3 bản xứ tùy chọn (ưu tiên phát trước TTS)
+  audio?: string; // Đường dẫn MP3 đóng gói tùy chọn (ưu tiên phát trước TTS thiết bị)
   example: LangExample;
   examples?: LangExample[]; // Câu ví dụ mở rộng đa ngữ cảnh tránh học vẹt
 }

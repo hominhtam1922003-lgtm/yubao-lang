@@ -1260,7 +1260,7 @@ const EN_FOUNDATION: FoundationCourseMeta = {
           badgeVi: 'Từ 1 từ lên cụm 2 từ 1/1',
           titleVi: 'Chỉ ghép 2 từ đơn = Nói ngay 4 câu giao tiếp lịch sự!',
           summaryVi:
-            'Chạm từng thẻ để nghe cách người bản xứ nối 2 từ liền mạch với nhau:',
+            'Chạm từng thẻ để nghe cách nối 2 từ liền mạch với nhau:',
           formulaVi: 'Good + morning  ·  Thank + you  ·  Excuse + me  ·  Good + night',
           cards: [
             { symbol: 'Good morning', reading: '/ɡʊd ˈmɔːrnɪŋ/', meaningVi: 'Chào buổi sáng', tipVi: 'Good (tốt) + morning (buổi sáng)', speakText: 'Good morning' },

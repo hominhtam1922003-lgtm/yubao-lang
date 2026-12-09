@@ -6442,7 +6442,7 @@
         "passageHanzi": "小明：我们去吃小笼包，怎么样？Yubao：_____。",
         "passagePinyin": "xiǎo míng ： wǒ men qù chī xiǎo lóng bāo ， zěn me yàng ？Yubao：_____。",
         "passageVi": "Tiểu Minh: Chúng ta đi ăn tiểu long bao, thế nào? Yubao: _____.",
-        "audioText": "",
+        "audioText": "小明：我们去吃小笼包，怎么样？请问，该怎么回答？",
         "options": [
           {
             "label": "好极了，我最喜欢吃小笼包。",
@@ -6468,7 +6468,7 @@
         "passageHanzi": "小美：王老师，_____？",
         "passagePinyin": "xiǎo měi ： wáng lǎo shī ，_____？",
         "passageVi": "Tiểu Mỹ: Thầy Vương, _____?",
-        "audioText": "",
+        "audioText": "小美：王老师，请问，小美该怎么问？",
         "options": [
           {
             "label": "我可以借书吗",

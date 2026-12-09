@@ -163,7 +163,7 @@ async function buildMockExamQuestions(lang: ActiveLanguage, targetStage: 1 | 2 |
     out.push({
       id: `mock-${lang}-l-${i}`,
       section: 'Nghe hiểu',
-      promptVi: 'Nghe phát âm bản xứ và chọn nghĩa tiếng Việt chính xác:',
+      promptVi: 'Nghe âm thanh mẫu và chọn nghĩa tiếng Việt chính xác:',
       speakText: w.text,
       options: shuffleWithSeed([w, ...dist], seed + i * 7).map((o) => ({ label: o.meaningVi, value: o.id })),
       answer: w.id,

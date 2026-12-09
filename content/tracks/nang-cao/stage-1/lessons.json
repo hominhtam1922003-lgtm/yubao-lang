@@ -1118,8 +1118,8 @@
             {
                 "id": "ex-nc-t1n-4",
                 "kind": "listen-blank",
-                "promptVi": "Nghe và điền từ còn thiếu:",
-                "audioText": "我从事___工作。",
+                "promptVi": "Nghe và điền từ còn thiếu: 「我从事___工作。」",
+                "audioText": "我从事服务工作。",
                 "options": [
                     {
                         "label": "服务",
@@ -1882,8 +1882,8 @@
             {
                 "id": "ex-nc-t2n-4",
                 "kind": "listen-blank",
-                "promptVi": "Nghe và điền từ còn thiếu:",
-                "audioText": "我的___还不高。",
+                "promptVi": "Nghe và điền từ còn thiếu: 「我的___还不高。」",
+                "audioText": "我的水平还不高。",
                 "options": [
                     {
                         "label": "水平",
@@ -2650,8 +2650,8 @@
             {
                 "id": "ex-nc-t3n-4",
                 "kind": "listen-blank",
-                "promptVi": "Nghe và điền từ còn thiếu:",
-                "audioText": "请做得___一点儿。",
+                "promptVi": "Nghe và điền từ còn thiếu: 「请做得___一点儿。」",
+                "audioText": "请做得清淡一点儿。",
                 "options": [
                     {
                         "label": "清淡",
@@ -3404,8 +3404,8 @@
             {
                 "id": "ex-nc-t4n-4",
                 "kind": "listen-blank",
-                "promptVi": "Nghe và điền từ còn thiếu:",
-                "audioText": "___服务怎么样？",
+                "promptVi": "Nghe và điền từ còn thiếu: 「___服务怎么样？」",
+                "audioText": "售后服务怎么样？",
                 "options": [
                     {
                         "label": "售后",

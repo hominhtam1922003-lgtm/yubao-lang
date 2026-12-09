@@ -33,7 +33,7 @@ const LANG_CARDS: {
     badge: '中',
     name: 'Tiếng Trung',
     sub: 'HSK 1–4 · 4 Thanh điệu · Viết nét Hán tự',
-    stats: '1.650 từ · 6.682 MP3 bản xứ · 1.483 chữ viết nét',
+    stats: '1.650 từ · Audio MP3 luyện nghe · 1.483 chữ viết nét',
     samplePhrase: '你好！欢迎来到 Yubao。',
     sampleVi: 'Nǐ hǎo! Xin chào bạn!',
     brand: '#10B981',

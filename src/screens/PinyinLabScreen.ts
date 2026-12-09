@@ -698,7 +698,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
         mainHtml = `
           <section class="clay-card" style="padding:26px;text-align:center;">
             <h2 style="margin:0 0 8px;">🎼 Luyện 20 Cặp Thanh Điệu (2 Âm Tiết Thực Chiến)</h2>
-            <p style="color:var(--ac-muted);margin:0 0 16px;">Dùng 100% file thu âm MP3 bản xứ từ giáo trình — luyện tai nghe tổ hợp 2 thanh điệu liên tiếp (T1+T2, T3+T4, Thanh nhẹ...).</p>
+            <p style="color:var(--ac-muted);margin:0 0 16px;">Dùng file MP3 luyện nghe từ giáo trình — luyện tai nghe tổ hợp 2 thanh điệu liên tiếp (T1+T2, T3+T4, Thanh nhẹ...).</p>
             <button type="button" class="btn btn-comm" data-py-start-tp>⚡ Bắt đầu 8 câu Cặp Thanh Điệu →</button>
           </section>
         `;

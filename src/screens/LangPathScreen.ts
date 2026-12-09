@@ -279,7 +279,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
           <div>
             <h1 style="margin:0;font-size:21px;font-weight:800;color:var(--ac-ink);">${escapeHtml(course.schoolNameVi)}</h1>
-            <div style="font-size:13px;color:var(--ac-muted);font-weight:600;">${stageUnits.length} chủ đề · ${totalStageWords} từ & câu chuẩn bản xứ · 5–6 từ/chặng</div>
+            <div style="font-size:13px;color:var(--ac-muted);font-weight:600;">${stageUnits.length} chủ đề · ${totalStageWords} từ & câu giao tiếp · 5–6 từ/chặng</div>
           </div>
           <a href="#/${lang}/${lang === 'en' ? 'phonics' : 'kana'}" class="btn btn-sm btn-soft">
             ${lang === 'en' ? 'Phòng 44 âm IPA →' : 'Bảng Hiragana & Katakana →'}

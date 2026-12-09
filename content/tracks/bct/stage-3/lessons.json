@@ -6387,6 +6387,7 @@
                 "passageHanzi": "客户：我的产品有问题。Yubao：_____。",
                 "passagePinyin": "kè hù: wǒ de chǎn pǐn yǒu wèn tí. Yubao: _____.",
                 "passageVi": "Khách: Sản phẩm của tôi có vấn đề. Yubao: _____.",
+                "audioText": "客户：我的产品有问题。请问，该怎么回答？",
                 "options": [
                     {
                         "label": "请放心，我们及时帮您解决。",

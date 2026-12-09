@@ -8,6 +8,6 @@ export const RELEASE_DATE_TAG = '20261209';
 
 export const SW_CACHE_NAME = `yubao-lang-v${RELEASE_NUM}`;
 export const SW_STROKES_CACHE_NAME = `yubao-lang-strokes-v${RELEASE_NUM}`;
-export const SW_AUDIO_CACHE_NAME = 'yubao-lang-audio-v2';
+export const SW_AUDIO_CACHE_NAME = 'yubao-lang-audio-v3';
 
 export const CONTENT_VAULT_VER = `${RELEASE_DATE_TAG}-v${RELEASE_NUM}`;

@@ -42,7 +42,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
       body.innerHTML = `
         <div style="margin-bottom:16px;">
           <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Đài Radio & Nhập Vai Thực Chiến</h1>
-          <div style="font-size:14px;color:var(--ac-muted);">112 đoạn nghe hội thoại bản xứ 2 tốc độ (ẩn phụ đề mặc định) kết hợp 29 kịch bản đối đáp nhập vai.</div>
+          <div style="font-size:14px;color:var(--ac-muted);">112 đoạn nghe hội thoại 2 tốc độ (ẩn phụ đề mặc định) kết hợp 29 kịch bản đối đáp nhập vai.</div>
         </div>
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
@@ -206,7 +206,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
             <span class="yw-room-pill is-sky">Đài Radio Yubao · Tập ${topicId}</span>
           </div>
           <h2 style="margin:0 0 6px;font-size:23px;font-weight:800;color:var(--ac-ink);">${escapeHtml(topicMeta?.title ?? `Tập ${topicId}`)}</h2>
-          <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);">Nghe liền mạch ${tracks.length} câu thoại bản xứ trước khi mở phụ đề để luyện phản xạ nghe tự nhiên.</p>
+          <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);">Nghe liền mạch ${tracks.length} câu thoại mẫu trước khi mở phụ đề để luyện phản xạ nghe tự nhiên.</p>
 
           <div class="clay-card" style="padding:26px 22px;margin-bottom:18px;text-align:center;">
             <div style="width:56px;height:56px;border-radius:16px;background:var(--ac-sky-soft);color:var(--ac-sky-deep);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;">
@@ -215,7 +215,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
             <div style="font-weight:800;font-size:16.5px;color:var(--ac-ink);margin-bottom:4px;">
               ${playingIdx >= 0 ? `Đang phát lượt ${playingIdx + 1}/${tracks.length} · ${escapeHtml(tracks[playingIdx]?.speaker ?? 'Phát thanh viên')}` : 'Bấm Phát Radio để nghe toàn bộ cuộc trò chuyện'}
             </div>
-            <div style="font-size:13px;color:var(--ac-muted);margin-bottom:16px;">Tốc độ hiện tại: ${speed === 1 ? 'Chuẩn bản xứ' : 'Nghe chậm rõ thanh điệu'}</div>
+            <div style="font-size:13px;color:var(--ac-muted);margin-bottom:16px;">Tốc độ hiện tại: ${speed === 1 ? 'Tốc độ thường (1,0×)' : 'Nghe chậm rõ thanh điệu'}</div>
             <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
               <button type="button" class="btn btn-comm" data-rd-play-all>${playingIdx >= 0 ? 'Dừng phát' : 'Phát toàn bộ Radio'}</button>
               <button type="button" class="btn btn-soft" data-rd-speed>${speed === 1 ? 'Chuyển sang chậm' : 'Chuyển tốc độ chuẩn'}</button>

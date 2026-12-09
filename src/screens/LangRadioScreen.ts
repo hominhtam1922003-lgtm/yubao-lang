@@ -4,7 +4,7 @@ import { renderLangAppShell } from '../components/LangShell';
 import type { LangCode } from '../data/lang/langTypes';
 import { audioService } from '../services/audioPlayer';
 import { loadLangCourse, loadLangProgress, markLangStepDone } from '../services/langCourseEngine';
-import { speakLangText, stopLangSpeech } from '../services/langSpeech';
+import { preloadLangAudioManifest, renderAudioSourceChipHtml, speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
 import { escapeHtml } from '../utils/html';
 import { shuffleWithSeed } from '../utils/shuffle';
@@ -23,7 +23,7 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
       body.innerHTML = `
         <div style="margin-bottom:16px;">
           <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Đài Radio & Nhập Vai · ${escapeHtml(course.schoolNameVi)}</h1>
-          <div style="font-size:14px;color:var(--ac-muted);">Nghe hội thoại bản xứ 2 tốc độ (ẩn phụ đề mặc định) rồi vào tình huống nhập vai đối đáp thực chiến.</div>
+          <div style="font-size:14px;color:var(--ac-muted);">Nghe hội thoại 2 tốc độ (ẩn phụ đề mặc định) rồi vào tình huống nhập vai đối đáp thực chiến.</div>
         </div>
         <div class="ac-stage-bar" style="margin-bottom:18px;">
           ${course.stages
@@ -96,6 +96,9 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
   let recorded = false;
   let coinsDelta = 0;
   let disposed = false;
+  void preloadLangAudioManifest(lang).then(() => {
+    if (!disposed) render();
+  });
 
   const playSeq = (idx: number) => {
     if (idx < 0 || idx >= ep.tracks.length) {
@@ -157,7 +160,10 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
             <div style="font-weight:800;font-size:16.5px;color:var(--ac-ink);margin-bottom:4px;">
               ${playingIdx >= 0 ? `Đang phát lượt ${playingIdx + 1}/${ep.tracks.length} · ${escapeHtml(ep.tracks[playingIdx]?.speaker ?? '')}` : 'Bấm Phát để nghe liền mạch toàn bộ hội thoại'}
             </div>
-            <div style="font-size:13px;color:var(--ac-muted);margin-bottom:16px;">Tốc độ: ${speed === 1 ? 'Chuẩn bản xứ' : 'Nghe chậm rõ ràng'}</div>
+            <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ac-muted);margin-bottom:16px;">
+              <span>Tốc độ: ${speed === 1 ? 'Tốc độ thường (1,0×)' : 'Nghe chậm rõ ràng (0,72×)'}</span>
+              ${renderAudioSourceChipHtml(lang, ep.tracks[Math.max(0, playingIdx)]?.target ?? '')}
+            </div>
             <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
               <button type="button" class="btn btn-comm" data-lrd-play>${playingIdx >= 0 ? 'Dừng phát' : 'Phát toàn bộ Radio'}</button>
               <button type="button" class="btn btn-soft" data-lrd-spd>${speed === 1 ? 'Chuyển sang chậm' : 'Chuyển tốc độ chuẩn'}</button>

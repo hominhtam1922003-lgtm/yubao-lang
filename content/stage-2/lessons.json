@@ -6440,7 +6440,7 @@
                 "passageHanzi": "小明：小美，中午我们去吃饭吗？小美：好啊，你想吃什么？小明：我想吃小笼包。小美：__________",
                 "passagePinyin": "xiǎo míng ： xiǎo měi ， zhōng wǔ wǒ men qù chī fàn ma ？ xiǎo měi ： hǎo a ， nǐ xiǎng chī shén me ？ xiǎo míng ： wǒ xiǎng chī xiǎo lóng bāo 。 xiǎo měi ：__________",
                 "passageVi": "Tiểu Minh: Tiểu Mỹ, trưa nay chúng ta đi ăn cơm không? Tiểu Mỹ: Được chứ, bạn muốn ăn gì? Tiểu Minh: Tôi muốn ăn tiểu long bao. Tiểu Mỹ: _________",
-                "audioText": "",
+                "audioText": "小明：小美，中午我们去吃饭吗？小美：好啊，你想吃什么？小明：我想吃小笼包。请问，小美该怎么回答？",
                 "options": [
                     {
                         "label": "我不喜欢吃东西。",
@@ -6470,7 +6470,7 @@
                 "passageHanzi": "王老师：包，你什么时候去学校？包：我上午十点去。王老师：__________",
                 "passagePinyin": "wáng lǎo shī ： bāo ， nǐ shén me shí hòu qù xué xiào ？ bāo ： wǒ shàng wǔ shí diǎn qù 。 wáng lǎo shī ：__________",
                 "passageVi": "Vương lão sư: Yubao, khi nào em đến trường? Yubao: Em mười giờ sáng đến. Vương lão sư: _________",
-                "audioText": "",
+                "audioText": "王老师：你什么时候去学校？我上午十点去。请问，王老师该怎么回答？",
                 "options": [
                     {
                         "label": "我也去吃饭。",
