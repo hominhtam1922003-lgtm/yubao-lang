@@ -1163,6 +1163,31 @@ export function checkZhSentencePolyphonePinyin({ root = DEFAULT_ROOT } = {}) {
   return { ok: errors.length === 0, checked, rulesCount: ZH_COMPOUND_POLYPHONE_FORBIDDEN.length, errors };
 }
 
+// =========================================================================
+// 16. DT2-038 — Hard gate: English weekdays MUST be capitalized in example sentences
+// =========================================================================
+export function checkEnWeekdayCapitalization({ root = DEFAULT_ROOT } = {}) {
+  const errors = [];
+  let checked = 0;
+  const lowerWeekdayRe = /\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/;
+  for (const s of [1, 2, 3, 4]) {
+    const rel = `content/en/stage-${s}/words.json`;
+    const abs = path.join(root, rel);
+    if (!fs.existsSync(abs)) continue;
+    const raw = JSON.parse(fs.readFileSync(abs, 'utf8'));
+    for (const w of Array.isArray(raw) ? raw : raw.words || []) {
+      for (const ex of w.examples || []) {
+        const t = String(ex.target || ex.en || '');
+        if (!t) continue;
+        checked++;
+        const m = t.match(lowerWeekdayRe);
+        if (m) errors.push({ file: rel, id: w.id, word: w.text, weekday: m[1], sentence: t });
+      }
+    }
+  }
+  return { ok: errors.length === 0, checked, errors };
+}
+
 export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2017 = checkEnIpaAgainstCmudict({ root });
   const yl028 = checkZhPinyinIntegrity({ root });
@@ -1179,12 +1204,13 @@ export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2028_029 = checkEnCoursePhonetics({ root });
   const dt2041 = checkZhViTranslationClean({ root });
   const dt2024 = checkZhSentencePolyphonePinyin({ root });
+  const dt2038 = checkEnWeekdayCapitalization({ root });
 
   const ok =
     dt2017.ok && yl028.ok && yl029.ok && dt2030.ok && yl073.ok &&
     dt2032.ok && dt2034.ok && dt2035.ok && yl046.ok && yl048.ok &&
-    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok;
-  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024 };
+    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok && dt2038.ok;
+  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024, dt2038 };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -1207,6 +1233,7 @@ if (isMain) {
     dt2028_029_enPhonetics: { subChecked: res.dt2028_029.subChecked, grammarChecked: res.dt2028_029.grammarChecked, dt2029Errors: res.dt2028_029.dt2029Errors.length, dt2028Errors: res.dt2028_029.dt2028Errors.length },
     dt2041_zhViClean: { checked: res.dt2041.checked, errors: res.dt2041.errors.length },
     dt2024_zhPolyphoneSentence: { checked: res.dt2024.checked, rules: res.dt2024.rulesCount, errors: res.dt2024.errors.length },
+    dt2038_enWeekdays: { checked: res.dt2038.checked, errors: res.dt2038.errors.length },
   }, null, 2));
   if (!res.ok) {
     if (res.dt2017.errors.length) console.error('[DT2-017 errors]:', res.dt2017.errors.slice(0, 15));
@@ -1228,6 +1255,7 @@ if (isMain) {
     if (res.dt2028_029.dt2028Errors.length) console.error('[DT2-028 truncated EN grammar phonetics]:', res.dt2028_029.dt2028Errors);
     if (res.dt2041.errors.length) console.error('[DT2-041 ZH->VI translation errors]:', res.dt2041.errors);
     if (res.dt2024.errors.length) console.error('[DT2-024 ZH sentence polyphone errors]:', res.dt2024.errors);
+    if (res.dt2038.errors.length) console.error('[DT2-038 EN lowercase weekday errors]:', res.dt2038.errors);
     process.exit(1);
   }
   console.log('[qa:readings] PASS — all Tab C reading/phonetics/translation gates green.');
