@@ -22,6 +22,11 @@ import {
 } from '../services/ageBandPolicy';
 import type { CurriculumTrack } from '../services/db';
 import {
+  buildParentHomeWorksheet,
+  openPrintableWorksheetWindow,
+  type ParentHomeWorksheet,
+} from '../services/parentHomeWorksheet';
+import {
   buildParentWeeklyReport,
   createChildProfile,
   deleteChildProfile,
@@ -101,8 +106,39 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
     });
   };
 
-  const renderReportCardHtml = (report: ParentWeeklyReport): string => {
+  const renderReportCardHtml = (report: ParentWeeklyReport, worksheet: ParentHomeWorksheet | null): string => {
     const policy = getAgeBandPolicy(report.ageBand);
+    const wsBoxHtml = worksheet
+      ? `
+        <div data-pa-worksheet-box data-worksheet-profile="${escapeHtml(report.profileId)}" data-worksheet-count="${worksheet.items.length}" style="margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--ac-surface);border:1.5px solid var(--ac-border-strong);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <div style="min-width:220px;flex:1;">
+            <div style="font-size:13px;font-weight:800;color:var(--ac-ink);margin-bottom:3px;">Phiếu ôn ở nhà in được (Worksheet · DT2-010)</div>
+            ${
+              worksheet.isEmpty
+                ? `<div data-pa-worksheet-empty style="font-size:12.5px;color:var(--ac-muted);">${escapeHtml(worksheet.emptyMessageVi ?? 'Chưa có từ cần ôn cho hồ sơ này.')}</div>`
+                : `<div style="font-size:12.5px;color:var(--ac-ink-2);">Gồm <strong>${worksheet.items.length} từ yếu / đến hạn ôn</strong> từ bài con đã học (Trang 1 cho con làm · Trang 2 đáp án riêng cho phụ huynh).</div>
+                   <div data-pa-worksheet-preview style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;">
+                     ${worksheet.items
+                       .slice(0, 4)
+                       .map(
+                         (it) =>
+                           `<span class="yw-room-pill" style="padding:2px 8px;font-size:11.5px;">${escapeHtml(it.term)}</span>`,
+                       )
+                       .join('')}
+                   </div>`
+            }
+          </div>
+          <button
+            type="button"
+            class="btn btn-sm ${worksheet.isEmpty ? 'btn-soft' : 'btn-comm'}"
+            data-pa-print-worksheet="${escapeHtml(report.profileId)}"
+            style="flex:none;"
+          >
+            ${worksheet.isEmpty ? 'Xem phiếu ôn (Chưa có từ cần ôn)' : `In phiếu ôn ở nhà (${worksheet.items.length} từ)`}
+          </button>
+        </div>
+      `
+      : '';
     return `
       <div data-pa-weekly-report data-report-profile="${escapeHtml(report.profileId)}" style="padding:18px;border-radius:16px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
@@ -154,6 +190,7 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
             ${report.homeActivitiesVi.map((a) => `<li>${escapeHtml(a)}</li>`).join('')}
           </ul>
         </div>
+        ${wsBoxHtml}
       </div>
     `;
   };
@@ -167,6 +204,9 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
     selectedReportProfileId = targetReportId;
     const report = targetReportId ? await buildParentWeeklyReport(targetReportId) : null;
     const selectedProfile = roster.profiles.find((p) => p.id === targetReportId) ?? roster.profiles[0];
+    const worksheet = selectedProfile
+      ? await buildParentHomeWorksheet({ profileId: selectedProfile.id })
+      : null;
 
     body.innerHTML = `
       <div data-parent-area-dashboard style="max-width:820px;margin:0 auto;">
@@ -250,7 +290,7 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
         <!-- 2. BÁO CÁO TIẾN BỘ TUẦN (TỪ DỮ KIỆN HỌC THẬT) -->
         <section class="clay-card" style="padding:20px;margin-bottom:18px;">
           <h2 style="margin:0 0 12px;font-size:17px;font-weight:800;color:var(--ac-ink);">2. Tổng kết tuần dành cho phụ huynh</h2>
-          ${report ? renderReportCardHtml(report) : '<div style="color:var(--ac-muted);font-size:13.5px;">Chọn một hồ sơ con để xem báo cáo tuần.</div>'}
+          ${report ? renderReportCardHtml(report, worksheet) : '<div style="color:var(--ac-muted);font-size:13.5px;">Chọn một hồ sơ con để xem báo cáo tuần.</div>'}
         </section>
 
         <!-- 3. GIỚI HẠN THỜI GIAN MỀM & KHOÁ NỘI DUNG THEO BAND -->
@@ -393,6 +433,20 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
     });
 
     if (selectedProfile) {
+      body.querySelector<HTMLButtonElement>('[data-pa-print-worksheet]')?.addEventListener('click', async () => {
+        const freshWs = await buildParentHomeWorksheet({ profileId: selectedProfile.id });
+        const opened = openPrintableWorksheetWindow(freshWs);
+        noticeIsErr = !opened;
+        if (!opened) {
+          noticeMsg = 'Trình duyệt đang chặn cửa sổ in mới — vui lòng cho phép mở cửa sổ bật lên rồi bấm lại nhé.';
+        } else if (freshWs.isEmpty) {
+          noticeMsg = `Đã mở bản xem phiếu ôn cho ${selectedProfile.name} (hiện chưa có từ cần ôn).`;
+        } else {
+          noticeMsg = `Đã mở phiếu ôn in được gồm ${freshWs.items.length} từ yếu của ${selectedProfile.name} (kèm trang đáp án riêng cho phụ huynh).`;
+        }
+        await renderDashboard();
+      });
+
       body.querySelectorAll<HTMLElement>('[data-pa-set-band]').forEach((btn) => {
         btn.addEventListener('click', async () => {
           const band = btn.dataset.paSetBand as AgeBand;

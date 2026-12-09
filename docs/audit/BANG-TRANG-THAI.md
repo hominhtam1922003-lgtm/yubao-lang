@@ -33,7 +33,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-025 | Gloss 感冒 w4-064 "hứng thú (với cái gì)" gây hiểu sai |  |  | CHƯA LÀM |
 | YL-026 | Đa đáp án thật do sense-overlap chưa được lọc (ZH 41% từ có nguy cơ) |  |  | CHƯA LÀM |
 | YL-027 | Đáp án nhiễu quá dễ đoán qua 3 kênh rò |  |  | CHƯA LÀM |
-| YL-028 | Pinyin mâu thuẫn nội bộ (5 ca) + 2 ca dính âm tiết/vi phạm vị trí dấu thanh | C |  | CHỜ NGHIỆM THU |
+| YL-028 | Pinyin mâu thuẫn nội bộ (5 ca) + 2 ca dính âm tiết/vi phạm vị trí dấu thanh | C |  | ĐANG LÀM |
 | YL-029 | Romaji JA không nhất quán ở mẫu っち (3 kiểu cho cùng một mẫu) | C |  | CHỜ NGHIỆM THU |
 | YL-030 | IPA tiếng Anh phủ 100% nhưng chưa kiểm đúng/sai từng từ |  |  | CHƯA LÀM |
 | YL-031 | Bao phủ HSK chỉ ~54%; stage 4 không phải HSK 4 |  |  | CHƯA LÀM |
@@ -77,7 +77,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-070 | Nghe điện thoại/Siri/thông báo cắt ngang rồi không phát tiếp |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-071 | Bản ghi người học câm/rè do mic sai nguồn, AGC Safari, ồn nền |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-072 | File audio 404/thiếu trong gói nội dung (câu có chữ không tiếng) |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
-| YL-073 | TTS đọc sai cách đọc đa âm ZH / kanji JA theo ngữ cảnh ở các file chưa đối chiếu | C |  | CHỜ NGHIỆM THU *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-073 | TTS đọc sai cách đọc đa âm ZH / kanji JA theo ngữ cảnh ở các file chưa đối chiếu | C |  | ĐANG LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-074 | Người học tự xoá dữ liệu trình duyệt — mất toàn bộ tiến độ |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-075 | Đổi máy/mất máy/hỏng máy — tiến độ không đi theo người học |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-076 | Dữ liệu hỏng một phần — một bản ghi lỗi làm app treo/trắng trang |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
@@ -170,13 +170,13 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-007 | Giọng trẻ rời thiết bị tới server Apple/Google qua Web Speech API — không thông  | B |  | CHỜ NGHIỆM THU |
 | DT2-008 | Tiếng Việt hướng dẫn/giải thích chưa theo chuẩn cho trẻ: 20% usageNoteVi chứa th | B |  | CHỜ NGHIỆM THU |
 | DT2-009 | Thông báo lỗi đổ lỗi cho người dùng + văn hành chính trẻ không hiểu (KP-09) |  |  | CHƯA LÀM |
-| DT2-010 | Chưa có hoạt động ôn ở nhà / worksheet in được từ từ yếu của con (KP-10) | A |  | CHỜ NGHIỆM THU |
+| DT2-010 | Chưa có hoạt động ôn ở nhà / worksheet in được từ từ yếu của con (KP-10) | A |  | CHỜ NGHIỆM THU *(đã nối nút In phiếu ôn trên ParentAreaScreen + test DOM bấm nút thật PASS)* |
 | DT2-011 | Chưa có parent gate cho cài đặt nhạy cảm + chưa có trang "Dành cho phụ huynh" (K | B |  | ĐÃ ĐÓNG |
 | DT2-012 | Bật lại AI live cho hồ sơ trẻ mà chưa có bộ lọc an toàn trẻ em riêng (KP-12) |  |  | CHƯA LÀM |
 | DT2-013 | 15 file audio hội thoại điền khuyết đọc cả ký tự `___` thành tiếng "下划线" | C |  | ĐÃ ĐÓNG |
 | DT2-014 | 64 file audio mồ côi thật (3,6%) — không xác định được nguồn sau 2 vòng khôi phụ | C |  | CHỜ NGHIỆM THU |
 | DT2-015 | 65 file gần khớp 0,80–0,92 — ánh xạ khả năng cao đúng nhưng chưa ai chốt | C |  | CHỜ NGHIỆM THU |
-| DT2-016 | 15 file từ đơn ZH nghi đọc sai + 4 file chưa kết luận — chờ nghe người thật | C |  | CHỜ NGHIỆM THU |
+| DT2-016 | 15 file từ đơn ZH nghi đọc sai + 4 file chưa kết luận — chờ nghe người thật | C |  | ĐANG LÀM |
 | DT2-017 | 4 IPA tiếng Anh sai xác nhận (gồm 1 ca mất 2 nguyên âm) | C |  | CHỜ NGHIỆM THU |
 | DT2-018 | Ký hiệu ɒ chỉ xuất hiện đúng 1 lần trong toàn bộ dữ liệu |  |  | CHƯA LÀM |
 | DT2-019 | Cache audio/strokes không có trần + không xin quyền lưu bền (nối YL-039) | A |  | CHỜ NGHIỆM THU |
