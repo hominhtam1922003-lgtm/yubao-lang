@@ -39,6 +39,16 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  // YL-040: Metadata phát hành & sw.js luôn đi thẳng mạng (no-store), không bao giờ lưu vào CACHE_NAME
+  if (
+    url.pathname.endsWith('/release-meta.json') ||
+    url.pathname.endsWith('/release-manifest.json') ||
+    url.pathname.endsWith('/sw.js')
+  ) {
+    event.respondWith(fetch(req, { cache: 'no-store' }));
+    return;
+  }
+
   // Dữ liệu nét chữ dùng URL không gắn hash (<ký tự>.json): network-first (no-cache) để bản sửa tới máy ngay lập tức,
   // chỉ rơi về STROKES_CACHE khi mất mạng; không bao giờ cache phản hồi lỗi hoặc không phải JSON.
   if (url.pathname.includes('/strokes/')) {
@@ -58,7 +68,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Audio tĩnh đã băm nội dung (<hash>.mp3): cache-first trên AUDIO_CACHE có trần dung lượng,
-  // tên cache đã đổi sang v2 để tự động xóa sạch cache v1 cũ khi nâng cấp.
+  // tên cache đã đổi sang v3 để tự động xóa sạch cache cũ khi nâng cấp.
   if (url.pathname.includes('/audio/')) {
     event.respondWith(
       caches.open(AUDIO_CACHE).then((cache) =>

@@ -1,4 +1,5 @@
 import { defineConfig, type Plugin } from 'vite';
+import { execSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -230,6 +231,65 @@ function contentStaticPlugin(base: string): Plugin {
           `[Yubao SW Guard] Lệch phiên bản giữa public/sw.js và src/config/releaseVersion.ts (expected ${SW_CACHE_NAME}, ${SW_STROKES_CACHE_NAME}, ${SW_AUDIO_CACHE_NAME}, vault=${CONTENT_VAULT_VER}).`,
         );
       }
+
+      // YL-040: Xuất `dist/release-meta.json` đóng dấu commit SHA + hash sw.js/index.html + số đếm tài nguyên
+      // để cổng sau deploy & trang `#/status` phát hiện ngay nếu live phục vụ bản cũ hoặc CDN nửa cũ nửa mới.
+      const countFilesWithExt = (dir: string, ext: string): number => {
+        if (!fs.existsSync(dir)) return 0;
+        let total = 0;
+        for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+          const p = path.join(dir, e.name);
+          if (e.isDirectory()) total += countFilesWithExt(p, ext);
+          else if (e.name.endsWith(ext)) total += 1;
+        }
+        return total;
+      };
+      let commitSha = (process.env.GITHUB_SHA || '').trim();
+      if (!commitSha) {
+        try {
+          commitSha = execSync('git rev-parse HEAD', {
+            cwd: __dirname,
+            encoding: 'utf8',
+            stdio: ['ignore', 'pipe', 'ignore'],
+          }).trim();
+        } catch {
+          // Fallback đọc thẳng .git/HEAD khi máy Windows không có `git` trong PATH
+          try {
+            const headPath = path.join(__dirname, '.git', 'HEAD');
+            if (fs.existsSync(headPath)) {
+              const rawHead = fs.readFileSync(headPath, 'utf8').trim();
+              if (rawHead.startsWith('ref:')) {
+                const refFile = path.join(__dirname, '.git', rawHead.slice(4).trim());
+                if (fs.existsSync(refFile)) commitSha = fs.readFileSync(refFile, 'utf8').trim();
+              } else if (/^[0-9a-f]{40}$/i.test(rawHead)) {
+                commitSha = rawHead;
+              }
+            }
+          } catch {
+            // ignore
+          }
+          if (!commitSha) commitSha = 'local-dev';
+        }
+      }
+      const indexHtmlPath = path.join(outDir, 'index.html');
+      const indexBody = fs.existsSync(indexHtmlPath) ? fs.readFileSync(indexHtmlPath, 'utf8') : '';
+      const releaseMeta = {
+        schemaVersion: 1,
+        commitSha,
+        shortSha: commitSha.slice(0, 7),
+        builtAt: new Date().toISOString(),
+        releaseNum: RELEASE_NUM,
+        swCacheName: SW_CACHE_NAME,
+        strokesCacheName: SW_STROKES_CACHE_NAME,
+        audioCacheName: SW_AUDIO_CACHE_NAME,
+        contentVaultVer: CONTENT_VAULT_VER,
+        swSha256: crypto.createHash('sha256').update(swBody).digest('hex'),
+        indexSha256: crypto.createHash('sha256').update(indexBody).digest('hex'),
+        contentYbcCount: countFilesWithExt(targetContent, '.ybc'),
+        strokeFilesCount: countFilesWithExt(distStrokes, '.json'),
+        audioFilesCount: countFilesWithExt(path.join(outDir, 'audio'), '.mp3'),
+      };
+      fs.writeFileSync(path.join(outDir, 'release-meta.json'), `${JSON.stringify(releaseMeta, null, 2)}\n`, 'utf8');
     },
   };
 }

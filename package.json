@@ -16,6 +16,7 @@
     "audio:plan": "node scripts/generate-lang-audio.mjs --plan --out docs/audit/dt2-039-generation-plan.json",
     "qa:strokes": "node scripts/verify-strokes.mjs",
     "qa:strokes:dist": "node scripts/verify-strokes.mjs --dist",
+    "qa:live": "node scripts/verify-live-deploy.mjs",
     "worker:dev": "npx wrangler dev -c workers/wrangler.toml",
     "worker:deploy": "npx wrangler deploy -c workers/wrangler.toml",
     "worker:secret": "npx wrangler secret put GEMINI_API_KEYS -c workers/wrangler.toml"

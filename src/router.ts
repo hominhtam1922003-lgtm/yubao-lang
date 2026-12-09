@@ -131,6 +131,10 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           const { renderProfileScreen } = await safeDynamicImport(() => import('./screens/ProfileScreen'));
           if (seq !== navSeq) return;
           cleanup = await renderProfileScreen(root);
+        } else if (parts[0] === 'status') {
+          const { renderStatusScreen } = await safeDynamicImport(() => import('./screens/StatusScreen'));
+          if (seq !== navSeq) return;
+          cleanup = await renderStatusScreen(root);
         } else if (parts[0] === 'review') {
           const { renderReviewScreen } = await safeDynamicImport(() => import('./screens/ReviewScreen'));
           if (seq !== navSeq) return;

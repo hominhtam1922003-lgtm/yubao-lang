@@ -45,7 +45,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-037 | 66 file audio mồ côi không nội dung nào trỏ tới | C |  | ĐÃ ĐÓNG |
 | YL-038 | 1.789 file audio không gắn được câu gốc — không đối chiếu ASR được |  |  | CHƯA LÀM |
 | YL-039 | Safari ITP xoá dữ liệu học local sau 7 ngày (nhóm người dùng tab Safari) |  |  | CHƯA LÀM |
-| YL-040 | Deploy nhầm bản cũ + service worker giữ bản cũ + không giám sát (cụm vận hành đã |  |  | CHƯA LÀM |
+| YL-040 | Deploy nhầm bản cũ + service worker giữ bản cũ + không giám sát (cụm vận hành đã | K |  | CHỜ NGHIỆM THU |
 | YL-041 | Streak cứng: gãy streak làm người học bỏ hẳn |  |  | CHƯA LÀM |
 | YL-042 | Điểm tiến bộ gộp 1 số + gán nhãn chứng chỉ giả |  |  | CHƯA LÀM |
 | YL-043 | Vòng nghe chưa chuẩn hoá: Radio hiện transcript ngay + phát bằng Web Speech TTS |  |  | CHƯA LÀM |
@@ -224,23 +224,23 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-061 | Nút "Hồi ngay" Tim ở ZH nạp đầy MIỄN PHÍ — thiếu hẳn lệnh trừ gems mà EN/JA có | B |  | CHƯA LÀM |
 | DT2-062 | Hết Tim ở ZH không chặn gì — chỉ hiện banner, trong khi EN/JA chặn cứng bằng màn | B |  | CHƯA LÀM |
 | DT2-063 | Nhãn thưởng trên UI lệch với thứ được cộng thật: toast rương ZH ghi "+25 Xu" như | B |  | CHƯA LÀM |
-| DT2-064 | Theta IRT không có vòng đời: không đường reset trong production, không khoá theo | A |  | CHƯA LÀM |
+| DT2-064 | Theta IRT không có vòng đời: không đường reset trong production, không khoá theo | A |  | ĐANG LÀM |
 | DT2-065 | XP Boost chạy theo thời gian thực từ lúc kích hoạt nhưng không áp cho bài đang h | B |  | CHƯA LÀM |
 | DT2-066 | Vòng farm XP/gems không giới hạn: không trần ngày, không chống trùng theo bài, c | A |  | CHỜ NGHIỆM THU |
-| DT2-067 | Phủ tiến độ quest ngày lệch hệ thống: ôn FSRS, thi thử, Match/Radio/Stories ZH v | A |  | CHƯA LÀM |
-| DT2-068 | Kế toán XP phiên ôn FSRS mất đối xứng: thoát giữa chừng mất sạch XP phiên (trạng | A |  | CHƯA LÀM |
+| DT2-067 | Phủ tiến độ quest ngày lệch hệ thống: ôn FSRS, thi thử, Match/Radio/Stories ZH v | A |  | ĐANG LÀM |
+| DT2-068 | Kế toán XP phiên ôn FSRS mất đối xứng: thoát giữa chừng mất sạch XP phiên (trạng | A |  | ĐANG LÀM |
 | DT2-069 | Trần nhận thưởng quest ngày chỉ theo THIẾT BỊ, không theo tài khoản + khoá ngày  | A |  | CHỜ NGHIỆM THU |
 | DT2-070 | Năm cơ chế nữa khoá cứng vào đồng hồ máy (streak, boost, XP tuần, XP ngày, thẻ F | A |  | CHỜ NGHIỆM THU |
 | DT2-071 | Kinh tế gems lạm phát cấu trúc: nguồn ~800–900/tuần ở nhịp học thật, toàn repo c | A |  | CHỜ NGHIỆM THU |
 | DT2-072 | "Chữ ký chống sửa" điểm thi thử + envelope backup là FNV-1a với salt ghi cứng tr | K |  | ĐÃ ĐÓNG |
-| DT2-073 | Yubao Score (kèm nhãn tương đương chứng chỉ HSK 4+ · B2 · N3+) tính từ danh sách | A |  | CHƯA LÀM |
-| DT2-074 | Mẫu số Score nhỏ hơn khoá học thật ~3,4–3,6 lần: người học thật chỉ xong stage 1 | A |  | CHƯA LÀM |
-| DT2-075 | Store quest ngày không khoá theo tài khoản: tiến độ + claim rò rỉ giữa các tài k | A |  | CHƯA LÀM |
-| DT2-076 | Không có bất kỳ đường xoá dữ kiện nào trong app + merge không tombstone — xoá ở  | A |  | CHƯA LÀM |
+| DT2-073 | Yubao Score (kèm nhãn tương đương chứng chỉ HSK 4+ · B2 · N3+) tính từ danh sách | A |  | ĐANG LÀM |
+| DT2-074 | Mẫu số Score nhỏ hơn khoá học thật ~3,4–3,6 lần: người học thật chỉ xong stage 1 | A |  | ĐANG LÀM |
+| DT2-075 | Store quest ngày không khoá theo tài khoản: tiến độ + claim rò rỉ giữa các tài k | A |  | ĐANG LÀM |
+| DT2-076 | Không có bất kỳ đường xoá dữ kiện nào trong app + merge không tombstone — xoá ở  | A |  | ĐANG LÀM |
 | DT2-077 | Đua đọc-ghi trong cùng một máy: học tiếp trong lúc sync đang bay bị bản chụp đầu | A |  | ĐÃ ĐÓNG |
-| DT2-078 | Nhập file sao lưu cũ ghi đè tức thì, không merge/không xác nhận/không so mốc thờ | A |  | CHƯA LÀM |
-| DT2-079 | Ngân hàng lỗi EN/JA đuổi mục mù số lần sai (cắt đuôi theo thứ tự chèn) — chẩn đo | A |  | CHƯA LÀM |
-| DT2-080 | Theta "nói" chỉ có đường tăng: attempts nói hoặc tự xác nhận đúng vô điều kiện,  | A |  | CHƯA LÀM |
+| DT2-078 | Nhập file sao lưu cũ ghi đè tức thì, không merge/không xác nhận/không so mốc thờ | A |  | ĐANG LÀM |
+| DT2-079 | Ngân hàng lỗi EN/JA đuổi mục mù số lần sai (cắt đuôi theo thứ tự chèn) — chẩn đo | A |  | ĐANG LÀM |
+| DT2-080 | Theta "nói" chỉ có đường tăng: attempts nói hoặc tự xác nhận đúng vô điều kiện,  | A |  | ĐANG LÀM |
 | DT2-081 | Band support tự bật lại pinyin/gợi ý đè lựa chọn tay của người dùng (ZH: lặp lại | B |  | CHƯA LÀM |
 | DT2-082 | Chip streak hiển thị chuỗi cũ sau ngày nghỉ — trường lưu sẵn không được tính lại | B |  | CHƯA LÀM |
 | DT2-083 | Nút "tắt bài nói 1 giờ" ngay trong bài không lọc lại queue của chính phiên đang  | B |  | CHƯA LÀM |

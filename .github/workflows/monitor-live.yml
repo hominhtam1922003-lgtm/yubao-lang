@@ -1,0 +1,32 @@
+name: Monitor Live Release Parity (YL-040)
+
+on:
+  schedule:
+    # Kiểm tra định kỳ mỗi 6 giờ để phát hiện ngay nếu live yubao.online lệch main hoặc SW/vault lỗi
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      live_url:
+        description: "URL production cần kiểm tra"
+        required: false
+        default: "https://yubao.online"
+
+permissions:
+  contents: read
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify live matches main HEAD, sw.js hash, .ybc vault & strokes
+        env:
+          LIVE_URL: ${{ github.event.inputs.live_url || 'https://yubao.online' }}
+        run: node scripts/verify-live-deploy.mjs --url "${LIVE_URL}" --expected-sha HEAD --retries 2 --delay-ms 5000
