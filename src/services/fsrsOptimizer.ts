@@ -8,7 +8,8 @@
  *   3) >= 14 ngày lịch sử hoạt động.
  * - Chưa đủ ngưỡng -> từ chối chạy và giữ nguyên bộ tham số chuẩn `DEFAULT_FSRS5_WEIGHTS` + `FSRS_RETENTION_CONFIG`.
  * - Chia chuỗi theo trục thời gian: 80% đầu huấn luyện / 20% cuối kiểm định giữ riêng (time-split holdout).
- * - Tối ưu 19 trọng số FSRS-5 `w[0..18]` bằng gradient descent có chuẩn hoá L2 về `w_default`.
+ * - Tối ưu chủ động 12/19 trọng số cốt lõi (`ACTIVE_FSRS_OPTIMIZER_WEIGHT_INDICES`) trên vector 19 tham số FSRS-5 `w[0..18]`
+ *   bằng Adam + gradient descent có chuẩn hoá L2 về `w_default` (7 trọng số còn lại `w[0,1,3,5,7,13,18]` giữ neo mặc định FSRS-5 chống overfit).
  * - Chỉ chấp nhận bộ tham số mới khi CẢ HAI `logLossOptimized < logLossDefault` VÀ `rmseOptimized <= rmseDefault`
  *   trên tập holdout 20%; nếu không cải thiện -> giữ `w_default` và hẹn chạy lại sau +500 lượt ôn mới.
  */
@@ -33,6 +34,15 @@ export const FSRS_OPTIMIZER_GATE = {
 export const DEFAULT_FSRS5_WEIGHTS: readonly number[] = Object.freeze(
   Array.from(generatorParameters().w).slice(0, 19),
 );
+
+/**
+ * 12/19 chỉ số trọng số FSRS-5 được tối ưu chủ động từ lịch sử ôn Review/Relearning (`state >= 2`).
+ * 7 chỉ số còn lại (`0, 1, 3, 5, 7, 13, 18` — chủ yếu khởi tạo thẻ mới S0/D0 hoặc hiệu chỉnh cùng ngày)
+ * được giữ neo tại `DEFAULT_FSRS5_WEIGHTS` để chống overfit khi tập log chỉ chứa lượt ôn Review/Relearning.
+ */
+export const ACTIVE_FSRS_OPTIMIZER_WEIGHT_INDICES: readonly number[] = Object.freeze([
+  2, 4, 6, 8, 9, 10, 11, 12, 14, 15, 16, 17,
+]);
 
 const FSRS_FACTOR = 19 / 81;
 const FSRS_DECAY = -0.5;
@@ -86,6 +96,9 @@ export interface FsrsCalibrationReport {
   predictedRetention: number;
   observedRetention: number;
   weightsUsed: number[];
+  /** Số trọng số được tối ưu chủ động (12) trên tổng vector 19 trọng số FSRS-5 (YL-155). */
+  activeOptimizedWeightCount: number;
+  totalWeightVectorLength: 19;
   nextEligibleAtSampleCount?: number;
 }
 
@@ -93,6 +106,8 @@ export interface FsrsTelemetrySummary {
   mode: 'default' | `optimized-v${number}`;
   coreRequestRetention: number;
   supplementalRequestRetention: number;
+  activeOptimizedWeightCount: number;
+  totalWeightVectorLength: 19;
   cleanSampleCount: number;
   minSamplesRequired: number;
   samplesRemaining: number;
@@ -302,7 +317,8 @@ function l2Penalty(w: readonly number[], lambda: number): number {
 }
 
 /**
- * Pipeline tối ưu 19 trọng số FSRS-5 với kiểm định chống overfit (time-split 80/20 + L2 regularization) — YL-155:
+ * Pipeline tối ưu chủ động 12/19 trọng số FSRS-5 (`ACTIVE_FSRS_OPTIMIZER_WEIGHT_INDICES`, 7 trọng số giữ neo mặc định)
+ * với kiểm định chống overfit (time-split 80/20 + L2 regularization) — YL-155:
  * - Từ chối chạy khi `< 1.000` lượt sạch (hoặc `< 100` thẻ / `< 14` ngày), trả `status: 'insufficient-data'` và giữ `w_default`.
  * - Tối ưu trên 80% đầu, kiểm định trên 20% cuối.
  * - Chỉ trả `accepted: true` khi CẢ HAI `logLossOptimized < logLossDefault` VÀ `rmseOptimized <= rmseDefault`.
@@ -341,6 +357,8 @@ export function optimizeFsrsParameters(
       predictedRetention: defaultEval.predictedRetention,
       observedRetention: defaultEval.observedRetention,
       weightsUsed: [...DEFAULT_FSRS5_WEIGHTS],
+      activeOptimizedWeightCount: ACTIVE_FSRS_OPTIMIZER_WEIGHT_INDICES.length,
+      totalWeightVectorLength: 19,
       nextEligibleAtSampleCount: FSRS_OPTIMIZER_GATE.minCleanSamples,
     };
   }
@@ -351,12 +369,11 @@ export function optimizeFsrsParameters(
 
   const holdoutDefault = simulateFsrsAndEvaluate(clean, DEFAULT_FSRS5_WEIGHTS, trainEndIdx, clean.length);
 
-  // Gradient descent + Adam trên nhóm tham số nhạy cảm nhất của FSRS-5 với chuẩn hoá L2 về w_default
+  // Gradient descent + Adam trên đúng 12/19 trọng số cốt lõi (ACTIVE_FSRS_OPTIMIZER_WEIGHT_INDICES) với chuẩn hoá L2 về w_default
   const lambda = opts?.l2Lambda ?? FSRS_OPTIMIZER_GATE.l2Regularization;
   const maxIter = Math.max(8, Math.min(40, opts?.maxIterations ?? 22));
   const lr = opts?.learningRate ?? 0.14;
-  // Các chỉ số trọng số ảnh hưởng trực tiếp đến dự báo R(t,S) & cập nhật S, D trên lịch sử ôn tập
-  const activeIndices = [2, 4, 6, 8, 9, 10, 11, 12, 14, 15, 16, 17];
+  const activeIndices = ACTIVE_FSRS_OPTIMIZER_WEIGHT_INDICES;
   const eps = 1e-3;
 
   const w = [...DEFAULT_FSRS5_WEIGHTS];
@@ -430,6 +447,8 @@ export function optimizeFsrsParameters(
       predictedRetention: holdoutOpt.predictedRetention,
       observedRetention: holdoutOpt.observedRetention,
       weightsUsed: roundedBestW,
+      activeOptimizedWeightCount: ACTIVE_FSRS_OPTIMIZER_WEIGHT_INDICES.length,
+      totalWeightVectorLength: 19,
     };
   }
 
@@ -451,6 +470,8 @@ export function optimizeFsrsParameters(
     predictedRetention: holdoutDefault.predictedRetention,
     observedRetention: holdoutDefault.observedRetention,
     weightsUsed: [...DEFAULT_FSRS5_WEIGHTS],
+    activeOptimizedWeightCount: ACTIVE_FSRS_OPTIMIZER_WEIGHT_INDICES.length,
+    totalWeightVectorLength: 19,
     nextEligibleAtSampleCount: clean.length + FSRS_OPTIMIZER_GATE.retryAfterNewSamples,
   };
 }
@@ -498,6 +519,8 @@ export function getFsrsTelemetrySummary(
     mode,
     coreRequestRetention: FSRS_OPTIMIZER_GATE.coreRequestRetention,
     supplementalRequestRetention: FSRS_OPTIMIZER_GATE.supplementalRequestRetention,
+    activeOptimizedWeightCount: ACTIVE_FSRS_OPTIMIZER_WEIGHT_INDICES.length,
+    totalWeightVectorLength: 19,
     cleanSampleCount: eligibility.cleanSampleCount,
     minSamplesRequired: FSRS_OPTIMIZER_GATE.minCleanSamples,
     samplesRemaining: eligibility.samplesRemaining,

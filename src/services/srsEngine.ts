@@ -11,9 +11,13 @@ import {
   type SrsCardRecord,
 } from './db';
 import {
+  DEFAULT_FSRS5_WEIGHTS,
+  FSRS_OPTIMIZER_GATE,
+  getFsrsTelemetrySummary,
   isValidFsrsWeightVector,
   optimizeFsrsParameters,
   type FsrsCalibrationReport,
+  type FsrsTelemetrySummary,
 } from './fsrsOptimizer';
 import { resolveEffectiveAgeBand, resolveSafeTrackForSettings } from './ageBandPolicy';
 import { setActiveAntiGuessingAgeBand } from './antiGuessingGuard';
@@ -112,7 +116,11 @@ let supplementalScheduler = fsrs(
   }),
 );
 
-/** Áp dụng bộ 19 trọng số FSRS-5 đã qua kiểm định holdout (hoặc trả về bộ mặc định khi truyền `null` — YL-155). */
+let activeFsrsWeightsApplied: readonly number[] = DEFAULT_FSRS5_WEIGHTS;
+let hydratedFsrsWeightsScope: string | null = null;
+const FSRS_OPT_NEXT_ELIGIBLE_KEY = 'yubao-fsrs-opt-next-eligible-v1';
+
+/** Áp dụng bộ trọng số FSRS-5 đã qua kiểm định holdout (tối ưu chủ động 12/19 trọng số trên vector 19 tham số; truyền `null` để về mặc định — YL-155). */
 export function applyOptimizedFsrsWeights(weights: readonly number[] | null): boolean {
   if (weights === null) {
     coreScheduler = fsrs(
@@ -129,15 +137,17 @@ export function applyOptimizedFsrsWeights(weights: readonly number[] | null): bo
         maximum_interval: FSRS_RETENTION_CONFIG.maximumIntervalDays,
       }),
     );
+    activeFsrsWeightsApplied = DEFAULT_FSRS5_WEIGHTS;
     return true;
   }
   if (!isValidFsrsWeightVector(weights)) return false;
+  const copy = [...weights];
   coreScheduler = fsrs(
     generatorParameters({
       request_retention: FSRS_RETENTION_CONFIG.coreRequestRetention,
       enable_fuzz: true,
       maximum_interval: FSRS_RETENTION_CONFIG.maximumIntervalDays,
-      w: weights,
+      w: copy,
     }),
   );
   supplementalScheduler = fsrs(
@@ -145,10 +155,21 @@ export function applyOptimizedFsrsWeights(weights: readonly number[] | null): bo
       request_retention: FSRS_RETENTION_CONFIG.supplementalRequestRetention,
       enable_fuzz: true,
       maximum_interval: FSRS_RETENTION_CONFIG.maximumIntervalDays,
-      w: weights,
+      w: copy,
     }),
   );
+  activeFsrsWeightsApplied = copy;
   return true;
+}
+
+/** Đọc bộ trọng số FSRS đang áp dụng trong runtime scheduler (dùng cho chẩn đoán & test khởi động lại — YL-155). */
+export function getActiveFsrsWeightsForDiagnostics(): readonly number[] {
+  return activeFsrsWeightsApplied;
+}
+
+export function resetFsrsRuntimeHydrationForTests(): void {
+  hydratedFsrsWeightsScope = null;
+  applyOptimizedFsrsWeights(null);
 }
 
 export function getCardRetentionTier(rec: Pick<SrsCardRecord, 'tags'>): 'core' | 'supplemental' {
@@ -317,6 +338,16 @@ async function readOrInitSettingsUnlocked(): Promise<{
     await safeDbPut(db, 'settings', rec, 'srsEngine:ensureSettings:init');
   }
   setActiveAntiGuessingAgeBand(resolveEffectiveAgeBand(rec));
+  // YL-155: Tự động nạp lại trọng số FSRS đã tối ưu mỗi khi khởi động app hoặc chuyển tài khoản
+  const scope = getActiveAccountScope();
+  if (hydratedFsrsWeightsScope !== scope) {
+    hydratedFsrsWeightsScope = scope;
+    if (isValidFsrsWeightVector(rec.customFsrsWeights)) {
+      applyOptimizedFsrsWeights(rec.customFsrsWeights);
+    } else {
+      applyOptimizedFsrsWeights(null);
+    }
+  }
   return { db, rec };
 }
 
@@ -413,6 +444,14 @@ export async function saveSettings(
     }
     await safeDbPut(db, 'settings', next, 'srsEngine:saveSettings');
     setActiveAntiGuessingAgeBand(resolveEffectiveAgeBand(next));
+    if ('customFsrsWeights' in patch) {
+      hydratedFsrsWeightsScope = getActiveAccountScope();
+      if (isValidFsrsWeightVector(next.customFsrsWeights)) {
+        applyOptimizedFsrsWeights(next.customFsrsWeights);
+      } else {
+        applyOptimizedFsrsWeights(null);
+      }
+    }
     if (next.theme && next.theme !== cur.theme) {
       safeStorageSetItem('yubao-lang-theme', next.theme, 'srsEngine:saveSettings:theme');
     }
@@ -1071,6 +1110,8 @@ export async function listFsrsReviewLogs(opts?: {
     .sort((a, b) => a.reviewTs - b.reviewTs);
 }
 
+let inFlightFsrsOptimization: Promise<FsrsCalibrationReport | null> | null = null;
+
 /** Chạy optimizer FSRS trên nhật ký hiện có của tài khoản và lưu + áp dụng ngay nếu holdout 20% cải thiện thật (YL-155). */
 export async function runAndApplyFsrsOptimization(): Promise<FsrsCalibrationReport> {
   const logs = await listFsrsReviewLogs();
@@ -1078,6 +1119,12 @@ export async function runAndApplyFsrsOptimization(): Promise<FsrsCalibrationRepo
   const report = optimizeFsrsParameters(logs, {
     previousVersion: settings.fsrsCalibrationReport?.version ?? 0,
   });
+  const nextEligible =
+    report.nextEligibleAtSampleCount ??
+    (report.accepted
+      ? report.sampleCount + FSRS_OPTIMIZER_GATE.retryAfterNewSamples
+      : FSRS_OPTIMIZER_GATE.minCleanSamples);
+  safeScopedSetItem(FSRS_OPT_NEXT_ELIGIBLE_KEY, String(nextEligible), 'srsEngine:fsrsOptNextEligible');
   if (report.accepted && isValidFsrsWeightVector(report.weightsUsed)) {
     applyOptimizedFsrsWeights(report.weightsUsed);
     await saveSettings({
@@ -1097,6 +1144,48 @@ export async function runAndApplyFsrsOptimization(): Promise<FsrsCalibrationRepo
     });
   }
   return report;
+}
+
+/**
+ * Tự kích hoạt optimizer FSRS trong production sau các lượt ôn sạch khi người học chạm ngưỡng `>= 1.000` lượt
+ * (và chờ đủ `+500` lượt mới sau mỗi lần chạy để không làm nặng UI — YL-155).
+ */
+export async function maybeAutoRunFsrsOptimization(
+  observedTotalReviews?: number,
+): Promise<FsrsCalibrationReport | null> {
+  const rawNext = safeScopedGetItem(FSRS_OPT_NEXT_ELIGIBLE_KEY);
+  const nextThreshold = Math.max(
+    FSRS_OPTIMIZER_GATE.minCleanSamples,
+    rawNext && Number.isFinite(Number(rawNext)) ? Math.floor(Number(rawNext)) : FSRS_OPTIMIZER_GATE.minCleanSamples,
+  );
+  if (typeof observedTotalReviews === 'number' && observedTotalReviews < nextThreshold) {
+    return null;
+  }
+  if (inFlightFsrsOptimization) return inFlightFsrsOptimization;
+  inFlightFsrsOptimization = (async () => {
+    try {
+      const logs = await listFsrsReviewLogs({ cleanOnly: true });
+      const eligibleReviews = logs.filter((l) => l.state >= 2).length;
+      if (eligibleReviews < nextThreshold) {
+        return null;
+      }
+      return await runAndApplyFsrsOptimization();
+    } catch {
+      return null;
+    } finally {
+      inFlightFsrsOptimization = null;
+    }
+  })();
+  return inFlightFsrsOptimization;
+}
+
+/**
+ * Báo cáo telemetry FSRS trực tiếp từ dữ liệu thật của tài khoản hiện hành (`getFsrsTelemetrySummary` — YL-155):
+ * sẵn sàng cho màn `#/profile` / `#/status` hoặc chẩn đoán runtime.
+ */
+export async function getLiveFsrsTelemetrySummary(): Promise<FsrsTelemetrySummary> {
+  const [logs, settings] = await Promise.all([listFsrsReviewLogs(), ensureSettings()]);
+  return getFsrsTelemetrySummary(logs, settings);
 }
 
 export async function reviewCard(
@@ -1161,18 +1250,24 @@ export async function reviewCard(
     });
     const totalReviewsByDevice = cloneCounter(cur.totalReviewsByDevice, cur.totalReviews, cur.deviceId ?? devId);
     totalReviewsByDevice[devId] = (totalReviewsByDevice[devId] ?? 0) + 1;
+    const nextTotalReviews = cur.totalReviews + 1;
     await safeDbPut(
       db,
       'progress',
       {
         ...cur,
         deviceId: devId,
-        totalReviews: cur.totalReviews + 1,
+        totalReviews: nextTotalReviews,
         totalReviewsByDevice,
         updatedAt: nowIso,
       },
       'srsEngine:reviewCard:progress',
     );
+    return { next, nextTotalReviews };
+  }).then(({ next, nextTotalReviews }) => {
+    if (isCleanReview && nextTotalReviews >= FSRS_OPTIMIZER_GATE.minCleanSamples) {
+      void maybeAutoRunFsrsOptimization(nextTotalReviews);
+    }
     return next;
   });
 }

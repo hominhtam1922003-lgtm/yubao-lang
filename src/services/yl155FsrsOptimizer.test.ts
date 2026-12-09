@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { clearAllDbStores, resetDbHandle, type FsrsReviewLogRecord } from './db';
+import { clearAllDbStores, getDb, resetDbHandle, type FsrsReviewLogRecord } from './db';
 import {
+  ACTIVE_FSRS_OPTIMIZER_WEIGHT_INDICES,
   DEFAULT_FSRS5_WEIGHTS,
   evaluateFsrsEligibility,
   filterCleanFsrsReviewLogs,
@@ -11,8 +12,15 @@ import {
 import {
   addCardToSrs,
   applyOptimizedFsrsWeights,
+  ensureProgress,
+  ensureSettings,
+  getActiveFsrsWeightsForDiagnostics,
+  getLiveFsrsTelemetrySummary,
   listFsrsReviewLogs,
+  maybeAutoRunFsrsOptimization,
+  resetFsrsRuntimeHydrationForTests,
   reviewCard,
+  saveSettings,
 } from './srsEngine';
 import { resetStorageDiagnosticsForTests, setActiveAccountScope } from './storageGuard';
 
@@ -113,12 +121,12 @@ function buildSyntheticReviewDataset(opts: {
   return logs;
 }
 
-describe('YL-155: FSRS review log sạch + optimizer 19 trọng số với ngưỡng >= 1.000 lượt & holdout 20%', () => {
+describe('YL-155: FSRS review log sạch + optimizer 12/19 trọng số chủ động với ngưỡng >= 1.000 lượt & holdout 20%', () => {
   beforeEach(async () => {
     installMemoryLocalStorage();
     resetStorageDiagnosticsForTests();
     setActiveAccountScope('fsrs_opt_user');
-    applyOptimizedFsrsWeights(null);
+    resetFsrsRuntimeHydrationForTests();
     resetDbHandle();
     await clearAllDbStores();
   });
@@ -254,5 +262,60 @@ describe('YL-155: FSRS review log sạch + optimizer 19 trọng số với ngư�
 
     // Khôi phục trọng số mặc định thành công
     expect(applyOptimizedFsrsWeights(null)).toBe(true);
+    expect(ACTIVE_FSRS_OPTIMIZER_WEIGHT_INDICES.length).toBe(12);
+    expect(report.activeOptimizedWeightCount).toBe(12);
+    expect(report.totalWeightVectorLength).toBe(19);
+  });
+
+  it('Vá Lượt 10 YL-155 (production wiring): nạp lại customFsrsWeights khi khởi động (ensureSettings) + reviewCard tự chạy optimizer khi đủ >= 1.000 lượt + getLiveFsrsTelemetrySummary()', async () => {
+    // 1. Gieo 1.100 lượt ôn sạch vào IDB + đặt totalReviews = 1.100
+    const richLogs = buildSyntheticReviewDataset({
+      totalLogs: 1100,
+      distinctCards: 120,
+      spanDays: 30,
+      mode: 'faster-forgetting',
+      seed: 901,
+    });
+    const db = await getDb();
+    for (const log of richLogs) {
+      await db.put('fsrsReviewLog', log);
+    }
+    const prog = await ensureProgress();
+    await db.put('progress', { ...prog, totalReviews: 1100 });
+
+    // 2. Đường production reviewCard(): chạm ngưỡng >= 1.000 -> tự kích hoạt maybeAutoRunFsrsOptimization() -> runAndApplyFsrsOptimization()
+    const card = await addCardToSrs({
+      itemId: 'w-auto-opt',
+      facet: 'vocab',
+      hanzi: '学习',
+      pinyin: 'xué xí',
+      meaningVi: 'học tập',
+      tags: ['stage-1'],
+    });
+    await reviewCard(card, 'Good');
+    // Chờ tác vụ tự tối ưu nền hoàn tất
+    await maybeAutoRunFsrsOptimization(1101);
+    await new Promise((r) => setTimeout(r, 30));
+
+    const settingsAfterAuto = await ensureSettings();
+    expect(settingsAfterAuto.fsrsCalibrationReport?.accepted).toBe(true);
+    expect(settingsAfterAuto.customFsrsWeights?.length).toBe(19);
+    expect(getActiveFsrsWeightsForDiagnostics()).toEqual(settingsAfterAuto.customFsrsWeights);
+
+    // 3. Mô phỏng khởi động lại app (cold boot): reset bộ nhớ runtime về mặc định -> gọi ensureSettings() PHẢI tự nạp lại customFsrsWeights!
+    resetFsrsRuntimeHydrationForTests();
+    expect(getActiveFsrsWeightsForDiagnostics()).toEqual(DEFAULT_FSRS5_WEIGHTS);
+    await ensureSettings();
+    expect(getActiveFsrsWeightsForDiagnostics()).toEqual(settingsAfterAuto.customFsrsWeights);
+
+    // 4. getLiveFsrsTelemetrySummary() đọc từ dữ kiện thật trả mode optimized-v1 + khai rõ 12/19 trọng số chủ động
+    const liveSummary = await getLiveFsrsTelemetrySummary();
+    expect(liveSummary.mode).toBe('optimized-v1');
+    expect(liveSummary.activeOptimizedWeightCount).toBe(12);
+    expect(liveSummary.totalWeightVectorLength).toBe(19);
+
+    // 5. Khi saveSettings xoá customFsrsWeights (về undefined) -> runtime trở về DEFAULT_FSRS5_WEIGHTS
+    await saveSettings({ customFsrsWeights: undefined });
+    expect(getActiveFsrsWeightsForDiagnostics()).toEqual(DEFAULT_FSRS5_WEIGHTS);
   });
 });
