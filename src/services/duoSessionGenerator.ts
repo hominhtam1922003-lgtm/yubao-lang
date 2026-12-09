@@ -1389,10 +1389,16 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
   if (radicalsBundle && !isGentleBeginner && !isSoftStarter && !isStage1Beginner) {
     const radChallenge = buildRadicalAssemblyChallenge(focusWords, radicalsBundle, seed + 47);
     if (radChallenge) {
+      const seenRad = new Set<string>([radChallenge.radical]);
+      const uniqRadDist = radChallenge.distractorRadicals.filter((d) => {
+        if (!d.sym || seenRad.has(d.sym)) return false;
+        seenRad.add(d.sym);
+        return true;
+      });
       const radOpts: DuoOption[] = shuffleWithSeed<DuoOption>(
         [
           { label: radChallenge.radical, sub: radChallenge.radicalMeaningVi, value: radChallenge.radical },
-          ...radChallenge.distractorRadicals.map((d) => ({
+          ...uniqRadDist.map((d) => ({
             label: d.sym,
             sub: d.meaningVi,
             value: d.sym,
@@ -1499,15 +1505,23 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
   if (listenTapWord) {
     const ex = listenTapWord.examples[0];
     const toks = splitSentenceTokens(ex.hanzi, pool);
-    const tokSet = new Set(toks);
-    const taughtPool = effectiveAllowedPool.filter((w) => !tokSet.has(w.hanzi));
-    const distractors = (
+    const tokSet = new Set(toks.map((t) => t.trim()));
+    const taughtPool = effectiveAllowedPool.filter((w) => !tokSet.has(w.hanzi.trim()));
+    const rawDist =
       taughtPool.length >= 2
-        ? shuffleWithSeed(taughtPool, seed + 71).slice(0, 2)
-        : pickSmartDistractors(listenTapWord, lessonWords, pool, 2, seed + 71, true, effectiveAllowedPool, {
+        ? shuffleWithSeed(taughtPool, seed + 71)
+        : pickSmartDistractors(listenTapWord, lessonWords, pool, 4, seed + 71, true, effectiveAllowedPool, {
             avoidHomophones: true,
-          }).filter((d) => !tokSet.has(d.hanzi))
-    ).map((d) => d.hanzi);
+          }).filter((d) => !tokSet.has(d.hanzi.trim()));
+    const distractors: string[] = [];
+    const seenLtapDist = new Set<string>(tokSet);
+    for (const d of rawDist) {
+      const hk = d.hanzi.trim();
+      if (!hk || seenLtapDist.has(hk)) continue;
+      seenLtapDist.add(hk);
+      distractors.push(d.hanzi);
+      if (distractors.length >= 2) break;
+    }
     const ltapTiles = shuffleWithSeed([...toks, ...distractors], seed + 73);
     qs.push({
       id: `duo-ltap-${listenTapWord.id}`,
@@ -1528,12 +1542,22 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     });
   }
 
-  // BẬC 3 (Câu 9): Khung Mẫu Câu Ngữ Pháp — lọc sạch lựa chọn trùng & xác nhận đáp án nằm trong lựa chọn trước khi phát!
+  // BẬC 3 (Câu 9): Khung Mẫu Câu Ngữ Pháp — lọc sạch lựa chọn trùng, xác nhận đáp án nằm trong lựa chọn
+  // VÀ bắt buộc đáp án mẫu câu phải thuộc `effectiveAllowedPool` (taught_set) trước khi phát (nếu chưa dạy sẽ rơi xuống cloze-blank từ đã dạy)!
+  const taughtHanziSet = new Set(effectiveAllowedPool.map((w) => w.hanzi.trim()));
+  const taughtCharSet = new Set<string>();
+  for (const w of effectiveAllowedPool) {
+    for (const ch of Array.from(w.hanzi)) taughtCharSet.add(ch);
+  }
   const validPatterns = patterns.filter((p) => {
     const cs = p.slots?.choices ?? [];
-    if (cs.length < 2 || !p.slots?.answerHanzi) return false;
+    const ans = p.slots?.answerHanzi?.trim() ?? '';
+    if (cs.length < 2 || !ans) return false;
     const uniq = new Set(cs.map((c) => c.hanzi.trim()));
-    return uniq.size >= 2 && uniq.has(p.slots.answerHanzi.trim());
+    if (uniq.size < 2 || !uniq.has(ans)) return false;
+    const ansChars = Array.from(ans.replace(/[^\u4e00-\u9fff]/g, ''));
+    const inTaught = taughtHanziSet.has(ans) || (ansChars.length > 0 && ansChars.every((c) => taughtCharSet.has(c)));
+    return inTaught;
   });
   const chosenPattern = !isGentleBeginner && validPatterns.length > 0 ? validPatterns[Math.abs(seed) % validPatterns.length] : undefined;
   if (!isGentleBeginner && chosenPattern && chosenPattern.slots?.choices?.length >= 2) {
@@ -1651,15 +1675,23 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
   if (wbWord) {
     const ex = wbWord.examples[0];
     const toks = splitSentenceTokens(ex.hanzi, pool);
-    const tokSet = new Set(toks);
-    const taughtPool = effectiveAllowedPool.filter((w) => !tokSet.has(w.hanzi));
-    const distractors = (
+    const tokSet = new Set(toks.map((t) => t.trim()));
+    const taughtPool = effectiveAllowedPool.filter((w) => !tokSet.has(w.hanzi.trim()));
+    const rawWbDist =
       taughtPool.length >= 2
-        ? shuffleWithSeed(taughtPool, seed + 89).slice(0, 2)
-        : pickSmartDistractors(wbWord, lessonWords, pool, 2, seed + 89, false, effectiveAllowedPool).filter(
-            (d) => !tokSet.has(d.hanzi),
-          )
-    ).map((d) => d.hanzi);
+        ? shuffleWithSeed(taughtPool, seed + 89)
+        : pickSmartDistractors(wbWord, lessonWords, pool, 4, seed + 89, false, effectiveAllowedPool).filter(
+            (d) => !tokSet.has(d.hanzi.trim()),
+          );
+    const distractors: string[] = [];
+    const seenWbDist = new Set<string>(tokSet);
+    for (const d of rawWbDist) {
+      const hk = d.hanzi.trim();
+      if (!hk || seenWbDist.has(hk)) continue;
+      seenWbDist.add(hk);
+      distractors.push(d.hanzi);
+      if (distractors.length >= 2) break;
+    }
     const wbTiles = shuffleWithSeed([...toks, ...distractors], seed + 91);
     qs.push({
       id: `duo-wb-${wbWord.id}`,
@@ -1835,13 +1867,26 @@ export function buildVariedMistakeSession(
     }
   });
 
-  if (slice.length >= 3) {
+  const mistakePairs: MistakeItem[] = [];
+  const seenMpHz = new Set<string>();
+  const seenMpVi = new Set<string>();
+  for (const m of slice) {
+    if (mistakePairs.length >= 4) break;
+    const hk = m.hanzi.trim();
+    const vk = m.meaningVi.trim().toLowerCase();
+    if (seenMpHz.has(hk) || seenMpVi.has(vk)) continue;
+    if (mistakePairs.some((prev) => detectSenseOverlap(prev.meaningVi, m.meaningVi))) continue;
+    seenMpHz.add(hk);
+    seenMpVi.add(vk);
+    mistakePairs.push(m);
+  }
+  if (mistakePairs.length >= 3) {
     qs.push({
       id: `mistake-mp-${seed}`,
       kind: 'match-pairs',
       badge: '🧩 Ghép cặp củng cố lỗi sai',
       promptVi: 'Ghép chuẩn toàn bộ các từ vừa ôn để chốt trí nhớ:',
-      pairs: slice.slice(0, 4).map((m) => ({
+      pairs: mistakePairs.map((m) => ({
         id: m.id,
         hanzi: m.hanzi,
         pinyin: m.pinyin || pinyinForHanzi(m.hanzi) || '',
@@ -1942,13 +1987,26 @@ export function buildHeartRecoverySession(
     });
   });
 
-  if (chosen.length >= 3) {
+  const healPairs: typeof chosen = [];
+  const seenHealHz = new Set<string>();
+  const seenHealVi = new Set<string>();
+  for (const c of chosen) {
+    if (healPairs.length >= 4) break;
+    const hk = c.hanzi.trim();
+    const vk = c.meaningVi.trim().toLowerCase();
+    if (seenHealHz.has(hk) || seenHealVi.has(vk)) continue;
+    if (healPairs.some((prev) => detectSenseOverlap(prev.meaningVi, c.meaningVi))) continue;
+    seenHealHz.add(hk);
+    seenHealVi.add(vk);
+    healPairs.push(c);
+  }
+  if (healPairs.length >= 3) {
     qs.push({
       id: `heal-mp-${seed}`,
       kind: 'match-pairs',
       badge: '❤️ Hồi Tim · Chốt ghép cặp (5/5)',
       promptVi: 'Ghép nhanh các cặp từ để nhận lại +1 Tim!',
-      pairs: chosen.slice(0, 4).map((c) => ({
+      pairs: healPairs.map((c) => ({
         id: c.id,
         hanzi: c.hanzi,
         pinyin: c.pinyin,
@@ -2140,10 +2198,16 @@ export function buildComponentSession(params: {
       const rc = buildRadicalAssemblyChallenge(subset, radicalsBundle, seed + i * 19);
       if (!rc || usedChars.has(rc.char)) continue;
       usedChars.add(rc.char);
+      const seenCompRad = new Set<string>([rc.radical]);
+      const uniqCompDist = rc.distractorRadicals.filter((d) => {
+        if (!d.sym || seenCompRad.has(d.sym)) return false;
+        seenCompRad.add(d.sym);
+        return true;
+      });
       const radOpts = shuffleWithSeed<DuoOption>(
         [
           { label: rc.radical, sub: rc.radicalMeaningVi, value: rc.radical },
-          ...rc.distractorRadicals.map((d) => ({
+          ...uniqCompDist.map((d) => ({
             label: d.sym,
             sub: d.meaningVi,
             value: d.sym,

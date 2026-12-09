@@ -701,8 +701,9 @@ export function splitLangTargetTiles(lang: LangCode, sentence: string, vocabPool
 
 function splitViTiles(sentenceVi: string): string[] {
   return sentenceVi
-    .replace(/[.,!?;:"“”()]/g, '')
+    .replace(/[.,!?;:"'“”‘’()—–]/g, '')
     .split(/\s+/)
+    .map((t) => t.trim())
     .filter(Boolean);
 }
 
@@ -1112,7 +1113,17 @@ export function buildLangLessonSession(params: {
   const ltEx = ltWord ? pickExampleForWord(ltWord, seed + 5) : undefined;
   if (ltWord && ltEx?.target) {
     const tiles = splitLangTargetTiles(lang, ltEx.target, pool);
-    const extraWords = pickDistractors(ltWord, 53, 2);
+    const tileNormSet = new Set(tiles.map((t) => t.trim().toLowerCase()));
+    const extraCandidates = pickDistractors(ltWord, 53, 6);
+    const extraWords: ScoredLangDistractor[] = [];
+    const seenExtra = new Set<string>(tileNormSet);
+    for (const d of extraCandidates) {
+      const key = d.text.trim().toLowerCase();
+      if (!key || seenExtra.has(key)) continue;
+      seenExtra.add(key);
+      extraWords.push(d);
+      if (extraWords.length >= 2) break;
+    }
     const extra = extraWords.map((d) => d.text);
     const ltapTiles = shuffleWithSeed([...tiles, ...extra], seed + 55);
     qs.push({
@@ -1134,43 +1145,89 @@ export function buildLangLessonSession(params: {
   }
 
   // 6: Điền khung ngữ pháp (`patterns`) — bỏ qua ở 3 bài đầu người mới tinh (tránh chứa từ chưa học như "Where/from" hay "わたし/学生")
+  // Kiểm cơ học: lọc trùng lựa chọn, đảm bảo đáp án nằm trong lựa chọn, ưu tiên pattern có đáp án thuộc taught_set/grammar của chặng!
   if (!isGentleBeginner && unit.patterns.length > 0) {
-    const pat = unit.patterns[(stepIndex - 1) % unit.patterns.length];
-    const wordsByText = new Map<string, LangVocabItem>();
-    for (const w of mergedWords) {
-      const key = w.text.trim().toLowerCase();
-      if (!wordsByText.has(key)) wordsByText.set(key, w);
-    }
-    qs.push({
-      id: `${lang}-pat-${pat.id}`,
-      kind: 'pattern-cloze',
-      badge: 'Mẫu câu ngữ pháp',
-      promptVi: pat.promptVi,
-      targetText: pat.frame.replace(/_{2,}/g, '＿＿'),
-      sentenceTarget: pat.exampleTarget,
-      sentenceVi: pat.exampleVi,
-      options: shuffleWithSeed(pat.choices, seed + 59).map((c): LangOption => {
-        if (c.text.trim() === pat.answer.trim()) {
+    const grammarHaystack = [
+      unit.grammar.title,
+      unit.grammar.formula,
+      unit.grammar.explainVi,
+      unit.grammar.vsVietnameseVi,
+      unit.grammar.commonMistakeVi,
+      unit.grammar.example?.target ?? '',
+    ]
+      .join(' ')
+      .toLowerCase();
+    const taughtTextSet = new Set(effectiveAllowedPool.map((w) => w.text.trim().toLowerCase()));
+    const isPatternCoveredByTaughtOrGrammar = (p: (typeof unit.patterns)[number]): boolean => {
+      const ans = p.answer.trim().toLowerCase();
+      if (!ans) return false;
+      if (taughtTextSet.has(ans)) return true;
+      if (grammarHaystack.includes(ans)) return true;
+      for (const t of taughtTextSet) {
+        if (lang === 'en') {
+          if (t.split(/\s+/).includes(ans)) return true;
+        } else if (ans.length >= 2 && t.includes(ans)) {
+          return true;
+        }
+      }
+      return false;
+    };
+
+    const validUnitPatterns = unit.patterns.filter((p) => {
+      const ans = p.answer.trim().toLowerCase();
+      if (!ans || !Array.isArray(p.choices) || p.choices.length < 2) return false;
+      const uniq = new Set(p.choices.map((c) => c.text.trim().toLowerCase()).filter(Boolean));
+      return uniq.size >= 2 && uniq.has(ans);
+    });
+    const coveredPatterns = validUnitPatterns.filter(isPatternCoveredByTaughtOrGrammar);
+    const candidatePatterns = coveredPatterns.length > 0 ? coveredPatterns : validUnitPatterns;
+
+    if (candidatePatterns.length > 0) {
+      const pat = candidatePatterns[(stepIndex - 1) % candidatePatterns.length];
+      const dedupChoices: typeof pat.choices = [];
+      const seenPatText = new Set<string>();
+      for (const c of pat.choices) {
+        const k = c.text.trim().toLowerCase();
+        if (!k || seenPatText.has(k)) continue;
+        seenPatText.add(k);
+        dedupChoices.push(c);
+      }
+      const wordsByText = new Map<string, LangVocabItem>();
+      for (const w of mergedWords) {
+        const key = w.text.trim().toLowerCase();
+        if (!wordsByText.has(key)) wordsByText.set(key, w);
+      }
+      qs.push({
+        id: `${lang}-pat-${pat.id}`,
+        kind: 'pattern-cloze',
+        badge: 'Mẫu câu ngữ pháp',
+        promptVi: pat.promptVi,
+        targetText: pat.frame.replace(/_{2,}/g, '＿＿'),
+        sentenceTarget: pat.exampleTarget,
+        sentenceVi: pat.exampleVi,
+        options: shuffleWithSeed(dedupChoices, seed + 59).map((c): LangOption => {
+          if (c.text.trim().toLowerCase() === pat.answer.trim().toLowerCase()) {
+            return {
+              label: c.text,
+              sub: c.sub ? `${c.sub} · ${c.vi}` : c.vi,
+              value: c.text,
+            };
+          }
+          const inferred = inferPrebakedLangOptionDiag(lang, pat.answer, c.text, wordsByText, 'grammar-form');
           return {
             label: c.text,
             sub: c.sub ? `${c.sub} · ${c.vi}` : c.vi,
             value: c.text,
+            diagTag: inferred.diagTag,
+            relationTags: inferred.relationTags,
+            diagDetail: inferred.diagDetail,
           };
-        }
-        const inferred = inferPrebakedLangOptionDiag(lang, pat.answer, c.text, wordsByText, 'grammar-form');
-        return {
-          label: c.text,
-          sub: c.sub ? `${c.sub} · ${c.vi}` : c.vi,
-          value: c.text,
-          diagTag: inferred.diagTag,
-          relationTags: inferred.relationTags,
-          diagDetail: inferred.diagDetail,
-        };
-      }),
-      answer: pat.answer,
-      explainVi: `${pat.exampleTarget} — ${pat.exampleVi}`,
-      coachTipVi: unit.grammar.commonMistakeVi,
-    });
+        }),
+        answer: pat.answer,
+        explainVi: `${pat.exampleTarget} — ${pat.exampleVi}`,
+        coachTipVi: unit.grammar.commonMistakeVi,
+      });
+    }
   }
 
   // 7: Dịch Ngoại ngữ -> Việt — bỏ qua ở 3 bài đầu người mới tinh để 100% bài học xoay quanh đúng 4 từ lõi
@@ -1208,7 +1265,17 @@ export function buildLangLessonSession(params: {
   if (wToTarget) {
     const exTgtObj = pickExampleForWord(wToTarget, seed + 29);
     const targetToks = splitLangTargetTiles(lang, exTgtObj.target, pool);
-    const distractorWords = pickDistractors(wToTarget, 83, 2);
+    const tgtNormSet = new Set(targetToks.map((t) => t.trim().toLowerCase()));
+    const distCandidates = pickDistractors(wToTarget, 83, 6);
+    const distractorWords: ScoredLangDistractor[] = [];
+    const seenTgtDist = new Set<string>(tgtNormSet);
+    for (const d of distCandidates) {
+      const key = d.text.trim().toLowerCase();
+      if (!key || seenTgtDist.has(key)) continue;
+      seenTgtDist.add(key);
+      distractorWords.push(d);
+      if (distractorWords.length >= 2) break;
+    }
     const distractors = distractorWords.map((d) => d.text);
     const targetBankTiles = shuffleWithSeed([...targetToks, ...distractors], seed + 89);
     qs.push({
@@ -1401,14 +1468,29 @@ export function buildLangHeartRecoverySession(
       sourceWord: w,
     });
   });
-  qs.push({
-    id: `${lang}-heal-mp`,
-    kind: 'match-pairs',
-    badge: 'Ôn hồi Tim · Chốt ghép cặp (5/5)',
-    promptVi: 'Ghép nhanh 4 cặp từ để hoàn tất hồi Tim:',
-    pairs: sample.slice(0, 4).map((w) => ({ id: w.id, target: w.text, reading: w.reading, phonetic: w.phonetic, vi: w.meaningVi })),
-    answer: 'ALL_MATCHED',
-    explainVi: 'Hoàn hảo! Bạn đã hồi đầy Tim học tập.',
-  });
+  const healPairs: LangVocabItem[] = [];
+  const seenHealTgt = new Set<string>();
+  const seenHealVi = new Set<string>();
+  for (const w of [...sample, ...shuffleWithSeed(effectivePool, seed + 41)]) {
+    if (healPairs.length >= 4) break;
+    const tk = w.text.trim().toLowerCase();
+    const vk = w.meaningVi.trim().toLowerCase();
+    if (seenHealTgt.has(tk) || seenHealVi.has(vk)) continue;
+    if (healPairs.some((prev) => detectSenseOverlap(prev.meaningVi, w.meaningVi))) continue;
+    seenHealTgt.add(tk);
+    seenHealVi.add(vk);
+    healPairs.push(w);
+  }
+  if (healPairs.length >= 3) {
+    qs.push({
+      id: `${lang}-heal-mp`,
+      kind: 'match-pairs',
+      badge: 'Ôn hồi Tim · Chốt ghép cặp (5/5)',
+      promptVi: 'Ghép nhanh 4 cặp từ để hoàn tất hồi Tim:',
+      pairs: healPairs.map((w) => ({ id: w.id, target: w.text, reading: w.reading, phonetic: w.phonetic, vi: w.meaningVi })),
+      answer: 'ALL_MATCHED',
+      explainVi: 'Hoàn hảo! Bạn đã hồi đầy Tim học tập.',
+    });
+  }
   return qs;
 }
