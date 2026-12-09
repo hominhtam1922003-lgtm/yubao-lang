@@ -83,8 +83,8 @@ export function previewStreakFreezeOnOpen(
   const effectiveStreak = computeStreak(activeDates, effectiveFrozenDates);
   const freezeTooltipVi =
     effectiveFreezesLeft > 0
-      ? `Đang có ${effectiveFreezesLeft}/${MAX_STREAK_FREEZES} Bảo vệ chuỗi — tự động dùng 1 thẻ để giữ chuỗi khi bạn bỏ lỡ 1 ngày.`
-      : `Hiện có 0/${MAX_STREAK_FREEZES} Bảo vệ chuỗi — bỏ lỡ 1 ngày chuỗi sẽ về 0 (có thể mua bằng Ngọc bên dưới).`;
+      ? `Đang có ${effectiveFreezesLeft}/${MAX_STREAK_FREEZES} lượt Bảo vệ chuỗi miễn phí — tự động giữ chuỗi khi bạn nghỉ 1 ngày.`
+      : `Hiện có 0/${MAX_STREAK_FREEZES} lượt Bảo vệ chuỗi — học không phạt, không cần mua bằng Ngọc; quay lại học bất cứ lúc nào.`;
 
   return {
     effectiveStreak,

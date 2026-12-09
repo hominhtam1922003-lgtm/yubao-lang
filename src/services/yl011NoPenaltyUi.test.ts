@@ -51,14 +51,22 @@ describe('YL-011: Zero-Penalty Hearts UI across ZH, EN, JA (Tab B)', () => {
     document.body.innerHTML = '';
   });
 
-  it('AppShell replaces "Ôn 5 câu hồi Tim" with free review label from resolvePracticeSessionMode', async () => {
+  it('AppShell replaces "Ôn 5 câu hồi Tim" with free review label and removes Streak Freeze gem purchase UI & tooltip upsell', async () => {
     const root = document.getElementById('app')!;
     const [progress, settings] = await Promise.all([ensureProgress(), ensureSettings()]);
+    progress.freezesLeft = 0;
+    progress.gems = 500;
     renderAppShell({ root, lang: 'en', progress, settings });
     const link = root.querySelector('[data-free-review-link]');
     expect(link).toBeTruthy();
     expect(link?.textContent).toContain('Ôn củng cố từ vựng miễn phí');
     expect(link?.textContent).not.toContain('hồi Tim');
+    // YL-011 (Gaia Lượt 11): tuyệt đối không bán Bảo vệ chuỗi bằng Ngọc & tooltip không rủ mua
+    expect(root.querySelector('[data-buy-freeze]')).toBeNull();
+    expect(root.textContent).not.toContain('Mua Bảo vệ chuỗi');
+    expect(root.querySelector('[data-free-streak-cushion]')).toBeTruthy();
+    const freezeTitle = root.querySelector('[data-freeze-chip]')?.getAttribute('title') ?? '';
+    expect(freezeTitle).not.toContain('có thể mua bằng Ngọc');
   });
 
   it('DuoLessonScreen (ZH, adult) displays [data-no-hearts-penalty] and never blocks or demands refill', async () => {
@@ -94,13 +102,17 @@ describe('YL-011: Zero-Penalty Hearts UI across ZH, EN, JA (Tab B)', () => {
     }
   });
 
-  it('removes dead zero-heart refill UI blocks from DuoLessonScreen and LangLessonScreen sources', () => {
+  it('removes dead zero-heart refill UI blocks and Streak Freeze gem purchase UI from production screens', () => {
     const duoSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/screens/DuoLessonScreen.ts'), 'utf8');
     const langSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/screens/LangLessonScreen.ts'), 'utf8');
+    const shellSrc = fs.readFileSync(path.resolve(process.cwd(), 'src/components/AppShell.ts'), 'utf8');
     expect(duoSrc).not.toContain('heartEmptyPrompt');
     expect(duoSrc).not.toContain('data-duo-refill-hearts');
     expect(langSrc).not.toContain('Hết Tim rồi!');
     expect(langSrc).not.toContain('data-ls-refill-gems');
     expect(langSrc).not.toContain('HEART_REFILL_GEM_PRICE');
+    expect(shellSrc).not.toContain('buyStreakFreezeWithGems');
+    expect(shellSrc).not.toContain('data-buy-freeze');
+    expect(shellSrc).not.toContain('Mua Bảo vệ chuỗi');
   });
 });

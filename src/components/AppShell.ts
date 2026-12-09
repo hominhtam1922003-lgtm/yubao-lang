@@ -35,7 +35,6 @@ import {
 } from '../services/mistakeBank';
 import {
   buyPracticePassWithGems,
-  buyStreakFreezeWithGems,
   buyXpBoostWithGems,
   currentWeekKey,
   earnGems,
@@ -44,7 +43,6 @@ import {
   MAX_STREAK_FREEZES,
   PRACTICE_PASS_GEM_PRICE,
   saveSettings,
-  STREAK_FREEZE_GEM_PRICE,
   todayIsoDate,
   XP_BOOST_GEM_PRICE,
 } from '../services/srsEngine';
@@ -504,11 +502,9 @@ export function renderAppShell(opts: {
                 <span>Cửa hàng Ngọc</span>
                 <strong data-gem-shop-balance style="color:var(--ac-sky-deep);">${opts.progress.gems} Ngọc</strong>
               </div>
-              ${
-                effectiveFreezesLeft < MAX_STREAK_FREEZES
-                  ? `<button type="button" class="btn btn-sm btn-soft" data-buy-freeze style="width:100%;margin-top:4px;">Mua Bảo vệ chuỗi (${STREAK_FREEZE_GEM_PRICE} Ngọc)</button>`
-                  : ''
-              }
+              <div data-free-streak-cushion style="font-size:11.5px;color:var(--ac-muted);font-weight:700;margin-top:4px;margin-bottom:2px;">
+                Bảo vệ chuỗi miễn phí: còn ${effectiveFreezesLeft}/${MAX_STREAK_FREEZES} lượt ân hạn tự động (0 bán bằng Ngọc)
+              </div>
               ${
                 opts.progress.lastBoostShopDate !== todayIsoDate()
                   ? `<button type="button" class="btn btn-sm btn-soft" data-buy-boost style="width:100%;margin-top:6px;">Mua XP Boost ×2 · 15p (${XP_BOOST_GEM_PRICE} Ngọc)</button>`
@@ -599,20 +595,6 @@ export function renderAppShell(opts: {
     const balEl = opts.root.querySelector<HTMLElement>('[data-gem-shop-balance]');
     if (balEl) balEl.textContent = `${gems} Ngọc`;
   };
-  opts.root.querySelector('[data-buy-freeze]')?.addEventListener('click', async () => {
-    const res = await buyStreakFreezeWithGems();
-    const el = opts.root.querySelector<HTMLElement>('[data-freeze-msg]');
-    if (el) {
-      el.style.display = 'block';
-      el.style.color = res.ok ? 'var(--ac-brand-text)' : 'var(--ac-err)';
-      el.textContent = res.ok ? 'Đã mua thêm +1 lượt Bảo vệ chuỗi!' : (res.error ?? '');
-    }
-    if (res.ok) {
-      syncShopBalanceUi(res.progress?.gems);
-      void triggerBackgroundSync('Shop:buyFreeze');
-      window.setTimeout(() => window.dispatchEvent(new HashChangeEvent('hashchange')), 500);
-    }
-  });
   opts.root.querySelector<HTMLButtonElement>('[data-buy-boost]')?.addEventListener('click', async (ev) => {
     const btn = ev.currentTarget as HTMLButtonElement | null;
     const res = await buyXpBoostWithGems(15);
