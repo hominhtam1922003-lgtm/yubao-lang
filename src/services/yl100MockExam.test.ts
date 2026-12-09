@@ -9,6 +9,7 @@ import { evaluateTextAgeGate } from './ageContentGate';
 import { normalizeExactPinyinKey } from './distractorDiagnostics';
 import {
   buildMockExamBlueprint,
+  gradeMockExamAttempt,
   isTemplateMockSentence,
   MOCK_EXAM_DURATION_SEC,
   type MockSection,
@@ -201,5 +202,93 @@ describe('YL-100 · Bộ sinh đề Kiểm Tra Tổng Hợp Nội Bộ 16 câu (
     }
     expect(isTemplateMockSentence('I drink coffee every morning before work.')).toBe(false);
     expect(isTemplateMockSentence('毎朝、図書館で日本語を勉強します。')).toBe(false);
+  });
+
+  it('taught_set prioritization & gradeMockExamAttempt: chỉ chấm điểm trên taught_set, không phạt/không bơm điểm từ câu chưa dạy, 0/0 không thành 100%', () => {
+    const { words: zhWords1, lessons: zhLessons1 } = loadZhStageData(1);
+
+    // 1. Khi người học đã học 24 từ đầu của Chặng 1 -> đề ưu tiên rút 100% câu từ vựng/nghe/đọc từ taught_set
+    const taught24 = new Set(zhWords1.slice(0, 24).map((w) => w.id));
+    const bp24 = buildMockExamBlueprint({
+      lang: 'zh',
+      stage: 1,
+      words: zhWords1,
+      lessons: zhLessons1,
+      taughtWordIds: taught24,
+      seed: 1234,
+    });
+    expect(bp24.questions.length).toBe(16);
+    const lvrQs = bp24.questions.filter((q) => q.section !== 'Ngữ pháp');
+    expect(lvrQs.every((q) => q.inTaughtSet && taught24.has(q.sourceItemId))).toBe(true);
+
+    // 2. Khi người học mới học 6 từ -> đề vẫn đủ 16 câu nhưng chỉ các câu thuộc taught_set được chấm điểm!
+    const taught6 = new Set(zhWords1.slice(0, 6).map((w) => w.id));
+    const bpPartial = buildMockExamBlueprint({
+      lang: 'zh',
+      stage: 1,
+      words: zhWords1,
+      lessons: zhLessons1,
+      taughtWordIds: taught6,
+      taughtPatternIds: new Set<string>(),
+      seed: 2026,
+    });
+    expect(bpPartial.questions.length).toBe(16);
+    expect(bpPartial.taughtQuestionCount).toBeGreaterThan(0);
+    expect(bpPartial.untaughtQuestionCount).toBeGreaterThan(0);
+    expect(bpPartial.taughtQuestionCount + bpPartial.untaughtQuestionCount).toBe(16);
+
+    // 2a. Trả lời ĐÚNG toàn bộ câu thuộc taught_set, SAI toàn bộ câu ngoài taught_set -> scorePct === 100% (không bị phạt câu chưa dạy!)
+    const answersRightTaughtWrongUntaught = new Map<string, string>();
+    for (const q of bpPartial.questions) {
+      if (q.inTaughtSet) {
+        answersRightTaughtWrongUntaught.set(q.id, q.answer);
+      } else {
+        const wrongOpt = q.options.find((o) => o.value !== q.answer);
+        answersRightTaughtWrongUntaught.set(q.id, wrongOpt?.value ?? '__wrong__');
+      }
+    }
+    const gradeA = gradeMockExamAttempt(bpPartial, answersRightTaughtWrongUntaught);
+    expect(gradeA.gradedCount).toBe(bpPartial.taughtQuestionCount);
+    expect(gradeA.correctCount).toBe(bpPartial.taughtQuestionCount);
+    expect(gradeA.untaughtExcludedCount).toBe(bpPartial.untaughtQuestionCount);
+    expect(gradeA.scorePct).toBe(100);
+    expect(gradeA.hasGradedItems).toBe(true);
+    expect(gradeA.shouldRecordVerifiedStage).toBe(true);
+    expect(gradeA.weakestSection).toBeNull();
+    expect(
+      gradeA.questionResults
+        .filter((r) => !r.inTaughtSet)
+        .every((r) => r.countedInScore === false && r.diagCategory === 'untaught-excluded'),
+    ).toBe(true);
+
+    // 2b. Trả lời SAI toàn bộ câu thuộc taught_set, ĐÚNG toàn bộ câu ngoài taught_set -> scorePct === 0% (không bơm điểm ảo!)
+    const answersWrongTaughtRightUntaught: Record<string, string> = {};
+    for (const q of bpPartial.questions) {
+      if (q.inTaughtSet) {
+        const wrongOpt = q.options.find((o) => o.value !== q.answer);
+        answersWrongTaughtRightUntaught[q.id] = wrongOpt?.value ?? '__wrong__';
+      } else {
+        answersWrongTaughtRightUntaught[q.id] = q.answer;
+      }
+    }
+    const gradeB = gradeMockExamAttempt(bpPartial, answersWrongTaughtRightUntaught);
+    expect(gradeB.gradedCount).toBe(bpPartial.taughtQuestionCount);
+    expect(gradeB.correctCount).toBe(0);
+    expect(gradeB.scorePct).toBe(0);
+    expect(gradeB.untaughtCorrectCount).toBe(bpPartial.untaughtQuestionCount);
+    expect(gradeB.weakestSection).not.toBeNull();
+    expect(gradeB.weakestSection!.pct).toBe(0);
+
+    // 3. Khi taught_set RỖNG (0 câu thuộc taught_set) -> mẫu số 0 KHÔNG mặc định 100% (DT2-067) và không ghi verifiedStage
+    const gradeEmpty = gradeMockExamAttempt(bpPartial, answersRightTaughtWrongUntaught, {
+      taughtWordIds: [],
+      taughtPatternIds: [],
+    });
+    expect(gradeEmpty.gradedCount).toBe(0);
+    expect(gradeEmpty.scorePct).toBe(0);
+    expect(gradeEmpty.hasGradedItems).toBe(false);
+    expect(gradeEmpty.shouldRecordVerifiedStage).toBe(false);
+    expect(gradeEmpty.untaughtExcludedCount).toBe(16);
+    expect(gradeEmpty.sectionStats.every((s) => s.pct === null)).toBe(true);
   });
 });
