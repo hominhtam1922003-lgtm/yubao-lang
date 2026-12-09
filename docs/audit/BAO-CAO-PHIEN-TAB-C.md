@@ -2,7 +2,7 @@
 
 - **Ngày chốt:** 09/12/2026
 - **Vai trò:** Tab C (Nội dung / Audio — không đụng engine Tab A, màn hình Tab B, CI Block K)
-- **Trạng thái cổng kiểm cuối phiên:** `qa:strokes` **780/780 PASS** (`1.590` file nét, `13/13` HTTP) · `qa:fonts` + `qa:fonts:dist` **PASS** (`463,17 KB ≤ 550 KB`, `0` thiếu glyph trên `2.253` ZH + `1.345` JA, `0` file `noto-sans-sc` cũ trong `dist/assets/`) · `qa:readings` **PASS (22/22 cổng, `0` lỗi)** · `qa:audio` **PASS (`17.837/17.837` MP3, `0` lỗi)** · `extract-zh-f0-contours --verify` **PASS (`1.591/1.591`)** · `extract-waveform-peaks --verify` **PASS (`8.161/8.161`, 12 manifest)** · `vitest run src/services/audioBlockGates.test.ts` **20/20 PASS** · `vitest run src/services/yl016ReadingCoverage.test.ts` **4/4 PASS**
+- **Trạng thái cổng kiểm cuối phiên:** `qa:strokes` **780/780 PASS** (`1.590` file nét, `13/13` HTTP) · `qa:fonts` + `qa:fonts:dist` **PASS** (`463,17 KB ≤ 550 KB`, `0` thiếu glyph trên `2.253` ZH + `1.345` JA) · `qa:readings` **PASS (25/25 cổng, `0` lỗi)** · `qa:audio` **PASS (`17.837/17.837` MP3, `0` lỗi)** · `qa:profile` **PASS (`sai lệch 0`)** · `extract-zh-f0-contours --verify` **PASS (`1.591/1.591`)** · `extract-waveform-peaks --verify` **PASS (`8.161/8.161`, 12 manifest)** · `vitest` (`audioBlockGates` 22/22 + `yl016ReadingCoverage` 4/4 + `duoSessionGenerator` 9/9 + `dt2021StageChunkLoader` 2/2) **37/37 PASS**
 
 ---
 
@@ -64,6 +64,9 @@
 | **Vá sau Lượt 11 · `YL-016` (phần C + `YL-017`)** | CHỜ NGHIỆM THU | `ea1f929f` | Chuẩn hoá 14 từ Stage-1 (`level: 1`) + `w-073 在` (`topicId: 5`); sửa sạch **35 đoạn** trên 18 bài đọc rò rỉ (`stage-1..4/readings.json`), nướng `knownPercent` (`maxDrift = 0`) vào **32/32** bài đọc; sinh lại **70 MP3** (35 thường + 35 chậm), **Whisper khoá `zh` PASS 35/35** (`minSim = 0,9063`); cắm cổng cứng `yl016_readingStageLeak` (**0/32 bài rò rỉ, `maxDrift = 0`**). |
 | **Đợt mới #1 · `UAT-BUG-002` (Đa âm ngữ cảnh)** | CHỜ NGHIỆM THU | `fad81a03` | Thống nhất **9/9** `谁` (`shuí → shéi`) + sửa **49 ca lệch đa âm pinyin↔audio** (`都`, `得`, `地`, `便宜`, `两行`, `调大`, `用处`, `落下`, `饿不着`, tổng **58 ca**); mở rộng cổng cứng `dt2024_zhPolyphoneSentence` lên **44 luật ngữ cảnh + quét token đọc** (**17.097/17.097 trường = `0` lỗi**). |
 | **Đợt mới #2 · `YL-154(c)` (Waveform peaks)** | CHỜ NGHIỆM THU | `2f294fb7` | Dựng `scripts/extract-waveform-peaks.mjs` + xuất 12 manifest `public/audio/{zh,en,ja}/peaks-s{1..4}.json` phủ **8.161/8.161** MP3 (`0` thiếu, `0` lỗi schema) + cổng `--verify` & test `audioBlockGates.test.ts` (**20/20 PASS**). |
+| **Đợt mới #3 · Kiểm 200 file đợt 2** | HOÀN TẤT | `9f91e3ed` | Chạy `audit-200-audio-warehouse.py --seed 20261209202`: **196/200 PASS**, Loudness G6 **200/200 PASS**; sinh lại 2 ca trượt thật (`禁忌`, `洗衣机`) → Whisper `zh` PASS 100%. |
+| **Đợt mới #4 · Nhất quán đọc 3 ngôn ngữ (ZH+EN+JA)** | CHỜ NGHIỆM THU | `a870568b` | **ZH:** Whisper khoá `zh` mẫu **15/15 ca đa âm PASS** (`zh-polyphone-15-whisper-verify.json`). **EN:** vá xung đột `chair` (`/tʃeər/→/tʃer/` ở `englishIpaData.ts`) + cổng `enIpaCrossConsistency` (**1.532 mục / 1.504 từ, `0` lỗi**). **JA:** cổng `jaKanaRomajiAlignment` (**1.554 mục, `0` lỗi**, gieo thử bị chặn cứng). |
+| **Đợt mới #5 · `YL-017` (Hạ stage 75 hư từ ZH)** | CHỜ NGHIỆM THU | `efc0739d` | Hạ **75 hư từ cơ bản** (`57→S1 topicId=8`, `18→S2 topicId=16`, giữ 1.315 từ & không đụng `topicId=1`), sửa 2 gloss lỗi (`过`, `比`), đồng bộ `readings.json` (chính + track `bct`/`nang-cao`), `f0-contours` & `peaks`; giảm **-94,6%** lượt rò rỉ của nhóm hư từ gốc (`205→11`, tổng `631→501`, `-58` câu rò rỉ); cắm cổng cứng `yl017_functionWordsStage` (**75/75 PASS**). |
 
 ---
 
