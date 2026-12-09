@@ -1,17 +1,17 @@
 # DANH SÁCH QUYẾT ĐỊNH ĐANG CHỜ USER & GAIA CHỐT (TIỀN LƯỢT 11) — YUBAO LANG
 
 - **Người lập:** Tab N (Nghiên cứu / Đặc tả — **không sửa code, không tự quyết thay User/Gaia**).
-- **Ngày cập nhật / Ảnh chụp:** 09/12/2026 (~21:34, sau khi User đã Push **`origin/main = 8bafe5ce`** mang theo trọn gói mở khoá CI `709b84e0`+`15979cec`+`4e2ffd29`, `11ec98ab` chốt Tab C, `0edb77d1` xuất `4.324` từ, `f87a4645` GenAm `1.570+` IPA, `be199e8f` `MỚI-12B-UI`; tại local có thêm `79bee85d` `D4` + `b7ac09c1` `25/25` suite `79/79` PASS của Tab B, [TONG-HOP-KHAI-BAO-LUOT-12.md](TONG-HOP-KHAI-BAO-LUOT-12.md) `a0a16c7d` & **`BẢN CHỐT`** [GOI-CHOT-LUOT-12.md](GOI-CHOT-LUOT-12.md) `4d7f2b30`).
-- **Hồ sơ hỗ trợ Gaia Lượt 12, Hậu Lượt 12 & User UAT:** **[GOI-CHOT-LUOT-12.md](GOI-CHOT-LUOT-12.md)** *(`BẢN CHỐT` `4d7f2b30`)* · **[TONG-HOP-KHAI-BAO-LUOT-12.md](TONG-HOP-KHAI-BAO-LUOT-12.md)** *(`a0a16c7d`)* · **[DAC-TA-KIEM-NOI-DUNG.md](DAC-TA-KIEM-NOI-DUNG.md)** · **[NGHIEN-CUU-STORE.md](NGHIEN-CUU-STORE.md)** · [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md) · [SO-UAT.md](SO-UAT.md).
+- **Ngày cập nhật / Ảnh chụp:** 09/12/2026 (~21:40, sau khi `origin/main` ở **`a0a16c7d`** đã nhận `79bee85d` `D4`, `b7ac09c1` `25/25` suite Tab B & `3b52c115` `YL-150` Hán-Việt; tại local đang giữ cụm commit mới chờ hiệu lệnh `"đẩy"` gồm `4d7f2b30` `BẢN CHỐT`, `52b1dbf1` kiểm cơ học `23.821` đáp án 3 ngôn ngữ A, `0c5771ac` sổ A, `931c774c` quét `8.119` cặp `bct`/`nang-cao` C, `403c94bd` tổng hợp khai báo & **`38976e38` [NGHIEN-CUU-NHAP-VAI-GIONG.md](NGHIEN-CUU-NHAP-VAI-GIONG.md) (`CHƯA ĐƯỢC DUYỆT`)**).
+- **Hồ sơ hỗ trợ Gaia Lượt 12, Hậu Lượt 12 & User UAT:** **[GOI-CHOT-LUOT-12.md](GOI-CHOT-LUOT-12.md)** *(`BẢN CHỐT` `4d7f2b30`)* · **[TONG-HOP-KHAI-BAO-LUOT-12.md](TONG-HOP-KHAI-BAO-LUOT-12.md)** *(`403c94bd`)* · **[DAC-TA-KIEM-NOI-DUNG.md](DAC-TA-KIEM-NOI-DUNG.md)** · **[NGHIEN-CUU-STORE.md](NGHIEN-CUU-STORE.md)** · **[NGHIEN-CUU-NHAP-VAI-GIONG.md](NGHIEN-CUU-NHAP-VAI-GIONG.md)** *(`CHƯA ĐƯỢC DUYỆT`)* · [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md) · [SO-UAT.md](SO-UAT.md).
 
-> ### Tình trạng thật tại `21:34` (chỉ ghi việc đã xảy ra — tách rõ Local vs `origin/main` vs Live)
-> 1. **Trên `origin/main` (`8bafe5ce`):** Đã nhận trọn gói mở khoá CI (`709b84e0` Bước `#17` + `15979cec` Bước `#18`), đợt D (`D1, D2, D5–D12, MỚI-12H`), `MỚI-12B-UI` (`be199e8f`), `f87a4645`, `11ec98ab`, `0edb77d1`, `4065954c`. **Tuy nhiên sổ K (`TAB-K.md` / `BAO-CAO-CONG-PHIEN.md`, mốc `21:16`) chưa ghi kết quả Run CI mới sau cú Push `8bafe5ce`**, nên Live xác nhận cuối trên sổ vẫn là **`a870568`** và Gương là **Sync #7 (`770696d`)** (không ghi trước kết quả chưa có).
-> 2. **Trên cây local `main` (`HEAD = 4d7f2b30`, đi trước `origin/main` 4 commit):** có thêm **`79bee85d`** (`D4` 3 trạng thái micro bài Đọc to), **`b7ac09c1`** (`25/25` suite `79/79` PASS Tab B, `tsc=0`), **`a0a16c7d`** (`TONG-HOP-KHAI-BAO-LUOT-12.md`) và **`4d7f2b30`** (`GOI-CHOT-LUOT-12.md` **`BẢN CHỐT`**) — cần Push nối tiếp để chốt `<CÂY_CUỐI>` gồm cả `D4`.
+> ### Tình trạng thật tại `21:40` (chỉ ghi việc đã xảy ra — tuân thủ lệnh giữ commit local chờ hiệu lệnh `"đẩy"`)
+> 1. **Trên `origin/main` (`a0a16c7d`):** Đã có trọn gói mở khoá CI (`709b84e0` + `15979cec` + `4e2ffd29`), đợt D gồm cả **`D4` (`79bee85d`)** + `25/25` suite Tab B (`b7ac09c1`), `MỚI-12B-UI` (`be199e8f`), `f87a4645`, `11ec98ab`, `0edb77d1`, `4065954c`, và **`YL-150` (`3b52c115`)**. **Sổ K (`TAB-K.md` / `BAO-CAO-CONG-PHIEN.md`, mốc `21:16`) chưa ghi kết quả Run CI mới**, nên Live xác nhận cuối trên sổ vẫn là **`a870568`** và Gương là **Sync #7 (`770696d`)**.
+> 2. **Trên cây local `main` (`HEAD = 38976e38`, đi trước `origin/main` 7 commit):** toàn đội đang **chỉ commit ở local và chờ 1 hiệu lệnh `"đẩy"` duy nhất** để CI chạy trọn một run sạch (không bị huỷ giữa chừng do đẩy chồng).
 > 3. **Browser API key (`YL-134`) ĐÃ XONG 4 REFERRER (`HTTP 200 OK`):** bản redirect `42a845c7` đã có sẵn trong live `a870568` → `UAT-BUG-003` đang **`CHỜ USER KIỂM LẠI TRÊN MÁY THẬT`**.
 
 ---
 
-## PHẦN 1 — 8 QUYẾT ĐỊNH CỦA USER (CHỦ SẢN PHẨM)
+## PHẦN 1 — 9 QUYẾT ĐỊNH CỦA USER (CHỦ SẢN PHẨM)
 
 ### `Q1` — Phương án đóng gói lên Store & Ngoại lệ ngân sách 0 đồng (`D-14`)
 - **Vấn đề:** Công cụ đóng gói đều \$0, nhưng phí tài khoản Store bắt buộc trả tiền (Google Play \$25 một lần; Apple Developer \$99/năm + macOS build). *(Xem nghiên cứu tổng kết 0 đồng vs tốn phí tại **[NGHIEN-CUU-STORE.md](NGHIEN-CUU-STORE.md)** `4fc35c33` và SPEC thi công tại [SPEC-DONG-GOI-STORE.md](SPEC-DONG-GOI-STORE.md).)*
@@ -63,12 +63,12 @@
 
 ---
 
-### `Q11` — Hoàn tất Điều kiện tiên quyết `P0-1 → P0-4` (Push nối tiếp `D4` + xác nhận Run CI xanh thật trên `<CÂY_CUỐI>`)
-- **Hiện trạng Deploy thực tế (`21:34`):** User đã đẩy gói mở khoá CI lên **`origin/main = 8bafe5ce`**; tại local vừa có thêm **`79bee85d`** (`D4`), **`b7ac09c1`** (`25/25` suite `79/79` PASS Tab B) và `BẢN CHỐT` `GOI-CHOT-LUOT-12.md` (`4d7f2b30`). Sổ `TAB-K.md` (mốc `21:16`) **chưa ghi kết quả Run CI của `8bafe5ce`**. Theo Bước 1 của [GOI-CHOT-LUOT-12.md](GOI-CHOT-LUOT-12.md), Lượt 12 chỉ được đóng khi đạt đủ 4 cổng cứng `P0-1` → `P0-2` → `P0-3` → `P0-4`.
+### `Q11` — Hoàn tất Điều kiện tiên quyết `P0-1 → P0-4` (Chờ hiệu lệnh `"đẩy"` gom 1 run CI xanh sạch trên `<CÂY_CUỐI>`)
+- **Hiện trạng Deploy thực tế (`21:40`):** `origin/main = a0a16c7d` đã mang theo trọn đợt mở khoá CI + `D4` (`79bee85d`) + `YL-150` (`3b52c115`); tại local đang gom thêm `52b1dbf1` (kiểm cơ học đáp án 3 ngôn ngữ A), `931c774c` (quét `bct`/`nang-cao` C) và hồ sơ `BẢN CHỐT` Tab N (`4d7f2b30`..`38976e38`). **Quy tắc hiện hành:** các tab chỉ commit ở local, **không đẩy rải rác** để tránh huỷ ngang run CI — chỉ đẩy khi có hiệu lệnh `"đẩy"` tập trung.
 - **Các lựa chọn:**
-  - `[ ]` **A (Khuyến nghị ngay):** User bấm **Push origin** đẩy nốt `79bee85d` (`D4`) + `b7ac09c1` + gói `BẢN CHỐT` Tab N lên `origin/main` → Tab K xác nhận Run CI xanh thật, chạy `verify-live-deploy` (`P0-3`), đồng bộ gương Sync #8 (`P0-4`) và chốt `"CÂY CUỐI LƯỢT 12 = <hash>"`.
-  - `[ ]` **B:** Chờ Tab B làm thêm mặt UI `MỚI-12D` (`ProfileScreen.ts`) sau khi Gaia chốt PA1/PA2 rồi mới bấm Push 1 lần cuối.
-- **Đề xuất của Tab N:** Chọn **Lựa chọn A ngay** để chốt trọn bộ `D1–D12` (gồm cả `D4` `79bee85d`) lên live cho Gaia nghiệm thu Lượt 12.
+  - `[ ]` **A (Theo nhịp hiệu lệnh `"đẩy"`):** Chờ hiệu lệnh `"đẩy"` một lần cho cụm commit local (`52b1dbf1` + `931c774c` + `BẢN CHỐT` `4d7f2b30`) → để CI chạy trọn 1 run xanh duy nhất không bị cắt ngang → Tab K xác nhận `verify-live-deploy` (`P0-3`) & Gương Sync #8 (`P0-4`).
+  - `[ ]` **B:** Gom thêm mặt UI `MỚI-12D` (`ProfileScreen.ts`) sau khi Gaia chốt PA1/PA2 rồi mới phát hiệu lệnh `"đẩy"` 1 lần cuối.
+- **Đề xuất của Tab N:** Thực hiện đúng kỷ luật **chỉ đẩy theo hiệu lệnh `"đẩy"` duy nhất** để CI chạy trọn vẹn 100%, không bị huỷ chồng.
 
 ---
 
@@ -76,6 +76,17 @@
 - **Vấn đề:** Sau khi thêm 4 file WOFF2 của `YL-111` (và gỡ `@fontsource/noto-sans-sc` nặng hàng chục file!), kho bản build vẫn rất gần trần `20.000` tệp của gói Free (dư ~`415–430` tệp).
 - **Các lựa chọn:** `[ ]` **A** Khoá kỷ luật `< 19.900` tệp cho trọn V1 (ghi đè đúng tên file cũ khi sửa nội dung/audio) · `[ ]` **B** Tách `public/audio/` sang Cloudflare R2 (`docs/ops/CDN-FAILOVER-PROPOSAL.md`) trước đợt mở rộng nội dung lớn kế tiếp.
 - **Đề xuất của Tab N:** Chọn **Lựa chọn A** cho V1 và **Lựa chọn B** khi mở rộng nội dung V2.
+
+---
+
+### `Q13` — Có triển khai tính năng **"Nhập vai bằng giọng thật"** (ngân sách 0 đồng) không? *([NGHIEN-CUU-NHAP-VAI-GIONG.md](NGHIEN-CUU-NHAP-VAI-GIONG.md), `38976e38` — `CHƯA ĐƯỢC DUYỆT`)*
+- **Vấn đề:** Hiện 119 kịch bản (`294` lượt nhập vai ZH/EN/JA) ở `RadioScreen.ts` & `LangRadioScreen.ts` mới chỉ bấm chọn 1/3 thẻ đáp án. Nghiên cứu tại [NGHIEN-CUU-NHAP-VAI-GIONG.md](NGHIEN-CUU-NHAP-VAI-GIONG.md) đối chiếu 3 phương án 0 đồng (`D-14`) trên ràng buộc `D-07` (cấm ASR chấm thanh), `D-13` (không tải giọng lên server), `YL-140/141` (trẻ em/COPPA/NĐ 13) và giới hạn thực tế của Web Speech API theo trình duyệt (vỡ trên Firefox/offline/In-App Browser, chập chờn trên Safari iOS PWA) & theo 3 ngôn ngữ (ZH tự sửa thanh, JA trộn Kanji/Kana, EN nuốt âm cuối/biến thể viết tắt).
+- **Các lựa chọn & hệ quả:**
+  - `[ ]` **A (`PA-A` — Ghi âm cục bộ + Nghe lại đối chiếu mẫu, 0 ASR):** Hoạt động offline & mọi trình duyệt có mic, an toàn tuyệt đối cho cả trẻ em `4–11` & Store, công sức ~1–2 ngày (làm **sau** Lượt 12 và **sau** UAT mic iPhone thật `YL-012`).
+  - `[ ]` **B (`PA-C` — Lai 2 chặng):** Chặng 1 làm `PA-A` trước; Chặng 2 chỉ thêm dòng phụ *"Máy nghe được"* tự nguyện cho người lớn (`adult`) có mạng & qua `VoiceConsentModal` (không chấm điểm, không chặn qua lượt).
+  - `[ ]` **C (`PA-B` — Web Speech API chấm trực tiếp):** *Không khuyến nghị* — rủi ro cao vỡ Safari iOS PWA / Firefox, phạt oan JA/EN, đụng vùng trẻ em & Store.
+  - `[ ]` **D (Hoãn hẳn sang V2):** Giữ nguyên nhập vai chọn thẻ cho trọn V1, gom phần nói nhập vai sang V2 cùng lộ trình thoại thực chiến.
+- **Đề xuất của Tab N:** Chọn **Lựa chọn B (làm Chặng 1 `PA-A` trước)** hoặc **Lựa chọn D (hoãn V2)**; tuyệt đối **không chèn vào Lượt 12** và **chỉ mở code sau khi UAT mic trên iPhone thật (`YL-012`) đạt**.
 
 ---
 
@@ -125,9 +136,9 @@
 
 | Mục chưa khép | Đang chờ ai? | Chờ chính xác cái gì? |
 |---|---|---|
-| **Điều kiện tiên quyết `P0-1 → P0-4` (Push nốt `D4` → CI xanh thật → Live & Gương Sync #8 khớp `<CÂY_CUỐI>`)** | **User + Tab K** | **User:** bấm **Push origin** đẩy nốt `79bee85d` (`D4`) + `b7ac09c1` + `a0a16c7d` + `4d7f2b30` lên `origin/main`; **Tab K:** ghi nhận kết quả Run CI xanh thật vào `TAB-K.md`/`BAO-CAO-CONG-PHIEN.md`, chạy `verify-live-deploy` (`P0-3`), đồng bộ gương Sync #8 (`P0-4`) và chốt `"CÂY CUỐI LƯỢT 12 = <hash>"`. |
-| **Chốt PA1/PA2 cho mặt UI `MỚI-12D`, mở phần engine `MỚI-12B` & bổ sung hash thiếu trong sổ** | **Gaia → Tab A/B/C** | **Gaia:** chốt PA1/PA2 cho `MỚI-12D` (Tab B) & mở phần engine `MỚI-12B` (Tab A + K); **Tab A:** bổ sung `f87a4645` vào `TAB-A.md:96`; **Tab B:** bổ sung 7 hash trống ở Mục 1 `TAB-B.md` (gồm `be199e8f`); **Tab C:** bổ sung `0edb77d1` vào `TAB-C.md:51`. |
+| **Điều kiện tiên quyết `P0-1 → P0-4` (Chờ hiệu lệnh `"đẩy"` → CI xanh trọn 1 run → Live & Gương Sync #8 khớp `<CÂY_CUỐI>`)** | **User + Tab K** | **Toàn đội:** giữ commit ở local, không đẩy rải rác làm huỷ CI; khi có hiệu lệnh `"đẩy"` duy nhất thì đẩy cụm local (`4d7f2b30`, `52b1dbf1`, `931c774c`, `403c94bd`, `38976e38`) → **Tab K** ghi nhận Run CI xanh thật vào `TAB-K.md`/`BAO-CAO-CONG-PHIEN.md`, chạy `verify-live-deploy` (`P0-3`), đồng bộ gương Sync #8 (`P0-4`) và chốt `"CÂY CUỐI LƯỢT 12 = <hash>"`. |
+| **Chốt PA1/PA2 cho mặt UI `MỚI-12D`, mở phần dịch vụ `MỚI-12B` & bổ sung hash thiếu trong sổ** | **Gaia → Tab A/B/C** | **Gaia:** chốt PA1/PA2 cho `MỚI-12D` (Tab B) & mở phần chữ hành chính tầng dịch vụ `MỚI-12B` (`authService.ts` + `securityGuard.ts`, Tab A + K — `chưa lên cây`); **Tab B:** bổ sung 7 hash trống ở Mục 1 `TAB-B.md` (gồm `be199e8f`); **Tab C:** bổ sung `985ad181`, `3b52c115` (dòng 30), `931c774c` (dòng 54) vào `TAB-C.md`. |
 | **Kiểm lại trên điện thoại thật (`UAT-BUG-001/002/003` ngay; `UAT-BUG-004` + đợt D sau `P0-3`)** | **User** | Kiểm ngay `1A` (đăng nhập Google), `2A` (Pinyin), `2C` (`谁`) trên live `a870568`; ngay sau khi `P0-3` xanh kiểm tiếp `listen-tap` (`2B`/`3B`/`4B`) & `D4` theo [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md). |
 | **Nạp 2 tệp nguồn `RECHECK-LIVE-2026-12-09.md` (`D1–D12`) & `RECHECK-2026-12-09.md`** | **User / Gaia** | Đặt 2 tệp (`chưa lên cây`) vào `docs/audit/` (hoặc dán nội dung vào chat) để đối chiếu nốt **`D3`** không sót mục nào. |
-| **Chốt lộ trình Store & 5 mục pháp lý (`Q1–Q6`)** | **User** | Đọc [NGHIEN-CUU-STORE.md](NGHIEN-CUU-STORE.md) (`4fc35c33`), tick chọn `Q1–Q6`, xác nhận hộp thư `privacy@yubao.online`, vùng Firestore, tài khoản demo 0-2FA, chạy [CHECKLIST-UAT.md](CHECKLIST-UAT.md) và xuất ảnh Store nếu chọn lên Store. |
-| **Nghiệm thu Lượt 12 & Khởi động Vòng kiểm nội dung 4 mảng hậu Lượt 12** | **Gaia** | (1) Sau khi `P0-1..P0-4` PASS, chạy Lượt 12 theo **`BẢN CHỐT`** [GOI-CHOT-LUOT-12.md](GOI-CHOT-LUOT-12.md) (`4d7f2b30`) & [TONG-HOP-KHAI-BAO-LUOT-12.md](TONG-HOP-KHAI-BAO-LUOT-12.md) (`a0a16c7d`); (2) Mở vòng kiểm nội dung 4 mảng `(a)/(b)/(c)/(d)` theo **[DAC-TA-KIEM-NOI-DUNG.md](DAC-TA-KIEM-NOI-DUNG.md)** (`4fe52adf` — đã có sẵn bộ xuất `3.090` bài tập `4065954c` của Tab A & kho xuất `4.324` từ `0edb77d1` của Tab C!). |
+| **Chốt lộ trình Store, 5 mục pháp lý (`Q1–Q6`) & "Nhập vai bằng giọng thật" (`Q13`)** | **User** | Đọc [NGHIEN-CUU-STORE.md](NGHIEN-CUU-STORE.md) (`4fc35c33`) & [NGHIEN-CUU-NHAP-VAI-GIONG.md](NGHIEN-CUU-NHAP-VAI-GIONG.md) (`38976e38`, `CHƯA ĐƯỢC DUYỆT`), tick chọn `Q1–Q6` & `Q13`, xác nhận hộp thư `privacy@yubao.online`, vùng Firestore, tài khoản demo 0-2FA, chạy [CHECKLIST-UAT.md](CHECKLIST-UAT.md). |
+| **Nghiệm thu Lượt 12 & Khởi động Vòng kiểm nội dung 4 mảng hậu Lượt 12** | **Gaia** | (1) Sau khi `P0-1..P0-4` PASS, chạy Lượt 12 theo **`BẢN CHỐT`** [GOI-CHOT-LUOT-12.md](GOI-CHOT-LUOT-12.md) (`4d7f2b30`) & [TONG-HOP-KHAI-BAO-LUOT-12.md](TONG-HOP-KHAI-BAO-LUOT-12.md) (`403c94bd`); (2) Mở vòng kiểm nội dung 4 mảng `(a)/(b)/(c)/(d)` theo **[DAC-TA-KIEM-NOI-DUNG.md](DAC-TA-KIEM-NOI-DUNG.md)** (`4fe52adf` — đã có sẵn bộ xuất `3.090` bài tập `4065954c` + kiểm cơ học `23.821` câu `52b1dbf1` của Tab A & kho xuất `4.324` từ `0edb77d1` của Tab C!). |
