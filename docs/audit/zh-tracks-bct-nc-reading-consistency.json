@@ -5,6 +5,10 @@
     "trackFilesScanned": 24,
     "tracks": ["content/tracks/bct/stage-1..4/{words,lessons,readings}.json", "content/tracks/nang-cao/stage-1..4/{words,lessons,readings}.json"],
     "totalTrackPairsScanned": 8119,
+    "breakdownByTrack": {
+      "bct": { "files": 12, "words": 510, "lessons": 1670, "readings": 1903, "totalPairs": 4083, "mismatchesFound": 0, "fixed": 0, "remainingErrors": 0 },
+      "nang-cao": { "files": 12, "words": 495, "lessons": 1609, "readings": 1932, "totalPairs": 4036, "mismatchesFound": 1, "fixed": 1, "remainingErrors": 0 }
+    },
     "pairFieldsCovered": ["hanzi/pinyin", "w/pinyin", "npcHanzi/npcPinyin", "exampleHanzi/examplePinyin", "passageHanzi/passagePinyin", "sentenceHanzi/sentencePinyin", "hanziPrompt/pinyinPrompt"]
   },
   "findings": {
