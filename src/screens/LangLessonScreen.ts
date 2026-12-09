@@ -1157,7 +1157,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         </div>
 
         ${renderPostLessonSyncPromptHtml({
-          xp: Math.max(progress.xp, totalXp),
+          xp: totalXp,
           isSignedIn: !isGuestMode(),
           authBtnAttr: 'data-ls-guest-auth',
         })}

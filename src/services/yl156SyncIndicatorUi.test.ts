@@ -22,18 +22,17 @@ import {
   markCloudSyncDirty,
   resetCloudSyncQueueForTests,
 } from './cloudSyncQueue';
-import type { PlatformEnvSnapshot } from './platformEnv';
+import { detectPlatformEnv, type PlatformEnvSnapshot } from './platformEnv';
 import { ensureProgress, ensureSettings } from './srsEngine';
 
-const IOS_SAFARI_TAB_ENV: PlatformEnvSnapshot = {
-  isIos: true,
-  isAndroid: false,
-  isSafari: true,
-  isStandalonePwa: false,
-  isIosSafariTab: true,
-  isIosPwa: false,
-  inAppBrowser: { isInApp: false, appName: null },
-};
+const IOS_SAFARI_TAB_ENV: PlatformEnvSnapshot = detectPlatformEnv({
+  userAgent:
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Mobile/15E148 Safari/604.1',
+  platform: 'iPhone',
+  maxTouchPoints: 5,
+  navigatorStandalone: false,
+  displayModeStandalone: false,
+});
 
 describe('YL-156: 4-state Cloud Sync Indicator & Post-Lesson-1 Safari Prompt (Tab B UI)', () => {
   beforeEach(() => {
@@ -61,9 +60,6 @@ describe('YL-156: 4-state Cloud Sync Indicator & Post-Lesson-1 Safari Prompt (Ta
     // 1. guest-local
     vi.spyOn(authService, 'getAuthState').mockReturnValue({
       kind: 'guest',
-      syncStatus: 'idle',
-      lastSyncAt: null,
-      lastSyncError: null,
     });
     renderAppShell({ root, lang: 'zh', progress, settings });
     expect(root.querySelector('[data-shell-sync-indicator="guest-local"]')).toBeTruthy();
@@ -99,7 +95,7 @@ describe('YL-156: 4-state Cloud Sync Indicator & Post-Lesson-1 Safari Prompt (Ta
     vi.spyOn(authService, 'getAuthState').mockReturnValue({
       kind: 'signed-in',
       user: { uid: 'u-156', email: 'test@yubao.local', displayName: 'Test', provider: 'google', phoneNumber: null, photoURL: null },
-      syncStatus: 'synced',
+      syncStatus: 'ok',
       lastSyncAt: '2026-12-09T10:15:00.000Z',
       lastSyncError: null,
     });
