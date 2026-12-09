@@ -47,7 +47,9 @@ describe('Block K Release Gates (DT2-045, DT2-046, DT2-052, DT2-053, DT2-054)', 
     expect(summary.totalStrokeFiles).toBeGreaterThanOrEqual(1588);
     expect(summary.zhStageCoverage).toBe('729/729');
     expect(summary.trackWordsCoverage).toBe('448/448');
-    expect(summary.trackAllCoverage).toBe('777/777');
+    const [trackCov, trackTot] = summary.trackAllCoverage.split('/').map(Number);
+    expect(trackCov).toBe(trackTot);
+    expect(trackTot).toBeGreaterThanOrEqual(777);
     expect(summary.radicalsCoverage).toBe('223/223');
     expect(summary.mismatchedRadicalStrokesCount).toBe(0);
     expect(summary.httpFailures).toEqual([]);

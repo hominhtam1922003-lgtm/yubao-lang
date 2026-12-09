@@ -1099,7 +1099,7 @@ export function installOnlineSyncListener(debounceMs = 1500): () => void {
     timer = setTimeout(() => {
       timer = null;
       if (state.kind === 'signed-in' && hasPendingOfflineSync()) {
-        void syncCloudProgress();
+        void triggerBackgroundSync('online-reconnect');
       }
     }, Math.max(0, debounceMs));
   };

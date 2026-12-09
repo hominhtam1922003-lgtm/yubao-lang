@@ -64,7 +64,14 @@ describe('YL-153: FreeProductionCard UI & cổng hoàn thành ngữ pháp Gramma
 
   it('1. Chặn câu sao chép ví dụ, thiếu mẫu ngữ pháp & prompt injection; chỉ mở nút "Hoàn thành ngữ pháp" sau khi đạt >= 1 câu hợp lệ và ghi nhận FSRS', async () => {
     // Khởi tạo thẻ FSRS để kiểm tra recordFreeProductionPass cộng mốc thật
-    await addCardToSrs({ itemId: 'w-ba-153', facet: 'vocab', tags: ['stage-2'] });
+    await addCardToSrs({
+      itemId: 'w-ba-153',
+      facet: 'vocab',
+      hanzi: '把',
+      pinyin: 'bǎ',
+      meaningVi: 'đem, lấy (câu chữ 把)',
+      tags: ['stage-2'],
+    });
 
     const host = document.getElementById('host')!;
     const onGrammarDone = vi.fn();

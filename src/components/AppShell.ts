@@ -616,7 +616,9 @@ export function renderAppShell(opts: {
         btn.textContent = '✓ Đã kích hoạt XP Boost ×2 · 15p';
       }
       void triggerBackgroundSync('Shop:buyXpBoost');
-      window.setTimeout(() => window.dispatchEvent(new HashChangeEvent('hashchange')), 500);
+      window.setTimeout(() => {
+        if (typeof window !== 'undefined') window.dispatchEvent(new HashChangeEvent('hashchange'));
+      }, 500);
     }
   });
   opts.root.querySelector<HTMLButtonElement>('[data-buy-pass]')?.addEventListener('click', async (ev) => {
@@ -637,7 +639,9 @@ export function renderAppShell(opts: {
         btn.textContent = '✓ Đã mở Gói Luyện Tuần này';
       }
       void triggerBackgroundSync('Shop:buyPracticePass');
-      window.setTimeout(() => window.dispatchEvent(new HashChangeEvent('hashchange')), 500);
+      window.setTimeout(() => {
+        if (typeof window !== 'undefined') window.dispatchEvent(new HashChangeEvent('hashchange'));
+      }, 500);
     }
   });
   opts.root.querySelectorAll<HTMLElement>('[data-claim-dq]').forEach((b) => {
