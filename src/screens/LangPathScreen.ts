@@ -20,6 +20,11 @@ import {
 } from '../services/langCourseEngine';
 import { getAgeBandPolicy, getEffectiveSessionLimitMinutes, resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { filterLangWordsForAgeBand } from '../services/ageContentGate';
+import {
+  adaptExplanationForAgeBand,
+  adaptInstructionForAgeBand,
+  renderLearnMoreDetailsHtml,
+} from '../services/childCopyAdapter';
 import { saveLangActiveStage, tryClaimLangChest } from '../services/langProgressStore';
 import { speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { activateXpBoost } from '../services/mistakeBank';
@@ -94,22 +99,30 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
           <button type="button" class="btn btn-sm btn-soft" data-gb-close>Đóng</button>
         </div>
 
-        <div style="padding:16px;border-radius:16px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:18px;">
-          <div style="font-weight:800;font-size:16px;color:var(--ac-ink);">${escapeHtml(g.title)}</div>
+        ${(() => {
+          const gTitle = adaptExplanationForAgeBand(g.title, activeBand);
+          const gExplain = adaptExplanationForAgeBand(g.explainVi, activeBand);
+          const gVs = adaptExplanationForAgeBand(g.vsVietnameseVi, activeBand);
+          const gMistake = adaptExplanationForAgeBand(g.commonMistakeVi, activeBand);
+          const deeper = gExplain.deeperVi ?? gMistake.deeperVi ?? gVs.deeperVi;
+          return `<div style="padding:16px;border-radius:16px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:18px;">
+          <div style="font-weight:800;font-size:16px;color:var(--ac-ink);">${escapeHtml(gTitle.simpleVi)}</div>
           <div style="font-weight:700;font-size:14.5px;margin:6px 0;color:${course.accentText};">${escapeHtml(g.formula)}</div>
-          <div style="font-size:14.5px;line-height:1.55;color:var(--ac-ink-2);">${escapeHtml(g.explainVi)}</div>
+          <div style="font-size:14.5px;line-height:1.55;color:var(--ac-ink-2);">${escapeHtml(gExplain.simpleVi)}</div>
           <div style="margin-top:10px;padding:10px 12px;border-radius:11px;background:var(--ac-surface);border-left:3.5px solid ${course.accentColor};font-size:13.5px;color:var(--ac-ink-2);">
-            <strong>So sánh Việt–${lang === 'en' ? 'Anh' : 'Nhật'}:</strong> ${escapeHtml(g.vsVietnameseVi)}
+            <strong>So sánh Việt–${lang === 'en' ? 'Anh' : 'Nhật'}:</strong> ${escapeHtml(gVs.simpleVi)}
           </div>
           <div style="margin-top:8px;padding:10px 12px;border-radius:11px;background:var(--ac-err-soft);border-left:3.5px solid var(--ac-err);font-size:13.5px;color:var(--ac-ink-2);">
-            <strong>Lỗi hay gặp:</strong> ${escapeHtml(g.commonMistakeVi)}
+            <strong>Lỗi hay gặp:</strong> ${escapeHtml(gMistake.simpleVi)}
           </div>
+          ${renderLearnMoreDetailsHtml(deeper, activeBand, escapeHtml)}
           <div style="margin-top:10px;padding:10px 14px;border-radius:11px;background:var(--ac-surface);border:1.5px solid var(--ac-border);">
             ${lang === 'ja' && g.example.reading && g.example.reading !== g.example.target && /[\u4E00-\u9FFF]/.test(g.example.target) ? `<div style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(g.example.reading)}</div>` : ''}
             <div style="font-size:19px;font-weight:800;color:var(--ac-ink);margin:2px 0;">${escapeHtml(g.example.target)}</div>
             <div style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(g.example.vi)}</div>
           </div>
-        </div>
+        </div>`;
+        })()}
 
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
           <h3 style="margin:0;font-size:16px;color:var(--ac-ink);">Kho từ vựng Chủ đề (${allUnitWords.length} từ — chạm để nghe)</h3>
@@ -345,7 +358,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
         };
         const r = reasonMeta[settings.reason ?? 'brain'] ?? reasonMeta.brain;
         return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 14px;border-radius:14px;background:var(--ac-surface);border:1.5px solid var(--ac-border);margin-bottom:14px;font-size:13px;">
-          <div><strong style="color:${course.accentText};">${escapeHtml(lvName)}</strong> <span style="color:var(--ac-muted);">· ${escapeHtml(r.label)}</span></div>
+          <div><strong style="color:${course.accentText};">${escapeHtml(adaptInstructionForAgeBand(lvName, activeBand))}</strong> <span style="color:var(--ac-muted);">· ${escapeHtml(adaptInstructionForAgeBand(r.label, activeBand))}</span></div>
           <a href="${r.href}" style="font-weight:800;color:${course.accentText};text-decoration:none;white-space:nowrap;">${escapeHtml(r.cta)}</a>
         </div>`;
       })()}

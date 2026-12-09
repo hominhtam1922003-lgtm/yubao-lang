@@ -133,7 +133,7 @@ describe('DT2-006: Khu vực phụ huynh — nhiều hồ sơ con độc lập, 
       hanzi: '你好',
       pinyin: 'nǐ hǎo',
       meaningVi: 'Xin chào',
-      diagTag: 'tone',
+      diagTag: 'tone-only',
     });
     await recordStudyActivity({ xpEarned: 40, source: 'lesson', activityKey: 'childA:l1' });
     expect((await getAllCards()).map((c) => c.itemId)).toContain('zh-w-an-1');
@@ -211,7 +211,7 @@ describe('DT2-006: Khu vực phụ huynh — nhiều hồ sơ con độc lập, 
       hanzi: '妈妈',
       pinyin: 'māma',
       meaningVi: 'Mẹ',
-      diagTag: 'tone',
+      diagTag: 'tone-only',
     });
 
     const reportFull = await buildParentWeeklyReport(childId);

@@ -18,7 +18,7 @@
 | Đợt 1 | `YL-039 → YL-059` *(không có YL-051)* | 20 | 3 | 1 | 15 | 1 | Hoàn tất, chờ Gaia duyệt |
 | Đợt 2 | `YL-060 → YL-079` | 20 | 10 | 2 | 7 | 1 | Hoàn tất, chờ Gaia duyệt |
 | Đợt 3 | `YL-080 → YL-099` | 20 | 10 | 3 | 7 | 0 | Hoàn tất, chờ Gaia duyệt |
-| Đợt 4 | `YL-100 → YL-120` | 21 | — | — | — | — | Chưa làm |
+| Đợt 4 | `YL-100 → YL-120` | 21 | 7 | 2 | 8 | 4 | Hoàn tất, chờ Gaia duyệt |
 | Đợt 5 | `YL-121 → YL-141` | 21 | — | — | — | — | Chưa làm |
 
 ---
@@ -725,3 +725,158 @@
 - **Đặc tả ngắn:**
   - **Tab chủ đề xuất:** **C** (`DT2-036`, `DT2-043`) phối hợp **A** (`YL-027` cân bằng độ dài/POS đáp án nhiễu + `YL-153` free production đã đặc tả ở `SPEC-VONG-HOC.md`).
   - **Nghiệm thu:** Đóng khi `DT2-036`, `DT2-043`, `YL-027`, và `YL-125` đạt nghiệm thu.
+
+---
+
+# ĐỢT 4 — `YL-100 → YL-120` (21 mã)
+
+- **Snapshot đối chiếu Đợt 4:** `main` tại commit `1b20fabd` (09/12/2026; đã gồm Gaia lượt 6 `1f3e1a61`, Khối A `e683e7d9`, Khối K `3e73de13` / `2f0dffd0` / `6f36d057` / `dfc18a95`, Mục 26 `BAO-CAO-TONG-HOP.md` đo hiệu năng thật).
+
+## Bảng tóm tắt nhanh Đợt 4
+
+| Mã | Nhóm | Tab chủ đề xuất | Liên thông / bằng chứng phủ | Đề xuất cho Gaia |
+|---|---|---|---|---|
+| `YL-100` | **(c) PHẢI SỬA** | **B** *(phối hợp C)* | `DT2-073` đã đổi nhãn Score; `MockTestScreen.ts` & `ProfileScreen.ts` còn gắn nhãn chứng chỉ | Giao B gỡ nhãn chứng chỉ giả + thêm disclaimer nội bộ |
+| `YL-101` | **(c) PHẢI SỬA** | **C** | Rò rỉ câu ví dụ `YL-015/017/018` + `DT2-044` tạo nhảy vọt độ khó S1→S4 | Giao C gộp qua cụm `YL-015/017/018` & `DT2-044` |
+| `YL-102` | **(a) ĐÃ PHỦ** | *(đang A · CHỜ NGHIỆM THU)* | Commit `e683e7d9` (Tab A: delayed retention check) + mở rộng 14 ngày ở `YL-154(b)` | Nghiệm thu `e683e7d9` rồi đóng `YL-102` |
+| `YL-103` | **(c) PHẢI SỬA** | **C** | `GrammarSpotlight` thiếu 19 chuyên đề cốt lõi & điều kiện cấm/phạm vi áp dụng | Gộp thi công vào `YL-152` (`SPEC-BACKFILL.md`) |
+| `YL-104` | **(c) PHẢI SỬA** | **C** | Đã đo thật: `DT2-036` (EN 62% khung lặp), `DT2-043` (JA 49,9% 1 khung), `DT2-038/041`, `YL-019` | Giao C xử lý qua cụm `DT2-036/043/038/041` |
+| `YL-105` | **(c) PHẢI SỬA** | **C** *(phối hợp A)* | `YL-024`, `YL-026`, `DT2-037`, `DT2-042` + `YL-151` (`usageNoteVi` mới 17%) | Gộp qua `YL-024/026`, `DT2-037/042`, `YL-151` |
+| `YL-106` | **(b) CHẤP NHẬN RỦI RO** | — | Mục 26 đánh giá `PERF-01` quá lo xa; `SPEC-THANH-DIEU` đã chặn rò RAM (< 2 MB/câu) | Trình user duyệt đóng dạng chấp nhận rủi ro |
+| `YL-107` | **(d) HẾT Ý NGHĨA** | — | Mục 26 bác `PERF-02`: 0 prefetch, 0 precache audio, 1 bài chỉ tải ~67–218 KB | Đóng dạng hết ý nghĩa |
+| `YL-108` | **(a) ĐÃ PHỦ** | — | Lưu 100% local + `DT2-068` **ĐÃ ĐÓNG** + `YL-119` (`6f36d057`, SW fallback & outage banner) | Nghiệm thu `YL-119` rồi đóng `YL-108` *(đóng app nối `YL-057/078`)* |
+| `YL-109` | **(b) CHẤP NHẬN RỦI RO** | — | Mục 26 bác `PERF-05` quá lo xa: phát MP3 phần cứng (~0% CPU); YIN chạy ~20ms/câu khi bật | Trình user duyệt đóng dạng chấp nhận rủi ro |
+| `YL-110` | **(c) PHẢI SỬA** | **B** | `app.css` thiếu `@media (max-width: 480px)` kiểm soát chữ Hán/Kana + Pinyin trên iPhone SE | Giao B bổ sung responsive CSS cho màn nhỏ 375px |
+| `YL-111` | **(c) PHẢI SỬA** | **C** | Đã đo thật ở Mục 26: thiếu 35 glyph ZH + 39 glyph JA — trùng 1–1 với `DT2-020` | Gộp 1–1 với `DT2-020` |
+| `YL-112` | **(d) HẾT Ý NGHĨA** | — | Mục 26 bác `PERF-08`: 100% font tự host `@fontsource`, 0 Google Fonts, CSP `font-src 'self'` | Đóng dạng hết ý nghĩa |
+| `YL-113` | **(c) PHẢI SỬA** | **B** | `app.css` chưa có `@media (prefers-reduced-motion: reduce)` & `confetti` chưa tôn trọng cờ này | Giao B thêm `prefers-reduced-motion` (nối `YL-130`) |
+| `YL-114` | **(d) HẾT Ý NGHĨA** | — | Mục 26 bác `PERF-10`: SW không precache audio/strokes; first paint chỉ 0,12–0,20 MB | Đóng dạng hết ý nghĩa *(cache tăng dần ở `DT2-019`)* |
+| `YL-115` | **(a) ĐÃ PHỦ** | — | Mục 26 bác `PERF-11`: dùng 1 `AudioContext` chia sẻ + `OscillatorNode` (0 rò buffer); `interrupted` ở `YL-064` | Đóng `YL-115` |
+| `YL-116` | **(d) HẾT Ý NGHĨA** | — | Mục 26 bác `PERF-12`: 100% kho là MP3 24kHz/48kbps (phủ rộng nhất) + WAV 16-bit cho bản thu | Đóng dạng hết ý nghĩa |
+| `YL-117` | **(a) ĐÃ PHỦ** | *(đã K · ĐÃ ĐÓNG)* | `3e73de13` (`verify-regression-gate.mjs`) — đã **ĐÃ ĐÓNG** bởi Gaia tại `1f3e1a61` | Đã đóng *(nhắc dọn conflict marker dòng 138–152 trên bảng)* |
+| `YL-118` | **(a) ĐÃ PHỦ** | *(đã K · ĐÃ ĐÓNG)* | `2f0dffd0` (atomic `release-manifest.json`) — đã **ĐÃ ĐÓNG** bởi Gaia tại `1f3e1a61` | Đã đóng |
+| `YL-119` | **(a) ĐÃ PHỦ** | *(đang K · CHỜ NGHIỆM THU)* | `6f36d057` (SW 5xx/offline fallback, outage banner, `docs/ops/CDN-FAILOVER-PROPOSAL.md`) | Nghiệm thu `6f36d057` & trình user chốt failover rồi đóng `YL-119` |
+| `YL-120` | **(a) ĐÃ PHỦ** | *(đang K · CHỜ NGHIỆM THU)* | `dfc18a95` (giám sát hết hạn tên miền < 60 ngày trong `monitor-live.yml` 6h/lần) | Nghiệm thu `dfc18a95` + nhắc bật auto-renew rồi đóng `YL-120` |
+
+---
+
+## Chi tiết từng mã Đợt 4
+
+### YL-100 · Bài thi thử lệch chuẩn kỳ thi thật (HSK/JLPT/CEFR)
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code:** `src/screens/MockTestScreen.ts` (504 dòng) lấy câu trực tiếp từ kho bài học của app (phủ HSK ~54% ở `YL-031`, EN/JA không khoá CEFR/JLPT ở `YL-032`), chưa tách vật liệu chưa luyện; `ProfileScreen.ts:164, 170, 176` vẫn hiển thị badge `"✓ Đạt Chứng nhận HSK/CEFR/JLPT"`.
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **B** (`MockTestScreen.ts`, `ProfileScreen.ts`, ghép `YL-042`) phối hợp **C** (theo chốt `D-09`/`D-10` ở `YL-031`/`YL-032`).
+  - **Hướng sửa:** Gắn nhãn trung thực trên `MockTestScreen.ts`: *"Bài kiểm tra năng lực nội bộ theo chương trình Yubao (không thay thế kỳ thi khảo thí chuẩn hoá HSK/JLPT/CEFR)"*; gỡ badge chứng chỉ giả trên `ProfileScreen.ts`; ưu tiên rút câu từ tập từ đã học nhưng đổi câu ngữ cảnh chưa gặp trực tiếp.
+  - **Nghiệm thu:** DOM `MockTestScreen` & `ProfileScreen` có 0 tuyên bố đạt chứng chỉ khảo thí HSK/JLPT/CEFR; ghi rõ phạm vi kiểm tra nội bộ.
+
+### YL-101 · Độ khó nhảy vọt giữa các stage — vách dựng đứng trong lộ trình
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code:** `YL-001`/`YL-002` đã khoá rò rỉ đáp án nhiễu, nhưng câu ví dụ ZH vẫn rò 30,4% từ stage sau (`YL-015`/`YL-017`), câu EN chứa 43–51% token ngoài từ điển (`YL-018`), và 27 từ ZH còn sentinel tần suất 1.000.000 (`DT2-044`), gây bậc nhảy độ khó thật giữa S1 → S2 → S3.
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **C** (gộp cùng cụm `YL-015`/`YL-017`/`YL-018`/`DT2-044`).
+  - **Hướng sửa:** Đưa hư từ cơ bản về Stage 1, sửa sạch câu ví dụ vượt trình theo ratchet `YL-021` về 0, và thêm metric kiểm độ dài câu trung vị tăng mượt S1→S4 vào `qa:content`.
+  - **Nghiệm thu:** `npm run qa:content:strict` đạt 0 câu rò rỉ stage sau; độ dài câu trung vị tăng đơn điệu S1 ≤ S2 ≤ S3 ≤ S4.
+
+### YL-102 · Không có kiểm tra trì hoãn — tưởng đã thuộc vì mới ôn xong
+- **Phân loại:** **(a) ĐÃ PHỦ** *(đang `A | CHỜ NGHIỆM THU`)*
+- **Bằng chứng thật trong code:** Commit `e683e7d9` (Khối A) đã triển khai delayed retention check trong cùng cụm `YL-013/033/034/041/102/125` (mở rộng lịch 14 ngày + tách hiển thị trên Profile đã đặc tả tiếp ở `YL-154(b)` trong `SPEC-VONG-HOC.md`).
+- **Đề xuất cho Gaia:** Nghiệm thu commit `e683e7d9` rồi đóng `YL-102`.
+
+### YL-103 · Dạy ngữ pháp sai phạm vi áp dụng — đúng mẫu câu, sai điều kiện dùng
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code:** Đã đo toàn kho ở `SPEC-BACKFILL.md` (`YL-152`): ZH mới có 29/117 bài gắn `grammarSpotlight`, nhiều mục là khung từ vựng đội lốt và thiếu hẳn 12 chuyên đề xương sống ZH + 4 EN + 3 JA kèm điều kiện áp dụng/trường hợp cấm.
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **C** (gộp hoàn toàn vào đặc tả `YL-152` trong `docs/audit/SPEC-BACKFILL.md`).
+  - **Nghiệm thu:** Đạt đủ tiêu chí `YL-152` (100% topic có spotlight ≤ 120 từ kèm `vsVietnameseVi` + `commonMistakeVi` nêu rõ điều kiện cấm; đủ 19 chuyên đề bổ sung).
+
+### YL-104 · Câu mẫu/collocation không tự nhiên do dịch máy, ghép từ theo từ điển
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code:** Đợt 2 đã đo định lượng trực tiếp: `DT2-036` (EN bị 8 khung khuôn mẫu chiếm 62% token), `DT2-043` (JA bị 1 khung duy nhất chiếm 49,9%), `DT2-038` (7 câu khuôn viết thường tên ngày), `DT2-041` (4 lỗi dịch VI ZH), `YL-019` (JA tiêm từ N3).
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **C** (thi công tập trung qua `DT2-036`, `DT2-043`, `DT2-038`, `DT2-041`, `YL-019` + cắm cổng đo độ đa dạng khung câu vào `qa:content`).
+  - **Nghiệm thu:** Không có khung câu đơn lẻ nào chiếm > 15% kho ví dụ EN/JA; 0 lỗi dịch ở `DT2-041`.
+
+### YL-105 · Không dạy phân biệt từ gần nghĩa — người học dùng lẫn từ đồng/trường nghĩa
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code:** Đã xác nhận lỗi thật ở `YL-024` (`脚`/`腿`), `YL-026` (ZH 41% nguy cơ sense-overlap), `DT2-037` (19 nhóm headword gloss mâu thuẫn), `DT2-042` (16 cặp EN trùng khái niệm), và `YL-151` (`usageNoteVi` mới phủ 17% kho lõi ZH).
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **C** (sửa gloss/phân biệt nghĩa ở `YL-024`, `DT2-037`, `DT2-042`, `YL-151`) phối hợp **A** (lọc sense-overlap khi chọn nhiễu ở `YL-026`).
+  - **Nghiệm thu:** Đạt đồng thời tiêu chí của `YL-024`, `YL-026`, `DT2-037`, `DT2-042` và `YL-151` (≥ 95% `usageNoteVi`).
+
+### YL-106 · Tab bị iOS Safari giết giữa buổi khi phát audio kèm phân tích F0 (jetsam)
+- **Phân loại:** **(b) CHẤP NHẬN RỦI RO**
+- **Hiện trạng đo trong code:** Mục 26 `BAO-CAO-TONG-HOP.md` đánh giá `PERF-01` **quá lo xa**: app hiện chưa chạy F0 trên client; khi mở `YL-143`, đặc tả `SPEC-THANH-DIEU.md` đã khoá mức RAM < 2 MB/câu (downsample 16 kHz, trích contour mẫu offline 1 lần, huỷ `Float32Array` + `revokeObjectURL` ngay khi chuyển câu) và nếu iOS vẫn jetsam bất thường thì `sessionDraft.ts` (`YL-057`/`YL-059`) khôi phục đúng câu đang học.
+- **Lý do trình user duyệt chấp nhận (Xác suất × Tác động):** Xác suất rất thấp × tác động nhẹ sau khi có giải phóng bộ nhớ theo câu và lưu nháp phiên.
+
+### YL-107 · Tải kho audio lớn làm nghẽn mạng 3G/4G, tốn cước người học
+- **Phân loại:** **(d) HẾT Ý NGHĨA**
+- **Tiền đề đã chết:** Đo hiệu năng thật (Mục 26 `BAO-CAO-TONG-HOP.md`, `performance-measurement.md`) đã bác hoàn toàn `PERF-02`: hàm `preload()` là dead code (0 nơi gọi), Service Worker không precache kho audio, và 1 bài học thật chỉ tải **~200–218 KB (ZH)** hoặc **~67–68 KB (EN/JA)** theo yêu cầu từng câu.
+
+### YL-108 · Mạng rớt giữa buổi làm phiên dở dang, đáp án/điểm không được ghi
+- **Phân loại:** **(a) ĐÃ PHỦ**
+- **Bằng chứng thật trong code:** Mọi đáp án & điểm của app được ghi 100% cục bộ không cần mạng (`DT2-068` **ĐÃ ĐÓNG** cho lưu từng thẻ FSRS); khi mạng rớt giữa lúc tải tài sản, `YL-119` (`6f36d057`, `K | CHỜ NGHIỆM THU`) đã triển khai SW cache fallback + UI outage banner. *(Mặt đóng app/kill tab giữa buổi đã gom xử lý tại `YL-057`/`YL-059`/`YL-078`.)*
+- **Đề xuất cho Gaia:** Nghiệm thu `YL-119` rồi đóng `YL-108`.
+
+### YL-109 · Xử lý âm thanh liên tục làm máy nóng, tụt pin, bị bóp hiệu năng
+- **Phân loại:** **(b) CHẤP NHẬN RỦI RO**
+- **Hiện trạng đo trong code:** Mục 26 `BAO-CAO-TONG-HOP.md` đánh giá `PERF-05` **quá lo xa**: phát MP3 dùng giải mã phần cứng `<audio>` gần như 0% CPU; khi bật `YL-143`, YIN chỉ chạy 1 lần (~20ms) sau khi dừng thu trên đoạn ≤ 6s ở 16 kHz, không có vòng lặp DSP chạy liên tục.
+- **Lý do trình user duyệt chấp nhận (Xác suất × Tác động):** Xác suất rất thấp × tác động rất thấp, không cần tối ưu thêm trước khi đo trên máy thật ở `YL-143`.
+
+### YL-110 · Màn hình nhỏ: chữ Hán/kana và phiên âm chen chúc, khó đọc, bấm nhầm
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code:** Kiểm `src/styles/app.css`: **chưa có breakpoint `@media (max-width: 480px)`** chuyên kiểm soát bố cục màn hình nhỏ (`hasMediaSmall: false`); riêng band 4–6 đã có vùng chạm ≥ 76px ở `DT2-002`, nhưng người lớn/12+ trên điện thoại 375px vẫn có nguy cơ chen chúc dòng Pinyin/Kana trong các câu dài.
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **B** (`src/styles/app.css`).
+  - **Hướng sửa:** Thêm khối `@media (max-width: 480px)` bảo đảm mọi nút chọn đáp án có `min-height: 44px`, chữ Hán/Kana tối thiểu `18px`, Pinyin/Furigana tối thiểu `12.5px` với `line-height >= 1.45` và `gap >= 8px`, chống tràn ngang (`overflow-x: hidden`).
+  - **Nghiệm thu:** Test CSS/DOM kiểm sự tồn tại của quy tắc responsive `max-width: 480px` + kiểm tra trực quan viewport `375×667` trên `DuoLessonScreen`, `LangLessonScreen`, `RadioScreen` không vỡ/chồng chữ.
+
+### YL-111 · Font thiếu glyph: chữ Hán hiếm/kanji hiện ô vuông hoặc glyph ngôn ngữ khác
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code:** Mục 26 `BAO-CAO-TONG-HOP.md` đã đo thật: thiếu 35/1.453 ký tự ZH (bộ thủ) + 39/1.232 ký tự JA (shinjitai thật) và thiếu font Nhật — **trùng 1–1 với `DT2-020` (`C | CHƯA LÀM`)**.
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **C** (gộp 1–1 vào `DT2-020`: subset font CJK SC + bổ sung font JP subset phủ 100% ký tự của corpus + gắn `lang="zh-Hans"` / `lang="ja"` đúng ngữ cảnh).
+  - **Nghiệm thu:** Quét bảng `cmap` của font đóng gói so với toàn bộ ký tự CJK/Kana trong `content/` và `src/data/`: **0 ký tự thiếu glyph**.
+
+### YL-112 · Không tải được Google Fonts (mạng chặn/chậm/offline) làm vỡ giao diện
+- **Phân loại:** **(d) HẾT Ý NGHĨA**
+- **Tiền đề đã chết:** Kiểm trực tiếp `src/main.ts:1-12`, `index.html`, `public/_headers:8` và Mục 26 (`PERF-08`): ứng dụng **tự host 100% font qua `@fontsource`**, có **0 thẻ tải Google Fonts**, và CSP `font-src 'self' data:` chủ động chặn font bên ngoài.
+
+### YL-113 · CPU yếu: animation/chuyển cảnh giật, mất tập trung
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code:** Kiểm `src/styles/app.css`: **chưa có `@media (prefers-reduced-motion: reduce)`** (`hasPrefersReducedMotion: false`) và `canvas-confetti` vẫn chạy không kiểm cờ hệ điều hành.
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **B** (`src/styles/app.css` + helper `safeConfetti()`, làm gọn cùng `YL-130`).
+  - **Hướng sửa:** Thêm `@media (prefers-reduced-motion: reduce)` vô hiệu hoá animation/transition dài trong `app.css`; bọc `confetti()` kiểm `!window.matchMedia('(prefers-reduced-motion: reduce)').matches`.
+  - **Nghiệm thu:** Test CSS kiểm có block `prefers-reduced-motion`; test helper `safeConfetti` không gọi `confetti` khi `prefers-reduced-motion: reduce` đang bật.
+
+### YL-114 · Dung lượng cài PWA + precache lần đầu quá lớn — bỏ cài/cài thất bại
+- **Phân loại:** **(d) HẾT Ý NGHĨA**
+- **Tiền đề đã chết:** Đo hiệu năng thật Mục 26 (`PERF-10`) và kiểm `public/sw.js`: Service Worker **không precache audio hay strokes**; first paint chỉ 0,12–0,20 MB (cài PWA rất nhẹ). *(Nguy cơ cache phình dần trong quá trình học đã tách riêng sang `DT2-019` / `YL-056`.)*
+
+### YL-115 · AudioContext treo theo chính sách autoplay + rò rỉ buffer sau nhiều câu
+- **Phân loại:** **(a) ĐÃ PHỦ**
+- **Bằng chứng thật trong code:** `src/services/audioPlayer.ts:9, 104-185` và đính chính `PERF-11` Mục 26: chỉ dùng 1 `AudioContext` chia sẻ cho 5 tiếng SFX bằng `OscillatorNode` (tự huỷ sau 75–260ms, **0 giữ AudioBuffer**, không rò rỉ bộ nhớ sau nhiều câu). Vế xử lý `interrupted` + lỗi autoplay ở `<audio>` đã khoanh gọn tại `YL-064`.
+- **Đề xuất cho Gaia:** Đóng `YL-115`.
+
+### YL-116 · Codec/phần cứng giải mã không đồng nhất: máy cũ không phát được định dạng đã chọn
+- **Phân loại:** **(d) HẾT Ý NGHĨA**
+- **Tiền đề đã chết:** Đính chính `PERF-12` Mục 26 và `scripts/audio-qa-gate.mjs:351-358`: 100% kho audio là **MP3 mono 24 kHz / 48 kbps** (định dạng có độ phủ phần cứng rộng nhất trên mọi thiết bị) và bản thu dùng **WAV 16-bit PCM** (`recorder.ts:144`).
+
+### YL-117 · Sửa lỗi này sinh lỗi kia — không có test giữ lỗi (regression)
+- **Phân loại:** **(a) ĐÃ PHỦ** *(đã **ĐÃ ĐÓNG** bởi Gaia tại `1f3e1a61`)*
+- **Bằng chứng thật trong code:** Commit `3e73de13` (Khối K: `scripts/verify-regression-gate.mjs`, `npm run qa:regression` cắm CI `deploy-pages.yml`). *(Lưu ý: `BANG-TRANG-THAI.md` dòng 138–152 đang sót dấu conflict merge từ lượt kéo trước — nhờ Gaia dọn giữ bản `ĐÃ ĐÓNG`.)*
+
+### YL-118 · Nội dung đẩy từng phần làm app nửa cũ nửa mới (audio mới chạy trên code cũ)
+- **Phân loại:** **(a) ĐÃ PHỦ** *(đã **ĐÃ ĐÓNG** bởi Gaia tại `1f3e1a61`)*
+- **Bằng chứng thật trong code:** Commit `2f0dffd0` (Khối K: `release-manifest.json` nguyên tử, SW no-stale-cache, version-locked `contentVault`).
+
+### YL-119 · GitHub Pages/CDN sập hoặc chạm giới hạn — không có nhà dự phòng
+- **Phân loại:** **(a) ĐÃ PHỦ** *(đang `K | CHỜ NGHIỆM THU`)*
+- **Bằng chứng thật trong code:** Commit `6f36d057` (Khối K) đã triển khai SW offline/5xx cache fallback, UI outage banner, test resilience và văn bản đề xuất nhà dự phòng `docs/ops/CDN-FAILOVER-PROPOSAL.md`.
+- **Đề xuất cho Gaia:** Nghiệm thu `6f36d057` và trình user chọn phương án failover trong `CDN-FAILOVER-PROPOSAL.md` rồi đóng `YL-119`.
+
+### YL-120 · Tên miền `yubao.online` hết hạn 30/11/2027 — mất miền là mất toàn bộ người học
+- **Phân loại:** **(a) ĐÃ PHỦ** *(đang `K | CHỜ NGHIỆM THU`)*
+- **Bằng chứng thật trong code:** Commit `dfc18a95` (Khối K) đã tích hợp giám sát hạn tên miền (< 60 ngày báo đỏ) định kỳ 6 giờ/lần trong `.github/workflows/monitor-live.yml`.
+- **Đề xuất cho Gaia:** Nghiệm thu `dfc18a95` (kèm nhắc user bật auto-renew tại nhà đăng ký miền) rồi đóng `YL-120`.

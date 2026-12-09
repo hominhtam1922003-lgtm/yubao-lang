@@ -150,6 +150,9 @@ describe('DT2-002: Chế độ band 4–6 (Audio-first, hình ảnh lớn >= 2cm
     introSpeakBtn?.click();
     expect(getViPromptSpeakCount()).toBeGreaterThanOrEqual(1);
 
+    let fakeNow = Date.now();
+    vi.spyOn(Date, 'now').mockImplementation(() => fakeNow);
+
     // Bắt đầu vào bài
     const startBtn = root.querySelector<HTMLButtonElement>('[data-start-after-grammar]');
     expect(startBtn).not.toBeNull();
@@ -158,8 +161,10 @@ describe('DT2-002: Chế độ band 4–6 (Audio-first, hình ảnh lớn >= 2cm
     await flush(30);
 
     let stepsGuard = 0;
-    while (stepsGuard < 20) {
+    let optTryIdx = 0;
+    while (stepsGuard < 40) {
       stepsGuard += 1;
+      fakeNow += 2200; // mô phỏng bé nghe ~2.2 giây trước khi chạm (không bị gamingDetector bắt là bấm máy 20ms)
       // Nếu đã vào màn hoàn thành thì dừng
       if (root.textContent?.includes('Hoan hô! Bé giỏi quá!')) break;
 
@@ -182,9 +187,11 @@ describe('DT2-002: Chế độ band 4–6 (Audio-first, hình ảnh lớn >= 2cm
         // Kiểm tra target chạm chính >= 76px (~2cm) và có hình minh hoạ
         expect(parseInt(optBtns[0].style.minHeight || '0', 10)).toBeGreaterThanOrEqual(PRESCHOOL_TOUCH_MIN_PX);
         expect(optBtns[0].querySelector('[data-visual-cue]')).not.toBeNull();
-        // Bấm chọn phương án còn mở (tương thích cả chế độ phản hồi 2 nấc YL-005 — không bao giờ bị trừ Tim hay khoá!)
-        const enabledOpt = Array.from(optBtns).find((b) => !b.disabled);
-        enabledOpt?.click();
+        // Thử lần lượt từng phương án còn mở (tương thích phản hồi 2 nấc YL-005 — không bị lặp mãi 1 đáp án sai)
+        const enabledOpts = Array.from(optBtns).filter((b) => !b.disabled);
+        const pick = enabledOpts[optTryIdx % Math.max(1, enabledOpts.length)];
+        optTryIdx += 1;
+        pick?.click();
         await flush(20);
       } else if (mpLefts.length > 0) {
         // Ghép đúng từng cặp theo data-mp-left === data-mp-right
@@ -201,6 +208,7 @@ describe('DT2-002: Chế độ band 4–6 (Audio-first, hình ảnh lớn >= 2cm
       if (nextBarBtn) {
         expect(document.querySelector('[data-kids-speak-feedback]')).not.toBeNull();
         expect(parseInt(nextBarBtn.style.minHeight || '0', 10)).toBeGreaterThanOrEqual(PRESCHOOL_TOUCH_MIN_PX);
+        optTryIdx = 0;
         nextBarBtn.click();
         await flush(30);
       }
@@ -218,7 +226,9 @@ describe('DT2-002: Chế độ band 4–6 (Audio-first, hình ảnh lớn >= 2cm
     window.location.hash = '#/en/lesson/1/1';
     await startRouter(root);
     await waitForRouterIdle();
-    await flush(40);
+    for (let i = 0; i < 30 && !root.querySelector('.yw-study-stage'); i++) {
+      await flush(30);
+    }
 
     expect(root.querySelector('.yw-study-stage')?.classList.contains('is-age-4-6')).toBe(true);
     const introCards = root.querySelectorAll('[data-ls-intro-word]');

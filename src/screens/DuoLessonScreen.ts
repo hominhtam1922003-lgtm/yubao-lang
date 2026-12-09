@@ -111,6 +111,12 @@ import {
   initBrainFromPlacement,
   recordBrainAttempt,
 } from '../services/yubaoBrain';
+import {
+  adaptBadgeForAgeBand,
+  adaptExplanationForAgeBand,
+  adaptInstructionForAgeBand,
+  renderLearnMoreDetailsHtml,
+} from '../services/childCopyAdapter';
 import type { GrammarSpotlight, PatternItem, WordItem } from '../types/curriculum';
 import { formatHanziForDisplay } from '../utils/hanziScript';
 import { createManagedHanziWriter, type ManagedHanziWriter } from '../utils/hanziWriterHelper';
@@ -1330,11 +1336,14 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                 </div>`
               : `<h2 style="margin:0 0 6px;font-size:21px;font-weight:800;color:var(--ac-ink);">Từ vựng trong bài (${introWords.length} từ)</h2>
                  <div style="font-size:13.5px;color:var(--ac-muted);margin-bottom:12px;">
-                   ${
-                     isSingleCharLesson
-                       ? 'Học chắc từng chữ đơn 1 âm tiết trước — cuối bài bạn sẽ tự ghép ngay chúng thành từ 2–3 chữ!'
-                       : 'Xem mặt chữ, Pinyin và cách ghép từng chữ rồi chạm từng thẻ để nghe phát âm chuẩn:'
-                   }
+                   ${escapeHtml(
+                     adaptInstructionForAgeBand(
+                       isSingleCharLesson
+                         ? 'Học chắc từng chữ đơn 1 âm tiết trước — cuối bài bạn sẽ tự ghép ngay chúng thành từ 2–3 chữ!'
+                         : 'Xem mặt chữ, Pinyin và cách ghép từng chữ rồi chạm từng thẻ để nghe phát âm chuẩn:',
+                       ageBand,
+                     ),
+                   )}
                  </div>`
           }
           ${
@@ -1367,11 +1376,15 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           </div>
           ${
             !isPreschool && lessonIndex === 1 && topicGrammar && learnerLevel >= 2
-              ? `<div style="padding:14px 16px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:18px;">
-                  <div style="font-size:12px;font-weight:800;color:var(--ac-sky-deep);text-transform:uppercase;margin-bottom:4px;">Ghi chú ngữ pháp nhanh</div>
-                  <div style="font-weight:800;font-size:16px;color:var(--ac-ink);margin-bottom:6px;">${escapeHtml(topicGrammar.title)}</div>
+              ? (() => {
+                  const adaptedGTitle = adaptExplanationForAgeBand(topicGrammar.title, ageBand);
+                  const adaptedGExplain = adaptExplanationForAgeBand(topicGrammar.explainVi, ageBand);
+                  return `<div style="padding:14px 16px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:18px;">
+                  <div style="font-size:12px;font-weight:800;color:var(--ac-sky-deep);text-transform:uppercase;margin-bottom:4px;">${isChildProfile ? 'Mẹo nói câu hay' : 'Ghi chú ngữ pháp nhanh'}</div>
+                  <div style="font-weight:800;font-size:16px;color:var(--ac-ink);margin-bottom:6px;">${escapeHtml(adaptedGTitle.simpleVi)}</div>
                   <div style="padding:8px 12px;border-radius:10px;background:var(--ac-sky-soft);font-weight:800;font-size:14px;color:var(--ac-sky-deep);margin-bottom:8px;">${escapeHtml(topicGrammar.formula)}</div>
-                  <div style="font-size:14px;line-height:1.55;color:var(--ac-ink-2);">${escapeHtml(topicGrammar.explainVi)}</div>
+                  <div style="font-size:14px;line-height:1.55;color:var(--ac-ink-2);">${escapeHtml(adaptedGExplain.simpleVi)}</div>
+                  ${renderLearnMoreDetailsHtml(adaptedGExplain.deeperVi, ageBand, escapeHtml)}
                   ${
                     topicGrammar.examples?.[0]
                       ? `<div style="margin-top:10px;padding:10px 12px;border-radius:11px;background:var(--ac-surface);border:1.5px solid var(--ac-border);">
@@ -1381,7 +1394,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                         </div>`
                       : ''
                   }
-                </div>`
+                </div>`;
+                })()
               : ''
           }
           <div style="display:flex;justify-content:flex-end;gap:10px;">
@@ -1625,7 +1639,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         </div>
         <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0 18px;">
           <div class="yw-transcript-box" style="flex:1;min-width:220px;">
-            ${feedback && py ? `<div class="pinyin" style="font-size:16px;">${colorizeTonePinyin(py)}</div>` : `<div style="font-size:13px;font-weight:700;color:var(--ac-muted);">Nghe kỹ đường cao độ thanh điệu</div>`}
+            ${feedback && py ? `<div class="pinyin" style="font-size:16px;">${colorizeTonePinyin(py)}</div>` : `<div style="font-size:13px;font-weight:700;color:var(--ac-muted);">${escapeHtml(adaptInstructionForAgeBand('Nghe kỹ đường cao độ thanh điệu', ageBand))}</div>`}
             <div class="hanzi" style="font-size:32px;">${escapeHtml(formatHanziForDisplay(q.hanzi ?? ''))}</div>
             <div style="font-size:14px;color:var(--ac-muted);">${escapeHtml(q.meaningVi ?? '')}</div>
             <div style="display:flex;gap:8px;margin-top:8px;">
@@ -1653,7 +1667,16 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       const isTopBottom = rc.structureOp === '⿱';
       bodyHtml = `
         <div style="padding:10px 12px;border-radius:12px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin:0 0 12px;font-size:12.5px;color:var(--ac-ink-2);font-weight:600;">
-          💡 <strong>Bộ thủ</strong> là phần gợi ý nghĩa của chữ Hán (ví dụ: 氵 liên quan tới nước, 亻 liên quan tới người, 口 liên quan tới miệng/lời nói).
+          💡 ${
+            isChildProfile
+              ? escapeHtml(
+                  adaptInstructionForAgeBand(
+                    'Bộ thủ là phần gợi ý nghĩa của chữ Hán (ví dụ: 氵 liên quan tới nước, 亻 liên quan tới người, 口 liên quan tới miệng/lời nói).',
+                    ageBand,
+                  ),
+                )
+              : '<strong>Bộ thủ</strong> là phần gợi ý nghĩa của chữ Hán (ví dụ: 氵 liên quan tới nước, 亻 liên quan tới người, 口 liên quan tới miệng/lời nói).'
+          }
         </div>
         <div style="display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;margin:12px 0 20px;padding:20px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);">
           <div style="display:flex;flex-direction:${isTopBottom ? 'column' : 'row'};align-items:center;gap:10px;">
@@ -1892,23 +1915,26 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         ${retryBanner}
 
         <div style="margin-bottom:10px;">
-          <span class="yw-room-pill ${isLegendary ? 'is-legendary' : isComponents ? 'is-sky' : ''}">${escapeHtml(q.badge)}</span>
+          <span class="yw-room-pill ${isLegendary ? 'is-legendary' : isComponents ? 'is-sky' : ''}">${escapeHtml(adaptBadgeForAgeBand(q.badge, ageBand))}</span>
         </div>
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;">
-          ${
-            isPreschool
-              ? `<button type="button" class="btn btn-listen" data-kids-speak-prompt="${escapeHtml(q.promptVi)}" aria-label="Nghe câu hướng dẫn" style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;">
+          ${(() => {
+            const displayPrompt = adaptInstructionForAgeBand(q.promptVi, ageBand);
+            return `${
+              isPreschool
+                ? `<button type="button" class="btn btn-listen" data-kids-speak-prompt="${escapeHtml(displayPrompt)}" aria-label="Nghe câu hướng dẫn" style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;">
                   ${UI_SVG.speaker} Nghe hướng dẫn
                 </button>`
-              : ''
-          }
-          <h2 style="margin:0;font-size:${isPreschool ? '19px' : '22px'};font-weight:800;line-height:1.38;color:var(--ac-ink);flex:1;min-width:180px;">${escapeHtml(q.promptVi)}</h2>
+                : ''
+            }
+          <h2 data-lesson-prompt style="margin:0;font-size:${isPreschool ? '19px' : '22px'};font-weight:800;line-height:1.38;color:var(--ac-ink);flex:1;min-width:180px;">${escapeHtml(displayPrompt)}</h2>`;
+          })()}
         </div>
         ${
           activePromptHint && !feedback
             ? `<div data-prompt-first-hint="${activePromptHint.tier}" style="padding:12px 15px;border-radius:14px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.45);margin-bottom:14px;">
                 <div style="font-size:12px;font-weight:800;color:var(--ac-gold-deep);margin-bottom:3px;">${escapeHtml(activePromptHint.label)}</div>
-                <div style="font-size:14px;font-weight:600;color:var(--ac-ink);">${escapeHtml(activePromptHint.text)}</div>
+                <div style="font-size:14px;font-weight:600;color:var(--ac-ink);">${escapeHtml(adaptExplanationForAgeBand(activePromptHint.text, ageBand).simpleVi)}</div>
               </div>`
             : ''
         }
@@ -1986,7 +2012,12 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     if (feedback) {
       const bar = document.createElement('div');
       bar.className = `feedback-bar ${feedback.ungraded ? 'is-neutral' : feedback.ok ? 'is-ok' : 'is-err'} ${isPreschool ? 'is-age-4-6' : ''}`;
-      const feedbackSpeech = feedback.ok ? `Giỏi lắm! ${feedback.msg}` : `Thử nghe lại nhé! ${feedback.msg}`;
+      const adaptedFeedbackMsg = adaptExplanationForAgeBand(feedback.msg, ageBand);
+      const adaptedCoach = feedback.coach ? adaptExplanationForAgeBand(feedback.coach, ageBand) : null;
+      const deeperNote = adaptedCoach?.deeperVi ?? adaptedFeedbackMsg.deeperVi;
+      const feedbackSpeech = feedback.ok
+        ? `Giỏi lắm! ${adaptedFeedbackMsg.simpleVi}`
+        : `Thử nghe lại nhé! ${adaptedFeedbackMsg.simpleVi}`;
       bar.innerHTML = `
         <div class="feedback-bar-inner">
           <div style="flex:1;min-width:220px;">
@@ -1994,9 +2025,13 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
               ${feedback.ok ? UI_SVG.checkCircle : UI_SVG.xCircle}
               <strong style="font-size:18px;">${
                 feedback.ungraded
-                  ? 'Chưa chấm được (thiếu ASR)'
+                  ? isChildProfile
+                    ? 'Con đã luyện đọc to!'
+                    : 'Chưa chấm được (thiếu ASR)'
                   : feedback.seenRetry
-                    ? 'Đã ôn lại (đã xem đáp án)'
+                    ? isChildProfile
+                      ? 'Con vừa ôn lại rồi!'
+                      : 'Đã ôn lại (đã xem đáp án)'
                     : feedback.ok
                       ? isPreschool
                         ? 'Giỏi lắm!'
@@ -2009,18 +2044,19 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
               }</strong>
               ${feedback.ok && !feedback.seenRetry && !isPreschool ? `<span style="padding:2px 9px;border-radius:999px;background:rgba(255,255,255,0.6);font-size:12.5px;font-weight:800;">+${(combo >= 3 ? 15 : 10) * (isLegendary ? 2 : 1) * boostMult} XP</span>` : ''}
             </div>
-            <div style="font-size:14.5px;font-weight:600;">${escapeHtml(feedback.msg)}</div>
+            <div data-feedback-msg style="font-size:14.5px;font-weight:600;">${escapeHtml(adaptedFeedbackMsg.simpleVi)}</div>
             ${
-              feedback.coach
-                ? `<div style="margin-top:8px;padding:8px 12px;border-radius:11px;background:rgba(255,255,255,0.75);color:#0F172A;font-size:13px;font-weight:600;">
-                    ${escapeHtml(feedback.coach)}
+              adaptedCoach
+                ? `<div data-feedback-coach style="margin-top:8px;padding:8px 12px;border-radius:11px;background:rgba(255,255,255,0.75);color:#0F172A;font-size:13px;font-weight:600;">
+                    ${escapeHtml(adaptedCoach.simpleVi)}
                   </div>`
                 : ''
             }
+            ${renderLearnMoreDetailsHtml(deeperNote, ageBand, escapeHtml)}
             ${
               feedback.deepExplain
                 ? `<ul style="margin:8px 0 0;padding:8px 14px 8px 26px;border-radius:11px;background:rgba(255,255,255,0.92);color:#0F172A;font-size:12.5px;font-weight:600;">${feedback.deepExplain
-                    .map((b) => `<li style="margin:2px 0;">${escapeHtml(b)}</li>`)
+                    .map((b) => `<li style="margin:2px 0;">${escapeHtml(adaptExplanationForAgeBand(b, ageBand).simpleVi)}</li>`)
                     .join('')}</ul>`
                 : ''
             }

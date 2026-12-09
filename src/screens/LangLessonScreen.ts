@@ -54,6 +54,12 @@ import {
   saveLangActiveStage,
 } from '../services/langProgressStore';
 import {
+  adaptBadgeForAgeBand,
+  adaptExplanationForAgeBand,
+  adaptInstructionForAgeBand,
+  renderLearnMoreDetailsHtml,
+} from '../services/childCopyAdapter';
+import {
   getLangHintsPreference,
   setLangHintsPreference,
 } from '../services/hintPreferenceStore';
@@ -1153,9 +1159,18 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
               : unit.id === 1 && stepIndex === 1
                 ? `<div style="padding:10px 12px;border-radius:12px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:12px;font-size:12.5px;color:var(--ac-ink-2);font-weight:600;">
                     ${
-                      lang === 'en'
-                        ? '💡 <strong>Mẹo cho người mới:</strong> Chạm từng thẻ để nghe phát âm mẫu; phần trong dấu <code>/.../</code> là ký hiệu IPA giúp đọc chuẩn từng âm.'
-                        : '💡 <strong>Mẹo cho người mới:</strong> Bài đầu bắt đầu bằng chữ mềm Hiragana dễ nhớ kèm cách đọc Rōmaji bên dưới — chạm từng thẻ để nghe phát âm mẫu.'
+                      isChildProfile
+                        ? `💡 <strong>Mẹo nhỏ:</strong> ${escapeHtml(
+                            adaptInstructionForAgeBand(
+                              lang === 'en'
+                                ? 'Chạm từng thẻ để nghe phát âm mẫu; phần trong dấu /.../ là ký hiệu IPA giúp đọc chuẩn từng âm.'
+                                : 'Bài đầu bắt đầu bằng chữ mềm Hiragana dễ nhớ kèm cách đọc Rōmaji bên dưới — chạm từng thẻ để nghe phát âm mẫu.',
+                              ageBand,
+                            ),
+                          )}`
+                        : lang === 'en'
+                          ? '💡 <strong>Mẹo cho người mới:</strong> Chạm từng thẻ để nghe phát âm mẫu; phần trong dấu <code>/.../</code> là ký hiệu IPA giúp đọc chuẩn từng âm.'
+                          : '💡 <strong>Mẹo cho người mới:</strong> Bài đầu bắt đầu bằng chữ mềm Hiragana dễ nhớ kèm cách đọc Rōmaji bên dưới — chạm từng thẻ để nghe phát âm mẫu.'
                     }
                   </div>`
                 : ''
@@ -1294,7 +1309,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       bodyHtml = `
         <div style="padding:20px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);margin:14px 0 20px;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
-            <div style="font-size:14px;color:var(--ac-muted);font-weight:600;">Nghe kỹ âm thanh mẫu rồi chọn đúng từ tương ứng.</div>
+            <div style="font-size:14px;color:var(--ac-muted);font-weight:600;">${escapeHtml(adaptInstructionForAgeBand('Nghe kỹ âm thanh mẫu rồi chọn đúng từ tương ứng.', ageBand))}</div>
             ${renderAudioSourceChipHtml(lang, q.targetText ?? '', q.sourceWord?.audio)}
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -1479,20 +1494,23 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                 : `<span class="yw-room-pill is-legendary">Huyền Thoại</span>`
           }
         </div>
-        <div style="margin-bottom:10px;"><span class="yw-room-pill ${isLegendary ? 'is-legendary' : ''}">${escapeHtml(q.badge)}</span></div>
+        <div style="margin-bottom:10px;"><span class="yw-room-pill ${isLegendary ? 'is-legendary' : ''}">${escapeHtml(adaptBadgeForAgeBand(q.badge, ageBand))}</span></div>
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;">
-          ${
-            isPreschool
-              ? `<button type="button" class="btn btn-listen" data-kids-speak-prompt="${escapeHtml(q.promptVi)}" style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;">Nghe hướng dẫn</button>`
-              : ''
-          }
-          <h2 style="margin:0;font-size:${isPreschool ? '19px' : '22px'};font-weight:800;color:var(--ac-ink);flex:1;min-width:180px;">${escapeHtml(q.promptVi)}</h2>
+          ${(() => {
+            const displayPrompt = adaptInstructionForAgeBand(q.promptVi, ageBand);
+            return `${
+              isPreschool
+                ? `<button type="button" class="btn btn-listen" data-kids-speak-prompt="${escapeHtml(displayPrompt)}" style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;">Nghe hướng dẫn</button>`
+                : ''
+            }
+          <h2 data-lesson-prompt style="margin:0;font-size:${isPreschool ? '19px' : '22px'};font-weight:800;color:var(--ac-ink);flex:1;min-width:180px;">${escapeHtml(displayPrompt)}</h2>`;
+          })()}
         </div>
         ${
           activePromptHint && !feedback
             ? `<div data-prompt-first-hint="${activePromptHint.tier}" style="padding:12px 15px;border-radius:14px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.45);margin-bottom:14px;">
                 <div style="font-size:12px;font-weight:800;color:var(--ac-gold-deep);margin-bottom:3px;">${escapeHtml(activePromptHint.label)}</div>
-                <div style="font-size:14px;font-weight:600;color:var(--ac-ink);">${escapeHtml(activePromptHint.text)}</div>
+                <div style="font-size:14px;font-weight:600;color:var(--ac-ink);">${escapeHtml(adaptExplanationForAgeBand(activePromptHint.text, ageBand).simpleVi)}</div>
               </div>`
             : ''
         }
@@ -1504,15 +1522,24 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     if (feedback) {
       const bar = document.createElement('div');
       bar.className = `feedback-bar ${feedback.ungraded ? 'is-neutral' : feedback.ok ? 'is-ok' : 'is-err'} ${isPreschool ? 'is-age-4-6' : ''}`;
-      const feedbackSpeech = feedback.ok ? `Giỏi lắm! ${feedback.msg}` : `Thử nghe lại nhé! ${feedback.msg}`;
+      const adaptedFeedbackMsg = adaptExplanationForAgeBand(feedback.msg, ageBand);
+      const adaptedCoach = feedback.coach ? adaptExplanationForAgeBand(feedback.coach, ageBand) : null;
+      const deeperNote = adaptedCoach?.deeperVi ?? adaptedFeedbackMsg.deeperVi;
+      const feedbackSpeech = feedback.ok
+        ? `Giỏi lắm! ${adaptedFeedbackMsg.simpleVi}`
+        : `Thử nghe lại nhé! ${adaptedFeedbackMsg.simpleVi}`;
       bar.innerHTML = `
         <div class="feedback-bar-inner">
           <div style="flex:1;min-width:220px;">
             <strong style="font-size:18px;">${
               feedback.ungraded
-                ? 'Chưa chấm được (thiếu ASR)'
+                ? isChildProfile
+                  ? 'Con đã luyện đọc to!'
+                  : 'Chưa chấm được (thiếu ASR)'
                 : feedback.seenRetry
-                  ? 'Đã ôn lại (đã xem đáp án)'
+                  ? isChildProfile
+                    ? 'Con vừa ôn lại rồi!'
+                    : 'Đã ôn lại (đã xem đáp án)'
                   : feedback.ok
                     ? isPreschool
                       ? 'Giỏi lắm!'
@@ -1523,12 +1550,13 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                       ? 'Thử nghe lại nhé!'
                       : 'Xem lại đáp án nhé'
             }</strong>
-            <div style="font-size:14.5px;font-weight:600;margin-top:3px;">${escapeHtml(feedback.msg)}</div>
-            ${feedback.coach ? `<div style="margin-top:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.78);color:#0F172A;font-size:13px;font-weight:600;">${escapeHtml(feedback.coach)}</div>` : ''}
+            <div data-feedback-msg style="font-size:14.5px;font-weight:600;margin-top:3px;">${escapeHtml(adaptedFeedbackMsg.simpleVi)}</div>
+            ${adaptedCoach ? `<div data-feedback-coach style="margin-top:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.78);color:#0F172A;font-size:13px;font-weight:600;">${escapeHtml(adaptedCoach.simpleVi)}</div>` : ''}
+            ${renderLearnMoreDetailsHtml(deeperNote, ageBand, escapeHtml)}
             ${
               feedback.deepExplain
                 ? `<ul style="margin:8px 0 0;padding:8px 14px 8px 26px;border-radius:10px;background:rgba(255,255,255,0.92);color:#0F172A;font-size:12.5px;font-weight:600;">${feedback.deepExplain
-                    .map((b) => `<li style="margin:2px 0;">${escapeHtml(b)}</li>`)
+                    .map((b) => `<li style="margin:2px 0;">${escapeHtml(adaptExplanationForAgeBand(b, ageBand).simpleVi)}</li>`)
                     .join('')}</ul>`
                 : ''
             }

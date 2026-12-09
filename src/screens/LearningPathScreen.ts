@@ -26,6 +26,11 @@ import {
   resolveSafeTrackForSettings,
 } from '../services/ageBandPolicy';
 import { filterZhWordsForAgeBand } from '../services/ageContentGate';
+import {
+  adaptExplanationForAgeBand,
+  adaptInstructionForAgeBand,
+  renderLearnMoreDetailsHtml,
+} from '../services/childCopyAdapter';
 import type { CurriculumTrack } from '../services/db';
 import { buildTopicMicroLessons, type TopicMicroLesson } from '../services/duoSessionGenerator';
 import {
@@ -211,28 +216,34 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
         ${
           grammars.length > 0
             ? `<div style="margin-bottom:20px;">
-                <h3 style="margin:0 0 10px;font-size:16px;color:var(--ac-ink);">Ngữ pháp trọng tâm & So sánh Việt–Trung</h3>
+                <h3 style="margin:0 0 10px;font-size:16px;color:var(--ac-ink);">${activeBand === 'adult' ? 'Ngữ pháp trọng tâm & So sánh Việt–Trung' : 'Mẹo nói câu hay & So sánh Việt–Trung'}</h3>
                 ${grammars
-                  .map(
-                    (g) => `
+                  .map((g) => {
+                    const gTitle = adaptExplanationForAgeBand(g.title, activeBand);
+                    const gExplain = adaptExplanationForAgeBand(g.explainVi, activeBand);
+                    const gVs = g.vsVietnameseVi ? adaptExplanationForAgeBand(g.vsVietnameseVi, activeBand) : null;
+                    const gMistake = g.commonMistakeVi ? adaptExplanationForAgeBand(g.commonMistakeVi, activeBand) : null;
+                    const deeper = gExplain.deeperVi ?? gMistake?.deeperVi ?? gVs?.deeperVi;
+                    return `
                     <div style="padding:16px;border-radius:16px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:12px;">
-                      <div style="font-weight:800;font-size:15.5px;color:var(--ac-ink);">${escapeHtml(g.title)}</div>
+                      <div style="font-weight:800;font-size:15.5px;color:var(--ac-ink);">${escapeHtml(gTitle.simpleVi)}</div>
                       <div style="font-weight:700;font-size:14.5px;margin:6px 0;color:var(--ac-sky-deep);">${escapeHtml(g.formula)}</div>
-                      <div style="font-size:14.5px;line-height:1.55;color:var(--ac-ink-2);">${escapeHtml(g.explainVi)}</div>
+                      <div style="font-size:14.5px;line-height:1.55;color:var(--ac-ink-2);">${escapeHtml(gExplain.simpleVi)}</div>
                       ${
-                        g.vsVietnameseVi
+                        gVs
                           ? `<div style="margin-top:10px;padding:10px 12px;border-radius:11px;background:var(--ac-surface);border-left:3.5px solid var(--ac-sky);font-size:13.5px;color:var(--ac-ink-2);">
-                              <strong>So sánh với tiếng Việt:</strong> ${escapeHtml(g.vsVietnameseVi)}
+                              <strong>So sánh với tiếng Việt:</strong> ${escapeHtml(gVs.simpleVi)}
                             </div>`
                           : ''
                       }
                       ${
-                        g.commonMistakeVi
+                        gMistake
                           ? `<div style="margin-top:8px;padding:10px 12px;border-radius:11px;background:var(--ac-err-soft);border-left:3.5px solid var(--ac-err);font-size:13.5px;color:var(--ac-ink-2);">
-                              <strong>Lỗi người Việt hay nhầm:</strong> ${escapeHtml(g.commonMistakeVi)}
+                              <strong>Lỗi hay nhầm:</strong> ${escapeHtml(gMistake.simpleVi)}
                             </div>`
                           : ''
                       }
+                      ${renderLearnMoreDetailsHtml(deeper, activeBand, escapeHtml)}
                       ${
                         g.examples?.[0]
                           ? `<div style="margin-top:10px;padding:10px 14px;border-radius:11px;background:var(--ac-surface);border:1.5px solid var(--ac-border);">
@@ -243,8 +254,8 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
                           : ''
                       }
                     </div>
-                  `,
-                  )
+                  `;
+                  })
                   .join('')}
               </div>`
             : ''
@@ -252,9 +263,13 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
 
         ${
           cultureTips.length > 0
-            ? `<div style="margin-bottom:18px;padding:12px 14px;border-radius:13px;background:var(--ac-brand-soft);border-left:3.5px solid var(--ac-brand);font-size:14px;color:var(--ac-ink-2);">
-                <strong>Ghi chú văn hóa:</strong> ${escapeHtml(cultureTips[0])}
-              </div>`
+            ? (() => {
+                const adaptedCulture = adaptExplanationForAgeBand(cultureTips[0], activeBand);
+                return `<div style="margin-bottom:18px;padding:12px 14px;border-radius:13px;background:var(--ac-brand-soft);border-left:3.5px solid var(--ac-brand);font-size:14px;color:var(--ac-ink-2);">
+                <strong>Ghi chú văn hóa:</strong> ${escapeHtml(adaptedCulture.simpleVi)}
+                ${renderLearnMoreDetailsHtml(adaptedCulture.deeperVi, activeBand, escapeHtml)}
+              </div>`;
+              })()
             : ''
         }
 
@@ -276,7 +291,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
 
         <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
           <a href="#/duo/unit/${topic.id}/1" class="btn btn-comm">Bắt đầu học →</a>
-          <a href="#/duo/components/${topic.id}" class="btn btn-soft">Cấu tạo Hán tự</a>
+          <a href="#/duo/components/${topic.id}" class="btn btn-soft">${escapeHtml(adaptInstructionForAgeBand('Cấu tạo Hán tự', activeBand))}</a>
           <a href="#/duo/legendary/${topic.id}" class="btn btn-write">Thử Huyền Thoại</a>
         </div>
       </div>
@@ -428,7 +443,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
         };
         const r = reasonMeta[settings.reason ?? 'brain'] ?? reasonMeta.brain;
         return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 14px;border-radius:14px;background:var(--ac-surface);border:1.5px solid var(--ac-border);margin-bottom:14px;font-size:13px;">
-          <div><strong style="color:var(--ac-brand-text);">${escapeHtml(lvName)}</strong> <span style="color:var(--ac-muted);">· ${escapeHtml(r.label)}</span></div>
+          <div><strong style="color:var(--ac-brand-text);">${escapeHtml(lvName)}</strong> <span style="color:var(--ac-muted);">· ${escapeHtml(adaptInstructionForAgeBand(r.label, activeBand))}</span></div>
           <a href="${r.href}" style="font-weight:800;color:var(--ac-brand-text);text-decoration:none;white-space:nowrap;">${escapeHtml(r.cta)}</a>
         </div>`;
       })()}
@@ -487,8 +502,8 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
             nodes.push({
               key: compKey,
               iconSvg: NODE_SVG.components,
-              label: 'Cấu tạo Hán tự',
-              sub: 'Bộ thủ & Viết nét',
+              label: adaptInstructionForAgeBand('Cấu tạo Hán tự', activeBand),
+              sub: activeBand === 'adult' ? 'Bộ thủ & Viết nét' : activeBand === '4-6' ? 'Nhìn hình đoán chữ' : 'Ghép mảnh & Tập viết',
               href: `#/duo/components/${t.id}`,
               done: doneNodeSet.has(compKey),
               isDuo: true,
