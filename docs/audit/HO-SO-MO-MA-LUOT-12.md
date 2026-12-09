@@ -1,18 +1,25 @@
-# HỒ SƠ ĐỀ XUẤT MỞ 5 MÃ MỚI CHO LƯỢT 12 (2 MÃ LƯỢT 11 + 3 MÃ RECHECK-2026-12-09) — YUBAO LANG
+# HỒ SƠ ĐỀ XUẤT MỞ 8 MÃ MỚI CHO LƯỢT 12 (2 MÃ LƯỢT 11 + CÁC MÃ ĐỢT KIỂM LẠI 09/12) — YUBAO LANG
 
 - **Người lập:** Tab N (Nghiên cứu / Đặc tả — **không sửa code, không tự thêm dòng vào `BANG-TRANG-THAI.md`**).
-- **Ngày lập / Đối chiếu mã nguồn:** 09/12/2026 (bản gốc 2 mã `e61da982`; bổ sung 3 mã từ đợt kiểm lại độc lập của Gaia `RECHECK-2026-12-09.md` lúc `~20:48`, đối chiếu trực tiếp trên `HEAD = a870568b` + cây local). *(Lưu ý minh bạch: tệp `RECHECK-2026-12-09.md` nằm ở thư mục kiểm toán ngoài cây repo `docs/audit/`, nên toàn bộ `file:dòng` và số đo trong Hồ sơ 3–5 dưới đây đều được Tab N đo kiểm trực tiếp từ mã nguồn & corpus hiện tại.)*
+- **Ngày lập / Đối chiếu mã nguồn:** 09/12/2026 (bản gốc 2 mã `e61da982`; bổ sung `MỚI-12C/12D/12E` tại `fb77a536`; cập nhật bằng chứng mới nhất `MỚI-12F/12G/12H` & bản vá `4a603a71`/`903fa02f` lúc `~20:58`, `HEAD = 384c5e6a`).
 - **Mục đích:** Cung cấp đầy đủ phạm vi cụ thể (`file:dòng`), hiện trạng đo trực tiếp trên đĩa, tiêu chí nghiệm thu đo được, lưu ý tránh gãy test hiện có, và đề xuất tab chủ để **Gaia mở chính thức trên `BANG-TRANG-THAI.md` ở Lượt 12**.
 
-### Tóm tắt 5 hồ sơ đề xuất mở mã Lượt 12
+> [!WARNING]
+> **THIẾU 2 TỆP NGUỒN TRÊN CÂY REPO (`RECHECK-LIVE-2026-12-09.md` mục `D1–D12` và `RECHECK-2026-12-09.md`):**
+> Tab N đã kiểm tra toàn bộ `docs/audit/`, `origin/main` (`770696d7`), và ổ đĩa local lúc `20:56` nhưng **cả hai tệp `RECHECK-LIVE-2026-12-09.md` lẫn `RECHECK-2026-12-09.md` đều không tồn tại trong repo**. Theo luật chống bịa số liệu của Tab N, dưới đây chỉ lập hồ sơ cho các mục **đã được xác minh trực tiếp trên mã nguồn / sổ các tab (`TAB-K.md`, `TAB-B.md`, `TAB-A.md`, `clip-bleed-6-suspects-audit.json`)** và giữ nguyên phần bảng ánh xạ `D1–D12` ở trạng thái **`CHỜ NẠP 2 TỆP NGUỒN`** — ngay khi User/Gaia chép 2 tệp vào `docs/audit/` (hoặc dán nguyên văn vào chat), Tab N sẽ đối chiếu kín 100% `D1→D12` và gắn đúng nhãn `D*` + phân công tab chủ không sót mục nào.
 
-| Mã đề xuất | Nguồn phát hiện | Vấn đề cốt lõi | Tab chủ đề xuất | Mức độ / Công sức |
+### Tóm tắt 8 hồ sơ đề xuất mở mã Lượt 12 (đã có bằng chứng xác minh trực tiếp trên repo)
+
+| Mã đề xuất | Nguồn phát hiện | Vấn đề cốt lõi | Tab chủ đề xuất | Trạng thái hiện tại |
 |---|---|---|---|---|
-| **`MỚI-12A`** | Ghi nhận Lượt 11 | 3 token IPA Anh-Anh `ɒ` lọt trong `adaptiveLessonGenerator.ts` *(Tab A đã vá sẵn tại `22807059` + `105a3b93` — mở & đóng ngay)* | **Tab A** *(+ K)* | P2 · Nhỏ |
-| **`MỚI-12B`** | Ghi nhận Lượt 11 | ~52 vị trí văn hành chính / lộ thuật ngữ kỹ thuật ngoài phạm vi `DT2-009` trên 5 file | **Tab A + Tab B** *(+ K)* | P2 · Vừa |
-| **`MỚI-12C`** | **`RECHECK-2026-12-09.md`** | `translate-to-target` chết hoàn toàn nút Phiên âm/IPA + `pattern-cloze` chỉ đạt một nửa *(liên thông `UAT-BUG-004` `listen-tap`)* | **Tab B** *(phối hợp cổng Tab K)* | **P1 · Nhỏ–Vừa** |
-| **`MỚI-12D`** | **`RECHECK-2026-12-09.md`** | Công tắc *"thống kê ẩn danh"* ở `ProfileScreen.ts` là **công tắc giả** — ghi rõ **2 phía**: mặt công tắc UI ghi khoá mồ côi (**Tab B**) & phía thiếu thành phần tiêu thụ (**Tab A**) | **Tab B (mặt công tắc) + Tab A (thành phần tiêu thụ)** | **P1 · Vừa** |
-| **`MỚI-12E`** | **`RECHECK-2026-12-09.md`** | ~108 từ tiếng Trung lệch cách đọc thẻ↔ví dụ + **2 lỗi pinyin cứng** (`音乐 "yīn lè"`, `变为 wéi/wèi`) | **Tab C** | **P1 · Vừa** |
+| **`MỚI-12A`** | Ghi nhận Lượt 11 | 3 token IPA Anh-Anh `ɒ` lọt trong `adaptiveLessonGenerator.ts` | **Tab A** *(+ K)* | **ĐÃ VÁ (`22807059` + `105a3b93`) — mở & đóng ngay** |
+| **`MỚI-12B`** | Ghi nhận Lượt 11 | ~52 vị trí văn hành chính / lộ thuật ngữ kỹ thuật ngoài phạm vi `DT2-009` trên 5 file | **Tab A + Tab B** *(+ K)* | Chờ Gaia mở mã (P2) |
+| **`MỚI-12C`** | **`RECHECK-2026-12-09.md`** | `translate-to-target` chết nút Phiên âm/IPA + `pattern-cloze` chỉ đạt một nửa *(liên thông `UAT-BUG-004` `listen-tap`)* | **Tab B** *(+ **Tab A** `903fa02f` + cổng **Tab K**)* | **ĐÃ VÁ (`4a603a71` + `903fa02f`, `3/3` PASS) — mở & đóng sau Push** |
+| **`MỚI-12D`** | **`RECHECK-2026-12-09.md`** | Công tắc *"thống kê ẩn danh"* ở `ProfileScreen.ts` là **công tắc giả** — mặt công tắc UI ghi khoá mồ côi (**Tab B**) & phía thiếu consumer (**Tab A**) | **Tab B (mặt công tắc) + Tab A (thành phần tiêu thụ)** | Chờ Gaia mở mã & chốt PA1/PA2 (P1) |
+| **`MỚI-12E`** | **`RECHECK-2026-12-09.md`** | ~108 từ tiếng Trung lệch cách đọc thẻ↔ví dụ + **2 lỗi pinyin cứng** (`音乐 "yīn lè"`, `变为 wéi/wèi`) | **Tab C** | Chờ Gaia mở mã (P1) |
+| **`MỚI-12F`** | **Đợt kiểm lại live (`TAB-K.md` Lớp `(a)`)** | Nút gạt Phiên âm/IPA/Pinyin bị **tự bật lại trong khung phản hồi `.feedback-bar`** sau khi trả lời dù người học đang chủ động gạt `Tắt` | **Tab B** *(cổng **Tab K** Test 5 đang bắt đỏ CI)* | **ĐANG BẮT ĐỎ CI (`qa:display-toggles`) — P0/P1** |
+| **`MỚI-12G`** | **Đợt kiểm lại live (`TAB-K.md` Lớp `(c)`)** | Nút quay lại **`✕`** trong bài học hardcode `backHref: '#/path'` thay vì quay về đúng màn vừa đứng (`#/review`, `#/profile`, ...) | **Tab B** *(cổng **Tab K** Test 7 đang bắt đỏ CI)* | **ĐANG BẮT ĐỎ CI (`qa:display-toggles`) — P0/P1** |
+| **`MỚI-12H`** | **Đợt kiểm lại live (`clip-bleed-6-suspects-audit.json`)** | Tiếng lẫn giữa các màn hình khi chuyển route trên live (`router.ts` chưa gọi dừng audio/WebSpeech toàn cục khi chuyển trang; **vế file đĩa Tab C đã xác minh sạch `6/6` clip & `0` bleed trên `17.837` MP3**) | **Tab B** *(vế đĩa **Tab C** đã xác minh sạch)* | Chờ Gaia mở mã / gắn đúng mã `D*` (P1) |
 
 ---
 
@@ -98,7 +105,9 @@
   2. **`pattern-cloze` chỉ đạt một nửa (`HEAD:src/screens/LangLessonScreen.ts:1550–1568`):**
      - **Nửa ĐẠT (các nút phương án chọn `q.options`, `:1557–1566`):** dòng **`:1562`** có `${effHints && o.sub ? \`<span>${escapeHtml(o.sub)}</span>\` : ''}` — chỉ hiện phiên âm cho nút đáp án nếu `o.sub` có dữ liệu (còn nếu `o.sub` rỗng thì nút đáp án cũng không hiện).
      - **Nửa CHẾT (khung câu mẫu chứa ô trống `q.targetText`, `:1552–1555`):** dòng **`:1553`** chỉ render `${escapeHtml(q.targetText ?? '')}` và dòng **`:1554`** chỉ render `Nghĩa: ${escapeHtml(q.sentenceVi ?? '')}` — **hoàn toàn không đọc `effHints` và không render phiên âm/reading (`clozePromptPh` / `q.reading`) của câu mẫu chứa chỗ trống**! Khi bấm gạt Phiên âm/IPA, toàn bộ câu mẫu phía trên bất động.
-- *(Ghi nhận trung thực lúc `20:48` trên working tree local: Tab B đã bắt đầu chỉnh sửa cục bộ chưa commit trên `src/screens/LangLessonScreen.ts:1558–1649`, thêm `src/utils/langPhoneticLookup.ts` và `src/services/listenTapAndAllKindsPhoneticToggle.test.ts` — cần hoàn tất, commit sạch và qua đủ cổng CI mới được nghiệm thu.)*
+- **Cập nhật bằng chứng bản vá đã hạ cánh (`20:55`):**
+  - **Tab A (`903fa02f`):** bổ sung `bankTilePhonetics?: Record<string, string>` + `buildZhBankTilePhonetics()` & `buildLangBankTilePhonetics()` cho toàn bộ câu `listen-tap`/`word-bank`/`translate-to-target` trên cả 3 ngôn ngữ ZH/EN/JA.
+  - **Tab B (`4a603a71`):** tạo `src/utils/langPhoneticLookup.ts`, nối phiên âm cho từng thẻ `[data-lwb-add]`/`[data-lwb-rm]` (`LangLessonScreen.ts`) & `[data-wb-pick]`/`[data-wb-remove]` (`DuoLessonScreen.ts`), vá trọn `translate-to-target`, `pattern-cloze` (cả câu mẫu lẫn phương án) và `listen-tap` (`UAT-BUG-004`); test DOM thật `listenTapAndAllKindsPhoneticToggle.test.ts` (**3/3 PASS**) + `displayToggleWiringGate.test.ts` Tests 1–4 (**4/4 PASS**) → **sẵn sàng mở & đóng ngay sau khi Push lên live**.
 
 ### 3.2 Phạm vi cụ thể
 - **Tệp UI & tiện ích (Tab B):**
@@ -195,3 +204,53 @@ Kiểm tra trực tiếp toàn bộ **1.315 từ tiếng Trung** trên `content/
 ### 5.4 Đề xuất Tab chủ & Mức độ
 - **Tab chủ đề xuất:** **Tab C** *(Âm thanh / Nội dung)*.
 - **Công sức:** **Vừa** (~1–1,5 giờ cho chuẩn hoá tự động theo luật `DT2-026` + rà tay các ca đa âm + cắm cổng & `prereq:generate`). **Mức độ đề xuất:** **P1** (lỗi phiên âm hiển thị trực tiếp trên thẻ/ví dụ tiếng Trung dạy người học).
+
+---
+
+## HỒ SƠ 6 (`MỚI-12F`) — Nút gạt Phiên âm/IPA/Pinyin tự bật lại trong khung phản hồi `.feedback-bar` dù người học đã gạt `Tắt` *(Đợt kiểm lại live — Lớp `(a)` trong `TAB-K.md`)*
+
+### 6.1 Nguồn phát hiện & Bằng chứng đo trực tiếp trên cây hiện tại
+- Tab K đã dựng Test 5 trong `src/services/displayToggleWiringGate.test.ts` (thuộc cổng chặn deploy `npm run qa:display-toggles`) và **bắt đỏ đúng lỗi thật** (`expected 1 to be +0`):
+  - **`src/screens/DuoLessonScreen.ts:1720, 1807`:** dùng biểu thức `effectiveShowPy = feedback ? true : ...`, ép Pinyin tự bật hiện lại ngay sau khi người học bấm kiểm tra đáp án (`.feedback-bar`) dù công tắc Pinyin đang ở trạng thái `Tắt`.
+  - **`src/screens/LangLessonScreen.ts:1466, 1543`:** dùng biểu thức `effHints = feedback ? true : ...`, ép IPA/Romaji tự bật hiện lại sau khi trả lời dù người học đã chủ động gạt `Tắt`.
+
+### 6.2 Phạm vi & Tiêu chí đạt đo được
+- **Phạm vi sửa (Tab B):** `src/screens/DuoLessonScreen.ts` (`:1720, :1807` + chuỗi `feedback.msg`), `src/screens/LangLessonScreen.ts` (`:1466, :1543` + chuỗi `feedback.msg`) — tôn trọng tuyệt đối trạng thái nút gạt `Tắt` do người học chủ động chọn (không tự bật lại phiên âm trong thẻ hay `.feedback-bar` khi đang `Tắt`).
+- **Tiêu chí đạt:** Test 5 (`displayToggleWiringGate.test.ts`) PASS (`0` phần tử phiên âm xuất hiện khi công tắc đang `Tắt` kể cả sau khi trả lời); `npm run qa:display-toggles` đạt đủ **14/14 PASS**; `npm test` & `npm run build` PASS.
+- **Tab chủ đề xuất:** **Tab B** *(cổng chặn CI thuộc **Tab K** đã dựng sẵn)*. **Mức độ:** **P0/P1** *(đang chặn cổng `qa:display-toggles` trên CI!)*.
+
+---
+
+## HỒ SƠ 7 (`MỚI-12G`) — Nút quay lại `✕` trong bài học hardcode `#/path` thay vì về đúng mục vừa đứng *(Đợt kiểm lại live — Lớp `(c)` trong `TAB-K.md`)*
+
+### 7.1 Nguồn phát hiện & Bằng chứng đo trực tiếp trên cây hiện tại
+- Tab K đã dựng Test 7 trong `src/services/displayToggleWiringGate.test.ts` (`npm run qa:display-toggles`) và **bắt đỏ đúng lỗi thật** (`expected '#/path' to be '#/review'`):
+  - **`src/screens/DuoLessonScreen.ts:423, 1520`**, **`src/screens/LangLessonScreen.ts:398, 1320`**, **`src/components/AppShell.ts:759`**: đang hardcode `backHref: '#/path'` nên khi người học đi vào bài từ **`#/review`**, **`#/profile`**, hoặc tab ngôn ngữ khác rồi bấm `✕`, app đẩy bật về `#/path` thay vì trả về đúng trang vừa đứng.
+- *(Ghi nhận đối xứng: Lớp `(b)` — nút khôi phục `"Về Lộ trình học"` `[data-router-recover-home]` trên màn hình lỗi `src/router.ts:318–351` — đã được Tab K xác minh **PASS (`89ms`)** ở Test 6 cho cả lỗi tải nội dung `#/duo/unit/2/1` lẫn lỗi cùng hash `#/path`.)*
+
+### 7.2 Phạm vi & Tiêu chí đạt đo được
+- **Phạm vi sửa (Tab B):** lưu `previousRouteHash` (có lọc không trỏ về chính bài học/trang lỗi) trong `src/router.ts`, truyền động vào `backHref` của `renderFocusShell` (`src/components/AppShell.ts:759`), `DuoLessonScreen.ts:423, 1520`, và `LangLessonScreen.ts:398, 1320` (fallback `#/path` hoặc lộ trình ngôn ngữ hiện tại khi mở trực tiếp bằng deep-link).
+- **Tiêu chí đạt:** Test 7 (`displayToggleWiringGate.test.ts`) PASS (vào bài từ `#/review` / `#/profile` bấm `✕` quay về đúng `#/review` / `#/profile`); `npm run qa:display-toggles` **14/14 PASS**; `npm test` & `npm run build` PASS.
+- **Tab chủ đề xuất:** **Tab B** *(cổng chặn CI thuộc **Tab K** đã dựng sẵn)*. **Mức độ:** **P0/P1** *(đang chặn cổng `qa:display-toggles` trên CI!)*.
+
+---
+
+## HỒ SƠ 8 (`MỚI-12H`) — Tiếng lẫn giữa các màn hình lúc chuyển route (`stop-on-navigate`) *(Đợt kiểm lại live — đối chiếu `clip-bleed-6-suspects-audit.json`)*
+
+### 8.1 Nguồn phát hiện & Bằng chứng đo trực tiếp
+- **Vế file audio trên đĩa — Tab C ĐÃ XÁC MINH SẠCH 100% (`docs/audit/clip-bleed-6-suspects-audit.json` & `clip-multiburst-bleed-scan.json`):**
+  - Quét toàn bộ **6/6 clip nghi ngờ** (`JA-0.1` nguyên âm `あ/い/う/...`, `EN hello`, preview UK, Radio...): **`0`** cross-language bleed, **`0`** YouTube outro, **`0`** lặp `'Hi'`, **`0`** câu Radio thừa, **`0`** collision dùng chung file trên toàn **`17.837`** MP3 (`fullWarehouseCollisionCheck = 0`, `fullWarehouseDurationAnomalies = 0`), **`0`** multi-burst bleed trên **`5.183`** clip ngắn (`clip-multiburst-bleed-scan.json`). Tab C cũng đã cắt `~1,5s` khoảng lặng đuôi Edge-TTS thừa trên nguyên âm JA 0.1 & EN `hello`.
+- **Vế runtime chuyển màn hình — xác minh trực tiếp tại `src/router.ts:105–120`:**
+  - Khi người học đổi route (`navigate()` trong `src/router.ts:105–120`), router mới chỉ chạy `currentCleanup()` và xoá `.feedback-bar, .yw-guidebook-modal` (**`:118`**), **hoàn toàn không gọi hàm dừng audio/WebSpeech toàn cục** (`stopSpeak()` / `stopLangSpeak()` / `window.speechSynthesis?.cancel()` / dừng mọi `HTMLAudioElement` đang phát). Do đó nếu màn hình trước còn âm thanh đang phát hoặc hẹn giờ phát khi người học chuyển nhanh sang màn hình khác (ví dụ từ ZH sang preview UK, hoặc EN sang JA `あ`), tiếng cũ sẽ lọt sang màn mới.
+
+### 8.2 Phạm vi & Tiêu chí đạt đo được
+- **Phạm vi sửa (Tab B):** bổ sung lời gọi dừng sạch mọi nguồn phát âm thanh (`stopAudio` / `stopLangSpeak` / `speechSynthesis.cancel()` + tăng token huỷ mọi timer tự phát của màn cũ) ngay đầu chu kỳ điều hướng tại `src/router.ts:108–120` và cleanup của các màn nghe/Radio/Lab.
+- **Tiêu chí đạt:** Test DOM/router chứng minh chuyển route giữa 2 màn hình bất kỳ (ZH → EN, EN → JA, Radio → Path) lập tức gọi `pause()` / `speechSynthesis.cancel()` và **0** âm thanh từ màn cũ phát trễ sau khi route mới đã mount; `npm test` & `npm run build` PASS.
+- **Tab chủ đề xuất:** **Tab B** *(vế đĩa **Tab C** đã xác minh sạch `ALL_6_SUSPECT_CLIPS_CLEAN_ON_DISK_ZERO_CLIP_BLEED`)*. **Mức độ:** **P1**.
+
+---
+
+## BẢNG ÁNH XẠ `RECHECK-LIVE-2026-12-09.md` (`D1–D12`) — **`CHỜ NẠP TỆP NGUỒN (KHÔNG BỊA)`**
+
+- **Tình trạng hiện tại (`09/12/2026 20:56`):** Tệp `RECHECK-LIVE-2026-12-09.md` (chứa danh mục `D1–D12` và cột phân công tab chủ gốc của Gaia) và `RECHECK-2026-12-09.md` **chưa được đưa vào `docs/audit/` (cũng không có trên `origin/main` `770696d7`)**.
+- **Yêu cầu mở khoá bảng ánh xạ `D1–D12`:** User hoặc Gaia đặt 2 tệp trên vào `docs/audit/` (hoặc dán nội dung vào chat) → Tab N sẽ đối chiếu ngay lập tức **đủ 12/12 mục `D1–D12`** vào các mã sẵn có (`UAT-BUG-003`, `MỚI-12C..12H`, …) và lập hồ sơ mở mã bổ sung cho bất kỳ mục `D*` nào còn chưa có hồ sơ, bảo đảm 0 sót mục trước khi Gaia mở mã ở Lượt 12.
