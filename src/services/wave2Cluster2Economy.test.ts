@@ -8,6 +8,7 @@ import 'fake-indexeddb/auto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { renderAppShell } from '../components/AppShell';
 import {
   applyBackupLocally,
   CLOUD_BACKUP_DOC_ID,
@@ -56,6 +57,7 @@ import {
   earnGems,
   ECONOMY_CONFIG,
   ensureProgress,
+  ensureSettings,
   filterDueCards,
   getAllCards,
   getGems,
@@ -321,6 +323,31 @@ describe('Khối A Đợt 2 — Cụm 2: Kinh tế Xu/Ngọc & Đồng hồ tin 
     const sinkSourceRatio = totalWeeklySinks / totalWeeklySources;
     expect(sinkSourceRatio).toBeGreaterThanOrEqual(ECONOMY_CONFIG.targetWeeklySinkSourceRatioMin);
     expect(sinkSourceRatio).toBeLessThanOrEqual(ECONOMY_CONFIG.targetWeeklySinkSourceRatioMax);
+
+    // 3. Xác minh nối dây UI thật trên AppShell (Gaia lượt 4 DT2-071): nút mua XP Boost (80 Ngọc) & Gói Luyện Tuần (60 Ngọc) chạy thật!
+    await clearAllDbStores();
+    await earnGems(200); // 50 + 200 = 250 Ngọc
+    const progBeforeUi = await ensureProgress();
+    const settingsUi = await ensureSettings();
+    const root = document.createElement('div');
+    renderAppShell({ root, progress: progBeforeUi, settings: settingsUi });
+
+    const boostBtn = root.querySelector<HTMLButtonElement>('[data-buy-boost]');
+    const passBtn = root.querySelector<HTMLButtonElement>('[data-buy-pass]');
+    expect(boostBtn).not.toBeNull();
+    expect(passBtn).not.toBeNull();
+
+    boostBtn!.click();
+    await new Promise((r) => setTimeout(r, 20));
+    const afterBoostUi = await ensureProgress();
+    expect(getGems(afterBoostUi)).toBe(getGems(progBeforeUi) - XP_BOOST_GEM_PRICE);
+    expect(getXpBoostRemainingSec()).toBeGreaterThan(0);
+
+    passBtn!.click();
+    await new Promise((r) => setTimeout(r, 20));
+    const afterPassUi = await ensureProgress();
+    expect(getGems(afterPassUi)).toBe(getGems(afterBoostUi) - PRACTICE_PASS_GEM_PRICE);
+    expect(afterPassUi.purchasedPasses ?? []).toContain(`weekly-drill:${currentWeekKey()}`);
   });
 
   it('DT2-059: bảo toàn nguyên số dư hợp lệ 600.000 XP / 60.000 Ngọc qua khôi phục & sync; chặn ghi đè cloud nếu bản đọc bị clamp (10^9)', async () => {

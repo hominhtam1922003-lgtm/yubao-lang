@@ -22,13 +22,19 @@ import {
   getXpBoostRemainingSec,
 } from '../services/mistakeBank';
 import {
+  buyPracticePassWithGems,
   buyStreakFreezeWithGems,
+  buyXpBoostWithGems,
+  currentWeekKey,
   earnGems,
   getGems,
   getTodayXp,
   MAX_STREAK_FREEZES,
+  PRACTICE_PASS_GEM_PRICE,
   saveSettings,
   STREAK_FREEZE_GEM_PRICE,
+  todayIsoDate,
+  XP_BOOST_GEM_PRICE,
 } from '../services/srsEngine';
 import { getHanziScriptMode, setHanziScriptMode } from '../utils/hanziScript';
 import { escapeHtml } from '../utils/html';
@@ -331,6 +337,16 @@ export function renderAppShell(opts: {
                 ? `<button type="button" class="btn btn-sm btn-soft" data-buy-freeze style="width:100%;margin-top:10px;">Mua Bảo vệ chuỗi (${STREAK_FREEZE_GEM_PRICE} Ngọc)</button>`
                 : ''
             }
+            ${
+              opts.progress.lastBoostShopDate !== todayIsoDate()
+                ? `<button type="button" class="btn btn-sm btn-soft" data-buy-boost style="width:100%;margin-top:6px;">Mua XP Boost ×2 · 15p (${XP_BOOST_GEM_PRICE} Ngọc)</button>`
+                : `<div style="font-size:11.5px;color:var(--ac-muted);margin-top:6px;">✓ Đã mua XP Boost ×2 hôm nay</div>`
+            }
+            ${
+              !(opts.progress.purchasedPasses ?? []).includes(`weekly-drill:${currentWeekKey()}`)
+                ? `<button type="button" class="btn btn-sm btn-soft" data-buy-pass style="width:100%;margin-top:6px;">Mở Gói Luyện Tuần (${PRACTICE_PASS_GEM_PRICE} Ngọc)</button>`
+                : `<div style="font-size:11.5px;color:var(--ac-brand-text);font-weight:700;margin-top:6px;">✓ Đã mở Gói Luyện Tuần này</div>`
+            }
             <div data-freeze-msg style="font-size:12px;display:none;margin-top:6px;"></div>
           </div>
 
@@ -415,6 +431,33 @@ export function renderAppShell(opts: {
     }
     if (res.ok) {
       void triggerBackgroundSync('Shop:buyFreeze');
+      window.setTimeout(() => window.dispatchEvent(new HashChangeEvent('hashchange')), 500);
+    }
+  });
+  opts.root.querySelector('[data-buy-boost]')?.addEventListener('click', async () => {
+    const res = await buyXpBoostWithGems(15);
+    const el = opts.root.querySelector<HTMLElement>('[data-freeze-msg]');
+    if (el) {
+      el.style.display = 'block';
+      el.style.color = res.ok ? 'var(--ac-brand-text)' : 'var(--ac-err)';
+      el.textContent = res.ok ? 'Đã kích hoạt XP Boost ×2 trong 15 phút!' : (res.error ?? '');
+    }
+    if (res.ok) {
+      void triggerBackgroundSync('Shop:buyXpBoost');
+      window.setTimeout(() => window.dispatchEvent(new HashChangeEvent('hashchange')), 500);
+    }
+  });
+  opts.root.querySelector('[data-buy-pass]')?.addEventListener('click', async () => {
+    const passId = `weekly-drill:${currentWeekKey()}`;
+    const res = await buyPracticePassWithGems(passId, PRACTICE_PASS_GEM_PRICE);
+    const el = opts.root.querySelector<HTMLElement>('[data-freeze-msg]');
+    if (el) {
+      el.style.display = 'block';
+      el.style.color = res.ok ? 'var(--ac-brand-text)' : 'var(--ac-err)';
+      el.textContent = res.ok ? 'Đã mở khóa Gói Luyện Tuần này!' : (res.error ?? '');
+    }
+    if (res.ok) {
+      void triggerBackgroundSync('Shop:buyPracticePass');
       window.setTimeout(() => window.dispatchEvent(new HashChangeEvent('hashchange')), 500);
     }
   });
