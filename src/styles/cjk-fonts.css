@@ -1,0 +1,38 @@
+/*
+ * YL-111 / DT2-020 — Tự host 4 file WOFF2 subset CJK (Noto Sans CJK SC + JP, SIL OFL 1.1)
+ * - Tách bạch hoàn toàn `'Yubao Noto SC'` (Giản thể zh-Hans + bộ thủ radicals.json + Phồn thể hanziScript.ts)
+ *   và `'Yubao Noto JP'` (Shinjitai Nhật ja + Hiragana/Katakana).
+ * - Trình duyệt chỉ tải font của ngôn ngữ đang hiển thị (0 tải chéo, 0 CDN Google Fonts, khớp CSP font-src 'self').
+ */
+
+@font-face {
+  font-family: 'Yubao Noto SC';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/yubao-zh-sc-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Yubao Noto SC';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/yubao-zh-sc-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Yubao Noto JP';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/yubao-ja-jp-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Yubao Noto JP';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/yubao-ja-jp-700.woff2') format('woff2');
+}

@@ -91,6 +91,8 @@ const jaContentFiles = allContentJson.filter((f) => {
 
 const allSrcDataFiles = walkFiles(path.join(ROOT, 'src', 'data'), ['.ts', '.json']);
 const zhDataFiles = allSrcDataFiles.filter((f) => !f.replace(/\\/g, '/').includes('/lang/'));
+const hanziScriptFile = path.join(ROOT, 'src', 'utils', 'hanziScript.ts');
+if (fs.existsSync(hanziScriptFile)) zhDataFiles.push(hanziScriptFile);
 const jaDataFiles = allSrcDataFiles.filter((f) => /japanese/i.test(path.basename(f)));
 
 collectFromFiles([...zhContentFiles, ...zhDataFiles], zhSet);
@@ -101,7 +103,8 @@ for (let cp = 0x3000; cp <= 0x303f; cp++) {
   zhSet.add(cp);
   jaSet.add(cp);
 }
-for (let cp = 0x3040; cp <= 0x309f; cp++) jaSet.add(cp);
+for (let cp = 0x3041; cp <= 0x3096; cp++) jaSet.add(cp);
+for (let cp = 0x3099; cp <= 0x309f; cp++) jaSet.add(cp);
 for (let cp = 0x30a0; cp <= 0x30ff; cp++) jaSet.add(cp);
 
 const zhCodepoints = Array.from(zhSet).sort((a, b) => a - b);

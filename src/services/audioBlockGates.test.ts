@@ -23,6 +23,11 @@ import { buildFreeTierGenerationPlan, extractLangSpokenCatalog, parseCourseWordT
 // @ts-expect-error ESM audio source map script
 import { buildAudioSourceMap } from '../../scripts/build-audio-source-map.mjs';
 import {
+  extractWoff2CmapCodepoints,
+  verifyFontGlyphs,
+  // @ts-expect-error ESM YL-111 WOFF2 glyph coverage gate
+} from '../../scripts/verify-font-glyphs.mjs';
+import {
   checkZhLatinTextForViolations,
   findGluedPinyinTokensInText,
   findTraditionalCharsOpenCc,
@@ -912,5 +917,33 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(hasNonstandardErhua('wǒ de ér zi shí suì le.')).toBe(false);
     expect(hasNonstandardErhua('wèi nǚ ér hūn shì')).toBe(false);
     expect(hasNonstandardErhua('ér qiě cōng míng')).toBe(false);
+  }, 15_000);
+
+  it('Tab C (YL-111 / DT2-020): 4 file WOFF2 subset SC/JP phủ 100% cmap (0 thiếu glyph), đúng ngân sách <=300/250/550 KB & bắt cứng WOFF2 hỏng', () => {
+    const res = verifyFontGlyphs({ root: ROOT });
+    expect(res.ok).toBe(true);
+    expect(res.errors).toEqual([]);
+    expect(res.zhRequiredCount).toBeGreaterThanOrEqual(2000);
+    expect(res.jaRequiredCount).toBeGreaterThanOrEqual(1300);
+    expect(res.zhTotalBytes).toBeLessThanOrEqual(300 * 1024);
+    expect(res.jaTotalBytes).toBeLessThanOrEqual(250 * 1024);
+    expect(res.combinedBytes).toBeLessThanOrEqual(550 * 1024);
+    for (const fname of ['yubao-zh-sc-400.woff2', 'yubao-zh-sc-700.woff2', 'yubao-ja-jp-400.woff2', 'yubao-ja-jp-700.woff2']) {
+      expect(res.files[fname].exists).toBe(true);
+      expect(res.files[fname].missingCount).toBe(0);
+    }
+
+    // Xác minh trực tiếp các ký tự cốt lõi: đủ 9 bộ thủ CJK Supplement + 玉/玲 + Phồn thể hanziScript + shinjitai Nhật
+    const zhCmap = extractWoff2CmapCodepoints(fs.readFileSync(path.join(ROOT, 'src/assets/fonts/yubao-zh-sc-400.woff2')));
+    for (const ch of ['玉', '玲', '⺀', '⺈', '⺊', '⺌', '⺍', '⺮', '⺷', '⺺', '⺼', '這', '學']) {
+      expect(zhCmap.has(ch.codePointAt(0)!), `Missing ZH glyph ${ch}`).toBe(true);
+    }
+    const jaCmap = extractWoff2CmapCodepoints(fs.readFileSync(path.join(ROOT, 'src/assets/fonts/yubao-ja-jp-400.woff2')));
+    for (const ch of ['直', '海', '角', '次', '駅', '広', 'あ', 'ン']) {
+      expect(jaCmap.has(ch.codePointAt(0)!), `Missing JA glyph ${ch}`).toBe(true);
+    }
+
+    // Gieo thử buffer không phải WOFF2 -> cổng PHẢI ném lỗi cứng
+    expect(() => extractWoff2CmapCodepoints(Buffer.from('NOT_A_VALID_WOFF2_FILE_HEADER_00000000000000000000'))).toThrow(/WOFF2_INVALID_SIGNATURE/);
   }, 15_000);
 });
