@@ -305,7 +305,8 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
             .join('')}
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:12px;border-top:1.5px solid var(--ac-border);">
-          <a href="#/for-parents" class="btn btn-sm btn-comm" data-pr-for-parents>Dành cho phụ huynh</a>
+          <a href="#/parents" class="btn btn-sm btn-comm" data-pr-parent-area>Khu vực phụ huynh</a>
+          <a href="#/for-parents" class="btn btn-sm btn-soft" data-pr-for-parents>Dành cho phụ huynh</a>
           <button type="button" class="btn btn-sm btn-soft" data-pr-re-onboard>Chạy lại chọn nhóm tuổi & ngôn ngữ</button>
           <button type="button" class="btn btn-sm btn-soft" data-pr-reset-brain>Đặt lại mức độ thích ứng (IRT)</button>
           <button type="button" class="btn btn-sm btn-soft" data-pr-export>Tải file sao lưu JSON</button>

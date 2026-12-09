@@ -134,11 +134,13 @@ describe('DT2-003: Điểm dừng phiên theo band + màn hình nghỉ không ph
     await flush(30);
     expect(root.querySelector('[data-session-limit-chip]')?.textContent).toContain('8p');
 
-    // Làm 1 câu trước khi chạm mốc 8 phút
-    const optBtn = root.querySelector<HTMLButtonElement>('[data-duo-opt]');
-    expect(optBtn).not.toBeNull();
-    optBtn?.click();
-    await flush(20);
+    // Làm xong 1 câu (tương thích cả chế độ phản hồi 2 nấc YL-005) trước khi chạm mốc 8 phút
+    for (let tries = 0; tries < 4 && !document.querySelector('[data-duo-next]'); tries++) {
+      const enabledOpt = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-duo-opt]')).find((b) => !b.disabled);
+      expect(enabledOpt).not.toBeUndefined();
+      enabledOpt?.click();
+      await flush(20);
+    }
 
     // Tua đồng hồ phiên lên 8 phút 5 giây -> bấm Tiếp theo -> phải vào màn hình nghỉ
     now += 8 * 60_000 + 5_000;
@@ -182,8 +184,11 @@ describe('DT2-003: Điểm dừng phiên theo band + màn hình nghỉ không ph
     await flush(30);
     expect(root.querySelector('[data-session-limit-chip]')?.textContent).toContain('5p');
 
-    root.querySelector<HTMLButtonElement>('[data-ls-opt]')?.click();
-    await flush(20);
+    for (let tries = 0; tries < 4 && !document.querySelector('[data-ls-next]'); tries++) {
+      const enabledOpt = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-ls-opt]')).find((b) => !b.disabled);
+      enabledOpt?.click();
+      await flush(20);
+    }
 
     // Sau 5 phút -> dừng đúng mốc 5 phút do phụ huynh đặt (không phải mặc định 15 phút)
     now += 5 * 60_000;

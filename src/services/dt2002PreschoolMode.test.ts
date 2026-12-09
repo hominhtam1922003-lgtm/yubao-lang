@@ -182,8 +182,9 @@ describe('DT2-002: Chế độ band 4–6 (Audio-first, hình ảnh lớn >= 2cm
         // Kiểm tra target chạm chính >= 76px (~2cm) và có hình minh hoạ
         expect(parseInt(optBtns[0].style.minHeight || '0', 10)).toBeGreaterThanOrEqual(PRESCHOOL_TOUCH_MIN_PX);
         expect(optBtns[0].querySelector('[data-visual-cue]')).not.toBeNull();
-        // Bấm chọn phương án (kể cả nếu sai, cũng không bao giờ bị trừ Tim hay khoá!)
-        optBtns[0].click();
+        // Bấm chọn phương án còn mở (tương thích cả chế độ phản hồi 2 nấc YL-005 — không bao giờ bị trừ Tim hay khoá!)
+        const enabledOpt = Array.from(optBtns).find((b) => !b.disabled);
+        enabledOpt?.click();
         await flush(20);
       } else if (mpLefts.length > 0) {
         // Ghép đúng từng cặp theo data-mp-left === data-mp-right

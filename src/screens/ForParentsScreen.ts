@@ -33,7 +33,10 @@ export async function renderForParentsScreen(root: HTMLElement): Promise<() => v
             <h1 style="margin:6px 0 4px;font-size:25px;font-weight:800;color:var(--ac-ink);">Dành cho phụ huynh</h1>
             <div style="font-size:14px;color:var(--ac-muted);">Giải thích rõ Yubao Lang dạy gì, dữ liệu của con đi đâu và cách phụ huynh kiểm soát hoặc xoá toàn bộ dữ liệu.</div>
           </div>
-          <a href="#/profile" class="btn btn-sm btn-soft">Về Hồ sơ</a>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="#/parents" class="btn btn-sm btn-comm">Mở Khu vực phụ huynh →</a>
+            <a href="#/profile" class="btn btn-sm btn-soft">Về Hồ sơ</a>
+          </div>
         </div>
 
         ${

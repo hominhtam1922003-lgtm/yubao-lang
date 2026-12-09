@@ -224,7 +224,7 @@ export function renderAppShell(opts: {
           <div class="ac-sidebar-foot">
             <div data-shell-age-badge style="font-size:11.5px;font-weight:700;color:${agePolicy.badgeColor};background:${agePolicy.badgeBg};border:1px solid ${agePolicy.badgeColor}33;border-radius:10px;padding:6px 10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
               <span>${escapeHtml(agePolicy.shortLabelVi)}${isChildProfile ? ` · ${sessionLimitMin}p` : ''}</span>
-              <a href="#/profile" style="color:${agePolicy.badgeColor};font-weight:800;text-decoration:none;font-size:11px;">Đổi band →</a>
+              <a href="#/parents" style="color:${agePolicy.badgeColor};font-weight:800;text-decoration:none;font-size:11px;">Phụ huynh →</a>
             </div>
             <div style="display:flex;gap:8px;align-items:center;">
               ${

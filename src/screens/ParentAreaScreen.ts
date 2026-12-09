@@ -1,0 +1,434 @@
+/**
+ * Khu Vực Phụ Huynh (`ParentAreaScreen.ts` — DT2-006):
+ * - Luôn nằm sau Cổng phụ huynh (DT2-011): chưa vượt phép toán người lớn thì không hiển thị bảng điều khiển.
+ * - Quản lý nhiều hồ sơ con độc lập (thêm / chuyển / sửa nhóm tuổi / xoá hồ sơ, 0 nhiễu chéo FSRS/tiến độ).
+ * - Tổng kết tuần bản phụ huynh từ dữ kiện học có thật (0 điểm số/θ/XP xếp hạng, 0 đối thủ giả, rõ trạng thái "chưa đủ dữ kiện" khi < 2 buổi/tuần, kèm mục "Ba mẹ giúp con ôn ở nhà").
+ * - Đặt giới hạn thời gian mềm theo từng hồ sơ (nối thẳng DT2-003) & khoá nội dung/track + công tắc giọng nói theo band.
+ */
+
+import { renderAppShell } from '../components/AppShell';
+import {
+  generateParentGateChallenge,
+  isParentGateSessionUnlocked,
+  openParentGateModal,
+  verifyParentGateAnswer,
+} from '../components/ParentGateModal';
+import {
+  AGE_BANDS,
+  getAgeBandPolicy,
+  getAllAgeBandPolicies,
+  getEffectiveSessionLimitMinutes,
+  type AgeBand,
+} from '../services/ageBandPolicy';
+import type { CurriculumTrack } from '../services/db';
+import {
+  buildParentWeeklyReport,
+  createChildProfile,
+  deleteChildProfile,
+  describeLockedContentForProfile,
+  ensureFamilyRosterInitialized,
+  MAX_CHILD_PROFILES,
+  switchActiveChildProfile,
+  updateChildProfileControls,
+  type ParentWeeklyReport,
+} from '../services/parentProfileStore';
+import { ensureProgress, ensureSettings } from '../services/srsEngine';
+import { escapeHtml } from '../utils/html';
+
+const SESSION_LIMIT_PRESETS = [5, 8, 10, 15, 20, 25, 30] as const;
+
+export async function renderParentAreaScreen(root: HTMLElement): Promise<() => void> {
+  const [progress, settings] = await Promise.all([ensureProgress(), ensureSettings()]);
+  const body = renderAppShell({ root, progress, settings });
+
+  let unlocked = isParentGateSessionUnlocked();
+  let inlineChallenge = generateParentGateChallenge();
+  let gateErr = '';
+  let selectedReportProfileId: string | null = null;
+  let noticeMsg = '';
+  let noticeIsErr = false;
+
+  const renderLockedGate = () => {
+    body.innerHTML = `
+      <section class="clay-card" data-parent-area-locked style="max-width:480px;margin:20px auto 0;padding:28px 24px;">
+        <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Khu vực phụ huynh · Đang khoá</div>
+        <h1 style="margin:0 0 8px;font-size:23px;font-weight:800;color:var(--ac-ink);">Xác minh người lớn trước khi vào</h1>
+        <p style="margin:0 0 16px;font-size:14px;color:var(--ac-muted);line-height:1.55;">
+          Khu vực phụ huynh chứa hồ sơ các con, báo cáo tiến bộ tuần, giới hạn thời gian và khoá nội dung. Vui lòng giải nhanh phép toán dưới đây để mở khoá.
+        </p>
+
+        <div style="padding:16px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);text-align:center;margin-bottom:14px;">
+          <div style="font-size:12px;font-weight:700;color:var(--ac-muted);margin-bottom:4px;">Tính nhanh kết quả:</div>
+          <div data-pa-gate-question data-pa-gate-expected="${inlineChallenge.expectedAnswer}" style="font-size:28px;font-weight:800;color:var(--ac-ink);">
+            ${escapeHtml(inlineChallenge.questionText)}
+          </div>
+        </div>
+
+        <form data-pa-gate-form style="display:flex;flex-direction:column;gap:10px;">
+          <input
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            data-pa-gate-input
+            placeholder="Nhập kết quả số..."
+            style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:18px;font-weight:800;text-align:center;"
+          />
+          ${
+            gateErr
+              ? `<div data-pa-gate-error role="alert" style="padding:9px 12px;border-radius:10px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);color:var(--ac-err-deep);font-size:12.5px;font-weight:700;">${escapeHtml(gateErr)}</div>`
+              : ''
+          }
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap;">
+            <a href="#/for-parents" class="btn btn-sm btn-soft">Xem trang Dành cho phụ huynh</a>
+            <button type="submit" class="btn btn-comm" data-pa-gate-submit style="min-width:160px;">Mở Khu phụ huynh →</button>
+          </div>
+        </form>
+      </section>
+    `;
+
+    body.querySelector<HTMLFormElement>('[data-pa-gate-form]')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = body.querySelector<HTMLInputElement>('[data-pa-gate-input]')?.value ?? '';
+      if (verifyParentGateAnswer(inlineChallenge, raw)) {
+        unlocked = true;
+        gateErr = '';
+        void renderDashboard();
+      } else {
+        gateErr = 'Kết quả chưa đúng — vui lòng thử lại với phép toán mới nhé.';
+        inlineChallenge = generateParentGateChallenge();
+        renderLockedGate();
+      }
+    });
+  };
+
+  const renderReportCardHtml = (report: ParentWeeklyReport): string => {
+    const policy = getAgeBandPolicy(report.ageBand);
+    return `
+      <div data-pa-weekly-report data-report-profile="${escapeHtml(report.profileId)}" style="padding:18px;border-radius:16px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <div>
+            <div style="font-size:12px;font-weight:800;color:${policy.badgeColor};text-transform:uppercase;">Tổng kết tuần · ${escapeHtml(report.weekWindowLabelVi)}</div>
+            <h3 style="margin:2px 0 0;font-size:18px;font-weight:800;color:var(--ac-ink);">${escapeHtml(report.profileName)} (${escapeHtml(policy.shortLabelVi)})</h3>
+          </div>
+          <span class="yw-room-pill">${report.sessionsThisWeek} buổi trong tuần</span>
+        </div>
+
+        ${
+          report.insufficientData
+            ? `<div data-pa-insufficient-data style="padding:12px 14px;border-radius:12px;background:var(--ac-surface);border:1.5px solid var(--ac-border-strong);font-size:13.5px;font-weight:700;color:var(--ac-ink-2);margin-bottom:12px;">
+                ${escapeHtml(report.insufficientReasonVi ?? 'Chưa đủ dữ kiện để kết luận trong tuần này.')}
+              </div>`
+            : ''
+        }
+
+        <div style="margin-bottom:12px;">
+          <div style="font-size:13px;font-weight:800;color:var(--ac-brand-text);margin-bottom:6px;">Tiến bộ nổi bật</div>
+          <ul style="margin:0;padding-left:18px;display:grid;gap:5px;font-size:13.5px;color:var(--ac-ink-2);">
+            ${report.progressHighlightsVi.map((h) => `<li>${escapeHtml(h)}</li>`).join('')}
+          </ul>
+        </div>
+
+        ${
+          report.supportNotes.length > 0
+            ? `<div style="margin-bottom:12px;">
+                <div style="font-size:13px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">Điểm ba mẹ có thể đồng hành thêm</div>
+                <div style="display:grid;gap:8px;">
+                  ${report.supportNotes
+                    .map(
+                      (n) => `
+                    <div style="padding:10px 12px;border-radius:11px;background:var(--ac-surface);border:1px solid var(--ac-border);font-size:13px;color:var(--ac-ink-2);">
+                      <div>${escapeHtml(n.summaryVi)}</div>
+                      ${n.exampleVi ? `<div style="font-size:12.5px;font-weight:700;color:var(--ac-brand-text);margin-top:3px;">${escapeHtml(n.exampleVi)}</div>` : ''}
+                    </div>
+                  `,
+                    )
+                    .join('')}
+                </div>
+              </div>`
+            : ''
+        }
+
+        <div data-pa-home-activities style="padding:12px 14px;border-radius:12px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);">
+          <div style="font-size:13px;font-weight:800;color:var(--ac-brand-text);margin-bottom:6px;">Ba mẹ giúp con ôn ở nhà (không màn hình)</div>
+          <ul style="margin:0;padding-left:18px;display:grid;gap:5px;font-size:13px;color:var(--ac-ink-2);">
+            ${report.homeActivitiesVi.map((a) => `<li>${escapeHtml(a)}</li>`).join('')}
+          </ul>
+        </div>
+      </div>
+    `;
+  };
+
+  const renderDashboard = async () => {
+    const roster = await ensureFamilyRosterInitialized();
+    const targetReportId =
+      selectedReportProfileId && roster.profiles.some((p) => p.id === selectedReportProfileId)
+        ? selectedReportProfileId
+        : roster.activeProfileId ?? roster.profiles[0]?.id ?? null;
+    selectedReportProfileId = targetReportId;
+    const report = targetReportId ? await buildParentWeeklyReport(targetReportId) : null;
+    const selectedProfile = roster.profiles.find((p) => p.id === targetReportId) ?? roster.profiles[0];
+
+    body.innerHTML = `
+      <div data-parent-area-dashboard style="max-width:820px;margin:0 auto;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:18px;">
+          <div>
+            <span class="yw-room-pill" style="margin-bottom:6px;">Khu vực phụ huynh · Đã xác minh</span>
+            <h1 style="margin:4px 0 4px;font-size:24px;font-weight:800;color:var(--ac-ink);">Hồ sơ con, Báo cáo tuần & Kiểm soát độ tuổi</h1>
+            <div style="font-size:13.5px;color:var(--ac-muted);">Mỗi hồ sơ con có lịch ôn FSRS, từ vựng và tiến độ tách biệt hoàn toàn — không nhiễu chéo.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href="#/for-parents" class="btn btn-sm btn-soft">Minh bạch & Xoá dữ liệu</a>
+            <a href="#/path" class="btn btn-sm btn-comm">Về Lộ trình học</a>
+          </div>
+        </div>
+
+        ${
+          noticeMsg
+            ? `<div data-pa-notice role="status" style="padding:11px 14px;border-radius:13px;margin-bottom:14px;font-size:13px;font-weight:700;background:${noticeIsErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};border:1.5px solid ${noticeIsErr ? 'var(--ac-err)' : 'var(--ac-brand)'};color:${noticeIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};">${escapeHtml(noticeMsg)}</div>`
+            : ''
+        }
+
+        <!-- 1. QUẢN LÝ HỒ SƠ CON -->
+        <section class="clay-card" style="padding:20px;margin-bottom:18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+            <h2 style="margin:0;font-size:17px;font-weight:800;color:var(--ac-ink);">1. Hồ sơ con trên tài khoản này (${roster.profiles.length}/${MAX_CHILD_PROFILES})</h2>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:16px;" data-pa-profiles-grid>
+            ${roster.profiles
+              .map((p) => {
+                const isActive = roster.activeProfileId === p.id;
+                const isSelected = selectedProfile?.id === p.id;
+                const pol = getAgeBandPolicy(p.ageBand);
+                const effLimit = getEffectiveSessionLimitMinutes({
+                  ageBand: p.ageBand,
+                  sessionLimitMinutes: p.sessionLimitMinutes,
+                });
+                return `
+                  <div data-pa-profile-card="${escapeHtml(p.id)}" style="padding:14px;border-radius:14px;background:${isSelected ? 'var(--ac-brand-soft)' : 'var(--ac-bg-soft)'};border:2px solid ${isActive ? 'var(--ac-brand)' : isSelected ? 'var(--ac-border-strong)' : 'var(--ac-border)'};display:flex;flex-direction:column;gap:8px;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                      <span style="width:40px;height:40px;border-radius:12px;background:${p.avatarColor};color:#FFF;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;flex:none;">${escapeHtml(p.name[0]?.toUpperCase() || 'B')}</span>
+                      <div style="min-width:0;flex:1;">
+                        <div style="font-size:15px;font-weight:800;color:var(--ac-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.name)}</div>
+                        <div style="font-size:12px;color:var(--ac-muted);font-weight:600;">${escapeHtml(pol.shortLabelVi)} · Phiên ${effLimit}p</div>
+                      </div>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      ${
+                        isActive
+                          ? `<span class="yw-room-pill" style="padding:2px 8px;font-size:10.5px;">Đang học</span>`
+                          : `<button type="button" class="btn btn-sm btn-comm" data-pa-switch="${escapeHtml(p.id)}" style="padding:4px 10px;font-size:11.5px;">Chuyển sang hồ sơ này</button>`
+                      }
+                      <button type="button" class="btn btn-sm btn-soft" data-pa-select="${escapeHtml(p.id)}" style="padding:4px 10px;font-size:11.5px;">${isSelected ? 'Đang xem' : 'Báo cáo & Cài đặt'}</button>
+                      ${
+                        roster.profiles.length > 1
+                          ? `<button type="button" class="btn btn-sm btn-soft" data-pa-delete="${escapeHtml(p.id)}" style="padding:4px 8px;font-size:11.5px;color:var(--ac-err);">Xoá</button>`
+                          : ''
+                      }
+                    </div>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+
+          ${
+            roster.profiles.length < MAX_CHILD_PROFILES
+              ? `<form data-pa-create-form style="padding:14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px dashed var(--ac-border-strong);display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                  <input type="text" data-pa-new-name placeholder="Tên hồ sơ con mới (vd: Bé Bông)" required style="flex:1;min-width:170px;padding:9px 12px;border-radius:10px;border:1.5px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:13.5px;font-weight:700;" />
+                  <select data-pa-new-band aria-label="Nhóm tuổi hồ sơ mới" style="padding:9px 12px;border-radius:10px;border:1.5px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:13.5px;font-weight:700;">
+                    ${getAllAgeBandPolicies()
+                      .map((pol) => `<option value="${pol.band}">${escapeHtml(pol.labelVi)}</option>`)
+                      .join('')}
+                  </select>
+                  <button type="submit" class="btn btn-sm btn-comm" data-pa-create-btn>+ Thêm hồ sơ con</button>
+                </form>`
+              : ''
+          }
+        </section>
+
+        <!-- 2. BÁO CÁO TIẾN BỘ TUẦN (TỪ DỮ KIỆN HỌC THẬT) -->
+        <section class="clay-card" style="padding:20px;margin-bottom:18px;">
+          <h2 style="margin:0 0 12px;font-size:17px;font-weight:800;color:var(--ac-ink);">2. Tổng kết tuần dành cho phụ huynh</h2>
+          ${report ? renderReportCardHtml(report) : '<div style="color:var(--ac-muted);font-size:13.5px;">Chọn một hồ sơ con để xem báo cáo tuần.</div>'}
+        </section>
+
+        <!-- 3. GIỚI HẠN THỜI GIAN MỀM & KHOÁ NỘI DUNG THEO BAND -->
+        ${
+          selectedProfile
+            ? (() => {
+                const effLimit = getEffectiveSessionLimitMinutes({
+                  ageBand: selectedProfile.ageBand,
+                  sessionLimitMinutes: selectedProfile.sessionLimitMinutes,
+                });
+                const lockSummary = describeLockedContentForProfile(selectedProfile);
+                const bctChecked = lockSummary.bctLockedByBand || selectedProfile.lockedTracks.includes('bct');
+                const advChecked = lockSummary.advancedLockedByBand || selectedProfile.lockedTracks.includes('nang-cao');
+                return `
+                  <section class="clay-card" data-pa-controls-section style="padding:20px;margin-bottom:18px;">
+                    <h2 style="margin:0 0 4px;font-size:17px;font-weight:800;color:var(--ac-ink);">3. Giới hạn phiên & Khoá nội dung cho ${escapeHtml(selectedProfile.name)}</h2>
+                    <div style="font-size:13px;color:var(--ac-muted);margin-bottom:14px;">Thay đổi sẽ áp dụng ngay cho phiên học kế tiếp của hồ sơ này.</div>
+
+                    <div style="margin-bottom:14px;">
+                      <div style="font-size:13px;font-weight:800;color:var(--ac-ink);margin-bottom:7px;">Nhóm tuổi của hồ sơ:</div>
+                      <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                        ${AGE_BANDS.map((b) => {
+                          const pol = getAgeBandPolicy(b);
+                          return `<button type="button" class="btn btn-sm ${selectedProfile.ageBand === b ? 'btn-comm' : 'btn-soft'}" data-pa-set-band="${b}">${escapeHtml(pol.shortLabelVi)}</button>`;
+                        }).join('')}
+                      </div>
+                    </div>
+
+                    <div style="margin-bottom:16px;">
+                      <div style="font-size:13px;font-weight:800;color:var(--ac-ink);margin-bottom:7px;">Giới hạn thời gian phiên mềm (hiện tại: <strong>${effLimit} phút</strong>):</div>
+                      <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                        ${SESSION_LIMIT_PRESETS.map(
+                          (m) => `
+                          <button type="button" class="btn btn-sm ${effLimit === m ? 'btn-comm' : 'btn-soft'}" data-pa-set-limit="${m}">${m} phút</button>
+                        `,
+                        ).join('')}
+                      </div>
+                    </div>
+
+                    <div style="display:grid;gap:10px;padding-top:12px;border-top:1.5px solid var(--ac-border);">
+                      <div style="font-size:13px;font-weight:800;color:var(--ac-ink);">Khoá nội dung theo nhóm tuổi & phụ huynh:</div>
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:11px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+                        <div>
+                          <div style="font-size:13.5px;font-weight:700;color:var(--ac-ink);">Khoá lộ trình Công sở BCT (thương mại, hợp đồng)</div>
+                          <div style="font-size:12px;color:var(--ac-muted);">${lockSummary.bctLockedByBand ? 'Đã khoá tự động theo nhóm tuổi' : bctChecked ? 'Phụ huynh đang khoá bổ sung' : 'Đang mở cho hồ sơ người lớn'}</div>
+                        </div>
+                        <button type="button" class="btn btn-sm ${bctChecked ? 'btn-comm' : 'btn-soft'}" data-pa-toggle-lock="bct" ${lockSummary.bctLockedByBand ? 'disabled' : ''}>
+                          ${bctChecked ? 'Đang khoá' : 'Đang mở · Bấm khoá'}
+                        </button>
+                      </div>
+
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:11px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+                        <div>
+                          <div style="font-size:13.5px;font-weight:700;color:var(--ac-ink);">Khoá lộ trình Nâng cao</div>
+                          <div style="font-size:12px;color:var(--ac-muted);">${lockSummary.advancedLockedByBand ? 'Đã khoá tự động theo nhóm tuổi' : advChecked ? 'Phụ huynh đang khoá bổ sung' : 'Đang mở'}</div>
+                        </div>
+                        <button type="button" class="btn btn-sm ${advChecked ? 'btn-comm' : 'btn-soft'}" data-pa-toggle-lock="nang-cao" ${lockSummary.advancedLockedByBand ? 'disabled' : ''}>
+                          ${advChecked ? 'Đang khoá' : 'Đang mở · Bấm khoá'}
+                        </button>
+                      </div>
+
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:11px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+                        <div>
+                          <div style="font-size:13.5px;font-weight:700;color:var(--ac-ink);">Bảng xếp hạng so sánh</div>
+                          <div style="font-size:12px;color:var(--ac-muted);">${lockSummary.leaderboardDisabled ? 'Đã tắt hẳn cho hồ sơ trẻ em (0 đối thủ giả)' : 'Chỉ mở ở hồ sơ Người lớn'}</div>
+                        </div>
+                        <span class="yw-room-pill">${lockSummary.leaderboardDisabled ? 'Đã tắt an toàn' : 'Người lớn'}</span>
+                      </div>
+                    </div>
+                  </section>
+                `;
+              })()
+            : ''
+        }
+      </div>
+    `;
+
+    // Bindings
+    body.querySelector<HTMLFormElement>('[data-pa-create-form]')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nameVal = body.querySelector<HTMLInputElement>('[data-pa-new-name]')?.value ?? '';
+      const bandVal = (body.querySelector<HTMLSelectElement>('[data-pa-new-band]')?.value ?? '7-11') as AgeBand;
+      const res = await createChildProfile({ name: nameVal, ageBand: bandVal, activateNow: false });
+      noticeIsErr = !res.ok;
+      noticeMsg = res.ok
+        ? `Đã tạo hồ sơ con "${res.profile?.name}" độc lập hoàn toàn!`
+        : (res.error ?? 'Không thể tạo hồ sơ mới.');
+      if (res.ok && res.profile) {
+        selectedReportProfileId = res.profile.id;
+      }
+      await renderDashboard();
+    });
+
+    body.querySelectorAll<HTMLElement>('[data-pa-select]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        selectedReportProfileId = btn.dataset.paSelect ?? null;
+        await renderDashboard();
+      });
+    });
+
+    body.querySelectorAll<HTMLElement>('[data-pa-switch]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.paSwitch ?? '';
+        const res = await switchActiveChildProfile(id);
+        noticeIsErr = !res.ok;
+        noticeMsg = res.ok
+          ? 'Đã chuyển sang hồ sơ con mới — toàn bộ tiến độ & lịch ôn FSRS đã tách biệt hoàn toàn!'
+          : (res.error ?? 'Không chuyển được hồ sơ.');
+        selectedReportProfileId = id;
+        await renderDashboard();
+      });
+    });
+
+    body.querySelectorAll<HTMLElement>('[data-pa-delete]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.paDelete ?? '';
+        openParentGateModal({
+          actionLabelVi: 'xoá hồ sơ con này khỏi thiết bị',
+          requireFresh: true,
+          onPass: async () => {
+            const res = await deleteChildProfile(id);
+            noticeIsErr = !res.ok;
+            noticeMsg = res.ok ? 'Đã xoá hồ sơ con đã chọn.' : (res.error ?? 'Không thể xoá hồ sơ.');
+            await renderDashboard();
+          },
+        });
+      });
+    });
+
+    if (selectedProfile) {
+      body.querySelectorAll<HTMLElement>('[data-pa-set-band]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const band = btn.dataset.paSetBand as AgeBand;
+          const res = await updateChildProfileControls(selectedProfile.id, { ageBand: band });
+          noticeIsErr = !res.ok;
+          noticeMsg = res.ok
+            ? `Đã đổi nhóm tuổi của ${selectedProfile.name} sang ${getAgeBandPolicy(band).labelVi}.`
+            : (res.error ?? 'Không cập nhật được.');
+          await renderDashboard();
+        });
+      });
+
+      body.querySelectorAll<HTMLElement>('[data-pa-set-limit]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const minutes = Number(btn.dataset.paSetLimit) || 15;
+          const res = await updateChildProfileControls(selectedProfile.id, { sessionLimitMinutes: minutes });
+          noticeIsErr = !res.ok;
+          noticeMsg = res.ok
+            ? `Đã đặt giới hạn phiên mềm ${minutes} phút cho ${selectedProfile.name} (áp dụng ngay cho phiên kế tiếp).`
+            : (res.error ?? 'Không cập nhật được.');
+          await renderDashboard();
+        });
+      });
+
+      body.querySelectorAll<HTMLElement>('[data-pa-toggle-lock]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const trackId = btn.dataset.paToggleLock as CurriculumTrack;
+          const curSet = new Set<CurriculumTrack>(selectedProfile.lockedTracks);
+          if (curSet.has(trackId)) curSet.delete(trackId);
+          else curSet.add(trackId);
+          const res = await updateChildProfileControls(selectedProfile.id, {
+            lockedTracks: Array.from(curSet),
+          });
+          noticeIsErr = !res.ok;
+          noticeMsg = res.ok
+            ? `Đã cập nhật khoá nội dung cho ${selectedProfile.name}.`
+            : (res.error ?? 'Không cập nhật được.');
+          await renderDashboard();
+        });
+      });
+    }
+  };
+
+  if (unlocked) {
+    await renderDashboard();
+  } else {
+    renderLockedGate();
+  }
+
+  return () => {};
+}
