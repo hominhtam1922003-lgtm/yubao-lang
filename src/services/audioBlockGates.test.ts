@@ -27,6 +27,7 @@ import {
   findTraditionalCharsOpenCc,
   verifyAllContentReadings,
   verifyEnIpaEntry,
+  verifyExerciseOptionsUnique,
   verifyJaRomajiTchi,
   verifyJaSentenceReading,
   verifyJaVaRowConvention,
@@ -841,5 +842,24 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(zheWord.meaningVi).not.toContain('nước cờ');
     expect(zheWord.meaningVi).not.toContain('chiêu trò');
     expect(zheWord.meaningVi).toContain('trợ từ');
+  }, 15_000);
+
+  it('Tab C (YL-022 · YL-024 · YL-025): 0 phương án trùng trong 688 câu bài tập, tách nghĩa 脚/腿 stage-3 & sửa gloss 感冒 w4-064', () => {
+    const all = verifyAllContentReadings({ root: ROOT });
+    expect(all.yl022.ok).toBe(true);
+    expect(all.yl022.exercisesChecked).toBeGreaterThanOrEqual(680);
+    expect(all.yl022.errors).toEqual([]);
+    expect(all.yl024_025.ok).toBe(true);
+    expect(all.yl024_025.errors).toEqual([]);
+
+    // Gieo thử câu có 2 option trùng khác hoa/thường -> cổng PHẢI ĐỎ
+    const dup = verifyExerciseOptionsUnique({
+      options: [
+        { label: 'hội chợ triển lãm', value: 'hội chợ triển lãm' },
+        { label: 'Hội chợ triển lãm', value: 'Hội chợ triển lãm' },
+      ],
+    });
+    expect(dup.ok).toBe(false);
+    expect(dup.issues.some((s: string) => s.startsWith('DUPLICATE_OPTION_'))).toBe(true);
   }, 15_000);
 });

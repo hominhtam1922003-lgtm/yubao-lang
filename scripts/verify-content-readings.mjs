@@ -865,6 +865,78 @@ export function checkZhLatinPolicy({ root = DEFAULT_ROOT } = {}) {
   };
 }
 
+// =========================================================================
+// 11. YL-022 — Hard gate: 0 duplicate options (label/value case-folded) across all lessons.json
+// =========================================================================
+export function verifyExerciseOptionsUnique(ex) {
+  const opts = Array.isArray(ex?.options) ? ex.options : [];
+  const issues = [];
+  if (opts.length < 2) return { ok: true, issues };
+  const seenLabels = new Set();
+  const seenValues = new Set();
+  for (const o of opts) {
+    const label = (typeof o === 'string' ? o : String(o?.label ?? '')).trim().toLowerCase();
+    const value = (typeof o === 'string' ? o : String(o?.value ?? o?.label ?? '')).trim().toLowerCase();
+    if (label && seenLabels.has(label)) issues.push(`DUPLICATE_OPTION_LABEL:${label}`);
+    if (value && seenValues.has(value)) issues.push(`DUPLICATE_OPTION_VALUE:${value}`);
+    if (label) seenLabels.add(label);
+    if (value) seenValues.add(value);
+  }
+  return { ok: issues.length === 0, issues };
+}
+
+export function checkAllLessonsUniqueOptions({ root = DEFAULT_ROOT } = {}) {
+  const errors = [];
+  let exercisesChecked = 0;
+  function walk(dir, out = []) {
+    if (!fs.existsSync(dir)) return out;
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p, out);
+      else if (e.name === 'lessons.json') out.push(p);
+    }
+    return out;
+  }
+  for (const abs of walk(path.join(root, 'content'))) {
+    const rel = path.relative(root, abs).replace(/\\/g, '/');
+    const lessons = JSON.parse(fs.readFileSync(abs, 'utf8'));
+    for (const l of Array.isArray(lessons) ? lessons : []) {
+      for (const ex of l.exercises || []) {
+        if (!Array.isArray(ex.options) || ex.options.length === 0) continue;
+        exercisesChecked++;
+        const res = verifyExerciseOptionsUnique(ex);
+        if (!res.ok) errors.push({ file: rel, lessonId: l.id, exerciseId: ex.id, issues: res.issues });
+      }
+    }
+  }
+  return { ok: errors.length === 0, exercisesChecked, errors };
+}
+
+// =========================================================================
+// 12. YL-024 + YL-025 — Hard gate: distinct glosses for 脚/腿 in same stage + accurate 感冒 gloss
+// =========================================================================
+export function checkZhGlossSafety({ root = DEFAULT_ROOT } = {}) {
+  const errors = [];
+  const s3Path = path.join(root, 'content/stage-3/words.json');
+  if (fs.existsSync(s3Path)) {
+    const s3 = JSON.parse(fs.readFileSync(s3Path, 'utf8'));
+    const jiao = s3.find((w) => w.hanzi === '脚');
+    const tui = s3.find((w) => w.hanzi === '腿');
+    if (jiao && tui && String(jiao.meaningVi || '').trim().toLowerCase() === String(tui.meaningVi || '').trim().toLowerCase()) {
+      errors.push({ code: 'YL024_DUPLICATE_JIAO_TUI_GLOSS', jiao: jiao.meaningVi, tui: tui.meaningVi });
+    }
+  }
+  const s4Path = path.join(root, 'content/stage-4/words.json');
+  if (fs.existsSync(s4Path)) {
+    const s4 = JSON.parse(fs.readFileSync(s4Path, 'utf8'));
+    const ganmao = s4.find((w) => w.id === 'w4-064' || w.hanzi === '感冒');
+    if (ganmao && /hứng thú/i.test(String(ganmao.meaningVi || '') + ' ' + String(ganmao.mnemonic || ''))) {
+      errors.push({ code: 'YL025_GANMAO_MISLEADING_GLOSS', id: ganmao.id, meaningVi: ganmao.meaningVi });
+    }
+  }
+  return { ok: errors.length === 0, errors };
+}
+
 export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2017 = checkEnIpaAgainstCmudict({ root });
   const yl028 = checkZhPinyinIntegrity({ root });
@@ -876,9 +948,14 @@ export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2035 = checkTrackReadingsKnownPercent({ root });
   const yl046 = checkZhTone3Catalog({ root });
   const yl048 = checkZhLatinPolicy({ root });
+  const yl022 = checkAllLessonsUniqueOptions({ root });
+  const yl024_025 = checkZhGlossSafety({ root });
 
-  const ok = dt2017.ok && yl028.ok && yl029.ok && dt2030.ok && yl073.ok && dt2032.ok && dt2034.ok && dt2035.ok && yl046.ok && yl048.ok;
-  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048 };
+  const ok =
+    dt2017.ok && yl028.ok && yl029.ok && dt2030.ok && yl073.ok &&
+    dt2032.ok && dt2034.ok && dt2035.ok && yl046.ok && yl048.ok &&
+    yl022.ok && yl024_025.ok;
+  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025 };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -896,6 +973,8 @@ if (isMain) {
     dt2035_trackKnownPercent: { checked: res.dt2035.checked, flat100Count: res.dt2035.flat100Count, errors: res.dt2035.errors.length },
     yl046_zhTone3Catalog: { total: res.yl046.total, deep: res.yl046.deep, shallow: res.yl046.shallow, reject: res.yl046.reject, haoDipSt: res.yl046.haoDipSt, errors: res.yl046.errors.length },
     yl048_zhLatinPolicy: { fieldsChecked: res.yl048.fieldsChecked, allowedExceptions: res.yl048.allowedExceptionsCount, violations: res.yl048.violations.length },
+    yl022_uniqueOptions: { exercisesChecked: res.yl022.exercisesChecked, errors: res.yl022.errors.length },
+    yl024_025_zhGlossSafety: { errors: res.yl024_025.errors.length },
   }, null, 2));
   if (!res.ok) {
     if (res.dt2017.errors.length) console.error('[DT2-017 errors]:', res.dt2017.errors.slice(0, 15));
@@ -911,7 +990,9 @@ if (isMain) {
     if (res.dt2035.errors.length) console.error('[DT2-035 track knownPercent errors]:', res.dt2035.errors.slice(0, 15));
     if (res.yl046.errors.length) console.error('[YL-046 ZH Tone 3 catalog errors]:', res.yl046.errors);
     if (res.yl048.violations.length) console.error('[YL-048 ZH Latin policy violations]:', res.yl048.violations.slice(0, 15));
+    if (res.yl022.errors.length) console.error('[YL-022 duplicate exercise options]:', res.yl022.errors);
+    if (res.yl024_025.errors.length) console.error('[YL-024/025 ZH gloss safety errors]:', res.yl024_025.errors);
     process.exit(1);
   }
-  console.log('[qa:readings] PASS — DT2-017, YL-028, YL-029, DT2-030, YL-073, DT2-031/032, DT2-034, DT2-035, YL-046, YL-048 all green.');
+  console.log('[qa:readings] PASS — DT2-017, YL-028, YL-029, DT2-030, YL-073, DT2-031/032, DT2-034, DT2-035, YL-046, YL-048, YL-022, YL-024/025 all green.');
 }
