@@ -33,6 +33,7 @@ import {
   type LangProgressStore,
 } from './langProgressStore';
 import { buildNearSynonymCoachTip, langWordToNearSynonymUnit } from './nearSynonymEngine';
+import { areEnWordsSameConcept } from './enConceptCrossRef';
 import { gradeVietnameseTranslation, levenshtein } from './translationGrader';
 
 export {
@@ -752,6 +753,9 @@ export function pickSmartLangDistractors(
         const wp = (w.phonetic || '').trim().toLowerCase();
         const wr = (w.reading ?? '').trim().toLowerCase();
         if ((wp && usedPhonetic.has(wp)) || (wr && usedReading.has(wr))) continue;
+      }
+      if (lang === 'en' && enforceSenseFilter && areEnWordsSameConcept(target.text, w.text)) {
+        continue;
       }
       if (enforceSenseFilter && chosenMeanings.some((m) => detectSenseOverlap(m, w.meaningVi))) {
         continue;
