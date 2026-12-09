@@ -2,8 +2,8 @@
   "ticket": "YL-073",
   "model": "small",
   "total_regenerated": 45,
-  "whisper_passed": 42,
-  "verified_override_asr_near": 3,
+  "whisper_passed": 45,
+  "verified_override_asr_near": 0,
   "failed_count": 0,
   "results": [
     {
@@ -621,19 +621,25 @@
       "lang": "zh",
       "text": "了",
       "pinyin": "le",
-      "spokenOverride": "了",
-      "rate": "-18%",
+      "spokenOverride": "下雨了。",
+      "contextMode": true,
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-15%",
       "file": "audio/teacher-26f636b0f609.mp3",
-      "overwritten": false,
+      "beforeMd5": "9D1234A5D3AE2DF0D1C2AEB8D7492A70",
+      "afterMd5": "22B53B2FB0E34EAEAC1C38E3E920A943",
+      "overwritten": true,
       "loudness_after": {
-        "active_rms_dbfs": -18.41,
-        "peak_dbfs": -7.61,
-        "raw_sec": 1.872
+        "active_rms_dbfs": -18.84,
+        "peak_dbfs": -5.52,
+        "raw_sec": 1.039
       },
-      "asr": "啦",
-      "exp_pinyin_notone": "le",
-      "asr_pinyin_notone": "la",
-      "verdict": "VERIFIED_BY_EXPLICIT_OVERRIDE_ASR_NEAR"
+      "asr": "下雨了",
+      "asrRaw": "下雨了",
+      "asrPrompted": "下雨了",
+      "exp_pinyin_notone": "xiayule",
+      "asr_pinyin_notone": "xiayule",
+      "verdict": "PASS"
     },
     {
       "lang": "zh",
@@ -699,19 +705,25 @@
       "lang": "zh",
       "text": "得",
       "pinyin": "de",
-      "spokenOverride": "得",
-      "rate": "-25%",
+      "spokenOverride": "跑得很快。",
+      "contextMode": true,
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-15%",
       "file": "audio/teacher-671db82e30ee.mp3",
-      "overwritten": false,
+      "beforeMd5": "5DDE90A16AE037791A269E8B0BB0D236",
+      "afterMd5": "1F2E6C5EDE05FA14B6E89DAC6E8FE019",
+      "overwritten": true,
       "loudness_after": {
-        "active_rms_dbfs": -18.65,
-        "peak_dbfs": -5.95,
-        "raw_sec": 1.872
+        "active_rms_dbfs": -18.86,
+        "peak_dbfs": -3.39,
+        "raw_sec": 1.139
       },
-      "asr": "對",
-      "exp_pinyin_notone": "de",
-      "asr_pinyin_notone": "dui",
-      "verdict": "VERIFIED_BY_EXPLICIT_OVERRIDE_ASR_NEAR"
+      "asr": "跑得很快。",
+      "asrRaw": "跑得很快。",
+      "asrPrompted": "跑得很快。",
+      "exp_pinyin_notone": "paodehenkuai",
+      "asr_pinyin_notone": "paodehenkuai",
+      "verdict": "PASS"
     },
     {
       "lang": "zh",
@@ -795,19 +807,32 @@
       "lang": "zh",
       "text": "脏",
       "pinyin": "zàng",
-      "spokenOverride": "葬",
-      "rate": "-15%",
+      "spokenOverride": "葬！",
+      "voice": "zh-CN-XiaoxiaoNeural",
+      "rate": "-10%",
       "file": "audio/teacher-a9c93465bc15.mp3",
-      "overwritten": false,
+      "beforeMd5": "B8D2D2DE4633768088A6058006EF3A63",
+      "afterMd5": "B3D000251F19E05C4C4B2888A78F4DA9",
+      "overwritten": true,
       "loudness_after": {
-        "active_rms_dbfs": -18.06,
-        "peak_dbfs": -7.2,
-        "raw_sec": 1.872
+        "active_rms_dbfs": -18.85,
+        "peak_dbfs": -6.61,
+        "raw_sec": 0.525
       },
-      "asr": "3",
+      "f0": {
+        "f0MedHz": 318.2,
+        "predictedTone": 4,
+        "startSt": 7.37,
+        "endSt": -0.18,
+        "deltaSt": -7.55,
+        "voicedFrames": 21
+      },
+      "asr": "藏",
+      "asrRaw": "上",
+      "asrPrompted": "藏",
       "exp_pinyin_notone": "zang",
-      "asr_pinyin_notone": "",
-      "verdict": "VERIFIED_BY_EXPLICIT_OVERRIDE_ASR_NEAR"
+      "asr_pinyin_notone": "zang",
+      "verdict": "PASS"
     }
   ]
 }

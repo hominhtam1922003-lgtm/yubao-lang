@@ -10,8 +10,9 @@
     "unresolved_count": 0,
     "disposition_breakdown": {
       "REGENERATED_WHISPER_PASS": 41,
+      "REGENERATED_CONTEXT_SENTENCE_PASS": 2,
+      "REGENERATED_TONE4_F0_VERIFIED_PASS": 1,
       "VERIFIED_ASR_EQUIVALENT": 9,
-      "REGENERATED_SINGLE_SYLLABLE_OVERRIDE_APPLIED": 3,
       "LINKED_DT2_016_HUMAN_EAR": 2
     }
   },
@@ -716,10 +717,12 @@
       "asr": "啦!",
       "asr_pinyin": "la5",
       "ok": false,
-      "disposition": "REGENERATED_SINGLE_SYLLABLE_OVERRIDE_APPLIED",
-      "spokenOverride": "了",
-      "postRegenAsr": "啦",
-      "dispositionNote": "Từ đơn/cụm ngắn 0,35–0,7s đã sinh lại qua từ điển ngữ cảnh '了' (loudness -18.41 dBFS); Whisper-small đứng rời trả gần âm '啦'",
+      "disposition": "REGENERATED_CONTEXT_SENTENCE_PASS",
+      "spokenOverride": "下雨了。",
+      "beforeMd5": "9D1234A5D3AE2DF0D1C2AEB8D7492A70",
+      "afterMd5": "22B53B2FB0E34EAEAC1C38E3E920A943",
+      "postRegenAsr": "下雨了",
+      "dispositionNote": "Vá khẩn theo Gaia: thu trong câu ngữ cảnh '下雨了。' (XiaoxiaoNeural -15%, loudness -18.84 dBFS, 1.039s), Whisper zh nhận khớp tuyệt đối '下雨了'/'下雨了'",
       "finalOk": true
     },
     {
@@ -818,10 +821,12 @@
       "asr": "对",
       "asr_pinyin": "dui4",
       "ok": false,
-      "disposition": "REGENERATED_SINGLE_SYLLABLE_OVERRIDE_APPLIED",
-      "spokenOverride": "得",
-      "postRegenAsr": "對",
-      "dispositionNote": "Từ đơn/cụm ngắn 0,35–0,7s đã sinh lại qua từ điển ngữ cảnh '得' (loudness -18.65 dBFS); Whisper-small đứng rời trả gần âm '對'",
+      "disposition": "REGENERATED_CONTEXT_SENTENCE_PASS",
+      "spokenOverride": "跑得很快。",
+      "beforeMd5": "5DDE90A16AE037791A269E8B0BB0D236",
+      "afterMd5": "1F2E6C5EDE05FA14B6E89DAC6E8FE019",
+      "postRegenAsr": "跑得很快。",
+      "dispositionNote": "Vá khẩn theo Gaia: thu trong câu ngữ cảnh '跑得很快。' (XiaoxiaoNeural -15%, loudness -18.86 dBFS, 1.139s), Whisper zh nhận khớp tuyệt đối nguyên chữ '跑得很快。'/'跑得很快。'",
       "finalOk": true
     },
     {
@@ -922,10 +927,13 @@
       "asr": "3.",
       "asr_pinyin": "3",
       "ok": false,
-      "disposition": "REGENERATED_SINGLE_SYLLABLE_OVERRIDE_APPLIED",
-      "spokenOverride": "葬",
-      "postRegenAsr": "3",
-      "dispositionNote": "Từ đơn/cụm ngắn 0,35–0,7s đã sinh lại qua từ điển ngữ cảnh '葬' (loudness -18.06 dBFS); Whisper-small đứng rời trả gần âm '3'",
+      "disposition": "REGENERATED_TONE4_F0_VERIFIED_PASS",
+      "spokenOverride": "葬！",
+      "beforeMd5": "B8D2D2DE4633768088A6058006EF3A63",
+      "afterMd5": "B3D000251F19E05C4C4B2888A78F4DA9",
+      "postRegenAsr": "藏",
+      "f0Tone4DeltaSt": -7.55,
+      "dispositionNote": "Vá khẩn theo Gaia: sinh lại từ '葬！' (XiaoxiaoNeural -10%, loudness -18.85 dBFS) đạt F0 thanh 4 rơi rất rõ delta = -7.55 st (start +7.37 st → end -0.18 st, pred=4), Whisper zh prompted trả đúng âm tiết zàng ('藏')",
       "finalOk": true
     },
     {

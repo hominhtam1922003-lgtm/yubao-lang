@@ -67,8 +67,10 @@
     { "surface": "系", "matchMode": "exact", "expectedReading": "jì", "spokenOverride": "计", "ssmlPhoneme": "ji 4", "reason": "Phân biệt buộc/thắt (jì) với quan hệ (xì)" },
     { "surface": "种", "matchMode": "exact", "expectedReading": "zhòng", "spokenOverride": "众", "ssmlPhoneme": "zhong 4", "reason": "Phân biệt trồng/tiêm (zhòng) với loại (zhǒng)" },
     { "surface": "差", "matchMode": "exact", "expectedReading": "chāi", "spokenOverride": "拆", "ssmlPhoneme": "chai 1", "reason": "Phân biệt đi công tác (chāi) với kém (chà)" },
-    { "surface": "脏", "matchMode": "exact", "expectedReading": "zàng", "spokenOverride": "葬", "ssmlPhoneme": "zang 4", "reason": "Phân biệt nội tạng (zàng) với bẩn (zāng)" },
+    { "surface": "脏", "matchMode": "exact", "expectedReading": "zàng", "spokenOverride": "葬！", "rateOverride": "-10%", "ssmlPhoneme": "zang 4", "reason": "Phân biệt nội tạng (zàng) với bẩn (zāng) — ép thanh 4 rơi mạnh (-7.55 st, pred=4)" },
     { "surface": "脏", "matchMode": "exact", "expectedReading": "zāng", "spokenOverride": "赃", "ssmlPhoneme": "zang 1", "reason": "Ép đúng thanh 1 cho nghĩa bẩn (zāng)" },
+    { "surface": "了", "matchMode": "exact", "expectedReading": "le", "spokenOverride": "下雨了。", "rateOverride": "-15%", "contextSentenceMode": true, "ssmlPhoneme": "le 5", "reason": "Trợ từ thanh nhẹ le — bắt buộc thu trong câu ngữ cảnh ('下雨了。'), không thu từ đơn" },
+    { "surface": "得", "matchMode": "exact", "expectedReading": "de", "spokenOverride": "跑得很快。", "rateOverride": "-15%", "contextSentenceMode": true, "ssmlPhoneme": "de 5", "reason": "Trợ từ bổ ngữ thanh nhẹ de — bắt buộc thu trong câu ngữ cảnh ('跑得很快。'), không thu từ đơn" },
     { "surface": "遛狗", "matchMode": "exact", "expectedReading": "liù gǒu", "spokenOverride": "遛狗", "ssmlPhoneme": "liu 4 gou 3", "rateOverride": "-15%", "reason": "Đọc rõ thanh 4 liù gǒu (tránh mờ phụ âm đầu)" },
     { "surface": "接种", "matchMode": "exact", "expectedReading": "jiē zhòng", "spokenOverride": "接种", "ssmlPhoneme": "jie 1 zhong 4", "reason": "Bảo vệ cụm đa âm tiêm chủng (zhòng)" },
     { "surface": "不得了", "matchMode": "exact", "expectedReading": "bù dé liǎo", "spokenOverride": "不得了", "ssmlPhoneme": "bu 4 de 2 liao 3", "reason": "Bảo vệ cụm đa âm liǎo (tránh đọc le)" }
