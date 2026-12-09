@@ -70,6 +70,13 @@ function installCleanStorage() {
 }
 
 const flush = (ms = 25) => new Promise((r) => setTimeout(r, ms));
+async function waitUntil(pred: () => boolean | Promise<boolean>, timeoutMs = 4000, stepMs = 20): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (await pred()) return;
+    await flush(stepMs);
+  }
+}
 
 describe('DT2-007: Quyền riêng tư giọng nói Web Speech (Apple/Google) + màn hình đồng ý + công tắc phụ huynh', () => {
   let root: HTMLElement;
@@ -88,11 +95,13 @@ describe('DT2-007: Quyền riêng tư giọng nói Web Speech (Apple/Google) + m
     root = document.getElementById('app') as HTMLElement;
   });
 
-  afterEach(() => {
+  afterEach(async () => {
     stopRouter();
+    await waitForRouterIdle();
     closeVoiceConsentModal();
     closeParentGateModal();
     resetParentGateSession();
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
@@ -173,7 +182,7 @@ describe('DT2-007: Quyền riêng tư giọng nói Web Speech (Apple/Google) + m
     root.querySelector<HTMLFormElement>('[data-pa-gate-form]')?.dispatchEvent(
       new Event('submit', { bubbles: true, cancelable: true }),
     );
-    await flush(60);
+    await waitUntil(() => Boolean(root.querySelector('[data-pa-voice-desc]')));
 
     // Mặc định đang tắt an toàn
     const descBefore = root.querySelector('[data-pa-voice-desc]')?.textContent ?? '';
@@ -181,14 +190,14 @@ describe('DT2-007: Quyền riêng tư giọng nói Web Speech (Apple/Google) + m
 
     // Phụ huynh bấm bật -> cập nhật sang Đang bật (nêu rõ Apple/Google) và lưu vào live settings
     root.querySelector<HTMLButtonElement>('[data-pa-toggle-voice]')?.click();
-    await flush(60);
+    await waitUntil(() => Boolean(root.querySelector('[data-pa-voice-desc]')?.textContent?.includes('Apple')));
     expect(root.querySelector('[data-pa-voice-desc]')?.textContent).toContain('Apple');
     expect(root.querySelector('[data-pa-voice-desc]')?.textContent).toContain('Google');
     expect((await ensureSettings()).voiceCloudAllowed).toBe(true);
 
     // Bấm tắt lại -> trở về false (an toàn)
     root.querySelector<HTMLButtonElement>('[data-pa-toggle-voice]')?.click();
-    await flush(60);
+    await waitUntil(() => Boolean(root.querySelector('[data-pa-voice-desc]')?.textContent?.includes('Đang tắt an toàn')));
     expect((await ensureSettings()).voiceCloudAllowed).toBe(false);
   }, 15000);
 

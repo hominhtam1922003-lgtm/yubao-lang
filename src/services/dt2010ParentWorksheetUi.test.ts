@@ -50,6 +50,13 @@ function installCleanStorage() {
 }
 
 const flush = (ms = 30) => new Promise((r) => setTimeout(r, ms));
+async function waitUntil(pred: () => boolean | Promise<boolean>, timeoutMs = 4000, stepMs = 20): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (await pred()) return;
+    await flush(stepMs);
+  }
+}
 
 describe('DT2-010 (UI DOM): Nút in phiếu ôn ở nhà trên ParentAreaScreen đọc đúng dữ kiện theo hồ sơ con đang chọn', () => {
   let root: HTMLElement;
@@ -124,7 +131,7 @@ describe('DT2-010 (UI DOM): Nút in phiếu ôn ở nhà trên ParentAreaScreen 
     root.querySelector<HTMLFormElement>('[data-pa-gate-form]')?.dispatchEvent(
       new Event('submit', { bubbles: true, cancelable: true }),
     );
-    await flush(60);
+    await waitUntil(() => Boolean(root.querySelector('[data-pa-worksheet-box]')));
 
     // Chặn & thu Blob HTML thật khi bấm nút In phiếu ôn
     const capturedBlobs: Blob[] = [];
@@ -146,7 +153,7 @@ describe('DT2-010 (UI DOM): Nút in phiếu ôn ở nhà trên ParentAreaScreen 
     const printBtnAn = root.querySelector<HTMLButtonElement>(`[data-pa-print-worksheet="${childAnId}"]`);
     expect(printBtnAn).not.toBeNull();
     printBtnAn?.click();
-    await flush(60);
+    await waitUntil(() => capturedBlobs.length >= 1 && Boolean(root.querySelector('[data-pa-notice]')));
 
     expect(openSpy).toHaveBeenCalledTimes(1);
     expect(openSpy).toHaveBeenLastCalledWith('blob:test-worksheet-1', '_blank', 'noopener,noreferrer');
@@ -165,7 +172,7 @@ describe('DT2-010 (UI DOM): Nút in phiếu ôn ở nhà trên ParentAreaScreen 
     const selectBinhBtn = root.querySelector<HTMLButtonElement>(`[data-pa-select="${childBinhId}"]`);
     expect(selectBinhBtn).not.toBeNull();
     selectBinhBtn?.click();
-    await flush(60);
+    await waitUntil(() => root.querySelector<HTMLElement>('[data-pa-worksheet-box]')?.dataset.worksheetProfile === childBinhId);
 
     const wsBoxBinh = root.querySelector<HTMLElement>('[data-pa-worksheet-box]');
     expect(wsBoxBinh?.dataset.worksheetProfile).toBe(childBinhId);
@@ -176,7 +183,7 @@ describe('DT2-010 (UI DOM): Nút in phiếu ôn ở nhà trên ParentAreaScreen 
     const printBtnBinh = root.querySelector<HTMLButtonElement>(`[data-pa-print-worksheet="${childBinhId}"]`);
     expect(printBtnBinh).not.toBeNull();
     printBtnBinh?.click();
-    await flush(60);
+    await waitUntil(() => capturedBlobs.length >= 2 && Boolean(root.querySelector('[data-pa-notice]')?.textContent?.toLowerCase().includes('chưa có từ cần ôn')));
 
     expect(openSpy).toHaveBeenCalledTimes(2);
     expect(capturedBlobs.length).toBe(2);

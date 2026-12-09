@@ -8,8 +8,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { openAuthModal, closeAuthModal } from '../components/AuthModal';
+import { closeParentGateModal, resetParentGateSession } from '../components/ParentGateModal';
 import { startRouter, stopRouter, waitForRouterIdle } from '../router';
+import { setAuthUserForTests, setCloudTransportForTests } from '../services/authService';
 import { resetDbHandle } from '../services/db';
+import { clearFamilyRosterForTests } from '../services/parentProfileStore';
+import { resetStorageDiagnosticsForTests } from '../services/storageGuard';
+import { resetBrainStoreForTests } from '../services/yubaoBrain';
 
 // Mock canvas-confetti để chạy sạch trong happy-dom (không có canvas 2D context)
 vi.mock('canvas-confetti', () => ({ default: vi.fn() }));
@@ -68,6 +73,23 @@ async function flushAsync(ms = 40) {
   await new Promise((r) => setTimeout(r, ms));
 }
 
+/** Điều hướng hash và chờ deterministically cho tới khi router + dynamic import + render hoàn tất hẳn. */
+async function navigateAndWait(hash: string): Promise<void> {
+  window.location.hash = hash;
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
+  await waitForRouterIdle();
+}
+
+/** Chờ điều kiện DOM xuất hiện (có giới hạn thời gian) thay cho sleep cố định dễ trượt khi chạy song song tải cao. */
+async function waitForCondition(predicate: () => boolean, timeoutMs = 4000, stepMs = 15): Promise<boolean> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (predicate()) return true;
+    await flushAsync(stepMs);
+  }
+  return predicate();
+}
+
 function installCleanStorage() {
   const map = new Map<string, string>();
   const store: Storage = {
@@ -99,23 +121,41 @@ describe('DOM Chaos E2E — Render thật toàn bộ 19 màn hình & 5 môi trư
   let root: HTMLElement;
 
   beforeEach(() => {
+    stopRouter();
+    vi.unstubAllGlobals();
     resetDbHandle();
+    resetStorageDiagnosticsForTests();
+    resetParentGateSession();
+    closeParentGateModal();
+    clearFamilyRosterForTests();
+    setCloudTransportForTests(null);
+    setAuthUserForTests(null);
+    resetBrainStoreForTests();
+    Object.defineProperty(window, 'isSecureContext', { value: true, configurable: true });
+    delete (window as unknown as { SpeechRecognition?: unknown }).SpeechRecognition;
     installCleanStorage();
     document.body.innerHTML = '<div id="app"></div>';
     root = document.getElementById('app') as HTMLElement;
     installDiskFetch();
   });
 
-  afterEach(() => {
+  afterEach(async () => {
     stopRouter();
+    await waitForRouterIdle();
     closeAuthModal();
+    closeParentGateModal();
+    resetParentGateSession();
     document.querySelectorAll('.feedback-bar, .yw-guidebook-modal').forEach((e) => e.remove());
+    Object.defineProperty(window, 'isSecureContext', { value: true, configurable: true });
+    delete (window as unknown as { SpeechRecognition?: unknown }).SpeechRecognition;
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
   it('Quét sống toàn bộ các tuyến chính (19 màn hình) + Kiểm định 0 lỗi render & 0 link chết', async () => {
     window.location.hash = '#/welcome';
     await startRouter(root);
+    await waitForRouterIdle();
 
     const routesToVisit = [
       '#/welcome',
@@ -173,9 +213,7 @@ describe('DOM Chaos E2E — Render thật toàn bộ 19 màn hình & 5 môi trư
 
     const deadLinks: string[] = [];
     for (const hash of routesToVisit) {
-      window.location.hash = hash;
-      window.dispatchEvent(new HashChangeEvent('hashchange'));
-      await waitForRouterIdle();
+      await navigateAndWait(hash);
       expect(root.innerHTML.trim().length, `Màn hình rỗng tại ${hash}`).toBeGreaterThan(80);
       expect(root.textContent, `Lỗi màn hình tại ${hash}`).not.toContain('Không tải được màn hình');
 
@@ -188,13 +226,13 @@ describe('DOM Chaos E2E — Render thật toàn bộ 19 màn hình & 5 môi trư
       });
     }
     expect(deadLinks, `Phát hiện link chết: ${deadLinks.join(', ')}`).toEqual([]);
-  }, 30000);
+  }, 45000);
 
   it('Tương tác thật: Onboarding 6 bước, AuthModal 3 tab, AI Chat, MockTest nộp bài & Hết Tim hồi Ngọc', async () => {
     // 1. Onboarding 6 bước
     window.location.hash = '#/welcome';
     await startRouter(root);
-    await flushAsync(30);
+    await waitForRouterIdle();
     root.querySelector<HTMLButtonElement>('[data-ob-start]')?.click();
     await flushAsync(15);
     root.querySelector<HTMLElement>('[data-ob-age-band="adult"]')?.click();
@@ -210,29 +248,25 @@ describe('DOM Chaos E2E — Render thật toàn bộ 19 màn hình & 5 môi trư
     const phoneIn = document.querySelector<HTMLInputElement>('[data-phone-input]');
     if (phoneIn) phoneIn.value = '0123';
     document.querySelector<HTMLButtonElement>('[data-send-sms]')?.click();
-    await flushAsync(30);
+    await waitForCondition(() => Boolean(document.body.textContent?.includes('Số điện thoại không hợp lệ')));
     expect(document.body.textContent).toContain('Số điện thoại không hợp lệ');
     document.querySelector<HTMLButtonElement>('[data-auth-tab="email"]')?.click();
     document.querySelector<HTMLButtonElement>('[data-em-mode="login"]')?.click();
     document.querySelector<HTMLButtonElement>('[data-em-reset]')?.click();
-    await flushAsync(30);
+    await waitForCondition(() => Boolean(document.body.textContent?.includes('email hợp lệ')));
     expect(document.body.textContent).toContain('email hợp lệ');
     closeAuthModal();
     expect(document.querySelector('.yw-guidebook-modal')).toBeNull();
 
     // 3. Phòng Gọi Thoại (sắp ra mắt): hiển thị hồ sơ Yubao Brain, không còn chatbot chữ
-    window.location.hash = '#/en/ai-tutor';
-    window.dispatchEvent(new HashChangeEvent('hashchange'));
-    await waitForRouterIdle();
+    await navigateAndWait('#/en/ai-tutor');
     expect(root.textContent).toContain('Gọi Thoại Thực Chiến');
     expect(root.querySelector('[data-ai-input]')).toBeNull();
 
     // 4. Mock Test: bắt đầu thi 16 câu, chọn đáp án và nộp bài
-    window.location.hash = '#/en/mock-test';
-    window.dispatchEvent(new HashChangeEvent('hashchange'));
-    await waitForRouterIdle();
+    await navigateAndWait('#/en/mock-test');
     root.querySelector<HTMLButtonElement>('[data-mt-start]')?.click();
-    await flushAsync(45);
+    await waitForCondition(() => Boolean(root.querySelector('[data-mt-pick]')));
     for (let i = 0; i < 16; i++) {
       root.querySelector<HTMLButtonElement>('[data-mt-pick]')?.click();
       const nextBtn = root.querySelector<HTMLButtonElement>('[data-mt-next]');
@@ -241,9 +275,9 @@ describe('DOM Chaos E2E — Render thật toàn bộ 19 màn hình & 5 môi trư
       else if (subBtn) subBtn.click();
       await flushAsync(10);
     }
-    await flushAsync(40);
+    await waitForCondition(() => Boolean(root.textContent?.includes('Yubao Score hiện tại')));
     expect(root.textContent).toContain('Yubao Score hiện tại');
-  }, 20000);
+  }, 30000);
 
   it('Chaos 1–3: Safari ẩn danh (IndexedDB mất + localStorage QuotaExceeded + JSON hỏng + HTTP không bảo mật)', async () => {
     // Đổ dữ liệu rác hỏng vào tất cả khóa localStorage
@@ -264,17 +298,15 @@ describe('DOM Chaos E2E — Render thật toàn bộ 19 màn hình & 5 môi trư
 
     window.location.hash = '#/profile';
     await startRouter(root);
-    await flushAsync(50);
+    await waitForRouterIdle();
     expect(root.textContent).toContain('HTTP không bảo mật');
 
     // Điều hướng qua các tuyến biên kỳ dị (unitId = 9999, step = -5, story = 999, route lạ) -> 0 crash
     for (const edgeHash of ['#/en/lesson/9999/-5', '#/ja/stories/999', '#/ja/radio/999', '#/stories/999', '#/radio/999', '#/khong-ton-tai']) {
-      window.location.hash = edgeHash;
-      window.dispatchEvent(new HashChangeEvent('hashchange'));
-      await flushAsync(35);
+      await navigateAndWait(edgeHash);
       expect(root.textContent).not.toContain('Không tải được màn hình');
     }
-  }, 15000);
+  }, 25000);
 
   it('Chaos 4–5: Rớt mạng 500 + Bấm chuyển trang liên tục (Race condition) + Kiểm tra 0 rò rỉ feedback-bar', async () => {
     // 1. Giả lập toàn bộ fetch trả 500
@@ -282,34 +314,36 @@ describe('DOM Chaos E2E — Render thật toàn bộ 19 màn hình & 5 môi trư
 
     window.location.hash = '#/en/path';
     await startRouter(root);
-    await flushAsync(40);
+    await waitForRouterIdle();
     expect(root.textContent).toContain('Trường Quốc Tế Anh Ngữ');
 
-    // 2. Mở bài học Anh, trả lời sai để hiện `.feedback-bar`, bấm "Giải thích lỗi sâu", rồi chuyển trang đột ngột!
-    window.location.hash = '#/en/lesson/1/1';
-    window.dispatchEvent(new HashChangeEvent('hashchange'));
-    await flushAsync(40);
+    // 2. Mở bài học Anh, trả lời câu đầu để hiện `.feedback-bar`, bấm "Giải thích lỗi sâu" (nếu có), rồi chuyển trang đột ngột!
+    await navigateAndWait('#/en/lesson/1/1');
     root.querySelector<HTMLButtonElement>('[data-lang-start]')?.click();
-    await flushAsync(20);
+    await waitForCondition(() => Boolean(root.querySelector('[data-ls-opt]')));
 
-    // Trả lời 1 câu để hiện feedback-bar (nếu sai thì bấm luôn Giải thích lỗi sâu)
-    root.querySelector<HTMLButtonElement>('[data-ls-opt]')?.click();
-    await flushAsync(20);
+    // Tương thích cả YL-005 (Prompt-First 2 nấc khi sai trên CPU chậm) lẫn YL-125 (too-fast): bấm qua phương án mở cho tới khi hiện `.feedback-bar`
+    for (let attempt = 0; attempt < 4 && !document.querySelector('.feedback-bar'); attempt++) {
+      const enabledOpts = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-ls-opt]')).filter((b) => !b.disabled);
+      const pick = enabledOpts[attempt % Math.max(1, enabledOpts.length)];
+      pick?.click();
+      await flushAsync(20);
+    }
     expect(document.querySelector('.feedback-bar')).not.toBeNull();
     const explainBtn = document.querySelector<HTMLButtonElement>('[data-ls-explain]');
     if (explainBtn) {
       explainBtn.click();
-      await flushAsync(25);
+      await waitForCondition(() => (document.querySelector('.feedback-bar')?.textContent?.length ?? 0) > 20);
       expect(document.querySelector('.feedback-bar')?.textContent?.length ?? 0).toBeGreaterThan(20);
     }
 
-    // 3. Bấm chuyển trang liên tục (race condition stress) -> 0 rò rỉ .feedback-bar & modal!
+    // 3. Bấm chuyển trang liên tục (race condition stress) -> chờ router settle hẳn, kiểm tra 0 rò rỉ .feedback-bar & modal!
     const burst = ['#/ja/path', '#/en/ai-tutor', '#/profile', '#/leaderboard', '#/review', '#/en/path'];
     for (const h of burst) {
       window.location.hash = h;
       window.dispatchEvent(new HashChangeEvent('hashchange'));
     }
-    await flushAsync(80);
+    await waitForRouterIdle();
 
     expect(document.querySelector('.feedback-bar')).toBeNull();
     expect(document.querySelector('.yw-guidebook-modal')).toBeNull();
@@ -331,11 +365,9 @@ describe('DOM Chaos E2E — Render thật toàn bộ 19 màn hình & 5 môi trư
       abort() {}
     }
     Object.defineProperty(window, 'SpeechRecognition', { value: DeniedMicRec, configurable: true, writable: true });
-    window.location.hash = '#/en/ai-tutor';
-    window.dispatchEvent(new HashChangeEvent('hashchange'));
-    await flushAsync(45);
+    await navigateAndWait('#/en/ai-tutor');
     root.querySelector<HTMLButtonElement>('[data-ai-mic]')?.click();
-    await flushAsync(35);
+    await waitForCondition(() => Boolean(root.textContent?.includes('Chưa được cấp quyền micro')));
     expect(root.textContent).toContain('Chưa được cấp quyền micro');
-  }, 15000);
+  }, 25000);
 });

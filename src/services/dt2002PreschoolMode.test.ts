@@ -95,9 +95,11 @@ describe('DT2-002: Chế độ band 4–6 (Audio-first, hình ảnh lớn >= 2cm
     });
   });
 
-  afterEach(() => {
+  afterEach(async () => {
     stopRouter();
+    await waitForRouterIdle();
     document.querySelectorAll('.feedback-bar, .yw-guidebook-modal').forEach((el) => el.remove());
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
@@ -226,7 +228,7 @@ describe('DT2-002: Chế độ band 4–6 (Audio-first, hình ảnh lớn >= 2cm
     window.location.hash = '#/en/lesson/1/1';
     await startRouter(root);
     await waitForRouterIdle();
-    for (let i = 0; i < 30 && !root.querySelector('.yw-study-stage'); i++) {
+    for (let i = 0; i < 150 && !root.querySelector('.yw-study-stage'); i++) {
       await flush(30);
     }
 

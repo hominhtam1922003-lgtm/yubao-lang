@@ -80,6 +80,13 @@ function installCleanStorage() {
 }
 
 const flush = (ms = 25) => new Promise((r) => setTimeout(r, ms));
+async function waitUntil(pred: () => boolean | Promise<boolean>, timeoutMs = 4000, stepMs = 20): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (await pred()) return;
+    await flush(stepMs);
+  }
+}
 
 describe('DT2-006: Khu vực phụ huynh — nhiều hồ sơ con độc lập, báo cáo tuần thật & khoá nội dung theo band', () => {
   let root: HTMLElement;
@@ -104,11 +111,13 @@ describe('DT2-006: Khu vực phụ huynh — nhiều hồ sơ con độc lập, 
     });
   });
 
-  afterEach(() => {
+  afterEach(async () => {
     stopRouter();
+    await waitForRouterIdle();
     closeParentGateModal();
     resetParentGateSession();
     document.querySelectorAll('.feedback-bar, .yw-guidebook-modal').forEach((el) => el.remove());
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
@@ -248,7 +257,7 @@ describe('DT2-006: Khu vực phụ huynh — nhiều hồ sơ con độc lập, 
     root.querySelector<HTMLFormElement>('[data-pa-gate-form]')?.dispatchEvent(
       new Event('submit', { bubbles: true, cancelable: true }),
     );
-    await flush(60);
+    await waitUntil(() => Boolean(root.querySelector('[data-parent-area-dashboard]')));
 
     expect(root.querySelector('[data-parent-area-dashboard]')).not.toBeNull();
     expect(root.querySelector('[data-pa-weekly-report]')).not.toBeNull();
@@ -256,7 +265,7 @@ describe('DT2-006: Khu vực phụ huynh — nhiều hồ sơ con độc lập, 
 
     // Đổi giới hạn phiên mềm sang 10 phút ngay trong Khu phụ huynh -> cập nhật tức thì vào live settings
     root.querySelector<HTMLButtonElement>('[data-pa-set-limit="10"]')?.click();
-    await flush(50);
+    await waitUntil(async () => getEffectiveSessionLimitMinutes(await ensureSettings()) === 10);
     expect(getEffectiveSessionLimitMinutes(await ensureSettings())).toBe(10);
 
     // Tạo thêm hồ sơ con thứ 2 từ form trong Khu phụ huynh
@@ -267,7 +276,7 @@ describe('DT2-006: Khu vực phụ huynh — nhiều hồ sơ con độc lập, 
     root.querySelector<HTMLFormElement>('[data-pa-create-form]')?.dispatchEvent(
       new Event('submit', { bubbles: true, cancelable: true }),
     );
-    await flush(60);
+    await waitUntil(() => root.querySelectorAll('[data-pa-profile-card]').length === 2);
 
     expect(root.querySelectorAll('[data-pa-profile-card]').length).toBe(2);
 

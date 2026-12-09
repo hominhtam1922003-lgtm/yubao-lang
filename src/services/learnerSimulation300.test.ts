@@ -544,7 +544,14 @@ describe('Giả lập 300+ người học thật sự xuyên suốt 3 ngôn ng�
       }
       document.querySelector<HTMLButtonElement>('[data-f0-continue]')?.click();
     }
-    await new Promise((r) => setTimeout(r, 30));
+    const waitUntil = async (pred: () => boolean, timeoutMs = 4000, stepMs = 20) => {
+      const deadline = Date.now() + timeoutMs;
+      while (Date.now() < deadline) {
+        if (pred()) return;
+        await new Promise((r) => setTimeout(r, stepMs));
+      }
+    };
+    await waitUntil(() => Boolean(root.textContent?.includes('Sang Bài 0.2')));
     expect(root.textContent).toContain('Sang Bài 0.2');
     expect(getFoundationGateState('zh', 1, 0).isLessonUnlocked(2)).toBe(true);
     cleanF1();
@@ -575,7 +582,7 @@ describe('Giả lập 300+ người học thật sự xuyên suốt 3 ngôn ng�
     // 5. Thi thử HSK 16 câu (kiểm tra phần Ngữ pháp dùng câu mẫu thực!)
     const cleanMock = await renderMockTestScreen(root, 'zh');
     root.querySelector<HTMLButtonElement>('[data-mt-start]')?.click();
-    await new Promise((r) => setTimeout(r, 40));
+    await waitUntil(() => Boolean(root.querySelector('[data-mt-pick]')));
     for (let i = 0; i < 16; i++) {
       root.querySelector<HTMLButtonElement>('[data-mt-pick]')?.click();
       const nextBtn = root.querySelector<HTMLButtonElement>('[data-mt-next]');
@@ -583,7 +590,7 @@ describe('Giả lập 300+ người học thật sự xuyên suốt 3 ngôn ng�
       if (nextBtn) nextBtn.click();
       else subBtn?.click();
     }
-    await new Promise((r) => setTimeout(r, 30));
+    await waitUntil(() => Boolean(root.textContent?.includes('Yubao Score hiện tại')));
     expect(root.textContent).toContain('Yubao Score hiện tại');
     cleanMock();
 
@@ -594,7 +601,7 @@ describe('Giả lập 300+ người học thật sự xuyên suốt 3 ngôn ng�
     expect(root.querySelector('[data-rv-f="due"]')?.textContent).toContain('2');
     root.querySelector<HTMLButtonElement>('[data-rv-flip]')?.click();
     root.querySelector<HTMLButtonElement>('[data-rv-rate="Good"]')?.click();
-    await new Promise((r) => setTimeout(r, 40));
+    await waitUntil(() => Boolean(root.querySelector('[data-rv-f="due"]')?.textContent?.includes('1')));
     expect(root.querySelector('[data-rv-f="due"]')?.textContent).toContain('1');
     cleanRev();
 
@@ -627,8 +634,9 @@ describe('Giả lập 300+ người học thật sự xuyên suốt 3 ngôn ng�
     expect(root.querySelector('[data-lmm-st="1"]')?.className).toContain('btn-comm');
     cleanLmm();
 
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
-  }, 25000);
+  }, 30000);
 
   it('Quét vét cạn 100% TOÀN BỘ bài học trên 3 khóa Trung + 16 Chủ đề Anh + 16 Chủ đề Nhật (>600 phiên / >5.000 câu) & 0 ví dụ rập khuôn EN / 0 Phồn thể lọt Giản thể', async () => {
     const errors: string[] = [];
