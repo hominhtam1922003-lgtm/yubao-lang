@@ -49,6 +49,7 @@ import {
   verifyJaRomajiLongO,
   verifyJaRomajiTchi,
   verifyJaKanaRomajiPair,
+  verifyZhCardExamplePinyinPair,
   verifyZhFunctionWordStageCeiling,
   verifyZhReadingStageCoverageEntry,
   verifyJaSentenceReading,
@@ -1141,5 +1142,20 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(badRes.ok).toBe(false);
     expect(badRes.errors.some((e: { hanzi: string }) => e.hanzi === '把')).toBe(true);
     expect(badRes.errors.some((e: { hanzi: string }) => e.hanzi === '常常')).toBe(true);
+  }, 15_000);
+
+  it('Tab C (Nhất quán thẻ↔ví dụ ZH + 音乐/变为): 0 ca lệch cách đọc giữa thẻ từ và ví dụ/hội thoại/bài đọc & gieo thử bị chặn cứng', () => {
+    const all = verifyAllContentReadings({ root: ROOT });
+    expect(all.zhCardExample.ok).toBe(true);
+    expect(all.zhCardExample.canonicalWords).toBeGreaterThanOrEqual(1000);
+    expect(all.zhCardExample.errors).toEqual([]);
+    expect(all.dt2024.ok).toBe(true);
+
+    // Gieo thử 2 lỗi cứng (音乐 yīn lè, 变为 biàn wèi) và lệch thẻ↔ví dụ (学生 xué shēng) -> cổng PHẢI đỏ
+    expect(verifyZhSentencePolyphonePinyin('弟弟对英语和音乐很有兴趣。', 'dì di duì yīng yǔ hé yīn lè hěn yǒu xìng qù.').ok).toBe(false);
+    expect(verifyZhSentencePolyphonePinyin('水沸腾后变为蒸汽。', 'shuǐ fèi téng hòu biàn wèi zhēng qì.').ok).toBe(false);
+    const mockCards: [string, string[]][] = [['学生', ['xué', 'sheng']], ['音乐', ['yīn', 'yuè']]];
+    expect(verifyZhCardExamplePinyinPair('我是学生。', 'wǒ shì xué shēng.', mockCards).ok).toBe(false);
+    expect(verifyZhCardExamplePinyinPair('我是学生。', 'wǒ shì xué sheng.', mockCards).ok).toBe(true);
   }, 15_000);
 });

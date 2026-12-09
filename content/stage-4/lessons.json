@@ -2097,7 +2097,7 @@
           },
           {
             "hanzi": "对不起，我迟到了。",
-            "pinyin": "duì bu qǐ, wǒ chí dào le.",
+            "pinyin": "duì bù qǐ, wǒ chí dào le.",
             "vi": "Xin lỗi mình đến muộn.",
             "correct": false
           },
@@ -2968,7 +2968,7 @@
         "id": "tr-28-2",
         "speaker": "Yubao",
         "hanzi": "别担心，请先冷静下来，告诉我情况，我们一起想办法！",
-        "pinyin": "bié dān xīn, qǐng xiān lěng jìng xià lái, gào su wǒ qíng kuàng, wǒ men yī qǐ xiǎng bàn fǎ!",
+        "pinyin": "bié dān xīn, qǐng xiān lěng jìng xià lai, gào su wǒ qíng kuàng, wǒ men yī qǐ xiǎng bàn fǎ!",
         "vi": "Đừng lo ạ, chị cứ bình tĩnh trước, kể tình hình cho em để mình cùng tìm cách nhé!",
         "voiceRole": "male",
         "audio": "audio/male-22ffaedd3b57.mp3",

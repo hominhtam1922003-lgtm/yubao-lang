@@ -594,7 +594,7 @@
             },
             {
               "hanzi": "对不起",
-              "pinyin": "duì bu qǐ",
+              "pinyin": "duì bù qǐ",
               "vi": "xin lỗi"
             },
             {
@@ -674,7 +674,7 @@
           },
           {
             "hanzi": "对不起！老师。",
-            "pinyin": "duì bu qǐ! lǎo shī.",
+            "pinyin": "duì bù qǐ! lǎo shī.",
             "vi": "Xin lỗi! Cô giáo.",
             "correct": false
           }
@@ -930,7 +930,7 @@
           },
           {
             "hanzi": "再见！对不起。",
-            "pinyin": "zài jiàn! duì bu qǐ.",
+            "pinyin": "zài jiàn! duì bù qǐ.",
             "vi": "Tạm biệt! Xin lỗi.",
             "correct": false
           },
@@ -947,7 +947,7 @@
       },
       {
         "npcHanzi": "对不起！",
-        "npcPinyin": "duì bu qǐ!",
+        "npcPinyin": "duì bù qǐ!",
         "npcVi": "Em xin lỗi cô!",
         "promptVi": "Bạn học xin lỗi vì đến muộn — đáp lại tha thứ và mời bạn ngồi:",
         "options": [
@@ -994,7 +994,7 @@
           },
           {
             "hanzi": "对不起！",
-            "pinyin": "duì bu qǐ!",
+            "pinyin": "duì bù qǐ!",
             "vi": "Xin lỗi!",
             "correct": false
           }
@@ -1798,7 +1798,7 @@
           },
           {
             "hanzi": "对不起！",
-            "pinyin": "duì bu qǐ!",
+            "pinyin": "duì bù qǐ!",
             "vi": "Xin lỗi!",
             "correct": false
           },
@@ -2569,7 +2569,7 @@
           },
           {
             "hanzi": "对不起！",
-            "pinyin": "duì bu qǐ!",
+            "pinyin": "duì bù qǐ!",
             "vi": "Xin lỗi!",
             "correct": false
           },
@@ -4193,7 +4193,7 @@
         "options": [
           {
             "hanzi": "对不起，我没有时间。",
-            "pinyin": "duì bu qǐ, wǒ méi yǒu shí jiān.",
+            "pinyin": "duì bù qǐ, wǒ méi yǒu shí jiān.",
             "vi": "Xin lỗi, mình không có thời gian.",
             "correct": true
           },
@@ -4951,7 +4951,7 @@
           },
           {
             "hanzi": "对不起，没关系。",
-            "pinyin": "duì bu qǐ, méi guān xi.",
+            "pinyin": "duì bù qǐ, méi guān xi.",
             "vi": "Xin lỗi, không sao đâu.",
             "correct": false
           },
@@ -5832,7 +5832,7 @@
           },
           {
             "hanzi": "对不起，我没有时间。",
-            "pinyin": "duì bu qǐ, wǒ méi yǒu shí jiān.",
+            "pinyin": "duì bù qǐ, wǒ méi yǒu shí jiān.",
             "vi": "Xin lỗi, mình không có thời gian.",
             "correct": false
           },
@@ -6623,7 +6623,7 @@
           },
           {
             "hanzi": "对不起！",
-            "pinyin": "duì bu qǐ!",
+            "pinyin": "duì bù qǐ!",
             "vi": "Xin lỗi!",
             "correct": false
           }

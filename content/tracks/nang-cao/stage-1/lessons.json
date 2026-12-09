@@ -162,7 +162,7 @@
         "speaker": "Cô Vương",
         "voiceRole": "formal",
         "hanzi": "玉宝，你回来了！欢迎！",
-        "pinyin": "yù bǎo, nǐ huí lái le! huān yíng!",
+        "pinyin": "yù bǎo, nǐ huí lai le! huān yíng!",
         "vi": "Yubao, em quay lại rồi! Chào mừng em!",
         "mode": "npc",
         "audio": "audio/formal-36cb12671c59.mp3"
@@ -171,14 +171,14 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "老师好！我很高兴回来学习。",
-        "pinyin": "lǎo shī hǎo! wǒ hěn gāo xìng huí lái xué xí.",
+        "pinyin": "lǎo shī hǎo! wǒ hěn gāo xìng huí lai xué xí.",
         "vi": "Em chào cô! Em rất vui được quay lại học.",
         "mode": "choice",
         "goalLabel": "Chào cô khi quay lại",
         "choices": [
           {
             "hanzi": "老师好！我很高兴回来学习。",
-            "pinyin": "lǎo shī hǎo! wǒ hěn gāo xìng huí lái xué xí.",
+            "pinyin": "lǎo shī hǎo! wǒ hěn gāo xìng huí lai xué xí.",
             "vi": "Em chào cô! Em rất vui được quay lại học.",
             "correct": true
           },
@@ -411,7 +411,7 @@
     "roleplay": [
       {
         "npcHanzi": "你这次回来，想学什么？",
-        "npcPinyin": "nǐ zhè cì huí lái, xiǎng xué shén me?",
+        "npcPinyin": "nǐ zhè cì huí lai, xiǎng xué shén me?",
         "npcVi": "Lần này quay lại, bạn muốn học gì?",
         "promptVi": "Trả lời bằng khung không chỉ… mà còn…:",
         "options": [
@@ -744,7 +744,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "谢谢老师！我会努力学习。",
-        "pinyin": "xiè xie lǎo shī! wǒ huì jì xù nǔ lì.",
+        "pinyin": "xiè xie lǎo shī! wǒ huì nǔ lì xué xí.",
         "vi": "Em cảm ơn cô! Em sẽ tiếp tục cố gắng.",
         "mode": "npc",
         "audio": "audio/male-dec42013931d.mp3"
@@ -3756,7 +3756,7 @@
         "speaker": "Nhân viên",
         "voiceRole": "formal",
         "hanzi": "延误了两个小时，对不起。",
-        "pinyin": "yán wù le liǎng gè xiǎo shí, duì bu qǐ.",
+        "pinyin": "yán wù le liǎng gè xiǎo shí, duì bù qǐ.",
         "vi": "Bị chậm hai tiếng, xin lỗi bạn.",
         "mode": "npc",
         "audio": "audio/formal-7051210421be.mp3"

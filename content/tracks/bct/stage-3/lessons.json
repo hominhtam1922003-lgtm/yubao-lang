@@ -3600,7 +3600,7 @@
           },
           {
             "hanzi": "我不知道，您问别人吧。",
-            "pinyin": "wǒ bù zhī dao, nín wèn bié rén ba.",
+            "pinyin": "wǒ bù zhī dao, nín wèn bié ren ba.",
             "vi": "Tôi không biết, ngài hỏi người khác đi.",
             "correct": false
           },
@@ -4130,7 +4130,7 @@
         "speaker": "Chị Hà",
         "voiceRole": "female",
         "hanzi": "展会开始了，我们的展位在那边。",
-        "pinyin": "zhǎn huì kāi shǐ le, wǒ men de zhǎn wèi zài nà biān.",
+        "pinyin": "zhǎn huì kāi shǐ le, wǒ men de zhǎn wèi zài nà bian.",
         "vi": "Hội chợ bắt đầu rồi, gian hàng của chúng ta ở phía bên kia.",
         "mode": "npc",
         "audio": "audio/female-2c7fa9143157.mp3",
@@ -4409,7 +4409,7 @@
         "options": [
           {
             "hanzi": "我们的展位在那边，欢迎您去看看。",
-            "pinyin": "wǒ men de zhǎn wèi zài nà biān, huān yíng nín qù kàn kan.",
+            "pinyin": "wǒ men de zhǎn wèi zài nà bian, huān yíng nín qù kàn kan.",
             "vi": "Gian hàng của chúng tôi ở phía bên kia, hoan nghênh ngài tới xem.",
             "correct": true
           },
@@ -4481,7 +4481,7 @@
           },
           {
             "hanzi": "您先回去想想吧。",
-            "pinyin": "nín xiān huí qù xiǎng xiang ba.",
+            "pinyin": "nín xiān huí qu xiǎng xiang ba.",
             "vi": "Ngài về nghĩ trước đi.",
             "correct": false
           }

@@ -441,7 +441,7 @@
           },
           {
             "hanzi": "对不起，太贵了。",
-            "pinyin": "duì bu qǐ, tài guì le.",
+            "pinyin": "duì bù qǐ, tài guì le.",
             "vi": "Xin lỗi, đắt quá.",
             "correct": false
           },
@@ -2082,7 +2082,7 @@
           },
           {
             "hanzi": "对不起，再见。",
-            "pinyin": "duì bu qǐ, zài jiàn.",
+            "pinyin": "duì bù qǐ, zài jiàn.",
             "vi": "Xin lỗi, tạm biệt.",
             "correct": false
           },
@@ -4497,7 +4497,7 @@
           },
           {
             "hanzi": "对不起，我感冒了。",
-            "pinyin": "duì bu qǐ, wǒ gǎn mào le.",
+            "pinyin": "duì bù qǐ, wǒ gǎn mào le.",
             "vi": "Xin lỗi, cháu bị cảm rồi.",
             "correct": false
           },
@@ -6173,7 +6173,7 @@
         "id": "tr-16-2",
         "speaker": "Yubao",
         "hanzi": "太快了！我马上就下来拿包裹。",
-        "pinyin": "tài kuài le! wǒ mǎ shàng jiù xià lái ná bāo guǒ.",
+        "pinyin": "tài kuài le! wǒ mǎ shàng jiù xià lai ná bāo guǒ.",
         "vi": "Nhanh quá! Mình xuống lấy gói hàng ngay đây.",
         "voiceRole": "male",
         "audio": "audio/male-4eaf4c6559e1.mp3",

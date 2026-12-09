@@ -11,7 +11,7 @@
     "examples": [
       {
         "hanzi": "他把我错认为我妈妈了。",
-        "pinyin": "tā bǎ wǒ cuò rèn wéi wǒ mā mā le.",
+        "pinyin": "tā bǎ wǒ cuò rèn wéi wǒ mā ma le.",
         "vi": "Anh ta đã nhận nhầm tôi thành mẹ tôi.",
         "audio": "audio/teacher-02cd7f7d2c73.mp3",
         "audioSlow": "audio/slow-3f85f878c023.mp3"
@@ -548,7 +548,7 @@
     "examples": [
       {
         "hanzi": "他还没有把情况了解清楚就急忙发表意见。",
-        "pinyin": "tā hái méi yǒu bǎ qíng kuàng liǎo jiě qīng chǔ jiù jí máng fā biǎo yì jiàn.",
+        "pinyin": "tā hái méi yǒu bǎ qíng kuàng liǎo jiě qīng chu jiù jí máng fā biǎo yì jiàn.",
         "vi": "Anh ta chưa biết rõ tình hình đã phát biểu ý kiến ngay.",
         "audio": "audio/teacher-3f9e992afc5a.mp3",
         "audioSlow": "audio/slow-eaa39ce9c28c.mp3"
@@ -637,7 +637,7 @@
       },
       {
         "hanzi": "小安笑起来很可爱。",
-        "pinyin": "Xiǎo Ān xiào qǐ lái hěn kě ài.",
+        "pinyin": "Xiǎo Ān xiào qǐ lai hěn kě ài.",
         "vi": "Tiểu An cười lên rất dễ thương.",
         "audio": "audio/teacher-93c0939bf2ad.mp3"
       }
@@ -1355,7 +1355,7 @@
     "examples": [
       {
         "hanzi": "这里是爸爸工作的地方。",
-        "pinyin": "zhè lǐ shì bà bà gōng zuò de dì fāng.",
+        "pinyin": "zhè lǐ shì bà ba gōng zuò de dì fāng.",
         "vi": "Đây là nơi làm việc của bố tôi.",
         "audio": "audio/teacher-77f8d28750f7.mp3"
       }
@@ -1680,7 +1680,7 @@
     "examples": [
       {
         "hanzi": "消磨时间的最有效办法当然还是聊天吹牛侃大山。",
-        "pinyin": "xiāo mó shí jiān de zuì yǒu xiào bàn fǎ dāng rán hái shì liáo tiān chuī niú kǎn dà shān.",
+        "pinyin": "xiāo mó shí jiān de zuì yǒu xiào bàn fǎ dāng rán hái shi liáo tiān chuī niú kǎn dà shān.",
         "vi": "Biện pháp hiệu quả nhất để giết thời gian nhất đương nhiên vẫn là chuyện trò, chém gió, buôn chuyện.",
         "audio": "audio/teacher-822b9a5ad4fb.mp3",
         "audioSlow": "audio/slow-f0dd18b2df00.mp3"
@@ -1766,7 +1766,7 @@
     "examples": [
       {
         "hanzi": "有一部分人不同意。",
-        "pinyin": "yǒu yī bù fèn rén bù tóng yì.",
+        "pinyin": "yǒu yī bù fen rén bù tóng yì.",
         "vi": "Có một số người không đồng ý.",
         "audio": "audio/teacher-b4266bef67a3.mp3"
       }
@@ -2063,7 +2063,7 @@
     "examples": [
       {
         "hanzi": "我太阳穴处疼极了。",
-        "pinyin": "wǒ tài yáng xué chù téng jí le.",
+        "pinyin": "wǒ tài yang xué chù téng jí le.",
         "vi": "Tôi nhức thái dương quá.",
         "audio": "audio/teacher-1a33266300a6.mp3"
       }
@@ -2279,7 +2279,7 @@
     "examples": [
       {
         "hanzi": "那是一只有恶意的兔子。",
-        "pinyin": "nà shì yī zhī yǒu è yì de tù zi.",
+        "pinyin": "nà shì yī zhǐ yǒu è yì de tù zi.",
         "vi": "Đó là một con thỏ hung ác.",
         "audio": "audio/teacher-4020ad340f48.mp3",
         "audioSlow": "audio/slow-6fa74c4a3733.mp3"
@@ -2514,7 +2514,7 @@
     "examples": [
       {
         "hanzi": "她刚刚十二岁了。",
-        "pinyin": "tā gāng gāng shí èr suì le.",
+        "pinyin": "tā gāng gang shí èr suì le.",
         "vi": "Cô bé vừa tròn mười hai tuổi.",
         "audio": "audio/teacher-fa3fb7af1611.mp3"
       }
@@ -3071,7 +3071,7 @@
     "examples": [
       {
         "hanzi": "太阳从西边落下。",
-        "pinyin": "tài yáng cóng xī biān luò xià.",
+        "pinyin": "tài yang cóng xī biān luò xià.",
         "vi": "Mặt trời lặn ở phía tây.",
         "audio": "audio/teacher-2ee5715abb67.mp3"
       }
@@ -3435,7 +3435,7 @@
     "examples": [
       {
         "hanzi": "他在工作上遇到了麻烦。",
-        "pinyin": "tā zài gōng zuò shàng yù dào le má fán.",
+        "pinyin": "tā zài gōng zuò shàng yù dào le má fan.",
         "vi": "Nó gặp phải phiền toái khi làm việc.",
         "audio": "audio/teacher-2fdc9f78bbf2.mp3"
       }
@@ -3586,7 +3586,7 @@
     "examples": [
       {
         "hanzi": "只有为数不多的几个电视节目值得关注。",
-        "pinyin": "zhǐ yǒu wéi shù bù duō de jǐ ge diàn shì jié mù zhí de guān zhù.",
+        "pinyin": "zhǐ yǒu wéi shù bù duō de jǐ ge diàn shì jié mù zhí dé guān zhù.",
         "vi": "Chỉ có một số ít chương trình truyền hình đáng xem.",
         "audio": "audio/teacher-ce272ed0aaf6.mp3",
         "audioSlow": "audio/slow-1d80cad1c9ee.mp3"
@@ -3650,7 +3650,7 @@
     "examples": [
       {
         "hanzi": "消磨时间的最有效办法当然还是聊天吹牛侃大山。",
-        "pinyin": "xiāo mó shí jiān de zuì yǒu xiào bàn fǎ dāng rán hái shì liáo tiān chuī niú kǎn dà shān.",
+        "pinyin": "xiāo mó shí jiān de zuì yǒu xiào bàn fǎ dāng rán hái shi liáo tiān chuī niú kǎn dà shān.",
         "vi": "Biện pháp hiệu quả nhất để giết thời gian nhất đương nhiên vẫn là chuyện trò, chém gió, buôn chuyện.",
         "audio": "audio/teacher-822b9a5ad4fb.mp3",
         "audioSlow": "audio/slow-f0dd18b2df00.mp3"
@@ -3866,7 +3866,7 @@
     "examples": [
       {
         "hanzi": "听到这个好消息，我心里很高兴。",
-        "pinyin": "tīng dào zhè ge hǎo xiāo xī, wǒ xīn lǐ hěn gāo xìng.",
+        "pinyin": "tīng dào zhè ge hǎo xiāo xī, wǒ xīn li hěn gāo xìng.",
         "vi": "Nghe được tin vui này, trong lòng mình rất vui.",
         "audio": "audio/teacher-643f9b6e9c33.mp3",
         "audioSlow": "audio/slow-e571bd3be9aa.mp3"
@@ -3972,7 +3972,7 @@
     "examples": [
       {
         "hanzi": "我听说他打麻将很厉害。",
-        "pinyin": "wǒ tīng shuō tā dǎ má jiàng hěn lì hài.",
+        "pinyin": "wǒ tīng shuō tā dǎ má jiàng hěn lì hai.",
         "vi": "Mình nghe nói bạn ấy chơi mạt chược rất cừ.",
         "audio": "audio/teacher-807858e3b421.mp3"
       }
@@ -4122,7 +4122,7 @@
     "examples": [
       {
         "hanzi": "主人听到那句话，不由得哈哈大笑起来。",
-        "pinyin": "zhǔ rén tīng dào nà jù huà, bù yóu de hā hā dà xiào qǐ lái.",
+        "pinyin": "zhǔ rén tīng dào nà jù huà, bù yóu de hā hā dà xiào qǐ lai.",
         "vi": "Chủ nhân nghe thấy câu nói đó, không thể kìm được mà bật cười lớn.",
         "audio": "audio/teacher-8e6c3dba6020.mp3",
         "audioSlow": "audio/slow-b3cea094f65b.mp3"
@@ -4358,7 +4358,7 @@
     "examples": [
       {
         "hanzi": "太阳从东边升起。",
-        "pinyin": "tài yáng cóng dōng biān shēng qǐ.",
+        "pinyin": "tài yang cóng dōng bian shēng qǐ.",
         "vi": "Mặt trời mọc từ phía đông.",
         "audio": "audio/teacher-978396eec39b.mp3"
       }
@@ -4379,7 +4379,7 @@
     "examples": [
       {
         "hanzi": "我没洗头发。",
-        "pinyin": "wǒ méi xǐ tóu fā.",
+        "pinyin": "wǒ méi xǐ tóu fa.",
         "vi": "Tôi chưa gội đầu.",
         "audio": "audio/teacher-f5d7993039eb.mp3"
       }
@@ -4550,7 +4550,7 @@
     "examples": [
       {
         "hanzi": "我爸爸对我的爱和照顾不比我妈妈少。",
-        "pinyin": "wǒ bà bà duì wǒ de ài hé zhào gù bù bǐ wǒ mā mā shǎo.",
+        "pinyin": "wǒ bà ba duì wǒ de ài hé zhào gu bù bǐ wǒ mā ma shǎo.",
         "vi": "Bố yêu thương và chăm sóc mình không thua gì mẹ.",
         "audio": "audio/teacher-adb0f0fb19aa.mp3",
         "audioSlow": "audio/slow-d86dd61e9c94.mp3"
@@ -4572,7 +4572,7 @@
     "examples": [
       {
         "hanzi": "他还没有把情况了解清楚就急忙发表意见。",
-        "pinyin": "tā hái méi yǒu bǎ qíng kuàng liǎo jiě qīng chǔ jiù jí máng fā biǎo yì jiàn.",
+        "pinyin": "tā hái méi yǒu bǎ qíng kuàng liǎo jiě qīng chu jiù jí máng fā biǎo yì jiàn.",
         "vi": "Anh ta chưa biết rõ tình hình đã phát biểu ý kiến ngay.",
         "audio": "audio/teacher-3f9e992afc5a.mp3",
         "audioSlow": "audio/slow-eaa39ce9c28c.mp3"
@@ -4988,7 +4988,7 @@
     "examples": [
       {
         "hanzi": "汤姆喜欢黄头发的女生。",
-        "pinyin": "tāng mǔ xǐ huan huáng tóu fà de nǚ shēng.",
+        "pinyin": "tāng mǔ xǐ huan huáng tóu fa de nǚ shēng.",
         "vi": "Tom thích những cô gái tóc vàng.",
         "audio": "audio/teacher-520c824775b2.mp3"
       }
@@ -5096,7 +5096,7 @@
     "examples": [
       {
         "hanzi": "如果没有太阳，那所有生物都会死。",
-        "pinyin": "rú guǒ méi yǒu tài yáng, nà suǒ yǒu shēng wù dōu huì sǐ.",
+        "pinyin": "rú guǒ méi yǒu tài yang, nà suǒ yǒu shēng wù dōu huì sǐ.",
         "vi": "Nếu không có mặt trời thì tất cả động vật đều sẽ chết.",
         "audio": "audio/teacher-7a4ce6d287ba.mp3",
         "audioSlow": "audio/slow-219766b32b7d.mp3"
@@ -5269,7 +5269,7 @@
     "examples": [
       {
         "hanzi": "他还是个孩子，犯不上跟他生气。",
-        "pinyin": "tā hái shì gè hái zi, fàn bù shàng gēn tā shēng qì.",
+        "pinyin": "tā hái shi gè hái zi, fàn bù shàng gēn tā shēng qì.",
         "vi": "Nó vẫn còn là đứa trẻ con, không đáng tức giận với nó.",
         "audio": "audio/teacher-30f75c265f61.mp3",
         "audioSlow": "audio/slow-c36adb21b0fd.mp3"
@@ -5312,7 +5312,7 @@
     "examples": [
       {
         "hanzi": "你能把我的名字加到等候批准的申请人名单上吗？",
-        "pinyin": "nǐ néng bǎ wǒ de míng zì jiā dào děng hòu pī zhǔn de shēn qǐng rén míng dān shàng ma?",
+        "pinyin": "nǐ néng bǎ wǒ de míng zi jiā dào děng hòu pī zhǔn de shēn qǐng rén míng dān shàng ma?",
         "vi": "Bạn thêm tên mình vào danh sách chờ duyệt được không?",
         "audio": "audio/teacher-f0468d4b1429.mp3",
         "audioSlow": "audio/slow-a9eed94f8ca0.mp3"

@@ -72,7 +72,7 @@
     "examples": [
       {
         "hanzi": "孩子在爸爸妈妈的爱里慢慢成长。",
-        "pinyin": "hái zi zài bà ba mā ma de ài lǐ màn man chéng zhǎng.",
+        "pinyin": "hái zi zài bà ba mā ma de ài lǐ màn màn chéng zhǎng.",
         "vi": "Trẻ con lớn lên trong tình yêu thương của bố mẹ.",
         "audio": "audio/teacher-51f38f8050a9.mp3",
         "audioSlow": "audio/slow-410f9f1825dd.mp3"
@@ -412,7 +412,7 @@
     "examples": [
       {
         "hanzi": "老师的话让我心里很温暖。",
-        "pinyin": "lǎo shī de huà ràng wǒ xīn lǐ hěn wēn nuǎn.",
+        "pinyin": "lǎo shī de huà ràng wǒ xīn li hěn wēn nuǎn.",
         "vi": "Lời nói của thầy cô khiến lòng mình rất ấm áp.",
         "audio": "audio/teacher-a2787831fb4f.mp3",
         "audioSlow": "audio/slow-8cce4a94962b.mp3"
@@ -443,7 +443,7 @@
     "examples": [
       {
         "hanzi": "帮助别人是一件很有意义的事。",
-        "pinyin": "bāng zhù bié rén shì yī jiàn hěn yǒu yì yì de shì.",
+        "pinyin": "bāng zhù bié ren shì yī jiàn hěn yǒu yì yì de shì.",
         "vi": "Giúp đỡ người khác là một việc rất có ý nghĩa.",
         "audio": "audio/teacher-63a961f5d7f5.mp3",
         "audioSlow": "audio/slow-976f49b345a1.mp3"
@@ -535,7 +535,7 @@
     "examples": [
       {
         "hanzi": "学生在课上展示了自己的照片。",
-        "pinyin": "xué shēng zài kè shàng zhǎn shì le zì jǐ de zhào piàn.",
+        "pinyin": "xué sheng zài kè shàng zhǎn shì le zì jǐ de zhào piàn.",
         "vi": "Học sinh đã giới thiệu những bức ảnh của mình trong giờ học.",
         "audio": "audio/teacher-acfaa1c1abe5.mp3",
         "audioSlow": "audio/slow-c99122480379.mp3"
@@ -603,7 +603,7 @@
       },
       {
         "hanzi": "虽然学习很难，他还是继续努力。",
-        "pinyin": "suī rán xué xí hěn nán, tā hái shì jì xù nǔ lì.",
+        "pinyin": "suī rán xué xí hěn nán, tā hái shi jì xù nǔ lì.",
         "vi": "Tuy việc học rất khó, anh ấy vẫn tiếp tục cố gắng.",
         "audio": "audio/teacher-fb8e01367494.mp3",
         "audioSlow": "audio/slow-34280abaa7c4.mp3"

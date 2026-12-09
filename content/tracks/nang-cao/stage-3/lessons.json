@@ -232,7 +232,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "看来,你的事很有用。",
-        "pinyin": "kàn lai, nǐ de shì hěn yǒu yòng.",
+        "pinyin": "kàn lái, nǐ de shì hěn yǒu yòng.",
         "vi": "Xem ra ví dụ của bạn rất thuyết phục.",
         "mode": "npc",
         "audio": "audio/female-76b4cfaadb65.mp3"
@@ -2394,7 +2394,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "玉宝,你看,路上的垃圾真多。",
-        "pinyin": "Yù bǎo, nǐ kàn, lù shàng de lā jī zhēn duō.",
+        "pinyin": "Yù bǎo, nǐ kàn, lù shang de lā jī zhēn duō.",
         "vi": "Yubao này, bạn nhìn xem, rác trên đường thật nhiều.",
         "mode": "npc",
         "audio": "audio/female-08b96b703e77.mp3"
@@ -2635,7 +2635,7 @@
         "options": [
           {
             "hanzi": "首先,我们应该把垃圾分类,不要把垃圾放在路上。",
-            "pinyin": "shǒu xiān, wǒ men yīng gāi bǎ lā jī fēn lèi, bù yào bǎ lā jī fàng zài lù shàng.",
+            "pinyin": "shǒu xiān, wǒ men yīng gāi bǎ lā jī fēn lèi, bù yào bǎ lā jī fàng zài lù shang.",
             "vi": "Trước hết, chúng mình nên phân loại rác, đừng để rác trên đường.",
             "correct": true
           },
@@ -4794,14 +4794,14 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "好！我们和好了，还是好朋友。",
-        "pinyin": "hǎo! wǒ men hé hǎo le, hái shì hǎo péng you.",
+        "pinyin": "hǎo! wǒ men hé hǎo le, hái shi hǎo péng you.",
         "vi": "Được! Chúng mình làm hòa rồi, vẫn là bạn tốt.",
         "mode": "choice",
         "goalLabel": "Đồng ý làm hòa",
         "choices": [
           {
             "hanzi": "好！我们和好了，还是好朋友。",
-            "pinyin": "hǎo! wǒ men hé hǎo le, hái shì hǎo péng you.",
+            "pinyin": "hǎo! wǒ men hé hǎo le, hái shi hǎo péng you.",
             "vi": "Được! Chúng mình làm hòa rồi, vẫn là bạn tốt.",
             "correct": true
           },
@@ -5026,7 +5026,7 @@
       },
       {
         "npcHanzi": "我们和好吧，还是好朋友。",
-        "npcPinyin": "wǒ men hé hǎo ba, hái shì hǎo péng you.",
+        "npcPinyin": "wǒ men hé hǎo ba, hái shi hǎo péng you.",
         "npcVi": "Chúng mình làm hòa nhé, vẫn là bạn tốt.",
         "promptVi": "Vui vẻ làm hòa:",
         "options": [
@@ -5479,7 +5479,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "你看这个新闻！网上很多人转发。",
-        "pinyin": "nǐ kàn zhè ge xīn wén! wǎng shang hěn duō rén zhuǎn fā.",
+        "pinyin": "nǐ kàn zhè ge xīn wén! wǎng shàng hěn duō rén zhuǎn fā.",
         "vi": "Bạn xem tin này đi! Trên mạng rất nhiều người chuyển tiếp.",
         "mode": "npc",
         "audio": "audio/female-a08b54ddf4dd.mp3",
@@ -5545,7 +5545,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "网上广告也很多，我不喜欢。",
-        "pinyin": "wǎng shang guǎng gào yě hěn duō, wǒ bù xǐ huan.",
+        "pinyin": "wǎng shàng guǎng gào yě hěn duō, wǒ bù xǐ huan.",
         "vi": "Trên mạng quảng cáo cũng rất nhiều, mình không thích.",
         "mode": "npc",
         "audio": "audio/female-7db8ee6f6dbd.mp3",
@@ -5555,7 +5555,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "是啊。还有，隐私很重要，不要发别人的照片。",
-        "pinyin": "shì a. hái yǒu, yǐn sī hěn zhòng yào, bù yào fā bié rén de zhào piàn.",
+        "pinyin": "shì a. hái yǒu, yǐn sī hěn zhòng yào, bù yào fā bié ren de zhào piàn.",
         "vi": "Đúng vậy. Còn nữa, sự riêng tư rất quan trọng, đừng đăng ảnh của người khác.",
         "mode": "shadow",
         "audio": "audio/male-23e76d198f5c.mp3",
@@ -5783,7 +5783,7 @@
         "options": [
           {
             "hanzi": "不要，这是别人的隐私。",
-            "pinyin": "bù yào, zhè shì bié rén de yǐn sī.",
+            "pinyin": "bù yào, zhè shì bié ren de yǐn sī.",
             "vi": "Đừng, đây là chuyện riêng tư của người khác.",
             "correct": true
           },
@@ -5867,7 +5867,7 @@
         "id": "lt-nc-t24-1",
         "speaker": "Linh",
         "hanzi": "网上很多人转发这个新闻。",
-        "pinyin": "wǎng shang hěn duō rén zhuǎn fā zhè ge xīn wén.",
+        "pinyin": "wǎng shàng hěn duō rén zhuǎn fā zhè ge xīn wén.",
         "vi": "Trên mạng rất nhiều người chuyển tiếp tin tức này.",
         "voiceRole": "female",
         "audio": "audio/female-7b84864b4dd4.mp3",
@@ -5887,7 +5887,7 @@
         "id": "lt-nc-t24-3",
         "speaker": "Linh",
         "hanzi": "网上广告很多，隐私也很重要。",
-        "pinyin": "wǎng shang guǎng gào hěn duō, yǐn sī yě hěn zhòng yào.",
+        "pinyin": "wǎng shàng guǎng gào hěn duō, yǐn sī yě hěn zhòng yào.",
         "vi": "Trên mạng quảng cáo rất nhiều, sự riêng tư cũng rất quan trọng.",
         "voiceRole": "female",
         "audio": "audio/female-6d08c78e17f2.mp3",

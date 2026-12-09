@@ -2522,7 +2522,7 @@
         "speaker": "Hướng dẫn viên",
         "voiceRole": "formal",
         "hanzi": "今天团队一共二十个人，我们去很多地方。",
-        "pinyin": "jīn tiān tuán duì yī gòng èr shí gè rén, wǒ men qù hěn duō dì fang.",
+        "pinyin": "jīn tiān tuán duì yī gòng èr shí gè rén, wǒ men qù hěn duō dì fāng.",
         "vi": "Hôm nay đoàn có tổng cộng hai mươi người, chúng ta sẽ đi nhiều nơi.",
         "mode": "npc",
         "audio": "audio/formal-397cf2617a84.mp3",
@@ -4199,7 +4199,7 @@
         "pairs": [
           {
             "hanzi": "照顾",
-            "pinyin": "zhào gù",
+            "pinyin": "zhào gu",
             "vi": "chăm sóc"
           },
           {

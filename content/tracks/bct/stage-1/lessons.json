@@ -457,7 +457,7 @@
           },
           {
             "hanzi": "对不起！",
-            "pinyin": "duì bu qǐ!",
+            "pinyin": "duì bù qǐ!",
             "vi": "Xin lỗi!",
             "correct": false
           }
@@ -3855,7 +3855,7 @@
         "speaker": "Quản lý",
         "voiceRole": "formal",
         "hanzi": "对不起，会议改期了。",
-        "pinyin": "duì bu qǐ, huì yì gǎi qī le.",
+        "pinyin": "duì bù qǐ, huì yì gǎi qī le.",
         "vi": "Xin lỗi, cuộc họp đã đổi lịch rồi.",
         "mode": "npc",
         "audio": "audio/formal-799d113c954b.mp3"
@@ -4091,7 +4091,7 @@
     "roleplay": [
       {
         "npcHanzi": "对不起，明天的会议有变化。",
-        "npcPinyin": "duì bu qǐ, míng tiān de huì yì yǒu biàn huà.",
+        "npcPinyin": "duì bù qǐ, míng tiān de huì yì yǒu biàn huà.",
         "npcVi": "Xin lỗi, cuộc họp ngày mai có thay đổi.",
         "promptVi": "Đề xuất đổi lịch sang thứ Sáu:",
         "options": [

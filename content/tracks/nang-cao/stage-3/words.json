@@ -469,7 +469,7 @@
     "examples": [
       {
         "hanzi": "我们不应该把垃圾放在路上",
-        "pinyin": "wǒ men bù yīng gāi bǎ lā jī fàng zài lù shàng",
+        "pinyin": "wǒ men bù yīng gāi bǎ lā jī fàng zài lù shang",
         "vi": "Chúng mình không nên để rác trên đường.",
         "audio": "audio/teacher-b26f31628a2a.mp3",
         "audioSlow": "audio/slow-4b74608851bf.mp3"
@@ -1095,7 +1095,7 @@
       },
       {
         "hanzi": "不要说别人的隐私。",
-        "pinyin": "bù yào shuō bié rén de yǐn sī.",
+        "pinyin": "bù yào shuō bié ren de yǐn sī.",
         "vi": "Đừng nói chuyện riêng tư của người khác.",
         "audio": "audio/teacher-865dbcd684c3.mp3"
       }
@@ -1147,7 +1147,7 @@
     "examples": [
       {
         "hanzi": "网上广告很多。",
-        "pinyin": "wǎng shang guǎng gào hěn duō.",
+        "pinyin": "wǎng shàng guǎng gào hěn duō.",
         "vi": "Trên mạng quảng cáo rất nhiều.",
         "audio": "audio/teacher-62bfa130c7d5.mp3",
         "audioSlow": "audio/slow-45b568380c16.mp3"

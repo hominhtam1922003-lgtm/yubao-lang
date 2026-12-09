@@ -1261,6 +1261,8 @@ const ZH_COMPOUND_POLYPHONE_FORBIDDEN = [
   { compound: '努力地', badRe: pyRe('nǔ\\s+lì\\s+dì'), expected: 'nǔ lì de' },
   { compound: '一般地说', badRe: pyRe('yī\\s+bān\\s+dì\\s+shuō'), expected: 'yī bān de shuō' },
   { compound: '无一例外地', badRe: pyRe('wú\\s+yī\\s+lì\\s+wài\\s+dì'), expected: 'wú yī lì wài de' },
+  { compound: '音乐', badRe: pyRe('yīn\\s+lè'), expected: 'yīn yuè' },
+  { compound: '变为', badRe: pyRe('biàn\\s+wèi'), expected: 'biàn wéi' },
 ];
 
 export function verifyZhSentencePolyphonePinyin(hanzi, py) {
@@ -2057,6 +2059,109 @@ export function checkZhFunctionWordsStagePolicy({ root = DEFAULT_ROOT } = {}) {
   return verifyZhFunctionWordStageCeiling(wordStageMap);
 }
 
+// =========================================================================
+// 26. ZH Card <-> Example/Sentence "One Word, One Reading" Consistency Gate
+//     Ensures every multi-character headword in ZH words.json (main + tracks)
+//     uses the exact same canonical pinyin across all examples, dialogues, and readings.
+// =========================================================================
+const CARD_PY_TOKEN_RE = /[a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]+/g;
+
+function isCardSubstringFalsePositive(eStr, pos, k) {
+  if (k === '东西' && (eStr.slice(pos, pos + 3) === '东西方' || eStr.slice(Math.max(0, pos - 2), pos + 2) === '各奔东西')) return true;
+  if (k === '外地' && pos > 0 && eStr.slice(pos - 1, pos + 2) === '例外地') return true;
+  if (k === '上去' && pos > 0 && eStr.slice(pos - 1, pos + 2) === '看上去') return true;
+  if (k === '起来' && pos > 0 && eStr.slice(pos - 1, pos + 2) === '看起来') return true;
+  if (k === '大人' && pos > 0 && /[大利]/.test(eStr[pos - 1])) return true;
+  if (k === '马上' && pos > 0 && eStr[pos - 1] === '在') return true;
+  if (k === '看来' && pos > 0 && eStr[pos - 1] === '起') return true;
+  if (k === '为了' && pos > 0 && /[成作认以变]/.test(eStr[pos - 1])) return true;
+  return false;
+}
+
+export function verifyZhCardExamplePinyinPair(hanzi, pinyin, sortedCards) {
+  const eHz = Array.from(String(hanzi || '').replace(/[^\u4e00-\u9fff]/g, ''));
+  const syls = (String(pinyin || '').match(CARD_PY_TOKEN_RE) || []).map((x) => x.toLowerCase());
+  if (eHz.length < 2 || eHz.length !== syls.length) return { ok: true, issues: [] };
+  const eStr = eHz.join('');
+  const covered = new Uint8Array(eHz.length);
+  const issues = [];
+  for (const [k, cardSyls] of sortedCards) {
+    if (!eStr.includes(k)) continue;
+    let pos = eStr.indexOf(k);
+    while (pos !== -1) {
+      let overlap = false;
+      for (let j = 0; j < k.length; j++) if (covered[pos + j]) { overlap = true; break; }
+      if (!overlap && !isCardSubstringFalsePositive(eStr, pos, k)) {
+        const slice = syls.slice(pos, pos + k.length);
+        if (slice.join(' ') !== cardSyls.join(' ')) {
+          issues.push(`${k}:card=${cardSyls.join(' ')}!=text=${slice.join(' ')}`);
+        }
+        for (let j = 0; j < k.length; j++) covered[pos + j] = 1;
+      }
+      pos = eStr.indexOf(k, pos + 1);
+    }
+  }
+  return { ok: issues.length === 0, issues };
+}
+
+export function checkZhCardExamplePinyinConsistency({ root = DEFAULT_ROOT } = {}) {
+  const zhWordFiles = [
+    'content/stage-1/words.json', 'content/stage-2/words.json', 'content/stage-3/words.json', 'content/stage-4/words.json',
+    'content/tracks/bct/stage-1/words.json', 'content/tracks/bct/stage-2/words.json', 'content/tracks/bct/stage-3/words.json', 'content/tracks/bct/stage-4/words.json',
+    'content/tracks/nang-cao/stage-1/words.json', 'content/tracks/nang-cao/stage-2/words.json', 'content/tracks/nang-cao/stage-3/words.json', 'content/tracks/nang-cao/stage-4/words.json',
+  ];
+  const cardMap = new Map();
+  const errors = [];
+  for (const rel of zhWordFiles) {
+    const abs = path.join(root, rel);
+    if (!fs.existsSync(abs)) continue;
+    for (const w of JSON.parse(fs.readFileSync(abs, 'utf8'))) {
+      const hz = Array.from(String(w.hanzi || '').replace(/[^\u4e00-\u9fff]/g, ''));
+      const py = (String(w.pinyin || '').match(CARD_PY_TOKEN_RE) || []).map((x) => x.toLowerCase());
+      if (hz.length >= 2 && hz.length === py.length) {
+        const k = hz.join('');
+        if (cardMap.has(k) && cardMap.get(k).join(' ') !== py.join(' ')) {
+          errors.push({ file: rel, id: w.id, issue: `CARD_VS_CARD_CONFLICT:${k}:${cardMap.get(k).join(' ')}!=${py.join(' ')}` });
+        } else if (!cardMap.has(k)) {
+          cardMap.set(k, py);
+        }
+      }
+    }
+  }
+  const sortedCards = [...cardMap.entries()].sort((a, b) => b[0].length - a[0].length);
+
+  function walk(dir, out = []) {
+    if (!fs.existsSync(dir)) return out;
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p, out);
+      else if (e.name.endsWith('.json')) out.push(p);
+    }
+    return out;
+  }
+
+  let checked = 0;
+  for (const abs of walk(path.join(root, 'content'))) {
+    const rel = path.relative(root, abs).replace(/\\/g, '/');
+    if (rel.startsWith('content/en/') || rel.startsWith('content/ja/') || rel.endsWith('radicals.json') || rel.endsWith('vi-traps.json') || rel.endsWith('qa-content-baseline.json')) continue;
+    const data = JSON.parse(fs.readFileSync(abs, 'utf8'));
+    const scan = (node, p) => {
+      if (Array.isArray(node)) { node.forEach((v, i) => scan(v, `${p}[${i}]`)); return; }
+      if (!node || typeof node !== 'object') return;
+      for (const [hk, pk] of [['hanzi', 'pinyin'], ['w', 'pinyin'], ['npcHanzi', 'npcPinyin']]) {
+        if (typeof node[hk] === 'string' && typeof node[pk] === 'string') {
+          checked++;
+          const r = verifyZhCardExamplePinyinPair(node[hk], node[pk], sortedCards);
+          if (!r.ok) errors.push({ file: rel, path: p, hanzi: node[hk], pinyin: node[pk], issues: r.issues });
+        }
+      }
+      for (const [k, v] of Object.entries(node)) scan(v, `${p}.${k}`);
+    };
+    scan(data, '');
+  }
+  return { ok: errors.length === 0, checked, canonicalWords: cardMap.size, errors };
+}
+
 export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2017 = checkEnIpaAgainstCmudict({ root });
   const yl028 = checkZhPinyinIntegrity({ root });
@@ -2083,12 +2188,13 @@ export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const enIpaCross = checkEnIpaCrossConsistency({ root });
   const jaKanaRomaji = checkJaKanaRomajiAlignment({ root });
   const yl017FnStage = checkZhFunctionWordsStagePolicy({ root });
+  const zhCardExample = checkZhCardExamplePinyinConsistency({ root });
 
   const ok =
     dt2017.ok && yl028.ok && yl029.ok && dt2030.ok && yl073.ok &&
     dt2032.ok && dt2034.ok && dt2035.ok && yl046.ok && yl048.ok &&
-    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok && dt2038.ok && dt2044.ok && yl023.ok && dt2025.ok && dt2026.ok && yl042Course.ok && yl016Readings.ok && enIpaCross.ok && jaKanaRomaji.ok && yl017FnStage.ok;
-  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024, dt2038, dt2044, yl023, dt2025, dt2026, yl042Course, yl016Readings, enIpaCross, jaKanaRomaji, yl017FnStage };
+    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok && dt2038.ok && dt2044.ok && yl023.ok && dt2025.ok && dt2026.ok && yl042Course.ok && yl016Readings.ok && enIpaCross.ok && jaKanaRomaji.ok && yl017FnStage.ok && zhCardExample.ok;
+  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024, dt2038, dt2044, yl023, dt2025, dt2026, yl042Course, yl016Readings, enIpaCross, jaKanaRomaji, yl017FnStage, zhCardExample };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -2121,6 +2227,7 @@ if (isMain) {
     enIpaCrossConsistency: { checked: res.enIpaCross.checked, uniqueWords: res.enIpaCross.uniqueWords, errors: res.enIpaCross.errors.length },
     jaKanaRomajiAlignment: { checked: res.jaKanaRomaji.checked, errors: res.jaKanaRomaji.errors.length },
     yl017_functionWordsStage: { checked: res.yl017FnStage.checked, errors: res.yl017FnStage.errors.length },
+    zhCardExamplePinyin: { checked: res.zhCardExample.checked, canonicalWords: res.zhCardExample.canonicalWords, errors: res.zhCardExample.errors.length },
   }, null, 2));
   if (!res.ok) {
     if (res.dt2017.errors.length) console.error('[DT2-017 errors]:', res.dt2017.errors.slice(0, 15));
@@ -2150,6 +2257,7 @@ if (isMain) {
     if (res.enIpaCross.errors.length) console.error('[EN cross-source IPA consistency errors]:', res.enIpaCross.errors.slice(0, 15));
     if (res.jaKanaRomaji.errors.length) console.error('[JA kana<->romaji alignment errors]:', res.jaKanaRomaji.errors.slice(0, 15));
     if (res.yl017FnStage.errors.length) console.error('[YL-017 core function-word stage errors]:', res.yl017FnStage.errors.slice(0, 15));
+    if (res.zhCardExample.errors.length) console.error('[ZH card<->example pinyin errors]:', res.zhCardExample.errors.slice(0, 15));
     process.exit(1);
   }
   console.log('[qa:readings] PASS — all Tab C reading/phonetics/translation gates green.');
