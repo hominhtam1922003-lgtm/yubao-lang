@@ -1430,12 +1430,21 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         lang: 'zh',
         targetWord: targetW.hanzi,
         targetPinyinOrReading: targetW.pinyin,
-        forbiddenExampleSentences: (targetW.examples ?? []).map((e) => e.hanzi),
+        grammarId: topicGrammar ? `zh-t${topicId}-grammar` : undefined,
+        grammarMustMatchRe: topicGrammar?.grammarMustMatchRe,
+        promptVi: topicGrammar?.productionPromptVi,
+        forbiddenExampleSentences: [
+          ...(targetW.examples ?? []).map((e) => e.hanzi),
+          ...(topicGrammar?.examples ?? []).map((e) => e.hanzi),
+        ],
       });
       mountFreeProductionCard(freeProdHost, {
         prompt: fpPrompt,
         itemIdForSrs: targetW.id,
         ageBand,
+        grammarTitle: topicGrammar?.title,
+        grammarFormula: topicGrammar?.formula,
+        requireGrammarCompleteButton: Boolean(topicGrammar),
       });
     }
 

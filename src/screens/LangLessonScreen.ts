@@ -1223,15 +1223,22 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           lang,
           targetWord: targetW.text,
           targetPinyinOrReading: targetW.reading && targetW.reading !== targetW.text ? targetW.reading : targetW.phonetic,
+          grammarId: unit.grammar ? `${lang}-u${unit.id}-grammar` : undefined,
+          grammarMustMatchRe: unit.grammar?.grammarMustMatchRe,
+          promptVi: unit.grammar?.productionPromptVi,
           forbiddenExampleSentences: [
             ...(targetW.example ? [targetW.example.target] : []),
             ...(targetW.examples ?? []).map((e) => e.target),
+            ...(unit.grammar?.example ? [unit.grammar.example.target] : []),
           ],
         });
         mountFreeProductionCard(freeProdHost, {
           prompt: fpPrompt,
           itemIdForSrs: targetW.id,
           ageBand,
+          grammarTitle: unit.grammar?.title,
+          grammarFormula: unit.grammar?.formula,
+          requireGrammarCompleteButton: Boolean(unit.grammar),
         });
       }
     }

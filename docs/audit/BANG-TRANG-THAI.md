@@ -31,7 +31,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-023 | Từ đa âm gộp nghĩa của âm đọc khác vào gloss (12 mục xác nhận — lỗi theo LỚP, cậ |  |  | CHƯA LÀM |
 | YL-024 | 脚 và 腿 cùng gloss "chân" trong cùng stage 3 | C |  | CHỜ NGHIỆM THU *(đã tách nghĩa rõ: 脚 w3-180 = "bàn chân" vs 腿 w3-211 = "cẳng chân, đùi" + mnemonic phân biệt + hard gate checkZhGlossSafety)* |
 | YL-025 | Gloss 感冒 w4-064 "hứng thú (với cái gì)" gây hiểu sai | C |  | CHỜ NGHIỆM THU *(đã sửa 感冒 w4-064 về nghĩa đúng "cảm lạnh, cảm cúm" ở meaningVi & mnemonic + hard gate checkZhGlossSafety)* |
-| YL-026 | Đa đáp án thật do sense-overlap chưa được lọc (ZH 41% từ có nguy cơ) |  |  | CHƯA LÀM |
+| YL-026 | Đa đáp án thật do sense-overlap chưa được lọc (ZH 41% từ có nguy cơ) | A |  | ĐANG LÀM *(lọc cứng sense-overlap trong pickSmartDistractors, pickSmartLangDistractors, match-pairs & mockExamGenerator)* |
 | YL-027 | Đáp án nhiễu quá dễ đoán qua 3 kênh rò | A |  | CHỜ NGHIỆM THU *(distractorBalance.ts: normalizeOptionGlossForChoice + inferCoarsePos + computeDistractorBalanceScore nối vào pickSmartDistractors ZH & pickSmartLangDistractors EN/JA + yl099AntiGamingDistractors.test.ts 300 câu PASS: attacker độ dài <=33%, tỷ số <=1.45, POS >=65% ZH/EN & >=60% JA, leakage=0)* |
 | YL-028 | Pinyin mâu thuẫn nội bộ (5 ca) + 2 ca dính âm tiết/vi phạm vị trí dấu thanh | C |  | CHỜ NGHIỆM THU *(Trả lại lần 2 đã xử dứt: 24 token dính ở mnemonic/cultureTipVi/usageNoteVi + 4 answer chép chính tả BCT stage-2 đều đã sạch; cổng verify-content-readings.mjs mở rộng quét đệ quy MỌI trường chuỗi ZH -> 0 lỗi)* |
 | YL-029 | Romaji JA không nhất quán ở mẫu っち (3 kiểu cho cùng một mẫu) | C |  | ĐÃ ĐÓNG |
@@ -157,7 +157,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-150 | Backfill Hán-Việt + cờ giả bạn bè cho 1.315 từ ZH |  |  | CHƯA LÀM *(đặc tả SPEC-BACKFILL đã được Gaia duyệt ở lượt 7 — chờ thi công)* |
 | YL-151 | Backfill partOfSpeech/usageNoteVi/literalVi cho 1.091 từ ZH (17% → ≥95%) |  |  | CHƯA LÀM *(đặc tả SPEC-BACKFILL đã được Gaia duyệt ở lượt 7 — chờ thi công)* |
 | YL-152 | Backfill ngữ pháp: phủ GrammarSpotlight 100% topic + bổ sung chuyên đề thiếu hẳn |  |  | CHƯA LÀM *(đặc tả SPEC-BACKFILL đã được Gaia duyệt ở lượt 7 — chờ thi công)* |
-| YL-153 | Dạng bài tự tạo câu (free production) + chấm bằng grader sẵn có |  |  | CHƯA LÀM *(đặc tả SPEC-VONG-HOC đã được Gaia duyệt ở lượt 7 — chờ thi công)* |
+| YL-153 | Dạng bài tự tạo câu (free production) + chấm bằng grader sẵn có | A+B | Engine A (`freeProductionGrader.ts` + `recordFreeProductionPass`) đã đạt ở `YL-132`; Tab B đã rà & hoàn thiện `FreeProductionCard` + cổng `GrammarSpotlight` (`productionPromptVi`, `grammarMustMatchRe`, nút `[data-fp-grammar-complete]` khoá tới khi đạt >= 1 câu, gộp ví dụ ngữ pháp chống sao chép, khoá cứng AI cho hồ sơ trẻ) trên `DuoLessonScreen`/`LangLessonScreen` + `yl153FreeProductionUi.test.ts` (2/2 PASS) | CHỜ NGHIỆM THU |
 | YL-154 | Vòng nghe chuẩn 4 bước cho mọi bài nghe + retention check + shadowing overlay +  |  |  | CHƯA LÀM *(đặc tả SPEC-VONG-HOC đã được Gaia duyệt ở lượt 7 — chờ thi công)* |
 | YL-155 | Hợp nhất lịch ôn FSRS (phần chờ dữ liệu) + re-optimize tham số |  |  | CHƯA LÀM *(đặc tả SPEC-VONG-HOC đã được Gaia duyệt ở lượt 7 — chờ thi công)* |
 | YL-156 | Bản sao tiến độ ngoài máy (đồng bộ) — chống mất trắng tiến độ |  |  | CHƯA LÀM *(đặc tả SPEC-VONG-HOC đã được Gaia duyệt ở lượt 7 — chờ thi công)* |
@@ -184,12 +184,12 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-021 | Dữ liệu stage tải nguyên khối dù bài chỉ dùng 6 từ |  |  | CHƯA LÀM |
 | DT2-022 | Romaji âm dài: quy ước ngầm theo nguyên âm chưa được công bố — 7 mục ō-macron lệ | C |  | CHƯA LÀM |
 | DT2-023 | Họ っち viết 3 kiểu romaji trong 3 mục | C |  | CHƯA LÀM |
-| DT2-024 | 12 mục pinyin sai xác nhận (gồm cụm đa âm sai cách đọc theo ngữ cảnh) | C |  | CHƯA LÀM |
+| DT2-024 | 12 mục pinyin sai xác nhận (gồm cụm đa âm sai cách đọc theo ngữ cảnh) | C |  | ĐANG LÀM |
 | DT2-025 | Biến điệu 一/不 không có quy ước thống nhất trong toàn kho | C |  | CHƯA LÀM |
 | DT2-026 | Quy ước thanh trung tính nửa vời | C |  | CHƯA LÀM |
 | DT2-027 | Track nang-cao stage-1 dùng chính tả khác toàn app + 儿 hoá 3 kiểu viết | C |  | CHƯA LÀM |
-| DT2-028 | Phiên âm câu ví dụ ngữ pháp EN bị cụt ở 11/16 câu — cụt có hệ thống theo unit |  |  | CHƯA LÀM |
-| DT2-029 | Một trường phiên âm chứa câu tiếng Việt thay vì IPA |  |  | CHƯA LÀM |
+| DT2-028 | Phiên âm câu ví dụ ngữ pháp EN bị cụt ở 11/16 câu — cụt có hệ thống theo unit | C |  | ĐANG LÀM |
+| DT2-029 | Một trường phiên âm chứa câu tiếng Việt thay vì IPA | C |  | CHỜ NGHIỆM THU *(đã sửa englishCourse.ts:869 sub='/wɪl fərˈɡet/'; cắm cổng cứng checkEnPhoneticsFormatAndCoverage chặn chữ tiếng Việt trong mọi trường phiên âm EN + test gieo thử)* |
 | DT2-030 | Chữ phồn thể lẫn vào corpus giản thể: 21 lượt / 12 ký tự / 16 câu | C |  | ĐÃ ĐÓNG |
 | DT2-031 | 10 ca cách đọc cấp câu JA sai thật (gồm 1 ca đọc sang từ khác hẳn) | C |  | ĐÃ ĐÓNG |
 | DT2-032 | Không có cổng kiểm cách đọc ở TẦNG CÂU cho JA (cấp từ đạt 0% sai, cấp câu vẫn lọ | C |  | ĐÃ ĐÓNG |
@@ -201,7 +201,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-038 | 7 câu khuôn trích nguyên dạng từ điển viết thường cho 7 ngày trong tuần | C |  | CHƯA LÀM |
 | DT2-039 | Phủ audio EN/JA sụp sau stage 1: câu ví dụ 5.346 câu gần như 0%, từ vựng stage 2 *(sinh full bằng Edge theo lệnh user 09/12; huỷ D-11)* | C |  | ĐÃ ĐÓNG |
 | DT2-040 | 66 file audio mồ côi + 16 mục manifest thừa trỏ tới text không còn tồn tại *(K đã shard header MP3 ZH/EN/JA + giữ 100% file + bắt MP3 hỏng gieo thử, không nới trần 60s)* | C |  | ĐÃ ĐÓNG |
-| DT2-041 | 4 ca lỗi dịch thật ở lớp dịch VI của ZH (gồm ca sai số tiền 500 → "ba nghìn tệ") | C |  | CHƯA LÀM |
+| DT2-041 | 4 ca lỗi dịch thật ở lớp dịch VI của ZH (gồm ca sai số tiền 500 → "ba nghìn tệ") | C |  | ĐANG LÀM |
 | DT2-042 | Hai kho từ EN trùng khái niệm không phối hợp: 16 cặp xác nhận cứng, không trường | C |  | CHƯA LÀM |
 | DT2-043 | Kho câu ví dụ JA bị MỘT khung duy nhất chiếm 49,9% — chỉ luân chuyển 13 types xu | C |  | CHƯA LÀM |
 | DT2-044 | 27 từ mang giá trị tần suất sentinel (1.000.000 / 9.999) do tra corpus trượt | C |  | CHƯA LÀM |

@@ -36,6 +36,9 @@ export interface GrammarSpotlight {
   explainVi: string;
   vsVietnameseVi?: string;
   commonMistakeVi?: string;
+  /** YL-152 / YL-153: đề bài tự tạo câu ứng dụng điểm ngữ pháp và mẫu regex kiểm chứng tối thiểu. */
+  productionPromptVi?: string;
+  grammarMustMatchRe?: string;
   examples: ExampleSentence[];
 }
 

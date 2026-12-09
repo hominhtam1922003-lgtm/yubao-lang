@@ -52,6 +52,11 @@ export interface MountFreeProductionCardOptions {
   itemIdForSrs?: string;
   ageBand?: AgeBand;
   online?: boolean;
+  /** YL-152 / YL-153: hiển thị ngữ cảnh GrammarSpotlight & khoá nút "Hoàn thành ngữ pháp" tới khi đạt >= 1 câu. */
+  grammarTitle?: string;
+  grammarFormula?: string;
+  requireGrammarCompleteButton?: boolean;
+  onGrammarCompleted?: () => void;
   aiVerifier?: (userInput: string, prompt: FreeProductionPrompt) => Promise<FreeProductionAiVerdict | null>;
   onPassed?: (res: FreeProductionGradeResult, userInput: string) => void;
 }
@@ -63,6 +68,7 @@ export function mountFreeProductionCard(
   let draftText = '';
   let busy = false;
   let passed = false;
+  let grammarCompleted = false;
   let lastResult: FreeProductionGradeResult | null = null;
   let disposed = false;
 
@@ -98,8 +104,9 @@ export function mountFreeProductionCard(
 
   const render = () => {
     if (disposed) return;
+    const showGrammarGate = Boolean(opts.requireGrammarCompleteButton || opts.grammarTitle);
     container.innerHTML = `
-      <section data-free-production-card="${escapeHtml(opts.prompt.id)}" style="margin-top:16px;padding:18px;border-radius:16px;background:var(--ac-bg-soft);border:1.5px solid ${passed ? 'var(--ac-brand)' : 'var(--ac-border)'};text-align:left;">
+      <section data-free-production-card="${escapeHtml(opts.prompt.id)}" data-fp-passed="${passed ? '1' : '0'}" style="margin-top:16px;padding:18px;border-radius:16px;background:var(--ac-bg-soft);border:1.5px solid ${passed ? 'var(--ac-brand)' : 'var(--ac-border)'};text-align:left;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <span class="yw-room-pill" style="font-size:11.5px;">Tự tạo câu · Free Production</span>
           <span style="font-size:12px;font-weight:700;color:var(--ac-muted);">
@@ -107,6 +114,13 @@ export function mountFreeProductionCard(
             ${opts.prompt.targetPinyinOrReading ? ` (${escapeHtml(opts.prompt.targetPinyinOrReading)})` : ''}
           </span>
         </div>
+        ${
+          opts.grammarTitle
+            ? `<div data-fp-grammar-context style="margin-bottom:8px;padding:7px 10px;border-radius:10px;background:var(--ac-sky-soft, #E0F2FE);font-size:12.5px;color:var(--ac-sky-deep, #0369A1);font-weight:700;">
+                Ngữ pháp đích: ${escapeHtml(opts.grammarTitle)}${opts.grammarFormula ? ` · <code>${escapeHtml(opts.grammarFormula)}</code>` : ''}
+              </div>`
+            : ''
+        }
         <div style="font-size:14px;font-weight:700;color:var(--ac-ink);margin-bottom:10px;line-height:1.5;">
           ${escapeHtml(opts.prompt.promptVi)}
         </div>
@@ -120,18 +134,32 @@ export function mountFreeProductionCard(
         >${escapeHtml(draftText)}</textarea>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
           <span data-fp-char-count style="font-size:12px;color:var(--ac-muted);font-weight:600;">${draftText.trim().length}/180 ký tự</span>
-          <button
-            type="button"
-            class="btn btn-sm ${passed ? 'btn-soft' : 'btn-comm'}"
-            data-fp-submit
-            ${busy || passed || !draftText.trim() ? 'disabled' : ''}
-          >
-            ${passed ? 'Đã đạt Tự tạo câu ✓' : busy ? 'Đang chấm câu…' : 'Chấm câu tự tạo'}
-          </button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button
+              type="button"
+              class="btn btn-sm ${passed ? 'btn-soft' : 'btn-comm'}"
+              data-fp-submit
+              ${busy || passed || !draftText.trim() ? 'disabled' : ''}
+            >
+              ${passed ? 'Đã đạt Tự tạo câu ✓' : busy ? 'Đang chấm câu…' : 'Chấm câu tự tạo'}
+            </button>
+            ${
+              showGrammarGate
+                ? `<button
+                    type="button"
+                    class="btn btn-sm ${grammarCompleted ? 'btn-soft' : 'btn-comm'}"
+                    data-fp-grammar-complete
+                    ${!passed || grammarCompleted ? 'disabled' : ''}
+                  >
+                    ${grammarCompleted ? 'Đã hoàn thành ngữ pháp ✓' : 'Hoàn thành ngữ pháp'}
+                  </button>`
+                : ''
+            }
+          </div>
         </div>
         ${
           lastResult
-            ? `<div data-fp-feedback="${lastResult.ok ? 'ok' : 'err'}" data-fp-reasons="${escapeHtml(lastResult.reasons.join(','))}" style="margin-top:12px;padding:11px 13px;border-radius:12px;background:${lastResult.ok ? 'var(--ac-brand-soft)' : 'var(--ac-err-soft)'};border:1.5px solid ${lastResult.ok ? 'var(--ac-brand)' : 'var(--ac-err)'};color:${lastResult.ok ? 'var(--ac-brand-text)' : 'var(--ac-err-deep)'};font-size:13.5px;font-weight:700;line-height:1.5;">
+            ? `<div data-fp-feedback="${lastResult.ok ? 'ok' : 'err'}" data-fp-layer-used="${lastResult.layerUsed}" data-fp-reasons="${escapeHtml(lastResult.reasons.join(','))}" style="margin-top:12px;padding:11px 13px;border-radius:12px;background:${lastResult.ok ? 'var(--ac-brand-soft)' : 'var(--ac-err-soft)'};border:1.5px solid ${lastResult.ok ? 'var(--ac-brand)' : 'var(--ac-err)'};color:${lastResult.ok ? 'var(--ac-brand-text)' : 'var(--ac-err-deep)'};font-size:13.5px;font-weight:700;line-height:1.5;">
                 <div>${escapeHtml(lastResult.hintVi)}</div>
                 ${lastResult.suggestedCorrection ? `<div style="margin-top:5px;font-size:12.5px;color:var(--ac-ink);">Gợi ý diễn đạt tự nhiên hơn: <strong>${escapeHtml(lastResult.suggestedCorrection)}</strong></div>` : ''}
                 ${renderCharDiffHtml(lastResult)}
@@ -144,6 +172,14 @@ export function mountFreeProductionCard(
     const inputEl = container.querySelector<HTMLTextAreaElement>('[data-fp-input]');
     const submitBtn = container.querySelector<HTMLButtonElement>('[data-fp-submit]');
     const countEl = container.querySelector<HTMLElement>('[data-fp-char-count]');
+    const grammarBtn = container.querySelector<HTMLButtonElement>('[data-fp-grammar-complete]');
+
+    grammarBtn?.addEventListener('click', () => {
+      if (!passed || grammarCompleted) return;
+      grammarCompleted = true;
+      opts.onGrammarCompleted?.();
+      render();
+    });
 
     inputEl?.addEventListener('input', () => {
       draftText = inputEl.value;
