@@ -60,7 +60,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-053 | Tab Safari và PWA Home Screen dùng hai kho dữ liệu riêng — tiến độ "biến mất" kh |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-054 | Quyền mic/thông báo bị từ chối vĩnh viễn — app không xin lại được |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-055 | Duyệt riêng tư: học xong đóng tab là mất hết |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
-| YL-056 | Máy đầy bộ nhớ — iOS evict toàn bộ dữ liệu web | K |  | CHỜ NGHIỆM THU *(lượt 8 KHÔNG ĐẠT: hàm purge >=80% + handler SW YUBAO_PURGE_MEDIA_CACHES có thật và đo được ở mức hàm, nhưng 0 điểm gọi production — app thật chỉ LRU-trim ở >=75%; cần nối dây vào đường kiểm tra quota thật)* |
+| YL-056 | Máy đầy bộ nhớ — iOS evict toàn bộ dữ liệu web | K |  | CHỜ NGHIỆM THU *(đã nối dây production thật: runProductionQuotaGuard >=80% gọi checkQuotaAndPurgeMediaCaches trong initStoragePersistenceHooks [src/main.ts], onUserSignedInStoragePersist [authService.ts] & QuotaExceededError [storageGuard.ts] + test thật wave4BlockKGates PASS)* |
 | YL-057 | Tab bị kill khi chuyển app/khoá màn hình giữa buổi học | B |  | CHỜ NGHIỆM THU *(gộp theo SPEC-YL-078)* |
 | YL-058 | Cập nhật iOS/Safari làm gãy API cũ |  |  | ĐÃ ĐÓNG *(chấp nhận rủi ro — user duyệt 09/12/2026)* |
 | YL-059 | Hết pin/sập nguồn/Safari crash giữa buổi học | B |  | CHỜ NGHIỆM THU *(gộp theo SPEC-YL-078)* |

@@ -9,10 +9,15 @@
  *   và đọc `navigator.storage.estimate()` ghi vào chẩn đoán bộ nhớ để theo dõi rủi ro đầy bộ nhớ iOS/Safari.
  */
 import { CACHE_BUDGET_CONFIG, type ManagedCacheBucket } from '../config/releaseVersion';
-import { probeStorageEphemerality } from './storageGuard';
+import {
+  checkQuotaAndPurgeMediaCaches,
+  probeStorageEphemerality,
+  type StorageQuotaPurgeResult,
+} from './storageGuard';
 import { getTrustedNowIso } from './trustedClock';
 
 export { CACHE_BUDGET_CONFIG, type ManagedCacheBucket };
+export const CRITICAL_PURGE_QUOTA_RATIO = 0.8;
 
 export type PersistTriggerSource = 'first-interaction' | 'post-login' | 'manual';
 
@@ -399,13 +404,39 @@ export function resetStoragePersistenceDiagnosticsForTests(): void {
   };
 }
 
-/** Gọi sau khi người dùng đăng nhập thành công để xin quyền lưu bền & cập nhật chẩn đoán bộ nhớ (DT2-019). */
-export async function onUserSignedInStoragePersist(): Promise<void> {
-  await requestPersistentStorage('post-login');
-  await sampleStorageEstimate();
+/**
+ * Đường kiểm tra quota production hoàn chỉnh (DT2-019 + YL-056):
+ * - Đọc `navigator.storage.estimate()` và dọn LRU khi đạt ngưỡng áp lực cao (>= 75%).
+ * - Khi chạm ngưỡng nguy hiểm iOS eviction (>= 80%, `CRITICAL_PURGE_QUOTA_RATIO`),
+ *   gọi `checkQuotaAndPurgeMediaCaches` để xả toàn bộ cache media (`audio` + `strokes`)
+ *   và gửi tín hiệu `YUBAO_PURGE_MEDIA_CACHES` tới Service Worker, giữ nguyên 100% IndexedDB/localStorage.
+ */
+export async function runProductionQuotaGuard(opts?: {
+  storageApi?: NavigatorStorageLike | null;
+  cachesApi?: CacheStorageLike | null;
+}): Promise<{ estimate: StorageEstimateSnapshot; purge: StorageQuotaPurgeResult | null }> {
+  const estimate = await sampleStorageEstimate({
+    storageApi: opts?.storageApi,
+    cachesApi: opts?.cachesApi,
+  });
+  let purge: StorageQuotaPurgeResult | null = null;
+  if (estimate.supported && estimate.usageRatio >= CRITICAL_PURGE_QUOTA_RATIO) {
+    purge = await checkQuotaAndPurgeMediaCaches({
+      threshold: CRITICAL_PURGE_QUOTA_RATIO,
+      storageApi: opts?.storageApi,
+      cachesApi: opts?.cachesApi,
+    });
+  }
+  return { estimate, purge };
 }
 
-/** Gắn lắng nghe tương tác đầu tiên trong phiên trình duyệt để xin quyền lưu bền đúng thời điểm (DT2-019). */
+/** Gọi sau khi người dùng đăng nhập thành công để xin quyền lưu bền & chạy cổng kiểm tra quota thật (DT2-019 / YL-056). */
+export async function onUserSignedInStoragePersist(): Promise<void> {
+  await requestPersistentStorage('post-login');
+  await runProductionQuotaGuard();
+}
+
+/** Gắn lắng nghe tương tác đầu tiên trong phiên trình duyệt để xin quyền lưu bền & kiểm tra quota thật (DT2-019 / YL-056). */
 export function initStoragePersistenceHooks(): void {
   if (interactionHookInstalled || typeof window === 'undefined') return;
   interactionHookInstalled = true;
@@ -413,12 +444,12 @@ export function initStoragePersistenceHooks(): void {
   const onFirstInteraction = () => {
     window.removeEventListener('pointerdown', onFirstInteraction);
     window.removeEventListener('keydown', onFirstInteraction);
-    void requestPersistentStorage('first-interaction').then(() => sampleStorageEstimate());
+    void requestPersistentStorage('first-interaction').then(() => runProductionQuotaGuard());
   };
 
   window.addEventListener('pointerdown', onFirstInteraction, { passive: true });
   window.addEventListener('keydown', onFirstInteraction, { passive: true });
-  // Đọc ước lượng bộ nhớ & thăm dò Duyệt riêng tư / áp lực quota ban đầu ở chế độ nền (DT2-019 / YL-055 / YL-084)
-  void sampleStorageEstimate();
+  // Đọc ước lượng bộ nhớ, xả cache media nếu chạm >= 80% & thăm dò Duyệt riêng tư ở chế độ nền (DT2-019 / YL-055 / YL-056 / YL-084)
+  void runProductionQuotaGuard();
   void probeStorageEphemerality();
 }

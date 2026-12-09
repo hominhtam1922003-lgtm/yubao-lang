@@ -106,6 +106,10 @@ function recordFailure(key: string, context: string, reason: string, isIdb = fal
   };
   console.warn(`[Yubao Storage][${context}] Ghi dữ liệu thất bại (${key}):`, reason);
   emitDiagnostics();
+  // YL-056: Nếu lỗi do chạm trần bộ nhớ (QuotaExceededError), kích hoạt xả cache media ngay lập tức
+  if (/quota|NS_ERROR_DOM_QUOTA_REACHED/i.test(reason)) {
+    void checkQuotaAndPurgeMediaCaches({ threshold: 0.8 });
+  }
 }
 
 export function recordIdbWriteFailure(store: string, context: string, err: unknown): void {

@@ -11,6 +11,11 @@ import {
   SW_STROKES_CACHE_NAME,
 } from '../config/releaseVersion';
 import { checkQuotaAndPurgeMediaCaches, safeScopedGetItem, safeScopedSetItem } from './storageGuard';
+import {
+  initStoragePersistenceHooks,
+  onUserSignedInStoragePersist,
+  resetStoragePersistenceDiagnosticsForTests,
+} from './cacheBudgetManager';
 // @ts-expect-error ESM asset census & OG/icon build gate script
 import { verifyBuildAssets } from '../../scripts/verify-build-assets.mjs';
 import {
@@ -264,6 +269,78 @@ describe('Block K Wave 4 — Asset Gate (DT2-047), K-Anonymity (YL-137) & SW Med
       expect(mockCacheSet.has(SW_CACHE_NAME)).toBe(true);
       // Dữ liệu tiến độ của người học vẫn nguyên vẹn 100%
       expect(safeScopedGetItem('yubao-brain-irt-v2:zh')).toBe('{"xp":500}');
+
+      // 3. Khẳng định đường chạy production thật (src/main.ts -> initStoragePersistenceHooks & authService -> onUserSignedInStoragePersist)
+      //    TỰ ĐỘNG gọi checkQuotaAndPurgeMediaCaches khi usage/quota >= 80% và gửi YUBAO_PURGE_MEDIA_CACHES tới SW
+      const mainSrc = fs.readFileSync(path.join(ROOT, 'src/main.ts'), 'utf8');
+      const authSrc = fs.readFileSync(path.join(ROOT, 'src/services/authService.ts'), 'utf8');
+      const cbmSrc = fs.readFileSync(path.join(ROOT, 'src/services/cacheBudgetManager.ts'), 'utf8');
+      expect(mainSrc).toContain('initStoragePersistenceHooks()');
+      expect(authSrc).toContain('onUserSignedInStoragePersist');
+      expect(cbmSrc).toContain('checkQuotaAndPurgeMediaCaches');
+
+      resetStoragePersistenceDiagnosticsForTests();
+      const prodDeleted: string[] = [];
+      const swMessages: unknown[] = [];
+      const origStorageDesc = Object.getOwnPropertyDescriptor(navigator, 'storage');
+      const origSwDesc = Object.getOwnPropertyDescriptor(navigator, 'serviceWorker');
+      const origCachesDesc = Object.getOwnPropertyDescriptor(globalThis, 'caches');
+      try {
+        Object.defineProperty(navigator, 'storage', {
+          configurable: true,
+          value: {
+            persisted: async () => true,
+            persist: async () => true,
+            estimate: async () => ({ usage: 86 * 1024 * 1024, quota: 100 * 1024 * 1024 }),
+          },
+        });
+        Object.defineProperty(navigator, 'serviceWorker', {
+          configurable: true,
+          value: {
+            controller: {
+              postMessage: (msg: unknown) => swMessages.push(msg),
+            },
+          },
+        });
+        Object.defineProperty(globalThis, 'caches', {
+          configurable: true,
+          value: {
+            open: async () => ({
+              keys: async () => [],
+              match: async () => undefined,
+              put: async () => {},
+              delete: async () => false,
+            }),
+            keys: async () => [SW_CACHE_NAME, SW_AUDIO_CACHE_NAME, SW_STROKES_CACHE_NAME],
+            delete: async (name: string) => {
+              prodDeleted.push(name);
+              return true;
+            },
+          },
+        });
+
+        // Kích hoạt đúng hook khởi động của app thật (`src/main.ts` -> `initStoragePersistenceHooks()`)
+        initStoragePersistenceHooks();
+        await new Promise((r) => setTimeout(r, 25));
+        expect(prodDeleted).toContain(SW_AUDIO_CACHE_NAME);
+        expect(prodDeleted).toContain(SW_STROKES_CACHE_NAME);
+        expect(prodDeleted).not.toContain(SW_CACHE_NAME);
+        expect(swMessages).toContainEqual({ type: 'YUBAO_PURGE_MEDIA_CACHES' });
+
+        // Kích hoạt thêm đường sau đăng nhập (`authService.ts` -> `onUserSignedInStoragePersist()`)
+        prodDeleted.length = 0;
+        swMessages.length = 0;
+        await onUserSignedInStoragePersist();
+        expect(prodDeleted).toContain(SW_AUDIO_CACHE_NAME);
+        expect(prodDeleted).toContain(SW_STROKES_CACHE_NAME);
+        expect(swMessages).toContainEqual({ type: 'YUBAO_PURGE_MEDIA_CACHES' });
+        expect(safeScopedGetItem('yubao-brain-irt-v2:zh')).toBe('{"xp":500}');
+      } finally {
+        resetStoragePersistenceDiagnosticsForTests();
+        if (origStorageDesc) Object.defineProperty(navigator, 'storage', origStorageDesc);
+        if (origSwDesc) Object.defineProperty(navigator, 'serviceWorker', origSwDesc);
+        if (origCachesDesc) Object.defineProperty(globalThis, 'caches', origCachesDesc);
+      }
     } finally {
       if (origDesc) Object.defineProperty(globalThis, 'localStorage', origDesc);
     }
