@@ -2,18 +2,17 @@
 
 - **Người lập:** Tab N (Nghiên cứu / Đặc tả — **không sửa code, không tự phán quyết đóng mã**).
 - **Nguồn gốc tiêu chí:** Trích nguyên văn từ biên bản **Nghiệm thu Lượt 11** của Gaia (commit `f33e52b4`, đã đóng 9 mã `YL-023/038/048/073/100/142/145`, `DT2-027/042` và giữ chờ đúng **13 mã** bên dưới).
-- **Ảnh chụp đối chiếu thêm trên cây local:** `HEAD = 89872301` (09/12/2026 ~20:06, đã cập nhật thêm các commit `316357c5`, `0579936a`, `8ec09f29`, `ccbacfbc` và bản tái sinh `DT2-016` `EE6A54C2...` đang chờ Tab C commit) để Gaia nhìn nhanh **mã nào đã vá đủ sẵn sàng đóng ngay (8 mã + 1 mã chờ Tab C commit)** và **mã nào còn thiếu điều kiện thật (4 mã)**.
+- **Ảnh chụp đối chiếu thêm trên cây local:** `HEAD = fa52e705` (09/12/2026 ~20:15, cập nhật trọn chùm vá mới nhất: `8408bca0` `DT2-016` đã commit, `3d08b49b` mở khoá CI `ProfileScreen` `DT2-050` + `YL-154`, `163157d9` đính chính `CURATED` `YL-154`, `ec639c0e` probe runtime độc lập 6/6, `e4ed1f8b` nâng `SW v4` & `176/176` regression, `22807059` vá trước `MỚI-12A`, `2638d6e1` vá `UAT-BUG-001` nút gạt Pinyin) để Gaia nhìn nhanh **mã nào đã vá đủ sẵn sàng đóng ngay (9 mã + 3 mã đạt trọn vế engine/UI)** và **mã nào còn thiếu điều kiện thật (1 mã)**.
 
 ---
 
 ## Tóm tắt nhanh trước khi vào từng mã (13 mã giữ chờ từ Lượt 11)
 
-| Nhóm trạng thái (tại `89872301`) | Số lượng | Danh sách mã |
+| Nhóm trạng thái (tại `fa52e705`) | Số lượng | Danh sách mã |
 |---|---:|---|
-| **Đã vá đủ & ĐÃ COMMIT — Sẵn sàng Gaia kiểm & đóng ngay Lượt 12** | **8 mã** | `YL-011` (`a028abc3`), `YL-042` (`316357c5`+`da9ccd69`), `YL-111` *(đóng gộp `DT2-020`, `377826d1`+`8478e872`)*, `YL-127` (`316357c5`), `YL-146` (`787f0e49`), `YL-155` (`2a1ca562`+`404f027a`), `YL-156` (`6e301e58`), `DT2-021` (`87f3609e`+`0579936a`) |
-| **Đã sinh lại xong trên đĩa — Chỉ còn chờ Tab C commit & push** | **1 mã** | `DT2-016` *(file `二 w-093` đã đổi MD5 sang `EE6A54C2...`, F0 lõi rơi `-5,72 st` trong `dt2-016-round3-gaia-pack.md`, đang ở working tree chờ Tab C commit)* |
-| **Đã vá đủ vế engine/UI — Còn vế tách bạch hoặc 1 lỗi CI** | **3 mã** | `YL-016` *(engine đã nối `cc45c57c`; 18 bài đọc S2 thuộc C sau `YL-017`)* · `YL-105` *(engine + `WordItem.hanViet` xong `f19ce9ea`; nội dung `usageNoteVi` thuộc `YL-151`)* · `YL-154` *(UI b/c/d + `backup_v3` đã nối; **còn 1 dòng chặn CI** `ProfileScreen.ts:110` vi phạm `DT2-050` phía Tab B + đính chính `CURATED` + script peaks C)* |
-| **Chưa đủ điều kiện đóng trọn — Còn việc nối dây & máy thật** | **1 mã** | `YL-143` *(Tab C đã tạo 4 manifest `f0-contours-s{1..4}.json` tại `541b92a5`, nhưng **Tab B** chưa nối truyền `referenceContour` vào `SentenceToneBreakdown.ts:235` + còn UAT iPhone thật `UAT-07`)* |
+| **Đã vá đủ & ĐÃ COMMIT — Sẵn sàng Gaia kiểm & đóng ngay Lượt 12** | **9 mã** | `YL-011` (`a028abc3`), `YL-042` (`316357c5`+`da9ccd69`), `YL-111` *(đóng gộp `DT2-020`, `377826d1`+`8478e872`)*, `YL-127` (`316357c5`), `YL-146` (`787f0e49`+`ec639c0e`), `YL-155` (`2a1ca562`+`404f027a`+`ec639c0e`), `YL-156` (`6e301e58`+`ec639c0e`), `DT2-016` (`8408bca0`), `DT2-021` (`87f3609e`+`0579936a`+`ec639c0e`) |
+| **Đã vá đủ vế engine/UI (0 lỗi CI) — Còn vế nội dung/script phụ tách bạch** | **3 mã** | `YL-016` *(engine đã nối `cc45c57c` + Probe 5 `ec639c0e`; 18 bài đọc S2 thuộc C sau `YL-017`)* · `YL-105` *(engine + `WordItem.hanViet` xong `f19ce9ea` + Probe 1 `ec639c0e`; nội dung `usageNoteVi` thuộc `YL-151`)* · `YL-154` *(UI b/c/d `888799f5` + `backup_v3` `404f027a` + **đã gỡ chặn CI `ProfileScreen` ở `3d08b49b`** + **đã đính chính `CURATED` ở `163157d9`**; chỉ còn script peaks offline `extract-waveform-peaks.mjs` phía Tab C nếu yêu cầu)* |
+| **Chưa đủ điều kiện đóng trọn — Còn nối manifest & máy thật** | **1 mã** | `YL-143` *(Tab C đã tạo 4 manifest `f0-contours-s{1..4}.json` tại `541b92a5` & cập nhật `s1` tại `8408bca0`, nhưng **Tab B** chưa nối truyền `referenceContour` vào `SentenceToneBreakdown.ts:235` + còn UAT iPhone thật `UAT-07`)* |
 
 ---
 
@@ -78,14 +77,14 @@
 
 ### 9. `YL-154` — Vòng nghe 4 bước + Retention 14 ngày + Shadowing + Drill L1 EN/JA (`A+B+C`)
 - **Còn thiếu tại Lượt 11:** (1) Engine mục (b) Retention 14 ngày & (d) Drill EN/JA có `0` điểm gọi production, UI `ProfileScreen`/`LangLabScreen` chưa nối; (2) mục (c) Shadowing chưa có; (3) 2 bộ `CURATED` trong drill không đạt 100% MP3 như khai.
-- **Tình trạng hiện tại (`a028abc3`):** **Đã nối xong UI (b/c/d) + `backup_v3` (`888799f5` B + `404f027a` A), NHƯNG CÒN 3 ĐIỂM NHỎ PHẢI CHỐT:**
-  1. **Chặn CI (`DT2-050`, Tab B — P0):** `src/screens/ProfileScreen.ts:110` đang viết `await loadStageWords(stage).catch(() => [])` làm đỏ `blockKReleaseGates.test.ts:353` → bắt buộc đổi sang `loadWithVaultFallback(...)`.
-  2. **Tab A/B:** sửa/đính chính chú thích bộ `CURATED` trong `enFinalConsonantDrill.ts` & `jaDurationDrill.ts` (không khai sai "100% MP3" khi đang lọc từ kho thật).
-  3. **Tab C:** script trích peaks offline `scripts/extract-waveform-peaks.mjs` (nếu Gaia yêu cầu đóng trọn mục (c) bằng peaks tiền tính thay vì chỉ decode runtime).
+- **Tình trạng hiện tại (`fa52e705`):** **ĐÃ VÁ XONG TRỌN BỘ ENGINE + UI + MỞ KHOÁ CI (`888799f5` B + `404f027a` A + `3d08b49b` B + `163157d9` A)!**
+  1. **Điểm chặn CI (`DT2-050`, Tab B) — ĐÃ VÁ XONG (`3d08b49b`):** `src/screens/ProfileScreen.ts` đã thay `.catch(() => [])` bằng `withContentFallback(...)` → mở khoá xanh 100% `blockKReleaseGates.test.ts:353` & CI Deploy!
+  2. **Đính chính bộ `CURATED` (Tab A) — ĐÃ VÁ XONG (`163157d9`):** làm rõ bảng `CURATED_EN_FINAL_CONSONANT_SETS` / `CURATED_JA_DURATION_MINIMAL_PAIRS` là bảng minh hoạ sư phạm còn bộ sinh bài runtime lọc cứng từ kho có MP3 thật (`yl154RetentionAndDrillsEngine` 3/3 PASS).
+  3. **Còn duy nhất 1 mục phụ (Tab C):** script trích peaks offline `scripts/extract-waveform-peaks.mjs` *(nếu Gaia yêu cầu đóng trọn mục (c) bằng peaks tiền tính thay vì decode runtime)*.
 - **Bằng chứng chứng minh đạt (Gaia kiểm Lượt 12):**
-  1. `ProfileScreen.ts:110` không còn `.catch(() => [])`; `blockKReleaseGates.test.ts` PASS 100%.
+  1. `ProfileScreen.ts` không còn `.catch(() => [])` (`3d08b49b`); `blockKReleaseGates.test.ts` PASS 100%.
   2. `yl154ExtensiveListening.test.ts` + `yl154RetentionAndDrillsEngine.test.ts` + `yl154RetentionWaveformDrillsUi.test.ts` (`10/10`) PASS.
-  3. `authService.ts:728-744` & `securityGuard.ts:568-581` đồng bộ `unitCompletedAt`/`retentionCheckDone`; mô tả `CURATED` khớp thực tế.
+  3. `authService.ts:728-744` & `securityGuard.ts:568-581` đồng bộ `unitCompletedAt`/`retentionCheckDone`; docstring `CURATED` đã khớp thực tế (`163157d9`).
 
 ### 10. `YL-155` — Hợp nhất FSRS + re-optimize tham số (`A`)
 - **Còn thiếu tại Lượt 11:** `runAndApplyFsrsOptimization`/`applyOptimizedFsrsWeights`/`getFsrsTelemetrySummary` có `0` điểm gọi production; `customFsrsWeights` chưa được nạp lúc khởi động; docstring `fsrsOptimizer.ts` vẫn ghi `"19 trọng số"` trong khi `activeIndices = 12`.
@@ -103,10 +102,9 @@
 
 ### 12. `DT2-016` — 15 file từ đơn ZH nghi đọc sai (`C`)
 - **Còn thiếu tại Lượt 11:** Đạt `8/9` (`女士` bản mới ĐẠT). Giữ chờ **DUY NHẤT 1 file `二` (`w-093`, `public/audio/teacher-4089c1e626c9.mp3`)**: F0 lõi âm tiết vẫn phẳng `-0,4 st` (cú rơi chỉ ở đuôi tàn âm biên độ thấp, chưa đạt thanh 4 rơi rõ ngay trong lõi; số khai `-2,60 st` không khớp).
-- **Tình trạng hiện tại (`89872301`):** **ĐÃ SINH LẠI XONG TRÊN ĐĨA — ĐANG CHỜ TAB C COMMIT!** Kiểm tra trực tiếp trên đĩa lúc `20:04`:
-  - `public/audio/teacher-4089c1e626c9.mp3` (`4.076` bytes) đã đổi MD5 từ `96E9AFBF...` → **`EE6A54C22FBE0224165A197611C775A9`** (`zh-TW-HsiaoChenNeural -12% '二。'`).
-  - Theo `docs/audit/dt2-016-round3-gaia-pack.md:10` (đang ở working tree chờ Tab C commit): Whisper `zh` `'2'`/`'二'`, `-18,85 dBFS`, **F0 lõi 13 khung năng lượng cao (`≥ -12 dB`) rơi đơn điệu `Q1→Q3 = -5,46 st`, `coreDelta = -5,72 st`**.
-  - **Còn thiếu đúng 1 bước:** Tab C commit & push 4 file đang sửa (`teacher-4089c1e626c9.mp3`, `dt2-016-round2-regen-results.json`, `dt2-016-round3-gaia-pack.{json,md}`) sau khi xác nhận `qa:audio` PASS.
+- **Tình trạng hiện tại (`fa52e705`):** **ĐÃ COMMIT XONG (`8408bca0`) — SẴN SÀNG GAIA KIỂM & ĐÓNG NGAY LƯỢT 12!**
+  - `public/audio/teacher-4089c1e626c9.mp3` (`4.076` bytes) đã đổi MD5 từ `96E9AFBF...` → **`EE6A54C22FBE0224165A197611C775A9`** (`zh-TW-HsiaoChenNeural -12% '二。'`), kèm cập nhật `f0-contours-s1.json` & gói chứng cứ `docs/audit/dt2-016-round3-gaia-pack.md:10`.
+  - Số đo trong gói chứng cứ: Whisper `zh` `'2'`/`'二'`, `-18,85 dBFS`, **F0 lõi 13 khung năng lượng cao (`≥ -12 dB`) rơi đơn điệu `Q1→Q3 = -5,46 st`, `coreDelta = -5,72 st`**. *(Đồng thời Tab K đã nâng `SW_AUDIO_CACHE_NAME` lên `yubao-lang-audio-v4` tại `e4ed1f8b` để máy người dùng cũ tự xả file cũ!)*
 - **Bằng chứng chứng minh đạt (Gaia kiểm Lượt 12):**
   1. MD5 của `public/audio/teacher-4089c1e626c9.mp3` đổi sang giá trị mới khác `96E9AFBF...`.
   2. Đo độc lập trên file mới: Whisper `zh` ra `"二"`, loudness đạt chuẩn `-16..-21 dBFS`, và **đường F0 trong phần lõi có năng lượng cao (không tính đuôi tàn âm) rơi thanh 4 rõ rệt** (`ΔF0` âm mạnh, khớp chuẩn lượt 9).
@@ -121,10 +119,19 @@
 
 ---
 
-## Phụ lục cho Lượt 12 — Các mã mới lật `CHỜ` sau Lượt 11 (ngoài 13 mã giữ chờ trên)
+## Phụ lục cho Lượt 12 — Các mã mới lật `CHỜ` & bản vá UAT/Hạ tầng ngoài 13 mã giữ chờ
 
-- **`DT2-020`** *(Tab C — `377826d1`)*: đóng gộp 1–1 cùng `YL-111` (4 WOFF2 `463,17 KB`, `0` glyph thiếu).
-- **`DT2-025`** *(Tab C — `f44bf28f`)*: chuẩn hoá 551 vị trí `一`/`不` về âm gốc GB/T 16159-2012 + cổng `checkZhYiBuSandhiConvention` (`0/17.731`).
-- **`DT2-026`** *(Tab C — `d862ed16`)*: thống nhất 509 mục thanh trung tính trên 34 file ZH + cổng 25 luật (`0/17.731`).
-- **`YL-030`** *(Tab C — `e61da982`)*: kiểm 1.314/1.314 IPA EN (100% CMUdict+Oxford), sửa 2 mục & gia cố cổng phoneme.
-- **2 mã đề xuất mở mới cho Lượt 12:** xem [HO-SO-MO-MA-LUOT-12.md](HO-SO-MO-MA-LUOT-12.md) (`3 token ɒ` trong `adaptiveLessonGenerator.ts:77,81` & `~52 vị trí văn hành chính` ngoài `DT2-009`).
+- **4 mã nội dung đã xong chờ Lượt 12 (Tab C):**
+  - `DT2-020` (`377826d1` — đóng gộp 1–1 cùng `YL-111`, 4 WOFF2 `463,17 KB`, `0` glyph thiếu).
+  - `DT2-025` (`f44bf28f` — chuẩn hoá 551 vị trí `一`/`不` về âm gốc GB/T 16159-2012 + cổng `0/17.731`).
+  - `DT2-026` (`d862ed16` — thống nhất 509 mục thanh trung tính trên 34 file ZH + cổng 25 luật `0/17.731`).
+  - `YL-030` (`e61da982` — kiểm 1.314/1.314 IPA EN 100% CMUdict+Oxford, sửa 2 mục & gia cố cổng phoneme).
+- **2 mã đề xuất mở mới cho Lượt 12 ([HO-SO-MO-MA-LUOT-12.md](HO-SO-MO-MA-LUOT-12.md)):**
+  - `MỚI-12A` (`3 token ɒ` trong `adaptiveLessonGenerator.ts:77,81`): **Tab A ĐÃ VÁ TRƯỚC & ĐÓNG CỔNG tại `22807059`** (`dt2018AdaptiveIpaGuard.test.ts` 2/2 PASS — có thể mở và đóng ngay trong cùng Lượt 12!).
+  - `MỚI-12B` (`~52 vị trí văn hành chính` ngoài `DT2-009`): chờ Gaia mở mã & phối hợp Tab A+B+K.
+- **Các bản vá UAT & mở khoá Deploy mới nhất (tối `09/12/2026`):**
+  - **Mở khoá CI Deploy 100%:** Tab K tách bước quét nặng chống timeout (`8ec09f29`) + nâng `SW_AUDIO_CACHE_NAME v3→v4` & `qa:regression` `176/176` (`e4ed1f8b`) + Tab B vá `ProfileScreen.ts` (`3d08b49b`) → **0 lỗi chặn deploy trên cây local**.
+  - **Probe runtime độc lập 6/6 (`ec639c0e`):** `src/services/wave12ProductionWiringProbe.test.ts` chứng minh chạy thật cả 6 mã nối production của Tab A (`YL-105`, `YL-146`, `YL-155`, `YL-156`, `YL-016`, `DT2-021`).
+  - **`UAT-BUG-001` (nút gạt Pinyin trong bài nghe — [SO-UAT.md](SO-UAT.md)):** **Tab B ĐÃ VÁ tại `2638d6e1`** (bật/tắt tức thì Pinyin/gợi ý trên bài nghe thuần và đồng bộ trên `Duo`/`Lang`/`Radio`) — chờ deploy xanh & User kiểm lại trên máy thật.
+  - **`UAT-BUG-002` (chuẩn hoá `谁` `shéi`/`shuí` + cổng "một từ một cách đọc" — [SO-UAT.md](SO-UAT.md)):** **Tab C đang thi công** *(tại `fa52e705` trên đĩa vẫn còn `9 shuí / 6 shéi` trong `content/**/*.json`; chờ Tab C commit bản chuẩn hoá + cổng cứng trong `verify-content-readings.mjs` để Gaia kiểm ở Lượt 12)*.
+  - **`UAT-BUG-003` (modal đăng nhập báo `"Chưa cấu hình khóa Firebase"`):** đã rõ nguyên nhân do bản live `374328e` build trước khi nạp 6 secret — **chờ User bấm Push cho deploy xanh để xác minh hết lỗi**.
