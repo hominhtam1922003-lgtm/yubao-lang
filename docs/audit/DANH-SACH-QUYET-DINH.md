@@ -1,17 +1,17 @@
 # DANH SÁCH QUYẾT ĐỊNH ĐANG CHỜ USER & GAIA CHỐT (TIỀN LƯỢT 11) — YUBAO LANG
 
 - **Người lập:** Tab N (Nghiên cứu / Đặc tả — **không sửa code, không tự quyết thay User/Gaia**).
-- **Ngày cập nhật / Ảnh chụp (ĐÃ ĐÓNG BĂNG TRƯỚC PUSH):** 09/12/2026 (~21:54, đồng bộ đủ 5 tab trên `origin/main = 71562763` + local `964c977d`..`5ae26b31`: **Tab K** `6ca67c33` xác nhận `RUN #48325296452` XANH `a0a16c7d` + Live 100% + Gương Sync #8 PASS + vá `cancel-in-progress: false` & D8 flake; **Tab A** `ddf4f65a` tích hợp **`129/129` · `529/529` PASS**; **Tab B** `50ce44fc` tích hợp **`58/58` · `189/189` PASS** + dọn nốt 2 chuỗi dịch vụ `96a753e9`; **Tab C** `964c977d` **`10/10` CLI · `33/33` Vitest · `15/15` Whisper PASS** + `YL-151` `0fb8a547`; **Tab N** vừa xuất trọn bộ mẫu 744 mục cố định seed tại **[MAU-KIEM-NOI-DUNG.md](MAU-KIEM-NOI-DUNG.md)** `5ae26b31`).
-- **Hồ sơ hỗ trợ Gaia Lượt 12, Hậu Lượt 12 & User UAT:** **[GOI-CHOT-LUOT-12.md](GOI-CHOT-LUOT-12.md)** *(`BẢN CHỐT ĐÃ ĐÓNG BĂNG` `090c54e6`)* · **[TONG-HOP-KHAI-BAO-LUOT-12.md](TONG-HOP-KHAI-BAO-LUOT-12.md)** *(`090c54e6`)* · **[DAC-TA-KIEM-NOI-DUNG.md](DAC-TA-KIEM-NOI-DUNG.md)** · **[MAU-KIEM-NOI-DUNG.md](MAU-KIEM-NOI-DUNG.md)** *(`744` mẫu cố định seed `5ae26b31`)* · **[NGHIEN-CUU-STORE.md](NGHIEN-CUU-STORE.md)** · **[NGHIEN-CUU-NHAP-VAI-GIONG.md](NGHIEN-CUU-NHAP-VAI-GIONG.md)** *(`CHƯA ĐƯỢC DUYỆT` `38976e38`)* · [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md) · [SO-UAT.md](SO-UAT.md).
+- **Ngày cập nhật / Ảnh chụp (ĐÃ ĐÓNG BĂNG TRƯỚC PUSH):** 09/12/2026 (~22:03, bổ sung hồ sơ **[NGHIEN-CUU-DANG-NHAP.md](NGHIEN-CUU-DANG-NHAP.md)** `5f77d620` phục vụ chẩn đoán 2 lỗi đăng nhập P0 `UAT-BUG-003` Google & `UAT-BUG-005` SMS đã đẩy lên **ƯU TIÊN #0 ĐẦU** `GOI-CHOT-LUOT-12.md` `27f3d655`; cập nhật thêm Tab A `a9fad8a8` Lớp 2 `25.029` câu & GO `530/530`, Tab B `b24e094f` GO `189/189`, Tab C `f79027c8` **`YL-152`** & `964c977d` `10/10` CLI · `33/33` Vitest · `15/15` Whisper, Tab N `5ae26b31` bộ mẫu `744` mục).
+- **Hồ sơ hỗ trợ Gaia Lượt 12, Hậu Lượt 12 & User UAT:** **[NGHIEN-CUU-DANG-NHAP.md](NGHIEN-CUU-DANG-NHAP.md)** *(`5f77d620` — chẩn đoán 2 lỗi đăng nhập P0)* · **[GOI-CHOT-LUOT-12.md](GOI-CHOT-LUOT-12.md)** *(`BẢN CHỐT` đặt `UAT-BUG-003`/`005` lên đầu `27f3d655`)* · **[TONG-HOP-KHAI-BAO-LUOT-12.md](TONG-HOP-KHAI-BAO-LUOT-12.md)** *(`3d630949`)* · **[DAC-TA-KIEM-NOI-DUNG.md](DAC-TA-KIEM-NOI-DUNG.md)** · **[MAU-KIEM-NOI-DUNG.md](MAU-KIEM-NOI-DUNG.md)** *(`5ae26b31`)* · **[NGHIEN-CUU-STORE.md](NGHIEN-CUU-STORE.md)** · **[NGHIEN-CUU-NHAP-VAI-GIONG.md](NGHIEN-CUU-NHAP-VAI-GIONG.md)** *(`CHƯA ĐƯỢC DUYỆT`)* · [SO-UAT.md](SO-UAT.md).
 
-> ### Tình trạng thật tại `21:54` — **TÀI LIỆU TAB N ĐÃ ĐÓNG BĂNG TRƯỚC KỲ PUSH**
-> 1. **Đường Deploy · Live · Gương ĐÃ THÔNG XANH TẠI `a0a16c7d` (`RUN #48325296452`, `TAB-K.md` `6ca67c33`):** `build` PASS 25/25 + `deploy` PASS → **Live `https://yubao.online` KHỚP 100% `a0a16c7d`** (`verify-live-deploy` PASS `0` issues) + **Gương Cloudflare Sync #8 PASS `0` sai lệch 9/9 trường** + đã vá `cancel-in-progress: false` & D8 flake (`6ca67c33`).
-> 2. **Kiểm tích hợp trước push đủ 5 tab XANH 100%:** Tab A **`129/129` · `529/529` PASS** (`ddf4f65a`), Tab B **`58/58` · `189/189` PASS** (`50ce44fc` + `96a753e9`), Tab C **`10/10` CLI · `33/33` Vitest · `15/15` Whisper PASS** (`964c977d` + `YL-151` `0fb8a547`), Tab N xong trọn bộ mẫu Vòng kiểm nội dung **[MAU-KIEM-NOI-DUNG.md](MAU-KIEM-NOI-DUNG.md)** (`5ae26b31`, `744` mục có seed).
-> 3. **Đóng băng tài liệu Tab N:** Các commit local (`090c54e6`, `ed3ae508`, `5ae26b31` và commit đóng băng này) đứng yên ở local chờ **hiệu lệnh `"đẩy"` duy nhất** — sau lệnh `"đẩy"`, Tab N không commit thêm cho tới khi run CI cuối xanh trọn vẹn.
+> ### Tình trạng thật tại `22:03` — **TÀI LIỆU TAB N ĐÃ ĐÓNG BĂNG (CHỜ HIỆU LỆNH `"ĐẨY"`)**
+> 1. **ƯU TIÊN #0 CHẶN LƯỢT 12 (`21:52–21:54 09/12`):** User bắt thật 2 lỗi đăng nhập trên live `a870568` (`UAT-BUG-003` Google quay về không vào tài khoản + `UAT-BUG-005` SMS gửi mã thất bại & báo lỗi sai bản chất) — Tab N đã hoàn tất **[NGHIEN-CUU-DANG-NHAP.md](NGHIEN-CUU-DANG-NHAP.md)** (`5f77d620`) tra tài liệu chính thức Firebase để đội A/B/K + User chốt hướng xử lý.
+> 2. **Đường Deploy & Tích hợp 5 tab XANH:** `RUN #48325296452` (`a0a16c7d`) đã XANH + Live PASS + Gương Sync #8 PASS (`6ca67c33`); tích hợp 5 tab: Tab A `530/530` + Lớp 2 `25.029` câu `0` lỗi (`a9fad8a8`), Tab B `58/58` · `189/189` PASS (`b24e094f`), Tab C `10/10` CLI · `33/33` Vitest · `15/15` Whisper (`964c977d`) + vừa xong thêm **`YL-152`** (`f79027c8`, hàng chờ nội dung V1 chỉ còn **4 mã** `YL-015/DT2-036/YL-018/DT2-043`).
+> 3. **Đóng băng tài liệu Tab N:** Giữ toàn bộ commit ở local (`3d630949`, `5f77d620` và commit đóng băng này), chờ hiệu lệnh `"đẩy"` duy nhất.
 
 ---
 
-## PHẦN 1 — 9 QUYẾT ĐỊNH CỦA USER (CHỦ SẢN PHẨM)
+## PHẦN 1 — 10 QUYẾT ĐỊNH CỦA USER (CHỦ SẢN PHẨM)
 
 ### `Q1` — Phương án đóng gói lên Store & Ngoại lệ ngân sách 0 đồng (`D-14`)
 - **Vấn đề:** Công cụ đóng gói đều \$0, nhưng phí tài khoản Store bắt buộc trả tiền (Google Play \$25 một lần; Apple Developer \$99/năm + macOS build). *(Xem nghiên cứu tổng kết 0 đồng vs tốn phí tại **[NGHIEN-CUU-STORE.md](NGHIEN-CUU-STORE.md)** `4fc35c33` và SPEC thi công tại [SPEC-DONG-GOI-STORE.md](SPEC-DONG-GOI-STORE.md).)*
@@ -30,10 +30,12 @@
 
 ---
 
-### `Q3` — Có giữ đăng nhập SMS OTP (Google reCAPTCHA) trên bản nộp Store không?
-- **Vấn đề:** SMS OTP (`authService.ts:1076-1132`) kéo thêm `Phone number` + `Google reCAPTCHA` vào Data Safety và chịu hạn mức SMS Firebase.
-- **Các lựa chọn:** `[ ]` **A** Giữ cả 3 (Google + SMS + Email) · `[ ]` **B** Ẩn tab SMS OTP trên bản Store (chỉ giữ Khách + Google + Email, bỏ sạch `Phone number` & `reCAPTCHA`).
-- **Đề xuất của Tab N:** Chọn **Lựa chọn B**.
+### `Q3` — Có giữ đăng nhập SMS OTP (Firebase Phone Auth) trên V1 & Store không? *(CẬP NHẬT KHẨN `UAT-BUG-005` — [NGHIEN-CUU-DANG-NHAP.md](NGHIEN-CUU-DANG-NHAP.md) `5f77d620`)*
+- **Vấn đề (theo tài liệu chính thức Firebase từ 09/2024):** **Gói Spark (`\$0`) KHÔNG CÒN HỖ TRỢ gửi SMS thật**; muốn gửi SMS thật tới số ngoài danh sách test **BẮT BUỘC nâng cấp gói Blaze** (gắn thẻ Google Cloud Billing, chỉ miễn phí `10 SMS/ngày`, từ SMS #11 tính cước nhà mạng VN `+84` + rủi ro SMS Pumping nếu không khoá SMS Region Policy `+84`). Ngoài ra SMS OTP kéo thêm `Phone number` + `reCAPTCHA` vào tờ khai Data Safety Store và có thể yêu cầu mở thêm `reCAPTCHA Enterprise API` trên Browser API key (`YL-134`).
+- **Các lựa chọn:**
+  - `[ ]` **A (Phá ngoại lệ `D-14` — Có phí):** Nâng Firebase lên **Blaze**, bật Phone Auth + khoá **SMS Region Policy chỉ `+84`** + đặt Budget Alert + mở `reCAPTCHA Enterprise API` nếu cần, giữ cả Google + SMS + Email.
+  - `[ ]` **B (Giữ 100% `\$0` `D-14` — Khuyến nghị mạnh):** **Ẩn tab SMS OTP trên V1 & Store** (chỉ giữ Khách + Google + Email; bỏ sạch `Phone number` & `reCAPTCHA`, 0 rủi ro nổ hoá đơn SMS Pumping, giải quyết dứt điểm `UAT-BUG-005` ở \$0).
+- **Đề xuất của Tab N:** Chọn **Lựa chọn B** (nếu bắt buộc giữ SMS thật ở V1 thì User cần duyệt ngoại lệ `D-14` nâng Blaze trước).
 
 ---
 
@@ -80,13 +82,23 @@
 ---
 
 ### `Q13` — Có triển khai tính năng **"Nhập vai bằng giọng thật"** (ngân sách 0 đồng) không? *([NGHIEN-CUU-NHAP-VAI-GIONG.md](NGHIEN-CUU-NHAP-VAI-GIONG.md), `38976e38` — `CHƯA ĐƯỢC DUYỆT`)*
-- **Vấn đề:** Hiện 119 kịch bản (`294` lượt nhập vai ZH/EN/JA) ở `RadioScreen.ts` & `LangRadioScreen.ts` mới chỉ bấm chọn 1/3 thẻ đáp án. Nghiên cứu tại [NGHIEN-CUU-NHAP-VAI-GIONG.md](NGHIEN-CUU-NHAP-VAI-GIONG.md) đối chiếu 3 phương án 0 đồng (`D-14`) trên ràng buộc `D-07` (cấm ASR chấm thanh), `D-13` (không tải giọng lên server), `YL-140/141` (trẻ em/COPPA/NĐ 13) và giới hạn thực tế của Web Speech API theo trình duyệt (vỡ trên Firefox/offline/In-App Browser, chập chờn trên Safari iOS PWA) & theo 3 ngôn ngữ (ZH tự sửa thanh, JA trộn Kanji/Kana, EN nuốt âm cuối/biến thể viết tắt).
+- **Vấn đề:** Hiện 119 kịch bản (`294` lượt nhập vai ZH/EN/JA) ở `RadioScreen.ts` & `LangRadioScreen.ts` mới chỉ bấm chọn 1/3 thẻ đáp án. Nghiên cứu tại [NGHIEN-CUU-NHAP-VAI-GIONG.md](NGHIEN-CUU-NHAP-VAI-GIONG.md) đối chiếu 3 phương án 0 đồng (`D-14`) trên ràng buộc `D-07` (cấm ASR chấm thanh), `D-13` (không tải giọng lên server), `YL-140/141` (trẻ em/COPPA/NĐ 13) và giới hạn thực tế của Web Speech API theo trình duyệt & 3 ngôn ngữ.
 - **Các lựa chọn & hệ quả:**
-  - `[ ]` **A (`PA-A` — Ghi âm cục bộ + Nghe lại đối chiếu mẫu, 0 ASR):** Hoạt động offline & mọi trình duyệt có mic, an toàn tuyệt đối cho cả trẻ em `4–11` & Store, công sức ~1–2 ngày (làm **sau** Lượt 12 và **sau** UAT mic iPhone thật `YL-012`).
-  - `[ ]` **B (`PA-C` — Lai 2 chặng):** Chặng 1 làm `PA-A` trước; Chặng 2 chỉ thêm dòng phụ *"Máy nghe được"* tự nguyện cho người lớn (`adult`) có mạng & qua `VoiceConsentModal` (không chấm điểm, không chặn qua lượt).
+  - `[ ]` **A (`PA-A` — Ghi âm cục bộ + Nghe lại đối chiếu mẫu, 0 ASR):** Hoạt động offline & mọi trình duyệt có mic, an toàn tuyệt đối cho cả trẻ em `4–11` & Store, ~1–2 ngày (làm **sau** Lượt 12 & **sau** UAT mic iPhone thật `YL-012`).
+  - `[ ]` **B (`PA-C` — Lai 2 chặng):** Chặng 1 làm `PA-A` trước; Chặng 2 chỉ thêm dòng phụ *"Máy nghe được"* tự nguyện cho người lớn (`adult`) có mạng & qua `VoiceConsentModal`.
   - `[ ]` **C (`PA-B` — Web Speech API chấm trực tiếp):** *Không khuyến nghị* — rủi ro cao vỡ Safari iOS PWA / Firefox, phạt oan JA/EN, đụng vùng trẻ em & Store.
-  - `[ ]` **D (Hoãn hẳn sang V2):** Giữ nguyên nhập vai chọn thẻ cho trọn V1, gom phần nói nhập vai sang V2 cùng lộ trình thoại thực chiến.
-- **Đề xuất của Tab N:** Chọn **Lựa chọn B (làm Chặng 1 `PA-A` trước)** hoặc **Lựa chọn D (hoãn V2)**; tuyệt đối **không chèn vào Lượt 12** và **chỉ mở code sau khi UAT mic trên iPhone thật (`YL-012`) đạt**.
+  - `[ ]` **D (Hoãn hẳn sang V2):** Giữ nguyên nhập vai chọn thẻ cho trọn V1.
+- **Đề xuất của Tab N:** Chọn **Lựa chọn B (làm Chặng 1 `PA-A` trước)** hoặc **Lựa chọn D (hoãn V2)**; không chèn vào Lượt 12.
+
+---
+
+### `Q14` — Chọn cách khắc phục tận gốc Google Sign-In (`UAT-BUG-003`) ở ngân sách 0 đồng *([NGHIEN-CUU-DANG-NHAP.md](NGHIEN-CUU-DANG-NHAP.md), `5f77d620`)*
+- **Vấn đề:** Do Chrome 115+ / Safari 16.1+ / Firefox 109+ bật **Third-Party Storage Partitioning**, luồng `signInWithRedirect()` giữa `yubao.online` và `baobao-b23ad.firebaseapp.com` (khác miền gốc) làm `getRedirectResult()` trả `null` khi quay về.
+- **Các lựa chọn (đều `\$0` trên GitHub Pages + Cloudflare):**
+  - `[ ]` **A (`A1` ngắn hạn + `A2` tận gốc — Cloudflare Worker proxy `/__/auth/*`):** Vá ngay bằng `signInWithPopup` đồng bộ trong click (`A1`), đồng thời chuyển DNS `yubao.online` từ `inet.vn` qua **Cloudflare Free** + gắn 1 Worker proxy `/__/auth/*` & đặt `VITE_FIREBASE_AUTH_DOMAIN=yubao.online` (`A2`, miễn phí 100k req/ngày, chạy mượt 100% cả iOS PWA Standalone).
+  - `[ ]` **B (`A1` ngắn hạn + `A3` tận gốc — Google Identity Services `signInWithCredential`):** Giữ nguyên DNS `inet.vn`, mở CSP `https://accounts.google.com` & nạp `VITE_GOOGLE_OAUTH_CLIENT_ID` để lấy thẳng `id_token` trên `yubao.online` (0 dính Storage Partitioning).
+  - `[ ]` **C (Chỉ làm `A1` `signInWithPopup`):** Nhanh nhất (~0,5 ngày, `\$0`), chạy tốt trên Chrome/Safari thường, nhưng iOS PWA Standalone / In-App Browser vẫn có thể gặp `popup-blocked`.
+- **Đề xuất của Tab N:** Làm ngay **`A1`** để mở khoá nhanh, rồi chốt **`A2`** (nếu sẵn sàng chuyển DNS sang Cloudflare Free) hoặc **`A3`** (nếu muốn giữ nguyên DNS `inet.vn`).
 
 ---
 
