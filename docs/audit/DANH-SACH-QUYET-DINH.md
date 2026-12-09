@@ -1,13 +1,13 @@
 # DANH SÁCH QUYẾT ĐỊNH ĐANG CHỜ USER & GAIA CHỐT (TIỀN LƯỢT 11) — YUBAO LANG
 
 - **Người lập:** Tab N (Nghiên cứu / Đặc tả — **không sửa code, không tự quyết thay User/Gaia**).
-- **Ngày cập nhật / Ảnh chụp:** 09/12/2026 (~20:26, **Deploy CI Run `#48309333168` ĐÃ XANH**, live `2638d6e` + **Gương Cloudflare Sync #5 `v4` PASS** `7465793f`; đã commit xong cả 3 bản vá UAT `2638d6e1`/`58a744a1`, `fad81a03`, `42a845c7` & Probe `8/8` `f636929a`; trạng thái Tab N ghi tại [trang-thai/TAB-N.md](trang-thai/TAB-N.md)).
-- **Hồ sơ hỗ trợ Gaia Lượt 12 & User UAT:** [LUOT-12-PHAM-VI.md](LUOT-12-PHAM-VI.md) *(đủ bằng chứng 4 khối)* · [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md) *(bản ngắn 5 phút sau mỗi deploy)* · [SO-UAT.md](SO-UAT.md).
+- **Ngày cập nhật / Ảnh chụp:** 09/12/2026 (~20:40, sau khi **Tab K mở khoá CI Bước 16 ở `0d01700f`** + đo ra HTTP 403 Referrer GCP, **Tab C xong `YL-154(c)` 8.161 peaks `2f294fb7`** & kiểm 200 mẫu vòng 2 `9f91e3ed`, **Tab B nối xong `YL-143` `6d739b97`** & gia cố Email/SMS `55452cd1`, và bổ sung **`UAT-BUG-004`** `listen-tap` `bdfa2763`; trạng thái Tab N ghi tại [trang-thai/TAB-N.md](trang-thai/TAB-N.md)).
+- **Hồ sơ hỗ trợ Gaia Lượt 12 & User UAT:** [LUOT-12-PHAM-VI.md](LUOT-12-PHAM-VI.md) · [TRINH-TU-NGHIEM-THU-LUOT-12.md](TRINH-TU-NGHIEM-THU-LUOT-12.md) · [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md) *(tách riêng Trung/Anh/Nhật)* · [SO-UAT.md](SO-UAT.md).
 
-> ### Đã chốt / Gỡ khỏi danh sách treo (Cập nhật `0d56c8df` — ĐÃ VÁ ĐỦ 3/3 UAT & MIRROR SYNC #5 `v4`!)
-> 1. **Deploy xanh `2638d6e` + Mirror Sync #5 `v4` PASS (`7465793f`):** `https://yubao.online` và gương `https://yubao-lang-mirror.pages.dev` đều đã lên `yubao-lang-audio-v4` & hết lỗi thiếu khóa Firebase.
-> 2. **Vá xong trọn 3/3 lỗi UAT máy thật:** `UAT-BUG-001` (`2638d6e1` + `58a744a1`), `UAT-BUG-002` (`fad81a03` — thống nhất `9/9` `谁` → `shéi` + vá 49 ca đa âm = tổng 58 ca + cổng 44 luật `0/17.097`), `UAT-BUG-003` (`42a845c7` — chuyển Google Sign-In di động/PWA sang `signInWithRedirect` + `getRedirectResult` + gia cố `authDomain`).
-> 3. **Nối production & Probe độc lập `8/8` (`f636929a` + `321f3f54` + `b71f187a` + `219b846a` + `b1f67a5a` + `eae092d8`):** toàn bộ 76 file / 673 exports Khối A đã rà 0-caller; cả `YL-016` (`ea1f929f`), `DT2-016` (`8408bca0`), `MỚI-12A` (`22807059`) đều đã commit sẵn sàng Lượt 12.
+> ### Đã chốt / Gỡ khỏi danh sách treo (Cập nhật `b3457a8a`)
+> 1. **CI Bước 16 ĐÃ MỞ KHOÁ (`0d01700f` — Tab K):** đã đồng bộ `content/prereq-map.json` (`7aae380b8d5a30fd`) và cắm `npm run prereq:check` ngay đầu `deploy-pages.yml` → **0 điểm chặn CI trên cây local!**
+> 2. **`YL-154(c)` & `YL-143` (code) & Kiểm 200 mẫu vòng 2 — ĐÃ XONG:** Tab C xong 8.161/8.161 peaks (`2f294fb7`) & 200 mẫu vòng 2 100% PASS (`9f91e3ed`); Tab B nối xong manifest F0 thật cho `YL-143` (`6d739b97`) & gia cố Email/SMS (`55452cd1`).
+> 3. **Chốt đủ 2 gốc của đăng nhập Google (`UAT-BUG-003`):** Firebase Console **ĐÚNG HẾT** (`yubao.online` đã có trong Authorized domains, Google `Enabled`); bản app redirect `42a845c7` đã sẵn sàng deploy; **và Tab K phát hiện thêm gốc HTTP 403 trên Google Cloud API key Referrer** (`baobao-b23ad.firebaseapp.com/*` bị 403 — xem hành động 1 phút ở `Q5` mục 2 bên dưới!).
 
 ---
 
@@ -47,7 +47,9 @@
 ### `Q5` — Hoàn thiện 5 mục pháp lý & vận hành ngoài code (~15 phút, \$0)
 - **Vấn đề:** Cần User xác nhận trực tiếp:
   1. Hộp thư `privacy@yubao.online` (`privacyConsent.ts:18` & `public/privacy/index.html`) hoạt động thật và tên chủ thể pháp lý trên `/privacy` đã đúng.
-  2. Trên **Firebase Console**: ghi lại vùng Firestore, khoá HTTP Referrer cho API key (`yubao.online/*`, `yubao-lang-mirror.pages.dev/*`), tạo 1 tài khoản email demo không bật 2FA cho reviewer.
+  2. Trên **Google Cloud Console & Firebase Console**:
+     - **ƯU TIÊN NGAY (`UAT-BUG-003` — đo tại `0d01700f`):** mở **Google Cloud Console → APIs & Services → Credentials → Browser API key → Website restrictions (HTTP Referrers)**, thêm **`https://baobao-b23ad.firebaseapp.com/*`** *(bắt buộc cho cả popup lẫn redirect `42a845c7` — hiện đang bị `HTTP 403`!)* và **`https://yubao-lang-mirror.pages.dev/*`** bên cạnh `https://yubao.online/*`. *(Firebase Console Authorized domains & Google provider đã xác nhận đúng hết tối 09/12!)*
+     - Ghi lại vùng Firestore và tạo 1 tài khoản email demo không bật 2FA cho reviewer.
   3. Trên **`inet.vn`**: xác nhận bật **Auto-Renew** tên miền `yubao.online` (hạn `30/11/2027`).
   4. Trên **GitHub Repo Secrets**: quyết định gắn `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` để CI tự đồng bộ gương mỗi lần deploy *(lưu ý từ diễn tập khô `52a58d3b`: token này chỉ có quyền Pages, an toàn theo nguyên tắc đặc quyền tối thiểu)*.
   5. Chạy [CHECKLIST-UAT.md](CHECKLIST-UAT.md) (**19 kịch bản**) trên 1 iPhone thật + 1 Android thật.
@@ -61,12 +63,12 @@
 
 ---
 
-### `Q11` — Nhịp `Push origin` đưa gói vá `42a845c7` (Google redirect) + `fad81a03` (58 ca đa âm/`谁`) + `ea1f929f` (`YL-016`) lên live & đồng bộ gương
-- **Hiện trạng Deploy thực tế (`20:26`):** Bản chính (`2638d6e`) và Gương Sync #5 (`7465793f`) đều đã xanh ở `v4`. Trên cây local vừa commit trọn gói mới: đăng nhập Google redirect di động (`42a845c7`), 58 ca đa âm/`谁` (`fad81a03`), trọn bộ 18/32 bài đọc `YL-016` (`ea1f929f`), tất cả nút gạt UI tức thì (`58a744a1`), và Probe 8/8 (`f636929a` + `321f3f54`, `tsc=0`).
+### `Q11` — Nhịp `Push origin` đưa trọn gói mới (`0d01700f` + `42a845c7` + `fad81a03` + `6d739b97` + `2f294fb7`) lên live
+- **Hiện trạng Deploy thực tế (`20:40`):** **Tab K đã mở khoá xong CI Bước 16 ở `0d01700f`** (`prereq-map.json` đồng bộ `7aae380b8d5a30fd` + cắm `prereq:check` sớm). Trên cây local chỉ còn `UAT-BUG-004` (`listen-tap` nút Phiên âm vô hiệu) đang giao Tab B sửa + Tab K dựng cổng.
 - **Các lựa chọn:**
-  - `[ ]` **A (Khuyến nghị mạnh — LÀM NGAY):** Bấm **Push origin ngay** để CI đẩy trọn gói vá (`42a845c7` + `fad81a03` + `ea1f929f`) lên `https://yubao.online` → User chạy ngay [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md) (5 phút, kiểm đủ 3 mục nút gạt Pinyin / thẻ `谁` / đăng nhập Google) → Tab K đồng bộ gương Sync #6 chốt `--strict-sha`.
-  - `[ ]` **B:** Chờ Tab B nối thêm `YL-143` (`SentenceToneBreakdown.ts:235`) và Tab C xong peaks `YL-154(c)` rồi mới Push chung 1 lượt.
-- **Đề xuất của Tab N:** Chọn **Lựa chọn A** để User xác nhận ngay 3 lỗi UAT trên điện thoại thật tối nay!
+  - `[ ]` **A (Khuyến nghị):** Bấm **Push origin ngay** (sau khi User thêm 2 HTTP Referrer ở `Q5` mục 2) để CI chạy xanh đưa `42a845c7` (Google redirect) + `fad81a03` (`谁` + 58 ca đa âm) + `6d739b97` (`YL-143`) + `2f294fb7` (`YL-154(c)`) lên `yubao.online` → chạy [TRINH-TU-NGHIEM-THU-LUOT-12.md](TRINH-TU-NGHIEM-THU-LUOT-12.md); bản vá `UAT-BUG-004` đẩy nối tiếp ngay khi Tab B+K xong.
+  - `[ ]` **B:** Chờ Tab B vá xong `UAT-BUG-004` (`listen-tap`) + Tab K dựng cổng rồi bấm Push chung 1 lần.
+- **Đề xuất của Tab N:** Chọn **Lựa chọn B** nếu Tab B báo xong `listen-tap` trong 10 phút tới (tránh phải test 2 vòng trên điện thoại); ngược lại chọn **A** để kiểm ngay Google redirect & `谁`!
 
 ---
 
@@ -121,7 +123,7 @@
 
 | Mục chưa khép | Đang chờ ai? | Chờ chính xác cái gì? |
 |---|---|---|
-| **Đưa gói vá UAT (`42a845c7` Google redirect + `fad81a03` `谁` + `ea1f929f`) lên live & UAT máy thật** | **User + Tab K** | **User:** bấm **Push origin** → sau khi CI xanh, chạy [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md) (5 phút, kiểm đủ 3 mục `UAT-BUG-001/002/003`); **Tab K:** đồng bộ gương Cloudflare Sync #6 chốt `qa:mirror --strict-sha`. |
-| **Khép nốt 2 mảnh kỹ thuật nhỏ của `YL-143` & `YL-154(c)`** | **Tab B + Tab C** | **Tab B:** nối đọc `public/audio/zh/f0-contours-s*.json` truyền `referenceContour` tại `SentenceToneBreakdown.ts:235` (`YL-143`); **Tab C:** hoàn tất `scripts/extract-waveform-peaks.mjs` + 12 manifest peaks (`YL-154(c)`) & mẫu 200 file vòng 2. |
+| **Vá lỗi máy thật `UAT-BUG-004` (`listen-tap` nút Phiên âm/IPA vô hiệu)** | **Tab B + Tab K** | **Tab B:** sửa `LangLessonScreen.ts:1602–1645, 1717–1718` (và rà `DuoLessonScreen.ts`) để nút Phiên âm/IPA có hiệu lực thật trong `listen-tap`; **Tab K:** dựng cổng kiểm tự động mọi nút gạt trên mọi dạng bài của cả 3 ngôn ngữ ZH/EN/JA. |
+| **Thêm HTTP Referrer GCP + Push deploy bản redirect `42a845c7` & UAT 3 ngôn ngữ** | **User + Tab K** | **User:** thêm `https://baobao-b23ad.firebaseapp.com/*` & `https://yubao-lang-mirror.pages.dev/*` vào Browser API key trên Google Cloud Console (`0d01700f`), bấm **Push origin** (CI Bước 16 đã mở khoá ở `0d01700f`), rồi chạy [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md) (Trung/Anh/Nhật + `listen-tap` + Google); **Tab K:** đồng bộ gương Sync #6 chốt `--strict-sha`. |
 | **Hồ sơ nộp Store (`Q1–Q6`)** | **User** | Tick chọn `Q1–Q6` trong tài liệu này, xác nhận hộp thư `privacy@yubao.online`, vùng Firestore, tài khoản demo 0-2FA, chạy [CHECKLIST-UAT.md](CHECKLIST-UAT.md) và xuất ảnh Store còn lại (`feature-graphic 1024×500`, 6 screenshots `SPEC-ANH-STORE.md`). |
-| **Nghiệm thu Lượt 12 & gọn sổ cái** | **Gaia** | Chạy Lượt 12 theo [LUOT-12-PHAM-VI.md](LUOT-12-PHAM-VI.md) (10/13 mã giữ chờ sẵn sàng đóng trọn + `DT2-020/025/026`, `YL-030` + 3 mã RÚT V2 + mở/đóng `MỚI-12A` + mở `MỚI-12B` + chốt `Q8`/`Q9(B)`). |
+| **Nghiệm thu Lượt 12 & gọn sổ cái** | **Gaia** | Chạy Lượt 12 theo [TRINH-TU-NGHIEM-THU-LUOT-12.md](TRINH-TU-NGHIEM-THU-LUOT-12.md) & [LUOT-12-PHAM-VI.md](LUOT-12-PHAM-VI.md) (**11/13 mã giữ chờ sẵn sàng đóng trọn** + `YL-143` xong code chờ UAT iPhone + `DT2-020/025/026`, `YL-030` + 3 mã RÚT V2 + mở/đóng `MỚI-12A` + mở `MỚI-12B` + chốt `Q8`/`Q9(B)`). |
