@@ -1,29 +1,30 @@
 # Báo Cáo Cổng Phát Hành Phiên — Khối K (`yubao-lang`)
 
-- **Thời điểm chốt:** 2026-12-09 20:59 (+07:00)
-- **Tuân thủ Luật Bảng Mới:** Trạng thái, chẩn đoán CI & bàn giao của Khối K ghi tại `docs/audit/trang-thai/TAB-K.md`, **không sửa trực tiếp `docs/audit/BANG-TRANG-THAI.md`**.
+- **Thời điểm chốt:** 2026-12-09 21:08 (+07:00)
+- **Tuân thủ Luật Bảng Mới:** Trạng thái, kết quả từng cổng & bàn giao Khối K ghi tại `docs/audit/trang-thai/TAB-K.md`, **không sửa trực tiếp `docs/audit/BANG-TRANG-THAI.md`**.
 
 ---
 
-## 0. Tóm tắt Trạng thái Deploy · Live · Gương · Chẩn đoán Run `770696d7`
+## 0. Tóm tắt Trạng thái Deploy · Live · Gương · Điều kiện Tuyên bố Sẵn sàng Lượt 12
 
 | Kênh / Hạng mục | Trạng thái | Bằng chứng đo thực tế |
 |---|---|---|
-| **Chẩn đoán Run ĐỎ `#48317560846` (`770696d7` — commit tài liệu)** | **ĐÃ BẮT ĐÚNG GỐC & ĐÃ VÁ (`bd95e9b4`) — KHÔNG PHẢI TEST QUÉT NẶNG CHẬP CHỜN** | Tra cứu API GitHub Actions (`job=148350969793`): gãy ngay **Bước `#5 Run Prerequisite DAG Drift Guard (YL-001/002)` (`npm run prereq:check`) sau `1,0s`** (`deploy: skipped`). Nguyên nhân gốc: chùm push `770696d7` mang theo commit **`efc0739d`** (`YL-017` của **Tab C** sửa `content/stage-{1..4}/words.json`) mà chưa chạy `npm run prereq:generate`, làm lệch checksum `content/prereq-map.json` (`7aae380b8d5a30fd` → `7732f399f118e479`). **Đã vá xong ở `bd95e9b4`:** sang Run kế tiếp `#48318074775` (`384c5e6a`), Bước `#5` đã **PASS `0,0s`** (cùng trọn bộ `#6–#16` = 100% XANH). |
-| **Deploy CI mới nhất (`#48318074775` `384c5e6a`)** | **Bước `#1–#16` XANH 100% · Chặn ĐỎ đúng mục tiêu ở Bước `#17` (`7,0s`)** | Bước `#17` (`npm run qa:display-toggles`, cổng mở rộng `bd95e9b4`) **chủ động chặn deploy sau `7,0s`** vì 2 lỗi thật phía **Tab B** chưa commit bản vá: **`MỚI-12F` Lớp `(a)`** (Pinyin/IPA/Romaji tự bật lại khi hiện `.feedback-bar` ở `DuoLessonScreen.ts:1720,1807` & `LangLessonScreen.ts:1466,1543`) và **`MỚI-12G` Lớp `(c)`** (nút `✕` hardcode `#/path` ở `DuoLessonScreen.ts:423,1520`, `LangLessonScreen.ts:398,1320`, `AppShell.ts:759`). Lớp `(b)` (Test 6 `"Về Lộ trình học"`) **PASS**. |
-| **Live chính (`https://yubao.online`)** | **AN TOÀN Ở `yubao-lang-v12:a870568`** *(2 run liên tiếp xanh `#48313964402` + `#48315608006`)* | `verify-live-deploy` **PASS `attempt 1/4`**: `a870568b`, `yubao-lang-audio-v4`, `swSha256 = 59066ef2...`, `51` `.ybc`, `1.590` strokes, `17.837` MP3, `words.json=404`, GCP Referrer `baobao-b23ad.firebaseapp.com` = `HTTP 200 OK`. |
-| **Gương dự phòng (`https://yubao-lang-mirror.pages.dev`)** | **Sync #7 (`18a1bdf5`, `770696d`) — đang mới hơn live 1 nhịp** | `verify-mirror-parity` chuẩn **PASS `exit=0` (`0` sai lệch 9/9 trường)**. Sẽ kéo gương về khớp 100% live + chạy lại `qa:mirror --strict-sha` ngay sau khi A/B/C hoàn tất chùm vá `D1–D12` và CI deploy xanh bản mới. |
-| **Sẵn sàng Nghiệm thu Lượt 12 (Chốt sau `D1–D12`)** | **CHƯA BÁO SẴN SÀNG CUỐI — CHỜ BẢN VÁ `D` CỦA TAB B & TAB C HẠ CÁNH** | 12/12 cổng QA tĩnh/kho local (`qa:content`, `qa:audio`, `qa:strokes`, `qa:regression 176/176`, `qa:profile`, `qa:secrets`, `qa:xss`, `qa:assets`, `qa:anonymity`, `qa:fonts`, `qa:twa`, `qa:domain-tls`) đều **PASS**; hiện Tab B đang thi công `src/router.ts` (`d1RouterErrorRecovery`) + cần vá nốt `MỚI-12F`/`12G`/`12H`, Tab C đang thi công `MỚI-12E` (`words/lessons/readings.json` — nhớ chạy `prereq:generate`). Ngay khi A/B/C commit & Push đủ, Tab K sẽ chạy trọn bộ cổng Lượt 12 + `qa:display-toggles` (`14/14`) + đồng bộ gương để báo chốt nghiệm thu. |
+| **Chẩn đoán Run `770696d7` (`#48317560846`)** | **ĐÃ XỬ LÝ DỨT (`bd95e9b4`) — ĐƯỜNG DEPLOY TĨNH ĐÃ THÔNG 100%** | Gãy ở Bước `#5` (`prereq:check`, `1,0s`) do `efc0739d` chưa chạy `prereq:generate` — không phải test quét nặng. Sau `bd95e9b4`, toàn bộ Bước `#1–#16` đã XANH liên tiếp 100% trên cả Run `#48318074775` (`384c5e6a`) lẫn Run `#48319211099` (`25177d90`, gồm cả `f10d2bf4` `MỚI-12E`). |
+| **Deploy CI đợt sửa D (`#48319211099` `25177d90` · `#48319842047` `173c7332`)** | **CHƯA XANH — CÒN ĐÚNG 2 ĐIỂM CHẶN PHÍA TAB B** | `#1–#16` XANH 100% trên cả `#48319211099` lẫn `#48319842047` (`173c7332`). Còn đúng 2 điểm chặn phía Tab B:<br>1. **Bước `#17` (`qa:display-toggles`, `13/14` PASS):** `D1` (`ef2280d1`) & `D2` (`25177d90`) đã làm **Test 5 (`Lớp a`) + Test 6 (`Lớp b`) ĐỀU XANH**; chỉ còn duy nhất **Test 7 (`MỚI-12G` Lớp `c`, `displayToggleWiringGate.test.ts:851`: nút `✕` hardcode `#/path`)**.<br>2. **Bước `#18` (bắt sớm tại local sau `173c7332` `D6+D7` của Tab A):** **`src/services/d2FeedbackAndPeekRespectToggle.test.ts:145`** (Tab B) báo lỗi `expected '你 = bạn (tự sửa đúng sau gợi ý)' not to match /\([^)]*[āáǎà...ūúǔù...][^)]*\)/i` vì ký tự tiếng Việt **`ú`** trong **`đúng`** trùng dải regex dấu thanh Pinyin! *(Bàn giao Tab B sửa 1 dòng regex + hoàn tất `MỚI-12G`.)* |
+| **Live chính (`https://yubao.online`)** | **AN TOÀN Ở `yubao-lang-v12:a870568`** *(2 run xanh `#48313964402` + `#48315608006`)* | `verify-live-deploy` **PASS `attempt 1/4`**, `yubao-lang-audio-v4`, `swSha256 = 59066ef2...`, `51` `.ybc`, `1.590` strokes, `17.837` MP3, GCP Referrer `baobao-b23ad.firebaseapp.com` = `HTTP 200 OK`. |
+| **Gương dự phòng (`https://yubao-lang-mirror.pages.dev`)** | **Sync #7 (`18a1bdf5`, `770696d`) — đang mới hơn live 1 nhịp** | `verify-mirror-parity` chuẩn **PASS `exit=0` (`0` sai lệch 9/9 trường)**. Sẽ kéo về khớp live 100% + chạy lại `qa:mirror --strict-sha` ngay khi 2 điểm chặn Tab B xong và CI deploy xanh. |
+| **Tuyên bố Sẵn sàng Nghiệm thu Lượt 12** | **CHƯA TUYÊN BỐ SẴN SÀNG CUỐI (19/21 HẠNG MỤC XANH — CHỜ CHỐT 2 ĐIỂM TAB B + `MỚI-12D` TAB A)** | Không tuyên bố khống khi CI còn đỏ: toàn bộ **14/14 cổng QA + `tsc=0` + `qa:regression 176/176` (`100%`) + `deepSessionAudit 2/2` (`2,66s`) + `audioBlockGates 24/24` (`17,25s`) + `D1/D5/D6+D7` (`9/9`) + `113/113` file song song trước `173c7332` (`449/449`)** đều **PASS**. Chỉ còn chốt 2 điểm Tab B ở trên (+ `MỚI-12D` đang mở trên working tree của Tab A) → deploy xanh → đồng bộ gương khớp live là phát lệnh **SẴN SÀNG NGHIỆM THU LƯỢT 12** ngay. |
 
 ---
 
-## 1. Chi tiết xử lý 3 việc Đợt mới
+## 1. Bảng kết quả từng cổng đã chạy trên cây `614f3a95 / 173c7332`
 
-1. **Chẩn đoán run đỏ `770696d7` (`#48317560846`):**
-   - Xác minh bằng log/step API GitHub Actions: đỏ tại **Bước `#5` (`npm run prereq:check`, `1,0s`)**, do `efc0739d` (`YL-017`, Tab C) sửa `words.json` không chạy `npm run prereq:generate` — **không phải** test quét nặng chập chờn hay cổng tài liệu.
-   - Bản đồng bộ `bd95e9b4` đã khôi phục Bước `#5` về **PASS `0,0s`** ngay tại Run `#48318074775` (`384c5e6a`); kết luận đầy đủ đã ghi vào `docs/audit/trang-thai/TAB-K.md` Mục 1A.
-2. **Trực đợt sửa `D1–D12` (A/B/C):**
-   - Run `#48318074775` (`384c5e6a`) đã xanh trọn Bước `#1–#16`, dừng đúng thiết kế ở Bước `#17` (`qa:display-toggles`, `7,0s`) chờ bản vá `MỚI-12F` `(a)` và `MỚI-12G` `(c)` của Tab B (đã bàn giao rõ số dòng trong `TAB-K.md`).
-   - Ghi rõ trạng thái gương Sync #7 (`770696d`, mới hơn live `a870568` 1 nhịp) để kéo về khớp 100% ngay sau deploy xanh kế tiếp.
-3. **Bộ cổng Lượt 12 + cổng nối dây mở rộng:**
-   - Đã cập nhật đủ `MỚI-12F/12G/12H` (`7aefb3d3`) vào `TAB-K.md` Mục 2 và chạy xác minh 12/12 cổng QA tĩnh/kho PASS; chờ chùm commit D của A/B/C hoàn tất để chạy đợt chốt cuối toàn tuyến.
+- **`tsc --noEmit`:** PASS (`exit=0`)
+- **`prereq:check`:** PASS (`checksum = 7732f399f118e479`)
+- **`qa:content` · `qa:readings` · `qa:audio` · `qa:strokes` · `qa:profile` · `qa:secrets` · `qa:xss` · `qa:assets` · `qa:anonymity` · `qa:fonts` · `qa:twa` · `qa:domain-tls`:** **12/12 PASS**
+- **`qa:regression` (`YL-117`):** **PASS (`176/176` = `100%`, `0` missing)**
+- **`deepSessionAudit.test.ts`:** **PASS (`2/2`, `2,66s` — `2.349` ZH + `4.710` EN/JA câu, `bugs=0`)**
+- **`audioBlockGates.test.ts`:** **PASS (`24/24`, `17,25s` — gồm `YL-017`, `MỚI-12E`, chống lẫn clip 3 ngôn ngữ `90/90` Whisper)**
+- **Parallel test suite (`113` file trước `173c7332`):** **PASS (`113/113` file · `449/449` test, `88,70s`)**; riêng sau `173c7332` phát sinh 1 ca regex giả ở `d2FeedbackAndPeekRespectToggle.test.ts:145` (Tab B).
+- **`qa:display-toggles` (mở rộng `(a)/(b)/(c)`):** **`13/14` PASS** (`Lớp a` `D2` PASS `127ms`, `Lớp b` `D1` PASS `62ms`, `listenTapAndAllKindsPhoneticToggle` `3/3` PASS, `uatPinyinToggleInstant` `4/4` PASS; còn duy nhất `Test 7` `MỚI-12G` Lớp `c` chờ Tab B).
+- **Mirror parity (`yubao-lang-mirror.pages.dev`):** Sync #7 (`18a1bdf5`) chuẩn **PASS (`0` sai lệch 9/9)**; `--strict-sha` chờ deploy xanh kế tiếp để kéo live & gương về khớp 100%.
