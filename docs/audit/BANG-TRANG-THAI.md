@@ -41,7 +41,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-033 | Gõ Hán tự: so khớp tuyệt đối, sai 1 chữ sai cả câu, không chỉ chữ sai |  |  | CHƯA LÀM |
 | YL-034 | Gõ EN/VI: chuẩn hoá tốt nhưng vẫn là bảng luật cứng |  |  | CHƯA LÀM |
 | YL-035 | Dictation có type + dữ liệu thật nhưng không màn hình nào render — dữ liệu chết |  |  | CHƯA LÀM |
-| YL-036 | Hồ sơ build ghi 6.682 file audio — thực tế 8.463 file |  |  | CHƯA LÀM |
+| YL-036 | Hồ sơ build ghi 6.682 file audio — thực tế 8.463 file | K |  | CHỜ NGHIỆM THU |
 | YL-037 | 66 file audio mồ côi không nội dung nào trỏ tới | C |  | ĐÃ ĐÓNG |
 | YL-038 | 1.789 file audio không gắn được câu gốc — không đối chiếu ASR được |  |  | CHƯA LÀM |
 | YL-039 | Safari ITP xoá dữ liệu học local sau 7 ngày (nhóm người dùng tab Safari) |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |

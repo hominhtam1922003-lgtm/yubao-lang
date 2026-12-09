@@ -44,6 +44,11 @@ import {
   verifyReadingQuestionAlignment,
   // @ts-expect-error ESM content QA gates script
 } from '../../scripts/content-qa-gates.mjs';
+import {
+  syncBuildProfile,
+  verifyBuildProfile,
+  // @ts-expect-error ESM build profile inventory script
+} from '../../scripts/verify-build-profile.mjs';
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -738,6 +743,71 @@ describe('Block K Wave 2 — YL-040 (Deploy Parity, Stale-Deploy Detection, SW N
     } finally {
       clearAtomicReleaseLock();
       resetVaultCacheForTests();
+    }
+  });
+
+  it('YL-036: hồ sơ build (docs/build-profile.json + README.md) khớp sai lệch 0 với kho thật & báo lỗi ngay khi thêm/bớt 1 file MP3 hoặc ghi số cũ 6.682', () => {
+    // 1. Trên kho thật (đối chiếu theo cây git HEAD nếu có .git, hoặc đĩa trong môi trường sạch): sai lệch = 0, không còn số cũ 6.682 / 1.483
+    const readmeBody = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
+    expect(readmeBody).not.toContain('6.682');
+    expect(readmeBody).not.toContain('1.483');
+    const useGitHead = fs.existsSync(path.join(ROOT, '.git'));
+    const liveProfile = verifyBuildProfile(ROOT, { useGitHead });
+    expect(liveProfile.ok).toBe(true);
+    expect(liveProfile.issues).toEqual([]);
+    expect(liveProfile.actual.audioMp3Total).toBeGreaterThanOrEqual(16_000);
+    expect(liveProfile.actual.strokeFilesTotal).toBeGreaterThanOrEqual(1_500);
+
+    // 2. Xác nhận CI deploy-pages.yml đã cắm bước `npm run qa:profile`
+    const deployYml = fs.readFileSync(path.join(ROOT, '.github/workflows/deploy-pages.yml'), 'utf8');
+    expect(deployYml).toContain('npm run qa:profile');
+
+    // 3. Kho fixture độc lập: sync -> PASS (0 lệch); thêm đúng 1 file MP3 hoặc sửa README về số cũ 6.682 -> FAIL ngay
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yb-profile-'));
+    try {
+      fs.mkdirSync(path.join(tmp, 'public/audio/en'), { recursive: true });
+      fs.mkdirSync(path.join(tmp, 'public/audio/ja'), { recursive: true });
+      fs.mkdirSync(path.join(tmp, 'public/strokes'), { recursive: true });
+      fs.mkdirSync(path.join(tmp, 'content/stage-1'), { recursive: true });
+      fs.writeFileSync(path.join(tmp, 'public/audio/teacher-1.mp3'), 'mp3');
+      fs.writeFileSync(path.join(tmp, 'public/audio/en/e1.mp3'), 'mp3');
+      fs.writeFileSync(path.join(tmp, 'public/audio/ja/j1.mp3'), 'mp3');
+      fs.writeFileSync(path.join(tmp, 'public/strokes/一.json'), '{"strokes":["M0 0"],"medians":[[[0,0]]]}');
+      fs.writeFileSync(path.join(tmp, 'content/stage-1/words.json'), '[{"id":"w1","hanzi":"一"}]');
+      fs.writeFileSync(
+        path.join(tmp, 'README.md'),
+        [
+          '# Test',
+          '  - **Tiếng Trung (HSK 1–4):** 6.682 file MP3',
+          '  - **Tiếng Nhật (JLPT N5–N3):** cũ',
+        ].join('\n'),
+        'utf8',
+      );
+
+      syncBuildProfile(tmp);
+      const synced = verifyBuildProfile(tmp);
+      expect(synced.ok).toBe(true);
+      expect(synced.actual.audioMp3Total).toBe(3);
+
+      // Thêm 1 file MP3 không đồng bộ -> cổng PHẢI BẮT ĐƯỢC lệch +1
+      fs.writeFileSync(path.join(tmp, 'public/audio/en/e2.mp3'), 'mp3');
+      const driftedFile = verifyBuildProfile(tmp);
+      expect(driftedFile.ok).toBe(false);
+      expect(driftedFile.issues.some((i: { code: string }) => i.code === 'PROFILE_COUNT_DRIFT')).toBe(true);
+      expect(driftedFile.issues.some((i: { code: string }) => i.code === 'README_PROFILE_DRIFT')).toBe(true);
+
+      // Gỡ file thừa nhưng sửa tay README.md về số cũ 6.682 -> cổng README_PROFILE_DRIFT vẫn BẮT ĐƯỢC
+      fs.unlinkSync(path.join(tmp, 'public/audio/en/e2.mp3'));
+      fs.writeFileSync(
+        path.join(tmp, 'README.md'),
+        fs.readFileSync(path.join(tmp, 'README.md'), 'utf8').replace('3 file MP3', '6.682 file MP3'),
+        'utf8',
+      );
+      const driftedReadme = verifyBuildProfile(tmp);
+      expect(driftedReadme.ok).toBe(false);
+      expect(driftedReadme.issues.some((i: { code: string }) => i.code === 'README_PROFILE_DRIFT')).toBe(true);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
     }
   });
 });

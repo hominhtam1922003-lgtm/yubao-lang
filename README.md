@@ -3,9 +3,12 @@
 Ứng dụng web/PWA thuần học ngôn ngữ (không kèm game RPG), thiết kế theo phong cách **Tactile Joy** gọn sáng chuẩn Duolingo / HelloChinese:
 
 - **3 Ngôn ngữ trên cùng một nền tảng:**
-  - **Tiếng Trung (HSK 1–4):** 1.650 từ & câu, 6.682 file MP3 phát âm bản xứ, 1.483 dữ liệu nét viết HanziWriter offline, Pinyin & Thanh điệu Lab, Giản thể / Phồn thể.
-  - **Tiếng Anh (CEFR A1–B2):** 1.135+ từ chuẩn Oxford 3000 (lazy-load theo từng Cấp độ), 44 âm IPA + 8 Thì cốt lõi + 20 Động từ bất quy tắc, giọng đọc US/UK, Smart Mistake Coach Việt→Anh.
-  - **Tiếng Nhật (JLPT N5–N3):** 1.120+ từ N5–N3 (lazy-load theo từng Cấp độ), 46 Hiragana + 46 Katakana + Biến âm + **100 chữ Kanji kèm Hán–Việt**, Bảng chia thể Godan/Ichidan, bật/tắt Furigana.
+<!-- BUILD-PROFILE-START (auto-synced by scripts/verify-build-profile.mjs, YL-036) -->
+  - **Tiếng Trung (HSK 1–4 + BCT/Nâng cao):** 1.650 từ vựng (1.315 chính + 335 chuyên sâu), 1.588 dữ liệu nét viết HanziWriter offline, Pinyin & Thanh điệu Lab, Giản thể / Phồn thể.
+  - **Kho âm thanh offline toàn hệ thống:** 16.496 file MP3 (Hoa: 6.782 · Anh: 4.607 · Nhật: 5.107 — tự đối chiếu sai lệch 0 trong CI qua `npm run qa:profile`).
+  - **Tiếng Anh (CEFR A1–B2):** 1.314 từ vựng (lazy-load theo từng Cấp độ), 44 âm IPA + 8 Thì cốt lõi + 20 Động từ bất quy tắc, giọng đọc US/UK, Smart Mistake Coach Việt→Anh.
+  - **Tiếng Nhật (JLPT N5–N3):** 1.360 từ N5–N3 (lazy-load theo từng Cấp độ), 46 Hiragana + 46 Katakana + Biến âm + **100 chữ Kanji kèm Hán–Việt**, Bảng chia thể Godan/Ichidan, bật/tắt Furigana.
+<!-- BUILD-PROFILE-END -->
 - **Trải nghiệm chuẩn Duolingo & vượt trội cho người Việt:**
   - Onboarding 7 bước (chọn ngôn ngữ, lý do, trình độ 5 mức, mục tiêu 5/10/15/20 phút, dự báo 3 tháng, Học từ đầu vs Kiểm tra xếp cấp).
   - **Học ngay với chế độ Khách (Guest Mode)** lưu bền trên IndexedDB/localStorage, nhắc tạo tài khoản nhẹ nhàng sau bài học.
