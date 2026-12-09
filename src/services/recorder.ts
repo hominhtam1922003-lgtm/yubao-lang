@@ -1,4 +1,8 @@
 import { audioService } from './audioPlayer';
+import {
+  assessPcmRecordingQuality,
+  type RecordingQualityReport,
+} from './audioQualityAnalyzer';
 import { configureIosPlaybackAudioSession, ensureAudioContextRunning } from './audioUnlock';
 import { detectInAppBrowser, detectPlatformEnv } from './platformEnv';
 import { escapeHtml } from '../utils/html';
@@ -201,7 +205,7 @@ export function getRecorderErrorMessage(kind?: RecorderErrorKind | null, userAge
     case 'device-busy':
       return 'Micro đang bị ứng dụng khác (Zoom/Meet/Zalo) chiếm dụng. Hãy đóng ứng dụng kia rồi thử lại.';
     case 'empty-or-silent':
-      return 'Bản thu chưa có âm thanh rõ (micro có thể đang bị tắt tiếng hoặc bạn bấm Dừng quá sớm).';
+      return 'Chưa nhận được tín hiệu âm thanh rõ từ micro — bạn thử đưa máy lại gần hơn một chút hoặc kiểm tra nguồn micro rồi thử lại nhé.';
     case 'unsupported':
       return 'Trình duyệt này chưa hỗ trợ ghi âm trực tiếp.';
     default:
@@ -239,9 +243,20 @@ export function isSilentPcmBuffer(samples: Float32Array, thresholdRms = 0.002): 
   return rms < thresholdRms;
 }
 
+export interface ShadowRecorderOptions {
+  captureMode?: 'speech' | 'tone-f0';
+  /** Callback nhận mức âm lượng trực tiếp (0..1) ~15–20 lần/giây để vẽ thanh level meter (YL-071). */
+  onLevel?: (level01: number, isZeroStream: boolean) => void;
+  /** Gọi khi phát hiện luồng PCM toàn 0 liên tục sau 400ms đầu và đã tự chuyển sang MediaRecorder, hoặc khi nguồn mic ngắt (YL-071). */
+  onFallbackSwitched?: (reason: 'early-zero-pcm' | 'track-ended') => void;
+  /** Thời gian chờ phát hiện luồng PCM toàn 0 (mặc định 400ms). */
+  earlyZeroTimeoutMs?: number;
+}
+
 export interface ShadowRecorder {
   supported: boolean;
   lastError: RecorderErrorKind | null;
+  lastQualityReport: RecordingQualityReport | null;
   getLastErrorMessage: () => string;
   start: () => Promise<boolean>;
   stop: () => Promise<string | null>;
@@ -596,7 +611,7 @@ export async function playRecordedAudio(url: string): Promise<boolean> {
   return false;
 }
 
-export function createShadowRecorder(): ShadowRecorder {
+export function createShadowRecorder(options?: ShadowRecorderOptions): ShadowRecorder {
   const hasGetUserMedia =
     typeof navigator !== 'undefined' && Boolean(navigator.mediaDevices?.getUserMedia);
   const supported =
@@ -607,21 +622,28 @@ export function createShadowRecorder(): ShadowRecorder {
         typeof MediaRecorder !== 'undefined'));
 
   let stream: MediaStream | null = null;
+  let boundTrack: MediaStreamTrack | null = null;
 
   // Chế độ chính: Web Audio PCM WAV (100% tương thích iOS/iPadOS)
   let pcmSource: MediaStreamAudioSourceNode | null = null;
   let pcmProcessor: ScriptProcessorNode | null = null;
+  let pcmAnalyser: AnalyserNode | null = null;
   let pcmMuteGain: GainNode | null = null;
   let pcmChunks: Float32Array[] = [];
   let pcmSampleRate = 44100;
   let pcmTotalSamples = 0;
+  let maxAbsInEarlyWindow = 0;
   let usingPcm = false;
+  let earlyZeroTimerId: ReturnType<typeof setTimeout> | null = null;
+  let levelPollTimerId: ReturnType<typeof setInterval> | null = null;
+  let lastLevelEmitMs = 0;
 
   // Dự phòng: MediaRecorder (có timeslice 250ms)
   let recorder: MediaRecorder | null = null;
   let mrChunks: BlobPart[] = [];
   let chosenMime: string | undefined;
   let lastError: RecorderErrorKind | null = null;
+  let lastQualityReport: RecordingQualityReport | null = null;
 
   const zeroAndClearPcmChunks = () => {
     for (const chunk of pcmChunks) {
@@ -629,27 +651,21 @@ export function createShadowRecorder(): ShadowRecorder {
     }
     pcmChunks = [];
     pcmTotalSamples = 0;
+    maxAbsInEarlyWindow = 0;
   };
 
-  const abortLiveCapture = () => {
-    usingPcm = false;
-    zeroAndClearPcmChunks();
-    mrChunks = [];
-    if (recorder) {
-      const rec = recorder;
-      recorder = null;
-      try {
-        rec.onstop = null;
-        if (rec.state === 'recording') rec.stop();
-      } catch {
-        // ignore
-      }
+  const stopTimers = () => {
+    if (earlyZeroTimerId !== null) {
+      clearTimeout(earlyZeroTimerId);
+      earlyZeroTimerId = null;
     }
-    cleanupStream();
+    if (levelPollTimerId !== null) {
+      clearInterval(levelPollTimerId);
+      levelPollTimerId = null;
+    }
   };
 
-  const cleanupStream = () => {
-    activeCaptureAborters.delete(abortLiveCapture);
+  const disconnectPcmNodesOnly = () => {
     if (pcmProcessor) {
       try {
         pcmProcessor.onaudioprocess = null;
@@ -658,6 +674,14 @@ export function createShadowRecorder(): ShadowRecorder {
         // ignore
       }
       pcmProcessor = null;
+    }
+    if (pcmAnalyser) {
+      try {
+        pcmAnalyser.disconnect();
+      } catch {
+        // ignore
+      }
+      pcmAnalyser = null;
     }
     if (pcmSource) {
       try {
@@ -675,6 +699,81 @@ export function createShadowRecorder(): ShadowRecorder {
       }
       pcmMuteGain = null;
     }
+  };
+
+  const emitLevelFromSamples = (buf: Float32Array) => {
+    if (!options?.onLevel || buf.length === 0) return;
+    const now = Date.now();
+    if (now - lastLevelEmitMs < 55) return;
+    lastLevelEmitMs = now;
+    let sumSq = 0;
+    let peak = 0;
+    for (let i = 0; i < buf.length; i++) {
+      const v = buf[i];
+      const a = v < 0 ? -v : v;
+      if (a > peak) peak = a;
+      sumSq += v * v;
+    }
+    const rms = Math.sqrt(sumSq / buf.length);
+    const normalized = Math.max(0, Math.min(1, rms * 4.5));
+    try {
+      options.onLevel(normalized, peak < 0.00005);
+    } catch {
+      // ignore UI callback errors
+    }
+  };
+
+  const startMediaRecorderOnCurrentStream = (): boolean => {
+    if (typeof MediaRecorder === 'undefined' || !stream) return false;
+    try {
+      mrChunks = [];
+      chosenMime = pickMimeType();
+      try {
+        recorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
+      } catch {
+        recorder = new MediaRecorder(stream);
+      }
+      recorder.ondataavailable = (ev) => {
+        if (ev.data && ev.data.size > 0) mrChunks.push(ev.data);
+      };
+      recorder.start(250);
+      return true;
+    } catch {
+      recorder = null;
+      return false;
+    }
+  };
+
+  const abortLiveCapture = () => {
+    usingPcm = false;
+    stopTimers();
+    zeroAndClearPcmChunks();
+    mrChunks = [];
+    if (recorder) {
+      const rec = recorder;
+      recorder = null;
+      try {
+        rec.onstop = null;
+        if (rec.state === 'recording') rec.stop();
+      } catch {
+        // ignore
+      }
+    }
+    cleanupStream();
+  };
+
+  const cleanupStream = () => {
+    activeCaptureAborters.delete(abortLiveCapture);
+    stopTimers();
+    disconnectPcmNodesOnly();
+    if (boundTrack) {
+      try {
+        boundTrack.onended = null;
+      } catch {
+        // ignore
+      }
+      boundTrack = null;
+    }
     if (stream) {
       stream.getTracks().forEach((t) => t.stop());
       stream = null;
@@ -686,11 +785,15 @@ export function createShadowRecorder(): ShadowRecorder {
     get lastError() {
       return lastError;
     },
+    get lastQualityReport() {
+      return lastQualityReport;
+    },
     getLastErrorMessage() {
       return getRecorderErrorMessage(lastError);
     },
     async start() {
       lastError = null;
+      lastQualityReport = null;
       if (typeof window !== 'undefined' && window.isSecureContext === false) {
         lastError = 'insecure-context';
         return false;
@@ -708,13 +811,20 @@ export function createShadowRecorder(): ShadowRecorder {
       const ctx = getAudioContext();
       await ensureAudioContextRunning(ctx);
 
+      const isToneF0 = options?.captureMode === 'tone-f0';
       try {
         stream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true,
-          },
+          audio: isToneF0
+            ? {
+                echoCancellation: false,
+                noiseSuppression: false,
+                autoGainControl: false,
+              }
+            : {
+                echoCancellation: true,
+                noiseSuppression: true,
+                autoGainControl: true,
+              },
         });
       } catch (err1) {
         try {
@@ -725,6 +835,19 @@ export function createShadowRecorder(): ShadowRecorder {
         }
       }
 
+      // Theo dõi track.onended khi tai nghe/micro bị ngắt giữa chừng (YL-071)
+      const audioTrack = stream.getAudioTracks?.()[0] ?? null;
+      if (audioTrack) {
+        boundTrack = audioTrack;
+        audioTrack.onended = () => {
+          try {
+            options?.onFallbackSwitched?.('track-ended');
+          } catch {
+            // ignore
+          }
+        };
+      }
+
       // Đảm bảo AudioContext đã thực sự `running` SAU khi hộp thoại xin quyền micro đóng lại (YL-064)
       await ensureAudioContextRunning(ctx);
 
@@ -733,26 +856,79 @@ export function createShadowRecorder(): ShadowRecorder {
         try {
           pcmChunks = [];
           pcmTotalSamples = 0;
+          maxAbsInEarlyWindow = 0;
+          lastLevelEmitMs = 0;
           pcmSampleRate = ctx.sampleRate || 44100;
           const maxSamples = pcmSampleRate * MAX_RECORD_SECONDS;
           pcmSource = ctx.createMediaStreamSource(stream);
           pcmProcessor = ctx.createScriptProcessor(4096, 1, 1);
           pcmMuteGain = ctx.createGain();
           pcmMuteGain.gain.value = 0;
+
+          // Gắn AnalyserNode song song (YL-071) để vẽ thanh level meter trực tiếp
+          if (typeof ctx.createAnalyser === 'function') {
+            try {
+              pcmAnalyser = ctx.createAnalyser();
+              pcmAnalyser.fftSize = 512;
+              pcmSource.connect(pcmAnalyser);
+              const timeBuf = new Float32Array(pcmAnalyser.fftSize);
+              if (options?.onLevel && typeof pcmAnalyser.getFloatTimeDomainData === 'function') {
+                levelPollTimerId = setInterval(() => {
+                  if (!pcmAnalyser || !usingPcm) return;
+                  try {
+                    pcmAnalyser.getFloatTimeDomainData(timeBuf);
+                    emitLevelFromSamples(timeBuf);
+                  } catch {
+                    // ignore
+                  }
+                }, 60);
+              }
+            } catch {
+              pcmAnalyser = null;
+            }
+          }
+
           pcmProcessor.onaudioprocess = (ev) => {
-            if (pcmTotalSamples >= maxSamples) return;
+            if (!usingPcm || pcmTotalSamples >= maxSamples) return;
             const input = ev.inputBuffer.getChannelData(0);
             if (!input || input.length === 0) return;
             const copy = new Float32Array(input.length);
             copy.set(input);
+            for (let i = 0; i < copy.length; i++) {
+              const a = copy[i] < 0 ? -copy[i] : copy[i];
+              if (a > maxAbsInEarlyWindow) maxAbsInEarlyWindow = a;
+            }
             pcmChunks.push(copy);
             pcmTotalSamples += copy.length;
+            emitLevelFromSamples(copy);
           };
           pcmSource.connect(pcmProcessor);
           pcmProcessor.connect(pcmMuteGain);
           pcmMuteGain.connect(ctx.destination);
           usingPcm = true;
           activeCaptureAborters.add(abortLiveCapture);
+
+          // Watchdog phát hiện luồng PCM toàn 0 sớm trong 400ms đầu -> tự chuyển MediaRecorder trong cùng phiên (YL-071)
+          const earlyMs = Math.max(50, options?.earlyZeroTimeoutMs ?? 400);
+          earlyZeroTimerId = setTimeout(() => {
+            earlyZeroTimerId = null;
+            if (!usingPcm) return;
+            if (pcmTotalSamples === 0 || maxAbsInEarlyWindow < 0.00005) {
+              usingPcm = false;
+              stopTimers();
+              disconnectPcmNodesOnly();
+              zeroAndClearPcmChunks();
+              const switched = startMediaRecorderOnCurrentStream();
+              if (switched) {
+                try {
+                  options?.onFallbackSwitched?.('early-zero-pcm');
+                } catch {
+                  // ignore
+                }
+              }
+            }
+          }, earlyMs);
+
           return true;
         } catch {
           cleanupStream();
@@ -766,39 +942,26 @@ export function createShadowRecorder(): ShadowRecorder {
       }
 
       // Dự phòng: MediaRecorder với timeslice 250ms chống rỗng chunk
-      if (typeof MediaRecorder === 'undefined' || !stream) {
-        cleanupStream();
-        return false;
-      }
-      try {
-        mrChunks = [];
-        chosenMime = pickMimeType();
-        try {
-          recorder = chosenMime ? new MediaRecorder(stream, { mimeType: chosenMime }) : new MediaRecorder(stream);
-        } catch {
-          recorder = new MediaRecorder(stream);
-        }
-        recorder.ondataavailable = (ev) => {
-          if (ev.data && ev.data.size > 0) mrChunks.push(ev.data);
-        };
-        recorder.start(250);
-        activeCaptureAborters.add(abortLiveCapture);
-        return true;
-      } catch {
+      if (!startMediaRecorderOnCurrentStream()) {
         cleanupStream();
         recorder = null;
         return false;
       }
+      activeCaptureAborters.add(abortLiveCapture);
+      return true;
     },
     stop() {
       return new Promise((resolve) => {
+        stopTimers();
         if (usingPcm) {
           usingPcm = false;
           const merged = mergeFloat32Chunks(pcmChunks);
           const sr = pcmSampleRate;
           zeroAndClearPcmChunks();
           cleanupStream();
-          if (merged.length < 256 || isSilentPcmBuffer(merged)) {
+          const quality = assessPcmRecordingQuality(merged, sr);
+          lastQualityReport = quality;
+          if (quality.verdict === 'silent-zero-stream' || quality.verdict === 'too-quiet') {
             merged.fill(0);
             lastError = 'empty-or-silent';
             resolve(null);

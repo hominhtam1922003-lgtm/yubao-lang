@@ -29,6 +29,11 @@ import {
 import { explainAnswerWithAi } from '../services/aiTutorService';
 import { audioService } from '../services/audioPlayer';
 import {
+  renderLiveMicMeterHtml,
+  renderMicQualityAdviceHtml,
+  updateLiveMicMeterDom,
+} from '../services/audioQualityAnalyzer';
+import {
   currentTrack,
   loadCurriculum,
   loadPrereqMap,
@@ -549,7 +554,11 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   const reviewLog: { badge: string; title: string; answer: string; ok: boolean }[] = [];
 
   // State cho quick-speak
-  const recorder: ShadowRecorder = createShadowRecorder();
+  const recorder: ShadowRecorder = createShadowRecorder({
+    onLevel: (level01) => {
+      updateLiveMicMeterDom(shell.body, level01);
+    },
+  });
   const hasAsr = Boolean(getSpeechRecognitionCtor());
   let isRecording = false;
   let isListeningAsr = false;
@@ -1986,12 +1995,13 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             canRec
               ? `<button type="button" class="btn ${isRecording ? 'btn-write' : 'btn-soft'}" data-duo-rec ${isListeningAsr || feedback ? 'disabled' : ''}>
                   ${UI_SVG.mic} ${isRecording ? 'Dừng thu WAV' : recordedUrl ? 'Thu lại WAV' : 'Thu âm tự nghe'}
-                </button>`
+                </button>${isRecording ? renderLiveMicMeterHtml() : ''}`
               : ''
           }
           ${recordedUrl ? `<button type="button" class="btn btn-read" data-duo-play-rec>Nghe lại giọng mình</button>` : ''}
         </div>
         ${speakStatus ? `<div data-duo-speak-status style="margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:700;background:${speakStatusIsErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};color:${speakStatusIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};">${escapeHtml(speakStatus)}</div>` : ''}
+        ${!isRecording ? renderMicQualityAdviceHtml(recorder.lastQualityReport) : ''}
         ${micPermissionDenied && !feedback ? renderMicPermissionRecoveryHtml() : ''}
         ${scoreHtml}
         ${

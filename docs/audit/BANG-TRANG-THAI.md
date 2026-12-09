@@ -75,7 +75,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-068 | Cache audio cũ sống mãi sau khi đã thay file đã sửa |  |  | ĐÃ ĐÓNG |
 | YL-069 | Bấm nhanh/bấm trùng: hai file phát chồng nhau |  |  | ĐÃ ĐÓNG |
 | YL-070 | Nghe điện thoại/Siri/thông báo cắt ngang rồi không phát tiếp | B |  | CHỜ NGHIỆM THU *(gộp theo SPEC-YL-064: phát hiện OS pause + nút tiếp tục đúng câu ở RadioScreen/LangRadioScreen + test)* |
-| YL-071 | Bản ghi người học câm/rè do mic sai nguồn, AGC Safari, ồn nền |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-071 | Bản ghi người học câm/rè do mic sai nguồn, AGC Safari, ồn nền | B | Đã dựng `audioQualityAnalyzer.ts` (5 trạng thái RMS/peak/clipRatio/SNR P90–P15 + thanh level meter 5 cột + hộp gợi ý không đổ lỗi), tích hợp `AnalyserNode`/`onLevel` + watchdog câm sớm 400ms tự chuyển `MediaRecorder.start(250)` + `track.onended` + `captureMode: 'tone-f0'` vào `recorder.ts`, gắn `[data-mic-level-meter]` & `[data-mic-quality-advice]` lên `DuoLessonScreen`/`LangLessonScreen` + `yl071MicQuality.test.ts` (3/3 PASS) | CHỜ NGHIỆM THU |
 | YL-072 | File audio 404/thiếu trong gói nội dung (câu có chữ không tiếng) |  |  | ĐÃ ĐÓNG |
 | YL-073 | TTS đọc sai cách đọc đa âm ZH / kanji JA theo ngữ cảnh ở các file chưa đối chiếu | C |  | CHỜ NGHIỆM THU *(lượt 8 KHÔNG ĐẠT: 55 ca đa âm chưa có tài liệu disposition; mới sinh lại 23 file — Whisper 18 PASS, 5 còn CHECK (gồm Hồ, Thể, Chí, Thủ Thuận, Lựu Cẩu); >=32 ca chưa xử lý)* |
 | YL-074 | Người học tự xoá dữ liệu trình duyệt — mất toàn bộ tiến độ |  |  | ĐÃ ĐÓNG |

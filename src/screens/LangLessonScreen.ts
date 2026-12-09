@@ -29,6 +29,11 @@ import {
 } from '../services/sessionTimerService';
 import { explainAnswerWithAi } from '../services/aiTutorService';
 import { audioService } from '../services/audioPlayer';
+import {
+  renderLiveMicMeterHtml,
+  renderMicQualityAdviceHtml,
+  updateLiveMicMeterDom,
+} from '../services/audioQualityAnalyzer';
 import { isGuestMode } from '../services/authService';
 import { loadPrereqMap, withContentFallback } from '../services/contentLoader';
 import { classifyDiagnosticCode } from '../services/distractorDiagnostics';
@@ -498,7 +503,11 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   let useKeyboard = false;
   let typedAnswer = '';
 
-  const recorder: ShadowRecorder = createShadowRecorder();
+  const recorder: ShadowRecorder = createShadowRecorder({
+    onLevel: (level01) => {
+      updateLiveMicMeterDom(shell.body, level01);
+    },
+  });
   const hasAsr = Boolean(getSpeechRecognitionCtor());
   let isRecording = false;
   let isListeningAsr = false;
@@ -1630,10 +1639,11 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                 : `<button type="button" class="btn btn-comm" data-ls-asr ${feedback || isRecording ? 'disabled' : ''}>${pronReport ? 'Nói lại để chấm điểm' : 'Nói để chấm điểm'}</button>`
               : ''
           }
-          ${recorder.supported ? `<button type="button" class="btn ${isRecording ? 'btn-write' : 'btn-soft'}" data-ls-rec ${isListeningAsr || feedback ? 'disabled' : ''}>${isRecording ? 'Dừng thu WAV' : recordedUrl ? 'Thu lại WAV' : 'Thu âm tự nghe'}</button>` : ''}
+          ${recorder.supported ? `<button type="button" class="btn ${isRecording ? 'btn-write' : 'btn-soft'}" data-ls-rec ${isListeningAsr || feedback ? 'disabled' : ''}>${isRecording ? 'Dừng thu WAV' : recordedUrl ? 'Thu lại WAV' : 'Thu âm tự nghe'}</button>${isRecording ? renderLiveMicMeterHtml() : ''}` : ''}
           ${recordedUrl ? `<button type="button" class="btn btn-soft" data-ls-playrec>Nghe lại giọng mình</button>` : ''}
         </div>
         ${speakStatus ? `<div data-ls-speak-status style="padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:700;background:${speakStatusIsErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};color:${speakStatusIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};margin-bottom:10px;">${escapeHtml(speakStatus)}</div>` : ''}
+        ${!isRecording ? renderMicQualityAdviceHtml(recorder.lastQualityReport) : ''}
         ${micPermissionDenied && !feedback ? renderMicPermissionRecoveryHtml() : ''}
         ${pronReport ? renderPronunciationReportHtml(pronReport, lang) : ''}
         ${
