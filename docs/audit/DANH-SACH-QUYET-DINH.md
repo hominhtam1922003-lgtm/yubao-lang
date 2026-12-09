@@ -1,17 +1,14 @@
 # DANH SÁCH QUYẾT ĐỊNH ĐANG CHỜ USER & GAIA CHỐT (TIỀN LƯỢT 11) — YUBAO LANG
 
 - **Người lập:** Tab N (Nghiên cứu / Đặc tả — **không sửa code, không tự quyết thay User/Gaia**).
-- **Ngày cập nhật / Ảnh chụp:** 09/12/2026 (~19:46, tại commit `f44bf28f`).
-- **Trạng thái Lượt 11 của Gaia:** **CHƯA có biên bản Lượt 11 trên cây local** (bảng vẫn dừng ở *Đính chính Lượt 10* `ba74035b`). Sổ cái hiện đo thực tế: **`180 ĐÃ ĐÓNG · 11 ĐÃ RÚT · 24 CHỜ NGHIỆM THU · 0 ĐANG LÀM · 23 CHƯA LÀM`**.
+- **Ngày cập nhật / Ảnh chụp:** 09/12/2026 (~19:55, tại commit `3c5707c8`).
+- **Hồ sơ mở 2 mã mới cho Lượt 12:** [HO-SO-MO-MA-LUOT-12.md](HO-SO-MO-MA-LUOT-12.md) (`MỚI-12A`: 3 token `ɒ` trong `adaptiveLessonGenerator.ts:77,81`; `MỚI-12B`: ~52 vị trí văn hành chính ngoài `DT2-009` trên 5 file).
 
-> ### Đã giải quyết / Gỡ khỏi danh sách treo ở đợt vá tiền Lượt 11 (`377826d1` → `f44bf28f`)
-> 1. **`Q10` (phần chặn code của `YL-156`, `YL-155`, `YL-146`) — ĐÃ ĐƯỢC VÁ XONG BỞI TAB A!**
->    - `YL-156` đã nối production `scheduleAutoCloudSync`/`markCloudSyncDirty` trên đủ 5 đường lưu tiến độ (`main.ts:51`, `cloudSyncQueue.ts:165-166`).
->    - `YL-155` (`2a1ca562`) đã nối tự nạp `customFsrsWeights` lúc khởi động, tự chạy optimizer trong `reviewCard()`, và đính chính minh bạch `12/19` trọng số cốt lõi chống overfit.
->    - `YL-146` (`787f0e49`) đã nối đủ `backup_v3` cho `anonymousContentTelemetryOptIn` + `weaknessProfiles` + `monthlyRollups` (áp trần cứng `48 KB` UTF-8) + nối nén nền & hydrate cờ bất thường.
-> 2. **Lỗi đỏ CI Bước #14 (`domChaosAllScreens.test.ts:357`) — ĐÃ ĐƯỢC TAB B VÁ XONG (`2735f1c2`)!** (`if (disposed) return;` ở `LangLessonScreen` & `DuoLessonScreen`) → mở đường xanh hoàn toàn cho CI khi User bấm **Push origin**.
-> 3. **`YL-111` & `DT2-020` (4 WOFF2 Noto Sans CJK SC/JP `463,17 KB`, 0 glyph thiếu + CI `qa:fonts`), `DT2-025` (`551` vị trí `一`/`不` = `0/17.731` lỗi), `YL-154(b/c/d)` UI (`888799f5`), `YL-011` gỡ UI Tim chết (`966b8073`), `DT2-016` gói review vòng 3 (`6592eb33`):** ĐÃ hoàn tất chờ Gaia nghiệm thu Lượt 11!
-> 4. **Diễn tập khô Đường lui Failover (`RUNBOOK-FAILOVER.md`) & kiểm tiêu chí PWA/TWA (`SPEC-DONG-GOI-STORE.md`):** Tab K đã hoàn tất kiểm chứng thực tế qua API Cloudflare (`52a58d3b`).
+> ### Đã chốt / Gỡ khỏi danh sách treo (Cập nhật Lượt 11)
+> 1. **Quyết định của Gaia — `DT2-012`, `YL-144`, `YL-147`: CHÍNH THỨC RÚT DIỆN HOÃN V2** *(xem chi tiết căn cứ & điều kiện mở lại ở Mục `Q9` bên dưới)*:
+>    - **`YL-144` & `YL-147`:** bị chặn cứng bởi cổng hiệu chuẩn `D-08` (chưa có tập ≥ 300 bản thu người Việt chấm tay `κ ≥ 0,80`), cờ chấm F0 tự động `ENABLE_AUTO_F0_TONE_GRADING` đang khoá cứng `false` (`src/config/featureFlags.ts:14`).
+>    - **`DT2-012`:** đã khoá cứng `allowLiveAiConversation = false` cho mọi nhóm tuổi (`src/services/ageBandPolicy.ts`, `YL-140`), phù hợp ngân sách 0 đồng `D-14` và an toàn trẻ em.
+> 2. **Chùm vá nối production tiền Lượt 11 đã hạ cánh:** `YL-156` (`6e301e58`), `YL-155` (`2a1ca562` + `404f027a`), `YL-146` (`787f0e49`), `YL-105` (`f19ce9ea`), `YL-154(b/c/d)` (`888799f5` + `404f027a`), `DT2-042` (`8531854f`), `YL-143` F0 manifest (`541b92a5`), `YL-111`/`DT2-020` (`377826d1`), `DT2-025` (`f44bf28f`), `DT2-026` (`d862ed16`), `YL-030` (`e61da982`), vá `domChaos` (`2735f1c2`) + ổn định full-suite (`f6e6cbb7`) + chuẩn bị PWA/TWA UI (`5d75a36f`).
 
 ---
 
@@ -101,9 +98,19 @@
 
 ---
 
-### `Q9` — Duyệt đề xuất `HOÃN V2` cho **5 mã** khoá luật (`YL-031`, `YL-032`, `DT2-012`, `YL-144`, `YL-147`)
-- **Vấn đề:** `YL-144` đã có cờ khoá cứng `ENABLE_AUTO_F0_TONE_GRADING = false` (`9352b156`), `DT2-012` đã có `allowLiveAiConversation = false` (`a21a2dcc`).
-- **Các lựa chọn:** `[ ]` **A** Lật `ĐÃ RÚT (HOÃN V2)` kèm điều kiện mở lại (rút toàn bộ phần còn làm của V1 về đúng **10 mã nội dung Tab C**) · `[ ]` **B** Giữ `CHƯA LÀM`.
+### `Q9` — Hồ sơ `RÚT DIỆN HOÃN V2` (3 mã ĐÃ CHỐT bởi Gaia · 2 mã còn chờ chốt)
+
+#### A. ĐÃ CHỐT bởi Gaia (Lượt 11): **`DT2-012`, `YL-144`, `YL-147` — RÚT diện HOÃN V2**
+
+| Mã | Tên ngắn | Quyết định của Gaia | Căn cứ khoá hiện hành trong code | Điều kiện mở lại bắt buộc (sang V2) |
+|---|---|---|---|---|
+| **`YL-144`** | Module thanh điệu GĐ3 — chấm tự động thanh theo âm tiết từ F0 | **ĐÃ RÚT (HOÃN V2)** | Bị chặn cứng bởi cổng hiệu chuẩn **`D-08`**; cờ **`ENABLE_AUTO_F0_TONE_GRADING = false as const`** & hàm `evaluateD08CalibrationGate()` đang khoá cứng tại `src/config/featureFlags.ts:14-74` (`yl144FeatureFlagGate.test.ts` 2/2 PASS). | Chỉ mở lại khi đạt **đồng thời đủ 4 điều kiện**: (1) Hoàn tất UAT thu âm/F0 trên **iPhone thật** (`YL-012` / `UAT-07`); (2) Có tập hiệu chuẩn **≥ 300 bản thu người học Việt Nam** chấm tay độc lập đạt **`κ ≥ 0,80`**; (3) Kiểm holdout tách người nói (**speaker-disjoint 60/40**) đạt đồng thời 4 ngưỡng `D08_CALIBRATION_THRESHOLDS` (`syllableAccuracy ≥ 85%`, `falseConfidentRate ≤ 8%`, `uncertain ≤ 20%`, cặp `2–3`/`3–2` & nửa thanh 3 `≥ 80%`); (4) Có báo cáo Holdout do **Gaia ký phê duyệt** (`approvedByGaia = true`). |
+| **`YL-147`** | Bot GĐ3 — đón sự kiện nói/F0 vào hồ sơ lỗi chung | **ĐÃ RÚT (HOÃN V2)** | Phụ thuộc cứng vào `YL-144` & cổng `D-08` (`SPEC-BOT-LOI.md` Mục 4 cấm đưa kết luận thanh F0 vào `attemptLog`/`weaknessProfile` khi `ENABLE_AUTO_F0_TONE_GRADING === false` để tránh làm bẩn hồ sơ điểm yếu dài hạn). | Chỉ mở lại **sau khi `YL-144` đã vượt cổng `D-08`, được bật `ENABLE_AUTO_F0_TONE_GRADING = true` và hoạt động ổn định** trên người dùng thật (bao gồm nghiệm thu mic iOS `YL-012`). |
+| **`DT2-012`** | Bật lại AI live cho hồ sơ trẻ với bộ lọc an toàn trẻ em riêng | **ĐÃ RÚT (HOÃN V2)** | Ngân sách V1 là 0 đồng (`D-14`) không vận hành hội thoại AI live cho trẻ; `src/services/ageBandPolicy.ts` (`YL-140` `a21a2dcc`) đã khoá cứng **`allowLiveAiConversation = false`** cho mọi nhóm tuổi (`4–6`, `7–11`, `12+`, `adult`) kèm test giữ lỗi xanh. | Chỉ mở lại khi **đồng thời có**: (1) Quyết định thay đổi ngân sách ngoài `D-14` để vận hành AI hội thoại live; (2) Thiết kế & kiểm định xong bộ lọc an toàn trẻ em 2 chiều (input/output moderation) tuân thủ COPPA (`YL-140`) và NĐ 13 (`YL-141`); (3) Cổng đồng ý riêng của phụ huynh (`ParentGate`) cho tính năng AI live. |
+
+#### B. Còn chờ Gaia chốt trong `Q9` (**2 mã**: `YL-031`, `YL-032`)
+- **Vấn đề:** `YL-031` (bao phủ HSK ~54%, Stage 4 không phải HSK 4 — luật `D-09`) và `YL-032` (EN không khoá CEFR, JA chia theo quota chủ đề — luật `D-10`) đã được giải quyết về mặt minh bạch nhãn (gỡ 100% nhãn chứng chỉ giả ở `YL-042` & `DT2-073`), chỉ còn vế mở rộng quy mô từ vựng lên chuẩn kỳ thi ngoài phạm vi V1.
+- **Các lựa chọn:** `[ ]` **A** Lật `ĐÃ RÚT (HOÃN V2)` kèm điều kiện mở lại khi mở rộng kho từ V2 · `[ ]` **B** Giữ `CHƯA LÀM`.
 - **Đề xuất của Tab N:** Chọn **Lựa chọn A**.
 
 ---
