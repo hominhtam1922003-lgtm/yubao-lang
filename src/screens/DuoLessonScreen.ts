@@ -87,6 +87,8 @@ import {
   createShadowRecorder,
   isSpeakingMuted,
   playRecordedAudio,
+  queryMicrophonePermissionState,
+  renderMicPermissionRecoveryHtml,
   revokeRecordedAudio,
   snoozeSpeakingExercises,
   stopRecordedPlayback,
@@ -558,6 +560,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   let recordedUrl: string | null = null;
   let speakStatus = '';
   let speakStatusIsErr = false;
+  let micPermissionDenied = false;
   let lastSpeechScore: PronunciationScore | null = null;
   let lastHeardText = '';
 
@@ -649,7 +652,17 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     asrFailedOnce = false;
     speakStatus = '';
     speakStatusIsErr = false;
+    micPermissionDenied = false;
     lastSpeechScore = null;
+    if (q.kind === 'quick-speak') {
+      const tok = questionToken;
+      void queryMicrophonePermissionState().then((st) => {
+        if (!disposed && tok === questionToken && st === 'denied' && !feedback) {
+          micPermissionDenied = true;
+          render();
+        }
+      });
+    }
     lastHeardText = '';
     strokeDone = false;
     strokeHint = 'Tô theo thứ tự nét trên ô Mễ Tự Cách';
@@ -1978,6 +1991,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           ${recordedUrl ? `<button type="button" class="btn btn-read" data-duo-play-rec>Nghe lại giọng mình</button>` : ''}
         </div>
         ${speakStatus ? `<div data-duo-speak-status style="margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:700;background:${speakStatusIsErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};color:${speakStatusIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};">${escapeHtml(speakStatus)}</div>` : ''}
+        ${micPermissionDenied && !feedback ? renderMicPermissionRecoveryHtml() : ''}
         ${scoreHtml}
         ${
           !feedback
@@ -2669,9 +2683,32 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       } else {
         isRecording = false;
         speakStatusIsErr = true;
+        if (recorder.lastError === 'permission-denied') {
+          micPermissionDenied = true;
+        }
         speakStatus = recorder.getLastErrorMessage();
       }
       render();
+    });
+
+    shell.body.querySelector('[data-mic-retry]')?.addEventListener('click', async () => {
+      const st = await queryMicrophonePermissionState();
+      if (st !== 'denied') {
+        micPermissionDenied = false;
+      }
+      render();
+      if (!micPermissionDenied) {
+        shell.body.querySelector<HTMLButtonElement>('[data-duo-rec]')?.click();
+      }
+    });
+
+    shell.body.querySelector('[data-skip-speak-snooze]')?.addEventListener('click', () => {
+      skippedCount += 1;
+      snoozeSpeakingExercises(60);
+      for (let k = queue.length - 1; k > qIdx; k--) {
+        if (queue[k].kind === 'quick-speak') queue.splice(k, 1);
+      }
+      goNext();
     });
 
     shell.body.querySelector('[data-duo-play-rec]')?.addEventListener('click', async () => {

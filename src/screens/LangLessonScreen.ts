@@ -83,6 +83,8 @@ import {
   createShadowRecorder,
   isSpeakingMuted,
   playRecordedAudio,
+  queryMicrophonePermissionState,
+  renderMicPermissionRecoveryHtml,
   revokeRecordedAudio,
   snoozeSpeakingExercises,
   stopRecordedPlayback,
@@ -507,6 +509,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   let recordedUrl: string | null = null;
   let speakStatus = '';
   let speakStatusIsErr = false;
+  let micPermissionDenied = false;
 
   const stopAllMicCapture = () => {
     activeAsrStop = null;
@@ -574,7 +577,17 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     asrFailedOnce = false;
     speakStatus = '';
     speakStatusIsErr = false;
+    micPermissionDenied = false;
     pronReport = null;
+    if (q.kind === 'quick-speak') {
+      const tok = questionToken;
+      void queryMicrophonePermissionState().then((st) => {
+        if (!disposed && tok === questionToken && st === 'denied' && !feedback) {
+          micPermissionDenied = true;
+          render();
+        }
+      });
+    }
     explainingBusy = false;
     if (recordedUrl) {
       revokeRecordedAudio(recordedUrl);
@@ -1620,6 +1633,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           ${recordedUrl ? `<button type="button" class="btn btn-soft" data-ls-playrec>Nghe lại giọng mình</button>` : ''}
         </div>
         ${speakStatus ? `<div data-ls-speak-status style="padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:700;background:${speakStatusIsErr ? 'var(--ac-err-soft)' : 'var(--ac-brand-soft)'};color:${speakStatusIsErr ? 'var(--ac-err-deep)' : 'var(--ac-brand-text)'};margin-bottom:10px;">${escapeHtml(speakStatus)}</div>` : ''}
+        ${micPermissionDenied && !feedback ? renderMicPermissionRecoveryHtml() : ''}
         ${pronReport ? renderPronunciationReportHtml(pronReport, lang) : ''}
         ${
           !feedback
@@ -2081,6 +2095,9 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
               : 'Đã thu xong — bấm "Nghe lại giọng mình" để đối chiếu, rồi bấm "Nói để chấm điểm" để chấm tự động.';
         } else {
           speakStatusIsErr = true;
+          if (recorder.lastError === 'permission-denied') {
+            micPermissionDenied = true;
+          }
           speakStatus = recorder.getLastErrorMessage();
         }
         render();
@@ -2109,6 +2126,21 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         selfConfirmed: true,
       }),
     );
+    shell.body.querySelector('[data-mic-retry]')?.addEventListener('click', async () => {
+      const st = await queryMicrophonePermissionState();
+      if (st !== 'denied') micPermissionDenied = false;
+      render();
+      if (!micPermissionDenied) {
+        shell.body.querySelector<HTMLButtonElement>('[data-ls-rec]')?.click();
+      }
+    });
+    shell.body.querySelector('[data-skip-speak-snooze]')?.addEventListener('click', () => {
+      snoozeSpeakingExercises(60);
+      for (let k = queue.length - 1; k > qIdx; k--) {
+        if (queue[k].kind === 'quick-speak') queue.splice(k, 1);
+      }
+      goNext();
+    });
     shell.body.querySelector('[data-ls-spskip]')?.addEventListener('click', () => {
       snoozeSpeakingExercises(60);
       // DT2-083: lọc bỏ ngay toàn bộ câu nói còn lại trong chính phiên đang chạy!

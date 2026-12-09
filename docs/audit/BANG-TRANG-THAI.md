@@ -58,7 +58,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-050 | FSRS chưa phải lịch ôn duy nhất — 3 cơ chế ôn song song không qua FSRS | A |  | ĐÃ ĐÓNG |
 | YL-052 | Mở link từ Zalo/Facebook/Messenger — webview chặn mic và storage | B |  | ĐÃ ĐÓNG |
 | YL-053 | Tab Safari và PWA Home Screen dùng hai kho dữ liệu riêng — tiến độ "biến mất" kh | B |  | CHỜ NGHIỆM THU *(gộp cùng YL-039: cảnh báo kho tách biệt trong hướng dẫn cài Home Screen + thẻ khôi phục [data-shell-pwa-first-open] lần đầu mở PWA + test PASS)* |
-| YL-054 | Quyền mic/thông báo bị từ chối vĩnh viễn — app không xin lại được |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-054 | Quyền mic/thông báo bị từ chối vĩnh viễn — app không xin lại được | B |  | CHỜ NGHIỆM THU *(theo SPEC-YL-054: queryMicrophonePermissionState + 5 nhánh OS guide ở recorder.ts + thẻ [data-mic-permission-guide] nối DT2-083 trên Duo/Lang + chip [data-pr-mic-perm] ở ProfileScreen + test yl054MicPermission 3/3 PASS)* |
 | YL-055 | Duyệt riêng tư: học xong đóng tab là mất hết | B |  | CHỜ NGHIỆM THU *(gộp cùng YL-084: probeStorageEphemerality ở main.ts + banner [data-shell-storage-warning="private-mode"] trên AppShell cả 3 ngôn ngữ ZH/EN/JA + test PASS)* |
 | YL-056 | Máy đầy bộ nhớ — iOS evict toàn bộ dữ liệu web | K |  | CHỜ NGHIỆM THU *(đã nối dây production thật: runProductionQuotaGuard >=80% gọi checkQuotaAndPurgeMediaCaches trong initStoragePersistenceHooks [src/main.ts], onUserSignedInStoragePersist [authService.ts] & QuotaExceededError [storageGuard.ts] + test thật wave4BlockKGates PASS)* |
 | YL-057 | Tab bị kill khi chuyển app/khoá màn hình giữa buổi học | B |  | CHỜ NGHIỆM THU *(gộp theo SPEC-YL-078)* |

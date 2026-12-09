@@ -42,6 +42,11 @@ import {
 } from '../services/accessibilityPrefs';
 import { ensureProgress, ensureSettings, saveSettings } from '../services/srsEngine';
 import { getStoragePersistenceDiagnostics } from '../services/cacheBudgetManager';
+import {
+  getMicPermissionRecoveryGuide,
+  queryMicrophonePermissionState,
+  type MicPermissionState,
+} from '../services/recorder';
 import { evaluateSafariItpGuard } from '../services/safariItpGuard';
 import { checkQuotaAndPurgeMediaCaches } from '../services/storageGuard';
 import { MAX_BACKUP_BYTES, sanitizeLearnerName, signBackupEnvelope } from '../services/securityGuard';
@@ -51,7 +56,12 @@ import { getHanziScriptMode, setHanziScriptMode } from '../utils/hanziScript';
 import { escapeHtml } from '../utils/html';
 
 export async function renderProfileScreen(root: HTMLElement): Promise<() => void> {
-  const [progress, settings] = await Promise.all([ensureProgress(), ensureSettings()]);
+  const [progress, settings, micPermState] = await Promise.all([
+    ensureProgress(),
+    ensureSettings(),
+    queryMicrophonePermissionState(),
+  ]);
+  const currentMicPerm: MicPermissionState = micPermState;
   const body = renderAppShell({ root, progress, settings });
   const zhDone = getDuoCompletedNodeKeys().length;
   const zhHanzi = getMasteredHanziList().length;
@@ -313,6 +323,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
                 <span class="chip" data-pr-storage-tier="${itp.tier}">Lưu bền tiến độ: ${storageTierText}</span>
                 <span class="chip">HTTPS/An toàn: ${envDiag.isSecureContext ? '✓' : '✕'}</span>
                 <span class="chip">Micro WAV: ${envDiag.hasMicrophoneApi ? '✓' : '✕'}</span>
+                <span class="chip" data-pr-mic-perm="${currentMicPerm}">Quyền Micro: ${currentMicPerm === 'granted' ? 'Đã cấp ✓' : currentMicPerm === 'denied' ? 'Đang bị chặn ✕' : 'Sẽ hỏi khi học'}</span>
                 <span class="chip">Chấm giọng ASR: ${envDiag.hasSpeechRecognition ? '✓' : 'Fallback WAV'}</span>
                 <span class="chip">TTS Neural: ${envDiag.hasSpeechSynthesis ? '✓' : '✕'}</span>
               </div>
@@ -328,6 +339,17 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
                 </div>`;
               })()}`;
             })()}
+            ${
+              currentMicPerm === 'denied'
+                ? (() => {
+                    const guide = getMicPermissionRecoveryGuide();
+                    return `<div data-pr-mic-guide style="margin-top:8px;padding:9px 11px;border-radius:10px;background:var(--ac-gold-soft);border:1px solid rgba(245,158,11,0.45);font-size:12px;color:var(--ac-ink-2);line-height:1.5;">
+                      <strong style="color:var(--ac-ink);">${escapeHtml(guide.headlineVi)}</strong>
+                      <div>${guide.stepsVi.slice(0, 2).map((s, idx) => `${idx + 1}. ${escapeHtml(s)}`).join(' · ')}</div>
+                    </div>`;
+                  })()
+                : ''
+            }
             ${envDiag.warningsVi.map((w) => `<div style="font-size:12px;color:var(--ac-warn);font-weight:600;margin-top:3px;">• ${escapeHtml(w)}</div>`).join('')}
           </div>
         </div>

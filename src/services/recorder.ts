@@ -1,6 +1,7 @@
 import { audioService } from './audioPlayer';
 import { configureIosPlaybackAudioSession, ensureAudioContextRunning } from './audioUnlock';
-import { detectInAppBrowser } from './platformEnv';
+import { detectInAppBrowser, detectPlatformEnv } from './platformEnv';
+import { escapeHtml } from '../utils/html';
 import {
   onAccountScopeChange,
   safeStorageGetItem,
@@ -58,16 +59,143 @@ export function clearSpeakingMute(): void {
   safeStorageRemoveItem(SPEAKING_MUTE_UNTIL_KEY, 'recorder:clearSpeakingMute');
 }
 
-export function getRecorderErrorMessage(kind?: RecorderErrorKind | null): string {
-  const inApp = detectInAppBrowser();
+export type MicPermissionState = 'granted' | 'denied' | 'prompt' | 'unknown';
+
+export interface MicRecoveryGuide {
+  osLabel: 'in-app-webview' | 'ios-safari' | 'ios-pwa' | 'android-chrome' | 'desktop';
+  headlineVi: string;
+  stepsVi: string[];
+  canRetryDirectly: boolean;
+}
+
+/**
+ * Kiểm tra trạng thái quyền Micro không làm bật hộp thoại xin quyền (SPEC-YL-054).
+ * An toàn 100% trên Safari cũ / Node / Happy-DOM (trả `'unknown'` nếu API không hỗ trợ hoặc ném lỗi).
+ */
+export async function queryMicrophonePermissionState(opts?: {
+  permissionsApi?: { query?: (desc: { name: string }) => Promise<{ state?: string }> } | null;
+}): Promise<MicPermissionState> {
+  try {
+    const api =
+      opts && 'permissionsApi' in opts
+        ? opts.permissionsApi
+        : typeof navigator !== 'undefined'
+          ? (navigator as Navigator & { permissions?: { query?: (d: { name: string }) => Promise<{ state?: string }> } }).permissions
+          : null;
+    if (!api || typeof api.query !== 'function') return 'unknown';
+    const res = await api.query({ name: 'microphone' });
+    const st = res?.state;
+    if (st === 'granted' || st === 'denied' || st === 'prompt') return st;
+    return 'unknown';
+  } catch {
+    return 'unknown';
+  }
+}
+
+/**
+ * Trả về hướng dẫn khôi phục quyền Micro theo đúng 5 nhánh thiết bị/OS (SPEC-YL-054).
+ * Không đổ lỗi người dùng, không hiện "ổ khóa" sai thiết bị trên iOS Safari / iOS PWA.
+ */
+export function getMicPermissionRecoveryGuide(opts?: {
+  userAgent?: string;
+  platform?: string;
+  maxTouchPoints?: number;
+  isStandalonePwa?: boolean;
+}): MicRecoveryGuide {
+  const ua = opts?.userAgent ?? (typeof navigator !== 'undefined' ? navigator.userAgent : '');
+  const inApp = detectInAppBrowser(ua);
+  if (inApp.isInApp) {
+    return {
+      osLabel: 'in-app-webview',
+      headlineVi: `Trình duyệt trong ${inApp.appName ?? 'ứng dụng'} đang hạn chế Micro.`,
+      stepsVi: [
+        'Bấm biểu tượng ⋯ hoặc ⋮ ở góc trên màn hình.',
+        'Chọn "Mở bằng Safari" hoặc "Mở bằng Chrome" để bật Micro bình thường.',
+      ],
+      canRetryDirectly: false,
+    };
+  }
+  const env = detectPlatformEnv({
+    userAgent: ua,
+    platform: opts?.platform,
+    maxTouchPoints: opts?.maxTouchPoints,
+    navigatorStandalone: opts?.isStandalonePwa,
+    displayModeStandalone: opts?.isStandalonePwa,
+  });
+  if (env.isIos && env.isStandalonePwa) {
+    return {
+      osLabel: 'ios-pwa',
+      headlineVi: 'Bản ngoài Màn hình chính cần bật quyền Micro trong Cài đặt hệ thống.',
+      stepsVi: [
+        'Mở Cài đặt trên iPhone/iPad → chọn Safari (hoặc Yubao Lang) → Micro → chọn Cho phép.',
+        'Quay lại Yubao Lang và chạm "Tôi đã bật Micro — Thử lại".',
+      ],
+      canRetryDirectly: true,
+    };
+  }
+  if (env.isIos) {
+    return {
+      osLabel: 'ios-safari',
+      headlineVi: 'Trình duyệt Safari hiện chưa mở quyền Micro cho trang này.',
+      stepsVi: [
+        'Chạm biểu tượng aA (hoặc biểu tượng cài đặt bên trái thanh địa chỉ Safari).',
+        'Chọn Cài đặt trang web (Website Settings) → Micro → chuyển sang Cho phép.',
+        'Tải lại trang hoặc chạm "Tôi đã bật Micro — Thử lại".',
+      ],
+      canRetryDirectly: true,
+    };
+  }
+  if (/Android/i.test(ua)) {
+    return {
+      osLabel: 'android-chrome',
+      headlineVi: 'Trình duyệt Android hiện đang tắt quyền Micro cho trang này.',
+      stepsVi: [
+        'Chạm biểu tượng cài đặt / ổ khóa bên trái thanh địa chỉ.',
+        'Chọn Quyền (Permissions) → bật Micro sang Cho phép.',
+        'Chạm "Tôi đã bật Micro — Thử lại".',
+      ],
+      canRetryDirectly: true,
+    };
+  }
+  return {
+    osLabel: 'desktop',
+    headlineVi: 'Trình duyệt trên máy tính hiện chưa cấp quyền Micro cho trang này.',
+    stepsVi: [
+      'Nhấp biểu tượng cài đặt / ổ khóa bên trái thanh địa chỉ trình duyệt.',
+      'Chuyển mục Micro sang Cho phép rồi nhấn "Tôi đã bật Micro — Thử lại".',
+    ],
+    canRetryDirectly: true,
+  };
+}
+
+/** Dựng thẻ hướng dẫn khôi phục quyền Micro dùng chung cho DuoLessonScreen & LangLessonScreen (SPEC-YL-054). */
+export function renderMicPermissionRecoveryHtml(guide: MicRecoveryGuide = getMicPermissionRecoveryGuide()): string {
+  return `
+    <div data-mic-permission-guide="${guide.osLabel}" style="margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.5);text-align:left;">
+      <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">🎙 ${escapeHtml(guide.headlineVi)}</div>
+      <ol style="margin:0 0 10px;padding-left:18px;font-size:12.5px;color:var(--ac-ink-2);line-height:1.55;">
+        ${guide.stepsVi.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}
+      </ol>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm btn-comm" data-mic-retry>Tôi đã bật Micro — Thử lại</button>
+        <button type="button" class="btn btn-sm btn-soft" data-skip-speak-snooze>Bỏ qua bài nói 1 giờ</button>
+      </div>
+    </div>
+  `;
+}
+
+export function getRecorderErrorMessage(kind?: RecorderErrorKind | null, userAgent?: string): string {
+  const inApp = detectInAppBrowser(userAgent);
   if (inApp.isInApp && (kind === 'permission-denied' || kind === 'unsupported')) {
     return `Trình duyệt trong ${inApp.appName ?? 'ứng dụng'} đang hạn chế Micro. Hãy bấm biểu tượng ⋯ hoặc ⋮ ở góc trên rồi chọn "Mở bằng Safari / Chrome" để luyện nói bình thường.`;
   }
   switch (kind) {
     case 'insecure-context':
       return 'Trình duyệt chặn Micro trên trang HTTP thường — hãy mở bằng HTTPS hoặc localhost.';
-    case 'permission-denied':
-      return 'Bạn đang chặn quyền Micro. Bấm biểu tượng ổ khóa trên thanh địa chỉ → Cho phép Micro rồi thử lại.';
+    case 'permission-denied': {
+      const guide = getMicPermissionRecoveryGuide({ userAgent });
+      return `${guide.headlineVi} ${guide.stepsVi.join(' ')}`;
+    }
     case 'no-device':
       return 'Không tìm thấy thiết bị Micro (kiểm tra lại tai nghe hoặc micro của máy).';
     case 'device-busy':
