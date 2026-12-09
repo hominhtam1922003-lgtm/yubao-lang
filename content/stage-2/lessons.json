@@ -418,7 +418,7 @@
           },
           {
             "hanzi": "我要一杯奶茶。",
-            "pinyin": "wǒ yào yì bēi nǎi chá.",
+            "pinyin": "wǒ yào yī bēi nǎi chá.",
             "vi": "Cho mình một ly trà sữa.",
             "correct": false
           }
@@ -470,13 +470,13 @@
           },
           {
             "hanzi": "不客气！",
-            "pinyin": "bú kè qi!",
+            "pinyin": "bù kè qi!",
             "vi": "Không có gì!",
             "correct": false
           },
           {
             "hanzi": "我不认识。",
-            "pinyin": "wǒ bú rèn shi.",
+            "pinyin": "wǒ bù rèn shi.",
             "vi": "Mình không quen.",
             "correct": false
           }
@@ -551,7 +551,7 @@
         "id": "tr-9-4",
         "speaker": "Yubao",
         "hanzi": "我不会画画，但是我喜欢唱歌！",
-        "pinyin": "wǒ bú huì huà huà, dàn shì wǒ xǐ huan chàng gē!",
+        "pinyin": "wǒ bù huì huà huà, dàn shì wǒ xǐ huan chàng gē!",
         "vi": "Mình không biết vẽ, nhưng mình thích hát!",
         "voiceRole": "male",
         "audio": "audio/male-6da677c64b63.mp3",
@@ -832,7 +832,7 @@
       "examples": [
         {
           "hanzi": "今天很凉快，不下雨。",
-          "pinyin": "jīn tiān hěn liáng kuai, bú xià yǔ.",
+          "pinyin": "jīn tiān hěn liáng kuai, bù xià yǔ.",
           "vi": "Hôm nay rất mát, không mưa.",
           "audio": "audio/teacher-b66811bc9f24.mp3"
         },
@@ -965,14 +965,14 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "不下雨！今天很凉快。",
-        "pinyin": "bú xià yǔ! jīn tiān hěn liáng kuai.",
+        "pinyin": "bù xià yǔ! jīn tiān hěn liáng kuai.",
         "vi": "Không mưa đâu! Hôm nay rất mát.",
         "mode": "choice",
         "goalLabel": "Báo thời tiết",
         "choices": [
           {
             "hanzi": "不下雨！今天很凉快。",
-            "pinyin": "bú xià yǔ! jīn tiān hěn liáng kuai.",
+            "pinyin": "bù xià yǔ! jīn tiān hěn liáng kuai.",
             "vi": "Không mưa đâu! Hôm nay rất mát.",
             "correct": true
           },
@@ -1143,7 +1143,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ đúng: 「今天很___，不下雨。」",
         "hanziPrompt": "今天很___，不下雨。",
-        "pinyinPrompt": "jīn tiān hěn ___, bú xià yǔ.",
+        "pinyinPrompt": "jīn tiān hěn ___, bù xià yǔ.",
         "options": [
           {
             "label": "凉快",
@@ -1212,7 +1212,7 @@
         "options": [
           {
             "hanzi": "今天很凉快，不下雨。",
-            "pinyin": "jīn tiān hěn liáng kuai, bú xià yǔ.",
+            "pinyin": "jīn tiān hěn liáng kuai, bù xià yǔ.",
             "vi": "Hôm nay rất mát, không mưa.",
             "correct": true
           },
@@ -1282,7 +1282,7 @@
           },
           {
             "hanzi": "不客气！",
-            "pinyin": "bú kè qi!",
+            "pinyin": "bù kè qi!",
             "vi": "Không có gì!",
             "correct": false
           }
@@ -1337,7 +1337,7 @@
         "id": "tr-10-2",
         "speaker": "Yubao",
         "hanzi": "不下雨！今天比昨天凉快。",
-        "pinyin": "bú xià yǔ! jīn tiān bǐ zuó tiān liáng kuai.",
+        "pinyin": "bù xià yǔ! jīn tiān bǐ zuó tiān liáng kuai.",
         "vi": "Không mưa đâu! Hôm nay mát hơn hôm qua.",
         "voiceRole": "male",
         "audio": "audio/male-ee9602d84af5.mp3",
@@ -2153,7 +2153,7 @@
         "id": "tr-11-3",
         "speaker": "Cô Vương",
         "hanzi": "没关系，我再教你一遍。现在听懂了吗？",
-        "pinyin": "méi guān xi, wǒ zài jiāo nǐ yí biàn. xiàn zài tīng dǒng le ma?",
+        "pinyin": "méi guān xi, wǒ zài jiāo nǐ yī biàn. xiàn zài tīng dǒng le ma?",
         "vi": "Không sao, cô dạy em thêm lần nữa. Giờ nghe hiểu chưa?",
         "voiceRole": "formal",
         "audio": "audio/formal-b160b2f69b2d.mp3",
@@ -2834,7 +2834,7 @@
           },
           {
             "hanzi": "我要一杯奶茶。",
-            "pinyin": "wǒ yào yì bēi nǎi chá.",
+            "pinyin": "wǒ yào yī bēi nǎi chá.",
             "vi": "Cho mình một ly trà sữa.",
             "correct": false
           }
@@ -4439,7 +4439,7 @@
           },
           {
             "hanzi": "我要一杯少糖奶茶。",
-            "pinyin": "wǒ yào yì bēi shǎo táng nǎi chá.",
+            "pinyin": "wǒ yào yī bēi shǎo táng nǎi chá.",
             "vi": "Cho mình một ly trà sữa ít đường.",
             "correct": false
           },
@@ -5072,7 +5072,7 @@
           },
           {
             "hanzi": "我不用手机。",
-            "pinyin": "wǒ bú yòng shǒu jī.",
+            "pinyin": "wǒ bù yòng shǒu jī.",
             "vi": "Mình không dùng điện thoại.",
             "correct": false
           },
@@ -5306,7 +5306,7 @@
           },
           {
             "hanzi": "我要一杯冰咖啡。",
-            "pinyin": "wǒ yào yì bēi bīng kā fēi.",
+            "pinyin": "wǒ yào yī bēi bīng kā fēi.",
             "vi": "Cho mình một ly cà phê đá.",
             "correct": false
           },
@@ -5673,7 +5673,7 @@
         },
         {
           "hanzi": "网购很方便，东西不贵！",
-          "pinyin": "wǎng gòu hěn fāng biàn, dōng xi bú guì!",
+          "pinyin": "wǎng gòu hěn fāng biàn, dōng xi bù guì!",
           "vi": "Mua sắm online rất tiện, đồ lại không đắt!",
           "audio": "audio/teacher-14833a55d583.mp3"
         }
@@ -5813,7 +5813,7 @@
           },
           {
             "hanzi": "我要一杯热奶茶。",
-            "pinyin": "wǒ yào yì bēi rè nǎi chá.",
+            "pinyin": "wǒ yào yī bēi rè nǎi chá.",
             "vi": "Cho mình một ly trà sữa nóng.",
             "correct": false
           },
@@ -6183,7 +6183,7 @@
         "id": "tr-16-3",
         "speaker": "Shipper",
         "hanzi": "这是你的包裹，请检查一下！",
-        "pinyin": "zhè shì nǐ de bāo guǒ, qǐng jiǎn chá yí xià!",
+        "pinyin": "zhè shì nǐ de bāo guǒ, qǐng jiǎn chá yī xià!",
         "vi": "Đây là gói hàng của bạn, mời bạn kiểm tra nhé!",
         "voiceRole": "male",
         "audio": "audio/male-7f98499cc6ac.mp3",

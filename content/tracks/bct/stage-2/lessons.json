@@ -931,7 +931,7 @@
         "speaker": "经理",
         "voiceRole": "formal",
         "hanzi": "您好，我们说一下收款。",
-        "pinyin": "nín hǎo, wǒ men shuō yí xià shōu kuǎn.",
+        "pinyin": "nín hǎo, wǒ men shuō yī xià shōu kuǎn.",
         "vi": "Xin chào, chúng ta nói về việc thu tiền một chút.",
         "mode": "npc",
         "audio": "audio/formal-d1b54237ab7e.mp3"
@@ -1199,7 +1199,7 @@
     "roleplay": [
       {
         "npcHanzi": "您好，我们说一下收款。",
-        "npcPinyin": "nín hǎo, wǒ men shuō yí xià shōu kuǎn.",
+        "npcPinyin": "nín hǎo, wǒ men shuō yī xià shōu kuǎn.",
         "npcVi": "Xin chào, chúng ta nói về việc thu tiền một chút.",
         "promptVi": "Đề xuất trả cọc trước:",
         "options": [
@@ -2564,7 +2564,7 @@
         "speaker": "经理",
         "voiceRole": "formal",
         "hanzi": "都合格。只有一个不合格。",
-        "pinyin": "dōu hé gé. zhǐ yǒu yí gè bù hé gé.",
+        "pinyin": "dōu hé gé. zhǐ yǒu yī gè bù hé gé.",
         "vi": "Đều đạt chuẩn. Chỉ có một cái không đạt.",
         "mode": "npc",
         "audio": "audio/formal-ab4502cf002e.mp3"
@@ -2827,7 +2827,7 @@
       },
       {
         "npcHanzi": "都合格。只有一个不合格。",
-        "npcPinyin": "dōu hé gé. zhǐ yǒu yí gè bù hé gé.",
+        "npcPinyin": "dōu hé gé. zhǐ yǒu yī gè bù hé gé.",
         "npcVi": "Đều đạt chuẩn. Chỉ có một cái không đạt.",
         "promptVi": "Đề xuất trả hàng lỗi:",
         "options": [
@@ -3627,7 +3627,7 @@
           },
           {
             "hanzi": "不会。",
-            "pinyin": "bú huì.",
+            "pinyin": "bù huì.",
             "vi": "Không.",
             "correct": false
           },

@@ -251,7 +251,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "因此，我们一起加油吧！",
-        "pinyin": "yīn cǐ, wǒ men yì qǐ jiā yóu ba!",
+        "pinyin": "yīn cǐ, wǒ men yī qǐ jiā yóu ba!",
         "vi": "Vì vậy, chúng ta cùng cố lên nhé!",
         "mode": "npc",
         "audio": "audio/female-5eb66f81152b.mp3"
@@ -714,7 +714,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我从事服务工作，有一些经验。",
-        "pinyin": "wǒ cóng shì fú wù gōng zuò, yǒu yì xiē jīng yàn.",
+        "pinyin": "wǒ cóng shì fú wù gōng zuò, yǒu yī xiē jīng yàn.",
         "vi": "Mình làm công việc dịch vụ, có một ít kinh nghiệm.",
         "mode": "tiles",
         "goalLabel": "Nói nghề và kinh nghiệm",
@@ -969,7 +969,7 @@
         "options": [
           {
             "hanzi": "我从事服务工作，有一些经验。",
-            "pinyin": "wǒ cóng shì fú wù gōng zuò, yǒu yì xiē jīng yàn.",
+            "pinyin": "wǒ cóng shì fú wù gōng zuò, yǒu yī xiē jīng yàn.",
             "vi": "Mình làm dịch vụ, có một ít kinh nghiệm.",
             "correct": true
           },
@@ -1054,7 +1054,7 @@
         "id": "lt-nc-t1-4",
         "speaker": "Yubao",
         "hanzi": "我学中文专业，今年毕业，有一些经验。",
-        "pinyin": "wǒ xué zhōng wén zhuān yè, jīn nián bì yè, yǒu yì xiē jīng yàn.",
+        "pinyin": "wǒ xué zhōng wén zhuān yè, jīn nián bì yè, yǒu yī xiē jīng yàn.",
         "vi": "Em học chuyên ngành tiếng Trung, năm nay tốt nghiệp, có một ít kinh nghiệm.",
         "voiceRole": "male",
         "audio": "audio/male-d95b4b60bd79.mp3",
@@ -1298,7 +1298,7 @@
       "examples": [
         {
           "hanzi": "我打算参加考试，希望分数高一点儿。",
-          "pinyin": "wǒ dǎ suàn cān jiā kǎo shì, xī wàng fēn shù gāo yì diǎnr.",
+          "pinyin": "wǒ dǎ suàn cān jiā kǎo shì, xī wàng fēn shù gāo yī diǎnr.",
           "vi": "Mình dự định tham gia kỳ thi, mong điểm cao hơn một chút.",
           "audio": "audio/teacher-b510113e93b9.mp3",
           "audioSlow": "audio/slow-9676da84686d.mp3"
@@ -1518,7 +1518,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我希望分数高一点儿。总之，我会努力。",
-        "pinyin": "wǒ xī wàng fēn shù gāo yì diǎnr. zǒng zhī, wǒ huì nǔ lì.",
+        "pinyin": "wǒ xī wàng fēn shù gāo yī diǎnr. zǒng zhī, wǒ huì nǔ lì.",
         "vi": "Em mong điểm cao hơn một chút. Tóm lại, em sẽ cố gắng.",
         "mode": "npc",
         "audio": "audio/male-b82832ce7d6d.mp3",
@@ -1744,7 +1744,7 @@
         "options": [
           {
             "hanzi": "我希望分数高一点儿。",
-            "pinyin": "wǒ xī wàng fēn shù gāo yì diǎnr.",
+            "pinyin": "wǒ xī wàng fēn shù gāo yī diǎnr.",
             "vi": "Mình mong điểm cao hơn một chút.",
             "correct": true
           },
@@ -1756,7 +1756,7 @@
           },
           {
             "hanzi": "我不要分数。",
-            "pinyin": "wǒ bú yào fēn shù.",
+            "pinyin": "wǒ bù yào fēn shù.",
             "vi": "Mình không cần điểm.",
             "correct": false
           }
@@ -1828,7 +1828,7 @@
         "id": "lt-nc-t2-4",
         "speaker": "Cô Vương",
         "hanzi": "你已经报名了，分数会不错的。",
-        "pinyin": "nǐ yǐ jīng bào míng le, fēn shù huì bú cuò de.",
+        "pinyin": "nǐ yǐ jīng bào míng le, fēn shù huì bù cuò de.",
         "vi": "Em đã đăng ký rồi, điểm số sẽ khá thôi.",
         "voiceRole": "formal",
         "audio": "audio/formal-6225d882a11c.mp3",
@@ -2072,14 +2072,14 @@
       "examples": [
         {
           "hanzi": "请做得清淡一点儿。",
-          "pinyin": "qǐng zuò de qīng dàn yì diǎnr.",
+          "pinyin": "qǐng zuò de qīng dàn yī diǎnr.",
           "vi": "Xin làm thanh đạm một chút ạ.",
           "audio": "audio/teacher-6d1818016e38.mp3",
           "audioSlow": "audio/slow-826870928911.mp3"
         },
         {
           "hanzi": "请少放糖，不要太甜。",
-          "pinyin": "qǐng shǎo fàng táng, bú yào tài tián.",
+          "pinyin": "qǐng shǎo fàng táng, bù yào tài tián.",
           "vi": "Xin cho ít đường, đừng ngọt quá ạ.",
           "audio": "audio/teacher-8f33eb845a8e.mp3"
         }
@@ -2100,7 +2100,7 @@
         "pinyin": "wǒ xiǎng ___ yí gè bāo jiān.",
         "meaningVi": "Mình muốn … một phòng riêng",
         "exampleHanzi": "我想预订一个包间。",
-        "examplePinyin": "wǒ xiǎng yù dìng yí gè bāo jiān.",
+        "examplePinyin": "wǒ xiǎng yù dìng yī gè bāo jiān.",
         "exampleVi": "Mình muốn đặt trước một phòng riêng.",
         "slots": {
           "promptVi": "Điền việc cần làm trước khi tới nhà hàng:",
@@ -2160,10 +2160,10 @@
       {
         "id": "p-nc-t3-3",
         "frame": "请做得___一点儿。",
-        "pinyin": "qǐng zuò de ___ yì diǎnr.",
+        "pinyin": "qǐng zuò de ___ yī diǎnr.",
         "meaningVi": "Xin làm … một chút",
         "exampleHanzi": "请做得清淡一点儿。",
-        "examplePinyin": "qǐng zuò de qīng dàn yì diǎnr.",
+        "examplePinyin": "qǐng zuò de qīng dàn yī diǎnr.",
         "exampleVi": "Xin làm thanh đạm một chút.",
         "slots": {
           "promptVi": "Điền yêu cầu về độ nhẹ của món:",
@@ -2195,7 +2195,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我想预订一个包间。",
-        "pinyin": "wǒ xiǎng yù dìng yí gè bāo jiān.",
+        "pinyin": "wǒ xiǎng yù dìng yī gè bāo jiān.",
         "vi": "Mình muốn đặt trước một phòng riêng.",
         "mode": "npc",
         "audio": "audio/male-aa603dde94e7.mp3",
@@ -2233,7 +2233,7 @@
           },
           {
             "hanzi": "我一位，不要包间。",
-            "pinyin": "wǒ yí wèi, bú yào bāo jiān.",
+            "pinyin": "wǒ yī wèi, bù yào bāo jiān.",
             "vi": "Mình một người, không cần phòng riêng.",
             "correct": false
           }
@@ -2274,7 +2274,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "请做得清淡一点儿，不要太甜。",
-        "pinyin": "qǐng zuò de qīng dàn yì diǎnr, bú yào tài tián.",
+        "pinyin": "qǐng zuò de qīng dàn yī diǎnr, bù yào tài tián.",
         "vi": "Xin làm thanh đạm một chút, đừng ngọt quá.",
         "mode": "tiles",
         "goalLabel": "Dặn bếp làm thanh đạm",
@@ -2294,7 +2294,7 @@
         "speaker": "Nhân viên",
         "voiceRole": "formal",
         "hanzi": "好的，清淡一点儿，没问题。",
-        "pinyin": "hǎo de, qīng dàn yì diǎnr, méi wèn tí.",
+        "pinyin": "hǎo de, qīng dàn yī diǎnr, méi wèn tí.",
         "vi": "Vâng, thanh đạm một chút, không vấn đề gì.",
         "mode": "npc",
         "audio": "audio/formal-91e904096bdc.mp3"
@@ -2413,7 +2413,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ còn thiếu vào câu: '请做得___一点儿。'",
         "hanziPrompt": "请做得___一点儿。",
-        "pinyinPrompt": "qǐng zuò de ___ yì diǎnr.",
+        "pinyinPrompt": "qǐng zuò de ___ yī diǎnr.",
         "options": [
           {
             "label": "清淡",
@@ -2447,7 +2447,7 @@
           "包间"
         ],
         "answer": "我想预订一个包间",
-        "pinyinPrompt": "wǒ xiǎng yù dìng yí gè bāo jiān.",
+        "pinyinPrompt": "wǒ xiǎng yù dìng yī gè bāo jiān.",
         "explainVi": "Bắt đầu bằng chủ ngữ và muốn."
       }
     ],
@@ -2460,7 +2460,7 @@
         "options": [
           {
             "hanzi": "我想预订一个包间。",
-            "pinyin": "wǒ xiǎng yù dìng yí gè bāo jiān.",
+            "pinyin": "wǒ xiǎng yù dìng yī gè bāo jiān.",
             "vi": "Mình muốn đặt trước một phòng riêng.",
             "correct": true
           },
@@ -2514,13 +2514,13 @@
       },
       {
         "npcHanzi": "口味怎么样？清淡一点儿，可以吗？",
-        "npcPinyin": "kǒu wèi zěn me yàng? qīng dàn yì diǎnr, kě yǐ ma?",
+        "npcPinyin": "kǒu wèi zěn me yàng? qīng dàn yī diǎnr, kě yǐ ma?",
         "npcVi": "Khẩu vị thế nào? Thanh đạm một chút có được không?",
         "promptVi": "Đồng ý yêu cầu thanh đạm:",
         "options": [
           {
             "hanzi": "可以，请做得清淡一点儿。",
-            "pinyin": "kě yǐ, qǐng zuò de qīng dàn yì diǎnr.",
+            "pinyin": "kě yǐ, qǐng zuò de qīng dàn yī diǎnr.",
             "vi": "Được, xin làm thanh đạm một chút.",
             "correct": true
           },
@@ -2575,7 +2575,7 @@
         "id": "lt-nc-t3-1",
         "speaker": "Yubao",
         "hanzi": "我想预订一个包间。",
-        "pinyin": "wǒ xiǎng yù dìng yí gè bāo jiān.",
+        "pinyin": "wǒ xiǎng yù dìng yī gè bāo jiān.",
         "vi": "Mình muốn đặt trước một phòng riêng.",
         "voiceRole": "male",
         "audio": "audio/male-aa603dde94e7.mp3",
@@ -2605,7 +2605,7 @@
         "id": "lt-nc-t3-4",
         "speaker": "Yubao",
         "hanzi": "请做得清淡一点儿，不要太甜。",
-        "pinyin": "qǐng zuò de qīng dàn yì diǎnr, bú yào tài tián.",
+        "pinyin": "qǐng zuò de qīng dàn yī diǎnr, bù yào tài tián.",
         "vi": "Xin làm thanh đạm một chút, đừng ngọt quá.",
         "voiceRole": "male",
         "audio": "audio/male-6cdf19b01981.mp3",
@@ -2850,7 +2850,7 @@
       "examples": [
         {
           "hanzi": "这个手机有点儿问题，我想换一个。",
-          "pinyin": "zhè ge shǒu jī yǒu diǎnr wèn tí, wǒ xiǎng huàn yí gè.",
+          "pinyin": "zhè ge shǒu jī yǒu diǎnr wèn tí, wǒ xiǎng huàn yī gè.",
           "vi": "Chiếc điện thoại này có chút vấn đề, mình muốn đổi một cái khác.",
           "audio": "audio/teacher-98d8743163bf.mp3",
           "audioSlow": "audio/slow-e3a4895df349.mp3"
@@ -2907,10 +2907,10 @@
       {
         "id": "p-nc-t4-2",
         "frame": "可以___一年。",
-        "pinyin": "kě yǐ ___ yì nián.",
+        "pinyin": "kě yǐ ___ yī nián.",
         "meaningVi": "Có thể … một năm",
         "exampleHanzi": "可以保修一年。",
-        "examplePinyin": "kě yǐ bǎo xiū yì nián.",
+        "examplePinyin": "kě yǐ bǎo xiū yī nián.",
         "exampleVi": "Có thể bảo hành một năm.",
         "slots": {
           "promptVi": "Điền cam kết sửa chữa sau khi mua:",
@@ -2983,7 +2983,7 @@
         "speaker": "Nhân viên",
         "voiceRole": "formal",
         "hanzi": "质量很好，可以保修一年。",
-        "pinyin": "zhì liàng hěn hǎo, kě yǐ bǎo xiū yì nián.",
+        "pinyin": "zhì liàng hěn hǎo, kě yǐ bǎo xiū yī nián.",
         "vi": "Chất lượng rất tốt, có thể bảo hành một năm.",
         "mode": "npc",
         "audio": "audio/formal-3d6dfcd6009c.mp3",
@@ -3227,7 +3227,7 @@
         "options": [
           {
             "hanzi": "质量很好，可以保修一年。",
-            "pinyin": "zhì liàng hěn hǎo, kě yǐ bǎo xiū yì nián.",
+            "pinyin": "zhì liàng hěn hǎo, kě yǐ bǎo xiū yī nián.",
             "vi": "Chất lượng rất tốt, có thể bảo hành một năm.",
             "correct": true
           },
@@ -3352,7 +3352,7 @@
         "id": "lt-nc-t4-2",
         "speaker": "Nhân viên",
         "hanzi": "质量很好，可以保修一年。",
-        "pinyin": "zhì liàng hěn hǎo, kě yǐ bǎo xiū yì nián.",
+        "pinyin": "zhì liàng hěn hǎo, kě yǐ bǎo xiū yī nián.",
         "vi": "Chất lượng rất tốt, có thể bảo hành một năm.",
         "voiceRole": "formal",
         "audio": "audio/formal-3d6dfcd6009c.mp3",
@@ -4398,7 +4398,7 @@
         },
         {
           "hanzi": "我有一点儿发烧。",
-          "pinyin": "wǒ yǒu yì diǎnr fā shāo.",
+          "pinyin": "wǒ yǒu yī diǎnr fā shāo.",
           "vi": "Mình hơi sốt một chút.",
           "audio": "audio/teacher-1c7a0911d5ab.mp3"
         }
@@ -5156,13 +5156,13 @@
       "examples": [
         {
           "hanzi": "押金是一千元。",
-          "pinyin": "yā jīn shì yì qiān yuán.",
+          "pinyin": "yā jīn shì yī qiān yuán.",
           "vi": "Tiền cọc là một nghìn tệ.",
           "audio": "audio/teacher-8ed7c65fd9b3.mp3"
         },
         {
           "hanzi": "租期是一年，这个房子很安静。",
-          "pinyin": "zū qī shì yì nián, zhè gè fáng zi hěn ān jìng.",
+          "pinyin": "zū qī shì yī nián, zhè gè fáng zi hěn ān jìng.",
           "vi": "Thời hạn thuê là một năm, căn nhà này rất yên tĩnh.",
           "audio": "audio/teacher-01a26f86411d.mp3",
           "audioSlow": "audio/slow-7c88b9d2074d.mp3"
@@ -5212,10 +5212,10 @@
       {
         "id": "p-nc-t7-2",
         "frame": "我们今天___，租期一年。",
-        "pinyin": "wǒ men jīn tiān ___, zū qī yì nián.",
+        "pinyin": "wǒ men jīn tiān ___, zū qī yī nián.",
         "meaningVi": "Hôm nay chúng mình ___ , thời hạn thuê một năm.",
         "exampleHanzi": "我们今天签约，租期一年。",
-        "examplePinyin": "wǒ men jīn tiān qiān yuē, zū qī yì nián.",
+        "examplePinyin": "wǒ men jīn tiān qiān yuē, zū qī yī nián.",
         "exampleVi": "Hôm nay chúng mình ký hợp đồng, thời hạn thuê một năm.",
         "slots": {
           "promptVi": "Điền việc ký kết giấy tờ thuê nhà:",
@@ -5297,7 +5297,7 @@
         "speaker": "Chủ nhà",
         "voiceRole": "formal",
         "hanzi": "押金是一千元。",
-        "pinyin": "yā jīn shì yì qiān yuán.",
+        "pinyin": "yā jīn shì yī qiān yuán.",
         "vi": "Tiền cọc là một nghìn tệ.",
         "mode": "npc",
         "audio": "audio/formal-1839060d423e.mp3"
@@ -5336,7 +5336,7 @@
         "speaker": "Chủ nhà",
         "voiceRole": "formal",
         "hanzi": "租期是一年。物业很好。",
-        "pinyin": "zū qī shì yì nián. wù yè hěn hǎo.",
+        "pinyin": "zū qī shì yī nián. wù yè hěn hǎo.",
         "vi": "Thời hạn thuê là một năm. Ban quản lý rất tốt.",
         "mode": "npc",
         "audio": "audio/formal-905c0f6b3575.mp3"
@@ -5383,7 +5383,7 @@
         "kind": "meaning-choice",
         "promptVi": "Câu sau nghĩa là gì?",
         "hanziPrompt": "押金是一千元，租期是一年。",
-        "pinyinPrompt": "yā jīn shì yì qiān yuán, zū qī shì yì nián.",
+        "pinyinPrompt": "yā jīn shì yī qiān yuán, zū qī shì yī nián.",
         "options": [
           {
             "label": "Tiền cọc là một nghìn tệ, thời hạn thuê là một năm.",
@@ -5555,7 +5555,7 @@
       },
       {
         "npcHanzi": "押金是一千元，可以吗？",
-        "npcPinyin": "yā jīn shì yì qiān yuán, kě yǐ ma?",
+        "npcPinyin": "yā jīn shì yī qiān yuán, kě yǐ ma?",
         "npcVi": "Tiền cọc là một nghìn tệ, được không?",
         "promptVi": "Đồng ý và nói hôm nay sẽ thanh toán:",
         "options": [
@@ -5674,7 +5674,7 @@
         "id": "lt-nc-t7-4",
         "speaker": "Linh",
         "hanzi": "押金一千元，租期一年。我们今天签约。",
-        "pinyin": "yā jīn yì qiān yuán, zū qī yì nián. wǒ men jīn tiān qiān yuē.",
+        "pinyin": "yā jīn yī qiān yuán, zū qī yī nián. wǒ men jīn tiān qiān yuē.",
         "vi": "Tiền cọc một nghìn tệ, thời hạn thuê một năm. Hôm nay chúng mình ký hợp đồng.",
         "voiceRole": "female",
         "audio": "audio/female-d4fba2a6c3c5.mp3",
@@ -5950,7 +5950,7 @@
         "pinyin": "wǒ xiǎng zhǎo yí gè ___.",
         "meaningVi": "Mình muốn tìm một ___ .",
         "exampleHanzi": "我想找一个兼职。",
-        "examplePinyin": "wǒ xiǎng zhǎo yí gè jiān zhí.",
+        "examplePinyin": "wǒ xiǎng zhǎo yī gè jiān zhí.",
         "exampleVi": "Mình muốn tìm một việc làm thêm.",
         "slots": {
           "promptVi": "Điền loại việc làm bán thời gian:",
@@ -6054,7 +6054,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我想找一个兼职。",
-        "pinyin": "wǒ xiǎng zhǎo yí gè jiān zhí.",
+        "pinyin": "wǒ xiǎng zhǎo yī gè jiān zhí.",
         "vi": "Mình muốn tìm một việc làm thêm.",
         "mode": "npc",
         "audio": "audio/male-4a7912f9c8c2.mp3"
@@ -6153,7 +6153,7 @@
         "kind": "meaning-choice",
         "promptVi": "Câu sau nghĩa là gì?",
         "hanziPrompt": "我想找一个兼职，明天去面试。",
-        "pinyinPrompt": "wǒ xiǎng zhǎo yí gè jiān zhí, míng tiān qù miàn shì.",
+        "pinyinPrompt": "wǒ xiǎng zhǎo yī gè jiān zhí, míng tiān qù miàn shì.",
         "options": [
           {
             "label": "Mình muốn tìm một việc làm thêm, ngày mai đi phỏng vấn.",

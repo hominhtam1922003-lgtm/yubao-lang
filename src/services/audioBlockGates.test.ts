@@ -44,6 +44,7 @@ import {
   verifyTrackReadingKnownPercentEntry,
   verifyZhPinyinPair,
   verifyZhSentencePolyphonePinyin,
+  verifyZhYiBuCitationPair,
   // @ts-expect-error ESM Tab C reading/phonetics QA gates
 } from '../../scripts/verify-content-readings.mjs';
 import {
@@ -917,6 +918,17 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(hasNonstandardErhua('wǒ de ér zi shí suì le.')).toBe(false);
     expect(hasNonstandardErhua('wèi nǚ ér hūn shì')).toBe(false);
     expect(hasNonstandardErhua('ér qiě cōng míng')).toBe(false);
+
+    // DT2-025: quy ước nhất quán âm gốc GB/T 16159-2012 cho 一 (yī) & 不 (bù)
+    expect(all.dt2025.ok).toBe(true);
+    expect(all.dt2025.checked).toBeGreaterThanOrEqual(16_000);
+    expect(all.dt2025.errors).toEqual([]);
+    expect(verifyZhYiBuCitationPair('不是，我是小玲。', 'bú shì, wǒ shì Xiǎo líng.').ok).toBe(false);
+    expect(verifyZhYiBuCitationPair('我们一起去。', 'wǒ men yì qǐ qù.').ok).toBe(false);
+    expect(verifyZhYiBuCitationPair('一个苹果', 'yí gè píng guǒ').ok).toBe(false);
+    expect(verifyZhYiBuCitationPair('不是，我是小玲。', 'bù shì, wǒ shì Xiǎo líng.').ok).toBe(true);
+    expect(verifyZhYiBuCitationPair('我们一起去。', 'wǒ men yī qǐ qù.').ok).toBe(true);
+    expect(verifyZhYiBuCitationPair('意思很有趣', 'yì si hěn yǒu qù').ok).toBe(true);
   }, 15_000);
 
   it('Tab C (YL-111 / DT2-020): 4 file WOFF2 subset SC/JP phủ 100% cmap (0 thiếu glyph), đúng ngân sách <=300/250/550 KB & bắt cứng WOFF2 hỏng', () => {

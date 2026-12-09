@@ -169,7 +169,7 @@
           },
           {
             "hanzi": "我要一杯热咖啡。",
-            "pinyin": "wǒ yào yì bēi rè kā fēi.",
+            "pinyin": "wǒ yào yī bēi rè kā fēi.",
             "vi": "Cho mình một ly cà phê nóng.",
             "correct": false
           },
@@ -531,7 +531,7 @@
         "id": "tr-17-2",
         "speaker": "Yubao",
         "hanzi": "谢谢你这么热情！我来介绍一下，我叫玉宝。",
-        "pinyin": "xiè xie nǐ zhè me rè qíng! wǒ lái jiè shào yí xià, wǒ jiào Yù bǎo.",
+        "pinyin": "xiè xie nǐ zhè me rè qíng! wǒ lái jiè shào yī xià, wǒ jiào Yù bǎo.",
         "vi": "Cảm ơn bạn nhiệt tình quá! Để mình tự giới thiệu, mình tên là Yubao.",
         "voiceRole": "male",
         "audio": "audio/male-2ba93218c609.mp3",
@@ -541,7 +541,7 @@
         "id": "tr-17-3",
         "speaker": "Tiểu An",
         "hanzi": "我叫小安！周末我想邀请你一起喝茶聊天。",
-        "pinyin": "wǒ jiào Xiǎo Ān! zhōu mò wǒ xiǎng yāo qǐng nǐ yì qǐ hē chá liáo tiān.",
+        "pinyin": "wǒ jiào Xiǎo Ān! zhōu mò wǒ xiǎng yāo qǐng nǐ yī qǐ hē chá liáo tiān.",
         "vi": "Mình tên Tiểu An! Cuối tuần mình muốn mời bạn cùng uống trà trò chuyện.",
         "voiceRole": "female",
         "audio": "audio/female-4967cbe662f5.mp3",
@@ -837,7 +837,7 @@
         },
         {
           "hanzi": "我们决定明天九点出发，不要迟到！",
-          "pinyin": "wǒ men jué dìng míng tiān jiǔ diǎn chū fā, bú yào chí dào!",
+          "pinyin": "wǒ men jué dìng míng tiān jiǔ diǎn chū fā, bù yào chí dào!",
           "vi": "Chúng mình quyết định 9 giờ sáng mai xuất phát, đừng đến muộn nhé!",
           "audio": "audio/teacher-0660bb787264.mp3",
           "audioSlow": "audio/slow-a788fececbf5.mp3"
@@ -893,7 +893,7 @@
         "pinyin": "míng tiān jiǔ diǎn, bú yào ___!",
         "meaningVi": "9 giờ sáng mai, đừng ___ nhé!",
         "exampleHanzi": "明天九点，不要迟到！",
-        "examplePinyin": "míng tiān jiǔ diǎn, bú yào chí dào!",
+        "examplePinyin": "míng tiān jiǔ diǎn, bù yào chí dào!",
         "exampleVi": "9 giờ sáng mai, đừng đến muộn nhé!",
         "slots": {
           "promptVi": "Điền động từ 'đến muộn':",
@@ -936,7 +936,7 @@
             },
             {
               "hanzi": "一起",
-              "pinyin": "yì qǐ",
+              "pinyin": "yī qǐ",
               "vi": "cùng nhau"
             },
             {
@@ -965,14 +965,14 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我打算邀请小安一起去公园！",
-        "pinyin": "wǒ dǎ suàn yāo qǐng Xiǎo ān yì qǐ qù gōng yuán!",
+        "pinyin": "wǒ dǎ suàn yāo qǐng Xiǎo ān yī qǐ qù gōng yuán!",
         "vi": "Mình dự định mời An cùng ra công viên!",
         "mode": "choice",
         "goalLabel": "Đề xuất kế hoạch",
         "choices": [
           {
             "hanzi": "我打算邀请小安一起去公园！",
-            "pinyin": "wǒ dǎ suàn yāo qǐng Xiǎo ān yì qǐ qù gōng yuán!",
+            "pinyin": "wǒ dǎ suàn yāo qǐng Xiǎo ān yī qǐ qù gōng yuán!",
             "vi": "Mình dự định mời An cùng ra công viên!",
             "correct": true
           },
@@ -1005,7 +1005,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我们要准时，不要迟到！",
-        "pinyin": "wǒ men yào zhǔn shí, bú yào chí dào!",
+        "pinyin": "wǒ men yào zhǔn shí, bù yào chí dào!",
         "vi": "Chúng mình phải đúng giờ, đừng đến muộn nhé!",
         "mode": "tiles",
         "goalLabel": "Nhắc mọi người đúng giờ",
@@ -1143,7 +1143,7 @@
         "kind": "fill-blank",
         "promptVi": "Nhắc bạn đừng trễ hẹn: 「明天不要___！」",
         "hanziPrompt": "明天不要___！",
-        "pinyinPrompt": "míng tiān bú yào ___!",
+        "pinyinPrompt": "míng tiān bù yào ___!",
         "options": [
           {
             "label": "迟到",
@@ -1248,7 +1248,7 @@
           },
           {
             "hanzi": "不客气！",
-            "pinyin": "bú kè qi!",
+            "pinyin": "bù kè qi!",
             "vi": "Không có gì!",
             "correct": false
           },
@@ -1265,7 +1265,7 @@
       },
       {
         "npcHanzi": "你明天不要迟到！",
-        "npcPinyin": "nǐ míng tiān bú yào chí dào!",
+        "npcPinyin": "nǐ míng tiān bù yào chí dào!",
         "npcVi": "Mai bạn đừng đến muộn nhé!",
         "promptVi": "Trấn an bạn mình chắc chắn đến đúng giờ:",
         "options": [
@@ -1338,7 +1338,7 @@
         "id": "tr-18-2",
         "speaker": "Yubao",
         "hanzi": "我打算邀请小安一起去看电影！",
-        "pinyin": "wǒ dǎ suàn yāo qǐng Xiǎo Ān yì qǐ qù kàn diàn yǐng!",
+        "pinyin": "wǒ dǎ suàn yāo qǐng Xiǎo Ān yī qǐ qù kàn diàn yǐng!",
         "vi": "Mình dự định mời Tiểu An cùng đi xem phim!",
         "voiceRole": "male",
         "audio": "audio/male-076d8f3b2afc.mp3",
@@ -1358,7 +1358,7 @@
         "id": "tr-18-4",
         "speaker": "Yubao",
         "hanzi": "大家一定要准时，别迟到！",
-        "pinyin": "dà jiā yí dìng yào zhǔn shí, bié chí dào!",
+        "pinyin": "dà jiā yī dìng yào zhǔn shí, bié chí dào!",
         "vi": "Mọi người nhất định phải đúng giờ, đừng đến muộn nhé!",
         "voiceRole": "male",
         "audio": "audio/male-9a1298777ad5.mp3",
@@ -1829,7 +1829,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "今天有音乐节目，我们一起去，好吗？",
-        "pinyin": "jīn tiān yǒu yīn yuè jié mù, wǒ men yì qǐ qù, hǎo ma?",
+        "pinyin": "jīn tiān yǒu yīn yuè jié mù, wǒ men yī qǐ qù, hǎo ma?",
         "vi": "Hôm nay có chương trình âm nhạc, chúng mình cùng đi nhé?",
         "mode": "npc",
         "audio": "audio/female-ceb6ca17983b.mp3",
@@ -2074,7 +2074,7 @@
       },
       {
         "npcHanzi": "今天有音乐节目，我们一起去，好吗？",
-        "npcPinyin": "jīn tiān yǒu yīn yuè jié mù, wǒ men yì qǐ qù, hǎo ma?",
+        "npcPinyin": "jīn tiān yǒu yīn yuè jié mù, wǒ men yī qǐ qù, hǎo ma?",
         "npcVi": "Hôm nay có chương trình âm nhạc, chúng mình cùng đi nhé?",
         "promptVi": "Vui vẻ đồng ý:",
         "options": [
@@ -2582,20 +2582,20 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "玉宝加油！我们一起加油！",
-        "pinyin": "Yù bǎo jiā yóu! wǒ men yì qǐ jiā yóu!",
+        "pinyin": "Yù bǎo jiā yóu! wǒ men yī qǐ jiā yóu!",
         "vi": "Yubao cố lên! Chúng mình cùng cổ vũ!",
         "mode": "choice",
         "goalLabel": "Cổ vũ đồng đội",
         "choices": [
           {
             "hanzi": "玉宝加油！我们一起加油！",
-            "pinyin": "Yù bǎo jiā yóu! wǒ men yì qǐ jiā yóu!",
+            "pinyin": "Yù bǎo jiā yóu! wǒ men yī qǐ jiā yóu!",
             "vi": "Yubao cố lên! Chúng mình cùng cổ vũ!",
             "correct": true
           },
           {
             "hanzi": "我要一杯少糖奶茶。",
-            "pinyin": "wǒ yào yì bēi shǎo táng nǎi chá.",
+            "pinyin": "wǒ yào yī bēi shǎo táng nǎi chá.",
             "vi": "Cho mình một ly trà sữa ít đường.",
             "correct": false
           },
@@ -2646,7 +2646,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "好，我们一起去！",
-        "pinyin": "hǎo, wǒ men yì qǐ qù!",
+        "pinyin": "hǎo, wǒ men yī qǐ qù!",
         "vi": "Được, chúng mình cùng đi!",
         "mode": "choice",
         "goalLabel": "Hưởng ứng cùng đi",
@@ -2654,7 +2654,7 @@
         "choices": [
           {
             "hanzi": "好，我们一起去！",
-            "pinyin": "hǎo, wǒ men yì qǐ qù!",
+            "pinyin": "hǎo, wǒ men yī qǐ qù!",
             "vi": "Được, chúng mình cùng đi!",
             "correct": true
           },
@@ -2956,7 +2956,7 @@
         "id": "tr-20-2",
         "speaker": "Yubao",
         "hanzi": "刚开始！大家一起喊：小明加油！",
-        "pinyin": "gāng kāi shǐ! dà jiā yì qǐ hǎn: Xiǎo Míng jiā yóu!",
+        "pinyin": "gāng kāi shǐ! dà jiā yī qǐ hǎn: Xiǎo Míng jiā yóu!",
         "vi": "Vừa mới bắt đầu! Cả nhà cùng hô: Tiểu Minh cố lên!",
         "voiceRole": "male",
         "audio": "audio/male-e0ccd4d24057.mp3",
@@ -3645,7 +3645,7 @@
           },
           {
             "hanzi": "我要一杯奶茶。",
-            "pinyin": "wǒ yào yì bēi nǎi chá.",
+            "pinyin": "wǒ yào yī bēi nǎi chá.",
             "vi": "Cho mình một ly trà sữa.",
             "correct": false
           },
@@ -4230,7 +4230,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "我送你一个节日礼物！",
-        "pinyin": "wǒ sòng nǐ yí gè jié rì lǐ wù!",
+        "pinyin": "wǒ sòng nǐ yī gè jié rì lǐ wù!",
         "vi": "Mình tặng bạn một món quà ngày lễ!",
         "mode": "npc",
         "audio": "audio/female-bbf5c3333c7d.mp3"
@@ -4879,7 +4879,7 @@
         },
         {
           "hanzi": "不要紧张，你很自信！",
-          "pinyin": "bú yào jǐn zhāng, nǐ hěn zì xìn!",
+          "pinyin": "bù yào jǐn zhāng, nǐ hěn zì xìn!",
           "vi": "Đừng căng thẳng, bạn rất tự tin!",
           "audio": "audio/teacher-4426f2b38ae7.mp3"
         }
@@ -4903,7 +4903,7 @@
         "pinyin": "bú yào ___, nǐ hěn zì xìn!",
         "meaningVi": "Đừng ___, bạn rất tự tin!",
         "exampleHanzi": "不要紧张，你很自信！",
-        "examplePinyin": "bú yào jǐn zhāng, nǐ hěn zì xìn!",
+        "examplePinyin": "bù yào jǐn zhāng, nǐ hěn zì xìn!",
         "exampleVi": "Đừng căng thẳng, bạn rất tự tin!",
         "slots": {
           "promptVi": "Khuyên bạn đừng hồi hộp/căng thẳng:",
@@ -5219,7 +5219,7 @@
         "kind": "meaning-choice",
         "promptVi": "Câu 「不要担心，你很自信！」 nghĩa là gì?",
         "hanziPrompt": "不要担心，你很自信！",
-        "pinyinPrompt": "bú yào dān xīn, nǐ hěn zì xìn!",
+        "pinyinPrompt": "bù yào dān xīn, nǐ hěn zì xìn!",
         "options": [
           {
             "label": "Đừng lo lắng, bạn rất tự tin!",
@@ -5250,13 +5250,13 @@
         "options": [
           {
             "hanzi": "不要担心！你很认真，你很自信！",
-            "pinyin": "bú yào dān xīn! nǐ hěn rèn zhēn, nǐ hěn zì xìn!",
+            "pinyin": "bù yào dān xīn! nǐ hěn rèn zhēn, nǐ hěn zì xìn!",
             "vi": "Đừng lo! Bạn rất chăm chỉ, bạn rất tự tin!",
             "correct": true
           },
           {
             "hanzi": "我要一杯冰奶茶。",
-            "pinyin": "wǒ yào yì bēi bīng nǎi chá.",
+            "pinyin": "wǒ yào yī bēi bīng nǎi chá.",
             "vi": "Cho mình một ly trà sữa đá.",
             "correct": false
           },
@@ -5813,14 +5813,14 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "不要担心！其实礼物在我家！",
-        "pinyin": "bú yào dān xīn! qí shí lǐ wù zài wǒ jiā!",
+        "pinyin": "bù yào dān xīn! qí shí lǐ wù zài wǒ jiā!",
         "vi": "Đừng lo! Thực ra món quà ở nhà mình!",
         "mode": "choice",
         "goalLabel": "Trấn an và báo tin vui",
         "choices": [
           {
             "hanzi": "不要担心！其实礼物在我家！",
-            "pinyin": "bú yào dān xīn! qí shí lǐ wù zài wǒ jiā!",
+            "pinyin": "bù yào dān xīn! qí shí lǐ wù zài wǒ jiā!",
             "vi": "Đừng lo! Thực ra món quà ở nhà mình!",
             "correct": true
           },
@@ -5853,7 +5853,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "不要忘记！",
-        "pinyin": "bú yào wàng jì!",
+        "pinyin": "bù yào wàng jì!",
         "vi": "Đừng quên nhé!",
         "mode": "tiles",
         "goalLabel": "Nhắc bạn vui vẻ",
@@ -5876,7 +5876,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我不忘记！",
-        "pinyin": "wǒ bú wàng jì!",
+        "pinyin": "wǒ bù wàng jì!",
         "vi": "Mình không quên đâu!",
         "mode": "choice",
         "goalLabel": "Khẳng định kỷ niệm đẹp",
@@ -5884,7 +5884,7 @@
         "choices": [
           {
             "hanzi": "我不忘记！",
-            "pinyin": "wǒ bú wàng jì!",
+            "pinyin": "wǒ bù wàng jì!",
             "vi": "Mình không quên đâu!",
             "correct": true
           },
@@ -6065,7 +6065,7 @@
           },
           {
             "hanzi": "我要一杯奶茶。",
-            "pinyin": "wǒ yào yì bēi nǎi chá.",
+            "pinyin": "wǒ yào yī bēi nǎi chá.",
             "vi": "Cho mình một ly trà sữa.",
             "correct": false
           },
@@ -6089,7 +6089,7 @@
         "options": [
           {
             "hanzi": "解决了，不要担心！",
-            "pinyin": "jiě jué le, bú yào dān xīn!",
+            "pinyin": "jiě jué le, bù yào dān xīn!",
             "vi": "Giải quyết rồi, đừng lo nhé!",
             "correct": true
           },
@@ -6195,7 +6195,7 @@
         "id": "tr-24-3",
         "speaker": "Tiểu Minh",
         "hanzi": "真的吗？太好了，问题一下子就解决了！",
-        "pinyin": "zhēn de ma? tài hǎo le, wèn tí yí xià zi jiù jiě jué le!",
+        "pinyin": "zhēn de ma? tài hǎo le, wèn tí yī xià zi jiù jiě jué le!",
         "vi": "Thật á? Tuyệt quá, vấn đề giải quyết trong nháy mắt luôn!",
         "voiceRole": "male",
         "audio": "audio/male-61dde854b076.mp3",

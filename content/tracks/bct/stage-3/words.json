@@ -977,7 +977,7 @@
     "examples": [
       {
         "hanzi": "请解释一下。",
-        "pinyin": "qǐng jiě shì yí xià.",
+        "pinyin": "qǐng jiě shì yī xià.",
         "vi": "Xin hãy giải thích một chút.",
         "audio": "audio/teacher-86c227ca75d5.mp3"
       },
@@ -1128,7 +1128,7 @@
       },
       {
         "hanzi": "我们一起纪念这次合作。",
-        "pinyin": "wǒ men yì qǐ jì niàn zhè cì hé zuò.",
+        "pinyin": "wǒ men yī qǐ jì niàn zhè cì hé zuò.",
         "vi": "Chúng tôi cùng nhau kỷ niệm lần hợp tác này.",
         "audio": "audio/teacher-9d75afb66ac7.mp3",
         "audioSlow": "audio/slow-db70fead5945.mp3"

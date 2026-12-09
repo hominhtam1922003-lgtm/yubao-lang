@@ -139,7 +139,7 @@
             },
             {
               "hanzi": "不客气",
-              "pinyin": "bú kè qi",
+              "pinyin": "bù kè qi",
               "vi": "không có gì"
             }
           ],
@@ -248,7 +248,7 @@
           },
           {
             "hanzi": "不是，我是小玲。",
-            "pinyin": "bú shì, wǒ shì Xiǎo líng.",
+            "pinyin": "bù shì, wǒ shì Xiǎo líng.",
             "vi": "Không phải, mình là Linh.",
             "correct": false
           },
@@ -452,7 +452,7 @@
           },
           {
             "hanzi": "不是，我是小玲。",
-            "pinyin": "bú shì, wǒ shì Xiǎo líng.",
+            "pinyin": "bù shì, wǒ shì Xiǎo líng.",
             "vi": "Không phải, mình là Linh.",
             "correct": false
           },
@@ -582,14 +582,14 @@
         "pinyin": "xiè xie nǐ! — ___.",
         "meaningVi": "Cảm ơn bạn! — Không có gì.",
         "exampleHanzi": "谢谢你！不客气。",
-        "examplePinyin": "xiè xie nǐ! bú kè qi.",
+        "examplePinyin": "xiè xie nǐ! bù kè qi.",
         "exampleVi": "Cảm ơn bạn! Không có gì đâu.",
         "slots": {
           "promptVi": "Linh cảm ơn Yubao, Yubao đáp lại lịch sự thế nào?",
           "choices": [
             {
               "hanzi": "不客气",
-              "pinyin": "bú kè qi",
+              "pinyin": "bù kè qi",
               "vi": "không có gì"
             },
             {
@@ -668,7 +668,7 @@
           },
           {
             "hanzi": "再见！不客气。",
-            "pinyin": "zài jiàn! bú kè qi.",
+            "pinyin": "zài jiàn! bù kè qi.",
             "vi": "Tạm biệt! Không có gì.",
             "correct": false
           },
@@ -696,7 +696,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "不客气！",
-        "pinyin": "bú kè qi!",
+        "pinyin": "bù kè qi!",
         "vi": "Không có gì đâu!",
         "mode": "tiles",
         "goalLabel": "Đáp lại lời cảm ơn",
@@ -771,7 +771,7 @@
         "kind": "meaning-choice",
         "promptVi": "Cụm 「不客气」 có nghĩa là gì?",
         "hanziPrompt": "不客气",
-        "pinyinPrompt": "bú kè qi",
+        "pinyinPrompt": "bù kè qi",
         "options": [
           {
             "label": "Không có gì, đừng khách sáo",
@@ -959,7 +959,7 @@
           },
           {
             "hanzi": "不客气！",
-            "pinyin": "bú kè qi!",
+            "pinyin": "bù kè qi!",
             "vi": "Không có gì!",
             "correct": false
           },
@@ -1069,7 +1069,7 @@
         "id": "tr-1-4",
         "speaker": "Yubao",
         "hanzi": "不客气！",
-        "pinyin": "bú kè qi!",
+        "pinyin": "bù kè qi!",
         "vi": "Không có gì đâu!",
         "voiceRole": "male",
         "audio": "audio/male-d9a2ced1f253.mp3",
@@ -1548,7 +1548,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "不是，我是越南人。",
-        "pinyin": "bú shì, wǒ shì Yuè nán rén.",
+        "pinyin": "bù shì, wǒ shì Yuè nán rén.",
         "vi": "Không phải, mình là người Việt Nam.",
         "mode": "choice",
         "goalLabel": "Trả lời mình là người nước nào",
@@ -1556,7 +1556,7 @@
         "choices": [
           {
             "hanzi": "不是，我是越南人。",
-            "pinyin": "bú shì, wǒ shì yuè nán rén.",
+            "pinyin": "bù shì, wǒ shì yuè nán rén.",
             "vi": "Không phải, mình là người Việt Nam.",
             "correct": true
           },
@@ -1739,7 +1739,7 @@
           },
           {
             "hanzi": "不客气！",
-            "pinyin": "bú kè qi!",
+            "pinyin": "bù kè qi!",
             "vi": "Không có gì!",
             "correct": false
           },
@@ -1763,7 +1763,7 @@
         "options": [
           {
             "hanzi": "不是，我是越南人。",
-            "pinyin": "bú shì, wǒ shì yuè nán rén.",
+            "pinyin": "bù shì, wǒ shì yuè nán rén.",
             "vi": "Không phải, mình là người Việt Nam.",
             "correct": true
           },
@@ -1804,7 +1804,7 @@
           },
           {
             "hanzi": "不是中国人。",
-            "pinyin": "bú shì Zhōng guó rén.",
+            "pinyin": "bù shì Zhōng guó rén.",
             "vi": "Không phải người Trung Quốc.",
             "correct": false
           }
@@ -3181,7 +3181,7 @@
           },
           {
             "hanzi": "他不是我的同学。",
-            "pinyin": "tā bú shì wǒ de tóng xué.",
+            "pinyin": "tā bù shì wǒ de tóng xué.",
             "vi": "Anh ấy không phải bạn học của mình.",
             "correct": false
           }
@@ -3358,7 +3358,7 @@
           },
           {
             "hanzi": "不客气。",
-            "pinyin": "bú kè qi.",
+            "pinyin": "bù kè qi.",
             "vi": "Không có gì.",
             "correct": false
           }
@@ -3375,7 +3375,7 @@
         "options": [
           {
             "hanzi": "有，我有一个姐姐。",
-            "pinyin": "yǒu, wǒ yǒu yí gè jiě jie.",
+            "pinyin": "yǒu, wǒ yǒu yī gè jiě jie.",
             "vi": "Có, mình có một chị gái.",
             "correct": true
           },
@@ -4205,7 +4205,7 @@
           },
           {
             "hanzi": "不客气！",
-            "pinyin": "bú kè qi!",
+            "pinyin": "bù kè qi!",
             "vi": "Không có gì!",
             "correct": false
           }
@@ -4280,7 +4280,7 @@
         "id": "tr-5-4",
         "speaker": "Tiểu Linh (小玲)",
         "hanzi": "有啊！小明也一起去吗？",
-        "pinyin": "yǒu a! Xiǎo Míng yě yì qǐ qù ma?",
+        "pinyin": "yǒu a! Xiǎo Míng yě yī qǐ qù ma?",
         "vi": "Có chứ! Tiểu Minh cũng đi cùng à?",
         "voiceRole": "female",
         "audio": "audio/female-8e6916aa06a6.mp3",
@@ -4561,7 +4561,7 @@
       "examples": [
         {
           "hanzi": "我要一杯热奶茶，少糖。",
-          "pinyin": "wǒ yào yì bēi rè nǎi chá, shǎo táng.",
+          "pinyin": "wǒ yào yī bēi rè nǎi chá, shǎo táng.",
           "vi": "Cho mình một ly trà sữa nóng, ít đường.",
           "audio": "audio/teacher-b4a77c1a1f1e.mp3",
           "audioSlow": "audio/slow-4a6eeae805c1.mp3"
@@ -4589,10 +4589,10 @@
       {
         "id": "p-t6-1",
         "frame": "我要一杯___。",
-        "pinyin": "wǒ yào yì bēi ___.",
+        "pinyin": "wǒ yào yī bēi ___.",
         "meaningVi": "Cho mình một ly ___.",
         "exampleHanzi": "我要一杯奶茶。",
-        "examplePinyin": "wǒ yào yì bēi nǎi chá.",
+        "examplePinyin": "wǒ yào yī bēi nǎi chá.",
         "exampleVi": "Cho mình một ly trà sữa.",
         "slots": {
           "promptVi": "Gọi một ly trà sữa:",
@@ -4695,14 +4695,14 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我要一杯热奶茶，少糖。",
-        "pinyin": "wǒ yào yì bēi rè nǎi chá, shǎo táng.",
+        "pinyin": "wǒ yào yī bēi rè nǎi chá, shǎo táng.",
         "vi": "Cho mình một ly trà sữa nóng, ít đường.",
         "mode": "choice",
         "goalLabel": "Gọi trà sữa đúng gu",
         "choices": [
           {
             "hanzi": "我要一杯热奶茶，少糖。",
-            "pinyin": "wǒ yào yì bēi rè nǎi chá, shǎo táng.",
+            "pinyin": "wǒ yào yī bēi rè nǎi chá, shǎo táng.",
             "vi": "Cho mình một ly trà sữa nóng, ít đường.",
             "correct": true
           },
@@ -4736,7 +4736,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我要一杯冰咖啡。",
-        "pinyin": "wǒ yào yì bēi bīng kā fēi.",
+        "pinyin": "wǒ yào yī bēi bīng kā fēi.",
         "vi": "Cho mình một ly cà phê đá.",
         "mode": "tiles",
         "goalLabel": "Gọi thêm cho Linh",
@@ -4907,7 +4907,7 @@
           "热"
         ],
         "answer": "我要一杯热奶茶",
-        "pinyinPrompt": "wǒ yào yì bēi rè nǎi chá"
+        "pinyinPrompt": "wǒ yào yī bēi rè nǎi chá"
       },
       {
         "id": "ex-t6-6",
@@ -4945,7 +4945,7 @@
         "options": [
           {
             "hanzi": "我要一杯奶茶，少糖。",
-            "pinyin": "wǒ yào yì bēi nǎi chá, shǎo táng.",
+            "pinyin": "wǒ yào yī bēi nǎi chá, shǎo táng.",
             "vi": "Cho mình một ly trà sữa, ít đường.",
             "correct": true
           },
@@ -5003,7 +5003,7 @@
         "options": [
           {
             "hanzi": "不要，谢谢！买单！",
-            "pinyin": "bú yào, xiè xie! mǎi dān!",
+            "pinyin": "bù yào, xiè xie! mǎi dān!",
             "vi": "Không cần nữa, cảm ơn! Tính tiền giúp mình!",
             "correct": true
           },
@@ -5070,7 +5070,7 @@
         "id": "tr-6-2",
         "speaker": "Yubao",
         "hanzi": "我要一杯热奶茶，少糖。",
-        "pinyin": "wǒ yào yì bēi rè nǎi chá, shǎo táng.",
+        "pinyin": "wǒ yào yī bēi rè nǎi chá, shǎo táng.",
         "vi": "Cho mình một ly trà sữa nóng, ít đường.",
         "voiceRole": "male",
         "audio": "audio/male-b87696f965bc.mp3",
@@ -5090,7 +5090,7 @@
         "id": "tr-6-4",
         "speaker": "Yubao",
         "hanzi": "她要一杯冰咖啡。",
-        "pinyin": "tā yào yì bēi bīng kā fēi.",
+        "pinyin": "tā yào yī bēi bīng kā fēi.",
         "vi": "Bạn ấy lấy một ly cà phê đá.",
         "voiceRole": "male",
         "audio": "audio/male-d2a1f74b9638.mp3",
@@ -5525,7 +5525,7 @@
           },
           {
             "hanzi": "我要一杯奶茶。",
-            "pinyin": "wǒ yào yì bēi nǎi chá.",
+            "pinyin": "wǒ yào yī bēi nǎi chá.",
             "vi": "Cho mình một ly trà sữa.",
             "correct": false
           }
@@ -5736,7 +5736,7 @@
         "kind": "meaning-choice",
         "promptVi": "Câu 「这个东西不贵，很便宜。」 nghĩa là gì?",
         "hanziPrompt": "这个东西不贵，很便宜。",
-        "pinyinPrompt": "zhè gè dōng xi bú guì, hěn pián yi.",
+        "pinyinPrompt": "zhè gè dōng xi bù guì, hěn pián yi.",
         "options": [
           {
             "label": "Cái này không đắt, rất rẻ.",
@@ -5809,7 +5809,7 @@
           },
           {
             "hanzi": "不客气！",
-            "pinyin": "bú kè qi!",
+            "pinyin": "bù kè qi!",
             "vi": "Không có gì!",
             "correct": false
           }
@@ -5913,7 +5913,7 @@
         "id": "tr-7-4",
         "speaker": "Yubao",
         "hanzi": "太贵了，便宜一点儿吧！",
-        "pinyin": "tài guì le, pián yi yì diǎnr ba!",
+        "pinyin": "tài guì le, pián yi yī diǎnr ba!",
         "vi": "Đắt quá rồi, rẻ hơn một chút đi ạ!",
         "voiceRole": "male",
         "audio": "audio/male-8c63fb24cb33.mp3",
@@ -6390,7 +6390,7 @@
         "speaker": "Bác bán hàng",
         "voiceRole": "formal",
         "hanzi": "不客气，再见！",
-        "pinyin": "bú kè qi, zài jiàn!",
+        "pinyin": "bù kè qi, zài jiàn!",
         "vi": "Không có gì, tạm biệt nhé!",
         "mode": "npc",
         "audio": "audio/formal-e7a9cf513865.mp3"
@@ -6564,7 +6564,7 @@
           },
           {
             "hanzi": "我要一杯地铁。",
-            "pinyin": "wǒ yào yì bēi dì tiě.",
+            "pinyin": "wǒ yào yī bēi dì tiě.",
             "vi": "Cho mình một ly tàu điện ngầm.",
             "correct": false
           }
@@ -6678,7 +6678,7 @@
         "id": "tr-8-2",
         "speaker": "Bác bán hàng",
         "hanzi": "一直往前走，然后在左边。",
-        "pinyin": "yì zhí wǎng qián zǒu, rán hòu zài zuǒ bian.",
+        "pinyin": "yī zhí wǎng qián zǒu, rán hòu zài zuǒ bian.",
         "vi": "Đi thẳng về phía trước, rồi ở bên trái nhé.",
         "voiceRole": "formal",
         "audio": "audio/formal-2315dce8ce7a.mp3",
@@ -6993,7 +6993,7 @@
         "skill": "giao-tiep",
         "promptVi": "Yubao muốn gọi đồ uống tại quán trà sữa, cậu ấy nên nói câu nào sau đây?",
         "passageHanzi": "玉宝：我要一杯奶茶，一杯冰咖啡。",
-        "passagePinyin": "Yubao: wǒ yào yì bēi nǎi chá, yì bēi bīng kā fēi.",
+        "passagePinyin": "Yubao: wǒ yào yī bēi nǎi chá, yī bēi bīng kā fēi.",
         "passageVi": "Yubao: Cho mình một ly trà sữa, một ly cà phê đá.",
         "audioText": "",
         "options": [

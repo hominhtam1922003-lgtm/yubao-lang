@@ -649,7 +649,7 @@
     "examples": [
       {
         "hanzi": "主角是一个学生。",
-        "pinyin": "zhǔ jué shì yí ge xué sheng.",
+        "pinyin": "zhǔ jué shì yī ge xué sheng.",
         "vi": "Nhân vật chính là một học sinh.",
         "audio": "audio/teacher-291215fca50d.mp3"
       },
@@ -884,7 +884,7 @@
     "examples": [
       {
         "hanzi": "大家一起庆祝。",
-        "pinyin": "dà jiā yì qǐ qìng zhù.",
+        "pinyin": "dà jiā yī qǐ qìng zhù.",
         "vi": "Mọi người cùng nhau chúc mừng.",
         "audio": "audio/teacher-32a407892a45.mp3",
         "audioSlow": "audio/slow-8da8af67d7c6.mp3"
@@ -1002,7 +1002,7 @@
     "examples": [
       {
         "hanzi": "我们的矛盾不大。",
-        "pinyin": "wǒ men de máo dùn bú dà.",
+        "pinyin": "wǒ men de máo dùn bù dà.",
         "vi": "Mâu thuẫn của chúng mình không lớn.",
         "audio": "audio/teacher-572d98a128e2.mp3"
       },
@@ -1066,7 +1066,7 @@
       },
       {
         "hanzi": "谣言不一定是真的。",
-        "pinyin": "yáo yán bù yí dìng shì zhēn de.",
+        "pinyin": "yáo yán bù yī dìng shì zhēn de.",
         "vi": "Tin đồn chưa chắc là thật.",
         "audio": "audio/teacher-c36107149a57.mp3"
       }
@@ -1095,7 +1095,7 @@
       },
       {
         "hanzi": "不要说别人的隐私。",
-        "pinyin": "bú yào shuō bié rén de yǐn sī.",
+        "pinyin": "bù yào shuō bié rén de yǐn sī.",
         "vi": "Đừng nói chuyện riêng tư của người khác.",
         "audio": "audio/teacher-865dbcd684c3.mp3"
       }
@@ -1118,7 +1118,7 @@
     "examples": [
       {
         "hanzi": "不要转发谣言。",
-        "pinyin": "bú yào zhuǎn fā yáo yán.",
+        "pinyin": "bù yào zhuǎn fā yáo yán.",
         "vi": "Đừng chuyển tiếp tin đồn.",
         "audio": "audio/teacher-6bd01528777b.mp3"
       },

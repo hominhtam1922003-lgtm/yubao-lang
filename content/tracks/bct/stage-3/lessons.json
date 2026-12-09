@@ -3337,7 +3337,7 @@
           },
           {
             "hanzi": "这个问题太小了，不用听。",
-            "pinyin": "zhè gè wèn tí tài xiǎo le, bú yòng tīng.",
+            "pinyin": "zhè gè wèn tí tài xiǎo le, bù yòng tīng.",
             "vi": "Vấn đề này nhỏ quá, không cần nghe.",
             "correct": false
           },
@@ -3424,7 +3424,7 @@
           },
           {
             "hanzi": "售后服务不重要。",
-            "pinyin": "shòu hòu fú wù bú zhòng yào.",
+            "pinyin": "shòu hòu fú wù bù zhòng yào.",
             "vi": "Dịch vụ hậu mãi không quan trọng.",
             "correct": false
           },
@@ -3659,7 +3659,7 @@
           },
           {
             "hanzi": "不会，我们太忙了。",
-            "pinyin": "bú huì, wǒ men tài máng le.",
+            "pinyin": "bù huì, wǒ men tài máng le.",
             "vi": "Không đâu, chúng tôi bận lắm.",
             "correct": false
           },
@@ -4180,7 +4180,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "是的，欢迎您了解一下。",
-        "pinyin": "shì de, huān yíng nín liǎo jiě yí xià.",
+        "pinyin": "shì de, huān yíng nín liǎo jiě yī xià.",
         "vi": "Đúng vậy, hoan nghênh ngài tìm hiểu một chút.",
         "mode": "tiles",
         "goalLabel": "Mời khách tìm hiểu sản phẩm",
@@ -4244,7 +4244,7 @@
           },
           {
             "hanzi": "潜在客户不用记录。",
-            "pinyin": "qián zài kè hù bú yòng jì lù.",
+            "pinyin": "qián zài kè hù bù yòng jì lù.",
             "vi": "Khách hàng tiềm năng không cần ghi chép.",
             "correct": false
           }
@@ -4439,7 +4439,7 @@
         "options": [
           {
             "hanzi": "我给您介绍一下，请看这边。",
-            "pinyin": "wǒ gěi nín jiè shào yí xià, qǐng kàn zhè biān.",
+            "pinyin": "wǒ gěi nín jiè shào yī xià, qǐng kàn zhè biān.",
             "vi": "Tôi giới thiệu cho ngài một chút, xin xem phía này.",
             "correct": true
           },
@@ -4544,7 +4544,7 @@
         "id": "lt-bc-t22-3",
         "speaker": "Khách tham quan",
         "hanzi": "你们的展品真不错，我想了解一下。",
-        "pinyin": "nǐ men de zhǎn pǐn zhēn bú cuò, wǒ xiǎng liǎo jiě yí xià.",
+        "pinyin": "nǐ men de zhǎn pǐn zhēn bù cuò, wǒ xiǎng liǎo jiě yī xià.",
         "vi": "Sản phẩm trưng bày của các bạn thật tốt, tôi muốn tìm hiểu một chút.",
         "voiceRole": "male",
         "audio": "audio/male-dfcd2006d947.mp3",
@@ -4826,14 +4826,14 @@
       "examples": [
         {
           "hanzi": "这是突发情况，请听我解释一下。",
-          "pinyin": "zhè shì tū fā qíng kuàng, qǐng tīng wǒ jiě shì yí xià.",
+          "pinyin": "zhè shì tū fā qíng kuàng, qǐng tīng wǒ jiě shì yī xià.",
           "vi": "Đây là tình huống đột xuất, xin hãy nghe tôi giải thích một chút.",
           "audio": "audio/teacher-5514d8ff08db.mp3",
           "audioSlow": "audio/slow-fcc83636aece.mp3"
         },
         {
           "hanzi": "我们先沟通，再一起做方案。",
-          "pinyin": "wǒ men xiān gōu tōng, zài yì qǐ zuò fāng àn.",
+          "pinyin": "wǒ men xiān gōu tōng, zài yī qǐ zuò fāng àn.",
           "vi": "Chúng ta trao đổi trước, rồi cùng nhau quyết định phương án.",
           "audio": "audio/teacher-fd643cc2a5e5.mp3",
           "audioSlow": "audio/slow-5f5d910ee065.mp3"
@@ -4886,7 +4886,7 @@
         "pinyin": "qǐng ___ yí xià wèn tí.",
         "meaningVi": "Xin hãy ___ một chút nguyên nhân.",
         "exampleHanzi": "请解释一下问题。",
-        "examplePinyin": "qǐng jiě shì yí xià wèn tí.",
+        "examplePinyin": "qǐng jiě shì yī xià wèn tí.",
         "exampleVi": "Xin hãy giải thích một chút nguyên nhân.",
         "slots": {
           "promptVi": "Điền từ 'giải thích':",
@@ -4958,14 +4958,14 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "别急，我们先跟经理沟通一下。",
-        "pinyin": "bié jí, wǒ men xiān gēn jīng lǐ gōu tōng yí xià.",
+        "pinyin": "bié jí, wǒ men xiān gēn jīng lǐ gōu tōng yī xià.",
         "vi": "Đừng vội, chúng ta trao đổi với quản lý trước đã.",
         "mode": "choice",
         "goalLabel": "Đề xuất trao đổi trước",
         "choices": [
           {
             "hanzi": "别急，我们先跟经理沟通一下。",
-            "pinyin": "bié jí, wǒ men xiān gēn jīng lǐ gōu tōng yí xià.",
+            "pinyin": "bié jí, wǒ men xiān gēn jīng lǐ gōu tōng yī xià.",
             "vi": "Đừng vội, chúng ta trao đổi với quản lý trước đã.",
             "correct": true
           },
@@ -4989,7 +4989,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "经理您好，我解释一下今天的情况。",
-        "pinyin": "jīng lǐ nín hǎo, wǒ jiě shì yí xià jīn tiān de qíng kuàng.",
+        "pinyin": "jīng lǐ nín hǎo, wǒ jiě shì yī xià jīn tiān de qíng kuàng.",
         "vi": "Quản lý, chào ngài, tôi xin giải thích một chút tình hình hôm nay.",
         "mode": "tiles",
         "goalLabel": "Mở đầu lời giải thích với quản lý",
@@ -5049,7 +5049,7 @@
           },
           {
             "hanzi": "客户不用知道这件事。",
-            "pinyin": "kè hù bú yòng zhī dào zhè jiàn shì.",
+            "pinyin": "kè hù bù yòng zhī dào zhè jiàn shì.",
             "vi": "Khách hàng không cần biết việc này.",
             "correct": false
           },
@@ -5186,7 +5186,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ còn thiếu: 「请您听我___一下。」",
         "hanziPrompt": "请您听我___一下。",
-        "pinyinPrompt": "qǐng nín tīng wǒ ___ yí xià.",
+        "pinyinPrompt": "qǐng nín tīng wǒ ___ yī xià.",
         "options": [
           {
             "label": "解释",
@@ -5229,7 +5229,7 @@
         "options": [
           {
             "hanzi": "这是突发情况，我给您解释一下问题。",
-            "pinyin": "zhè shì tū fā qíng kuàng, wǒ gěi nín jiě shì yí xià wèn tí.",
+            "pinyin": "zhè shì tū fā qíng kuàng, wǒ gěi nín jiě shì yī xià wèn tí.",
             "vi": "Đây là tình huống đột xuất, tôi xin giải thích cho ngài nguyên nhân.",
             "correct": true
           },
@@ -5241,7 +5241,7 @@
           },
           {
             "hanzi": "产品到不了，不是我们的问题。",
-            "pinyin": "chǎn pǐn dào bù liǎo, bú shì wǒ men de wèn tí.",
+            "pinyin": "chǎn pǐn dào bù liǎo, bù shì wǒ men de wèn tí.",
             "vi": "Hàng không tới được thì không phải vấn đề của chúng tôi.",
             "correct": false
           }
@@ -5296,7 +5296,7 @@
           },
           {
             "hanzi": "沟通太麻烦了，不用了。",
-            "pinyin": "gōu tōng tài má fan le, bú yòng le.",
+            "pinyin": "gōu tōng tài má fan le, bù yòng le.",
             "vi": "Trao đổi phiền quá, thôi khỏi.",
             "correct": false
           },
@@ -5647,7 +5647,7 @@
       "examples": [
         {
           "hanzi": "这是一点心意，请您收下。",
-          "pinyin": "zhè shì yì diǎn xīn yì, qǐng nín shōu xià.",
+          "pinyin": "zhè shì yī diǎn xīn yì, qǐng nín shōu xià.",
           "vi": "Đây là một chút tấm lòng, xin ngài nhận cho.",
           "audio": "audio/teacher-f2f7440fb2ef.mp3"
         },
@@ -5734,10 +5734,10 @@
       {
         "id": "p-bc-t24-3",
         "frame": "这是一件___礼物。",
-        "pinyin": "zhè shì yí jiàn ___ lǐ wù.",
+        "pinyin": "zhè shì yī jiàn ___ lǐ wù.",
         "meaningVi": "Đây là một món quà ___.",
         "exampleHanzi": "这是一件纪念礼物。",
-        "examplePinyin": "zhè shì yí jiàn jì niàn lǐ wù.",
+        "examplePinyin": "zhè shì yī jiàn jì niàn lǐ wù.",
         "exampleVi": "Đây là một món quà kỷ niệm.",
         "slots": {
           "promptVi": "Điền từ 'kỷ niệm':",
@@ -5768,7 +5768,7 @@
         "speaker": "Chị Hà",
         "voiceRole": "female",
         "hanzi": "明天我们去看经理，准备一件礼物吧。",
-        "pinyin": "míng tiān wǒ men qù kàn jīng lǐ, zhǔn bèi yí jiàn lǐ wù ba.",
+        "pinyin": "míng tiān wǒ men qù kàn jīng lǐ, zhǔn bèi yī jiàn lǐ wù ba.",
         "vi": "Ngày mai chúng ta đi thăm quản lý, chuẩn bị một món quà nhé.",
         "mode": "npc",
         "audio": "audio/female-42e53c998363.mp3",
@@ -5797,7 +5797,7 @@
           },
           {
             "hanzi": "我买一件便宜的就行了。",
-            "pinyin": "wǒ mǎi yí jiàn pián yi de jiù xíng le.",
+            "pinyin": "wǒ mǎi yī jiàn pián yi de jiù xíng le.",
             "vi": "Tôi mua một món rẻ là được rồi.",
             "correct": false
           }
@@ -5808,7 +5808,7 @@
         "speaker": "Chị Hà",
         "voiceRole": "female",
         "hanzi": "礼物不用贵，心意最重要，要得体。",
-        "pinyin": "lǐ wù bú yòng guì, xīn yì zuì zhòng yào, yào dé tǐ.",
+        "pinyin": "lǐ wù bù yòng guì, xīn yì zuì zhòng yào, yào dé tǐ.",
         "vi": "Quà không cần đắt, tấm lòng là quan trọng nhất, phải đúng mực.",
         "mode": "npc",
         "audio": "audio/female-6aba2029ec88.mp3",
@@ -5818,7 +5818,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我准备了茶和一本书做纪念。",
-        "pinyin": "wǒ zhǔn bèi le chá hé yì běn shū zuò jì niàn.",
+        "pinyin": "wǒ zhǔn bèi le chá hé yī běn shū zuò jì niàn.",
         "vi": "Tôi đã chuẩn bị trà và một cuốn sách làm kỷ niệm.",
         "mode": "tiles",
         "goalLabel": "Nói về món quà kỷ niệm đã chuẩn bị",
@@ -5844,7 +5844,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "这是一点心意，请您收下。",
-        "pinyin": "zhè shì yì diǎn xīn yì, qǐng nín shōu xià.",
+        "pinyin": "zhè shì yī diǎn xīn yì, qǐng nín shōu xià.",
         "vi": "Đây là một chút tấm lòng, xin ngài nhận cho.",
         "mode": "pinyin",
         "goalLabel": "Trao quà bằng câu khiêm tốn",
@@ -5876,7 +5876,7 @@
           },
           {
             "hanzi": "合作结束了，以后不用联系了。",
-            "pinyin": "hé zuò jié shù le, yǐ hòu bú yòng lián xì le.",
+            "pinyin": "hé zuò jié shù le, yǐ hòu bù yòng lián xì le.",
             "vi": "Hợp tác kết thúc rồi, sau này không cần liên lạc nữa.",
             "correct": false
           },
@@ -6003,7 +6003,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ còn thiếu: 「礼物不贵，这是我的___。」",
         "hanziPrompt": "礼物不贵，这是我的___。",
-        "pinyinPrompt": "lǐ wù bú guì, zhè shì wǒ de ___.",
+        "pinyinPrompt": "lǐ wù bù guì, zhè shì wǒ de ___.",
         "options": [
           {
             "label": "心意",
@@ -6046,7 +6046,7 @@
         "options": [
           {
             "hanzi": "不贵，这只是一点心意，请您收下。",
-            "pinyin": "bú guì, zhè zhǐ shì yì diǎn xīn yì, qǐng nín shōu xià.",
+            "pinyin": "bù guì, zhè zhǐ shì yī diǎn xīn yì, qǐng nín shōu xià.",
             "vi": "Không đắt đâu ạ, đây chỉ là một chút tấm lòng, xin ngài nhận cho.",
             "correct": true
           },
@@ -6071,7 +6071,7 @@
       },
       {
         "npcHanzi": "为什么送我一本书？",
-        "npcPinyin": "wèi shén me sòng wǒ yì běn shū?",
+        "npcPinyin": "wèi shén me sòng wǒ yī běn shū?",
         "npcVi": "Vì sao tặng tôi một cuốn sách?",
         "promptVi": "Giải thích ý nghĩa quà kỷ niệm:",
         "options": [
@@ -6107,13 +6107,13 @@
         "options": [
           {
             "hanzi": "一定，我们的合作会越来越好。",
-            "pinyin": "yí dìng, wǒ men de hé zuò huì yuè lái yuè hǎo.",
+            "pinyin": "yī dìng, wǒ men de hé zuò huì yuè lái yuè hǎo.",
             "vi": "Chắc chắn ạ, hợp tác của chúng ta sẽ ngày càng thành công.",
             "correct": true
           },
           {
             "hanzi": "看情况吧，不一定。",
-            "pinyin": "kàn qíng kuàng ba, bù yí dìng.",
+            "pinyin": "kàn qíng kuàng ba, bù yī dìng.",
             "vi": "Tùy tình hình, chưa chắc.",
             "correct": false
           },
@@ -6172,7 +6172,7 @@
         "id": "lt-bc-t24-2",
         "speaker": "Yubao",
         "hanzi": "我给经理准备了一件纪念礼物。",
-        "pinyin": "wǒ gěi jīng lǐ zhǔn bèi le yí jiàn jì niàn lǐ wù.",
+        "pinyin": "wǒ gěi jīng lǐ zhǔn bèi le yī jiàn jì niàn lǐ wù.",
         "vi": "Tôi đã chuẩn bị cho quản lý một món quà kỷ niệm.",
         "voiceRole": "male",
         "audio": "audio/male-541db6ac58a4.mp3",

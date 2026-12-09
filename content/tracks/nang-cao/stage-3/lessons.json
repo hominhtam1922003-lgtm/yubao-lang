@@ -3174,7 +3174,7 @@
           },
           {
             "hanzi": "我不看书。",
-            "pinyin": "wǒ bú kàn shū.",
+            "pinyin": "wǒ bù kàn shū.",
             "vi": "Mình không đọc sách.",
             "correct": false
           }
@@ -3481,7 +3481,7 @@
           },
           {
             "hanzi": "我不看书。",
-            "pinyin": "wǒ bú kàn shū.",
+            "pinyin": "wǒ bù kàn shū.",
             "vi": "Mình không đọc sách.",
             "correct": false
           },
@@ -3951,7 +3951,7 @@
           },
           {
             "hanzi": "我不去学校。",
-            "pinyin": "wǒ bú qù xué xiào.",
+            "pinyin": "wǒ bù qù xué xiào.",
             "vi": "Mình không đi tới trường.",
             "correct": false
           }
@@ -3997,7 +3997,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "是啊，大家唱歌跳舞，一起庆祝。",
-        "pinyin": "shì a, dà jiā chàng gē tiào wǔ, yì qǐ qìng zhù.",
+        "pinyin": "shì a, dà jiā chàng gē tiào wǔ, yī qǐ qìng zhù.",
         "vi": "Đúng vậy, mọi người hát múa, cùng nhau chúc mừng.",
         "mode": "shadow",
         "audio": "audio/male-3e5a2a9d8b69.mp3",
@@ -4016,14 +4016,14 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "好，我们一起送花，一起庆祝！",
-        "pinyin": "hǎo, wǒ men yì qǐ sòng huā, yì qǐ qìng zhù!",
+        "pinyin": "hǎo, wǒ men yī qǐ sòng huā, yī qǐ qìng zhù!",
         "vi": "Được, chúng mình cùng tặng hoa, cùng chúc mừng!",
         "mode": "choice",
         "goalLabel": "Đồng ý tặng hoa và chúc mừng",
         "choices": [
           {
             "hanzi": "好，我们一起送花，一起庆祝！",
-            "pinyin": "hǎo, wǒ men yì qǐ sòng huā, yì qǐ qìng zhù!",
+            "pinyin": "hǎo, wǒ men yī qǐ sòng huā, yī qǐ qìng zhù!",
             "vi": "Được, chúng mình cùng tặng hoa, cùng chúc mừng!",
             "correct": true
           },
@@ -4150,7 +4150,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ 'chúc mừng, kỷ niệm': 「大家一起___。」",
         "hanziPrompt": "大家一起___。",
-        "pinyinPrompt": "dà jiā yì qǐ ___.",
+        "pinyinPrompt": "dà jiā yī qǐ ___.",
         "options": [
           {
             "label": "庆祝",
@@ -4336,7 +4336,7 @@
         "id": "lt-nc-t22-4",
         "speaker": "Yubao",
         "hanzi": "大家唱歌跳舞，一起庆祝。",
-        "pinyin": "dà jiā chàng gē tiào wǔ, yì qǐ qìng zhù.",
+        "pinyin": "dà jiā chàng gē tiào wǔ, yī qǐ qìng zhù.",
         "vi": "Mọi người hát múa, cùng nhau chúc mừng.",
         "voiceRole": "male",
         "audio": "audio/male-ad9a9613f9ea.mp3",
@@ -4578,7 +4578,7 @@
       "examples": [
         {
           "hanzi": "其实我不是那个意思，请你谅解。",
-          "pinyin": "qí shí wǒ bú shì nà ge yì si, qǐng nǐ liàng jiě.",
+          "pinyin": "qí shí wǒ bù shì nà ge yì si, qǐng nǐ liàng jiě.",
           "vi": "Thật ra mình không có ý đó, mong bạn thông cảm.",
           "audio": "audio/teacher-f9657cdbc965.mp3",
           "audioSlow": "audio/slow-add5ae8d4679.mp3"
@@ -4606,7 +4606,7 @@
         "pinyin": "zhè shì ___, bú shì zhēn de.",
         "meaningVi": "Đây là hiểu lầm, không phải thật.",
         "exampleHanzi": "这是误会，不是真的。",
-        "examplePinyin": "zhè shì wù huì, bú shì zhēn de.",
+        "examplePinyin": "zhè shì wù huì, bù shì zhēn de.",
         "exampleVi": "Đây là hiểu lầm, không phải thật.",
         "slots": {
           "promptVi": "Điền từ 'hiểu lầm':",
@@ -4710,14 +4710,14 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "对不起，这是误会。其实我不是那个意思。",
-        "pinyin": "duì bù qǐ, zhè shì wù huì. qí shí wǒ bú shì nà ge yì si.",
+        "pinyin": "duì bù qǐ, zhè shì wù huì. qí shí wǒ bù shì nà ge yì si.",
         "vi": "Xin lỗi, đây là hiểu lầm. Thật ra mình không có ý đó.",
         "mode": "choice",
         "goalLabel": "Giải thích đó là hiểu lầm",
         "choices": [
           {
             "hanzi": "对不起，这是误会。其实我不是那个意思。",
-            "pinyin": "duì bù qǐ, zhè shì wù huì. qí shí wǒ bú shì nà ge yì si.",
+            "pinyin": "duì bù qǐ, zhè shì wù huì. qí shí wǒ bù shì nà ge yì si.",
             "vi": "Xin lỗi, đây là hiểu lầm. Thật ra mình không có ý đó.",
             "correct": true
           },
@@ -4775,7 +4775,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "请你谅解。我们的矛盾不大。",
-        "pinyin": "qǐng nǐ liàng jiě. wǒ men de máo dùn bú dà.",
+        "pinyin": "qǐng nǐ liàng jiě. wǒ men de máo dùn bù dà.",
         "vi": "Mong bạn thông cảm. Mâu thuẫn của chúng mình không lớn.",
         "mode": "pinyin",
         "audio": "audio/male-7e899f1dd890.mp3",
@@ -4928,7 +4928,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ 'mâu thuẫn': 「我们的___不大。」",
         "hanziPrompt": "我们的___不大。",
-        "pinyinPrompt": "wǒ men de ___ bú dà.",
+        "pinyinPrompt": "wǒ men de ___ bù dà.",
         "options": [
           {
             "label": "矛盾",
@@ -4996,13 +4996,13 @@
       },
       {
         "npcHanzi": "这是误会，我不是那个意思。",
-        "npcPinyin": "zhè shì wù huì, wǒ bú shì nà ge yì si.",
+        "npcPinyin": "zhè shì wù huì, wǒ bù shì nà ge yì si.",
         "npcVi": "Đây là hiểu lầm, mình không có ý đó.",
         "promptVi": "Tin bạn và đồng ý nói chuyện lại:",
         "options": [
           {
             "hanzi": "好，我们说话吧，不要生气。",
-            "pinyin": "hǎo, wǒ men shuō huà ba, bú yào shēng qì.",
+            "pinyin": "hǎo, wǒ men shuō huà ba, bù yào shēng qì.",
             "vi": "Được, chúng mình nói chuyện nhé, đừng giận.",
             "correct": true
           },
@@ -5359,13 +5359,13 @@
       "examples": [
         {
           "hanzi": "这个谣言不一定是真的。",
-          "pinyin": "zhè ge yáo yán bù yí dìng shì zhēn de.",
+          "pinyin": "zhè ge yáo yán bù yī dìng shì zhēn de.",
           "vi": "Tin đồn này chưa chắc là thật.",
           "audio": "audio/teacher-c38c21501339.mp3"
         },
         {
           "hanzi": "先看新闻，不要转发谣言。",
-          "pinyin": "xiān kàn xīn wén, bú yào zhuǎn fā yáo yán.",
+          "pinyin": "xiān kàn xīn wén, bù yào zhuǎn fā yáo yán.",
           "vi": "Xem tin tức trước, đừng chuyển tiếp tin đồn.",
           "audio": "audio/teacher-563b651d11ce.mp3"
         }
@@ -5383,10 +5383,10 @@
       {
         "id": "p-nc-t24-1",
         "frame": "___不一定是真的。",
-        "pinyin": "___ bù yí dìng shì zhēn de.",
+        "pinyin": "___ bù yī dìng shì zhēn de.",
         "meaningVi": "Tin đồn chưa chắc là thật.",
         "exampleHanzi": "谣言不一定是真的。",
-        "examplePinyin": "yáo yán bù yí dìng shì zhēn de.",
+        "examplePinyin": "yáo yán bù yī dìng shì zhēn de.",
         "exampleVi": "Tin đồn chưa chắc là thật.",
         "slots": {
           "promptVi": "Điền từ 'tin đồn, tin giả':",
@@ -5417,7 +5417,7 @@
         "pinyin": "bú yào ___ yáo yán.",
         "meaningVi": "Đừng chuyển tiếp tin đồn.",
         "exampleHanzi": "不要转发谣言。",
-        "examplePinyin": "bú yào zhuǎn fā yáo yán.",
+        "examplePinyin": "bù yào zhuǎn fā yáo yán.",
         "exampleVi": "Đừng chuyển tiếp tin đồn.",
         "slots": {
           "promptVi": "Điền động từ 'chuyển tiếp':",
@@ -5489,14 +5489,14 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "先别转发。谣言不一定是真的。",
-        "pinyin": "xiān bié zhuǎn fā. yáo yán bù yí dìng shì zhēn de.",
+        "pinyin": "xiān bié zhuǎn fā. yáo yán bù yī dìng shì zhēn de.",
         "vi": "Đừng chuyển tiếp vội. Tin đồn chưa chắc là thật.",
         "mode": "choice",
         "goalLabel": "Ngăn bạn chuyển tiếp tin chưa kiểm chứng",
         "choices": [
           {
             "hanzi": "先别转发。谣言不一定是真的。",
-            "pinyin": "xiān bié zhuǎn fā. yáo yán bù yí dìng shì zhēn de.",
+            "pinyin": "xiān bié zhuǎn fā. yáo yán bù yī dìng shì zhēn de.",
             "vi": "Đừng chuyển tiếp vội. Tin đồn chưa chắc là thật.",
             "correct": true
           },
@@ -5555,7 +5555,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "是啊。还有，隐私很重要，不要发别人的照片。",
-        "pinyin": "shì a. hái yǒu, yǐn sī hěn zhòng yào, bú yào fā bié rén de zhào piàn.",
+        "pinyin": "shì a. hái yǒu, yǐn sī hěn zhòng yào, bù yào fā bié rén de zhào piàn.",
         "vi": "Đúng vậy. Còn nữa, sự riêng tư rất quan trọng, đừng đăng ảnh của người khác.",
         "mode": "shadow",
         "audio": "audio/male-23e76d198f5c.mp3",
@@ -5735,7 +5735,7 @@
         "kind": "sentence-tiles",
         "promptVi": "Ghép câu: 'Đừng chuyển tiếp tin đồn.'",
         "hanziPrompt": "不要转发谣言。",
-        "pinyinPrompt": "bú yào zhuǎn fā yáo yán.",
+        "pinyinPrompt": "bù yào zhuǎn fā yáo yán.",
         "tiles": [
           "不要",
           "转发",
@@ -5753,7 +5753,7 @@
         "options": [
           {
             "hanzi": "不一定是真的，先看新闻再说。",
-            "pinyin": "bù yí dìng shì zhēn de, xiān kàn xīn wén zài shuō.",
+            "pinyin": "bù yī dìng shì zhēn de, xiān kàn xīn wén zài shuō.",
             "vi": "Chưa chắc là thật, xem tin tức trước rồi hãy nói.",
             "correct": true
           },
@@ -5783,7 +5783,7 @@
         "options": [
           {
             "hanzi": "不要，这是别人的隐私。",
-            "pinyin": "bú yào, zhè shì bié rén de yǐn sī.",
+            "pinyin": "bù yào, zhè shì bié rén de yǐn sī.",
             "vi": "Đừng, đây là chuyện riêng tư của người khác.",
             "correct": true
           },
@@ -5824,7 +5824,7 @@
           },
           {
             "hanzi": "我不看新闻。",
-            "pinyin": "wǒ bú kàn xīn wén.",
+            "pinyin": "wǒ bù kàn xīn wén.",
             "vi": "Mình không xem tin tức.",
             "correct": false
           }
@@ -5877,7 +5877,7 @@
         "id": "lt-nc-t24-2",
         "speaker": "Yubao",
         "hanzi": "先别转发，谣言不一定是真的。",
-        "pinyin": "xiān bié zhuǎn fā, yáo yán bù yí dìng shì zhēn de.",
+        "pinyin": "xiān bié zhuǎn fā, yáo yán bù yī dìng shì zhēn de.",
         "vi": "Đừng chuyển tiếp vội, tin đồn chưa chắc là thật.",
         "voiceRole": "male",
         "audio": "audio/male-50ffbfa5b0f7.mp3",
@@ -6252,7 +6252,7 @@
         "skill": "giao-tiep",
         "promptVi": "Linh thấy một tin lạ trên mạng. Chọn lời khuyên đúng nhất của Yubao:",
         "passageHanzi": "小玲在网上看到一个新闻，很多人转发。",
-        "passagePinyin": "Linh zài wǎng shang kàn dào yí ge xīn wén, hěn duō rén zhuǎn fā.",
+        "passagePinyin": "Linh zài wǎng shang kàn dào yī ge xīn wén, hěn duō rén zhuǎn fā.",
         "passageVi": "Linh thấy một tin tức trên mạng, rất nhiều người chuyển tiếp.",
         "options": [
           {

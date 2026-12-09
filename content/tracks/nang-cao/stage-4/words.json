@@ -79,7 +79,7 @@
       },
       {
         "hanzi": "这本书讲了一个孩子成长的故事。",
-        "pinyin": "zhè běn shū jiǎng le yí gè hái zi chéng zhǎng de gù shi.",
+        "pinyin": "zhè běn shū jiǎng le yī gè hái zi chéng zhǎng de gù shi.",
         "vi": "Cuốn sách này kể câu chuyện trưởng thành của một đứa trẻ.",
         "audio": "audio/teacher-203bbd529a6e.mp3",
         "audioSlow": "audio/slow-c2e5a27d9234.mp3"
@@ -103,14 +103,14 @@
     "examples": [
       {
         "hanzi": "学中文对我来说是一个很大的挑战。",
-        "pinyin": "xué zhōng wén duì wǒ lái shuō shì yí gè hěn dà de tiǎo zhàn.",
+        "pinyin": "xué zhōng wén duì wǒ lái shuō shì yī gè hěn dà de tiǎo zhàn.",
         "vi": "Học tiếng Trung đối với mình là một thử thách rất lớn.",
         "audio": "audio/teacher-e5ccc51179f5.mp3",
         "audioSlow": "audio/slow-64de6fe4ec05.mp3"
       },
       {
         "hanzi": "这次比赛是一个不小的挑战。",
-        "pinyin": "zhè cì bǐ sài shì yí gè bù xiǎo de tiǎo zhàn.",
+        "pinyin": "zhè cì bǐ sài shì yī gè bù xiǎo de tiǎo zhàn.",
         "vi": "Cuộc thi lần này là một thử thách không hề nhỏ.",
         "audio": "audio/teacher-75256dff5a4b.mp3",
         "audioSlow": "audio/slow-5de6bcf31c8e.mp3"
@@ -134,7 +134,7 @@
     "examples": [
       {
         "hanzi": "只要努力学习，你一定会成功。",
-        "pinyin": "zhǐ yào nǔ lì xué xí, nǐ yí dìng huì chéng gōng.",
+        "pinyin": "zhǐ yào nǔ lì xué xí, nǐ yī dìng huì chéng gōng.",
         "vi": "Chỉ cần chăm chỉ học, bạn nhất định sẽ thành công.",
         "audio": "audio/teacher-c644c0b65e21.mp3",
         "audioSlow": "audio/slow-fdb043e07682.mp3"
@@ -196,7 +196,7 @@
     "examples": [
       {
         "hanzi": "她开了一家网店，卖家乡的茶。",
-        "pinyin": "tā kāi le yì jiā wǎng diàn, mài jiā xiāng de chá.",
+        "pinyin": "tā kāi le yī jiā wǎng diàn, mài jiā xiāng de chá.",
         "vi": "Cô ấy mở một cửa hàng trực tuyến, bán trà của quê nhà.",
         "audio": "audio/teacher-287e6adc8e6d.mp3",
         "audioSlow": "audio/slow-8fdbfcc59ed1.mp3"
@@ -350,7 +350,7 @@
     "examples": [
       {
         "hanzi": "我们社区有一个小公园和一个图书馆。",
-        "pinyin": "wǒ men shè qū yǒu yí gè xiǎo gōng yuán hé yí gè tú shū guǎn.",
+        "pinyin": "wǒ men shè qū yǒu yī gè xiǎo gōng yuán hé yī gè tú shū guǎn.",
         "vi": "Khu dân cư của mình có một công viên nhỏ và một thư viện.",
         "audio": "audio/teacher-cf05b7cc58e6.mp3",
         "audioSlow": "audio/slow-d78c63551b31.mp3"
@@ -381,7 +381,7 @@
     "examples": [
       {
         "hanzi": "每个人都能为社区做一点儿贡献。",
-        "pinyin": "měi gè rén dōu néng wèi shè qū zuò yì diǎnr gòng xiàn.",
+        "pinyin": "měi gè rén dōu néng wèi shè qū zuò yī diǎnr gòng xiàn.",
         "vi": "Ai cũng có thể đóng góp một chút cho cộng đồng.",
         "audio": "audio/teacher-8fdc86d2a937.mp3",
         "audioSlow": "audio/slow-6f0c48f44bf8.mp3"
@@ -443,7 +443,7 @@
     "examples": [
       {
         "hanzi": "帮助别人是一件很有意义的事。",
-        "pinyin": "bāng zhù bié rén shì yí jiàn hěn yǒu yì yì de shì.",
+        "pinyin": "bāng zhù bié rén shì yī jiàn hěn yǒu yì yì de shì.",
         "vi": "Giúp đỡ người khác là một việc rất có ý nghĩa.",
         "audio": "audio/teacher-63a961f5d7f5.mp3",
         "audioSlow": "audio/slow-976f49b345a1.mp3"
@@ -474,14 +474,14 @@
     "examples": [
       {
         "hanzi": "回顾这一年，我学到了很多东西。",
-        "pinyin": "huí gù zhè yì nián, wǒ xué dào le hěn duō dōng xi.",
+        "pinyin": "huí gù zhè yī nián, wǒ xué dào le hěn duō dōng xi.",
         "vi": "Nhìn lại một năm qua, mình đã học được rất nhiều điều.",
         "audio": "audio/teacher-cc932044b0f8.mp3",
         "audioSlow": "audio/slow-dce8363a81e4.mp3"
       },
       {
         "hanzi": "上课前，老师让我们先回顾一下昨天学的东西。",
-        "pinyin": "shàng kè qián, lǎo shī ràng wǒ men xiān huí gù yí xià zuó tiān xué de dōng xi.",
+        "pinyin": "shàng kè qián, lǎo shī ràng wǒ men xiān huí gù yī xià zuó tiān xué de dōng xi.",
         "vi": "Trước giờ học, thầy cô cho chúng mình ôn lại những gì đã học hôm qua trước.",
         "audio": "audio/teacher-d15ad6b44035.mp3",
         "audioSlow": "audio/slow-abfa325e5edc.mp3"

@@ -296,14 +296,14 @@
     "examples": [
       {
         "hanzi": "这个菜不但好吃，而且便宜。",
-        "pinyin": "zhè ge cài bú dàn hǎo chī, ér qiě pián yi.",
+        "pinyin": "zhè ge cài bù dàn hǎo chī, ér qiě pián yi.",
         "vi": "Món này không chỉ ngon mà còn rẻ.",
         "audio": "audio/teacher-c6e6bf815666.mp3",
         "audioSlow": "audio/slow-8c3492edf825.mp3"
       },
       {
         "hanzi": "她不但会说中文，而且会说英语。",
-        "pinyin": "tā bú dàn huì shuō zhōng wén, ér qiě huì shuō yīng yǔ.",
+        "pinyin": "tā bù dàn huì shuō zhōng wén, ér qiě huì shuō yīng yǔ.",
         "vi": "Cô ấy không chỉ nói được tiếng Trung mà còn nói được tiếng Anh.",
         "audio": "audio/teacher-9b45fe8a413b.mp3",
         "audioSlow": "audio/slow-893f91f30fd5.mp3"
@@ -466,7 +466,7 @@
     "examples": [
       {
         "hanzi": "另外，我还有一个问题。",
-        "pinyin": "lìng wài, wǒ hái yǒu yí gè wèn tí.",
+        "pinyin": "lìng wài, wǒ hái yǒu yī gè wèn tí.",
         "vi": "Ngoài ra, mình còn một câu hỏi nữa.",
         "audio": "audio/teacher-ac4542716c34.mp3"
       },
@@ -494,13 +494,13 @@
     "examples": [
       {
         "hanzi": "今天天气一般。",
-        "pinyin": "jīn tiān tiān qì yì bān.",
+        "pinyin": "jīn tiān tiān qì yī bān.",
         "vi": "Thời tiết hôm nay bình thường.",
         "audio": "audio/teacher-141a0a7b65d2.mp3"
       },
       {
         "hanzi": "这个菜一般，不太好吃。",
-        "pinyin": "zhè ge cài yì bān, bú tài hǎo chī.",
+        "pinyin": "zhè ge cài yī bān, bù tài hǎo chī.",
         "vi": "Món này bình thường, không ngon lắm.",
         "audio": "audio/teacher-eae9e9b6f2ed.mp3"
       }
@@ -550,7 +550,7 @@
     "examples": [
       {
         "hanzi": "关于考试，我有一个问题。",
-        "pinyin": "guān yú kǎo shì, wǒ yǒu yí gè wèn tí.",
+        "pinyin": "guān yú kǎo shì, wǒ yǒu yī gè wèn tí.",
         "vi": "Về kỳ thi, mình có một câu hỏi.",
         "audio": "audio/teacher-d9ef11c1c206.mp3"
       },
@@ -973,7 +973,7 @@
     "examples": [
       {
         "hanzi": "我的分数不错。",
-        "pinyin": "wǒ de fēn shù bú cuò.",
+        "pinyin": "wǒ de fēn shù bù cuò.",
         "vi": "Điểm của mình khá tốt.",
         "audio": "audio/teacher-3621cb47b094.mp3"
       },
@@ -1001,7 +1001,7 @@
     "examples": [
       {
         "hanzi": "我想预订一个包间。",
-        "pinyin": "wǒ xiǎng yù dìng yí gè bāo jiān.",
+        "pinyin": "wǒ xiǎng yù dìng yī gè bāo jiān.",
         "vi": "Mình muốn đặt trước một phòng riêng.",
         "audio": "audio/teacher-fe38317eb158.mp3",
         "audioSlow": "audio/slow-6a803883de09.mp3"
@@ -1065,7 +1065,7 @@
       },
       {
         "hanzi": "这个菜的口味不错。",
-        "pinyin": "zhè ge cài de kǒu wèi bú cuò.",
+        "pinyin": "zhè ge cài de kǒu wèi bù cuò.",
         "vi": "Vị của món này khá ngon.",
         "audio": "audio/teacher-9905ef22ed2e.mp3"
       }
@@ -1121,7 +1121,7 @@
       },
       {
         "hanzi": "请做得清淡一点儿。",
-        "pinyin": "qǐng zuò de qīng dàn yì diǎnr.",
+        "pinyin": "qǐng zuò de qīng dàn yī diǎnr.",
         "vi": "Xin làm thanh đạm một chút ạ.",
         "audio": "audio/teacher-6d1818016e38.mp3",
         "audioSlow": "audio/slow-826870928911.mp3"
@@ -1172,7 +1172,7 @@
     "examples": [
       {
         "hanzi": "这个手机可以保修一年。",
-        "pinyin": "zhè ge shǒu jī kě yǐ bǎo xiū yì nián.",
+        "pinyin": "zhè ge shǒu jī kě yǐ bǎo xiū yī nián.",
         "vi": "Chiếc điện thoại này được bảo hành một năm.",
         "audio": "audio/teacher-70a210572c9c.mp3"
       },
@@ -1589,7 +1589,7 @@
       },
       {
         "hanzi": "押金是一个月的钱。",
-        "pinyin": "yā jīn shì yí gè yuè de qián.",
+        "pinyin": "yā jīn shì yī gè yuè de qián.",
         "vi": "Tiền cọc bằng một tháng tiền nhà.",
         "audio": "audio/teacher-2eff05efe694.mp3"
       }
@@ -1670,7 +1670,7 @@
     "examples": [
       {
         "hanzi": "租期是一年。",
-        "pinyin": "zū qī shì yì nián.",
+        "pinyin": "zū qī shì yī nián.",
         "vi": "Thời hạn thuê là một năm.",
         "audio": "audio/teacher-d24c9cbb02a6.mp3"
       },
@@ -1728,13 +1728,13 @@
     "examples": [
       {
         "hanzi": "我想找一个兼职。",
-        "pinyin": "wǒ xiǎng zhǎo yí gè jiān zhí.",
+        "pinyin": "wǒ xiǎng zhǎo yī gè jiān zhí.",
         "vi": "Mình muốn tìm một việc làm thêm.",
         "audio": "audio/teacher-a116bfd4a05d.mp3"
       },
       {
         "hanzi": "他一边学习，一边做兼职。",
-        "pinyin": "tā yì biān xué xí, yì biān zuò jiān zhí.",
+        "pinyin": "tā yī biān xué xí, yī biān zuò jiān zhí.",
         "vi": "Anh ấy vừa học vừa làm thêm.",
         "audio": "audio/teacher-cf3f1deff230.mp3"
       }

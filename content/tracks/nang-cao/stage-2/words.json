@@ -48,7 +48,7 @@
       },
       {
         "hanzi": "我先看一下汇率。",
-        "pinyin": "wǒ xiān kàn yí xià huì lǜ.",
+        "pinyin": "wǒ xiān kàn yī xià huì lǜ.",
         "vi": "Mình xem tỷ giá một chút trước.",
         "audio": "audio/teacher-187486bab9e9.mp3"
       }
@@ -130,7 +130,7 @@
     "examples": [
       {
         "hanzi": "我不用现金。",
-        "pinyin": "wǒ bú yòng xiàn jīn.",
+        "pinyin": "wǒ bù yòng xiàn jīn.",
         "vi": "Mình không dùng tiền mặt.",
         "audio": "audio/teacher-819e3ad6bb64.mp3"
       },
@@ -336,13 +336,13 @@
     "examples": [
       {
         "hanzi": "队员们一起跑步。",
-        "pinyin": "duì yuán men yì qǐ pǎo bù.",
+        "pinyin": "duì yuán men yī qǐ pǎo bù.",
         "vi": "Các đội viên cùng nhau chạy bộ.",
         "audio": "audio/teacher-b18f57c01e7d.mp3"
       },
       {
         "hanzi": "他是一个很好的队员。",
-        "pinyin": "tā shì yí gè hěn hǎo de duì yuán.",
+        "pinyin": "tā shì yī gè hěn hǎo de duì yuán.",
         "vi": "Anh ấy là một đội viên rất tốt.",
         "audio": "audio/teacher-348565e326e6.mp3"
       }
@@ -394,14 +394,14 @@
     "examples": [
       {
         "hanzi": "一个队员受伤了。",
-        "pinyin": "yí gè duì yuán shòu shāng le.",
+        "pinyin": "yī gè duì yuán shòu shāng le.",
         "vi": "Một đội viên bị thương rồi.",
         "audio": "audio/teacher-74d00441b0b7.mp3",
         "audioSlow": "audio/slow-3654155efb49.mp3"
       },
       {
         "hanzi": "跑步的时候要小心，不要受伤。",
-        "pinyin": "pǎo bù de shí hou yào xiǎo xīn, bú yào shòu shāng.",
+        "pinyin": "pǎo bù de shí hou yào xiǎo xīn, bù yào shòu shāng.",
         "vi": "Khi chạy bộ phải cẩn thận, đừng để bị thương.",
         "audio": "audio/teacher-0abe37389465.mp3",
         "audioSlow": "audio/slow-2f32407e86b2.mp3"
@@ -484,14 +484,14 @@
     "examples": [
       {
         "hanzi": "团队一共二十个人。",
-        "pinyin": "tuán duì yí gòng èr shí gè rén.",
+        "pinyin": "tuán duì yī gòng èr shí gè rén.",
         "vi": "Đoàn có tổng cộng hai mươi người.",
         "audio": "audio/teacher-f3d8b44593bd.mp3",
         "audioSlow": "audio/slow-1d5840dc1ff4.mp3"
       },
       {
         "hanzi": "我跟团队一起去很多地方。",
-        "pinyin": "wǒ gēn tuán duì yì qǐ qù hěn duō dì fang.",
+        "pinyin": "wǒ gēn tuán duì yī qǐ qù hěn duō dì fang.",
         "vi": "Mình cùng đoàn đi nhiều nơi.",
         "audio": "audio/teacher-9e1cd1fdad2d.mp3",
         "audioSlow": "audio/slow-13961908488b.mp3"
@@ -573,7 +573,7 @@
     "examples": [
       {
         "hanzi": "我买了一个纪念品。",
-        "pinyin": "wǒ mǎi le yí gè jì niàn pǐn.",
+        "pinyin": "wǒ mǎi le yī gè jì niàn pǐn.",
         "vi": "Mình đã mua một món quà lưu niệm.",
         "audio": "audio/teacher-5d0f465c9760.mp3"
       },

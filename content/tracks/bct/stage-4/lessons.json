@@ -27,7 +27,7 @@
         },
         {
           "hanzi": "预算里有运费和包装，成本不太高。",
-          "pinyin": "yù suàn lǐ yǒu yùn fèi hé bāo zhuāng, chéng běn bú tài gāo.",
+          "pinyin": "yù suàn lǐ yǒu yùn fèi hé bāo zhuāng, chéng běn bù tài gāo.",
           "vi": "Trong ngân sách có cước vận chuyển và bao bì, chi phí không quá cao.",
           "audio": "audio/teacher-38d9b9e3fb88.mp3",
           "audioSlow": "audio/slow-ab8e1353390c.mp3"
@@ -81,7 +81,7 @@
         "pinyin": "___ bú néng tài gāo, tài gāo le lì rùn tài shǎo.",
         "meaningVi": "___ không được quá cao, quá cao thì lợi nhuận sẽ quá ít.",
         "exampleHanzi": "成本不能太高，太高了利润太少。",
-        "examplePinyin": "chéng běn bú néng tài gāo, tài gāo le lì rùn tài shǎo.",
+        "examplePinyin": "chéng běn bù néng tài gāo, tài gāo le lì rùn tài shǎo.",
         "exampleVi": "chi phí không được quá cao, quá cao thì lợi nhuận sẽ quá ít.",
         "slots": {
           "promptVi": "Điền từ 'chi phí, giá vốn':",
@@ -218,7 +218,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "预算里有运费和包装，成本不太高。",
-        "pinyin": "yù suàn lǐ yǒu yùn fèi hé bāo zhuāng, chéng běn bú tài gāo.",
+        "pinyin": "yù suàn lǐ yǒu yùn fèi hé bāo zhuāng, chéng běn bù tài gāo.",
         "vi": "Trong ngân sách có cước vận chuyển và bao bì, chi phí không quá cao.",
         "mode": "shadow",
         "goalLabel": "Trình bày ngân sách",
@@ -239,14 +239,14 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "好的，我们一起努力，完成指标！",
-        "pinyin": "hǎo de, wǒ men yì qǐ nǔ lì, wán chéng zhǐ biāo!",
+        "pinyin": "hǎo de, wǒ men yī qǐ nǔ lì, wán chéng zhǐ biāo!",
         "vi": "Vâng, chúng ta cùng nỗ lực, hoàn thành chỉ tiêu!",
         "mode": "choice",
         "goalLabel": "Cam kết hoàn thành",
         "choices": [
           {
             "hanzi": "好的，我们一起努力，完成指标！",
-            "pinyin": "hǎo de, wǒ men yì qǐ nǔ lì, wán chéng zhǐ biāo!",
+            "pinyin": "hǎo de, wǒ men yī qǐ nǔ lì, wán chéng zhǐ biāo!",
             "vi": "Vâng, chúng ta cùng nỗ lực, hoàn thành chỉ tiêu!",
             "correct": true
           },
@@ -381,7 +381,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ 'chi phí': 「___不能太高。」",
         "hanziPrompt": "___不能太高。",
-        "pinyinPrompt": "___ bú néng tài gāo.",
+        "pinyinPrompt": "___ bù néng tài gāo.",
         "options": [
           {
             "label": "成本",
@@ -453,7 +453,7 @@
         "options": [
           {
             "hanzi": "成本不太高，预算也做好了。",
-            "pinyin": "chéng běn bú tài gāo, yù suàn yě zuò hǎo le.",
+            "pinyin": "chéng běn bù tài gāo, yù suàn yě zuò hǎo le.",
             "vi": "Chi phí không quá cao, ngân sách cũng làm xong rồi.",
             "correct": true
           },
@@ -489,7 +489,7 @@
           },
           {
             "hanzi": "下个季度我不上班。",
-            "pinyin": "xià gè jì dù wǒ bú shàng bān.",
+            "pinyin": "xià gè jì dù wǒ bù shàng bān.",
             "vi": "Quý sau mình không đi làm.",
             "correct": false
           },
@@ -558,7 +558,7 @@
         "id": "lt-bc-t25-3",
         "speaker": "Yubao",
         "hanzi": "预算里有运费和包装，成本不太高。",
-        "pinyin": "yù suàn lǐ yǒu yùn fèi hé bāo zhuāng, chéng běn bú tài gāo.",
+        "pinyin": "yù suàn lǐ yǒu yùn fèi hé bāo zhuāng, chéng běn bù tài gāo.",
         "vi": "Trong ngân sách có cước vận chuyển và bao bì, chi phí không quá cao.",
         "voiceRole": "male",
         "audio": "audio/male-703ba6d70f2a.mp3",
@@ -568,7 +568,7 @@
         "id": "lt-bc-t25-4",
         "speaker": "Hà",
         "hanzi": "利润也要增长，大家一起努力！",
-        "pinyin": "lì rùn yě yào zēng zhǎng, dà jiā yì qǐ nǔ lì!",
+        "pinyin": "lì rùn yě yào zēng zhǎng, dà jiā yī qǐ nǔ lì!",
         "vi": "Lợi nhuận cũng phải tăng, mọi người cùng nỗ lực nhé!",
         "voiceRole": "female",
         "audio": "audio/female-984a13fbea76.mp3",
@@ -1756,7 +1756,7 @@
           },
           {
             "hanzi": "我们只想买一个样品。",
-            "pinyin": "wǒ men zhǐ xiǎng mǎi yí gè yàng pǐn.",
+            "pinyin": "wǒ men zhǐ xiǎng mǎi yī gè yàng pǐn.",
             "vi": "Chúng tôi chỉ muốn mua một mẫu hàng.",
             "correct": false
           },
@@ -1843,7 +1843,7 @@
           },
           {
             "hanzi": "明年我们不见面了。",
-            "pinyin": "míng nián wǒ men bú jiàn miàn le.",
+            "pinyin": "míng nián wǒ men bù jiàn miàn le.",
             "vi": "Năm sau chúng ta không gặp nhau nữa.",
             "correct": false
           },
@@ -2007,7 +2007,7 @@
     "roleplay": [
       {
         "npcHanzi": "我们合作一年了，你想说什么？",
-        "npcPinyin": "wǒ men hé zuò yì nián le, nǐ xiǎng shuō shén me?",
+        "npcPinyin": "wǒ men hé zuò yī nián le, nǐ xiǎng shuō shén me?",
         "npcVi": "Chúng ta hợp tác một năm rồi, bạn muốn nói gì?",
         "promptVi": "Đề xuất nâng tầm quan hệ:",
         "options": [
@@ -2019,7 +2019,7 @@
           },
           {
             "hanzi": "我想买一件衣服。",
-            "pinyin": "wǒ xiǎng mǎi yí jiàn yī fu.",
+            "pinyin": "wǒ xiǎng mǎi yī jiàn yī fu.",
             "vi": "Mình muốn mua một bộ quần áo.",
             "correct": false
           },
@@ -2412,7 +2412,7 @@
         },
         {
           "hanzi": "我们一起干杯，展望明年！",
-          "pinyin": "wǒ men yì qǐ gān bēi, zhǎn wàng míng nián!",
+          "pinyin": "wǒ men yī qǐ gān bēi, zhǎn wàng míng nián!",
           "vi": "Chúng ta cùng nâng ly, hướng tới năm sau!",
           "audio": "audio/teacher-7075019e14d2.mp3",
           "audioSlow": "audio/slow-691ae63dda56.mp3"
@@ -2497,7 +2497,7 @@
         "pinyin": "wǒ men yì qǐ gān bēi, ___ míng nián!",
         "meaningVi": "Chúng ta cùng nâng ly, ___ năm sau!",
         "exampleHanzi": "我们一起干杯，展望明年！",
-        "examplePinyin": "wǒ men yì qǐ gān bēi, zhǎn wàng míng nián!",
+        "examplePinyin": "wǒ men yī qǐ gān bēi, zhǎn wàng míng nián!",
         "exampleVi": "Chúng ta cùng nâng ly, hướng tới năm sau!",
         "slots": {
           "promptVi": "Điền từ 'hướng tới':",
@@ -2551,7 +2551,7 @@
           },
           {
             "hanzi": "今年的业绩不太好。",
-            "pinyin": "jīn nián de yè jì bú tài hǎo.",
+            "pinyin": "jīn nián de yè jì bù tài hǎo.",
             "vi": "Thành tích năm nay không tốt lắm.",
             "correct": false
           },
@@ -2604,7 +2604,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我们一起干杯，展望明年！",
-        "pinyin": "wǒ men yì qǐ gān bēi, zhǎn wàng míng nián!",
+        "pinyin": "wǒ men yī qǐ gān bēi, zhǎn wàng míng nián!",
         "vi": "Chúng ta cùng nâng ly, hướng tới năm sau!",
         "mode": "shadow",
         "goalLabel": "Nâng ly chúc năm mới",
@@ -2638,7 +2638,7 @@
           },
           {
             "hanzi": "明年我们休息一年。",
-            "pinyin": "míng nián wǒ men xiū xi yì nián.",
+            "pinyin": "míng nián wǒ men xiū xi yī nián.",
             "vi": "Năm sau chúng ta nghỉ một năm.",
             "correct": false
           },
@@ -2685,7 +2685,7 @@
         "kind": "meaning-choice",
         "promptVi": "「我们一起干杯，展望明年」 nghĩa là gì?",
         "hanziPrompt": "我们一起干杯，展望明年",
-        "pinyinPrompt": "wǒ men yì qǐ gān bēi, zhǎn wàng míng nián",
+        "pinyinPrompt": "wǒ men yī qǐ gān bēi, zhǎn wàng míng nián",
         "options": [
           {
             "label": "Chúng ta cùng nâng ly, hướng tới năm sau",
@@ -2839,7 +2839,7 @@
         "options": [
           {
             "hanzi": "年会上先颁奖，再抽奖，大家一起干杯。",
-            "pinyin": "nián huì shang xiān bān jiǎng, zài chōu jiǎng, dà jiā yì qǐ gān bēi.",
+            "pinyin": "nián huì shang xiān bān jiǎng, zài chōu jiǎng, dà jiā yī qǐ gān bēi.",
             "vi": "Ở tiệc tất niên, trao giải trước, rồi bốc thăm, mọi người cùng nâng ly.",
             "correct": true
           },
@@ -2869,7 +2869,7 @@
         "options": [
           {
             "hanzi": "展望明年，我们一起努力，业绩更好！",
-            "pinyin": "zhǎn wàng míng nián, wǒ men yì qǐ nǔ lì, yè jì gèng hǎo!",
+            "pinyin": "zhǎn wàng míng nián, wǒ men yī qǐ nǔ lì, yè jì gèng hǎo!",
             "vi": "Hướng tới năm sau, chúng ta cùng nỗ lực, thành tích tốt hơn nữa!",
             "correct": true
           },
@@ -2954,7 +2954,7 @@
         "id": "lt-bc-t28-4",
         "speaker": "Hà",
         "hanzi": "我们一起干杯，展望明年！",
-        "pinyin": "wǒ men yì qǐ gān bēi, zhǎn wàng míng nián!",
+        "pinyin": "wǒ men yī qǐ gān bēi, zhǎn wàng míng nián!",
         "vi": "Chúng ta cùng nâng ly, hướng tới năm sau!",
         "voiceRole": "female",
         "audio": "audio/female-e064fd0543d7.mp3",

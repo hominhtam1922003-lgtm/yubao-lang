@@ -4109,7 +4109,7 @@
           },
           {
             "hanzi": "我不去开会。",
-            "pinyin": "wǒ bú qù kāi huì.",
+            "pinyin": "wǒ bù qù kāi huì.",
             "vi": "Tôi không đi họp.",
             "correct": false
           }
@@ -6053,14 +6053,14 @@
       "examples": [
         {
           "hanzi": "这条生产线一天能生产五百个产品。",
-          "pinyin": "zhè tiáo shēng chǎn xiàn yì tiān néng shēng chǎn wǔ bǎi gè chǎn pǐn.",
+          "pinyin": "zhè tiáo shēng chǎn xiàn yī tiān néng shēng chǎn wǔ bǎi gè chǎn pǐn.",
           "vi": "Dây chuyền này một ngày sản xuất được năm trăm sản phẩm.",
           "audio": "audio/teacher-539d09586ece.mp3",
           "audioSlow": "audio/slow-6cf834577238.mp3"
         },
         {
           "hanzi": "工人一天生产多少样品？",
-          "pinyin": "gōng rén yì tiān shēng chǎn duō shao yàng pǐn?",
+          "pinyin": "gōng rén yī tiān shēng chǎn duō shao yàng pǐn?",
           "vi": "Công nhân một ngày sản xuất bao nhiêu hàng mẫu?",
           "audio": "audio/teacher-1e039a2a4cbc.mp3"
         }
@@ -6078,10 +6078,10 @@
       {
         "id": "p-bc-t8-1",
         "frame": "这条___一天能生产五百个产品。",
-        "pinyin": "zhè tiáo ___ yì tiān néng shēng chǎn wǔ bǎi gè chǎn pǐn.",
+        "pinyin": "zhè tiáo ___ yī tiān néng shēng chǎn wǔ bǎi gè chǎn pǐn.",
         "meaningVi": "___ này một ngày sản xuất được năm trăm sản phẩm.",
         "exampleHanzi": "这条生产线一天能生产五百个产品。",
-        "examplePinyin": "zhè tiáo shēng chǎn xiàn yì tiān néng shēng chǎn wǔ bǎi gè chǎn pǐn.",
+        "examplePinyin": "zhè tiáo shēng chǎn xiàn yī tiān néng shēng chǎn wǔ bǎi gè chǎn pǐn.",
         "exampleVi": "Dây chuyền này một ngày sản xuất được năm trăm sản phẩm.",
         "slots": {
           "promptVi": "Chọn từ 'dây chuyền sản xuất':",
@@ -6234,7 +6234,7 @@
         "speaker": "Quản lý",
         "voiceRole": "formal",
         "hanzi": "是新的。这条生产线一天能生产很多产品。",
-        "pinyin": "shì xīn de. zhè tiáo shēng chǎn xiàn yì tiān néng shēng chǎn hěn duō chǎn pǐn.",
+        "pinyin": "shì xīn de. zhè tiáo shēng chǎn xiàn yī tiān néng shēng chǎn hěn duō chǎn pǐn.",
         "vi": "Là mới. Dây chuyền này một ngày sản xuất được rất nhiều sản phẩm.",
         "mode": "npc",
         "audio": "audio/formal-020eff961b54.mp3",
@@ -6244,7 +6244,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "工人一天生产多少样品？",
-        "pinyin": "gōng rén yì tiān shēng chǎn duō shao yàng pǐn?",
+        "pinyin": "gōng rén yī tiān shēng chǎn duō shao yàng pǐn?",
         "vi": "Công nhân một ngày sản xuất bao nhiêu hàng mẫu?",
         "mode": "tiles",
         "goalLabel": "Hỏi năng suất mỗi ngày",
@@ -6262,7 +6262,7 @@
         "speaker": "Quản lý",
         "voiceRole": "formal",
         "hanzi": "一天五百个。我们的产品很好。",
-        "pinyin": "yì tiān wǔ bǎi gè. wǒ men de chǎn pǐn hěn hǎo.",
+        "pinyin": "yī tiān wǔ bǎi gè. wǒ men de chǎn pǐn hěn hǎo.",
         "vi": "Một ngày năm trăm cái. Sản phẩm của chúng tôi rất tốt.",
         "mode": "npc",
         "audio": "audio/formal-cff609c9287e.mp3",
@@ -6321,7 +6321,7 @@
         "kind": "meaning-choice",
         "promptVi": "Câu 「这条生产线一天能生产五百个产品。」 nghĩa là gì?",
         "hanziPrompt": "这条生产线一天能生产五百个产品。",
-        "pinyinPrompt": "zhè tiáo shēng chǎn xiàn yì tiān néng shēng chǎn wǔ bǎi gè chǎn pǐn.",
+        "pinyinPrompt": "zhè tiáo shēng chǎn xiàn yī tiān néng shēng chǎn wǔ bǎi gè chǎn pǐn.",
         "options": [
           {
             "label": "Dây chuyền này một ngày sản xuất được năm trăm sản phẩm.",
@@ -6477,7 +6477,7 @@
         "options": [
           {
             "hanzi": "这条生产线一天能生产多少产品？",
-            "pinyin": "zhè tiáo shēng chǎn xiàn yì tiān néng shēng chǎn duō shao chǎn pǐn?",
+            "pinyin": "zhè tiáo shēng chǎn xiàn yī tiān néng shēng chǎn duō shao chǎn pǐn?",
             "vi": "Dây chuyền này một ngày sản xuất được bao nhiêu sản phẩm?",
             "correct": true
           },
@@ -6583,7 +6583,7 @@
         "speaker": "Quản lý",
         "voiceRole": "formal",
         "hanzi": "这条生产线一天能生产五百个产品。",
-        "pinyin": "zhè tiáo shēng chǎn xiàn yì tiān néng shēng chǎn wǔ bǎi gè chǎn pǐn.",
+        "pinyin": "zhè tiáo shēng chǎn xiàn yī tiān néng shēng chǎn wǔ bǎi gè chǎn pǐn.",
         "vi": "Dây chuyền này một ngày sản xuất được năm trăm sản phẩm.",
         "audio": "audio/formal-213c86e6c0f4.mp3",
         "audioSlow": "audio/slow-6cf834577238.mp3"

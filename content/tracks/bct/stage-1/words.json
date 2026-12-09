@@ -1477,7 +1477,7 @@
     "examples": [
       {
         "hanzi": "经理，我看一下日程。",
-        "pinyin": "jīng lǐ, wǒ kàn yí xià rì chéng.",
+        "pinyin": "jīng lǐ, wǒ kàn yī xià rì chéng.",
         "vi": "Quản lý, để tôi xem lịch trình đã.",
         "audio": "audio/teacher-49f088b0cbfd.mp3"
       },
@@ -1571,7 +1571,7 @@
       },
       {
         "hanzi": "不要推迟，好吗？",
-        "pinyin": "bú yào tuī chí, hǎo ma?",
+        "pinyin": "bù yào tuī chí, hǎo ma?",
         "vi": "Đừng hoãn nữa, được không?",
         "audio": "audio/teacher-b9ec5d20260a.mp3"
       }
@@ -1975,7 +1975,7 @@
     "examples": [
       {
         "hanzi": "这条生产线一天能生产五百个产品。",
-        "pinyin": "zhè tiáo shēng chǎn xiàn yì tiān néng shēng chǎn wǔ bǎi gè chǎn pǐn.",
+        "pinyin": "zhè tiáo shēng chǎn xiàn yī tiān néng shēng chǎn wǔ bǎi gè chǎn pǐn.",
         "vi": "Dây chuyền này một ngày sản xuất được năm trăm sản phẩm.",
         "audio": "audio/teacher-539d09586ece.mp3",
         "audioSlow": "audio/slow-6cf834577238.mp3"

@@ -27,7 +27,7 @@
         },
         {
           "hanzi": "手续费是十块钱，不贵。",
-          "pinyin": "shǒu xù fèi shì shí kuài qián, bú guì.",
+          "pinyin": "shǒu xù fèi shì shí kuài qián, bù guì.",
           "vi": "Phí thủ tục là mười tệ, không đắt.",
           "audio": "audio/teacher-4ee2ce50d595.mp3"
         }
@@ -239,7 +239,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "那我用账户转账，不用现金。",
-        "pinyin": "nà wǒ yòng zhàng hù zhuǎn zhàng, bú yòng xiàn jīn.",
+        "pinyin": "nà wǒ yòng zhàng hù zhuǎn zhàng, bù yòng xiàn jīn.",
         "vi": "Vậy mình chuyển khoản bằng tài khoản, không dùng tiền mặt.",
         "mode": "shadow",
         "goalLabel": "Chốt cách chuyển tiền",
@@ -250,7 +250,7 @@
         "speaker": "Nhân viên",
         "voiceRole": "formal",
         "hanzi": "好的，没问题。请先等一下。",
-        "pinyin": "hǎo de, méi wèn tí. qǐng xiān děng yí xià.",
+        "pinyin": "hǎo de, méi wèn tí. qǐng xiān děng yī xià.",
         "vi": "Vâng, không vấn đề gì. Xin chờ một chút ạ.",
         "mode": "npc",
         "audio": "audio/formal-f089cea9a5b9.mp3"
@@ -945,7 +945,7 @@
           },
           {
             "hanzi": "我想买一个新手机。",
-            "pinyin": "wǒ xiǎng mǎi yí gè xīn shǒu jī.",
+            "pinyin": "wǒ xiǎng mǎi yī gè xīn shǒu jī.",
             "vi": "Mình muốn mua một chiếc điện thoại mới.",
             "correct": false
           }
@@ -957,7 +957,7 @@
         "speaker": "Thợ sửa",
         "voiceRole": "male",
         "hanzi": "我先看一看，可以吗？",
-        "pinyin": "wǒ xiān kàn yí kàn, kě yǐ ma?",
+        "pinyin": "wǒ xiān kàn yī kàn, kě yǐ ma?",
         "vi": "Để mình xem qua một chút, được không?",
         "mode": "npc",
         "audio": "audio/male-a013ae19c432.mp3"
@@ -1780,7 +1780,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "有一个队员受伤了，你知道吗？",
-        "pinyin": "yǒu yí gè duì yuán shòu shāng le, nǐ zhī dào ma?",
+        "pinyin": "yǒu yī gè duì yuán shòu shāng le, nǐ zhī dào ma?",
         "vi": "Có một đội viên bị thương rồi, bạn biết không?",
         "mode": "npc",
         "audio": "audio/female-0ab6fb7cf624.mp3",
@@ -1801,7 +1801,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "明天的比赛，我们一起加油！",
-        "pinyin": "míng tiān de bǐ sài, wǒ men yì qǐ jiā yóu!",
+        "pinyin": "míng tiān de bǐ sài, wǒ men yī qǐ jiā yóu!",
         "vi": "Giải ngày mai, chúng mình cùng cố lên nhé!",
         "mode": "npc",
         "audio": "audio/female-024558cd2810.mp3",
@@ -1894,7 +1894,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ 'bị thương' vào chỗ trống:",
         "hanziPrompt": "一个队员___了。",
-        "pinyinPrompt": "yí gè duì yuán ___ le.",
+        "pinyinPrompt": "yī gè duì yuán ___ le.",
         "options": [
           {
             "label": "受伤",
@@ -2023,7 +2023,7 @@
         "options": [
           {
             "hanzi": "准备好了，我们一起加油！",
-            "pinyin": "zhǔn bèi hǎo le, wǒ men yì qǐ jiā yóu!",
+            "pinyin": "zhǔn bèi hǎo le, wǒ men yī qǐ jiā yóu!",
             "vi": "Sẵn sàng rồi, chúng mình cùng cố lên!",
             "correct": true
           },
@@ -2409,7 +2409,7 @@
         "pinyin": "qǐng ___ jí hé, bú yào chí dào.",
         "meaningVi": "Xin ___ tập trung, đừng đến muộn.",
         "exampleHanzi": "请按时集合，不要迟到。",
-        "examplePinyin": "qǐng àn shí jí hé, bú yào chí dào.",
+        "examplePinyin": "qǐng àn shí jí hé, bù yào chí dào.",
         "exampleVi": "Xin tập trung đúng giờ, đừng đến muộn.",
         "slots": {
           "promptVi": "Nhắc mọi người tập trung đúng giờ:",
@@ -2492,14 +2492,14 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "好的，我们不会迟到。",
-        "pinyin": "hǎo de, wǒ men bú huì chí dào.",
+        "pinyin": "hǎo de, wǒ men bù huì chí dào.",
         "vi": "Vâng, chúng mình sẽ không đến muộn.",
         "mode": "choice",
         "goalLabel": "Hứa đến đúng giờ",
         "choices": [
           {
             "hanzi": "好的，我们不会迟到。",
-            "pinyin": "hǎo de, wǒ men bú huì chí dào.",
+            "pinyin": "hǎo de, wǒ men bù huì chí dào.",
             "vi": "Vâng, chúng mình sẽ không đến muộn.",
             "correct": true
           },
@@ -2522,7 +2522,7 @@
         "speaker": "Hướng dẫn viên",
         "voiceRole": "formal",
         "hanzi": "今天团队一共二十个人，我们去很多地方。",
-        "pinyin": "jīn tiān tuán duì yí gòng èr shí gè rén, wǒ men qù hěn duō dì fang.",
+        "pinyin": "jīn tiān tuán duì yī gòng èr shí gè rén, wǒ men qù hěn duō dì fang.",
         "vi": "Hôm nay đoàn có tổng cộng hai mươi người, chúng ta sẽ đi nhiều nơi.",
         "mode": "npc",
         "audio": "audio/formal-397cf2617a84.mp3",
@@ -2532,7 +2532,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我们一定按时回来。",
-        "pinyin": "wǒ men yí dìng àn shí huí lai.",
+        "pinyin": "wǒ men yī dìng àn shí huí lai.",
         "vi": "Chúng mình nhất định sẽ về đúng giờ.",
         "mode": "tiles",
         "goalLabel": "Hứa quay lại đúng giờ",
@@ -2569,7 +2569,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "我想买一个纪念品送给妈妈。",
-        "pinyin": "wǒ xiǎng mǎi yí gè jì niàn pǐn sòng gěi mā ma.",
+        "pinyin": "wǒ xiǎng mǎi yī gè jì niàn pǐn sòng gěi mā ma.",
         "vi": "Mình muốn mua một món quà lưu niệm tặng mẹ.",
         "mode": "shadow",
         "goalLabel": "Nói ý định mua quà tặng mẹ",
@@ -2673,7 +2673,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ 'đúng giờ' vào chỗ trống:",
         "hanziPrompt": "请___到，不要迟到。",
-        "pinyinPrompt": "qǐng ___ dào, bú yào chí dào.",
+        "pinyinPrompt": "qǐng ___ dào, bù yào chí dào.",
         "options": [
           {
             "label": "按时",
@@ -2711,7 +2711,7 @@
         "kind": "meaning-choice",
         "promptVi": "「团队一共二十个人」 có nghĩa là gì?",
         "hanziPrompt": "团队一共二十个人",
-        "pinyinPrompt": "tuán duì yí gòng èr shí gè rén",
+        "pinyinPrompt": "tuán duì yī gòng èr shí gè rén",
         "options": [
           {
             "label": "Đoàn có tổng cộng hai mươi người",
@@ -2771,7 +2771,7 @@
         "options": [
           {
             "hanzi": "好的，我们不会迟到。",
-            "pinyin": "hǎo de, wǒ men bú huì chí dào.",
+            "pinyin": "hǎo de, wǒ men bù huì chí dào.",
             "vi": "Vâng, chúng mình sẽ không đến muộn.",
             "correct": true
           },
@@ -2783,7 +2783,7 @@
           },
           {
             "hanzi": "没关系，晚一点儿好。",
-            "pinyin": "méi guān xi, wǎn yì diǎnr hǎo.",
+            "pinyin": "méi guān xi, wǎn yī diǎnr hǎo.",
             "vi": "Không sao, muộn một chút cũng được.",
             "correct": false
           }
@@ -2884,7 +2884,7 @@
         "id": "lt-nc-t12-4",
         "speaker": "Hướng dẫn viên",
         "hanzi": "可以。团队一共二十个人，大家不要迟到。",
-        "pinyin": "kě yǐ. tuán duì yí gòng èr shí gè rén, dà jiā bú yào chí dào.",
+        "pinyin": "kě yǐ. tuán duì yī gòng èr shí gè rén, dà jiā bù yào chí dào.",
         "vi": "Được. Đoàn có tổng cộng hai mươi người, mọi người đừng đến muộn nhé.",
         "voiceRole": "formal",
         "audio": "audio/formal-61128083147b.mp3",
@@ -3471,7 +3471,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ đúng vào chỗ trống:",
         "hanziPrompt": "___的时候，最好不要出门。",
-        "pinyinPrompt": "___ de shí hou, zuì hǎo bú yào chū mén.",
+        "pinyinPrompt": "___ de shí hou, zuì hǎo bù yào chū mén.",
         "options": [
           {
             "label": "台风",
@@ -4116,7 +4116,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "不客气，我们是朋友。",
-        "pinyin": "bú kè qi wǒ men shì péng you.",
+        "pinyin": "bù kè qi wǒ men shì péng you.",
         "vi": "Không có gì, chúng mình là bạn mà.",
         "mode": "shadow",
         "goalLabel": "Đáp lời cảm ơn",
@@ -5627,7 +5627,7 @@
         "speaker": "Linh",
         "voiceRole": "female",
         "hanzi": "不客气，我们一起慢慢搬。",
-        "pinyin": "bú kè qi wǒ men yī qǐ màn màn bān.",
+        "pinyin": "bù kè qi wǒ men yī qǐ màn màn bān.",
         "vi": "Không có gì, chúng mình cùng từ từ khuân.",
         "mode": "shadow",
         "goalLabel": "Đáp lại nhẹ nhàng",

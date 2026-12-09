@@ -1354,6 +1354,127 @@ export function checkZhPolyphoneGlossAlignment({ root = DEFAULT_ROOT } = {}) {
   return { ok: errors.length === 0, checked, rulesCount: ZH_POLYPHONE_GLOSS_FORBIDDEN.length, errors };
 }
 
+// =========================================================================
+// 19. DT2-025 — Unified GB/T 16159-2012 citation-tone convention for 一/不
+//     Always write citation tone `yī` for 一 and `bù` for 不 across all ZH
+//     pinyin fields (matching 3+3 citation convention & YL-142 surface engine).
+// =========================================================================
+const YIBU_PY_TOKEN_RE = /[a-zA-ZāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüĀÁǍÀĒÉĚÈĪÍǏÌŌÓǑÒŪÚǓÙ]+/g;
+
+function alignHanziUnitsForPinyin(hanzi, pyTokens) {
+  const chars = [...String(hanzi || '')].filter((c) => /[\u4e00-\u9fff]/.test(c));
+  if (chars.length === pyTokens.length) return chars;
+  const collapsed = [];
+  for (let i = 0; i < chars.length; i += 1) {
+    if (
+      chars[i] === '儿' &&
+      collapsed.length > 0 &&
+      collapsed[collapsed.length - 1] !== '女' &&
+      collapsed[collapsed.length - 1] !== '孤' &&
+      collapsed[collapsed.length - 1] !== '婴'
+    ) {
+      collapsed[collapsed.length - 1] += '儿';
+    } else {
+      collapsed.push(chars[i]);
+    }
+  }
+  return collapsed.length === pyTokens.length ? collapsed : null;
+}
+
+export function verifyZhYiBuCitationPair(hanzi, pinyinText) {
+  const hz = String(hanzi || '');
+  const py = String(pinyinText || '');
+  if (!py) return { ok: true, issues: [] };
+  const issues = [];
+  const matches = [...py.matchAll(YIBU_PY_TOKEN_RE)];
+  const tokens = matches.map((m) => m[0].toLowerCase());
+  const units = hz ? alignHanziUnitsForPinyin(hz, tokens) : null;
+
+  if (units) {
+    for (let i = 0; i < units.length; i += 1) {
+      if (units[i] === '不' && tokens[i] === 'bú') {
+        issues.push(`DT2025_NON_CITATION_BU:pos=${i}:bú->bù`);
+      } else if (units[i] === '一' && (tokens[i] === 'yí' || tokens[i] === 'yì')) {
+        issues.push(`DT2025_NON_CITATION_YI:pos=${i}:${tokens[i]}->yī`);
+      }
+    }
+  } else {
+    if ((!hz || hz.includes('不')) && /\bbú\b/i.test(py)) {
+      issues.push('DT2025_NON_CITATION_BU:unaligned:bú->bù');
+    }
+    if (
+      (!hz || hz.includes('一')) &&
+      (/\byí\s+(?:gè|ge|gòng|dìng|yàng|cì|xià|bàn|kuài|kuàir|jiàn|fèn|duàn|jù|shù|lù|shùn|zhì|xiàng|tào|bù|huì|huìr|zhèn|fān|zhòng)\b/i.test(py) ||
+        /\byì\s+(?:qǐ|bān|biān|zhí|xiē|diǎn|diǎnr|tiān|nián|zhǒng|zhāng|bǎi|qiān|wàn|běn|bēi|tiáo|zhī|zhǐ|gèng|tóng|shēng|kǒu|shǒu|xīn|zǎo|wǎn|shí|xīng|fēn|mǐ|gōng|liǎng|chǎng|jiā|bù|qún|zuò|pái|duī|píng|wǎn|pán|háng|kē|máo|jiǎo|duǒ|fēng|bǎ|tái|liàng|jià|sōu|dòng|suǒ|shǒu|piān|jié|mén|táng|cì|huí|biàn|zhèn|fān|tàng|dùn|yǎn|xià)\b/i.test(py))
+    ) {
+      issues.push('DT2025_NON_CITATION_YI:unaligned:yí/yì->yī');
+    }
+  }
+  return { ok: issues.length === 0, issues };
+}
+
+export function checkZhYiBuSandhiConvention({ root = DEFAULT_ROOT } = {}) {
+  const errors = [];
+  let checked = 0;
+  const zhFiles = [];
+  const walk = (d) => {
+    if (!fs.existsSync(d)) return;
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) {
+        if (e.name === 'en' || e.name === 'ja') continue;
+        walk(p);
+      } else if (e.name.endsWith('.json') && e.name !== 'radicals.json' && e.name !== 'vi-traps.json') {
+        zhFiles.push(p);
+      }
+    }
+  };
+  walk(path.join(root, 'content'));
+
+  const PAIR_KEYS = [
+    ['hanzi', 'pinyin'],
+    ['w', 'pinyin'],
+    ['pattern', 'pinyin'],
+    ['exampleHanzi', 'examplePinyin'],
+    ['hanziPrompt', 'pinyinPrompt'],
+    ['npcHanzi', 'npcPinyin'],
+    ['passage', 'passagePinyin'],
+  ];
+
+  for (const abs of zhFiles) {
+    const rel = path.relative(root, abs).replace(/\\/g, '/');
+    const data = JSON.parse(fs.readFileSync(abs, 'utf8'));
+    const scan = (node, id) => {
+      if (Array.isArray(node)) {
+        node.forEach((v) => scan(v, id));
+        return;
+      }
+      if (!node || typeof node !== 'object') return;
+      const nid = node.id || id;
+      const handled = new Set();
+      for (const [hk, pk] of PAIR_KEYS) {
+        if (typeof node[pk] === 'string' && typeof node[hk] === 'string') {
+          handled.add(pk);
+          checked += 1;
+          const res = verifyZhYiBuCitationPair(node[hk], node[pk]);
+          if (!res.ok) errors.push({ file: rel, id: nid, field: pk, hanzi: node[hk], pinyin: node[pk], issues: res.issues });
+        }
+      }
+      for (const pk of ['pinyin', 'examplePinyin', 'pinyinPrompt', 'npcPinyin', 'passagePinyin']) {
+        if (!handled.has(pk) && typeof node[pk] === 'string') {
+          checked += 1;
+          const ctxH = node.hanzi || node.target || node.answer || node.expectedHanzi || '';
+          const res = verifyZhYiBuCitationPair(ctxH, node[pk]);
+          if (!res.ok) errors.push({ file: rel, id: nid, field: pk, hanzi: ctxH, pinyin: node[pk], issues: res.issues });
+        }
+      }
+      for (const v of Object.values(node)) scan(v, nid);
+    };
+    scan(data, null);
+  }
+  return { ok: errors.length === 0, checked, convention: 'citation-tone (一=yī, 不=bù; surface computed by YL-142)', errors };
+}
+
 export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2017 = checkEnIpaAgainstCmudict({ root });
   const yl028 = checkZhPinyinIntegrity({ root });
@@ -1373,12 +1494,13 @@ export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2038 = checkEnWeekdayCapitalization({ root });
   const dt2044 = checkNoSentinelFrequencies({ root });
   const yl023 = checkZhPolyphoneGlossAlignment({ root });
+  const dt2025 = checkZhYiBuSandhiConvention({ root });
 
   const ok =
     dt2017.ok && yl028.ok && yl029.ok && dt2030.ok && yl073.ok &&
     dt2032.ok && dt2034.ok && dt2035.ok && yl046.ok && yl048.ok &&
-    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok && dt2038.ok && dt2044.ok && yl023.ok;
-  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024, dt2038, dt2044, yl023 };
+    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok && dt2038.ok && dt2044.ok && yl023.ok && dt2025.ok;
+  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024, dt2038, dt2044, yl023, dt2025 };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -1404,6 +1526,7 @@ if (isMain) {
     dt2038_enWeekdays: { checked: res.dt2038.checked, errors: res.dt2038.errors.length },
     dt2044_sentinelFreq: { checked: res.dt2044.checked, errors: res.dt2044.errors.length },
     yl023_polyphoneGloss: { checked: res.yl023.checked, rules: res.yl023.rulesCount, errors: res.yl023.errors.length },
+    dt2025_yiBuCitation: { checked: res.dt2025.checked, convention: res.dt2025.convention, errors: res.dt2025.errors.length },
   }, null, 2));
   if (!res.ok) {
     if (res.dt2017.errors.length) console.error('[DT2-017 errors]:', res.dt2017.errors.slice(0, 15));

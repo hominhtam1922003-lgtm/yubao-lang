@@ -48,7 +48,7 @@
       },
       {
         "hanzi": "这个指标不太高。",
-        "pinyin": "zhè gè zhǐ biāo bú tài gāo.",
+        "pinyin": "zhè gè zhǐ biāo bù tài gāo.",
         "vi": "Chỉ tiêu này không quá cao.",
         "audio": "audio/teacher-a8b3298975aa.mp3"
       }
@@ -129,7 +129,7 @@
     "examples": [
       {
         "hanzi": "这个产品的成本不太高。",
-        "pinyin": "zhè gè chǎn pǐn de chéng běn bú tài gāo.",
+        "pinyin": "zhè gè chǎn pǐn de chéng běn bù tài gāo.",
         "vi": "Giá vốn của sản phẩm này không quá cao.",
         "audio": "audio/teacher-371ff5434a88.mp3",
         "audioSlow": "audio/slow-f5eade5f4113.mp3"
@@ -401,7 +401,7 @@
       },
       {
         "hanzi": "我们要共赢，不要让步太多。",
-        "pinyin": "wǒ men yào gòng yíng, bú yào ràng bù tài duō.",
+        "pinyin": "wǒ men yào gòng yíng, bù yào ràng bù tài duō.",
         "vi": "Chúng ta cần cùng thắng, đừng nhượng bộ quá nhiều.",
         "audio": "audio/teacher-2c1395ad60c3.mp3",
         "audioSlow": "audio/slow-277a760c6caf.mp3"
@@ -432,7 +432,7 @@
       },
       {
         "hanzi": "合作一年了，我们加深了合作。",
-        "pinyin": "hé zuò yì nián le, wǒ men jiā shēn le hé zuò.",
+        "pinyin": "hé zuò yī nián le, wǒ men jiā shēn le hé zuò.",
         "vi": "Hợp tác một năm rồi, chúng ta đã làm sâu sắc thêm quan hệ hợp tác.",
         "audio": "audio/teacher-a229101fad60.mp3",
         "audioSlow": "audio/slow-cbce673198a4.mp3"
@@ -573,7 +573,7 @@
     "examples": [
       {
         "hanzi": "我们一起展望明年。",
-        "pinyin": "wǒ men yì qǐ zhǎn wàng míng nián.",
+        "pinyin": "wǒ men yī qǐ zhǎn wàng míng nián.",
         "vi": "Chúng ta cùng hướng tới năm sau.",
         "audio": "audio/teacher-9059c4147b10.mp3"
       },

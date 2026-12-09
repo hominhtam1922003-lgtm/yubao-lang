@@ -109,7 +109,7 @@
         "pinyin": "wǒ men yì qǐ miàn duì ___.",
         "meaningVi": "Chúng mình cùng đối mặt với ___.",
         "exampleHanzi": "我们一起面对挑战。",
-        "examplePinyin": "wǒ men yì qǐ miàn duì tiǎo zhàn.",
+        "examplePinyin": "wǒ men yī qǐ miàn duì tiǎo zhàn.",
         "exampleVi": "Chúng mình cùng đối mặt với thử thách.",
         "slots": {
           "promptVi": "Điền từ đúng vào chỗ trống:",
@@ -258,7 +258,7 @@
         "speaker": "Yubao",
         "voiceRole": "male",
         "hanzi": "谢谢你，我会一直努力，在成长中面对挑战。",
-        "pinyin": "xiè xie nǐ, wǒ huì yì zhí nǔ lì, zài chéng zhǎng zhōng miàn duì tiǎo zhàn.",
+        "pinyin": "xiè xie nǐ, wǒ huì yī zhí nǔ lì, zài chéng zhǎng zhōng miàn duì tiǎo zhàn.",
         "vi": "Cảm ơn bạn, mình sẽ tiếp tục cố gắng, trong quá trình trưởng thành sẽ đối mặt với thử thách.",
         "mode": "shadow",
         "audio": "audio/male-f970c7d004a2.mp3",
@@ -424,7 +424,7 @@
         "options": [
           {
             "hanzi": "我慢慢来，一直努力。",
-            "pinyin": "wǒ màn màn lái, yì zhí nǔ lì.",
+            "pinyin": "wǒ màn màn lái, yī zhí nǔ lì.",
             "vi": "Mình từng bước một, tiếp tục cố gắng.",
             "correct": true
           },
