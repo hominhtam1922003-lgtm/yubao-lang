@@ -219,18 +219,18 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-056 | Họ ghi localStorage nuốt lỗi 100% im lặng: tiến độ EN/JA + ngân hàng lỗi mất nga | A |  | ĐÃ ĐÓNG |
 | DT2-057 | Merge đồng bộ kiểu max/union làm HỒI SINH tiền tệ đã tiêu, không thu hồi được gì | A |  | ĐÃ ĐÓNG |
 | DT2-058 | Backup đám mây hỏng/không qua kiểm hợp lệ bị ghi đè bằng local trơn trong lúc đồ | A |  | ĐÃ ĐÓNG |
-| DT2-059 | Clamp sanitize cắt trúng số dư HỢP LỆ của người học nặng, rồi ghi ngược giá trị  | A |  | CHỜ NGHIỆM THU |
+| DT2-059 | Clamp sanitize cắt trúng số dư HỢP LỆ của người học nặng, rồi ghi ngược giá trị  | A |  | ĐÃ ĐÓNG |
 | DT2-060 | Streak freeze mua được bằng gems nhưng KHÔNG có đường tiêu thụ — tính năng giữ c | B |  | CHƯA LÀM |
 | DT2-061 | Nút "Hồi ngay" Tim ở ZH nạp đầy MIỄN PHÍ — thiếu hẳn lệnh trừ gems mà EN/JA có | B |  | CHƯA LÀM |
 | DT2-062 | Hết Tim ở ZH không chặn gì — chỉ hiện banner, trong khi EN/JA chặn cứng bằng màn | B |  | CHƯA LÀM |
 | DT2-063 | Nhãn thưởng trên UI lệch với thứ được cộng thật: toast rương ZH ghi "+25 Xu" như | B |  | CHƯA LÀM |
 | DT2-064 | Theta IRT không có vòng đời: không đường reset trong production, không khoá theo | A |  | CHỜ NGHIỆM THU |
 | DT2-065 | XP Boost chạy theo thời gian thực từ lúc kích hoạt nhưng không áp cho bài đang h | B |  | CHƯA LÀM |
-| DT2-066 | Vòng farm XP/gems không giới hạn: không trần ngày, không chống trùng theo bài, c | A |  | CHỜ NGHIỆM THU |
+| DT2-066 | Vòng farm XP/gems không giới hạn: không trần ngày, không chống trùng theo bài, c | A |  | ĐÃ ĐÓNG |
 | DT2-067 | Phủ tiến độ quest ngày lệch hệ thống: ôn FSRS, thi thử, Match/Radio/Stories ZH v | A |  | CHỜ NGHIỆM THU |
 | DT2-068 | Kế toán XP phiên ôn FSRS mất đối xứng: thoát giữa chừng mất sạch XP phiên (trạng | A |  | CHỜ NGHIỆM THU |
-| DT2-069 | Trần nhận thưởng quest ngày chỉ theo THIẾT BỊ, không theo tài khoản + khoá ngày  | A |  | CHỜ NGHIỆM THU |
-| DT2-070 | Năm cơ chế nữa khoá cứng vào đồng hồ máy (streak, boost, XP tuần, XP ngày, thẻ F | A |  | CHỜ NGHIỆM THU |
+| DT2-069 | Trần nhận thưởng quest ngày chỉ theo THIẾT BỊ, không theo tài khoản + khoá ngày  | A |  | ĐÃ ĐÓNG |
+| DT2-070 | Năm cơ chế nữa khoá cứng vào đồng hồ máy (streak, boost, XP tuần, XP ngày, thẻ F | A |  | ĐÃ ĐÓNG |
 | DT2-071 | Kinh tế gems lạm phát cấu trúc: nguồn ~800–900/tuần ở nhịp học thật, toàn repo c | A |  | CHỜ NGHIỆM THU |
 | DT2-072 | "Chữ ký chống sửa" điểm thi thử + envelope backup là FNV-1a với salt ghi cứng tr | K |  | ĐÃ ĐÓNG |
 | DT2-073 | Yubao Score (kèm nhãn tương đương chứng chỉ HSK 4+ · B2 · N3+) tính từ danh sách | A |  | CHỜ NGHIỆM THU |
@@ -244,3 +244,12 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-081 | Band support tự bật lại pinyin/gợi ý đè lựa chọn tay của người dùng (ZH: lặp lại | B |  | CHƯA LÀM |
 | DT2-082 | Chip streak hiển thị chuỗi cũ sau ngày nghỉ — trường lưu sẵn không được tính lại | B |  | CHƯA LÀM |
 | DT2-083 | Nút "tắt bài nói 1 giờ" ngay trong bài không lọc lại queue của chính phiên đang  | B |  | CHƯA LÀM |
+
+## Ghi chú nghiệm thu lượt 4 (Gaia, 09/12/2026 — snapshot b5c56a9)
+
+- **DT2-059 — ĐÃ ĐÓNG:** clamp sanitize nâng lên 5.000.000 XP / 500.000 Ngọc; bản đọc bị clamp gắn cờ `wasClamped` và sync từ chối ghi ngược lên cloud (mã `cloud-backup-clamped`, 0 lần ghi, cloud nguyên byte). Probe độc lập: backup 600.000 XP / 60.000 Ngọc khôi phục + sync giữ nguyên; 10^9 bị kẹp đúng trần mới.
+- **DT2-066 — ĐÃ ĐÓNG:** trần + dedup tại điểm nghẽn `recordStudyActivity` (trần ngày 600 XP / 35 Ngọc, review 120 XP/ngày, lặp bài lần 2 = 25% XP + 0 Ngọc, lần 3+ = 0; placement 1 lần/ngôn ngữ 0 Ngọc; boost miễn phí từ legendary 1 lần/ngày); 18/18 điểm gọi production truyền `activityKey` + `source`; Review chỉ trả cho thẻ đến hạn theo đồng hồ tin cậy. Probe độc lập của Gaia: kênh farm mạnh nhất cũ (Review kho 60, nhịp 2s/thẻ) sụp từ 41.850 Ngọc/giờ xuống 12 Ngọc/giờ; legendary x10 lần còn 394 XP / 31 Ngọc.
+- **DT2-069 — ĐÃ ĐÓNG:** `claimedIds` vào `LangCloudBackup.dailyQuests` (export/merge/import theo tài khoản), khoá ngày theo đồng hồ tin cậy; máy B đăng nhập cùng tài khoản không nhận trùng; chỉnh đồng hồ ±3 ngày không reset trần ngày.
+- **DT2-070 — ĐÃ ĐÓNG:** `trustedClock` — neo server (Firestore `serverUpdatedAt`), tiến theo đồng hồ đơn điệu `performance.now()`, vạch cao nhất đã thấy lưu bền; áp cho streak, XP ngày, XP tuần, boost (kèm kẹp mốc boost tương lai khi merge), FSRS due và snooze bài nói. Test ±3 ngày: streak/XP ngày/XP tuần/queue due không đổi, boost/snooze hết hạn theo thời lượng thật.
+- **DT2-071 — GIỮ CHỜ NGHIỆM THU (chưa đạt):** phần nguồn đạt (quest 70 → 40 Ngọc/ngày, Ngọc = XP/10 thay XP/4, trần ngày; hồi Tim miễn phí còn trả thưởng đã bịt: 0 Ngọc, XP ≤ 10, ≤ 2 lần/ngày; mô phỏng nguồn tuần ~297 so với 800–900 cũ). THIẾU: hai sink mới (`buyXpBoostWithGems` 80 Ngọc, `buyPracticePassWithGems` 60 Ngọc) có **0 điểm gọi production** — mới ở tầng service + test, chưa có đường UI nào cho người dùng mua; tỉ lệ sink/nguồn 35–85% công bố chỉ đo bằng mô phỏng qua các hàm chưa nối dây. Yêu cầu: nối UI cho ít nhất các sink đã làm (hoặc một sink lặp lại được khác) rồi nghiệm thu lại.
+- **Phần CI của Khối K (commit 1c77af4, thuộc DT2-040 đã đóng):** trần riêng của test DT2-040 nâng 20_000 → 60_000 ms kèm ghi chú lý do trong code; full `npm test` trên máy Gaia: 104/104 test, 21 file — hai lượt liên tiếp xanh sạch (62,45s và 62,04s, exit 0; test DT2-040 chạy 39,9s ở lượt cuối, vượt trần cũ 20s nên bản vá là cần thiết thật). Món nợ trần test khép.
