@@ -9,6 +9,7 @@ import {
   listAttemptEventsForScope,
   MAX_SESSION_SUMMARY_WEAKNESSES,
 } from './attemptLogService';
+import { compactOldAttemptLogs } from './attemptLogCompactor';
 import { clearAllDbStores, resetDbHandle } from './db';
 import {
   classifyAttemptErrorCode,
@@ -499,5 +500,137 @@ describe('YL-145: Bot lỗi GĐ1 — attemptLog + phân loại 4 tầng + tổng
         expect(taughtIds.has(dId)).toBe(true);
       }
     }
+  });
+
+  it('Hồi quy YL-145 (dayKey backdate): sự kiện gieo ts quá khứ đóng đúng dayKey quá khứ, tách buổi chuẩn và gom đúng monthKey khi nén (YL-146)', async () => {
+    const june15Ts = Date.UTC(2026, 5, 15, 9, 0, 0); // 2026-06-15
+    const june18Ts = Date.UTC(2026, 5, 18, 14, 30, 0); // 2026-06-18
+    const aug05Ts = Date.UTC(2026, 7, 5, 10, 0, 0); // 2026-08-05
+    const nowDec09Ts = Date.UTC(2026, 11, 9, 12, 0, 0); // 2026-12-09 (> 90 ngày sau cả 3 mốc)
+
+    const ev1 = await appendAttemptEvent({
+      sessionId: 'sess_backdate_1',
+      lang: 'zh',
+      itemId: 'zh_bd_1',
+      wordId: 'zh_w1',
+      kind: 'tone-pair',
+      chosen: 'mài',
+      expected: 'mǎi',
+      correct: false,
+      diagTag: 'tone-only',
+      detail: '3->4',
+      ts: june15Ts,
+    });
+    const ev2 = await appendAttemptEvent({
+      sessionId: 'sess_backdate_1',
+      lang: 'zh',
+      itemId: 'zh_bd_2',
+      wordId: 'zh_w1',
+      kind: 'tone-pair',
+      chosen: 'mài',
+      expected: 'mǎi',
+      correct: false,
+      diagTag: 'tone-only',
+      detail: '3->4',
+      ts: june15Ts + 15_000,
+    });
+    const ev3 = await appendAttemptEvent({
+      sessionId: 'sess_backdate_2',
+      lang: 'zh',
+      itemId: 'zh_bd_3',
+      wordId: 'zh_w2',
+      kind: 'tone-pair',
+      chosen: 'mài',
+      expected: 'mǎi',
+      correct: false,
+      diagTag: 'tone-only',
+      detail: '3->4',
+      ts: june18Ts,
+    });
+    const ev4 = await appendAttemptEvent({
+      sessionId: 'sess_backdate_3',
+      lang: 'zh',
+      itemId: 'zh_bd_4',
+      wordId: 'zh_w2',
+      kind: 'tone-pair',
+      chosen: 'mǎi',
+      expected: 'mài',
+      correct: true,
+      diagTag: 'tone-only',
+      detail: '3->4',
+      ts: aug05Ts,
+    });
+
+    // Bắt lỗi cũ: trước vá, getTrustedIsoDate(new Date(ts)) bỏ qua đối số -> đóng dấu ngày hiện tại
+    expect(ev1.dayKey).toBe('2026-06-15');
+    expect(ev2.dayKey).toBe('2026-06-15');
+    expect(ev3.dayKey).toBe('2026-06-18');
+    expect(ev4.dayKey).toBe('2026-08-05');
+
+    // Phân buổi & xác nhận điểm yếu dựa trên sự kiện backdate (3 sai qua 2 buổi khác ngày)
+    const evalRes = evaluateWeaknessConfirmation([ev1, ev2, ev3, ev4], 'zh.listen.tone.3->4');
+    expect(evalRes.confirmed).toBe(true);
+    expect(evalRes.distinctWrongSessions).toBe(2);
+
+    // Ca sắc bén bắt lỗi cũ: 2 buổi chỉ cách nhau 10 phút (<30p) nhưng vắt qua 00:00 UTC (2026-06-15 vs 2026-06-16)
+    // Nếu dayKey bị đóng dấu ngày hiện tại (bug cũ), cả 2 đều trùng dayKey nên distinctWrongSessions bị tụt còn 1!
+    const lateJune15 = await appendAttemptEvent({
+      sessionId: 'sess_midnight_a',
+      lang: 'zh',
+      itemId: 'zh_mid_1',
+      wordId: 'zh_w1',
+      kind: 'tone-pair',
+      chosen: 'mài',
+      expected: 'mǎi',
+      correct: false,
+      diagTag: 'tone-only',
+      detail: '3->2',
+      ts: Date.UTC(2026, 5, 15, 23, 55, 0),
+    });
+    const earlyJune16 = await appendAttemptEvent({
+      sessionId: 'sess_midnight_b',
+      lang: 'zh',
+      itemId: 'zh_mid_2',
+      wordId: 'zh_w1',
+      kind: 'tone-pair',
+      chosen: 'mài',
+      expected: 'mǎi',
+      correct: false,
+      diagTag: 'tone-only',
+      detail: '3->2',
+      ts: Date.UTC(2026, 5, 16, 0, 5, 0),
+    });
+    const earlyJune16b = await appendAttemptEvent({
+      sessionId: 'sess_midnight_b',
+      lang: 'zh',
+      itemId: 'zh_mid_3',
+      wordId: 'zh_w1',
+      kind: 'tone-pair',
+      chosen: 'mài',
+      expected: 'mǎi',
+      correct: false,
+      diagTag: 'tone-only',
+      detail: '3->2',
+      ts: Date.UTC(2026, 5, 16, 0, 6, 0),
+    });
+    expect(lateJune15.dayKey).toBe('2026-06-15');
+    expect(earlyJune16.dayKey).toBe('2026-06-16');
+    const midnightEval = evaluateWeaknessConfirmation([lateJune15, earlyJune16, earlyJune16b], 'zh.listen.tone.3->2');
+    expect(midnightEval.distinctWrongSessions).toBe(2);
+    expect(midnightEval.confirmed).toBe(true);
+
+    // Nén 90 ngày phải gom đúng monthKey quá khứ ('2026-06' và '2026-08'), KHÔNG dồn vào tháng hiện tại
+    const compactRes = await compactOldAttemptLogs({ nowMs: nowDec09Ts });
+    expect(compactRes.compactedCount).toBe(7);
+    const months = Array.from(new Set(compactRes.monthlyRollups.map((r) => r.monthKey))).sort();
+    expect(months).toEqual(['2026-06', '2026-08']);
+    const juneTone34 = compactRes.monthlyRollups.find((r) => r.monthKey === '2026-06' && r.diagCode === 'zh.listen.tone.3->4')!;
+    const juneTone32 = compactRes.monthlyRollups.find((r) => r.monthKey === '2026-06' && r.diagCode === 'zh.listen.tone.3->2')!;
+    const augRollup = compactRes.monthlyRollups.find((r) => r.monthKey === '2026-08')!;
+    expect(juneTone34.wrong).toBe(3);
+    expect(juneTone34.attempts).toBe(3);
+    expect(juneTone32.wrong).toBe(3);
+    expect(augRollup.attempts).toBe(1);
+    expect(augRollup.wrong).toBe(0);
   });
 });
