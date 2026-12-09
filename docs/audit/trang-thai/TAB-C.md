@@ -2,7 +2,16 @@
 
 > **Tuân thủ Luật Bảng Mới:** Tab C chỉ ghi trạng thái, số đo cổng kiểm, hash commit & bàn giao vào tệp này; **KHÔNG sửa trực tiếp `docs/audit/BANG-TRANG-THAI.md`** (chỉ Gaia tổng hợp và lật `ĐÃ ĐÓNG` vào bảng chính).
 
-- **Cập nhật lần cuối:** 09/12/2026 (~21:18)
+- **Cập nhật lần cuối:** 09/12/2026 (~21:24)
+
+---
+
+## 0. Chốt 2 mục treo đợt trước (kèm số đo xác nhận)
+
+| Mục | Kết luận | Số đo thực tế & xử lý | Commit / Hồ sơ |
+|---|---|---|---|
+| **(a) Âm `二` của `DT2-016`** (`w-093`, `public/audio/teacher-4089c1e626c9.mp3`) | **ĐÃ ĐẠT (`CHỜ NGHIỆM THU`)** | Bản trên đĩa MD5 **`EE6A54C22FBE0224165A197611C775A9`** (4.076B, `0,414s`, `-18,85 dBFS`, `zh-TW-HsiaoChenNeural -12% '二。'`, đã đẩy lên `origin/main` từ `8408bca0`). **F0 lõi `-6 dB` (15 khung `0,10→0,24s`, YIN):** rơi đơn điệu **`258,1 → 188,2 Hz`**, **`Q1→Q3 = -5,19 st`**, **`delta = -5,47 st`**, **`linearDrop = -6,73 st`** (lõi `-12 dB` 17 khung: `Q1→Q3 = -5,20 st`; không còn phẳng `-0,4 st`). **Whisper khoá `zh`:** raw = **`'2'`**, prompted = **`'二，'`**. Đã đối chuẩn thêm 4 giọng `zh-CN` (`Xiaoxiao/Xiaoyi/Yunjian/Yunxi` đều trượt Whisper `'R'`/`'啊'` hoặc phẳng/đi lên) nên giữ bản `EE6A54C2`, không đốt thêm lượt sinh. *(8/9 mục còn lại đã ĐẠT lượt 11.)* | `8408bca0` + `985ad181` · `docs/audit/dt2-016-er-f0-final-dossier.json` |
+| **(b) Kiểm GIÁ TRỊ cách đọc Anh/Nhật theo mẫu (100 EN + 100 JA)** | **ĐÃ ĐẠT (`CHỜ NGHIỆM THU`)** | Mẫu phân tầng ngẫu nhiên 25 từ/chặng × 4 chặng (`seed = 2026120912`):<br>• **Tiếng Anh (100 từ vs `CMUdict` + chuẩn GenAm Oxford/MW):** tỉ lệ lệch trọng âm = **`0/100 (0,0%)`**, tỉ lệ lỗi IPA thật = **`0/100 (0,0%)`**.<br>• **Tiếng Nhật (100 từ vs `UniDic-lite` + `pykakasi` + Hepburn):** tỉ lệ lệch `text→reading` = **`0/100 (0,0%)`**, lệch romaji = **`0/100 (0,0%)`**, lỗi furigana câu ví dụ = **`0/100 (0,0%)`**.<br>• **Đã sửa mở rộng:** quét trọng âm toàn kho **1.314 từ EN**, sửa **2 mục** lạc chuẩn UK→GenAm (`multitask` `/ˌmʌltiˈtɑːsk/→/ˌmʌltiˈtæsk/`, `renaissance` `/rɪˈneɪsəns/→/ˈrenəsɑːns/`). | `28da12c8` · `docs/audit/en-ja-100-reading-value-audit.json` |
 
 ---
 
