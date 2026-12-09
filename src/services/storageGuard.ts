@@ -26,6 +26,10 @@ export interface StorageDiagnostics {
   writeFailureCount: number;
   idbWriteFailureCount: number;
   degraded: boolean;
+  /** True khi heuristic phát hiện Safari/WebKit đang chạy Duyệt riêng tư với quota tạm < 120 MiB (YL-055 / YL-084). */
+  suspectedPrivateMode: boolean;
+  /** True khi tỉ lệ sử dụng dung lượng trình duyệt >= 80% (YL-084 / YL-056). */
+  quotaPressureHigh: boolean;
   ramBufferKeys: string[];
   lastFailure: StorageWriteFailure | null;
 }
@@ -34,6 +38,8 @@ const ramBuffer = new Map<string, string>();
 const dirtyRamKeys = new Set<string>();
 let writeFailureCount = 0;
 let idbWriteFailureCount = 0;
+let suspectedPrivateMode = false;
+let quotaPressureHigh = false;
 let lastFailure: StorageWriteFailure | null = null;
 const diagListeners = new Set<(diag: StorageDiagnostics) => void>();
 
@@ -54,6 +60,8 @@ export function getStorageDiagnostics(): StorageDiagnostics {
     writeFailureCount,
     idbWriteFailureCount,
     degraded: writeFailureCount > 0 || idbWriteFailureCount > 0 || dirtyRamKeys.size > 0,
+    suspectedPrivateMode,
+    quotaPressureHigh,
     ramBufferKeys: Array.from(dirtyRamKeys),
     lastFailure,
   };
@@ -70,6 +78,8 @@ export function resetStorageDiagnosticsForTests(): void {
   dirtyRamKeys.clear();
   writeFailureCount = 0;
   idbWriteFailureCount = 0;
+  suspectedPrivateMode = false;
+  quotaPressureHigh = false;
   lastFailure = null;
 }
 
@@ -410,8 +420,130 @@ export interface StorageQuotaPurgeResult {
   deletedCaches: string[];
 }
 
+/** Nhận diện lỗi đầy bộ nhớ / QuotaExceededError chuẩn đa trình duyệt (Chrome, Safari, Firefox — YL-084). */
+export function isQuotaExceededError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const e = err as { name?: string; code?: number; message?: string };
+  return (
+    e.name === 'QuotaExceededError' ||
+    e.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+    e.code === 22 ||
+    e.code === 1014 ||
+    /quota|storage full|disk full/i.test(String(e.message ?? ''))
+  );
+}
+
+const SAFARI_PRIVATE_QUOTA_THRESHOLD_BYTES = 120 * 1024 * 1024; // 120 MiB
+
+function isWebKitOrSafariUa(ua: string): boolean {
+  if (!ua) return false;
+  const hasSafari = /Safari/i.test(ua);
+  const isOtherEngine = /Chrome|Chromium|CriOS|Edg|EdgiOS|Firefox|FxiOS|OPR|OPiOS|Android/i.test(ua);
+  const isIosWebKit = /iPhone|iPad|iPod/i.test(ua) && /AppleWebKit/i.test(ua);
+  return (hasSafari && !isOtherEngine) || isIosWebKit;
+}
+
+export interface StorageEphemeralityProbeResult {
+  supported: boolean;
+  usageBytes: number;
+  quotaBytes: number;
+  usageRatio: number;
+  suspectedPrivateMode: boolean;
+  quotaPressureHigh: boolean;
+  purgedMediaCaches: boolean;
+}
+
+/**
+ * Thăm dò nền phát hiện Duyệt riêng tư Safari iOS 17+ (`quota < 120 MiB` trên WebKit — YL-055)
+ * và áp lực bộ nhớ `>= 80%` (tự động xả cache media tĩnh bảo vệ tiến độ — YL-084 / YL-056).
+ */
+export async function probeStorageEphemerality(opts?: {
+  userAgent?: string;
+  storageApi?: { estimate?: () => Promise<{ usage?: number; quota?: number }> } | null;
+  cachesApi?: { delete: (cacheName: string) => Promise<boolean> } | null;
+  pressureThreshold?: number;
+}): Promise<StorageEphemeralityProbeResult> {
+  const threshold = Number(opts?.pressureThreshold ?? 0.8);
+  const ua =
+    typeof opts?.userAgent === 'string'
+      ? opts.userAgent
+      : typeof navigator !== 'undefined' && typeof navigator.userAgent === 'string'
+        ? navigator.userAgent
+        : '';
+  const storageApi =
+    opts?.storageApi !== undefined
+      ? opts.storageApi
+      : typeof navigator !== 'undefined'
+        ? (navigator as unknown as { storage?: { estimate?: () => Promise<{ usage?: number; quota?: number }> } }).storage
+        : null;
+
+  if (!storageApi || typeof storageApi.estimate !== 'function') {
+    return {
+      supported: false,
+      usageBytes: 0,
+      quotaBytes: 0,
+      usageRatio: 0,
+      suspectedPrivateMode,
+      quotaPressureHigh,
+      purgedMediaCaches: false,
+    };
+  }
+
+  try {
+    const est = await storageApi.estimate();
+    const usageBytes = Math.max(0, Number(est?.usage ?? 0) || 0);
+    const quotaBytes = Math.max(0, Number(est?.quota ?? 0) || 0);
+    let usageRatio = quotaBytes > 0 ? Number((usageBytes / quotaBytes).toFixed(4)) : 0;
+
+    // Chỉ bật suspectedPrivateMode trên Safari/WebKit khi quota bị kẹp dưới 120 MiB (0 dương tính giả trên Chrome Desktop / Safari thường)
+    suspectedPrivateMode =
+      isWebKitOrSafariUa(ua) && quotaBytes > 0 && quotaBytes < SAFARI_PRIVATE_QUOTA_THRESHOLD_BYTES;
+
+    let purgedMediaCaches = false;
+    if (usageRatio >= threshold) {
+      quotaPressureHigh = true;
+      const purgeRes = await checkQuotaAndPurgeMediaCaches({
+        threshold,
+        storageApi,
+        cachesApi: opts?.cachesApi,
+      });
+      purgedMediaCaches = purgeRes.purged;
+      // Đọc lại estimate sau khi xả cache để cập nhật trạng thái áp lực thật
+      const after = await storageApi.estimate().catch(() => est);
+      const afterUsage = Math.max(0, Number(after?.usage ?? usageBytes) || 0);
+      const afterQuota = Math.max(0, Number(after?.quota ?? quotaBytes) || 0);
+      usageRatio = afterQuota > 0 ? Number((afterUsage / afterQuota).toFixed(4)) : usageRatio;
+      quotaPressureHigh = usageRatio >= threshold;
+    } else {
+      quotaPressureHigh = false;
+    }
+
+    emitDiagnostics();
+    return {
+      supported: true,
+      usageBytes,
+      quotaBytes,
+      usageRatio,
+      suspectedPrivateMode,
+      quotaPressureHigh,
+      purgedMediaCaches,
+    };
+  } catch {
+    return {
+      supported: true,
+      usageBytes: 0,
+      quotaBytes: 0,
+      usageRatio: 0,
+      suspectedPrivateMode,
+      quotaPressureHigh,
+      purgedMediaCaches: false,
+    };
+  }
+}
+
 /**
  * Kiểm tra `navigator.storage.estimate()`: nếu `usage / quota >= threshold` (mặc định 0.8),
+ * hoặc khi gọi cứu hộ khẩn cấp (`threshold <= 0`, ví dụ ngay khi `safeDbPut` gặp `QuotaExceededError`),
  * chủ động xóa CHỈ cache media (`SW_AUDIO_CACHE_NAME`, `SW_STROKES_CACHE_NAME`) để tránh iOS evict
  * toàn bộ dữ liệu web; tuyệt đối KHÔNG xóa IndexedDB hay `localStorage` tiến độ người học.
  */
@@ -421,27 +553,49 @@ export async function checkQuotaAndPurgeMediaCaches(opts?: {
   cachesApi?: { delete: (cacheName: string) => Promise<boolean> } | null;
 }): Promise<StorageQuotaPurgeResult> {
   const threshold = Number(opts?.threshold ?? 0.8);
+  const emergencyForce = threshold <= 0;
   const storageApi =
     opts?.storageApi !== undefined
       ? opts.storageApi
       : typeof navigator !== 'undefined'
         ? (navigator as unknown as { storage?: { estimate?: () => Promise<{ usage?: number; quota?: number }> } }).storage
         : null;
-  if (!storageApi || typeof storageApi.estimate !== 'function') {
-    return { supported: false, usageRatio: 0, purged: false, deletedCaches: [] };
-  }
-  try {
-    const est = await storageApi.estimate();
-    const usage = Number(est?.usage ?? 0);
-    const quota = Number(est?.quota ?? 0);
-    if (!Number.isFinite(usage) || !Number.isFinite(quota) || quota <= 0) {
+
+  let usageRatio = 0;
+  let supported = Boolean(storageApi && typeof storageApi.estimate === 'function');
+
+  if (!emergencyForce) {
+    if (!supported || !storageApi || typeof storageApi.estimate !== 'function') {
+      return { supported: false, usageRatio: 0, purged: false, deletedCaches: [] };
+    }
+    try {
+      const est = await storageApi.estimate();
+      const usage = Number(est?.usage ?? 0);
+      const quota = Number(est?.quota ?? 0);
+      if (!Number.isFinite(usage) || !Number.isFinite(quota) || quota <= 0) {
+        return { supported: true, usageRatio: 0, purged: false, deletedCaches: [] };
+      }
+      usageRatio = Number((usage / quota).toFixed(4));
+      if (usageRatio < threshold) {
+        return { supported: true, usageRatio, purged: false, deletedCaches: [] };
+      }
+    } catch {
       return { supported: true, usageRatio: 0, purged: false, deletedCaches: [] };
     }
-    const usageRatio = Number((usage / quota).toFixed(4));
-    if (usageRatio < threshold) {
-      return { supported: true, usageRatio, purged: false, deletedCaches: [] };
+  } else if (supported && storageApi && typeof storageApi.estimate === 'function') {
+    try {
+      const est = await storageApi.estimate();
+      const usage = Number(est?.usage ?? 0);
+      const quota = Number(est?.quota ?? 0);
+      if (Number.isFinite(usage) && Number.isFinite(quota) && quota > 0) {
+        usageRatio = Number((usage / quota).toFixed(4));
+      }
+    } catch {
+      supported = true;
     }
+  }
 
+  try {
     const cachesApi =
       opts?.cachesApi !== undefined
         ? opts.cachesApi
@@ -459,8 +613,8 @@ export async function checkQuotaAndPurgeMediaCaches(opts?: {
     if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
       navigator.serviceWorker.controller?.postMessage({ type: 'YUBAO_PURGE_MEDIA_CACHES' });
     }
-    return { supported: true, usageRatio, purged: true, deletedCaches };
+    return { supported: supported || emergencyForce, usageRatio, purged: true, deletedCaches };
   } catch {
-    return { supported: true, usageRatio: 0, purged: false, deletedCaches: [] };
+    return { supported: supported || emergencyForce, usageRatio, purged: false, deletedCaches: [] };
   }
 }

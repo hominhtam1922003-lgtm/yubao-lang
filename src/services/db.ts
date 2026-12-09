@@ -1,6 +1,7 @@
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 import type { Card as FsrsCard } from 'ts-fsrs';
 import type { CardFacet, ExampleSentence } from '../types/curriculum';
+import { recordIdbWriteFailure } from './storageGuard';
 import {
   AES_GCM_ENVELOPE_PREFIX,
   LOCAL_ENVELOPE_PREFIX,
@@ -448,49 +449,80 @@ function wrapEncryptedDb(rawDb: IDBPDatabase<YubaoLangDb>): IDBPDatabase<YubaoLa
   }) as unknown as IDBPDatabase<YubaoLangDb>;
 }
 
+export type DbBackendMode = 'indexeddb' | 'memory-fallback';
+
+let activeDbBackend: DbBackendMode = 'indexeddb';
+let memoryFallbackReason: string | null = null;
 let rawDbPromise: Promise<IDBPDatabase<YubaoLangDb>> | null = null;
 let dbPromise: Promise<IDBPDatabase<YubaoLangDb>> | null = null;
+
+export function getDbBackendMode(): DbBackendMode {
+  return activeDbBackend;
+}
+
+export function isUsingMemoryFallbackDb(): boolean {
+  return activeDbBackend === 'memory-fallback';
+}
+
+export function getMemoryFallbackReason(): string | null {
+  return memoryFallbackReason;
+}
 
 function getRawDb(): Promise<IDBPDatabase<YubaoLangDb>> {
   if (!rawDbPromise) {
     if (typeof indexedDB === 'undefined') {
+      activeDbBackend = 'memory-fallback';
+      memoryFallbackReason = 'indexeddb-unavailable';
+      recordIdbWriteFailure('openDB', 'db:indexeddbUnavailable', new Error('IndexedDB is unavailable'));
       rawDbPromise = Promise.resolve(createMemoryFallbackDb());
     } else {
-      rawDbPromise = openDB<YubaoLangDb>(YUBAO_DB_NAME, YUBAO_DB_VERSION, {
-        upgrade(db, oldVersion) {
-          if (oldVersion < 1) {
-            if (!db.objectStoreNames.contains('cards')) db.createObjectStore('cards', { keyPath: 'key' });
-            if (!db.objectStoreNames.contains('progress')) db.createObjectStore('progress', { keyPath: 'id' });
-            if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings', { keyPath: 'id' });
-          } else {
-            // Đảm bảo tương thích phòng thủ nếu v1 thiếu store nào
-            if (!db.objectStoreNames.contains('cards')) db.createObjectStore('cards', { keyPath: 'key' });
-            if (!db.objectStoreNames.contains('progress')) db.createObjectStore('progress', { keyPath: 'id' });
-            if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings', { keyPath: 'id' });
-          }
-          // Nâng cấp v1 -> v2 (YL-082): bổ sung 3 store mở rộng mà giữ nguyên 100% dữ liệu cards/progress/settings cũ
-          if (oldVersion < 2) {
-            if (!db.objectStoreNames.contains('attemptLog')) {
-              const attemptStore = db.createObjectStore('attemptLog', { keyPath: 'id' });
-              attemptStore.createIndex('byTs', 'ts');
-              attemptStore.createIndex('bySession', 'sessionId');
-              attemptStore.createIndex('byDiagCode', 'diagCode');
-              attemptStore.createIndex('byScope', 'scope');
+      activeDbBackend = 'indexeddb';
+      memoryFallbackReason = null;
+      const handleOpenFailure = (err: unknown): IDBPDatabase<YubaoLangDb> => {
+        activeDbBackend = 'memory-fallback';
+        memoryFallbackReason = err instanceof Error ? err.message : String(err || 'openDB failed');
+        recordIdbWriteFailure('openDB', 'db:openFallbackRam', err);
+        return createMemoryFallbackDb();
+      };
+      try {
+        rawDbPromise = openDB<YubaoLangDb>(YUBAO_DB_NAME, YUBAO_DB_VERSION, {
+          upgrade(db, oldVersion) {
+            if (oldVersion < 1) {
+              if (!db.objectStoreNames.contains('cards')) db.createObjectStore('cards', { keyPath: 'key' });
+              if (!db.objectStoreNames.contains('progress')) db.createObjectStore('progress', { keyPath: 'id' });
+              if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings', { keyPath: 'id' });
+            } else {
+              // Đảm bảo tương thích phòng thủ nếu v1 thiếu store nào
+              if (!db.objectStoreNames.contains('cards')) db.createObjectStore('cards', { keyPath: 'key' });
+              if (!db.objectStoreNames.contains('progress')) db.createObjectStore('progress', { keyPath: 'id' });
+              if (!db.objectStoreNames.contains('settings')) db.createObjectStore('settings', { keyPath: 'id' });
             }
-            if (!db.objectStoreNames.contains('weaknessProfile')) {
-              const weakStore = db.createObjectStore('weaknessProfile', { keyPath: 'key' });
-              weakStore.createIndex('byScope', 'scope');
-              weakStore.createIndex('byStatus', 'status');
+            // Nâng cấp v1 -> v2 (YL-082): bổ sung 3 store mở rộng mà giữ nguyên 100% dữ liệu cards/progress/settings cũ
+            if (oldVersion < 2) {
+              if (!db.objectStoreNames.contains('attemptLog')) {
+                const attemptStore = db.createObjectStore('attemptLog', { keyPath: 'id' });
+                attemptStore.createIndex('byTs', 'ts');
+                attemptStore.createIndex('bySession', 'sessionId');
+                attemptStore.createIndex('byDiagCode', 'diagCode');
+                attemptStore.createIndex('byScope', 'scope');
+              }
+              if (!db.objectStoreNames.contains('weaknessProfile')) {
+                const weakStore = db.createObjectStore('weaknessProfile', { keyPath: 'key' });
+                weakStore.createIndex('byScope', 'scope');
+                weakStore.createIndex('byStatus', 'status');
+              }
+              if (!db.objectStoreNames.contains('fsrsReviewLog')) {
+                const reviewStore = db.createObjectStore('fsrsReviewLog', { keyPath: 'id' });
+                reviewStore.createIndex('byScope', 'scope');
+                reviewStore.createIndex('byCardKey', 'cardKey');
+                reviewStore.createIndex('byReviewTs', 'reviewTs');
+              }
             }
-            if (!db.objectStoreNames.contains('fsrsReviewLog')) {
-              const reviewStore = db.createObjectStore('fsrsReviewLog', { keyPath: 'id' });
-              reviewStore.createIndex('byScope', 'scope');
-              reviewStore.createIndex('byCardKey', 'cardKey');
-              reviewStore.createIndex('byReviewTs', 'reviewTs');
-            }
-          }
-        },
-      }).catch(() => createMemoryFallbackDb());
+          },
+        }).catch(handleOpenFailure);
+      } catch (syncErr) {
+        rawDbPromise = Promise.resolve(handleOpenFailure(syncErr));
+      }
     }
   }
   return rawDbPromise;
@@ -538,6 +570,8 @@ function notifyDbCleared(): void {
 export function resetDbHandle(): void {
   rawDbPromise = null;
   dbPromise = null;
+  activeDbBackend = 'indexeddb';
+  memoryFallbackReason = null;
   notifyDbCleared();
 }
 

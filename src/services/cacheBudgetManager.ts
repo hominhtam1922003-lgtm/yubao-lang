@@ -9,6 +9,7 @@
  *   và đọc `navigator.storage.estimate()` ghi vào chẩn đoán bộ nhớ để theo dõi rủi ro đầy bộ nhớ iOS/Safari.
  */
 import { CACHE_BUDGET_CONFIG, type ManagedCacheBucket } from '../config/releaseVersion';
+import { probeStorageEphemerality } from './storageGuard';
 import { getTrustedNowIso } from './trustedClock';
 
 export { CACHE_BUDGET_CONFIG, type ManagedCacheBucket };
@@ -417,6 +418,7 @@ export function initStoragePersistenceHooks(): void {
 
   window.addEventListener('pointerdown', onFirstInteraction, { passive: true });
   window.addEventListener('keydown', onFirstInteraction, { passive: true });
-  // Đọc ước lượng bộ nhớ ban đầu ở chế độ nền (không chặn hiển thị)
+  // Đọc ước lượng bộ nhớ & thăm dò Duyệt riêng tư / áp lực quota ban đầu ở chế độ nền (DT2-019 / YL-055 / YL-084)
   void sampleStorageEstimate();
+  void probeStorageEphemerality();
 }

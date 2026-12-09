@@ -14,7 +14,9 @@ import { setActiveAntiGuessingAgeBand } from './antiGuessingGuard';
 import type { DistractorRelationTag } from './distractorDiagnostics';
 import { activateXpBoost, syncMistakeViewWithFsrs } from './mistakeBank';
 import {
+  checkQuotaAndPurgeMediaCaches,
   getOrCreateDeviceId,
+  isQuotaExceededError,
   PROGRESS_MUTATION_LOCK,
   recordIdbWriteFailure,
   safeScopedGetItem,
@@ -180,7 +182,7 @@ function defaultSettings(): SettingsRecord {
   };
 }
 
-async function safeDbPut<Store extends 'cards' | 'progress' | 'settings'>(
+export async function safeDbPut<Store extends 'cards' | 'progress' | 'settings'>(
   db: Awaited<ReturnType<typeof getDb>>,
   store: Store,
   value: Store extends 'cards' ? SrsCardRecord : Store extends 'progress' ? ProgressRecord : SettingsRecord,
@@ -190,6 +192,17 @@ async function safeDbPut<Store extends 'cards' | 'progress' | 'settings'>(
     await db.put(store, value as never);
     return true;
   } catch (err) {
+    if (isQuotaExceededError(err)) {
+      // YL-084: Tự động xả toàn bộ cache media tái tải được (audio/strokes) rồi thử ghi lại đúng 1 lần (không vòng lặp vô hạn)
+      await checkQuotaAndPurgeMediaCaches({ threshold: 0 }).catch(() => {});
+      try {
+        await db.put(store, value as never);
+        return true;
+      } catch (retryErr) {
+        recordIdbWriteFailure(store, `${context}:afterMediaPurge`, retryErr);
+        return false;
+      }
+    }
     recordIdbWriteFailure(store, context, err);
     return false;
   }
