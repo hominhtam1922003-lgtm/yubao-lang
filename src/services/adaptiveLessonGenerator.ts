@@ -74,12 +74,12 @@ const SAMPLE_BANK: Record<
       { prompt: 'How are you today?', target: 'How are you today?', reading: '/haʊ ɑːr juː təˈdeɪ/', meaningVi: 'Hôm nay bạn thế nào?' },
     ],
     optimal: [
-      { prompt: 'Could I have an iced coffee, please?', target: 'Could I have an iced coffee, please?', reading: '/kʊd aɪ hæv ən aɪst ˈkɒfi/', meaningVi: 'Cho tôi một ly cà phê đá nhé?' },
+      { prompt: 'Could I have an iced coffee, please?', target: 'Could I have an iced coffee, please?', reading: '/kʊd aɪ hæv ən aɪst ˈkɔːfi, pliːz/', meaningVi: 'Cho tôi một ly cà phê đá nhé?' },
       { prompt: 'How do I get to the station?', target: 'How do I get to the station?', reading: '/haʊ duː aɪ ɡɛt tuː ðə ˈsteɪʃən/', meaningVi: 'Đi đến nhà ga bằng cách nào?' },
     ],
     challenge: [
-      { prompt: 'Let us align on the project timeline', target: 'Let us align on the project timeline', reading: '/lɛt ʌs əˈlaɪn ɒn ðə ˈprɒdʒɛkt ˈtaɪmlaɪn/', meaningVi: 'Hãy thống nhất tiến độ dự án' },
-      { prompt: 'From my perspective, this scales better', target: 'From my perspective, this scales better', reading: '/frʌm maɪ pəˈspɛktɪv/', meaningVi: 'Theo góc nhìn của tôi, cách này mở rộng tốt hơn' },
+      { prompt: 'Let us align on the project timeline', target: 'Let us align on the project timeline', reading: '/lɛt ʌs əˈlaɪn ɑːn ðə ˈprɑːdʒɛkt ˈtaɪmlaɪn/', meaningVi: 'Hãy thống nhất tiến độ dự án' },
+      { prompt: 'From my perspective, this scales better', target: 'From my perspective, this scales better', reading: '/frʌm maɪ pərˈspɛktɪv, ðɪs skeɪlz ˈbɛtər/', meaningVi: 'Theo góc nhìn của tôi, cách này mở rộng tốt hơn' },
     ],
   },
   ja: {
