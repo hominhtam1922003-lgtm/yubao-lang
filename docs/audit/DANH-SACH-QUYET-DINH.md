@@ -1,13 +1,13 @@
 # DANH SÁCH QUYẾT ĐỊNH ĐANG CHỜ USER & GAIA CHỐT (TIỀN LƯỢT 11) — YUBAO LANG
 
 - **Người lập:** Tab N (Nghiên cứu / Đặc tả — **không sửa code, không tự quyết thay User/Gaia**).
-- **Ngày cập nhật / Ảnh chụp:** 09/12/2026 (~20:50, sau khi **Gaia đã bổ sung 2 HTTP Referrer cho Browser API key (`YL-134` → 4 referrer, giữ nguyên 3 API)**, bổ sung 3 hồ sơ mở mã từ **`RECHECK-2026-12-09.md`** (`MỚI-12C/12D/12E` tại `fb77a536`), **Tab K mở khoá CI Bước 16 ở `0d01700f`**, **Tab C xong `YL-154(c)` 8.161 peaks `2f294fb7`** & rà 3 ngôn ngữ `a870568b`, **Tab B nối xong `YL-143` `6d739b97`**; trạng thái Tab N ghi tại [trang-thai/TAB-N.md](trang-thai/TAB-N.md)).
-- **Hồ sơ hỗ trợ Gaia Lượt 12 & User UAT:** [LUOT-12-PHAM-VI.md](LUOT-12-PHAM-VI.md) · [HO-SO-MO-MA-LUOT-12.md](HO-SO-MO-MA-LUOT-12.md) *(5 mã đề xuất mở)* · [TRINH-TU-NGHIEM-THU-LUOT-12.md](TRINH-TU-NGHIEM-THU-LUOT-12.md) · [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md) *(tách riêng Trung/Anh/Nhật)* · [SO-UAT.md](SO-UAT.md).
+- **Ngày cập nhật / Ảnh chụp:** 09/12/2026 (~21:06, sau **2 run CI liên tiếp XANH đưa live lên `a870568b`** + Sync #7 `18a1bdf5`, Gaia bổ sung đủ **4 HTTP Referrer** cho `YL-134` trả `HTTP 200 OK`, Tab B hoàn tất `UAT-BUG-004`/`MỚI-12C` `4a603a71` + `YL-155-UI` `17c2bc4d` + `D1` `ef2280d1` + `D2`/`MỚI-12F` `25177d90`, Tab C hoàn tất `YL-017` `efc0739d` + `MỚI-12E` `f10d2bf4` + 4-layer clip gate `90/90` PASS, và Tab N dựng [GOI-CHOT-LUOT-12.md](GOI-CHOT-LUOT-12.md) `4ba2aab8` + cập nhật [HUONG-DAN-VAN-HANH.md](HUONG-DAN-VAN-HANH.md) `e91f4d08`).
+- **Hồ sơ hỗ trợ Gaia Lượt 12 & User UAT:** **[GOI-CHOT-LUOT-12.md](GOI-CHOT-LUOT-12.md)** *(danh sách gộp 1 cửa cho Gaia)* · [LUOT-12-PHAM-VI.md](LUOT-12-PHAM-VI.md) · [HO-SO-MO-MA-LUOT-12.md](HO-SO-MO-MA-LUOT-12.md) *(8 mã đề xuất mở)* · [TRINH-TU-NGHIEM-THU-LUOT-12.md](TRINH-TU-NGHIEM-THU-LUOT-12.md) · [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md) · [SO-UAT.md](SO-UAT.md).
 
-> ### Đã chốt / Gỡ khỏi danh sách treo (Cập nhật `fb77a536`)
-> 1. **CI Bước 16 ĐÃ MỞ KHOÁ (`0d01700f` — Tab K):** đã đồng bộ `content/prereq-map.json` (`7aae380b8d5a30fd`) và cắm `npm run prereq:check` ngay đầu `deploy-pages.yml` → **0 điểm chặn CI trên cây local!**
-> 2. **Browser API key (`YL-134`) ĐÃ XONG CẤU HÌNH 4 REFERRER (Gaia thao tác tối 09/12):** đã thêm `https://baobao-b23ad.firebaseapp.com/*` + `https://yubao-lang-mirror.pages.dev/*` vào danh sách HTTP Referrer (tổng **4 referrer** cùng `yubao.online/*` & `www.yubao.online/*`) vì khoá 2 referrer trước đó làm luồng đăng nhập Google bị `HTTP 403` *(ghi ở `SO-UAT.md` `UAT-BUG-003` / đối chiếu ghi nhận Gaia `UAT-BUG-004`)*; **phần giới hạn 3 API giữ nguyên**. Không còn thao tác Console nào chặn đăng nhập Google!
-> 3. **`YL-154(c)` & `YL-143` (code) & Kiểm 200 mẫu vòng 2 & Rà 3 ngôn ngữ — ĐÃ XONG:** Tab C xong 8.161/8.161 peaks (`2f294fb7`), 200 mẫu vòng 2 100% PASS (`9f91e3ed`), rà nhất quán đọc 3 ngôn ngữ (`a870568b`); Tab B nối xong manifest F0 thật cho `YL-143` (`6d739b97`) & gia cố Email/SMS (`55452cd1`).
+> ### Đã chốt / Gỡ khỏi danh sách treo (Cập nhật `e91f4d08`)
+> 1. **Deploy ĐÃ XANH TRỞ LẠI (2 run liên tiếp `#48313964402` + `#48315608006`):** Live `https://yubao.online` đã lên **`a870568b`** (mang đủ `42a845c7` Google redirect, `55452cd1` Email/SMS, `fad81a03` `谁` + 58 đa âm, `6d739b97` `YL-143`, `2f294fb7` `YL-154(c)`); Gương Cloudflare lên **Sync #7 (`18a1bdf5`, `qa:mirror` PASS `0` sai lệch)**.
+> 2. **Browser API key (`YL-134`) ĐÃ XONG 4 REFERRER (`HTTP 200 OK`):** Gaia thêm đủ `baobao-b23ad.firebaseapp.com/*` + `yubao-lang-mirror.pages.dev/*` tối 09/12, giữ nguyên **3 API**; Tab K đo xác nhận `200 OK` → `UAT-BUG-003` đã chuyển **`CHỜ USER KIỂM LẠI TRÊN MÁY THẬT`**.
+> 3. **Chùm sửa sau `a870568b` đã hạ cánh:** Tab B xong `UAT-BUG-004`/`MỚI-12C` (`4a603a71`), `YL-155-UI` (`17c2bc4d`), `D1` (`ef2280d1`), `D2`/`MỚI-12F` (`25177d90`); Tab C xong `YL-017` (`efc0739d`), `MỚI-12E` (`f10d2bf4`, 207 trường ZH + `音乐`/`变为`), 6 clip bleed (`7558e567`) & cổng 4 tầng (`90/90` PASS); Tab A xong Probe 3 ngôn ngữ (`5ff0dfcc` + `903fa02f`).
 
 ---
 
@@ -63,12 +63,12 @@
 
 ---
 
-### `Q11` — Nhịp `Push origin` đưa trọn gói mới (`0d01700f` + `42a845c7` + `fad81a03` + `6d739b97` + `2f294fb7` + `a870568b`) lên live
-- **Hiện trạng Deploy thực tế (`20:50`):** **CI Bước 16 đã mở khoá xong (`0d01700f`)** và **Browser API key đã đủ 4 HTTP Referrer (Gaia thêm tối 09/12, giữ nguyên 3 API)** → **0 chặn ngoài code cho đăng nhập Google!** Trên cây local còn nhóm sửa `listen-tap`/`translate-to-target`/`pattern-cloze` (`UAT-BUG-004` / `MỚI-12C`) đang do Tab B hoàn tất & Tab K dựng cổng.
+### `Q11` — Nhịp `Push origin` kế tiếp đưa chùm vá `D1`/`D2`/`listen-tap`/`MỚI-12E`/`YL-017` lên live *(bản `a870568b` đã lên live xanh!)*
+- **Hiện trạng Deploy thực tế (`21:06`):** Bản **`a870568b`** (gồm Google redirect `42a845c7` + `谁` `fad81a03` + `YL-143` + `YL-154(c)`) **ĐÃ LÊN LIVE XANH** → User có thể kiểm lại ngay `UAT-BUG-001/002/003` trên điện thoại! Nhịp Push kế tiếp chứa `4a603a71` (`listen-tap`), `ef2280d1` (`D1`), `25177d90` (`D2`/`MỚI-12F`), `f10d2bf4` (`MỚI-12E`), `efc0739d` (`YL-017`) hiện chỉ còn **1 mục cuối chặn cổng CI Bước `#17` (`qa:display-toggles`)** là **`MỚI-12G`** (nút quay lại `✕` của Tab B) + kiểm lại `prereq:check` sau `f10d2bf4`.
 - **Các lựa chọn:**
-  - `[ ]` **A (Khuyến nghị):** Bấm **Push origin ngay** để CI chạy xanh đưa `42a845c7` (Google redirect — giờ đã thông cả 4 referrer!) + `fad81a03` (`谁` + 58 ca đa âm) + `6d739b97` (`YL-143`) + `2f294fb7` (`YL-154(c)`) + `a870568b` lên `yubao.online` → chạy [TRINH-TU-NGHIEM-THU-LUOT-12.md](TRINH-TU-NGHIEM-THU-LUOT-12.md); bản vá `UAT-BUG-004`/`MỚI-12C` đẩy nối tiếp ngay khi Tab B+K commit.
-  - `[ ]` **B:** Chờ Tab B commit xong bản vá `listen-tap`/`translate-to-target`/`pattern-cloze` + Tab K dựng cổng rồi bấm Push chung 1 lần.
-- **Đề xuất của Tab N:** Chọn **Lựa chọn B** nếu Tab B báo xong trong 10 phút tới (test 1 vòng duy nhất trên điện thoại); ngược lại chọn **A** để kiểm ngay Google redirect (đã thông 4 referrer) & `谁`!
+  - `[ ]` **A (Khuyến nghị):** Chờ Tab B commit nốt `MỚI-12G` (và xác nhận `qa:display-toggles` `14/14` + `prereq:check` PASS) rồi bấm **Push origin 1 lần** để CI xanh toàn tuyến đưa toàn bộ chùm sửa lên `yubao.online` & đồng bộ gương Sync #8.
+  - `[ ]` **B:** Bấm Push ngay để đẩy tài liệu mới lên remote (lưu ý CI sẽ dừng ở Bước `#17` giữ nguyên bản live `a870568b` an toàn cho tới khi `MỚI-12G` hạ cánh).
+- **Đề xuất của Tab N:** Trong lúc chờ Tab B commit `MỚI-12G`, User có thể kiểm luôn `UAT-BUG-001/002/003` trên live `a870568b` hiện tại; rồi chọn **A** ngay khi Tab B báo xanh `qa:display-toggles` `14/14`!
 
 ---
 
@@ -112,15 +112,13 @@
 
 ---
 
-### `Q10` — Mở **5 mã mới** ở Lượt 12 (`MỚI-12A/12B` từ Lượt 11 + `MỚI-12C/12D/12E` từ `RECHECK-2026-12-09.md`)
-- **Hiện trạng:** Vế nâng `SW_AUDIO_CACHE_NAME v3 → v4` (`e4ed1f8b`) & `DT2-016` `二 w-093` (`8408bca0`) đã xong 100%. Hồ sơ [HO-SO-MO-MA-LUOT-12.md](HO-SO-MO-MA-LUOT-12.md) (`fb77a536`) đã lập đủ **5 hồ sơ mở mã** cho Lượt 12:
-  1. **`MỚI-12A`** (`ɒ` trong `adaptiveLessonGenerator.ts`, Tab A) — đã vá sẵn (`22807059` + `105a3b93`), mở & đóng ngay.
-  2. **`MỚI-12B`** (~52 văn hành chính ngoài `DT2-009`, Tab A+B+K) — P2, không chặn ra mắt V1.
-  3. **`MỚI-12C`** (`RECHECK-2026-12-09.md` — `translate-to-target` chết nút Phiên âm/IPA + `pattern-cloze` chỉ đạt một nửa, chủ **Tab B** + cổng **Tab K**) — **P1**, gộp xử lý chung nhịp với `UAT-BUG-004` `listen-tap`.
-  4. **`MỚI-12D`** (`RECHECK-2026-12-09.md` — công tắc *"thống kê ẩn danh"* ở `ProfileScreen.ts` là công tắc giả: mặt công tắc UI của **Tab B** ghi khoá mồ côi `TELEMETRY_OPTIN_KEY` + phía thiếu thành phần tiêu thụ của **Tab A**) — **P1**, cần Gaia chốt **Phương án 1** (nối consumer thật) hay **Phương án 2** (ẩn công tắc ở V1 để giữ tuyệt đối `D-14` & sạch Data Safety).
-  5. **`MỚI-12E`** (`RECHECK-2026-12-09.md` — ~108 từ tiếng Trung lệch cách đọc thẻ↔ví dụ + 2 lỗi cứng `音乐 "yīn lè"` và `变为 wéi/wèi`, chủ **Tab C**) — **P1**.
-- **Các lựa chọn:** `[ ]` **A** Mở đủ 5 mã ở Lượt 12 (`MỚI-12A` đóng ngay; `MỚI-12C/12D/12E` chạy P1; `MỚI-12B` xếp P2) · `[ ]` **B** Mở ngay 4 mã (`12A/12C/12D/12E`), hoãn `MỚI-12B` sau ra mắt V1.
-- **Đề xuất của Tab N:** Chọn **Lựa chọn A** (với **`MỚI-12D`** chọn **Phương án 2 — ẩn công tắc giả ở V1** để giữ sạch tuyệt đối khai báo Store và `D-14` 0 đồng).
+### `Q10` — Mở **8 mã mới** ở Lượt 12 (`MỚI-12A/12B` từ Lượt 11 + `MỚI-12C..12H` từ đợt kiểm lại 09/12)
+- **Hiện trạng:** [HO-SO-MO-MA-LUOT-12.md](HO-SO-MO-MA-LUOT-12.md) (`7aefb3d3`) & [GOI-CHOT-LUOT-12.md](GOI-CHOT-LUOT-12.md) (`4ba2aab8`) đã lập đủ **8 hồ sơ mở mã** (4/8 đã có commit vá xong!):
+  - **4 mã mở & đóng ngay (hoặc sau Push kế):** `MỚI-12A` (`ɒ`, Tab A `22807059`+`105a3b93`), `MỚI-12C` (`translate-to-target`/`pattern-cloze`, Tab B `4a603a71` + Tab A `903fa02f`), `MỚI-12E` (207 trường thẻ↔ví dụ ZH + `音乐`/`变为`, Tab C `f10d2bf4`), `MỚI-12F`/`D2` (giữ tắt phiên âm ở `.feedback-bar`, Tab B `25177d90`). *(Cộng `D1` Tab B `ef2280d1` đã vá xong!)*
+  - **4 mã mở để thi công:** `MỚI-12G` (nút `✕` quay lại, Tab B — đang chặn CI Bước `#17`), `MỚI-12H` (`stop-on-navigate` tại `router.ts`, Tab B — vế đĩa C đã sạch `7558e567`), `MỚI-12D` (công tắc *"thống kê ẩn danh"* giả 2 phía Tab B + Tab A — **chốt PA2 ẩn V1 khuyến nghị** hay PA1 nối consumer thật), `MỚI-12B` (~52 văn hành chính, Tab A+B+K, P2).
+  - *(Ghi chú: chờ nạp 2 tệp `RECHECK-LIVE-2026-12-09.md` `D1–D12` & `RECHECK-2026-12-09.md` vào `docs/audit/` để bảo đảm không sót mục `D3–D12` nào.)*
+- **Các lựa chọn:** `[ ]` **A** Mở đủ 8 mã ở Lượt 12 (đóng ngay 4 mã đã vá, chạy P0/P1 cho `12G`/`12H`/`12D`, xếp P2 `12B`) · `[ ]` **B** Mở 7 mã P0/P1, hoãn `MỚI-12B` sau ra mắt V1.
+- **Đề xuất của Tab N:** Chọn **Lựa chọn A** (với **`MỚI-12D`** chọn **Phương án 2 — ẩn công tắc giả ở V1** để giữ sạch khai báo Store & `D-14` 0 đồng).
 
 ---
 
@@ -128,8 +126,8 @@
 
 | Mục chưa khép | Đang chờ ai? | Chờ chính xác cái gì? |
 |---|---|---|
-| **Vá `UAT-BUG-004` (`listen-tap`) + `MỚI-12C` (`translate-to-target` & `pattern-cloze`)** | **Tab B + Tab K** | **Tab B:** hoàn tất & commit bản sửa `LangLessonScreen.ts` (và đối xứng `DuoLessonScreen.ts`) phủ 100% nút Phiên âm/IPA/Pinyin trên `listen-tap`, `translate-to-target`, `pattern-cloze`; **Tab K:** dựng cổng kiểm tự động mọi nút gạt trên mọi `q.kind` của cả 3 ngôn ngữ ZH/EN/JA. |
-| **Xử lý công tắc giả "thống kê ẩn danh" (`MỚI-12D`) & 108 từ ZH lệch thẻ↔ví dụ (`MỚI-12E`)** | **Gaia → Tab A+B & Tab C** | **Gaia:** mở mã `MỚI-12D` (chốt PA1 nối thật vs PA2 ẩn V1 giao **Tab B** mặt công tắc + **Tab A** phía consumer) & mở mã `MỚI-12E` (giao **Tab C** sửa `音乐 yīn lè`, `变为 biàn wèi`, ~108 từ lệch thẻ↔ví dụ + cổng kiểm). |
-| **Push deploy bản redirect `42a845c7` & UAT 3 ngôn ngữ** | **User + Tab K** | *(Browser API key 4 referrer đã xong bởi Gaia tối 09/12; CI Bước 16 đã mở ở `0d01700f`!)* **User:** bấm **Push origin**, rồi chạy [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md) (Trung/Anh/Nhật + `listen-tap` + Google); **Tab K:** đồng bộ gương Sync #6 chốt `--strict-sha`. |
+| **Mở khoá CI Bước `#17` (`MỚI-12G`) & `stop-on-navigate` (`MỚI-12H`)** | **Tab B + Tab K** | **Tab B:** commit `MỚI-12G` (`previousRouteHash` cho nút `✕`) để `qa:display-toggles` đạt `14/14` PASS + vá `MỚI-12H` dừng audio/WebSpeech khi đổi route ở `router.ts`; **Tab K:** xác nhận `prereq:check` sau `f10d2bf4` + `17` cổng xanh + đồng bộ gương Sync #8 sau Push. |
+| **Kiểm lại trên điện thoại thật (`UAT-BUG-001/002/003` trên live `a870568b`)** | **User** | Live `https://yubao.online` đã ở `a870568b` + 4 Referrer trả `HTTP 200 OK` → User kiểm ngay `1A` (đăng nhập Google), `2A` (nút gạt Pinyin), `2C` (`谁`) theo [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md); sau nhịp Push kế kiểm thêm `listen-tap` (`2B`/`3B`/`4B`). |
+| **Nạp 2 tệp nguồn `RECHECK-LIVE-2026-12-09.md` (`D1–D12`) & `RECHECK-2026-12-09.md`** | **User / Gaia** | Đặt 2 tệp vào `docs/audit/` (hoặc dán nội dung vào chat) để Tab N đối chiếu kín nốt `D3–D12` vào [GOI-CHOT-LUOT-12.md](GOI-CHOT-LUOT-12.md), không sót mục nào. |
 | **Hồ sơ nộp Store (`Q1–Q6`)** | **User** | Tick chọn `Q1–Q6` trong tài liệu này, xác nhận hộp thư `privacy@yubao.online`, vùng Firestore, tài khoản demo 0-2FA, chạy [CHECKLIST-UAT.md](CHECKLIST-UAT.md) và xuất ảnh Store còn lại (`feature-graphic 1024×500`, 6 screenshots `SPEC-ANH-STORE.md`). |
-| **Nghiệm thu Lượt 12 & gọn sổ cái** | **Gaia** | Chạy Lượt 12 theo [TRINH-TU-NGHIEM-THU-LUOT-12.md](TRINH-TU-NGHIEM-THU-LUOT-12.md) & [LUOT-12-PHAM-VI.md](LUOT-12-PHAM-VI.md) (**11/13 mã giữ chờ sẵn sàng đóng trọn** + `YL-143` xong code chờ UAT iPhone + `DT2-020/025/026`, `YL-030` + 3 mã RÚT V2 + mở 5 mã mới `MỚI-12A..12E` + chốt `Q8`/`Q9(B)`). |
+| **Nghiệm thu Lượt 12 & gọn sổ cái** | **Gaia** | Chạy Lượt 12 theo [GOI-CHOT-LUOT-12.md](GOI-CHOT-LUOT-12.md) (`4ba2aab8`) & [TRINH-TU-NGHIEM-THU-LUOT-12.md](TRINH-TU-NGHIEM-THU-LUOT-12.md) (**11/13 mã giữ chờ đủ điều kiện khép** + 5 mã nội dung C + 3 mã RÚT V2 + 8 mã mới `MỚI-12A..12H` + chốt `Q8`/`Q9(B)`). |
