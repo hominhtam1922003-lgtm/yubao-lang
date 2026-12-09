@@ -314,6 +314,18 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
 
                       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:11px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
                         <div>
+                          <div style="font-size:13.5px;font-weight:700;color:var(--ac-ink);">Nhận dạng giọng nói Web Speech (gửi giọng tới máy chủ Apple/Google)</div>
+                          <div style="font-size:12px;color:var(--ac-muted);" data-pa-voice-desc>
+                            ${selectedProfile.voiceCloudAllowed ? 'Đang bật — giọng đọc khi chấm nói được gửi tới Apple (Safari/iOS) hoặc Google (Chrome)' : 'Đang tắt an toàn (mặc định cho trẻ) — không gửi giọng nói ra máy chủ ngoài'}
+                          </div>
+                        </div>
+                        <button type="button" class="btn btn-sm ${selectedProfile.voiceCloudAllowed ? 'btn-soft' : 'btn-comm'}" data-pa-toggle-voice>
+                          ${selectedProfile.voiceCloudAllowed ? 'Đang bật · Bấm tắt' : 'Đang tắt · Bấm bật'}
+                        </button>
+                      </div>
+
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:11px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+                        <div>
                           <div style="font-size:13.5px;font-weight:700;color:var(--ac-ink);">Bảng xếp hạng so sánh</div>
                           <div style="font-size:12px;color:var(--ac-muted);">${lockSummary.leaderboardDisabled ? 'Đã tắt hẳn cho hồ sơ trẻ em (0 đối thủ giả)' : 'Chỉ mở ở hồ sơ Người lớn'}</div>
                         </div>
@@ -403,6 +415,20 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
             : (res.error ?? 'Không cập nhật được.');
           await renderDashboard();
         });
+      });
+
+      body.querySelector('[data-pa-toggle-voice]')?.addEventListener('click', async () => {
+        const nextAllowed = !selectedProfile.voiceCloudAllowed;
+        const res = await updateChildProfileControls(selectedProfile.id, {
+          voiceCloudAllowed: nextAllowed,
+        });
+        noticeIsErr = !res.ok;
+        noticeMsg = res.ok
+          ? nextAllowed
+            ? `Đã bật nhận dạng giọng nói Web Speech (Apple/Google) cho ${selectedProfile.name}.`
+            : `Đã tắt gửi giọng nói Web Speech cho ${selectedProfile.name} — giọng nói không rời thiết bị.`
+          : (res.error ?? 'Không cập nhật được công tắc giọng nói.');
+        await renderDashboard();
       });
 
       body.querySelectorAll<HTMLElement>('[data-pa-toggle-lock]').forEach((btn) => {

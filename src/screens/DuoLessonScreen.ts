@@ -1,8 +1,14 @@
 import confetti from 'canvas-confetti';
 import { renderFocusShell } from '../components/AppShell';
 import { openAuthModal } from '../components/AuthModal';
+import { openVoiceConsentModal } from '../components/VoiceConsentModal';
 import { parseHashRoute } from '../router';
-import { getAgeBandPolicy, isChildAgeBand, resolveEffectiveAgeBand } from '../services/ageBandPolicy';
+import {
+  getAgeBandPolicy,
+  isChildAgeBand,
+  isVoiceCloudAllowedForSettings,
+  resolveEffectiveAgeBand,
+} from '../services/ageBandPolicy';
 import { filterDuoQuestionsForAgeBand, filterZhWordsForAgeBand } from '../services/ageContentGate';
 import {
   adaptDuoLessonForPreschool,
@@ -2208,6 +2214,24 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
 
     shell.body.querySelector('[data-duo-asr]')?.addEventListener('click', async () => {
       if (isListeningAsr || feedback) return;
+      // DT2-007: Hồ sơ trẻ mặc định tắt gửi giọng qua Web Speech (Apple/Google) cho tới khi phụ huynh đồng ý
+      if (!isVoiceCloudAllowedForSettings(settings)) {
+        openVoiceConsentModal({
+          learnerName: settings.learnerName,
+          onAllow: () => {
+            settings.voiceCloudAllowed = true;
+            speakStatusIsErr = false;
+            speakStatus = 'Phụ huynh đã bật nhận dạng giọng nói Web Speech — bấm "Nói để chấm điểm" lần nữa để bắt đầu.';
+            render();
+          },
+          onDecline: () => {
+            speakStatusIsErr = false;
+            speakStatus = 'Đang giữ tắt gửi giọng tới Apple/Google — bé có thể bấm "Thu âm tự nghe" ngay trên máy.';
+            render();
+          },
+        });
+        return;
+      }
       stopAllMicCapture();
       audioService.stop();
       stopLangSpeech();
