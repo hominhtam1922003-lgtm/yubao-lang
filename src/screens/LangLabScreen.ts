@@ -1,5 +1,6 @@
 import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderLangAppShell } from '../components/LangShell';
+import { mountShadowingWaveformOverlay } from '../components/ShadowingWaveformOverlay';
 import {
   ENGLISH_CORE_TENSES,
   ENGLISH_IPA_GROUPS,
@@ -15,7 +16,19 @@ import {
   type KanaCharItem,
 } from '../data/lang/japaneseKanaData';
 import { audioService } from '../services/audioPlayer';
-import { loadLangProgress, markLangSymbolMastered } from '../services/langCourseEngine';
+import {
+  buildEnFinalConsonantDrill,
+  CURATED_EN_FINAL_CONSONANT_SETS,
+  EN_FINAL_CONSONANT_FAMILIES,
+  type EnFinalConsonantDrillQuestion,
+  type EnFinalConsonantFamily,
+} from '../services/enFinalConsonantDrill';
+import {
+  buildJaDurationDrill,
+  CURATED_JA_DURATION_MINIMAL_PAIRS,
+  type JaDurationDrillQuestion,
+} from '../services/jaDurationDrill';
+import { loadLangCourse, loadLangProgress, markLangSymbolMastered } from '../services/langCourseEngine';
 import { speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { ensureProgress, ensureSettings, recordStudyActivity } from '../services/srsEngine';
 import { createManagedHanziWriter, type ManagedHanziWriter } from '../utils/hanziWriterHelper';
@@ -33,7 +46,9 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
   // 1. PHÒNG 44 ÂM IPA TIẾNG ANH (`#/en/phonics`)
   // =========================================================================
   if (kind === 'en-phonics') {
-    let tab: 'ipa' | 'traps' | 'tenses' | 'quiz' = 'ipa';
+    const enCourse = await loadLangCourse('en');
+    const enAllWords = enCourse.units.flatMap((u) => u.words);
+    let tab: 'ipa' | 'traps' | 'tenses' | 'quiz' | 'final-consonants' = 'ipa';
     let selectedIpa = ENGLISH_IPA_GROUPS[0].items[0];
     const allIpa = ENGLISH_IPA_GROUPS.flatMap((g) => g.items);
     let quizItems = shuffleWithSeed(allIpa, 73).slice(0, 8);
@@ -41,6 +56,33 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
     let qScore = 0;
     let qAns: { picked: string; ok: boolean } | null = null;
     let qDone = false;
+
+    // YL-154(d): Drill "Giữ âm cuối" (5 họ phụ âm cuối EN + waveform phóng to 30% cuối từ)
+    let fcFamily: EnFinalConsonantFamily | 'all' = 'all';
+    let fcQuestions: EnFinalConsonantDrillQuestion[] = buildEnFinalConsonantDrill({
+      words: enAllWords,
+      questionCount: 6,
+      seed: 154,
+    });
+    let fcIdx = 0;
+    let fcScore = 0;
+    let fcAns: { wordId: string; ok: boolean } | null = null;
+    let fcDone = false;
+    let enWfCleanup: (() => void) | null = null;
+
+    const rebuildEnFcDrill = (nextFamily: EnFinalConsonantFamily | 'all', seed = Date.now() % 10000) => {
+      fcFamily = nextFamily;
+      fcQuestions = buildEnFinalConsonantDrill({
+        words: enAllWords,
+        family: nextFamily === 'all' ? undefined : nextFamily,
+        questionCount: 6,
+        seed,
+      });
+      fcIdx = 0;
+      fcScore = 0;
+      fcAns = null;
+      fcDone = false;
+    };
 
     const renderEn = () => {
       const lp = loadLangProgress('en');
@@ -153,7 +195,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
             </div>
           </section>
         `;
-      } else {
+      } else if (tab === 'quiz') {
         if (qDone) {
           mainHtml = `
             <section class="clay-card" style="padding:28px;text-align:center;max-width:540px;margin:0 auto;">
@@ -204,21 +246,133 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
             </section>
           `;
         }
+      } else if (tab === 'final-consonants') {
+        const families = Object.values(EN_FINAL_CONSONANT_FAMILIES);
+        const cur = fcQuestions[fcIdx];
+        mainHtml = `
+          <section class="clay-card" data-en-final-consonant-drill style="padding:20px;margin-bottom:16px;">
+            <div style="margin-bottom:10px;">
+              <h2 style="margin:0 0 4px;font-size:18px;color:var(--ac-ink);">Drill L1 Người Việt: Giữ âm cuối tiếng Anh (5 họ phụ âm)</h2>
+              <div style="font-size:13px;color:var(--ac-muted);">Bước 1: Nghe phân biệt âm cuối (ẩn mặt chữ) → Bước 2: Đọc nhại Shadowing kiểm tra vùng 30% cuối từ trên sóng âm.</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
+              <button type="button" class="btn btn-sm ${fcFamily === 'all' ? 'btn-comm' : 'btn-soft'}" data-en-fc-fam="all">Tất cả 5 họ</button>
+              ${families
+                .map(
+                  (f) =>
+                    `<button type="button" class="btn btn-sm ${fcFamily === f.id ? 'btn-comm' : 'btn-soft'}" data-en-fc-fam="${f.id}">${escapeHtml(f.ipaLabel)}</button>`,
+                )
+                .join('')}
+            </div>
+            ${
+              fcDone
+                ? `<div style="text-align:center;padding:18px 10px;">
+                    <div style="font-size:18px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">Hoàn thành lượt luyện Giữ âm cuối!</div>
+                    <div style="font-size:14px;color:var(--ac-muted);margin-bottom:14px;">Nghe phân biệt đúng ${fcScore}/${fcQuestions.length} câu.</div>
+                    <button type="button" class="btn btn-sm btn-comm" data-en-fc-restart>Luyện bộ 6 câu mới</button>
+                  </div>`
+                : cur
+                  ? `<div>
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                        <span class="yw-room-pill">Câu ${fcIdx + 1}/${fcQuestions.length} · ${escapeHtml(cur.familyLabelVi)}</span>
+                        <span style="font-size:13px;font-weight:800;color:var(--ac-brand-text);">Đúng: ${fcScore}</span>
+                      </div>
+                      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
+                        <button type="button" class="btn btn-sm btn-listen" data-en-fc-play="1">🔊 Nghe từ mẫu</button>
+                        <button type="button" class="btn btn-sm btn-soft" data-en-fc-play="0.75">🐢 Nghe chậm 0,75×</button>
+                        <span style="font-size:12.5px;color:var(--ac-muted);">Nghe kỹ âm kết thúc rồi chọn đúng từ tương ứng:</span>
+                      </div>
+                      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:12px;">
+                        ${cur.options
+                          .map((opt) => {
+                            const cls = fcAns
+                              ? opt.isCorrect
+                                ? 'is-correct'
+                                : fcAns.wordId === opt.wordId
+                                  ? 'is-wrong'
+                                  : ''
+                              : '';
+                            return `
+                              <button type="button" class="yw-match-card ${cls}" data-en-fc-pick="${escapeHtml(opt.wordId)}" ${fcAns ? 'disabled' : ''} style="padding:10px 12px;">
+                                <span lang="en" style="font-size:18px;font-weight:800;">${escapeHtml(opt.text)}</span>
+                                ${fcAns ? `<span style="font-size:12px;color:var(--ac-brand-text);">${escapeHtml(opt.phonetic)} · ${escapeHtml(opt.finalPhoneme)}</span>` : ''}
+                                <span style="font-size:12px;color:var(--ac-muted);">${escapeHtml(opt.meaningVi)}</span>
+                              </button>
+                            `;
+                          })
+                          .join('')}
+                      </div>
+                      ${
+                        fcAns
+                          ? `<div data-en-fc-feedback style="padding:11px 13px;border-radius:12px;background:${fcAns.ok ? 'var(--ac-brand-soft)' : 'var(--ac-err-soft)'};margin-bottom:10px;">
+                              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                                <strong style="font-size:14px;color:var(--ac-ink);">${fcAns.ok ? 'Chuẩn xác!' : 'Đáp án đúng:'} ${escapeHtml(cur.target.text)} (${escapeHtml(cur.target.phonetic)}) · âm cuối ${escapeHtml(cur.target.finalPhoneme)}</strong>
+                                <button type="button" class="btn btn-sm btn-comm" data-en-fc-next>${fcIdx + 1 >= fcQuestions.length ? 'Hoàn thành' : 'Câu tiếp →'}</button>
+                              </div>
+                              <div style="font-size:12.5px;color:var(--ac-ink-2);">💡 ${escapeHtml(cur.tipVi)}</div>
+                            </div>
+                            <div data-en-fc-waveform-host></div>`
+                          : ''
+                      }
+                    </div>`
+                  : `<div style="font-size:13px;color:var(--ac-muted);">Chọn một họ phụ âm cuối khác để bắt đầu luyện tập.</div>`
+            }
+          </section>
+
+          <section class="clay-card" style="padding:18px;">
+            <h3 style="margin:0 0 8px;font-size:16px;color:var(--ac-ink);">5 Bộ cặp tối thiểu âm cuối kinh điển (chạm để nghe)</h3>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
+              ${CURATED_EN_FINAL_CONSONANT_SETS.map(
+                (set) => `
+                <div style="padding:10px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);display:flex;gap:6px;flex-wrap:wrap;">
+                  ${set.words
+                    .map(
+                      (w) => `
+                    <button type="button" class="btn btn-sm btn-soft" data-speak-en="${escapeHtml(w.text)}" style="flex:1;min-width:74px;display:flex;flex-direction:column;align-items:center;padding:6px;">
+                      <strong lang="en">${escapeHtml(w.text)}</strong>
+                      <span style="font-size:11px;color:var(--ac-brand-text);">${escapeHtml(w.ipa)}</span>
+                      <span style="font-size:10.5px;color:var(--ac-muted);">${escapeHtml(w.meaningVi)}</span>
+                    </button>
+                  `,
+                    )
+                    .join('')}
+                </div>
+              `,
+              ).join('')}
+            </div>
+          </section>
+        `;
       }
 
       body.innerHTML = `
         <div style="margin-bottom:16px;">
           <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Phòng Phát Âm 44 Âm IPA</h1>
-          <div style="font-size:14px;color:var(--ac-muted);">12 nguyên âm đơn · 8 nguyên âm đôi · 24 phụ âm & 4 bẫy phát âm đặc thù của người Việt.</div>
+          <div style="font-size:14px;color:var(--ac-muted);">12 nguyên âm đơn · 8 nguyên âm đôi · 24 phụ âm · 5 họ giữ âm cuối & bẫy phát âm Việt–Anh.</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
           <button type="button" class="btn btn-sm ${tab === 'ipa' ? 'btn-comm' : 'btn-soft'}" data-ipa-tab="ipa">1. Đủ 44 âm IPA</button>
           <button type="button" class="btn btn-sm ${tab === 'traps' ? 'btn-comm' : 'btn-soft'}" data-ipa-tab="traps">2. Bẫy phát âm Việt–Anh</button>
           <button type="button" class="btn btn-sm ${tab === 'tenses' ? 'btn-comm' : 'btn-soft'}" data-ipa-tab="tenses">3. 8 Thì & Bất quy tắc</button>
           <button type="button" class="btn btn-sm ${tab === 'quiz' ? 'btn-comm' : 'btn-soft'}" data-ipa-tab="quiz">4. Luyện tai 8 câu</button>
+          <button type="button" class="btn btn-sm ${tab === 'final-consonants' ? 'btn-comm' : 'btn-soft'}" data-ipa-tab="final-consonants">5. Giữ âm cuối</button>
         </div>
         ${mainHtml}
       `;
+
+      enWfCleanup?.();
+      enWfCleanup = null;
+      if (tab === 'final-consonants' && fcAns && fcQuestions[fcIdx]) {
+        const wfHost = body.querySelector<HTMLElement>('[data-en-fc-waveform-host]');
+        const cur = fcQuestions[fcIdx];
+        if (wfHost) {
+          enWfCleanup = mountShadowingWaveformOverlay(wfHost, {
+            lang: 'en',
+            targetText: cur.target.text,
+            audio: cur.target.audio,
+            highlightTailFraction: cur.tailHighlightFraction,
+          });
+        }
+      }
 
       body.querySelectorAll<HTMLElement>('[data-ipa-tab]').forEach((b) => {
         b.addEventListener('click', () => {
@@ -287,17 +441,65 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
         qDone = false;
         renderEn();
       });
+      body.querySelectorAll<HTMLElement>('[data-en-fc-fam]').forEach((b) => {
+        b.addEventListener('click', () => {
+          rebuildEnFcDrill((b.dataset.enFcFam ?? 'all') as EnFinalConsonantFamily | 'all');
+          renderEn();
+        });
+      });
+      body.querySelectorAll<HTMLElement>('[data-en-fc-play]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const cur = fcQuestions[fcIdx];
+          if (!cur) return;
+          speakLangText('en', cur.target.text, Number(b.dataset.enFcPlay) || 1);
+        });
+      });
+      body.querySelectorAll<HTMLElement>('[data-en-fc-pick]').forEach((b) => {
+        b.addEventListener('click', () => {
+          if (fcAns || !fcQuestions[fcIdx]) return;
+          const wid = b.dataset.enFcPick ?? '';
+          const ok = wid === fcQuestions[fcIdx].target.wordId;
+          if (ok) {
+            fcScore += 1;
+            audioService.playSfx('ok');
+          } else {
+            audioService.playSfx('err');
+          }
+          fcAns = { wordId: wid, ok };
+          renderEn();
+        });
+      });
+      body.querySelector('[data-en-fc-next]')?.addEventListener('click', () => {
+        if (fcIdx + 1 >= fcQuestions.length) {
+          fcDone = true;
+          audioService.playSfx('cheer');
+        } else {
+          fcIdx += 1;
+          fcAns = null;
+        }
+        renderEn();
+      });
+      body.querySelector('[data-en-fc-restart]')?.addEventListener('click', () => {
+        rebuildEnFcDrill(fcFamily);
+        renderEn();
+      });
     };
 
     renderEn();
-    return () => stopLangSpeech();
+    return () => {
+      enWfCleanup?.();
+      enWfCleanup = null;
+      stopLangSpeech();
+    };
   }
 
   // =========================================================================
-  // 2. BẢNG CHỮ KANA TIẾNG NHẬT: ĐỦ 46 HIRAGANA + 46 KATAKANA + BIẾN ÂM + QUIZ (`#/ja/kana`)
+  // 2. BẢNG CHỮ KANA TIẾNG NHẬT: ĐỦ 46 HIRAGANA + 46 KATAKANA + BIẾN ÂM + QUIZ + ĐỘ DÀI (`#/ja/kana`)
   // =========================================================================
   if (kind === 'ja-kana') {
-    let tab: 'hiragana' | 'katakana' | 'modifiers' | 'verbs' | 'quiz' = 'hiragana';
+    const jaCourse = await loadLangCourse('ja');
+    const jaAllWords = jaCourse.units.flatMap((u) => u.words);
+    let tab: 'hiragana' | 'katakana' | 'modifiers' | 'verbs' | 'quiz' | 'duration' = 'hiragana';
     let selectedKana: KanaCharItem = HIRAGANA_46[0];
     const allKana = [...HIRAGANA_46, ...KATAKANA_46];
     let quizItems = shuffleWithSeed(HIRAGANA_46, 41).slice(0, 10);
@@ -305,6 +507,34 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
     let qScore = 0;
     let qAns: { picked: string; ok: boolean } | null = null;
     let qDone = false;
+
+    // YL-154(d): Drill "Độ dài là nghĩa" (trường âm ー & âm ngắt っ + mora rhythm + Shadowing waveform)
+    let durFocus: 'all' | 'long-vowel' | 'geminate' = 'all';
+    let durQuestions: JaDurationDrillQuestion[] = buildJaDurationDrill({
+      words: jaAllWords,
+      focus: 'all',
+      questionCount: 6,
+      seed: 154,
+    });
+    let durIdx = 0;
+    let durScore = 0;
+    let durAns: { wordId: string; ok: boolean } | null = null;
+    let durDone = false;
+    let jaWfCleanup: (() => void) | null = null;
+
+    const rebuildJaDurDrill = (nextFocus: 'all' | 'long-vowel' | 'geminate', seed = Date.now() % 10000) => {
+      durFocus = nextFocus;
+      durQuestions = buildJaDurationDrill({
+        words: jaAllWords,
+        focus: nextFocus,
+        questionCount: 6,
+        seed,
+      });
+      durIdx = 0;
+      durScore = 0;
+      durAns = null;
+      durDone = false;
+    };
 
     const renderKana = () => {
       const lp = loadLangProgress('ja');
@@ -409,7 +639,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
             </div>
           </section>
         `;
-      } else {
+      } else if (tab === 'quiz') {
         if (qDone) {
           mainHtml = `
             <section class="clay-card" style="padding:28px;text-align:center;max-width:540px;margin:0 auto;">
@@ -455,12 +685,105 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
             </section>
           `;
         }
+      } else if (tab === 'duration') {
+        const cur = durQuestions[durIdx];
+        mainHtml = `
+          <section class="clay-card" data-ja-duration-drill style="padding:20px;margin-bottom:16px;">
+            <div style="margin-bottom:10px;">
+              <h2 style="margin:0 0 4px;font-size:18px;color:var(--ac-ink);">Drill L1 Người Việt: Độ dài là nghĩa (Trường âm & Âm ngắt っ)</h2>
+              <div style="font-size:13px;color:var(--ac-muted);">Bước 1: Nghe chọn nghĩa đúng (ẩn nhịp phách mora) → Bước 2: Mở nhịp phách mora (● — ◌) & đọc nối tiếp so độ dài sóng âm.</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
+              <button type="button" class="btn btn-sm ${durFocus === 'all' ? 'btn-comm' : 'btn-soft'}" data-ja-dur-focus="all">Tất cả (ー & っ)</button>
+              <button type="button" class="btn btn-sm ${durFocus === 'long-vowel' ? 'btn-comm' : 'btn-soft'}" data-ja-dur-focus="long-vowel">Trường âm (ー / おう)</button>
+              <button type="button" class="btn btn-sm ${durFocus === 'geminate' ? 'btn-comm' : 'btn-soft'}" data-ja-dur-focus="geminate">Âm ngắt (っ / ッ)</button>
+            </div>
+            ${
+              durDone
+                ? `<div style="text-align:center;padding:18px 10px;">
+                    <div style="font-size:18px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">Hoàn thành lượt luyện Độ dài tiếng Nhật!</div>
+                    <div style="font-size:14px;color:var(--ac-muted);margin-bottom:14px;">Nghe phân biệt đúng ${durScore}/${durQuestions.length} câu.</div>
+                    <button type="button" class="btn btn-sm btn-comm" data-ja-dur-restart>Luyện bộ 6 câu mới</button>
+                  </div>`
+                : cur
+                  ? `<div>
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                        <span class="yw-room-pill">Câu ${durIdx + 1}/${durQuestions.length} · ${escapeHtml(cur.featureLabelVi)}</span>
+                        <span style="font-size:13px;font-weight:800;color:var(--ac-brand-text);">Đúng: ${durScore}</span>
+                      </div>
+                      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
+                        <button type="button" class="btn btn-sm btn-listen" data-ja-dur-play="1">🔊 Nghe giọng Tokyo</button>
+                        <button type="button" class="btn btn-sm btn-soft" data-ja-dur-play="0.75">🐢 Nghe chậm 0,75×</button>
+                        <span style="font-size:12.5px;color:var(--ac-muted);">Nghe kỹ trường âm / nhịp nín hơi rồi chọn đáp án đúng:</span>
+                      </div>
+                      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:12px;">
+                        ${cur.options
+                          .map((opt) => {
+                            const cls = durAns
+                              ? opt.isCorrect
+                                ? 'is-correct'
+                                : durAns.wordId === opt.wordId
+                                  ? 'is-wrong'
+                                  : ''
+                              : '';
+                            return `
+                              <button type="button" class="yw-match-card ${cls}" data-ja-dur-pick="${escapeHtml(opt.wordId)}" ${durAns ? 'disabled' : ''} style="padding:10px 12px;">
+                                <span style="font-size:15px;font-weight:800;color:var(--ac-ink);">${escapeHtml(opt.meaningVi)}</span>
+                                ${durAns ? `<span lang="ja" class="ja-text" style="font-size:16px;font-weight:800;color:var(--ac-brand-text);">${escapeHtml(opt.text)} (${escapeHtml(opt.reading)})</span>` : ''}
+                                ${durAns ? `<span data-ja-mora-pattern style="font-size:12px;font-weight:800;color:var(--ac-ink-2);">${escapeHtml(opt.moraPattern)} (${opt.moraCount} phách)</span>` : ''}
+                              </button>
+                            `;
+                          })
+                          .join('')}
+                      </div>
+                      ${
+                        durAns
+                          ? `<div data-ja-dur-feedback style="padding:11px 13px;border-radius:12px;background:${durAns.ok ? 'var(--ac-brand-soft)' : 'var(--ac-err-soft)'};margin-bottom:10px;">
+                              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                                <strong style="font-size:14px;color:var(--ac-ink);">${durAns.ok ? 'Chuẩn xác!' : 'Đáp án đúng:'} <span lang="ja" class="ja-text">${escapeHtml(cur.target.text)}</span> (${escapeHtml(cur.target.reading)}) · Nhịp: <span data-ja-target-mora>${escapeHtml(cur.target.moraPattern)}</span> (${cur.target.moraCount} phách)</strong>
+                                <button type="button" class="btn btn-sm btn-comm" data-ja-dur-next>${durIdx + 1 >= durQuestions.length ? 'Hoàn thành' : 'Câu tiếp →'}</button>
+                              </div>
+                              <div style="font-size:12.5px;color:var(--ac-ink-2);">💡 ${escapeHtml(cur.tipVi)}</div>
+                            </div>
+                            <div data-ja-dur-waveform-host></div>`
+                          : ''
+                      }
+                    </div>`
+                  : `<div style="font-size:13px;color:var(--ac-muted);">Không tìm thấy câu hỏi cho bộ lọc hiện tại.</div>`
+            }
+          </section>
+
+          <section class="clay-card" style="padding:18px;">
+            <h3 style="margin:0 0 8px;font-size:16px;color:var(--ac-ink);">7 Cặp tối thiểu độ dài kinh điển (N5–N4 · chạm để nghe)</h3>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;">
+              ${CURATED_JA_DURATION_MINIMAL_PAIRS.map(
+                (pair) => `
+                <div style="padding:11px 12px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+                    <button type="button" class="btn btn-sm btn-soft" data-kana-speak="${escapeHtml(pair.shortForm.reading)}" style="display:flex;flex-direction:column;align-items:center;padding:6px;">
+                      <strong lang="ja" class="ja-text">${escapeHtml(pair.shortForm.text)}</strong>
+                      <span style="font-size:11px;color:var(--ac-brand-text);">${escapeHtml(pair.shortForm.moraPattern)}</span>
+                      <span style="font-size:11px;color:var(--ac-muted);">${escapeHtml(pair.shortForm.meaningVi)}</span>
+                    </button>
+                    <button type="button" class="btn btn-sm btn-soft" data-kana-speak="${escapeHtml(pair.longForm.reading)}" style="display:flex;flex-direction:column;align-items:center;padding:6px;">
+                      <strong lang="ja" class="ja-text">${escapeHtml(pair.longForm.text)}</strong>
+                      <span style="font-size:11px;color:#BE123C;">${escapeHtml(pair.longForm.moraPattern)}</span>
+                      <span style="font-size:11px;color:var(--ac-muted);">${escapeHtml(pair.longForm.meaningVi)}</span>
+                    </button>
+                  </div>
+                  <div style="font-size:11.5px;color:var(--ac-ink-2);line-height:1.4;">${escapeHtml(pair.tipVi)}</div>
+                </div>
+              `,
+              ).join('')}
+            </div>
+          </section>
+        `;
       }
 
       body.innerHTML = `
         <div style="margin-bottom:16px;">
           <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Bảng Chữ Tiếng Nhật (Hiragana & Katakana)</h1>
-          <div style="font-size:14px;color:var(--ac-muted);">Trọn bộ 46 Hiragana · 46 Katakana · Biến âm đục/bán đục · Âm ghép Yoon & Luyện phản xạ.</div>
+          <div style="font-size:14px;color:var(--ac-muted);">Trọn bộ 46 Hiragana · 46 Katakana · Biến âm · Chia thể & Độ dài trường âm/âm ngắt.</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
           <button type="button" class="btn btn-sm ${tab === 'hiragana' ? 'btn-comm' : 'btn-soft'}" data-k-tab="hiragana">1. 46 Hiragana (あ)</button>
@@ -468,9 +791,25 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
           <button type="button" class="btn btn-sm ${tab === 'modifiers' ? 'btn-comm' : 'btn-soft'}" data-k-tab="modifiers">3. Biến âm & Âm ghép</button>
           <button type="button" class="btn btn-sm ${tab === 'verbs' ? 'btn-comm' : 'btn-soft'}" data-k-tab="verbs">4. Chia thể động từ</button>
           <button type="button" class="btn btn-sm ${tab === 'quiz' ? 'btn-comm' : 'btn-soft'}" data-k-tab="quiz">5. Kiểm tra 10 chữ</button>
+          <button type="button" class="btn btn-sm ${tab === 'duration' ? 'btn-comm' : 'btn-soft'}" data-k-tab="duration">6. Độ dài là nghĩa</button>
         </div>
         ${mainHtml}
       `;
+
+      jaWfCleanup?.();
+      jaWfCleanup = null;
+      if (tab === 'duration' && durAns && durQuestions[durIdx]) {
+        const wfHost = body.querySelector<HTMLElement>('[data-ja-dur-waveform-host]');
+        const cur = durQuestions[durIdx];
+        if (wfHost) {
+          jaWfCleanup = mountShadowingWaveformOverlay(wfHost, {
+            lang: 'ja',
+            targetText: cur.target.reading || cur.target.text,
+            audio: cur.target.audio,
+            durationNoteVi: `Nhịp phách mục tiêu: ${cur.target.moraPattern} (${cur.target.moraCount} phách) — so độ dài thanh sóng dưới với mẫu!`,
+          });
+        }
+      }
 
       body.querySelectorAll<HTMLElement>('[data-k-tab]').forEach((b) => {
         b.addEventListener('click', () => {
@@ -535,10 +874,56 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
         qDone = false;
         renderKana();
       });
+      body.querySelectorAll<HTMLElement>('[data-ja-dur-focus]').forEach((b) => {
+        b.addEventListener('click', () => {
+          rebuildJaDurDrill((b.dataset.jaDurFocus ?? 'all') as 'all' | 'long-vowel' | 'geminate');
+          renderKana();
+        });
+      });
+      body.querySelectorAll<HTMLElement>('[data-ja-dur-play]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const cur = durQuestions[durIdx];
+          if (!cur) return;
+          speakLangText('ja', cur.target.reading || cur.target.text, Number(b.dataset.jaDurPlay) || 1);
+        });
+      });
+      body.querySelectorAll<HTMLElement>('[data-ja-dur-pick]').forEach((b) => {
+        b.addEventListener('click', () => {
+          if (durAns || !durQuestions[durIdx]) return;
+          const wid = b.dataset.jaDurPick ?? '';
+          const ok = wid === durQuestions[durIdx].target.wordId;
+          if (ok) {
+            durScore += 1;
+            audioService.playSfx('ok');
+          } else {
+            audioService.playSfx('err');
+          }
+          durAns = { wordId: wid, ok };
+          renderKana();
+        });
+      });
+      body.querySelector('[data-ja-dur-next]')?.addEventListener('click', () => {
+        if (durIdx + 1 >= durQuestions.length) {
+          durDone = true;
+          audioService.playSfx('cheer');
+        } else {
+          durIdx += 1;
+          durAns = null;
+        }
+        renderKana();
+      });
+      body.querySelector('[data-ja-dur-restart]')?.addEventListener('click', () => {
+        rebuildJaDurDrill(durFocus);
+        renderKana();
+      });
     };
 
     renderKana();
-    return () => stopLangSpeech();
+    return () => {
+      jaWfCleanup?.();
+      jaWfCleanup = null;
+      stopLangSpeech();
+    };
   }
 
   // =========================================================================

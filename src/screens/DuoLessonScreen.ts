@@ -72,6 +72,7 @@ import {
   shouldBlockLessonOnZeroHearts,
   shouldDeductHeartOnWrongAnswer,
 } from '../services/learningPenaltyPolicy';
+import { recordUnitCompletedAt } from '../services/retentionCheck14Day';
 import {
   buildComponentSession,
   buildHeartRecoverySession,
@@ -1229,6 +1230,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         if (validTopicInCurriculum) {
           markDuoNodeCompleted(`${track}:t${topicId}:l${safeLessonIdx}`);
           if (safeLessonIdx === 1) markDuoUnitCompleted(topicId);
+          void recordUnitCompletedAt(`zh:${track}:t${topicId}`).catch(() => {});
         }
         if (safeLessonIdx >= totalSubLessons && getXpBoostRemainingSec() === 0) {
           const until = activateXpBoost(15, { source: 'legendary' });

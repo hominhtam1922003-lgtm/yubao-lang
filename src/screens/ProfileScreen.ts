@@ -3,6 +3,16 @@ import { renderCloudSyncIndicatorHtml } from '../components/CloudSyncIndicator';
 import { openAuthModalWithComplianceGate } from '../services/childComplianceGuard';
 import { flushCloudSyncQueueNow, getCloudSyncStatusSnapshot } from '../services/cloudSyncQueue';
 import { compactOldAttemptLogs } from '../services/attemptLogCompactor';
+import { loadStageWords, resolveStageForTopic } from '../services/contentLoader';
+import { loadLangCourse } from '../services/langCourseEngine';
+import {
+  build14DayRetentionCheckSession,
+  computeDelayedRetentionStats,
+  getDue14DayRetentionUnits,
+  record14DayRetentionCheckResult,
+  type Retention14DayAttemptOutcome,
+  type Retention14DayQuestion,
+} from '../services/retentionCheck14Day';
 import { resolveAnonymousContentTelemetryOptIn } from '../services/weaknessProfile';
 import { safeScopedGetItem, safeScopedSetItem } from '../services/storageGuard';
 import { requestDeleteAccountFlow } from '../components/DeleteAccountModal';
@@ -78,6 +88,53 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
   const enScore = getYubaoScore('en');
   const jaScore = getYubaoScore('ja');
   let syncNotice = '';
+  let activeRetUnitKey: string | null = null;
+  let activeRetQuestions: Retention14DayQuestion[] = [];
+  let activeRetIdx = 0;
+  let activeRetOutcomes: Retention14DayAttemptOutcome[] = [];
+  let activeRetInput = '';
+  let activeRetDoneMsg = '';
+
+  const startDue14DayRetentionCheck = async (unitKey: string) => {
+    activeRetDoneMsg = '';
+    let qs: Retention14DayQuestion[] = [];
+    if (unitKey.startsWith('zh:')) {
+      const m = unitKey.match(/:t(\d+)$/);
+      const tid = m ? Number(m[1]) : 1;
+      const stage = resolveStageForTopic(tid);
+      const words = await loadStageWords(stage).catch(() => []);
+      const unitWords = words.filter((w) => w.topicId === tid);
+      qs = build14DayRetentionCheckSession({
+        unitKey,
+        lang: 'zh',
+        unitZhWords: unitWords.length > 0 ? unitWords : words.slice(0, 6),
+        questionCount: 5,
+      });
+    } else if (unitKey.startsWith('en:') || unitKey.startsWith('ja:')) {
+      const l = unitKey.startsWith('en:') ? 'en' : 'ja';
+      const m = unitKey.match(/:u(\d+)$/);
+      const uid = m ? Number(m[1]) : 1;
+      const course = await loadLangCourse(l);
+      const u = course.units.find((x) => x.id === uid) ?? course.units[0];
+      qs = build14DayRetentionCheckSession({
+        unitKey,
+        lang: l,
+        unitLangWords: u?.words ?? [],
+        questionCount: 5,
+      });
+    }
+    if (qs.length === 0) {
+      syncNotice = 'Không tải được từ vựng của chủ đề này để chạy Kiểm tra trí nhớ 14 ngày.';
+      render();
+      return;
+    }
+    activeRetUnitKey = unitKey;
+    activeRetQuestions = qs;
+    activeRetIdx = 0;
+    activeRetOutcomes = [];
+    activeRetInput = '';
+    render();
+  };
   const TELEMETRY_OPTIN_KEY = 'yubao-anonymous-telemetry-optin-v1';
   const readTelemetryOptIn = () =>
     resolveAnonymousContentTelemetryOptIn(
@@ -233,6 +290,64 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         <div data-pr-internal-disclaimer style="margin-top:10px;font-size:12px;color:var(--ac-muted);font-weight:600;">
           Đây là thống kê tiến độ nội bộ theo chương trình Yubao Lang, không phải chứng chỉ khảo thí chính thức (HSK / CEFR / JLPT).
         </div>
+        ${(() => {
+          const delayedStats = computeDelayedRetentionStats(progress);
+          const dueUnits = getDue14DayRetentionUnits(progress);
+          const curRetQ = activeRetUnitKey ? activeRetQuestions[activeRetIdx] : null;
+          return `
+            <div data-pr-delayed-retention style="margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <div>
+                  <div style="font-size:13px;font-weight:800;color:var(--ac-ink);">Kiểm tra trí nhớ trì hoãn sau 14 ngày (tách biệt bài mới)</div>
+                  <div data-pr-delayed-retention-value style="font-size:12.5px;color:var(--ac-ink-2);margin-top:2px;">
+                    ${
+                      delayedStats.delayedRetentionPct !== null
+                        ? `Tỉ lệ nhớ bền sau 14 ngày: <strong style="color:var(--ac-brand-text);">${delayedStats.delayedRetentionPct}%</strong> (${delayedStats.totalCorrect}/${delayedStats.totalQuestions} câu · ${delayedStats.completedChecks} chủ đề đã kiểm chứng)`
+                        : 'Chưa có đợt kiểm tra trì hoãn nào — hệ thống tự nhắc sau ≥ 14 ngày kể từ khi hoàn thành mỗi chủ đề.'
+                    }
+                  </div>
+                </div>
+                ${
+                  dueUnits.length > 0 && !activeRetUnitKey
+                    ? `<button type="button" class="btn btn-sm btn-comm" data-pr-start-retention-check="${escapeHtml(dueUnits[0].unitKey)}">Làm bài 14 ngày (${escapeHtml(dueUnits[0].unitKey)} · ${dueUnits[0].daysElapsed} ngày) →</button>`
+                    : ''
+                }
+              </div>
+              ${
+                dueUnits.length > 0 && !activeRetUnitKey
+                  ? `<div data-pr-due-retention-banner style="margin-top:6px;font-size:12px;color:var(--ac-gold-deep, #B45309);font-weight:700;">Có ${dueUnits.length} chủ đề đã đến mốc kiểm tra trí nhớ 14 ngày (5–6 câu, không bật gợi ý trước khi trả lời).</div>`
+                  : ''
+              }
+              ${activeRetDoneMsg ? `<div data-pr-retention-done style="margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--ac-brand-soft);color:var(--ac-brand-text);font-size:12.5px;font-weight:700;">${escapeHtml(activeRetDoneMsg)}</div>` : ''}
+              ${
+                curRetQ
+                  ? `<div data-pr-retention-runner style="margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--ac-surface);border:1.5px solid var(--ac-brand);">
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                        <span class="yw-room-pill">Trì hoãn 14 ngày · Câu ${activeRetIdx + 1}/${activeRetQuestions.length} (Không gợi ý)</span>
+                        <button type="button" class="btn btn-sm btn-soft" data-pr-ret-cancel style="padding:3px 9px;font-size:11.5px;">Đóng</button>
+                      </div>
+                      <div style="font-size:14px;font-weight:800;color:var(--ac-ink);margin-bottom:8px;">${escapeHtml(curRetQ.promptVi)}</div>
+                      ${
+                        curRetQ.kind === 'listen-recall' && curRetQ.options
+                          ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;">
+                              ${curRetQ.options
+                                .map(
+                                  (opt) =>
+                                    `<button type="button" class="yw-match-card" data-pr-ret-pick="${escapeHtml(opt)}" style="padding:9px 10px;">${escapeHtml(opt)}</button>`,
+                                )
+                                .join('')}
+                            </div>`
+                          : `<div style="display:flex;gap:8px;flex-wrap:wrap;">
+                              <input type="text" data-pr-ret-input value="${escapeHtml(activeRetInput)}" placeholder="Nhập đáp án từ trí nhớ (không gợi ý)..." style="flex:1;min-width:180px;padding:8px 11px;border-radius:10px;border:1.5px solid var(--ac-border);background:var(--ac-surface);color:var(--ac-ink);font-size:14px;" />
+                              <button type="button" class="btn btn-sm btn-comm" data-pr-ret-submit>Nộp câu</button>
+                            </div>`
+                      }
+                    </div>`
+                  : ''
+              }
+            </div>
+          `;
+        })()}
       </section>
 
       <!-- Huy hiệu Thành tích chuẩn Duolingo -->
@@ -461,6 +576,55 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         : (res.error ?? 'Chưa thể sao lưu lúc này — dữ liệu vẫn được giữ trong hàng đợi ngoại tuyến.');
       render();
     });
+    body.querySelector<HTMLButtonElement>('[data-pr-start-retention-check]')?.addEventListener('click', (e) => {
+      const key = (e.currentTarget as HTMLElement).dataset.prStartRetentionCheck;
+      if (key) void startDue14DayRetentionCheck(key);
+    });
+    body.querySelector('[data-pr-ret-cancel]')?.addEventListener('click', () => {
+      activeRetUnitKey = null;
+      activeRetQuestions = [];
+      render();
+    });
+    const submitRetentionAnswer = async (userAnswer: string) => {
+      const q = activeRetQuestions[activeRetIdx];
+      if (!q || !activeRetUnitKey) return;
+      const norm = (s: string) => s.trim().toLowerCase().replace(/[.,!?。，！？\s]+/g, '');
+      const ok = norm(userAnswer) === norm(q.answer);
+      activeRetOutcomes.push({
+        itemId: q.itemId,
+        lang: q.lang,
+        targetText: q.targetText,
+        phonetic: q.targetPhonetic,
+        meaningVi: q.kind === 'listen-recall' ? q.answer : q.promptVi,
+        ok,
+      });
+      activeRetInput = '';
+      if (activeRetIdx + 1 >= activeRetQuestions.length) {
+        const res = await record14DayRetentionCheckResult(activeRetUnitKey, activeRetOutcomes);
+        const latest = await ensureProgress();
+        progress.retentionCheckDone = latest.retentionCheckDone;
+        activeRetDoneMsg = `Đã hoàn thành kiểm tra trì hoãn 14 ngày (${res.correct}/${res.total} đúng · ${res.fsrsLapsedCount} từ sai đã đẩy lên ôn ngay FSRS).`;
+        activeRetUnitKey = null;
+        activeRetQuestions = [];
+        render();
+        return;
+      }
+      activeRetIdx += 1;
+      render();
+    };
+    body.querySelectorAll<HTMLButtonElement>('[data-pr-ret-pick]').forEach((b) => {
+      b.addEventListener('click', () => {
+        void submitRetentionAnswer(b.dataset.prRetPick ?? '');
+      });
+    });
+    const retInputEl = body.querySelector<HTMLInputElement>('[data-pr-ret-input]');
+    retInputEl?.addEventListener('input', () => {
+      activeRetInput = retInputEl.value;
+    });
+    body.querySelector('[data-pr-ret-submit]')?.addEventListener('click', () => {
+      void submitRetentionAnswer(retInputEl?.value ?? activeRetInput);
+    });
+
     body.querySelector('[data-pr-copy-cert]')?.addEventListener('click', async () => {
       const txt = `Yubao Lang — Tóm tắt tiến độ 3 lớp nội bộ của ${settings.learnerName}: Tiếng Trung (Đã học ${zhScore.coverage.coveragePct}% · Kiểm chứng ${zhScore.verified.mockBestPct}% · Can-do ${zhScore.canDo.unlockedCount}/4) · Tiếng Anh (Đã học ${enScore.coverage.coveragePct}% · Kiểm chứng ${enScore.verified.mockBestPct}% · Can-do ${enScore.canDo.unlockedCount}/4) · Tiếng Nhật (Đã học ${jaScore.coverage.coveragePct}% · Kiểm chứng ${jaScore.verified.mockBestPct}% · Can-do ${jaScore.canDo.unlockedCount}/4). (Thống kê tiến độ nội bộ chương trình Yubao, không phải chứng chỉ khảo thí HSK/CEFR/JLPT.)`;
       try {

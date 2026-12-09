@@ -49,6 +49,7 @@ import {
   shouldBlockLessonOnZeroHearts,
   shouldDeductHeartOnWrongAnswer,
 } from '../services/learningPenaltyPolicy';
+import { recordUnitCompletedAt } from '../services/retentionCheck14Day';
 import { loadPrereqMap, withContentFallback } from '../services/contentLoader';
 import { classifyDiagnosticCode } from '../services/distractorDiagnostics';
 import { getLangTaughtSet, resolveLangTaughtWordPool } from '../services/prereqGraph';
@@ -1069,6 +1070,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       audioService.playSfx('cheer');
       if (opts.mode === 'unit') {
         markLangStepDone(lang, `u${unit.id}:s${stepIndex}`);
+        void recordUnitCompletedAt(`${lang}:u${unit.id}`).catch(() => {});
         saveLangActiveStage(lang, unit.stage);
         if (acc >= 90) recordDailyQuestProgress({ highAcc: 1 });
         if (stepIndex >= totalSteps && getXpBoostRemainingSec() === 0) {
