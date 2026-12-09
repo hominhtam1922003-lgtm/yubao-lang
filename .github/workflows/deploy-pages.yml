@@ -22,6 +22,28 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 10
+      - name: Detect changed paths (doc-only fast path, fail-closed)
+        id: changes
+        shell: bash
+        run: |
+          # Mặc định an toàn (fail-closed): luôn chạy trọn 25/25 bước trừ khi chứng minh chắc chắn push chỉ sửa docs/** hoặc *.md gốc.
+          APP_CHANGED="true"
+          if [ "${GITHUB_EVENT_NAME}" = "push" ]; then
+            BEFORE="${{ github.event.before }}"
+            if [ -n "${BEFORE}" ] && [ "${BEFORE}" != "0000000000000000000000000000000000000000" ] && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+              CHANGED_FILES="$(git diff --name-only "${BEFORE}" "${GITHUB_SHA}")"
+              if [ -n "${CHANGED_FILES}" ]; then
+                NON_DOC="$(printf '%s\n' "${CHANGED_FILES}" | grep -Ev '^(docs/|[^/]+\.md$)' || true)"
+                if [ -z "${NON_DOC}" ]; then
+                  APP_CHANGED="false"
+                fi
+              fi
+            fi
+          fi
+          echo "app_changed=${APP_CHANGED}" >> "$GITHUB_OUTPUT"
+          echo "[ci-routing] event=${GITHUB_EVENT_NAME} app_changed=${APP_CHANGED}"
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -54,19 +76,24 @@ jobs:
       - name: Run CJK Font Subset & Glyph Coverage Gate (YL-111)
         run: npm run qa:fonts
       - name: Run 3-Language Display-Toggle, Feedback, Error-Recovery & Back-Nav Gate
+        if: steps.changes.outputs.app_changed == 'true'
         run: npm run qa:display-toggles
       - name: Run parallel test suite (Unit + AppSec + DOM Chaos E2E)
+        if: steps.changes.outputs.app_changed == 'true'
         timeout-minutes: 5
         run: npx vitest run --exclude src/services/wave1EngineGuards.test.ts --exclude src/services/deepSessionAudit.test.ts --exclude src/services/audioBlockGates.test.ts --exclude src/services/displayToggleWiringGate.test.ts --exclude src/services/uatPinyinToggleInstant.test.ts --exclude src/services/listenTapAndAllKindsPhoneticToggle.test.ts
       # Structural CI hardening (Tab K): split the 3 heavy exhaustive suites into isolated sequential
       # steps (fresh Node heap per suite, explicit 5-min step ceiling, zero coverage reduction, clear per-suite timing).
       - name: Run Exhaustive Engine Leakage Guard (YL-001/002/004 — wave1EngineGuards)
+        if: steps.changes.outputs.app_changed == 'true'
         timeout-minutes: 5
         run: npx vitest run --pool=forks --poolOptions.forks.maxForks=1 src/services/wave1EngineGuards.test.ts
       - name: Run Deep Session Audit Guard (deepSessionAudit)
+        if: steps.changes.outputs.app_changed == 'true'
         timeout-minutes: 5
         run: npx vitest run --pool=forks --poolOptions.forks.maxForks=1 src/services/deepSessionAudit.test.ts
       - name: Run Audio & Content Warehouse Block Gates (DT2-040 / YL-037 — audioBlockGates)
+        if: steps.changes.outputs.app_changed == 'true'
         timeout-minutes: 5
         run: npx vitest run --pool=forks --poolOptions.forks.maxForks=1 src/services/audioBlockGates.test.ts
       - name: Build sealed static bundle (.ybc + Zero-Key + Stroke/SW Guards)

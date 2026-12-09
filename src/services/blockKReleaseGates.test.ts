@@ -438,4 +438,21 @@ describe('Block K Release Gates (DT2-045, DT2-046, DT2-052, DT2-053, DT2-054)', 
     expect(scoreSrc).not.toContain('Phát hiện sửa tay bằng F12');
     expect(profileSrc).not.toContain('Đã xác thực chữ ký');
   });
+
+  it('CI workflow hardening (Tab K — sự cố 8bafe5ce & 11ec98ab): chống huỷ ngang deploy + phân luồng doc-only an toàn (fail-closed)', () => {
+    const wf = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'deploy-pages.yml'), 'utf8');
+    // 1. Không bao giờ huỷ ngang job deploy đang chạy khi có push dồn (mẫu chuẩn GitHub Pages)
+    expect(wf).toMatch(/cancel-in-progress:\s*false/);
+    expect(wf).not.toMatch(/cancel-in-progress:\s*true/);
+    // 2. Có bước phân loại thay đổi doc-only với mặc định an toàn APP_CHANGED="true" (fail-closed)
+    expect(wf).toContain('id: changes');
+    expect(wf).toContain('APP_CHANGED="true"');
+    expect(wf).toContain("grep -Ev '^(docs/|[^/]+\\.md$)'");
+    // 3. Các bước test nặng (#17-#21) gắn điều kiện app_changed == 'true'; còn build + verify-dist + deploy luôn chạy để giữ YL-040 khớp HEAD
+    const gatedMatches = wf.match(/if:\s*steps\.changes\.outputs\.app_changed\s*==\s*'true'/g) ?? [];
+    expect(gatedMatches.length).toBeGreaterThanOrEqual(5);
+    expect(wf).toContain('npm run qa:regression');
+    expect(wf).toContain('npm run qa:secrets');
+    expect(wf).toContain('npm run build');
+  });
 });
