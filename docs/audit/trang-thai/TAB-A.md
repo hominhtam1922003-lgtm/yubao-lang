@@ -2,7 +2,10 @@
 
 > **Tuân thủ Luật Bảng Mới:** Tab A chỉ ghi trạng thái, gói bằng chứng Lượt 12, kết quả quét 0-caller và commit hash vào tệp này; **KHÔNG sửa trực tiếp `docs/audit/BANG-TRANG-THAI.md`** (chỉ Gaia tổng hợp và lật `ĐÃ ĐÓNG` vào bảng chính).
 
-- **Cập nhật lần cuối:** 09/12/2026 (~21:12, sau cố định lệnh kiểm thường trực `npm run qa:engine-probe` 25/25 PASS + siết cứng opt-in/opt-out `MỚI-12D` `9b741abd`).
+- **Cập nhật lần cuối:** 09/12/2026 (~21:15, xác nhận loại trừ nguyên nhân 3 run CI đỏ trên `HEAD = 570c23cd` — 100% nhóm test & probe Tab A XANH: **17/17 tệp · 80/80 test PASS**, `tsc = 0`).
+- **Đối chiếu 3 run CI đỏ cùng Tab K (`TAB-K.md` Mục 1A–1B):**
+  - **Kết luận: `0` lỗi thuộc Tab A và `qa:engine-probe` KHÔNG phải tác nhân làm đỏ CI.** Cả 3 run đỏ (`#48318074775` `384c5e6a`, `#48319211099` `25177d90`, `#48319842047` `173c7332`) đều XANH trọn Bước `#1–#16` (gồm `qa:regression` `176/176`) và dừng tại Bước `#17` (`qa:display-toggles` Test 7 `MỚI-12G` nút quay lại `✕` ở `src/router.ts` phía Tab B); điểm chặn phụ Bước `#18` là regex giả ở `d2FeedbackAndPeekRespectToggle.test.ts:145` (Tab B) khớp nhầm ký tự tiếng Việt `ú` trong cụm `(tự sửa đúng sau gợi ý)` đã có từ `YL-005`.
+  - **Số liệu xác nhận chạy lại trên `HEAD = 570c23cd`:** `npx tsc --noEmit` = **`0` lỗi** · `npm run qa:engine-probe` = **6/6 tệp · 25/25 PASS (`8,38s`)** · `npm run qa:regression` = **176/176 PASS (`100%`)** · 11 bộ engine cốt lõi (`deepSessionAudit`, `wave3GradingAndFsrs`, `wave2Cluster3Remaining`, `yl145/146/155/156/105/016`, `dt2021/2053`) = **11/11 tệp · 55/55 PASS (`9,82s`)**.
 - **Tình trạng hàng chờ Khối A trên `BANG-UU-TIEN.md` (`c73c2043`):** **0 mã engine `CHƯA LÀM`** *(7 mã `LÀM` còn lại 100% thuộc Khối C; `UAT-BUG-003` vế 2 đã xong `42a845c7`/`55452cd1`; 3 mã RÚT/HOÃN V2 `DT2-012`/`YL-144`/`YL-147` đã chốt; `MỚI-12A` đã làm sẵn ở trạng thái `CHỜ MỞ MÃ`)*.
 - **Lệnh kiểm THƯỜNG TRỰC 1 lệnh cho toàn bộ bộ Probe Runtime 3 ngôn ngữ & hồi quy của Tab A (chạy nguyên trạng trên mọi cây ở Lượt 12):**
   ```bash
