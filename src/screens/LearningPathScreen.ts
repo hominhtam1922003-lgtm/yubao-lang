@@ -1,7 +1,7 @@
 import { renderAppShell } from '../components/AppShell';
 import { getFoundationCourse } from '../data/foundationCourse';
 import { audioService } from '../services/audioPlayer';
-import { syncCloudProgress } from '../services/authService';
+import { triggerBackgroundSync } from '../services/authService';
 import {
   getCompletedFoundationNumbers,
   getFoundationGateState,
@@ -655,7 +655,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
 
     body.querySelector('[data-zh-skip-f0]')?.addEventListener('click', () => {
       skipFoundationStage('zh');
-      void syncCloudProgress();
+      void triggerBackgroundSync('LearningPath:zh:skipF0');
       toastMsg = 'Đã bỏ qua Chặng 0 Pinyin — Toàn bộ Cấp 1 đã mở khóa! Bạn vẫn có thể ôn lại Chặng 0 bất cứ lúc nào.';
       render();
     });

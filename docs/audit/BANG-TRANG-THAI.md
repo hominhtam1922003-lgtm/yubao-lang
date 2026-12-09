@@ -205,16 +205,16 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-042 | Hai kho từ EN trùng khái niệm không phối hợp: 16 cặp xác nhận cứng, không trường | C |  | CHƯA LÀM |
 | DT2-043 | Kho câu ví dụ JA bị MỘT khung duy nhất chiếm 49,9% — chỉ luân chuyển 13 types xu | C |  | CHƯA LÀM |
 | DT2-044 | 27 từ mang giá trị tần suất sentinel (1.000.000 / 9.999) do tra corpus trượt | C |  | CHƯA LÀM |
-| DT2-045 | TOÀN BỘ tính năng nét chữ chết: file dữ liệu đặt tên `#U<hex>.json`, code xin `< | K |  | ĐANG LÀM |
-| DT2-046 | Dữ liệu nét thiếu 48 ký tự của 2 track (phủ 89,3%) và 37 dạng bộ thủ Kangxi *(đí | K |  | ĐANG LÀM |
+| DT2-045 | TOÀN BỘ tính năng nét chữ chết: file dữ liệu đặt tên `#U<hex>.json`, code xin `< | K |  | CHỜ NGHIỆM THU |
+| DT2-046 | Dữ liệu nét thiếu 48 ký tự của 2 track (phủ 89,3%) và 37 dạng bộ thủ Kangxi *(đí | K |  | CHỜ NGHIỆM THU |
 | DT2-047 | Ảnh chia sẻ og-image và icon-512 sản xuất xong nhưng chưa từng được nối dây | C |  | CHƯA LÀM |
 | DT2-048 | [ĐÃ RÚT LẠI — KHÔNG PHẢI LỖI] Font 'Be Vietnam Pro' khai đứng đầu chồng font UI  |  |  | ĐÃ RÚT |
 | DT2-049 | IndexedDB mở lỗi → app rơi lặng lẽ sang DB trong RAM: toàn bộ tiến độ mất khi re | B |  | CHƯA LÀM |
 | DT2-050 | contentVault gộp mọi lỗi nạp thành `null` + throttle tự kích hoạt: một điểm mù h |  |  | CHƯA LÀM |
 | DT2-051 | Giao diện ghi "phát âm bản xứ" trong khi ~75% từ và ~100% câu ví dụ EN/JA là giọ | C |  | CHƯA LÀM |
-| DT2-052 | Số nét khai tay trong radicals.json lệch quy ước của chính kho dữ liệu nét (2/18 | K |  | ĐANG LÀM |
-| DT2-053 | firestore.rules chỉ cho phép `backup_v2` nhưng code ghi `backup_v3` — sao lưu đá | K |  | ĐANG LÀM |
-| DT2-054 | Service worker cache-first tuyệt đối cho /audio/ và /strokes/, không đường vô hi | K |  | ĐANG LÀM |
+| DT2-052 | Số nét khai tay trong radicals.json lệch quy ước của chính kho dữ liệu nét (2/18 | K |  | CHỜ NGHIỆM THU |
+| DT2-053 | firestore.rules chỉ cho phép `backup_v2` nhưng code ghi `backup_v3` — sao lưu đá | K |  | CHỜ NGHIỆM THU |
+| DT2-054 | Service worker cache-first tuyệt đối cho /audio/ và /strokes/, không đường vô hi | K |  | CHỜ NGHIỆM THU |
 | DT2-055 | Thanh thị giác thanh điệu Chặng 0 ép hiển thị 100% trong khi dữ kiện ghi 0/4 bài | B |  | CHƯA LÀM |
 | DT2-056 | Họ ghi localStorage nuốt lỗi 100% im lặng: tiến độ EN/JA + ngân hàng lỗi mất nga | A |  | CHƯA LÀM |
 | DT2-057 | Merge đồng bộ kiểu max/union làm HỒI SINH tiền tệ đã tiêu, không thu hồi được gì | A |  | CHƯA LÀM |

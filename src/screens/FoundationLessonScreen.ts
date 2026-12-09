@@ -13,7 +13,7 @@ import {
   type FoundationOption,
   type FoundationQuestion,
 } from '../data/foundationCourse';
-import { syncCloudProgress } from '../services/authService';
+import { triggerBackgroundSync } from '../services/authService';
 import { audioService } from '../services/audioPlayer';
 import { loadStageWords } from '../services/contentLoader';
 import type { ActiveLanguage } from '../services/db';
@@ -286,7 +286,7 @@ export async function renderFoundationLessonScreen(
       markFoundationLessonDone(lang, lesson.lessonNum);
       await recordStudyActivity({ xpEarned: xp }).catch(() => {});
       recordDailyQuestProgress({ lessons: 1, highAcc: acc >= 90 ? 1 : 0, symbols: 3 });
-      void syncCloudProgress();
+      void triggerBackgroundSync('FoundationLesson:complete');
     }
 
     const hasNext = lesson.lessonNum < course.lessons.length;
@@ -444,7 +444,7 @@ export async function renderFoundationLessonScreen(
 
       shell.body.querySelector('[data-f0-skip]')?.addEventListener('click', () => {
         skipFoundationStage(lang);
-        void syncCloudProgress();
+        void triggerBackgroundSync('FoundationLesson:skip');
         window.location.hash = course.afterStageHref;
       });
       return;

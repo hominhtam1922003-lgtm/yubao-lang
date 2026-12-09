@@ -2,6 +2,13 @@ import { defineConfig, type Plugin } from 'vite';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import {
+  CONTENT_VAULT_VER,
+  RELEASE_NUM,
+  SW_AUDIO_CACHE_NAME,
+  SW_CACHE_NAME,
+  SW_STROKES_CACHE_NAME,
+} from './src/config/releaseVersion';
 
 const YBC_MAGIC = [0x59, 0x42, 0x43, 0x31]; // "YBC1"
 const VAULT_SEED = 'yb-atelier-vault-2026-v1';
@@ -176,6 +183,52 @@ function contentStaticPlugin(base: string): Plugin {
             }
           }
         }
+      }
+
+      // DT2-045 Build Guard: chuẩn hóa tên file #U<hex>.json (nếu có) và xác thực cây dist/strokes/
+      const distStrokes = path.join(outDir, 'strokes');
+      if (!fs.existsSync(distStrokes)) {
+        throw new Error('[Yubao Stroke Guard] Thiếu thư mục dist/strokes/ sau khi build.');
+      }
+      const hashURe = /^#U([0-9a-fA-F]{4,6})\.json$/;
+      for (const name of fs.readdirSync(distStrokes)) {
+        const m = hashURe.exec(name);
+        if (m) {
+          const decoded = `${String.fromCodePoint(Number.parseInt(m[1], 16))}.json`;
+          fs.renameSync(path.join(distStrokes, name), path.join(distStrokes, decoded));
+        }
+      }
+      for (const name of fs.readdirSync(distStrokes)) {
+        if (!name.endsWith('.json') || name.includes('#') || Array.from(name.slice(0, -5)).length !== 1) {
+          throw new Error(`[Yubao Stroke Guard] Tên file nét chữ không hợp lệ trong dist/strokes/: ${name}`);
+        }
+      }
+      for (const sampleChar of ['一', '水', '专', '仓', '伙', '廴', '瓦', '日']) {
+        const samplePath = path.join(distStrokes, `${sampleChar}.json`);
+        if (!fs.existsSync(samplePath)) {
+          throw new Error(`[Yubao Stroke Guard] Thiếu file nét mẫu trong dist/strokes/: ${sampleChar}.json`);
+        }
+        const parsed = JSON.parse(fs.readFileSync(samplePath, 'utf8')) as { strokes?: unknown[]; medians?: unknown[] };
+        if (!Array.isArray(parsed.strokes) || parsed.strokes.length === 0 || !Array.isArray(parsed.medians)) {
+          throw new Error(`[Yubao Stroke Guard] File nét mẫu hỏng JSON trong dist/strokes/: ${sampleChar}.json`);
+        }
+      }
+
+      // DT2-054 Build Guard: đồng bộ cứng phiên bản Service Worker <-> Content Vault
+      const distSwPath = path.join(outDir, 'sw.js');
+      if (!fs.existsSync(distSwPath)) {
+        throw new Error('[Yubao SW Guard] Thiếu dist/sw.js sau khi build.');
+      }
+      const swBody = fs.readFileSync(distSwPath, 'utf8');
+      if (
+        !swBody.includes(`const CACHE_NAME = '${SW_CACHE_NAME}';`) ||
+        !swBody.includes(`const STROKES_CACHE = '${SW_STROKES_CACHE_NAME}';`) ||
+        !swBody.includes(`const AUDIO_CACHE = '${SW_AUDIO_CACHE_NAME}';`) ||
+        !CONTENT_VAULT_VER.endsWith(`-v${RELEASE_NUM}`)
+      ) {
+        throw new Error(
+          `[Yubao SW Guard] Lệch phiên bản giữa public/sw.js và src/config/releaseVersion.ts (expected ${SW_CACHE_NAME}, ${SW_STROKES_CACHE_NAME}, ${SW_AUDIO_CACHE_NAME}, vault=${CONTENT_VAULT_VER}).`,
+        );
       }
     },
   };

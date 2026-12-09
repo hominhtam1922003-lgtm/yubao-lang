@@ -1,5 +1,20 @@
-const CACHE_NAME = 'yubao-lang-v11';
-const AUDIO_CACHE = 'yubao-lang-audio-v1';
+const CACHE_NAME = 'yubao-lang-v12';
+const STROKES_CACHE = 'yubao-lang-strokes-v12';
+const AUDIO_CACHE = 'yubao-lang-audio-v2';
+const ACTIVE_CACHES = new Set([CACHE_NAME, STROKES_CACHE, AUDIO_CACHE]);
+const MAX_AUDIO_CACHE_ENTRIES = 600;
+
+async function trimCache(cacheName, maxEntries) {
+  try {
+    const cache = await caches.open(cacheName);
+    const keys = await cache.keys();
+    if (keys.length <= maxEntries) return;
+    const excess = keys.length - maxEntries;
+    await Promise.all(keys.slice(0, excess).map((req) => cache.delete(req)));
+  } catch {
+    // ignore cache trim errors
+  }
+}
 
 self.addEventListener('install', () => {
   self.skipWaiting();
@@ -7,15 +22,15 @@ self.addEventListener('install', () => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((k) => k !== CACHE_NAME && k !== AUDIO_CACHE)
-          .map((k) => caches.delete(k)),
-      ),
-    ),
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys.filter((k) => !ACTIVE_CACHES.has(k)).map((k) => caches.delete(k)),
+        ),
+      )
+      .then(() => self.clients.claim()),
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', (event) => {
@@ -24,14 +39,36 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  if (url.pathname.includes('/audio/') || url.pathname.includes('/strokes/')) {
+  // Dữ liệu nét chữ dùng URL không gắn hash (<ký tự>.json): network-first (no-cache) để bản sửa tới máy ngay lập tức,
+  // chỉ rơi về STROKES_CACHE khi mất mạng; không bao giờ cache phản hồi lỗi hoặc không phải JSON.
+  if (url.pathname.includes('/strokes/')) {
+    event.respondWith(
+      fetch(req, { cache: 'no-cache' })
+        .then((res) => {
+          const ct = res.headers.get('content-type') || '';
+          if (res.ok && ct.includes('json')) {
+            const copy = res.clone();
+            caches.open(STROKES_CACHE).then((c) => c.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.open(STROKES_CACHE).then((c) => c.match(req))),
+    );
+    return;
+  }
+
+  // Audio tĩnh đã băm nội dung (<hash>.mp3): cache-first trên AUDIO_CACHE có trần dung lượng,
+  // tên cache đã đổi sang v2 để tự động xóa sạch cache v1 cũ khi nâng cấp.
+  if (url.pathname.includes('/audio/')) {
     event.respondWith(
       caches.open(AUDIO_CACHE).then((cache) =>
         cache.match(req).then(
           (hit) =>
             hit ||
             fetch(req).then((res) => {
-              if (res.ok) cache.put(req, res.clone());
+              if (res.ok && res.status === 200) {
+                cache.put(req, res.clone()).then(() => trimCache(AUDIO_CACHE, MAX_AUDIO_CACHE_ENTRIES));
+              }
               return res;
             }),
         ),

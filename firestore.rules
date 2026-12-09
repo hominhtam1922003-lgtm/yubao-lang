@@ -2,26 +2,27 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Khóa chặt: chỉ chủ sở hữu UID được truy cập đúng duy nhất tài liệu `backup_v2`,
-    // cấm tạo document rác hàng loạt và giới hạn kích thước < 450 KB chống DoS hạn mức.
+    // Khóa chặt: chỉ chủ sở hữu UID được truy cập đúng duy nhất tài liệu `backup_v3`
+    // (khớp hằng CLOUD_BACKUP_DOC_ID trong src/services/authService.ts),
+    // giới hạn kích thước <= 900.000 byte UTF-8 (khớp MAX_BACKUP_BYTES trong securityGuard.ts, dưới trần 1 MiB của Firestore).
     match /users/{uid}/yubao_lang/{docId} {
       allow read: if request.auth != null
         && request.auth.uid == uid
-        && docId == 'backup_v2';
+        && docId == 'backup_v3';
 
       allow create, update: if request.auth != null
         && request.auth.uid == uid
-        && docId == 'backup_v2'
+        && docId == 'backup_v3'
         && request.resource.data.keys().hasOnly(['json', 'updatedAt'])
         && request.resource.data.json is string
         && request.resource.data.json.size() > 20
-        && request.resource.data.json.size() <= 450000
+        && request.resource.data.json.size() <= 900000
         && request.resource.data.updatedAt is string
         && request.resource.data.updatedAt.size() <= 40;
 
       allow delete: if request.auth != null
         && request.auth.uid == uid
-        && docId == 'backup_v2';
+        && docId == 'backup_v3';
     }
 
     // Chặn tuyệt đối toàn bộ truy cập ngoài phạm vi trên.

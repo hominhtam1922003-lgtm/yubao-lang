@@ -2,7 +2,7 @@ import { renderLangAppShell } from '../components/LangShell';
 import { getFoundationCourse } from '../data/foundationCourse';
 import type { LangCode, LangUnit, LangVocabItem } from '../data/lang/langTypes';
 import { audioService } from '../services/audioPlayer';
-import { syncCloudProgress } from '../services/authService';
+import { triggerBackgroundSync } from '../services/authService';
 import {
   getCompletedFoundationNumbers,
   getFoundationGateState,
@@ -645,7 +645,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
 
     body.querySelector('[data-lang-skip-f0]')?.addEventListener('click', () => {
       skipFoundationStage(lang);
-      void syncCloudProgress();
+      void triggerBackgroundSync(`LangPath:${lang}:skipF0`);
       toastMsg = 'Đã bỏ qua Chặng 0 — Toàn bộ Cấp 1 đã mở khóa! Bạn vẫn có thể mở lại Chặng 0 bất kỳ lúc nào.';
       render();
     });

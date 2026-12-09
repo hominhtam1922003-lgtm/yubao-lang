@@ -9,7 +9,11 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "prereq:generate": "node scripts/generate-prereq-map.mjs",
+    "prereq:check": "node scripts/generate-prereq-map.mjs --check",
     "qa:content": "node scripts/content-qa-gates.mjs --audit-repo",
+    "qa:strokes": "node scripts/verify-strokes.mjs",
+    "qa:strokes:dist": "node scripts/verify-strokes.mjs --dist",
     "worker:dev": "npx wrangler dev -c workers/wrangler.toml",
     "worker:deploy": "npx wrangler deploy -c workers/wrangler.toml",
     "worker:secret": "npx wrangler secret put GEMINI_API_KEYS -c workers/wrangler.toml"

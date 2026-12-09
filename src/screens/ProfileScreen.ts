@@ -123,7 +123,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
               <div style="font-size:13px;color:var(--ac-muted);">
                 ${
                   curAuth.kind === 'signed-in'
-                    ? `Đã kết nối qua ${curAuth.user.provider === 'google' ? 'Google' : curAuth.user.provider === 'phone' ? 'Số điện thoại SMS' : 'Email'}${curAuth.lastSyncAt ? ` · Đồng bộ gần nhất: ${new Date(curAuth.lastSyncAt).toLocaleTimeString('vi-VN')}` : ''}`
+                    ? `Đã kết nối qua ${curAuth.user.provider === 'google' ? 'Google' : curAuth.user.provider === 'phone' ? 'Số điện thoại SMS' : 'Email'}${curAuth.lastSyncAt ? ` · Đồng bộ gần nhất: ${new Date(curAuth.lastSyncAt).toLocaleString('vi-VN')}` : ' · Chưa đồng bộ đám mây'}`
                     : 'Đang lưu cục bộ trên máy này — đăng nhập để không mất dữ liệu khi đổi thiết bị.'
                 }
               </div>
@@ -140,6 +140,11 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
             }
           </div>
         </div>
+        ${
+          curAuth.kind === 'signed-in' && curAuth.lastSyncError
+            ? `<div data-pr-sync-error style="padding:10px 12px;margin-bottom:8px;border-radius:11px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);color:var(--ac-err-deep);font-size:13px;font-weight:700;">⚠ Lỗi đồng bộ đám mây: ${escapeHtml(curAuth.lastSyncError)}</div>`
+            : ''
+        }
         ${syncNotice ? `<div style="padding:10px 12px;border-radius:11px;background:var(--ac-brand-soft);color:var(--ac-brand-text);font-size:13px;font-weight:700;">${escapeHtml(syncNotice)}</div>` : ''}
       </section>
 

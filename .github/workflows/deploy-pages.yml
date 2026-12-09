@@ -29,12 +29,16 @@ jobs:
         run: npm ci
       - name: Run 4-Gate Content Dictionary QA
         run: npm run qa:content
+      - name: Run Stroke Data & Naming Gate (DT2-045/046/052)
+        run: npm run qa:strokes
       - name: Run full test suite (Unit + AppSec + DOM Chaos E2E)
         run: npm test
-      - name: Build sealed static bundle (.ybc + Zero-Key Guard)
+      - name: Build sealed static bundle (.ybc + Zero-Key + Stroke/SW Guards)
         env:
             VITE_BASE: /
         run: npm run build
+      - name: Verify built dist/strokes over real HTTP before deploy (DT2-045)
+        run: npm run qa:strokes:dist
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
@@ -64,8 +68,10 @@ jobs:
               echo "Verified live sw.js matches $EXPECTED"
               JSON_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${LIVE_URL%/}/content/en/stage-1/words.json")
               YBC_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${LIVE_URL%/}/content/en/stage-1/words.ybc")
-              echo "Sealed vault check: words.json=$JSON_STATUS words.ybc=$YBC_STATUS"
-              test "$JSON_STATUS" = "404" && test "$YBC_STATUS" = "200"
+              STROKE_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${LIVE_URL%/}/strokes/%E4%B8%80.json")
+              TRACK_STROKE_STATUS=$(curl -s -o /dev/null -w "%{http_code}" "${LIVE_URL%/}/strokes/%E4%B8%93.json")
+              echo "Sealed vault & strokes check: words.json=$JSON_STATUS words.ybc=$YBC_STATUS stroke(一)=$STROKE_STATUS stroke(专)=$TRACK_STROKE_STATUS"
+              test "$JSON_STATUS" = "404" && test "$YBC_STATUS" = "200" && test "$STROKE_STATUS" = "200" && test "$TRACK_STROKE_STATUS" = "200"
               exit 0
             fi
             echo "Attempt $i: waiting 10s for Pages CDN..."

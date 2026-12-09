@@ -9,8 +9,15 @@
 import type { LangCloudBackup } from './authService';
 import { exportDuoCloudSnapshot } from './mistakeBank';
 
-export const MAX_BACKUP_BYTES = 512 * 1024; // 512 KB
+export const MAX_BACKUP_BYTES = 900_000; // 900 KB UTF-8 — khớp trần json.size() <= 900000 trong firestore.rules
 const INTEGRITY_SALT = 'yb-lang-v3-seal-2026';
+
+export function getUtf8ByteLength(input: string): number {
+  if (typeof TextEncoder !== 'undefined') {
+    return new TextEncoder().encode(input).length;
+  }
+  return input.length;
+}
 
 export function computeIntegrityDigest(input: string): string {
   const s = `${INTEGRITY_SALT}|${input}`;
@@ -42,7 +49,7 @@ export function stripDangerousKeys<T>(val: T): T {
 }
 
 export function safeJsonParse<T>(raw: string, maxBytes = MAX_BACKUP_BYTES): T | null {
-  if (typeof raw !== 'string' || raw.length === 0 || raw.length > maxBytes) return null;
+  if (typeof raw !== 'string' || raw.length === 0 || getUtf8ByteLength(raw) > maxBytes) return null;
   try {
     const parsed = JSON.parse(raw) as T;
     return stripDangerousKeys(parsed);
@@ -119,8 +126,8 @@ export function validateAndSanitizeBackup(
   if (typeof rawText !== 'string' || rawText.length === 0) {
     return { ok: false, error: 'File sao lưu rỗng.' };
   }
-  if (rawText.length > MAX_BACKUP_BYTES) {
-    return { ok: false, error: 'File sao lưu vượt quá giới hạn 512 KB.' };
+  if (getUtf8ByteLength(rawText) > MAX_BACKUP_BYTES) {
+    return { ok: false, error: `File sao lưu vượt quá giới hạn ${Math.round(MAX_BACKUP_BYTES / 1000)} KB.` };
   }
   if (/"(__proto__|constructor|prototype)"\s*:/i.test(rawText)) {
     return { ok: false, error: 'Phát hiện cấu trúc JSON độc hại (Prototype Pollution).' };

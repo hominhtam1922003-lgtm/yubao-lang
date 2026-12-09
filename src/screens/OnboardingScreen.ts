@@ -8,7 +8,7 @@
  */
 
 import { openAuthModal } from '../components/AuthModal';
-import { syncCloudProgress } from '../services/authService';
+import { triggerBackgroundSync } from '../services/authService';
 import { CURRENT_ONBOARDING_VERSION, type ActiveLanguage } from '../services/db';
 import { exportMultiLangCloudSnapshot, saveLangActiveStage } from '../services/langProgressStore';
 import { setJapaneseFuriganaEnabled, speakChineseTts, speakLangText, stopLangSpeech } from '../services/langSpeech';
@@ -196,7 +196,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
       onboardingDone: true,
       onboardingVersion: CURRENT_ONBOARDING_VERSION,
     });
-    void syncCloudProgress();
+    void triggerBackgroundSync('Onboarding:finish');
     if (target === 'lesson1') {
       window.location.hash = startPlan.lessonHref;
     } else if (target === 'placement') {

@@ -235,7 +235,13 @@ export function renderAppShell(opts: {
                   <div style="font-size:12.5px;color:var(--ac-ink-2);margin-bottom:10px;">Bạn đang học ở chế độ Khách. Đăng nhập Google, SĐT hoặc Email để đồng bộ đa thiết bị.</div>
                   <button type="button" class="btn btn-sm btn-comm" data-open-auth style="width:100%;">Đăng nhập / Tạo tài khoản</button>
                 </div>`
-              : ''
+              : auth.lastSyncError
+                ? `<div class="ac-rail-card" data-shell-sync-error style="background:var(--ac-err-soft);border-color:var(--ac-err);">
+                    <div style="font-size:13.5px;font-weight:800;color:var(--ac-err-deep);margin-bottom:4px;">⚠ Đồng bộ đám mây đang gặp lỗi</div>
+                    <div style="font-size:12px;color:var(--ac-ink-2);margin-bottom:8px;">${escapeHtml(auth.lastSyncError)}</div>
+                    <a href="#/profile" class="btn btn-sm btn-soft" style="width:100%;text-align:center;">Kiểm tra & Thử đồng bộ lại</a>
+                  </div>`
+                : ''
           }
 
           <div class="ac-rail-card" style="padding:16px 18px;">

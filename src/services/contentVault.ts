@@ -6,6 +6,7 @@
  * - Tích hợp bộ điều tiết chống script F12 vòng lặp xả tải toàn bộ kho từ trong tích tắc.
  */
 import { safeJsonParse } from './securityGuard';
+import { CONTENT_VAULT_VER } from '../config/releaseVersion';
 
 const MAGIC = [0x59, 0x42, 0x43, 0x31]; // "YBC1"
 const VAULT_SEED = 'yb-atelier-vault-2026-v1';
@@ -65,7 +66,7 @@ export function checkVaultFetchAllowed(nowMs = Date.now()): boolean {
   return true;
 }
 
-const CONTENT_VAULT_VER = '20261206-v10';
+export { CONTENT_VAULT_VER };
 
 /**
  * Tải nội dung an toàn: ưu tiên file nhị phân `.ybc` ở production, rơi về `.json` ở dev/test.
