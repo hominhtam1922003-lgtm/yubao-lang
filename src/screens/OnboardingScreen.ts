@@ -19,6 +19,8 @@ import { CURRENT_ONBOARDING_VERSION, type ActiveLanguage, type CurriculumTrack }
 import { exportMultiLangCloudSnapshot, saveLangActiveStage } from '../services/langProgressStore';
 import { setJapaneseFuriganaEnabled, speakChineseTts, speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { exportDuoCloudSnapshot } from '../services/mistakeBank';
+import { applyAccessibilityDocumentClasses } from '../services/accessibilityPrefs';
+import { bindInAppBrowserBanner, renderInAppBrowserBannerHtml } from '../services/platformEnv';
 import { ensureProgress, ensureSettings, saveSettings } from '../services/srsEngine';
 import { escapeHtml } from '../utils/html';
 
@@ -395,11 +397,15 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
       `;
     }
 
+    applyAccessibilityDocumentClasses();
+    const inAppBannerHtml = renderInAppBrowserBannerHtml();
     root.innerHTML = `
       <div class="yw-study-stage ob-landing-stage" style="${accentStyle}padding:20px 20px 48px;">
+        <div style="max-width:780px;margin:0 auto;">${inAppBannerHtml}</div>
         ${contentHtml}
       </div>
     `;
+    bindInAppBrowserBanner(root);
 
     const handleAfterAuth = () => {
       void (async () => {

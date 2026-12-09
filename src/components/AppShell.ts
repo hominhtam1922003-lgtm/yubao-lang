@@ -42,6 +42,8 @@ import {
   todayIsoDate,
   XP_BOOST_GEM_PRICE,
 } from '../services/srsEngine';
+import { applyAccessibilityDocumentClasses } from '../services/accessibilityPrefs';
+import { bindInAppBrowserBanner, renderInAppBrowserBannerHtml } from '../services/platformEnv';
 import { clearSpeakingMute, isSpeakingMuted } from '../services/recorder';
 import {
   previewStreakFreezeOnOpen,
@@ -134,6 +136,8 @@ export function renderAppShell(opts: {
   const masteredCount = lang === 'zh' ? getMasteredHanziList().length : (langProg?.masteredSymbols.length ?? 0);
 
   const activeAgeBand = resolveEffectiveAgeBand(opts.settings);
+  applyAccessibilityDocumentClasses();
+  const inAppBannerHtml = renderInAppBrowserBannerHtml();
   const agePolicy = getAgeBandPolicy(activeAgeBand);
   const isChildProfile = isChildAgeBand(activeAgeBand);
   const sessionLimitMin = getEffectiveSessionLimitMinutes(opts.settings);
@@ -192,6 +196,7 @@ export function renderAppShell(opts: {
 
   opts.root.innerHTML = `
     <div class="yw-study-stage" style="${accentStyle}">
+      ${inAppBannerHtml}
       <header class="ac-mobile-header" aria-label="Thanh trạng thái di động">
         <div class="ac-mobile-langs" role="navigation" aria-label="Đổi ngôn ngữ">
           <a href="#/path" class="ac-mobile-lang ${lang === 'zh' ? 'is-active' : ''}">中</a>
@@ -550,6 +555,7 @@ export function renderAppShell(opts: {
     });
   });
 
+  bindInAppBrowserBanner(opts.root);
   opts.root.querySelector('[data-unmute-speaking]')?.addEventListener('click', () => {
     clearSpeakingMute();
     window.dispatchEvent(new HashChangeEvent('hashchange'));

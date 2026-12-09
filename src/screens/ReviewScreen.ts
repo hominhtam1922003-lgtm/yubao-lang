@@ -1,4 +1,4 @@
-import confetti from 'canvas-confetti';
+import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { State } from 'ts-fsrs';
 import { renderAppShell } from '../components/AppShell';
 import { audioService } from '../services/audioPlayer';

@@ -1672,3 +1672,81 @@ html[data-theme='dark'] .feedback-bar.is-err {
   font-size: 17px;
   border-radius: 18px;
 }
+
+/* =========================================================================
+ * YL-110: Tối ưu màn hình nhỏ (<= 480px) — chống chen chúc Hán tự/Kana/Pinyin & chống bấm nhầm
+ * ========================================================================= */
+@media (max-width: 480px) {
+  html,
+  body,
+  .yw-study-stage {
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+
+  .yw-study-stage .yw-match-card,
+  .yw-study-stage .btn,
+  .yw-study-stage [data-duo-opt],
+  .yw-study-stage [data-ls-opt],
+  .yw-study-stage [data-mp-left],
+  .yw-study-stage [data-mp-right],
+  .yw-study-stage [data-lmp-l],
+  .yw-study-stage [data-lmp-r],
+  .yw-study-stage .ac-word-chip,
+  .yw-study-stage .ac-peek-token {
+    min-height: 44px;
+    gap: 8px;
+  }
+
+  .yw-study-stage .hanzi {
+    font-size: max(18px, 1em);
+    line-height: 1.45;
+    word-break: break-word;
+  }
+
+  .yw-study-stage .pinyin,
+  .yw-study-stage rt {
+    font-size: max(12.5px, 0.82em);
+    line-height: 1.45;
+  }
+
+  .yw-study-stage .ac-question-stage {
+    gap: 8px;
+  }
+}
+
+/* =========================================================================
+ * YL-113: Tôn trọng prefers-reduced-motion cho máy CPU yếu & người nhạy cảm chuyển động
+ * ========================================================================= */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* =========================================================================
+ * YL-130: Trợ năng — viền :focus-visible rõ ràng & chế độ cỡ chữ lớn (+15%)
+ * ========================================================================= */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2.5px solid var(--ac-sky-deep, #0284C7);
+  outline-offset: 2px;
+}
+
+html.ac-font-large {
+  font-size: 115%;
+}
+
+html.ac-font-large .yw-study-stage {
+  line-height: 1.55;
+}

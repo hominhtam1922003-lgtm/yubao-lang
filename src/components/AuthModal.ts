@@ -18,6 +18,46 @@ import {
 import { escapeHtml } from '../utils/html';
 
 let activeModal: HTMLElement | null = null;
+
+/** Danh sách mật khẩu yếu phổ biến bị chặn khi đăng ký Email (YL-091). */
+export const COMMON_WEAK_PASSWORDS: ReadonlySet<string> = new Set([
+  '12345678',
+  '123456789',
+  '1234567890',
+  'password',
+  'password1',
+  'password123',
+  'qwerty123',
+  'abc12345',
+  'abcdef12',
+  '11111111',
+  '00000000',
+  'admin123',
+  'yubao123',
+  'letmein1',
+  'iloveyou1',
+  'welcome1',
+]);
+
+/**
+ * Kiểm tra độ mạnh mật khẩu đăng ký Email phía client (YL-091):
+ * - Tối thiểu 8 ký tự
+ * - Có ít nhất 1 chữ cái và 1 chữ số
+ * - Không thuộc danh sách mật khẩu yếu phổ biến
+ */
+export function validateSignupPassword(password: string): { ok: boolean; errorVi?: string } {
+  const raw = String(password ?? '');
+  if (raw.length < 8) {
+    return { ok: false, errorVi: 'Mật khẩu cần tối thiểu 8 ký tự (gồm cả chữ cái và chữ số).' };
+  }
+  if (!/[A-Za-z]/.test(raw) || !/\d/.test(raw)) {
+    return { ok: false, errorVi: 'Mật khẩu phải chứa ít nhất 1 chữ cái và 1 chữ số để tránh bị đoán.' };
+  }
+  if (COMMON_WEAK_PASSWORDS.has(raw.trim().toLowerCase())) {
+    return { ok: false, errorVi: 'Mật khẩu này quá phổ biến và dễ bị đoán — hãy chọn mật khẩu khác an toàn hơn.' };
+  }
+  return { ok: true };
+}
 let activeTimer: number | null = null;
 
 export function closeAuthModal(): void {
@@ -142,7 +182,7 @@ export function openAuthModal(opts?: {
                   }
                   <input type="email" data-em-email value="${escapeHtml(emailDraft)}" placeholder="Địa chỉ email" style="width:100%;box-sizing:border-box;padding:10px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:14.5px;font-weight:600;" />
                   <div style="display:flex;gap:6px;">
-                    <input type="${showPass ? 'text' : 'password'}" data-em-pass value="${escapeHtml(passDraft)}" placeholder="Mật khẩu (tối thiểu 6 ký tự)" style="flex:1;box-sizing:border-box;padding:10px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:14.5px;font-weight:600;" />
+                    <input type="${showPass ? 'text' : 'password'}" data-em-pass value="${escapeHtml(passDraft)}" placeholder="${emailMode === 'signup' ? 'Mật khẩu (≥ 8 ký tự, gồm chữ & số)' : 'Mật khẩu của bạn'}" style="flex:1;box-sizing:border-box;padding:10px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:14.5px;font-weight:600;" />
                     <button type="button" class="btn btn-sm btn-soft" data-em-toggle-pass style="padding:8px 12px;">${showPass ? 'Ẩn' : 'Hiện'}</button>
                   </div>
                   <button type="button" class="btn btn-comm" data-em-submit ${busy ? 'disabled' : ''} style="width:100%;">
@@ -164,7 +204,11 @@ export function openAuthModal(opts?: {
             : ''
         }
 
-        <div style="margin-top:18px;padding-top:14px;border-top:1.5px solid var(--ac-border);text-align:center;">
+        <div data-auth-shared-device-note style="margin-top:12px;padding:8px 11px;border-radius:10px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:11.5px;color:var(--ac-muted);line-height:1.45;">
+          🔒 Khuyến nghị dùng <strong>Google</strong> hoặc <strong>SMS OTP</strong> để bảo mật tốt hơn. Nếu học trên máy tính/điện thoại dùng chung, nhớ bấm <strong>Đăng xuất</strong> sau khi học xong.
+        </div>
+
+        <div style="margin-top:14px;padding-top:14px;border-top:1.5px solid var(--ac-border);text-align:center;">
           <button type="button" class="btn btn-sm btn-soft" data-auth-guest style="width:100%;">
             Tiếp tục học với Khách (lưu trên máy này)
           </button>
@@ -317,6 +361,15 @@ export function openAuthModal(opts?: {
       const email = backdrop.querySelector<HTMLInputElement>('[data-em-email]')?.value ?? emailDraft;
       const pass = backdrop.querySelector<HTMLInputElement>('[data-em-pass]')?.value ?? passDraft;
       const name = backdrop.querySelector<HTMLInputElement>('[data-em-name]')?.value ?? nameDraft;
+      if (emailMode === 'signup') {
+        const pwdCheck = validateSignupPassword(pass);
+        if (!pwdCheck.ok) {
+          statusErr = true;
+          statusMsg = pwdCheck.errorVi ?? 'Mật khẩu chưa đạt yêu cầu an toàn.';
+          render();
+          return;
+        }
+      }
       busy = true;
       statusMsg = '';
       render();

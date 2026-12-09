@@ -3,7 +3,7 @@
  * - 16 câu chuẩn cấu trúc 4 phần: Nghe hiểu · Từ vựng · Ngữ pháp · Đọc hiểu (đồng hồ đếm ngược 8 phút).
  * - Chấm điểm độc lập 4 kỹ năng, cấp Chứng nhận Yubao Score (0–120) và cập nhật điểm thi cao nhất!
  */
-import confetti from 'canvas-confetti';
+import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderFocusShell } from '../components/AppShell';
 import { audioService } from '../services/audioPlayer';
 import {

@@ -1,4 +1,4 @@
-import confetti from 'canvas-confetti';
+import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderFocusShell } from '../components/AppShell';
 import { openAuthModal } from '../components/AuthModal';
 import { openVoiceConsentModal } from '../components/VoiceConsentModal';
@@ -111,6 +111,7 @@ import {
   initBrainFromPlacement,
   recordBrainAttempt,
 } from '../services/yubaoBrain';
+import { filterBlindListeningQuestions } from '../services/accessibilityPrefs';
 import {
   adaptBadgeForAgeBand,
   adaptExplanationForAgeBand,
@@ -425,9 +426,10 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     return () => {};
   }
 
-  const queue: (DuoQuestion & { stageLevel?: number })[] = isSpeakingMuted()
+  const mutedFiltered = isSpeakingMuted()
     ? questions.filter((q) => q.kind !== 'quick-speak')
     : [...questions];
+  const queue: (DuoQuestion & { stageLevel?: number })[] = filterBlindListeningQuestions(mutedFiltered);
   let qIdx = 0;
   let hearts = maxHearts;
   let combo = 0;

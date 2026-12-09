@@ -1,4 +1,4 @@
-import confetti from 'canvas-confetti';
+import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderFocusShell } from '../components/AppShell';
 import { openAuthModal } from '../components/AuthModal';
 import { openVoiceConsentModal } from '../components/VoiceConsentModal';
@@ -53,6 +53,7 @@ import {
   recordDailyQuestProgress,
   saveLangActiveStage,
 } from '../services/langProgressStore';
+import { filterBlindListeningQuestions } from '../services/accessibilityPrefs';
 import {
   adaptBadgeForAgeBand,
   adaptExplanationForAgeBand,
@@ -391,9 +392,10 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     return () => stopLangSpeech();
   }
 
-  const queue: LangQuestion[] = isSpeakingMuted()
+  const mutedFiltered = isSpeakingMuted()
     ? questions.filter((q) => q.kind !== 'quick-speak')
     : [...questions];
+  const queue: LangQuestion[] = filterBlindListeningQuestions(mutedFiltered);
   let qIdx = 0;
   let hearts = maxHearts;
   let combo = 0;

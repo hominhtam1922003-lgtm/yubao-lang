@@ -1,4 +1,4 @@
-import confetti from 'canvas-confetti';
+import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderAppShell } from '../components/AppShell';
 import { audioService } from '../services/audioPlayer';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';

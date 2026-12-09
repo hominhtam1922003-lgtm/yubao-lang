@@ -56,7 +56,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-048 | Tên riêng Latin trong câu ZH bị đọc như âm tiết Hán |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-049 | Pipeline sinh audio qua kênh Edge không chính thức, không cổng ASR-ngược trong C | C |  | ĐÃ ĐÓNG |
 | YL-050 | FSRS chưa phải lịch ôn duy nhất — 3 cơ chế ôn song song không qua FSRS | A |  | ĐÃ ĐÓNG |
-| YL-052 | Mở link từ Zalo/Facebook/Messenger — webview chặn mic và storage | B |  | ĐANG LÀM *(theo đặc tả SPEC-YL-052)* |
+| YL-052 | Mở link từ Zalo/Facebook/Messenger — webview chặn mic và storage | B |  | CHỜ NGHIỆM THU *(theo đặc tả SPEC-YL-052)* |
 | YL-053 | Tab Safari và PWA Home Screen dùng hai kho dữ liệu riêng — tiến độ "biến mất" kh |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-054 | Quyền mic/thông báo bị từ chối vĩnh viễn — app không xin lại được |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-055 | Duyệt riêng tư: học xong đóng tab là mất hết |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
@@ -95,7 +95,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-088 | Một người nhiều tài khoản trùng lặp, không gộp được |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-089 | Dùng chung tài khoản (anh em/bạn bè/phụ huynh) — hồ sơ lỗi và FSRS nhiễu chéo |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-090 | Đăng xuất nhầm/người khác đăng xuất hộ — tưởng mất hoặc mất thật dữ liệu khách |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
-| YL-091 | Tài khoản bị người khác đăng nhập (mật khẩu yếu/dùng chung/lộ qua máy chung) | B |  | ĐANG LÀM |
+| YL-091 | Tài khoản bị người khác đăng nhập (mật khẩu yếu/dùng chung/lộ qua máy chung) | B |  | CHỜ NGHIỆM THU |
 | YL-092 | Phiên đăng nhập hết hạn giữa buổi thi thử/bài dài |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-093 | Đổi số điện thoại/mất email — mất kênh khôi phục duy nhất |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-094 | Trẻ tự đăng ký sai thông tin (tuổi/email/cấp độ), không sửa được |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
@@ -114,10 +114,10 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-107 | Tải kho audio lớn làm nghẽn mạng 3G/4G, tốn cước người học (số file đúng: 8.463  |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-108 | Mạng rớt giữa buổi làm phiên dở dang, đáp án/điểm không được ghi |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-109 | Xử lý âm thanh liên tục làm máy nóng, tụt pin, bị bóp hiệu năng |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
-| YL-110 | Màn hình nhỏ: chữ Hán/kana và phiên âm chen chúc, khó đọc, bấm nhầm | B |  | ĐANG LÀM |
+| YL-110 | Màn hình nhỏ: chữ Hán/kana và phiên âm chen chúc, khó đọc, bấm nhầm | B |  | CHỜ NGHIỆM THU |
 | YL-111 | Font thiếu glyph: chữ Hán hiếm/kanji hiện ô vuông hoặc glyph ngôn ngữ khác (đã đ |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-112 | Không tải được Google Fonts (mạng chặn/chậm/offline) làm vỡ giao diện (Đính chín |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
-| YL-113 | CPU yếu: animation/chuyển cảnh giật, mất tập trung | B |  | ĐANG LÀM |
+| YL-113 | CPU yếu: animation/chuyển cảnh giật, mất tập trung | B |  | CHỜ NGHIỆM THU |
 | YL-114 | Dung lượng cài PWA + precache lần đầu quá lớn — bỏ cài/cài thất bại (Đính chính  |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-115 | AudioContext treo theo chính sách autoplay + rò rỉ buffer sau nhiều câu (Đính ch |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-116 | Codec/phần cứng giải mã không đồng nhất: máy cũ không phát được định dạng đã chọ |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
@@ -134,10 +134,10 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-127 | Phụ huynh hiểu nhầm báo cáo tiến bộ của con |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-128 | Học quá sức vì cơ chế thúc ép (thông báo, streak, bảng xếp hạng, mục tiêu ngày) |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-129 | Nội dung không phù hợp độ tuổi lẫn vào kho học của trẻ em (đã có bằng chứng quét |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
-| YL-130 | Người học lớn tuổi/khuyết tật tiếp cận kém (chữ nhỏ, tương phản thấp, không hỗ t | B |  | ĐANG LÀM |
+| YL-130 | Người học lớn tuổi/khuyết tật tiếp cận kém (chữ nhỏ, tương phản thấp, không hỗ t | B |  | CHỜ NGHIỆM THU |
 | YL-131 | Học lúc mệt/ồn/mất tập trung — dữ liệu buổi nhiễu bị tính như điểm yếu thật |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-132 | Lệ thuộc gợi ý và đáp án mẫu — thuộc trong app, không dùng được ngoài đời | A |  | ĐANG LÀM |
-| YL-133 | Dữ liệu học lưu chưa mã hoá trong trình duyệt (localStorage/IndexedDB) — máy dùn | K |  | CHỜ NGHIỆM THU *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-133 | Dữ liệu học lưu chưa mã hoá trong trình duyệt (localStorage/IndexedDB) — máy dùn | K |  | CHỜ NGHIỆM THU *(đã nối AES-256-GCM thật vào db.ts, bỏ khoá plaintext, test đọc thô PASS)* |
 | YL-134 | Firebase web API key hardcode trong repo công khai, còn trong lịch sử git | K |  | CHỜ NGHIỆM THU *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-135 | Bản thu giọng người học (gồm giọng trẻ em) không có chính sách vòng đời — không  |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-136 | XSS qua nội dung hiển thị — tên người dùng/nội dung tự do đánh cắp phiên | K |  | CHỜ NGHIỆM THU *(N đã xử lý, chờ Gaia duyệt)* |

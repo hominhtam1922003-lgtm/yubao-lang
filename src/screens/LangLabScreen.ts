@@ -1,4 +1,4 @@
-import confetti from 'canvas-confetti';
+import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderLangAppShell } from '../components/LangShell';
 import {
   ENGLISH_CORE_TENSES,

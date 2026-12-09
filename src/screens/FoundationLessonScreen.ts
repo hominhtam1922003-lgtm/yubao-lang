@@ -5,7 +5,7 @@
  * - Tự động lưu tiến độ Chặng 0, mở khóa bài tiếp theo tuần tự, có nút "Tôi đã biết, bỏ qua Chặng 0" cho người đã có nền tảng.
  */
 
-import confetti from 'canvas-confetti';
+import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderFocusShell } from '../components/AppShell';
 import {
   getFoundationCourse,

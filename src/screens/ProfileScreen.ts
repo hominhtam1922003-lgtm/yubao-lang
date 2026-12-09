@@ -34,6 +34,11 @@ import {
   getDuoLegendaryKeys,
   getMasteredHanziList,
 } from '../services/mistakeBank';
+import {
+  getAccessibilityPrefs,
+  setDeafFriendlyMode,
+  setFontScale,
+} from '../services/accessibilityPrefs';
 import { ensureProgress, ensureSettings, saveSettings } from '../services/srsEngine';
 import { MAX_BACKUP_BYTES, sanitizeLearnerName, signBackupEnvelope } from '../services/securityGuard';
 import { resetAllBrainStates } from '../services/yubaoBrain';
@@ -253,6 +258,23 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
             </div>
           </div>
 
+          ${(() => {
+            const a11y = getAccessibilityPrefs();
+            return `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+              <div>
+                <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);">Trợ năng: Cỡ chữ lớn &amp; Hỗ trợ nghe kém</div>
+                <div style="font-size:12px;color:var(--ac-muted);">
+                  Cỡ chữ: <strong data-pr-font-state>${a11y.fontScale === 'large' ? 'Lớn (+15%)' : 'Tiêu chuẩn'}</strong> ·
+                  Chế độ không âm thanh: <strong data-pr-deaf-state>${a11y.deafFriendlyMode ? 'Đang bật (bỏ qua câu nghe thuần)' : 'Đang tắt'}</strong>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm ${a11y.fontScale === 'large' ? 'btn-comm' : 'btn-soft'}" data-pr-font-scale>${a11y.fontScale === 'large' ? 'Cỡ chữ lớn: Bật' : 'Bật cỡ chữ lớn (+15%)'}</button>
+                <button type="button" class="btn btn-sm ${a11y.deafFriendlyMode ? 'btn-comm' : 'btn-soft'}" data-pr-deaf-mode>${a11y.deafFriendlyMode ? 'Không âm thanh: Bật' : 'Bật hỗ trợ nghe kém'}</button>
+              </div>
+            </div>`;
+          })()}
+
           <div style="padding:11px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
             <div style="font-size:13px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">Kiểm tra Môi trường Micro & Âm thanh trên thiết bị này</div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:${envDiag.warningsVi.length ? '8px' : '0'};">
@@ -398,6 +420,16 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       const next: 'light' | 'dark' = settings.theme === 'dark' ? 'light' : 'dark';
       await saveSettings({ theme: next });
       settings.theme = next;
+      render();
+    });
+    body.querySelector('[data-pr-font-scale]')?.addEventListener('click', () => {
+      const cur = getAccessibilityPrefs();
+      setFontScale(cur.fontScale === 'large' ? 'normal' : 'large');
+      render();
+    });
+    body.querySelector('[data-pr-deaf-mode]')?.addEventListener('click', () => {
+      const cur = getAccessibilityPrefs();
+      setDeafFriendlyMode(!cur.deafFriendlyMode);
       render();
     });
     body.querySelector('[data-pr-save-name]')?.addEventListener('click', async () => {

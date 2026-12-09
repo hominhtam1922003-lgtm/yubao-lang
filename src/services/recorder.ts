@@ -1,3 +1,4 @@
+import { detectInAppBrowser } from './platformEnv';
 import { safeStorageGetItem, safeStorageRemoveItem, safeStorageSetItem } from './storageGuard';
 import { clampFutureDeadlineMs, getTrustedNowMs } from './trustedClock';
 
@@ -51,6 +52,10 @@ export function clearSpeakingMute(): void {
 }
 
 export function getRecorderErrorMessage(kind?: RecorderErrorKind | null): string {
+  const inApp = detectInAppBrowser();
+  if (inApp.isInApp && (kind === 'permission-denied' || kind === 'unsupported')) {
+    return `Trình duyệt trong ${inApp.appName ?? 'ứng dụng'} đang hạn chế Micro. Hãy bấm biểu tượng ⋯ hoặc ⋮ ở góc trên rồi chọn "Mở bằng Safari / Chrome" để luyện nói bình thường.`;
+  }
   switch (kind) {
     case 'insecure-context':
       return 'Trình duyệt chặn Micro trên trang HTTP thường — hãy mở bằng HTTPS hoặc localhost.';
