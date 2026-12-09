@@ -325,6 +325,8 @@ export function validateAndSanitizeBackup(
   /** Cờ "bản đọc bị cắt" — đường đồng bộ cloud PHẢI từ chối ghi ngược giá trị đã cắt lên đám mây (DT2-059). */
   wasClamped?: boolean;
   integrityStatus?: 'valid' | 'missing' | 'invalid';
+  /** Khi nhập/đồng bộ bản sao lưu schema thế hệ cũ (vd v1 -> v2), ghi rõ nguồn để kiểm chứng migration (YL-082). */
+  migratedFromVersion?: number;
   backup?: LangCloudBackup;
 } {
   if (typeof rawText !== 'string' || rawText.length === 0) {
@@ -351,17 +353,20 @@ export function validateAndSanitizeBackup(
   if (!parsed || typeof parsed !== 'object') {
     return { ok: false, code: 'invalid-format', error: 'Định dạng file sao lưu Yubao Lang không hợp lệ.', integrityStatus: 'invalid' };
   }
-  if (typeof parsed.version === 'number' && parsed.version > 2) {
+  const rawVersion: unknown = parsed.version;
+  if (typeof rawVersion === 'number' && rawVersion > 2) {
     return {
       ok: false,
       code: 'schema-version-unsupported',
-      error: `Bản sao lưu dùng phiên bản mới hơn (v${parsed.version}). Vui lòng cập nhật ứng dụng để đồng bộ mà không ghi đè dữ liệu.`,
+      error: `Bản sao lưu dùng phiên bản mới hơn (v${rawVersion}). Vui lòng cập nhật ứng dụng để đồng bộ mà không ghi đè dữ liệu.`,
       integrityStatus: 'invalid',
     };
   }
-  if (parsed.version !== 2 || !parsed.progress || !parsed.settings) {
+  const sourceVersion = rawVersion === 1 ? 1 : rawVersion === 2 ? 2 : null;
+  if (sourceVersion === null || !parsed.progress || !parsed.settings) {
     return { ok: false, code: 'invalid-format', error: 'Định dạng file sao lưu Yubao Lang không hợp lệ.', integrityStatus: 'invalid' };
   }
+  const migratedFromVersion = sourceVersion < 2 ? sourceVersion : undefined;
 
   let integrityStatus: 'valid' | 'missing' | 'invalid' = 'missing';
   let warning: string | undefined;
@@ -467,6 +472,9 @@ export function validateAndSanitizeBackup(
         meaningVi: String(c.meaningVi ?? '').slice(0, 220),
         audio: c.audio && isSafeInternalAssetPath(c.audio) ? c.audio : undefined,
         tags: Array.isArray(c.tags) ? c.tags.slice(0, 10).map((t) => String(t).slice(0, 40)) : [],
+        ...(typeof c.freeProductionPassedCount === 'number' && Number.isFinite(c.freeProductionPassedCount)
+          ? { freeProductionPassedCount: clampInt(c.freeProductionPassedCount, 0, 10_000, 0) }
+          : {}),
       }))
     : [];
 
@@ -586,6 +594,7 @@ export function validateAndSanitizeBackup(
     ok: true,
     backup: sanitized,
     integrityStatus,
+    migratedFromVersion,
     warning,
     coercedFields: coercedFields.length > 0 ? coercedFields : undefined,
     clampedFields: wasClamped ? clampedFields : undefined,
