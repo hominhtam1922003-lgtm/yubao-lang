@@ -1,5 +1,6 @@
 import { renderAppShell } from '../components/AppShell';
 import { openAuthModal } from '../components/AuthModal';
+import { requestDeleteAccountFlow } from '../components/DeleteAccountModal';
 import { openParentGateModal } from '../components/ParentGateModal';
 import {
   getAgeBandPolicy,
@@ -335,6 +336,11 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
           <button type="button" class="btn btn-sm btn-soft" data-pr-import-btn>Nhập file sao lưu JSON (Gộp an toàn)</button>
           <input type="file" accept=".json" data-pr-import style="display:none;" />
           <button type="button" class="btn btn-sm btn-soft" style="color:var(--ac-err);" data-pr-reset-all>Xóa toàn bộ tiến độ</button>
+          ${
+            getAuthState().kind === 'signed-in'
+              ? `<button type="button" class="btn btn-sm btn-soft" style="color:#FFFFFF;background:#DC2626;border-color:#B91C1C;font-weight:800;" data-pr-delete-account>Xoá vĩnh viễn tài khoản</button>`
+              : ''
+          }
         </div>
       </section>
     `;
@@ -371,6 +377,14 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
           syncNotice = res.ok
             ? 'Đã xóa toàn bộ tiến độ học (cục bộ & đám mây) và ghi nhận mốc xóa chống hồi sinh.'
             : (res.error ?? 'Không thể xóa dữ liệu trên đám mây lúc này — dữ liệu cục bộ đã được dọn sạch.');
+          window.dispatchEvent(new HashChangeEvent('hashchange'));
+        },
+      });
+    });
+    body.querySelector('[data-pr-delete-account]')?.addEventListener('click', () => {
+      requestDeleteAccountFlow({
+        onDeleted: () => {
+          syncNotice = 'Đã xoá vĩnh viễn tài khoản và toàn bộ dữ liệu. Ứng dụng đã chuyển về chế độ Khách sạch.';
           window.dispatchEvent(new HashChangeEvent('hashchange'));
         },
       });

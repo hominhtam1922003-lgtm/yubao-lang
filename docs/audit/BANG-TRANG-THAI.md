@@ -100,7 +100,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-093 | Đổi số điện thoại/mất email — mất kênh khôi phục duy nhất |  |  | ĐÃ ĐÓNG *(chấp nhận rủi ro — Gaia duyệt theo uỷ quyền của user 09/12/2026, đã rà từng mã)* |
 | YL-094 | Trẻ tự đăng ký sai thông tin (tuổi/email/cấp độ), không sửa được |  |  | ĐÃ ĐÓNG |
 | YL-095 | Đăng nhập qua Google/Apple bị mất phía nhà cung cấp (khoá/xoá tài khoản, đổi App |  |  | ĐÃ ĐÓNG *(chấp nhận rủi ro — Gaia duyệt theo uỷ quyền của user 09/12/2026, đã rà từng mã)* |
-| YL-096 | Xoá tài khoản nhầm/phụ huynh yêu cầu xoá — xoá cứng không hoàn tác hoặc xoá sót  | A+B |  | ĐANG LÀM *(engine A đã ĐẠT lượt 8; B đang làm UI DeleteAccountModal theo SPEC-YL-096)* |
+| YL-096 | Xoá tài khoản nhầm/phụ huynh yêu cầu xoá — xoá cứng không hoàn tác hoặc xoá sót  | A+B |  | CHỜ NGHIỆM THU *(engine A đã ĐẠT lượt 8; B đã hoàn tất UI DeleteAccountModal 2 tầng ParentGate + gợi ý JSON + gõ XOA + requires-recent-login trên ForParentsScreen & ProfileScreen + test yl096DeleteAccountUi 3/3 PASS)* |
 | YL-097 | Chính đáp án đúng trong dữ liệu sai chính tả/ngữ pháp (các ca ngoài YL-022..026) |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-098 | Rò rỉ đáp án theo vị trí + học thuộc vị trí đáp án |  |  | ĐÃ ĐÓNG |
 | YL-099 | Học tủ theo pattern của bộ sinh bài (gaming the generator) |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |

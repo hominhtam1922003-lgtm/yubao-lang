@@ -7,9 +7,10 @@
  */
 
 import { renderAppShell } from '../components/AppShell';
+import { requestDeleteAccountFlow } from '../components/DeleteAccountModal';
 import { openParentGateModal } from '../components/ParentGateModal';
 import { getAgeBandPolicy, isVoiceCloudAllowedForSettings, resolveEffectiveAgeBand } from '../services/ageBandPolicy';
-import { exportFullBackup, resetAllProgressAndCloud } from '../services/authService';
+import { exportFullBackup, getAuthState, resetAllProgressAndCloud } from '../services/authService';
 import { signBackupEnvelope } from '../services/securityGuard';
 import { ensureProgress, ensureSettings, saveSettings } from '../services/srsEngine';
 import { escapeHtml } from '../utils/html';
@@ -24,6 +25,7 @@ export async function renderForParentsScreen(root: HTMLElement): Promise<() => v
     const band = resolveEffectiveAgeBand(settings);
     const policy = getAgeBandPolicy(band);
     const voiceAllowed = isVoiceCloudAllowedForSettings(settings);
+    const isSignedIn = getAuthState().kind === 'signed-in';
 
     body.innerHTML = `
       <div style="max-width:760px;margin:0 auto;">
@@ -112,6 +114,11 @@ export async function renderForParentsScreen(root: HTMLElement): Promise<() => v
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
             <button type="button" class="btn btn-soft" data-fp-export>Xuất bản sao lưu JSON</button>
             <button type="button" class="btn btn-soft" data-fp-delete-all style="color:var(--ac-err);border-color:rgba(239,68,68,0.4);">Xoá toàn bộ dữ liệu của con</button>
+            ${
+              isSignedIn
+                ? `<button type="button" class="btn btn-soft" data-fp-delete-account style="color:#FFFFFF;background:#DC2626;border-color:#B91C1C;font-weight:800;">Xoá vĩnh viễn tài khoản &amp; toàn bộ dữ liệu</button>`
+                : ''
+            }
           </div>
         </section>
       </div>
@@ -162,6 +169,16 @@ export async function renderForParentsScreen(root: HTMLElement): Promise<() => v
           statusMsg = res.ok
             ? 'Đã xoá sạch toàn bộ dữ liệu học của con (cục bộ và đám mây) thành công.'
             : (res.error ?? 'Đã dọn sạch dữ liệu cục bộ; phần đám mây sẽ cập nhật khi có mạng.');
+          render();
+        },
+      });
+    });
+
+    body.querySelector('[data-fp-delete-account]')?.addEventListener('click', () => {
+      requestDeleteAccountFlow({
+        onDeleted: () => {
+          statusIsErr = false;
+          statusMsg = 'Đã xoá vĩnh viễn tài khoản và toàn bộ dữ liệu cục bộ + đám mây. Ứng dụng đã chuyển về chế độ Khách sạch.';
           render();
         },
       });
