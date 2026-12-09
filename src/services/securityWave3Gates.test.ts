@@ -3,6 +3,22 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { isFirebaseConfigured, resolveFirebaseConfig } from './firebaseConfig';
+import {
+  AES_GCM_ENVELOPE_PREFIX,
+  LOCAL_ENVELOPE_PREFIX,
+  decryptSensitiveRecordAesGcm,
+  encryptSensitiveRecordAesGcm,
+  isSealedLocalValue,
+  migrateAllLegacySensitiveStorage,
+  resetLocalCryptoKeyForTests,
+  unsealLocalStorageValue,
+} from './localDataCrypto';
+import {
+  resetStorageDiagnosticsForTests,
+  safeScopedGetItem,
+  safeScopedSetItem,
+  safeStorageGetItem,
+} from './storageGuard';
 // @ts-expect-error ESM secret scanner script
 import { scanRepoForHardcodedSecrets, scanTextForHardcodedSecrets } from '../../scripts/verify-no-hardcoded-secrets.mjs';
 
@@ -53,5 +69,98 @@ describe('Block K Wave 3 — An ninh & Chịu lỗi (YL-134, YL-133, YL-136, YL-
     expect(deployYml).toContain('npm run qa:secrets');
     expect(deployYml).toContain('secrets.VITE_FIREBASE_API_KEY');
     expect(fs.existsSync(path.join(ROOT, '.env.example'))).toBe(true);
+  });
+
+  it('YL-133: bảo vệ dữ liệu học nhạy cảm trong trình duyệt (localStorage ybsec1 + Web Crypto AES-256-GCM), migration 0 mất dữ liệu cũ & phát hiện sửa lậu', async () => {
+    const store = new Map<string, string>();
+    const memStorage = {
+      get length() {
+        return store.size;
+      },
+      clear: () => store.clear(),
+      getItem: (k: string) => (store.has(k) ? store.get(k)! : null),
+      key: (i: number) => Array.from(store.keys())[i] ?? null,
+      removeItem: (k: string) => {
+        store.delete(k);
+      },
+      setItem: (k: string, v: string) => {
+        store.set(k, String(v));
+      },
+    };
+    const origDesc = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    Object.defineProperty(globalThis, 'localStorage', { configurable: true, writable: true, value: memStorage });
+    try {
+      localStorage.clear();
+      resetStorageDiagnosticsForTests();
+      resetLocalCryptoKeyForTests();
+
+      // 1. Ghi-đọc vòng tròn qua storageGuard: giá trị lưu trên đĩa phải được bọc `ybsec1:` (không lộ plaintext)
+      const sensitivePayload = JSON.stringify({
+        learnerName: 'Bé Minh Anh',
+        phone: '+84901234567',
+        mistakes: ['你好', '谢谢'],
+        xp: 420,
+      });
+      expect(safeScopedSetItem('yubao-family-roster-v1', sensitivePayload, 'test:yl133')).toBe(true);
+      const rawOnDisk = localStorage.getItem('yubao-family-roster-v1');
+      expect(rawOnDisk).toBeTruthy();
+      expect(isSealedLocalValue(rawOnDisk)).toBe(true);
+      expect(rawOnDisk!.startsWith(LOCAL_ENVELOPE_PREFIX)).toBe(true);
+      expect(rawOnDisk).not.toContain('Bé Minh Anh');
+      expect(rawOnDisk).not.toContain('+84901234567');
+
+      // Đọc lại (kể cả khi xóa RAM buffer) -> khớp nguyên văn 100%
+      resetStorageDiagnosticsForTests();
+      expect(safeScopedGetItem('yubao-family-roster-v1')).toBe(sensitivePayload);
+
+      // 2. Sửa lậu 1 ký tự trong bản mã `ybsec1:` -> từ chối đọc với `tampered: true`
+      const lastChar = rawOnDisk!.slice(-1);
+      const flipped = rawOnDisk!.slice(0, -1) + (lastChar === 'A' ? 'B' : 'A');
+      const tamperedRes = unsealLocalStorageValue('yubao-family-roster-v1', flipped);
+      expect(tamperedRes.ok).toBe(false);
+      expect(tamperedRes.tampered).toBe(true);
+
+      // 3. Migration không mất dữ liệu cũ: dữ liệu plaintext cũ được đọc nguyên vẹn và tự nâng cấp tại chỗ sang `ybsec1:`
+      const legacyKey = 'yubao-brain-irt-v2:zh';
+      const legacyJson = JSON.stringify({ theta: { listen: 0.75 }, attempts: 18, note: 'hồ sơ cũ' });
+      localStorage.setItem(legacyKey, legacyJson);
+      resetStorageDiagnosticsForTests();
+      expect(safeStorageGetItem(legacyKey)).toBe(legacyJson);
+      const upgradedOnDisk = localStorage.getItem(legacyKey);
+      expect(isSealedLocalValue(upgradedOnDisk)).toBe(true);
+      expect(upgradedOnDisk).not.toContain('hồ sơ cũ');
+
+      // 4. Migration hàng loạt toàn bộ khóa nhạy cảm cũ trong localStorage
+      localStorage.setItem('yubao-family-snap-v1:child-1', JSON.stringify({ child: 'An', band: '4-6' }));
+      const mig = migrateAllLegacySensitiveStorage();
+      expect(mig.migrated).toBeGreaterThanOrEqual(1);
+      expect(mig.failed).toBe(0);
+      expect(isSealedLocalValue(localStorage.getItem('yubao-family-snap-v1:child-1'))).toBe(true);
+      resetStorageDiagnosticsForTests();
+      expect(JSON.parse(safeStorageGetItem('yubao-family-snap-v1:child-1')!)).toEqual({ child: 'An', band: '4-6' });
+
+      // 5. Lớp mã hóa bất đồng bộ chuẩn Web Crypto AES-256-GCM cho bản ghi IndexedDB + migration bản ghi cũ
+      const secretRecord = { id: 'user', learnerName: 'Linh Chi', ageBand: '7-11', xp: 980 };
+      const encrypted = await encryptSensitiveRecordAesGcm('idb:settings', secretRecord);
+      expect(encrypted.startsWith(AES_GCM_ENVELOPE_PREFIX)).toBe(true);
+      expect(encrypted).not.toContain('Linh Chi');
+      const decrypted = await decryptSensitiveRecordAesGcm<typeof secretRecord>('idb:settings', encrypted);
+      expect(decrypted.ok).toBe(true);
+      expect(decrypted.migratedFromLegacy).toBe(false);
+      expect(decrypted.data).toEqual(secretRecord);
+
+      // Sai namespace AAD -> AES-GCM từ chối giải mã
+      const wrongAad = await decryptSensitiveRecordAesGcm<typeof secretRecord>('idb:other', encrypted);
+      expect(wrongAad.ok).toBe(false);
+      expect(wrongAad.tampered).toBe(true);
+
+      // Bản ghi IndexedDB cũ dạng object plaintext -> đọc giữ nguyên và báo `migratedFromLegacy: true`
+      const legacyIdb = await decryptSensitiveRecordAesGcm<typeof secretRecord>('idb:settings', secretRecord);
+      expect(legacyIdb.ok).toBe(true);
+      expect(legacyIdb.migratedFromLegacy).toBe(true);
+      expect(legacyIdb.data).toEqual(secretRecord);
+    } finally {
+      if (origDesc) Object.defineProperty(globalThis, 'localStorage', origDesc);
+    }
   });
 });

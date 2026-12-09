@@ -5,7 +5,14 @@
  *   bộ đếm số lần ghi hỏng, cảnh báo UI rõ ràng và thử ghi lại khi storage hồi phục.
  * - DT2-077: Khóa tuần tự trong-tab (in-tab mutex queue) + khóa xuyên-tab bằng Web Locks API
  *   (`navigator.locks.request`) chống lost-update cho mọi mutation tiến độ / tiền tệ / sync.
+ * - YL-133: Tự động bọc phong bì bảo vệ (`ybsec1:`) cho các khóa học tập nhạy cảm trong `localStorage`
+ *   và migration trong suốt không mất dữ liệu plaintext cũ khi đọc lần đầu.
  */
+import {
+  isSensitiveStorageKey,
+  sealLocalStorageValue,
+  unsealLocalStorageValue,
+} from './localDataCrypto';
 
 export interface StorageWriteFailure {
   key: string;
@@ -108,8 +115,9 @@ export function flushRamBufferToStorage(): number {
       continue;
     }
     try {
-      localStorage.setItem(key, val);
-      if (localStorage.getItem(key) === val) {
+      const payload = isSensitiveStorageKey(key) ? sealLocalStorageValue(key, val) : val;
+      localStorage.setItem(key, payload);
+      if (localStorage.getItem(key) === payload) {
         dirtyRamKeys.delete(key);
         flushed += 1;
       }
@@ -133,10 +141,27 @@ export function safeStorageGetItem(key: string): string | null {
     return ramBuffer.has(key) ? (ramBuffer.get(key) ?? null) : null;
   }
   try {
-    const val = localStorage.getItem(key);
-    if (val !== null) {
-      ramBuffer.set(key, val);
-      return val;
+    const raw = localStorage.getItem(key);
+    if (raw !== null) {
+      if (isSensitiveStorageKey(key)) {
+        const opened = unsealLocalStorageValue(key, raw);
+        if (!opened.ok || opened.value === null) {
+          ramBuffer.delete(key);
+          return null;
+        }
+        // YL-133: Tự động migration plaintext cũ sang phong bì bảo vệ mà không làm mất dữ liệu
+        if (opened.legacyPlaintext) {
+          try {
+            localStorage.setItem(key, sealLocalStorageValue(key, opened.value));
+          } catch {
+            // Không chặn luồng đọc nếu storage tạm chỉ-đọc
+          }
+        }
+        ramBuffer.set(key, opened.value);
+        return opened.value;
+      }
+      ramBuffer.set(key, raw);
+      return raw;
     }
     // localStorage hoạt động bình thường nhưng khóa đã bị xóa/chưa tồn tại -> không trả bản cũ trong RAM
     ramBuffer.delete(key);
@@ -158,10 +183,11 @@ export function safeStorageSetItem(key: string, value: string, context: string):
       recordFailure(key, context, 'localStorage không khả dụng trong môi trường này.');
       return false;
     }
-    localStorage.setItem(key, value);
+    const storedPayload = isSensitiveStorageKey(key) ? sealLocalStorageValue(key, value) : value;
+    localStorage.setItem(key, storedPayload);
     // Kiểm tra đọc-lại để phát hiện trường hợp trình duyệt nuốt lệnh ghi (Block All Cookies / quota im lặng)
     const verify = localStorage.getItem(key);
-    if (verify !== value) {
+    if (verify !== storedPayload) {
       dirtyRamKeys.add(key);
       recordFailure(key, context, 'Kiểm tra đọc-lại sau khi ghi localStorage không khớp.');
       return false;
