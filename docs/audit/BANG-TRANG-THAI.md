@@ -18,7 +18,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-010 | Onboarding 7 màn chặn cửa vào của người mới | B |  | ĐANG LÀM |
 | YL-011 | Cơ chế phạt đang bật: trừ tim, hồi tim bằng gem, streak freeze bán gem |  |  | CHƯA LÀM |
 | YL-012 | Mic thu âm lỗi trên iPhone/iPadOS — 6 điểm gãy trong recorder.ts |  |  | CHƯA LÀM |
-| YL-013 | Điểm % phát âm giả + suy luận lỗi thanh từ ASR |  |  | CHƯA LÀM |
+| YL-013 | Điểm % phát âm giả + suy luận lỗi thanh từ ASR | A |  | ĐANG LÀM |
 | YL-014 | Pinyin mặc định tắt cho người mới bắt đầu | B |  | ĐANG LÀM |
 | YL-015 | Câu ví dụ ZH rò rỉ từ stage sau ở quy mô lớn |  |  | CHƯA LÀM |
 | YL-016 | Bài đọc ZH rò rỉ + trường knownPercent là số ước lượng sai lệch |  |  | CHƯA LÀM |
@@ -38,15 +38,15 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-030 | IPA tiếng Anh phủ 100% nhưng chưa kiểm đúng/sai từng từ |  |  | CHƯA LÀM |
 | YL-031 | Bao phủ HSK chỉ ~54%; stage 4 không phải HSK 4 |  |  | CHƯA LÀM |
 | YL-032 | EN không khoá theo CEFR; JA chia stage theo quota chủ đề, nhãn cấp tự gắn |  |  | CHƯA LÀM |
-| YL-033 | Gõ Hán tự: so khớp tuyệt đối, sai 1 chữ sai cả câu, không chỉ chữ sai |  |  | CHƯA LÀM |
-| YL-034 | Gõ EN/VI: chuẩn hoá tốt nhưng vẫn là bảng luật cứng |  |  | CHƯA LÀM |
+| YL-033 | Gõ Hán tự: so khớp tuyệt đối, sai 1 chữ sai cả câu, không chỉ chữ sai | A |  | ĐANG LÀM |
+| YL-034 | Gõ EN/VI: chuẩn hoá tốt nhưng vẫn là bảng luật cứng | A |  | ĐANG LÀM |
 | YL-035 | Dictation có type + dữ liệu thật nhưng không màn hình nào render — dữ liệu chết |  |  | CHƯA LÀM |
 | YL-036 | Hồ sơ build ghi 6.682 file audio — thực tế 8.463 file | K |  | CHỜ NGHIỆM THU |
 | YL-037 | 66 file audio mồ côi không nội dung nào trỏ tới | C |  | ĐÃ ĐÓNG |
 | YL-038 | 1.789 file audio không gắn được câu gốc — không đối chiếu ASR được |  |  | CHƯA LÀM |
 | YL-039 | Safari ITP xoá dữ liệu học local sau 7 ngày (nhóm người dùng tab Safari) |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-040 | Deploy nhầm bản cũ + service worker giữ bản cũ + không giám sát (cụm vận hành đã | K |  | ĐÃ ĐÓNG |
-| YL-041 | Streak cứng: gãy streak làm người học bỏ hẳn |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-041 | Streak cứng: gãy streak làm người học bỏ hẳn | A |  | ĐANG LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-042 | Điểm tiến bộ gộp 1 số + gán nhãn chứng chỉ giả |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-043 | Vòng nghe chưa chuẩn hoá: Radio hiện transcript ngay + phát bằng Web Speech TTS |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-044 | 2 file EN bị cắt cụt ở "o'clock" — audio đọc ra "backslash", tra cứu không bao g |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
@@ -106,7 +106,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-099 | Học tủ theo pattern của bộ sinh bài (gaming the generator) |  |  | CHƯA LÀM |
 | YL-100 | Bài thi thử lệch chuẩn kỳ thi thật (HSK/JLPT/CEFR) |  |  | CHƯA LÀM |
 | YL-101 | Độ khó nhảy vọt giữa các stage — vách dựng đứng trong lộ trình |  |  | CHƯA LÀM |
-| YL-102 | Không có kiểm tra trì hoãn — tưởng đã thuộc vì mới ôn xong |  |  | CHƯA LÀM |
+| YL-102 | Không có kiểm tra trì hoãn — tưởng đã thuộc vì mới ôn xong | A |  | ĐANG LÀM |
 | YL-103 | Dạy ngữ pháp sai phạm vi áp dụng — đúng mẫu câu, sai điều kiện dùng |  |  | CHƯA LÀM |
 | YL-104 | Câu mẫu/collocation không tự nhiên do dịch máy, ghép từ theo từ điển |  |  | CHƯA LÀM |
 | YL-105 | Không dạy phân biệt từ gần nghĩa — người học dùng lẫn từ đồng/trường nghĩa |  |  | CHƯA LÀM |
@@ -129,7 +129,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-122 | Không có đường lui khi bản mới gãy dữ liệu — rollback mù | K |  | CHỜ NGHIỆM THU |
 | YL-123 | Một người duy nhất nắm quy trình phát hành — bus factor 1 |  |  | CHƯA LÀM |
 | YL-124 | Dịch vụ TTS/API bên thứ ba đổi điều khoản/ngừng free tier/chạm quota giữa đợt si |  |  | CHƯA LÀM |
-| YL-125 | Bấm bừa đoán mò qua bài (gaming) khiến IRT tưởng người học đã giỏi |  |  | CHƯA LÀM |
+| YL-125 | Bấm bừa đoán mò qua bài (gaming) khiến IRT tưởng người học đã giỏi | A |  | ĐANG LÀM |
 | YL-126 | Gian lận thi thử — tra đáp án ngoài, dùng máy dịch/AI làm hộ |  |  | CHƯA LÀM |
 | YL-127 | Phụ huynh hiểu nhầm báo cáo tiến bộ của con |  |  | CHƯA LÀM |
 | YL-128 | Học quá sức vì cơ chế thúc ép (thông báo, streak, bảng xếp hạng, mục tiêu ngày) |  |  | CHƯA LÀM |
@@ -200,7 +200,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-037 | Gloss không nhất quán đáng lo ở 19 nhóm headword (gồm 4 ca mâu thuẫn thật) | C |  | CHƯA LÀM |
 | DT2-038 | 7 câu khuôn trích nguyên dạng từ điển viết thường cho 7 ngày trong tuần | C |  | CHƯA LÀM |
 | DT2-039 | Phủ audio EN/JA sụp sau stage 1: câu ví dụ 5.346 câu gần như 0%, từ vựng stage 2 *(sinh full bằng Edge theo lệnh user 09/12; huỷ D-11)* | C |  | ĐÃ ĐÓNG |
-| DT2-040 | 66 file audio mồ côi + 16 mục manifest thừa trỏ tới text không còn tồn tại | C |  | ĐÃ ĐÓNG |
+| DT2-040 | 66 file audio mồ côi + 16 mục manifest thừa trỏ tới text không còn tồn tại *(K đã shard header MP3 ZH/EN/JA + giữ 100% file + bắt MP3 hỏng gieo thử, không nới trần 60s)* | C |  | ĐÃ ĐÓNG |
 | DT2-041 | 4 ca lỗi dịch thật ở lớp dịch VI của ZH (gồm ca sai số tiền 500 → "ba nghìn tệ") | C |  | CHƯA LÀM |
 | DT2-042 | Hai kho từ EN trùng khái niệm không phối hợp: 16 cặp xác nhận cứng, không trường | C |  | CHƯA LÀM |
 | DT2-043 | Kho câu ví dụ JA bị MỘT khung duy nhất chiếm 49,9% — chỉ luân chuyển 13 types xu | C |  | CHƯA LÀM |
@@ -231,10 +231,10 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-068 | Kế toán XP phiên ôn FSRS mất đối xứng: thoát giữa chừng mất sạch XP phiên (trạng | A |  | ĐÃ ĐÓNG |
 | DT2-069 | Trần nhận thưởng quest ngày chỉ theo THIẾT BỊ, không theo tài khoản + khoá ngày  | A |  | ĐÃ ĐÓNG |
 | DT2-070 | Năm cơ chế nữa khoá cứng vào đồng hồ máy (streak, boost, XP tuần, XP ngày, thẻ F | A |  | ĐÃ ĐÓNG |
-| DT2-071 | Kinh tế gems lạm phát cấu trúc: nguồn ~800–900/tuần ở nhịp học thật, toàn repo c | A |  | CHỜ NGHIỆM THU |
+| DT2-071 | Kinh tế gems lạm phát cấu trúc: nguồn ~800–900/tuần ở nhịp học thật, toàn repo c | A |  | ĐANG LÀM |
 | DT2-072 | "Chữ ký chống sửa" điểm thi thử + envelope backup là FNV-1a với salt ghi cứng tr | K |  | ĐÃ ĐÓNG |
 | DT2-073 | Yubao Score (kèm nhãn tương đương chứng chỉ HSK 4+ · B2 · N3+) tính từ danh sách | A |  | ĐÃ ĐÓNG |
-| DT2-074 | Mẫu số Score nhỏ hơn khoá học thật ~3,4–3,6 lần: người học thật chỉ xong stage 1 | A |  | CHỜ NGHIỆM THU |
+| DT2-074 | Mẫu số Score nhỏ hơn khoá học thật ~3,4–3,6 lần: người học thật chỉ xong stage 1 | A |  | ĐANG LÀM |
 | DT2-075 | Store quest ngày không khoá theo tài khoản: tiến độ + claim rò rỉ giữa các tài k | A |  | ĐÃ ĐÓNG |
 | DT2-076 | Không có bất kỳ đường xoá dữ kiện nào trong app + merge không tombstone — xoá ở  | A |  | ĐÃ ĐÓNG |
 | DT2-077 | Đua đọc-ghi trong cùng một máy: học tiếp trong lúc sync đang bay bị bản chụp đầu | A |  | ĐÃ ĐÓNG |
