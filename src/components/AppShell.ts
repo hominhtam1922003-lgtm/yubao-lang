@@ -69,6 +69,7 @@ import { getHanziScriptMode, setHanziScriptMode } from '../utils/hanziScript';
 import { escapeHtml, safeHref } from '../utils/html';
 import { getYubaoScore } from '../services/yubaoScore';
 import { getCdnStatus } from '../services/cdnResilience';
+import { resolveDomLangForActiveLanguage } from '../services/cjkFontPolicy';
 import { openAuthModalWithComplianceGate } from '../services/childComplianceGuard';
 import { renderSchoolSwitcherHtml } from './SchoolSwitcher';
 
@@ -210,14 +211,16 @@ export function renderAppShell(opts: {
   const placementHref = lang === 'zh' ? '#/duo/placement' : `#/${lang}/placement`;
   const healHref = lang === 'zh' ? '#/duo/recover-heart' : `#/${lang}/recover-heart`;
 
+  const targetDomLang = resolveDomLangForActiveLanguage(lang);
+
   opts.root.innerHTML = `
-    <div class="yw-study-stage" style="${accentStyle}">
+    <div class="yw-study-stage" data-active-lang="${lang}" data-target-dom-lang="${targetDomLang}" style="${accentStyle}">
       ${inAppBannerHtml}
       <header class="ac-mobile-header" aria-label="Thanh trạng thái di động">
         <div class="ac-mobile-langs" role="navigation" aria-label="Đổi ngôn ngữ">
-          <a href="#/path" class="ac-mobile-lang ${lang === 'zh' ? 'is-active' : ''}">中</a>
-          <a href="#/en/path" class="ac-mobile-lang ${lang === 'en' ? 'is-active' : ''}">EN</a>
-          <a href="#/ja/path" class="ac-mobile-lang ${lang === 'ja' ? 'is-active' : ''}">日</a>
+          <a href="#/path" lang="zh-Hans" class="ac-mobile-lang ${lang === 'zh' ? 'is-active' : ''}">中</a>
+          <a href="#/en/path" lang="en" class="ac-mobile-lang ${lang === 'en' ? 'is-active' : ''}">EN</a>
+          <a href="#/ja/path" lang="ja" class="ac-mobile-lang ${lang === 'ja' ? 'is-active' : ''}">日</a>
         </div>
         <div class="ac-mobile-stats">
           <span class="ac-stat-chip" data-streak-chip="mobile" style="padding:4px 7px;font-size:13px;" title="Chuỗi ngày">${NAV_ICONS.flame}<span data-streak-value="mobile">${effectiveStreak}</span></span>
@@ -232,7 +235,7 @@ export function renderAppShell(opts: {
       <div class="ac-layout">
         <aside class="ac-sidebar" aria-label="Điều hướng chính">
           <a href="${lang === 'zh' ? '#/path' : `#/${lang}/path`}" class="ac-brand">
-            <span class="ac-brand-mark">${theme.mark}</span>
+            <span class="ac-brand-mark" lang="${targetDomLang}">${theme.mark}</span>
             <div>
               <div class="ac-brand-title">${escapeHtml(theme.name)}</div>
               <div class="ac-brand-sub">${escapeHtml(theme.sub)}</div>
@@ -727,11 +730,16 @@ export function renderFocusShell(opts: {
   wide?: boolean;
   backHref?: string;
   labelRight?: string;
+  lang?: ActiveLanguage;
 }): { body: HTMLElement; setProgress: (pct: number, labelRight?: string) => void } {
   const backHref = opts.backHref ?? '#/path';
+  const resolvedLang: ActiveLanguage =
+    opts.lang ??
+    (backHref.startsWith('#/ja') ? 'ja' : backHref.startsWith('#/en') ? 'en' : 'zh');
+  const targetDomLang = resolveDomLangForActiveLanguage(resolvedLang);
   const ramBannerHtml = renderMemoryFallbackBannerHtml();
   opts.root.innerHTML = `
-    <div class="yw-study-stage is-focus-bg">
+    <div class="yw-study-stage is-focus-bg" data-active-lang="${resolvedLang}" data-target-dom-lang="${targetDomLang}">
       <div class="focus-shell ${opts.wide ? 'is-wide' : ''}">
         <div class="focus-topbar">
           <a href="${escapeHtml(backHref)}" class="ac-exit-btn" aria-label="Quay lại">✕</a>

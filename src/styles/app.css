@@ -51,7 +51,20 @@
 
   --ac-font-ui: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --ac-font-pinyin: 'Segoe UI', Arial, system-ui, sans-serif;
-  --ac-font-hanzi: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --ac-font-hanzi: 'Yubao Noto SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --ac-font-ja: 'Yubao Noto JP', 'Noto Sans JP', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+}
+
+/* Phân tách hình chữ Hán Giản thể (SC) và Kanji Shinjitai Nhật (JP) — YL-111 / DT2-020 */
+[lang='zh-Hans'],
+.hanzi {
+  font-family: var(--ac-font-hanzi);
+}
+
+[lang='ja'],
+.ja-text,
+.hanzi[lang='ja'] {
+  font-family: var(--ac-font-ja);
 }
 
 html[data-theme='dark'] {

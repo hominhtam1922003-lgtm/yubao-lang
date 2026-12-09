@@ -45,6 +45,7 @@ import {
 } from '../services/sessionDraft';
 import { ensureProgress, ensureSettings, getAllCards, recordStudyActivity } from '../services/srsEngine';
 import { getYubaoScore, saveMockBestScore } from '../services/yubaoScore';
+import { resolveDomLangForActiveLanguage } from '../services/cjkFontPolicy';
 import { escapeHtml } from '../utils/html';
 
 async function loadTaughtWordIdsForMock(
@@ -498,7 +499,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
 
         <div class="clay-card" style="padding:20px;margin-bottom:16px;">
           ${q.subStimulus ? `<div style="font-size:13.5px;color:var(--ac-brand-text);font-weight:700;margin-bottom:4px;">${escapeHtml(q.subStimulus)}</div>` : ''}
-          ${q.stimulus ? `<div style="font-size:25px;font-weight:800;color:var(--ac-ink);margin-bottom:8px;">${escapeHtml(q.stimulus)}</div>` : ''}
+          ${q.stimulus ? `<div lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'zh' ? 'hanzi' : lang === 'ja' ? 'ja-text' : ''}" style="font-size:25px;font-weight:800;color:var(--ac-ink);margin-bottom:8px;">${escapeHtml(q.stimulus)}</div>` : ''}
           ${q.audioPath || q.speakText ? `<button type="button" class="btn btn-sm btn-listen" data-mt-play>Nghe âm thanh</button>` : ''}
         </div>
 

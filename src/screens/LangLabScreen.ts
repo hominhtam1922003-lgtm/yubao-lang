@@ -316,7 +316,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
         mainHtml = `
           <div class="clay-card" style="padding:20px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
             <div style="display:flex;align-items:center;gap:16px;">
-              <div style="width:76px;height:76px;border-radius:18px;background:var(--ac-brand-soft);border:2px solid var(--ac-brand);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;color:var(--ac-brand-text);">
+              <div lang="ja" class="ja-text" style="width:76px;height:76px;border-radius:18px;background:var(--ac-brand-soft);border:2px solid var(--ac-brand);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;color:var(--ac-brand-text);">
                 ${escapeHtml(selectedKana.kana)}
               </div>
               <div>
@@ -334,7 +334,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                 .map(
                   (it) => `
                   <button type="button" class="yw-match-card ${it.kana === selectedKana.kana ? 'is-selected' : ''}" data-pick-kana="${escapeHtml(it.kana)}" style="min-height:68px;padding:8px 6px;">
-                    <span style="font-size:26px;font-weight:800;color:var(--ac-ink);">${escapeHtml(it.kana)}</span>
+                    <span lang="ja" class="ja-text" style="font-size:26px;font-weight:800;color:var(--ac-ink);">${escapeHtml(it.kana)}</span>
                     <span style="font-size:12px;color:var(--ac-brand-text);font-weight:700;">${escapeHtml(it.romaji)}</span>
                     ${masteredSet.has(it.kana) ? `<span style="width:6px;height:6px;border-radius:50%;background:#10B981;"></span>` : ''}
                   </button>
@@ -618,7 +618,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
               <span class="yw-room-pill">Chữ ${kjQIdx + 1}/${kjQuiz.length} · JLPT ${cur.jlpt}</span>
               <span style="font-weight:800;color:var(--ac-brand-text);">Đúng: ${kjQScore}</span>
             </div>
-            <div class="hanzi" style="font-size:78px;line-height:1.15;color:var(--ac-ink);margin:8px 0;">${escapeHtml(cur.char)}</div>
+            <div lang="ja" class="ja-text" style="font-size:78px;line-height:1.15;color:var(--ac-ink);margin:8px 0;">${escapeHtml(cur.char)}</div>
             <div style="font-size:13.5px;color:var(--ac-muted);margin-bottom:10px;">${escapeHtml(cur.radicalVi)} · On: ${escapeHtml(cur.onyomi)}</div>
             <button type="button" class="btn btn-sm btn-listen" data-kj-speak="${escapeHtml(cur.compounds[0]?.word ?? cur.char)}" style="margin-bottom:18px;">Nghe từ mẫu</button>
             <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
@@ -720,7 +720,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
               <span class="chip">${escapeHtml(selectedKanji.radicalVi)}</span>
             </div>
             <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:8px;">
-              <span class="hanzi" style="font-size:48px;">${escapeHtml(selectedKanji.char)}</span>
+              <span lang="ja" class="ja-text" style="font-size:48px;">${escapeHtml(selectedKanji.char)}</span>
               <span style="font-size:19px;font-weight:800;color:var(--ac-ink);">${escapeHtml(selectedKanji.meaningVi)}</span>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
@@ -739,7 +739,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                 .map(
                   (c) => `
                   <button type="button" class="btn btn-sm btn-soft" data-kj-speak="${escapeHtml(c.word)}">
-                    <strong>${escapeHtml(c.word)}</strong> (${escapeHtml(c.reading)}) · ${escapeHtml(c.vi)}
+                    <strong lang="ja" class="ja-text">${escapeHtml(c.word)}</strong> (<span lang="ja" class="ja-text">${escapeHtml(c.reading)}</span>) · ${escapeHtml(c.vi)}
                   </button>
                 `,
                 )
@@ -777,7 +777,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
             .map(
               (k) => `
             <button type="button" class="yw-match-card ${k.char === selectedKanji.char ? 'is-selected' : ''}" data-pick-kj="${escapeHtml(k.char)}" style="min-height:74px;padding:8px 6px;">
-              <span class="hanzi" style="font-size:28px;">${escapeHtml(k.char)}</span>
+              <span lang="ja" class="ja-text" style="font-size:28px;">${escapeHtml(k.char)}</span>
               <span style="font-size:11px;font-weight:800;color:var(--ac-brand-text);">${escapeHtml(k.hanViet)}</span>
               ${masteredSet.has(k.char) ? `<span style="width:6px;height:6px;border-radius:50%;background:#10B981;"></span>` : ''}
             </button>
@@ -803,7 +803,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
       const renderStaticFallback = () => {
         hwEl.innerHTML = `
           <div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;">
-            <span style="font-size:112px;line-height:1;font-weight:700;color:var(--ac-ink);" class="hanzi">${escapeHtml(selectedKanji.char)}</span>
+            <span lang="ja" class="ja-text" style="font-size:112px;line-height:1;font-weight:700;color:var(--ac-ink);">${escapeHtml(selectedKanji.char)}</span>
             <button type="button" class="btn btn-sm btn-comm" data-kj-mark-done style="padding:4px 10px;font-size:11.5px;">Đánh dấu đã nhớ</button>
           </div>
         `;

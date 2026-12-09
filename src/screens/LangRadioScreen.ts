@@ -19,6 +19,7 @@ import {
 import { loadLangCourse, loadLangProgress, markLangStepDone } from '../services/langCourseEngine';
 import { preloadLangAudioManifest, renderAudioSourceChipHtml, speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
+import { resolveDomLangForActiveLanguage } from '../services/cjkFontPolicy';
 import { escapeHtml } from '../utils/html';
 import { shuffleWithSeed } from '../utils/shuffle';
 
@@ -252,8 +253,8 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
                       (tr, idx) => `
                       <button type="button" class="yw-match-card ${playingIdx === idx ? 'is-selected' : ''}" data-lrd-one="${idx}" style="text-align:left;align-items:flex-start;padding:13px 16px;">
                         <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);">${escapeHtml(tr.speaker)}</div>
-                        ${lang === 'ja' && tr.reading && tr.reading !== tr.target && /[\u4E00-\u9FFF]/.test(tr.target) ? `<div style="font-size:13px;color:var(--ac-muted);">${escapeHtml(tr.reading)}</div>` : ''}
-                        <div style="font-size:19px;font-weight:800;color:var(--ac-ink);">${escapeHtml(tr.target)}</div>
+                        ${lang === 'ja' && tr.reading && tr.reading !== tr.target && /[\u4E00-\u9FFF]/.test(tr.target) ? `<div lang="ja" class="ja-text" style="font-size:13px;color:var(--ac-muted);">${escapeHtml(tr.reading)}</div>` : ''}
+                        <div lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;color:var(--ac-ink);">${escapeHtml(tr.target)}</div>
                         <div style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(tr.vi)}</div>
                       </button>
                     `,

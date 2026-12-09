@@ -141,6 +141,7 @@ import {
   pickCardsAtRiskOfForgetting,
   recordBrainAttempt,
 } from '../services/yubaoBrain';
+import { resolveDomLangForActiveLanguage } from '../services/cjkFontPolicy';
 import { escapeHtml } from '../utils/html';
 import { shuffleDeranged, shuffleWithSeed } from '../utils/shuffle';
 import { renderUnitVisualBadgeHtml } from '../utils/vocabVisuals';
@@ -1358,12 +1359,12 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                       isPreschool
                         ? `<button type="button" class="yw-match-card kids-option-card" data-ls-intro-word="${idx}" style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;padding:12px;">
                             ${renderVisualCueTileHtml(w.meaningVi, w.text, 58)}
-                            <span style="font-size:20px;font-weight:800;color:var(--ac-ink);">${escapeHtml(w.text)}</span>
+                            <span lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:20px;font-weight:800;color:var(--ac-ink);">${escapeHtml(w.text)}</span>
                             <span style="font-size:12.5px;color:var(--ac-muted);font-weight:700;">${escapeHtml(w.meaningVi)}</span>
                           </button>`
                         : `<button type="button" class="yw-match-card" data-ls-intro-word="${idx}" style="min-height:80px;padding:10px 12px;text-align:left;align-items:flex-start;">
                             ${lang === 'ja' && w.reading && w.reading !== w.text && /[\u4E00-\u9FFF]/.test(w.text) ? `<span style="font-size:12px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(w.reading)}</span>` : ''}
-                            <span style="font-size:19px;font-weight:800;color:var(--ac-ink);">${escapeHtml(w.text)}</span>
+                            <span lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;color:var(--ac-ink);">${escapeHtml(w.text)}</span>
                             <span style="font-size:12px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(w.phonetic)}</span>
                             <span style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(w.meaningVi)}</span>
                           </button>`,
@@ -1382,7 +1383,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                   <p style="margin:0 0 8px;font-size:14px;line-height:1.55;color:var(--ac-ink-2);">${escapeHtml(g.explainVi)}</p>
                   <div style="padding:9px 12px;border-radius:10px;background:var(--ac-surface);border:1.5px solid var(--ac-border);">
                     ${lang === 'ja' && g.example.reading && g.example.reading !== g.example.target && /[\u4E00-\u9FFF]/.test(g.example.target) ? `<div style="font-size:13px;color:var(--ac-brand-text);font-weight:700;">${escapeHtml(g.example.reading)}</div>` : ''}
-                    <div style="font-size:19px;font-weight:800;color:var(--ac-ink);margin:2px 0;">${escapeHtml(g.example.target)}</div>
+                    <div lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;color:var(--ac-ink);margin:2px 0;">${escapeHtml(g.example.target)}</div>
                     <div style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(g.example.vi)}</div>
                   </div>
                 </div>`
@@ -1549,7 +1550,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                 return `
                   <button type="button" class="yw-match-card ${cls}" data-lmp-l="${escapeHtml(it.id)}" ${m || feedback ? 'disabled' : ''}>
                     ${effHints && it.reading && it.reading !== it.target && (lang !== 'ja' || /[\u4E00-\u9FFF]/.test(it.target)) ? `<span style="font-size:12px;color:var(--ac-brand-text);">${escapeHtml(it.reading)}</span>` : ''}
-                    <span style="font-size:19px;font-weight:800;">${escapeHtml(it.target)}</span>
+                    <span lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;">${escapeHtml(it.target)}</span>
                     ${effHints && it.phonetic ? `<span style="font-size:11.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(it.phonetic)}</span>` : ''}
                   </button>
                 `;
