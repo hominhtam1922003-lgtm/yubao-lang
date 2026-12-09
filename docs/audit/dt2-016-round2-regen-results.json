@@ -98,40 +98,45 @@
       "hanzi": "二",
       "pinyin": "èr",
       "audio": "audio/teacher-4089c1e626c9.mp3",
-      "gaiaRound1Issue": "tiếng 'a' phẳng, không cú rơi thanh 4, không uốn lưỡi (vá khẩn: sinh lại thật đổi MD5 mới, tách âm tiết giữa chuẩn từ '一。二。三。')",
-      "beforeMd5": "8E44B6AF07907521DBCBDB1DAF52D376",
-      "afterMd5": "96E9AFBF6D905EC467C753906A127117",
+      "gaiaRound1Issue": "tiếng 'a' phẳng, không cú rơi thanh 4, không uốn lưỡi (vòng 4: sinh lại riêng file 二 cho F0 lõi âm tiết rơi mạnh thanh 4 đơn điệu, thay bản vòng 3 phẳng lõi 96E9AFBF)",
+      "beforeMd5": "96E9AFBF6D905EC467C753906A127117",
+      "afterMd5": "EE6A54C22FBE0224165A197611C775A9",
       "ttsConfig": {
-        "voice": "zh-CN-YunxiNeural",
+        "voice": "zh-TW-HsiaoChenNeural",
         "rate": "-12%",
-        "method": "carrier_extracted_middle_er",
-        "carrierPhrase": "一。 二。 三。",
-        "spokenText": "二 (tách từ '一。二。三。')"
+        "method": "direct_synthesis_core_tone4",
+        "spokenText": "二。"
       },
       "whisperZh": {
-        "raw": "二",
+        "raw": "2",
+        "promptedWord": "2",
         "prompted": "二"
       },
       "f0": {
-        "f0MedHz": 177.9,
+        "f0MedHz": 232.1,
         "predictedTone": 4,
         "dipSemitones": 0,
         "symmetricDipSemitones": 0,
-        "startSt": -4.22,
-        "minSt": -12.13,
-        "endSt": -6.82,
-        "deltaSt": -2.6,
-        "minPosRatio": 1,
-        "voicedFrames": 14,
+        "startSt": 2.66,
+        "minSt": -3.02,
+        "endSt": -3.01,
+        "deltaSt": -5.67,
+        "coreQ1Q3St": -5.46,
+        "coreDeltaSt": -5.72,
+        "coreMonotonicDrop": true,
+        "coreVoicedFrames": 13,
+        "coreStTrack": [1.2, 1.18, 1.12, 1.15, 0.89, 0.57, 0.0, -0.44, -1.4, -4.16, -4.47, -4.6, -4.51],
+        "minPosRatio": 0.93,
+        "voicedFrames": 16,
         "tone3Verdict": null,
         "tone3Reason": null
       },
       "loudness": {
-        "activeRmsDbfs": -18.54,
-        "peakDbfs": -5.99,
-        "durationSec": 0.38
+        "activeRmsDbfs": -18.85,
+        "peakDbfs": -8.5,
+        "durationSec": 0.414
       },
-      "status": "REGENERATED_VERIFIED_PASS"
+      "status": "REGENERATED_VERIFIED_CORE_TONE4_PASS"
     },
     {
       "id": "w2-c013",

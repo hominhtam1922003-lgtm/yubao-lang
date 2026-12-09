@@ -3,12 +3,12 @@
 - **Ngày lập:** 09/12/2026
 - **Mục đích:** Cung cấp danh sách file sạch, MD5 trước/sau trên đĩa, số đo Whisper `zh` + F0 + loudness G6 để Gaia nghiệm thu nhanh vòng 3 cho `DT2-016` (2 file vừa sinh lại thật) và `YL-073` (3 ca `NEAR` vừa sinh lại).
 
-## 1. `DT2-016` — 2 file cần Gaia nghe lại vòng 3 (commit `19e4b75e`)
+## 1. `DT2-016` — File cuối cùng cần Gaia nghe lại (đã đạt 8/9 sau lượt 11; chỉ còn riêng `二`)
 
-| ID | Chữ | File trên đĩa | Bytes | MD5 cũ (vòng 1/2) | MD5 mới (trên đĩa) | Whisper `zh` (raw / prompted) | F0 / Loudness |
+| ID | Chữ | File trên đĩa | Bytes | MD5 cũ (vòng 3 phẳng lõi) | MD5 mới (trên đĩa) | Whisper `zh` (raw / prompted) | F0 lõi âm tiết / Loudness |
 |---|---|---|---:|---|---|---|---|
-| `w-093` | **二** (`èr`) | `public/audio/teacher-4089c1e626c9.mp3` | 3.692 | `8E44B6AF07907521DBCBDB1DAF52D376` | **`96E9AFBF6D905EC467C753906A127117`** | **`'二'` / `'二'`** | Thanh 4 (`pred=4`), rơi **`-2,60 st`** (`-4,22 → -6,82 st`, `min -12,13 st`), `-18,54 dBFS` |
-| `w-286` | **女士** (`nǚ shì`) | `public/audio/teacher-90c8dc7eaf1e.mp3` | 7.148 | `C8214BC2D313FED76B29087D87A7F528` | **`E9A0BF882CF0A6E3E7E911BFA42FFA9F`** | **`'女士'` / `'女士'`** | `XiaoyiNeural -15% '女士。'`, `0,794s`, `-18,84 dBFS` |
+| `w-093` | **二** (`èr`) | `public/audio/teacher-4089c1e626c9.mp3` | 4.076 | `96E9AFBF6D905EC467C753906A127117` | **`EE6A54C22FBE0224165A197611C775A9`** | **`'2'` / `'二'`** | `zh-TW-HsiaoChenNeural -12% '二。'`, Thanh 4 (`pred=4`), **F0 lõi (13 khung năng lượng cao >= -12 dB) rơi đơn điệu `Q1→Q3 = -5,46 st`, `coreDelta = -5,72 st`** (`+1,20 → +1,18 → +1,12 → +1,15 → +0,89 → +0,57 → 0,00 → -0,44 → -1,40 → -4,16 → -4,47 → -4,60 → -4,51 st`), `0,414s`, `-18,85 dBFS` |
+| `w-286` | **女士** (`nǚ shì`) *(ĐÃ ĐẠT lượt 11)* | `public/audio/teacher-90c8dc7eaf1e.mp3` | 7.148 | `C8214BC2D313FED76B29087D87A7F528` | **`E9A0BF882CF0A6E3E7E911BFA42FFA9F`** | **`'女士'` / `'女士'`** | `XiaoyiNeural -15% '女士。'`, `0,794s`, `-18,84 dBFS` |
 
 *(7/9 file còn lại của `DT2-016` đã được Gaia xác nhận ĐẠT ở lượt 9, giữ nguyên MD5 trên đĩa: `灯笼` `80EB060E...`, `很` `A73EA922...`, `忙` `144B6815...`, `女` `B1F184E1...`, `变化` `A7DB1AA9...`, `空儿` `19EBC68B...`, `着` `0C06019A...`.)*
 
