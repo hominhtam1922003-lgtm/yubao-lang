@@ -10,6 +10,11 @@ import type { LangCode, LangCourseBundle, LangUnit, LangVocabItem } from '../dat
 import { shuffleWithSeed } from '../utils/shuffle';
 import { fetchSealedContentResult, recordContentFallback } from './contentVault';
 import {
+  computeDistractorBalanceScore,
+  normalizeOptionGlossForChoice,
+  selectRotatedTopWindow,
+} from './distractorBalance';
+import {
   analyzeLangDistractorRelation,
   inferPrebakedLangOptionDiag,
   type DistractorRelationInfo,
@@ -684,7 +689,8 @@ export function pickSmartLangDistractors(
   const targetReading = (target.reading ?? '').trim().toLowerCase();
 
   const usedIds = new Set<string>([target.id]);
-  const usedMean = new Set<string>([target.meaningVi.trim().toLowerCase()]);
+  const targetNormMean = normalizeOptionGlossForChoice(target.meaningVi).trim().toLowerCase();
+  const usedMean = new Set<string>([target.meaningVi.trim().toLowerCase(), targetNormMean]);
   const usedText = new Set<string>([target.text.trim().toLowerCase()]);
   const usedPhonetic = new Set<string>(targetPhonetic ? [targetPhonetic] : []);
   const usedReading = new Set<string>(targetReading ? [targetReading] : []);
@@ -721,7 +727,8 @@ export function pickSmartLangDistractors(
       seenCand.add(w.id);
       const tKey = w.text.trim().toLowerCase();
       const mKey = w.meaningVi.trim().toLowerCase();
-      if (usedIds.has(w.id) || usedText.has(tKey) || usedMean.has(mKey)) continue;
+      const nmKey = normalizeOptionGlossForChoice(w.meaningVi).trim().toLowerCase();
+      if (usedIds.has(w.id) || usedText.has(tKey) || usedMean.has(mKey) || usedMean.has(nmKey)) continue;
       if (avoidHomophones) {
         const wp = (w.phonetic || '').trim().toLowerCase();
         const wr = (w.reading ?? '').trim().toLowerCase();
@@ -731,23 +738,36 @@ export function pickSmartLangDistractors(
     }
 
     const scored = combined.map((w, idx) => {
-      const relation = analyzeLangDistractorRelation(lang, target, w, { preferredIds: prefIds, untaught });
-      const jitter = (seed * 31 + idx * 17) % 11;
-      return { w, relation, sortScore: relation.score + jitter };
+      const baseRelation = analyzeLangDistractorRelation(lang, target, w, { preferredIds: prefIds, untaught });
+      const balance = computeDistractorBalanceScore({
+        lang,
+        target: { text: target.text, meaningVi: target.meaningVi, pos: target.pos, topicId: target.unitId },
+        candidate: { text: w.text, meaningVi: w.meaningVi, pos: w.pos, topicId: w.unitId },
+      });
+      const relation =
+        balance.samePos && !baseRelation.tags.includes('same-pos')
+          ? { ...baseRelation, tags: [...baseRelation.tags, 'same-pos' as const] }
+          : baseRelation;
+      // Tăng trọng số cân bằng độ dài/POS để chế ngự độ lệch gloss & 0% POS JA ngay trong allowedPool (YL-027/YL-099)
+      const tieBreak = ((seed * 31 + idx * 17) % 5) - 2;
+      return { w, relation, sortScore: relation.score + Math.round(balance.scoreDelta * 2.0) + tieBreak };
     });
     scored.sort((a, b) => b.sortScore - a.sortScore);
+    const rotated = selectRotatedTopWindow(scored, needed, seed + 97, 6);
 
     const out: ScoredLangDistractor[] = [];
-    for (const item of scored) {
+    for (const item of rotated) {
       if (out.length >= needed) break;
       const mKey = item.w.meaningVi.trim().toLowerCase();
+      const nmKey = normalizeOptionGlossForChoice(item.w.meaningVi).trim().toLowerCase();
       const tKey = item.w.text.trim().toLowerCase();
       const wp = (item.w.phonetic || '').trim().toLowerCase();
       const wr = (item.w.reading ?? '').trim().toLowerCase();
-      if (usedMean.has(mKey) || usedText.has(tKey)) continue;
+      if (usedMean.has(mKey) || usedMean.has(nmKey) || usedText.has(tKey)) continue;
       if (avoidHomophones && ((wp && usedPhonetic.has(wp)) || (wr && usedReading.has(wr)))) continue;
       usedIds.add(item.w.id);
       usedMean.add(mKey);
+      usedMean.add(nmKey);
       usedText.add(tKey);
       if (wp) usedPhonetic.add(wp);
       if (wr) usedReading.add(wr);
@@ -887,9 +907,9 @@ export function buildLangLessonSession(params: {
         meaningVi: w.meaningVi,
         options: shuffleWithSeed<LangOption>(
           [
-            { label: w.meaningVi, value: w.id },
+            { label: normalizeOptionGlossForChoice(w.meaningVi), value: w.id },
             ...dist.map((x) => ({
-              label: x.meaningVi,
+              label: normalizeOptionGlossForChoice(x.meaningVi),
               value: x.id,
               diagTag: x.relation.primary,
               relationTags: x.relation.tags,
@@ -1191,9 +1211,9 @@ export function buildLangPlacementSession(course: LangCourseBundle): LangQuestio
           idx === 0
             ? shuffleWithSeed<LangOption>(
                 [
-                  { label: w.meaningVi, value: w.id },
+                  { label: normalizeOptionGlossForChoice(w.meaningVi), value: w.id },
                   ...others.map((x) => ({
-                    label: x.meaningVi,
+                    label: normalizeOptionGlossForChoice(x.meaningVi),
                     value: x.id,
                     diagTag: x.relation.primary,
                     relationTags: x.relation.tags,
@@ -1288,9 +1308,9 @@ export function buildLangHeartRecoverySession(
       meaningVi: w.meaningVi,
       options: shuffleWithSeed<LangOption>(
         [
-          { label: w.meaningVi, value: w.id },
+          { label: normalizeOptionGlossForChoice(w.meaningVi), value: w.id },
           ...dist.map((x) => ({
-            label: x.meaningVi,
+            label: normalizeOptionGlossForChoice(x.meaningVi),
             value: x.id,
             diagTag: x.relation.primary,
             relationTags: x.relation.tags,

@@ -11,6 +11,11 @@
 import type { RadicalsBundle } from './contentLoader';
 import zhTone3Catalog from '../data/zhTone3Catalog.json';
 import {
+  computeDistractorBalanceScore,
+  normalizeOptionGlossForChoice,
+  selectRotatedTopWindow,
+} from './distractorBalance';
+import {
   analyzeZhDistractorRelation,
   inferPrebakedZhOptionDiag,
   normalizeExactPinyinKey,
@@ -662,10 +667,11 @@ export function pickSmartDistractors(
   const avoidHomophones = opts?.avoidHomophones ?? preferPhonetic;
   const targetExactPy = normalizeExactPinyinKey(target.pinyin);
   const targetMeaning = target.meaningVi.trim().toLowerCase();
+  const targetNormMeaning = normalizeOptionGlossForChoice(target.meaningVi).trim().toLowerCase();
 
   const usedIds = new Set<string>([target.id]);
   const usedHanzi = new Set<string>([target.hanzi.trim()]);
-  const usedMeaning = new Set<string>([targetMeaning]);
+  const usedMeaning = new Set<string>([targetMeaning, targetNormMeaning]);
   const usedExactPy = new Set<string>(targetExactPy ? [targetExactPy] : []);
 
   const selectFromPool = (sourcePool: WordItem[], needed: number, untaught: boolean): ScoredWordDistractor[] => {
@@ -677,7 +683,8 @@ export function pickSmartDistractors(
       seenCandIds.add(w.id);
       if (usedIds.has(w.id) || usedHanzi.has(w.hanzi.trim())) continue;
       const mk = w.meaningVi.trim().toLowerCase();
-      if (usedMeaning.has(mk)) continue;
+      const nmk = normalizeOptionGlossForChoice(w.meaningVi).trim().toLowerCase();
+      if (usedMeaning.has(mk) || usedMeaning.has(nmk)) continue;
       if (avoidHomophones) {
         const wPy = normalizeExactPinyinKey(w.pinyin);
         if (wPy && usedExactPy.has(wPy)) continue;
@@ -718,28 +725,42 @@ export function pickSmartDistractors(
     }
 
     const scored = evalCandidates.map((w, idx) => {
-      const relation = analyzeZhDistractorRelation(target, w, {
+      const baseRelation = analyzeZhDistractorRelation(target, w, {
         topicSet,
         preferPhonetic,
         lookalikeIndex: opts?.lookalikeIndex,
         untaught,
       });
-      const jitter = (seed * 31 + idx * 17) % 13;
-      return { w, relation, sortScore: relation.score + jitter };
+      const balance = computeDistractorBalanceScore({
+        lang: 'zh',
+        target: { text: target.hanzi, meaningVi: target.meaningVi, pos: target.partOfSpeech, topicId: target.topicId },
+        candidate: { text: w.hanzi, meaningVi: w.meaningVi, pos: w.partOfSpeech, topicId: w.topicId },
+      });
+      const relation =
+        balance.samePos && !baseRelation.tags.includes('same-pos')
+          ? { ...baseRelation, tags: [...baseRelation.tags, 'same-pos' as const] }
+          : baseRelation;
+      // Giữ ưu tiên chẩn đoán (tone-only/lookalike) khi preferPhonetic, đồng thời cân bằng mạnh 3 kênh rò độ dài/POS/chủ đề (YL-027/YL-099)
+      const balanceWeight = preferPhonetic ? 1.0 : 1.9;
+      const tieBreak = ((seed * 31 + idx * 17) % 5) - 2;
+      return { w, relation, sortScore: relation.score + Math.round(balance.scoreDelta * balanceWeight) + tieBreak };
     });
 
     scored.sort((a, b) => b.sortScore - a.sortScore);
+    const rotated = selectRotatedTopWindow(scored, needed, seed + 97, 6);
     const picked: ScoredWordDistractor[] = [];
-    for (const item of scored) {
+    for (const item of rotated) {
       if (picked.length >= needed) break;
       const mk = item.w.meaningVi.trim().toLowerCase();
+      const nmk = normalizeOptionGlossForChoice(item.w.meaningVi).trim().toLowerCase();
       const hk = item.w.hanzi.trim();
       const pk = normalizeExactPinyinKey(item.w.pinyin);
-      if (usedMeaning.has(mk) || usedHanzi.has(hk)) continue;
+      if (usedMeaning.has(mk) || usedMeaning.has(nmk) || usedHanzi.has(hk)) continue;
       if (avoidHomophones && pk && usedExactPy.has(pk)) continue;
       usedIds.add(item.w.id);
       usedHanzi.add(hk);
       usedMeaning.add(mk);
+      usedMeaning.add(nmk);
       if (pk) usedExactPy.add(pk);
       picked.push({ ...item.w, relation: item.relation });
     }
@@ -912,9 +933,9 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     const hasUntaughtDistractor = others.some((d) => Boolean(d.relation.untaught));
     const options = shuffleWithSeed<DuoOption>(
       [
-        { label: target.meaningVi, value: target.id },
+        { label: normalizeOptionGlossForChoice(target.meaningVi), value: target.id },
         ...others.map((d) => ({
-          label: d.meaningVi,
+          label: normalizeOptionGlossForChoice(d.meaningVi),
           value: d.id,
           diagTag: d.relation.primary,
           relationTags: d.relation.tags,
@@ -1668,9 +1689,9 @@ export function buildVariedMistakeSession(
     } else {
       const opts = shuffleWithSeed<DuoOption>(
         [
-          { label: m.meaningVi, value: m.id },
+          { label: normalizeOptionGlossForChoice(m.meaningVi), value: m.id },
           ...distractors.map((d) => ({
-            label: d.meaningVi,
+            label: normalizeOptionGlossForChoice(d.meaningVi),
             value: d.id,
             diagTag: d.relation.primary,
             relationTags: d.relation.tags,
@@ -1786,9 +1807,9 @@ export function buildHeartRecoverySession(
       audio: item.audio,
       options: shuffleWithSeed<DuoOption>(
         [
-          { label: item.meaningVi, value: item.id },
+          { label: normalizeOptionGlossForChoice(item.meaningVi), value: item.id },
           ...distractors.map((d) => ({
-            label: d.meaningVi,
+            label: normalizeOptionGlossForChoice(d.meaningVi),
             value: d.id,
             diagTag: d.relation.primary,
             relationTags: d.relation.tags,

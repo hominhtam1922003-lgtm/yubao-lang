@@ -32,7 +32,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-024 | 脚 và 腿 cùng gloss "chân" trong cùng stage 3 |  |  | CHƯA LÀM |
 | YL-025 | Gloss 感冒 w4-064 "hứng thú (với cái gì)" gây hiểu sai |  |  | CHƯA LÀM |
 | YL-026 | Đa đáp án thật do sense-overlap chưa được lọc (ZH 41% từ có nguy cơ) |  |  | CHƯA LÀM |
-| YL-027 | Đáp án nhiễu quá dễ đoán qua 3 kênh rò | A |  | ĐANG LÀM *(theo SPEC-YL-099-CHONG-HOC-TU-NHIEU.md)* |
+| YL-027 | Đáp án nhiễu quá dễ đoán qua 3 kênh rò | A |  | CHỜ NGHIỆM THU *(distractorBalance.ts: normalizeOptionGlossForChoice + inferCoarsePos + computeDistractorBalanceScore nối vào pickSmartDistractors ZH & pickSmartLangDistractors EN/JA + yl099AntiGamingDistractors.test.ts 300 câu PASS: attacker độ dài <=33%, tỷ số <=1.45, POS >=65% ZH/EN & >=60% JA, leakage=0)* |
 | YL-028 | Pinyin mâu thuẫn nội bộ (5 ca) + 2 ca dính âm tiết/vi phạm vị trí dấu thanh | C |  | CHỜ NGHIỆM THU *(Trả lại lần 2 đã xử dứt: 24 token dính ở mnemonic/cultureTipVi/usageNoteVi + 4 answer chép chính tả BCT stage-2 đều đã sạch; cổng verify-content-readings.mjs mở rộng quét đệ quy MỌI trường chuỗi ZH -> 0 lỗi)* |
 | YL-029 | Romaji JA không nhất quán ở mẫu っち (3 kiểu cho cùng một mẫu) | C |  | ĐÃ ĐÓNG |
 | YL-030 | IPA tiếng Anh phủ 100% nhưng chưa kiểm đúng/sai từng từ |  |  | CHƯA LÀM |
@@ -103,7 +103,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-096 | Xoá tài khoản nhầm/phụ huynh yêu cầu xoá — xoá cứng không hoàn tác hoặc xoá sót  | A+B |  | CHỜ NGHIỆM THU *(engine A đã ĐẠT lượt 8; B đã hoàn tất UI DeleteAccountModal 2 tầng ParentGate + gợi ý JSON + gõ XOA + requires-recent-login trên ForParentsScreen & ProfileScreen + test yl096DeleteAccountUi 3/3 PASS)* |
 | YL-097 | Chính đáp án đúng trong dữ liệu sai chính tả/ngữ pháp (các ca ngoài YL-022..026) |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-098 | Rò rỉ đáp án theo vị trí + học thuộc vị trí đáp án |  |  | ĐÃ ĐÓNG |
-| YL-099 | Học tủ theo pattern của bộ sinh bài (gaming the generator) | A |  | ĐANG LÀM *(theo SPEC-YL-099-CHONG-HOC-TU-NHIEU.md — phần engine cân bằng nhiễu & xoay vòng top-6)* |
+| YL-099 | Học tủ theo pattern của bộ sinh bài (gaming the generator) | A |  | CHỜ NGHIỆM THU *(A xong phần engine theo SPEC-YL-099: distractorBalance + xoay vòng top-6 theo seed + bịt 3 kênh rò YL-027 + test 300 câu & wave1EngineGuards leakage=0 PASS; phần khung ví dụ lặp DT2-036/043 & backfill POS YL-151 thuộc C)* |
 | YL-100 | Bài thi thử lệch chuẩn kỳ thi thật (HSK/JLPT/CEFR) |  |  | CHƯA LÀM *(N đã xử lý + đặc tả SPEC-YL-100, SPEC ĐẠT CHUẨN — Gaia đã duyệt ở lượt 8, chờ thi công)* |
 | YL-101 | Độ khó nhảy vọt giữa các stage — vách dựng đứng trong lộ trình |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-102 | Không có kiểm tra trì hoãn — tưởng đã thuộc vì mới ôn xong | A |  | ĐÃ ĐÓNG |
