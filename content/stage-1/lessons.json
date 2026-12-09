@@ -853,7 +853,7 @@
         "kind": "fill-blank",
         "promptVi": "Chọn từ điền vào chỗ trống: 「对不起！— ___！」",
         "hanziPrompt": "对不起！— ___！",
-        "pinyinPrompt": "duì bu qǐ! — ___!",
+        "pinyinPrompt": "duì bù qǐ! — ___!",
         "options": [
           {
             "label": "没关系",

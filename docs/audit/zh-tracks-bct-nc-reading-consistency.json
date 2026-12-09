@@ -1,0 +1,45 @@
+{
+  "audit": "ZH Sub-tracks (bct + nang-cao) Card-vs-Example/Lesson/Reading Pinyin Consistency Audit",
+  "generatedAt": "2026-12-09T14:40:00.000Z",
+  "scope": {
+    "trackFilesScanned": 24,
+    "tracks": ["content/tracks/bct/stage-1..4/{words,lessons,readings}.json", "content/tracks/nang-cao/stage-1..4/{words,lessons,readings}.json"],
+    "totalTrackPairsScanned": 8119,
+    "pairFieldsCovered": ["hanzi/pinyin", "w/pinyin", "npcHanzi/npcPinyin", "exampleHanzi/examplePinyin", "passageHanzi/passagePinyin", "sentenceHanzi/sentencePinyin", "hanziPrompt/pinyinPrompt"]
+  },
+  "findings": {
+    "trackCardVsMainCardConflicts": 0,
+    "trackUnalignedPairs": 0,
+    "trackReadingParagraphVsTokensDiffs": 0,
+    "trackReadingTokenInternalConflicts": 0,
+    "cardVsPromptMismatchesFixed": 2,
+    "remainingErrors": 0
+  },
+  "editsApplied": [
+    {
+      "file": "content/tracks/nang-cao/stage-3/lessons.json",
+      "path": "[28].exercises[4].pinyinPrompt",
+      "hanzi": "网上___很多。",
+      "before": "wǎng shang ___ hěn duō.",
+      "after": "wǎng shàng ___ hěn duō.",
+      "reason": "Khớp thẻ từ 网上 (wǎng shàng) sau khi mở rộng cổng Gate #26 sang hanziPrompt/pinyinPrompt"
+    },
+    {
+      "file": "content/stage-1/lessons.json",
+      "path": "[1].exercises[3].pinyinPrompt",
+      "hanzi": "对不起！— ___！",
+      "before": "duì bu qǐ! — ___!",
+      "after": "duì bù qǐ! — ___!",
+      "reason": "Khớp thẻ từ 对不起 (duì bù qǐ) sau khi mở rộng cổng Gate #26 sang hanziPrompt/pinyinPrompt"
+    }
+  ],
+  "gateExtended": {
+    "file": "scripts/verify-content-readings.mjs",
+    "gate": "zhCardExamplePinyin (Gate #26)",
+    "metrics": {
+      "tracksChecked": 8119,
+      "unaligned": 0,
+      "errors": 0
+    }
+  }
+}

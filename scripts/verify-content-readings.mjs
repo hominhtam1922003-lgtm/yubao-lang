@@ -2181,17 +2181,20 @@ export function checkZhCardExamplePinyinConsistency({ root = DEFAULT_ROOT } = {}
   }
 
   let checked = 0;
+  let tracksChecked = 0;
   let unaligned = 0;
   for (const abs of walk(path.join(root, 'content'))) {
     const rel = path.relative(root, abs).replace(/\\/g, '/');
     if (rel.startsWith('content/en/') || rel.startsWith('content/ja/') || rel.endsWith('radicals.json') || rel.endsWith('vi-traps.json') || rel.endsWith('qa-content-baseline.json')) continue;
+    const isTrack = rel.startsWith('content/tracks/');
     const data = JSON.parse(fs.readFileSync(abs, 'utf8'));
     const scan = (node, p) => {
       if (Array.isArray(node)) { node.forEach((v, i) => scan(v, `${p}[${i}]`)); return; }
       if (!node || typeof node !== 'object') return;
-      for (const [hk, pk] of [['hanzi', 'pinyin'], ['w', 'pinyin'], ['npcHanzi', 'npcPinyin'], ['exampleHanzi', 'examplePinyin'], ['passageHanzi', 'passagePinyin'], ['sentenceHanzi', 'sentencePinyin']]) {
+      for (const [hk, pk] of [['hanzi', 'pinyin'], ['w', 'pinyin'], ['npcHanzi', 'npcPinyin'], ['exampleHanzi', 'examplePinyin'], ['passageHanzi', 'passagePinyin'], ['sentenceHanzi', 'sentencePinyin'], ['hanziPrompt', 'pinyinPrompt']]) {
         if (typeof node[hk] === 'string' && typeof node[pk] === 'string' && /[\u4e00-\u9fff]/.test(node[hk])) {
           checked++;
+          if (isTrack) tracksChecked++;
           const r = verifyZhCardExamplePinyinPair(node[hk], node[pk], sortedCards);
           if (!r.aligned) unaligned++;
           if (!r.ok) errors.push({ file: rel, path: p, hanzi: node[hk], pinyin: node[pk], issues: r.issues });
@@ -2201,7 +2204,7 @@ export function checkZhCardExamplePinyinConsistency({ root = DEFAULT_ROOT } = {}
     };
     scan(data, '');
   }
-  return { ok: errors.length === 0 && unaligned === 0, checked, unaligned, canonicalWords: cardMap.size, errors };
+  return { ok: errors.length === 0 && unaligned === 0, checked, tracksChecked, unaligned, canonicalWords: cardMap.size, errors };
 }
 
 export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
@@ -2270,7 +2273,7 @@ if (isMain) {
     enIpaCrossConsistency: { checked: res.enIpaCross.checked, uniqueWords: res.enIpaCross.uniqueWords, errors: res.enIpaCross.errors.length },
     jaKanaRomajiAlignment: { checked: res.jaKanaRomaji.checked, errors: res.jaKanaRomaji.errors.length },
     yl017_functionWordsStage: { checked: res.yl017FnStage.checked, errors: res.yl017FnStage.errors.length },
-    zhCardExamplePinyin: { checked: res.zhCardExample.checked, unaligned: res.zhCardExample.unaligned, canonicalWords: res.zhCardExample.canonicalWords, errors: res.zhCardExample.errors.length },
+    zhCardExamplePinyin: { checked: res.zhCardExample.checked, tracksChecked: res.zhCardExample.tracksChecked, unaligned: res.zhCardExample.unaligned, canonicalWords: res.zhCardExample.canonicalWords, errors: res.zhCardExample.errors.length },
     yl150_zhHanViet: { totalWords: res.yl150HanViet.totalWords, coreWords: res.yl150HanViet.coreWords, trackWords: res.yl150HanViet.trackWords, falseFriends: res.yl150HanViet.falseFriends, errors: res.yl150HanViet.errors.length },
   }, null, 2));
   if (!res.ok) {

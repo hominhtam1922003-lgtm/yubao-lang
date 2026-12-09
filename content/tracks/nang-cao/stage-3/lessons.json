@@ -5709,7 +5709,7 @@
         "kind": "fill-blank",
         "promptVi": "Điền từ 'quảng cáo': 「网上___很多。」",
         "hanziPrompt": "网上___很多。",
-        "pinyinPrompt": "wǎng shang ___ hěn duō.",
+        "pinyinPrompt": "wǎng shàng ___ hěn duō.",
         "options": [
           {
             "label": "广告",
