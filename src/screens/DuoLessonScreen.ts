@@ -3,6 +3,7 @@ import { renderFocusShell } from '../components/AppShell';
 import { openAuthModal } from '../components/AuthModal';
 import { parseHashRoute } from '../router';
 import { getAgeBandPolicy, isChildAgeBand, resolveEffectiveAgeBand } from '../services/ageBandPolicy';
+import { filterDuoQuestionsForAgeBand, filterZhWordsForAgeBand } from '../services/ageContentGate';
 import {
   adaptDuoLessonForPreschool,
   PRESCHOOL_TOUCH_MIN_PX,
@@ -201,10 +202,11 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     const topicMeta = stageMeta?.topics.find((t) => t.id === topicId);
     stageId = topicMeta?.stage ?? resolveStageForTopic(topicId);
 
-    const [stageWords, stageLessons] = await Promise.all([
+    const [rawStageWords, stageLessons] = await Promise.all([
       loadStageWords(stageId),
       loadStageLessons(stageId),
     ]);
+    const stageWords = filterZhWordsForAgeBand(rawStageWords, ageBand);
     stageWordsPool = stageWords;
     for (const w of stageWords) {
       if (!stageWordIndex.has(w.hanzi)) stageWordIndex.set(w.hanzi, w);
@@ -370,6 +372,9 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       stageRootEl.classList.add('is-age-4-6');
     }
   }
+
+  // DT2-004: Cổng nội dung theo tuổi — chặn 100% câu hỏi/từ nhạy cảm không phù hợp nhóm tuổi đã khai
+  questions = filterDuoQuestionsForAgeBand(questions, ageBand);
 
   // Chế độ 4–6 tuổi (DT2-002): cắt bài xuống 2–3 từ lõi, bỏ bắt buộc viết nét/gõ chữ, thay bằng nghe & chạm hình
   if (isPreschool && opts.mode !== 'placement') {

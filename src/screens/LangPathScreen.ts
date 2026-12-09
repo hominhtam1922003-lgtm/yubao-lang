@@ -19,6 +19,7 @@ import {
   type LangMicroLesson,
 } from '../services/langCourseEngine';
 import { getAgeBandPolicy, getEffectiveSessionLimitMinutes, resolveEffectiveAgeBand } from '../services/ageBandPolicy';
+import { filterLangWordsForAgeBand } from '../services/ageContentGate';
 import { saveLangActiveStage, tryClaimLangChest } from '../services/langProgressStore';
 import { speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { activateXpBoost } from '../services/mistakeBank';
@@ -61,7 +62,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
   void bandPolicy;
   void sessionLimitMin;
   let activeStage: 1 | 2 | 3 | 4 = initLp.lastActiveStage ?? initLp.placedStage ?? preferredStageFromLevel;
-  let stageExtraWords: LangVocabItem[] = await loadLangStageWords(lang, activeStage);
+  let stageExtraWords: LangVocabItem[] = filterLangWordsForAgeBand(await loadLangStageWords(lang, activeStage), activeBand);
   let toastMsg = '';
   let searchQuery = '';
   let openPopoverKey: string | null = null;
@@ -596,7 +597,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
         activeStage = (Number(b.dataset.langStage) || 1) as 1 | 2 | 3 | 4;
         saveLangActiveStage(lang, activeStage);
         openPopoverKey = null;
-        stageExtraWords = await loadLangStageWords(lang, activeStage);
+        stageExtraWords = filterLangWordsForAgeBand(await loadLangStageWords(lang, activeStage), activeBand);
         render();
       });
     });

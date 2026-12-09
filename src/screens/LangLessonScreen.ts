@@ -4,6 +4,7 @@ import { openAuthModal } from '../components/AuthModal';
 import { parseHashRoute } from '../router';
 import type { LangCode, LangUnit, LangVocabItem } from '../data/lang/langTypes';
 import { getAgeBandPolicy, isChildAgeBand, resolveEffectiveAgeBand } from '../services/ageBandPolicy';
+import { filterLangQuestionsForAgeBand, filterLangWordsForAgeBand } from '../services/ageContentGate';
 import {
   adaptLangLessonForPreschool,
   PRESCHOOL_TOUCH_MIN_PX,
@@ -125,23 +126,23 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   ]);
   const langPrereqNodes = prereqMap?.tracks?.[lang] ?? [];
   const langProg = loadLangProgress(lang);
+  const ageBand = resolveEffectiveAgeBand(settings);
+  const agePolicy = getAgeBandPolicy(ageBand);
+  const isPreschool = ageBand === '4-6';
+  const isChildProfile = isChildAgeBand(ageBand);
   let unit: LangUnit = course.units[0];
   let stageExtraWords: LangVocabItem[] = [];
   if (opts.mode === 'unit' || opts.mode === 'legendary') {
     unit = course.units.find((u) => u.id === opts.unitId) ?? course.units[0];
-    stageExtraWords = await loadLangStageWords(lang, unit.stage);
+    stageExtraWords = filterLangWordsForAgeBand(await loadLangStageWords(lang, unit.stage), ageBand);
   }
-  const allWords = [...course.units.flatMap((u) => u.words), ...stageExtraWords];
+  const allWords = filterLangWordsForAgeBand([...course.units.flatMap((u) => u.words), ...stageExtraWords], ageBand);
   const wordIndex = new Map<string, LangVocabItem>();
   for (const w of allWords) {
     wordIndex.set(w.text.toLowerCase(), w);
     if (w.reading) wordIndex.set(w.reading, w);
   }
   const isLegendary = opts.mode === 'legendary';
-  const ageBand = resolveEffectiveAgeBand(settings);
-  const agePolicy = getAgeBandPolicy(ageBand);
-  const isPreschool = ageBand === '4-6';
-  const isChildProfile = isChildAgeBand(ageBand);
   const maxHearts = isLegendary ? 3 : 5;
 
   let stepIndex = 1;
@@ -350,6 +351,10 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       stageEl.classList.add('is-age-4-6');
     }
   }
+
+  // DT2-004: Cổng nội dung theo tuổi — lọc câu hỏi nhạy cảm theo nhóm tuổi đã khai
+  questions = filterLangQuestionsForAgeBand(questions, ageBand);
+  introWords = filterLangWordsForAgeBand(introWords, ageBand);
 
   // Chế độ 4–6 tuổi (DT2-002): 2–3 từ lõi, 100% nghe + chạm hình, bỏ gõ phím / viết bắt buộc
   if (isPreschool && opts.mode !== 'placement') {

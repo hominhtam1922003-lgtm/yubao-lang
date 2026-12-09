@@ -25,6 +25,7 @@ import {
   resolveEffectiveAgeBand,
   resolveSafeTrackForSettings,
 } from '../services/ageBandPolicy';
+import { filterZhWordsForAgeBand } from '../services/ageContentGate';
 import type { CurriculumTrack } from '../services/db';
 import { buildTopicMicroLessons, type TopicMicroLesson } from '../services/duoSessionGenerator';
 import {
@@ -131,10 +132,11 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
   const ensureStageData = async (stageNum: number) => {
     if (!stageWordsCache.has(stageNum) || !stageLessonsCache.has(stageNum)) {
       const errs: ContentLoadFailure[] = [];
-      const [ws, ls] = await Promise.all([
+      const [rawWs, ls] = await Promise.all([
         withContentFallback('LearningPathScreen', `stage-${stageNum}/words.json`, loadStageWords(stageNum), [] as WordItem[], errs),
         withContentFallback('LearningPathScreen', `stage-${stageNum}/lessons.json`, loadStageLessons(stageNum), [] as LessonItem[], errs),
       ]);
+      const ws = filterZhWordsForAgeBand(rawWs, activeBand);
       stageLoadErrors = errs;
       if (errs.length === 0) {
         stageWordsCache.set(stageNum, ws);
