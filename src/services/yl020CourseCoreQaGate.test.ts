@@ -2,7 +2,6 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error ESM content QA gates script
 import { auditLangCourseCore, runRepoAudit } from '../../scripts/content-qa-gates.mjs';
 
 const ROOT = path.resolve(__dirname, '..', '..');
@@ -72,7 +71,7 @@ describe('YL-020 · Đưa kho lõi course.ts (englishCourse.ts + japaneseCourse.
 
       const coreBad = auditLangCourseCore({ repoRoot: tmp });
       expect(coreBad.ok).toBe(false);
-      const kinds = coreBad.errors.map((e: { kind: string }) => e.kind);
+      const kinds = coreBad.errors.map((e) => String(e.kind));
       expect(kinds).toContain('word-reading-invalid');
       expect(kinds).toContain('duplicate-word-id');
       expect(kinds).toContain('pattern-invalid-or-duplicate-choices');

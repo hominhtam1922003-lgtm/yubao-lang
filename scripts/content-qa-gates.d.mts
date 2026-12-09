@@ -54,6 +54,27 @@ export function verifyAsrTranscriptMatch(
   maxCer?: number,
 ): { ok: boolean; cer: number; expectedNorm: string; gotNorm: string; regenerate: boolean };
 
+export interface CourseCoreLangSummary {
+  file: string;
+  units: number;
+  words: number;
+  patterns: number;
+  storyQuestions: number;
+  roleplays: number;
+  overlapWithStageWords: number;
+  uniqueToCourse: number;
+  manifestChecked: boolean;
+}
+
+export interface CourseCoreAuditResult {
+  ok: boolean;
+  langs: Record<string, CourseCoreLangSummary>;
+  totals: { units: number; words: number; patterns: number; storyQuestions: number; roleplays: number };
+  errors: Array<Record<string, unknown>>;
+}
+
+export function auditLangCourseCore(opts?: { repoRoot?: string }): CourseCoreAuditResult;
+
 export function runRepoAudit(options?: {
   repoRoot?: string;
   strict?: boolean;
@@ -93,6 +114,7 @@ export function runRepoAudit(options?: {
     exerciseErrors: Array<{ id: string; family: string; stage: number; lessonId: string; kind: string; errors: string[] }>;
     readingQuestionErrors: Array<Record<string, unknown>>;
   };
+  courseCore: CourseCoreAuditResult;
   asrBatch: { enabled: boolean; checked: number; failed: Array<Record<string, unknown>> };
   ratchetFailures: string[];
 }>;
