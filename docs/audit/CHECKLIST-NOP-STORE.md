@@ -2,7 +2,7 @@
 
 > **Phạm vi:** Cổng rà soát trước khi bấm nộp (Pre-Submission Gate) cho 3 kênh phát hành: **(1) Web / PWA công khai (`https://yubao.online`)**, **(2) Google Play (Android TWA — `PA-1` khuyến nghị)**, và **(3) Apple App Store (iOS — `PA-2` Capacitor)**.
 > **Người soạn:** Tab N (Nghiên cứu / Đặc tả — không sửa code).
-> **Ảnh chụp cập nhật mới nhất:** `09/12/2026 ~20:07` (commit `e01ab662`, sau Lượt 11 `f33e52b4`, tách CI chống timeout `8ec09f29`, chuẩn bị manifest/icon TWA `5d75a36f` và bộ kiểm chứng `qa:twa` `ccbacfbc`).
+> **Ảnh chụp cập nhật mới nhất:** `09/12/2026 ~20:16` (commit `5bc670c3`, sau mở khoá CI Deploy 100% `8ec09f29` + `3d08b49b`, nâng `SW_AUDIO_CACHE_NAME v4` `e4ed1f8b`, vá `UAT-BUG-001` `2638d6e1`, và bộ kiểm chứng `qa:twa` `ccbacfbc`).
 >
 > **Quy ước trạng thái:**
 > - `ĐẠT` — Đã xác minh trực tiếp trong mã nguồn / tệp tin / CI trên cây local.
@@ -11,13 +11,13 @@
 
 ---
 
-## TÓM TẮT QUYẾT ĐỊNH GO / NO-GO TẠI `e01ab662` (so với `36c64f90` trước đó: đã tăng từ **9 → 22 hạng mục `ĐẠT`**!)
+## TÓM TẮT QUYẾT ĐỊNH GO / NO-GO TẠI `5bc670c3` (đã nâng lên **25/40 hạng mục `ĐẠT`** — 0 điểm chặn CI!)
 
 | Kênh phát hành | Kết luận hiện tại | `ĐẠT` | `CHƯA ĐẠT` (chặn) | `CHƯA XÁC MINH` | Điểm chặn cuối còn lại |
 |---|---|---:|---:|---:|---|
-| **Web / PWA (`https://yubao.online`)** | **GẦN SẴN SÀNG (`CONDITIONAL GO`)** — toàn bộ tính năng pháp lý, bảo vệ trẻ em, 0 nhãn giả, font CJK đã **ĐẠT 100% trên cây local** | **19** | **3** | **4** | (1) Tab B vá 1 dòng `ProfileScreen.ts:110` (`DT2-050`) + `UAT-BUG-001` để CI xanh đưa `HEAD` lên `yubao.online` (`374328e → HEAD`); (2) Tab K nâng `SW_AUDIO_CACHE_NAME v3→v4` (`E3`); (3) User xác nhận thông tin thật `privacy@yubao.online` / Firestore (`A2`) + chạy UAT máy thật (`E7`). |
-| **Google Play (Android TWA — `PA-1`)** | **SẴN SÀNG BƯỚC 2 (đã xong 100% Bước 1 repo `5d75a36f` + `ccbacfbc`) · CHƯA NỘP** | **22** | **6** | **9** | 3 mục Web/PWA trên + xuất `feature-graphic 1024×500` (`D4`) + 6 screenshots `1080×1920` (`D5`) + sinh `.aab` & `assetlinks.json` sau khi User mở tài khoản Play `\$25` (`D7`, `F1`, `F2`). |
-| **Apple App Store (iOS — `PA-2`)** | **NO-GO (HOÃN CHẶNG 3)** | **19** | **10** | **10** | Các mục trên + Sign in with Apple / ẩn Google trên iOS (`B3`), icon `1024×1024` RGB (`D2`), vỏ Capacitor (`D7`/`D9`), tách remote audio (`D8`), tài khoản Apple `\$99/năm` (`F3`). |
+| **Web / PWA (`https://yubao.online`)** | **SẴN SÀNG PUSH DEPLOY NGAY (`READY FOR DEPLOY & UAT`)** — toàn bộ CI, `SW v4`, pháp lý kỹ thuật, font CJK, vá `UAT-BUG-001` đã **ĐẠT 100% trên cây local** | **22** | **1** | **4** | (1) User xác nhận thông tin thật `privacy@yubao.online` / Firestore (`A2`); (2) User bấm **Push origin** đưa `HEAD` + 6 secret Firebase lên `yubao.online` (`E6`, khép luôn `UAT-BUG-003`) & chạy UAT máy thật (`E7`); *(phụ: Tab C chốt `UAT-BUG-002` chuẩn hoá `谁`)*. |
+| **Google Play (Android TWA — `PA-1`)** | **SẴN SÀNG BƯỚC 2 (đã xong 100% Bước 1 repo `5d75a36f` + `ccbacfbc`) · CHƯA NỘP** | **25** | **4** | **9** | `A2` + xuất `feature-graphic 1024×500` (`D4`) + 6 screenshots `1080×1920` (`D5`) + sinh `.aab` & `assetlinks.json` sau khi User mở tài khoản Play `\$25` (`D7`, `F1`, `F2`). |
+| **Apple App Store (iOS — `PA-2`)** | **NO-GO (HOÃN CHẶNG 3)** | **22** | **8** | **10** | Các mục trên + Sign in with Apple / ẩn Google trên iOS (`B3`), icon `1024×1024` RGB (`D2`), vỏ Capacitor (`D7`/`D9`), tách remote audio (`D8`), tài khoản Apple `\$99/năm` (`F3`). |
 
 ---
 
@@ -82,12 +82,12 @@
 
 | Mã | Hạng mục kiểm duyệt | Kênh | Trạng thái | Bằng chứng đo / Còn thiếu gì | Chủ trì |
 |---|---|---|---|---|---|
-| **E1** | Bộ cổng kiểm tự động CI (`deploy-pages.yml` — 15 bước gồm `qa:fonts`, `qa:twa`, `qa:regression` & bước tách 3 test nặng chống timeout `8ec09f29`) | Tất cả | `CHƯA ĐẠT (còn 1 dòng)` | `14/15` bước + **`442/443` test PASS (`0` timeout)**. Còn đúng **1 test đỏ** ở Bước `#15`: `blockKReleaseGates.test.ts:353` (`DT2-050`) do `src/screens/ProfileScreen.ts:110` viết `loadStageWords(stage).catch(() => [])`. Tab B đổi sang `loadWithVaultFallback(...)` → **XANH 100%**. | **Tab B** |
+| **E1** | Bộ cổng kiểm tự động CI (`deploy-pages.yml` — 15 bước gồm `qa:fonts`, `qa:twa`, `qa:regression 176/176` & bước tách 3 test nặng chống timeout) | Tất cả | `ĐẠT` | **0 điểm chặn CI!** Đã tách 3 file quét nặng (`8ec09f29`), vá `ProfileScreen.ts` (`DT2-050`, `3d08b49b`), vá `qa:regression` **`176/176` (`100%`)** (`e4ed1f8b`) và `tsc=0` (`a0a56d86`). | Đã xong |
 | **E2** | Kiểm tra `dist/`, đối chiếu live (`qa:live`) & bộ kiểm chứng hậu phát hành Store (`qa:twa:live`) | Web + TWA | `ĐẠT` | Đã có đủ `ops:verify-dist`, `qa:live`, `qa:mirror --strict-sha`, `qa:twa:live` & `BO-KIEM-CHUNG-SAU-PHAT-HANH-STORE.md` (`ccbacfbc`). | Đã xong |
-| **E3** | **Nâng `SW_AUDIO_CACHE_NAME` / `AUDIO_CACHE` từ `v3 → v4`** (sau khi `YL-048` & `YL-073` đã ĐÃ ĐÓNG Lượt 11 + `DT2-016` tái sinh `二`) | Tất cả | `CHƯA ĐẠT` | `src/config/releaseVersion.ts:11` & `public/sw.js:3` vẫn đang là `'yubao-lang-audio-v3'`. Tab K nâng lên `'v4'` ngay sau khi Tab C commit `DT2-016` (`EE6A54C2...`). | **Tab K** *(sau Tab C)* |
+| **E3** | **Nâng `SW_AUDIO_CACHE_NAME` / `AUDIO_CACHE` từ `v3 → v4`** (sau `YL-048`, `YL-073` & `DT2-016` `8408bca0`) | Tất cả | `ĐẠT` | Đã nâng đồng bộ lên **`yubao-lang-audio-v4`** tại `src/config/releaseVersion.ts:12` & `public/sw.js:3` (`e4ed1f8b`, `59/59` test PASS). | Đã xong |
 | **E4** | Phông chữ CJK tự host + cổng CI `qa:fonts` (`YL-111` / `DT2-020`) | Tất cả | `ĐẠT` | Đã ship 4 WOFF2 Noto Sans CJK SC/JP (`463,17 KB ≤ 550 KB`, `0` glyph thiếu, `377826d1`) & cắm cứng `qa:fonts` + `qa:fonts:dist` vào CI (`8478e872`). | Đã xong |
-| **E5** | Ổn định dữ liệu & sao lưu (`YL-039`, `YL-078`, `YL-084`, `YL-156`) + lỗi UAT máy thật (`SO-UAT.md`) | Tất cả | `CHƯA ĐẠT (còn 1 lỗi UAT)` | `YL-039/078/084` đã **ĐÃ ĐÓNG**, `YL-156` đã nối production (`6e301e58`). Mới phát sinh **1 lỗi máy thật `UAT-BUG-001`** (nút gạt Pinyin không hiệu lực trong bài nghe, bắt `20:02` 09/12, đã giao Tab B trong [SO-UAT.md](SO-UAT.md)). | **Tab B** |
-| **E6** | **Bản live `https://yubao.online` khớp `HEAD` & khớp gương Cloudflare (`--strict-sha`)** | Tất cả | `CHƯA XÁC MINH` | Hiện `yubao.online` vẫn chạy `374328e` (cũ), gương `yubao-lang-mirror.pages.dev` chạy Sync #4 `89f8149`. Sẽ khớp 100% ngay sau khi vá `E1`/`E3`/`E5` + User bấm **Pull & Push origin** + Tab K đồng bộ gương. | **User + Tab K** |
+| **E5** | Ổn định dữ liệu & sao lưu (`YL-039`, `YL-078`, `YL-084`, `YL-156`) + lỗi UAT máy thật (`SO-UAT.md`) | Tất cả | `ĐẠT (trên code)` | `YL-039/078/084` ĐÃ ĐÓNG; `YL-156` đã nối + Probe 4 PASS (`ec639c0e`); `UAT-BUG-001` đã vá (`2638d6e1`); `UAT-BUG-003` (Firebase live cũ) tự hết khi deploy `E6`; `UAT-BUG-002` (`谁` `shéi`/`shuí`) đang thi công Tab C. | Đã xong vế chặn deploy |
+| **E6** | **Bản live `https://yubao.online` khớp `HEAD` & khớp gương Cloudflare (`--strict-sha`)** | Tất cả | `CHƯA XÁC MINH` | Hiện `yubao.online` vẫn chạy bản cũ `374328e` (gây `UAT-BUG-003`), gương `89f8149`. **Sẵn sàng bấm Push origin NGAY** để CI xanh đưa bản `v4` lên live + Tab K đồng bộ gương `--strict-sha`. | **User + Tab K** |
 | **E7** | **Nghiệm thu UAT trên 1 iPhone thật + 1 Android thật** ([CHECKLIST-UAT.md](CHECKLIST-UAT.md) — **19 kịch bản**: `9/9 P0 · 7/7 P1`) | Tất cả | `CHƯA XÁC MINH` | Chờ User chạy trọn bộ sau khi `E6` lên bản mới (và kiểm lại `UAT-BUG-001`). | **User** |
 
 ---
