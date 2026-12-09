@@ -96,7 +96,7 @@
     "examples": [
       {
         "hanzi": "我很疑惑为什么冷的时候会寂寞得想找个人聊聊天。",
-        "pinyin": "wǒ hěn yí huò wèi shén me lěng de shí hou huì jì mò dé xiǎng zhǎo gè rén liáo liáo tiān.",
+        "pinyin": "wǒ hěn yí huò wèi shén me lěng de shí hou huì jì mò de xiǎng zhǎo gè rén liáo liáo tiān.",
         "vi": "Tôi tự hỏi không biết tại sao mỗi khi trời lạnh là tôi lại cảm thấy cô đơn như thế.",
         "audio": "audio/teacher-f50b0e6bb0c7.mp3",
         "audioSlow": "audio/slow-21eb55f4cd27.mp3"
@@ -675,7 +675,7 @@
     "examples": [
       {
         "hanzi": "我怎么比得上你呢，你有个铁饭碗，饿不着！",
-        "pinyin": "wǒ zěn me bǐ dé shàng nǐ ne, nǐ yǒu gè tiě fàn wǎn, è bù zhe!",
+        "pinyin": "wǒ zěn me bǐ de shàng nǐ ne, nǐ yǒu gè tiě fàn wǎn, è bù zháo!",
         "vi": "Tớ làm sao sánh với cậu được, cậu có cái cần câu cơm vững chắc, không đói được đâu!",
         "audio": "audio/teacher-eef7573cb151.mp3",
         "audioSlow": "audio/slow-87f0bb55a22f.mp3"
@@ -719,7 +719,7 @@
     "examples": [
       {
         "hanzi": "好久不见，最近你过得怎么样？",
-        "pinyin": "hǎo jiǔ bù jiàn, zuì jìn nǐ guò dé zěn me yàng?",
+        "pinyin": "hǎo jiǔ bù jiàn, zuì jìn nǐ guò de zěn me yàng?",
         "vi": "Lâu lắm không gặp, dạo này bạn sống thế nào?",
         "audio": "audio/teacher-66dbf994d581.mp3",
         "audioSlow": "audio/slow-2ae0614355ee.mp3"
@@ -1780,7 +1780,7 @@
     "examples": [
       {
         "hanzi": "谁是你最喜爱的电视明星？",
-        "pinyin": "shuí shì nǐ zuì xǐ ài de diàn shì míng xīng?",
+        "pinyin": "shéi shì nǐ zuì xǐ ài de diàn shì míng xīng?",
         "vi": "Ngôi sao truyền hình yêu thích của bạn là ai?",
         "audio": "audio/teacher-814948ee8e4a.mp3",
         "audioSlow": "audio/slow-07ced5dc3f51.mp3"
@@ -2586,7 +2586,7 @@
     "examples": [
       {
         "hanzi": "那个穿棕色大衣的女人是谁？",
-        "pinyin": "nà ge chuān zōng sè dà yī de nǚ rén shì shuí?",
+        "pinyin": "nà ge chuān zōng sè dà yī de nǚ rén shì shéi?",
         "vi": "Người phụ nữ mặc áo khoác màu nâu đó là ai?",
         "audio": "audio/teacher-79ef9b7bb110.mp3",
         "audioSlow": "audio/slow-3a4ed8bcea13.mp3"
@@ -2650,7 +2650,7 @@
     "examples": [
       {
         "hanzi": "这个箱子沉得过分了。",
-        "pinyin": "zhè ge xiāng zi chén dé guò fèn le.",
+        "pinyin": "zhè ge xiāng zi chén de guò fèn le.",
         "vi": "Cái hòm này quá nặng.",
         "audio": "audio/teacher-9e9cf39e9d29.mp3"
       }
@@ -3419,7 +3419,7 @@
     "examples": [
       {
         "hanzi": "每个队都无一例外地被打败了。",
-        "pinyin": "měi ge duì dōu wú yī lì wài dì bèi dǎ bài le.",
+        "pinyin": "měi ge duì dōu wú yī lì wài de bèi dǎ bài le.",
         "vi": "Mọi đội bóng đều bị đánh bại không ngoại lệ.",
         "audio": "audio/teacher-2af45fb4e84c.mp3",
         "audioSlow": "audio/slow-0b8a30c4fa4c.mp3"
@@ -3504,7 +3504,7 @@
     "examples": [
       {
         "hanzi": "谁也不工作。大家在看世界杯。",
-        "pinyin": "shuí yě bù gōng zuò. dà jiā zài kàn shì jiè bēi.",
+        "pinyin": "shéi yě bù gōng zuò. dà jiā zài kàn shì jiè bēi.",
         "vi": "Chẳng ai làm việc cả. Mọi người đang xem World Cup.",
         "audio": "audio/teacher-3d4d0b001556.mp3",
         "audioSlow": "audio/slow-a4a796724a97.mp3"
@@ -4508,7 +4508,7 @@
     "examples": [
       {
         "hanzi": "她瘦得只剩皮包骨了。",
-        "pinyin": "tā shòu dé zhǐ shèng pí bāo gǔ le.",
+        "pinyin": "tā shòu de zhǐ shèng pí bāo gǔ le.",
         "vi": "Cô ấy gầy chỉ còn da bọc xương.",
         "audio": "audio/teacher-47375b12d4a2.mp3"
       }
@@ -5001,7 +5001,7 @@
     "examples": [
       {
         "hanzi": "坐高铁去上海快得很。",
-        "pinyin": "zuò gāo tiě qù shàng hǎi kuài dé hěn.",
+        "pinyin": "zuò gāo tiě qù shàng hǎi kuài de hěn.",
         "vi": "Đi tàu cao tốc đến Thượng Hải nhanh lắm.",
         "audio": "audio/teacher-6f82d433f504.mp3"
       }

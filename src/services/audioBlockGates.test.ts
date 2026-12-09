@@ -1037,4 +1037,29 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(leaked.ok).toBe(false);
     expect(leaked.strictHigherLeaks).toContain('常常(S4/T27)');
   }, 15_000);
+
+  it('Tab C (Đợt mới #1 — Đa âm ngữ cảnh 谁 shéi/shuí · 都 · 得 · 地 · 便宜 · 行 · 调 · 处 · 落 · 着): 0 ca lệch pinyin↔audio toàn kho & gieo thử bị chặn cứng', () => {
+    const all = verifyAllContentReadings({ root: ROOT });
+    expect(all.dt2024.ok).toBe(true);
+    expect(all.dt2024.rulesCount).toBeGreaterThanOrEqual(40);
+    expect(all.dt2024.errors).toEqual([]);
+
+    // Gieo thử các ca lệch pinyin↔audio điển hình -> cổng PHẢI đỏ
+    expect(verifyZhSentencePolyphonePinyin('你的中文老师是谁？', 'nǐ de zhōng wén lǎo shī shì shuí?').ok).toBe(false);
+    expect(verifyZhSentencePolyphonePinyin('每个人都会有缺点。', 'měi ge rén dū huì yǒu quē diǎn.').ok).toBe(false);
+    expect(verifyZhSentencePolyphonePinyin('一点也不便宜，贵得不得了。', 'yī diǎn yě bù biàn yí, guì dé bù dé liǎo.').ok).toBe(false);
+    expect(verifyZhSentencePolyphonePinyin('我得去医院。', 'wǒ dé qù yī yuàn.').ok).toBe(false);
+    expect(verifyZhSentencePolyphonePinyin('我只写了两行。', 'wǒ zhǐ xiě le liǎng xíng.').ok).toBe(false);
+    expect(verifyZhSentencePolyphonePinyin('不要再调大电视的声音了。', 'bù yào zài diào dà diàn shì de shēng yīn le.').ok).toBe(false);
+    expect(verifyZhSentencePolyphonePinyin('一块岩石从上面落下。', 'yī kuài yán shí cóng shàng miàn là xià.').ok).toBe(false);
+    expect(verifyZhSentencePolyphonePinyin('这本书会有很大用处。', 'zhè běn shū huì yǒu hěn dà yòng chǔ.').ok).toBe(false);
+    expect(verifyZhSentencePolyphonePinyin('耐心地坚持下去。', 'nài xīn dì jiān chí xià qù.').ok).toBe(false);
+
+    // Các bản đã chuẩn hoá khớp audio nói -> PHẢI xanh
+    expect(verifyZhSentencePolyphonePinyin('你的中文老师是谁？', 'nǐ de zhōng wén lǎo shī shì shéi?').ok).toBe(true);
+    expect(verifyZhSentencePolyphonePinyin('每个人都会有缺点。', 'měi ge rén dōu huì yǒu quē diǎn.').ok).toBe(true);
+    expect(verifyZhSentencePolyphonePinyin('一点也不便宜，贵得不得了。', 'yī diǎn yě bù pián yi, guì de bù dé liǎo.').ok).toBe(true);
+    expect(verifyZhSentencePolyphonePinyin('我得去医院。', 'wǒ děi qù yī yuàn.').ok).toBe(true);
+    expect(verifyZhSentencePolyphonePinyin('我只写了两行。', 'wǒ zhǐ xiě le liǎng háng.').ok).toBe(true);
+  }, 15_000);
 });

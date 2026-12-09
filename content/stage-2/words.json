@@ -309,7 +309,7 @@
     "examples": [
       {
         "hanzi": "他跑得能有多快就有多快。",
-        "pinyin": "tā pǎo dé néng yǒu duō kuài jiù yǒu duō kuài.",
+        "pinyin": "tā pǎo de néng yǒu duō kuài jiù yǒu duō kuài.",
         "vi": "Nó chạy nhanh nhất mà nó có thể.",
         "audio": "audio/teacher-53859f44f3bc.mp3",
         "audioSlow": "audio/slow-1654a0a1e69b.mp3"
@@ -631,7 +631,7 @@
     "examples": [
       {
         "hanzi": "汤姆问了玛丽谁画了图片。",
-        "pinyin": "tāng mǔ wèn le mǎ lì shuí huà le tú piàn.",
+        "pinyin": "tāng mǔ wèn le mǎ lì shéi huà le tú piàn.",
         "vi": "Tom đã hỏi Mary ai đã vẽ bức tranh.",
         "audio": "audio/teacher-cd16a0740e7f.mp3",
         "audioSlow": "audio/slow-7a756a1e60a9.mp3"
@@ -1712,7 +1712,7 @@
     "examples": [
       {
         "hanzi": "你犯得上这样做吗？",
-        "pinyin": "nǐ fàn děi shàng zhè yàng zuò ma?",
+        "pinyin": "nǐ fàn de shàng zhè yàng zuò ma?",
         "vi": "Mày có đáng phải làm thế này không?",
         "audio": "audio/teacher-f7064eb44ea6.mp3"
       }
@@ -1755,7 +1755,7 @@
     "examples": [
       {
         "hanzi": "不要看不起有缺点的人，因为每个人都会有缺点的。",
-        "pinyin": "bù yào kàn bù qǐ yǒu quē diǎn de rén, yīn wèi měi ge rén dū huì yǒu quē diǎn de.",
+        "pinyin": "bù yào kàn bù qǐ yǒu quē diǎn de rén, yīn wèi měi ge rén dōu huì yǒu quē diǎn de.",
         "vi": "Đừng xem thường những người có khuyết điểm, bởi vì mỗi người đều có thể có khuyết điểm.",
         "audio": "audio/teacher-efa51161fbd4.mp3",
         "audioSlow": "audio/slow-a796275afa5f.mp3"
@@ -1842,7 +1842,7 @@
     "examples": [
       {
         "hanzi": "可能你工作得太拼命？",
-        "pinyin": "kě néng nǐ gōng zuò dé tài pīn mìng?",
+        "pinyin": "kě néng nǐ gōng zuò de tài pīn mìng?",
         "vi": "Có lẽ anh đang làm việc quá liều mạng?",
         "audio": "audio/teacher-b5b832dc778e.mp3"
       }
@@ -1906,7 +1906,7 @@
     "examples": [
       {
         "hanzi": "我正在跟谁讲话？",
-        "pinyin": "wǒ zhèng zài gēn shuí jiǎng huà?",
+        "pinyin": "wǒ zhèng zài gēn shéi jiǎng huà?",
         "vi": "Tôi đang nói chuyện với ai đây?",
         "audio": "audio/teacher-6ee5bd796cf9.mp3"
       }
@@ -2163,7 +2163,7 @@
     "examples": [
       {
         "hanzi": "他买了一把特别大的屠刀，拿出来不停地磨呀抢呀。",
-        "pinyin": "tā mǎi le yī bǎ tè bié dà de tú dāo, ná chū lái bù tíng dì mó ya qiǎng ya.",
+        "pinyin": "tā mǎi le yī bǎ tè bié dà de tú dāo, ná chū lái bù tíng de mó ya qiǎng ya.",
         "vi": "Anh ta mua một con dao bầu thật to, đem ra cứ mài mài liếc liếc mãi.",
         "audio": "audio/teacher-7464c6bf7f32.mp3",
         "audioSlow": "audio/slow-413fa6392ff4.mp3"
@@ -2271,7 +2271,7 @@
     "examples": [
       {
         "hanzi": "我很疑惑为什么冷的时候会寂寞得想找个人聊聊天。",
-        "pinyin": "wǒ hěn yí huò wèi shén me lěng de shí hou huì jì mò dé xiǎng zhǎo gè rén liáo liáo tiān.",
+        "pinyin": "wǒ hěn yí huò wèi shén me lěng de shí hou huì jì mò de xiǎng zhǎo gè rén liáo liáo tiān.",
         "vi": "Tôi tự hỏi không biết tại sao mỗi khi trời lạnh là tôi lại cảm thấy cô đơn như thế.",
         "audio": "audio/teacher-f50b0e6bb0c7.mp3",
         "audioSlow": "audio/slow-21eb55f4cd27.mp3"
@@ -2852,7 +2852,7 @@
     "examples": [
       {
         "hanzi": "有谁来找我，你就说我出去了。",
-        "pinyin": "yǒu shuí lái zhǎo wǒ, nǐ jiù shuō wǒ chū qù le.",
+        "pinyin": "yǒu shéi lái zhǎo wǒ, nǐ jiù shuō wǒ chū qù le.",
         "vi": "Có ai đến tìm tôi thì anh bảo tôi đi vắng.",
         "audio": "audio/teacher-8a03f53b9fb0.mp3",
         "audioSlow": "audio/slow-c1bee063751f.mp3"
@@ -2938,7 +2938,7 @@
     "examples": [
       {
         "hanzi": "耐心地坚持下去，这些事急不来。",
-        "pinyin": "nài xīn dì jiān chí xià qù, zhè xiē shì jí bù lái.",
+        "pinyin": "nài xīn de jiān chí xià qù, zhè xiē shì jí bù lái.",
         "vi": "Cố gắng kiên trì nhé, mấy việc này không vội được đâu.",
         "audio": "audio/teacher-f3b038677512.mp3",
         "audioSlow": "audio/slow-e947182b3a2b.mp3"
@@ -3239,7 +3239,7 @@
     "examples": [
       {
         "hanzi": "这个产品在全国都很受欢迎。",
-        "pinyin": "zhè ge chǎn pǐn zài quán guó dū hěn shòu huān yíng.",
+        "pinyin": "zhè ge chǎn pǐn zài quán guó dōu hěn shòu huān yíng.",
         "vi": "Sản phẩm này ở toàn quốc đều rất được chào đón.",
         "audio": "audio/teacher-cc0c327a9a4b.mp3",
         "audioSlow": "audio/slow-19cc6be51076.mp3"
@@ -3326,7 +3326,7 @@
     "examples": [
       {
         "hanzi": "一块岩石从上面落下。",
-        "pinyin": "yī kuài yán shí cóng shàng miàn là xià.",
+        "pinyin": "yī kuài yán shí cóng shàng miàn luò xià.",
         "vi": "Một viên đá rơi từ trên xuống.",
         "audio": "audio/teacher-6266c15c26ec.mp3"
       }
@@ -3695,7 +3695,7 @@
     "examples": [
       {
         "hanzi": "汽笛声响起，船开始慢慢地驶离港口。",
-        "pinyin": "qì dí shēng xiǎng qǐ, chuán kāi shǐ màn màn dì shǐ lí gǎng kǒu.",
+        "pinyin": "qì dí shēng xiǎng qǐ, chuán kāi shǐ màn màn de shǐ lí gǎng kǒu.",
         "vi": "Tiếng còi tàu vang lên, con tàu từ từ rời cảng.",
         "audio": "audio/teacher-eed28ca1d99f.mp3",
         "audioSlow": "audio/slow-d5aa45cd50fa.mp3"
@@ -5375,7 +5375,7 @@
     "examples": [
       {
         "hanzi": "猫在夜里看得更清楚。",
-        "pinyin": "māo zài yè lǐ kàn dé gèng qīng chǔ.",
+        "pinyin": "māo zài yè lǐ kàn de gèng qīng chu.",
         "vi": "Mèo nhìn rõ hơn vào ban đêm.",
         "audio": "audio/teacher-848421a78e92.mp3"
       }
@@ -5589,7 +5589,7 @@
     "examples": [
       {
         "hanzi": "很幸运地，我在机场遇到了我的老朋友。",
-        "pinyin": "hěn xìng yùn dì, wǒ zài jī chǎng yù dào le wǒ de lǎo péng you.",
+        "pinyin": "hěn xìng yùn de, wǒ zài jī chǎng yù dào le wǒ de lǎo péng you.",
         "vi": "Rất tình cờ, mình gặp lại bạn cũ ở sân bay.",
         "audio": "audio/teacher-80b82076945d.mp3",
         "audioSlow": "audio/slow-667d4e61df32.mp3"
@@ -5786,7 +5786,7 @@
     "examples": [
       {
         "hanzi": "爷爷每天早上都会看本地日报。",
-        "pinyin": "yé yé měi tiān zǎo shàng dū huì kàn běn dì rì bào.",
+        "pinyin": "yé yé měi tiān zǎo shàng dōu huì kàn běn dì rì bào.",
         "vi": "Ông ngày nào buổi sáng cũng đọc nhật báo địa phương.",
         "audio": "audio/teacher-505ece683f58.mp3",
         "audioSlow": "audio/slow-ec51f13dcde2.mp3"
@@ -5893,7 +5893,7 @@
     "examples": [
       {
         "hanzi": "弟弟现在的个子长得真高。",
-        "pinyin": "dì di xiàn zài de gè zi zhǎng dé zhēn gāo.",
+        "pinyin": "dì di xiàn zài de gè zi zhǎng de zhēn gāo.",
         "vi": "Vóc dáng của em trai bây giờ cao thật đấy.",
         "audio": "audio/teacher-17ad85a802f3.mp3",
         "audioSlow": "audio/slow-66b95704139f.mp3"
@@ -6069,7 +6069,7 @@
     "examples": [
       {
         "hanzi": "他买了一把特别大的屠刀，拿出来不停地磨呀抢呀。",
-        "pinyin": "tā mǎi le yī bǎ tè bié dà de tú dāo, ná chū lái bù tíng dì mó ya qiǎng ya.",
+        "pinyin": "tā mǎi le yī bǎ tè bié dà de tú dāo, ná chū lái bù tíng de mó ya qiǎng ya.",
         "vi": "Anh ta mua một con dao bầu thật to, đem ra cứ mài mài liếc liếc mãi.",
         "audio": "audio/teacher-7464c6bf7f32.mp3",
         "audioSlow": "audio/slow-413fa6392ff4.mp3"

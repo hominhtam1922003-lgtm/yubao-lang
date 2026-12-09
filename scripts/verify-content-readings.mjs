@@ -1209,21 +1209,58 @@ export function checkZhViTranslationClean({ root = DEFAULT_ROOT } = {}) {
 }
 
 // =========================================================================
-// 15. DT2-024 — Sentence-level ZH polyphone compound pinyin context gate
+// 15. DT2-024 + Polyphone Pinyin↔Audio Context Gate (谁 shéi/shuí, 都, 得, 地, 便宜, 行, 调, 处, 落, 着)
 // =========================================================================
+const POLY_PY_L = '(?<![a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü])';
+const POLY_PY_R = '(?![a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü])';
+const pyRe = (pat) => new RegExp(`${POLY_PY_L}${pat}${POLY_PY_R}`, 'i');
+
 const ZH_COMPOUND_POLYPHONE_FORBIDDEN = [
-  { compound: '遛狗', badRe: /\bliú\s+gǒu\b/i, expected: 'liù gǒu' },
-  { compound: '成为', badRe: /\bchéng\s+wèi\b/i, expected: 'chéng wéi' },
-  { compound: '接种', badRe: /\bjiē\s+zhǒng\b/i, expected: 'jiē zhòng' },
-  { compound: '不得了', badRe: /\bbù\s+d[ée]\s+le\b/i, expected: 'bù dé liǎo' },
-  { compound: '睡觉', badRe: /\bshuì\s+jué\b/i, expected: 'shuì jiào' },
-  { compound: '成绩', badRe: /\bchéng\s+jī\b/i, expected: 'chéng jì' },
-  { compound: '麻将', badRe: /\bmá\s+jiāng\b/i, expected: 'má jiàng' },
-  { compound: '栅栏', badRe: /\bshān\s+lán\b/i, expected: 'zhà lán' },
-  { compound: '照片', badRe: /\bzhào\s+piān\b/i, expected: 'zhào piàn' },
-  { compound: '各奔东西', badRe: /\bgè\s+bēn\s+dōng\s+xī\b/i, expected: 'gè bèn dōng xī' },
-  { compound: '咖哩', badRe: /\bkā\s+lī\b/i, expected: 'kā lǐ' },
-  { compound: '四个人', badRe: /\bsì\s+kǒu\s+rén\b/i, expected: 'sì gè rén' },
+  { compound: '遛狗', badRe: pyRe('liú\\s+gǒu'), expected: 'liù gǒu' },
+  { compound: '成为', badRe: pyRe('chéng\\s+wèi'), expected: 'chéng wéi' },
+  { compound: '接种', badRe: pyRe('jiē\\s+zhǒng'), expected: 'jiē zhòng' },
+  { compound: '不得了', badRe: pyRe('bù\\s+d[ée]\\s+le'), expected: 'bù dé liǎo' },
+  { compound: '睡觉', badRe: pyRe('shuì\\s+jué'), expected: 'shuì jiào' },
+  { compound: '成绩', badRe: pyRe('chéng\\s+jī'), expected: 'chéng jì' },
+  { compound: '麻将', badRe: pyRe('má\\s+jiāng'), expected: 'má jiàng' },
+  { compound: '栅栏', badRe: pyRe('shān\\s+lán'), expected: 'zhà lán' },
+  { compound: '照片', badRe: pyRe('zhào\\s+piān'), expected: 'zhào piàn' },
+  { compound: '各奔东西', badRe: pyRe('gè\\s+bēn\\s+dōng\\s+xī'), expected: 'gè bèn dōng xī' },
+  { compound: '咖哩', badRe: pyRe('kā\\s+lī'), expected: 'kā lǐ' },
+  { compound: '四个人', badRe: pyRe('sì\\s+kǒu\\s+rén'), expected: 'sì gè rén' },
+  // Spoken Mandarin / TTS alignment rules (Đợt mới #1):
+  { compound: '谁', badRe: pyRe('shuí'), expected: 'shéi' },
+  { compound: '便宜', badRe: pyRe('biàn\\s+y[íi]'), expected: 'pián yi' },
+  { compound: '都会', badRe: pyRe('dū\\s+huì'), expected: 'dōu huì', guard: (hz) => !/都会区/.test(hz) },
+  { compound: '都很', badRe: pyRe('dū\\s+hěn'), expected: 'dōu hěn' },
+  { compound: '两行', badRe: pyRe('liǎng\\s+xíng'), expected: 'liǎng háng' },
+  { compound: '调大', badRe: pyRe('diào\\s+dà'), expected: 'tiáo dà' },
+  { compound: '用处', badRe: pyRe('yòng\\s+chǔ'), expected: 'yòng chù' },
+  { compound: '落下', badRe: pyRe('là\\s+xià'), expected: 'luò xià' },
+  { compound: '饿不着', badRe: pyRe('è\\s+bù\\s+zhe'), expected: 'è bù zháo' },
+  { compound: '我得去', badRe: pyRe('wǒ\\s+dé\\s+qù'), expected: 'wǒ děi qù' },
+  { compound: '犯得上', badRe: pyRe('fàn\\s+děi\\s+shàng'), expected: 'fàn de shàng' },
+  { compound: '贵得不得了', badRe: pyRe('guì\\s+dé\\s+bù\\s+dé\\s+liǎo'), expected: 'guì de bù dé liǎo' },
+  { compound: '跑得', badRe: pyRe('pǎo\\s+dé'), expected: 'pǎo de' },
+  { compound: '生活得', badRe: pyRe('shēng\\s+huó\\s+dé'), expected: 'shēng huó de' },
+  { compound: '玩得', badRe: pyRe('wán\\s+dé'), expected: 'wán de' },
+  { compound: '过得', badRe: pyRe('guò\\s+dé'), expected: 'guò de' },
+  { compound: '工作得', badRe: pyRe('gōng\\s+zuò\\s+dé'), expected: 'gōng zuò de' },
+  { compound: '寂寞得', badRe: pyRe('jì\\s+mò\\s+dé'), expected: 'jì mò de' },
+  { compound: '看得', badRe: pyRe('kàn\\s+dé'), expected: 'kàn de' },
+  { compound: '长得', badRe: pyRe('zhǎng\\s+dé'), expected: 'zhǎng de' },
+  { compound: '比得上', badRe: pyRe('bǐ\\s+dé\\s+shàng'), expected: 'bǐ de shàng' },
+  { compound: '沉得', badRe: pyRe('chén\\s+dé'), expected: 'chén de' },
+  { compound: '瘦得', badRe: pyRe('shòu\\s+dé'), expected: 'shòu de' },
+  { compound: '快得很', badRe: pyRe('kuài\\s+dé\\s+hěn'), expected: 'kuài de hěn' },
+  { compound: '最想得到', badRe: pyRe('zuì\\s+xiǎng\\s+de\\s+dào'), expected: 'zuì xiǎng dé dào' },
+  { compound: '不停地', badRe: pyRe('bù\\s+tíng\\s+dì'), expected: 'bù tíng de' },
+  { compound: '耐心地', badRe: pyRe('nài\\s+xīn\\s+dì'), expected: 'nài xīn de' },
+  { compound: '慢慢地', badRe: pyRe('màn\\s+màn\\s+dì'), expected: 'màn màn de' },
+  { compound: '很幸运地', badRe: pyRe('hěn\\s+xìng\\s+yùn\\s+dì'), expected: 'hěn xìng yùn de' },
+  { compound: '努力地', badRe: pyRe('nǔ\\s+lì\\s+dì'), expected: 'nǔ lì de' },
+  { compound: '一般地说', badRe: pyRe('yī\\s+bān\\s+dì\\s+shuō'), expected: 'yī bān de shuō' },
+  { compound: '无一例外地', badRe: pyRe('wú\\s+yī\\s+lì\\s+wài\\s+dì'), expected: 'wú yī lì wài de' },
 ];
 
 export function verifyZhSentencePolyphonePinyin(hanzi, py) {
@@ -1231,7 +1268,7 @@ export function verifyZhSentencePolyphonePinyin(hanzi, py) {
   const p = String(py || '');
   const issues = [];
   for (const rule of ZH_COMPOUND_POLYPHONE_FORBIDDEN) {
-    if (hz.includes(rule.compound) && rule.badRe.test(p)) {
+    if (hz.includes(rule.compound) && (!rule.guard || rule.guard(hz)) && rule.badRe.test(p)) {
       issues.push(`POLYPHONE_CONTEXT_MISMATCH:${rule.compound}:expected_${rule.expected.replace(/\s+/g, '_')}`);
     }
   }
@@ -1250,14 +1287,24 @@ export function checkZhSentencePolyphonePinyin({ root = DEFAULT_ROOT } = {}) {
     }
     return out;
   }
-  const PAIRS = [['hanzi', 'pinyin'], ['npcHanzi', 'npcPinyin'], ['hanziPrompt', 'pinyinPrompt'], ['exampleHanzi', 'examplePinyin'], ['passageHanzi', 'passagePinyin']];
+  const PAIRS = [['hanzi', 'pinyin'], ['w', 'pinyin'], ['npcHanzi', 'npcPinyin'], ['hanziPrompt', 'pinyinPrompt'], ['exampleHanzi', 'examplePinyin'], ['passageHanzi', 'passagePinyin']];
+  const ADV_DE_PRECEDING_RE = /(高兴|快乐|慢慢|努力|认真|小心|轻轻|大声|安静|耐心|不停)$/;
   for (const abs of walk(path.join(root, 'content'))) {
     const rel = path.relative(root, abs).replace(/\\/g, '/');
     if (rel.startsWith('content/en/') || rel.startsWith('content/ja/') || rel.endsWith('radicals.json') || rel.endsWith('vi-traps.json')) continue;
     const data = JSON.parse(fs.readFileSync(abs, 'utf8'));
     const scan = (node, p) => {
-      if (Array.isArray(node)) node.forEach((v, i) => scan(v, `${p}[${i}]`));
-      else if (node && typeof node === 'object') {
+      if (Array.isArray(node)) {
+        for (let i = 1; i < node.length; i++) {
+          const prev = node[i - 1];
+          const cur = node[i];
+          if (prev && cur && typeof prev.w === 'string' && cur.w === '地' && cur.pinyin === 'dì' && ADV_DE_PRECEDING_RE.test(prev.w)) {
+            checked++;
+            errors.push({ file: rel, path: `${p}[${i}]`, hanzi: `${prev.w}地`, pinyin: `${prev.pinyin} dì`, issues: ['POLYPHONE_CONTEXT_MISMATCH:adverbial_地:expected_de'] });
+          }
+        }
+        node.forEach((v, i) => scan(v, `${p}[${i}]`));
+      } else if (node && typeof node === 'object') {
         for (const [hk, pk] of PAIRS) {
           if (typeof node[hk] === 'string' && typeof node[pk] === 'string') {
             checked++;

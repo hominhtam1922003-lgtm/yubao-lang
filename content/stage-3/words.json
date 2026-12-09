@@ -412,7 +412,7 @@
     "examples": [
       {
         "hanzi": "我努力地改善我的成绩。",
-        "pinyin": "wǒ nǔ lì dì gǎi shàn wǒ de chéng jì.",
+        "pinyin": "wǒ nǔ lì de gǎi shàn wǒ de chéng jì.",
         "vi": "Tôi nổ lực cải thiện thành tích của tôi.",
         "audio": "audio/teacher-d5e00afe54e4.mp3"
       }
@@ -951,7 +951,7 @@
     "examples": [
       {
         "hanzi": "你自己小心，玩得开心点！",
-        "pinyin": "nǐ zì jǐ xiǎo xīn, wán dé kāi xīn diǎn!",
+        "pinyin": "nǐ zì jǐ xiǎo xīn, wán de kāi xīn diǎn!",
         "vi": "Cẩn thận nhé, chúc bạn chơi vui vẻ!",
         "audio": "audio/teacher-0fd7b2f37ecb.mp3"
       }
@@ -1664,7 +1664,7 @@
     "examples": [
       {
         "hanzi": "他们生活得很幸福。",
-        "pinyin": "tā men shēng huó dé hěn xìng fú.",
+        "pinyin": "tā men shēng huó de hěn xìng fú.",
         "vi": "Họ đã có một cuộc sống hạnh phúc.",
         "audio": "audio/teacher-5be6b7b1d226.mp3"
       }
@@ -1989,7 +1989,7 @@
     "examples": [
       {
         "hanzi": "得不到的东西就最想得到。",
-        "pinyin": "dé bù dào de dōng xi jiù zuì xiǎng de dào.",
+        "pinyin": "dé bù dào de dōng xi jiù zuì xiǎng dé dào.",
         "vi": "Cái gì không có được thì mình lại càng muốn có.",
         "audio": "audio/teacher-2b785a87772b.mp3",
         "audioSlow": "audio/slow-4bb1a0a2771a.mp3"
@@ -2634,7 +2634,7 @@
     "examples": [
       {
         "hanzi": "他买了一把特别大的屠刀，拿出来不停地磨呀抢呀。",
-        "pinyin": "tā mǎi le yī bǎ tè bié dà de tú dāo, ná chū lái bù tíng dì mó ya qiǎng ya.",
+        "pinyin": "tā mǎi le yī bǎ tè bié dà de tú dāo, ná chū lái bù tíng de mó ya qiǎng ya.",
         "vi": "Anh ta mua một con dao bầu thật to, đem ra cứ mài mài liếc liếc mãi.",
         "audio": "audio/teacher-7464c6bf7f32.mp3",
         "audioSlow": "audio/slow-413fa6392ff4.mp3"
@@ -2721,7 +2721,7 @@
     "examples": [
       {
         "hanzi": "我正在跟谁讲话？",
-        "pinyin": "wǒ zhèng zài gēn shuí jiǎng huà?",
+        "pinyin": "wǒ zhèng zài gēn shéi jiǎng huà?",
         "vi": "Tôi đang nói chuyện với ai đây?",
         "audio": "audio/teacher-6ee5bd796cf9.mp3"
       }
@@ -2956,7 +2956,7 @@
     "examples": [
       {
         "hanzi": "北京的秋天一般地说气候比较凉爽。",
-        "pinyin": "běi jīng de qiū tiān yī bān dì shuō qì hòu bǐ jiào liáng shuǎng.",
+        "pinyin": "běi jīng de qiū tiān yī bān de shuō qì hòu bǐ jiào liáng shuǎng.",
         "vi": "Mùa thu của Bắc Kinh nói chung khí hậu tương đối mát mẻ dễ chịu.",
         "audio": "audio/teacher-003ebdf56b23.mp3",
         "audioSlow": "audio/slow-b8177c374587.mp3"
@@ -3557,7 +3557,7 @@
     "examples": [
       {
         "hanzi": "北京的秋天一般地说气候比较凉爽。",
-        "pinyin": "běi jīng de qiū tiān yī bān dì shuō qì hòu bǐ jiào liáng shuǎng.",
+        "pinyin": "běi jīng de qiū tiān yī bān de shuō qì hòu bǐ jiào liáng shuǎng.",
         "vi": "Mùa thu của Bắc Kinh nói chung khí hậu tương đối mát mẻ dễ chịu.",
         "audio": "audio/teacher-003ebdf56b23.mp3",
         "audioSlow": "audio/slow-b8177c374587.mp3"
@@ -4997,7 +4997,7 @@
     "examples": [
       {
         "hanzi": "汽笛声响起，船开始慢慢地驶离港口。",
-        "pinyin": "qì dí shēng xiǎng qǐ, chuán kāi shǐ màn màn dì shǐ lí gǎng kǒu.",
+        "pinyin": "qì dí shēng xiǎng qǐ, chuán kāi shǐ màn màn de shǐ lí gǎng kǒu.",
         "vi": "Tiếng còi tàu vang lên, con tàu từ từ rời cảng.",
         "audio": "audio/teacher-eed28ca1d99f.mp3",
         "audioSlow": "audio/slow-d5aa45cd50fa.mp3"
@@ -5641,7 +5641,7 @@
     "examples": [
       {
         "hanzi": "汽笛声响起，船开始慢慢地驶离港口。",
-        "pinyin": "qì dí shēng xiǎng qǐ, chuán kāi shǐ màn màn dì shǐ lí gǎng kǒu.",
+        "pinyin": "qì dí shēng xiǎng qǐ, chuán kāi shǐ màn màn de shǐ lí gǎng kǒu.",
         "vi": "Tiếng còi tàu vang lên, con tàu từ từ rời cảng.",
         "audio": "audio/teacher-eed28ca1d99f.mp3",
         "audioSlow": "audio/slow-d5aa45cd50fa.mp3"
@@ -6101,7 +6101,7 @@
     "examples": [
       {
         "hanzi": "如果没有太阳，那所有生物都会死。",
-        "pinyin": "rú guǒ méi yǒu tài yáng, nà suǒ yǒu shēng wù dū huì sǐ.",
+        "pinyin": "rú guǒ méi yǒu tài yáng, nà suǒ yǒu shēng wù dōu huì sǐ.",
         "vi": "Nếu không có mặt trời thì tất cả động vật đều sẽ chết.",
         "audio": "audio/teacher-7a4ce6d287ba.mp3",
         "audioSlow": "audio/slow-219766b32b7d.mp3"
