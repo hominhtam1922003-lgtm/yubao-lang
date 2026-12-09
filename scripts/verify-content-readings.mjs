@@ -196,11 +196,22 @@ export function verifyZhPinyinPair(hanzi, py) {
   return { ok: issues.length === 0, issues };
 }
 
+const ERHUA_SEP_R_RE = /([a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ])\s+r(?=\s|[.,!?;:"'）)\]}]|$)/i;
+const ERHUA_SEP_NEUTRAL_ER_RE = /([a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ])\s+er(?=\s|[.,!?;:"'）)\]}]|$)/i;
+const ERHUA_SEP_ER_RE = /\b(zhè|nà|nǎ|diǎn|wán|shì|tiáo|xià|huì|huǐ|hái|huà|hua|kòng|kuài|tóu|tou|tiān|niǎo)\s+ér\b/i;
+
+export function hasNonstandardErhua(pinyinText) {
+  const s = String(pinyinText || '');
+  return ERHUA_SEP_R_RE.test(s) || ERHUA_SEP_NEUTRAL_ER_RE.test(s) || ERHUA_SEP_ER_RE.test(s);
+}
+
 export function checkZhPinyinIntegrity({ root = DEFAULT_ROOT } = {}) {
   const wordPinyins = new Map();
   const gluedErrors = [];
   const mismatchErrors = [];
   const auxFieldErrors = [];
+  let erhuaFieldsChecked = 0;
+  let erhuaErrors = 0;
 
   const recordWord = (hanzi, py, src) => {
     const k = String(hanzi || '').trim();
@@ -237,8 +248,6 @@ export function checkZhPinyinIntegrity({ root = DEFAULT_ROOT } = {}) {
     const data = JSON.parse(fs.readFileSync(absFile, 'utf8'));
 
     const PINYIN_FIELD_NAMES = new Set(['pinyin', 'examplePinyin', 'pinyinPrompt', 'npcPinyin', 'passagePinyin']);
-    const ERHUA_SEP_R_RE = /([a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ])\s+r(?=\s|[.,!?;:"'）)]|$)/i;
-    const ERHUA_SEP_ER_RE = /\b(zhè|nà|nǎ|diǎn|wán|shì|tiáo|xià|huì|huǐ|hái|huà|hua|kòng|kuài|tóu|tiān|niǎo)\s+ér\b/i;
     const scanAux = (node, p, id, parentKey = '') => {
       if (typeof node === 'string') {
         if (SKIP_PINYIN_SCAN_FIELDS.has(parentKey)) return;
@@ -246,9 +255,11 @@ export function checkZhPinyinIntegrity({ root = DEFAULT_ROOT } = {}) {
         for (const tok of hits) {
           auxFieldErrors.push({ file: relFile, id, field: parentKey, path: p, token: tok, issue: `AUX_GLUED_PINYIN:${parentKey}:${tok}` });
         }
-        // DT2-027: enforce single unified fused erhua convention (-r, no separated ' r' or erhua ' ér')
+        // DT2-027: enforce single unified fused erhua convention (-r, no separated ' r', neutral ' er', or erhua ' ér')
         if (PINYIN_FIELD_NAMES.has(parentKey)) {
-          if (ERHUA_SEP_R_RE.test(node) || ERHUA_SEP_ER_RE.test(node)) {
+          erhuaFieldsChecked += 1;
+          if (hasNonstandardErhua(node)) {
+            erhuaErrors += 1;
             auxFieldErrors.push({ file: relFile, id, field: parentKey, path: p, token: node.slice(0, 60), issue: `DT2027_NONSTANDARD_ERHUA:${parentKey}` });
           }
         }
@@ -327,6 +338,8 @@ export function checkZhPinyinIntegrity({ root = DEFAULT_ROOT } = {}) {
     gluedErrors,
     mismatchErrors,
     auxFieldErrors,
+    erhuaFieldsChecked,
+    erhuaErrors,
   };
 }
 
@@ -1374,7 +1387,7 @@ if (isMain) {
   console.log('[qa:readings] Summary:', JSON.stringify({
     ok: res.ok,
     dt2017_enIpa: { checked: res.dt2017.checked, dictCovered: res.dt2017.dictCovered, errors: res.dt2017.errors.length },
-    yl028_zhPinyin: { conflicts: res.yl028.conflicts.length, glued: res.yl028.gluedErrors.length, mismatch: res.yl028.mismatchErrors.length, auxFieldErrors: res.yl028.auxFieldErrors.length },
+    yl028_zhPinyin: { conflicts: res.yl028.conflicts.length, glued: res.yl028.gluedErrors.length, mismatch: res.yl028.mismatchErrors.length, auxFieldErrors: res.yl028.auxFieldErrors.length, erhuaFieldsChecked: res.yl028.erhuaFieldsChecked, erhuaErrors: res.yl028.erhuaErrors },
     yl029_jaRomajiTchi: { checked: res.yl029.tchiChecked, longOChecked: res.yl029.longOChecked, errors: res.yl029.errors.length },
     dt2030_openCcTrad: { tableSize: res.dt2030.openCcTableSize, violations: res.dt2030.violations.length },
     yl073_ttsOverrides: { zhRules: res.yl073.zhRulesCount, jaRules: res.yl073.jaRulesCount, errors: res.yl073.errors.length },

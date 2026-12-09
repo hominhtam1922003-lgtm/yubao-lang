@@ -26,6 +26,7 @@ import {
   checkZhLatinTextForViolations,
   findGluedPinyinTokensInText,
   findTraditionalCharsOpenCc,
+  hasNonstandardErhua,
   verifyAllContentReadings,
   verifyEnGrammarPhoneticCoverage,
   verifyEnIpaEntry,
@@ -897,5 +898,19 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(verifyEnPhoneticNoVietnamese('/wɪl fərˈɡet/').ok).toBe(true);
     expect(verifyEnGrammarPhoneticCoverage('If the internet drops, I will reconnect right away.', '/ɪf ði ˈɪntərnet drɑːps/').ok).toBe(false);
     expect(verifyEnGrammarPhoneticCoverage('If the internet drops, I will reconnect right away.', '/ɪf ði ˈɪntərnet drɑːps, aɪ wɪl ˌriːkəˈnekt raɪt əˈweɪ/').ok).toBe(true);
+
+    // DT2-027: cổng DT2027_NONSTANDARD_ERHUA phủ đủ cả ' er' trung tính, ' r' tách rời, ' ér' 儿 hoá — không bắt nhầm 'ér' âm tiết thật (儿子/女儿/而且)
+    expect(all.yl028.erhuaFieldsChecked).toBeGreaterThanOrEqual(16_176);
+    expect(all.yl028.erhuaErrors).toBe(0);
+    expect(hasNonstandardErhua('zuò xià lái xiū xī yī huì er.')).toBe(true);
+    expect(hasNonstandardErhua('nà ge lǎo tou er měi tiān qù gōng yuán.')).toBe(true);
+    expect(hasNonstandardErhua('nǐ jīn tiān xià wǔ yǒu kòng er ma?')).toBe(true);
+    expect(hasNonstandardErhua('yī diǎn r')).toBe(true);
+    expect(hasNonstandardErhua('zhè ér')).toBe(true);
+    expect(hasNonstandardErhua('zuò xià lái xiū xī yī huìr.')).toBe(false);
+    expect(hasNonstandardErhua('nà ge nán háir hěn xǐ huān tī zú qiú.')).toBe(false);
+    expect(hasNonstandardErhua('wǒ de ér zi shí suì le.')).toBe(false);
+    expect(hasNonstandardErhua('wèi nǚ ér hūn shì')).toBe(false);
+    expect(hasNonstandardErhua('ér qiě cōng míng')).toBe(false);
   }, 15_000);
 });
