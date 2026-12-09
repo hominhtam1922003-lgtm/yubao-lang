@@ -1,15 +1,18 @@
 // @vitest-environment happy-dom
 /**
  * Hồi quy MỚI-12D (phía Engine Consumer — Tab A):
- * Chứng minh `settings.anonymousContentTelemetryOptIn` có thành phần tiêu thụ production thật
- * (`syncAnonymousTelemetryOutboxForSession` -> `collectAnonymousTelemetryOutboxFromEvents` -> `buildAnonymousTelemetryBatch`)
- * được nối vào cuối mỗi buổi học (`buildSessionDiagnosticSummary`):
- *  1. Người lớn bật opt-in (`ageBand: 'adult'`, `anonymousContentTelemetryOptIn: true`):
- *     outbox cục bộ gom đúng bucket ẩn danh (`0` uid, `0` chosen, `0` promptPreview, `0` gọi mạng theo D-14).
- *  2. Người lớn tắt opt-in (`anonymousContentTelemetryOptIn: false`): xoá sạch outbox ngay lập tức.
- *  3. Hồ sơ trẻ em (`7-11`, `4-6`, chưa khai tuổi): khoá cứng `false` kể cả khi ép giá trị -> outbox luôn rỗng.
+ * Khẳng định đúng nghĩa OPT-IN cho `settings.anonymousContentTelemetryOptIn` trên CẢ 3 NGÔN NGỮ (ZH/EN/JA):
+ *  1. Mặc định TẮT (`undefined` hoặc `false`) dù là người lớn: hoàn thành phiên ở cả ZH/EN/JA -> 0 bucket được thu.
+ *  2. Chỉ thu khi người lớn CHỦ ĐỘNG BẬT (`ageBand: 'adult'`, `anonymousContentTelemetryOptIn: true`):
+ *     `buildSessionDiagnosticSummary()` gom bucket ẩn danh sạch cho ZH/EN/JA (`0` uid, `0` chosen, `0` promptPreview, `0` gọi mạng D-14).
+ *  3. Tắt là DỪNG HẲN & XOÁ NGAY: `saveSettings({ anonymousContentTelemetryOptIn: false })` xoá sạch outbox NGAY LẬP TỨC
+ *     (trước cả khi mở phiên mới), và các phiên học tiếp theo sau khi tắt tiếp tục thu `0` bucket.
+ *  4. Hồ sơ trẻ em (`4-6` / `7-11` / `12+` / chưa khai tuổi): khoá cứng `false` kể cả khi ép giá trị -> outbox luôn rỗng.
+ *  5. Không tồn tại khoá mồ côi `'yubao-anonymous-telemetry-optin-v1'` ở bất kỳ tệp engine nào trong `src/services/`.
  */
 import 'fake-indexeddb/auto';
+import fs from 'node:fs';
+import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   appendAttemptEvent,
@@ -48,7 +51,7 @@ function installCleanStorage() {
 
 const flush = (ms = 40) => new Promise((r) => setTimeout(r, ms));
 
-describe('MỚI-12D (phía Engine Tab A): Thành phần tiêu thụ thật cho settings.anonymousContentTelemetryOptIn', () => {
+describe('MỚI-12D (phía Engine Tab A): Đúng nghĩa opt-in cho settings.anonymousContentTelemetryOptIn (ZH/EN/JA)', () => {
   beforeEach(async () => {
     installCleanStorage();
     resetDbHandle();
@@ -65,58 +68,90 @@ describe('MỚI-12D (phía Engine Tab A): Thành phần tiêu thụ thật cho s
     vi.unstubAllGlobals();
   });
 
-  it('1. Người lớn bật opt-in: buildSessionDiagnosticSummary() tự gom bucket ẩn danh 0 PII, 0 gọi mạng; tắt opt-in thì xoá sạch outbox', async () => {
+  it('1. Mặc định TẮT (chưa bật opt-in): học xong cả 3 ngôn ngữ ZH/EN/JA vẫn thu ĐÚNG 0 bucket & không ghi khoá outbox', async () => {
+    await saveSettings({ ageBand: 'adult' }); // anonymousContentTelemetryOptIn mặc định undefined/false
+    for (const [lang, itemId] of [
+      ['zh', 'w-001'],
+      ['en', 'en-s1-u1-1'],
+      ['ja', 'ja-u1-x1'],
+    ] as const) {
+      const ev = await appendAttemptEvent({
+        sessionId: `moi12d-default-off-${lang}`,
+        lang,
+        itemId,
+        kind: 'listen-tap',
+        chosen: 'wrong',
+        expected: 'right',
+        correct: false,
+        diagTag: 'phonetic-near',
+      });
+      buildSessionDiagnosticSummary([ev], []);
+    }
+    await flush(50);
+    expect(getAnonymousTelemetryOutbox()).toEqual([]);
+    expect(localStorage.getItem('yubao-anon-telemetry-outbox-v1')).toBeNull();
+  });
+
+  it('2. Chỉ thu khi người lớn BẬT opt-in (đủ ZH/EN/JA, 0 PII, 0 gọi mạng) & TẮT là DỪNG HẲN + XOÁ NGAY lập tức', async () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal('fetch', fetchSpy);
 
     await saveSettings({ ageBand: 'adult', anonymousContentTelemetryOptIn: true });
-    const ev = await appendAttemptEvent({
-      sessionId: 'moi12d-adult-on',
-      lang: 'zh',
-      itemId: 'w-010',
-      kind: 'listen-hanzi',
-      chosen: 'đáp án nhạy cảm của user',
-      expected: '好',
-      correct: false,
-      diagTag: 'tone-only',
-      promptPreview: 'Câu nhạy cảm riêng tư',
-    });
-
-    buildSessionDiagnosticSummary([ev], []);
-    await flush(50);
+    for (const [lang, itemId] of [
+      ['zh', 'w-010'],
+      ['en', 'en-s1-u1-2'],
+      ['ja', 'ja-u1-x2'],
+    ] as const) {
+      const ev = await appendAttemptEvent({
+        sessionId: `moi12d-adult-on-${lang}`,
+        lang,
+        itemId,
+        kind: 'listen-tap',
+        chosen: 'đáp án nhạy cảm của user',
+        expected: 'target',
+        correct: false,
+        diagTag: lang === 'zh' ? 'tone-only' : 'phonetic-near',
+        promptPreview: 'Câu nhạy cảm riêng tư',
+      });
+      buildSessionDiagnosticSummary([ev], []);
+    }
+    await flush(60);
 
     const outbox = getAnonymousTelemetryOutbox();
-    expect(outbox.length).toBe(1);
-    expect(outbox[0].itemId).toBe('w-010');
-    expect(outbox[0].attempts).toBe(1);
-    expect(outbox[0].wrong).toBe(1);
+    expect(outbox.length).toBe(3);
+    expect(new Set(outbox.map((b) => b.lang))).toEqual(new Set(['zh', 'en', 'ja']));
     const serialized = JSON.stringify(outbox);
     expect(serialized).not.toContain('đáp án nhạy cảm');
     expect(serialized).not.toContain('Câu nhạy cảm');
     expect(serialized).not.toContain('uid');
     expect(fetchSpy).not.toHaveBeenCalled();
 
-    // Tắt công tắc -> phiên kế tự xoá sạch outbox ngay lập tức
+    // Tắt công tắc trong saveSettings -> PHẢI xoá sạch outbox NGAY LẬP TỨC (chưa cần chạy phiên mới!)
     await saveSettings({ ageBand: 'adult', anonymousContentTelemetryOptIn: false });
-    const ev2 = await appendAttemptEvent({
-      sessionId: 'moi12d-adult-off',
+    expect(getAnonymousTelemetryOutbox()).toEqual([]);
+
+    // Các phiên tiếp theo sau khi tắt tuyệt đối KHÔNG thu lại bất kỳ bucket nào
+    const evAfterOff = await appendAttemptEvent({
+      sessionId: 'moi12d-after-off',
       lang: 'zh',
       itemId: 'w-011',
       kind: 'listen-hanzi',
       chosen: 'x',
       expected: 'y',
-      correct: true,
+      correct: false,
+      diagTag: 'tone-only',
     });
-    buildSessionDiagnosticSummary([ev2], []);
+    buildSessionDiagnosticSummary([evAfterOff], []);
     await flush(50);
 
     expect(getAnonymousTelemetryOutbox()).toEqual([]);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it('2. Hồ sơ trẻ em (7-11 / 4-6 / chưa khai tuổi) luôn khoá cứng OFF & outbox rỗng kể cả khi cố truyền opt-in=true', async () => {
+  it('3. Hồ sơ trẻ em (4-6 / 7-11 / 12+ / chưa khai tuổi) luôn khoá cứng OFF & chuyển từ người lớn sang trẻ em xoá ngay outbox', async () => {
+    await saveSettings({ ageBand: 'adult', anonymousContentTelemetryOptIn: true });
     const ev = await appendAttemptEvent({
-      sessionId: 'moi12d-child',
+      sessionId: 'moi12d-child-lock',
       lang: 'en',
       itemId: 'en-s1-u1-1',
       kind: 'listen-tap',
@@ -125,8 +160,16 @@ describe('MỚI-12D (phía Engine Tab A): Thành phần tiêu thụ thật cho s
       correct: false,
       diagTag: 'phonetic-near',
     });
+    buildSessionDiagnosticSummary([ev], []);
+    await flush(50);
+    expect(getAnonymousTelemetryOutbox().length).toBe(1);
 
-    for (const ageBand of ['7-11', '4-6', undefined] as const) {
+    // Đổi sang hồ sơ trẻ em -> saveSettings ép opt-in = false & xoá sạch outbox ngay lập tức!
+    const childSettings = await saveSettings({ ageBand: '7-11', anonymousContentTelemetryOptIn: true });
+    expect(childSettings.anonymousContentTelemetryOptIn).toBe(false);
+    expect(getAnonymousTelemetryOutbox()).toEqual([]);
+
+    for (const ageBand of ['4-6', '7-11', '12+', undefined] as const) {
       const res = collectAnonymousTelemetryOutboxFromEvents([ev], {
         ageBand,
         anonymousContentTelemetryOptIn: true,
@@ -135,5 +178,18 @@ describe('MỚI-12D (phía Engine Tab A): Thành phần tiêu thụ thật cho s
       expect(res.totalBuckets).toBe(0);
       expect(getAnonymousTelemetryOutbox()).toEqual([]);
     }
+  });
+
+  it('4. Quét tĩnh src/services/ (trừ *.test.ts): 0 tệp engine dùng khoá mồ côi yubao-anonymous-telemetry-optin-v1', () => {
+    const servicesDir = path.resolve(process.cwd(), 'src/services');
+    const hits: string[] = [];
+    for (const name of fs.readdirSync(servicesDir)) {
+      if (!name.endsWith('.ts') || name.endsWith('.test.ts')) continue;
+      const content = fs.readFileSync(path.join(servicesDir, name), 'utf8');
+      if (content.includes('yubao-anonymous-telemetry-optin-v1')) {
+        hits.push(name);
+      }
+    }
+    expect(hits).toEqual([]);
   });
 });

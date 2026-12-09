@@ -21,7 +21,7 @@ import {
 } from './fsrsOptimizer';
 import { resolveEffectiveAgeBand, resolveSafeTrackForSettings } from './ageBandPolicy';
 import { setActiveAntiGuessingAgeBand } from './antiGuessingGuard';
-import { resolveAnonymousContentTelemetryOptIn } from './weaknessProfile';
+import { clearAnonymousTelemetryOutbox, resolveAnonymousContentTelemetryOptIn } from './weaknessProfile';
 import type { DistractorRelationTag } from './distractorDiagnostics';
 import { activateXpBoost, syncMistakeViewWithFsrs } from './mistakeBank';
 import { resolveLangMistake } from './langProgressStore';
@@ -445,6 +445,9 @@ export async function saveSettings(
       };
     }
     await safeDbPut(db, 'settings', next, 'srsEngine:saveSettings');
+    if (!resolveAnonymousContentTelemetryOptIn(next, next.anonymousContentTelemetryOptIn)) {
+      clearAnonymousTelemetryOutbox();
+    }
     setActiveAntiGuessingAgeBand(resolveEffectiveAgeBand(next));
     if ('customFsrsWeights' in patch) {
       hydratedFsrsWeightsScope = getActiveAccountScope();
