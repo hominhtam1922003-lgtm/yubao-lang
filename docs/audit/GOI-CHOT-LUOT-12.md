@@ -1,22 +1,35 @@
 # [BẢN CHỐT] GÓI CHỐT NGHIỆM THU LƯỢT 12 (BẢN THỰC THI CUỐI CHO GAIA) — YUBAO LANG
 
-> **TRẠNG THÁI TÀI LIỆU: `BẢN CHỐT (ĐÃ ĐÓNG BĂNG TRƯỚC PUSH)`** — Bản thực thi cuối để Gaia rà tuần tự từ **Bước 1 → Bước 6** cho Lượt 12.
+> **TRẠNG THÁI TÀI LIỆU: `BẢN CHỐT (ĐÃ CẬP NHẬT 2 LỖI ĐĂNG NHẬP P0 LÊN ĐẦU — ĐÓNG BĂNG TRƯỚC PUSH)`** — Bản thực thi cuối để Gaia rà tuần tự từ **ƯU TIÊN #0 → Bước 1 → Bước 6** cho Lượt 12.
 > - **Người lập:** Tab N (Nghiên cứu / Đặc tả — **không sửa code, không tự lật `ĐÃ ĐÓNG`, không sửa `BANG-TRANG-THAI.md`**).
-> - **Mốc đối chiếu cuối trước đóng băng:** `09/12/2026 ~21:45` — `main` = `origin/main` = **`920c7f2b`** · **Deploy CI đã THÔNG XANH tại `RUN #48325296452` (`a0a16c7d`)**, Live `https://yubao.online` KHỚP 100% `a0a16c7d`, Gương Sync #8 PASS `0` sai lệch 9/9 trường (`TAB-K.md` `6ca67c33`) · Tích hợp 5 tab xanh **`129/129` tệp · `529/529` ca PASS** (`ddf4f65a`) + Tab B **`25/25` suite · `81/81` PASS** (`aaad1c1f`).
-> - **Tài liệu đối chiếu kèm:** [TONG-HOP-KHAI-BAO-LUOT-12.md](TONG-HOP-KHAI-BAO-LUOT-12.md) · [HO-SO-MO-MA-LUOT-12.md](HO-SO-MO-MA-LUOT-12.md) · [SO-UAT.md](SO-UAT.md) · [TAB-A/B/C/K/N.md](trang-thai/TAB-N.md).
+> - **Mốc đối chiếu cuối trước đóng băng:** `09/12/2026 ~21:56` — **BỔ SUNG KHẨN LÊN ĐẦU:** 2 lỗi đăng nhập User vừa bắt thật trên live `a870568` (`21:52–21:54 09/12`: `UAT-BUG-003` Google quay về không vào tài khoản + `UAT-BUG-005` SMS gửi mã thất bại & thông báo lỗi sai bản chất). Về kỹ thuật cây code: tích hợp 5 tab xanh (**Tab A** `c6eb987e`/`a9fad8a8` `530/530` + Lớp 2 `25.029` câu `0` lỗi; **Tab B** `b24e094f` `58/58` · `189/189` PASS; **Tab C** `964c977d` `10/10` CLI · `33/33` Vitest · `15/15` Whisper PASS; **Tab K** `6ca67c33` `RUN #48325296452` xanh `a0a16c7d` + Gương Sync #8).
+> - **Tài liệu đối chiếu kèm:** [SO-UAT.md](SO-UAT.md) · [TONG-HOP-KHAI-BAO-LUOT-12.md](TONG-HOP-KHAI-BAO-LUOT-12.md) · [MAU-KIEM-NOI-DUNG.md](MAU-KIEM-NOI-DUNG.md) · [HO-SO-MO-MA-LUOT-12.md](HO-SO-MO-MA-LUOT-12.md) · [TAB-A/B/C/K/N.md](trang-thai/TAB-N.md).
 
 ---
 
-## LỘ TRÌNH THỰC THI 6 BƯỚC CỦA GAIA
+## ƯU TIÊN #0 — CỔNG CHẶN SỐ 1 ĐẦU DANH SÁCH: 2 LỖI ĐĂNG NHẬP THẬT TRÊN LIVE (`21:52–21:54 09/12`)
+
+> [!CAUTION]
+> **ĐẶT ĐẦU DANH SÁCH ƯU TIÊN LƯỢT 12 (HARD BLOCKER):** Không đóng Lượt 12 chừng nào **2 lỗi đăng nhập User vừa bắt thật trên live `a870568` (`21:52–21:54 09/12`)** chưa được xử lý triệt để. **Tiêu chí khép bắt buộc:** **User đăng nhập được thật bằng cả Google lẫn SMS trên live (`https://yubao.online`)**.
+
+| Mã UAT | Lỗi User bắt thật trên live `a870568` (`21:52–21:54 09/12`) | Tab chủ | Trạng thái | Tiêu chí khép bắt buộc (1 dòng) | Gaia kiểm |
+|---|---|---|---|---|---|
+| **`UAT-BUG-003`** *(P0 #1)* | **Đăng nhập Google quay về trang app nhưng KHÔNG vào được tài khoản** | **B + A + K + Gaia** | `[LỖI THẬT TRÊN LIVE — CHẶN LƯỢT 12]` | **User đăng nhập được thật bằng cả Google lẫn SMS trên live** (`https://yubao.online`: chọn Google → quay về vào đúng tài khoản & giữ phiên khi tải lại). | `[ ]` |
+| **`UAT-BUG-005`** *(P0 #2)* | **Đăng nhập SMS gửi mã thất bại + thông báo lỗi sai bản chất** | **B + A + K + Gaia** | `[MỚI BẮT TRÊN LIVE — CHẶN LƯỢT 12]` | **User đăng nhập được thật bằng cả Google lẫn SMS trên live** (`https://yubao.online`: gửi & nhận mã SMS OTP thật, vào đúng tài khoản; nhánh lỗi thật báo đúng bản chất). | `[ ]` |
+
+---
+
+## LỘ TRÌNH THỰC THI CỦA GAIA (ƯU TIÊN #0 → BƯỚC 1..6)
 
 | Thứ tự | Bước kiểm | Quy mô | Tóm tắt tình trạng lúc đóng băng |
 |---:|---|---|---|
+| **#0** | **2 lỗi đăng nhập thật trên live (`UAT-BUG-003` Google + `UAT-BUG-005` SMS)** | **2 cổng chặn P0** | **`[CHƯA ĐẠT — ƯU TIÊN SỐ 1]`** User vừa bắt thật `21:52–21:54 09/12` trên live `a870568`; bắt buộc User đăng nhập được thật bằng cả Google lẫn SMS trên live. |
 | **1** | **Điều kiện tiên quyết Deploy (`P0-1 → P0-4`)** | 4 cổng cứng | **ĐÃ THÔNG XANH TẠI `a0a16c7d` (`RUN #48325296452` + Live PASS + Gương Sync #8 PASS)** + đã vá `cancel-in-progress: false` & flake `D8` (`6ca67c33`); chờ chốt 1 run xanh cuối cho `<CÂY_CUỐI>` sau lệnh `"đẩy"`. |
 | **2** | **13 mã giữ chờ từ Lượt 11 (`f33e52b4`)** | 13 mã | **12/13 mã ĐỦ ĐIỀU KIỆN KHÉP** *(gồm cả `YL-105` sau khi Tab C hoàn tất `YL-151` `0fb8a547`!)*; chỉ còn **`YL-143`** đạt 100% code chờ UAT iPhone thật. |
 | **3** | **Rút 3 mã diện hoãn V2** | 3 mã | **3/3 mã sẵn sàng chốt** `ĐÃ RÚT (HOÃN V2)` (`DT2-012`, `YL-144`, `YL-147`). |
-| **4** | **Mã mới Lượt 12 (`MỚI-12A → MỚI-12H`)** | 8 mã | **7/8 mã đã vá xong trọn vẹn trên cây** *(gồm trọn `MỚI-12B` UI `be199e8f` + dịch vụ `01c4caac`!)*; chỉ còn mặt UI **`MỚI-12D`** (`ProfileScreen.ts`) chờ Gaia chốt PA1 vs PA2. |
-| **5** | **4 mục UAT máy thật (`UAT-BUG-001 → 004`)** | 4 mục | **4/4 mục ĐÃ LÊN LIVE `a0a16c7d`** (`RUN #48325296452`); đóng ngay sau khi User xác nhận trên điện thoại thật. |
-| **6** | **Đợt kiểm lại D (`D1 → D12`)** | 12 mục | **11/12 mục ĐÃ VÁ & LÊN LIVE `a0a16c7d`** (`D1, D2, D4, D5, D6, D7, D8, D9, D10, D11, D12`, test `81/81` PASS); chỉ **`D3` chờ tệp nguồn `RECHECK-LIVE-2026-12-09.md`**. |
+| **4** | **Mã mới Lượt 12 (`MỚI-12A → MỚI-12H`)** | 8 mã | **7/8 mã đã vá xong trọn vẹn trên cây** *(gồm trọn `MỚI-12B` UI `be199e8f` + dịch vụ `01c4caac`/`96a753e9`!)*; chỉ còn mặt UI **`MỚI-12D`** (`ProfileScreen.ts`) chờ Gaia chốt PA1 vs PA2. |
+| **5** | **5 mục UAT máy thật (`UAT-BUG-001 → 005`)** | 5 mục | **2 mục đăng nhập (`003`, `005`) đang LỖI THẬT (Ưu tiên #0)**; 3 mục còn lại (`001`, `002`, `004`) đã lên live `a0a16c7d` chờ User xác nhận lại. |
+| **6** | **Đợt kiểm lại D (`D1 → D12`)** | 12 mục | **11/12 mục ĐÃ VÁ & LÊN LIVE `a0a16c7d`** (`D1, D2, D4–D12`, cụm Đợt D `40/40` PASS `b24e094f`); chỉ **`D3` chờ tệp nguồn `RECHECK-LIVE-2026-12-09.md`**. |
 
 ---
 
@@ -76,13 +89,14 @@
 
 ---
 
-## BƯỚC 5 — 4 MỤC UAT MÁY THẬT (`SO-UAT.md` · `CHECKLIST-UAT-MAY-THAT.md`)
+## BƯỚC 5 — 5 MỤC UAT MÁY THẬT (`SO-UAT.md` · `CHECKLIST-UAT-MAY-THAT.md`)
 
 | Mã UAT | Hiện tượng | Tab chủ | Commit / Trạng thái | Tiêu chí đạt để ĐÓNG (1 dòng) | Gaia kiểm |
 |---|---|---|---|---|---|
+| **`UAT-BUG-003`** *(ƯU TIÊN #0)* | Đăng nhập Google quay về nhưng không vào tài khoản (`21:52–21:54`) | **B + A + K + Gaia** | `[LỖI THẬT TRÊN LIVE a870568 — CHẶN LƯỢT 12]` | **User đăng nhập được thật bằng cả Google lẫn SMS trên live** (`https://yubao.online`, vào đúng tài khoản & giữ phiên sau tải lại). | `[ ]` |
+| **`UAT-BUG-005`** *(ƯU TIÊN #0)* | Đăng nhập SMS gửi mã thất bại + báo lỗi sai bản chất (`21:52–21:54`) | **B + A + K + Gaia** | `[MỚI BẮT TRÊN LIVE a870568 — CHẶN LƯỢT 12]` | **User đăng nhập được thật bằng cả Google lẫn SMS trên live** (`https://yubao.online`, gửi/nhận OTP vào đúng tài khoản; lỗi thật báo đúng bản chất). | `[ ]` |
 | **`UAT-BUG-001`** | Nút gạt Pinyin trong bài nghe vô hiệu | **B** | `2638d6e1`, `58a744a1` `[ĐÃ LIVE a0a16c7d · CHỜ USER]` | `uatPinyinToggleInstant` (`4/4`) PASS + User gạt Pinyin ngay trong bài nghe trên điện thoại (`Mục 2A`) thấy ẩn/hiện tức thì. | `[ ]` |
 | **`UAT-BUG-002`** | Pinyin `谁` lệch `shéi`/`shuí` (+ 49 đa âm) | **C** | `fad81a03`, `a870568b` `[ĐÃ LIVE a0a16c7d · CHỜ USER]` | `0` `shuí` / `15` `shéi`, 58 ca đa âm + Whisper `15/15` + `dt2024_zhPolyphoneSentence` PASS + User mở thẻ `谁` trên điện thoại (`Mục 2C`) chỉ thấy `shéi`. | `[ ]` |
-| **`UAT-BUG-003`** | Đăng nhập Google lỗi trên điện thoại (`403` + popup) | **B** + **K** + **Gaia** | `42a845c7`, `55452cd1`, 4 Referrer `YL-134` `[ĐÃ LIVE a0a16c7d · CHỜ USER]` | Bản redirect lên live + 4 HTTP Referrer API key cho `HTTP 200 OK` + User đăng nhập Google thành công trên điện thoại thật (`Mục 1A`). | `[ ]` |
 | **`UAT-BUG-004`** | `listen-tap` nút `Phiên âm`/`IPA` vô hiệu (3 ngôn ngữ) | **B** + **A** + **K** | `4a603a71`, `508eec7e`, `903fa02f` `[ĐÃ LIVE a0a16c7d · CHỜ USER]` | `qa:display-toggles` (`14/14`) + `listenTapAndAllKindsPhoneticToggle` (`3/3`) PASS, đã lên live `a0a16c7d`, User xác nhận trên điện thoại (`Mục 2B/3B/4B`). | `[ ]` |
 
 ---

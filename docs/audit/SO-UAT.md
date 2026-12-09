@@ -4,18 +4,19 @@
 - **Mục đích:** Theo dõi tập trung mọi lỗi do **User bắt trực tiếp trên điện thoại / máy thật** (tách biệt với sổ lỗi kiểm toán tự động `SO-LOI-DOT-1/2.md`).
 - **Quy ước ghi mục:** Mỗi lỗi UAT phát sinh được ghi thành **1 mục riêng (`UAT-BUG-001`, `UAT-BUG-002`, …)** gồm đủ: **Thời điểm bắt**, **Hiện tượng**, **Màn hình / Dạng bài**, **Tab chủ**, **Trạng thái**, và **Bằng chứng xác nhận đóng** (commit vá + User xác nhận lại trên máy thật).
 
-- **Trạng thái hạ tầng hiện tại (`09/12/2026 ~21:16`):** Live chính `https://yubao.online` đang chạy an toàn ở bản **`a870568`**; **đường deploy CI hiện đang ĐỎ 3 run liên tiếp** sau mốc `a870568` (`#48317560846`, `#48318074775`, `#48319211099` và các run kế tiếp của đợt sửa D), đội **K + A** *(phối hợp B ở 2 điểm chặn Bước `#17/#18`)* đang xử lý thông đường — mọi bản vá commit sau `a870568` (gồm `UAT-BUG-004`) **chưa lên live**.
+- **Cập nhật lần cuối (`09/12/2026 ~21:56`):** User vừa kiểm thật trên live `a870568` (`21:52–21:54 09/12`) và **bắt sống 2 lỗi đăng nhập P0** (`UAT-BUG-003` Google quay về không vào tài khoản + **`UAT-BUG-005`** SMS gửi mã thất bại kèm thông báo lỗi sai bản chất). Hai lỗi này được đẩy lên **ƯU TIÊN #0 (đầu danh sách)** của [GOI-CHOT-LUOT-12.md](GOI-CHOT-LUOT-12.md). *(Ghi chú hạ tầng: Tab K `6ca67c33` đã xác nhận `RUN #48325296452` đưa `a0a16c7d` lên live — cả 2 lỗi đăng nhập vẫn cần xác minh gốc bệnh & sửa dứt điểm cho tới khi User đăng nhập được thật bằng cả Google lẫn SMS trên live.)*
 
 ---
 
-## Bảng tổng hợp nhanh
+## Bảng tổng hợp nhanh (Sắp ưu tiên lỗi chặn lên đầu)
 
 | Mã UAT | Thời điểm bắt | Tóm tắt hiện tượng | Màn hình / Dạng bài | Tab chủ | Trạng thái |
 |---|---|---|---|---|---|
-| **`UAT-BUG-001`** | `09/12/2026 20:02` | Nút gạt bật/tắt Pinyin không có hiệu lực trong bài nghe | Bài nghe ZH/EN/JA (`DuoLessonScreen`, `LangLessonScreen`, `RadioScreen`) | **Tab B** | **`ĐÃ LÊN LIVE a870568 (2638d6e1 + 58a744a1) — CHỜ USER KIỂM LẠI`** |
-| **`UAT-BUG-002`** | `09/12/2026 tối` | Pinyin của chữ **`谁`** không nhất quán giữa **`shéi`** và **`shuí`** (+ 49 ca đa âm ngữ cảnh) | Thẻ từ & câu ví dụ ZH (`content/stage-{1..4}/words.json`, `readings.json`) | **Tab C** | **`ĐÃ LÊN LIVE a870568 (fad81a03 + a870568b) — CHỜ USER KIỂM LẠI`** |
-| **`UAT-BUG-003`** | `09/12/2026 tối` | Đăng nhập Google lỗi trên di động *(bản redirect `42a845c7` + Email/SMS `55452cd1` đã nằm trên live `a870568`, Browser API key đã bổ sung đủ 4 HTTP Referrer trả `HTTP 200 OK`, Firebase Console đúng hết; lưu ý đường deploy các commit mới sau `a870568` hiện đang đỏ 3 run liên tiếp)* | `AuthModal` & `authService.ts` (`signInWithRedirect` / `getRedirectResult` — `42a845c7`, gia cố Email/SMS `55452cd1`) | **Tab B + Tab K + Gaia** | **`CHỜ USER KIỂM LẠI TRÊN MÁY THẬT`** *(trên bản live `a870568`)* |
-| **`UAT-BUG-004`** | `09/12/2026 20:31` | Dạng bài **`listen-tap`** (nghe ghép từ): bấm nút **`Phiên âm` / `IPA`** vô hiệu *(liên thông `MỚI-12C`: `translate-to-target` & `pattern-cloze`)* | `LangLessonScreen.ts` & `DuoLessonScreen.ts` (`4a603a71` + `508eec7e` + `903fa02f`) | **Tab B** + **Tab A** + **Tab K** | **`ĐÃ VÁ TRÊN LOCAL — CHƯA LÊN LIVE (DEPLOY ĐANG ĐỎ 3 RUN, K+A+B ĐANG THÔNG ĐƯỜNG)`** |
+| **`UAT-BUG-003`** *(ƯU TIÊN #0)* | `09/12/2026 tối` · **tái bắt `21:52–21:54`** | **Đăng nhập Google quay về trang app nhưng KHÔNG vào được tài khoản** *(bắt thật trên live `a870568` dù đã có `42a845c7` & 4 HTTP Referrer)* | `AuthModal` & `authService.ts` (`signInWithRedirect` / `getRedirectResult`) | **Tab B + Tab A + Tab K + Gaia** | **`TÁI XÁC NHẬN LỖI THẬT TRÊN LIVE a870568 (21:52–21:54) — ƯU TIÊN #0 CHẶN LƯỢT 12`** |
+| **`UAT-BUG-005`** *(ƯU TIÊN #0 — MỚI)* | **`09/12/2026 21:52–21:54`** | **Đăng nhập SMS gửi mã thất bại + thông báo lỗi sai bản chất** *(bắt thật trên live `a870568`)* | `AuthModal` & `authService.ts` (tab SMS OTP / `sendPhoneSmsOtp` / `mapFirebaseError`) | **Tab B + Tab A + Tab K + Gaia** | **`MỚI BẮT TRÊN LIVE a870568 (21:52–21:54) — ƯU TIÊN #0 CHẶN LƯỢT 12`** |
+| **`UAT-BUG-001`** | `09/12/2026 20:02` | Nút gạt bật/tắt Pinyin không có hiệu lực trong bài nghe | Bài nghe ZH/EN/JA (`DuoLessonScreen`, `LangLessonScreen`, `RadioScreen`) | **Tab B** | **`ĐÃ LÊN LIVE (2638d6e1 + 58a744a1) — CHỜ USER KIỂM LẠI`** |
+| **`UAT-BUG-002`** | `09/12/2026 tối` | Pinyin của chữ **`谁`** không nhất quán giữa **`shéi`** và **`shuí`** (+ 49 ca đa âm ngữ cảnh) | Thẻ từ & câu ví dụ ZH (`content/stage-{1..4}/words.json`, `readings.json`) | **Tab C** | **`ĐÃ LÊN LIVE (fad81a03 + a870568b) — CHỜ USER KIỂM LẠI`** |
+| **`UAT-BUG-004`** | `09/12/2026 20:31` | Dạng bài **`listen-tap`** (nghe ghép từ): bấm nút **`Phiên âm` / `IPA`** vô hiệu *(liên thông `MỚI-12C`: `translate-to-target` & `pattern-cloze`)* | `LangLessonScreen.ts` & `DuoLessonScreen.ts` (`4a603a71` + `508eec7e` + `903fa02f`) | **Tab B** + **Tab A** + **Tab K** | **`ĐÃ LÊN LIVE a0a16c7d (RUN #48325296452) — CHỜ USER KIỂM LẠI`** |
 
 ---
 
@@ -37,28 +38,35 @@
 - **Trạng thái:** **`ĐÃ LÊN LIVE a870568b (fad81a03 + a870568b) — CHỜ USER KIỂM LẠI`** — Tab C đã thống nhất `9/9` `shuí → shéi`, sửa thêm 49 ca lệch đa âm ngữ cảnh (tổng **58 ca** trên `都/得/地/便宜/行/调/处/落/着`), đối chiếu Whisper `15/15` ca đa âm PASS (`a870568b`), mở rộng cổng cứng `dt2024_zhPolyphoneSentence` lên **44 luật** (`17.097/17.097` trường = `0` lỗi), và **đã lên live `https://yubao.online` ở `a870568b`** (Run `#48315608006`).
 - **Bằng chứng xác nhận đóng:** Commit `fad81a03` + `a870568b` đã lên live *(chờ User kiểm lại Mục `2C` trong [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md) để lật `ĐÃ KHÉP`)*.
 
-### `UAT-BUG-003` — Đăng nhập Google lỗi trên điện thoại *(bản redirect đã có ở live `a870568`, 4 referrer API key đã bổ sung; chờ kiểm máy thật)*
-- **Thời điểm bắt:** `09/12/2026 · tối (+07:00)` (User mở hộp thoại Đăng nhập trên `https://yubao.online`).
-- **Kết quả kiểm chứng & trạng thái thật (`09/12/2026 ~21:16`):**
-  1. **Bản live hiện hành `a870568` đã mang bản sửa redirect:** Run `#48315608006` đã đưa `a870568` lên live `https://yubao.online` (mang sẵn `42a845c7` `signInWithRedirect` + `getRedirectResult` và `55452cd1` Email/SMS; hết lỗi `"Chưa cấu hình khóa Firebase."`). *(Lưu ý: các run deploy mới hơn sau `a870568` hiện đang **ĐỎ 3 run liên tiếp**, K+A+B đang thông đường — không ảnh hưởng bản `a870568` đang chạy trên live.)*
-  2. **Firebase Console ĐÚNG HẾT:** miền `yubao.online` đã nằm trong *Authorized domains* và Google provider đang `Enabled`.
-  3. **Browser API key (`YL-134`) đã bổ sung đủ 4 HTTP Referrer (Gaia thao tác tối 09/12):** thêm `https://baobao-b23ad.firebaseapp.com/*` + `https://yubao-lang-mirror.pages.dev/*` cùng 2 miền `yubao.online/*` & `www.yubao.online/*`, **giữ nguyên giới hạn 3 API**. Đo thực tế `Referer: https://baobao-b23ad.firebaseapp.com/` đã trả **`HTTP 200 OK`**.
-- **Màn hình / Dạng bài:** `AuthModal` & `src/services/authService.ts` trên `https://yubao.online` (live `a870568`).
-- **Tab chủ:** **Tab B** *(bản sửa đã nằm trong live `a870568`)* · **Tab K** *(xác minh live `a870568` & `HTTP 200 OK`)* · **Gaia** *(4 HTTP Referrer)*.
-- **Trạng thái:** **`CHỜ USER KIỂM LẠI TRÊN MÁY THẬT`** *(chưa khép cho tới khi User chạm thử thành công thật trên điện thoại)*.
-- **Bằng chứng xác nhận đóng:** User chạm đăng nhập Google thành công trên điện thoại thật tại `https://yubao.online` theo [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md) (Mục `1A`).
+### `UAT-BUG-003` — Đăng nhập Google quay về nhưng KHÔNG vào được tài khoản *(ƯU TIÊN #0 — TÁI BẮT THẬT `21:52–21:54 09/12`)*
+- **Thời điểm bắt:** `09/12/2026 · tối` · **tái kiểm thất bại lúc `21:52–21:54 (+07:00)`** trên live **`a870568`** (`https://yubao.online`).
+- **Hiện tượng thực tế User vừa bắt (`21:52–21:54`):**
+  - User bấm **Đăng nhập bằng Google** trên máy thật → đi qua trang Google và **quay trở về lại ứng dụng**, nhưng **KHÔNG vào được tài khoản** (ứng dụng vẫn đứng ở trạng thái chưa đăng nhập).
+  - *Bối cảnh đối chiếu trước đó:* Live `a870568` đã chứa bản redirect `42a845c7`, Firebase Console đã có `yubao.online` trong *Authorized domains* & Google provider `Enabled`, và Browser API key đã có đủ 4 HTTP Referrer (`HTTP 200 OK`) — chứng tỏ **vẫn còn lỗi gốc thực sự** trong luồng hoàn tất redirect / phân vùng storage chéo miền (`yubao.online` ↔ `baobao-b23ad.firebaseapp.com` bị chặn third-party cookie/storage trên Safari ITP & Chrome hiện đại hoặc `getRedirectResult()` trả `null`).
+- **Màn hình / Dạng bài:** `AuthModal` & `src/services/authService.ts` (`signInWithRedirect` / `consumeGoogleRedirectResult` / `authDomain`).
+- **Tab chủ:** **Tab B + Tab A + Tab K + Gaia** *(xác định nguyên nhân gốc giữa code redirect/popup fallback vs cấu hình `authDomain`/custom domain/Console)*.
+- **Trạng thái:** **`TÁI XÁC NHẬN LỖI THẬT TRÊN LIVE a870568 (21:52–21:54 09/12) — ƯU TIÊN #0 CHẶN LƯỢT 12`** *(đặt lên ĐẦU [GOI-CHOT-LUOT-12.md](GOI-CHOT-LUOT-12.md))*.
+- **Tiêu chí khép bắt buộc:** **User đăng nhập được thật bằng cả Google lẫn SMS trên live `https://yubao.online`** (chọn tài khoản Google → quay về app vào đúng trạng thái đã đăng nhập, giữ phiên khi tải lại trang).
+
+### `UAT-BUG-005` — Đăng nhập SMS gửi mã thất bại + thông báo lỗi sai bản chất *(ƯU TIÊN #0 — MỚI BẮT `21:52–21:54 09/12`)*
+- **Thời điểm bắt:** `09/12/2026 · 21:52–21:54 (+07:00)` (User kiểm thực tế trên máy thật tại live **`a870568`**).
+- **Hiện tượng:** User thử đăng nhập bằng **số điện thoại (SMS OTP)** trên live `a870568` → **gửi mã SMS thất bại**, đồng thời **thông báo lỗi hiển thị trên màn hình sai bản chất** (không phản ánh đúng lý do thật khiến gửi mã thất bại).
+- **Màn hình / Dạng bài:** `AuthModal` (tab SĐT / SMS OTP) & `src/services/authService.ts` (`sendPhoneSmsOtp`, `RecaptchaVerifier`, `mapFirebaseError`).
+- **Tab chủ:** **Tab B + Tab A + Tab K + Gaia** *(rà mã lỗi Firebase thật trả về ở runtime, cấu hình Phone Auth / reCAPTCHA / billing trên Firebase Console, và sửa đúng luồng gửi + ánh xạ thông báo đúng bản chất)*.
+- **Trạng thái:** **`MỚI BẮT TRÊN LIVE a870568 (21:52–21:54 09/12) — ƯU TIÊN #0 CHẶN LƯỢT 12`** *(đặt lên ĐẦU [GOI-CHOT-LUOT-12.md](GOI-CHOT-LUOT-12.md))*.
+- **Tiêu chí khép bắt buộc:** **User đăng nhập được thật bằng cả Google lẫn SMS trên live `https://yubao.online`** (nhận mã OTP thật, nhập mã vào đúng tài khoản, và mọi nhánh lỗi còn lại phải báo đúng bản chất lỗi thật).
 
 ### `UAT-BUG-004` — Dạng bài `listen-tap`: nút gạt `Phiên âm` / `IPA` vô hiệu *(liên thông `MỚI-12C`)*
 - **Thời điểm bắt:** `09/12/2026 · 20:31 (+07:00)` (User bắt trực tiếp trên máy thật và đã xác nhận từ mã nguồn).
 - **Hiện tượng:** Khi đang làm dạng bài nghe ghép từ (**`listen-tap`**), bấm nút gạt **`Phiên âm: Bật / Tắt`** (hoặc **`IPA: Bật / Tắt`**) chỉ đổi màu/nhãn nút nhưng nội dung câu & các thẻ từ ghép bên dưới **không hề ẩn hay hiện phiên âm** (vô hiệu hoàn toàn).
-- **Tình trạng bản vá (`21:16` — ĐÃ VÁ TRÊN LOCAL, CHƯA LÊN LIVE):**
+- **Tình trạng bản vá (`21:56` — ĐÃ LÊN LIVE `a0a16c7d`):**
   - **Tab A (`903fa02f`):** bổ sung `bankTilePhonetics?: Record<string, string>` + `buildZhBankTilePhonetics()` & `buildLangBankTilePhonetics()` cho toàn bộ câu `listen-tap`/`word-bank`/`translate-to-target` trên cả 3 ngôn ngữ ZH/EN/JA.
   - **Tab B (`4a603a71` + `508eec7e`):** tạo `src/utils/langPhoneticLookup.ts`, nối phiên âm cho từng thẻ `[data-lwb-add]`/`[data-lwb-rm]` (`LangLessonScreen.ts`) & `[data-wb-pick]`/`[data-wb-remove]` (`DuoLessonScreen.ts`), đồng thời vá trọn `translate-to-target` & 100% khung đề `pattern-cloze` (`MỚI-12C`); `listenTapAndAllKindsPhoneticToggle.test.ts` (**3/3 PASS**).
-  - **Đường lên live đang bị chặn:** CI hiện **đỏ 3 run liên tiếp** sau `a870568` (đang dừng ở Bước `#17` Test 7 `MỚI-12G` & Bước `#18` `d2FeedbackAndPeekRespectToggle.test.ts:145`); đội **K + A** *(cùng B)* đang xử lý thông đường — nên bản vá `UAT-BUG-004` **chưa có trên `https://yubao.online`**.
+  - **Đã lên live:** `RUN #48325296452` (`TAB-K.md` `6ca67c33`) đã đưa `a0a16c7d` (chứa `4a603a71`/`508eec7e`/`903fa02f`) lên `https://yubao.online`.
 - **Màn hình / Dạng bài:** `LangLessonScreen.ts` & `DuoLessonScreen.ts` (3 ngôn ngữ ZH/EN/JA).
-- **Tab chủ:** **Tab B** *(`4a603a71`, `508eec7e`)* + **Tab A** *(`903fa02f`)* + **Tab K** *(đang thông đường CI)*.
-- **Trạng thái:** **`ĐÃ VÁ TRÊN LOCAL — CHƯA LÊN LIVE (DEPLOY ĐANG ĐỎ 3 RUN, K+A+B ĐANG THÔNG ĐƯỜNG)`**.
-- **Bằng chứng xác nhận đóng:** CI deploy xanh thật đưa `4a603a71`/`508eec7e` lên `https://yubao.online` + User xác nhận lại Mục `2B`/`3B`/`4B` trong [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md).
+- **Tab chủ:** **Tab B** *(`4a603a71`, `508eec7e`)* + **Tab A** *(`903fa02f`)* + **Tab K** *(`RUN #48325296452`)*.
+- **Trạng thái:** **`ĐÃ LÊN LIVE a0a16c7d — CHỜ USER KIỂM LẠI`**.
+- **Bằng chứng xác nhận đóng:** User xác nhận lại Mục `2B`/`3B`/`4B` trong [CHECKLIST-UAT-MAY-THAT.md](CHECKLIST-UAT-MAY-THAT.md) trên điện thoại thật.
 
 ---
 
