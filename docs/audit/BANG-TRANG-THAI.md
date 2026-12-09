@@ -169,7 +169,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-006 | Không có khu vực phụ huynh: 0 hồ sơ con, 0 báo cáo, 0 khoá nội dung (KP-06) | B |  | ĐÃ ĐÓNG |
 | DT2-007 | Giọng trẻ rời thiết bị tới server Apple/Google qua Web Speech API — không thông  | B |  | ĐÃ ĐÓNG |
 | DT2-008 | Tiếng Việt hướng dẫn/giải thích chưa theo chuẩn cho trẻ: 20% usageNoteVi chứa th | B |  | ĐÃ ĐÓNG |
-| DT2-009 | Thông báo lỗi đổ lỗi cho người dùng + văn hành chính trẻ không hiểu (KP-09) |  |  | CHƯA LÀM |
+| DT2-009 | Thông báo lỗi đổ lỗi cho người dùng + văn hành chính trẻ không hiểu (KP-09) | B | Đã viết lại toàn bộ thông báo lỗi mic/thu âm/ASR/AI tutor theo mẫu 3 phần không đổ lỗi (`GUARDRAIL_REFUSAL_VI`, `too-long`, `file-blocked`, `locked-out`, `cooldown` trong `aiGuardrail.ts`, kết hợp `recorder.ts` `YL-012/071` & `speechScore.ts`), gỡ 100% chuỗi quy lỗi/văn hành chính + `dt2009FriendlyErrors.test.ts` (2/2 PASS, quét tĩnh 0 vi phạm toàn `src/`) | CHỜ NGHIỆM THU |
 | DT2-010 | Chưa có hoạt động ôn ở nhà / worksheet in được từ từ yếu của con (KP-10) | A |  | ĐÃ ĐÓNG |
 | DT2-011 | Chưa có parent gate cho cài đặt nhạy cảm + chưa có trang "Dành cho phụ huynh" (K | B |  | ĐÃ ĐÓNG |
 | DT2-012 | Bật lại AI live cho hồ sơ trẻ mà chưa có bộ lọc an toàn trẻ em riêng (KP-12) |  |  | CHƯA LÀM |
@@ -178,7 +178,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-015 | 65 file gần khớp 0,80–0,92 — ánh xạ khả năng cao đúng nhưng chưa ai chốt | C |  | ĐÃ ĐÓNG |
 | DT2-016 | 15 file từ đơn ZH nghi đọc sai + 4 file chưa kết luận — chờ nghe người thật | C |  | CHỜ NGHIỆM THU *(Vòng 2 xong đủ 9/9: sinh lại 8 file FAIL + chốt 着 w2-055 theo Gaia giữ pinyin 'zhe', sửa gloss sang trợ từ trạng thái và sinh lại audio thanh nhẹ zhe thật tách từ 坐着; giữ nguyên 10 file PASS; bằng chứng Whisper+F0+loudness trong dt2-016-round2-regen-results.json)* |
 | DT2-017 | 4 IPA tiếng Anh sai xác nhận (gồm 1 ca mất 2 nguyên âm) | C |  | ĐÃ ĐÓNG |
-| DT2-018 | Ký hiệu ɒ chỉ xuất hiện đúng 1 lần trong toàn bộ dữ liệu |  |  | CHƯA LÀM |
+| DT2-018 | Ký hiệu ɒ chỉ xuất hiện đúng 1 lần trong toàn bộ dữ liệu | C |  | ĐANG LÀM |
 | DT2-019 | Cache audio/strokes không có trần + không xin quyền lưu bền (nối YL-039) | A |  | ĐÃ ĐÓNG |
 | DT2-020 | Font CJK vừa nặng vừa thiếu glyph; không có font Nhật | C |  | CHƯA LÀM |
 | DT2-021 | Dữ liệu stage tải nguyên khối dù bài chỉ dùng 6 từ |  |  | CHƯA LÀM |
@@ -197,7 +197,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-034 | Ký hiệu hàng ヴァ không thống nhất | C |  | ĐÃ ĐÓNG |
 | DT2-035 | Readings của 2 track phụ khai knownPercent = 100 phẳng ở 100% bài (giá trị giữ c | C |  | ĐÃ ĐÓNG |
 | DT2-036 | Kho câu ví dụ EN "loãng" ở cấp toàn kho: 8 khung chiếm 62% token, chỉ luân chuyể | C |  | CHƯA LÀM |
-| DT2-037 | Gloss không nhất quán đáng lo ở 19 nhóm headword (gồm 4 ca mâu thuẫn thật) | C |  | CHƯA LÀM |
+| DT2-037 | Gloss không nhất quán đáng lo ở 19 nhóm headword (gồm 4 ca mâu thuẫn thật) | C |  | ĐANG LÀM |
 | DT2-038 | 7 câu khuôn trích nguyên dạng từ điển viết thường cho 7 ngày trong tuần | C |  | CHỜ NGHIỆM THU *(đã viết hoa đủ 7 ngày Monday..Sunday ở content/en/stage-1/words.json & đồng bộ 7 key trong public/audio/en/manifest.json giữ 100% phủ audio; cắm cổng cứng checkEnWeekdayCapitalization)* |
 | DT2-039 | Phủ audio EN/JA sụp sau stage 1: câu ví dụ 5.346 câu gần như 0%, từ vựng stage 2 *(sinh full bằng Edge theo lệnh user 09/12; huỷ D-11)* | C |  | ĐÃ ĐÓNG |
 | DT2-040 | 66 file audio mồ côi + 16 mục manifest thừa trỏ tới text không còn tồn tại *(K đã shard header MP3 ZH/EN/JA + giữ 100% file + bắt MP3 hỏng gieo thử, không nới trần 60s)* | C |  | ĐÃ ĐÓNG |

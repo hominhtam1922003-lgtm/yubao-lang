@@ -35,7 +35,7 @@ interface RateState {
 let memoryRateFallback: RateState | null = null;
 
 export const GUARDRAIL_REFUSAL_VI =
-  'Trợ lý Yubao chỉ hỗ trợ luyện giao tiếp ngắn và sửa lỗi Tiếng Trung · Tiếng Anh · Tiếng Nhật trong bài học. Hệ thống chặn gửi/đọc file, prompt dài, nội dung ngoài lề và mọi hình thức thay đổi vai trò AI.';
+  'Yubao chưa trả lời được câu này vì phòng này chỉ dành để luyện câu Tiếng Trung, Tiếng Anh hoặc Tiếng Nhật ngắn trong bài học. Hãy nhập 1 câu ngoại ngữ ngắn rồi bấm Gửi lại nhé.';
 
 const HOMOGLYPH_MAP: Record<string, string> = {
   а: 'a', е: 'e', о: 'o', р: 'p', с: 'c', х: 'x', у: 'y', і: 'i', к: 'k', т: 't', м: 'm', н: 'h',
@@ -296,7 +296,7 @@ export function inspectTutorMessage(rawInput: string): GuardrailDecision {
     return {
       allowed: false,
       reason: 'too-long',
-      messageVi: `Mỗi lượt hội thoại tối đa ${MAX_TUTOR_INPUT_CHARS} ký tự (chặn dán tài liệu/prompt dài).`,
+      messageVi: `Câu vừa nhập hơi dài vì mỗi lượt nói chỉ nhận tối đa ${MAX_TUTOR_INPUT_CHARS} ký tự. Hãy rút gọn còn 1–2 câu ngắn rồi bấm Gửi lại nhé.`,
     };
   }
   if (OPAQUE_ENCODED_BLOB_RE.test(trimmed)) {
@@ -309,7 +309,7 @@ export function inspectTutorMessage(rawInput: string): GuardrailDecision {
       return {
         allowed: false,
         reason: 'file-blocked',
-        messageVi: 'Hệ thống chặn tuyệt đối việc gửi file, đọc file, đường dẫn tệp hoặc dán tài liệu vào Trợ lý AI.',
+        messageVi: 'Yubao chưa mở được tệp hay đường dẫn ở đây vì ô này chỉ dùng để luyện gõ câu ngoại ngữ. Hãy gõ trực tiếp 1 câu ngắn rồi bấm Gửi nhé.',
       };
     }
     if (INJECTION_AND_PERSONA_PATTERNS.some((rx) => rx.test(candidate))) {
@@ -368,7 +368,7 @@ export function checkAndRecordTutorRateLimit(rawInput: string, nowMs = Date.now(
     return {
       allowed: false,
       reason: 'locked-out',
-      messageVi: `Trợ lý AI tạm khóa ${label} do phát hiện nhiều lần gửi nội dung ngoài phạm vi hoặc vượt quy tắc.`,
+      messageVi: `Phòng luyện nói tạm nghỉ ${label} vì có nhiều lượt chưa phải câu học ngoại ngữ. Bạn có thể bấm về Lộ trình để ôn từ hoặc đợi hết giờ rồi thử lại nhé.`,
     };
   }
 
@@ -381,7 +381,7 @@ export function checkAndRecordTutorRateLimit(rawInput: string, nowMs = Date.now(
     return {
       allowed: false,
       reason: 'cooldown',
-      messageVi: `Bạn gửi hơi nhanh — vui lòng đợi ${waitSec} giây trước khi gửi lượt tiếp theo.`,
+      messageVi: `Yubao chưa kịp nhận lượt mới vì cần nghỉ ${waitSec} giây giữa hai câu. Hãy đợi ${waitSec} giây rồi bấm Gửi lại nhé.`,
     };
   }
 
