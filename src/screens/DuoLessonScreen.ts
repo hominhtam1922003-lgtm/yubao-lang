@@ -7,6 +7,7 @@ import {
   mountFreeProductionCard,
 } from '../components/FreeProductionCard';
 import { renderListeningCycleStepperHtml } from '../components/ListeningCycle4Step';
+import { mountSessionDiagnosticSummary } from '../components/SessionDiagnosticSummary';
 import { requestVoiceCloudGate } from '../components/VoiceConsentModal';
 import { parseHashRoute } from '../router';
 import { getAccessibilityPrefs } from '../services/accessibilityPrefs';
@@ -28,7 +29,13 @@ import {
   renderSessionRestScreenHtml,
 } from '../services/sessionTimerService';
 import { explainAnswerWithAi } from '../services/aiTutorService';
+import {
+  appendAttemptEvent,
+  buildSessionDiagnosticSummary,
+  listAttemptEventsForScope,
+} from '../services/attemptLogService';
 import { audioService } from '../services/audioPlayer';
+import type { AttemptLogRecord } from '../services/db';
 import {
   renderLiveMicMeterHtml,
   renderMicQualityAdviceHtml,
@@ -242,7 +249,10 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   let lessonWords: WordItem[] = [];
   let stageWordIndex = new Map<string, WordItem>();
   let stageWordsPool: WordItem[] = [];
+  let taughtZhPoolForDrill: WordItem[] = [];
   let topicGrammar: GrammarSpotlight | undefined;
+  const attemptSessionId = `zh-${opts.mode}-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+  const sessionAttemptEvents: AttemptLogRecord[] = [];
   let placementStageCorrect: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0 };
 
   if (opts.mode === 'unit' || opts.mode === 'legendary' || opts.mode === 'components') {
@@ -291,6 +301,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         recapWords,
       });
       const allowedPool = resolveTaughtWordPool(stageWords, taughtIds, topicWords);
+      taughtZhPoolForDrill = allowedPool;
       questions = buildComponentSession({
         topicId,
         topicWords,
@@ -340,6 +351,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         recapWords: [...fsrsDueWords, ...recapWords],
       });
       const allowedPool = resolveTaughtWordPool(stageWords, taughtIds, [...lessonWords, ...fsrsDueWords, ...recapWords]);
+      taughtZhPoolForDrill = allowedPool;
 
       questions = buildScaffoldedDuoSession({
         topicId,
@@ -856,6 +868,30 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     if (!isSeenAnswerRetry) {
       attemptCount += 1;
     }
+
+    // YL-145: Ghi sự kiện vào IndexedDB attemptLog TRƯỚC khi cập nhật theta để bảo toàn predictedP gốc
+    void appendAttemptEvent({
+      sessionId: attemptSessionId,
+      lang: 'zh',
+      itemId: q.sourceWord?.id ?? q.id,
+      wordId: q.sourceWord?.id,
+      kind: q.kind,
+      chosen: userAnswerRaw ?? (ok ? q.answer : ''),
+      expected: q.answer,
+      correct: ok,
+      responseMs,
+      diagTag,
+      diagCode,
+      detail: chosenOpt?.diagDetail,
+      untaught: isUntaughtError,
+      seenAnswerRetry: isSeenAnswerRetry,
+      confidenceTier: q.kind === 'quick-speak' ? 'low-asr-unverified' : 'verified',
+      promptPreview: q.sentenceHanzi ?? q.hanzi ?? q.promptVi,
+    })
+      .then((rec) => {
+        sessionAttemptEvents.push(rec);
+      })
+      .catch(() => {});
 
     const brainRes = recordBrainAttempt({
       lang: 'zh',
@@ -1383,6 +1419,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           }
         </div>
 
+        <div data-yl145-diagnostic-summary></div>
+
         ${
           opts.mode === 'unit' && !isPreschool && lessonWords.length > 0
             ? `<div data-yl153-free-prod-host></div>`
@@ -1419,6 +1457,17 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     shell.body.querySelector('[data-post-lesson-sync-dismiss]')?.addEventListener('click', () => {
       shell.body.querySelector('[data-post-lesson-safari-sync]')?.remove();
     });
+
+    const diagHost = shell.body.querySelector<HTMLElement>('[data-yl145-diagnostic-summary]');
+    if (diagHost) {
+      const historical = await listAttemptEventsForScope({ lang: 'zh' }).catch(() => [] as AttemptLogRecord[]);
+      const summary = buildSessionDiagnosticSummary(sessionAttemptEvents, historical);
+      mountSessionDiagnosticSummary(diagHost, {
+        summary,
+        taughtZhWords: taughtZhPoolForDrill.length > 0 ? taughtZhPoolForDrill : lessonWords,
+        isPreschool,
+      });
+    }
 
     const freeProdHost = shell.body.querySelector<HTMLElement>('[data-yl153-free-prod-host]');
     if (freeProdHost && opts.mode === 'unit' && !isPreschool && lessonWords.length > 0) {

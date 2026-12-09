@@ -7,6 +7,7 @@ import {
   mountFreeProductionCard,
 } from '../components/FreeProductionCard';
 import { renderListeningCycleStepperHtml } from '../components/ListeningCycle4Step';
+import { mountSessionDiagnosticSummary } from '../components/SessionDiagnosticSummary';
 import { requestVoiceCloudGate } from '../components/VoiceConsentModal';
 import { parseHashRoute } from '../router';
 import { getAccessibilityPrefs } from '../services/accessibilityPrefs';
@@ -29,7 +30,13 @@ import {
   renderSessionRestScreenHtml,
 } from '../services/sessionTimerService';
 import { explainAnswerWithAi } from '../services/aiTutorService';
+import {
+  appendAttemptEvent,
+  buildSessionDiagnosticSummary,
+  listAttemptEventsForScope,
+} from '../services/attemptLogService';
 import { audioService } from '../services/audioPlayer';
+import type { AttemptLogRecord } from '../services/db';
 import {
   renderLiveMicMeterHtml,
   renderMicQualityAdviceHtml,
@@ -187,6 +194,9 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   let totalSteps = 1;
   let introWords: LangVocabItem[] = [];
   let questions: LangQuestion[] = [];
+  let taughtLangPoolForDrill: LangVocabItem[] = [];
+  const attemptSessionId = `${lang}-${opts.mode}-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
+  const sessionAttemptEvents: AttemptLogRecord[] = [];
 
   const brainPlan = getAdaptiveSessionPlan(lang);
   if (opts.mode === 'unit' || opts.mode === 'legendary') {
@@ -211,6 +221,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       currentStepWords: currentUnitPriorWords,
     });
     const allowedPool = resolveLangTaughtWordPool(allWords, taughtIds, currentUnitPriorWords);
+    taughtLangPoolForDrill = allowedPool;
     questions = buildLangLessonSession({
       lang,
       unit,
@@ -761,6 +772,30 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       attemptCount += 1;
     }
 
+    // YL-145: Ghi sự kiện vào IndexedDB attemptLog TRƯỚC khi cập nhật theta để bảo toàn predictedP gốc
+    void appendAttemptEvent({
+      sessionId: attemptSessionId,
+      lang,
+      itemId: q.sourceWord?.id ?? q.id,
+      wordId: q.sourceWord?.id,
+      kind: q.kind,
+      chosen: userRaw ?? (ok ? q.answer : ''),
+      expected: q.answer,
+      correct: ok,
+      responseMs,
+      diagTag,
+      diagCode,
+      detail: chosenOpt?.diagDetail,
+      untaught: isUntaughtError,
+      seenAnswerRetry: isSeenAnswerRetry,
+      confidenceTier: q.kind === 'quick-speak' ? 'low-asr-unverified' : 'verified',
+      promptPreview: q.sentenceTarget ?? q.targetText ?? q.promptVi,
+    })
+      .then((rec) => {
+        sessionAttemptEvents.push(rec);
+      })
+      .catch(() => {});
+
     const brainRes = recordBrainAttempt({
       lang,
       questionKind: q.kind,
@@ -1172,6 +1207,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           }
         </div>
 
+        <div data-yl145-diagnostic-summary></div>
+
         ${
           opts.mode === 'unit' && !isPreschool
             ? `<div data-yl153-free-prod-host></div>`
@@ -1211,6 +1248,17 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     shell.body.querySelector('[data-post-lesson-sync-dismiss]')?.addEventListener('click', () => {
       shell.body.querySelector('[data-post-lesson-safari-sync]')?.remove();
     });
+
+    const diagHost = shell.body.querySelector<HTMLElement>('[data-yl145-diagnostic-summary]');
+    if (diagHost) {
+      const historical = await listAttemptEventsForScope({ lang }).catch(() => [] as AttemptLogRecord[]);
+      const summary = buildSessionDiagnosticSummary(sessionAttemptEvents, historical);
+      mountSessionDiagnosticSummary(diagHost, {
+        summary,
+        taughtLangWords: taughtLangPoolForDrill.length > 0 ? taughtLangPoolForDrill : introWords,
+        isPreschool,
+      });
+    }
 
     const freeProdHost = shell.body.querySelector<HTMLElement>('[data-yl153-free-prod-host]');
     if (freeProdHost && opts.mode === 'unit' && !isPreschool) {
