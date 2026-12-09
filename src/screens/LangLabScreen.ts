@@ -754,7 +754,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
           </section>
 
           <section class="clay-card" style="padding:18px;">
-            <h3 style="margin:0 0 8px;font-size:16px;color:var(--ac-ink);">7 Cặp tối thiểu độ dài kinh điển (N5–N4 · chạm để nghe)</h3>
+            <h3 style="margin:0 0 8px;font-size:16px;color:var(--ac-ink);">7 Cặp tối thiểu độ dài kinh điển (Chặng 1–3 · chạm để nghe)</h3>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;">
               ${CURATED_JA_DURATION_MINIMAL_PAIRS.map(
                 (pair) => `
@@ -966,7 +966,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
     const topHeader = `
       <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
         <div>
-          <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Phòng 100 Kanji & Âm Hán–Việt (JLPT N5–N4)</h1>
+          <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Phòng 100 Kanji & Âm Hán–Việt (Chặng 1–3)</h1>
           <div style="font-size:14px;color:var(--ac-muted);">Học Kanji nhanh gấp 3 lần bằng âm Hán–Việt kết hợp Onyomi, Kunyomi, ô Mễ Tự Cách và kiểm tra phản xạ.</div>
         </div>
         <span class="yw-room-pill">Đã nắm ${masteredKanjiCount}/${JAPANESE_KANJI_CARDS.length} chữ</span>
@@ -1000,7 +1000,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
         quizHtml = `
           <section class="clay-card" style="padding:26px;max-width:600px;margin:0 auto;text-align:center;">
             <div style="display:flex;justify-content:space-between;margin-bottom:12px;">
-              <span class="yw-room-pill">Chữ ${kjQIdx + 1}/${kjQuiz.length} · JLPT ${cur.jlpt}</span>
+              <span class="yw-room-pill">Chữ ${kjQIdx + 1}/${kjQuiz.length} · ${cur.jlpt === 'N5' ? 'Cơ bản (Chặng 1–2)' : 'Mở rộng (Chặng 3)'}</span>
               <span style="font-weight:800;color:var(--ac-brand-text);">Đúng: ${kjQScore}</span>
             </div>
             <div lang="ja" class="ja-text" style="font-size:78px;line-height:1.15;color:var(--ac-ink);margin:8px 0;">${escapeHtml(cur.char)}</div>
@@ -1100,7 +1100,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
 
           <div style="flex:1;min-width:240px;">
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-              <span class="yw-room-pill">JLPT ${selectedKanji.jlpt}</span>
+              <span class="yw-room-pill">${selectedKanji.jlpt === 'N5' ? 'Cơ bản (Chặng 1–2)' : 'Mở rộng (Chặng 3)'}</span>
               <span class="chip">Hán–Việt: <strong>${escapeHtml(selectedKanji.hanViet)}</strong></span>
               <span class="chip">${escapeHtml(selectedKanji.radicalVi)}</span>
             </div>
@@ -1144,8 +1144,8 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
             ${(
               [
                 ['all', 'Tất cả'],
-                ['N5', 'JLPT N5'],
-                ['N4', 'JLPT N4'],
+                ['N5', 'Cơ bản (Chặng 1–2)'],
+                ['N4', 'Mở rộng (Chặng 3)'],
                 ['todo', 'Chưa thuộc'],
               ] as const
             )
