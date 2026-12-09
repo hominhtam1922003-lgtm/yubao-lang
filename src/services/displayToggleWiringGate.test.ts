@@ -17,6 +17,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ENGLISH_COURSE } from '../data/lang/englishCourse';
 import { JAPANESE_COURSE } from '../data/lang/japaneseCourse';
+import { startRouter, stopRouter, waitForRouterIdle } from '../router';
 import { renderDuoLessonScreen } from '../screens/DuoLessonScreen';
 import { renderLangLessonScreen } from '../screens/LangLessonScreen';
 import { clearAllDbStores, resetDbHandle } from './db';
@@ -317,6 +318,7 @@ describe('Cổng nối dây nút gạt hiển thị 3 ngôn ngữ (ZH Pinyin · 
   });
 
   afterEach(() => {
+    stopRouter();
     document.querySelectorAll('.feedback-bar, .yw-guidebook-modal').forEach((e) => e.remove());
     vi.restoreAllMocks();
     document.body.innerHTML = '';
@@ -648,4 +650,235 @@ describe('Cổng nối dây nút gạt hiển thị 3 ngôn ngữ (ZH Pinyin · 
     expect(brokenAudit.missingBranches).toContain('DuoLessonScreen:listen-hanzi(missing-effectiveShowPy)');
     expect(brokenAudit.missingBranches).toContain('LangLessonScreen:listen-target(missing-effHints)');
   });
+
+  it('5. Lớp lỗi (a): giữ đúng trạng thái nút gạt Tắt ngay cả trong khung PHẢN HỒI sau khi trả lời (ZH Pinyin · EN IPA · JA Romaji)', async () => {
+    const realNow = Date.now.bind(Date);
+    let offset = 0;
+    vi.spyOn(Date, 'now').mockImplementation(() => realNow() + offset);
+    const bump = () => {
+      offset += 2500;
+    };
+
+    const enStage1 = JSON.parse(
+      fs.readFileSync(path.resolve(REPO_ROOT, 'content/en/stage-1/words.json'), 'utf8'),
+    ) as Array<{ phonetic?: string }> | { words?: Array<{ phonetic?: string }> };
+    const enExtraWords = Array.isArray(enStage1) ? enStage1 : (enStage1.words ?? []);
+    const allRealIpa = new Set<string>(
+      [
+        ...ENGLISH_COURSE.units.flatMap((u) => u.words.map((w) => w.phonetic?.trim() ?? '')),
+        ...enExtraWords.map((w) => w.phonetic?.trim() ?? ''),
+      ].filter((p) => p.startsWith('/') && p.endsWith('/') && p.length >= 3),
+    );
+
+    const jaStage1 = JSON.parse(
+      fs.readFileSync(path.resolve(REPO_ROOT, 'content/ja/stage-1/words.json'), 'utf8'),
+    ) as Array<{ phonetic?: string }> | { words?: Array<{ phonetic?: string }> };
+    const jaExtraWords = Array.isArray(jaStage1) ? jaStage1 : (jaStage1.words ?? []);
+    const allRealRomaji = new Set<string>(
+      [
+        ...JAPANESE_COURSE.units.flatMap((u) => u.words.map((w) => w.phonetic?.trim() ?? '')),
+        ...jaExtraWords.map((w) => w.phonetic?.trim() ?? ''),
+      ].filter((p) => p.length >= 3 && /^[a-z][a-z\s'-]+$/i.test(p)),
+    );
+
+    // (a1) ZH: gạt Pinyin Tắt -> trả lời -> .feedback-bar xuất hiện nhưng Pinyin KHÔNG được tự bật lại!
+    window.location.hash = '#/duo/unit/1/1?autostart=1';
+    const cZh = await renderDuoLessonScreen(root, { mode: 'unit', topicId: 1, lessonIndex: 1 });
+    try {
+      const pyBtn = root.querySelector<HTMLButtonElement>('[data-duo-toggle-py]');
+      expect(pyBtn).not.toBeNull();
+      if (pyBtn?.textContent?.includes('Bật')) pyBtn.click();
+      expect(root.querySelector('[data-duo-toggle-py]')?.textContent).toContain('Pinyin: Tắt');
+      expect(root.querySelectorAll('.pinyin').length).toBe(0);
+
+      for (let attempt = 0; attempt < 4 && !document.querySelector('.feedback-bar'); attempt++) {
+        bump();
+        const opt = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-duo-opt]')).find((b) => !b.disabled);
+        opt?.click();
+        await flush(20);
+      }
+      const fbBar = document.querySelector<HTMLElement>('.feedback-bar');
+      expect(fbBar).not.toBeNull();
+      expect(root.querySelector('[data-duo-toggle-py]')?.textContent).toContain('Pinyin: Tắt');
+      // Nút đang Tắt => Pinyin trên thẻ câu hỏi & khung phản hồi KHÔNG được tự hiện lại
+      expect(root.querySelectorAll('.pinyin').length).toBe(0);
+      expect(fbBar?.querySelectorAll('.pinyin').length ?? 0).toBe(0);
+    } finally {
+      cZh();
+      document.querySelectorAll('.feedback-bar').forEach((e) => e.remove());
+    }
+
+    // (a2) EN: gạt IPA Tắt -> trả lời -> khung phản hồi & câu hỏi KHÔNG được tự bật lại IPA /.../
+    window.location.hash = '#/en/lesson/1/1?autostart=1';
+    const cEn = await renderLangLessonScreen(root, { lang: 'en', mode: 'unit', unitId: 1, stepIndex: 1 });
+    try {
+      const ipaBtn = root.querySelector<HTMLButtonElement>('[data-ls-hints]');
+      expect(ipaBtn).not.toBeNull();
+      if (ipaBtn?.textContent?.includes('Bật')) ipaBtn.click();
+      expect(root.querySelector('[data-ls-hints]')?.textContent).toContain('IPA: Tắt');
+
+      for (let attempt = 0; attempt < 4 && !document.querySelector('.feedback-bar'); attempt++) {
+        bump();
+        const opt = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-ls-opt]')).find((b) => !b.disabled);
+        opt?.click();
+        await flush(20);
+      }
+      const fbBar = document.querySelector<HTMLElement>('.feedback-bar');
+      expect(fbBar).not.toBeNull();
+      expect(root.querySelector('[data-ls-hints]')?.textContent).toContain('IPA: Tắt');
+      const stageTxt = root.querySelector('.ac-question-stage')?.textContent ?? '';
+      const fbTxt = fbBar?.textContent ?? '';
+      expect(Array.from(allRealIpa).filter((ipa) => stageTxt.includes(ipa))).toEqual([]);
+      expect(Array.from(allRealIpa).filter((ipa) => fbTxt.includes(ipa))).toEqual([]);
+    } finally {
+      cEn();
+      document.querySelectorAll('.feedback-bar').forEach((e) => e.remove());
+    }
+
+    // (a3) JA: gạt Phiên âm Tắt -> trả lời -> khung phản hồi & câu hỏi KHÔNG được tự bật lại Romaji
+    window.location.hash = '#/ja/lesson/1/1?autostart=1';
+    const cJa = await renderLangLessonScreen(root, { lang: 'ja', mode: 'unit', unitId: 1, stepIndex: 1 });
+    try {
+      const jaBtn = root.querySelector<HTMLButtonElement>('[data-ls-hints]');
+      expect(jaBtn).not.toBeNull();
+      if (jaBtn?.textContent?.includes('Bật')) jaBtn.click();
+      expect(root.querySelector('[data-ls-hints]')?.textContent).toContain('Phiên âm: Tắt');
+
+      for (let attempt = 0; attempt < 4 && !document.querySelector('.feedback-bar'); attempt++) {
+        bump();
+        const opt = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-ls-opt]')).find((b) => !b.disabled);
+        opt?.click();
+        await flush(20);
+      }
+      const fbBar = document.querySelector<HTMLElement>('.feedback-bar');
+      expect(fbBar).not.toBeNull();
+      expect(root.querySelector('[data-ls-hints]')?.textContent).toContain('Phiên âm: Tắt');
+      const leafTexts = Array.from(
+        root.querySelectorAll<HTMLElement>('.ac-question-stage .yw-transcript-box div, .ac-question-stage [data-ls-opt] span'),
+      )
+        .map((el) => el.textContent?.trim() ?? '')
+        .filter(Boolean);
+      const leakedRomaji = leafTexts.filter((t) => allRealRomaji.has(t.split('·')[0]?.trim() ?? ''));
+      expect(leakedRomaji).toEqual([]);
+    } finally {
+      cJa();
+      document.querySelectorAll('.feedback-bar').forEach((e) => e.remove());
+    }
+  }, 20000);
+
+  it('6. Lớp lỗi (b): nút khôi phục trên màn hình lỗi ("Về Lộ trình học") bấm được thật và thoát hẳn trạng thái lỗi', async () => {
+    // Gieo lỗi tải nội dung thật ở lượt vào bài 1 -> màn hình báo lỗi "Lỗi tải nội dung bài học" kèm nút "Về Lộ trình học"
+    let failContentOnce = true;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const rawUrl = typeof input === 'string' ? input : input.toString();
+        const urlPath = decodeURIComponent(rawUrl.replace(/^https?:\/\/[^/]+/, '').split('?')[0]).replace(/^\/+/, '');
+        if (failContentOnce && urlPath.startsWith('content/')) {
+          return new Response('Injected 500 error', { status: 500 });
+        }
+        for (const abs of [path.resolve(REPO_ROOT, urlPath), path.resolve(REPO_ROOT, 'public', urlPath)]) {
+          if (fs.existsSync(abs) && fs.statSync(abs).isFile()) {
+            return new Response(fs.readFileSync(abs, 'utf8'), {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' },
+            });
+          }
+        }
+        return new Response('Not Found', { status: 404 });
+      }),
+    );
+
+    // Dùng Chủ đề 2 (`#/duo/unit/2/1`) để buộc tải qua mạng `content/stage-1/*.json` (không đi đường chunk Topic 1 đóng sẵn)
+    window.location.hash = '#/duo/unit/2/1?autostart=1';
+    await startRouter(root);
+    await waitForRouterIdle();
+
+    expect(root.textContent).toMatch(/Lỗi tải nội dung|Không tải được màn hình/);
+    const recoveryEl = Array.from(root.querySelectorAll<HTMLElement>('a, button')).find((el) =>
+      /Về Lộ trình học|Thử tải lại/i.test(el.textContent ?? ''),
+    );
+    expect(recoveryEl).toBeTruthy();
+
+    // Khôi phục mạng rồi bấm thật vào nút "Về Lộ trình học"
+    failContentOnce = false;
+    const prevHash = window.location.hash;
+    recoveryEl!.click();
+    // Trong happy-dom, click <a href="#/..."> không tự đổi location.hash nếu không bị preventDefault -> đồng bộ hash như trình duyệt thật nếu href hợp lệ
+    const hrefAttr = recoveryEl!.getAttribute('href');
+    if (hrefAttr && hrefAttr.startsWith('#/') && window.location.hash === prevHash && hrefAttr !== prevHash) {
+      window.location.hash = hrefAttr;
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    }
+    await waitForRouterIdle();
+
+    expect(window.location.hash).toMatch(/^#\/(path|(en|ja)\/path)$/);
+    expect(root.textContent).not.toContain('Lỗi tải nội dung bài học');
+    expect(root.textContent).not.toContain('Không tải được màn hình');
+
+    // Kiểm thêm ca lỗi ngay khi ĐANG ở đúng `#/path` (bấm lại "Về Lộ trình học" cùng hash không được chết!)
+    root.innerHTML = `
+      <div class="clay-card">
+        <h2>Không tải được màn hình</h2>
+        <p>Lỗi giả lập tại #/path</p>
+        <a href="#/path" class="btn btn-comm">Về Lộ trình học</a>
+      </div>
+    `;
+    const sameHashBtn = root.querySelector<HTMLAnchorElement>('a[href="#/path"]');
+    expect(sameHashBtn).not.toBeNull();
+    sameHashBtn!.click();
+    await waitForRouterIdle();
+    expect(root.textContent).not.toContain('Không tải được màn hình');
+    expect(root.textContent).not.toContain('Lỗi giả lập tại #/path');
+  }, 20000);
+
+  it('7. Lớp lỗi (c): nút quay lại (✕) phải quay về đúng mục vừa ở, không mặc định cứng về #/path', async () => {
+    // Luồng 1 (ZH): đang ở #/review -> mở #/duo/mistakes -> bấm nút quay lại (✕) phải về đúng #/review
+    window.location.hash = '#/review';
+    await startRouter(root);
+    await waitForRouterIdle();
+    expect(root.dataset.route).toBe('#/review');
+
+    window.location.hash = '#/duo/mistakes';
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    await waitForRouterIdle();
+    expect(root.dataset.route).toBe('#/duo/mistakes');
+
+    const backBtnZh = root.querySelector<HTMLElement>('a.ac-exit-btn, button.ac-exit-btn, [aria-label="Quay lại"]');
+    expect(backBtnZh).not.toBeNull();
+    const backHrefZh = backBtnZh!.getAttribute('href');
+    if (backHrefZh && backHrefZh.startsWith('#/')) {
+      expect(backHrefZh).toBe('#/review');
+      window.location.hash = backHrefZh;
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    } else {
+      backBtnZh!.click();
+    }
+    await waitForRouterIdle();
+    expect(window.location.hash).toBe('#/review');
+
+    // Luồng 2 (EN): đang ở #/profile -> mở #/en/mistakes -> bấm nút quay lại (✕) phải về đúng #/profile
+    window.location.hash = '#/profile';
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    await waitForRouterIdle();
+    expect(root.dataset.route).toBe('#/profile');
+
+    window.location.hash = '#/en/mistakes';
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    await waitForRouterIdle();
+    expect(root.dataset.route).toBe('#/en/mistakes');
+
+    const backBtnEn = root.querySelector<HTMLElement>('a.ac-exit-btn, button.ac-exit-btn, [aria-label="Quay lại"]');
+    expect(backBtnEn).not.toBeNull();
+    const backHrefEn = backBtnEn!.getAttribute('href');
+    if (backHrefEn && backHrefEn.startsWith('#/')) {
+      expect(backHrefEn).toBe('#/profile');
+      window.location.hash = backHrefEn;
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    } else {
+      backBtnEn!.click();
+    }
+    await waitForRouterIdle();
+    expect(window.location.hash).toBe('#/profile');
+  }, 20000);
 });
