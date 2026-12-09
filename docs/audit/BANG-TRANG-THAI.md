@@ -31,7 +31,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-023 | Từ đa âm gộp nghĩa của âm đọc khác vào gloss (12 mục xác nhận — lỗi theo LỚP, cậ |  |  | CHƯA LÀM |
 | YL-024 | 脚 và 腿 cùng gloss "chân" trong cùng stage 3 | C |  | CHỜ NGHIỆM THU *(đã tách nghĩa rõ: 脚 w3-180 = "bàn chân" vs 腿 w3-211 = "cẳng chân, đùi" + mnemonic phân biệt + hard gate checkZhGlossSafety)* |
 | YL-025 | Gloss 感冒 w4-064 "hứng thú (với cái gì)" gây hiểu sai | C |  | CHỜ NGHIỆM THU *(đã sửa 感冒 w4-064 về nghĩa đúng "cảm lạnh, cảm cúm" ở meaningVi & mnemonic + hard gate checkZhGlossSafety)* |
-| YL-026 | Đa đáp án thật do sense-overlap chưa được lọc (ZH 41% từ có nguy cơ) | A |  | ĐANG LÀM *(lọc cứng sense-overlap trong pickSmartDistractors, pickSmartLangDistractors, match-pairs & mockExamGenerator)* |
+| YL-026 | Đa đáp án thật do sense-overlap chưa được lọc (ZH 41% từ có nguy cơ) | A |  | CHỜ NGHIỆM THU *(lọc cứng detectSenseOverlap trong pickSmartDistractors ZH, pickSmartLangDistractors EN/JA, match-pairs & mockExamGenerator, không rò ngoài allowedPool + yl026SenseOverlapFilter.test.ts 3/3 PASS: 0 sense-overlap toàn kho 4 chặng × 3 ngôn ngữ & wave1EngineGuards leakage=0 PASS)* |
 | YL-027 | Đáp án nhiễu quá dễ đoán qua 3 kênh rò | A |  | CHỜ NGHIỆM THU *(distractorBalance.ts: normalizeOptionGlossForChoice + inferCoarsePos + computeDistractorBalanceScore nối vào pickSmartDistractors ZH & pickSmartLangDistractors EN/JA + yl099AntiGamingDistractors.test.ts 300 câu PASS: attacker độ dài <=33%, tỷ số <=1.45, POS >=65% ZH/EN & >=60% JA, leakage=0)* |
 | YL-028 | Pinyin mâu thuẫn nội bộ (5 ca) + 2 ca dính âm tiết/vi phạm vị trí dấu thanh | C |  | CHỜ NGHIỆM THU *(Trả lại lần 2 đã xử dứt: 24 token dính ở mnemonic/cultureTipVi/usageNoteVi + 4 answer chép chính tả BCT stage-2 đều đã sạch; cổng verify-content-readings.mjs mở rộng quét đệ quy MỌI trường chuỗi ZH -> 0 lỗi)* |
 | YL-029 | Romaji JA không nhất quán ở mẫu っち (3 kiểu cho cùng một mẫu) | C |  | ĐÃ ĐÓNG |
@@ -109,7 +109,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-102 | Không có kiểm tra trì hoãn — tưởng đã thuộc vì mới ôn xong | A |  | ĐÃ ĐÓNG |
 | YL-103 | Dạy ngữ pháp sai phạm vi áp dụng — đúng mẫu câu, sai điều kiện dùng |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-104 | Câu mẫu/collocation không tự nhiên do dịch máy, ghép từ theo từ điển |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
-| YL-105 | Không dạy phân biệt từ gần nghĩa — người học dùng lẫn từ đồng/trường nghĩa |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-105 | Không dạy phân biệt từ gần nghĩa — người học dùng lẫn từ đồng/trường nghĩa |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt; Tab A đã xong phần engine lọc sense-overlap ở YL-026; phần nội dung gloss/usageNoteVi YL-024/DT2-037/DT2-042/YL-151 thuộc C)* |
 | YL-106 | Tab bị iOS Safari giết giữa buổi khi phát audio kèm phân tích F0 (jetsam; con số |  |  | ĐÃ ĐÓNG *(chấp nhận rủi ro — Gaia duyệt theo uỷ quyền của user 09/12/2026, đã rà từng mã)* |
 | YL-107 | Tải kho audio lớn làm nghẽn mạng 3G/4G, tốn cước người học (số file đúng: 8.463  |  |  | ĐÃ RÚT |
 | YL-108 | Mạng rớt giữa buổi làm phiên dở dang, đáp án/điểm không được ghi |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
@@ -201,7 +201,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-038 | 7 câu khuôn trích nguyên dạng từ điển viết thường cho 7 ngày trong tuần | C |  | CHƯA LÀM |
 | DT2-039 | Phủ audio EN/JA sụp sau stage 1: câu ví dụ 5.346 câu gần như 0%, từ vựng stage 2 *(sinh full bằng Edge theo lệnh user 09/12; huỷ D-11)* | C |  | ĐÃ ĐÓNG |
 | DT2-040 | 66 file audio mồ côi + 16 mục manifest thừa trỏ tới text không còn tồn tại *(K đã shard header MP3 ZH/EN/JA + giữ 100% file + bắt MP3 hỏng gieo thử, không nới trần 60s)* | C |  | ĐÃ ĐÓNG |
-| DT2-041 | 4 ca lỗi dịch thật ở lớp dịch VI của ZH (gồm ca sai số tiền 500 → "ba nghìn tệ") | C |  | ĐANG LÀM |
+| DT2-041 | 4 ca lỗi dịch thật ở lớp dịch VI của ZH (gồm ca sai số tiền 500 → "ba nghìn tệ") | C |  | CHỜ NGHIỆM THU *(đã sửa đủ 4 ca: 五百→"năm trăm tệ" ở nang-cao/stage-2/lessons.json, 2 ca sót chữ Hán 收款→"thu tiền" ở bct/stage-2 readings & words, 初一→"lớp bảy" ở stage-4/words.json + cắm cổng cứng checkZhViTranslationClean chặn CJK lọt vào bản dịch VI)* |
 | DT2-042 | Hai kho từ EN trùng khái niệm không phối hợp: 16 cặp xác nhận cứng, không trường | C |  | CHƯA LÀM |
 | DT2-043 | Kho câu ví dụ JA bị MỘT khung duy nhất chiếm 49,9% — chỉ luân chuyển 13 types xu | C |  | CHƯA LÀM |
 | DT2-044 | 27 từ mang giá trị tần suất sentinel (1.000.000 / 9.999) do tra corpus trượt | C |  | CHƯA LÀM |

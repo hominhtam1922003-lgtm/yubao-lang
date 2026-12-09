@@ -198,7 +198,7 @@ function extractMeaningSenses(meaningVi: string): { phrases: Set<string>; tokens
     clean
       .split(/[,;/·]+/)
       .map((s) => s.trim())
-      .filter((s) => s.length >= 2),
+      .filter((s) => s.length >= 1),
   );
   const tokens = new Set<string>();
   for (const ph of phrases) {

@@ -16,6 +16,7 @@ import {
 } from './distractorBalance';
 import {
   analyzeLangDistractorRelation,
+  detectSenseOverlap,
   inferPrebakedLangOptionDiag,
   type DistractorRelationInfo,
   type DistractorRelationTag,
@@ -680,11 +681,12 @@ export function pickSmartLangDistractors(
   seed: number,
   avoidHomophones = false,
   allowedPool?: LangVocabItem[],
-  opts?: { lang?: LangCode; allowUntaughtFallback?: boolean },
+  opts?: { lang?: LangCode; allowUntaughtFallback?: boolean; avoidSenseOverlap?: boolean },
 ): ScoredLangDistractor[] {
   const prefIds = new Set(preferredPool.map((w) => w.id));
   const lang: LangCode =
     opts?.lang ?? (target.reading || /[\u3040-\u30ff\u4e00-\u9fff]/.test(target.text) ? 'ja' : 'en');
+  const avoidSenseOverlap = opts?.avoidSenseOverlap ?? true;
   const targetPhonetic = (target.phonetic || '').trim().toLowerCase();
   const targetReading = (target.reading ?? '').trim().toLowerCase();
 
@@ -694,8 +696,14 @@ export function pickSmartLangDistractors(
   const usedText = new Set<string>([target.text.trim().toLowerCase()]);
   const usedPhonetic = new Set<string>(targetPhonetic ? [targetPhonetic] : []);
   const usedReading = new Set<string>(targetReading ? [targetReading] : []);
+  const chosenMeanings: string[] = [target.meaningVi];
 
-  const selectFrom = (source: LangVocabItem[], needed: number, untaught: boolean): ScoredLangDistractor[] => {
+  const selectFrom = (
+    source: LangVocabItem[],
+    needed: number,
+    untaught: boolean,
+    enforceSenseFilter: boolean,
+  ): ScoredLangDistractor[] => {
     if (needed <= 0) return [];
     // Tiền lọc nhanh khi kho > 140 từ để tránh duyệt toàn bộ 1.300 từ ở Stage 3–4 (vẫn giữ 100% preferredPool + cùng unitId)
     let scanSource = source;
@@ -734,6 +742,9 @@ export function pickSmartLangDistractors(
         const wr = (w.reading ?? '').trim().toLowerCase();
         if ((wp && usedPhonetic.has(wp)) || (wr && usedReading.has(wr))) continue;
       }
+      if (enforceSenseFilter && chosenMeanings.some((m) => detectSenseOverlap(m, w.meaningVi))) {
+        continue;
+      }
       combined.push(w);
     }
 
@@ -765,12 +776,14 @@ export function pickSmartLangDistractors(
       const wr = (item.w.reading ?? '').trim().toLowerCase();
       if (usedMean.has(mKey) || usedMean.has(nmKey) || usedText.has(tKey)) continue;
       if (avoidHomophones && ((wp && usedPhonetic.has(wp)) || (wr && usedReading.has(wr)))) continue;
+      if (enforceSenseFilter && chosenMeanings.some((m) => detectSenseOverlap(m, item.w.meaningVi))) continue;
       usedIds.add(item.w.id);
       usedMean.add(mKey);
       usedMean.add(nmKey);
       usedText.add(tKey);
       if (wp) usedPhonetic.add(wp);
       if (wr) usedReading.add(wr);
+      chosenMeanings.push(item.w.meaningVi);
       out.push({ ...item.w, relation: item.relation });
     }
     return out;
@@ -778,12 +791,19 @@ export function pickSmartLangDistractors(
 
   const hasAllowed = Array.isArray(allowedPool) && allowedPool.length > 0;
   const primarySource = hasAllowed ? allowedPool : [...preferredPool, ...fallbackPool];
-  const out = selectFrom(primarySource, count, false);
+  const out = selectFrom(primarySource, count, false, avoidSenseOverlap);
+  // Chỉ nới lỏng lọc sense-overlap bên trong CHÍNH primarySource khi bể quá nhỏ (không rò ngoài allowedPool — YL-002)
+  if (avoidSenseOverlap && out.length < count) {
+    out.push(...selectFrom(primarySource, count - out.length, false, false));
+  }
 
   if (hasAllowed && opts?.allowUntaughtFallback === true && out.length < count) {
     const allowedIds = new Set(allowedPool.map((w) => w.id));
     const fallbackOnly = fallbackPool.filter((w) => !allowedIds.has(w.id));
-    out.push(...selectFrom(fallbackOnly, count - out.length, true));
+    out.push(...selectFrom(fallbackOnly, count - out.length, true, avoidSenseOverlap));
+    if (avoidSenseOverlap && out.length < count) {
+      out.push(...selectFrom(fallbackOnly, count - out.length, true, false));
+    }
   }
 
   return out;
@@ -927,7 +947,7 @@ export function buildLangLessonSession(params: {
     }
   });
 
-  // 3: Ghép cặp 4x2 (lọc trùng nghĩa tiếng Việt để 0 mơ hồ)
+  // 3: Ghép cặp 4x2 (lọc trùng nghĩa tiếng Việt & chồng lấn nghĩa sense-overlap để 0 mơ hồ — YL-026)
   const pairList: LangVocabItem[] = [];
   const seenMpTarget = new Set<string>();
   const seenMpVi = new Set<string>();
@@ -936,6 +956,7 @@ export function buildLangLessonSession(params: {
     const tk = w.text.trim().toLowerCase();
     const vk = w.meaningVi.trim().toLowerCase();
     if (seenMpTarget.has(tk) || seenMpVi.has(vk)) continue;
+    if (pairList.some((prev) => detectSenseOverlap(prev.meaningVi, w.meaningVi))) continue;
     seenMpTarget.add(tk);
     seenMpVi.add(vk);
     pairList.push(w);

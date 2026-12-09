@@ -17,6 +17,7 @@ import {
 } from './distractorBalance';
 import {
   analyzeZhDistractorRelation,
+  detectSenseOverlap,
   inferPrebakedZhOptionDiag,
   normalizeExactPinyinKey,
   type DistractorRelationInfo,
@@ -659,12 +660,15 @@ export function pickSmartDistractors(
   allowedPool?: WordItem[],
   opts?: {
     avoidHomophones?: boolean;
+    /** Lọc cứng nhiễu chồng lấn nghĩa tiếng Việt (sense-overlap) chống đa đáp án thật (mặc định true — YL-026). */
+    avoidSenseOverlap?: boolean;
     lookalikeIndex?: Map<string, Set<string>>;
     allowUntaughtFallback?: boolean;
   },
 ): ScoredWordDistractor[] {
   const topicSet = new Set(topicWords.map((w) => w.id));
   const avoidHomophones = opts?.avoidHomophones ?? preferPhonetic;
+  const avoidSenseOverlap = opts?.avoidSenseOverlap ?? true;
   const targetExactPy = normalizeExactPinyinKey(target.pinyin);
   const targetMeaning = target.meaningVi.trim().toLowerCase();
   const targetNormMeaning = normalizeOptionGlossForChoice(target.meaningVi).trim().toLowerCase();
@@ -673,8 +677,14 @@ export function pickSmartDistractors(
   const usedHanzi = new Set<string>([target.hanzi.trim()]);
   const usedMeaning = new Set<string>([targetMeaning, targetNormMeaning]);
   const usedExactPy = new Set<string>(targetExactPy ? [targetExactPy] : []);
+  const chosenMeanings: string[] = [target.meaningVi];
 
-  const selectFromPool = (sourcePool: WordItem[], needed: number, untaught: boolean): ScoredWordDistractor[] => {
+  const selectFromPool = (
+    sourcePool: WordItem[],
+    needed: number,
+    untaught: boolean,
+    enforceSenseFilter: boolean,
+  ): ScoredWordDistractor[] => {
     if (needed <= 0) return [];
     const seenCandIds = new Set<string>();
     const candidates: WordItem[] = [];
@@ -688,6 +698,9 @@ export function pickSmartDistractors(
       if (avoidHomophones) {
         const wPy = normalizeExactPinyinKey(w.pinyin);
         if (wPy && usedExactPy.has(wPy)) continue;
+      }
+      if (enforceSenseFilter && chosenMeanings.some((m) => detectSenseOverlap(m, w.meaningVi))) {
+        continue;
       }
       candidates.push(w);
     }
@@ -757,11 +770,13 @@ export function pickSmartDistractors(
       const pk = normalizeExactPinyinKey(item.w.pinyin);
       if (usedMeaning.has(mk) || usedMeaning.has(nmk) || usedHanzi.has(hk)) continue;
       if (avoidHomophones && pk && usedExactPy.has(pk)) continue;
+      if (enforceSenseFilter && chosenMeanings.some((m) => detectSenseOverlap(m, item.w.meaningVi))) continue;
       usedIds.add(item.w.id);
       usedHanzi.add(hk);
       usedMeaning.add(mk);
       usedMeaning.add(nmk);
       if (pk) usedExactPy.add(pk);
+      chosenMeanings.push(item.w.meaningVi);
       picked.push({ ...item.w, relation: item.relation });
     }
     return picked;
@@ -769,7 +784,11 @@ export function pickSmartDistractors(
 
   const hasAllowedPool = Array.isArray(allowedPool) && allowedPool.length > 0;
   const primaryPool = hasAllowedPool ? allowedPool : stagePool;
-  const picked = selectFromPool(primaryPool, count, false);
+  const picked = selectFromPool(primaryPool, count, false, avoidSenseOverlap);
+  // Chỉ nới lỏng lọc sense-overlap TRONG CHÍNH `primaryPool` khi bể đã học quá nhỏ không đủ ứng viên sạch (tuyệt đối không rò ngoài allowedPool — YL-001)
+  if (avoidSenseOverlap && picked.length < count) {
+    picked.push(...selectFromPool(primaryPool, count - picked.length, false, false));
+  }
 
   // Dự phòng stagePool CHỈ khi taught_set < 4 từ (hoặc không có nổi 1 nhiễu hợp lệ) và luôn gắn cờ untaught-distractor
   if (
@@ -780,8 +799,11 @@ export function pickSmartDistractors(
   ) {
     const allowedIds = new Set(allowedPool.map((w) => w.id));
     const fallbackCandidates = stagePool.filter((w) => !allowedIds.has(w.id));
-    const extra = selectFromPool(fallbackCandidates, count - picked.length, true);
+    const extra = selectFromPool(fallbackCandidates, count - picked.length, true, avoidSenseOverlap);
     picked.push(...extra);
+    if (avoidSenseOverlap && picked.length < count) {
+      picked.push(...selectFromPool(fallbackCandidates, count - picked.length, true, false));
+    }
   }
 
   return picked;
@@ -1061,7 +1083,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     }
   });
 
-  // BẬC 1-2 (Câu 3): Ghép cặp 4x2 cho chính cụm từ vừa gặp + 1 từ ôn xen kẽ (lọc sạch trùng nghĩa tiếng Việt để 0 mơ hồ!)
+  // BẬC 1-2 (Câu 3): Ghép cặp 4x2 cho chính cụm từ vừa gặp + 1 từ ôn xen kẽ (lọc sạch trùng nghĩa & sense-overlap để 0 mơ hồ — YL-026!)
   const rawPairCandidates = [...focusWords.slice(0, 4), ...interleave, ...focusWords.slice(4)];
   const pairWords: WordItem[] = [];
   const seenPairHanzi = new Set<string>();
@@ -1071,6 +1093,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     const hk = w.hanzi.trim();
     const vk = w.meaningVi.trim().toLowerCase();
     if (seenPairHanzi.has(hk) || seenPairVi.has(vk)) continue;
+    if (pairWords.some((prev) => detectSenseOverlap(prev.meaningVi, w.meaningVi))) continue;
     seenPairHanzi.add(hk);
     seenPairVi.add(vk);
     pairWords.push(w);
