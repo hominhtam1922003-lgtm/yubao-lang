@@ -1,10 +1,12 @@
 # HƯỚNG DẪN TỰ VẬN HÀNH HÀNG NGÀY — YUBAO LANG
 
-> **Dành cho chủ sản phẩm (User).** Viết ngắn gọn, từng bước bấm được ngay, không thuật ngữ kỹ thuật thừa. Cập nhật mới nhất: **09/12/2026** (đã cập nhật **luật bảng trạng thái riêng từng tab**, tình trạng sửa timeout CI và phiên bản hiện tại của bản gương Cloudflare).
+> **Dành cho chủ sản phẩm (User).** Viết ngắn gọn, từng bước bấm được ngay, không thuật ngữ kỹ thuật thừa. Cập nhật mới nhất: **09/12/2026 (~20:20)** — Deploy **ĐÃ XANH**, web chính đã lên **`2638d6e`**, bổ sung hướng dẫn tự kiểm tra khi đăng nhập lỗi.
 
-### Trạng thái nhanh hiện tại (09/12/2026)
-- **Web chính `https://yubao.online`:** đang chạy ổn định bản `374328e` *(chờ xong đợt sửa timeout CI + 1 dòng ở `ProfileScreen.ts:110` rồi bấm **Push origin** là tự cập nhật lên bản mới nhất)*.
-- **Gương dự phòng `https://yubao-lang-mirror.pages.dev`:** đang chạy ổn định bản **Sync #4 `89f8149`** *(mới hơn bản chính, đã có `/privacy`, `17.837` file âm thanh, `1.590` nét chữ)*.
+### Trạng thái nhanh hiện tại (09/12/2026 · 20:20)
+- **Deploy CI (`deploy-pages.yml`):** **ĐÃ XANH** (Run `#48309333168`, vượt toàn bộ bước kiểm định & test không còn timeout).
+- **Web chính `https://yubao.online`:** **ĐÃ LÊN BẢN MỚI `2638d6e`** (`audioCacheName = yubao-lang-audio-v4`, `/privacy` mở thẳng HTTP `200`, **đã có đủ khóa Firebase** — hết lỗi *"Chưa cấu hình khóa Firebase"*).
+- **Đăng nhập Google:** Khóa Firebase đã nạp xong, **nhưng luồng đăng nhập Google đang được sửa tiếp** *(trong lúc chờ, bạn có thể dùng Chế độ Khách hoặc tab Đăng nhập bằng Email; xem Mục 5 bên dưới để tự kiểm tra khi gặp lỗi)*.
+- **Gương dự phòng `https://yubao-lang-mirror.pages.dev`:** đang chạy bản **Sync #4 `89f8149`** *(cũ hơn bản chính `2638d6e` — Tab K sẽ đồng bộ lại bản gương lên khớp `2638d6e`+ để 2 bên giống hệt nhau)*.
 - **Sổ trạng thái theo luật bảng mới:** mỗi tab ghi việc vào file riêng trong `docs/audit/trang-thai/TAB-{A,B,C,K,N}.md`; chỉ **Gaia** gộp vào bảng tổng `BANG-TRANG-THAI.md` khi nghiệm thu.
 
 ---
@@ -82,8 +84,8 @@ Mỗi lần bạn bấm **Push origin**, GitHub tự động chạy một loạt
 ## 4. Bản gương dự phòng (Failover) là gì & khi nào dùng?
 
 ### Hiểu đơn giản
-- **Bản chính:** `https://yubao.online` hiện chạy trên máy chủ **GitHub Pages** *(hiện ở bản `374328e`, sẽ tự lên bản mới nhất ngay sau khi CI xanh)*.
-- **Bản gương dự phòng:** **`https://yubao-lang-mirror.pages.dev`** là bản sao giống hệt đặt ở máy chủ khác (**Cloudflare Pages** — hiện đang chạy bản **Sync #4 `89f8149`**, `19.577 / 20.000` tệp, đã xác minh hoạt động bình thường). Sau khi bản chính lên bản mới nhất, Tab K sẽ đồng bộ lại bản gương để 2 bên giống hệt nhau 100%.
+- **Bản chính:** `https://yubao.online` hiện chạy trên máy chủ **GitHub Pages** *(đã lên bản mới **`2638d6e`** sau khi Deploy xanh)*.
+- **Bản gương dự phòng:** **`https://yubao-lang-mirror.pages.dev`** là bản sao giống hệt đặt ở máy chủ khác (**Cloudflare Pages** — hiện đang ở bản **Sync #4 `89f8149`**, đang chờ Tab K đồng bộ lên khớp bản chính `2638d6e`+).
 
 ### Khi nào KHÔNG cần chuyển sang bản gương?
 - Khi Deploy bị đỏ *(vì bản chính vẫn đang chạy bình thường)*.
@@ -107,7 +109,30 @@ Chỉ chuyển khi **máy chủ GitHub Pages bị sập thật**, với một tr
 
 ---
 
-## 5. Lịch kiểm tra gọn mỗi tuần / mỗi tháng (cho chủ sản phẩm)
+## 5. Đăng nhập lỗi thì kiểm gì trước? (2 phút tự đối chiếu)
+
+Khi bấm đăng nhập (Google / Email / SĐT) trên điện thoại hoặc máy tính mà bị lỗi, bạn kiểm nhanh theo đúng **5 bước sau** trước khi báo lỗi:
+
+1. **Kiểm bạn đang mở đúng trình duyệt chưa:**
+   - Nếu bạn bấm link từ **Zalo, Facebook hoặc Messenger**, trình duyệt nhỏ bên trong app đó **bị Google chặn đăng nhập** → bấm nút `⋯` chọn **"Mở bằng Safari"** (iPhone) hoặc **"Mở bằng Chrome"** (Android) rồi thử lại.
+2. **Kiểm máy bạn đã tải bản mới nhất chưa:**
+   - Mở **`https://yubao.online/#/status`** — nếu dòng Commit còn cũ (ví dụ bản cũ `374328e` trước khi có khóa Firebase), bấm **Làm mới / Tải lại phiên bản mới** rồi mở lại hộp thoại đăng nhập.
+3. **Kiểm ô đồng ý Chính sách riêng tư & Cổng phụ huynh:**
+   - Ô tick đồng ý Chính sách riêng tư mặc định **không tick sẵn** — phải tick vào thì nút Đăng nhập mới sáng lên.
+   - Nếu đang chọn hồ sơ trẻ em (`4–6` hoặc `7–11`), app sẽ hiện **Cổng phụ huynh (phép toán nhỏ)** trước khi mở bảng đăng nhập — đó là tính năng bảo vệ trẻ em, không phải lỗi.
+4. **Phân biệt lỗi riêng của nút Google với lỗi chung:**
+   - Thử bấm chuyển sang tab **Email** (tạo/đăng nhập thử bằng email test):
+     - Nếu **Email chạy bình thường, chỉ Google lỗi** → xem thông báo hiện ra:
+       - *"Cửa sổ bật lên bị chặn / Đã đóng cửa sổ"* → trình duyệt điện thoại (đặc biệt Safari iPhone / chế độ PWA) đang chặn cửa sổ pop-up của Google; hãy thử bật cho phép pop-up hoặc chờ bản vá chuyển sang kiểu chuyển trang (redirect).
+       - *"Tên miền chưa được cấp phép"* (`unauthorized-domain`) → vào **Firebase Console → Authentication → Settings → Authorized domains** kiểm tra đã có đúng `yubao.online` (và `yubao-lang-mirror.pages.dev` nếu test trên gương) chưa.
+       - *"Phương thức chưa bật"* (`operation-not-allowed`) → vào **Firebase Console → Authentication → Sign-in method** kiểm tra mục **Google** đã gạt bật (Enabled) chưa.
+     - Nếu **cả Google lẫn Email đều báo `"Chưa cấu hình khóa Firebase"`** → máy vẫn đang giữ bản web cũ (quay lại Bước 2) hoặc kiểm 6 mục Secrets `VITE_FIREBASE_*` trong GitHub Repo.
+5. **Cách báo lại cho đội xử lý nhanh nhất:**
+   - Chụp đúng **1 ảnh màn hình dòng thông báo lỗi** + ghi rõ 3 thông tin: **(a) máy gì / trình duyệt gì** (vd *iPhone Safari*, *Android Chrome*), **(b) mở từ web hay biểu tượng màn hình chính (PWA)**, và **(c) dòng Commit ở `#/status`**. Gửi lại để Tab N ghi vào [SO-UAT.md](SO-UAT.md) và giao đúng tab sửa.
+
+---
+
+## 6. Lịch kiểm tra gọn mỗi tuần / mỗi tháng (cho chủ sản phẩm)
 
 - **Sau mỗi đợt sửa lớn:** bấm **Push origin** → đợi **Actions** xanh → mở `https://yubao.online/#/status` xác nhận khớp mã mới.
 - **Mỗi tháng 1 lần (2 phút):** mở hộp thư kiểm tra có email cảnh báo nào từ GitHub Actions (`Monitor Live Release`), Cloudflare, Firebase, hoặc `inet.vn` (tên miền `yubao.online` hết hạn **30/11/2027**) hay không.
