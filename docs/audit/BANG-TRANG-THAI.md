@@ -157,10 +157,10 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-150 | Backfill Hán-Việt + cờ giả bạn bè cho 1.315 từ ZH |  |  | CHƯA LÀM *(N đã đặc tả, chờ Gaia duyệt)* |
 | YL-151 | Backfill partOfSpeech/usageNoteVi/literalVi cho 1.091 từ ZH (17% → ≥95%) |  |  | CHƯA LÀM *(N đã đặc tả, chờ Gaia duyệt)* |
 | YL-152 | Backfill ngữ pháp: phủ GrammarSpotlight 100% topic + bổ sung chuyên đề thiếu hẳn |  |  | CHƯA LÀM *(N đã đặc tả, chờ Gaia duyệt)* |
-| YL-153 | Dạng bài tự tạo câu (free production) + chấm bằng grader sẵn có |  |  | CHƯA LÀM |
-| YL-154 | Vòng nghe chuẩn 4 bước cho mọi bài nghe + retention check + shadowing overlay +  |  |  | CHƯA LÀM |
-| YL-155 | Hợp nhất lịch ôn FSRS (phần chờ dữ liệu) + re-optimize tham số |  |  | CHƯA LÀM |
-| YL-156 | Bản sao tiến độ ngoài máy (đồng bộ) — chống mất trắng tiến độ |  |  | CHƯA LÀM |
+| YL-153 | Dạng bài tự tạo câu (free production) + chấm bằng grader sẵn có |  |  | CHƯA LÀM *(N đã đặc tả, chờ Gaia duyệt)* |
+| YL-154 | Vòng nghe chuẩn 4 bước cho mọi bài nghe + retention check + shadowing overlay +  |  |  | CHƯA LÀM *(N đã đặc tả, chờ Gaia duyệt)* |
+| YL-155 | Hợp nhất lịch ôn FSRS (phần chờ dữ liệu) + re-optimize tham số |  |  | CHƯA LÀM *(N đã đặc tả, chờ Gaia duyệt)* |
+| YL-156 | Bản sao tiến độ ngoài máy (đồng bộ) — chống mất trắng tiến độ |  |  | CHƯA LÀM *(N đã đặc tả, chờ Gaia duyệt)* |
 | DT2-001 | Không khai band tuổi khi tạo hồ sơ — app không có khái niệm "trẻ em" (KP-01) | B |  | CHỜ NGHIỆM THU |
 | DT2-002 | Band 4–6 bị khoá ngoài: hướng dẫn 100% bằng chữ, viết nét + gõ chữ bắt buộc (KP- | B |  | CHỜ NGHIỆM THU |
 | DT2-003 | Không có điểm dừng phiên theo band, không có giới hạn thời gian mềm của phụ huyn | B |  | CHỜ NGHIỆM THU |
