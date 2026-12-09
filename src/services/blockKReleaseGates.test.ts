@@ -10,8 +10,29 @@ import {
   SW_CACHE_NAME,
   SW_STROKES_CACHE_NAME,
 } from '../config/releaseVersion';
-import { CLOUD_BACKUP_DOC_ID, mapFirebaseError } from './authService';
-import { getUtf8ByteLength, MAX_BACKUP_BYTES, validateAndSanitizeBackup } from './securityGuard';
+import { CLOUD_BACKUP_DOC_ID, mapFirebaseError, type LangCloudBackup } from './authService';
+import { exportDuoCloudSnapshot } from './mistakeBank';
+import {
+  clearContentVaultDiagnostics,
+  fetchSealedContentResult,
+  getContentVaultDiagnostics,
+  resetVaultCacheForTests,
+  resetVaultFetchThrottle,
+  sealContentJsonToBytes,
+} from './contentVault';
+import {
+  renderContentLoadErrorBanner,
+  withContentFallback,
+  type ContentLoadFailure,
+} from './contentLoader';
+import {
+  computeIntegrityDigest,
+  getUtf8ByteLength,
+  MAX_BACKUP_BYTES,
+  signBackupEnvelope,
+  unwrapSignedStore,
+  validateAndSanitizeBackup,
+} from './securityGuard';
 // @ts-expect-error ESM verification helper script
 import { normalizeStrokeFilenames, verifyStrokes } from '../../scripts/verify-strokes.mjs';
 
@@ -191,23 +212,23 @@ describe('Block K Release Gates (DT2-045, DT2-046, DT2-052, DT2-053, DT2-054)', 
     expect(store.get(SW_STROKES_CACHE_NAME)?.has('https://yubao.online/strokes/missing.json')).toBe(false);
   });
 
-  it('DT2-053: firestore.rules khớp docId backup_v3 + trần 900.000 byte UTF-8, map mã lỗi Firestore, không caller nào nuốt lỗi', () => {
+  it('DT2-053 + Việc 4: firestore.rules khớp docId backup_v3 + trần 512 KB (524.288 ký tự), map mã lỗi Firestore, không caller nào nuốt lỗi', () => {
     const rules = fs.readFileSync(path.join(ROOT, 'firestore.rules'), 'utf8');
     expect(CLOUD_BACKUP_DOC_ID).toBe('backup_v3');
+    expect(MAX_BACKUP_BYTES).toBe(512 * 1024);
     expect(rules).toContain(`docId == '${CLOUD_BACKUP_DOC_ID}'`);
     expect(rules).not.toContain(`docId == 'backup_v2'`);
     expect(rules).toContain(`request.resource.data.json.size() <= ${MAX_BACKUP_BYTES}`);
+    expect(rules).toContain('512 KB tính theo ký tự');
+    expect(rules).not.toContain('900.000 byte');
 
-    // Kiểm tra đếm byte UTF-8 khớp quy ước json.size() của Firestore
+    // Kiểm tra giới hạn 524.288 ký tự khớp string.size() trong Firestore Rules + hàm đo byte UTF-8 an toàn
     const cjkSample = '一'.repeat(100);
     expect(cjkSample.length).toBe(100);
     expect(getUtf8ByteLength(cjkSample)).toBe(300);
 
-    // Chuỗi UTF-16 <= MAX_BACKUP_BYTES nhưng UTF-8 > MAX_BACKUP_BYTES phải bị chặn nhất quán với rules
-    const multibyteOverflow = '中'.repeat(Math.floor(MAX_BACKUP_BYTES / 3) + 10);
-    expect(multibyteOverflow.length).toBeLessThan(MAX_BACKUP_BYTES);
-    expect(getUtf8ByteLength(multibyteOverflow)).toBeGreaterThan(MAX_BACKUP_BYTES);
-    expect(validateAndSanitizeBackup(multibyteOverflow, false).ok).toBe(false);
+    const charOverflow = 'a'.repeat(MAX_BACKUP_BYTES + 1);
+    expect(validateAndSanitizeBackup(charOverflow, false).ok).toBe(false);
 
     // Kiểm tra mapFirebaseError cho đầy đủ mã lỗi Firestore (cả dạng trần và tiền tố firestore/)
     const fsCodes = [
@@ -245,5 +266,174 @@ describe('Block K Release Gates (DT2-045, DT2-046, DT2-052, DT2-053, DT2-054)', 
       }
     }
     expect(bareCalls).toEqual([]);
+  });
+
+  it('DT2-050: contentVault phân biệt ok/empty/error, tăng bộ đếm fallback + banner lỗi UI, luồng thường không chạm throttle', async () => {
+    clearContentVaultDiagnostics();
+    resetVaultCacheForTests();
+    resetVaultFetchThrottle();
+
+    const origFetch = globalThis.fetch;
+    let networkHits = 0;
+    try {
+      // 1. Giả lập file .ybc hỏng + file rỗng thật [] + file dữ liệu hợp lệ
+      globalThis.fetch = (async (input: RequestInfo | URL) => {
+        const url = String(input);
+        networkHits += 1;
+        if (url.includes('broken-stage')) {
+          if (url.includes('.ybc')) {
+            return new Response(new Uint8Array([0x00, 0x01, 0x02, 0x03, 0xff]), { status: 200 });
+          }
+          return new Response('Not found', { status: 404 });
+        }
+        if (url.includes('empty-stage')) {
+          return new Response('[]', { status: 200, headers: { 'content-type': 'application/json' } });
+        }
+        if (url.includes('good-stage')) {
+          if (url.includes('.ybc')) {
+            const sealed = sealContentJsonToBytes('content/good-stage/words.json', JSON.stringify([{ id: 'w1' }]));
+            return new Response(Buffer.from(sealed), { status: 200 });
+          }
+          return new Response(JSON.stringify([{ id: 'w1' }]), { status: 200 });
+        }
+        return new Response('Server error', { status: 500 });
+      }) as typeof fetch;
+
+      // File rỗng thật -> status === 'empty', KHÔNG tăng vaultErrorCount
+      const emptyRes = await fetchSealedContentResult<unknown[]>('content/empty-stage/words.json');
+      expect(emptyRes.status).toBe('empty');
+      expect(getContentVaultDiagnostics().vaultErrorCount).toBe(0);
+
+      // File .ybc hỏng -> status === 'error' (code corrupt-vault), tăng vaultErrorCount
+      const brokenRes = await fetchSealedContentResult<unknown[]>('content/broken-stage/words.json');
+      expect(brokenRes.status).toBe('error');
+      if (brokenRes.status === 'error') {
+        expect(brokenRes.code).toBe('corrupt-vault');
+      }
+      expect(getContentVaultDiagnostics().vaultErrorCount).toBe(1);
+
+      // Luồng học bình thường đọc lặp lại 60 lần cùng file hợp lệ -> hit cache, KHÔNG chạm throttle (40/30s)
+      const hitsBefore = networkHits;
+      for (let i = 0; i < 60; i++) {
+        const okRes = await fetchSealedContentResult<{ id: string }[]>('content/good-stage/words.json');
+        expect(okRes.status).toBe('ok');
+      }
+      expect(networkHits - hitsBefore).toBe(1);
+      expect(getContentVaultDiagnostics().throttleHitCount).toBe(0);
+
+      // withContentFallback tăng fallbackCount đúng số lần & sinh banner lỗi UI khác trạng thái trống
+      const loadErrors: ContentLoadFailure[] = [];
+      const fallbackData = await withContentFallback(
+        'StoriesScreen:test',
+        'content/broken-stage/readings.json',
+        Promise.reject(new Error('File nội dung niêm phong bị hỏng: broken-stage/readings.ybc')),
+        [] as unknown[],
+        loadErrors,
+      );
+      expect(fallbackData).toEqual([]);
+      expect(getContentVaultDiagnostics().fallbackCount).toBe(1);
+      expect(loadErrors.length).toBe(1);
+      const bannerHtml = renderContentLoadErrorBanner(loadErrors, 'Lỗi tải nội dung truyện');
+      expect(bannerHtml).toContain('data-content-load-error');
+      expect(bannerHtml).toContain('Lỗi tải nội dung truyện');
+      expect(bannerHtml).toContain('broken-stage/readings.ybc');
+
+      // Kiểm tra tĩnh: không còn .catch(() => []) im lặng trên loadStageWords/Lessons/Readings trong src/screens/
+      const screensDir = path.join(ROOT, 'src', 'screens');
+      const silentCatches: string[] = [];
+      for (const file of fs.readdirSync(screensDir)) {
+        if (!file.endsWith('.ts') || file.endsWith('.test.ts')) continue;
+        const body = fs.readFileSync(path.join(screensDir, file), 'utf8');
+        if (/loadStage(?:Words|Lessons|Readings)\([^)]*\)\.catch\s*\(\s*\(\)\s*=>\s*\[/.test(body)) {
+          silentCatches.push(file);
+        }
+      }
+      expect(silentCatches).toEqual([]);
+    } finally {
+      globalThis.fetch = origFetch;
+      clearContentVaultDiagnostics();
+      resetVaultCacheForTests();
+      resetVaultFetchThrottle();
+    }
+  });
+
+  it('DT2-072: mã kiểm tra toàn vẹn client phát hiện sửa vô ý/thiếu mã, chứng minh ranh giới giả mạo FNV-1a & gỡ bỏ tuyên bố chống sửa sai sự thật', () => {
+    const sampleBackup: LangCloudBackup = {
+      version: 2,
+      exportedAt: '2026-12-09T04:00:00.000Z',
+      progress: {
+        id: 'main',
+        xp: 120,
+        weeklyXp: 120,
+        weeklyResetKey: '2026-W50',
+        gems: 80,
+        streak: 3,
+        bestStreak: 3,
+        freezesLeft: 1,
+        dailyXp: 50,
+        dailyXpDate: '2026-12-09',
+        activeDates: ['2026-12-09'],
+        frozenDates: [],
+        completedLessons: ['t1-1'],
+        totalReviews: 10,
+        updatedAt: '2026-12-09T04:00:00.000Z',
+      },
+      settings: {
+        id: 'user',
+        learnerName: 'Minh Tâm',
+        activeLang: 'zh',
+        track: 'co-ban',
+        onboardingDone: true,
+        startingLevel: 1,
+        dailyGoalMinutes: 10,
+        pinyinMode: 'all',
+        theme: 'light',
+        updatedAt: '2026-12-09T04:00:00.000Z',
+      },
+      cards: [],
+      duoState: exportDuoCloudSnapshot(),
+      langState: {},
+    };
+
+    // 1. Sửa tay file backup mà không tính lại checksum -> bị từ chối với integrityStatus = 'invalid'
+    const validEnvelope = JSON.stringify(signBackupEnvelope(sampleBackup));
+    const okRes = validateAndSanitizeBackup(validEnvelope, true);
+    expect(okRes.ok).toBe(true);
+    expect(okRes.integrityStatus).toBe('valid');
+
+    const casuallyEdited = validEnvelope.replace('"xp":120', '"xp":9999');
+    const editedRes = validateAndSanitizeBackup(casuallyEdited, true);
+    expect(editedRes.ok).toBe(false);
+    expect(editedRes.integrityStatus).toBe('invalid');
+
+    // 2. File nhập tay thiếu mã kiểm tra toàn vẹn -> bị từ chối kèm cảnh báo rõ
+    const unsignedJson = JSON.stringify(sampleBackup);
+    const importUnsigned = validateAndSanitizeBackup(unsignedJson, true);
+    expect(importUnsigned.ok).toBe(false);
+    expect(importUnsigned.integrityStatus).toBe('missing');
+    expect(importUnsigned.error).toContain('thiếu mã kiểm tra toàn vẹn');
+
+    // 3. Khôi phục từ cloud định dạng cũ thiếu mã -> vẫn cho qua tương thích ngược nhưng gắn cờ warning rõ
+    const cloudUnsigned = validateAndSanitizeBackup(unsignedJson, false);
+    expect(cloudUnsigned.ok).toBe(true);
+    expect(cloudUnsigned.integrityStatus).toBe('missing');
+    expect(cloudUnsigned.warning).toContain('chưa có mã kiểm tra toàn vẹn');
+
+    // 4. Test giả mạo (tái lập H62): chứng minh rõ ranh giới bảo mật phía client — kẻ đọc source có thể tự tính lại FNV-1a
+    const forgedPayload = { zh: 100, en: 100, ja: 100 };
+    const forgedDigest = computeIntegrityDigest(`yubao-mock-best-v1:${JSON.stringify(forgedPayload)}`);
+    const forgedRaw = JSON.stringify({ d: forgedPayload, s: forgedDigest });
+    expect(unwrapSignedStore('yubao-mock-best-v1', forgedRaw).ok).toBe(true);
+
+    // 5. Không còn tuyên bố "chữ ký chống sửa" / "bảo vệ Ngọc" sai sự thật trong code & UI
+    const secSrc = fs.readFileSync(path.join(ROOT, 'src', 'services', 'securityGuard.ts'), 'utf8');
+    const scoreSrc = fs.readFileSync(path.join(ROOT, 'src', 'services', 'yubaoScore.ts'), 'utf8');
+    const profileSrc = fs.readFileSync(path.join(ROOT, 'src', 'screens', 'ProfileScreen.ts'), 'utf8');
+    expect(secSrc).not.toContain('chống sửa tay điểm/Ngọc');
+    expect(secSrc).not.toContain('Chống Can Thiệp Dữ Liệu F12');
+    expect(secSrc).not.toContain('sai chữ ký toàn vẹn');
+    expect(secSrc).not.toContain('thiếu chữ ký toàn vẹn');
+    expect(scoreSrc).not.toContain('Phát hiện sửa tay bằng F12');
+    expect(profileSrc).not.toContain('Đã xác thực chữ ký');
   });
 });

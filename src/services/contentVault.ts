@@ -3,13 +3,48 @@
  * - Bản production (`npm run build`) đóng gói toàn bộ `content/**\/*.json` thành file nhị phân `.ybc`
  *   (header `YBC1` + khóa dòng dẫn xuất riêng theo từng đường dẫn), xóa sạch file `.json` thuần khỏi `dist/content/`.
  * - `curl .../content/en/stage-1/words.json` nhận 404; kéo thẳng `.ybc` chỉ ra byte nhị phân không đọc được.
- * - Tích hợp bộ điều tiết chống script F12 vòng lặp xả tải toàn bộ kho từ trong tích tắc.
+ * - DT2-050: Tách bạch kết quả `ok` / `empty` / `error` (không gộp mọi lỗi nạp thành `null` im lặng),
+ *   lưu cache giải mã trong phiên + gộp request trùng để luồng học bình thường không chạm throttle,
+ *   và duy trì bộ đếm lỗi + bộ đếm lần rơi fallback + log tường minh.
  */
 import { safeJsonParse } from './securityGuard';
 import { CONTENT_VAULT_VER } from '../config/releaseVersion';
 
+export { CONTENT_VAULT_VER };
+
 const MAGIC = [0x59, 0x42, 0x43, 0x31]; // "YBC1"
 const VAULT_SEED = 'yb-atelier-vault-2026-v1';
+
+export type ContentVaultErrorCode =
+  | 'no-fetch'
+  | 'invalid-path'
+  | 'throttled'
+  | 'network'
+  | 'http-error'
+  | 'corrupt-vault'
+  | 'parse-error';
+
+export type ContentVaultResult<T> =
+  | { status: 'ok'; data: T; source: 'cache' | 'ybc' | 'json'; path: string }
+  | { status: 'empty'; data: T; source: 'cache' | 'ybc' | 'json'; path: string }
+  | { status: 'error'; code: ContentVaultErrorCode; message: string; path: string; httpStatus?: number };
+
+export interface ContentVaultErrorEvent {
+  path: string;
+  code: ContentVaultErrorCode;
+  message: string;
+  httpStatus?: number;
+  context?: string;
+  at: string;
+}
+
+export interface ContentVaultDiagnostics {
+  vaultErrorCount: number;
+  fallbackCount: number;
+  throttleHitCount: number;
+  lastError: ContentVaultErrorEvent | null;
+  recentErrors: ContentVaultErrorEvent[];
+}
 
 function buildKeyCodes(pathKey: string): Uint16Array {
   const k = `${VAULT_SEED}:${pathKey}`;
@@ -52,8 +87,68 @@ export function unsealContentBytesToJson(pathKey: string, bytes: Uint8Array): st
   return new TextDecoder().decode(plain);
 }
 
-// Chống script F12 xả vòng lặp tải toàn bộ kho dữ liệu (tối đa 40 fetch nội dung / 30 giây)
+// Chống script F12 xả vòng lặp tải toàn bộ kho dữ liệu (tối đa 40 fetch mạng chưa cache / 30 giây)
 let fetchTimestamps: number[] = [];
+const decodedCache = new Map<string, unknown>();
+const inFlightRequests = new Map<string, Promise<ContentVaultResult<unknown>>>();
+
+let vaultErrorCount = 0;
+let fallbackCount = 0;
+let throttleHitCount = 0;
+let recentErrors: ContentVaultErrorEvent[] = [];
+
+function pushVaultError(ev: ContentVaultErrorEvent, isFallback = false): void {
+  if (isFallback) {
+    fallbackCount += 1;
+  } else {
+    vaultErrorCount += 1;
+    if (ev.code === 'throttled') throttleHitCount += 1;
+  }
+  recentErrors = [...recentErrors.slice(-19), ev];
+  console.warn(
+    `[Yubao ContentVault]${isFallback ? '[Fallback]' : ''} ${ev.code} (${ev.path})${ev.context ? ` @ ${ev.context}` : ''}: ${ev.message}`,
+  );
+}
+
+export function getContentVaultDiagnostics(): ContentVaultDiagnostics {
+  return {
+    vaultErrorCount,
+    fallbackCount,
+    throttleHitCount,
+    lastError: recentErrors.length > 0 ? recentErrors[recentErrors.length - 1] : null,
+    recentErrors: [...recentErrors],
+  };
+}
+
+export function recordContentFallback(context: string, path: string, err: unknown): ContentVaultErrorEvent {
+  const errObj = err as { code?: ContentVaultErrorCode; httpStatus?: number; message?: string } | null;
+  const code: ContentVaultErrorCode =
+    errObj && typeof errObj.code === 'string' ? errObj.code : 'network';
+  const message =
+    err instanceof Error ? err.message : typeof err === 'string' ? err : `Không thể tải nội dung (${path}).`;
+  const ev: ContentVaultErrorEvent = {
+    path,
+    code,
+    message,
+    httpStatus: typeof errObj?.httpStatus === 'number' ? errObj.httpStatus : undefined,
+    context,
+    at: new Date().toISOString(),
+  };
+  pushVaultError(ev, true);
+  return ev;
+}
+
+export function clearContentVaultDiagnostics(): void {
+  vaultErrorCount = 0;
+  fallbackCount = 0;
+  throttleHitCount = 0;
+  recentErrors = [];
+}
+
+export function resetVaultCacheForTests(): void {
+  decodedCache.clear();
+  inFlightRequests.clear();
+}
 
 export function resetVaultFetchThrottle(): void {
   fetchTimestamps = [];
@@ -66,44 +161,197 @@ export function checkVaultFetchAllowed(nowMs = Date.now()): boolean {
   return true;
 }
 
-export { CONTENT_VAULT_VER };
+function isEmptyContentValue(val: unknown): boolean {
+  if (Array.isArray(val)) return val.length === 0;
+  if (val && typeof val === 'object') return Object.keys(val as Record<string, unknown>).length === 0;
+  return false;
+}
+
+function toSuccessResult<T>(data: T, source: 'cache' | 'ybc' | 'json', path: string): ContentVaultResult<T> {
+  return isEmptyContentValue(data)
+    ? { status: 'empty', data, source, path }
+    : { status: 'ok', data, source, path };
+}
 
 /**
- * Tải nội dung an toàn: ưu tiên file nhị phân `.ybc` ở production, rơi về `.json` ở dev/test.
- * Gắn `?v=` + `cache: 'no-cache'` để iPad Safari / CDN không bao giờ trả lại file `.ybc` cũ.
+ * Tải nội dung có niêm phong và trả kết quả tường minh `ok` / `empty` / `error`.
+ * - Cache trong phiên + gộp request đang bay để luồng học bình thường không tự kích hoạt throttle 40/30s.
+ * - Không bao giờ cache kết quả lỗi; mọi lỗi đều được ghi bộ đếm và log rõ nguyên nhân.
  */
-export async function fetchSealedContentJson<T>(relJsonPath: string): Promise<T | null> {
-  if (typeof fetch !== 'function') return null;
-  if (!checkVaultFetchAllowed()) return null;
+export async function fetchSealedContentResult<T>(
+  relJsonPath: string,
+  options?: { bypassCache?: boolean },
+): Promise<ContentVaultResult<T>> {
+  const rawPath = String(relJsonPath ?? '');
+  const cleanRel = rawPath.replace(/^\/+/, '');
+  if (cleanRel.includes('..') || !cleanRel.startsWith('content/')) {
+    const errRes: ContentVaultResult<T> = {
+      status: 'error',
+      code: 'invalid-path',
+      message: `Đường dẫn nội dung không hợp lệ: ${rawPath}`,
+      path: rawPath,
+    };
+    pushVaultError({ path: rawPath, code: 'invalid-path', message: errRes.message, at: new Date().toISOString() });
+    return errRes;
+  }
 
-  const cleanRel = relJsonPath.replace(/^\/+/, '');
-  if (cleanRel.includes('..') || !cleanRel.startsWith('content/')) return null;
+  if (!options?.bypassCache && decodedCache.has(cleanRel)) {
+    return toSuccessResult(decodedCache.get(cleanRel) as T, 'cache', cleanRel);
+  }
 
-  const base = ((import.meta as unknown as { env?: { BASE_URL?: string; PROD?: boolean } }).env?.BASE_URL ?? '/').replace(/\/?$/, '/');
+  if (!options?.bypassCache && inFlightRequests.has(cleanRel)) {
+    return (await inFlightRequests.get(cleanRel)!) as ContentVaultResult<T>;
+  }
+
+  if (typeof fetch !== 'function') {
+    const errRes: ContentVaultResult<T> = {
+      status: 'error',
+      code: 'no-fetch',
+      message: 'Trình duyệt không hỗ trợ fetch để tải dữ liệu nội dung.',
+      path: cleanRel,
+    };
+    pushVaultError({ path: cleanRel, code: 'no-fetch', message: errRes.message, at: new Date().toISOString() });
+    return errRes;
+  }
+
+  if (!checkVaultFetchAllowed()) {
+    const errRes: ContentVaultResult<T> = {
+      status: 'error',
+      code: 'throttled',
+      message: 'Tạm giới hạn tốc độ tải nội dung (quá 40 lượt/30 giây). Vui lòng đợi vài giây rồi thử lại.',
+      path: cleanRel,
+    };
+    pushVaultError({ path: cleanRel, code: 'throttled', message: errRes.message, at: new Date().toISOString() });
+    return errRes;
+  }
+
+  const base = ((import.meta as unknown as { env?: { BASE_URL?: string; PROD?: boolean } }).env?.BASE_URL ?? '/').replace(
+    /\/?$/,
+    '/',
+  );
   const isProd = Boolean((import.meta as unknown as { env?: { PROD?: boolean } }).env?.PROD);
 
-  const tryYbc = async (): Promise<T | null> => {
-    const ybcRel = cleanRel.replace(/\.json$/, '.ybc');
-    const res = await fetch(`${base}${ybcRel}?v=${CONTENT_VAULT_VER}`);
-    if (!res.ok) return null;
-    const buf = new Uint8Array(await res.arrayBuffer());
-    const text = unsealContentBytesToJson(cleanRel, buf);
-    return text ? safeJsonParse<T>(text, 4 * 1024 * 1024) : null;
-  };
+  const runFetch = async (): Promise<ContentVaultResult<T>> => {
+    const tryYbc = async (): Promise<ContentVaultResult<T>> => {
+      const ybcRel = cleanRel.replace(/\.json$/, '.ybc');
+      let res: Response;
+      try {
+        res = await fetch(`${base}${ybcRel}?v=${CONTENT_VAULT_VER}`);
+      } catch (err) {
+        return {
+          status: 'error',
+          code: 'network',
+          message: `Lỗi mạng khi tải ${ybcRel}: ${err instanceof Error ? err.message : String(err)}`,
+          path: cleanRel,
+        };
+      }
+      if (!res.ok) {
+        return {
+          status: 'error',
+          code: 'http-error',
+          message: `Máy chủ trả HTTP ${res.status} khi tải ${ybcRel}.`,
+          path: cleanRel,
+          httpStatus: res.status,
+        };
+      }
+      const buf = new Uint8Array(await res.arrayBuffer());
+      const text = unsealContentBytesToJson(cleanRel, buf);
+      if (text === null) {
+        return {
+          status: 'error',
+          code: 'corrupt-vault',
+          message: `File nội dung niêm phong bị hỏng hoặc sai định dạng YBC1: ${ybcRel}.`,
+          path: cleanRel,
+        };
+      }
+      const parsed = safeJsonParse<T>(text, 4 * 1024 * 1024);
+      if (parsed === null) {
+        return {
+          status: 'error',
+          code: 'parse-error',
+          message: `Không thể giải mã JSON sau khi mở khóa ${ybcRel}.`,
+          path: cleanRel,
+        };
+      }
+      return toSuccessResult(parsed, 'ybc', cleanRel);
+    };
 
-  const tryJson = async (): Promise<T | null> => {
-    const res = await fetch(`${base}${cleanRel}?v=${CONTENT_VAULT_VER}`);
-    if (!res.ok) return null;
-    const text = await res.text();
-    return safeJsonParse<T>(text, 4 * 1024 * 1024);
-  };
+    const tryJson = async (): Promise<ContentVaultResult<T>> => {
+      let res: Response;
+      try {
+        res = await fetch(`${base}${cleanRel}?v=${CONTENT_VAULT_VER}`);
+      } catch (err) {
+        return {
+          status: 'error',
+          code: 'network',
+          message: `Lỗi mạng khi tải ${cleanRel}: ${err instanceof Error ? err.message : String(err)}`,
+          path: cleanRel,
+        };
+      }
+      if (!res.ok) {
+        return {
+          status: 'error',
+          code: 'http-error',
+          message: `Máy chủ trả HTTP ${res.status} khi tải ${cleanRel}.`,
+          path: cleanRel,
+          httpStatus: res.status,
+        };
+      }
+      const text = await res.text();
+      const parsed = safeJsonParse<T>(text, 4 * 1024 * 1024);
+      if (parsed === null) {
+        return {
+          status: 'error',
+          code: 'parse-error',
+          message: `Nội dung JSON bị hỏng hoặc không hợp lệ: ${cleanRel}.`,
+          path: cleanRel,
+        };
+      }
+      return toSuccessResult(parsed, 'json', cleanRel);
+    };
 
-  try {
-    if (isProd) {
-      return (await tryYbc()) ?? (await tryJson());
+    const primary = isProd ? await tryYbc() : await tryJson();
+    if (primary.status !== 'error') {
+      decodedCache.set(cleanRel, primary.data);
+      return primary;
     }
-    return (await tryJson()) ?? (await tryYbc());
-  } catch {
-    return null;
-  }
+
+    const secondary = isProd ? await tryJson() : await tryYbc();
+    if (secondary.status !== 'error') {
+      decodedCache.set(cleanRel, secondary.data);
+      return secondary;
+    }
+
+    // Ưu tiên báo lỗi cụ thể (corrupt-vault / parse-error / network) thay vì lỗi 404 dự phòng
+    const bestErr =
+      primary.code === 'corrupt-vault' || primary.code === 'parse-error' || primary.code === 'network'
+        ? primary
+        : secondary.code === 'corrupt-vault' || secondary.code === 'parse-error'
+          ? secondary
+          : primary;
+
+    pushVaultError({
+      path: cleanRel,
+      code: bestErr.code,
+      message: bestErr.message,
+      httpStatus: bestErr.httpStatus,
+      at: new Date().toISOString(),
+    });
+    return bestErr;
+  };
+
+  const promise = runFetch().finally(() => {
+    inFlightRequests.delete(cleanRel);
+  });
+  inFlightRequests.set(cleanRel, promise as Promise<ContentVaultResult<unknown>>);
+  return promise;
+}
+
+/**
+ * API tương thích ngược: trả `T | null`, nhưng mọi lỗi vẫn được ghi nhận đầy đủ vào diagnostics + console.warn.
+ * Các màn hình mới nên ưu tiên `fetchSealedContentResult` hoặc `contentLoader` (`ContentLoadError`).
+ */
+export async function fetchSealedContentJson<T>(relJsonPath: string): Promise<T | null> {
+  const res = await fetchSealedContentResult<T>(relJsonPath);
+  return res.status === 'error' ? null : res.data;
 }

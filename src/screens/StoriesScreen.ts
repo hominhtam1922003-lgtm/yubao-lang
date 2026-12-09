@@ -6,7 +6,10 @@ import {
   loadCurriculum,
   loadStageReadings,
   loadStageWords,
+  renderContentLoadErrorBanner,
   resolveStageForTopic,
+  withContentFallback,
+  type ContentLoadFailure,
 } from '../services/contentLoader';
 import { getDuoCompletedNodeKeys, markDuoNodeCompleted } from '../services/mistakeBank';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
@@ -38,11 +41,12 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
 
   if (!topicId) {
     // THƯ VIỆN TRUYỆN TƯƠNG TÁC (32 bài đọc chia 4 Cấp)
+    const loadErrors: ContentLoadFailure[] = [];
     const [r1, r2, r3, r4] = await Promise.all([
-      loadStageReadings(1).catch(() => [] as ReadingItem[]),
-      loadStageReadings(2).catch(() => [] as ReadingItem[]),
-      loadStageReadings(3).catch(() => [] as ReadingItem[]),
-      loadStageReadings(4).catch(() => [] as ReadingItem[]),
+      withContentFallback('StoriesScreen:lib', 'stage-1/readings.json', loadStageReadings(1), [] as ReadingItem[], loadErrors),
+      withContentFallback('StoriesScreen:lib', 'stage-2/readings.json', loadStageReadings(2), [] as ReadingItem[], loadErrors),
+      withContentFallback('StoriesScreen:lib', 'stage-3/readings.json', loadStageReadings(3), [] as ReadingItem[], loadErrors),
+      withContentFallback('StoriesScreen:lib', 'stage-4/readings.json', loadStageReadings(4), [] as ReadingItem[], loadErrors),
     ]);
     const byStage = [r1, r2, r3, r4];
     const doneNodes = new Set(getDuoCompletedNodeKeys());
@@ -69,6 +73,7 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
           <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Truyện Tương Tác</h1>
           <div style="font-size:14px;color:var(--ac-muted);">Mở từng câu thoại kèm âm thanh thật, chạm bất kỳ chữ Hán nào để tra nghĩa & lưu FSRS, trả lời câu hỏi đọc hiểu cuối truyện.</div>
         </div>
+        ${renderContentLoadErrorBanner(loadErrors, 'Lỗi tải nội dung truyện tương tác')}
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
           ${curriculum.stages
@@ -126,13 +131,17 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
 
   // TRÌNH PHÁT TRUYỆN TƯƠNG TÁC TỪNG DÒNG (DUOLINGO STORIES)
   const stage = resolveStageForTopic(topicId);
+  const storyLoadErrors: ContentLoadFailure[] = [];
   const [readings, stageWords] = await Promise.all([
-    loadStageReadings(stage).catch(() => [] as ReadingItem[]),
-    loadStageWords(stage).catch(() => [] as WordItem[]),
+    withContentFallback('StoriesScreen:topic', `stage-${stage}/readings.json`, loadStageReadings(stage), [] as ReadingItem[], storyLoadErrors),
+    withContentFallback('StoriesScreen:topic', `stage-${stage}/words.json`, loadStageWords(stage), [] as WordItem[], storyLoadErrors),
   ]);
   const reading = readings.find((r) => r.topicId === topicId) ?? readings[0];
   if (!reading) {
-    root.innerHTML = `<div style="padding:40px;text-align:center;"><h2>Chưa có truyện cho chủ đề này</h2><a href="#/stories" class="btn btn-comm">Về thư viện truyện</a></div>`;
+    const isErr = storyLoadErrors.length > 0;
+    root.innerHTML = isErr
+      ? `<div style="padding:32px 20px;max-width:560px;margin:16px auto;">${renderContentLoadErrorBanner(storyLoadErrors, 'Lỗi tải nội dung truyện')}<div style="text-align:center;"><a href="#/stories" class="btn btn-comm">Về thư viện truyện</a></div></div>`
+      : `<div style="padding:40px;text-align:center;"><h2>Chưa có truyện cho chủ đề này</h2><a href="#/stories" class="btn btn-comm">Về thư viện truyện</a></div>`;
     return () => {};
   }
 

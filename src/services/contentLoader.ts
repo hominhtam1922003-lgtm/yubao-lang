@@ -1,8 +1,91 @@
 import type { CurriculumMeta, LessonItem, ReadingItem, WordItem } from '../types/curriculum';
-import { fetchSealedContentJson } from './contentVault';
+import {
+  fetchSealedContentResult,
+  recordContentFallback,
+  type ContentVaultErrorCode,
+} from './contentVault';
+import { escapeHtml } from '../utils/html';
 import type { CurriculumTrack } from './db';
 import type { PrereqMapFile } from './prereqGraph';
 import { ensureSettings } from './srsEngine';
+
+export class ContentLoadError extends Error {
+  readonly path: string;
+  readonly code: ContentVaultErrorCode;
+  readonly httpStatus?: number;
+
+  constructor(message: string, path: string, code: ContentVaultErrorCode, httpStatus?: number) {
+    super(message);
+    this.name = 'ContentLoadError';
+    this.path = path;
+    this.code = code;
+    this.httpStatus = httpStatus;
+  }
+}
+
+export interface ContentLoadFailure {
+  context: string;
+  path: string;
+  code: ContentVaultErrorCode;
+  message: string;
+}
+
+export function resetContentLoaderCacheForTests(): void {
+  cache.curriculum = null;
+  cache.curriculumFile = null;
+  cache.radicals = null;
+  cache.prereqMap = null;
+  cache.track = null;
+  cache.wordsByStage.clear();
+  cache.lessonsByStage.clear();
+  cache.readingsByStage.clear();
+  cache.wordIndex.clear();
+}
+
+/**
+ * Thay thế cho `.catch(() => [])` im lặng ở các màn hình:
+ * khi nạp nội dung thất bại, ghi nhận bộ đếm rơi fallback + log tường minh + đẩy vào `errorBucket`
+ * để màn hình hiện trạng thái "Lỗi tải nội dung" khác biệt hoàn toàn với kho trống thật.
+ */
+export async function withContentFallback<T>(
+  context: string,
+  relLabel: string,
+  promise: Promise<T>,
+  fallbackValue: T,
+  errorBucket?: ContentLoadFailure[],
+): Promise<T> {
+  try {
+    return await promise;
+  } catch (err) {
+    const ev = recordContentFallback(context, relLabel, err);
+    errorBucket?.push({
+      context,
+      path: ev.path,
+      code: ev.code,
+      message: ev.message,
+    });
+    return fallbackValue;
+  }
+}
+
+export function renderContentLoadErrorBanner(
+  errors: ContentLoadFailure[],
+  heading = 'Lỗi tải nội dung học tập',
+): string {
+  if (!errors || errors.length === 0) return '';
+  const uniqueMsgs = Array.from(new Set(errors.map((e) => e.message))).slice(0, 3);
+  return `
+    <div data-content-load-error role="alert" style="margin-bottom:14px;padding:12px 14px;border-radius:14px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);color:var(--ac-err-deep);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px;">
+        <strong style="font-size:14px;">⚠ ${escapeHtml(heading)} (${errors.length} mục không tải được)</strong>
+        <button type="button" class="btn btn-sm btn-soft" onclick="window.location.reload()">Tải lại nội dung</button>
+      </div>
+      <div style="font-size:12.5px;line-height:1.45;">
+        ${uniqueMsgs.map((m) => `<div>• ${escapeHtml(m)}</div>`).join('')}
+      </div>
+    </div>
+  `;
+}
 
 export interface RadicalsBundle {
   radicals: Record<string, { radical: string; meaning: string; pinyin?: string; strokes?: number; chars: string[] }>;
@@ -74,11 +157,11 @@ function syncTrack(track: CurriculumTrack): void {
 }
 
 async function fetchJson<T>(relPath: string): Promise<T> {
-  const data = await fetchSealedContentJson<T>(relPath);
-  if (data === null) {
-    throw new Error(`Không tải được dữ liệu: ${relPath}`);
+  const res = await fetchSealedContentResult<T>(relPath);
+  if (res.status === 'error') {
+    throw new ContentLoadError(res.message, res.path, res.code, res.httpStatus);
   }
-  return data;
+  return res.data;
 }
 
 export async function loadCurriculum(): Promise<CurriculumMeta> {
@@ -113,7 +196,12 @@ export async function loadRadicals(): Promise<RadicalsBundle> {
 
 export async function loadPrereqMap(): Promise<PrereqMapFile | null> {
   if (!cache.prereqMap) {
-    cache.prereqMap = await fetchSealedContentJson<PrereqMapFile>('content/prereq-map.json').catch(() => null);
+    const res = await fetchSealedContentResult<PrereqMapFile>('content/prereq-map.json');
+    if (res.status === 'error') {
+      recordContentFallback('contentLoader:loadPrereqMap', 'content/prereq-map.json', res);
+      return null;
+    }
+    cache.prereqMap = res.data;
   }
   return cache.prereqMap;
 }

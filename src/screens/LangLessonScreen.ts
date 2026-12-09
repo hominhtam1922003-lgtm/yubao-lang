@@ -5,7 +5,7 @@ import type { LangCode, LangUnit, LangVocabItem } from '../data/lang/langTypes';
 import { explainAnswerWithAi } from '../services/aiTutorService';
 import { audioService } from '../services/audioPlayer';
 import { isGuestMode } from '../services/authService';
-import { loadPrereqMap } from '../services/contentLoader';
+import { loadPrereqMap, withContentFallback } from '../services/contentLoader';
 import { classifyDiagnosticCode } from '../services/distractorDiagnostics';
 import { getLangTaughtSet, resolveLangTaughtWordPool } from '../services/prereqGraph';
 import {
@@ -95,7 +95,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   const [course, settings, prereqMap] = await Promise.all([
     loadLangCourse(lang),
     ensureSettings(),
-    loadPrereqMap().catch(() => null),
+    withContentFallback('LangLessonScreen', 'content/prereq-map.json', loadPrereqMap(), null),
     preloadLangAudioManifest(lang),
   ]);
   const langPrereqNodes = prereqMap?.tracks?.[lang] ?? [];

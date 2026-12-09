@@ -5,7 +5,10 @@ import {
   currentTrack,
   loadCurriculum,
   loadStageLessons,
+  renderContentLoadErrorBanner,
   resolveStageForTopic,
+  withContentFallback,
+  type ContentLoadFailure,
 } from '../services/contentLoader';
 import { getDuoCompletedNodeKeys, markDuoNodeCompleted } from '../services/mistakeBank';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
@@ -90,7 +93,14 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
 
   // PHIÊN NGHE RADIO + NHẬP VAI CHO CHỦ ĐỀ `topicId`
   const stage = resolveStageForTopic(topicId);
-  const stageLessons = await loadStageLessons(stage).catch(() => [] as LessonItem[]);
+  const radioLoadErrors: ContentLoadFailure[] = [];
+  const stageLessons = await withContentFallback(
+    'RadioScreen:topic',
+    `stage-${stage}/lessons.json`,
+    loadStageLessons(stage),
+    [] as LessonItem[],
+    radioLoadErrors,
+  );
   const topicLessons = stageLessons.filter((l) => l.topicId === topicId);
   const listenLesson = topicLessons.find((l) => l.listeningTracks && l.listeningTracks.length > 0) ?? topicLessons.find((l) => l.type === 'nghe');
   const gtLesson = topicLessons.find((l) => l.roleplay && l.roleplay.length > 0) ?? topicLessons.find((l) => l.type === 'giao-tiep');
@@ -153,6 +163,18 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
   const render = () => {
     if (mode === 'empty') {
       shell.setProgress(0);
+      if (radioLoadErrors.length > 0) {
+        shell.body.innerHTML = `
+          <section class="clay-card" style="padding:28px 24px;max-width:560px;margin:16px auto 0;">
+            ${renderContentLoadErrorBanner(radioLoadErrors, 'Lỗi tải nội dung Radio')}
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px;">
+              <a href="#/radio" class="btn btn-listen">Về thư viện Radio</a>
+              <a href="#/path" class="btn btn-soft">Về Lộ trình</a>
+            </div>
+          </section>
+        `;
+        return;
+      }
       shell.body.innerHTML = `
         <section class="clay-card" style="padding:32px 26px;text-align:center;max-width:560px;margin:16px auto 0;">
           <div style="margin-bottom:12px;"><span class="yw-room-pill is-sky">Đài Radio Yubao · Tập ${topicId}</span></div>

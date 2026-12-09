@@ -1,7 +1,12 @@
 import confetti from 'canvas-confetti';
 import { renderFocusShell } from '../components/AppShell';
 import { audioService } from '../services/audioPlayer';
-import { loadStageWords } from '../services/contentLoader';
+import {
+  loadStageWords,
+  renderContentLoadErrorBanner,
+  withContentFallback,
+  type ContentLoadFailure,
+} from '../services/contentLoader';
 import { isGuestMode } from '../services/authService';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import { getMatchMadnessBest, saveMatchMadnessRun } from '../services/mistakeBank';
@@ -21,10 +26,11 @@ const ROUND_SECONDS = 60;
 const VISIBLE_ROWS = 5;
 
 export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() => void> {
+  const loadErrors: ContentLoadFailure[] = [];
   const [settings, stage1, stage2] = await Promise.all([
     ensureSettings(),
-    loadStageWords(1).catch(() => [] as WordItem[]),
-    loadStageWords(2).catch(() => [] as WordItem[]),
+    withContentFallback('MatchMadnessScreen', 'stage-1/words.json', loadStageWords(1), [] as WordItem[], loadErrors),
+    withContentFallback('MatchMadnessScreen', 'stage-2/words.json', loadStageWords(2), [] as WordItem[], loadErrors),
   ]);
 
   const stageCache = new Map<number, WordItem[]>([
@@ -73,14 +79,26 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
       const list: WordItem[] = [];
       for (const s of [1, 2, 3, 4]) {
         if (!stageCache.has(s)) {
-          stageCache.set(s, await loadStageWords(s).catch(() => [] as WordItem[]));
+          stageCache.set(
+            s,
+            await withContentFallback('MatchMadnessScreen', `stage-${s}/words.json`, loadStageWords(s), [] as WordItem[], loadErrors),
+          );
         }
         list.push(...(stageCache.get(s) ?? []));
       }
       return list;
     }
     if (!stageCache.has(selectedStage)) {
-      stageCache.set(selectedStage, await loadStageWords(selectedStage).catch(() => [] as WordItem[]));
+      stageCache.set(
+        selectedStage,
+        await withContentFallback(
+          'MatchMadnessScreen',
+          `stage-${selectedStage}/words.json`,
+          loadStageWords(selectedStage),
+          [] as WordItem[],
+          loadErrors,
+        ),
+      );
     }
     return stageCache.get(selectedStage) ?? stage1;
   };
@@ -250,6 +268,7 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
       shell.setProgress(100);
       shell.body.innerHTML = `
         <section class="clay-card" style="padding:32px 26px;max-width:620px;margin:16px auto 0;text-align:center;">
+          ${renderContentLoadErrorBanner(loadErrors, 'Lỗi tải từ vựng Match Madness')}
           <div style="margin-bottom:12px;"><span class="yw-room-pill is-legendary">Match Madness · 60 giây</span></div>
           <h1 style="margin:0 0 8px;font-size:26px;color:var(--ac-ink);">Thử thách Ghép cặp 60 giây</h1>
           <p style="margin:0 0 20px;color:var(--ac-muted);font-size:14.5px;line-height:1.55;">

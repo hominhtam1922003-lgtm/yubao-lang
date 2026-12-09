@@ -4,7 +4,8 @@ service cloud.firestore {
   match /databases/{database}/documents {
     // Khóa chặt: chỉ chủ sở hữu UID được truy cập đúng duy nhất tài liệu `backup_v3`
     // (khớp hằng CLOUD_BACKUP_DOC_ID trong src/services/authService.ts),
-    // giới hạn kích thước <= 900.000 byte UTF-8 (khớp MAX_BACKUP_BYTES trong securityGuard.ts, dưới trần 1 MiB của Firestore).
+    // giới hạn kích thước <= 524.288 ký tự (512 KB tính theo ký tự vì `string.size()` trong Firestore Rules đếm ký tự,
+    // khớp MAX_BACKUP_BYTES = 512 * 1024 trong securityGuard.ts và luôn an toàn dưới trần 1 MiB của 1 document Firestore).
     match /users/{uid}/yubao_lang/{docId} {
       allow read: if request.auth != null
         && request.auth.uid == uid
@@ -16,7 +17,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['json', 'updatedAt'])
         && request.resource.data.json is string
         && request.resource.data.json.size() > 20
-        && request.resource.data.json.size() <= 900000
+        && request.resource.data.json.size() <= 524288
         && request.resource.data.updatedAt is string
         && request.resource.data.updatedAt.size() <= 40;
 

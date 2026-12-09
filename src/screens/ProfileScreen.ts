@@ -364,7 +364,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       const file = (e.target as HTMLInputElement).files?.[0];
       if (!file) return;
       if (file.size > MAX_BACKUP_BYTES) {
-        syncNotice = 'File sao lưu vượt quá giới hạn 512 KB và bị từ chối.';
+        syncNotice = 'File sao lưu vượt quá giới hạn 512 KB (524.288 ký tự) và bị từ chối.';
         render();
         return;
       }
@@ -372,9 +372,9 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         const check = validateAndSanitizeBackup(await file.text(), true);
         if (check.ok && check.backup) {
           await applyBackupLocally(check.backup);
-          syncNotice = 'Đã xác thực chữ ký & khôi phục toàn bộ tiến độ an toàn!';
+          syncNotice = 'Đã kiểm tra toàn vẹn & khôi phục toàn bộ tiến độ!';
         } else {
-          syncNotice = check.error ?? 'File sao lưu không hợp lệ hoặc đã bị chỉnh sửa.';
+          syncNotice = check.error ?? 'File sao lưu không hợp lệ hoặc bị hỏng dữ liệu.';
         }
         render();
       } catch {

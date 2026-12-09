@@ -2,7 +2,13 @@ import confetti from 'canvas-confetti';
 import { renderAppShell } from '../components/AppShell';
 import { audioService } from '../services/audioPlayer';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
-import { loadRadicals, loadStageWords } from '../services/contentLoader';
+import {
+  loadRadicals,
+  loadStageWords,
+  renderContentLoadErrorBanner,
+  withContentFallback,
+  type ContentLoadFailure,
+} from '../services/contentLoader';
 import {
   analyzeHanziVietnamese,
   buildRadicalAssemblyChallenge,
@@ -29,14 +35,15 @@ function speakZh(text: string, rate = 0.9): void {
 }
 
 export async function renderHanziLabScreen(root: HTMLElement): Promise<() => void> {
+  const loadErrors: ContentLoadFailure[] = [];
   const [progress, settings, bundle, w1, w2, w3, w4] = await Promise.all([
     ensureProgress(),
     ensureSettings(),
     loadRadicals(),
-    loadStageWords(1).catch(() => [] as WordItem[]),
-    loadStageWords(2).catch(() => [] as WordItem[]),
-    loadStageWords(3).catch(() => [] as WordItem[]),
-    loadStageWords(4).catch(() => [] as WordItem[]),
+    withContentFallback('HanziLabScreen', 'stage-1/words.json', loadStageWords(1), [] as WordItem[], loadErrors),
+    withContentFallback('HanziLabScreen', 'stage-2/words.json', loadStageWords(2), [] as WordItem[], loadErrors),
+    withContentFallback('HanziLabScreen', 'stage-3/words.json', loadStageWords(3), [] as WordItem[], loadErrors),
+    withContentFallback('HanziLabScreen', 'stage-4/words.json', loadStageWords(4), [] as WordItem[], loadErrors),
   ]);
 
   const stageWordLists = [w1, w2, w3, w4];
@@ -563,6 +570,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
         <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Hán Tự & Bộ Thủ</h1>
         <div style="font-size:14px;color:var(--ac-muted);">223 bộ thủ · 698 chữ hình thanh · Tập viết đủ ${totalUniqueChars} chữ Hán trong giáo trình (${masteredSet.size} chữ đã viết).</div>
       </div>
+      ${renderContentLoadErrorBanner(loadErrors, 'Lỗi tải từ vựng cho Hán tự & Bộ thủ')}
 
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
         <button type="button" class="btn btn-sm ${activeTab === 'radicals' ? 'btn-comm' : 'btn-soft'}" data-hl-tab="radicals">1. Bộ thủ & Họ chữ</button>

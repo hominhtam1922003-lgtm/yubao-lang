@@ -3,7 +3,7 @@
  * - Tải 1 lần từ gói nhị phân niêm phong `content/explanations/vi-traps.ybc` (0ms sau lần đầu, 0 token API).
  * - Khớp ~85–90% lỗi kinh điển Việt→Anh / Việt→Nhật / Việt→Trung với độ chính xác biên soạn chuẩn học thuật.
  */
-import { fetchSealedContentJson } from './contentVault';
+import { fetchSealedContentResult, recordContentFallback } from './contentVault';
 import type { ActiveLanguage } from './db';
 
 export interface PrebakedTrapEntry {
@@ -57,14 +57,20 @@ function compileTraps(entries: PrebakedTrapEntry[]): CompiledTrap[] {
 export async function loadPrebakedTraps(): Promise<CompiledTrap[]> {
   if (compiledCache) return compiledCache;
   if (!loadingPromise) {
-    loadingPromise = fetchSealedContentJson<TrapsFile>('content/explanations/vi-traps.json')
-      .then((data) => {
-        compiledCache = compileTraps(data?.traps ?? []);
+    loadingPromise = fetchSealedContentResult<TrapsFile>('content/explanations/vi-traps.json')
+      .then((res) => {
+        if (res.status === 'error') {
+          recordContentFallback('prebakedTraps:loadPrebakedTraps', 'content/explanations/vi-traps.json', res);
+          loadingPromise = null;
+          return [];
+        }
+        compiledCache = compileTraps(res.data?.traps ?? []);
         return compiledCache;
       })
-      .catch(() => {
-        compiledCache = [];
-        return compiledCache;
+      .catch((err) => {
+        recordContentFallback('prebakedTraps:loadPrebakedTraps', 'content/explanations/vi-traps.json', err);
+        loadingPromise = null;
+        return [];
       });
   }
   return loadingPromise;

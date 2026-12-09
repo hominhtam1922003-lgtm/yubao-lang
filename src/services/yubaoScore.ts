@@ -27,7 +27,7 @@ export function loadMockBestScores(): MockBestRecord {
     if (!raw) return {};
     const verified = unwrapSignedStore<MockBestRecord>(MOCK_BEST_KEY, raw);
     if (!verified.ok || !verified.data) {
-      // Phát hiện sửa tay bằng F12 -> tự reset điểm giả mạo!
+      // Mã kiểm tra toàn vẹn (checksum) không khớp do dữ liệu hỏng hoặc sửa tay trực tiếp -> tự reset về rỗng
       if (verified.tampered) {
         try {
           localStorage.removeItem(MOCK_BEST_KEY);

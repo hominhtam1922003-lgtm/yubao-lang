@@ -6,8 +6,15 @@
 import confetti from 'canvas-confetti';
 import { renderFocusShell } from '../components/AppShell';
 import { audioService } from '../services/audioPlayer';
-import { loadStageLessons, loadStageWords } from '../services/contentLoader';
+import {
+  loadStageLessons,
+  loadStageWords,
+  renderContentLoadErrorBanner,
+  withContentFallback,
+  type ContentLoadFailure,
+} from '../services/contentLoader';
 import type { ActiveLanguage } from '../services/db';
+import type { LessonItem, WordItem } from '../types/curriculum';
 import {
   loadLangCourse,
   loadLangStageWords,
@@ -33,13 +40,17 @@ interface MockQ {
   explainVi: string;
 }
 
-async function buildMockExamQuestions(lang: ActiveLanguage, targetStage: 1 | 2 | 3 | 4): Promise<MockQ[]> {
+async function buildMockExamQuestions(
+  lang: ActiveLanguage,
+  targetStage: 1 | 2 | 3 | 4,
+  errorBucket?: ContentLoadFailure[],
+): Promise<MockQ[]> {
   const seed = Date.now() % 9999 + targetStage * 131;
 
   if (lang === 'zh') {
     const [words, lessons] = await Promise.all([
-      loadStageWords(targetStage).catch(() => []),
-      loadStageLessons(targetStage).catch(() => []),
+      withContentFallback('MockTestScreen', `stage-${targetStage}/words.json`, loadStageWords(targetStage), [] as WordItem[], errorBucket),
+      withContentFallback('MockTestScreen', `stage-${targetStage}/lessons.json`, loadStageLessons(targetStage), [] as LessonItem[], errorBucket),
     ]);
     const validStagePatterns = shuffleWithSeed(
       lessons
@@ -252,6 +263,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
   let secLeft = 8 * 60;
   let timerId: number | null = null;
   let isNewBest = false;
+  let examLoadErrors: ContentLoadFailure[] = [];
 
   const stopTimer = () => {
     if (timerId !== null) {
@@ -292,7 +304,12 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
   };
 
   const startExam = async () => {
-    questions = await buildMockExamQuestions(lang, stage);
+    examLoadErrors = [];
+    questions = await buildMockExamQuestions(lang, stage, examLoadErrors);
+    if (questions.length === 0 && examLoadErrors.length > 0) {
+      render();
+      return;
+    }
     answers = new Map();
     qIdx = 0;
     secLeft = 8 * 60;
@@ -315,6 +332,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
       shell.setProgress(100, '8:00');
       shell.body.innerHTML = `
         <section class="clay-card" style="padding:30px 26px;max-width:600px;margin:12px auto 0;text-align:center;">
+          ${renderContentLoadErrorBanner(examLoadErrors, 'Lỗi tải đề thi thử')}
           <div style="margin-bottom:10px;"><span class="yw-room-pill">Phòng Thi Thử Chuẩn ${examName}</span></div>
           <h1 style="margin:0 0 8px;font-size:25px;color:var(--ac-ink);">Đề Thi Thử 4 Kỹ Năng (8 phút)</h1>
           <p style="margin:0 0 18px;font-size:14.5px;color:var(--ac-muted);line-height:1.55;">

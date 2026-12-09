@@ -15,7 +15,7 @@ import {
 } from '../data/foundationCourse';
 import { triggerBackgroundSync } from '../services/authService';
 import { audioService } from '../services/audioPlayer';
-import { loadStageWords } from '../services/contentLoader';
+import { loadStageWords, withContentFallback } from '../services/contentLoader';
 import type { ActiveLanguage } from '../services/db';
 import {
   getFoundationRoute,
@@ -65,10 +65,10 @@ export async function renderFoundationLessonScreen(
       typeof fetch === 'function'
         ? fetch(`${base}audio/zh/manifest.json`).then((r) => (r.ok ? (r.json() as Promise<Record<string, string>>) : null)).catch(() => null)
         : Promise.resolve(null),
-      loadStageWords(1).catch(() => [] as WordItem[]),
-      loadStageWords(2).catch(() => [] as WordItem[]),
-      loadStageWords(3).catch(() => [] as WordItem[]),
-      loadStageWords(4).catch(() => [] as WordItem[]),
+      withContentFallback('FoundationLessonScreen', 'stage-1/words.json', loadStageWords(1), [] as WordItem[]),
+      withContentFallback('FoundationLessonScreen', 'stage-2/words.json', loadStageWords(2), [] as WordItem[]),
+      withContentFallback('FoundationLessonScreen', 'stage-3/words.json', loadStageWords(3), [] as WordItem[]),
+      withContentFallback('FoundationLessonScreen', 'stage-4/words.json', loadStageWords(4), [] as WordItem[]),
     ]);
     if (zhManifest) {
       for (const [k, v] of Object.entries(zhManifest)) {

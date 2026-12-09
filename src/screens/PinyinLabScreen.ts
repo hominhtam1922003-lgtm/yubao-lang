@@ -2,7 +2,12 @@ import confetti from 'canvas-confetti';
 import { renderAppShell } from '../components/AppShell';
 import { audioService } from '../services/audioPlayer';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
-import { loadStageWords } from '../services/contentLoader';
+import {
+  loadStageWords,
+  renderContentLoadErrorBanner,
+  withContentFallback,
+  type ContentLoadFailure,
+} from '../services/contentLoader';
 import { detectAllTones, detectSyllableTone } from '../services/duoSessionGenerator';
 import { ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
 import type { WordItem } from '../types/curriculum';
@@ -290,11 +295,12 @@ const VIET_MINIMAL_PAIRS = [
 ];
 
 export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => void> {
+  const loadErrors: ContentLoadFailure[] = [];
   const [progress, settings, w1, w2] = await Promise.all([
     ensureProgress(),
     ensureSettings(),
-    loadStageWords(1).catch(() => [] as WordItem[]),
-    loadStageWords(2).catch(() => [] as WordItem[]),
+    withContentFallback('PinyinLabScreen', 'stage-1/words.json', loadStageWords(1), [] as WordItem[], loadErrors),
+    withContentFallback('PinyinLabScreen', 'stage-2/words.json', loadStageWords(2), [] as WordItem[], loadErrors),
   ]);
   const allWords = [...w1, ...w2];
   const wordByHanzi = new Map(allWords.map((w) => [w.hanzi, w]));
@@ -818,6 +824,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
     }
 
     body.innerHTML = `
+      ${renderContentLoadErrorBanner(loadErrors, 'Lỗi tải dữ liệu mẫu âm Pinyin')}
       <div style="margin-bottom:14px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;">
         <div>
           <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Pinyin, Thanh Điệu & Biến Điệu</h1>

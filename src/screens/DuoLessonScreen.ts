@@ -10,7 +10,10 @@ import {
   loadRadicals,
   loadStageLessons,
   loadStageWords,
+  renderContentLoadErrorBanner,
   resolveStageForTopic,
+  withContentFallback,
+  type ContentLoadFailure,
   type RadicalsBundle,
 } from '../services/contentLoader';
 import { classifyDiagnosticCode } from '../services/distractorDiagnostics';
@@ -131,13 +134,14 @@ function renderTonePairSvg(pairCode: string): string {
 }
 
 export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMode): Promise<() => void> {
+  const loadErrors: ContentLoadFailure[] = [];
   const [curriculum, progress, settings, track, radicalsBundle, prereqMap] = await Promise.all([
     loadCurriculum(),
     ensureProgress(),
     ensureSettings(),
     currentTrack(),
-    loadRadicals().catch(() => null as RadicalsBundle | null),
-    loadPrereqMap().catch(() => null),
+    withContentFallback('DuoLessonScreen', 'content/radicals.json', loadRadicals(), null as RadicalsBundle | null, loadErrors),
+    withContentFallback('DuoLessonScreen', 'content/prereq-map.json', loadPrereqMap(), null, loadErrors),
   ]);
   void progress;
   const zhPrereqNodes = prereqMap?.tracks?.zh?.[track] ?? [];
@@ -258,8 +262,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     titleLabel = 'Phòng Sửa Lỗi Sai';
     subtitleLabel = 'Đúng 2 lần mỗi từ để xóa khỏi danh sách hay nhầm';
     const [w1, w2] = await Promise.all([
-      loadStageWords(1).catch(() => [] as WordItem[]),
-      loadStageWords(2).catch(() => [] as WordItem[]),
+      withContentFallback('DuoLessonScreen:mistakes', 'stage-1/words.json', loadStageWords(1), [] as WordItem[], loadErrors),
+      withContentFallback('DuoLessonScreen:mistakes', 'stage-2/words.json', loadStageWords(2), [] as WordItem[], loadErrors),
     ]);
     stageWordsPool = [...w1, ...w2];
     for (const w of stageWordsPool) if (!stageWordIndex.has(w.hanzi)) stageWordIndex.set(w.hanzi, w);
@@ -276,7 +280,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   } else if (opts.mode === 'recover-heart') {
     titleLabel = 'Ôn tập hồi Tim';
     subtitleLabel = 'Hoàn thành 5 câu nhanh để hồi lại Tim học tập miễn phí';
-    const w1 = await loadStageWords(1).catch(() => [] as WordItem[]);
+    const w1 = await withContentFallback('DuoLessonScreen:recover-heart', 'stage-1/words.json', loadStageWords(1), [] as WordItem[], loadErrors);
     stageWordsPool = w1;
     for (const w of w1) if (!stageWordIndex.has(w.hanzi)) stageWordIndex.set(w.hanzi, w);
     const mistakeList = listMistakes();
@@ -293,10 +297,10 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     titleLabel = 'Kiểm tra xếp trình độ';
     subtitleLabel = '12 câu trải đều 4 cấp độ — vượt cấp nào mở khóa ngay cấp đó';
     const [w1, w2, w3, w4] = await Promise.all([
-      loadStageWords(1).catch(() => [] as WordItem[]),
-      loadStageWords(2).catch(() => [] as WordItem[]),
-      loadStageWords(3).catch(() => [] as WordItem[]),
-      loadStageWords(4).catch(() => [] as WordItem[]),
+      withContentFallback('DuoLessonScreen:placement', 'stage-1/words.json', loadStageWords(1), [] as WordItem[], loadErrors),
+      withContentFallback('DuoLessonScreen:placement', 'stage-2/words.json', loadStageWords(2), [] as WordItem[], loadErrors),
+      withContentFallback('DuoLessonScreen:placement', 'stage-3/words.json', loadStageWords(3), [] as WordItem[], loadErrors),
+      withContentFallback('DuoLessonScreen:placement', 'stage-4/words.json', loadStageWords(4), [] as WordItem[], loadErrors),
     ]);
     stageWordsPool = [...w1, ...w2, ...w3, ...w4];
     for (const w of stageWordsPool) if (!stageWordIndex.has(w.hanzi)) stageWordIndex.set(w.hanzi, w);
@@ -311,6 +315,17 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   void titleLabel;
 
   if (questions.length === 0) {
+    if (loadErrors.length > 0) {
+      shell.body.innerHTML = `
+        <section class="clay-card" style="padding:32px 26px;max-width:560px;margin:24px auto 0;">
+          ${renderContentLoadErrorBanner(loadErrors, 'Lỗi tải nội dung bài học')}
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px;">
+            <a href="#/path" class="btn btn-comm">Về Lộ trình học</a>
+          </div>
+        </section>
+      `;
+      return () => {};
+    }
     shell.body.innerHTML = `
       <section class="clay-card" style="padding:36px 28px;text-align:center;max-width:540px;margin:24px auto 0;">
         <div style="width:60px;height:60px;border-radius:18px;background:var(--ac-brand-soft);color:var(--ac-brand-text);display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;">

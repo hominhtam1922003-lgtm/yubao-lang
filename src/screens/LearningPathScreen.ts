@@ -14,6 +14,9 @@ import {
   loadCurriculum,
   loadStageLessons,
   loadStageWords,
+  renderContentLoadErrorBanner,
+  withContentFallback,
+  type ContentLoadFailure,
 } from '../services/contentLoader';
 import type { CurriculumTrack } from '../services/db';
 import { buildTopicMicroLessons, type TopicMicroLesson } from '../services/duoSessionGenerator';
@@ -105,17 +108,24 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
   let activeStageId = 1;
   let stageWordsCache = new Map<number, WordItem[]>();
   let stageLessonsCache = new Map<number, LessonItem[]>();
+  let stageLoadErrors: ContentLoadFailure[] = [];
   let guidebookModalEl: HTMLElement | null = null;
   let toastMsg = '';
 
   const ensureStageData = async (stageNum: number) => {
     if (!stageWordsCache.has(stageNum) || !stageLessonsCache.has(stageNum)) {
+      const errs: ContentLoadFailure[] = [];
       const [ws, ls] = await Promise.all([
-        loadStageWords(stageNum).catch(() => [] as WordItem[]),
-        loadStageLessons(stageNum).catch(() => [] as LessonItem[]),
+        withContentFallback('LearningPathScreen', `stage-${stageNum}/words.json`, loadStageWords(stageNum), [] as WordItem[], errs),
+        withContentFallback('LearningPathScreen', `stage-${stageNum}/lessons.json`, loadStageLessons(stageNum), [] as LessonItem[], errs),
       ]);
-      stageWordsCache.set(stageNum, ws);
-      stageLessonsCache.set(stageNum, ls);
+      stageLoadErrors = errs;
+      if (errs.length === 0) {
+        stageWordsCache.set(stageNum, ws);
+        stageLessonsCache.set(stageNum, ls);
+      } else {
+        return { words: ws, lessons: ls };
+      }
     }
     return {
       words: stageWordsCache.get(stageNum) ?? [],
@@ -357,6 +367,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
         : '';
 
     body.innerHTML = `
+      ${renderContentLoadErrorBanner(stageLoadErrors, 'Lỗi tải nội dung lộ trình')}
       <!-- Thanh chọn Khóa học & 4 Cấp độ 1 dòng gọn gàng -->
       <div class="ac-path-controls">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">

@@ -8,7 +8,7 @@
 
 import type { LangCode, LangCourseBundle, LangUnit, LangVocabItem } from '../data/lang/langTypes';
 import { shuffleWithSeed } from '../utils/shuffle';
-import { fetchSealedContentJson } from './contentVault';
+import { fetchSealedContentResult, recordContentFallback } from './contentVault';
 import {
   analyzeLangDistractorRelation,
   inferPrebakedLangOptionDiag,
@@ -58,19 +58,23 @@ export async function loadLangStageWords(lang: LangCode, stage: 1 | 2 | 3 | 4): 
   const key = `${lang}:${stage}`;
   const cached = stageWordsCache.get(key);
   if (cached) return cached;
+  const relPath = `content/${lang}/stage-${stage}/words.json`;
   try {
-    const raw = await fetchSealedContentJson<LangVocabItem[] | { words?: LangVocabItem[] }>(
-      `content/${lang}/stage-${stage}/words.json`,
-    );
-    if (!raw) return [];
+    const res = await fetchSealedContentResult<LangVocabItem[] | { words?: LangVocabItem[] }>(relPath);
+    if (res.status === 'error') {
+      recordContentFallback('langCourseEngine:loadLangStageWords', relPath, res);
+      return [];
+    }
+    const raw = res.data;
     const list: LangVocabItem[] = Array.isArray(raw)
       ? raw
-      : Array.isArray(raw.words)
+      : Array.isArray(raw?.words)
         ? raw.words
         : [];
     stageWordsCache.set(key, list);
     return list;
-  } catch {
+  } catch (err) {
+    recordContentFallback('langCourseEngine:loadLangStageWords', relPath, err);
     return [];
   }
 }

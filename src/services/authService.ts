@@ -22,7 +22,13 @@ import {
   type DuoCloudSnapshot,
 } from './mistakeBank';
 import { ensureProgress, ensureSettings } from './srsEngine';
-import { getUtf8ByteLength, MAX_BACKUP_BYTES, validateAndSanitizeBackup } from './securityGuard';
+import {
+  getUtf8ByteLength,
+  MAX_BACKUP_BYTES,
+  MAX_FIRESTORE_DOC_UTF8_BYTES,
+  signBackupEnvelope,
+  validateAndSanitizeBackup,
+} from './securityGuard';
 
 export const CLOUD_BACKUP_DOC_ID = 'backup_v3' as const;
 const SYNC_META_KEY_PREFIX = 'yubao_cloud_sync_meta_v1:';
@@ -362,16 +368,19 @@ export async function syncCloudProgress(): Promise<{ ok: boolean; error?: string
       const raw = snap.data()?.json as string | undefined;
       if (raw) {
         const checked = validateAndSanitizeBackup(raw, false);
+        if (checked.warning) {
+          console.warn('[Yubao Sync] Cảnh báo bản sao lưu đám mây:', checked.warning);
+        }
         if (checked.ok && checked.backup) {
           finalData = mergeFullBackups(local, checked.backup);
           await applyBackupLocally(finalData);
         }
       }
     }
-    const serialized = JSON.stringify(finalData);
+    const serialized = JSON.stringify(signBackupEnvelope(finalData));
     const utf8Bytes = getUtf8ByteLength(serialized);
-    if (utf8Bytes > MAX_BACKUP_BYTES) {
-      const errMsg = `Dữ liệu sao lưu (${Math.round(utf8Bytes / 1000)} KB) vượt quá giới hạn đám mây ${Math.round(MAX_BACKUP_BYTES / 1000)} KB. Hãy tải file sao lưu JSON để bảo toàn tiến độ.`;
+    if (serialized.length > MAX_BACKUP_BYTES || utf8Bytes > MAX_FIRESTORE_DOC_UTF8_BYTES) {
+      const errMsg = `Dữ liệu sao lưu (${serialized.length.toLocaleString('en-US')} ký tự / ${Math.round(utf8Bytes / 1000)} KB UTF-8) vượt quá giới hạn đám mây 512 KB (524.288 ký tự). Hãy tải file sao lưu JSON để bảo toàn tiến độ.`;
       const errAt = new Date().toISOString();
       writePersistedSyncMeta(currentUser.uid, {
         lastSyncAt: prevLastSyncAt,

@@ -141,11 +141,12 @@ describe('Web AppSec & F12 Attack Simulation', () => {
     const signedStr = JSON.stringify(signBackupEnvelope(validBackup));
     expect(validateAndSanitizeBackup(signedStr, true).ok).toBe(true);
 
-    // Sửa tay XP từ 120 thành 999999 -> chữ ký gãy -> TỪ CHỐI!
+    // Sửa tay XP từ 120 thành 999999 mà không tính lại mã kiểm tra toàn vẹn -> bị phát hiện & TỪ CHỐI!
     const forgedStr = signedStr.replace('"xp":120', '"xp":999999');
     const forgedRes = validateAndSanitizeBackup(forgedStr, true);
     expect(forgedRes.ok).toBe(false);
-    expect(forgedRes.error).toContain('chỉnh sửa trái phép');
+    expect(forgedRes.integrityStatus).toBe('invalid');
+    expect(forgedRes.error).toContain('mã kiểm tra toàn vẹn không khớp');
 
     // 3d. Remote sync chưa ký nhưng chứa dữ liệu độc hại (bơm 999 triệu XP, XSS tên, audio URL ngoài) -> tự kẹp biên & lọc sạch!
     const hostileRemote = JSON.stringify({

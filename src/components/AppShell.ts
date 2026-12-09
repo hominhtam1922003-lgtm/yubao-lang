@@ -1,5 +1,6 @@
 import type { ActiveLanguage, ProgressRecord, SettingsRecord } from '../services/db';
 import { getAuthState } from '../services/authService';
+import { getContentVaultDiagnostics } from '../services/contentVault';
 import {
   buildSevenDayStreakCalendar,
   getDailyAcademyQuests,
@@ -91,6 +92,7 @@ export function renderAppShell(opts: {
           : opts.settings.activeLang ?? 'zh');
   const theme = LANG_THEME[lang];
   const auth = getAuthState();
+  const vaultDiag = getContentVaultDiagnostics();
   const gems = getGems(opts.progress);
   const todayXp = getTodayXp(opts.progress);
   const dailyGoal = Math.max(25, (opts.settings.dailyGoalMinutes ?? 10) * 5);
@@ -244,6 +246,15 @@ export function renderAppShell(opts: {
                 : ''
           }
 
+          ${
+            vaultDiag.fallbackCount > 0 && vaultDiag.lastError
+              ? `<div class="ac-rail-card" data-shell-content-error style="background:var(--ac-err-soft);border-color:var(--ac-err);">
+                  <div style="font-size:13px;font-weight:800;color:var(--ac-err-deep);margin-bottom:4px;">⚠ Lỗi tải nội dung (${vaultDiag.fallbackCount} lượt)</div>
+                  <div style="font-size:12px;color:var(--ac-ink-2);margin-bottom:8px;">${escapeHtml(vaultDiag.lastError.message)}</div>
+                  <button type="button" class="btn btn-sm btn-soft" onclick="window.location.reload()" style="width:100%;">Tải lại nội dung</button>
+                </div>`
+              : ''
+          }
           <div class="ac-rail-card" style="padding:16px 18px;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
               <div>
