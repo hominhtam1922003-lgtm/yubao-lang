@@ -14,6 +14,7 @@
     "qa:content": "node scripts/content-qa-gates.mjs --audit-repo",
     "qa:content:strict": "node scripts/content-qa-gates.mjs --audit-repo --strict",
     "qa:audio": "node scripts/verify-audio-integrity.mjs",
+    "qa:readings": "node scripts/verify-content-readings.mjs",
     "audio:map": "node scripts/build-audio-source-map.mjs --out docs/audit/zh-audio-source-map.json",
     "audio:plan": "node scripts/generate-lang-audio.mjs --plan --out docs/audit/dt2-039-generation-plan.json",
     "qa:loudness": "python scripts/normalize-audio-loudness.py --check --out docs/audit/yl-067-loudness-report.json",

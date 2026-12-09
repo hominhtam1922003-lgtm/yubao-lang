@@ -311,7 +311,7 @@
     "id": "en-s3-u9-15",
     "unitId": 9,
     "text": "presentation",
-    "phonetic": "/ˌpreznˈteɪʃən/",
+    "phonetic": "/ˌprezənˈteɪʃən/",
     "pos": "n",
     "meaningVi": "bài thuyết trình",
     "example": {
@@ -6713,7 +6713,7 @@
     "id": "en-s3-u10-t27",
     "unitId": 10,
     "text": "renaissance",
-    "phonetic": "/rɪˈneɪsns/",
+    "phonetic": "/rɪˈneɪsəns/",
     "pos": "n",
     "meaningVi": "sự hồi sinh bừng nở",
     "example": {
@@ -7285,7 +7285,7 @@
     "id": "en-s3-u11-t53",
     "unitId": 11,
     "text": "sedentary",
-    "phonetic": "/ˈsedntri/",
+    "phonetic": "/ˈsed.ən.ter.i/",
     "pos": "adj",
     "meaningVi": "ít vận động ngồi nhiều",
     "example": {
@@ -7461,7 +7461,7 @@
     "id": "en-s3-u12-t61",
     "unitId": 12,
     "text": "overhead",
-    "phonetic": "/ˌoʊvərˈhed/",
+    "phonetic": "/ˈoʊvərˌhed/",
     "pos": "n",
     "meaningVi": "chi phí vận hành cố định",
     "example": {

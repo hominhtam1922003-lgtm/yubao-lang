@@ -1482,7 +1482,7 @@
     "mnemonic": "Gắn với bộ nhân đứng (người), ghi nhớ cụm 「但」 (dàn) = nhưng, chỉ.",
     "examples": [
       {
-        "hanzi": "公司的职員设法隐瞞，但真相不久便水落石出了。",
+        "hanzi": "公司的职员设法隐瞒，但真相不久便水落石出了。",
         "pinyin": "gōng sī de zhí yuán shè fǎ yǐn mán, dàn zhēn xiàng bù jiǔ biàn shuǐ luò shí chū le.",
         "vi": "Nhân viên trong công ty đó đã cố che giấu sự thật, nhưng cái kim trong bọc lâu ngày cũng lòi ra.",
         "audio": "audio/teacher-ab3d5185c565.mp3",
@@ -1584,7 +1584,7 @@
     "mnemonic": "Gắn với bộ ⺮, ghi nhớ cụm 「等」 (děng) = đợi, cấp bậc, v.v..",
     "examples": [
       {
-        "hanzi": "他赢了三等奬。",
+        "hanzi": "他赢了三等奖。",
         "pinyin": "tā yíng le sān děng jiǎng.",
         "vi": "Anh ấy đã giành được giải ba.",
         "audio": "audio/teacher-cea125c2fe97.mp3"
@@ -1604,7 +1604,7 @@
     "mnemonic": "Gắn với bộ 凵, ghi nhớ cụm 「出」 (chū) = ra, xuất hiện, sản xuất.",
     "examples": [
       {
-        "hanzi": "公司的职員设法隐瞞，但真相不久便水落石出了。",
+        "hanzi": "公司的职员设法隐瞒，但真相不久便水落石出了。",
         "pinyin": "gōng sī de zhí yuán shè fǎ yǐn mán, dàn zhēn xiàng bù jiǔ biàn shuǐ luò shí chū le.",
         "vi": "Nhân viên trong công ty đó đã cố che giấu sự thật, nhưng cái kim trong bọc lâu ngày cũng lòi ra.",
         "audio": "audio/teacher-ab3d5185c565.mp3",
@@ -1975,7 +1975,7 @@
     "mnemonic": "Gắn với bộ nhân đứng (người), ghi nhớ cụm 「位」 (wèi) = vị, chỗ, vị trí.",
     "examples": [
       {
-        "hanzi": "这位朋友沒有出席。",
+        "hanzi": "这位朋友没有出席。",
         "pinyin": "zhè wèi péng yǒu méi yǒu chū xí.",
         "vi": "Bạn này không có mặt.",
         "audio": "audio/teacher-47aa08c14a90.mp3"
@@ -2117,7 +2117,7 @@
     "mnemonic": "Gắn với bộ thủ (bàn tay), ghi nhớ cụm 「拿」 (ná) = cầm, lấy, nắm.",
     "examples": [
       {
-        "hanzi": "他一拿了信就去了紐约。",
+        "hanzi": "他一拿了信就去了纽约。",
         "pinyin": "tā yī ná le xìn jiù qù le niǔ yuē.",
         "vi": "Anh ấy đã đến New York ngay khi nhận được lá thư.",
         "audio": "audio/teacher-f6da81a927b9.mp3"
@@ -3722,7 +3722,7 @@
     "mnemonic": "Gắn với bộ tâm (trái tim / cảm xúc), ghi nhớ cụm 「心中」 (xīn zhōng) = trong lòng, trong tâm trí.",
     "examples": [
       {
-        "hanzi": "她心中充满了成为女演員的夢想。",
+        "hanzi": "她心中充满了成为女演员的梦想。",
         "pinyin": "tā xīn zhōng chōng mǎn le chéng wèi nǚ yǎn yuán de mèng xiǎng.",
         "vi": "Trong lòng cô ấy tràn đầy ước mơ trở thành diễn viên.",
         "audio": "audio/teacher-a0706eeaf913.mp3",
@@ -5068,7 +5068,7 @@
   {
     "id": "w2-233",
     "hanzi": "这时候",
-    "pinyin": "zhè shíhòu",
+    "pinyin": "zhè shí hòu",
     "meaningVi": "vào lúc này, thời điểm này",
     "radical": "辶",
     "level": 2,
@@ -5821,7 +5821,7 @@
     "mnemonic": "Gắn với bộ nhật (mặt trời / thời gian), ghi nhớ cụm 「晴天」 (qíng tiān) = ngày nắng, trời quang.",
     "examples": [
       {
-        "hanzi": "而在晴天的时候鴿子们都飞回家了。",
+        "hanzi": "而在晴天的时候鸽子们都飞回家了。",
         "pinyin": "ér zài qíng tiān de shí hòu gē zi men dōu fēi huí jiā le.",
         "vi": "Và vào những ngày nắng, lũ bồ câu đều bay về nhà.",
         "audio": "audio/teacher-433b7c7a07d2.mp3",
@@ -5862,7 +5862,7 @@
     "mnemonic": "Gắn với bộ 爪, ghi nhớ cụm 「爬山」 (pá shān) = leo núi, đi leo núi.",
     "examples": [
       {
-        "hanzi": "天气差的时候去爬山是很危險的。",
+        "hanzi": "天气差的时候去爬山是很危险的。",
         "pinyin": "tiān qì chà de shí hòu qù pá shān shì hěn wēi xiǎn de.",
         "vi": "Đi leo núi lúc thời tiết xấu rất nguy hiểm.",
         "audio": "audio/teacher-d8acdff71234.mp3",
@@ -6269,7 +6269,7 @@
   {
     "id": "w2-291",
     "hanzi": "不一会儿",
-    "pinyin": "bù yīhuǐr",
+    "pinyin": "bù yī huǐ r",
     "meaningVi": "chẳng mấy chốc, một lát sau",
     "radical": "一",
     "level": 2,

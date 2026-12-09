@@ -520,7 +520,7 @@
     "mnemonic": "Gắn với nét nhất căn bản, ghi nhớ cụm 「不久」 (bù jiǔ) = chẳng bao lâu, không lâu.",
     "examples": [
       {
-        "hanzi": "公司的职員设法隐瞞，但真相不久便水落石出了。",
+        "hanzi": "公司的职员设法隐瞒，但真相不久便水落石出了。",
         "pinyin": "gōng sī de zhí yuán shè fǎ yǐn mán, dàn zhēn xiàng bù jiǔ biàn shuǐ luò shí chū le.",
         "vi": "Nhân viên trong công ty đó đã cố che giấu sự thật, nhưng cái kim trong bọc lâu ngày cũng lòi ra.",
         "audio": "audio/teacher-ab3d5185c565.mp3",
@@ -664,7 +664,7 @@
     "mnemonic": "Gắn với bộ tâm đứng (cảm xúc / suy nghĩ), ghi nhớ cụm 「懂得」 (dǒng de) = hiểu, biết.",
     "examples": [
       {
-        "hanzi": "你的演说十分精彩，但竟沒人懂得欣赏。",
+        "hanzi": "你的演说十分精彩，但竟没人懂得欣赏。",
         "pinyin": "nǐ de yǎn shuō shí fēn jīng cǎi, dàn jìng méi rén dǒng de xīn shǎng.",
         "vi": "Bài phát biểu của bạn rất hay nhưng tiếc là chẳng ai biết thưởng thức.",
         "audio": "audio/teacher-2006e4637489.mp3",
@@ -842,7 +842,7 @@
   {
     "id": "w4-042",
     "hanzi": "能不能",
-    "pinyin": "néng bùnéng",
+    "pinyin": "néng bù néng",
     "meaningVi": "có thể hay không",
     "radical": "⺼",
     "level": 4,
@@ -1760,7 +1760,7 @@
     "mnemonic": "Gắn với bộ 阝, ghi nhớ cụm 「阿姨」 (ā yí) = cô, dì, bác gái, cô giúp việc.",
     "examples": [
       {
-        "hanzi": "我的阿姨给了我一台攝影机。",
+        "hanzi": "我的阿姨给了我一台摄影机。",
         "pinyin": "wǒ de ā yí gěi le wǒ yī tái shè yǐng jī.",
         "vi": "Dì của tôi đã gửi cho tôi một cái máy quay.",
         "audio": "audio/teacher-aac1f99440ad.mp3",

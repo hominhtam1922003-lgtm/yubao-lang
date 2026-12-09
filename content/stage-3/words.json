@@ -2030,7 +2030,7 @@
     "mnemonic": "Gắn với bộ khẩu (miệng / lời nói), ghi nhớ cụm 「只有」 (zhǐ yǒu) = chỉ có, duy chỉ.",
     "examples": [
       {
-        "hanzi": "世界语只有16个语法规則。",
+        "hanzi": "世界语只有16个语法规则。",
         "pinyin": "shì jiè yǔ zhǐ yǒu 16 gè yǔ fǎ guī zé.",
         "vi": "Tiếng Esperanto chỉ có 16 quy tắc ngữ pháp.",
         "audio": "audio/teacher-a13d4b80df3b.mp3"
@@ -2904,15 +2904,15 @@
   {
     "id": "w3-128",
     "hanzi": "子",
-    "pinyin": "zi",
+    "pinyin": "zǐ",
     "meaningVi": "con, hạt",
     "radical": "子",
     "level": 3,
     "frequency": 627,
-    "mnemonic": "Gắn với bộ tử (trẻ con), ghi nhớ cụm 「子」 (zi) = con, hạt.",
+    "mnemonic": "Gắn với bộ tử (trẻ con), ghi nhớ cụm 「子」 (zǐ) = con, hạt.",
     "examples": [
       {
-        "hanzi": "那是一只有惡意的兔子。",
+        "hanzi": "那是一只有恶意的兔子。",
         "pinyin": "nà shì yī zhī yǒu è yì de tù zi.",
         "vi": "Đó là một con thỏ hung ác.",
         "audio": "audio/teacher-4020ad340f48.mp3",
@@ -3353,7 +3353,7 @@
   {
     "id": "w3-150",
     "hanzi": "看来",
-    "pinyin": "kàn lai",
+    "pinyin": "kàn lái",
     "meaningVi": "xem ra, có vẻ như",
     "radical": "目",
     "level": 3,
@@ -3689,7 +3689,7 @@
     "mnemonic": "Gắn với bộ tâm đứng (cảm xúc / suy nghĩ), ghi nhớ cụm 「怕」 (pà) = sợ.",
     "examples": [
       {
-        "hanzi": "怕伤害了他的感情，我沒有告诉他真相。",
+        "hanzi": "怕伤害了他的感情，我没有告诉他真相。",
         "pinyin": "pà shāng hài le tā de gǎn qíng, wǒ méi yǒu gào sù tā zhēn xiàng.",
         "vi": "Vì sợ làm tổn thương cảm xúc của anh ấy nên tôi đã không nói sự thật.",
         "audio": "audio/teacher-25b47a7ad416.mp3",
@@ -4078,7 +4078,7 @@
     "mnemonic": "Gắn với bộ 巾, ghi nhớ cụm 「市」 (shì) = thành phố, chợ.",
     "examples": [
       {
-        "hanzi": "哈巴罗夫斯克是俄罗斯远东地區最大的城市之一。",
+        "hanzi": "哈巴罗夫斯克是俄罗斯远东地区最大的城市之一。",
         "pinyin": "hā bā luó fū sī kè shì é luó sī yuǎn dōng dì qū zuì dà de chéng shì zhī yī.",
         "vi": "Khabarovsk là một trong những thành phố lớn nhất vùng Viễn Đông nước Nga.",
         "audio": "audio/teacher-b1b47edcc28f.mp3",
@@ -4284,7 +4284,7 @@
     "mnemonic": "Gắn với bộ 丿, ghi nhớ cụm 「久」 (jiǔ) = lâu, lâu năm.",
     "examples": [
       {
-        "hanzi": "公司的职員设法隐瞞，但真相不久便水落石出了。",
+        "hanzi": "公司的职员设法隐瞒，但真相不久便水落石出了。",
         "pinyin": "gōng sī de zhí yuán shè fǎ yǐn mán, dàn zhēn xiàng bù jiǔ biàn shuǐ luò shí chū le.",
         "vi": "Nhân viên trong công ty đó đã cố che giấu sự thật, nhưng cái kim trong bọc lâu ngày cũng lòi ra.",
         "audio": "audio/teacher-ab3d5185c565.mp3",
@@ -5910,7 +5910,7 @@
     "mnemonic": "Gắn với bộ nhân (người), ghi nhớ cụm 「以下」 (yǐ xià) = dưới đây, sau đây, trở xuống.",
     "examples": [
       {
-        "hanzi": "零度以下的气温持續了好几天。",
+        "hanzi": "零度以下的气温持续了好几天。",
         "pinyin": "líng dù yǐ xià de qì wēn chí xù le hǎo jǐ tiān.",
         "vi": "Nhiệt độ dưới 0 độ đã kéo dài mấy ngày nay.",
         "audio": "audio/teacher-9ee603ffc537.mp3",
@@ -6498,7 +6498,7 @@
     "hanzi": "一起",
     "level": 3,
     "frequency": 507,
-    "pinyin": "yì qǐ",
+    "pinyin": "yī qǐ",
     "meaningVi": "cùng nhau",
     "radical": "一",
     "mnemonic": "Cả nhóm cùng chung một bước đi (一起)!",

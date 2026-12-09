@@ -12,7 +12,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { inspectMp3Buffer, validateSpokenSourceText } from './audio-qa-gate.mjs';
+import { applyTtsReadingOverrides, inspectMp3Buffer, validateSpokenSourceText } from './audio-qa-gate.mjs';
 
 const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CONCURRENCY = Math.max(1, Number(process.env.TTS_CONCURRENCY || 6));
@@ -418,9 +418,13 @@ async function synthToFile(MsEdgeTTS, OUTPUT_FORMAT, voice, text, absPath, retri
     }, 25_000);
     try {
       await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+      // YL-073: Luôn tra từ điển ép cách đọc ngữ cảnh (đa âm ZH / kanji đa cách đọc JA) trước khi tổng hợp
+      const ttsLang = voice.startsWith('zh') ? 'zh' : voice.startsWith('ja') ? 'ja' : 'en';
+      const { spokenText: overridden, matchedRule } = applyTtsReadingOverrides(text, ttsLang);
       // Với tiếng Nhật chứa dấu '/' ngăn cặp từ (vd: '右 / 左'), đọc ngắt '、' thay vì 'スラッシュ'
-      const spokenText = voice.startsWith('ja-') ? text.replace(/\s*\/\s*/g, '、') : text;
-      const { audioStream } = tts.toStream(spokenText);
+      const spokenText = ttsLang === 'ja' ? overridden.replace(/\s*\/\s*/g, '、') : overridden;
+      const streamOpts = matchedRule?.rateOverride ? { rate: matchedRule.rateOverride } : undefined;
+      const { audioStream } = streamOpts ? tts.toStream(spokenText, streamOpts) : tts.toStream(spokenText);
       const chunks = [];
       for await (const ch of audioStream) chunks.push(ch);
       const buf = Buffer.concat(chunks);

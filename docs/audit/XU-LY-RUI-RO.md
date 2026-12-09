@@ -17,7 +17,7 @@
 |---|---|---:|---:|---:|---:|---:|---|
 | Đợt 1 | `YL-039 → YL-059` *(không có YL-051)* | 20 | 3 | 1 | 15 | 1 | Hoàn tất, chờ Gaia duyệt |
 | Đợt 2 | `YL-060 → YL-079` | 20 | 10 | 2 | 7 | 1 | Hoàn tất, chờ Gaia duyệt |
-| Đợt 3 | `YL-080 → YL-099` | 20 | — | — | — | — | Chưa làm |
+| Đợt 3 | `YL-080 → YL-099` | 20 | 10 | 3 | 7 | 0 | Hoàn tất, chờ Gaia duyệt |
 | Đợt 4 | `YL-100 → YL-120` | 21 | — | — | — | — | Chưa làm |
 | Đợt 5 | `YL-121 → YL-141` | 21 | — | — | — | — | Chưa làm |
 
@@ -571,3 +571,157 @@
 - **Phân loại:** **(a) ĐÃ PHỦ**
 - **Bằng chứng thật trong code:** Đã giải quyết hoàn toàn bởi **`DT2-070` (ĐÃ ĐÓNG)** và **`DT2-069` (ĐÃ ĐÓNG)** (`src/services/trustedClock.ts`: neo server Firestore `serverUpdatedAt`, tiến theo `performance.now()`, vạch cao nhất lưu bền; áp cho FSRS due, streak, XP ngày/tuần, boost, quest, snooze bài nói — Gaia đã probe độc lập ±3 ngày đạt tại lượt 4).
 - **Đề xuất cho Gaia:** Đóng `YL-079`.
+
+---
+
+# ĐỢT 3 — `YL-080 → YL-099` (20 mã)
+
+- **Snapshot đối chiếu Đợt 3:** `main` tại commit `130ece37` (09/12/2026).
+
+## Bảng tóm tắt nhanh Đợt 3
+
+| Mã | Nhóm | Tab chủ đề xuất | Liên thông / bằng chứng phủ | Đề xuất cho Gaia |
+|---|---|---|---|---|
+| `YL-080` | **(a) ĐÃ PHỦ** | — | `DT2-070` **ĐÃ ĐÓNG** (`trustedClock.ts:19, 98-121`: khoá `tzOffsetMinutes` + lịch UTC thuần) | Đóng `YL-080` |
+| `YL-081` | **(a) ĐÃ PHỦ** | — | `DT2-072/058/059/078` **ĐÃ ĐÓNG** (checksum, sanitize, `importBackupSafely` so mốc & merge CRDT) | Đóng `YL-081` |
+| `YL-082` | **(c) PHẢI SỬA** | **A** | `db.ts` sắp nâng v2; chưa có bộ fixture regression test migration v1→v2 & backup v1/v2/v3 | Giao A thêm suite test migration schema |
+| `YL-083` | **(a) ĐÃ PHỦ** | — | `DT2-077` **ĐÃ ĐÓNG** (`storageGuard.ts:199-246`: Web Locks `navigator.locks.request` + in-tab queue) | Đóng `YL-083` |
+| `YL-084` | **(c) PHẢI SỬA** | **B** | Phủ 1 phần `DT2-056` ĐÃ ĐÓNG (`localStorage`) + `DT2-054`; còn `DT2-049` (IDB) & `DT2-019` (`estimate`) | Giao B gộp cùng `DT2-049`/`DT2-019`/`YL-056` |
+| `YL-085` | **(a) ĐÃ PHỦ** | — | `authService.ts:1168` (`sendPasswordReset`) + `AuthModal.ts` (Quên mật khẩu) + Google/OTP/JSON | Đóng `YL-085` |
+| `YL-086` | **(a) ĐÃ PHỦ** | — | `YL-010` (`2754d9c3`, CHỜ NGHIỆM THU) bỏ tường đăng nhập; `authService.ts` dùng `signInWithPopup` | Nghiệm thu `YL-010` rồi đóng `YL-086` |
+| `YL-087` | **(a) ĐÃ PHỦ** | — | `DT2-057/075` **ĐÃ ĐÓNG** (`authService.ts`: tự động merge CRDT khách lên mây khi đăng nhập) | Đóng `YL-087` |
+| `YL-088` | **(b) CHẤP NHẬN RỦI RO** | — | Có đường gộp an toàn qua Xuất JSON → Nhập chế độ Gộp CRDT (`DT2-078` ĐÃ ĐÓNG) | Trình user duyệt chấp nhận rủi ro |
+| `YL-089` | **(a) ĐÃ PHỦ** | — | `DT2-006` (`2636b645`, `B \| CHỜ NGHIỆM THU`: nhiều hồ sơ con tách biệt) + `DT2-075` **ĐÃ ĐÓNG** | Nghiệm thu `DT2-006` rồi đóng `YL-089` |
+| `YL-090` | **(c) PHẢI SỬA** | **B** | `ProfileScreen.ts` thiếu hộp xác nhận đăng xuất & thiếu gọi `syncCloudProgress()` trước khi dọn IDB | Giao B thêm xác nhận + sync trước khi đăng xuất |
+| `YL-091` | **(c) PHẢI SỬA** | **B** | `AuthModal.ts` chưa kiểm độ dài/độ mạnh mật khẩu ≥ 8 ký tự (chữ+số) & chưa nhắc máy chung | Giao B thêm validation mật khẩu ở `AuthModal.ts` |
+| `YL-092` | **(a) ĐÃ PHỦ** | — | Toàn bộ buổi học & `MockTestScreen.ts` chạy và lưu 100% cục bộ, không phụ thuộc token Auth | Đóng `YL-092` |
+| `YL-093` | **(b) CHẤP NHẬN RỦI RO** | — | Hỗ trợ 3 kênh (Google/OTP/Email) + Xuất JSON cục bộ (`DT2-078`); chưa có `linkWithCredential` | Trình user duyệt chấp nhận rủi ro ở giai đoạn này |
+| `YL-094` | **(a) ĐÃ PHỦ** | — | `DT2-001/006/011` (`57ee513e`/`2636b645`/`bbb997a5`, `B \| CHỜ NGHIỆM THU`) cho sửa band tuổi/track/hồ sơ | Nghiệm thu cụm `DT2-001/006/011` rồi đóng `YL-094` |
+| `YL-095` | **(b) CHẤP NHẬN RỦI RO** | — | Không dùng Apple Sign-In; sự cố khoá Google là ngoại sinh, đã có Xuất/Nhập JSON (`DT2-078`) | Trình user duyệt chấp nhận rủi ro |
+| `YL-096` | **(c) PHẢI SỬA** | **A** *(phối hợp B)* | `DT2-011`/`DT2-076` xoá dữ liệu + tombstone, nhưng `authService.ts` **chưa gọi `deleteUser()`** Firebase Auth | Giao A thêm `deleteAccountCompletely()` nối `ForParentsScreen` |
+| `YL-097` | **(c) PHẢI SỬA** | **C** | Còn cụm lỗi dữ liệu thật đang mở `DT2-017/024/030/031/037/041` | Giao C xử lý theo từng mã DT2 + cắm cổng `qa:content` |
+| `YL-098` | **(a) ĐÃ PHỦ** | — | `duoSessionGenerator.ts` (17 `shuffleWithSeed`) & `langCourseEngine.ts` (7) dùng seed động `Date.now()/Math.random()` | Đóng `YL-098` |
+| `YL-099` | **(c) PHẢI SỬA** | **C** *(phối hợp A)* | Phủ 1 phần `YL-125` (`e683e7d9`); còn khung câu lặp `DT2-036/043`, kênh rò nhiễu `YL-027`, free production `YL-153` | Giao C xử lý `DT2-036/043` + A xử lý `YL-027`/`YL-153` |
+
+---
+
+## Chi tiết từng mã Đợt 3
+
+### YL-080 · Đổi múi giờ/du lịch — ngày học và hạn ôn nhảy cóc
+- **Phân loại:** **(a) ĐÃ PHỦ**
+- **Bằng chứng thật trong code:** `DT2-070` (**ĐÃ ĐÓNG**, `src/services/trustedClock.ts:19, 33, 98-121`) neo cố định múi giờ ban đầu `tzOffsetMinutes`, tính ngày (`formatEpochAsIsoDate`, `shiftIsoDate`, `isoDateToWeekKey`) theo lịch UTC thuần miễn nhiễm DST và đổi múi giờ, giữ vạch cao nhất `maxSeenIsoDate` chống nhảy ngược ngày; hạn ôn FSRS tính theo mốc epoch ms UTC tuyệt đối.
+- **Đề xuất cho Gaia:** Đóng `YL-080`.
+
+### YL-081 · File sao lưu mất/bị sửa/nhập nhầm bản cũ ghi đè bản mới
+- **Phân loại:** **(a) ĐÃ PHỦ**
+- **Bằng chứng thật trong code:** `DT2-072` (**ĐÃ ĐÓNG**: kiểm toàn vẹn checksum envelope trong `securityGuard.ts`), `DT2-058`/`DT2-059` (**ĐÃ ĐÓNG**: `validateAndSanitizeBackup`), và `DT2-078` (**ĐÃ ĐÓNG**: `authService.ts:importBackupSafely` so mốc thời gian bản nhập với local, cảnh báo rõ khi file cũ hơn, hỗ trợ chế độ Gộp CRDT thay vì ghi đè tức thì).
+- **Đề xuất cho Gaia:** Đóng `YL-081`.
+
+### YL-082 · Nâng cấp app đổi schema — migration gãy, dữ liệu cũ không đọc được
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code:** `db.ts` đang ở `version: 1` (chưa có nhánh `oldVersion < 2` khi triển khai `attemptLog`/`weaknessProfile`/`fsrsReviewLog` từ `SPEC-BOT-LOI` & `SPEC-VONG-HOC`), và toàn bộ test suite hiện **chưa có bộ fixture migration** nạp snapshot schema cũ (`v1`/`v2`/`v3` + IDB v1 → v2) để tự động kiểm chứng tương thích ngược 100% trước khi phát hành.
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **A** (`src/services/db.ts`, `src/services/securityGuard.ts`, `src/services/schemaMigration.test.ts` *(mới)*).
+  - **Hướng sửa:** Tạo bộ fixture JSON của `backup_v1`, `backup_v2`, `backup_v3` và DB IndexedDB v1; viết `schemaMigration.test.ts` kiểm tra mọi bản cũ mở/nhập/nâng cấp không lỗi, không mất thẻ FSRS/XP/cài đặt.
+  - **Nghiệm thu:** `schemaMigration.test.ts` xanh trong `npm test` (phủ tối thiểu 3 thế hệ schema backup + 1 ca upgrade IDB `oldVersion = 1 → 2`).
+
+### YL-083 · Hai tab/hai cửa sổ mở cùng lúc ghi đè, tranh chấp nhau
+- **Phân loại:** **(a) ĐÃ PHỦ**
+- **Bằng chứng thật trong code:** `DT2-077` (**ĐÃ ĐÓNG**): `src/services/storageGuard.ts:199-246` cài đặt `withExclusiveLock` kết hợp hàng đợi tuần tự trong tab và **Web Locks API (`navigator.locks.request`)** cho `PROGRESS_MUTATION_LOCK` và `CLOUD_SYNC_LOCK`, được phủ test trong `wave2Cluster1DataIntegrity.test.ts`.
+- **Đề xuất cho Gaia:** Đóng `YL-083`.
+
+### YL-084 · Quota localStorage/IndexedDB đầy vì dữ liệu phình — ghi mới thất bại im lặng
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code:** Đã phủ vế `localStorage` qua `DT2-056` (**ĐÃ ĐÓNG**, `storageGuard.ts:153-180` verify read-back + bộ đếm lỗi + banner `AppShell.ts:261`) và trần cache audio 600 mục (`DT2-054` **ĐÃ ĐÓNG**), trần 80 lỗi (`mistakeBank.ts`), trần 300 `itemBetaMap` (`yubaoBrain.ts`). Tuy nhiên vế mở IndexedDB gặp `QuotaExceededError` rơi RAM im lặng (`DT2-049`), banner `LangShell.ts` (`YL-055`), và theo dõi `navigator.storage.estimate()` để xả cache media bảo vệ tiến độ (`DT2-019`/`YL-056`) vẫn đang `CHƯA LÀM`.
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **B** (gộp thẳng vào cụm `DT2-049` + `DT2-019` + `YL-056`).
+  - **Hướng sửa:** Nối lỗi `openDB` sang `storageGuard`, gắn banner `data-shell-storage-warning` cho `LangShell.ts`, và gọi `estimate()` tự xả cache media khi dùng ≥ 80% quota.
+  - **Nghiệm thu:** Giả lập `QuotaExceededError` ở cả `localStorage` và `IndexedDB` → 0 lần thất bại im lặng, banner cảnh báo xuất hiện trên mọi ngôn ngữ.
+
+### YL-085 · Quên mật khẩu, không khôi phục được — mất tài khoản + tiến độ
+- **Phân loại:** **(a) ĐÃ PHỦ**
+- **Bằng chứng thật trong code:** `src/services/authService.ts:1168` (`sendPasswordReset`) đã triển khai đầy đủ qua Firebase Auth và được nối UI `"Quên mật khẩu"` trong `src/components/AuthModal.ts`; ngoài ra hỗ trợ Google, SĐT SMS OTP và Xuất/Nhập JSON (`DT2-078`).
+- **Đề xuất cho Gaia:** Đóng `YL-085`.
+
+### YL-086 · Đăng nhập kẹt vòng lặp — thành công nhưng bị đá về màn hình đăng nhập
+- **Phân loại:** **(a) ĐÃ PHỦ**
+- **Bằng chứng thật trong code:** `YL-010` (`2754d9c3`, `B | CHỜ NGHIỆM THU`) đã bỏ hoàn toàn tường đăng nhập chắn cửa vào — app mặc định chạy Guest Mode nên router không bao giờ đẩy người học ngược về màn đăng nhập; `src/services/authService.ts` dùng `signInWithPopup` (không dùng `signInWithRedirect`, loại trừ lỗi redirect loop của Safari ITP).
+- **Đề xuất cho Gaia:** Nghiệm thu `YL-010` rồi đóng `YL-086`.
+
+### YL-087 · Học khách lâu ngày rồi đăng ký — dữ liệu khách bị mất/gán nhầm
+- **Phân loại:** **(a) ĐÃ PHỦ**
+- **Bằng chứng thật trong code:** `DT2-057` (**ĐÃ ĐÓNG**) & `DT2-075` (**ĐÃ ĐÓNG**) trong `src/services/authService.ts` (`getLocalOwnerUid` + `mergeFullBackups`): khi khách đăng nhập/đăng ký, hệ thống tự động gộp CRDT toàn bộ tiến độ khách với cloud của `uid` mới (0 mất dữ liệu) đồng thời chặn trộn nếu trước đó máy thuộc `uid` khác; đã kiểm thử trong `authService.test.ts` và `wave2Cluster1DataIntegrity.test.ts`.
+- **Đề xuất cho Gaia:** Đóng `YL-087`.
+
+### YL-088 · Một người nhiều tài khoản trùng lặp, không gộp được
+- **Phân loại:** **(b) CHẤP NHẬN RỦI RO**
+- **Hiện trạng đo trong code:** Đã có lối thoát an toàn qua **Xuất bản sao lưu JSON** ở tài khoản cũ → đăng nhập tài khoản mới → **Nhập bản sao lưu chế độ Gộp CRDT** (`DT2-078` **ĐÃ ĐÓNG** trong `authService.ts:importBackupSafely`) không mất dữ liệu và không hồi sinh tiền tệ.
+- **Lý do trình user duyệt chấp nhận (Xác suất × Tác động):** Xác suất thấp–trung bình × tác động thấp vì đã có đường gộp thủ công qua file sao lưu CRDT; xây luồng gộp 2 `uid` Firebase tự động phía backend phức tạp và tiềm ẩn rủi ro chiếm tài khoản, không đáng làm ở giai đoạn này.
+
+### YL-089 · Dùng chung tài khoản (anh em/bạn bè/phụ huynh) — hồ sơ lỗi và FSRS nhiễu chéo
+- **Phân loại:** **(a) ĐÃ PHỦ** *(đang `DT2-006` `B | CHỜ NGHIỆM THU`)*
+- **Bằng chứng thật trong code:** Commit `2636b645` (`DT2-006`, `src/services/parentProfileStore.ts`, `src/screens/ParentAreaScreen.ts`, `src/services/dt2006ParentArea.test.ts`) đã triển khai Khu vực phụ huynh với **nhiều hồ sơ con cô lập hoàn toàn** (FSRS, tiến độ, cài đặt riêng) + `DT2-075` (**ĐÃ ĐÓNG**) cô lập kho theo `uid`.
+- **Đề xuất cho Gaia:** Nghiệm thu `DT2-006` rồi đóng `YL-089`.
+
+### YL-090 · Đăng xuất nhầm/người khác đăng xuất hộ — tưởng mất hoặc mất thật dữ liệu khách
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code:** `src/services/authService.ts:1183` (`signOutAccount`) giữ nguyên kho localStorage gắn `::u:${uid}` nhưng xoá sạch IndexedDB về Guest; trong khi `src/screens/ProfileScreen.ts` **không có hộp thoại xác nhận trước khi đăng xuất** (`hasSignOutConfirm: false`) và `signOutAccount` không gọi `syncCloudProgress()` trước khi `clearAllDbStores()` (nếu vừa học offline rồi bấm nhầm Đăng xuất, dữ liệu chưa kịp đẩy lên mây trong IndexedDB sẽ bị dọn!).
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **B** (`src/screens/ProfileScreen.ts`, phối hợp **A** ở `src/services/authService.ts:signOutAccount`).
+  - **Hướng sửa:** Thêm hộp xác nhận rõ ràng khi bấm Đăng xuất trên `ProfileScreen.ts`; trong `signOutAccount()`, thử `await syncCloudProgress()` (timeout 4s) trước khi `clearAllDbStores()` — nếu còn dữ liệu chưa đồng bộ được do mất mạng, cảnh báo người dùng xác nhận lần 2 hoặc gợi ý tải file sao lưu JSON trước.
+  - **Nghiệm thu:** Test DOM bấm nút Đăng xuất phải hiện hộp xác nhận; test `signOutAccount` gọi sync trước khi xoá IDB và giữ nguyên dữ liệu nếu người dùng huỷ khi mất mạng.
+
+### YL-091 · Tài khoản bị người khác đăng nhập (mật khẩu yếu/dùng chung/lộ qua máy chung)
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code:** `src/components/AuthModal.ts` chưa kiểm tra độ mạnh/độ dài tối thiểu mật khẩu phía client (`minPwdLenMatch: []`, để mặc Firebase chấp nhận mật khẩu yếu 6 ký tự như `123456`), và chưa có nhắc đăng xuất khi dùng máy công cộng.
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **B** (`src/components/AuthModal.ts`).
+  - **Hướng sửa:** Khi đăng ký bằng Email, bắt buộc mật khẩu `>= 8` ký tự gồm ít nhất 1 chữ cái + 1 chữ số và chặn danh sách top mật khẩu yếu (`12345678`, `password`, `qwerty123`...); hiển thị dòng lưu ý nhỏ khuyến nghị dùng Google/OTP hoặc đăng xuất sau khi học trên máy dùng chung.
+  - **Nghiệm thu:** Test đơn vị validator mật khẩu chặn mật khẩu `< 8` ký tự / toàn số / nằm trong danh sách yếu và chấp nhận mật khẩu đạt chuẩn.
+
+### YL-092 · Phiên đăng nhập hết hạn giữa buổi thi thử/bài dài
+- **Phân loại:** **(a) ĐÃ PHỦ**
+- **Bằng chứng thật trong code:** Toàn bộ luồng học, ôn tập và thi thử (`src/screens/MockTestScreen.ts`, `DuoLessonScreen.ts`, `LangLessonScreen.ts`) lưu kết quả **100% cục bộ vào IndexedDB/localStorage**, hoàn toàn không kiểm tra hay yêu cầu token Firebase Auth đang sống; đồng bộ đám mây chạy nền tách biệt sau khi đã lưu cục bộ.
+- **Đề xuất cho Gaia:** Đóng `YL-092`.
+
+### YL-093 · Đổi số điện thoại/mất email — mất kênh khôi phục duy nhất
+- **Phân loại:** **(b) CHẤP NHẬN RỦI RO**
+- **Hiện trạng đo trong code:** App hỗ trợ 3 kênh đăng nhập (Google, SĐT OTP, Email) + Xuất/Nhập bản sao lưu JSON độc lập (`DT2-078` **ĐÃ ĐÓNG**); chưa triển khai liên kết đa phương thức trên cùng 1 `uid` (`linkWithPopup`/`linkWithPhoneNumber` = `false`).
+- **Lý do trình user duyệt chấp nhận (Xác suất × Tác động):** Xác suất thấp × tác động trung bình (cứu được bằng file sao lưu JSON); luồng liên kết đa định danh Firebase đòi hỏi UX re-auth phức tạp, chưa ưu tiên ở giai đoạn hiện tại.
+
+### YL-094 · Trẻ tự đăng ký sai thông tin (tuổi/email/cấp độ), không sửa được
+- **Phân loại:** **(a) ĐÃ PHỦ** *(đang cụm `DT2-001/006/011` `B | CHỜ NGHIỆM THU`)*
+- **Bằng chứng thật trong code:** `DT2-001` (`57ee513e`), `DT2-006` (`2636b645`), `DT2-011` (`bbb997a5`): `ProfileScreen.ts` & `ParentAreaScreen.ts` cho phép phụ huynh (qua cổng xác minh người lớn) sửa nhóm tuổi (`ageBand`), đổi cấp độ/track và quản lý hồ sơ con bất cứ lúc nào.
+- **Đề xuất cho Gaia:** Nghiệm thu cụm `DT2-001/006/011` rồi đóng `YL-094`.
+
+### YL-095 · Đăng nhập qua Google/Apple bị mất phía nhà cung cấp
+- **Phân loại:** **(b) CHẤP NHẬN RỦI RO**
+- **Hiện trạng đo trong code:** App không tích hợp Apple Sign-In (`hasAppleAuth: false`), chỉ dùng Google/SĐT/Email và có sẵn nút Xuất/Nhập bản sao lưu JSON độc lập (`DT2-078` **ĐÃ ĐÓNG**).
+- **Lý do trình user duyệt chấp nhận (Xác suất × Tác động):** Sự cố khoá/xoá tài khoản Google nằm ngoài tầm kiểm soát của app, xác suất rất thấp × đã có đường sao lưu JSON rời độc lập với Google.
+
+### YL-096 · Xoá tài khoản nhầm/phụ huynh yêu cầu xoá — xoá cứng không hoàn tác hoặc xoá sót nơi
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code:** `ForParentsScreen.ts:131-139` (`DT2-011`) đã gắn Cổng phụ huynh (chống trẻ bấm nhầm!) gọi `resetAllProgressAndCloud()` (`DT2-076` **ĐÃ ĐÓNG** — xoá cục bộ + cloud `backup_v3` + đặt tombstone chống hồi sinh). **Tuy nhiên `src/services/authService.ts` CHƯA gọi `deleteUser()` của Firebase Auth (`hasDeleteUser: false`)**, nên khi phụ huynh yêu cầu xoá tài khoản, dữ liệu học bị xoá nhưng bản ghi định danh Email/SĐT trên Firebase Auth vẫn còn sót!
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **A** (`src/services/authService.ts`) phối hợp **B** (`src/screens/ForParentsScreen.ts`, `src/screens/ProfileScreen.ts`).
+  - **Hướng sửa:** Thêm `deleteAccountCompletely()` trong `authService.ts`: (1) chạy `resetAllProgressAndCloud()`, (2) gọi `deleteUser(auth.currentUser)` (nếu Firebase trả `auth/requires-recent-login`, hướng dẫn rõ đăng nhập lại để hoàn tất xoá tài khoản, không im lặng bỏ qua!), (3) dọn sạch toàn bộ khóa scoped `::u:${uid}` trên `localStorage`. Nối vào màn `ForParentsScreen.ts` (sau Cổng phụ huynh) và `ProfileScreen.ts` (kèm nhắc xuất JSON trước nếu muốn giữ kỷ niệm).
+  - **Nghiệm thu:** Test mock `deleteUser` xác nhận cả 3 lớp (localStorage scoped, IndexedDB, Firestore + Firebase Auth `deleteUser`) đều được xoá sạch; ca `requires-recent-login` trả thông báo rõ ràng.
+
+### YL-097 · Chính đáp án đúng trong dữ liệu sai chính tả/ngữ pháp (các ca ngoài YL-022..026)
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code:** Các ca sai thực tế đã được kiểm chứng toàn lượng ở Đợt 2 và đang mở trên bảng chờ Tab C sửa: `DT2-017` (4 IPA EN sai), `DT2-024` (12 pinyin ZH sai), `DT2-030` (23 phồn thể lẫn), `DT2-031` (10 cách đọc câu JA sai), `DT2-037` (19 nhóm gloss), `DT2-041` (4 lỗi dịch VI ZH).
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **C** (thi công theo đúng 6 mã `DT2-017/024/030/031/037/041` đã khoanh vùng chi tiết trong `SO-LOI-DOT-2.md` và cắm cổng kiểm chống tái phát vào `scripts/content-qa-gates.mjs`).
+  - **Nghiệm thu:** Khi 6 mã `DT2-017/024/030/031/037/041` đóng đạt và cổng kiểm chạy trong `npm run qa:content` trả 0 lỗi, đóng luôn `YL-097`.
+
+### YL-098 · Rò rỉ đáp án theo vị trí + học thuộc vị trí đáp án
+- **Phân loại:** **(a) ĐÃ PHỦ**
+- **Bằng chứng thật trong code:** Toàn bộ phương án trắc nghiệm được xáo trộn bằng `shuffleWithSeed` (`src/services/duoSessionGenerator.ts` 17 điểm, `src/services/langCourseEngine.ts` 7 điểm), với seed sinh động theo phiên (`Date.now()` / `Math.random()` trong cả `DuoLessonScreen.ts` và `LangLessonScreen.ts`) nên đáp án đúng không bao giờ cố định theo vị trí A/B/C/D.
+- **Đề xuất cho Gaia:** Chạy kiểm nhanh phân bố vị trí A/B/C/D qua 100 seed mô phỏng (mỗi vị trí ~20–30%) rồi đóng `YL-098`.
+
+### YL-099 · Học tủ theo pattern của bộ sinh bài (gaming the generator)
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code:** Đã phủ phần chống bấm bừa đoán mò bằng `YL-125` (`e683e7d9`, `A | CHỜ NGHIỆM THU`) và lọc nhiễu hợp lý bằng `YL-001/002/004` (**ĐÃ ĐÓNG**). Tuy nhiên vẫn còn 3 điểm mở tạo khuôn mẫu học tủ: (1) kho ví dụ EN bị 8 khung chiếm 62% (`DT2-036`) và JA bị 1 khung chiếm 49,9% (`DT2-043`), (2) 3 kênh rò độ dễ đoán của đáp án nhiễu (`YL-027` chưa làm), và (3) chưa có bài tự tạo câu `YL-153`.
+- **Đặc tả ngắn:**
+  - **Tab chủ đề xuất:** **C** (`DT2-036`, `DT2-043`) phối hợp **A** (`YL-027` cân bằng độ dài/POS đáp án nhiễu + `YL-153` free production đã đặc tả ở `SPEC-VONG-HOC.md`).
+  - **Nghiệm thu:** Đóng khi `DT2-036`, `DT2-043`, `YL-027`, và `YL-125` đạt nghiệm thu.

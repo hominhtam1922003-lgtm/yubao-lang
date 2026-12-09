@@ -10,12 +10,21 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-002 | Rò rỉ đáp án nhiễu EN/JA: pool cấp unit vẫn chứa từ chưa dạy theo step, không có | A |  | ĐÃ ĐÓNG |
 | YL-003 | Câu nghe ở buổi ôn lỗi/hồi tim ZH có thể chứa 2 đáp án đồng âm | A |  | ĐÃ ĐÓNG |
 | YL-004 | Picker không xuất thẻ quan hệ chẩn đoán (relationTags) | A |  | ĐÃ ĐÓNG |
+<<<<<<< HEAD
 | YL-005 | Phản hồi khi sai lộ trọn đáp án + retry biết trước đáp án vẫn tính qua | A |  | CHỜ NGHIỆM THU |
 | YL-006 | IRT/FSRS hiệu chuẩn lệch vì dữ liệu nhiễu (lỗi hệ thống bị tính thành lỗi người  | A |  | CHỜ NGHIỆM THU |
 | YL-007 | Chấm pinyin xoá cả dấu thanh — sai thanh vẫn được tính đúng | A |  | CHỜ NGHIỆM THU |
 | YL-008 | Quick-speak: nút tự xác nhận cho qua 100% không chấm | A |  | CHỜ NGHIỆM THU |
 | YL-009 | Bài tone-identify ép đáp án thanh nhẹ (neutral tone) = Thanh 1 | A |  | CHỜ NGHIỆM THU |
 | YL-010 | Onboarding 7 màn chặn cửa vào của người mới | B |  | CHỜ NGHIỆM THU |
+=======
+| YL-005 | Phản hồi khi sai lộ trọn đáp án + retry biết trước đáp án vẫn tính qua | A |  | ĐÃ ĐÓNG |
+| YL-006 | IRT/FSRS hiệu chuẩn lệch vì dữ liệu nhiễu (lỗi hệ thống bị tính thành lỗi người  | A |  | ĐÃ ĐÓNG |
+| YL-007 | Chấm pinyin xoá cả dấu thanh — sai thanh vẫn được tính đúng | A |  | ĐÃ ĐÓNG |
+| YL-008 | Quick-speak: nút tự xác nhận cho qua 100% không chấm | A |  | ĐÃ ĐÓNG |
+| YL-009 | Bài tone-identify ép đáp án thanh nhẹ (neutral tone) = Thanh 1 | A |  | ĐÃ ĐÓNG |
+| YL-010 | Onboarding 7 màn chặn cửa vào của người mới |  |  | CHƯA LÀM |
+>>>>>>> 1f3e1a610cfa9459d86638c949777d003acea125
 | YL-011 | Cơ chế phạt đang bật: trừ tim, hồi tim bằng gem, streak freeze bán gem |  |  | CHƯA LÀM |
 | YL-012 | Mic thu âm lỗi trên iPhone/iPadOS — 6 điểm gãy trong recorder.ts |  |  | CHƯA LÀM |
 | YL-013 | Điểm % phát âm giả + suy luận lỗi thanh từ ASR | A |  | CHỜ NGHIỆM THU |
@@ -26,22 +35,22 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-018 | Câu ví dụ EN rò rỉ + 43–51% token nội dung nằm ngoài từ điển app |  |  | CHƯA LÀM |
 | YL-019 | Ví dụ bị template chi phối (EN 59%; JA tiêm từ N3 vào mọi mục) |  |  | CHƯA LÀM |
 | YL-020 | Hai kho từ tách rời: kho lõi course.ts nằm ngoài mọi cổng QA |  |  | CHƯA LÀM |
-| YL-021 | Cổng kiểm nội dung chưa cắm vào CI audit (coverage/alignment/ASR) — QA báo "sạch | K |  | CHỜ NGHIỆM THU |
+| YL-021 | Cổng kiểm nội dung chưa cắm vào CI audit (coverage/alignment/ASR) — QA báo "sạch | K |  | ĐÃ ĐÓNG |
 | YL-022 | Câu BCT có 2 option giống hệt nhau, chọn một bản bị chấm sai |  |  | CHƯA LÀM |
 | YL-023 | Từ đa âm gộp nghĩa của âm đọc khác vào gloss (12 mục xác nhận — lỗi theo LỚP, cậ |  |  | CHƯA LÀM |
 | YL-024 | 脚 và 腿 cùng gloss "chân" trong cùng stage 3 |  |  | CHƯA LÀM |
 | YL-025 | Gloss 感冒 w4-064 "hứng thú (với cái gì)" gây hiểu sai |  |  | CHƯA LÀM |
 | YL-026 | Đa đáp án thật do sense-overlap chưa được lọc (ZH 41% từ có nguy cơ) |  |  | CHƯA LÀM |
 | YL-027 | Đáp án nhiễu quá dễ đoán qua 3 kênh rò |  |  | CHƯA LÀM |
-| YL-028 | Pinyin mâu thuẫn nội bộ (5 ca) + 2 ca dính âm tiết/vi phạm vị trí dấu thanh | C |  | ĐANG LÀM |
-| YL-029 | Romaji JA không nhất quán ở mẫu っち (3 kiểu cho cùng một mẫu) | C |  | ĐANG LÀM |
+| YL-028 | Pinyin mâu thuẫn nội bộ (5 ca) + 2 ca dính âm tiết/vi phạm vị trí dấu thanh | C |  | CHỜ NGHIỆM THU |
+| YL-029 | Romaji JA không nhất quán ở mẫu っち (3 kiểu cho cùng một mẫu) | C |  | CHỜ NGHIỆM THU |
 | YL-030 | IPA tiếng Anh phủ 100% nhưng chưa kiểm đúng/sai từng từ |  |  | CHƯA LÀM |
 | YL-031 | Bao phủ HSK chỉ ~54%; stage 4 không phải HSK 4 |  |  | CHƯA LÀM |
 | YL-032 | EN không khoá theo CEFR; JA chia stage theo quota chủ đề, nhãn cấp tự gắn |  |  | CHƯA LÀM |
 | YL-033 | Gõ Hán tự: so khớp tuyệt đối, sai 1 chữ sai cả câu, không chỉ chữ sai | A |  | CHỜ NGHIỆM THU |
 | YL-034 | Gõ EN/VI: chuẩn hoá tốt nhưng vẫn là bảng luật cứng | A |  | CHỜ NGHIỆM THU |
 | YL-035 | Dictation có type + dữ liệu thật nhưng không màn hình nào render — dữ liệu chết |  |  | CHƯA LÀM |
-| YL-036 | Hồ sơ build ghi 6.682 file audio — thực tế 8.463 file | K |  | CHỜ NGHIỆM THU |
+| YL-036 | Hồ sơ build ghi 6.682 file audio — thực tế 8.463 file | K |  | ĐÃ ĐÓNG |
 | YL-037 | 66 file audio mồ côi không nội dung nào trỏ tới | C |  | ĐÃ ĐÓNG |
 | YL-038 | 1.789 file audio không gắn được câu gốc — không đối chiếu ASR được |  |  | CHƯA LÀM |
 | YL-039 | Safari ITP xoá dữ liệu học local sau 7 ngày (nhóm người dùng tab Safari) |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
@@ -49,20 +58,25 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-041 | Streak cứng: gãy streak làm người học bỏ hẳn | A |  | CHỜ NGHIỆM THU *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-042 | Điểm tiến bộ gộp 1 số + gán nhãn chứng chỉ giả |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-043 | Vòng nghe chưa chuẩn hoá: Radio hiện transcript ngay + phát bằng Web Speech TTS |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+<<<<<<< HEAD
 | YL-044 | 2 file EN bị cắt cụt ở "o'clock" — audio đọc ra "backslash", tra cứu không bao g |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-045 | 246 câu ZH đọc quá nhanh cho cấp độ (gồm 37 câu HSK 1) | C |  | CHỜ NGHIỆM THU *(N đã xử lý, chờ Gaia duyệt)* |
+=======
+| YL-044 | 2 file EN bị cắt cụt ở "o'clock" — audio đọc ra "backslash", tra cứu không bao g |  |  | ĐÃ ĐÓNG |
+| YL-045 | 246 câu ZH đọc quá nhanh cho cấp độ (gồm 37 câu HSK 1) | C |  | ĐANG LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+>>>>>>> 1f3e1a610cfa9459d86638c949777d003acea125
 | YL-046 | Thanh 3 của giọng mẫu: có võng nhưng phần lớn nông — 1 file nhòe hẳn thành thanh |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
-| YL-047 | File ZH từ đơn từng "ASR không kết luận được" — hoá ra mù ở phép đo, không phải  |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-047 | File ZH từ đơn từng "ASR không kết luận được" — hoá ra mù ở phép đo, không phải  |  |  | ĐÃ ĐÓNG |
 | YL-048 | Tên riêng Latin trong câu ZH bị đọc như âm tiết Hán |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
-| YL-049 | Pipeline sinh audio qua kênh Edge không chính thức, không cổng ASR-ngược trong C | C |  | CHỜ NGHIỆM THU *(N đã xử lý, chờ Gaia duyệt)* |
-| YL-050 | FSRS chưa phải lịch ôn duy nhất — 3 cơ chế ôn song song không qua FSRS | A |  | CHỜ NGHIỆM THU *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-049 | Pipeline sinh audio qua kênh Edge không chính thức, không cổng ASR-ngược trong C | C |  | ĐÃ ĐÓNG |
+| YL-050 | FSRS chưa phải lịch ôn duy nhất — 3 cơ chế ôn song song không qua FSRS | A |  | ĐÃ ĐÓNG |
 | YL-052 | Mở link từ Zalo/Facebook/Messenger — webview chặn mic và storage |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-053 | Tab Safari và PWA Home Screen dùng hai kho dữ liệu riêng — tiến độ "biến mất" kh |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-054 | Quyền mic/thông báo bị từ chối vĩnh viễn — app không xin lại được |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-055 | Duyệt riêng tư: học xong đóng tab là mất hết |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-056 | Máy đầy bộ nhớ — iOS evict toàn bộ dữ liệu web |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-057 | Tab bị kill khi chuyển app/khoá màn hình giữa buổi học |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
-| YL-058 | Cập nhật iOS/Safari làm gãy API cũ |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-058 | Cập nhật iOS/Safari làm gãy API cũ |  |  | ĐÃ ĐÓNG *(chấp nhận rủi ro — user duyệt 09/12/2026)* |
 | YL-059 | Hết pin/sập nguồn/Safari crash giữa buổi học |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-060 | Chặn cookie/storage bên thứ ba, nhúng iframe vỡ luồng học |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-061 | Lockdown Mode/giới hạn phụ huynh/MDM chặn Web Audio và mic |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
@@ -77,33 +91,33 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-070 | Nghe điện thoại/Siri/thông báo cắt ngang rồi không phát tiếp |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-071 | Bản ghi người học câm/rè do mic sai nguồn, AGC Safari, ồn nền |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-072 | File audio 404/thiếu trong gói nội dung (câu có chữ không tiếng) |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
-| YL-073 | TTS đọc sai cách đọc đa âm ZH / kanji JA theo ngữ cảnh ở các file chưa đối chiếu | C |  | ĐANG LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-073 | TTS đọc sai cách đọc đa âm ZH / kanji JA theo ngữ cảnh ở các file chưa đối chiếu | C |  | CHỜ NGHIỆM THU *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-074 | Người học tự xoá dữ liệu trình duyệt — mất toàn bộ tiến độ |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-075 | Đổi máy/mất máy/hỏng máy — tiến độ không đi theo người học |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-076 | Dữ liệu hỏng một phần — một bản ghi lỗi làm app treo/trắng trang |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-077 | Xung đột đồng bộ 2 máy — last-write-wins ghi đè mất buổi học |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-078 | Mất mạng/app đóng giữa buổi — kết quả phiên không được lưu |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-079 | Đồng hồ máy sai/chỉnh giờ — lịch FSRS lệch, ôn dồn cục hoặc biến mất nhiều ngày |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
-| YL-080 | Đổi múi giờ/du lịch — ngày học và hạn ôn nhảy cóc |  |  | CHƯA LÀM |
-| YL-081 | File sao lưu mất/bị sửa/nhập nhầm bản cũ ghi đè bản mới |  |  | CHƯA LÀM |
-| YL-082 | Nâng cấp app đổi schema — migration gãy, dữ liệu cũ không đọc được |  |  | CHƯA LÀM |
-| YL-083 | Hai tab/hai cửa sổ mở cùng lúc ghi đè, tranh chấp nhau |  |  | CHƯA LÀM |
-| YL-084 | Quota localStorage/IndexedDB đầy vì dữ liệu phình — ghi mới thất bại im lặng |  |  | CHƯA LÀM |
-| YL-085 | Quên mật khẩu, không khôi phục được — mất tài khoản + tiến độ |  |  | CHƯA LÀM |
-| YL-086 | Đăng nhập kẹt vòng lặp — thành công nhưng bị đá về màn hình đăng nhập |  |  | CHƯA LÀM |
-| YL-087 | Học khách lâu ngày rồi đăng ký — dữ liệu khách bị mất/gán nhầm |  |  | CHƯA LÀM |
-| YL-088 | Một người nhiều tài khoản trùng lặp, không gộp được |  |  | CHƯA LÀM |
-| YL-089 | Dùng chung tài khoản (anh em/bạn bè/phụ huynh) — hồ sơ lỗi và FSRS nhiễu chéo |  |  | CHƯA LÀM |
-| YL-090 | Đăng xuất nhầm/người khác đăng xuất hộ — tưởng mất hoặc mất thật dữ liệu khách |  |  | CHƯA LÀM |
-| YL-091 | Tài khoản bị người khác đăng nhập (mật khẩu yếu/dùng chung/lộ qua máy chung) |  |  | CHƯA LÀM |
-| YL-092 | Phiên đăng nhập hết hạn giữa buổi thi thử/bài dài |  |  | CHƯA LÀM |
-| YL-093 | Đổi số điện thoại/mất email — mất kênh khôi phục duy nhất |  |  | CHƯA LÀM |
-| YL-094 | Trẻ tự đăng ký sai thông tin (tuổi/email/cấp độ), không sửa được |  |  | CHƯA LÀM |
-| YL-095 | Đăng nhập qua Google/Apple bị mất phía nhà cung cấp (khoá/xoá tài khoản, đổi App |  |  | CHƯA LÀM |
-| YL-096 | Xoá tài khoản nhầm/phụ huynh yêu cầu xoá — xoá cứng không hoàn tác hoặc xoá sót  |  |  | CHƯA LÀM |
-| YL-097 | Chính đáp án đúng trong dữ liệu sai chính tả/ngữ pháp (các ca ngoài YL-022..026) |  |  | CHƯA LÀM |
-| YL-098 | Rò rỉ đáp án theo vị trí + học thuộc vị trí đáp án |  |  | CHƯA LÀM |
-| YL-099 | Học tủ theo pattern của bộ sinh bài (gaming the generator) |  |  | CHƯA LÀM |
+| YL-080 | Đổi múi giờ/du lịch — ngày học và hạn ôn nhảy cóc |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-081 | File sao lưu mất/bị sửa/nhập nhầm bản cũ ghi đè bản mới |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-082 | Nâng cấp app đổi schema — migration gãy, dữ liệu cũ không đọc được |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-083 | Hai tab/hai cửa sổ mở cùng lúc ghi đè, tranh chấp nhau |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-084 | Quota localStorage/IndexedDB đầy vì dữ liệu phình — ghi mới thất bại im lặng |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-085 | Quên mật khẩu, không khôi phục được — mất tài khoản + tiến độ |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-086 | Đăng nhập kẹt vòng lặp — thành công nhưng bị đá về màn hình đăng nhập |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-087 | Học khách lâu ngày rồi đăng ký — dữ liệu khách bị mất/gán nhầm |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-088 | Một người nhiều tài khoản trùng lặp, không gộp được |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-089 | Dùng chung tài khoản (anh em/bạn bè/phụ huynh) — hồ sơ lỗi và FSRS nhiễu chéo |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-090 | Đăng xuất nhầm/người khác đăng xuất hộ — tưởng mất hoặc mất thật dữ liệu khách |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-091 | Tài khoản bị người khác đăng nhập (mật khẩu yếu/dùng chung/lộ qua máy chung) |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-092 | Phiên đăng nhập hết hạn giữa buổi thi thử/bài dài |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-093 | Đổi số điện thoại/mất email — mất kênh khôi phục duy nhất |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-094 | Trẻ tự đăng ký sai thông tin (tuổi/email/cấp độ), không sửa được |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-095 | Đăng nhập qua Google/Apple bị mất phía nhà cung cấp (khoá/xoá tài khoản, đổi App |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-096 | Xoá tài khoản nhầm/phụ huynh yêu cầu xoá — xoá cứng không hoàn tác hoặc xoá sót  |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-097 | Chính đáp án đúng trong dữ liệu sai chính tả/ngữ pháp (các ca ngoài YL-022..026) |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-098 | Rò rỉ đáp án theo vị trí + học thuộc vị trí đáp án |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-099 | Học tủ theo pattern của bộ sinh bài (gaming the generator) |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-100 | Bài thi thử lệch chuẩn kỳ thi thật (HSK/JLPT/CEFR) |  |  | CHƯA LÀM |
 | YL-101 | Độ khó nhảy vọt giữa các stage — vách dựng đứng trong lộ trình |  |  | CHƯA LÀM |
 | YL-102 | Không có kiểm tra trì hoãn — tưởng đã thuộc vì mới ôn xong | A |  | CHỜ NGHIỆM THU |
@@ -121,12 +135,21 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-114 | Dung lượng cài PWA + precache lần đầu quá lớn — bỏ cài/cài thất bại (Đính chính  |  |  | CHƯA LÀM |
 | YL-115 | AudioContext treo theo chính sách autoplay + rò rỉ buffer sau nhiều câu (Đính ch |  |  | CHƯA LÀM |
 | YL-116 | Codec/phần cứng giải mã không đồng nhất: máy cũ không phát được định dạng đã chọ |  |  | CHƯA LÀM |
+<<<<<<< HEAD
 | YL-117 | Sửa lỗi này sinh lỗi kia — không có test giữ lỗi (regression) | K |  | CHỜ NGHIỆM THU |
 | YL-118 | Nội dung đẩy từng phần làm app nửa cũ nửa mới (audio mới chạy trên code cũ) | K |  | CHỜ NGHIỆM THU |
 | YL-119 | GitHub Pages/CDN sập hoặc chạm giới hạn — không có nhà dự phòng | K |  | CHỜ NGHIỆM THU |
 | YL-120 | Tên miền yubao.online hết hạn 30/11/2027 — mất miền là mất toàn bộ người học | K |  | CHỜ NGHIỆM THU |
 | YL-121 | Chứng chỉ HTTPS hết hạn/gia hạn thất bại trên miền tuỳ chỉnh | K |  | CHỜ NGHIỆM THU |
 | YL-122 | Không có đường lui khi bản mới gãy dữ liệu — rollback mù | K |  | CHỜ NGHIỆM THU |
+=======
+| YL-117 | Sửa lỗi này sinh lỗi kia — không có test giữ lỗi (regression) | K |  | ĐÃ ĐÓNG |
+| YL-118 | Nội dung đẩy từng phần làm app nửa cũ nửa mới (audio mới chạy trên code cũ) | K |  | ĐÃ ĐÓNG |
+| YL-119 | GitHub Pages/CDN sập hoặc chạm giới hạn — không có nhà dự phòng |  |  | CHƯA LÀM |
+| YL-120 | Tên miền yubao.online hết hạn 30/11/2027 — mất miền là mất toàn bộ người học |  |  | CHƯA LÀM |
+| YL-121 | Chứng chỉ HTTPS hết hạn/gia hạn thất bại trên miền tuỳ chỉnh |  |  | CHƯA LÀM |
+| YL-122 | Không có đường lui khi bản mới gãy dữ liệu — rollback mù | K |  | ĐÃ ĐÓNG |
+>>>>>>> 1f3e1a610cfa9459d86638c949777d003acea125
 | YL-123 | Một người duy nhất nắm quy trình phát hành — bus factor 1 |  |  | CHƯA LÀM |
 | YL-124 | Dịch vụ TTS/API bên thứ ba đổi điều khoản/ngừng free tier/chạm quota giữa đợt si |  |  | CHƯA LÀM |
 | YL-125 | Bấm bừa đoán mò qua bài (gaming) khiến IRT tưởng người học đã giỏi | A |  | CHỜ NGHIỆM THU |
@@ -146,6 +169,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-139 | Chụp màn hình/chia sẻ báo cáo làm lộ thông tin cá nhân |  |  | CHƯA LÀM |
 | YL-140 | Rủi ro pháp lý dữ liệu trẻ em — COPPA và quy định tương đương ở thị trường phát  |  |  | CHƯA LÀM |
 | YL-141 | Rủi ro pháp lý Việt Nam — Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân |  |  | CHƯA LÀM |
+<<<<<<< HEAD
 | YL-142 | Module thanh điệu GĐ1 — bóc câu theo âm tiết + luyện tai + tone pairs |  |  | CHƯA LÀM *(N đã đặc tả, chờ Gaia duyệt)* |
 | YL-143 | Module thanh điệu GĐ2 — so contour F0 của người học với mẫu |  |  | CHƯA LÀM *(N đã đặc tả, chờ Gaia duyệt)* |
 | YL-144 | Module thanh điệu GĐ3 — chấm tự động thanh theo từng âm tiết từ F0 |  |  | CHƯA LÀM *(N đã đặc tả, chờ Gaia duyệt)* |
@@ -172,12 +196,40 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-009 | Thông báo lỗi đổ lỗi cho người dùng + văn hành chính trẻ không hiểu (KP-09) |  |  | CHƯA LÀM |
 | DT2-010 | Chưa có hoạt động ôn ở nhà / worksheet in được từ từ yếu của con (KP-10) | A |  | ĐANG LÀM |
 | DT2-011 | Chưa có parent gate cho cài đặt nhạy cảm + chưa có trang "Dành cho phụ huynh" (K | B |  | CHỜ NGHIỆM THU |
+=======
+| YL-142 | Module thanh điệu GĐ1 — bóc câu theo âm tiết + luyện tai + tone pairs |  |  | CHƯA LÀM *(đặc tả SPEC-THANH-DIEU đã được Gaia duyệt ở lượt 6 — chờ thi công)* |
+| YL-143 | Module thanh điệu GĐ2 — so contour F0 của người học với mẫu |  |  | CHƯA LÀM *(đặc tả SPEC-THANH-DIEU đã được Gaia duyệt ở lượt 6 — chờ thi công)* |
+| YL-144 | Module thanh điệu GĐ3 — chấm tự động thanh theo từng âm tiết từ F0 |  |  | CHƯA LÀM *(đặc tả SPEC-THANH-DIEU đã được Gaia duyệt ở lượt 6 — chờ thi công)* |
+| YL-145 | Bot GĐ1 — nhật ký sự kiện + phân loại lỗi + bảng sau buổi học + drill đích danh |  |  | CHƯA LÀM |
+| YL-146 | Bot GĐ2 — hồ sơ điểm yếu dài hạn + đồng bộ/tổng hợp ẩn danh + báo cáo bất thường |  |  | CHƯA LÀM |
+| YL-147 | Bot GĐ3 — đón sự kiện nói/F0 vào hồ sơ lỗi chung |  |  | CHƯA LÀM |
+| YL-148 | Thí điểm giọng 0 đồng — 200 file HSK 1 A/B (Azure F0 vs Google Neural2, Kokoro l |  |  | ĐÃ RÚT *(tiền đề chết: user chốt Edge TTS 09/12/2026, huỷ D-11)* |
+| YL-149 | Sinh lại toàn bộ audio theo lịch 0 đồng ~2 tháng + biến thể chậm/âm tiết + chuyể |  |  | ĐÃ RÚT *(tiền đề chết: user chốt Edge TTS 09/12/2026, huỷ D-11)* |
+| YL-150 | Backfill Hán-Việt + cờ giả bạn bè cho 1.315 từ ZH |  |  | CHƯA LÀM |
+| YL-151 | Backfill partOfSpeech/usageNoteVi/literalVi cho 1.091 từ ZH (17% → ≥95%) |  |  | CHƯA LÀM |
+| YL-152 | Backfill ngữ pháp: phủ GrammarSpotlight 100% topic + bổ sung chuyên đề thiếu hẳn |  |  | CHƯA LÀM |
+| YL-153 | Dạng bài tự tạo câu (free production) + chấm bằng grader sẵn có |  |  | CHƯA LÀM |
+| YL-154 | Vòng nghe chuẩn 4 bước cho mọi bài nghe + retention check + shadowing overlay +  |  |  | CHƯA LÀM |
+| YL-155 | Hợp nhất lịch ôn FSRS (phần chờ dữ liệu) + re-optimize tham số |  |  | CHƯA LÀM |
+| YL-156 | Bản sao tiến độ ngoài máy (đồng bộ) — chống mất trắng tiến độ |  |  | CHƯA LÀM |
+| DT2-001 | Không khai band tuổi khi tạo hồ sơ — app không có khái niệm "trẻ em" (KP-01) | B |  | ĐÃ ĐÓNG |
+| DT2-002 | Band 4–6 bị khoá ngoài: hướng dẫn 100% bằng chữ, viết nét + gõ chữ bắt buộc (KP- | B |  | ĐÃ ĐÓNG |
+| DT2-003 | Không có điểm dừng phiên theo band, không có giới hạn thời gian mềm của phụ huyn | B |  | ĐÃ ĐÓNG |
+| DT2-004 | Nội dung người lớn nằm sẵn trong kho chung, không cổng tuổi — hẹn hò ở stage 1 Z | C |  | CHƯA LÀM |
+| DT2-005 | Bảng xếp hạng dùng "bạn cùng giải" GIẢ — tên trẻ em hardcode + XP mô phỏng (KP-0 | C |  | CHƯA LÀM |
+| DT2-006 | Không có khu vực phụ huynh: 0 hồ sơ con, 0 báo cáo, 0 khoá nội dung (KP-06) | B |  | CHỜ NGHIỆM THU *(Gaia lượt 6 trả lại Tab B: 2 lỗi tsc ở dt2006ParentArea.test.ts)* |
+| DT2-007 | Giọng trẻ rời thiết bị tới server Apple/Google qua Web Speech API — không thông  |  |  | CHƯA LÀM |
+| DT2-008 | Tiếng Việt hướng dẫn/giải thích chưa theo chuẩn cho trẻ: 20% usageNoteVi chứa th |  |  | CHƯA LÀM |
+| DT2-009 | Thông báo lỗi đổ lỗi cho người dùng + văn hành chính trẻ không hiểu (KP-09) |  |  | CHƯA LÀM |
+| DT2-010 | Chưa có hoạt động ôn ở nhà / worksheet in được từ từ yếu của con (KP-10) |  |  | CHƯA LÀM |
+| DT2-011 | Chưa có parent gate cho cài đặt nhạy cảm + chưa có trang "Dành cho phụ huynh" (K | B |  | ĐÃ ĐÓNG |
+>>>>>>> 1f3e1a610cfa9459d86638c949777d003acea125
 | DT2-012 | Bật lại AI live cho hồ sơ trẻ mà chưa có bộ lọc an toàn trẻ em riêng (KP-12) |  |  | CHƯA LÀM |
 | DT2-013 | 15 file audio hội thoại điền khuyết đọc cả ký tự `___` thành tiếng "下划线" | C |  | ĐÃ ĐÓNG |
 | DT2-014 | 64 file audio mồ côi thật (3,6%) — không xác định được nguồn sau 2 vòng khôi phụ | C |  | CHỜ NGHIỆM THU |
 | DT2-015 | 65 file gần khớp 0,80–0,92 — ánh xạ khả năng cao đúng nhưng chưa ai chốt | C |  | CHỜ NGHIỆM THU |
 | DT2-016 | 15 file từ đơn ZH nghi đọc sai + 4 file chưa kết luận — chờ nghe người thật | C |  | CHỜ NGHIỆM THU |
-| DT2-017 | 4 IPA tiếng Anh sai xác nhận (gồm 1 ca mất 2 nguyên âm) | C |  | ĐANG LÀM |
+| DT2-017 | 4 IPA tiếng Anh sai xác nhận (gồm 1 ca mất 2 nguyên âm) | C |  | CHỜ NGHIỆM THU |
 | DT2-018 | Ký hiệu ɒ chỉ xuất hiện đúng 1 lần trong toàn bộ dữ liệu |  |  | CHƯA LÀM |
 | DT2-019 | Cache audio/strokes không có trần + không xin quyền lưu bền (nối YL-039) | A |  | ĐANG LÀM |
 | DT2-020 | Font CJK vừa nặng vừa thiếu glyph; không có font Nhật | C |  | CHƯA LÀM |
@@ -190,7 +242,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-027 | Track nang-cao stage-1 dùng chính tả khác toàn app + 儿 hoá 3 kiểu viết | C |  | CHƯA LÀM |
 | DT2-028 | Phiên âm câu ví dụ ngữ pháp EN bị cụt ở 11/16 câu — cụt có hệ thống theo unit |  |  | CHƯA LÀM |
 | DT2-029 | Một trường phiên âm chứa câu tiếng Việt thay vì IPA |  |  | CHƯA LÀM |
-| DT2-030 | Chữ phồn thể lẫn vào corpus giản thể: 21 lượt / 12 ký tự / 16 câu | C |  | ĐANG LÀM |
+| DT2-030 | Chữ phồn thể lẫn vào corpus giản thể: 21 lượt / 12 ký tự / 16 câu | C |  | CHỜ NGHIỆM THU |
 | DT2-031 | 10 ca cách đọc cấp câu JA sai thật (gồm 1 ca đọc sang từ khác hẳn) | C |  | CHƯA LÀM |
 | DT2-032 | Không có cổng kiểm cách đọc ở TẦNG CÂU cho JA (cấp từ đạt 0% sai, cấp câu vẫn lọ | C |  | CHƯA LÀM |
 | DT2-033 | 16 câu pattern `exampleTarget` không có trường reading | C |  | CHƯA LÀM |
@@ -274,3 +326,31 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 - **YL-040 — ĐÃ ĐÓNG:** `release-meta.json` đóng dấu commit SHA lúc build (vite.config, `GITHUB_SHA`); đối chiếu live: yubao.online đang chạy đúng HEAD 0b60592 — commitSha, swSha256, indexSha256 và audioFilesCount 16.496 khớp snapshot; cổng parity chạy thật: `--expected-sha` đúng → PASS, SHA cũ 7ff7e24 → FAIL đúng mã `STALE_COMMIT_SHA`; workflow `monitor-live.yml` cron mỗi 6 giờ + chạy tay; route `#/status` + StatusScreen + releaseMonitor (fetch no-store); bộ test release gates 9/9 đạt.
 - **DT2-071 — GIỮ CHỜ NGHIỆM THU (kiểm lại lượt 5, vẫn chưa đạt):** hai sink `buyXpBoostWithGems` / `buyPracticePassWithGems` vẫn **0 điểm gọi production** (chỉ định nghĩa trong `srsEngine.ts` + test Cụm 2; không có Cửa hàng Ngọc hay nút mua nào trong AppShell/màn hình). Yêu cầu cũ giữ nguyên: nối UI mua thật rồi nghiệm thu lại.
 - **Cổng chung lượt 5:** build PASS; `qa:content` PASS (0 lỗi); `qa:audio` PASS; `qa:strokes` PASS (223/223 bộ thủ, HTTP 13/13); `prereq:check` PASS. Full `npm test`: 116/117 ở cả 3 lượt chạy trên máy Gaia — test duy nhất đỏ là test cổng DT2-040 trong `audioBlockGates.test.ts` **timeout 60.000 ms** khi chạy song song (kho MP3 tăng gấp đôi 8.383 → 16.496 sau DT2-039 làm thời gian quét phình theo); chạy riêng file đó đạt 5/5 trong ~7s và bản CLI `qa:audio` tương đương PASS — đây là món nợ trần test hạ tầng (đề xuất Khối K: nới trần riêng hoặc tách phần quét khỏi suite song song), không phải lỗi của các mã nghiệm thu lượt này.
+
+
+## Ghi chú nghiệm thu lượt 6 (Gaia, 09/12/2026 — snapshot origin/main mới nhất)
+
+- **YL-005 — ĐÃ ĐÓNG:** prompt-first 3 nấc (đáp án không lộ ở nấc 1–2, `sanitizeHintAgainstAnswerLeak`); lượt retry sau khi xem đáp án bị loại khỏi theta/attempts/FSRS/XP ở cả 2 engine (Duo/Lang) và thống kê phiên tách 3 loại (đúng lần đầu / sau gợi ý / đã xem đáp án). Probe độc lập của Gaia: attempt `seenAnswerRetry` đúng → theta và attempts đứng yên, chỉ tăng `seenAnswerRetryCount`.
+- **YL-006 — ĐÃ ĐÓNG:** `recordBrainAttempt` loại tuyệt đối sự kiện nhiễu (`untaught`, `untaught-distractor`, `systemError`, `seenAnswerRetry`, `ungraded`/`selfConfirmed`) trước khi chạm theta/FSRS; β hiệu chuẩn theo từng `itemId` từ dữ liệu sạch (`itemBetaMap` + `recalibrateItemBetasFromCleanLog`). Probe Gaia: untaught/systemError sai → theta/attempts không đổi; lượt thường sai → attempts +1 và theta đổi đúng skill.
+- **YL-007 — ĐÃ ĐÓNG:** chấm pinyin 2 lớp theo thanh bề mặt sau biến điệu (`computeSurfaceTones`: 3+3, 不, 一). Probe Gaia: 你好 → [2,3]; 不是 → [2,4]; 一个 → [2,4]; 一起 → [4,3]; 我很好 → [2,2,3]; 谢谢 → [4,5]; gõ `nǐ hǎo` cho 你好 → `toneError` + `diagCode = zh.write.tone.2->3`; gõ không dấu `ni hao` không còn tính đúng.
+- **YL-008 — ĐÃ ĐÓNG:** quick-speak không còn đường tự xác nhận tính ĐẠT: cả 2 màn hình ghi trạng thái riêng "chưa chấm được" (không cộng correct/combo, không nuôi theta.speak), nút đổi nhãn "Tiếp tục (chưa chấm được — thiếu ASR)", tổng kết phiên tách 3 loại nói kèm % chưa chấm. Probe Gaia: attempt `ungraded + selfConfirmed` → theta.speak đứng yên, `ungradedSpeakCount` tăng.
+- **YL-009 — ĐÃ ĐÓNG:** `buildToneIdentifyQuestion` có đáp án "Thanh nhẹ" (5) riêng, dùng thanh bề mặt. Probe Gaia: từ thanh nhẹ âm đầu (吧 `ba`) → đáp án `5` (không ép về 1); 妈妈 → `1` hợp lệ vì âm đầu thật là thanh 1; 谢谢 → `4`.
+- **YL-050 — ĐÃ ĐÓNG:** FSRS là lịch ôn duy nhất: 1 hằng số `FSRS_RETENTION_CONFIG` duy nhất (lõi 0,90 / phụ 0,85) trong `srsEngine.ts`; thẻ đến hạn + thẻ gắn tag `mistake` được tiêm vào phiên Duo chính qua `getUnifiedDueCardsForSession` (không chỉ ở ReviewScreen); mistakeBank đồng bộ 2 chiều với thẻ FSRS (view trên FSRS). Probe Gaia: 1 item = đúng 1 thẻ/lịch chính tắc (`matchingCardCount = 1`), mistake gắn tag trên cùng thẻ, thẻ xuất hiện trong hàng đợi due của phiên.
+- **DT2-001 — ĐÃ ĐÓNG:** band tuổi vào hồ sơ (`parentProfileStore` + `ageBandPolicy`), có mặt trong danh sách trường backup đám mây của `authService`, hồ sơ cũ chuẩn hoá về band an toàn (`7-11`); test dt2001AgeBand đạt.
+- **DT2-002 — ĐÃ ĐÓNG:** band 4–6 học trọn bài ZH/EN chỉ bằng nghe + chạm hình (nút ≥ 76px), không viết nét/gõ chữ bắt buộc, không phạt Tim; test dt2002PreschoolMode đạt.
+- **DT2-003 — ĐÃ ĐÓNG:** điểm dừng phiên theo band (mặc định 8 phút cho 4–6) + màn hình nghỉ không phạt, bảo toàn tiến độ; giới hạn mềm của phụ huynh áp dụng ngay phiên kế; test dt2003SessionLimit đạt.
+- **DT2-011 — ĐÃ ĐÓNG:** parent gate chặn 100% cài đặt nhạy cảm (đổi band, bật gửi giọng, xoá tiến độ) khi chưa qua cổng + trang "Dành cho phụ huynh"; test dt2011ParentGate đạt.
+- **DT2-006 — GIỮ CHỜ NGHIỆM THU (trả lại Tab B):** chức năng đạt (test dt2006ParentArea chạy đạt: khu phụ huynh, hồ sơ con, báo cáo tuần từ dữ kiện thật), NHƯNG file test của chính mã này làm gãy cây gộp: `tsc --noEmit` trên snapshot gộp báo đúng 2 lỗi `TS2322: Type '"tone"' is not assignable to type 'DistractorRelationTag | undefined'` tại `src/services/dt2006ParentArea.test.ts:136` và `:214` (dùng `diagTag: 'tone'` không thuộc hợp lệ — tag đúng dạng `tone-only`), khiến `npm run build` (tsc && vite build) đỏ. Yêu cầu Tab B: sửa 2 điểm này (đổi sang tag hợp lệ hoặc nới kiểu), nghiệm thu lại khi `tsc --noEmit` sạch và `npm run build` PASS trên cây gộp. Cảnh báo cũ của Khối K là đúng và vẫn còn nguyên.
+- **YL-021 — ĐÃ ĐÓNG:** cổng nội dung cắm CI thật: `.github/workflows/deploy-pages.yml` chạy `qa:content`, `qa:audio`, `qa:strokes`, `qa:regression`, `qa:profile`, `npm test` và build trước bước deploy (deploy `needs: build`). Gaia gieo thử lỗi nội dung (sửa hanzi 1 từ trong `content/stage-1/words.json`) → `qa:content` exit 1 với "Hard gate errors > 0 (1)"; khôi phục → exit 0.
+- **YL-036 — ĐÃ ĐÓNG:** `qa:profile` PASS với sai lệch 0; Gaia đếm độc lập trên snapshot: 16.496 MP3 và 1.588 file nét — khớp hồ sơ build; cổng tự đối chiếu số file chạy trong CI (bước `qa:profile` ở deploy-pages.yml).
+- **YL-117 — ĐÃ ĐÓNG:** cổng `qa:regression` đọc động danh sách ĐÃ ĐÓNG từ chính bảng này và quét test đang chạy (loại skip/todo): kết quả 33/33 mã đã đóng có test giữ lỗi, 0 mã thiếu; cổng đã cắm vào CI.
+- **YL-118 — ĐÃ ĐÓNG:** phát hành nguyên tử: bản dựng sinh `release-meta.json` + `release-manifest.json` (releaseId + bundleDigest + bộ phiên bản SW/Vault/Audio); client đối chiếu manifest no-store và khi lệch thì purge toàn bộ cache SW (`YUBAO_ATOMIC_PURGE`) nạp lại trọn bộ — không còn trạng thái nửa cũ nửa mới; test releaseOpsGates đạt.
+- **YL-122 — ĐÃ ĐÓNG:** có workflow rollback riêng (nhận target ref bản tốt + lý do, kiểm QA trên ref đích, build, verify artifact rồi mới deploy) + bộ lệnh local `ops:snapshot` / `ops:rollback` / `ops:verify-dist`. Gaia diễn tập trọn vòng trên bản dựng thật: snapshot bản tốt → làm hỏng `dist/sw.js` + xoá 1 file nét → `ops:verify-dist` FAIL đúng mã `SW_HASH_MISMATCH` (exit 1) → `ops:rollback` khôi phục (bản hỏng được lưu vào `failed-build/`) → verify lại PASS (`ok: true`).
+- **YL-044 — ĐÃ ĐÓNG (theo xử lý rủi ro của Tab N, Gaia kiểm độc lập):** 2 file EN hỏng cũ (`587d3a6421b9.mp3`, `41cb3ed1351e.mp3`) đã xoá; 2 câu o'clock đã sinh lại (`7369c5422dd3.mp3` 15.696 B cho "I wake up at seven o'clock.", `6348ab7d232f.mp3` 24.624 B cho "...three o'clock works well for me.") và manifest trỏ đúng; khóa manifest chứa backslash = 0 (quét parsed keys EN + JA); cổng `verify-audio-integrity` chặn tái diễn.
+- **YL-047 — ĐÃ ĐÓNG (theo xử lý rủi ro của Tab N, Gaia kiểm độc lập):** nguyên nhân mù đo đã khoá cứng trong cổng `scripts/audio-qa-gate.mjs` (buộc `language === 'zh'` → `ASR_LANGUAGE_NOT_LOCKED`, buộc cắt lặng → `ASR_SILENCE_NOT_TRIMMED`) và test `audioBlockGates.test.ts:253-257` khẳng định cả 2 mã lỗi; phần tồn dư 19 file chờ nghe người thật đã tách sang DT2-016 (đang thi công) nên không trùng sổ.
+- **YL-049 — ĐÃ ĐÓNG:** vế cổng kiểm audio 5 lớp + ASR-ngược đã hoàn thành và chạy trong CI (`scripts/audio-qa-gate.mjs`, `audioBlockGates.test.ts`, `qa:audio` ở deploy workflow — đều PASS ở lượt này); vế tiền đề "đóng băng Edge, chuyển kênh Azure/Google theo D-11" hết hiệu lực theo quyết định user ngày 09/12/2026 (chốt Edge TTS, huỷ D-11) — rủi ro gián đoạn của Edge được theo dõi tiếp tại YL-124.
+- **YL-058 — ĐÃ ĐÓNG dạng CHẤP NHẬN RỦI RO (user duyệt 09/12/2026, theo đề xuất Tab N + nghiệm thu lượt 6 của Gaia):** API lỗi thời duy nhất (ScriptProcessorNode) đã có fallback; việc thay bằng AudioWorklet nằm ở YL-012; mở mã mới nếu Apple công bố khai tử API app đang dùng.
+- **YL-142/143/144 — ĐẶC TẢ ĐÃ DUYỆT:** `docs/audit/SPEC-THANH-DIEU.md` đạt đủ: hiện trạng đo thật (1.315 từ ZH, ma trận cặp thanh 4×4 đủ 16 ô, khớp âm tiết 1.533/1.585 câu), thiết kế dữ liệu/luồng, bước thi công chia theo tab (A/B/C/K), tiêu chí nghiệm thu định lượng từng giai đoạn; tuân thủ D-07 (cấm tuyệt đối ASR chấm thanh, có test tĩnh chặn import), D-13 (PCM chỉ trong RAM, 0 byte lên server), D-14 (0 đồng); GĐ3 (YL-144) khoá cứng sau cổng D-08 (≥300 bản thu người Việt chấm tay, κ ≥ 0,80, split speaker-disjoint 60/40, holdout ≥85%, chấm sai khẳng định ≤8%, uncertain ≤20%, cờ `ENABLE_AUTO_F0_TONE_GRADING = false`). Ba mã giữ CHƯA LÀM chờ thi công theo đặc tả.
+- **YL-148 — ĐÃ RÚT:** thí điểm A/B Azure F0 vs Google Neural2 — tiền đề chết theo quyết định user 09/12/2026 (dẹp đăng ký Azure/Google, chốt Edge TTS, huỷ D-11).
+- **YL-149 — ĐÃ RÚT:** lịch sinh lại audio 0 đồng ~2 tháng qua kênh free tier chính thức — tiền đề chết cùng quyết định trên; việc sinh full EN/JA đã hoàn thành bằng Edge tại DT2-039.
+- **Cổng chung lượt 6:** full `npm test` 149/149 PASS (29 file — gồm cả `audioBlockGates` chạy 40,9s, dưới trần 60s ở lượt này); `qa:content` PASS; `qa:audio` PASS (0 gãy/0 mồ côi, ZH phủ 100%); `qa:strokes` PASS (HTTP 13/13); `qa:regression` PASS 33/33; `qa:profile` PASS. `tsc --noEmit`: còn đúng 2 lỗi, cả hai ở `dt2006ParentArea.test.ts` (xem DT2-006 ở trên) → `npm run build` đỏ ở bước tsc (vite build đơn lẻ PASS, dist dùng cho diễn tập YL-122 được sinh bằng `vite build`).

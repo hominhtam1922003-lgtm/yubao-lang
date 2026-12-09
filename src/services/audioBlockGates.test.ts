@@ -23,6 +23,15 @@ import { buildFreeTierGenerationPlan, extractLangSpokenCatalog, parseCourseWordT
 // @ts-expect-error ESM audio source map script
 import { buildAudioSourceMap } from '../../scripts/build-audio-source-map.mjs';
 import {
+  findTraditionalCharsOpenCc,
+  verifyAllContentReadings,
+  verifyEnIpaEntry,
+  verifyJaRomajiTchi,
+  verifyZhPinyinPair,
+  // @ts-expect-error ESM Tab C reading/phonetics QA gates
+} from '../../scripts/verify-content-readings.mjs';
+import {
+  applyTtsReadingOverrides,
   classifySyllableToneContour,
   computeZhSurfaceTones,
   evaluateAudioCandidate,
@@ -540,4 +549,54 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(chang?.verdict).toBe('CONFIRMED_PASS');
     expect(chang?.f0.predicted_tone).toBe(2);
   }, 30_000);
+
+  it('Tab C (YL-073 · DT2-017 · YL-028 · YL-029 · DT2-030): từ điển ép đọc ngữ cảnh ZH/JA, 4 IPA EN khớp CMUdict, Pinyin sạch mâu thuẫn & dính âm tiết, romaji っち thống nhất, 0 phồn thể OpenCC', () => {
+    // 1. Toàn kho hiện tại qua đủ cả 5 cổng mới
+    const all = verifyAllContentReadings({ root: ROOT });
+    expect(all.ok).toBe(true);
+    expect(all.dt2017.errors).toEqual([]);
+    expect(all.yl028.conflicts).toEqual([]);
+    expect(all.yl028.gluedErrors).toEqual([]);
+    expect(all.yl028.mismatchErrors).toEqual([]);
+    expect(all.yl029.errors).toEqual([]);
+    expect(all.dt2030.violations).toEqual([]);
+    expect(all.yl073.errors).toEqual([]);
+
+    // 2. Gieo thử ca lỗi cho từng cổng -> bắt buộc CHẶN
+    // DT2-017: bắt lại 4 ca IPA EN cũ bị sai (sedentary mất 2 nguyên âm, overhead sai trọng âm danh từ, presentation/renaissance mất ə)
+    expect(verifyEnIpaEntry('sedentary', '/ˈsedntri/', 'adj').ok).toBe(false);
+    expect(verifyEnIpaEntry('overhead', '/ˌoʊvərˈhed/', 'n').ok).toBe(false);
+    expect(verifyEnIpaEntry('presentation', '/ˌpreznˈteɪʃən/', 'n').ok).toBe(false);
+    expect(verifyEnIpaEntry('renaissance', '/rɪˈneɪsns/', 'n').ok).toBe(false);
+    expect(verifyEnIpaEntry('sedentary', '/ˈsed.ən.ter.i/', 'adj').ok).toBe(true);
+    expect(verifyEnIpaEntry('overhead', '/ˈoʊvərˌhed/', 'n').ok).toBe(true);
+
+    // YL-028: bắt dính âm tiết (shíhòu, bùnéng) & sai âm đọc Pinyin↔Hán tự
+    expect(verifyZhPinyinPair('这时候', 'zhè shíhòu').ok).toBe(false);
+    expect(verifyZhPinyinPair('能不能', 'néng bùnéng').ok).toBe(false);
+    expect(verifyZhPinyinPair('喝', 'zhāng').ok).toBe(false);
+    expect(verifyZhPinyinPair('这时候', 'zhè shí hòu').ok).toBe(true);
+
+    // YL-029: bắt kiểu cch lệch chuẩn Hepburn cho mẫu っち
+    expect(verifyJaRomajiTchi('まっちゃ', 'maccha').ok).toBe(false);
+    expect(verifyJaRomajiTchi('すとれっち', 'sutorecchi').ok).toBe(false);
+    expect(verifyJaRomajiTchi('しゅっちょう', 'shucchou').ok).toBe(false);
+    expect(verifyJaRomajiTchi('まっちゃ', 'matcha').ok).toBe(true);
+    expect(verifyJaRomajiTchi('すとれっち', 'sutoretchi').ok).toBe(true);
+    expect(verifyJaRomajiTchi('しゅっちょう', 'shutchou').ok).toBe(true);
+
+    // DT2-030: bảng OpenCC (3.553 chữ) bắt cả ca biên 於 và 奬 lẫn 員/瞞/沒/紐
+    expect(findTraditionalCharsOpenCc('血浓於水').map((h: { trad: string }) => h.trad)).toEqual(['於']);
+    expect(findTraditionalCharsOpenCc('他赢了三等奬').map((h: { trad: string }) => h.trad)).toEqual(['奬']);
+    expect(findTraditionalCharsOpenCc('公司的职員设法隐瞞').map((h: { trad: string }) => h.trad)).toEqual(['員', '瞞']);
+    expect(findTraditionalCharsOpenCc('公司的职员设法隐瞒')).toEqual([]);
+
+    // YL-073: từ điển ép cách đọc ngữ cảnh hoạt động đúng cho cả JA kanji & ZH đa âm
+    expect(applyTtsReadingOverrides('車', 'ja').spokenText).toBe('くるま');
+    expect(applyTtsReadingOverrides('畳', 'ja').spokenText).toBe('たたみ');
+    expect(applyTtsReadingOverrides('体', 'ja').spokenText).toBe('からだ');
+    expect(applyTtsReadingOverrides('长', 'zh', { expectedReading: 'cháng' }).spokenText).toBe('常');
+    expect(applyTtsReadingOverrides('只', 'zh', { expectedReading: 'zhǐ' }).spokenText).toBe('纸');
+    expect(fs.existsSync(path.join(ROOT, 'docs/audit/yl-073-regen-whisper-results.json'))).toBe(true);
+  }, 20_000);
 });

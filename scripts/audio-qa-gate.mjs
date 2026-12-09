@@ -1103,6 +1103,47 @@ export function runGate6Loudness(pcmOrMetrics, options = {}) {
 }
 
 // ============================================================================
+// 5b. YL-073: Context Reading Override Dictionary Helper (ZH polyphones / JA kanji)
+// ============================================================================
+
+let _cachedTtsOverrides = null;
+
+export function loadTtsReadingOverrides(dictPath = path.join(path.dirname(fileURLToPath(import.meta.url)), 'tts-reading-overrides.json')) {
+  if (!_cachedTtsOverrides || dictPath !== path.join(path.dirname(fileURLToPath(import.meta.url)), 'tts-reading-overrides.json')) {
+    const data = JSON.parse(fs.readFileSync(dictPath, 'utf8'));
+    if (dictPath === path.join(path.dirname(fileURLToPath(import.meta.url)), 'tts-reading-overrides.json')) {
+      _cachedTtsOverrides = data;
+    }
+    return data;
+  }
+  return _cachedTtsOverrides;
+}
+
+/**
+ * Tra từ điển ép cách đọc theo ngữ cảnh (YL-073) trước khi gọi TTS.
+ * Nếu khớp surface (+ expectedReading khi truyền pinyin/reading), trả về chuỗi `spokenText` đã ép đọc.
+ */
+export function applyTtsReadingOverrides(text, lang, context = {}) {
+  const clean = String(text || '').trim();
+  if (!clean || (lang !== 'zh' && lang !== 'ja')) {
+    return { spokenText: clean, matchedRule: null };
+  }
+  const dict = loadTtsReadingOverrides();
+  const rules = Array.isArray(dict[lang]) ? dict[lang] : [];
+  const hint = String(context.expectedReading || context.reading || context.pinyin || '').trim().toLowerCase();
+
+  for (const rule of rules) {
+    if (rule.matchMode === 'exact' && clean === rule.surface) {
+      if (hint && rule.expectedReading && hint !== rule.expectedReading.toLowerCase()) {
+        continue;
+      }
+      return { spokenText: rule.spokenOverride || clean, matchedRule: rule };
+    }
+  }
+  return { spokenText: clean, matchedRule: null };
+}
+
+// ============================================================================
 // 6. CLI Entrypoint (inspect single MP3 or batch manifest JSON)
 // ============================================================================
 

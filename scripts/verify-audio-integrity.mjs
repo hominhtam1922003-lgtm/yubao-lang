@@ -17,6 +17,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inspectMp3Buffer, validateSpokenSourceText } from './audio-qa-gate.mjs';
 import { extractFoundationSpeaks, extractLangSpokenCatalog, ONBOARDING_SAMPLES } from './generate-lang-audio.mjs';
+import { verifyAllContentReadings } from './verify-content-readings.mjs';
 
 const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -679,6 +680,9 @@ export function verifyAudioIntegrity(options = {}) {
     };
   }
 
+  // 9. Tab C Reading / Phonetics / OpenCC Simplified / TTS Overrides gate (DT2-017 · YL-028 · YL-029 · DT2-030 · YL-073)
+  const contentReadings = enforceZhFullCoverage ? verifyAllContentReadings({ root }) : { ok: true };
+
   const ok =
     brokenRefs.length === 0 &&
     orphanFiles.length === 0 &&
@@ -686,7 +690,8 @@ export function verifyAudioIntegrity(options = {}) {
     invalidManifestKeys.length === 0 &&
     staleManifestEntries.length === 0 &&
     underscoreSpokenItems.length === 0 &&
-    (!enforceZhFullCoverage || (census.zhMissingCount === 0 && yl045Violations.length === 0 && loudnessViolationsCount === 0));
+    (!enforceZhFullCoverage ||
+      (census.zhMissingCount === 0 && yl045Violations.length === 0 && loudnessViolationsCount === 0 && contentReadings.ok));
 
   return {
     ok,
@@ -703,12 +708,14 @@ export function verifyAudioIntegrity(options = {}) {
       zhMissingItemsCount: census.zhMissingCount,
       yl045ViolationsCount: yl045Violations.length,
       loudnessSummary,
+      contentReadingsOk: contentReadings.ok,
       coverageByLang: {
         en: census.en,
         ja: census.ja,
       },
     },
     census,
+    contentReadings,
     brokenRefs,
     orphanFiles,
     invalidMp3s,
