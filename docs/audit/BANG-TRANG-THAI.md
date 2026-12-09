@@ -124,8 +124,8 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-117 | Sửa lỗi này sinh lỗi kia — không có test giữ lỗi (regression) | K |  | CHỜ NGHIỆM THU |
 | YL-118 | Nội dung đẩy từng phần làm app nửa cũ nửa mới (audio mới chạy trên code cũ) | K |  | CHỜ NGHIỆM THU |
 | YL-119 | GitHub Pages/CDN sập hoặc chạm giới hạn — không có nhà dự phòng | K |  | CHỜ NGHIỆM THU |
-| YL-120 | Tên miền yubao.online hết hạn 30/11/2027 — mất miền là mất toàn bộ người học | K |  | ĐANG LÀM |
-| YL-121 | Chứng chỉ HTTPS hết hạn/gia hạn thất bại trên miền tuỳ chỉnh | K |  | ĐANG LÀM |
+| YL-120 | Tên miền yubao.online hết hạn 30/11/2027 — mất miền là mất toàn bộ người học | K |  | CHỜ NGHIỆM THU |
+| YL-121 | Chứng chỉ HTTPS hết hạn/gia hạn thất bại trên miền tuỳ chỉnh | K |  | CHỜ NGHIỆM THU |
 | YL-122 | Không có đường lui khi bản mới gãy dữ liệu — rollback mù | K |  | CHỜ NGHIỆM THU |
 | YL-123 | Một người duy nhất nắm quy trình phát hành — bus factor 1 |  |  | CHƯA LÀM |
 | YL-124 | Dịch vụ TTS/API bên thứ ba đổi điều khoản/ngừng free tier/chạm quota giữa đợt si |  |  | CHƯA LÀM |

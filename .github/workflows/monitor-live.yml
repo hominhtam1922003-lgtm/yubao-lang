@@ -1,8 +1,9 @@
-name: Monitor Live Release Parity (YL-040)
+name: Monitor Live Release, Domain & HTTPS TLS (YL-040 / YL-120 / YL-121)
 
 on:
   schedule:
-    # Kiểm tra định kỳ mỗi 6 giờ để phát hiện ngay nếu live yubao.online lệch main hoặc SW/vault lỗi
+    # Kiểm tra định kỳ mỗi 6 giờ để phát hiện ngay nếu live yubao.online lệch main, SW/vault lỗi,
+    # hoặc tên miền / chứng chỉ HTTPS còn dưới 60 ngày hết hạn
     - cron: "0 */6 * * *"
   workflow_dispatch:
     inputs:
@@ -26,7 +27,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Verify live matches main HEAD, sw.js hash, .ybc vault & strokes
+      - name: Verify live matches main HEAD, sw.js hash, .ybc vault & strokes (YL-040)
         env:
           LIVE_URL: ${{ github.event.inputs.live_url || 'https://yubao.online' }}
         run: node scripts/verify-live-deploy.mjs --url "${LIVE_URL}" --expected-sha HEAD --retries 2 --delay-ms 5000
+      - name: Check domain expiry (yubao.online) & HTTPS TLS certificate (<60 days alert, YL-120/YL-121)
+        run: node scripts/verify-domain-tls.mjs --domain yubao.online --warn-days 60

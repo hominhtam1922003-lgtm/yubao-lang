@@ -47,6 +47,13 @@ import {
 import { scanRepoForHardcodedSecrets, scanTextForHardcodedSecrets } from '../../scripts/verify-no-hardcoded-secrets.mjs';
 // @ts-expect-error ESM XSS static sanitization gate script
 import { auditRepoXssSanitization, scanSourceForXssSinks } from '../../scripts/verify-xss-sanitization.mjs';
+import {
+  KNOWN_DOMAIN_EXPIRY_ISO,
+  evaluateExpiryThreshold,
+  parseRdapExpiration,
+  verifyDomainAndTls,
+  // @ts-expect-error ESM domain & TLS monitor script
+} from '../../scripts/verify-domain-tls.mjs';
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
@@ -375,5 +382,82 @@ describe('Block K Wave 3 — An ninh & Chịu lỗi (YL-134, YL-133, YL-136, YL-
       resetCdnStatusForTests();
       resetVaultCacheForTests();
     }
+  });
+
+  it('YL-120 + YL-121: giám sát hạn tên miền yubao.online (30/11/2027) & hạn chứng chỉ HTTPS (<60 ngày cảnh báo) đã cắm vào cron 6 giờ', async () => {
+    // 1. Parse RDAP chuẩn & đánh giá ngưỡng 60 ngày
+    const parsedExp = parseRdapExpiration({
+      events: [
+        { eventAction: 'registration', eventDate: '2025-11-30T00:00:00Z' },
+        { eventAction: 'expiration', eventDate: '2027-11-30T23:59:59Z' },
+      ],
+    });
+    expect(parsedExp).toBe('2027-11-30T23:59:59.000Z');
+    expect(KNOWN_DOMAIN_EXPIRY_ISO).toBe('2027-11-30T23:59:59.000Z');
+
+    const nowHealthy = Date.parse('2026-12-09T08:00:00Z');
+    // Cả tên miền lẫn TLS đều > 60 ngày -> PASS
+    const healthy = await verifyDomainAndTls({
+      domain: 'yubao.online',
+      warnDays: 60,
+      nowMs: nowHealthy,
+      fetchImpl: (async () =>
+        new Response(
+          JSON.stringify({ events: [{ eventAction: 'expiration', eventDate: '2027-11-30T23:59:59Z' }] }),
+          { status: 200 },
+        )) as typeof fetch,
+      tlsProbeImpl: async () => ({
+        ok: true,
+        authorized: true,
+        subjectCN: 'yubao.online',
+        issuerCN: 'Let’s Encrypt',
+        validTo: '2027-03-01T00:00:00.000Z',
+        error: null,
+      }),
+    });
+    expect(healthy.ok).toBe(true);
+    expect(healthy.domainCheck.source).toBe('rdap-live');
+    expect(healthy.domainCheck.daysRemaining).toBeGreaterThan(300);
+    expect(healthy.tlsCheck.daysRemaining).toBeGreaterThan(60);
+
+    // 2. Ca tên miền còn 45 ngày (< 60 ngày) + chứng chỉ HTTPS còn 25 ngày (< 60 ngày) -> BẬT CẢNH BÁO CẢ 2 MÃ
+    const nowSoon = Date.parse('2027-10-16T08:00:00Z'); // còn ~45.6 ngày tới 30/11/2027
+    const expiring = await verifyDomainAndTls({
+      domain: 'yubao.online',
+      warnDays: 60,
+      nowMs: nowSoon,
+      // Giả lập RDAP lỗi mạng -> vẫn phải tự đối chiếu mốc xác minh 30/11/2027 và phát cảnh báo < 60 ngày
+      fetchImpl: (async () => {
+        throw new Error('RDAP timeout');
+      }) as typeof fetch,
+      tlsProbeImpl: async () => ({
+        ok: true,
+        authorized: true,
+        subjectCN: 'yubao.online',
+        issuerCN: 'Let’s Encrypt',
+        validTo: '2027-11-10T08:00:00.000Z', // còn 25 ngày
+        error: null,
+      }),
+    });
+    expect(expiring.ok).toBe(false);
+    const codes = expiring.issues.map((i: { code: string }) => i.code);
+    expect(codes).toContain('DOMAIN_EXPIRING_SOON');
+    expect(codes).toContain('TLS_CERT_EXPIRING_SOON');
+
+    // 3. Chứng chỉ HTTPS đã hết hạn / không tin cậy -> BÁO ĐỎ NGAY
+    const expiredTls = evaluateExpiryThreshold({
+      label: 'HTTPS',
+      expiresAtIso: '2026-12-01T00:00:00Z',
+      warnDays: 60,
+      nowMs: nowHealthy,
+    });
+    expect(expiredTls.ok).toBe(false);
+    expect(expiredTls.status).toBe('expired');
+
+    // 4. Xác nhận workflow giám sát 6 giờ (`monitor-live.yml`) đã cắm `verify-domain-tls.mjs --warn-days 60`
+    const monitorYml = fs.readFileSync(path.join(ROOT, '.github/workflows/monitor-live.yml'), 'utf8');
+    expect(monitorYml).toContain('cron: "0 */6 * * *"');
+    expect(monitorYml).toContain('scripts/verify-domain-tls.mjs');
+    expect(monitorYml).toContain('--warn-days 60');
   });
 });
