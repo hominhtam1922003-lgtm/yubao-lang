@@ -1,11 +1,12 @@
 /**
- * Quản lý phiên bản Chính sách Bảo vệ Dữ liệu Cá nhân & bằng chứng đồng ý (YL-141 — Nghị định 13/2023/NĐ-CP).
+ * Quản lý phiên bản Chính sách Bảo vệ Dữ liệu Cá nhân & bằng chứng đồng ý (YL-141 NĐ 13/2023/NĐ-CP & YL-140 COPPA).
  *
  * - Điều 11 NĐ 13/2023/NĐ-CP: sự đồng ý phải tường minh, KHÔNG tick sẵn, có thể kiểm chứng thời điểm & phiên bản.
- * - Lưu cục bộ bằng chứng đồng ý kèm mốc thời gian tin cậy từ `getTrustedNowIso()`.
- * - Tương thích sẵn với các trường tùy chọn `privacyPolicyVersion` / `privacyConsentAt` khi Tab A mở rộng `SettingsRecord`.
+ * - Lưu đồng thời vào `localStorage` thiết bị và `SettingsRecord` (`privacyPolicyVersion`, `privacyConsentAt` trong IndexedDB/cloud sync)
+ *   kèm mốc thời gian tin cậy từ `getTrustedNowIso()`.
  */
 
+import { saveSettings } from './srsEngine';
 import { safeStorageGetItem, safeStorageRemoveItem, safeStorageSetItem } from './storageGuard';
 import { getTrustedNowIso } from './trustedClock';
 
@@ -24,22 +25,36 @@ export interface PrivacyConsentRecord {
   policyVersion: string;
   consentedAt: string;
   channel: PrivacyConsentChannel;
+  /** True khi phụ huynh tích chọn xác nhận đồng ý tạo tài khoản cho hồ sơ trẻ em (YL-140 / Điều 20 NĐ 13). */
+  parentalConsentAccepted?: boolean;
 }
 
 const PRIVACY_CONSENT_STORAGE_KEY = 'yubao-privacy-consent-v1';
 
-/** Ghi nhận bằng chứng đồng ý chính sách bảo mật (theo Điều 11 Khoản 5 NĐ 13/2023/NĐ-CP). */
-export async function recordPrivacyConsent(channel: PrivacyConsentChannel): Promise<PrivacyConsentRecord> {
+/** Ghi nhận bằng chứng đồng ý chính sách bảo mật (lưu cả localStorage và SettingsRecord theo Điều 11 Khoản 5 NĐ 13). */
+export async function recordPrivacyConsent(
+  channel: PrivacyConsentChannel,
+  opts?: { parentalConsentAccepted?: boolean },
+): Promise<PrivacyConsentRecord> {
   const record: PrivacyConsentRecord = {
     accepted: true,
     policyVersion: CURRENT_PRIVACY_POLICY_VERSION,
     consentedAt: getTrustedNowIso(),
     channel,
+    ...(opts?.parentalConsentAccepted ? { parentalConsentAccepted: true } : {}),
   };
   try {
     safeStorageSetItem(PRIVACY_CONSENT_STORAGE_KEY, JSON.stringify(record), 'privacyConsent:record');
   } catch {
     // ignore storage quota errors
+  }
+  try {
+    await saveSettings({
+      privacyPolicyVersion: record.policyVersion,
+      privacyConsentAt: record.consentedAt,
+    });
+  } catch {
+    // ignore IndexedDB fallback errors
   }
   return record;
 }
@@ -63,6 +78,7 @@ export function getLatestPrivacyConsent(): PrivacyConsentRecord | null {
         policyVersion: parsed.policyVersion,
         consentedAt: parsed.consentedAt,
         channel: parsed.channel,
+        ...(parsed.parentalConsentAccepted === true ? { parentalConsentAccepted: true } : {}),
       };
     }
     return null;

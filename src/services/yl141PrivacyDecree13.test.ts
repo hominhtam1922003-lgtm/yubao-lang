@@ -49,7 +49,7 @@ import {
   purgeAllRecordedBuffers,
   registerRecordedBufferForTests,
 } from './recorder';
-import { saveSettings } from './srsEngine';
+import { ensureSettings, saveSettings } from './srsEngine';
 
 const REPO_ROOT = path.resolve(process.cwd());
 
@@ -189,6 +189,11 @@ describe('YL-141: Tuân thủ kỹ thuật Nghị định 13/2023/NĐ-CP', () =>
     expect(saved?.channel).toBe('google');
     expect(saved?.consentedAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     expect(hasRecordedPrivacyConsent()).toBe(true);
+
+    // Xác nhận bằng chứng đồng ý cũng đã ghi bền vào SettingsRecord (IndexedDB / đồng bộ cloud)
+    const persistedSettings = await ensureSettings();
+    expect(persistedSettings.privacyPolicyVersion).toBe(CURRENT_PRIVACY_POLICY_VERSION);
+    expect(persistedSettings.privacyConsentAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
   });
 
   it('3. Vòng đời bản thu giọng (D-13 / YL-135): purgeAllRecordedBuffers() xoá sạch RAM & gọi revokeObjectURL; màn học gọi trong unmount cleanup', () => {
@@ -237,5 +242,18 @@ describe('YL-141: Tuân thủ kỹ thuật Nghị định 13/2023/NĐ-CP', () =>
     const cleanPr = await renderProfileScreen(root);
     expect(root.querySelector('a[href="#/privacy"]')).not.toBeNull();
     cleanPr();
+
+    // Trang tĩnh public/privacy/index.html (CHECKLIST-NOP-STORE A3 & A6) + sạch metadata C2/C3
+    const staticPrivacy = fs.readFileSync(path.join(REPO_ROOT, 'public', 'privacy', 'index.html'), 'utf8');
+    expect(staticPrivacy).toContain(CURRENT_PRIVACY_POLICY_VERSION);
+    expect(staticPrivacy).toContain('COPPA');
+    expect(staticPrivacy).toContain('backup_v3');
+    expect(staticPrivacy).toContain('Account &amp; Data Deletion');
+
+    const manifest = fs.readFileSync(path.join(REPO_ROOT, 'public', 'manifest.webmanifest'), 'utf8');
+    const indexHtml = fs.readFileSync(path.join(REPO_ROOT, 'index.html'), 'utf8');
+    expect(manifest).not.toMatch(/duolingo/i);
+    expect(indexHtml).not.toMatch(/duolingo/i);
+    expect(indexHtml).not.toContain('HSK 1–4');
   });
 });

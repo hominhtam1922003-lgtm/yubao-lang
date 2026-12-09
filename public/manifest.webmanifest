@@ -1,7 +1,7 @@
 {
   "name": "Yubao Lang — Học Ngoại Ngữ 4 Kỹ Năng",
   "short_name": "Yubao Lang",
-  "description": "Ứng dụng học Tiếng Trung, Tiếng Anh & Tiếng Nhật chuẩn Duolingo chuyên biệt cho người Việt.",
+  "description": "Học Tiếng Trung, Anh, Nhật cho người Việt: ôn FSRS, viết nét Hán, an toàn trẻ.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#FFFFFF",

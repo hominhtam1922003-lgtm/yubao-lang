@@ -166,6 +166,23 @@ describe('YL-140: Tuân thủ COPPA & bảo vệ dữ liệu trẻ em', () => {
     solveActiveParentGateModal();
     expect(document.querySelector('[data-auth-google]')).not.toBeNull();
     expect(document.querySelector('[data-auth-parental-notice]')).not.toBeNull();
+    {
+      // CHECKLIST-NOP-STORE A4/A5: bắt buộc 2 ô tick (Chính sách + Đồng ý phụ huynh) đều mặc định KHÔNG tick
+      const privCb = document.querySelector<HTMLInputElement>('[data-auth-consent-checkbox]')!;
+      const parCb = document.querySelector<HTMLInputElement>('[data-auth-parental-consent-checkbox]')!;
+      expect(privCb.checked).toBe(false);
+      expect(parCb.checked).toBe(false);
+      expect(document.querySelector<HTMLButtonElement>('[data-auth-google]')!.disabled).toBe(true);
+      // Chỉ tick ô Chính sách -> nút Google VẪN khoá vì chưa tick đồng ý phụ huynh
+      privCb.checked = true;
+      privCb.dispatchEvent(new Event('change'));
+      expect(document.querySelector<HTMLButtonElement>('[data-auth-google]')!.disabled).toBe(true);
+      // Tick thêm ô Đồng ý phụ huynh -> nút Google mới mở khoá
+      const parCb2 = document.querySelector<HTMLInputElement>('[data-auth-parental-consent-checkbox]')!;
+      parCb2.checked = true;
+      parCb2.dispatchEvent(new Event('change'));
+      expect(document.querySelector<HTMLButtonElement>('[data-auth-google]')!.disabled).toBe(false);
+    }
     closeAuthModal();
 
     // 2b. ProfileScreen với ageBand = '7-11'
@@ -182,6 +199,23 @@ describe('YL-140: Tuân thủ COPPA & bảo vệ dữ liệu trẻ em', () => {
     solveActiveParentGateModal();
     expect(document.querySelector('[data-auth-google]')).not.toBeNull();
     expect(document.querySelector('[data-auth-parental-notice]')).not.toBeNull();
+    {
+      // CHECKLIST-NOP-STORE A4/A5: bắt buộc 2 ô tick (Chính sách + Đồng ý phụ huynh) đều mặc định KHÔNG tick
+      const privCb = document.querySelector<HTMLInputElement>('[data-auth-consent-checkbox]')!;
+      const parCb = document.querySelector<HTMLInputElement>('[data-auth-parental-consent-checkbox]')!;
+      expect(privCb.checked).toBe(false);
+      expect(parCb.checked).toBe(false);
+      expect(document.querySelector<HTMLButtonElement>('[data-auth-google]')!.disabled).toBe(true);
+      // Chỉ tick ô Chính sách -> nút Google VẪN khoá vì chưa tick đồng ý phụ huynh
+      privCb.checked = true;
+      privCb.dispatchEvent(new Event('change'));
+      expect(document.querySelector<HTMLButtonElement>('[data-auth-google]')!.disabled).toBe(true);
+      // Tick thêm ô Đồng ý phụ huynh -> nút Google mới mở khoá
+      const parCb2 = document.querySelector<HTMLInputElement>('[data-auth-parental-consent-checkbox]')!;
+      parCb2.checked = true;
+      parCb2.dispatchEvent(new Event('change'));
+      expect(document.querySelector<HTMLButtonElement>('[data-auth-google]')!.disabled).toBe(false);
+    }
     closeAuthModal();
     cleanProfile();
 

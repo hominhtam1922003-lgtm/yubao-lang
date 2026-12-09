@@ -84,7 +84,10 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
               : ''
           }
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap;">
-            <a href="#/for-parents" class="btn btn-sm btn-soft">Xem trang Dành cho phụ huynh</a>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <a href="#/for-parents" class="btn btn-sm btn-soft">Dành cho phụ huynh</a>
+              <a href="#/privacy" class="btn btn-sm btn-soft" data-pa-privacy-link>Chính sách riêng tư</a>
+            </div>
             <button type="submit" class="btn btn-comm" data-pa-gate-submit style="min-width:160px;">Mở Khu phụ huynh →</button>
           </div>
         </form>
@@ -221,6 +224,7 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <a href="#/for-parents" class="btn btn-sm btn-soft">Minh bạch & Xoá dữ liệu</a>
+            <a href="#/privacy" class="btn btn-sm btn-soft" data-pa-privacy-link>Chính sách riêng tư</a>
             <a href="#/path" class="btn btn-sm btn-comm">Về Lộ trình học</a>
           </div>
         </div>
