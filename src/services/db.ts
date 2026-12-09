@@ -93,6 +93,8 @@ export type SettingsFieldKey =
   | 'sessionLimitMinutes'
   | 'lockedTracks'
   | 'voiceCloudAllowed'
+  | 'privacyPolicyVersion'
+  | 'privacyConsentAt'
   | 'onboardingDone'
   | 'onboardingVersion'
   | 'reason'
@@ -114,6 +116,10 @@ export interface SettingsRecord {
   lockedTracks?: CurriculumTrack[];
   /** Công tắc phụ huynh cho phép dùng Web Speech (gửi giọng tới Apple/Google) hay không (DT2-007 / DT2-011). */
   voiceCloudAllowed?: boolean;
+  /** Phiên bản chính sách bảo mật người dùng/phụ huynh đã đồng ý (NĐ 13/2023 — YL-141). */
+  privacyPolicyVersion?: string;
+  /** Mốc thời gian đồng ý chính sách bảo mật theo trustedClock (ISO UTC — YL-141). */
+  privacyConsentAt?: string;
   onboardingDone: boolean;
   onboardingVersion?: number;
   reason?: string;

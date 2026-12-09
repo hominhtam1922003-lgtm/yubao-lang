@@ -44,6 +44,10 @@ export interface AgeBandPolicy {
    * trẻ mầm non chỉ nghe + chạm hình lớn trong phiên ngắn 2–3 từ lõi, không bị chặn tốc độ chạm hay phạt làm lại.
    */
   exemptFromAntiGuessing: boolean;
+  /** Cấm cứng gửi thống kê ẩn danh tập thể cho hồ sơ trẻ (COPPA YL-140 / D-02 / YL-146). */
+  allowAnonymousTelemetry: boolean;
+  /** Cấm cứng bật AI đối thoại trực tiếp cho tới khi hoàn tất bộ lọc an toàn trẻ em (YL-140 / DT2-012). */
+  allowLiveAiConversation: boolean;
 }
 
 const POLICIES: Record<AgeBand, AgeBandPolicy> = {
@@ -64,6 +68,8 @@ const POLICIES: Record<AgeBand, AgeBandPolicy> = {
     allowLeaderboard: false,
     disableHeartsPenalty: true,
     exemptFromAntiGuessing: true,
+    allowAnonymousTelemetry: false,
+    allowLiveAiConversation: false,
   },
   '7-11': {
     band: '7-11',
@@ -82,6 +88,8 @@ const POLICIES: Record<AgeBand, AgeBandPolicy> = {
     allowLeaderboard: false,
     disableHeartsPenalty: true,
     exemptFromAntiGuessing: false,
+    allowAnonymousTelemetry: false,
+    allowLiveAiConversation: false,
   },
   '12+': {
     band: '12+',
@@ -100,6 +108,8 @@ const POLICIES: Record<AgeBand, AgeBandPolicy> = {
     allowLeaderboard: false,
     disableHeartsPenalty: true,
     exemptFromAntiGuessing: false,
+    allowAnonymousTelemetry: false,
+    allowLiveAiConversation: false,
   },
   adult: {
     band: 'adult',
@@ -118,6 +128,8 @@ const POLICIES: Record<AgeBand, AgeBandPolicy> = {
     allowLeaderboard: true,
     disableHeartsPenalty: true,
     exemptFromAntiGuessing: false,
+    allowAnonymousTelemetry: false,
+    allowLiveAiConversation: false,
   },
 };
 

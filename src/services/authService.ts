@@ -458,6 +458,8 @@ const MERGEABLE_SETTINGS_FIELDS: SettingsFieldKey[] = [
   'sessionLimitMinutes',
   'lockedTracks',
   'voiceCloudAllowed',
+  'privacyPolicyVersion',
+  'privacyConsentAt',
   'reason',
   'startingLevel',
   'dailyGoalMinutes',
@@ -795,6 +797,7 @@ async function clearAllLocalLearningDataUnlocked(): Promise<void> {
   clearMockBestScores();
   clearSessionDraft();
   clearPendingOfflineSync();
+  purgeAllRecordedBuffers();
 }
 
 /** Xóa sạch toàn bộ dữ liệu học cục bộ của tài khoản hiện tại (KHÔNG ảnh hưởng tài khoản khác trên cùng máy — DT2-057, DT2-075, DT2-076). */

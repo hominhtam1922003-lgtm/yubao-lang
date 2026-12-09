@@ -445,6 +445,14 @@ export function validateAndSanitizeBackup(
     : undefined;
   const safeVoiceCloudAllowed =
     typeof s.voiceCloudAllowed === 'boolean' ? s.voiceCloudAllowed : undefined;
+  const safePrivacyPolicyVersion =
+    typeof s.privacyPolicyVersion === 'string' && s.privacyPolicyVersion.trim().length > 0
+      ? s.privacyPolicyVersion.trim().slice(0, 32)
+      : undefined;
+  const safePrivacyConsentAt =
+    typeof s.privacyConsentAt === 'string' && Number.isFinite(Date.parse(s.privacyConsentAt))
+      ? s.privacyConsentAt.slice(0, 40)
+      : undefined;
 
   if (!parsed.duoState || typeof parsed.duoState !== 'object') {
     coercedFields.push('duoState');
@@ -537,6 +545,8 @@ export function validateAndSanitizeBackup(
       ...(safeSessionLimitMinutes !== undefined ? { sessionLimitMinutes: safeSessionLimitMinutes } : {}),
       ...(safeLockedTracks !== undefined && safeLockedTracks.length > 0 ? { lockedTracks: safeLockedTracks } : {}),
       ...(safeVoiceCloudAllowed !== undefined ? { voiceCloudAllowed: safeVoiceCloudAllowed } : {}),
+      ...(safePrivacyPolicyVersion !== undefined ? { privacyPolicyVersion: safePrivacyPolicyVersion } : {}),
+      ...(safePrivacyConsentAt !== undefined ? { privacyConsentAt: safePrivacyConsentAt } : {}),
       onboardingDone: Boolean(s.onboardingDone),
       onboardingVersion: typeof s.onboardingVersion === 'number' ? clampInt(s.onboardingVersion, 0, 99, 0) : undefined,
       reason: typeof s.reason === 'string' ? s.reason.slice(0, 40) : undefined,

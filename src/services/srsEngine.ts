@@ -289,6 +289,8 @@ const TRACKED_SETTINGS_FIELDS: SettingsFieldKey[] = [
   'sessionLimitMinutes',
   'lockedTracks',
   'voiceCloudAllowed',
+  'privacyPolicyVersion',
+  'privacyConsentAt',
   'onboardingDone',
   'onboardingVersion',
   'reason',
