@@ -26,6 +26,7 @@ import type { DistractorRelationTag } from './distractorDiagnostics';
 import { activateXpBoost, syncMistakeViewWithFsrs } from './mistakeBank';
 import {
   checkQuotaAndPurgeMediaCaches,
+  emitProgressMutated,
   getActiveAccountScope,
   getOrCreateDeviceId,
   isQuotaExceededError,
@@ -457,6 +458,9 @@ export async function saveSettings(
     }
     if (typeof document !== 'undefined') {
       document.documentElement.dataset.theme = next.theme;
+    }
+    if (changedNonNavField) {
+      emitProgressMutated('srs:saveSettings');
     }
     return next;
   });
@@ -963,6 +967,7 @@ export async function recordStudyActivity(opts: {
       updatedAt: nowIso,
     };
     await safeDbPut(db, 'progress', next, 'srsEngine:recordStudyActivity');
+    emitProgressMutated('srs:recordStudyActivity');
     return next;
   });
 }
@@ -1265,6 +1270,7 @@ export async function reviewCard(
     );
     return { next, nextTotalReviews };
   }).then(({ next, nextTotalReviews }) => {
+    emitProgressMutated('srs:reviewCard');
     if (isCleanReview && nextTotalReviews >= FSRS_OPTIMIZER_GATE.minCleanSamples) {
       void maybeAutoRunFsrsOptimization(nextTotalReviews);
     }

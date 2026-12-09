@@ -10,6 +10,7 @@ import {
 import {
   auditCloudBackupPrivacy,
   getCloudSyncStatusSnapshot,
+  getPendingSyncChangeCount,
   installCloudSyncQueueHooks,
   isCloudSyncDirty,
   resetCloudSyncQueueForTests,
@@ -229,5 +230,52 @@ describe('YL-156 · Bản sao tiến độ ngoài máy (backup_v3 0 sai lệch F
     expect(afterL1.highPrioritySafariTab).toBe(true);
     expect(afterL1.messageVi).toContain('7 ngày');
     expect(shouldShowSafariPostLesson1SyncPrompt({ xp: 200, isSignedIn: true, env: safariEnv }).show).toBe(false);
+  });
+
+  it('Vá Lượt 10 YL-156 (production wiring): recordStudyActivity / markDuoNodeCompleted / markLangStepDone tự kích hoạt scheduleAutoCloudSync & markCloudSyncDirty qua installCloudSyncQueueHooks rồi xả debounce', async () => {
+    let writes = 0;
+    setCloudTransportForTests({
+      readDoc: async () => ({ exists: false }),
+      writeDoc: async () => {
+        writes += 1;
+      },
+    });
+    setAuthUserForTests({
+      uid: 'uid-yl156-prod-hooks',
+      displayName: 'Học viên thật',
+      email: 'prod@example.com',
+      phoneNumber: null,
+      photoURL: null,
+      provider: 'email',
+    });
+
+    cleanupHooks = installCloudSyncQueueHooks({
+      mutationDebounceMs: 30,
+      onlineDebounceMs: 20,
+      backoffStepsMs: [],
+    });
+    expect(isCloudSyncDirty()).toBe(false);
+
+    // Gọi các đường lưu tiến độ production THẬT (không gọi scheduleAutoCloudSync thủ công!)
+    await recordStudyActivity({
+      xpEarned: 15,
+      gemsEarned: 2,
+      completedLessonId: 's1-l2',
+      activityKey: 'duo:t1:l2',
+      source: 'lesson',
+    });
+    markDuoNodeCompleted('t1:l2');
+    markLangStepDone('ja', 'u1:s1');
+
+    // Cờ bẩn & bộ đếm thay đổi PHẢI bật ngay lập tức trước khi debounce xả
+    expect(isCloudSyncDirty()).toBe(true);
+    expect(getPendingSyncChangeCount()).toBeGreaterThanOrEqual(3);
+    expect(writes).toBe(0);
+
+    // Chờ hết debounce 30ms -> gom thành đúng 1 lần đẩy cloud & dọn sạch cờ dirty!
+    await new Promise((r) => setTimeout(r, 90));
+    expect(writes).toBe(1);
+    expect(isCloudSyncDirty()).toBe(false);
+    expect(getCloudSyncStatusSnapshot().kind).toBe('synced');
   });
 });

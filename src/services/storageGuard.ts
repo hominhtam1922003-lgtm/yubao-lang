@@ -622,3 +622,49 @@ export async function checkQuotaAndPurgeMediaCaches(opts?: {
     return { supported: supported || emergencyForce, usageRatio, purged: false, deletedCaches: [] };
   }
 }
+
+// =========================================================================
+// BUS SỰ KIỆN ĐỘT BIẾN TIẾN ĐỘ NỘI BỘ (CHỐNG IMPORT VÒNG CHO YL-156)
+// =========================================================================
+
+type ProgressMutationListener = (reason: string) => void;
+type CloudSyncSucceededListener = () => void;
+
+const progressMutationListeners = new Set<ProgressMutationListener>();
+const cloudSyncSucceededListeners = new Set<CloudSyncSucceededListener>();
+
+/** Đăng ký lắng nghe mỗi khi engine ghi thay đổi tiến độ/cài đặt thật để kích hoạt hàng đợi `cloudSyncQueue` (YL-156). */
+export function onProgressMutated(listener: ProgressMutationListener): () => void {
+  progressMutationListeners.add(listener);
+  return () => {
+    progressMutationListeners.delete(listener);
+  };
+}
+
+/** Phát tín hiệu thay đổi tiến độ từ các điểm ghi production (`srsEngine`, `mistakeBank`, `langProgressStore` — YL-156). */
+export function emitProgressMutated(reason: string): void {
+  for (const fn of progressMutationListeners) {
+    try {
+      fn(reason);
+    } catch {
+      // Không để lỗi listener làm gián đoạn đường lưu tiến độ cục bộ
+    }
+  }
+}
+
+export function onCloudSyncSucceeded(listener: CloudSyncSucceededListener): () => void {
+  cloudSyncSucceededListeners.add(listener);
+  return () => {
+    cloudSyncSucceededListeners.delete(listener);
+  };
+}
+
+export function emitCloudSyncSucceeded(): void {
+  for (const fn of cloudSyncSucceededListeners) {
+    try {
+      fn();
+    } catch {
+      // ignore
+    }
+  }
+}

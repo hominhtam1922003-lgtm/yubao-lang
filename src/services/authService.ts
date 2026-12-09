@@ -67,6 +67,7 @@ import {
 } from './securityGuard';
 import {
   CLOUD_SYNC_LOCK,
+  emitCloudSyncSucceeded,
   PROGRESS_MUTATION_LOCK,
   purgeAllScopedKeysForUid,
   safeScopedGetItem,
@@ -1129,6 +1130,7 @@ export async function syncCloudProgress(): Promise<{ ok: boolean; error?: string
 
       await writeCloudDoc({ json: serialized, updatedAt: finalData.exportedAt });
       clearPendingOfflineSync();
+      emitCloudSyncSucceeded();
       writePersistedSyncMeta(currentUser.uid, {
         lastSyncAt: finalData.exportedAt,
         lastSyncError: null,

@@ -16,7 +16,13 @@ import {
   type LangCloudBackup,
 } from './authService';
 import { detectPlatformEnv, type PlatformEnvSnapshot } from './platformEnv';
-import { safeScopedGetItem, safeScopedRemoveItem, safeScopedSetItem } from './storageGuard';
+import {
+  onCloudSyncSucceeded,
+  onProgressMutated,
+  safeScopedGetItem,
+  safeScopedRemoveItem,
+  safeScopedSetItem,
+} from './storageGuard';
 
 export const SYNC_DIRTY_KEY = 'yubao-sync-dirty-v1';
 export const SYNC_DIRTY_COUNT_KEY = 'yubao-sync-dirty-count-v1';
@@ -135,6 +141,7 @@ export function scheduleAutoCloudSync(
  */
 export function installCloudSyncQueueHooks(opts?: {
   onlineDebounceMs?: number;
+  mutationDebounceMs?: number;
   backoffStepsMs?: readonly number[];
 }): () => void {
   if (hooksCleanup) {
@@ -152,6 +159,18 @@ export function installCloudSyncQueueHooks(opts?: {
       void flushCloudSyncQueueNow({ backoffStepsMs: opts?.backoffStepsMs });
     }, Math.max(0, waitMs));
   };
+
+  // Nối thẳng mọi đường ghi tiến độ production (`recordStudyActivity`, `reviewCard`, `saveSettings`, `markDuoNodeCompleted`, `markLangStepDone`)
+  // vào `scheduleAutoCloudSync` -> `markCloudSyncDirty` (YL-156)
+  const offProgressMutated = onProgressMutated((reason) => {
+    scheduleAutoCloudSync(reason, {
+      debounceMs: opts?.mutationDebounceMs,
+      backoffStepsMs: opts?.backoffStepsMs,
+    });
+  });
+  const offCloudSyncSucceeded = onCloudSyncSucceeded(() => {
+    clearCloudSyncDirty();
+  });
 
   const onOnline = () => triggerWakeFlush();
   const onVisibilityChange = () => {
@@ -173,6 +192,8 @@ export function installCloudSyncQueueHooks(opts?: {
   }
 
   const cleanup = () => {
+    offProgressMutated();
+    offCloudSyncSucceeded();
     if (wakeTimer !== null) {
       clearTimeout(wakeTimer);
       wakeTimer = null;

@@ -1,5 +1,6 @@
 import type { DistractorRelationTag } from './distractorDiagnostics';
 import {
+  emitProgressMutated,
   safeScopedGetItem,
   safeScopedRemoveItem,
   safeScopedSetItem,
@@ -351,7 +352,9 @@ export function getDuoCompletedNodeKeys(): string[] {
 }
 
 export function markDuoNodeCompleted(nodeKey: string): string[] {
-  return addStringItem(DUO_NODES_BASE, nodeKey);
+  const res = addStringItem(DUO_NODES_BASE, nodeKey);
+  emitProgressMutated('duo:nodeCompleted');
+  return res;
 }
 
 export function getDuoLegendaryKeys(): string[] {

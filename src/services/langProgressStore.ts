@@ -6,7 +6,7 @@
 
 import type { LangCode, LangVocabItem } from '../data/lang/langTypes';
 import type { DistractorRelationTag } from './distractorDiagnostics';
-import { safeScopedGetItem, safeScopedRemoveItem, safeScopedSetItem } from './storageGuard';
+import { emitProgressMutated, safeScopedGetItem, safeScopedRemoveItem, safeScopedSetItem } from './storageGuard';
 import { getTrustedIsoDate, getTrustedNowIso, shiftIsoDate } from './trustedClock';
 import { countDistinctErrorSessions } from './mistakeBank';
 
@@ -132,6 +132,7 @@ export function markLangStepDone(lang: LangCode, stepKey: string): void {
     saveLangProgress(lang, st);
   }
   recordDailyQuestProgress({ lessons: 1 });
+  emitProgressMutated(`lang:stepDone:${lang}`);
 }
 
 export function markLangLegendaryDone(
