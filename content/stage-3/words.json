@@ -4152,11 +4152,11 @@
     "id": "w3-180",
     "hanzi": "脚",
     "pinyin": "jiǎo",
-    "meaningVi": "chân",
+    "meaningVi": "bàn chân",
     "radical": "⺼",
     "level": 3,
     "frequency": 1024,
-    "mnemonic": "Gắn với bộ ⺼, ghi nhớ cụm 「脚」 (jiǎo) = chân.",
+    "mnemonic": "Gắn với bộ ⺼, ghi nhớ cụm 「脚」 (jiǎo) = bàn chân (khác với 腿 = cẳng chân).",
     "examples": [
       {
         "hanzi": "孩子们洗了他们的脚。",
@@ -4819,11 +4819,11 @@
     "id": "w3-211",
     "hanzi": "腿",
     "pinyin": "tuǐ",
-    "meaningVi": "chân",
+    "meaningVi": "cẳng chân, đùi",
     "radical": "⺼",
     "level": 3,
     "frequency": 1216,
-    "mnemonic": "Gắn với bộ ⺼, ghi nhớ cụm 「腿」 (tuǐ) = chân.",
+    "mnemonic": "Gắn với bộ ⺼, ghi nhớ cụm 「腿」 (tuǐ) = cẳng chân, đùi (khác với 脚 = bàn chân).",
     "examples": [
       {
         "hanzi": "不要拉我的腿！",
