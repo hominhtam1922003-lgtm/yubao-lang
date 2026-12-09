@@ -17,7 +17,7 @@ import {
   type ExtensiveListeningEval,
 } from '../services/extensiveListeningCoverage';
 import { loadLangCourse, loadLangProgress, markLangStepDone } from '../services/langCourseEngine';
-import { preloadLangAudioManifest, renderAudioSourceChipHtml, speakLangText, stopLangSpeech } from '../services/langSpeech';
+import { getJapaneseFuriganaEnabled, preloadLangAudioManifest, renderAudioSourceChipHtml, speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
 import { resolveDomLangForActiveLanguage } from '../services/cjkFontPolicy';
 import { escapeHtml } from '../utils/html';
@@ -131,6 +131,8 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
   let replayCompleted = false;
   let speed: 1 | 0.72 = 1;
   let showTranscript = false;
+  let showVi = true;
+  let showFuri = lang === 'ja' ? getJapaneseFuriganaEnabled() : false;
   let rpIdx = 0;
   let rpAns: { picked: string; ok: boolean; expected: string } | null = null;
   let rpScore = 0;
@@ -242,6 +244,12 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
               <button type="button" class="btn ${pausedAtIdx >= 0 && playingIdx < 0 ? 'btn-soft' : 'btn-comm'}" data-lrd-play>${playingIdx >= 0 ? 'Dừng phát' : 'Phát toàn bộ Radio'}</button>
               <button type="button" class="btn btn-soft" data-lrd-spd>${speed === 1 ? 'Chuyển sang chậm' : 'Chuyển tốc độ chuẩn'}</button>
               <button type="button" class="btn btn-soft" data-lrd-tr ${transcriptUnlocked ? '' : 'disabled'}>${showTranscript ? 'Ẩn bản chép lời' : transcriptUnlocked ? 'Hiện bản chép lời' : 'Bản chép lời (nghe xong 1 lượt để mở)'}</button>
+              ${
+                showTranscript
+                  ? `${lang === 'ja' ? `<button type="button" class="btn btn-sm ${showFuri ? 'btn-comm' : 'btn-soft'}" data-lrd-furi>Furigana: ${showFuri ? 'Bật' : 'Tắt'}</button>` : ''}
+                     <button type="button" class="btn btn-sm ${showVi ? 'btn-listen' : 'btn-soft'}" data-lrd-vi>Dịch Việt: ${showVi ? 'Hiện' : 'Ẩn'}</button>`
+                  : ''
+              }
             </div>
           </div>
 
@@ -253,9 +261,9 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
                       (tr, idx) => `
                       <button type="button" class="yw-match-card ${playingIdx === idx ? 'is-selected' : ''}" data-lrd-one="${idx}" style="text-align:left;align-items:flex-start;padding:13px 16px;">
                         <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);">${escapeHtml(tr.speaker)}</div>
-                        ${lang === 'ja' && tr.reading && tr.reading !== tr.target && /[\u4E00-\u9FFF]/.test(tr.target) ? `<div lang="ja" class="ja-text" style="font-size:13px;color:var(--ac-muted);">${escapeHtml(tr.reading)}</div>` : ''}
+                        ${lang === 'ja' && showFuri && tr.reading && tr.reading !== tr.target && /[\u4E00-\u9FFF]/.test(tr.target) ? `<div lang="ja" class="ja-text" data-lrd-reading style="font-size:13px;color:var(--ac-muted);">${escapeHtml(tr.reading)}</div>` : ''}
                         <div lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;color:var(--ac-ink);">${escapeHtml(tr.target)}</div>
-                        <div style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(tr.vi)}</div>
+                        ${showVi ? `<div data-lrd-vi-line style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(tr.vi)}</div>` : ''}
                       </button>
                     `,
                     )
@@ -286,10 +294,23 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
       });
       shell.body.querySelector('[data-lrd-spd]')?.addEventListener('click', () => {
         speed = speed === 1 ? 0.72 : 1;
+        if (playingIdx >= 0) {
+          playSeq(playingIdx);
+          return;
+        }
         render();
       });
       shell.body.querySelector('[data-lrd-tr]')?.addEventListener('click', () => {
+        if (!transcriptUnlocked) return;
         showTranscript = !showTranscript;
+        render();
+      });
+      shell.body.querySelector('[data-lrd-vi]')?.addEventListener('click', () => {
+        showVi = !showVi;
+        render();
+      });
+      shell.body.querySelector('[data-lrd-furi]')?.addEventListener('click', () => {
+        showFuri = !showFuri;
         render();
       });
       shell.body.querySelectorAll<HTMLElement>('[data-lrd-one]').forEach((b) => {
@@ -318,12 +339,18 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
 
     shell.body.innerHTML = `
       <section class="ac-question-stage">
-        <div style="margin-bottom:12px;"><span class="yw-room-pill is-legendary">Nhập vai thực chiến · Lượt ${rpIdx + 1}/${ep.roleplay.length}</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+          <span class="yw-room-pill is-legendary">Nhập vai thực chiến · Lượt ${rpIdx + 1}/${ep.roleplay.length}</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${lang === 'ja' ? `<button type="button" class="btn btn-sm ${showFuri ? 'btn-comm' : 'btn-soft'}" data-lrd-furi>Furigana: ${showFuri ? 'Bật' : 'Tắt'}</button>` : ''}
+            <button type="button" class="btn btn-sm ${showVi ? 'btn-listen' : 'btn-soft'}" data-lrd-vi>Dịch Việt: ${showVi ? 'Hiện' : 'Ẩn'}</button>
+          </div>
+        </div>
         <div class="clay-card" style="padding:20px;margin-bottom:18px;">
           <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;margin-bottom:6px;">Nhân vật nói với bạn</div>
-          ${turn.npcReading && turn.npcReading !== turn.npcTarget ? `<div style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(turn.npcReading)}</div>` : ''}
+          ${(lang !== 'ja' || showFuri) && turn.npcReading && turn.npcReading !== turn.npcTarget ? `<div data-lrd-reading style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(turn.npcReading)}</div>` : ''}
           <div style="font-size:23px;font-weight:800;color:var(--ac-ink);margin:3px 0;">${escapeHtml(turn.npcTarget)}</div>
-          <div style="font-size:14.5px;color:var(--ac-muted);margin-bottom:12px;">${escapeHtml(turn.npcVi)}</div>
+          ${showVi ? `<div data-lrd-vi-line style="font-size:14.5px;color:var(--ac-muted);margin-bottom:12px;">${escapeHtml(turn.npcVi)}</div>` : '<div style="margin-bottom:12px;"></div>'}
           <button type="button" class="btn btn-sm btn-listen" data-lrp-play>Nghe lại câu hỏi</button>
         </div>
 
@@ -333,9 +360,9 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
             .map(
               (o) => `
               <button type="button" class="yw-match-card ${rpAns && o.correct ? 'is-correct' : rpAns && rpAns.picked === o.target && !rpAns.ok ? 'is-wrong' : ''}" data-lrp-pick="${escapeHtml(o.target)}" data-lrp-ok="${o.correct ? '1' : '0'}" style="text-align:left;align-items:flex-start;padding:13px 16px;" ${rpAns ? 'disabled' : ''}>
-                ${lang === 'ja' && o.reading && o.reading !== o.target && /[\u4E00-\u9FFF]/.test(o.target) ? `<span style="font-size:12.5px;color:var(--ac-brand-text);">${escapeHtml(o.reading)}</span>` : ''}
+                ${lang === 'ja' && (showFuri || rpAns) && o.reading && o.reading !== o.target && /[\u4E00-\u9FFF]/.test(o.target) ? `<span data-lrd-reading style="font-size:12.5px;color:var(--ac-brand-text);">${escapeHtml(o.reading)}</span>` : ''}
                 <span style="font-size:18px;font-weight:800;">${escapeHtml(o.target)}</span>
-                <span style="font-size:13px;color:var(--ac-muted);">${escapeHtml(o.vi)}</span>
+                ${showVi || rpAns ? `<span data-lrd-vi-line style="font-size:13px;color:var(--ac-muted);">${escapeHtml(o.vi)}</span>` : ''}
               </button>
             `,
             )
@@ -353,6 +380,14 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
       </section>
     `;
 
+    shell.body.querySelector('[data-lrd-vi]')?.addEventListener('click', () => {
+      showVi = !showVi;
+      render();
+    });
+    shell.body.querySelector('[data-lrd-furi]')?.addEventListener('click', () => {
+      showFuri = !showFuri;
+      render();
+    });
     shell.body.querySelector('[data-lrp-play]')?.addEventListener('click', () => speakLangText(lang, turn.npcTarget, 0.96));
     shell.body.querySelectorAll<HTMLElement>('[data-lrp-pick]').forEach((b) => {
       b.addEventListener('click', () => {

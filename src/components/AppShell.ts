@@ -13,7 +13,12 @@ import {
 } from '../services/db';
 import { getAuthState, triggerBackgroundSync } from '../services/authService';
 import { getContentVaultDiagnostics } from '../services/contentVault';
-import { checkQuotaAndPurgeMediaCaches, getStorageDiagnostics } from '../services/storageGuard';
+import { setLangHintsPreference } from '../services/hintPreferenceStore';
+import {
+  checkQuotaAndPurgeMediaCaches,
+  getStorageDiagnostics,
+  safeStorageSetItem,
+} from '../services/storageGuard';
 import {
   buildSevenDayStreakCalendar,
   getDailyAcademyQuests,
@@ -576,6 +581,8 @@ export function renderAppShell(opts: {
   });
   opts.root.querySelector('[data-toggle-theme]')?.addEventListener('click', () => {
     const next: 'light' | 'dark' = isDark ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    safeStorageSetItem('yubao-lang-theme', next, 'AppShell:theme');
     void saveSettings({ theme: next }).then(() => window.dispatchEvent(new HashChangeEvent('hashchange')));
   });
   opts.root.querySelector('[data-toggle-script]')?.addEventListener('click', () => {
@@ -587,7 +594,9 @@ export function renderAppShell(opts: {
     window.dispatchEvent(new HashChangeEvent('hashchange'));
   });
   opts.root.querySelector('[data-toggle-ja-furi]')?.addEventListener('click', () => {
-    setJapaneseFuriganaEnabled(!getJapaneseFuriganaEnabled());
+    const nextFuri = !getJapaneseFuriganaEnabled();
+    setJapaneseFuriganaEnabled(nextFuri);
+    setLangHintsPreference('ja', nextFuri);
     window.dispatchEvent(new HashChangeEvent('hashchange'));
   });
   const syncShopBalanceUi = (gems?: number) => {

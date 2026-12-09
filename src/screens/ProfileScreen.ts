@@ -25,7 +25,8 @@ import {
   type Retention14DayQuestion,
 } from '../services/retentionCheck14Day';
 import { resolveAnonymousContentTelemetryOptIn } from '../services/weaknessProfile';
-import { safeScopedGetItem, safeScopedSetItem } from '../services/storageGuard';
+import { safeScopedGetItem, safeScopedSetItem, safeStorageSetItem } from '../services/storageGuard';
+import { setLangHintsPreference } from '../services/hintPreferenceStore';
 import { requestDeleteAccountFlow } from '../components/DeleteAccountModal';
 import { openParentGateModal } from '../components/ParentGateModal';
 import { openSignOutConfirmModal } from '../components/SignOutConfirmModal';
@@ -738,7 +739,9 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       speakLangText('ja', 'こんにちは！今日も一緒に日本語を勉強しましょう。', 0.95);
     });
     body.querySelector('[data-pr-ja-furi]')?.addEventListener('click', () => {
-      setJapaneseFuriganaEnabled(!getJapaneseFuriganaEnabled());
+      const nextFuri = !getJapaneseFuriganaEnabled();
+      setJapaneseFuriganaEnabled(nextFuri);
+      setLangHintsPreference('ja', nextFuri);
       render();
     });
     body.querySelector('[data-pr-zh-script]')?.addEventListener('click', () => {
@@ -747,9 +750,11 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     });
     body.querySelector('[data-pr-theme]')?.addEventListener('click', async () => {
       const next: 'light' | 'dark' = settings.theme === 'dark' ? 'light' : 'dark';
-      await saveSettings({ theme: next });
       settings.theme = next;
+      document.documentElement.dataset.theme = next;
+      safeStorageSetItem('yubao-lang-theme', next, 'ProfileScreen:theme');
       render();
+      await saveSettings({ theme: next });
     });
     body.querySelector('[data-pr-font-scale]')?.addEventListener('click', () => {
       const cur = getAccessibilityPrefs();

@@ -17,10 +17,15 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderDuoLessonScreen } from '../screens/DuoLessonScreen';
 import { renderLangLessonScreen } from '../screens/LangLessonScreen';
+import { renderLangRadioScreen } from '../screens/LangRadioScreen';
+import { renderLangStoriesScreen } from '../screens/LangStoriesScreen';
+import { renderProfileScreen } from '../screens/ProfileScreen';
 import { renderRadioScreen } from '../screens/RadioScreen';
 import { renderStoriesScreen } from '../screens/StoriesScreen';
 import { clearAllDbStores, resetDbHandle } from './db';
-import { clearLangHintsPreferenceForTests } from './hintPreferenceStore';
+import { clearLangHintsPreferenceForTests, getLangHintsPreference } from './hintPreferenceStore';
+import { getEnglishAccent, getJapaneseFuriganaEnabled } from './langSpeech';
+import { getHanziScriptMode } from '../utils/hanziScript';
 import { recordMistake } from './mistakeBank';
 import { ensureSettings, saveSettings } from './srsEngine';
 import { resetStorageDiagnosticsForTests } from './storageGuard';
@@ -253,6 +258,82 @@ describe('UAT Pinyin Toggle Instant Effect across Listening & All Screens (Tab B
       } finally {
         cRadio();
       }
+    }
+  }, 15000);
+
+  it('4. Rà toàn bộ nút gạt hiển thị trên ProfileScreen, LangStoriesScreen & LangRadioScreen: đều có hiệu lực TỨC THÌ', async () => {
+    // (a) ProfileScreen: Sáng/Tối, Cỡ chữ lớn, Không âm thanh, Furigana JA (đồng bộ LangHints), Giọng EN, Chữ Giản/Phồn
+    const cProfile = await renderProfileScreen(root);
+    try {
+      expect(document.documentElement.dataset.theme).not.toBe('dark');
+      root.querySelector<HTMLButtonElement>('[data-pr-theme]')?.click();
+      expect(document.documentElement.dataset.theme).toBe('dark');
+      root.querySelector<HTMLButtonElement>('[data-pr-theme]')?.click();
+      expect(document.documentElement.dataset.theme).toBe('light');
+
+      root.querySelector<HTMLButtonElement>('[data-pr-font-scale]')?.click();
+      expect(document.documentElement.classList.contains('ac-font-large')).toBe(true);
+      root.querySelector<HTMLButtonElement>('[data-pr-font-scale]')?.click();
+      expect(document.documentElement.classList.contains('ac-font-large')).toBe(false);
+
+      root.querySelector<HTMLButtonElement>('[data-pr-deaf-mode]')?.click();
+      expect(document.documentElement.classList.contains('ac-deaf-friendly')).toBe(true);
+      root.querySelector<HTMLButtonElement>('[data-pr-deaf-mode]')?.click();
+      expect(document.documentElement.classList.contains('ac-deaf-friendly')).toBe(false);
+
+      const furiBefore = getJapaneseFuriganaEnabled();
+      root.querySelector<HTMLButtonElement>('[data-pr-ja-furi]')?.click();
+      expect(getJapaneseFuriganaEnabled()).toBe(!furiBefore);
+      expect(getLangHintsPreference('ja')).toBe(!furiBefore);
+
+      const accentBefore = getEnglishAccent();
+      root.querySelector<HTMLButtonElement>('[data-pr-en-accent]')?.click();
+      expect(getEnglishAccent()).not.toBe(accentBefore);
+
+      const scriptBefore = getHanziScriptMode();
+      root.querySelector<HTMLButtonElement>('[data-pr-zh-script]')?.click();
+      expect(getHanziScriptMode()).not.toBe(scriptBefore);
+    } finally {
+      cProfile();
+    }
+
+    // (b) LangStoriesScreen (JA): Dịch Việt & Furigana bật/tắt tức thì
+    window.location.hash = '#/ja/stories/1';
+    const cLangStories = await renderLangStoriesScreen(root, 'ja', 1);
+    try {
+      const viBtn = root.querySelector<HTMLButtonElement>('[data-lst-vi]');
+      expect(viBtn).not.toBeNull();
+      const beforeTxt = root.textContent ?? '';
+      viBtn?.click();
+      expect(root.querySelector('[data-lst-vi]')?.textContent).not.toBe(viBtn?.textContent);
+      expect(root.textContent).not.toBe(beforeTxt);
+
+      const furiBtn = root.querySelector<HTMLButtonElement>('[data-lst-furi]');
+      expect(furiBtn).not.toBeNull();
+      const furiLabel0 = furiBtn?.textContent;
+      furiBtn?.click();
+      expect(root.querySelector('[data-lst-furi]')?.textContent).not.toBe(furiLabel0);
+    } finally {
+      cLangStories();
+    }
+
+    // (c) LangRadioScreen (JA): tốc độ nghe & Dịch Việt / Furigana trong Nhập vai đổi tức thì
+    window.location.hash = '#/ja/radio/1';
+    const cLangRadio = await renderLangRadioScreen(root, 'ja', 1);
+    try {
+      expect(root.textContent).toContain('1,0×');
+      root.querySelector<HTMLButtonElement>('[data-lrd-spd]')?.click();
+      expect(root.textContent).toContain('0,72×');
+
+      // Sang Nhập vai thực chiến -> kiểm nút Dịch Việt & Furigana tức thì
+      root.querySelector<HTMLButtonElement>('[data-lrd-rp]')?.click();
+      expect(root.querySelectorAll('[data-lrd-vi-line]').length).toBeGreaterThan(0);
+      root.querySelector<HTMLButtonElement>('[data-lrd-vi]')?.click();
+      expect(root.querySelectorAll('[data-lrd-vi-line]').length).toBe(0);
+      root.querySelector<HTMLButtonElement>('[data-lrd-vi]')?.click();
+      expect(root.querySelectorAll('[data-lrd-vi-line]').length).toBeGreaterThan(0);
+    } finally {
+      cLangRadio();
     }
   }, 15000);
 });

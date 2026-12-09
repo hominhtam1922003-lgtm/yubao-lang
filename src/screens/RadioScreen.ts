@@ -459,6 +459,10 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
       });
       shell.body.querySelector('[data-rd-speed]')?.addEventListener('click', () => {
         speed = speed === 1 ? 0.75 : 1;
+        if (playingIdx >= 0) {
+          playTrackSeq(playingIdx);
+          return;
+        }
         render();
       });
       shell.body.querySelector('[data-rd-toggle-tr]')?.addEventListener('click', () => {
