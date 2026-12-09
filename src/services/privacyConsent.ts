@@ -37,7 +37,7 @@ export async function recordPrivacyConsent(channel: PrivacyConsentChannel): Prom
     channel,
   };
   try {
-    safeStorageSetItem(PRIVACY_CONSENT_STORAGE_KEY, JSON.stringify(record));
+    safeStorageSetItem(PRIVACY_CONSENT_STORAGE_KEY, JSON.stringify(record), 'privacyConsent:record');
   } catch {
     // ignore storage quota errors
   }
@@ -90,7 +90,7 @@ export function hasRecordedPrivacyConsent(
 /** Xoá bản ghi đồng ý cục bộ (dùng trong test tự động). */
 export function clearPrivacyConsentForTests(): void {
   try {
-    safeStorageRemoveItem(PRIVACY_CONSENT_STORAGE_KEY);
+    safeStorageRemoveItem(PRIVACY_CONSENT_STORAGE_KEY, 'privacyConsent:clear');
   } catch {
     // ignore
   }

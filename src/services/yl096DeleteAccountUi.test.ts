@@ -74,6 +74,8 @@ describe('SPEC-YL-096 (Tab B UI): DeleteAccountModal chống xoá nhầm 2 tần
       uid: 'uid-parent-96',
       displayName: 'Phụ Huynh An',
       email: 'parent@example.com',
+      phoneNumber: null,
+      photoURL: null,
       provider: 'email',
     });
 

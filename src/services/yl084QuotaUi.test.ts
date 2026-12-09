@@ -72,6 +72,7 @@ const SETTINGS: SettingsRecord = {
   dailyGoalMinutes: 10,
   pinyinMode: 'all',
   theme: 'light',
+  updatedAt: '2026-12-09T10:00:00Z',
 };
 
 describe('SPEC-YL-084 (+ YL-055, DT2-049) Tab B UI: Banner bộ nhớ đầy / Duyệt riêng tư / Rơi RAM & dọn cache Profile', () => {

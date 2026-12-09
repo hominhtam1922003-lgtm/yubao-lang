@@ -60,7 +60,7 @@ describe('SPEC-YL-090 (Tab B UI): Hộp xác nhận đăng xuất an toàn & ch�
   });
 
   it('1) ProfileScreen: bấm [data-pr-logout] mở [data-signout-confirm-modal], huỷ giữ nguyên phiên; hồ sơ trẻ qua ParentGate trước', async () => {
-    setAuthUserForTests({ uid: 'u-so-1', displayName: 'Minh', email: 'minh@test.com', provider: 'email' });
+    setAuthUserForTests({ uid: 'u-so-1', displayName: 'Minh', email: 'minh@test.com', phoneNumber: null, photoURL: null, provider: 'email' });
     await saveSettings({ ageBand: 'adult', learnerName: 'Minh' });
 
     const root = document.createElement('div');

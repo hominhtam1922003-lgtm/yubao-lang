@@ -99,7 +99,9 @@ describe('YL-071: Thanh mức âm lượng trực tiếp, câm sớm 400ms & ph�
 
     const mrStartSpy = vi.fn();
     const mrStopSpy = vi.fn();
-    let lastProc: { onaudioprocess: ((ev: { inputBuffer: { getChannelData: (c: number) => Float32Array } }) => void) | null } | null = null;
+    const createdProcs: Array<{
+      onaudioprocess: ((ev: { inputBuffer: { getChannelData: (c: number) => Float32Array } }) => void) | null;
+    }> = [];
 
     class MockMediaRecorder {
       state = 'inactive';
@@ -157,7 +159,7 @@ describe('YL-071: Thanh mức âm lượng trực tiếp, câm sớm 400ms & ph�
           connect: vi.fn(),
           disconnect: vi.fn(),
         };
-        lastProc = proc;
+        createdProcs.push(proc);
         return proc;
       });
     }
@@ -185,7 +187,7 @@ describe('YL-071: Thanh mức âm lượng trực tiếp, câm sớm 400ms & ph�
 
     // Bơm luồng toàn 0 qua ScriptProcessor trong 450ms
     const zeroChunk = new Float32Array(4096);
-    lastProc?.onaudioprocess?.({ inputBuffer: { getChannelData: () => zeroChunk } });
+    createdProcs[createdProcs.length - 1]?.onaudioprocess?.({ inputBuffer: { getChannelData: () => zeroChunk } });
     await vi.advanceTimersByTimeAsync(450);
 
     expect(onFallback).toHaveBeenCalledWith('early-zero-pcm');

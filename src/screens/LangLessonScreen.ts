@@ -1215,7 +1215,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
 
     const freeProdHost = shell.body.querySelector<HTMLElement>('[data-yl153-free-prod-host]');
     if (freeProdHost && opts.mode === 'unit' && !isPreschool) {
-      const microWords = buildLangMicroLessons(unit, stageExtraWords, lang)[stepIndex - 1]?.words ?? unit.vocab;
+      const microWords = buildLangMicroLessons(unit, stageExtraWords, lang)[stepIndex - 1]?.words ?? unit.words;
       const targetW = microWords[0];
       if (targetW) {
         const fpPrompt = buildFreeProductionPromptFromWord({

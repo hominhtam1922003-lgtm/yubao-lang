@@ -84,6 +84,7 @@ const BASE_SETTINGS: SettingsRecord = {
   dailyGoalMinutes: 10,
   pinyinMode: 'all',
   theme: 'light',
+  updatedAt: '2026-12-09T10:00:00Z',
 };
 
 describe('SPEC-YL-039 (+ YL-053) Tab B UI: Thẻ bảo vệ Safari ITP, kho tách biệt PWA & chip Profile', () => {
@@ -171,7 +172,7 @@ describe('SPEC-YL-039 (+ YL-053) Tab B UI: Thẻ bảo vệ Safari ITP, kho tác
 
     // iPhone Safari tab nhưng đã đăng nhập -> 0 thẻ ITP
     setMockUa(IPHONE_SAFARI_UA, false);
-    setAuthUserForTests({ uid: 'u-ios', displayName: 'Lan', email: 'lan@test.com', provider: 'email' });
+    setAuthUserForTests({ uid: 'u-ios', displayName: 'Lan', email: 'lan@test.com', phoneNumber: null, photoURL: null, provider: 'email' });
     renderAppShell({ root, lang: 'zh', progress: makeProgress(50), settings: BASE_SETTINGS });
     expect(root.querySelector('[data-shell-ios-itp-card]')).toBeNull();
 

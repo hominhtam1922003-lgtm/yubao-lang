@@ -35,6 +35,7 @@ const VALID_ROUTE_PREFIXES = [
   '#/profile',
   '#/for-parents',
   '#/parents',
+  '#/privacy',
   '#/ai-tutor',
   '#/mock-test',
   '#/duo/',
@@ -209,6 +210,7 @@ describe('DOM Chaos E2E — Render thật toàn bộ 19 màn hình & 5 môi trư
       '#/profile',
       '#/for-parents',
       '#/parents',
+      '#/privacy',
     ];
 
     const deadLinks: string[] = [];
@@ -245,6 +247,11 @@ describe('DOM Chaos E2E — Render thật toàn bộ 19 màn hình & 5 môi trư
 
     // 2. AuthModal: mở 3 tab Google -> Phone (nhập SĐT sai -> báo lỗi) -> Email (Quên mật khẩu) -> Đóng
     openAuthModal({ initialTab: 'phone' });
+    const consentCb = document.querySelector<HTMLInputElement>('[data-auth-consent-checkbox]');
+    if (consentCb) {
+      consentCb.checked = true;
+      consentCb.dispatchEvent(new Event('change'));
+    }
     const phoneIn = document.querySelector<HTMLInputElement>('[data-phone-input]');
     if (phoneIn) phoneIn.value = '0123';
     document.querySelector<HTMLButtonElement>('[data-send-sms]')?.click();

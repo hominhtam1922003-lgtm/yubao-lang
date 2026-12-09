@@ -330,9 +330,11 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
               </div>
               ${(() => {
                 const persistDiag = getStoragePersistenceDiagnostics();
+                const quotaBytes = persistDiag.estimate?.quotaBytes ?? null;
+                const usageBytes = persistDiag.estimate?.usageBytes ?? 0;
                 const quotaText =
-                  persistDiag.quotaBytes && persistDiag.quotaBytes > 0
-                    ? `Bộ nhớ trình duyệt: ${((persistDiag.usageBytes ?? 0) / (1024 * 1024)).toFixed(1)} MB / ${(persistDiag.quotaBytes / (1024 * 1024)).toFixed(0)} MB (${Math.round(((persistDiag.usageBytes ?? 0) / persistDiag.quotaBytes) * 100)}%)`
+                  quotaBytes && quotaBytes > 0
+                    ? `Bộ nhớ trình duyệt: ${(usageBytes / (1024 * 1024)).toFixed(1)} MB / ${(quotaBytes / (1024 * 1024)).toFixed(0)} MB (${Math.round((usageBytes / quotaBytes) * 100)}%)`
                     : 'Bộ nhớ đệm âm thanh & nét chữ có thể giải phóng bất cứ lúc nào mà không mất bài đã học.';
                 return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed var(--ac-border);">
                   <span data-pr-storage-quota style="font-size:12px;color:var(--ac-muted);font-weight:600;">${escapeHtml(quotaText)}</span>

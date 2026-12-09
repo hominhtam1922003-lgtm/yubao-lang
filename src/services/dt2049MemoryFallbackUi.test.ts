@@ -48,19 +48,18 @@ function installMemoryStorage(): void {
 
 function makeSettings(): SettingsRecord {
   return {
-    id: 'main',
+    id: 'user',
     learnerName: 'Khách',
     ageBand: 'adult',
+    track: 'co-ban',
     dailyGoalMinutes: 10,
-    dailyNewLimit: 8,
     pinyinMode: 'all',
-    audioSpeed: 1,
-    audioVoice: 'zh-CN',
     theme: 'light',
     activeLang: 'zh',
     onboardingDone: true,
     onboardingVersion: 4,
     voiceCloudAllowed: false,
+    updatedAt: '2026-12-09T10:00:00Z',
   };
 }
 
@@ -68,16 +67,19 @@ function makeProgress(): ProgressRecord {
   return {
     id: 'main',
     xp: 0,
+    weeklyXp: 0,
+    weeklyResetKey: '',
+    gems: 50,
     streak: 0,
-    lastStudyDate: null,
+    bestStreak: 0,
+    freezesLeft: 0,
+    dailyXp: 0,
+    dailyXpDate: '2026-12-09',
     activeDates: [],
+    frozenDates: [],
     completedLessons: [],
     totalReviews: 0,
-    correctReviews: 0,
-    gems: 50,
-    streakFreezes: 0,
-    hearts: 5,
-    maxHearts: 5,
+    updatedAt: '2026-12-09T10:00:00Z',
   };
 }
 
