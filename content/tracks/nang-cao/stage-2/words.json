@@ -28,7 +28,9 @@
     "usageNoteVi": "转账给 + người: chuyển khoản cho ai.",
     "partOfSpeech": "Động từ",
     "audio": "audio/teacher-12a042139ae1.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Chuyển Trướng",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t9-2",
@@ -57,7 +59,9 @@
     "usageNoteVi": "今天的汇率怎么样？= Hôm nay tỷ giá thế nào?",
     "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-867b3a095813.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Hối Suất",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t9-3",
@@ -87,7 +91,9 @@
     "usageNoteVi": "手续费是…块钱： phí thủ tục là … tệ.",
     "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-5573eda3f431.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Thủ Tục Phí",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t9-4",
@@ -116,7 +122,9 @@
     "usageNoteVi": "用账户转账： chuyển khoản bằng tài khoản.",
     "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-3e62fd9a8a36.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Trướng Hộ",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t9-5",
@@ -145,7 +153,9 @@
     "usageNoteVi": "用现金还是用卡？= Dùng tiền mặt hay dùng thẻ?",
     "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-8290dcd0ce77.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Hiện Kim",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t10-1",
@@ -174,7 +184,9 @@
     "usageNoteVi": "修理 + đồ vật: 修理手机 = sửa điện thoại.",
     "partOfSpeech": "Động từ",
     "audio": "audio/teacher-a46a06504840.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Tu Lý",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t10-2",
@@ -203,7 +215,9 @@
     "usageNoteVi": "屏幕坏了： màn hình hỏng rồi.",
     "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-d0a5d0c4e40d.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Bình Mạc",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t10-3",
@@ -233,7 +247,9 @@
     "usageNoteVi": "维修需要…天： sửa chữa cần … ngày.",
     "partOfSpeech": "Danh từ / Động từ",
     "audio": "audio/teacher-55b0219e774b.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Duy Tu",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t10-4",
@@ -263,7 +279,9 @@
     "usageNoteVi": "换配件： thay linh kiện.",
     "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-c4aaa9ee5eec.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Phối Kiện",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t10-5",
@@ -292,7 +310,9 @@
     "usageNoteVi": "维修免费： sửa chữa miễn phí.",
     "partOfSpeech": "Tính từ",
     "audio": "audio/teacher-7b08313b0c3b.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Miễn Phí",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t11-1",
@@ -322,7 +342,9 @@
     "usageNoteVi": "每周训练…次： tập luyện … lần mỗi tuần.",
     "partOfSpeech": "Động từ / Danh từ",
     "audio": "audio/teacher-099e2cf0c511.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Huấn Luyện",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t11-2",
@@ -351,7 +373,9 @@
     "usageNoteVi": "队员们： các đội viên.",
     "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-8cb582920c0b.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Đội Viên",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t11-3",
@@ -380,7 +404,9 @@
     "usageNoteVi": "是冠军： là nhà vô địch.",
     "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-0cdfc43810ff.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Quán Quân",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t11-4",
@@ -411,7 +437,9 @@
     "usageNoteVi": "小心，不要受伤： cẩn thận, đừng để bị thương.",
     "partOfSpeech": "Động từ",
     "audio": "audio/teacher-4d83a56d83a8.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Thụ Thương",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t11-5",
@@ -441,7 +469,9 @@
     "usageNoteVi": "配合得很好： phối hợp rất tốt.",
     "partOfSpeech": "Động từ",
     "audio": "audio/teacher-6fbe76f44896.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Phối Hợp",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t12-1",
@@ -470,7 +500,9 @@
     "usageNoteVi": "导游说…： hướng dẫn viên nói…",
     "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-9cab8bd9201a.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Đạo Du",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t12-2",
@@ -501,7 +533,9 @@
     "usageNoteVi": "跟团队一起： đi cùng đoàn.",
     "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-7dd12cf41ad2.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Đoàn Đội",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t12-3",
@@ -530,7 +564,9 @@
     "usageNoteVi": "…点集合： tập trung lúc … giờ.",
     "partOfSpeech": "Động từ",
     "audio": "audio/teacher-7c8f1d3966cf.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Tập Hợp",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t12-4",
@@ -559,7 +595,9 @@
     "usageNoteVi": "按时到 / 按时集合： đến / tập trung đúng giờ.",
     "partOfSpeech": "Phó từ",
     "audio": "audio/teacher-4af477ec9742.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Án Thời",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t12-5",
@@ -588,7 +626,9 @@
     "usageNoteVi": "买纪念品 / 纪念品送给…： mua quà lưu niệm / quà lưu niệm tặng…",
     "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-59d8a1f33dc7.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Kỷ Niệm Phẩm",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t13-1",
@@ -617,7 +657,9 @@
     "usageNoteVi": "Mùa này hay có bão, ra đường phải cẩn thận.",
     "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-79acf52789e6.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Đài Phong",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t13-2",
@@ -647,7 +689,9 @@
     "usageNoteVi": "Mưa lớn bất ngờ thì nên ở trong nhà.",
     "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-2e26260a975a.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Bạo Vũ",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t13-3",
@@ -676,7 +720,9 @@
     "usageNoteVi": "Ngày nắng nóng nhớ uống nhiều nước.",
     "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-908fdbd9194c.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Cao Ôn",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t13-4",
@@ -706,7 +752,9 @@
     "usageNoteVi": "Trời lạnh xuống thì mặc thêm áo.",
     "partOfSpeech": "Động từ",
     "audio": "audio/teacher-c9c0cd8b25cc.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Giáng Ôn",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t13-5",
@@ -735,7 +783,9 @@
     "usageNoteVi": "Ra ngoài nắng gắt nên che chắn cho da.",
     "partOfSpeech": "Động từ",
     "audio": "audio/teacher-ea292c1c41b4.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Phòng Sái",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t14-1",
@@ -764,7 +814,9 @@
     "usageNoteVi": "Nhờ người khác trông giúp thì nói lịch sự.",
     "partOfSpeech": "Động từ",
     "audio": "audio/teacher-0999fe899318.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Chiếu Cố",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t14-2",
@@ -793,7 +845,9 @@
     "usageNoteVi": "Cho ăn đúng giờ, con vật sẽ khỏe.",
     "partOfSpeech": "Động từ",
     "audio": "audio/teacher-89361effa3ff.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Uy",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t14-3",
@@ -823,7 +877,9 @@
     "usageNoteVi": "Chó cần ra ngoài đi dạo mỗi ngày.",
     "partOfSpeech": "Động từ",
     "audio": "audio/teacher-5a34fb0f4838.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Lưu Cẩu",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t14-4",
@@ -852,7 +908,9 @@
     "usageNoteVi": "Cũng là đơn vị tiền nhỏ trong văn nói.",
     "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-d429176bfc0e.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Mao",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t14-5",
@@ -882,7 +940,9 @@
     "usageNoteVi": "Khen con vật ngoan, nghe lời.",
     "partOfSpeech": "Tính từ",
     "audio": "audio/teacher-68455635510c.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Quai",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t15-1",
@@ -911,7 +971,9 @@
     "usageNoteVi": "Học qua mạng thì phải vào lớp đúng giờ.",
     "partOfSpeech": "Tính từ",
     "audio": "audio/teacher-e5548dfc0b82.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Tại Tuyến",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t15-2",
@@ -940,7 +1002,9 @@
     "usageNoteVi": "Buổi phát trực tiếp có thể xem lại sau.",
     "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-6691569cae44.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Trực Bá",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t15-3",
@@ -969,7 +1033,9 @@
     "usageNoteVi": "Nộp bài đúng hạn là thói quen tốt.",
     "partOfSpeech": "Động từ",
     "audio": "audio/teacher-b8385bf8069a.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Đề Giao",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t15-4",
@@ -998,7 +1064,9 @@
     "usageNoteVi": "Không hiểu thì cứ mạnh dạn hỏi.",
     "partOfSpeech": "Động từ",
     "audio": "audio/teacher-a3b2d41ed238.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Đề Vấn",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t15-5",
@@ -1027,7 +1095,9 @@
     "usageNoteVi": "Nghe lại bản ghi âm giúp ôn bài tốt.",
     "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-94ba4ed1368c.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Lục Âm",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t16-1",
@@ -1056,7 +1126,9 @@
     "usageNoteVi": "Đóng gói đồ dễ vỡ phải thật cẩn thận.",
     "partOfSpeech": "Động từ",
     "audio": "audio/teacher-df6bb34409d7.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Đả Bao",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t16-2",
@@ -1086,7 +1158,9 @@
     "usageNoteVi": "Thùng giấy nhẹ, tiện khi dọn nhà.",
     "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-b9e9eae8986d.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Chỉ Tương",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t16-3",
@@ -1115,7 +1189,9 @@
     "usageNoteVi": "Đồ nặng nên nhờ người giúp khuân.",
     "partOfSpeech": "Động từ",
     "audio": "audio/teacher-dfe9c8fe3bee.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Ban Vận",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t16-4",
@@ -1144,7 +1220,9 @@
     "usageNoteVi": "Không có thang máy thì đi cầu thang bộ.",
     "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-f867d804dcdc.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Lâu Thê",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t16-5",
@@ -1173,6 +1251,8 @@
     "usageNoteVi": "Đồ nặng mang theo thang máy cho đỡ mệt.",
     "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-291a023c0f65.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Điện Thê",
+    "falseFriendLevel": 0
   }
 ]

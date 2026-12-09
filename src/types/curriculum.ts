@@ -11,6 +11,8 @@ export interface ExampleSentence {
   ageBand?: '4-6' | '7-11' | '12+' | 'adult';
 }
 
+export type FalseFriendLevel = 0 | 1 | 2;
+
 export interface WordItem {
   id: string;
   topicId?: number;
@@ -24,8 +26,12 @@ export interface WordItem {
   literalVi?: string;
   usageNoteVi?: string;
   partOfSpeech?: string;
-  /** Âm Hán-Việt hỗ trợ đối chiếu nghĩa / YL-105 / YL-150. */
+  /** Âm Hán-Việt viết hoa chữ cái đầu từng âm tiết, khớp số chữ Hán (YL-105 / YL-150). */
   hanViet?: string;
+  /** Cấp độ giả bạn bè Hán–Việt (0 = cùng nghĩa · 1 = lệch sắc thái · 2 = giả bạn bè nặng — YL-150). */
+  falseFriendLevel?: FalseFriendLevel;
+  /** Cảnh báo ngắn <= 25 từ chỉ rõ khác biệt nghĩa với tiếng Việt khi falseFriendLevel >= 1 (YL-150). */
+  falseFriendNoteVi?: string;
   /** Nhãn nhóm tuổi tối thiểu phù hợp của nội dung (DT2-004). */
   ageBand?: '4-6' | '7-11' | '12+' | 'adult';
   audio?: string;

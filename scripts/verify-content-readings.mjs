@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pinyin } from 'pinyin-pro';
+import { checkZhHanVietBackfill } from './verify-zh-backfill.mjs';
 
 const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -2230,12 +2231,13 @@ export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const jaKanaRomaji = checkJaKanaRomajiAlignment({ root });
   const yl017FnStage = checkZhFunctionWordsStagePolicy({ root });
   const zhCardExample = checkZhCardExamplePinyinConsistency({ root });
+  const yl150HanViet = checkZhHanVietBackfill({ root });
 
   const ok =
     dt2017.ok && yl028.ok && yl029.ok && dt2030.ok && yl073.ok &&
     dt2032.ok && dt2034.ok && dt2035.ok && yl046.ok && yl048.ok &&
-    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok && dt2038.ok && dt2044.ok && yl023.ok && dt2025.ok && dt2026.ok && yl042Course.ok && yl016Readings.ok && enIpaCross.ok && jaKanaRomaji.ok && yl017FnStage.ok && zhCardExample.ok;
-  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024, dt2038, dt2044, yl023, dt2025, dt2026, yl042Course, yl016Readings, enIpaCross, jaKanaRomaji, yl017FnStage, zhCardExample };
+    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok && dt2038.ok && dt2044.ok && yl023.ok && dt2025.ok && dt2026.ok && yl042Course.ok && yl016Readings.ok && enIpaCross.ok && jaKanaRomaji.ok && yl017FnStage.ok && zhCardExample.ok && yl150HanViet.ok;
+  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024, dt2038, dt2044, yl023, dt2025, dt2026, yl042Course, yl016Readings, enIpaCross, jaKanaRomaji, yl017FnStage, zhCardExample, yl150HanViet };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -2269,6 +2271,7 @@ if (isMain) {
     jaKanaRomajiAlignment: { checked: res.jaKanaRomaji.checked, errors: res.jaKanaRomaji.errors.length },
     yl017_functionWordsStage: { checked: res.yl017FnStage.checked, errors: res.yl017FnStage.errors.length },
     zhCardExamplePinyin: { checked: res.zhCardExample.checked, unaligned: res.zhCardExample.unaligned, canonicalWords: res.zhCardExample.canonicalWords, errors: res.zhCardExample.errors.length },
+    yl150_zhHanViet: { totalWords: res.yl150HanViet.totalWords, coreWords: res.yl150HanViet.coreWords, trackWords: res.yl150HanViet.trackWords, falseFriends: res.yl150HanViet.falseFriends, errors: res.yl150HanViet.errors.length },
   }, null, 2));
   if (!res.ok) {
     if (res.dt2017.errors.length) console.error('[DT2-017 errors]:', res.dt2017.errors.slice(0, 15));
@@ -2299,6 +2302,7 @@ if (isMain) {
     if (res.jaKanaRomaji.errors.length) console.error('[JA kana<->romaji alignment errors]:', res.jaKanaRomaji.errors.slice(0, 15));
     if (res.yl017FnStage.errors.length) console.error('[YL-017 core function-word stage errors]:', res.yl017FnStage.errors.slice(0, 15));
     if (res.zhCardExample.errors.length) console.error('[ZH card<->example pinyin errors]:', res.zhCardExample.errors.slice(0, 15));
+    if (res.yl150HanViet.errors.length) console.error('[YL-150 ZH Han-Viet & False Friends errors]:', res.yl150HanViet.errors.slice(0, 15));
     process.exit(1);
   }
   console.log('[qa:readings] PASS — all Tab C reading/phonetics/translation gates green.');

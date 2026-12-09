@@ -37,6 +37,12 @@ import {
   // @ts-expect-error ESM YL-154(c) offline 64-bar waveform peaks manifest gate
 } from '../../scripts/extract-waveform-peaks.mjs';
 import {
+  checkZhHanVietBackfill,
+  loadHanVietLookupMap,
+  verifyZhHanVietWordEntry,
+  // @ts-expect-error ESM YL-150 2-way Han-Viet & false friends gate
+} from '../../scripts/verify-zh-backfill.mjs';
+import {
   checkZhLatinTextForViolations,
   findGluedPinyinTokensInText,
   findTraditionalCharsOpenCc,
@@ -1235,5 +1241,23 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
     }
+  }, 15_000);
+
+  it('Tab C (YL-150): 1.650/1.650 từ ZH (1.315 lõi + 335 track) đủ hanViet qua cổng 2 chiều Unihan/HVDic & 100% hạt giống giả bạn bè level 2 + gieo lỗi bị chặn cứng', () => {
+    const res = checkZhHanVietBackfill({ root: ROOT });
+    expect(res.ok).toBe(true);
+    expect(res.coreWords).toBe(1315);
+    expect(res.trackWords).toBe(335);
+    expect(res.totalWords).toBe(1650);
+    expect(res.falseFriends.level2).toBeGreaterThanOrEqual(30);
+    expect(res.falseFriends.mandatorySeedsVerified).toBeGreaterThanOrEqual(25);
+    expect(res.errors).toEqual([]);
+
+    // Gieo thử ca bịa âm Hán-Việt, hạ giả bạn bè kinh điển xuống level 0, và ghi chú >25 từ -> cổng PHẢI đỏ
+    const lookup = loadHanVietLookupMap({ root: ROOT });
+    expect(verifyZhHanVietWordEntry({ hanzi: '方便', hanViet: 'Phương Tiện', falseFriendLevel: 2, falseFriendNoteVi: 'Không chỉ xe cộ; dùng nói thuận tiện hoặc đi vệ sinh.', meaningVi: 'tiện lợi' }, lookup).ok).toBe(true);
+    expect(verifyZhHanVietWordEntry({ hanzi: '方便', hanViet: 'Bịa Đặt', falseFriendLevel: 2, falseFriendNoteVi: 'Cảnh báo ngắn.', meaningVi: 'tiện lợi' }, lookup).ok).toBe(false);
+    expect(verifyZhHanVietWordEntry({ hanzi: '虽然', hanViet: 'Tuy Nhiên', falseFriendLevel: 0, meaningVi: 'mặc dù' }, lookup).ok).toBe(false);
+    expect(verifyZhHanVietWordEntry({ hanzi: '不仅', hanViet: 'Bất Cẩn', falseFriendLevel: 2, falseFriendNoteVi: 'một hai ba bốn năm sáu bảy tám chín mười mười-một mười-hai mười-ba mười-bốn mười-lăm mười-sáu mười-bảy mười-tám mười-chín hai-mươi hai-mốt hai-hai hai-ba hai-tư hai-lăm hai-sáu', meaningVi: 'không những' }, lookup).ok).toBe(false);
   }, 15_000);
 });

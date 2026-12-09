@@ -1,0 +1,515 @@
+{
+  "id": "YL-150",
+  "generatedAt": "2026-12-09T14:30:37.191107+00:00",
+  "lookupTable": {
+    "path": "scripts/data/unihan-hanviet-map.json",
+    "charCount": 929,
+    "sizeKb": 35.25
+  },
+  "summary": {
+    "totalWords": 1650,
+    "coreWords": 1315,
+    "trackWords": 335,
+    "level0": 1585,
+    "level1": 32,
+    "level2": 33,
+    "byFile": {
+      "content/stage-1/words.json": 452,
+      "content/stage-2/words.json": 324,
+      "content/stage-3/words.json": 269,
+      "content/stage-4/words.json": 270,
+      "content/tracks/bct/stage-1/words.json": 70,
+      "content/tracks/bct/stage-2/words.json": 40,
+      "content/tracks/bct/stage-3/words.json": 40,
+      "content/tracks/bct/stage-4/words.json": 20,
+      "content/tracks/nang-cao/stage-1/words.json": 65,
+      "content/tracks/nang-cao/stage-2/words.json": 40,
+      "content/tracks/nang-cao/stage-3/words.json": 40,
+      "content/tracks/nang-cao/stage-4/words.json": 20
+    }
+  },
+  "falseFriendSeedCount": 82,
+  "polyphoneCoreAuditCount": 178,
+  "polyphoneCoreSample": [
+    {
+      "id": "w-001",
+      "hanzi": "你好",
+      "pinyin": "nǐ hǎo",
+      "hanViet": "Nhĩ Hảo",
+      "meaningVi": "xin chào",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-014",
+      "hanzi": "好",
+      "pinyin": "hǎo",
+      "hanViet": "Hảo",
+      "meaningVi": "tốt, khỏe",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-021",
+      "hanzi": "没关系",
+      "pinyin": "méi guān xi",
+      "hanViet": "Một Quan Hệ",
+      "meaningVi": "không sao đâu",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-037",
+      "hanzi": "还有",
+      "pinyin": "hái yǒu",
+      "hanViet": "Hoàn Hữu",
+      "meaningVi": "còn có",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-043",
+      "hanzi": "还是",
+      "pinyin": "hái shi",
+      "hanViet": "Hoàn Thị",
+      "meaningVi": "hay là (trong câu hỏi lựa chọn)",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-045",
+      "hanzi": "还",
+      "pinyin": "hái",
+      "hanViet": "Hoàn",
+      "meaningVi": "còn, vẫn",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-063",
+      "hanzi": "中国",
+      "pinyin": "Zhōng guó",
+      "hanViet": "Trung Quốc",
+      "meaningVi": "Trung Quốc",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-076",
+      "hanzi": "看",
+      "pinyin": "kàn",
+      "hanViet": "Khán",
+      "meaningVi": "nhìn, xem",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-082",
+      "hanzi": "中文",
+      "pinyin": "Zhōng wén",
+      "hanViet": "Trung Văn",
+      "meaningVi": "tiếng Trung",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-086",
+      "hanzi": "会",
+      "pinyin": "huì",
+      "hanViet": "Hội",
+      "meaningVi": "biết, sẽ",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-097",
+      "hanzi": "多少",
+      "pinyin": "duō shao",
+      "hanViet": "Đa Thiểu",
+      "meaningVi": "bao nhiêu",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-102",
+      "hanzi": "少",
+      "pinyin": "shǎo",
+      "hanViet": "Thiểu",
+      "meaningVi": "ít",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-115",
+      "hanzi": "好吃",
+      "pinyin": "hǎo chī",
+      "hanViet": "Hảo Cật",
+      "meaningVi": "ngon (đồ ăn)",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-116",
+      "hanzi": "好喝",
+      "pinyin": "hǎo hē",
+      "hanViet": "Hảo Hát",
+      "meaningVi": "ngon (đồ uống)",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-120",
+      "hanzi": "便宜",
+      "pinyin": "pián yi",
+      "hanViet": "Tiện Nghi",
+      "meaningVi": "rẻ",
+      "falseFriendLevel": 2
+    },
+    {
+      "id": "w-128",
+      "hanzi": "少糖",
+      "pinyin": "shǎo táng",
+      "hanViet": "Thiểu Đường",
+      "meaningVi": "ít đường",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-138",
+      "hanzi": "分钟",
+      "pinyin": "fēn zhōng",
+      "hanViet": "Phân Chung",
+      "meaningVi": "phút (khoảng thời gian)",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-162",
+      "hanzi": "只",
+      "pinyin": "zhǐ",
+      "hanViet": "Chỉ",
+      "meaningVi": "chỉ, duy chỉ (phó từ; âm khác zhī = con, chiếc)",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-175",
+      "hanzi": "觉得",
+      "pinyin": "jué de",
+      "hanViet": "Giác Đắc",
+      "meaningVi": "cảm thấy, nghĩ rằng",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-176",
+      "hanzi": "看到",
+      "pinyin": "kàn dào",
+      "hanViet": "Khán Đáo",
+      "meaningVi": "nhìn thấy (kết quả quan sát)",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-184",
+      "hanzi": "公司",
+      "pinyin": "gōng sī",
+      "hanViet": "Công Tư",
+      "meaningVi": "công ty",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-193",
+      "hanzi": "分",
+      "pinyin": "fēn",
+      "hanViet": "Phân",
+      "meaningVi": "chia, phút, điểm",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-198",
+      "hanzi": "正在",
+      "pinyin": "zhèng zài",
+      "hanViet": "Chính Tại",
+      "meaningVi": "đang",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-200",
+      "hanzi": "学校",
+      "pinyin": "xué xiào",
+      "hanViet": "Học Hiệu",
+      "meaningVi": "trường học",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-241",
+      "hanzi": "看见",
+      "pinyin": "kàn jiàn",
+      "hanViet": "Khán Kiến",
+      "meaningVi": "trông thấy, bắt gặp",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-247",
+      "hanzi": "高兴",
+      "pinyin": "gāo xìng",
+      "hanViet": "Cao Hứng",
+      "meaningVi": "vui vẻ, vui mừng",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-250",
+      "hanzi": "睡觉",
+      "pinyin": "shuì jiào",
+      "hanViet": "Thụy Giáo",
+      "meaningVi": "đi ngủ, ngủ",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-279",
+      "hanzi": "好看",
+      "pinyin": "hǎo kàn",
+      "hanViet": "Hảo Khán",
+      "meaningVi": "đẹp, hay, ưa nhìn",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-301",
+      "hanzi": "中午",
+      "pinyin": "zhōng wǔ",
+      "hanViet": "Trung Ngọ",
+      "meaningVi": "buổi trưa, trưa",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-306",
+      "hanzi": "干什么",
+      "pinyin": "gàn shén me",
+      "hanViet": "Cán Thậm Ma",
+      "meaningVi": "làm gì đấy, định làm gì",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-333",
+      "hanzi": "中学",
+      "pinyin": "zhōng xué",
+      "hanViet": "Trung Học",
+      "meaningVi": "trường trung học, trung học",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-337",
+      "hanzi": "好听",
+      "pinyin": "hǎo tīng",
+      "hanViet": "Hảo Thính",
+      "meaningVi": "hay, dễ nghe, êm tai",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-362",
+      "hanzi": "看病",
+      "pinyin": "kàn bìng",
+      "hanViet": "Khán Bệnh",
+      "meaningVi": "khám bệnh, đi khám bác sĩ",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-371",
+      "hanzi": "中学生",
+      "pinyin": "zhōng xué sheng",
+      "hanViet": "Trung Học Sinh",
+      "meaningVi": "học sinh trung học, học sinh cấp 2 và cấp 3",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-383",
+      "hanzi": "好玩儿",
+      "pinyin": "hǎo wánr",
+      "hanViet": "Hảo Ngoạn Nhi",
+      "meaningVi": "vui, thú vị, hay ho",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w-385",
+      "hanzi": "教学楼",
+      "pinyin": "jiào xué lóu",
+      "hanViet": "Giáo Học Lâu",
+      "meaningVi": "tòa nhà dạy học, dãy nhà học",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w1-c001",
+      "hanzi": "早上好",
+      "pinyin": "zǎo shang hǎo",
+      "hanViet": "Tảo Thượng Hảo",
+      "meaningVi": "chào buổi sáng",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w1-c002",
+      "hanzi": "快乐",
+      "pinyin": "kuài lè",
+      "hanViet": "Khoái Lạc",
+      "meaningVi": "vui vẻ, hạnh phúc",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w2-055",
+      "hanzi": "着",
+      "pinyin": "zhe",
+      "hanViet": "Trứ",
+      "meaningVi": "đang, giữ trạng thái (trợ từ gắn sau động từ)",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w2-060",
+      "hanzi": "得",
+      "pinyin": "de",
+      "hanViet": "Đắc",
+      "meaningVi": "trợ từ kết cấu (nối động từ với bổ ngữ mức độ; âm khác dé = đạt được)",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w2-068",
+      "hanzi": "因为",
+      "pinyin": "yīn wèi",
+      "hanViet": "Nhân Vi",
+      "meaningVi": "bởi vì, vì",
+      "falseFriendLevel": 2
+    },
+    {
+      "id": "w3-047",
+      "hanzi": "为",
+      "pinyin": "wèi",
+      "hanViet": "Vị",
+      "meaningVi": "vì, cho, để (giới từ; âm khác wéi = là, làm)",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w3-048",
+      "hanzi": "中",
+      "pinyin": "zhōng",
+      "hanViet": "Trung",
+      "meaningVi": "trung, trong, Trung Quốc",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w3-053",
+      "hanzi": "更",
+      "pinyin": "gèng",
+      "hanViet": "Cánh",
+      "meaningVi": "hơn, càng",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w3-059",
+      "hanzi": "应该",
+      "pinyin": "yīng gāi",
+      "hanViet": "Ưng Cai",
+      "meaningVi": "nên, phải (lời khuyên)",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w2-015",
+      "hanzi": "记得",
+      "pinyin": "jì de",
+      "hanViet": "Ký Đắc",
+      "meaningVi": "nhớ, ghi nhớ",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w2-023",
+      "hanzi": "教",
+      "pinyin": "jiāo",
+      "hanViet": "Giáo",
+      "meaningVi": "dạy học",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w2-038",
+      "hanzi": "教室",
+      "pinyin": "jiào shì",
+      "hanViet": "Giáo Thất",
+      "meaningVi": "phòng học, lớp học",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w2-041",
+      "hanzi": "发",
+      "pinyin": "fā",
+      "hanViet": "Phát",
+      "meaningVi": "gửi đi (tin nhắn, ảnh, email)",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w2-045",
+      "hanzi": "方便",
+      "pinyin": "fāng biàn",
+      "hanViet": "Phương Tiện",
+      "meaningVi": "tiện lợi, thuận tiện",
+      "falseFriendLevel": 2
+    },
+    {
+      "id": "w2-051",
+      "hanzi": "空调",
+      "pinyin": "kōng tiáo",
+      "hanViet": "Không Điều",
+      "meaningVi": "điều hòa, máy lạnh",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w2-053",
+      "hanzi": "银行卡",
+      "pinyin": "yín háng kǎ",
+      "hanViet": "Ngân Hàng Tạp",
+      "meaningVi": "thẻ ngân hàng",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w2-086",
+      "hanzi": "长",
+      "pinyin": "cháng",
+      "hanViet": "Trường",
+      "meaningVi": "dài, lâu, giỏi về (tính từ; âm khác zhǎng = lớn lên, trưởng)",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w2-091",
+      "hanzi": "正",
+      "pinyin": "zhèng",
+      "hanViet": "Chính",
+      "meaningVi": "chính, đang, thẳng",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w2-092",
+      "hanzi": "为什么",
+      "pinyin": "wèi shén me",
+      "hanViet": "Vị Thậm Ma",
+      "meaningVi": "tại sao, vì sao",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w2-112",
+      "hanzi": "快乐",
+      "pinyin": "kuài lè",
+      "hanViet": "Khoái Lạc",
+      "meaningVi": "vui vẻ, hạnh phúc",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w2-127",
+      "hanzi": "意思",
+      "pinyin": "yì si",
+      "hanViet": "Ý Tứ",
+      "meaningVi": "ý nghĩa, ý định, thú vị",
+      "falseFriendLevel": 1
+    },
+    {
+      "id": "w2-129",
+      "hanzi": "不少",
+      "pinyin": "bù shǎo",
+      "hanViet": "Bất Thiểu",
+      "meaningVi": "nhiều, không ít",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w2-132",
+      "hanzi": "正是",
+      "pinyin": "zhèng shì",
+      "hanViet": "Chính Thị",
+      "meaningVi": "chính là, đúng là",
+      "falseFriendLevel": 0
+    },
+    {
+      "id": "w2-148",
+      "hanzi": "长大",
+      "pinyin": "zhǎng dà",
+      "hanViet": "Trưởng Đại",
+      "meaningVi": "lớn lên, trưởng thành",
+      "falseFriendLevel": 0
+    }
+  ]
+}

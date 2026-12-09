@@ -27,7 +27,9 @@
     "usageNoteVi": "Dùng 将来 (jiāng lái) khi nói về chủ đề «Tương lai & nghề nghiệp mơ ước».",
     "partOfSpeech": "danh từ/động từ",
     "audio": "audio/teacher-35868aa49ae1.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Tương Lai",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t25-2",
@@ -58,7 +60,9 @@
     "usageNoteVi": "Dùng 行业 (háng yè) khi nói về chủ đề «Tương lai & nghề nghiệp mơ ước».",
     "partOfSpeech": "danh từ/động từ",
     "audio": "audio/teacher-2acc1cbce303.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Hàng Nghiệp",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t25-3",
@@ -89,7 +93,9 @@
     "usageNoteVi": "Dùng 成长 (chéng zhǎng) khi nói về chủ đề «Tương lai & nghề nghiệp mơ ước».",
     "partOfSpeech": "danh từ/động từ",
     "audio": "audio/teacher-14641f7ba517.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Thành Trưởng",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t25-4",
@@ -120,7 +126,9 @@
     "usageNoteVi": "Dùng 挑战 (tiǎo zhàn) khi nói về chủ đề «Tương lai & nghề nghiệp mơ ước».",
     "partOfSpeech": "danh từ/động từ",
     "audio": "audio/teacher-6504e4774bb3.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Khiêu Chiến",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t25-5",
@@ -151,7 +159,9 @@
     "usageNoteVi": "Dùng 成功 (chéng gōng) khi nói về chủ đề «Tương lai & nghề nghiệp mơ ước».",
     "partOfSpeech": "danh từ/động từ",
     "audio": "audio/teacher-a190ff4effd8.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Thành Công",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t26-1",
@@ -182,7 +192,9 @@
     "usageNoteVi": "Dùng 创业 (chuàng yè) khi nói về chủ đề «Khởi nghiệp nhỏ & bán hàng online».",
     "partOfSpeech": "danh từ/động từ",
     "audio": "audio/teacher-7bce3a03b2ee.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Sáng Nghiệp",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t26-2",
@@ -213,7 +225,9 @@
     "usageNoteVi": "Dùng 网店 (wǎng diàn) khi nói về chủ đề «Khởi nghiệp nhỏ & bán hàng online».",
     "partOfSpeech": "danh từ/động từ",
     "audio": "audio/teacher-bf365be70b11.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Võng Điếm",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t26-3",
@@ -243,7 +257,9 @@
     "usageNoteVi": "Dùng 顾客 (gù kè) khi nói về chủ đề «Khởi nghiệp nhỏ & bán hàng online».",
     "partOfSpeech": "danh từ/động từ",
     "audio": "audio/teacher-555894048954.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Cố Khách",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t26-4",
@@ -274,7 +290,9 @@
     "usageNoteVi": "Dùng 生意 (shēng yi) khi nói về chủ đề «Khởi nghiệp nhỏ & bán hàng online».",
     "partOfSpeech": "danh từ/động từ",
     "audio": "audio/teacher-a4c50149cccb.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Sinh Ý",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t26-5",
@@ -305,7 +323,9 @@
     "usageNoteVi": "Dùng 赚钱 (zhuàn qián) khi nói về chủ đề «Khởi nghiệp nhỏ & bán hàng online».",
     "partOfSpeech": "danh từ/động từ",
     "audio": "audio/teacher-a0e64afab7d6.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Trám Tiền",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t27-1",
@@ -336,7 +356,9 @@
     "usageNoteVi": "Dùng 志愿者 (zhì yuàn zhě) khi nói về chủ đề «Tình nguyện & cộng đồng».",
     "partOfSpeech": "danh từ/động từ",
     "audio": "audio/teacher-f53d15ef228c.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Chí Nguyện Giả",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t27-2",
@@ -367,7 +389,9 @@
     "usageNoteVi": "Dùng 社区 (shè qū) khi nói về chủ đề «Tình nguyện & cộng đồng».",
     "partOfSpeech": "danh từ/động từ",
     "audio": "audio/teacher-4f7ede22228e.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Xã Khu",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t27-3",
@@ -398,7 +422,9 @@
     "usageNoteVi": "Dùng 贡献 (gòng xiàn) khi nói về chủ đề «Tình nguyện & cộng đồng».",
     "partOfSpeech": "danh từ/động từ",
     "audio": "audio/teacher-ecc6d8ac8b3d.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Cống Hiến",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t27-4",
@@ -429,7 +455,9 @@
     "usageNoteVi": "Dùng 温暖 (wēn nuǎn) khi nói về chủ đề «Tình nguyện & cộng đồng».",
     "partOfSpeech": "danh từ/động từ",
     "audio": "audio/teacher-52158eeea82c.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Ôn Noãn",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t27-5",
@@ -460,7 +488,9 @@
     "usageNoteVi": "Dùng 意义 (yì yì) khi nói về chủ đề «Tình nguyện & cộng đồng».",
     "partOfSpeech": "danh từ/động từ",
     "audio": "audio/teacher-8a351319e927.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Ý Nghĩa",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t28-1",
@@ -491,7 +521,9 @@
     "usageNoteVi": "Dùng 回顾 (huí gù) khi nói về chủ đề «Tổng kết hành trình & thuyết trình».",
     "partOfSpeech": "danh từ/động từ",
     "audio": "audio/teacher-41f797dda751.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Hồi Cố",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t28-2",
@@ -521,7 +553,9 @@
     "usageNoteVi": "Dùng 收获 (shōu huò) khi nói về chủ đề «Tổng kết hành trình & thuyết trình».",
     "partOfSpeech": "danh từ/động từ",
     "audio": "audio/teacher-bf27eeffc817.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Thu Hoạch",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t28-3",
@@ -552,7 +586,9 @@
     "usageNoteVi": "Dùng 展示 (zhǎn shì) khi nói về chủ đề «Tổng kết hành trình & thuyết trình».",
     "partOfSpeech": "danh từ/động từ",
     "audio": "audio/teacher-6b7808f62c7c.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Triển Thị",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t28-4",
@@ -582,7 +618,9 @@
     "usageNoteVi": "Dùng 珍贵 (zhēn guì) khi nói về chủ đề «Tổng kết hành trình & thuyết trình».",
     "partOfSpeech": "danh từ/động từ",
     "audio": "audio/teacher-92d3f8079b61.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Trân Quý",
+    "falseFriendLevel": 0
   },
   {
     "id": "w-nc-t28-5",
@@ -613,6 +651,8 @@
     "usageNoteVi": "Dùng 继续 (jì xù) khi nói về chủ đề «Tổng kết hành trình & thuyết trình».",
     "partOfSpeech": "danh từ/động từ",
     "audio": "audio/teacher-ab88d4b00ab4.mp3",
-    "ageBand": "12+"
+    "ageBand": "12+",
+    "hanViet": "Kế Tục",
+    "falseFriendLevel": 0
   }
 ]
