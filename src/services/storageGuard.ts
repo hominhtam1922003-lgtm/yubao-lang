@@ -364,6 +364,42 @@ export function safeScopedRemoveItem(baseKey: string, context: string): boolean 
   return safeStorageRemoveItem(accountScopedKey(baseKey), context);
 }
 
+/**
+ * Xoá triệt để mọi khóa localStorage và ramBuffer thuộc đúng `uid` (hậu tố `::u:${uid}`),
+ * KHÔNG chạm vào khóa của `otherUid`, khóa Guest không hậu tố, hay khóa thiết bị chung (`yubao-device-id-v1`).
+ * Trả về danh sách tên khóa đã xoá phục vụ kiểm toán/test (SPEC-YL-096).
+ */
+export function purgeAllScopedKeysForUid(uid: string): string[] {
+  const cleanUid = typeof uid === 'string' ? uid.trim() : '';
+  if (!cleanUid) return [];
+  const suffix = `::u:${cleanUid}`;
+  const matchedKeys = new Set<string>();
+
+  for (const k of Array.from(ramBuffer.keys())) {
+    if (k.endsWith(suffix)) matchedKeys.add(k);
+  }
+  if (typeof localStorage !== 'undefined') {
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.endsWith(suffix)) {
+          matchedKeys.add(k);
+        }
+      }
+    } catch {
+      // ignore read errors on restricted storage
+    }
+  }
+
+  const removed: string[] = [];
+  for (const key of matchedKeys) {
+    if (safeStorageRemoveItem(key, 'storageGuard:purgeAllScopedKeysForUid')) {
+      removed.push(key);
+    }
+  }
+  return removed;
+}
+
 // =========================================================================
 // CHỦ ĐỘNG GIẢI PHÓNG CACHE MEDIA KHI QUOTA >= 80% BẢO VỆ INDEXEDDB (YL-056)
 // =========================================================================

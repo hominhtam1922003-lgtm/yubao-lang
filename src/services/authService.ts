@@ -52,6 +52,7 @@ import {
 import {
   CLOUD_SYNC_LOCK,
   PROGRESS_MUTATION_LOCK,
+  purgeAllScopedKeysForUid,
   safeStorageGetItem,
   safeStorageRemoveItem,
   safeStorageSetItem,
@@ -77,6 +78,8 @@ export interface CloudSyncTransport {
   readDoc: (uid: string, docId: string) => Promise<{ exists: boolean; json?: string; serverNowMs?: number }>;
   writeDoc: (uid: string, docId: string, payload: { json: string; updatedAt: string }) => Promise<void>;
   deleteDoc?: (uid: string, docId: string) => Promise<void>;
+  /** Mock xóa tài khoản định danh Firebase Auth (`deleteUser`) cho kiểm thử YL-096. */
+  deleteAuthUser?: (uid: string) => Promise<void>;
 }
 
 let testCloudTransport: CloudSyncTransport | null = null;
@@ -270,6 +273,8 @@ export function mapFirebaseError(err: unknown): string {
       return 'Email hoặc mật khẩu chưa chính xác.';
     case 'auth/weak-password':
       return 'Mật khẩu cần tối thiểu 6 ký tự.';
+    case 'auth/requires-recent-login':
+      return 'Để bảo vệ tài khoản khỏi xoá nhầm, vui lòng đăng nhập lại gần đây rồi thực hiện Xoá tài khoản một lần nữa để hoàn tất xoá định danh đăng nhập.';
     default: {
       const msg = err instanceof Error ? err.message : 'Không thể kết nối dịch vụ tài khoản lúc này.';
       return rawCode ? `${msg} (${rawCode})` : msg;
@@ -1180,6 +1185,161 @@ export async function sendPasswordReset(email: string): Promise<{ ok: boolean; e
   } catch (err) {
     return { ok: false, error: mapFirebaseError(err) };
   }
+}
+
+export type DeleteAccountResult =
+  | {
+      ok: true;
+      deletedUid: string;
+      cloudDocDeleted: true;
+      authUserDeleted: true;
+      purgedLocalKeysCount: number;
+    }
+  | {
+      ok: false;
+      code:
+        | 'not-signed-in'
+        | 'requires-recent-login'
+        | 'cloud-delete-failed'
+        | 'auth-delete-failed'
+        | 'offline';
+      error: string;
+      /** True nếu dữ liệu học cục bộ & đám mây đã được dọn trước khi gặp lỗi ở bước xoá Auth. */
+      dataAlreadyCleared: boolean;
+    };
+
+/**
+ * Xoá hoàn toàn tài khoản & dữ liệu người học theo đúng SPEC-YL-096 (COPPA / NĐ 13/2023):
+ * Thứ tự nguyên tử bắt buộc trong `CLOUD_SYNC_LOCK`:
+ * 1) Kiểm tra đã đăng nhập & có mạng.
+ * 2) Xoá cứng tài liệu Firestore `backup_v3` TRƯỚC (`deleteDoc`). Nếu lỗi -> dừng sớm, KHÔNG gọi `deleteUser`.
+ * 3) Xoá định danh tài khoản Firebase Auth (`deleteUser(auth.currentUser)`).
+ *    Nếu trả `auth/requires-recent-login` -> trả rõ `{ ok: false, code: 'requires-recent-login', dataAlreadyCleared: true }`.
+ * 4) Dọn sạch toàn bộ dữ liệu cục bộ của đúng `uid` đó (IndexedDB + mọi khóa `::u:${uid}` + sync meta),
+ *    KHÔNG chạm tài khoản khác hay khóa thiết bị chung, rồi đưa phiên về chế độ Khách sạch.
+ */
+export async function deleteAccountCompletely(opts?: {
+  /** Cho phép test tiêm mock deleteUser mà không cần Firebase thật. */
+  testDeleteAuthUser?: (uid: string) => Promise<void>;
+}): Promise<DeleteAccountResult> {
+  return withExclusiveLock(CLOUD_SYNC_LOCK, async () => {
+    if (state.kind !== 'signed-in') {
+      return {
+        ok: false,
+        code: 'not-signed-in',
+        error: 'Bạn đang ở chế độ Khách (không có tài khoản đám mây). Dùng mục Xoá toàn bộ tiến độ cục bộ.',
+        dataAlreadyCleared: false,
+      };
+    }
+
+    if (!testCloudTransport && !opts?.testDeleteAuthUser && typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return {
+        ok: false,
+        code: 'offline',
+        error: 'Cần có kết nối mạng để xoá dữ liệu và tài khoản trên đám mây.',
+        dataAlreadyCleared: false,
+      };
+    }
+
+    const uid = state.user.uid;
+
+    // Bước 1: Xoá cứng tài liệu Firestore `backup_v3` TRƯỚC khi thu hồi phiên Auth
+    try {
+      if (testCloudTransport) {
+        if (testCloudTransport.deleteDoc) {
+          await testCloudTransport.deleteDoc(uid, CLOUD_BACKUP_DOC_ID);
+        }
+      } else {
+        const { db } = await ensureFirebase();
+        const { deleteDoc, doc } = await import('firebase/firestore');
+        const ref = doc(db, 'users', uid, 'yubao_lang', CLOUD_BACKUP_DOC_ID);
+        await deleteDoc(ref);
+      }
+    } catch (err) {
+      const rawCode =
+        typeof err === 'object' && err !== null && 'code' in err ? String((err as { code?: unknown }).code ?? '') : '';
+      if (rawCode !== 'not-found' && rawCode !== 'firestore/not-found') {
+        return {
+          ok: false,
+          code: 'cloud-delete-failed',
+          error: mapFirebaseError(err),
+          dataAlreadyCleared: false,
+        };
+      }
+    }
+
+    // Bước 2: Xoá định danh tài khoản trên Firebase Auth (`deleteUser`)
+    try {
+      if (opts?.testDeleteAuthUser) {
+        await opts.testDeleteAuthUser(uid);
+      } else if (testCloudTransport?.deleteAuthUser) {
+        await testCloudTransport.deleteAuthUser(uid);
+      } else {
+        const { auth } = await ensureFirebase();
+        const { deleteUser } = await import('firebase/auth');
+        if (!auth.currentUser) {
+          throw Object.assign(new Error('Phiên đăng nhập không còn hiệu lực. Vui lòng đăng nhập lại.'), {
+            code: 'auth/requires-recent-login',
+          });
+        }
+        await deleteUser(auth.currentUser);
+      }
+    } catch (err) {
+      const rawCode =
+        typeof err === 'object' && err !== null && 'code' in err ? String((err as { code?: unknown }).code ?? '') : '';
+      const isRecentLoginErr = rawCode === 'auth/requires-recent-login' || rawCode.endsWith('requires-recent-login');
+
+      // Dọn dữ liệu học cục bộ để không còn sót tiến độ nhạy cảm trên máy (nhưng giữ phiên để UI re-auth & xoá tiếp)
+      await withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
+        await clearAllLocalLearningDataUnlocked();
+      });
+
+      if (isRecentLoginErr) {
+        return {
+          ok: false,
+          code: 'requires-recent-login',
+          error: 'Vì lý do bảo mật, bạn cần đăng nhập lại một lần nữa để xác nhận xoá vĩnh viễn tài khoản.',
+          dataAlreadyCleared: true,
+        };
+      }
+      return {
+        ok: false,
+        code: 'auth-delete-failed',
+        error: mapFirebaseError(err),
+        dataAlreadyCleared: true,
+      };
+    }
+
+    // Bước 3: Dọn sạch 100% dữ liệu cục bộ của đúng `uid` đó (KHÔNG đụng tài khoản khác hay khóa thiết bị chung)
+    let purgedKeysCount = 0;
+    await withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
+      await clearAllLocalLearningDataUnlocked();
+      const purged = purgeAllScopedKeysForUid(uid);
+      purgedKeysCount = purged.length;
+      const syncMetaKey = `${SYNC_META_KEY_PREFIX}${uid}`;
+      if (safeStorageGetItem(syncMetaKey) !== null) {
+        safeStorageRemoveItem(syncMetaKey, 'authService:deleteAccountCompletely:syncMeta');
+        purgedKeysCount += 1;
+      }
+    });
+
+    if (getLocalOwnerUid() === uid) {
+      setLocalOwnerUid(null);
+    }
+    setActiveAccountScope(null);
+    invalidateBrainCache();
+
+    // Bước 4: Đưa phiên về chế độ Khách sạch
+    notify({ kind: 'guest' });
+
+    return {
+      ok: true,
+      deletedUid: uid,
+      cloudDocDeleted: true,
+      authUserDeleted: true,
+      purgedLocalKeysCount: purgedKeysCount,
+    };
+  });
 }
 
 export async function signOutAccount(): Promise<void> {
