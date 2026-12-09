@@ -31,10 +31,10 @@ export const YUBAO_SCORE_DENOMINATORS: Record<
 
 // Mẫu định danh hợp lệ khớp danh mục khóa học thật (chặn rác localStorage + khóa ma topicId >= 29 / unitId >= 17 — DT2-073, DT2-074)
 // EN/JA thực tế có tối đa 18 micro-lesson mỗi unit (EN u10/u11/u14 = 18; JA các unit 16–17) nên nới dải s1..s18.
-const VALID_ZH_NODE_RE = /^(co-ban|bct|nang-cao):t([1-9]|1\d|2[0-8]):(l([1-9]|1[0-4])|comp|story|radio)$/;
+const VALID_ZH_NODE_RE = /^(?:(co-ban|bct|nang-cao):t([1-9]|1\d|2[0-8]):(l([1-9]|1[0-8])|comp|story|radio)|zh:f0:[1-4])$/;
 const VALID_ZH_LEGENDARY_RE = /^(co-ban|bct|nang-cao):t([1-9]|1\d|2[0-8])$/;
 const VALID_SINGLE_HANZI_RE = /^[\u4E00-\u9FFF]$/;
-const VALID_LANG_STEP_RE = /^u([1-9]|1[0-6]):(s([1-9]|1[0-8])|story|radio)$/;
+const VALID_LANG_STEP_RE = /^(?:u([1-9]|1[0-6]):(s([1-9]|1[0-8])|story|radio)|f0:[1-4])$/;
 const VALID_EN_IPA_RE = /^\/?[^\s0-9]{1,8}\/?$/;
 const VALID_JA_SYMBOL_RE = /^[\u3040-\u30FF\u4E00-\u9FFF]{1,3}$/;
 
@@ -289,7 +289,9 @@ export function calculateYubaoScoreFromMetrics(opts: {
   const stepRatio = Math.min(1, safeCompleted / safeTargetSteps);
   const symRatio = Math.min(1, safeSymbols / safeTargetSymbols);
   const legRatio = Math.min(1, safeLeg / targetLeg);
-  const coveragePct = Math.max(0, Math.min(100, Math.round((stepRatio * 0.6 + symRatio * 0.24 + legRatio * 0.16) * 100)));
+  const hasAnyCoverageProgress = safeCompleted > 0 || safeSymbols > 0 || safeLeg > 0;
+  const rawCoveragePct = Math.round((stepRatio * 0.6 + symRatio * 0.24 + legRatio * 0.16) * 100);
+  const coveragePct = Math.max(hasAnyCoverageProgress ? 1 : 0, Math.min(100, rawCoveragePct));
   const currentStage: StageIndex =
     coveragePct >= 75 ? 4 : coveragePct >= 50 ? 3 : coveragePct >= 25 ? 2 : 1;
 

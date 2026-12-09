@@ -1290,9 +1290,18 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           : opts.mode === 'recover-heart'
             ? Math.min(10, totalXp)
             : totalXp;
+      const completedLessonIdForRecord =
+        opts.mode === 'unit' && validTopicInCurriculum
+          ? `${track}:t${topicId}:l${safeLessonIdx}`
+          : opts.mode === 'components' && validTopicInCurriculum
+            ? `${track}:t${topicId}:comp`
+            : opts.mode === 'legendary' && validTopicInCurriculum
+              ? `${track}:t${topicId}:legendary`
+              : undefined;
       const after = await recordStudyActivity({
         xpEarned: rewardXp,
         gemsEarned: opts.mode === 'recover-heart' || opts.mode === 'placement' ? 0 : undefined,
+        completedLessonId: completedLessonIdForRecord,
         source,
         activityKey,
       });

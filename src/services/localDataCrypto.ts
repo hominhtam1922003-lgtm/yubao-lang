@@ -48,6 +48,7 @@ let cachedAesCryptoKey: CryptoKey | null = null;
 let aesKeyPromise: Promise<CryptoKey | null> | null = null;
 let keystoreDbPromise: Promise<IDBPDatabase | null> | null = null;
 let cachedSyncKeyBytes: Uint8Array | null = null;
+let cachedSyncKeySalt: string | null = null;
 
 export function isSensitiveStorageKey(key: string): boolean {
   if (!key || EXEMPT_META_KEYS.has(key)) return false;
@@ -105,24 +106,7 @@ function rotl32(v: number, r: number): number {
   return ((v << r) | (v >>> (32 - r))) >>> 0;
 }
 
-/**
- * Dẫn xuất khoá 256-bit trong RAM cho đường `localStorage` đồng bộ (KHÔNG ghi khoá thô ra `localStorage`).
- */
-function deriveSyncKeyBytes(): Uint8Array {
-  if (cachedSyncKeyBytes && cachedSyncKeyBytes.length === 32) return cachedSyncKeyBytes;
-  let deviceSalt = 'dev-fallback';
-  try {
-    if (typeof localStorage !== 'undefined') {
-      // Dọn khoá plaintext cũ nếu còn sót từ bản nháp trước
-      if (localStorage.getItem('yubao-vault-material-v1') !== null) {
-        localStorage.removeItem('yubao-vault-material-v1');
-      }
-      const existingDev = localStorage.getItem('yubao-device-id-v1');
-      if (existingDev) deviceSalt = existingDev;
-    }
-  } catch {
-    // ignore
-  }
+function deriveSyncKeyForSalt(deviceSalt: string): Uint8Array {
   const seed = new TextEncoder().encode(`yb-sync-kdf-v2|${getOriginTag()}|${deviceSalt}|yubao-lang-local-shield`);
   const out = new Uint8Array(32);
   let s0 = 0x6a09e667;
@@ -145,8 +129,48 @@ function deriveSyncKeyBytes(): Uint8Array {
     s3 = rotl32((s3 ^ s2) >>> 0, 17);
     out[i] = ((s0 ^ s1 ^ s2 ^ s3) >>> ((i & 3) * 8)) & 0xff;
   }
-  cachedSyncKeyBytes = out;
   return out;
+}
+
+/**
+ * Dẫn xuất khoá 256-bit trong RAM cho đường `localStorage` đồng bộ (KHÔNG ghi khoá thô ra `localStorage`).
+ * D5 fix: Nếu `yubao-device-id-v1` chưa tồn tại lúc niêm phong khoá nhạy cảm đầu tiên (vd `yubao-duo-nodes-done-v1`),
+ * chủ động khởi tạo & lưu ngay `yubao-device-id-v1` trước khi niêm phong — tránh lệch muối `'dev-fallback'` -> `dev-...`
+ * khiến toàn bộ tiến độ Tiếng Trung kẹt về 0 sau khi `recordStudyActivity` tạo deviceId!
+ */
+function deriveSyncKeyBytes(): { keyBytes: Uint8Array; deviceSalt: string } {
+  let deviceSalt = 'dev-fallback';
+  try {
+    if (typeof localStorage !== 'undefined') {
+      // Dọn khoá plaintext cũ nếu còn sót từ bản nháp trước
+      if (localStorage.getItem('yubao-vault-material-v1') !== null) {
+        localStorage.removeItem('yubao-vault-material-v1');
+      }
+      let existingDev = localStorage.getItem('yubao-device-id-v1');
+      if (!existingDev || !/^[a-zA-Z0-9_-]{6,48}$/.test(existingDev)) {
+        const created = `dev-${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+        try {
+          localStorage.setItem('yubao-device-id-v1', created);
+          if (localStorage.getItem('yubao-device-id-v1') === created) {
+            existingDev = created;
+          }
+        } catch {
+          // storage chỉ-đọc: giữ dev-fallback an toàn
+        }
+      }
+      if (existingDev) deviceSalt = existingDev;
+    }
+  } catch {
+    // ignore
+  }
+  const cacheKey = `${getOriginTag()}|${deviceSalt}`;
+  if (cachedSyncKeyBytes && cachedSyncKeyBytes.length === 32 && cachedSyncKeySalt === cacheKey) {
+    return { keyBytes: cachedSyncKeyBytes, deviceSalt };
+  }
+  const out = deriveSyncKeyForSalt(deviceSalt);
+  cachedSyncKeyBytes = out;
+  cachedSyncKeySalt = cacheKey;
+  return { keyBytes: out, deviceSalt };
 }
 
 export function resetLocalCryptoKeyForTests(): void {
@@ -154,6 +178,7 @@ export function resetLocalCryptoKeyForTests(): void {
   aesKeyPromise = null;
   keystoreDbPromise = null;
   cachedSyncKeyBytes = null;
+  cachedSyncKeySalt = null;
 }
 
 /**
@@ -223,7 +248,7 @@ export function isSealedLocalValue(raw: string | null): boolean {
 }
 
 export function sealLocalStorageValue(storageKey: string, plaintext: string): string {
-  const keyBytes = deriveSyncKeyBytes();
+  const { keyBytes } = deriveSyncKeyBytes();
   const encoder = new TextEncoder();
   const plainBytes = encoder.encode(plaintext);
   const ctxBytes = encoder.encode(`${getOriginTag()}|${storageKey}`);
@@ -262,28 +287,48 @@ export function unsealLocalStorageValue(storageKey: string, stored: string | nul
   const nonce = packed.subarray(0, 8);
   const cipher = packed.subarray(8, packed.length - 8);
   const mac = packed.subarray(packed.length - 8);
-  const keyBytes = deriveSyncKeyBytes();
+  const { keyBytes, deviceSalt } = deriveSyncKeyBytes();
   const encoder = new TextEncoder();
   const ctxBytes = encoder.encode(`${getOriginTag()}|${storageKey}`);
-  const expectedMac = computeEnvelopeMac(keyBytes, ctxBytes, nonce, cipher);
 
-  let diff = 0;
-  for (let i = 0; i < 8; i++) diff |= mac[i] ^ expectedMac[i];
-  if (diff !== 0) {
-    return { ok: false, value: null, legacyPlaintext: false, tampered: true };
-  }
-
-  const stream = deriveKeystream(keyBytes, ctxBytes, nonce, cipher.length);
-  const plain = new Uint8Array(cipher.length);
-  for (let i = 0; i < cipher.length; i++) {
-    plain[i] = cipher[i] ^ stream[i];
-  }
-  return {
-    ok: true,
-    value: new TextDecoder().decode(plain),
-    legacyPlaintext: false,
-    tampered: false,
+  const tryOpenWithKey = (candidateKey: Uint8Array): string | null => {
+    const expectedMac = computeEnvelopeMac(candidateKey, ctxBytes, nonce, cipher);
+    let diff = 0;
+    for (let i = 0; i < 8; i++) diff |= mac[i] ^ expectedMac[i];
+    if (diff !== 0) return null;
+    const stream = deriveKeystream(candidateKey, ctxBytes, nonce, cipher.length);
+    const plain = new Uint8Array(cipher.length);
+    for (let i = 0; i < cipher.length; i++) {
+      plain[i] = cipher[i] ^ stream[i];
+    }
+    return new TextDecoder().decode(plain);
   };
+
+  const direct = tryOpenWithKey(keyBytes);
+  if (direct !== null) {
+    return {
+      ok: true,
+      value: direct,
+      legacyPlaintext: false,
+      tampered: false,
+    };
+  }
+
+  // D5 khôi phục tự động: dữ liệu từng bị niêm phong bằng muối 'dev-fallback' trước khi deviceId được ghi
+  // vẫn mở lại được an toàn và gắn legacyPlaintext=true để safeStorageGetItem tự niêm phong lại bằng deviceId thật!
+  if (deviceSalt !== 'dev-fallback') {
+    const recovered = tryOpenWithKey(deriveSyncKeyForSalt('dev-fallback'));
+    if (recovered !== null) {
+      return {
+        ok: true,
+        value: recovered,
+        legacyPlaintext: true,
+        tampered: false,
+      };
+    }
+  }
+
+  return { ok: false, value: null, legacyPlaintext: false, tampered: true };
 }
 
 export function migrateAllLegacySensitiveStorage(): { scanned: number; migrated: number; failed: number } {
