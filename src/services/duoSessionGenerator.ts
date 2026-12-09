@@ -25,6 +25,11 @@ import {
 } from './distractorDiagnostics';
 import { buildRadicalAssemblyChallenge, type RadicalBuildChallenge } from './hanziEngine';
 import { buildNearSynonymCoachTip, zhWordToNearSynonymUnit } from './nearSynonymEngine';
+import {
+  computeZhSurfaceTonePlan,
+  pickConfusableTonePairDistractors,
+  selectWeightedTonePairWord,
+} from './toneBreakdown';
 import type { MistakeItem } from './mistakeBank';
 import {
   computeSurfaceTones,
@@ -327,32 +332,37 @@ export function detectAllTones(pinyin: string): (1 | 2 | 3 | 4 | 5)[] {
 }
 
 /**
- * Phát hiện 3 quy tắc Biến điệu (Tone Sandhi) bắt buộc trong tiếng Trung:
+ * Phát hiện đủ 4 quy tắc Biến điệu (Tone Sandhi) bắt buộc trong tiếng Trung (YL-142):
  * 1) Thanh 3 + Thanh 3 -> đọc thành Thanh 2 + Thanh 3 (vd 你好 nǐ hǎo -> ní hǎo)
  * 2) 不 (bù) đứng trước Thanh 4 -> đọc thành bú (vd 不是 bú shì)
- * 3) 一 (yī) đứng trước Thanh 4 -> đọc yí; đứng trước Thanh 1/2/3 -> đọc yì.
+ * 3) 一 (yī) đứng trước Thanh 4 -> đọc yí; đứng trước Thanh 1/2/3 -> đọc yì (trừ đếm số 一、二、三 / 第一)
+ * 4) Nửa Thanh 3 (21): Thanh 3 đứng trước Thanh 1/2/4/nhẹ -> hạ thấp gọn, không hất lên (vd 老师 lǎo shī).
  */
 export function detectToneSandhiTip(hanzi: string, pinyin: string): string | null {
-  const chars = Array.from(hanzi.replace(/[^\u4e00-\u9fff]/g, ''));
-  const tones = detectAllTones(pinyin);
-  if (chars.length < 2 || tones.length < 2) return null;
+  const plan = computeZhSurfaceTonePlan(hanzi, pinyin);
+  if (plan.sandhiEvents.length === 0) return null;
 
-  for (let i = 0; i < Math.min(chars.length, tones.length) - 1; i++) {
-    const ch = chars[i];
-    const t1 = tones[i];
-    const t2 = tones[i + 1];
-    if (ch === '不' && t2 === 4) {
-      return `Biến điệu chữ "不": đứng trước thanh 4 ("${chars[i + 1]}") nên đọc thành "bú" (thanh 2)!`;
+  // Ưu tiên giải thích biến điệu đổi thanh (不, 一, 3+3) trước nửa thanh 3 (21)
+  const chars = Array.from(hanzi.replace(/[^\u4e00-\u9fff]/g, ''));
+  for (const ev of plan.sandhiEvents) {
+    const nextChar = chars[ev.index + 1] ?? '';
+    if (ev.rule === 'bu-before-t4') {
+      return `Biến điệu chữ "不": đứng trước thanh 4 ("${nextChar}") nên đọc thành "bú" (thanh 2)!`;
     }
-    if (ch === '一' && i < chars.length - 1) {
-      if (t2 === 4) return `Biến điệu chữ "一": đứng trước thanh 4 ("${chars[i + 1]}") nên đọc thành "yí" (thanh 2)!`;
-      if (t2 === 1 || t2 === 2 || t2 === 3) {
-        return `Biến điệu chữ "一": đứng trước thanh ${t2} ("${chars[i + 1]}") nên đọc thành "yì" (thanh 4)!`;
+    if (ev.rule === 'yi-sandhi') {
+      if (ev.toTone === 2) {
+        return `Biến điệu chữ "一": đứng trước thanh 4 ("${nextChar}") nên đọc thành "yí" (thanh 2)!`;
       }
+      return `Biến điệu chữ "一": đứng trước thanh ${plan.surfaceTones[ev.index + 1] ?? ''} ("${nextChar}") nên đọc thành "yì" (thanh 4)!`;
     }
-    if (t1 === 3 && t2 === 3) {
-      return `Biến điệu Thanh 3: hai thanh 3 liền nhau ("${ch}${chars[i + 1]}") → âm đầu đọc nhẹ lên thành thanh 2 cho êm miệng!`;
+    if (ev.rule === 'tone3-pair') {
+      return `Biến điệu Thanh 3: hai thanh 3 liền nhau ("${ev.hanzi}${nextChar}") → âm đầu đọc nhẹ lên thành thanh 2 cho êm miệng!`;
     }
+  }
+  const half = plan.sandhiEvents.find((e) => e.rule === 'half-third');
+  if (half) {
+    const nextTone = plan.surfaceTones[half.index + 1];
+    return `Nửa Thanh 3 (21): "${half.hanzi}" đứng trước thanh ${nextTone === 5 ? 'nhẹ' : nextTone} chỉ cần hạ giọng thấp gọn, không cần hất lên!`;
   }
   return null;
 }
@@ -1254,19 +1264,19 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
     });
   }
 
-  // BẬC 2 (Câu 5): Thanh điệu — KHÔNG ném câu "Cặp thanh điệu (T1+T4)" chưa dạy vào Cấp 1 của người mới (bậc 1–2)!
-  // Chỉ mở Cặp thanh điệu từ Cấp 2 trở lên hoặc người học đã có nền tảng (bậc >= 3).
+  // BẬC 2 (Câu 5): Thanh điệu — YL-142 (SPEC-THANH-DIEU Mục 2.3):
+  // - Chủ đề 1 Bài 1–3 (`isGentleBeginner || isSoftStarter`): giữ `tone-identify` cơ bản 5 thanh.
+  // - Từ Chủ đề 1 Bài 4 trở đi & toàn bộ Stage 1–4: mở `tone-pair` với bộ chọn trọng số ma trận 4×4
+  //   (ưu tiên 2-3 / 3-2 ×4.0, đủ 20 cặp thanh, lọc sạch denylist YL-046, ẩn Pinyin trước khi trả lời).
   const isStage1Beginner = !isLegendary && stage === 1 && startingLevel <= 2;
-  if (!isGentleBeginner && !isSoftStarter && !isStage1Beginner) {
-    const twoSylWord = sessionWords.find((w) => detectAllTones(w.pinyin).length === 2);
-    if (twoSylWord) {
-      const [t1, t2] = computeSurfaceTones(twoSylWord.hanzi, twoSylWord.pinyin);
-      const correctPair = `${t1}-${t2}`;
-      const allPairs = ['1-1', '1-2', '1-4', '2-1', '2-3', '2-4', '3-1', '3-2', '3-3', '3-4', '4-1', '4-2', '4-4', '1-5', '2-5', '4-5'];
-      const distractorPairs = shuffleWithSeed(
-        allPairs.filter((p) => p !== correctPair),
-        seed + 37,
-      ).slice(0, 3);
+  const allowTonePair = !isGentleBeginner && !isSoftStarter && (!isStage1Beginner || topicId > 1 || lessonIndex >= 4);
+  if (allowTonePair) {
+    const weightedPick = selectWeightedTonePairWord(sessionWords, seed + 37);
+    if (weightedPick) {
+      const twoSylWord = weightedPick.word;
+      const correctPair = weightedPick.pair;
+      const [t1, t2] = correctPair.split('-');
+      const distractorPairs = pickConfusableTonePairDistractors(correctPair, seed + 37);
       const toneName = (t: string) => (t === '5' ? 'Nhẹ' : `Thanh ${t}`);
       const opts: DuoOption[] = shuffleWithSeed([correctPair, ...distractorPairs], seed + 41).map((p) => {
         const [a, b] = p.split('-');
@@ -1292,7 +1302,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
         audio: twoSylWord.audio,
         options: opts,
         answer: correctPair,
-        explainVi: `"${twoSylWord.hanzi}" đọc là ${twoSylWord.pinyin} (${toneName(String(t1))} + ${toneName(String(t2))}).`,
+        explainVi: `"${twoSylWord.hanzi}" đọc là ${twoSylWord.pinyin} (${toneName(t1)} + ${toneName(t2)}).`,
         coachTipVi: buildSmartMistakeCoach({
           kind: 'tone-pair',
           targetHanzi: twoSylWord.hanzi,

@@ -176,17 +176,40 @@ export function parsePinyinSyllables(pinyin: string): ParsedPinyinSyllable[] {
 }
 
 /**
- * Tính dãy thanh điệu BỀ MẶT sau khi áp 3 quy tắc biến điệu tiếng Phổ thông (YL-007):
+ * Tính dãy thanh điệu BỀ MẶT sau khi áp quy tắc biến điệu tiếng Phổ thông (YL-007 / YL-142):
  * 1) 不 (bù) trước Thanh 4 → Thanh 2 (`bú`, vd 不是 → [2, 4])
- * 2) 一 (yī) trước Thanh 4 → Thanh 2 (`yí`, vd 一个 → [2, 4]); trước Thanh 1/2/3 → Thanh 4 (`yì`, vd 一起 → [4, 3])
+ * 2) 一 (yī) trước Thanh 4 → Thanh 2 (`yí`, vd 一个 → [2, 4]); trước Thanh 1/2/3 → Thanh 4 (`yì`, vd 一起 → [4, 3]),
+ *    NGOẠI TRỪ chuỗi đếm số (`一、二、三`) hoặc số thứ tự (`第一`) giữ nguyên Thanh 1!
  * 3) Thanh 3 + Thanh 3 → Thanh 2 + Thanh 3 (vd 你好 `nǐ hǎo` → [2, 3]; 我很好 `wǒ hěn hǎo` → [2, 2, 3])
  */
 export function computeSurfaceTones(hanzi: string, pinyin: string): ToneNumber[] {
   const syls = parsePinyinSyllables(pinyin);
   const tones: ToneNumber[] = syls.map((s) => s.tone);
-  const chars = Array.from(toSimplifiedHanzi(hanzi).replace(/[^\u4e00-\u9fff]/g, ''));
+  const simplifiedRaw = toSimplifiedHanzi(hanzi);
+  const chars = Array.from(simplifiedRaw.replace(/[^\u4e00-\u9fff]/g, ''));
 
   if (tones.length < 2) return tones;
+
+  const isYiCountingOrOrdinalAt = (charIdx: number): boolean => {
+    if (charIdx >= chars.length - 1) return true;
+    const prev = charIdx > 0 ? chars[charIdx - 1] : '';
+    const next = chars[charIdx + 1] ?? '';
+    if (prev === '第' || /[零〇一二两三四五六七八九十百千万]/.test(prev)) return true;
+    if (next === '二' || next === '零' || next === '〇') return true;
+    // Kiểm tra nếu ngay sau chữ `一` trong chuỗi gốc là dấu ngắt vế/liệt kê (vd `一、二、三`)
+    let seenHanzi = -1;
+    for (let k = 0; k < simplifiedRaw.length; k++) {
+      if (/[\u4e00-\u9fff]/.test(simplifiedRaw[k])) {
+        seenHanzi += 1;
+        if (seenHanzi === charIdx) {
+          const after = simplifiedRaw[k + 1] ?? '';
+          if (/[、，。！？；：,.!?;:]/.test(after)) return true;
+          break;
+        }
+      }
+    }
+    return false;
+  };
 
   // Bước 1: Biến điệu 不 và 一 (nếu độ dài Hán tự khớp số âm tiết)
   if (chars.length === tones.length) {
@@ -195,7 +218,7 @@ export function computeSurfaceTones(hanzi: string, pinyin: string): ToneNumber[]
       const nextTone = tones[i + 1];
       if (ch === '不' && nextTone === 4) {
         tones[i] = 2;
-      } else if (ch === '一' && tones[i] !== 5) {
+      } else if (ch === '一' && tones[i] !== 5 && !isYiCountingOrOrdinalAt(i)) {
         if (nextTone === 4) tones[i] = 2;
         else if (nextTone === 1 || nextTone === 2 || nextTone === 3) tones[i] = 4;
       }
