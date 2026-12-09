@@ -45,7 +45,7 @@
 | **D11** (Nhãn "Xếp hạng" không khớp nội dung trang) | `709b84e0` | `src/components/AppShell.ts` · `src/services/d11d12NavAndDefaultStageUi.test.ts` Test 1 (**PASS**) + `dt2005NoFakeLeaderboard.test.ts` (**2/2 PASS**) | 1. Ở hồ sơ người lớn trên cả 3 lộ trình ZH / EN / JA, kiểm thanh điều hướng bên trái (và thanh đáy mobile) → mục `#/leaderboard` mang nhãn **`Tiến độ tuần`** (mobile: **`Tiến độ`**), không còn chữ `"Xếp hạng"`.<br>2. Bấm vào → mở trang **"Tiến Độ Tuần Cá Nhân"** khớp hoàn toàn với nhãn. |
 | **D12** (`MỚI-12G` — Nút quay lại `✕` về sai trang + EN/JA mặc định Chặng 4) | `709b84e0` | `src/router.ts`, `src/components/AppShell.ts`, `src/screens/LangPathScreen.ts` · `src/services/d11d12NavAndDefaultStageUi.test.ts` Test 2–3 (**PASS**) + `displayToggleWiringGate.test.ts` Test 7 (**PASS**) | 1. Vào `#/review` → mở luyện sửa lỗi `#/duo/mistakes` → bấm nút **`✕`** góc trên trái → quay về đúng **`#/review`** (không nhảy về `#/path`). Lặp tương tự từ `#/profile` → `#/en/mistakes` → bấm **`✕`** về đúng **`#/profile`**.<br>2. Đặt cấp tiếng Trung cao (hoặc mở hồ sơ mới chưa học EN/JA) rồi chuyển sang `#/ja/path` và `#/en/path` → tab đang chọn mặc định là **Chặng 1**, không nhảy Chặng 4. |
 | **MỚI-12H** (Tiếng lẫn khi chuyển màn hình) | `4e2ffd29` | `src/router.ts` (`stopAllRouteAudio()`) · `src/services/moi12hRouterAudioStop.test.ts` (**2/2 PASS**) | Vào `#/duo/unit/1/1?autostart=1` hoặc `#/radio/1`, đang nghe phát âm rồi bấm đổi nhanh sang `#/profile` hoặc `#/en/path` → âm thanh/giọng đọc màn cũ tắt ngắt ngay lập tức, không phát nối sang màn mới. |
-| **D4** (Nút micro bài Đọc to im lặng khi chặn quyền / không hỗ trợ) | *(commit D4)* | `DuoLessonScreen.ts`, `LangLessonScreen.ts` · `src/services/d4SpeakMicStatesUi.test.ts` (**3/3 PASS** — đủ 3 trạng thái `unsupported` / `denied` / `granted` trên ZH & EN) | Vào câu **Đọc to (`quick-speak`)** ở `#/duo/unit/1/1` hoặc `#/en/lesson/1/1`: (1) nếu trình duyệt không hỗ trợ micro → hiện ngay khung vàng giải thích + nút Micro không khả dụng bấm vào báo rõ; (2) nếu chặn quyền micro ở ổ khoá địa chỉ → bấm Thu âm hoặc Thử lại hiện ngay lý do + hướng dẫn mở quyền; (3) nếu cấp quyền → bấm Thu âm báo "Đang thu âm…" rồi dừng để "Nghe lại giọng mình". |
+| **D4** (Nút micro bài Đọc to im lặng khi chặn quyền / không hỗ trợ) | `79bee85d` | `DuoLessonScreen.ts`, `LangLessonScreen.ts` · `src/services/d4SpeakMicStatesUi.test.ts` (**3/3 PASS** — đủ 3 trạng thái `unsupported` / `denied` / `granted` trên ZH & EN) | Vào câu **Đọc to (`quick-speak`)** ở `#/duo/unit/1/1` hoặc `#/en/lesson/1/1`: (1) nếu trình duyệt không hỗ trợ micro → hiện ngay khung vàng giải thích + nút Micro không khả dụng bấm vào báo rõ; (2) nếu chặn quyền micro ở ổ khoá địa chỉ → bấm Thu âm hoặc Thử lại hiện ngay lý do + hướng dẫn mở quyền; (3) nếu cấp quyền → bấm Thu âm báo "Đang thu âm…" rồi dừng để "Nghe lại giọng mình". |
 
 ---
 
@@ -71,3 +71,22 @@
 | 16 | `SignOutConfirmModal.ts` | `Chưa thể đồng bộ tiến độ lên đám mây lúc này.` / `⚠ Chưa thể đồng bộ tiến độ mới nhất lên đám mây` | `Chưa gửi được bài học mới nhất lên mây lúc này — bài học trên máy vẫn an toàn, bạn thử lại hoặc tải tệp sao lưu trước khi thoát nhé.` / `⚠ Chưa kịp lưu bài học mới nhất lên mây` |
 | 17 | `ParentGateModal.ts` | `Để ..., vui lòng giải phép toán nhỏ dưới đây nhằm đảm bảo trẻ không bấm nhầm vào cài đặt nhạy cảm.` | `Để ..., phụ huynh giải giúp phép tính nhỏ bên dưới để bé không bấm nhầm nhé.` |
 | 18 | `ParentGateModal.ts` | `Kết quả chưa đúng. Vui lòng thử lại với phép toán mới nhé.` | `Đáp án chưa khớp rồi — mình thử tính lại với phép tính mới bên trên nhé.` |
+
+---
+
+## 4. Kết Quả Chạy Lại Trọn Bộ 25 Suite DOM/UI Tab B Trên HEAD `79bee85d` (chứa `11ec98ab`)
+
+- **Thời điểm đo:** 2026-12-09 21:31 (+07:00) · **`tsc --noEmit`: PASS (`exit=0`)** · **Vitest tổng: `25/25` file · `79/79` test PASS (100%, 0 lỗi, 0 flaky)**.
+
+| Nhóm / Mục kiểm | Bộ test DOM/UI đã chạy trên HEAD `79bee85d` | Kết quả |
+|---|---|---|
+| **D1** (Sập lộ trình Trung lỗi IDB + nút thoát màn lỗi) | `d1RouterErrorRecovery.test.ts` + `displayToggleWiringGate.test.ts` (Test 6) | **XANH — 3/3 + 1/1 PASS** |
+| **D2** (`MỚI-12F` — công tắc Pinyin/IPA trong phản hồi & peek) | `d2FeedbackAndPeekRespectToggle.test.ts` + `displayToggleWiringGate.test.ts` (Test 5) | **XANH — 2/2 + 1/1 PASS** |
+| **`listen-tap`, `translate-to-target`, `pattern-cloze`** (`MỚI-12C`) | `listenTapAndAllKindsPhoneticToggle.test.ts` + `uatPinyinToggleInstant.test.ts` + `displayToggleWiringGate.test.ts` (Tests 1–4) | **XANH — 3/3 + 4/4 + 4/4 PASS** |
+| **D4** (3 trạng thái micro bài Đọc to: `unsupported` / `denied` / `granted`) | `d4SpeakMicStatesUi.test.ts` | **XANH — 3/3 PASS** |
+| **D8 & D9** ("Giải thích lỗi sâu" & phản hồi chạm thẻ từ vựng) | `d8d9ExplainAndVocabTapUi.test.ts` | **XANH — 2/2 PASS** |
+| **D10** (Dòng "Nghĩa:" chép chính tả 28/28 bài Stage 1–4) | `d10DictationMeaningViUi.test.ts` + `yl035DictationUi.test.ts` | **XANH — 2/2 + 2/2 PASS** |
+| **D11 & D12** (`MỚI-12G` — nhãn "Tiến độ tuần", nút `✕` & mặc định Chặng 1 EN/JA) | `d11d12NavAndDefaultStageUi.test.ts` + `dt2005NoFakeLeaderboard.test.ts` + `displayToggleWiringGate.test.ts` (Test 7) | **XANH — 3/3 + 2/2 + 1/1 PASS** |
+| **`MỚI-12B-UI`** (18 chuỗi văn hành chính/kỹ thuật trên 3 tệp UI) | `moi12bFriendlyUiCopy.test.ts` + `dt2009FriendlyErrors.test.ts` + `dt2011ParentGate.test.ts` | **XANH — 3/3 + 2/2 + 3/3 PASS** |
+| **`MỚI-12H`** (Dừng triệt để audio & WebSpeech khi đổi route) | `moi12hRouterAudioStop.test.ts` | **XANH — 2/2 PASS** |
+| **Hồi quy toàn bộ 10 cụm UI Tab B còn lại** | `yl011NoPenaltyUi` (4/4), `yl014PinyinDefaultAndMemory` (2/2), `yl042ThreeLayerProgress` (5/5), `yl143ToneContourOverlayUi` (5/5), `yl155FsrsTelemetryAndLangShellUi` (2/2), `yl156SyncIndicatorUi` (4/4), `googleAuthMobileRedirect` (3/3), `authModalEmailSmsE2e` (3/3), `newUserFirstLessonE2e` (4/4), `domChaosAllScreens` (4/4) | **XANH — 36/36 PASS** |
