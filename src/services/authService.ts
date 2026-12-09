@@ -7,6 +7,7 @@
  * - Tự động GỘP tiến độ Khách lên mây khi đăng nhập (0 mất bài đã học ở bất kỳ ngôn ngữ nào!).
  */
 
+import { onUserSignedInStoragePersist } from './cacheBudgetManager';
 import { FIREBASE_CONFIG, isFirebaseConfigured } from './firebaseConfig';
 import {
   clearAllDbStores,
@@ -1045,6 +1046,7 @@ export async function initAuthService(): Promise<void> {
         return;
       }
       notifySignedIn(toUserView(u));
+      void onUserSignedInStoragePersist();
       const syncRes = await syncCloudProgress();
       if (!syncRes.ok) {
         console.warn('[Yubao Sync][onAuthStateChanged] Đồng bộ tự động thất bại:', syncRes.code ?? 'unknown', syncRes.error);

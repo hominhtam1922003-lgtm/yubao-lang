@@ -11,3 +11,31 @@ export const SW_STROKES_CACHE_NAME = `yubao-lang-strokes-v${RELEASE_NUM}`;
 export const SW_AUDIO_CACHE_NAME = 'yubao-lang-audio-v3';
 
 export const CONTENT_VAULT_VER = `${RELEASE_DATE_TAG}-v${RELEASE_NUM}`;
+
+/**
+ * Nguồn cấu hình trần dung lượng cache duy nhất toàn repo (DT2-019):
+ * - Tách trần riêng cho `audio` (250 file / 15 MB), `strokes` (180 file / 4 MB) và `shell` (120 file / 12 MB).
+ * - Khi chạm trần chỉ dọn LRU mục ít dùng nhất trong Cache Storage — TUYỆT ĐỐI không bao giờ đụng vào
+ *   IndexedDB tiến độ (`yubao-lang-db`) hay `localStorage` sao lưu/hồ sơ.
+ * - Đồng bộ cứng với `public/sw.js` (kiểm tự động trong `wave5StorageAndWorksheet.test.ts`).
+ */
+export const CACHE_BUDGET_CONFIG = {
+  audio: {
+    cacheName: SW_AUDIO_CACHE_NAME,
+    maxEntries: 250,
+    maxBytes: 15 * 1024 * 1024,
+  },
+  strokes: {
+    cacheName: SW_STROKES_CACHE_NAME,
+    maxEntries: 180,
+    maxBytes: 4 * 1024 * 1024,
+  },
+  shell: {
+    cacheName: SW_CACHE_NAME,
+    maxEntries: 120,
+    maxBytes: 12 * 1024 * 1024,
+  },
+  highPressureRatio: 0.75,
+} as const;
+
+export type ManagedCacheBucket = 'audio' | 'strokes' | 'shell';

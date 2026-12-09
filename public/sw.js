@@ -2,17 +2,66 @@ const CACHE_NAME = 'yubao-lang-v12';
 const STROKES_CACHE = 'yubao-lang-strokes-v12';
 const AUDIO_CACHE = 'yubao-lang-audio-v3';
 const ACTIVE_CACHES = new Set([CACHE_NAME, STROKES_CACHE, AUDIO_CACHE]);
-const MAX_AUDIO_CACHE_ENTRIES = 600;
 
-async function trimCache(cacheName, maxEntries) {
+// Đồng bộ cứng với `CACHE_BUDGET_CONFIG` trong `src/config/releaseVersion.ts` (DT2-019)
+const CACHE_BUDGET = {
+  audio: { maxEntries: 250, maxBytes: 15 * 1024 * 1024 },
+  strokes: { maxEntries: 180, maxBytes: 4 * 1024 * 1024 },
+  shell: { maxEntries: 120, maxBytes: 12 * 1024 * 1024 },
+};
+
+async function estimateCachedResponseBytes(res) {
+  if (!res) return 0;
+  try {
+    const cl = res.headers && typeof res.headers.get === 'function' ? res.headers.get('content-length') : null;
+    if (cl) {
+      const n = Number(cl);
+      if (Number.isFinite(n) && n > 0) return n;
+    }
+    if (typeof res.clone === 'function' && typeof res.arrayBuffer === 'function') {
+      const buf = await res.clone().arrayBuffer();
+      return buf.byteLength;
+    }
+  } catch {
+    // Fallback ước lượng an toàn khi phản hồi opaque hoặc môi trường test giả lập
+  }
+  return 16 * 1024;
+}
+
+async function touchCacheEntry(cache, req, hit) {
+  try {
+    if (!hit || typeof hit.clone !== 'function') return;
+    const copy = hit.clone();
+    await cache.delete(req);
+    await cache.put(req, copy);
+  } catch {
+    // ignore LRU touch errors
+  }
+}
+
+async function trimCacheLru(cacheName, budget) {
   try {
     const cache = await caches.open(cacheName);
     const keys = await cache.keys();
-    if (keys.length <= maxEntries) return;
-    const excess = keys.length - maxEntries;
-    await Promise.all(keys.slice(0, excess).map((req) => cache.delete(req)));
+    if (!Array.isArray(keys) || keys.length === 0) return;
+    const sizes = [];
+    let totalBytes = 0;
+    for (const req of keys) {
+      const res = await cache.match(req);
+      const sz = await estimateCachedResponseBytes(res);
+      sizes.push(sz);
+      totalBytes += sz;
+    }
+    let remaining = keys.length;
+    let i = 0;
+    while (i < keys.length && (remaining > budget.maxEntries || totalBytes > budget.maxBytes)) {
+      await cache.delete(keys[i]);
+      remaining -= 1;
+      totalBytes = Math.max(0, totalBytes - sizes[i]);
+      i += 1;
+    }
   } catch {
-    // ignore cache trim errors
+    // ignore cache trim errors; không bao giờ chạm IndexedDB tiến độ
   }
 }
 
@@ -48,6 +97,14 @@ self.addEventListener('message', (event) => {
         .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
         .then(() => self.skipWaiting()),
     );
+  } else if (event?.data?.type === 'YUBAO_ENFORCE_CACHE_BUDGET') {
+    event.waitUntil(
+      Promise.all([
+        trimCacheLru(AUDIO_CACHE, CACHE_BUDGET.audio),
+        trimCacheLru(STROKES_CACHE, CACHE_BUDGET.strokes),
+        trimCacheLru(CACHE_NAME, CACHE_BUDGET.shell),
+      ]),
+    );
   }
 });
 
@@ -76,15 +133,30 @@ self.addEventListener('fetch', (event) => {
           const ct = res.headers.get('content-type') || '';
           if (res.ok && ct.includes('json')) {
             const copy = res.clone();
-            caches.open(STROKES_CACHE).then((c) => c.put(req, copy));
+            caches
+              .open(STROKES_CACHE)
+              .then((c) => c.delete(req).catch(() => false).then(() => c.put(req, copy)))
+              .then(() => trimCacheLru(STROKES_CACHE, CACHE_BUDGET.strokes));
             return res;
           }
           if (res.status >= 500 || res.status === 429) {
-            return caches.open(STROKES_CACHE).then((c) => c.match(req).then((hit) => hit || res));
+            return caches.open(STROKES_CACHE).then((c) =>
+              c.match(req).then((hit) => {
+                if (hit) void touchCacheEntry(c, req, hit);
+                return hit || res;
+              }),
+            );
           }
           return res;
         })
-        .catch(() => caches.open(STROKES_CACHE).then((c) => c.match(req))),
+        .catch(() =>
+          caches.open(STROKES_CACHE).then((c) =>
+            c.match(req).then((hit) => {
+              if (hit) void touchCacheEntry(c, req, hit);
+              return hit;
+            }),
+          ),
+        ),
     );
     return;
   }
@@ -94,16 +166,21 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname.includes('/audio/') && url.pathname.endsWith('.mp3')) {
     event.respondWith(
       caches.open(AUDIO_CACHE).then((cache) =>
-        cache.match(req).then(
-          (hit) =>
-            hit ||
-            fetch(req).then((res) => {
-              if (res.ok && res.status === 200) {
-                cache.put(req, res.clone()).then(() => trimCache(AUDIO_CACHE, MAX_AUDIO_CACHE_ENTRIES));
-              }
-              return res;
-            }),
-        ),
+        cache.match(req).then((hit) => {
+          if (hit) {
+            // Đẩy mục vừa phát lên cuối hàng LRU để ưu tiên giữ âm thanh hay dùng
+            void touchCacheEntry(cache, req, hit);
+            return hit;
+          }
+          return fetch(req).then((res) => {
+            if (res.ok && res.status === 200) {
+              cache
+                .put(req, res.clone())
+                .then(() => trimCacheLru(AUDIO_CACHE, CACHE_BUDGET.audio));
+            }
+            return res;
+          });
+        }),
       ),
     );
     return;
@@ -122,7 +199,10 @@ self.addEventListener('fetch', (event) => {
             req.mode === 'navigate' ||
             url.pathname.endsWith('/index.html'))
         ) {
-          caches.open(CACHE_NAME).then((c) => c.put(req, res.clone()));
+          caches
+            .open(CACHE_NAME)
+            .then((c) => c.put(req, res.clone()))
+            .then(() => trimCacheLru(CACHE_NAME, CACHE_BUDGET.shell));
           return res;
         }
         if (res.status >= 500 || res.status === 429) {
