@@ -1,8 +1,18 @@
-# HỒ SƠ ĐỀ XUẤT MỞ 2 MÃ MỚI TỪ GHI NHẬN LƯỢT 11 (CHO LƯỢT 12) — YUBAO LANG
+# HỒ SƠ ĐỀ XUẤT MỞ 5 MÃ MỚI CHO LƯỢT 12 (2 MÃ LƯỢT 11 + 3 MÃ RECHECK-2026-12-09) — YUBAO LANG
 
 - **Người lập:** Tab N (Nghiên cứu / Đặc tả — **không sửa code, không tự thêm dòng vào `BANG-TRANG-THAI.md`**).
-- **Ngày lập / Đối chiếu mã nguồn:** 09/12/2026 (`HEAD = e61da982`).
-- **Mục đích:** Cung cấp đầy đủ phạm vi cụ thể (`file:dòng`), hiện trạng đo trực tiếp trên đĩa, tiêu chí nghiệm thu đo được, lưu ý tránh gãy test hiện có, và đề xuất tab chủ để **Gaia mở 2 mã chính thức trên `BANG-TRANG-THAI.md` ở Lượt 12**.
+- **Ngày lập / Đối chiếu mã nguồn:** 09/12/2026 (bản gốc 2 mã `e61da982`; bổ sung 3 mã từ đợt kiểm lại độc lập của Gaia `RECHECK-2026-12-09.md` lúc `~20:48`, đối chiếu trực tiếp trên `HEAD = a870568b` + cây local). *(Lưu ý minh bạch: tệp `RECHECK-2026-12-09.md` nằm ở thư mục kiểm toán ngoài cây repo `docs/audit/`, nên toàn bộ `file:dòng` và số đo trong Hồ sơ 3–5 dưới đây đều được Tab N đo kiểm trực tiếp từ mã nguồn & corpus hiện tại.)*
+- **Mục đích:** Cung cấp đầy đủ phạm vi cụ thể (`file:dòng`), hiện trạng đo trực tiếp trên đĩa, tiêu chí nghiệm thu đo được, lưu ý tránh gãy test hiện có, và đề xuất tab chủ để **Gaia mở chính thức trên `BANG-TRANG-THAI.md` ở Lượt 12**.
+
+### Tóm tắt 5 hồ sơ đề xuất mở mã Lượt 12
+
+| Mã đề xuất | Nguồn phát hiện | Vấn đề cốt lõi | Tab chủ đề xuất | Mức độ / Công sức |
+|---|---|---|---|---|
+| **`MỚI-12A`** | Ghi nhận Lượt 11 | 3 token IPA Anh-Anh `ɒ` lọt trong `adaptiveLessonGenerator.ts` *(Tab A đã vá sẵn tại `22807059` + `105a3b93` — mở & đóng ngay)* | **Tab A** *(+ K)* | P2 · Nhỏ |
+| **`MỚI-12B`** | Ghi nhận Lượt 11 | ~52 vị trí văn hành chính / lộ thuật ngữ kỹ thuật ngoài phạm vi `DT2-009` trên 5 file | **Tab A + Tab B** *(+ K)* | P2 · Vừa |
+| **`MỚI-12C`** | **`RECHECK-2026-12-09.md`** | `translate-to-target` chết hoàn toàn nút Phiên âm/IPA + `pattern-cloze` chỉ đạt một nửa *(liên thông `UAT-BUG-004` `listen-tap`)* | **Tab B** *(phối hợp cổng Tab K)* | **P1 · Nhỏ–Vừa** |
+| **`MỚI-12D`** | **`RECHECK-2026-12-09.md`** | Công tắc *"thống kê ẩn danh"* ở `ProfileScreen.ts` là **công tắc giả** — ghi rõ **2 phía**: mặt công tắc UI ghi khoá mồ côi (**Tab B**) & phía thiếu thành phần tiêu thụ (**Tab A**) | **Tab B (mặt công tắc) + Tab A (thành phần tiêu thụ)** | **P1 · Vừa** |
+| **`MỚI-12E`** | **`RECHECK-2026-12-09.md`** | ~108 từ tiếng Trung lệch cách đọc thẻ↔ví dụ + **2 lỗi pinyin cứng** (`音乐 "yīn lè"`, `变为 wéi/wèi`) | **Tab C** | **P1 · Vừa** |
 
 ---
 
@@ -74,3 +84,114 @@
 ### 2.4 Đề xuất Tab chủ & Mức độ
 - **Tab chủ đề xuất:** **Tab A + Tab B** *(chia rạch ròi ranh giới file: **Tab A** sửa `src/services/authService.ts` & `src/services/securityGuard.ts`; **Tab B** sửa `src/screens/ProfileScreen.ts`, `src/components/SignOutConfirmModal.ts`, `src/components/ParentGateModal.ts` và mở rộng test DOM; **Tab K** phối hợp đồng bộ 3 assertion chuỗi trong `blockKReleaseGates.test.ts` / `webAppSecAttacks.test.ts` nếu đổi văn `securityGuard.ts`)*.
 - **Công sức:** **Vừa** (~1–2 giờ cho cả 2 tab). **Mức độ đề xuất:** **P2** (nâng chất lượng trải nghiệm & văn phong thân thiện trẻ em/phụ huynh, không chặn ra mắt kỹ thuật).
+
+---
+
+## HỒ SƠ 3 (`MỚI-12C`) — `translate-to-target` chết nút Phiên âm/IPA + `pattern-cloze` chỉ đạt một nửa (`RECHECK-2026-12-09.md`)
+
+### 3.1 Nguồn phát hiện & Bằng chứng đo trực tiếp trên `HEAD = a870568b`
+- Trong đợt kiểm lại độc lập `RECHECK-2026-12-09.md`, Gaia phát hiện ngoài `listen-tap` (`UAT-BUG-004`), vẫn còn **2 dạng bài khác trong `src/screens/LangLessonScreen.ts`** bị chết hoặc chỉ hoạt động một nửa đối với nút gạt hiển thị **`[data-ls-hints]`** (`IPA: Bật/Tắt` ở Tiếng Anh · `Phiên âm: Bật/Tắt` ở Tiếng Nhật):
+  1. **`translate-to-target` chết hoàn toàn nút Phiên âm/IPA (`HEAD:src/screens/LangLessonScreen.ts:1602–1645, 1717–1718`):**
+     - Nút gạt `[data-ls-hints]` vẫn được render trên thanh đầu bài học (`HEAD:LangLessonScreen.ts:1717–1718`) và cho phép người học bấm đổi trạng thái `showHints` / `effHints`.
+     - Tuy nhiên, khi `q.kind === 'translate-to-target'` (`:1602–1604`, `isListenTap = false`, `toVi = false`), phần thân rơi vào nhánh `else` ở **`:1625–1628`** (chỉ render câu gốc tiếng Việt `q.sentenceVi` + nút `"Nghe gợi ý"`, **`0` dòng đọc `effHints`**), và phần khung ghép thẻ mục tiêu `wbChosen` (**`:1639`**) + kho thẻ `wbPool` (**`:1643`**) chỉ render `${escapeHtml(t.text)}` — **không đọc `effHints` ở bất kỳ vị trí nào**.
+     - Hệ quả: người học bấm gạt Bật/Tắt IPA/Phiên âm → nút đổi nhãn nhưng **0 pixel thay đổi trên DOM**.
+  2. **`pattern-cloze` chỉ đạt một nửa (`HEAD:src/screens/LangLessonScreen.ts:1550–1568`):**
+     - **Nửa ĐẠT (các nút phương án chọn `q.options`, `:1557–1566`):** dòng **`:1562`** có `${effHints && o.sub ? \`<span>${escapeHtml(o.sub)}</span>\` : ''}` — chỉ hiện phiên âm cho nút đáp án nếu `o.sub` có dữ liệu (còn nếu `o.sub` rỗng thì nút đáp án cũng không hiện).
+     - **Nửa CHẾT (khung câu mẫu chứa ô trống `q.targetText`, `:1552–1555`):** dòng **`:1553`** chỉ render `${escapeHtml(q.targetText ?? '')}` và dòng **`:1554`** chỉ render `Nghĩa: ${escapeHtml(q.sentenceVi ?? '')}` — **hoàn toàn không đọc `effHints` và không render phiên âm/reading (`clozePromptPh` / `q.reading`) của câu mẫu chứa chỗ trống**! Khi bấm gạt Phiên âm/IPA, toàn bộ câu mẫu phía trên bất động.
+- *(Ghi nhận trung thực lúc `20:48` trên working tree local: Tab B đã bắt đầu chỉnh sửa cục bộ chưa commit trên `src/screens/LangLessonScreen.ts:1558–1649`, thêm `src/utils/langPhoneticLookup.ts` và `src/services/listenTapAndAllKindsPhoneticToggle.test.ts` — cần hoàn tất, commit sạch và qua đủ cổng CI mới được nghiệm thu.)*
+
+### 3.2 Phạm vi cụ thể
+- **Tệp UI & tiện ích (Tab B):**
+  1. `src/screens/LangLessonScreen.ts`:
+     - Nhánh `pattern-cloze`: bổ sung hiển thị phiên âm câu mẫu (`[data-sentence-phonetic]`) ăn theo `effHints` VÀ đảm bảo mọi phương án chọn có phiên âm (`[data-tile-phonetic]`) ăn theo `effHints` (fallback tra từ điển bài học nếu `o.sub` trống).
+     - Nhánh `translate-to-target` (và đồng bộ cùng `listen-tap` `UAT-BUG-004`): hiển thị phiên âm (`[data-tile-phonetic]`) trên mọi thẻ mục tiêu trong `wbPool` và `wbChosen` ăn theo `effHints`; ẩn hoàn toàn khi `effHints === false`.
+     - Đảm bảo **mọi `q.kind`** hiển thị nút `[data-ls-hints]` đều có phản hồi DOM thật khi bật/tắt (hoặc nếu một dạng bài chủ đích không có phiên âm ở chế độ gõ tự do thì không hiển thị nút thừa vô hiệu).
+  2. `src/screens/DuoLessonScreen.ts` (rà chéo đối xứng cho Tiếng Trung trên toàn bộ `q.kind` hiển thị nút Pinyin `[data-pinyin-toggle]`).
+  3. Test DOM tự động bao phủ toàn bộ ma trận `q.kind × 3 ngôn ngữ` (phối hợp **Tab K** gắn thành cổng cứng trong `npm test`).
+
+### 3.3 Tiêu chí đạt đo được (Gaia kiểm)
+1. **`translate-to-target` (EN & JA):** khi `effHints = true`, **100%** thẻ mục tiêu trong `wbPool`/`wbChosen` có thể tra phiên âm đều render `[data-tile-phonetic]`; bấm `[data-ls-hints]` sang Tắt → số phần tử `[data-tile-phonetic]` giảm về **`0` ngay tức thì**; bấm lại sang Bật → khôi phục `100%`.
+2. **`pattern-cloze` (EN & JA):** khi `effHints = true`, **CẢ HAI phần** đều hiển thị phiên âm — (a) câu mẫu chứa chỗ trống (`[data-sentence-phonetic]`) **VÀ** (b) toàn bộ nút phương án chọn (`[data-tile-phonetic]`); bấm Tắt → cả hai phần về **`0` ngay tức thì**.
+3. **Bao phủ ma trận `q.kind × 3 ngôn ngữ` & thử răng (`YL-117`):** test DOM tự động chạy thật trên **mọi `q.kind`** của `LangLessonScreen` (EN/JA) và `DuoLessonScreen` (ZH) xác nhận `0` dạng bài chết nút Phiên âm/IPA/Pinyin (kèm ca gieo lỗi nếu 1 `kind` bỏ sót `effHints`/`showPinyin` thì test **FAIL `exit 1`**).
+4. **Cổng chung:** `npx tsc --noEmit`, `npm test`, `npm run build` đều PASS 100%.
+
+### 3.4 Đề xuất Tab chủ & Mức độ
+- **Tab chủ đề xuất:** **Tab B** *(phối hợp **Tab K** nâng cổng kiểm tự động toàn ma trận nút gạt 3 ngôn ngữ)*.
+- **Công sức:** **Nhỏ–Vừa** (~30–60 phút; gom làm chung 1 nhịp với `UAT-BUG-004` `listen-tap`). **Mức độ đề xuất:** **P1** (lỗi nhìn thấy trực tiếp trên màn hình bài học của người học).
+
+---
+
+## HỒ SƠ 4 (`MỚI-12D`) — Công tắc *"thống kê ẩn danh"* ở `ProfileScreen.ts` là công tắc giả (2 phía: UI Tab B + thiếu consumer Tab A) (`RECHECK-2026-12-09.md`)
+
+### 4.1 Nguồn phát hiện & Bằng chứng đo trực tiếp trên `HEAD = a870568b`
+Kiểm tra trực tiếp mã nguồn khẳng định công tắc *"Đóng góp thống kê ẩn danh"* bị đứt gãy hoàn toàn ở **CẢ HAI PHÍA (UI của Tab B và Engine của Tab A)**:
+
+1. **Phía 1 — Mặt công tắc UI (Tab B, `src/screens/ProfileScreen.ts:162–167, 540–556, 808–821`):**
+   - `ProfileScreen.ts:162` tự định nghĩa một khoá `localStorage` cục bộ riêng là `const TELEMETRY_OPTIN_KEY = 'yubao-anonymous-telemetry-optin-v1';`.
+   - `ProfileScreen.ts:163–167` đọc công tắc qua `safeScopedGetItem(TELEMETRY_OPTIN_KEY) === '1'` (lọc bằng `resolveAnonymousContentTelemetryOptIn`).
+   - `ProfileScreen.ts:808–821` khi người lớn bấm `[data-pr-toggle-telemetry]`, handler **chỉ gọi `safeScopedSetItem(TELEMETRY_OPTIN_KEY, next ? '1' : '0', 'profile:telemetry-toggle')`** và hiển thị thông báo khẳng định `"Đã bật đóng góp thống kê ẩn danh phát hiện câu hỏi hỏng (0 thông tin cá nhân, 0 đáp án gõ tự do)."` — **KHÔNG HỀ gọi `saveSettings({ anonymousContentTelemetryOptIn: next })`!**
+   - Quét toàn bộ `src/**/*.ts`: chuỗi `TELEMETRY_OPTIN_KEY` / `'yubao-anonymous-telemetry-optin-v1'` chỉ xuất hiện ở **đúng 4 dòng trong `ProfileScreen.ts`** (`:162, :166, :810, :816`) — **`0` tệp khác đọc khoá này**. Ngay cả trường `settings.anonymousContentTelemetryOptIn` trong `db.ts:129` / `srsEngine.ts:380,427–443` / `authService.ts:591,823–826` / `securityGuard.ts:539–541` cũng **không bao giờ nhận được giá trị từ nút bấm trên `ProfileScreen`**!
+2. **Phía 2 — Thiếu thành phần tiêu thụ / consumer (Tab A, `src/services/weaknessProfile.ts:495, 526, 630` & toàn `src/services/`):**
+   - Dù Tab A đã xây `resolveAnonymousContentTelemetryOptIn()` (`weaknessProfile.ts:495`), `buildAnonymousTelemetryBatch()` (`weaknessProfile.ts:526`), `detectContentAnomalies()` (`weaknessProfile.ts:630`) và đồng bộ trường `settings.anonymousContentTelemetryOptIn` vào `backup_v3` (`authService.ts:591,823–826`), nhưng quét toàn bộ `src/` và `scripts/` cho thấy:
+     - **`buildAnonymousTelemetryBatch()` có `0` lời gọi production** (chỉ gọi trong unit test `src/services/yl146BotGd2Engine.test.ts:297, 299`).
+     - **`detectContentAnomalies()` có `0` lời gọi production** (chỉ gọi trong unit test `src/services/yl146BotGd2Engine.test.ts:212`).
+     - Không có bất kỳ bộ gom, hàng đợi hay điểm gửi thống kê ẩn danh nào đọc `settings.anonymousContentTelemetryOptIn` lúc app chạy.
+   - Hệ quả kép: công tắc trên `ProfileScreen` hứa hẹn một hành vi **hoàn toàn không tồn tại ở runtime** (dễ bị đánh lỗi trung thực giao diện / sai khớp khai báo quyền riêng tư Store theo `D-02` và `HO-SO-STORE.md`).
+
+### 4.2 Phạm vi cụ thể (chia rõ 2 phía Tab B & Tab A — 2 phương án để Gaia chốt khi mở mã)
+- **Phương án 1 — Nối thật trọn vòng (chỉ chọn nếu muốn giữ công tắc ở V1):**
+  - **Phía Tab B (`src/screens/ProfileScreen.ts`):** xoá bỏ hoàn toàn khoá mồ côi `TELEMETRY_OPTIN_KEY` (`'yubao-anonymous-telemetry-optin-v1'`); đọc trực tiếp từ `resolveAnonymousContentTelemetryOptIn(settings, settings.anonymousContentTelemetryOptIn)` và khi bấm `[data-pr-toggle-telemetry]` phải gọi `await saveSettings({ anonymousContentTelemetryOptIn: next })` (giữ nguyên khoá cứng `false` cho mọi hồ sơ trẻ em / chưa khai tuổi theo `D-02` & `YL-140`). Cập nhật câu mô tả UI trung thực 100% với nơi lưu/tiêu thụ thật.
+  - **Phía Tab A (`src/services/weaknessProfile.ts`, `src/services/attemptLogService.ts`, `src/services/authService.ts`):** nối **thành phần tiêu thụ production thật** đọc `settings.anonymousContentTelemetryOptIn` (ví dụ: sau buổi học hoặc trong `maybeRunDailyAttemptLogCompaction()` gọi `buildAnonymousTelemetryBatch()`, lưu/cập nhật vào bản tổng hợp cục bộ ẩn danh / hàng đợi xuất báo cáo bất thường nội dung tuân thủ `k ≥ 10`, `0` PII, không gửi mạng trái `D-14`/`HO-SO-STORE.md`; nếu có gửi về server/Firestore tổng hợp phải cập nhật đồng bộ `HO-SO-STORE.md` & `BIEU-MAU-DATA-SAFETY-PRIVACY.md` trước khi nộp Store!).
+- **Phương án 2 — Gỡ/ẩn công tắc giả ở V1 (Khuyến nghị mạnh của Tab N để giữ tuyệt đối `D-14` 0 đồng & sạch khai báo Data Safety Store):**
+  - **Phía Tab B (`src/screens/ProfileScreen.ts`):** gỡ/ẩn hẳn khối công tắc `[data-pr-toggle-telemetry]` & khoá mồ côi `TELEMETRY_OPTIN_KEY` ở V1, thay bằng 1 dòng minh bạch tĩnh: *"Mọi thống kê luyện tập chỉ lưu cục bộ trên máy (hoặc đồng bộ riêng vào tài khoản của bạn); ứng dụng không thu thập thống kê người dùng về máy chủ."*
+  - **Phía Tab A (`src/services/weaknessProfile.ts`, `srsEngine.ts`, `authService.ts`):** giữ nguyên lõi `buildAnonymousTelemetryBatch` / `detectContentAnomalies` ở trạng thái khoá tắt chờ V2 (tương tự cơ chế khoá cờ `YL-144` / `D-08`), đánh dấu rõ trạng thái chưa mở pipeline thu thập cộng đồng ở V1 và cập nhật test `yl146TelemetryToggleUi.test.ts` tương ứng.
+
+### 4.3 Tiêu chí đạt đo được (Gaia kiểm)
+1. **Dứt điểm khoá mồ côi (`0` tồn dư):** quét toàn `src/` có **`0` dòng** chứa `TELEMETRY_OPTIN_KEY` / `'yubao-anonymous-telemetry-optin-v1'`.
+2. **Đạt đúng theo phương án Gaia chốt:**
+   - *Nếu chọn Phương án 1 (nối thật):* có probe runtime end-to-end chứng minh bấm `[data-pr-toggle-telemetry]` trên `ProfileScreen` (hồ sơ `adult`) → `settings.anonymousContentTelemetryOptIn === true` (vào `backup_v3`) → consumer production của Tab A đọc cờ đó và thực thi thật `buildAnonymousTelemetryBatch()` (trả batch sạch `0` PII); bấm Tắt hoặc chuyển `ageBand = '7-11'` → `settings.anonymousContentTelemetryOptIn === false` và consumer trả `null` / bỏ qua.
+   - *Nếu chọn Phương án 2 (ẩn V1):* `0` nút `[data-pr-toggle-telemetry]` trên DOM `ProfileScreen`, `0` lời hứa giả về đóng góp thống kê ẩn danh, và mọi cờ opt-in luôn bị khoá `false`.
+3. **Đồng bộ hồ sơ Store:** đối chiếu `HO-SO-STORE.md` & `BIEU-MAU-DATA-SAFETY-PRIVACY.md` khớp `100%` hành vi thực tế của bản build.
+4. **Cổng chung:** `npm run qa:anonymity`, `npm test`, `npm run build` PASS 100%.
+
+### 4.4 Đề xuất Tab chủ & Mức độ
+- **Tab chủ đề xuất:** **Tab B** *(phía mặt công tắc UI `ProfileScreen.ts`)* **+ Tab A** *(phía thành phần tiêu thụ engine `weaknessProfile.ts` / `attemptLogService.ts` / `authService.ts`)*.
+- **Công sức:** **Nhỏ** (~30 phút nếu chọn Phương án 2 ẩn V1) hoặc **Vừa** (~1,5–2 giờ nếu chọn Phương án 1 nối consumer thật). **Mức độ đề xuất:** **P1** (tránh công tắc giả trên màn hình Cài đặt/Hồ sơ trước ngày ra mắt & nộp Store).
+
+---
+
+## HỒ SƠ 5 (`MỚI-12E`) — ~108 từ tiếng Trung lệch cách đọc thẻ↔ví dụ + 2 lỗi pinyin cứng (`音乐 "yīn lè"`, `变为 wéi/wèi`) (`RECHECK-2026-12-09.md`)
+
+### 5.1 Nguồn phát hiện & Bằng chứng đo trực tiếp trên corpus `content/stage-{1..4}/words.json`
+Kiểm tra trực tiếp toàn bộ **1.315 từ tiếng Trung** trên `content/stage-{1..4}/words.json` xác nhận đầy đủ cả 2 lỗi cứng lẫn nhóm ~108 từ lệch thẻ↔ví dụ mà Gaia nêu trong `RECHECK-2026-12-09.md`:
+
+1. **2 lỗi pinyin cứng (đã xác minh chính xác tới từng tệp & số dòng):**
+   - **Lỗi cứng #1 — `音乐` bị ghi sai thành `"yīn lè"` (3 vị trí trong `content/stage-1/words.json`):**
+     - `content/stage-1/words.json:2344` (`w-089 和`), dòng **`7008`** (`w-292 弟弟`), và dòng **`8307`** (`w-353 弟`): câu ví dụ `"弟弟对英语和音乐很有兴趣。"` đang ghi **`"dì di duì yīng yǔ hé yīn lè hěn yǒu xìng qù."`**!
+     - Sai cứng cả phụ âm đầu lẫn thanh điệu: `乐` trong `音乐` (âm nhạc) bắt buộc đọc **`yīn yuè`**, không bao giờ đọc `lè` *(trái ngược trực tiếp với chính thẻ `w3-022 音乐` ở `content/stage-3/words.json` ghi `"pinyin": "yīn yuè"` kèm mẹo nhớ `"音乐 (âm nhạc) đọc yuè!"`)*.
+   - **Lỗi cứng #2 — `变为` lệch `biàn wéi` ↔ `biàn wèi` ngay trên cùng 1 thẻ (`content/stage-4/words.json`):**
+     - `content/stage-4/words.json:3495–3506` (`w4-165 变为`): dòng **`:3497`** thẻ từ ghi `"pinyin": "biàn wéi"` (đúng: `为` trong `变为` = "biến thành, trở thành" đọc thanh 2 `wéi`), nhưng ngay ở dòng **`:3506`** câu ví dụ `"水沸腾后变为蒸汽。"` của chính thẻ đó lại ghi **`"shuǐ fèi téng hòu biàn wèi zhēng qì."`** (sai cứng sang thanh 4 `wèi`).
+2. **~108 từ tiếng Trung lệch cách đọc giữa thẻ từ (`word.pinyin`) và câu ví dụ (`examples[].pinyin`):**
+   - Đo chéo toàn bộ 1.315 từ với mọi `examples[].pinyin` trên `content/stage-{1..4}/words.json`: ghi nhận **`109` từ có lệch** *(khớp sát con số `108` của Gaia; tính riêng lệch giữa thẻ với `examples[]` của chính thẻ đó đã là **`50` từ**: S1 `18`, S2 `14`, S3 `7`, S4 `11`; tính riêng nhóm từ đa âm tiết `>= 2` chữ có **`64` từ lệch**)*.
+   - Phân loại 2 nguyên nhân gốc:
+     - **Nhóm A — Lệch quy ước thanh trung tính (`DT2-026`) giữa thẻ và câu ví dụ (chiếm đa số — lỗi nhất quán cần sửa triệt để):** thẻ từ đã chuyển thanh nhẹ theo `DT2-026` nhưng câu ví dụ vẫn giữ nguyên thanh đầy đủ (hoặc ngược lại), ví dụ tiêu biểu: `还是` (`hái shi` vs `hái shì`), `学生` (`xué sheng` vs `xué shēng`), `中学生` (`zhōng xué shēng` vs `zhōng xué sheng`), `早上` (`zǎo shang`/`zǎo shàng`), `晚上` (`wǎn shang`/`wǎn shàng`), `名字` (`míng zi`/`míng zì`), `多少` (`duō shao`/`duō shǎo`), `东西` (`dōng xi`/`dōng xī`), `妈妈/爸爸/姐姐/哥哥/妹妹/爷爷/奶奶`, `地上/路上/里边/外边/那边/后边/上边/东边/南边/下边/前边`, `记住` (`jì zhu`/`jì zhù`), `起来/回来/下来/回去`, `后面/丈夫/大部分/一部分/舒服/夜里/清楚/刚刚/别人`...
+     - **Nhóm B — Từ 1 chữ đa âm hợp lệ theo ngữ cảnh** (ví dụ `地`: thẻ `dì` nhưng ví dụ `不停地` đọc `de`; `种`: thẻ `zhǒng` nhưng ví dụ `接种` đọc `zhòng`; `子`: thẻ `zǐ` nhưng ví dụ `兔子` đọc `zi`): không phải lỗi pinyin câu ví dụ, nhưng cần tách rõ bằng whitelist đa âm 1 chữ có ngữ cảnh (hoặc ưu tiên bổ sung câu ví dụ khớp cách đọc của chính thẻ từ để người mới học không bối rối).
+
+### 5.2 Phạm vi cụ thể
+- **Tệp dữ liệu sửa (Tab C):**
+  1. `content/stage-1/words.json` (`:2344`, `:7008`, `:8307` sửa `yīn lè → yīn yuè`), `content/stage-4/words.json` (`:3506` sửa `biàn wèi → biàn wéi`), và toàn bộ nhóm từ lệch thanh trung tính/đa âm trên `content/stage-{1..4}/words.json` (rà kèm `lessons.json`, `readings.json`, `content/tracks/**` để không còn bản sao cũ).
+  2. Kiểm mẫu âm thanh (Whisper `zh`) cho 2 câu chứa lỗi cứng (`弟弟对英语和音乐很有兴趣。` & `水沸腾后变为蒸汽。`): nếu Edge TTS đọc sai `lè`/`wèi` thì sinh lại MP3 theo `YL-073` và chạy `npm run qa:audio`; nếu TTS đã đọc đúng `yuè`/`wéi` thì ghi bằng chứng xác nhận vào báo cáo.
+  3. **Đồng bộ DAG (`prereq:generate`):** chạy lại `npm run prereq:generate` & commit kèm `content/prereq-map.json` (tránh lặp lỗi lệch checksum CI Bước 16).
+  4. **Dựng cổng kiểm tự động (`scripts/verify-content-readings.mjs` + `audioBlockGates.test.ts`):**
+     - Bổ sung ngay 2 luật cứng vào `dt2024_zhPolyphoneSentence`: `音乐 → yīn yuè` (chặn `yīn lè`) và `变为 → biàn wéi` (chặn `biàn wèi`).
+     - Thêm cổng mới **`zhCardExampleReadingConsistency`** đối chiếu 1–1 giữa `word.pinyin` và `examples[].pinyin` cho toàn bộ từ đa âm tiết `>= 2` chữ trên `stage-1..4/words.json` (tách riêng whitelist tường minh có lý do cho trường hợp đa âm theo ngữ cảnh như `东西` hướng Đông-Tây vs đồ vật, và từ 1 chữ đa âm hợp lệ).
+
+### 5.3 Tiêu chí đạt đo được (Gaia kiểm)
+1. **Sạch 100% 2 lỗi cứng:** quét toàn `content/` & `src/` trả **`0`** lần `yīn lè` (3 dòng `stage-1/words.json:2344,7008,8307` đều là `yīn yuè`) và **`0`** lần `变为` đi với `biàn wèi` (`stage-4/words.json:3506` là `biàn wéi`), kèm xác minh audio 2 câu này đọc đúng `yuè`/`wéi`.
+2. **Thống nhất thẻ↔ví dụ trên toàn bộ 1.315 từ ZH:** **`0` từ `>= 2` chữ** lệch quy ước thanh trung tính / pinyin giữa `word.pinyin` và `examples[].pinyin` ngoài whitelist đa âm ngữ cảnh có chứng từ tường minh; báo cáo kiểm đếm chứng minh giảm sạch toàn bộ nhóm ~108 từ lệch từ `RECHECK-2026-12-09.md`.
+3. **Cổng giữ lỗi có răng (`YL-117`):** `scripts/verify-content-readings.mjs` + test gieo lỗi chứng minh gieo lại `yīn lè`, `biàn wèi`, hoặc 1 từ 2 chữ lệch thanh nhẹ thẻ↔ví dụ (như `还是 hái shi` vs `hái shì`) thì cổng trả **FAIL (`exit 1`)**.
+4. **Cổng chung:** `npm run prereq:check`, `npm run qa:readings`, `npm run qa:audio`, `npm test`, `npm run build` đều PASS 100%.
+
+### 5.4 Đề xuất Tab chủ & Mức độ
+- **Tab chủ đề xuất:** **Tab C** *(Âm thanh / Nội dung)*.
+- **Công sức:** **Vừa** (~1–1,5 giờ cho chuẩn hoá tự động theo luật `DT2-026` + rà tay các ca đa âm + cắm cổng & `prereq:generate`). **Mức độ đề xuất:** **P1** (lỗi phiên âm hiển thị trực tiếp trên thẻ/ví dụ tiếng Trung dạy người học).
