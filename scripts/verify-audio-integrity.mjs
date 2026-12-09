@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inspectMp3Buffer, validateSpokenSourceText } from './audio-qa-gate.mjs';
+import { buildAudioSourceMap } from './build-audio-source-map.mjs';
 import { extractFoundationSpeaks, extractLangSpokenCatalog, ONBOARDING_SAMPLES } from './generate-lang-audio.mjs';
 import { verifyAllContentReadings } from './verify-content-readings.mjs';
 
@@ -686,6 +687,11 @@ export function verifyAudioIntegrity(options = {}) {
   // 9. Tab C Reading / Phonetics / OpenCC Simplified / TTS Overrides gate (DT2-017 · YL-028 · YL-029 · DT2-030 · YL-073)
   const contentReadings = enforceZhFullCoverage ? verifyAllContentReadings({ root }) : { ok: true };
 
+  // 10. YL-038 Audio Source Map gate: 100% file MP3 trên đĩa phải ánh xạ được về câu gốc + ngôn ngữ (0 unmapped, 0 emptyText)
+  const checkSourceMap = options.enforceSourceMap ?? enforceZhFullCoverage;
+  const sourceMap = checkSourceMap ? buildAudioSourceMap({ root }) : null;
+  const sourceMapOk = !sourceMap || (sourceMap.summary.unmappedCount === 0 && sourceMap.summary.emptyTextCount === 0);
+
   const ok =
     brokenRefs.length === 0 &&
     orphanFiles.length === 0 &&
@@ -693,6 +699,7 @@ export function verifyAudioIntegrity(options = {}) {
     invalidManifestKeys.length === 0 &&
     staleManifestEntries.length === 0 &&
     underscoreSpokenItems.length === 0 &&
+    sourceMapOk &&
     (!enforceZhFullCoverage ||
       (census.zhMissingCount === 0 && yl045Violations.length === 0 && loudnessViolationsCount === 0 && contentReadings.ok));
 
@@ -712,6 +719,7 @@ export function verifyAudioIntegrity(options = {}) {
       yl045ViolationsCount: yl045Violations.length,
       loudnessSummary,
       contentReadingsOk: contentReadings.ok,
+      sourceMapSummary: sourceMap ? sourceMap.summary : null,
       coverageByLang: {
         en: census.en,
         ja: census.ja,
@@ -719,6 +727,9 @@ export function verifyAudioIntegrity(options = {}) {
     },
     census,
     contentReadings,
+    sourceMapSummary: sourceMap ? sourceMap.summary : null,
+    unmappedAudioFiles: sourceMap ? sourceMap.unmappedFiles : [],
+    emptyTextAudioFiles: sourceMap ? sourceMap.emptyTextFiles : [],
     brokenRefs,
     orphanFiles,
     invalidMp3s,
@@ -746,6 +757,8 @@ if (isMain) {
     if (result.census.zhMissingCount) console.error('[qa:audio] ZH missing audio items:', result.census.zhMissingItems.slice(0, 20));
     if (result.yl045Violations?.length) console.error('[qa:audio] YL-045 fast/long ZH missing valid slow:', result.yl045Violations.slice(0, 20));
     if (result.summary.loudnessSummary?.violationsCount) console.error('[qa:audio] YL-067 loudness violations:', result.summary.loudnessSummary);
+    if (result.unmappedAudioFiles?.length) console.error('[qa:audio] YL-038 unmapped MP3s:', result.unmappedAudioFiles.slice(0, 20));
+    if (result.emptyTextAudioFiles?.length) console.error('[qa:audio] YL-038 empty-text MP3s:', result.emptyTextAudioFiles.slice(0, 20));
     process.exit(1);
   }
   console.log('[qa:audio] PASS — 0 broken refs, 0 orphans, 0 stale/invalid manifest entries, 0 underscore spoken items, 100% ZH coverage, 0 YL-045 speed violations.');
