@@ -155,6 +155,11 @@ import {
 } from '../services/yubaoBrain';
 import { resolveDomLangForActiveLanguage } from '../services/cjkFontPolicy';
 import { escapeHtml } from '../utils/html';
+import {
+  kanaToRomaji,
+  resolveLangSentencePhonetic,
+  resolveLangTokenPhonetic,
+} from '../utils/langPhoneticLookup';
 import { shuffleDeranged, shuffleWithSeed } from '../utils/shuffle';
 import { renderUnitVisualBadgeHtml } from '../utils/vocabVisuals';
 
@@ -1472,14 +1477,15 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     let bodyHtml = '';
 
     if (q.kind === 'listen-meaning') {
+      const lmPhonetic = q.phonetic || resolveLangTokenPhonetic(lang, q.targetText ?? '', wordIndex);
       bodyHtml = `
         <div style="margin:14px 0 20px;">
           <div class="yw-transcript-box" style="width:100%;box-sizing:border-box;flex-direction:row;align-items:center;gap:16px;flex-wrap:wrap;">
             ${renderUnitVisualBadgeHtml(q.sourceWord?.unitId ?? unit.id)}
             <div style="flex:1;min-width:190px;">
-              ${effHints && q.reading && q.reading !== q.targetText && (lang !== 'ja' || /[\u4E00-\u9FFF]/.test(q.targetText ?? '')) ? `<div style="font-size:14.5px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(q.reading)}</div>` : ''}
+              ${effHints && q.reading && q.reading !== q.targetText && (lang !== 'ja' || /[\u4E00-\u9FFF]/.test(q.targetText ?? '')) ? `<div data-sentence-phonetic style="font-size:14.5px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(q.reading)}</div>` : ''}
               <div style="font-size:32px;font-weight:800;color:var(--ac-ink);">${escapeHtml(q.targetText ?? '')}</div>
-              ${effHints && q.phonetic ? `<div style="font-size:14.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(q.phonetic)}${q.hanViet ? ` · Hán–Việt: ${escapeHtml(q.hanViet)}` : ''}</div>` : ''}
+              ${effHints && lmPhonetic ? `<div data-sentence-phonetic style="font-size:14.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(lmPhonetic)}${q.hanViet ? ` · Hán–Việt: ${escapeHtml(q.hanViet)}` : ''}</div>` : ''}
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
                 <button type="button" class="btn ${isPreschool ? 'btn-listen' : 'btn-sm btn-listen'}" data-ls-play="1" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''}>Nghe mẫu${isPreschool ? '' : ' (R)'}</button>
                 <button type="button" class="btn ${isPreschool ? 'btn-soft' : 'btn-sm btn-soft'}" data-ls-play="0.72" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''}>Nghe chậm</button>
@@ -1509,14 +1515,15 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         </div>
         <div style="display:grid;grid-template-columns:${(q.options ?? []).length === 4 ? 'repeat(2,minmax(0,1fr))' : 'repeat(auto-fit,minmax(180px,1fr))'};gap:12px;">
           ${(q.options ?? [])
-            .map(
-              (o) => `
+            .map((o) => {
+              const optPh = o.sub || resolveLangTokenPhonetic(lang, o.label, wordIndex);
+              return `
               <button type="button" class="yw-match-card ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${feedback ? 'disabled' : ''}>
                 <span style="font-size:21px;font-weight:800;">${escapeHtml(o.label)}</span>
-                ${effHints && o.sub ? `<span style="font-size:12.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(o.sub)}</span>` : ''}
+                ${effHints && optPh ? `<span data-tile-phonetic style="font-size:12.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(optPh)}</span>` : ''}
               </button>
-            `,
-            )
+            `;
+            })
             .join('')}
         </div>
       `;
@@ -1536,11 +1543,12 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           ${(q.options ?? [])
             .map((o) => {
               const foundW = wordIndex.get(o.label.toLowerCase()) ?? wordIndex.get(o.label);
+              const optPh = o.sub || resolveLangTokenPhonetic(lang, o.label, wordIndex);
               return `
               <button type="button" class="yw-match-card ${isPreschool ? 'kids-option-card' : ''} ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''} ${feedback ? 'disabled' : ''}>
                 ${isPreschool ? renderVisualCueTileHtml(foundW?.meaningVi ?? o.label, o.label, 54) : ''}
                 <span style="font-size:21px;font-weight:800;">${escapeHtml(o.label)}</span>
-                ${(feedback || effHints) && o.sub ? `<span style="font-size:12.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(o.sub)}</span>` : ''}
+                ${(feedback || effHints) && optPh ? `<span data-tile-phonetic style="font-size:12.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(optPh)}</span>` : ''}
               </button>
             `;
             })
@@ -1548,21 +1556,24 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         </div>
       `;
     } else if (q.kind === 'pattern-cloze') {
+      const clozePromptPh = resolveLangSentencePhonetic(lang, (q.targetText ?? '').replace(/_{2,}/g, ' '), wordIndex);
       bodyHtml = `
         <div style="padding:20px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);margin:14px 0 20px;">
           <div style="font-size:28px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">${escapeHtml(q.targetText ?? '')}</div>
+          ${effHints && clozePromptPh ? `<div data-sentence-phonetic style="font-size:13.5px;color:var(--ac-brand-text);font-weight:600;margin-bottom:4px;">${escapeHtml(clozePromptPh)}</div>` : ''}
           <div style="font-size:14.5px;color:var(--ac-muted);font-weight:600;">Nghĩa: ${escapeHtml(q.sentenceVi ?? '')}</div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;">
           ${(q.options ?? [])
-            .map(
-              (o) => `
+            .map((o) => {
+              const optPh = o.sub || resolveLangTokenPhonetic(lang, o.label, wordIndex);
+              return `
               <button type="button" class="yw-match-card ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${feedback ? 'disabled' : ''}>
                 <span style="font-size:22px;font-weight:800;">${escapeHtml(o.label)}</span>
-                ${effHints && o.sub ? `<span style="font-size:12.5px;color:var(--ac-muted);">${escapeHtml(o.sub)}</span>` : ''}
+                ${effHints && optPh ? `<span data-tile-phonetic style="font-size:12.5px;color:var(--ac-muted);">${escapeHtml(optPh)}</span>` : ''}
               </button>
-            `,
-            )
+            `;
+            })
             .join('')}
         </div>
       `;
@@ -1574,11 +1585,12 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
               .map((it) => {
                 const m = mpMatched.has(it.id);
                 const cls = m ? 'is-matched' : mpWrong?.l === it.id ? 'is-wrong' : mpSelL === it.id ? 'is-selected' : '';
+                const mpPh = it.phonetic || resolveLangTokenPhonetic(lang, it.target, wordIndex);
                 return `
                   <button type="button" class="yw-match-card ${cls}" data-lmp-l="${escapeHtml(it.id)}" ${m || feedback ? 'disabled' : ''}>
-                    ${effHints && it.reading && it.reading !== it.target && (lang !== 'ja' || /[\u4E00-\u9FFF]/.test(it.target)) ? `<span style="font-size:12px;color:var(--ac-brand-text);">${escapeHtml(it.reading)}</span>` : ''}
+                    ${effHints && it.reading && it.reading !== it.target && (lang !== 'ja' || /[\u4E00-\u9FFF]/.test(it.target)) ? `<span data-tile-phonetic style="font-size:12px;color:var(--ac-brand-text);">${escapeHtml(it.reading)}</span>` : ''}
                     <span lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;">${escapeHtml(it.target)}</span>
-                    ${effHints && it.phonetic ? `<span style="font-size:11.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(it.phonetic)}</span>` : ''}
+                    ${effHints && mpPh ? `<span data-tile-phonetic style="font-size:11.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(mpPh)}</span>` : ''}
                   </button>
                 `;
               })
@@ -1602,6 +1614,27 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     } else if (q.kind === 'translate-to-vi' || q.kind === 'translate-to-target' || q.kind === 'listen-tap') {
       const toVi = q.kind === 'translate-to-vi';
       const isListenTap = q.kind === 'listen-tap';
+      const toViSentencePh = toVi
+        ? lang === 'en'
+          ? q.phonetic || resolveLangSentencePhonetic('en', q.sentenceTarget, wordIndex)
+          : (q.sentenceReading && q.sentenceReading !== q.sentenceTarget
+              ? `${q.sentenceReading} · ${kanaToRomaji(q.sentenceReading)}`
+              : resolveLangSentencePhonetic('ja', q.sentenceTarget, wordIndex))
+        : '';
+      const tilePhoneticMap = (q as { bankTilePhonetics?: Record<string, string> }).bankTilePhonetics;
+      const renderTileContent = (text: string): string => {
+        if (toVi) return escapeHtml(text);
+        const tilePh =
+          tilePhoneticMap?.[text] ||
+          tilePhoneticMap?.[text.trim()] ||
+          resolveLangTokenPhonetic(lang, text, wordIndex);
+        return `
+          <span style="display:flex;flex-direction:column;align-items:center;line-height:1.25;">
+            <span lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:16px;font-weight:800;">${escapeHtml(text)}</span>
+            ${effHints && tilePh ? `<span data-tile-phonetic style="font-size:11.5px;font-weight:600;color:var(--ac-muted);margin-top:2px;">${escapeHtml(tilePh)}</span>` : ''}
+          </span>
+        `;
+      };
       bodyHtml = `
         <div style="margin:14px 0 18px;">
           <div class="yw-transcript-box" style="width:100%;box-sizing:border-box;">
@@ -1614,7 +1647,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                      ${renderAudioSourceChipHtml(lang, q.sentenceTarget ?? '')}
                    </div>`
                 : toVi
-                  ? `${effHints && q.sentenceReading && q.sentenceReading !== q.sentenceTarget ? `<div style="font-size:14px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(q.sentenceReading)}</div>` : ''}
+                  ? `${effHints && toViSentencePh ? `<div data-sentence-phonetic style="font-size:14px;font-weight:700;color:var(--ac-brand-text);margin-bottom:2px;">${escapeHtml(toViSentencePh)}</div>` : ''}
                      ${renderPeekableTarget(q.sentenceTarget ?? '', 24)}
                      <div style="font-size:12px;color:var(--ac-muted);margin-top:2px;">Chạm từng từ gạch chấm để nghe & tra nghĩa nhanh</div>
                      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
@@ -1636,11 +1669,11 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                 ${
                   wbChosen.length === 0
                     ? `<span style="color:var(--ac-muted);font-size:14px;">Chạm các thẻ bên dưới để xếp thành câu…</span>`
-                    : wbChosen.map((t) => `<button type="button" class="btn btn-soft" data-lwb-rm="${t.idx}" ${feedback ? 'disabled' : ''}>${escapeHtml(t.text)}</button>`).join('')
+                    : wbChosen.map((t) => `<button type="button" class="btn btn-soft ${!toVi ? 'yw-hanzi-tile' : ''}" data-lwb-rm="${t.idx}" ${feedback ? 'disabled' : ''}>${renderTileContent(t.text)}</button>`).join('')
                 }
               </div>
               <div style="display:flex;flex-wrap:wrap;gap:9px;margin-bottom:16px;">
-                ${wbPool.map((t) => `<button type="button" class="btn btn-soft" data-lwb-add="${t.idx}" ${feedback ? 'disabled' : ''}>${escapeHtml(t.text)}</button>`).join('')}
+                ${wbPool.map((t) => `<button type="button" class="btn btn-soft ${!toVi ? 'yw-hanzi-tile' : ''}" data-lwb-add="${t.idx}" ${feedback ? 'disabled' : ''}>${renderTileContent(t.text)}</button>`).join('')}
               </div>`
         }
         ${
@@ -1656,11 +1689,12 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         }
       `;
     } else if (q.kind === 'quick-speak') {
+      const speakFallbackPh = q.phonetic || resolveLangSentencePhonetic(lang, q.targetText, wordIndex);
       bodyHtml = `
         <div class="yw-transcript-box" style="width:100%;box-sizing:border-box;margin:14px 0 18px;">
-          ${effHints && q.reading && q.reading !== q.targetText && (lang !== 'ja' || /[\u4E00-\u9FFF]/.test(q.targetText ?? '')) ? `<div style="font-size:14.5px;color:var(--ac-brand-text);font-weight:700;">${escapeHtml(q.reading)}</div>` : ''}
+          ${effHints && q.reading && q.reading !== q.targetText && (lang !== 'ja' || /[\u4E00-\u9FFF]/.test(q.targetText ?? '')) ? `<div data-sentence-phonetic style="font-size:14.5px;color:var(--ac-brand-text);font-weight:700;">${escapeHtml(q.reading)}</div>` : ''}
           <div style="font-size:26px;font-weight:800;color:var(--ac-ink);">${escapeHtml(q.targetText ?? '')}</div>
-          ${effHints && q.phonetic ? `<div style="font-size:14px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(q.phonetic)}</div>` : ''}
+          ${effHints && speakFallbackPh ? `<div data-sentence-phonetic style="font-size:14px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(speakFallbackPh)}</div>` : ''}
           <div style="font-size:14.5px;color:var(--ac-muted);">${escapeHtml(q.meaningVi ?? '')}</div>
         </div>
         <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">

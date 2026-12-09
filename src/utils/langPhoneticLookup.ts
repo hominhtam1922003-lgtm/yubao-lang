@@ -1,0 +1,410 @@
+/**
+ * Tiện ích tra phiên âm hiển thị phía UI cho Tiếng Anh (IPA chuẩn Anh-Mỹ theo DT2-018)
+ * và Tiếng Nhật (Kana/Furigana + Romaji Hepburn) dùng trong các dạng bài xếp thẻ (`listen-tap`,
+ * `translate-to-target`), dịch câu (`translate-to-vi`), điền mẫu (`pattern-cloze`) và fallback trắc nghiệm.
+ */
+import type { LangCode, LangVocabItem } from '../data/lang/langTypes';
+
+const EN_COMMON_IPA: Record<string, string> = {
+  i: '/aɪ/',
+  "i'm": '/aɪm/',
+  "i've": '/aɪv/',
+  "i'll": '/aɪl/',
+  "i'd": '/aɪd/',
+  am: '/æm/',
+  is: '/ɪz/',
+  are: '/ɑːr/',
+  was: '/wʌz/',
+  were: '/wɜːr/',
+  be: '/biː/',
+  been: '/bɪn/',
+  being: '/ˈbiːɪŋ/',
+  a: '/ə/',
+  an: '/æn/',
+  the: '/ðə/',
+  this: '/ðɪs/',
+  that: '/ðæt/',
+  "that's": '/ðæts/',
+  these: '/ðiːz/',
+  those: '/ðoʊz/',
+  it: '/ɪt/',
+  "it's": '/ɪts/',
+  its: '/ɪts/',
+  you: '/juː/',
+  "you're": '/jʊr/',
+  your: '/jʊr/',
+  we: '/wiː/',
+  "we're": '/wɪr/',
+  our: '/aʊər/',
+  us: '/ʌs/',
+  they: '/ðeɪ/',
+  "they're": '/ðer/',
+  their: '/ðer/',
+  them: '/ðem/',
+  he: '/hiː/',
+  "he's": '/hiːz/',
+  his: '/hɪz/',
+  him: '/hɪm/',
+  she: '/ʃiː/',
+  "she's": '/ʃiːz/',
+  her: '/hɜːr/',
+  my: '/maɪ/',
+  me: '/miː/',
+  to: '/tuː/',
+  in: '/ɪn/',
+  on: '/ɑːn/',
+  at: '/æt/',
+  of: '/ʌv/',
+  for: '/fɔːr/',
+  from: '/frʌm/',
+  with: '/wɪð/',
+  about: '/əˈbaʊt/',
+  by: '/baɪ/',
+  as: '/æz/',
+  into: '/ˈɪntuː/',
+  ofcourse: '/ʌv kɔːrs/',
+  and: '/ænd/',
+  but: '/bʌt/',
+  or: '/ɔːr/',
+  so: '/soʊ/',
+  because: '/bɪˈkɔːz/',
+  if: '/ɪf/',
+  when: '/wen/',
+  while: '/waɪl/',
+  do: '/duː/',
+  does: '/dʌz/',
+  did: '/dɪd/',
+  "don't": '/doʊnt/',
+  "doesn't": '/ˈdʌzənt/',
+  "didn't": '/ˈdɪdənt/',
+  not: '/nɑːt/',
+  no: '/noʊ/',
+  yes: '/jes/',
+  have: '/hæv/',
+  has: '/hæz/',
+  had: '/hæd/',
+  can: '/kæn/',
+  "can't": '/kænt/',
+  could: '/kʊd/',
+  will: '/wɪl/',
+  "won't": '/woʊnt/',
+  would: '/wʊd/',
+  should: '/ʃʊd/',
+  must: '/mʌst/',
+  may: '/meɪ/',
+  might: '/maɪt/',
+  what: '/wʌt/',
+  "what's": '/wʌts/',
+  where: '/wer/',
+  "where's": '/werz/',
+  who: '/huː/',
+  why: '/waɪ/',
+  how: '/haʊ/',
+  "how's": '/haʊz/',
+  which: '/wɪtʃ/',
+  there: '/ðer/',
+  "there's": '/ðerz/',
+  here: '/hɪr/',
+  "here's": '/hɪrz/',
+  very: '/ˈveri/',
+  really: '/ˈriːəli/',
+  too: '/tuː/',
+  also: '/ˈɔːlsoʊ/',
+  just: '/dʒʌst/',
+  now: '/naʊ/',
+  then: '/ðen/',
+  today: '/təˈdeɪ/',
+  tomorrow: '/təˈmɑːroʊ/',
+  yesterday: '/ˈjestərdeɪ/',
+  always: '/ˈɔːlweɪz/',
+  often: '/ˈɔːfən/',
+  sometimes: '/ˈsʌmtaɪmz/',
+  never: '/ˈnevər/',
+  every: '/ˈevri/',
+  all: '/ɔːl/',
+  some: '/sʌm/',
+  any: '/ˈeni/',
+  many: '/ˈmeni/',
+  much: '/mʌtʃ/',
+  more: '/mɔːr/',
+  most: '/moʊst/',
+  one: '/wʌn/',
+  two: '/tuː/',
+  three: '/θriː/',
+  good: '/ɡʊd/',
+  great: '/ɡreɪt/',
+  nice: '/naɪs/',
+  new: '/nuː/',
+  old: '/oʊld/',
+  big: '/bɪɡ/',
+  small: '/smɔːl/',
+  hello: '/həˈloʊ/',
+  hi: '/haɪ/',
+  please: '/pliːz/',
+  thanks: '/θæŋks/',
+  thank: '/θæŋk/',
+  sorry: '/ˈsɑːri/',
+  excuse: '/ɪkˈskjuːz/',
+  welcome: '/ˈwelkəm/',
+  name: '/neɪm/',
+  go: '/ɡoʊ/',
+  going: '/ˈɡoʊɪŋ/',
+  come: '/kʌm/',
+  see: '/siː/',
+  look: '/lʊk/',
+  want: '/wɑːnt/',
+  like: '/laɪk/',
+  love: '/lʌv/',
+  need: '/niːd/',
+  know: '/noʊ/',
+  think: '/θɪŋk/',
+  make: '/meɪk/',
+  take: '/teɪk/',
+  give: '/ɡɪv/',
+  get: '/ɡet/',
+  eat: '/iːt/',
+  drink: '/drɪŋk/',
+  speak: '/spiːk/',
+  talk: '/tɔːk/',
+  study: '/ˈstʌdi/',
+  learn: '/lɜːrn/',
+  work: '/wɜːrk/',
+  live: '/lɪv/',
+  meet: '/miːt/',
+  help: '/help/',
+  buy: '/baɪ/',
+  pay: '/peɪ/',
+  time: '/taɪm/',
+  day: '/deɪ/',
+  morning: '/ˈmɔːrnɪŋ/',
+  afternoon: '/ˌæftərˈnuːn/',
+  evening: '/ˈiːvnɪŋ/',
+  night: '/naɪt/',
+  water: '/ˈwɔːtər/',
+  coffee: '/ˈkɔːfi/',
+  tea: '/tiː/',
+  food: '/fuːd/',
+  friend: '/frend/',
+  student: '/ˈstuːdənt/',
+  teacher: '/ˈtiːtʃər/',
+  english: '/ˈɪŋɡlɪʃ/',
+  vietnam: '/ˌviːetˈnæm/',
+  vietnamese: '/ˌviːetnəˈmiːz/',
+};
+
+const KANA_DIGRAPHS: Record<string, string> = {
+  きゃ: 'kya', きゅ: 'kyu', きょ: 'kyo',
+  しゃ: 'sha', しゅ: 'shu', しょ: 'sho',
+  ちゃ: 'cha', ちゅ: 'chu', ちょ: 'cho',
+  にゃ: 'nya', にゅ: 'nyu', にょ: 'nyo',
+  ひゃ: 'hya', ひゅ: 'hyu', ひょ: 'hyo',
+  みゃ: 'mya', みゅ: 'myu', みょ: 'myo',
+  りゃ: 'rya', りゅ: 'ryu', りょ: 'ryo',
+  ぎゃ: 'gya', ぎゅ: 'gyu', ぎょ: 'gyo',
+  じゃ: 'ja', じゅ: 'ju', じょ: 'jo',
+  びゃ: 'bya', びゅ: 'byu', びょ: 'byo',
+  ぴゃ: 'pya', ぴゅ: 'pyu', ぴょ: 'pyo',
+  ふぁ: 'fa', ふぃ: 'fi', ふぇ: 'fe', ふぉ: 'fo',
+  てぃ: 'ti', でぃ: 'di', うぃ: 'wi', うぇ: 'we', うぉ: 'wo',
+};
+
+const KANA_SINGLE: Record<string, string> = {
+  あ: 'a', い: 'i', う: 'u', え: 'e', お: 'o',
+  か: 'ka', き: 'ki', く: 'ku', け: 'ke', こ: 'ko',
+  さ: 'sa', し: 'shi', す: 'su', せ: 'se', そ: 'so',
+  た: 'ta', ち: 'chi', つ: 'tsu', て: 'te', と: 'to',
+  な: 'na', に: 'ni', ぬ: 'nu', ね: 'ne', の: 'no',
+  は: 'ha', ひ: 'hi', ふ: 'fu', へ: 'he', ほ: 'ho',
+  ま: 'ma', み: 'mi', む: 'mu', め: 'me', も: 'mo',
+  や: 'ya', ゆ: 'yu', よ: 'yo',
+  ら: 'ra', り: 'ri', る: 'ru', れ: 're', ろ: 'ro',
+  わ: 'wa', を: 'o', ん: 'n',
+  が: 'ga', ぎ: 'gi', ぐ: 'gu', げ: 'ge', ご: 'go',
+  ざ: 'za', じ: 'ji', ず: 'zu', ぜ: 'ze', ぞ: 'zo',
+  だ: 'da', ぢ: 'ji', づ: 'zu', で: 'de', ど: 'do',
+  ば: 'ba', び: 'bi', ぶ: 'bu', べ: 'be', ぼ: 'bo',
+  ぱ: 'pa', ぴ: 'pi', ぷ: 'pu', ぺ: 'pe', ぽ: 'po',
+  ぁ: 'a', ぃ: 'i', ぅ: 'u', ぇ: 'e', ぉ: 'o',
+  ゃ: 'ya', ゅ: 'yu', ょ: 'yo', ゔ: 'vu',
+};
+
+function katakanaToHiragana(input: string): string {
+  let out = '';
+  for (let i = 0; i < input.length; i++) {
+    const code = input.charCodeAt(i);
+    if (code >= 0x30a1 && code <= 0x30f6) {
+      out += String.fromCharCode(code - 0x60);
+    } else {
+      out += input[i];
+    }
+  }
+  return out;
+}
+
+/**
+ * Chuyển chuỗi Hiragana / Katakana sang Romaji Hepburn chuẩn.
+ * Giữ trợ từ đứng riêng `は` -> `wa`, `へ` -> `e` khi dùng làm thẻ từ đơn.
+ */
+export function kanaToRomaji(raw: string): string {
+  const trimmed = String(raw ?? '').trim();
+  if (!trimmed) return '';
+  if (trimmed === 'は') return 'wa';
+  if (trimmed === 'へ') return 'e';
+  if (trimmed === 'を') return 'o';
+
+  const hira = katakanaToHiragana(trimmed);
+  let out = '';
+  let i = 0;
+  while (i < hira.length) {
+    const ch = hira[i];
+    if (ch === 'っ') {
+      const nextTwo = hira.slice(i + 1, i + 3);
+      const nextRom = KANA_DIGRAPHS[nextTwo] ?? KANA_SINGLE[hira[i + 1]] ?? '';
+      if (nextRom) out += nextRom[0];
+      i += 1;
+      continue;
+    }
+    if (ch === 'ー') {
+      const lastVowel = out.match(/[aeiou]$/)?.[0];
+      if (lastVowel) out += lastVowel;
+      i += 1;
+      continue;
+    }
+    const two = hira.slice(i, i + 2);
+    if (KANA_DIGRAPHS[two]) {
+      out += KANA_DIGRAPHS[two];
+      i += 2;
+      continue;
+    }
+    if (KANA_SINGLE[ch]) {
+      out += KANA_SINGLE[ch];
+      i += 1;
+      continue;
+    }
+    out += ch;
+    i += 1;
+  }
+  return out.replace(/[。、？！,.!?]+$/g, '').trim();
+}
+
+function stripEdgePunct(token: string): string {
+  return String(token ?? '')
+    .trim()
+    .replace(/^[“”"'(\[【「『¡¿]+|[“”"')\]】」』.,!?;:。、？！]+$/g, '')
+    .trim();
+}
+
+function lookupEnSingleWordIpa(rawWord: string, wordIndex: Map<string, LangVocabItem>): string {
+  const clean = stripEdgePunct(rawWord);
+  if (!clean) return '';
+  const lower = clean.toLowerCase();
+  const direct = wordIndex.get(lower) ?? wordIndex.get(clean);
+  if (direct?.phonetic) return direct.phonetic;
+  if (EN_COMMON_IPA[lower]) return EN_COMMON_IPA[lower];
+  // Thử dạng số ít đơn giản (-s / -es)
+  if (lower.endsWith('s') && lower.length > 3) {
+    const stem = lower.slice(0, -1);
+    const stemHit = wordIndex.get(stem)?.phonetic ?? EN_COMMON_IPA[stem];
+    if (stemHit) return stemHit;
+  }
+  return '';
+}
+
+/**
+ * Tra phiên âm hiển thị cho 1 thẻ từ hoặc đáp án trong bài học EN (IPA) / JA (Kana · Romaji).
+ */
+export function resolveLangTokenPhonetic(
+  lang: LangCode,
+  rawToken: string,
+  wordIndex: Map<string, LangVocabItem>,
+): string {
+  const clean = stripEdgePunct(rawToken);
+  if (!clean) return '';
+
+  if (lang === 'en') {
+    const direct = lookupEnSingleWordIpa(clean, wordIndex);
+    if (direct) return direct;
+    const parts = clean.split(/\s+/).filter(Boolean);
+    if (parts.length > 1) {
+      const mapped = parts.map((p) => lookupEnSingleWordIpa(p, wordIndex)).filter(Boolean);
+      if (mapped.length > 0) return mapped.join(' ');
+    }
+    return '';
+  }
+
+  // Tiếng Nhật (JA): ưu tiên kho từ thật (`reading` + `phonetic`), fallback chuyển Kana -> Romaji Hepburn
+  const found = wordIndex.get(clean) ?? wordIndex.get(clean.toLowerCase());
+  const hasKanji = /[\u4E00-\u9FFF]/.test(clean);
+  if (found) {
+    const rd = found.reading && found.reading !== clean ? found.reading : '';
+    const rom = found.phonetic || (rd ? kanaToRomaji(rd) : !hasKanji ? kanaToRomaji(clean) : '');
+    if (hasKanji && rd && rom) return `${rd} · ${rom}`;
+    if (hasKanji && rd) return rd;
+    if (rom) return rom;
+  }
+
+  if (!hasKanji && /[\u3040-\u30FF]/.test(clean)) {
+    return kanaToRomaji(clean);
+  }
+
+  // Cụm hỗn hợp Kanji + Kana (vd: 食べます, 行きます): tách chuỗi theo từ khớp trong wordIndex + kanaToRomaji phần còn lại
+  if (hasKanji) {
+    let readingOut = '';
+    let pos = 0;
+    let matchedAny = false;
+    while (pos < clean.length) {
+      let matched = false;
+      const maxLen = Math.min(6, clean.length - pos);
+      for (let len = maxLen; len >= 1; len--) {
+        const sub = clean.slice(pos, pos + len);
+        const w = wordIndex.get(sub);
+        if (w?.reading) {
+          readingOut += w.reading;
+          pos += len;
+          matched = true;
+          matchedAny = true;
+          break;
+        }
+      }
+      if (!matched) {
+        readingOut += clean[pos];
+        pos += 1;
+      }
+    }
+    if (matchedAny && !/[\u4E00-\u9FFF]/.test(readingOut)) {
+      const rom = kanaToRomaji(readingOut);
+      return rom ? `${readingOut} · ${rom}` : readingOut;
+    }
+  }
+
+  return '';
+}
+
+/**
+ * Dựng dòng phiên âm cho cả câu (dùng cho `translate-to-vi` EN, `pattern-cloze` và `quick-speak` fallback).
+ */
+export function resolveLangSentencePhonetic(
+  lang: LangCode,
+  sentence: string | undefined,
+  wordIndex: Map<string, LangVocabItem>,
+): string {
+  const clean = String(sentence ?? '').trim();
+  if (!clean) return '';
+  if (lang === 'en') {
+    const tokens = clean.split(/\s+/).filter(Boolean);
+    const out = tokens.map((tok) => lookupEnSingleWordIpa(tok, wordIndex)).filter(Boolean);
+    return out.join(' ');
+  }
+  // JA
+  if (!/[\u4E00-\u9FFF]/.test(clean) && /[\u3040-\u30FF]/.test(clean)) {
+    return kanaToRomaji(clean);
+  }
+  const direct = resolveLangTokenPhonetic('ja', clean, wordIndex);
+  if (direct) return direct;
+  const parts = clean.split(/\s+/).filter(Boolean);
+  if (parts.length > 1) {
+    const mapped = parts.map((p) => resolveLangTokenPhonetic('ja', p, wordIndex)).filter(Boolean);
+    if (mapped.length > 0) return mapped.join(' ');
+  }
+  return '';
+}

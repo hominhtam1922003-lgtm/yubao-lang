@@ -1774,10 +1774,11 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           ${(q.options ?? [])
             .map((opt) => {
               const isRight = feedback && opt.value === q.answer;
+              const optPy = opt.sub || stageWordIndex.get(opt.label)?.pinyin || pinyinForHanzi(opt.label);
               return `
                 <button type="button" class="yw-match-card ${isRight ? 'is-correct' : ''}" data-duo-opt="${escapeHtml(opt.value)}" ${feedback ? 'disabled' : ''}>
-                  ${effectiveShowPy && opt.sub ? `<span class="pinyin" style="font-size:14.5px;">${colorizeTonePinyin(opt.sub)}</span>` : ''}
                   <span class="hanzi" style="font-size:32px;">${escapeHtml(formatHanziForDisplay(opt.label))}</span>
+                  ${effectiveShowPy && optPy ? `<span class="pinyin" data-tile-phonetic style="font-size:14.5px;">${colorizeTonePinyin(optPy)}</span>` : ''}
                 </button>
               `;
             })
@@ -1802,8 +1803,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
               return `
                 <button type="button" class="yw-match-card ${isPreschool ? 'kids-option-card' : ''} ${isRight ? 'is-correct' : ''}" data-duo-opt="${escapeHtml(opt.value)}" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''} ${feedback ? 'disabled' : ''}>
                   ${isPreschool ? renderVisualCueTileHtml(matchW?.meaningVi ?? opt.label, opt.label, 54) : ''}
-                  ${(feedback || effectiveShowPy) && optPy ? `<span class="pinyin" style="font-size:14.5px;">${colorizeTonePinyin(optPy)}</span>` : ''}
                   <span class="hanzi" style="font-size:34px;">${escapeHtml(formatHanziForDisplay(opt.label))}</span>
+                  ${(feedback || effectiveShowPy) && optPy ? `<span class="pinyin" data-tile-phonetic style="font-size:14.5px;">${colorizeTonePinyin(optPy)}</span>` : ''}
                 </button>
               `;
             })
@@ -1858,10 +1859,11 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                 const selected = mpSelectedLeft === item.id;
                 const wrong = mpWrongPair?.left === item.id;
                 const cls = matched ? 'is-matched' : wrong ? 'is-wrong' : selected ? 'is-selected' : '';
+                const itemPy = item.pinyin || stageWordIndex.get(item.hanzi)?.pinyin || pinyinForHanzi(item.hanzi);
                 return `
                   <button type="button" class="yw-match-card ${cls}" data-mp-left="${escapeHtml(item.id)}" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''} ${matched || feedback ? 'disabled' : ''}>
-                    ${effectiveShowPy ? `<span class="pinyin" style="font-size:13px;">${colorizeTonePinyin(item.pinyin)}</span>` : ''}
                     <span class="hanzi" style="font-size:23px;">${escapeHtml(formatHanziForDisplay(item.hanzi))}</span>
+                    ${effectiveShowPy && itemPy ? `<span class="pinyin" data-tile-phonetic style="font-size:13px;">${colorizeTonePinyin(itemPy)}</span>` : ''}
                   </button>
                 `;
               })
@@ -1932,6 +1934,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       `;
     } else if (q.kind === 'radical-build' && q.radicalChallenge) {
       const rc = q.radicalChallenge;
+      const rcPy = rc.pinyin || pinyinForHanzi(rc.char) || '';
       const isTopBottom = rc.structureOp === '⿱';
       bodyHtml = `
         <div style="padding:10px 12px;border-radius:12px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin:0 0 12px;font-size:12.5px;color:var(--ac-ink-2);font-weight:600;">
@@ -1960,7 +1963,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           <div style="text-align:center;padding:12px 20px;border-radius:16px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
             <div style="font-size:12px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(rc.structureVi)}</div>
             <div class="hanzi" style="font-size:38px;margin:2px 0;">${feedback ? escapeHtml(formatHanziForDisplay(rc.char)) : '？'}</div>
-            ${effectiveShowPy && rc.pinyin ? `<div class="pinyin" style="font-size:15px;">${colorizeTonePinyin(rc.pinyin)}</div>` : ''}
+            ${effectiveShowPy && rcPy ? `<div class="pinyin" style="font-size:15px;">${colorizeTonePinyin(rcPy)}</div>` : ''}
             <div style="font-size:13.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(rc.meaningVi)}</div>
           </div>
         </div>
@@ -1978,32 +1981,35 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         </div>
       `;
     } else if (q.kind === 'cloze-blank') {
+      const clozePy = q.pinyin || (q.hanzi ? pinyinForHanzi(q.hanzi.replace(/[＿_]+/g, ' ')) : '');
       bodyHtml = `
         <div style="padding:20px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);margin:14px 0 20px;">
-          ${effectiveShowPy && q.pinyin ? `<div class="pinyin" style="font-size:16.5px;margin-bottom:4px;">${colorizeTonePinyin(q.pinyin)}</div>` : ''}
+          ${effectiveShowPy && clozePy ? `<div class="pinyin" style="font-size:16.5px;margin-bottom:4px;">${colorizeTonePinyin(clozePy)}</div>` : ''}
           <div class="hanzi" style="font-size:32px;margin-bottom:8px;">${escapeHtml(formatHanziForDisplay(q.hanzi ?? ''))}</div>
           <div style="font-size:15px;color:var(--ac-muted);font-weight:600;">Nghĩa: ${escapeHtml(q.sentenceVi ?? '')}</div>
           ${q.audio || q.sentenceHanzi ? `<button type="button" class="btn btn-sm btn-listen" data-duo-play="1" style="margin-top:10px;">${UI_SVG.speaker} Nghe câu mẫu</button>` : ''}
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;">
           ${(q.options ?? [])
-            .map(
-              (opt) => `
+            .map((opt) => {
+              const optPy = opt.sub || stageWordIndex.get(opt.label)?.pinyin || pinyinForHanzi(opt.label);
+              return `
               <button type="button" class="yw-match-card ${feedback && opt.value === q.answer ? 'is-correct' : ''}" data-duo-opt="${escapeHtml(opt.value)}" ${feedback ? 'disabled' : ''}>
-                ${effectiveShowPy && opt.sub ? `<span class="pinyin" style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(opt.sub)}</span>` : ''}
                 <span class="hanzi" style="font-size:28px;">${escapeHtml(formatHanziForDisplay(opt.label))}</span>
+                ${effectiveShowPy && optPy ? `<span class="pinyin" data-tile-phonetic style="font-size:13.5px;color:var(--ac-muted);">${colorizeTonePinyin(optPy)}</span>` : ''}
               </button>
-            `,
-            )
+            `;
+            })
             .join('')}
         </div>
       `;
     } else if (q.kind === 'stroke-mini') {
+      const strokePy = q.pinyin || (q.hanzi ? stageWordIndex.get(q.hanzi)?.pinyin || pinyinForHanzi(q.hanzi) : '');
       bodyHtml = `
         <div style="display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap;margin:16px 0 18px;padding:22px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);">
           <div data-duo-hw-target class="ac-mizige"></div>
           <div style="max-width:270px;display:flex;flex-direction:column;gap:8px;">
-            ${effectiveShowPy && q.pinyin ? `<div class="pinyin" style="font-size:19px;">${colorizeTonePinyin(q.pinyin)}</div>` : ''}
+            ${effectiveShowPy && strokePy ? `<div class="pinyin" style="font-size:19px;">${colorizeTonePinyin(strokePy)}</div>` : ''}
             <div style="font-size:16px;font-weight:700;color:var(--ac-ink);">Nghĩa: ${escapeHtml(q.meaningVi ?? '')}</div>
             <div style="font-size:13.5px;color:var(--ac-brand-text);font-weight:700;" data-duo-hw-hint>${escapeHtml(strokeHint)}</div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
@@ -2090,6 +2096,13 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     }
 
     function renderWordBankBlock(isChineseTiles: boolean): string {
+      const tilePhoneticMap = (q as { bankTilePhonetics?: Record<string, string> }).bankTilePhonetics;
+      const resolveZhTilePy = (rawText: string): string =>
+        tilePhoneticMap?.[rawText] ||
+        tilePhoneticMap?.[rawText.trim()] ||
+        stageWordIndex.get(rawText.trim())?.pinyin ||
+        pinyinForHanzi(rawText) ||
+        '';
       return `
         ${
           useKeyboardMode
@@ -2102,11 +2115,11 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                     ? `<span style="color:var(--ac-muted);font-size:14px;font-weight:600;">Chạm các thẻ từ bên dưới để xếp thành câu hoàn chỉnh…</span>`
                     : wbChosen
                         .map((t) => {
-                          const py = isChineseTiles ? pinyinForHanzi(t.text) : '';
+                          const py = isChineseTiles ? resolveZhTilePy(t.text) : '';
                           return `
                             <button type="button" class="btn btn-soft ${isChineseTiles ? 'yw-hanzi-tile' : ''}" data-wb-remove="${t.idx}" ${feedback ? 'disabled' : ''}>
-                              ${isChineseTiles && effectiveShowPy && py ? `<span class="pinyin">${colorizeTonePinyin(py)}</span>` : ''}
                               <span class="${isChineseTiles ? 'hanzi' : ''}" style="font-size:${isChineseTiles ? '21px' : '15px'};">${escapeHtml(isChineseTiles ? formatHanziForDisplay(t.text) : t.text)}</span>
+                              ${isChineseTiles && effectiveShowPy && py ? `<span class="pinyin" data-tile-phonetic style="font-size:12px;">${colorizeTonePinyin(py)}</span>` : ''}
                             </button>
                           `;
                         })
@@ -2116,11 +2129,11 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
               <div style="display:flex;flex-wrap:wrap;gap:9px;margin-bottom:16px;">
                 ${wbPool
                   .map((t) => {
-                    const py = isChineseTiles ? pinyinForHanzi(t.text) : '';
+                    const py = isChineseTiles ? resolveZhTilePy(t.text) : '';
                     return `
                       <button type="button" class="btn btn-soft ${isChineseTiles ? 'yw-hanzi-tile' : ''}" data-wb-pick="${t.idx}" ${feedback ? 'disabled' : ''}>
-                        ${isChineseTiles && effectiveShowPy && py ? `<span class="pinyin">${colorizeTonePinyin(py)}</span>` : ''}
                         <span class="${isChineseTiles ? 'hanzi' : ''}" style="font-size:${isChineseTiles ? '21px' : '15px'};">${escapeHtml(isChineseTiles ? formatHanziForDisplay(t.text) : t.text)}</span>
+                        ${isChineseTiles && effectiveShowPy && py ? `<span class="pinyin" data-tile-phonetic style="font-size:12px;">${colorizeTonePinyin(py)}</span>` : ''}
                       </button>
                     `;
                   })
