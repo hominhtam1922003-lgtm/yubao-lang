@@ -147,13 +147,123 @@ export function checkZhHanVietBackfill({ root = DEFAULT_ROOT } = {}) {
   };
 }
 
+export const CANONICAL_ZH_POS = new Set([
+  'Danh từ',
+  'Động từ',
+  'Tính từ',
+  'Phó từ',
+  'Đại từ',
+  'Số từ',
+  'Lượng từ',
+  'Giới từ',
+  'Liên từ',
+  'Trợ từ',
+  'Thán từ',
+  'Cụm từ',
+]);
+
+export const DT2008_HEAVY_JARGON_RE =
+  /bổ ngữ xu hướng phức hợp|định ngữ trung tâm ngữ|phó từ tình thái phủ định|tân ngữ trực tiếp|tân ngữ gián tiếp|trung tâm ngữ/i;
+
+export function verifyZhMetadataWordEntry(word, { stage = 1 } = {}) {
+  const errors = [];
+  const hanzi = String(word?.hanzi || '').trim();
+  const hzLen = (hanzi.match(/[\u4e00-\u9fff]/g) || []).length;
+  const mv = String(word?.meaningVi || '').trim();
+  const mn = String(word?.mnemonic || '').trim();
+
+  const pos = typeof word?.partOfSpeech === 'string' ? word.partOfSpeech.trim() : '';
+  if (!pos || !CANONICAL_ZH_POS.has(pos)) {
+    errors.push(`INVALID_POS:${pos || 'EMPTY'}`);
+  }
+
+  const lit = typeof word?.literalVi === 'string' ? word.literalVi.trim() : '';
+  if (!lit || lit.length < 3 || lit.length > 100) {
+    errors.push(`INVALID_LITERAL_VI_LEN:${lit.length}`);
+  } else if (/\b(?:TODO|TBD|FIXME)\b|\.\.\.$/.test(lit)) {
+    errors.push('LITERAL_VI_PLACEHOLDER');
+  } else if (hzLen >= 2 && mv && lit.toLowerCase() === mv.toLowerCase()) {
+    errors.push('LITERAL_VI_REPEATS_MEANING');
+  }
+
+  const use = typeof word?.usageNoteVi === 'string' ? word.usageNoteVi.trim() : '';
+  if (!use || use.length < 25 || use.length > 260) {
+    errors.push(`INVALID_USAGE_NOTE_LEN:${use.length}`);
+  } else {
+    if (mv && use.toLowerCase() === mv.toLowerCase()) errors.push('USAGE_NOTE_REPEATS_MEANING');
+    if (mn && use.toLowerCase() === mn.toLowerCase()) errors.push('USAGE_NOTE_REPEATS_MNEMONIC');
+    if (stage <= 2 && DT2008_HEAVY_JARGON_RE.test(use)) {
+      errors.push('DT2008_HEAVY_JARGON_IN_S1_S2');
+    }
+  }
+
+  return { ok: errors.length === 0, errors };
+}
+
+export function checkZhMetadataBackfill({ root = DEFAULT_ROOT } = {}) {
+  const errors = [];
+  const usageFreq = new Map();
+  let totalWords = 0;
+  let coreWords = 0;
+  let coreComplete = 0;
+  let trackWords = 0;
+  let trackComplete = 0;
+
+  for (const rel of ZH_BACKFILL_WORD_FILES) {
+    const abs = path.join(root, rel);
+    if (!fs.existsSync(abs)) continue;
+    const isCore = !rel.startsWith('content/tracks/');
+    const stageMatch = rel.match(/stage-(\d)/);
+    const stage = stageMatch ? Number(stageMatch[1]) : 1;
+    const list = JSON.parse(fs.readFileSync(abs, 'utf8'));
+    for (const w of list) {
+      totalWords += 1;
+      if (isCore) coreWords += 1;
+      else trackWords += 1;
+      const res = verifyZhMetadataWordEntry(w, { stage });
+      if (res.ok) {
+        if (isCore) coreComplete += 1;
+        else trackComplete += 1;
+      } else {
+        errors.push({ file: rel, id: w.id, hanzi: w.hanzi, issues: res.errors });
+      }
+      const u = String(w.usageNoteVi || '').trim();
+      if (u) usageFreq.set(u, (usageFreq.get(u) || 0) + 1);
+    }
+  }
+
+  const duplicateTemplates = [];
+  for (const [note, count] of usageFreq.entries()) {
+    if (count > 3) {
+      duplicateTemplates.push({ count, note: note.slice(0, 80) });
+      errors.push({ file: 'ALL_ZH', id: 'DUPLICATE_TEMPLATE', hanzi: '*', issues: [`USAGE_NOTE_REPEATED_GT3:${count}`] });
+    }
+  }
+
+  const coreCoveragePct = coreWords ? Number(((100 * coreComplete) / coreWords).toFixed(2)) : 0;
+  return {
+    ok: errors.length === 0 && coreCoveragePct >= 95 && duplicateTemplates.length === 0,
+    totalWords,
+    coreWords,
+    coreComplete,
+    coreCoveragePct,
+    trackWords,
+    trackComplete,
+    duplicateTemplatesCount: duplicateTemplates.length,
+    errors,
+  };
+}
+
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
-  const res = checkZhHanVietBackfill();
-  console.log('[qa:yl150] Summary:', JSON.stringify({ ...res, errors: res.errors.length }, null, 2));
-  if (!res.ok) {
-    console.error('[qa:yl150] Errors:', res.errors.slice(0, 20));
+  const res150 = checkZhHanVietBackfill();
+  const res151 = checkZhMetadataBackfill();
+  console.log('[qa:yl150] Summary:', JSON.stringify({ ...res150, errors: res150.errors.length }, null, 2));
+  console.log('[qa:yl151] Summary:', JSON.stringify({ ...res151, errors: res151.errors.length }, null, 2));
+  if (!res150.ok || !res151.ok) {
+    if (!res150.ok) console.error('[qa:yl150] Errors:', res150.errors.slice(0, 20));
+    if (!res151.ok) console.error('[qa:yl151] Errors:', res151.errors.slice(0, 20));
     process.exit(1);
   }
-  console.log('[qa:yl150] PASS — 100% ZH words verified through 2-way Han-Viet & False-Friends gate.');
+  console.log('[qa:yl150+yl151] PASS — 100% ZH words verified through 2-way Han-Viet, False-Friends & POS/literal/usage gates.');
 }

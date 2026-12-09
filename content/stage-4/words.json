@@ -20,7 +20,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Báo Chỉ",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "报 (Báo) + 纸 (giấy)",
+    "usageNoteVi": "Danh từ chỉ \"báo\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 你把报纸借给我。 (Cậu cho mình mượn tờ báo.)."
   },
   {
     "id": "w4-002",
@@ -43,7 +46,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Hà",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Hà\", bộ 氵 — chấm thủy (chất lỏng)",
+    "usageNoteVi": "Từ gọi tên \"sông\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 河内是越南的首都。 (Hà Nội là thủ đô của nước Việt Nam.)."
   },
   {
     "id": "w4-003",
@@ -66,7 +72,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Ban",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Ban\", bộ 扌 — tài gẩy (động tác tay)",
+    "usageNoteVi": "Động từ diễn tả hành động \"dọn\", phủ định bằng 不 hoặc 没 phía trước. Vd: 他一次搬6个箱子。 (Bạn ấy vác liền 6 cái thùng.)."
   },
   {
     "id": "w4-004",
@@ -90,7 +99,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Luyện",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Luyện\", bộ 纟 — mịch (sợi tơ)",
+    "usageNoteVi": "Động từ diễn tả hành động \"luyện\", phủ định bằng 不 hoặc 没 phía trước. Vd: 她喜欢网球并成为了一个网球教练。 (Bạn ấy thích quần vợt và đã trở thành huấn luyện viên.)."
   },
   {
     "id": "w4-005",
@@ -114,7 +126,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Liêu",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Liêu\", bộ 耳 — nhĩ (tai)",
+    "usageNoteVi": "Dùng nói việc \"trò chuyện\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 我很疑惑为什么冷的时候会寂寞得想找个人聊聊天。 (Tôi tự hỏi không biết tại sao mỗi khi trời lạnh là tôi)."
   },
   {
     "id": "w4-006",
@@ -137,7 +152,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Thể Dục",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "体 (Thể) + 育 (Dục)",
+    "usageNoteVi": "Động từ diễn tả hành động \"thể thao\", phủ định bằng 不 hoặc 没 phía trước. Vd: 体育场挤满了棒球迷。 (Sân vận động chật ních người hâm mộ bóng chày.)."
   },
   {
     "id": "w4-007",
@@ -161,7 +179,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Đại Nhân",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "大 (to) + 人 (người)",
+    "usageNoteVi": "Từ gọi tên \"người lớn\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 这件事情只有大人才能决定。 (Chuyện này chỉ có người lớn mới có thể quyết định.)."
   },
   {
     "id": "w4-008",
@@ -184,7 +205,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Giác",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Lượng từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Giác\", bộ 角 — giác (sừng, góc)",
+    "usageNoteVi": "Đặt giữa số từ hoặc 这/那 và danh từ khi đếm theo đơn vị \"góc\". Vd: 他站在街角。 (Cậu ấy đang đứng ở góc phố.)."
   },
   {
     "id": "w4-009",
@@ -207,7 +231,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Lão Nhân",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "老 (già) + 人 (người)",
+    "usageNoteVi": "Danh từ chỉ \"người cao tuổi\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 那个老人非常 亲切。 (Ông già đó rất nhiệt tình.)."
   },
   {
     "id": "w4-010",
@@ -230,7 +257,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Bàn",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Tính từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Bàn\", bộ ⺼ — ⺼",
+    "usageNoteVi": "Tính từ tả trạng thái \"béo\", thường đi kèm 很/太/真 và không chèn 是 ở giữa. Vd: 我好胖哦。 (Tôi mập quá.)."
   },
   {
     "id": "w4-011",
@@ -253,7 +283,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Hiệt",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Số từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Hiệt\", bộ 页 — hiệt (đầu, trang)",
+    "usageNoteVi": "Dùng đếm số lượng hoặc thứ tự \"trang\", thường đi cùng lượng từ trước danh từ. Vd: 把你的课本翻到第十页。 (Bạn lật sách giáo khoa sang trang 10 đi.)."
   },
   {
     "id": "w4-012",
@@ -277,7 +310,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Bất Kiến",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "不 (không) + 见 (gặp)",
+    "usageNoteVi": "Dùng nói việc \"biến mất\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 药吃多了，对身体不见得好。 (Uống nhiều thuốc không hẳn là tốt cho sức khỏe.)."
   },
   {
     "id": "w4-013",
@@ -300,7 +336,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Can Tịnh",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Tính từ",
+    "literalVi": "干 (khô/sạch) + 净 (Tịnh)",
+    "usageNoteVi": "Dùng miêu tả đặc điểm \"sạch sẽ\", đặt sau chủ ngữ kèm từ chỉ mức độ như 很. Vd: 哪间卧室都干净。 (Phòng ngủ nào cũng sạch sẽ.)."
   },
   {
     "id": "w4-014",
@@ -325,7 +364,10 @@
     "ageBand": "7-11",
     "hanViet": "Phóng Tâm",
     "falseFriendLevel": 2,
-    "falseFriendNoteVi": "Âm Hán-Việt là Phóng Tâm (thả lòng); dùng để trấn an ai đó cứ yên tâm, đừng lo lắng."
+    "falseFriendNoteVi": "Âm Hán-Việt là Phóng Tâm (thả lòng); dùng để trấn an ai đó cứ yên tâm, đừng lo lắng.",
+    "partOfSpeech": "Động từ",
+    "literalVi": "放 (đặt) + 心 (Tâm)",
+    "usageNoteVi": "Động từ diễn tả hành động \"yên tâm\", phủ định bằng 不 hoặc 没 phía trước. Vd: 我一个人能行，你放心就是了。 (Tớ một mình được mà, cậu cứ yên tâm đi.)."
   },
   {
     "id": "w4-015",
@@ -348,7 +390,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Thảo",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Thảo\", bộ 艹 — thảo (cỏ cây)",
+    "usageNoteVi": "Danh từ chỉ \"cỏ\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 篮子里装满了草莓。 (Chiếc giỏ đựng đầy dâu tây.)."
   },
   {
     "id": "w4-016",
@@ -372,7 +417,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "An Tĩnh",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Tính từ",
+    "literalVi": "安 (An) + 静 (Tĩnh)",
+    "usageNoteVi": "Tính từ tả trạng thái \"yên tĩnh\", thường đi kèm 很/太/真 và không chèn 是 ở giữa. Vd: 他是个很安静的人，头顶有点秃。 (Bạn ấy khá trầm tính và hơi hói đỉnh đầu.)."
   },
   {
     "id": "w4-017",
@@ -396,7 +444,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Nha",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Nha\", bộ 牙 — nha (răng)",
+    "usageNoteVi": "Từ gọi tên \"răng\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我希望将来成为一名牙医。 (Mình hy vọng sau này sẽ trở thành nha sĩ.)."
   },
   {
     "id": "w4-018",
@@ -419,7 +470,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Dương",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Dương\", bộ 羊 — 羊",
+    "usageNoteVi": "Dùng gọi \"con cừu\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 亡羊补牢。 (Muộn còn hơn không.)."
   },
   {
     "id": "w4-019",
@@ -443,7 +497,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Tác Nghiệp",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "作 (Tác) + 业 (Nghiệp)",
+    "usageNoteVi": "Từ gọi tên \"bài tập\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 老师给我们布置了家庭作业。 (Thầy cô đã giao bài tập về nhà cho bọn mình.)."
   },
   {
     "id": "w4-020",
@@ -466,7 +523,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Sấu",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Tính từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Sấu\", bộ 疒 — nạch (bệnh tật)",
+    "usageNoteVi": "Tính từ tả trạng thái \"gầy\", thường đi kèm 很/太/真 và không chèn 是 ở giữa. Vd: 他的身体太瘦了。 (Mình anh ta gầy quá.)."
   },
   {
     "id": "w4-021",
@@ -489,7 +549,10 @@
     "topicId": 25,
     "ageBand": "adult",
     "hanViet": "Ti Tửu",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "啤 (Ti) + 酒 (rượu)",
+    "usageNoteVi": "Dùng gọi \"bia\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 我想再来一杯啤酒。 (Mình muốn uống thêm cốc bia nữa.)."
   },
   {
     "id": "w4-022",
@@ -512,7 +575,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Đản Cao",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "蛋 (trứng) + 糕 (Cao)",
+    "usageNoteVi": "Từ gọi tên \"bánh ngọt\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 它一定是个生日蛋糕。 (Đây chắc hẳn là một cái bánh sinh nhật.)."
   },
   {
     "id": "w4-023",
@@ -537,7 +603,10 @@
     "ageBand": "7-11",
     "hanViet": "Tân Tiên",
     "falseFriendLevel": 2,
-    "falseFriendNoteVi": "Âm Hán-Việt là Tân Tiên; dùng cho đồ ăn tươi mới, không khí trong lành hoặc chuyện mới mẻ lạ tai."
+    "falseFriendNoteVi": "Âm Hán-Việt là Tân Tiên; dùng cho đồ ăn tươi mới, không khí trong lành hoặc chuyện mới mẻ lạ tai.",
+    "partOfSpeech": "Danh từ",
+    "literalVi": "新 (mới) + 鲜 (Tiên)",
+    "usageNoteVi": "Dùng gọi \"tươi\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 看见新鲜龙虾，我有了食欲。 (Nhìn thấy tôm hùm tươi là mình thèm ăn ngay.)."
   },
   {
     "id": "w4-024",
@@ -561,7 +630,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Khán Thượng Khứ",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "看 (nhìn) + 上 (lên) + 去 (đi)",
+    "usageNoteVi": "Chỉ hành động \"trông có vẻ\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 他看上去是一个十足的绅士。 (Trông anh ấy đúng chuẩn một quý ông.)."
   },
   {
     "id": "w4-025",
@@ -584,7 +656,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Nan Quá",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "难 (khó) + 过 (đã từng)",
+    "usageNoteVi": "Dùng nói việc \"buồn\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 我很难过。 (Mình đang buồn lắm.)."
   },
   {
     "id": "w4-026",
@@ -608,7 +683,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Bất Cửu",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Tính từ",
+    "literalVi": "不 (không) + 久 (lâu)",
+    "usageNoteVi": "Dùng miêu tả đặc điểm \"chẳng bao lâu\", đặt sau chủ ngữ kèm từ chỉ mức độ như 很. Vd: 公司的职员设法隐瞒，但真相不久便水落石出了。 (Nhân viên trong công ty đó đã cố che giấu sự thật)."
   },
   {
     "id": "w4-027",
@@ -631,7 +709,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Khách Nhân",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "客 (Khách) + 人 (người)",
+    "usageNoteVi": "Dùng gọi \"khách\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 大部分客人是外国人。 (Hầu hết khách hàng là người nước ngoài.)."
   },
   {
     "id": "w4-029",
@@ -654,7 +735,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Bình Thời",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "平 (Bình) + 时 (thời gian)",
+    "usageNoteVi": "Dùng gọi \"ngày thường\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 平时我很喜欢在家看书。 (Ngày thường mình rất thích ở nhà đọc sách.)."
   },
   {
     "id": "w4-030",
@@ -677,7 +761,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Nam Sinh",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "男 (Nam) + 生 (Sinh)",
+    "usageNoteVi": "Từ gọi tên \"nam sinh\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 这个班有多少男生？ (Lớp này có bao nhiêu bạn nam?)."
   },
   {
     "id": "w4-031",
@@ -701,7 +788,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Cản Đáo",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "赶 (Cản) + 到 (đến)",
+    "usageNoteVi": "Chỉ hành động \"vội đến\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 她会尽全力及时赶到这儿的。 (Bạn ấy sẽ cố hết sức để đến đây kịp giờ.)."
   },
   {
     "id": "w4-032",
@@ -725,7 +815,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Oản",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Lượng từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Oản\", bộ 石 — thạch (đá)",
+    "usageNoteVi": "Đặt giữa số từ hoặc 这/那 và danh từ khi đếm theo đơn vị \"bát\". Vd: 我怎么比得上你呢，你有个铁饭碗，饿不着！ (Tớ làm sao sánh với cậu được)."
   },
   {
     "id": "w4-033",
@@ -749,7 +842,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Đổng Đắc",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "懂 (hiểu) + 得 (trợ từ kết cấu)",
+    "usageNoteVi": "Động từ diễn tả hành động \"hiểu\", phủ định bằng 不 hoặc 没 phía trước. Vd: 你的演说十分精彩，但竟没人懂得欣赏。 (Bài phát biểu của bạn rất hay nhưng tiếc là chẳng ai bi)."
   },
   {
     "id": "w4-034",
@@ -773,7 +869,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Hảo Cửu",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Số từ",
+    "literalVi": "好 (tốt) + 久 (lâu)",
+    "usageNoteVi": "Dùng đếm số lượng hoặc thứ tự \"lâu lắm\", thường đi cùng lượng từ trước danh từ. Vd: 好久不见，最近你过得怎么样？ (Lâu lắm không gặp, dạo này bạn sống thế nào?)."
   },
   {
     "id": "w4-035",
@@ -797,7 +896,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Dĩ Ngoại",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Liên từ",
+    "literalVi": "以 (Dĩ) + 外 (ngoài)",
+    "usageNoteVi": "Dùng nối hai vế câu theo quan hệ \"ngoài\", giúp câu mạch lạc hơn. Vd: 除了相信对方以外，你们没什么要做的了。 (Ngoài việc tin tưởng lẫn nhau ra)."
   },
   {
     "id": "w4-036",
@@ -820,7 +922,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Số Học",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "数 (Số) + 学 (Học)",
+    "usageNoteVi": "Dùng gọi \"toán học\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 数学是所有科学的基础。 (Toán học là nền tảng của tất cả các môn khoa học.)."
   },
   {
     "id": "w4-037",
@@ -844,7 +949,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Loát",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Loát\", bộ 刂 — đao đứng (cắt)",
+    "usageNoteVi": "Từ gọi tên \"chải\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 他为一份印刷量很大的报纸工作。 (Mình làm việc cho một tờ báo có lượng phát hành lớn.)."
   },
   {
     "id": "w4-038",
@@ -867,7 +975,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Luyện Tập",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "练 (Luyện) + 习 (Tập)",
+    "usageNoteVi": "Động từ diễn tả hành động \"luyện tập\", phủ định bằng 不 hoặc 没 phía trước. Vd: 是的，你需要每天练习。 (Đúng vậy, bạn cần luyện tập mỗi ngày.)."
   },
   {
     "id": "w4-039",
@@ -890,7 +1001,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Khán Khởi Lai",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "看 (nhìn) + 起 (đứng lên) + 来 (đến)",
+    "usageNoteVi": "Động từ diễn tả hành động \"trông có vẻ\", phủ định bằng 不 hoặc 没 phía trước. Vd: 这些食物看起来很好吃。 (Mấy món ăn này trông ngon quá.)."
   },
   {
     "id": "w4-040",
@@ -914,7 +1028,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Phóng Đáo",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "放 (đặt) + 到 (đến)",
+    "usageNoteVi": "Chỉ hành động \"đặt vào\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 他把全部精力放到实验中了。 (Anh ấy đã dồn toàn bộ tâm huyết vào thí nghiệm.)."
   },
   {
     "id": "w4-041",
@@ -938,7 +1055,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Quốc Nội",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "国 (quốc gia) + 内 (Nội)",
+    "usageNoteVi": "Dùng gọi \"trong nước\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 他毕业后决定回国内发展。 (Bạn ấy sau khi tốt nghiệp quyết định về trong nước phát)."
   },
   {
     "id": "w4-042",
@@ -962,7 +1082,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Năng Bất Năng",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Cụm từ",
+    "literalVi": "能 (có thể) + 不 (không) + 能 (có thể)",
+    "usageNoteVi": "Cụm nói quen thuộc mang nghĩa \"có thể hay không\", dùng nguyên cụm trong hội thoại hằng ngày. Vd: 能不能麻烦你告诉我去邻村怎么走？ (Bạn có thể phiền chỉ đường cho mình sang làng bên cạnh)."
   },
   {
     "id": "w4-043",
@@ -985,7 +1108,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Tân Niên",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "新 (mới) + 年 (năm)",
+    "usageNoteVi": "Dùng gọi \"năm mới\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 新年快到了。 (Năm mới đang đến gần.)."
   },
   {
     "id": "w4-044",
@@ -1009,7 +1135,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Vận Động Viên",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "运 (Vận) + 动 (chuyển động) + 员 (nhân viên)",
+    "usageNoteVi": "Từ gọi tên \"vận động viên\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我在想哪个跑步运动员会跑第一。 (Mình đang tự hỏi vận động viên nào sẽ về nhất.)."
   },
   {
     "id": "w4-045",
@@ -1033,7 +1162,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Tỷ Muội",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "姐 (chị gái) + 妹 (em gái)",
+    "usageNoteVi": "Dùng gọi \"chị em\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 他和他的姐妹们目前都住在东京。 (Cậu ấy và các chị em gái hiện đều đang sống ở Tokyo.)."
   },
   {
     "id": "w4-046",
@@ -1057,7 +1189,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Nam Phương",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "南 (phía nam) + 方 (Phương)",
+    "usageNoteVi": "Danh từ chỉ \"miền Nam\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 许多燕子不久就要从南方飞来了。 (Nhiều cánh én sẽ sớm bay về từ phương Nam.)."
   },
   {
     "id": "w4-047",
@@ -1080,7 +1215,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Thường",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Thường\", bộ ⺌ — ⺌",
+    "usageNoteVi": "Dùng nói việc \"nếm\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 他尝了芝士蛋糕。 (Cậu ấy đã nếm thử chiếc bánh phô mai.)."
   },
   {
     "id": "w4-048",
@@ -1104,7 +1242,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Đối Thoại",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "对 (đúng) + 话 (lời nói)",
+    "usageNoteVi": "Dùng gọi \"đối thoại\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 请跟你的同桌进行日常对话。 (Xin hãy cùng bạn cùng bàn tiến hành trò chuyện hàng ngà)."
   },
   {
     "id": "w4-049",
@@ -1127,7 +1268,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Lân Cư",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "邻 (Lân) + 居 (Cư)",
+    "usageNoteVi": "Động từ diễn tả hành động \"hàng xóm\", phủ định bằng 不 hoặc 没 phía trước. Vd: 昨晚我邻居家着火了。 (Đêm qua nhà hàng xóm của mình bị cháy.)."
   },
   {
     "id": "w4-050",
@@ -1151,7 +1295,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Phân Khai",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "分 (chia) + 开 (mở)",
+    "usageNoteVi": "Động từ diễn tả hành động \"chia tay\", phủ định bằng 不 hoặc 没 phía trước. Vd: 毕业后大家就各奔东西分开了。 (Tốt nghiệp xong mọi người mỗi người một ngả chia tay nh)."
   },
   {
     "id": "w4-051",
@@ -1175,7 +1322,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Hiệu Trưởng",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "校 (Hiệu) + 长 (dài)",
+    "usageNoteVi": "Từ gọi tên \"hiệu trưởng\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 校长向每个毕业生颁发了毕业证书。 (Hiệu trưởng đã trao bằng tốt nghiệp cho từng sinh viên.)."
   },
   {
     "id": "w4-052",
@@ -1198,7 +1348,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Tự Hành Xa",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "自 (Tự) + 行 (đi) + 车 (xe)",
+    "usageNoteVi": "Dùng gọi \"xe đạp\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 小时候我没有自行车。 (Hồi nhỏ tôi không có xe đạp.)."
   },
   {
     "id": "w4-053",
@@ -1222,7 +1375,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Tướng Cơ",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "相 (Tướng) + 机 (Cơ)",
+    "usageNoteVi": "Từ gọi tên \"máy ảnh\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 这个照相机是德国制造的。 (Cái máy ảnh này được sản xuất tại Đức.)."
   },
   {
     "id": "w4-054",
@@ -1245,7 +1401,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Hoa Viên",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "花 (Hoa) + 园 (vườn)",
+    "usageNoteVi": "Danh từ chỉ \"vườn hoa\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 花园被木栅栏围了起来。 (Khu vườn được bao quanh bởi một hàng rào gỗ.)."
   },
   {
     "id": "w4-055",
@@ -1268,7 +1427,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Ngộ Kiến",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "遇 (Ngộ) + 见 (gặp)",
+    "usageNoteVi": "Chỉ hành động \"gặp\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 我经常遇见他。 (Tôi gặp anh ấy luôn.)."
   },
   {
     "id": "w4-056",
@@ -1292,7 +1454,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Phu Thê",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "夫 (Phu) + 妻 (Thê)",
+    "usageNoteVi": "Danh từ chỉ \"vợ chồng\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 这对年轻夫妻的生活很幸福。 (Cuộc sống của cặp vợ chồng trẻ này rất hạnh phúc.)."
   },
   {
     "id": "w4-057",
@@ -1316,7 +1481,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Nhĩ Đóa",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "耳 (Nhĩ) + 朵 (Đóa)",
+    "usageNoteVi": "Từ gọi tên \"tai\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 你想把耳朵露出来吗？ (Bạn có muốn để lộ tai ra không?)."
   },
   {
     "id": "w4-058",
@@ -1340,7 +1508,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Ẩm Liệu",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "饮 (Ẩm) + 料 (Liệu)",
+    "usageNoteVi": "Dùng gọi \"đồ uống\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 这个饮料的味道很明显是茶的味道。 (Hương vị của đồ uống này rõ ràng là vị trà.)."
   },
   {
     "id": "w4-059",
@@ -1364,7 +1535,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Chỉnh Thiên",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Số từ",
+    "literalVi": "整 (Chỉnh) + 天 (ngày)",
+    "usageNoteVi": "Dùng đếm số lượng hoặc thứ tự \"cả ngày\", thường đi cùng lượng từ trước danh từ. Vd: 他们不得不整天呆在家里。 (Họ đã phải ở nhà suốt cả ngày.)."
   },
   {
     "id": "w4-060",
@@ -1388,7 +1562,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Thúc Thúc",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "叔 (Thúc) + 叔 (Thúc)",
+    "usageNoteVi": "Từ gọi tên \"chú\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 他不是我父亲，他是我叔叔。 (Ông ấy không phải ba tôi, ông ta là chú của tôi.)."
   },
   {
     "id": "w4-061",
@@ -1411,7 +1588,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Tẩy Táo",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "洗 (giặt) + 澡 (Táo)",
+    "usageNoteVi": "Chỉ hành động \"tắm\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 我通常在晚上洗澡。 (Mình thường tắm vào buổi tối.)."
   },
   {
     "id": "w4-062",
@@ -1435,7 +1615,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Bộ Trưởng",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "部 (Bộ) + 长 (dài)",
+    "usageNoteVi": "Dùng gọi \"bộ trưởng\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 我们部门的部长是个很温柔的人。 (Trưởng phòng bộ phận chúng mình là một người rất ôn hòa)."
   },
   {
     "id": "w4-063",
@@ -1458,7 +1641,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Vãn Hội",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "晚 (muộn) + 会 (biết)",
+    "usageNoteVi": "Danh từ chỉ \"tiệc tối\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 今晚会下雪吗？ (Tối nay trời có tuyết rơi không?)."
   },
   {
     "id": "w4-064",
@@ -1482,7 +1668,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Cảm Mạo",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "感 (Cảm) + 冒 (Mạo)",
+    "usageNoteVi": "Dùng nói việc \"cảm lạnh\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 我没有拜访他，因为我感冒了。 (Mình không đến thăm bạn ấy vì bị cảm lạnh.)."
   },
   {
     "id": "w4-065",
@@ -1505,7 +1694,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Đại Tiểu",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Tính từ",
+    "literalVi": "大 (to) + 小 (nhỏ)",
+    "usageNoteVi": "Dùng miêu tả đặc điểm \"kích thước\", đặt sau chủ ngữ kèm từ chỉ mức độ như 很. Vd: 这件衣服的大小正合适。 (Kích thước của chiếc áo này vừa vặn.)."
   },
   {
     "id": "w4-066",
@@ -1529,7 +1721,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Đắc Phân",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "得 (trợ từ kết cấu) + 分 (chia)",
+    "usageNoteVi": "Dùng nói việc \"ghi điểm\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 他在篮球比赛中得了最高分。 (Bạn ấy đã ghi điểm cao nhất trong trận đấu bóng rổ.)."
   },
   {
     "id": "w4-067",
@@ -1553,7 +1748,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Khắc",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Khắc\", bộ 刂 — đao đứng (cắt)",
+    "usageNoteVi": "Động từ diễn tả hành động \"khắc\", phủ định bằng 不 hoặc 没 phía trước. Vd: 我每时每刻都在为你而活。 (Mình sống từng khoảnh khắc vì bạn.)."
   },
   {
     "id": "w4-068",
@@ -1578,7 +1776,10 @@
     "ageBand": "7-11",
     "hanViet": "Đoán Luyện",
     "falseFriendLevel": 1,
-    "falseFriendNoteVi": "Âm Hán-Việt là Đoán Luyện; dùng rất phổ biến để nói tập thể dục rèn sức khỏe."
+    "falseFriendNoteVi": "Âm Hán-Việt là Đoán Luyện; dùng rất phổ biến để nói tập thể dục rèn sức khỏe.",
+    "partOfSpeech": "Động từ",
+    "literalVi": "锻 (Đoán) + 炼 (Luyện)",
+    "usageNoteVi": "Dùng nói việc \"rèn luyện\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 我已经好久没有去锻炼了。 (Mình đã lâu không tập thể dục rồi.)."
   },
   {
     "id": "w4-069",
@@ -1601,7 +1802,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Phách Chiếu",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "拍 (Phách) + 照 (Chiếu)",
+    "usageNoteVi": "Động từ diễn tả hành động \"chụp ảnh\", phủ định bằng 不 hoặc 没 phía trước. Vd: 这里允许拍照吗？ (Ở đây có cho phép chụp ảnh không?)."
   },
   {
     "id": "w4-070",
@@ -1624,7 +1828,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Sa Phát",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "沙 (Sa) + 发 (gửi đi)",
+    "usageNoteVi": "Dùng gọi \"ghế sô-pha\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 我坐在沙发上。 (Mình đang ngồi trên ghế sofa.)."
   },
   {
     "id": "w4-071",
@@ -1648,7 +1855,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Đồ Thư Quán",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "图 (Đồ) + 书 (sách) + 馆 (Quán)",
+    "usageNoteVi": "Danh từ chỉ \"thư viện\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 我校图书馆藏书二百五十万册。 (Thư viện trường chúng tôi có hai triệu rưởi quyển sách.)."
   },
   {
     "id": "w4-072",
@@ -1671,7 +1881,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Diễn Xướng Hội",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "演 (Diễn) + 唱 (hát) + 会 (biết)",
+    "usageNoteVi": "Dùng gọi \"buổi hòa nhạc\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 昨天是爱丽丝去了演唱会。 (Hôm qua chính Alice đã đi xem buổi hòa nhạc.)."
   },
   {
     "id": "w4-073",
@@ -1695,7 +1908,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Danh Nhân",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "名 (tên) + 人 (người)",
+    "usageNoteVi": "Dùng gọi \"người nổi tiếng\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 这家餐厅有很多名人来过。 (Nhà hàng này có rất nhiều người nổi tiếng từng đến.)."
   },
   {
     "id": "w4-074",
@@ -1718,7 +1934,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Điện Thê",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "电 (Điện) + 梯 (Thê)",
+    "usageNoteVi": "Từ gọi tên \"thang máy\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我搭电梯去了四楼。 (Mình đi thang máy lên tầng bốn.)."
   },
   {
     "id": "w4-075",
@@ -1741,7 +1960,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Quát",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Quát\", bộ 刂 — đao đứng (cắt)",
+    "usageNoteVi": "Chỉ hành động \"cạo\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 今天刮冷风。 (Hôm nay có gió lạnh thổi.)."
   },
   {
     "id": "w4-076",
@@ -1765,7 +1987,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Bút Ký Bản",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "笔 (Bút) + 记 (ghi nhớ) + 本 (gốc)",
+    "usageNoteVi": "Từ gọi tên \"vở ghi chép\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 他把这记在他的笔记本上。 (Cậu ấy đã ghi việc này vào sổ tay.)."
   },
   {
     "id": "w4-077",
@@ -1789,7 +2014,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Ải",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Tính từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Ải\", bộ 矢 — thỉ (mũi tên)",
+    "usageNoteVi": "Tính từ tả trạng thái \"lùn\", thường đi kèm 很/太/真 và không chèn 是 ở giữa. Vd: 我把他叫做「矮子」，他就气得不得了。 (Mình gọi cậu ấy là \"lùn\" thế là cậu ấy nổi giận đùng đù)."
   },
   {
     "id": "w4-078",
@@ -1813,7 +2041,10 @@
     "topicId": 25,
     "ageBand": "12+",
     "hanViet": "Tín Dụng Tạp",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "信 (thư) + 用 (dùng) + 卡 (thẻ)",
+    "usageNoteVi": "Từ gọi tên \"thẻ tín dụng\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 每个月还清信用卡负债很重要。 (Việc thanh toán hết nợ thẻ tín dụng mỗi tháng là rất qu)."
   },
   {
     "id": "w4-079",
@@ -1837,7 +2068,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Bưu Kiện",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "邮 (Bưu) + 件 (cái)",
+    "usageNoteVi": "Danh từ chỉ \"thư điện tử\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 我只想查一下我的电子邮件。 (Mình chỉ muốn kiểm tra email thôi.)."
   },
   {
     "id": "w4-081",
@@ -1861,7 +2095,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Băng Tương",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "冰 (đá lạnh) + 箱 (Tương)",
+    "usageNoteVi": "Từ gọi tên \"tủ lạnh\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 这样的字典最少也应该有两句「冰箱」的例句吧。 (Một cuốn từ điển như thế này ít nhất cũng phải có hai c)."
   },
   {
     "id": "w4-082",
@@ -1885,7 +2122,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Hoàng Sắc",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "黄 (Hoàng) + 色 (Sắc)",
+    "usageNoteVi": "Dùng gọi \"màu vàng\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 这些绿叶到秋天变成红色或黄色。 (Những chiếc lá xanh này đến mùa thu sẽ chuyển sang màu)."
   },
   {
     "id": "w4-083",
@@ -1909,7 +2149,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Hỷ Ái",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "喜 (Hỷ) + 爱 (yêu)",
+    "usageNoteVi": "Chỉ hành động \"yêu thích\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 谁是你最喜爱的电视明星？ (Ngôi sao truyền hình yêu thích của bạn là ai?)."
   },
   {
     "id": "w4-084",
@@ -1933,7 +2176,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Ốc Tử",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "屋 (Ốc) + 子 (con)",
+    "usageNoteVi": "Từ gọi tên \"căn phòng\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 汤姆说他打扫屋子打扫了一天。 (Tom nói cậu ấy đã dọn dẹp nhà cửa suốt cả ngày.)."
   },
   {
     "id": "w4-085",
@@ -1957,7 +2203,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Hiệu Viên",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "校 (Hiệu) + 园 (vườn)",
+    "usageNoteVi": "Dùng gọi \"trường học\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 傍晚的校园显得非常安静。 (Khuôn viên trường học lúc chập tối trông rất yên tĩnh.)."
   },
   {
     "id": "w4-086",
@@ -1981,7 +2230,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "A Di",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "阿 (A) + 姨 (Di)",
+    "usageNoteVi": "Danh từ chỉ \"cô\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 我的阿姨给了我一台摄影机。 (Dì của tôi đã gửi cho tôi một cái máy quay.)."
   },
   {
     "id": "w4-087",
@@ -2005,7 +2257,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Ái Nhân",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "爱 (yêu) + 人 (người)",
+    "usageNoteVi": "Dùng gọi \"vợ/chồng\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 老师和她爱人带着参加婚礼的人来到一个公园。 (Cô giáo cùng chồng đã dẫn những người dự đám cưới đến m)."
   },
   {
     "id": "w4-088",
@@ -2029,7 +2284,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Bá Xuất",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "播 (Bá) + 出 (ra)",
+    "usageNoteVi": "Dùng nói việc \"phát sóng\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 与此同时，电台也播出了这条消息。 (Cùng lúc đó)."
   },
   {
     "id": "w4-089",
@@ -2053,7 +2311,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Tây Phương",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "西 (phía tây) + 方 (Phương)",
+    "usageNoteVi": "Dùng gọi \"phương Tây\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 东西方文化在这个国家融合。 (Văn hóa Đông và Tây hòa quyện tại đất nước này.)."
   },
   {
     "id": "w4-090",
@@ -2077,7 +2338,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Khai Hội",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "开 (mở) + 会 (biết)",
+    "usageNoteVi": "Chỉ hành động \"họp\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 我会告诉她开会的时候说些什么。 (Mình sẽ bảo cô ấy nên nói gì trong cuộc họp.)."
   },
   {
     "id": "w4-091",
@@ -2101,7 +2365,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Cầu Trường",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "球 (quả bóng) + 场 (Trường)",
+    "usageNoteVi": "Danh từ chỉ \"sân vận động\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 下午有很多学生在球场踢球。 (Buổi chiều có rất nhiều học sinh đá bóng ở sân vận động)."
   },
   {
     "id": "w4-092",
@@ -2125,7 +2392,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Trước Cấp",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Tính từ",
+    "literalVi": "着 (đang) + 急 (vội)",
+    "usageNoteVi": "Dùng miêu tả đặc điểm \"lo lắng\", đặt sau chủ ngữ kèm từ chỉ mức độ như 很. Vd: 别着急，你要的电影票我给你按时送到就是了。 (Đừng vội)."
   },
   {
     "id": "w4-093",
@@ -2148,7 +2418,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Trú Viện",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "住 (ở) + 院 (sân)",
+    "usageNoteVi": "Dùng gọi \"nhập viện\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 汤姆还在住院。 (Tom vẫn đang nằm viện.)."
   },
   {
     "id": "w4-094",
@@ -2172,7 +2445,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Giá Kỳ",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "假 (Giá) + 期 (Kỳ)",
+    "usageNoteVi": "Danh từ chỉ \"kỳ nghỉ\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 她休假期间花了一大笔钱。 (Cô ấy đã tiêu một khoản tiền lớn trong kỳ nghỉ.)."
   },
   {
     "id": "w4-095",
@@ -2196,7 +2472,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Du Khách",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "游 (bơi) + 客 (Khách)",
+    "usageNoteVi": "Từ gọi tên \"du khách\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 威尼斯的圣马可广场在夏季总是挤满了游客。 (Quảng trường St. Mark ở Venice luôn đông nghẹt khách du)."
   },
   {
     "id": "w4-096",
@@ -2220,7 +2499,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Tảo",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Tảo\", bộ 扌 — tài gẩy (động tác tay)",
+    "usageNoteVi": "Dùng nói việc \"quét\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 他停止扫地，倚着扫帚休息。 (Nó ngưng quét dọn, dựa vào cây chổi để nghỉ mệt.)."
   },
   {
     "id": "w4-097",
@@ -2244,7 +2526,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Tạng",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Tính từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Tạng\", bộ ⺼ — ⺼",
+    "usageNoteVi": "Tính từ tả trạng thái \"bẩn\", thường đi kèm 很/太/真 và không chèn 是 ở giữa. Vd: 他心脏停止了跳动, 随即死亡。 (Tim ông ta ngừng đập và chết ngay sau đó.)."
   },
   {
     "id": "w4-098",
@@ -2267,7 +2552,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Quý Tiết",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "季 (mùa) + 节 (Tiết)",
+    "usageNoteVi": "Danh từ chỉ \"mùa\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 这是我们多雨的季节。 (Đây là mùa mưa của chúng mình.)."
   },
   {
     "id": "w4-099",
@@ -2290,7 +2578,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Bão",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Tính từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Bão\", bộ 饣 — thực (thức ăn)",
+    "usageNoteVi": "Tả tính chất \"no\"; khi đứng trước danh từ thường nối bằng 的. Vd: 我已经吃饱了，谢谢。 (Mình no rồi, cảm ơn bạn.)."
   },
   {
     "id": "w4-100",
@@ -2314,7 +2605,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Nguyệt Lượng",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "月 (tháng) + 亮 (Lượng)",
+    "usageNoteVi": "Danh từ chỉ \"mặt trăng\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 在云的遮蔽下无法见到月亮。 (Mặt trăng bị mây che khuất nên không thấy được.)."
   },
   {
     "id": "w4-101",
@@ -2337,7 +2631,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Công Cân",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Lượng từ",
+    "literalVi": "公 (Công) + 斤 (Cân)",
+    "usageNoteVi": "Đặt giữa số từ hoặc 这/那 và danh từ khi đếm theo đơn vị \"kg\". Vd: 我想要两公斤苹果。 (Mình muốn mua hai ký táo.)."
   },
   {
     "id": "w4-102",
@@ -2361,7 +2658,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Hữu Dụng",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "有 (có) + 用 (dùng)",
+    "usageNoteVi": "Chỉ hành động \"có ích\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 我的一个叔叔给我了一些有用的建议。 (Một người chú của mình đã cho mình vài lời khuyên hữu í)."
   },
   {
     "id": "w4-103",
@@ -2385,7 +2685,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Một Dụng",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "没 (không) + 用 (dùng)",
+    "usageNoteVi": "Động từ diễn tả hành động \"vô dụng\", phủ định bằng 不 hoặc 没 phía trước. Vd: 他后悔在校时没用功读书。 (Cậu ấy hối hận vì hồi đi học đã không chăm chỉ.)."
   },
   {
     "id": "w4-104",
@@ -2409,7 +2712,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Lánh Nhất Phương Diện",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Liên từ",
+    "literalVi": "另 (Lánh) + 一 (một) + 方 (Phương) + 面 (mặt)",
+    "usageNoteVi": "Dùng nối hai vế câu theo quan hệ \"mặt khác\", giúp câu mạch lạc hơn. Vd: 一方面是为了省钱，另一方面为了锻炼。 (Một mặt là để tiết kiệm tiền, mặt khác là để rèn luyện.)."
   },
   {
     "id": "w4-105",
@@ -2433,7 +2739,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Viên",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Viên\", bộ 囗 — vi (bao quanh)",
+    "usageNoteVi": "Từ gọi tên \"vườn\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我每天早上到公园里遛狗。 (Sáng nào tôi cũng dắt chó đi dạo tại công viên.)."
   },
   {
     "id": "w4-106",
@@ -2457,7 +2766,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Bắc Phương",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "北 (phía bắc) + 方 (Phương)",
+    "usageNoteVi": "Từ gọi tên \"phương Bắc\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: “旗袍”这个词语在中国北方广为使用。 (Từ \"sườn xám\" được sử dụng rộng rãi ở miền bắc Trung Qu)."
   },
   {
     "id": "w4-107",
@@ -2481,7 +2793,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Sấn Sam",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "衬 (Sấn) + 衫 (Sam)",
+    "usageNoteVi": "Dùng gọi \"áo sơ mi\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 这件衬衫我不喜欢。把另外一件给我看一下。 (Mình không thích chiếc áo này. Cho mình xem chiếc khác)."
   },
   {
     "id": "w4-108",
@@ -2505,7 +2820,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Tân Quán",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "宾 (Tân) + 馆 (Quán)",
+    "usageNoteVi": "Dùng gọi \"khách sạn\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 这里是三星级宾馆，三百元住一晚。 (Đây là khách sạn ba sao, ba trăm tệ một đêm.)."
   },
   {
     "id": "w4-109",
@@ -2529,7 +2847,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Mã Lộ",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "马 (ngựa) + 路 (đường)",
+    "usageNoteVi": "Danh từ chỉ \"đường cái\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 你从这里过去到那里，穿过第二条横马路就是。 (Bạn đi từ đây qua đó)."
   },
   {
     "id": "w4-110",
@@ -2552,7 +2873,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Truyền Lai",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "传 (Truyền) + 来 (đến)",
+    "usageNoteVi": "Động từ diễn tả hành động \"truyền đến\", phủ định bằng 不 hoặc 没 phía trước. Vd: 我听到远处传来狗叫声。 (Mình nghe thấy tiếng chó sủa từ đằng xa.)."
   },
   {
     "id": "w4-111",
@@ -2575,7 +2899,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Đông Phương",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "东 (phía đông) + 方 (Phương)",
+    "usageNoteVi": "Từ gọi tên \"phương Đông\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 飞机飞向东方。 (Máy bay bay về hướng đông.)."
   },
   {
     "id": "w4-112",
@@ -2598,7 +2925,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Thường Kiến",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Tính từ",
+    "literalVi": "常 (Thường) + 见 (gặp)",
+    "usageNoteVi": "Tính từ tả trạng thái \"thường gặp\", thường đi kèm 很/太/真 và không chèn 是 ở giữa. Vd: 你常见到她吗？ (Bạn có hay gặp cô ấy không?)."
   },
   {
     "id": "w4-113",
@@ -2622,7 +2952,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Lâu Thê",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "楼 (tầng) + 梯 (Thê)",
+    "usageNoteVi": "Dùng gọi \"cầu thang\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 再走一步的话，你就已经跌下楼梯了。 (Bước thêm bước nữa là bạn ngã xuống cầu thang rồi.)."
   },
   {
     "id": "w4-114",
@@ -2646,7 +2979,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Thân Cao",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "身 (Thân) + 高 (Cao)",
+    "usageNoteVi": "Chỉ hành động \"chiều cao cơ thể\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 这个班的女生平均身高超过了155公分。 (Chiều cao trung bình của nữ sinh trong lớp này vượt quá)."
   },
   {
     "id": "w4-115",
@@ -2669,7 +3005,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Cao Tốc Công Lộ",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "高 (Cao) + 速 (Tốc) + 公 (Công) + 路 (đường)",
+    "usageNoteVi": "Dùng gọi \"đường cao tốc\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 我们在高速公路上开车。 (Chúng mình đang lái xe trên đường cao tốc.)."
   },
   {
     "id": "w4-116",
@@ -2693,7 +3032,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Khởi Phi",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "起 (đứng lên) + 飞 (bay)",
+    "usageNoteVi": "Dùng nói việc \"cất cánh\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 飞往北京的飞机就要起飞了。 (Máy bay đến Bắc Kinh sắp cất cánh.)."
   },
   {
     "id": "w4-117",
@@ -2717,7 +3059,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Võng Cầu",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "网 (Võng) + 球 (quả bóng)",
+    "usageNoteVi": "Danh từ chỉ \"quần vợt\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 我是网球俱乐部的会员。 (Mình là thành viên câu lạc bộ quần vợt.)."
   },
   {
     "id": "w4-118",
@@ -2741,7 +3086,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Quần Tử",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "裙 (Quần) + 子 (con)",
+    "usageNoteVi": "Từ gọi tên \"váy\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 这顶红帽子很衬她的裙子。 (Chiếc mũ đỏ này rất hợp với chiếc váy của cô ấy.)."
   },
   {
     "id": "w4-119",
@@ -2765,7 +3113,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Hương Tiêu",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "香 (Hương) + 蕉 (Tiêu)",
+    "usageNoteVi": "Từ gọi tên \"chuối\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 你已经吃过香蕉挞了吗？ (Bạn đã ăn bánh tart chuối chưa?)."
   },
   {
     "id": "w4-120",
@@ -2789,7 +3140,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Đại Y",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "大 (to) + 衣 (Y)",
+    "usageNoteVi": "Danh từ chỉ \"áo khoác dài\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 那个穿棕色大衣的女人是谁？ (Người phụ nữ mặc áo khoác màu nâu đó là ai?)."
   },
   {
     "id": "w4-121",
@@ -2812,7 +3166,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Phát Thiêu",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "发 (gửi đi) + 烧 (Thiêu)",
+    "usageNoteVi": "Chỉ hành động \"sốt\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 我咳嗽，还有点发烧。 (Mình bị ho và hơi sốt nữa.)."
   },
   {
     "id": "w4-122",
@@ -2835,7 +3192,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Toàn Trường",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "全 (Toàn) + 场 (Trường)",
+    "usageNoteVi": "Danh từ chỉ \"toàn hội trường\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 全场观众都站起来了。 (Tất cả khán giả đều đứng dậy rồi.)."
   },
   {
     "id": "w4-123",
@@ -2858,7 +3218,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Tương Tử",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "箱 (Tương) + 子 (con)",
+    "usageNoteVi": "Danh từ chỉ \"vali\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 这个箱子沉得过分了。 (Cái hòm này quá nặng.)."
   },
   {
     "id": "w4-124",
@@ -2882,7 +3245,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Học Kỳ",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "学 (Học) + 期 (Kỳ)",
+    "usageNoteVi": "Động từ diễn tả hành động \"học kỳ\", phủ định bằng 不 hoặc 没 phía trước. Vd: 这个学期我们有很多考试。 (Học kỳ này chúng mình có rất nhiều kỳ thi.)."
   },
   {
     "id": "w4-125",
@@ -2905,7 +3271,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Lộ Biên",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "路 (đường) + 边 (bên)",
+    "usageNoteVi": "Danh từ chỉ \"lề đường\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 他把车停在路边。 (Bạn ấy đỗ xe ở bên đường.)."
   },
   {
     "id": "w4-126",
@@ -2929,7 +3298,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Nan Đề",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "难 (khó) + 题 (đề thi)",
+    "usageNoteVi": "Từ gọi tên \"bài toán khó\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我们应该同事好好合作，不要老师给人家出难题。 (Chúng ta nên hợp tác tốt với đồng nghiệp)."
   },
   {
     "id": "w4-127",
@@ -2952,7 +3324,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Cộng Hữu",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "共 (Cộng) + 有 (có)",
+    "usageNoteVi": "Động từ diễn tả hành động \"có tổng cộng\", phủ định bằng 不 hoặc 没 phía trước. Vd: 一共有十多个学生。 (Tổng cộng có hơn chục học sinh.)."
   },
   {
     "id": "w4-128",
@@ -2975,7 +3350,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Cán Ma",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "干 (làm) + 吗 (không?)",
+    "usageNoteVi": "Động từ diễn tả hành động \"làm gì thế\", phủ định bằng 不 hoặc 没 phía trước. Vd: 爸爸，你在干吗？ (Bố ơi, bố đang làm gì thế?)."
   },
   {
     "id": "w4-129",
@@ -2998,7 +3376,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Tản",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Tản\", bộ 人 — nhân (người)",
+    "usageNoteVi": "Dùng gọi \"cái ô\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 我丢了我的伞。 (Mình mất ô rồi.)."
   },
   {
     "id": "w4-130",
@@ -3022,7 +3403,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Phóng Giá",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "放 (đặt) + 假 (Giá)",
+    "usageNoteVi": "Chỉ hành động \"nghỉ hè\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 我们希望在放假前做完了工作。 (Chúng mình hy vọng hoàn thành công việc trước khi nghỉ)."
   },
   {
     "id": "w4-131",
@@ -3045,7 +3429,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Lộ Khẩu",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "路 (đường) + 口 (miệng)",
+    "usageNoteVi": "Danh từ chỉ \"ngã tư\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 在十字路口右转。 (Rẽ phải ở ngã tư.)."
   },
   {
     "id": "w4-132",
@@ -3069,7 +3456,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Hữu Danh",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Tính từ",
+    "literalVi": "有 (có) + 名 (tên)",
+    "usageNoteVi": "Tả tính chất \"nổi tiếng\"; khi đứng trước danh từ thường nối bằng 的. Vd: 毕加索是个有名的艺术家。 (Picasso là một nghệ sĩ nổi tiếng.)."
   },
   {
     "id": "w4-133",
@@ -3093,7 +3483,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Đả Tảo",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "打 (tá) + 扫 (quét)",
+    "usageNoteVi": "Chỉ hành động \"dọn dẹp\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 汤姆说他打扫屋子打扫了一天。 (Tom nói cậu ấy đã dọn dẹp nhà cửa suốt cả ngày.)."
   },
   {
     "id": "w4-134",
@@ -3116,7 +3509,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Đông Bắc",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "东 (phía đông) + 北 (phía bắc)",
+    "usageNoteVi": "Từ gọi tên \"Đông Bắc\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我老家在东北。 (Quê nhà mình ở Đông Bắc.)."
   },
   {
     "id": "w4-135",
@@ -3139,7 +3535,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Trung Bộ",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "中 (Trung) + 部 (Bộ)",
+    "usageNoteVi": "Dùng gọi \"miền Trung\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 他们住在国家中部。 (Họ sống ở miền Trung đất nước.)."
   },
   {
     "id": "w4-136",
@@ -3162,7 +3561,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Nhận Xuất",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "认 (Nhận) + 出 (ra)",
+    "usageNoteVi": "Dùng nói việc \"nhận ra\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 我一眼就认出了你。 (Mình nhìn cái là nhận ra bạn ngay.)."
   },
   {
     "id": "w4-137",
@@ -3185,7 +3587,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Khả Lạc",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Tính từ",
+    "literalVi": "可 (có thể) + 乐 (vui vẻ)",
+    "usageNoteVi": "Tính từ tả trạng thái \"coca cola\", thường đi kèm 很/太/真 và không chèn 是 ở giữa. Vd: :我喜欢喝冰可乐。 (Mình thích uống coca lạnh.)."
   },
   {
     "id": "w4-138",
@@ -3209,7 +3614,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Bình Tử",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "瓶 (Bình) + 子 (con)",
+    "usageNoteVi": "Từ gọi tên \"cái chai\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 这个瓶子可以装两升热水。 (Cái bình này có thể chứa hai lít nước nóng.)."
   },
   {
     "id": "w4-139",
@@ -3232,7 +3640,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Phục Tập",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "复 (Phục) + 习 (Tập)",
+    "usageNoteVi": "Động từ diễn tả hành động \"ôn tập\", phủ định bằng 不 hoặc 没 phía trước. Vd: 我会尽量不打扰你复习。 (Tôi sẽ cố không quấy rầy bạn học hành.)."
   },
   {
     "id": "w4-140",
@@ -3255,7 +3666,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Ca Mê",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "歌 (bài hát) + 迷 (Mê)",
+    "usageNoteVi": "Danh từ chỉ \"fan ca nhạc\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 现场有很多歌迷。 (Hiện trường có rất nhiều fan ca nhạc.)."
   },
   {
     "id": "w4-141",
@@ -3279,7 +3693,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Tiểu Khu",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "小 (nhỏ) + 区 (Khu)",
+    "usageNoteVi": "Từ gọi tên \"khu 1chung cư\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 他很快便与小区里新来的男孩交上了朋友。 (Cậu ấy nhanh chóng kết bạn với cậu bé mới chuyển đến kh)."
   },
   {
     "id": "w4-142",
@@ -3303,7 +3720,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Giải Khai",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "解 (Giải) + 开 (mở)",
+    "usageNoteVi": "Động từ diễn tả hành động \"cởi ra\", phủ định bằng 不 hoặc 没 phía trước. Vd: 要解开谋杀背后潜藏之谜！ (Hãy giải mã bí ẩn ẩn giấu đằng sau vụ án mạng!)."
   },
   {
     "id": "w4-143",
@@ -3327,7 +3747,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Hộ Chiếu",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "护 (Hộ) + 照 (Chiếu)",
+    "usageNoteVi": "Dùng gọi \"hộ chiếu\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 我需要你的护照和三张照片。 (Mình cần hộ chiếu và ba tấm ảnh của bạn.)."
   },
   {
     "id": "w4-144",
@@ -3350,7 +3773,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Nhĩ Cơ",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "耳 (Nhĩ) + 机 (Cơ)",
+    "usageNoteVi": "Dùng gọi \"tai nghe\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 保镖戴着耳机。 (Vệ sĩ đang đeo tai nghe.)."
   },
   {
     "id": "w4-145",
@@ -3373,7 +3799,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Sơ Trung",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "初 (Sơ) + 中 (Trung)",
+    "usageNoteVi": "Danh từ chỉ \"trung học cơ sở\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 我不是个初中生。 (Mình không phải là học sinh cấp hai.)."
   },
   {
     "id": "w4-146",
@@ -3396,7 +3825,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Phóng Học",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "放 (đặt) + 学 (Học)",
+    "usageNoteVi": "Từ gọi tên \"tan học\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 她放学后打网球。 (Cô ấy chơi quần vợt sau khi tan học.)."
   },
   {
     "id": "w4-147",
@@ -3420,7 +3852,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Họa Gia",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "画 (vẽ) + 家 (nhà)",
+    "usageNoteVi": "Từ gọi tên \"họa sĩ\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 她不但是一个演员，她还曾是一个著名的画家。 (Cô ấy không chỉ là diễn viên mà từng là họa sĩ nổi tiến)."
   },
   {
     "id": "w4-148",
@@ -3443,7 +3878,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Tây Nam",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "西 (phía tây) + 南 (phía nam)",
+    "usageNoteVi": "Từ gọi tên \"Tây Nam\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 那座山在城市西南。 (Ngọn núi đó ở phía tây nam thành phố.)."
   },
   {
     "id": "w4-149",
@@ -3466,7 +3904,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Tây Bắc",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "西 (phía tây) + 北 (phía bắc)",
+    "usageNoteVi": "Dùng gọi \"Tây Bắc\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 我们打算去西北旅游。 (Chúng mình dự định đi du lịch Tây Bắc.)."
   },
   {
     "id": "w4-150",
@@ -3489,7 +3930,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Vệ Sinh Gian",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "卫 (Vệ) + 生 (Sinh) + 间 (Gian)",
+    "usageNoteVi": "Từ gọi tên \"phòng vệ sinh\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 母亲让我打扫卫生间。 (Mẹ bảo mình dọn dẹp nhà vệ sinh.)."
   },
   {
     "id": "w4-151",
@@ -3512,7 +3956,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Xuất Viện",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "出 (ra) + 院 (sân)",
+    "usageNoteVi": "Danh từ chỉ \"xuất viện\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 他今天终于出院了。 (Hôm nay bạn ấy cuối cùng cũng xuất viện rồi.)."
   },
   {
     "id": "w4-152",
@@ -3536,7 +3983,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Bán Thiên",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Số từ",
+    "literalVi": "半 (nửa) + 天 (ngày)",
+    "usageNoteVi": "Dùng đếm số lượng hoặc thứ tự \"nửa ngày\", thường đi cùng lượng từ trước danh từ. Vd: 他给我解释了半天，但我还是不明白。 (Cậu ấy giải thích cho mình cả buổi nhưng mình vẫn không)."
   },
   {
     "id": "w4-153",
@@ -3559,7 +4009,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Thượng Y",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "上 (lên) + 衣 (Y)",
+    "usageNoteVi": "Từ gọi tên \"áo khoác\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 这件上衣很好看。 (Chiếc áo mặc bên trên này rất đẹp.)."
   },
   {
     "id": "w4-154",
@@ -3582,7 +4035,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Kiến Thành",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "建 (Kiến) + 成 (Thành)",
+    "usageNoteVi": "Chỉ hành động \"xây dựng xong\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 罗马不是一天建成的。 (Roma không thể được xây dựng trong một ngày.)."
   },
   {
     "id": "w4-155",
@@ -3605,7 +4061,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Nhất Phương Diện",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Số từ",
+    "literalVi": "一 (một) + 方 (Phương) + 面 (mặt)",
+    "usageNoteVi": "Dùng đếm số lượng hoặc thứ tự \"một mặt\", thường đi cùng lượng từ trước danh từ. Vd: 一方面是为了省钱。 (Một mặt là để tiết kiệm tiền.)."
   },
   {
     "id": "w4-156",
@@ -3628,7 +4087,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Niên Cấp",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Tính từ",
+    "literalVi": "年 (năm) + 级 (Cấp)",
+    "usageNoteVi": "Tả tính chất \"khối lớp\"; khi đứng trước danh từ thường nối bằng 的. Vd: 我弟弟上三年级了。 (Em trai mình học lớp ba rồi.)."
   },
   {
     "id": "w4-157",
@@ -3652,7 +4114,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Ban Gia",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "搬 (dọn) + 家 (nhà)",
+    "usageNoteVi": "Động từ diễn tả hành động \"dọn nhà\", phủ định bằng 不 hoặc 没 phía trước. Vd: 下这么大的雨，也帮我们搬家，他人真好！ (Mưa to thế này mà vẫn giúp chúng mình chuyển nhà)."
   },
   {
     "id": "w4-158",
@@ -3676,7 +4141,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Bút Ký",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "笔 (Bút) + 记 (ghi nhớ)",
+    "usageNoteVi": "Từ gọi tên \"ghi chép\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 他把这记在他的笔记本上。 (Cậu ấy đã ghi việc này vào sổ tay.)."
   },
   {
     "id": "w4-159",
@@ -3700,7 +4168,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Ngoại Địa",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "外 (ngoài) + 地 (đất)",
+    "usageNoteVi": "Danh từ chỉ \"ngoại tỉnh\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 每个队都无一例外地被打败了。 (Mọi đội bóng đều bị đánh bại không ngoại lệ.)."
   },
   {
     "id": "w4-160",
@@ -3723,7 +4194,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Hưu Giá",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "休 (Hưu) + 假 (Giá)",
+    "usageNoteVi": "Dùng nói việc \"nghỉ phép\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 2月我们有个短期休假。 (Tháng hai chúng mình có một kỳ nghỉ ngắn ngày.)."
   },
   {
     "id": "w4-161",
@@ -3746,7 +4220,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Tiền Thiên",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "前 (trước) + 天 (ngày)",
+    "usageNoteVi": "Dùng gọi \"hôm kia\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 前天，他们离开了那儿。 (Hôm kia họ đã rời khỏi đó.)."
   },
   {
     "id": "w4-162",
@@ -3769,7 +4246,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Cân",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Lượng từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Cân\", bộ 斤 — cân (rìu, trọng lượng)",
+    "usageNoteVi": "Đặt giữa số từ hoặc 这/那 và danh từ khi đếm theo đơn vị \"cân\". Vd: 我想要两公斤苹果。 (Mình muốn mua hai ký táo.)."
   },
   {
     "id": "w4-163",
@@ -3793,7 +4273,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Thế Giới Bôi",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "世 (Thế) + 界 (Giới) + 杯 (ly)",
+    "usageNoteVi": "Danh từ chỉ \"World Cup\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 谁也不工作。大家在看世界杯。 (Chẳng ai làm việc cả. Mọi người đang xem World Cup.)."
   },
   {
     "id": "w4-164",
@@ -3816,7 +4299,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Quá Tiết",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "过 (đã từng) + 节 (Tiết)",
+    "usageNoteVi": "Chỉ hành động \"ăn Tết\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 大家一起快乐过节。 (Mọi người cùng nhau vui vẻ đón lễ.)."
   },
   {
     "id": "w4-165",
@@ -3839,7 +4325,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Biến Vi",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "变 (thay đổi) + 为 (vì)",
+    "usageNoteVi": "Động từ diễn tả hành động \"biến thành\", phủ định bằng 不 hoặc 没 phía trước. Vd: 水沸腾后变为蒸汽。 (Nước sôi sẽ biến thành hơi nước.)."
   },
   {
     "id": "w4-166",
@@ -3863,7 +4352,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Bưu Tương",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "邮 (Bưu) + 箱 (Tương)",
+    "usageNoteVi": "Danh từ chỉ \"hòm thư\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 把这张邮票贴在明信片上，然后投到邮箱里。 (Dán con tem này lên bưu thiếp rồi thả vào hòm thư nhé.)."
   },
   {
     "id": "w4-167",
@@ -3887,7 +4379,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Vãn Điểm",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "晚 (muộn) + 点 (giờ)",
+    "usageNoteVi": "Danh từ chỉ \"chậm giờ\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 我现在在上班，所以晚点打给你。 (Mình đang đi làm nên lát nữa sẽ gọi lại cho bạn.)."
   },
   {
     "id": "w4-168",
@@ -3911,7 +4406,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Chiếu Tướng",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Phó từ",
+    "literalVi": "照 (Chiếu) + 相 (Tướng)",
+    "usageNoteVi": "Đặt trước động từ hoặc tính từ để bổ sung ý \"chụp ảnh\" cho câu. Vd: 这个照相机是德国制造的。 (Cái máy ảnh này được sản xuất tại Đức.)."
   },
   {
     "id": "w4-169",
@@ -3934,7 +4432,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Động Vật Viên",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "动 (chuyển động) + 物 (Vật) + 园 (vườn)",
+    "usageNoteVi": "Danh từ chỉ \"sở thú\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 公园里有动物园吗？ (Trong công viên có sở thú không?)."
   },
   {
     "id": "w4-170",
@@ -3958,7 +4459,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Bàn Tử",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "盘 (Bàn) + 子 (con)",
+    "usageNoteVi": "Dùng gọi \"cái đĩa\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 请拿一个新的盘子给我并把这个脏的拿走. (Lấy cho mình chiếc đĩa mới và mang chiếc bẩn đi giúp nh)."
   },
   {
     "id": "w4-171",
@@ -3981,7 +4485,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Thảo Địa",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "草 (cỏ) + 地 (đất)",
+    "usageNoteVi": "Danh từ chỉ \"bãi cỏ\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 她在草地上躺了下来。 (Cô ấy nằm dài trên bãi cỏ.)."
   },
   {
     "id": "w4-172",
@@ -4005,7 +4512,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Tây Qua",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "西 (phía tây) + 瓜 (Qua)",
+    "usageNoteVi": "Danh từ chỉ \"dưa hấu\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 我从没见过那么大的西瓜！ (Mình chưa từng thấy quả dưa hấu nào to thế!)."
   },
   {
     "id": "w4-173",
@@ -4029,7 +4539,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Duyên Bút",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "铅 (Duyên) + 笔 (Bút)",
+    "usageNoteVi": "Từ gọi tên \"bút chì\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我能用一下你的铅笔吗？ (Mình mượn bút chì của bạn một chút được không?)."
   },
   {
     "id": "w4-174",
@@ -4052,7 +4565,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Nhận Đắc",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "认 (Nhận) + 得 (trợ từ kết cấu)",
+    "usageNoteVi": "Động từ diễn tả hành động \"nhận ra\", phủ định bằng 不 hoặc 没 phía trước. Vd: 你还认得我吗？ (Bạn còn nhận ra mình không?)."
   },
   {
     "id": "w4-175",
@@ -4075,7 +4591,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Quan Cơ",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "关 (đóng) + 机 (Cơ)",
+    "usageNoteVi": "Danh từ chỉ \"tắt nguồn\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 上课时请把手机关机。 (Lên lớp xin hãy tắt nguồn điện thoại.)."
   },
   {
     "id": "w4-176",
@@ -4098,7 +4617,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Thôi Khai",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "推 (Thôi) + 开 (mở)",
+    "usageNoteVi": "Chỉ hành động \"đẩy ra\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 汤姆试着把门推开。 (Tom thử đẩy cửa ra.)."
   },
   {
     "id": "w4-177",
@@ -4121,7 +4643,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Đoản Khố",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "短 (ngắn) + 裤 (Khố)",
+    "usageNoteVi": "Danh từ chỉ \"quần đùi\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 夏天穿短裤很凉快。 (Mùa hè mặc quần đùi rất mát mẻ.)."
   },
   {
     "id": "w4-178",
@@ -4144,7 +4669,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Hậu Thiên",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "后 (sau) + 天 (ngày)",
+    "usageNoteVi": "Danh từ chỉ \"ngày kia\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 请后天来吧。 (Hôm kia hãy đến nhé.)."
   },
   {
     "id": "w4-179",
@@ -4167,7 +4695,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Khát",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Tính từ",
+    "literalVi": "Chữ đơn âm Hán-Việt \"Khát\", bộ 氵 — chấm thủy (chất lỏng)",
+    "usageNoteVi": "Tính từ tả trạng thái \"khát\", thường đi kèm 很/太/真 và không chèn 是 ở giữa. Vd: 世界所有人都渴望和平。 (Tất cả mọi người trên thế giới đều khao khát hòa bình.)."
   },
   {
     "id": "w4-180",
@@ -4190,7 +4721,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Trường Thành",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "长 (dài) + 城 (Thành)",
+    "usageNoteVi": "Từ gọi tên \"Vạn Lý Trường Thành\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我们一起去爬长城吧。 (Chúng mình cùng đi leo Vạn Lý Trường Thành nhé.)."
   },
   {
     "id": "w4-181",
@@ -4213,7 +4747,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Thường Dụng",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Tính từ",
+    "literalVi": "常 (Thường) + 用 (dùng)",
+    "usageNoteVi": "Dùng miêu tả đặc điểm \"thông dụng\", đặt sau chủ ngữ kèm từ chỉ mức độ như 很. Vd: 这是日常常用语。 (Đây là câu nói thông dụng hàng ngày.)."
   },
   {
     "id": "w4-182",
@@ -4237,7 +4774,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Điện Tử Bưu Kiện",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "电 (Điện) + 子 (con) + 邮 (Bưu) + 件 (cái)",
+    "usageNoteVi": "Từ gọi tên \"thư điện tử\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我只想查一下我的电子邮件。 (Mình chỉ muốn kiểm tra email thôi.)."
   },
   {
     "id": "w4-183",
@@ -4260,7 +4800,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Thỉnh Khách",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "请 (xin mời) + 客 (Khách)",
+    "usageNoteVi": "Động từ diễn tả hành động \"đãi khách\", phủ định bằng 不 hoặc 没 phía trước. Vd: 今天我来请客吃饭。 (Hôm nay mình mời cơm đãi khách.)."
   },
   {
     "id": "w4-184",
@@ -4283,7 +4826,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Thỉnh Giá",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "请 (xin mời) + 假 (Giá)",
+    "usageNoteVi": "Động từ diễn tả hành động \"xin nghỉ phép\", phủ định bằng 不 hoặc 没 phía trước. Vd: 他因病向老师请假。 (Bạn ấy vì ốm nên xin nghỉ phép cô giáo.)."
   },
   {
     "id": "w4-185",
@@ -4306,7 +4852,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Sấn Y",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "衬 (Sấn) + 衣 (Y)",
+    "usageNoteVi": "Từ gọi tên \"áo sơ mi\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 你衬衣的纽扣快掉了。 (Cúc áo sơ mi của bạn sắp rơi ra kìa.)."
   },
   {
     "id": "w4-186",
@@ -4330,7 +4879,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Tẩy Y Cơ",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "洗 (giặt) + 衣 (Y) + 机 (Cơ)",
+    "usageNoteVi": "Danh từ chỉ \"máy giặt\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 因为我家没有洗衣机，我必须去洗衣房洗衣服。 (Vì nhà mình không có máy giặt nên mình phải đến phòng g)."
   },
   {
     "id": "w4-187",
@@ -4354,7 +4906,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Cú Tử",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "句 (câu) + 子 (con)",
+    "usageNoteVi": "Danh từ chỉ \"câu văn\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 你可不可以帮我把这些句子翻译成中文？ (Bạn có thể giúp mình dịch những câu này sang tiếng Trun)."
   },
   {
     "id": "w4-188",
@@ -4378,7 +4933,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Ban Cấp",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "班 (lớp) + 级 (Cấp)",
+    "usageNoteVi": "Danh từ chỉ \"lớp học\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 控制一个班级需要你做老师的所有技能。 (Quản lý một lớp học đòi hỏi tất cả kỹ năng làm giáo viê)."
   },
   {
     "id": "w4-189",
@@ -4401,7 +4959,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Khoái Tử",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "筷 (Khoái) + 子 (con)",
+    "usageNoteVi": "Từ gọi tên \"đũa\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我们用筷子，不用刀叉。 (Chúng mình dùng đũa, không dùng dao nĩa.)."
   },
   {
     "id": "w4-190",
@@ -4424,7 +4985,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Đông Nam",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "东 (phía đông) + 南 (phía nam)",
+    "usageNoteVi": "Danh từ chỉ \"đông nam\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 学校在公园的东南方向。 (Trường học nằm ở hướng đông nam công viên.)."
   },
   {
     "id": "w4-191",
@@ -4448,7 +5012,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Nan Khán",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "难 (khó) + 看 (nhìn)",
+    "usageNoteVi": "Chỉ hành động \"xấu xí\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 她穿着一条很难看的裙子。 (Cô ấy mặc một chiếc váy rất xấu.)."
   },
   {
     "id": "w4-192",
@@ -4471,7 +5038,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Ngoại Ngữ",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "外 (ngoài) + 语 (Ngữ)",
+    "usageNoteVi": "Dùng gọi \"ngoại ngữ\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 你们对外语感兴趣吗？ (Các bạn có hứng thú với ngoại ngữ không?)."
   },
   {
     "id": "w4-193",
@@ -4495,7 +5065,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Nhất Khối Nhi",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Phó từ",
+    "literalVi": "一 (một) + 块 (tệ) + 儿 (uốn lưỡi)",
+    "usageNoteVi": "Đặt trước động từ hoặc tính từ để bổ sung ý \"cùng nhau\" cho câu. Vd: 我们一块儿去吃火锅吧。 (Chúng mình cùng nhau đi ăn lẩu nhé.)."
   },
   {
     "id": "w4-194",
@@ -4518,7 +5091,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Đại Sứ Quán",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "大 (to) + 使 (Sứ) + 馆 (Quán)",
+    "usageNoteVi": "Danh từ chỉ \"đại sứ quán\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 我去大使馆办签证。 (Mình đến đại sứ quán làm visa.)."
   },
   {
     "id": "w4-195",
@@ -4541,7 +5117,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Cảm Hứng Thú",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "感 (Cảm) + 兴 (Hứng) + 趣 (Thú)",
+    "usageNoteVi": "Từ gọi tên \"có hứng thú\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 你们对外语感兴趣吗？ (Các bạn có hứng thú với ngoại ngữ không?)."
   },
   {
     "id": "w4-196",
@@ -4564,7 +5143,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Phân Tổ",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "分 (chia) + 组 (Tổ)",
+    "usageNoteVi": "Chỉ hành động \"chia nhóm\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 老师让大家分组讨论。 (Thầy giáo bảo mọi người chia nhóm thảo luận.)."
   },
   {
     "id": "w4-197",
@@ -4588,7 +5170,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Vận Động Hội",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "运 (Vận) + 动 (chuyển động) + 会 (biết)",
+    "usageNoteVi": "Dùng gọi \"hội thao\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 简在运动会之前把头发剃短了。 (Jane đã cắt ngắn tóc trước Đại hội thể thao.)."
   },
   {
     "id": "w4-198",
@@ -4611,7 +5196,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Khai Hoa",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "开 (mở) + 花 (Hoa)",
+    "usageNoteVi": "Danh từ chỉ \"nở hoa\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 春天的桃花都开了。 (Hoa đào mùa xuân đều nở hoa rồi.)."
   },
   {
     "id": "w4-199",
@@ -4635,7 +5223,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Tứ Quý",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Số từ",
+    "literalVi": "四 (bốn) + 季 (mùa)",
+    "usageNoteVi": "Dùng đếm số lượng hoặc thứ tự \"bốn mùa\", thường đi cùng lượng từ trước danh từ. Vd: 一年四季中我最喜欢春天了。 (Trong bốn mùa, mình thích nhất là mùa xuân.)."
   },
   {
     "id": "w4-200",
@@ -4659,7 +5250,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Đại Biểu Đoàn",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "代 (Đại) + 表 (Biểu) + 团 (Đoàn)",
+    "usageNoteVi": "Từ gọi tên \"đoàn đại biểu\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 请问你们几位是美国贸易代表团的吗？ (Xin hỏi các bạn có phải là thành viên phái đoàn thương)."
   },
   {
     "id": "w4-201",
@@ -4682,7 +5276,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Khai Cơ",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "开 (mở) + 机 (Cơ)",
+    "usageNoteVi": "Dùng gọi \"bật nguồn\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 按下这个键就可以开机。 (Bấm nút này là có thể bật nguồn.)."
   },
   {
     "id": "w4-202",
@@ -4705,7 +5302,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Nha Loát",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "牙 (răng) + 刷 (chải)",
+    "usageNoteVi": "Dùng nói việc \"bàn chải đánh răng\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 把你的牙刷干净。 (Bạn hãy đánh răng cho sạch nhé.)."
   },
   {
     "id": "w4-203",
@@ -4728,7 +5328,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Khóa Bản",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "课 (tiết học) + 本 (gốc)",
+    "usageNoteVi": "Danh từ chỉ \"sách giáo khoa\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 把你的课本翻到第十页。 (Bạn lật sách giáo khoa sang trang 10 đi.)."
   },
   {
     "id": "w4-204",
@@ -4751,7 +5354,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Khoáng Tuyền Thủy",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "矿 (Khoáng) + 泉 (Tuyền) + 水 (nước)",
+    "usageNoteVi": "Danh từ chỉ \"nước khoáng\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 我买了一瓶矿泉水。 (Mình đã mua một chai nước khoáng.)."
   },
   {
     "id": "w4-205",
@@ -4774,7 +5380,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Tố Khách",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "做 (làm) + 客 (Khách)",
+    "usageNoteVi": "Động từ diễn tả hành động \"làm khách\", phủ định bằng 不 hoặc 没 phía trước. Vd: 欢迎周末来我家做客。 (Hoan nghênh cuối tuần đến nhà mình làm khách.)."
   },
   {
     "id": "w4-206",
@@ -4798,7 +5407,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Sở Trưởng",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "所 (Sở) + 长 (dài)",
+    "usageNoteVi": "Danh từ chỉ \"sở trường\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 这是我们所长的办公室。 (Đây là văn phòng sở trưởng của chúng mình.)."
   },
   {
     "id": "w4-207",
@@ -4821,7 +5433,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Phiếu Giá",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "票 (vé) + 价 (Giá)",
+    "usageNoteVi": "Dùng gọi \"giá vé\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 这张电影票价很便宜。 (Giá vé xem phim này rất rẻ.)."
   },
   {
     "id": "w4-208",
@@ -4844,7 +5459,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Tự Điển",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "字 (chữ) + 典 (Điển)",
+    "usageNoteVi": "Dùng gọi \"tự điển\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 这是我的字典。 (Đây là từ điển của tôi.)."
   },
   {
     "id": "w4-209",
@@ -4867,7 +5485,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Hữu Đích Thị",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Cụm từ",
+    "literalVi": "有 (có) + 的 (của) + 是 (là)",
+    "usageNoteVi": "Cụm nói quen thuộc mang nghĩa \"có đầy\", dùng nguyên cụm trong hội thoại hằng ngày. Vd: 这里的苹果有的是。 (Táo ở đây có đầy, không thiếu.)."
   },
   {
     "id": "w4-210",
@@ -4890,7 +5511,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Bì Bao",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "皮 (Bì) + 包 (túi)",
+    "usageNoteVi": "Từ gọi tên \"túi da\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 她瘦得只剩皮包骨了。 (Cô ấy gầy chỉ còn da bọc xương.)."
   },
   {
     "id": "w4-211",
@@ -4914,7 +5538,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Công Tác Nhật",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "工 (Công) + 作 (Tác) + 日 (Nhật)",
+    "usageNoteVi": "Dùng gọi \"ngày làm việc\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 这间公司的工作日为星期一到星期五。 (Công ty này làm việc từ thứ Hai đến thứ Sáu.)."
   },
   {
     "id": "w4-212",
@@ -4938,7 +5565,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Liên Tục Kịch",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "连 (Liên) + 续 (Tục) + 剧 (Kịch)",
+    "usageNoteVi": "Dùng gọi \"phim truyền hình dài tập\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 他们今晚看了电视连续剧。 (Tối nay họ đã xem phim truyền hình dài tập.)."
   },
   {
     "id": "w4-213",
@@ -4961,7 +5591,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Hắc Bản",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "黑 (Hắc) + 板 (tấm)",
+    "usageNoteVi": "Danh từ chỉ \"bảng đen\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 安妮在黑板上写了些什么。 (Ann đã viết vài chữ lên bảng đen.)."
   },
   {
     "id": "w4-214",
@@ -4985,7 +5618,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Lưu Học",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "留 (Lưu) + 学 (Học)",
+    "usageNoteVi": "Động từ diễn tả hành động \"du học\", phủ định bằng 不 hoặc 没 phía trước. Vd: 我跟父母讲了留学的事情。 (Mình đã kể với bố mẹ chuyện đi du học.)."
   },
   {
     "id": "w4-215",
@@ -5008,7 +5644,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Thược Tử",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "勺 (Thược) + 子 (con)",
+    "usageNoteVi": "Từ gọi tên \"cái thìa\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 宝宝还不会使用勺子。 (Em bé vẫn chưa biết dùng thìa.)."
   },
   {
     "id": "w4-216",
@@ -5031,7 +5670,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Ngoại Mại",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "外 (ngoài) + 卖 (bán)",
+    "usageNoteVi": "Dùng nói việc \"đồ ăn mang đi\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 我们今天晚上吃外卖。 (Tối nay chúng mình ăn đồ ăn mang đi.)."
   },
   {
     "id": "w4-217",
@@ -5054,7 +5696,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Phương Tiện Diện",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "方 (Phương) + 便 (Tiện) + 面 (mặt)",
+    "usageNoteVi": "Dùng gọi \"mì tôm\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 我深夜经常吃方便面。 (Đêm khuya mình hay ăn mì tôm.)."
   },
   {
     "id": "w4-218",
@@ -5078,7 +5723,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Bạch Thái",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "白 (Bạch) + 菜 (món ăn)",
+    "usageNoteVi": "Danh từ chỉ \"cải thảo\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 姐姐在市场买了一点茄子、土豆、丝瓜和大白菜。 (Chị mua ít cà tím, khoai tây, mướp và cải thảo ở chợ.)."
   },
   {
     "id": "w4-219",
@@ -5102,7 +5750,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Vũ Mao Cầu",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "羽 (Vũ) + 毛 (lông) + 球 (quả bóng)",
+    "usageNoteVi": "Từ gọi tên \"cầu lông\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我以前常去打羽毛球，但现在不打了。 (Trước đây mình hay chơi cầu lông)."
   },
   {
     "id": "w4-220",
@@ -5125,7 +5776,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Nan Thính",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "难 (khó) + 听 (nghe)",
+    "usageNoteVi": "Động từ diễn tả hành động \"khó nghe\", phủ định bằng 不 hoặc 没 phía trước. Vd: 这首歌的名字真难听。 (Tên bài hát này nghe khó nghe thật.)."
   },
   {
     "id": "w4-221",
@@ -5148,7 +5802,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Tiền Niên",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "前 (trước) + 年 (năm)",
+    "usageNoteVi": "Danh từ chỉ \"năm kia\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 我前年去过北京。 (Mình từng đi Bắc Kinh năm kia.)."
   },
   {
     "id": "w4-222",
@@ -5172,7 +5829,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Từ Điển",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "词 (Từ) + 典 (Điển)",
+    "usageNoteVi": "Từ gọi tên \"từ điển\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 昨天你买了一本新出版的越南词典，是吗？ (Hôm qua anh mua được một quyển từ điển mới xuất bản phả)."
   },
   {
     "id": "w4-223",
@@ -5195,7 +5855,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Tích Cực Tính",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "积 (Tích) + 极 (cực kỳ) + 性 (Tính)",
+    "usageNoteVi": "Dùng gọi \"tính tích cực\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 大家的学习积极性很高。 (Tính tích cực học tập của mọi người rất cao.)."
   },
   {
     "id": "w4-224",
@@ -5218,7 +5881,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Lương Khoái",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Tính từ",
+    "literalVi": "凉 (Lương) + 快 (nhanh)",
+    "usageNoteVi": "Tính từ tả trạng thái \"mát mẻ\", thường đi kèm 很/太/真 và không chèn 是 ở giữa. Vd: 今天很凉快。 (Hôm nay trời mát mẻ lắm.)."
   },
   {
     "id": "w4-225",
@@ -5241,7 +5907,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Sơ Nhất",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "初 (Sơ) + 一 (một)",
+    "usageNoteVi": "Danh từ chỉ \"mùng một âm lịch\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 我妹妹今年上初一。 (Em gái mình năm nay học lớp bảy.)."
   },
   {
     "id": "w4-226",
@@ -5264,7 +5933,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Đại Hùng Miêu",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "大 (to) + 熊 (Hùng) + 猫 (con mèo)",
+    "usageNoteVi": "Danh từ chỉ \"gấu trúc lớn\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 动物园里有两只大熊猫。 (Trong vườn bách thú có hai con gấu trúc lớn.)."
   },
   {
     "id": "w4-227",
@@ -5288,7 +5960,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Lão Đầu Nhi",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "老 (già) + 头 (Đầu) + 儿 (uốn lưỡi)",
+    "usageNoteVi": "Danh từ chỉ \"ông già\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 那个老头儿每天都去公园散步。 (Ông già kia ngày nào cũng ra công viên đi dạo.)."
   },
   {
     "id": "w4-228",
@@ -5312,7 +5987,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Hoạch Thuyền",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "划 (Hoạch) + 船 (Thuyền)",
+    "usageNoteVi": "Chỉ hành động \"chèo thuyền\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 为了参加划船比赛，一支新的队伍组成了。 (Một đội mới đã được thành lập để tham gia cuộc đua thuy)."
   },
   {
     "id": "w4-229",
@@ -5335,7 +6013,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Vũ Y",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "雨 (mưa) + 衣 (Y)",
+    "usageNoteVi": "Từ gọi tên \"áo mưa\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 你出门记得带一件雨衣。 (Bạn ra ngoài nhớ mang theo một chiếc áo mưa.)."
   },
   {
     "id": "w4-230",
@@ -5359,7 +6040,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Lưu Học Sinh",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "留 (Lưu) + 学 (Học) + 生 (Sinh)",
+    "usageNoteVi": "Dùng gọi \"du học sinh\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 我们学校有很多外国留学生。 (Trường chúng mình có rất nhiều du học sinh nước ngoài.)."
   },
   {
     "id": "w4-231",
@@ -5382,7 +6066,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Giao Phí",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "交 (Giao) + 费 (Phí)",
+    "usageNoteVi": "Chỉ hành động \"đóng phí\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 你在网上交费很方便。 (Bạn nộp tiền trên mạng rất tiện lợi.)."
   },
   {
     "id": "w4-232",
@@ -5406,7 +6093,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Lương Thủy",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "凉 (Lương) + 水 (nước)",
+    "usageNoteVi": "Dùng gọi \"nước nguội\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 汤姆给自己浇凉水以清醒过来。 (Tom tự dội nước lạnh lên người cho tỉnh táo.)."
   },
   {
     "id": "w4-233",
@@ -5429,7 +6119,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Cao Thiết",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "高 (Cao) + 铁 (Thiết)",
+    "usageNoteVi": "Danh từ chỉ \"đường sắt cao tốc\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 坐高铁去上海快得很。 (Đi tàu cao tốc đến Thượng Hải nhanh lắm.)."
   },
   {
     "id": "w4-234",
@@ -5453,7 +6146,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Khóa Văn",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "课 (tiết học) + 文 (Văn)",
+    "usageNoteVi": "Từ gọi tên \"bài khóa\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我们已经有那篇课文了吗？ (Chúng mình có bài khóa đó chưa?)."
   },
   {
     "id": "w4-235",
@@ -5476,7 +6172,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Y Giá",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "衣 (Y) + 架 (Giá)",
+    "usageNoteVi": "Dùng gọi \"móc phơi quần áo\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 我需要几个衣架。 (Mình cần vài cái móc áo.)."
   },
   {
     "id": "w4-236",
@@ -5500,7 +6199,10 @@
     "topicId": 28,
     "ageBand": "7-11",
     "hanViet": "Ngoại Văn",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "外 (ngoài) + 文 (Văn)",
+    "usageNoteVi": "Từ gọi tên \"ngoại văn\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 她对阅读外文书很有兴趣。 (Bạn ấy rất có hứng thú đọc sách ngoại văn.)."
   },
   {
     "id": "w4-237",
@@ -5524,7 +6226,10 @@
     "topicId": 25,
     "ageBand": "7-11",
     "hanViet": "Khống Nhi",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "空 (Khống) + 儿 (uốn lưỡi)",
+    "usageNoteVi": "Dùng gọi \"thời gian rảnh\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 你今天下午有空儿吗？ (Chiều nay bạn có thời gian rảnh không?)."
   },
   {
     "id": "w4-238",
@@ -5548,7 +6253,10 @@
     "topicId": 26,
     "ageBand": "7-11",
     "hanViet": "Hậu Niên",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "后 (sau) + 年 (năm)",
+    "usageNoteVi": "Từ gọi tên \"năm kíp sau\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我们后年打算去日本旅行。 (Chúng mình dự định năm sau nữa sẽ đi du lịch Nhật Bản.)."
   },
   {
     "id": "w4-239",
@@ -5572,7 +6280,10 @@
     "topicId": 27,
     "ageBand": "7-11",
     "hanViet": "Liêu Thiên Nhi",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Động từ",
+    "literalVi": "聊 (trò chuyện) + 天 (ngày) + 儿 (uốn lưỡi)",
+    "usageNoteVi": "Chỉ hành động \"tán gẫu\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 他们在一边吃喝，一边聊天儿。 (Họ vừa ăn uống vừa trò chuyện.)."
   },
   {
     "id": "w4-240",
@@ -5594,7 +6305,10 @@
     "topicId": 28,
     "ageBand": "adult",
     "hanViet": "Hồng Tửu",
-    "falseFriendLevel": 0
+    "falseFriendLevel": 0,
+    "partOfSpeech": "Danh từ",
+    "literalVi": "红 (Hồng) + 酒 (rượu)",
+    "usageNoteVi": "Từ gọi tên \"rượu vang đỏ\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 鱼和红酒不相配。 (Cá và rượu vang đỏ không hợp nhau.)."
   },
   {
     "id": "w4-241",
@@ -5704,7 +6418,7 @@
     "radical": "见",
     "mnemonic": "Điểm nhìn (点) từ góc quan sát (观) của mỗi người = quan điểm!",
     "literalVi": "观 (quan sát) + 点 (điểm nhìn)",
-    "usageNoteVi": "表达观点 (bày tỏ quan điểm).",
+    "usageNoteVi": "Dùng gọi \"quan điểm\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 我想听听大家对这件事的观点。 (Mình muốn lắng nghe quan điểm của mọi người về việc này).",
     "partOfSpeech": "Danh từ",
     "examples": [
       {
@@ -5770,7 +6484,7 @@
     "radical": "讠",
     "mnemonic": "Dùng thay 我觉得 khi muốn trình bày quan điểm chín chắn, mạch lạc!",
     "literalVi": "认 (nhận định) + 为 (xem là)",
-    "usageNoteVi": "我认为… (Mình cho rằng…).",
+    "usageNoteVi": "Dùng nói việc \"cho rằng\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 我认为多听多说最有效。 (Mình cho rằng nghe nhiều nói nhiều là hiệu quả nhất.).",
     "partOfSpeech": "Động từ",
     "examples": [
       {
@@ -5835,7 +6549,7 @@
     "radical": "又",
     "mnemonic": "Trái nghĩa trực tiếp với 同意 (đồng ý)! Khi góp ý lịch sự nên nói 我不太同意.",
     "literalVi": "反 (ngược lại) + 对 (đối diện)",
-    "usageNoteVi": "表示反对 (bày tỏ phản đối).",
+    "usageNoteVi": "Dùng nói việc \"phản đối\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 我并不反对，只是想补充一点。 (Mình không phản đối đâu).",
     "partOfSpeech": "Động từ",
     "examples": [
       {
@@ -5903,7 +6617,7 @@
     "radical": "辶",
     "mnemonic": "有道理！(Yǒu dào lǐ! = Có lý quá!) — câu khen đồng tình cực hay!",
     "literalVi": "道 (con đường đúng đắn) + 理 (lý lẽ)",
-    "usageNoteVi": "说得很有道理 (nói rất có lý).",
+    "usageNoteVi": "Dùng gọi \"có lý\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 你说的很有道理！ (Bạn nói rất có lý!).",
     "partOfSpeech": "Danh từ",
     "examples": [
       {
@@ -5970,7 +6684,7 @@
     "radical": "木",
     "mnemonic": "Giấc mơ (梦) mình luôn ấp ủ trong tim (心 trong 想) = ước mơ!",
     "literalVi": "梦 (giấc mơ) + 想 (suy nghĩ, ước mong)",
-    "usageNoteVi": "实现梦想 (thực hiện ước mơ).",
+    "usageNoteVi": "Danh từ chỉ \"ước mơ\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 我的梦想是成为一名文化交流使者。 (Ước mơ của mình là trở thành cầu nối giao lưu văn hóa.).",
     "partOfSpeech": "Danh từ",
     "examples": [
       {
@@ -6073,7 +6787,7 @@
     "mnemonic": "Âm Hán-Việt chuẩn 'lý tưởng' — vừa là danh từ vừa là tính từ (rất lý tưởng)!",
     "literalVi": "理 (lý lẽ cao đẹp) + 想 (ước mong)",
     "usageNoteVi": "理想的工作 (công việc lý tưởng).",
-    "partOfSpeech": "Danh từ / Tính từ",
+    "partOfSpeech": "Danh từ",
     "examples": [
       {
         "hanzi": "小玲的理想是做教育科技产品。",
@@ -6139,7 +6853,7 @@
     "mnemonic": "Cả hai chữ đều có bộ lực (力) — dồn hết sức lực để tiến lên!",
     "literalVi": "努 (dốc sức) + 力 (sức lực)",
     "usageNoteVi": "努力学习 (nỗ lực học tập), 一起努力 (cùng cố gắng).",
-    "partOfSpeech": "Động từ / Tính từ",
+    "partOfSpeech": "Động từ",
     "examples": [
       {
         "hanzi": "为了梦想，我要更加努力！",
@@ -6271,7 +6985,7 @@
     "radical": "车",
     "mnemonic": "Đối lập với 硬件 (yìng jiàn = phần cứng)! 手机软件 = ứng dụng điện thoại.",
     "literalVi": "软 (mềm) + 件 (linh kiện/thành phần)",
-    "usageNoteVi": "学习软件 (ứng dụng học tập).",
+    "usageNoteVi": "Từ gọi tên \"phần mềm\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我每天都用这款软件学中文！ (Ngày nào mình cũng dùng ứng dụng này học tiếng Trung!).",
     "partOfSpeech": "Danh từ",
     "examples": [
       {
@@ -6405,7 +7119,7 @@
     "mnemonic": "Khởi đầu (发) rồi mở rộng không ngừng (展) = phát triển!",
     "literalVi": "发 (khởi phát) + 展 (mở rộng)",
     "usageNoteVi": "发展很快 (phát triển rất nhanh).",
-    "partOfSpeech": "Động từ / Danh từ",
+    "partOfSpeech": "Động từ",
     "examples": [
       {
         "hanzi": "人工智能近年来发展非常迅速。",
@@ -6439,7 +7153,7 @@
     "mnemonic": "Như hình với bóng (影) và tiếng vang (响) tạo nên sức ảnh hưởng!",
     "literalVi": "影 (bóng dáng) + 响 (tiếng vang)",
     "usageNoteVi": "对…有影响 (có ảnh hưởng đối với…).",
-    "partOfSpeech": "Động từ / Danh từ",
+    "partOfSpeech": "Động từ",
     "examples": [
       {
         "hanzi": "人工智能对生活有很大的积极影响。",
@@ -6507,7 +7221,7 @@
     "mnemonic": "Mở lời nhờ vả lịch sự: 麻烦你了！(Làm phiền bạn rồi!).",
     "literalVi": "Phiền toái nhỏ / lời nhờ vả lịch sự",
     "usageNoteVi": "Chữ 烦 đọc thanh nhẹ (má fan).",
-    "partOfSpeech": "Động từ / Tính từ",
+    "partOfSpeech": "Động từ",
     "examples": [
       {
         "hanzi": "不好意思，麻烦你帮我看一下行李。",
@@ -6607,7 +7321,7 @@
     "radical": "冫",
     "mnemonic": "Giữ cái đầu lạnh (冷) và tâm tĩnh lặng (静) khi gặp sự cố = bình tĩnh!",
     "literalVi": "冷 (mát lạnh, cái đầu lạnh 冫) + 静 (yên tĩnh)",
-    "usageNoteVi": "保持冷静 (giữ bình tĩnh).",
+    "usageNoteVi": "Tính từ tả trạng thái \"bình tĩnh\", thường đi kèm 很/太/真 và không chèn 是 ở giữa. Vd: 别慌，先冷静下来想办法！ (Đừng hoảng, cứ bình tĩnh lại nghĩ cách đã!).",
     "partOfSpeech": "Tính từ",
     "examples": [
       {

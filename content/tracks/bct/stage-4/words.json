@@ -56,7 +56,7 @@
       }
     ],
     "literalVi": "指 (chỉ tay) + 标 (mốc, chuẩn)",
-    "usageNoteVi": "Dùng với 完成： 完成指标。",
+    "usageNoteVi": "Dùng gọi \"chỉ tiêu\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 我们完成了本季度的指标。 (Chúng tôi đã hoàn thành chỉ tiêu của quý này.).",
     "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-420b082842f2.mp3",
     "ageBand": "adult",
@@ -118,7 +118,7 @@
       }
     ],
     "literalVi": "利 (lợi) + 润 (nhuận, trơn)",
-    "usageNoteVi": "利润 cao hay thấp tùy 成本。",
+    "usageNoteVi": "Từ gọi tên \"lợi nhuận\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 今年的利润增长了很多。 (Lợi nhuận năm nay tăng rất nhiều.).",
     "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-da5e0d4ba1e4.mp3",
     "ageBand": "adult",
@@ -150,7 +150,7 @@
       }
     ],
     "literalVi": "成 (thành) + 本 (vốn gốc)",
-    "usageNoteVi": "Hay đi với 高/低： 成本高、成本低。",
+    "usageNoteVi": "Danh từ chỉ \"chi phí\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 这个产品的成本不太高。 (Giá vốn của sản phẩm này không quá cao.).",
     "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-de04a1cc9d48.mp3",
     "ageBand": "adult",
@@ -182,7 +182,7 @@
     ],
     "literalVi": "调 (điều chỉnh) + 查 (tra xét)",
     "usageNoteVi": "调查市场、调查需求 là cụm rất hay dùng.",
-    "partOfSpeech": "Động từ / Danh từ",
+    "partOfSpeech": "Động từ",
     "audio": "audio/teacher-b3aaf79c1ce0.mp3",
     "ageBand": "adult",
     "hanViet": "Điều Tra",
@@ -212,7 +212,7 @@
       }
     ],
     "literalVi": "需 (cần) + 求 (mong cầu)",
-    "usageNoteVi": "需求大 = nhu cầu lớn.",
+    "usageNoteVi": "Dùng gọi \"nhu cầu\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 这里的需求很大。 (Nhu cầu ở đây rất lớn.).",
     "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-208d0d82fc36.mp3",
     "ageBand": "adult",
@@ -244,7 +244,7 @@
     ],
     "literalVi": "竞 (đua) + 争 (tranh)",
     "usageNoteVi": "竞争大 = cạnh tranh gay gắt.",
-    "partOfSpeech": "Động từ / Danh từ",
+    "partOfSpeech": "Động từ",
     "audio": "audio/teacher-8e84cb70184c.mp3",
     "ageBand": "adult",
     "hanViet": "Cạnh Tranh",
@@ -306,7 +306,7 @@
       }
     ],
     "literalVi": "商 (thương mại) + 机 (cơ hội)",
-    "usageNoteVi": "Thấy 商机 phải nắm ngay.",
+    "usageNoteVi": "Dùng gọi \"cơ hội kinh doanh\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 北方市场商机很多。 (Thị trường phía Bắc có rất nhiều cơ hội kinh doanh.).",
     "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-4060b241f1ad.mp3",
     "ageBand": "adult",
@@ -370,7 +370,7 @@
     ],
     "literalVi": "长 (dài) + 期 (kỳ)",
     "usageNoteVi": "Nhìn 长期 mới bền, không chỉ nhìn một 季度。",
-    "partOfSpeech": "Tính từ / Danh từ",
+    "partOfSpeech": "Tính từ",
     "audio": "audio/teacher-9e0efa16fb76.mp3",
     "ageBand": "adult",
     "hanViet": "Trường Kỳ",
@@ -434,7 +434,7 @@
       }
     ],
     "literalVi": "共 (cùng) + 赢 (thắng)",
-    "usageNoteVi": "Câu chốt đàm phán: 双方共赢。",
+    "usageNoteVi": "Dùng nói việc \"cùng thắng\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 长期合作，双方共赢。 (Hợp tác lâu dài, hai bên cùng thắng.).",
     "partOfSpeech": "Động từ",
     "audio": "audio/teacher-93d3a811e975.mp3",
     "ageBand": "adult",
@@ -467,7 +467,7 @@
       }
     ],
     "literalVi": "加 (thêm) + 深 (sâu)",
-    "usageNoteVi": "加深合作、加深了解 đều dùng được.",
+    "usageNoteVi": "Dùng nói việc \"làm sâu sắc thêm\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 明年我们还要加深合作。 (Năm sau chúng ta còn phải tăng cường hợp tác.).",
     "partOfSpeech": "Động từ",
     "audio": "audio/teacher-bc081e8dd58d.mp3",
     "ageBand": "adult",
@@ -529,7 +529,7 @@
       }
     ],
     "literalVi": "年 (năm) + 会 (buổi họp, tiệc)",
-    "usageNoteVi": "年会 có 颁奖 và 抽奖。",
+    "usageNoteVi": "Danh từ chỉ \"tiệc tất niên\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 年会晚上七点开始。 (Tiệc tất niên bắt đầu lúc bảy giờ tối.).",
     "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-edf88cc1f7ef.mp3",
     "ageBand": "adult",
@@ -561,7 +561,7 @@
       }
     ],
     "literalVi": "颁 (ban, trao) + 奖 (giải thưởng)",
-    "usageNoteVi": "Thường diễn ra ở 年会。",
+    "usageNoteVi": "Động từ diễn tả hành động \"trao giải\", phủ định bằng 不 hoặc 没 phía trước. Vd: 年会上先颁奖，再抽奖。 (Ở tiệc tất niên, trao giải trước, rồi bốc thăm.).",
     "partOfSpeech": "Động từ",
     "audio": "audio/teacher-bf16da438b79.mp3",
     "ageBand": "adult",
@@ -592,7 +592,7 @@
       }
     ],
     "literalVi": "抽 (rút, bốc) + 奖 (thưởng)",
-    "usageNoteVi": "Ai cũng hồi hộp lúc 抽奖。",
+    "usageNoteVi": "Động từ diễn tả hành động \"bốc thăm trúng thưởng\", phủ định bằng 不 hoặc 没 phía trước. Vd: 抽奖的时候大家很开心。 (Lúc bốc thăm trúng thưởng mọi người rất vui.).",
     "partOfSpeech": "Động từ",
     "audio": "audio/teacher-b8b7bb38ee69.mp3",
     "ageBand": "adult",

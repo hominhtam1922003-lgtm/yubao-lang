@@ -1,0 +1,41 @@
+{
+  "id": "YL-151",
+  "generatedAt": "2026-12-09T14:40:48.269947+00:00",
+  "canonicalPosEnum": [
+    "Danh từ",
+    "Động từ",
+    "Tính từ",
+    "Phó từ",
+    "Đại từ",
+    "Số từ",
+    "Lượng từ",
+    "Giới từ",
+    "Liên từ",
+    "Trợ từ",
+    "Thán từ",
+    "Cụm từ"
+  ],
+  "summary": {
+    "totalWords": 1650,
+    "coreWords": 1315,
+    "trackWords": 335,
+    "coreNewlyBackfilled": 1091,
+    "legacyPosNormalized": 134,
+    "coveragePct": 100.0,
+    "duplicateUsageNotesGt3": 0,
+    "posDistribution": {
+      "Danh từ": 765,
+      "Động từ": 471,
+      "Tính từ": 107,
+      "Phó từ": 87,
+      "Đại từ": 57,
+      "Số từ": 39,
+      "Lượng từ": 33,
+      "Liên từ": 27,
+      "Cụm từ": 26,
+      "Giới từ": 22,
+      "Trợ từ": 12,
+      "Thán từ": 4
+    }
+  }
+}

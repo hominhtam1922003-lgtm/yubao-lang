@@ -25,7 +25,7 @@
     ],
     "literalVi": "分 (chia) + 工 (việc)",
     "usageNoteVi": "Dùng khi chia việc trong nhóm: ai làm phần nào nói rõ ngay từ đầu buổi họp.",
-    "partOfSpeech": "Danh từ / Động từ",
+    "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-b6bbb536b49e.mp3",
     "ageBand": "adult",
     "hanViet": "Phân Công",
@@ -119,7 +119,7 @@
     ],
     "literalVi": "记 (ghi nhớ) + 录 (chép lại)",
     "usageNoteVi": "Người ghi chép viết lại những gì nhóm đã chốt trong buổi họp.",
-    "partOfSpeech": "Động từ / Danh từ",
+    "partOfSpeech": "Động từ",
     "audio": "audio/teacher-281fc920a095.mp3",
     "ageBand": "adult",
     "hanViet": "Ký Lục",
@@ -182,7 +182,7 @@
     ],
     "literalVi": "统 (gộp chung) + 计 (tính)",
     "usageNoteVi": "Thống kê là gộp số liệu lại để xem chung, thường làm trước khi báo cáo.",
-    "partOfSpeech": "Động từ / Danh từ",
+    "partOfSpeech": "Động từ",
     "audio": "audio/teacher-0adb62d3d000.mp3",
     "ageBand": "adult",
     "hanViet": "Thống Kế",
@@ -497,7 +497,7 @@
     ],
     "literalVi": "培 (bồi đắp) + 训 (huấn luyện)",
     "usageNoteVi": "Đào tạo giúp người mới học việc nhanh và làm đúng cách.",
-    "partOfSpeech": "Động từ / Danh từ",
+    "partOfSpeech": "Động từ",
     "audio": "audio/teacher-573f38f1064a.mp3",
     "ageBand": "adult",
     "hanViet": "Bồi Huấn",
@@ -559,7 +559,7 @@
     ],
     "literalVi": "熟 (quen, chín) + 悉 (biết rõ)",
     "usageNoteVi": "Làm quen với việc mới cần vài ngày đầu đi làm.",
-    "partOfSpeech": "Động từ / Tính từ",
+    "partOfSpeech": "Động từ",
     "audio": "audio/teacher-7106f6f177f2.mp3",
     "ageBand": "adult",
     "hanViet": "Thục Tất",
@@ -651,9 +651,9 @@
         "audio": "audio/teacher-0125b0e98290.mp3"
       }
     ],
-    "literalVi": "dịch vụ hậu mãi",
-    "usageNoteVi": "Khách mua sản phẩm xong vẫn được công ty giúp đỡ — đó là hậu mãi.",
-    "partOfSpeech": "danh từ",
+    "literalVi": "售 (Thụ) + 后 (sau) + 服 (Phục) + 务 (Vụ)",
+    "usageNoteVi": "Danh từ chỉ \"dịch vụ hậu mãi\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 售后服务很重要。 (Dịch vụ hậu mãi rất quan trọng.).",
+    "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-e9eaf80bf8c3.mp3",
     "ageBand": "adult",
     "hanViet": "Thụ Hậu Phục Vụ",
@@ -682,9 +682,9 @@
         "audio": "audio/teacher-5a02f33272e4.mp3"
       }
     ],
-    "literalVi": "hỏi thăm lại, thăm hỏi sau bán",
-    "usageNoteVi": "Hậu mãi tốt bắt đầu bằng một lần hỏi thăm lại khách hàng.",
-    "partOfSpeech": "động từ",
+    "literalVi": "回 (về) + 访 (Phỏng)",
+    "usageNoteVi": "Chỉ hành động \"hỏi thăm lại\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 回访客户很重要。 (Hỏi thăm lại khách hàng rất quan trọng.).",
+    "partOfSpeech": "Động từ",
     "audio": "audio/teacher-bc5b05b1020d.mp3",
     "ageBand": "adult",
     "hanViet": "Hồi Phỏng",
@@ -713,9 +713,9 @@
         "audio": "audio/teacher-ea7afe1393bd.mp3"
       }
     ],
-    "literalVi": "mức độ hài lòng",
-    "usageNoteVi": "Khách càng hài lòng, con số này càng cao.",
-    "partOfSpeech": "danh từ",
+    "literalVi": "满 (Mãn) + 意 (Ý) + 度 (Độ)",
+    "usageNoteVi": "Từ gọi tên \"mức độ hài lòng\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 客户满意度很高。 (Mức độ hài lòng của khách hàng rất cao.).",
+    "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-6c8bedd69a7d.mp3",
     "ageBand": "adult",
     "hanViet": "Mãn Ý Độ",
@@ -744,9 +744,9 @@
         "audio": "audio/teacher-91d0b13aa2f3.mp3"
       }
     ],
-    "literalVi": "thái độ",
-    "usageNoteVi": "Thái độ nằm ở tấm lòng (bộ tâm) khi nói chuyện với khách.",
-    "partOfSpeech": "danh từ",
+    "literalVi": "态 (Thái) + 度 (Độ)",
+    "usageNoteVi": "Danh từ chỉ \"thái độ\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 他的态度很好。 (Thái độ của anh ấy rất tốt.).",
+    "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-81c65f102a6e.mp3",
     "ageBand": "adult",
     "hanViet": "Thái Độ",
@@ -776,9 +776,9 @@
         "audio": "audio/teacher-ad9df9101eba.mp3"
       }
     ],
-    "literalVi": "kịp thời, đúng lúc",
-    "usageNoteVi": "Vấn đề đến lúc nào, giải quyết ngay lúc đó — kịp thời.",
-    "partOfSpeech": "trạng từ",
+    "literalVi": "及 (Cập) + 时 (thời gian)",
+    "usageNoteVi": "Đặt trước động từ hoặc tính từ để bổ sung ý \"kịp thời\" cho câu. Vd: 我们及时解决了问题。 (Chúng tôi đã kịp thời giải quyết vấn đề.).",
+    "partOfSpeech": "Phó từ",
     "audio": "audio/teacher-441952ca10d7.mp3",
     "ageBand": "adult",
     "hanViet": "Cập Thời",
@@ -807,9 +807,9 @@
         "audio": "audio/teacher-8afa93fb9069.mp3"
       }
     ],
-    "literalVi": "hội chợ triển lãm",
-    "usageNoteVi": "Nhiều công ty cùng mang sản phẩm tới một nơi — đó là hội chợ.",
-    "partOfSpeech": "danh từ",
+    "literalVi": "展 (Triển) + 会 (biết)",
+    "usageNoteVi": "Danh từ chỉ \"hội chợ triển lãm\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 展会很大。 (Hội chợ rất lớn.).",
+    "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-bc6a93d91294.mp3",
     "ageBand": "adult",
     "hanViet": "Triển Hội",
@@ -838,9 +838,9 @@
         "audio": "audio/teacher-201cf9d3a028.mp3"
       }
     ],
-    "literalVi": "gian hàng",
-    "usageNoteVi": "Mỗi công ty có một chỗ nhỏ trong hội chợ — đó là gian hàng.",
-    "partOfSpeech": "danh từ",
+    "literalVi": "展 (Triển) + 位 (Vị)",
+    "usageNoteVi": "Danh từ chỉ \"gian hàng\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 我们的展位在那边。 (Gian hàng của chúng tôi ở phía bên kia.).",
+    "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-a3e4431f7884.mp3",
     "ageBand": "adult",
     "hanViet": "Triển Vị",
@@ -869,9 +869,9 @@
         "audio": "audio/teacher-ec54575223a2.mp3"
       }
     ],
-    "literalVi": "sản phẩm trưng bày",
-    "usageNoteVi": "Sản phẩm mang tới hội chợ để khách xem là sản phẩm trưng bày.",
-    "partOfSpeech": "danh từ",
+    "literalVi": "展 (Triển) + 品 (Phẩm)",
+    "usageNoteVi": "Dùng gọi \"sản phẩm trưng bày\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 展品很多。 (Sản phẩm trưng bày rất nhiều.).",
+    "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-874efeac8c20.mp3",
     "ageBand": "adult",
     "hanViet": "Triển Phẩm",
@@ -900,9 +900,9 @@
         "audio": "audio/teacher-0ae61a10d0a2.mp3"
       }
     ],
-    "literalVi": "ý định, ý hướng (mua hàng)",
-    "usageNoteVi": "Khách có ý muốn mua nhưng chưa ký hợp đồng — đó là ý định.",
-    "partOfSpeech": "danh từ",
+    "literalVi": "意 (Ý) + 向 (hướng về)",
+    "usageNoteVi": "Danh từ chỉ \"ý định\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 客户有意向。 (Khách hàng có ý định mua.).",
+    "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-7c3b551a18d2.mp3",
     "ageBand": "adult",
     "hanViet": "Ý Hướng",
@@ -931,9 +931,9 @@
         "audio": "audio/teacher-8bb415801cb2.mp3"
       }
     ],
-    "literalVi": "khách hàng tiềm năng",
-    "usageNoteVi": "Người chưa mua nhưng sau này có thể mua — khách hàng tiềm năng.",
-    "partOfSpeech": "danh từ",
+    "literalVi": "潜 (Tiềm) + 在 (ở) + 客 (Khách) + 户 (Hộ)",
+    "usageNoteVi": "Dùng gọi \"khách hàng tiềm năng\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 潜在客户很多。 (Khách hàng tiềm năng rất nhiều.).",
+    "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-6440b2fae56e.mp3",
     "ageBand": "adult",
     "hanViet": "Tiềm Tại Khách Hộ",
@@ -962,9 +962,9 @@
         "audio": "audio/teacher-219a3dac5b58.mp3"
       }
     ],
-    "literalVi": "đột xuất, bất ngờ xảy ra",
-    "usageNoteVi": "Việc đến bất ngờ như chó chạy vụt ra khỏi hang (chữ đột).",
-    "partOfSpeech": "tính từ",
+    "literalVi": "突 (Đột) + 发 (gửi đi)",
+    "usageNoteVi": "Tính từ tả trạng thái \"đột xuất\", thường đi kèm 很/太/真 và không chèn 是 ở giữa. Vd: 这是突发情况。 (Đây là tình huống đột xuất.).",
+    "partOfSpeech": "Tính từ",
     "audio": "audio/teacher-ad7832ac73ce.mp3",
     "ageBand": "adult",
     "hanViet": "Đột Phát",
@@ -993,9 +993,9 @@
         "audio": "audio/teacher-878fbe305149.mp3"
       }
     ],
-    "literalVi": "ứng phó khẩn cấp",
-    "usageNoteVi": "Gặp việc gấp phải trả lời và làm ngay — ứng phó khẩn cấp.",
-    "partOfSpeech": "động từ",
+    "literalVi": "应 (Ứng) + 急 (vội)",
+    "usageNoteVi": "Động từ diễn tả hành động \"ứng phó khẩn cấp\", phủ định bằng 不 hoặc 没 phía trước. Vd: 我们有应急方案。 (Chúng tôi có phương án ứng phó khẩn cấp.).",
+    "partOfSpeech": "Động từ",
     "audio": "audio/teacher-12c1bfcfbb1c.mp3",
     "ageBand": "adult",
     "hanViet": "Ứng Cấp",
@@ -1024,9 +1024,9 @@
         "audio": "audio/teacher-59eca19b03f9.mp3"
       }
     ],
-    "literalVi": "trao đổi, giao tiếp (để hiểu nhau)",
-    "usageNoteVi": "Hai bên nói rõ cho nhau hiểu như hai dòng nước nối nhau.",
-    "partOfSpeech": "động từ",
+    "literalVi": "沟 (Câu) + 通 (Thông)",
+    "usageNoteVi": "Chỉ hành động \"trao đổi\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 我们要多沟通。 (Chúng ta cần trao đổi nhiều hơn.).",
+    "partOfSpeech": "Động từ",
     "audio": "audio/teacher-032b2e09acb5.mp3",
     "ageBand": "adult",
     "hanViet": "Câu Thông",
@@ -1055,9 +1055,9 @@
         "audio": "audio/teacher-b8cb13a81ea8.mp3"
       }
     ],
-    "literalVi": "giải thích",
-    "usageNoteVi": "Nói rõ lý do để đối tác hiểu — giải thích.",
-    "partOfSpeech": "động từ",
+    "literalVi": "解 (Giải) + 释 (Thích)",
+    "usageNoteVi": "Động từ diễn tả hành động \"giải thích\", phủ định bằng 不 hoặc 没 phía trước. Vd: 请解释一下。 (Xin hãy giải thích một chút.).",
+    "partOfSpeech": "Động từ",
     "audio": "audio/teacher-9118152f12f2.mp3",
     "ageBand": "adult",
     "hanViet": "Giải Thích",
@@ -1087,9 +1087,9 @@
         "audio": "audio/teacher-f6972aabcc46.mp3"
       }
     ],
-    "literalVi": "phương án",
-    "usageNoteVi": "Cách làm đã viết ra rõ ràng để mọi người cùng làm theo.",
-    "partOfSpeech": "danh từ",
+    "literalVi": "方 (Phương) + 案 (Án)",
+    "usageNoteVi": "Danh từ chỉ \"phương án\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 这个方案很好。 (Phương án này rất tốt.).",
+    "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-d06590bb3a32.mp3",
     "ageBand": "adult",
     "hanViet": "Phương Án",
@@ -1118,9 +1118,9 @@
         "audio": "audio/teacher-8871244468b7.mp3"
       }
     ],
-    "literalVi": "tặng quà",
-    "usageNoteVi": "Đi tới nhà đối tác và tặng quà — tặng quà.",
-    "partOfSpeech": "động từ",
+    "literalVi": "送 (giao hàng) + 礼 (Lễ)",
+    "usageNoteVi": "Chỉ hành động \"tặng quà\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 送礼要得体。 (Tặng quà phải cho phù hợp, lịch sự.).",
+    "partOfSpeech": "Động từ",
     "audio": "audio/teacher-b10f971b8fea.mp3",
     "ageBand": "adult",
     "hanViet": "Tống Lễ",
@@ -1149,9 +1149,9 @@
         "audio": "audio/teacher-a12747a6b7cd.mp3"
       }
     ],
-    "literalVi": "điều kiêng kỵ",
-    "usageNoteVi": "Việc không nên làm khi tặng quà — điều kiêng kỵ.",
-    "partOfSpeech": "danh từ",
+    "literalVi": "禁 (Cấm) + 忌 (Kỵ)",
+    "usageNoteVi": "Danh từ chỉ \"điều kiêng kỵ\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 送礼有禁忌。 (Tặng quà có điều kiêng kỵ.).",
+    "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-5613f379c956.mp3",
     "ageBand": "adult",
     "hanViet": "Cấm Kỵ",
@@ -1180,9 +1180,9 @@
         "audio": "audio/teacher-b9bbcc638068.mp3"
       }
     ],
-    "literalVi": "phù hợp, lịch sự, đúng mực",
-    "usageNoteVi": "Quà và cách tặng đều vừa phải, không nhiều không ít — đúng mực.",
-    "partOfSpeech": "tính từ",
+    "literalVi": "得 (trợ từ kết cấu) + 体 (Thể)",
+    "usageNoteVi": "Tính từ tả trạng thái \"phù hợp\", thường đi kèm 很/太/真 và không chèn 是 ở giữa. Vd: 这件礼物很得体。 (Món quà này rất đúng mực.).",
+    "partOfSpeech": "Tính từ",
     "audio": "audio/teacher-a6618b458c64.mp3",
     "ageBand": "adult",
     "hanViet": "Đắc Thể",
@@ -1212,9 +1212,9 @@
         "audioSlow": "audio/slow-db70fead5945.mp3"
       }
     ],
-    "literalVi": "kỷ niệm, lưu niệm",
-    "usageNoteVi": "Giữ lại để nhớ về chuyến đi và đối tác — kỷ niệm.",
-    "partOfSpeech": "động từ/danh từ",
+    "literalVi": "纪 (Kỷ) + 念 (Niệm)",
+    "usageNoteVi": "Động từ diễn tả hành động \"kỷ niệm\", phủ định bằng 不 hoặc 没 phía trước. Vd: 这是纪念礼物。 (Đây là quà kỷ niệm.).",
+    "partOfSpeech": "Động từ",
     "audio": "audio/teacher-bf40f4019702.mp3",
     "ageBand": "adult",
     "hanViet": "Kỷ Niệm",
@@ -1243,9 +1243,9 @@
         "audio": "audio/teacher-dbc91092d6b3.mp3"
       }
     ],
-    "literalVi": "tấm lòng, thành ý",
-    "usageNoteVi": "Quà nhỏ nhưng lòng thật — tấm lòng nằm ở chữ tâm.",
-    "partOfSpeech": "danh từ",
+    "literalVi": "心 (Tâm) + 意 (Ý)",
+    "usageNoteVi": "Danh từ chỉ \"tấm lòng\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 这是我的心意。 (Đây là tấm lòng của tôi.).",
+    "partOfSpeech": "Danh từ",
     "audio": "audio/teacher-b4394087a36d.mp3",
     "ageBand": "adult",
     "hanViet": "Tâm Ý",

@@ -38,9 +38,11 @@ import {
 } from '../../scripts/extract-waveform-peaks.mjs';
 import {
   checkZhHanVietBackfill,
+  checkZhMetadataBackfill,
   loadHanVietLookupMap,
   verifyZhHanVietWordEntry,
-  // @ts-expect-error ESM YL-150 2-way Han-Viet & false friends gate
+  verifyZhMetadataWordEntry,
+  // @ts-expect-error ESM YL-150/151 2-way Han-Viet, false friends & metadata gate
 } from '../../scripts/verify-zh-backfill.mjs';
 import {
   checkZhLatinTextForViolations,
@@ -1259,5 +1261,21 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(verifyZhHanVietWordEntry({ hanzi: '方便', hanViet: 'Bịa Đặt', falseFriendLevel: 2, falseFriendNoteVi: 'Cảnh báo ngắn.', meaningVi: 'tiện lợi' }, lookup).ok).toBe(false);
     expect(verifyZhHanVietWordEntry({ hanzi: '虽然', hanViet: 'Tuy Nhiên', falseFriendLevel: 0, meaningVi: 'mặc dù' }, lookup).ok).toBe(false);
     expect(verifyZhHanVietWordEntry({ hanzi: '不仅', hanViet: 'Bất Cẩn', falseFriendLevel: 2, falseFriendNoteVi: 'một hai ba bốn năm sáu bảy tám chín mười mười-một mười-hai mười-ba mười-bốn mười-lăm mười-sáu mười-bảy mười-tám mười-chín hai-mươi hai-mốt hai-hai hai-ba hai-tư hai-lăm hai-sáu', meaningVi: 'không những' }, lookup).ok).toBe(false);
+  }, 15_000);
+
+  it('Tab C (YL-151): 1.650/1.650 từ ZH (100% lõi + track) đủ partOfSpeech (12 nhãn chuẩn), literalVi, usageNoteVi thân thiện DT2-008 & gieo lỗi bị chặn cứng', () => {
+    const res = checkZhMetadataBackfill({ root: ROOT });
+    expect(res.ok).toBe(true);
+    expect(res.coreWords).toBe(1315);
+    expect(res.coreComplete).toBe(1315);
+    expect(res.coreCoveragePct).toBe(100);
+    expect(res.trackComplete).toBe(335);
+    expect(res.duplicateTemplatesCount).toBe(0);
+    expect(res.errors).toEqual([]);
+
+    // Gieo thử nhãn POS ngoài enum, thuật ngữ nặng DT2-008 ở S1, và literalVi lặp meaningVi -> cổng PHẢI đỏ
+    expect(verifyZhMetadataWordEntry({ hanzi: '手机', meaningVi: 'điện thoại', partOfSpeech: 'noun', literalVi: '手 (tay) + 机 (máy)', usageNoteVi: 'Dùng gọi điện thoại di động trong đời sống hằng ngày.' }, { stage: 1 }).ok).toBe(false);
+    expect(verifyZhMetadataWordEntry({ hanzi: '起来', meaningVi: 'đứng dậy', partOfSpeech: 'Động từ', literalVi: '起 (dậy) + 来 (đến)', usageNoteVi: 'Đây là bổ ngữ xu hướng phức hợp đặt sau động từ chính.' }, { stage: 1 }).ok).toBe(false);
+    expect(verifyZhMetadataWordEntry({ hanzi: '手机', meaningVi: 'điện thoại', partOfSpeech: 'Danh từ', literalVi: 'điện thoại', usageNoteVi: 'Dùng gọi điện thoại di động trong đời sống hằng ngày.' }, { stage: 1 }).ok).toBe(false);
   }, 15_000);
 });
