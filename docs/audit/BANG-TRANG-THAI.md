@@ -199,7 +199,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-036 | Kho câu ví dụ EN "loãng" ở cấp toàn kho: 8 khung chiếm 62% token, chỉ luân chuyể | C |  | CHƯA LÀM |
 | DT2-037 | Gloss không nhất quán đáng lo ở 19 nhóm headword (gồm 4 ca mâu thuẫn thật) | C |  | CHƯA LÀM |
 | DT2-038 | 7 câu khuôn trích nguyên dạng từ điển viết thường cho 7 ngày trong tuần | C |  | CHƯA LÀM |
-| DT2-039 | Phủ audio EN/JA sụp sau stage 1: câu ví dụ 5.346 câu gần như 0%, từ vựng stage 2 | C |  | CHỜ NGHIỆM THU |
+| DT2-039 | Phủ audio EN/JA sụp sau stage 1: câu ví dụ 5.346 câu gần như 0%, từ vựng stage 2 | C |  | ĐANG LÀM |
 | DT2-040 | 66 file audio mồ côi + 16 mục manifest thừa trỏ tới text không còn tồn tại | C |  | ĐÃ ĐÓNG |
 | DT2-041 | 4 ca lỗi dịch thật ở lớp dịch VI của ZH (gồm ca sai số tiền 500 → "ba nghìn tệ") | C |  | CHƯA LÀM |
 | DT2-042 | Hai kho từ EN trùng khái niệm không phối hợp: 16 cặp xác nhận cứng, không trường | C |  | CHƯA LÀM |
@@ -216,9 +216,9 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-053 | firestore.rules chỉ cho phép `backup_v2` nhưng code ghi `backup_v3` — sao lưu đá | K |  | ĐÃ ĐÓNG |
 | DT2-054 | Service worker cache-first tuyệt đối cho /audio/ và /strokes/, không đường vô hi | K |  | ĐÃ ĐÓNG |
 | DT2-055 | Thanh thị giác thanh điệu Chặng 0 ép hiển thị 100% trong khi dữ kiện ghi 0/4 bài | B |  | CHƯA LÀM |
-| DT2-056 | Họ ghi localStorage nuốt lỗi 100% im lặng: tiến độ EN/JA + ngân hàng lỗi mất nga | A |  | CHỜ NGHIỆM THU |
-| DT2-057 | Merge đồng bộ kiểu max/union làm HỒI SINH tiền tệ đã tiêu, không thu hồi được gì | A |  | CHỜ NGHIỆM THU |
-| DT2-058 | Backup đám mây hỏng/không qua kiểm hợp lệ bị ghi đè bằng local trơn trong lúc đồ | A |  | CHỜ NGHIỆM THU |
+| DT2-056 | Họ ghi localStorage nuốt lỗi 100% im lặng: tiến độ EN/JA + ngân hàng lỗi mất nga | A |  | ĐÃ ĐÓNG |
+| DT2-057 | Merge đồng bộ kiểu max/union làm HỒI SINH tiền tệ đã tiêu, không thu hồi được gì | A |  | ĐÃ ĐÓNG |
+| DT2-058 | Backup đám mây hỏng/không qua kiểm hợp lệ bị ghi đè bằng local trơn trong lúc đồ | A |  | ĐÃ ĐÓNG |
 | DT2-059 | Clamp sanitize cắt trúng số dư HỢP LỆ của người học nặng, rồi ghi ngược giá trị  | A |  | CHƯA LÀM |
 | DT2-060 | Streak freeze mua được bằng gems nhưng KHÔNG có đường tiêu thụ — tính năng giữ c | B |  | CHƯA LÀM |
 | DT2-061 | Nút "Hồi ngay" Tim ở ZH nạp đầy MIỄN PHÍ — thiếu hẳn lệnh trừ gems mà EN/JA có | B |  | CHƯA LÀM |
@@ -237,7 +237,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-074 | Mẫu số Score nhỏ hơn khoá học thật ~3,4–3,6 lần: người học thật chỉ xong stage 1 | A |  | CHƯA LÀM |
 | DT2-075 | Store quest ngày không khoá theo tài khoản: tiến độ + claim rò rỉ giữa các tài k | A |  | CHƯA LÀM |
 | DT2-076 | Không có bất kỳ đường xoá dữ kiện nào trong app + merge không tombstone — xoá ở  | A |  | CHƯA LÀM |
-| DT2-077 | Đua đọc-ghi trong cùng một máy: học tiếp trong lúc sync đang bay bị bản chụp đầu | A |  | CHỜ NGHIỆM THU |
+| DT2-077 | Đua đọc-ghi trong cùng một máy: học tiếp trong lúc sync đang bay bị bản chụp đầu | A |  | ĐÃ ĐÓNG |
 | DT2-078 | Nhập file sao lưu cũ ghi đè tức thì, không merge/không xác nhận/không so mốc thờ | A |  | CHƯA LÀM |
 | DT2-079 | Ngân hàng lỗi EN/JA đuổi mục mù số lần sai (cắt đuôi theo thứ tự chèn) — chẩn đo | A |  | CHƯA LÀM |
 | DT2-080 | Theta "nói" chỉ có đường tăng: attempts nói hoặc tự xác nhận đúng vô điều kiện,  | A |  | CHƯA LÀM |
