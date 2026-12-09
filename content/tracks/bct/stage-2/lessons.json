@@ -3847,7 +3847,7 @@
           "投诉",
           "处理"
         ],
-        "answer": "tóusùchǔlǐ",
+        "answer": "tousuchuli",
         "explainVi": "投诉，处理 (tóu sù, chǔ lǐ)",
         "audio": "audio/teacher-4458d7d29e9c.mp3",
         "audioSlow": "audio/slow-c638da4caf8a.mp3"
@@ -4638,7 +4638,7 @@
           "签订",
           "生效"
         ],
-        "answer": "qiāndìngshēngxiào",
+        "answer": "qiandingshengxiao",
         "explainVi": "签订，生效 (qiān dìng, shēng xiào)",
         "audio": "audio/teacher-8bb730b453af.mp3",
         "audioSlow": "audio/slow-db34e15f61fa.mp3"
@@ -5433,7 +5433,7 @@
           "促销",
           "口碑"
         ],
-        "answer": "cùxiāokǒubēi",
+        "answer": "cuxiaokoubei",
         "explainVi": "促销，口碑 (cù xiāo, kǒu bēi)",
         "audio": "audio/teacher-105eefd83e42.mp3",
         "audioSlow": "audio/slow-ef5d2d8b92ce.mp3"
@@ -6218,7 +6218,7 @@
           "下单",
           "销量"
         ],
-        "answer": "xiàdānxiāoliàng",
+        "answer": "xiadanxiaoliang",
         "explainVi": "下单，销量 (xià dān, xiāo liàng)",
         "audio": "audio/teacher-7f776f7ef326.mp3",
         "audioSlow": "audio/slow-48078c8c0a40.mp3"

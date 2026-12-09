@@ -227,9 +227,9 @@ export function checkZhPinyinIntegrity({ root = DEFAULT_ROOT } = {}) {
     return !rel.startsWith('content/en/') && !rel.startsWith('content/ja/') && !rel.endsWith('radicals.json') && !rel.endsWith('vi-traps.json');
   });
 
-  // Auxiliary text fields scanned across ALL ZH content JSONs (YL-028 return fix: mnemonic, usageNoteVi, literalVi, cultureTipVi, examples[].pinyin, etc.)
-  const AUX_PINYIN_FIELDS = new Set([
-    'mnemonic', 'usageNoteVi', 'literalVi', 'cultureTipVi', 'examplePinyin', 'pinyinPrompt', 'npcPinyin', 'grammarNoteVi', 'noteVi',
+  // Scan EVERY string field across ALL ZH content JSONs (YL-028: mnemonic, usageNoteVi, literalVi, cultureTipVi, explainVi, commonMistakeVi, answer, pinyin, etc.)
+  const SKIP_PINYIN_SCAN_FIELDS = new Set([
+    'id', 'audio', 'audioSlow', 'url', 'kind', 'type', 'icon', 'hanzi', 'target', 'audioText', 'file', 'image', 'ageBand',
   ]);
 
   for (const absFile of zhFiles) {
@@ -238,20 +238,19 @@ export function checkZhPinyinIntegrity({ root = DEFAULT_ROOT } = {}) {
     const data = JSON.parse(fs.readFileSync(absFile, 'utf8'));
 
     if (!isNcStage1) {
-      const scanAux = (node, p, id) => {
-        if (Array.isArray(node)) {
-          node.forEach((v, i) => scanAux(v, `${p}[${i}]`, id));
+      const scanAux = (node, p, id, parentKey = '') => {
+        if (typeof node === 'string') {
+          if (SKIP_PINYIN_SCAN_FIELDS.has(parentKey)) return;
+          const hits = findGluedPinyinTokensInText(node);
+          for (const tok of hits) {
+            auxFieldErrors.push({ file: relFile, id, field: parentKey, path: p, token: tok, issue: `AUX_GLUED_PINYIN:${parentKey}:${tok}` });
+          }
+        } else if (Array.isArray(node)) {
+          node.forEach((v, i) => scanAux(v, `${p}[${i}]`, id, parentKey));
         } else if (node && typeof node === 'object') {
           const nid = node.id || id;
           for (const [k, v] of Object.entries(node)) {
-            if (typeof v === 'string' && (AUX_PINYIN_FIELDS.has(k) || k === 'pinyin')) {
-              const hits = findGluedPinyinTokensInText(v);
-              for (const tok of hits) {
-                auxFieldErrors.push({ file: relFile, id: nid, field: k, path: `${p}.${k}`, token: tok, issue: `AUX_GLUED_PINYIN:${k}:${tok}` });
-              }
-            } else if (v && typeof v === 'object') {
-              scanAux(v, `${p}.${k}`, nid);
-            }
+            scanAux(v, `${p}.${k}`, nid, k);
           }
         }
       };

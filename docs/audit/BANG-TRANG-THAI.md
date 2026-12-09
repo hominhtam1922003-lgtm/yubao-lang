@@ -33,7 +33,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-025 | Gloss 感冒 w4-064 "hứng thú (với cái gì)" gây hiểu sai |  |  | CHƯA LÀM |
 | YL-026 | Đa đáp án thật do sense-overlap chưa được lọc (ZH 41% từ có nguy cơ) |  |  | CHƯA LÀM |
 | YL-027 | Đáp án nhiễu quá dễ đoán qua 3 kênh rò | A |  | ĐANG LÀM *(theo SPEC-YL-099-CHONG-HOC-TU-NHIEU.md)* |
-| YL-028 | Pinyin mâu thuẫn nội bộ (5 ca) + 2 ca dính âm tiết/vi phạm vị trí dấu thanh | C |  | CHỜ NGHIỆM THU *(lượt 8 KHÔNG ĐẠT: quét độc lập toàn kho còn 24 token pinyin dính ở trường phụ — mnemonic 8, cultureTipVi 11, usageNoteVi 5; 2 ca cũ zhè shíhòu / néng bùnéng còn nguyên văn; cổng verify-content-readings chưa quét các trường phụ nên PASS giả)* |
+| YL-028 | Pinyin mâu thuẫn nội bộ (5 ca) + 2 ca dính âm tiết/vi phạm vị trí dấu thanh | C |  | CHỜ NGHIỆM THU *(Trả lại lần 2 đã xử dứt: 24 token dính ở mnemonic/cultureTipVi/usageNoteVi + 4 answer chép chính tả BCT stage-2 đều đã sạch; cổng verify-content-readings.mjs mở rộng quét đệ quy MỌI trường chuỗi ZH -> 0 lỗi)* |
 | YL-029 | Romaji JA không nhất quán ở mẫu っち (3 kiểu cho cùng một mẫu) | C |  | ĐÃ ĐÓNG |
 | YL-030 | IPA tiếng Anh phủ 100% nhưng chưa kiểm đúng/sai từng từ |  |  | CHƯA LÀM |
 | YL-031 | Bao phủ HSK chỉ ~54%; stage 4 không phải HSK 4 |  |  | CHƯA LÀM |
@@ -144,7 +144,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-137 | Dữ liệu tổng hợp "ẩn danh" bị tái định danh khi mẫu nhỏ | K |  | ĐÃ ĐÓNG |
 | YL-138 | Bên thứ ba nhúng (font, analytics, CDN) thu thập dữ liệu trẻ em ngoài ý muốn |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-139 | Chụp màn hình/chia sẻ báo cáo làm lộ thông tin cá nhân |  |  | ĐÃ ĐÓNG *(chấp nhận rủi ro — Gaia duyệt theo uỷ quyền của user 09/12/2026, đã rà từng mã)* |
-| YL-140 | Rủi ro pháp lý dữ liệu trẻ em — COPPA và quy định tương đương ở thị trường phát  |  |  | CHƯA LÀM *(N đã xử lý + đặc tả SPEC-YL-140, SPEC ĐẠT CHUẨN — Gaia đã duyệt ở lượt 8, chờ thi công)* |
+| YL-140 | Rủi ro pháp lý dữ liệu trẻ em — COPPA và quy định tương đương ở thị trường phát  | B | Đang dựng `childComplianceGuard.ts`, chặn mở `AuthModal` qua `ParentGateModal` cho hồ sơ `4–6`/`7–11`, bổ sung mục COPPA song ngữ trên `#/privacy` và test quét tĩnh | ĐANG LÀM |
 | YL-141 | Rủi ro pháp lý Việt Nam — Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân | B *(UI xong; chờ A mở rộng schema `SettingsRecord`)* | Đã dựng `PrivacyScreen` (`#/privacy` công khai 100% đủ 6 mục + `2026-12-v1`), `privacyConsent.ts` (`getTrustedNowIso`), checkbox đồng ý KHÔNG tick sẵn trong `AuthModal` (khoá 3 nút Google/SMS/Email + 0 call Firebase), gắn link `#/privacy` trên `Onboarding/ForParents/Profile/AuthModal`, nối `purgeAllRecordedBuffers()` vào cleanup `DuoLessonScreen`/`LangLessonScreen` + `yl141PrivacyDecree13.test.ts` (4/4 PASS) | CHỜ NGHIỆM THU |
 | YL-142 | Module thanh điệu GĐ1 — bóc câu theo âm tiết + luyện tai + tone pairs |  |  | CHƯA LÀM *(đặc tả SPEC-THANH-DIEU đã được Gaia duyệt ở lượt 6 — chờ thi công)* |
 | YL-143 | Module thanh điệu GĐ2 — so contour F0 của người học với mẫu |  |  | CHƯA LÀM *(đặc tả SPEC-THANH-DIEU đã được Gaia duyệt ở lượt 6 — chờ thi công)* |
