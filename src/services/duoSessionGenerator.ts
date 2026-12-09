@@ -24,6 +24,7 @@ import {
   type DistractorRelationTag,
 } from './distractorDiagnostics';
 import { buildRadicalAssemblyChallenge, type RadicalBuildChallenge } from './hanziEngine';
+import { buildNearSynonymCoachTip, zhWordToNearSynonymUnit } from './nearSynonymEngine';
 import type { MistakeItem } from './mistakeBank';
 import {
   computeSurfaceTones,
@@ -495,9 +496,21 @@ export function buildSmartMistakeCoach(opts: {
   targetHanzi?: string;
   targetPinyin?: string;
   word?: WordItem;
+  /** Từ người học vừa chọn nhầm (dùng sinh phản hồi phân biệt gần nghĩa YL-105). */
+  confusedWord?: WordItem;
   grammar?: GrammarSpotlight;
 }): string | undefined {
-  const { kind, userAnswer = '', targetHanzi = '', targetPinyin = '', word, grammar } = opts;
+  const { kind, userAnswer = '', targetHanzi = '', targetPinyin = '', word, confusedWord, grammar } = opts;
+
+  // 0. Phân biệt cặp từ gần nghĩa khi người học chọn nhầm (YL-105)
+  if (word && confusedWord && word.id !== confusedWord.id) {
+    const contrastTip = buildNearSynonymCoachTip(
+      'zh',
+      zhWordToNearSynonymUnit(word),
+      zhWordToNearSynonymUnit(confusedWord),
+    );
+    if (contrastTip) return contrastTip;
+  }
 
   // 1. Kiểm tra 6 bẫy ngữ pháp ngược Việt -> Trung cho câu xếp/gõ tiếng Trung
   if ((kind === 'word-bank' || kind === 'listen-tap') && userAnswer && targetHanzi) {

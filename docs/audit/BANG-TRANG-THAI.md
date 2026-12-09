@@ -17,7 +17,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-009 | Bài tone-identify ép đáp án thanh nhẹ (neutral tone) = Thanh 1 | A |  | ĐÃ ĐÓNG |
 | YL-010 | Onboarding 7 màn chặn cửa vào của người mới | B |  | ĐÃ ĐÓNG |
 | YL-011 | Cơ chế phạt đang bật: trừ tim, hồi tim bằng gem, streak freeze bán gem |  |  | CHƯA LÀM |
-| YL-012 | Mic thu âm lỗi trên iPhone/iPadOS — 6 điểm gãy trong recorder.ts |  |  | CHƯA LÀM |
+| YL-012 | Mic thu âm lỗi trên iPhone/iPadOS — 6 điểm gãy trong recorder.ts | B | Đang xử lý đủ 6 điểm gãy: AudioWorklet PCM chính (Worklet → ScriptProcessor → MediaRecorder) + watchdog 400ms, xử lý AudioContext `interrupted` + mọi nhánh fail có mã lỗi, chỉ đích danh Siri & Dictation ở `speechScore.ts`, hạ cấp mềm tự đọc | ĐANG LÀM |
 | YL-013 | Điểm % phát âm giả + suy luận lỗi thanh từ ASR | A |  | ĐÃ ĐÓNG |
 | YL-014 | Pinyin mặc định tắt cho người mới bắt đầu | B |  | ĐÃ ĐÓNG |
 | YL-015 | Câu ví dụ ZH rò rỉ từ stage sau ở quy mô lớn |  |  | CHƯA LÀM |
@@ -109,7 +109,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-102 | Không có kiểm tra trì hoãn — tưởng đã thuộc vì mới ôn xong | A |  | ĐÃ ĐÓNG |
 | YL-103 | Dạy ngữ pháp sai phạm vi áp dụng — đúng mẫu câu, sai điều kiện dùng |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-104 | Câu mẫu/collocation không tự nhiên do dịch máy, ghép từ theo từ điển |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
-| YL-105 | Không dạy phân biệt từ gần nghĩa — người học dùng lẫn từ đồng/trường nghĩa | A *(phần engine; nội dung chờ C)* |  | ĐANG LÀM *(xây nearSynonymEngine.ts: phân cụm gần nghĩa, coachTip phân biệt khi nhầm & drill ngữ cảnh đối chiếu trong taught_set; phần gloss/usageNoteVi thuộc C)* |
+| YL-105 | Không dạy phân biệt từ gần nghĩa — người học dùng lẫn từ đồng/trường nghĩa | A *(xong engine; nội dung chờ C)* |  | CHỜ NGHIỆM THU *(Tab A xong trọn engine họ YL-105: lọc cứng sense-overlap YL-026 + nearSynonymEngine.ts: detectNearSynonymClusters 3 ngôn ngữ, buildNearSynonymCoachTip nối buildSmartMistakeCoach/buildLangMistakeCoach, buildNearSynonymContrastDrill 100% trong taught_set + yl105NearSynonymEngine.test.ts 3/3 PASS; phần nội dung gloss/usageNoteVi YL-024/DT2-037/DT2-042/YL-151 thuộc C; phần UI thẻ drill đối chiếu bàn giao B)* |
 | YL-106 | Tab bị iOS Safari giết giữa buổi khi phát audio kèm phân tích F0 (jetsam; con số |  |  | ĐÃ ĐÓNG *(chấp nhận rủi ro — Gaia duyệt theo uỷ quyền của user 09/12/2026, đã rà từng mã)* |
 | YL-107 | Tải kho audio lớn làm nghẽn mạng 3G/4G, tốn cước người học (số file đúng: 8.463  |  |  | ĐÃ RÚT |
 | YL-108 | Mạng rớt giữa buổi làm phiên dở dang, đáp án/điểm không được ghi |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |

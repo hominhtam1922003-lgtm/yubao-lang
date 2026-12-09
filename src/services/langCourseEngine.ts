@@ -32,6 +32,7 @@ import {
   saveLangMatchBest,
   type LangProgressStore,
 } from './langProgressStore';
+import { buildNearSynonymCoachTip, langWordToNearSynonymUnit } from './nearSynonymEngine';
 import { gradeVietnameseTranslation, levenshtein } from './translationGrader';
 
 export {
@@ -428,9 +429,19 @@ export function buildLangMistakeCoach(opts: {
   lang: LangCode;
   userRaw?: string;
   expectedTarget?: string;
+  targetWord?: LangVocabItem;
+  confusedWord?: LangVocabItem;
   fallbackTip?: string;
 }): string | undefined {
-  const { lang, userRaw = '', expectedTarget = '', fallbackTip } = opts;
+  const { lang, userRaw = '', expectedTarget = '', targetWord, confusedWord, fallbackTip } = opts;
+  if (targetWord && confusedWord && targetWord.id !== confusedWord.id) {
+    const contrastTip = buildNearSynonymCoachTip(
+      lang,
+      langWordToNearSynonymUnit(targetWord),
+      langWordToNearSynonymUnit(confusedWord),
+    );
+    if (contrastTip) return contrastTip;
+  }
   if (lang === 'en' && userRaw && expectedTarget) {
     const u = userRaw.toLowerCase();
     const e = expectedTarget.toLowerCase();
