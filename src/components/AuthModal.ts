@@ -15,6 +15,7 @@ import {
   signUpWithEmail,
   verifyPhoneSmsOtp,
 } from '../services/authService';
+import { recordPrivacyConsent } from '../services/privacyConsent';
 import { escapeHtml } from '../utils/html';
 
 let activeModal: HTMLElement | null = null;
@@ -92,6 +93,10 @@ export function openAuthModal(opts?: {
   let statusMsg = '';
   let statusErr = false;
   let busy = false;
+  // Điều 11 NĐ 13/2023/NĐ-CP: bất biến chống tick sẵn — LUÔN khởi tạo false mỗi lần mở modal.
+  let consentChecked = false;
+  const CONSENT_REQUIRED_MSG =
+    'Vui lòng đọc và tích chọn đồng ý Chính sách Bảo vệ Dữ liệu Cá nhân trước khi tiếp tục.';
 
   const backdrop = document.createElement('div');
   backdrop.className = 'yw-guidebook-modal';
@@ -136,11 +141,16 @@ export function openAuthModal(opts?: {
           <button type="button" class="ac-exit-btn" data-auth-close aria-label="Đóng">✕</button>
         </div>
 
-        <div class="ac-segment" style="width:100%;display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:18px;">
+        <div class="ac-segment" style="width:100%;display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:14px;">
           <button type="button" class="ac-segment-btn ${tab === 'google' ? 'is-active' : ''}" data-auth-tab="google">Google</button>
           <button type="button" class="ac-segment-btn ${tab === 'phone' ? 'is-active' : ''}" data-auth-tab="phone">Số ĐT (SMS)</button>
           <button type="button" class="ac-segment-btn ${tab === 'email' ? 'is-active' : ''}" data-auth-tab="email">Email</button>
         </div>
+
+        <label data-auth-consent-wrap style="display:flex;align-items:flex-start;gap:9px;margin-bottom:14px;padding:10px 12px;border-radius:12px;background:var(--ac-bg-soft);border:1.5px solid ${consentChecked ? 'var(--ac-brand)' : 'var(--ac-border-strong)'};font-size:12px;color:var(--ac-ink-2);line-height:1.5;cursor:pointer;">
+          <input type="checkbox" data-auth-consent-checkbox ${consentChecked ? 'checked' : ''} style="margin-top:2px;width:16px;height:16px;flex-shrink:0;" />
+          <span>Tôi đã đọc và đồng ý với <a href="#/privacy" target="_blank" rel="noopener noreferrer" data-auth-privacy-link style="font-weight:800;color:var(--ac-brand-text);text-decoration:underline;">Chính sách Bảo vệ Dữ liệu Cá nhân</a> (bao gồm việc lưu bản sao lưu tiến độ trên máy chủ Google Firebase ngoài Việt Nam). Nếu người học dưới 16 tuổi, thao tác này do cha/mẹ hoặc người giám hộ thực hiện.</span>
+        </label>
 
         ${
           tab === 'google'
@@ -148,7 +158,7 @@ export function openAuthModal(opts?: {
                 <p style="margin:0;font-size:14px;color:var(--ac-ink-2);line-height:1.5;">
                   Đăng nhập nhanh trong 1 chạm bằng tài khoản Google để đồng bộ tiến độ Tiếng Trung · Tiếng Anh · Tiếng Nhật trên mọi thiết bị.
                 </p>
-                <button type="button" class="btn btn-comm" data-auth-google ${busy ? 'disabled' : ''} style="width:100%;padding:12px 16px;">
+                <button type="button" class="btn btn-comm" data-auth-google ${busy || !consentChecked ? 'disabled' : ''} style="width:100%;padding:12px 16px;">
                   ${busy ? 'Đang kết nối Google…' : 'Tiếp tục với Google'}
                 </button>
               </div>`
@@ -158,14 +168,14 @@ export function openAuthModal(opts?: {
                     !phoneSentTo
                       ? `<label style="font-size:13px;font-weight:700;color:var(--ac-ink);">Số điện thoại Việt Nam (+84)</label>
                          <input type="tel" autocomplete="tel" data-phone-input value="${escapeHtml(phoneDraft)}" placeholder="Ví dụ: 0912 345 678" style="width:100%;box-sizing:border-box;padding:11px 14px;border-radius:13px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:15px;font-weight:700;" />
-                         <button type="button" class="btn btn-comm" data-send-sms ${busy ? 'disabled' : ''} style="width:100%;">
+                         <button type="button" class="btn btn-comm" data-send-sms ${busy || !consentChecked ? 'disabled' : ''} style="width:100%;">
                            ${busy ? 'Đang gửi mã SMS…' : 'Gửi mã xác minh SMS'}
                          </button>`
                       : `<div style="font-size:13.5px;color:var(--ac-ink-2);">Đã gửi mã 6 chữ số tới <strong>${escapeHtml(phoneSentTo)}</strong>. Nhập mã để hoàn tất đăng nhập:</div>
                          <input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" data-otp-input value="${escapeHtml(otpDraft)}" placeholder="Nhập 6 chữ số OTP" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:13px;border:2px solid var(--ac-brand);background:var(--ac-surface);color:var(--ac-ink);font-size:20px;font-weight:800;letter-spacing:0.25em;text-align:center;" />
                          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                           <button type="button" class="btn btn-comm" data-verify-sms ${busy ? 'disabled' : ''} style="flex:1;">${busy ? 'Đang xác minh…' : 'Xác minh & Đăng nhập'}</button>
-                           <button type="button" class="btn btn-sm btn-soft" data-resend-sms ${smsCooldown > 0 || busy ? 'disabled' : ''}>${smsCooldown > 0 ? `Gửi lại sau ${smsCooldown}s` : 'Gửi lại mã SMS'}</button>
+                           <button type="button" class="btn btn-comm" data-verify-sms ${busy || !consentChecked ? 'disabled' : ''} style="flex:1;">${busy ? 'Đang xác minh…' : 'Xác minh & Đăng nhập'}</button>
+                           <button type="button" class="btn btn-sm btn-soft" data-resend-sms ${smsCooldown > 0 || busy || !consentChecked ? 'disabled' : ''}>${smsCooldown > 0 ? `Gửi lại sau ${smsCooldown}s` : 'Gửi lại mã SMS'}</button>
                            <button type="button" class="btn btn-sm btn-soft" data-reset-phone>Đổi số</button>
                          </div>`
                   }
@@ -185,7 +195,7 @@ export function openAuthModal(opts?: {
                     <input type="${showPass ? 'text' : 'password'}" data-em-pass value="${escapeHtml(passDraft)}" placeholder="${emailMode === 'signup' ? 'Mật khẩu (≥ 8 ký tự, gồm chữ & số)' : 'Mật khẩu của bạn'}" style="flex:1;box-sizing:border-box;padding:10px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:14.5px;font-weight:600;" />
                     <button type="button" class="btn btn-sm btn-soft" data-em-toggle-pass style="padding:8px 12px;">${showPass ? 'Ẩn' : 'Hiện'}</button>
                   </div>
-                  <button type="button" class="btn btn-comm" data-em-submit ${busy ? 'disabled' : ''} style="width:100%;">
+                  <button type="button" class="btn btn-comm" data-em-submit ${busy || !consentChecked ? 'disabled' : ''} style="width:100%;">
                     ${busy ? 'Đang xử lý…' : emailMode === 'signup' ? 'Tạo tài khoản miễn phí' : 'Đăng nhập'}
                   </button>
                   ${
@@ -271,13 +281,29 @@ export function openAuthModal(opts?: {
       render();
     });
 
+    backdrop.querySelector<HTMLInputElement>('[data-auth-consent-checkbox]')?.addEventListener('change', (e) => {
+      consentChecked = (e.target as HTMLInputElement).checked;
+      if (consentChecked && statusMsg === CONSENT_REQUIRED_MSG) {
+        statusMsg = '';
+        statusErr = false;
+      }
+      render();
+    });
+
     backdrop.querySelector('[data-auth-google]')?.addEventListener('click', async () => {
+      if (!consentChecked) {
+        statusErr = true;
+        statusMsg = CONSENT_REQUIRED_MSG;
+        render();
+        return;
+      }
       busy = true;
       statusMsg = '';
       render();
       const res = await signInWithGoogle();
       busy = false;
       if (res.ok) {
+        await recordPrivacyConsent('google');
         closeAuthModal();
         if (opts?.onSuccess) {
           opts.onSuccess();
@@ -292,6 +318,12 @@ export function openAuthModal(opts?: {
     });
 
     const triggerSmsSend = async (rawNumber: string) => {
+      if (!consentChecked) {
+        statusErr = true;
+        statusMsg = CONSENT_REQUIRED_MSG;
+        render();
+        return;
+      }
       busy = true;
       statusMsg = '';
       render();
@@ -312,13 +344,19 @@ export function openAuthModal(opts?: {
     };
 
     cardHost.querySelector('[data-send-sms]')?.addEventListener('click', () => {
+      if (!consentChecked) {
+        statusErr = true;
+        statusMsg = CONSENT_REQUIRED_MSG;
+        render();
+        return;
+      }
       const phone = cardHost.querySelector<HTMLInputElement>('[data-phone-input]')?.value ?? phoneDraft;
       phoneDraft = phone;
       void triggerSmsSend(phone);
     });
 
     cardHost.querySelector('[data-resend-sms]')?.addEventListener('click', () => {
-      if (smsCooldown > 0 || !phoneSentTo) return;
+      if (!consentChecked || smsCooldown > 0 || !phoneSentTo) return;
       void triggerSmsSend(phoneSentTo);
     });
 
@@ -336,6 +374,12 @@ export function openAuthModal(opts?: {
     });
 
     cardHost.querySelector('[data-verify-sms]')?.addEventListener('click', async () => {
+      if (!consentChecked) {
+        statusErr = true;
+        statusMsg = CONSENT_REQUIRED_MSG;
+        render();
+        return;
+      }
       const code = cardHost.querySelector<HTMLInputElement>('[data-otp-input]')?.value ?? otpDraft;
       otpDraft = code.replace(/\D/g, '').slice(0, 6);
       busy = true;
@@ -344,6 +388,7 @@ export function openAuthModal(opts?: {
       const res = await verifyPhoneSmsOtp(otpDraft);
       busy = false;
       if (res.ok) {
+        await recordPrivacyConsent('phone');
         closeAuthModal();
         if (opts?.onSuccess) {
           opts.onSuccess();
@@ -358,6 +403,12 @@ export function openAuthModal(opts?: {
     });
 
     backdrop.querySelector('[data-em-submit]')?.addEventListener('click', async () => {
+      if (!consentChecked) {
+        statusErr = true;
+        statusMsg = CONSENT_REQUIRED_MSG;
+        render();
+        return;
+      }
       const email = backdrop.querySelector<HTMLInputElement>('[data-em-email]')?.value ?? emailDraft;
       const pass = backdrop.querySelector<HTMLInputElement>('[data-em-pass]')?.value ?? passDraft;
       const name = backdrop.querySelector<HTMLInputElement>('[data-em-name]')?.value ?? nameDraft;
@@ -376,6 +427,7 @@ export function openAuthModal(opts?: {
       const res = emailMode === 'signup' ? await signUpWithEmail(email, pass, name) : await signInWithEmail(email, pass);
       busy = false;
       if (res.ok) {
+        await recordPrivacyConsent('email');
         closeAuthModal();
         if (opts?.onSuccess) {
           opts.onSuccess();

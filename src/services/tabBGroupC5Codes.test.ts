@@ -159,6 +159,11 @@ describe('Tab B Đợt kế — 5 mã nhóm (c): YL-052, YL-091, YL-110, YL-113,
     openAuthModal({ initialTab: 'email', initialEmailMode: 'signup' });
     expect(document.querySelector('[data-auth-shared-device-note]')?.textContent).toContain('Đăng xuất');
 
+    const consentCb = document.querySelector<HTMLInputElement>('[data-auth-consent-checkbox]')!;
+    expect(consentCb.checked).toBe(false);
+    consentCb.checked = true;
+    consentCb.dispatchEvent(new Event('change'));
+
     const emailInput = document.querySelector<HTMLInputElement>('[data-em-email]')!;
     const passInput = document.querySelector<HTMLInputElement>('[data-em-pass]')!;
     emailInput.value = 'learner@example.com';

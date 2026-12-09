@@ -457,6 +457,11 @@ export function getLiveRecordedCountForTests(): number {
   return liveRecordings.size;
 }
 
+/** Alias khớp SPEC-YL-141: đếm tổng số bản thu còn giữ trong bộ nhớ RAM (`liveRecordings` / `recordedBufferCache`). */
+export function getRecordedBufferCacheSizeForTests(): number {
+  return Math.max(liveRecordings.size, recordedBufferCache.size);
+}
+
 /** Đăng ký bản thu mô phỏng theo đúng quy trình vòng đời thật (phục vụ kiểm thử tự động SPEC-YL-135). */
 export function registerRecordedBufferForTests(url: string, buffer: AudioBuffer | null = null): void {
   registerLiveRecording(url, buffer);

@@ -87,6 +87,7 @@ import {
   createShadowRecorder,
   isSpeakingMuted,
   playRecordedAudio,
+  purgeAllRecordedBuffers,
   queryMicrophonePermissionState,
   renderMicPermissionRecoveryHtml,
   revokeRecordedAudio,
@@ -2842,5 +2843,6 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       revokeRecordedAudio(recordedUrl);
       recordedUrl = null;
     }
+    purgeAllRecordedBuffers();
   };
 }

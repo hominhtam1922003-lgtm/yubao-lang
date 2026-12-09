@@ -403,6 +403,11 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
       <div class="yw-study-stage ob-landing-stage" style="${accentStyle}padding:20px 20px 48px;">
         <div style="max-width:780px;margin:0 auto;">${inAppBannerHtml}</div>
         ${contentHtml}
+        <footer style="max-width:860px;margin:18px auto 0;text-align:center;font-size:12.5px;color:var(--ac-muted);">
+          <a href="#/privacy" data-ob-privacy-link style="color:var(--ac-muted);font-weight:700;text-decoration:underline;">Chính sách bảo mật &amp; Dữ liệu trẻ em</a>
+          ·
+          <a href="#/for-parents" style="color:var(--ac-muted);font-weight:700;text-decoration:underline;">Dành cho phụ huynh</a>
+        </footer>
       </div>
     `;
     bindInAppBrowserBanner(root);

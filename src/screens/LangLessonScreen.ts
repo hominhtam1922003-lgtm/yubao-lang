@@ -83,6 +83,7 @@ import {
   createShadowRecorder,
   isSpeakingMuted,
   playRecordedAudio,
+  purgeAllRecordedBuffers,
   queryMicrophonePermissionState,
   renderMicPermissionRecoveryHtml,
   revokeRecordedAudio,
@@ -2216,5 +2217,6 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     stopLangSpeech();
     stopRecordedPlayback();
     if (recordedUrl) revokeRecordedAudio(recordedUrl);
+    purgeAllRecordedBuffers();
   };
 }
