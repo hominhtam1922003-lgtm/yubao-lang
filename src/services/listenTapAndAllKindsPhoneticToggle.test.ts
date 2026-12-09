@@ -14,6 +14,8 @@ import 'fake-indexeddb/auto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ENGLISH_COURSE } from '../data/lang/englishCourse';
+import { JAPANESE_COURSE } from '../data/lang/japaneseCourse';
 import type { LangVocabItem } from '../data/lang/langTypes';
 import { renderDuoLessonScreen } from '../screens/DuoLessonScreen';
 import { renderLangLessonScreen } from '../screens/LangLessonScreen';
@@ -129,6 +131,33 @@ describe('UAT listen-tap & Toàn bộ dạng bài × 3 ngôn ngữ (ZH / EN / JA
     ]);
     expect(resolveLangTokenPhonetic('ja', '学生', jaIdx)).toBe('がくせい · gakusei');
     expect(resolveLangTokenPhonetic('ja', 'です', jaIdx)).toBe('desu');
+
+    // Kiểm 100% câu đề pattern-cloze của cả ENGLISH_COURSE và JAPANESE_COURSE đều dựng ra cách đọc có bảo toàn ô trống ___
+    const allEnIdx = new Map<string, LangVocabItem>();
+    for (const u of ENGLISH_COURSE.units) {
+      for (const w of u.words) allEnIdx.set(w.text.toLowerCase(), w);
+    }
+    for (const u of ENGLISH_COURSE.units) {
+      for (const p of u.patterns) {
+        const frame = p.frame.replace(/_{2,}/g, '＿＿');
+        const ph = resolveLangSentencePhonetic('en', frame, allEnIdx);
+        expect(ph, `EN pattern-cloze frame "${frame}" missing prompt IPA`).toContain('___');
+        expect(ph, `EN pattern-cloze frame "${frame}" missing IPA slashes`).toMatch(/\/[^/]+\//);
+      }
+    }
+
+    const allJaIdx = new Map<string, LangVocabItem>();
+    for (const u of JAPANESE_COURSE.units) {
+      for (const w of u.words) allJaIdx.set(w.text, w);
+    }
+    for (const u of JAPANESE_COURSE.units) {
+      for (const p of u.patterns) {
+        const frame = p.frame.replace(/_{2,}/g, '＿＿');
+        const ph = resolveLangSentencePhonetic('ja', frame, allJaIdx);
+        expect(ph, `JA pattern-cloze frame "${frame}" missing prompt reading`).toContain('___');
+        expect(ph, `JA pattern-cloze frame "${frame}" missing romaji/kana`).toMatch(/[a-z]{2,}/i);
+      }
+    }
   });
 
   it('2. EN & JA (LangLessonScreen): listen-tap & mọi dạng bài gạt [data-ls-hints] Bật/Tắt đều đổi DOM TỨC THÌ', async () => {
@@ -227,7 +256,8 @@ describe('UAT listen-tap & Toàn bộ dạng bài × 3 ngôn ngữ (ZH / EN / JA
             }
             if (isPatternCloze) {
               testedPatternCloze = true;
-              expect(onTileCount + onSentCount).toBeGreaterThan(0);
+              expect(onSentCount, `${lang} pattern-cloze must render prompt reading [data-sentence-phonetic]`).toBeGreaterThan(0);
+              expect(onTileCount).toBeGreaterThan(0);
             }
 
             // Gạt Tắt -> mọi thẻ phiên âm / câu phiên âm phải ẨN NGAY tức thì!

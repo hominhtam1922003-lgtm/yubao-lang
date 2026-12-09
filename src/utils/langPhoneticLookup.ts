@@ -310,6 +310,41 @@ function lookupEnSingleWordIpa(rawWord: string, wordIndex: Map<string, LangVocab
   return '';
 }
 
+const JA_COMMON_KANJI_READINGS: Record<string, string> = {
+  学生: 'がくせい',
+  電車: 'でんしゃ',
+  学校: 'がっこう',
+  七時: 'しちじ',
+  三時: 'さんじ',
+  昨日: 'きのう',
+  公園: 'こうえん',
+  会議: 'かいぎ',
+  漢字: 'かんじ',
+  飲み: 'のみ',
+  飲ん: 'のん',
+  行き: 'いき',
+  起き: 'おき',
+  話し: 'はなし',
+  食べ: 'たべ',
+  戻り: 'もどり',
+  高い: 'たかい',
+  好き: 'すき',
+  静か: 'しずか',
+  少し: 'すこし',
+  本: 'ほん',
+  暑: 'あつ',
+  薬: 'くすり',
+  私: 'わたし',
+  少々: 'しょうしょう',
+  待ち: 'まち',
+  便利: 'べんり',
+  思い: 'おもい',
+  夢: 'ゆめ',
+  叶: 'かな',
+  毎日: 'まいにち',
+  勉強: 'べんきょう',
+};
+
 /**
  * Tra phiên âm hiển thị cho 1 thẻ từ hoặc đáp án trong bài học EN (IPA) / JA (Kana · Romaji).
  */
@@ -347,7 +382,7 @@ export function resolveLangTokenPhonetic(
     return kanaToRomaji(clean);
   }
 
-  // Cụm hỗn hợp Kanji + Kana (vd: 食べます, 行きます): tách chuỗi theo từ khớp trong wordIndex + kanaToRomaji phần còn lại
+  // Cụm hỗn hợp Kanji + Kana (vd: 食べます, 行きます, 学生です): tách chuỗi theo từ khớp trong wordIndex / bảng Kanji phổ biến + kanaToRomaji phần còn lại
   if (hasKanji) {
     let readingOut = '';
     let pos = 0;
@@ -358,8 +393,9 @@ export function resolveLangTokenPhonetic(
       for (let len = maxLen; len >= 1; len--) {
         const sub = clean.slice(pos, pos + len);
         const w = wordIndex.get(sub);
-        if (w?.reading) {
-          readingOut += w.reading;
+        const rd = w?.reading || JA_COMMON_KANJI_READINGS[sub];
+        if (rd) {
+          readingOut += rd;
           pos += len;
           matched = true;
           matchedAny = true;
@@ -382,6 +418,7 @@ export function resolveLangTokenPhonetic(
 
 /**
  * Dựng dòng phiên âm cho cả câu (dùng cho `translate-to-vi` EN, `pattern-cloze` và `quick-speak` fallback).
+ * Bảo toàn vị trí ô trống (`___` / `＿＿`) để câu đề `pattern-cloze` đọc được trọn vẹn mà không lộ đáp án.
  */
 export function resolveLangSentencePhonetic(
   lang: LangCode,
@@ -390,6 +427,21 @@ export function resolveLangSentencePhonetic(
 ): string {
   const clean = String(sentence ?? '').trim();
   if (!clean) return '';
+
+  // Bảo toàn ô trống dạng ___ hoặc ＿＿ trong khung pattern-cloze
+  if (/[_＿]{2,}/.test(clean)) {
+    const segments = clean.split(/[_＿]{2,}/);
+    const rendered = segments.map((seg) => resolveLangSentencePhonetic(lang, seg, wordIndex));
+    if (rendered.some((s) => s.length > 0)) {
+      return rendered
+        .map((s) => s.trim())
+        .join(' ___ ')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+    }
+    return '';
+  }
+
   if (lang === 'en') {
     const tokens = clean.split(/\s+/).filter(Boolean);
     const out = tokens.map((tok) => lookupEnSingleWordIpa(tok, wordIndex)).filter(Boolean);

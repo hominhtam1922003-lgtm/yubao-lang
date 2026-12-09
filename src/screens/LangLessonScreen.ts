@@ -1555,7 +1555,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         </div>
       `;
     } else if (q.kind === 'pattern-cloze') {
-      const clozePromptPh = resolveLangSentencePhonetic(lang, (q.targetText ?? '').replace(/_{2,}/g, ' '), wordIndex);
+      const clozePromptPh = resolveLangSentencePhonetic(lang, q.targetText, wordIndex);
       bodyHtml = `
         <div style="padding:20px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);margin:14px 0 20px;">
           <div style="font-size:28px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">${escapeHtml(q.targetText ?? '')}</div>
