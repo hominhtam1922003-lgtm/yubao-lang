@@ -1,0 +1,416 @@
+# HỒ SƠ XỬ LÝ DÃY RỦI RO TÌNH HUỐNG `YL-039 → YL-141` — YUBAO LANG
+
+- **Vai trò lập hồ sơ:** Tab N (Nghiên cứu / Đặc tả) — **không sửa code**.
+- **Snapshot code đối chiếu:** `main` tại commit `6b7115ce` (ngày 09/12/2026; đã gồm Khối K `526bd0f0` / `6b7115ce`, Khối C `2df4d32f`, Khối A Cụm 1–3 `da057960` / `b5c56a9d` / `1dcefdcd` / `96332466`, Gaia nghiệm thu lượt 1–4).
+- **Nguồn đối chiếu:** `docs/audit/BANG-TRANG-THAI.md`, `docs/audit/SO-LOI-DOT-1.md`, `docs/audit/SO-LOI-DOT-2.md`, `docs/audit/GOI-CHIA-VIEC.md`, `docs/audit/KHOI-AM-THANH.md`, `docs/audit/dt2-039-pilot-whisper-results.json`, và mã nguồn/tài sản hiện hành trong `src/`, `public/`, `content/`, `scripts/`, `.github/workflows/`.
+- **Quy ước 4 nhóm phân loại:**
+  - **(a) ĐÃ PHỦ:** đã có bằng chứng thật trong code/CI/dữ liệu phủ đủ yêu cầu — đề xuất Gaia kiểm và đóng.
+  - **(b) CHẤP NHẬN RỦI RO:** nêu rõ xác suất × tác động và lý do không đáng sửa ở giai đoạn này để Gaia/user duyệt đóng dạng chấp nhận.
+  - **(c) PHẢI SỬA:** đặc tả sẵn sàng giao việc (hiện trạng đo thật, phạm vi sửa tới file/hàm, tiêu chí nghiệm thu đo được, tab chủ đề xuất `A/B/C/K`).
+  - **(d) HẾT Ý NGHĨA:** tiền đề không còn đúng (ví dụ lệnh user chốt dùng Edge TTS ngày 09/12/2026, huỷ D-11), nêu rõ tiền đề đã chết.
+
+> **Lưu ý đánh số sổ:** Trong `SO-LOI-DOT-1.md` và `BANG-TRANG-THAI.md` không có mã `YL-051` (từ `YL-050` nhảy thẳng sang bảng Atlas `YL-052…YL-141`). Tổng số mã cần xử lý trong dãy `YL-039 → YL-141` là **102 mã**, chia thành 5 đợt (~20 mã/đợt).
+
+## Tiến độ tổng hợp theo đợt
+
+| Đợt | Phạm vi mã | Số mã | (a) ĐÃ PHỦ | (b) CHẤP NHẬN | (c) PHẢI SỬA | (d) HẾT Ý NGHĨA | Trạng thái |
+|---|---|---:|---:|---:|---:|---:|---|
+| Đợt 1 | `YL-039 → YL-059` *(không có YL-051)* | 20 | 3 | 1 | 15 | 1 | Hoàn tất, chờ Gaia duyệt |
+| Đợt 2 | `YL-060 → YL-079` | 20 | — | — | — | — | Chưa làm |
+| Đợt 3 | `YL-080 → YL-099` | 20 | — | — | — | — | Chưa làm |
+| Đợt 4 | `YL-100 → YL-120` | 21 | — | — | — | — | Chưa làm |
+| Đợt 5 | `YL-121 → YL-141` | 21 | — | — | — | — | Chưa làm |
+
+---
+
+# ĐỢT 1 — `YL-039 → YL-059` (20 mã)
+
+## Bảng tóm tắt nhanh Đợt 1
+
+| Mã | Nhóm | Tab chủ đề xuất | Liên thông / trùng sổ | Đề xuất cho Gaia |
+|---|---|---|---|---|
+| `YL-039` | **(c) PHẢI SỬA** | **B** | Phủ 1 phần bởi `DT2-053/057/058`; ghép `DT2-019`, `YL-053` | Giao B xử lý cho nhóm Guest trên tab Safari |
+| `YL-040` | **(a) ĐÃ PHỦ** | *(đang K · CHỜ NGHIỆM THU)* | `526bd0f0`, `DT2-054` | Nghiệm thu `526bd0f0` và đóng `YL-040` |
+| `YL-041` | **(c) PHẢI SỬA** | **A** *(phối hợp B)* | Gắn chặt `YL-011`, `DT2-060` | Chốt bỏ bán freeze theo `YL-011`, giao A+B chuyển nhịp tuần + free repair |
+| `YL-042` | **(c) PHẢI SỬA** | **B** *(phối hợp A)* | Phủ 1 phần bởi `DT2-073/074` (`1dcefdcd`) | Giao B tách UI 3 lớp & gỡ badge `"Đạt Chứng nhận"` giả ở Profile |
+| `YL-043` | **(c) PHẢI SỬA** | **B** | Mở rộng dài hạn ở `YL-154`; MP3 EN/JA đã phủ `DT2-039` | Giao B khoá transcript trước bước nghe mù + flow nghe 4 bước tối thiểu |
+| `YL-044` | **(a) ĐÃ PHỦ** | *(đã xử lý bởi C)* | `DT2-040` (ĐÃ ĐÓNG), `DT2-039` (`2df4d32f`) | Nghe kiểm 2 file MP3 mới khi nghiệm thu `DT2-039` rồi đóng `YL-044` |
+| `YL-045` | **(c) PHẢI SỬA** | **C** *(đang C · ĐANG LÀM)* | Cổng G4/G5 đã có ở `audio-qa-gate.mjs` | Khớp Tab C đang làm: sinh lại 246 câu ZH quá nhanh + `audioSlow` câu ≥ 11 ât bằng Edge |
+| `YL-046` | **(c) PHẢI SỬA** | **C** | Cổng F0 G2/G3 đã có ở `audio-qa-gate.mjs`; nối `YL-142` | Giao C sinh lại `好` + lọc danh sách mẫu dạy từ 84 file thanh 3 |
+| `YL-047` | **(a) ĐÃ PHỦ** | *(đã xử lý bởi C)* | Quy tắc ASR phủ tại `audio-qa-gate.mjs`; 19 file chuyển `DT2-016` | Đóng `YL-047` (tránh trùng `DT2-016`) |
+| `YL-048` | **(c) PHẢI SỬA** | **C** | 292 vị trí ZH chứa token Latin; G1 mới chỉ cảnh báo | Giao C chốt quy ước tên riêng & sinh lại MP3 ZH liên quan |
+| `YL-049` | **(d) HẾT Ý NGHĨA** | *(đang C · CHỜ NGHIỆM THU)* | Huỷ D-11 chốt Edge TTS (09/12); cổng 5 lớp xong ở `0a952e4a` | Nghiệm thu cổng 5 lớp và đóng `YL-049`; rủi ro Edge theo dõi ở `YL-124` |
+| `YL-050` | **(c) PHẢI SỬA** | **A** *(đang A · ĐANG LÀM)* | `DT2-079` mới sửa thứ tự ưu tiên; re-optimize ở `YL-155` | Khớp Tab A đang làm: hợp nhất `recapWords`/`mistakeBank` vào FSRS + đặt retention tường minh |
+| `YL-052` | **(c) PHẢI SỬA** | **B** | Liên thông `DT2-049`, `YL-012` | Giao B thêm phát hiện WebView Zalo/FB/Messenger + banner mở trình duyệt ngoài |
+| `YL-053` | **(c) PHẢI SỬA** | **B** | Phủ user đăng nhập (`DT2-053/057`); ghép `YL-039` | Giao B cảnh báo kho tách biệt Safari/PWA cho Guest trong luồng cài Home Screen |
+| `YL-054` | **(c) PHẢI SỬA** | **B** | Ghép `YL-012`, `DT2-083` (vế Notification chưa dùng) | Giao B hướng dẫn mở quyền Mic theo OS (iOS/Android/Desktop) + `permissions.query` |
+| `YL-055` | **(c) PHẢI SỬA** | **B** | Phủ 1 phần `DT2-056`; ghép trực tiếp `DT2-049` | Giao B nối cờ RAM fallback từ `db.ts`, gắn banner vào `LangShell.ts`, thêm heuristic Private iOS 17+ |
+| `YL-056` | **(c) PHẢI SỬA** | **B** *(phối hợp K)* | Phủ 1 phần `DT2-054` (trần 600 audio); trùng `DT2-019` | Giao B (`storage.persist/estimate` đi cùng `DT2-019`/`DT2-049`) + K (trần `STROKES_CACHE`) |
+| `YL-057` | **(c) PHẢI SỬA** | **B** | `ReviewScreen` đã phủ theo thẻ (`DT2-068`); gộp `YL-059` | Giao B lưu checkpoint bài học/thi thử đang làm dở sau mỗi câu & `pagehide` |
+| `YL-058` | **(b) CHẤP NHẬN RỦI RO** | — | Điểm deprecated duy nhất (`ScriptProcessorNode`) đã thuộc `YL-012` | Duyệt đóng dạng chấp nhận rủi ro (giữ feature-detect & test iOS major) |
+| `YL-059` | **(c) PHẢI SỬA** | **B** | Gộp thi công 1 module với `YL-057` | Giao B dùng `localStorage` (`safeScopedSetItem`, TTL 2h) cho checkpoint phiên học |
+
+---
+
+## Chi tiết từng mã Đợt 1
+
+### YL-039 · Safari ITP xoá dữ liệu học local sau 7 ngày (nhóm người dùng tab Safari)
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code (09/12/2026):**
+  - Nhóm **đã đăng nhập** đã được bảo vệ bởi đồng bộ Firestore `backup_v3` + CRDT merge (`DT2-053`, `DT2-057`, `DT2-058`, `DT2-077` ĐÃ ĐÓNG trong `src/services/authService.ts`, `firestore.rules`).
+  - Nhóm **Khách (Guest) mở bằng tab Safari** vẫn hoàn toàn không có lớp phòng thủ:
+    1. Toàn bộ `src/` có **0 lời gọi** `navigator.storage.persist()` / `navigator.storage.estimate()` (trùng vế với `DT2-019`).
+    2. Toàn bộ `src/` có **0 điểm kiểm tra** `display-mode: standalone` / `navigator.standalone` / `beforeinstallprompt`; chưa có hướng dẫn "Thêm vào Màn hình chính (Home Screen)" để hưởng cơ chế miễn trừ ITP 7 ngày của WebKit.
+    3. Không có lời nhắc đăng nhập/sao lưu sớm dành riêng cho người dùng Khách đang học trên Safari tab.
+- **Đặc tả sẵn sàng giao việc:**
+  - **Tab chủ đề xuất:** **B** (Màn hình/cửa vào — làm gom cùng `DT2-019`, `DT2-049`, `YL-053`).
+  - **Phạm vi sửa chính xác:**
+    - Tạo helper mới `src/services/platformEnv.ts`: hàm `isIosSafariTab()` (phát hiện iOS Safari không ở chế độ standalone), `isStandalonePwa()`, `requestPersistentStorage()` (gọi `navigator.storage?.persist?.()` một lần lúc khởi động và trả kết quả kèm `estimate()`).
+    - `src/main.ts`: gọi `requestPersistentStorage()` bất đồng bộ không chặn render sau khi mount router.
+    - `src/components/AppShell.ts` và `src/components/LangShell.ts`: hiển thị thẻ/banner nhẹ (có nút ẩn trong 7 ngày qua `safeStorageSetItem`) chỉ khi `isIosSafariTab() && !isSignedIn && hasAnyProgress`: hướng dẫn 2 bước cài Home Screen (nút Chia sẻ → Thêm vào MH chính) kèm nút tắt sang Đăng nhập / Xuất sao lưu (`#/profile`).
+  - **Tiêu chí nghiệm thu đo được:**
+    - Test đơn vị giả lập UA iPhone Safari (`standalone = false`, guest, `xp > 0`): banner hướng dẫn cài Home Screen + đăng nhập xuất hiện trên cả `AppShell` và `LangShell`.
+    - Test giả lập `standalone = true` hoặc đã đăng nhập: banner không xuất hiện.
+    - Test kiểm tra `navigator.storage.persist()` được gọi đúng 1 lần khi khởi động mà không ném lỗi trên trình duyệt không hỗ trợ.
+
+---
+
+### YL-040 · Deploy nhầm bản cũ + service worker giữ bản cũ + không giám sát
+- **Phân loại:** **(a) ĐÃ PHỦ** *(đang trạng thái `K | CHỜ NGHIỆM THU`)*
+- **Hiện trạng đo trong code (09/12/2026):**
+  - Commit `526bd0f0` (Khối K) + `DT2-054` (ĐÃ ĐÓNG) đã triển khai đủ toàn bộ yêu cầu của `YL-040`:
+    1. Đóng dấu `release-meta.json` lúc build (`vite.config.ts`: `commitSha`, `shortSha`, `releaseNum`, `swCacheName`, `strokesCacheName`, `audioCacheName`, `contentVaultVer`, `swSha256`, `indexSha256`, số lượng `.ybc`/strokes/audio).
+    2. `public/sw.js:42-50`: ép `/release-meta.json`, `/release-manifest.json`, `/sw.js` luôn `fetch(req, { cache: 'no-store' })`; `/strokes/` dùng network-first (`no-cache`); `AUDIO_CACHE` bump lên `yubao-lang-audio-v3` có trần 600 mục (`DT2-054`).
+    3. Post-deploy gate tự động trong `.github/workflows/deploy-pages.yml:61-65` chạy `scripts/verify-live-deploy.mjs --url "${LIVE_URL}" --expected-sha "${EXPECTED_SHA}" --retries 12 --delay-ms 10000`.
+    4. Giám sát định kỳ mỗi 6 giờ tại `.github/workflows/monitor-live.yml` (`cron: "0 */6 * * *"`).
+    5. Trang trạng thái `#/status` (`src/screens/StatusScreen.ts`, `src/router.ts`, `src/services/releaseMonitor.ts`) phát hiện `stale-client` và có nút `forceRefreshAppRelease()`; phủ test tại `src/services/releaseOpsGates.test.ts` (308 dòng).
+- **Đề xuất cho Gaia:** Nghiệm thu commit `526bd0f0` (chạy `npm test` gồm `releaseOpsGates.test.ts` + xác nhận run mới nhất của `deploy-pages.yml` và `monitor-live.yml` xanh) rồi đóng `YL-040`.
+
+---
+
+### YL-041 · Streak cứng: gãy streak làm người học bỏ hẳn
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code (09/12/2026):**
+  - `src/services/srsEngine.ts:30-31, 339-366, 452-468`: vẫn giữ nguyên `computeStreak(activeDates, frozenDates)` dạng chuỗi liên tiếp tuyệt đối (lỡ 1 ngày không có freeze là về 0), vẫn bán Streak Freeze bằng `STREAK_FREEZE_GEM_PRICE = 150` Ngọc trong `buyStreakFreezeWithGems()`.
+  - `src/components/AppShell.ts:231, 330-331, 409`: vẫn hiển thị nút mua Bảo vệ chuỗi 150 Ngọc.
+  - Lưu ý liên thông: `DT2-060` (freeze mua được nhưng không có đường tiêu thụ) và `YL-011` (gỡ cơ chế phạt trừ tim/bán freeze bằng gem) đều đang `CHƯA LÀM`. Nếu chốt đúng tinh thần `YL-011` + `YL-041` thì **không xây cơ chế bán freeze bằng gem** mà thay hẳn bằng nhịp tuần tự chọn + sửa chuỗi miễn phí.
+- **Đặc tả sẵn sàng giao việc:**
+  - **Tab chủ đề xuất:** **A** (engine) phối hợp **B** (UI). *(Khuyến nghị Gaia chốt quyết định đồng bộ với `YL-011` và `DT2-060` trước khi giao để tránh xung đột với sink Ngọc ở `DT2-071`.)*
+  - **Phạm vi sửa chính xác:**
+    - `src/services/db.ts` (`SettingsRecord`, `ProgressRecord`): thêm `weeklyGoalDays?: 3 | 4 | 5 | 6 | 7` (mặc định `4`) và `freeRepairUsedWeekKey?: string`.
+    - `src/services/srsEngine.ts`:
+      - Thêm `computeWeeklyRhythm(activeDates, weekKey, goalDays)` trả `{ doneDays, goalDays, weeksCompleted }`.
+      - Cập nhật `computeStreak` / thêm `applyFreeStreakRepair()` cho phép tự động hoặc bấm 1 chạm bù tối đa 1 ngày lỡ gần nhất mỗi tuần **miễn phí** (0 Ngọc) khi hoàn thành 1 bài học.
+      - Ngừng luồng trừ 150 Ngọc ở `buyStreakFreezeWithGems()` (hoặc đánh dấu deprecated nếu giữ tương thích schema ledger cũ `freezesLedger`).
+    - `src/components/AppShell.ts`, `src/components/LangShell.ts`, `src/screens/ProfileScreen.ts`: bỏ nút mua freeze 150 Ngọc; hiển thị chip nhịp tuần (`X/4 ngày tuần này`) + nút/trạng thái sửa chuỗi miễn phí và đẩy hàng đợi ôn FSRS đến hạn làm lời nhắc mở app chính.
+  - **Tiêu chí nghiệm thu đo được:**
+    - Test tự động: người học có `activeDates` lỡ đúng 1 ngày rồi học lại trong tuần không bị đưa chuỗi/nhịp tuần về 0 khi kích hoạt free repair.
+    - Test: 0 giao dịch trừ Ngọc gắn với streak trong toàn bộ luồng UI (`grep buyStreakFreezeWithGems` ở `src/components` và `src/screens` = 0).
+
+---
+
+### YL-042 · Điểm tiến bộ gộp 1 số + gán nhãn chứng chỉ giả
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code (09/12/2026):**
+  - Commit `1dcefdcd` (`DT2-073` & `DT2-074`, `A | CHỜ NGHIỆM THU`) đã sửa đúng mẫu số khóa học thật (`YUBAO_SCORE_DENOMINATORS`), lọc sạch khóa rác/khóa ma, đổi `certLabel` sang `"Tiến độ nội bộ · Chặng N (Mục tiêu ...)"` và cập nhật văn bản copy tại `src/screens/ProfileScreen.ts:298`.
+  - **Tuy nhiên vẫn còn 3 tồn đọng trực tiếp vi phạm tiêu chí `YL-042`:**
+    1. `src/services/yubaoScore.ts:154-229`: vẫn chỉ xuất ra **1 số gộp `0–120`** (`stepPts + symPts + legPts + mockPts`), chưa tách thành 3 lớp độc lập (*đã học qua* / *đã kiểm chứng* / *can-do đã mở khoá*).
+    2. `src/screens/ProfileScreen.ts:157, 164, 170, 176`: vẫn giữ nút `"Sao chép Chứng nhận"` và in badge **`"✓ Đạt Chứng nhận HSK/CEFR/JLPT (X%)"`** khi `mockBestPct >= 70`.
+    3. `src/services/yubaoScore.ts:200-217` + `src/components/AppShell.ts:271` + `src/screens/ProfileScreen.ts:161, 167, 173`: trường `levelBand` vẫn in `"Chặng N · HSK N"` / `"Chặng N · B2"` / `"Chặng N · N3"` ngay cả khi `mockBestPct === 0` (người học chưa từng làm bài kiểm chứng nào).
+- **Đặc tả sẵn sàng giao việc:**
+  - **Tab chủ đề xuất:** **B** (UI tách 3 lớp & gỡ nhãn chứng chỉ giả) phối hợp **A** (mở rộng kiểu trả về ở `yubaoScore.ts`).
+  - **Phạm vi sửa chính xác:**
+    - `src/services/yubaoScore.ts` (`YubaoScoreSummary`, `calculateYubaoScoreFromMetrics`, `getYubaoScore`): bổ sung cấu trúc 3 lớp rõ ràng:
+      - `coverage`: `{ completedSteps, targetSteps, symbolsMastered, targetSymbols, coveragePct }` (đã học qua).
+      - `verified`: `{ hasVerifiedMock: boolean, mockBestPct: number, verifiedStageLabel: string | null }` (`verifiedStageLabel = null` nếu `mockBestPct === 0`).
+      - `canDo`: `{ unlockedCount: number, totalCount: number, currentStageGoal: string }` (mục tiêu can-do theo chặng đã hoàn tất).
+      - Sửa `levelBand` khi `mockBestPct === 0`: chỉ hiển thị `"Chặng N · Đang học"` (không ghép `"HSK N"` / `"B2"` / `"N3"`).
+    - `src/screens/ProfileScreen.ts:157-177`: đổi nút `"Sao chép Chứng nhận"` → `"Sao chép Tóm tắt Tiến độ"`; xoá hoàn toàn 3 badge `"✓ Đạt Chứng nhận HSK/CEFR/JLPT"`; render riêng 3 chỉ số *Đã học qua* · *Đã kiểm chứng (Thi thử)* · *Mục tiêu Can-do* thay vì 1 con số gộp `score/120`.
+    - `src/components/AppShell.ts:268-285` và `src/components/LangShell.ts`: hiển thị tách riêng thanh tiến độ hoàn thành khóa (`coveragePct%`) và trạng thái kiểm chứng (`Chưa thi thử` / `Thi thử cao nhất X%`), không ghép nhãn chứng chỉ khi chưa thi thử.
+  - **Tiêu chí nghiệm thu đo được:**
+    - Test đơn vị + DOM: tài khoản có `completedSteps > 0`, `mockBestPct = 0` → `verified.hasVerifiedMock === false`, `verified.verifiedStageLabel === null`, DOM Profile & Shell chứa **0 chuỗi** khớp `/Đạt Chứng nhận|HSK [1-4]|CEFR|JLPT/i` ở dạng nhãn đã đạt.
+    - DOM Profile hiển thị rõ 3 khối độc lập (Đã học qua / Đã kiểm chứng / Can-do).
+
+---
+
+### YL-043 · Vòng nghe chưa chuẩn hoá: Radio hiện transcript ngay + phát bằng Web Speech TTS
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code (09/12/2026):**
+  - **Đã cải thiện so với báo cáo gốc:**
+    - `src/screens/RadioScreen.ts:123` và `src/screens/LangRadioScreen.ts:92` đều đã mặc định `let showTranscript = false;` (không tự mở transcript lúc vào màn hình).
+    - Dữ liệu ZH Radio hiện tại đạt **272/272** `listeningTracks` có cả `audio` và `audioSlow` MP3, và **213/213** `roleplay` có `npcAudio` MP3 (0 track thiếu file).
+    - EN/JA đã đạt 100% phủ MP3 sau `DT2-039` (`2df4d32f`, `CHỜ NGHIỆM THU`), nên `LangRadioScreen` dùng MP3 đóng gói thay vì rơi xuống giọng máy thiết bị.
+  - **Phần còn thiếu trong code hiện tại:**
+    1. `RadioScreen.ts:250` và `LangRadioScreen.ts:174`: nút `"Hiện bản chép lời"` bấm mở được ngay từ giây đầu khi chưa nghe lượt nào (chưa khoá transcript tới sau lượt nghe mù đầu tiên).
+    2. `RadioScreen.ts:150, 159, 310, 313, 326, 329`: vẫn gọi fallback `speakChineseTts` khi `audioService.play` thất bại thay vì báo lỗi tải MP3 trung thực + nút thử lại.
+    3. `src/screens/DuoLessonScreen.ts` và `src/screens/LangLessonScreen.ts`: các câu nghe trong phiên chính chưa có component vòng nghe chuẩn 4 bước (nghe mù → trả lời/dictation → mở transcript muộn có highlight chỗ sai → nghe lại 1,0×). *(Phần nâng cao gồm retention check + shadowing overlay tách riêng tại `YL-154`.)*
+- **Đặc tả sẵn sàng giao việc:**
+  - **Tab chủ đề xuất:** **B** (Màn hình/cửa vào).
+  - **Phạm vi sửa chính xác:**
+    - `src/screens/RadioScreen.ts` & `src/screens/LangRadioScreen.ts`:
+      - Thêm state `hasCompletedBlindListen = false`; chỉ mở khoá nút `"Hiện bản chép lời"` sau khi người học đã phát xong ít nhất 1 lượt nghe (hoặc bấm nút xác nhận "Mở gợi ý sớm" có ghi nhận rõ là đang xem trước transcript).
+      - Trong `RadioScreen.ts`: bỏ đường tự động rơi sang `speakChineseTts` ở bài có MP3; nếu tải MP3 lỗi (offline chưa cache), hiển thị cảnh báo mất âm thanh kèm nút "Thử phát lại" (chỉ cho phép bật TTS dự phòng khi user chủ động bấm).
+    - Tạo component dùng chung `src/components/ListeningCycleView.ts` cho câu hỏi nghe trong `DuoLessonScreen.ts` và `LangLessonScreen.ts`: quản lý đủ 4 trạng thái tuần tự `blind-listen → respond → delayed-transcript-diff → replay-1x`, đảm bảo DOM không chứa transcript ở bước 1 và bước 2.
+  - **Tiêu chí nghiệm thu đo được:**
+    - Test DOM trên `RadioScreen` & `LangRadioScreen`: trước khi nghe xong lượt mù, phần tử transcript không tồn tại trong DOM và nút mở bản chép lời ở trạng thái khoá.
+    - Test DOM trên `DuoLessonScreen` & `LangLessonScreen`: câu nghe đi đủ 4 bước tuần tự, không lộ đáp án/transcript trong DOM ở bước 1–2; bước 3 hiển thị diff giữa câu trả lời của người học và câu chuẩn.
+    - Test: 0 lời gọi tự động `speakChineseTts` trong luồng Radio ZH khi MP3 tồn tại hợp lệ.
+
+---
+
+### YL-044 · 2 file EN bị cắt cụt ở "o'clock" — audio đọc ra "backslash", tra cứu không bao giờ trúng
+- **Phân loại:** **(a) ĐÃ PHỦ**
+- **Hiện trạng đo trong code & kho file (09/12/2026):**
+  - Hai file hỏng cũ `public/audio/en/587d3a6421b9.mp3` và `public/audio/en/41cb3ed1351e.mp3` **đã bị xoá sạch** (kiểm đĩa: không tồn tại).
+  - Quét toàn bộ `public/audio/en/manifest.json` và `public/audio/ja/manifest.json`: **0 key chứa ký tự `\`**.
+  - Bộ trích xuất tuple có xử lý chuỗi thoát (`parseCourseWordTuples` + `unescapeJsString`, `scripts/generate-lang-audio.mjs:43-136`) đã trích chuẩn cả 2 câu và sinh lại thành 2 file MP3 hợp lệ trong đợt `DT2-039` (`2df4d32f`):
+    - `"I wake up at seven o'clock."` → `public/audio/en/7369c5422dd3.mp3` (15.696 bytes, `manifest.json:596`).
+    - `"I checked my schedule, and three o'clock works well for me."` → `public/audio/en/6348ab7d232f.mp3` (24.624 bytes, `manifest.json:2366`).
+  - Cổng CI chặn tái diễn đã cắm vào `scripts/verify-audio-integrity.mjs` (`invalidManifestKeysCount === 0`) và `scripts/audio-qa-gate.mjs:177-179` (`CONTAINS_BACKSLASH_ESCAPE`), chạy tự động trong `src/services/audioBlockGates.test.ts:130, 249` (`DT2-040` ĐÃ ĐÓNG).
+- **Đề xuất cho Gaia:** Khi nghiệm thu `DT2-039` (`2df4d32f`), kiểm nghe nhanh 2 file `public/audio/en/7369c5422dd3.mp3` và `6348ab7d232f.mp3` đọc đúng `"o'clock"`, sau đó đóng `YL-044` kèm ghi chú "đã phủ bởi `DT2-040` + `DT2-039`".
+
+---
+
+### YL-045 · 246 câu ZH đọc quá nhanh cho cấp độ (gồm 37 câu HSK 1)
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code (09/12/2026):**
+  - Cổng kiểm tốc độ G4 (`runGate4SpeakingRate`, trần cứng ≤ 4,0 âm tiết/giây sau cắt lặng) và cổng biến thể G5 (`runGate5Variants`, bắt buộc có bản chậm 0,75–0,8× cho câu ZH ≥ 11 âm tiết) đã được xây dựng trong `scripts/audio-qa-gate.mjs` và có test đơn vị trong `src/services/audioBlockGates.test.ts:240`.
+  - **Tuy nhiên kho audio ZH thực tế chưa được xử lý:** 246 câu ZH vượt 4,0 ât/giây (trong đó 37 câu HSK 1) vẫn là file MP3 cũ trong `public/audio/`; toàn bộ câu ZH ≥ 11 âm tiết trong `words.json` và `lessons.json` chưa có đủ `audioSlow`; cổng G4 chưa chạy kiểm toán trên tồn kho MP3 thật của ZH (và EN/JA theo phát hiện H12).
+  - Do user đã chốt dùng **Edge TTS** ngày 09/12/2026 (huỷ D-11), việc sinh lại bằng tham số tốc độ SSML/rate của Edge TTS không còn bị chặn chờ tài khoản ngoài.
+- **Đặc tả sẵn sàng giao việc:**
+  - **Tab chủ đề xuất:** **C** (Nội dung/audio).
+  - **Phạm vi sửa chính xác:**
+    - `scripts/audio-qa-gate.mjs`: bổ sung CLI batch mode (kết hợp cắt khoảng lặng bằng `ffmpeg`/Python hoặc VAD PCM) để quét toàn bộ kho ZH (`content/**/words.json`, `lessons.json`) ra danh sách chính xác các file vượt trần tốc độ cấp độ (HSK 1: ≤ 3,1 ât/s; HSK 2–4: ≤ 4,0 ât/s) và mọi câu ZH ≥ 11 âm tiết thiếu `audioSlow`.
+    - `scripts/generate-lang-audio.mjs`: hỗ trợ truyền `rate` theo cấp độ/độ dài cho Edge TTS (`-15%` đến `-25%` cho câu dài/HSK 1; `-25%` cho biến thể `slow-*`), sinh vào thư mục tạm → chạy qua `evaluateAudioCandidate` (G0/G1/G4/G5) → chỉ promote khi PASS (`promoteAudioIfPassed`), cập nhật `audioSlow` vào JSON tương ứng và bump `SW_AUDIO_CACHE_NAME` trong `src/config/releaseVersion.ts` + `public/sw.js` (nếu ghi đè tên file cũ) hoặc đặt hash tên mới.
+    - `src/services/audioBlockGates.test.ts`: thêm kiểm tra manifest/JSON bảo đảm 100% câu ZH ≥ 11 âm tiết có trường `audioSlow` trỏ tới file tồn tại hợp lệ.
+  - **Tiêu chí nghiệm thu đo được:**
+    - Báo cáo đo lại sau cắt lặng trên toàn bộ 246 câu đã sinh lại: **0 câu vượt 4,0 ât/giây** (và 37 câu HSK 1 nằm trong dải ≤ 3,1 ât/giây).
+    - **100% câu ZH ≥ 11 âm tiết** có file `audioSlow` tồn tại, tốc độ chậm hơn bản thường từ 0,72× đến 0,85×.
+    - `npm run qa:audio` và `npm test` xanh sạch.
+
+---
+
+### YL-046 · Thanh 3 của giọng mẫu: có võng nhưng phần lớn nông — 1 file nhòe hẳn thành thanh 2
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code (09/12/2026):**
+  - `content/stage-1/words.json`: mục `好` (`id: "w-014"`, `pinyin: "hǎo"`) vẫn đang trỏ tới file cũ `audio/teacher-a461f81f363c.mp3` (chưa được sinh lại).
+  - `scripts/audio-qa-gate.mjs` đã có bộ trích xuất F0 YIN và phân loại thanh điệu (`extractF0Track`, `classifySyllableToneContour`, `runGate23ToneF0`), đã test nhận diện ca thanh 3 nhòe sang thanh 2 tại `src/services/audioBlockGates.test.ts:293-305`, nhưng **chưa chạy quét thật trên toàn bộ 84 file từ đơn thanh 3** và chưa có tệp metadata/danh sách lọc mẫu dạy cho module thanh điệu (`YL-142`).
+- **Đặc tả sẵn sàng giao việc:**
+  - **Tab chủ đề xuất:** **C** (Nội dung/audio).
+  - **Phạm vi sửa chính xác:**
+    - Sinh lại file từ đơn `好` (`audio/teacher-a461f81f363c.mp3` hoặc đổi sang hash mới trong `content/stage-1/words.json` để tránh cache cũ), thử biến thể tốc độ chậm/nhấn trên Edge TTS (hoặc thay bằng 1 mẫu thu/TTS đạt chuẩn F0) và kiểm đo F0 trực tiếp qua `classifySyllableToneContour`: bắt buộc có điểm võng (dip) rõ ≥ 1 semitone, `predictedTone === 3`.
+    - Chạy script đo F0 hàng loạt trên **84 file từ đơn thanh 3** hiện có (rà rõ lại `往` và `渴` như vòng 4 yêu cầu), xuất bảng kết quả vào `docs/audit/zh-tone3-f0-catalog.json` (gồm `dipSemitones`, `verdict: 'deep' | 'shallow' | 'reject'`).
+    - Lưu cờ loại trừ (`toneModelEligible: false` hoặc danh sách denylist) để bài luyện nghe/nhận diện thanh (`DuoLessonScreen` / `YL-142`) không chọn các file `reject` làm mẫu dạy thanh 3.
+  - **Tiêu chí nghiệm thu đo được:**
+    - File `好` sau sinh lại đạt `classifySyllableToneContour().predictedTone === 3` với độ sâu võng ≥ 1,0 semitone (ghi kèm số đo F0 thật trong hồ sơ).
+    - 84/84 file từ đơn thanh 3 có kết quả F0 trong `docs/audit/zh-tone3-f0-catalog.json`; các file `reject` bị loại khỏi tập mẫu dạy thanh trong test tự động.
+
+---
+
+### YL-047 · File ZH từ đơn từng "ASR không kết luận được" — hoá ra mù ở phép đo (bể 291 file)
+- **Phân loại:** **(a) ĐÃ PHỦ**
+- **Hiện trạng đo trong code (09/12/2026):**
+  - Nguyên nhân gốc của vùng mù 291 file (`language="auto"` + không cắt khoảng lặng) đã được khoá cứng trong cổng kiểm `scripts/audio-qa-gate.mjs` (`runGate1TextAndAsr` buộc `language === 'zh'` và `silenceTrimmed === true`) và kiểm tự động tại `src/services/audioBlockGates.test.ts:250-257` (vi phạm trả `FAIL` với `ASR_LANGUAGE_NOT_LOCKED` / `ASR_SILENCE_NOT_TRIMMED`).
+  - Phần việc duy nhất còn mở của `YL-047` (nghe người thật 19 file = 15 file nghi đọc sai + 4 file chưa kết luận) **đã được tách nguyên vẹn sang mã chuyên biệt `DT2-016`** trong Sổ đợt 2 (`DT2-016 · 15 file từ đơn ZH nghi đọc sai + 4 file chưa kết luận — chờ nghe người thật`, hiện `CHƯA LÀM`).
+- **Đề xuất cho Gaia:** Đóng `YL-047` để khử trùng lặp sổ, kèm ghi chú: "Cổng ASR khoá `language='zh'` + cắt lặng đã phủ tại `scripts/audio-qa-gate.mjs` và `audioBlockGates.test.ts:250-257`; 19 file chờ nghe người theo dõi tập trung tại `DT2-016`."
+
+---
+
+### YL-048 · Tên riêng Latin trong câu ZH bị đọc như âm tiết Hán
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code & dữ liệu (09/12/2026):**
+  - Quét trực tiếp toàn bộ tệp JSON tiếng Trung trong `content/` (không tính `en/`, `ja/`): phát hiện **292 trường `hanzi` / `audioText` / `npcHanzi`** chứa token Latin ≥ 2 ký tự (chủ yếu `Yubao`, `Linh`, ví dụ `content/stage-1/lessons.json`: `"我是Yubao，很高兴！"` → `audio/teacher-875ffc9af4fc.mp3`, `"请问，你是Yubao吗？"` → `audio/female-afec710fcf30.mp3`).
+  - `scripts/audio-qa-gate.mjs:190-198` mới chỉ trả **warning** `LATIN_TOKENS_IN_ZH:...` (không fail gate).
+  - `scripts/generate-lang-audio.mjs` chưa có bất kỳ bảng quy đổi tên riêng hoặc SSML chuyển ngôn ngữ nào cho câu ZH chứa chữ Latin.
+- **Đặc tả sẵn sàng giao việc:**
+  - **Tab chủ đề xuất:** **C** (Nội dung/audio).
+  - **Phạm vi sửa chính xác:**
+    - Chốt quy ước tên nhân vật trong dữ liệu hội thoại/ví dụ ZH (đề xuất đơn giản, tự nhiên nhất với người học và 100% ổn định trên Edge TTS `zh-CN-XiaoxiaoNeural`: đổi tên hiển thị/đọc trong `audioText` sang tên Hán tương đương có pinyin rõ ràng, ví dụ `Yubao` → `玉宝 (Yùbǎo)`, `Linh` → `小玲 (Xiǎolíng)`, hoặc tách trường `audioText` dùng SSML `<lang xml:lang="en-US">` với danh sách ngoại lệ cố định cho thuật ngữ quốc tế như `WiFi`/`APP`/`HSK`).
+    - Cập nhật `scripts/generate-lang-audio.mjs`: khi sinh câu ZH có `audioText`, ưu tiên đọc từ `audioText` (giống cơ chế đã làm cho `DT2-013`).
+    - Sinh lại toàn bộ các file MP3 ZH bị ảnh hưởng trong nhóm 292 vị trí trên (chạy qua `audio-qa-gate.mjs` G0/G1/G4) và kiểm ASR/nghe xác nhận không còn đọc `Yubao` thành `包/报` hay `Linh` thành `另`.
+    - Nâng `LATIN_TOKENS_IN_ZH` trong `scripts/audio-qa-gate.mjs:195` từ `warnings` lên `errors` đối với mọi token nằm ngoài `latinExceptions` đã khai báo.
+  - **Tiêu chí nghiệm thu đo được:**
+    - Quét `content/` (ZH): **0 trường** `audioText`/`hanzi` gắn audio còn chứa token Latin ngoài danh sách ngoại lệ đã khai báo.
+    - Kiểm mẫu ≥ 10 file sau sinh lại bằng ASR khoá `zh` / nghe người: 100% phát âm tự nhiên, không còn biến âm Hán sai (`包/报/另`).
+    - `npm run qa:audio` và `npm test` xanh.
+
+---
+
+### YL-049 · Pipeline sinh audio qua kênh Edge không chính thức, không cổng ASR-ngược trong CI
+- **Phân loại:** **(d) HẾT Ý NGHĨA** *(về tiền đề cấm Edge / đổi sang kênh Azure–Google; vế cổng kiểm 5 lớp đã được Khối C làm xong và đang `CHỜ NGHIỆM THU`)*
+- **Hiện trạng đo trong code + quyết định ngày 09/12/2026:**
+  - **Tiền đề đã chết:** Toàn bộ phương án "đóng băng Edge TTS, chuyển sang đăng ký tài khoản free tier Azure F0 (ZH) + Google Neural2 (EN/JA) theo D-11" **đã bị user huỷ vào ngày 09/12/2026** (ghi nhận trên `BANG-TRANG-THAI.md` dòng `DT2-039`: `*(sinh full bằng Edge theo lệnh user 09/12; huỷ D-11)*`, thực thi tại commit `2df4d32f` sinh đủ 4.054 file EN + 4.055 file JA bằng Edge TTS, và `scripts/generate-lang-audio.mjs:720-727` mở chạy qua cờ `--allow-emergency-edge`).
+  - **Vế còn lại (cổng kiểm chất lượng 5 lớp + ASR-ngược):** Đã được Khối C triển khai tại commit `0a952e4a` (`scripts/audio-qa-gate.mjs` 1.045 dòng, `src/services/audioBlockGates.test.ts`, `scripts/verify-dt2-013-whisper.py`, `scripts/verify-dt2-039-pilot-whisper.py` chạy Whisper pilot 60 mẫu EN/JA trong `docs/audit/dt2-039-pilot-whisper-results.json`), hiện dòng `YL-049` trên bảng đang ở trạng thái `C | CHỜ NGHIỆM THU`.
+- **Đề xuất cho Gaia:** Nghiệm thu vế cổng kiểm 5 lớp trong `scripts/audio-qa-gate.mjs` + `audioBlockGates.test.ts`, sau đó **đóng `YL-049`** với ghi chú rõ: tiền đề bỏ Edge TTS đã hết hiệu lực theo quyết định 09/12/2026 của user; rủi ro gián đoạn kỹ thuật của dịch vụ Edge TTS (đổi token/chặn quota trong tương lai) được theo dõi tại **`YL-124`**.
+
+---
+
+### YL-050 · FSRS chưa phải lịch ôn duy nhất — 3 cơ chế ôn song song không qua FSRS
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code (09/12/2026):**
+  - `src/services/srsEngine.ts:70`: `const scheduler = fsrs(generatorParameters({ enable_fuzz: true, maximum_interval: 365 }));` — vẫn **chưa khai báo tường minh `request_retention`** từ 1 hằng số duy nhất (đang ngầm dùng default thư viện, chưa tách 0,90 lõi / 0,85 phụ).
+  - `src/screens/DuoLessonScreen.ts:189-254`: chỉ lấy từ ôn từ mảng tĩnh `recapWords` (`lesson.recapWordIds`), **0 lời gọi `getDueCards()`** — thẻ FSRS đến hạn chỉ hiện ở `ReviewScreen.ts`, không xuất hiện trong phiên học chính.
+  - `src/services/mistakeBank.ts:213-232`: `markMistakePracticed` vẫn giữ nguyên luật xoá độc lập (`streakCorrect >= 2` → `list.splice(idx, 1)`), tách rời khỏi FSRS (commit `1dcefdcd` / `DT2-079` mới sửa thứ tự ưu tiên cắt trần và ngưỡng 3 lần/2 buổi, chưa nối với FSRS).
+  - `src/screens/MatchMadnessScreen.ts`: chọn từ theo stage/topic độc lập, không ưu tiên từ đến hạn FSRS.
+- **Đặc tả sẵn sàng giao việc:**
+  - **Tab chủ đề xuất:** **A** (Engine/dữ liệu — phần re-optimize tham số giữ ở `YL-155`).
+  - **Phạm vi sửa chính xác:**
+    - `src/services/srsEngine.ts`:
+      - Khai báo hằng số duy nhất `export const FSRS_RETENTION_CORE = 0.9;` và `export const FSRS_RETENTION_SECONDARY = 0.85;`, truyền tường minh `request_retention: FSRS_RETENTION_CORE` vào `generatorParameters(...)` (và helper `getSchedulerForCard(card)` nếu thẻ thuộc nhóm phụ).
+      - Xuất hàm `getPrioritizedDueWords(limit: number, opts?: { stage?: number; tag?: string })` trả tối đa `limit` từ đang đến hạn theo `trustedClock`.
+    - `src/screens/DuoLessonScreen.ts` & `src/services/duoSessionGenerator.ts`:
+      - Khi khởi tạo phiên học chính (không phải placement), nạp tối đa `N = 2` thẻ FSRS đến hạn (ưu tiên thẻ gắn tag `mistake`) ghép vào đầu danh sách `recapWords` (nếu kho có thẻ đến hạn) và gọi `reviewCard()` cập nhật trạng thái FSRS khi người học trả lời xong các câu recap này.
+    - `src/services/mistakeBank.ts`:
+      - Khi `recordMistake` được gọi cho 1 từ đã có thẻ FSRS, đồng bộ gắn tag `'mistake'` lên thẻ FSRS tương ứng và chấm `Rating.Again` (tránh ghi đè 2 lần trong cùng câu); bỏ luật xoá cứng độc lập `streakCorrect >= 2` cho thẻ đã có trên FSRS (chỉ gỡ tag `'mistake'` khi thẻ FSRS lên trạng thái `Review` với `stability >= 3` ngày hoặc đạt 2 lần ôn cách phiên đúng).
+  - **Tiêu chí nghiệm thu đo được:**
+    - `grep -n "request_retention" src/services/srsEngine.ts` xác nhận đúng 1 nguồn hằng số cấu hình tường minh.
+    - Test tự động: tạo 2 thẻ FSRS quá hạn → gọi bộ sinh phiên Duo → 2 thẻ này xuất hiện trong hàng đợi câu hỏi của phiên chính (không chỉ riêng ở `ReviewScreen`).
+    - Test tự động: trả lời sai 1 từ trong phiên Duo → thẻ FSRS tương ứng có tag `'mistake'` và trạng thái due được cập nhật nhất quán.
+
+---
+
+### YL-052 · Mở link từ Zalo/Facebook/Messenger — webview chặn mic và storage
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code (09/12/2026):**
+  - Quét toàn bộ `src/` cho `FBAN|FBAV|Zalo|Line/|MicroMessenger|Instagram|WebView`: **0 logic phát hiện In-App Browser** (chỉ có 3 comment nhắc tên Zalo/WebView trong `db.ts:116`, `recorder.ts:62`, `langSpeech.ts`).
+  - Khi người dùng Việt Nam bấm link chia sẻ từ Zalo/Facebook/Messenger: app không hiện banner hướng dẫn "Mở bằng Safari / Chrome", nên nếu WebView chặn IndexedDB (`db.ts:182` rơi RAM im lặng — `DT2-049`) hoặc chặn mic (`recorder.ts:58` báo sai "bấm biểu tượng ổ khóa trên thanh địa chỉ" vốn không tồn tại trên WebView), người học mất tiến độ hoặc kẹt bài nói mà không hiểu nguyên nhân.
+- **Đặc tả sẵn sàng giao việc:**
+  - **Tab chủ đề xuất:** **B** (Màn hình/cửa vào).
+  - **Phạm vi sửa chính xác:**
+    - `src/services/platformEnv.ts`: thêm `detectInAppBrowser(ua?: string): { isInApp: boolean; appName: 'Zalo' | 'Facebook' | 'Messenger' | 'Instagram' | 'TikTok' | 'Line' | 'WebView' | null }` kiểm các mẫu UA phổ biến (`Zalo`, `FBAN`, `FBAV`, `FB_IAB`, `Instagram`, `musical_ly`, `BytedanceWebview`, `Line/`, `MicroMessenger`, `; wv)`).
+    - `src/components/AppShell.ts`, `src/components/LangShell.ts`, `src/screens/OnboardingScreen.ts`: khi `isInApp === true`, render thanh cảnh báo nổi đầu trang giải thích trình duyệt trong ứng dụng (`appName`) hạn chế micro và lưu tiến độ, kèm nút **"Sao chép đường dẫn để mở bằng Safari / Chrome"** + hướng dẫn biểu tượng `⋯` / `⋮` → "Mở bằng trình duyệt".
+    - `src/services/recorder.ts` (`getRecorderErrorMessage`): khi `detectInAppBrowser().isInApp` và lỗi là `'permission-denied'` hoặc `'unsupported'`, trả thông báo chuyên biệt hướng dẫn mở bằng Safari/Chrome thay vì câu "biểu tượng ổ khóa".
+  - **Tiêu chí nghiệm thu đo được:**
+    - Test đơn vị `detectInAppBrowser`: nhận diện chính xác chuỗi UA thật của Zalo iOS/Android, Facebook (`FBAN`/`FBAV`), Messenger, TikTok, Instagram; trả `false` cho Safari chuẩn và Chrome chuẩn.
+    - Test DOM: render `AppShell` và `LangShell` với UA Zalo → banner mở trình duyệt ngoài + nút sao chép URL xuất hiện.
+    - Test `getRecorderErrorMessage('permission-denied')` trong ngữ cảnh UA Zalo → thông báo hướng dẫn mở Safari/Chrome (không chứa "ổ khóa").
+
+---
+
+### YL-053 · Tab Safari và PWA Home Screen dùng hai kho dữ liệu riêng — tiến độ "biến mất" khi đổi cách mở
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code (09/12/2026):**
+  - `public/manifest.webmanifest:5` khai báo `"display": "standalone"`, nên trên iOS khi cài ra Màn hình chính, WebKit cấp một container IndexedDB/localStorage tách biệt hoàn toàn với tab Safari.
+  - Người dùng **đã đăng nhập** được đồng bộ xuyên container qua `authService.ts` (`backup_v3`, `DT2-053/057` ĐÃ ĐÓNG).
+  - Người dùng **Khách (Guest)** chưa có cảnh báo nào: 0 dòng code kiểm tra `standalone`, không nhắc đăng nhập/xuất file sao lưu trước khi cài Home Screen, và khi mở PWA lần đầu thấy tiến độ trống không có gợi ý "Vừa cài từ Safari? Đăng nhập hoặc nhập file sao lưu để lấy lại tiến độ".
+- **Đặc tả sẵn sàng giao việc:**
+  - **Tab chủ đề xuất:** **B** (Màn hình/cửa vào — ghép trực tiếp vào đợt thi công `YL-039`).
+  - **Phạm vi sửa chính xác:**
+    - `src/components/AppShell.ts` & `src/components/LangShell.ts`:
+      - Trong hướng dẫn cài Home Screen (từ `YL-039`), bổ sung dòng lưu ý rõ: *"Trên iPhone/iPad, bản ngoài Màn hình chính dùng kho riêng với tab Safari — hãy đăng nhập (hoặc tải file sao lưu ở Hồ sơ) trước khi cài để giữ trọn tiến độ."*
+      - Khi `isStandalonePwa() && !isSignedIn && progress.xp === 0`: hiện thẻ gợi ý gọn *"Mở từ Màn hình chính lần đầu? Nếu bạn đã học trên Safari trước đó, hãy Đăng nhập hoặc Nhập file sao lưu để đồng bộ."* kèm nút mở `AuthModal` và link `#/profile`.
+  - **Tiêu chí nghiệm thu đo được:**
+    - Test DOM giả lập `standalone = true`, guest, `xp === 0`: thẻ hướng dẫn khôi phục tiến độ từ Safari xuất hiện trên cả `AppShell` và `LangShell`.
+    - Test DOM giả lập `standalone = true`, đã đăng nhập hoặc `xp > 0`: thẻ không hiện làm phiền.
+
+---
+
+### YL-054 · Quyền mic/thông báo bị từ chối vĩnh viễn — app không xin lại được
+- **Phân loại:** **(c) PHẢI SỬA** *(chỉ áp dụng cho quyền **Micro**; app hiện **không sử dụng Notification API / Web Push** — quét `src/` có 0 match cho `Notification`/`PushManager`)*
+- **Hiện trạng đo trong code (09/12/2026):**
+  - `src/services/recorder.ts:43-51, 72-84`: đã phân loại `NotAllowedError`/`PermissionDeniedError`/`SecurityError` → `'permission-denied'` và đã có cơ chế tạm tắt bài nói 60 phút (`snoozeSpeakingExercises`).
+  - **Tồn đọng thật trong code:**
+    1. `src/services/recorder.ts:58`: chỉ trả 1 câu hướng dẫn cứng cho máy tính để bàn (`"Bấm biểu tượng ổ khóa trên thanh địa chỉ → Cho phép Micro rồi thử lại."`), hoàn toàn sai trên iOS Safari (`aA` / `Cài đặt trang web → Micro` hoặc `Cài đặt iOS → Safari → Micro`) và Android Chrome (`⋮ → Cài đặt trang web → Micro`).
+    2. Chưa gọi `navigator.permissions?.query?.({ name: 'microphone' })` (khi có hỗ trợ) để nhận diện trạng thái `'denied'` ngay trước khi người học bấm thu âm nhiều lần vô ích.
+    3. Liên thông `DT2-083` (`B | CHƯA LÀM`): nút "Tắt bài nói 1 giờ" cần lọc ngay các câu nói còn lại trong phiên đang học để người học không bị kẹt.
+- **Đặc tả sẵn sàng giao việc:**
+  - **Tab chủ đề xuất:** **B** (Màn hình/cửa vào — ghép cùng `YL-012` và `DT2-083`).
+  - **Phạm vi sửa chính xác:**
+    - `src/services/recorder.ts`:
+      - Thêm `queryMicrophonePermissionState(): Promise<'granted' | 'denied' | 'prompt' | 'unknown'>` bọc `try/catch` quanh `navigator.permissions.query({ name: 'microphone' as PermissionName })`.
+      - Cập nhật `getRecorderErrorMessage(kind, ua?)` phân nhánh rõ hướng dẫn khôi phục quyền Micro cho 4 ngữ cảnh: (1) In-App WebView (`YL-052`), (2) iOS/iPadOS Safari (`nút aA trên thanh địa chỉ → Cài đặt trang web → Micro → Cho phép`), (3) Android Chrome (`biểu tượng cài đặt cạnh thanh địa chỉ → Quyền → Micro`), (4) Desktop.
+    - `src/screens/DuoLessonScreen.ts` & `src/screens/LangLessonScreen.ts`: tại thẻ lỗi quyền Micro của bài nói, hiển thị hướng dẫn theo hệ điều hành + nút `"Bỏ qua bài nói 1 giờ"` (nối trực tiếp fix lọc queue của `DT2-083`).
+  - **Tiêu chí nghiệm thu đo được:**
+    - Test đơn vị `getRecorderErrorMessage('permission-denied', ua)`: trả hướng dẫn đúng cho iOS Safari, Android Chrome, Desktop, và Zalo WebView.
+    - Test đơn vị `queryMicrophonePermissionState()`: trả `'denied'` khi mock `permissions.query` trả `state: 'denied'`, và trả `'unknown'` an toàn khi trình duyệt không hỗ trợ Permissions API (Safari cũ).
+
+---
+
+### YL-055 · Duyệt riêng tư: học xong đóng tab là mất hết
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code (09/12/2026):**
+  - Đã được phủ một phần bởi `DT2-056` (ĐÃ ĐÓNG): `src/services/storageGuard.ts:153-180` phát hiện lỗi ghi `localStorage` + verify read-back, đệm vào RAM, và `src/components/AppShell.ts:261-266` hiển thị banner đỏ `data-shell-storage-warning`.
+  - **Còn 3 lỗ hổng thật trong code hiện tại:**
+    1. `src/components/LangShell.ts` (màn hình EN & JA) **chưa render banner `storageDiag.degraded`** (0 match trong file).
+    2. `src/services/db.ts:173-183` rơi sang `createMemoryFallbackDb()` khi `openDB` thất bại **không hề thông báo sang `storageGuard`** (trùng trực tiếp `DT2-049`, `B | CHƯA LÀM`).
+    3. Trên Safari iOS 17+ Private Browsing, trình duyệt cấp bộ nhớ tạm *cho phép ghi thành công trong phiên* (không ném lỗi `setItem` hay `openDB`) rồi xoá sạch lúc đóng tab — cần thêm kiểm tra quota nhỏ bất thường qua `navigator.storage.estimate()` (khi khả dụng) để cảnh báo sớm.
+- **Đặc tả sẵn sàng giao việc:**
+  - **Tab chủ đề xuất:** **B** (Màn hình/cửa vào — gộp thi công trực tiếp cùng `DT2-049`).
+  - **Phạm vi sửa chính xác:**
+    - `src/services/db.ts`: khi rơi vào `createMemoryFallbackDb()` (cả nhánh `indexedDB === undefined` lẫn `.catch(err)`), gọi `recordIdbWriteFailure('openDB', 'db:openFallbackRam', err)` và xuất cờ `isUsingMemoryFallbackDb(): boolean`.
+    - `src/services/storageGuard.ts`: bổ sung cờ `suspectedPrivateMode: boolean` vào `StorageDiagnostics`, kèm hàm `probeStorageEphemerality()` kiểm tra `navigator.storage.estimate()` (nếu `quota > 0 && quota < 120 * 1024 * 1024` trên Safari/WebKit thì đánh dấu nghi ngờ chế độ duyệt riêng tư/bộ nhớ tạm).
+    - `src/components/LangShell.ts`: gắn cùng khối cảnh báo `data-shell-storage-warning` như `AppShell.ts:261-266` (và hiển thị cả khi `storageDiag.degraded || storageDiag.suspectedPrivateMode || isUsingMemoryFallbackDb()`), kèm nút Đăng nhập / Xuất sao lưu.
+  - **Tiêu chí nghiệm thu đo được:**
+    - Test mô phỏng `openDB` reject (`DT2-049`): `isUsingMemoryFallbackDb() === true`, `getStorageDiagnostics().degraded === true`, banner cảnh báo xuất hiện trên cả `AppShell` (ZH) và `LangShell` (EN/JA).
+    - Test mô phỏng `navigator.storage.estimate()` trả `quota = 50MB` trên UA Safari: banner cảnh báo chế độ duyệt riêng tư xuất hiện.
+
+---
+
+### YL-056 · Máy đầy bộ nhớ — iOS evict toàn bộ dữ liệu web
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code (09/12/2026):**
+  - **Đã phủ một phần:**
+    - `public/sw.js:5, 7-17, 79-80` (`DT2-054`, ĐÃ ĐÓNG) đã đặt trần `MAX_AUDIO_CACHE_ENTRIES = 600` và cắt gọn (`trimCache`) cache audio.
+    - `src/services/authService.ts` (`DT2-053/057/058`, ĐÃ ĐÓNG) cho phép khôi phục toàn bộ tiến độ từ đám mây đối với tài khoản đã đăng nhập.
+  - **Phần còn hở (trùng 1-1 với `DT2-019`, `CHƯA LÀM`):**
+    1. `public/sw.js:54-67` (`STROKES_CACHE`) và `90-105` (`CACHE_NAME`) chưa có trần `trimCache`, có thể phình hàng nghìn file nét theo thời gian.
+    2. Toàn bộ `src/` có **0 lời gọi `navigator.storage.persist()`** và **0 lời gọi `navigator.storage.estimate()`** để xin quyền lưu bền và theo dõi ngưỡng gần đầy bộ nhớ (≥ 80% quota) nhằm chủ động dọn `AUDIO_CACHE`/`STROKES_CACHE` trước khi iOS evict luôn IndexedDB tiến độ.
+- **Đặc tả sẵn sàng giao việc:**
+  - **Tab chủ đề xuất:** **B** (gộp `DT2-019` + `DT2-049` + `YL-039` cho `storage.persist()` / `estimate()` + chủ động dọn cache) phối hợp **K** (thêm trần `STROKES_CACHE` trong `public/sw.js`).
+  - **Phạm vi sửa chính xác:**
+    - `public/sw.js`: khai báo `const MAX_STROKES_CACHE_ENTRIES = 300;`, gọi `trimCache(STROKES_CACHE, MAX_STROKES_CACHE_ENTRIES)` sau mỗi `c.put(req, copy)` tại dòng 61; thêm message handler `'YUBAO_PURGE_MEDIA_CACHES'` để client yêu cầu xả sạch `AUDIO_CACHE` + `STROKES_CACHE` khi bộ nhớ sắp đầy mà **tuyệt đối không chạm IndexedDB**.
+    - `src/services/storageGuard.ts` & `src/main.ts`: gọi `navigator.storage?.persist?.()` lúc khởi động; định kỳ kiểm `navigator.storage?.estimate?.()`, nếu `usage / quota >= 0.8` thì tự động xoá `AUDIO_CACHE`/`STROKES_CACHE` qua `caches.delete(...)` để giải phóng dung lượng bảo vệ IndexedDB tiến độ.
+  - **Tiêu chí nghiệm thu đo được:**
+    - Test SW (`releaseOpsGates.test.ts` hoặc `blockKReleaseGates.test.ts`): xác nhận `public/sw.js` có trần cho cả `AUDIO_CACHE` (≤ 600) và `STROKES_CACHE` (≤ 300).
+    - Test đơn vị `storageGuard`: giả lập `estimate()` trả `usage/quota = 0.85` → hàm tự động gọi xoá cache media, không xoá bất kỳ khóa nào của IndexedDB/localStorage tiến độ.
+
+---
+
+### YL-057 · Tab bị kill khi chuyển app/khoá màn hình giữa buổi học
+- **Phân loại:** **(c) PHẢI SỬA**
+- **Hiện trạng đo trong code (09/12/2026):**
+  - `src/screens/ReviewScreen.ts:96`: mỗi thẻ FSRS ôn xong đã được lưu ngay (`reviewCardAndAward`, sửa tại `DT2-068` commit `1dcefdcd`, `CHỜ NGHIỆM THU`) → **buổi ôn FSRS đã miễn nhiễm với tab kill giữa chừng**.
+  - Tuy nhiên, toàn bộ `src/` có **0 listener** `visibilitychange` / `pagehide` / `beforeunload` và **0 cơ chế lưu nháp phiên học**. Trong `src/screens/DuoLessonScreen.ts:707, 777`, `src/screens/LangLessonScreen.ts:609, 662`, và `src/screens/MockTestScreen.ts:306`, toàn bộ tiến độ câu đã trả lời (`idx`, `correct`, `wrong`, `answers`) nằm trong RAM cục bộ và chỉ ghi khi xong câu cuối. Khi người học đổi sang app khác/khoá màn hình trên iOS Safari bị jetsam giết tab, toàn bộ bài đang làm dở mất sạch (đặc biệt nặng ở `MockTestScreen`).
+- **Đặc tả sẵn sàng giao việc:**
+  - **Tab chủ đề xuất:** **B** (Màn hình/cửa vào — triển khai chung 1 module với `YL-059`).
+  - **Phạm vi sửa chính xác:**
+    - Tạo mới `src/services/sessionDraft.ts`:
+      - API: `saveSessionDraft(routeKey, payload)`, `loadSessionDraft(routeKey, maxAgeMs = 2 * 60 * 60_000)`, `clearSessionDraft(routeKey)`.
+      - Lưu vào **`localStorage` có phân vùng theo `uid`** thông qua `safeScopedSetItem` / `safeScopedGetItem` / `safeScopedRemoveItem` (bắt buộc dùng `localStorage` thay `sessionStorage` để phủ luôn cả `YL-059` khi Safari crash/sập nguồn!).
+      - Lưu gọn: `routeKey`, `seed` / danh sách ID câu hỏi, `currentIdx`, `correctCount`, `wrongIds`, `answers`, `savedAt` (kích thước < 8 KB/phiên, giữ duy nhất 1 draft gần nhất).
+    - `src/screens/DuoLessonScreen.ts`, `src/screens/LangLessonScreen.ts`, `src/screens/MockTestScreen.ts`:
+      - Sau mỗi câu trả lời xong + trên sự kiện `pagehide` và `visibilitychange` (`document.visibilityState === 'hidden'`), gọi `saveSessionDraft(...)` (nhớ gỡ listener trong hàm cleanup trả về của screen!).
+      - Khi mở lại cùng `routeKey` còn draft hợp lệ (< 2 giờ, `currentIdx > 0`), hiện lựa chọn nhanh `"Tiếp tục từ câu X/N"` hoặc `"Làm lại từ đầu"`.
+      - Khi hoàn thành phiên, gọi `clearSessionDraft(routeKey)`.
+  - **Tiêu chí nghiệm thu đo được:**
+    - Test tự động: mô phỏng trả lời 3/10 câu trong `DuoLessonScreen`, `LangLessonScreen`, `MockTestScreen` → kích hoạt `pagehide`/unmount (mô phỏng tab bị kill) → mount lại cùng route → khôi phục đúng `idx = 3` và số câu đúng/sai trước đó; hoàn thành bài xong thì draft bị xoá sạch.
+    - Test đổi tài khoản (`setActiveAccountScope`): draft của tài khoản A không rò sang tài khoản B.
+
+---
+
+### YL-058 · Cập nhật iOS/Safari làm gãy API cũ
+- **Phân loại:** **(b) CHẤP NHẬN RỦI RO**
+- **Hiện trạng đo trong code (09/12/2026):**
+  - Rà soát toàn bộ Web API đang dùng trong `src/`:
+    - Điểm API deprecated duy nhất đang dùng làm đường chính là `ctx.createScriptProcessor(4096, 1, 1)` (`ScriptProcessorNode`) trong `src/services/recorder.ts:287, 392, 399` — và ngay tại `recorder.ts:416-449` đã có fallback xuống `MediaRecorder`, đồng thời việc nâng cấp đường chính sang `AudioWorklet` **đã nằm trọn trong phạm vi mã `YL-012`** (Khối B, `GOI-CHIA-VIEC.md:20`).
+    - Tất cả các Web API còn lại đều là chuẩn W3C sống và đều đã có feature-detection + fallback: `IndexedDB` (`db.ts:173-182`), `navigator.locks` (`storageGuard.ts:208-239`), `AudioContext || webkitAudioContext` (`audioPlayer.ts:106`, `recorder.ts:121`), `SpeechRecognition || webkitSpeechRecognition`, `HTMLAudioElement` với `playsinline`, `Fetch API`, `Cache API`, `Canvas/SVG`.
+- **Lý do chấp nhận rủi ro (Xác suất × Tác động):**
+  - **Xác suất:** Thấp (các API chuẩn Web cơ bản có tính tương thích ngược rất cao trên WebKit; ngoại lệ duy nhất đã bị cảnh báo là `ScriptProcessorNode` thì đã được quy hoạch thay bằng `AudioWorklet` ở `YL-012`).
+  - **Tác động:** Trung bình nếu xảy ra cục bộ ở 1 tính năng, và đã có lưới an toàn fallback (`MediaRecorder`, RAM storage, in-tab lock).
+  - **Vì sao không đáng sửa riêng ở giai đoạn này:** Không thể viết code phòng đoán trước các breaking change chưa công bố của các bản iOS tương lai; chi phí dựng thêm lớp polyfill/shim đầu cơ vừa phình bundle vừa dễ sinh bug mới. Chỉ cần hoàn tất `YL-012` (bỏ `ScriptProcessorNode`), duy trì nguyên tắc feature-detection và test máy thật khi Apple ra mắt iOS bản major.
+
+---
+
+### YL-059 · Hết pin/sập nguồn/Safari crash giữa buổi học
+- **Phân loại:** **(c) PHẢI SỬA** *(gộp thi công 100% vào module `sessionDraft.ts` của `YL-057`)*
+- **Hiện trạng đo trong code (09/12/2026):**
+  - Về vế **mất bài học/bài thi đang làm dở**: đồng nhất cơ chế với `YL-057` — tiến độ bài đang làm trong `DuoLessonScreen`, `LangLessonScreen`, `MockTestScreen` chỉ giữ trên RAM tới câu cuối; riêng `ReviewScreen` đã lưu từng thẻ (`DT2-068`). Nếu chỉ lưu vào `sessionStorage` thì Safari crash/sập nguồn vẫn mất sạch.
+  - Về vế **hỏng dữ liệu nền khi mất điện giữa lúc ghi**: IndexedDB đảm bảo tính nguyên tử cấp transaction; trường hợp hiếm gặp hỏng DB trên WebKit khi mở lại đã được phủ bởi Cloud Sync `backup_v3` (`DT2-053/057/058`) cho user đăng nhập và bởi cơ chế cảnh báo rơi RAM của `DT2-049` (`YL-055`).
+- **Đặc tả sẵn sàng giao việc:**
+  - **Tab chủ đề xuất:** **B** (Màn hình/cửa vào — thi công gộp chung với `YL-057`).
+  - **Phạm vi sửa chính xác:** Dùng chung đặc tả `src/services/sessionDraft.ts` của `YL-057`, với **2 ràng buộc bắt buộc để chịu được crash/sập nguồn**:
+    1. Ghi checkpoint ngay sau mỗi lần người học nộp đáp án một câu (không chờ sự kiện `pagehide`/`beforeunload`, vì sập nguồn/Safari crash không bắn sự kiện đóng trang!).
+    2. Lưu bền xuống `localStorage` qua `safeScopedSetItem` (không dùng `sessionStorage`), kèm `JSON.parse` bọc `try/catch` tự bỏ qua nếu draft bị cắt cụt (không làm crash màn hình khi mở lại).
+  - **Tiêu chí nghiệm thu đo được:**
+    - Test tự động: sau mỗi câu trả lời trong `DuoLessonScreen`/`LangLessonScreen`/`MockTestScreen`, `localStorage` đã chứa bản ghi draft mới nhất **mà không cần** bắn `pagehide`/`visibilitychange`.
+    - Test tự động: ghi chuỗi JSON cắt cụt/hỏng vào key draft trong `localStorage` → màn hình mở bình thường từ câu 1, 0 exception, draft hỏng bị dọn sạch.
