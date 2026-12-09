@@ -4,7 +4,8 @@
  * Tuân thủ nghiêm ngặt `SPEC-BOT-LOI.md` Mục 3 & Mục 6:
  * - Máy trạng thái 4 bậc xác định bằng số học: `new` / `persistent` / `improving` / `resolved`
  *   (`resolved` yêu cầu đúng 100% ở ĐÚNG 2 buổi phân biệt liên tiếp; tái sai mở lại `new`).
- * - Tách 2 opt-in độc lập (`D-02`): đồng bộ tài khoản (`weaknessProfile` gọn < 8 KB) vs tổng hợp ẩn danh
+ * - Tách 2 opt-in độc lập (`D-02`): đồng bộ tài khoản (`weaknessProfile` trần cứng ≤ 60 bản ghi & ≤ 48 KB UTF-8;
+ *   đo thực tế ~18–42 KB cho 60 bản ghi, nằm gọn trong giới hạn 512 KB của `backup_v3`, 0 đáp án gõ tự do) vs tổng hợp ẩn danh
  *   (`anonymousContentTelemetryOptIn` mặc định `false`, KHOÁ CỨNG `false` cho mọi hồ sơ trẻ em `isChildAgeBand === true`).
  * - Phát hiện bất thường nội dung (`D-06`, `YL-137`): ngưỡng chống tái định danh `distinctLearners >= 10` VÀ `totalAttempts >= 30`,
  *   cờ đỏ `RED_FLAG` khi `observedError > expectedIrtError + 0.15` VÀ `p < 0.01`.
@@ -35,17 +36,27 @@ import {
   getActiveAccountScope,
   isQuotaExceededError,
   recordIdbWriteFailure,
+  safeStorageGetItem,
+  safeStorageSetItem,
 } from './storageGuard';
 import { getTrustedNowIso } from './trustedClock';
 
 const RECENT_WINDOW_SIZE = 10;
 const MAX_WRONG_SESSIONS_TRACKED = 20;
+export const MAX_WEAKNESS_PROFILE_SYNC_RECORDS = 60;
+/** Trần byte UTF-8 thật sự cho lát cắt `weaknessProfiles` trong `backup_v3` (đo thực tế 60 bản ghi = 18–42 KB, trần cứng 48 KB). */
+export const MAX_WEAKNESS_PROFILE_SYNC_BYTES = 48 * 1024;
+const FLAGGED_CONTENT_STORAGE_KEY = 'yubao-flagged-content-items-v1';
+
+/** Danh sách tĩnh câu hỏi cờ đỏ đi kèm bản phát hành (nếu có); mở rộng động qua `persistFlaggedContentItemIds`. */
+export const SHIPPED_FLAGGED_CONTENT_ITEM_IDS: readonly string[] = [];
 
 // =========================================================================
 // 1. TREO TRỌNG SỐ CÂU HỎI CỜ ĐỎ (FLAGGED CONTENT PROTECTION — YL-146)
 // =========================================================================
 
 const flaggedItemIdSet = new Set<string>();
+let flaggedItemsHydrated = false;
 
 export function setFlaggedContentItemIds(ids: readonly string[]): void {
   flaggedItemIdSet.clear();
@@ -53,6 +64,49 @@ export function setFlaggedContentItemIds(ids: readonly string[]): void {
     const clean = String(id || '').trim();
     if (clean) flaggedItemIdSet.add(clean);
   }
+  flaggedItemsHydrated = true;
+}
+
+/**
+ * Nạp danh sách câu hỏi cờ đỏ (`RED_FLAG`) từ bộ lưu cục bộ + danh sách phát hành vào bộ nhớ chạy thật.
+ * Gọi tự động lúc khởi động (`initAuthService`) và trước khi ghi `attemptLog` (`appendAttemptEvent`).
+ */
+export function hydrateFlaggedContentItemIds(force = false): string[] {
+  if (flaggedItemsHydrated && !force) {
+    return Array.from(flaggedItemIdSet);
+  }
+  const merged = new Set<string>(SHIPPED_FLAGGED_CONTENT_ITEM_IDS);
+  const raw = safeStorageGetItem(FLAGGED_CONTENT_STORAGE_KEY);
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        for (const id of parsed) {
+          const clean = String(id || '').trim();
+          if (clean && clean.length <= 120) merged.add(clean);
+        }
+      }
+    } catch {
+      // bỏ qua JSON cờ đỏ hỏng
+    }
+  }
+  setFlaggedContentItemIds(Array.from(merged));
+  return Array.from(flaggedItemIdSet);
+}
+
+/** Lưu và kích hoạt ngay danh sách câu hỏi cờ đỏ để treo trọng số trong runtime + các lần mở app sau. */
+export function persistFlaggedContentItemIds(ids: readonly string[]): string[] {
+  const cleaned = Array.from(
+    new Set(ids.map((id) => String(id || '').trim()).filter((id) => id.length > 0 && id.length <= 120)),
+  ).slice(0, 500);
+  safeStorageSetItem(FLAGGED_CONTENT_STORAGE_KEY, JSON.stringify(cleaned), 'weaknessProfile:persistFlaggedItems');
+  setFlaggedContentItemIds(cleaned);
+  return cleaned;
+}
+
+export function resetFlaggedContentHydrationForTests(): void {
+  flaggedItemsHydrated = false;
+  flaggedItemIdSet.clear();
 }
 
 export function isFlaggedContentItem(itemId: string | undefined): boolean {
@@ -328,10 +382,37 @@ export async function upsertWeaknessProfilesFromSession(
   return updated;
 }
 
-/** Gộp danh sách `weaknessProfile` giữa 2 thiết bị cho `backup_v3` (gọn < 8 KB, 0 đáp án gõ tự do). */
+function utf8ByteLen(text: string): number {
+  if (typeof TextEncoder !== 'undefined') {
+    return new TextEncoder().encode(text).length;
+  }
+  return text.length;
+}
+
+function weaknessPriorityRank(status: WeaknessStatus): number {
+  switch (status) {
+    case 'persistent':
+      return 0;
+    case 'new':
+      return 1;
+    case 'improving':
+      return 2;
+    case 'resolved':
+    default:
+      return 3;
+  }
+}
+
+/**
+ * Gộp danh sách `weaknessProfile` giữa 2 thiết bị cho `backup_v3` (YL-146):
+ * - Ưu tiên giữ lỗi đang hoạt động (`persistent` > `new` > `improving` > `resolved`) và mới nhất.
+ * - Trần cứng kép: tối đa `MAX_WEAKNESS_PROFILE_SYNC_RECORDS` (60 bản ghi) VÀ tối đa `maxBytes` UTF-8
+ *   (mặc định `MAX_WEAKNESS_PROFILE_SYNC_BYTES` = 48 KB; 60 bản ghi thực tế đo ~18–42 KB, 0 đáp án gõ tự do).
+ */
 export function mergeWeaknessProfileSnapshots(
   a: readonly WeaknessProfileRecord[] = [],
   b: readonly WeaknessProfileRecord[] = [],
+  maxBytes = MAX_WEAKNESS_PROFILE_SYNC_BYTES,
 ): WeaknessProfileRecord[] {
   const byCode = new Map<string, WeaknessProfileRecord>();
   for (const rec of [...a, ...b]) {
@@ -354,7 +435,51 @@ export function mergeWeaknessProfileSnapshots(
       firstSeenAt: prev.firstSeenAt <= rec.firstSeenAt ? prev.firstSeenAt : rec.firstSeenAt,
     });
   }
-  return Array.from(byCode.values()).slice(0, 60);
+  const sorted = Array.from(byCode.values())
+    .sort((x, y) => {
+      const rankDiff = weaknessPriorityRank(x.status) - weaknessPriorityRank(y.status);
+      if (rankDiff !== 0) return rankDiff;
+      return y.lastSeenAt.localeCompare(x.lastSeenAt);
+    })
+    .slice(0, MAX_WEAKNESS_PROFILE_SYNC_RECORDS);
+
+  const budget = Math.max(1024, Math.floor(maxBytes));
+  while (sorted.length > 0 && utf8ByteLen(JSON.stringify(sorted)) > budget) {
+    sorted.pop();
+  }
+  return sorted;
+}
+
+/**
+ * Khôi phục lát cắt `weaknessProfiles` từ bản sao lưu `backup_v3` vào IndexedDB đúng phạm vi tài khoản hiện tại.
+ */
+export async function importWeaknessProfiles(
+  records: readonly WeaknessProfileRecord[] | undefined,
+  opts?: { replace?: boolean; scope?: string },
+): Promise<number> {
+  const targetScope = opts?.scope ?? getActiveAccountScope();
+  const db = await getDb();
+  if (opts?.replace) {
+    const existing = (await db.getAll('weaknessProfile')) as WeaknessProfileRecord[];
+    for (const rec of existing) {
+      if (rec && rec.scope === targetScope) {
+        await db.delete('weaknessProfile', rec.key);
+      }
+    }
+  }
+  if (!Array.isArray(records) || records.length === 0) return 0;
+  let written = 0;
+  for (const rec of records.slice(0, MAX_WEAKNESS_PROFILE_SYNC_RECORDS)) {
+    if (!rec || !rec.diagCode) continue;
+    const scopedRec: WeaknessProfileRecord = {
+      ...rec,
+      scope: targetScope,
+      key: weaknessProfileKey(targetScope, rec.diagCode),
+    };
+    const ok = await safeWeaknessPut(scopedRec);
+    if (ok) written += 1;
+  }
+  return written;
 }
 
 // =========================================================================

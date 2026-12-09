@@ -4,16 +4,29 @@ import {
   listAttemptEventsForScope,
 } from './attemptLogService';
 import {
+  applyBackupLocally,
+  exportFullBackup,
+  mergeFullBackups,
+} from './authService';
+import {
   compactOldAttemptLogs,
   getMonthlyAttemptRollups,
+  maybeRunDailyAttemptLogCompaction,
 } from './attemptLogCompactor';
-import { clearAllDbStores, resetDbHandle } from './db';
+import { clearAllDbStores, resetDbHandle, type WeaknessProfileRecord } from './db';
+import { signBackupEnvelope, validateAndSanitizeBackup } from './securityGuard';
+import { ensureSettings, saveSettings } from './srsEngine';
 import { resetStorageDiagnosticsForTests, setActiveAccountScope } from './storageGuard';
 import {
   applySessionEventsToWeaknessProfile,
   buildAnonymousTelemetryBatch,
   detectContentAnomalies,
   listWeaknessProfiles,
+  MAX_WEAKNESS_PROFILE_SYNC_BYTES,
+  MAX_WEAKNESS_PROFILE_SYNC_RECORDS,
+  mergeWeaknessProfileSnapshots,
+  persistFlaggedContentItemIds,
+  resetFlaggedContentHydrationForTests,
   resolveAnonymousContentTelemetryOptIn,
   setFlaggedContentItemIds,
   upsertWeaknessProfilesFromSession,
@@ -290,5 +303,147 @@ describe('YL-146: Bot GĐ2 — nén 90 ngày + máy trạng thái 4 bậc + bấ
     expect(json).not.toContain('raw learner text');
     expect(json).not.toContain('private prompt preview');
     expect(json).not.toContain('bot_gd2_user');
+  });
+
+  it('Bàn giao ngược Tab B + YL-146 cloud sync: đồng bộ anonymousContentTelemetryOptIn qua backup_v3 đúng phạm vi uid & khoá cứng false với hồ sơ trẻ em', async () => {
+    setActiveAccountScope('adult_uid_1');
+    await saveSettings({ ageBand: 'adult', anonymousContentTelemetryOptIn: true });
+    const exportedAdult = await exportFullBackup();
+    expect(exportedAdult.settings.anonymousContentTelemetryOptIn).toBe(true);
+
+    // Kiểm định qua validateAndSanitizeBackup: người lớn giữ nguyên true
+    const checkedAdult = validateAndSanitizeBackup(JSON.stringify(signBackupEnvelope(exportedAdult)), true);
+    expect(checkedAdult.ok).toBe(true);
+    expect(checkedAdult.backup!.settings.anonymousContentTelemetryOptIn).toBe(true);
+
+    // Kẻ xấu/cloud cũ cố gửi ageBand='7-11' kèm anonymousContentTelemetryOptIn=true -> PHẢI bị khoá cứng về false!
+    const forgedChildBackup = {
+      ...exportedAdult,
+      settings: {
+        ...exportedAdult.settings,
+        ageBand: '7-11' as const,
+        anonymousContentTelemetryOptIn: true,
+      },
+    };
+    const checkedChild = validateAndSanitizeBackup(JSON.stringify(signBackupEnvelope(forgedChildBackup)), true);
+    expect(checkedChild.ok).toBe(true);
+    expect(checkedChild.backup!.settings.anonymousContentTelemetryOptIn).toBe(false);
+
+    // Merge 2 thiết bị: máy A đổi sang hồ sơ trẻ em, máy B vẫn còn true -> sau merge phải ép false (fail-closed)
+    const mergedConflict = mergeFullBackups(
+      {
+        ...exportedAdult,
+        settings: {
+          ...exportedAdult.settings,
+          ageBand: '7-11',
+          anonymousContentTelemetryOptIn: false,
+          fieldUpdatedAt: {
+            ...(exportedAdult.settings.fieldUpdatedAt ?? {}),
+            ageBand: '2026-12-09T12:00:00.000Z',
+            anonymousContentTelemetryOptIn: '2026-12-09T11:00:00.000Z',
+          },
+        },
+      },
+      {
+        ...exportedAdult,
+        settings: {
+          ...exportedAdult.settings,
+          ageBand: 'adult',
+          anonymousContentTelemetryOptIn: true,
+          fieldUpdatedAt: {
+            ...(exportedAdult.settings.fieldUpdatedAt ?? {}),
+            ageBand: '2026-12-09T10:00:00.000Z',
+            anonymousContentTelemetryOptIn: '2026-12-09T12:30:00.000Z',
+          },
+        },
+      },
+    );
+    expect(mergedConflict.settings.ageBand).toBe('7-11');
+    expect(mergedConflict.settings.anonymousContentTelemetryOptIn).toBe(false);
+
+    // Cô lập tài khoản: uid khác đọc backup/settings mới không bị rò cờ true của adult_uid_1
+    await applyBackupLocally(checkedAdult.backup!, { replace: true });
+    expect((await ensureSettings()).anonymousContentTelemetryOptIn).toBe(true);
+
+    setActiveAccountScope('child_uid_2');
+    await saveSettings({ ageBand: '7-11', anonymousContentTelemetryOptIn: true });
+    expect((await ensureSettings()).anonymousContentTelemetryOptIn).toBe(false);
+  });
+
+  it('Vá Lượt 10 YL-146: đo thật kích thước byte snapshot 60 bản ghi + enforce trần byte + nối mergeFullBackups / hydrateFlaggedContentItemIds / maybeRunDailyAttemptLogCompaction', async () => {
+    // 1. Tạo 75 bản ghi thực tế -> mergeWeaknessProfileSnapshots kẹp <= 60 bản ghi VÀ <= MAX_WEAKNESS_PROFILE_SYNC_BYTES (48 KB)
+    const makeRecord = (i: number): WeaknessProfileRecord => ({
+      key: `u:bot_gd2_user::zh.listen.tone.pair-${i}`,
+      scope: 'u:bot_gd2_user',
+      lang: 'zh',
+      diagCode: `zh.listen.tone.pair-${i}`,
+      status: i % 4 === 0 ? 'persistent' : i % 4 === 1 ? 'new' : i % 4 === 2 ? 'improving' : 'resolved',
+      totalAttempts: 18,
+      totalWrong: 8,
+      wrongSessionIds: Array.from({ length: 8 }, (_, k) => `sess_2026_12_${i}_${k}`),
+      cleanSessionStreak: i % 4 === 3 ? 2 : 0,
+      recentAttemptsWindow: Array.from({ length: 10 }, (_, k) => ({
+        ts: Date.UTC(2026, 11, 1) + k * 60_000,
+        sessionId: `sess_2026_12_${i}_${k}`,
+        ok: k % 2 === 0,
+      })),
+      firstSeenAt: '2026-11-01T08:00:00.000Z',
+      lastSeenAt: `2026-12-0${(i % 9) + 1}T10:00:00.000Z`,
+    });
+
+    const batchA = Array.from({ length: 40 }, (_, i) => makeRecord(i));
+    const batchB = Array.from({ length: 40 }, (_, i) => makeRecord(i + 35));
+    const merged60 = mergeWeaknessProfileSnapshots(batchA, batchB);
+    const bytes60 = new TextEncoder().encode(JSON.stringify(merged60)).length;
+
+    expect(merged60.length).toBeLessThanOrEqual(MAX_WEAKNESS_PROFILE_SYNC_RECORDS);
+    expect(bytes60).toBeLessThanOrEqual(MAX_WEAKNESS_PROFILE_SYNC_BYTES);
+    // Xác nhận trần byte hoạt động thật khi hạ ngân sách xuống 8 KB
+    const mergedUnder8Kb = mergeWeaknessProfileSnapshots(batchA, batchB, 8 * 1024);
+    expect(new TextEncoder().encode(JSON.stringify(mergedUnder8Kb)).length).toBeLessThanOrEqual(8 * 1024);
+    expect(mergedUnder8Kb.length).toBeLessThan(merged60.length);
+
+    // 2. Đường production mergeFullBackups giữ nguyên weaknessProfiles & monthlyAttemptRollups giữa 2 thiết bị
+    const baseLocal = await exportFullBackup();
+    const devA = { ...baseLocal, weaknessProfiles: batchA.slice(0, 3) };
+    const devB = { ...baseLocal, weaknessProfiles: batchB.slice(0, 3) };
+    const mergedCloud = mergeFullBackups(devA, devB);
+    expect(mergedCloud.weaknessProfiles?.length).toBe(6);
+
+    // 3. Đường production hydrateFlaggedContentItemIds: lưu cờ đỏ -> xoá bộ nhớ đệm -> appendAttemptEvent tự nạp & treo trọng số!
+    persistFlaggedContentItemIds(['prod_flagged_q_99']);
+    resetFlaggedContentHydrationForTests();
+    const autoFlaggedEv = await appendAttemptEvent({
+      sessionId: 'sess_prod_flag',
+      lang: 'zh',
+      itemId: 'prod_flagged_q_99',
+      kind: 'listen-hanzi',
+      chosen: '卖',
+      expected: '买',
+      correct: false,
+      diagTag: 'tone-only',
+    });
+    expect(autoFlaggedEv.flaggedContent).toBe(true);
+    expect(autoFlaggedEv.diagCode).toBe('system.content.flagged.suspended');
+
+    // 4. Đường production maybeRunDailyAttemptLogCompaction: chạy 1 lần/ngày, lần 2 cùng ngày trả null
+    // Dùng ngày kế tiếp (2026-12-10) vì appendAttemptEvent ở bước 3 đã tự chạy lịch nén hôm nay (2026-12-09)
+    const nextDayMs = Date.UTC(2026, 11, 10, 12, 0, 0);
+    await appendAttemptEvent({
+      sessionId: 'old_daily_compact',
+      lang: 'zh',
+      itemId: 'old_c_1',
+      kind: 'tone-pair',
+      chosen: 'mài',
+      expected: 'mǎi',
+      correct: false,
+      diagTag: 'tone-only',
+      ts: nextDayMs - 100 * 86_400_000,
+    });
+    const firstRun = await maybeRunDailyAttemptLogCompaction({ nowMs: nextDayMs });
+    expect(firstRun).not.toBeNull();
+    expect(firstRun!.compactedCount).toBeGreaterThanOrEqual(1);
+    const secondSameDay = await maybeRunDailyAttemptLogCompaction({ nowMs: nextDayMs });
+    expect(secondSameDay).toBeNull();
   });
 });

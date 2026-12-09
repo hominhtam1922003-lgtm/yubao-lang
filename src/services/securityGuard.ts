@@ -10,7 +10,8 @@
  * - `isSafeInternalAssetPath`: chặn path traversal (`..`) và chặn URL ngoài / `javascript:` trong thẻ media.
  */
 import type { LangCloudBackup } from './authService';
-import type { AgeBand, CurrencyLedger, CurriculumTrack, SettingsFieldKey } from './db';
+import type { MonthlyAttemptRollup } from './attemptLogCompactor';
+import type { AgeBand, CurrencyLedger, CurriculumTrack, SettingsFieldKey, WeaknessProfileRecord, WeaknessStatus } from './db';
 import { MAX_SESSION_LIMIT_MINUTES, MIN_SESSION_LIMIT_MINUTES, normalizeAgeBand } from './ageBandPolicy';
 import {
   sortAndCapLangMistakes,
@@ -285,6 +286,83 @@ function sanitizeBrainState(raw: unknown): YubaoBrainStore | undefined {
   };
 }
 
+const VALID_WEAKNESS_STATUSES = new Set<WeaknessStatus>(['new', 'persistent', 'improving', 'resolved']);
+
+function sanitizeWeaknessProfiles(raw: unknown): WeaknessProfileRecord[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const out: WeaknessProfileRecord[] = [];
+  for (const item of raw.slice(0, 60)) {
+    if (!item || typeof item !== 'object') continue;
+    const r = item as Partial<WeaknessProfileRecord>;
+    if (typeof r.diagCode !== 'string' || !r.diagCode.trim()) continue;
+    const lang = r.lang === 'zh' || r.lang === 'en' || r.lang === 'ja' ? r.lang : null;
+    if (!lang) continue;
+    const status: WeaknessStatus = VALID_WEAKNESS_STATUSES.has(r.status as WeaknessStatus) ? (r.status as WeaknessStatus) : 'new';
+    const totalAttempts = clampInt(r.totalAttempts, 0, 1_000_000, 0);
+    const totalWrong = Math.min(totalAttempts, clampInt(r.totalWrong, 0, 1_000_000, 0));
+    const wrongSessionIds = Array.isArray(r.wrongSessionIds)
+      ? Array.from(new Set(r.wrongSessionIds.map((x) => String(x).slice(0, 64)).filter(Boolean))).slice(-20)
+      : [];
+    const recentAttemptsWindow = Array.isArray(r.recentAttemptsWindow)
+      ? r.recentAttemptsWindow
+          .slice(-10)
+          .filter((w) => w && typeof w === 'object')
+          .map((w) => ({
+            ts: clampInt((w as { ts?: unknown }).ts, 0, Number.MAX_SAFE_INTEGER, 0),
+            sessionId: String((w as { sessionId?: unknown }).sessionId ?? '').slice(0, 64),
+            ok: Boolean((w as { ok?: unknown }).ok),
+          }))
+      : [];
+    const nowIso = new Date().toISOString();
+    out.push({
+      key: typeof r.key === 'string' && r.key.trim() ? r.key.slice(0, 140) : `guest::${r.diagCode.slice(0, 80)}`,
+      scope: typeof r.scope === 'string' && r.scope.trim() ? r.scope.slice(0, 64) : 'guest',
+      lang,
+      diagCode: r.diagCode.trim().slice(0, 80),
+      status,
+      totalAttempts,
+      totalWrong,
+      wrongSessionIds,
+      cleanSessionStreak: clampInt(r.cleanSessionStreak, 0, 1000, 0),
+      recentAttemptsWindow,
+      firstSeenAt: typeof r.firstSeenAt === 'string' && Number.isFinite(Date.parse(r.firstSeenAt)) ? r.firstSeenAt.slice(0, 40) : nowIso,
+      lastSeenAt: typeof r.lastSeenAt === 'string' && Number.isFinite(Date.parse(r.lastSeenAt)) ? r.lastSeenAt.slice(0, 40) : nowIso,
+      ...(typeof r.resolvedAt === 'string' && Number.isFinite(Date.parse(r.resolvedAt)) ? { resolvedAt: r.resolvedAt.slice(0, 40) } : {}),
+    });
+  }
+  return out.length > 0 ? out : undefined;
+}
+
+function sanitizeMonthlyAttemptRollups(raw: unknown): MonthlyAttemptRollup[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const out: MonthlyAttemptRollup[] = [];
+  for (const item of raw.slice(0, 240)) {
+    if (!item || typeof item !== 'object') continue;
+    const r = item as Partial<MonthlyAttemptRollup>;
+    if (typeof r.monthKey !== 'string' || !/^\d{4}-\d{2}$/.test(r.monthKey)) continue;
+    if (typeof r.diagCode !== 'string' || !r.diagCode.trim()) continue;
+    const lang = r.lang === 'zh' || r.lang === 'en' || r.lang === 'ja' ? r.lang : null;
+    if (!lang) continue;
+    const diagCode = r.diagCode.trim().slice(0, 80);
+    const attempts = clampInt(r.attempts, 0, 10_000_000, 0);
+    const wrong = Math.min(attempts, clampInt(r.wrong, 0, 10_000_000, 0));
+    out.push({
+      key: `rollup:${r.monthKey}:${lang}:${diagCode}`,
+      monthKey: r.monthKey,
+      lang,
+      diagCode,
+      attempts,
+      wrong,
+      untaughtCount: clampInt(r.untaughtCount, 0, 10_000_000, 0),
+      updatedAt:
+        typeof r.updatedAt === 'string' && Number.isFinite(Date.parse(r.updatedAt))
+          ? r.updatedAt.slice(0, 40)
+          : new Date().toISOString(),
+    });
+  }
+  return out.length > 0 ? out : undefined;
+}
+
 function emptyDuoSnapshot(): DuoCloudSnapshot {
   return {
     mistakes: [],
@@ -456,6 +534,11 @@ export function validateAndSanitizeBackup(
     typeof s.privacyConsentAt === 'string' && Number.isFinite(Date.parse(s.privacyConsentAt))
       ? s.privacyConsentAt.slice(0, 40)
       : undefined;
+  // Khoá cứng fail-closed cho YL-146 / D-02: chỉ người lớn (`ageBand === 'adult'`) mới được phép giữ `true`!
+  const safeAnonymousContentTelemetryOptIn =
+    typeof s.anonymousContentTelemetryOptIn === 'boolean'
+      ? safeAgeBand === 'adult' && s.anonymousContentTelemetryOptIn === true
+      : undefined;
 
   if (!parsed.duoState || typeof parsed.duoState !== 'object') {
     coercedFields.push('duoState');
@@ -576,6 +659,9 @@ export function validateAndSanitizeBackup(
       ...(safeVoiceCloudAllowed !== undefined ? { voiceCloudAllowed: safeVoiceCloudAllowed } : {}),
       ...(safePrivacyPolicyVersion !== undefined ? { privacyPolicyVersion: safePrivacyPolicyVersion } : {}),
       ...(safePrivacyConsentAt !== undefined ? { privacyConsentAt: safePrivacyConsentAt } : {}),
+      ...(safeAnonymousContentTelemetryOptIn !== undefined
+        ? { anonymousContentTelemetryOptIn: safeAnonymousContentTelemetryOptIn }
+        : {}),
       onboardingDone: Boolean(s.onboardingDone),
       onboardingVersion: typeof s.onboardingVersion === 'number' ? clampInt(s.onboardingVersion, 0, 99, 0) : undefined,
       reason: typeof s.reason === 'string' ? s.reason.slice(0, 40) : undefined,
@@ -621,6 +707,8 @@ export function validateAndSanitizeBackup(
         : {},
     dailyQuests: sanitizeDailyQuests(parsed.dailyQuests),
     brainState: sanitizeBrainState(parsed.brainState),
+    weaknessProfiles: sanitizeWeaknessProfiles(parsed.weaknessProfiles),
+    monthlyAttemptRollups: sanitizeMonthlyAttemptRollups(parsed.monthlyAttemptRollups),
   };
 
   const wasClamped = clampedFields.length > 0;

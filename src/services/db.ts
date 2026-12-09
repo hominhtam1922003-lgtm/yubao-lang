@@ -99,6 +99,7 @@ export type SettingsFieldKey =
   | 'voiceCloudAllowed'
   | 'privacyPolicyVersion'
   | 'privacyConsentAt'
+  | 'anonymousContentTelemetryOptIn'
   | 'onboardingDone'
   | 'onboardingVersion'
   | 'reason'

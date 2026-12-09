@@ -17,6 +17,7 @@ import {
 } from './fsrsOptimizer';
 import { resolveEffectiveAgeBand, resolveSafeTrackForSettings } from './ageBandPolicy';
 import { setActiveAntiGuessingAgeBand } from './antiGuessingGuard';
+import { resolveAnonymousContentTelemetryOptIn } from './weaknessProfile';
 import type { DistractorRelationTag } from './distractorDiagnostics';
 import { activateXpBoost, syncMistakeViewWithFsrs } from './mistakeBank';
 import {
@@ -343,6 +344,7 @@ const TRACKED_SETTINGS_FIELDS: SettingsFieldKey[] = [
   'voiceCloudAllowed',
   'privacyPolicyVersion',
   'privacyConsentAt',
+  'anonymousContentTelemetryOptIn',
   'onboardingDone',
   'onboardingVersion',
   'reason',
@@ -388,7 +390,11 @@ export async function saveSettings(
       updatedAt: changedNonNavField ? nowIso : cur.updatedAt,
     };
     const safeTrack = resolveSafeTrackForSettings(mergedRaw.track, mergedRaw);
-    const next: SettingsRecord =
+    const enforcedTelemetryOptIn =
+      mergedRaw.anonymousContentTelemetryOptIn !== undefined
+        ? resolveAnonymousContentTelemetryOptIn(mergedRaw, mergedRaw.anonymousContentTelemetryOptIn)
+        : undefined;
+    let next: SettingsRecord =
       safeTrack !== mergedRaw.track
         ? {
             ...mergedRaw,
@@ -397,6 +403,14 @@ export async function saveSettings(
             updatedAt: nowIso,
           }
         : mergedRaw;
+    if (enforcedTelemetryOptIn !== next.anonymousContentTelemetryOptIn) {
+      next = {
+        ...next,
+        anonymousContentTelemetryOptIn: enforcedTelemetryOptIn,
+        fieldUpdatedAt: { ...(next.fieldUpdatedAt ?? nextFieldUpdatedAt), anonymousContentTelemetryOptIn: nowIso },
+        updatedAt: nowIso,
+      };
+    }
     await safeDbPut(db, 'settings', next, 'srsEngine:saveSettings');
     setActiveAntiGuessingAgeBand(resolveEffectiveAgeBand(next));
     if (next.theme && next.theme !== cur.theme) {

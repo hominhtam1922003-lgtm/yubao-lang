@@ -38,12 +38,13 @@ import {
   recordIdbWriteFailure,
 } from './storageGuard';
 import { getTrustedIsoDate, getTrustedNowMs } from './trustedClock';
+import { maybeRunDailyAttemptLogCompaction } from './attemptLogCompactor';
 import {
   getEffectiveItemBeta,
   getLangBrainState,
   predictSuccessProbability,
 } from './yubaoBrain';
-import { isFlaggedContentItem } from './weaknessProfile';
+import { hydrateFlaggedContentItemIds, isFlaggedContentItem } from './weaknessProfile';
 
 export const MAX_SESSION_SUMMARY_WEAKNESSES = 3; // D-03
 export const MAX_SESSION_IMPROVED_ITEMS = 2;
@@ -121,6 +122,7 @@ export async function appendAttemptEvent(input: AppendAttemptEventInput): Promis
 
   const untaught = Boolean(input.untaught || input.diagTag === 'untaught-distractor');
   const seenAnswerRetry = Boolean(input.seenAnswerRetry);
+  hydrateFlaggedContentItemIds();
   const flaggedContent = Boolean(input.flaggedContent || isFlaggedContentItem(input.itemId));
 
   let predictedP = input.predictedP;
@@ -176,6 +178,9 @@ export async function appendAttemptEvent(input: AppendAttemptEventInput): Promis
   };
 
   await safeAttemptLogPut(record);
+  if (!hasExplicitTs) {
+    void maybeRunDailyAttemptLogCompaction({ scope, nowMs: ts });
+  }
   return record;
 }
 

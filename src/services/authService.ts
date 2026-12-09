@@ -17,7 +17,23 @@ import {
   type SettingsFieldKey,
   type SettingsRecord,
   type SrsCardRecord,
+  type WeaknessProfileRecord,
 } from './db';
+import {
+  clearMonthlyAttemptRollups,
+  getMonthlyAttemptRollups,
+  importMonthlyAttemptRollups,
+  maybeRunDailyAttemptLogCompaction,
+  mergeMonthlyAttemptRollups,
+  type MonthlyAttemptRollup,
+} from './attemptLogCompactor';
+import {
+  hydrateFlaggedContentItemIds,
+  importWeaknessProfiles,
+  listWeaknessProfiles,
+  mergeWeaknessProfileSnapshots,
+  resolveAnonymousContentTelemetryOptIn,
+} from './weaknessProfile';
 import {
   clearLangLocalData,
   exportDailyQuestCloudSnapshot,
@@ -184,6 +200,10 @@ export interface LangCloudBackup {
   dailyQuests?: DailyQuestCloudSnapshot;
   /** Trạng thái Yubao Brain IRT 3 ngôn ngữ đồng bộ đám mây (DT2-064). */
   brainState?: YubaoBrainStore;
+  /** Hồ sơ điểm yếu dài hạn gọn (trần cứng ≤60 bản ghi & ≤48 KB UTF-8, 0 đáp án gõ tự do — YL-146). */
+  weaknessProfiles?: WeaknessProfileRecord[];
+  /** Tổng hợp lỗi theo tháng sau nén 90 ngày (YL-146 / D-05). */
+  monthlyAttemptRollups?: MonthlyAttemptRollup[];
 }
 
 let state: AuthState = { kind: 'guest' };
@@ -411,6 +431,8 @@ function toUserView(u: import('firebase/auth').User): AuthUserView {
 
 async function exportFullBackupUnlocked(): Promise<LangCloudBackup> {
   const { progress, settings, cards } = await readProgressAndSettingsUnlocked();
+  const [weaknessProfiles] = await Promise.all([listWeaknessProfiles()]);
+  const monthlyAttemptRollups = getMonthlyAttemptRollups();
   return {
     version: 2,
     exportedAt: getTrustedNowIso(),
@@ -421,6 +443,8 @@ async function exportFullBackupUnlocked(): Promise<LangCloudBackup> {
     langState: exportMultiLangCloudSnapshot(),
     dailyQuests: exportDailyQuestCloudSnapshot(),
     brainState: exportBrainCloudSnapshot(),
+    ...(weaknessProfiles.length > 0 ? { weaknessProfiles: mergeWeaknessProfileSnapshots(weaknessProfiles, []) } : {}),
+    ...(monthlyAttemptRollups.length > 0 ? { monthlyAttemptRollups } : {}),
   };
 }
 
@@ -533,6 +557,7 @@ const MERGEABLE_SETTINGS_FIELDS: SettingsFieldKey[] = [
   'voiceCloudAllowed',
   'privacyPolicyVersion',
   'privacyConsentAt',
+  'anonymousContentTelemetryOptIn',
   'reason',
   'startingLevel',
   'dailyGoalMinutes',
@@ -741,6 +766,17 @@ export function mergeFullBackups(local: LangCloudBackup, cloud: LangCloudBackup)
     }
   }
 
+  // Khoá cứng fail-closed cho YL-146 / D-02 sau merge theo trường (chặn trường hợp thiết bị cũ bật true nhưng hồ sơ đã đổi về trẻ em)
+  if (mergedSettings.anonymousContentTelemetryOptIn !== undefined) {
+    mergedSettings.anonymousContentTelemetryOptIn = resolveAnonymousContentTelemetryOptIn(
+      mergedSettings,
+      mergedSettings.anonymousContentTelemetryOptIn,
+    );
+  }
+
+  const mergedWeaknessProfiles = mergeWeaknessProfileSnapshots(local.weaknessProfiles, cloud.weaknessProfiles);
+  const mergedMonthlyRollups = mergeMonthlyAttemptRollups(local.monthlyAttemptRollups, cloud.monthlyAttemptRollups);
+
   return {
     version: 2,
     exportedAt: getTrustedNowIso(),
@@ -751,6 +787,8 @@ export function mergeFullBackups(local: LangCloudBackup, cloud: LangCloudBackup)
     langState: mergeMultiLangCloudSnapshots(local.langState, cloud.langState),
     dailyQuests: mergeDailyQuestCloudSnapshots(local.dailyQuests, cloud.dailyQuests),
     brainState: mergeBrainCloudSnapshots(local.brainState, cloud.brainState),
+    ...(mergedWeaknessProfiles.length > 0 ? { weaknessProfiles: mergedWeaknessProfiles } : {}),
+    ...(mergedMonthlyRollups.length > 0 ? { monthlyAttemptRollups: mergedMonthlyRollups } : {}),
   };
 }
 
@@ -776,6 +814,12 @@ async function applyBackupLocallyUnlocked(
   }
   if (backup.brainState) {
     importBrainCloudSnapshot(backup.brainState, { replace: opts?.replace });
+  }
+  if (backup.weaknessProfiles || opts?.replace) {
+    await importWeaknessProfiles(backup.weaknessProfiles, { replace: opts?.replace });
+  }
+  if (backup.monthlyAttemptRollups || opts?.replace) {
+    importMonthlyAttemptRollups(backup.monthlyAttemptRollups, { replace: opts?.replace });
   }
 }
 
@@ -870,6 +914,7 @@ async function clearAllLocalLearningDataUnlocked(): Promise<void> {
   clearMockBestScores();
   clearSessionDraft();
   clearPendingOfflineSync();
+  clearMonthlyAttemptRollups();
   purgeAllRecordedBuffers();
 }
 
@@ -1166,6 +1211,8 @@ export function installOnlineSyncListener(debounceMs = 1500): () => void {
 
 export async function initAuthService(): Promise<void> {
   installOnlineSyncListener(1500);
+  hydrateFlaggedContentItemIds();
+  void maybeRunDailyAttemptLogCompaction();
   if (!isFirebaseConfigured()) {
     notify({ kind: 'guest' });
     return;

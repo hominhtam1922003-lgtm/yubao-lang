@@ -14,14 +14,17 @@ import { classifyAttemptErrorCode } from './errorClassifier';
 import {
   getActiveAccountScope,
   safeScopedGetItem,
+  safeScopedRemoveItem,
   safeScopedSetItem,
 } from './storageGuard';
-import { getTrustedNowIso, getTrustedNowMs } from './trustedClock';
+import { getTrustedIsoDate, getTrustedNowIso, getTrustedNowMs } from './trustedClock';
 
 export const ATTEMPT_LOG_RETENTION_DAYS = 90;
 export const ATTEMPT_LOG_HARD_CAP = 15_000;
 export const ATTEMPT_LOG_PRUNE_TARGET = 10_000;
 const MONTHLY_ROLLUPS_STORAGE_KEY = 'yubao-attempt-monthly-rollups-v1';
+const LAST_COMPACTION_DAY_KEY = 'yubao-attempt-last-compaction-day-v1';
+const MAX_MONTHLY_ROLLUPS = 240;
 
 export interface MonthlyAttemptRollup {
   key: string;
@@ -67,6 +70,58 @@ function saveMonthlyRollupsMap(map: Map<string, MonthlyAttemptRollup>): MonthlyA
 
 export function getMonthlyAttemptRollups(): MonthlyAttemptRollup[] {
   return Array.from(loadMonthlyRollupsMap().values()).sort((a, b) => a.key.localeCompare(b.key));
+}
+
+/** Gộp bảng tổng hợp lỗi theo tháng giữa 2 thiết bị (lấy max từng chỉ số lũy tích theo `(monthKey, lang, diagCode)`). */
+export function mergeMonthlyAttemptRollups(
+  a: readonly MonthlyAttemptRollup[] = [],
+  b: readonly MonthlyAttemptRollup[] = [],
+): MonthlyAttemptRollup[] {
+  const byKey = new Map<string, MonthlyAttemptRollup>();
+  for (const item of [...a, ...b]) {
+    if (!item || typeof item.key !== 'string' || typeof item.monthKey !== 'string') continue;
+    const prev = byKey.get(item.key);
+    if (!prev) {
+      byKey.set(item.key, { ...item });
+      continue;
+    }
+    byKey.set(item.key, {
+      ...prev,
+      attempts: Math.max(prev.attempts, item.attempts),
+      wrong: Math.max(prev.wrong, item.wrong),
+      untaughtCount: Math.max(prev.untaughtCount, item.untaughtCount),
+      updatedAt: item.updatedAt >= prev.updatedAt ? item.updatedAt : prev.updatedAt,
+    });
+  }
+  return Array.from(byKey.values())
+    .sort((x, y) => y.monthKey.localeCompare(x.monthKey) || x.key.localeCompare(y.key))
+    .slice(0, MAX_MONTHLY_ROLLUPS);
+}
+
+export function importMonthlyAttemptRollups(
+  rollups: readonly MonthlyAttemptRollup[] | undefined,
+  opts?: { replace?: boolean },
+): MonthlyAttemptRollup[] {
+  if (opts?.replace) {
+    if (!rollups || rollups.length === 0) {
+      safeScopedRemoveItem(MONTHLY_ROLLUPS_STORAGE_KEY);
+      return [];
+    }
+    const map = new Map<string, MonthlyAttemptRollup>();
+    for (const r of rollups.slice(0, MAX_MONTHLY_ROLLUPS)) {
+      if (r && typeof r.key === 'string') map.set(r.key, r);
+    }
+    return saveMonthlyRollupsMap(map);
+  }
+  if (!rollups || rollups.length === 0) return getMonthlyAttemptRollups();
+  const merged = mergeMonthlyAttemptRollups(getMonthlyAttemptRollups(), rollups);
+  const map = new Map<string, MonthlyAttemptRollup>(merged.map((r) => [r.key, r]));
+  return saveMonthlyRollupsMap(map);
+}
+
+export function clearMonthlyAttemptRollups(): void {
+  safeScopedRemoveItem(MONTHLY_ROLLUPS_STORAGE_KEY);
+  safeScopedRemoveItem(LAST_COMPACTION_DAY_KEY);
 }
 
 function monthKeyFromRecord(rec: AttemptLogRecord): string {
@@ -158,4 +213,38 @@ export async function compactOldAttemptLogs(opts?: {
     remainingCount: toKeep.length,
     monthlyRollups: savedRollups,
   };
+}
+
+let inFlightCompaction: Promise<CompactAttemptLogsResult | null> | null = null;
+
+/**
+ * Kích hoạt tự nén nền tối đa 1 lần/ngày cho mỗi tài khoản (`YL-146` — `D-05`):
+ * đảm bảo lịch sử > 90 ngày được gom vào `monthlyRollups` ngay cả khi người học không mở `#/profile`.
+ */
+export async function maybeRunDailyAttemptLogCompaction(opts?: {
+  scope?: string;
+  nowMs?: number;
+  force?: boolean;
+}): Promise<CompactAttemptLogsResult | null> {
+  const todayKey = opts?.nowMs ? new Date(opts.nowMs).toISOString().slice(0, 10) : getTrustedIsoDate();
+  const lastDay = safeScopedGetItem(LAST_COMPACTION_DAY_KEY);
+  if (!opts?.force && lastDay === todayKey) {
+    return null;
+  }
+  if (inFlightCompaction) return inFlightCompaction;
+  inFlightCompaction = (async () => {
+    try {
+      const res = await compactOldAttemptLogs({
+        scope: opts?.scope,
+        nowMs: opts?.nowMs,
+      });
+      safeScopedSetItem(LAST_COMPACTION_DAY_KEY, todayKey, 'attemptLogCompactor:markDailyRun');
+      return res;
+    } catch {
+      return null;
+    } finally {
+      inFlightCompaction = null;
+    }
+  })();
+  return inFlightCompaction;
 }
