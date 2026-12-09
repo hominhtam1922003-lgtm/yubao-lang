@@ -10,9 +10,9 @@
 
 | Mã UAT | Thời điểm bắt | Tóm tắt hiện tượng | Màn hình / Dạng bài | Tab chủ | Trạng thái |
 |---|---|---|---|---|---|
-| **`UAT-BUG-001`** | `09/12/2026 20:02` | Nút gạt bật/tắt Pinyin không có hiệu lực trong bài nghe | Bài nghe ZH/EN/JA (`DuoLessonScreen`, `LangLessonScreen`, `RadioScreen`) | **Tab B** | **`ĐÃ VÁ (2638d6e1) — CHỜ DEPLOY & USER KIỂM LẠI`** |
-| **`UAT-BUG-002`** | `09/12/2026 tối` | Pinyin của chữ **`谁`** không nhất quán giữa **`shéi`** và **`shuí`** trong cùng kho bài học | Thẻ từ & câu ví dụ ZH (`content/stage-{1..4}/words.json`, `lessons.json` — đo `6` `shéi` vs `9` `shuí`) | **Tab C** | **`ĐÃ GIAO TAB C (ĐANG THI CÔNG)`** *(chuẩn hoá + cổng "một từ một cách đọc")* |
-| **`UAT-BUG-003`** | `09/12/2026 tối` | Mở hộp thoại đăng nhập báo **`"Chưa cấu hình khóa Firebase"`** | `AuthModal` trên bản live `https://yubao.online` *(build cũ `374328e`)* | **Tab K + User (Deploy)** | **`CHỜ DEPLOY XANH ĐỂ XÁC MINH HẾT LỖI`** *(đã rõ nguyên nhân: live build trước khi nạp 6 secret)* |
+| **`UAT-BUG-001`** | `09/12/2026 20:02` | Nút gạt bật/tắt Pinyin không có hiệu lực trong bài nghe | Bài nghe ZH/EN/JA (`DuoLessonScreen`, `LangLessonScreen`, `RadioScreen`) | **Tab B** | **`ĐÃ LÊN LIVE 2638d6e (+ 58a744a1) — CHỜ USER KIỂM LẠI`** |
+| **`UAT-BUG-002`** | `09/12/2026 tối` | Pinyin của chữ **`谁`** không nhất quán giữa **`shéi`** và **`shuí`** trong cùng kho bài học | Thẻ từ & câu ví dụ ZH (`content/stage-{1..4}/words.json`, `readings.json`) | **Tab C** | **`ĐÃ SỬA TRÊN ĐĨA (0 shuí / 15 shéi) — CHỜ TAB C COMMIT`** |
+| **`UAT-BUG-003`** | `09/12/2026 tối` | Modal đăng nhập báo `"Chưa cấu hình khóa Firebase"` (bản cũ `374328e`) → sau deploy `2638d6e` **đã có khoá**, còn **lỗi luồng đăng nhập Google** | `AuthModal` & `authService.ts` trên live `https://yubao.online` (`2638d6e`) | **Tab A + Tab B + Tab K** | **`HẾT LỖI THIẾU KHOÁ TRÊN 2638d6e · ĐANG SỬA LUỒNG GOOGLE`** |
 
 ---
 
@@ -34,14 +34,15 @@
 - **Trạng thái:** **`ĐÃ GIAO TAB C (ĐANG THI CÔNG)`** — yêu cầu: (1) chuẩn hoá 100% `谁` về **1 cách đọc thống nhất duy nhất** trên toàn kho; (2) cắm cổng QA cứng **"một từ một cách đọc"** trong `scripts/verify-content-readings.mjs` (+ test gieo lỗi `audioBlockGates.test.ts`) để bắt mọi từ khác bị ghi 2 biến thể đọc lẫn nhau.
 - **Bằng chứng xác nhận đóng:** *(chờ commit Tab C + `qa:readings` PASS + User kiểm lại trên bản mới)*.
 
-### `UAT-BUG-003` — Modal đăng nhập báo `"Chưa cấu hình khóa Firebase"`
-- **Thời điểm bắt:** `09/12/2026 · tối (+07:00)` (User mở hộp thoại Đăng nhập trên bản live `https://yubao.online`).
-- **Hiện tượng:** Khi bấm đăng nhập trong `AuthModal`, ứng dụng báo `"Chưa cấu hình khóa Firebase."` (`src/services/authService.ts:333`) thay vì mở luồng Google / Email / SMS.
-- **Nguyên nhân đã xác minh:** Bản live `https://yubao.online` hiện vẫn đang chạy commit cũ **`374328e`** (được build **trước khi** 6 secret `VITE_FIREBASE_*` được nạp đủ vào GitHub Actions Secrets). Trên nhánh hiện hành, `.github/workflows/deploy-pages.yml:55–60` đã nối đủ 6/6 biến `VITE_FIREBASE_*` và toàn bộ điểm chặn CI Deploy vừa được gỡ xong (`8ec09f29` + `3d08b49b` + `e4ed1f8b`).
-- **Màn hình / Dạng bài:** `AuthModal` (đăng nhập Google / Email / SĐT trên bản live `https://yubao.online`).
-- **Tab chủ:** **Tab K + User (Deploy)**.
-- **Trạng thái:** **`CHỜ DEPLOY XANH ĐỂ XÁC MINH HẾT LỖI`** *(không phải lỗi code mới — chỉ cần bấm Push origin cho `deploy-pages.yml` chạy xanh đưa bản mới lên `https://yubao.online`, sau đó mở lại `AuthModal` kiểm tra không còn thông báo này)*.
-- **Bằng chứng xác nhận đóng:** *(chờ CI `deploy-pages.yml` xanh khớp `HEAD` + User mở `AuthModal` trên `https://yubao.online` thấy mở được popup Google / form Email bình thường)*.
+### `UAT-BUG-003` — Modal đăng nhập: đã hết `"Chưa cấu hình khóa Firebase"` trên live `2638d6e`, đang sửa luồng đăng nhập Google
+- **Thời điểm bắt:** `09/12/2026 · tối (+07:00)` (User mở hộp thoại Đăng nhập trên `https://yubao.online`).
+- **Diễn biến 2 bước đã xác minh:**
+  1. **Vế 1 (ĐÃ XONG TRÊN LIVE `2638d6e`):** Lỗi `"Chưa cấu hình khóa Firebase."` xuất hiện do bản live cũ `374328e` build trước khi nạp 6 secret `VITE_FIREBASE_*`. Sau khi Deploy Run `#48309333168` chạy xanh lên **`2638d6e`**, Tab K đã mở kiểm trực tiếp `AuthModal` trên `https://yubao.online`: thông báo thiếu khoá **đã biến mất 100%** trên cả 3 tab `Google`/`SMS`/`Email`.
+  2. **Vế 2 (ĐANG SỬA):** Luồng bấm đăng nhập bằng nút **Google** (`src/services/authService.ts:1294-1297`, hiện dùng `signInWithPopup`) đang được xử lý tiếp để hoạt động ổn định trên cả desktop và điện thoại/PWA *(xem thêm Mục 5 `"Đăng nhập lỗi thì kiểm gì trước?"` trong [HUONG-DAN-VAN-HANH.md](HUONG-DAN-VAN-HANH.md))*.
+- **Màn hình / Dạng bài:** `AuthModal` & `src/services/authService.ts` trên `https://yubao.online`.
+- **Tab chủ:** **Tab A + Tab B** *(luồng Google Sign-In)* & **Tab K** *(xác minh live)*.
+- **Trạng thái:** **`HẾT LỖI THIẾU KHOÁ TRÊN 2638d6e · ĐANG SỬA LUỒNG GOOGLE`**.
+- **Bằng chứng xác nhận đóng:** Commit sửa luồng đăng nhập Google + deploy xanh lên `https://yubao.online` + User đăng nhập thành công bằng nút Google trên điện thoại thật.
 
 ---
 
