@@ -1,0 +1,859 @@
+{
+  "gate": "Anti-Clip-Bleed & Content Integrity Gate (ZH + EN + JA)",
+  "generatedAt": "2026-12-09T14:01:14.507856+00:00",
+  "seed": 202612093,
+  "structural": {
+    "totalMp3sScanned": 17837,
+    "collisionsCount": 0,
+    "durationAnomaliesCount": 0,
+    "shortClipsScanned": 5183,
+    "multiBurstSuspectsCount": 0
+  },
+  "whisperSweep": {
+    "totalSampled": 90,
+    "passed": 90,
+    "failed": 0,
+    "hallucinationsCount": 0,
+    "passRatePct": 100
+  },
+  "collisions": [],
+  "durationAnomalies": [],
+  "multiBurstSuspects": [],
+  "whisperFailures": [],
+  "whisperResults": [
+    {
+      "audio": "audio/male-8ac64a926db5.mp3",
+      "lang": "zh",
+      "text": "不是，我是越南人。",
+      "asr": "不是,我是越南人",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/teacher-b510113e93b9.mp3",
+      "lang": "zh",
+      "text": "我打算参加考试，希望分数高一点儿。",
+      "asr": "我打算参加考试,希望分数高一点。",
+      "similarity": 0.966,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/teacher-b6a02a703ced.mp3",
+      "lang": "zh",
+      "text": "这家饭馆的咖哩挺好。",
+      "asr": "這家飯館的咖哩挺好",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/teacher-b0b213ec1a1b.mp3",
+      "lang": "zh",
+      "text": "当时,我差点儿迟到了",
+      "asr": "当时,我差点迟到了。",
+      "similarity": 0.941,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/teacher-0058ba676a27.mp3",
+      "lang": "zh",
+      "text": "你出门记得带一件雨衣。",
+      "asr": "你出門,記得帶一件雨衣",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/teacher-53d1dd72483a.mp3",
+      "lang": "zh",
+      "text": "她每天跑步，身体很好。",
+      "asr": "他每天跑步,身體很好",
+      "similarity": 0.889,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/teacher-60e3f44e4e57.mp3",
+      "lang": "zh",
+      "text": "是的，你需要每天练习。",
+      "asr": "是的,你需要每天练习。",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/teacher-3335f8191b2c.mp3",
+      "lang": "zh",
+      "text": "我们选择坐高铁去古城吧，又快又安全！",
+      "asr": "我们选择做高铁去古城吧,又快又安全。",
+      "similarity": 0.938,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/male-748afc9276a3.mp3",
+      "lang": "zh",
+      "text": "好的，我今天就回复客户。",
+      "asr": "好的 我今天就回复客户",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/story-d5489d6bd54d.mp3",
+      "lang": "zh",
+      "text": "小玲是我的朋友。小玲认识我哥哥，小玲认识我姐姐。",
+      "asr": "小林是我的朋友小林认识我哥哥,小林认识我姐姐",
+      "similarity": 0.857,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/male-0e0fb2167fb4.mp3",
+      "lang": "zh",
+      "text": "太好了！新娘是谁？",
+      "asr": "太好了新娘是谁",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true,
+      "asrBeforeRegen": "他好了心良是谁",
+      "simBeforeRegen": 0.571,
+      "regenerated": {
+        "voice": "zh-CN-YunjianNeural",
+        "rate": "-6%",
+        "oldMd5": "55DEC24D",
+        "newMd5": "2ABEB013",
+        "rmsDbfs": -18.56,
+        "durSec": 2.45
+      }
+    },
+    {
+      "audio": "audio/teacher-4f8e7fc67ae5.mp3",
+      "lang": "zh",
+      "text": "你已经吃过香蕉挞了吗？",
+      "asr": "你已經吃過香蕉塔了嗎?",
+      "similarity": 0.9,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/story-b1c4214727c8.mp3",
+      "lang": "zh",
+      "text": "今天，玉宝和小玲去看朋友的网店。朋友的网店主要卖水果和茶。 朋友说，他去年开始创业。开始很难，但是他很努力。现在生意不错，顾客很多。 玉宝说，开网店也能赚钱，还能帮助家乡的朋友卖东西。他觉得创业很有意思。",
+      "asr": "今天,鮑河绿去看朋友的网店朋友的网店主要卖水果和茶朋友说,他去年开始创业开始很难,但是他很努力现在生意不错,顾客很多鮑说,开网店也能赚钱还能帮助家乡的朋友卖东西他觉得,创业很有意思",
+      "similarity": 0.936,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/teacher-44603a5aae2c.mp3",
+      "lang": "zh",
+      "text": "代表团",
+      "asr": "代表团",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/male-5a3315c63694.mp3",
+      "lang": "zh",
+      "text": "你说得很有道理！科技让生活更方便。",
+      "asr": "你说的很有道理科技让生活更方便",
+      "similarity": 0.933,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/teacher-7337f37adb0a.mp3",
+      "lang": "zh",
+      "text": "你的进步很大。",
+      "asr": "你的进步很大",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/teacher-38ae3dee91f3.mp3",
+      "lang": "zh",
+      "text": "尺寸也要确认。",
+      "asr": "尺寸也要確認。",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/teacher-2b4c30cefff4.mp3",
+      "lang": "zh",
+      "text": "夏天没有空调太热了！",
+      "asr": "夏天沒有空調太熱了",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/story-01929b63b162.mp3",
+      "lang": "zh",
+      "text": "小美也喜欢去公园。她觉得公园非常大，里面有很多好看的东西。她喜欢在公园里跳舞。",
+      "asr": "小美也喜欢去公园她觉得公园非常大里面有很多好看的东西她喜欢在公园里跳舞",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/teacher-98d8743163bf.mp3",
+      "lang": "zh",
+      "text": "这个手机有点儿问题，我想换一个。",
+      "asr": "这个手机有点问题,我想换一个。",
+      "similarity": 0.963,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/teacher-e2cfdf2149af.mp3",
+      "lang": "zh",
+      "text": "成本高，单价也要高。",
+      "asr": "成本高,單價也要高。",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/male-acdaaf9b09c5.mp3",
+      "lang": "zh",
+      "text": "今天很凉快，不下雨。",
+      "asr": "今天很凉快,不下雨",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/female-08b96b703e77.mp3",
+      "lang": "zh",
+      "text": "玉宝,你看,路上的垃圾真多。",
+      "asr": "玉寶,你看,路上的垃圾真多。",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/teacher-3d450440e421.mp3",
+      "lang": "zh",
+      "text": "请按时集合，不要迟到。",
+      "asr": "请按时集合,不要迟到。",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/teacher-d6c4e6abf937.mp3",
+      "lang": "zh",
+      "text": "一下儿",
+      "asr": "一下",
+      "similarity": 0.8,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/teacher-80055f5fa4a0.mp3",
+      "lang": "zh",
+      "text": "我们应该多交流。",
+      "asr": "我们应该多交流。",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/teacher-1bcc66f587d0.mp3",
+      "lang": "zh",
+      "text": "我最近一直睡眠不足。",
+      "asr": "我最近一直睡眠不足。",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/teacher-824d5248fdba.mp3",
+      "lang": "zh",
+      "text": "看见新鲜龙虾，我有了食欲。",
+      "asr": "看见新鲜龙虾,我有了食欲。",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/teacher-5ec7b638c9d0.mp3",
+      "lang": "zh",
+      "text": "你好，请问在哪儿买单？",
+      "asr": "你好,请问在哪儿买单?",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/teacher-3b087510e580.mp3",
+      "lang": "zh",
+      "text": "我今天觉得有点儿头疼。",
+      "asr": "我今天觉得有点头疼",
+      "similarity": 0.947,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/96d25dffb022.mp3",
+      "lang": "en",
+      "text": "You can pick up your medicine at the corner pharmacy.",
+      "asr": "You can pick up your medicine at the corner pharmacy.",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/0328bbae7481.mp3",
+      "lang": "en",
+      "text": "You can apply \"circular economy\" naturally in B2 discussions.",
+      "asr": "You can apply circular economy naturally in B2 discussions.",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/d2e7ee26a99f.mp3",
+      "lang": "en",
+      "text": "You will often hear \"chicken\" in natural conversation.",
+      "asr": "You will often hear chicken in natural conversation.",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/88df104ccc42.mp3",
+      "lang": "en",
+      "text": "The kind nurse took my temperature and blood pressure.",
+      "asr": "The kind nurse took my temperature and blood pressure.",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/3c09fdffe1ee.mp3",
+      "lang": "en",
+      "text": "A tidy desk clears your mind.",
+      "asr": "A tidy desk clears your mind.",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/47fedec77943.mp3",
+      "lang": "en",
+      "text": "Is there a bank with an ATM near here?",
+      "asr": "Is there a bank with an ATM near here?",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/b1c529e8d15b.mp3",
+      "lang": "en",
+      "text": "It is forty pounds, and there is a ten percent discount today.",
+      "asr": "It is 40 pounds and there is a 10% discount today.",
+      "similarity": 0.857,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/bc7aa4df384a.mp3",
+      "lang": "en",
+      "text": "look forward to",
+      "asr": "Look forward to.",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/416182247965.mp3",
+      "lang": "en",
+      "text": "You will often hear \"square\" in natural conversation.",
+      "asr": "You will often hear square in natural conversation.",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/30d054fa43e0.mp3",
+      "lang": "en",
+      "text": "Everyone agrees that it feels very wonderful.",
+      "asr": "Everyone agrees that it feels very wonderful.",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/9129aec87d1c.mp3",
+      "lang": "en",
+      "text": "You will often hear \"shuttle\" in natural conversation.",
+      "asr": "You will often hear shuttle in natural conversation.",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/053bbfb74bb8.mp3",
+      "lang": "en",
+      "text": "We try to write well every single day.",
+      "asr": "We try to write well every single day.",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/dc784533d444.mp3",
+      "lang": "en",
+      "text": "You will often hear \"breeze\" in natural conversation.",
+      "asr": "You will often hear breeze in natural conversation.",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/4182e4cbcf10.mp3",
+      "lang": "en",
+      "text": "Knowing the difference between formal and casual tone is vital.",
+      "asr": "Knowing the difference between formal and casual tone is vital.",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/f5c19b7ee926.mp3",
+      "lang": "en",
+      "text": "Everyone agrees that it feels very responsive.",
+      "asr": "Everyone agrees that it feels very responsive.",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/420fdf1b119a.mp3",
+      "lang": "en",
+      "text": "They bought a cozy house with a garden.",
+      "asr": "They bought a cozy house with a garden.",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/e631211aa3ed.mp3",
+      "lang": "en",
+      "text": "We are excited about the upcoming trip.",
+      "asr": "We are excited about the upcoming trip.",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/a21ecc41d87b.mp3",
+      "lang": "en",
+      "text": "Test with users and iterate rapidly.",
+      "asr": "Test with users and iterate rapidly.",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/66d32734a29a.mp3",
+      "lang": "en",
+      "text": "You will often hear \"Wednesday\" in natural conversation.",
+      "asr": "You will often hear Wednesday in natural conversation.",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/cb26f27d7388.mp3",
+      "lang": "en",
+      "text": "Pink peach blossoms signal that spring has arrived.",
+      "asr": "Pink Peach Blossom's signal that spring has arrived.",
+      "similarity": 0.824,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/7a436acca7c1.mp3",
+      "lang": "en",
+      "text": "t-shirt",
+      "asr": "T-Shirt",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/306615a90f69.mp3",
+      "lang": "en",
+      "text": "We try to restart well every single day.",
+      "asr": "We try to restart well every single day.",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/2e6b6f5e7a47.mp3",
+      "lang": "en",
+      "text": "You will often hear \"gesture\" in natural conversation.",
+      "asr": "You will often hear gesture in natural conversation.",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/79cbd69dd7e3.mp3",
+      "lang": "en",
+      "text": "Travel rekindled my love for photography.",
+      "asr": "Travel rekindled my love for photography.",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/ccad3f75f35b.mp3",
+      "lang": "en",
+      "text": "I am very hungry right now.",
+      "asr": "I am very hungry right now.",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/65280b803217.mp3",
+      "lang": "en",
+      "text": "That is a smart compromise. Let us implement Phase One this month.",
+      "asr": "That is a smart compromise. Let us implement phase 1 this month.",
+      "similarity": 0.957,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/6fcfa6ab84d2.mp3",
+      "lang": "en",
+      "text": "Pursue skills that compound over years.",
+      "asr": "Pursue skills that compound over years.",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/41c3560fbad4.mp3",
+      "lang": "en",
+      "text": "Let us align on our growth strategy.",
+      "asr": "Let us align on our growth strategy.",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/4cc4e36084a8.mp3",
+      "lang": "en",
+      "text": "You will often hear \"hospital\" in natural conversation.",
+      "asr": "You will often hear hospital in natural conversation.",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/a33d87158c7f.mp3",
+      "lang": "en",
+      "text": "You will often hear \"prototype\" in natural conversation.",
+      "asr": "You will often hear prototype in natural conversation.",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/0c55b28e9853.mp3",
+      "lang": "ja",
+      "text": "ありがとうございます！いそいでいきます。",
+      "asr": "ありがとうございます 急いでいきます",
+      "similarity": 0.914,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/e31c55b77291.mp3",
+      "lang": "ja",
+      "text": "会話で「入る」をよく使います。",
+      "asr": "会話で入るをよく使います",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/913af945ee12.mp3",
+      "lang": "ja",
+      "text": "会話で「呼ぶ」をよく使います。",
+      "asr": "会話で呼ぶをよく使います",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/686759351e5b.mp3",
+      "lang": "ja",
+      "text": "会話で「写真を撮る」をよく使います。",
+      "asr": "会話で写真を撮るをよく使います",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/288b0009c96a.mp3",
+      "lang": "ja",
+      "text": "会話で「ベッド」をよく使います。",
+      "asr": "会話でベッドをよく使います",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/5186d9941e86.mp3",
+      "lang": "ja",
+      "text": "元気になって無事退院しました。",
+      "asr": "元気になって無事退院しました",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/3e221d6f060b.mp3",
+      "lang": "ja",
+      "text": "会話で「机」をよく使います。",
+      "asr": "会話で机をよく使います",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/a67df2b7b1ea.mp3",
+      "lang": "ja",
+      "text": "会話で「届く」をよく使います。",
+      "asr": "会話で届くをよく使います",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/5503b3a8f323.mp3",
+      "lang": "ja",
+      "text": "最後まで責任を持ってやり遂げます。",
+      "asr": "最後まで責任を持ってやり遂げます",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/ae8e3771b65a.mp3",
+      "lang": "ja",
+      "text": "わかりました、きをつけてきてくださいね。",
+      "asr": "分かりました。気をつけてきてくださいね。",
+      "similarity": 0.889,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/6a303036be71.mp3",
+      "lang": "ja",
+      "text": "ほっかいどう",
+      "asr": "北海道",
+      "similarity": 0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/9c7965cb275d.mp3",
+      "lang": "ja",
+      "text": "会話で「フォーク」をよく使います。",
+      "asr": "会話でフォークをよく使います",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/4e4a367dae03.mp3",
+      "lang": "ja",
+      "text": "荷物を家まで届けてくれます。",
+      "asr": "荷物を家まで届けてくれます",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/3ee4d2796531.mp3",
+      "lang": "ja",
+      "text": "環境を守ることが大切です。",
+      "asr": "環境を守ることが大切です",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/b463a9a0e3f7.mp3",
+      "lang": "ja",
+      "text": "彼女は英語が上手です。",
+      "asr": "彼女は英語が上手です",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/5a3c5f71eeac.mp3",
+      "lang": "ja",
+      "text": "おはようございます",
+      "asr": "おはようございます",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/ed16632aed05.mp3",
+      "lang": "ja",
+      "text": "新しいパソコンはとても軽いです。",
+      "asr": "新しいパソコンはとても軽いです",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/0893293fa974.mp3",
+      "lang": "ja",
+      "text": "会話で「相づち」をよく使います。",
+      "asr": "会話で合図知語をよく使います",
+      "similarity": 0.741,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/1e5f3a8aa093.mp3",
+      "lang": "ja",
+      "text": "会話で「居間」をよく使います。",
+      "asr": "会話で今をよく使います",
+      "similarity": 0.87,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/96443de0c347.mp3",
+      "lang": "ja",
+      "text": "こんにちは！はじめまして。",
+      "asr": "こんにちは 始めまして",
+      "similarity": 0.857,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/a3fad813a183.mp3",
+      "lang": "ja",
+      "text": "会話で「頂戴する」をよく使います。",
+      "asr": "会話で頂戴する後よく使います",
+      "similarity": 0.929,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/95d2dbea3451.mp3",
+      "lang": "ja",
+      "text": "来週までに本を返します。",
+      "asr": "来週まで日本を返します",
+      "similarity": 0.909,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/dac2fc55d165.mp3",
+      "lang": "ja",
+      "text": "自分の手で新しい未来を切り開きます。",
+      "asr": "自分の手で新しい未来を切り開きます",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/c6d39b8b56d7.mp3",
+      "lang": "ja",
+      "text": "静かな寝室でぐっすり眠れます。",
+      "asr": "静かな寝室でぐっすり眠れます",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/de533494d14f.mp3",
+      "lang": "ja",
+      "text": "会話で「チーム」をよく使います。",
+      "asr": "会話でチームをよく使います",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/afbd6d8d8863.mp3",
+      "lang": "ja",
+      "text": "どういたしまして",
+      "asr": "どういたしまして",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/5c74e5e37d62.mp3",
+      "lang": "ja",
+      "text": "会話で「経済」をよく使います。",
+      "asr": "会話で経済をよく使います",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/8dc4a3a56ed4.mp3",
+      "lang": "ja",
+      "text": "子どもたちが公園で遊んでいます。",
+      "asr": "子どもたちが公園で遊んでいます",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/a93399a4598e.mp3",
+      "lang": "ja",
+      "text": "会話で「どちら様」をよく使います。",
+      "asr": "会話でどちら様をよく使います",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/a56702b82104.mp3",
+      "lang": "ja",
+      "text": "会話で「山」をよく使います。",
+      "asr": "会話で山をよく使います",
+      "similarity": 1,
+      "hallucination": false,
+      "ok": true
+    }
+  ],
+  "regeneratedFiles": [
+    {
+      "audio": "audio/male-0e0fb2167fb4.mp3",
+      "text": "太好了！新娘是谁？",
+      "voice": "zh-CN-YunjianNeural",
+      "rate": "-6%",
+      "oldMd5": "55DEC24D",
+      "newMd5": "2ABEB013",
+      "rmsDbfs": -18.56,
+      "durSec": 2.45,
+      "asrAfter": "太好了新娘是谁",
+      "simAfter": 1
+    }
+  ]
+}

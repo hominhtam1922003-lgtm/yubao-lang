@@ -451,6 +451,9 @@ export function verifyAudioIntegrity(options = {}) {
   const underscoreSpokenItems = [];
   const invalidManifestKeys = [];
   const staleManifestEntries = [];
+  const manifestCollisions = [];
+  const clipDurationAnomalies = [];
+  const manifestFileToKeys = new Map();
 
   function trackRef(relPath, source) {
     const norm = normalizeRelAudio(relPath);
@@ -541,6 +544,11 @@ export function verifyAudioIntegrity(options = {}) {
 
     for (const [k, v] of entries) {
       trackRef(v, `public/audio/${lang}/manifest.json:${k}`);
+      const normRel = normalizeRelAudio(v);
+      if (normRel) {
+        if (!manifestFileToKeys.has(normRel)) manifestFileToKeys.set(normRel, []);
+        manifestFileToKeys.get(normRel).push({ scope: lang, key: k });
+      }
       const clean = k.trim();
       const stripped = clean.replace(/[.!?。！？]+$/g, '').trim();
 
@@ -570,6 +578,11 @@ export function verifyAudioIntegrity(options = {}) {
     manifestStats.zhSlow = slowEntries.length;
     for (const [k, v] of slowEntries) {
       trackRef(v, `public/audio/zh/slow-manifest.json:${k}`);
+      const normRel = normalizeRelAudio(v);
+      if (normRel) {
+        if (!manifestFileToKeys.has(normRel)) manifestFileToKeys.set(normRel, []);
+        manifestFileToKeys.get(normRel).push({ scope: 'zhSlow', key: k });
+      }
       const clean = k.trim();
       const stripped = clean.replace(/[.!?。！？]+$/g, '').trim();
       const keyCheck = validateSpokenSourceText(k, 'zh');
@@ -579,6 +592,38 @@ export function verifyAudioIntegrity(options = {}) {
       const hit = demand.zh.has(clean) || (stripped && demand.zh.has(stripped));
       if (!hit) {
         staleManifestEntries.push({ lang: 'zh-slow', key: k, audio: v });
+      }
+    }
+  }
+
+  // 4c. Anti-Clip-Bleed Gate: 0 manifest collisions (no 2 texts sharing 1 MP3) + 0 extreme duration anomalies
+  for (const [rel, owners] of manifestFileToKeys.entries()) {
+    if (owners.length > 1) {
+      manifestCollisions.push({ audio: rel, owners });
+    }
+    const dur = mp3DurationByRel.get(rel);
+    if (typeof dur === 'number') {
+      const { scope, key } = owners[0];
+      let maxOk;
+      if (scope === 'zh' || scope === 'zhSlow') {
+        const n = (String(key).match(/[\u4e00-\u9fff]/g) || []).length;
+        maxOk = Math.max(3.0, n * (scope === 'zhSlow' || rel.includes('slow-') ? 0.95 : 0.65) + 2.0);
+      } else if (scope === 'ja') {
+        const n = String(key).replace(/[\s。、！？?!.,「」『』（）()・]/g, '').length;
+        maxOk = Math.max(2.8, n * 0.45 + 2.0);
+      } else {
+        const n = Math.max(1, (String(key).match(/[A-Za-z0-9']+/g) || []).length);
+        maxOk = Math.max(2.8, n * 0.85 + 2.0);
+      }
+      if (dur < 0.12 || dur > maxOk) {
+        clipDurationAnomalies.push({
+          scope,
+          audio: rel,
+          text: key,
+          durSec: dur,
+          maxOkSec: Number(maxOk.toFixed(2)),
+          issue: dur < 0.12 ? 'TOO_SHORT' : 'TOO_LONG_BLEED_SUSPECT',
+        });
       }
     }
   }
@@ -698,6 +743,8 @@ export function verifyAudioIntegrity(options = {}) {
     invalidMp3s.length === 0 &&
     invalidManifestKeys.length === 0 &&
     staleManifestEntries.length === 0 &&
+    manifestCollisions.length === 0 &&
+    clipDurationAnomalies.length === 0 &&
     underscoreSpokenItems.length === 0 &&
     sourceMapOk &&
     (!enforceZhFullCoverage ||
@@ -714,6 +761,8 @@ export function verifyAudioIntegrity(options = {}) {
       invalidMp3sCount: invalidMp3s.length,
       invalidManifestKeysCount: invalidManifestKeys.length,
       staleManifestEntriesCount: staleManifestEntries.length,
+      manifestCollisionsCount: manifestCollisions.length,
+      clipDurationAnomaliesCount: clipDurationAnomalies.length,
       underscoreSpokenItemsCount: underscoreSpokenItems.length,
       zhMissingItemsCount: census.zhMissingCount,
       yl045ViolationsCount: yl045Violations.length,
@@ -735,6 +784,8 @@ export function verifyAudioIntegrity(options = {}) {
     invalidMp3s,
     invalidManifestKeys,
     staleManifestEntries,
+    manifestCollisions,
+    clipDurationAnomalies,
     underscoreSpokenItems,
     yl045Violations,
   };
@@ -753,6 +804,8 @@ if (isMain) {
     if (result.invalidMp3s.length) console.error('[qa:audio] Invalid MP3s:', result.invalidMp3s.slice(0, 20));
     if (result.invalidManifestKeys.length) console.error('[qa:audio] Invalid manifest keys:', result.invalidManifestKeys);
     if (result.staleManifestEntries.length) console.error('[qa:audio] Stale manifest entries:', result.staleManifestEntries);
+    if (result.manifestCollisions?.length) console.error('[qa:audio] Anti-clip-bleed manifest collisions:', result.manifestCollisions.slice(0, 20));
+    if (result.clipDurationAnomalies?.length) console.error('[qa:audio] Anti-clip-bleed duration anomalies:', result.clipDurationAnomalies.slice(0, 20));
     if (result.underscoreSpokenItems.length) console.error('[qa:audio] Underscore spoken items:', result.underscoreSpokenItems);
     if (result.census.zhMissingCount) console.error('[qa:audio] ZH missing audio items:', result.census.zhMissingItems.slice(0, 20));
     if (result.yl045Violations?.length) console.error('[qa:audio] YL-045 fast/long ZH missing valid slow:', result.yl045Violations.slice(0, 20));

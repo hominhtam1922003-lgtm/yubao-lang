@@ -1158,4 +1158,82 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(verifyZhCardExamplePinyinPair('我是学生。', 'wǒ shì xué shēng.', mockCards).ok).toBe(false);
     expect(verifyZhCardExamplePinyinPair('我是学生。', 'wǒ shì xué sheng.', mockCards).ok).toBe(true);
   }, 15_000);
+
+  it('Tab C (Cổng chống lẫn clip 3 ngôn ngữ ZH+EN+JA): 0 đụng độ manifest, 0 bất thường độ dài, 0 cụm âm tách rời, 0 hallucination Whisper & gieo thử lẫn clip bị chặn cứng', () => {
+    // 1. Báo cáo 6 mục nghi lẫn clip từ live: 0/6 lẫn clip trên đĩa, 0 hallucination sau cắt khoảng lặng thừa
+    const audit6Path = path.join(ROOT, 'docs/audit/clip-bleed-6-suspects-audit.json');
+    expect(fs.existsSync(audit6Path)).toBe(true);
+    const audit6 = JSON.parse(fs.readFileSync(audit6Path, 'utf8')) as {
+      verdict: string;
+      fullWarehouseCollisionCheck: Record<string, number>;
+      fullWarehouseDurationAnomalies: { totalScanned: number; anomalies: number };
+      shortClipsMultiBurstBleed: { totalScanned: number; suspects: number };
+    };
+    expect(audit6.verdict).toBe('ALL_6_SUSPECT_CLIPS_CLEAN_ON_DISK_ZERO_CLIP_BLEED');
+    expect(Object.values(audit6.fullWarehouseCollisionCheck).every((v) => v === 0)).toBe(true);
+    expect(audit6.fullWarehouseDurationAnomalies.anomalies).toBe(0);
+    expect(audit6.shortClipsMultiBurstBleed.suspects).toBe(0);
+
+    // 2. Báo cáo cổng chống lẫn clip toàn kho 3 ngôn ngữ (scripts/audit-clip-integrity.py)
+    expect(fs.existsSync(path.join(ROOT, 'scripts/audit-clip-integrity.py'))).toBe(true);
+    const gateRptPath = path.join(ROOT, 'docs/audit/clip-integrity-gate-report.json');
+    expect(fs.existsSync(gateRptPath)).toBe(true);
+    const gateRpt = JSON.parse(fs.readFileSync(gateRptPath, 'utf8')) as {
+      structural: {
+        totalMp3sScanned: number;
+        collisionsCount: number;
+        durationAnomaliesCount: number;
+        shortClipsScanned: number;
+        multiBurstSuspectsCount: number;
+      };
+      whisperSweep: {
+        totalSampled: number;
+        passed: number;
+        failed: number;
+        hallucinationsCount: number;
+        passRatePct: number;
+      };
+    };
+    expect(gateRpt.structural.totalMp3sScanned).toBeGreaterThanOrEqual(17_000);
+    expect(gateRpt.structural.collisionsCount).toBe(0);
+    expect(gateRpt.structural.durationAnomaliesCount).toBe(0);
+    expect(gateRpt.structural.shortClipsScanned).toBeGreaterThanOrEqual(5_000);
+    expect(gateRpt.structural.multiBurstSuspectsCount).toBe(0);
+    expect(gateRpt.whisperSweep.totalSampled).toBeGreaterThanOrEqual(90);
+    expect(gateRpt.whisperSweep.hallucinationsCount).toBe(0);
+    expect(gateRpt.whisperSweep.passRatePct).toBeGreaterThanOrEqual(98);
+
+    // 3. Gieo thử ca lẫn clip (2 văn bản khác nhau trỏ chung 1 MP3 + 1 clip từ đơn dài bất thường >5s) -> cổng qa:audio PHẢI đỏ
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yb-clip-bleed-gate-'));
+    try {
+      const enAudioDir = path.join(tmp, 'public/audio/en');
+      const enContentDir = path.join(tmp, 'content/en/stage-1');
+      fs.mkdirSync(enAudioDir, { recursive: true });
+      fs.mkdirSync(enContentDir, { recursive: true });
+
+      // Tạo 1 MP3 MPEG1 Layer3 48kbps hợp lệ dài ~6.0s (~36.000B) cho từ đơn "hello" -> kích hoạt TOO_LONG_BLEED_SUSPECT
+      // đồng thời gán chung cho 2 văn bản "hello" và "goodbye" -> kích hoạt manifestCollisions
+      const bigMp3 = Buffer.alloc(36_000, 0x00);
+      bigMp3[0] = 0xff;
+      bigMp3[1] = 0xfb; // MPEG1 Layer III
+      bigMp3[2] = 0x30; // 48 kbps, 44.1 kHz
+      bigMp3[3] = 0xc4;
+      fs.writeFileSync(path.join(enAudioDir, 'shared.mp3'), bigMp3);
+      fs.writeFileSync(
+        path.join(enAudioDir, 'manifest.json'),
+        JSON.stringify({ hello: 'audio/en/shared.mp3', goodbye: 'audio/en/shared.mp3' }),
+      );
+      fs.writeFileSync(
+        path.join(enContentDir, 'words.json'),
+        JSON.stringify([{ id: 'en-1', word: 'hello', examples: [{ en: 'goodbye' }] }]),
+      );
+
+      const badRes = verifyAudioIntegrity({ root: tmp, enforceZhFullCoverage: false, enforceSourceMap: false });
+      expect(badRes.ok).toBe(false);
+      expect(badRes.summary.manifestCollisionsCount).toBe(1);
+      expect(badRes.summary.clipDurationAnomaliesCount).toBe(1);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  }, 15_000);
 });
