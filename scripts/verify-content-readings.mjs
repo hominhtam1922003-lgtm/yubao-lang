@@ -1015,6 +1015,52 @@ export function checkEnCoursePhonetics({ root = DEFAULT_ROOT } = {}) {
   };
 }
 
+// =========================================================================
+// 14. DT2-041 — Hard gate: 0 untranslated CJK characters in ZH->VI translation fields
+// =========================================================================
+export function checkZhViTranslationClean({ root = DEFAULT_ROOT } = {}) {
+  const errors = [];
+  let checked = 0;
+  function walk(dir, out = []) {
+    if (!fs.existsSync(dir)) return out;
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) walk(p, out);
+      else if (e.name.endsWith('.json')) out.push(p);
+    }
+    return out;
+  }
+  for (const abs of walk(path.join(root, 'content'))) {
+    const rel = path.relative(root, abs).replace(/\\/g, '/');
+    if (rel.startsWith('content/en/') || rel.startsWith('content/ja/') || rel.endsWith('radicals.json') || rel.endsWith('vi-traps.json') || rel.endsWith('qa-content-baseline.json')) continue;
+    const data = JSON.parse(fs.readFileSync(abs, 'utf8'));
+    const scan = (node, p) => {
+      if (Array.isArray(node)) node.forEach((v, i) => scan(v, `${p}[${i}]`));
+      else if (node && typeof node === 'object') {
+        for (const k of ['vi', 'passageVi']) {
+          if (typeof node[k] === 'string' && !p.includes('lookalikes') && !p.includes('slots.choices')) {
+            checked++;
+            if (/[\u4e00-\u9fff]/.test(node[k])) {
+              errors.push({ file: rel, path: `${p}.${k}`, issue: 'UNTRANSLATED_CJK_IN_VI', snippet: node[k].slice(0, 120) });
+            }
+          }
+        }
+        if (typeof node.hanzi === 'string' && typeof node.vi === 'string') {
+          if (node.hanzi.includes('五百') && /ba nghìn/i.test(node.vi)) {
+            errors.push({ file: rel, path: p, issue: 'NUMERIC_MISTRANSLATION_500_AS_3000', hanzi: node.hanzi, vi: node.vi });
+          }
+          if (node.hanzi.includes('初一') && /lớp sáu|lớp 6/i.test(node.vi)) {
+            errors.push({ file: rel, path: p, issue: 'GRADE_MISTRANSLATION_CHUYI_AS_GRADE6', hanzi: node.hanzi, vi: node.vi });
+          }
+        }
+        for (const [k, v] of Object.entries(node)) scan(v, `${p}.${k}`);
+      }
+    };
+    scan(data, '');
+  }
+  return { ok: errors.length === 0, checked, errors };
+}
+
 export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2017 = checkEnIpaAgainstCmudict({ root });
   const yl028 = checkZhPinyinIntegrity({ root });
@@ -1029,12 +1075,13 @@ export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const yl022 = checkAllLessonsUniqueOptions({ root });
   const yl024_025 = checkZhGlossSafety({ root });
   const dt2028_029 = checkEnCoursePhonetics({ root });
+  const dt2041 = checkZhViTranslationClean({ root });
 
   const ok =
     dt2017.ok && yl028.ok && yl029.ok && dt2030.ok && yl073.ok &&
     dt2032.ok && dt2034.ok && dt2035.ok && yl046.ok && yl048.ok &&
-    yl022.ok && yl024_025.ok && dt2028_029.ok;
-  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029 };
+    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok;
+  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041 };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -1055,6 +1102,7 @@ if (isMain) {
     yl022_uniqueOptions: { exercisesChecked: res.yl022.exercisesChecked, errors: res.yl022.errors.length },
     yl024_025_zhGlossSafety: { errors: res.yl024_025.errors.length },
     dt2028_029_enPhonetics: { subChecked: res.dt2028_029.subChecked, grammarChecked: res.dt2028_029.grammarChecked, dt2029Errors: res.dt2028_029.dt2029Errors.length, dt2028Errors: res.dt2028_029.dt2028Errors.length },
+    dt2041_zhViClean: { checked: res.dt2041.checked, errors: res.dt2041.errors.length },
   }, null, 2));
   if (!res.ok) {
     if (res.dt2017.errors.length) console.error('[DT2-017 errors]:', res.dt2017.errors.slice(0, 15));
@@ -1074,7 +1122,8 @@ if (isMain) {
     if (res.yl024_025.errors.length) console.error('[YL-024/025 ZH gloss safety errors]:', res.yl024_025.errors);
     if (res.dt2028_029.dt2029Errors.length) console.error('[DT2-029 VI text in EN phonetics]:', res.dt2028_029.dt2029Errors);
     if (res.dt2028_029.dt2028Errors.length) console.error('[DT2-028 truncated EN grammar phonetics]:', res.dt2028_029.dt2028Errors);
+    if (res.dt2041.errors.length) console.error('[DT2-041 ZH->VI translation errors]:', res.dt2041.errors);
     process.exit(1);
   }
-  console.log('[qa:readings] PASS — DT2-017, YL-028, YL-029, DT2-030, YL-073, DT2-031/032, DT2-034, DT2-035, YL-046, YL-048, YL-022, YL-024/025, DT2-028/029 all green.');
+  console.log('[qa:readings] PASS — all Tab C reading/phonetics/translation gates green.');
 }
