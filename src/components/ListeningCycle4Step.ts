@@ -177,6 +177,12 @@ export interface MountListeningCycle4StepOptions {
   audio?: string;
   audioSlow?: string;
   expectedTarget: string;
+  /** Đáp án Pinyin không dấu/có dấu chấp nhận cho bài chép chính tả ZH (YL-035). */
+  acceptedPinyinAnswer?: string;
+  /** Thẻ từ hỗ trợ chạm chọn cho nhóm tuổi trẻ 4–11 (DT2-002 / SPEC-VONG-HOC §3.1). */
+  tiles?: string[];
+  /** Lời nhắc tuỳ chỉnh cho Bước 2 chép chính tả. */
+  promptVi?: string;
   readingOrPinyin?: string;
   meaningVi?: string;
   ageBand?: AgeBand;
@@ -189,6 +195,15 @@ export interface MountListeningCycle4StepOptions {
     blindListenCount: number;
     replayCompleted: boolean;
   }) => void;
+}
+
+function normalizePinyinCompact(raw: string): string {
+  return String(raw ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/ü/gi, 'v')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
 }
 
 /**
@@ -207,9 +222,13 @@ export function mountListeningCycle4Step(
     deafAssistMode,
   };
   let userAnswer = '';
+  let chosenTiles: string[] = [];
   let diffSummary: ListeningDiffSummary | null = null;
   let audioErrMsg = '';
   let disposed = false;
+  const isChildTileBand = opts.ageBand === '4-6' || opts.ageBand === '7-11';
+  const availableTiles = Array.isArray(opts.tiles) ? opts.tiles.filter(Boolean) : [];
+  const useChildTileMode = isChildTileBand && availableTiles.length > 0;
 
   const playAtRate = async (rate: 1 | 0.75): Promise<boolean> => {
     audioErrMsg = '';
@@ -254,9 +273,22 @@ export function mountListeningCycle4Step(
           state.step === 'dictation'
             ? `<div data-lc-dictation-box>
                 <label style="display:block;font-size:13px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">
-                  Bước 2: Chép lại câu bạn vừa nghe (bản chép lời chỉ mở sau khi nộp):
+                  ${escapeHtml(opts.promptVi ?? 'Bước 2: Chép lại câu bạn vừa nghe (bản chép lời chỉ mở sau khi nộp):')}
                 </label>
-                <textarea data-lc-dictation-input rows="2" placeholder="Nhập câu bạn nghe được…" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-bg-soft);color:var(--ac-ink);font-size:15px;font-weight:600;margin-bottom:10px;">${escapeHtml(userAnswer)}</textarea>
+                ${
+                  useChildTileMode
+                    ? `<div data-lc-tile-tray style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                        ${availableTiles
+                          .map(
+                            (tile, idx) =>
+                              `<button type="button" class="btn btn-sm btn-soft" data-lc-tile="${idx}">${escapeHtml(tile)}</button>`,
+                          )
+                          .join('')}
+                        ${chosenTiles.length > 0 ? `<button type="button" class="btn btn-sm btn-soft" data-lc-tile-clear>Xoá chọn</button>` : ''}
+                      </div>
+                      <div data-lc-tile-output style="min-height:42px;padding:9px 12px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-bg-soft);color:var(--ac-ink);font-size:16px;font-weight:800;margin-bottom:10px;">${escapeHtml(userAnswer || 'Chạm các thẻ phía trên theo thứ tự vừa nghe…')}</div>`
+                    : `<textarea data-lc-dictation-input rows="2" placeholder="${opts.acceptedPinyinAnswer ? 'Gõ chữ Hán hoặc Pinyin (có/không dấu) bạn nghe được…' : 'Nhập câu bạn nghe được…'}" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-bg-soft);color:var(--ac-ink);font-size:15px;font-weight:600;margin-bottom:10px;">${escapeHtml(userAnswer)}</textarea>`
+                }
                 <button type="button" class="btn btn-sm btn-comm" data-lc-submit-dictation ${!userAnswer.trim() ? 'disabled' : ''}>
                   Nộp &amp; Mở bản chép lời đối chiếu
                 </button>
@@ -324,9 +356,38 @@ export function mountListeningCycle4Step(
       if (submitBtn) submitBtn.disabled = !userAnswer.trim();
     });
 
+    container.querySelectorAll<HTMLButtonElement>('[data-lc-tile]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const idx = Number(b.dataset.lcTile);
+        const token = availableTiles[idx];
+        if (!token) return;
+        chosenTiles.push(token);
+        userAnswer = chosenTiles.join(opts.lang === 'en' ? ' ' : '');
+        render();
+      });
+    });
+
+    container.querySelector('[data-lc-tile-clear]')?.addEventListener('click', () => {
+      chosenTiles = [];
+      userAnswer = '';
+      render();
+    });
+
     submitBtn?.addEventListener('click', () => {
       if (!userAnswer.trim()) return;
-      diffSummary = computeListeningDiff(opts.lang, userAnswer, opts.expectedTarget);
+      const expectedPyNorm = opts.acceptedPinyinAnswer ? normalizePinyinCompact(opts.acceptedPinyinAnswer) : '';
+      const userPyNorm = normalizePinyinCompact(userAnswer);
+      if (expectedPyNorm && userPyNorm === expectedPyNorm) {
+        diffSummary = {
+          ok: true,
+          tokens: [{ text: opts.expectedTarget, status: 'ok' }],
+          okCount: 1,
+          wrongCount: 0,
+          missingCount: 0,
+        };
+      } else {
+        diffSummary = computeListeningDiff(opts.lang, userAnswer, opts.expectedTarget);
+      }
       state.step = 'replay';
       render();
     });

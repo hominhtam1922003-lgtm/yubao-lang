@@ -40,7 +40,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-032 | EN không khoá theo CEFR; JA chia stage theo quota chủ đề, nhãn cấp tự gắn |  |  | CHƯA LÀM |
 | YL-033 | Gõ Hán tự: so khớp tuyệt đối, sai 1 chữ sai cả câu, không chỉ chữ sai | A |  | ĐÃ ĐÓNG |
 | YL-034 | Gõ EN/VI: chuẩn hoá tốt nhưng vẫn là bảng luật cứng | A |  | ĐÃ ĐÓNG |
-| YL-035 | Dictation có type + dữ liệu thật nhưng không màn hình nào render — dữ liệu chết | B | Đang dựng giao diện chép chính tả nối 28/28 bài `dictation` trong `content/stage-{1..4}/lessons.json` qua `ListeningCycle4Step` (4 bước bắt buộc + hỗ trợ gõ/chọn thẻ cho trẻ 4–11) | ĐANG LÀM |
+| YL-035 | Dictation có type + dữ liệu thật nhưng không màn hình nào render — dữ liệu chết | B | Đã mở rộng `ListeningCycle4Step.ts` (hỗ trợ đáp án Pinyin/Hán tự + thẻ chạm `tiles` cho trẻ 4–11) và nối đủ 28/28 bài `dictation` trong `content/stage-{1..4}/lessons.json` vào `RadioScreen.ts` (`#/radio/:id?mode=dictation` + nút từ thư viện & phòng nghe) + `yl035DictationUi.test.ts` (28/28 bài PASS) | CHỜ NGHIỆM THU |
 | YL-036 | Hồ sơ build ghi 6.682 file audio — thực tế 8.463 file | K |  | ĐÃ ĐÓNG |
 | YL-037 | 66 file audio mồ côi không nội dung nào trỏ tới | C |  | ĐÃ ĐÓNG |
 | YL-038 | 1.789 file audio không gắn được câu gốc — không đối chiếu ASR được |  |  | CHƯA LÀM |

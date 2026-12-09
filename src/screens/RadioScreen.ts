@@ -2,10 +2,13 @@ import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderAppShell, renderFocusShell } from '../components/AppShell';
 import {
   canRevealListeningTranscript,
+  mountListeningCycle4Step,
   renderListeningCycleStepperHtml,
   type ListeningCycleState,
 } from '../components/ListeningCycle4Step';
+import { parseHashRoute } from '../router';
 import { getAccessibilityPrefs } from '../services/accessibilityPrefs';
+import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { audioService } from '../services/audioPlayer';
 import {
   currentTrack,
@@ -20,11 +23,22 @@ import { recordDailyQuestProgress } from '../services/langProgressStore';
 import { getDuoCompletedNodeKeys, markDuoNodeCompleted } from '../services/mistakeBank';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import { ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
-import type { LessonItem } from '../types/curriculum';
+import type { ExerciseItem, LessonItem } from '../types/curriculum';
 import { formatHanziForDisplay } from '../utils/hanziScript';
 import { escapeHtml } from '../utils/html';
 import { colorizeTonePinyin } from '../utils/pinyinLookup';
 import { shuffleWithSeed } from '../utils/shuffle';
+
+/** Trích toàn bộ bài tập chép chính tả (`kind === 'dictation'`) thật trong danh sách bài học (YL-035). */
+export function extractDictationExercisesFromLessons(lessons: readonly LessonItem[]): ExerciseItem[] {
+  const out: ExerciseItem[] = [];
+  for (const l of lessons) {
+    for (const ex of l.exercises ?? []) {
+      if (ex.kind === 'dictation') out.push(ex);
+    }
+  }
+  return out;
+}
 
 export async function renderRadioScreen(root: HTMLElement, topicId?: number): Promise<() => void> {
   const [curriculum, progress, settings, track] = await Promise.all([
@@ -79,7 +93,10 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
                   </div>
                   <h3 style="margin:0;font-size:16.5px;">${escapeHtml(t.title)}</h3>
                   <div style="font-size:13px;color:var(--ac-muted);">${escapeHtml(t.subtitle)}</div>
-                  <a href="#/radio/${t.id}" class="btn btn-sm btn-listen" style="margin-top:auto;">Nghe Radio & Nhập vai →</a>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;">
+                    <a href="#/radio/${t.id}" class="btn btn-sm btn-listen" style="flex:1;">Nghe Radio &amp; Nhập vai →</a>
+                    <a href="#/radio/${t.id}?mode=dictation" class="btn btn-sm btn-soft" data-rd-lib-dictation="${t.id}">Chép chính tả</a>
+                  </div>
                 </article>
               `;
             })
@@ -113,8 +130,11 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
   const gtLesson = topicLessons.find((l) => l.roleplay && l.roleplay.length > 0) ?? topicLessons.find((l) => l.type === 'giao-tiep');
 
   const tracks = listenLesson?.listeningTracks ?? [];
+  const dictationExercises = extractDictationExercisesFromLessons(topicLessons);
   const roleplayTurns = gtLesson?.roleplay ?? [];
   const topicMeta = curriculum.stages.flatMap((s) => s.topics).find((t) => t.id === topicId);
+  const ageBand = resolveEffectiveAgeBand(settings);
+  const initialQueryMode = parseHashRoute(window.location.hash).query.get('mode');
 
   const shell = renderFocusShell({
     root,
@@ -122,8 +142,19 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
     accentVar: '#0284C7',
   });
 
-  let mode: 'radio' | 'roleplay' | 'done' | 'empty' =
-    tracks.length > 0 ? 'radio' : roleplayTurns.length > 0 ? 'roleplay' : 'empty';
+  let mode: 'radio' | 'dictation' | 'roleplay' | 'done' | 'empty' =
+    initialQueryMode === 'dictation' && dictationExercises.length > 0
+      ? 'dictation'
+      : tracks.length > 0
+        ? 'radio'
+        : dictationExercises.length > 0
+          ? 'dictation'
+          : roleplayTurns.length > 0
+            ? 'roleplay'
+            : 'empty';
+  let dictationIdx = 0;
+  let dictationCorrect = 0;
+  let disposeDictation: (() => void) | null = null;
   let playingIdx = -1;
   let pausedAtIdx = -1;
   let autoplayBlockedNotice = false;
@@ -243,7 +274,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
           <div style="margin-bottom:12px;"><span class="yw-room-pill is-sky">Hoàn thành Radio & Nhập vai</span></div>
           <h1 style="margin:0 0 8px;font-size:24px;color:var(--ac-ink);">${escapeHtml(topicMeta?.title ?? `Chủ đề ${topicId}`)}</h1>
           <p style="color:var(--ac-muted);margin:0 0 20px;font-size:14.5px;">
-            ${roleplayTurns.length > 0 ? `Nhập vai đúng ${rpCorrect}/${roleplayTurns.length} tình huống · ` : ''}+45 XP Luyện nghe & phản xạ ${coinsDelta > 0 ? `· +${coinsDelta} Ngọc` : ''}
+            ${dictationCorrect > 0 ? `Chép chính tả đúng ${dictationCorrect}/${dictationExercises.length} bài · ` : ''}${roleplayTurns.length > 0 ? `Nhập vai đúng ${rpCorrect}/${roleplayTurns.length} tình huống · ` : ''}+45 XP Luyện nghe & phản xạ ${coinsDelta > 0 ? `· +${coinsDelta} Ngọc` : ''}
           </p>
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
             <a href="#/duo/legendary/${topicId}" class="btn btn-write">Thử Huyền Thoại Chủ đề ${topicId} →</a>
@@ -334,6 +365,11 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
 
           <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;">
             ${
+              dictationExercises.length > 0
+                ? `<button type="button" class="btn btn-listen" data-rd-goto-dictation>Chép chính tả 4 bước (${dictationExercises.length}) →</button>`
+                : ''
+            }
+            ${
               roleplayTurns.length > 0
                 ? `<button type="button" class="btn btn-comm" data-rd-goto-rp ${transcriptUnlocked ? '' : 'disabled'} title="${transcriptUnlocked ? 'Vào luyện đối đáp nhập vai' : 'Nghe xong 1 lượt Radio để mở Nhập vai'}">Vào Nhập vai thực chiến (${roleplayTurns.length} lượt) →</button>`
                 : `<button type="button" class="btn btn-comm" data-rd-finish ${transcriptUnlocked ? '' : 'disabled'}>Hoàn thành tập Radio</button>`
@@ -400,6 +436,13 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
           render();
         });
       });
+      shell.body.querySelector('[data-rd-goto-dictation]')?.addEventListener('click', () => {
+        audioService.stop();
+        playingIdx = -1;
+        dictationIdx = 0;
+        mode = 'dictation';
+        render();
+      });
       shell.body.querySelector('[data-rd-goto-rp]')?.addEventListener('click', () => {
         if (!transcriptUnlocked) return;
         audioService.stop();
@@ -419,6 +462,60 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
         mode = 'done';
         render();
       });
+      return;
+    }
+
+    if (mode === 'dictation') {
+      disposeDictation?.();
+      disposeDictation = null;
+      const ex = dictationExercises[dictationIdx];
+      if (!ex) {
+        mode = roleplayTurns.length > 0 ? 'roleplay' : 'done';
+        render();
+        return;
+      }
+      shell.setProgress(48 + Math.round(((dictationIdx + 1) / Math.max(1, dictationExercises.length)) * 22));
+      shell.body.innerHTML = `
+        <section class="ac-question-stage" data-rd-dictation-stage="${escapeHtml(ex.id)}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <span class="yw-room-pill is-sky">Chép chính tả 4 bước · Bài ${dictationIdx + 1}/${dictationExercises.length}</span>
+            <button type="button" class="btn btn-sm btn-soft" data-rd-back-radio>← Quay lại Radio</button>
+          </div>
+          <h2 style="margin:0 0 8px;font-size:21px;font-weight:800;color:var(--ac-ink);">${escapeHtml(topicMeta?.title ?? `Chủ đề ${topicId}`)}</h2>
+          <div data-rd-dictation-host></div>
+        </section>
+      `;
+      shell.body.querySelector('[data-rd-back-radio]')?.addEventListener('click', () => {
+        disposeDictation?.();
+        disposeDictation = null;
+        mode = tracks.length > 0 ? 'radio' : 'done';
+        render();
+      });
+      const host = shell.body.querySelector<HTMLElement>('[data-rd-dictation-host]');
+      if (host) {
+        disposeDictation = mountListeningCycle4Step(host, {
+          lang: 'zh',
+          audio: ex.audio,
+          audioSlow: ex.audioSlow,
+          expectedTarget: ex.audioText ?? ex.tiles?.join('') ?? ex.answer,
+          acceptedPinyinAnswer: ex.answer,
+          tiles: ex.tiles,
+          promptVi: ex.promptVi,
+          meaningVi: ex.explainVi,
+          ageBand,
+          deafAssistMode: getAccessibilityPrefs().deafFriendlyMode,
+          onComplete: (summary) => {
+            if (summary.ok) dictationCorrect += 1;
+            if (dictationIdx + 1 < dictationExercises.length) {
+              dictationIdx += 1;
+              render();
+            } else {
+              mode = roleplayTurns.length > 0 ? 'roleplay' : 'done';
+              render();
+            }
+          },
+        });
+      }
       return;
     }
 
@@ -523,6 +620,8 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
   render();
   return () => {
     disposed = true;
+    disposeDictation?.();
+    disposeDictation = null;
     unsubOsInterrupt();
     playingIdx = -1;
     stopLangSpeech();
