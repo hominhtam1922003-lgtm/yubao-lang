@@ -63,6 +63,7 @@ import {
   withExclusiveLock,
 } from './storageGuard';
 import { clearSessionDraft } from './sessionDraft';
+import { purgeAllRecordedBuffers } from './recorder';
 import { getTrustedNowIso, syncServerClock } from './trustedClock';
 import {
   exportBrainCloudSnapshot,
@@ -1420,7 +1421,66 @@ export async function deleteAccountCompletely(opts?: {
   });
 }
 
-export async function signOutAccount(): Promise<void> {
+export interface SignOutResult {
+  ok: boolean;
+  /** True nếu bị dừng lại an toàn vì không đồng bộ được dữ liệu mới lên đám mây và `forceWithoutSync` chưa bật. */
+  blockedByUnsyncedData?: boolean;
+  syncError?: string;
+  signedOutEmailOrName?: string;
+}
+
+/**
+ * Đăng xuất an toàn có kiểm tra đồng bộ đám mây trước khi xoá IndexedDB (YL-090):
+ * 1) Khi đang `signed-in` và `!opts?.forceWithoutSync`: thử `syncCloudProgress()` với timeout mềm 4.000ms
+ *    TRƯỚC khi gọi `signOut(auth)` và TRƯỚC khi gọi `clearAllDbStores()`.
+ * 2) Nếu đồng bộ thất bại (mất mạng / lỗi Firestore / quá thời gian chờ): DỪNG LẠI AN TOÀN,
+ *    giữ nguyên phiên đăng nhập và toàn bộ dữ liệu IndexedDB, trả `{ ok: false, blockedByUnsyncedData: true, syncError }`.
+ * 3) Khi đồng bộ thành công (hoặc người dùng chủ động xác nhận `forceWithoutSync: true`):
+ *    `signOut(auth)` → `clearAllDbStores()` → `purgeAllRecordedBuffers()` → chuyển về Guest sạch
+ *    (giữ nguyên khóa `::u:${uid}` của tài khoản cũ để đăng nhập lại không mất dữ liệu cục bộ — DT2-075).
+ */
+export async function signOutAccountSafely(opts?: {
+  forceWithoutSync?: boolean;
+  syncTimeoutMs?: number;
+}): Promise<SignOutResult> {
+  const signedOutEmailOrName =
+    state.kind === 'signed-in'
+      ? (state.user.email || state.user.displayName || state.user.phoneNumber || state.user.uid)
+      : undefined;
+
+  if (state.kind === 'signed-in' && !opts?.forceWithoutSync) {
+    const timeoutMs = Math.max(50, opts?.syncTimeoutMs ?? 4000);
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+    const timeoutPromise = new Promise<{ ok: false; timedOut: true; error: string }>((resolve) => {
+      timerId = setTimeout(() => {
+        resolve({
+          ok: false,
+          timedOut: true,
+          error: 'Mạng chậm chưa kịp đồng bộ lên đám mây. Hãy thử lại hoặc tải file sao lưu JSON trước khi đăng xuất.',
+        });
+      }, timeoutMs);
+    });
+
+    try {
+      const syncOutcome = await Promise.race([syncCloudProgress(), timeoutPromise]);
+      if (timerId !== null) clearTimeout(timerId);
+      if (!syncOutcome.ok) {
+        return {
+          ok: false,
+          blockedByUnsyncedData: true,
+          syncError: syncOutcome.error ?? 'Chưa thể đồng bộ tiến độ mới nhất lên đám mây.',
+        };
+      }
+    } catch (err) {
+      if (timerId !== null) clearTimeout(timerId);
+      return {
+        ok: false,
+        blockedByUnsyncedData: true,
+        syncError: mapFirebaseError(err),
+      };
+    }
+  }
+
   try {
     if (fbRuntime) {
       const { signOut } = await import('firebase/auth');
@@ -1429,14 +1489,22 @@ export async function signOutAccount(): Promise<void> {
   } catch (err) {
     console.warn('[Yubao Auth] Lỗi khi đăng xuất Firebase:', err);
   }
+
   // Cô lập hoàn toàn theo uid (DT2-057, DT2-075):
-  // - Dọn sạch IndexedDB chung & chuyển account scope về 'guest' để người tiếp theo KHÔNG thấy tiến độ của tài khoản vừa đăng xuất.
-  // - Các store localStorage gắn khóa `::u:${uid}` của tài khoản cũ vẫn giữ nguyên riêng biệt để khi tài khoản đó đăng nhập lại không mất dữ kiện cục bộ!
+  // - Dọn sạch IndexedDB chung & dọn bản thu âm trong RAM, rồi chuyển account scope về 'guest'
+  //   để người tiếp theo KHÔNG thấy tiến độ của tài khoản vừa đăng xuất.
+  // - Các store localStorage gắn khóa `::u:${uid}` của tài khoản cũ vẫn giữ nguyên riêng biệt.
   await withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
     await clearAllDbStores();
   });
+  purgeAllRecordedBuffers();
   setLocalOwnerUid(null);
   setActiveAccountScope(null);
   invalidateBrainCache();
   notify({ kind: 'guest' });
+  return { ok: true, signedOutEmailOrName };
+}
+
+export async function signOutAccount(): Promise<void> {
+  await signOutAccountSafely({ forceWithoutSync: true });
 }
