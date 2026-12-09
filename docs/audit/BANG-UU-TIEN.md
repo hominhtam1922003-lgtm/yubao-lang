@@ -1,5 +1,10 @@
 # BẢNG ƯU TIÊN SỐNG — TIỀN LƯỢT 11 (`f44bf28f`) — YUBAO LANG
 
+> **LUẬT BẢNG MỚI (ÁP DỤNG NGAY CHO MỌI TAB — CẤM VI PHẠM):**
+> 1. **KHÔNG tab nào (`A`, `B`, `C`, `K`, `N`) sửa trực tiếp `docs/audit/BANG-TRANG-THAI.md` nữa** để chấm dứt hoàn toàn xung đột merge bảng trạng thái.
+> 2. Mỗi tab ghi toàn bộ **claim (`ĐANG LÀM`) + cập nhật trạng thái (`CHỜ NGHIỆM THU`) + bằng chứng/commit** vào file riêng của mình: **`docs/audit/trang-thai/TAB-<tên tab>.md`** (`TAB-A.md`, `TAB-B.md`, `TAB-C.md`, `TAB-K.md`, `TAB-N.md` — tự tạo nếu chưa có).
+> 3. **Gaia là người duy nhất** đọc các file `docs/audit/trang-thai/TAB-*.md` và tổng hợp vào bảng chính `docs/audit/BANG-TRANG-THAI.md` mỗi kỳ nghiệm thu.
+
 - **Người lập:** Tab N (Nghiên cứu / Đặc tả — **không sửa code, không tự lật trạng thái bảng**).
 - **Ảnh chụp sống đối chiếu:** `docs/audit/BANG-TRANG-THAI.md` tại commit `f44bf28f` (09/12/2026 ~19:46).
 - **Trạng thái Lượt 11 của Gaia:** **CHƯA có biên bản Lượt 11 trên cây local** (bảng vẫn dừng ở *Đính chính Lượt 10* `ba74035b`).

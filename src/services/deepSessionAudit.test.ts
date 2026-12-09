@@ -80,7 +80,7 @@ describe('Deep Multi-Round Session & Grader Integrity Audit', () => {
     console.log(`[Audit ZH] Checked ${qCount} questions, bugs=${bugs.length}`);
     if (bugs.length) console.log(bugs.slice(0, 20).join('\n'));
     expect(bugs, bugs.slice(0, 10).join('\n')).toEqual([]);
-  });
+  }, 90_000); // Quét vét cạn 2.357 câu ZH (4 chặng) + tự chấm grader — tách chạy nối tiếp trên CI
 
   it('Round 2B (EN & JA): 100% of generated EN/JA questions have unique option labels, unique match-pairs, and self-passing graders', async () => {
     let qCount = 0;
@@ -140,5 +140,5 @@ describe('Deep Multi-Round Session & Grader Integrity Audit', () => {
     console.log(`[Audit EN/JA] Checked ${qCount} questions, bugs=${bugs.length}`);
     if (bugs.length) console.log(bugs.slice(0, 20).join('\n'));
     expect(bugs, bugs.slice(0, 10).join('\n')).toEqual([]);
-  });
+  }, 90_000); // Quét vét cạn 4.710 câu EN+JA (32 unit) + tự chấm grader — tách chạy nối tiếp trên CI
 });

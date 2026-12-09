@@ -47,8 +47,10 @@ jobs:
         run: npm run qa:anonymity
       - name: Run CJK Font Subset & Glyph Coverage Gate (YL-111)
         run: npm run qa:fonts
-      - name: Run full test suite (Unit + AppSec + DOM Chaos E2E)
-        run: npm test
+      - name: Run parallel test suite (Unit + AppSec + DOM Chaos E2E)
+        run: npx vitest run --exclude src/services/wave1EngineGuards.test.ts --exclude src/services/deepSessionAudit.test.ts --exclude src/services/audioBlockGates.test.ts
+      - name: Run exhaustive warehouse & engine scan tests sequentially (YL-001/002/004, Deep Audit, DT2-040)
+        run: npx vitest run --pool=forks --poolOptions.forks.maxForks=1 src/services/wave1EngineGuards.test.ts src/services/deepSessionAudit.test.ts src/services/audioBlockGates.test.ts
       - name: Build sealed static bundle (.ybc + Zero-Key + Stroke/SW Guards)
         env:
             VITE_BASE: /

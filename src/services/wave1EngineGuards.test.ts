@@ -237,8 +237,8 @@ describe('Khối A Đợt 1 — YL-001, YL-002, YL-003, YL-004 CI Validators', (
     expect(leaks, leaks.slice(0, 10).join('\n')).toEqual([]);
     expect(missingDiag, missingDiag.slice(0, 10).join('\n')).toEqual([]);
     // Chạy vét cạn 4 stage × 28 topic × mọi lessonIndex × 20 seed (≥4.000 phiên, >20.000 đáp án nhiễu);
-    // trên CI/Windows chạy song song 100+ file cần trần 120s để không trượt ngẫu nhiên.
-  }, 120_000);
+    // đặt trần 180s + chạy nối tiếp ở bước CI riêng để không bao giờ timeout dưới tải runner 2 vCPU.
+  }, 180_000);
 
   it('YL-001 (fallback flag): khi taught_set < 4 từ, dự phòng stagePool bắt buộc gắn cờ untaught-distractor', () => {
     const s1 = zhStages[1].words;
@@ -357,8 +357,8 @@ describe('Khối A Đợt 1 — YL-001, YL-002, YL-003, YL-004 CI Validators', (
         }
       }
       // Chạy vét cạn 4 stage × 16 unit × mọi stepIndex × 20 seed (≥5.000 phiên, >20.000 đáp án nhiễu);
-      // đặt trần 120s để tránh trượt timeout ngẫu nhiên khi runner CI/Windows chạy song song 100+ file.
-    }, 120_000);
+      // đặt trần 180s + chạy nối tiếp ở bước CI riêng để không bao giờ timeout dưới tải runner 2 vCPU.
+    }, 180_000);
   }
 
   it('YL-003 (ZH đồng âm): buildVariedMistakeSession & buildHeartRecoverySession có 0 câu nghe chứa >=2 option trùng pinyin tuyệt đối (gồm 他/她/它)', () => {

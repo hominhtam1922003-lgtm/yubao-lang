@@ -52,8 +52,11 @@ describe('Block K Wave 4 — Asset Gate (DT2-047), K-Anonymity (YL-137) & SW Med
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yb-dt2047-'));
     try {
       fs.mkdirSync(path.join(tmp, 'dist', 'icons'), { recursive: true });
-      for (const f of ['og-yubao-world.png', 'icon-512.png', 'icon-192.png', 'bao-icon.svg']) {
-        fs.copyFileSync(path.join(ROOT, 'public', 'icons', f), path.join(tmp, 'dist', 'icons', f));
+      for (const f of fs.readdirSync(path.join(ROOT, 'public', 'icons'))) {
+        const srcIcon = path.join(ROOT, 'public', 'icons', f);
+        if (fs.statSync(srcIcon).isFile()) {
+          fs.copyFileSync(srcIcon, path.join(tmp, 'dist', 'icons', f));
+        }
       }
       // Bản sạch ban đầu -> PASS
       fs.copyFileSync(path.join(ROOT, 'index.html'), path.join(tmp, 'dist', 'index.html'));
