@@ -1033,6 +1033,10 @@ export function checkEnCoursePhonetics({ root = DEFAULT_ROOT } = {}) {
     for (const w of Array.isArray(raw) ? raw : raw.words || []) {
       const res = verifyEnPhoneticNoVietnamese(w.phonetic);
       if (!res.ok) dt2029Errors.push({ file: `content/en/stage-${s}/words.json`, id: w.id, value: w.phonetic, issues: res.issues });
+      // DT2-018: General American IPA convention in EN words.json (no stray UK ɒ symbol)
+      if (/ɒ/.test(String(w.phonetic || ''))) {
+        dt2029Errors.push({ file: `content/en/stage-${s}/words.json`, id: w.id, value: w.phonetic, issues: ['DT2018_STRAY_UK_LOT_SYMBOL'] });
+      }
     }
   }
   // Check all 16 grammar example pairs in englishCourse.ts (DT2-028)

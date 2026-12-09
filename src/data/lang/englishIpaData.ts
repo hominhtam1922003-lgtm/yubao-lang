@@ -35,7 +35,7 @@ export const ENGLISH_IPA_GROUPS: IpaGroup[] = [
       { ipa: 'æ', example: 'cat', wordIpa: '/kæt/', vi: 'con mèo', tipVi: 'Mở rộng hàm như đọc "a" nhưng kéo ngang giống "e" (e-bẹt).' },
       { ipa: 'ʌ', example: 'cup', wordIpa: '/kʌp/', vi: 'cái cốc', tipVi: 'Âm "ă" ngắn gọn, dứt khoát từ cuống họng.' },
       { ipa: 'ɑː', example: 'car', wordIpa: '/kɑːr/', vi: 'xe hơi', tipVi: 'Mở hàm sâu, kéo dài "a".' },
-      { ipa: 'ɒ', example: 'hot', wordIpa: '/hɒt/', vi: 'nóng', tipVi: 'Âm "o" ngắn mở miệng (giọng Anh-Anh), Mỹ đọc gần /ɑː/.' },
+      { ipa: 'ɒ', example: 'hot', wordIpa: '/hɑːt/ (UK: /hɒt/)', vi: 'nóng', tipVi: 'Âm "o" ngắn mở miệng (ký hiệu /ɒ/ là Anh-Anh; toàn kho từ vựng app dùng chuẩn Anh-Mỹ /ɑː/ như /hɑːt/).' },
     ],
   },
   {

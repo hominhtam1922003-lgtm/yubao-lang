@@ -178,7 +178,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | DT2-015 | 65 file gần khớp 0,80–0,92 — ánh xạ khả năng cao đúng nhưng chưa ai chốt | C |  | ĐÃ ĐÓNG |
 | DT2-016 | 15 file từ đơn ZH nghi đọc sai + 4 file chưa kết luận — chờ nghe người thật | C |  | CHỜ NGHIỆM THU *(Vòng 2 xong đủ 9/9: sinh lại 8 file FAIL + chốt 着 w2-055 theo Gaia giữ pinyin 'zhe', sửa gloss sang trợ từ trạng thái và sinh lại audio thanh nhẹ zhe thật tách từ 坐着; giữ nguyên 10 file PASS; bằng chứng Whisper+F0+loudness trong dt2-016-round2-regen-results.json)* |
 | DT2-017 | 4 IPA tiếng Anh sai xác nhận (gồm 1 ca mất 2 nguyên âm) | C |  | ĐÃ ĐÓNG |
-| DT2-018 | Ký hiệu ɒ chỉ xuất hiện đúng 1 lần trong toàn bộ dữ liệu | C |  | ĐANG LÀM |
+| DT2-018 | Ký hiệu ɒ chỉ xuất hiện đúng 1 lần trong toàn bộ dữ liệu | C |  | CHỜ NGHIỆM THU *(đã thống nhất hiển thị chuẩn Anh-Mỹ /hɑːt/ kèm chú thích biến thể UK /hɒt/ trong englishIpaData.ts:38; 0 ký tự ɒ đơn độc trong toàn kho words.json EN + cổng cứng trong verify-content-readings.mjs)* |
 | DT2-019 | Cache audio/strokes không có trần + không xin quyền lưu bền (nối YL-039) | A |  | ĐÃ ĐÓNG |
 | DT2-020 | Font CJK vừa nặng vừa thiếu glyph; không có font Nhật | C |  | CHƯA LÀM |
 | DT2-021 | Dữ liệu stage tải nguyên khối dù bài chỉ dùng 6 từ |  |  | CHƯA LÀM |
