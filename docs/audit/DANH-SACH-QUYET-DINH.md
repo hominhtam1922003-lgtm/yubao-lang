@@ -1,120 +1,128 @@
-# DANH SÁCH QUYẾT ĐỊNH ĐANG CHỜ USER & GAIA CHỐT — YUBAO LANG
+# DANH SÁCH QUYẾT ĐỊNH ĐANG CHỜ USER & GAIA CHỐT (BẢN CẬP NHẬT) — YUBAO LANG
 
 - **Người lập:** Tab N (Nghiên cứu / Đặc tả — **không sửa code, không tự quyết thay User/Gaia**).
-- **Ngày lập / Ảnh chụp:** 09/12/2026 (sau commit `9352b156`, sổ cái hiện còn `169 ĐÃ ĐÓNG · 9 ĐÃ RÚT · 33 CHỜ NGHIỆM THU · 27 CHƯA LÀM`).
-- **Cách dùng:** Tài liệu gom gọn **10 điểm quyết định duy nhất còn đang treo** (6 điểm của **User** + 4 điểm của **Gaia**). Đọc khoảng 5 phút, đánh dấu `[x]` vào ô lựa chọn là toàn đội có thể chạy thẳng tới ngày ra mắt không còn điểm nghẽn.
+- **Ngày cập nhật / Ảnh chụp:** 09/12/2026 (~19:12, tại commit `1871e58d`, đối chiếu `BAO-CAO-CONG-PHIEN.md` `4079b493`, `734cfc7a`, `b734b328`, `19e4b75e`).
+
+> ### Đã giải quyết / Rút gọn so với bản `ede5802d` (KHÔNG còn treo)
+> 1. **`DT2-053` (`firestore.rules` `backup_v3`):** **ĐÃ ĐÓNG** — luật Firestore đồng bộ đám mây đã khớp 100%, không còn điểm vướng.
+> 2. **2 lỗi biên dịch TS của Tab A** nêu trong `BAO-CAO-CONG-PHIEN.md`: **ĐÃ SỬA SẠCH ở `734cfc7a` (`0 tsc errors repo-wide`)** — nhánh `main` local đã đủ điều kiện deploy CI xanh 100%.
+> 3. **`YL-011` phần UI Tab B:** **ĐÃ XONG ở `b734b328`** (`DuoLessonScreen`, `LangLessonScreen`, `AppShell` đã nối `learningPenaltyPolicy.ts` + test DOM 96 dòng) → mục `Q7` thu gọn chỉ còn phần gỡ 2 hàm gem sink cũ `DT2-071` & chốt `DT2-061/062`.
+> 4. **`YL-048` phần Tab C:** **ĐÃ HOÀN TẤT SẠCH CẢ ĐỢT VÁ KHẨN** (`780/780` nét `玉`/`玲`, sạch 55 tồn dư Latin trên 10 file, Whisper 30/30 PASS) — chỉ còn chờ Gaia duyệt `YL-048` để Tab K nâng `SW_AUDIO_CACHE_NAME v3→v4` (phủ luôn 2 file `er`/`nvshi` mới sinh lại ở `19e4b75e`).
+> 5. **Trang tĩnh `/privacy` trên gương (`512a8bf`):** đã xác minh HTTP `200` (`8.845` bytes, `0` chuỗi `[CẦN USER ĐIỀN]`).
+>
+> **Điểm PHÁT SINH MỚI bổ sung ở bản này:** **`Q11`** *(đồng bộ `Push origin` đưa `yubao.online` từ `374328e` lên khớp `HEAD` & gương `512a8bf`)* và **`Q12`** *(cảnh báo trần `20.000` tệp Cloudflare Pages Free — hiện `19.577/20.000`, chỉ còn dư `423` tệp)*.
 
 ---
 
-## PHẦN 1 — 6 QUYẾT ĐỊNH CỦA USER (CHỦ SẢN PHẨM)
+## PHẦN 1 — 8 QUYẾT ĐỊNH CỦA USER (CHỦ SẢN PHẨM)
 
 ### `Q1` — Phương án đóng gói lên Store & Ngoại lệ ngân sách 0 đồng (`D-14`)
-- **Vấn đề:** Toàn bộ công cụ đóng gói (PWABuilder/TWA, Capacitor) đều \$0, nhưng **phí tài khoản Store không thể \$0** (Google Play \$25 một lần; Apple Developer \$99/năm + yêu cầu macOS build), trái với nguyên tắc 0 đồng `D-14` nếu không có ngoại lệ phê duyệt tay của User. *(Chi tiết so sánh ở [DE-XUAT-DONG-GOI-STORE.md](DE-XUAT-DONG-GOI-STORE.md).)*
+- **Vấn đề:** Công cụ đóng gói đều \$0, nhưng phí tài khoản Store bắt buộc trả tiền (Google Play \$25 một lần; Apple Developer \$99/năm + macOS build). *(Đã có SPEC thi công hoàn chỉnh tại [SPEC-DONG-GOI-STORE.md](SPEC-DONG-GOI-STORE.md).)*
 - **Các lựa chọn & hệ quả:**
-  - `[ ]` **Lựa chọn A (`PA-0` — \$0 tuyệt đối):** Chỉ ra mắt Web / PWA công khai trên `https://yubao.online`.
-    - *Hệ quả:* Giữ trọn `D-14`, ra mắt được ngay sau UAT máy thật (`RUNBOOK-RA-MAT.md` Giai đoạn 0–3); đánh đổi là không xuất hiện trên Google Play / App Store.
-  - `[ ]` **Lựa chọn B (`PA-1` — \$25 một lần):** Ra mắt Web/PWA trước → đóng gói **Android TWA qua PWABuilder** lên Google Play ([HUONG-DAN-DONG-GOI-TWA-PWABUILDER.md](HUONG-DAN-DONG-GOI-TWA-PWABUILDER.md)); iOS tạm dùng PWA Add-to-Home-Screen.
-    - *Hệ quả:* Công sức thấp nhất (~2–3 ngày kỹ thuật + 14 ngày Closed Testing 12 tester nếu tài khoản cá nhân mới), gói `.aab` chỉ ~3 MB (giữ nguyên 183 MB audio trên CDN, tự cập nhật mỗi lần deploy web); chưa lên Apple App Store.
-  - `[ ]` **Lựa chọn C (`PA-2` — \$25 + \$99/năm + máy Mac):** Làm **Capacitor** cho cả Google Play và Apple App Store.
-    - *Hệ quả:* Có mặt trên cả 2 kho ứng dụng lớn; đánh đổi là 2–4 tuần công sức, phải tách kiến trúc 183 MB audio khỏi bundle, duy trì phí \$99/năm, đáp ứng Apple Guideline 4.2 & 4.8 và nộp duyệt lại mỗi lần sửa native.
-- **Đề xuất của Tab N:** Chọn **Lựa chọn B (`PA-1`) theo lộ trình 3 chặng** — ra mắt Web/PWA kiểm UAT trước, rồi lên Google Play TWA với chi phí \$25 một lần; chỉ mở Chặng 3 Capacitor iOS khi đã có tập người dùng thật chứng minh nhu cầu.
+  - `[ ]` **A (`PA-0` — \$0 tuyệt đối):** Chỉ ra mắt Web / PWA `https://yubao.online`. *Hệ quả:* Giữ 100% `D-14`, ra mắt ngay sau UAT máy thật; không lên Google Play / App Store.
+  - `[ ]` **B (`PA-1` — \$25 một lần):** Ra mắt Web/PWA → đóng gói **Android TWA qua PWABuilder** lên Google Play (`SPEC-DONG-GOI-STORE.md`); iOS dùng PWA Add-to-Home-Screen. *Hệ quả:* ~2–3 ngày kỹ thuật (+ 14 ngày Closed Testing 12 tester nếu tài khoản cá nhân mới), `.aab` ~3 MB, tự cập nhật theo web.
+  - `[ ]` **C (`PA-2` — \$25 + \$99/năm + máy Mac):** Làm **Capacitor** cho cả Google Play và Apple App Store. *Hệ quả:* Phủ cả 2 store; tốn 2–4 tuần kỹ thuật, tách 183 MB audio, đáp ứng Apple Guideline 4.2 & 4.8.
+- **Đề xuất của Tab N:** Chọn **Lựa chọn B (`PA-1`)** theo lộ trình 3 chặng (Web/PWA xanh trước → Google Play TWA → chỉ mở Capacitor iOS khi có tập người dùng thật).
 
 ---
 
-### `Q2` — Định vị đối tượng độ tuổi trên Store (`Families Policy / Kids` vs `General Audience`)
-- **Vấn đề:** App có sẵn chế độ trẻ em `4–6` & `7–11` (`DT2-001/004/007/011`, `YL-140`, 0 ads/tracker). Khi khai báo trên Google Play Console / App Store Connect, User phải chọn có khai đối tượng mục tiêu bao gồm trẻ `< 13` tuổi hay không.
+### `Q2` — Đối tượng tuổi trên Store (`Families Policy / Kids` vs `General Audience`)
+- **Vấn đề:** App có sẵn chế độ trẻ em `4–6` & `7–11` (`YL-140`, 0 ads/tracker). Cần chốt khai báo mục tiêu `< 13` tuổi trên Store Console hay không.
 - **Các lựa chọn & hệ quả:**
-  - `[ ]` **Lựa chọn A — Tham gia Google Play Families Policy / Apple Kids Category (`< 13` tuổi):**
-    - *Hệ quả:* Hiện huy hiệu *"Teacher Approved / Phù hợp trẻ em"* tăng độ tin cậy với phụ huynh; nhưng vòng kiểm duyệt cực kỳ khắt khe (mọi liên kết ngoài phải qua `ParentGateModal`, cân nhắc tắt SMS OTP để tránh kéo Google reCAPTCHA vào luồng trẻ em).
-  - `[ ]` **Lựa chọn B — Khai báo General Audience (`13+` / `Mixed` không chọn nhãn Kids chuyên biệt, vẫn giữ sẵn chế độ trẻ em & Cổng phụ huynh bên trong app):**
-    - *Hệ quả:* Tỷ lệ qua kiểm duyệt vòng 1 cao hơn, ít vướng câu hỏi phụ về reCAPTCHA/VPC Mỹ (FTC COPPA); đánh đổi là không nằm trong mục tìm kiếm chuyên biệt cho trẻ em trên Store.
-- **Đề xuất của Tab N:** Chọn **Lựa chọn A** nếu đồng thời chốt `Q3 = Lựa chọn B` (ẩn SMS OTP trên bản Store); ngược lại chọn **Lựa chọn B** cho bản nộp đầu tiên để lên kệ nhanh, rồi mở rộng Families sau.
+  - `[ ]` **A — Tham gia Google Play Families Policy / Apple Kids Category:** *Hệ quả:* Tăng tin cậy với phụ huynh; kiểm duyệt gắt hơn (nên đi kèm `Q3 = B` ẩn SMS OTP/reCAPTCHA).
+  - `[ ]` **B — General Audience (vẫn giữ sẵn chế độ trẻ em & Cổng phụ huynh bên trong app):** *Hệ quả:* Dễ qua duyệt vòng 1 hơn; không vào chuyên mục Kids trên Store.
+- **Đề xuất của Tab N:** Chọn **A** nếu đồng thời chọn `Q3 = B`; ngược lại chọn **B** cho lần nộp đầu tiên.
 
 ---
 
-### `Q3` — Có giữ phương thức đăng nhập SMS OTP (kèm Google reCAPTCHA) trên bản nộp Store không?
-- **Vấn đề:** Đăng nhập bằng Số điện thoại (`authService.ts:1076-1132`) kéo theo 2 mục khai báo phức tạp trong [BIEU-MAU-DATA-SAFETY-PRIVACY.md](BIEU-MAU-DATA-SAFETY-PRIVACY.md): **`Phone number`** và **`Google reCAPTCHA`** (`CHƯA CÓ CĂN CỨ` chi tiết telemetry nội bộ Google), đồng thời phải trả phí/hạn mức SMS Firebase nếu lượng dùng tăng.
+### `Q3` — Có giữ đăng nhập SMS OTP (Google reCAPTCHA) trên bản nộp Store không?
+- **Vấn đề:** SMS OTP (`authService.ts:1076-1132`) kéo thêm `Phone number` + `Google reCAPTCHA` (`CHƯA CÓ CĂN CỨ` telemetry Google) vào Data Safety và chịu hạn mức SMS miễn phí Firebase.
 - **Các lựa chọn & hệ quả:**
-  - `[ ]` **Lựa chọn A — Giữ đủ cả 3 phương thức (Google + SMS OTP + Email):**
-    - *Hệ quả:* Tiện cho người dùng VN quen SĐT, nhưng phải khai `Phone number` + đối chiếu kỹ bảng Data Safety của Google reCAPTCHA trước khi nộp, và chịu giới hạn hạn mức SMS miễn phí của Firebase.
-  - `[ ]` **Lựa chọn B — Tắt/ẩn tab SMS OTP trên bản phát hành Store (chỉ giữ Khách + Google + Email):**
-    - *Hệ quả:* Bỏ sạch `Phone number` và `RecaptchaVerifier` khỏi hồ sơ Store, giữ nguyên 0 đồng (`D-14`) lâu dài, giảm rủi ro từ chối với Families Policy.
-- **Đề xuất của Tab N:** Chọn **Lựa chọn B** (ưu tiên đơn giản, 0 rủi ro hạn mức SMS & 0 vướng reCAPTCHA khi nộp Store).
+  - `[ ]` **A — Giữ đủ 3 kênh (Google + SMS OTP + Email):** *Hệ quả:* Quen với người dùng VN nhưng tăng bề mặt khai báo Data Safety & rủi ro Families Policy.
+  - `[ ]` **B — Ẩn tab SMS OTP trên bản Store (chỉ giữ Khách + Google + Email):** *Hệ quả:* Bỏ sạch `Phone number` & `RecaptchaVerifier` khỏi hồ sơ Store, giữ trọn 0 đồng `D-14`.
+- **Đề xuất của Tab N:** Chọn **Lựa chọn B**.
 
 ---
 
-### `Q4` — Cách xử lý Apple Guideline 4.8 (*Sign in with Apple*) *(chỉ áp dụng nếu chọn `PA-2` nộp iOS)*
-- **Vấn đề:** Apple **từ chối cứng** mọi app iOS có đăng nhập Google Sign-In mà không có nút **Sign in with Apple** ngang hàng.
+### `Q4` — Apple Guideline 4.8 (*Sign in with Apple*) *(chỉ áp dụng nếu chọn `PA-2`)*
+- **Vấn đề:** Apple cấm app iOS có Google Sign-In mà không có Sign in with Apple ngang hàng.
 - **Các lựa chọn & hệ quả:**
-  - `[ ]` **Lựa chọn A — Tích hợp thêm Sign in with Apple (`OAuthProvider('apple.com')`):**
-    - *Hệ quả:* Giữ được cả Google Sign-In lẫn Apple Sign-In cho người dùng iPhone; tốn thêm công sức cấu hình Apple Services ID + native plugin Capacitor.
-  - `[ ]` **Lựa chọn B — Ẩn nút Google Sign-In trong vỏ iOS (chỉ giữ Chế độ Khách + Email):**
-    - *Hệ quả:* Không kích hoạt Guideline 4.8, nộp iOS nhanh và gọn nhất; người dùng iOS đăng nhập bằng Email thay vì 1 chạm Google.
-- **Đề xuất của Tab N:** Nếu nộp iOS đợt đầu, chọn **Lựa chọn B** cho nhanh; nâng lên **Lựa chọn A** ở bản cập nhật kế tiếp khi đã có lượng người dùng iOS ổn định.
+  - `[ ]` **A:** Tích hợp thêm Sign in with Apple (tốn công cấu hình Apple Services ID + plugin native).
+  - `[ ]` **B:** Ẩn nút Google Sign-In trong vỏ iOS (chỉ giữ Khách + Email) → không kích hoạt Guideline 4.8.
+- **Đề xuất của Tab N:** Chọn **Lựa chọn B** cho bản iOS đầu tiên nếu mở `PA-2`.
 
 ---
 
-### `Q5` — Hoàn thiện thông tin pháp lý thật, tài khoản vận hành & 5 mục ngoài code
-- **Vấn đề:** Không thể bấm nộp Store khi còn các ô `[CẦN USER ĐIỀN]` và 5 mục ngoài repo ([HO-SO-STORE.md](HO-SO-STORE.md), [NOI-DUNG-STORE.md](NOI-DUNG-STORE.md), [BIEU-MAU-DATA-SAFETY-PRIVACY.md](BIEU-MAU-DATA-SAFETY-PRIVACY.md), [CHECKLIST-PHAT-HANH.md](CHECKLIST-PHAT-HANH.md)).
-- **Danh sách hành động User cần chốt (tổng ~15 phút, \$0):**
-  1. Điền tên chủ thể pháp lý + ngày hiệu lực vào `public/privacy/index.html` và `HO-SO-STORE.md`.
-  2. Xác nhận hộp thư `privacy@yubao.online` (`src/services/privacyConsent.ts:18`) nhận/gửi được email thật (hoặc cung cấp email thật thay thế).
-  3. Mở **Firebase Console** kiểm tra và ghi lại: (a) vùng máy chủ Firestore (`asia-southeast1` / `us-central1`…), (b) giới hạn HTTP Referrer cho Firebase Web API key (`yubao.online/*`, `yubao-lang-mirror.pages.dev/*`), (c) tạo 1 tài khoản email demo không bật 2FA cho kiểm duyệt viên.
-  4. Mở **`inet.vn`** kiểm tra bật **Auto-Renew** cho tên miền `yubao.online` (hạn `30/11/2027`).
-  5. Quyết định có gắn 2 secret `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` vào GitHub Repo Secrets để CI tự động đồng bộ gương `yubao-lang-mirror.pages.dev` mỗi lần deploy (thay vì đẩy tay bằng Wrangler).
-- **Đề xuất của Tab N:** Hoàn tất đủ 5 mục trên (đặc biệt nên gắn 2 secret Cloudflare vào GitHub Secrets để gương luôn khớp `HEAD` tự động 100%).
+### `Q5` — Hoàn thiện thông tin pháp lý thật & vận hành ngoài code (~15 phút, \$0)
+- **Vấn đề:** Còn 5 điểm ngoài mã nguồn cần User xác nhận trước ngày nộp Store:
+  1. Xác nhận hộp thư `privacy@yubao.online` (`privacyConsent.ts:18` & `public/privacy/index.html`) nhận/trả lời được email thật và tên chủ thể pháp lý trên `/privacy` đúng như mong muốn.
+  2. Trên **Firebase Console**: ghi lại vùng máy chủ Firestore, khoá HTTP Referrer cho API key (`yubao.online/*`, `yubao-lang-mirror.pages.dev/*`), tạo 1 tài khoản email demo không bật 2FA cho reviewer.
+  3. Trên **`inet.vn`**: xác nhận bật **Auto-Renew** tên miền `yubao.online` (hạn `30/11/2027`).
+  4. Trên **GitHub Repo Secrets**: quyết định có gắn `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` để CI tự đồng bộ gương mỗi lần deploy hay tiếp tục đẩy tay bằng Wrangler.
+  5. Chạy [CHECKLIST-UAT.md](CHECKLIST-UAT.md) trên 1 iPhone thật + 1 Android thật (đặc biệt `UAT-05/06/08` âm thanh, mic `YL-012`, Safari Private/PWA).
+- **Đề xuất của Tab N:** Hoàn tất cả 5 mục (nên gắn 2 secret Cloudflare để gương không bao giờ lệch `HEAD`).
 
 ---
 
-### `Q6` — Nghĩa vụ lập hồ sơ DPIA / Chuyển dữ liệu ra nước ngoài theo Nghị định 13/2023/NĐ-CP (Cục A05)
-- **Vấn đề:** Khi người dùng tại Việt Nam đăng nhập đồng bộ qua Google Firebase (hạ tầng ngoài Việt Nam), Điều 24–25 Nghị định 13/2023/NĐ-CP yêu cầu lập & lưu/gửi Hồ sơ đánh giá tác động xử lý dữ liệu cá nhân (DPIA) và Hồ sơ chuyển dữ liệu ra nước ngoài trong vòng 60 ngày kể từ ngày tiến hành xử lý.
+### `Q6` — Hồ sơ DPIA / Chuyển dữ liệu ra nước ngoài (Cục A05 — NĐ 13/2023/NĐ-CP)
+- **Vấn đề:** Khi công bố rộng rãi có đồng bộ Firebase tại Việt Nam, Điều 24–25 NĐ 13 yêu cầu lập & nộp hồ sơ trong 60 ngày.
 - **Các lựa chọn & hệ quả:**
-  - `[ ]` **Lựa chọn A:** Giai đoạn thử nghiệm kín chỉ dùng Chế độ Khách (0 dữ liệu rời máy) trong lúc chuẩn bị hồ sơ hành chính.
-  - `[ ]` **Lựa chọn B:** Công bố rộng rãi có đồng bộ Firebase đồng thời lập & nộp bộ hồ sơ DPIA/chuyển dữ liệu ra nước ngoài đúng hạn 60 ngày (dùng nền kỹ thuật từ `HO-SO-STORE.md`).
-- **Đề xuất của Tab N:** Chọn **Lựa chọn B** khi ra mắt công khai có bật tài khoản Firebase (tư vấn thêm luật sư CNTT nếu quy mô người dùng tăng nhanh).
+  - `[ ]` **A:** Giai đoạn thử nghiệm kín chỉ dùng Chế độ Khách (0 dữ liệu rời máy) trong lúc chuẩn bị hồ sơ.
+  - `[ ]` **B:** Công bố công khai có bật Firebase đồng thời lập & nộp hồ sơ DPIA/A05 trong 60 ngày (dùng nền từ `HO-SO-STORE.md`).
+- **Đề xuất của Tab N:** Chọn **Lựa chọn B** ngay khi mở công khai rộng rãi có đăng nhập Firebase.
+
+---
+
+### `Q11` *(PHÁT SINH MỚI)* — Nhịp `Push origin` đồng bộ `yubao.online` (`374328e`) lên `HEAD` khớp gương (`512a8bf`)
+- **Vấn đề:** Bản chính `https://yubao.online` hiện vẫn đang chạy bản cũ `374328e`, trong khi bản gương `yubao-lang-mirror.pages.dev` đã lên `512a8bf`, và nhánh `main` local đã sạch **0 lỗi TS (`734cfc7a`)** + vá xong CI bước #14 (`d599a284`) + `qa:regression` **156/156 PASS**.
+- **Các lựa chọn & hệ quả:**
+  - `[ ]` **A — Đợi Gaia duyệt `YL-048` + Tab K nâng `SW_AUDIO_CACHE_NAME v3→v4` (tốn ~10 phút) rồi mới bấm `Push origin` 1 lần duy nhất:**
+    - *Hệ quả:* Lên live thẳng bản đã nâng cache `v4` (xả sạch 496 MP3 `YL-048` + 2 MP3 `er`/`nvshi` `19e4b75e` ngay lập tức), tránh phải deploy production 2 lần liên tiếp.
+  - `[ ]` **B — Bấm `Push origin` ngay bây giờ để xác nhận `deploy-pages.yml` xanh 100% trên GitHub Actions, sau đó mới đẩy nhịp `v4`:**
+    - *Hệ quả:* Kiểm chứng tức thì đường CI production xanh + đưa `/privacy` lên live `yubao.online` ngay hôm nay; chỉ thêm 1 lần deploy khi lên `v4`.
+- **Đề xuất của Tab N:** Chọn **Lựa chọn A** nếu Gaia duyệt `YL-048` ngay hôm nay; nếu Gaia chưa duyệt trong phiên này thì chọn **Lựa chọn B** để kiểm CI xanh và đưa toàn bộ bản vá Wave 9 lên `yubao.online` ngay!
+
+---
+
+### `Q12` *(PHÁT SINH MỚI)* — Chiến lược tránh chạm trần `20.000` tệp của Cloudflare Pages Free (đang ở `19.577 / 20.000`)
+- **Vấn đề:** Theo `BAO-CAO-CONG-PHIEN.md` (`4079b493`), Sync #3 lên `yubao-lang-mirror.pages.dev` đã đạt **`19.577 / 20.000` tệp — chỉ còn dư `423` tệp!** Trong khi phía Tab C còn các mã lớn (`DT2-036/043`, `YL-015/018`, `YL-150/151/152`) có thể phát sinh thêm tệp MP3 hoặc JSON nếu tạo file mới thay vì ghi đè.
+- **Các lựa chọn & hệ quả:**
+  - `[ ]` **A — Khoá kỷ luật số tệp tĩnh `< 19.900` cho trọn V1 (ưu tiên ghi đè đúng tên file cũ / không tách nhỏ thêm file lẻ):**
+    - *Hệ quả:* Chi phí \$0, không cần đụng kiến trúc gương dự phòng trong suốt V1; hơi bó tay nếu V2 mở rộng thêm hàng nghìn audio mới.
+  - `[ ]` **B — Tách `public/audio/` sang Cloudflare R2 (`docs/ops/CDN-FAILOVER-PROPOSAL.md`, gói Free 10 GB storage / 0 đồng egress) trước khi làm đợt nội dung lớn kế tiếp:**
+    - *Hệ quả:* Giải phóng ngay ~17.837 tệp khỏi giới hạn Cloudflare Pages (chỉ còn ~1.740 tệp!), mở rộng audio V2 không giới hạn; tốn thêm 1 bước cấu hình R2 + thẻ thanh toán xác minh tài khoản R2 (dù vẫn nằm trong hạn mức Free).
+- **Đề xuất của Tab N:** Chọn **Lựa chọn A** cho toàn bộ V1 (dư 423 tệp là đủ cho `YL-111` 4 file WOFF2 + `assetlinks.json` + sửa đổi nhỏ), và chuyển **Lựa chọn B** khi bước vào mở rộng nội dung V2.
 
 ---
 
 ## PHẦN 2 — 4 QUYẾT ĐỊNH CỦA GAIA (ĐIỀU PHỐI & SỔ CÁI `BANG-TRANG-THAI.md`)
 
-### `Q7` — Xử lý dứt điểm cụm 3 mã vướng nhau: `YL-011` · `DT2-061` · `DT2-062` (xung đột test `DT2-071`)
-- **Vấn đề:** `ageBandPolicy.ts:69,89,109,129` đã đặt `disableHeartsPenalty: true` cho cả 4/4 nhóm tuổi → `DT2-061` và `DT2-062` đều là **dead code 100% ở runtime**. Tab A đã dựng `learningPenaltyPolicy.ts` (`da20a8bc`), nhưng tạm giữ `buyHeartRefillWithGems` (`srsEngine.ts:504`) & `buyStreakFreezeWithGems` (`:471`) vì 2 test kinh tế đã đóng của `DT2-071` (`wave2Cluster2Economy.test.ts:295, 311`). *(Chi tiết tại [HO-SO-YL-011-DT2-061-062.md](HO-SO-YL-011-DT2-061-062.md).)*
+### `Q7` — Chốt cụm `YL-011` · `DT2-061` · `DT2-062` (đã xong cả A `da20a8bc` + B `b734b328`, còn 2 hàm `DT2-071`)
+- **Vấn đề:** Cả Tab A (`learningPenaltyPolicy.ts`) và Tab B (`b734b328` nối UI `DuoLesson`/`LangLesson`/`AppShell`) đã xong `YL-011`. Chỉ còn 2 hàm gem sink cũ `buyHeartRefillWithGems` (`srsEngine.ts:504`) & `buyStreakFreezeWithGems` (`:471`) đang giữ để không làm đỏ 2 test `DT2-071` (`wave2Cluster2Economy.test.ts:295, 311`), cùng đề xuất **RÚT `DT2-061` & `DT2-062`** (dead code).
 - **Các lựa chọn & hệ quả:**
-  - `[ ]` **Lựa chọn A (`PA-1` — Triệt để theo `BAO-CAO-TONG-HOP` #4):** Lật `DT2-061` & `DT2-062` sang **`ĐÃ RÚT` (gộp vào `YL-011`)**; giao Tab A gỡ `buyHeartRefillWithGems` & đổi Streak Freeze thành miễn phí tự cấp 1 lượt/tuần + cập nhật 2 test `DT2-071`; giao Tab B xoá dead UI Tim (`DuoLessonScreen.ts:2164-2174`, `LangLessonScreen.ts:1325-1355`) & nút bán Freeze (`AppShell.ts:501-502`).
-  - `[ ]` **Lựa chọn B (`PA-2` — Gọn < 1 giờ):** Lật `DT2-061` & `DT2-062` sang **`ĐÃ RÚT`**; gỡ sạch dead code/hàm Tim, nhưng chấp nhận giữ đổi Streak Freeze bằng Ngọc kiếm miễn phí trong app (0 IAP) cho `12+`/`adult` (ẩn với trẻ `4-6`/`7-11`).
-- **Đề xuất của Tab N:** Chọn **Lựa chọn A (`PA-1`)** để nhất quán 100% nguyên tắc không trừng phạt.
+  - `[ ]` **A (`PA-1` khuyến nghị):** Lật `DT2-061` & `DT2-062` sang **`ĐÃ RÚT` (gộp `YL-011`)**; giao Tab A gỡ `buyHeartRefillWithGems`, đổi Freeze thành miễn phí tự cấp 1 lượt/tuần & cập nhật 2 test `DT2-071` ([HO-SO-YL-011-DT2-061-062.md](HO-SO-YL-011-DT2-061-062.md)).
+  - `[ ]` **B (`PA-2` nhanh):** Lật `DT2-061` & `DT2-062` sang **`ĐÃ RÚT`**, gỡ `buyHeartRefillWithGems`, chấp nhận giữ đổi Freeze bằng Ngọc kiếm miễn phí trong app (0 IAP) cho `12+`/`adult` → đóng `YL-011` luôn.
+- **Đề xuất của Tab N:** Chọn **Lựa chọn A (`PA-1`)**; hoặc nếu muốn chốt đóng nhanh ngay trước ngày ra mắt thì chọn **Lựa chọn B (`PA-2`)** và ghi rõ ngoại lệ Freeze miễn phí bằng Ngọc.
 
 ---
 
-### `Q8` — Dọn 11 mã đã phủ hoàn toàn hoặc trùng/ô dù trên `BANG-TRANG-THAI.md`
-- **Vấn đề:** Trong 27 mã còn đang `CHƯA LÀM`, có **11 mã không cần viết thêm 1 dòng code mới** vì đã bị phủ 100% hoặc trùng 1–1 với mã khác (`YL-097` [4/4 cụm con `DT2-024/037/038/041` đã `CHỜ`], `YL-108`, `YL-129`, `YL-138`, `DT2-020` [trùng `YL-111`], `DT2-061`, `DT2-062`, `YL-019` [trùng `DT2-036/043`], `YL-101`, `YL-103` [trùng `YL-152`], `YL-104`).
-- **Các lựa chọn & hệ quả:**
-  - `[ ]` **Lựa chọn A:** Đóng gộp / lật `ĐÃ RÚT` toàn bộ 11 mã ngay khi duyệt xong các mã gốc tương ứng.
-    - *Hệ quả:* Bảng sạch rõ ràng, tránh đếm đôi hay giao nhầm việc trùng lặp giữa các Tab.
-  - `[ ]` **Lựa chọn B:** Giữ nguyên `CHƯA LÀM` làm mã tổng hợp cho tới khi toàn bộ mã con đóng hết.
-    - *Hệ quả:* Khó nhìn tiến độ thật trên bảng trạng thái.
-- **Đề xuất của Tab N:** Chọn **Lựa chọn A** (ghi rõ mã thay thế vào cột ghi chú khi đóng/rút để giữ nguyên khả năng truy vết kiểm toán).
+### `Q8` — Duyệt đóng gộp / rút 11 mã đã phủ hoàn toàn hoặc trùng/ô dù trên `BANG-TRANG-THAI.md`
+- **Vấn đề:** 11/27 mã `CHƯA LÀM` không cần viết code mới: `YL-097` (4/4 cụm con `DT2-024/037/038/041` đã `CHỜ`), `YL-108`, `YL-129`, `YL-138`, `DT2-020` (trùng `YL-111`), `DT2-061`, `DT2-062`, `YL-019` (trùng `DT2-036/043`), `YL-101`, `YL-103` (trùng `YL-152`), `YL-104`.
+- **Các lựa chọn:** `[ ]` **A** Đóng gộp / rút 1 lượt (kèm mã thay thế) · `[ ]` **B** Giữ mở tới khi xong hết mã con.
+- **Đề xuất của Tab N:** Chọn **Lựa chọn A**.
 
 ---
 
-### `Q9` — Chốt đề xuất `HOÃN V2` cho 5 mã bị khoá bởi luật kiểm toán (`YL-031`, `YL-032`, `DT2-012`, `YL-144`, `YL-147`)
-- **Vấn đề:** Tab A (`9352b156`) đã khoá cứng cờ `ENABLE_AUTO_F0_TONE_GRADING = false` (`src/config/featureFlags.ts` cho `YL-144`/`D-08`), `allowLiveAiConversation = false` (`ageBandPolicy.ts` cho `DT2-012`), và đề xuất chuyển `YL-144`, `YL-147`, `DT2-012` sang `HOÃN V2` (cùng với `YL-031`/`D-09` và `YL-032`/`D-10`).
-- **Các lựa chọn & hệ quả:**
-  - `[ ]` **Lựa chọn A:** Chốt lật 5 mã này sang **`ĐÃ RÚT (HOÃN V2)`** kèm điều kiện mở lại rõ ràng (`D-08` ≥ 300 bản thu người Việt chấm tay cho `YL-144`/`YL-147`; ngân sách bật AI live cho `DT2-012`; mở rộng kho khảo thí V2 cho `YL-031`/`YL-032`).
-    - *Hệ quả:* Phạm vi V1 thu gọn cực sạch về đúng **11 mã nội dung Tab C** + hàng chờ bàn giao chéo ngắn!
-  - `[ ]` **Lựa chọn B:** Giữ nguyên `CHƯA LÀM` trên bảng V1.
-    - *Hệ quả:* V1 không bao giờ về `0 CHƯA LÀM` dù đã đạt 100% tiêu chuẩn ra mắt.
-- **Đề xuất của Tab N:** Chọn **Lựa chọn A** (tách rạch ròi V1 ra mắt 0 đồng và V2 sau khi có dữ liệu người dùng thật).
+### `Q9` — Duyệt đề xuất `HOÃN V2` cho 5 mã khoá luật (`YL-031`, `YL-032`, `DT2-012`, `YL-144`, `YL-147`)
+- **Vấn đề:** Tab A (`9352b156`) đã dựng cờ khoá cứng `ENABLE_AUTO_F0_TONE_GRADING = false` (`YL-144`/`D-08`) và đề xuất chuyển `YL-144`, `YL-147`, `DT2-012` sang `HOÃN V2` (cùng `YL-031`/`D-09` & `YL-032`/`D-10`).
+- **Các lựa chọn:** `[ ]` **A** Lật `ĐÃ RÚT (HOÃN V2)` kèm điều kiện mở lại (đưa bảng V1 về đúng **11 mã nội dung Tab C**) · `[ ]` **B** Giữ `CHƯA LÀM` dài hạn.
+- **Đề xuất của Tab N:** Chọn **Lựa chọn A**.
 
 ---
 
-### `Q10` — Ranh giới chặn phát hành đối với 4 bàn giao chéo đang mở (`YL-048`, `YL-156`, `YL-146`, `YL-042`)
-- **Vấn đề:** Trong [DOI-CHIEU-SPEC.md](DOI-CHIEU-SPEC.md) Đợt 6 còn 4 mảnh bàn giao ngắn ở các mã đã lật `CHỜ NGHIỆM THU`:
-  1. `YL-048` → Tab K chưa nâng `SW_AUDIO_CACHE_NAME` `v3 → v4` (`releaseVersion.ts:11`, `sw.js:3`).
-  2. `YL-156` → `scheduleAutoCloudSync()` có `0` điểm gọi trong `srsEngine.ts`/`src/screens/*.ts` và `LangShell.ts` thiếu `CloudSyncIndicator`.
-  3. `YL-146` → Tab A đã thêm `anonymousContentTelemetryOptIn` vào `db.ts:128` (`9352b156`), còn thiếu đưa vào `MERGEABLE_SETTINGS_FIELDS`/`securityGuard.ts` + nhúng `weaknessProfile`/`monthlyRollups` vào `backup_v3`.
-  4. `YL-042` → Tab C còn 4 dòng dữ liệu `A1–B2`/`N5–N3` không render UI ở `englishCourse.ts:1349,1430` & `japaneseCourse.ts:1314,1396`.
+### `Q10` — Duyệt `YL-048` để mở khoá `SW_AUDIO_CACHE_NAME v3→v4` & ranh giới chặn phát hành các bàn giao chéo
+- **Vấn đề:** (1) Tab K đang chờ Gaia chốt `YL-048` (Tab C đã xong cả đợt vá khẩn + Whisper 30/30) mới nâng `SW_AUDIO_CACHE_NAME v3→v4` (`releaseVersion.ts:11`, `sw.js:3` — giờ phủ luôn 2 file `er`/`nvshi` mới ở `19e4b75e`); (2) `YL-156` còn thiếu gọi `scheduleAutoCloudSync()` trong `srsEngine.ts` & `CloudSyncIndicator` ở `LangShell.ts`; (3) các engine mới (`DT2-021`, `YL-016`, `YL-154(b/d)`, `YL-145/146`) mới xong tầng service, chưa nối vào screens/backup_v3.
 - **Các lựa chọn & hệ quả:**
-  - `[ ]` **Lựa chọn A (Khuyến nghị):** **Chặn đóng trước ra mắt** đối với (1) `YL-048 v4` (Tab K) và (2) `YL-156` nối `scheduleAutoCloudSync` + `LangShell` (Tab A+B) vì ảnh hưởng trực tiếp người dùng ngày đầu; cho phép giải quyết (3) `YL-146` & (4) `YL-042` C song song không chặn deploy Web/PWA.
-  - `[ ]` **Lựa chọn B:** Chặn cả 4 mảnh rồi mới mở đợt deploy đóng băng.
-- **Đề xuất của Tab N:** Chọn **Lựa chọn A** (cả (1) và (2) đều chỉ tốn ~30 phút sửa mà loại bỏ triệt để nguy cơ kẹt audio cũ & rớt đồng bộ Safari ngày ra mắt).
+  - `[ ]` **A (Khuyến nghị):** Duyệt **`YL-048`** ngay để Tab K nâng `v4` + cho Tab A/B vá nhanh **`YL-156`** (`scheduleAutoCloudSync` + `LangShell`) rồi đẩy deploy ra mắt; còn các bàn giao nối UI của `DT2-021`/`YL-016`/`YL-154(b/d)`/`YL-145`/`YL-146`/`YL-042(C)` chạy tiếp đợt sau không chặn deploy Web/PWA.
+  - `[ ]` **B:** Đợi nối hết toàn bộ UI của các engine mới rồi mới mở deploy.
+- **Đề xuất của Tab N:** Chọn **Lựa chọn A** (vừa an toàn tuyệt đối cho người dùng ngày đầu, vừa không kéo dài đóng băng).
