@@ -6,6 +6,7 @@
 
 import type { LangCode, LangVocabItem } from '../data/lang/langTypes';
 import type { DistractorRelationTag } from './distractorDiagnostics';
+import { safeStorageGetItem, safeStorageRemoveItem, safeStorageSetItem } from './storageGuard';
 
 export interface LangMistakeEntry {
   id: string;
@@ -32,6 +33,8 @@ export interface LangProgressStore {
   mistakes: LangMistakeEntry[];
   matchBestScore?: number;
   placedStage?: 1 | 2 | 3 | 4;
+  /** Mốc thời gian lần đặt cấp gần nhất để hỗ trợ hạ cấp khi thi lại và merge 2 chiều (DT2-057). */
+  placedStageUpdatedAt?: string;
   lastActiveStage?: 1 | 2 | 3 | 4;
 }
 
@@ -57,8 +60,7 @@ function emptyStore(): LangProgressStore {
 
 export function loadLangProgress(lang: LangCode): LangProgressStore {
   try {
-    if (typeof localStorage === 'undefined') return emptyStore();
-    const raw = localStorage.getItem(storeKey(lang));
+    const raw = safeStorageGetItem(storeKey(lang));
     if (!raw) return emptyStore();
     const parsed = JSON.parse(raw) as Partial<LangProgressStore>;
     return {
@@ -69,6 +71,7 @@ export function loadLangProgress(lang: LangCode): LangProgressStore {
       mistakes: Array.isArray(parsed.mistakes) ? parsed.mistakes : [],
       matchBestScore: typeof parsed.matchBestScore === 'number' ? parsed.matchBestScore : 0,
       placedStage: parsed.placedStage && parsed.placedStage >= 1 && parsed.placedStage <= 4 ? parsed.placedStage : undefined,
+      placedStageUpdatedAt: typeof parsed.placedStageUpdatedAt === 'string' ? parsed.placedStageUpdatedAt : undefined,
       lastActiveStage:
         parsed.lastActiveStage && parsed.lastActiveStage >= 1 && parsed.lastActiveStage <= 4
           ? parsed.lastActiveStage
@@ -79,13 +82,14 @@ export function loadLangProgress(lang: LangCode): LangProgressStore {
   }
 }
 
-export function saveLangProgress(lang: LangCode, data: LangProgressStore): void {
-  try {
-    if (typeof localStorage === 'undefined') return;
-    localStorage.setItem(storeKey(lang), JSON.stringify(data));
-  } catch {
-    // ignore
-  }
+export function saveLangProgress(lang: LangCode, data: LangProgressStore): boolean {
+  return safeStorageSetItem(storeKey(lang), JSON.stringify(data), `langProgressStore:saveLangProgress(${lang})`);
+}
+
+export function clearLangLocalData(): void {
+  safeStorageRemoveItem(storeKey('en'), 'langProgressStore:clear(en)');
+  safeStorageRemoveItem(storeKey('ja'), 'langProgressStore:clear(ja)');
+  safeStorageRemoveItem(DAILY_QUESTS_KEY, 'langProgressStore:clear(dailyQuests)');
 }
 
 export function markLangStepDone(lang: LangCode, stepKey: string): void {
@@ -211,7 +215,9 @@ export function applyLangPlacementStage(
   const set = new Set(st.completedSteps);
   for (const k of priorUnitStepKeys) set.add(k);
   st.completedSteps = Array.from(set);
-  st.placedStage = Math.max(st.placedStage ?? 1, unlockedStage) as 1 | 2 | 3 | 4;
+  // Cho phép cập nhật hai chiều (cả nâng và hạ khi thi lại xếp cấp) kèm mốc thời gian (DT2-057)
+  st.placedStage = unlockedStage;
+  st.placedStageUpdatedAt = new Date().toISOString();
   st.lastActiveStage = unlockedStage;
   saveLangProgress(lang, st);
   return st;
@@ -236,6 +242,29 @@ function mergeOneLangStore(a?: LangProgressStore, b?: LangProgressStore): LangPr
     const prev = mistakeMap.get(m.id);
     if (!prev || m.misses > prev.misses) mistakeMap.set(m.id, m);
   }
+  // placedStage gộp theo mốc thời gian mới nhất thắng (không chốt 1 chiều bằng Math.max — DT2-057)
+  let placedStage: 1 | 2 | 3 | 4 | undefined;
+  let placedStageUpdatedAt: string | undefined;
+  const tsA = sa.placedStageUpdatedAt ?? '';
+  const tsB = sb.placedStageUpdatedAt ?? '';
+  if (tsA && tsB) {
+    if (tsA >= tsB) {
+      placedStage = sa.placedStage;
+      placedStageUpdatedAt = tsA;
+    } else {
+      placedStage = sb.placedStage;
+      placedStageUpdatedAt = tsB;
+    }
+  } else if (tsA) {
+    placedStage = sa.placedStage;
+    placedStageUpdatedAt = tsA;
+  } else if (tsB) {
+    placedStage = sb.placedStage;
+    placedStageUpdatedAt = tsB;
+  } else {
+    placedStage = sa.placedStage ?? sb.placedStage;
+  }
+
   return {
     completedSteps: unionStrings(sa.completedSteps, sb.completedSteps),
     legendaryUnits: unionNumbers(sa.legendaryUnits, sb.legendaryUnits),
@@ -243,7 +272,8 @@ function mergeOneLangStore(a?: LangProgressStore, b?: LangProgressStore): LangPr
     masteredSymbols: unionStrings(sa.masteredSymbols, sb.masteredSymbols),
     mistakes: Array.from(mistakeMap.values()).slice(0, 60),
     matchBestScore: Math.max(sa.matchBestScore ?? 0, sb.matchBestScore ?? 0),
-    placedStage: Math.max(sa.placedStage ?? 1, sb.placedStage ?? 1) as 1 | 2 | 3 | 4,
+    placedStage,
+    placedStageUpdatedAt,
     lastActiveStage: sa.lastActiveStage ?? sb.lastActiveStage,
   };
 }
@@ -255,8 +285,13 @@ export function exportMultiLangCloudSnapshot(): MultiLangCloudSnapshot {
   };
 }
 
-export function importMultiLangCloudSnapshot(snap?: MultiLangCloudSnapshot): void {
+export function importMultiLangCloudSnapshot(snap?: MultiLangCloudSnapshot, opts?: { replace?: boolean }): void {
   if (!snap) return;
+  if (opts?.replace) {
+    if (snap.en) saveLangProgress('en', snap.en);
+    if (snap.ja) saveLangProgress('ja', snap.ja);
+    return;
+  }
   if (snap.en) saveLangProgress('en', mergeOneLangStore(loadLangProgress('en'), snap.en));
   if (snap.ja) saveLangProgress('ja', mergeOneLangStore(loadLangProgress('ja'), snap.ja));
 }
@@ -302,10 +337,7 @@ function todayKeyLocal(): string {
 function loadDailyQuestState(): DailyQuestState {
   const today = todayKeyLocal();
   try {
-    if (typeof localStorage === 'undefined') {
-      return { date: today, lessonsDone: 0, highAccCount: 0, symbolsPracticed: 0, claimedIds: [] };
-    }
-    const raw = localStorage.getItem(DAILY_QUESTS_KEY);
+    const raw = safeStorageGetItem(DAILY_QUESTS_KEY);
     if (!raw) return { date: today, lessonsDone: 0, highAccCount: 0, symbolsPracticed: 0, claimedIds: [] };
     const parsed = JSON.parse(raw) as Partial<DailyQuestState>;
     if (parsed.date !== today) {
@@ -323,13 +355,8 @@ function loadDailyQuestState(): DailyQuestState {
   }
 }
 
-function saveDailyQuestState(st: DailyQuestState): void {
-  try {
-    if (typeof localStorage === 'undefined') return;
-    localStorage.setItem(DAILY_QUESTS_KEY, JSON.stringify(st));
-  } catch {
-    // ignore
-  }
+function saveDailyQuestState(st: DailyQuestState): boolean {
+  return safeStorageSetItem(DAILY_QUESTS_KEY, JSON.stringify(st), 'langProgressStore:saveDailyQuestState');
 }
 
 export function recordDailyQuestProgress(delta: { lessons?: number; highAcc?: number; symbols?: number }): void {

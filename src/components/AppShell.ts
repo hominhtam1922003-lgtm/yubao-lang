@@ -1,6 +1,7 @@
 import type { ActiveLanguage, ProgressRecord, SettingsRecord } from '../services/db';
 import { getAuthState } from '../services/authService';
 import { getContentVaultDiagnostics } from '../services/contentVault';
+import { getStorageDiagnostics } from '../services/storageGuard';
 import {
   buildSevenDayStreakCalendar,
   getDailyAcademyQuests,
@@ -93,6 +94,7 @@ export function renderAppShell(opts: {
   const theme = LANG_THEME[lang];
   const auth = getAuthState();
   const vaultDiag = getContentVaultDiagnostics();
+  const storageDiag = getStorageDiagnostics();
   const gems = getGems(opts.progress);
   const todayXp = getTodayXp(opts.progress);
   const dailyGoal = Math.max(25, (opts.settings.dailyGoalMinutes ?? 10) * 5);
@@ -252,6 +254,14 @@ export function renderAppShell(opts: {
                   <div style="font-size:13px;font-weight:800;color:var(--ac-err-deep);margin-bottom:4px;">⚠ Lỗi tải nội dung (${vaultDiag.fallbackCount} lượt)</div>
                   <div style="font-size:12px;color:var(--ac-ink-2);margin-bottom:8px;">${escapeHtml(vaultDiag.lastError.message)}</div>
                   <button type="button" class="btn btn-sm btn-soft" onclick="window.location.reload()" style="width:100%;">Tải lại nội dung</button>
+                </div>`
+              : ''
+          }
+          ${
+            storageDiag.degraded
+              ? `<div class="ac-rail-card" data-shell-storage-warning style="background:var(--ac-err-soft);border-color:var(--ac-err);">
+                  <div style="font-size:13px;font-weight:800;color:var(--ac-err-deep);margin-bottom:4px;">⚠ Bộ nhớ trình duyệt đang bị chặn (${storageDiag.writeFailureCount + storageDiag.idbWriteFailureCount} lượt)</div>
+                  <div style="font-size:12px;color:var(--ac-ink-2);margin-bottom:8px;">Tiến độ đang giữ tạm trong RAM phiên này và có thể mất khi đóng tab. Hãy tắt chế độ Riêng tư / Block All Cookies hoặc đăng nhập để đồng bộ đám mây.</div>
                 </div>`
               : ''
           }

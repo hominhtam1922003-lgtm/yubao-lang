@@ -9,6 +9,7 @@
  */
 import type { ActiveLanguage, SrsCardRecord } from './db';
 import type { DistractorRelationTag } from './distractorDiagnostics';
+import { safeStorageGetItem, safeStorageRemoveItem, safeStorageSetItem } from './storageGuard';
 
 export type BrainSkill = 'listen' | 'read' | 'write' | 'speak';
 export type DifficultyBand = 'support' | 'optimal' | 'challenge';
@@ -78,57 +79,43 @@ export function loadBrainStore(): YubaoBrainStore {
   if (memoryBrainStore) return memoryBrainStore;
   const base = defaultBrainStore();
   try {
-    if (typeof localStorage !== 'undefined') {
-      const raw = localStorage.getItem(BRAIN_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Partial<YubaoBrainStore>;
-        for (const lang of ['zh', 'en', 'ja'] as const) {
-          const src = parsed?.[lang];
-          if (src && typeof src === 'object') {
-            base[lang] = {
-              theta: {
-                listen: clamp(Number(src.theta?.listen ?? 0) || 0, THETA_MIN, THETA_MAX),
-                read: clamp(Number(src.theta?.read ?? 0) || 0, THETA_MIN, THETA_MAX),
-                write: clamp(Number(src.theta?.write ?? 0) || 0, THETA_MIN, THETA_MAX),
-                speak: clamp(Number(src.theta?.speak ?? 0) || 0, THETA_MIN, THETA_MAX),
-              },
-              attempts: Math.max(0, Number(src.attempts ?? 0) || 0),
-              correct: Math.max(0, Number(src.correct ?? 0) || 0),
-              streakCorrect: Math.max(0, Number(src.streakCorrect ?? 0) || 0),
-              streakMiss: Math.max(0, Number(src.streakMiss ?? 0) || 0),
-              updatedAt: typeof src.updatedAt === 'string' ? src.updatedAt : base[lang].updatedAt,
-            };
-          }
+    const raw = safeStorageGetItem(BRAIN_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<YubaoBrainStore>;
+      for (const lang of ['zh', 'en', 'ja'] as const) {
+        const src = parsed?.[lang];
+        if (src && typeof src === 'object') {
+          base[lang] = {
+            theta: {
+              listen: clamp(Number(src.theta?.listen ?? 0) || 0, THETA_MIN, THETA_MAX),
+              read: clamp(Number(src.theta?.read ?? 0) || 0, THETA_MIN, THETA_MAX),
+              write: clamp(Number(src.theta?.write ?? 0) || 0, THETA_MIN, THETA_MAX),
+              speak: clamp(Number(src.theta?.speak ?? 0) || 0, THETA_MIN, THETA_MAX),
+            },
+            attempts: Math.max(0, Number(src.attempts ?? 0) || 0),
+            correct: Math.max(0, Number(src.correct ?? 0) || 0),
+            streakCorrect: Math.max(0, Number(src.streakCorrect ?? 0) || 0),
+            streakMiss: Math.max(0, Number(src.streakMiss ?? 0) || 0),
+            updatedAt: typeof src.updatedAt === 'string' ? src.updatedAt : base[lang].updatedAt,
+          };
         }
       }
     }
   } catch {
-    // ignore corrupted storage
+    // corrupted JSON falls back to defaults
   }
   memoryBrainStore = base;
   return base;
 }
 
-function saveBrainStore(store: YubaoBrainStore): void {
+function saveBrainStore(store: YubaoBrainStore): boolean {
   memoryBrainStore = store;
-  try {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(BRAIN_STORAGE_KEY, JSON.stringify(store));
-    }
-  } catch {
-    // ignore Safari Private quota
-  }
+  return safeStorageSetItem(BRAIN_STORAGE_KEY, JSON.stringify(store), 'yubaoBrain:saveBrainStore');
 }
 
 export function resetBrainStoreForTests(): void {
   memoryBrainStore = null;
-  try {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.removeItem(BRAIN_STORAGE_KEY);
-    }
-  } catch {
-    // ignore
-  }
+  safeStorageRemoveItem(BRAIN_STORAGE_KEY, 'yubaoBrain:reset');
 }
 
 /** Xác suất trả lời đúng theo mô hình logistic Rasch / IRT: P = 1 / (1 + e^(-(θ - β))). */

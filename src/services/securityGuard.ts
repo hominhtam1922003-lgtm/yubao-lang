@@ -10,7 +10,8 @@
  * - `isSafeInternalAssetPath`: chặn path traversal (`..`) và chặn URL ngoài / `javascript:` trong thẻ media.
  */
 import type { LangCloudBackup } from './authService';
-import { exportDuoCloudSnapshot } from './mistakeBank';
+import type { CurrencyLedger, SettingsFieldKey } from './db';
+import type { DuoCloudSnapshot } from './mistakeBank';
 
 /** 512 KB tính theo ký tự (524.288 ký tự) — khớp trực tiếp `request.resource.data.json.size() <= 524288` trong `firestore.rules`. */
 export const MAX_BACKUP_BYTES = 512 * 1024;
@@ -125,10 +126,57 @@ export function signBackupEnvelope(backup: LangCloudBackup): LangCloudBackup & {
   return { ...clean, integrity };
 }
 
+function sanitizeCounterMap(raw: unknown, maxVal: number): Record<string, number> | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const out: Record<string, number> = {};
+  let count = 0;
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (count >= 64) break;
+    const cleanKey = String(k).slice(0, 64);
+    const n = Number(v);
+    if (!cleanKey || !Number.isFinite(n) || n < 0) continue;
+    out[cleanKey] = Math.min(maxVal, Math.round(n));
+    count += 1;
+  }
+  return count > 0 ? out : undefined;
+}
+
+function sanitizeLedger(raw: unknown, maxVal: number): CurrencyLedger | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const r = raw as Partial<CurrencyLedger>;
+  const initial = clampInt(r.initial, 0, maxVal, 0);
+  const earned = sanitizeCounterMap(r.earned, maxVal) ?? {};
+  const spent = sanitizeCounterMap(r.spent, maxVal) ?? {};
+  return { initial, earned, spent };
+}
+
+function emptyDuoSnapshot(): DuoCloudSnapshot {
+  return {
+    mistakes: [],
+    matchBest: { bestScore: 0, bestPairs: 0, totalRuns: 0, updatedAt: '' },
+    completedUnitIds: [],
+    completedNodeKeys: [],
+    legendaryUnitKeys: [],
+    masteredHanzi: [],
+    completedRadicals: [],
+    claimedChests: [],
+  };
+}
+
+export type BackupValidationErrorCode =
+  | 'empty'
+  | 'payload-too-large'
+  | 'prototype-pollution'
+  | 'schema-version-unsupported'
+  | 'invalid-format'
+  | 'invalid-integrity'
+  | 'missing-integrity';
+
 /**
  * Kiểm định và làm sạch toàn bộ file sao lưu JSON nhập từ người dùng hoặc từ Firestore:
  * - Chặn vượt trần 512 KB (524.288 ký tự, khớp `json.size()` trong `firestore.rules`), chặn Prototype Pollution (`__proto__`),
- *   kẹp biên chỉ số XP/Ngọc/Streak, lọc XSS tên hiển thị và khóa đường dẫn audio nội bộ.
+ *   từ chối rõ phiên bản schema mới hơn (`version > 2`) để bản app cũ không ghi đè cloud (DT2-058),
+ *   ghi nhận danh sách `coercedFields` khi trường lạ phải ép mặc định, và giữ nguyên `updatedAt` gốc thay vì dập giờ hiện tại.
  * - Mã `integrity` là checksum toàn vẹn phía client (phát hiện file hỏng / sửa tay vô ý, KHÔNG phải chữ ký mật mã chống giả mạo).
  */
 export function validateAndSanitizeBackup(
@@ -136,24 +184,47 @@ export function validateAndSanitizeBackup(
   requireIntegrityChecksum = false,
 ): {
   ok: boolean;
+  code?: BackupValidationErrorCode;
   error?: string;
   warning?: string;
+  coercedFields?: string[];
   integrityStatus?: 'valid' | 'missing' | 'invalid';
   backup?: LangCloudBackup;
 } {
   if (typeof rawText !== 'string' || rawText.length === 0) {
-    return { ok: false, error: 'File sao lưu rỗng.', integrityStatus: 'invalid' };
+    return { ok: false, code: 'empty', error: 'File sao lưu rỗng.', integrityStatus: 'invalid' };
   }
   if (rawText.length > MAX_BACKUP_BYTES) {
-    return { ok: false, error: 'File sao lưu vượt quá giới hạn 512 KB (524.288 ký tự).', integrityStatus: 'invalid' };
+    return {
+      ok: false,
+      code: 'payload-too-large',
+      error: 'File sao lưu vượt quá giới hạn 512 KB (524.288 ký tự).',
+      integrityStatus: 'invalid',
+    };
   }
   if (/"(__proto__|constructor|prototype)"\s*:/i.test(rawText)) {
-    return { ok: false, error: 'Phát hiện cấu trúc JSON độc hại (Prototype Pollution).', integrityStatus: 'invalid' };
+    return {
+      ok: false,
+      code: 'prototype-pollution',
+      error: 'Phát hiện cấu trúc JSON độc hại (Prototype Pollution).',
+      integrityStatus: 'invalid',
+    };
   }
 
-  const parsed = safeJsonParse<LangCloudBackup & { integrity?: string }>(rawText, MAX_BACKUP_BYTES);
-  if (!parsed || parsed.version !== 2 || !parsed.progress || !parsed.settings) {
-    return { ok: false, error: 'Định dạng file sao lưu Yubao Lang không hợp lệ.', integrityStatus: 'invalid' };
+  const parsed = safeJsonParse<LangCloudBackup & { version?: number; integrity?: string }>(rawText, MAX_BACKUP_BYTES);
+  if (!parsed || typeof parsed !== 'object') {
+    return { ok: false, code: 'invalid-format', error: 'Định dạng file sao lưu Yubao Lang không hợp lệ.', integrityStatus: 'invalid' };
+  }
+  if (typeof parsed.version === 'number' && parsed.version > 2) {
+    return {
+      ok: false,
+      code: 'schema-version-unsupported',
+      error: `Bản sao lưu dùng phiên bản mới hơn (v${parsed.version}). Vui lòng cập nhật ứng dụng để đồng bộ mà không ghi đè dữ liệu.`,
+      integrityStatus: 'invalid',
+    };
+  }
+  if (parsed.version !== 2 || !parsed.progress || !parsed.settings) {
+    return { ok: false, code: 'invalid-format', error: 'Định dạng file sao lưu Yubao Lang không hợp lệ.', integrityStatus: 'invalid' };
   }
 
   let integrityStatus: 'valid' | 'missing' | 'invalid' = 'missing';
@@ -164,6 +235,7 @@ export function validateAndSanitizeBackup(
     if (integrity !== expected) {
       return {
         ok: false,
+        code: 'invalid-integrity',
         error: 'File sao lưu bị hỏng hoặc đã bị sửa đổi (mã kiểm tra toàn vẹn không khớp).',
         integrityStatus: 'invalid',
       };
@@ -172,6 +244,7 @@ export function validateAndSanitizeBackup(
   } else if (requireIntegrityChecksum) {
     return {
       ok: false,
+      code: 'missing-integrity',
       error: 'Cảnh báo: File sao lưu thiếu mã kiểm tra toàn vẹn nên bị từ chối để tránh nạp nhầm dữ liệu hỏng.',
       integrityStatus: 'missing',
     };
@@ -181,12 +254,46 @@ export function validateAndSanitizeBackup(
 
   const p = parsed.progress;
   const s = parsed.settings;
+  const coercedFields: string[] = [];
+
   const allowedGoals = [5, 10, 15, 20] as const;
-  const goal = allowedGoals.includes(s.dailyGoalMinutes) ? s.dailyGoalMinutes : 10;
+  const goalKnown = allowedGoals.includes(s.dailyGoalMinutes);
+  if (s.dailyGoalMinutes !== undefined && !goalKnown) coercedFields.push('dailyGoalMinutes');
+  const goal = goalKnown ? s.dailyGoalMinutes : 10;
+
+  const langKnown = s.activeLang === 'zh' || s.activeLang === 'en' || s.activeLang === 'ja';
+  if (s.activeLang !== undefined && !langKnown) coercedFields.push('activeLang');
   const activeLang = s.activeLang === 'en' || s.activeLang === 'ja' ? s.activeLang : 'zh';
+
+  const trackKnown = s.track === 'co-ban' || s.track === 'bct' || s.track === 'nang-cao';
+  if (s.track !== undefined && !trackKnown) coercedFields.push('track');
   const track = s.track === 'bct' || s.track === 'nang-cao' ? s.track : 'co-ban';
+
+  const themeKnown = s.theme === 'light' || s.theme === 'dark';
+  if (s.theme !== undefined && !themeKnown) coercedFields.push('theme');
   const theme = s.theme === 'dark' ? 'dark' : 'light';
+
+  const pinyinKnown = s.pinyinMode === 'all' || s.pinyinMode === 'new' || s.pinyinMode === 'off';
+  if (s.pinyinMode !== undefined && !pinyinKnown) coercedFields.push('pinyinMode');
   const pinyinMode = s.pinyinMode === 'new' || s.pinyinMode === 'off' ? s.pinyinMode : 'all';
+
+  if (!parsed.duoState || typeof parsed.duoState !== 'object') {
+    coercedFields.push('duoState');
+  }
+
+  if (coercedFields.length > 0) {
+    const cWarn = `Phát hiện trường lạ/thiếu phải chuẩn hóa (${coercedFields.join(', ')}).`;
+    warning = warning ? `${warning} ${cWarn}` : cWarn;
+  }
+
+  const safeFieldUpdatedAt: Partial<Record<SettingsFieldKey, string>> | undefined =
+    s.fieldUpdatedAt && typeof s.fieldUpdatedAt === 'object'
+      ? Object.fromEntries(
+          Object.entries(s.fieldUpdatedAt)
+            .filter(([, v]) => typeof v === 'string' && v.length <= 40)
+            .slice(0, 20),
+        )
+      : undefined;
 
   const safeCards = Array.isArray(parsed.cards)
     ? parsed.cards.slice(0, 5000).filter((c) => c && typeof c.key === 'string' && typeof c.hanzi === 'string').map((c) => ({
@@ -199,9 +306,10 @@ export function validateAndSanitizeBackup(
       }))
     : [];
 
+  const fallbackTs = typeof parsed.exportedAt === 'string' ? parsed.exportedAt.slice(0, 40) : new Date().toISOString();
   const sanitized: LangCloudBackup = {
     version: 2,
-    exportedAt: typeof parsed.exportedAt === 'string' ? parsed.exportedAt.slice(0, 40) : new Date().toISOString(),
+    exportedAt: fallbackTs,
     progress: {
       id: 'main',
       xp: clampInt(p.xp, 0, 500_000, 0),
@@ -217,7 +325,16 @@ export function validateAndSanitizeBackup(
       frozenDates: Array.isArray(p.frozenDates) ? p.frozenDates.slice(-100).map((d) => String(d).slice(0, 12)) : [],
       completedLessons: Array.isArray(p.completedLessons) ? p.completedLessons.slice(0, 1000).map((x) => String(x).slice(0, 40)) : [],
       totalReviews: clampInt(p.totalReviews, 0, 1_000_000, 0),
-      updatedAt: new Date().toISOString(),
+      updatedAt: typeof p.updatedAt === 'string' && p.updatedAt.length > 0 ? p.updatedAt.slice(0, 40) : fallbackTs,
+      deviceId: typeof p.deviceId === 'string' ? p.deviceId.slice(0, 64) : undefined,
+      xpByDevice: sanitizeCounterMap(p.xpByDevice, 500_000),
+      dailyXpByDevice: sanitizeCounterMap(p.dailyXpByDevice, 5_000),
+      weeklyXpByDevice: sanitizeCounterMap(p.weeklyXpByDevice, 15_000),
+      totalReviewsByDevice: sanitizeCounterMap(p.totalReviewsByDevice, 1_000_000),
+      gemsLedger: sanitizeLedger(p.gemsLedger, 50_000),
+      gemsUpdatedAt: typeof p.gemsUpdatedAt === 'string' ? p.gemsUpdatedAt.slice(0, 40) : undefined,
+      freezesLedger: sanitizeLedger(p.freezesLedger, 100),
+      freezesUpdatedAt: typeof p.freezesUpdatedAt === 'string' ? p.freezesUpdatedAt.slice(0, 40) : undefined,
     },
     settings: {
       id: 'user',
@@ -231,12 +348,19 @@ export function validateAndSanitizeBackup(
       dailyGoalMinutes: goal,
       pinyinMode,
       theme,
-      updatedAt: new Date().toISOString(),
+      updatedAt: typeof s.updatedAt === 'string' && s.updatedAt.length > 0 ? s.updatedAt.slice(0, 40) : fallbackTs,
+      fieldUpdatedAt: safeFieldUpdatedAt,
     },
     cards: safeCards,
-    duoState: parsed.duoState ?? exportDuoCloudSnapshot(),
-    langState: parsed.langState ?? {},
+    duoState: parsed.duoState && typeof parsed.duoState === 'object' ? parsed.duoState : emptyDuoSnapshot(),
+    langState: parsed.langState && typeof parsed.langState === 'object' ? parsed.langState : {},
   };
 
-  return { ok: true, backup: sanitized, integrityStatus, warning };
+  return {
+    ok: true,
+    backup: sanitized,
+    integrityStatus,
+    warning,
+    coercedFields: coercedFields.length > 0 ? coercedFields : undefined,
+  };
 }

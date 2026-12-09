@@ -1,4 +1,5 @@
 import type { DistractorRelationTag } from './distractorDiagnostics';
+import { safeStorageGetItem, safeStorageRemoveItem, safeStorageSetItem } from './storageGuard';
 
 function scopedWorldKey(k: string): string {
   return k;
@@ -71,7 +72,7 @@ function duoUnitsKey(): string {
 
 export function listMistakes(): MistakeItem[] {
   try {
-    const raw = localStorage.getItem(mistakeKey());
+    const raw = safeStorageGetItem(mistakeKey());
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -83,12 +84,8 @@ export function listMistakes(): MistakeItem[] {
   }
 }
 
-function saveMistakes(items: MistakeItem[]): void {
-  try {
-    localStorage.setItem(mistakeKey(), JSON.stringify(items.slice(0, MAX_MISTAKES)));
-  } catch {
-    // Bỏ qua lỗi bộ nhớ
-  }
+function saveMistakes(items: MistakeItem[]): boolean {
+  return safeStorageSetItem(mistakeKey(), JSON.stringify(items.slice(0, MAX_MISTAKES)), 'mistakeBank:saveMistakes');
 }
 
 export function recordMistake(input: {
@@ -190,16 +187,24 @@ export function getMistakeCount(): number {
 }
 
 export function clearMistakes(): void {
-  try {
-    localStorage.removeItem(mistakeKey());
-  } catch {
-    // ignore
-  }
+  safeStorageRemoveItem(mistakeKey(), 'mistakeBank:clearMistakes');
+}
+
+export function clearDuoLocalData(): void {
+  safeStorageRemoveItem(mistakeKey(), 'mistakeBank:clear(mistakes)');
+  safeStorageRemoveItem(matchBestKey(), 'mistakeBank:clear(matchBest)');
+  safeStorageRemoveItem(duoUnitsKey(), 'mistakeBank:clear(units)');
+  safeStorageRemoveItem(scopedWorldKey(DUO_NODES_BASE), 'mistakeBank:clear(nodes)');
+  safeStorageRemoveItem(scopedWorldKey(DUO_LEGENDARY_BASE), 'mistakeBank:clear(legendary)');
+  safeStorageRemoveItem(scopedWorldKey(DUO_HANZI_BASE), 'mistakeBank:clear(hanzi)');
+  safeStorageRemoveItem(scopedWorldKey(DUO_RADICALS_BASE), 'mistakeBank:clear(radicals)');
+  safeStorageRemoveItem(scopedWorldKey(DUO_CHESTS_BASE), 'mistakeBank:clear(chests)');
+  safeStorageRemoveItem(scopedWorldKey(DUO_BOOST_BASE), 'mistakeBank:clear(boost)');
 }
 
 export function getMatchMadnessBest(): MatchMadnessRecord {
   try {
-    const raw = localStorage.getItem(matchBestKey());
+    const raw = safeStorageGetItem(matchBestKey());
     if (!raw) return { bestScore: 0, bestPairs: 0, totalRuns: 0, updatedAt: '' };
     const parsed = JSON.parse(raw) as Partial<MatchMadnessRecord>;
     return {
@@ -222,17 +227,13 @@ export function saveMatchMadnessRun(score: number, pairs: number): { record: Mat
     totalRuns: prev.totalRuns + 1,
     updatedAt: new Date().toISOString(),
   };
-  try {
-    localStorage.setItem(matchBestKey(), JSON.stringify(next));
-  } catch {
-    // ignore
-  }
+  safeStorageSetItem(matchBestKey(), JSON.stringify(next), 'mistakeBank:saveMatchMadnessRun');
   return { record: next, isNewBest };
 }
 
 export function getDuoCompletedUnitIds(): number[] {
   try {
-    const raw = localStorage.getItem(duoUnitsKey());
+    const raw = safeStorageGetItem(duoUnitsKey());
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -246,17 +247,13 @@ export function markDuoUnitCompleted(topicId: number): number[] {
   const set = new Set(getDuoCompletedUnitIds());
   if (topicId > 0) set.add(topicId);
   const arr = Array.from(set).sort((a, b) => a - b);
-  try {
-    localStorage.setItem(duoUnitsKey(), JSON.stringify(arr));
-  } catch {
-    // ignore
-  }
+  safeStorageSetItem(duoUnitsKey(), JSON.stringify(arr), 'mistakeBank:markDuoUnitCompleted');
   return arr;
 }
 
 function readStringList(baseKey: string): string[] {
   try {
-    const raw = localStorage.getItem(scopedWorldKey(baseKey));
+    const raw = safeStorageGetItem(scopedWorldKey(baseKey));
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
@@ -269,11 +266,7 @@ function addStringItem(baseKey: string, val: string): string[] {
   const prev = readStringList(baseKey);
   if (prev.includes(val)) return prev;
   const next = [...prev, val];
-  try {
-    localStorage.setItem(scopedWorldKey(baseKey), JSON.stringify(next));
-  } catch {
-    // ignore
-  }
+  safeStorageSetItem(scopedWorldKey(baseKey), JSON.stringify(next), `mistakeBank:addStringItem(${baseKey})`);
   return next;
 }
 
@@ -320,17 +313,13 @@ export function markPathChestClaimed(chestKey: string): string[] {
 /** Kích hoạt XP Boost ×2 trong `minutes` phút (mặc định 15 phút kiểu Duolingo!). */
 export function activateXpBoost(minutes = 15): string {
   const until = new Date(Date.now() + minutes * 60_000).toISOString();
-  try {
-    localStorage.setItem(scopedWorldKey(DUO_BOOST_BASE), until);
-  } catch {
-    // ignore
-  }
+  safeStorageSetItem(scopedWorldKey(DUO_BOOST_BASE), until, 'mistakeBank:activateXpBoost');
   return until;
 }
 
 export function getXpBoostRemainingSec(): number {
   try {
-    const raw = localStorage.getItem(scopedWorldKey(DUO_BOOST_BASE));
+    const raw = safeStorageGetItem(scopedWorldKey(DUO_BOOST_BASE));
     if (!raw) return 0;
     const ms = Date.parse(raw) - Date.now();
     return ms > 0 ? Math.ceil(ms / 1000) : 0;
@@ -344,12 +333,7 @@ export function getXpBoostMultiplier(): number {
 }
 
 export function exportDuoCloudSnapshot(): DuoCloudSnapshot {
-  let xpBoostUntil: string | undefined;
-  try {
-    xpBoostUntil = localStorage.getItem(scopedWorldKey(DUO_BOOST_BASE)) ?? undefined;
-  } catch {
-    xpBoostUntil = undefined;
-  }
+  const xpBoostUntil = safeStorageGetItem(scopedWorldKey(DUO_BOOST_BASE)) ?? undefined;
   return {
     mistakes: listMistakes(),
     matchBest: getMatchMadnessBest(),
@@ -363,36 +347,66 @@ export function exportDuoCloudSnapshot(): DuoCloudSnapshot {
   };
 }
 
-export function importDuoCloudSnapshot(snap: Partial<DuoCloudSnapshot> | null | undefined): void {
+/**
+ * Áp bản chụp ZH vào máy cục bộ:
+ * - Mặc định GỘP với trạng thái hiện tại trên máy (đối xứng với EN/JA `importMultiLangCloudSnapshot`,
+ *   tránh ghi đè mất bài ZH vừa học trong cửa sổ sync — DT2-077).
+ * - Chỉ ghi đè tuyệt đối khi truyền `{ replace: true }` (vd lúc chuyển tài khoản sau khi dọn sạch).
+ */
+export function importDuoCloudSnapshot(
+  snap: Partial<DuoCloudSnapshot> | null | undefined,
+  opts?: { replace?: boolean },
+): void {
   if (!snap || typeof snap !== 'object') return;
-  try {
-    if (Array.isArray(snap.mistakes)) saveMistakes(snap.mistakes);
-    if (snap.matchBest && typeof snap.matchBest.bestScore === 'number') {
-      localStorage.setItem(matchBestKey(), JSON.stringify(snap.matchBest));
-    }
-    if (Array.isArray(snap.completedUnitIds)) {
-      localStorage.setItem(duoUnitsKey(), JSON.stringify(snap.completedUnitIds));
-    }
-    if (Array.isArray(snap.completedNodeKeys)) {
-      localStorage.setItem(scopedWorldKey(DUO_NODES_BASE), JSON.stringify(snap.completedNodeKeys));
-    }
-    if (Array.isArray(snap.legendaryUnitKeys)) {
-      localStorage.setItem(scopedWorldKey(DUO_LEGENDARY_BASE), JSON.stringify(snap.legendaryUnitKeys));
-    }
-    if (Array.isArray(snap.masteredHanzi)) {
-      localStorage.setItem(scopedWorldKey(DUO_HANZI_BASE), JSON.stringify(snap.masteredHanzi));
-    }
-    if (Array.isArray(snap.completedRadicals)) {
-      localStorage.setItem(scopedWorldKey(DUO_RADICALS_BASE), JSON.stringify(snap.completedRadicals));
-    }
-    if (Array.isArray(snap.claimedChests)) {
-      localStorage.setItem(scopedWorldKey(DUO_CHESTS_BASE), JSON.stringify(snap.claimedChests));
-    }
-    if (typeof snap.xpBoostUntil === 'string') {
-      localStorage.setItem(scopedWorldKey(DUO_BOOST_BASE), snap.xpBoostUntil);
-    }
-  } catch {
-    // ignore storage quota errors
+  const effective = opts?.replace ? snap : mergeDuoCloudSnapshots(exportDuoCloudSnapshot(), snap);
+  if (Array.isArray(effective.mistakes)) saveMistakes(effective.mistakes);
+  if (effective.matchBest && typeof effective.matchBest.bestScore === 'number') {
+    safeStorageSetItem(matchBestKey(), JSON.stringify(effective.matchBest), 'mistakeBank:import(matchBest)');
+  }
+  if (Array.isArray(effective.completedUnitIds)) {
+    safeStorageSetItem(duoUnitsKey(), JSON.stringify(effective.completedUnitIds), 'mistakeBank:import(units)');
+  }
+  if (Array.isArray(effective.completedNodeKeys)) {
+    safeStorageSetItem(
+      scopedWorldKey(DUO_NODES_BASE),
+      JSON.stringify(effective.completedNodeKeys),
+      'mistakeBank:import(nodes)',
+    );
+  }
+  if (Array.isArray(effective.legendaryUnitKeys)) {
+    safeStorageSetItem(
+      scopedWorldKey(DUO_LEGENDARY_BASE),
+      JSON.stringify(effective.legendaryUnitKeys),
+      'mistakeBank:import(legendary)',
+    );
+  }
+  if (Array.isArray(effective.masteredHanzi)) {
+    safeStorageSetItem(
+      scopedWorldKey(DUO_HANZI_BASE),
+      JSON.stringify(effective.masteredHanzi),
+      'mistakeBank:import(hanzi)',
+    );
+  }
+  if (Array.isArray(effective.completedRadicals)) {
+    safeStorageSetItem(
+      scopedWorldKey(DUO_RADICALS_BASE),
+      JSON.stringify(effective.completedRadicals),
+      'mistakeBank:import(radicals)',
+    );
+  }
+  if (Array.isArray(effective.claimedChests)) {
+    safeStorageSetItem(
+      scopedWorldKey(DUO_CHESTS_BASE),
+      JSON.stringify(effective.claimedChests),
+      'mistakeBank:import(chests)',
+    );
+  }
+  if (typeof effective.xpBoostUntil === 'string') {
+    safeStorageSetItem(
+      scopedWorldKey(DUO_BOOST_BASE),
+      effective.xpBoostUntil,
+      'mistakeBank:import(boost)',
+    );
   }
 }
 

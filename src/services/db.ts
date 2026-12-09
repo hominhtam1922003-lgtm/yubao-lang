@@ -20,6 +20,12 @@ export interface SrsCardRecord {
   updatedAt: string;
 }
 
+export interface CurrencyLedger {
+  initial: number;
+  earned: Record<string, number>;
+  spent: Record<string, number>;
+}
+
 export interface ProgressRecord {
   id: 'main';
   xp: number;
@@ -36,9 +42,34 @@ export interface ProgressRecord {
   completedLessons: string[];
   totalReviews: number;
   updatedAt: string;
+  /** Mã thiết bị/container gần nhất ghi bản ghi này (DT2-057). */
+  deviceId?: string;
+  /** G-Counter XP tích lũy theo thiết bị để gộp hai nhánh không mất XP (DT2-057). */
+  xpByDevice?: Record<string, number>;
+  dailyXpByDevice?: Record<string, number>;
+  weeklyXpByDevice?: Record<string, number>;
+  totalReviewsByDevice?: Record<string, number>;
+  /** PN-Counter Ngọc chống hồi sinh tiền đã tiêu khi merge (DT2-057). */
+  gemsLedger?: CurrencyLedger;
+  gemsUpdatedAt?: string;
+  /** PN-Counter Freeze chống hồi sinh freeze khi merge (DT2-057). */
+  freezesLedger?: CurrencyLedger;
+  freezesUpdatedAt?: string;
 }
 
 export const CURRENT_ONBOARDING_VERSION = 2;
+
+export type SettingsFieldKey =
+  | 'learnerName'
+  | 'activeLang'
+  | 'track'
+  | 'onboardingDone'
+  | 'onboardingVersion'
+  | 'reason'
+  | 'startingLevel'
+  | 'dailyGoalMinutes'
+  | 'pinyinMode'
+  | 'theme';
 
 export interface SettingsRecord {
   id: 'user';
@@ -53,6 +84,8 @@ export interface SettingsRecord {
   pinyinMode: 'all' | 'new' | 'off';
   theme: 'light' | 'dark';
   updatedAt: string;
+  /** Mốc thời gian sửa đổi từng trường để merge settings theo trường (DT2-057). */
+  fieldUpdatedAt?: Partial<Record<SettingsFieldKey, string>>;
 }
 
 interface YubaoLangDb extends DBSchema {
@@ -91,6 +124,9 @@ function createMemoryFallbackDb(): IDBPDatabase<YubaoLangDb> {
     async delete(store: StoreName, key: string) {
       stores[store].delete(key);
     },
+    async clear(store: StoreName) {
+      stores[store].clear();
+    },
     transaction(_names: StoreName | StoreName[]) {
       return {
         objectStore(store: StoreName) {
@@ -102,6 +138,9 @@ function createMemoryFallbackDb(): IDBPDatabase<YubaoLangDb> {
             },
             get: async (key: string) => stores[store].get(key),
             getAll: async () => Array.from(stores[store].values()),
+            clear: async () => {
+              stores[store].clear();
+            },
           };
         },
         done: Promise.resolve(),
@@ -132,4 +171,14 @@ export function getDb(): Promise<IDBPDatabase<YubaoLangDb>> {
 
 export function resetDbHandle(): void {
   dbPromise = null;
+}
+
+/** Xóa sạch toàn bộ bản ghi học tập trong IndexedDB (dùng khi đăng xuất / chuyển tài khoản — DT2-057). */
+export async function clearAllDbStores(): Promise<void> {
+  const db = await getDb();
+  const tx = db.transaction(['cards', 'progress', 'settings'], 'readwrite');
+  await tx.objectStore('cards').clear();
+  await tx.objectStore('progress').clear();
+  await tx.objectStore('settings').clear();
+  await tx.done;
 }

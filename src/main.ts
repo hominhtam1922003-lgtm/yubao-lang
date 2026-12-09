@@ -23,10 +23,8 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
   });
 }
 
-// Khởi động Auth + Cloud Sync lười (không chặn màn hình đầu tiên)
-window.addEventListener('load', () => {
-  window.setTimeout(() => void initAuthService(), 400);
-});
+// Khởi động Auth + Cloud Sync ngay lập tức (bất đồng bộ, không chặn màn hình đầu tiên, bỏ cửa sổ đua 400ms — DT2-057)
+void initAuthService();
 
 const root = document.getElementById('app');
 if (root) {

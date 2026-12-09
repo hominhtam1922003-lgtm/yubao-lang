@@ -11,6 +11,7 @@ import {
   getMasteredHanziList,
 } from './mistakeBank';
 import { unwrapSignedStore, wrapSignedStore } from './securityGuard';
+import { safeStorageGetItem, safeStorageRemoveItem, safeStorageSetItem } from './storageGuard';
 
 const MOCK_BEST_KEY = 'yubao-mock-best-v1';
 
@@ -22,18 +23,13 @@ export interface MockBestRecord {
 
 export function loadMockBestScores(): MockBestRecord {
   try {
-    if (typeof localStorage === 'undefined') return {};
-    const raw = localStorage.getItem(MOCK_BEST_KEY);
+    const raw = safeStorageGetItem(MOCK_BEST_KEY);
     if (!raw) return {};
     const verified = unwrapSignedStore<MockBestRecord>(MOCK_BEST_KEY, raw);
     if (!verified.ok || !verified.data) {
       // Mã kiểm tra toàn vẹn (checksum) không khớp do dữ liệu hỏng hoặc sửa tay trực tiếp -> tự reset về rỗng
       if (verified.tampered) {
-        try {
-          localStorage.removeItem(MOCK_BEST_KEY);
-        } catch {
-          // ignore
-        }
+        safeStorageRemoveItem(MOCK_BEST_KEY, 'yubaoScore:removeTampered');
       }
       return {};
     }
@@ -48,20 +44,18 @@ export function loadMockBestScores(): MockBestRecord {
 }
 
 export function saveMockBestScore(lang: ActiveLanguage, pct: number): boolean {
-  try {
-    if (typeof localStorage === 'undefined') return false;
-    const cur = loadMockBestScores();
-    const prev = cur[lang] ?? 0;
-    const clean = Math.max(0, Math.min(100, Math.round(pct)));
-    if (clean > prev) {
-      cur[lang] = clean;
-      localStorage.setItem(MOCK_BEST_KEY, wrapSignedStore(MOCK_BEST_KEY, cur));
-      return true;
-    }
-    return false;
-  } catch {
-    return false;
+  const cur = loadMockBestScores();
+  const prev = cur[lang] ?? 0;
+  const clean = Math.max(0, Math.min(100, Math.round(pct)));
+  if (clean > prev) {
+    cur[lang] = clean;
+    return safeStorageSetItem(MOCK_BEST_KEY, wrapSignedStore(MOCK_BEST_KEY, cur), `yubaoScore:saveMockBest(${lang})`);
   }
+  return false;
+}
+
+export function clearMockBestScores(): void {
+  safeStorageRemoveItem(MOCK_BEST_KEY, 'yubaoScore:clear');
 }
 
 export interface YubaoScoreSummary {
