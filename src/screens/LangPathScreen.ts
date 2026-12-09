@@ -132,11 +132,12 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
               : ''
           }
         </div>
+        <div data-vocab-status role="status" style="display:none;margin-bottom:10px;padding:8px 12px;border-radius:11px;background:var(--ac-brand-soft);border:1px solid var(--ac-brand);color:var(--ac-brand-text);font-size:13px;font-weight:700;"></div>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:10px;margin-bottom:20px;">
           ${displayWords
             .map(
               (w) => `
-              <button type="button" class="yw-match-card" data-gb-speak="${escapeHtml(w.text)}" style="min-height:78px;padding:10px 12px;text-align:left;align-items:flex-start;">
+              <button type="button" class="yw-match-card" data-gb-speak="${escapeHtml(w.text)}" data-gb-phonetic="${escapeHtml(w.phonetic)}" data-gb-vi="${escapeHtml(w.meaningVi)}" aria-pressed="false" style="min-height:78px;padding:10px 12px;text-align:left;align-items:flex-start;">
                 ${lang === 'ja' && w.reading && w.reading !== w.text && /[\u4E00-\u9FFF]/.test(w.text) ? `<span style="font-size:12px;color:${course.accentText};font-weight:700;">${escapeHtml(w.reading)}</span>` : ''}
                 <span style="font-size:19px;font-weight:800;color:var(--ac-ink);">${escapeHtml(w.text)}</span>
                 <span style="font-size:12px;color:var(--ac-muted);font-weight:600;">${escapeHtml(w.phonetic)}${w.hanViet ? ` · Hán–Việt: ${escapeHtml(w.hanViet)}` : ''}</span>
@@ -158,8 +159,27 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
         showAllWords = !showAllWords;
         renderModal();
       });
-      modal.querySelectorAll<HTMLElement>('[data-gb-speak]').forEach((b) => {
-        b.addEventListener('click', () => speakLangText(lang, b.dataset.gbSpeak ?? '', 0.95));
+      const gbStatus = modal.querySelector<HTMLElement>('[data-vocab-status]');
+      const gbCards = Array.from(modal.querySelectorAll<HTMLElement>('[data-gb-speak]'));
+      gbCards.forEach((b) => {
+        b.addEventListener('click', () => {
+          gbCards.forEach((other) => {
+            other.classList.remove('is-selected');
+            other.setAttribute('aria-pressed', 'false');
+            other.removeAttribute('data-vocab-active');
+          });
+          b.classList.add('is-selected');
+          b.setAttribute('aria-pressed', 'true');
+          b.setAttribute('data-vocab-active', '1');
+          const txt = b.dataset.gbSpeak ?? '';
+          const ph = b.dataset.gbPhonetic ?? '';
+          const vi = b.dataset.gbVi ?? '';
+          if (gbStatus) {
+            gbStatus.style.display = 'block';
+            gbStatus.textContent = `🔊 Đang nghe: ${txt}${ph ? ` (${ph})` : ''}${vi ? ` — ${vi}` : ''}`;
+          }
+          speakLangText(lang, txt, 0.95);
+        });
       });
     };
     modal.addEventListener('click', (e) => {
@@ -627,8 +647,19 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
       }
     });
 
-    body.querySelectorAll<HTMLElement>('[data-search-speak]').forEach((b) => {
-      b.addEventListener('click', () => speakLangText(lang, b.dataset.searchSpeak ?? '', 0.95));
+    const searchSpeakCards = Array.from(body.querySelectorAll<HTMLElement>('[data-search-speak]'));
+    searchSpeakCards.forEach((b) => {
+      b.addEventListener('click', () => {
+        searchSpeakCards.forEach((other) => {
+          other.classList.remove('is-selected');
+          other.setAttribute('aria-pressed', 'false');
+          other.removeAttribute('data-vocab-active');
+        });
+        b.classList.add('is-selected');
+        b.setAttribute('aria-pressed', 'true');
+        b.setAttribute('data-vocab-active', '1');
+        speakLangText(lang, b.dataset.searchSpeak ?? '', 0.95);
+      });
     });
 
     body.querySelectorAll<HTMLElement>('[data-toggle-pop]').forEach((b) => {

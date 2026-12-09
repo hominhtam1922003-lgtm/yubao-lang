@@ -494,6 +494,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   });
   let activePromptHint: { tier: 1 | 2; label: string; text: string } | null = null;
   let explainingBusy = false;
+  let activeLsIntroWordIdx: number | null = null;
+  let lsIntroWordNotice = '';
   let pronReport: PronunciationReport | null = null;
   let done = false;
   let sessionRestReached = false;
@@ -1391,16 +1393,16 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           }
           ${
             introWords.length > 0
-              ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${isPreschool ? '185px' : '175px'},1fr));gap:10px;margin-bottom:16px;">
+              ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${isPreschool ? '185px' : '175px'},1fr));gap:10px;margin-bottom:12px;">
                   ${introWords
                     .map((w, idx) =>
                       isPreschool
-                        ? `<button type="button" class="yw-match-card kids-option-card" data-ls-intro-word="${idx}" style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;padding:12px;">
+                        ? `<button type="button" class="yw-match-card kids-option-card ${activeLsIntroWordIdx === idx ? 'is-selected' : ''}" data-ls-intro-word="${idx}" aria-pressed="${activeLsIntroWordIdx === idx ? 'true' : 'false'}" ${activeLsIntroWordIdx === idx ? 'data-vocab-active="1"' : ''} style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;padding:12px;">
                             ${renderVisualCueTileHtml(w.meaningVi, w.text, 58)}
                             <span lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:20px;font-weight:800;color:var(--ac-ink);">${escapeHtml(w.text)}</span>
                             <span style="font-size:12.5px;color:var(--ac-muted);font-weight:700;">${escapeHtml(w.meaningVi)}</span>
                           </button>`
-                        : `<button type="button" class="yw-match-card" data-ls-intro-word="${idx}" style="min-height:80px;padding:10px 12px;text-align:left;align-items:flex-start;">
+                        : `<button type="button" class="yw-match-card ${activeLsIntroWordIdx === idx ? 'is-selected' : ''}" data-ls-intro-word="${idx}" aria-pressed="${activeLsIntroWordIdx === idx ? 'true' : 'false'}" ${activeLsIntroWordIdx === idx ? 'data-vocab-active="1"' : ''} style="min-height:80px;padding:10px 12px;text-align:left;align-items:flex-start;">
                             ${lang === 'ja' && w.reading && w.reading !== w.text && /[\u4E00-\u9FFF]/.test(w.text) ? `<span style="font-size:12px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(w.reading)}</span>` : ''}
                             <span lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;color:var(--ac-ink);">${escapeHtml(w.text)}</span>
                             <span style="font-size:12px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(w.phonetic)}</span>
@@ -1408,7 +1410,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                           </button>`,
                     )
                     .join('')}
-                </div>`
+                </div>
+                ${lsIntroWordNotice ? `<div data-vocab-status role="status" style="margin-bottom:14px;padding:8px 12px;border-radius:11px;background:var(--ac-brand-soft);border:1px solid var(--ac-brand);color:var(--ac-brand-text);font-size:13px;font-weight:700;">🔊 ${escapeHtml(lsIntroWordNotice)}</div>` : ''}`
               : ''
           }
           ${
@@ -1437,8 +1440,13 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       });
       shell.body.querySelectorAll<HTMLElement>('[data-ls-intro-word]').forEach((b) => {
         b.addEventListener('click', () => {
-          const w = introWords[Number(b.dataset.lsIntroWord)];
-          if (w) speakLangText(lang, w.text, 0.96);
+          const idx = Number(b.dataset.lsIntroWord);
+          const w = introWords[idx];
+          if (!w) return;
+          activeLsIntroWordIdx = idx;
+          lsIntroWordNotice = `Đang nghe: ${w.text}${w.phonetic ? ` (${w.phonetic})` : ''} — ${w.meaningVi}`;
+          render();
+          speakLangText(lang, w.text, 0.96);
         });
       });
       shell.body.querySelector('[data-draft-resume]')?.addEventListener('click', () => {
@@ -1862,9 +1870,9 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             ${adaptedCoach ? `<div data-feedback-coach style="margin-top:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.78);color:#0F172A;font-size:13px;font-weight:600;">${escapeHtml(adaptedCoach.simpleVi)}</div>` : ''}
             ${renderLearnMoreDetailsHtml(deeperNote, ageBand, escapeHtml)}
             ${
-              feedback.deepExplain
-                ? `<ul style="margin:8px 0 0;padding:8px 14px 8px 26px;border-radius:10px;background:rgba(255,255,255,0.92);color:#0F172A;font-size:12.5px;font-weight:600;">${feedback.deepExplain
-                    .map((b) => `<li style="margin:2px 0;">${escapeHtml(adaptExplanationForAgeBand(b, ageBand).simpleVi)}</li>`)
+              feedback.deepExplain && feedback.deepExplain.length > 0
+                ? `<ul data-deep-explain-panel style="margin:8px 0 0;padding:8px 14px 8px 26px;border-radius:10px;background:rgba(255,255,255,0.92);color:#0F172A;font-size:12.5px;font-weight:600;">${feedback.deepExplain
+                    .map((b) => `<li style="margin:2px 0;">${escapeHtml(adaptExplanationForAgeBand(stripPhoneticIfHidden(b), ageBand).simpleVi)}</li>`)
                     .join('')}</ul>`
                 : ''
             }
@@ -1897,21 +1905,38 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         const pickedRaw = feedback.userRaw ?? '';
         const pickedWord = wordIndex.get(pickedRaw.toLowerCase()) ?? wordIndex.get(pickedRaw) ?? allWords.find((w) => w.id === pickedRaw);
         const expWord = q.sourceWord ?? wordIndex.get((q.targetText ?? q.answer).toLowerCase());
-        const res = await explainAnswerWithAi({
-          lang,
-          userRaw: pickedWord?.text ?? pickedRaw,
-          expectedTarget: q.sentenceTarget ?? q.targetText ?? q.answer,
-          meaningVi: q.sentenceVi ?? q.meaningVi,
-          pickedMeaningVi: pickedWord?.meaningVi,
-          pickedPhonetic: pickedWord?.phonetic,
-          expectedReading: expWord?.reading ?? q.reading,
-          expectedPhonetic: expWord?.phonetic ?? q.phonetic,
-          expectedHanViet: expWord?.hanViet ?? q.hanViet,
-          expectedExample: expWord?.example ? { target: expWord.example.target, vi: expWord.example.vi } : undefined,
-        });
-        explainingBusy = false;
+        const expectedTarget = q.sentenceTarget ?? q.targetText ?? q.answer;
+        const meaningVi = q.sentenceVi ?? q.meaningVi;
+        let bullets: string[] = [];
+        try {
+          const res = await explainAnswerWithAi({
+            lang,
+            userRaw: pickedWord?.text ?? pickedRaw,
+            expectedTarget,
+            meaningVi,
+            pickedMeaningVi: pickedWord?.meaningVi,
+            pickedPhonetic: effHints ? pickedWord?.phonetic : undefined,
+            expectedReading: effHints ? (expWord?.reading ?? q.reading) : undefined,
+            expectedPhonetic: effHints ? (expWord?.phonetic ?? q.phonetic) : undefined,
+            expectedHanViet: expWord?.hanViet ?? q.hanViet,
+            expectedExample: expWord?.example ? { target: expWord.example.target, vi: expWord.example.vi } : undefined,
+          });
+          bullets = (res.bulletsVi ?? []).filter((b) => Boolean(b?.trim()));
+        } catch {
+          bullets = [];
+        } finally {
+          explainingBusy = false;
+        }
         if (disposed) return;
-        if (feedback) feedback.deepExplain = res.bulletsVi;
+        if (bullets.length === 0) {
+          bullets = [
+            `Đáp án đúng là "${expectedTarget}"${meaningVi ? ` — nghĩa là "${meaningVi}"` : ''}.`,
+            lang === 'ja'
+              ? 'Mẹo nhớ: nghe mẫu 2 lần và đọc to từng nhịp để nhớ mặt chữ và trợ từ.'
+              : 'Mẹo nhớ: nghe mẫu 2 lần, chú ý trọng âm và âm cuối để nhớ chính xác.',
+          ];
+        }
+        if (feedback) feedback.deepExplain = bullets;
         render();
       });
     }

@@ -519,10 +519,13 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     ok: boolean;
     msg: string;
     coach?: string;
+    userRaw?: string;
     deepExplain?: string[];
     ungraded?: boolean;
     seenRetry?: boolean;
   } | null = null;
+  let activeIntroWordIdx: number | null = null;
+  let introWordNotice = '';
   const sessionOutcome = new SessionOutcomeTracker();
   const gamingDetector = new SessionGamingDetector();
   let qShownAtMs = Date.now();
@@ -1032,6 +1035,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         ok: false,
         msg: extraMsg ?? q.explainVi,
         coach: isPreschool ? undefined : dynamicCoach,
+        userRaw: userAnswerRaw,
       };
     }
     if (isPreschool && feedback) {
@@ -1611,18 +1615,18 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                 </div>`
               : ''
           }
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${isPreschool ? '185px' : '175px'},1fr));gap:12px;margin-bottom:18px;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${isPreschool ? '185px' : '175px'},1fr));gap:12px;margin-bottom:14px;">
             ${introWords
               .map(
                 (w, idx) =>
                   isPreschool
-                    ? `<button type="button" class="yw-match-card kids-option-card" data-intro-word="${idx}" style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;padding:14px 12px;">
+                    ? `<button type="button" class="yw-match-card kids-option-card ${activeIntroWordIdx === idx ? 'is-selected' : ''}" data-intro-word="${idx}" aria-pressed="${activeIntroWordIdx === idx ? 'true' : 'false'}" ${activeIntroWordIdx === idx ? 'data-vocab-active="1"' : ''} style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;padding:14px 12px;">
                         ${renderVisualCueTileHtml(w.meaningVi, w.hanzi, 60)}
                         <span class="hanzi" style="font-size:26px;">${escapeHtml(formatHanziForDisplay(w.hanzi))}</span>
                         <span class="pinyin" style="font-size:13px;">${colorizeTonePinyin(w.pinyin)}</span>
                         <span style="font-size:12.5px;color:var(--ac-muted);font-weight:700;">${escapeHtml(w.meaningVi)}</span>
                       </button>`
-                    : `<button type="button" class="yw-match-card" data-intro-word="${idx}" style="min-height:86px;padding:11px 13px;text-align:left;align-items:flex-start;">
+                    : `<button type="button" class="yw-match-card ${activeIntroWordIdx === idx ? 'is-selected' : ''}" data-intro-word="${idx}" aria-pressed="${activeIntroWordIdx === idx ? 'true' : 'false'}" ${activeIntroWordIdx === idx ? 'data-vocab-active="1"' : ''} style="min-height:86px;padding:11px 13px;text-align:left;align-items:flex-start;">
                         <span class="pinyin" style="font-size:13.5px;">${colorizeTonePinyin(w.pinyin)}</span>
                         <span class="hanzi" style="font-size:25px;">${escapeHtml(formatHanziForDisplay(w.hanzi))}</span>
                         <span style="font-size:13px;color:var(--ac-ink-2);font-weight:700;">${escapeHtml(w.meaningVi)}</span>
@@ -1631,6 +1635,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
               )
               .join('')}
           </div>
+          ${introWordNotice ? `<div data-vocab-status role="status" style="margin-bottom:14px;padding:8px 12px;border-radius:11px;background:var(--ac-brand-soft);border:1px solid var(--ac-brand);color:var(--ac-brand-text);font-size:13px;font-weight:700;">🔊 ${escapeHtml(introWordNotice)}</div>` : ''}
           ${
             !isPreschool && lessonIndex === 1 && topicGrammar && learnerLevel >= 2
               ? (() => {
@@ -1675,8 +1680,13 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       });
       shell.body.querySelectorAll<HTMLElement>('[data-intro-word]').forEach((b) => {
         b.addEventListener('click', () => {
-          const w = introWords[Number(b.dataset.introWord)];
-          if (w) playWordAudio(w.audio, w.hanzi, 1);
+          const idx = Number(b.dataset.introWord);
+          const w = introWords[idx];
+          if (!w) return;
+          activeIntroWordIdx = idx;
+          introWordNotice = `Đang nghe: ${formatHanziForDisplay(w.hanzi)} (${w.pinyin}) — ${w.meaningVi}`;
+          render();
+          playWordAudio(w.audio, w.hanzi, 1);
         });
       });
       shell.body.querySelector('[data-start-after-grammar]')?.addEventListener('click', () => {
@@ -2396,9 +2406,9 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             }
             ${renderLearnMoreDetailsHtml(deeperNote, ageBand, escapeHtml)}
             ${
-              feedback.deepExplain
-                ? `<ul style="margin:8px 0 0;padding:8px 14px 8px 26px;border-radius:11px;background:rgba(255,255,255,0.92);color:#0F172A;font-size:12.5px;font-weight:600;">${feedback.deepExplain
-                    .map((b) => `<li style="margin:2px 0;">${escapeHtml(adaptExplanationForAgeBand(b, ageBand).simpleVi)}</li>`)
+              feedback.deepExplain && feedback.deepExplain.length > 0
+                ? `<ul data-deep-explain-panel style="margin:8px 0 0;padding:8px 14px 8px 26px;border-radius:11px;background:rgba(255,255,255,0.92);color:#0F172A;font-size:12.5px;font-weight:600;">${feedback.deepExplain
+                    .map((b) => `<li style="margin:2px 0;">${escapeHtml(adaptExplanationForAgeBand(stripPinyinIfHidden(b), ageBand).simpleVi)}</li>`)
                     .join('')}</ul>`
                 : ''
             }
@@ -2456,15 +2466,43 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         if (!feedback || duoExplainBusy) return;
         duoExplainBusy = true;
         render();
-        const res = await explainAnswerWithAi({
-          lang: 'zh',
-          userRaw: typedAnswer || wbChosen.map((x) => x.text).join(''),
-          expectedTarget: q.sentenceHanzi ?? q.hanzi ?? q.answer,
-          meaningVi: q.sentenceVi ?? q.meaningVi,
-        });
-        duoExplainBusy = false;
+        const pickedRaw = feedback.userRaw || typedAnswer || wbChosen.map((x) => x.text).join('');
+        const pickedOpt = q.options?.find((o) => o.value === pickedRaw || o.label === pickedRaw);
+        const pickedWord =
+          stageWordIndex.get(pickedRaw) ??
+          Array.from(stageWordIndex.values()).find(
+            (w) => w.id === pickedRaw || w.hanzi === pickedRaw || w.meaningVi === pickedRaw,
+          );
+        const expectedTarget = q.sentenceHanzi ?? q.hanzi ?? q.answer;
+        const meaningVi = q.sentenceVi ?? q.meaningVi;
+        let bullets: string[] = [];
+        try {
+          const res = await explainAnswerWithAi({
+            lang: 'zh',
+            userRaw: pickedWord?.hanzi ?? pickedOpt?.label ?? pickedRaw,
+            expectedTarget,
+            meaningVi,
+            pickedMeaningVi: pickedWord?.meaningVi,
+            pickedPhonetic: effectiveShowPy ? (pickedWord?.pinyin ?? pickedOpt?.sub) : undefined,
+            expectedPhonetic: effectiveShowPy ? (q.sentencePinyin ?? q.pinyin ?? q.sourceWord?.pinyin) : undefined,
+            expectedExample: q.sourceWord?.examples?.[0]
+              ? { target: q.sourceWord.examples[0].hanzi, vi: q.sourceWord.examples[0].vi }
+              : undefined,
+          });
+          bullets = (res.bulletsVi ?? []).filter((b) => Boolean(b?.trim()));
+        } catch {
+          bullets = [];
+        } finally {
+          duoExplainBusy = false;
+        }
         if (disposed) return;
-        if (feedback) feedback.deepExplain = res.bulletsVi;
+        if (bullets.length === 0) {
+          bullets = [
+            `Đáp án đúng là "${expectedTarget}"${meaningVi ? ` — nghĩa là "${meaningVi}"` : ''}.`,
+            'Mẹo nhớ: bấm nghe mẫu 2 lần, chú ý thanh điệu và bộ thủ chính để phân biệt các chữ gần âm.',
+          ];
+        }
+        if (feedback) feedback.deepExplain = bullets;
         render();
       });
     }

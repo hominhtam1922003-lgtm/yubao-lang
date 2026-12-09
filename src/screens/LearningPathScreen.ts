@@ -274,11 +274,12 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
         }
 
         <h3 style="margin:0 0 10px;font-size:16px;color:var(--ac-ink);">Từ vựng Chủ đề (${words.length} từ — chạm để nghe)</h3>
+        <div data-vocab-status role="status" style="display:none;margin-bottom:10px;padding:8px 12px;border-radius:11px;background:var(--ac-brand-soft);border:1px solid var(--ac-brand);color:var(--ac-brand-text);font-size:13px;font-weight:700;"></div>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:10px;margin-bottom:20px;">
           ${words
             .map(
               (w) => `
-              <button type="button" class="yw-match-card" data-gb-audio="${escapeHtml(w.audio ?? '')}" data-gb-hanzi="${escapeHtml(w.hanzi)}" style="min-height:76px;padding:10px 12px;text-align:left;align-items:flex-start;">
+              <button type="button" class="yw-match-card" data-gb-audio="${escapeHtml(w.audio ?? '')}" data-gb-hanzi="${escapeHtml(w.hanzi)}" data-gb-pinyin="${escapeHtml(w.pinyin)}" data-gb-vi="${escapeHtml(w.meaningVi)}" aria-pressed="false" style="min-height:76px;padding:10px 12px;text-align:left;align-items:flex-start;">
                 <span class="pinyin" style="font-size:13.5px;">${colorizeTonePinyin(w.pinyin)}</span>
                 <span class="hanzi" style="font-size:24px;">${escapeHtml(formatHanziForDisplay(w.hanzi))}</span>
                 <span style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(w.meaningVi)}</span>
@@ -301,10 +302,26 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
       if (e.target === modal) closeGuidebook();
     });
     modal.querySelector('[data-gb-close]')?.addEventListener('click', closeGuidebook);
-    modal.querySelectorAll<HTMLElement>('[data-gb-audio]').forEach((btn) => {
+    const gbStatus = modal.querySelector<HTMLElement>('[data-vocab-status]');
+    const gbCards = Array.from(modal.querySelectorAll<HTMLElement>('[data-gb-audio]'));
+    gbCards.forEach((btn) => {
       btn.addEventListener('click', () => {
+        gbCards.forEach((other) => {
+          other.classList.remove('is-selected');
+          other.setAttribute('aria-pressed', 'false');
+          other.removeAttribute('data-vocab-active');
+        });
+        btn.classList.add('is-selected');
+        btn.setAttribute('aria-pressed', 'true');
+        btn.setAttribute('data-vocab-active', '1');
         const a = btn.dataset.gbAudio;
         const hz = btn.dataset.gbHanzi ?? '';
+        const py = btn.dataset.gbPinyin ?? '';
+        const vi = btn.dataset.gbVi ?? '';
+        if (gbStatus) {
+          gbStatus.style.display = 'block';
+          gbStatus.textContent = `🔊 Đang nghe: ${formatHanziForDisplay(hz)}${py ? ` (${py})` : ''}${vi ? ` — ${vi}` : ''}`;
+        }
         if (a) {
           void audioService.play(a, 0.95).then((ok) => {
             if (!ok && hz) speakChineseTts(hz, 0.92);
