@@ -25,7 +25,7 @@ describe('YL-038 · Bản đồ ánh xạ 100% audioPath <-> câu gốc/ngôn ng
     expect(verifierSrc).toContain('buildAudioSourceMap');
     expect(verifierSrc).toContain('unmappedAudioFiles');
     expect(fs.existsSync(path.join(ROOT, 'docs/audit/zh-audio-source-map.json'))).toBe(true);
-  });
+  }, 15_000); // Quét toàn bộ 17.837 MP3 + 51 JSON khi chạy song song trên CI 2 vCPU
 
   it('YL-038: gieo thử 1 file MP3 không gắn được câu gốc -> cả buildAudioSourceMap lẫn verifyAudioIntegrity (qa:audio) phải bắt đỏ ngay', () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'yb-yl038-'));

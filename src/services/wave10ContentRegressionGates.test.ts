@@ -125,7 +125,7 @@ describe('Block K · Khóa hồi quy Wave 10/11 nội dung & ngữ âm (YL-117)'
         ).toBeGreaterThan(0);
       },
     );
-  });
+  }, 15_000); // Quét toàn bộ 17.731 trường pinyin ZH trên 41 file khi chạy song song trên CI 2 vCPU
 
   it('YL-023: 12 từ đa âm ZH tách bạch nghĩa theo âm dạy (không gộp nghĩa âm khác vào gloss chính) + gieo thử bị chặn', () => {
     const live = checkZhPolyphoneGlossAlignment({ root: ROOT });

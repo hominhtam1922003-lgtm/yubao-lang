@@ -20,9 +20,9 @@ Chạy trên cây `main` đã merge sạch `origin/main` (`0 behind`, `0` xung �
 | 6 | `npm.cmd run qa:strokes` | `100%` `<ký tự>.json`, `0` `#U`, đủ ZH + track + bộ thủ + HTTP mẫu | `DT2-030`, `YL-048` |
 | 7 | `npm.cmd run qa:regression` | **`100%` mã `ĐÃ ĐÓNG`** có test giữ lỗi đang chạy (`0` missing, `0` skip) | `YL-117` |
 | 8 | `npm.cmd run qa:profile` | `docs/build-profile.json` + `README.md` khớp 0 sai lệch số đo thật | `YL-036` |
-| 9 | `npm.cmd run qa:secrets` & `qa:xss` & `qa:assets` & `qa:anonymity` | `0` khóa hardcode, `0` XSS sink, `0` icon mồ côi + đủ OG/Twitter, k-anonymity `>= 10` | `YL-134`, `YL-136`, `DT2-047`, `YL-137` |
+| 9 | `npm.cmd run qa:secrets` & `qa:xss` & `qa:assets` & `qa:anonymity` & `qa:fonts` | `0` khóa hardcode, `0` XSS sink, `0` icon mồ côi + đủ OG/Twitter, k-anonymity `>= 10`, `0` thiếu glyph ZH/JA trong 4 WOFF2 (`<= 550 KB`) | `YL-134`, `YL-136`, `DT2-047`, `YL-137`, `YL-111` |
 | 10 | `npm.cmd test` | `100%` Vitest suite xanh (Unit + AppSec + DOM Chaos + E2E) | Full Suite |
-| 11 | `npm.cmd run build && npm.cmd run qa:strokes:dist && npm.cmd run qa:assets:dist && npm.cmd run ops:verify-dist` | `dist/` nguyên tử: đủ `release-meta.json`, `release-manifest.json`, `sw.js`, `404.html`, `_headers`, `.ybc`, `strokes/`, `audio/` | `YL-118`, `YL-122` |
+| 11 | `npm.cmd run build && npm.cmd run qa:strokes:dist && npm.cmd run qa:assets:dist && npm.cmd run qa:fonts:dist && npm.cmd run ops:verify-dist` | `dist/` nguyên tử: đủ `release-meta.json`, `release-manifest.json`, `sw.js`, `404.html`, `_headers`, `.ybc`, `strokes/`, `audio/`, 4 WOFF2 CJK | `YL-118`, `YL-122`, `YL-111` |
 
 ### Kiểm an ninh & cấu hình định kỳ (trước mỗi đợt phát hành lớn)
 - [ ] **Tên miền & TLS (`YL-120` / `YL-121`):** chạy `npm.cmd run qa:domain-tls` → hạn tên miền `yubao.online` (`2027-11-30`, nhà đăng ký **iNET `inet.vn`**, `client transfer prohibited`) và chứng chỉ HTTPS (`YR1` Let's Encrypt GitHub Pages) đều còn `>= 60` ngày *(giám sát tự động mỗi 6h bởi `.github/workflows/monitor-live.yml`)*.
