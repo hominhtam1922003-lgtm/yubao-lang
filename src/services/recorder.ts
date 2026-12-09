@@ -1,7 +1,12 @@
 import { audioService } from './audioPlayer';
 import { configureIosPlaybackAudioSession, ensureAudioContextRunning } from './audioUnlock';
 import { detectInAppBrowser } from './platformEnv';
-import { safeStorageGetItem, safeStorageRemoveItem, safeStorageSetItem } from './storageGuard';
+import {
+  onAccountScopeChange,
+  safeStorageGetItem,
+  safeStorageRemoveItem,
+  safeStorageSetItem,
+} from './storageGuard';
 import { clampFutureDeadlineMs, getTrustedNowMs } from './trustedClock';
 
 export type RecorderErrorKind =
@@ -117,10 +122,70 @@ export interface ShadowRecorder {
 const MIME_CANDIDATES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
 const MAX_RECORD_SECONDS = 30;
 
+/**
+ * Chính sách vòng đời bản thu giọng nói người học / trẻ em (SPEC-YL-135 · D-13):
+ * - 100% chỉ tồn tại trong RAM cục bộ (0 byte xuống localStorage / IndexedDB / Cache / server).
+ * - Tối đa 1 bản thu sống tại mọi thời điểm; tự huỷ + zero-fill ngay khi tạo mới, chuyển câu,
+ *   rời màn hình, ẩn trang/pagehide, đổi tài khoản/hồ sơ con, hoặc quá 5 phút.
+ */
+export const VOICE_RECORDING_POLICY = {
+  /** Lưu 0 giây trên server Yubao/Firebase (D-13). */
+  serverRetentionSeconds: 0,
+  /** Chỉ giữ tối đa 1 bản thu sống trong RAM tại mọi thời điểm. */
+  maxLiveRamRecordings: 1,
+  /** Tự động huỷ bản thu trong RAM sau 5 phút nếu người dùng bỏ dở màn hình. */
+  maxRamTtlMs: 5 * 60_000,
+  /** Tuyệt đối cấm ghi bản thu vào localStorage / IndexedDB / Cache Storage. */
+  allowPersistentClientStorage: false,
+} as const;
+
+interface LiveRecordingEntry {
+  url: string;
+  buffer: AudioBuffer | null;
+  createdAtMs: number;
+  expiryTimerId: ReturnType<typeof setTimeout> | null;
+}
+
 let sharedAudioCtx: AudioContext | null = null;
 let activeBufferSource: AudioBufferSourceNode | null = null;
 let activeHtmlAudio: HTMLAudioElement | null = null;
 const recordedBufferCache = new Map<string, AudioBuffer>();
+const liveRecordings = new Map<string, LiveRecordingEntry>();
+const activeCaptureAborters = new Set<() => void>();
+
+function zeroFillAudioBuffer(buffer: AudioBuffer | null | undefined): void {
+  if (!buffer) return;
+  try {
+    const channels = typeof buffer.numberOfChannels === 'number' && buffer.numberOfChannels > 0 ? buffer.numberOfChannels : 1;
+    for (let ch = 0; ch < channels; ch++) {
+      const data = buffer.getChannelData(ch);
+      if (data && typeof data.fill === 'function') {
+        data.fill(0);
+      }
+    }
+  } catch {
+    // ignore in mock environments
+  }
+}
+
+function registerLiveRecording(url: string, buffer: AudioBuffer | null): void {
+  // Cưỡng chế trần 1 bản thu duy nhất trong RAM (SPEC-YL-135): huỷ sạch mọi bản thu cũ trước khi nạp bản mới
+  if (liveRecordings.size >= VOICE_RECORDING_POLICY.maxLiveRamRecordings) {
+    purgeAllRecordedBuffers();
+  }
+  const expiryTimerId = setTimeout(() => {
+    revokeRecordedAudio(url);
+  }, VOICE_RECORDING_POLICY.maxRamTtlMs);
+  liveRecordings.set(url, {
+    url,
+    buffer,
+    createdAtMs: Date.now(),
+    expiryTimerId,
+  });
+  if (buffer) {
+    recordedBufferCache.set(url, buffer);
+  }
+}
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
@@ -195,12 +260,113 @@ function mergeFloat32Chunks(chunks: Float32Array[]): Float32Array {
 
 export function revokeRecordedAudio(url: string | null | undefined): void {
   if (!url) return;
-  recordedBufferCache.delete(url);
+  stopRecordedPlayback();
+  const entry = liveRecordings.get(url);
+  if (entry) {
+    if (entry.expiryTimerId !== null) {
+      clearTimeout(entry.expiryTimerId);
+      entry.expiryTimerId = null;
+    }
+    zeroFillAudioBuffer(entry.buffer);
+    liveRecordings.delete(url);
+  }
+  const cached = recordedBufferCache.get(url);
+  if (cached) {
+    zeroFillAudioBuffer(cached);
+    recordedBufferCache.delete(url);
+  }
   try {
     URL.revokeObjectURL(url);
   } catch {
     // ignore
   }
+}
+
+/**
+ * Tự huỷ tức thì toàn bộ bản thu giọng nói đang tồn tại trong RAM (SPEC-YL-135 · D-13):
+ * - Dừng phát lại và hủy mọi luồng thu micro đang mở (kèm zero-fill mảng PCM tạm).
+ * - Hủy toàn bộ timer TTL, zero-fill mọi kênh AudioBuffer, xoá khỏi RAM và gọi `URL.revokeObjectURL`.
+ * Trả về số lượng bản thu đã được dọn sạch.
+ */
+export function purgeAllRecordedBuffers(): number {
+  stopRecordedPlayback();
+  for (const abortFn of Array.from(activeCaptureAborters)) {
+    try {
+      abortFn();
+    } catch {
+      // ignore
+    }
+  }
+  const urls = new Set<string>([...liveRecordings.keys(), ...recordedBufferCache.keys()]);
+  let purged = 0;
+  for (const url of urls) {
+    const entry = liveRecordings.get(url);
+    if (entry) {
+      if (entry.expiryTimerId !== null) {
+        clearTimeout(entry.expiryTimerId);
+        entry.expiryTimerId = null;
+      }
+      zeroFillAudioBuffer(entry.buffer);
+      liveRecordings.delete(url);
+    }
+    const cached = recordedBufferCache.get(url);
+    if (cached) {
+      zeroFillAudioBuffer(cached);
+      recordedBufferCache.delete(url);
+    }
+    try {
+      URL.revokeObjectURL(url);
+    } catch {
+      // ignore
+    }
+    purged += 1;
+  }
+  return purged;
+}
+
+/** Đếm số bản thu giọng nói hiện còn sống trong RAM (phục vụ kiểm toán & test SPEC-YL-135). */
+export function getLiveRecordedCountForTests(): number {
+  return liveRecordings.size;
+}
+
+/** Đăng ký bản thu mô phỏng theo đúng quy trình vòng đời thật (phục vụ kiểm thử tự động SPEC-YL-135). */
+export function registerRecordedBufferForTests(url: string, buffer: AudioBuffer | null = null): void {
+  registerLiveRecording(url, buffer);
+}
+
+/**
+ * Gắn hook tự huỷ bản thu giọng nói trong RAM theo vòng đời trình duyệt & tài khoản (SPEC-YL-135):
+ * - `pagehide` (đóng tab / chuyển trang / kill tab) -> `purgeAllRecordedBuffers()`
+ * - `visibilitychange` (`hidden` — khoá màn hình / chuyển ứng dụng) -> `purgeAllRecordedBuffers()`
+ * - `onAccountScopeChange` (đăng xuất / đổi tài khoản) -> `purgeAllRecordedBuffers()`
+ */
+export function installVoiceLifecyclePurgeHooks(): () => void {
+  const onPageHide = () => {
+    purgeAllRecordedBuffers();
+  };
+  const onVisChange = () => {
+    if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+      purgeAllRecordedBuffers();
+    }
+  };
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pagehide', onPageHide);
+  }
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', onVisChange);
+  }
+  const offScope = onAccountScopeChange(() => {
+    purgeAllRecordedBuffers();
+  });
+  return () => {
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('pagehide', onPageHide);
+    }
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', onVisChange);
+    }
+    offScope();
+  };
 }
 
 export function stopRecordedPlayback(): void {
@@ -324,7 +490,33 @@ export function createShadowRecorder(): ShadowRecorder {
   let chosenMime: string | undefined;
   let lastError: RecorderErrorKind | null = null;
 
+  const zeroAndClearPcmChunks = () => {
+    for (const chunk of pcmChunks) {
+      chunk.fill(0);
+    }
+    pcmChunks = [];
+    pcmTotalSamples = 0;
+  };
+
+  const abortLiveCapture = () => {
+    usingPcm = false;
+    zeroAndClearPcmChunks();
+    mrChunks = [];
+    if (recorder) {
+      const rec = recorder;
+      recorder = null;
+      try {
+        rec.onstop = null;
+        if (rec.state === 'recording') rec.stop();
+      } catch {
+        // ignore
+      }
+    }
+    cleanupStream();
+  };
+
   const cleanupStream = () => {
+    activeCaptureAborters.delete(abortLiveCapture);
     if (pcmProcessor) {
       try {
         pcmProcessor.onaudioprocess = null;
@@ -427,6 +619,7 @@ export function createShadowRecorder(): ShadowRecorder {
           pcmProcessor.connect(pcmMuteGain);
           pcmMuteGain.connect(ctx.destination);
           usingPcm = true;
+          activeCaptureAborters.add(abortLiveCapture);
           return true;
         } catch {
           cleanupStream();
@@ -456,6 +649,7 @@ export function createShadowRecorder(): ShadowRecorder {
           if (ev.data && ev.data.size > 0) mrChunks.push(ev.data);
         };
         recorder.start(250);
+        activeCaptureAborters.add(abortLiveCapture);
         return true;
       } catch {
         cleanupStream();
@@ -469,9 +663,10 @@ export function createShadowRecorder(): ShadowRecorder {
           usingPcm = false;
           const merged = mergeFloat32Chunks(pcmChunks);
           const sr = pcmSampleRate;
-          pcmChunks = [];
+          zeroAndClearPcmChunks();
           cleanupStream();
           if (merged.length < 256 || isSilentPcmBuffer(merged)) {
+            merged.fill(0);
             lastError = 'empty-or-silent';
             resolve(null);
             return;
@@ -480,15 +675,18 @@ export function createShadowRecorder(): ShadowRecorder {
           const url = URL.createObjectURL(wavBlob);
           // Lưu sẵn AudioBuffer để phát lại tức thì không cần giải mã lại
           const ctx = getAudioContext();
+          let cachedAb: AudioBuffer | null = null;
           if (ctx) {
             try {
               const ab = ctx.createBuffer(1, merged.length, sr);
               ab.getChannelData(0).set(merged);
-              recordedBufferCache.set(url, ab);
+              cachedAb = ab;
             } catch {
               // ignore
             }
           }
+          merged.fill(0);
+          registerLiveRecording(url, cachedAb);
           resolve(url);
           return;
         }
@@ -521,7 +719,9 @@ export function createShadowRecorder(): ShadowRecorder {
             resolve(null);
             return;
           }
-          resolve(URL.createObjectURL(blob));
+          const url = URL.createObjectURL(blob);
+          registerLiveRecording(url, null);
+          resolve(url);
         };
         try {
           if (typeof rec.requestData === 'function' && rec.state === 'recording') {

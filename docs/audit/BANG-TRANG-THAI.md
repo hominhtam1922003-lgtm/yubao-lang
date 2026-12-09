@@ -51,7 +51,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-043 | Vòng nghe chưa chuẩn hoá: Radio hiện transcript ngay + phát bằng Web Speech TTS |  |  | CHƯA LÀM *(N đã xử lý + đặc tả SPEC-YL-043, chờ Gaia duyệt)* |
 | YL-044 | 2 file EN bị cắt cụt ở "o'clock" — audio đọc ra "backslash", tra cứu không bao g |  |  | ĐÃ ĐÓNG |
 | YL-045 | 246 câu ZH đọc quá nhanh cho cấp độ (gồm 37 câu HSK 1) | C |  | ĐÃ ĐÓNG |
-| YL-046 | Thanh 3 của giọng mẫu: có võng nhưng phần lớn nông — 1 file nhòe hẳn thành thanh | C |  | ĐANG LÀM *(theo đặc tả SPEC-YL-046)* |
+| YL-046 | Thanh 3 của giọng mẫu: có võng nhưng phần lớn nông — 1 file nhòe hẳn thành thanh | C |  | CHỜ NGHIỆM THU *(Tab C xong đo F0 84 từ + sinh lại 好 đạt 4,38st + zhTone3Catalog.json; phần nối engine duoSessionGenerator thuộc A)* |
 | YL-047 | File ZH từ đơn từng "ASR không kết luận được" — hoá ra mù ở phép đo, không phải  |  |  | ĐÃ ĐÓNG |
 | YL-048 | Tên riêng Latin trong câu ZH bị đọc như âm tiết Hán | C |  | ĐANG LÀM *(theo đặc tả SPEC-YL-048)* |
 | YL-049 | Pipeline sinh audio qua kênh Edge không chính thức, không cổng ASR-ngược trong C | C |  | ĐÃ ĐÓNG |
@@ -139,7 +139,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-132 | Lệ thuộc gợi ý và đáp án mẫu — thuộc trong app, không dùng được ngoài đời | A |  | CHỜ NGHIỆM THU *(A xong engine freeProductionGrader + mastered 5 lớp YL-153; phần UI YL-153 & vòng nghe YL-154 chờ B)* |
 | YL-133 | Dữ liệu học lưu chưa mã hoá trong trình duyệt (localStorage/IndexedDB) — máy dùn | K |  | CHỜ NGHIỆM THU *(đã nối AES-256-GCM thật vào db.ts, bỏ khoá plaintext, test đọc thô PASS)* |
 | YL-134 | Firebase web API key hardcode trong repo công khai, còn trong lịch sử git | K |  | ĐÃ ĐÓNG |
-| YL-135 | Bản thu giọng người học (gồm giọng trẻ em) không có chính sách vòng đời — không  |  |  | CHƯA LÀM *(N đã xử lý + đặc tả SPEC-YL-135, chờ Gaia duyệt)* |
+| YL-135 | Bản thu giọng người học (gồm giọng trẻ em) không có chính sách vòng đời — không  | B |  | CHỜ NGHIỆM THU *(xong phần Tab B theo SPEC-YL-135: RAM cap=1/zero-fill/TTL 5p/pagehide/visibilitychange/account-scope/profile-switch, policy-blocked ở speechScore + 3 màn hình mic, bảng 4 mục D-13 ở ForParentsScreen, cổng tĩnh CI + test 5/5 PASS; phần gọi tường minh purgeAllRecordedBuffers trong authService.ts bàn giao Tab A)* |
 | YL-136 | XSS qua nội dung hiển thị — tên người dùng/nội dung tự do đánh cắp phiên | K |  | ĐÃ ĐÓNG |
 | YL-137 | Dữ liệu tổng hợp "ẩn danh" bị tái định danh khi mẫu nhỏ | K |  | CHỜ NGHIỆM THU |
 | YL-138 | Bên thứ ba nhúng (font, analytics, CDN) thu thập dữ liệu trẻ em ngoài ý muốn |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |

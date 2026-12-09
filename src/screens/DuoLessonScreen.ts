@@ -6,6 +6,7 @@ import { parseHashRoute } from '../router';
 import {
   getAgeBandPolicy,
   isChildAgeBand,
+  isVoiceCloudAllowedForSettings,
   resolveEffectiveAgeBand,
 } from '../services/ageBandPolicy';
 import { filterDuoQuestionsForAgeBand, filterZhWordsForAgeBand } from '../services/ageContentGate';
@@ -2498,6 +2499,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           timeoutMs: 14000,
           signal: controller.signal,
           stopSignal: stopController.signal,
+          voiceCloudPolicy: { allowed: isVoiceCloudAllowedForSettings(settings) },
           onInterim: (liveText) => {
             if (myToken !== questionToken || !isListeningAsr) return;
             speakStatus = `Đang nghe: “${liveText}” — đọc xong bấm "Dừng & chấm".`;

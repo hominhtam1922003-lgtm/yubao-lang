@@ -30,6 +30,7 @@ import {
   type LangCloudBackup,
 } from './authService';
 import { CURRENT_ONBOARDING_VERSION, type CurriculumTrack } from './db';
+import { purgeAllRecordedBuffers } from './recorder';
 import { sanitizeLearnerName } from './securityGuard';
 import { ensureSettings, saveSettings } from './srsEngine';
 import { safeScopedGetItem, safeScopedRemoveItem, safeScopedSetItem } from './storageGuard';
@@ -315,6 +316,9 @@ export async function switchActiveChildProfile(profileId: string): Promise<{ ok:
   if (roster.activeProfileId === profileId) {
     return { ok: true };
   }
+
+  // SPEC-YL-135: Tự huỷ sạch mọi bản thu giọng nói trong RAM trước khi chuyển sang hồ sơ con khác
+  purgeAllRecordedBuffers();
 
   // 1. Lưu snapshot hồ sơ hiện tại
   if (roster.activeProfileId) {

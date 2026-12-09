@@ -5,6 +5,7 @@
  */
 import { renderAppShell } from '../components/AppShell';
 import { requestVoiceCloudGate } from '../components/VoiceConsentModal';
+import { isVoiceCloudAllowedForSettings } from '../services/ageBandPolicy';
 import type { ActiveLanguage } from '../services/db';
 import { loadLangProgress } from '../services/langProgressStore';
 import { getEnglishAccent, stopLangSpeech } from '../services/langSpeech';
@@ -118,6 +119,7 @@ export async function renderAiTutorScreen(root: HTMLElement, forcedLang?: Active
             timeoutMs: 10000,
             signal: abortCtrl.signal,
             stopSignal: stopCtrl.signal,
+            voiceCloudPolicy: { allowed: isVoiceCloudAllowedForSettings(settings) },
             onInterim: (live) => {
               if (!testingMic) return;
               micNotice = `Đang nghe: “${live}”…`;

@@ -392,11 +392,24 @@ export type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
 export type RecognizeErrorKind =
   | 'not-supported'
   | 'not-allowed'
+  | 'policy-blocked'
   | 'no-speech'
   | 'network'
   | 'audio-capture'
   | 'aborted'
   | 'unknown';
+
+export interface VoiceCloudPolicyCheck {
+  allowed: boolean;
+  reason?: string;
+}
+
+let globalVoiceCloudPolicyGuard: (() => VoiceCloudPolicyCheck) | null = null;
+
+/** Đăng ký chốt kiểm chính sách quyền riêng tư giọng nói toàn cục (SPEC-YL-135). */
+export function registerVoiceCloudPolicyGuard(fn: (() => VoiceCloudPolicyCheck) | null): void {
+  globalVoiceCloudPolicyGuard = fn;
+}
 
 export class RecognizeError extends Error {
   kind: RecognizeErrorKind;
@@ -489,7 +502,19 @@ export function recognizeOnce(opts: {
   signal?: AbortSignal;
   stopSignal?: AbortSignal;
   onInterim?: (text: string) => void;
+  voiceCloudPolicy?: VoiceCloudPolicyCheck;
 }): Promise<RecognizeOutcome> {
+  // SPEC-YL-135: Phòng thủ chiều sâu — chặn tuyệt đối trước khi khởi tạo new SpeechRecognition() nếu chính sách không cho phép!
+  const policyRes = opts.voiceCloudPolicy ?? globalVoiceCloudPolicyGuard?.();
+  if (policyRes && policyRes.allowed === false) {
+    return Promise.reject(
+      new RecognizeError(
+        'policy-blocked',
+        policyRes.reason ??
+          'Tính năng gửi giọng nói tới Apple/Google đang tắt để bảo vệ quyền riêng tư của trẻ em.',
+      ),
+    );
+  }
   const ctor = opts.ctor !== undefined ? opts.ctor : getSpeechRecognitionCtor();
   if (!ctor) return Promise.reject(new RecognizeError('not-supported'));
   if (opts.signal?.aborted) return Promise.reject(new RecognizeError('aborted'));
@@ -689,6 +714,8 @@ export function recognizeOnce(opts: {
 /** Thông điệp thân thiện theo loại lỗi nhận dạng (để hiện kèm đường rơi về so sánh tay). */
 export function recognizeErrorMessage(kind: RecognizeErrorKind): string {
   switch (kind) {
+    case 'policy-blocked':
+      return 'Tính năng gửi giọng nói tới Apple/Google đang tắt để bảo vệ quyền riêng tư của trẻ em.';
     case 'not-allowed':
       return 'Chưa được cấp quyền micro nên chưa chấm tự động được.';
     case 'no-speech':

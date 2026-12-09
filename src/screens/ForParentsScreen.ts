@@ -68,6 +68,30 @@ export async function renderForParentsScreen(root: HTMLElement): Promise<() => v
             <li><strong>Công bố luồng giọng nói (Web Speech API):</strong> Khi bật tính năng chấm phát âm tự động bằng Web Speech API, trình duyệt sẽ gửi đoạn âm thanh giọng nói tới <strong>máy chủ của Apple (trên Safari/iOS) hoặc Google (trên Chrome)</strong> để nhận dạng văn bản. Bản thu tự nghe WAV chỉ lưu tạm trong bộ nhớ RAM của bài học hiện tại và tự xoá khi rời bài — <strong>không tải lên máy chủ Yubao</strong>.</li>
           </ul>
 
+          <div data-voice-lifecycle-table style="margin-bottom:14px;border-radius:14px;border:1.5px solid var(--ac-border);overflow:hidden;background:var(--ac-surface);">
+            <div style="padding:10px 14px;background:var(--ac-bg-soft);border-bottom:1px solid var(--ac-border);font-size:13px;font-weight:800;color:var(--ac-ink);">
+              Chính sách vòng đời bản thu giọng nói của con (4 cam kết kỹ thuật)
+            </div>
+            <div style="display:grid;font-size:13px;color:var(--ac-ink-2);line-height:1.55;">
+              <div style="display:grid;grid-template-columns:130px 1fr;gap:10px;padding:10px 14px;border-bottom:1px solid var(--ac-border);">
+                <strong style="color:var(--ac-ink);">Lưu ở đâu?</strong>
+                <span>Chỉ trong <strong>RAM tạm thời</strong> của trình duyệt (0 byte ghi xuống localStorage, IndexedDB, Cache Storage hay máy chủ Yubao/Firebase).</span>
+              </div>
+              <div style="display:grid;grid-template-columns:130px 1fr;gap:10px;padding:10px 14px;border-bottom:1px solid var(--ac-border);">
+                <strong style="color:var(--ac-ink);">Lưu bao lâu?</strong>
+                <span>Tối đa <strong>1 bản thu duy nhất</strong> của câu đang luyện; tự huỷ ngay khi thu câu mới, chuyển câu, rời màn hình, khoá máy/đóng tab, đổi hồ sơ con hoặc quá <strong>5 phút</strong>.</span>
+              </div>
+              <div style="display:grid;grid-template-columns:130px 1fr;gap:10px;padding:10px 14px;border-bottom:1px solid var(--ac-border);">
+                <strong style="color:var(--ac-ink);">Ai nghe được?</strong>
+                <span>Chỉ người dùng trực tiếp trên máy. Chấm văn bản Web Speech gửi Apple (Safari/iOS) hoặc Google (Chrome) luôn <strong>tắt mặc định với trẻ em</strong> và chỉ mở khi phụ huynh bật qua Cổng phụ huynh.</span>
+              </div>
+              <div style="display:grid;grid-template-columns:130px 1fr;gap:10px;padding:10px 14px;">
+                <strong style="color:var(--ac-ink);">Xoá thế nào?</strong>
+                <span>Tự huỷ tức thì và ghi đè 0 lên vùng nhớ sóng âm (zero-fill) không cần thao tác tay; phụ huynh có thể tắt công tắc Web Speech hoặc xoá toàn bộ dữ liệu bất cứ lúc nào.</span>
+              </div>
+            </div>
+          </div>
+
           <div style="padding:13px 15px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
             <div>
               <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);">Công tắc gửi giọng nói qua Web Speech (Apple/Google)</div>

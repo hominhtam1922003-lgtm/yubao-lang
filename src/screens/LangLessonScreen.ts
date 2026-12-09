@@ -7,6 +7,7 @@ import type { LangCode, LangUnit, LangVocabItem } from '../data/lang/langTypes';
 import {
   getAgeBandPolicy,
   isChildAgeBand,
+  isVoiceCloudAllowedForSettings,
   resolveEffectiveAgeBand,
 } from '../services/ageBandPolicy';
 import { filterLangQuestionsForAgeBand, filterLangWordsForAgeBand } from '../services/ageContentGate';
@@ -1942,6 +1943,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         timeoutMs: 14000,
         signal: controller.signal,
         stopSignal: stopController.signal,
+        voiceCloudPolicy: { allowed: isVoiceCloudAllowedForSettings(settings) },
         onInterim: (liveText) => {
           if (myToken !== questionToken || !isListeningAsr) return;
           speakStatus = `Đang nghe: “${liveText}” — đọc xong bấm "Dừng & chấm".`;

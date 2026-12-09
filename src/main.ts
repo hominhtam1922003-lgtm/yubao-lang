@@ -15,7 +15,10 @@ import { audioService } from './services/audioPlayer';
 import { installGlobalAudioUnlockHook } from './services/audioUnlock';
 import { initAuthService } from './services/authService';
 import { initStoragePersistenceHooks } from './services/cacheBudgetManager';
-import { getRecorderAudioContextForUnlock } from './services/recorder';
+import {
+  getRecorderAudioContextForUnlock,
+  installVoiceLifecyclePurgeHooks,
+} from './services/recorder';
 import { startRouter } from './router';
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
@@ -35,6 +38,9 @@ installGlobalAudioUnlockHook(() => [
   audioService.getAudioContextForUnlock(),
   getRecorderAudioContextForUnlock(),
 ]);
+
+// YL-135 (D-13): Tự huỷ tức thì mọi bản thu giọng nói trong RAM khi ẩn trang, đóng tab hoặc đổi tài khoản
+installVoiceLifecyclePurgeHooks();
 
 // Khởi động Auth + Cloud Sync ngay lập tức (bất đồng bộ, không chặn màn hình đầu tiên, bỏ cửa sổ đua 400ms — DT2-057)
 void initAuthService();
