@@ -2,7 +2,7 @@
 
 > **Tuân thủ Luật Bảng Mới:** Tab K chỉ ghi claim, cập nhật trạng thái và bộ cổng kiểm vào tệp này; **KHÔNG sửa trực tiếp `docs/audit/BANG-TRANG-THAI.md`** (Gaia tổng hợp khi nghiệm thu).
 
-- **Cập nhật lần cuối:** 2026-12-09 20:31 (+07:00)
+- **Cập nhật lần cuối:** 2026-12-09 20:47 (+07:00)
 
 ---
 
@@ -10,66 +10,64 @@
 
 | Mã / Hạng mục | Trạng thái phía Tab K | Commit / Bằng chứng |
 |---|---|---|
-| `YL-038` | **ĐÃ ĐÓNG (Lượt 11 `f33e52b4`)** | `34c3259b` — cắm `buildAudioSourceMap` (`17.837/17.837` MP3, `0` unmapped) vào `qa:audio` CI + `yl038AudioSourceMapGate.test.ts` |
-| `YL-048` *(P0 nâng SW audio cache `v3→v4`)* | **ĐÃ LÊN LIVE PRODUCTION (`2638d6e1`)** | `e4ed1f8b` — nâng đồng bộ `SW_AUDIO_CACHE_NAME` & `AUDIO_CACHE` lên **`yubao-lang-audio-v4`**; live `https://yubao.online/release-meta.json` trả `"audioCacheName": "yubao-lang-audio-v4"` |
-| `YL-111` *(vế CI Tab K)* | **ĐÃ CHẠY XANH TRÊN CI PRODUCTION** | `8478e872` — cắm cứng `npm run qa:fonts` & `npm run qa:fonts:dist` vào `.github/workflows/deploy-pages.yml` |
-| `YL-117` *(bảo trì regression Lượt 11)* | **PASS `176/176` (`100%`, `0` missing, `112` file test)** | `e4ed1f8b` — vá `parseClosedCodesFromBoard()` trong `scripts/verify-regression-gate.mjs` bắt trọn 9/9 mã Lượt 11 |
-| **Gỡ tắc CI Run `#48311341714` (`321f3f54`) — Bước `#16`** | **ĐÃ BẮT GỐC + ĐỒNG BỘ `prereq-map.json` + CẮM CỔNG SỚM VÀO CI** | Run `#48311341714` (`321f3f54`) đỏ **đúng 1 test** ở Bước `#16` (`#step:16:69`, `#annotation_116486622893`): `src/services/wave1EngineGuards.test.ts:159` (`YL-001 (CI drift guard)` — `AssertionError: expected '80f8f0fecafa9b73' to be '7aae380b8d5a30fd'`). Nguyên nhân gốc: commit `ea1f929f` (`YL-016` chuyển `w-073 在` sang `topicId: 5` + 14 từ `level: 1`) & `fad81a03` (`UAT-BUG-002`) của **Tab C** sửa `content/stage-{1..4}/words.json` nhưng chưa chạy `npm run prereq:generate`. Tab K đã chạy `npm run prereq:generate` (`checksum = 7aae380b8d5a30fd`, `prereq:check` PASS, `qa:profile` PASS, `wave1EngineGuards` PASS) + cắm `npm run prereq:check` lên đầu `.github/workflows/deploy-pages.yml` để lỗi lệch DAG báo đỏ ngay sau 2 giây. *(Run `#48312495888` tại `3c1f3aeb` chưa có commit vá này sẽ tiếp tục gãy ở đúng Bước `#16`; sau khi User bấm **Push origin** commit mới của Tab K, CI sẽ XANH và đưa toàn bộ `42a845c7`/`55452cd1`/`6d739b97`/`2f294fb7`/`fad81a03` lên live.)* |
-| **`UAT-BUG-003` — Kiểm đăng nhập Google live (`390×844` di động)** | **ĐÃ TÌM RA GỐC THẬT TRÊN GOOGLE CLOUD CONSOLE (`HTTP 403`)** | Live `https://yubao.online` hiện ở `2638d6e` (chưa đẩy `42a845c7`). Bấm **`Tiếp tục với Google`** tại viewport `390×844` → `"Chưa cấu hình khóa Firebase"` = **ĐÃ HẾT 100%**, nhưng trang `https://baobao-b23ad.firebaseapp.com/__/auth/handler` kẹt màn **`The requested action is invalid.`** với console error `"Unable to verify that the app domain is authorized"` vì `GET https://www.googleapis.com/identitytoolkit/v3/relyingparty/getProjectConfig?key=[REDACTED]` trả **`HTTP 403 PERMISSION_DENIED`**. Đo đối chiếu trực tiếp `Referer`: `https://yubao.online/` → **`HTTP 200 OK`**, còn `https://baobao-b23ad.firebaseapp.com/` → **`HTTP 403 PERMISSION_DENIED`** và `https://yubao-lang-mirror.pages.dev/` → **`HTTP 403 PERMISSION_DENIED`**! **Hành động bắt buộc ngoài code (User thao tác trên Google Cloud Console → APIs & Services → Credentials → Browser API key → Website restrictions):** thêm **`https://baobao-b23ad.firebaseapp.com/*`** (bắt buộc cho cả `signInWithPopup` lẫn `signInWithRedirect` `42a845c7`!) và **`https://yubao-lang-mirror.pages.dev/*`** vào danh sách HTTP Referrers. *(Ghi chú bàn giao Tab N: cập nhật bổ sung nguyên nhân Google Cloud API Key Referrer vào `SO-UAT.md`.)* |
-| `SPEC-DONG-GOI-STORE` *(Bước 1 K & Bộ kiểm chứng hậu phát hành Store)* | **HOÀN TẤT BƯỚC 1 K** | `ccbacfbc` — `scripts/verify-twa-readiness.mjs` (`npm run qa:twa` PASS `100%`, `qa:twa:live`), `.gitignore` 5 mẫu keystore, `public/.nojekyll`, `public/sw.js:219`, `twaStoreVerifyKit.test.ts` (`3/3` PASS) |
+| **Ưu tiên #1 — Dứt điểm cấu trúc CI Bước 16/17 (quét nặng)** | **ĐÃ XANH RUN `#48313964402` (`9f91e3ed`) + TÁCH CẤU TRÚC 3 BƯỚC ĐỘC LẬP** | **Run #1 XANH:** `#48313964402` (`9f91e3ed`, chứa `0d01700f`) đạt **`build: completed/success` + `deploy: completed/success`** (Bước `#17` chạy `47,0s`, Bước `#5 prereq:check` chạy `0,0s`). **Tối ưu cấu trúc ít rủi ro nhất (không giảm 1% độ phủ):** tách bước quét nặng gộp 3 file trong `.github/workflows/deploy-pages.yml` thành **3 bước nối tiếp cô lập heap riêng** (`--pool=forks --poolOptions.forks.maxForks=1`, `timeout-minutes: 5` mỗi bước): (1) `wave1EngineGuards.test.ts` (ZH/EN/JA leakage, ~`87,2s` local), (2) `deepSessionAudit.test.ts` (`2,83s` local, `2.357` ZH + `4.710` EN/JA câu, `0` lỗi), (3) `audioBlockGates.test.ts` (`~13s` local); đồng thời cắm `npm run qa:readings` & `npm run qa:display-toggles` ngay đầu pipeline để báo lỗi nhanh trong vài giây. *(Run `#48315608006` tại `a870568b` đang chạy tới Bước `#16`; sau Push commit mới của Tab K sẽ khóa chuỗi xanh liên tiếp với cấu trúc 3 bước cô lập.)* |
+| **Live `https://yubao.online` + Gương Cloudflare Sync #6** | **LIVE KHỚP `9f91e3ed` (PASS `1/3`) · GƯƠNG `qa:mirror` PASS 100%** | `verify-live-deploy.mjs --expected-sha 9f91e3ed...` **PASS `attempt 1/3`**: `yubao-lang-v12:9f91e3e`, `audioCacheName = yubao-lang-audio-v4`, `swSha256 = 59066ef2...`, `51` `.ybc`, `1.590` strokes, `17.837` MP3, `words.json=404`. **Gương Sync #6** (`https://596b2f25.yubao-lang-mirror.pages.dev`, upload `62/19.595` tệp trong `2,38s`): `verify-mirror-parity` chuẩn **PASS `exit=0` (`0` sai lệch 9/9 trường)**; `--strict-sha` còn đúng 3 trường lệch dự kiến khi deploy cục bộ (`commitSha` tiến lên `b3457a8`, `indexSha256`/`bundleDigest` do 6 secret `VITE_FIREBASE_*` chỉ có trên CI). |
+| **Cổng nối dây hiển thị 3 ngôn ngữ (`qa:display-toggles`)** | **ĐÃ DỰNG & CẮM CỨNG CHẶN DEPLOY CI (`8/8` PASS)** | Tạo [displayToggleWiringGate.test.ts](file:///c:/Users/Administrator/Documents/GitHub/yubao-lang/src/services/displayToggleWiringGate.test.ts) + script `npm run qa:display-toggles` (`package.json`) + bước chặn deploy trong `.github/workflows/deploy-pages.yml`. Phủ 100% **dữ kiện thật cả 3 ngôn ngữ**: (1) **ZH** Pinyin thật (`content/stage-1/words.json`, `>= 4` dạng bài gồm Nghe thuần `listen-hanzi` & khóa cứng `tone-quiz` D-07); (2) **EN** IPA thật (`/.../` từ `ENGLISH_COURSE` + `content/en/stage-1/words.json`, `>= 3` dạng bài gồm `mistakes`); (3) **JA** Romaji/Furigana thật (`JAPANESE_COURSE` + `content/ja/stage-1/words.json`, `>= 3` dạng bài gồm `mistakes`); (4) kiểm toán tĩnh toàn bộ `11` nhánh ZH + `7` nhánh EN/JA & **ca gieo lỗi thử răng** (tháo `effectiveShowPy`/`effHints` → cổng báo ĐỎ ngay). |
+| **`UAT-BUG-003` — Google Cloud API Key HTTP Referrer** | **ĐÃ CHUYỂN TỪ `403` → `HTTP 200 OK` TRÊN LIVE!** | Đo lại trực tiếp `identitytoolkit/v3/relyingparty/getProjectConfig` trên live `9f91e3e`: cả `Referer: https://yubao.online/` lẫn **`Referer: https://baobao-b23ad.firebaseapp.com/`** đều trả **`HTTP 200 OK`**! (Bản `42a845c7` `signInWithRedirect` cũng đã lên live ở `9f91e3e` — sẵn sàng cho User bấm xác nhận Mục 3 trên máy thật!) |
+| `YL-038` / `YL-048` / `YL-111` / `YL-117` / `SPEC-DONG-GOI-STORE` | **XANH & ĐÃ LÊN LIVE** | `qa:regression` **PASS `176/176` (`100%`, `115` file test)**, `yubao-lang-audio-v4` live, `qa:fonts` & `qa:twa` xanh. |
 
 ### Bàn giao nhanh sang các Tab khác
-- **Bàn giao Tab C:** Từ nay sau mọi lần sửa `content/stage-*/words.json` hoặc `lessons.json` (như `ea1f929f`/`fad81a03`), nhớ chạy `npm run prereq:generate` và commit kèm `content/prereq-map.json` (CI giờ sẽ kiểm `npm run prereq:check` ngay đầu pipeline).
-- **Bàn giao Tab N / User:** Bổ sung vào `SO-UAT.md` (`UAT-BUG-003`): Firebase Console *Authorized domains* đúng rồi, nhưng **Google Cloud Console → Credentials → API Key HTTP Referrers** đang chặn `https://baobao-b23ad.firebaseapp.com/*` (`HTTP 403 PERMISSION_DENIED`), gây màn `"The requested action is invalid."` trên cả popup lẫn redirect (`42a845c7`) tới khi thêm dòng referrer đó.
+- **Bàn giao Tab C:** Sau mọi lần sửa `content/stage-*/words.json` hoặc `lessons.json` (gồm nhánh `yl-017` đang mở trên working tree), luôn chạy `npm run prereq:generate` và kiểm `npm run prereq:check && npm run qa:readings` trước khi commit.
+- **Lưu ý working tree cục bộ (Tab A & B đang thi công song song):** Lúc đo cục bộ có file WIP chưa commit của Tab A (`threeLangCoreLoopProbe.test.ts`), Tab B (`listenTapAndAllKindsPhoneticToggle.test.ts`, `langPhoneticLookup.ts`) và Tab C (`words.json`, `f0-contours-s*.json`) — Tab K đã dùng `git commit --only` để không chạm bất kỳ tệp nào của tab khác.
 
 ---
 
-## 2. Gói Cổng & Test Sẵn Sàng Nghiệm Thu Lượt 12 (Đối chiếu cây `HEAD` mới nhất `1f85089e+`)
+## 2. Gói Cổng & Test Sẵn Sàng Nghiệm Thu Lượt 12 (Đối chiếu `HEAD`)
 
 ### 2A. Khối 1 — 13 mã giữ chờ từ Lượt 11 (`docs/audit/LUOT-12-PHAM-VI.md`)
 
-| # | Mã | Lệnh cổng QA / File test tự động chạy cho Lượt 12 | Trạng thái trên `HEAD` |
+| # | Mã | Lệnh cổng QA / File test tự động chạy cho Lượt 12 | Trạng thái |
 |---:|---|---|---|
-| 1 | **`YL-011`** | `npx vitest run src/services/yl011NoPenaltyPolicy.test.ts src/services/yl011NoPenaltyUi.test.ts src/services/wave2Cluster2Economy.test.ts src/services/dt2055To083TabBBatch3.test.ts` | **PASS** (`yl011NoPenaltyUi` 4/4, `0` nút mua đóng băng) |
-| 2 | **`YL-016`** | `npm run prereq:check && npm run qa:readings` + `npx vitest run src/services/yl016ReadingCoverage.test.ts src/services/wave12ProductionWiringProbe.test.ts` | **PASS** (Probe 5 + `ea1f929f` `drift=0` + `prereq-map.json` đã đồng bộ `7aae380b8d5a30fd`) |
-| 3 | **`YL-042`** | `npm run qa:readings` + `npx vitest run src/services/yl042ThreeLayerProgress.test.ts` | **PASS** (`5/5`, `0` nhãn dải giả toàn UI & data `72/72`) |
-| 4 | **`YL-105`** | `npx tsc --noEmit` + `npx vitest run src/services/yl105NearSynonymEngine.test.ts src/services/wave12ProductionWiringProbe.test.ts` | **PASS** (Probe 1 + `tsc=0`; phần nội dung `usageNoteVi` thuộc `YL-151`) |
-| 5 | **`YL-111`** *(+ `DT2-020`)* | `npm run qa:fonts && npm run build && npm run qa:fonts:dist` + `npx vitest run src/services/yl111FontLang.test.ts src/services/audioBlockGates.test.ts` | **PASS** (4 WOFF2 `463,17 KB`, `0` missing glyphs, đã chạy xanh CI) |
-| 6 | **`YL-127`** | `npx vitest run src/services/yl042ThreeLayerProgress.test.ts` | **PASS** (`5/5`, đóng đồng bộ cùng `YL-042`) |
-| 7 | **`YL-143`** | `node scripts/extract-zh-f0-contours.mjs --verify` + `npx vitest run src/services/yl143ToneF0Core.test.ts src/services/yl143ToneContourOverlayUi.test.ts src/services/yl142ToneBreakdownUi.test.ts src/services/wave12ProductionWiringProbe.test.ts src/services/audioBlockGates.test.ts` | **PASS VẾ CODE + UI (`6d739b97`)** (`yl143ToneContourOverlayUi` 5/5, `yl142ToneBreakdownUi` 5/5, Probe 8, `1.591/1.591` F0; còn UAT iPhone thật `UAT-07`) |
-| 8 | **`YL-146`** | `npm run qa:anonymity` + `npx vitest run src/services/yl146BotGd2Engine.test.ts src/services/yl146TelemetryToggleUi.test.ts src/services/wave12ProductionWiringProbe.test.ts` | **PASS** (Probe 2 + `qa:anonymity=0`, trần `48 KB` UTF-8) |
-| 9 | **`YL-154`** | `npx vitest run src/services/yl154ExtensiveListening.test.ts src/services/yl154RetentionAndDrillsEngine.test.ts src/services/yl154RetentionWaveformDrillsUi.test.ts src/services/wave12ProductionWiringProbe.test.ts src/services/blockKReleaseGates.test.ts src/services/audioBlockGates.test.ts` + `node scripts/extract-waveform-peaks.mjs --verify` | **PASS ĐỦ A+B+C (`2f294fb7`)** (Probe 7, `yl154RetentionWaveformDrillsUi` 3/3, `blockKReleaseGates` 6/6, `8.161/8.161` peaks offline đã commit!) |
-| 10 | **`YL-155`** | `npx vitest run src/services/yl155FsrsOptimizer.test.ts src/services/wave3GradingAndFsrs.test.ts src/services/wave12ProductionWiringProbe.test.ts` | **PASS** (Probe 3, `12/19` trọng số chủ động) |
-| 11 | **`YL-156`** | `npx vitest run src/services/yl156CloudBackupAndQueue.test.ts src/services/yl156SyncIndicatorUi.test.ts src/services/wave12ProductionWiringProbe.test.ts` | **PASS** (Probe 4, `5/5` đường ghi + `auditCloudBackupPrivacy` `D-02`) |
-| 12 | **`DT2-016`** | `npm run qa:audio` + `npx vitest run src/services/audioBlockGates.test.ts` + đối chiếu MD5 `public/audio/teacher-4089c1e626c9.mp3` (`EE6A54C2...`, F0 lõi `-5,46 st`) | **PASS** (`qa:audio=0`, `SW v4` đã lên live) |
-| 13 | **`DT2-021`** | `npm run qa:profile` + `npx vitest run src/services/dt2021StageChunkLoader.test.ts src/services/wave12ProductionWiringProbe.test.ts` | **PASS** (Probe 6, `0` fetch `stage-1` nguyên khối ở Bài 1, giảm `89,4%`) |
+| 1 | **`YL-011`** | `npx vitest run src/services/yl011NoPenaltyPolicy.test.ts src/services/yl011NoPenaltyUi.test.ts src/services/wave2Cluster2Economy.test.ts src/services/dt2055To083TabBBatch3.test.ts` | **PASS** (`yl011NoPenaltyUi` 4/4) |
+| 2 | **`YL-016`** | `npm run prereq:check && npm run qa:readings` + `npx vitest run src/services/yl016ReadingCoverage.test.ts src/services/wave12ProductionWiringProbe.test.ts` | **PASS** (Probe 5 + `ea1f929f` `drift=0`) |
+| 3 | **`YL-042`** | `npm run qa:readings` + `npx vitest run src/services/yl042ThreeLayerProgress.test.ts` | **PASS** (`5/5`, `0` nhãn dải giả) |
+| 4 | **`YL-105`** | `npx tsc --noEmit` + `npx vitest run src/services/yl105NearSynonymEngine.test.ts src/services/wave12ProductionWiringProbe.test.ts` | **PASS** (Probe 1) |
+| 5 | **`YL-111`** *(+ `DT2-020`)* | `npm run qa:fonts && npm run build && npm run qa:fonts:dist` + `npx vitest run src/services/yl111FontLang.test.ts src/services/audioBlockGates.test.ts` | **PASS** (đã chạy xanh CI `#48313964402`) |
+| 6 | **`YL-127`** | `npx vitest run src/services/yl042ThreeLayerProgress.test.ts` | **PASS** (`5/5`) |
+| 7 | **`YL-143`** | `node scripts/extract-zh-f0-contours.mjs --verify` + `npx vitest run src/services/yl143ToneF0Core.test.ts src/services/yl143ToneContourOverlayUi.test.ts src/services/yl142ToneBreakdownUi.test.ts src/services/wave12ProductionWiringProbe.test.ts` | **PASS VẾ CODE+UI (`6d739b97`)** (còn UAT iPhone thật) |
+| 8 | **`YL-146`** | `npm run qa:anonymity` + `npx vitest run src/services/yl146BotGd2Engine.test.ts src/services/yl146TelemetryToggleUi.test.ts src/services/wave12ProductionWiringProbe.test.ts` | **PASS** (Probe 2, trần `48 KB`) |
+| 9 | **`YL-154`** | `npx vitest run src/services/yl154ExtensiveListening.test.ts src/services/yl154RetentionAndDrillsEngine.test.ts src/services/yl154RetentionWaveformDrillsUi.test.ts src/services/wave12ProductionWiringProbe.test.ts src/services/blockKReleaseGates.test.ts` + `node scripts/extract-waveform-peaks.mjs --verify` | **PASS ĐỦ A+B+C (`2f294fb7`, `8.161/8.161` peaks)** |
+| 10 | **`YL-155`** | `npx vitest run src/services/yl155FsrsOptimizer.test.ts src/services/wave3GradingAndFsrs.test.ts src/services/wave12ProductionWiringProbe.test.ts` | **PASS** (Probe 3, `12/19` trọng số) |
+| 11 | **`YL-156`** | `npx vitest run src/services/yl156CloudBackupAndQueue.test.ts src/services/yl156SyncIndicatorUi.test.ts src/services/wave12ProductionWiringProbe.test.ts` | **PASS** (Probe 4 + `auditCloudBackupPrivacy`) |
+| 12 | **`DT2-016`** | `npm run qa:audio` + `npx vitest run src/services/audioBlockGates.test.ts` + MD5 `teacher-4089c1e626c9.mp3` (`EE6A54C2...`) | **PASS** (`SW v4` đã lên live) |
+| 13 | **`DT2-021`** | `npm run qa:profile` + `npx vitest run src/services/dt2021StageChunkLoader.test.ts src/services/wave12ProductionWiringProbe.test.ts` | **PASS** (Probe 6, giảm `89,4%`) |
 
 ### 2B. Khối 2 — 3 mã `RÚT / HOÃN V2` (`DT2-012`, `YL-144`, `YL-147`)
 
-| Mã | Lệnh cổng / Test khoá an toàn trước khi chốt `ĐÃ RÚT (HOÃN V2)` | Trạng thái trên `HEAD` |
+| Mã | Lệnh cổng / Test khoá an toàn | Trạng thái |
 |---|---|---|
-| **`YL-144`** | `npx vitest run src/services/yl144FeatureFlagGate.test.ts` | **PASS (`2/2`)** — `ENABLE_AUTO_F0_TONE_GRADING = false as const` + `evaluateD08CalibrationGate()` |
-| **`YL-147`** | `npx vitest run src/services/yl144FeatureFlagGate.test.ts src/services/yl146BotGd2Engine.test.ts` | **PASS** — `0` nhánh tự đẩy kết luận F0 khi cờ `YL-144 = false` |
-| **`DT2-012`** | `npx vitest run src/services/yl135_140_141ComplianceEngine.test.ts` | **PASS (`3/3`)** — `allowLiveAiConversation = false` cho mọi band tuổi |
+| **`YL-144`** | `npx vitest run src/services/yl144FeatureFlagGate.test.ts` | **PASS (`2/2`)** |
+| **`YL-147`** | `npx vitest run src/services/yl144FeatureFlagGate.test.ts src/services/yl146BotGd2Engine.test.ts` | **PASS** |
+| **`DT2-012`** | `npx vitest run src/services/yl135_140_141ComplianceEngine.test.ts` | **PASS (`3/3`)** |
 
-### 2C. Khối 3 & 4 — Mã mới (`MỚI-12A/12B`), 3 mục UAT (`SO-UAT.md`) & 4 mã nội dung Tab C
+### 2C. Khối 3 & 4 — Mã mới (`MỚI-12A/12B`), UAT (`SO-UAT.md`) & Cổng mới
 
-| Mã | Lệnh cổng QA / File test tự động | Trạng thái trên `HEAD` |
+| Mã | Lệnh cổng QA / File test tự động | Trạng thái |
 |---|---|---|
-| **`MỚI-12A`** *(mở rộng `DT2-018`)* | `npm run qa:readings` + `npx vitest run src/services/dt2018AdaptiveIpaGuard.test.ts src/services/wave12ProductionWiringProbe.test.ts` | **PASS (`3/3` + Probe 8)** — `0` ký hiệu `ɒ` ngoài `englishIpaData.ts:38`, có ca gieo lỗi |
-| **`MỚI-12B`** *(mở rộng `DT2-009`)* | *(Chờ Gaia mở mã)* — khi mở sẽ nối `dt2009FriendlyErrors.test.ts` + đồng bộ 3 assertion `securityGuard` | Chờ Gaia mở mã |
-| **`UAT-BUG-001`** *(Nút gạt Pinyin tức thì)* | `npx vitest run src/services/uatPinyinToggleInstant.test.ts src/services/yl014PinyinDefaultAndMemory.test.ts` | **PASS (`4/4`) — ĐÃ LÊN LIVE `2638d6e` (+ `58a744a1` chờ push)** |
-| **`UAT-BUG-002`** *(Thẻ `谁` `shéi` + 58 đa âm)* | `npm run qa:readings` + `npx vitest run src/services/audioBlockGates.test.ts` | **PASS (`fad81a03`, 44 luật, `17.097/17.097 = 0` lỗi) — chờ push lên live** |
-| **`UAT-BUG-003`** *(+ `UAT-AUTH-MOBILE` `42a845c7` + `UAT-AUTH-EMAIL-SMS` `55452cd1`)* | `npm run qa:secrets` + `npx vitest run src/services/googleAuthMobileRedirect.test.ts src/services/authModalEmailSmsE2e.test.ts src/services/securityWave3Gates.test.ts` + kiểm live `AuthModal` | **PASS VẾ CODE (`3/3` + `3/3` + `5/5`) — CẦN USER THÊM `https://baobao-b23ad.firebaseapp.com/*` VÀO GOOGLE CLOUD API KEY HTTP REFERRERS + PUSH `42a845c7`** |
-| **`DT2-020` / `DT2-025` / `DT2-026` / `YL-030`** | `npm run qa:readings && npm run qa:fonts` + `npx vitest run src/services/audioBlockGates.test.ts` | **PASS 4/4** (`565` `一/不`, `509` thanh trung tính, `1.314/1.314` IPA EN) |
+| **`MỚI-12A`** | `npm run qa:readings` + `npx vitest run src/services/dt2018AdaptiveIpaGuard.test.ts src/services/wave12ProductionWiringProbe.test.ts` | **PASS (`3/3` + Probe 8)** |
+| **`MỚI-12B`** | *(Chờ Gaia mở mã)* | Chờ mở mã |
+| **`UAT-BUG-001` & Cổng nối dây 3 ngôn ngữ** | `npm run qa:display-toggles` (`displayToggleWiringGate.test.ts` + `uatPinyinToggleInstant.test.ts`) | **PASS (`8/8`) — ĐÃ CẮM CHẶN DEPLOY CI** |
+| **`UAT-BUG-002`** | `npm run qa:readings` + `npx vitest run src/services/audioBlockGates.test.ts` | **ĐÃ LÊN LIVE `9f91e3e`** |
+| **`UAT-BUG-003`** | `npm run qa:secrets` + `npx vitest run src/services/googleAuthMobileRedirect.test.ts src/services/authModalEmailSmsE2e.test.ts` | **ĐÃ LÊN LIVE `9f91e3e` + GCP Referrer `baobao-b23ad.firebaseapp.com` = HTTP `200 OK`!** |
+| **`DT2-020` / `DT2-025` / `DT2-026` / `YL-030`** | `npm run qa:readings && npm run qa:fonts` + `npx vitest run src/services/audioBlockGates.test.ts` | **PASS 4/4** |
 
-### 2D. Bộ lệnh chốt chung toàn repo cho Gaia nghiệm thu Lượt 12 (`16` cổng + `tsc` + `vitest` + `build`)
+### 2D. Bộ lệnh chốt chung toàn repo (`17` cổng + `tsc` + `vitest` + `build`)
 ```powershell
 npx.cmd tsc --noEmit
 npm.cmd run prereq:check
 npm.cmd run qa:content
-npm.cmd run qa:audio
 npm.cmd run qa:readings
+npm.cmd run qa:audio
 npm.cmd run qa:strokes
 npm.cmd run qa:regression
 npm.cmd run qa:profile
@@ -78,8 +76,7 @@ npm.cmd run qa:xss
 npm.cmd run qa:assets
 npm.cmd run qa:anonymity
 npm.cmd run qa:fonts
+npm.cmd run qa:display-toggles
 npm.cmd run qa:twa
 npm.cmd run qa:domain-tls
-npx.cmd vitest run src/services/wave12ProductionWiringProbe.test.ts src/services/dt2018AdaptiveIpaGuard.test.ts src/services/googleAuthMobileRedirect.test.ts src/services/authModalEmailSmsE2e.test.ts src/services/yl144FeatureFlagGate.test.ts src/services/yl135_140_141ComplianceEngine.test.ts src/services/yl143ToneContourOverlayUi.test.ts src/services/uatPinyinToggleInstant.test.ts
 ```
-*(Ghi chú: sau khi Gaia đóng thêm mã ở Lượt 12, Tab K sẽ chạy lại ngay `npm run qa:regression` và bổ sung đăng ký nếu phát sinh bất kỳ mã mới nào thiếu test.)*

@@ -31,6 +31,8 @@ jobs:
         run: npm run prereq:check
       - name: Run 4-Gate Content Dictionary QA
         run: npm run qa:content
+      - name: Run Content Readings & Polyphone Gate (DT2-024/025/026/YL-016/030/UAT-BUG-002)
+        run: npm run qa:readings
       - name: Run Audio Integrity & Manifest Gate (DT2-013/040/YL-037)
         run: npm run qa:audio
       - name: Run Stroke Data & Naming Gate (DT2-045/046/052)
@@ -49,10 +51,22 @@ jobs:
         run: npm run qa:anonymity
       - name: Run CJK Font Subset & Glyph Coverage Gate (YL-111)
         run: npm run qa:fonts
+      - name: Run 3-Language Display-Toggle Wiring Gate (ZH Pinyin / EN IPA / JA Romaji)
+        run: npm run qa:display-toggles
       - name: Run parallel test suite (Unit + AppSec + DOM Chaos E2E)
-        run: npx vitest run --exclude src/services/wave1EngineGuards.test.ts --exclude src/services/deepSessionAudit.test.ts --exclude src/services/audioBlockGates.test.ts
-      - name: Run exhaustive warehouse & engine scan tests sequentially (YL-001/002/004, Deep Audit, DT2-040)
-        run: npx vitest run --pool=forks --poolOptions.forks.maxForks=1 src/services/wave1EngineGuards.test.ts src/services/deepSessionAudit.test.ts src/services/audioBlockGates.test.ts
+        timeout-minutes: 5
+        run: npx vitest run --exclude src/services/wave1EngineGuards.test.ts --exclude src/services/deepSessionAudit.test.ts --exclude src/services/audioBlockGates.test.ts --exclude src/services/displayToggleWiringGate.test.ts --exclude src/services/uatPinyinToggleInstant.test.ts
+      # Structural CI hardening (Tab K): split the 3 heavy exhaustive suites into isolated sequential
+      # steps (fresh Node heap per suite, explicit 5-min step ceiling, zero coverage reduction, clear per-suite timing).
+      - name: Run Exhaustive Engine Leakage Guard (YL-001/002/004 — wave1EngineGuards)
+        timeout-minutes: 5
+        run: npx vitest run --pool=forks --poolOptions.forks.maxForks=1 src/services/wave1EngineGuards.test.ts
+      - name: Run Deep Session Audit Guard (deepSessionAudit)
+        timeout-minutes: 5
+        run: npx vitest run --pool=forks --poolOptions.forks.maxForks=1 src/services/deepSessionAudit.test.ts
+      - name: Run Audio & Content Warehouse Block Gates (DT2-040 / YL-037 — audioBlockGates)
+        timeout-minutes: 5
+        run: npx vitest run --pool=forks --poolOptions.forks.maxForks=1 src/services/audioBlockGates.test.ts
       - name: Build sealed static bundle (.ybc + Zero-Key + Stroke/SW Guards)
         env:
             VITE_BASE: /
