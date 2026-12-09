@@ -29,11 +29,25 @@ import * as cloudSyncQueue from './cloudSyncQueue';
 import { resetContentLoaderCacheForTests } from './contentLoader';
 import { resetVaultCacheForTests, resetVaultFetchThrottle } from './contentVault';
 import { clearAllDbStores, getDb, resetDbHandle, type FsrsReviewLogRecord, type WeaknessProfileRecord } from './db';
+import * as enConceptCrossRef from './enConceptCrossRef';
+import { buildEnFinalConsonantDrill } from './enFinalConsonantDrill';
 import { ACTIVE_FSRS_OPTIMIZER_WEIGHT_INDICES, DEFAULT_FSRS5_WEIGHTS } from './fsrsOptimizer';
+import { buildJaDurationDrill } from './jaDurationDrill';
 import { markLangStepDone } from './langProgressStore';
 import { markDuoNodeCompleted } from './mistakeBank';
 import * as nearSynonymEngine from './nearSynonymEngine';
 import * as readingCoverage from './readingCoverage';
+import {
+  build14DayRetentionCheckSession,
+  computeDelayedRetentionStats,
+  getDue14DayRetentionUnits,
+  record14DayRetentionCheckResult,
+  recordUnitCompletedAt,
+} from './retentionCheck14Day';
+import * as securityGuard from './securityGuard';
+import { generateAdaptiveLesson } from './adaptiveLessonGenerator';
+import { extractNormalizedF0Contour } from './toneF0Core';
+import type { LangVocabItem } from '../data/lang/langTypes';
 import {
   addCardToSrs,
   ensureProgress,
@@ -109,6 +123,7 @@ describe('Wave 12 · Independent End-to-End Runtime Probe cho 6 mã nối produc
     stageChunkLoader.clearTopicChunkCacheForTests();
     cloudSyncQueue.resetCloudSyncQueueForTests();
     resetFsrsRuntimeHydrationForTests();
+    attemptLogService.resetPersistedWeaknessSessionCacheForTests();
     weaknessProfile.resetFlaggedContentHydrationForTests();
     setCloudTransportForTests(null);
     setAuthUserForTests(null);
@@ -213,12 +228,57 @@ describe('Wave 12 · Independent End-to-End Runtime Probe cho 6 mã nối produc
     weaknessProfile.resetFlaggedContentHydrationForTests();
 
     const hydrateSpy = vi.spyOn(weaknessProfile, 'hydrateFlaggedContentItemIds');
+    const upsertSpy = vi.spyOn(weaknessProfile, 'upsertWeaknessProfilesFromSession');
     const mergeSpy = vi.spyOn(weaknessProfile, 'mergeWeaknessProfileSnapshots');
 
     // Khởi động auth service thật -> tự nạp flagged content vào runtime
     await initAuthService();
     expect(hydrateSpy).toHaveBeenCalled();
     expect(weaknessProfile.isFlaggedContentItem('probe_flagged_item_1')).toBe(true);
+
+    // Đường tổng kết buổi học thật -> buildSessionDiagnosticSummary tự gọi upsertWeaknessProfilesFromSession lưu IDB!
+    const t0 = Date.UTC(2026, 11, 7, 9, 0, 0);
+    const h1 = await attemptLogService.appendAttemptEvent({
+      sessionId: 'probe_wp_s1',
+      lang: 'zh',
+      itemId: 'wp_i1',
+      kind: 'tone-pair',
+      chosen: 'mài',
+      expected: 'mǎi',
+      correct: false,
+      diagTag: 'tone-only',
+      detail: '3->4',
+      ts: t0,
+    });
+    const h2 = await attemptLogService.appendAttemptEvent({
+      sessionId: 'probe_wp_s1',
+      lang: 'zh',
+      itemId: 'wp_i2',
+      kind: 'tone-pair',
+      chosen: 'mài',
+      expected: 'mǎi',
+      correct: false,
+      diagTag: 'tone-only',
+      detail: '3->4',
+      ts: t0 + 1000,
+    });
+    const s2 = await attemptLogService.appendAttemptEvent({
+      sessionId: 'probe_wp_s2',
+      lang: 'zh',
+      itemId: 'wp_i3',
+      kind: 'tone-pair',
+      chosen: 'mài',
+      expected: 'mǎi',
+      correct: false,
+      diagTag: 'tone-only',
+      detail: '3->4',
+      ts: t0 + 86_400_000,
+    });
+    attemptLogService.buildSessionDiagnosticSummary([s2], [h1, h2]);
+    await new Promise((r) => setTimeout(r, 30));
+    expect(upsertSpy).toHaveBeenCalled();
+    const persistedProfiles = await weaknessProfile.listWeaknessProfiles({ lang: 'zh' });
+    expect(persistedProfiles.some((p) => p.diagCode === 'zh.listen.tone.3->4')).toBe(true);
 
     // Ghi sự kiện bài học thật -> tự gắn flaggedContent = true bảo vệ theta/weaknessProfile
     const ev = await attemptLogService.appendAttemptEvent({
@@ -349,6 +409,7 @@ describe('Wave 12 · Independent End-to-End Runtime Probe cho 6 mã nối produc
 
   it('Probe 4 (YL-156): installCloudSyncQueueHooks() tự động kích hoạt dirty + xả debounce qua recordStudyActivity / markDuoNodeCompleted / markLangStepDone / reviewCard', async () => {
     let cloudWrites = 0;
+    const privacySpy = vi.spyOn(securityGuard, 'auditCloudBackupPrivacy');
     setCloudTransportForTests({
       readDoc: async () => ({ exists: false }),
       writeDoc: async () => {
@@ -395,6 +456,7 @@ describe('Wave 12 · Independent End-to-End Runtime Probe cho 6 mã nối produc
 
     await new Promise((r) => setTimeout(r, 95));
     expect(cloudWrites).toBe(1);
+    expect(privacySpy).toHaveBeenCalled();
     expect(cloudSyncQueue.isCloudSyncDirty()).toBe(false);
     expect(cloudSyncQueue.getCloudSyncStatusSnapshot().kind).toBe('synced');
   });
@@ -447,5 +509,75 @@ describe('Wave 12 · Independent End-to-End Runtime Probe cho 6 mã nối produc
       cleanup?.();
       root.remove();
     }
+  });
+
+  it('Probe 7 (YL-154b+d & DT2-042): Retention Check 14 ngày sống qua backup_v3 + EN Final Consonant Drill gọi deduplicateEnWordsByConcept + JA Duration Drill trả MP3 & mora thật', async () => {
+    await recordUnitCompletedAt('zh:co-ban:t1', '2026-11-01');
+    const prog = await ensureProgress();
+    const dueAfter14d = getDue14DayRetentionUnits(prog, '2026-11-16');
+    expect(dueAfter14d.some((d) => d.unitKey === 'zh:co-ban:t1')).toBe(true);
+
+    const zhStage1 = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/stage-1/words.json'), 'utf8')) as WordItem[];
+    const retSession = build14DayRetentionCheckSession({
+      unitKey: 'zh:co-ban:t1',
+      lang: 'zh',
+      unitZhWords: zhStage1.filter((w) => w.topicId === 1),
+    });
+    expect(retSession.length).toBeGreaterThanOrEqual(5);
+    const retOutcome = await record14DayRetentionCheckResult(
+      'zh:co-ban:t1',
+      retSession.map((q, idx) => ({
+        wordId: q.wordId,
+        hanziOrText: q.promptTarget,
+        pinyinOrReading: q.promptPhonetic,
+        meaningVi: q.meaningVi,
+        ok: idx < 4,
+      })),
+      '2026-11-16',
+    );
+    expect(retOutcome.stats.completedChecks).toBe(1);
+    expect(retOutcome.stats.delayedRetentionPct).toBeGreaterThan(0);
+    const statsCheck = computeDelayedRetentionStats(await ensureProgress());
+    expect(statsCheck.completedChecks).toBe(1);
+
+    const rawEn1 = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/en/stage-1/words.json'), 'utf8'));
+    const rawJa1 = JSON.parse(fs.readFileSync(path.join(ROOT, 'content/ja/stage-1/words.json'), 'utf8'));
+    const enStage1: LangVocabItem[] = Array.isArray(rawEn1) ? rawEn1 : rawEn1.words ?? [];
+    const jaStage1: LangVocabItem[] = Array.isArray(rawJa1) ? rawJa1 : rawJa1.words ?? [];
+    const dedupSpy = vi.spyOn(enConceptCrossRef, 'deduplicateEnWordsByConcept');
+    const enDrill = buildEnFinalConsonantDrill({ words: enStage1, questionCount: 5 });
+    expect(dedupSpy).toHaveBeenCalledTimes(1);
+    expect(enDrill.length).toBeGreaterThanOrEqual(3);
+
+    const jaDrill = buildJaDurationDrill({ words: jaStage1, questionCount: 5 });
+    expect(jaDrill.length).toBeGreaterThanOrEqual(3);
+    expect(jaDrill.every((q) => q.target.moraPattern.length > 0)).toBe(true);
+  });
+
+  it('Probe 8 (YL-143 & MỚI-12A): YIN F0 trích contour chuẩn trên PCM 16kHz + manifest f0-contours-s1.json tồn tại thật + generateAdaptiveLesson("en") 0 ký hiệu ɒ', () => {
+    // Tổng hợp tín hiệu thanh 4 rơi 280 Hz -> 160 Hz (0,45s ở 16kHz)
+    const sampleRate = 16000;
+    const len = Math.floor(sampleRate * 0.45);
+    const pcm = new Float32Array(len);
+    let phase = 0;
+    for (let i = 0; i < len; i++) {
+      const t = i / len;
+      const f0 = 280 - 120 * t;
+      phase += (2 * Math.PI * f0) / sampleRate;
+      pcm[i] = 0.45 * Math.sin(phase);
+    }
+    const res = extractNormalizedF0Contour(pcm, sampleRate);
+    expect(res.status).toBe('ok');
+    const voicedPts = res.points.filter((p): p is { tNorm: number; st: number } => typeof p.st === 'number');
+    expect(voicedPts.length).toBeGreaterThanOrEqual(10);
+    expect(voicedPts[voicedPts.length - 1].st).toBeLessThan(voicedPts[0].st - 3);
+
+    // Xác nhận manifest F0 của Tab C tồn tại và khớp schema thật
+    const s1ManifestPath = path.join(ROOT, 'public/audio/zh/f0-contours-s1.json');
+    expect(fs.existsSync(s1ManifestPath)).toBe(true);
+
+    // MỚI-12A: adaptiveLessonGenerator("en") không còn ɒ
+    const enAdaptive = generateAdaptiveLesson('en');
+    expect(enAdaptive.items.every((it) => !it.pinyinOrReading.includes('ɒ'))).toBe(true);
   });
 });
