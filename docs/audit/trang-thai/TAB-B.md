@@ -128,11 +128,11 @@
 
 ---
 
-## 4. Kết Quả Chạy Lại Trọn Bộ 25 Suite DOM/UI Tab B Trên HEAD `79bee85d` (chứa `11ec98ab`)
+## 4. Kết Quả Chạy Lại Trọn Bộ 25 Suite DOM/UI Tab B Trên HEAD `01c4caac`
 
-- **Thời điểm đo:** 2026-12-09 21:31 (+07:00) · **`tsc --noEmit`: PASS (`exit=0`)** · **Vitest tổng: `25/25` file · `79/79` test PASS (100%, 0 lỗi, 0 flaky)**.
+- **Thời điểm đo:** 2026-12-09 21:41 (+07:00) · **`tsc --noEmit`: PASS (`exit=0`)** · **Vitest tổng: `25/25` file · `81/81` test PASS (100%, 0 lỗi, 0 flaky)** *(cộng `blockKReleaseGates.test.ts` 6/6 & `webAppSecAttacks.test.ts` 4/4 PASS)*.
 
-| Nhóm / Mục kiểm | Bộ test DOM/UI đã chạy trên HEAD `79bee85d` | Kết quả |
+| Nhóm / Mục kiểm | Bộ test DOM/UI đã chạy trên HEAD `01c4caac` | Kết quả |
 |---|---|---|
 | **D1** (Sập lộ trình Trung lỗi IDB + nút thoát màn lỗi) | `d1RouterErrorRecovery.test.ts` + `displayToggleWiringGate.test.ts` (Test 6) | **XANH — 3/3 + 1/1 PASS** |
 | **D2** (`MỚI-12F` — công tắc Pinyin/IPA trong phản hồi & peek) | `d2FeedbackAndPeekRespectToggle.test.ts` + `displayToggleWiringGate.test.ts` (Test 5) | **XANH — 2/2 + 1/1 PASS** |
@@ -141,6 +141,6 @@
 | **D8 & D9** ("Giải thích lỗi sâu" & phản hồi chạm thẻ từ vựng) | `d8d9ExplainAndVocabTapUi.test.ts` | **XANH — 2/2 PASS** |
 | **D10** (Dòng "Nghĩa:" chép chính tả 28/28 bài Stage 1–4) | `d10DictationMeaningViUi.test.ts` + `yl035DictationUi.test.ts` | **XANH — 2/2 + 2/2 PASS** |
 | **D11 & D12** (`MỚI-12G` — nhãn "Tiến độ tuần", nút `✕` & mặc định Chặng 1 EN/JA) | `d11d12NavAndDefaultStageUi.test.ts` + `dt2005NoFakeLeaderboard.test.ts` + `displayToggleWiringGate.test.ts` (Test 7) | **XANH — 3/3 + 2/2 + 1/1 PASS** |
-| **`MỚI-12B-UI`** (18 chuỗi văn hành chính/kỹ thuật trên 3 tệp UI) | `moi12bFriendlyUiCopy.test.ts` + `dt2009FriendlyErrors.test.ts` + `dt2011ParentGate.test.ts` | **XANH — 3/3 + 2/2 + 3/3 PASS** |
+| **`MỚI-12B-UI` + `MỚI-12B-SVC`** (18 chuỗi UI + 49 chuỗi dịch vụ `authService`/`securityGuard`) | `moi12bFriendlyUiCopy.test.ts` + `dt2009FriendlyErrors.test.ts` + `dt2011ParentGate.test.ts` + `blockKReleaseGates.test.ts` + `webAppSecAttacks.test.ts` | **XANH — 5/5 + 2/2 + 3/3 + 6/6 + 4/4 PASS** |
 | **`MỚI-12H`** (Dừng triệt để audio & WebSpeech khi đổi route) | `moi12hRouterAudioStop.test.ts` | **XANH — 2/2 PASS** |
 | **Hồi quy toàn bộ 10 cụm UI Tab B còn lại** | `yl011NoPenaltyUi` (4/4), `yl014PinyinDefaultAndMemory` (2/2), `yl042ThreeLayerProgress` (5/5), `yl143ToneContourOverlayUi` (5/5), `yl155FsrsTelemetryAndLangShellUi` (2/2), `yl156SyncIndicatorUi` (4/4), `googleAuthMobileRedirect` (3/3), `authModalEmailSmsE2e` (3/3), `newUserFirstLessonE2e` (4/4), `domChaosAllScreens` (4/4) | **XANH — 36/36 PASS** |
