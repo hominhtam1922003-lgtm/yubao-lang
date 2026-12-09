@@ -19,6 +19,7 @@ import {
   getRecorderAudioContextForUnlock,
   installVoiceLifecyclePurgeHooks,
 } from './services/recorder';
+import { probeStorageEphemerality } from './services/storageGuard';
 import { startRouter } from './router';
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
@@ -32,6 +33,8 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 
 // DT2-019: Xin quyền lưu bền (navigator.storage.persist) sau tương tác đầu & đọc chẩn đoán bộ nhớ
 initStoragePersistenceHooks();
+// YL-084 / YL-055: Thăm dò nền phát hiện Duyệt riêng tư Safari & áp lực quota >= 80%
+void probeStorageEphemerality().catch(() => {});
 
 // YL-064: Hook mở khóa AudioContext (cả suspended & interrupted trên iOS Safari) ngay lần chạm/phím đầu tiên
 installGlobalAudioUnlockHook(() => [

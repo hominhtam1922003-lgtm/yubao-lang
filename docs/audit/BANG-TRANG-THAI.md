@@ -59,7 +59,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-052 | Mở link từ Zalo/Facebook/Messenger — webview chặn mic và storage | B |  | ĐÃ ĐÓNG |
 | YL-053 | Tab Safari và PWA Home Screen dùng hai kho dữ liệu riêng — tiến độ "biến mất" kh | B |  | CHỜ NGHIỆM THU *(gộp cùng YL-039: cảnh báo kho tách biệt trong hướng dẫn cài Home Screen + thẻ khôi phục [data-shell-pwa-first-open] lần đầu mở PWA + test PASS)* |
 | YL-054 | Quyền mic/thông báo bị từ chối vĩnh viễn — app không xin lại được |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
-| YL-055 | Duyệt riêng tư: học xong đóng tab là mất hết |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
+| YL-055 | Duyệt riêng tư: học xong đóng tab là mất hết | B |  | CHỜ NGHIỆM THU *(gộp cùng YL-084: probeStorageEphemerality ở main.ts + banner [data-shell-storage-warning="private-mode"] trên AppShell cả 3 ngôn ngữ ZH/EN/JA + test PASS)* |
 | YL-056 | Máy đầy bộ nhớ — iOS evict toàn bộ dữ liệu web | K |  | CHỜ NGHIỆM THU *(đã nối dây production thật: runProductionQuotaGuard >=80% gọi checkQuotaAndPurgeMediaCaches trong initStoragePersistenceHooks [src/main.ts], onUserSignedInStoragePersist [authService.ts] & QuotaExceededError [storageGuard.ts] + test thật wave4BlockKGates PASS)* |
 | YL-057 | Tab bị kill khi chuyển app/khoá màn hình giữa buổi học | B |  | CHỜ NGHIỆM THU *(gộp theo SPEC-YL-078)* |
 | YL-058 | Cập nhật iOS/Safari làm gãy API cũ |  |  | ĐÃ ĐÓNG *(chấp nhận rủi ro — user duyệt 09/12/2026)* |
@@ -88,7 +88,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-081 | File sao lưu mất/bị sửa/nhập nhầm bản cũ ghi đè bản mới |  |  | ĐÃ ĐÓNG |
 | YL-082 | Nâng cấp app đổi schema — migration gãy, dữ liệu cũ không đọc được | A |  | ĐÃ ĐÓNG |
 | YL-083 | Hai tab/hai cửa sổ mở cùng lúc ghi đè, tranh chấp nhau |  |  | ĐÃ ĐÓNG |
-| YL-084 | Quota localStorage/IndexedDB đầy vì dữ liệu phình — ghi mới thất bại im lặng | A |  | CHỜ NGHIỆM THU *(A xong engine: db.ts rơi RAM không im lặng DT2-049, storageGuard isQuotaExceededError + probeStorageEphemerality YL-055, srsEngine safeDbPut xả media retry 1 lần + yl084QuotaStorage.test.ts PASS; phần UI banner AppShell/Profile chờ B)* |
+| YL-084 | Quota localStorage/IndexedDB đầy vì dữ liệu phình — ghi mới thất bại im lặng | A+B |  | CHỜ NGHIỆM THU *(A xong engine; B đã hoàn tất banner 3 nhánh ram-fallback/private-mode/quota-high + nút dọn cache media [data-shell-purge-cache] & [data-pr-purge-media-cache] trên AppShell/ProfileScreen + gọi probeStorageEphemerality ở main.ts + test yl084QuotaUi 3/3 PASS)* |
 | YL-085 | Quên mật khẩu, không khôi phục được — mất tài khoản + tiến độ |  |  | ĐÃ ĐÓNG |
 | YL-086 | Đăng nhập kẹt vòng lặp — thành công nhưng bị đá về màn hình đăng nhập |  |  | ĐÃ ĐÓNG |
 | YL-087 | Học khách lâu ngày rồi đăng ký — dữ liệu khách bị mất/gán nhầm |  |  | ĐÃ ĐÓNG |

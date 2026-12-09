@@ -41,7 +41,9 @@ import {
   setFontScale,
 } from '../services/accessibilityPrefs';
 import { ensureProgress, ensureSettings, saveSettings } from '../services/srsEngine';
+import { getStoragePersistenceDiagnostics } from '../services/cacheBudgetManager';
 import { evaluateSafariItpGuard } from '../services/safariItpGuard';
+import { checkQuotaAndPurgeMediaCaches } from '../services/storageGuard';
 import { MAX_BACKUP_BYTES, sanitizeLearnerName, signBackupEnvelope } from '../services/securityGuard';
 import { resetAllBrainStates } from '../services/yubaoBrain';
 import { getYubaoScore } from '../services/yubaoScore';
@@ -313,7 +315,18 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
                 <span class="chip">Micro WAV: ${envDiag.hasMicrophoneApi ? '✓' : '✕'}</span>
                 <span class="chip">Chấm giọng ASR: ${envDiag.hasSpeechRecognition ? '✓' : 'Fallback WAV'}</span>
                 <span class="chip">TTS Neural: ${envDiag.hasSpeechSynthesis ? '✓' : '✕'}</span>
-              </div>`;
+              </div>
+              ${(() => {
+                const persistDiag = getStoragePersistenceDiagnostics();
+                const quotaText =
+                  persistDiag.quotaBytes && persistDiag.quotaBytes > 0
+                    ? `Bộ nhớ trình duyệt: ${((persistDiag.usageBytes ?? 0) / (1024 * 1024)).toFixed(1)} MB / ${(persistDiag.quotaBytes / (1024 * 1024)).toFixed(0)} MB (${Math.round(((persistDiag.usageBytes ?? 0) / persistDiag.quotaBytes) * 100)}%)`
+                    : 'Bộ nhớ đệm âm thanh & nét chữ có thể giải phóng bất cứ lúc nào mà không mất bài đã học.';
+                return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed var(--ac-border);">
+                  <span data-pr-storage-quota style="font-size:12px;color:var(--ac-muted);font-weight:600;">${escapeHtml(quotaText)}</span>
+                  <button type="button" class="btn btn-sm btn-soft" data-pr-purge-media-cache>Giải phóng đệm âm thanh &amp; nét chữ (giữ nguyên tiến độ)</button>
+                </div>`;
+              })()}`;
             })()}
             ${envDiag.warningsVi.map((w) => `<div style="font-size:12px;color:var(--ac-warn);font-weight:600;margin-top:3px;">• ${escapeHtml(w)}</div>`).join('')}
           </div>
@@ -392,6 +405,14 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       } catch {
         syncNotice = txt;
       }
+      render();
+    });
+    body.querySelector('[data-pr-purge-media-cache]')?.addEventListener('click', async () => {
+      const res = await checkQuotaAndPurgeMediaCaches({ threshold: 0 });
+      syncNotice =
+        res.deletedCaches.length > 0
+          ? `Đã giải phóng ${res.deletedCaches.length} kho đệm âm thanh & nét chữ (giữ nguyên 100% tiến độ học và thẻ FSRS).`
+          : 'Đã dọn kiểm tra bộ nhớ đệm âm thanh & nét chữ — toàn bộ tiến độ học vẫn được giữ nguyên.';
       render();
     });
     body.querySelector('[data-pr-reset-brain]')?.addEventListener('click', () => {

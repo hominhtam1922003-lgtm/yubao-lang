@@ -4,10 +4,10 @@ import {
   isChildAgeBand,
   resolveEffectiveAgeBand,
 } from '../services/ageBandPolicy';
-import type { ActiveLanguage, ProgressRecord, SettingsRecord } from '../services/db';
+import { isUsingMemoryFallbackDb, type ActiveLanguage, type ProgressRecord, type SettingsRecord } from '../services/db';
 import { getAuthState, triggerBackgroundSync } from '../services/authService';
 import { getContentVaultDiagnostics } from '../services/contentVault';
-import { getStorageDiagnostics } from '../services/storageGuard';
+import { checkQuotaAndPurgeMediaCaches, getStorageDiagnostics } from '../services/storageGuard';
 import {
   buildSevenDayStreakCalendar,
   getDailyAcademyQuests,
@@ -379,14 +379,42 @@ export function renderAppShell(opts: {
                 </div>`
               : ''
           }
-          ${
-            storageDiag.degraded
-              ? `<div class="ac-rail-card" data-shell-storage-warning style="background:var(--ac-err-soft);border-color:var(--ac-err);">
-                  <div style="font-size:13px;font-weight:800;color:var(--ac-err-deep);margin-bottom:4px;">⚠ Bộ nhớ trình duyệt đang bị chặn (${storageDiag.writeFailureCount + storageDiag.idbWriteFailureCount} lượt)</div>
-                  <div style="font-size:12px;color:var(--ac-ink-2);margin-bottom:8px;">Tiến độ đang giữ tạm trong RAM phiên này và có thể mất khi đóng tab. Hãy tắt chế độ Riêng tư / Block All Cookies hoặc đăng nhập để đồng bộ đám mây.</div>
-                </div>`
-              : ''
-          }
+          ${(() => {
+            const ramFallback = isUsingMemoryFallbackDb();
+            const showWarn =
+              storageDiag.degraded ||
+              ramFallback ||
+              storageDiag.suspectedPrivateMode ||
+              storageDiag.quotaPressureHigh;
+            if (!showWarn) return '';
+            const kind =
+              storageDiag.degraded || ramFallback
+                ? 'ram-fallback'
+                : storageDiag.suspectedPrivateMode
+                  ? 'private-mode'
+                  : 'quota-high';
+            const title =
+              kind === 'ram-fallback'
+                ? `⚠ Bộ nhớ trình duyệt đang bị chặn (${storageDiag.writeFailureCount + storageDiag.idbWriteFailureCount} lượt)`
+                : kind === 'private-mode'
+                  ? '⚠ Đang mở bằng chế độ Duyệt riêng tư?'
+                  : '⚠ Bộ nhớ trình duyệt sắp đầy';
+            const detail =
+              kind === 'ram-fallback'
+                ? 'Bộ nhớ trình duyệt đang bị chặn hoặc rơi sang RAM tạm — tiến độ sẽ mất khi đóng trang.'
+                : kind === 'private-mode'
+                  ? 'Bạn có thể đang dùng chế độ Duyệt riêng tư — tiến độ Khách sẽ tự xoá khi đóng tab.'
+                  : 'Bộ nhớ trình duyệt sắp đầy — hãy giải phóng bộ nhớ đệm âm thanh/nét chữ (không mất tiến độ).';
+            return `<div class="ac-rail-card" data-shell-storage-warning="${kind}" style="background:var(--ac-err-soft);border-color:var(--ac-err);">
+                <div style="font-size:13px;font-weight:800;color:var(--ac-err-deep);margin-bottom:4px;">${title}</div>
+                <div style="font-size:12px;color:var(--ac-ink-2);margin-bottom:8px;line-height:1.45;">${detail}</div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-sm btn-soft" data-shell-purge-cache style="flex:1;font-size:11.5px;">Dọn đệm âm thanh</button>
+                  <button type="button" class="btn btn-sm btn-comm" data-open-auth style="flex:1;font-size:11.5px;">Đăng nhập / Lưu</button>
+                </div>
+                <div data-shell-purge-status style="display:none;margin-top:6px;font-size:11.5px;font-weight:700;color:var(--ac-brand-text);"></div>
+              </div>`;
+          })()}
           <div class="ac-rail-card" data-shell-progress-3layer style="padding:16px 18px;">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
               <div>
@@ -638,6 +666,17 @@ export function renderAppShell(opts: {
   opts.root.querySelector('[data-pwa-first-open-dismiss]')?.addEventListener('click', () => {
     dismissPwaFirstOpenRecoveryCard();
     opts.root.querySelector('[data-shell-pwa-first-open]')?.remove();
+  });
+  opts.root.querySelector('[data-shell-purge-cache]')?.addEventListener('click', async () => {
+    const res = await checkQuotaAndPurgeMediaCaches({ threshold: 0 });
+    const st = opts.root.querySelector<HTMLElement>('[data-shell-purge-status]');
+    if (st) {
+      st.style.display = 'block';
+      st.textContent =
+        res.deletedCaches.length > 0
+          ? `Đã giải phóng ${res.deletedCaches.length} kho đệm media (giữ nguyên toàn bộ tiến độ học).`
+          : 'Đã kiểm tra kho đệm media (tiến độ học được giữ nguyên).';
+    }
   });
   opts.root.querySelector('[data-unmute-speaking]')?.addEventListener('click', () => {
     clearSpeakingMute();
