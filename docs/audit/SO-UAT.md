@@ -2,7 +2,7 @@
 
 - **Người lập & giữ sổ:** Tab N (Nghiên cứu / Đặc tả — **không sửa code**).
 - **Mục đích:** Theo dõi tập trung mọi lỗi do **User bắt trực tiếp trên điện thoại / máy thật** (tách biệt với sổ lỗi kiểm toán tự động `SO-LOI-DOT-1/2.md`).
-- **Quy ước ghi mục:** Từ nay mỗi lỗi UAT phát sinh được ghi thành **1 mục riêng (`UAT-BUG-001`, `UAT-BUG-002`, …)** gồm đủ: **Thời điểm bắt**, **Hiện tượng**, **Màn hình / Dạng bài**, **Tab chủ**, **Trạng thái**, và **Bằng chứng xác nhận đóng** (commit vá + User xác nhận lại trên máy thật).
+- **Quy ước ghi mục:** Mỗi lỗi UAT phát sinh được ghi thành **1 mục riêng (`UAT-BUG-001`, `UAT-BUG-002`, …)** gồm đủ: **Thời điểm bắt**, **Hiện tượng**, **Màn hình / Dạng bài**, **Tab chủ**, **Trạng thái**, và **Bằng chứng xác nhận đóng** (commit vá + User xác nhận lại trên máy thật).
 
 ---
 
@@ -10,7 +10,9 @@
 
 | Mã UAT | Thời điểm bắt | Tóm tắt hiện tượng | Màn hình / Dạng bài | Tab chủ | Trạng thái |
 |---|---|---|---|---|---|
-| **`UAT-BUG-001`** | `09/12/2026 20:02` | Nút gạt bật/tắt Pinyin không có hiệu lực trong bài nghe | Bài nghe ZH (`DuoLessonScreen` — `listen-meaning` / `listen-hanzi` / `listen-tap`, và kiểm chéo `RadioScreen` / `ListeningCycle4Step` nếu có) | **Tab B** | **`ĐÃ GIAO TAB B`** *(chờ vá & User kiểm lại trên máy thật)* |
+| **`UAT-BUG-001`** | `09/12/2026 20:02` | Nút gạt bật/tắt Pinyin không có hiệu lực trong bài nghe | Bài nghe ZH/EN/JA (`DuoLessonScreen`, `LangLessonScreen`, `RadioScreen`) | **Tab B** | **`ĐÃ VÁ (2638d6e1) — CHỜ DEPLOY & USER KIỂM LẠI`** |
+| **`UAT-BUG-002`** | `09/12/2026 tối` | Pinyin của chữ **`谁`** không nhất quán giữa **`shéi`** và **`shuí`** trong cùng kho bài học | Thẻ từ & câu ví dụ ZH (`content/stage-{1..4}/words.json`, `lessons.json` — đo `6` `shéi` vs `9` `shuí`) | **Tab C** | **`ĐÃ GIAO TAB C (ĐANG THI CÔNG)`** *(chuẩn hoá + cổng "một từ một cách đọc")* |
+| **`UAT-BUG-003`** | `09/12/2026 tối` | Mở hộp thoại đăng nhập báo **`"Chưa cấu hình khóa Firebase"`** | `AuthModal` trên bản live `https://yubao.online` *(build cũ `374328e`)* | **Tab K + User (Deploy)** | **`CHỜ DEPLOY XANH ĐỂ XÁC MINH HẾT LỖI`** *(đã rõ nguyên nhân: live build trước khi nạp 6 secret)* |
 
 ---
 
@@ -19,14 +21,31 @@
 ### `UAT-BUG-001` — Nút gạt Pinyin không có hiệu lực trong bài nghe
 - **Thời điểm bắt:** `09/12/2026 · 20:02 (+07:00)` (User kiểm thực tế trên máy thật).
 - **Hiện tượng:** Khi đang làm dạng bài nghe, bấm nút gạt bật/tắt Pinyin không làm thay đổi việc hiện/ẩn Pinyin như kỳ vọng.
-- **Màn hình / Dạng bài:** Các dạng bài nghe tiếng Trung trong phiên học chính (`src/screens/DuoLessonScreen.ts`: `listen-meaning` dòng `1731`, `listen-hanzi` dòng `1787`, `listen-tap` dòng `1813` + `renderWordBankBlock`, nhánh `effectiveTogglePy`/`effectiveShowPy` dòng `1712–1724` và handler gạt dòng `2452`/`2837`; cần rà chéo cả `RadioScreen.ts` / `ListeningCycle4Step.ts` nếu xuất hiện nút gạt Pinyin và lưu ý đối chiếu giữa bản live `374328e` với `HEAD`).
+- **Màn hình / Dạng bài:** Bài nghe thuần & bài học trong `src/screens/DuoLessonScreen.ts`, `LangLessonScreen.ts`, `RadioScreen.ts`.
 - **Tab chủ:** **Tab B** *(Màn hình / Cửa vào / UI)*.
-- **Trạng thái:** **`ĐÃ GIAO TAB B`** *(chờ bản vá + test DOM tái lập bấm nút gạt Pinyin ngay trong bài nghe + User xác nhận lại trên máy thật sau khi lên live)*.
-- **Bằng chứng xác nhận đóng (điền khi xong):** *(chờ commit Tab B & xác nhận UAT máy thật của User)*.
+- **Trạng thái:** **`ĐÃ VÁ (2638d6e1) — CHỜ DEPLOY & USER KIỂM LẠI`** *(Tab B đã commit bản sửa bật/tắt tức thì Pinyin/gợi ý trên bài nghe thuần và đồng bộ trên cả 3 màn `Duo`/`Lang`/`Radio`)*.
+- **Bằng chứng xác nhận đóng:** Commit `2638d6e1` *(chờ User bấm Push → deploy xanh → kiểm lại trên điện thoại thật để lật `ĐÃ KHÉP`)*.
+
+### `UAT-BUG-002` — Pinyin của từ `谁` không nhất quán giữa `shéi` và `shuí`
+- **Thời điểm bắt:** `09/12/2026 · tối (+07:00)` (User bắt trực tiếp trên máy thật khi học bài Tiếng Trung).
+- **Hiện tượng:** Cùng một từ **`谁`** (ai) nhưng chỗ hiển thị `shéi` (mục từ gốc `words.json:1511`, câu `tā shì shéi?`), chỗ khác lại hiển thị `shuí` (`nǐ de zhōng wén lǎo shī shì shuí?`, `wǒ zhèng zài gēn shuí jiǎng huà?`, `shuí yě bù gōng zuò...`), gây rối cho người mới học.
+- **Màn hình / Dạng bài:** Thẻ từ vựng, câu ví dụ & bài học Tiếng Trung (`content/stage-{1..4}/words.json` & `lessons.json`; đo trực tiếp trên cây `2638d6e1` thấy **6** vị trí `shéi` lẫn với **9** vị trí `shuí`).
+- **Tab chủ:** **Tab C** *(Nội dung / Âm thanh)*.
+- **Trạng thái:** **`ĐÃ GIAO TAB C (ĐANG THI CÔNG)`** — yêu cầu: (1) chuẩn hoá 100% `谁` về **1 cách đọc thống nhất duy nhất** trên toàn kho; (2) cắm cổng QA cứng **"một từ một cách đọc"** trong `scripts/verify-content-readings.mjs` (+ test gieo lỗi `audioBlockGates.test.ts`) để bắt mọi từ khác bị ghi 2 biến thể đọc lẫn nhau.
+- **Bằng chứng xác nhận đóng:** *(chờ commit Tab C + `qa:readings` PASS + User kiểm lại trên bản mới)*.
+
+### `UAT-BUG-003` — Modal đăng nhập báo `"Chưa cấu hình khóa Firebase"`
+- **Thời điểm bắt:** `09/12/2026 · tối (+07:00)` (User mở hộp thoại Đăng nhập trên bản live `https://yubao.online`).
+- **Hiện tượng:** Khi bấm đăng nhập trong `AuthModal`, ứng dụng báo `"Chưa cấu hình khóa Firebase."` (`src/services/authService.ts:333`) thay vì mở luồng Google / Email / SMS.
+- **Nguyên nhân đã xác minh:** Bản live `https://yubao.online` hiện vẫn đang chạy commit cũ **`374328e`** (được build **trước khi** 6 secret `VITE_FIREBASE_*` được nạp đủ vào GitHub Actions Secrets). Trên nhánh hiện hành, `.github/workflows/deploy-pages.yml:55–60` đã nối đủ 6/6 biến `VITE_FIREBASE_*` và toàn bộ điểm chặn CI Deploy vừa được gỡ xong (`8ec09f29` + `3d08b49b` + `e4ed1f8b`).
+- **Màn hình / Dạng bài:** `AuthModal` (đăng nhập Google / Email / SĐT trên bản live `https://yubao.online`).
+- **Tab chủ:** **Tab K + User (Deploy)**.
+- **Trạng thái:** **`CHỜ DEPLOY XANH ĐỂ XÁC MINH HẾT LỖI`** *(không phải lỗi code mới — chỉ cần bấm Push origin cho `deploy-pages.yml` chạy xanh đưa bản mới lên `https://yubao.online`, sau đó mở lại `AuthModal` kiểm tra không còn thông báo này)*.
+- **Bằng chứng xác nhận đóng:** *(chờ CI `deploy-pages.yml` xanh khớp `HEAD` + User mở `AuthModal` trên `https://yubao.online` thấy mở được popup Google / form Email bình thường)*.
 
 ---
 
-## Mẫu ghi thêm lỗi UAT mới (dùng cho các mục `UAT-BUG-002+`)
+## Mẫu ghi thêm lỗi UAT mới (dùng cho các mục `UAT-BUG-004+`)
 
 ```markdown
 ### `UAT-BUG-XXX` — <Tên ngắn của lỗi>
@@ -34,6 +53,6 @@
 - **Hiện tượng:** <Mô tả chính xác thao tác của User & điều sai quan sát được>
 - **Màn hình / Dạng bài:** <Route / Màn hình / Dạng bài cụ thể>
 - **Tab chủ:** **Tab A / B / C / K**
-- **Trạng thái:** `MỚI BẮT` / `ĐÃ GIAO TAB ...` / `ĐÃ VÁ — CHỜ USER KIỂM LẠI` / `ĐÃ KHÉP`
+- **Trạng thái:** `MỚI BẮT` / `ĐÃ GIAO TAB ...` / `ĐÃ VÁ (<sha>) — CHỜ DEPLOY & USER KIỂM LẠI` / `ĐÃ KHÉP`
 - **Bằng chứng xác nhận đóng:** <Commit vá + test tự động + User xác nhận PASS trên máy thật>
 ```
