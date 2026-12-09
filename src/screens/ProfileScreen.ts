@@ -68,7 +68,8 @@ import {
   setDeafFriendlyMode,
   setFontScale,
 } from '../services/accessibilityPrefs';
-import { ensureProgress, ensureSettings, saveSettings } from '../services/srsEngine';
+import type { FsrsTelemetrySummary } from '../services/fsrsOptimizer';
+import { ensureProgress, ensureSettings, getLiveFsrsTelemetrySummary, saveSettings } from '../services/srsEngine';
 import { getStoragePersistenceDiagnostics } from '../services/cacheBudgetManager';
 import {
   getMicPermissionRecoveryGuide,
@@ -89,6 +90,12 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     ensureSettings(),
     queryMicrophonePermissionState(),
   ]);
+  let fsrsTelemetry: FsrsTelemetrySummary | null = null;
+  try {
+    fsrsTelemetry = await getLiveFsrsTelemetrySummary();
+  } catch {
+    fsrsTelemetry = null;
+  }
   const currentMicPerm: MicPermissionState = micPermState;
   const body = renderAppShell({ root, progress, settings });
   const zhDone = getDuoCompletedNodeKeys().length;
@@ -372,6 +379,52 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
             </div>
           `;
         })()}
+        ${
+          fsrsTelemetry
+            ? (() => {
+                const isCalibrated = fsrsTelemetry.mode !== 'default';
+                const corePct = Math.round(fsrsTelemetry.coreRequestRetention * 100);
+                const suppPct = Math.round(fsrsTelemetry.supplementalRequestRetention * 100);
+                const predPct =
+                  fsrsTelemetry.predictedRetention !== null ? `${Math.round(fsrsTelemetry.predictedRetention * 100)}%` : '—';
+                const obsPct =
+                  fsrsTelemetry.observedRetention !== null ? `${Math.round(fsrsTelemetry.observedRetention * 100)}%` : '—';
+                const gapText =
+                  fsrsTelemetry.predictedVsObservedGap !== null
+                    ? `${fsrsTelemetry.predictedVsObservedGap >= 0 ? '+' : ''}${(fsrsTelemetry.predictedVsObservedGap * 100).toFixed(1)}%`
+                    : '—';
+                return `
+                  <div data-pr-fsrs-telemetry data-fsrs-mode="${escapeHtml(fsrsTelemetry.mode)}" style="margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                      <div style="font-size:13px;font-weight:800;color:var(--ac-ink);">Lịch ôn thông minh FSRS-5 (Cá nhân hoá tốc độ nhớ)</div>
+                      <span class="yw-room-pill" data-pr-fsrs-mode-badge>${isCalibrated ? `Đã hiệu chỉnh · ${escapeHtml(fsrsTelemetry.mode)}` : 'Mặc định FSRS-5'}</span>
+                    </div>
+                    <div data-pr-fsrs-status style="font-size:12.5px;color:var(--ac-ink-2);line-height:1.5;margin-bottom:8px;">
+                      ${escapeHtml(fsrsTelemetry.statusTextVi)}
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;font-size:12px;">
+                      <div style="padding:8px 10px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);">
+                        <div style="color:var(--ac-muted);font-weight:600;">Mẫu ôn sạch</div>
+                        <strong data-pr-fsrs-samples style="color:var(--ac-ink);font-size:13.5px;">${fsrsTelemetry.cleanSampleCount} / ${fsrsTelemetry.minSamplesRequired}</strong>
+                      </div>
+                      <div style="padding:8px 10px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);">
+                        <div style="color:var(--ac-muted);font-weight:600;">Thẻ · Ngày ôn</div>
+                        <strong style="color:var(--ac-ink);font-size:13.5px;">${fsrsTelemetry.distinctCards} thẻ · ${fsrsTelemetry.historyDays} ngày</strong>
+                      </div>
+                      <div style="padding:8px 10px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);">
+                        <div style="color:var(--ac-muted);font-weight:600;">Mục tiêu nhớ (Lõi / Mở rộng)</div>
+                        <strong data-pr-fsrs-target style="color:var(--ac-ink);font-size:13.5px;">${corePct}% / ${suppPct}%</strong>
+                      </div>
+                      <div style="padding:8px 10px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);">
+                        <div style="color:var(--ac-muted);font-weight:600;">Dự báo vs Thực tế</div>
+                        <strong style="color:var(--ac-ink);font-size:13.5px;">${predPct} / ${obsPct} (${gapText})</strong>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              })()
+            : ''
+        }
       </section>
 
       <!-- Huy hiệu Thành tích chuẩn Duolingo -->
