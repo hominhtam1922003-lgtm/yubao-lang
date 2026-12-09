@@ -809,4 +809,18 @@ describe('Block K Wave 2 — YL-040 (Deploy Parity, Stale-Deploy Detection, SW N
       fs.rmSync(tmp, { recursive: true, force: true });
     }
   });
+
+  it('YL-044: manifest EN không còn khóa bị cắt cụt backslash ở "o\'clock" và toàn bộ câu chứa "o\'clock" trỏ tới file MP3 thật', () => {
+    const enMf = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/audio/en/manifest.json'), 'utf8')) as Record<
+      string,
+      string
+    >;
+    const keys = Object.keys(enMf);
+    expect(keys.filter((k) => k.includes('\\'))).toEqual([]);
+    const oclockKeys = keys.filter((k) => k.toLowerCase().includes("o'clock"));
+    expect(oclockKeys.length).toBeGreaterThanOrEqual(2);
+    for (const k of oclockKeys) {
+      expect(fs.existsSync(path.join(ROOT, 'public', enMf[k]))).toBe(true);
+    }
+  });
 });
