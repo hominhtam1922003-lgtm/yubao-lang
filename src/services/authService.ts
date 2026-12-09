@@ -725,6 +725,28 @@ export function mergeFullBackups(local: LangCloudBackup, cloud: LangCloudBackup)
       (pA.lastBoostShopDate ?? '') >= (pB.lastBoostShopDate ?? '')
         ? pA.lastBoostShopDate
         : pB.lastBoostShopDate,
+    unitCompletedAt: (() => {
+      const mergedUnits: Record<string, string> = {};
+      const allKeys = new Set([...Object.keys(pA.unitCompletedAt ?? {}), ...Object.keys(pB.unitCompletedAt ?? {})]);
+      for (const k of allKeys) {
+        const va = pA.unitCompletedAt?.[k];
+        const vb = pB.unitCompletedAt?.[k];
+        if (va && vb) mergedUnits[k] = va <= vb ? va : vb; // giữ mốc hoàn thành lần đầu sớm hơn cho đồng hồ 14 ngày (YL-154b)
+        else if (va || vb) mergedUnits[k] = (va || vb)!;
+      }
+      return Object.keys(mergedUnits).length > 0 ? mergedUnits : undefined;
+    })(),
+    retentionCheckDone: (() => {
+      const mergedRet: Record<string, { checkedAt: string; correct: number; total: number }> = {};
+      const allKeys = new Set([...Object.keys(pA.retentionCheckDone ?? {}), ...Object.keys(pB.retentionCheckDone ?? {})]);
+      for (const k of allKeys) {
+        const va = pA.retentionCheckDone?.[k];
+        const vb = pB.retentionCheckDone?.[k];
+        if (va && vb) mergedRet[k] = va.checkedAt >= vb.checkedAt ? va : vb;
+        else if (va || vb) mergedRet[k] = (va || vb)!;
+      }
+      return Object.keys(mergedRet).length > 0 ? mergedRet : undefined;
+    })(),
     resetTombstoneAt: latestTombstone,
     updatedAt: getTrustedNowIso(),
   };
@@ -773,6 +795,25 @@ export function mergeFullBackups(local: LangCloudBackup, cloud: LangCloudBackup)
       mergedSettings,
       mergedSettings.anonymousContentTelemetryOptIn,
     );
+  }
+
+  // Bảo toàn bộ trọng số FSRS đã tối ưu mới hơn / phiên bản cao hơn giữa 2 thiết bị (YL-155)
+  const calA = local.settings.fsrsCalibrationReport;
+  const calB = cloud.settings.fsrsCalibrationReport;
+  const pickCloudCal = Boolean(
+    cloud.settings.customFsrsWeights &&
+      calB?.accepted &&
+      (!local.settings.customFsrsWeights ||
+        !calA?.accepted ||
+        calB.version > calA.version ||
+        (calB.version === calA.version && calB.trainedAt > calA.trainedAt)),
+  );
+  if (pickCloudCal) {
+    mergedSettings.customFsrsWeights = [...cloud.settings.customFsrsWeights!];
+    mergedSettings.fsrsCalibrationReport = { ...calB! };
+  } else if (local.settings.customFsrsWeights && calA?.accepted) {
+    mergedSettings.customFsrsWeights = [...local.settings.customFsrsWeights];
+    mergedSettings.fsrsCalibrationReport = { ...calA };
   }
 
   const mergedWeaknessProfiles = mergeWeaknessProfileSnapshots(local.weaknessProfiles, cloud.weaknessProfiles);

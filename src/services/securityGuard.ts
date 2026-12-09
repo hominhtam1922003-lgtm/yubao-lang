@@ -12,6 +12,7 @@
 import type { LangCloudBackup } from './authService';
 import type { MonthlyAttemptRollup } from './attemptLogCompactor';
 import type { AgeBand, CurrencyLedger, CurriculumTrack, SettingsFieldKey, WeaknessProfileRecord, WeaknessStatus } from './db';
+import { isValidFsrsWeightVector } from './fsrsOptimizer';
 import { MAX_SESSION_LIMIT_MINUTES, MIN_SESSION_LIMIT_MINUTES, normalizeAgeBand } from './ageBandPolicy';
 import {
   sortAndCapLangMistakes,
@@ -539,6 +540,63 @@ export function validateAndSanitizeBackup(
     typeof s.anonymousContentTelemetryOptIn === 'boolean'
       ? safeAgeBand === 'adult' && s.anonymousContentTelemetryOptIn === true
       : undefined;
+  const safeCustomFsrsWeights = isValidFsrsWeightVector(s.customFsrsWeights)
+    ? s.customFsrsWeights.map((v) => Number(v.toFixed(4)))
+    : undefined;
+  const rawCal = s.fsrsCalibrationReport;
+  const safeFsrsCalibrationReport =
+    rawCal &&
+    typeof rawCal === 'object' &&
+    typeof rawCal.trainedAt === 'string' &&
+    Number.isFinite(Date.parse(rawCal.trainedAt)) &&
+    typeof rawCal.version === 'number' &&
+    Number.isFinite(rawCal.version)
+      ? {
+          trainedAt: rawCal.trainedAt.slice(0, 40),
+          version: clampInt(rawCal.version, 0, 10_000, 0),
+          accepted: Boolean(rawCal.accepted),
+          sampleCount: clampInt(rawCal.sampleCount, 0, 5_000_000, 0),
+          logLossDefault: Number(Math.max(0, Math.min(20, Number(rawCal.logLossDefault) || 0)).toFixed(5)),
+          logLossOptimized: Number(Math.max(0, Math.min(20, Number(rawCal.logLossOptimized) || 0)).toFixed(5)),
+          rmseDefault: Number(Math.max(0, Math.min(5, Number(rawCal.rmseDefault) || 0)).toFixed(5)),
+          rmseOptimized: Number(Math.max(0, Math.min(5, Number(rawCal.rmseOptimized) || 0)).toFixed(5)),
+          predictedRetention: Number(Math.max(0, Math.min(1, Number(rawCal.predictedRetention) || 0)).toFixed(4)),
+          observedRetention: Number(Math.max(0, Math.min(1, Number(rawCal.observedRetention) || 0)).toFixed(4)),
+        }
+      : undefined;
+
+  const sanitizeUnitCompletedAt = (raw: unknown): Record<string, string> | undefined => {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+    const out: Record<string, string> = {};
+    let count = 0;
+    for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+      if (count >= 400) break;
+      const cleanKey = String(k).trim().slice(0, 64);
+      if (!cleanKey || typeof v !== 'string' || !Number.isFinite(Date.parse(v))) continue;
+      out[cleanKey] = v.slice(0, 40);
+      count += 1;
+    }
+    return count > 0 ? out : undefined;
+  };
+  const sanitizeRetentionCheckDone = (
+    raw: unknown,
+  ): Record<string, { checkedAt: string; correct: number; total: number }> | undefined => {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+    const out: Record<string, { checkedAt: string; correct: number; total: number }> = {};
+    let count = 0;
+    for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+      if (count >= 400) break;
+      const cleanKey = String(k).trim().slice(0, 64);
+      if (!cleanKey || !v || typeof v !== 'object') continue;
+      const rec = v as { checkedAt?: unknown; correct?: unknown; total?: unknown };
+      if (typeof rec.checkedAt !== 'string' || !Number.isFinite(Date.parse(rec.checkedAt))) continue;
+      const total = clampInt(rec.total, 0, 100, 0);
+      const correct = Math.min(total, clampInt(rec.correct, 0, 100, 0));
+      out[cleanKey] = { checkedAt: rec.checkedAt.slice(0, 40), correct, total };
+      count += 1;
+    }
+    return count > 0 ? out : undefined;
+  };
 
   if (!parsed.duoState || typeof parsed.duoState !== 'object') {
     coercedFields.push('duoState');
@@ -643,6 +701,8 @@ export function validateAndSanitizeBackup(
         ? p.purchasedPasses.slice(0, 200).map((x) => String(x).slice(0, 64))
         : undefined,
       lastBoostShopDate: typeof p.lastBoostShopDate === 'string' ? p.lastBoostShopDate.slice(0, 20) : undefined,
+      unitCompletedAt: sanitizeUnitCompletedAt(p.unitCompletedAt),
+      retentionCheckDone: sanitizeRetentionCheckDone(p.retentionCheckDone),
       resetTombstoneAt:
         typeof p.resetTombstoneAt === 'string' && Number.isFinite(Date.parse(p.resetTombstoneAt))
           ? p.resetTombstoneAt.slice(0, 40)
@@ -662,6 +722,8 @@ export function validateAndSanitizeBackup(
       ...(safeAnonymousContentTelemetryOptIn !== undefined
         ? { anonymousContentTelemetryOptIn: safeAnonymousContentTelemetryOptIn }
         : {}),
+      ...(safeCustomFsrsWeights ? { customFsrsWeights: safeCustomFsrsWeights } : {}),
+      ...(safeFsrsCalibrationReport ? { fsrsCalibrationReport: safeFsrsCalibrationReport } : {}),
       onboardingDone: Boolean(s.onboardingDone),
       onboardingVersion: typeof s.onboardingVersion === 'number' ? clampInt(s.onboardingVersion, 0, 99, 0) : undefined,
       reason: typeof s.reason === 'string' ? s.reason.slice(0, 40) : undefined,
