@@ -43,6 +43,7 @@ import {
   getLangBrainState,
   predictSuccessProbability,
 } from './yubaoBrain';
+import { isFlaggedContentItem } from './weaknessProfile';
 
 export const MAX_SESSION_SUMMARY_WEAKNESSES = 3; // D-03
 export const MAX_SESSION_IMPROVED_ITEMS = 2;
@@ -119,7 +120,7 @@ export async function appendAttemptEvent(input: AppendAttemptEventInput): Promis
 
   const untaught = Boolean(input.untaught || input.diagTag === 'untaught-distractor');
   const seenAnswerRetry = Boolean(input.seenAnswerRetry);
-  const flaggedContent = Boolean(input.flaggedContent);
+  const flaggedContent = Boolean(input.flaggedContent || isFlaggedContentItem(input.itemId));
 
   let predictedP = input.predictedP;
   if (typeof predictedP !== 'number' || !Number.isFinite(predictedP)) {
