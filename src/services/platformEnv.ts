@@ -90,3 +90,99 @@ export function bindInAppBrowserBanner(root: ParentNode): void {
     }
   });
 }
+
+// =========================================================================
+// NHẬN DIỆN MÔI TRƯỜNG iOS / iPadOS SAFARI TAB VS STANDALONE PWA (YL-039 / YL-053)
+// =========================================================================
+export interface PlatformEnvSnapshot {
+  isIos: boolean;
+  /** True với iOS/iPadOS Safari chuẩn (LOẠI TRỪ CriOS/FxiOS/EdgiOS/OPiOS và In-App WebView Zalo/FB). */
+  isIosSafari: boolean;
+  /** True khi chạy ở chế độ cài Màn hình chính (`display-mode: standalone` hoặc `navigator.standalone === true`). */
+  isStandalonePwa: boolean;
+  /** True khi chạy trong In-App WebView (Zalo/FB/Messenger/Instagram/TikTok — nhường banner cho YL-052). */
+  isInAppBrowser: boolean;
+  /** Đúng nhóm rủi ro thật của YL-039: iOS/iPadOS mở bằng tab trình duyệt WebKit, chưa cài Home Screen và không phải In-App WebView. */
+  isIosSafariTab: boolean;
+  /** Hỗ trợ trình duyệt cho `navigator.storage.persist` (chỉ kiểm tồn tại, KHÔNG gọi). */
+  supportsPersistApi: boolean;
+}
+
+/**
+ * Nhận diện môi trường chạy an toàn trên mọi trình duyệt (kể cả iPadOS 13+ giả danh `MacIntel` + `maxTouchPoints > 1`).
+ * Mọi thao tác đọc `window`/`navigator`/`matchMedia` đều bọc `try/catch` để 0 bao giờ ném lỗi.
+ */
+export function detectPlatformEnv(opts?: {
+  userAgent?: string;
+  platform?: string;
+  maxTouchPoints?: number;
+  navigatorStandalone?: boolean;
+  displayModeStandalone?: boolean;
+  supportsPersistApi?: boolean;
+}): PlatformEnvSnapshot {
+  let ua = '';
+  let platform = '';
+  let maxTouchPoints = 0;
+  let navStandalone = false;
+  let displayModeStandalone = false;
+  let supportsPersistApi = false;
+
+  try {
+    ua =
+      typeof opts?.userAgent === 'string'
+        ? opts.userAgent
+        : typeof navigator !== 'undefined' && typeof navigator.userAgent === 'string'
+          ? navigator.userAgent
+          : '';
+    platform =
+      typeof opts?.platform === 'string'
+        ? opts.platform
+        : typeof navigator !== 'undefined' && typeof navigator.platform === 'string'
+          ? navigator.platform
+          : '';
+    maxTouchPoints =
+      typeof opts?.maxTouchPoints === 'number'
+        ? opts.maxTouchPoints
+        : typeof navigator !== 'undefined' && typeof navigator.maxTouchPoints === 'number'
+          ? navigator.maxTouchPoints
+          : 0;
+    navStandalone =
+      typeof opts?.navigatorStandalone === 'boolean'
+        ? opts.navigatorStandalone
+        : typeof navigator !== 'undefined' &&
+            Boolean((navigator as unknown as { standalone?: boolean }).standalone);
+    displayModeStandalone =
+      typeof opts?.displayModeStandalone === 'boolean'
+        ? opts.displayModeStandalone
+        : typeof window !== 'undefined' &&
+            typeof window.matchMedia === 'function' &&
+            Boolean(window.matchMedia('(display-mode: standalone)').matches);
+    supportsPersistApi =
+      typeof opts?.supportsPersistApi === 'boolean'
+        ? opts.supportsPersistApi
+        : typeof navigator !== 'undefined' &&
+            Boolean(
+              (navigator as unknown as { storage?: { persist?: unknown } }).storage &&
+                typeof (navigator as unknown as { storage?: { persist?: unknown } }).storage?.persist === 'function',
+            );
+  } catch {
+    // fallback an toàn
+  }
+
+  const isIos = /iPhone|iPad|iPod/i.test(ua) || (platform === 'MacIntel' && maxTouchPoints > 1);
+  const isStandalonePwa = navStandalone || displayModeStandalone;
+  const isInAppBrowser = detectInAppBrowser(ua).isInApp;
+  const isAltIosBrowser = /CriOS|FxiOS|EdgiOS|OPiOS/i.test(ua);
+  const isIosSafari = isIos && /Safari/i.test(ua) && !isInAppBrowser && !isAltIosBrowser;
+  // Mọi tab WebKit trên iOS (cả Safari lẫn CriOS/FxiOS khi chưa cài Home Screen và không phải In-App WebView) đều chịu ITP 7 ngày
+  const isIosSafariTab = isIos && !isStandalonePwa && !isInAppBrowser;
+
+  return {
+    isIos,
+    isIosSafari,
+    isStandalonePwa,
+    isInAppBrowser,
+    isIosSafariTab,
+    supportsPersistApi,
+  };
+}

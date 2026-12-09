@@ -44,7 +44,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-036 | Hồ sơ build ghi 6.682 file audio — thực tế 8.463 file | K |  | ĐÃ ĐÓNG |
 | YL-037 | 66 file audio mồ côi không nội dung nào trỏ tới | C |  | ĐÃ ĐÓNG |
 | YL-038 | 1.789 file audio không gắn được câu gốc — không đối chiếu ASR được |  |  | CHƯA LÀM |
-| YL-039 | Safari ITP xoá dữ liệu học local sau 7 ngày (nhóm người dùng tab Safari) | A |  | ĐANG LÀM *(A làm phần engine/lưu trữ SPEC-YL-039)* |
+| YL-039 | Safari ITP xoá dữ liệu học local sau 7 ngày (nhóm người dùng tab Safari) | A |  | CHỜ NGHIỆM THU *(A xong phần engine/lưu trữ: detectPlatformEnv 6 thiết bị, safariItpGuard cooldown 7 ngày trustedClock + YL-053 + test chống trùng storage.persist PASS; phần UI thẻ AppShell/Profile chờ B)* |
 | YL-040 | Deploy nhầm bản cũ + service worker giữ bản cũ + không giám sát (cụm vận hành đã | K |  | ĐÃ ĐÓNG |
 | YL-041 | Streak cứng: gãy streak làm người học bỏ hẳn | A |  | ĐÃ ĐÓNG |
 | YL-042 | Điểm tiến bộ gộp 1 số + gán nhãn chứng chỉ giả | A |  | CHỜ NGHIỆM THU *(A xong phần engine 3 lớp coverage/verified/canDo + gỡ nhãn HSK/CEFR/JLPT giả trong yubaoScore.ts + test PASS; phần UI 5 màn hình chờ B)* |
@@ -136,7 +136,7 @@ Trạng thái thi công: CHƯA LÀM → ĐANG LÀM → CHỜ NGHIỆM THU → Đ
 | YL-129 | Nội dung không phù hợp độ tuổi lẫn vào kho học của trẻ em (đã có bằng chứng quét |  |  | CHƯA LÀM *(N đã xử lý, chờ Gaia duyệt)* |
 | YL-130 | Người học lớn tuổi/khuyết tật tiếp cận kém (chữ nhỏ, tương phản thấp, không hỗ t | B |  | ĐÃ ĐÓNG |
 | YL-131 | Học lúc mệt/ồn/mất tập trung — dữ liệu buổi nhiễu bị tính như điểm yếu thật |  |  | ĐÃ ĐÓNG *(chấp nhận rủi ro — Gaia duyệt theo uỷ quyền của user 09/12/2026, đã rà từng mã)* |
-| YL-132 | Lệ thuộc gợi ý và đáp án mẫu — thuộc trong app, không dùng được ngoài đời | A |  | CHỜ NGHIỆM THU *(engine ĐẠT lượt 8: freeProductionGrader + mastered 5 lớp, test 3/3; còn chờ B làm UI YL-153 & vòng nghe YL-154)* |
+| YL-132 | Lệ thuộc gợi ý và đáp án mẫu — thuộc trong app, không dùng được ngoài đời | A+B |  | ĐANG LÀM *(engine A đã ĐẠT lượt 8: freeProductionGrader + mastered 5 lớp; B đang làm UI YL-153 & vòng nghe 4 bước YL-154)* |
 | YL-133 | Dữ liệu học lưu chưa mã hoá trong trình duyệt (localStorage/IndexedDB) — máy dùn | K |  | ĐÃ ĐÓNG |
 | YL-134 | Firebase web API key hardcode trong repo công khai, còn trong lịch sử git | K |  | ĐÃ ĐÓNG |
 | YL-135 | Bản thu giọng người học (gồm giọng trẻ em) không có chính sách vòng đời — không  | B |  | CHỜ NGHIỆM THU *(xong phần Tab B theo SPEC-YL-135: RAM cap=1/zero-fill/TTL 5p/pagehide/visibilitychange/account-scope/profile-switch, policy-blocked ở speechScore + 3 màn hình mic, bảng 4 mục D-13 ở ForParentsScreen, cổng tĩnh CI + test 5/5 PASS; phần gọi tường minh purgeAllRecordedBuffers trong authService.ts bàn giao Tab A)* |
