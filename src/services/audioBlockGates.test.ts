@@ -28,6 +28,10 @@ import {
   // @ts-expect-error ESM YL-111 WOFF2 glyph coverage gate
 } from '../../scripts/verify-font-glyphs.mjs';
 import {
+  verifyF0ContourManifests,
+  // @ts-expect-error ESM YL-143 offline F0 reference contour manifest gate
+} from '../../scripts/extract-zh-f0-contours.mjs';
+import {
   checkZhLatinTextForViolations,
   findGluedPinyinTokensInText,
   findTraditionalCharsOpenCc,
@@ -967,5 +971,19 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
 
     // Gieo thử buffer không phải WOFF2 -> cổng PHẢI ném lỗi cứng
     expect(() => extractWoff2CmapCodepoints(Buffer.from('NOT_A_VALID_WOFF2_FILE_HEADER_00000000000000000000'))).toThrow(/WOFF2_INVALID_SIGNATURE/);
+  }, 15_000);
+
+  it('Tab C (YL-143): 4 manifest contour F0 mẫu offline Stage 1–4 phủ 100% (1.591/1.591 mục, 0 thiếu, 0 lỗi schema)', () => {
+    const res = verifyF0ContourManifests({ root: ROOT });
+    expect(res.ok).toBe(true);
+    expect(res.errors).toEqual([]);
+    let total = 0;
+    for (const s of ['stage-1', 'stage-2', 'stage-3', 'stage-4'] as const) {
+      expect(res.stats[s].exists).toBe(true);
+      expect(res.stats[s].missingCount).toBe(0);
+      expect(res.stats[s].invalidEntries).toBe(0);
+      total += res.stats[s].actual;
+    }
+    expect(total).toBeGreaterThanOrEqual(1500);
   }, 15_000);
 });
