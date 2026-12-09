@@ -1,0 +1,1249 @@
+{
+  "audit": "C-2 Stage-Stratified ZH Audio Whisper+F0+Loudness Audit",
+  "generatedAt": "2026-12-09T11:22:38.226649+00:00",
+  "seed": 20261209,
+  "whisperModel": "faster-whisper small (language='zh', silence-trimmed)",
+  "summary": {
+    "totalSampled": 56,
+    "passed": 56,
+    "failed": 0,
+    "passRatePct": 100.0
+  },
+  "byStratum": {
+    "stage-1": {
+      "checked": 12,
+      "passed": 12,
+      "failed": 0
+    },
+    "stage-2": {
+      "checked": 10,
+      "passed": 10,
+      "failed": 0
+    },
+    "stage-3": {
+      "checked": 10,
+      "passed": 10,
+      "failed": 0
+    },
+    "stage-4": {
+      "checked": 8,
+      "passed": 8,
+      "failed": 0
+    },
+    "bct": {
+      "checked": 8,
+      "passed": 8,
+      "failed": 0
+    },
+    "nang-cao": {
+      "checked": 8,
+      "passed": 8,
+      "failed": 0
+    }
+  },
+  "stratumPools": {
+    "stage-1": {
+      "wordPool": 240,
+      "examplePool": 445
+    },
+    "stage-2": {
+      "wordPool": 246,
+      "examplePool": 377
+    },
+    "stage-3": {
+      "wordPool": 214,
+      "examplePool": 351
+    },
+    "stage-4": {
+      "wordPool": 248,
+      "examplePool": 297
+    },
+    "bct": {
+      "wordPool": 170,
+      "examplePool": 338
+    },
+    "nang-cao": {
+      "wordPool": 162,
+      "examplePool": 330
+    }
+  },
+  "failures": [],
+  "results": [
+    {
+      "stratum": "stage-1",
+      "kind": "word",
+      "id": "w-172",
+      "hanzi": "这些",
+      "audio": "audio/teacher-acbb48d41c61.mp3",
+      "asr": "这些",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.55,
+        "peakDbfs": -5.93,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 219.5,
+        "voicedFrames": 32
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-1",
+      "kind": "word",
+      "id": "w-350",
+      "hanzi": "下雨",
+      "audio": "audio/teacher-b1e545d25ad3.mp3",
+      "asr": "下雨",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.9,
+        "peakDbfs": -4.98,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 230,
+        "voicedFrames": 40
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-1",
+      "kind": "word",
+      "id": "w-334",
+      "hanzi": "楼下",
+      "audio": "audio/teacher-5105f0e5d355.mp3",
+      "asr": "楼下",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.85,
+        "peakDbfs": -4.67,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 218.5,
+        "voicedFrames": 29
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-1",
+      "kind": "word",
+      "id": "w-220",
+      "hanzi": "真的",
+      "audio": "audio/teacher-8b3366af62c2.mp3",
+      "asr": "真的",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.9,
+        "peakDbfs": -4.38,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 319.4,
+        "voicedFrames": 27
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-1",
+      "kind": "word",
+      "id": "w-241",
+      "hanzi": "看见",
+      "audio": "audio/teacher-4fa4e98b5dc8.mp3",
+      "asr": "看见",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.92,
+        "peakDbfs": -3.12,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 255.2,
+        "voicedFrames": 30
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-1",
+      "kind": "word",
+      "id": "w1-c002",
+      "hanzi": "快乐",
+      "audio": "audio/teacher-9fcf7eccb73d.mp3",
+      "asr": "快樂!",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.75,
+        "peakDbfs": -6.39,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 244.8,
+        "voicedFrames": 36
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-1",
+      "kind": "example",
+      "id": "w-206#ex0",
+      "hanzi": "据说他爸爸在外国去世了。",
+      "audio": "audio/teacher-be36a6fc4713.mp3",
+      "asr": "據說他爸爸在外國去世了。",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.84,
+        "peakDbfs": -5.31,
+        "durationSec": 2.976,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 275.6,
+        "voicedFrames": 125
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-1",
+      "kind": "example",
+      "id": "w-332#ex0",
+      "hanzi": "请问新桥饭店离这儿远不远？",
+      "audio": "audio/teacher-a6f02e6cc844.mp3",
+      "asr": "请问,新乔饭店离这远不远。",
+      "pinyinSimilarity": 0.917,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.62,
+        "peakDbfs": -5.26,
+        "durationSec": 3.192,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 240.2,
+        "voicedFrames": 173
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-1",
+      "kind": "example",
+      "id": "w-096#ex1",
+      "hanzi": "你妹妹今年几岁？",
+      "audio": "audio/teacher-718d6fd7c236.mp3",
+      "asr": "你妹妹今年几岁",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.42,
+        "peakDbfs": -6.46,
+        "durationSec": 2.112,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 267.5,
+        "voicedFrames": 105
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-1",
+      "kind": "example",
+      "id": "w-266#ex0",
+      "hanzi": "我们去滑雪怎么样？",
+      "audio": "audio/teacher-87fc02286458.mp3",
+      "asr": "我们去滑雪怎么样",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.44,
+        "peakDbfs": -5.8,
+        "durationSec": 1.992,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 227.7,
+        "voicedFrames": 86
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-1",
+      "kind": "example",
+      "id": "w-263#ex0",
+      "hanzi": "你今天早上喂过狗了吗？",
+      "audio": "audio/teacher-6a19d032ee1b.mp3",
+      "asr": "你今天早上喂過狗了嗎?",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.02,
+        "peakDbfs": -5.99,
+        "durationSec": 2.352,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 249.1,
+        "voicedFrames": 121
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-1",
+      "kind": "example",
+      "id": "w-251#ex0",
+      "hanzi": "我有一台电脑。",
+      "audio": "audio/teacher-e49375efcc85.mp3",
+      "asr": "我有一台电脑",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.45,
+        "peakDbfs": -5.75,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 255.7,
+        "voicedFrames": 79
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-2",
+      "kind": "word",
+      "id": "w2-283",
+      "hanzi": "药片",
+      "audio": "audio/teacher-b58353546fa1.mp3",
+      "asr": "要骗",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.83,
+        "peakDbfs": -4.7,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 305.1,
+        "voicedFrames": 39
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-2",
+      "kind": "word",
+      "id": "w2-161",
+      "hanzi": "大部分",
+      "audio": "audio/teacher-4a96a9b2867b.mp3",
+      "asr": "大部分",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.76,
+        "peakDbfs": -4.2,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 233.2,
+        "voicedFrames": 40
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-2",
+      "kind": "word",
+      "id": "w2-261",
+      "hanzi": "地铁站",
+      "audio": "audio/teacher-06db3e4cb599.mp3",
+      "asr": "地鐵站",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.71,
+        "peakDbfs": -3.8,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 262.5,
+        "voicedFrames": 43
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-2",
+      "kind": "word",
+      "id": "w2-289",
+      "hanzi": "中小学",
+      "audio": "audio/teacher-485a72d73006.mp3",
+      "asr": "中小學",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.4,
+        "peakDbfs": -4.75,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 204.6,
+        "voicedFrames": 41
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-2",
+      "kind": "word",
+      "id": "w2-013",
+      "hanzi": "里面",
+      "audio": "audio/teacher-d5790c46986f.mp3",
+      "asr": "里面。",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.46,
+        "peakDbfs": -10.25,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 222.7,
+        "voicedFrames": 46
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-2",
+      "kind": "example",
+      "id": "w2-094#ex0",
+      "hanzi": "我每天早上到公园里遛狗。",
+      "audio": "audio/teacher-3553ccbe450f.mp3",
+      "asr": "我每天早上到公園裡遛狗。",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.98,
+        "peakDbfs": -4.3,
+        "durationSec": 2.856,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 256.9,
+        "voicedFrames": 161
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-2",
+      "kind": "example",
+      "id": "w2-065#ex0",
+      "hanzi": "我们已经等了那么久。",
+      "audio": "audio/teacher-de586c8774d6.mp3",
+      "asr": "我们已经等了那么久。",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.29,
+        "peakDbfs": -4.72,
+        "durationSec": 2.16,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 238.7,
+        "voicedFrames": 113
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-2",
+      "kind": "example",
+      "id": "w2-c027#ex0",
+      "hanzi": "我今天下午收到了快递。",
+      "audio": "audio/teacher-d9b3f88041f5.mp3",
+      "asr": "我今天下午收到了快遞",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.62,
+        "peakDbfs": -4.78,
+        "durationSec": 2.592,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 275.5,
+        "voicedFrames": 128
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-2",
+      "kind": "example",
+      "id": "w2-087#ex0",
+      "hanzi": "他买了一把特别大的屠刀，拿出来不停地磨呀抢呀。",
+      "audio": "audio/teacher-7464c6bf7f32.mp3",
+      "asr": "他买了一把特别大的图刀,拿出来不停的磨呀抢呀。",
+      "pinyinSimilarity": 0.952,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.99,
+        "peakDbfs": -6.08,
+        "durationSec": 4.536,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 225.8,
+        "voicedFrames": 237
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-2",
+      "kind": "example",
+      "id": "w2-097#ex0",
+      "hanzi": "教授微微笑了笑。",
+      "audio": "audio/teacher-f27a29763b89.mp3",
+      "asr": "教授微微笑了笑",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.03,
+        "peakDbfs": -5.59,
+        "durationSec": 2.112,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 289,
+        "voicedFrames": 93
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-3",
+      "kind": "word",
+      "id": "w3-041",
+      "hanzi": "地图",
+      "audio": "audio/teacher-ee69fa46d650.mp3",
+      "asr": "地图",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.96,
+        "peakDbfs": -8.59,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 228.7,
+        "voicedFrames": 34
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-3",
+      "kind": "word",
+      "id": "w3-089",
+      "hanzi": "别人",
+      "audio": "audio/teacher-a6d160f51f49.mp3",
+      "asr": "别认",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.45,
+        "peakDbfs": -5.92,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 247.8,
+        "voicedFrames": 43
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-3",
+      "kind": "word",
+      "id": "w3-059",
+      "hanzi": "应该",
+      "audio": "audio/teacher-726828f14eed.mp3",
+      "asr": "应该",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.66,
+        "peakDbfs": -5.29,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 310,
+        "voicedFrames": 41
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-3",
+      "kind": "word",
+      "id": "w3-289",
+      "hanzi": "联系",
+      "audio": "audio/teacher-2e1a53869292.mp3",
+      "asr": "联系",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.21,
+        "peakDbfs": -6.2,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 219.6,
+        "voicedFrames": 37
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-3",
+      "kind": "word",
+      "id": "w3-157",
+      "hanzi": "马上",
+      "audio": "audio/teacher-eefc0e3d185d.mp3",
+      "asr": "馬上",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.18,
+        "peakDbfs": -4.09,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 222.3,
+        "voicedFrames": 35
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-3",
+      "kind": "example",
+      "id": "w3-c010#ex0",
+      "hanzi": "小明打篮球非常厉害！",
+      "audio": "audio/teacher-bd7f1e63101f.mp3",
+      "asr": "小明打籃球非常厉害",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.76,
+        "peakDbfs": -4.02,
+        "durationSec": 2.664,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 225.6,
+        "voicedFrames": 115
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-3",
+      "kind": "example",
+      "id": "w3-013#ex0",
+      "hanzi": "要努力完成计划。",
+      "audio": "audio/teacher-a4ebc9371284.mp3",
+      "asr": "要努力完成计划",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.42,
+        "peakDbfs": -6.74,
+        "durationSec": 2.112,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 240.5,
+        "voicedFrames": 98
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-3",
+      "kind": "example",
+      "id": "w3-116#ex0",
+      "hanzi": "越南语真的难学。",
+      "audio": "audio/teacher-2680a1181e7d.mp3",
+      "asr": "越南語真的難學",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.33,
+        "peakDbfs": -4.86,
+        "durationSec": 2.136,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 252.2,
+        "voicedFrames": 112
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-3",
+      "kind": "example",
+      "id": "w3-c018#ex1",
+      "hanzi": "玉宝拿着一个小灯笼拍照。",
+      "audio": "audio/teacher-fece9fa7c746.mp3",
+      "asr": "玉寶拿著一個小燈籠拍照。",
+      "pinyinSimilarity": 0.909,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.39,
+        "peakDbfs": -3.5,
+        "durationSec": 2.88,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 253.3,
+        "voicedFrames": 139
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-3",
+      "kind": "example",
+      "id": "w3-285#ex0",
+      "hanzi": "我喜欢喝茶的时候跟朋友聊天。",
+      "audio": "audio/teacher-8c0f4a429d2e.mp3",
+      "asr": "我喜欢喝茶的时候,跟朋友聊天。",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.79,
+        "peakDbfs": -5.41,
+        "durationSec": 3.264,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 226.2,
+        "voicedFrames": 150
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-4",
+      "kind": "word",
+      "id": "w4-123",
+      "hanzi": "箱子",
+      "audio": "audio/teacher-59b3ade02a51.mp3",
+      "asr": "箱子",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.46,
+        "peakDbfs": -3.99,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 311.8,
+        "voicedFrames": 28
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-4",
+      "kind": "word",
+      "id": "w4-134",
+      "hanzi": "东北",
+      "audio": "audio/teacher-8c36a189ce2c.mp3",
+      "asr": "東北",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.59,
+        "peakDbfs": -3.84,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 318.5,
+        "voicedFrames": 39
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-4",
+      "kind": "word",
+      "id": "w4-236",
+      "hanzi": "外文",
+      "audio": "audio/teacher-06dcf03c8356.mp3",
+      "asr": "外文",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.4,
+        "peakDbfs": -4.88,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 227.1,
+        "voicedFrames": 48
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-4",
+      "kind": "word",
+      "id": "w4-082",
+      "hanzi": "黄色",
+      "audio": "audio/teacher-7bf967178aff.mp3",
+      "asr": "黃色",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.06,
+        "peakDbfs": -5.06,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 223.1,
+        "voicedFrames": 28
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-4",
+      "kind": "example",
+      "id": "w4-218#ex0",
+      "hanzi": "姐姐在市场买了一点茄子、土豆、丝瓜和大白菜。",
+      "audio": "audio/teacher-545d6922db4c.mp3",
+      "asr": "姐姐在市场买了一点茄子、土豆、丝瓜和大白菜",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.75,
+        "peakDbfs": -3.93,
+        "durationSec": 5.304,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 230.7,
+        "voicedFrames": 210
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-4",
+      "kind": "example",
+      "id": "w4-140#ex0",
+      "hanzi": "现场有很多歌迷。",
+      "audio": "audio/teacher-07153cbee768.mp3",
+      "asr": "现场有很多歌迷",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -16.98,
+        "peakDbfs": -4.33,
+        "durationSec": 2.184,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 238.5,
+        "voicedFrames": 103
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-4",
+      "kind": "example",
+      "id": "w4-123#ex0",
+      "hanzi": "这个箱子沉得过分了。",
+      "audio": "audio/teacher-9e9cf39e9d29.mp3",
+      "asr": "这个箱子沉得过分了",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.31,
+        "peakDbfs": -6.36,
+        "durationSec": 2.304,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 258.7,
+        "voicedFrames": 106
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "stage-4",
+      "kind": "example",
+      "id": "w4-224#ex0",
+      "hanzi": "今天很凉快。",
+      "audio": "audio/teacher-2a1cc9651fae.mp3",
+      "asr": "今天很涼快",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.51,
+        "peakDbfs": -6.15,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 242.2,
+        "voicedFrames": 74
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "bct",
+      "kind": "word",
+      "id": "w-bc-t27-1",
+      "hanzi": "战略",
+      "audio": "audio/teacher-9eb54278f84d.mp3",
+      "asr": "戰略",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.44,
+        "peakDbfs": -5.88,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 257,
+        "voicedFrames": 41
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "bct",
+      "kind": "word",
+      "id": "w-bc-t2-4",
+      "hanzi": "生产",
+      "audio": "audio/teacher-5f115e2476c0.mp3",
+      "asr": "生產",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.37,
+        "peakDbfs": -4.29,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 206.4,
+        "voicedFrames": 31
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "bct",
+      "kind": "word",
+      "id": "w-bc-t17-5",
+      "hanzi": "发言",
+      "audio": "audio/teacher-2d40763ccd15.mp3",
+      "asr": "发言",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.38,
+        "peakDbfs": -5.33,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 264.4,
+        "voicedFrames": 45
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "bct",
+      "kind": "word",
+      "id": "w-bc-t24-3",
+      "hanzi": "得体",
+      "audio": "audio/teacher-a6618b458c64.mp3",
+      "asr": "得提",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.87,
+        "peakDbfs": -5.09,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 226.3,
+        "voicedFrames": 33
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "bct",
+      "kind": "example",
+      "id": "w-bc-t24-1#ex0",
+      "hanzi": "送礼要得体。",
+      "audio": "audio/teacher-a8057ae102e0.mp3",
+      "asr": "送禮要得體。",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.44,
+        "peakDbfs": -5.38,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 255.9,
+        "voicedFrames": 70
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "bct",
+      "kind": "example",
+      "id": "w-bc-t25-2#ex0",
+      "hanzi": "我们完成了本季度的指标。",
+      "audio": "audio/teacher-b5cc93267c91.mp3",
+      "asr": "我们完成了本季度的指标。",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.4,
+        "peakDbfs": -5.2,
+        "durationSec": 2.616,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 235.6,
+        "voicedFrames": 129
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "bct",
+      "kind": "example",
+      "id": "w-bc-t0-29#ex1",
+      "hanzi": "明天的安排是什么？",
+      "audio": "audio/teacher-1727125ca4ce.mp3",
+      "asr": "明天的安排是什麼?",
+      "pinyinSimilarity": 0.875,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.02,
+        "peakDbfs": -6.16,
+        "durationSec": 2.112,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 249.8,
+        "voicedFrames": 100
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "bct",
+      "kind": "example",
+      "id": "w-bc-t0-26#ex1",
+      "hanzi": "我们正式合作了！",
+      "audio": "audio/teacher-1c9f05fc0458.mp3",
+      "asr": "我们正式合作了",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.05,
+        "peakDbfs": -5.47,
+        "durationSec": 1.92,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 222.1,
+        "voicedFrames": 76
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "nang-cao",
+      "kind": "word",
+      "id": "w-nc-t6-5",
+      "hanzi": "住院",
+      "audio": "audio/teacher-442017add7ae.mp3",
+      "asr": "祝愿",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.48,
+        "peakDbfs": -6.2,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 307.1,
+        "voicedFrames": 38
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "nang-cao",
+      "kind": "word",
+      "id": "w-nc-t15-5",
+      "hanzi": "录音",
+      "audio": "audio/teacher-94ba4ed1368c.mp3",
+      "asr": "錄音",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.53,
+        "peakDbfs": -8.88,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 296,
+        "voicedFrames": 46
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "nang-cao",
+      "kind": "word",
+      "id": "w-nc-t11-4",
+      "hanzi": "受伤",
+      "audio": "audio/teacher-4d83a56d83a8.mp3",
+      "asr": "受傷",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.02,
+        "peakDbfs": -5.11,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 299.8,
+        "voicedFrames": 30
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "nang-cao",
+      "kind": "word",
+      "id": "w-nc-t0-10",
+      "hanzi": "而且",
+      "audio": "audio/teacher-ba4665f27e82.mp3",
+      "asr": "而且",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.8,
+        "peakDbfs": -5.36,
+        "durationSec": 1.872,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 218.8,
+        "voicedFrames": 32
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "nang-cao",
+      "kind": "example",
+      "id": "w-nc-t0-15#ex1",
+      "hanzi": "先看书，其次做练习。",
+      "audio": "audio/teacher-0c34861e70a1.mp3",
+      "asr": "先看书,其次做练习",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.38,
+        "peakDbfs": -5.01,
+        "durationSec": 2.832,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 286.4,
+        "voicedFrames": 104
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "nang-cao",
+      "kind": "example",
+      "id": "w-nc-t25-3#ex1",
+      "hanzi": "这本书讲了一个孩子成长的故事。",
+      "audio": "audio/teacher-203bbd529a6e.mp3",
+      "asr": "這本書講了一個孩子成長的故事",
+      "pinyinSimilarity": 0.929,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -18.5,
+        "peakDbfs": -4.21,
+        "durationSec": 3.24,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 216.9,
+        "voicedFrames": 153
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "nang-cao",
+      "kind": "example",
+      "id": "w-nc-t4-5#ex0",
+      "hanzi": "售后服务怎么样？",
+      "audio": "audio/teacher-9a9a59983d7e.mp3",
+      "asr": "受后服务怎么样?",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.76,
+        "peakDbfs": -2.77,
+        "durationSec": 1.992,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 234.9,
+        "voicedFrames": 82
+      },
+      "verdict": "PASS"
+    },
+    {
+      "stratum": "nang-cao",
+      "kind": "example",
+      "id": "w-nc-t0-3#ex0",
+      "hanzi": "天很冷，因此我穿得多。",
+      "audio": "audio/teacher-11b62cce8918.mp3",
+      "asr": "天很冷,因此我穿得多。",
+      "pinyinSimilarity": 1.0,
+      "asrOk": true,
+      "loudness": {
+        "activeRmsDbfs": -17.62,
+        "peakDbfs": -5.21,
+        "durationSec": 2.88,
+        "loudOk": true
+      },
+      "f0": {
+        "f0MedHz": 249.2,
+        "voicedFrames": 124
+      },
+      "verdict": "PASS"
+    }
+  ]
+}
