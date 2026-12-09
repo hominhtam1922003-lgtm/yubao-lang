@@ -53,6 +53,20 @@ describe('DT2-042: Bảng tham chiếu chéo 13 cặp khái niệm EN giữa eng
     expect(distractors.length).toBe(3);
     expect(distractors.some((d) => d.text.toLowerCase() === 'okay')).toBe(false);
 
+    // Kiểm chéo giữa 2 distractor: khi đích là từ khác (`coffee`), KHÔNG được bốc đồng thời cả `fine` và `okay` làm 2 nhiễu!
+    const unrelatedTarget = stageWords.find((w) => !['fine', 'okay'].includes(w.text.toLowerCase()))!;
+    const crossPool: LangVocabItem[] = [
+      unrelatedTarget,
+      fineWord,
+      okayWord,
+      ...stageWords.filter((w) => ![unrelatedTarget.text.toLowerCase(), 'fine', 'okay'].includes(w.text.toLowerCase())).slice(0, 8),
+    ];
+    const crossDistractors = pickSmartLangDistractors(unrelatedTarget, crossPool, crossPool, 3, 7, true, crossPool, { lang: 'en' });
+    const hasBothSameConcept =
+      crossDistractors.some((d) => d.text.toLowerCase() === 'fine') &&
+      crossDistractors.some((d) => d.text.toLowerCase() === 'okay');
+    expect(hasBothSameConcept).toBe(false);
+
     // Khi gộp danh sách ôn từ 2 kho -> deduplicateEnWordsByConcept giữ đúng 1 đại diện cho mỗi cặp khái niệm
     const deduped = deduplicateEnWordsByConcept([fineWord, okayWord, ...stageWords.slice(0, 5)]);
     const fineOrOkay = deduped.filter((w) => ['fine', 'okay'].includes(w.text.toLowerCase()));

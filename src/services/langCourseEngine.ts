@@ -709,6 +709,7 @@ export function pickSmartLangDistractors(
   const usedPhonetic = new Set<string>(targetPhonetic ? [targetPhonetic] : []);
   const usedReading = new Set<string>(targetReading ? [targetReading] : []);
   const chosenMeanings: string[] = [target.meaningVi];
+  const chosenTexts: string[] = [target.text];
 
   const selectFrom = (
     source: LangVocabItem[],
@@ -754,7 +755,7 @@ export function pickSmartLangDistractors(
         const wr = (w.reading ?? '').trim().toLowerCase();
         if ((wp && usedPhonetic.has(wp)) || (wr && usedReading.has(wr))) continue;
       }
-      if (lang === 'en' && enforceSenseFilter && areEnWordsSameConcept(target.text, w.text)) {
+      if (lang === 'en' && enforceSenseFilter && chosenTexts.some((t) => areEnWordsSameConcept(t, w.text))) {
         continue;
       }
       if (enforceSenseFilter && chosenMeanings.some((m) => detectSenseOverlap(m, w.meaningVi))) {
@@ -791,6 +792,7 @@ export function pickSmartLangDistractors(
       const wr = (item.w.reading ?? '').trim().toLowerCase();
       if (usedMean.has(mKey) || usedMean.has(nmKey) || usedText.has(tKey)) continue;
       if (avoidHomophones && ((wp && usedPhonetic.has(wp)) || (wr && usedReading.has(wr)))) continue;
+      if (lang === 'en' && enforceSenseFilter && chosenTexts.some((t) => areEnWordsSameConcept(t, item.w.text))) continue;
       if (enforceSenseFilter && chosenMeanings.some((m) => detectSenseOverlap(m, item.w.meaningVi))) continue;
       usedIds.add(item.w.id);
       usedMean.add(mKey);
@@ -799,6 +801,7 @@ export function pickSmartLangDistractors(
       if (wp) usedPhonetic.add(wp);
       if (wr) usedReading.add(wr);
       chosenMeanings.push(item.w.meaningVi);
+      chosenTexts.push(item.w.text);
       out.push({ ...item.w, relation: item.relation });
     }
     return out;
