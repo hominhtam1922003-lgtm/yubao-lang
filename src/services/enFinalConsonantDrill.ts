@@ -11,6 +11,7 @@
  */
 
 import type { LangVocabItem } from '../data/lang/langTypes';
+import { deduplicateEnWordsByConcept } from './enConceptCrossRef';
 
 export type EnFinalConsonantFamily =
   | 'stops-td'
@@ -251,7 +252,8 @@ export function buildEnFinalConsonantDrill(opts: {
   }
 
   const classified: EnClassified[] = [];
-  for (const w of opts.words) {
+  const conceptDedupedWords = deduplicateEnWordsByConcept(opts.words);
+  for (const w of conceptDedupedWords) {
     if (!w || !w.id || !w.text || !w.meaningVi) continue;
     // Ưu tiên từ đơn (không phải câu dài) để luyện âm cuối sắc nét
     if (w.text.trim().includes(' ')) continue;
