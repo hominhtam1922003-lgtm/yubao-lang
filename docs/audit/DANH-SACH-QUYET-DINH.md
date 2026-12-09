@@ -1,14 +1,14 @@
 # DANH SÁCH QUYẾT ĐỊNH ĐANG CHỜ USER & GAIA CHỐT (TIỀN LƯỢT 11) — YUBAO LANG
 
 - **Người lập:** Tab N (Nghiên cứu / Đặc tả — **không sửa code, không tự quyết thay User/Gaia**).
-- **Ngày cập nhật / Ảnh chụp:** 09/12/2026 (~19:55, tại commit `3c5707c8`).
-- **Hồ sơ mở 2 mã mới cho Lượt 12:** [HO-SO-MO-MA-LUOT-12.md](HO-SO-MO-MA-LUOT-12.md) (`MỚI-12A`: 3 token `ɒ` trong `adaptiveLessonGenerator.ts:77,81`; `MỚI-12B`: ~52 vị trí văn hành chính ngoài `DT2-009` trên 5 file).
+- **Ngày cập nhật / Ảnh chụp:** 09/12/2026 (~20:05, sau biên bản Lượt 11 `f33e52b4` & đối chiếu local `0f828796`; trạng thái Tab N ghi tại [trang-thai/TAB-N.md](trang-thai/TAB-N.md)).
+- **Hồ sơ hỗ trợ Gaia Lượt 12:** [TIEU-CHI-KHEP-LUOT-12.md](TIEU-CHI-KHEP-LUOT-12.md) (13 mã giữ chờ Lượt 11) & [HO-SO-MO-MA-LUOT-12.md](HO-SO-MO-MA-LUOT-12.md) (2 mã đề xuất mở mới).
 
-> ### Đã chốt / Gỡ khỏi danh sách treo (Cập nhật Lượt 11)
-> 1. **Quyết định của Gaia — `DT2-012`, `YL-144`, `YL-147`: CHÍNH THỨC RÚT DIỆN HOÃN V2** *(xem chi tiết căn cứ & điều kiện mở lại ở Mục `Q9` bên dưới)*:
->    - **`YL-144` & `YL-147`:** bị chặn cứng bởi cổng hiệu chuẩn `D-08` (chưa có tập ≥ 300 bản thu người Việt chấm tay `κ ≥ 0,80`), cờ chấm F0 tự động `ENABLE_AUTO_F0_TONE_GRADING` đang khoá cứng `false` (`src/config/featureFlags.ts:14`).
->    - **`DT2-012`:** đã khoá cứng `allowLiveAiConversation = false` cho mọi nhóm tuổi (`src/services/ageBandPolicy.ts`, `YL-140`), phù hợp ngân sách 0 đồng `D-14` và an toàn trẻ em.
-> 2. **Chùm vá nối production tiền Lượt 11 đã hạ cánh:** `YL-156` (`6e301e58`), `YL-155` (`2a1ca562` + `404f027a`), `YL-146` (`787f0e49`), `YL-105` (`f19ce9ea`), `YL-154(b/c/d)` (`888799f5` + `404f027a`), `DT2-042` (`8531854f`), `YL-143` F0 manifest (`541b92a5`), `YL-111`/`DT2-020` (`377826d1`), `DT2-025` (`f44bf28f`), `DT2-026` (`d862ed16`), `YL-030` (`e61da982`), vá `domChaos` (`2735f1c2`) + ổn định full-suite (`f6e6cbb7`) + chuẩn bị PWA/TWA UI (`5d75a36f`).
+> ### Đã chốt / Gỡ khỏi danh sách treo (Cập nhật hậu Lượt 11 `f33e52b4` + `a028abc3`)
+> 1. **Nghiệm thu Lượt 11 (`f33e52b4`):** Gaia đã **ĐÓNG 9 mã** (`YL-023`, `YL-038`, `YL-048`, `YL-073`, `YL-100`, `YL-142`, `YL-145`, `DT2-027`, `DT2-042`).
+> 2. **Quyết định của Gaia — `DT2-012`, `YL-144`, `YL-147`: CHÍNH THỨC RÚT DIỆN HOÃN V2** *(chi tiết căn cứ & điều kiện mở lại ở Mục `Q9(A)` bên dưới)*.
+> 3. **`Q7` (`YL-011`) — ĐÃ ĐƯỢC CHỐT & VÁ XONG THEO TIÊU CHÍ LƯỢT 11:** Gaia cho giữ hàm `buyStreakFreezeWithGems` ở `srsEngine.ts` cho tương thích `DT2-071`, chỉ yêu cầu gỡ nút/handler & tooltip mua freeze — **Tab B đã hoàn tất ở `a028abc3`** → gỡ khỏi mục treo quyết định!
+> 4. **Chùm vá nối production cho Lượt 12 đã hạ cánh:** `YL-156` (`6e301e58`), `YL-155` (`2a1ca562` + `404f027a`), `YL-146` (`787f0e49`), `YL-105` (`f19ce9ea`), `YL-016` (`cc45c57c`), `DT2-021` (`87f3609e`), `YL-042` (`2735f1c2` + `da9ccd69`), `YL-111`/`DT2-020` (`377826d1` + `8478e872`), `DT2-025` (`f44bf28f`), `DT2-026` (`d862ed16`), `YL-030` (`e61da982`), `YL-143` F0 manifest (`541b92a5`).
 
 ---
 
@@ -78,14 +78,10 @@
 
 ---
 
-## PHẦN 2 — 4 QUYẾT ĐỊNH CỦA GAIA (NGHIỆM THU LƯỢT 11 & SỔ CÁI)
+## PHẦN 2 — QUYẾT ĐỊNH CỦA GAIA CHO LƯỢT 12 & SỔ CÁI
 
-### `Q7` — Đóng nốt `YL-011` (sau khi đã RÚT `DT2-061`/`DT2-062` & gỡ sạch UI Tim chết `966b8073`)
-- **Vấn đề:** UI 0 phạt ở cả 3 ngôn ngữ đã sạch 100%; chỉ còn 2 hàm gem sink cũ `DT2-071` (`buyHeartRefillWithGems` `srsEngine.ts:504` & `buyStreakFreezeWithGems` `:471`) bị giữ lại vì 2 test `wave2Cluster2Economy.test.ts:295, 311`.
-- **Các lựa chọn:**
-  - `[ ]` **A (`PA-1` triệt để):** Giao Tab A gỡ `buyHeartRefillWithGems`, đổi Freeze thành miễn phí tự cấp 1 lượt/tuần & cập nhật 2 test `DT2-071` ([HO-SO-YL-011-DT2-061-062.md](HO-SO-YL-011-DT2-061-062.md)).
-  - `[ ]` **B (`PA-2` nhanh):** Chỉ gỡ `buyHeartRefillWithGems` + cập nhật 1 dòng test, chấp nhận giữ đổi Freeze bằng Ngọc kiếm miễn phí (0 IAP) cho `12+`/`adult` → đóng `YL-011` ngay ở Lượt 11.
-- **Đề xuất của Tab N:** Chọn **A** nếu ưu tiên tuyệt đối `BAO-CAO-TONG-HOP` #4; chọn **B** để khép gọn ngay ở Lượt 11.
+### `Q7` — `YL-011` *(ĐÃ GIẢI QUYẾT — sẵn sàng đóng ở Lượt 12)*
+- **Kết quả:** Tại Lượt 11 (`f33e52b4`), Gaia đã chốt rõ phương án: cho phép giữ `buyStreakFreezeWithGems` trong `srsEngine.ts` (tương thích `DT2-071`), chỉ cần gỡ nút/handler mua freeze trên `AppShell.ts` và câu rủ mua ở `streakDisplayService.ts:87`. **Tab B đã hoàn tất ở `a028abc3`** (`yl011NoPenaltyUi` 4/4 + `wave2Cluster2Economy` 5/5 PASS) → đủ điều kiện đóng ở Lượt 12.
 
 ---
 
@@ -115,7 +111,21 @@
 
 ---
 
-### `Q10` — Chốt mở khoá nâng `SW_AUDIO_CACHE_NAME v3 → v4` ngay trong Lượt 11
-- **Vấn đề:** Các mục từng treo ở `Q10` cũ (`YL-156`, `YL-155`, `YL-146`) nay **đã được Tab A vá nối production đủ** (`2a1ca562`, `787f0e49`, `f8ed4293`). Thứ duy nhất còn chờ Gaia mở khoá để chốt bản phát hành V1 là nghiệm thu đóng chùm audio **`YL-048` + `DT2-016` + `YL-073`** trong Lượt 11 để Tab K nâng `SW_AUDIO_CACHE_NAME` từ `v3 → v4` (xả bản cache MP3 cũ trên máy người dùng đang dùng).
-- **Các lựa chọn:** `[ ]` **A** Ưu tiên kiểm đóng `YL-048` + `DT2-016` + `YL-073` đầu tiên trong Lượt 11 → báo Tab K bump `v4` ngay · `[ ]` **B** Chờ kiểm xong hết 24 mã Lượt 11 rồi mới bump `v4`.
-- **Đề xuất của Tab N:** Chọn **Lựa chọn A** (vì `DT2-016` đã có gói review vòng 3 `6592eb33`, `YL-073` 45/45 PASS, `YL-048` 780/780 strokes + 0 Latin).
+### `Q10` — Nhịp nâng `SW_AUDIO_CACHE_NAME v3 → v4` & mở 2 mã mới Lượt 12
+- **Hiện trạng sau Lượt 11 (`f33e52b4`):** **`YL-048` và `YL-073` ĐÃ ĐÓNG!** Chỉ còn đúng 1 file **`二` (`w-093`)** của `DT2-016` (Tab C chưa sinh lại). Đồng thời Tab N đã lập sẵn [HO-SO-MO-MA-LUOT-12.md](HO-SO-MO-MA-LUOT-12.md) cho 2 mã mới ghi nhận ở Lượt 11.
+- **Các lựa chọn:**
+  - `[ ]` **A (Khuyến nghị):** Cho **Tab K nâng `SW_AUDIO_CACHE_NAME v3 → v4` ngay** để đẩy bản live `yubao.online` khớp `YL-048`/`YL-073` trong hôm nay (nếu sau này Tab C sinh lại `二` `w-093` thì đổi sang `v5` hoặc đổi tên hash MP3 mới) + mở 2 mã mới ở Lượt 12 (`MỚI-12A` giao A, `MỚI-12B` giao A+B).
+  - `[ ]` **B:** Đợi Tab C sinh lại xong 1 file `二` (`DT2-016`) rồi mới nâng `v4` một lần duy nhất.
+- **Đề xuất của Tab N:** Chọn **Lựa chọn B** nếu Tab C sinh lại xong file `二` trong vòng 15 phút; ngược lại chọn **Lựa chọn A** để không trì hoãn deploy xanh lên `yubao.online`.
+
+---
+
+## PHẦN 3 — BẢNG PHỤ THUỘC VIỆC CHƯA KHÉP (ĐANG CHỜ AI · CHỜ CÁI GÌ)
+
+| Mục chưa khép | Đang chờ ai? | Chờ chính xác cái gì? |
+|---|---|---|
+| **Mở khoá CI Deploy Bước `#15`** | **Tab B + Tab K** | **Tab B:** sửa 1 dòng `ProfileScreen.ts:110` (`DT2-050`); **Tab K:** commit tách 3 test nặng chống timeout CI + vá `wave4BlockKGates.test.ts:61` + bump `SW_AUDIO_CACHE_NAME v4`. |
+| **Đưa `yubao.online` (`374328e`) khớp `HEAD` & gương (`89f8149`)** | **User + Tab K** | **User:** bấm **Pull & Push origin** sau khi CI hết điểm chặn; **Tab K:** xác nhận `qa:live` + đồng bộ gương chốt `qa:mirror --strict-sha`. |
+| **Khép `DT2-016` & `YL-143`** | **Tab C + Tab B + User** | **Tab C:** sinh lại file `二 w-093` (`DT2-016`) cho F0 rơi rõ trong lõi; **Tab B:** nối `f0-contours-s*.json` vào `SentenceToneBreakdown.ts:235` (`YL-143`); **User:** chạy `CHECKLIST-UAT.md` (19 kịch bản) trên iPhone & Android thật. |
+| **Hồ sơ nộp Store (`Q1–Q6`)** | **User** | Tick chọn `Q1–Q6` trong tài liệu này, xác nhận hộp thư `privacy@yubao.online`, vùng Firestore, tài khoản demo 0-2FA và bộ ảnh Store (`SPEC-ANH-STORE.md`). |
+| **Nghiệm thu Lượt 12 & gọn sổ cái** | **Gaia** | Kiểm 13 mã giữ chờ (`TIEU-CHI-KHEP-LUOT-12.md`) + 4 mã mới (`DT2-020/025/026`, `YL-030`), chốt `Q8` (8 mã) & `Q9(B)` (`YL-031/032`), mở 2 mã mới (`HO-SO-MO-MA-LUOT-12.md`). |
