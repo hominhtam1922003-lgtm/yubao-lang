@@ -137,3 +137,6 @@ Khi GitHub Pages ổn định trở lại và workflow `Deploy Yubao Lang to Git
 - Chọn `Người lớn (18+)` + `Tiếng Trung` → bấm `Vào Bài 1 ngay →` → vào thẳng `#/duo/unit/1/1?autostart=1` (`Bài 1`, 12 câu), nạp đủ `.ybc` và `/audio/teacher-7b4ffc5cd2e1.mp3` (`200`).
 - Trả lời câu `1/12` (`nǐ` / `你` → chọn `bạn`) → hiện phản hồi `Chính xác! +10 XP` → bấm `Tiếp tục (Enter)` → chuyển mượt sang câu `2/12` (`wǒ` / `我`, `Ngôi thứ nhất số ít`), `0` lỗi console / `0` lỗi HTTP `>= 400`.
 - **Gợi ý hoàn thiện tự động hoá CI (tùy chọn cho User):** thêm 2 GitHub Actions Secrets (`CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`) để mỗi lần `deploy-pages.yml` chạy sẽ tự động đồng bộ cùng 1 `./dist` lên cả GitHub Pages lẫn `yubao-lang-mirror.pages.dev`.
+
+### Nhật ký đồng bộ bản gương các đợt kế tiếp
+- **2026-12-09 18:17 (+07:00) — Sync #2 (`e54f997`):** upload tăng dần `73` tệp mới (`19.500/19.573` đã cache) trong `2,88s` → snapshot `https://9ada6b65.yubao-lang-mirror.pages.dev` (`https://yubao-lang-mirror.pages.dev`); `verify-live-deploy.mjs` **PASS** (`attempt 3/4`, `releaseId = yubao-lang-v12:e54f997`, `strokeFilesCount = 1590`, `audioFilesCount = 17837`, `wordsJsonStatus = 404`, `sampleAudioMp3Status = 200`). Bản gương đang đi trước bản chính `yubao.online` (`374328e`) và sẽ khớp `--strict-sha` ngay sau khi bản chính đẩy xong CI.
