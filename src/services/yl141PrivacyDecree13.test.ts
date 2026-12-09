@@ -194,6 +194,22 @@ describe('YL-141: Tuân thủ kỹ thuật Nghị định 13/2023/NĐ-CP', () =>
     const persistedSettings = await ensureSettings();
     expect(persistedSettings.privacyPolicyVersion).toBe(CURRENT_PRIVACY_POLICY_VERSION);
     expect(persistedSettings.privacyConsentAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+
+    // Kiểm chứng thêm luồng Email signup sau khi tick -> ghi privacyPolicyVersion & privacyConsentAt vào SettingsRecord
+    clearPrivacyConsentForTests();
+    await saveSettings({ privacyPolicyVersion: '', privacyConsentAt: '' });
+    openAuthModal({ initialTab: 'email', initialEmailMode: 'signup' });
+    const emCb = document.querySelector<HTMLInputElement>('[data-auth-consent-checkbox]')!;
+    emCb.checked = true;
+    emCb.dispatchEvent(new Event('change'));
+    document.querySelector<HTMLInputElement>('[data-em-email]')!.value = 'test-nd13@example.com';
+    document.querySelector<HTMLInputElement>('[data-em-pass]')!.value = 'Yubao2026!';
+    document.querySelector<HTMLButtonElement>('[data-em-submit]')!.click();
+    await new Promise((r) => setTimeout(r, 25));
+    expect(authMocks.signUpWithEmail).toHaveBeenCalledTimes(1);
+    const emSettings = await ensureSettings();
+    expect(emSettings.privacyPolicyVersion).toBe(CURRENT_PRIVACY_POLICY_VERSION);
+    expect(emSettings.privacyConsentAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
   });
 
   it('3. Vòng đời bản thu giọng (D-13 / YL-135): purgeAllRecordedBuffers() xoá sạch RAM & gọi revokeObjectURL; màn học gọi trong unmount cleanup', () => {
