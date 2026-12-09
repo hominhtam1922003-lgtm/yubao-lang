@@ -42,6 +42,11 @@ import {
   todayIsoDate,
   XP_BOOST_GEM_PRICE,
 } from '../services/srsEngine';
+import { clearSpeakingMute, isSpeakingMuted } from '../services/recorder';
+import {
+  previewStreakFreezeOnOpen,
+  reconcileStreakFreezeOnOpen,
+} from '../services/streakDisplayService';
 import { getHanziScriptMode, setHanziScriptMode } from '../utils/hanziScript';
 import { escapeHtml, safeHref } from '../utils/html';
 import { getYubaoScore } from '../services/yubaoScore';
@@ -114,7 +119,11 @@ export function renderAppShell(opts: {
   const dailyGoal = Math.max(25, (opts.settings.dailyGoalMinutes ?? 10) * 5);
   const goalPct = Math.min(100, Math.round((todayXp / Math.max(1, dailyGoal)) * 100));
   const boostSec = getXpBoostRemainingSec();
-  const weekCal = buildSevenDayStreakCalendar(opts.progress.activeDates ?? [], opts.progress.frozenDates ?? []);
+  const streakPreview = previewStreakFreezeOnOpen(opts.progress);
+  const effectiveStreak = streakPreview.effectiveStreak;
+  const effectiveFreezesLeft = streakPreview.effectiveFreezesLeft;
+  const weekCal = buildSevenDayStreakCalendar(opts.progress.activeDates ?? [], streakPreview.effectiveFrozenDates);
+  const speakingMuted = isSpeakingMuted();
   const dailyQuests = getDailyAcademyQuests(todayXp, dailyGoal);
   const isDark = opts.settings.theme === 'dark';
 
@@ -190,7 +199,7 @@ export function renderAppShell(opts: {
           <a href="#/ja/path" class="ac-mobile-lang ${lang === 'ja' ? 'is-active' : ''}">日</a>
         </div>
         <div class="ac-mobile-stats">
-          <span class="ac-stat-chip" style="padding:4px 7px;font-size:13px;" title="Chuỗi ngày">${NAV_ICONS.flame}<span>${opts.progress.streak}</span></span>
+          <span class="ac-stat-chip" data-streak-chip="mobile" style="padding:4px 7px;font-size:13px;" title="Chuỗi ngày">${NAV_ICONS.flame}<span data-streak-value="mobile">${effectiveStreak}</span></span>
           <span class="ac-stat-chip" style="padding:4px 7px;font-size:13px;" title="Ngọc">${NAV_ICONS.gem}<span>${gems.toLocaleString('en-US')}</span></span>
           ${
             auth.kind !== 'signed-in'
@@ -254,10 +263,18 @@ export function renderAppShell(opts: {
 
         <aside class="ac-rail" aria-label="Tiến độ & Nhiệm vụ">
           <div class="ac-stats-bar">
-            <span class="ac-stat-chip" title="Chuỗi ngày học liên tiếp">${NAV_ICONS.flame}<span>${opts.progress.streak}</span></span>
-            <span class="ac-stat-chip" title="Bảo vệ chuỗi ngày (giữ chuỗi nếu bỏ lỡ 1 ngày)">${NAV_ICONS.freeze}<span>${opts.progress.freezesLeft}</span></span>
+            <span class="ac-stat-chip" data-streak-chip="rail" title="Chuỗi ngày học liên tiếp">${NAV_ICONS.flame}<span data-streak-value="rail">${effectiveStreak}</span></span>
+            <span class="ac-stat-chip" data-freeze-chip title="${escapeHtml(streakPreview.freezeTooltipVi)}">${NAV_ICONS.freeze}<span data-freeze-count>${effectiveFreezesLeft}</span></span>
             <span class="ac-stat-chip" title="Ngọc học tập">${NAV_ICONS.gem}<span>${gems.toLocaleString('en-US')}</span></span>
           </div>
+          ${
+            speakingMuted
+              ? `<div class="ac-rail-card" data-speaking-muted-banner style="padding:10px 12px;background:var(--ac-gold-soft);border-color:rgba(245,158,11,0.45);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                  <span style="font-size:12px;font-weight:700;color:var(--ac-ink);">🔇 Đang tạm tắt bài nói (1 giờ)</span>
+                  <button type="button" class="btn btn-sm btn-soft" data-unmute-speaking style="padding:4px 9px;font-size:11.5px;">Bật lại ngay</button>
+                </div>`
+              : ''
+          }
 
           ${
             auth.kind !== 'signed-in'
@@ -333,7 +350,7 @@ export function renderAppShell(opts: {
             </div>
             <div style="font-size:12.5px;color:var(--ac-muted);display:flex;justify-content:space-between;margin-bottom:12px;">
               <span>${todayXp > dailyGoal ? `Vượt mục tiêu (+${todayXp - dailyGoal} XP)` : goalPct >= 100 ? 'Đạt mục tiêu hôm nay' : `Hoàn thành ${goalPct}%`}</span>
-              ${boostSec > 0 ? `<strong style="color:var(--ac-gold-deep);">XP ×2 · ${Math.ceil(boostSec / 60)}p</strong>` : `<span>${opts.progress.streak} ngày liên tiếp</span>`}
+              ${boostSec > 0 ? `<strong style="color:var(--ac-gold-deep);">XP ×2 · ${Math.ceil(boostSec / 60)}p</strong>` : `<span data-streak-value="goal">${effectiveStreak} ngày liên tiếp</span>`}
             </div>
             <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:14px;">
               ${weekCal
@@ -371,7 +388,7 @@ export function renderAppShell(opts: {
                 <strong data-gem-shop-balance style="color:var(--ac-sky-deep);">${opts.progress.gems} Ngọc</strong>
               </div>
               ${
-                opts.progress.freezesLeft < MAX_STREAK_FREEZES
+                effectiveFreezesLeft < MAX_STREAK_FREEZES
                   ? `<button type="button" class="btn btn-sm btn-soft" data-buy-freeze style="width:100%;margin-top:4px;">Mua Bảo vệ chuỗi (${STREAK_FREEZE_GEM_PRICE} Ngọc)</button>`
                   : ''
               }
@@ -532,6 +549,14 @@ export function renderAppShell(opts: {
       }
     });
   });
+
+  opts.root.querySelector('[data-unmute-speaking]')?.addEventListener('click', () => {
+    clearSpeakingMute();
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  });
+  if (streakPreview.willConsumeFreeze || opts.progress.streak !== effectiveStreak) {
+    void reconcileStreakFreezeOnOpen();
+  }
 
   return opts.root.querySelector('[data-shell-body]') as HTMLElement;
 }

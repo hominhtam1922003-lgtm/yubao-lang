@@ -212,7 +212,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                 <h2 style="margin:3px 0 3px;font-size:21px;font-weight:800;color:#FFFFFF;">${escapeHtml(f0Course.stageTitleVi)}</h2>
                 <div style="font-size:13.5px;opacity:0.95;">${escapeHtml(f0Course.stageSubtitleVi)}</div>
                 <div style="margin-top:10px;height:7px;max-width:240px;border-radius:999px;background:rgba(255,255,255,0.28);overflow:hidden;">
-                  <div style="height:100%;width:${f0Gate.mainPathUnlocked && f0Pct === 0 ? 100 : f0Pct}%;background:#FFFFFF;border-radius:999px;"></div>
+                  <div data-f0-progress-bar data-f0-pct="${f0Pct}" style="height:100%;width:${f0Pct}%;background:#FFFFFF;border-radius:999px;"></div>
                 </div>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -449,7 +449,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
               {
                 key: `u${u.id}:chest`,
                 iconSvg: NODE_SVG.chest,
-                label: chestSet.has(u.id) ? 'Đã nhận thưởng' : 'Rương XP ×2',
+                label: chestSet.has(u.id) ? 'Đã nhận thưởng' : 'Rương Ngọc & Boost ×2',
                 sub: chestSet.has(u.id) ? '+25 Ngọc' : 'Xong 1 mục để mở',
                 chestUnitId: u.id,
                 chestUnlocked: (coreGroupDone ? 1 : 0) + (doneSet.has(`u${u.id}:story`) ? 1 : 0) + (doneSet.has(`u${u.id}:radio`) ? 1 : 0) >= 1 && !chestSet.has(u.id),

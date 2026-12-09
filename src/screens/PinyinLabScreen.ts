@@ -342,6 +342,8 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
   let tpScore = 0;
   let tpAnswered: { picked: string; ok: boolean } | null = null;
   let tpDone = false;
+  let tpXpAwarded = 0;
+  let tpCoins = 0;
 
   // Single Tone quiz (10 câu, gồm cả thanh nhẹ!)
   const toneEligible = allWords.filter((w) => Boolean(w.audio) && Boolean(w.pinyin));
@@ -351,6 +353,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
   let quizAnswered: { picked: number; ok: boolean } | null = null;
   let quizDone = false;
   let quizCoins = 0;
+  let quizXpAwarded = 0;
   let disposed = false;
 
   const scheduleAfter = (fn: () => void, ms: number) => {
@@ -392,6 +395,8 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
     tpScore = 0;
     tpAnswered = null;
     tpDone = false;
+    tpXpAwarded = 0;
+    tpCoins = 0;
     tab = 'tone-pairs';
     render();
     if (tpQuiz[0]) {
@@ -419,6 +424,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
     quizAnswered = null;
     quizDone = false;
     quizCoins = 0;
+    quizXpAwarded = 0;
     tab = 'quiz';
     render();
     if (quizItems[0]) {
@@ -713,7 +719,8 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
         mainHtml = `
           <section class="clay-card" style="padding:28px;text-align:center;max-width:540px;margin:0 auto;">
             <div style="margin-bottom:10px;"><span class="yw-room-pill">Hoàn thành</span></div>
-            <h2 style="margin:0 0 12px;font-size:21px;">Hoàn thành Luyện Cặp Thanh Điệu · Đúng ${tpScore}/${tpQuiz.length}</h2>
+            <h2 style="margin:0 0 8px;font-size:21px;">Hoàn thành Luyện Cặp Thanh Điệu · Đúng ${tpScore}/${tpQuiz.length}</h2>
+            <p data-lab-xp-summary style="font-size:15.5px;font-weight:700;color:var(--ac-ink-2);margin:0 0 14px;">+${tpXpAwarded} XP${tpCoins > 0 ? ` · +${tpCoins} Ngọc` : ''}</p>
             <button type="button" class="btn btn-comm" data-py-start-tp>Luyện thêm 8 cặp mới</button>
           </section>
         `;
@@ -767,7 +774,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
         <section class="clay-card" style="padding:28px;text-align:center;max-width:560px;margin:0 auto;">
           <div style="margin-bottom:10px;"><span class="yw-room-pill">Hoàn thành</span></div>
           <h2 style="margin:0 0 8px;font-size:22px;">Hoàn thành Thử thách Thanh điệu</h2>
-          <p style="font-size:16px;font-weight:700;color:var(--ac-ink-2);margin:0 0 18px;">Đúng ${quizScore}/${quizItems.length} câu (${pct}%) · +${quizScore * 5} XP ${quizCoins > 0 ? `· +${quizCoins} Ngọc` : ''}</p>
+          <p data-lab-xp-summary style="font-size:16px;font-weight:700;color:var(--ac-ink-2);margin:0 0 18px;">Đúng ${quizScore}/${quizItems.length} câu (${pct}%) · +${quizXpAwarded} XP ${quizCoins > 0 ? `· +${quizCoins} Ngọc` : ''}</p>
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
             <button type="button" class="btn btn-comm" data-py-start-quiz>Chơi lại 10 câu mới</button>
             <a href="#/path" class="btn btn-soft">Về Lộ trình</a>
@@ -949,13 +956,16 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
       if (tpIdx + 1 >= tpQuiz.length) {
         tpDone = true;
         confetti({ particleCount: 55, spread: 60, origin: { y: 0.65 } });
-        await recordStudyActivity({
+        const beforeTp = await ensureProgress();
+        const afterTp = await recordStudyActivity({
           xpEarned: tpScore > 0 ? Math.max(15, tpScore * 6) : 0,
           gemsEarned: tpScore > 0 ? undefined : 0,
           skill: 'nghe',
           source: 'lab',
           activityKey: 'lab:pinyin-tonepair',
-        }).catch(() => {});
+        }).catch(() => beforeTp);
+        tpXpAwarded = Math.max(0, afterTp.xp - beforeTp.xp);
+        tpCoins = Math.max(0, getGems(afterTp) - getGems(beforeTp));
         if (tpScore > 0) {
           const acc = tpQuiz.length > 0 ? Math.round((tpScore / tpQuiz.length) * 100) : 0;
           recordDailyQuestProgress({ symbols: tpScore, highAcc: acc >= 90 ? 1 : 0 });
@@ -1026,6 +1036,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
           const acc = quizItems.length > 0 ? Math.round((quizScore / quizItems.length) * 100) : 0;
           recordDailyQuestProgress({ symbols: quizScore, highAcc: acc >= 90 ? 1 : 0 });
         }
+        quizXpAwarded = Math.max(0, after.xp - before.xp);
         quizCoins = Math.max(0, getGems(after) - getGems(before));
         render();
         return;

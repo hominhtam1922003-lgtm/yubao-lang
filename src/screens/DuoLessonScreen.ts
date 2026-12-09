@@ -486,7 +486,10 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   let peekToken: { hanzi: string; pinyin: string; vi: string; audio?: string } | null = null;
   const startedAt = Date.now();
   const sessionTracker = createStudySessionTracker(settings);
-  const boostMult = getXpBoostMultiplier();
+  let supportAutoPinyin = false;
+  const initialBoostMult = getXpBoostMultiplier();
+  const getEffectiveBoostMult = (): number => Math.max(initialBoostMult, getXpBoostMultiplier());
+  let lastQuestionXp = 0;
 
   // State cho match-pairs
   let mpLeftOrder: { id: string; hanzi: string; pinyin: string; audio?: string }[] = [];
@@ -811,10 +814,9 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         seenAnswerRetry: isSeenAnswerRetry,
       });
     }
-    // Chỉ tự hỗ trợ bật Pinyin khi người học CHƯA ghim lựa chọn tay (không bao giờ đè người đã tắt tay — YL-014)
-    if (brainRes.band === 'support' && !isLegendary && userPinnedPinyin === null) {
-      showPinyin = true;
-    }
+    // Chỉ tự hỗ trợ bật Pinyin khi người học CHƯA ghim lựa chọn tay (YL-014 + DT2-081)
+    // Không chốt cứng `showPinyin = true` tới hết phiên — khi rời band support sẽ tự trả lại trạng thái ban đầu!
+    supportAutoPinyin = brainRes.band === 'support' && !isLegendary && userPinnedPinyin === null;
     reviewLog.push({
       badge: isSeenAnswerRetry ? `${q.badge} · Đã xem đáp án` : q.badge,
       title: formatHanziForDisplay(q.sentenceHanzi ?? q.hanzi ?? q.promptVi),
@@ -840,7 +842,9 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         combo += 1;
         maxCombo = Math.max(maxCombo, combo);
         const basePts = combo >= 3 ? 15 : 10;
-        earnedXp += basePts * (isLegendary ? 2 : 1) * boostMult;
+        const pts = basePts * (isLegendary ? 2 : 1) * getEffectiveBoostMult();
+        lastQuestionXp = pts;
+        earnedXp += pts;
         audioService.playSfx(combo >= 3 ? 'cheer' : 'ok');
         const fsrsTargetId = q.mistakeId ?? q.sourceWord?.id;
         if (fsrsTargetId && (q.mistakeId || q.isFsrsDue)) {
@@ -903,7 +907,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           });
         }
       }
-      if (!q.isRetry && opts.mode !== 'placement') {
+      if (!q.isRetry && opts.mode !== 'placement' && !(q.kind === 'quick-speak' && isSpeakingMuted())) {
         queue.push({
           ...q,
           id: `${q.id}-retry`,
@@ -1017,7 +1021,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     const acc = totalDenominator > 0 ? Math.round((correctCount / totalDenominator) * 100) : 0;
     const elapsedSec = Math.max(5, Math.round((Date.now() - startedAt) / 1000));
     const minStr = `${Math.floor(elapsedSec / 60)}:${String(elapsedSec % 60).padStart(2, '0')}`;
-    const totalXp = Math.max(15, earnedXp + (acc === 100 && skippedCount === 0 && attemptCount > 0 ? 20 * boostMult : 0));
+    const finalBoostMult = getEffectiveBoostMult();
+    const totalXp = Math.max(15, earnedXp + (acc === 100 && skippedCount === 0 && attemptCount > 0 ? 20 * finalBoostMult : 0));
 
     let placementUnlockedStage = 1;
     let boostUnlocked = false;
@@ -1179,7 +1184,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
 
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;">
           <div style="padding:16px 10px;border-radius:16px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.35);">
-            <div style="font-size:11.5px;font-weight:800;color:var(--ac-gold-deep);text-transform:uppercase;">Tổng XP ${boostMult > 1 ? '(×2)' : ''}</div>
+            <div style="font-size:11.5px;font-weight:800;color:var(--ac-gold-deep);text-transform:uppercase;">Tổng XP ${finalBoostMult > 1 ? '(×2)' : ''}</div>
             <div style="font-size:26px;font-weight:800;color:var(--ac-ink);margin-top:2px;">+${totalXp}</div>
           </div>
           <div style="padding:16px 10px;border-radius:16px;background:var(--ac-brand-soft);border:1.5px solid rgba(16,185,129,0.35);">
@@ -1453,17 +1458,19 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       !q.isNewWord &&
       q.kind !== 'listen-meaning' &&
       q.kind !== 'meaning-to-hanzi';
+    const effectiveTogglePy =
+      userPinnedPinyin !== null
+        ? userPinnedPinyin
+        : isToneQuiz
+          ? false
+          : supportAutoPinyin
+            ? true
+            : showPinyin && !q.hidePinyinBeforeAnswer && !hideByNewMode;
     const effectiveShowPy = feedback
       ? true
       : isPlacement
         ? !q.hidePinyinBeforeAnswer
-        : !showPinyin
-          ? false
-          : isToneQuiz
-            ? false
-            : userPinnedPinyin === true
-              ? true
-              : !q.hidePinyinBeforeAnswer && !hideByNewMode;
+        : effectiveTogglePy;
     const retryBanner = q.isRetry
       ? `<div style="padding:10px 14px;border-radius:14px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.4);font-size:13.5px;font-weight:700;color:var(--ac-gold-deep);margin-bottom:14px;">Ôn lại câu vừa nhầm — hoàn thành đúng để ghi nhớ chắc chắn.</div>`
       : '';
@@ -1878,20 +1885,21 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     }
 
     const boostSec = getXpBoostRemainingSec();
+    const effBoostMult = getEffectiveBoostMult();
     shell.body.innerHTML = `
       <div class="ac-question-stage">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="yw-hearts-pill" title="Tim luyện tập">${heartsHtml}</span>
             <span class="yw-room-pill" data-session-limit-chip title="Giới hạn phiên học mềm theo nhóm tuổi">Phiên ${sessionTracker.limitMinutes}p</span>
-            ${boostSec > 0 ? `<span class="yw-combo-pill">XP ×2 · ${Math.ceil(boostSec / 60)}p</span>` : ''}
+            ${effBoostMult > 1 ? `<span class="yw-combo-pill" data-xp-boost-pill>XP ×2${boostSec > 0 ? ` · ${Math.ceil(boostSec / 60)}p` : ' · phiên này'}</span>` : ''}
             ${combo >= 2 ? `<span class="yw-combo-pill">Combo ×${combo}</span>` : ''}
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             ${
               !isLegendary && !isPlacement
-                ? `<button type="button" class="btn btn-sm ${showPinyin ? 'btn-comm' : 'btn-soft'}" data-duo-toggle-py>
-                    Pinyin: ${showPinyin ? 'Bật' : 'Tắt'}
+                ? `<button type="button" class="btn btn-sm ${effectiveTogglePy ? 'btn-comm' : 'btn-soft'}" data-duo-toggle-py>
+                    Pinyin: ${effectiveTogglePy ? 'Bật' : 'Tắt'}
                   </button>`
                 : isPlacement
                   ? `<span class="yw-room-pill is-sky">Xếp cấp · Chấm chuẩn</span>`
@@ -2042,7 +2050,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                         ? 'Thử nghe lại nhé!'
                         : 'Xem lại đáp án nhé'
               }</strong>
-              ${feedback.ok && !feedback.seenRetry && !isPreschool ? `<span style="padding:2px 9px;border-radius:999px;background:rgba(255,255,255,0.6);font-size:12.5px;font-weight:800;">+${(combo >= 3 ? 15 : 10) * (isLegendary ? 2 : 1) * boostMult} XP</span>` : ''}
+              ${feedback.ok && !feedback.seenRetry && !isPreschool ? `<span data-feedback-xp style="padding:2px 9px;border-radius:999px;background:rgba(255,255,255,0.6);font-size:12.5px;font-weight:800;">+${lastQuestionXp} XP</span>` : ''}
             </div>
             <div data-feedback-msg style="font-size:14.5px;font-weight:600;">${escapeHtml(adaptedFeedbackMsg.simpleVi)}</div>
             ${
@@ -2127,9 +2135,11 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
 
     // Core Bindings
     shell.body.querySelector('[data-duo-toggle-py]')?.addEventListener('click', () => {
-      showPinyin = !showPinyin;
-      userPinnedPinyin = showPinyin;
-      void saveSettings({ pinyinMode: showPinyin ? 'all' : 'off' });
+      const nextVal = !effectiveTogglePy;
+      showPinyin = nextVal;
+      userPinnedPinyin = nextVal;
+      supportAutoPinyin = false;
+      void saveSettings({ pinyinMode: nextVal ? 'all' : 'off' });
       render();
     });
 
@@ -2470,6 +2480,10 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     shell.body.querySelector('[data-duo-speak-skip]')?.addEventListener('click', () => {
       skippedCount += 1;
       snoozeSpeakingExercises(60);
+      // DT2-083: lọc bỏ ngay toàn bộ câu nói còn lại trong chính phiên đang chạy!
+      for (let k = queue.length - 1; k > qIdx; k--) {
+        if (queue[k].kind === 'quick-speak') queue.splice(k, 1);
+      }
       goNext();
     });
   };
@@ -2487,9 +2501,11 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     const tag = document.activeElement?.tagName;
     const typingInField = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
     if (!typingInField && !isLegendary && !isPlacement && (e.key === 'p' || e.key === 'P')) {
-      showPinyin = !showPinyin;
-      userPinnedPinyin = showPinyin;
-      void saveSettings({ pinyinMode: showPinyin ? 'all' : 'off' });
+      const nextVal = userPinnedPinyin !== null ? !userPinnedPinyin : !(showPinyin || supportAutoPinyin);
+      showPinyin = nextVal;
+      userPinnedPinyin = nextVal;
+      supportAutoPinyin = false;
+      void saveSettings({ pinyinMode: nextVal ? 'all' : 'off' });
       render();
       return;
     }

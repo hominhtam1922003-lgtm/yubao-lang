@@ -109,6 +109,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
   let asmAnswered: { picked: string; ok: boolean } | null = null;
   let asmDone = false;
   let asmCoins = 0;
+  let asmXpAwarded = 0;
 
   // Đấu trường Lookalikes (8 câu)
   interface LookalikeQ {
@@ -147,6 +148,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
     asmAnswered = null;
     asmDone = false;
     asmCoins = 0;
+    asmXpAwarded = 0;
     activeTab = 'assemble';
     render();
   };
@@ -344,7 +346,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
           <section class="clay-card" style="padding:28px;text-align:center;max-width:560px;margin:0 auto;">
             <span class="yw-room-pill" style="margin-bottom:12px;">Hoàn thành</span>
             <h2 style="margin:0 0 8px;font-size:22px;">Hoàn thành Ghép Mảnh Hán Tự</h2>
-            <p style="font-size:16px;font-weight:700;color:var(--ac-ink-2);margin:0 0 18px;">Đúng ${asmScore}/${asmQuiz.length} câu (${pct}%) · +${asmScore * 6} XP ${asmCoins > 0 ? `· +${asmCoins} Ngọc` : ''}</p>
+            <p data-lab-xp-summary style="font-size:16px;font-weight:700;color:var(--ac-ink-2);margin:0 0 18px;">Đúng ${asmScore}/${asmQuiz.length} câu (${pct}%) · +${asmXpAwarded} XP ${asmCoins > 0 ? `· +${asmCoins} Ngọc` : ''}</p>
             <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
               <button type="button" class="btn btn-comm" data-hl-start-asm>Chơi bộ 8 câu mới</button>
               <button type="button" class="btn btn-soft" data-hl-tab="radicals">Về kho Bộ thủ</button>
@@ -676,6 +678,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
           const acc = asmQuiz.length > 0 ? Math.round((asmScore / asmQuiz.length) * 100) : 0;
           recordDailyQuestProgress({ symbols: asmScore, highAcc: acc >= 90 ? 1 : 0 });
         }
+        asmXpAwarded = Math.max(0, after.xp - before.xp);
         asmCoins = Math.max(0, getGems(after) - getGems(before));
         render();
         return;

@@ -71,7 +71,7 @@ import {
   speakLangText,
   stopLangSpeech,
 } from '../services/langSpeech';
-import { activateXpBoost, getXpBoostMultiplier } from '../services/mistakeBank';
+import { activateXpBoost, getXpBoostMultiplier, getXpBoostRemainingSec } from '../services/mistakeBank';
 import {
   createShadowRecorder,
   isSpeakingMuted,
@@ -453,7 +453,11 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   const reviewLog: Array<{ ok: boolean; title: string; answer: string }> = [];
   const startedAt = Date.now();
   const sessionTracker = createStudySessionTracker(settings);
-  const boostMult = getXpBoostMultiplier();
+  let supportAutoHints = false;
+  const initialBoostMult = getXpBoostMultiplier();
+  const getEffectiveBoostMult = (): number => Math.max(initialBoostMult, getXpBoostMultiplier());
+  let boostUnlocked = false;
+  let lastQuestionXp = 0;
 
   let mpLeft: { id: string; target: string; reading?: string; phonetic?: string }[] = [];
   let mpRight: { id: string; vi: string }[] = [];
@@ -728,10 +732,9 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         seenAnswerRetry: isSeenAnswerRetry,
       });
     }
-    // Chỉ tự hỗ trợ bật gợi ý khi người học CHƯA ghim lựa chọn tay (không bao giờ đè người đã tắt tay — YL-014)
-    if (brainRes.band === 'support' && !isLegendary && userPinnedHints === null) {
-      showHints = true;
-    }
+    // Chỉ tự hỗ trợ bật gợi ý khi người học CHƯA ghim lựa chọn tay (YL-014 + DT2-081)
+    // Không chốt cứng `showHints = true` tới hết phiên — khi rời band support sẽ tự trả lại trạng thái ban đầu!
+    supportAutoHints = brainRes.band === 'support' && !isLegendary && userPinnedHints === null;
     const isHardBirdbrain = combo >= 4 || brainRes.band === 'challenge';
     if (ok) {
       activePromptHint = null;
@@ -751,7 +754,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         if (opts.mode === 'placement' && q.stageLevel) {
           placementStageCorrect[q.stageLevel] = (placementStageCorrect[q.stageLevel] ?? 0) + 1;
         }
-        const pts = (isHardBirdbrain ? 20 : combo >= 3 ? 15 : 10) * (isLegendary ? 2 : 1) * boostMult;
+        const pts = (isHardBirdbrain ? 20 : combo >= 3 ? 15 : 10) * (isLegendary ? 2 : 1) * getEffectiveBoostMult();
+        lastQuestionXp = pts;
         earnedXp += pts;
         audioService.playSfx(combo >= 3 ? 'cheer' : 'ok');
         const fsrsTargetId = q.sourceWord?.id ?? q.answer;
@@ -796,7 +800,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           diagTag,
         });
       }
-      if (!q.isRetry && opts.mode !== 'placement') {
+      if (!q.isRetry && opts.mode !== 'placement' && !(q.kind === 'quick-speak' && isSpeakingMuted())) {
         queue.push({ ...q, id: `${q.id}-retry`, badge: 'Ôn lại (đã xem đáp án)', isRetry: true, seenAnswer: true });
       }
       const coach = buildLangMistakeCoach({
@@ -892,7 +896,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     const acc = attemptCount > 0 ? Math.round((correctCount / attemptCount) * 100) : 0;
     const elapsedSec = Math.max(5, Math.round((Date.now() - startedAt) / 1000));
     const minStr = `${Math.floor(elapsedSec / 60)}:${String(elapsedSec % 60).padStart(2, '0')}`;
-    const totalXp = Math.max(25, earnedXp + (acc === 100 && attemptCount > 0 ? 15 * boostMult : 0));
+    const finalBoostMult = getEffectiveBoostMult();
+    const totalXp = Math.max(25, earnedXp + (acc === 100 && attemptCount > 0 ? 15 * finalBoostMult : 0));
     let coinsDelta = 0;
 
     if (!recordedSummary) {
@@ -903,7 +908,10 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         markLangStepDone(lang, `u${unit.id}:s${stepIndex}`);
         saveLangActiveStage(lang, unit.stage);
         if (acc >= 90) recordDailyQuestProgress({ highAcc: 1 });
-        if (stepIndex >= totalSteps) activateXpBoost(15, { source: 'legendary' });
+        if (stepIndex >= totalSteps && getXpBoostRemainingSec() === 0) {
+          const until = activateXpBoost(15, { source: 'legendary' });
+          if (until) boostUnlocked = true;
+        }
         for (const w of buildLangMicroLessons(unit, stageExtraWords, lang)[stepIndex - 1]?.words ?? []) {
           await addCardToSrs({
             itemId: w.id,
@@ -918,7 +926,10 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       } else if (opts.mode === 'legendary') {
         markLangLegendaryDone(lang, unit.id, { highAcc: acc >= 90 });
         saveLangActiveStage(lang, unit.stage);
-        activateXpBoost(15, { source: 'legendary' });
+        if (getXpBoostRemainingSec() === 0) {
+          const until = activateXpBoost(15, { source: 'legendary' });
+          if (until) boostUnlocked = true;
+        }
       } else if (opts.mode === 'placement') {
         placedStageResult = computePlacedStageFromScores(placementStageCorrect);
         const priorUnits = course.units.filter((u) => u.stage < placedStageResult);
@@ -987,9 +998,15 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           }
         </p>
 
+        ${
+          boostUnlocked
+            ? `<div data-xp-boost-banner style="padding:12px 16px;border-radius:14px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.45);font-weight:800;font-size:13.5px;color:var(--ac-gold-deep);margin-bottom:18px;">Kích hoạt XP Boost ×2 trong 15 phút — tiếp tục học ngay để nhân đôi điểm thưởng.</div>`
+            : ''
+        }
+
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;">
           <div style="padding:15px 10px;border-radius:16px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.35);">
-            <div style="font-size:11.5px;font-weight:800;color:var(--ac-gold-deep);">TỔNG XP</div>
+            <div style="font-size:11.5px;font-weight:800;color:var(--ac-gold-deep);">TỔNG XP ${finalBoostMult > 1 ? '(×2)' : ''}</div>
             <div style="font-size:25px;font-weight:800;color:var(--ac-ink);">+${totalXp}</div>
           </div>
           <div style="padding:15px 10px;border-radius:16px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);">
@@ -1245,14 +1262,18 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     shell.setProgress(pct, `${qIdx + 1}/${queue.length}`);
     // Mini-Birdbrain Adaptive Hard Mode: chỉ ẩn gợi ý ở cấp >= 2 để người mới Cấp 1 luôn giữ Pinyin/Furigana/IPA
     const isHardBirdbrain = combo >= 4 && !q.isRetry && unit.stage >= 2 && userPinnedHints !== true;
+    const effectiveToggleHints =
+      userPinnedHints !== null
+        ? userPinnedHints
+        : supportAutoHints
+          ? true
+          : showHints && !q.hideHintsBeforeAnswer && !isHardBirdbrain;
     const effHints =
       userPinnedHints !== null
         ? userPinnedHints
         : feedback
           ? true
-          : !showHints
-            ? false
-            : !q.hideHintsBeforeAnswer && !isHardBirdbrain;
+          : effectiveToggleHints;
 
     let bodyHtml = '';
 
@@ -1475,19 +1496,22 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       `;
     }
 
+    const boostSec = getXpBoostRemainingSec();
+    const effBoostMult = getEffectiveBoostMult();
     shell.body.innerHTML = `
       <div class="ac-question-stage">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="yw-hearts-pill">${isChildProfile || agePolicy.disableHeartsPenalty || opts.mode === 'placement' || opts.mode === 'recover-heart' ? (isPreschool ? '★ Học vui không phạt' : 'Không trừ Tim') : `${hearts}/${maxHearts} Tim`}</span>
             <span class="yw-room-pill" data-session-limit-chip>Phiên ${sessionTracker.limitMinutes}p</span>
+            ${effBoostMult > 1 ? `<span class="yw-combo-pill" data-xp-boost-pill>XP ×2${boostSec > 0 ? ` · ${Math.ceil(boostSec / 60)}p` : ' · phiên này'}</span>` : ''}
             ${combo >= 2 ? `<span class="yw-combo-pill">Combo ×${combo}</span>` : ''}
             ${isHardBirdbrain ? `<span class="yw-room-pill is-legendary">Thử thách nâng cao ×2 XP</span>` : ''}
           </div>
           ${
             !isLegendary && !isPlacement
-              ? `<button type="button" class="btn btn-sm ${showHints ? 'btn-comm' : 'btn-soft'}" data-ls-hints>
-                  ${lang === 'en' ? 'IPA' : 'Phiên âm'}: ${showHints ? 'Bật' : 'Tắt'}
+              ? `<button type="button" class="btn btn-sm ${effectiveToggleHints ? 'btn-comm' : 'btn-soft'}" data-ls-hints>
+                  ${lang === 'en' ? 'IPA' : 'Phiên âm'}: ${effectiveToggleHints ? 'Bật' : 'Tắt'}
                 </button>`
               : isPlacement
                 ? `<span class="yw-room-pill is-sky">Xếp cấp · Chấm chuẩn</span>`
@@ -1550,6 +1574,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                       ? 'Thử nghe lại nhé!'
                       : 'Xem lại đáp án nhé'
             }</strong>
+            ${feedback.ok && !feedback.seenRetry && !isPreschool ? `<span data-feedback-xp style="margin-left:8px;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,0.6);font-size:12.5px;font-weight:800;">+${lastQuestionXp} XP</span>` : ''}
             <div data-feedback-msg style="font-size:14.5px;font-weight:600;margin-top:3px;">${escapeHtml(adaptedFeedbackMsg.simpleVi)}</div>
             ${adaptedCoach ? `<div data-feedback-coach style="margin-top:8px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.78);color:#0F172A;font-size:13px;font-weight:600;">${escapeHtml(adaptedCoach.simpleVi)}</div>` : ''}
             ${renderLearnMoreDetailsHtml(deeperNote, ageBand, escapeHtml)}
@@ -1635,9 +1660,11 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     });
 
     shell.body.querySelector('[data-ls-hints]')?.addEventListener('click', () => {
-      showHints = !showHints;
-      userPinnedHints = showHints;
-      setLangHintsPreference(lang, showHints);
+      const nextVal = !effectiveToggleHints;
+      showHints = nextVal;
+      userPinnedHints = nextVal;
+      supportAutoHints = false;
+      setLangHintsPreference(lang, nextVal);
       render();
     });
     shell.body.querySelectorAll<HTMLElement>('[data-kids-speak-prompt]').forEach((b) => {
@@ -1922,6 +1949,10 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     );
     shell.body.querySelector('[data-ls-spskip]')?.addEventListener('click', () => {
       snoozeSpeakingExercises(60);
+      // DT2-083: lọc bỏ ngay toàn bộ câu nói còn lại trong chính phiên đang chạy!
+      for (let k = queue.length - 1; k > qIdx; k--) {
+        if (queue[k].kind === 'quick-speak') queue.splice(k, 1);
+      }
       goNext();
     });
   };
@@ -1946,9 +1977,11 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       return;
     }
     if (!typing && !isLegendary && !isPlacement && (e.key === 'p' || e.key === 'P')) {
-      showHints = !showHints;
-      userPinnedHints = showHints;
-      setLangHintsPreference(lang, showHints);
+      const nextVal = userPinnedHints !== null ? !userPinnedHints : !(showHints || supportAutoHints);
+      showHints = nextVal;
+      userPinnedHints = nextVal;
+      supportAutoHints = false;
+      setLangHintsPreference(lang, nextVal);
       render();
       return;
     }

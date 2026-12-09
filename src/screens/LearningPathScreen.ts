@@ -352,7 +352,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
                 <h2 style="margin:3px 0 3px;font-size:21px;font-weight:800;color:#FFFFFF;">${escapeHtml(f0Course.stageTitleVi)}</h2>
                 <div style="font-size:13.5px;opacity:0.95;">${escapeHtml(f0Course.stageSubtitleVi)}</div>
                 <div style="margin-top:10px;height:7px;max-width:240px;border-radius:999px;background:rgba(255,255,255,0.28);overflow:hidden;">
-                  <div style="height:100%;width:${f0Gate.mainPathUnlocked && f0Pct === 0 ? 100 : f0Pct}%;background:#FFFFFF;border-radius:999px;transition:width 0.3s ease;"></div>
+                  <div data-f0-progress-bar data-f0-pct="${f0Pct}" style="height:100%;width:${f0Pct}%;background:#FFFFFF;border-radius:999px;transition:width 0.3s ease;"></div>
                 </div>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -539,7 +539,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
             nodes.push({
               key: chestKey,
               iconSvg: NODE_SVG.chest,
-              label: chestClaimed ? 'Đã nhận thưởng' : 'Rương XP ×2',
+              label: chestClaimed ? 'Đã nhận thưởng' : 'Rương Ngọc & Boost ×2',
               sub: chestClaimed ? '+25 Ngọc' : 'Xong 2 chặng để mở',
               chestKey,
               chestUnlocked: completedInUnit >= 2 && !chestClaimed,
