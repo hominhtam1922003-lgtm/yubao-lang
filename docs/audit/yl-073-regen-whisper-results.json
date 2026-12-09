@@ -605,8 +605,8 @@
       "file": "audio/teacher-052318fa4739.mp3",
       "overwritten": false,
       "loudness_after": {
-        "active_rms_dbfs": -20.67,
-        "peak_dbfs": -2.54,
+        "active_rms_dbfs": -18.3,
+        "peak_dbfs": -0.96,
         "raw_sec": 0.343
       },
       "asr": "给",
@@ -761,8 +761,8 @@
       "file": "audio/teacher-b13d2cab290f.mp3",
       "overwritten": false,
       "loudness_after": {
-        "active_rms_dbfs": -18.2,
-        "peak_dbfs": -0.48,
+        "active_rms_dbfs": -18.96,
+        "peak_dbfs": -2.32,
         "raw_sec": 0.452
       },
       "asr": "差",
