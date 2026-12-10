@@ -230,10 +230,109 @@
           }
         }
       ]
+    },
+    "s2a": {
+      "batch": "s2a",
+      "voice": "ja-JP-NanamiNeural",
+      "synthesized": 170,
+      "whisperSampled": 15,
+      "whisperPassed": 15,
+      "whisperFailed": 0,
+      "minDbfs": -18.74,
+      "maxDbfs": -18.54,
+      "maxPeakDbfs": -4.75,
+      "failedItems": [],
+      "sampleVerified": [
+        {
+          "id": "ja-u5-x50#1",
+          "stage": 2,
+          "batch": "s2a",
+          "word": "都市",
+          "text": "大きな都市では地下鉄がとてもべんりです。",
+          "audio": "audio/ja/eea12fc31f03.mp3",
+          "activeRmsDbfs": -18.63,
+          "peakDbfs": -6.17,
+          "durationSec": 3.352,
+          "whisper": {
+            "asr": "大きな年では地下鉄がとても便利です",
+            "similarity": 0.7778,
+            "hallucination": false,
+            "ok": true
+          }
+        },
+        {
+          "id": "ja-u5-x15#1",
+          "stage": 2,
+          "batch": "s2a",
+          "word": "渡る",
+          "text": "青い信号を待ってから道を渡りましょう。",
+          "audio": "audio/ja/33ebd92254b7.mp3",
+          "activeRmsDbfs": -18.64,
+          "peakDbfs": -7.71,
+          "durationSec": 3.01,
+          "whisper": {
+            "asr": "青い信号を待ってから道を渡りましょう",
+            "similarity": 1.0,
+            "hallucination": false,
+            "ok": true
+          }
+        },
+        {
+          "id": "ja-u7-x41#1",
+          "stage": 2,
+          "batch": "s2a",
+          "word": "地震",
+          "text": "地震にそなえて水と食べ物をそろえています。",
+          "audio": "audio/ja/ad534732caf4.mp3",
+          "activeRmsDbfs": -18.63,
+          "peakDbfs": -6.59,
+          "durationSec": 3.348,
+          "whisper": {
+            "asr": "地震に備えて水と食べ物を揃えています",
+            "similarity": 0.8421,
+            "hallucination": false,
+            "ok": true
+          }
+        },
+        {
+          "id": "ja-u5-x19#1",
+          "stage": 2,
+          "batch": "s2a",
+          "word": "角",
+          "text": "二つ目の角でパンのいい香りがします。",
+          "audio": "audio/ja/4d1a21233bfc.mp3",
+          "activeRmsDbfs": -18.74,
+          "peakDbfs": -6.11,
+          "durationSec": 2.865,
+          "whisper": {
+            "asr": "2つ目の角でパンの良い香りがします",
+            "similarity": 0.8824,
+            "hallucination": false,
+            "ok": true
+          }
+        },
+        {
+          "id": "ja-u6-x25#1",
+          "stage": 2,
+          "batch": "s2a",
+          "word": "取る",
+          "text": "つかれたときは短い昼寝を取ると元気が出ます。",
+          "audio": "audio/ja/f3107b3ba020.mp3",
+          "activeRmsDbfs": -18.62,
+          "peakDbfs": -5.93,
+          "durationSec": 3.965,
+          "whisper": {
+            "asr": "疲れた時は短い昼寝をとると元気が出ます",
+            "similarity": 0.8,
+            "hallucination": false,
+            "ok": true
+          }
+        }
+      ]
     }
   },
-  "totalSynthesized": 341,
-  "totalWhisperSampled": 31,
-  "totalWhisperPassed": 31,
+  "totalSynthesized": 511,
+  "totalWhisperSampled": 46,
+  "totalWhisperPassed": 46,
   "totalWhisperFailed": 0
 }
