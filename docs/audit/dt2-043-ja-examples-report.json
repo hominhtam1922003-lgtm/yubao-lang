@@ -329,10 +329,140 @@
           }
         }
       ]
+    },
+    "s2b": {
+      "batch": "s2b",
+      "voice": "ja-JP-NanamiNeural",
+      "synthesized": 170,
+      "whisperSampled": 15,
+      "whisperPassed": 15,
+      "whisperFailed": 0,
+      "minDbfs": -18.71,
+      "maxDbfs": -18.55,
+      "maxPeakDbfs": -4.99,
+      "failedItems": [],
+      "sampleVerified": [
+        {
+          "id": "ja-u8-x8#1",
+          "stage": 2,
+          "batch": "s2b",
+          "word": "軽い",
+          "text": "この傘は軽くてかばんに入れやすいです。",
+          "audio": "audio/ja/df8ce50be162.mp3",
+          "activeRmsDbfs": -18.66,
+          "peakDbfs": -6.66,
+          "durationSec": 3.043,
+          "whisper": {
+            "asr": "この傘は軽くてカバンに入れやすいです",
+            "similarity": 0.8333,
+            "hallucination": false,
+            "ok": true
+          }
+        },
+        {
+          "id": "ja-u8-b86#1",
+          "stage": 2,
+          "batch": "s2b",
+          "word": "魅力的",
+          "text": "海と山の両方を楽しめる島はとても魅力的です。",
+          "audio": "audio/ja/db5e95abdc31.mp3",
+          "activeRmsDbfs": -18.64,
+          "peakDbfs": -7.38,
+          "durationSec": 4.314,
+          "whisper": {
+            "asr": "海と山の両方を楽しめる島はとても魅力的です",
+            "similarity": 1.0,
+            "hallucination": false,
+            "ok": true
+          }
+        },
+        {
+          "id": "ja-u6-b50#1",
+          "stage": 2,
+          "batch": "s2b",
+          "word": "充実感",
+          "text": "予定表のしごとを全部終えると大きな充実感があります。",
+          "audio": "audio/ja/debad0bc5c25.mp3",
+          "activeRmsDbfs": -18.68,
+          "peakDbfs": -7.48,
+          "durationSec": 4.406,
+          "whisper": {
+            "asr": "予定票の仕事を全部終えると大きな充実感があります。",
+            "similarity": 0.8571,
+            "hallucination": false,
+            "ok": true
+          }
+        },
+        {
+          "id": "ja-u8-b77#1",
+          "stage": 2,
+          "batch": "s2b",
+          "word": "穏やか",
+          "text": "祖父はいつも穏やかな表情で話をきいてくれます。",
+          "audio": "audio/ja/e941e346223b.mp3",
+          "activeRmsDbfs": -18.58,
+          "peakDbfs": -6.2,
+          "durationSec": 4.014,
+          "whisper": {
+            "asr": "祖父はいつも穏やかな表情で話を聞いてくれます",
+            "similarity": 0.9545,
+            "hallucination": false,
+            "ok": true
+          }
+        },
+        {
+          "id": "ja-u5-b22#1",
+          "stage": 2,
+          "batch": "s2b",
+          "word": "名所",
+          "text": "あきになるとこの町の名所はたくさんの人でにぎやかです。",
+          "audio": "audio/ja/8eaa7ec1f770.mp3",
+          "activeRmsDbfs": -18.65,
+          "peakDbfs": -6.21,
+          "durationSec": 4.44,
+          "whisper": {
+            "asr": "秋になるとこの地の農名所はたくさんの人でにぎやかです",
+            "similarity": 0.8846,
+            "hallucination": false,
+            "ok": true
+          }
+        }
+      ]
+    },
+    "s2b_fix1": {
+      "batch": "s2b_fix1",
+      "voice": "ja-JP-NanamiNeural",
+      "synthesized": 1,
+      "whisperSampled": 1,
+      "whisperPassed": 1,
+      "whisperFailed": 0,
+      "minDbfs": -18.63,
+      "maxDbfs": -18.63,
+      "maxPeakDbfs": -7.0,
+      "failedItems": [],
+      "sampleVerified": [
+        {
+          "id": "ja-u8-x55#1",
+          "stage": 2,
+          "batch": "s2b",
+          "word": "真面目",
+          "text": "弟は毎日真面目に日本語を練習しています。",
+          "audio": "audio/ja/dd2def0d3f01.mp3",
+          "activeRmsDbfs": -18.63,
+          "peakDbfs": -7.0,
+          "durationSec": 3.788,
+          "whisper": {
+            "asr": "弟は毎日真面目に日本語を練習しています。",
+            "similarity": 1.0,
+            "hallucination": false,
+            "ok": true
+          }
+        }
+      ]
     }
   },
-  "totalSynthesized": 511,
-  "totalWhisperSampled": 46,
-  "totalWhisperPassed": 46,
+  "totalSynthesized": 682,
+  "totalWhisperSampled": 62,
+  "totalWhisperPassed": 62,
   "totalWhisperFailed": 0
 }
