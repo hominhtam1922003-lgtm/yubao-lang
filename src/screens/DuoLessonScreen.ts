@@ -327,7 +327,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         ? `Huyền Thoại · Chủ đề ${topicId}`
         : `Chủ đề ${topicId} · ${chosenSub?.labelVi ?? `Phần ${lessonIndex}`}`;
 
-      // YL-050: Nạp tối đa 3 thẻ FSRS đang đến hạn mở đầu phiên Duo chính (không chỉ nằm ở ReviewScreen)
+      // YL-050: Nạp tối đa 3 thẻ FSRS đang đến hạn thuộc phạm vi chủ đề đã qua (topicId <= currentTopicId)
+      // để không kéo từ lạ của chủ đề sau (vd 公园 ở Chủ đề sau) vào đầu bài Chủ đề 1.
       let fsrsDueWords: WordItem[] = [];
       if (!isLegendary) {
         try {
@@ -337,7 +338,9 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             excludeItemIds: new Set(lessonWords.map((w) => w.id)),
             preferMistakes: true,
           });
-          fsrsDueWords = mapFsrsCardsToWordItems(dueCards, stageWords, stageId);
+          fsrsDueWords = mapFsrsCardsToWordItems(dueCards, stageWords, stageId).filter(
+            (w) => typeof w.topicId !== 'number' || w.topicId <= topicId,
+          );
         } catch {
           fsrsDueWords = [];
         }
@@ -1371,7 +1374,9 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
                 ? `${escapeHtml(subtitleLabel)} · ${lessonWords.length} từ đã được đưa vào lịch ôn FSRS.`
                 : opts.mode === 'mistakes'
                   ? `Đã xử lý hoàn chỉnh ${resolvedMistakesCount} từ hay nhầm.`
-                  : 'Tiến độ đã được đồng bộ, sẵn sàng bước tiếp chặng mới.'
+                  : !isGuestMode()
+                    ? 'Tiến độ đã được lưu và đồng bộ tài khoản, sẵn sàng bước tiếp chặng mới.'
+                    : 'Tiến độ đã được lưu cục bộ trên máy này — đăng nhập để sao lưu đám mây khi đổi thiết bị.'
           }
         </p>
 
@@ -1388,7 +1393,12 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           </div>
           <div style="padding:16px 10px;border-radius:16px;background:var(--ac-brand-soft);border:1.5px solid rgba(16,185,129,0.35);">
             <div style="font-size:11.5px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;">Chính xác</div>
-            <div style="font-size:26px;font-weight:800;color:var(--ac-ink);margin-top:2px;">${acc}%</div>
+            <div data-summary-accuracy style="font-size:26px;font-weight:800;color:var(--ac-ink);margin-top:2px;">${unifiedMetrics.gradedCount > 0 ? `${acc}%` : '—'}</div>
+            ${
+              unifiedMetrics.skippedCount > 0
+                ? `<div data-summary-skip-note style="font-size:11px;font-weight:700;color:var(--ac-muted);margin-top:2px;">${unifiedMetrics.gradedCount > 0 ? `${unifiedMetrics.solvedCount}/${unifiedMetrics.gradedCount} câu đã chấm · ` : ''}bỏ qua ${unifiedMetrics.skippedCount}</div>`
+                : ''
+            }
           </div>
           <div style="padding:16px 10px;border-radius:16px;background:var(--ac-sky-soft);border:1.5px solid rgba(14,165,233,0.35);">
             <div style="font-size:11.5px;font-weight:800;color:var(--ac-sky-deep);text-transform:uppercase;">Thời gian</div>

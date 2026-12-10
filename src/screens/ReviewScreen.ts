@@ -108,10 +108,27 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
         // Nối phiên ôn FSRS vào Daily Quest Bài học (DT2-067)
         recordDailyQuestProgress({ lessons: 1 });
       }
-      if (idx + 1 >= queue.length) {
-        confetti({ particleCount: 60, spread: 70, origin: { y: 0.65 } });
+      if (filter === 'due') {
+        const stillDue = filterDueCards([res.card], 'due').length > 0;
+        if (!stillDue) {
+          queue.splice(idx, 1);
+          if (queue.length === 0) {
+            confetti({ particleCount: 60, spread: 70, origin: { y: 0.65 } });
+          }
+          if (idx >= queue.length) idx = queue.length;
+        } else {
+          queue[idx] = res.card;
+          if (idx + 1 >= queue.length) {
+            confetti({ particleCount: 60, spread: 70, origin: { y: 0.65 } });
+          }
+          idx += 1;
+        }
+      } else {
+        if (idx + 1 >= queue.length) {
+          confetti({ particleCount: 60, spread: 70, origin: { y: 0.65 } });
+        }
+        idx += 1;
       }
-      idx += 1;
       flipped = false;
     } finally {
       ratingBusy = false;
@@ -197,14 +214,28 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     };
 
     if (!cur) {
+      const emptyHeading =
+        reviewed > 0
+          ? `Xuất sắc! Đã ôn xong ${reviewed} thẻ FSRS${sessionXpEarned > 0 ? ` (+${sessionXpEarned} XP)` : ''}`
+          : langScoped.length === 0
+            ? 'Chưa có thẻ nào trong mục này'
+            : filter === 'weak'
+              ? 'Hiện chưa có thẻ yếu nào'
+              : 'Bạn đã hoàn thành toàn bộ thẻ đến hạn!';
+      const emptyDesc =
+        langScoped.length === 0
+          ? 'Hoàn thành Bài 1 ở bất kỳ ngôn ngữ nào để tự động nạp thẻ vào kho FSRS.'
+          : filter === 'weak' && reviewed === 0
+            ? 'Tuyệt vời — chưa có thẻ nào bị trả lời sai hoặc đánh dấu khó trong mục này. Chuyển sang "Đến hạn" hoặc "Tất cả" để tiếp tục ôn.'
+            : 'Chuyển sang tab "Tất cả" để ôn sớm hoặc tiếp tục Lộ trình học.';
       body.innerHTML = `
         ${headerHtml}
         <section class="clay-card" style="padding:36px 26px;text-align:center;">
-          <h2 style="margin:0 0 8px;font-size:22px;color:var(--ac-ink);">
-            ${reviewed > 0 ? `Xuất sắc! Đã ôn xong ${reviewed} thẻ FSRS${sessionXpEarned > 0 ? ` (+${sessionXpEarned} XP)` : ''}` : langScoped.length === 0 ? 'Chưa có thẻ nào trong mục này' : 'Bạn đã hoàn thành toàn bộ thẻ đến hạn!'}
+          <h2 style="margin:0 0 8px;font-size:22px;color:var(--ac-ink);" data-rv-empty-heading>
+            ${emptyHeading}
           </h2>
-          <p style="margin:0 0 20px;font-size:14.5px;color:var(--ac-muted);">
-            ${langScoped.length === 0 ? 'Hoàn thành Bài 1 ở bất kỳ ngôn ngữ nào để tự động nạp thẻ vào kho FSRS.' : 'Chuyển sang tab "Tất cả" để ôn sớm hoặc tiếp tục Lộ trình học.'}
+          <p style="margin:0 0 20px;font-size:14.5px;color:var(--ac-muted);" data-rv-empty-desc>
+            ${emptyDesc}
           </p>
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
             ${langScoped.length > 0 ? `<button type="button" class="btn btn-listen" data-rv-quick-all>Ôn nhanh toàn bộ ${langScoped.length} thẻ đã học</button>` : ''}
@@ -231,9 +262,9 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
       ${headerHtml}
       <section class="clay-card" style="padding:32px 24px;text-align:center;min-height:310px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;">
         <div style="width:100%;display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:var(--ac-muted);margin-bottom:6px;">
-          <span>Thẻ ${idx + 1}/${queue.length}</span>
+          <span data-rv-queue-counter>${filter === 'due' ? `Thẻ ${idx + 1}/${queue.length} (còn ${Math.max(0, queue.length - idx)} đến hạn)` : `Thẻ ${idx + 1}/${queue.length}`}</span>
           <span class="yw-room-pill" style="padding:2px 9px;font-size:11px;">${langTag}</span>
-          <span>Đã ôn: ${reviewed}</span>
+          <span data-rv-reviewed-counter>Đã ôn: ${reviewed}</span>
         </div>
 
         <div class="${cl === 'zh' ? 'hanzi' : ''}" style="font-size:44px;font-weight:800;color:var(--ac-ink);">${escapeHtml(displayFront)}</div>

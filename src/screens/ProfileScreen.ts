@@ -60,11 +60,6 @@ import {
   stopLangSpeech,
 } from '../services/langSpeech';
 import {
-  getDuoCompletedNodeKeys,
-  getDuoLegendaryKeys,
-  getMasteredHanziList,
-} from '../services/mistakeBank';
-import {
   getAccessibilityPrefs,
   setDeafFriendlyMode,
   setFontScale,
@@ -99,14 +94,14 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
   }
   const currentMicPerm: MicPermissionState = micPermState;
   let body = renderAppShell({ root, progress, settings });
-  const zhDone = getDuoCompletedNodeKeys().length;
-  const zhHanzi = getMasteredHanziList().length;
-  const zhLegs = getDuoLegendaryKeys().length;
   const enP = loadLangProgress('en');
   const jaP = loadLangProgress('ja');
   const zhScore = getYubaoScore('zh');
   const enScore = getYubaoScore('en');
   const jaScore = getYubaoScore('ja');
+  const zhDone = zhScore.coverage.completedSteps;
+  const zhHanzi = zhScore.coverage.symbolsMastered;
+  const zhLegs = zhScore.coverage.legendaries;
   let syncNotice = '';
   let activeRetUnitKey: string | null = null;
   let activeRetQuestions: Retention14DayQuestion[] = [];
@@ -306,7 +301,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
                 <div style="color:var(--ac-muted);">${item.s.coverage.completedSteps}/${item.s.coverage.targetSteps} bài · ${item.s.coverage.symbolsMastered}/${item.s.coverage.targetSymbols} ${item.symUnit}</div>
               </div>
               <div data-progress-layer="verified" style="padding:7px 9px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);font-size:12px;">
-                <div style="font-weight:800;color:var(--ac-ink);">2. Đã kiểm chứng: ${item.s.verified.hasVerifiedAttempt ? `${item.s.verified.mockBestPct}%` : 'Chưa làm bài kiểm tra'}</div>
+                <div style="font-weight:800;color:var(--ac-ink);">2. Điểm kiểm tra nội bộ: ${item.s.verified.hasVerifiedAttempt ? `${item.s.verified.mockBestPct}%${item.s.verified.verifiedStage ? ` (Chặng ${item.s.verified.verifiedStage}/4)` : ''}` : 'Chưa làm bài kiểm tra'}</div>
                 <div style="color:${item.s.verified.passedInternalBenchmark ? 'var(--ac-brand-text)' : 'var(--ac-muted)'};">${escapeHtml(item.s.verified.statusLabelVi)}</div>
               </div>
               <div data-progress-layer="cando" style="padding:7px 9px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);font-size:12px;">
@@ -406,6 +401,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
                       <div style="padding:8px 10px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);">
                         <div style="color:var(--ac-muted);font-weight:600;">Mẫu ôn sạch</div>
                         <strong data-pr-fsrs-samples style="color:var(--ac-ink);font-size:13.5px;">${fsrsTelemetry.cleanSampleCount} / ${fsrsTelemetry.minSamplesRequired}</strong>
+                ${fsrsTelemetry.totalCleanReviews > fsrsTelemetry.cleanSampleCount ? `<div data-pr-fsrs-total-reviews style="font-size:11px;color:var(--ac-muted);margin-top:2px;">Tổng lượt ôn đã ghi: ${fsrsTelemetry.totalCleanReviews}</div>` : ''}
                       </div>
                       <div style="padding:8px 10px;border-radius:10px;background:var(--ac-surface);border:1px solid var(--ac-border);">
                         <div style="color:var(--ac-muted);font-weight:600;">Thẻ · Ngày ôn</div>

@@ -165,12 +165,12 @@ async function fetchJson<T>(relPath: string): Promise<T> {
   return res.data;
 }
 
-export async function loadCurriculum(): Promise<CurriculumMeta> {
+export async function loadCurriculum(trackOverride?: CurriculumTrack): Promise<CurriculumMeta> {
   // Giáo trình nạp theo TẦNG của người học (settings.track — suy ra
   // từ popup giới thiệu sau đăng nhập). Đổi tầng thì nạp lại file của
   // tầng mới; file tầng chưa tồn tại (nội dung chưa sản xuất) thì
   // quay về giáo trình cơ bản thay vì báo lỗi.
-  const track = await currentTrack();
+  const track = trackOverride ?? (await currentTrack());
   syncTrack(track);
   const file = curriculumFileForTrack(track);
   if (cache.curriculum && cache.curriculumFile === file) {
@@ -207,8 +207,8 @@ export async function loadPrereqMap(): Promise<PrereqMapFile | null> {
   return cache.prereqMap;
 }
 
-export async function loadStageWords(stage = 1): Promise<WordItem[]> {
-  const track = await currentTrack();
+export async function loadStageWords(stage = 1, trackOverride?: CurriculumTrack): Promise<WordItem[]> {
+  const track = trackOverride ?? (await currentTrack());
   syncTrack(track);
   const key = `${track}:${stage}`;
   if (!cache.wordsByStage.has(key)) {
@@ -235,8 +235,8 @@ export async function loadStageWords(stage = 1): Promise<WordItem[]> {
   return cache.wordsByStage.get(key)!;
 }
 
-export async function loadStageLessons(stage = 1): Promise<LessonItem[]> {
-  const track = await currentTrack();
+export async function loadStageLessons(stage = 1, trackOverride?: CurriculumTrack): Promise<LessonItem[]> {
+  const track = trackOverride ?? (await currentTrack());
   syncTrack(track);
   const key = `${track}:${stage}`;
   if (!cache.lessonsByStage.has(key)) {

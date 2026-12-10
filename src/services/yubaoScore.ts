@@ -285,12 +285,17 @@ export function calculateYubaoScoreFromMetrics(opts: {
   const cefrBand: 'A1' | 'A2' | 'B1' | 'B2' =
     score >= 90 ? 'B2' : score >= 60 ? 'B1' : score >= 30 ? 'A2' : 'A1';
 
-  // Lớp 1: Đã học qua (coverage) — thuần khối lượng chương trình, KHÔNG cộng lẫn điểm kiểm tra
+  // Lớp 1: Đã học qua (coverage) — thuần khối lượng bài học đã hoàn thành (khớp 1-1 với tỉ lệ completedSteps/targetSteps)
   const stepRatio = Math.min(1, safeCompleted / safeTargetSteps);
   const symRatio = Math.min(1, safeSymbols / safeTargetSymbols);
   const legRatio = Math.min(1, safeLeg / targetLeg);
   const hasAnyCoverageProgress = safeCompleted > 0 || safeSymbols > 0 || safeLeg > 0;
-  const rawCoveragePct = Math.round((stepRatio * 0.6 + symRatio * 0.24 + legRatio * 0.16) * 100);
+  const rawCoveragePct =
+    safeCompleted > 0
+      ? Math.round(stepRatio * 100)
+      : hasAnyCoverageProgress
+        ? Math.max(1, Math.round((symRatio * 0.6 + legRatio * 0.4) * 100))
+        : 0;
   const coveragePct = Math.max(hasAnyCoverageProgress ? 1 : 0, Math.min(100, rawCoveragePct));
   const currentStage: StageIndex =
     coveragePct >= 75 ? 4 : coveragePct >= 50 ? 3 : coveragePct >= 25 ? 2 : 1;
@@ -318,7 +323,9 @@ export function calculateYubaoScoreFromMetrics(opts: {
     mockBestPct: cleanMockPct,
     verifiedStage,
     statusLabelVi: hasVerifiedAttempt
-      ? `Đã kiểm chứng nội bộ · Cao nhất ${cleanMockPct}%`
+      ? verifiedStage
+        ? `Điểm bài kiểm tra Chặng ${verifiedStage}/4 · Cao nhất ${cleanMockPct}%`
+        : `Điểm bài kiểm tra nội bộ · Cao nhất ${cleanMockPct}%`
       : 'Chưa kiểm chứng (chưa làm bài kiểm tra)',
   };
 

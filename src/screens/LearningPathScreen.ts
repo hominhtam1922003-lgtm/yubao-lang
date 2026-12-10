@@ -137,12 +137,25 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
   let guidebookModalEl: HTMLElement | null = null;
   let toastMsg = '';
 
-  const ensureStageData = async (stageNum: number) => {
+  const ensureStageData = async (stageNum: number, trackOverride?: CurriculumTrack) => {
+    const activeTrackForLoad = trackOverride ?? track;
     if (!stageWordsCache.has(stageNum) || !stageLessonsCache.has(stageNum)) {
       const errs: ContentLoadFailure[] = [];
       const [rawWs, ls] = await Promise.all([
-        withContentFallback('LearningPathScreen', `stage-${stageNum}/words.json`, loadStageWords(stageNum), [] as WordItem[], errs),
-        withContentFallback('LearningPathScreen', `stage-${stageNum}/lessons.json`, loadStageLessons(stageNum), [] as LessonItem[], errs),
+        withContentFallback(
+          'LearningPathScreen',
+          `stage-${stageNum}/words.json`,
+          loadStageWords(stageNum, activeTrackForLoad),
+          [] as WordItem[],
+          errs,
+        ),
+        withContentFallback(
+          'LearningPathScreen',
+          `stage-${stageNum}/lessons.json`,
+          loadStageLessons(stageNum, activeTrackForLoad),
+          [] as LessonItem[],
+          errs,
+        ),
       ]);
       const ws = filterZhWordsForAgeBand(rawWs, activeBand);
       stageLoadErrors = errs;
@@ -158,6 +171,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
       lessons: stageLessonsCache.get(stageNum) ?? [],
     };
   };
+  let trackSwitchSeq = 0;
 
   const completedSet = new Set(progress.completedLessons);
   const duoDoneSet = new Set(getDuoCompletedUnitIds());
@@ -453,7 +467,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
             ).join('')}
           </div>
           <span style="font-size:13px;font-weight:700;color:var(--ac-muted);" data-path-band-meta>
-            ${escapeHtml(bandPolicy.shortLabelVi)} · Phiên ${sessionLimitMin}p · ${stageWords.length} từ có audio
+            ${escapeHtml(bandPolicy.shortLabelVi)} · Phiên ${sessionLimitMin}p · ${stageWords.length} từ phù hợp độ tuổi (100% có audio)
           </span>
         </div>
 
@@ -509,12 +523,14 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
             const addGroupNode = (gKey: 'core' | 'dialogue' | 'expand') => {
               const items = microLessons.filter((m) => m.groupKey === gKey);
               if (items.length === 0) return;
+              const isLegacyCoBanFirstDone = (m: TopicMicroLesson) =>
+                track === 'co-ban' && m.lessonIndex === 1 && duoDoneSet.has(t.id);
               const doneSteps = items.filter(
-                (m) => doneNodeSet.has(`${track}:t${t.id}:l${m.lessonIndex}`) || (m.lessonIndex === 1 && duoDoneSet.has(t.id)),
+                (m) => doneNodeSet.has(`${track}:t${t.id}:l${m.lessonIndex}`) || isLegacyCoBanFirstDone(m),
               ).length;
               const nextSub =
                 items.find(
-                  (m) => !doneNodeSet.has(`${track}:t${t.id}:l${m.lessonIndex}`) && !(m.lessonIndex === 1 && duoDoneSet.has(t.id)),
+                  (m) => !doneNodeSet.has(`${track}:t${t.id}:l${m.lessonIndex}`) && !isLegacyCoBanFirstDone(m),
                 ) ?? items[0];
               const avgWords = Math.round(items.reduce((s, x) => s + x.words.length, 0) / items.length);
               const allDone = doneSteps >= items.length;
@@ -653,6 +669,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
                               : 0.06;
                       const ringColor = isLockedByF0 ? '#94A3B8' : n.isLegendary ? '#7C3AED' : 'var(--ac-brand)';
 
+                      const unitAllDone = doneCount >= nodes.length && nodes.length > 0;
                       const badgeText = isLockedByF0
                         ? 'SAU CHẶNG 0'
                         : isCurrent
@@ -662,7 +679,9 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
                           : n.chestUnlocked
                             ? 'MỞ RƯƠNG'
                             : n.done
-                              ? 'XONG'
+                              ? unitAllDone
+                                ? 'XONG'
+                                : 'ĐÃ HỌC'
                               : '';
 
                       const inner = `
@@ -749,29 +768,36 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
       b.addEventListener('click', async () => {
         const nextTrack = b.dataset.switchTrack as CurriculumTrack;
         if (!nextTrack || nextTrack === track) return;
-        try {
+        const mySeq = ++trackSwitchSeq;
+        const prevTrack = track;
+        // Cập nhật trạng thái tab ngay lập tức để 1 chạm ăn ngay, kèm truyền tường minh `nextTrack` xuống contentLoader (Cụm D)
+        track = nextTrack;
+        stageWordsCache = new Map();
+        stageLessonsCache = new Map();
+        render();
+        const applySwitch = async () => {
           await saveSettings({ track: nextTrack });
-          track = nextTrack;
-          stageWordsCache = new Map();
-          stageLessonsCache = new Map();
-          curriculum = await loadCurriculum();
-          activeStageId = curriculum.stages[0]?.id ?? 1;
-          await ensureStageData(activeStageId);
+          const nextCur = await loadCurriculum(nextTrack);
+          const nextStage = nextCur.stages[0]?.id ?? 1;
+          curriculum = nextCur;
+          activeStageId = nextStage;
+          await ensureStageData(activeStageId, nextTrack);
+        };
+        try {
+          await applySwitch();
+          if (mySeq !== trackSwitchSeq) return;
           toastMsg = `Đã chuyển khóa học sang ${TRACK_LABELS.find((x) => x.id === track)?.title ?? track}.`;
         } catch {
           // D1: Nếu bộ nhớ trình duyệt vừa đóng kết nối IDB giữa lúc đổi lộ trình Trung,
           // đặt lại kết nối và thử lại đúng 1 lần trước khi hiện thông báo nhẹ (0 văng lỗi trắng màn hình).
           resetDbHandle();
           try {
-            await saveSettings({ track: nextTrack });
-            track = nextTrack;
-            stageWordsCache = new Map();
-            stageLessonsCache = new Map();
-            curriculum = await loadCurriculum();
-            activeStageId = curriculum.stages[0]?.id ?? 1;
-            await ensureStageData(activeStageId);
+            await applySwitch();
+            if (mySeq !== trackSwitchSeq) return;
             toastMsg = `Đã chuyển khóa học sang ${TRACK_LABELS.find((x) => x.id === track)?.title ?? track}.`;
           } catch {
+            if (mySeq !== trackSwitchSeq) return;
+            track = prevTrack;
             toastMsg = 'Chưa đổi được khóa học lúc này do bộ nhớ trình duyệt tạm gián đoạn — bạn thử bấm lại nhé.';
           }
         }

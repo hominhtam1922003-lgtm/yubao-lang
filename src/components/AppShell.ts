@@ -33,8 +33,6 @@ import {
 } from '../services/langSpeech';
 import {
   activateXpBoost,
-  getDuoCompletedNodeKeys,
-  getMasteredHanziList,
   getMistakeCount,
   getXpBoostRemainingSec,
 } from '../services/mistakeBank';
@@ -161,9 +159,10 @@ export function renderAppShell(opts: {
 
   const zhMistakes = getMistakeCount();
   const langProg = lang === 'zh' ? null : loadLangProgress(lang);
+  const langScore = getYubaoScore(lang);
   const mistakeCount = lang === 'zh' ? zhMistakes : (langProg?.mistakes.length ?? 0);
-  const completedCount = lang === 'zh' ? getDuoCompletedNodeKeys().length : (langProg?.completedSteps.length ?? 0);
-  const masteredCount = lang === 'zh' ? getMasteredHanziList().length : (langProg?.masteredSymbols.length ?? 0);
+  const completedCount = langScore.coverage.completedSteps;
+  const masteredCount = langScore.coverage.symbolsMastered;
 
   const activeAgeBand = resolveEffectiveAgeBand(opts.settings);
   applyAccessibilityDocumentClasses();

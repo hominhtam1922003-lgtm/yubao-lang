@@ -567,6 +567,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                             : isCurrent
                               ? 0.16
                               : 0.06;
+                      const unitAllDone = doneCount >= nodes.length && nodes.length > 0;
                       const badgeText = isLockedByF0
                         ? 'SAU CHẶNG 0'
                         : isCurrent
@@ -576,7 +577,9 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                           : n.chestUnlocked
                             ? 'MỞ RƯƠNG'
                             : n.done
-                              ? 'XONG'
+                              ? unitAllDone
+                                ? 'XONG'
+                                : 'ĐÃ HỌC'
                               : '';
 
                       const hasPopover = !isLockedByF0 && Boolean(n.groupLessons && n.groupLessons.length > 0 && n.unitId);

@@ -1154,11 +1154,28 @@ export async function resetAllProgressAndCloud(): Promise<{ ok: boolean; error?:
   return withExclusiveLock(CLOUD_SYNC_LOCK, async () => {
     const tombstoneAt = getTrustedNowIso();
     const cleanSnapshot = await withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
+      const prevSettings = await readProgressAndSettingsUnlocked()
+        .then((r) => r.settings)
+        .catch(() => null);
       await clearAllLocalLearningDataUnlocked();
       const fresh = await exportFullBackupUnlocked();
+      // Cụm D: Xóa tiến độ học KHÔNG xóa mất nhóm tuổi (ageBand), mục tiêu ngày, giao diện hay ngôn ngữ đang học của hồ sơ!
+      const preservedAgeBand = prevSettings?.ageBand;
+      const preservedGoal = prevSettings?.dailyGoalMinutes ?? fresh.settings.dailyGoalMinutes;
+      const preservedSettings = {
+        ...fresh.settings,
+        ...(preservedAgeBand ? { ageBand: preservedAgeBand } : {}),
+        dailyGoalMinutes: preservedGoal,
+        theme: prevSettings?.theme ?? fresh.settings.theme,
+        activeLang: prevSettings?.activeLang ?? fresh.settings.activeLang,
+        learnerName: prevSettings?.learnerName ?? fresh.settings.learnerName,
+        onboardingDone: prevSettings?.onboardingDone ?? fresh.settings.onboardingDone,
+        updatedAt: tombstoneAt,
+      };
       const withTombstone: LangCloudBackup = {
         ...fresh,
         exportedAt: tombstoneAt,
+        settings: preservedSettings,
         progress: {
           ...fresh.progress,
           updatedAt: tombstoneAt,

@@ -109,6 +109,8 @@ export interface FsrsTelemetrySummary {
   activeOptimizedWeightCount: number;
   totalWeightVectorLength: 19;
   cleanSampleCount: number;
+  /** Tổng lượt ôn sạch đã ghi nhận (kể cả thẻ Mới/Đang học chưa bước sang chu kỳ Review). */
+  totalCleanReviews: number;
   minSamplesRequired: number;
   samplesRemaining: number;
   distinctCards: number;
@@ -510,9 +512,14 @@ export function getFsrsTelemetrySummary(
       ? Number((predictedRetention - observedRetention).toFixed(4))
       : null;
 
+  const totalCleanReviews = logs.filter((l) => Boolean(l) && l.clean === true).length;
+  const distinctAllCards = new Set(logs.filter((l) => Boolean(l) && l.clean === true).map((l) => l.cardKey)).size;
+
   const statusTextVi =
     mode === 'default'
-      ? `FSRS đang dùng tham số chuẩn (đã thu thập ${eligibility.cleanSampleCount}/${FSRS_OPTIMIZER_GATE.minCleanSamples} lượt ôn để cá nhân hoá).`
+      ? totalCleanReviews > eligibility.cleanSampleCount
+        ? `FSRS đang dùng tham số chuẩn (đã ghi ${totalCleanReviews} lượt ôn, trong đó ${eligibility.cleanSampleCount}/${FSRS_OPTIMIZER_GATE.minCleanSamples} lượt ôn lại đủ điều kiện cá nhân hoá).`
+        : `FSRS đang dùng tham số chuẩn (đã thu thập ${eligibility.cleanSampleCount}/${FSRS_OPTIMIZER_GATE.minCleanSamples} lượt ôn để cá nhân hoá).`
       : `FSRS đang dùng tham số cá nhân hoá (${mode} · ${report?.sampleCount ?? eligibility.cleanSampleCount} lượt ôn sạch).`;
 
   return {
@@ -522,9 +529,10 @@ export function getFsrsTelemetrySummary(
     activeOptimizedWeightCount: ACTIVE_FSRS_OPTIMIZER_WEIGHT_INDICES.length,
     totalWeightVectorLength: 19,
     cleanSampleCount: eligibility.cleanSampleCount,
+    totalCleanReviews,
     minSamplesRequired: FSRS_OPTIMIZER_GATE.minCleanSamples,
     samplesRemaining: eligibility.samplesRemaining,
-    distinctCards: eligibility.distinctCards,
+    distinctCards: Math.max(eligibility.distinctCards, distinctAllCards),
     historyDays: eligibility.historyDays,
     predictedRetention,
     observedRetention,

@@ -457,6 +457,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   let maxCombo = 0;
   let correctCount = 0;
   let attemptCount = 0;
+  let skippedCount = 0;
   let earnedXp = 0;
   const isPlacement = opts.mode === 'placement';
   const savedLangHintPref = getLangHintsPreference(lang);
@@ -946,7 +947,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         firstTryCorrectCount: sum.firstTryCorrect,
         afterHintCorrectCount: sum.hintAssistedCorrect,
         seenAnswerRetryCount: sum.seenAnswerRetryCorrect,
-        skippedCount: 0,
+        skippedCount,
         combo,
         maxCombo,
         hearts,
@@ -980,6 +981,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     qIdx = Math.max(0, Math.min(d.currentIdx, Math.max(0, queue.length - 1)));
     attemptCount = Math.max(0, d.stats.attemptCount || 0);
     correctCount = Math.max(0, d.stats.correctCount || 0);
+    skippedCount = Math.max(0, d.stats.skippedCount || 0);
     combo = Math.max(0, d.stats.combo || 0);
     maxCombo = Math.max(combo, d.stats.maxCombo || 0);
     hearts = Math.max(1, Math.min(maxHearts, d.stats.hearts || maxHearts));
@@ -1064,6 +1066,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     document.querySelector('.feedback-bar')?.remove();
     shell.setProgress(100, '100%');
     const unifiedMetrics = computeUnifiedSessionMetrics(sessionOutcome.getSummary(), {
+      skippedCount,
       fallbackAttempts: attemptCount,
       fallbackCorrect: correctCount,
     });
@@ -1071,7 +1074,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     const elapsedSec = Math.max(5, Math.round((Date.now() - startedAt) / 1000));
     const minStr = `${Math.floor(elapsedSec / 60)}:${String(elapsedSec % 60).padStart(2, '0')}`;
     const finalBoostMult = getEffectiveBoostMult();
-    const totalXp = Math.max(25, earnedXp + (acc === 100 && attemptCount > 0 ? 15 * finalBoostMult : 0));
+    const totalXp = Math.max(25, earnedXp + (acc === 100 && skippedCount === 0 && attemptCount > 0 ? 15 * finalBoostMult : 0));
     let coinsDelta = 0;
 
     if (!recordedSummary) {
@@ -1171,7 +1174,9 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           ${
             opts.mode === 'placement'
               ? `Kết quả từng cấp: C1 (${placementStageCorrect[1]}/2) · C2 (${placementStageCorrect[2]}/2) · C3 (${placementStageCorrect[3]}/2) · C4 (${placementStageCorrect[4]}/2). ${placedStageResult > 1 ? `Đã mở khóa sẵn ${course.units.filter((u) => u.stage < placedStageResult).length} chủ đề nền tảng!` : 'Bắt đầu vững chắc từ Cấp 1.'}`
-              : 'Từ mới đã tự động đưa vào FSRS và sẵn sàng đồng bộ đa thiết bị.'
+              : !isGuestMode()
+                ? 'Từ mới đã tự động đưa vào lịch ôn FSRS và đồng bộ với tài khoản của bạn.'
+                : 'Từ mới đã tự động đưa vào lịch ôn FSRS trên thiết bị này — đăng nhập để sao lưu đám mây.'
           }
         </p>
 
@@ -1188,7 +1193,12 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           </div>
           <div style="padding:15px 10px;border-radius:16px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);">
             <div style="font-size:11.5px;font-weight:800;color:var(--ac-brand-text);">CHÍNH XÁC</div>
-            <div style="font-size:25px;font-weight:800;color:var(--ac-ink);">${acc}%</div>
+            <div data-summary-accuracy style="font-size:25px;font-weight:800;color:var(--ac-ink);">${unifiedMetrics.gradedCount > 0 ? `${acc}%` : '—'}</div>
+            ${
+              unifiedMetrics.skippedCount > 0
+                ? `<div data-summary-skip-note style="font-size:11px;font-weight:700;color:var(--ac-muted);margin-top:2px;">${unifiedMetrics.gradedCount > 0 ? `${unifiedMetrics.solvedCount}/${unifiedMetrics.gradedCount} câu đã chấm · ` : ''}bỏ qua ${unifiedMetrics.skippedCount}</div>`
+                : ''
+            }
           </div>
           <div style="padding:15px 10px;border-radius:16px;background:var(--ac-sky-soft);border:1.5px solid rgba(14,165,233,0.35);">
             <div style="font-size:11.5px;font-weight:800;color:var(--ac-sky-deep);">THỜI GIAN</div>
@@ -2350,6 +2360,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       }
     });
     shell.body.querySelector('[data-skip-speak-snooze]')?.addEventListener('click', () => {
+      skippedCount += 1;
       snoozeSpeakingExercises(60);
       for (let k = queue.length - 1; k > qIdx; k--) {
         if (queue[k].kind === 'quick-speak') queue.splice(k, 1);
@@ -2357,6 +2368,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       goNext();
     });
     shell.body.querySelector('[data-ls-spskip]')?.addEventListener('click', () => {
+      skippedCount += 1;
       snoozeSpeakingExercises(60);
       // DT2-083: lọc bỏ ngay toàn bộ câu nói còn lại trong chính phiên đang chạy!
       for (let k = queue.length - 1; k > qIdx; k--) {
