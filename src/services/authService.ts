@@ -84,6 +84,7 @@ import { purgeAllRecordedBuffers } from './recorder';
 import { detectInAppBrowser, detectPlatformEnv } from './platformEnv';
 import { recordPrivacyConsent } from './privacyConsent';
 import { getTrustedNowIso, syncServerClock } from './trustedClock';
+import { clearMockBestScores } from './yubaoScore';
 import {
   exportBrainCloudSnapshot,
   importBrainCloudSnapshot,
@@ -1022,11 +1023,15 @@ async function applyBackupLocallyUnlocked(
   await tx.done;
   importDuoCloudSnapshot(backup.duoState, { replace: opts?.replace });
   importMultiLangCloudSnapshot(backup.langState, { replace: opts?.replace });
-  if (backup.dailyQuests) {
-    importDailyQuestCloudSnapshot(backup.dailyQuests, { replace: opts?.replace });
+  // Lỗi 142: Khi replace=true (chuyển sang hồ sơ con mới), PHẢI ghi đè sạch dailyQuests, brainState & mockBestScores — không giữ sót dữ liệu hồ sơ cũ!
+  if (backup.dailyQuests || opts?.replace) {
+    importDailyQuestCloudSnapshot(backup.dailyQuests ?? {}, { replace: opts?.replace });
   }
-  if (backup.brainState) {
-    importBrainCloudSnapshot(backup.brainState, { replace: opts?.replace });
+  if (backup.brainState || opts?.replace) {
+    importBrainCloudSnapshot(backup.brainState ?? {}, { replace: opts?.replace });
+  }
+  if (opts?.replace && (backup.progress?.xp ?? 0) === 0 && (backup.progress?.completedLessons?.length ?? 0) === 0) {
+    clearMockBestScores();
   }
   if (backup.weaknessProfiles || opts?.replace) {
     await importWeaknessProfiles(backup.weaknessProfiles, { replace: opts?.replace });

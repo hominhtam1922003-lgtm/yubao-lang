@@ -466,19 +466,21 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
 
       ${(() => {
         const lv = settings.startingLevel ?? 1;
-        // Cụm J (62): Không gắn chữ "Nhập môn" khi người học đang xem Chặng 3–4
+        // Cụm J (62) + Lỗi 131: Banner hiển thị đúng số từ/bài thực tế của chặng đang xem (không ghi "4 từ/bài" ở Chặng 3–4)
         const lvName =
           activeStage >= 3
-            ? `Chặng ${activeStage} · Nâng cao dần theo tiến độ`
-            : lv <= 1
-              ? 'Nhập môn (4 từ/bài · Bật gợi ý)'
-              : lv === 2
-                ? 'Cơ bản (5 từ/bài · Bật gợi ý)'
-                : lv === 3
-                  ? 'Giao tiếp (Đủ dạng bài)'
-                  : lv === 4
-                    ? 'Đọc hiểu (Nâng dần độ khó)'
-                    : 'Chuyên sâu (Tối giản gợi ý)';
+            ? `Chặng ${activeStage} (5–6 từ/bài · Nâng cao dần theo tiến độ)`
+            : activeStage === 2
+              ? 'Chặng 2 · Cơ bản (5 từ/bài · Bật gợi ý)'
+              : lv <= 1
+                ? 'Nhập môn (4 từ/bài · Bật gợi ý)'
+                : lv === 2
+                  ? 'Cơ bản (5 từ/bài · Bật gợi ý)'
+                  : lv === 3
+                    ? 'Giao tiếp (Đủ dạng bài)'
+                    : lv === 4
+                      ? 'Đọc hiểu (Nâng dần độ khó)'
+                      : 'Chuyên sâu (Tối giản gợi ý)';
         const reasonMeta: Record<string, { label: string; cta: string; href: string }> = {
           career: { label: 'Mục tiêu Sự nghiệp · Ưu tiên giao tiếp công sở', cta: 'Kiểm tra tổng hợp →', href: `#/${lang}/mock-test` },
           exam: { label: 'Mục tiêu Luyện kiểm tra · Ôn đều 4 kỹ năng', cta: 'Vào Kiểm tra tổng hợp →', href: `#/${lang}/mock-test` },
@@ -692,6 +694,10 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                       const isPopOpen = hasPopover && openPopoverKey === n.key;
                       const chosenStepIdx = popoverStepChoice.get(n.key) ?? n.defaultStep ?? 1;
                       const chosenMicro = n.groupLessons?.find((m) => m.stepIndex === chosenStepIdx) ?? n.groupLessons?.[0];
+                      // Bug 146: Khớp 100% danh sách từ xem trước với đúng tập từ bài học sẽ dạy (4-6: tối đa 3 từ; còn lại: tối đa 6 từ)
+                      const previewMicroWords = chosenMicro
+                        ? chosenMicro.words.slice(0, activeBand === '4-6' ? 3 : 6)
+                        : [];
 
                       const cardInner = `
                         <div class="yb-milestone-ring-wrap">
@@ -723,7 +729,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                                  <strong style="font-size:15.5px;color:var(--ac-ink);">${escapeHtml(n.label)} · Phần ${chosenMicro.stepIndex}</strong>
                                  <button type="button" class="btn btn-sm btn-soft" data-close-pop style="padding:3px 9px;font-size:12px;">✕</button>
                                </div>
-                               <div style="font-size:12.5px;color:var(--ac-muted);margin-bottom:10px;">Chọn chặng nhỏ (5–6 từ/bài) hoặc chạm từng từ để nghe trước:</div>
+                               <div style="font-size:12.5px;color:var(--ac-muted);margin-bottom:10px;">Từ sẽ học trong Phần ${chosenMicro.stepIndex} (${previewMicroWords.length} từ — chạm từng từ để nghe trước):</div>
                                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
                                  ${n.groupLessons
                                    .map((m) => {
@@ -734,7 +740,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                                    .join('')}
                                </div>
                                <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
-                                 ${chosenMicro.words
+                                 ${previewMicroWords
                                    .map(
                                      (w) => `
                                      <button type="button" class="btn btn-sm btn-soft" data-search-speak="${escapeHtml(w.text)}" style="padding:4px 9px;font-size:12px;">

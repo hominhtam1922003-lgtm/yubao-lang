@@ -8,6 +8,7 @@
  */
 import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderFocusShell } from '../components/AppShell';
+import { getAccessibilityPrefs } from '../services/accessibilityPrefs';
 import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { audioService } from '../services/audioPlayer';
 import {
@@ -318,13 +319,14 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
       if (item.isRightRaw || item.chosen === null) continue;
       const qObj = qLookup.get(item.questionId);
       if (!qObj) continue;
-      const term = (qObj.speakText || qObj.correctLabel || qObj.promptVi).slice(0, 60);
+      const correctLabel = qObj.options.find((o) => o.value === qObj.answer)?.label ?? qObj.answer;
+      const term = (qObj.speakText || correctLabel || qObj.promptVi).slice(0, 60);
       if (lang === 'zh') {
         recordMistake({
-          itemId: qObj.sourceItemId || qObj.id,
+          id: qObj.sourceItemId || qObj.id,
           hanzi: term,
           pinyin: '',
-          meaningVi: qObj.correctLabel || qObj.explainVi,
+          meaningVi: correctLabel || qObj.explainVi,
           topicId: 1,
           audio: qObj.audioPath,
         });
@@ -334,7 +336,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
           unitId: 1,
           text: term,
           phonetic: '',
-          meaningVi: qObj.correctLabel || qObj.explainVi,
+          meaningVi: correctLabel || qObj.explainVi,
           example: { target: term, vi: qObj.explainVi },
         });
       }
@@ -487,7 +489,11 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
             Kết quả Chặng ${activeBlueprint.stage}: ${graded.correctCount}/${graded.gradedCount} câu đã chấm (${graded.scorePct}%)
           </h1>
           <p style="margin:0 0 12px;font-size:14.5px;color:var(--ac-muted);">
-            Yubao Score hiện tại: <strong style="color:var(--ac-brand-text);">${scoreInfo.score}/120 (${escapeHtml(scoreInfo.certLabel)})</strong> · Đã học qua: <strong>${scoreInfo.coverage.coveragePct}%</strong> · Can-do: <strong>${scoreInfo.canDo.unlockedCount}/4</strong>
+            Yubao Score hiện tại: <strong style="color:var(--ac-brand-text);">${scoreInfo.score}/120 (${escapeHtml(scoreInfo.certLabel)})</strong> · Đã học qua: <strong>${scoreInfo.coverage.coveragePct}%</strong> · ${
+              passed
+                ? `Can-do đạt mốc: <strong>${scoreInfo.canDo.unlockedCount}/4</strong>`
+                : `Đợt kiểm tra này <strong>chưa đạt mốc 70%</strong> <span style="font-size:12.5px;">(mốc bài đã học trước đó: ${scoreInfo.canDo.unlockedCount}/4)</span>`
+            }
           </p>
           ${
             graded.untaughtExcludedCount > 0
@@ -506,8 +512,8 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
                 const sp = st.pct ?? 0;
                 const badgeText =
                   st.gradedTotal > 0
-                    ? `${st.correct}/${st.gradedTotal} (${sp}%)`
-                    : `0/0 (ngoài phạm vi: ${st.untaughtExcluded})`;
+                    ? `${st.correct}/${st.gradedTotal} đã chấm (${sp}%)${st.untaughtExcluded > 0 ? ` · +${st.untaughtExcluded} ngoài phạm vi (${st.gradedTotal + st.untaughtExcluded}/4)` : ''}`
+                    : `0/0 đã chấm (${st.untaughtExcluded}/4 ngoài phạm vi)`;
                 return `
                   <div data-mt-sec-stat="${escapeHtml(st.section)}" style="padding:12px 14px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
                     <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:800;margin-bottom:6px;gap:6px;">
@@ -591,12 +597,18 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
 
     const q = questions[qIdx];
     const picked = answers.get(q.id);
+    const deafMode = getAccessibilityPrefs().deafFriendlyMode;
     const m = Math.floor(secLeft / 60);
     const s = String(secLeft % 60).padStart(2, '0');
     shell.setProgress(Math.round(((qIdx + 1) / Math.max(1, questions.length)) * 100), `${m}:${s}`);
 
     shell.body.innerHTML = `
       <div class="ac-question-stage">
+        ${
+          deafMode
+            ? `<div data-deaf-mode-banner style="margin-bottom:10px;padding:8px 12px;border-radius:11px;background:var(--ac-sky-soft, #E0F2FE);border:1px solid var(--ac-sky, #0284C7);font-size:12.5px;font-weight:700;color:var(--ac-ink);">🔇 Chế độ hỗ trợ nghe kém đang bật — câu Nghe hiểu hiển thị sẵn văn bản gợi ý thay cho nghe thuần.</div>`
+            : ''
+        }
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
           <span class="yw-room-pill">${escapeHtml(q.section)} · Câu ${qIdx + 1}/${questions.length}</span>
           ${q.untaught ? `<span class="chip" data-mt-q-untaught style="font-size:11.5px;">Câu tham khảo (ngoài phạm vi đã học)</span>` : ''}
@@ -607,6 +619,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
         <div class="clay-card" style="padding:20px;margin-bottom:16px;">
           ${q.subStimulus ? `<div style="font-size:13.5px;color:var(--ac-brand-text);font-weight:700;margin-bottom:4px;">${escapeHtml(q.subStimulus)}</div>` : ''}
           ${q.stimulus ? `<div lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'zh' ? 'hanzi' : lang === 'ja' ? 'ja-text' : ''}" style="font-size:25px;font-weight:800;color:var(--ac-ink);margin-bottom:8px;">${escapeHtml(q.stimulus)}</div>` : ''}
+          ${deafMode && q.section === 'Nghe hiểu' && (q.speakText || q.stimulus) ? `<div data-mt-deaf-transcript style="margin-bottom:8px;padding:9px 12px;border-radius:10px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:16px;font-weight:800;color:var(--ac-ink);">Nội dung đọc: ${escapeHtml(q.speakText || q.stimulus)}</div>` : ''}
           ${q.audioPath || q.speakText ? `<button type="button" class="btn btn-sm btn-listen" data-mt-play>Nghe âm thanh</button>` : ''}
         </div>
 

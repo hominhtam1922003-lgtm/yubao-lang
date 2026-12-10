@@ -216,14 +216,18 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   const attemptSessionId = `${lang}-${opts.mode}-${Date.now()}-${Math.floor(Math.random() * 10000)}`;
   const sessionAttemptEvents: AttemptLogRecord[] = [];
 
+  const filteredUnit: LangUnit =
+    opts.mode === 'unit' || opts.mode === 'legendary'
+      ? { ...unit, words: filterLangWordsForAgeBand(unit.words, ageBand) }
+      : unit;
   const brainPlan = getAdaptiveSessionPlan(lang);
   if (opts.mode === 'unit' || opts.mode === 'legendary') {
-    const micros = buildLangMicroLessons(unit, stageExtraWords, lang);
+    const micros = buildLangMicroLessons(filteredUnit, stageExtraWords, lang);
     totalSteps = Math.max(1, micros.length);
     stepIndex = opts.mode === 'unit' ? Math.max(1, Math.min(totalSteps, opts.stepIndex)) : 1;
     const rawIntroWords =
       opts.mode === 'unit'
-        ? (micros[Math.min(micros.length - 1, Math.max(0, stepIndex - 1))]?.words ?? unit.words.slice(0, 5))
+        ? (micros[Math.min(micros.length - 1, Math.max(0, stepIndex - 1))]?.words ?? filteredUnit.words.slice(0, 5))
         : [];
     introWords = rawIntroWords.slice(0, 6);
     const currentUnitPriorWords = isLegendary
@@ -234,7 +238,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       prereqNodes: langPrereqNodes,
       completedSteps: langProg.completedSteps,
       completedLegendaryUnits: langProg.legendaryUnits,
-      currentUnitId: unit.id,
+      currentUnitId: filteredUnit.id,
       currentStepIndex: isLegendary ? totalSteps : stepIndex,
       currentStepWords: currentUnitPriorWords,
     });
@@ -242,7 +246,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     taughtLangPoolForDrill = allowedPool;
     questions = buildLangLessonSession({
       lang,
-      unit,
+      unit: filteredUnit,
       stepIndex,
       allCourseWords: allWords,
       extraStageWords: stageExtraWords,
@@ -1842,8 +1846,21 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
 
     const boostSec = getXpBoostRemainingSec();
     const effBoostMult = getEffectiveBoostMult();
+    const deafMode = getAccessibilityPrefs().deafFriendlyMode;
+    const remMin = sessionTracker.getRemainingMinutes();
+    const showSoonWarn = isChildProfile && remMin <= 2 && remMin > 0;
     shell.body.innerHTML = `
       <div class="ac-question-stage">
+        ${
+          deafMode
+            ? `<div data-deaf-mode-banner style="margin-bottom:10px;padding:8px 12px;border-radius:11px;background:var(--ac-sky-soft, #E0F2FE);border:1px solid var(--ac-sky, #0284C7);font-size:12.5px;font-weight:700;color:var(--ac-ink);">🔇 Chế độ hỗ trợ nghe kém đang bật — câu nghe thuần được bỏ qua và luôn hiện chữ gợi ý.</div>`
+            : ''
+        }
+        ${
+          showSoonWarn
+            ? `<div data-session-soon-warning role="status" style="margin-bottom:10px;padding:8px 12px;border-radius:11px;background:var(--ac-gold-soft);border:1.5px solid var(--ac-gold);font-size:12.5px;font-weight:700;color:var(--ac-ink);">⏱ Còn khoảng ${remMin} phút nữa là đến giờ nghỉ mắt của phiên ${sessionTracker.limitMinutes}p nhé!</div>`
+            : ''
+        }
         ${
           pendingDraft
             ? renderSessionDraftBannerHtml({
@@ -1855,7 +1872,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="yw-hearts-pill" data-no-hearts-penalty>${!shouldDeductHeartOnWrongAnswer(lang, ageBand) || isChildProfile || agePolicy.disableHeartsPenalty || opts.mode === 'placement' || opts.mode === 'recover-heart' ? (isPreschool ? '★ Học vui không phạt' : 'Không trừ Tim') : `${hearts}/${maxHearts} Tim`}</span>
-            <span class="yw-room-pill" data-session-limit-chip>Phiên ${sessionTracker.limitMinutes}p</span>
+            <span class="yw-room-pill" data-session-limit-chip data-session-timer-pill>⏱ Phiên ${sessionTracker.limitMinutes}p · còn ${remMin}p</span>
             ${effBoostMult > 1 ? `<span class="yw-combo-pill" data-xp-boost-pill>XP ×2${boostSec > 0 ? ` · ${Math.ceil(boostSec / 60)}p` : ' · phiên này'}</span>` : ''}
             ${combo >= 2 ? `<span class="yw-combo-pill">Combo ×${combo}</span>` : ''}
             ${isHardBirdbrain ? `<span class="yw-room-pill is-legendary">Thử thách nâng cao ×2 XP</span>` : ''}

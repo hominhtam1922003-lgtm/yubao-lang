@@ -1385,6 +1385,19 @@ export async function reviewCardAndAward(
   };
 }
 
+/**
+ * Lỗi 144: Khôi phục trạng thái thẻ FSRS trước lượt chấm gần nhất khi người học bấm Hoàn tác (Undo).
+ */
+export async function restoreCardSnapshotForUndo(prevCard: SrsCardRecord): Promise<SrsCardRecord> {
+  const restored = await withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
+    const db = await getDb();
+    await db.put('cards', prevCard);
+    return prevCard;
+  });
+  emitProgressMutated('srs:undoCard');
+  return restored;
+}
+
 /** Bản đọc không khóa dùng nội bộ trong vùng găng `PROGRESS_MUTATION_LOCK` (ví dụ `authService.ts`). */
 export async function readProgressAndSettingsUnlocked(): Promise<{
   progress: ProgressRecord;

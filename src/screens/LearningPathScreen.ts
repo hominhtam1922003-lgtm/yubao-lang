@@ -558,19 +558,21 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
 
       ${(() => {
         const lv = settings.startingLevel ?? 1;
-        // Cụm J (62): Không gắn chữ "Nhập môn" khi người học đang xem Chặng 3–4
+        // Cụm J (62) + Lỗi 131: Banner hiển thị đúng nhịp số từ/bài thực tế của chặng đang xem (không ghi "4 từ/bài" ở Chặng 3–4)
         const lvName =
           stage.id >= 3
-            ? `Chặng ${stage.id} · Nâng cao dần theo tiến độ`
-            : lv <= 1
-              ? 'Nhập môn (4 từ/bài · Bật Pinyin)'
-              : lv === 2
-                ? 'Cơ bản (5 từ/bài · Bật Pinyin)'
-                : lv === 3
-                  ? 'Giao tiếp (Đủ dạng bài)'
-                  : lv === 4
-                    ? 'Đọc hiểu (Pinyin từ mới)'
-                    : 'Chuyên sâu (Ẩn Pinyin mặc định)';
+            ? `Chặng ${stage.id} (5–6 từ/bài · Nâng cao dần theo tiến độ)`
+            : stage.id === 2
+              ? 'Chặng 2 · Cơ bản (5 từ/bài · Bật Pinyin)'
+              : lv <= 1
+                ? 'Nhập môn (4 từ/bài · Bật Pinyin)'
+                : lv === 2
+                  ? 'Cơ bản (5 từ/bài · Bật Pinyin)'
+                  : lv === 3
+                    ? 'Giao tiếp (Đủ dạng bài)'
+                    : lv === 4
+                      ? 'Đọc hiểu (Pinyin từ mới)'
+                      : 'Chuyên sâu (Ẩn Pinyin mặc định)';
         const reasonMeta: Record<string, { label: string; cta: string; href: string }> = {
           career: { label: 'Mục tiêu Sự nghiệp · Ưu tiên giao tiếp công sở', cta: 'Kiểm tra tổng hợp →', href: '#/mock-test' },
           exam: { label: 'Mục tiêu Luyện kiểm tra · Ôn đều 4 kỹ năng', cta: 'Vào Kiểm tra tổng hợp →', href: '#/mock-test' },

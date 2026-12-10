@@ -33,6 +33,7 @@ import { CURRENT_ONBOARDING_VERSION, type CurriculumTrack } from './db';
 import { purgeAllRecordedBuffers } from './recorder';
 import { sanitizeLearnerName } from './securityGuard';
 import { ensureSettings, saveSettings } from './srsEngine';
+import { emitProgressMutated } from './storageGuard';
 import { safeScopedGetItem, safeScopedRemoveItem, safeScopedSetItem } from './storageGuard';
 import { getTrustedIsoDate, getTrustedNowIso, shiftIsoDate } from './trustedClock';
 
@@ -237,6 +238,14 @@ export async function createChildProfile(input: {
   if (!cleanName) {
     return { ok: false, error: 'Vui lòng nhập tên cho hồ sơ.' };
   }
+  // Lỗi 134: Cảnh báo rõ và chặn tạo hồ sơ con trùng tên để phụ huynh không nhầm lẫn
+  const dup = roster.profiles.find((p) => p.name.trim().toLowerCase() === cleanName.toLowerCase());
+  if (dup) {
+    return {
+      ok: false,
+      error: `Đã có hồ sơ tên "${dup.name}" (${getAgeBandPolicy(dup.ageBand).shortLabelVi}) — vui lòng đặt tên khác để tránh nhầm lẫn.`,
+    };
+  }
 
   // Lưu snapshot tươi của hồ sơ hiện đang mở trước khi tạo hồ sơ mới
   if (roster.activeProfileId) {
@@ -278,7 +287,8 @@ export async function createChildProfile(input: {
       xp: 0,
       weeklyXp: 0,
       weeklyResetKey: '',
-      gems: 50,
+      // Lỗi 142: Hồ sơ con mới khởi đầu sạch tuyệt đối (0 bài, 0 XP, 0 Ngọc, 0 nhiệm vụ/từ yếu kế thừa)
+      gems: 0,
       streak: 0,
       bestStreak: 0,
       freezesLeft: 1,
@@ -396,6 +406,7 @@ export async function switchActiveChildProfile(profileId: string): Promise<{ ok:
   }
 
   saveFamilyRoster({ ...roster, activeProfileId: profileId });
+  emitProgressMutated('profile:switch');
   return { ok: true };
 }
 

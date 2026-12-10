@@ -13,6 +13,7 @@ import {
   filterDueCards,
   getAllCards,
   previewIntervals,
+  restoreCardSnapshotForUndo,
   reviewCardAndAward,
 } from '../services/srsEngine';
 import type { ReviewRating } from '../types/curriculum';
@@ -70,6 +71,14 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   let totalReviewedInVisit = loadReviewedTodayCount();
   let sessionXpEarned = 0;
   let questCreditedForQueue = false;
+  // Lỗi 144: Lưu snapshot thẻ vừa chấm gần nhất để hỗ trợ Hoàn tác (Undo)
+  let lastUndo: {
+    cardBefore: SrsCardRecord;
+    prevIdx: number;
+    wasRemovedFromQueue: boolean;
+    wasEarlyPractice: boolean;
+  } | null = null;
+  let undoNotice = '';
   let queueGeneration = 0;
   let ratingBusy = false;
   let disposed = false;
@@ -120,11 +129,14 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     ratingBusy = true;
     const myGen = queueGeneration;
     try {
+      const cardBefore: SrsCardRecord = JSON.parse(JSON.stringify(cur)) as SrsCardRecord;
       const isCardDue = filterDueCards([cur], 'due').length > 0;
+      undoNotice = '';
       // Cụm M (99): Ở lọc "Tất cả", thẻ CHƯA ĐẾN HẠN chỉ cho ôn xem lại nhanh — KHÔNG chấm lại FSRS / KHÔNG cộng XP vô hạn!
       if (!isCardDue && filter === 'all') {
         audioService.playSfx(rating === 'Again' ? 'err' : 'ok');
         if (myGen !== queueGeneration) return;
+        lastUndo = { cardBefore, prevIdx: idx, wasRemovedFromQueue: false, wasEarlyPractice: true };
         reviewed += 1;
         totalReviewedInVisit += 1;
         saveReviewedTodayCount(totalReviewedInVisit);
@@ -159,12 +171,14 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
       if (filter === 'due') {
         const stillDue = filterDueCards([res.card], 'due').length > 0;
         if (!stillDue) {
+          lastUndo = { cardBefore, prevIdx: idx, wasRemovedFromQueue: true, wasEarlyPractice: false };
           queue.splice(idx, 1);
           if (queue.length === 0) {
             confetti({ particleCount: 60, spread: 70, origin: { y: 0.65 } });
           }
           if (idx >= queue.length) idx = queue.length;
         } else {
+          lastUndo = { cardBefore, prevIdx: idx, wasRemovedFromQueue: false, wasEarlyPractice: false };
           queue[idx] = res.card;
           if (idx + 1 >= queue.length) {
             confetti({ particleCount: 60, spread: 70, origin: { y: 0.65 } });
@@ -172,12 +186,41 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
           idx += 1;
         }
       } else {
+        lastUndo = { cardBefore, prevIdx: idx, wasRemovedFromQueue: false, wasEarlyPractice: false };
         if (idx + 1 >= queue.length) {
           confetti({ particleCount: 60, spread: 70, origin: { y: 0.65 } });
         }
         idx += 1;
       }
       flipped = false;
+    } finally {
+      ratingBusy = false;
+      if (!disposed) render();
+    }
+  };
+
+  const undoLastRating = async () => {
+    if (!lastUndo || ratingBusy) return;
+    ratingBusy = true;
+    try {
+      const snap = lastUndo;
+      lastUndo = null;
+      if (!snap.wasEarlyPractice) {
+        await restoreCardSnapshotForUndo(snap.cardBefore);
+        const pos = allCards.findIndex((c) => c.key === snap.cardBefore.key);
+        if (pos >= 0) allCards[pos] = snap.cardBefore;
+      }
+      if (snap.wasRemovedFromQueue) {
+        queue.splice(Math.min(snap.prevIdx, queue.length), 0, snap.cardBefore);
+      } else if (queue[snap.prevIdx]) {
+        queue[snap.prevIdx] = snap.cardBefore;
+      }
+      idx = Math.max(0, Math.min(snap.prevIdx, Math.max(0, queue.length - 1)));
+      reviewed = Math.max(0, reviewed - 1);
+      totalReviewedInVisit = Math.max(0, totalReviewedInVisit - 1);
+      saveReviewedTodayCount(totalReviewedInVisit);
+      flipped = true;
+      undoNotice = `Đã hoàn tác chấm thẻ "${snap.cardBefore.hanzi}" — bạn có thể chấm lại ngay.`;
     } finally {
       ratingBusy = false;
       if (!disposed) render();
@@ -225,10 +268,11 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
         </div>
       </div>
 
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+        <span data-rv-scope-label style="font-size:12px;font-weight:800;color:var(--ac-muted);margin-right:2px;">Phạm vi ngôn ngữ:</span>
         ${(
           [
-            ['all', `Tất cả (${allCards.length})`],
+            ['all', `Tất cả 3 ngôn ngữ (${allCards.length})`],
             ['zh', `中 Hoa (${zhCount})`],
             ['en', `EN Anh (${enCount})`],
             ['ja', `日 Nhật (${jaCount})`],
@@ -242,11 +286,14 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
           .join('')}
       </div>
 
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
+        <span data-rv-status-label style="font-size:12px;font-weight:800;color:var(--ac-muted);margin-right:2px;">Trạng thái (${langFilter === 'all' ? 'cả 3 ngôn ngữ' : langFilter === 'zh' ? 'Tiếng Trung' : langFilter === 'en' ? 'Tiếng Anh' : 'Tiếng Nhật'}):</span>
         <button type="button" class="btn btn-sm ${filter === 'due' ? 'btn-listen' : 'btn-soft'}" data-rv-f="due">Đến hạn (${dueCount})</button>
         <button type="button" class="btn btn-sm ${filter === 'weak' ? 'btn-listen' : 'btn-soft'}" data-rv-f="weak">Thẻ yếu (${weakCount})</button>
-        <button type="button" class="btn btn-sm ${filter === 'all' ? 'btn-listen' : 'btn-soft'}" data-rv-f="all">Tất cả (${langScoped.length})</button>
+        <button type="button" class="btn btn-sm ${filter === 'all' ? 'btn-listen' : 'btn-soft'}" data-rv-f="all">Tất cả trong phạm vi (${langScoped.length})</button>
+        ${lastUndo ? `<button type="button" class="btn btn-sm btn-soft" data-rv-undo style="margin-left:auto;">↩ Hoàn tác thẻ vừa chấm</button>` : ''}
       </div>
+      ${undoNotice ? `<div data-rv-undo-notice role="status" style="margin-bottom:12px;padding:8px 12px;border-radius:10px;background:var(--ac-brand-soft);border:1px solid var(--ac-brand);font-size:12.5px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(undoNotice)}</div>` : ''}
     `;
 
     const bindFilters = () => {
@@ -266,6 +313,9 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
           rebuildQueue();
           render();
         });
+      });
+      body.querySelector('[data-rv-undo]')?.addEventListener('click', () => {
+        void undoLastRating();
       });
     };
 

@@ -2345,8 +2345,21 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
 
     const boostSec = getXpBoostRemainingSec();
     const effBoostMult = getEffectiveBoostMult();
+    const deafMode = getAccessibilityPrefs().deafFriendlyMode;
+    const remMin = sessionTracker.getRemainingMinutes();
+    const showSoonWarn = isChildProfile && remMin <= 2 && remMin > 0;
     shell.body.innerHTML = `
       <div class="ac-question-stage">
+        ${
+          deafMode
+            ? `<div data-deaf-mode-banner style="margin-bottom:10px;padding:8px 12px;border-radius:11px;background:var(--ac-sky-soft, #E0F2FE);border:1px solid var(--ac-sky, #0284C7);font-size:12.5px;font-weight:700;color:var(--ac-ink);">🔇 Chế độ hỗ trợ nghe kém đang bật — câu nghe thuần được bỏ qua và luôn hiện chữ gợi ý.</div>`
+            : ''
+        }
+        ${
+          showSoonWarn
+            ? `<div data-session-soon-warning role="status" style="margin-bottom:10px;padding:8px 12px;border-radius:11px;background:var(--ac-gold-soft);border:1.5px solid var(--ac-gold);font-size:12.5px;font-weight:700;color:var(--ac-ink);">⏱ Còn khoảng ${remMin} phút nữa là đến giờ nghỉ mắt của phiên ${sessionTracker.limitMinutes}p nhé!</div>`
+            : ''
+        }
         ${
           pendingDraft
             ? renderSessionDraftBannerHtml({
@@ -2358,7 +2371,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:18px;">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span class="yw-hearts-pill" title="Tim luyện tập">${heartsHtml}</span>
-            <span class="yw-room-pill" data-session-limit-chip title="Giới hạn phiên học mềm theo nhóm tuổi">Phiên ${sessionTracker.limitMinutes}p</span>
+            <span class="yw-room-pill" data-session-limit-chip data-session-timer-pill title="Giới hạn phiên học mềm theo nhóm tuổi">⏱ Phiên ${sessionTracker.limitMinutes}p · còn ${remMin}p</span>
             ${effBoostMult > 1 ? `<span class="yw-combo-pill" data-xp-boost-pill>XP ×2${boostSec > 0 ? ` · ${Math.ceil(boostSec / 60)}p` : ' · phiên này'}</span>` : ''}
             ${combo >= 2 ? `<span class="yw-combo-pill">Combo ×${combo}</span>` : ''}
           </div>

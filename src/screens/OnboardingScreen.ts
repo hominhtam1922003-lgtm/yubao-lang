@@ -282,13 +282,13 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
                 const active = selectedLang === l.id;
                 const isKid = selectedAgeBand ? isChildAgeBand(selectedAgeBand) : false;
                 return `
-                  <div class="yw-match-card ${active ? 'is-selected' : ''}" data-ob-lang="${l.id}" role="button" tabindex="0" style="padding:13px 14px;align-items:flex-start;text-align:left;${active ? `border-color:${l.brand};border-bottom-color:${l.deep};background:var(--ac-brand-soft);` : ''}">
-                    <div style="width:100%;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-                      <div style="display:flex;align-items:center;gap:9px;">
-                        <span style="width:36px;height:36px;border-radius:10px;background:${l.brand};color:#FFF;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;">${l.badge}</span>
+                  <div class="yw-match-card ${active ? 'is-selected' : ''}" data-ob-lang-card="${l.id}" style="padding:13px 14px;align-items:flex-start;text-align:left;${active ? `border-color:${l.brand};border-bottom-color:${l.deep};background:var(--ac-brand-soft);` : ''}">
+                    <div style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                      <button type="button" data-ob-lang="${l.id}" aria-pressed="${active ? 'true' : 'false'}" style="flex:1;display:flex;align-items:center;gap:9px;background:transparent;border:none;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit;">
+                        <span style="width:36px;height:36px;border-radius:10px;background:${l.brand};color:#FFF;display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;flex-shrink:0;">${l.badge}</span>
                         <span style="font-size:16px;font-weight:800;color:var(--ac-ink);">${escapeHtml(l.name)}</span>
-                      </div>
-                      <button type="button" class="btn btn-sm btn-soft" data-ob-hear="${l.id}" style="padding:3px 8px;font-size:11px;">Nghe thử</button>
+                      </button>
+                      <button type="button" class="btn btn-sm btn-soft" data-ob-hear="${l.id}" style="padding:3px 8px;font-size:11px;flex-shrink:0;">Nghe thử</button>
                     </div>
                     <div style="font-size:12px;color:var(--ac-muted);">${escapeHtml(isKid ? l.kidSub : l.sub)}</div>
                   </div>

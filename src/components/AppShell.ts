@@ -274,7 +274,7 @@ export function renderAppShell(opts: {
 
           <div class="ac-sidebar-foot">
             <div data-shell-age-badge style="font-size:11.5px;font-weight:700;color:${agePolicy.badgeColor};background:${agePolicy.badgeBg};border:1px solid ${agePolicy.badgeColor}33;border-radius:10px;padding:6px 10px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;">
-              <span>${escapeHtml(agePolicy.shortLabelVi)}${isChildProfile ? ` · ${sessionLimitMin}p` : ''}</span>
+              <span data-rail-profile-pill>${escapeHtml(agePolicy.shortLabelVi)}${isChildProfile ? ` · ${sessionLimitMin}p` : ''}</span>
               <a href="#/parents" style="color:${agePolicy.badgeColor};font-weight:800;text-decoration:none;font-size:11px;">Phụ huynh →</a>
             </div>
             <div style="display:flex;gap:8px;align-items:center;">
@@ -517,7 +517,11 @@ export function renderAppShell(opts: {
               ${
                 !(opts.progress.purchasedPasses ?? []).includes(`weekly-drill:${currentWeekKey()}`)
                   ? `<button type="button" class="btn btn-sm btn-soft" data-buy-pass style="width:100%;margin-top:5px;">Mở Gói Luyện Tuần · +50% XP ôn FSRS (${PRACTICE_PASS_GEM_PRICE} Ngọc)</button>`
-                  : `<div data-practice-pass-active style="font-size:11.5px;color:var(--ac-brand-text);font-weight:700;margin-top:5px;">✓ Gói Luyện Tuần đang bật (+50% XP ôn FSRS tuần này)</div>`
+                  : `<div data-practice-pass-active style="margin-top:6px;padding:9px 10px;border-radius:11px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);font-size:11.5px;color:var(--ac-ink);line-height:1.45;">
+                       <div style="font-weight:800;color:var(--ac-brand-text);">✓ Gói Luyện Tuần đang mở · Hạn: hết Chủ nhật (${escapeHtml(currentWeekKey())})</div>
+                       <div style="color:var(--ac-ink-2);margin-top:2px;">Quyền lợi: +50% XP mỗi thẻ ôn FSRS (+3 XP/thẻ) · Áp dụng trọn kho 3 ngôn ngữ Hoa–Anh–Nhật.</div>
+                       <a href="#/review" class="btn btn-sm btn-comm" data-open-weekly-pass style="width:100%;margin-top:6px;box-sizing:border-box;text-align:center;">Vào Gói Luyện Tuần ngay →</a>
+                     </div>`
               }
               <div data-freeze-msg data-gem-shop-msg style="font-size:12px;display:none;margin-top:6px;"></div>
             </div>
@@ -865,6 +869,13 @@ export function renderAppShell(opts: {
         const [freshProg, freshSett] = await Promise.all([ensureProgress(), ensureSettings()]);
         if (!railProgressEl.isConnected) return;
         const fGems = getGems(freshProg);
+        const fBand = resolveEffectiveAgeBand(freshSett);
+        const fAgePolicy = getAgeBandPolicy(fBand);
+        const fLimitMin = getEffectiveSessionLimitMinutes(freshSett);
+        const fIsChild = isChildAgeBand(fBand);
+        opts.root.querySelectorAll<HTMLElement>('[data-rail-profile-pill]').forEach((el) => {
+          el.textContent = `${fAgePolicy.shortLabelVi}${fIsChild ? ` · ${fLimitMin}p` : ''}`;
+        });
         const fTodayXp = getTodayXp(freshProg);
         const fGoal = Math.max(25, (freshSett.dailyGoalMinutes ?? 10) * 5);
         const fGoalPct = Math.min(100, Math.round((fTodayXp / Math.max(1, fGoal)) * 100));

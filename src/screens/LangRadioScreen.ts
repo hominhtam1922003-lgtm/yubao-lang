@@ -262,6 +262,7 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
       };
       const transcriptUnlocked = canRevealListeningTranscript(listenState);
       if (!transcriptUnlocked) showTranscript = false;
+      else if (deafAssistMode) showTranscript = true;
       // Lỗi 117: Bước "2. Phản hồi" trên Radio EN/JA có câu kiểm tra hiểu nhanh có thật thay vì vỏ trống
       const keyTrack = ep.tracks[0];
       const recallOptions = keyTrack

@@ -472,13 +472,22 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
     body.querySelectorAll<HTMLElement>('[data-pa-delete]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const id = btn.dataset.paDelete ?? '';
+        // Lỗi 134: Hộp xác nhận xoá hồ sơ PHẢI nêu rõ tên và nhóm tuổi của hồ sơ sắp bị xoá
+        const targetProfile = roster.profiles.find((p) => p.id === id);
+        const targetDesc = targetProfile
+          ? `xoá hồ sơ "${targetProfile.name}" (${getAgeBandPolicy(targetProfile.ageBand).shortLabelVi}) khỏi thiết bị`
+          : 'xoá hồ sơ con này khỏi thiết bị';
         openParentGateModal({
-          actionLabelVi: 'xoá hồ sơ con này khỏi thiết bị',
+          actionLabelVi: targetDesc,
           requireFresh: true,
           onPass: async () => {
             const res = await deleteChildProfile(id);
             noticeIsErr = !res.ok;
-            noticeMsg = res.ok ? 'Đã xoá hồ sơ con đã chọn.' : (res.error ?? 'Không thể xoá hồ sơ.');
+            noticeMsg = res.ok
+              ? targetProfile
+                ? `Đã xoá hồ sơ "${targetProfile.name}".`
+                : 'Đã xoá hồ sơ con đã chọn.'
+              : (res.error ?? 'Không thể xoá hồ sơ.');
             await renderDashboard();
           },
         });

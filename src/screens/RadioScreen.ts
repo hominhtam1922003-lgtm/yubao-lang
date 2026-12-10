@@ -477,9 +477,15 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
       };
       const transcriptUnlocked = canRevealListeningTranscript(listenState);
       if (!transcriptUnlocked) showTranscript = false;
+      else if (deafAssistMode) showTranscript = true;
       shell.setProgress(playingIdx >= 0 ? Math.min(48, 15 + Math.round(((playingIdx + 1) / Math.max(1, tracks.length)) * 33)) : 25);
       shell.body.innerHTML = `
         <section class="ac-question-stage">
+          ${
+            deafAssistMode
+              ? `<div data-deaf-mode-banner style="margin-bottom:10px;padding:8px 12px;border-radius:11px;background:var(--ac-sky-soft, #E0F2FE);border:1px solid var(--ac-sky, #0284C7);font-size:12.5px;font-weight:700;color:var(--ac-ink);">🔇 Chế độ hỗ trợ nghe kém đang bật — bản chép lời đã mở sẵn và không bắt buộc nghe mù.</div>`
+              : ''
+          }
           <div style="margin-bottom:10px;">
             <span class="yw-room-pill is-sky">Đài Radio Yubao · Tập ${topicId}</span>
           </div>
