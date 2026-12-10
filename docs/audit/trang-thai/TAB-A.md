@@ -154,77 +154,154 @@
 
 ---
 
-## 1. Gói Bằng Chứng Nghiệm Thu Lượt 12 — 6 Mã Giữ Chờ Của Tab A
+## 1. Hồ Sơ Bằng Chứng Nghiệm Thu Lượt 12 — 6 Mã Giữ Chờ Thuộc Lãnh Địa Engine (`YL-105`, `YL-146`, `YL-155`, `YL-156`, `YL-016`, `DT2-021`)
 
-Mỗi mã giữ chờ đều có **điểm gọi production đã xác minh theo số dòng hiện hành**, **probe runtime độc lập** trong `src/services/wave12ProductionWiringProbe.test.ts` (**8/8 PASS**) chạy qua màn hình & móc vòng đời thật của app, và **số đo thực tế**.
+> **Mốc đối chiếu & đo trực tiếp trên cây hiện tại:** `10/12/2026 ~13:13 (+07:00)`, `HEAD = 490fc302`.
+> - Toàn bộ số dòng `file:dòng`, dung lượng tệp và số ca test bên dưới đều **đo trực tiếp trên cây hiện tại** (không trích lại số cũ).
+> - Bộ test xác minh chạy 1 lượt cho đủ 6 mã (`12` tệp: `wave12ProductionWiringProbe.test.ts` + toàn bộ unit/UI test của 6 mã): **PASS `12/12` tệp · `56/56` ca trong `15,00s`** (`exit = 0`).
+> - **Nguyên tắc trung thực:** Tab A chỉ ghi trạng thái **`CHỜ NGHIỆM THU`**, tuyệt đối không tự lật `ĐÃ ĐÓNG`; mọi hàm phụ còn `0 caller` trong `src/` đều ghi thẳng `0 caller` + lý do giữ lại, và mọi điều kiện khép chéo (nội dung Tab C / UI Tab B / cổng deploy `P0`) đều liệt kê rõ để Gaia nghiệm thu.
 
-### 1.1 `YL-105` — **CHỜ NGHIỆM THU** *(trọn vế engine; nội dung `usageNoteVi` chờ Khối C theo `YL-151`)*
-- **Commits:** `f19ce9ea`, `ec639c0e`, `f636929a`
-- **Điểm gọi production:**
-  - Kiểu dữ liệu chính thức: `WordItem.hanViet?: string` tại `src/types/curriculum.ts:28`.
-  - Bỏ cast lách `(w as any).hanViet`: đọc trực tiếp `hanViet: w.hanViet` tại `src/services/nearSynonymEngine.ts:275, 294`.
-  - Điểm gọi drill thật: `buildNearSynonymContrastDrill()` được gọi từ `buildTargetedDiagnosticDrill()` tại `src/services/attemptLogService.ts:584, 730` khi người học bấm nút luyện điểm yếu trên `SessionDiagnosticSummary`.
-- **Probe / Test chứng minh chạy thật:**
-  - `wave12ProductionWiringProbe.test.ts` (**Probe 1 PASS**): mount DOM thật `SessionDiagnosticSummary`, bấm `[data-diag-primary-drill]` → xác nhận `buildNearSynonymContrastDrill` được gọi 1 lần thật và trả câu ngữ cảnh `＿＿` 100% thuộc `taught_set`.
-  - `yl105NearSynonymEngine.test.ts` (**4/4 PASS**).
-- **Số đo:** `0` cast lách TS, `tsc --noEmit = 0` lỗi, `100%` ứng viên tương phản bị chặn ngoài `taught_set`.
+---
 
-### 1.2 `YL-146` — **CHỜ NGHIỆM THU**
-- **Commits:** `787f0e49`, `920db2fb`, `b71f187a`, `f636929a`
-- **Điểm gọi production:**
-  - Tạo & cập nhật hồ sơ điểm yếu 4 trạng thái sau buổi học: `upsertWeaknessProfilesFromSession()` được gọi trong `buildSessionDiagnosticSummary()` tại `src/services/attemptLogService.ts:323`.
-  - Gộp hai chiều & đồng bộ `backup_v3`: `mergeWeaknessProfileSnapshots()` tại `src/services/authService.ts:477, 849` và `mergeMonthlyAttemptRollups()` tại `src/services/authService.ts:850`.
-  - Nạp cờ mục nội dung bị đánh dấu (`flaggedContentItemIds`): `hydrateFlaggedContentItemIds()` → `setFlaggedContentItemIds()` (`src/services/weaknessProfile.ts:61, 74, 93, 103`) được gọi lúc khởi động tại `src/services/authService.ts:1523` (`initAuthService`) và khi ghi lượt tại `src/services/attemptLogService.ts:134`.
-  - Nén log hàng ngày: `maybeRunDailyAttemptLogCompaction()` tại `src/services/authService.ts:1524`.
-  - Công tắc `anonymousContentTelemetryOptIn` đồng bộ fail-closed cho trẻ em qua `backup_v3`.
-- **Probe / Test chứng minh chạy thật:**
-  - `wave12ProductionWiringProbe.test.ts` (**Probe 2 PASS**): đi trọn vòng `initAuthService()` → `appendAttemptEvent()` → `buildSessionDiagnosticSummary()` → `syncCloudProgress()` và xác minh `weaknessProfiles` + `monthlyAttemptRollups` nằm trong payload đẩy lên cloud.
-  - `yl146BotGd2Engine.test.ts` (**6/6 PASS**) + `yl146TelemetryToggleUi.test.ts` (**2/2 PASS**).
-- **Số đo (đính chính minh bạch):** Trần cứng `MAX_WEAKNESS_PROFILE_SYNC_BYTES = 48 * 1024` (`48 KB` UTF-8, `src/services/weaknessProfile.ts:48, 410, 415`); đo thật cho 60 hồ sơ là **`~18–42 KB`** (đã gỡ khai cũ `< 8 KB`).
+### 1.1 `YL-105` — Phân biệt từ gần nghĩa — **`CHỜ NGHIỆM THU`**
+1. **Đã thay đổi gì (file + bản chất + commit):**
+   - `1f1fe34e`: dựng `src/services/nearSynonymEngine.ts` (bảng cụm gần nghĩa cố định + gợi ý đối chiếu + `buildNearSynonymContrastDrill()` lọc cứng ứng viên trong `taught_set`, 0 AI tự do) và `src/services/yl105NearSynonymEngine.test.ts`.
+   - `f19ce9ea`: bổ sung trường chính thức `hanViet?: string` vào `WordItem` (`src/types/curriculum.ts:30`), gỡ bỏ cast lách `(w as any).hanViet` tại `src/services/nearSynonymEngine.ts:275, 294`, và nối trực tiếp `buildNearSynonymContrastDrill()` vào luồng sinh bài luyện đích danh `buildTargetedDiagnosticDrill()` trong `src/services/attemptLogService.ts:588, 734`.
+   - `ec639c0e`, `f636929a`: bổ sung **Probe 1** chạy qua DOM thật `SessionDiagnosticSummary` trong `src/services/wave12ProductionWiringProbe.test.ts`.
+2. **Đường production đang gọi tới (`file:dòng` xác minh trực tiếp trên `490fc302`):**
+   - Kiểu dữ liệu: `WordItem.hanViet?: string` tại `src/types/curriculum.ts:30` → đọc trực tiếp tại `src/services/nearSynonymEngine.ts:275, 294` (`0` cast lách `as any`).
+   - Đường gọi runtime thật: `src/components/SessionDiagnosticSummary.ts:304, 312` (nút `[data-diag-primary-drill]`) → `src/components/SessionDiagnosticSummary.ts:75` gọi `buildTargetedDiagnosticDrill()` (`src/services/attemptLogService.ts:562`) → gọi `buildNearSynonymContrastDrill()` tại `src/services/attemptLogService.ts:588` (ZH) và `src/services/attemptLogService.ts:734` (EN/JA).
+   - **Hàm `0 caller` trong `src/`:** `0` hàm lõi của `YL-105` bị bỏ rơi (`buildNearSynonymContrastDrill` đã có 2 điểm gọi production ZH & EN/JA).
+3. **Bằng chứng chạy thật (đo mới nhất trên `490fc302`):**
+   - `src/services/wave12ProductionWiringProbe.test.ts` (**Probe 1 / `8/8` PASS**, `810ms`): mount DOM thật `SessionDiagnosticSummary`, bấm `[data-diag-primary-drill]` → `buildNearSynonymContrastDrill` được gọi thật và sinh câu ngữ cảnh `＿＿` 100% nằm trong `taught_set`.
+   - `src/services/yl105NearSynonymEngine.test.ts`: **PASS `4/4` (`84ms`)**.
+   - `npx tsc --noEmit`: **`0` lỗi**.
+4. **Điều kiện khép mã theo tiêu chí Lượt 12 (`TIEU-CHI-KHEP-LUOT-12.md` Mục 4) còn thiếu gì:**
+   - **Vế engine Tab A:** **`0` mục còn thiếu** (cả 2 điểm giữ chờ Lượt 11 là `WordItem.hanViet` và nối `buildNearSynonymContrastDrill` vào production đã hoàn tất).
+   - **Phụ thuộc chéo để đóng trọn mã:** phần nội dung `usageNoteVi` cho 1.091 từ ZH (trước đây chờ `YL-151`) đã được Tab C hoàn tất tại `0fb8a547` — chờ **Gaia** kiểm độc lập chéo giữa `YL-105` và `YL-151` + cổng deploy `P0-1..P0-4`.
 
-### 1.3 `YL-155` — **CHỜ NGHIỆM THU**
-- **Commits:** `2a1ca562`, `404f027a`, `f636929a`
-- **Điểm gọi production:**
-  - Nạp lại trọng số khi khởi động / đổi tài khoản: `applyOptimizedFsrsWeights(rec.customFsrsWeights)` trong `readOrInitSettingsUnlocked()` (`src/services/srsEngine.ts:347, 349`, gọi từ `ensureSettings()`) và `saveSettings()` (`src/services/srsEngine.ts:451, 453`).
-  - Tự chạy tối ưu khi đủ ngưỡng: `maybeAutoRunFsrsOptimization()` → `runAndApplyFsrsOptimization()` được gọi ngay trong `reviewCard()` (`src/services/srsEngine.ts:1121, 1158, 1177, 1275`) khi đủ `>= 1.000` lượt sạch (loại lượt đoán bừa/đã xem đáp án/lỗi hệ thống).
-  - Đồng bộ `customFsrsWeights` & `fsrsCalibrationReport` qua `backup_v3`.
-- **Probe / Test chứng minh chạy thật:**
-  - `wave12ProductionWiringProbe.test.ts` (**Probe 3 PASS**): kiểm chứng cả cold-boot nạp `customFsrsWeights` qua `ensureSettings()` lẫn tự kích hoạt optimizer qua `reviewCard()` và xuất `getLiveFsrsTelemetrySummary()`.
-  - `yl155FsrsOptimizer.test.ts` (**4/4 PASS**) + `wave3GradingAndFsrs.test.ts` (**12/12 PASS**).
-- **Số đo (đính chính minh bạch):** **`12/19` trọng số chủ động** (`ACTIVE_FSRS_OPTIMIZER_WEIGHT_INDICES` tại `src/services/fsrsOptimizer.ts:11, 43, 320`; 7 trọng số đầu-thẻ neo ở mặc định FSRS-5 — đã đính chính đồng bộ ở docstring, code và test, không khai 19).
+---
 
-### 1.4 `YL-156` — **CHỜ NGHIỆM THU**
-- **Commits:** `6e301e58`, `219b846a`, `f636929a`
-- **Điểm gọi production:**
-  - Đăng ký hook lúc khởi động app: `installCloudSyncQueueHooks()` tại `src/main.ts:54`.
-  - Móc bus `onProgressMutated` (`storageGuard.ts`) phát từ 5 đường ghi thật (`recordStudyActivity`, `reviewCard`, `saveSettings`, `markDuoNodeCompleted`, `markLangStepDone`) → gọi `scheduleAutoCloudSync()` → `markCloudSyncDirty()` tại `src/services/cloudSyncQueue.ts:117, 152, 154`.
-  - Cổng kiểm riêng tư `D-02` trước khi ghi cloud: `auditCloudBackupPrivacy()` được cắm cứng ngay trước `writeCloudDoc` trong `syncCloudProgress()` tại `src/services/authService.ts:1194`.
-- **Probe / Test chứng minh chạy thật:**
-  - `wave12ProductionWiringProbe.test.ts` (**Probe 4 PASS**): gọi `installCloudSyncQueueHooks()` thật → ghi tiến độ qua `recordStudyActivity()` → khẳng định hàng đợi chuyển `dirty = true`, kích hoạt sync tự động, và đi qua `auditCloudBackupPrivacy()` trước khi ghi cloud.
-  - `yl156CloudBackupAndQueue.test.ts` (**4/4 PASS**) + `yl156SyncIndicatorUi.test.ts` (**4/4 PASS**).
-- **Số đo:** `5/5` đường ghi tiến độ chính nối bus `onProgressMutated`; `0` đường ghi `writeCloudDoc` lách cổng `auditCloudBackupPrivacy()`.
+### 1.2 `YL-146` — Bot GĐ2: hồ sơ điểm yếu dài hạn + nén 90 ngày + cờ nội dung bất thường + quyền trẻ em — **`CHỜ NGHIỆM THU`**
+1. **Đã thay đổi gì (file + bản chất + commit):**
+   - `198a106c`, `9352b156`: dựng `src/services/weaknessProfile.ts` (máy trạng thái 4 bậc, `flaggedContentItemIds`, bộ phát hiện bất thường `k ≥ 10`), `src/services/attemptLogCompactor.ts` (nén 90 ngày & trần 15.000 dòng vào `monthlyRollups`), trường `SettingsRecord.anonymousContentTelemetryOptIn` (`src/services/db.ts`).
+   - `787f0e49`: nối đồng bộ `weaknessProfiles`, `monthlyAttemptRollups` và `anonymousContentTelemetryOptIn` (khoá cứng `false` với trẻ em/chưa khai tuổi) qua `backup_v3` trong `authService.ts` & `securityGuard.ts`; áp trần cứng kép `60 bản ghi` & `MAX_WEAKNESS_PROFILE_SYNC_BYTES = 48 KB` UTF-8 (đính chính số đo thực tế `~18–42 KB` thay cho khai cũ `< 8 KB`); nối `hydrateFlaggedContentItemIds()` & `maybeRunDailyAttemptLogCompaction()`.
+   - `b71f187a`: nối `upsertWeaknessProfilesFromSession()` vào `buildSessionDiagnosticSummary()` (`src/services/attemptLogService.ts`).
+   - `b54b9f99`, `9b741abd`: bổ sung consumer thống kê ẩn danh opt-in cục bộ `collectAnonymousTelemetryOutboxFromEvents()` / `syncAnonymousTelemetryOutboxForSession()` / `clearAnonymousTelemetryOutbox()` (`0` PII, `0` gửi mạng) cho `MỚI-12D`.
+   - `3d6d12c7`: sửa gốc lỗi CI `#97/#98/#99` (`yl146BotGd2Engine.test.ts:431` bỏ mốc cứng `2026-12-10` sang `autoFlaggedEv.ts + 86_400_000`) và khoá `inFlightCompactionKey = "${scope}::${todayKey}"` trong `attemptLogCompactor.ts`.
+   - `ec639c0e`, `f636929a`: bổ sung **Probe 2** trong `wave12ProductionWiringProbe.test.ts`.
+2. **Đường production đang gọi tới (`file:dòng` xác minh trực tiếp trên `490fc302`):**
+   - Cập nhật hồ sơ điểm yếu 4 trạng thái & outbox opt-in sau buổi học: `src/services/attemptLogService.ts:326` gọi `upsertWeaknessProfilesFromSession()`, `:327` gọi `syncAnonymousTelemetryOutboxForSession()`.
+   - Gộp & đồng bộ `backup_v3` (trần `48 KB` UTF-8 tại `src/services/weaknessProfile.ts:49, 51, 415-418`): `src/services/authService.ts:668, 1040` gọi `mergeWeaknessProfileSnapshots()`, `:1041` gọi `mergeMonthlyAttemptRollups()`, `:782, 1014-1017` đồng bộ & khoá cứng trẻ em cho `anonymousContentTelemetryOptIn`; `src/services/srsEngine.ts:449` gọi `clearAnonymousTelemetryOutbox()` ngay khi tắt/đổi sang trẻ em.
+   - Nạp cờ mục nội dung bị đánh dấu (`hydrateFlaggedContentItemIds()` → `setFlaggedContentItemIds()` tại `src/services/weaknessProfile.ts:64, 77`): gọi lúc khởi động tại `src/services/authService.ts:1815` và mỗi lượt ghi tại `src/services/attemptLogService.ts:136`.
+   - Nén log 90 ngày tự động tối đa 1 lần/ngày (`maybeRunDailyAttemptLogCompaction()` tại `src/services/attemptLogCompactor.ts:225`): gọi tại `src/services/authService.ts:1816`, `src/services/attemptLogService.ts:194`; và `compactOldAttemptLogs()` tại `src/screens/ProfileScreen.ts:177`.
+   - **Hàm còn `0 caller` trong `src/` (ghi rõ lý do giữ lại):**
+     - `buildAnonymousTelemetryBatch()` (`src/services/weaknessProfile.ts:529`), `detectContentAnomalies()` (`:724`), `getFlaggedContentItemIds()` (`:120`): **`0 caller` trong `src/` production** — giữ lại làm API lõi cho kịch bản QA/CLI định kỳ ngoài `src/` (`scripts/generate-content-anomaly-report.mjs` theo `D-06` / `YL-137`) và công cụ chẩn đoán/test (`qa:anonymity` PASS).
+3. **Bằng chứng chạy thật (đo mới nhất trên `490fc302`):**
+   - `src/services/wave12ProductionWiringProbe.test.ts` (**Probe 2 / `8/8` PASS**, `810ms`): chạy trọn `initAuthService()` → `appendAttemptEvent()` → `buildSessionDiagnosticSummary()` → `syncCloudProgress()`, xác minh `weaknessProfiles` + `monthlyAttemptRollups` có mặt trong payload cloud và `setFlaggedContentItemIds` hoạt động thật.
+   - `src/services/yl146BotGd2Engine.test.ts`: **PASS `6/6` (`118ms`)** *(đã chạy kiểm lặp `3/3` lượt liên tiếp sau `3d6d12c7`)*.
+   - `src/services/yl146TelemetryToggleUi.test.ts`: **PASS `2/2` (`297ms`)**.
+   - `src/services/recheckMoi12dTelemetryConsumer.test.ts`: **PASS `4/4` (`332ms`)**.
+   - `npm run qa:anonymity`: **PASS (`k ≥ 10`, `0` PII)**.
+4. **Điều kiện khép mã theo tiêu chí Lượt 12 (`TIEU-CHI-KHEP-LUOT-12.md` Mục 8 & `GOI-CHOT-LUOT-12.md` Bước 2 `#8`) còn thiếu gì:**
+   - **Vế engine Tab A:** **`0` mục còn thiếu** (toàn bộ 3 tiêu chí giữ chờ Lượt 11 đã vá & chứng minh bằng probe).
+   - **Lưu ý phụ thuộc chéo (`MỚI-12D` — mặt UI Tab B):** trên `src/screens/ProfileScreen.ts:170, 174, 866, 872` vẫn còn khoá cục bộ `TELEMETRY_OPTIN_KEY = 'yubao-anonymous-telemetry-optin-v1'` chưa đổi sang `saveSettings` hoặc ẩn hẳn ở V1 (đang chờ **Gaia** chốt PA1 vs PA2 cho `MỚI-12D`, và quyết định đóng lõi `YL-146` tách riêng hay chờ UI `MỚI-12D`).
 
-### 1.5 `YL-016` — **CHỜ NGHIỆM THU** *(trọn vế engine; sửa nội dung 18/32 bài đọc S2 thuộc C — đã làm ở `ea1f929f`)*
-- **Commits:** `cc45c57c`, `f636929a`
-- **Điểm gọi production:**
-  - `hydrateReadingWithRealKnownPercent()` được nối trực tiếp bên trong `loadStageReadings()` tại `src/services/contentLoader.ts:282`.
-  - `loadStageReadings()` được màn hình đọc truyện thật gọi tại `src/screens/StoriesScreen.ts:58-61, 176` (và `loadStageBundle()`).
-- **Probe / Test chứng minh chạy thật:**
-  - `wave12ProductionWiringProbe.test.ts` (**Probe 5 PASS**): gọi `renderStoriesScreen(root)` thật → xác nhận `hydrateReadingWithRealKnownPercent()` chạy trên `>= 28` bài đọc thật (gồm cả `r-t5`) và hiển thị `%` phủ từ thực tế trên DOM.
-  - `yl016ReadingCoverage.test.ts` (**4/4 PASS**).
-- **Số đo:** Độ lệch `drift = 0` giữa `knownPercent` tĩnh khai báo sau hydrate và tính lại trực tiếp trên `taught_set` hiện hành.
+---
 
-### 1.6 `DT2-021` — **CHỜ NGHIỆM THU**
-- **Commits:** `87f3609e`, `f636929a`
-- **Điểm gọi production:**
-  - `loadTopicScopedStageBundle(stageId, topicId, { track })` thay thế cặp tải nguyên khối `loadStageWords`/`loadStageLessons` tại `src/screens/DuoLessonScreen.ts:265` + đăng ký từ vào `wordIndex` qua `registerLoadedWordsInIndex()`.
-- **Probe / Test chứng minh chạy thật:**
-  - `wave12ProductionWiringProbe.test.ts` (**Probe 6 PASS**): gọi `renderDuoLessonScreen(root, topic 1)` thật với spy `fetch` → khẳng định tải đúng chunk lười `zhStage1Topic1Chunk`, **0** lệnh fetch tới `stage-1/words.json` hoặc `stage-1/lessons.json`.
-  - `dt2021StageChunkLoader.test.ts` (**2/2 PASS**).
-- **Số đo thực tế (trên đĩa & `vite build`):**
-  - Gói nguyên khối Stage 1: **`514.445 bytes`** (`~502,4 KB`).
-  - Chunk Topic 1 (`dist/assets/zhStage1Topic1Chunk-*.js`): **`54.492 bytes`** trên đĩa (`54,61 kB` build / **`13,52 kB` gzip**).
-  - **Mức giảm tải bài 1:** **`89,4%`**, `0` fetch tệp stage nguyên khối.
+### 1.3 `YL-155` — Hợp nhất lịch ôn FSRS + tự tối ưu tham số — **`CHỜ NGHIỆM THU`**
+1. **Đã thay đổi gì (file + bản chất + commit):**
+   - `64ae8027`: dựng bảng IDB v2 `fsrsReviewLog` ghi 100% lượt ôn (phân biệt `clean: true/false`) và `src/services/fsrsOptimizer.ts` (cổng cứng `≥ 1.000` lượt sạch + `≥ 100` thẻ + `≥ 14` ngày + time-split 80/20 + điều kiện chấp nhận kép `logLossOptimized < logLossDefault && rmseOptimized <= rmseDefault`).
+   - `2a1ca562`: nối production tự nạp `customFsrsWeights` lúc khởi động & khi lưu cài đặt (`srsEngine.ts`), tự kích hoạt `maybeAutoRunFsrsOptimization()` → `runAndApplyFsrsOptimization()` ngay trong `reviewCard()`, xuất `getLiveFsrsTelemetrySummary()`, và đính chính minh bạch **`12/19` trọng số chủ động** (`ACTIVE_FSRS_OPTIMIZER_WEIGHT_INDICES`, 7 trọng số đầu-thẻ neo mặc định FSRS-5).
+   - `404f027a`: đồng bộ `customFsrsWeights` & `fsrsCalibrationReport` qua `backup_v3` trong `authService.ts` & `securityGuard.ts`.
+   - `17c2bc4d` (Tab B): nối `getLiveFsrsTelemetrySummary()` lên thẻ `[data-pr-fsrs-telemetry]` ở `ProfileScreen.ts`.
+   - `ec639c0e`, `f636929a`: bổ sung **Probe 3** trong `wave12ProductionWiringProbe.test.ts`.
+2. **Đường production đang gọi tới (`file:dòng` xác minh trực tiếp trên `490fc302`):**
+   - Nạp trọng số lúc khởi động / lưu cài đặt: `applyOptimizedFsrsWeights()` (`src/services/srsEngine.ts:126`) được gọi trong `readOrInitSettingsUnlocked()` (`src/services/srsEngine.ts:348, 350` — gọi từ `ensureSettings()` `:365`) và `saveSettings()` (`src/services/srsEngine.ts:455, 457`).
+   - Ghi nhật ký sạch/nhiễu & tự chạy tối ưu trong luồng ôn thật: `reviewCard()` ghi `fsrsReviewLog` tại `src/services/srsEngine.ts:1227, 1260` và gọi `maybeAutoRunFsrsOptimization(nextTotalReviews)` tại `src/services/srsEngine.ts:1289` → gọi `runAndApplyFsrsOptimization()` tại `:1181` → gọi `applyOptimizedFsrsWeights()` tại `:1138`.
+   - Hiển thị telemetry thật trên UI: `src/screens/ProfileScreen.ts:96` gọi `getLiveFsrsTelemetrySummary()` (`src/services/srsEngine.ts:1195` → `getFsrsTelemetrySummary()` tại `src/services/fsrsOptimizer.ts:484`).
+   - Đồng bộ đám mây `backup_v3`: `src/services/authService.ts:1022-1037` merge `customFsrsWeights` & `fsrsCalibrationReport`; `src/services/securityGuard.ts:565-588` kiểm hợp lệ.
+   - **Hàm còn `0 caller` trong `src/` (ghi rõ lý do giữ lại):**
+     - `getActiveFsrsWeightsForDiagnostics()` (`src/services/srsEngine.ts:168`): **`0 caller` trong `src/` production** — giữ lại làm hàm đọc chẩn đoán công khai cho test & DevTools kiểm vector 19 trọng số đang nạp.
+3. **Bằng chứng chạy thật (đo mới nhất trên `490fc302`):**
+   - `src/services/wave12ProductionWiringProbe.test.ts` (**Probe 3 / `8/8` PASS**, `810ms`): chứng minh cả cold-boot nạp `customFsrsWeights` qua `ensureSettings()` lẫn tự kích hoạt optimizer từ `reviewCard()` và đọc `getLiveFsrsTelemetrySummary()`.
+   - `src/services/yl155FsrsOptimizer.test.ts`: **PASS `4/4` (`404ms`)**.
+   - `src/services/yl155FsrsTelemetryAndLangShellUi.test.ts`: **PASS `2/2` (`316ms`)**.
+   - `src/services/wave3GradingAndFsrs.test.ts`: **PASS `12/12` (`131ms`)**.
+   - Số đo đính chính khớp 100%: `ACTIVE_FSRS_OPTIMIZER_WEIGHT_INDICES.length === 12` (`src/services/fsrsOptimizer.ts:43, 360, 450, 473, 522`).
+4. **Điều kiện khép mã theo tiêu chí Lượt 12 (`TIEU-CHI-KHEP-LUOT-12.md` Mục 10) còn thiếu gì:**
+   - **Vế kỹ thuật / code / UI:** **`0` mục còn thiếu** (cả 4 tiêu chí giữ chờ Lượt 11 đều đã có điểm gọi production thật & đính chính `12/19`). Chỉ chờ **Gaia** nghiệm thu độc lập & cổng deploy `P0-1..P0-4`.
+
+---
+
+### 1.4 `YL-156` — Bản sao tiến độ ngoài máy (hàng đợi đồng bộ + cổng riêng tư `D-02`) — **`CHỜ NGHIỆM THU`**
+1. **Đã thay đổi gì (file + bản chất + commit):**
+   - `508a6a89`, `4bd75702` (Tab B): dựng `src/services/cloudSyncQueue.ts` (hàng đợi `dirty` phân vùng theo `uid`, debounce 3s, tự xả khi `online`/`visibilitychange`), vá phục hồi `Date` thẻ FSRS trong `securityGuard.ts`, gắn `CloudSyncIndicator` 4 trạng thái trong `AppShell.ts`/`ProfileScreen.ts`.
+   - `6e301e58`: dựng bus sự kiện nhẹ `onProgressMutated`/`emitProgressMutated`/`emitCloudSyncSucceeded` trong `src/services/storageGuard.ts` (0 vòng import), móc `installCloudSyncQueueHooks()` tại `src/main.ts` để cả **5 đường ghi tiến độ thật** tự kích hoạt `scheduleAutoCloudSync()` → `markCloudSyncDirty()` và tự dọn `dirty` khi sync thành công.
+   - `219b846a`: chuyển lõi `auditCloudBackupPrivacy()` sang `src/services/securityGuard.ts:836` (re-export từ `cloudSyncQueue.ts`) và cắm cứng chặn trước `writeCloudDoc` bên trong `syncCloudProgress()` (`src/services/authService.ts`).
+   - `ec639c0e`, `f636929a`: bổ sung **Probe 4** trong `wave12ProductionWiringProbe.test.ts`.
+2. **Đường production đang gọi tới (`file:dòng` xác minh trực tiếp trên `490fc302`):**
+   - Khởi động app: `src/main.ts:48` gọi `installCloudSyncQueueHooks()` (`src/services/cloudSyncQueue.ts:130`).
+   - Móc hàng đợi: `src/services/cloudSyncQueue.ts:153-154` lắng nghe `onProgressMutated` (`src/services/storageGuard.ts:637`) → gọi `scheduleAutoCloudSync()` (`:111`) → gọi `markCloudSyncDirty()` (`:117`); `:159` lắng nghe `onCloudSyncSucceeded` để dọn cờ `dirty`.
+   - Đủ **5 đường ghi tiến độ thật** phát `emitProgressMutated()` (`src/services/storageGuard.ts:645`):
+     1. `src/services/srsEngine.ts:467` (`saveSettings`)
+     2. `src/services/srsEngine.ts:974` (`recordStudyActivity`)
+     3. `src/services/srsEngine.ts:1287` (`reviewCard`)
+     4. `src/services/mistakeBank.ts:361` (`markDuoNodeCompleted`)
+     5. `src/services/langProgressStore.ts:135` (`markLangStepDone`)
+   - Cổng riêng tư `D-02` & phát tín hiệu sync thành công trong `syncCloudProgress()`: `src/services/authService.ts:1399` gọi `auditCloudBackupPrivacy(finalData)` ngay trước `writeCloudDoc` (`:1415`) và gọi `emitCloudSyncSucceeded()` (`:1417`).
+   - Hiển thị UI: `src/components/AppShell.ts:307` gọi `renderCloudSyncIndicatorHtml()`.
+   - **Hàm `0 caller` trong `src/`:** `0` hàm lõi của `YL-156` bị bỏ rơi (`scheduleAutoCloudSync`, `markCloudSyncDirty`, `installCloudSyncQueueHooks`, `auditCloudBackupPrivacy` đều đang chạy thật).
+3. **Bằng chứng chạy thật (đo mới nhất trên `490fc302`):**
+   - `src/services/wave12ProductionWiringProbe.test.ts` (**Probe 4 / `8/8` PASS**, `810ms`): gọi `installCloudSyncQueueHooks()` thật → ghi tiến độ qua `recordStudyActivity()`/`markDuoNodeCompleted()`/`markLangStepDone()`/`reviewCard()` → xác nhận hàng đợi chuyển `dirty = true`, xả debounce và đi qua `auditCloudBackupPrivacy()` trước khi ghi cloud.
+   - `src/services/yl156CloudBackupAndQueue.test.ts`: **PASS `4/4` (`348ms`)**.
+   - `src/services/yl156SyncIndicatorUi.test.ts`: **PASS `4/4` (`308ms`)**.
+   - `npx tsc --noEmit`: **`0` lỗi**.
+4. **Điều kiện khép mã theo tiêu chí Lượt 12 (`TIEU-CHI-KHEP-LUOT-12.md` Mục 11) còn thiếu gì:**
+   - **Vế kỹ thuật / code / UI:** **`0` mục còn thiếu** (đủ 5/5 đường ghi + `0` đường ghi cloud lách `auditCloudBackupPrivacy`).
+   - **Lưu ý kiểm live thực tế:** đồng bộ đám mây thật giữa 2 máy trên `https://yubao.online` phụ thuộc **Ưu tiên #0 (`UAT-BUG-003` đăng nhập Google / Email)** hoạt động ổn định trên live khi Gaia/User nghiệm thu Lượt 12.
+
+---
+
+### 1.5 `YL-016` — Bài đọc ZH rò rỉ + trường `knownPercent` tính bằng máy — **`CHỜ NGHIỆM THU`**
+1. **Đã thay đổi gì (file + bản chất + commit):**
+   - `233ad667`: dựng `src/services/readingCoverage.ts` (`READING_KNOWN_PERCENT_POLICY` với `oovPolicy: 'count-as-unknown'`, `computeRealReadingKnownPercent()`, `hydrateReadingWithRealKnownPercent()`, `auditReadingsKnownPercent()`) và `src/services/yl016ReadingCoverage.test.ts`.
+   - `cc45c57c`: nối production `hydrateReadingWithRealKnownPercent()` trực tiếp vào `loadStageReadings()` trong `src/services/contentLoader.ts` để mọi bài đọc ZH nạp vào app đều tự tính lại `knownPercent` từ `taught_set` (`drift = 0`).
+   - `ea1f929f` (Tab C): sửa nội dung toàn bộ 18/32 bài đọc rò rỉ Stage 2, ghi `knownPercent` khớp máy tính (`drift = 0`), sinh lại 70 MP3 (`35/35` Whisper PASS) và cắm hard gate `yl016_readingStageLeak`.
+   - `ec639c0e`, `f636929a`: bổ sung **Probe 5** chạy qua `renderStoriesScreen(root)` thật trong `wave12ProductionWiringProbe.test.ts`.
+2. **Đường production đang gọi tới (`file:dòng` xác minh trực tiếp trên `490fc302`):**
+   - Tầng nạp dữ liệu: `loadStageReadings()` (`src/services/contentLoader.ts:251`) gọi `hydrateReadingWithRealKnownPercent()` tại `src/services/contentLoader.ts:282` (gọi tiếp `computeRealReadingKnownPercent()` tại `src/services/readingCoverage.ts:53, 160`).
+   - Màn hình đọc truyện thật: `src/screens/StoriesScreen.ts:58-61` (thư viện Stage 1–4) và `src/screens/StoriesScreen.ts:176` (bài đọc theo chủ đề) đều gọi `loadStageReadings()`.
+   - **Hàm còn `0 caller` trong `src/` (ghi rõ lý do giữ lại):**
+     - `auditReadingsKnownPercent()` (`src/services/readingCoverage.ts:177`): **`0 caller` trong `src/` production** — giữ lại làm hàm kiểm toán batch cho test hồi quy (`yl016ReadingCoverage.test.ts`) và cổng QA nội dung.
+3. **Bằng chứng chạy thật (đo mới nhất trên `490fc302`):**
+   - `src/services/wave12ProductionWiringProbe.test.ts` (**Probe 5 / `8/8` PASS**, `810ms`): gọi `renderStoriesScreen(root)` thật → xác nhận `hydrateReadingWithRealKnownPercent()` chạy trên toàn bộ bài đọc nạp vào DOM (gồm cả `r-t5`), hiển thị `%` phủ từ thực tế với `drift = 0`.
+   - `src/services/yl016ReadingCoverage.test.ts`: **PASS `4/4` (`339ms`)**.
+4. **Điều kiện khép mã theo tiêu chí Lượt 12 (`TIEU-CHI-KHEP-LUOT-12.md` Mục 2) còn thiếu gì:**
+   - **Vế engine Tab A:** **`0` mục còn thiếu**.
+   - **Phụ thuộc chéo để đóng trọn mã:** chờ **Gaia** kiểm độc lập đồng thời vế nội dung Tab C (`ea1f929f`, 18/32 bài đọc S2 + `yl016_readingStageLeak`) cùng vế engine `contentLoader.ts:282` + cổng deploy `P0-1..P0-4`.
+
+---
+
+### 1.6 `DT2-021` — Dữ liệu stage tải nguyên khối dù bài chỉ dùng 6 từ — **`CHỜ NGHIỆM THU`**
+1. **Đã thay đổi gì (file + bản chất + commit):**
+   - `cd7bc509`: trích chunk khởi đầu gọn nhẹ `src/data/zhStage1Topic1Chunk.json` (`54.492` bytes) và dựng `src/services/stageChunkLoader.ts` (`loadTopicScopedStageBundle()` nạp lười chunk Chủ đề 1 không fetch tệp stage-1 nguyên khối + đệm LRU theo chủ đề + `registerLoadedWordsInIndex()`), cùng `src/services/dt2021StageChunkLoader.test.ts`.
+   - `87f3609e` (Tab A) + `0579936a` (Tab B): nối production `loadTopicScopedStageBundle(stageId, topicId, { track })` trực tiếp vào `src/screens/DuoLessonScreen.ts` thay thế cặp nạp nguyên khối `loadStageWords()`/`loadStageLessons()`.
+   - `ec639c0e`, `f636929a`: bổ sung **Probe 6** chạy qua `renderDuoLessonScreen(root, topic 1)` thật trong `wave12ProductionWiringProbe.test.ts`.
+2. **Đường production đang gọi tới (`file:dòng` xác minh trực tiếp trên `490fc302`):**
+   - Đường vào bài học ZH thật: `src/screens/DuoLessonScreen.ts:65` import và `src/screens/DuoLessonScreen.ts:267` gọi `await loadTopicScopedStageBundle(stageId, topicId, { track })`.
+   - Bên trong `loadTopicScopedStageBundle()` (`src/services/stageChunkLoader.ts:53`): với `co-ban` Stage 1 Topic 1, dòng `:67` dynamic-import `../data/zhStage1Topic1Chunk.json` và dòng `:69` gọi `registerLoadedWordsInIndex(data.words)` — **`0` lệnh `fetch`** tới `content/stage-1/words.ybc` hoặc `lessons.ybc`.
+   - **Hàm còn `0 caller` trong `src/` (ghi rõ lý do giữ lại):**
+     - `getTopicChunkCacheSize()` (`src/services/stageChunkLoader.ts:43`) và `clearTopicChunkCacheForTests()` (`:39`): **`0 caller` trong `src/` production** — giữ lại làm hàm đo kích thước cache LRU & reset trạng thái cho test (`dt2021StageChunkLoader.test.ts`).
+3. **Bằng chứng chạy thật (đo mới nhất trên `490fc302`):**
+   - `src/services/wave12ProductionWiringProbe.test.ts` (**Probe 6 / `8/8` PASS**, `810ms`): gọi `renderDuoLessonScreen(root, topic 1)` thật với spy `fetch` → nạp chunk lười `zhStage1Topic1Chunk`, **`0`** lệnh fetch `stage-1/words.json` hoặc `stage-1/lessons.json`.
+   - `src/services/dt2021StageChunkLoader.test.ts`: **PASS `2/2` (`142ms`)**.
+   - **Số đo dung lượng thật trên đĩa hiện tại (`490fc302`):**
+     - Chunk Chủ đề 1 (`src/data/zhStage1Topic1Chunk.json`): **`54.492 bytes`** (`~53,2 KB` nguồn; `~13,52 kB` gzip sau build).
+     - Gói nguyên khối Stage 1 trên đĩa hiện tại (sau backfill `YL-150/151/152`): `content/stage-1/words.json` (`468.964 B`) + `content/stage-1/lessons.json` (`230.743 B`) = **`699.707 bytes`** → giảm **`92,2%`** *(so với mốc nguyên khối trước backfill `514.445 B` là giảm **`89,4%`**)*.
+4. **Điều kiện khép mã theo tiêu chí Lượt 12 (`TIEU-CHI-KHEP-LUOT-12.md` Mục 13) còn thiếu gì:**
+   - **Vế kỹ thuật / code / UI:** **`0` mục còn thiếu** (tiêu chí duy nhất còn thiếu ở Lượt 11 là nối `loadTopicScopedStageBundle()` vào `DuoLessonScreen` đã hoàn tất).
+   - **Ghi chú minh bạch phạm vi:** chunk tĩnh tách lẻ hiện áp dụng cho đường vào Bài 1 Chủ đề 1 (`co-ban`, Stage 1 Topic 1 — đúng mục tiêu giảm payload lần đầu vào học >85%); các Chủ đề 2–28 & Chặng 2–4 nạp lười theo chặng kèm đệm LRU theo chủ đề. Chờ **Gaia** nghiệm thu độc lập & cổng deploy `P0-1..P0-4`.
 
 ---
 
