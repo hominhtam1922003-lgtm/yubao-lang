@@ -21,6 +21,7 @@ import {
 } from './fsrsOptimizer';
 import { resolveEffectiveAgeBand, resolveSafeTrackForSettings } from './ageBandPolicy';
 import { setActiveAntiGuessingAgeBand } from './antiGuessingGuard';
+import { recordDailyQuestProgress } from './langProgressStore';
 import { clearAnonymousTelemetryOutbox, resolveAnonymousContentTelemetryOptIn } from './weaknessProfile';
 import type { DistractorRelationTag } from './distractorDiagnostics';
 import { activateXpBoost, syncMistakeViewWithFsrs } from './mistakeBank';
@@ -991,6 +992,9 @@ export async function recordStudyActivity(opts: {
       updatedAt: nowIso,
     };
     await safeDbPut(db, 'progress', next, 'srsEngine:recordStudyActivity');
+    if (xpAdd > 0) {
+      recordDailyQuestProgress({ xp: xpAdd });
+    }
     emitProgressMutated('srs:recordStudyActivity');
     return next;
   });

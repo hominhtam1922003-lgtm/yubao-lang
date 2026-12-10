@@ -21,6 +21,7 @@ import {
 } from '../services/storageGuard';
 import {
   buildSevenDayStreakCalendar,
+  DAILY_QUEST_REWARDS,
   getDailyAcademyQuests,
   loadLangProgress,
   markDailyQuestClaimed,
@@ -41,6 +42,8 @@ import {
   buyXpBoostWithGems,
   currentWeekKey,
   earnGems,
+  ensureProgress,
+  ensureSettings,
   getGems,
   getTodayXp,
   MAX_STREAK_FREEZES,
@@ -599,60 +602,159 @@ export function renderAppShell(opts: {
   });
   const syncShopBalanceUi = (gems?: number) => {
     if (typeof gems !== 'number') return;
-    const balEl = opts.root.querySelector<HTMLElement>('[data-gem-shop-balance]');
-    if (balEl) balEl.textContent = `${gems} Ngọc`;
+    opts.root.querySelectorAll<HTMLElement>('[data-gem-shop-balance]').forEach((balEl) => {
+      balEl.textContent = `${gems} Ngọc`;
+    });
+  };
+  const openGemShopConfirmModal = (cfg: {
+    itemKey: 'xp-boost' | 'weekly-pass';
+    titleVi: string;
+    price: number;
+    currentGems: number;
+    benefitVi: string;
+    onConfirm: () => Promise<void>;
+  }) => {
+    document.querySelector('[data-gem-shop-confirm-modal]')?.remove();
+    const afterGems = Math.max(0, cfg.currentGems - cfg.price);
+    const modal = document.createElement('div');
+    modal.className = 'yw-guidebook-modal';
+    modal.setAttribute('data-gem-shop-confirm-modal', cfg.itemKey);
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.innerHTML = `
+      <div class="yw-guidebook-dialog" style="max-width:440px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
+          <h3 style="margin:0;font-size:17px;font-weight:800;color:var(--ac-ink);">${escapeHtml(cfg.titleVi)}</h3>
+          <button type="button" class="btn btn-sm btn-soft" data-gem-confirm-cancel aria-label="Đóng">✕</button>
+        </div>
+        <div style="padding:11px 13px;border-radius:12px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);margin-bottom:12px;font-size:13.5px;line-height:1.55;color:var(--ac-ink);">
+          <div style="font-weight:800;margin-bottom:4px;">Bạn nhận được gì:</div>
+          <div>${escapeHtml(cfg.benefitVi)}</div>
+        </div>
+        <div data-gem-confirm-price style="display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:800;color:var(--ac-ink);padding:8px 12px;border-radius:10px;background:var(--ac-gold-soft);margin-bottom:14px;">
+          <span>Giá: ${cfg.price} Ngọc</span>
+          <span>Số dư: ${cfg.currentGems} → ${afterGems} Ngọc</span>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-soft" data-gem-confirm-cancel>Huỷ</button>
+          <button type="button" class="btn btn-sm btn-comm" data-gem-confirm-ok>Xác nhận mua (-${cfg.price} Ngọc)</button>
+        </div>
+      </div>
+    `;
+    const close = () => {
+      document.removeEventListener('keydown', onEsc);
+      modal.remove();
+    };
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close();
+    };
+    document.addEventListener('keydown', onEsc);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) close();
+    });
+    modal.querySelectorAll('[data-gem-confirm-cancel]').forEach((el) => el.addEventListener('click', close));
+    modal.querySelector<HTMLButtonElement>('[data-gem-confirm-ok]')?.addEventListener('click', async (ev) => {
+      const okBtn = ev.currentTarget as HTMLButtonElement | null;
+      if (okBtn) okBtn.disabled = true;
+      close();
+      await cfg.onConfirm();
+    });
+    document.body.appendChild(modal);
   };
   opts.root.querySelector<HTMLButtonElement>('[data-buy-boost]')?.addEventListener('click', async (ev) => {
     const btn = ev.currentTarget as HTMLButtonElement | null;
-    const res = await buyXpBoostWithGems(15);
+    const latest = await ensureProgress();
+    const curGems = getGems(latest);
     const el = opts.root.querySelector<HTMLElement>('[data-freeze-msg]');
-    if (el) {
-      el.style.display = 'block';
-      el.style.color = res.ok ? 'var(--ac-brand-text)' : 'var(--ac-err)';
-      el.textContent = res.ok ? 'Đã kích hoạt XP Boost ×2 trong 15 phút!' : (res.error ?? '');
-    }
-    if (res.ok) {
-      syncShopBalanceUi(res.progress?.gems);
-      if (btn) {
-        btn.disabled = true;
-        btn.dataset.xpBoostActive = '1';
-        btn.textContent = '✓ Đã kích hoạt XP Boost ×2 · 15p';
+    if (curGems < XP_BOOST_GEM_PRICE) {
+      if (el) {
+        el.style.display = 'block';
+        el.style.color = 'var(--ac-err)';
+        el.textContent = `Cần ${XP_BOOST_GEM_PRICE} Ngọc để mua XP Boost ×2 (bạn hiện có ${curGems} Ngọc).`;
       }
-      void triggerBackgroundSync('Shop:buyXpBoost');
-      window.setTimeout(() => {
-        if (typeof window !== 'undefined') window.dispatchEvent(new HashChangeEvent('hashchange'));
-      }, 500);
+      return;
     }
+    openGemShopConfirmModal({
+      itemKey: 'xp-boost',
+      titleVi: 'Xác nhận mua XP Boost ×2 · 15 phút',
+      price: XP_BOOST_GEM_PRICE,
+      currentGems: curGems,
+      benefitVi: 'Nhân đôi (×2) toàn bộ XP bạn kiếm được trong 15 phút tới ở bài học, luyện nghe, đọc truyện và ôn FSRS (tối đa 1 lượt mỗi ngày).',
+      onConfirm: async () => {
+        const res = await buyXpBoostWithGems(15);
+        if (el) {
+          el.style.display = 'block';
+          el.style.color = res.ok ? 'var(--ac-brand-text)' : 'var(--ac-err)';
+          el.textContent = res.ok ? 'Đã kích hoạt XP Boost ×2 trong 15 phút!' : (res.error ?? '');
+        }
+        if (res.ok) {
+          syncShopBalanceUi(res.progress?.gems);
+          if (btn) {
+            btn.disabled = true;
+            btn.dataset.xpBoostActive = '1';
+            btn.textContent = '✓ Đã kích hoạt XP Boost ×2 · 15p';
+          }
+          void triggerBackgroundSync('Shop:buyXpBoost');
+          window.setTimeout(() => {
+            if (typeof window !== 'undefined') window.dispatchEvent(new HashChangeEvent('hashchange'));
+          }, 500);
+        }
+      },
+    });
   });
   opts.root.querySelector<HTMLButtonElement>('[data-buy-pass]')?.addEventListener('click', async (ev) => {
     const btn = ev.currentTarget as HTMLButtonElement | null;
-    const passId = `weekly-drill:${currentWeekKey()}`;
-    const res = await buyPracticePassWithGems(passId, PRACTICE_PASS_GEM_PRICE);
+    const latest = await ensureProgress();
+    const curGems = getGems(latest);
     const el = opts.root.querySelector<HTMLElement>('[data-freeze-msg]');
-    if (el) {
-      el.style.display = 'block';
-      el.style.color = res.ok ? 'var(--ac-brand-text)' : 'var(--ac-err)';
-      el.textContent = res.ok ? 'Đã mở khóa Gói Luyện Tuần này!' : (res.error ?? '');
-    }
-    if (res.ok) {
-      syncShopBalanceUi(res.progress?.gems);
-      if (btn) {
-        btn.disabled = true;
-        btn.dataset.practicePassActive = '1';
-        btn.textContent = '✓ Đã mở Gói Luyện Tuần này';
+    if (curGems < PRACTICE_PASS_GEM_PRICE) {
+      if (el) {
+        el.style.display = 'block';
+        el.style.color = 'var(--ac-err)';
+        el.textContent = `Cần ${PRACTICE_PASS_GEM_PRICE} Ngọc để mở Gói Luyện Tuần (bạn hiện có ${curGems} Ngọc).`;
       }
-      void triggerBackgroundSync('Shop:buyPracticePass');
-      window.setTimeout(() => {
-        if (typeof window !== 'undefined') window.dispatchEvent(new HashChangeEvent('hashchange'));
-      }, 500);
+      return;
     }
+    openGemShopConfirmModal({
+      itemKey: 'weekly-pass',
+      titleVi: 'Xác nhận mở Gói Luyện Tuần',
+      price: PRACTICE_PASS_GEM_PRICE,
+      currentGems: curGems,
+      benefitVi: 'Cộng thêm +50% XP (+3 XP/thẻ, từ 6 lên 9 XP) cho mọi thẻ ôn tập FSRS đến hạn trong suốt tuần này, kèm huy hiệu Gói Luyện Tuần.',
+      onConfirm: async () => {
+        const passId = `weekly-drill:${currentWeekKey()}`;
+        const res = await buyPracticePassWithGems(passId, PRACTICE_PASS_GEM_PRICE);
+        if (el) {
+          el.style.display = 'block';
+          el.style.color = res.ok ? 'var(--ac-brand-text)' : 'var(--ac-err)';
+          el.textContent = res.ok ? 'Đã mở Gói Luyện Tuần (+50% XP ôn FSRS tuần này)!' : (res.error ?? '');
+        }
+        if (res.ok) {
+          syncShopBalanceUi(res.progress?.gems);
+          if (btn) {
+            btn.disabled = true;
+            btn.dataset.practicePassActive = '1';
+            btn.textContent = '✓ Gói Luyện Tuần đang bật (+50% XP ôn FSRS tuần này)';
+          }
+          void triggerBackgroundSync('Shop:buyPracticePass');
+          window.setTimeout(() => {
+            if (typeof window !== 'undefined') window.dispatchEvent(new HashChangeEvent('hashchange'));
+          }, 500);
+        }
+      },
+    });
   });
   opts.root.querySelectorAll<HTMLElement>('[data-claim-dq]').forEach((b) => {
     b.addEventListener('click', async () => {
       const id = b.dataset.claimDq as 'xp' | 'lesson' | 'mastery';
-      const amt = Number(b.dataset.dqGem) || 10;
-      if (markDailyQuestClaimed(id)) {
-        await earnGems(amt);
+      if (id !== 'xp' && id !== 'lesson' && id !== 'mastery') return;
+      const [latestProgress, latestSettings] = await Promise.all([ensureProgress(), ensureSettings()]);
+      const liveTodayXp = getTodayXp(latestProgress);
+      const liveGoal = Math.max(25, (latestSettings.dailyGoalMinutes ?? 10) * 5);
+      const liveQuest = getDailyAcademyQuests(liveTodayXp, liveGoal).find((q) => q.id === id);
+      if (!liveQuest || !liveQuest.completed || liveQuest.claimed) return;
+      if (markDailyQuestClaimed(id, { todayXp: liveTodayXp, dailyGoalXp: liveGoal })) {
+        await earnGems(DAILY_QUEST_REWARDS[id]);
         if (id === 'mastery') activateXpBoost(15, { source: 'legendary' });
         void triggerBackgroundSync('DailyQuest:claim');
         window.dispatchEvent(new HashChangeEvent('hashchange'));

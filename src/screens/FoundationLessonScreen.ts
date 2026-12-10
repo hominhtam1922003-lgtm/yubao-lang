@@ -333,7 +333,7 @@ export async function renderFoundationLessonScreen(
         source: 'foundation',
         activityKey: `foundation:${lang}:${lesson.lessonNum}`,
       }).catch(() => {});
-      recordDailyQuestProgress({ lessons: 1, highAcc: acc >= 90 ? 1 : 0, symbols: 3 });
+      recordDailyQuestProgress({ lessons: 1, highAcc: acc >= 90 ? 1 : 0, symbols: Math.min(3, correctCount) });
       void triggerBackgroundSync('FoundationLesson:complete');
     }
 

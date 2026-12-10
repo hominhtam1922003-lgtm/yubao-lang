@@ -342,7 +342,13 @@ describe('Khối A Đợt 2 — Cụm 2: Kinh tế Xu/Ngọc & Đồng hồ tin 
     expect(boostBtn).not.toBeNull();
     expect(passBtn).not.toBeNull();
 
+    // Cụm G (59): Bấm nút mua mở hộp xác nhận ghi rõ giá + quyền lợi (chưa trừ Ngọc ngay 1 cú bấm)
     boostBtn!.click();
+    await new Promise((r) => setTimeout(r, 15));
+    expect(getGems(await ensureProgress())).toBe(getGems(progBeforeUi));
+    const confirmBoostBtn = document.querySelector<HTMLButtonElement>('[data-gem-shop-confirm-modal="xp-boost"] [data-gem-confirm-ok]');
+    expect(confirmBoostBtn).not.toBeNull();
+    confirmBoostBtn!.click();
     await new Promise((r) => setTimeout(r, 25));
     const afterBoostUi = await ensureProgress();
     expect(getGems(afterBoostUi)).toBe(getGems(progBeforeUi) - XP_BOOST_GEM_PRICE);
@@ -350,6 +356,11 @@ describe('Khối A Đợt 2 — Cụm 2: Kinh tế Xu/Ngọc & Đồng hồ tin 
     expect(getXpBoostRemainingSec()).toBeGreaterThan(0);
 
     passBtn!.click();
+    await new Promise((r) => setTimeout(r, 15));
+    expect(getGems(await ensureProgress())).toBe(getGems(afterBoostUi));
+    const confirmPassBtn = document.querySelector<HTMLButtonElement>('[data-gem-shop-confirm-modal="weekly-pass"] [data-gem-confirm-ok]');
+    expect(confirmPassBtn).not.toBeNull();
+    confirmPassBtn!.click();
     await new Promise((r) => setTimeout(r, 25));
     const afterPassUi = await ensureProgress();
     expect(getGems(afterPassUi)).toBe(getGems(afterBoostUi) - PRACTICE_PASS_GEM_PRICE);

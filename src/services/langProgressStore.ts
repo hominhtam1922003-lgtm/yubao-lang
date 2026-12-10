@@ -394,6 +394,7 @@ export interface DailyQuestDayProgress {
   lessonsDone: number;
   highAccCount: number;
   symbolsPracticed: number;
+  xpEarned?: number;
 }
 
 export interface DailyQuestCloudSnapshot {
@@ -401,6 +402,7 @@ export interface DailyQuestCloudSnapshot {
   lessonsDone: number;
   highAccCount: number;
   symbolsPracticed: number;
+  xpEarned?: number;
   claimedIds: DailyQuestId[];
   /** Bản đồ nhiệm vụ đã nhận thưởng theo từng ngày YYYY-MM-DD (giữ tối đa 7 ngày gần nhất, gộp union khi sync — DT2-069). */
   claimedByDate?: Record<string, DailyQuestId[]>;
@@ -465,6 +467,7 @@ function normalizeDailyQuestState(parsed: Partial<DailyQuestCloudSnapshot> | nul
         lessonsDone: Math.max(0, Math.round(Number(p.lessonsDone ?? 0) || 0)),
         highAccCount: Math.max(0, Math.round(Number(p.highAccCount ?? 0) || 0)),
         symbolsPracticed: Math.max(0, Math.round(Number(p.symbolsPracticed ?? 0) || 0)),
+        xpEarned: Math.max(0, Math.round(Number(p.xpEarned ?? 0) || 0)),
       };
     }
   }
@@ -480,6 +483,7 @@ function normalizeDailyQuestState(parsed: Partial<DailyQuestCloudSnapshot> | nul
       lessonsDone: Math.max(prevP?.lessonsDone ?? 0, Math.max(0, Math.round(Number(parsed.lessonsDone ?? 0) || 0))),
       highAccCount: Math.max(prevP?.highAccCount ?? 0, Math.max(0, Math.round(Number(parsed.highAccCount ?? 0) || 0))),
       symbolsPracticed: Math.max(prevP?.symbolsPracticed ?? 0, Math.max(0, Math.round(Number(parsed.symbolsPracticed ?? 0) || 0))),
+      xpEarned: Math.max(prevP?.xpEarned ?? 0, Math.max(0, Math.round(Number(parsed.xpEarned ?? 0) || 0))),
     };
   }
 
@@ -488,7 +492,7 @@ function normalizeDailyQuestState(parsed: Partial<DailyQuestCloudSnapshot> | nul
   const latestRecorded = knownDates.length > 0 ? knownDates[knownDates.length - 1] : '';
   const effectiveDate = latestRecorded > today ? latestRecorded : today;
 
-  const todayProgress = progressByDate[effectiveDate] ?? { lessonsDone: 0, highAccCount: 0, symbolsPracticed: 0 };
+  const todayProgress = progressByDate[effectiveDate] ?? { lessonsDone: 0, highAccCount: 0, symbolsPracticed: 0, xpEarned: 0 };
   const todayClaimed = claimedByDate[effectiveDate] ?? [];
 
   return {
@@ -496,6 +500,7 @@ function normalizeDailyQuestState(parsed: Partial<DailyQuestCloudSnapshot> | nul
     lessonsDone: todayProgress.lessonsDone,
     highAccCount: todayProgress.highAccCount,
     symbolsPracticed: todayProgress.symbolsPracticed,
+    xpEarned: todayProgress.xpEarned ?? 0,
     claimedIds: [...todayClaimed],
     claimedByDate: pruneRecentDateMap(claimedByDate),
     progressByDate: pruneRecentDateMap(progressByDate),
@@ -527,6 +532,7 @@ function saveDailyQuestState(st: DailyQuestState): boolean {
         lessonsDone: st.lessonsDone,
         highAccCount: st.highAccCount,
         symbolsPracticed: st.symbolsPracticed,
+        xpEarned: st.xpEarned ?? 0,
       },
     }),
   };
@@ -540,6 +546,7 @@ export function exportDailyQuestCloudSnapshot(): DailyQuestCloudSnapshot {
     lessonsDone: st.lessonsDone,
     highAccCount: st.highAccCount,
     symbolsPracticed: st.symbolsPracticed,
+    xpEarned: st.xpEarned ?? 0,
     claimedIds: [...st.claimedIds],
     claimedByDate: { ...st.claimedByDate },
     progressByDate: { ...st.progressByDate },
@@ -570,6 +577,7 @@ export function mergeDailyQuestCloudSnapshots(
       lessonsDone: Math.max(pa?.lessonsDone ?? 0, pb?.lessonsDone ?? 0),
       highAccCount: Math.max(pa?.highAccCount ?? 0, pb?.highAccCount ?? 0),
       symbolsPracticed: Math.max(pa?.symbolsPracticed ?? 0, pb?.symbolsPracticed ?? 0),
+      xpEarned: Math.max(pa?.xpEarned ?? 0, pb?.xpEarned ?? 0),
     };
   }
 
@@ -595,11 +603,12 @@ export function importDailyQuestCloudSnapshot(
   saveDailyQuestState(next);
 }
 
-export function recordDailyQuestProgress(delta: { lessons?: number; highAcc?: number; symbols?: number }): void {
+export function recordDailyQuestProgress(delta: { lessons?: number; highAcc?: number; symbols?: number; xp?: number }): void {
   const st = loadDailyQuestState();
   st.lessonsDone += Math.max(0, Math.round(delta.lessons ?? 0));
   st.highAccCount += Math.max(0, Math.round(delta.highAcc ?? 0));
   st.symbolsPracticed += Math.max(0, Math.round(delta.symbols ?? 0));
+  st.xpEarned = (st.xpEarned ?? 0) + Math.max(0, Math.round(delta.xp ?? 0));
   saveDailyQuestState(st);
 }
 
@@ -643,9 +652,22 @@ export function getDailyAcademyQuests(todayXp: number, dailyGoalXp: number): Dai
   ];
 }
 
-export function markDailyQuestClaimed(id: DailyQuestId): boolean {
+export function markDailyQuestClaimed(
+  id: DailyQuestId,
+  eligibility?: { todayXp: number; dailyGoalXp?: number },
+): boolean {
   const st = loadDailyQuestState();
   if (st.claimedIds.includes(id)) return false;
+  // Cụm G (43): Chặn cứng nhận Ngọc khi điều kiện nhiệm vụ thực tế chưa đạt!
+  if (id === 'xp') {
+    const effectiveXp = eligibility ? eligibility.todayXp : (st.xpEarned ?? 0);
+    const targetXp = Math.max(30, eligibility?.dailyGoalXp ?? 30);
+    if (effectiveXp < targetXp) return false;
+  } else if (id === 'lesson') {
+    if (st.lessonsDone < 2) return false;
+  } else if (id === 'mastery') {
+    if (st.highAccCount < 1 && st.symbolsPracticed < 3) return false;
+  }
   st.claimedIds.push(id);
   saveDailyQuestState(st);
   return true;
