@@ -63,6 +63,8 @@ import {
   verifyJaRomajiTchi,
   verifyJaKanaRomajiPair,
   verifyZhCardExamplePinyinPair,
+  checkZhExampleStageCoverage,
+  verifyZhExampleSentenceStageLeak,
   verifyZhFunctionWordStageCeiling,
   verifyZhReadingStageCoverageEntry,
   verifyJaSentenceReading,
@@ -1299,5 +1301,25 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     const tooLong = Array.from({ length: 130 }, () => 'từ').join(' ');
     expect(verifyGrammarSpotlightSpec({ title: 'Test', formula: 'A+B', explainVi: tooLong, vsVietnameseVi: 'một hai ba bốn năm sáu bảy tám chín mười', commonMistakeVi: 'một hai ba bốn năm sáu bảy tám chín mười', productionPromptVi: 'Viết câu', grammarMustMatchRe: 'A', examples: [{ hanzi: 'a', audio: 'audio/teacher-3495e8d398ea.mp3' }, { hanzi: 'b', audio: 'audio/teacher-3495e8d398ea.mp3' }] }, { lang: 'zh', root: ROOT, strictNew: true }).ok).toBe(false);
     expect(verifyGrammarSpotlightSpec({ title: 'Test', formula: 'A+B', explainVi: 'Giải thích ngắn gọn.', vsVietnameseVi: 'ngắn', commonMistakeVi: 'ngắn', productionPromptVi: 'Viết câu', grammarMustMatchRe: 'A', examples: [{ target: 'a' }] }, { lang: 'en', root: ROOT, strictNew: true }).ok).toBe(false);
+  }, 15_000);
+
+  it('Tab C (YL-015): 1.585/1.585 câu ví dụ ZH đạt 0 rò rỉ stage sau & 0 ký tự ngoài vốn từ điển + gieo rò rỉ bị chặn cứng', () => {
+    const res = checkZhExampleStageCoverage({ root: ROOT });
+    expect(res.ok).toBe(true);
+    expect(res.checked).toBe(1585);
+    expect(res.stage1To3Checked).toBe(1283);
+    expect(res.laterStageLeakedCount).toBe(0);
+    expect(res.unknownCharCount).toBe(0);
+    expect(res.errors).toEqual([]);
+
+    // Gieo thử 1 câu Stage 1 chứa từ Stage 2 ("地铁站") và 1 câu chứa ký tự ngoài vốn ("汤姆") -> cổng PHẢI đỏ
+    const wordStage = new Map([['我', 1], ['去', 1], ['地铁站', 2]]);
+    const allowedS1 = new Set(['我', '去']);
+    const leak = verifyZhExampleSentenceStageLeak('我去地铁站。', 1, wordStage, allowedS1);
+    expect(leak.ok).toBe(false);
+    expect(leak.laterStageTokens).toContain('地铁站(S2)');
+    const unk = verifyZhExampleSentenceStageLeak('汤姆去北京。', 1, wordStage, allowedS1);
+    expect(unk.ok).toBe(false);
+    expect(unk.unknownTokens.length).toBeGreaterThan(0);
   }, 15_000);
 });

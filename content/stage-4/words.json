@@ -36,9 +36,9 @@
     "mnemonic": "Gắn với bộ chấm thủy (nước), ghi nhớ cụm 「河」 (hé) = sông.",
     "examples": [
       {
-        "hanzi": "河内是越南的首都。",
-        "pinyin": "hé nèi shì yuè nán de shǒu dū.",
-        "vi": "Hà Nội là thủ đô của nước Việt Nam.",
+        "hanzi": "这条河的水真干净！",
+        "pinyin": "zhè tiáo hé de shuǐ zhēn gān jìng!",
+        "vi": "Nước của con sông này thật sạch sẽ!",
         "audio": "audio/teacher-0be11d49119c.mp3"
       }
     ],
@@ -49,7 +49,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "Chữ đơn âm Hán-Việt \"Hà\", bộ 氵 — chấm thủy (chất lỏng)",
-    "usageNoteVi": "Từ gọi tên \"sông\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 河内是越南的首都。 (Hà Nội là thủ đô của nước Việt Nam.)."
+    "usageNoteVi": "Từ gọi tên \"sông\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 这条河的水真干净！ (Nước của con sông này thật sạch sẽ!)."
   },
   {
     "id": "w4-003",
@@ -88,9 +88,9 @@
     "mnemonic": "Gắn với bộ mịch (sợi tơ / kết nối), ghi nhớ cụm 「练」 (liàn) = luyện, tập luyện.",
     "examples": [
       {
-        "hanzi": "她喜欢网球并成为了一个网球教练。",
-        "pinyin": "tā xǐ huan wǎng qiú bìng chéng wéi le yī ge wǎng qiú jiào liàn.",
-        "vi": "Bạn ấy thích quần vợt và đã trở thành huấn luyện viên.",
+        "hanzi": "我每天晚上练写汉字。",
+        "pinyin": "wǒ měi tiān wǎn shang liàn xiě hàn zì.",
+        "vi": "Tối nào mình cũng luyện viết chữ Hán.",
         "audio": "audio/teacher-56fc7f6757b6.mp3",
         "audioSlow": "audio/slow-7c62c05930e2.mp3"
       }
@@ -102,7 +102,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "Chữ đơn âm Hán-Việt \"Luyện\", bộ 纟 — mịch (sợi tơ)",
-    "usageNoteVi": "Động từ diễn tả hành động \"luyện\", phủ định bằng 不 hoặc 没 phía trước. Vd: 她喜欢网球并成为了一个网球教练。 (Bạn ấy thích quần vợt và đã trở thành huấn luyện viên.)."
+    "usageNoteVi": "Động từ diễn tả hành động \"luyện\", phủ định bằng 不 hoặc 没 phía trước. Vd: 我每天晚上练写汉字。 (Tối nào mình cũng luyện viết chữ Hán.)."
   },
   {
     "id": "w4-005",
@@ -115,11 +115,10 @@
     "mnemonic": "Gắn với bộ nhĩ (đôi tai), ghi nhớ cụm 「聊」 (liáo) = trò chuyện, tán gẫu.",
     "examples": [
       {
-        "hanzi": "我很疑惑为什么冷的时候会寂寞得想找个人聊聊天。",
-        "pinyin": "wǒ hěn yí huò wèi shén me lěng de shí hou huì jì mò de xiǎng zhǎo gè rén liáo liáo tiān.",
-        "vi": "Tôi tự hỏi không biết tại sao mỗi khi trời lạnh là tôi lại cảm thấy cô đơn như thế.",
-        "audio": "audio/teacher-f50b0e6bb0c7.mp3",
-        "audioSlow": "audio/slow-21eb55f4cd27.mp3"
+        "hanzi": "老朋友见面聊了好久。",
+        "pinyin": "lǎo péng you jiàn miàn liáo le hǎo jiǔ.",
+        "vi": "Bạn cũ gặp nhau trò chuyện rất lâu.",
+        "audio": "audio/teacher-596a69e3c530.mp3"
       }
     ],
     "audio": "audio/teacher-48d899543213.mp3",
@@ -129,7 +128,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "Chữ đơn âm Hán-Việt \"Liêu\", bộ 耳 — nhĩ (tai)",
-    "usageNoteVi": "Dùng nói việc \"trò chuyện\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 我很疑惑为什么冷的时候会寂寞得想找个人聊聊天。 (Tôi tự hỏi không biết tại sao mỗi khi trời lạnh là tôi)."
+    "usageNoteVi": "Dùng nói việc \"trò chuyện\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 老朋友见面聊了好久。 (Tôi tự hỏi không biết tại sao mỗi khi trời lạnh là tôi)."
   },
   {
     "id": "w4-006",
@@ -142,10 +141,10 @@
     "mnemonic": "Gắn với bộ nhân đứng (người), ghi nhớ cụm 「体育」 (tǐ yù) = thể thao, thể dục.",
     "examples": [
       {
-        "hanzi": "体育场挤满了棒球迷。",
-        "pinyin": "tǐ yù chǎng jǐ mǎn le bàng qiú mí.",
-        "vi": "Sân vận động chật ních người hâm mộ bóng chày.",
-        "audio": "audio/teacher-735863b0a283.mp3"
+        "hanzi": "中学生都很喜欢体育课。",
+        "pinyin": "zhōng xué sheng dōu hěn xǐ huan tǐ yù kè.",
+        "vi": "Học sinh trung học đều rất thích giờ thể dục.",
+        "audio": "audio/teacher-a00ccce7de35.mp3"
       }
     ],
     "audio": "audio/teacher-f7d2084c8ca2.mp3",
@@ -155,7 +154,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "体 (Thể) + 育 (Dục)",
-    "usageNoteVi": "Động từ diễn tả hành động \"thể thao\", phủ định bằng 不 hoặc 没 phía trước. Vd: 体育场挤满了棒球迷。 (Sân vận động chật ních người hâm mộ bóng chày.)."
+    "usageNoteVi": "Động từ diễn tả hành động \"thể thao\", phủ định bằng 不 hoặc 没 phía trước. Vd: 中学生都很喜欢体育课。 (Học sinh trung học đều rất thích giờ thể dục.)."
   },
   {
     "id": "w4-007",
@@ -221,10 +220,11 @@
     "mnemonic": "Gắn với bộ 老, ghi nhớ cụm 「老人」 (lǎo rén) = người cao tuổi, người già.",
     "examples": [
       {
-        "hanzi": "那个老人非常 亲切。",
-        "pinyin": "nà ge lǎo rén fēi cháng qīn qiè.",
-        "vi": "Ông già đó rất nhiệt tình.",
-        "audio": "audio/teacher-5d74ba2b179c.mp3"
+        "hanzi": "那位老人每天在公园散步。",
+        "pinyin": "nà wèi lǎo rén měi tiān zài gōng yuán sàn bù.",
+        "vi": "Cụ già đó ngày nào cũng đi dạo trong công viên.",
+        "audio": "audio/teacher-0e35a98a1d6d.mp3",
+        "audioSlow": "audio/slow-7f901f502eda.mp3"
       }
     ],
     "audio": "audio/teacher-9fe03b1e0c6c.mp3",
@@ -234,7 +234,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "老 (già) + 人 (người)",
-    "usageNoteVi": "Danh từ chỉ \"người cao tuổi\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 那个老人非常 亲切。 (Ông già đó rất nhiệt tình.)."
+    "usageNoteVi": "Danh từ chỉ \"người cao tuổi\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 那位老人每天在公园散步。 (Cụ già đó ngày nào cũng đi dạo trong công viên.)."
   },
   {
     "id": "w4-010",
@@ -273,10 +273,10 @@
     "mnemonic": "Gắn với bộ hiệt (đầu / trang giấy), ghi nhớ cụm 「页」 (yè) = trang (sách, giấy).",
     "examples": [
       {
-        "hanzi": "把你的课本翻到第十页。",
-        "pinyin": "bǎ nǐ de kè běn fān dào dì shí yè.",
-        "vi": "Bạn lật sách giáo khoa sang trang 10 đi.",
-        "audio": "audio/teacher-af927140e409.mp3"
+        "hanzi": "请大家看课本第十页。",
+        "pinyin": "qǐng dà jiā kàn kè běn dì shí yè.",
+        "vi": "Mời mọi người xem trang mười sách giáo khoa.",
+        "audio": "audio/teacher-daa8f54ffb81.mp3"
       }
     ],
     "audio": "audio/teacher-bf843ff0f534.mp3",
@@ -286,7 +286,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Số từ",
     "literalVi": "Chữ đơn âm Hán-Việt \"Hiệt\", bộ 页 — hiệt (đầu, trang)",
-    "usageNoteVi": "Dùng đếm số lượng hoặc thứ tự \"trang\", thường đi cùng lượng từ trước danh từ. Vd: 把你的课本翻到第十页。 (Bạn lật sách giáo khoa sang trang 10 đi.)."
+    "usageNoteVi": "Dùng đếm số lượng hoặc thứ tự \"trang\", thường đi cùng lượng từ trước danh từ. Vd: 请大家看课本第十页。 (Mời mọi người xem trang mười sách giáo khoa.)."
   },
   {
     "id": "w4-012",
@@ -326,10 +326,10 @@
     "mnemonic": "Gắn với nét thập, ghi nhớ cụm 「干净」 (gān jìng) = sạch sẽ, gọn gàng.",
     "examples": [
       {
-        "hanzi": "哪间卧室都干净。",
-        "pinyin": "nǎ jiān wò shì dōu gān jìng.",
-        "vi": "Phòng ngủ nào cũng sạch sẽ.",
-        "audio": "audio/teacher-01279d6af038.mp3"
+        "hanzi": "这个房间打扫得很干净。",
+        "pinyin": "zhè ge fáng jiān dǎ sǎo de hěn gān jìng.",
+        "vi": "Căn phòng này được dọn dẹp rất sạch sẽ.",
+        "audio": "audio/teacher-af86a2a684f4.mp3"
       }
     ],
     "audio": "audio/teacher-bd204fe66656.mp3",
@@ -339,7 +339,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Tính từ",
     "literalVi": "干 (khô/sạch) + 净 (Tịnh)",
-    "usageNoteVi": "Dùng miêu tả đặc điểm \"sạch sẽ\", đặt sau chủ ngữ kèm từ chỉ mức độ như 很. Vd: 哪间卧室都干净。 (Phòng ngủ nào cũng sạch sẽ.)."
+    "usageNoteVi": "Dùng miêu tả đặc điểm \"sạch sẽ\", đặt sau chủ ngữ kèm từ chỉ mức độ như 很. Vd: 这个房间打扫得很干净。 (Căn phòng này được dọn dẹp rất sạch sẽ.)."
   },
   {
     "id": "w4-014",
@@ -380,9 +380,9 @@
     "mnemonic": "Gắn với bộ thảo (cây cỏ / thực vật), ghi nhớ cụm 「草」 (cǎo) = cỏ.",
     "examples": [
       {
-        "hanzi": "篮子里装满了草莓。",
-        "pinyin": "lán zi lǐ zhuāng mǎn le cǎo méi.",
-        "vi": "Chiếc giỏ đựng đầy dâu tây.",
+        "hanzi": "春天来了，地上的草绿了。",
+        "pinyin": "chūn tiān lái le, dì shang de cǎo lǜ le.",
+        "vi": "Mùa xuân đến rồi, cỏ trên mặt đất đã xanh rồi.",
         "audio": "audio/teacher-9b5eec59e2af.mp3"
       }
     ],
@@ -393,7 +393,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "Chữ đơn âm Hán-Việt \"Thảo\", bộ 艹 — thảo (cỏ cây)",
-    "usageNoteVi": "Danh từ chỉ \"cỏ\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 篮子里装满了草莓。 (Chiếc giỏ đựng đầy dâu tây.)."
+    "usageNoteVi": "Danh từ chỉ \"cỏ\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 春天来了，地上的草绿了。 (Mùa xuân đến rồi, cỏ trên mặt đất đã xanh rồi.)."
   },
   {
     "id": "w4-016",
@@ -406,9 +406,9 @@
     "mnemonic": "Gắn với bộ miên (mái nhà), ghi nhớ cụm 「安静」 (ān jìng) = yên tĩnh, yên lặng.",
     "examples": [
       {
-        "hanzi": "他是个很安静的人，头顶有点秃。",
-        "pinyin": "tā shì gè hěn ān jìng de rén, tóu dǐng yǒu diǎn tū.",
-        "vi": "Bạn ấy khá trầm tính và hơi hói đỉnh đầu.",
+        "hanzi": "图书馆里面非常安静。",
+        "pinyin": "tú shū guǎn lǐ miàn fēi cháng ān jìng.",
+        "vi": "Bên trong thư viện vô cùng yên tĩnh.",
         "audio": "audio/teacher-8e0c3b7e81cd.mp3",
         "audioSlow": "audio/slow-957bbcecb205.mp3"
       }
@@ -420,7 +420,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Tính từ",
     "literalVi": "安 (An) + 静 (Tĩnh)",
-    "usageNoteVi": "Tính từ tả trạng thái \"yên tĩnh\", thường đi kèm 很/太/真 và không chèn 是 ở giữa. Vd: 他是个很安静的人，头顶有点秃。 (Bạn ấy khá trầm tính và hơi hói đỉnh đầu.)."
+    "usageNoteVi": "Tính từ tả trạng thái \"yên tĩnh\", thường đi kèm 很/太/真 và không chèn 是 ở giữa. Vd: 图书馆里面非常安静。 (Bên trong thư viện vô cùng yên tĩnh.)."
   },
   {
     "id": "w4-017",
@@ -433,9 +433,9 @@
     "mnemonic": "Gắn với bộ 牙, ghi nhớ cụm 「牙」 (yá) = răng.",
     "examples": [
       {
-        "hanzi": "我希望将来成为一名牙医。",
-        "pinyin": "wǒ xī wàng jiāng lái chéng wéi yī míng yá yī.",
-        "vi": "Mình hy vọng sau này sẽ trở thành nha sĩ.",
+        "hanzi": "别吃太多糖，小心牙疼！",
+        "pinyin": "bié chī tài duō táng, xiǎo xīn yá téng!",
+        "vi": "Đừng ăn nhiều kẹo quá, coi chừng đau răng đấy!",
         "audio": "audio/teacher-4a730738da19.mp3",
         "audioSlow": "audio/slow-63f9f502acc2.mp3"
       }
@@ -447,7 +447,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "Chữ đơn âm Hán-Việt \"Nha\", bộ 牙 — nha (răng)",
-    "usageNoteVi": "Từ gọi tên \"răng\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我希望将来成为一名牙医。 (Mình hy vọng sau này sẽ trở thành nha sĩ.)."
+    "usageNoteVi": "Từ gọi tên \"răng\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 别吃太多糖，小心牙疼！ (Đừng ăn nhiều kẹo quá, coi chừng đau răng đấy!)."
   },
   {
     "id": "w4-018",
@@ -460,9 +460,9 @@
     "mnemonic": "Gắn với bộ 羊, ghi nhớ cụm 「羊」 (yáng) = con cừu, con dê.",
     "examples": [
       {
-        "hanzi": "亡羊补牢。",
-        "pinyin": "wáng yáng bǔ láo.",
-        "vi": "Muộn còn hơn không.",
+        "hanzi": "草地上有好多白色的羊。",
+        "pinyin": "cǎo dì shang yǒu hǎo duō bái sè de yáng.",
+        "vi": "Trên bãi cỏ có rất nhiều cừu màu trắng.",
         "audio": "audio/teacher-ebebc741a921.mp3"
       }
     ],
@@ -473,7 +473,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "Chữ đơn âm Hán-Việt \"Dương\", bộ 羊 — 羊",
-    "usageNoteVi": "Dùng gọi \"con cừu\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 亡羊补牢。 (Muộn còn hơn không.)."
+    "usageNoteVi": "Dùng gọi \"con cừu\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 草地上有好多白色的羊。 (Trên bãi cỏ có rất nhiều cừu màu trắng.)."
   },
   {
     "id": "w4-019",
@@ -486,9 +486,9 @@
     "mnemonic": "Gắn với bộ nhân đứng (người), ghi nhớ cụm 「作业」 (zuò yè) = bài tập, bài về nhà.",
     "examples": [
       {
-        "hanzi": "老师给我们布置了家庭作业。",
-        "pinyin": "lǎo shī gěi wǒ men bù zhì le jiā tíng zuò yè.",
-        "vi": "Thầy cô đã giao bài tập về nhà cho bọn mình.",
+        "hanzi": "小玲很快完成了今天的作业。",
+        "pinyin": "Xiǎo líng hěn kuài wán chéng le jīn tiān de zuò yè.",
+        "vi": "Tiểu Linh nhanh chóng hoàn thành bài tập hôm nay.",
         "audio": "audio/teacher-f911326c2c60.mp3",
         "audioSlow": "audio/slow-1f5b6ffa5126.mp3"
       }
@@ -500,7 +500,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "作 (Tác) + 业 (Nghiệp)",
-    "usageNoteVi": "Từ gọi tên \"bài tập\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 老师给我们布置了家庭作业。 (Thầy cô đã giao bài tập về nhà cho bọn mình.)."
+    "usageNoteVi": "Từ gọi tên \"bài tập\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 小玲很快完成了今天的作业。 (Tiểu Linh nhanh chóng hoàn thành bài tập hôm nay.)."
   },
   {
     "id": "w4-020",
@@ -591,9 +591,9 @@
     "mnemonic": "Gắn với bộ 斤, ghi nhớ cụm 「新鲜」 (xīn xiān) = tươi, mới lạ.",
     "examples": [
       {
-        "hanzi": "看见新鲜龙虾，我有了食欲。",
-        "pinyin": "kàn jiàn xīn xiān lóng xiā, wǒ yǒu le shí yù.",
-        "vi": "Nhìn thấy tôm hùm tươi là mình thèm ăn ngay.",
+        "hanzi": "超市里的水果都很新鲜。",
+        "pinyin": "chāo shì lǐ de shuǐ guǒ dōu hěn xīn xiān.",
+        "vi": "Trái cây trong siêu thị đều rất tươi.",
         "audio": "audio/teacher-824d5248fdba.mp3",
         "audioSlow": "audio/slow-b2dd82dc8158.mp3"
       }
@@ -606,7 +606,7 @@
     "falseFriendNoteVi": "Âm Hán-Việt là Tân Tiên; dùng cho đồ ăn tươi mới, không khí trong lành hoặc chuyện mới mẻ lạ tai.",
     "partOfSpeech": "Danh từ",
     "literalVi": "新 (mới) + 鲜 (Tiên)",
-    "usageNoteVi": "Dùng gọi \"tươi\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 看见新鲜龙虾，我有了食欲。 (Nhìn thấy tôm hùm tươi là mình thèm ăn ngay.)."
+    "usageNoteVi": "Dùng gọi \"tươi\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 超市里的水果都很新鲜。 (Trái cây trong siêu thị đều rất tươi.)."
   },
   {
     "id": "w4-024",
@@ -619,11 +619,10 @@
     "mnemonic": "Gắn với bộ mục (đôi mắt), ghi nhớ cụm 「看上去」 (kàn shang qu) = trông có vẻ, nhìn có vẻ.",
     "examples": [
       {
-        "hanzi": "他看上去是一个十足的绅士。",
-        "pinyin": "tā kàn shang qu shì yī ge shí zú de shēn shì.",
-        "vi": "Trông anh ấy đúng chuẩn một quý ông.",
-        "audio": "audio/teacher-1ef2ab28134d.mp3",
-        "audioSlow": "audio/slow-b6d2dd7638a7.mp3"
+        "hanzi": "你今天看上去特别开心。",
+        "pinyin": "nǐ jīn tiān kàn shang qu tè bié kāi xīn.",
+        "vi": "Hôm nay trông bạn có vẻ đặc biệt vui.",
+        "audio": "audio/teacher-9d04b14001cf.mp3"
       }
     ],
     "audio": "audio/teacher-6021b163ddf4.mp3",
@@ -633,7 +632,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "看 (nhìn) + 上 (lên) + 去 (đi)",
-    "usageNoteVi": "Chỉ hành động \"trông có vẻ\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 他看上去是一个十足的绅士。 (Trông anh ấy đúng chuẩn một quý ông.)."
+    "usageNoteVi": "Chỉ hành động \"trông có vẻ\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 你今天看上去特别开心。 (Hôm nay trông bạn có vẻ đặc biệt vui.)."
   },
   {
     "id": "w4-025",
@@ -672,11 +671,10 @@
     "mnemonic": "Gắn với nét nhất căn bản, ghi nhớ cụm 「不久」 (bù jiǔ) = chẳng bao lâu, không lâu.",
     "examples": [
       {
-        "hanzi": "公司的职员设法隐瞒，但真相不久便水落石出了。",
-        "pinyin": "gōng sī de zhí yuán shè fǎ yǐn mán, dàn zhēn xiàng bù jiǔ biàn shuǐ luò shí chū le.",
-        "vi": "Nhân viên trong công ty đó đã cố che giấu sự thật, nhưng cái kim trong bọc lâu ngày cũng lòi ra.",
-        "audio": "audio/teacher-ab3d5185c565.mp3",
-        "audioSlow": "audio/slow-67abec850c80.mp3"
+        "hanzi": "他刚搬来这里不久。",
+        "pinyin": "tā gāng bān lái zhè lǐ bù jiǔ.",
+        "vi": "Anh ấy mới chuyển đến đây chưa lâu.",
+        "audio": "audio/teacher-e0b00d558253.mp3"
       }
     ],
     "audio": "audio/teacher-3123c74626a8.mp3",
@@ -686,7 +684,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Tính từ",
     "literalVi": "不 (không) + 久 (lâu)",
-    "usageNoteVi": "Dùng miêu tả đặc điểm \"chẳng bao lâu\", đặt sau chủ ngữ kèm từ chỉ mức độ như 很. Vd: 公司的职员设法隐瞒，但真相不久便水落石出了。 (Nhân viên trong công ty đó đã cố che giấu sự thật)."
+    "usageNoteVi": "Dùng miêu tả đặc điểm \"chẳng bao lâu\", đặt sau chủ ngữ kèm từ chỉ mức độ như 很. Vd: 他刚搬来这里不久。 (Nhân viên trong công ty đó đã cố che giấu sự thật)."
   },
   {
     "id": "w4-027",
@@ -777,9 +775,9 @@
     "mnemonic": "Gắn với bộ tẩu (bước đi), ghi nhớ cụm 「赶到」 (gǎn dào) = vội đến, kịp đến.",
     "examples": [
       {
-        "hanzi": "她会尽全力及时赶到这儿的。",
-        "pinyin": "tā huì jìn quán lì jí shí gǎn dào zhèr de.",
-        "vi": "Bạn ấy sẽ cố hết sức để đến đây kịp giờ.",
+        "hanzi": "她准时赶到了机场。",
+        "pinyin": "tā zhǔn shí gǎn dào le jī chǎng.",
+        "vi": "Cô ấy đã kịp đến sân bay đúng giờ.",
         "audio": "audio/teacher-3382eb40eba3.mp3",
         "audioSlow": "audio/slow-96ddb92addb6.mp3"
       }
@@ -791,7 +789,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "赶 (Cản) + 到 (đến)",
-    "usageNoteVi": "Chỉ hành động \"vội đến\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 她会尽全力及时赶到这儿的。 (Bạn ấy sẽ cố hết sức để đến đây kịp giờ.)."
+    "usageNoteVi": "Chỉ hành động \"vội đến\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 她准时赶到了机场。 (Cô ấy đã kịp đến sân bay đúng giờ.)."
   },
   {
     "id": "w4-032",
@@ -831,9 +829,9 @@
     "mnemonic": "Gắn với bộ tâm đứng (cảm xúc / suy nghĩ), ghi nhớ cụm 「懂得」 (dǒng de) = hiểu, biết.",
     "examples": [
       {
-        "hanzi": "你的演说十分精彩，但竟没人懂得欣赏。",
-        "pinyin": "nǐ de yǎn shuō shí fēn jīng cǎi, dàn jìng méi rén dǒng de xīn shǎng.",
-        "vi": "Bài phát biểu của bạn rất hay nhưng tiếc là chẳng ai biết thưởng thức.",
+        "hanzi": "奶奶很懂得照顾小朋友。",
+        "pinyin": "nǎi nai hěn dǒng de zhào gu xiǎo péng you.",
+        "vi": "Bà nội rất biết cách chăm sóc trẻ nhỏ.",
         "audio": "audio/teacher-2006e4637489.mp3",
         "audioSlow": "audio/slow-364b4ec55a79.mp3"
       }
@@ -845,7 +843,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "懂 (hiểu) + 得 (trợ từ kết cấu)",
-    "usageNoteVi": "Động từ diễn tả hành động \"hiểu\", phủ định bằng 不 hoặc 没 phía trước. Vd: 你的演说十分精彩，但竟没人懂得欣赏。 (Bài phát biểu của bạn rất hay nhưng tiếc là chẳng ai bi)."
+    "usageNoteVi": "Động từ diễn tả hành động \"hiểu\", phủ định bằng 不 hoặc 没 phía trước. Vd: 奶奶很懂得照顾小朋友。 (Bài phát biểu của bạn rất hay nhưng tiếc là chẳng ai bi)."
   },
   {
     "id": "w4-034",
@@ -912,10 +910,11 @@
     "mnemonic": "Gắn với bộ 攵, ghi nhớ cụm 「数学」 (shù xué) = toán học.",
     "examples": [
       {
-        "hanzi": "数学是所有科学的基础。",
-        "pinyin": "shù xué shì suǒ yǒu kē xué de jī chǔ.",
-        "vi": "Toán học là nền tảng của tất cả các môn khoa học.",
-        "audio": "audio/teacher-427fb1ce7d9e.mp3"
+        "hanzi": "哥哥的数学成绩一直很好。",
+        "pinyin": "gē ge de shù xué chéng jì yī zhí hěn hǎo.",
+        "vi": "Thành tích môn toán của anh trai luôn rất tốt.",
+        "audio": "audio/teacher-427fb1ce7d9e.mp3",
+        "audioSlow": "audio/slow-4c0cd835b14c.mp3"
       }
     ],
     "audio": "audio/teacher-d0a4a82f5079.mp3",
@@ -925,7 +924,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "数 (Số) + 学 (Học)",
-    "usageNoteVi": "Dùng gọi \"toán học\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 数学是所有科学的基础。 (Toán học là nền tảng của tất cả các môn khoa học.)."
+    "usageNoteVi": "Dùng gọi \"toán học\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 哥哥的数学成绩一直很好。 (Thành tích môn toán của anh trai luôn rất tốt.)."
   },
   {
     "id": "w4-037",
@@ -938,9 +937,9 @@
     "mnemonic": "Gắn với bộ đao đứng (cắt / chia), ghi nhớ cụm 「刷」 (shuā) = chải, quét, quẹt.",
     "examples": [
       {
-        "hanzi": "他为一份印刷量很大的报纸工作。",
-        "pinyin": "tā wèi yī fèn yìn shuā liàng hěn dà de bào zhǐ gōng zuò.",
-        "vi": "Mình làm việc cho một tờ báo có lượng phát hành lớn.",
+        "hanzi": "买单时可以刷手机吗？",
+        "pinyin": "mǎi dān shí kě yǐ shuā shǒu jī ma?",
+        "vi": "Lúc thanh toán có thể quét điện thoại không?",
         "audio": "audio/teacher-691a98e90c6c.mp3",
         "audioSlow": "audio/slow-e8c485f4fefb.mp3"
       }
@@ -952,7 +951,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "Chữ đơn âm Hán-Việt \"Loát\", bộ 刂 — đao đứng (cắt)",
-    "usageNoteVi": "Từ gọi tên \"chải\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 他为一份印刷量很大的报纸工作。 (Mình làm việc cho một tờ báo có lượng phát hành lớn.)."
+    "usageNoteVi": "Từ gọi tên \"chải\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 买单时可以刷手机吗？ (Lúc thanh toán có thể quét điện thoại không?)."
   },
   {
     "id": "w4-038",
@@ -991,9 +990,9 @@
     "mnemonic": "Gắn với bộ mục (đôi mắt), ghi nhớ cụm 「看起来」 (kàn qǐ lai) = trông có vẻ, nhìn có vẻ.",
     "examples": [
       {
-        "hanzi": "这些食物看起来很好吃。",
-        "pinyin": "zhè xiē shí wù kàn qǐ lai hěn hǎo chī.",
-        "vi": "Mấy món ăn này trông ngon quá.",
+        "hanzi": "这碗面条看起来真好吃！",
+        "pinyin": "zhè wǎn miàn tiáo kàn qǐ lai zhēn hǎo chī!",
+        "vi": "Bát mì này trông ngon thật đấy!",
         "audio": "audio/teacher-4352ceaef5b4.mp3"
       }
     ],
@@ -1004,7 +1003,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "看 (nhìn) + 起 (đứng lên) + 来 (đến)",
-    "usageNoteVi": "Động từ diễn tả hành động \"trông có vẻ\", phủ định bằng 不 hoặc 没 phía trước. Vd: 这些食物看起来很好吃。 (Mấy món ăn này trông ngon quá.)."
+    "usageNoteVi": "Động từ diễn tả hành động \"trông có vẻ\", phủ định bằng 不 hoặc 没 phía trước. Vd: 这碗面条看起来真好吃！ (Bát mì này trông ngon thật đấy!)."
   },
   {
     "id": "w4-040",
@@ -1017,9 +1016,9 @@
     "mnemonic": "Gắn với bộ 攵, ghi nhớ cụm 「放到」 (fàng dào) = đặt vào, để vào.",
     "examples": [
       {
-        "hanzi": "他把全部精力放到实验中了。",
-        "pinyin": "tā bǎ quán bù jīng lì fàng dào shí yàn zhōng le.",
-        "vi": "Anh ấy đã dồn toàn bộ tâm huyết vào thí nghiệm.",
+        "hanzi": "把牛奶放到冰箱里吧。",
+        "pinyin": "bǎ niú nǎi fàng dào bīng xiāng lǐ ba.",
+        "vi": "Để sữa vào trong tủ lạnh đi nhé.",
         "audio": "audio/teacher-45546644e435.mp3",
         "audioSlow": "audio/slow-9f7707bb3347.mp3"
       }
@@ -1031,7 +1030,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "放 (đặt) + 到 (đến)",
-    "usageNoteVi": "Chỉ hành động \"đặt vào\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 他把全部精力放到实验中了。 (Anh ấy đã dồn toàn bộ tâm huyết vào thí nghiệm.)."
+    "usageNoteVi": "Chỉ hành động \"đặt vào\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 把牛奶放到冰箱里吧。 (Để sữa vào trong tủ lạnh đi nhé.)."
   },
   {
     "id": "w4-041",
@@ -1044,9 +1043,9 @@
     "mnemonic": "Gắn với bộ 囗, ghi nhớ cụm 「国内」 (guó nèi) = trong nước.",
     "examples": [
       {
-        "hanzi": "他毕业后决定回国内发展。",
-        "pinyin": "tā bì yè hòu jué dìng huí guó nèi fā zhǎn.",
-        "vi": "Bạn ấy sau khi tốt nghiệp quyết định về trong nước phát triển.",
+        "hanzi": "我打算明年在国内旅游。",
+        "pinyin": "wǒ dǎ suàn míng nián zài guó nèi lǚ yóu.",
+        "vi": "Mình dự định sang năm đi du lịch trong nước.",
         "audio": "audio/teacher-824ca9ceecf2.mp3",
         "audioSlow": "audio/slow-21d64e5b2f05.mp3"
       }
@@ -1058,7 +1057,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "国 (quốc gia) + 内 (Nội)",
-    "usageNoteVi": "Dùng gọi \"trong nước\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 他毕业后决定回国内发展。 (Bạn ấy sau khi tốt nghiệp quyết định về trong nước phát)."
+    "usageNoteVi": "Dùng gọi \"trong nước\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 我打算明年在国内旅游。 (Bạn ấy sau khi tốt nghiệp quyết định về trong nước phát)."
   },
   {
     "id": "w4-042",
@@ -1071,9 +1070,9 @@
     "mnemonic": "Gắn với bộ ⺼, ghi nhớ cụm 「能不能」 (néng bù néng) = có thể hay không.",
     "examples": [
       {
-        "hanzi": "能不能麻烦你告诉我去邻村怎么走？",
-        "pinyin": "néng bù néng má fan nǐ gào su wǒ qù lín cūn zěn me zǒu?",
-        "vi": "Bạn có thể phiền chỉ đường cho mình sang làng bên cạnh được không?",
+        "hanzi": "你能不能帮我买杯咖啡？",
+        "pinyin": "nǐ néng bù néng bāng wǒ mǎi bēi kā fēi?",
+        "vi": "Bạn có thể mua giúp mình một cốc cà phê không?",
         "audio": "audio/teacher-71816ddb189b.mp3",
         "audioSlow": "audio/slow-cae38796fb74.mp3"
       }
@@ -1085,7 +1084,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Cụm từ",
     "literalVi": "能 (có thể) + 不 (không) + 能 (có thể)",
-    "usageNoteVi": "Cụm nói quen thuộc mang nghĩa \"có thể hay không\", dùng nguyên cụm trong hội thoại hằng ngày. Vd: 能不能麻烦你告诉我去邻村怎么走？ (Bạn có thể phiền chỉ đường cho mình sang làng bên cạnh)."
+    "usageNoteVi": "Cụm nói quen thuộc mang nghĩa \"có thể hay không\", dùng nguyên cụm trong hội thoại hằng ngày. Vd: 你能不能帮我买杯咖啡？ (Bạn có thể phiền chỉ đường cho mình sang làng bên cạnh)."
   },
   {
     "id": "w4-043",
@@ -1178,9 +1177,9 @@
     "mnemonic": "Gắn với nét thập, ghi nhớ cụm 「南方」 (nán fāng) = miền Nam.",
     "examples": [
       {
-        "hanzi": "许多燕子不久就要从南方飞来了。",
-        "pinyin": "xǔ duō yàn zi bù jiǔ jiù yào cóng nán fāng fēi lái le.",
-        "vi": "Nhiều cánh én sẽ sớm bay về từ phương Nam.",
+        "hanzi": "南方冬天很少下雪。",
+        "pinyin": "nán fāng dōng tiān hěn shǎo xià xuě.",
+        "vi": "Mùa đông miền Nam rất ít khi có tuyết rơi.",
         "audio": "audio/teacher-d72cf1cdf45b.mp3",
         "audioSlow": "audio/slow-e40af398c1b6.mp3"
       }
@@ -1192,7 +1191,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "南 (phía nam) + 方 (Phương)",
-    "usageNoteVi": "Danh từ chỉ \"miền Nam\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 许多燕子不久就要从南方飞来了。 (Nhiều cánh én sẽ sớm bay về từ phương Nam.)."
+    "usageNoteVi": "Danh từ chỉ \"miền Nam\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 南方冬天很少下雪。 (Mùa đông miền Nam rất ít khi có tuyết rơi.)."
   },
   {
     "id": "w4-047",
@@ -1205,10 +1204,11 @@
     "mnemonic": "Gắn với bộ ⺌, ghi nhớ cụm 「尝」 (cháng) = nếm, thử.",
     "examples": [
       {
-        "hanzi": "他尝了芝士蛋糕。",
-        "pinyin": "tā cháng le zhī shì dàn gāo.",
-        "vi": "Cậu ấy đã nếm thử chiếc bánh phô mai.",
-        "audio": "audio/teacher-d6e630f67cad.mp3"
+        "hanzi": "你来尝一口妈妈做的饺子！",
+        "pinyin": "nǐ lái cháng yī kǒu mā ma zuò de jiǎo zi!",
+        "vi": "Bạn lại nếm thử một miếng sủi cảo mẹ làm đi!",
+        "audio": "audio/teacher-d6e630f67cad.mp3",
+        "audioSlow": "audio/slow-205b66a269bf.mp3"
       }
     ],
     "audio": "audio/teacher-6176b62a7f66.mp3",
@@ -1218,7 +1218,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "Chữ đơn âm Hán-Việt \"Thường\", bộ ⺌ — ⺌",
-    "usageNoteVi": "Dùng nói việc \"nếm\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 他尝了芝士蛋糕。 (Cậu ấy đã nếm thử chiếc bánh phô mai.)."
+    "usageNoteVi": "Dùng nói việc \"nếm\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 你来尝一口妈妈做的饺子！ (Bạn lại nếm thử một miếng sủi cảo mẹ làm đi!)."
   },
   {
     "id": "w4-048",
@@ -1284,9 +1284,9 @@
     "mnemonic": "Gắn với bộ đao (con dao), ghi nhớ cụm 「分开」 (fēn kāi) = chia tay, tách ra.",
     "examples": [
       {
-        "hanzi": "毕业后大家就各奔东西分开了。",
-        "pinyin": "bì yè hòu dà jiā jiù gè bèn dōng xī fēn kāi le.",
-        "vi": "Tốt nghiệp xong mọi người mỗi người một ngả chia tay nhau.",
+        "hanzi": "我们在前面的路口分开吧。",
+        "pinyin": "wǒ men zài qián miàn de lù kǒu fēn kāi ba.",
+        "vi": "Chúng mình tách nhau ở ngã tư phía trước nhé.",
         "audio": "audio/teacher-fe606e5e5d88.mp3",
         "audioSlow": "audio/slow-73f00e260425.mp3"
       }
@@ -1298,7 +1298,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "分 (chia) + 开 (mở)",
-    "usageNoteVi": "Động từ diễn tả hành động \"chia tay\", phủ định bằng 不 hoặc 没 phía trước. Vd: 毕业后大家就各奔东西分开了。 (Tốt nghiệp xong mọi người mỗi người một ngả chia tay nh)."
+    "usageNoteVi": "Động từ diễn tả hành động \"chia tay\", phủ định bằng 不 hoặc 没 phía trước. Vd: 我们在前面的路口分开吧。 (Tốt nghiệp xong mọi người mỗi người một ngả chia tay nh)."
   },
   {
     "id": "w4-051",
@@ -1311,9 +1311,9 @@
     "mnemonic": "Gắn với bộ mộc (cây gỗ), ghi nhớ cụm 「校长」 (xiào zhǎng) = hiệu trưởng.",
     "examples": [
       {
-        "hanzi": "校长向每个毕业生颁发了毕业证书。",
-        "pinyin": "xiào zhǎng xiàng měi ge bì yè shēng bān fā le bì yè zhèng shū.",
-        "vi": "Hiệu trưởng đã trao bằng tốt nghiệp cho từng sinh viên.",
+        "hanzi": "校长今天在晚会上讲话了。",
+        "pinyin": "xiào zhǎng jīn tiān zài wǎn huì shàng jiǎng huà le.",
+        "vi": "Hôm nay thầy hiệu trưởng đã phát biểu tại buổi tiệc tối.",
         "audio": "audio/teacher-f6d8af47388a.mp3",
         "audioSlow": "audio/slow-6d7b39ba2dd8.mp3"
       }
@@ -1325,7 +1325,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "校 (Hiệu) + 长 (dài)",
-    "usageNoteVi": "Từ gọi tên \"hiệu trưởng\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 校长向每个毕业生颁发了毕业证书。 (Hiệu trưởng đã trao bằng tốt nghiệp cho từng sinh viên.)."
+    "usageNoteVi": "Từ gọi tên \"hiệu trưởng\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 校长今天在晚会上讲话了。 (Hôm nay thầy hiệu trưởng đã phát biểu tại buổi tiệc tối.)."
   },
   {
     "id": "w4-052",
@@ -1364,11 +1364,10 @@
     "mnemonic": "Gắn với bộ mục (đôi mắt), ghi nhớ cụm 「相机」 (xiàng jī) = máy ảnh.",
     "examples": [
       {
-        "hanzi": "这个照相机是德国制造的。",
-        "pinyin": "zhè ge zhào xiàng jī shì dé guó zhì zào de.",
-        "vi": "Cái máy ảnh này được sản xuất tại Đức.",
-        "audio": "audio/teacher-7fcbc22f450a.mp3",
-        "audioSlow": "audio/slow-e03ddad3b09d.mp3"
+        "hanzi": "去公园别忘了带相机。",
+        "pinyin": "qù gōng yuán bié wàng le dài xiàng jī.",
+        "vi": "Đi công viên đừng quên mang máy ảnh nhé.",
+        "audio": "audio/teacher-46904a5c6dd0.mp3"
       }
     ],
     "audio": "audio/teacher-93bcc0613a58.mp3",
@@ -1378,7 +1377,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "相 (Tướng) + 机 (Cơ)",
-    "usageNoteVi": "Từ gọi tên \"máy ảnh\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 这个照相机是德国制造的。 (Cái máy ảnh này được sản xuất tại Đức.)."
+    "usageNoteVi": "Từ gọi tên \"máy ảnh\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 去公园别忘了带相机。 (Đi công viên đừng quên mang máy ảnh nhé.)."
   },
   {
     "id": "w4-054",
@@ -1391,9 +1390,9 @@
     "mnemonic": "Gắn với bộ thảo (cây cỏ / thực vật), ghi nhớ cụm 「花园」 (huā yuán) = vườn hoa.",
     "examples": [
       {
-        "hanzi": "花园被木栅栏围了起来。",
-        "pinyin": "huā yuán bèi mù zhà lán wéi le qǐ lai.",
-        "vi": "Khu vườn được bao quanh bởi một hàng rào gỗ.",
+        "hanzi": "小区里的花园真漂亮！",
+        "pinyin": "xiǎo qū lǐ de huā yuán zhēn piào liang!",
+        "vi": "Vườn hoa trong khu dân cư thật đẹp!",
         "audio": "audio/teacher-89a9eebb853b.mp3"
       }
     ],
@@ -1404,7 +1403,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "花 (Hoa) + 园 (vườn)",
-    "usageNoteVi": "Danh từ chỉ \"vườn hoa\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 花园被木栅栏围了起来。 (Khu vườn được bao quanh bởi một hàng rào gỗ.)."
+    "usageNoteVi": "Danh từ chỉ \"vườn hoa\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 小区里的花园真漂亮！ (Vườn hoa trong khu dân cư thật đẹp!)."
   },
   {
     "id": "w4-055",
@@ -1443,9 +1442,9 @@
     "mnemonic": "Gắn với bộ đại (to lớn), ghi nhớ cụm 「夫妻」 (fū qī) = vợ chồng.",
     "examples": [
       {
-        "hanzi": "这对年轻夫妻的生活很幸福。",
-        "pinyin": "zhè duì nián qīng fū qī de shēng huó hěn xìng fú.",
-        "vi": "Cuộc sống của cặp vợ chồng trẻ này rất hạnh phúc.",
+        "hanzi": "这对夫妻非常关心邻居。",
+        "pinyin": "zhè duì fū qī fēi cháng guān xīn lín jū.",
+        "vi": "Cặp vợ chồng này rất quan tâm đến hàng xóm.",
         "audio": "audio/teacher-46914084607d.mp3",
         "audioSlow": "audio/slow-4bc8bfde9486.mp3"
       }
@@ -1457,7 +1456,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "夫 (Phu) + 妻 (Thê)",
-    "usageNoteVi": "Danh từ chỉ \"vợ chồng\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 这对年轻夫妻的生活很幸福。 (Cuộc sống của cặp vợ chồng trẻ này rất hạnh phúc.)."
+    "usageNoteVi": "Danh từ chỉ \"vợ chồng\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 这对夫妻非常关心邻居。 (Cặp vợ chồng này rất quan tâm đến hàng xóm.)."
   },
   {
     "id": "w4-057",
@@ -1470,9 +1469,9 @@
     "mnemonic": "Gắn với bộ nhĩ (đôi tai), ghi nhớ cụm 「耳朵」 (ěr duo) = tai.",
     "examples": [
       {
-        "hanzi": "你想把耳朵露出来吗？",
-        "pinyin": "nǐ xiǎng bǎ ěr duo lù chū lái ma?",
-        "vi": "Bạn có muốn để lộ tai ra không?",
+        "hanzi": "这只小猫的耳朵真可爱！",
+        "pinyin": "zhè zhī xiǎo māo de ěr duo zhēn kě ài!",
+        "vi": "Đôi tai của chú mèo con này thật đáng yêu!",
         "audio": "audio/teacher-647341619966.mp3",
         "audioSlow": "audio/slow-38067fc17873.mp3"
       }
@@ -1484,7 +1483,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "耳 (Nhĩ) + 朵 (Đóa)",
-    "usageNoteVi": "Từ gọi tên \"tai\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 你想把耳朵露出来吗？ (Bạn có muốn để lộ tai ra không?)."
+    "usageNoteVi": "Từ gọi tên \"tai\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 这只小猫的耳朵真可爱！ (Đôi tai của chú mèo con này thật đáng yêu!)."
   },
   {
     "id": "w4-058",
@@ -1497,9 +1496,9 @@
     "mnemonic": "Gắn với bộ thực (ăn uống), ghi nhớ cụm 「饮料」 (yǐn liào) = đồ uống, thức uống.",
     "examples": [
       {
-        "hanzi": "这个饮料的味道很明显是茶的味道。",
-        "pinyin": "zhè ge yǐn liào de wèi dào hěn míng xiǎn shì chá de wèi dào.",
-        "vi": "Hương vị của đồ uống này rõ ràng là vị trà.",
+        "hanzi": "夏天我喜欢喝冰饮料。",
+        "pinyin": "xià tiān wǒ xǐ huan hē bīng yǐn liào.",
+        "vi": "Mùa hè mình thích uống đồ uống lạnh.",
         "audio": "audio/teacher-b0bb85fa1212.mp3",
         "audioSlow": "audio/slow-539e71d2abf3.mp3"
       }
@@ -1511,7 +1510,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "饮 (Ẩm) + 料 (Liệu)",
-    "usageNoteVi": "Dùng gọi \"đồ uống\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 这个饮料的味道很明显是茶的味道。 (Hương vị của đồ uống này rõ ràng là vị trà.)."
+    "usageNoteVi": "Dùng gọi \"đồ uống\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 夏天我喜欢喝冰饮料。 (Mùa hè mình thích uống đồ uống lạnh.)."
   },
   {
     "id": "w4-059",
@@ -1524,11 +1523,10 @@
     "mnemonic": "Gắn với bộ 攵, ghi nhớ cụm 「整天」 (zhěng tiān) = cả ngày, suốt ngày.",
     "examples": [
       {
-        "hanzi": "他们不得不整天呆在家里。",
-        "pinyin": "tā men bù dé bù zhěng tiān dāi zài jiā lǐ.",
-        "vi": "Họ đã phải ở nhà suốt cả ngày.",
-        "audio": "audio/teacher-18f7a36a01e4.mp3",
-        "audioSlow": "audio/slow-53722c0db3bb.mp3"
+        "hanzi": "昨天太冷了，我整天在家。",
+        "pinyin": "zuó tiān tài lěng le, wǒ zhěng tiān zài jiā.",
+        "vi": "Hôm qua lạnh quá, mình ở nhà suốt cả ngày.",
+        "audio": "audio/teacher-f2ff62e71919.mp3"
       }
     ],
     "audio": "audio/teacher-5d7b0446e994.mp3",
@@ -1538,7 +1536,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Số từ",
     "literalVi": "整 (Chỉnh) + 天 (ngày)",
-    "usageNoteVi": "Dùng đếm số lượng hoặc thứ tự \"cả ngày\", thường đi cùng lượng từ trước danh từ. Vd: 他们不得不整天呆在家里。 (Họ đã phải ở nhà suốt cả ngày.)."
+    "usageNoteVi": "Dùng đếm số lượng hoặc thứ tự \"cả ngày\", thường đi cùng lượng từ trước danh từ. Vd: 昨天太冷了，我整天在家。 (Hôm qua lạnh quá, mình ở nhà suốt cả ngày.)."
   },
   {
     "id": "w4-060",
@@ -1551,9 +1549,9 @@
     "mnemonic": "Gắn với bộ 又, ghi nhớ cụm 「叔叔」 (shū shu) = chú, bác.",
     "examples": [
       {
-        "hanzi": "他不是我父亲，他是我叔叔。",
-        "pinyin": "tā bù shì wǒ fù qīn, tā shì wǒ shū shu.",
-        "vi": "Ông ấy không phải ba tôi, ông ta là chú của tôi.",
+        "hanzi": "叔叔买了很多礼物送给我。",
+        "pinyin": "shū shu mǎi le hěn duō lǐ wù sòng gěi wǒ.",
+        "vi": "Chú đã mua rất nhiều quà tặng cho mình.",
         "audio": "audio/teacher-fa7de7cf85fa.mp3",
         "audioSlow": "audio/slow-10a7e56cbbe1.mp3"
       }
@@ -1565,7 +1563,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "叔 (Thúc) + 叔 (Thúc)",
-    "usageNoteVi": "Từ gọi tên \"chú\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 他不是我父亲，他是我叔叔。 (Ông ấy không phải ba tôi, ông ta là chú của tôi.)."
+    "usageNoteVi": "Từ gọi tên \"chú\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 叔叔买了很多礼物送给我。 (Chú đã mua rất nhiều quà tặng cho mình.)."
   },
   {
     "id": "w4-061",
@@ -1578,9 +1576,9 @@
     "mnemonic": "Gắn với bộ chấm thủy (nước), ghi nhớ cụm 「洗澡」 (xǐ zǎo) = tắm.",
     "examples": [
       {
-        "hanzi": "我通常在晚上洗澡。",
-        "pinyin": "wǒ tōng cháng zài wǎn shang xǐ zǎo.",
-        "vi": "Mình thường tắm vào buổi tối.",
+        "hanzi": "跑步回来先去洗澡吧。",
+        "pinyin": "pǎo bù huí lai xiān qù xǐ zǎo ba.",
+        "vi": "Chạy bộ về thì đi tắm trước đi nhé.",
         "audio": "audio/teacher-3aedbea38240.mp3"
       }
     ],
@@ -1591,7 +1589,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "洗 (giặt) + 澡 (Táo)",
-    "usageNoteVi": "Chỉ hành động \"tắm\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 我通常在晚上洗澡。 (Mình thường tắm vào buổi tối.)."
+    "usageNoteVi": "Chỉ hành động \"tắm\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 跑步回来先去洗澡吧。 (Chạy bộ về thì đi tắm trước đi nhé.)."
   },
   {
     "id": "w4-062",
@@ -1604,9 +1602,9 @@
     "mnemonic": "Gắn với bộ 阝, ghi nhớ cụm 「部长」 (bù zhǎng) = bộ trưởng, trưởng phòng.",
     "examples": [
       {
-        "hanzi": "我们部门的部长是个很温柔的人。",
-        "pinyin": "wǒ men bù mén de bù zhǎng shì gè hěn wēn róu de rén.",
-        "vi": "Trưởng phòng bộ phận chúng mình là một người rất ôn hòa.",
+        "hanzi": "部长正在办公室开会呢。",
+        "pinyin": "bù zhǎng zhèng zài bàn gōng shì kāi huì ne.",
+        "vi": "Trưởng phòng đang họp trong văn phòng đấy.",
         "audio": "audio/teacher-1f4fa2a449a7.mp3",
         "audioSlow": "audio/slow-1e1f7ed8451d.mp3"
       }
@@ -1618,7 +1616,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "部 (Bộ) + 长 (dài)",
-    "usageNoteVi": "Dùng gọi \"bộ trưởng\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 我们部门的部长是个很温柔的人。 (Trưởng phòng bộ phận chúng mình là một người rất ôn hòa)."
+    "usageNoteVi": "Dùng gọi \"bộ trưởng\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 部长正在办公室开会呢。 (Trưởng phòng bộ phận chúng mình là một người rất ôn hòa)."
   },
   {
     "id": "w4-063",
@@ -1658,9 +1656,9 @@
     "mnemonic": "Gắn với bộ tâm (trái tim / cảm xúc), ghi nhớ cụm 「感冒」 (gǎn mào) = bị cảm lạnh, cảm cúm.",
     "examples": [
       {
-        "hanzi": "我没有拜访他，因为我感冒了。",
-        "pinyin": "wǒ méi yǒu bài fǎng tā, yīn wèi wǒ gǎn mào le.",
-        "vi": "Mình không đến thăm bạn ấy vì bị cảm lạnh.",
+        "hanzi": "天冷了，多穿衣服别感冒。",
+        "pinyin": "tiān lěng le, duō chuān yī fu bié gǎn mào.",
+        "vi": "Trời lạnh rồi, mặc thêm áo vào kẻo bị cảm.",
         "audio": "audio/teacher-d903aa410516.mp3",
         "audioSlow": "audio/slow-a3a067fe00c5.mp3"
       }
@@ -1672,7 +1670,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "感 (Cảm) + 冒 (Mạo)",
-    "usageNoteVi": "Dùng nói việc \"cảm lạnh\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 我没有拜访他，因为我感冒了。 (Mình không đến thăm bạn ấy vì bị cảm lạnh.)."
+    "usageNoteVi": "Dùng nói việc \"cảm lạnh\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 天冷了，多穿衣服别感冒。 (Trời lạnh rồi, mặc thêm áo vào kẻo bị cảm.)."
   },
   {
     "id": "w4-065",
@@ -1793,9 +1791,9 @@
     "mnemonic": "Gắn với bộ tài gẩy (hành động bằng tay), ghi nhớ cụm 「拍照」 (pāi zhào) = chụp ảnh.",
     "examples": [
       {
-        "hanzi": "这里允许拍照吗？",
-        "pinyin": "zhè lǐ yǔn xǔ pāi zhào ma?",
-        "vi": "Ở đây có cho phép chụp ảnh không?",
+        "hanzi": "我们在这里一起拍照吧！",
+        "pinyin": "wǒ men zài zhè lǐ yī qǐ pāi zhào ba!",
+        "vi": "Chúng mình cùng chụp ảnh ở đây nhé!",
         "audio": "audio/teacher-6645dffa5b6c.mp3"
       }
     ],
@@ -1806,7 +1804,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "拍 (Phách) + 照 (Chiếu)",
-    "usageNoteVi": "Động từ diễn tả hành động \"chụp ảnh\", phủ định bằng 不 hoặc 没 phía trước. Vd: 这里允许拍照吗？ (Ở đây có cho phép chụp ảnh không?)."
+    "usageNoteVi": "Động từ diễn tả hành động \"chụp ảnh\", phủ định bằng 不 hoặc 没 phía trước. Vd: 我们在这里一起拍照吧！ (Chúng mình cùng chụp ảnh ở đây nhé!)."
   },
   {
     "id": "w4-070",
@@ -1845,11 +1843,10 @@
     "mnemonic": "Gắn với bộ 囗, ghi nhớ cụm 「图书馆」 (tú shū guǎn) = thư viện.",
     "examples": [
       {
-        "hanzi": "我校图书馆藏书二百五十万册。",
-        "pinyin": "wǒ xiào tú shū guǎn cáng shū èr bǎi wǔ shí wàn cè.",
-        "vi": "Thư viện trường chúng tôi có hai triệu rưỡi quyển sách.",
-        "audio": "audio/teacher-7076271c68fb.mp3",
-        "audioSlow": "audio/slow-f987f96e37aa.mp3"
+        "hanzi": "周末我常去图书馆借书。",
+        "pinyin": "zhōu mò wǒ cháng qù tú shū guǎn jiè shū.",
+        "vi": "Cuối tuần mình hay đến thư viện mượn sách.",
+        "audio": "audio/teacher-4d2e975c7099.mp3"
       }
     ],
     "audio": "audio/teacher-b0cbb668f834.mp3",
@@ -1859,7 +1856,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "图 (Đồ) + 书 (sách) + 馆 (Quán)",
-    "usageNoteVi": "Danh từ chỉ \"thư viện\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 我校图书馆藏书二百五十万册。 (Thư viện trường chúng tôi có hai triệu rưỡi quyển sách.)."
+    "usageNoteVi": "Danh từ chỉ \"thư viện\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 周末我常去图书馆借书。 (Cuối tuần mình hay đến thư viện mượn sách.)."
   },
   {
     "id": "w4-072",
@@ -1898,9 +1895,9 @@
     "mnemonic": "Gắn với bộ khẩu (miệng / lời nói), ghi nhớ cụm 「名人」 (míng rén) = người nổi tiếng, nhân vật có tiếng.",
     "examples": [
       {
-        "hanzi": "这家餐厅有很多名人来过。",
-        "pinyin": "zhè jiā cān tīng yǒu hěn duō míng rén lái guò.",
-        "vi": "Nhà hàng này có rất nhiều người nổi tiếng từng đến.",
+        "hanzi": "很多名人来过这家饭馆。",
+        "pinyin": "hěn duō míng rén lái guò zhè jiā fàn guǎn.",
+        "vi": "Rất nhiều người nổi tiếng đã từng đến quán ăn này.",
         "audio": "audio/teacher-ba9ad2aaa4e5.mp3",
         "audioSlow": "audio/slow-bd07bcadc376.mp3"
       }
@@ -1912,7 +1909,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "名 (tên) + 人 (người)",
-    "usageNoteVi": "Dùng gọi \"người nổi tiếng\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 这家餐厅有很多名人来过。 (Nhà hàng này có rất nhiều người nổi tiếng từng đến.)."
+    "usageNoteVi": "Dùng gọi \"người nổi tiếng\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 很多名人来过这家饭馆。 (Rất nhiều người nổi tiếng đã từng đến quán ăn này.)."
   },
   {
     "id": "w4-074",
@@ -1925,9 +1922,9 @@
     "mnemonic": "Gắn với bộ 曰, ghi nhớ cụm 「电梯」 (diàn tī) = thang máy.",
     "examples": [
       {
-        "hanzi": "我搭电梯去了四楼。",
-        "pinyin": "wǒ dā diàn tī qù le sì lóu.",
-        "vi": "Mình đi thang máy lên tầng bốn.",
+        "hanzi": "坐电梯上楼比走楼梯快。",
+        "pinyin": "zuò diàn tī shàng lóu bǐ zǒu lóu tī kuài.",
+        "vi": "Đi thang máy lên lầu nhanh hơn đi cầu thang bộ.",
         "audio": "audio/teacher-ac2edda69a16.mp3"
       }
     ],
@@ -1938,7 +1935,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "电 (Điện) + 梯 (Thê)",
-    "usageNoteVi": "Từ gọi tên \"thang máy\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我搭电梯去了四楼。 (Mình đi thang máy lên tầng bốn.)."
+    "usageNoteVi": "Từ gọi tên \"thang máy\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 坐电梯上楼比走楼梯快。 (Đi thang máy lên lầu nhanh hơn đi cầu thang bộ.)."
   },
   {
     "id": "w4-075",
@@ -2031,9 +2028,9 @@
     "mnemonic": "Gắn với bộ nhân đứng (người), ghi nhớ cụm 「信用卡」 (xìn yòng kǎ) = thẻ tín dụng.",
     "examples": [
       {
-        "hanzi": "每个月还清信用卡负债很重要。",
-        "pinyin": "měi ge yuè huán qīng xìn yòng kǎ fù zhài hěn zhòng yào.",
-        "vi": "Việc thanh toán hết nợ thẻ tín dụng mỗi tháng là rất quan trọng.",
+        "hanzi": "我出门忘记带信用卡了。",
+        "pinyin": "wǒ chū mén wàng jì dài xìn yòng kǎ le.",
+        "vi": "Lúc ra ngoài mình quên mang thẻ tín dụng rồi.",
         "audio": "audio/teacher-dab3c2cbe56a.mp3",
         "audioSlow": "audio/slow-3ec7dacba74e.mp3"
       }
@@ -2045,7 +2042,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "信 (thư) + 用 (dùng) + 卡 (thẻ)",
-    "usageNoteVi": "Từ gọi tên \"thẻ tín dụng\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 每个月还清信用卡负债很重要。 (Việc thanh toán hết nợ thẻ tín dụng mỗi tháng là rất qu)."
+    "usageNoteVi": "Từ gọi tên \"thẻ tín dụng\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我出门忘记带信用卡了。 (Việc thanh toán hết nợ thẻ tín dụng mỗi tháng là rất qu)."
   },
   {
     "id": "w4-079",
@@ -2085,9 +2082,9 @@
     "mnemonic": "Gắn với bộ băng (băng giá / lạnh), ghi nhớ cụm 「冰箱」 (bīng xiāng) = tủ lạnh.",
     "examples": [
       {
-        "hanzi": "这样的字典最少也应该有两句「冰箱」的例句吧。",
-        "pinyin": "zhè yàng de zì diǎn zuì shǎo yě yīng gāi yǒu liǎng jù 「 bīng xiāng 」 de lì jù ba.",
-        "vi": "Một cuốn từ điển như thế này ít nhất cũng phải có hai câu ví dụ về \"tủ lạnh\" chứ.",
+        "hanzi": "冰箱里还有西瓜和可乐。",
+        "pinyin": "bīng xiāng lǐ hái yǒu xī guā hé kě lè.",
+        "vi": "Trong tủ lạnh vẫn còn dưa hấu và cô-ca.",
         "audio": "audio/teacher-ec80baaea57e.mp3",
         "audioSlow": "audio/slow-f95dfdaa216e.mp3"
       }
@@ -2099,7 +2096,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "冰 (đá lạnh) + 箱 (Tương)",
-    "usageNoteVi": "Từ gọi tên \"tủ lạnh\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 这样的字典最少也应该有两句「冰箱」的例句吧。 (Một cuốn từ điển như thế này ít nhất cũng phải có hai c)."
+    "usageNoteVi": "Từ gọi tên \"tủ lạnh\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 冰箱里还有西瓜和可乐。 (Một cuốn từ điển như thế này ít nhất cũng phải có hai c)."
   },
   {
     "id": "w4-082",
@@ -2112,9 +2109,9 @@
     "mnemonic": "Gắn với bộ 黄, ghi nhớ cụm 「黄色」 (huáng sè) = màu vàng, đồi trụy.",
     "examples": [
       {
-        "hanzi": "这些绿叶到秋天变成红色或黄色。",
-        "pinyin": "zhè xiē lǜ yè dào qiū tiān biàn chéng hóng sè huò huáng sè.",
-        "vi": "Những chiếc lá xanh này đến mùa thu sẽ chuyển sang màu đỏ hoặc vàng.",
+        "hanzi": "妹妹最喜欢那条黄色裙子。",
+        "pinyin": "mèi mei zuì xǐ huan nà tiáo huáng sè qún zi.",
+        "vi": "Em gái thích nhất chiếc váy màu vàng kia.",
         "audio": "audio/teacher-b98ec488be6f.mp3",
         "audioSlow": "audio/slow-c6dcfe1d4987.mp3"
       }
@@ -2126,7 +2123,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "黄 (Hoàng) + 色 (Sắc)",
-    "usageNoteVi": "Dùng gọi \"màu vàng\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 这些绿叶到秋天变成红色或黄色。 (Những chiếc lá xanh này đến mùa thu sẽ chuyển sang màu)."
+    "usageNoteVi": "Dùng gọi \"màu vàng\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 妹妹最喜欢那条黄色裙子。 (Những chiếc lá xanh này đến mùa thu sẽ chuyển sang màu)."
   },
   {
     "id": "w4-083",
@@ -2166,11 +2163,10 @@
     "mnemonic": "Gắn với bộ 尸, ghi nhớ cụm 「屋子」 (wū zi) = căn phòng, ngôi nhà.",
     "examples": [
       {
-        "hanzi": "汤姆说他打扫屋子打扫了一天。",
-        "pinyin": "tāng mǔ shuō tā dǎ sǎo wū zi dǎ sǎo le yī tiān.",
-        "vi": "Tom nói cậu ấy đã dọn dẹp nhà cửa suốt cả ngày.",
-        "audio": "audio/teacher-aa7e45e20223.mp3",
-        "audioSlow": "audio/slow-5e775f327615.mp3"
+        "hanzi": "屋子里开着空调很凉快。",
+        "pinyin": "wū zi lǐ kāi zhe kōng tiáo hěn liáng kuai.",
+        "vi": "Trong phòng đang bật điều hòa rất mát mẻ.",
+        "audio": "audio/teacher-170e20ff8352.mp3"
       }
     ],
     "audio": "audio/teacher-2d6a45e3fd9a.mp3",
@@ -2180,7 +2176,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "屋 (Ốc) + 子 (con)",
-    "usageNoteVi": "Từ gọi tên \"căn phòng\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 汤姆说他打扫屋子打扫了一天。 (Tom nói cậu ấy đã dọn dẹp nhà cửa suốt cả ngày.)."
+    "usageNoteVi": "Từ gọi tên \"căn phòng\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 屋子里开着空调很凉快。 (Trong phòng đang bật điều hòa rất mát mẻ.)."
   },
   {
     "id": "w4-085",
@@ -2193,9 +2189,9 @@
     "mnemonic": "Gắn với bộ mộc (cây gỗ), ghi nhớ cụm 「校园」 (xiào yuán) = trường học, khuôn viên trường.",
     "examples": [
       {
-        "hanzi": "傍晚的校园显得非常安静。",
-        "pinyin": "bàng wǎn de xiào yuán xiǎn de fēi cháng ān jìng.",
-        "vi": "Khuôn viên trường học lúc chập tối trông rất yên tĩnh.",
+        "hanzi": "秋天的校园特别好看。",
+        "pinyin": "qiū tiān de xiào yuán tè bié hǎo kàn.",
+        "vi": "Khuôn viên trường vào mùa thu đặc biệt đẹp.",
         "audio": "audio/teacher-5aed986aefa0.mp3",
         "audioSlow": "audio/slow-e20afbc3d87b.mp3"
       }
@@ -2207,7 +2203,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "校 (Hiệu) + 园 (vườn)",
-    "usageNoteVi": "Dùng gọi \"trường học\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 傍晚的校园显得非常安静。 (Khuôn viên trường học lúc chập tối trông rất yên tĩnh.)."
+    "usageNoteVi": "Dùng gọi \"trường học\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 秋天的校园特别好看。 (Khuôn viên trường vào mùa thu đặc biệt đẹp.)."
   },
   {
     "id": "w4-086",
@@ -2220,9 +2216,9 @@
     "mnemonic": "Gắn với bộ 阝, ghi nhớ cụm 「阿姨」 (ā yí) = cô, dì, bác gái, cô giúp việc.",
     "examples": [
       {
-        "hanzi": "我的阿姨给了我一台摄影机。",
-        "pinyin": "wǒ de ā yí gěi le wǒ yī tái shè yǐng jī.",
-        "vi": "Dì của tôi đã gửi cho tôi một cái máy quay.",
+        "hanzi": "阿姨做的午饭非常好吃。",
+        "pinyin": "ā yí zuò de wǔ fàn fēi cháng hǎo chī.",
+        "vi": "Bữa trưa dì nấu vô cùng ngon.",
         "audio": "audio/teacher-aac1f99440ad.mp3",
         "audioSlow": "audio/slow-51ed74088daf.mp3"
       }
@@ -2234,7 +2230,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "阿 (A) + 姨 (Di)",
-    "usageNoteVi": "Danh từ chỉ \"cô\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 我的阿姨给了我一台摄影机。 (Dì của tôi đã gửi cho tôi một cái máy quay.)."
+    "usageNoteVi": "Danh từ chỉ \"cô\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 阿姨做的午饭非常好吃。 (Bữa trưa dì nấu vô cùng ngon.)."
   },
   {
     "id": "w4-087",
@@ -2274,9 +2270,9 @@
     "mnemonic": "Gắn với bộ tài gẩy (hành động bằng tay), ghi nhớ cụm 「播出」 (bō chū) = phát sóng.",
     "examples": [
       {
-        "hanzi": "与此同时，电台也播出了这条消息。",
-        "pinyin": "yǔ cǐ tóng shí, diàn tái yě bō chū le zhè tiáo xiāo xī.",
-        "vi": "Cùng lúc đó, đài truyền hình cũng phát sóng tin tức này.",
+        "hanzi": "新连续剧晚上八点播出。",
+        "pinyin": "xīn lián xù jù wǎn shang bā diǎn bō chū.",
+        "vi": "Bộ phim truyền hình dài tập mới phát sóng lúc tám giờ tối.",
         "audio": "audio/teacher-ad905aa29101.mp3",
         "audioSlow": "audio/slow-5673a7aa4cc6.mp3"
       }
@@ -2288,7 +2284,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "播 (Bá) + 出 (ra)",
-    "usageNoteVi": "Dùng nói việc \"phát sóng\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 与此同时，电台也播出了这条消息。 (Cùng lúc đó)."
+    "usageNoteVi": "Dùng nói việc \"phát sóng\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 新连续剧晚上八点播出。 (Cùng lúc đó)."
   },
   {
     "id": "w4-089",
@@ -2301,9 +2297,9 @@
     "mnemonic": "Gắn với bộ 西, ghi nhớ cụm 「西方」 (Xī fāng) = phương Tây.",
     "examples": [
       {
-        "hanzi": "东西方文化在这个国家融合。",
-        "pinyin": "dōng xī fāng wén huà zài zhè ge guó jiā róng hé.",
-        "vi": "Văn hóa Đông và Tây hòa quyện tại đất nước này.",
+        "hanzi": "她对西方历史很感兴趣。",
+        "pinyin": "tā duì Xī fāng lì shǐ hěn gǎn xìng qù.",
+        "vi": "Cô ấy rất hứng thú với lịch sử phương Tây.",
         "audio": "audio/teacher-32974c82aebc.mp3",
         "audioSlow": "audio/slow-b2c65d4c6170.mp3"
       }
@@ -2315,7 +2311,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "西 (phía tây) + 方 (Phương)",
-    "usageNoteVi": "Dùng gọi \"phương Tây\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 东西方文化在这个国家融合。 (Văn hóa Đông và Tây hòa quyện tại đất nước này.)."
+    "usageNoteVi": "Dùng gọi \"phương Tây\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 她对西方历史很感兴趣。 (Cô ấy rất hứng thú với lịch sử phương Tây.)."
   },
   {
     "id": "w4-090",
@@ -2382,11 +2378,11 @@
     "mnemonic": "Gắn với bộ mục (đôi mắt), ghi nhớ cụm 「着急」 (zháo jí) = lo lắng, vội vàng.",
     "examples": [
       {
-        "hanzi": "别着急，你要的电影票我给你按时送到就是了。",
-        "pinyin": "bié zháo jí, nǐ yào de diàn yǐng piào wǒ gěi nǐ àn shí sòng dào jiù shì le.",
-        "vi": "Đừng vội, cái vé xem phim cậu muốn tớ sẽ gửi đến đúng giờ cho cậu là được chứ gì.",
-        "audio": "audio/teacher-31f85018685e.mp3",
-        "audioSlow": "audio/slow-c74bd0c32d54.mp3"
+        "hanzi": "别着急，还有半小时才出发。",
+        "pinyin": "bié zháo jí, hái yǒu bàn xiǎo shí cái chū fā.",
+        "vi": "Đừng vội, còn nửa tiếng nữa mới xuất phát.",
+        "audio": "audio/teacher-626fc684dd5e.mp3",
+        "audioSlow": "audio/slow-666858bd9d16.mp3"
       }
     ],
     "audio": "audio/teacher-3e348dec63f3.mp3",
@@ -2396,7 +2392,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Tính từ",
     "literalVi": "着 (đang) + 急 (vội)",
-    "usageNoteVi": "Dùng miêu tả đặc điểm \"lo lắng\", đặt sau chủ ngữ kèm từ chỉ mức độ như 很. Vd: 别着急，你要的电影票我给你按时送到就是了。 (Đừng vội)."
+    "usageNoteVi": "Dùng miêu tả đặc điểm \"lo lắng\", đặt sau chủ ngữ kèm từ chỉ mức độ như 很. Vd: 别着急，还有半小时才出发。 (Đừng vội)."
   },
   {
     "id": "w4-093",
@@ -2409,10 +2405,11 @@
     "mnemonic": "Gắn với bộ nhân đứng (người), ghi nhớ cụm 「住院」 (zhù yuàn) = nhập viện, nằm viện.",
     "examples": [
       {
-        "hanzi": "汤姆还在住院。",
-        "pinyin": "tāng mǔ hái zài zhù yuàn.",
-        "vi": "Tom vẫn đang nằm viện.",
-        "audio": "audio/teacher-362fc8f2977b.mp3"
+        "hanzi": "爷爷生病住院了，我去看他。",
+        "pinyin": "yé ye shēng bìng zhù yuàn le, wǒ qù kàn tā.",
+        "vi": "Ông nội bị ốm phải nằm viện rồi, mình đi thăm ông.",
+        "audio": "audio/teacher-362fc8f2977b.mp3",
+        "audioSlow": "audio/slow-affe890b3904.mp3"
       }
     ],
     "audio": "audio/teacher-442017add7ae.mp3",
@@ -2422,7 +2419,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "住 (ở) + 院 (sân)",
-    "usageNoteVi": "Dùng gọi \"nhập viện\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 汤姆还在住院。 (Tom vẫn đang nằm viện.)."
+    "usageNoteVi": "Dùng gọi \"nhập viện\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 爷爷生病住院了，我去看他。 (Ông nội bị ốm phải nằm viện rồi, mình đi thăm ông.)."
   },
   {
     "id": "w4-094",
@@ -2462,11 +2459,11 @@
     "mnemonic": "Gắn với bộ chấm thủy (nước), ghi nhớ cụm 「游客」 (yóu kè) = du khách.",
     "examples": [
       {
-        "hanzi": "威尼斯的圣马可广场在夏季总是挤满了游客。",
-        "pinyin": "wēi ní sī de shèng mǎ kě guǎng chǎng zài xià jì zǒng shì jǐ mǎn le yóu kè.",
-        "vi": "Quảng trường St. Mark ở Venice luôn đông nghẹt khách du lịch vào mùa hè.",
-        "audio": "audio/teacher-426a2dc711af.mp3",
-        "audioSlow": "audio/slow-d569396c1a47.mp3"
+        "hanzi": "放假时长城上的游客真多！",
+        "pinyin": "fàng jià shí Cháng chéng shàng de yóu kè zhēn duō!",
+        "vi": "Dịp nghỉ lễ du khách trên Vạn Lý Trường Thành thật đông!",
+        "audio": "audio/teacher-d21040185649.mp3",
+        "audioSlow": "audio/slow-a163f9f8faf1.mp3"
       }
     ],
     "audio": "audio/teacher-eaf982576e2a.mp3",
@@ -2476,7 +2473,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "游 (bơi) + 客 (Khách)",
-    "usageNoteVi": "Từ gọi tên \"du khách\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 威尼斯的圣马可广场在夏季总是挤满了游客。 (Quảng trường St. Mark ở Venice luôn đông nghẹt khách du)."
+    "usageNoteVi": "Từ gọi tên \"du khách\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 放假时长城上的游客真多！ (Quảng trường St. Mark ở Venice luôn đông nghẹt khách du)."
   },
   {
     "id": "w4-096",
@@ -2489,9 +2486,9 @@
     "mnemonic": "Gắn với bộ tài gẩy (hành động bằng tay), ghi nhớ cụm 「扫」 (sǎo) = quét.",
     "examples": [
       {
-        "hanzi": "他停止扫地，倚着扫帚休息。",
-        "pinyin": "tā tíng zhǐ sǎo dì, yǐ zhe sào zhǒu xiū xi.",
-        "vi": "Nó ngưng quét dọn, dựa vào cây chổi để nghỉ mệt.",
+        "hanzi": "下雪后大家一起扫雪。",
+        "pinyin": "xià xuě hòu dà jiā yī qǐ sǎo xuě.",
+        "vi": "Sau khi tuyết rơi mọi người cùng nhau quét tuyết.",
         "audio": "audio/teacher-87966d630bc6.mp3",
         "audioSlow": "audio/slow-25856440af83.mp3"
       }
@@ -2503,7 +2500,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "Chữ đơn âm Hán-Việt \"Tảo\", bộ 扌 — tài gẩy (động tác tay)",
-    "usageNoteVi": "Dùng nói việc \"quét\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 他停止扫地，倚着扫帚休息。 (Nó ngưng quét dọn, dựa vào cây chổi để nghỉ mệt.)."
+    "usageNoteVi": "Dùng nói việc \"quét\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 下雪后大家一起扫雪。 (Sau khi tuyết rơi mọi người cùng nhau quét tuyết.)."
   },
   {
     "id": "w4-097",
@@ -2516,11 +2513,10 @@
     "mnemonic": "Gắn với bộ ⺼, ghi nhớ cụm 「脏」 (zàng) = bẩn, dơ.",
     "examples": [
       {
-        "hanzi": "他心脏停止了跳动, 随即死亡。",
-        "pinyin": "tā xīn zàng tíng zhǐ le tiào dòng, suí jí sǐ wáng.",
-        "vi": "Tim ông ta ngừng đập và chết ngay sau đó.",
-        "audio": "audio/teacher-dac6fe9aa15b.mp3",
-        "audioSlow": "audio/slow-0c211c58b287.mp3"
+        "hanzi": "踢完足球，裤子都脏了。",
+        "pinyin": "tī wán zú qiú, kù zi dōu zāng le.",
+        "vi": "Đá bóng xong, quần đều bẩn hết rồi.",
+        "audio": "audio/teacher-4424e9414374.mp3"
       }
     ],
     "audio": "audio/teacher-a9c93465bc15.mp3",
@@ -2530,7 +2526,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Tính từ",
     "literalVi": "Chữ đơn âm Hán-Việt \"Tạng\", bộ ⺼ — ⺼",
-    "usageNoteVi": "Tính từ tả trạng thái \"bẩn\", thường đi kèm 很/太/真 và không chèn 是 ở giữa. Vd: 他心脏停止了跳动, 随即死亡。 (Tim ông ta ngừng đập và chết ngay sau đó.)."
+    "usageNoteVi": "Tính từ tả trạng thái \"bẩn\", thường đi kèm 很/太/真 và không chèn 是 ở giữa. Vd: 踢完足球，裤子都脏了。 (Đá bóng xong, quần đều bẩn hết rồi.)."
   },
   {
     "id": "w4-098",
@@ -2595,9 +2591,9 @@
     "mnemonic": "Gắn với bộ nguyệt (mặt trăng / cơ thể), ghi nhớ cụm 「月亮」 (yuè liang) = mặt trăng.",
     "examples": [
       {
-        "hanzi": "在云的遮蔽下无法见到月亮。",
-        "pinyin": "zài yún de zhē bì xià wú fǎ jiàn dào yuè liang.",
-        "vi": "Mặt trăng bị mây che khuất nên không thấy được.",
+        "hanzi": "中秋节的月亮真漂亮！",
+        "pinyin": "Zhōng qiū jié de yuè liang zhēn piào liang!",
+        "vi": "Mặt trăng đêm Trung thu thật đẹp!",
         "audio": "audio/teacher-afb926570656.mp3",
         "audioSlow": "audio/slow-c2648971105e.mp3"
       }
@@ -2609,7 +2605,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "月 (tháng) + 亮 (Lượng)",
-    "usageNoteVi": "Danh từ chỉ \"mặt trăng\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 在云的遮蔽下无法见到月亮。 (Mặt trăng bị mây che khuất nên không thấy được.)."
+    "usageNoteVi": "Danh từ chỉ \"mặt trăng\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 中秋节的月亮真漂亮！ (Mặt trăng đêm Trung thu thật đẹp!)."
   },
   {
     "id": "w4-101",
@@ -2675,11 +2671,11 @@
     "mnemonic": "Gắn với bộ chấm thủy (nước), ghi nhớ cụm 「没用」 (méi yòng) = vô dụng.",
     "examples": [
       {
-        "hanzi": "他后悔在校时没用功读书。",
-        "pinyin": "tā hòu huǐ zài xiào shí méi yòng gōng dú shū.",
-        "vi": "Cậu ấy hối hận vì hồi đi học đã không chăm chỉ.",
-        "audio": "audio/teacher-0adcf11b340b.mp3",
-        "audioSlow": "audio/slow-56defbd15a4f.mp3"
+        "hanzi": "生气没用，冷静下来想办法。",
+        "pinyin": "shēng qì méi yòng, lěng jìng xià lai xiǎng bàn fǎ.",
+        "vi": "Tức giận vô ích thôi, bình tĩnh lại nghĩ cách đi.",
+        "audio": "audio/teacher-4cbb0bd94c16.mp3",
+        "audioSlow": "audio/slow-b5bfd7f21841.mp3"
       }
     ],
     "audio": "audio/teacher-7eef51214b75.mp3",
@@ -2689,7 +2685,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "没 (không) + 用 (dùng)",
-    "usageNoteVi": "Động từ diễn tả hành động \"vô dụng\", phủ định bằng 不 hoặc 没 phía trước. Vd: 他后悔在校时没用功读书。 (Cậu ấy hối hận vì hồi đi học đã không chăm chỉ.)."
+    "usageNoteVi": "Động từ diễn tả hành động \"vô dụng\", phủ định bằng 不 hoặc 没 phía trước. Vd: 生气没用，冷静下来想办法。 (Tức giận vô ích thôi, bình tĩnh lại nghĩ cách đi.)."
   },
   {
     "id": "w4-104",
@@ -2702,9 +2698,9 @@
     "mnemonic": "Gắn với bộ khẩu (miệng / lời nói), ghi nhớ cụm 「另一方面」 (lìng yī fāng miàn) = mặt khác, một mặt khác.",
     "examples": [
       {
-        "hanzi": "一方面是为了省钱，另一方面为了锻炼。",
-        "pinyin": "yī fāng miàn shì wèi le shěng qián, lìng yī fāng miàn wèi le duàn liàn.",
-        "vi": "Một mặt là để tiết kiệm tiền, mặt khác là để rèn luyện.",
+        "hanzi": "另一方面，这样也比较方便。",
+        "pinyin": "lìng yī fāng miàn, zhè yàng yě bǐ jiào fāng biàn.",
+        "vi": "Mặt khác, làm như vậy cũng khá tiện lợi.",
         "audio": "audio/teacher-9e3b13a0c3b4.mp3",
         "audioSlow": "audio/slow-275b21fc1c89.mp3"
       }
@@ -2716,7 +2712,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Liên từ",
     "literalVi": "另 (Lánh) + 一 (một) + 方 (Phương) + 面 (mặt)",
-    "usageNoteVi": "Dùng nối hai vế câu theo quan hệ \"mặt khác\", giúp câu mạch lạc hơn. Vd: 一方面是为了省钱，另一方面为了锻炼。 (Một mặt là để tiết kiệm tiền, mặt khác là để rèn luyện.)."
+    "usageNoteVi": "Dùng nối hai vế câu theo quan hệ \"mặt khác\", giúp câu mạch lạc hơn. Vd: 另一方面，这样也比较方便。 (Mặt khác, làm như vậy cũng khá tiện lợi.)."
   },
   {
     "id": "w4-105",
@@ -2729,11 +2725,10 @@
     "mnemonic": "Gắn với bộ 囗, ghi nhớ cụm 「园」 (yuán) = vườn.",
     "examples": [
       {
-        "hanzi": "我每天早上到公园里遛狗。",
-        "pinyin": "wǒ měi tiān zǎo shang dào gōng yuán lǐ liù gǒu.",
-        "vi": "Sáng nào tôi cũng dắt chó đi dạo tại công viên.",
-        "audio": "audio/teacher-3553ccbe450f.mp3",
-        "audioSlow": "audio/slow-e6dc9a0d906f.mp3"
+        "hanzi": "夏天园里的树下很凉快。",
+        "pinyin": "xià tiān yuán lǐ de shù xià hěn liáng kuai.",
+        "vi": "Mùa hè dưới bóng cây trong vườn rất mát mẻ.",
+        "audio": "audio/teacher-9d82cf3cda2a.mp3"
       }
     ],
     "audio": "audio/teacher-23a86b161d9c.mp3",
@@ -2743,7 +2738,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "Chữ đơn âm Hán-Việt \"Viên\", bộ 囗 — vi (bao quanh)",
-    "usageNoteVi": "Từ gọi tên \"vườn\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我每天早上到公园里遛狗。 (Sáng nào tôi cũng dắt chó đi dạo tại công viên.)."
+    "usageNoteVi": "Từ gọi tên \"vườn\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 夏天园里的树下很凉快。 (Mùa hè dưới bóng cây trong vườn rất mát mẻ.)."
   },
   {
     "id": "w4-106",
@@ -2756,9 +2751,9 @@
     "mnemonic": "Gắn với bộ 匕, ghi nhớ cụm 「北方」 (běi fāng) = phương Bắc, miền Bắc.",
     "examples": [
       {
-        "hanzi": "“旗袍”这个词语在中国北方广为使用。",
-        "pinyin": "“ qí páo ” zhè ge cí yǔ zài zhōng guó běi fāng guǎng wèi shǐ yòng.",
-        "vi": "Từ \"sườn xám\" được sử dụng rộng rãi ở miền bắc Trung Quốc.",
+        "hanzi": "北方的冬天经常下雪。",
+        "pinyin": "běi fāng de dōng tiān jīng cháng xià xuě.",
+        "vi": "Mùa đông ở miền Bắc thường xuyên có tuyết rơi.",
         "audio": "audio/teacher-620c4f9c3e36.mp3",
         "audioSlow": "audio/slow-ae247bf24654.mp3"
       }
@@ -2770,7 +2765,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "北 (phía bắc) + 方 (Phương)",
-    "usageNoteVi": "Từ gọi tên \"phương Bắc\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: “旗袍”这个词语在中国北方广为使用。 (Từ \"sườn xám\" được sử dụng rộng rãi ở miền bắc Trung Qu)."
+    "usageNoteVi": "Từ gọi tên \"phương Bắc\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 北方的冬天经常下雪。 (Từ \"sườn xám\" được sử dụng rộng rãi ở miền bắc Trung Qu)."
   },
   {
     "id": "w4-107",
@@ -2837,9 +2832,9 @@
     "mnemonic": "Gắn với bộ mã (con ngựa), ghi nhớ cụm 「马路」 (mǎ lù) = đường cái, đường phố.",
     "examples": [
       {
-        "hanzi": "你从这里过去到那里，穿过第二条横马路就是。",
-        "pinyin": "nǐ cóng zhè lǐ guò qù dào nà lǐ, chuān guò dì èr tiáo héng mǎ lù jiù shì.",
-        "vi": "Bạn đi từ đây qua đó, băng qua con đường ngang thứ hai là tới.",
+        "hanzi": "过马路的时候要小心汽车。",
+        "pinyin": "guò mǎ lù de shí hou yào xiǎo xīn qì chē.",
+        "vi": "Lúc sang đường phải cẩn thận ô tô.",
         "audio": "audio/teacher-63af3f5753d5.mp3",
         "audioSlow": "audio/slow-cbbc1d2fb58c.mp3"
       }
@@ -2851,7 +2846,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "马 (ngựa) + 路 (đường)",
-    "usageNoteVi": "Danh từ chỉ \"đường cái\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 你从这里过去到那里，穿过第二条横马路就是。 (Bạn đi từ đây qua đó)."
+    "usageNoteVi": "Danh từ chỉ \"đường cái\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 过马路的时候要小心汽车。 (Bạn đi từ đây qua đó)."
   },
   {
     "id": "w4-110",
@@ -2942,9 +2937,9 @@
     "mnemonic": "Gắn với bộ mộc (cây gỗ), ghi nhớ cụm 「楼梯」 (lóu tī) = cầu thang.",
     "examples": [
       {
-        "hanzi": "再走一步的话，你就已经跌下楼梯了。",
-        "pinyin": "zài zǒu yī bù de huà, nǐ jiù yǐ jīng diē xià lóu tī le.",
-        "vi": "Bước thêm bước nữa là bạn ngã xuống cầu thang rồi.",
+        "hanzi": "楼不高，我们走楼梯上去吧。",
+        "pinyin": "lóu bù gāo, wǒ men zǒu lóu tī shàng qù ba.",
+        "vi": "Tầng không cao, chúng mình đi cầu thang bộ lên đi.",
         "audio": "audio/teacher-51ddf1aaf7a0.mp3",
         "audioSlow": "audio/slow-1b4124d96bf0.mp3"
       }
@@ -2956,7 +2951,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "楼 (tầng) + 梯 (Thê)",
-    "usageNoteVi": "Dùng gọi \"cầu thang\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 再走一步的话，你就已经跌下楼梯了。 (Bước thêm bước nữa là bạn ngã xuống cầu thang rồi.)."
+    "usageNoteVi": "Dùng gọi \"cầu thang\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 楼不高，我们走楼梯上去吧。 (Tầng không cao, chúng mình đi cầu thang bộ lên đi.)."
   },
   {
     "id": "w4-114",
@@ -2969,9 +2964,9 @@
     "mnemonic": "Gắn với bộ 身, ghi nhớ cụm 「身高」 (shēn gāo) = chiều cao cơ thể.",
     "examples": [
       {
-        "hanzi": "这个班的女生平均身高超过了155公分。",
-        "pinyin": "zhè ge bān de nǚ shēng píng jūn shēn gāo chāo guò le 155 gōng fēn.",
-        "vi": "Chiều cao trung bình của nữ sinh trong lớp này vượt quá 155 cm.",
+        "hanzi": "哥哥的身高差不多一米八。",
+        "pinyin": "gē ge de shēn gāo chà bu duō yī mǐ bā.",
+        "vi": "Chiều cao của anh trai xấp xỉ một mét tám.",
         "audio": "audio/teacher-14e7e9f50512.mp3",
         "audioSlow": "audio/slow-9a7530056225.mp3"
       }
@@ -2983,7 +2978,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "身 (Thân) + 高 (Cao)",
-    "usageNoteVi": "Chỉ hành động \"chiều cao cơ thể\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 这个班的女生平均身高超过了155公分。 (Chiều cao trung bình của nữ sinh trong lớp này vượt quá)."
+    "usageNoteVi": "Chỉ hành động \"chiều cao cơ thể\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 哥哥的身高差不多一米八。 (Chiều cao trung bình của nữ sinh trong lớp này vượt quá)."
   },
   {
     "id": "w4-115",
@@ -3049,9 +3044,9 @@
     "mnemonic": "Gắn với bộ 网, ghi nhớ cụm 「网球」 (wǎng qiú) = quần vợt, tennis.",
     "examples": [
       {
-        "hanzi": "我是网球俱乐部的会员。",
-        "pinyin": "wǒ shì wǎng qiú jù lè bù de huì yuán.",
-        "vi": "Mình là thành viên câu lạc bộ quần vợt.",
+        "hanzi": "小安周末常去球场打网球。",
+        "pinyin": "Xiǎo ān zhōu mò cháng qù qiú chǎng dǎ wǎng qiú.",
+        "vi": "Cuối tuần Tiểu An hay đến sân chơi quần vợt.",
         "audio": "audio/teacher-5d862d76f899.mp3",
         "audioSlow": "audio/slow-dedb1bb43422.mp3"
       }
@@ -3063,7 +3058,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "网 (Võng) + 球 (quả bóng)",
-    "usageNoteVi": "Danh từ chỉ \"quần vợt\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 我是网球俱乐部的会员。 (Mình là thành viên câu lạc bộ quần vợt.)."
+    "usageNoteVi": "Danh từ chỉ \"quần vợt\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 小安周末常去球场打网球。 (Cuối tuần Tiểu An hay đến sân chơi quần vợt.)."
   },
   {
     "id": "w4-118",
@@ -3076,11 +3071,11 @@
     "mnemonic": "Gắn với bộ y (quần áo), ghi nhớ cụm 「裙子」 (qún zi) = váy, đầm.",
     "examples": [
       {
-        "hanzi": "这顶红帽子很衬她的裙子。",
-        "pinyin": "zhè dǐng hóng mào zi hěn chèn tā de qún zi.",
-        "vi": "Chiếc mũ đỏ này rất hợp với chiếc váy của cô ấy.",
-        "audio": "audio/teacher-b8100e1f4f3a.mp3",
-        "audioSlow": "audio/slow-cb2e1b129a89.mp3"
+        "hanzi": "你穿这条绿色裙子真好看！",
+        "pinyin": "nǐ chuān zhè tiáo lǜ sè qún zi zhēn hǎo kàn!",
+        "vi": "Bạn mặc chiếc váy màu xanh lá này đẹp thật đấy!",
+        "audio": "audio/teacher-a9c18dd6c057.mp3",
+        "audioSlow": "audio/slow-d716907050ed.mp3"
       }
     ],
     "audio": "audio/teacher-a1a806cbb26d.mp3",
@@ -3090,7 +3085,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "裙 (Quần) + 子 (con)",
-    "usageNoteVi": "Từ gọi tên \"váy\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 这顶红帽子很衬她的裙子。 (Chiếc mũ đỏ này rất hợp với chiếc váy của cô ấy.)."
+    "usageNoteVi": "Từ gọi tên \"váy\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 你穿这条绿色裙子真好看！ (Bạn mặc chiếc váy màu xanh lá này đẹp thật đấy!)."
   },
   {
     "id": "w4-119",
@@ -3103,9 +3098,9 @@
     "mnemonic": "Gắn với bộ 香, ghi nhớ cụm 「香蕉」 (xiāng jiāo) = chuối.",
     "examples": [
       {
-        "hanzi": "你已经吃过香蕉挞了吗？",
-        "pinyin": "nǐ yǐ jīng chī guò xiāng jiāo tà le ma?",
-        "vi": "Bạn đã ăn bánh tart chuối chưa?",
+        "hanzi": "桌子上放着香蕉和苹果。",
+        "pinyin": "zhuō zi shàng fàng zhe xiāng jiāo hé píng guǒ.",
+        "vi": "Trên bàn có đặt chuối và táo.",
         "audio": "audio/teacher-4f8e7fc67ae5.mp3",
         "audioSlow": "audio/slow-d182dc377b34.mp3"
       }
@@ -3117,7 +3112,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "香 (Hương) + 蕉 (Tiêu)",
-    "usageNoteVi": "Từ gọi tên \"chuối\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 你已经吃过香蕉挞了吗？ (Bạn đã ăn bánh tart chuối chưa?)."
+    "usageNoteVi": "Từ gọi tên \"chuối\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 桌子上放着香蕉和苹果。 (Trên bàn có đặt chuối và táo.)."
   },
   {
     "id": "w4-120",
@@ -3130,9 +3125,9 @@
     "mnemonic": "Gắn với bộ đại (to lớn), ghi nhớ cụm 「大衣」 (dà yī) = áo khoác dài, áo măng tô.",
     "examples": [
       {
-        "hanzi": "那个穿棕色大衣的女人是谁？",
-        "pinyin": "nà ge chuān zōng sè dà yī de nǚ rén shì shéi?",
-        "vi": "Người phụ nữ mặc áo khoác màu nâu đó là ai?",
+        "hanzi": "今天刮风，出门穿上大衣。",
+        "pinyin": "jīn tiān guā fēng, chū mén chuān shàng dà yī.",
+        "vi": "Hôm nay có gió, ra ngoài mặc áo khoác dài vào nhé.",
         "audio": "audio/teacher-79ef9b7bb110.mp3",
         "audioSlow": "audio/slow-3a4ed8bcea13.mp3"
       }
@@ -3144,7 +3139,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "大 (to) + 衣 (Y)",
-    "usageNoteVi": "Danh từ chỉ \"áo khoác dài\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 那个穿棕色大衣的女人是谁？ (Người phụ nữ mặc áo khoác màu nâu đó là ai?)."
+    "usageNoteVi": "Danh từ chỉ \"áo khoác dài\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 今天刮风，出门穿上大衣。 (Hôm nay có gió, ra ngoài mặc áo khoác dài vào nhé.)."
   },
   {
     "id": "w4-121",
@@ -3157,10 +3152,11 @@
     "mnemonic": "Gắn với bộ 又, ghi nhớ cụm 「发烧」 (fā shāo) = sốt, phát sốt.",
     "examples": [
       {
-        "hanzi": "我咳嗽，还有点发烧。",
-        "pinyin": "wǒ ké sòu, hái yǒu diǎn fā shāo.",
-        "vi": "Mình bị ho và hơi sốt nữa.",
-        "audio": "audio/teacher-f90fb69d340e.mp3"
+        "hanzi": "弟弟发烧了，要去医院看病。",
+        "pinyin": "dì di fā shāo le, yào qù yī yuàn kàn bìng.",
+        "vi": "Em trai bị sốt rồi, phải đi bệnh viện khám bệnh.",
+        "audio": "audio/teacher-f90fb69d340e.mp3",
+        "audioSlow": "audio/slow-e2336d2db5a5.mp3"
       }
     ],
     "audio": "audio/teacher-b2d936b81edf.mp3",
@@ -3170,7 +3166,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "发 (gửi đi) + 烧 (Thiêu)",
-    "usageNoteVi": "Chỉ hành động \"sốt\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 我咳嗽，还有点发烧。 (Mình bị ho và hơi sốt nữa.)."
+    "usageNoteVi": "Chỉ hành động \"sốt\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 弟弟发烧了，要去医院看病。 (Em trai bị sốt rồi, phải đi bệnh viện khám bệnh.)."
   },
   {
     "id": "w4-122",
@@ -3183,10 +3179,11 @@
     "mnemonic": "Gắn với bộ 入, ghi nhớ cụm 「全场」 (quán chǎng) = toàn hội场, tất cả mọi người.",
     "examples": [
       {
-        "hanzi": "全场观众都站起来了。",
-        "pinyin": "quán chǎng guān zhòng dōu zhàn qǐ lai le.",
-        "vi": "Tất cả khán giả đều đứng dậy rồi.",
-        "audio": "audio/teacher-6974bd3471cb.mp3"
+        "hanzi": "表演太精彩，全场都站起来。",
+        "pinyin": "biǎo yǎn tài jīng cǎi, quán chǎng dōu zhàn qǐ lai.",
+        "vi": "Màn biểu diễn quá xuất sắc, cả hội trường đều đứng dậy.",
+        "audio": "audio/teacher-6974bd3471cb.mp3",
+        "audioSlow": "audio/slow-257117f6b89a.mp3"
       }
     ],
     "audio": "audio/teacher-8854ecbc1f62.mp3",
@@ -3196,7 +3193,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "全 (Toàn) + 场 (Trường)",
-    "usageNoteVi": "Danh từ chỉ \"toàn hội trường\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 全场观众都站起来了。 (Tất cả khán giả đều đứng dậy rồi.)."
+    "usageNoteVi": "Danh từ chỉ \"toàn hội trường\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 表演太精彩，全场都站起来。 (Màn biểu diễn quá xuất sắc, cả hội trường đều đứng dậy.)."
   },
   {
     "id": "w4-123",
@@ -3209,10 +3206,11 @@
     "mnemonic": "Gắn với bộ ⺮, ghi nhớ cụm 「箱子」 (xiāng zi) = vali, hòm, thùng.",
     "examples": [
       {
-        "hanzi": "这个箱子沉得过分了。",
-        "pinyin": "zhè ge xiāng zi chén de guò fèn le.",
-        "vi": "Cái hòm này quá nặng.",
-        "audio": "audio/teacher-9e9cf39e9d29.mp3"
+        "hanzi": "这个箱子里放着我的行李。",
+        "pinyin": "zhè ge xiāng zi lǐ fàng zhe wǒ de xíng li.",
+        "vi": "Trong chiếc vali này đựng hành lý của mình.",
+        "audio": "audio/teacher-9e9cf39e9d29.mp3",
+        "audioSlow": "audio/slow-d172e8d1d6b7.mp3"
       }
     ],
     "audio": "audio/teacher-59b3ade02a51.mp3",
@@ -3222,7 +3220,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "箱 (Tương) + 子 (con)",
-    "usageNoteVi": "Danh từ chỉ \"vali\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 这个箱子沉得过分了。 (Cái hòm này quá nặng.)."
+    "usageNoteVi": "Danh từ chỉ \"vali\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 这个箱子里放着我的行李。 (Trong chiếc vali này đựng hành lý của mình.)."
   },
   {
     "id": "w4-124",
@@ -3262,10 +3260,11 @@
     "mnemonic": "Gắn với bộ túc (bàn chân / di chuyển), ghi nhớ cụm 「路边」 (lù biān) = lề đường, ven đường.",
     "examples": [
       {
-        "hanzi": "他把车停在路边。",
-        "pinyin": "tā bǎ chē tíng zài lù biān.",
-        "vi": "Bạn ấy đỗ xe ở bên đường.",
-        "audio": "audio/teacher-024099b4756a.mp3"
+        "hanzi": "路边有一家很好喝的奶茶店。",
+        "pinyin": "lù biān yǒu yī jiā hěn hǎo hē de nǎi chá diàn.",
+        "vi": "Bên đường có một quán trà sữa uống rất ngon.",
+        "audio": "audio/teacher-024099b4756a.mp3",
+        "audioSlow": "audio/slow-95b59a0a2046.mp3"
       }
     ],
     "audio": "audio/teacher-c9f41b8242b3.mp3",
@@ -3275,7 +3274,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "路 (đường) + 边 (bên)",
-    "usageNoteVi": "Danh từ chỉ \"lề đường\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 他把车停在路边。 (Bạn ấy đỗ xe ở bên đường.)."
+    "usageNoteVi": "Danh từ chỉ \"lề đường\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 路边有一家很好喝的奶茶店。 (Bên đường có một quán trà sữa uống rất ngon.)."
   },
   {
     "id": "w4-126",
@@ -3420,10 +3419,11 @@
     "mnemonic": "Gắn với bộ túc (bàn chân / di chuyển), ghi nhớ cụm 「路口」 (lù kǒu) = ngã tư, giao lộ.",
     "examples": [
       {
-        "hanzi": "在十字路口右转。",
-        "pinyin": "zài shí zì lù kǒu yòu zhuǎn.",
-        "vi": "Rẽ phải ở ngã tư.",
-        "audio": "audio/teacher-ad2df08efcf7.mp3"
+        "hanzi": "前面路口左边就是地铁站。",
+        "pinyin": "qián miàn lù kǒu zuǒ bian jiù shì dì tiě zhàn.",
+        "vi": "Bên trái ngã tư phía trước chính là ga tàu điện ngầm.",
+        "audio": "audio/teacher-ad2df08efcf7.mp3",
+        "audioSlow": "audio/slow-efb95469dd11.mp3"
       }
     ],
     "audio": "audio/teacher-d1b117e6d385.mp3",
@@ -3433,7 +3433,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "路 (đường) + 口 (miệng)",
-    "usageNoteVi": "Danh từ chỉ \"ngã tư\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 在十字路口右转。 (Rẽ phải ở ngã tư.)."
+    "usageNoteVi": "Danh từ chỉ \"ngã tư\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 前面路口左边就是地铁站。 (Bên trái ngã tư phía trước chính là ga tàu điện ngầm.)."
   },
   {
     "id": "w4-132",
@@ -3446,9 +3446,9 @@
     "mnemonic": "Gắn với bộ nguyệt (mặt trăng / cơ thể), ghi nhớ cụm 「有名」 (yǒu míng) = nổi tiếng, có tiếng.",
     "examples": [
       {
-        "hanzi": "毕加索是个有名的艺术家。",
-        "pinyin": "bì jiā suǒ shì gè yǒu míng de yì shù jiā.",
-        "vi": "Picasso là một nghệ sĩ nổi tiếng.",
+        "hanzi": "这家老饭店在这儿很有名。",
+        "pinyin": "zhè jiā lǎo fàn diàn zài zhèr hěn yǒu míng.",
+        "vi": "Nhà hàng lâu đời này rất nổi tiếng ở đây.",
         "audio": "audio/teacher-fa3821891d0b.mp3",
         "audioSlow": "audio/slow-e66f17d617c6.mp3"
       }
@@ -3460,7 +3460,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Tính từ",
     "literalVi": "有 (có) + 名 (tên)",
-    "usageNoteVi": "Tả tính chất \"nổi tiếng\"; khi đứng trước danh từ thường nối bằng 的. Vd: 毕加索是个有名的艺术家。 (Picasso là một nghệ sĩ nổi tiếng.)."
+    "usageNoteVi": "Tả tính chất \"nổi tiếng\"; khi đứng trước danh từ thường nối bằng 的. Vd: 这家老饭店在这儿很有名。 (Nhà hàng lâu đời này rất nổi tiếng ở đây.)."
   },
   {
     "id": "w4-133",
@@ -3473,11 +3473,11 @@
     "mnemonic": "Gắn với bộ tài gẩy (hành động bằng tay), ghi nhớ cụm 「打扫」 (dǎ sǎo) = dọn dẹp, quét dọn.",
     "examples": [
       {
-        "hanzi": "汤姆说他打扫屋子打扫了一天。",
-        "pinyin": "tāng mǔ shuō tā dǎ sǎo wū zi dǎ sǎo le yī tiān.",
-        "vi": "Tom nói cậu ấy đã dọn dẹp nhà cửa suốt cả ngày.",
-        "audio": "audio/teacher-aa7e45e20223.mp3",
-        "audioSlow": "audio/slow-5e775f327615.mp3"
+        "hanzi": "放学后同学们一起打扫教室。",
+        "pinyin": "fàng xué hòu tóng xué men yī qǐ dǎ sǎo jiào shì.",
+        "vi": "Sau giờ tan học các bạn học sinh cùng nhau dọn dẹp lớp học.",
+        "audio": "audio/teacher-d8a55a469624.mp3",
+        "audioSlow": "audio/slow-0ae31feece50.mp3"
       }
     ],
     "audio": "audio/teacher-5dda52dee203.mp3",
@@ -3487,7 +3487,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "打 (tá) + 扫 (quét)",
-    "usageNoteVi": "Chỉ hành động \"dọn dẹp\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 汤姆说他打扫屋子打扫了一天。 (Tom nói cậu ấy đã dọn dẹp nhà cửa suốt cả ngày.)."
+    "usageNoteVi": "Chỉ hành động \"dọn dẹp\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 放学后同学们一起打扫教室。 (Sau giờ tan học các bạn học sinh cùng nhau dọn dẹp lớp học.)."
   },
   {
     "id": "w4-134",
@@ -3604,9 +3604,9 @@
     "mnemonic": "Gắn với bộ 瓦, ghi nhớ cụm 「瓶子」 (píng zi) = cái chai, lọ.",
     "examples": [
       {
-        "hanzi": "这个瓶子可以装两升热水。",
-        "pinyin": "zhè ge píng zi kě yǐ zhuāng liǎng shēng rè shuǐ.",
-        "vi": "Cái bình này có thể chứa hai lít nước nóng.",
+        "hanzi": "请帮我打开这个瓶子。",
+        "pinyin": "qǐng bāng wǒ dǎ kāi zhè ge píng zi.",
+        "vi": "Làm ơn mở giúp mình cái chai này.",
         "audio": "audio/teacher-8d4ca4634234.mp3",
         "audioSlow": "audio/slow-23c43b2c1539.mp3"
       }
@@ -3618,7 +3618,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "瓶 (Bình) + 子 (con)",
-    "usageNoteVi": "Từ gọi tên \"cái chai\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 这个瓶子可以装两升热水。 (Cái bình này có thể chứa hai lít nước nóng.)."
+    "usageNoteVi": "Từ gọi tên \"cái chai\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 请帮我打开这个瓶子。 (Làm ơn mở giúp mình cái chai này.)."
   },
   {
     "id": "w4-139",
@@ -3631,10 +3631,10 @@
     "mnemonic": "Gắn với bộ 夊, ghi nhớ cụm 「复习」 (fù xí) = ôn tập.",
     "examples": [
       {
-        "hanzi": "我会尽量不打扰你复习。",
-        "pinyin": "wǒ huì jǐn liàng bù dǎ rǎo nǐ fù xí.",
-        "vi": "Tôi sẽ cố không quấy rầy bạn học hành.",
-        "audio": "audio/teacher-afe6efb4148a.mp3"
+        "hanzi": "快考试了，我要认真复习。",
+        "pinyin": "kuài kǎo shì le, wǒ yào rèn zhēn fù xí.",
+        "vi": "Sắp thi rồi, mình phải ôn tập nghiêm túc.",
+        "audio": "audio/teacher-2c0665fbd0cc.mp3"
       }
     ],
     "audio": "audio/teacher-c10fd9ad4151.mp3",
@@ -3644,7 +3644,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "复 (Phục) + 习 (Tập)",
-    "usageNoteVi": "Động từ diễn tả hành động \"ôn tập\", phủ định bằng 不 hoặc 没 phía trước. Vd: 我会尽量不打扰你复习。 (Tôi sẽ cố không quấy rầy bạn học hành.)."
+    "usageNoteVi": "Động từ diễn tả hành động \"ôn tập\", phủ định bằng 不 hoặc 没 phía trước. Vd: 快考试了，我要认真复习。 (Sắp thi rồi, mình phải ôn tập nghiêm túc.)."
   },
   {
     "id": "w4-140",
@@ -3710,9 +3710,9 @@
     "mnemonic": "Gắn với bộ 角, ghi nhớ cụm 「解开」 (jiě kāi) = cởi ra, tháo ra, giải quyết.",
     "examples": [
       {
-        "hanzi": "要解开谋杀背后潜藏之谜！",
-        "pinyin": "yào jiě kāi móu shā bèi hòu qián cáng zhī mí!",
-        "vi": "Hãy giải mã bí ẩn ẩn giấu đằng sau vụ án mạng!",
+        "hanzi": "小玲终于解开了这个难题！",
+        "pinyin": "Xiǎo líng zhōng yú jiě kāi le zhè ge nán tí!",
+        "vi": "Tiểu Linh cuối cùng đã giải được bài toán khó này!",
         "audio": "audio/teacher-d12b6b2ab5a5.mp3",
         "audioSlow": "audio/slow-42bd81f7c604.mp3"
       }
@@ -3724,7 +3724,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "解 (Giải) + 开 (mở)",
-    "usageNoteVi": "Động từ diễn tả hành động \"cởi ra\", phủ định bằng 不 hoặc 没 phía trước. Vd: 要解开谋杀背后潜藏之谜！ (Hãy giải mã bí ẩn ẩn giấu đằng sau vụ án mạng!)."
+    "usageNoteVi": "Động từ diễn tả hành động \"cởi ra\", phủ định bằng 不 hoặc 没 phía trước. Vd: 小玲终于解开了这个难题！ (Tiểu Linh cuối cùng đã giải được bài toán khó này!)."
   },
   {
     "id": "w4-143",
@@ -3764,9 +3764,9 @@
     "mnemonic": "Gắn với bộ nhĩ (đôi tai), ghi nhớ cụm 「耳机」 (ěr jī) = tai nghe.",
     "examples": [
       {
-        "hanzi": "保镖戴着耳机。",
-        "pinyin": "bǎo biāo dài zhe ěr jī.",
-        "vi": "Vệ sĩ đang đeo tai nghe.",
+        "hanzi": "我喜欢用耳机听英文歌。",
+        "pinyin": "wǒ xǐ huan yòng ěr jī tīng Yīng wén gē.",
+        "vi": "Mình thích dùng tai nghe để nghe nhạc tiếng Anh.",
         "audio": "audio/teacher-79355b2a4804.mp3"
       }
     ],
@@ -3777,7 +3777,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "耳 (Nhĩ) + 机 (Cơ)",
-    "usageNoteVi": "Dùng gọi \"tai nghe\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 保镖戴着耳机。 (Vệ sĩ đang đeo tai nghe.)."
+    "usageNoteVi": "Dùng gọi \"tai nghe\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 我喜欢用耳机听英文歌。 (Mình thích dùng tai nghe để nghe nhạc tiếng Anh.)."
   },
   {
     "id": "w4-145",
@@ -3842,9 +3842,9 @@
     "mnemonic": "Gắn với bộ điền (ruộng / khung), ghi nhớ cụm 「画家」 (huà jiā) = họa sĩ.",
     "examples": [
       {
-        "hanzi": "她不但是一个演员，她还曾是一个著名的画家。",
-        "pinyin": "tā bù dàn shì yī ge yǎn yuán, tā hái céng shì yī ge zhù míng de huà jiā.",
-        "vi": "Cô ấy không chỉ là diễn viên mà từng là họa sĩ nổi tiếng.",
+        "hanzi": "妹妹长大以后想做画家。",
+        "pinyin": "mèi mei zhǎng dà yǐ hòu xiǎng zuò huà jiā.",
+        "vi": "Em gái sau khi lớn lên muốn làm họa sĩ.",
         "audio": "audio/teacher-81a503a08211.mp3",
         "audioSlow": "audio/slow-be2928bfe0ce.mp3"
       }
@@ -3856,7 +3856,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "画 (vẽ) + 家 (nhà)",
-    "usageNoteVi": "Từ gọi tên \"họa sĩ\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 她不但是一个演员，她还曾是一个著名的画家。 (Cô ấy không chỉ là diễn viên mà từng là họa sĩ nổi tiến)."
+    "usageNoteVi": "Từ gọi tên \"họa sĩ\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 妹妹长大以后想做画家。 (Cô ấy không chỉ là diễn viên mà từng là họa sĩ nổi tiến)."
   },
   {
     "id": "w4-148",
@@ -3869,10 +3869,11 @@
     "mnemonic": "Gắn với bộ 西, ghi nhớ cụm 「西南」 (xī nán) = Tây Nam.",
     "examples": [
       {
-        "hanzi": "那座山在城市西南。",
-        "pinyin": "nà zuò shān zài chéng shì xī nán.",
-        "vi": "Ngọn núi đó ở phía tây nam thành phố.",
-        "audio": "audio/teacher-b1c038a352f5.mp3"
+        "hanzi": "那个学校在公园的西南边。",
+        "pinyin": "nà ge xué xiào zài gōng yuán de xī nán bian.",
+        "vi": "Ngôi trường đó nằm ở phía tây nam công viên.",
+        "audio": "audio/teacher-b1c038a352f5.mp3",
+        "audioSlow": "audio/slow-46038f2dea41.mp3"
       }
     ],
     "audio": "audio/teacher-d9170b11ce85.mp3",
@@ -3882,7 +3883,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "西 (phía tây) + 南 (phía nam)",
-    "usageNoteVi": "Từ gọi tên \"Tây Nam\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 那座山在城市西南。 (Ngọn núi đó ở phía tây nam thành phố.)."
+    "usageNoteVi": "Từ gọi tên \"Tây Nam\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 那个学校在公园的西南边。 (Ngôi trường đó nằm ở phía tây nam công viên.)."
   },
   {
     "id": "w4-149",
@@ -3921,9 +3922,9 @@
     "mnemonic": "Gắn với bộ 乛, ghi nhớ cụm 「卫生间」 (wèi shēng jiān) = phòng vệ sinh, nhà vệ sinh.",
     "examples": [
       {
-        "hanzi": "母亲让我打扫卫生间。",
-        "pinyin": "mǔ qīn ràng wǒ dǎ sǎo wèi shēng jiān.",
-        "vi": "Mẹ bảo mình dọn dẹp nhà vệ sinh.",
+        "hanzi": "请问，卫生间在哪个方向？",
+        "pinyin": "qǐng wèn, wèi shēng jiān zài nǎ ge fāng xiàng?",
+        "vi": "Xin hỏi, nhà vệ sinh ở hướng nào ạ?",
         "audio": "audio/teacher-22a02143a567.mp3"
       }
     ],
@@ -3934,7 +3935,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "卫 (Vệ) + 生 (Sinh) + 间 (Gian)",
-    "usageNoteVi": "Từ gọi tên \"phòng vệ sinh\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 母亲让我打扫卫生间。 (Mẹ bảo mình dọn dẹp nhà vệ sinh.)."
+    "usageNoteVi": "Từ gọi tên \"phòng vệ sinh\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 请问，卫生间在哪个方向？ (Xin hỏi, nhà vệ sinh ở hướng nào ạ?)."
   },
   {
     "id": "w4-151",
@@ -3973,9 +3974,9 @@
     "mnemonic": "Gắn với nét thập, ghi nhớ cụm 「半天」 (bàn tiān) = nửa ngày, một khoảng thời gian dài.",
     "examples": [
       {
-        "hanzi": "他给我解释了半天，但我还是不明白。",
-        "pinyin": "tā gěi wǒ jiě shì le bàn tiān, dàn wǒ hái shi bù míng bai.",
-        "vi": "Cậu ấy giải thích cho mình cả buổi nhưng mình vẫn không hiểu.",
+        "hanzi": "我找了半天也没找到钱包。",
+        "pinyin": "wǒ zhǎo le bàn tiān yě méi zhǎo dào qián bāo.",
+        "vi": "Mình tìm cả buổi mà vẫn không thấy ví tiền.",
         "audio": "audio/teacher-794a201e01c2.mp3",
         "audioSlow": "audio/slow-fbfde0d653d3.mp3"
       }
@@ -3987,7 +3988,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Số từ",
     "literalVi": "半 (nửa) + 天 (ngày)",
-    "usageNoteVi": "Dùng đếm số lượng hoặc thứ tự \"nửa ngày\", thường đi cùng lượng từ trước danh từ. Vd: 他给我解释了半天，但我还是不明白。 (Cậu ấy giải thích cho mình cả buổi nhưng mình vẫn không)."
+    "usageNoteVi": "Dùng đếm số lượng hoặc thứ tự \"nửa ngày\", thường đi cùng lượng từ trước danh từ. Vd: 我找了半天也没找到钱包。 (Cậu ấy giải thích cho mình cả buổi nhưng mình vẫn không)."
   },
   {
     "id": "w4-153",
@@ -4026,10 +4027,11 @@
     "mnemonic": "Gắn với bộ 廴, ghi nhớ cụm 「建成」 (jiàn chéng) = xây dựng xong, hoàn thành.",
     "examples": [
       {
-        "hanzi": "罗马不是一天建成的。",
-        "pinyin": "luó mǎ bù shì yī tiān jiàn chéng de.",
-        "vi": "Roma không thể được xây dựng trong một ngày.",
-        "audio": "audio/teacher-b3f2e8dcda1e.mp3"
+        "hanzi": "这个新体育馆去年建成了。",
+        "pinyin": "zhè ge xīn tǐ yù guǎn qù nián jiàn chéng le.",
+        "vi": "Nhà thi đấu thể thao mới này đã xây dựng xong vào năm ngoái.",
+        "audio": "audio/teacher-b3f2e8dcda1e.mp3",
+        "audioSlow": "audio/slow-48df048a28cd.mp3"
       }
     ],
     "audio": "audio/teacher-42983388d928.mp3",
@@ -4039,7 +4041,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "建 (Kiến) + 成 (Thành)",
-    "usageNoteVi": "Chỉ hành động \"xây dựng xong\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 罗马不是一天建成的。 (Roma không thể được xây dựng trong một ngày.)."
+    "usageNoteVi": "Chỉ hành động \"xây dựng xong\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 这个新体育馆去年建成了。 (Nhà thi đấu thể thao mới này đã xây dựng xong vào năm ngoái.)."
   },
   {
     "id": "w4-155",
@@ -4052,9 +4054,9 @@
     "mnemonic": "Gắn với nét nhất căn bản, ghi nhớ cụm 「一方面」 (yī fāng miàn) = một mặt.",
     "examples": [
       {
-        "hanzi": "一方面是为了省钱。",
-        "pinyin": "yī fāng miàn shì wèi le shěng qián.",
-        "vi": "Một mặt là để tiết kiệm tiền.",
+        "hanzi": "一方面很便宜，也很方便。",
+        "pinyin": "yī fāng miàn hěn pián yi, yě hěn fāng biàn.",
+        "vi": "Một mặt thì rất rẻ, lại cũng rất tiện lợi.",
         "audio": "audio/teacher-9bee780b82f7.mp3"
       }
     ],
@@ -4065,7 +4067,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Số từ",
     "literalVi": "一 (một) + 方 (Phương) + 面 (mặt)",
-    "usageNoteVi": "Dùng đếm số lượng hoặc thứ tự \"một mặt\", thường đi cùng lượng từ trước danh từ. Vd: 一方面是为了省钱。 (Một mặt là để tiết kiệm tiền.)."
+    "usageNoteVi": "Dùng đếm số lượng hoặc thứ tự \"một mặt\", thường đi cùng lượng từ trước danh từ. Vd: 一方面很便宜，也很方便。 (Một mặt thì rất rẻ, lại cũng rất tiện lợi.)."
   },
   {
     "id": "w4-156",
@@ -4158,9 +4160,9 @@
     "mnemonic": "Gắn với bộ 夕, ghi nhớ cụm 「外地」 (wài dì) = ngoại tỉnh, địa phương khác.",
     "examples": [
       {
-        "hanzi": "每个队都无一例外地被打败了。",
-        "pinyin": "měi ge duì dōu wú yī lì wài de bèi dǎ bài le.",
-        "vi": "Mọi đội bóng đều bị đánh bại không ngoại lệ.",
+        "hanzi": "很多外地游客来这里玩儿。",
+        "pinyin": "hěn duō wài dì yóu kè lái zhè lǐ wánr.",
+        "vi": "Rất nhiều du khách từ nơi khác đến đây chơi.",
         "audio": "audio/teacher-2af45fb4e84c.mp3",
         "audioSlow": "audio/slow-0b8a30c4fa4c.mp3"
       }
@@ -4172,7 +4174,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "外 (ngoài) + 地 (đất)",
-    "usageNoteVi": "Danh từ chỉ \"ngoại tỉnh\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 每个队都无一例外地被打败了。 (Mọi đội bóng đều bị đánh bại không ngoại lệ.)."
+    "usageNoteVi": "Danh từ chỉ \"ngoại tỉnh\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 很多外地游客来这里玩儿。 (Rất nhiều du khách từ nơi khác đến đây chơi.)."
   },
   {
     "id": "w4-160",
@@ -4316,10 +4318,11 @@
     "mnemonic": "Gắn với bộ 又, ghi nhớ cụm 「变为」 (biàn wéi) = biến thành, chuyển thành.",
     "examples": [
       {
-        "hanzi": "水沸腾后变为蒸汽。",
-        "pinyin": "shuǐ fèi téng hòu biàn wéi zhēng qì.",
-        "vi": "Nước sôi sẽ biến thành hơi nước.",
-        "audio": "audio/teacher-c48cc75dfe4f.mp3"
+        "hanzi": "下午阴天很快变为晴天了。",
+        "pinyin": "xià wǔ yīn tiān hěn kuài biàn wéi qíng tiān le.",
+        "vi": "Buổi chiều trời âm u nhanh chóng chuyển thành trời nắng rồi.",
+        "audio": "audio/teacher-c48cc75dfe4f.mp3",
+        "audioSlow": "audio/slow-595a7f56d4dc.mp3"
       }
     ],
     "audio": "audio/teacher-a3feb9fc9446.mp3",
@@ -4329,7 +4332,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "变 (thay đổi) + 为 (vì)",
-    "usageNoteVi": "Động từ diễn tả hành động \"biến thành\", phủ định bằng 不 hoặc 没 phía trước. Vd: 水沸腾后变为蒸汽。 (Nước sôi sẽ biến thành hơi nước.)."
+    "usageNoteVi": "Động từ diễn tả hành động \"biến thành\", phủ định bằng 不 hoặc 没 phía trước. Vd: 下午阴天很快变为晴天了。 (Buổi chiều trời âm u nhanh chóng chuyển thành trời nắng rồi.)."
   },
   {
     "id": "w4-166",
@@ -4342,9 +4345,9 @@
     "mnemonic": "Gắn với bộ 阝, ghi nhớ cụm 「邮箱」 (yóu xiāng) = hòm thư, hộp thư điện tử.",
     "examples": [
       {
-        "hanzi": "把这张邮票贴在明信片上，然后投到邮箱里。",
-        "pinyin": "bǎ zhè zhāng yóu piào tiē zài míng xìn piàn shàng, rán hòu tóu dào yóu xiāng lǐ.",
-        "vi": "Dán con tem này lên bưu thiếp rồi thả vào hòm thư nhé.",
+        "hanzi": "请把邮件发到我的邮箱里。",
+        "pinyin": "qǐng bǎ yóu jiàn fā dào wǒ de yóu xiāng lǐ.",
+        "vi": "Xin hãy gửi thư điện tử vào hộp thư của mình.",
         "audio": "audio/teacher-f6691ede1332.mp3",
         "audioSlow": "audio/slow-a6f9ddd86d27.mp3"
       }
@@ -4356,7 +4359,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "邮 (Bưu) + 箱 (Tương)",
-    "usageNoteVi": "Danh từ chỉ \"hòm thư\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 把这张邮票贴在明信片上，然后投到邮箱里。 (Dán con tem này lên bưu thiếp rồi thả vào hòm thư nhé.)."
+    "usageNoteVi": "Danh từ chỉ \"hòm thư\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 请把邮件发到我的邮箱里。 (Xin hãy gửi thư điện tử vào hộp thư của mình.)."
   },
   {
     "id": "w4-167",
@@ -4396,11 +4399,10 @@
     "mnemonic": "Gắn với bộ hỏa bốn chấm (lửa / nóng), ghi nhớ cụm 「照相」 (zhào xiàng) = chụp ảnh, chụp hình.",
     "examples": [
       {
-        "hanzi": "这个照相机是德国制造的。",
-        "pinyin": "zhè ge zhào xiàng jī shì dé guó zhì zào de.",
-        "vi": "Cái máy ảnh này được sản xuất tại Đức.",
-        "audio": "audio/teacher-7fcbc22f450a.mp3",
-        "audioSlow": "audio/slow-e03ddad3b09d.mp3"
+        "hanzi": "过年时全家一起照相。",
+        "pinyin": "guò nián shí quán jiā yī qǐ zhào xiàng.",
+        "vi": "Dịp Tết cả nhà cùng nhau chụp ảnh.",
+        "audio": "audio/teacher-ab18c2357157.mp3"
       }
     ],
     "audio": "audio/teacher-c9257b3f15b5.mp3",
@@ -4410,7 +4412,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Phó từ",
     "literalVi": "照 (Chiếu) + 相 (Tướng)",
-    "usageNoteVi": "Đặt trước động từ hoặc tính từ để bổ sung ý \"chụp ảnh\" cho câu. Vd: 这个照相机是德国制造的。 (Cái máy ảnh này được sản xuất tại Đức.)."
+    "usageNoteVi": "Đặt trước động từ hoặc tính từ để bổ sung ý \"chụp ảnh\" cho câu. Vd: 过年时全家一起照相。 (Dịp Tết cả nhà cùng nhau chụp ảnh.)."
   },
   {
     "id": "w4-169",
@@ -4449,9 +4451,9 @@
     "mnemonic": "Gắn với bộ 皿, ghi nhớ cụm 「盘子」 (pán zi) = cái đĩa.",
     "examples": [
       {
-        "hanzi": "请拿一个新的盘子给我并把这个脏的拿走.",
-        "pinyin": "qǐng ná yī ge xīn de pán zi gěi wǒ bìng bǎ zhè ge zàng de ná zǒu.",
-        "vi": "Lấy cho mình chiếc đĩa mới và mang chiếc bẩn đi giúp nhé.",
+        "hanzi": "把洗好的盘子放到桌子上。",
+        "pinyin": "bǎ xǐ hǎo de pán zi fàng dào zhuō zi shàng.",
+        "vi": "Đặt những chiếc đĩa đã rửa sạch lên bàn đi.",
         "audio": "audio/teacher-9024c3f46104.mp3",
         "audioSlow": "audio/slow-47420339eb11.mp3"
       }
@@ -4463,7 +4465,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "盘 (Bàn) + 子 (con)",
-    "usageNoteVi": "Dùng gọi \"cái đĩa\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 请拿一个新的盘子给我并把这个脏的拿走. (Lấy cho mình chiếc đĩa mới và mang chiếc bẩn đi giúp nh)."
+    "usageNoteVi": "Dùng gọi \"cái đĩa\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 把洗好的盘子放到桌子上。 (Lấy cho mình chiếc đĩa mới và mang chiếc bẩn đi giúp nh)."
   },
   {
     "id": "w4-171",
@@ -4476,10 +4478,11 @@
     "mnemonic": "Gắn với bộ thảo (cây cỏ / thực vật), ghi nhớ cụm 「草地」 (cǎo dì) = bãi cỏ.",
     "examples": [
       {
-        "hanzi": "她在草地上躺了下来。",
-        "pinyin": "tā zài cǎo dì shang tǎng le xià lai.",
-        "vi": "Cô ấy nằm dài trên bãi cỏ.",
-        "audio": "audio/teacher-8e5417436d81.mp3"
+        "hanzi": "孩子们在草地上跑来跑去。",
+        "pinyin": "hái zi men zài cǎo dì shang pǎo lái pǎo qù.",
+        "vi": "Lũ trẻ chạy qua chạy lại trên bãi cỏ.",
+        "audio": "audio/teacher-6de0b86a32e6.mp3",
+        "audioSlow": "audio/slow-26f856dc8b21.mp3"
       }
     ],
     "audio": "audio/teacher-983c3bb2ff66.mp3",
@@ -4489,7 +4492,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "草 (cỏ) + 地 (đất)",
-    "usageNoteVi": "Danh từ chỉ \"bãi cỏ\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 她在草地上躺了下来。 (Cô ấy nằm dài trên bãi cỏ.)."
+    "usageNoteVi": "Danh từ chỉ \"bãi cỏ\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 孩子们在草地上跑来跑去。 (Lũ trẻ chạy qua chạy lại trên bãi cỏ.)."
   },
   {
     "id": "w4-172",
@@ -4608,9 +4611,9 @@
     "mnemonic": "Gắn với bộ tài gẩy (hành động bằng tay), ghi nhớ cụm 「推开」 (tuī kāi) = đẩy ra, đẩy bật.",
     "examples": [
       {
-        "hanzi": "汤姆试着把门推开。",
-        "pinyin": "tāng mǔ shì zhe bǎ mén tuī kāi.",
-        "vi": "Tom thử đẩy cửa ra.",
+        "hanzi": "他推开门走进了办公室。",
+        "pinyin": "tā tuī kāi mén zǒu jìn le bàn gōng shì.",
+        "vi": "Anh ấy đẩy cửa bước vào văn phòng.",
         "audio": "audio/teacher-8d9b8c39574a.mp3"
       }
     ],
@@ -4621,7 +4624,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "推 (Thôi) + 开 (mở)",
-    "usageNoteVi": "Chỉ hành động \"đẩy ra\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 汤姆试着把门推开。 (Tom thử đẩy cửa ra.)."
+    "usageNoteVi": "Chỉ hành động \"đẩy ra\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 他推开门走进了办公室。 (Anh ấy đẩy cửa bước vào văn phòng.)."
   },
   {
     "id": "w4-177",
@@ -4843,10 +4846,11 @@
     "mnemonic": "Gắn với bộ y (quần áo), ghi nhớ cụm 「衬衣」 (chèn yī) = áo sơ mi.",
     "examples": [
       {
-        "hanzi": "你衬衣的纽扣快掉了。",
-        "pinyin": "nǐ chèn yī de niǔ kòu kuài diào le.",
-        "vi": "Cúc áo sơ mi của bạn sắp rơi ra kìa.",
-        "audio": "audio/teacher-bc8d28a78ab5.mp3"
+        "hanzi": "爸爸穿这件白色衬衣很好看。",
+        "pinyin": "bà ba chuān zhè jiàn bái sè chèn yī hěn hǎo kàn.",
+        "vi": "Bố mặc chiếc áo sơ mi trắng này rất đẹp.",
+        "audio": "audio/teacher-bc8d28a78ab5.mp3",
+        "audioSlow": "audio/slow-3c356ec2629c.mp3"
       }
     ],
     "audio": "audio/teacher-6e9e33f9357b.mp3",
@@ -4856,7 +4860,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "衬 (Sấn) + 衣 (Y)",
-    "usageNoteVi": "Từ gọi tên \"áo sơ mi\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 你衬衣的纽扣快掉了。 (Cúc áo sơ mi của bạn sắp rơi ra kìa.)."
+    "usageNoteVi": "Từ gọi tên \"áo sơ mi\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 爸爸穿这件白色衬衣很好看。 (Bố mặc chiếc áo sơ mi trắng này rất đẹp.)."
   },
   {
     "id": "w4-186",
@@ -4896,9 +4900,9 @@
     "mnemonic": "Gắn với bộ khẩu (miệng / lời nói), ghi nhớ cụm 「句子」 (jù zi) = câu văn.",
     "examples": [
       {
-        "hanzi": "你可不可以帮我把这些句子翻译成中文？",
-        "pinyin": "nǐ kě bù kě yǐ bāng wǒ bǎ zhè xiē jù zi fān yì chéng zhōng wén?",
-        "vi": "Bạn có thể giúp mình dịch những câu này sang tiếng Trung không?",
+        "hanzi": "请你再读一遍这个句子。",
+        "pinyin": "qǐng nǐ zài dú yī biàn zhè ge jù zi.",
+        "vi": "Mời bạn đọc lại câu này thêm một lần nữa.",
         "audio": "audio/teacher-c9ef6f846f03.mp3",
         "audioSlow": "audio/slow-23c840c38237.mp3"
       }
@@ -4910,7 +4914,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "句 (câu) + 子 (con)",
-    "usageNoteVi": "Danh từ chỉ \"câu văn\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 你可不可以帮我把这些句子翻译成中文？ (Bạn có thể giúp mình dịch những câu này sang tiếng Trun)."
+    "usageNoteVi": "Danh từ chỉ \"câu văn\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 请你再读一遍这个句子。 (Bạn có thể giúp mình dịch những câu này sang tiếng Trun)."
   },
   {
     "id": "w4-188",
@@ -4923,9 +4927,9 @@
     "mnemonic": "Gắn với bộ ngọc (viên ngọc quý), ghi nhớ cụm 「班级」 (bān jí) = lớp học, lớp.",
     "examples": [
       {
-        "hanzi": "控制一个班级需要你做老师的所有技能。",
-        "pinyin": "kòng zhì yī ge bān jí xū yào nǐ zuò lǎo shī de suǒ yǒu jì néng.",
-        "vi": "Quản lý một lớp học đòi hỏi tất cả kỹ năng làm giáo viên của bạn.",
+        "hanzi": "我们班级一共有三十个学生。",
+        "pinyin": "wǒ men bān jí yī gòng yǒu sān shí gè xué sheng.",
+        "vi": "Lớp học của chúng mình có tổng cộng ba mươi học sinh.",
         "audio": "audio/teacher-828b302234f5.mp3",
         "audioSlow": "audio/slow-664fb5ae98dd.mp3"
       }
@@ -4937,7 +4941,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "班 (lớp) + 级 (Cấp)",
-    "usageNoteVi": "Danh từ chỉ \"lớp học\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 控制一个班级需要你做老师的所有技能。 (Quản lý một lớp học đòi hỏi tất cả kỹ năng làm giáo viê)."
+    "usageNoteVi": "Danh từ chỉ \"lớp học\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 我们班级一共有三十个学生。 (Quản lý một lớp học đòi hỏi tất cả kỹ năng làm giáo viê)."
   },
   {
     "id": "w4-189",
@@ -4950,9 +4954,9 @@
     "mnemonic": "Gắn với bộ ⺮, ghi nhớ cụm 「筷子」 (kuài zi) = đũa.",
     "examples": [
       {
-        "hanzi": "我们用筷子，不用刀叉。",
-        "pinyin": "wǒ men yòng kuài zi, bù yòng dāo chā.",
-        "vi": "Chúng mình dùng đũa, không dùng dao nĩa.",
+        "hanzi": "你会用筷子吃面条吗？",
+        "pinyin": "nǐ huì yòng kuài zi chī miàn tiáo ma?",
+        "vi": "Bạn có biết dùng đũa ăn mì không?",
         "audio": "audio/teacher-3514aacbff93.mp3"
       }
     ],
@@ -4963,7 +4967,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "筷 (Khoái) + 子 (con)",
-    "usageNoteVi": "Từ gọi tên \"đũa\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我们用筷子，不用刀叉。 (Chúng mình dùng đũa, không dùng dao nĩa.)."
+    "usageNoteVi": "Từ gọi tên \"đũa\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 你会用筷子吃面条吗？ (Bạn có biết dùng đũa ăn mì không?)."
   },
   {
     "id": "w4-190",
@@ -5055,9 +5059,9 @@
     "mnemonic": "Gắn với nét nhất căn bản, ghi nhớ cụm 「一块儿」 (yī kuàir) = cùng nhau, một miếng, một đồng.",
     "examples": [
       {
-        "hanzi": "我们一块儿去吃火锅吧。",
-        "pinyin": "wǒ men yī kuàir qù chī huǒ guō ba.",
-        "vi": "Chúng mình cùng nhau đi ăn lẩu nhé.",
+        "hanzi": "下课后我们一块儿去吃饭吧。",
+        "pinyin": "xià kè hòu wǒ men yī kuàir qù chī fàn ba.",
+        "vi": "Tan học xong chúng mình cùng nhau đi ăn cơm nhé.",
         "audio": "audio/teacher-b020902bdf53.mp3",
         "audioSlow": "audio/slow-26930d04eaf0.mp3"
       }
@@ -5069,7 +5073,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Phó từ",
     "literalVi": "一 (một) + 块 (tệ) + 儿 (uốn lưỡi)",
-    "usageNoteVi": "Đặt trước động từ hoặc tính từ để bổ sung ý \"cùng nhau\" cho câu. Vd: 我们一块儿去吃火锅吧。 (Chúng mình cùng nhau đi ăn lẩu nhé.)."
+    "usageNoteVi": "Đặt trước động từ hoặc tính từ để bổ sung ý \"cùng nhau\" cho câu. Vd: 下课后我们一块儿去吃饭吧。 (Tan học xong chúng mình cùng nhau đi ăn cơm nhé.)."
   },
   {
     "id": "w4-194",
@@ -5082,10 +5086,11 @@
     "mnemonic": "Gắn với bộ đại (to lớn), ghi nhớ cụm 「大使馆」 (dà shǐ guǎn) = đại sứ quán.",
     "examples": [
       {
-        "hanzi": "我去大使馆办签证。",
-        "pinyin": "wǒ qù dà shǐ guǎn bàn qiān zhèng.",
-        "vi": "Mình đến đại sứ quán làm visa.",
-        "audio": "audio/teacher-7ef7248a3552.mp3"
+        "hanzi": "明天上午我要去大使馆办事。",
+        "pinyin": "míng tiān shàng wǔ wǒ yào qù dà shǐ guǎn bàn shì.",
+        "vi": "Sáng mai mình phải đến đại sứ quán giải quyết việc.",
+        "audio": "audio/teacher-7ef7248a3552.mp3",
+        "audioSlow": "audio/slow-5cc0b69020f6.mp3"
       }
     ],
     "audio": "audio/teacher-bc86fbf34ebf.mp3",
@@ -5095,7 +5100,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "大 (to) + 使 (Sứ) + 馆 (Quán)",
-    "usageNoteVi": "Danh từ chỉ \"đại sứ quán\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 我去大使馆办签证。 (Mình đến đại sứ quán làm visa.)."
+    "usageNoteVi": "Danh từ chỉ \"đại sứ quán\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 明天上午我要去大使馆办事。 (Sáng mai mình phải đến đại sứ quán giải quyết việc.)."
   },
   {
     "id": "w4-195",
@@ -5160,9 +5165,9 @@
     "mnemonic": "Gắn với bộ xước (con đường / di chuyển), ghi nhớ cụm 「运动会」 (yùn dòng huì) = hội thao, đại hội thể thao.",
     "examples": [
       {
-        "hanzi": "简在运动会之前把头发剃短了。",
-        "pinyin": "Jiǎn zài yùn dòng huì zhī qián bǎ tóu fa tì duǎn le.",
-        "vi": "Jane đã cắt ngắn tóc trước Đại hội thể thao.",
+        "hanzi": "下周学校要开运动会了！",
+        "pinyin": "xià zhōu xué xiào yào kāi yùn dòng huì le!",
+        "vi": "Tuần sau trường sắp tổ chức hội thao rồi!",
         "audio": "audio/teacher-c3e1c32d5f46.mp3",
         "audioSlow": "audio/slow-6e9fa5d727df.mp3"
       }
@@ -5174,7 +5179,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "运 (Vận) + 动 (chuyển động) + 会 (biết)",
-    "usageNoteVi": "Dùng gọi \"hội thao\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 简在运动会之前把头发剃短了。 (Jane đã cắt ngắn tóc trước Đại hội thể thao.)."
+    "usageNoteVi": "Dùng gọi \"hội thao\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 下周学校要开运动会了！ (Tuần sau trường sắp tổ chức hội thao rồi!)."
   },
   {
     "id": "w4-198",
@@ -5187,10 +5192,11 @@
     "mnemonic": "Gắn với bộ 廾, ghi nhớ cụm 「开花」 (kāi huā) = nở hoa, đơm hoa kết trái.",
     "examples": [
       {
-        "hanzi": "春天的桃花都开了。",
-        "pinyin": "chūn tiān de táo huā dōu kāi le.",
-        "vi": "Hoa đào mùa xuân đều nở hoa rồi.",
-        "audio": "audio/teacher-623caf5c8d90.mp3"
+        "hanzi": "春天到了，路边的树都开花了。",
+        "pinyin": "chūn tiān dào le, lù biān de shù dōu kāi huā le.",
+        "vi": "Mùa xuân đến rồi, cây cối bên đường đều nở hoa rồi.",
+        "audio": "audio/teacher-623caf5c8d90.mp3",
+        "audioSlow": "audio/slow-9ca79c25a610.mp3"
       }
     ],
     "audio": "audio/teacher-22d3220f5a27.mp3",
@@ -5200,7 +5206,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "开 (mở) + 花 (Hoa)",
-    "usageNoteVi": "Danh từ chỉ \"nở hoa\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 春天的桃花都开了。 (Hoa đào mùa xuân đều nở hoa rồi.)."
+    "usageNoteVi": "Danh từ chỉ \"nở hoa\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 春天到了，路边的树都开花了。 (Mùa xuân đến rồi, cây cối bên đường đều nở hoa rồi.)."
   },
   {
     "id": "w4-199",
@@ -5240,9 +5246,9 @@
     "mnemonic": "Gắn với bộ nhân đứng (người), ghi nhớ cụm 「代表团」 (dài biǎo tuán) = đoàn đại biểu.",
     "examples": [
       {
-        "hanzi": "请问你们几位是美国贸易代表团的吗？",
-        "pinyin": "qǐng wèn nǐ men jǐ wèi shì měi guó mào yì dài biǎo tuán de ma?",
-        "vi": "Xin hỏi các bạn có phải là thành viên phái đoàn thương mại Mỹ không?",
+        "hanzi": "越南代表团昨天来到北京。",
+        "pinyin": "Yuè nán dài biǎo tuán zuó tiān lái dào Běi jīng.",
+        "vi": "Đoàn đại biểu Việt Nam đã đến Bắc Kinh vào hôm qua.",
         "audio": "audio/teacher-f34b281182e0.mp3",
         "audioSlow": "audio/slow-52a0a3b26699.mp3"
       }
@@ -5254,7 +5260,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "代 (Đại) + 表 (Biểu) + 团 (Đoàn)",
-    "usageNoteVi": "Từ gọi tên \"đoàn đại biểu\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 请问你们几位是美国贸易代表团的吗？ (Xin hỏi các bạn có phải là thành viên phái đoàn thương)."
+    "usageNoteVi": "Từ gọi tên \"đoàn đại biểu\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 越南代表团昨天来到北京。 (Xin hỏi các bạn có phải là thành viên phái đoàn thương)."
   },
   {
     "id": "w4-201",
@@ -5267,9 +5273,9 @@
     "mnemonic": "Gắn với bộ 廾, ghi nhớ cụm 「开机」 (kāi jī) = bật nguồn, khởi động.",
     "examples": [
       {
-        "hanzi": "按下这个键就可以开机。",
-        "pinyin": "àn xià zhè ge jiàn jiù kě yǐ kāi jī.",
-        "vi": "Bấm nút này là có thể bật nguồn.",
+        "hanzi": "手机没电了，不能开机。",
+        "pinyin": "shǒu jī méi diàn le, bù néng kāi jī.",
+        "vi": "Điện thoại hết pin rồi, không bật nguồn lên được.",
         "audio": "audio/teacher-8a6bb6f9a904.mp3"
       }
     ],
@@ -5280,7 +5286,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "开 (mở) + 机 (Cơ)",
-    "usageNoteVi": "Dùng gọi \"bật nguồn\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 按下这个键就可以开机。 (Bấm nút này là có thể bật nguồn.)."
+    "usageNoteVi": "Dùng gọi \"bật nguồn\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 手机没电了，不能开机。 (Điện thoại hết pin rồi, không bật nguồn lên được.)."
   },
   {
     "id": "w4-202",
@@ -5319,10 +5325,10 @@
     "mnemonic": "Gắn với bộ ngôn (lời nói), ghi nhớ cụm 「课本」 (kè běn) = sách giáo khoa.",
     "examples": [
       {
-        "hanzi": "把你的课本翻到第十页。",
-        "pinyin": "bǎ nǐ de kè běn fān dào dì shí yè.",
-        "vi": "Bạn lật sách giáo khoa sang trang 10 đi.",
-        "audio": "audio/teacher-af927140e409.mp3"
+        "hanzi": "上课前请把课本拿出来。",
+        "pinyin": "shàng kè qián qǐng bǎ kè běn ná chū lái.",
+        "vi": "Trước khi vào học xin hãy lấy sách giáo khoa ra.",
+        "audio": "audio/teacher-8779fd17c58c.mp3"
       }
     ],
     "audio": "audio/teacher-353e27dfb632.mp3",
@@ -5332,7 +5338,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "课 (tiết học) + 本 (gốc)",
-    "usageNoteVi": "Danh từ chỉ \"sách giáo khoa\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 把你的课本翻到第十页。 (Bạn lật sách giáo khoa sang trang 10 đi.)."
+    "usageNoteVi": "Danh từ chỉ \"sách giáo khoa\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 上课前请把课本拿出来。 (Trước khi vào học xin hãy lấy sách giáo khoa ra.)."
   },
   {
     "id": "w4-204",
@@ -5502,9 +5508,9 @@
     "mnemonic": "Gắn với bộ 皮, ghi nhớ cụm 「皮包」 (pí bāo) = túi da, cặp da.",
     "examples": [
       {
-        "hanzi": "她瘦得只剩皮包骨了。",
-        "pinyin": "tā shòu de zhǐ shèng pí bāo gǔ le.",
-        "vi": "Cô ấy gầy chỉ còn da bọc xương.",
+        "hanzi": "妈妈买了一个黑色皮包。",
+        "pinyin": "mā ma mǎi le yī ge hēi sè pí bāo.",
+        "vi": "Mẹ đã mua một chiếc túi da màu đen.",
         "audio": "audio/teacher-47375b12d4a2.mp3"
       }
     ],
@@ -5515,7 +5521,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "皮 (Bì) + 包 (túi)",
-    "usageNoteVi": "Từ gọi tên \"túi da\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 她瘦得只剩皮包骨了。 (Cô ấy gầy chỉ còn da bọc xương.)."
+    "usageNoteVi": "Từ gọi tên \"túi da\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 妈妈买了一个黑色皮包。 (Mẹ đã mua một chiếc túi da màu đen.)."
   },
   {
     "id": "w4-211",
@@ -5608,9 +5614,9 @@
     "mnemonic": "Gắn với bộ điền (ruộng / khung), ghi nhớ cụm 「留学」 (liú xué) = du học.",
     "examples": [
       {
-        "hanzi": "我跟父母讲了留学的事情。",
-        "pinyin": "wǒ gēn fù mǔ jiǎng le liú xué de shì qing.",
-        "vi": "Mình đã kể với bố mẹ chuyện đi du học.",
+        "hanzi": "姐姐明年打算去中国留学。",
+        "pinyin": "jiě jie míng nián dǎ suàn qù Zhōng guó liú xué.",
+        "vi": "Chị gái dự định sang năm đi Trung Quốc du học.",
         "audio": "audio/teacher-003682647356.mp3",
         "audioSlow": "audio/slow-33eebeb15d86.mp3"
       }
@@ -5622,7 +5628,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "留 (Lưu) + 学 (Học)",
-    "usageNoteVi": "Động từ diễn tả hành động \"du học\", phủ định bằng 不 hoặc 没 phía trước. Vd: 我跟父母讲了留学的事情。 (Mình đã kể với bố mẹ chuyện đi du học.)."
+    "usageNoteVi": "Động từ diễn tả hành động \"du học\", phủ định bằng 不 hoặc 没 phía trước. Vd: 姐姐明年打算去中国留学。 (Chị gái dự định sang năm đi Trung Quốc du học.)."
   },
   {
     "id": "w4-215",
@@ -5687,10 +5693,11 @@
     "mnemonic": "Gắn với bộ 方, ghi nhớ cụm 「方便面」 (fāng biàn miàn) = mì tôm, mì ăn liền.",
     "examples": [
       {
-        "hanzi": "我深夜经常吃方便面。",
-        "pinyin": "wǒ shēn yè jīng cháng chī fāng biàn miàn.",
-        "vi": "Đêm khuya mình hay ăn mì tôm.",
-        "audio": "audio/teacher-1978870a160e.mp3"
+        "hanzi": "晚上太忙，就吃碗方便面吧。",
+        "pinyin": "wǎn shang tài máng, jiù chī wǎn fāng biàn miàn ba.",
+        "vi": "Buổi tối bận quá, ăn tạm bát mì tôm vậy.",
+        "audio": "audio/teacher-1978870a160e.mp3",
+        "audioSlow": "audio/slow-20695542442b.mp3"
       }
     ],
     "audio": "audio/teacher-515163aa6e23.mp3",
@@ -5700,7 +5707,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "方 (Phương) + 便 (Tiện) + 面 (mặt)",
-    "usageNoteVi": "Dùng gọi \"mì tôm\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 我深夜经常吃方便面。 (Đêm khuya mình hay ăn mì tôm.)."
+    "usageNoteVi": "Dùng gọi \"mì tôm\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 晚上太忙，就吃碗方便面吧。 (Buổi tối bận quá, ăn tạm bát mì tôm vậy.)."
   },
   {
     "id": "w4-218",
@@ -5713,9 +5720,9 @@
     "mnemonic": "Gắn với bộ bạch (màu trắng), ghi nhớ cụm 「白菜」 (bái cài) = cải thảo.",
     "examples": [
       {
-        "hanzi": "姐姐在市场买了一点茄子、土豆、丝瓜和大白菜。",
-        "pinyin": "jiě jie zài shì chǎng mǎi le yī diǎn qié zi, tǔ dòu, sī guā hé dà bái cài.",
-        "vi": "Chị mua ít cà tím, khoai tây, mướp và cải thảo ở chợ.",
+        "hanzi": "奶奶在超市买了新鲜白菜。",
+        "pinyin": "nǎi nai zài chāo shì mǎi le xīn xiān bái cài.",
+        "vi": "Bà nội mua cải thảo tươi ở siêu thị.",
         "audio": "audio/teacher-545d6922db4c.mp3",
         "audioSlow": "audio/slow-ae668410ded3.mp3"
       }
@@ -5727,7 +5734,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "白 (Bạch) + 菜 (món ăn)",
-    "usageNoteVi": "Danh từ chỉ \"cải thảo\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 姐姐在市场买了一点茄子、土豆、丝瓜和大白菜。 (Chị mua ít cà tím, khoai tây, mướp và cải thảo ở chợ.)."
+    "usageNoteVi": "Danh từ chỉ \"cải thảo\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 奶奶在超市买了新鲜白菜。 (Bà nội mua cải thảo tươi ở siêu thị.)."
   },
   {
     "id": "w4-219",
@@ -5767,10 +5774,11 @@
     "mnemonic": "Gắn với bộ 又, ghi nhớ cụm 「难听」 (nán tīng) = khó nghe, chói tai.",
     "examples": [
       {
-        "hanzi": "这首歌的名字真难听。",
-        "pinyin": "zhè shǒu gē de míng zi zhēn nán tīng.",
-        "vi": "Tên bài hát này nghe khó nghe thật.",
-        "audio": "audio/teacher-bb44a297021d.mp3"
+        "hanzi": "这个声音听起来太难听了！",
+        "pinyin": "zhè ge shēng yīn tīng qǐ lai tài nán tīng le!",
+        "vi": "Âm thanh này nghe chói tai quá đi!",
+        "audio": "audio/teacher-bb44a297021d.mp3",
+        "audioSlow": "audio/slow-e8bac47b78b1.mp3"
       }
     ],
     "audio": "audio/teacher-4b685cdf1985.mp3",
@@ -5780,7 +5788,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "难 (khó) + 听 (nghe)",
-    "usageNoteVi": "Động từ diễn tả hành động \"khó nghe\", phủ định bằng 不 hoặc 没 phía trước. Vd: 这首歌的名字真难听。 (Tên bài hát này nghe khó nghe thật.)."
+    "usageNoteVi": "Động từ diễn tả hành động \"khó nghe\", phủ định bằng 不 hoặc 没 phía trước. Vd: 这个声音听起来太难听了！ (Âm thanh này nghe chói tai quá đi!)."
   },
   {
     "id": "w4-221",
@@ -5819,9 +5827,9 @@
     "mnemonic": "Gắn với bộ ngôn (lời nói), ghi nhớ cụm 「词典」 (cí diǎn) = từ điển.",
     "examples": [
       {
-        "hanzi": "昨天你买了一本新出版的越南词典，是吗？",
-        "pinyin": "zuó tiān nǐ mǎi le yī běn xīn chū bǎn de yuè nán cí diǎn, shì ma?",
-        "vi": "Hôm qua anh mua được một quyển từ điển mới xuất bản phải không?",
+        "hanzi": "遇到生词可以查汉语词典。",
+        "pinyin": "yù dào shēng cí kě yǐ chá Hàn yǔ cí diǎn.",
+        "vi": "Gặp từ mới có thể tra từ điển tiếng Hán.",
         "audio": "audio/teacher-52839649ee20.mp3",
         "audioSlow": "audio/slow-aedba4fa97a0.mp3"
       }
@@ -5833,7 +5841,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "词 (Từ) + 典 (Điển)",
-    "usageNoteVi": "Từ gọi tên \"từ điển\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 昨天你买了一本新出版的越南词典，是吗？ (Hôm qua anh mua được một quyển từ điển mới xuất bản phả)."
+    "usageNoteVi": "Từ gọi tên \"từ điển\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 遇到生词可以查汉语词典。 (Hôm qua anh mua được một quyển từ điển mới xuất bản phả)."
   },
   {
     "id": "w4-223",
@@ -5977,9 +5985,9 @@
     "mnemonic": "Gắn với bộ đao đứng (cắt / chia), ghi nhớ cụm 「划船」 (huá chuán) = chèo thuyền.",
     "examples": [
       {
-        "hanzi": "为了参加划船比赛，一支新的队伍组成了。",
-        "pinyin": "wèi le cān jiā huá chuán bǐ sài, yī zhī xīn de duì wǔ zǔ chéng le.",
-        "vi": "Một đội mới đã được thành lập để tham gia cuộc đua thuyền.",
+        "hanzi": "晴天去公园划船真好玩儿！",
+        "pinyin": "qíng tiān qù gōng yuán huá chuán zhēn hǎo wánr!",
+        "vi": "Ngày nắng đi công viên chèo thuyền thật vui!",
         "audio": "audio/teacher-153a56e49792.mp3",
         "audioSlow": "audio/slow-7b86a4a740a6.mp3"
       }
@@ -5991,7 +5999,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "划 (Hoạch) + 船 (Thuyền)",
-    "usageNoteVi": "Chỉ hành động \"chèo thuyền\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 为了参加划船比赛，一支新的队伍组成了。 (Một đội mới đã được thành lập để tham gia cuộc đua thuy)."
+    "usageNoteVi": "Chỉ hành động \"chèo thuyền\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 晴天去公园划船真好玩儿！ (Một đội mới đã được thành lập để tham gia cuộc đua thuy)."
   },
   {
     "id": "w4-229",
@@ -6083,9 +6091,9 @@
     "mnemonic": "Gắn với bộ băng (băng giá / lạnh), ghi nhớ cụm 「凉水」 (liáng shuǐ) = nước nguội, nước lạnh.",
     "examples": [
       {
-        "hanzi": "汤姆给自己浇凉水以清醒过来。",
-        "pinyin": "tāng mǔ gěi zì jǐ jiāo liáng shuǐ yǐ qīng xǐng guò lái.",
-        "vi": "Tom tự dội nước lạnh lên người cho tỉnh táo.",
+        "hanzi": "运动完别马上喝太多凉水。",
+        "pinyin": "yùn dòng wán bié mǎ shàng hē tài duō liáng shuǐ.",
+        "vi": "Tập thể dục xong đừng uống ngay quá nhiều nước lạnh.",
         "audio": "audio/teacher-17364c6a6682.mp3",
         "audioSlow": "audio/slow-ffc3207c3451.mp3"
       }
@@ -6097,7 +6105,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "凉 (Lương) + 水 (nước)",
-    "usageNoteVi": "Dùng gọi \"nước nguội\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 汤姆给自己浇凉水以清醒过来。 (Tom tự dội nước lạnh lên người cho tỉnh táo.)."
+    "usageNoteVi": "Dùng gọi \"nước nguội\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 运动完别马上喝太多凉水。 (Tập thể dục xong đừng uống ngay quá nhiều nước lạnh.)."
   },
   {
     "id": "w4-233",
@@ -6136,9 +6144,9 @@
     "mnemonic": "Gắn với bộ ngôn (lời nói), ghi nhớ cụm 「课文」 (kè wén) = bài khóa, bài học.",
     "examples": [
       {
-        "hanzi": "我们已经有那篇课文了吗？",
-        "pinyin": "wǒ men yǐ jīng yǒu nà piān kè wén le ma?",
-        "vi": "Chúng mình có bài khóa đó chưa?",
+        "hanzi": "老师让我们大声读课文。",
+        "pinyin": "lǎo shī ràng wǒ men dà shēng dú kè wén.",
+        "vi": "Thầy cô bảo chúng mình đọc to bài khóa.",
         "audio": "audio/teacher-8e3e916b25f8.mp3",
         "audioSlow": "audio/slow-cd07c05682a4.mp3"
       }
@@ -6150,7 +6158,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "课 (tiết học) + 文 (Văn)",
-    "usageNoteVi": "Từ gọi tên \"bài khóa\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我们已经有那篇课文了吗？ (Chúng mình có bài khóa đó chưa?)."
+    "usageNoteVi": "Từ gọi tên \"bài khóa\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 老师让我们大声读课文。 (Thầy cô bảo chúng mình đọc to bài khóa.)."
   },
   {
     "id": "w4-235",
@@ -6189,9 +6197,9 @@
     "mnemonic": "Gắn với bộ 夕, ghi nhớ cụm 「外文」 (wài wén) = ngoại ngữ.",
     "examples": [
       {
-        "hanzi": "她对阅读外文书很有兴趣。",
-        "pinyin": "tā duì yuè dú wài wén shū hěn yǒu xìng qù.",
-        "vi": "Bạn ấy rất có hứng thú đọc sách ngoại văn.",
+        "hanzi": "这个图书馆有很多外文书。",
+        "pinyin": "zhè ge tú shū guǎn yǒu hěn duō wài wén shū.",
+        "vi": "Thư viện này có rất nhiều sách ngoại văn.",
         "audio": "audio/teacher-f0dd7ae129f3.mp3",
         "audioSlow": "audio/slow-ae63c81d3d06.mp3"
       }
@@ -6203,7 +6211,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "外 (ngoài) + 文 (Văn)",
-    "usageNoteVi": "Từ gọi tên \"ngoại văn\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 她对阅读外文书很有兴趣。 (Bạn ấy rất có hứng thú đọc sách ngoại văn.)."
+    "usageNoteVi": "Từ gọi tên \"ngoại văn\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 这个图书馆有很多外文书。 (Thư viện này có rất nhiều sách ngoại văn.)."
   },
   {
     "id": "w4-237",
@@ -6296,10 +6304,11 @@
     "mnemonic": "Gắn với bộ mịch (sợi tơ / kết nối), ghi nhớ cụm 「红酒」 (hóng jiǔ) = rượu vang đỏ.",
     "examples": [
       {
-        "hanzi": "鱼和红酒不相配。",
-        "pinyin": "yú hé hóng jiǔ bù xiāng pèi.",
-        "vi": "Cá và rượu vang đỏ không hợp nhau.",
-        "audio": "audio/teacher-795a46e42bf7.mp3"
+        "hanzi": "晚饭时他们喝了一杯红酒。",
+        "pinyin": "wǎn fàn shí tā men hē le yī bēi hóng jiǔ.",
+        "vi": "Lúc ăn tối họ đã uống một ly rượu vang đỏ.",
+        "audio": "audio/teacher-795a46e42bf7.mp3",
+        "audioSlow": "audio/slow-16ed99da3516.mp3"
       }
     ],
     "audio": "audio/teacher-6aae92f6c3fe.mp3",
@@ -6309,7 +6318,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "红 (Hồng) + 酒 (rượu)",
-    "usageNoteVi": "Từ gọi tên \"rượu vang đỏ\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 鱼和红酒不相配。 (Cá và rượu vang đỏ không hợp nhau.)."
+    "usageNoteVi": "Từ gọi tên \"rượu vang đỏ\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 晚饭时他们喝了一杯红酒。 (Lúc ăn tối họ đã uống một ly rượu vang đỏ.)."
   },
   {
     "id": "w4-241",
@@ -6354,9 +6363,9 @@
     "mnemonic": "Cất lời (讠) xin lỗi chân thành mong được tha thứ (原谅)!",
     "examples": [
       {
-        "hanzi": "非常抱歉，我不是故意的，请你原谅！",
-        "pinyin": "fēi cháng bào qiàn, wǒ bù shì gù yì de, qǐng nǐ yuán liàng!",
-        "vi": "Vô cùng xin lỗi, mình không cố ý đâu, mong bạn tha thứ!",
+        "hanzi": "对不起我迟到了，请你原谅！",
+        "pinyin": "duì bù qǐ wǒ chí dào le, qǐng nǐ yuán liàng!",
+        "vi": "Xin lỗi mình đến muộn rồi, mong bạn tha thứ!",
         "audio": "audio/teacher-290b801a9056.mp3",
         "audioSlow": "audio/slow-2e2a596ce5e5.mp3"
       },
@@ -6386,15 +6395,15 @@
     "mnemonic": "Trang trọng và sâu sắc hơn 谢谢: 非常感谢！(Vô cùng cảm ơn!).",
     "examples": [
       {
-        "hanzi": "非常感谢你的及时帮助！",
-        "pinyin": "fēi cháng gǎn xiè nǐ de jí shí bāng zhù!",
-        "vi": "Vô cùng cảm ơn sự giúp đỡ kịp thời của bạn!",
+        "hanzi": "非常感谢你一直帮助我！",
+        "pinyin": "fēi cháng gǎn xiè nǐ yī zhí bāng zhù wǒ!",
+        "vi": "Vô cùng cảm ơn bạn đã luôn giúp đỡ mình!",
         "audio": "audio/teacher-3d81f685022b.mp3"
       },
       {
-        "hanzi": "我真心感谢一路陪伴我的朋友！",
-        "pinyin": "wǒ zhēn xīn gǎn xiè yī lù péi bàn wǒ de péng you!",
-        "vi": "Mình chân thành cảm ơn những người bạn đã đồng hành suốt chặng đường!",
+        "hanzi": "玉宝发短信感谢热情的邻居。",
+        "pinyin": "Yù bǎo fā duǎn xìn gǎn xiè rè qíng de lín jū.",
+        "vi": "Ngọc Bảo nhắn tin cảm ơn người hàng xóm nhiệt tình.",
         "audio": "audio/teacher-ace14fcfa7d6.mp3",
         "audioSlow": "audio/slow-b91cef162d6d.mp3"
       }
@@ -6430,10 +6439,11 @@
         "audioSlow": "audio/slow-019ad672b9f8.mp3"
       },
       {
-        "hanzi": "我们的观点非常一致。",
-        "pinyin": "wǒ men de guān diǎn fēi cháng yī zhì.",
-        "vi": "Quan điểm của chúng mình rất thống nhất.",
-        "audio": "audio/teacher-7293b5224f58.mp3"
+        "hanzi": "在这个问题上我们观点一样。",
+        "pinyin": "zài zhè ge wèn tí shàng wǒ men guān diǎn yī yàng.",
+        "vi": "Về vấn đề này quan điểm của chúng mình giống nhau.",
+        "audio": "audio/teacher-7293b5224f58.mp3",
+        "audioSlow": "audio/slow-77911a839f67.mp3"
       }
     ],
     "audio": "audio/teacher-8afb16f7c8f9.mp3",
@@ -6550,13 +6560,13 @@
     "radical": "又",
     "mnemonic": "Trái nghĩa trực tiếp với 同意 (đồng ý)! Khi góp ý lịch sự nên nói 我不太同意.",
     "literalVi": "反 (ngược lại) + 对 (đối diện)",
-    "usageNoteVi": "Dùng nói việc \"phản đối\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 我并不反对，只是想补充一点。 (Mình không phản đối đâu).",
+    "usageNoteVi": "Dùng nói việc \"phản đối\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 这个计划很好，没人反对。 (Mình không phản đối đâu).",
     "partOfSpeech": "Động từ",
     "examples": [
       {
-        "hanzi": "我并不反对，只是想补充一点。",
-        "pinyin": "wǒ bìng bù fǎn duì, zhǐ shì xiǎng bǔ chōng yī diǎn.",
-        "vi": "Mình không phản đối đâu, chỉ muốn bổ sung một chút thôi.",
+        "hanzi": "这个计划很好，没人反对。",
+        "pinyin": "zhè ge jì huà hěn hǎo, méi rén fǎn duì.",
+        "vi": "Kế hoạch này rất tốt, không ai phản đối.",
         "audio": "audio/teacher-1fe6defb2102.mp3",
         "audioSlow": "audio/slow-ca542bd7db64.mp3"
       },
@@ -6595,9 +6605,9 @@
         "audioSlow": "audio/slow-0d2723606678.mp3"
       },
       {
-        "hanzi": "我同意这个方案，理由有两个。",
-        "pinyin": "wǒ tóng yì zhè ge fāng àn, lǐ yóu yǒu liǎng gè.",
-        "vi": "Mình đồng ý phương án này vì hai lý do.",
+        "hanzi": "请告诉我你反对的理由吧。",
+        "pinyin": "qǐng gào su wǒ nǐ fǎn duì de lǐ yóu ba.",
+        "vi": "Hãy nói cho mình biết lý do bạn phản đối đi.",
         "audio": "audio/teacher-90931614ccc1.mp3",
         "audioSlow": "audio/slow-23256789c05f.mp3"
       }
@@ -6628,9 +6638,9 @@
         "audio": "audio/teacher-d5424f773c3b.mp3"
       },
       {
-        "hanzi": "这个观点听起来很有道理，不过我们也要考虑时间。",
-        "pinyin": "zhè ge guān diǎn tīng qǐ lai hěn yǒu dào lǐ, bù guò wǒ men yě yào kǎo lǜ shí jiān.",
-        "vi": "Quan điểm này nghe rất có lý, tuy nhiên chúng ta cũng cần cân nhắc thời gian.",
+        "hanzi": "她说的意见听起来很有道理。",
+        "pinyin": "tā shuō de yì jiàn tīng qǐ lai hěn yǒu dào lǐ.",
+        "vi": "Ý kiến cô ấy nói nghe rất có lý.",
         "audio": "audio/teacher-ea177d16a9a1.mp3",
         "audioSlow": "audio/slow-ee2713ffa938.mp3"
       }
@@ -6655,9 +6665,9 @@
     "partOfSpeech": "Động từ",
     "examples": [
       {
-        "hanzi": "我们来讨论一下秋日集市的活动吧。",
-        "pinyin": "wǒ men lái tǎo lùn yī xià qiū rì jí shì de huó dòng ba.",
-        "vi": "Chúng mình cùng thảo luận hoạt động Hội chợ Mùa Thu nhé.",
+        "hanzi": "明天开会我们再讨论这件事。",
+        "pinyin": "míng tiān kāi huì wǒ men zài tǎo lùn zhè jiàn shì.",
+        "vi": "Ngày mai họp chúng ta thảo luận lại chuyện này nhé.",
         "audio": "audio/teacher-eff0477ec3c3.mp3",
         "audioSlow": "audio/slow-003db63a565a.mp3"
       },
@@ -6685,13 +6695,13 @@
     "radical": "木",
     "mnemonic": "Giấc mơ (梦) mình luôn ấp ủ trong tim (心 trong 想) = ước mơ!",
     "literalVi": "梦 (giấc mơ) + 想 (suy nghĩ, ước mong)",
-    "usageNoteVi": "Danh từ chỉ \"ước mơ\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 我的梦想是成为一名文化交流使者。 (Ước mơ của mình là trở thành cầu nối giao lưu văn hóa.).",
+    "usageNoteVi": "Danh từ chỉ \"ước mơ\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 小安的梦想是做一名科学家。 (Ước mơ của Tiểu An là trở thành một nhà khoa học.).",
     "partOfSpeech": "Danh từ",
     "examples": [
       {
-        "hanzi": "我的梦想是成为一名文化交流使者。",
-        "pinyin": "wǒ de mèng xiǎng shì chéng wéi yī míng wén huà jiāo liú shǐ zhě.",
-        "vi": "Ước mơ của mình là trở thành cầu nối giao lưu văn hóa.",
+        "hanzi": "小安的梦想是做一名科学家。",
+        "pinyin": "Xiǎo ān de mèng xiǎng shì zuò yī míng kē xué jiā.",
+        "vi": "Ước mơ của Tiểu An là trở thành một nhà khoa học.",
         "audio": "audio/teacher-ba64b45fac1f.mp3",
         "audioSlow": "audio/slow-1985c12a8d7a.mp3"
       },
@@ -6757,16 +6767,16 @@
     "partOfSpeech": "Danh từ",
     "examples": [
       {
-        "hanzi": "我今年的目标是流利地说中文。",
-        "pinyin": "wǒ jīn nián de mù biāo shì liú lì de shuō Zhōng wén.",
-        "vi": "Mục tiêu năm nay của mình là nói tiếng Trung trôi chảy.",
+        "hanzi": "我今年的目标是学好汉语。",
+        "pinyin": "wǒ jīn nián de mù biāo shì xué hǎo Hàn yǔ.",
+        "vi": "Mục tiêu năm nay của mình là học tốt tiếng Hán.",
         "audio": "audio/teacher-7d6af5215aa7.mp3",
         "audioSlow": "audio/slow-9bf454a3d0b9.mp3"
       },
       {
-        "hanzi": "有了明确的目标，学习更有动力。",
-        "pinyin": "yǒu le míng què de mù biāo, xué xí gèng yǒu dòng lì.",
-        "vi": "Có mục tiêu rõ ràng, việc học có thêm động lực hơn.",
+        "hanzi": "有了目标，学习更有积极性。",
+        "pinyin": "yǒu le mù biāo, xué xí gèng yǒu jī jí xìng.",
+        "vi": "Có mục tiêu rồi, việc học càng tích cực hơn.",
         "audio": "audio/teacher-d5e74bda7eb0.mp3",
         "audioSlow": "audio/slow-cd635bc8feaf.mp3"
       }
@@ -6791,17 +6801,18 @@
     "partOfSpeech": "Danh từ",
     "examples": [
       {
-        "hanzi": "小玲的理想是做教育科技产品。",
-        "pinyin": "Xiǎo Líng de lǐ xiǎng shì zuò jiào yù kē jì chǎn pǐn.",
-        "vi": "Lý tưởng của Tiểu Linh là làm sản phẩm công nghệ giáo dục.",
+        "hanzi": "小玲的理想是做一名好老师。",
+        "pinyin": "Xiǎo líng de lǐ xiǎng shì zuò yī míng hǎo lǎo shī.",
+        "vi": "Lý tưởng của Tiểu Linh là trở thành một cô giáo giỏi.",
         "audio": "audio/teacher-137fe0eb4b08.mp3",
         "audioSlow": "audio/slow-5bc3a400f26e.mp3"
       },
       {
-        "hanzi": "这份工作非常理想。",
-        "pinyin": "zhè fèn gōng zuò fēi cháng lǐ xiǎng.",
-        "vi": "Công việc này rất lý tưởng.",
-        "audio": "audio/teacher-9e3c0921a376.mp3"
+        "hanzi": "这个城市的生活环境很理想。",
+        "pinyin": "zhè ge chéng shì de shēng huó huán jìng hěn lǐ xiǎng.",
+        "vi": "Môi trường sống ở thành phố này rất lý tưởng.",
+        "audio": "audio/teacher-9e3c0921a376.mp3",
+        "audioSlow": "audio/slow-f1d18f70ea57.mp3"
       }
     ],
     "audio": "audio/teacher-207ade1428a8.mp3",
@@ -6824,15 +6835,15 @@
     "partOfSpeech": "Danh từ",
     "examples": [
       {
-        "hanzi": "你将来想选择什么职业？",
-        "pinyin": "nǐ jiāng lái xiǎng xuǎn zé shén me zhí yè?",
+        "hanzi": "你未来想选择什么职业？",
+        "pinyin": "nǐ wèi lái xiǎng xuǎn zé shén me zhí yè?",
         "vi": "Tương lai bạn muốn chọn nghề nghiệp gì?",
         "audio": "audio/teacher-39d9d4234fa5.mp3"
       },
       {
-        "hanzi": "老师是一个很受尊敬的职业。",
-        "pinyin": "lǎo shī shì yī ge hěn shòu zūn jìng de zhí yè.",
-        "vi": "Giáo viên là một nghề rất được kính trọng.",
+        "hanzi": "医生是一个很重要的职业。",
+        "pinyin": "yī shēng shì yī ge hěn zhòng yào de zhí yè.",
+        "vi": "Bác sĩ là một nghề nghiệp rất quan trọng.",
         "audio": "audio/teacher-895aab4525a0.mp3",
         "audioSlow": "audio/slow-47a658097837.mp3"
       }
@@ -6863,10 +6874,11 @@
         "audio": "audio/teacher-c5590290c49e.mp3"
       },
       {
-        "hanzi": "你的努力一定会有收获。",
-        "pinyin": "nǐ de nǔ lì yī dìng huì yǒu shōu huò.",
-        "vi": "Sự nỗ lực của bạn nhất định sẽ có thành quả.",
-        "audio": "audio/teacher-d91971135c85.mp3"
+        "hanzi": "只要坚持努力，就会有提高。",
+        "pinyin": "zhǐ yào jiān chí nǔ lì, jiù huì yǒu tí gāo.",
+        "vi": "Chỉ cần kiên trì nỗ lực thì sẽ có tiến bộ.",
+        "audio": "audio/teacher-d91971135c85.mp3",
+        "audioSlow": "audio/slow-1b3d7450f455.mp3"
       }
     ],
     "audio": "audio/teacher-f78ba745b298.mp3",
@@ -6923,9 +6935,9 @@
     "partOfSpeech": "Động từ",
     "examples": [
       {
-        "hanzi": "祝你早日实现自己的梦想！",
-        "pinyin": "zhù nǐ zǎo rì shí xiàn zì jǐ de mèng xiǎng!",
-        "vi": "Chúc bạn sớm thực hiện được ước mơ của mình!",
+        "hanzi": "相信你一定能实现这个梦想！",
+        "pinyin": "xiāng xìn nǐ yī dìng néng shí xiàn zhè ge mèng xiǎng!",
+        "vi": "Tin rằng bạn nhất định sẽ thực hiện được ước mơ này!",
         "audio": "audio/teacher-f597eb970f7e.mp3",
         "audioSlow": "audio/slow-08cb2e6a82b9.mp3"
       },
@@ -6963,9 +6975,9 @@
         "audio": "audio/teacher-75af73a53abe.mp3"
       },
       {
-        "hanzi": "科技让远程交流变得很容易。",
-        "pinyin": "kē jì ràng yuǎn chéng jiāo liú biàn de hěn róng yì.",
-        "vi": "Công nghệ khiến giao tiếp từ xa trở nên rất dễ dàng.",
+        "hanzi": "科技让我们的生活更方便。",
+        "pinyin": "kē jì ràng wǒ men de shēng huó gèng fāng biàn.",
+        "vi": "Khoa học công nghệ giúp cuộc sống của chúng ta tiện lợi hơn.",
         "audio": "audio/teacher-f8c5f224f6fa.mp3",
         "audioSlow": "audio/slow-74d75c72f177.mp3"
       }
@@ -6997,10 +7009,11 @@
         "audioSlow": "audio/slow-0371865cb082.mp3"
       },
       {
-        "hanzi": "这个翻译软件非常实用。",
-        "pinyin": "zhè ge fān yì ruǎn jiàn fēi cháng shí yòng.",
-        "vi": "Phần mềm dịch thuật này rất hữu ích.",
-        "audio": "audio/teacher-fe6e406073cc.mp3"
+        "hanzi": "这个学习软件简单又好用。",
+        "pinyin": "zhè ge xué xí ruǎn jiàn jiǎn dān yòu hǎo yòng.",
+        "vi": "Phần mềm học tập này vừa đơn giản vừa dễ dùng.",
+        "audio": "audio/teacher-fe6e406073cc.mp3",
+        "audioSlow": "audio/slow-ac88fd88bc26.mp3"
       }
     ],
     "audio": "audio/teacher-06546825e557.mp3",
@@ -7030,10 +7043,11 @@
         "audioSlow": "audio/slow-813a80a602bf.mp3"
       },
       {
-        "hanzi": "智能工具让工作更轻松。",
-        "pinyin": "zhì néng gōng jù ràng gōng zuò gèng qīng sōng.",
-        "vi": "Công cụ thông minh giúp công việc nhẹ nhàng hơn.",
-        "audio": "audio/teacher-5064d2238333.mp3"
+        "hanzi": "智能手表用起来特别方便。",
+        "pinyin": "zhì néng shǒu biǎo yòng qǐ lai tè bié fāng biàn.",
+        "vi": "Đồng hồ thông minh dùng đặc biệt tiện lợi.",
+        "audio": "audio/teacher-5064d2238333.mp3",
+        "audioSlow": "audio/slow-4dbaa755f1e1.mp3"
       }
     ],
     "audio": "audio/teacher-1fd7dbe2be55.mp3",
@@ -7063,9 +7077,9 @@
         "audioSlow": "audio/slow-2d5e09769895.mp3"
       },
       {
-        "hanzi": "用工具整理笔记，效率高多了！",
-        "pinyin": "yòng gōng jù zhěng lǐ bǐ jì, xiào lǜ gāo duō le!",
-        "vi": "Dùng công cụ sắp xếp ghi chú hiệu quả hơn hẳn!",
+        "hanzi": "用新软件工作，效率高多了！",
+        "pinyin": "yòng xīn ruǎn jiàn gōng zuò, xiào lǜ gāo duō le!",
+        "vi": "Dùng phần mềm mới làm việc hiệu quả hơn hẳn!",
         "audio": "audio/teacher-a8cb3a2f6e2d.mp3",
         "audioSlow": "audio/slow-53d1867a07c1.mp3"
       }
@@ -7090,9 +7104,9 @@
     "partOfSpeech": "Danh từ",
     "examples": [
       {
-        "hanzi": "这个软件把复习数据保存得很安全。",
-        "pinyin": "zhè ge ruǎn jiàn bǎ fù xí shù jù bǎo cún de hěn ān quán.",
-        "vi": "Phần mềm này lưu trữ dữ liệu ôn tập rất an toàn.",
+        "hanzi": "经理正在电脑上检查数据。",
+        "pinyin": "jīng lǐ zhèng zài diàn nǎo shàng jiǎn chá shù jù.",
+        "vi": "Quản lý đang kiểm tra dữ liệu trên máy tính.",
         "audio": "audio/teacher-7d5d60beafab.mp3",
         "audioSlow": "audio/slow-9af42cef4826.mp3"
       },
@@ -7123,16 +7137,16 @@
     "partOfSpeech": "Động từ",
     "examples": [
       {
-        "hanzi": "人工智能近年来发展非常迅速。",
-        "pinyin": "rén gōng zhì néng jìn nián lái fā zhǎn fēi cháng xùn sù.",
-        "vi": "Trí tuệ nhân tạo những năm gần đây phát triển cực kỳ nhanh.",
+        "hanzi": "最近几年科技发展非常快。",
+        "pinyin": "zuì jìn jǐ nián kē jì fā zhǎn fēi cháng kuài.",
+        "vi": "Mấy năm gần đây khoa học công nghệ phát triển rất nhanh.",
         "audio": "audio/teacher-ebf52155aa4d.mp3",
         "audioSlow": "audio/slow-c5521053c358.mp3"
       },
       {
-        "hanzi": "科技的发展改变了我们的学习方式。",
-        "pinyin": "kē jì de fā zhǎn gǎi biàn le wǒ men de xué xí fāng shì.",
-        "vi": "Sự phát triển của công nghệ đã thay đổi cách chúng ta học tập.",
+        "hanzi": "城市的发展带来很多新机会。",
+        "pinyin": "chéng shì de fā zhǎn dài lái hěn duō xīn jī huì.",
+        "vi": "Sự phát triển của thành phố mang lại nhiều cơ hội mới.",
         "audio": "audio/teacher-32bc02452f04.mp3",
         "audioSlow": "audio/slow-75d0e5ae225e.mp3"
       }
@@ -7164,9 +7178,9 @@
         "audioSlow": "audio/slow-dad705a9bc6c.mp3"
       },
       {
-        "hanzi": "不要让手机影响你的睡眠哦。",
-        "pinyin": "bù yào ràng shǒu jī yǐng xiǎng nǐ de shuì mián o.",
-        "vi": "Đừng để điện thoại ảnh hưởng đến giấc ngủ của bạn nha.",
+        "hanzi": "晚上少看手机，别影响睡觉。",
+        "pinyin": "wǎn shang shǎo kàn shǒu jī, bié yǐng xiǎng shuì jiào.",
+        "vi": "Buổi tối xem ít điện thoại thôi, đừng để ảnh hưởng giấc ngủ.",
         "audio": "audio/teacher-7682dfd62a0a.mp3",
         "audioSlow": "audio/slow-0ea69fbc8736.mp3"
       }
@@ -7232,10 +7246,11 @@
         "audioSlow": "audio/slow-e884d23c7bac.mp3"
       },
       {
-        "hanzi": "不麻烦，举手之劳！",
-        "pinyin": "bù má fan, jǔ shǒu zhī láo!",
-        "vi": "Không phiền đâu, chuyện nhỏ mà!",
-        "audio": "audio/teacher-a9200a6fcf08.mp3"
+        "hanzi": "这么晚还麻烦你，真不好意思！",
+        "pinyin": "zhè me wǎn hái má fan nǐ, zhēn bù hǎo yì si!",
+        "vi": "Muộn thế này còn làm phiền bạn, thật ngại quá!",
+        "audio": "audio/teacher-a9200a6fcf08.mp3",
+        "audioSlow": "audio/slow-6167531eb2e1.mp3"
       }
     ],
     "audio": "audio/teacher-f71b3f232c2c.mp3",
@@ -7322,14 +7337,15 @@
     "radical": "冫",
     "mnemonic": "Giữ cái đầu lạnh (冷) và tâm tĩnh lặng (静) khi gặp sự cố = bình tĩnh!",
     "literalVi": "冷 (mát lạnh, cái đầu lạnh 冫) + 静 (yên tĩnh)",
-    "usageNoteVi": "Tính từ tả trạng thái \"bình tĩnh\", thường đi kèm 很/太/真 và không chèn 是 ở giữa. Vd: 别慌，先冷静下来想办法！ (Đừng hoảng, cứ bình tĩnh lại nghĩ cách đã!).",
+    "usageNoteVi": "Tính từ tả trạng thái \"bình tĩnh\", thường đi kèm 很/太/真 và không chèn 是 ở giữa. Vd: 遇到紧急情况一定要冷静！ (Gặp tình huống khẩn cấp nhất định phải bình tĩnh!).",
     "partOfSpeech": "Tính từ",
     "examples": [
       {
-        "hanzi": "别慌，先冷静下来想办法！",
-        "pinyin": "bié huāng, xiān lěng jìng xià lai xiǎng bàn fǎ!",
-        "vi": "Đừng hoảng, cứ bình tĩnh lại nghĩ cách đã!",
-        "audio": "audio/teacher-a2227f1efa6a.mp3"
+        "hanzi": "遇到紧急情况一定要冷静！",
+        "pinyin": "yù dào jǐn jí qíng kuàng yī dìng yào lěng jìng!",
+        "vi": "Gặp tình huống khẩn cấp nhất định phải bình tĩnh!",
+        "audio": "audio/teacher-a2227f1efa6a.mp3",
+        "audioSlow": "audio/slow-bfd40de45a1e.mp3"
       },
       {
         "hanzi": "玉宝在紧急情况下非常冷静。",

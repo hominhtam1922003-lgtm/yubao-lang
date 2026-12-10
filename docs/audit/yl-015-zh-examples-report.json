@@ -1,0 +1,564 @@
+{
+  "ticket": "YL-015",
+  "voice": "zh-CN-XiaoxiaoNeural",
+  "totalAudioSynthesized": 1250,
+  "normalClipsVerified": 817,
+  "slowClipsSynthesized": 433,
+  "whisperPassed": 808,
+  "whisperFailed": 9,
+  "passRatePct": 98.9,
+  "failedItems": [
+    {
+      "id": "w-057#0",
+      "stage": 1,
+      "hanzi": "这",
+      "text": "这本中文书是玉宝的。",
+      "audio": "audio/teacher-3b8980f2377f.mp3",
+      "hasSlow": false,
+      "rate": "-16%",
+      "whisper": {
+        "model": "small-regen",
+        "asr": "这本中文书是预保的。",
+        "similarity": 0.7778,
+        "ok": false
+      },
+      "rateUsed": "-22%",
+      "activeRmsDbfs": -18.63,
+      "peakDbfs": -5.3,
+      "durationSec": 2.34
+    },
+    {
+      "id": "w-072#0",
+      "stage": 1,
+      "hanzi": "来",
+      "text": "玉宝下午来我家玩儿。",
+      "audio": "audio/teacher-4b956e8306f0.mp3",
+      "hasSlow": false,
+      "rate": "-16%",
+      "whisper": {
+        "model": "small-regen",
+        "asr": "預保下午來我家玩",
+        "similarity": 0.7059,
+        "ok": false
+      },
+      "rateUsed": "-22%",
+      "activeRmsDbfs": -18.63,
+      "peakDbfs": -5.49,
+      "durationSec": 1.987
+    },
+    {
+      "id": "w-325#0",
+      "stage": 1,
+      "hanzi": "零",
+      "text": "这些书一共一百零八元。",
+      "audio": "audio/teacher-d6f00fc17eab.mp3",
+      "hasSlow": false,
+      "rate": "-16%",
+      "whisper": {
+        "model": "small-regen",
+        "asr": "这些书仪供108元。",
+        "similarity": 0.5,
+        "ok": false
+      },
+      "rateUsed": "-22%",
+      "activeRmsDbfs": -18.63,
+      "peakDbfs": -5.32,
+      "durationSec": 2.639
+    },
+    {
+      "id": "w-336#0",
+      "stage": 1,
+      "hanzi": "生病",
+      "text": "玉宝生病了，去医院了。",
+      "audio": "audio/teacher-93339bb245c0.mp3",
+      "hasSlow": false,
+      "rate": "-16%",
+      "whisper": {
+        "model": "small-regen",
+        "asr": "遇保生病了,去医院了",
+        "similarity": 0.7778,
+        "ok": false
+      },
+      "rateUsed": "-22%",
+      "activeRmsDbfs": -18.62,
+      "peakDbfs": -5.64,
+      "durationSec": 2.66
+    },
+    {
+      "id": "w2-059#0",
+      "stage": 1,
+      "hanzi": "自己",
+      "text": "玉宝自己会写名字了。",
+      "audio": "audio/teacher-73fcc76bb821.mp3",
+      "hasSlow": false,
+      "rate": "-16%",
+      "whisper": {
+        "model": "small-regen",
+        "asr": "預保自己會寫名字了",
+        "similarity": 0.7778,
+        "ok": false
+      },
+      "rateUsed": "-22%",
+      "activeRmsDbfs": -18.66,
+      "peakDbfs": -4.43,
+      "durationSec": 2.24
+    },
+    {
+      "id": "w2-190#0",
+      "stage": 2,
+      "hanzi": "好事",
+      "text": "能帮到朋友是件好事。",
+      "audio": "audio/teacher-828ebda3ab70.mp3",
+      "hasSlow": true,
+      "rate": "-8%",
+      "whisper": {
+        "model": "small-regen",
+        "asr": "能幫到朋友世界好事。",
+        "similarity": 0.7778,
+        "ok": false
+      },
+      "rateUsed": "-22%",
+      "activeRmsDbfs": -18.65,
+      "peakDbfs": -4.54,
+      "durationSec": 2.409
+    },
+    {
+      "id": "w2-216#0",
+      "stage": 2,
+      "hanzi": "阴",
+      "text": "天阴了，可能快要下雨。",
+      "audio": "audio/teacher-ee19ffe128af.mp3",
+      "hasSlow": false,
+      "rate": "-16%",
+      "whisper": {
+        "model": "small-regen",
+        "asr": "貼音了,可能快要下雨。",
+        "similarity": 0.7778,
+        "ok": false
+      },
+      "rateUsed": "-22%",
+      "activeRmsDbfs": -18.63,
+      "peakDbfs": -5.22,
+      "durationSec": 2.686
+    },
+    {
+      "id": "w3-223#0",
+      "stage": 3,
+      "hanzi": "室",
+      "text": "我们下午在三零一室上课。",
+      "audio": "audio/teacher-593679c03a7b.mp3",
+      "hasSlow": true,
+      "rate": "-8%",
+      "whisper": {
+        "model": "small-regen",
+        "asr": "我们下午在301事上课",
+        "similarity": 0.7368,
+        "ok": false
+      },
+      "rateUsed": "-22%",
+      "activeRmsDbfs": -18.63,
+      "peakDbfs": -6.19,
+      "durationSec": 2.86
+    },
+    {
+      "id": "w4-011#0",
+      "stage": 4,
+      "hanzi": "页",
+      "text": "请大家看课本第十页。",
+      "audio": "audio/teacher-daa8f54ffb81.mp3",
+      "hasSlow": false,
+      "rate": "-16%",
+      "whisper": {
+        "model": "small-regen",
+        "asr": "请大家看课本地实业。",
+        "similarity": 0.6667,
+        "ok": false
+      },
+      "rateUsed": "-22%",
+      "activeRmsDbfs": -18.65,
+      "peakDbfs": -5.02,
+      "durationSec": 2.475
+    }
+  ],
+  "sampleVerified": [
+    {
+      "id": "w-001#1",
+      "stage": 1,
+      "hanzi": "你好",
+      "text": "你好，请问小玲在家吗？",
+      "audio": "audio/teacher-1341902c4c46.mp3",
+      "hasSlow": false,
+      "rate": "-16%",
+      "whisper": {
+        "model": "base",
+        "asr": "你好,請問小林在家嗎?",
+        "similarity": 0.8889,
+        "ok": true
+      }
+    },
+    {
+      "id": "w-003#0",
+      "stage": 1,
+      "hanzi": "老师",
+      "text": "小安的老师是中国人。",
+      "audio": "audio/teacher-c959e1b76312.mp3",
+      "hasSlow": false,
+      "rate": "-16%",
+      "whisper": {
+        "model": "base",
+        "asr": "小安的老師是中國人",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "w-012#0",
+      "stage": 1,
+      "hanzi": "她",
+      "text": "她每天早上喝一杯牛奶。",
+      "audio": "audio/teacher-45a776ca661b.mp3",
+      "hasSlow": false,
+      "rate": "-16%",
+      "whisper": {
+        "model": "base",
+        "asr": "她每天早上喝一杯牛奶。",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "w-019#0",
+      "stage": 1,
+      "hanzi": "是",
+      "text": "这只小狗是小玲的。",
+      "audio": "audio/teacher-dcaf4a835c73.mp3",
+      "hasSlow": false,
+      "rate": "-16%",
+      "whisper": {
+        "model": "small",
+        "asr": "這隻小狗是小鱗的",
+        "similarity": 0.875,
+        "ok": true
+      }
+    },
+    {
+      "id": "w-026#0",
+      "stage": 1,
+      "hanzi": "请坐",
+      "text": "玉宝请坐，喝杯热茶吧！",
+      "audio": "audio/teacher-344e3947dc6b.mp3",
+      "hasSlow": false,
+      "rate": "-16%",
+      "whisper": {
+        "model": "base",
+        "asr": "玉堡請坐,喝杯熱茶吧",
+        "similarity": 0.8889,
+        "ok": true
+      }
+    },
+    {
+      "id": "w-027#0",
+      "stage": 1,
+      "hanzi": "见",
+      "text": "我们明天在书店见！",
+      "audio": "audio/teacher-f577f24857e9.mp3",
+      "hasSlow": false,
+      "rate": "-16%",
+      "whisper": {
+        "model": "base",
+        "asr": "我們明天在書店見",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "w-028#1",
+      "stage": 1,
+      "hanzi": "新",
+      "text": "姐姐买了一件新衣服。",
+      "audio": "audio/teacher-b7eec3e405c1.mp3",
+      "hasSlow": false,
+      "rate": "-16%",
+      "whisper": {
+        "model": "base",
+        "asr": "姐姐買了一件新衣服",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "w-030#1",
+      "stage": 1,
+      "hanzi": "开心",
+      "text": "今天去北京玩儿真开心！",
+      "audio": "audio/teacher-5aecfea310cf.mp3",
+      "hasSlow": false,
+      "rate": "-16%",
+      "whisper": {
+        "model": "base",
+        "asr": "今天去北京玩真開心",
+        "similarity": 0.9474,
+        "ok": true
+      }
+    },
+    {
+      "id": "w-031#0",
+      "stage": 1,
+      "hanzi": "课",
+      "text": "小安每天都有汉语课。",
+      "audio": "audio/teacher-daea858a53cf.mp3",
+      "hasSlow": true,
+      "rate": "-8%",
+      "whisper": {
+        "model": "base",
+        "asr": "小安每天都有漢語課",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "w-032#0",
+      "stage": 1,
+      "hanzi": "后",
+      "text": "下课后我们去打球吧！",
+      "audio": "audio/teacher-50db0fabce82.mp3",
+      "hasSlow": false,
+      "rate": "-16%",
+      "whisper": {
+        "model": "base",
+        "asr": "下课后我们去打球吧",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "w-032#1",
+      "stage": 1,
+      "hanzi": "后",
+      "text": "三天后是哥哥的生日。",
+      "audio": "audio/teacher-8b88043fc4e6.mp3",
+      "hasSlow": false,
+      "rate": "-16%",
+      "whisper": {
+        "model": "base",
+        "asr": "3天后是哥哥的生日",
+        "similarity": 0.9412,
+        "ok": true
+      }
+    },
+    {
+      "id": "w-033#0",
+      "stage": 1,
+      "hanzi": "下午",
+      "text": "今天下午天气有点儿冷。",
+      "audio": "audio/teacher-295d4588006f.mp3",
+      "hasSlow": false,
+      "rate": "-16%",
+      "whisper": {
+        "model": "small",
+        "asr": "今天下午,天气有点冷",
+        "similarity": 0.9474,
+        "ok": true
+      }
+    },
+    {
+      "id": "w-036#0",
+      "stage": 1,
+      "hanzi": "这里",
+      "text": "这里的包子非常好吃！",
+      "audio": "audio/teacher-f21850c9ac77.mp3",
+      "hasSlow": true,
+      "rate": "-8%",
+      "whisper": {
+        "model": "base",
+        "asr": "这里的包子非常好吃",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "w-036#1",
+      "stage": 1,
+      "hanzi": "这里",
+      "text": "请在这里等我五分钟。",
+      "audio": "audio/teacher-8eafbf4f9af9.mp3",
+      "hasSlow": false,
+      "rate": "-16%",
+      "whisper": {
+        "model": "base",
+        "asr": "醒在这里等我5分钟",
+        "similarity": 0.8235,
+        "ok": true
+      }
+    },
+    {
+      "id": "w-038#0",
+      "stage": 1,
+      "hanzi": "问",
+      "text": "你去问一下儿老师吧。",
+      "audio": "audio/teacher-a355b19bdd2d.mp3",
+      "hasSlow": false,
+      "rate": "-16%",
+      "whisper": {
+        "model": "base",
+        "asr": "你去问一下老师吧",
+        "similarity": 0.9412,
+        "ok": true
+      }
+    },
+    {
+      "id": "w-040#0",
+      "stage": 1,
+      "hanzi": "四十",
+      "text": "这件衣服一共四十块钱。",
+      "audio": "audio/teacher-42666e20a599.mp3",
+      "hasSlow": false,
+      "rate": "-16%",
+      "whisper": {
+        "model": "base",
+        "asr": "這件衣服一共40塊錢",
+        "similarity": 0.8889,
+        "ok": true
+      }
+    },
+    {
+      "id": "w-043#1",
+      "stage": 1,
+      "hanzi": "还是",
+      "text": "明天坐火车还是坐飞机？",
+      "audio": "audio/teacher-0ae8a84bb88e.mp3",
+      "hasSlow": true,
+      "rate": "-8%",
+      "whisper": {
+        "model": "base",
+        "asr": "明天做火车还是做飞机",
+        "similarity": 0.8,
+        "ok": true
+      }
+    },
+    {
+      "id": "w-045#0",
+      "stage": 1,
+      "hanzi": "还",
+      "text": "弟弟现在还在睡觉呢。",
+      "audio": "audio/teacher-b453d472530e.mp3",
+      "hasSlow": false,
+      "rate": "-16%",
+      "whisper": {
+        "model": "base",
+        "asr": "弟弟现在还在睡觉呢",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "w-047#0",
+      "stage": 1,
+      "hanzi": "您",
+      "text": "请问您要喝茶还是喝水？",
+      "audio": "audio/teacher-3a1cc0ff1595.mp3",
+      "hasSlow": false,
+      "rate": "-16%",
+      "whisper": {
+        "model": "base",
+        "asr": "請問你要喝茶還是喝水",
+        "similarity": 0.9,
+        "ok": true
+      }
+    },
+    {
+      "id": "w-048#0",
+      "stage": 1,
+      "hanzi": "可以",
+      "text": "我可以坐在这里吗？",
+      "audio": "audio/teacher-0224b7b9382b.mp3",
+      "hasSlow": false,
+      "rate": "-16%",
+      "whisper": {
+        "model": "base",
+        "asr": "我可以坐在这里吗?",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "w-050#0",
+      "stage": 1,
+      "hanzi": "红茶",
+      "text": "服务员，我要一杯热红茶。",
+      "audio": "audio/teacher-3fa0e752515d.mp3",
+      "hasSlow": true,
+      "rate": "-8%",
+      "whisper": {
+        "model": "base",
+        "asr": "服務員,我要一杯熱紅茶",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "w-052#1",
+      "stage": 1,
+      "hanzi": "先",
+      "text": "我先回家吃晚饭了。",
+      "audio": "audio/teacher-bcea6fb72dfa.mp3",
+      "hasSlow": true,
+      "rate": "-8%",
+      "whisper": {
+        "model": "base",
+        "asr": "我先回家吃晚饭了",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "w-053#0",
+      "stage": 1,
+      "hanzi": "最后",
+      "text": "最后我们坐出租车回家。",
+      "audio": "audio/teacher-9575ed1b80ec.mp3",
+      "hasSlow": false,
+      "rate": "-16%",
+      "whisper": {
+        "model": "base",
+        "asr": "最后我们做出租车回家",
+        "similarity": 0.9,
+        "ok": true
+      }
+    },
+    {
+      "id": "w-057#0",
+      "stage": 1,
+      "hanzi": "这",
+      "text": "这本中文书是玉宝的。",
+      "audio": "audio/teacher-3b8980f2377f.mp3",
+      "hasSlow": false,
+      "rate": "-16%",
+      "whisper": {
+        "model": "small-regen",
+        "asr": "这本中文书是预保的。",
+        "similarity": 0.7778,
+        "ok": false
+      },
+      "rateUsed": "-22%",
+      "activeRmsDbfs": -18.63,
+      "peakDbfs": -5.3,
+      "durationSec": 2.34
+    },
+    {
+      "id": "w-057#1",
+      "stage": 1,
+      "hanzi": "这",
+      "text": "这是妈妈做的饺子。",
+      "audio": "audio/teacher-658b7ea2a774.mp3",
+      "hasSlow": false,
+      "rate": "-16%",
+      "whisper": {
+        "model": "small",
+        "asr": "这是妈妈做的饺子",
+        "similarity": 1.0,
+        "ok": true
+      }
+    }
+  ]
+}
