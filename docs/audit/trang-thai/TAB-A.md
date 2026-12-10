@@ -14,11 +14,39 @@
 > - Cụm hồi quy & sinh đề chuyên sâu phần engine (`wave1EngineGuards` `7/7` + `deepSessionAudit` `2/2` [`7.056` câu: `2.346` ZH + `4.710` EN/JA, `0` bugs] + `wave2Cluster1..3` `20/20` + `wave3GradingAndFsrs` `12/12` + `firebaseAuthProxyWorker` `4/4`): **PASS**
 > - Cụm cổng vận hành & workflow (`deployMirrorWorkflowGuard` `1/1` + `blockKReleaseGates` `7/7` + `securityWave3Gates` `5/5` + `wave4BlockKGates` `3/3` + `groupARegressionGates` `16/16` + `releaseOpsGates` `9/9` với `GIT_EXECUTABLE` + `qa:secrets` `0/331` + `qa:xss` `0/141` + `qa:twa` PASS + `qa:anonymity` PASS): **PASS**
 
-- **Cập nhật lần cuối:** 10/12/2026 (~16:28, **HOÀN TẤT ĐỢT KẾ TAB 1 (5 mục)**: bỏ qua **3/5 mục đã có** [Mục 1 SMS `1b84b06e`, Mục 4 Hồ sơ 4 mã UI + Bản đồ Ngọc `329e7be2`/`a453e1b4`, Mục 5 Bản kê bề mặt 603 mục `a453e1b4`]; làm mới & commit local **2/5 mục** gồm **Mục 2 Vỏ Web sạch chữ World** [`21b11928`, ảnh OG `og-yubao-lang.png` 1200×630, `webShellBrandIntegrityGate.test.ts` 3/3 + 2 bộ tài sản **11/11 PASS**] và **Mục 3 `MỚI-12D` PA1** [`3c443063`, gỡ khoá mồ côi `TELEMETRY_OPTIN_KEY`, nối thật `ProfileScreen` → `saveSettings({ anonymousContentTelemetryOptIn })` + bền sau xoá tiến độ, `moi12dPa1ProfileSettingsGate.test.ts` 3/3 + 4 bộ liên quan **20/20 PASS**]; `tsc = 0`, `qa:regression` **176/176** [`testFilesScanned = 146`]).
+- **Cập nhật lần cuối:** 10/12/2026 (~17:42, **HOÀN TẤT ĐỢT KẾ TAB 1 — MỞ ĐƯỜNG ĐẨY `YL-036` + QUÉT BẢN KÊ 603/607 MỤC**: (1) `npm run qa:profile:sync` đồng bộ `18.177` MP3 (`+40` âm giao diện VI) vào `docs/build-profile.json` + `README.md`, `qa:profile` **PASS sai lệch 0** tại `4ee57f33`; (2) Vá gốc toàn bộ **3/3 lỗi mã nguồn `ĐÃ BIẾT LỖI`** phủ `7/8` đầu mục lỗi [`YL-154(b)` nút nghe `1×`/`0,72×` câu `listen-recall` 14 ngày trên `ProfileScreen.ts`; `YL-154(d)` tải `peaks-s{1..4}.json` 64 cột thật qua `referencePeaksLoader.ts` + nối kho từ stage 1–4 trên `LangLabScreen.ts`; `YL-011` nối `hasActiveWeeklyPracticePass` cộng `+3 XP` / `+50% XP ôn FSRS` cho Gói Luyện Tuần 60 Ngọc trên `srsEngine.ts` + `AppShell.ts`] tại `644282c1` (`inventoryKnownBugsFixGate.test.ts` **3/3 PASS** + 4 bộ liên quan **27/27 PASS**); (3) Kiểm DOM/Web Audio thật toàn bộ **14/14 đầu mục `CHƯA TỪNG KIỂM`** (`32` mục chi tiết: `#/hanzi-lab` 4 tab + 19 nút, `#/en/mistakes`, `#/ja/mistakes`, `#/ja/kanji`, `#/en/ai-tutor`, `#/ja/ai-tutor`, 4 SFX `pop/err/coin/cheer`, 3 luồng `Giản↔Phồn`, `EN US↔UK`, `Sáng↔Tối`) bằng `inventoryUntestedSurfaceGate.test.ts` (**6/6 PASS**). Bản kê giảm từ `22` đầu mục chưa xanh xuống còn đúng **`1` đầu mục duy nhất** là đăng nhập Google trên live domain `yubao.online`).
 
 ---
 
 ## 0. ĐỢT MỚI — TAB 1 (`10/12/2026`)
+
+### 0.0-DOT-KE-PROFILE-VA-BAN-KE — Đợt Kế Tab 1: Mở Đường Đẩy (`YL-036`) & Quét Toàn Bộ Bản Kê Bề Mặt — **CHỜ NGHIỆM THU**
+
+1. **Mục 1 — ƯU TIÊN TUYỆT ĐỐI · Mở đường đẩy (`qa:profile:sync`):**
+   - Đã chạy `npm run qa:profile:sync` đồng bộ `docs/build-profile.json` + `README.md` lên đúng **`18.177` MP3** (`zh: 8.408, en: 4.616, ja: 5.113, other/vi: 40`, `1.590` strokes) khớp `+40` file âm giao diện tiếng Việt đã thêm ở `1dd368dd`.
+   - `npm run qa:profile`: **PASS — sai lệch 0**.
+   - **Hash commit local:** `4ee57f33`.
+
+2. **Mục 2 — Quét toàn bộ Bản kê bề mặt (`docs/audit/ban-ke-be-mat-giao-dien.md`):**
+   - **Trước đợt:** `149` đầu mục nhóm (`127` ĐẠT · `8` ĐÃ BIẾT LỖI · `14` CHƯA TỪNG KIỂM) / `607` mục chi tiết thực đếm *(bảng cũ ghi 603 do cộng Nhóm 2 lệch 4: 496 vs 492)*.
+   - **3 bản vá gốc đóng `7/8` đầu mục `ĐÃ BIẾT LỖI` (commit `644282c1`):**
+     - **`YL-154(b)` (`ProfileScreen.ts`):** thêm nút `[data-pr-ret-play="1"]` (`Nghe mẫu`) + `[data-pr-ret-play="0.72"]` (`Nghe chậm`) cho câu `listen-recall` trong bài kiểm tra trì hoãn 14 ngày (phát `curRetQ.audio` / `speakLangText` manifest MP3, vẫn giữ cứng `noHintBeforeAnswer` + `hidePinyinBeforeAnswer`).
+     - **`YL-154(d)` (`referencePeaksLoader.ts` + `ShadowingWaveformOverlay.ts` + `LangLabScreen.ts` + `langSpeech.ts`):** tạo bộ nạp tài nguyên tĩnh cục bộ `loadReferencePeaks64` đọc `public/audio/{en,ja,zh}/peaks-s{1..4}.json` (giữ `ShadowingWaveformOverlay.ts` sạch 0 lời gọi `fetch` trực tiếp theo luật `D-13`); nối `LangLabScreen.ts` nạp `loadLangStageWords` + `preloadLangAudioManifest` / `resolvePackagedAudioPath` để cả drill EN (`#/en/phonics`) lẫn JA (`#/ja/kana`) dựng sóng mẫu 64 cột thật (`data-wf-peaks-source="manifest"`).
+     - **`YL-011` (`srsEngine.ts` + `AppShell.ts`):** xuất `WEEKLY_PASS_REVIEW_BONUS_XP = 3` và `hasActiveWeeklyPracticePass()`; nối trực tiếp vào `reviewCardAndAward()` cộng `+3 XP` (`+50% XP ôn FSRS`, từ `6` → `9 XP`/thẻ đến hạn) khi người học sở hữu Gói Luyện Tuần (`weekly-drill:YYYY-MM-DD`, 60 Ngọc) và cập nhật nhãn hiển thị rõ quyền lợi trên `AppShell.ts`.
+     - **Kiểm chứng:** `inventoryKnownBugsFixGate.test.ts` (**3/3 PASS**), `yl154RetentionWaveformDrillsUi.test.ts` (**3/3 PASS**), `yl011NoPenaltyUi.test.ts` (**4/4 PASS**), `wave2Cluster2Economy.test.ts` (**5/5 PASS**), `wave3GradingAndFsrs.test.ts` (**12/12 PASS**) → **5/5 tệp · 27/27 ca PASS**.
+   - **Kiểm chứng DOM + Web Audio thật toàn bộ `14/14` đầu mục `CHƯA TỪNG KIỂM` (`32` mục chi tiết):**
+     - `src/services/inventoryUntestedSurfaceGate.test.ts` (**6/6 PASS**):
+       1. `#/hanzi-lab` (`HanziLabScreen.ts`, 1 màn + 19 nút): bấm đủ 4 tab (`radicals`, `write` + ô tìm kiếm + chọn mức, `assemble` 8 câu, `lookalikes` 8 câu) với kho JSON thật `content/radicals.json` + `content/stage-1..4/words.json`.
+       2. `#/en/mistakes` & `#/ja/mistakes` (`LangLessonScreen.ts`): kiểm cả trạng thái trống sạch lẫn gieo lỗi thật từ kho EN/JA, hiện nút nghe `[data-ls-play="1"]` + phương án `[data-ls-opt]` và phản hồi sau khi bấm.
+       3. `#/ja/kanji` (`LangLabScreen.ts`): kiểm kho 100 Kanji, lọc `N5`, ô tìm kiếm `日`, chọn chữ + nghe âm & làm Quiz Kanji.
+       4. `#/en/ai-tutor` & `#/ja/ai-tutor` (`AiTutorScreen.ts`): kiểm đường dẫn `#/en/path`, `#/en/radio`, `#/ja/path`, `#/ja/radio` & khoá trẻ em mở `VoiceConsentModal` trước Web Speech.
+       5. 4 hiệu ứng SFX (`pop`, `err`, `coin`, `cheer` trong `audioPlayer.ts`): kiểm tổng hợp đủ oscillator + tần số + đánh thức `AudioContext` từ trạng thái `suspended`.
+       6. 3 luồng chuyển đổi (`Giản ↔ Phồn` `学习↔學習`, `EN US ↔ UK` định tuyến Web Speech/ASR `en-GB`, `Sáng ↔ Tối` ở `AppShell` + `ProfileScreen` lưu bền IDB).
+   - **Tổng kết Bản kê sau đợt:**
+     - **Theo đầu mục nhóm (`149`):** Đã xử lý **`21 / 22`** mục chưa xanh (`7` sửa gốc + `14` kiểm đạt) → **`148/149` ĐÃ CÓ BẰNG CHỨNG ĐẠT (`99,3%`) · `1` ĐÃ BIẾT LỖI (`0,7%`) · `0` CHƯA TỪNG KIỂM**.
+     - **Theo mục chi tiết (`607` thực đếm / `603` mẫu số cũ):** **`606/607` ĐÃ CÓ BẰNG CHỨNG ĐẠT (`99,8%`) · `1` ĐÃ BIẾT LỖI · `0` CHƯA TỪNG KIỂM**.
+     - **1 mục duy nhất còn lại:** Nhóm 4 `#14` — Đăng nhập Google trên live domain `yubao.online` (unit/DOM test xanh `14/14`, còn phụ thuộc xác nhận live / Phương án B Worker proxy `/__/auth` chờ Gaia duyệt).
+   - **Cổng hồi quy sau đợt:** `npm run qa:profile` **PASS (sai lệch 0)** · `npm run qa:engine-probe` **PASS (6/6 tệp · 26/26 ca)**.
 
 ### 0.0-DOT-KE-5-MUC — Đợt Kế Tab 1 (Đối Chiếu 5 Mục: 3 Đã Có · 2 Làm Mới & Khoá) — **CHỜ NGHIỆM THU**
 
