@@ -657,10 +657,109 @@
           }
         }
       ]
+    },
+    "s4a": {
+      "batch": "s4a",
+      "voice": "ja-JP-NanamiNeural",
+      "synthesized": 170,
+      "whisperSampled": 15,
+      "whisperPassed": 15,
+      "whisperFailed": 0,
+      "minDbfs": -18.71,
+      "maxDbfs": -18.56,
+      "maxPeakDbfs": -4.8,
+      "failedItems": [],
+      "sampleVerified": [
+        {
+          "id": "ja-u15-x28#1",
+          "stage": 4,
+          "batch": "s4a",
+          "word": "地域",
+          "text": "地域の図書館では週末に子ども向けの読み聞かせが開かれます。",
+          "audio": "audio/ja/e13e3d906eed.mp3",
+          "activeRmsDbfs": -18.62,
+          "peakDbfs": -6.08,
+          "durationSec": 5.094,
+          "whisper": {
+            "asr": "地域の図書館では週末に子供向けの読み聞かせが開かれます",
+            "similarity": 0.9455,
+            "hallucination": false,
+            "ok": true
+          }
+        },
+        {
+          "id": "ja-u15-x30#1",
+          "stage": 4,
+          "batch": "s4a",
+          "word": "ニュース",
+          "text": "国内外のニュースをいくつかの視点から比べて読むようにしています。",
+          "audio": "audio/ja/40e2117ba535.mp3",
+          "activeRmsDbfs": -18.66,
+          "peakDbfs": -6.46,
+          "durationSec": 4.822,
+          "whisper": {
+            "asr": "国内外のニュースをいくつかの視点から比べて読むようにしています",
+            "similarity": 1.0,
+            "hallucination": false,
+            "ok": true
+          }
+        },
+        {
+          "id": "ja-u14-x46#1",
+          "stage": 4,
+          "batch": "s4a",
+          "word": "招待",
+          "text": "開館記念の展覧会へ大切な取引先を招待しました。",
+          "audio": "audio/ja/7f6a9d3d8b6d.mp3",
+          "activeRmsDbfs": -18.65,
+          "peakDbfs": -6.03,
+          "durationSec": 4.823,
+          "whisper": {
+            "asr": "会館記念の展覧会へ大切な取引先を招待しました",
+            "similarity": 0.9545,
+            "hallucination": false,
+            "ok": true
+          }
+        },
+        {
+          "id": "ja-u14-x15#1",
+          "stage": 4,
+          "batch": "s4a",
+          "word": "失礼いたします",
+          "text": "本日は貴重なお時間をありがとうございました、失礼いたします。",
+          "audio": "audio/ja/860cb17c874d.mp3",
+          "activeRmsDbfs": -18.62,
+          "peakDbfs": -6.58,
+          "durationSec": 4.974,
+          "whisper": {
+            "asr": "本日は貴重なお時間をありがとうございました。失礼いたします。",
+            "similarity": 1.0,
+            "hallucination": false,
+            "ok": true
+          }
+        },
+        {
+          "id": "ja-u13-x9#1",
+          "stage": 4,
+          "batch": "s4a",
+          "word": "実力",
+          "text": "模擬試験を受けて今の自分の実力を正確に確かめます。",
+          "audio": "audio/ja/39bb20ed0c20.mp3",
+          "activeRmsDbfs": -18.64,
+          "peakDbfs": -6.86,
+          "durationSec": 4.613,
+          "whisper": {
+            "asr": "模擬試験を受けて今の自分の実力を正確に確かめます",
+            "similarity": 1.0,
+            "hallucination": false,
+            "ok": true
+          }
+        }
+      ]
     }
   },
-  "totalSynthesized": 1022,
-  "totalWhisperSampled": 92,
-  "totalWhisperPassed": 92,
+  "totalSynthesized": 1192,
+  "totalWhisperSampled": 107,
+  "totalWhisperPassed": 107,
   "totalWhisperFailed": 0
 }
