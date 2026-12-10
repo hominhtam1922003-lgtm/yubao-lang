@@ -1,0 +1,588 @@
+{
+  "generatedAt": "2026-12-10T07:35:48.281Z",
+  "part1_visuals": {
+    "staticAssetFiles": 6,
+    "strokeAnimationJsonFiles": 1590,
+    "inlineSvgCountByFile": {
+      "src/components/AppInstallPrompt.ts": {
+        "svgCount": 0,
+        "imgCount": 2
+      },
+      "src/components/AppShell.ts": {
+        "svgCount": 15,
+        "imgCount": 0
+      },
+      "src/components/ShadowingWaveformOverlay.ts": {
+        "svgCount": 1,
+        "imgCount": 0
+      },
+      "src/components/ToneContourOverlay.ts": {
+        "svgCount": 1,
+        "imgCount": 0
+      },
+      "src/components/ToneContourSvg.ts": {
+        "svgCount": 1,
+        "imgCount": 0
+      },
+      "src/screens/DuoLessonScreen.ts": {
+        "svgCount": 9,
+        "imgCount": 0
+      },
+      "src/screens/FoundationLessonScreen.ts": {
+        "svgCount": 7,
+        "imgCount": 0
+      },
+      "src/screens/LangPathScreen.ts": {
+        "svgCount": 10,
+        "imgCount": 0
+      },
+      "src/screens/LearningPathScreen.ts": {
+        "svgCount": 14,
+        "imgCount": 0
+      },
+      "src/screens/PinyinLabScreen.ts": {
+        "svgCount": 5,
+        "imgCount": 0
+      },
+      "src/screens/RadioScreen.ts": {
+        "svgCount": 1,
+        "imgCount": 0
+      },
+      "src/services/adaptiveLessonGenerator.ts": {
+        "svgCount": 1,
+        "imgCount": 0
+      },
+      "src/services/earlyLearnerAdapter.ts": {
+        "svgCount": 18,
+        "imgCount": 0
+      },
+      "src/services/sessionTimerService.ts": {
+        "svgCount": 1,
+        "imgCount": 0
+      },
+      "src/utils/vocabVisuals.ts": {
+        "svgCount": 16,
+        "imgCount": 0
+      }
+    },
+    "totalInlineSvgTagsInSrc": 100,
+    "totalImgTagsInSrc": 2,
+    "surfaceSummary": {
+      "vocabCueSlotsAll3Langs": 4324,
+      "vocabCuePass": 270,
+      "vocabCueWrongMeaning": 2596,
+      "vocabCueGenericFallback": 1458,
+      "enJaUnitBadgeSlots": 2674,
+      "adaptiveIllustrationSlots": 18
+    }
+  },
+  "part2_audio": {
+    "zh": {
+      "physicalMp3Total": 8408,
+      "physicalRootMp3": 8374,
+      "physicalZhSubMp3": 34,
+      "manifestKeyCount": 85,
+      "uniqueReferencedAcrossContent": 8069,
+      "groups": {
+        "zh_main_words_normal": 1274,
+        "zh_main_words_slow": 0,
+        "zh_main_examples_normal": 1552,
+        "zh_main_examples_slow": 622,
+        "zh_main_lessons_dialogues": 239,
+        "zh_main_lessons_listening": 359,
+        "zh_main_lessons_grammar_patterns_roleplay": 297,
+        "zh_main_readings_normal": 126,
+        "zh_main_readings_slow": 124,
+        "zh_bct_words_examples": 568,
+        "zh_bct_lessons_readings": 1362,
+        "zh_nangcao_words_examples": 607,
+        "zh_nangcao_lessons_readings": 1404,
+        "zh_foundation_onboarding_pinyin": 165,
+        "zh_manifest_other": 339
+      }
+    },
+    "en": {
+      "physicalMp3Total": 4616,
+      "manifestKeyCount": 4616,
+      "groups": {
+        "words": 1314,
+        "examples": 2628,
+        "course_dialogues_patterns_grammar_stories": 655,
+        "phonetics_lab_and_other": 19
+      }
+    },
+    "ja": {
+      "physicalMp3Total": 5113,
+      "manifestKeyCount": 5113,
+      "groups": {
+        "words": 1360,
+        "examples": 2719,
+        "course_dialogues_patterns_grammar_stories": 849,
+        "phonetics_lab_and_other": 185
+      }
+    },
+    "contentAudioTotalMp3": 18137,
+    "otherTabViUiMp3Untracked": 40
+  },
+  "part3_exerciseMatrix": {
+    "note": "4 age bands (4-6, 7-11, 12+, adult) x 3 languages (ZH, EN, JA) across lesson modes, drills, labs, stories, radio, review, mock exam"
+  },
+  "part4_learnerTexts": {
+    "zhContent": {
+      "words_meaningVi": 1650,
+      "words_literalVi": 1650,
+      "words_usageNoteVi": 1650,
+      "words_mnemonic": 1650,
+      "words_falseFriendNoteVi": 65,
+      "words_hanViet": 1650,
+      "words_example_sentences_pair": 2255,
+      "lessons_grammar_spotlights": 99,
+      "lessons_grammar_text_fields": 705,
+      "lessons_dialogue_lines": 648,
+      "lessons_listening_items": 1026,
+      "lessons_patterns": 261,
+      "lessons_roleplay_turns": 261,
+      "readings_articles": 96,
+      "readings_paragraphs": 326,
+      "readings_questions": 301,
+      "lessons_context_culture_notes": 348,
+      "vi_traps_items": 30,
+      "radicals_items": 0,
+      "radical_characters_items": 1442,
+      "curriculum_topics": 84
+    },
+    "enContent": {
+      "words_meaningVi": 1314,
+      "words_usageNoteVi": 0,
+      "words_hanViet": 0,
+      "words_example_sentences_pair": 2628,
+      "course_units": 16,
+      "course_grammar_spotlights": 37,
+      "course_patterns": 0,
+      "course_dialogue_lines": 100,
+      "course_story_questions": 0,
+      "course_roleplay_turns": 34,
+      "course_tips_and_mistakes": 72,
+      "lab_phonetic_entries": 50
+    },
+    "jaContent": {
+      "words_meaningVi": 1360,
+      "words_usageNoteVi": 0,
+      "words_hanViet": 1194,
+      "words_example_sentences_pair": 2720,
+      "course_units": 16,
+      "course_grammar_spotlights": 35,
+      "course_patterns": 0,
+      "course_dialogue_lines": 77,
+      "course_story_questions": 0,
+      "course_roleplay_turns": 32,
+      "course_tips_and_mistakes": 70,
+      "lab_phonetic_entries": 194
+    },
+    "foundationContent": {
+      "lessons": 72,
+      "explanations_and_prompts": 377
+    },
+    "uiStrings": {
+      "screens": {
+        "files": 24,
+        "uniqueViStrings": 1306
+      },
+      "components": {
+        "files": 17,
+        "uniqueViStrings": 340
+      },
+      "services": {
+        "files": 77,
+        "uniqueViStrings": 1509
+      },
+      "totalUiViStrings": 3155,
+      "topScreens": [
+        [
+          "src/screens/DuoLessonScreen.ts",
+          138
+        ],
+        [
+          "src/screens/ProfileScreen.ts",
+          133
+        ],
+        [
+          "src/screens/PinyinLabScreen.ts",
+          117
+        ],
+        [
+          "src/screens/PrivacyScreen.ts",
+          116
+        ],
+        [
+          "src/screens/LangLessonScreen.ts",
+          111
+        ],
+        [
+          "src/screens/LangLabScreen.ts",
+          80
+        ],
+        [
+          "src/screens/ForParentsScreen.ts",
+          74
+        ],
+        [
+          "src/screens/LearningPathScreen.ts",
+          71
+        ],
+        [
+          "src/screens/ParentAreaScreen.ts",
+          67
+        ],
+        [
+          "src/screens/OnboardingScreen.ts",
+          66
+        ],
+        [
+          "src/screens/LangPathScreen.ts",
+          50
+        ],
+        [
+          "src/screens/HanziLabScreen.ts",
+          38
+        ],
+        [
+          "src/screens/RadioScreen.ts",
+          36
+        ],
+        [
+          "src/screens/MockTestScreen.ts",
+          33
+        ],
+        [
+          "src/screens/StoriesScreen.ts",
+          25
+        ],
+        [
+          "src/screens/LeaderboardScreen.ts",
+          21
+        ],
+        [
+          "src/screens/MatchMadnessScreen.ts",
+          20
+        ],
+        [
+          "src/screens/LangRadioScreen.ts",
+          19
+        ],
+        [
+          "src/screens/ReviewScreen.ts",
+          18
+        ],
+        [
+          "src/screens/AiTutorScreen.ts",
+          17
+        ],
+        [
+          "src/screens/FoundationLessonScreen.ts",
+          17
+        ],
+        [
+          "src/screens/StatusScreen.ts",
+          16
+        ],
+        [
+          "src/screens/LangStoriesScreen.ts",
+          13
+        ],
+        [
+          "src/screens/LangMatchMadnessScreen.ts",
+          10
+        ]
+      ],
+      "topComponents": [
+        [
+          "src/components/AppShell.ts",
+          101
+        ],
+        [
+          "src/components/AuthModal.ts",
+          54
+        ],
+        [
+          "src/components/SentenceToneBreakdown.ts",
+          22
+        ],
+        [
+          "src/components/AppInstallPrompt.ts",
+          21
+        ],
+        [
+          "src/components/DeleteAccountModal.ts",
+          20
+        ],
+        [
+          "src/components/SignOutConfirmModal.ts",
+          19
+        ],
+        [
+          "src/components/ListeningCycle4Step.ts",
+          18
+        ],
+        [
+          "src/components/ToneContourOverlay.ts",
+          17
+        ],
+        [
+          "src/components/SessionDiagnosticSummary.ts",
+          15
+        ],
+        [
+          "src/components/ShadowingWaveformOverlay.ts",
+          15
+        ],
+        [
+          "src/components/VoiceConsentModal.ts",
+          12
+        ],
+        [
+          "src/components/FreeProductionCard.ts",
+          8
+        ],
+        [
+          "src/components/ParentGateModal.ts",
+          8
+        ],
+        [
+          "src/components/CloudSyncIndicator.ts",
+          7
+        ],
+        [
+          "src/components/ToneContourSvg.ts",
+          2
+        ],
+        [
+          "src/components/SchoolSwitcher.ts",
+          1
+        ],
+        [
+          "src/components/LangShell.ts",
+          0
+        ]
+      ],
+      "topServices": [
+        [
+          "src/services/childCopyAdapter.ts",
+          322
+        ],
+        [
+          "src/services/distractorBalance.ts",
+          253
+        ],
+        [
+          "src/services/duoSessionGenerator.ts",
+          95
+        ],
+        [
+          "src/services/errorClassifier.ts",
+          80
+        ],
+        [
+          "src/services/aiTutorService.ts",
+          77
+        ],
+        [
+          "src/services/nearSynonymEngine.ts",
+          68
+        ],
+        [
+          "src/services/authService.ts",
+          56
+        ],
+        [
+          "src/services/hanziEngine.ts",
+          52
+        ],
+        [
+          "src/services/translationGrader.ts",
+          40
+        ],
+        [
+          "src/services/langCourseEngine.ts",
+          36
+        ],
+        [
+          "src/services/adaptiveLessonGenerator.ts",
+          31
+        ],
+        [
+          "src/services/recorder.ts",
+          28
+        ],
+        [
+          "src/services/earlyLearnerAdapter.ts",
+          25
+        ],
+        [
+          "src/services/toneBreakdown.ts",
+          25
+        ],
+        [
+          "src/services/enFinalConsonantDrill.ts",
+          22
+        ],
+        [
+          "src/services/distractorDiagnostics.ts",
+          21
+        ],
+        [
+          "src/services/parentHomeWorksheet.ts",
+          21
+        ],
+        [
+          "src/services/parentProfileStore.ts",
+          21
+        ],
+        [
+          "src/services/mockExamGenerator.ts",
+          20
+        ],
+        [
+          "src/services/jaDurationDrill.ts",
+          18
+        ],
+        [
+          "src/services/speechScore.ts",
+          15
+        ],
+        [
+          "src/services/yubaoScore.ts",
+          14
+        ],
+        [
+          "src/services/enConceptCrossRef.ts",
+          13
+        ],
+        [
+          "src/services/ageBandPolicy.ts",
+          12
+        ],
+        [
+          "src/services/langSpeech.ts",
+          12
+        ],
+        [
+          "src/services/promptFirstFeedback.ts",
+          10
+        ],
+        [
+          "src/services/pronunciationCoach.ts",
+          10
+        ],
+        [
+          "src/services/securityGuard.ts",
+          10
+        ],
+        [
+          "src/services/aiGuardrail.ts",
+          8
+        ],
+        [
+          "src/services/sessionTimerService.ts",
+          8
+        ],
+        [
+          "src/services/exerciseBankExporter.ts",
+          7
+        ],
+        [
+          "src/services/platformEnv.ts",
+          7
+        ],
+        [
+          "src/services/sessionDraft.ts",
+          7
+        ],
+        [
+          "src/services/cloudSyncQueue.ts",
+          6
+        ],
+        [
+          "src/services/freeProductionGrader.ts",
+          6
+        ],
+        [
+          "src/services/ageContentGate.ts",
+          5
+        ],
+        [
+          "src/services/audioQualityAnalyzer.ts",
+          5
+        ],
+        [
+          "src/services/releaseMonitor.ts",
+          5
+        ],
+        [
+          "src/services/srsEngine.ts",
+          5
+        ],
+        [
+          "src/services/toneF0Core.ts",
+          5
+        ],
+        [
+          "src/services/antiGuessingGuard.ts",
+          4
+        ],
+        [
+          "src/services/contentLoader.ts",
+          3
+        ],
+        [
+          "src/services/yubaoBrain.ts",
+          3
+        ],
+        [
+          "src/services/appBootstrap.ts",
+          2
+        ],
+        [
+          "src/services/attemptLogService.ts",
+          2
+        ],
+        [
+          "src/services/contentVault.ts",
+          2
+        ],
+        [
+          "src/services/extensiveListeningCoverage.ts",
+          2
+        ],
+        [
+          "src/services/langProgressStore.ts",
+          2
+        ],
+        [
+          "src/services/learningPenaltyPolicy.ts",
+          2
+        ],
+        [
+          "src/services/storageGuard.ts",
+          2
+        ],
+        [
+          "src/services/cdnResilience.ts",
+          1
+        ],
+        [
+          "src/services/childComplianceGuard.ts",
+          1
+        ],
+        [
+          "src/services/geminiKeyPool.ts",
+          1
+        ],
+        [
+          "src/services/retentionCheck14Day.ts",
+          1
+        ]
+      ]
+    }
+  }
+}
