@@ -85,7 +85,7 @@ export function renderSessionRestScreenHtml(opts: {
   const isYoungKid = opts.ageBand === '4-6' || opts.ageBand === '7-11';
   const canSoftExtend = !isYoungKid;
   const praiseSpeech = isPreschool
-    ? `Hoan hô! Bé đã học rất chăm chỉ suốt ${opts.limitMinutes} phút rồi! Giờ mình cho mắt nghỉ ngơi một chút nhé!`
+    ? `Hoan hô! Bé đã học rất chăm chỉ suốt ${opts.limitMinutes} phút rồi! Giờ mình cho mắt nghỉ ngơi nhé!`
     : `Tuyệt vời! Bạn đã hoàn thành phiên học ${opts.limitMinutes} phút — toàn bộ tiến độ đã được lưu an toàn.`;
 
   const heading = isPreschool

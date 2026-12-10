@@ -54,7 +54,7 @@ function addDemandText(set, raw) {
  * Intentionally excludes `.test.ts` and disabled `vietPhoneticBridge.ts`.
  */
 export function collectSpokenDemand(root = DEFAULT_ROOT) {
-  const demand = { zh: new Set(), en: new Set(), ja: new Set() };
+  const demand = { zh: new Set(), en: new Set(), ja: new Set(), vi: new Set() };
 
   for (const lang of ['en', 'ja']) {
     for (const item of extractLangSpokenCatalog(lang, { root, coreOnly: false })) {
@@ -135,6 +135,18 @@ export function collectSpokenDemand(root = DEFAULT_ROOT) {
       } else {
         addDemandText(demand.zh, val);
       }
+    }
+  }
+
+  // Vietnamese UI voice prompts (guide, feedback, reminders, praise)
+  const viManifestTsPath = path.join(root, 'src', 'data', 'viUiAudioManifest.ts');
+  if (fs.existsSync(viManifestTsPath)) {
+    const body = fs.readFileSync(viManifestTsPath, 'utf8');
+    for (const m of body.matchAll(/text:\s*"([^"\\\r\n]*(?:\\.[^"\\\r\n]*)*)"/g)) {
+      addDemandText(demand.vi, m[1].replace(/\\"/g, '"'));
+    }
+    for (const m of body.matchAll(/text:\s*'([^'\\\r\n]*(?:\\.[^'\\\r\n]*)*)'/g)) {
+      addDemandText(demand.vi, m[1].replace(/\\'/g, "'"));
     }
   }
 
@@ -531,11 +543,11 @@ export function verifyAudioIntegrity(options = {}) {
     }
   }
 
-  // 4. Audit zh/en/ja manifests against files AND active spoken demand
+  // 4. Audit zh/en/ja/vi manifests against files AND active spoken demand
   const demand = collectSpokenDemand(root);
   const manifestStats = {};
 
-  for (const lang of ['zh', 'en', 'ja']) {
+  for (const lang of ['zh', 'en', 'ja', 'vi']) {
     const mfPath = path.join(audioDir, lang, 'manifest.json');
     if (!fs.existsSync(mfPath)) continue;
     const mf = JSON.parse(fs.readFileSync(mfPath, 'utf8'));
@@ -611,6 +623,9 @@ export function verifyAudioIntegrity(options = {}) {
       } else if (scope === 'ja') {
         const n = String(key).replace(/[\s。、！？?!.,「」『』（）()・]/g, '').length;
         maxOk = Math.max(2.8, n * 0.45 + 2.0);
+      } else if (scope === 'vi') {
+        const n = Math.max(1, (String(key).match(/[\p{L}\p{N}]+/gu) || []).length);
+        maxOk = Math.max(3.5, n * 0.65 + 2.5);
       } else {
         const n = Math.max(1, (String(key).match(/[A-Za-z0-9']+/g) || []).length);
         maxOk = Math.max(2.8, n * 0.85 + 2.0);

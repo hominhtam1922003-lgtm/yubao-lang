@@ -297,8 +297,8 @@ export function buildAudioSourceMap({ root = DEFAULT_ROOT } = {}) {
     }
   }
 
-  // 2. Language manifests (zh, zh/slow-manifest.json, en, ja)
-  for (const lang of ['zh', 'en', 'ja']) {
+  // 2. Language manifests (zh, zh/slow-manifest.json, en, ja, vi)
+  for (const lang of ['zh', 'en', 'ja', 'vi']) {
     const mfPath = path.join(audioDir, lang, 'manifest.json');
     if (fs.existsSync(mfPath)) {
       const mf = JSON.parse(fs.readFileSync(mfPath, 'utf8'));
@@ -333,6 +333,7 @@ export function buildAudioSourceMap({ root = DEFAULT_ROOT } = {}) {
       zhFilesCount: Object.keys(zhEntries).length,
       enFilesCount: allMp3s.filter((r) => r.startsWith('audio/en/')).length,
       jaFilesCount: allMp3s.filter((r) => r.startsWith('audio/ja/')).length,
+      viFilesCount: allMp3s.filter((r) => r.startsWith('audio/vi/')).length,
     },
     unmappedFiles,
     emptyTextFiles,

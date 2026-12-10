@@ -1866,9 +1866,15 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         ? adaptExplanationForAgeBand(stripPhoneticIfHidden(feedback.coach), ageBand)
         : null;
       const deeperNote = adaptedCoach?.deeperVi ?? adaptedFeedbackMsg.deeperVi;
-      const feedbackSpeech = feedback.ok
-        ? `Giỏi lắm! ${adaptedFeedbackMsg.simpleVi}`
-        : `Thử nghe lại nhé! ${adaptedFeedbackMsg.simpleVi}`;
+      const feedbackSpeech = feedback.ungraded
+        ? 'Con đã đọc to rồi. Giỏi lắm!'
+        : feedback.seenRetry
+          ? 'Tốt lắm! Con vừa nhớ thêm từ mới!'
+          : feedback.ok
+            ? q.kind === 'match-pairs'
+              ? 'Tuyệt vời! Bé đã ghép đúng hết tất cả các hình!'
+              : 'Giỏi lắm! Con làm đúng rồi!'
+            : 'Thử nghe lại nhé, con sắp làm được rồi!';
       bar.innerHTML = `
         <div class="feedback-bar-inner">
           <div style="flex:1;min-width:220px;">

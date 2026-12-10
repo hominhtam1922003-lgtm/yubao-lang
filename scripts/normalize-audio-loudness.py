@@ -164,15 +164,23 @@ def process_one(args):
 
 
 def summarize(rows, key):
-    by_grp = {"all": [], "zh": [], "en": [], "ja": []}
-    lufs_grp = {"all": [], "zh": [], "en": [], "ja": []}
+    by_grp = {"all": [], "zh": [], "en": [], "ja": [], "vi": []}
+    lufs_grp = {"all": [], "zh": [], "en": [], "ja": [], "vi": []}
     violations = []
     for r in rows:
         if "error" in r:
             continue
         m = r[key]
         f = r["file"]
-        grp = "en" if f.startswith("audio/en/") else "ja" if f.startswith("audio/ja/") else "zh"
+        grp = (
+            "en"
+            if f.startswith("audio/en/")
+            else "ja"
+            if f.startswith("audio/ja/")
+            else "vi"
+            if f.startswith("audio/vi/")
+            else "zh"
+        )
         by_grp["all"].append(m["active_rms_dbfs"])
         by_grp[grp].append(m["active_rms_dbfs"])
         if m["lufs"] is not None:

@@ -205,6 +205,19 @@ export function validateSpokenSourceText(text, lang = 'zh', options = {}) {
     }
   }
 
+  // Lớp âm giao diện tiếng Việt (`public/audio/vi/`): CẤM lẫn chữ Hán, Kana Nhật, ký hiệu IPA /.../ hoặc mũi tên/gạch nối kỹ thuật
+  if (lang === 'vi') {
+    if (/[\u3400-\u9FFF\uF900-\uFAFF\u3040-\u30FF]/.test(clean)) {
+      errors.push('FOREIGN_CJK_OR_KANA_IN_VI_UI');
+    }
+    if (/\/[^/\s][^/]*\//.test(clean)) {
+      errors.push('RAW_IPA_SLASH_IN_VI_UI');
+    }
+    if (/[→←↔·•—–|=<>[\]{}~^]/.test(clean)) {
+      errors.push('TECHNICAL_SYMBOL_IN_VI_UI');
+    }
+  }
+
   return { ok: errors.length === 0, errors, warnings };
 }
 

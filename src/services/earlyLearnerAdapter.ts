@@ -11,6 +11,8 @@ import type { DuoQuestion } from './duoSessionGenerator';
 import type { LangQuestion } from './langCourseEngine';
 import type { WordItem } from '../types/curriculum';
 import { escapeHtml } from '../utils/html';
+import { audioService } from './audioPlayer';
+import { VI_UI_AUDIO_BY_TEXT } from '../data/viUiAudioManifest';
 
 export const PRESCHOOL_TOUCH_MIN_PX = 76;
 export const PRESCHOOL_MAX_CORE_WORDS = 3;
@@ -220,10 +222,20 @@ export function renderVisualCueTileHtml(meaningVi: string, targetText = '', size
 }
 
 let lastSpokenViPrompt = '';
+let lastSpokenViAudioPath: string | null = null;
+let lastSpokenViMode: 'mp3' | 'vi-tts' | 'blocked-non-vi' | 'none' = 'none';
 let viPromptSpeakCount = 0;
 
 export function getLastSpokenViPrompt(): string {
   return lastSpokenViPrompt;
+}
+
+export function getLastSpokenViAudioPath(): string | null {
+  return lastSpokenViAudioPath;
+}
+
+export function getLastSpokenViMode(): 'mp3' | 'vi-tts' | 'blocked-non-vi' | 'none' {
+  return lastSpokenViMode;
 }
 
 export function getViPromptSpeakCount(): number {
@@ -232,30 +244,177 @@ export function getViPromptSpeakCount(): number {
 
 export function resetViPromptSpeakStatsForTests(): void {
   lastSpokenViPrompt = '';
+  lastSpokenViAudioPath = null;
+  lastSpokenViMode = 'none';
   viPromptSpeakCount = 0;
 }
 
 /**
- * Đọc hướng dẫn / phản hồi tiếng Việt cho trẻ 4–6 tuổi (audio-first — DT2-002).
- * Trả true khi đã kích hoạt phát tiếng (hoặc ghi nhận sự kiện âm thanh an toàn).
+ * Chuẩn hoá chuỗi văn bản trước khi phát tiếng Việt giao diện:
+ * - Gỡ sạch chữ Hán (CJK), Kana Nhật, IPA `/.../`, ngoặc chứa phiên âm Pinyin/Romaji,
+ *   emoji và ký tự kỹ thuật (`→`, `=`, `—`, `·`, `•`, `_`, `|`, `<>`, `[]`) để KHÔNG BAO GIỜ bị đọc kì cục.
+ */
+export function sanitizeVietnameseSpeechText(raw: string): string {
+  if (!raw) return '';
+  let out = raw;
+  // Gỡ ngoặc chứa Pinyin/IPA/chữ ngoại ngữ nhưng giữ nguyên cụm chú thích tiếng Việt thuần
+  out = out.replace(/\(([^)]*)\)/g, (full, inner: string) => {
+    if (
+      /[\u3400-\u9FFF\uF900-\uFAFF\u3040-\u30FF\/āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(inner) ||
+      !/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(inner)
+    ) {
+      return ' ';
+    }
+    return full;
+  });
+  // Gỡ IPA /.../
+  out = out.replace(/\/[^/\s][^/]*\//g, ' ');
+  // Gỡ chữ Hán, Kana, Hangul
+  out = out.replace(/[\u3400-\u9FFF\uF900-\uFAFF\u3040-\u30FF\uAC00-\uD7AF]+/g, ' ');
+  // Gỡ emoji & biểu tượng kỹ thuật
+  out = out.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ');
+  out = out.replace(/[→←↔·•—–|=<>[\]{}~^_*`]+/g, ' ');
+  // Dọn khoảng trắng và dấu câu thừa
+  out = out.replace(/\s+([.,!?;:])/g, '$1').replace(/([.,!?;:])\1+/g, '$1').replace(/\s+/g, ' ').trim();
+  return out;
+}
+
+function normalizeViLookupKey(text: string): string {
+  return text
+    .trim()
+    .toLowerCase()
+    .replace(/[.,!?;:"'“”‘’]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const VI_UI_AUDIO_BY_NORM_KEY: ReadonlyMap<string, string> = new Map(
+  Object.entries(VI_UI_AUDIO_BY_TEXT).map(([text, rel]) => [normalizeViLookupKey(text), rel]),
+);
+
+const REST_LIMIT_AUDIO_BY_MIN: Readonly<Record<number, string>> = {
+  5: 'audio/vi/vi-rest-5m.mp3',
+  8: 'audio/vi/vi-rest-8m.mp3',
+  10: 'audio/vi/vi-rest-10m.mp3',
+  15: 'audio/vi/vi-rest-15m.mp3',
+  20: 'audio/vi/vi-rest-20m.mp3',
+  25: 'audio/vi/vi-rest-25m.mp3',
+  30: 'audio/vi/vi-rest-30m.mp3',
+};
+
+/**
+ * Ánh xạ văn bản giao diện tiếng Việt -> file MP3 chuẩn `vi-VN-HoaiMyNeural` đã kiểm Whisper (`public/audio/vi/`).
+ */
+export function resolveViUiAudioPath(text: string): string | null {
+  const trimmed = text.trim();
+  if (!trimmed) return null;
+  if (VI_UI_AUDIO_BY_TEXT[trimmed]) return VI_UI_AUDIO_BY_TEXT[trimmed];
+
+  const norm = normalizeViLookupKey(trimmed);
+  const directNorm = VI_UI_AUDIO_BY_NORM_KEY.get(norm);
+  if (directNorm) return directNorm;
+
+  // Khớp thông báo nghỉ mắt theo số phút (kể cả biến thể "một chút nhé" hoặc phút tuỳ chỉnh phụ huynh đặt)
+  const restMatch = trimmed.match(/học rất chăm chỉ suốt\s+(\d+)\s+phút/i);
+  if (restMatch) {
+    const mins = Number(restMatch[1]);
+    return REST_LIMIT_AUDIO_BY_MIN[mins] ?? 'audio/vi/vi-rest-generic.mp3';
+  }
+  if (/cho mắt nghỉ ngơi/i.test(trimmed)) {
+    return 'audio/vi/vi-rest-generic.mp3';
+  }
+
+  // Khớp an toàn nếu chuỗi phản hồi động có dính chữ ngoại ngữ sau lời khen/nhắc chuẩn
+  if (/^giỏi lắm/i.test(trimmed)) return 'audio/vi/vi-fb-correct.mp3';
+  if (/^thử chọn lại/i.test(trimmed)) return 'audio/vi/vi-hint-retry.mp3';
+  if (/^thử nghe lại/i.test(trimmed)) return 'audio/vi/vi-fb-wrong.mp3';
+  if (/^tuyệt vời.*ghép đúng/i.test(trimmed)) return 'audio/vi/vi-fb-match-complete.mp3';
+  if (/^hoan hô.*hoàn thành bài học/i.test(trimmed)) return 'audio/vi/vi-praise-complete.mp3';
+  if (/^hoan hô/i.test(trimmed)) return 'audio/vi/vi-praise-short.mp3';
+
+  return null;
+}
+
+/**
+ * Chỉ chọn giọng trình duyệt THỰC SỰ là tiếng Việt (`vi` / `vi-VN`).
+ * Trả `null` nếu thiết bị không có giọng tiếng Việt — TUYỆT ĐỐI không rơi về giọng Anh/Trung/Nhật đọc méo chữ Việt!
+ */
+export function pickVietnameseBrowserVoice(): SpeechSynthesisVoice | null {
+  try {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices();
+    if (!voices || voices.length === 0) return null;
+    const viVoices = voices.filter((v) => /^vi(?:-|_|$)/i.test((v.lang || '').trim()));
+    if (viVoices.length === 0) return null;
+    let best = viVoices[0];
+    let bestScore = -1;
+    for (const v of viVoices) {
+      let score = /^vi[-_]vn$/i.test(v.lang) ? 100 : 50;
+      if (/hoaimy|namminh|an\b|linh|google/i.test(v.name)) score += 35;
+      if (/natural|neural|online/i.test(v.name)) score += 25;
+      if (score > bestScore) {
+        bestScore = score;
+        best = v;
+      }
+    }
+    return best;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Đọc hướng dẫn / phản hồi / câu nhắc tiếng Việt giao diện (audio-first — DT2-002):
+ * 1. Ưu tiên phát MP3 giọng chuẩn `vi-VN-HoaiMyNeural` đã kiểm Whisper (`public/audio/vi/*.mp3`) qua `audioService.play()`.
+ * 2. Chỉ dùng Web Speech API cho câu động chưa có MP3 KHI VÀ CHỈ KHI trình duyệt có giọng `vi` / `vi-VN` thật
+ *    và văn bản đã được làm sạch khỏi chữ Hán/Kana/IPA/ký tự kỹ thuật.
+ * 3. TUYỆT ĐỐI KHÔNG cho giọng Anh/Trung/Nhật mặc định của hệ điều hành đọc tiếng Việt!
  */
 export function speakVietnamesePrompt(text: string): boolean {
-  const clean = text.trim();
-  if (!clean) return false;
+  const raw = text.trim();
+  if (!raw) return false;
+  const clean = sanitizeVietnameseSpeechText(raw) || raw;
   lastSpokenViPrompt = clean;
   viPromptSpeakCount += 1;
-  if (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
+
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     try {
       window.speechSynthesis.cancel();
+    } catch {
+      // ignore cancel error
+    }
+  }
+
+  const mp3Path = resolveViUiAudioPath(raw) ?? resolveViUiAudioPath(clean);
+  if (mp3Path) {
+    lastSpokenViAudioPath = mp3Path;
+    lastSpokenViMode = 'mp3';
+    void audioService.play(mp3Path, 1);
+    return true;
+  }
+
+  lastSpokenViAudioPath = null;
+  if (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined') {
+    const viVoice = pickVietnameseBrowserVoice();
+    if (!viVoice) {
+      // Không có giọng tiếng Việt trên hệ điều hành -> chặn im lặng thay vì để giọng tiếng Anh đọc méo chữ Việt!
+      lastSpokenViMode = 'blocked-non-vi';
+      return true;
+    }
+    try {
       const u = new SpeechSynthesisUtterance(clean);
+      u.voice = viVoice;
       u.lang = 'vi-VN';
       u.rate = 0.92;
       window.speechSynthesis.speak(u);
+      lastSpokenViMode = 'vi-tts';
       return true;
     } catch {
+      lastSpokenViMode = 'blocked-non-vi';
       return true;
     }
   }
+  lastSpokenViMode = 'none';
   return true;
 }
 
