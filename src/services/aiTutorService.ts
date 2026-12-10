@@ -168,7 +168,7 @@ export const AI_SCENARIOS: AiScenario[] = [
   {
     id: 'ja-ramen',
     lang: 'ja',
-    level: 'JLPT N5–N4',
+    level: 'Chặng 1–2',
     titleVi: 'Gọi món ở quán Ramen Kyoto',
     roleVi: 'Chủ quán Ramen niềm nở',
     npcName: 'Chủ quán Kenji (けんじ)',
@@ -199,7 +199,7 @@ export const AI_SCENARIOS: AiScenario[] = [
   {
     id: 'ja-interview',
     lang: 'ja',
-    level: 'JLPT N4–N3',
+    level: 'Chặng 2–3',
     titleVi: 'Phỏng vấn công ty Nhật Bản (Keigo)',
     roleVi: 'Trưởng phòng Nhân sự Tokyo',
     npcName: 'Cô Sakura (さくら)',

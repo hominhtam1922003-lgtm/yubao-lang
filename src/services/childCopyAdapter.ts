@@ -608,8 +608,12 @@ const JARGON_TO_EVERYDAY_RULES: ReadonlyArray<{ rx: RegExp; replace: string }> =
     replace: 'đuôi câu lịch sự',
   },
   {
+    rx: /trợ động từ\s+(has\s*\/\s*have|have\s*\/\s*has|do\s*\/\s*does|did|will|would|can|could)/gi,
+    replace: 'từ đi kèm $1',
+  },
+  {
     rx: /trợ động từ/gi,
-    replace: 'từ đặt kèm sắc thái câu',
+    replace: 'từ đi kèm động từ',
   },
   {
     rx: /trợ từ\s+は/gi,
@@ -832,6 +836,42 @@ const JARGON_TO_EVERYDAY_RULES: ReadonlyArray<{ rx: RegExp; replace: string }> =
   {
     rx: /nguyên mẫu/gi,
     replace: 'giữ nguyên không đổi',
+  },
+  {
+    rx: /Thì Hiện tại hoàn thành/gi,
+    replace: 'Cách nói việc đã làm xong đến nay',
+  },
+  {
+    rx: /Hiện tại hoàn thành/gi,
+    replace: 'cách nói việc đã làm xong đến nay',
+  },
+  {
+    rx: /Thì Hiện tại tiếp diễn/gi,
+    replace: 'Cách nói việc đang diễn ra',
+  },
+  {
+    rx: /Thì Hiện tại đơn/gi,
+    replace: 'Cách nói thói quen hằng ngày',
+  },
+  {
+    rx: /Thì Quá khứ hoàn thành/gi,
+    replace: 'Cách nói việc đã xong trước đó',
+  },
+  {
+    rx: /Thì Quá khứ tiếp diễn/gi,
+    replace: 'Cách nói việc đang diễn ra lúc trước',
+  },
+  {
+    rx: /Thì Quá khứ đơn/gi,
+    replace: 'Cách nói việc đã xảy ra',
+  },
+  {
+    rx: /Thì Tương lai gần/gi,
+    replace: 'Cách nói kế hoạch sắp làm',
+  },
+  {
+    rx: /Thì Tương lai đơn/gi,
+    replace: 'Cách nói việc sẽ làm',
   },
   {
     rx: /Thì tiếp diễn/gi,
@@ -1069,18 +1109,30 @@ function shortenInstructionForBand(text: string, band: '4-6' | '7-11'): string {
  * - `12+`: giữ câu rõ ràng, chỉ bỏ câu thông báo hệ thống khô cứng.
  * - `4-6` & `7-11`: áp bảng viết lại chuẩn (<= 10 từ cho 4-6, <= 14 từ cho 7-11) + lọc sạch thuật ngữ cấm.
  */
+/**
+ * Lỗi 128: Nhóm tuổi 12–17 (`12+`) dùng xưng hô trung tính "Bạn/bạn" thay vì xưng hô trẻ nhỏ "Con/Bé".
+ */
+function normalizeTeenPronouns(text: string): string {
+  return text
+    .replace(/\bBé\b/g, 'Bạn')
+    .replace(/\bbé\b/g, 'bạn')
+    .replace(/\bCon\b/g, 'Bạn')
+    .replace(/\bcon\b/g, 'bạn')
+    .replace(/\bnhé bé\b/gi, 'nhé bạn');
+}
+
 export function adaptInstructionForAgeBand(raw: string, band: AgeBand): string {
   if (!raw) return raw;
   if (band === 'adult') return raw;
 
   if (band === '12+') {
-    // 12+ chỉ làm mềm các câu hệ thống khô cứng (bấm nhanh / thiếu ASR / ghi nhận riêng)
+    // 12+ chỉ làm mềm các câu hệ thống khô cứng (bấm nhanh / thiếu ASR / ghi nhận riêng) và chuẩn hóa xưng hô "bạn" (lỗi 128)
     const sysMatch = CHILD_UI_COPY_REWRITES.find(
       (r) =>
         (r.id === 'UI-28' || r.id === 'UI-29' || r.id === 'UI-30') &&
         r.before.trim().toLowerCase() === raw.trim().toLowerCase(),
     );
-    return sysMatch ? sysMatch.after711 : raw;
+    return normalizeTeenPronouns(sysMatch ? sysMatch.after711 : raw);
   }
 
   const trimmed = raw.trim();
@@ -1191,6 +1243,8 @@ export function adaptExplanationForAgeBand(raw: string, band: AgeBand): AdaptedE
       .replace(/^\s*([\p{L}])/u, (_, ch: string) => ch.toUpperCase())
       .replace(/([.!?]\s+)([\p{L}])/gu, (_, sep: string, ch: string) => `${sep}${ch.toUpperCase()}`)
       .trim();
+  } else if (band === '12+') {
+    simple = normalizeTeenPronouns(simple);
   }
 
   const changed = simple !== trimmed || hadJargon;
@@ -1212,8 +1266,9 @@ export function renderLearnMoreDetailsHtml(
 ): string {
   const clean = (deeperVi ?? '').trim();
   if (!clean || band === '4-6' || band === 'adult') return '';
+  const summaryLabel = band === '12+' ? '📖 Tìm hiểu thêm (giải thích chi tiết)' : '📖 Tìm hiểu thêm (cho ba mẹ &amp; anh chị lớn)';
   return `<details data-child-learn-more style="margin-top:8px;font-size:12.5px;color:var(--ac-ink);background:var(--ac-surface);border:1.5px solid var(--ac-border);border-radius:10px;padding:7px 11px;text-align:left;">
-    <summary style="cursor:pointer;font-weight:700;color:var(--ac-ink);">📖 Tìm hiểu thêm (cho ba mẹ &amp; anh chị lớn)</summary>
+    <summary style="cursor:pointer;font-weight:700;color:var(--ac-ink);">${summaryLabel}</summary>
     <div data-child-learn-more-body style="margin-top:6px;line-height:1.55;color:var(--ac-ink);font-weight:500;">${escapeHtmlFn(clean)}</div>
   </details>`;
 }

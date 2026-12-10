@@ -1247,7 +1247,13 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     const elapsedSec = Math.max(5, Math.round((Date.now() - startedAt) / 1000));
     const minStr = `${Math.floor(elapsedSec / 60)}:${String(elapsedSec % 60).padStart(2, '0')}`;
     const finalBoostMult = getEffectiveBoostMult();
-    const totalXp = Math.max(15, earnedXp + (acc === 100 && skippedCount === 0 && attemptCount > 0 ? 20 * finalBoostMult : 0));
+    // Lỗi 127: XP phân biệt đúng/sai — 0 câu đúng = 0 XP; số XP hiển thị khớp tuyệt đối với XP thực cộng.
+    const plannedXp =
+      correctCount > 0
+        ? earnedXp + (acc === 100 && skippedCount === 0 && attemptCount > 0 ? 20 * finalBoostMult : 0)
+        : 0;
+    let totalXp = plannedXp;
+    let xpDailyCapHit = false;
 
     let placementUnlockedStage = 1;
     let boostUnlocked = false;
@@ -1255,8 +1261,11 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
 
     if (!recordedSummary) {
       recordedSummary = true;
-      confetti({ particleCount: isLegendary ? 110 : 75, spread: 75, origin: { y: 0.65 } });
-      audioService.playSfx('cheer');
+      // Lỗi 115: Chỉ bắn confetti khi người học thực sự làm và trả lời đúng ít nhất 1 câu.
+      if (correctCount > 0) {
+        confetti({ particleCount: isLegendary ? 110 : 75, spread: 75, origin: { y: 0.65 } });
+        audioService.playSfx('cheer');
+      }
 
       const validTopicInCurriculum = curriculum.stages.some((s) => s.topics.some((t) => t.id === topicId));
       const safeLessonIdx = Math.max(1, Math.min(Math.max(1, totalSubLessons), lessonIndex));
@@ -1349,11 +1358,14 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
               : undefined;
       const after = await recordStudyActivity({
         xpEarned: rewardXp,
-        gemsEarned: opts.mode === 'recover-heart' || opts.mode === 'placement' ? 0 : undefined,
+        gemsEarned:
+          opts.mode === 'recover-heart' || opts.mode === 'placement' || rewardXp <= 0 ? 0 : undefined,
         completedLessonId: completedLessonIdForRecord,
         source,
         activityKey,
       });
+      totalXp = Math.max(0, after.xp - before.xp);
+      xpDailyCapHit = rewardXp > 0 && totalXp < rewardXp;
       if (opts.mode !== 'recover-heart' && opts.mode !== 'placement') {
         recordDailyQuestProgress({ lessons: 1, highAcc: acc >= 90 ? 1 : 0 });
       }
@@ -1422,7 +1434,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;">
           <div style="padding:16px 10px;border-radius:16px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.35);">
             <div style="font-size:11.5px;font-weight:800;color:var(--ac-gold-deep);text-transform:uppercase;">Tổng XP ${finalBoostMult > 1 ? '(×2)' : ''}</div>
-            <div style="font-size:26px;font-weight:800;color:var(--ac-ink);margin-top:2px;">+${totalXp}</div>
+            <div data-summary-xp style="font-size:26px;font-weight:800;color:var(--ac-ink);margin-top:2px;">+${totalXp}</div>
+            ${xpDailyCapHit ? `<div data-summary-xp-cap-note style="font-size:10.5px;font-weight:700;color:var(--ac-muted);margin-top:2px;">Đã chạm trần XP hôm nay</div>` : ''}
           </div>
           <div style="padding:16px 10px;border-radius:16px;background:var(--ac-brand-soft);border:1.5px solid rgba(16,185,129,0.35);">
             <div style="font-size:11.5px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;">Chính xác</div>
@@ -1501,8 +1514,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         }
 
         ${
-          showLessonReview && reviewLog.length > 0
-            ? `<div style="margin-top:14px;text-align:left;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;">
+          reviewLog.length > 0
+            ? `<div data-duo-review-panel style="margin-top:14px;text-align:left;display:${showLessonReview ? 'grid' : 'none'};grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;">
                 ${reviewLog
                   .map(
                     (r, i) => `
@@ -1574,9 +1587,15 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       });
     });
 
-    shell.body.querySelector('[data-duo-toggle-review]')?.addEventListener('click', () => {
+    // Lỗi 126: Đóng/mở bảng Xem lại tại chỗ — KHÔNG gọi lại renderSummary() làm mất bài tự tạo câu vừa hoàn thành!
+    shell.body.querySelector<HTMLButtonElement>('[data-duo-toggle-review]')?.addEventListener('click', (ev) => {
       showLessonReview = !showLessonReview;
-      void renderSummary();
+      const btn = ev.currentTarget as HTMLButtonElement | null;
+      if (btn) {
+        btn.textContent = showLessonReview ? 'Ẩn bảng xem lại' : `Xem lại (${reviewLog.length}/${queue.length} câu đã làm)`;
+      }
+      const panel = shell.body.querySelector<HTMLElement>('[data-duo-review-panel]');
+      if (panel) panel.style.display = showLessonReview ? 'grid' : 'none';
     });
   };
 

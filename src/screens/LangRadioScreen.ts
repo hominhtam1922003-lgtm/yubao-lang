@@ -13,7 +13,6 @@ import {
   buildKnownTokenSet,
   evaluateExtensiveListeningCoverage,
   renderExtensiveBadgeHtml,
-  sortForExtensiveListening,
   type ExtensiveListeningEval,
 } from '../services/extensiveListeningCoverage';
 import { loadLangCourse, loadLangProgress, markLangStepDone, recordLangMistake } from '../services/langCourseEngine';
@@ -57,7 +56,8 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
           }),
         );
       }
-      const units = sortForExtensiveListening(rawUnits, (u) => evalMap.get(u.id)!);
+      // Lỗi 110: Giữ thứ tự tập tăng dần (1, 2, 3...) thay vì đảo nhảy số
+      const units = [...rawUnits].sort((a, b) => a.id - b.id);
       body.innerHTML = `
         <div style="margin-bottom:16px;">
           <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Đài Radio & Nhập Vai · ${escapeHtml(course.schoolNameVi)}</h1>
@@ -129,6 +129,9 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
   let pausedAtIdx = -1;
   let autoplayBlockedNotice = false;
   let blindListenCount = 0;
+  let step2RecallDone = false;
+  let step2RecallPicked = '';
+  let step2RecallOk = false;
   let replayCompleted = false;
   let speed: 1 | 0.72 = 1;
   let showTranscript = false;
@@ -241,14 +244,35 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
 
     if (mode === 'radio') {
       const deafAssistMode = getAccessibilityPrefs().deafFriendlyMode;
+      const recallDoneOrExempt = step2RecallDone || deafAssistMode || ep.tracks.length === 0;
       const listenState: ListeningCycleState = {
-        step: showTranscript ? (replayCompleted ? 'replay' : 'diff') : blindListenCount > 0 ? 'dictation' : 'blind',
+        step: showTranscript
+          ? replayCompleted
+            ? 'replay'
+            : 'diff'
+          : blindListenCount > 0 && !recallDoneOrExempt
+            ? 'dictation'
+            : blindListenCount > 0
+              ? 'diff'
+              : 'blind',
         blindListenCount,
         replayCompleted,
         deafAssistMode,
+        dictationPassed: step2RecallDone ? step2RecallOk : undefined,
       };
       const transcriptUnlocked = canRevealListeningTranscript(listenState);
       if (!transcriptUnlocked) showTranscript = false;
+      // Lỗi 117: Bước "2. Phản hồi" trên Radio EN/JA có câu kiểm tra hiểu nhanh có thật thay vì vỏ trống
+      const keyTrack = ep.tracks[0];
+      const recallOptions = keyTrack
+        ? Array.from(
+            new Set([
+              keyTrack.vi,
+              ...ep.tracks.slice(1, 3).map((t) => t.vi),
+              ...unit.words.slice(0, 3).map((w) => w.meaningVi),
+            ].filter(Boolean)),
+          ).slice(0, 3)
+        : [];
       shell.setProgress(playingIdx >= 0 ? 35 : 22);
       shell.body.innerHTML = `
         <section class="ac-question-stage">
@@ -290,6 +314,31 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
           </div>
 
           ${
+            blindListenCount > 0 && !deafAssistMode && recallOptions.length >= 2 && keyTrack
+              ? `<div class="clay-card" data-lrd-step2-recall style="padding:16px 18px;margin-bottom:16px;text-align:left;">
+                   <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;margin-bottom:4px;">Bước 2 · Phản hồi nhanh sau lượt nghe mù</div>
+                   <div style="font-size:14px;font-weight:700;color:var(--ac-ink);margin-bottom:10px;">Câu mở đầu của <strong>${escapeHtml(keyTrack.speaker)}</strong> trong đoạn hội thoại mang ý nào sau đây?</div>
+                   <div style="display:grid;gap:8px;">
+                     ${recallOptions
+                       .map((opt) => {
+                         const picked = step2RecallPicked === opt;
+                         const isRight = step2RecallDone && opt === keyTrack.vi;
+                         return `<button type="button" class="yw-match-card ${isRight ? 'is-correct' : picked && !step2RecallOk ? 'is-wrong' : ''}" data-lrd-recall-pick="${escapeHtml(opt)}" ${step2RecallDone ? 'disabled' : ''} style="min-height:48px;padding:9px 12px;text-align:left;align-items:flex-start;">
+                           <span style="font-size:13.5px;font-weight:700;">${escapeHtml(opt)}</span>
+                         </button>`;
+                       })
+                       .join('')}
+                   </div>
+                   ${
+                     step2RecallDone
+                       ? `<div data-lrd-recall-result style="margin-top:8px;font-size:13px;font-weight:700;color:${step2RecallOk ? 'var(--ac-brand-text)' : 'var(--ac-err-deep)'};">${step2RecallOk ? '✓ Chính xác! Bạn đã sẵn sàng đối chiếu bản chép lời & Nhập vai.' : `Chưa khớp — ý đúng là: "${escapeHtml(keyTrack.vi)}". Bạn hãy mở bản chép lời bên dưới để đối chiếu nhé!`}</div>`
+                       : ''
+                   }
+                 </div>`
+              : ''
+          }
+
+          ${
             showTranscript
               ? `<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:18px;">
                   ${ep.tracks
@@ -326,6 +375,16 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
           return;
         }
         playSeq(pausedAtIdx >= 0 ? pausedAtIdx : 0);
+      });
+      shell.body.querySelectorAll<HTMLElement>('[data-lrd-recall-pick]').forEach((b) => {
+        b.addEventListener('click', () => {
+          if (step2RecallDone || !keyTrack) return;
+          step2RecallPicked = b.dataset.lrdRecallPick ?? '';
+          step2RecallOk = step2RecallPicked === keyTrack.vi;
+          step2RecallDone = true;
+          audioService.playSfx(step2RecallOk ? 'ok' : 'err');
+          render();
+        });
       });
       shell.body.querySelector('[data-lrd-stop]')?.addEventListener('click', () => {
         stopLangSpeech();

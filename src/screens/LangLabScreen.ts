@@ -3,8 +3,11 @@ import { renderLangAppShell } from '../components/LangShell';
 import { mountShadowingWaveformOverlay } from '../components/ShadowingWaveformOverlay';
 import {
   buildUnambiguousIpaQuizOptions,
+  ENGLISH_CONDITIONALS,
   ENGLISH_CORE_TENSES,
+  ENGLISH_IRREGULAR_US_UK_NOTES,
   ENGLISH_IRREGULAR_VERBS,
+  formatEnIpaForAccent,
   getEnglishIpaGroups,
   VIETNAMESE_EN_TRAPS,
 } from '../data/lang/englishIpaData';
@@ -197,12 +200,12 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border-radius:14px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">
                         <button type="button" class="yw-match-card" data-speak-en="${escapeHtml(p.a)}" style="min-height:66px;padding:8px;">
                           <span style="font-size:17px;font-weight:800;">${escapeHtml(p.a)}</span>
-                          <span class="ipa-text" style="font-size:13px;color:var(--ac-brand-text);">${escapeHtml(p.aIpa)}</span>
+                          <span class="ipa-text" style="font-size:13px;color:var(--ac-brand-text);">${escapeHtml(formatEnIpaForAccent(p.aIpa, enAccent, p.a))}</span>
                           <span style="font-size:12px;color:var(--ac-muted);">${escapeHtml(p.aVi)}</span>
                         </button>
                         <button type="button" class="yw-match-card" data-speak-en="${escapeHtml(p.b)}" style="min-height:66px;padding:8px;">
                           <span style="font-size:17px;font-weight:800;">${escapeHtml(p.b)}</span>
-                          <span class="ipa-text" style="font-size:13px;color:#E11D48;">${escapeHtml(p.bIpa)}</span>
+                          <span class="ipa-text" style="font-size:13px;color:#E11D48;">${escapeHtml(formatEnIpaForAccent(p.bIpa, enAccent, p.b))}</span>
                           <span style="font-size:12px;color:var(--ac-muted);">${escapeHtml(p.bVi)}</span>
                         </button>
                       </div>
@@ -233,17 +236,43 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
               ).join('')}
             </div>
           </section>
+          <section class="clay-card" data-en-conditionals-section style="padding:18px;margin-bottom:16px;">
+            <h2 style="margin:0 0 4px;font-size:17px;color:var(--ac-ink);">4 Loại Câu Điều Kiện (Conditionals — không phải thì)</h2>
+            <p style="margin:0 0 12px;font-size:13px;color:var(--ac-muted);">Câu điều kiện là cấu trúc giả thiết (If...), tách riêng khỏi 8 thì động từ ở trên.</p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px;">
+              ${ENGLISH_CONDITIONALS.map(
+                (c) => `
+                <button type="button" class="yw-match-card" data-speak-en="${escapeHtml(c.example)}" style="align-items:flex-start;text-align:left;padding:13px 15px;">
+                  <span style="font-size:14.5px;font-weight:800;color:var(--ac-ink);">${escapeHtml(c.name)}</span>
+                  <span style="font-size:13px;font-weight:800;color:var(--ac-brand-text);">${escapeHtml(c.formula)}</span>
+                  <span style="font-size:12.5px;color:var(--ac-muted);">${escapeHtml(c.whenVi)}</span>
+                  <span style="font-size:13.5px;font-weight:700;color:var(--ac-ink-2);margin-top:4px;">“${escapeHtml(c.example)}”</span>
+                  <span style="font-size:12px;color:var(--ac-muted);">${escapeHtml(c.exampleVi)}</span>
+                </button>
+              `,
+              ).join('')}
+            </div>
+          </section>
           <section class="clay-card" style="padding:18px;">
             <h2 style="margin:0 0 12px;font-size:17px;color:var(--ac-ink);">20 Động Từ Bất Quy Tắc Hay Dùng Nhất (V1 · V2 · V3)</h2>
             <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;">
               ${ENGLISH_IRREGULAR_VERBS.map(
                 (v) => `
-                <button type="button" class="yw-match-card" data-speak-en="${escapeHtml(`${v.v1}, ${v.v2.split('/')[0]}, ${v.v3.split('/')[0]}`)}" style="align-items:flex-start;text-align:left;padding:10px 13px;min-height:60px;">
+                <button type="button" class="yw-match-card" data-speak-en="${escapeHtml(`${v.v1}, ${v.v2.split('/')[0]}, ${v.v3.split('/')[0].replace(/\s*\(US\)/i, '')}`)}" style="align-items:flex-start;text-align:left;padding:10px 13px;min-height:60px;">
                   <span style="font-size:14.5px;font-weight:800;color:var(--ac-brand-text);">${escapeHtml(v.v1)} → ${escapeHtml(v.v2)} → ${escapeHtml(v.v3)}</span>
                   <span style="font-size:12.5px;color:var(--ac-muted);">${escapeHtml(v.vi)}</span>
+                  ${v.accentNoteVi ? `<span style="font-size:11.5px;color:var(--ac-ink-2);margin-top:2px;">🌐 ${escapeHtml(v.accentNoteVi)}</span>` : ''}
                 </button>
               `,
               ).join('')}
+            </div>
+            <div data-en-irregular-us-uk style="margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--ac-surface-soft);border:1px solid var(--ac-border);">
+              <div style="font-size:13px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">🌐 Khác biệt Anh–Mỹ (US) vs Anh–Anh (UK) hay gặp ở động từ bất quy tắc:</div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;font-size:12px;color:var(--ac-ink-2);">
+                ${ENGLISH_IRREGULAR_US_UK_NOTES.map(
+                  (n) => `<div><strong>${escapeHtml(n.verb)}</strong> (${escapeHtml(n.vi)}): US <em>${escapeHtml(n.us)}</em> · UK <em>${escapeHtml(n.uk)}</em></div>`,
+                ).join('')}
+              </div>
             </div>
           </section>
         `;
@@ -303,7 +332,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
           <section class="clay-card" data-en-final-consonant-drill style="padding:20px;margin-bottom:16px;">
             <div style="margin-bottom:10px;">
               <h2 style="margin:0 0 4px;font-size:18px;color:var(--ac-ink);">Drill L1 Người Việt: Giữ âm cuối tiếng Anh (5 họ phụ âm)</h2>
-              <div style="font-size:13px;color:var(--ac-muted);">Bước 1: Nghe phân biệt âm cuối (ẩn mặt chữ) → Bước 2: Đọc nhại Shadowing kiểm tra vùng 30% cuối từ trên sóng âm.</div>
+              <div style="font-size:13px;color:var(--ac-muted);">Bước 1: Nghe phân biệt âm cuối (ẩn phiên âm IPA trước khi chọn) → Bước 2: Đọc nhại Shadowing kiểm tra vùng 30% cuối từ trên sóng âm.</div>
             </div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">
               <button type="button" class="btn btn-sm ${fcFamily === 'all' ? 'btn-comm' : 'btn-soft'}" data-en-fc-fam="all">Tất cả 5 họ</button>
@@ -345,7 +374,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                             return `
                               <button type="button" class="yw-match-card ${cls}" data-en-fc-pick="${escapeHtml(opt.wordId)}" ${fcAns ? 'disabled' : ''} style="padding:10px 12px;">
                                 <span lang="en" style="font-size:18px;font-weight:800;">${escapeHtml(opt.text)}</span>
-                                ${fcAns ? `<span class="ipa-text" style="font-size:12.5px;color:var(--ac-brand-text);">${escapeHtml(opt.phonetic)} · ${escapeHtml(opt.finalPhoneme)}</span>` : ''}
+                                ${fcAns ? `<span class="ipa-text" style="font-size:12.5px;color:var(--ac-brand-text);">${escapeHtml(formatEnIpaForAccent(opt.phonetic, enAccent, opt.text))} · ${escapeHtml(opt.finalPhoneme)}</span>` : ''}
                                 <span style="font-size:12px;color:var(--ac-muted);">${escapeHtml(opt.meaningVi)}</span>
                               </button>
                             `;
@@ -356,7 +385,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
                         fcAns
                           ? `<div data-en-fc-feedback style="padding:11px 13px;border-radius:12px;background:${fcAns.ok ? 'var(--ac-brand-soft)' : 'var(--ac-err-soft)'};margin-bottom:10px;">
                               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
-                                <strong style="font-size:14px;color:var(--ac-ink);">${fcAns.ok ? 'Chuẩn xác!' : 'Đáp án đúng:'} ${escapeHtml(cur.target.text)} (${escapeHtml(cur.target.phonetic)}) · âm cuối ${escapeHtml(cur.target.finalPhoneme)}</strong>
+                                <strong style="font-size:14px;color:var(--ac-ink);">${fcAns.ok ? 'Chuẩn xác!' : 'Đáp án đúng:'} ${escapeHtml(cur.target.text)} (${escapeHtml(formatEnIpaForAccent(cur.target.phonetic, enAccent, cur.target.text))}) · âm cuối ${escapeHtml(cur.target.finalPhoneme)}</strong>
                                 <button type="button" class="btn btn-sm btn-comm" data-en-fc-next>${fcIdx + 1 >= fcQuestions.length ? 'Hoàn thành' : 'Câu tiếp →'}</button>
                               </div>
                               <div style="font-size:12.5px;color:var(--ac-ink-2);">💡 ${escapeHtml(cur.tipVi)}</div>
@@ -402,7 +431,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
           <button type="button" class="btn btn-sm ${tab === 'ipa' ? 'btn-comm' : 'btn-soft'}" data-ipa-tab="ipa">1. Đủ 44 âm IPA</button>
           <button type="button" class="btn btn-sm ${tab === 'traps' ? 'btn-comm' : 'btn-soft'}" data-ipa-tab="traps">2. Bẫy phát âm Việt–Anh</button>
-          <button type="button" class="btn btn-sm ${tab === 'tenses' ? 'btn-comm' : 'btn-soft'}" data-ipa-tab="tenses">3. 8 Thì & Bất quy tắc</button>
+          <button type="button" class="btn btn-sm ${tab === 'tenses' ? 'btn-comm' : 'btn-soft'}" data-ipa-tab="tenses">3. 8 Thì, Điều kiện & Bất quy tắc</button>
           <button type="button" class="btn btn-sm ${tab === 'quiz' ? 'btn-comm' : 'btn-soft'}" data-ipa-tab="quiz">4. Luyện tai 8 câu</button>
           <button type="button" class="btn btn-sm ${tab === 'final-consonants' ? 'btn-comm' : 'btn-soft'}" data-ipa-tab="final-consonants">5. Giữ âm cuối</button>
         </div>
@@ -485,7 +514,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
       body.querySelector('[data-ipa-qnext]')?.addEventListener('click', () => {
         if (qIdx + 1 >= quizItems.length) {
           qDone = true;
-          confetti({ particleCount: 60, spread: 70, origin: { y: 0.65 } });
+          if (qScore > 0) confetti({ particleCount: 60, spread: 70, origin: { y: 0.65 } });
           void recordStudyActivity({
             xpEarned: qScore > 0 ? Math.max(15, qScore * 5) : 0,
             gemsEarned: qScore > 0 ? undefined : 0,
@@ -961,7 +990,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
       body.querySelector('[data-kana-qnext]')?.addEventListener('click', () => {
         if (qIdx + 1 >= quizItems.length) {
           qDone = true;
-          confetti({ particleCount: 60, spread: 70, origin: { y: 0.65 } });
+          if (qScore > 0) confetti({ particleCount: 60, spread: 70, origin: { y: 0.65 } });
           void recordStudyActivity({
             xpEarned: qScore > 0 ? Math.max(15, qScore * 4) : 0,
             gemsEarned: qScore > 0 ? undefined : 0,
@@ -1181,7 +1210,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
       body.querySelector('[data-kj-qnext]')?.addEventListener('click', () => {
         if (kjQIdx + 1 >= kjQuiz.length) {
           kjQDone = true;
-          confetti({ particleCount: 65, spread: 72, origin: { y: 0.65 } });
+          if (kjQScore > 0) confetti({ particleCount: 65, spread: 72, origin: { y: 0.65 } });
           void recordStudyActivity({
             xpEarned: kjQScore > 0 ? Math.max(15, kjQScore * 5) : 0,
             gemsEarned: kjQScore > 0 ? undefined : 0,

@@ -745,7 +745,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                                    .join('')}
                                </div>
                                <a href="#/${lang}/lesson/${n.unitId}/${chosenMicro.stepIndex}" class="btn btn-comm" style="width:100%;box-sizing:border-box;background:${course.accentColor};border-color:${course.accentColor};border-bottom-color:${course.accentDeep};">
-                                 ${doneSet.has(`u${n.unitId}:s${chosenMicro.stepIndex}`) ? `Ôn lại Phần ${chosenMicro.stepIndex} (+15 XP)` : `Bắt đầu Phần ${chosenMicro.stepIndex} (+25 XP) →`}
+                                 ${doneSet.has(`u${n.unitId}:s${chosenMicro.stepIndex}`) ? `Ôn lại Phần ${chosenMicro.stepIndex} (nhận XP theo độ chính xác)` : `Bắt đầu Phần ${chosenMicro.stepIndex} (thưởng XP theo độ chính xác) →`}
                                </a>
                              </div>`
                           : '';

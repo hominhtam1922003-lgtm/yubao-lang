@@ -101,28 +101,17 @@ export function extractWaveformPeaks64(pcm: Float32Array): {
   };
 }
 
-/** Dựng đường bao mẫu 64 cột cân đối khi chưa có manifest `peaks-s*.json` offline hoặc tệp chưa khớp kho. */
-function buildFallbackReferencePeaks(text: string): number[] {
-  let hash = 17;
-  for (const ch of text) hash = (hash * 31 + ch.charCodeAt(0)) % 997;
-  return Array.from({ length: WAVEFORM_BAR_COUNT }, (_, i) => {
-    const u = i / (WAVEFORM_BAR_COUNT - 1);
-    const env = Math.sin(Math.PI * u);
-    const mod = 0.62 + 0.38 * Math.abs(Math.sin(u * Math.PI * (2 + (hash % 3)) + (hash % 7)));
-    return Math.max(8, Math.min(98, Math.round(env * mod * 96)));
-  });
-}
-
 export function mountShadowingWaveformOverlay(
   host: HTMLElement,
   opts: ShadowingWaveformOverlayOptions,
 ): () => void {
-  let peaksSource: 'provided' | 'manifest' | 'fallback' =
-    opts.referencePeaks64 && opts.referencePeaks64.length === WAVEFORM_BAR_COUNT ? 'provided' : 'fallback';
-  let refPeaks: number[] =
+  // Lỗi 105: TUYỆT ĐỐI không dựng sóng sine giả giống hệt mọi câu khi thiếu manifest sóng thật — chỉ vẽ sóng mẫu từ dữ liệu audio thật!
+  let peaksSource: 'provided' | 'manifest' | 'none' =
+    opts.referencePeaks64 && opts.referencePeaks64.length === WAVEFORM_BAR_COUNT ? 'provided' : 'none';
+  let refPeaks: number[] | null =
     peaksSource === 'provided' && opts.referencePeaks64
       ? opts.referencePeaks64.map((v) => Math.max(0, Math.min(100, Math.round(v))))
-      : buildFallbackReferencePeaks(opts.targetText);
+      : null;
 
   const recorder: ShadowRecorder = (opts.recorderFactory ?? createShadowRecorder)({
     captureMode: 'speech',
@@ -230,12 +219,14 @@ export function mountShadowingWaveformOverlay(
     const tailW = tailFrac > 0 ? Number((svgW * tailFrac).toFixed(1)) : 0;
 
     const refBars = refPeaks
-      .map((val, i) => {
-        const h = Math.max(2, Math.round((val / 100) * maxBarH));
-        const x = Number((i * stepX + 0.7).toFixed(1));
-        return `<rect data-wf-ref-bar="${i}" x="${x}" y="${midY - h - 1}" width="${barW.toFixed(1)}" height="${h}" rx="1.2" fill="#0F766E" fill-opacity="0.72"/>`;
-      })
-      .join('');
+      ? refPeaks
+          .map((val, i) => {
+            const h = Math.max(2, Math.round((val / 100) * maxBarH));
+            const x = Number((i * stepX + 0.7).toFixed(1));
+            return `<rect data-wf-ref-bar="${i}" x="${x}" y="${midY - h - 1}" width="${barW.toFixed(1)}" height="${h}" rx="1.2" fill="#0F766E" fill-opacity="0.72"/>`;
+          })
+          .join('')
+      : '';
 
     const learnerBars = learnerPeaks
       ? learnerPeaks
@@ -273,6 +264,11 @@ export function mountShadowingWaveformOverlay(
             ${refBars}
             ${learnerBars}
           </svg>
+          ${
+            !refPeaks
+              ? `<div data-wf-no-ref-notice style="font-size:11.5px;color:var(--ac-muted);font-weight:600;margin-top:4px;">Chưa có dữ liệu sóng mẫu từ audio gốc cho câu này — hãy bấm Nghe mẫu để so nhịp trực tiếp bằng tai.</div>`
+              : ''
+          }
           ${tailFrac > 0 ? `<div style="font-size:11px;color:var(--ac-gold-deep, #B45309);font-weight:700;margin-top:4px;text-align:right;">Vùng tô vàng: 30% cuối từ — kiểm tra xem sóng giọng mình có giữ rõ âm cuối không!</div>` : ''}
         </div>
 
@@ -330,7 +326,7 @@ export function mountShadowingWaveformOverlay(
   };
 
   render();
-  if (peaksSource === 'fallback' && opts.audio) {
+  if (peaksSource === 'none' && opts.audio) {
     void loadReferencePeaks64(opts.lang, opts.audio).then((loaded) => {
       if (disposed || !loaded) return;
       refPeaks = loaded;

@@ -7,7 +7,6 @@ import {
   buildKnownTokenSet,
   evaluateExtensiveListeningCoverage,
   renderExtensiveBadgeHtml,
-  sortForExtensiveListening,
   type ExtensiveListeningEval,
 } from '../services/extensiveListeningCoverage';
 import { loadLangCourse, loadLangProgress, markLangStepDone, recordLangMistake } from '../services/langCourseEngine';
@@ -51,7 +50,8 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
           }),
         );
       }
-      const units = sortForExtensiveListening(rawUnits, (u) => evalMap.get(u.id)!);
+      // Lỗi 110: Giữ nguyên thứ tự chủ đề tăng dần (1, 2, 3...) thay vì đảo nhảy số
+      const units = [...rawUnits].sort((a, b) => a.id - b.id);
       body.innerHTML = `
         <div style="margin-bottom:16px;">
           <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Truyện Tương Tác · ${escapeHtml(course.schoolNameVi)}</h1>
@@ -121,7 +121,7 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
   let revealedLines = 1;
   let showVi = false;
   let showFuri = getJapaneseFuriganaEnabled();
-  const qAns = new Map<string, { picked: number; ok: boolean }>();
+  const qAns = new Map<string, { picked: number; ok: boolean; wrongPicks: number[] }>();
   let done = false;
   let recorded = false;
   let coinsDelta = 0;
@@ -176,7 +176,8 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
     }
 
     const linesDone = revealedLines >= story.lines.length;
-    const allQDone = story.questions.every((q) => qAns.has(q.id));
+    // Bug 140: Chỉ cho phép hoàn thành truyện khi đã trả lời ĐÚNG toàn bộ câu hỏi hiểu ý (trả lời sai phải chọn lại!)
+    const allQDone = story.questions.every((q) => qAns.get(q.id)?.ok === true);
 
     shell.body.innerHTML = `
       <div class="ac-question-stage">
@@ -232,15 +233,19 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
                         <div style="display:flex;flex-direction:column;gap:8px;">
                           ${shuffledOpts
                             .map(
-                              ({ opt, origIdx }) => `
-                              <button type="button" class="yw-match-card ${ans && origIdx === q.answer ? 'is-correct' : ans && ans.picked === origIdx && !ans.ok ? 'is-wrong' : ''}" data-lst-q="${escapeHtml(q.id)}" data-lst-o="${origIdx}" ${ans ? 'disabled' : ''}>
+                              ({ opt, origIdx }) => {
+                                const isSolved = Boolean(ans?.ok);
+                                const isWrongPick = Boolean(ans?.wrongPicks.includes(origIdx));
+                                return `
+                              <button type="button" class="yw-match-card ${isSolved && origIdx === q.answer ? 'is-correct' : isWrongPick ? 'is-wrong' : ''}" data-lst-q="${escapeHtml(q.id)}" data-lst-o="${origIdx}" ${isSolved || isWrongPick ? 'disabled' : ''}>
                                 <span style="font-size:15px;">${escapeHtml(opt)}</span>
                               </button>
-                            `,
+                            `;
+                              },
                             )
                             .join('')}
                         </div>
-                        ${ans ? `<div style="margin-top:10px;font-size:13.5px;font-weight:700;color:${ans.ok ? 'var(--ac-brand-text)' : 'var(--ac-err-deep)'};">${ans.ok ? 'Chuẩn xác!' : 'Giải thích:'} ${escapeHtml(q.explainVi)}</div>` : ''}
+                        ${ans ? `<div style="margin-top:10px;font-size:13.5px;font-weight:700;color:${ans.ok ? 'var(--ac-brand-text)' : 'var(--ac-err-deep)'};">${ans.ok ? `Chuẩn xác! ${escapeHtml(q.explainVi)}` : 'Chưa đúng — hãy đọc lại lời thoại phía trên và chọn lại đáp án đúng nhé!'}</div>` : ''}
                       </article>
                     `;
                   })
@@ -290,14 +295,17 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
         const qid = b.dataset.lstQ ?? '';
         const oi = Number(b.dataset.lstO);
         const q = story.questions.find((x) => x.id === qid);
-        if (!q || qAns.has(qid)) return;
+        const prev = qAns.get(qid);
+        if (!q || prev?.ok) return;
         const ok = oi === q.answer;
         audioService.playSfx(ok ? 'ok' : 'err');
+        const wrongPicks = prev ? [...prev.wrongPicks] : [];
         if (!ok) {
+          if (!wrongPicks.includes(oi)) wrongPicks.push(oi);
           const w = unit.words[0];
           if (w) recordLangMistake(lang, w);
         }
-        qAns.set(qid, { picked: oi, ok });
+        qAns.set(qid, { picked: oi, ok, wrongPicks });
         render();
       });
     });

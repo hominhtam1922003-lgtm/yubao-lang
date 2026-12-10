@@ -442,6 +442,22 @@ function buildZhMockQuestions(
       seenLabel.add(normKey(label));
       uniqChoices.push(c);
     }
+    // Lỗi 122: Mọi câu ngữ pháp thi thử PHẢI có đủ 4 đáp án riêng biệt (bù phương án nhiễu cùng chặng nếu mẫu chỉ có 3 choices).
+    if (uniqChoices.length < 4) {
+      const fillerPool = shuffleWithSeed(
+        safeWords.filter((w) => w.hanzi.trim() && !seenVal.has(w.hanzi.trim())),
+        seed + 331 + i * 19,
+      );
+      for (const fw of fillerPool) {
+        if (uniqChoices.length >= 4) break;
+        const val = fw.hanzi.trim();
+        const label = stage <= 2 ? `${val} (${fw.pinyin})` : val;
+        if (!val || seenVal.has(val) || seenLabel.has(normKey(label))) continue;
+        seenVal.add(val);
+        seenLabel.add(normKey(label));
+        uniqChoices.push({ hanzi: val, pinyin: fw.pinyin, vi: fw.meaningVi });
+      }
+    }
     out.push({
       id: `mock-zh-g-${stage}-${i}`,
       section: 'Ngữ pháp',
@@ -718,6 +734,20 @@ function buildLangMockQuestions(
       if (!k || seen.has(k)) continue;
       seen.add(k);
       uniqChoices.push(c);
+    }
+    // Lỗi 122: Mọi câu ngữ pháp thi thử EN/JA PHẢI có đủ 4 đáp án riêng biệt (bù từ cùng chặng nếu mẫu gốc chỉ có 3 choices).
+    if (uniqChoices.length < 4) {
+      const fillerPool = shuffleWithSeed(
+        safeWords.filter((w) => w.text.trim() && !seen.has(normKey(w.text))),
+        seed + 347 + i * 23,
+      );
+      for (const fw of fillerPool) {
+        if (uniqChoices.length >= 4) break;
+        const k = normKey(fw.text);
+        if (!k || seen.has(k)) continue;
+        seen.add(k);
+        uniqChoices.push({ text: fw.text.trim(), sub: fw.reading, vi: fw.meaningVi });
+      }
     }
     out.push({
       id: `mock-${lang}-g-${stage}-${i}`,

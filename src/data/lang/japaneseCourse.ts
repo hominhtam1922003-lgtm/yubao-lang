@@ -1176,7 +1176,7 @@ const JAPANESE_UNITS: LangUnit[] = [
     },
     radio: {
       unitId: 13,
-      title: 'Radio Tập 13 · Hành trình chinh phục JLPT N3',
+      title: 'Radio Tập 13 · Hành trình chinh phục Chặng 3 tiếng Nhật',
       subtitleVi: 'Luyện nghe chia sẻ phương pháp học tiếng Nhật bền vững',
       tracks: [
         { speaker: 'Host', target: 'N3合格の秘訣は何ですか。', reading: 'えぬさんごうかくのひけつはなんですか。', vi: 'Bí quyết đỗ N3 là gì vậy?' },

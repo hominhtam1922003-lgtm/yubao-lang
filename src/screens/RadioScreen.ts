@@ -28,7 +28,6 @@ import {
   buildKnownTokenSet,
   evaluateExtensiveListeningCoverage,
   renderExtensiveBadgeHtml,
-  sortForExtensiveListening,
   type ExtensiveListeningEval,
 } from '../services/extensiveListeningCoverage';
 import { recordDailyQuestProgress } from '../services/langProgressStore';
@@ -161,7 +160,8 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
           }),
         );
       }
-      const sortedTopics = sortForExtensiveListening(stage.topics, (t) => evalMap.get(t.id)!);
+      // Lỗi 110: Giữ thứ tự chủ đề tăng dần trên thư viện Radio
+      const sortedTopics = [...stage.topics].sort((a, b) => a.id - b.id);
       body.innerHTML = `
         <div style="margin-bottom:16px;">
           <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Đài Radio & Nhập Vai Thực Chiến</h1>
@@ -240,10 +240,19 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
     if (!wordByHanzi.has(w.hanzi)) wordByHanzi.set(w.hanzi, w);
   }
   const topicLessons = stageLessons.filter((l) => l.topicId === topicId);
-  const listenLesson = topicLessons.find((l) => l.listeningTracks && l.listeningTracks.length > 0) ?? topicLessons.find((l) => l.type === 'nghe');
+  const topicWords = stageWords.filter((w) => w.topicId === topicId);
   const gtLesson = topicLessons.find((l) => l.roleplay && l.roleplay.length > 0) ?? topicLessons.find((l) => l.type === 'giao-tiep');
 
-  const tracks = listenLesson?.listeningTracks ?? [];
+  // Lỗi 118: Gom đủ toàn bộ lượt thoại từ mọi bài nghe trong chủ đề (không chỉ bài đầu tiên) để bản chép lời không thiếu lượt thoại
+  const seenTrackText = new Set<string>();
+  const tracks = topicLessons
+    .flatMap((l) => l.listeningTracks ?? [])
+    .filter((tr) => {
+      const k = `${tr.speaker ?? ''}|${(tr.hanzi ?? '').trim()}`;
+      if (!tr.hanzi?.trim() || seenTrackText.has(k)) return false;
+      seenTrackText.add(k);
+      return true;
+    });
   const dictationExercises = extractDictationExercisesFromLessons(topicLessons);
   const missingDictationTokens = dictationExercises.some((ex) =>
     (ex.tiles ?? []).some((tok) => tok && !wordByHanzi.has(tok)),

@@ -709,7 +709,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
     body.querySelector('[data-hl-asm-next]')?.addEventListener('click', async () => {
       if (asmIdx + 1 >= asmQuiz.length) {
         asmDone = true;
-        confetti({ particleCount: 60, spread: 65, origin: { y: 0.65 } });
+        if (asmScore > 0) confetti({ particleCount: 60, spread: 65, origin: { y: 0.65 } });
         const before = await ensureProgress();
         const after = await recordStudyActivity({
           xpEarned: asmScore > 0 ? Math.max(15, asmScore * 6) : 0,

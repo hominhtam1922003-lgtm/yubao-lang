@@ -8,6 +8,7 @@ import { escapeHtml } from '../utils/html';
 import type { CurriculumTrack } from './db';
 import type { PrereqMapFile } from './prereqGraph';
 import { hydrateReadingWithRealKnownPercent } from './readingCoverage';
+import { resolveSafeTrackForSettings } from './ageBandPolicy';
 import { ensureSettings } from './srsEngine';
 
 export class ContentLoadError extends Error {
@@ -122,10 +123,10 @@ const cache = {
   wordIndex: new Map<string, WordItem>(),
 };
 
-/** Tầng giáo trình hiện hành của người học (settings.track). */
+/** Tầng giáo trình hiện hành của người học — luôn chặn tầng BCT công sở với nhóm dưới 18 tuổi (4-6, 7-11, 12+) (lỗi 112). */
 export async function currentTrack(): Promise<CurriculumTrack> {
   const settings = await ensureSettings().catch(() => null);
-  return settings?.track ?? 'co-ban';
+  return resolveSafeTrackForSettings(settings?.track ?? 'co-ban', settings ?? undefined);
 }
 
 /**

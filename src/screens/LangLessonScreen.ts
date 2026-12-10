@@ -12,6 +12,7 @@ import { requestVoiceCloudGate } from '../components/VoiceConsentModal';
 import { parseHashRoute } from '../router';
 import { getAccessibilityPrefs } from '../services/accessibilityPrefs';
 import type { LangCode, LangUnit, LangVocabItem } from '../data/lang/langTypes';
+import { formatEnIpaForAccent } from '../data/lang/englishIpaData';
 import {
   getAgeBandPolicy,
   isChildAgeBand,
@@ -186,6 +187,12 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
   const agePolicy = getAgeBandPolicy(ageBand);
   const isPreschool = ageBand === '4-6';
   const isChildProfile = isChildAgeBand(ageBand);
+  const activeEnAccent = getEnglishAccent();
+  const formatDisplayPhonetic = (ph: string | undefined, refText?: string): string => {
+    const clean = String(ph ?? '').trim();
+    if (!clean) return '';
+    return lang === 'en' ? formatEnIpaForAccent(clean, activeEnAccent, refText) : clean;
+  };
   let unit: LangUnit = course.units[0];
   let stageExtraWords: LangVocabItem[] = [];
   if (opts.mode === 'unit' || opts.mode === 'legendary') {
@@ -1077,13 +1084,22 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     const elapsedSec = Math.max(5, Math.round((Date.now() - startedAt) / 1000));
     const minStr = `${Math.floor(elapsedSec / 60)}:${String(elapsedSec % 60).padStart(2, '0')}`;
     const finalBoostMult = getEffectiveBoostMult();
-    const totalXp = Math.max(25, earnedXp + (acc === 100 && skippedCount === 0 && attemptCount > 0 ? 15 * finalBoostMult : 0));
+    // Lỗi 127: XP phân biệt rõ đúng/sai — 0 câu đúng = 0 XP; số XP hiển thị khớp tuyệt đối với XP thực cộng.
+    const plannedXp =
+      correctCount > 0
+        ? earnedXp + (acc === 100 && skippedCount === 0 && attemptCount > 0 ? 15 * finalBoostMult : 0)
+        : 0;
+    let totalXp = plannedXp;
+    let xpDailyCapHit = false;
     let coinsDelta = 0;
 
     if (!recordedSummary) {
       recordedSummary = true;
-      confetti({ particleCount: 75, spread: 75, origin: { y: 0.65 } });
-      audioService.playSfx('cheer');
+      // Lỗi 115: Chỉ bắn confetti khi người học thực sự làm và trả lời đúng ít nhất 1 câu.
+      if (correctCount > 0) {
+        confetti({ particleCount: 75, spread: 75, origin: { y: 0.65 } });
+        audioService.playSfx('cheer');
+      }
       if (opts.mode === 'unit') {
         markLangStepDone(lang, `u${unit.id}:s${stepIndex}`);
         void recordUnitCompletedAt(`${lang}:u${unit.id}`).catch(() => {});
@@ -1147,10 +1163,13 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
             : totalXp;
       const after = await recordStudyActivity({
         xpEarned: rewardXp,
-        gemsEarned: opts.mode === 'recover-heart' || opts.mode === 'placement' ? 0 : undefined,
+        gemsEarned:
+          opts.mode === 'recover-heart' || opts.mode === 'placement' || rewardXp <= 0 ? 0 : undefined,
         source,
         activityKey,
       });
+      totalXp = Math.max(0, after.xp - before.xp);
+      xpDailyCapHit = rewardXp > 0 && totalXp < rewardXp;
       coinsDelta = Math.max(0, getGems(after) - getGems(before));
     }
 
@@ -1192,7 +1211,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;">
           <div style="padding:15px 10px;border-radius:16px;background:var(--ac-gold-soft);border:1.5px solid rgba(245,158,11,0.35);">
             <div style="font-size:11.5px;font-weight:800;color:var(--ac-gold-deep);">TỔNG XP ${finalBoostMult > 1 ? '(×2)' : ''}</div>
-            <div style="font-size:25px;font-weight:800;color:var(--ac-ink);">+${totalXp}</div>
+            <div data-summary-xp style="font-size:25px;font-weight:800;color:var(--ac-ink);">+${totalXp}</div>
+            ${xpDailyCapHit ? `<div data-summary-xp-cap-note style="font-size:10.5px;font-weight:700;color:var(--ac-muted);margin-top:2px;">Đã chạm trần XP hôm nay</div>` : ''}
           </div>
           <div style="padding:15px 10px;border-radius:16px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);">
             <div style="font-size:11.5px;font-weight:800;color:var(--ac-brand-text);">CHÍNH XÁC</div>
@@ -1255,8 +1275,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         }
 
         ${
-          showLessonReview && reviewLog.length > 0
-            ? `<div style="margin-top:14px;text-align:left;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;">
+          reviewLog.length > 0
+            ? `<div data-ls-review-panel style="margin-top:14px;text-align:left;display:${showLessonReview ? 'grid' : 'none'};grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;">
                 ${reviewLog
                   .map(
                     (r, i) => `
@@ -1273,9 +1293,15 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         }
       </section>
     `;
-    shell.body.querySelector('[data-ls-toggle-review]')?.addEventListener('click', () => {
+    // Lỗi 126: Đóng/mở bảng Xem lại tại chỗ — KHÔNG gọi lại renderSummary() làm mất bài tự tạo câu vừa hoàn thành!
+    shell.body.querySelector<HTMLButtonElement>('[data-ls-toggle-review]')?.addEventListener('click', (ev) => {
       showLessonReview = !showLessonReview;
-      void renderSummary();
+      const btn = ev.currentTarget as HTMLButtonElement | null;
+      if (btn) {
+        btn.textContent = showLessonReview ? 'Ẩn xem lại' : `Xem lại (${reviewLog.length}/${queue.length} câu đã làm)`;
+      }
+      const panel = shell.body.querySelector<HTMLElement>('[data-ls-review-panel]');
+      if (panel) panel.style.display = showLessonReview ? 'grid' : 'none';
     });
     shell.body.querySelector('[data-ls-guest-auth]')?.addEventListener('click', () => {
       openAuthModalWithComplianceGate(settings, {
@@ -1423,7 +1449,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                         : `<button type="button" class="yw-match-card ${activeLsIntroWordIdx === idx ? 'is-selected' : ''}" data-ls-intro-word="${idx}" aria-pressed="${activeLsIntroWordIdx === idx ? 'true' : 'false'}" ${activeLsIntroWordIdx === idx ? 'data-vocab-active="1"' : ''} style="min-height:80px;padding:10px 12px;text-align:left;align-items:flex-start;">
                             ${lang === 'ja' && w.reading && w.reading !== w.text && /[\u4E00-\u9FFF]/.test(w.text) ? `<span style="font-size:12px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(w.reading)}</span>` : ''}
                             <span lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;color:var(--ac-ink);">${escapeHtml(w.text)}</span>
-                            <span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:12px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(w.phonetic)}</span>
+                            <span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:12px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(formatDisplayPhonetic(w.phonetic, w.text))}</span>
                             <span style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(w.meaningVi)}</span>
                           </button>`,
                     )
@@ -1517,7 +1543,9 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     let bodyHtml = '';
 
     if (q.kind === 'listen-meaning') {
-      const lmPhonetic = q.phonetic || resolveLangTokenPhonetic(lang, q.targetText ?? '', wordIndex);
+      const lmPhonetic =
+        formatDisplayPhonetic(q.phonetic, q.targetText) ||
+        resolveLangTokenPhonetic(lang, q.targetText ?? '', wordIndex, activeEnAccent);
       const isBlindListen =
         (Boolean(q.hideHintsBeforeAnswer) || isPreschool) &&
         !feedback &&
@@ -1571,7 +1599,9 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         <div style="display:grid;grid-template-columns:${(q.options ?? []).length === 4 ? 'repeat(2,minmax(0,1fr))' : 'repeat(auto-fit,minmax(180px,1fr))'};gap:12px;">
           ${(q.options ?? [])
             .map((o) => {
-              const optPh = o.sub || resolveLangTokenPhonetic(lang, o.label, wordIndex);
+              const optPh =
+                formatDisplayPhonetic(o.sub, o.label) ||
+                resolveLangTokenPhonetic(lang, o.label, wordIndex, activeEnAccent);
               return `
               <button type="button" class="yw-match-card ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${feedback ? 'disabled' : ''}>
                 <span style="font-size:21px;font-weight:800;">${escapeHtml(o.label)}</span>
@@ -1598,7 +1628,9 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
           ${(q.options ?? [])
             .map((o) => {
               const foundW = wordIndex.get(o.label.toLowerCase()) ?? wordIndex.get(o.label);
-              const optPh = o.sub || resolveLangTokenPhonetic(lang, o.label, wordIndex);
+              const optPh =
+                formatDisplayPhonetic(o.sub, o.label) ||
+                resolveLangTokenPhonetic(lang, o.label, wordIndex, activeEnAccent);
               return `
               <button type="button" class="yw-match-card ${isPreschool ? 'kids-option-card' : ''} ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''} ${feedback ? 'disabled' : ''}>
                 ${isPreschool ? renderVisualCueTileHtml(foundW?.meaningVi ?? o.label, o.label, 54) : ''}
@@ -1611,7 +1643,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         </div>
       `;
     } else if (q.kind === 'pattern-cloze') {
-      const clozePromptPh = resolveLangSentencePhonetic(lang, q.targetText, wordIndex);
+      const clozePromptPh = resolveLangSentencePhonetic(lang, q.targetText, wordIndex, activeEnAccent);
       bodyHtml = `
         <div style="padding:20px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);margin:14px 0 20px;">
           <div style="font-size:28px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">${escapeHtml(q.targetText ?? '')}</div>
@@ -1621,7 +1653,9 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;">
           ${(q.options ?? [])
             .map((o) => {
-              const optPh = o.sub || resolveLangTokenPhonetic(lang, o.label, wordIndex);
+              const optPh =
+                formatDisplayPhonetic(o.sub, o.label) ||
+                resolveLangTokenPhonetic(lang, o.label, wordIndex, activeEnAccent);
               return `
               <button type="button" class="yw-match-card ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${feedback ? 'disabled' : ''}>
                 <span style="font-size:22px;font-weight:800;">${escapeHtml(o.label)}</span>
@@ -1640,7 +1674,9 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
               .map((it) => {
                 const m = mpMatched.has(it.id);
                 const cls = m ? 'is-matched' : mpWrong?.l === it.id ? 'is-wrong' : mpSelL === it.id ? 'is-selected' : '';
-                const mpPh = it.phonetic || resolveLangTokenPhonetic(lang, it.target, wordIndex);
+                const mpPh =
+                  formatDisplayPhonetic(it.phonetic, it.target) ||
+                  resolveLangTokenPhonetic(lang, it.target, wordIndex, activeEnAccent);
                 return `
                   <button type="button" class="yw-match-card ${cls}" data-lmp-l="${escapeHtml(it.id)}" ${m || feedback ? 'disabled' : ''}>
                     ${effHints && it.reading && it.reading !== it.target && (lang !== 'ja' || /[\u4E00-\u9FFF]/.test(it.target)) ? `<span data-tile-phonetic style="font-size:12px;color:var(--ac-brand-text);">${escapeHtml(it.reading)}</span>` : ''}
@@ -1671,7 +1707,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       const isListenTap = q.kind === 'listen-tap';
       const toViSentencePh = toVi
         ? lang === 'en'
-          ? q.phonetic || resolveLangSentencePhonetic('en', q.sentenceTarget, wordIndex)
+          ? formatDisplayPhonetic(q.phonetic, q.sentenceTarget) ||
+            resolveLangSentencePhonetic('en', q.sentenceTarget, wordIndex, activeEnAccent)
           : (q.sentenceReading && q.sentenceReading !== q.sentenceTarget
               ? `${q.sentenceReading} · ${kanaToRomaji(q.sentenceReading)}`
               : resolveLangSentencePhonetic('ja', q.sentenceTarget, wordIndex))
@@ -1680,9 +1717,8 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       const renderTileContent = (text: string): string => {
         if (toVi) return escapeHtml(text);
         const tilePh =
-          tilePhoneticMap?.[text] ||
-          tilePhoneticMap?.[text.trim()] ||
-          resolveLangTokenPhonetic(lang, text, wordIndex);
+          formatDisplayPhonetic(tilePhoneticMap?.[text] || tilePhoneticMap?.[text.trim()], text) ||
+          resolveLangTokenPhonetic(lang, text, wordIndex, activeEnAccent);
         return `
           <span style="display:flex;flex-direction:column;align-items:center;line-height:1.25;">
             <span lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:16px;font-weight:800;">${escapeHtml(text)}</span>
@@ -1744,7 +1780,9 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         }
       `;
     } else if (q.kind === 'quick-speak') {
-      const speakFallbackPh = q.phonetic || resolveLangSentencePhonetic(lang, q.targetText, wordIndex);
+      const speakFallbackPh =
+        formatDisplayPhonetic(q.phonetic, q.targetText) ||
+        resolveLangSentencePhonetic(lang, q.targetText, wordIndex, activeEnAccent);
       const canRec = recorder.supported;
       const micState = !hasAsr && !canRec
         ? 'unsupported'

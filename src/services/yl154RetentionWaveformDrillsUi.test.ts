@@ -80,6 +80,7 @@ describe('YL-154 (b/c/d): Retention 14d UI, ShadowingWaveformOverlay & EN/JA L1 
     const cleanup = mountShadowingWaveformOverlay(host, {
       lang: 'en',
       targetText: 'right',
+      referencePeaks64: extracted.peaks,
       highlightTailFraction: 0.3,
       recorderFactory: () => makeMockRecorder(pcm, blobUrl),
     });

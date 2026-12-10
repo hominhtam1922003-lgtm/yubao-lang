@@ -25,7 +25,7 @@ import {
 } from '../services/foundationProgress';
 import { recordDailyQuestProgress } from '../services/langProgressStore';
 import { speakChineseTts, speakLangText, stopLangSpeech } from '../services/langSpeech';
-import { addCardToSrs, recordStudyActivity } from '../services/srsEngine';
+import { addCardToSrs, ensureProgress, recordStudyActivity } from '../services/srsEngine';
 import { formatSessionProgressLabel } from '../services/promptFirstFeedback';
 import type { WordItem } from '../types/curriculum';
 import { normalizeSyllableAnswer } from '../services/translationGrader';
@@ -323,18 +323,28 @@ export async function renderFoundationLessonScreen(
     clearFeedbackBar();
     shell.setProgress(100, '100%');
     const acc = attemptCount > 0 ? Math.round((correctCount / attemptCount) * 100) : 0;
-    const xp = 25 + (acc >= 90 ? 10 : 0);
+    // Lỗi 127: XP phân biệt rõ đúng/sai — 0 câu đúng = 0 XP; có câu đúng mới thưởng theo tỷ lệ chính xác.
+    const plannedXp = correctCount > 0 ? Math.max(10, correctCount * 5 + (acc >= 90 ? 10 : 0)) : 0;
+    let xp = plannedXp;
 
     if (!recordedDone) {
       recordedDone = true;
-      confetti({ particleCount: 70, spread: 70, origin: { y: 0.65 } });
-      audioService.playSfx('cheer');
+      // Lỗi 115: Chỉ bắn confetti khi người học thực sự trả lời đúng ít nhất 1 câu.
+      if (correctCount > 0) {
+        confetti({ particleCount: 70, spread: 70, origin: { y: 0.65 } });
+        audioService.playSfx('cheer');
+      }
       markFoundationLessonDone(lang, lesson.lessonNum);
-      await recordStudyActivity({
-        xpEarned: xp,
+      const before = await ensureProgress().catch(() => null);
+      const after = await recordStudyActivity({
+        xpEarned: plannedXp,
+        gemsEarned: plannedXp > 0 ? undefined : 0,
         source: 'foundation',
         activityKey: `foundation:${lang}:${lesson.lessonNum}`,
-      }).catch(() => {});
+      }).catch(() => before);
+      if (before && after) {
+        xp = Math.max(0, after.xp - before.xp);
+      }
       // Cụm I (53) + Cụm M (100): Nạp tối đa 6 thẻ từ/ký hiệu nền tảng (ZH/EN/JA) sạch mặt chữ vào kho FSRS
       const cardsToEnroll = lesson.slides
         .flatMap((s) => s.cards)

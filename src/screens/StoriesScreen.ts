@@ -19,7 +19,6 @@ import {
   buildKnownTokenSet,
   evaluateExtensiveListeningCoverage,
   renderExtensiveBadgeHtml,
-  sortForExtensiveListening,
   type ExtensiveListeningEval,
 } from '../services/extensiveListeningCoverage';
 import { recordDailyQuestProgress } from '../services/langProgressStore';
@@ -146,7 +145,8 @@ export async function renderStoriesScreen(root: HTMLElement, topicId?: number): 
           }),
         );
       }
-      const list = sortForExtensiveListening(rawList, (r) => evalMap.get(r.id)!);
+      // Lỗi 110: Giữ nguyên thứ tự chủ đề tăng dần (1, 2, 3...) không để bộ xếp đọc rộng làm nhảy số chủ đề
+      const list = [...rawList].sort((a, b) => a.topicId - b.topicId);
       body.innerHTML = `
         <div style="margin-bottom:16px;">
           <h1 style="margin:0 0 4px;font-size:22px;font-weight:800;color:var(--ac-ink);">Truyện Tương Tác</h1>

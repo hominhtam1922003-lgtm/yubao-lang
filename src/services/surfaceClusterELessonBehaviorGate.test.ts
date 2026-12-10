@@ -127,11 +127,12 @@ describe('Cụm E — Hành vi bài học chuẩn xác & đồng nhất 3 ngôn 
     window.location.hash = '#/foundation/en/1';
     const cleanup = await renderFoundationLessonScreen(root, 'en', 1);
     try {
-      // Đi hết các slide lý thuyết sang pha thực hành
+      // Đi hết các slide lý thuyết sang pha thực hành (tôn trọng chống bấm đúp 160ms của Cụm H #65)
       for (let i = 0; i < 6; i++) {
         const nextBtn = root.querySelector<HTMLButtonElement>('[data-f0-next-slide]');
         if (!nextBtn) break;
         nextBtn.click();
+        await new Promise((r) => setTimeout(r, 175));
       }
       // Đang ở Câu 1/N
       expect(root.querySelector('[data-focus-label]')?.textContent).toContain('1/');

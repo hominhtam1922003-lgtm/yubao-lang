@@ -89,6 +89,12 @@ async function loadTaughtWordIdsForMock(
     }
   }
 
+  // Lỗi 108: Nếu người học chọn thi một Chặng đã mở khoá (vd Chặng 2) mà chưa học câu nào riêng trong Chặng đó,
+  // trả về undefined để chấm đủ 16 câu của Chặng đích (không báo 0/0 = 0% khi làm đúng 16/16!).
+  if (stageWordsZh && stageWordsZh.length > 0) {
+    const stageOverlap = stageWordsZh.some((w) => taught.has(w.id));
+    if (!stageOverlap) return undefined;
+  }
   return taught.size > 0 ? taught : undefined;
 }
 
@@ -129,12 +135,22 @@ async function buildMockBlueprintFromRepo(
     });
   }
 
-  const [course, extraStageWords, taughtWordIds] = await Promise.all([
+  const [course, extraStageWords, rawTaughtWordIds] = await Promise.all([
     loadLangCourse(lang),
     loadLangStageWords(lang, targetStage),
     loadTaughtWordIdsForMock(lang),
   ]);
   const stageUnits = course.units.filter((u) => u.stage === targetStage);
+  // Lỗi 108: Nếu Chặng đích chưa có từ nào trong taughtWordIds (vd người học chủ động chọn Chặng 2), chấm đủ 16 câu Chặng đích
+  let taughtWordIds = rawTaughtWordIds;
+  if (rawTaughtWordIds) {
+    const stageWordIds = new Set<string>([
+      ...stageUnits.flatMap((u) => u.words.map((w) => w.id)),
+      ...extraStageWords.map((w) => w.id),
+    ]);
+    const hasStageOverlap = Array.from(rawTaughtWordIds).some((id) => stageWordIds.has(id));
+    if (!hasStageOverlap) taughtWordIds = undefined;
+  }
   return buildMockExamBlueprint({
     lang,
     stage: targetStage,
@@ -468,7 +484,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
             </span>
           </div>
           <h1 style="margin:0 0 6px;font-size:26px;color:var(--ac-ink);">
-            Kết quả: ${graded.correctCount}/${graded.gradedCount} câu đã học (${graded.scorePct}%)
+            Kết quả Chặng ${activeBlueprint.stage}: ${graded.correctCount}/${graded.gradedCount} câu đã chấm (${graded.scorePct}%)
           </h1>
           <p style="margin:0 0 12px;font-size:14.5px;color:var(--ac-muted);">
             Yubao Score hiện tại: <strong style="color:var(--ac-brand-text);">${scoreInfo.score}/120 (${escapeHtml(scoreInfo.certLabel)})</strong> · Đã học qua: <strong>${scoreInfo.coverage.coveragePct}%</strong> · Can-do: <strong>${scoreInfo.canDo.unlockedCount}/4</strong>

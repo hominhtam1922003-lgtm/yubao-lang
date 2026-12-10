@@ -1104,7 +1104,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
     body.querySelector('[data-tp-next]')?.addEventListener('click', async () => {
       if (tpIdx + 1 >= tpQuiz.length) {
         tpDone = true;
-        confetti({ particleCount: 55, spread: 60, origin: { y: 0.65 } });
+        if (tpScore > 0) confetti({ particleCount: 55, spread: 60, origin: { y: 0.65 } });
         const beforeTp = await ensureProgress();
         const afterTp = await recordStudyActivity({
           xpEarned: tpScore > 0 ? Math.max(15, tpScore * 6) : 0,
@@ -1173,7 +1173,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
     body.querySelector('[data-quiz-next]')?.addEventListener('click', async () => {
       if (quizIdx + 1 >= quizItems.length) {
         quizDone = true;
-        confetti({ particleCount: 60, spread: 65, origin: { y: 0.65 } });
+        if (quizScore > 0) confetti({ particleCount: 60, spread: 65, origin: { y: 0.65 } });
         const before = await ensureProgress();
         const after = await recordStudyActivity({
           xpEarned: quizScore > 0 ? Math.max(15, quizScore * 5) : 0,
