@@ -514,7 +514,7 @@ describe('Block K Wave 3 — An ninh & Chịu lỗi (YL-134, YL-133, YL-136, YL-
             return new Response(swText, { status: 200 });
           }
           if (url.startsWith('https://mirror.pages.dev/?')) {
-            return new Response('<html><head><title>Yubao Lang</title><meta property="og:image" content="/icons/og-yubao-world.png"></head></html>', { status: 200 });
+            return new Response('<html><head><title>Yubao Lang</title><meta property="og:image" content="/icons/og-yubao-lang.png"></head></html>', { status: 200 });
           }
           if (url.includes('/words.json')) {
             return new Response(exposeRawJson ? '[]' : 'Not Found', { status: exposeRawJson ? 200 : 404 });

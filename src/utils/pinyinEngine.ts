@@ -1,7 +1,7 @@
 import { addDict, customPinyin, pinyin } from 'pinyin-pro';
 
 /**
- * Bộ máy sinh & kiểm chuẩn Pinyin cho toàn bộ Yubao World 2D (`pinyinEngine.ts`).
+ * Bộ máy sinh & kiểm chuẩn Pinyin cho toàn bộ Yubao Lang (`pinyinEngine.ts`).
  * - Dùng `pinyin-pro` kèm từ điển danh từ riêng, từ nhẹ giọng và quy tắc biến điệu `一 / 不`.
  * - Cấm tuyệt đối tình trạng viết tay Pinyin thiếu vế hoặc sai dấu thanh điệu.
  */

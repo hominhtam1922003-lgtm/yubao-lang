@@ -37,7 +37,7 @@ describe('Block K Wave 4 — Asset Gate (DT2-047), K-Anonymity (YL-137) & SW Med
     expect(live.ok).toBe(true);
     expect(live.orphanIcons).toEqual([]);
     expect(live.diskIconsCount).toBeGreaterThanOrEqual(4);
-    expect(live.imageDimensions['icons/og-yubao-world.png']).toEqual({ width: 1200, height: 630 });
+    expect(live.imageDimensions['icons/og-yubao-lang.png']).toEqual({ width: 1200, height: 630 });
     expect(live.imageDimensions['icons/icon-512.png']).toEqual({ width: 512, height: 512 });
     expect(live.imageDimensions['icons/icon-192.png']).toEqual({ width: 192, height: 192 });
 

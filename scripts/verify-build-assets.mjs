@@ -202,8 +202,8 @@ export function verifyBuildAssets({ root = ROOT, distMode = false } = {}) {
         issues.push({ code: 'INVALID_PNG_HEADER', asset: rel, message: `Tệp PNG không có header IHDR hợp lệ: ${rel}` });
       } else {
         imageDimensions[rel] = dims;
-        if (rel === 'icons/og-yubao-world.png' && (dims.width !== 1200 || dims.height !== 630)) {
-          issues.push({ code: 'WRONG_OG_DIMENSIONS', asset: rel, message: `og-yubao-world.png phải là 1200x630 (đo được ${dims.width}x${dims.height}).` });
+        if (rel === 'icons/og-yubao-lang.png' && (dims.width !== 1200 || dims.height !== 630)) {
+          issues.push({ code: 'WRONG_OG_DIMENSIONS', asset: rel, message: `og-yubao-lang.png phải là 1200x630 (đo được ${dims.width}x${dims.height}).` });
         }
         if (rel === 'icons/icon-512.png' && (dims.width !== 512 || dims.height !== 512)) {
           issues.push({ code: 'WRONG_ICON_DIMENSIONS', asset: rel, message: `icon-512.png phải là 512x512 (đo được ${dims.width}x${dims.height}).` });

@@ -282,7 +282,7 @@ function contentStaticPlugin(base: string): Plugin {
         'name="twitter:card"',
         'name="twitter:image"',
         'rel="apple-touch-icon"',
-        'icons/og-yubao-world.png',
+        'icons/og-yubao-lang.png',
       ];
       for (const tok of requiredHtmlTokens) {
         if (!indexBody.includes(tok)) {
@@ -293,7 +293,7 @@ function contentStaticPlugin(base: string): Plugin {
       if (!fs.existsSync(distManifestPath) || !fs.readFileSync(distManifestPath, 'utf8').includes('icons/icon-512.png')) {
         throw new Error('[Yubao Asset Guard DT2-047] dist/manifest.webmanifest thiếu khai báo icons/icon-512.png.');
       }
-      for (const reqIcon of ['og-yubao-world.png', 'icon-512.png', 'icon-192.png', 'bao-icon.svg']) {
+      for (const reqIcon of ['og-yubao-lang.png', 'icon-512.png', 'icon-192.png', 'bao-icon.svg']) {
         if (!fs.existsSync(path.join(outDir, 'icons', reqIcon))) {
           throw new Error(`[Yubao Asset Guard DT2-047] Thiếu tệp tài sản trong dist/icons/: ${reqIcon}`);
         }
