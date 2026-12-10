@@ -1,4 +1,5 @@
 import type { WordItem } from '../types/curriculum';
+import { splitPinyinWordIfJoined } from '../services/toneBreakdown';
 import { resolveDisplayPinyin } from './pinyinEngine';
 import { escapeHtml } from './html';
 
@@ -45,9 +46,9 @@ export function pinyinForHanzi(label: string, map?: Map<string, string>): string
   return generated || undefined;
 }
 
-/** Chuẩn hóa khoảng trắng, nhi hóa (-r) & dấu câu Pinyin (xóa khoảng trắng thừa trước dấu câu và nối âm cuốn lưỡi "yī diǎn r" -> "yī diǎnr"). */
+/** Chuẩn hóa khoảng trắng, tách âm tiết Pinyin dính liền (vd "wǒhěnhǎo" -> "wǒ hěn hǎo"), nhi hóa (-r) & dấu câu Pinyin. */
 export function formatPinyinDisplay(py: string): string {
-  return String(py ?? '')
+  const normalizedPunct = String(py ?? '')
     .replace(/([a-züāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ])\s+r(?=$|[\s.,!?;:。？！，、])/gi, '$1r')
     .replace(/\s+([。？！，、：；,.!?;:])/g, '$1')
     .replace(/。/g, '.')
@@ -58,6 +59,14 @@ export function formatPinyinDisplay(py: string): string {
     .replace(/([,;:!?])([^\s"”’)\]])/g, '$1 $2')
     .replace(/\s+/g, ' ')
     .trim();
+
+  // Tách tự động mọi token Pinyin bị viết dính liền (>= 2 nguyên âm mang dấu thanh) mà không đụng tên/từ Latin thuần
+  return normalizedPunct.replace(/[a-züāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]{4,}/gi, (tok) => {
+    const toneCount = (tok.match(/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/gi) || []).length;
+    if (toneCount < 2) return tok;
+    const parts = splitPinyinWordIfJoined(tok);
+    return parts.length > 1 ? parts.join(' ') : tok;
+  });
 }
 
 /** Tô màu 4 thanh điệu + thanh nhẹ cho chuỗi Pinyin để dễ nhận diện dấu khi học. */

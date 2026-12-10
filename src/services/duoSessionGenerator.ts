@@ -26,6 +26,7 @@ import {
 import { buildRadicalAssemblyChallenge, type RadicalBuildChallenge } from './hanziEngine';
 import { buildNearSynonymCoachTip, zhWordToNearSynonymUnit } from './nearSynonymEngine';
 import {
+  alignSentenceSyllables,
   computeZhSurfaceTonePlan,
   pickConfusableTonePairDistractors,
   selectWeightedTonePairWord,
@@ -297,16 +298,16 @@ export function buildTopicMicroLessons(
     });
   }
 
-  // Nhóm từ mở rộng HSK: cũng sắp 1 chữ -> 2 chữ -> 3 chữ và chia chuẩn 5–6 từ/chặng!
+  // Nhóm từ mở rộng theo chủ đề: sắp 1 chữ -> 2 chữ -> 3 chữ và chia chuẩn 5–6 từ/chặng (trung thực YL-042, không gắn nhãn HSK giả)
   const extSlices = chunkBalanced(sortByLadder(myOrphans));
   extSlices.forEach((chunk, idx) => {
     lessons.push({
       lessonIndex: lessons.length + 1,
-      labelVi: `Mở rộng HSK · Phần ${idx + 1}`,
+      labelVi: `Mở rộng từ vựng · Phần ${idx + 1}`,
       words: chunk,
       isCore: false,
       groupKey: 'expand',
-      groupTitleVi: 'Mở rộng HSK',
+      groupTitleVi: 'Mở rộng từ vựng',
     });
   });
 
@@ -1105,8 +1106,8 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
       qs.push({
         id: `duo-fsrs-${w.id}-${idx}`,
         kind: 'listen-meaning',
-        badge: 'Ôn FSRS đến hạn',
-        promptVi: 'Ôn đúng lúc sắp quên — nghe và chọn nghĩa tiếng Việt đúng:',
+        badge: 'Khởi động · Ôn nhanh từ cũ',
+        promptVi: 'Khởi động nhẹ 1 từ đã học trước khi vào bài mới — nghe và chọn nghĩa đúng:',
         hanzi: w.hanzi,
         pinyin: w.pinyin,
         meaningVi: w.meaningVi,
@@ -1356,6 +1357,16 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
               diagDetail: `${correctPair}->${p}`,
             };
       });
+      const breakdown = alignSentenceSyllables(twoSylWord.hanzi, twoSylWord.pinyin);
+      const hanziSlots = breakdown.slots.filter((s) => !s.isNonHanzi && s.surfacePinyin);
+      const surfacePinyin = hanziSlots.map((s) => s.surfacePinyin).join(' ');
+      const hasToneSandhiChange = hanziSlots.some(
+        (s) => s.sandhiRule && s.sandhiRule !== 'half-third' && s.citationTone !== s.surfaceTone,
+      );
+      const tonePairExplain =
+        hasToneSandhiChange && surfacePinyin && surfacePinyin.toLowerCase() !== twoSylWord.pinyin.trim().toLowerCase()
+          ? `"${twoSylWord.hanzi}" viết gốc là ${twoSylWord.pinyin}, khi đọc biến điệu thành ${surfacePinyin} (${toneName(t1)} + ${toneName(t2)}).`
+          : `"${twoSylWord.hanzi}" đọc là ${twoSylWord.pinyin} (${toneName(t1)} + ${toneName(t2)}).`;
       qs.push({
         id: `duo-tp-${twoSylWord.id}`,
         kind: 'tone-pair',
@@ -1367,7 +1378,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
         audio: twoSylWord.audio,
         options: opts,
         answer: correctPair,
-        explainVi: `"${twoSylWord.hanzi}" đọc là ${twoSylWord.pinyin} (${toneName(t1)} + ${toneName(t2)}).`,
+        explainVi: tonePairExplain,
         coachTipVi: buildSmartMistakeCoach({
           kind: 'tone-pair',
           targetHanzi: twoSylWord.hanzi,

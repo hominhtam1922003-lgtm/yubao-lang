@@ -297,9 +297,17 @@ export function verifyFontGlyphs({ root = DEFAULT_ROOT, checkDist = false } = {}
     errors.push(`COMBINED_FONT_BUDGET_EXCEEDED:${combinedBytes}>${FONT_BUDGETS.maxCombinedBytes}`);
   }
 
-  // Ensure cjk-fonts.css exists & main.ts / package.json no longer ship legacy @fontsource/noto-sans-sc
+  // Ensure cjk-fonts.css exists & app.css --ac-font-ui falls back to 'Yubao Noto SC' so radicals (氵/口/讠) render cleanly in VI hints
   const cssPath = path.join(root, 'src', 'styles', 'cjk-fonts.css');
   if (!fs.existsSync(cssPath)) errors.push('MISSING_CJK_FONTS_CSS');
+  const appCssPath = path.join(root, 'src', 'styles', 'app.css');
+  if (fs.existsSync(appCssPath)) {
+    const appCss = fs.readFileSync(appCssPath, 'utf8');
+    const uiFontLine = appCss.match(/--ac-font-ui:[^;]+;/)?.[0] || '';
+    if (!uiFontLine.includes('Yubao Noto SC')) {
+      errors.push('MISSING_YUBAO_NOTO_SC_IN_AC_FONT_UI');
+    }
+  }
 
   const mainTs = fs.readFileSync(path.join(root, 'src', 'main.ts'), 'utf8');
   if (mainTs.includes('@fontsource/noto-sans-sc')) {

@@ -171,4 +171,36 @@ describe('YL-142: Module thanh điệu GĐ1 — bóc câu 1.585 câu kho ZH + 4 
     expect(src).not.toMatch(/from\s+['"]\.\/speechScore['"]/);
     expect(src).not.toMatch(/webkitSpeechRecognition|new\s+SpeechRecognition/);
   });
+
+  it('Sửa lỗi bề mặt 10/12: biến điệu 一样 (yī yàng → yí yàng T2+T4) hiển thị nhất quán trong tone-pair & khối mở rộng không gắn nhãn HSK giả', () => {
+    const yiyang = stage1Words.find((w) => w.hanzi === '一样');
+    expect(yiyang).toBeDefined();
+    expect(yiyang!.pinyin).toBe('yī yàng');
+
+    const qs = buildScaffoldedDuoSession({
+      topicId: 2,
+      lessonIndex: 4,
+      stage: 1,
+      startingLevel: 3,
+      lessonWords: [yiyang!],
+      recapWords: [],
+      stagePool: stage1Words,
+      seed: 101,
+    });
+    const tp = qs.find((q) => q.kind === 'tone-pair' && q.hanzi === '一样');
+    expect(tp).toBeDefined();
+    expect(tp!.answer).toBe('2-4');
+    expect(tp!.explainVi).toContain('yī yàng');
+    expect(tp!.explainVi).toContain('yí yàng');
+    expect(tp!.explainVi).toContain('Thanh 2 + Thanh 4');
+
+    // Khối mở rộng Chủ đề 1 dùng nhãn trung thực "Mở rộng từ vựng", không còn "Mở rộng HSK"
+    const microT1 = buildTopicMicroLessons(1, curriculum.stages[0].topics, stage1Words, stage1Lessons);
+    const expandLessons = microT1.filter((m) => m.groupKey === 'expand');
+    expect(expandLessons.length).toBeGreaterThan(0);
+    for (const ml of expandLessons) {
+      expect(ml.groupTitleVi).toBe('Mở rộng từ vựng');
+      expect(ml.labelVi).not.toContain('HSK');
+    }
+  });
 });

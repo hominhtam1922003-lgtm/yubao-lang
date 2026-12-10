@@ -215,7 +215,7 @@
           "Sai"
         ],
         "answer": 0,
-        "explainVi": "Đoạn 2: 「同学是Linh。」"
+        "explainVi": "Đoạn 2: 「同学是小玲。」"
       },
       {
         "id": "rq1-3",
@@ -546,7 +546,7 @@
           "Linh"
         ],
         "answer": 0,
-        "explainVi": "Bài đọc viết: '我叫Yubao。' (Tôi tên là Yubao.)"
+        "explainVi": "Bài đọc viết: '我叫玉宝。' (Tôi tên là Yubao.)"
       }
     ],
     "audioFull": "audio/story-97e8fbfcdbce.mp3",

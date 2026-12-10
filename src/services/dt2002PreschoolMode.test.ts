@@ -15,10 +15,12 @@ import {
   adaptDuoLessonForPreschool,
   getLastSpokenViPrompt,
   getViPromptSpeakCount,
+  getVisualCueForMeaning,
   PRESCHOOL_MAX_CORE_WORDS,
   PRESCHOOL_TOUCH_MIN_PX,
   resetViPromptSpeakStatsForTests,
 } from './earlyLearnerAdapter';
+import { formatPinyinDisplay } from '../utils/pinyinLookup';
 import type { DuoQuestion } from './duoSessionGenerator';
 import { saveSettings } from './srsEngine';
 import { resetStorageDiagnosticsForTests } from './storageGuard';
@@ -250,4 +252,39 @@ describe('DT2-002: Chế độ band 4–6 (Audio-first, hình ảnh lớn >= 2cm
       expect(optBtn.querySelector('[data-visual-cue]')).not.toBeNull();
     }
   }, 15000);
+
+  it('biểu tượng mầm non khớp đúng nghĩa từng từ (0 gán nhầm nhà/sao/1 hình người) & formatPinyinDisplay tách sạch Pinyin dính liền', () => {
+    expect(getVisualCueForMeaning('không? (trợ từ nghi vấn)', '吗').id).toBe('question');
+    expect(getVisualCueForMeaning('không', '不').id).toBe('no');
+    expect(getVisualCueForMeaning('tốt, khỏe', '好').id).toBe('thumbs-up');
+    expect(getVisualCueForMeaning('tôi, mình', '我').id).toBe('self');
+    expect(getVisualCueForMeaning('bạn', '你').id).toBe('you');
+    expect(getVisualCueForMeaning('anh ấy', '他').id).toBe('he-boy');
+    expect(getVisualCueForMeaning('cô ấy', '她').id).toBe('she-girl');
+    expect(getVisualCueForMeaning('thầy giáo, cô giáo', '老师').id).toBe('teacher');
+    expect(getVisualCueForMeaning('buổi sáng', '早上').id).toBe('sun-morning');
+    expect(getVisualCueForMeaning('vui vẻ', '开心').id).toBe('happy');
+    expect(getVisualCueForMeaning('con mèo', '猫').id).toBe('animal-cat');
+    expect(getVisualCueForMeaning('máy bay', '飞机').id).toBe('transport');
+
+    // 3 từ khác nghĩa trong cùng bài Chủ đề 1 phải có 3 icon phân biệt, không trùng 1 hình người
+    const t1Ids = new Set([
+      getVisualCueForMeaning('tôi, mình', '我').id,
+      getVisualCueForMeaning('bạn', '你').id,
+      getVisualCueForMeaning('anh ấy', '他').id,
+      getVisualCueForMeaning('cô ấy', '她').id,
+      getVisualCueForMeaning('thầy giáo, cô giáo', '老师').id,
+      getVisualCueForMeaning('buổi sáng', '早上').id,
+      getVisualCueForMeaning('tốt, khỏe', '好').id,
+      getVisualCueForMeaning('không? (trợ từ nghi vấn)', '吗').id,
+    ]);
+    expect(t1Ids.size).toBe(8);
+
+    // 0 lệch icon giữa thẻ từ (truyền targetText) và nút đáp án (truyền '')
+    expect(getVisualCueForMeaning('rất', '很').id).toBe(getVisualCueForMeaning('rất', '').id);
+    expect(getVisualCueForMeaning('cũng', '也').id).toBe(getVisualCueForMeaning('cũng', '').id);
+
+    // Tách sạch Pinyin dính liền trong Sổ tay
+    expect(formatPinyinDisplay('wǒhěnhǎo,nǐhǎoma?')).toBe('wǒ hěn hǎo, nǐ hǎo ma?');
+  });
 });

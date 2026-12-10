@@ -172,7 +172,7 @@ export function contourShapeForTone(tone: ToneDigit | null, isHalfThird = false)
 }
 
 /** Tách token Pinyin dính liền không dấu cách (vd `Zhōngguó` -> `['Zhōng', 'guó']`, `nǐhǎo` -> `['nǐ', 'hǎo']`). */
-function splitPinyinWordIfJoined(tok: string): string[] {
+export function splitPinyinWordIfJoined(tok: string): string[] {
   const clean = tok.trim();
   if (!clean) return [];
   const plain = stripToneFromPinyin(clean).toLowerCase();

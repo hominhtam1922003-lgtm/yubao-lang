@@ -51,26 +51,26 @@ export const AI_SCENARIOS: AiScenario[] = [
     roleVi: 'Nhân viên quán trà sữa thân thiện',
     npcName: 'Tiểu Mỹ (小美)',
     openingTarget: '你好！欢迎光临，请问你想喝点什么？',
-    openingReading: 'Nǐ hǎo! Huānyíng guānglín, qǐngwèn nǐ xiǎng hē diǎn shénme?',
+    openingReading: 'Nǐ hǎo! Huān yíng guāng lín, qǐng wèn nǐ xiǎng hē diǎn shén me?',
     openingVi: 'Xin chào! Chào mừng quý khách, bạn muốn uống gì ạ?',
     turns: [
       {
         keywords: ['茶', '奶茶', '咖啡', '水', '要', '喝', 'cha', 'kafei'],
         npcTarget: '好的！请问要冰的还是热的？要少糖吗？',
-        npcReading: 'Hǎo de! Qǐngwèn yào bīng de háishi rè de? Yào shǎo táng ma?',
+        npcReading: 'Hǎo de! Qǐng wèn yào bīng de hái shi rè de? Yào shǎo táng ma?',
         npcVi: 'Dạ được ạ! Bạn dùng đá hay nóng? Có lấy ít đường không ạ?',
         suggestions: [
-          { target: '我要一杯冰奶茶，少糖。', reading: 'Wǒ yào yī bēi bīng nǎichá, shǎo táng.', vi: 'Cho tôi một ly trà sữa đá, ít đường.' },
-          { target: '我要热的咖啡，谢谢。', reading: 'Wǒ yào rè de kāfēi, xièxie.', vi: 'Tôi lấy cà phê nóng, cảm ơn.' },
+          { target: '我要一杯冰奶茶，少糖。', reading: 'Wǒ yào yī bēi bīng nǎi chá, shǎo táng.', vi: 'Cho tôi một ly trà sữa đá, ít đường.' },
+          { target: '我要热的咖啡，谢谢。', reading: 'Wǒ yào rè de kā fēi, xiè xie.', vi: 'Tôi lấy cà phê nóng, cảm ơn.' },
         ],
       },
       {
         keywords: ['冰', '热', '糖', '多', '少', '块', '钱', 'bing', 're'],
         npcTarget: '一共二十五块钱，支持手机支付。请稍等两分钟！',
-        npcReading: 'Yīgòng èrshíwǔ kuài qián, zhīchí shǒujī zhīfù. Qǐng shāoděng liǎng fēnzhōng!',
+        npcReading: 'Yī gòng èr shí wǔ kuài qián, zhī chí shǒu jī zhī fù. Qǐng shāo děng liǎng fēn zhōng!',
         npcVi: 'Tổng cộng 25 tệ, có hỗ trợ thanh toán điện thoại. Vui lòng đợi 2 phút ạ!',
         suggestions: [
-          { target: '好的，我用手机付钱。谢谢你！', reading: 'Hǎo de, wǒ yòng shǒujī fùqián. Xièxie nǐ!', vi: 'Được, tôi trả bằng điện thoại. Cảm ơn bạn!' },
+          { target: '好的，我用手机付钱。谢谢你！', reading: 'Hǎo de, wǒ yòng shǒu jī fù qián. Xiè xie nǐ!', vi: 'Được, tôi trả bằng điện thoại. Cảm ơn bạn!' },
         ],
       },
     ],
@@ -83,25 +83,25 @@ export const AI_SCENARIOS: AiScenario[] = [
     roleVi: 'Trưởng phòng Nhân sự',
     npcName: 'Giám đốc Vương (王经理)',
     openingTarget: '你好！请先简单介绍一下你自己吧。',
-    openingReading: 'Nǐ hǎo! Qǐng xiān jiǎndān jièshào yīxià nǐ zìjǐ ba.',
+    openingReading: 'Nǐ hǎo! Qǐng xiān jiǎn dān jiè shào yī xià nǐ zì jǐ ba.',
     openingVi: 'Chào bạn! Trước hết hãy giới thiệu ngắn gọn về bản thân bạn nhé.',
     turns: [
       {
         keywords: ['叫', '越南', '工作', '学习', '年', '我'],
         npcTarget: '很不错！你为什么想加入我们公司呢？',
-        npcReading: 'Hěn bùcuò! Nǐ wèishénme xiǎng jiārù wǒmen gōngsī ne?',
+        npcReading: 'Hěn bù cuò! Nǐ wèi shén me xiǎng jiā rù wǒ men gōng sī ne?',
         npcVi: 'Rất tốt! Tại sao bạn muốn gia nhập công ty chúng tôi?',
         suggestions: [
-          { target: '因为贵公司发展很快，我希望在这里不断进步。', reading: 'Yīnwèi guì gōngsī fāzhǎn hěn kuài, wǒ xīwàng zài zhèlǐ bùduàn jìnbù.', vi: 'Vì quý công ty phát triển nhanh, tôi mong không ngừng tiến bộ tại đây.' },
+          { target: '因为贵公司发展很快，我希望在这里不断进步。', reading: 'Yīn wèi guì gōng sī fā zhǎn hěn kuài, wǒ xī wàng zài zhè lǐ bù duàn jìn bù.', vi: 'Vì quý công ty phát triển nhanh, tôi mong không ngừng tiến bộ tại đây.' },
         ],
       },
       {
         keywords: ['因为', '希望', '喜欢', '发展', '学习', '团队'],
         npcTarget: '非常感谢你的回答！下周我们会通知你面试结果。',
-        npcReading: 'Fēicháng gǎnxiè nǐ de huídá! Xià zhōu wǒmen huì tōngzhī nǐ miànshì jiéguǒ.',
+        npcReading: 'Fēi cháng gǎn xiè nǐ de huí dá! Xià zhōu wǒ men huì tōng zhī nǐ miàn shì jié guǒ.',
         npcVi: 'Cảm ơn câu trả lời của bạn rất nhiều! Tuần sau chúng tôi sẽ báo kết quả phỏng vấn.',
         suggestions: [
-          { target: '谢谢王经理，期待您的好消息！', reading: 'Xièxie Wáng jīnglǐ, qīdài nín de hǎo xiāoxi!', vi: 'Cảm ơn Giám đốc Vương, mong nhận tin vui từ anh!' },
+          { target: '谢谢王经理，期待您的好消息！', reading: 'Xiè xie Wáng jīng lǐ, qī dài nín de hǎo xiāo xi!', vi: 'Cảm ơn Giám đốc Vương, mong nhận tin vui từ anh!' },
         ],
       },
     ],

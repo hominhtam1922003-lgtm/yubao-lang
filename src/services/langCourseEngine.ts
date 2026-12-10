@@ -153,7 +153,7 @@ export function buildLangMicroLessons(
       : merged;
   if (words.length === 0) return [];
   const numChunks = words.length <= 6 ? 1 : Math.ceil(words.length / 6);
-  const expandTitle = lang === 'ja' ? 'Mở rộng JLPT' : lang === 'en' ? 'Mở rộng CEFR' : 'Mở rộng chuyên sâu';
+  const expandTitle = 'Mở rộng từ vựng';
   const out: LangMicroLesson[] = [];
   for (let i = 0; i < numChunks; i++) {
     const start = Math.floor((i * words.length) / numChunks);
