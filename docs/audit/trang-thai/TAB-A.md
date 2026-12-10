@@ -2,7 +2,7 @@
 
 > **Tuân thủ Luật Bảng Mới:** Tab A chỉ ghi trạng thái, gói bằng chứng Lượt 12, kết quả quét 0-caller và commit hash vào tệp này; **KHÔNG sửa trực tiếp `docs/audit/BANG-TRANG-THAI.md`** (chỉ Gaia tổng hợp và lật `ĐÃ ĐÓNG` vào bảng chính).
 
-> **TUYÊN BỐ TRẠNG THÁI SẴN SÀNG PUSH (TAB A) — `HẾT MÃ ENGINE`:** **`SẴN SÀNG PUSH (GO — XANH 100%, 0 MỤC ĐỎ)`** trên cây local mới nhất (`HEAD = 55b21d83`, gồm vá gốc D2 rò Pinyin `cloze-blank` `214 -> 0` tại **`55b21d83`**, hồ sơ bằng chứng 6 mã giữ chờ Lượt 12 `bd3a8a56`, vá khẩn CI `#97/#98/#99` `3d6d12c7`, Phương án B `/__/auth` `ef9e1bd0`, workflow gương Cloudflare fail-loud `914d458b`, và `MỚI-12A`/`MỚI-12B-SVC` `1baf2d40`). Đang giữ commit ở local, chờ hiệu lệnh **"đẩy"** để CI chạy trọn một run.
+> **TUYÊN BỐ TRẠNG THÁI SẴN SÀNG PUSH (TAB A) — `HẾT MÃ ENGINE`:** **`SẴN SÀNG PUSH (GO — XANH 100%, 0 MỤC ĐỎ)`** trên cây local mới nhất (`HEAD = 9d4f3919`, gồm vá gốc D1 tự mở lại kết nối IDB `db.ts` + đổi lộ trình Trung `LearningPathScreen` tại **`9d4f3919`**, vá gốc D2 rò Pinyin `cloze-blank` `214 -> 0` tại **`55b21d83`**, hồ sơ bằng chứng 6 mã giữ chờ Lượt 12 `bd3a8a56`, vá khẩn CI `#97/#98/#99` `3d6d12c7`, Phương án B `/__/auth` `ef9e1bd0`, workflow gương Cloudflare fail-loud `914d458b`, và `MỚI-12A`/`MỚI-12B-SVC` `1baf2d40`). Đang giữ commit ở local, chờ hiệu lệnh **"đẩy"** để CI chạy trọn một run.
 > - **Vá khẩn CI `#97/#98/#99` (`3d6d12c7`):** `src/services/yl146BotGd2Engine.test.ts` (**`6/6 PASS` × `3/3` lượt liên tiếp**, không nới bất kỳ assertion nào) + `npx tsc --noEmit` (**`0` lỗi**) + `npm run qa:engine-probe` (**`6/6` tệp · `26/26` ca PASS trong `13,87s`**).
 > - **Toàn bộ parallel test suite của CI (`deploy-pages.yml:84`):** chạy đủ `128` tệp (`498` test) trên cây local → **`125/128` tệp (`496/498` ca) PASS ngay lượt gộp** (`yl146BotGd2Engine.test.ts` **6/6 PASS**); kiểm độc lập 3 tệp còn lại xác nhận **`0` lỗi thuộc Tab A / mã nguồn đã commit** *(chi tiết ở Mục `0.0-KHẨN` bên dưới: `dt2002PreschoolMode.test.ts` chạy riêng **3/3 PASS** chỉ dính trễ tải CPU khi chạy gộp 128 tệp; `yl038AudioSourceMapGate.test.ts` lệch `18186 vs 18265` do Tab C đang sinh MP3 chưa commit trên working tree local; `twaStoreVerifyKit.test.ts` lỗi `#!/usr/bin/env node\r\n` CRLF đặc thù checkout Windows của `scripts/verify-twa-readiness.mjs`, trên CI Ubuntu là LF xanh)*.
 > - **Tuyên bố hàng chờ engine:** **`HẾT MÃ ENGINE`** (`0` mã engine/dịch vụ còn `CHƯA LÀM` khả thi ở V1 theo `BANG-UU-TIEN.md`; đã chuyển sang kéo hạng mục vận hành/deploy còn tồn là đồng bộ gương Cloudflare post-live fail-loud tại `914d458b`).
@@ -14,11 +14,63 @@
 > - Cụm hồi quy & sinh đề chuyên sâu phần engine (`wave1EngineGuards` `7/7` + `deepSessionAudit` `2/2` [`7.056` câu: `2.346` ZH + `4.710` EN/JA, `0` bugs] + `wave2Cluster1..3` `20/20` + `wave3GradingAndFsrs` `12/12` + `firebaseAuthProxyWorker` `4/4`): **PASS**
 > - Cụm cổng vận hành & workflow (`deployMirrorWorkflowGuard` `1/1` + `blockKReleaseGates` `7/7` + `securityWave3Gates` `5/5` + `wave4BlockKGates` `3/3` + `groupARegressionGates` `16/16` + `releaseOpsGates` `9/9` với `GIT_EXECUTABLE` + `qa:secrets` `0/331` + `qa:xss` `0/141` + `qa:twa` PASS + `qa:anonymity` PASS): **PASS**
 
-- **Cập nhật lần cuối:** 10/12/2026 (~13:30, **HỒ SƠ ĐỐI CHIẾU `RECHECK-LIVE-2026-12-09` (`D5`, `D7`, `D2`)** + vá gốc D2 `cloze-blank` tại **`55b21d83`**: xác minh trực tiếp trên cây code mới nhất — **D5: `ĐÃ HẾT`** (`614f3a95`), **D7: `ĐÃ HẾT`** (`173c7332`), **D2: `VẪN CÒN`** trên `bd3a8a56` [bắt quả tang `214/214` câu `cloze-blank` rò trọn `(pinyin)` trong `.feedback-bar` sau khi trả lời ĐÚNG dù `Pinyin: Tắt`] → **ĐÃ SỬA GỐC & KHÓA tại `55b21d83`** (`214 -> 0` ca rò; **9/9 tệp · 46/46 ca PASS**, `tsc = 0`)).
+- **Cập nhật lần cuối:** 10/12/2026 (~13:47, **HỒ SƠ ĐỐI CHIẾU `RECHECK-LIVE-2026-12-09` (`D1`, `D6`)** + vá gốc D1 tầng `db.ts` & `[data-switch-track]` tại **`9d4f3919`**: xác minh trực tiếp trên cây code mới nhất — **D6: `ĐÃ HẾT`** (`173c7332`, `0/2.350` câu ZH rò đáp án trong đề), **D1: `VẪN CÒN`** nhánh tầng `db.ts` & đổi lộ trình Trung `[data-switch-track]` trên `fd979ba3` (dù vế router `ef2280d1` đã xong) → **ĐÃ SỬA GỐC & KHÓA tại `9d4f3919`** (**8/8 tệp · 40/40 ca PASS**, `tsc = 0`)).
 
 ---
 
-## 0. ĐỢT MỚI — TAB 1 (`10/12/2026`, `HEAD = 55b21d83`)
+## 0. ĐỢT MỚI — TAB 1 (`10/12/2026`, `HEAD = 9d4f3919`)
+
+### 0.0-RECHECK-D1-D6 — Hồ Sơ Đối Chiếu 2 Lỗi Hành Vi `RECHECK-LIVE-2026-12-09` (`D1`, `D6`)
+
+| Mã D | Triệu chứng đi tay live (`RECHECK-LIVE-2026-12-09`) | Kết luận trên `fd979ba3` | Trạng thái hiện tại (`9d4f3919`) | Commit sửa gốc | Bộ test phủ & Kết quả đo mới nhất (`10/12/2026`) |
+|---|---|---|---|---|---|
+| **`D1`** | Sập màn hình IDB (`InvalidStateError: The database connection is closing`) khi đổi lộ trình Trung + nút khôi phục chết | **`VẪN CÒN`** *(vế router & nút khôi phục đã hết tại `ef2280d1`, NHƯNG tầng `db.ts` chưa tự reconnect & đổi nhánh lộ trình Trung `[data-switch-track]` ở `LearningPathScreen` chưa bắt lỗi IDB closing)* | **`ĐÃ SỬA GỐC & KHÓA · CHỜ NGHIỆM THU`** | `ef2280d1`, **`9d4f3919`** | `recheckD1IdbTrackSwitchRecovery.test.ts` (**3/3 PASS**) · `d1RouterErrorRecovery.test.ts` (**3/3 PASS**) · `displayToggleWiringGate.test.ts` (**7/7 PASS**, gồm Test 6 nút khôi phục) · `yl084QuotaStorage.test.ts` (**3/3 PASS**) · `yl084QuotaUi.test.ts` (**3/3 PASS**) · `wave5StorageAndWorksheet.test.ts` (**6/6 PASS**) |
+| **`D6`** | Đề lộ đáp án: gợi ý Lego ghi sẵn `"(ghép từ 我 + 很 + 好)"` | **`ĐÃ HẾT`** *(0/6 câu Lego Chủ đề 1 Bài 1..3 & 0/2.350 câu ZH toàn kho lộ đáp án trong đề)* | **`ĐÃ HẾT · CHỜ NGHIỆM THU`** | `173c7332` | `recheckD6D7SessionIntegrity.test.ts` (**3/3 PASS**) · `wave3GradingAndFsrs.test.ts` (**12/12 PASS**) |
+
+> **Tổng hợp chạy kiểm thực tế cụm D1 / D6 / IDB sau vá (`9d4f3919`, `10/12/2026 ~13:46`):** **8/8 tệp · 40/40 ca PASS (`9,94s`)**, `npx tsc --noEmit` = **`0` lỗi**.
+
+#### 1) `D1` — Sập màn hình IDB khi đổi lộ trình Trung + nút khôi phục chết
+1. **Luồng code hiện tại quyết định hành vi (`file:line`):**
+   - **Tầng điều hướng & màn hình lỗi (`src/router.ts`):**
+     - `isRecoverableDbError(err)` (`src/router.ts:41-47`) nhận diện `InvalidStateError` / `TransactionInactiveError` / `AbortError` / `VersionError` / `closing` / `connection`.
+     - Khi `startRouter` (`:176-187`) hoặc `navigate(allowDbRetry = true)` (`:409-415`) gặp lỗi kết nối IDB lúc chuyển ngôn ngữ sang lộ trình Trung (`#/en/path` → `#/path`), router gọi `resetDbHandle()`, xoá `activeNavPromise`/`activeNavHash` và thử nạp lại 1 lần `await navigate(false)` trong im lặng.
+     - Khi gặp lỗi dai dẳng, khung `[data-router-error-card]` (`:424-464`) nối thật 3 đường thoát: `[data-router-recover-home]` (`Về Lộ trình học` — `ev.preventDefault()` + `resetDbHandle()` + `navigate(true)` kể cả đang ở **cùng hash** `#/path`), `[data-router-retry]` (`Thử tải lại`), và `[data-router-escape="zh|en|ja"]`. Thêm `onSameHashClick` (`:485-498`) phục hồi mọi thẻ `<a href="#/path">` cùng hash trên màn lỗi tải nội dung.
+   - **Tầng kết nối IndexedDB (`src/services/db.ts`):**
+     - `isRecoverableIdbConnectionError` (`src/services/db.ts:380-394`) & `wrapEncryptedDb` (`:402-525`): bọc mọi thao tác `get`, `getAll`, `put`, `delete`, `clear` và `transaction()` cho store mã hoá qua `withReconnectRetry`, tự gọi `resetDbHandle()` + mở lại `getRawDb()` đúng 1 lần khi trình duyệt đóng kết nối đột ngột.
+     - `openDB` (`src/services/db.ts:560-605`): gắn đủ 2 callback `blocking()` và `terminated()` tự gọi `resetDbHandle()` ngay khi tab khác nâng cấp DB hoặc Safari/iOS/WebView đóng kết nối bất thường.
+   - **Tầng đổi nhánh lộ trình Trung ngay trong Lộ trình (`src/screens/LearningPathScreen.ts:695-727`):**
+     - Handler `[data-switch-track]` (`co-ban` ↔ `bct` ↔ `nang-cao`) gọi `saveSettings({ track: nextTrack })` + `loadCurriculum()` trong khối `try/catch` có tự `resetDbHandle()` + thử lại 1 lần; nếu bộ nhớ trình duyệt vẫn lỗi dai dẳng thì hiện thông báo nhẹ thân thiện thay vì văng unhandled rejection / chết màn hình.
+2. **Kết luận trên cây `fd979ba3` (trước bản vá `9d4f3919`):** **`VẪN CÒN`** ở vế tầng engine/đổi nhánh lộ trình Trung:
+   - Vế **chuyển từ lộ trình Anh/Nhật sang `#/path` + nút khôi phục màn lỗi** đã được Tab B vá sạch tại `ef2280d1` (`d1RouterErrorRecovery.test.ts` **3/3 PASS**, `displayToggleWiringGate.test.ts` Test 6 **PASS**).
+   - **NHƯNG kiểm trực tiếp code cho thấy còn 3 lỗ hổng gốc ở tầng engine & đổi nhánh lộ trình Trung:**
+     1. `src/services/db.ts:518-552` thiếu callback `blocking()` & `terminated()` trong `openDB`, để `rawDbPromise`/`dbPromise` giữ mãi handle IDB đã đóng chết.
+     2. `src/services/db.ts:385-416` (`wrapEncryptedDb`) gọi thẳng `rawDb.get/put/...` không có cơ chế tự mở lại kết nối khi gặp `InvalidStateError: The database connection is closing.` — mọi caller nằm **ngoài `router.ts`** (như `saveSettings`, `LearningPathScreen`, `ProfileScreen`, `DuoLessonScreen`) vẫn văng thẳng `InvalidStateError`!
+     3. `src/screens/LearningPathScreen.ts:695-709` (`[data-switch-track]`) không có `try/catch` bao `await saveSettings({ track: nextTrack })` & `loadCurriculum()`, nên đổi nhánh lộ trình Trung (`Cơ bản` → `BCT` / `Nâng cao`) khi IDB đóng sẽ ném unhandled rejection và kẹt cứng.
+3. **Đã sửa gốc kèm test khoá — commit riêng **`9d4f3919`** (`CHỜ NGHIỆM THU`):**
+   - `src/services/db.ts`: thêm `isRecoverableIdbConnectionError()`, bọc `wrapEncryptedDb` bằng `withReconnectRetry` (retry tối đa đúng 1 lần khi đóng kết nối, giữ nguyên hành vi fail-loud với `QuotaExceededError`/`SecurityError` cho `YL-084`), và gắn `blocking()` + `terminated()` trong `openDB`.
+   - `src/screens/LearningPathScreen.ts:695-727`: bọc handler `[data-switch-track]` với `try/catch` + `resetDbHandle()` retry 1 lần + thông báo thân thiện nếu lỗi dai dẳng.
+   - Dựng test khoá `src/services/recheckD1IdbTrackSwitchRecovery.test.ts` (**3/3 PASS**): kiểm cả (1) `saveSettings({ track: 'bct' })` sống sót qua `InvalidStateError` ở cả đọc & ghi, (2) DOM thật `[data-switch-track="bct"]` dưới lỗi IDB closing tự khôi phục & lưu thật `'bct'`, và (3) lỗi IDB dai dẳng không crash màn hình.
+4. **Test đang phủ & kết quả chạy gần nhất (`9d4f3919`):**
+   - `src/services/recheckD1IdbTrackSwitchRecovery.test.ts` (**3/3 PASS**, `488ms`)
+   - `src/services/d1RouterErrorRecovery.test.ts` (**3/3 PASS**, `766ms`)
+   - `src/services/displayToggleWiringGate.test.ts` (**7/7 PASS**, `6.889ms`, gồm Test 6 nút khôi phục `"Về Lộ trình học"`)
+   - `src/services/yl084QuotaStorage.test.ts` (**3/3 PASS**, `9ms`) · `src/services/yl084QuotaUi.test.ts` (**3/3 PASS**, `216ms`) · `src/services/wave5StorageAndWorksheet.test.ts` (**6/6 PASS**, `52ms`)
+
+#### 2) `D6` — Đề lộ đáp án: gợi ý Lego ghi sẵn `"(ghép từ 我 + 很 + 好)"`
+1. **Luồng code hiện tại quyết định hành vi (`file:line`):**
+   - `src/services/duoSessionGenerator.ts:1256-1330` (`buildScaffoldedDuoSession`, nhánh `isGentleBeginner && topicId === 1`):
+     - Bảng `legoMap` (`:1257-1309`) định nghĩa 6 câu Lego cho Chủ đề 1 Bài 1..3 (`你好`, `你好吗`, `我很好`, `不是`, `您好`, `我们`): trường `vi` (`sentenceVi` hiển thị trước khi trả lời) **chỉ còn nghĩa tiếng Việt thuần** (`'Xin chào'`, `'Bạn có khỏe không?'`, `'Tôi rất khỏe'`, `'Không phải'`, `'Chào ngài / chào thầy cô'`, `'Chúng tôi / chúng mình'`), hoàn toàn không chứa `"(ghép từ ...)"` hay chữ Hán nào.
+     - `promptVi` (`:1317`): `'Ghép chính những chữ đơn bạn vừa học để tạo cụm tiếng Trung:'`.
+     - Giải thích cách ghép (`lg.tipVi`) được tách sang `coachTipVi` (`:1326`), chỉ hiện sau khi chấm; các nấc gợi ý sai 1–2 đi qua `sanitizeHintAgainstAnswerLeak` (`src/services/promptFirstFeedback.ts:139,226`) chặn rò `expectedAnswer` & `expectedPinyin`.
+   - Màn hình dựng đề `word-bank` tại `src/screens/DuoLessonScreen.ts:1884-1892`: chỉ hiển thị `q.sentenceVi` (nghĩa Việt) + nút nghe gợi ý + thẻ từ đã xáo (`shuffleWithSeed`, `duoSessionGenerator.ts:1322`).
+2. **Kết luận:** **`ĐÃ HẾT`** — không tái hiện được trong cây code mới nhất.
+   - **Căn cứ kiểm thật:**
+     - Quét tĩnh toàn repo (`src/services/*.ts`, `src/data/**/*.ts`, `content/**/*.json`) cho chuỗi `ghép từ`: **`0`** vị trí trong đề bài (`promptVi`/`sentenceVi`); các chỗ khớp còn lại chỉ nằm trong giải thích sau khi trả lời (`hanziEngine.ts:287`), mẹo nhớ mặt chữ `japaneseKanaData.ts:47`, và comment/test.
+     - Chạy probe sinh đề động trên toàn bộ **4 chặng × 28 chủ đề × mọi bài nhỏ ZH (`2.350` câu)**: **`0/2.350` câu** chứa `"ghép từ"` trong `promptVi`/`sentenceVi`, **`0/2.350` câu** lộ chữ Hán đáp án trong `sentenceVi` của `word-bank`/`listen-tap`/`meaning-to-hanzi`/`listen-hanzi`, **`0`** `cloze-blank` không khoét lỗ; `6/6` câu `duo-lego-*` Chủ đề 1 Bài 1..3 sạch 100%. *(Ghi chú phạm vi riêng: Chặng 0 nhập môn `foundationCourse.ts` có các câu `syllable-build` hướng dẫn tách âm tiết Pinyin/Kana cho người mới lần đầu ghép thanh mẫu + vận mẫu — thuộc thiết kế nhập môn đọc bảng âm, không thuộc lỗi Lego D6.)*
+3. **Sửa thêm:** Không cần (bản vá gốc `173c7332` đã loại dứt 6 chuỗi `"(ghép từ ...)"` và khoá hồi quy).
+4. **Test đang phủ & kết quả chạy gần nhất (`9d4f3919`):**
+   - `src/services/recheckD6D7SessionIntegrity.test.ts` (**3/3 PASS**, `44ms` — Test `D6(a)` khẳng định `6/6` câu `duo-lego-*` Chủ đề 1 Bài 1..3 không chứa `ghép từ` và `0` chữ Hán đáp án trong `sentenceVi`, đồng thời giữ `coachTipVi.length > 10`)
+   - `src/services/wave3GradingAndFsrs.test.ts` (**12/12 PASS**, `80ms` — khoá `sanitizeHintAgainstAnswerLeak` chặn rò đáp án ở gợi ý nấc 1–2)
 
 ### 0.0-RECHECK-D5-D7-D2 — Hồ Sơ Đối Chiếu 3 Lỗi Hành Vi `RECHECK-LIVE-2026-12-09` (Tầng Engine / Trạng Thái: `D5`, `D7`, `D2`)
 
