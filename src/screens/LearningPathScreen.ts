@@ -20,8 +20,10 @@ import {
 } from '../services/contentLoader';
 import {
   getAgeBandPolicy,
+  getAllAgeBandPolicies,
   getAllowedTracksForSettings,
   getEffectiveSessionLimitMinutes,
+  normalizeAgeBand,
   resolveEffectiveAgeBand,
   resolveSafeTrackForSettings,
 } from '../services/ageBandPolicy';
@@ -31,7 +33,7 @@ import {
   adaptInstructionForAgeBand,
   renderLearnMoreDetailsHtml,
 } from '../services/childCopyAdapter';
-import { resetDbHandle, type CurriculumTrack } from '../services/db';
+import { resetDbHandle, type ActiveLanguage, type CurriculumTrack } from '../services/db';
 import { buildTopicMicroLessons, type TopicMicroLesson } from '../services/duoSessionGenerator';
 import {
   activateXpBoost,
@@ -418,8 +420,27 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
 
     body.innerHTML = `
       ${renderContentLoadErrorBanner(stageLoadErrors, 'Lỗi tải nội dung lộ trình')}
-      <!-- Thanh chọn Khóa học & 4 Cấp độ 1 dòng gọn gàng -->
+      <!-- Thanh chọn Ngôn ngữ, Nhóm tuổi, Khóa học & 4 Cấp độ gọn gàng ngay tại Lộ trình -->
       <div class="ac-path-controls">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+          <div class="ac-segment" role="tablist" aria-label="Đổi ngôn ngữ học" data-path-lang-switcher>
+            <button type="button" role="tab" aria-selected="true" class="ac-segment-btn is-active" data-path-switch-lang="zh">中 Hoa</button>
+            <button type="button" role="tab" aria-selected="false" class="ac-segment-btn" data-path-switch-lang="en">EN Anh</button>
+            <button type="button" role="tab" aria-selected="false" class="ac-segment-btn" data-path-switch-lang="ja">日 Nhật</button>
+          </div>
+          <div class="ac-segment" role="tablist" aria-label="Đổi nhóm tuổi" data-path-age-switcher>
+            ${getAllAgeBandPolicies()
+              .map(
+                (p) => `
+              <button type="button" role="tab" aria-selected="${activeBand === p.band}" class="ac-segment-btn ${activeBand === p.band ? 'is-active' : ''}" data-path-switch-age="${p.band}">
+                ${escapeHtml(p.shortLabelVi)}
+              </button>
+            `,
+              )
+              .join('')}
+          </div>
+        </div>
+
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
           <div class="ac-segment" role="tablist" aria-label="Chọn khóa học" data-track-tablist>
             ${TRACK_LABELS.filter((tr) => allowedTracks.includes(tr.id)).map(
@@ -453,7 +474,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
         const lvName = lv <= 1 ? 'Nhập môn (4 từ/bài · Bật Pinyin)' : lv === 2 ? 'Cơ bản (5 từ/bài · Bật Pinyin)' : lv === 3 ? 'Giao tiếp (Đủ dạng bài)' : lv === 4 ? 'Đọc hiểu (Pinyin từ mới)' : 'Chuyên sâu (Ẩn Pinyin mặc định)';
         const reasonMeta: Record<string, { label: string; cta: string; href: string }> = {
           career: { label: 'Mục tiêu Sự nghiệp · Ưu tiên giao tiếp công sở', cta: 'Kiểm tra tổng hợp →', href: '#/mock-test' },
-          exam: { label: 'Mục tiêu Luyện kiểm tra · Ôn đều 4 kỹ năng nội bộ', cta: 'Vào Kiểm tra tổng hợp →', href: '#/mock-test' },
+          exam: { label: 'Mục tiêu Luyện kiểm tra · Ôn đều 4 kỹ năng', cta: 'Vào Kiểm tra tổng hợp →', href: '#/mock-test' },
           travel: { label: 'Mục tiêu Du lịch · Ưu tiên nghe nói thực chiến', cta: 'Mở Radio & Nhập vai →', href: '#/radio' },
           culture: { label: 'Mục tiêu Phim ảnh & Văn hóa · Ưu tiên đọc hiểu', cta: 'Mở Truyện tương tác →', href: '#/stories' },
           brain: { label: 'Mục tiêu Thói quen mỗi ngày · Nhẹ nhàng cùng FSRS', cta: 'Mở Ôn tập FSRS →', href: '#/review' },
@@ -675,14 +696,34 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
           <div style="display:flex;align-items:center;gap:14px;">
             <div style="width:48px;height:48px;border-radius:14px;background:var(--ac-purple);color:#FFF;display:flex;align-items:center;justify-content:center;flex:none;">${NODE_SVG.trophy}</div>
             <div>
-              <div style="font-weight:800;font-size:16px;color:var(--ac-ink);">Kiểm Tra Tổng Hợp Nội Bộ · Chặng ${stage.id}</div>
-              <div style="font-size:13px;color:var(--ac-muted);">Đề kiểm tra 4 phần tính giờ · Ghi nhận lớp Đã kiểm chứng nội bộ</div>
+              <div style="font-weight:800;font-size:16px;color:var(--ac-ink);">Bài Kiểm Tra Tổng Hợp · Chặng ${stage.id}</div>
+              <div style="font-size:13px;color:var(--ac-muted);">Đề kiểm tra 4 kỹ năng tính giờ · Tổng ôn kiến thức sau mỗi chặng</div>
             </div>
           </div>
           <a href="#/mock-test" class="btn btn-sm btn-write">Vào phòng thi thử →</a>
         </div>
       </div>
     `;
+
+    body.querySelectorAll<HTMLElement>('[data-path-switch-lang]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        const nextLang = b.dataset.pathSwitchLang as ActiveLanguage | undefined;
+        if (!nextLang || nextLang === 'zh') return;
+        await saveSettings({ activeLang: nextLang }).catch(() => {});
+        void triggerBackgroundSync(`LearningPath:switchLang:${nextLang}`);
+        window.location.hash = `#/${nextLang}/path`;
+      });
+    });
+
+    body.querySelectorAll<HTMLElement>('[data-path-switch-age]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        const nextBand = normalizeAgeBand(b.dataset.pathSwitchAge);
+        if (!nextBand || nextBand === activeBand) return;
+        await saveSettings({ ageBand: nextBand, sessionLimitMinutes: undefined }).catch(() => {});
+        void triggerBackgroundSync(`LearningPath:switchAge:${nextBand}`);
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      });
+    });
 
     body.querySelectorAll<HTMLElement>('[data-path-stage]').forEach((b) => {
       b.addEventListener('click', async () => {

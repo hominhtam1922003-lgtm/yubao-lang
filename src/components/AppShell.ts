@@ -231,9 +231,9 @@ export function renderAppShell(opts: {
       ${inAppBannerHtml}
       <header class="ac-mobile-header" aria-label="Thanh trạng thái di động">
         <div class="ac-mobile-langs" role="navigation" aria-label="Đổi ngôn ngữ">
-          <a href="#/path" lang="zh-Hans" class="ac-mobile-lang ${lang === 'zh' ? 'is-active' : ''}">中</a>
-          <a href="#/en/path" lang="en" class="ac-mobile-lang ${lang === 'en' ? 'is-active' : ''}">EN</a>
-          <a href="#/ja/path" lang="ja" class="ac-mobile-lang ${lang === 'ja' ? 'is-active' : ''}">日</a>
+          <a href="#/path" data-school-lang="zh" lang="zh-Hans" class="ac-mobile-lang ${lang === 'zh' ? 'is-active' : ''}">中</a>
+          <a href="#/en/path" data-school-lang="en" lang="en" class="ac-mobile-lang ${lang === 'en' ? 'is-active' : ''}">EN</a>
+          <a href="#/ja/path" data-school-lang="ja" lang="ja" class="ac-mobile-lang ${lang === 'ja' ? 'is-active' : ''}">日</a>
         </div>
         <div class="ac-mobile-stats">
           <span class="ac-stat-chip" data-streak-chip="mobile" style="padding:4px 7px;font-size:13px;" title="Chuỗi ngày">${NAV_ICONS.flame}<span data-streak-value="mobile">${effectiveStreak}</span></span>
@@ -299,12 +299,6 @@ export function renderAppShell(opts: {
         <main class="ac-main" data-shell-body></main>
 
         <aside class="ac-rail" aria-label="Tiến độ & Nhiệm vụ">
-          <div class="ac-stats-bar">
-            <span class="ac-stat-chip" data-streak-chip="rail" title="Chuỗi ngày học liên tiếp">${NAV_ICONS.flame}<span data-streak-value="rail">${effectiveStreak}</span></span>
-            <span class="ac-stat-chip" data-freeze-chip title="${escapeHtml(streakPreview.freezeTooltipVi)}">${NAV_ICONS.freeze}<span data-freeze-count>${effectiveFreezesLeft}</span></span>
-            <span class="ac-stat-chip" title="Ngọc học tập">${NAV_ICONS.gem}<span>${gems.toLocaleString('en-US')}</span></span>
-          </div>
-          ${renderCloudSyncIndicatorHtml(syncSnap, { variant: 'shell' })}
           <div data-shell-install-slot>${renderAppInstallBannerHtml({ ageBand: opts.settings.ageBand })}</div>
           ${
             speakingMuted
@@ -367,22 +361,6 @@ export function renderAppShell(opts: {
           })()}
 
           ${
-            auth.kind !== 'signed-in'
-              ? `<div class="ac-rail-card" style="background:var(--ac-brand-soft);border-color:var(--ac-brand);">
-                  <div style="font-size:14px;font-weight:800;color:var(--ac-ink);margin-bottom:4px;">Tạo hồ sơ để lưu tiến độ!</div>
-                  <div style="font-size:12.5px;color:var(--ac-ink-2);margin-bottom:10px;">Bạn đang học ở chế độ Khách. Đăng nhập Google, SĐT hoặc Email để đồng bộ đa thiết bị.</div>
-                  <button type="button" class="btn btn-sm btn-comm" data-open-auth style="width:100%;">Đăng nhập / Tạo tài khoản</button>
-                </div>`
-              : auth.lastSyncError
-                ? `<div class="ac-rail-card" data-shell-sync-error style="background:var(--ac-err-soft);border-color:var(--ac-err);">
-                    <div style="font-size:13.5px;font-weight:800;color:var(--ac-err-deep);margin-bottom:4px;">⚠ Đồng bộ đám mây đang gặp lỗi</div>
-                    <div style="font-size:12px;color:var(--ac-ink-2);margin-bottom:8px;">${escapeHtml(auth.lastSyncError)}</div>
-                    <a href="#/profile" class="btn btn-sm btn-soft" style="width:100%;text-align:center;">Kiểm tra & Thử đồng bộ lại</a>
-                  </div>`
-                : ''
-          }
-
-          ${
             cdnStatus.mode !== 'online'
               ? `<div class="ac-rail-card" data-shell-cdn-outage style="background:var(--ac-warn-soft, #FFFBEB);border-color:var(--ac-warn, #D97706);">
                   <div style="font-size:13px;font-weight:800;color:var(--ac-warn-deep, #92400E);margin-bottom:4px;">${cdnStatus.mode === 'offline' ? '📡 Đang học ngoại tuyến (Offline)' : '⚠ Máy chủ nội dung tạm gián đoạn'}</div>
@@ -439,41 +417,28 @@ export function renderAppShell(opts: {
                 <div data-shell-purge-status style="display:none;margin-top:6px;font-size:11.5px;font-weight:700;color:var(--ac-brand-text);"></div>
               </div>`;
           })()}
-          <div class="ac-rail-card" data-shell-progress-3layer style="padding:16px 18px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
-              <div>
-                <div style="font-size:11px;font-weight:800;color:var(--ac-muted);text-transform:uppercase;letter-spacing:0.05em;">Tiến độ 3 lớp · ${escapeHtml(yScore.levelBand)}</div>
-                <div style="font-size:14.5px;font-weight:800;color:var(--ac-ink);">${escapeHtml(yScore.certLabel)}</div>
-              </div>
-              <div style="padding:5px 10px;border-radius:12px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);font-size:15px;font-weight:800;color:var(--ac-brand-text);">
-                ${yScore.coverage.coveragePct}%
-              </div>
-            </div>
-            <div class="progress-track" style="height:8px;margin-bottom:8px;">
-              <div class="progress-fill" style="--p:${yScore.coverage.coveragePct / 100};background:var(--ac-brand);"></div>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:3px;font-size:12px;margin-bottom:6px;">
-              <span style="color:var(--ac-ink-2);">Đã học qua: <strong>${yScore.coverage.coveragePct}%</strong> · Can-do: <strong>${yScore.canDo.unlockedCount}/${yScore.canDo.totalCount}</strong></span>
-              <span style="color:var(--ac-muted);">Kiểm chứng: <strong>${yScore.verified.hasVerifiedAttempt ? `Cao nhất ${yScore.verified.mockBestPct}%` : 'Chưa làm bài kiểm tra'}</strong></span>
-            </div>
-            <div style="display:flex;justify-content:flex-end;font-size:12px;">
-              <a href="${lang === 'zh' ? '#/mock-test' : `#/${lang}/mock-test`}" style="color:var(--ac-brand-text);font-weight:800;text-decoration:none;">Kiểm tra nội bộ →</a>
-            </div>
-          </div>
 
-          <div class="ac-rail-card">
-            <div class="ac-rail-title">
-              <span>Mục tiêu hôm nay</span>
-              <span style="color:var(--ac-brand-text);">${todayXp}/${dailyGoal} XP</span>
+          <!-- Khối 1/2 cột phải: Tiến độ hôm nay, Nhiệm vụ & Cửa hàng Ngọc -->
+          <div class="ac-rail-card" data-rail-block="progress">
+            <div class="ac-stats-bar" style="margin-bottom:12px;">
+              <span class="ac-stat-chip" data-streak-chip="rail" title="Chuỗi ngày học liên tiếp">${NAV_ICONS.flame}<span data-streak-value="rail">${effectiveStreak}</span></span>
+              <span class="ac-stat-chip" data-freeze-chip title="${escapeHtml(streakPreview.freezeTooltipVi)}">${NAV_ICONS.freeze}<span data-freeze-count>${effectiveFreezesLeft}</span></span>
+              <span class="ac-stat-chip" title="Ngọc học tập">${NAV_ICONS.gem}<span data-gem-shop-balance>${gems.toLocaleString('en-US')} Ngọc</span></span>
             </div>
-            <div class="progress-track" style="height:12px;margin-bottom:10px;">
+
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
+              <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);">Mục tiêu hôm nay</div>
+              <span style="font-size:13px;font-weight:800;color:var(--ac-brand-text);">${todayXp}/${dailyGoal} XP</span>
+            </div>
+            <div class="progress-track" style="height:10px;margin-bottom:8px;">
               <div class="progress-fill" style="--p:${goalPct / 100};background:var(--ac-brand);"></div>
             </div>
-            <div style="font-size:12.5px;color:var(--ac-muted);display:flex;justify-content:space-between;margin-bottom:12px;">
-              <span>${todayXp > dailyGoal ? `Vượt mục tiêu (+${todayXp - dailyGoal} XP)` : goalPct >= 100 ? 'Đạt mục tiêu hôm nay' : `Hoàn thành ${goalPct}%`}</span>
+            <div style="font-size:12px;color:var(--ac-muted);display:flex;justify-content:space-between;margin-bottom:10px;">
+              <span>Chặng ${yScore.coverage.currentStage} · Đã học ${yScore.coverage.coveragePct}%</span>
               ${boostSec > 0 ? `<strong style="color:var(--ac-gold-deep);">XP ×2 · ${Math.ceil(boostSec / 60)}p</strong>` : `<span data-streak-value="goal">${effectiveStreak} ngày liên tiếp</span>`}
             </div>
-            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:14px;">
+
+            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:12px;">
               ${weekCal
                 .map(
                   (d) => `
@@ -493,67 +458,70 @@ export function renderAppShell(opts: {
                 )
                 .join('')}
             </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:12px;border-top:1.5px solid var(--ac-border);">
-              <div style="padding:9px 11px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+              <div style="padding:8px 10px;border-radius:11px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
                 <div style="font-size:11px;color:var(--ac-muted);font-weight:700;">Bài đã xong</div>
-                <div style="font-size:18px;font-weight:800;color:var(--ac-ink);">${completedCount}</div>
+                <div style="font-size:17px;font-weight:800;color:var(--ac-ink);">${completedCount}</div>
               </div>
-              <div style="padding:9px 11px;border-radius:12px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
+              <div style="padding:8px 10px;border-radius:11px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);">
                 <div style="font-size:11px;color:var(--ac-muted);font-weight:700;">${lang === 'zh' ? 'Chữ Hán viết' : lang === 'en' ? 'Âm IPA' : 'Kana/Kanji'}</div>
-                <div style="font-size:18px;font-weight:800;color:var(--ac-ink);">${masteredCount}</div>
+                <div style="font-size:17px;font-weight:800;color:var(--ac-ink);">${masteredCount}</div>
               </div>
             </div>
-            <div data-gem-shop style="margin-top:12px;padding-top:12px;border-top:1.5px solid var(--ac-border);">
-              <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;color:var(--ac-ink-2);margin-bottom:6px;">
-                <span>Cửa hàng Ngọc</span>
-                <strong data-gem-shop-balance style="color:var(--ac-sky-deep);">${opts.progress.gems} Ngọc</strong>
+
+            <div style="padding-top:11px;border-top:1.5px solid var(--ac-border);margin-bottom:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:800;color:var(--ac-ink);margin-bottom:8px;">
+                <span>Nhiệm vụ hôm nay</span>
+                <span style="font-size:11.5px;color:var(--ac-muted);">${dailyQuests.filter((q) => q.completed).length}/3</span>
               </div>
-              <div data-free-streak-cushion style="font-size:11.5px;color:var(--ac-muted);font-weight:700;margin-top:4px;margin-bottom:2px;">
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                ${dailyQuests
+                  .map((q) => {
+                    const p = Math.min(100, Math.round((q.current / Math.max(1, q.target)) * 100));
+                    return `
+                    <div style="font-size:12px;">
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;">
+                        <span style="font-weight:700;color:var(--ac-ink-2);">${escapeHtml(q.titleVi)}</span>
+                        ${
+                          q.claimed
+                            ? `<span style="font-size:11px;font-weight:800;color:var(--ac-brand-text);">Đã nhận</span>`
+                            : q.completed
+                              ? `<button type="button" class="btn btn-sm btn-comm" data-claim-dq="${q.id}" data-dq-gem="${q.rewardXu}" style="padding:3px 9px;font-size:11px;">+${q.rewardXu} Ngọc</button>`
+                              : `<span style="font-size:11px;font-weight:700;color:var(--ac-muted);">${q.current}/${q.target}</span>`
+                        }
+                      </div>
+                      <div class="progress-track" style="height:6px;">
+                        <div class="progress-fill" style="--p:${p / 100};background:${q.completed ? 'var(--ac-gold)' : 'var(--ac-brand)'};"></div>
+                      </div>
+                    </div>
+                  `;
+                  })
+                  .join('')}
+              </div>
+            </div>
+
+            <div data-gem-shop style="padding-top:11px;border-top:1.5px solid var(--ac-border);">
+              <div style="font-size:12px;font-weight:800;color:var(--ac-ink-2);margin-bottom:4px;">Cửa hàng Ngọc</div>
+              <div data-free-streak-cushion style="font-size:11.5px;color:var(--ac-muted);font-weight:700;margin-bottom:4px;">
                 Bảo vệ chuỗi miễn phí: còn ${effectiveFreezesLeft}/${MAX_STREAK_FREEZES} lượt ân hạn tự động (0 bán bằng Ngọc)
               </div>
               ${
                 opts.progress.lastBoostShopDate !== todayIsoDate()
-                  ? `<button type="button" class="btn btn-sm btn-soft" data-buy-boost style="width:100%;margin-top:6px;">Mua XP Boost ×2 · 15p (${XP_BOOST_GEM_PRICE} Ngọc)</button>`
-                  : `<div data-xp-boost-active style="font-size:11.5px;color:var(--ac-gold-deep);font-weight:700;margin-top:6px;">✓ Đã mua XP Boost ×2 hôm nay</div>`
+                  ? `<button type="button" class="btn btn-sm btn-soft" data-buy-boost style="width:100%;margin-top:5px;">Mua XP Boost ×2 · 15p (${XP_BOOST_GEM_PRICE} Ngọc)</button>`
+                  : `<div data-xp-boost-active style="font-size:11.5px;color:var(--ac-gold-deep);font-weight:700;margin-top:5px;">✓ Đã mua XP Boost ×2 hôm nay</div>`
               }
               ${
                 !(opts.progress.purchasedPasses ?? []).includes(`weekly-drill:${currentWeekKey()}`)
-                  ? `<button type="button" class="btn btn-sm btn-soft" data-buy-pass style="width:100%;margin-top:6px;">Mở Gói Luyện Tuần (${PRACTICE_PASS_GEM_PRICE} Ngọc)</button>`
-                  : `<div data-practice-pass-active style="font-size:11.5px;color:var(--ac-brand-text);font-weight:700;margin-top:6px;">✓ Đã mở Gói Luyện Tuần này</div>`
+                  ? `<button type="button" class="btn btn-sm btn-soft" data-buy-pass style="width:100%;margin-top:5px;">Mở Gói Luyện Tuần (${PRACTICE_PASS_GEM_PRICE} Ngọc)</button>`
+                  : `<div data-practice-pass-active style="font-size:11.5px;color:var(--ac-brand-text);font-weight:700;margin-top:5px;">✓ Đã mở Gói Luyện Tuần này</div>`
               }
               <div data-freeze-msg data-gem-shop-msg style="font-size:12px;display:none;margin-top:6px;"></div>
             </div>
           </div>
 
-          <div class="ac-rail-card">
-            <div class="ac-rail-title"><span>3 Nhiệm vụ hôm nay</span><span style="font-size:12px;color:var(--ac-muted);">${dailyQuests.filter((q) => q.completed).length}/3</span></div>
-            <div style="display:flex;flex-direction:column;gap:10px;">
-              ${dailyQuests
-                .map((q) => {
-                  const p = Math.min(100, Math.round((q.current / Math.max(1, q.target)) * 100));
-                  return `
-                  <div style="font-size:12.5px;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
-                      <span style="font-weight:700;color:var(--ac-ink-2);">${escapeHtml(q.titleVi)}</span>
-                      ${
-                        q.claimed
-                          ? `<span style="font-size:11px;font-weight:800;color:var(--ac-brand-text);">Đã nhận</span>`
-                          : q.completed
-                            ? `<button type="button" class="btn btn-sm btn-comm" data-claim-dq="${q.id}" data-dq-gem="${q.rewardXu}" style="padding:3px 9px;font-size:11px;">+${q.rewardXu} Ngọc</button>`
-                            : `<span style="font-size:11.5px;font-weight:700;color:var(--ac-muted);">${q.current}/${q.target}</span>`
-                      }
-                    </div>
-                    <div class="progress-track" style="height:7px;">
-                      <div class="progress-fill" style="--p:${p / 100};background:${q.completed ? 'var(--ac-gold)' : 'var(--ac-brand)'};"></div>
-                    </div>
-                  </div>
-                `;
-                })
-                .join('')}
-            </div>
-          </div>
-
-          <div class="ac-rail-card">
+          <!-- Khối 2/2 cột phải: Luyện tập nhanh & Đồng bộ tài khoản -->
+          <div class="ac-rail-card" data-rail-block="practice-and-account">
             <div class="ac-rail-title"><span>Luyện tập nhanh</span></div>
             <a href="${safeHref(mistakesHref)}" class="ac-rail-link">
               <span>Sửa lỗi sai</span>
@@ -571,6 +539,21 @@ export function renderAppShell(opts: {
               <span>${escapeHtml(resolvePracticeSessionMode('recover-heart').labelVi)}</span>
               <span class="ac-rail-sub" style="color:var(--ac-brand-text);">Miễn phí</span>
             </a>
+
+            <div style="margin-top:12px;padding-top:12px;border-top:1.5px solid var(--ac-border);">
+              ${renderCloudSyncIndicatorHtml(syncSnap, { variant: 'shell' })}
+              ${
+                auth.kind !== 'signed-in'
+                  ? `<div style="font-size:12px;color:var(--ac-muted);margin-bottom:8px;">Đăng nhập Google hoặc Email để lưu tiến độ đa thiết bị.</div>
+                     <button type="button" class="btn btn-sm btn-comm" data-open-auth style="width:100%;">Đăng nhập / Tạo tài khoản</button>`
+                  : auth.lastSyncError
+                    ? `<div data-shell-sync-error style="margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--ac-err-soft);border:1px solid var(--ac-err);font-size:11.5px;color:var(--ac-err-deep);">
+                         <strong>⚠ Đồng bộ gặp lỗi:</strong> ${escapeHtml(auth.lastSyncError)}
+                         <div style="margin-top:6px;"><a href="#/profile" class="btn btn-sm btn-soft" style="width:100%;text-align:center;">Kiểm tra & Thử lại</a></div>
+                       </div>`
+                    : ''
+              }
+            </div>
           </div>
         </aside>
       </div>
@@ -579,6 +562,20 @@ export function renderAppShell(opts: {
 
   opts.root.querySelectorAll('[data-open-auth]').forEach((el) => {
     el.addEventListener('click', () => openAuthModalWithComplianceGate(opts.settings));
+  });
+  opts.root.querySelectorAll<HTMLAnchorElement>('[data-school-lang]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      const nextLang = link.dataset.schoolLang as ActiveLanguage | undefined;
+      if (!nextLang || nextLang === lang) return;
+      e.preventDefault();
+      const targetHref = nextLang === 'zh' ? '#/path' : `#/${nextLang}/path`;
+      void saveSettings({ activeLang: nextLang })
+        .catch(() => {})
+        .finally(() => {
+          void triggerBackgroundSync(`SchoolSwitcher:${nextLang}`);
+          window.location.hash = targetHref;
+        });
+    });
   });
   opts.root.querySelector('[data-toggle-theme]')?.addEventListener('click', () => {
     const next: 'light' | 'dark' = isDark ? 'light' : 'dark';

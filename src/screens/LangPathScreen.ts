@@ -18,7 +18,14 @@ import {
   mergeUnitWords,
   type LangMicroLesson,
 } from '../services/langCourseEngine';
-import { getAgeBandPolicy, getEffectiveSessionLimitMinutes, resolveEffectiveAgeBand } from '../services/ageBandPolicy';
+import {
+  getAgeBandPolicy,
+  getAllAgeBandPolicies,
+  getEffectiveSessionLimitMinutes,
+  normalizeAgeBand,
+  resolveEffectiveAgeBand,
+} from '../services/ageBandPolicy';
+import type { ActiveLanguage } from '../services/db';
 import { filterLangWordsForAgeBand } from '../services/ageContentGate';
 import {
   adaptExplanationForAgeBand,
@@ -28,7 +35,7 @@ import {
 import { saveLangActiveStage, tryClaimLangChest } from '../services/langProgressStore';
 import { speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { activateXpBoost } from '../services/mistakeBank';
-import { earnGems, ensureProgress, ensureSettings } from '../services/srsEngine';
+import { earnGems, ensureProgress, ensureSettings, saveSettings } from '../services/srsEngine';
 import { escapeHtml } from '../utils/html';
 
 const NODE_SVG = {
@@ -62,8 +69,6 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
   const activeBand = resolveEffectiveAgeBand(settings);
   const bandPolicy = getAgeBandPolicy(activeBand);
   const sessionLimitMin = getEffectiveSessionLimitMinutes(settings);
-  void bandPolicy;
-  void sessionLimitMin;
   // D12: Không kế thừa `settings.startingLevel` (cấp tiếng Trung) sang EN/JA khiến lộ trình mới mở nhảy thẳng Chặng 4.
   // Khi ngôn ngữ này chưa chọn chặng hoặc chưa xếp lớp riêng -> luôn mặc định mở Chặng 1.
   const savedLangStage = initLp.lastActiveStage ?? initLp.placedStage;
@@ -317,10 +322,29 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
 
     body.innerHTML = `
       <div class="ac-path-controls">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+          <div class="ac-segment" role="tablist" aria-label="Đổi ngôn ngữ học" data-path-lang-switcher>
+            <button type="button" role="tab" aria-selected="false" class="ac-segment-btn" data-path-switch-lang="zh">中 Hoa</button>
+            <button type="button" role="tab" aria-selected="${lang === 'en'}" class="ac-segment-btn ${lang === 'en' ? 'is-active' : ''}" data-path-switch-lang="en">EN Anh</button>
+            <button type="button" role="tab" aria-selected="${lang === 'ja'}" class="ac-segment-btn ${lang === 'ja' ? 'is-active' : ''}" data-path-switch-lang="ja">日 Nhật</button>
+          </div>
+          <div class="ac-segment" role="tablist" aria-label="Đổi nhóm tuổi" data-path-age-switcher>
+            ${getAllAgeBandPolicies()
+              .map(
+                (p) => `
+              <button type="button" role="tab" aria-selected="${activeBand === p.band}" class="ac-segment-btn ${activeBand === p.band ? 'is-active' : ''}" data-path-switch-age="${p.band}">
+                ${escapeHtml(p.shortLabelVi)}
+              </button>
+            `,
+              )
+              .join('')}
+          </div>
+        </div>
+
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
           <div>
             <h1 style="margin:0;font-size:21px;font-weight:800;color:var(--ac-ink);">${escapeHtml(course.schoolNameVi)}</h1>
-            <div style="font-size:13px;color:var(--ac-muted);font-weight:600;">${stageUnits.length} chủ đề · ${totalStageWords} từ & câu giao tiếp · 5–6 từ/chặng</div>
+            <div style="font-size:13px;color:var(--ac-muted);font-weight:600;" data-path-band-meta>${escapeHtml(bandPolicy.shortLabelVi)} · Phiên ${sessionLimitMin}p · ${stageUnits.length} chủ đề · ${totalStageWords} từ & câu giao tiếp</div>
           </div>
           <a href="#/${lang}/${lang === 'en' ? 'phonics' : 'kana'}" class="btn btn-sm btn-soft">
             ${lang === 'en' ? 'Phòng 44 âm IPA →' : 'Bảng Hiragana & Katakana →'}
@@ -373,7 +397,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
         const lvName = lv <= 1 ? 'Nhập môn (4 từ/bài · Bật gợi ý)' : lv === 2 ? 'Cơ bản (5 từ/bài · Bật gợi ý)' : lv === 3 ? 'Giao tiếp (Đủ dạng bài)' : lv === 4 ? 'Đọc hiểu (Nâng dần độ khó)' : 'Chuyên sâu (Tối giản gợi ý)';
         const reasonMeta: Record<string, { label: string; cta: string; href: string }> = {
           career: { label: 'Mục tiêu Sự nghiệp · Ưu tiên giao tiếp công sở', cta: 'Kiểm tra tổng hợp →', href: `#/${lang}/mock-test` },
-          exam: { label: 'Mục tiêu Luyện kiểm tra · Ôn đều 4 kỹ năng nội bộ', cta: 'Vào Kiểm tra tổng hợp →', href: `#/${lang}/mock-test` },
+          exam: { label: 'Mục tiêu Luyện kiểm tra · Ôn đều 4 kỹ năng', cta: 'Vào Kiểm tra tổng hợp →', href: `#/${lang}/mock-test` },
           travel: { label: 'Mục tiêu Du lịch · Ưu tiên nghe nói tình huống', cta: 'Mở Radio & Nhập vai →', href: `#/${lang}/radio` },
           culture: { label: 'Mục tiêu Phim ảnh & Văn hóa · Ưu tiên đọc hiểu', cta: 'Mở Truyện tương tác →', href: `#/${lang}/stories` },
           brain: { label: 'Mục tiêu Thói quen mỗi ngày · Nhẹ nhàng cùng FSRS', cta: 'Mở Ôn tập FSRS →', href: '#/review' },
@@ -626,6 +650,26 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
           .join('')}
       </div>
     `;
+
+    body.querySelectorAll<HTMLElement>('[data-path-switch-lang]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        const nextLang = b.dataset.pathSwitchLang as ActiveLanguage | undefined;
+        if (!nextLang || nextLang === lang) return;
+        await saveSettings({ activeLang: nextLang }).catch(() => {});
+        void triggerBackgroundSync(`LangPath:switchLang:${nextLang}`);
+        window.location.hash = nextLang === 'zh' ? '#/path' : `#/${nextLang}/path`;
+      });
+    });
+
+    body.querySelectorAll<HTMLElement>('[data-path-switch-age]').forEach((b) => {
+      b.addEventListener('click', async () => {
+        const nextBand = normalizeAgeBand(b.dataset.pathSwitchAge);
+        if (!nextBand || nextBand === activeBand) return;
+        await saveSettings({ ageBand: nextBand, sessionLimitMinutes: undefined }).catch(() => {});
+        void triggerBackgroundSync(`LangPath:switchAge:${nextBand}`);
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      });
+    });
 
     body.querySelectorAll<HTMLElement>('[data-lang-stage]').forEach((b) => {
       b.addEventListener('click', async () => {

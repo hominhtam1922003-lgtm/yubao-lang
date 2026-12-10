@@ -15,7 +15,7 @@ export function renderSchoolSwitcherHtml(active: 'zh' | 'en' | 'ja'): string {
       ${items
         .map(
           (it) => `
-        <a href="${safeHref(it.href)}" style="display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 4px;border-radius:9px;text-decoration:none;font-size:12.5px;font-weight:800;${
+        <a href="${safeHref(it.href)}" data-school-lang="${it.id}" style="display:flex;align-items:center;justify-content:center;gap:4px;padding:6px 4px;border-radius:9px;text-decoration:none;font-size:12.5px;font-weight:800;${
           active === it.id
             ? `background:var(--ac-surface);color:${sanitizeCssColor(it.color)};box-shadow:0 1px 4px rgba(15,23,42,0.1);`
             : 'color:var(--ac-muted);'

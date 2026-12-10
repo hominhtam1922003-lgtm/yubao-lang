@@ -397,11 +397,21 @@ export async function saveSettings(
     const nextFieldUpdatedAt: Partial<Record<SettingsFieldKey, string>> = { ...(cur.fieldUpdatedAt ?? {}) };
     let changedNonNavField = false;
 
+    const effectivePatch: Partial<SettingsRecord> = { ...patch };
+    // Khi đổi nhóm tuổi mà không truyền giới hạn phiên riêng -> đặt lại về mốc chuẩn theo nhóm tuổi mới (1 nguồn sự thật duy nhất)
+    if (
+      effectivePatch.ageBand !== undefined &&
+      effectivePatch.ageBand !== cur.ageBand &&
+      !('sessionLimitMinutes' in effectivePatch)
+    ) {
+      effectivePatch.sessionLimitMinutes = undefined;
+    }
+
     for (const field of TRACKED_SETTINGS_FIELDS) {
-      const hasField = field in patch;
+      const hasField = field in effectivePatch;
       if (!hasField) continue;
       const prevVal = cur[field];
-      const nextVal = patch[field];
+      const nextVal = effectivePatch[field];
       const changed =
         Array.isArray(prevVal) || Array.isArray(nextVal)
           ? JSON.stringify(prevVal ?? null) !== JSON.stringify(nextVal ?? null)
@@ -416,7 +426,7 @@ export async function saveSettings(
 
     const mergedRaw: SettingsRecord = {
       ...cur,
-      ...patch,
+      ...effectivePatch,
       id: 'user',
       fieldUpdatedAt: nextFieldUpdatedAt,
       // Điều hướng chuyển tab ngôn ngữ KHÔNG dập mới mốc tổng `updatedAt` để tránh máy cũ đè cài đặt máy mới (DT2-057 H87/H90)

@@ -190,6 +190,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
     await saveSettings({
       activeLang: selectedLang,
       ageBand: band,
+      sessionLimitMinutes: undefined,
       reason: isChild ? 'kids' : settings.reason ?? 'brain',
       startingLevel: effectiveLevel,
       dailyGoalMinutes: band === '4-6' ? 5 : selectedGoal,
