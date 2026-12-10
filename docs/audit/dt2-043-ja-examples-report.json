@@ -756,10 +756,109 @@
           }
         }
       ]
+    },
+    "s4b": {
+      "batch": "s4b",
+      "voice": "ja-JP-NanamiNeural",
+      "synthesized": 170,
+      "whisperSampled": 15,
+      "whisperPassed": 15,
+      "whisperFailed": 0,
+      "minDbfs": -18.7,
+      "maxDbfs": -18.56,
+      "maxPeakDbfs": -5.18,
+      "failedItems": [],
+      "sampleVerified": [
+        {
+          "id": "ja-u16-b87#1",
+          "stage": 4,
+          "batch": "s4b",
+          "word": "飛躍的",
+          "text": "毎日の音読と実践会話のおかげで聴解力が飛躍的に高まりました。",
+          "audio": "audio/ja/81b08d507596.mp3",
+          "activeRmsDbfs": -18.65,
+          "peakDbfs": -5.73,
+          "durationSec": 5.86,
+          "whisper": {
+            "asr": "毎日の温度と実践会話のおかげで調解力が飛躍的に高まりました",
+            "similarity": 0.8966,
+            "hallucination": false,
+            "ok": true
+          }
+        },
+        {
+          "id": "ja-u13-b21#1",
+          "stage": 4,
+          "batch": "s4b",
+          "word": "積み重ね",
+          "text": "語学の習得は一日十分の小さな積み重ねが一番効果的です。",
+          "audio": "audio/ja/8bf549551a09.mp3",
+          "activeRmsDbfs": -18.65,
+          "peakDbfs": -5.7,
+          "durationSec": 5.722,
+          "whisper": {
+            "asr": "5額の収得は1日十分の小さな積み重ねが一番効果的です。",
+            "similarity": 0.8462,
+            "hallucination": false,
+            "ok": true
+          }
+        },
+        {
+          "id": "ja-u16-x58#1",
+          "stage": 4,
+          "batch": "s4b",
+          "word": "次なる目標",
+          "text": "一つの資格を取れたらすぐ次なる目標を立てて前へ進みます。",
+          "audio": "audio/ja/5df834a3e682.mp3",
+          "activeRmsDbfs": -18.63,
+          "peakDbfs": -6.61,
+          "durationSec": 4.744,
+          "whisper": {
+            "asr": "一つの資格を取れたらすぐ次なる目標を立てて前へ進みます",
+            "similarity": 1.0,
+            "hallucination": false,
+            "ok": true
+          }
+        },
+        {
+          "id": "ja-u16-x1#1",
+          "stage": 4,
+          "batch": "s4b",
+          "word": "自己紹介",
+          "text": "初対面の会議では明るい笑顔で簡潔に自己紹介しました。",
+          "audio": "audio/ja/5e4570abf127.mp3",
+          "activeRmsDbfs": -18.64,
+          "peakDbfs": -6.59,
+          "durationSec": 5.07,
+          "whisper": {
+            "asr": "初対面の会議では明るい笑顔で完結に自己紹介しました",
+            "similarity": 0.92,
+            "hallucination": false,
+            "ok": true
+          }
+        },
+        {
+          "id": "ja-u14-b46#1",
+          "stage": 4,
+          "batch": "s4b",
+          "word": "格別",
+          "text": "山のうえまでのぼり切ったあとでのむお茶の味は格別です。",
+          "audio": "audio/ja/f39a2bfb1ce6.mp3",
+          "activeRmsDbfs": -18.67,
+          "peakDbfs": -6.29,
+          "durationSec": 4.37,
+          "whisper": {
+            "asr": "山の上までのぼり切った後で飲むお茶の味は格別です",
+            "similarity": 0.84,
+            "hallucination": false,
+            "ok": true
+          }
+        }
+      ]
     }
   },
-  "totalSynthesized": 1192,
-  "totalWhisperSampled": 107,
-  "totalWhisperPassed": 107,
+  "totalSynthesized": 1362,
+  "totalWhisperSampled": 122,
+  "totalWhisperPassed": 122,
   "totalWhisperFailed": 0
 }

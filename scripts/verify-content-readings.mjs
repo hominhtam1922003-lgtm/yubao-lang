@@ -2409,6 +2409,83 @@ export function checkEnExampleQualityGate({ root = DEFAULT_ROOT } = {}) {
   };
 }
 
+// =========================================================================
+// 32. DT2-043 — JA Example Sentence Quality & Anti-Template Gate
+//     Verifies 0 legacy "会話で「...」をよく使います。" template sentences,
+//     max frame share < 10%, and >= 3,000 unique surrounding Japanese chunks
+//     across all 2,720 JA examples (content/ja/stage-{1..4}/words.json).
+// =========================================================================
+const DT2043_BANNED_JA_TEMPLATES = [
+  /会話で「[^」]+」をよく使います。?/,
+];
+
+export function verifyJaExampleSentenceQuality(target) {
+  const t = String(target || '').trim();
+  const issues = [];
+  if (DT2043_BANNED_JA_TEMPLATES.some((r) => r.test(t))) {
+    issues.push('DT2043_BANNED_TEMPLATE');
+  }
+  return { ok: issues.length === 0, issues };
+}
+
+export function checkJaExampleQualityGate({ root = DEFAULT_ROOT } = {}) {
+  let checked = 0;
+  let templateViolations = 0;
+  const frameCounts = new Map();
+  const surroundingChunks = new Set();
+  const errors = [];
+
+  for (let s = 1; s <= 4; s += 1) {
+    const raw = JSON.parse(fs.readFileSync(path.join(root, `content/ja/stage-${s}/words.json`), 'utf8'));
+    const words = Array.isArray(raw) ? raw : raw.words || [];
+    for (const w of words) {
+      const wordText = String(w.text || '').trim();
+      for (let idx = 0; idx < (w.examples || []).length; idx += 1) {
+        const ex = w.examples[idx];
+        checked += 1;
+        const snt = String(ex.target || '').trim();
+        const r = verifyJaExampleSentenceQuality(snt);
+        if (!r.ok) {
+          templateViolations += 1;
+          errors.push({ stage: s, wordId: w.id, exIdx: idx, target: snt, issues: r.issues });
+        }
+        const frame = wordText ? snt.split(wordText).join('§') : snt;
+        frameCounts.set(frame, (frameCounts.get(frame) || 0) + 1);
+        const masked = wordText ? snt.split(wordText).join(' ') : snt;
+        const runs = masked.match(/[\u4E00-\u9FFF]+|[\u30A0-\u30FFー]+|[\u3040-\u309F]{2,}/g) || [];
+        for (const chunk of runs) surroundingChunks.add(chunk);
+      }
+    }
+  }
+
+  let maxFrameCount = 0;
+  let topFrame = '';
+  for (const [f, c] of frameCounts.entries()) {
+    if (c > maxFrameCount) {
+      maxFrameCount = c;
+      topFrame = f;
+    }
+  }
+  const maxFrameSharePct = checked > 0 ? Number(((maxFrameCount / checked) * 100).toFixed(3)) : 0;
+  if (maxFrameSharePct >= 10) {
+    errors.push({ issue: 'DT2043_HIGH_FRAME_REPETITION', topFrame, maxFrameCount, maxFrameSharePct, maxAllowedPct: 10 });
+  }
+  const uniqueSurroundingChunks = surroundingChunks.size;
+  if (uniqueSurroundingChunks < 3000) {
+    errors.push({ issue: 'DT2043_LOW_VOCAB_DIVERSITY', uniqueSurroundingChunks, minRequired: 3000 });
+  }
+
+  return {
+    ok: errors.length === 0,
+    checked,
+    templateViolations,
+    maxFrameCount,
+    maxFrameSharePct,
+    uniqueSurroundingChunks,
+    errors,
+  };
+}
+
 export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2017 = checkEnIpaAgainstCmudict({ root });
   const yl028 = checkZhPinyinIntegrity({ root });
@@ -2441,12 +2518,13 @@ export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const yl152Grammar = checkGrammarBackfill({ root });
   const yl015Examples = checkZhExampleStageCoverage({ root });
   const dt2036EnExamples = checkEnExampleQualityGate({ root });
+  const dt2043JaExamples = checkJaExampleQualityGate({ root });
 
   const ok =
     dt2017.ok && yl028.ok && yl029.ok && dt2030.ok && yl073.ok &&
     dt2032.ok && dt2034.ok && dt2035.ok && yl046.ok && yl048.ok &&
-    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok && dt2038.ok && dt2044.ok && yl023.ok && dt2025.ok && dt2026.ok && yl042Course.ok && yl016Readings.ok && enIpaCross.ok && jaKanaRomaji.ok && yl017FnStage.ok && zhCardExample.ok && yl150HanViet.ok && yl151Metadata.ok && yl152Grammar.ok && yl015Examples.ok && dt2036EnExamples.ok;
-  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024, dt2038, dt2044, yl023, dt2025, dt2026, yl042Course, yl016Readings, enIpaCross, jaKanaRomaji, yl017FnStage, zhCardExample, yl150HanViet, yl151Metadata, yl152Grammar, yl015Examples, dt2036EnExamples };
+    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok && dt2038.ok && dt2044.ok && yl023.ok && dt2025.ok && dt2026.ok && yl042Course.ok && yl016Readings.ok && enIpaCross.ok && jaKanaRomaji.ok && yl017FnStage.ok && zhCardExample.ok && yl150HanViet.ok && yl151Metadata.ok && yl152Grammar.ok && yl015Examples.ok && dt2036EnExamples.ok && dt2043JaExamples.ok;
+  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024, dt2038, dt2044, yl023, dt2025, dt2026, yl042Course, yl016Readings, enIpaCross, jaKanaRomaji, yl017FnStage, zhCardExample, yl150HanViet, yl151Metadata, yl152Grammar, yl015Examples, dt2036EnExamples, dt2043JaExamples };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -2485,6 +2563,7 @@ if (isMain) {
     yl152_grammarBackfill: { zhTopicsCovered: res.yl152Grammar.zhTopicsCovered, zhSpotlightsTotal: res.yl152Grammar.zhSpotlightsTotal, enUnitsCovered: res.yl152Grammar.enUnitsCovered, jaUnitsCovered: res.yl152Grammar.jaUnitsCovered, mandatoryIds: `${res.yl152Grammar.mandatoryIdsFound}/${res.yl152Grammar.mandatoryIdsTotal}`, errors: res.yl152Grammar.errors.length },
     yl015_zhExampleStageLeak: { checked: res.yl015Examples.checked, stage1To3Checked: res.yl015Examples.stage1To3Checked, laterStageLeakedCount: res.yl015Examples.laterStageLeakedCount, unknownCharCount: res.yl015Examples.unknownCharCount, errors: res.yl015Examples.errors.length },
     dt2036_yl018_enExampleQuality: { checked: res.dt2036EnExamples.checked, templateViolations: res.dt2036EnExamples.templateViolations, stageLeakViolations: res.dt2036EnExamples.stageLeakViolations, uniqueSurroundingTypes: res.dt2036EnExamples.uniqueSurroundingTypes, errors: res.dt2036EnExamples.errors.length },
+    dt2043_jaExampleQuality: { checked: res.dt2043JaExamples.checked, templateViolations: res.dt2043JaExamples.templateViolations, maxFrameCount: res.dt2043JaExamples.maxFrameCount, maxFrameSharePct: res.dt2043JaExamples.maxFrameSharePct, uniqueSurroundingChunks: res.dt2043JaExamples.uniqueSurroundingChunks, errors: res.dt2043JaExamples.errors.length },
   }, null, 2));
   if (!res.ok) {
     if (res.dt2017.errors.length) console.error('[DT2-017 errors]:', res.dt2017.errors.slice(0, 15));
@@ -2520,6 +2599,7 @@ if (isMain) {
     if (res.yl152Grammar.errors.length) console.error('[YL-152 Grammar Backfill errors]:', res.yl152Grammar.errors.slice(0, 15));
     if (res.yl015Examples.errors.length) console.error('[YL-015 ZH example stage-leak errors]:', res.yl015Examples.errors.slice(0, 15));
     if (res.dt2036EnExamples.errors.length) console.error('[DT2-036/YL-018 EN example quality errors]:', res.dt2036EnExamples.errors.slice(0, 15));
+    if (res.dt2043JaExamples.errors.length) console.error('[DT2-043 JA example quality errors]:', res.dt2043JaExamples.errors.slice(0, 15));
     process.exit(1);
   }
   console.log('[qa:readings] PASS — all Tab C reading/phonetics/translation gates green.');

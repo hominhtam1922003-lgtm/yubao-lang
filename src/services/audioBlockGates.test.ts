@@ -67,6 +67,8 @@ import {
   verifyZhExampleSentenceStageLeak,
   checkEnExampleQualityGate,
   verifyEnExampleSentenceQuality,
+  checkJaExampleQualityGate,
+  verifyJaExampleSentenceQuality,
   verifyZhFunctionWordStageCeiling,
   verifyZhReadingStageCoverageEntry,
   verifyJaSentenceReading,
@@ -1340,5 +1342,19 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     expect(verifyEnExampleSentenceQuality('You will often hear "book" in natural conversation.', 1, ws, al).ok).toBe(false);
     expect(verifyEnExampleSentenceQuality('You can apply "book" naturally in B2 discussions.', 1, ws, al).ok).toBe(false);
     expect(verifyEnExampleSentenceQuality('We read a book to corroborate this.', 1, ws, al).ok).toBe(false);
+  }, 15_000);
+
+  it('Tab C (DT2-043): 2.720/2.720 câu ví dụ JA sạch 0 câu khuôn 会話で「...」をよく使います。, tỉ lệ khung lặp < 10%, >= 3.000 surrounding chunks & gieo lỗi bị chặn cứng', () => {
+    const res = checkJaExampleQualityGate({ root: ROOT });
+    expect(res.ok).toBe(true);
+    expect(res.checked).toBe(2720);
+    expect(res.templateViolations).toBe(0);
+    expect(res.maxFrameSharePct).toBeLessThan(10);
+    expect(res.uniqueSurroundingChunks).toBeGreaterThanOrEqual(3000);
+    expect(res.errors).toEqual([]);
+
+    // Gieo thử 1 câu khuôn cũ -> cổng PHẢI đỏ
+    expect(verifyJaExampleSentenceQuality('会話で「友達」をよく使います。').ok).toBe(false);
+    expect(verifyJaExampleSentenceQuality('週末に友達と映画を見に行きます。').ok).toBe(true);
   }, 15_000);
 });
