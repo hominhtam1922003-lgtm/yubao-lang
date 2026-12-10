@@ -12,7 +12,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderProfileScreen } from '../screens/ProfileScreen';
 import { clearAllDbStores, resetDbHandle } from './db';
 import { saveSettings } from './srsEngine';
-import { safeScopedRemoveItem } from './storageGuard';
 
 function installMemoryStorage() {
   const store = new Map<string, string>();
@@ -39,7 +38,6 @@ describe('YL-146: Separate Anonymous Telemetry Opt-In Toggle UI on ProfileScreen
     installMemoryStorage();
     resetDbHandle();
     await clearAllDbStores();
-    safeScopedRemoveItem('yubao-anonymous-telemetry-optin-v1', 'test-reset');
     document.body.innerHTML = '<div id="app"></div>';
     window.location.hash = '#/profile';
   });

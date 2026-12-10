@@ -25,7 +25,7 @@ import {
   type Retention14DayQuestion,
 } from '../services/retentionCheck14Day';
 import { resolveAnonymousContentTelemetryOptIn } from '../services/weaknessProfile';
-import { safeScopedGetItem, safeScopedSetItem, safeStorageSetItem } from '../services/storageGuard';
+import { safeStorageSetItem } from '../services/storageGuard';
 import { setLangHintsPreference } from '../services/hintPreferenceStore';
 import { requestDeleteAccountFlow } from '../components/DeleteAccountModal';
 import { openParentGateModal } from '../components/ParentGateModal';
@@ -162,11 +162,10 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     activeRetInput = '';
     render();
   };
-  const TELEMETRY_OPTIN_KEY = 'yubao-anonymous-telemetry-optin-v1';
   const readTelemetryOptIn = () =>
     resolveAnonymousContentTelemetryOptIn(
       settings,
-      safeScopedGetItem(TELEMETRY_OPTIN_KEY) === '1',
+      settings.anonymousContentTelemetryOptIn === true,
     );
   // YL-146 (D-05): Tự nén sự kiện thô quá 90 ngày lúc mở Hồ sơ (không chặn render)
   void compactOldAttemptLogs().catch(() => {});
@@ -596,7 +595,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
               <div style="flex:1;min-width:220px;">
                 <div style="font-size:13px;font-weight:800;color:var(--ac-ink);">Đóng góp thống kê ẩn danh phát hiện câu hỏi hỏng (tách biệt đồng bộ tài khoản)</div>
                 <div style="font-size:12px;color:var(--ac-muted);line-height:1.45;">
-                  Trạng thái: <strong data-pr-telemetry-state>${telemetryOn ? 'Đang bật (Người lớn tự chọn)' : isExplicitAdult ? 'Đang tắt (mặc định)' : 'Khoá cứng tắt (bảo vệ trẻ em · chỉ mở cho hồ sơ Người lớn)'}</strong> · 0 tên/email/đáp án gõ tự do · ngưỡng chống tái định danh ≥ 10 người học.
+                  Trạng thái: <strong data-pr-telemetry-state>${telemetryOn ? 'Đang bật (Người lớn tự chọn · lưu cục bộ)' : isExplicitAdult ? 'Đang tắt (mặc định)' : 'Khoá cứng tắt (bảo vệ trẻ em · chỉ mở cho hồ sơ Người lớn)'}</strong> · lưu nhãn cục bộ trên máy · 0 tên/email/đáp án gõ tự do · ngưỡng chống tái định danh ≥ 10 người học.
                 </div>
               </div>
               <button type="button" class="btn btn-sm ${telemetryOn ? 'btn-comm' : 'btn-soft'}" data-pr-toggle-telemetry ${isExplicitAdult ? '' : 'disabled aria-disabled="true"'}>
@@ -859,17 +858,24 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     });
     body.querySelector<HTMLButtonElement>('[data-pr-toggle-telemetry]')?.addEventListener('click', () => {
       if (settings.ageBand !== 'adult') {
-        safeScopedSetItem(TELEMETRY_OPTIN_KEY, '0', 'profile:telemetry-locked-child');
+        settings.anonymousContentTelemetryOptIn = false;
+        void saveSettings({ anonymousContentTelemetryOptIn: false }).catch(() => {});
         syncNotice = 'Hồ sơ trẻ em hoặc chưa chọn độ tuổi luôn tắt sẵn thống kê ẩn danh để bảo vệ an toàn cho bé.';
         render();
         return;
       }
       const next = !readTelemetryOptIn();
-      safeScopedSetItem(TELEMETRY_OPTIN_KEY, next ? '1' : '0', 'profile:telemetry-toggle');
+      // MỚI-12D (PA1): Nối trực tiếp công tắc vào saveSettings({ anonymousContentTelemetryOptIn }) dạng nhãn cục bộ
+      settings.anonymousContentTelemetryOptIn = next;
       syncNotice = next
-        ? 'Đã bật đóng góp thống kê ẩn danh phát hiện câu hỏi hỏng (0 thông tin cá nhân, 0 đáp án gõ tự do).'
-        : 'Đã tắt đóng góp thống kê ẩn danh.';
+        ? 'Đã bật đóng góp thống kê ẩn danh phát hiện câu hỏi hỏng (lưu nhãn cục bộ trên máy, 0 thông tin cá nhân, 0 đáp án gõ tự do).'
+        : 'Đã tắt đóng góp thống kê ẩn danh và dọn sạch hàng đợi thống kê cục bộ.';
       render();
+      void saveSettings({ anonymousContentTelemetryOptIn: next })
+        .then((saved) => {
+          settings.anonymousContentTelemetryOptIn = saved.anonymousContentTelemetryOptIn;
+        })
+        .catch(() => {});
     });
     body.querySelectorAll<HTMLElement>('[data-pr-goal]').forEach((b) => {
       b.addEventListener('click', async () => {
