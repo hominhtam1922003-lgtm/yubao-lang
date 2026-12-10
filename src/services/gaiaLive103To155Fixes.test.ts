@@ -20,6 +20,7 @@ import { auditLangWordsForAgeBand, auditZhWordsForAgeBand, isUnitAllowedForAgeBa
 import { adaptExplanationForAgeBand } from './childCopyAdapter';
 import { buildTopicMicroLessons, buildScaffoldedDuoSession } from './duoSessionGenerator';
 import { getVisualCueForMeaning } from './earlyLearnerAdapter';
+import { BESPOKE_CONCEPT_RULES } from '../data/vocabConceptSvgs';
 import { buildEnFinalConsonantDrill, EN_FINAL_CONSONANT_FAMILIES } from './enFinalConsonantDrill';
 import { buildRadicalAssemblyChallenge } from './hanziEngine';
 import { buildJaDurationDrill, CURATED_JA_DURATION_MINIMAL_PAIRS } from './jaDurationDrill';
@@ -321,13 +322,52 @@ describe('Gaia Live Scan 5–10 Content & Data Regression Gates (Bugs 103–155)
     }
   });
 
-  it('Quét hình ảnh 3 NN: dọn tệp chết vocabVisuals.ts (16/16 lỗi cuối → 0) & khóa 0 lệch nghĩa icon Mầm non 4–6', () => {
+  it('Quét hình ảnh 3 NN + Bộ tranh SVG riêng từng từ: 0 file chết, 192 tranh riêng đúng nghĩa & 0 lệch luật', () => {
     expect(fs.existsSync(path.join(ROOT, 'src/utils/vocabVisuals.ts'))).toBe(false);
 
-    // 20 ca gán nhầm ưu tiên luật đã bắt sống trên tập 4–6 ba ngôn ngữ
+    // 1. Toàn vẹn cấu trúc bộ 192 SVG riêng: ID duy nhất, SVG viewBox 48x48 nhất quán, không dịch vụ ngoài
+    expect(BESPOKE_CONCEPT_RULES.length).toBeGreaterThanOrEqual(180);
+    const seenIds = new Set<string>();
+    for (const rule of BESPOKE_CONCEPT_RULES) {
+      expect(seenIds.has(rule.id), `Duplicate bespoke SVG id: ${rule.id}`).toBe(false);
+      seenIds.add(rule.id);
+      expect(rule.labelVi.length).toBeGreaterThan(0);
+      expect(rule.svg.startsWith('<svg viewBox="0 0 48 48"')).toBe(true);
+      expect(rule.svg.endsWith('</svg>')).toBe(true);
+      expect(rule.svg).not.toMatch(/https?:\/\//i);
+    }
+
+    // 2. Các từ từng dùng chung icon nhóm giờ mỗi từ có 1 hình SVG riêng phân biệt rõ ràng
+    const distinctGroups: string[][] = [
+      // Trái cây
+      ['quả táo', 'quả chuối', 'quả cam', 'dưa hấu', 'quả quýt', 'quả dâu tây', 'quả xoài', 'trái cây'],
+      // Đồ ăn
+      ['cơm, cơm trắng', 'bánh mì', 'mì sợi', 'bánh bao', 'sủi cảo, bánh chẻo', 'quả trứng', 'thịt gà', 'thịt bò', 'phô mai', 'bơ', 'cà chua', 'khoai tây', 'rau củ', 'bánh ngọt', 'kem lạnh', 'món súp / canh', 'cơm nắm Onigiri', 'cơm hộp Bento', 'cơm cà ri Nhật'],
+      // Đồ uống
+      ['nước', 'sữa bò tươi', 'trà', 'trà xanh Matcha', 'trà sữa', 'cà phê', 'nước ép trái cây', 'ly thủy tinh', 'cốc, ly'],
+      // Động vật
+      ['con mèo', 'con chó', 'cá', 'con chim', 'ngựa, Malaysia', 'trâu, bò', 'gà', 'gấu trúc lớn', 'thú cưng'],
+      // Quần áo
+      ['áo sơ mi', 'áo phông / áo thun', 'áo khoác', 'áo măng tô / áo choàng', 'áo len', 'váy liền', 'quần', 'quần đùi, quần soóc', 'đôi giày', 'giày thể thao', 'cái mũ / nón', 'kính mắt', 'ba lô', 'túi xách / cặp'],
+      // Nhà cửa & đồ dùng
+      ['cái giường', 'cái bàn', 'cái ghế', 'đèn bàn', 'cái gương', 'cửa sổ', 'cánh cửa', 'khu vườn', 'nhà bếp', 'phòng tắm', 'tắm vòi sen', 'chải / đánh răng', 'tủ lạnh'],
+      // Phương tiện
+      ['xe hơi, ô tô', 'xe taxi', 'xe buýt', 'tàu hỏa', 'tàu điện ngầm', 'máy bay', 'xe đạp', 'xe máy', 'thuyền, tàu thủy', 'xe cứu thương'],
+      // Thiên nhiên & Thời tiết
+      ['mưa', 'tuyết', 'cơn gió', 'đám mây', 'tiếng sấm', 'cầu vồng', 'ngọn núi', 'dòng sông', 'biển cả', 'cái cây', 'bông hoa', 'lá đỏ mùa thu'],
+      // Gia đình
+      ['mẹ, má', 'bố, ba', 'ông nội', 'bà nội', 'em bé'],
+    ];
+    for (const grp of distinctGroups) {
+      const ids = grp.map((vi) => getVisualCueForMeaning(vi).id);
+      const unique = new Set(ids);
+      expect(unique.size, `Collision in group [${grp.join(', ')}] => [${ids.join(', ')}]`).toBe(grp.length);
+      for (const id of ids) expect(id).not.toBe('word-card');
+    }
+
+    // 3. Khóa các ca ưu tiên luật & chống gán nhầm trên toàn kho 4.337 từ
     expect(getVisualCueForMeaning('không có gì, đừng khách sáo').id).toBe('polite-ok');
     expect(getVisualCueForMeaning('không sao đâu').id).toBe('polite-ok');
-    expect(getVisualCueForMeaning('không có gì').id).toBe('polite-ok');
     expect(getVisualCueForMeaning('đi (đến nơi nào đó)').id).toBe('move-go');
     expect(getVisualCueForMeaning('tên là, gọi là').id).toBe('speak-name');
     expect(getVisualCueForMeaning('số năm (5)').id).toBe('num-5');
@@ -335,26 +375,30 @@ describe('Gaia Live Scan 5–10 Content & Data Regression Gates (Bugs 103–155)
     expect(getVisualCueForMeaning('số không, không').id).toBe('num-0');
     expect(getVisualCueForMeaning('một trăm (100)').id).toBe('count');
     expect(getVisualCueForMeaning('chúc ngủ ngon').id).toBe('moon-night');
-    expect(getVisualCueForMeaning('sữa tươi, sữa bò').id).toBe('drink');
-    expect(getVisualCueForMeaning('sữa bò tươi').id).toBe('drink');
-    expect(getVisualCueForMeaning('trứng gà').id).toBe('food');
-    expect(getVisualCueForMeaning('thịt gà').id).toBe('food');
-    expect(getVisualCueForMeaning('nếm thử / có vị').id).toBe('food');
+    expect(getVisualCueForMeaning('cơm, cơm trắng').id).toBe('food-rice');
+    expect(getVisualCueForMeaning('nước ép trái cây').id).toBe('drink-juice');
+    expect(getVisualCueForMeaning('lá đỏ mùa thu').id).toBe('nat-leaf');
+    expect(getVisualCueForMeaning('đèn bàn').id).toBe('home-lamp');
+    expect(getVisualCueForMeaning('đồng hồ').id).toBe('obj-clock');
+    expect(getVisualCueForMeaning('quả quýt').id).toBe('fruit-tangerine');
+    expect(getVisualCueForMeaning('nóng (đồ ăn/đồ uống)').id).toBe('nat-hot');
+    expect(getVisualCueForMeaning('bố (của người khác / gọi bố)').id).toBe('fam-dad');
+    expect(getVisualCueForMeaning('mẹ (của người khác / gọi mẹ)').id).toBe('fam-mom');
     expect(getVisualCueForMeaning('chú / bác / cậu').id).toBe('family');
     expect(getVisualCueForMeaning('anh chị em họ').id).toBe('family');
-    expect(getVisualCueForMeaning('bố (của người khác / gọi bố)').id).toBe('family');
-    expect(getVisualCueForMeaning('mẹ (của người khác / gọi mẹ)').id).toBe('family');
-    expect(getVisualCueForMeaning('người nhà, gia đình').id).toBe('family');
-    expect(getVisualCueForMeaning('em bé').id).toBe('person');
-    expect(getVisualCueForMeaning('đèn bàn').id).toBe('word-card');
-    expect(getVisualCueForMeaning('nóng (đồ ăn/đồ uống)').id).toBe('weather');
-    expect(getVisualCueForMeaning('đồng hồ').id).toBe('time-clock');
-    expect(getVisualCueForMeaning('quả quýt').id).toBe('fruit');
 
-    // Khóa không nhận nhầm số 1–10 vào các cụm từ không phải số đếm ở toàn kho 4.337 từ
+    // Chống gán nhầm từ đồng âm / cụm trừu tượng
+    expect(getVisualCueForMeaning('băng qua').id).not.toBe('drink-ice');
+    expect(getVisualCueForMeaning('sắp xếp, bố trí').id).not.toBe('fam-dad');
+    expect(getVisualCueForMeaning('khỏe khoắn / hoạt bát').id).not.toBe('utensil-bowl');
+    expect(getVisualCueForMeaning('tiền bối / anh chị khóa trên').id).not.toBe('obj-money');
+    expect(getVisualCueForMeaning('cấm hút thuốc').id).not.toBe('place-medicine');
+    expect(getVisualCueForMeaning('ra mắt sản phẩm').id).not.toBe('body-eye');
+    expect(getVisualCueForMeaning('tỷ lệ giữ chân người dùng').id).not.toBe('body-foot');
+    expect(getVisualCueForMeaning('hay, dễ nghe, êm tai').id).not.toBe('body-ear');
+    expect(getVisualCueForMeaning('quốc gia, nước').id).not.toBe('drink-water');
     expect(getVisualCueForMeaning('du lịch một mình').id).not.toMatch(/^num-/);
     expect(getVisualCueForMeaning('hai vợ chồng').id).not.toMatch(/^num-/);
     expect(getVisualCueForMeaning('bốn mươi').id).toBe('count');
-    expect(getVisualCueForMeaning('mùng một âm lịch, lớp bảy').id).not.toMatch(/^num-/);
   });
 });

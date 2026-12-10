@@ -265,7 +265,7 @@ describe('DT2-002: Chế độ band 4–6 (Audio-first, hình ảnh lớn >= 2cm
     expect(getVisualCueForMeaning('buổi sáng', '早上').id).toBe('sun-morning');
     expect(getVisualCueForMeaning('vui vẻ', '开心').id).toBe('happy');
     expect(getVisualCueForMeaning('con mèo', '猫').id).toBe('animal-cat');
-    expect(getVisualCueForMeaning('máy bay', '飞机').id).toBe('transport');
+    expect(getVisualCueForMeaning('máy bay', '飞机').id).toBe('trans-airplane');
 
     // 3 từ khác nghĩa trong cùng bài Chủ đề 1 phải có 3 icon phân biệt, không trùng 1 hình người
     const t1Ids = new Set([

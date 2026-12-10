@@ -14,6 +14,7 @@ import { escapeHtml } from '../utils/html';
 import { audioService } from './audioPlayer';
 import { stopLangSpeech } from './langSpeech';
 import { VI_UI_AUDIO_BY_TEXT } from '../data/viUiAudioManifest';
+import { BESPOKE_CONCEPT_RULES, viWordRe } from '../data/vocabConceptSvgs';
 
 export const PRESCHOOL_TOUCH_MIN_PX = 76;
 export const PRESCHOOL_MAX_CORE_WORDS = 3;
@@ -30,12 +31,6 @@ export interface VisualCue {
  * Khớp nguyên từ chuẩn Unicode cho tiếng Việt / Anh / Nhật (tránh tuyệt đối lỗi `\b` chỉ nhận ASCII của JS
  * khiến "giáo", "buổi", "mới", "chiều", "không", "mặt trăng" bị gán nhầm icon).
  */
-const VI_WORD_CHAR_CLASS = '[\\p{L}\\p{M}0-9]';
-
-function viWordRe(pattern: string): RegExp {
-  return new RegExp(`(?<!${VI_WORD_CHAR_CLASS})(?:${pattern})(?!${VI_WORD_CHAR_CLASS})`, 'iu');
-}
-
 interface ConceptRule {
   id: string;
   labelVi: string;
@@ -225,7 +220,7 @@ const CONCEPT_RULES: ConceptRule[] = [
     bg: '#FEF2F2',
     color: '#DC2626',
     matchVi: viWordRe('gia đình|người nhà|mẹ|má|bố|cha|ông|bà|bố mẹ|cha mẹ|ông bà|chú|bác|dì|cô|anh chị em họ'),
-    excludeVi: viWordRe('ông ấy|bà ấy|cô ấy|ông chủ|bà chủ|đàn ông|đàn bà|cô giáo|cô gái|cô bé'),
+    excludeVi: viWordRe('ông ấy|bà ấy|cô ấy|ông chủ|bà chủ|đàn ông|đàn bà|cô giáo|cô gái|cô bé|chú ý|ghi chú|chú tâm|bác bỏ|uyên bác|bác sĩ'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="16" r="4.5"/><circle cx="33" cy="16" r="4.5"/><circle cx="24" cy="22" r="3.5"/><path d="M8 38c0-5 3.2-8.5 7-8.5s7 3.5 7 8.5"/><path d="M26 38c0-5 3.2-8.5 7-8.5s7 3.5 7 8.5"/><path d="M19 38c0-3.5 2.2-6 5-6s5 2.5 5 6"/></svg>',
   },
   // 16. Bạn (ngôi 2 số ít — chỉ sang người đối diện)
@@ -292,24 +287,24 @@ const CONCEPT_RULES: ConceptRule[] = [
     matchVi: viWordRe('chó|con chó|cún'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13 18c-3 0-5 4-4 9M35 18c3 0 5 4 4 9"/><rect x="13" y="14" width="22" height="22" rx="9"/><circle cx="20" cy="23" r="1.5" fill="currentColor"/><circle cx="28" cy="23" r="1.5" fill="currentColor"/><ellipse cx="24" cy="28" rx="2.5" ry="1.8" fill="currentColor"/></svg>',
   },
-  // 23. Động vật khác (cá, chim, ngựa... — loại trừ đồ ăn/uống như sữa bò, thịt gà, trứng gà!)
+  // 23. Động vật khác (cá, chim, ngựa... — loại trừ đồ ăn/uống như sữa bò, thịt gà, trứng gà, quần bò!)
   {
     id: 'animal',
     labelVi: 'Động vật',
     bg: '#ECFDF5',
     color: '#047857',
     matchVi: viWordRe('con cá|cá|chim|con chim|ngựa|voi|thỏ|gấu|hổ|khỉ|gà|vịt|bò|lợn|heo|động vật|thú cưng'),
-    excludeVi: viWordRe('cá nhân|cá tính|sữa bò|thịt bò|thịt gà|trứng gà|thịt lợn|thịt heo|thịt vịt'),
+    excludeVi: viWordRe('cá nhân|cá tính|sữa bò|thịt bò|thịt gà|trứng gà|thịt lợn|thịt heo|thịt vịt|quần bò|leo, bò'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 24c5-8 16-10 25-4l7-6v20l-7-6c-9 6-20 4-25-4Z"/><circle cx="17" cy="22" r="1.6" fill="currentColor"/></svg>',
   },
-  // 24. Đồ uống (nước uống, trà, sữa, cà phê, cốc/ly — loại trừ "đất nước"!)
+  // 24. Đồ uống (nước uống, trà, sữa, cà phê, cốc/ly — loại trừ "đất nước", "tách ra"!)
   {
     id: 'drink',
     labelVi: 'Đồ uống',
     bg: '#ECFEFF',
     color: '#0891B2',
     matchVi: viWordRe('uống|đồ uống|thức uống|nước uống|nước lọc|nước ngọt|nước ép|nước|trà|trà sữa|sữa|sữa bò|sữa tươi|cà phê|nước cam|nước chanh|cốc|ly|tách'),
-    excludeVi: viWordRe('đất nước|nước ngoài|trong nước|cả nước|nhà nước|nước mắt|quốc gia'),
+    excludeVi: viWordRe('đất nước|nước ngoài|trong nước|cả nước|nhà nước|nước mắt|quốc gia|về nước|tách ra'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20h22v9a9 9 0 0 1-9 9h-4a9 9 0 0 1-9-9v-9Z"/><path d="M33 22h4a4 4 0 0 1 0 8h-4"/><path d="M18 14c0-2 1.5-3 1.5-5M25 14c0-2 1.5-3 1.5-5"/></svg>',
   },
   // 25. Hoa quả / Trái cây
@@ -318,16 +313,18 @@ const CONCEPT_RULES: ConceptRule[] = [
     labelVi: 'Trái cây',
     bg: '#FEF2F2',
     color: '#E11D48',
-    matchVi: viWordRe('táo|quả táo|trái cây|hoa quả|chuối|cam|quýt|quả quýt|nho|dưa hấu|dâu tây|xoài|lê'),
+    matchVi: viWordRe('táo|quả táo|trái cây|hoa quả|chuối|quả cam|quýt|quả quýt|nho|dưa hấu|dâu tây|xoài|quả lê'),
+    excludeVi: viWordRe('cam kết|cam đoan'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M24 16c-6-3-13 1-13 9 0 8 5.5 14 10 14 1.5 0 2.5-.6 3-.6s1.5.6 3 .6c4.5 0 10-6 10-14 0-8-7-12-13-9Z"/><path d="M24 16c0-4 2.5-7 6-8"/></svg>',
   },
-  // 26. Đồ ăn (cơm, bánh, mì, ăn, trứng, phô mai, rau củ, vị giác — chấm dứt lỗi /ăn/ khớp "mặt trăng", "căn phòng"!)
+  // 26. Đồ ăn (cơm, bánh, mì, ăn, trứng, phô mai, rau củ, vị giác — tránh ô tô / áo măng tô!)
   {
     id: 'food',
     labelVi: 'Đồ ăn',
     bg: '#FFF7ED',
     color: '#EA580C',
-    matchVi: viWordRe('ăn|bữa ăn|đồ ăn|thức ăn|món ăn|cơm|bánh|bánh mì|bánh ngọt|bánh bao|mì|phở|thịt|trứng|canh|cháo|rau|kẹo|kem|phô mai|bơ|cà chua|khoai tây|bát|tô|thìa|muỗng|nếm thử|có vị|bữa sáng|bữa trưa|bữa tối'),
+    matchVi: viWordRe('ăn|bữa ăn|đồ ăn|thức ăn|món ăn|cơm|bánh|bánh mì|bánh ngọt|bánh bao|mì|phở|thịt|trứng|canh|cháo|rau|kẹo|kem|phô mai|bơ|cà chua|khoai tây|bát|cái bát|thìa|muỗng|nếm thử|có vị|bữa sáng|bữa trưa|bữa tối'),
+    excludeVi: viWordRe('ô tô|áo măng tô|kem chống nắng|ăn ý|ăn nói|ăn mặc'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 24h28a14 14 0 0 1-28 0Z"/><path d="M16 38h16"/><path d="M16 18l16-6"/></svg>',
   },
   // 27. Ngôi nhà / Phòng
@@ -404,7 +401,7 @@ const CONCEPT_RULES: ConceptRule[] = [
     bg,
     color,
     matchVi: viWordRe(pat),
-    excludeVi: viWordRe('quả cam|nước cam|trà đen|đèn đỏ|bảng đen'),
+    excludeVi: viWordRe('quả cam|nước cam|trà đen|đèn đỏ|bảng đen|cơm trắng|lá đỏ|đỏ mặt|tuyết phủ trắng'),
     svg: `<svg viewBox="0 0 48 48" width="44" height="44" fill="none"><circle cx="24" cy="24" r="16" fill="${id === 'color-white' ? '#FFFFFF' : color}" stroke="${id === 'color-white' ? '#94A3B8' : color}" stroke-width="3"/><circle cx="19" cy="18" r="4" fill="#FFFFFF" fill-opacity="0.35"/></svg>`,
   })),
   // 34. Ngồi / Ghế / Xin mời
@@ -426,13 +423,14 @@ const CONCEPT_RULES: ConceptRule[] = [
     matchVi: viWordRe('vào|ra|đi|đến|về|chạy|đi bộ|đứng|nhảy|bơi|xuống|lên|mở|đóng'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="26" cy="11" r="4"/><path d="M19 22l6-4 5 5 5 1M24 23l-5 15M25 27l7 11"/></svg>',
   },
-  // 36. Giao thông (xe, tàu, máy bay, sân bay, nhà ga)
+  // 36. Giao thông (xe, tàu, máy bay, sân bay, nhà ga — tránh "ít đường"!)
   {
     id: 'transport',
     labelVi: 'Phương tiện / Đường đi',
     bg: '#EFF6FF',
     color: '#1D4ED8',
     matchVi: viWordRe('xe|ô tô|xe hơi|xe đạp|xe buýt|tàu|tàu hỏa|tàu điện|máy bay|bay|sân bay|nhà ga|bến xe|đường|con đường|thuyền|lái xe'),
+    excludeVi: viWordRe('ít đường|nhiều đường|không đường|đường ăn'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="10" width="26" height="24" rx="6"/><path d="M11 22h26"/><circle cx="17" cy="28" r="2"/><circle cx="31" cy="28" r="2"/><path d="M16 34l-3 5M32 34l3 5"/></svg>',
   },
   // 37. Nhìn / Xem / Gặp / Thấy / Mắt
@@ -480,13 +478,14 @@ const CONCEPT_RULES: ConceptRule[] = [
     matchVi: viWordRe('điện thoại|máy tính|mạng|tin nhắn|gọi điện'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="14" y="7" width="20" height="34" rx="4"/><path d="M21 35h6"/></svg>',
   },
-  // 42. Quần áo / Màu sắc / Cơ thể
+  // 42. Quần áo / Màu sắc / Cơ thể (tránh mặc dù, bắt đầu, chân thành, đầu tư!)
   {
     id: 'clothes-color',
     labelVi: 'Quần áo / Màu sắc',
     bg: '#FDF2F8',
     color: '#C026D3',
-    matchVi: viWordRe('áo|quần|quần áo|váy|giày|mũ|mặc|màu|đỏ|xanh|xanh lá|xanh dương|vàng|trắng|đen|hồng|tím|tay|chân|đầu|tóc|miệng|tai|mũi'),
+    matchVi: viWordRe('áo|quần|quần áo|váy|giày|mũ|mặc đồ|mặc thử|màu sắc|màu|đỏ|xanh|xanh lá|xanh dương|vàng|trắng|đen|hồng|tím'),
+    excludeVi: viWordRe('mặc dù|mặc cả|bắt đầu|khởi đầu|đầu tư|dẫn đầu|đầu tiên|chân thành|chân thật|chân lý|đầu bếp'),
     svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10l-8 6 4 7 4-2v17h16V21l4 2 4-7-8-6a8 8 0 0 1-16 0Z"/></svg>',
   },
   // 43. Mức độ / Kích thước / Nhấn mạnh (rất, thật là, lớn, nhỏ, mới, cũ, nhanh, chậm, nhiều, ít)
@@ -509,13 +508,32 @@ const NEUTRAL_WORD_CUE: VisualCue = {
   svg: '<svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="11" width="32" height="26" rx="6"/><path d="M15 20h18M15 28h11"/></svg>',
 };
 
+/** Các luật neo chính xác tuyệt đối chạy TRƯỚC bộ hình riêng từng từ (số 0–10, câu lịch sự, câu hỏi). */
+const EXACT_PRIORITY_RULE_IDS = new Set([
+  'polite-ok',
+  'question',
+  'num-0', 'num-1', 'num-2', 'num-3', 'num-4', 'num-5',
+  'num-6', 'num-7', 'num-8', 'num-9', 'num-10', 'count',
+  'color-red', 'color-blue', 'color-green', 'color-yellow',
+  'color-pink', 'color-purple', 'color-brown', 'color-black', 'color-white',
+]);
+
+const EXACT_PRIORITY_RULES: ConceptRule[] = CONCEPT_RULES.filter((r) => EXACT_PRIORITY_RULE_IDS.has(r.id));
+const GENERAL_FALLBACK_RULES: ConceptRule[] = CONCEPT_RULES.filter((r) => !EXACT_PRIORITY_RULE_IDS.has(r.id));
+
+const ORDERED_VISUAL_RULES: ConceptRule[] = [
+  ...EXACT_PRIORITY_RULES,
+  ...BESPOKE_CONCEPT_RULES,
+  ...GENERAL_FALLBACK_RULES,
+];
+
 export function getVisualCueForMeaning(meaningVi: string, _targetText = ''): VisualCue {
   const cleanVi = String(meaningVi ?? '').trim();
   if (cleanVi) {
     // Ưu tiên khớp trên phần nghĩa cốt lõi (bỏ chú thích trong ngoặc đơn để tránh "(của người khác)", "(đồ ăn/đồ uống)", "(đến nơi nào đó)" gây gán nhầm icon!)
     const coreVi = cleanVi.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
     const matchTarget = /trợ từ nghi vấn/i.test(cleanVi) ? cleanVi : (coreVi || cleanVi);
-    for (const rule of CONCEPT_RULES) {
+    for (const rule of ORDERED_VISUAL_RULES) {
       if (rule.matchVi.test(matchTarget) && (!rule.excludeVi || !rule.excludeVi.test(matchTarget))) {
         return {
           id: rule.id,
