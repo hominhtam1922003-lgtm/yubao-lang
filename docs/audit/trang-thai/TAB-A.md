@@ -2,44 +2,59 @@
 
 > **Tuân thủ Luật Bảng Mới:** Tab A chỉ ghi trạng thái, gói bằng chứng Lượt 12, kết quả quét 0-caller và commit hash vào tệp này; **KHÔNG sửa trực tiếp `docs/audit/BANG-TRANG-THAI.md`** (chỉ Gaia tổng hợp và lật `ĐÃ ĐÓNG` vào bảng chính).
 
-> **TUYÊN BỐ TRẠNG THÁI SẴN SÀNG PUSH (TAB A):** **`SẴN SÀNG PUSH (GO — XANH 100%, 0 MỤC ĐỎ)`** trên cây local mới nhất (nền `9a18f09e` + bản nháp Phương án B Cloudflare Worker reverse proxy `/__/auth` tại **`ef9e1bd0`**, chưa triển khai, khoá tắt mặc định `PROXY_ENABLED = "false"`). Đang giữ commit ở local, chờ hiệu lệnh **"đẩy"** để CI chạy trọn một run.
+> **TUYÊN BỐ TRẠNG THÁI SẴN SÀNG PUSH (TAB A) — `HẾT MÃ ENGINE`:** **`SẴN SÀNG PUSH (GO — XANH 100%, 0 MỤC ĐỎ)`** trên cây local mới nhất (`HEAD = 914d458b`, gồm bản nháp Phương án B `/__/auth` `ef9e1bd0` + nâng cấp workflow đồng bộ live & gương Cloudflare fail-loud `914d458b`). Đang giữ commit ở local, chờ hiệu lệnh **"đẩy"** để CI chạy trọn một run.
+> - **Tuyên bố hàng chờ engine:** **`HẾT MÃ ENGINE`** (`0` mã engine/dịch vụ còn `CHƯA LÀM` khả thi ở V1 theo `BANG-UU-TIEN.md`; đã chuyển sang kéo hạng mục vận hành/deploy còn tồn là đồng bộ gương Cloudflare post-live fail-loud tại `914d458b`).
 > - `npx tsc --noEmit`: **`0` lỗi**
-> - `npm run prereq:check`: **PASS** (`checksum=7732f399f118e479`, `zh=217/252/255`, `en=260`, `ja=259`)
-> - `npm run qa:profile`: **PASS (`0` sai lệch — `17.851` MP3, `1.590` strokes, `4.324` từ)**
-> - `npm run qa:secrets` / `npm run qa:xss`: **PASS (`0/329` secrets · `0/141` XSS)**
-> - `npm run qa:regression`: **PASS (`176/176` mã ĐÃ ĐÓNG = `100%`, `testFilesScanned = 132`, `missingCount = 0`)**
-> - `npm run qa:engine-probe`: **PASS (`6/6` tệp · `26/26` ca trong `6,08s`)**
-> - Cụm test Auth + Phương án B (`firebaseAuthProxyWorker.test.ts` `4/4` + `authLiveDiagnostics.test.ts` `4/4` + `googleAuthMobileRedirect.test.ts` `3/3` + `authModalErrorsAndRedirectFlowUi.test.ts` `5/5`): **PASS (`4/4` tệp · `16/16` ca trong `4,08s`)**
-> - `src/services/exerciseAnswerIntegrityAudit.test.ts` (Lớp 1 + Lớp 2 trên `25.029` câu hỏi ZH/EN/JA): **PASS (`1/1` tệp · `6/6` ca trong `15,28s`, `0` vi phạm)**
-> - Trọn bộ Vitest toàn kho (`npx vitest run` tích hợp 5 tab): **PASS (`129/129` tệp · `529/529` ca + các ca mới từ `c6eb987e`, `2969ce50`, `f1afc44b`, `ef9e1bd0`, `0` lỗi đỏ thuộc Tab A)**
+> - `npm run qa:engine-probe` *(probe runtime thường trực)*: **PASS (`6/6` tệp · `26/26` ca trong `11,39s`)**
+> - `npm run qa:regression` *(`YL-117`)*: **PASS (`176/176` mã ĐÃ ĐÓNG = `100%`, `testFilesScanned = 133`, `missingCount = 0`)**
+> - Kiểm cơ học ngân hàng đáp án 3 ngôn ngữ (`src/services/exerciseAnswerIntegrityAudit.test.ts` — Lớp 1 + Lớp 2): **PASS (`1/1` tệp · `6/6` ca trong `36,84s`)** — **`24.998 / 24.998` câu đạt (`100%`), `0` vi phạm** (**ZH:** `10.180` câu · `0` vi phạm · **EN:** `7.358` câu · `0` vi phạm · **JA:** `7.460` câu · `0` vi phạm)
+> - Cụm hồi quy & sinh đề chuyên sâu phần engine (`wave1EngineGuards` `7/7` + `deepSessionAudit` `2/2` [`7.056` câu: `2.346` ZH + `4.710` EN/JA, `0` bugs] + `wave2Cluster1..3` `20/20` + `wave3GradingAndFsrs` `12/12` + `authLiveDiagnostics` `4/4` + `googleAuthMobileRedirect` `3/3` + `firebaseAuthProxyWorker` `4/4`): **PASS (`9/9` tệp · `52/52` ca)**
+> - Cụm cổng vận hành & workflow (`deployMirrorWorkflowGuard` `1/1` + `blockKReleaseGates` `7/7` + `securityWave3Gates` `5/5` + `wave4BlockKGates` `3/3` + `groupARegressionGates` `16/16` + `releaseOpsGates` `9/9` với `GIT_EXECUTABLE` + `qa:secrets` `0/330` + `qa:xss` `0/141` + `qa:twa` PASS + `qa:anonymity` PASS): **PASS (`6/6` tệp · `41/41` ca + `4/4` CLI)**
 
-- **Cập nhật lần cuối:** 10/12/2026 (~11:36, Đợt mới Tab 1 trên nền `9a18f09e`: (1) kiểm gương Cloudflare `qa:mirror` & `--strict-sha` phát hiện lệch `403c94b` vs `9a18f09e` — kẹt đồng bộ cục bộ do máy chưa đăng nhập `wrangler`/thiếu token Cloudflare; (2) rà `BANG-UU-TIEN.md` xác nhận **0 mã engine `CHƯA LÀM`** khả thi ở V1; (3) dựng xong bản nháp Phương án B Cloudflare Worker reverse proxy `/__/auth/*` & `/__/firebase/init.json` tại **`ef9e1bd0`** kèm test `4/4 PASS` — CHƯA triển khai, chờ Gaia duyệt).
+- **Cập nhật lần cuối:** 10/12/2026 (~12:08, Đợt mới Tab 1 trên cây local mới nhất `HEAD = 914d458b`: (1) chạy trọn bộ kiểm engine + kiểm cơ học ngân hàng đáp án 3 ngôn ngữ **`24.998/24.998` đạt, `0` vi phạm ZH/EN/JA**; (2) tuyên bố **`HẾT MÃ ENGINE`** và kéo xong hạng mục vận hành/deploy nâng cấp `.github/workflows/deploy-pages.yml` tại **`914d458b`** đặt deploy gương Cloudflare Pages dùng chung `./dist` sau deploy live, fail-loud + `--strict-sha`; (3) xác nhận `authService.ts`/`firebaseConfig.ts` không đổi từ `ef9e1bd0`, bản nháp Phương án B `firebaseAuthProxyWorker.test.ts` `4/4 PASS` — vẫn chỉ chuẩn bị, chưa triển khai).
 
 ---
 
-## 0. ĐỢT MỚI — TAB 1 (`10/12/2026`, nền `HEAD = 9a18f09e`)
+## 0. ĐỢT MỚI — TAB 1 (`10/12/2026`, `HEAD = 914d458b`)
 
-### 0.1 Kiểm gương Cloudflare (`yubao-lang-mirror.pages.dev` ↔ Live `https://yubao.online` `9a18f09e`) — **LỆCH · KẸT ĐỒNG BỘ CỤC BỘ (THIẾU CREDENTIAL CLOUDFLARE)**
-- **Lệnh kiểm đã chạy trực tiếp:**
-  1. `node scripts/verify-mirror-parity.mjs --mirror https://yubao-lang-mirror.pages.dev --strict-sha` → **FAIL (`exit=1`)** (`MIRROR_STALE_COMMIT_SHA`, `RELEASE_META_PARITY_MISMATCH`).
-  2. `node scripts/verify-mirror-parity.mjs --mirror https://yubao-lang-mirror.pages.dev --primary https://yubao.online` → **FAIL (`exit=1`)** (`RELEASE_META_PARITY_MISMATCH`).
-- **Số đo đối chiếu thực tế (`10/12/2026 ~11:31 +07:00`):**
-  - **Live (`https://yubao.online`):** `commitSha = 9a18f09ef15856ce53dcd2c345392e18fe7f3332` (`releaseId = yubao-lang-v12:9a18f09`), **`audioFilesCount = 17.851`** *(đã gồm +14 MP3 EN/JA từ `YL-152` `f79027c8`)*, `bundleDigest = be1c7c55…`, `indexSha256 = d7b91576…`, `swSha256 = 59066ef2…`.
-  - **Gương (`https://yubao-lang-mirror.pages.dev`):** vẫn đang ở Sync #8 `commitSha = 403c94bd7a103055619a055e31e53779bc733be4` (`releaseId = yubao-lang-v12:403c94b`), **`audioFilesCount = 17.837`** (lệch `-14` MP3), `bundleDigest = a41a6f34…`, `indexSha256 = 754ed2ac…`, `swSha256 = 59066ef2…` (khớp).
-  - Các kiểm tra sức khoẻ tĩnh của gương vẫn xanh (`mirrorHomeStatus = 200`, `sampleLessonsYbcStatus = 200`, `sampleWordsYbcStatus = 200`, `sampleAudioMp3Status = 200`, `contentYbcCount = 51`, `strokeFilesCount = 1.590`).
-- **Lý do kẹt đồng bộ ở phiên này (không chờ đứng yên — ghi rõ để mở khoá):**
-  - `npx wrangler whoami` trả **`You are not authenticated. Please run wrangler login`**; kiểm môi trường máy cục bộ không có `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` và không có `.env.local` (chứa 6 khóa `VITE_FIREBASE_*`).
-  - Ngoài ra, theo `RUNBOOK-FAILOVER.md` (Sync #5–#8), để **`qa:mirror --strict-sha` đạt 100% khớp tuyệt đối cả `commitSha`, `bundleDigest` lẫn `indexSha256`** với live, cần nạp 2 GitHub Actions Secrets (`CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`) để bước `Deploy static mirror to Cloudflare Pages (YL-119)` tại `.github/workflows/deploy-pages.yml:119-130` đẩy **cùng một thư mục `./dist`** (đã tiêm đủ 6 secret `VITE_FIREBASE_*`) lên cả GitHub Pages và Cloudflare Pages.
-  - **Cách đồng bộ tức thì khi có token:** chạy `npx wrangler login` (hoặc nạp `CLOUDFLARE_API_TOKEN` & `CLOUDFLARE_ACCOUNT_ID`), rồi `npm run build && npm run ops:verify-dist && npx wrangler pages deploy dist --project-name=yubao-lang-mirror --branch=main --commit-dirty=true`.
+### 0.0 Bảng Số Liệu Kiểm Engine Tổng Lực Trên Cây Local Mới Nhất (`914d458b` — Phục Vụ Gaia Lượt 12 & Vòng Kiểm Nội Dung)
 
-### 0.2 Rà soát toàn bộ mã engine còn `CHƯA LÀM` theo `BANG-UU-TIEN.md` — **`0` MÃ ENGINE CÒN `CHƯA LÀM` KHẢ THI Ở V1**
-- Đối chiếu trực tiếp `docs/audit/BANG-UU-TIEN.md`, `docs/audit/BANG-TRANG-THAI.md` và `docs/audit/GOI-CHOT-LUOT-12.md` trên cây `9a18f09e`:
+| Hạng mục kiểm | Lệnh / Bộ test | Tổng kiểm | Số đạt | Số vi phạm / lỗi | Thời lượng & Ghi chú |
+|---|---|---:|---:|---:|---|
+| **Kiểm kiểu tĩnh TypeScript** | `npx tsc --noEmit` | Toàn repo | `100%` | **`0`** | `exit = 0` |
+| **Probe runtime thường trực** | `npm run qa:engine-probe` (`6` tệp) | `26` ca | **`26`** | **`0`** | `11,39s` (`wave12ProductionWiringProbe` `8/8`, `threeLangCoreLoopProbe` `4/4`, `dt2018AdaptiveIpaGuard` `4/4`, `recheckD5` `3/3`, `recheckD6D7` `3/3`, `recheckMoi12d` `4/4`) |
+| **Cổng phủ hồi quy `YL-117`** | `npm run qa:regression` | `176` mã ĐÃ ĐÓNG | **`176`** | **`0`** | `100%` phủ trên `133` tệp test (`missingCount = 0`) |
+| **Kiểm cơ học ngân hàng đáp án — TỔNG 3 NGÔN NGỮ (Lớp 1 + Lớp 2)** | `exerciseAnswerIntegrityAudit.test.ts` (`6/6` ca) | **`24.998` câu** | **`24.998`** | **`0`** | `36,84s` (`0` vi phạm tầng sinh đề & tầng tĩnh; thử răng gieo lỗi Lớp 1 & Lớp 2 PASS) |
+| ↳ **Tiếng Trung (ZH)** | Lớp 1 (`taught_set`/option/pair/tile) + Lớp 2 (nghĩa/ngữ cảnh/`47` đồng âm/biến điệu) | **`10.180` câu** *(8.720 động + 1.460 tĩnh)* | **`10.180`** | **`0`** | `0` vi phạm |
+| ↳ **Tiếng Anh (EN)** | Lớp 1 + Lớp 2 (`2` đồng âm, khung cloze, nguồn từ) | **`7.358` câu** *(7.291 động + 67 tĩnh)* | **`7.358`** | **`0`** | `0` vi phạm |
+| ↳ **Tiếng Nhật (JA)** | Lớp 1 + Lớp 2 (`13` đồng âm, khung cloze, nguồn từ) | **`7.460` câu** *(7.392 động + 68 tĩnh)* | **`7.460`** | **`0`** | `0` vi phạm |
+| **Chống rò rỉ `YL-001..004` (20 seed × 4 stage)** | `wave1EngineGuards.test.ts` | `7` ca | **`7`** | **`0`** | `179,67s` (`0` leakage ZH/EN/JA, `100%` `diagTag`, `0` đồng âm trùng pinyin) |
+| **Kiểm tự chấm chéo phiên học động** | `deepSessionAudit.test.ts` | `7.056` câu (`2` ca) | **`7.056`** | **`0`** | `2,64s` (**ZH:** `2.346` câu `0` bugs · **EN/JA:** `4.710` câu `0` bugs) |
+| **Hồi quy lõi engine (Dữ liệu, Kinh tế, FSRS, Auth & Phương án B)** | `wave2Cluster1..3` + `wave3GradingAndFsrs` + `authLiveDiagnostics` + `googleAuthMobileRedirect` + `firebaseAuthProxyWorker` | `43` ca (`7` tệp) | **`43`** | **`0`** | `100%` PASS |
+| **Cổng vận hành, bảo mật & workflow deploy** | `deployMirrorWorkflowGuard` (`1/1`), `blockKReleaseGates` (`7/7`), `securityWave3Gates` (`5/5`), `wave4BlockKGates` (`3/3`), `groupARegressionGates` (`16/16`), `releaseOpsGates` (`9/9` khi có `GIT_EXECUTABLE`), `qa:secrets` (`0/330`), `qa:xss` (`0/141`), `qa:twa`, `qa:anonymity` | `41` ca (`6` tệp) + `4` CLI | **`41` + `4`** | **`0`** | Ghi chú môi trường Windows local: `scripts/verify-build-profile.mjs:50` mới hardcode `GitHubDesktop\app-3.7.2` trong khi máy lên `app-4.0.0`, nên chạy `releaseOpsGates.test.ts` cần `GIT_EXECUTABLE` (`9/9 PASS` trong `8,11s`); trên CI Ubuntu `git` có sẵn trong PATH. |
+
+- **Kết luận tuyên bố hàng chờ (`Mục 2`):** **`HẾT MÃ ENGINE`** — không còn mã `CHƯA LÀM` nào thuộc lãnh địa engine/dịch vụ khả thi ở V1 theo `BANG-UU-TIEN.md`; **0 vi phạm tầng sinh đề** trên cả 3 ngôn ngữ (`24.998/24.998` câu đạt).
+
+### 0.1 Vận hành / Deploy — Nâng cấp `.github/workflows/deploy-pages.yml` đồng bộ Live & Gương Cloudflare (`914d458b`, **CHỜ NGHIỆM THU / CHỜ HIỆU LỆNH `"ĐẨY"`**)
+- **Trạng thái kiểm gương thực đo trước đẩy (`10/12/2026 ~11:31`):** `yubao-lang-mirror.pages.dev` vẫn đang lệch sau live `9a18f09e` (`403c94b` vs `9a18f09e`, `audioFilesCount 17.837 vs 17.851`, `qa:mirror` & `qa:mirror --strict-sha` đều **FAIL**).
+- **Đã hoàn tất nâng cấp workflow tại commit local `914d458b` (`CHỜ NGHIỆM THU`):**
+  1. **Giữ nguyên 100% các cổng kiểm hiện có** trong job `build` (`prereq:check`, `qa:content`, `qa:readings`, `qa:audio`, `qa:strokes`, `qa:regression`, `qa:profile`, `qa:secrets`, `qa:xss`, `qa:assets`, `qa:anonymity`, `qa:fonts`, `qa:display-toggles`, full Vitest, `npm run build`, `qa:strokes:dist`, `qa:assets:dist`, `qa:fonts:dist`, `ops:verify-dist`).
+  2. **Dùng chung đúng 1 bản `./dist` cho cả live lẫn mirror:** job `build` tải lên artifact `yubao-lang-dist` (`actions/upload-artifact@v4`, `include-hidden-files: true`, `retention-days: 1`) song song `actions/upload-pages-artifact@v3`, và gỡ bỏ nhánh deploy gương cũ nằm trước bước deploy live.
+  3. **Đặt bước deploy gương Cloudflare Pages SAU bước deploy live (`deploy` job):** sau khi `Deploy to GitHub Pages` và `Post-deploy live verification` đạt xanh, job `deploy` tải đúng artifact `yubao-lang-dist` (`actions/download-artifact@v4`) → chạy `npx --yes wrangler pages deploy ./dist --project-name="${CF_PAGES_PROJECT}" --branch=main --commit-dirty=true` (dùng 2 GitHub Secret `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID`, project mặc định `yubao-lang-mirror`) → chạy `verify-live-deploy.mjs` trên mirror + **`verify-mirror-parity.mjs --primary "${LIVE_URL}" --mirror "${MIRROR_URL}" --strict-sha`**.
+  4. **Fail-loud tuyệt đối (không nuốt lỗi im lặng):** gỡ hoàn toàn nhánh `exit 0` khi thiếu secret; đặt `set -euo pipefail`, không có `continue-on-error: true` — thiếu secret, thiếu `./dist/release-meta.json`, lỗi `wrangler pages deploy` hoặc lệch `--strict-sha` đều làm **run CI đỏ rõ**.
+  5. **Test giữ lỗi tự động:** dựng `src/services/deployMirrorWorkflowGuard.test.ts` (**1/1 PASS**; toàn bộ 5 bộ kiểm workflow `32/32 PASS`).
+- **Tình trạng đẩy & kích hoạt run (đang giữ ở local theo lệnh chung `"KHÔNG hối push — chờ hiệu lệnh 'đẩy'"`):**
+  - Chưa push lên `origin/main` (đồng thời working tree đang có tệp `content/stage-1..4/words.json` + MP3 đang biên tập dở của Tab C).
+  - **Lưu ý quy trình khi có hiệu lệnh `"đẩy"`:** nếu `git push` tệp `.github/workflows/deploy-pages.yml` bị GitHub từ chối vì token thiếu quyền `workflow`, **tuyệt đối không lách** — giữ nguyên bản sửa ở commit local `914d458b` để **Gaia chép nội dung `.github/workflows/deploy-pages.yml` qua GitHub Web Editor**, sau đó kích hoạt 1 run `Deploy Yubao Lang to GitHub Pages` và xác nhận `qa:mirror --strict-sha` PASS 100% giữa live và `yubao-lang-mirror.pages.dev`.
+
+### 0.2 Rà soát toàn bộ mã engine còn `CHƯA LÀM` theo `BANG-UU-TIEN.md` — **`HẾT MÃ ENGINE` (`0` MÃ KHẢ THI Ở V1)**
+- Đối chiếu trực tiếp `docs/audit/BANG-UU-TIEN.md`, `docs/audit/BANG-TRANG-THAI.md` và `docs/audit/GOI-CHOT-LUOT-12.md` trên cây `914d458b`:
   - **7 mã `LÀM` trong `BANG-UU-TIEN.md` Mục 2** (`YL-015`, `DT2-036`, `YL-018`, `DT2-043`, `YL-150`, `YL-151`, `YL-152`): **100% thuộc Khối C (Nội dung/Audio)** *(riêng `YL-150`/`YL-151`/`YL-152` đã được Tab C hoàn tất `3b52c115`/`0fb8a547`/`f79027c8`)*.
   - **3 mã Tab A còn dòng `CHƯA LÀM` trên `BANG-TRANG-THAI.md`** (`DT2-012`, `YL-144`, `YL-147`): đã khoá cờ cứng + test xanh và **đã được Gaia chốt `ĐÃ RÚT (HOÃN V2)` ở `Q9(A)`** (`D-08`/`D-14`) — tuyệt đối không mở lại ở V1.
   - **10 mã `RÚT` / `HOÃN V2` (`Q8`/`Q9(B)`):** `YL-097`, `YL-108`, `YL-129`, `YL-138`, `YL-019`, `YL-101`, `YL-103`, `YL-104`, `YL-031`, `YL-032` — không có việc code engine.
-  - **Toàn bộ mã mở Lượt 12 thuộc Tab A** (`MỚI-12A`, `MỚI-12B-SVC`, `MỚI-12C` engine, `MỚI-12D` engine consumer, `D5`, `D6`, `D7`): đều đã hoàn tất, có test/probe thật và đang ở trạng thái **CHỜ NGHIỆM THU** (vừa chạy xác minh lại trên `9a18f09e`: `tsc = 0`, `qa:engine-probe` `26/26 PASS`, `qa:regression` `176/176 = 100%`).
+  - **Toàn bộ mã mở Lượt 12 thuộc Tab A** (`MỚI-12A`, `MỚI-12B-SVC`, `MỚI-12C` engine, `MỚI-12D` engine consumer, `D5`, `D6`, `D7`): đều đã hoàn tất, có test/probe thật và đang ở trạng thái **CHỜ NGHIỆM THU**.
 
-### 0.3 Phương án B đăng nhập Google (CHỈ CHUẨN BỊ — CHƯA TRIỂN KHAI) — **CHỜ NGHIỆM THU / CHỜ GAIA DUYỆT TRIỂN KHAI** (`ef9e1bd0`)
+### 0.3 Phương án B đăng nhập Google (CHỈ CHUẨN BỊ — CHƯA TRIỂN KHAI) — **CHỜ NGHIỆM THU / CHỜ GAIA DUYỆT TRIỂN KHAI** (`ef9e1bd0`, **đã đối chiếu cây mới nhất `914d458b`: `0` thay đổi ở `authService.ts` / `firebaseConfig.ts` / `AuthModal.ts` / `index.html`**)
 - **Căn cứ:** `docs/audit/NGHIEN-CUU-DANG-NHAP.md` (Cách **`A2`** / Firebase Auth Docs *Option 3 — Reverse proxy `/__/auth/*` & `/__/firebase/init.json` sang cùng miền `yubao.online`*, chi phí **`$0`** trên Cloudflare DNS Free + Workers Free `100.000` req/ngày).
 - **Mục tiêu:** Sẵn sàng phương án xử lý tận gốc (biến `yubao.online` thành first-party `authDomain` để vượt triệt để Third-Party Storage Partitioning trên Chrome 115+, Safari 16.1+, iOS PWA Standalone, Firefox 109+) **chỉ khi** bản vá redirect hiện tại (`2969ce50` + `f1afc44b`) không cứu được đăng nhập Google trên live và Gaia duyệt kích hoạt.
 - **Tệp bản nháp đã dựng (commit cục bộ `ef9e1bd0`, CHƯA deploy):**
