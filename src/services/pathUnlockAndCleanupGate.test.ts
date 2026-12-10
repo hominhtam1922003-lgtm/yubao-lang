@@ -180,10 +180,16 @@ describe('Màn Lộ trình học: mở khoá đổi tại chỗ, dọn nhãn n�
     expect(root.querySelector('[data-path-band-meta]')?.textContent).toContain('15p');
     expect(root.querySelector('[data-shell-age-badge]')?.textContent).toContain('15p');
 
-    // Bấm đổi nhóm tuổi sang 4–6 ngay tại màn lộ trình
+    // Bấm đổi nhóm tuổi sang 4–6 ngay tại màn lộ trình -> phải qua Cổng phụ huynh rồi mới đổi sang 4–6 (8p)
     const band46Btn = root.querySelector<HTMLButtonElement>('[data-path-switch-age="4-6"]');
     expect(band46Btn).not.toBeNull();
     band46Btn!.click();
+    await flush(30);
+    const pgQ1 = document.querySelector<HTMLElement>('[data-pg-question]');
+    expect(pgQ1).not.toBeNull();
+    const pgIn1 = document.querySelector<HTMLInputElement>('[data-pg-input]')!;
+    pgIn1.value = pgQ1!.dataset.pgExpected ?? '';
+    document.querySelector<HTMLFormElement>('[data-pg-form]')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     await flush(60);
     await waitForRouterIdle();
 
@@ -204,11 +210,17 @@ describe('Màn Lộ trình học: mở khoá đổi tại chỗ, dọn nhãn n�
     await flush(30);
     expect(root.querySelector('[data-session-limit-chip]')?.textContent).toContain('8p');
 
-    // Đổi ngược sang Người lớn ngay tại màn lộ trình -> mở lại đủ 3 lộ trình (Giao Tiếp Chuẩn, Công Sở BCT, Nâng Cao) & 30p
+    // Đổi ngược sang Người lớn ngay tại màn lộ trình (qua Cổng phụ huynh) -> mở lại đủ 3 lộ trình & 30p
     window.location.hash = '#/path';
     window.dispatchEvent(new HashChangeEvent('hashchange'));
     await waitForRouterIdle();
     root.querySelector<HTMLButtonElement>('[data-path-switch-age="adult"]')?.click();
+    await flush(30);
+    const pgQ2 = document.querySelector<HTMLElement>('[data-pg-question]');
+    expect(pgQ2).not.toBeNull();
+    const pgIn2 = document.querySelector<HTMLInputElement>('[data-pg-input]')!;
+    pgIn2.value = pgQ2!.dataset.pgExpected ?? '';
+    document.querySelector<HTMLFormElement>('[data-pg-form]')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     await flush(60);
     await waitForRouterIdle();
 

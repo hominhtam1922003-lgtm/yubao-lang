@@ -9,7 +9,6 @@
 import { renderAppShell } from '../components/AppShell';
 import {
   generateParentGateChallenge,
-  isParentGateSessionUnlocked,
   openParentGateModal,
   verifyParentGateAnswer,
 } from '../components/ParentGateModal';
@@ -46,7 +45,8 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
   const [progress, settings] = await Promise.all([ensureProgress(), ensureSettings()]);
   const body = renderAppShell({ root, progress, settings });
 
-  let unlocked = isParentGateSessionUnlocked();
+  // Cụm B (P0): Luôn yêu cầu giải phép toán khi vào #/parents — không tự mở khoá ngầm theo phiên cũ
+  let unlocked = false;
   let inlineChallenge = generateParentGateChallenge();
   let gateErr = '';
   let selectedReportProfileId: string | null = null;

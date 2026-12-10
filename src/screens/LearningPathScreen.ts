@@ -1,4 +1,5 @@
 import { renderAppShell } from '../components/AppShell';
+import { openParentGateModal } from '../components/ParentGateModal';
 import { getFoundationCourse } from '../data/foundationCourse';
 import { audioService } from '../services/audioPlayer';
 import { triggerBackgroundSync } from '../services/authService';
@@ -721,12 +722,18 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
     });
 
     body.querySelectorAll<HTMLElement>('[data-path-switch-age]').forEach((b) => {
-      b.addEventListener('click', async () => {
+      b.addEventListener('click', () => {
         const nextBand = normalizeAgeBand(b.dataset.pathSwitchAge);
         if (!nextBand || nextBand === activeBand) return;
-        await saveSettings({ ageBand: nextBand, sessionLimitMinutes: undefined }).catch(() => {});
-        void triggerBackgroundSync(`LearningPath:switchAge:${nextBand}`);
-        window.dispatchEvent(new HashChangeEvent('hashchange'));
+        openParentGateModal({
+          actionLabelVi: `đổi nhóm tuổi hồ sơ sang "${getAgeBandPolicy(nextBand).labelVi}"`,
+          requireFresh: true,
+          onPass: async () => {
+            await saveSettings({ ageBand: nextBand, sessionLimitMinutes: undefined }).catch(() => {});
+            void triggerBackgroundSync(`LearningPath:switchAge:${nextBand}`);
+            window.dispatchEvent(new HashChangeEvent('hashchange'));
+          },
+        });
       });
     });
 

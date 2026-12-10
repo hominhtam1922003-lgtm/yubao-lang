@@ -1,4 +1,5 @@
 import { renderLangAppShell } from '../components/LangShell';
+import { openParentGateModal } from '../components/ParentGateModal';
 import { getFoundationCourse } from '../data/foundationCourse';
 import type { LangCode, LangUnit, LangVocabItem } from '../data/lang/langTypes';
 import { audioService } from '../services/audioPlayer';
@@ -667,12 +668,18 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
     });
 
     body.querySelectorAll<HTMLElement>('[data-path-switch-age]').forEach((b) => {
-      b.addEventListener('click', async () => {
+      b.addEventListener('click', () => {
         const nextBand = normalizeAgeBand(b.dataset.pathSwitchAge);
         if (!nextBand || nextBand === activeBand) return;
-        await saveSettings({ ageBand: nextBand, sessionLimitMinutes: undefined }).catch(() => {});
-        void triggerBackgroundSync(`LangPath:switchAge:${nextBand}`);
-        window.dispatchEvent(new HashChangeEvent('hashchange'));
+        openParentGateModal({
+          actionLabelVi: `đổi nhóm tuổi hồ sơ sang "${getAgeBandPolicy(nextBand).labelVi}"`,
+          requireFresh: true,
+          onPass: async () => {
+            await saveSettings({ ageBand: nextBand, sessionLimitMinutes: undefined }).catch(() => {});
+            void triggerBackgroundSync(`LangPath:switchAge:${nextBand}`);
+            window.dispatchEvent(new HashChangeEvent('hashchange'));
+          },
+        });
       });
     });
 

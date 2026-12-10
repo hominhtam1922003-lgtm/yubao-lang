@@ -835,6 +835,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
         if (!nextBand) return;
         openParentGateModal({
           actionLabelVi: `đổi nhóm tuổi hồ sơ sang "${getAgeBandPolicy(nextBand).labelVi}"`,
+          requireFresh: true,
           onPass: async () => {
             const saved = await saveSettings({ ageBand: nextBand });
             settings.ageBand = saved.ageBand;

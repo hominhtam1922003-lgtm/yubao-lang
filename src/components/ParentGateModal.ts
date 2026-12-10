@@ -161,7 +161,10 @@ export function openParentGateModal(opts: ParentGateOptions): void {
     inputEl?.focus();
   };
 
+  const openedAtMs = Date.now();
   modal.addEventListener('click', (e) => {
+    // Chặn click lạc ngay lúc mở modal khiến cổng tự biến mất trước khi phụ huynh kịp đọc phép tính
+    if (Date.now() - openedAtMs < 250) return;
     if (e.target === modal) {
       closeParentGateModal();
       opts.onCancel?.();
