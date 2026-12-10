@@ -29,6 +29,7 @@ import { safeStorageSetItem } from '../services/storageGuard';
 import { setLangHintsPreference } from '../services/hintPreferenceStore';
 import { requestDeleteAccountFlow } from '../components/DeleteAccountModal';
 import { openParentGateModal } from '../components/ParentGateModal';
+import { openConfirmActionModal } from '../components/ConfirmActionModal';
 import { openSignOutConfirmModal } from '../components/SignOutConfirmModal';
 import { switchAgeBandSafely } from '../services/parentProfileStore';
 import {
@@ -757,9 +758,21 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       render();
     });
     body.querySelector('[data-pr-reset-brain]')?.addEventListener('click', () => {
-      resetAllBrainStates();
-      syncNotice = 'Đã đặt lại độ khó gợi ý bài học về mức mặc định cho cả 3 ngôn ngữ.';
-      render();
+      // Cụm L (71): Hỏi xác nhận rõ trước khi đặt lại độ khó IRT cho cả 3 ngôn ngữ
+      openConfirmActionModal({
+        modalKey: 'reset-irt',
+        titleVi: 'Đặt lại độ khó thích ứng (IRT) cho cả 3 ngôn ngữ?',
+        bodyVi:
+          'Thao tác này sẽ đưa mức độ khó gợi ý bài học (IRT) của cả Tiếng Trung, Tiếng Anh và Tiếng Nhật về mặc định ban đầu. Tiến độ bài đã xong, điểm XP và thẻ ôn FSRS vẫn được giữ nguyên.',
+        confirmLabelVi: 'Xác nhận đặt lại',
+        cancelLabelVi: 'Giữ nguyên',
+        danger: true,
+        onConfirm: () => {
+          resetAllBrainStates();
+          syncNotice = 'Đã đặt lại độ khó gợi ý bài học về mức mặc định cho cả 3 ngôn ngữ.';
+          render();
+        },
+      });
     });
     body.querySelector('[data-pr-reset-all]')?.addEventListener('click', () => {
       openParentGateModal({

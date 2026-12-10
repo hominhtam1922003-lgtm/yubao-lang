@@ -6,6 +6,7 @@
  */
 
 import { safeConfetti as confetti } from '../utils/safeConfetti';
+import { openConfirmActionModal } from '../components/ConfirmActionModal';
 import { renderFocusShell } from '../components/AppShell';
 import {
   getFoundationCourse,
@@ -544,9 +545,20 @@ export async function renderFoundationLessonScreen(
       });
 
       shell.body.querySelector('[data-f0-skip]')?.addEventListener('click', () => {
-        skipFoundationStage(lang);
-        void triggerBackgroundSync('FoundationLesson:skip');
-        window.location.hash = course.afterStageHref;
+        // Cụm L (101): Xác nhận trước khi bỏ qua Chặng 0 & thoát bài đang học dở
+        openConfirmActionModal({
+          modalKey: 'skip-f0',
+          titleVi: 'Bỏ qua Chặng 0 Nhập môn?',
+          bodyVi:
+            'Nếu xác nhận bỏ qua, bài nền tảng đang mở sẽ tạm dừng và toàn bộ Chặng 1 sẽ mở ngay. Các bài Chặng 0 sẽ chuyển sang chế độ mở tự do để bạn ôn lại bất cứ lúc nào.',
+          confirmLabelVi: 'Xác nhận bỏ qua Chặng 0',
+          cancelLabelVi: 'Ở lại học tiếp',
+          onConfirm: () => {
+            skipFoundationStage(lang);
+            void triggerBackgroundSync('FoundationLesson:skip');
+            window.location.hash = course.afterStageHref;
+          },
+        });
       });
       return;
     }

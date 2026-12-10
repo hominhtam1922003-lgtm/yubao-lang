@@ -1,4 +1,5 @@
 import { renderLangAppShell } from '../components/LangShell';
+import { openConfirmActionModal } from '../components/ConfirmActionModal';
 import { openParentGateModal } from '../components/ParentGateModal';
 import { getFoundationCourse } from '../data/foundationCourse';
 import type { LangCode, LangUnit, LangVocabItem } from '../data/lang/langTypes';
@@ -290,7 +291,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
             <div class="yw-path-unit-header" style="background:${lang === 'en' ? 'linear-gradient(135deg,#1D4ED8,#0284C7)' : 'linear-gradient(135deg,#BE123C,#9333EA)'};border-bottom-color:${course.accentDeep};">
               <div style="flex:1;min-width:220px;">
                 <div style="font-size:12px;font-weight:800;opacity:0.94;letter-spacing:0.05em;text-transform:uppercase;">
-                  Chặng 0 · Nền tảng nhập môn · ${f0Gate.doneCount}/${f0Gate.totalCount} bài ${f0Gate.allDone ? '· Đã tốt nghiệp' : f0Gate.skipped ? '· Đã bỏ qua (có thể ôn lại)' : '· Mở khóa tuần tự'}
+                  Chặng 0 · Nền tảng nhập môn · ${f0Gate.doneCount}/${f0Gate.totalCount} bài ${f0Gate.allDone ? '· Đã tốt nghiệp' : f0Gate.skipped ? '· Đã bỏ qua · Mở tự do để ôn lại' : '· Mở khóa tuần tự'}
                 </div>
                 <h2 style="margin:3px 0 3px;font-size:21px;font-weight:800;color:#FFFFFF;">${escapeHtml(f0Course.stageTitleVi)}</h2>
                 <div style="font-size:13.5px;opacity:0.95;">${escapeHtml(f0Course.stageSubtitleVi)}</div>
@@ -317,7 +318,15 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                   const isCurrentF0 = !isDone && isUnlocked && f0Gate.nextLessonNum === fl.lessonNum;
                   const stateCls = isCurrentF0 ? 'is-current' : isDone ? 'is-done' : '';
                   const glyph = isDone ? NODE_SVG.check : isUnlocked ? NODE_SVG.lab : NODE_SVG.lock;
-                  const badgeText = isCurrentF0 ? 'BẮT ĐẦU' : isDone ? 'XONG' : !isUnlocked ? 'KHÓA' : '';
+                  const badgeText = isDone
+                    ? 'XONG'
+                    : f0Gate.skipped
+                      ? 'ÔN TỰ DO'
+                      : isCurrentF0
+                        ? 'BẮT ĐẦU'
+                        : !isUnlocked
+                          ? 'KHÓA'
+                          : '';
                   const inner = `
                     <div class="yb-milestone-ring-wrap">
                       ${renderMilestoneRing(isDone ? 1 : isCurrentF0 ? 0.25 : 0.06, isUnlocked ? course.accentColor : '#94A3B8')}
@@ -860,10 +869,21 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
     });
 
     body.querySelector('[data-lang-skip-f0]')?.addEventListener('click', () => {
-      skipFoundationStage(lang);
-      void triggerBackgroundSync(`LangPath:${lang}:skipF0`);
-      toastMsg = 'Đã bỏ qua Chặng 0 — Toàn bộ Chặng 1 đã mở khóa! Bạn vẫn có thể mở lại Chặng 0 bất kỳ lúc nào.';
-      render();
+      // Cụm L (101): Xác nhận trước khi bỏ qua Chặng 0 tránh chạm nhầm nhảy Chặng 1
+      openConfirmActionModal({
+        modalKey: 'skip-f0',
+        titleVi: 'Bỏ qua Chặng 0 Nhập môn và mở ngay Chặng 1?',
+        bodyVi:
+          'Toàn bộ Chặng 1 sẽ mở khóa ngay. Các bài Chặng 0 chưa làm sẽ chuyển sang trạng thái "Ôn tự do" để bạn mở lại bất cứ lúc nào.',
+        confirmLabelVi: 'Xác nhận bỏ qua',
+        cancelLabelVi: 'Ở lại Chặng 0',
+        onConfirm: () => {
+          skipFoundationStage(lang);
+          void triggerBackgroundSync(`LangPath:${lang}:skipF0`);
+          toastMsg = 'Đã bỏ qua Chặng 0 — Toàn bộ Chặng 1 đã mở khóa! Các bài Chặng 0 vẫn mở tự do để ôn lại.';
+          render();
+        },
+      });
     });
 
     body.querySelectorAll<HTMLElement>('[data-lang-locked-msg]').forEach((b) => {

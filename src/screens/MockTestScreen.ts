@@ -172,10 +172,19 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
   const backHref = lang === 'zh' ? '#/path' : `#/${lang}/path`;
   const accent = lang === 'zh' ? '#0F766E' : lang === 'en' ? '#2563EB' : '#BE123C';
 
-  const shell = renderFocusShell({ root, progressPct: 100, accentVar: accent, backHref, labelRight: 'Kiểm tra' });
-
   const stageUnlock = getStageUnlockStatus(lang, settings, progress);
   let phase: 'setup' | 'exam' | 'result' = 'setup';
+  // Cụm L (82): Khi đang làm bài kiểm tra tổng hợp (`phase === 'exam'`), bấm X phải hỏi xác nhận tránh mất bài
+  const shell = renderFocusShell({
+    root,
+    progressPct: 100,
+    accentVar: accent,
+    backHref,
+    labelRight: 'Kiểm tra',
+    confirmExitIf: () => phase === 'exam',
+    confirmExitMessageVi:
+      'Bạn đang làm dở bài kiểm tra tổng hợp — nếu thoát lúc này, bài thi sẽ dừng lại và kết quả hiện tại chưa được chấm điểm.',
+  });
   const initLv = settings.startingLevel ?? 1;
   const preferredStage: 1 | 2 | 3 | 4 = initLv >= 5 ? 4 : initLv === 4 ? 3 : initLv === 3 ? 2 : 1;
   let stage: 1 | 2 | 3 | 4 = stageUnlock.isStageUnlocked(preferredStage) ? preferredStage : stageUnlock.maxUnlockedStage;

@@ -588,8 +588,18 @@ export function renderAppShell(opts: {
     void saveSettings({ theme: next }).then(() => window.dispatchEvent(new HashChangeEvent('hashchange')));
   });
   opts.root.querySelector('[data-toggle-script]')?.addEventListener('click', () => {
-    setHanziScriptMode(getHanziScriptMode() === 'traditional' ? 'simplified' : 'traditional');
-    window.dispatchEvent(new HashChangeEvent('hashchange'));
+    const nextMode = getHanziScriptMode() === 'traditional' ? 'simplified' : 'traditional';
+    setHanziScriptMode(nextMode);
+    // Cụm L (73): Cho phép màn hình đang làm bài (vd HanziLab Luyện ghép bộ) tự render tại chỗ giữ nguyên tiến trình thay vì reload route
+    const ev = new CustomEvent('yubao-hanzi-script-changed', { cancelable: true, detail: { mode: nextMode } });
+    window.dispatchEvent(ev);
+    const scriptSpan = opts.root.querySelector<HTMLElement>('[data-toggle-script] span');
+    if (scriptSpan) {
+      scriptSpan.textContent = nextMode === 'traditional' ? 'Phồn thể (繁體)' : 'Giản thể (简体)';
+    }
+    if (!ev.defaultPrevented) {
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    }
   });
   opts.root.querySelector('[data-toggle-en-accent]')?.addEventListener('click', () => {
     setEnglishAccent(getEnglishAccent() === 'en-GB' ? 'en-US' : 'en-GB');

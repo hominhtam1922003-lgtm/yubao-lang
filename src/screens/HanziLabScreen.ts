@@ -1,5 +1,7 @@
 import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderAppShell } from '../components/AppShell';
+import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
+import { filterZhWordsForAgeBand } from '../services/ageContentGate';
 import { audioService } from '../services/audioPlayer';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import {
@@ -48,8 +50,17 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
     withContentFallback('HanziLabScreen', 'stage-4/words.json', loadStageWords(4), [] as WordItem[], loadErrors),
   ]);
 
-  const stageWordLists = [w1, w2, w3, w4];
-  const allWords = [...w1, ...w2, ...w3, ...w4];
+  const activeBand = resolveEffectiveAgeBand(settings);
+  const isPreschool = activeBand === '4-6';
+  const stageWordLists = isPreschool
+    ? [filterZhWordsForAgeBand(w1, '4-6'), [] as WordItem[], [] as WordItem[], [] as WordItem[]]
+    : [
+        filterZhWordsForAgeBand(w1, activeBand),
+        filterZhWordsForAgeBand(w2, activeBand),
+        filterZhWordsForAgeBand(w3, activeBand),
+        filterZhWordsForAgeBand(w4, activeBand),
+      ];
+  const allWords = stageWordLists.flat();
   const wordByHanzi = new Map<string, WordItem>();
   for (const w of allWords) {
     if (!wordByHanzi.has(w.hanzi)) wordByHanzi.set(w.hanzi, w);
@@ -486,11 +497,11 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
         <section class="clay-card" style="padding:18px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              ${([1, 2, 3, 4] as const)
+              ${(isPreschool ? ([1] as const) : ([1, 2, 3, 4] as const))
                 .map(
                   (st) => `
                   <button type="button" class="btn btn-sm ${activeWriteStage === st && !writeSearch ? 'btn-comm' : 'btn-soft'}" data-hl-wstage="${st}">
-                    Cấp ${st} (${uniqueCharsByStage.get(st)?.length ?? 0})
+                    ${isPreschool ? `Tô nét Mầm non (${uniqueCharsByStage.get(1)?.length ?? 0})` : `Cấp ${st} (${uniqueCharsByStage.get(st)?.length ?? 0})`}
                   </button>
                 `,
                 )
@@ -529,9 +540,12 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
                 const q = lkQuiz[lkIdx];
                 return `
                   <div style="padding:18px;border-radius:18px;background:#EFF6FF;border:2px solid #3B82F6;margin-bottom:16px;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
                       <span class="yw-room-pill" style="background:#2563EB;">👀 PHÂN BIỆT ${lkIdx + 1}/${lkQuiz.length}</span>
-                      <span style="font-weight:900;color:#1D4ED8;">Đúng: ${lkScore}</span>
+                      <div style="display:flex;align-items:center;gap:10px;">
+                        <span style="font-weight:900;color:#1D4ED8;">Đúng: ${lkScore}</span>
+                        <button type="button" class="btn btn-sm btn-soft" data-hl-exit-lk>Thoát đấu nhanh</button>
+                      </div>
                     </div>
                     <h3 style="margin:0 0 10px;font-size:18px;">Chữ nào có nghĩa “${escapeHtml(q.target.vi)}” (${colorizeTonePinyin(q.target.pinyin)})?</h3>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;">
@@ -561,9 +575,13 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
               <button type="button" class="btn btn-comm" data-hl-start-lk>⚡ Đấu nhanh 8 câu phân biệt chữ giống nhau →</button>
             </div>`;
 
+      const isLkDrillActive = lkQuiz.length > 0 && !lkDone;
       mainHtml = `
         ${drillHtml}
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;">
+        ${
+          isLkDrillActive
+            ? ''
+            : `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;">
           ${LOOKALIKE_GROUPS.map(
             (grp) => `
             <article class="clay-card" style="padding:14px 16px;">
@@ -573,7 +591,7 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
                   .map(
                     (c) => `
                     <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#FFF9F0;border:1.5px solid #E5D5BE;">
-                      <button type="button" class="hanzi btn btn-sm btn-soft" data-hl-speak="${escapeHtml(c.hanzi)}" style="font-size:24px;min-width:46px;">${escapeHtml(c.hanzi)}</button>
+                      <button type="button" class="hanzi btn btn-sm btn-soft" data-hl-speak="${escapeHtml(c.hanzi)}" style="font-size:24px;min-width:46px;">${escapeHtml(formatHanziForDisplay(c.hanzi))}</button>
                       <div style="flex:1;">
                         <div style="font-weight:900;font-size:13.5px;"><span class="pinyin">${colorizeTonePinyin(c.pinyin)}</span> · ${escapeHtml(c.vi)}</div>
                         <div style="font-size:12px;color:var(--ac-muted);">${escapeHtml(c.tipVi)}</div>
@@ -586,7 +604,8 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
             </article>
           `,
           ).join('')}
-        </div>
+        </div>`
+        }
       `;
     }
 
@@ -764,6 +783,12 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
 
     // Lookalikes bindings
     body.querySelector('[data-hl-start-lk]')?.addEventListener('click', startLookalikeDrill);
+    body.querySelector('[data-hl-exit-lk]')?.addEventListener('click', () => {
+      lkQuiz = [];
+      lkAnswered = null;
+      lkDone = false;
+      render();
+    });
     body.querySelectorAll<HTMLElement>('[data-hl-lk-pick]').forEach((b) => {
       b.addEventListener('click', () => {
         if (lkAnswered) return;
@@ -792,8 +817,16 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
     });
   };
 
+  const onHanziScriptChanged = (e: Event) => {
+    // Cụm L (73): Đổi Giản/Phồn ngay trong phòng HanziLab giữ nguyên tab, câu hiện tại và điểm Luyện ghép bộ
+    e.preventDefault();
+    render();
+  };
+  window.addEventListener('yubao-hanzi-script-changed', onHanziScriptChanged);
+
   render();
   return () => {
+    window.removeEventListener('yubao-hanzi-script-changed', onHanziScriptChanged);
     writerInstance?.dispose();
     writerInstance = null;
     audioService.stop();
