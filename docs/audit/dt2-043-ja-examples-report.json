@@ -131,10 +131,109 @@
           }
         }
       ]
+    },
+    "s1b": {
+      "batch": "s1b",
+      "voice": "ja-JP-NanamiNeural",
+      "synthesized": 170,
+      "whisperSampled": 15,
+      "whisperPassed": 15,
+      "whisperFailed": 0,
+      "minDbfs": -18.74,
+      "maxDbfs": -18.51,
+      "maxPeakDbfs": -5.01,
+      "failedItems": [],
+      "sampleVerified": [
+        {
+          "id": "ja-u4-x40#1",
+          "stage": 1,
+          "batch": "s1b",
+          "word": "上手",
+          "text": "練習のおかげで字が上手になりました。",
+          "audio": "audio/ja/4ea32396545d.mp3",
+          "activeRmsDbfs": -18.62,
+          "peakDbfs": -7.05,
+          "durationSec": 2.843,
+          "whisper": {
+            "asr": "練習のおかげで字が上手になりました。",
+            "similarity": 1.0,
+            "hallucination": false,
+            "ok": true
+          }
+        },
+        {
+          "id": "ja-u4-x5#1",
+          "stage": 1,
+          "batch": "s1b",
+          "word": "姉",
+          "text": "姉に誕生日のプレゼントをおくりました。",
+          "audio": "audio/ja/080279329511.mp3",
+          "activeRmsDbfs": -18.68,
+          "peakDbfs": -6.53,
+          "durationSec": 2.886,
+          "whisper": {
+            "asr": "姉に誕生日のプレゼントを送りました。",
+            "similarity": 0.9143,
+            "hallucination": false,
+            "ok": true
+          }
+        },
+        {
+          "id": "ja-u4-b91#1",
+          "stage": 1,
+          "batch": "s1b",
+          "word": "演奏",
+          "text": "姉のピアノ演奏をきいてかんどうしました。",
+          "audio": "audio/ja/30b50db8eb39.mp3",
+          "activeRmsDbfs": -18.63,
+          "peakDbfs": -6.3,
+          "durationSec": 3.143,
+          "whisper": {
+            "asr": "姉のピアノ演奏を聞いて感動しました",
+            "similarity": 0.7778,
+            "hallucination": false,
+            "ok": true
+          }
+        },
+        {
+          "id": "ja-u4-x9#1",
+          "stage": 1,
+          "batch": "s1b",
+          "word": "祖母",
+          "text": "祖母が焼いたお菓子はとても甘いです。",
+          "audio": "audio/ja/212335587367.mp3",
+          "activeRmsDbfs": -18.59,
+          "peakDbfs": -6.77,
+          "durationSec": 2.762,
+          "whisper": {
+            "asr": "そぼが焼いたお菓子はとても甘いです",
+            "similarity": 0.8824,
+            "hallucination": false,
+            "ok": true
+          }
+        },
+        {
+          "id": "ja-u1-b15#1",
+          "stage": 1,
+          "batch": "s1b",
+          "word": "同級生",
+          "text": "同級生と一緒に試験のじゅんびをしました。",
+          "audio": "audio/ja/5a363b5a0827.mp3",
+          "activeRmsDbfs": -18.68,
+          "peakDbfs": -6.8,
+          "durationSec": 3.332,
+          "whisper": {
+            "asr": "同級生と一緒に試験の準備をしました",
+            "similarity": 0.8333,
+            "hallucination": false,
+            "ok": true
+          }
+        }
+      ]
     }
   },
-  "totalSynthesized": 171,
-  "totalWhisperSampled": 16,
-  "totalWhisperPassed": 16,
+  "totalSynthesized": 341,
+  "totalWhisperSampled": 31,
+  "totalWhisperPassed": 31,
   "totalWhisperFailed": 0
 }
