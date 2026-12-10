@@ -112,7 +112,11 @@ export type AuthDiagnosticFlow =
   | 'phone-otp-verify'
   | 'email-signin'
   | 'email-signup'
-  | 'password-reset';
+  | 'password-reset'
+  | 'cloud-sync'
+  | 'cloud-reset'
+  | 'account-delete'
+  | 'sign-out';
 
 export interface AuthDiagnosticEntry {
   at: string;
@@ -441,7 +445,8 @@ export function resetPhoneRecaptcha(clearPendingConfirm = false): void {
 }
 
 export function mapFirebaseError(err: unknown): string {
-  const rawCode = String((err as { code?: string })?.code ?? '').trim();
+  const extracted = extractRawFirebaseErrorCode(err);
+  const rawCode = extracted === 'unknown' ? '' : extracted;
   const normalizedCode = rawCode.startsWith('firestore/') ? rawCode.slice('firestore/'.length) : rawCode;
   switch (normalizedCode) {
     case 'permission-denied':
@@ -1195,7 +1200,7 @@ export async function clearAllLocalLearningData(): Promise<void> {
  * - Ghi mốc `resetTombstoneAt` mới nhất vào bản ghi sạch và đẩy lên đám mây (hoặc gọi deleteDoc + ghi tombstone)
  *   để mọi máy cũ còn dữ liệu cũ khi đồng bộ đều nhận tombstone và tự dọn sạch thay vì hồi sinh!
  */
-export async function resetAllProgressAndCloud(): Promise<{ ok: boolean; error?: string; tombstoneAt: string }> {
+export async function resetAllProgressAndCloud(): Promise<{ ok: boolean; error?: string; code?: string; tombstoneAt: string }> {
   return withExclusiveLock(CLOUD_SYNC_LOCK, async () => {
     const tombstoneAt = getTrustedNowIso();
     const cleanSnapshot = await withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
@@ -1242,8 +1247,15 @@ export async function resetAllProgressAndCloud(): Promise<{ ok: boolean; error?:
       });
       return { ok: true, tombstoneAt };
     } catch (err) {
+      const rawCode = extractRawFirebaseErrorCode(err);
+      recordAuthDiagnostic({
+        flow: 'cloud-reset',
+        outcome: 'error',
+        code: rawCode,
+        rawMessage: extractRawErrorMessage(err),
+      });
       const mapped = mapFirebaseError(err);
-      return { ok: false, error: mapped, tombstoneAt };
+      return { ok: false, error: mapped, code: rawCode === 'unknown' ? undefined : rawCode, tombstoneAt };
     }
   });
 }
@@ -1418,9 +1430,16 @@ export async function syncCloudProgress(): Promise<{ ok: boolean; error?: string
       });
       return { ok: true };
     } catch (err) {
-      const code = String((err as { code?: string })?.code ?? '').trim() || undefined;
+      const rawCode = extractRawFirebaseErrorCode(err);
+      const code = rawCode === 'unknown' ? undefined : rawCode;
+      recordAuthDiagnostic({
+        flow: 'cloud-sync',
+        outcome: 'error',
+        code: rawCode,
+        rawMessage: extractRawErrorMessage(err),
+      });
       const mapped = mapFirebaseError(err);
-      console.warn('[Yubao Sync] Cloud sync failed:', code ?? 'unknown', mapped);
+      console.warn('[Yubao Sync] Cloud sync failed:', rawCode, mapped);
       return recordSyncFailure(mapped, code);
     }
   });
@@ -2223,6 +2242,8 @@ export type DeleteAccountResult =
         | 'auth-delete-failed'
         | 'offline';
       error: string;
+      /** Mã lỗi Firebase nguyên văn (vd `firestore/permission-denied`, `auth/requires-recent-login`) giữ lại để chẩn đoán. */
+      firebaseCode?: string;
       /** True nếu dữ liệu học cục bộ & đám mây đã được dọn trước khi gặp lỗi ở bước xoá Auth. */
       dataAlreadyCleared: boolean;
     };
@@ -2266,9 +2287,17 @@ export async function deleteAccountCompletely(opts?: {
     try {
       await deleteCloudBackupDocViaGate(uid, { ignoreNotFound: true });
     } catch (err) {
+      const rawCode = extractRawFirebaseErrorCode(err);
+      recordAuthDiagnostic({
+        flow: 'account-delete',
+        outcome: 'error',
+        code: rawCode,
+        rawMessage: extractRawErrorMessage(err),
+      });
       return {
         ok: false,
         code: 'cloud-delete-failed',
+        firebaseCode: rawCode === 'unknown' ? undefined : rawCode,
         error: mapFirebaseError(err),
         dataAlreadyCleared: false,
       };
@@ -2291,9 +2320,14 @@ export async function deleteAccountCompletely(opts?: {
         await deleteUser(auth.currentUser);
       }
     } catch (err) {
-      const rawCode =
-        typeof err === 'object' && err !== null && 'code' in err ? String((err as { code?: unknown }).code ?? '') : '';
+      const rawCode = extractRawFirebaseErrorCode(err);
       const isRecentLoginErr = rawCode === 'auth/requires-recent-login' || rawCode.endsWith('requires-recent-login');
+      recordAuthDiagnostic({
+        flow: 'account-delete',
+        outcome: 'error',
+        code: rawCode,
+        rawMessage: extractRawErrorMessage(err),
+      });
 
       // Dọn dữ liệu học cục bộ để không còn sót tiến độ nhạy cảm trên máy (nhưng giữ phiên để UI re-auth & xoá tiếp)
       await withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
@@ -2304,6 +2338,7 @@ export async function deleteAccountCompletely(opts?: {
         return {
           ok: false,
           code: 'requires-recent-login',
+          firebaseCode: rawCode === 'unknown' ? undefined : rawCode,
           error: 'Vì lý do bảo mật, bạn cần đăng nhập lại một lần nữa để xác nhận xoá vĩnh viễn tài khoản.',
           dataAlreadyCleared: true,
         };
@@ -2311,6 +2346,7 @@ export async function deleteAccountCompletely(opts?: {
       return {
         ok: false,
         code: 'auth-delete-failed',
+        firebaseCode: rawCode === 'unknown' ? undefined : rawCode,
         error: mapFirebaseError(err),
         dataAlreadyCleared: true,
       };
@@ -2353,6 +2389,8 @@ export interface SignOutResult {
   /** True nếu bị dừng lại an toàn vì không đồng bộ được dữ liệu mới lên đám mây và `forceWithoutSync` chưa bật. */
   blockedByUnsyncedData?: boolean;
   syncError?: string;
+  /** Mã lỗi Firebase nguyên văn nếu bước đồng bộ trước khi đăng xuất thất bại. */
+  syncErrorCode?: string;
   signedOutEmailOrName?: string;
 }
 
@@ -2397,14 +2435,23 @@ export async function signOutAccountSafely(opts?: {
           ok: false,
           blockedByUnsyncedData: true,
           syncError: syncOutcome.error ?? 'Chưa thể đồng bộ tiến độ mới nhất lên đám mây.',
+          syncErrorCode: 'code' in syncOutcome ? syncOutcome.code : undefined,
         };
       }
     } catch (err) {
       if (timerId !== null) clearTimeout(timerId);
+      const rawCode = extractRawFirebaseErrorCode(err);
+      recordAuthDiagnostic({
+        flow: 'sign-out',
+        outcome: 'error',
+        code: rawCode,
+        rawMessage: extractRawErrorMessage(err),
+      });
       return {
         ok: false,
         blockedByUnsyncedData: true,
         syncError: mapFirebaseError(err),
+        syncErrorCode: rawCode === 'unknown' ? undefined : rawCode,
       };
     }
   }
@@ -2415,7 +2462,14 @@ export async function signOutAccountSafely(opts?: {
       await signOut(fbRuntime.auth);
     }
   } catch (err) {
-    console.warn('[Yubao Auth] Lỗi khi đăng xuất Firebase:', err);
+    const rawCode = extractRawFirebaseErrorCode(err);
+    recordAuthDiagnostic({
+      flow: 'sign-out',
+      outcome: 'error',
+      code: rawCode,
+      rawMessage: extractRawErrorMessage(err),
+    });
+    console.warn('[Yubao Auth] Lỗi khi đăng xuất Firebase:', rawCode, err);
   }
 
   // Cô lập hoàn toàn theo uid (DT2-057, DT2-075):
