@@ -14,11 +14,21 @@
 > - Cụm hồi quy & sinh đề chuyên sâu phần engine (`wave1EngineGuards` `7/7` + `deepSessionAudit` `2/2` [`7.056` câu: `2.346` ZH + `4.710` EN/JA, `0` bugs] + `wave2Cluster1..3` `20/20` + `wave3GradingAndFsrs` `12/12` + `firebaseAuthProxyWorker` `4/4`): **PASS**
 > - Cụm cổng vận hành & workflow (`deployMirrorWorkflowGuard` `1/1` + `blockKReleaseGates` `7/7` + `securityWave3Gates` `5/5` + `wave4BlockKGates` `3/3` + `groupARegressionGates` `16/16` + `releaseOpsGates` `9/9` với `GIT_EXECUTABLE` + `qa:secrets` `0/331` + `qa:xss` `0/141` + `qa:twa` PASS + `qa:anonymity` PASS): **PASS**
 
-- **Cập nhật lần cuối:** 10/12/2026 (~15:52, **HOÀN TẤT ĐỢT SỬA LỖI BỀ MẶT CỤM A–F (Sổ lỗi Gaia 10/12)**: **6/6 cụm hoàn tất & commit local** [`2b9a11fb`, `9ddf222d`, `f9757ad0`, `2ff140c9`, `680b96dc`, `4b7c6a18`]; **6/6 tệp test khoá · 22/22 ca PASS**; `npx tsc --noEmit` = `0`; `npm run qa:regression` = `176/176` [`testFilesScanned = 144`]; `npm run qa:engine-probe` = PASS).
+- **Cập nhật lần cuối:** 10/12/2026 (~16:28, **HOÀN TẤT ĐỢT KẾ TAB 1 (5 mục)**: bỏ qua **3/5 mục đã có** [Mục 1 SMS `1b84b06e`, Mục 4 Hồ sơ 4 mã UI + Bản đồ Ngọc `329e7be2`/`a453e1b4`, Mục 5 Bản kê bề mặt 603 mục `a453e1b4`]; làm mới & commit local **2/5 mục** gồm **Mục 2 Vỏ Web sạch chữ World** [`21b11928`, ảnh OG `og-yubao-lang.png` 1200×630, `webShellBrandIntegrityGate.test.ts` 3/3 + 2 bộ tài sản **11/11 PASS**] và **Mục 3 `MỚI-12D` PA1** [`3c443063`, gỡ khoá mồ côi `TELEMETRY_OPTIN_KEY`, nối thật `ProfileScreen` → `saveSettings({ anonymousContentTelemetryOptIn })` + bền sau xoá tiến độ, `moi12dPa1ProfileSettingsGate.test.ts` 3/3 + 4 bộ liên quan **20/20 PASS**]; `tsc = 0`, `qa:regression` **176/176** [`testFilesScanned = 146`]).
 
 ---
 
 ## 0. ĐỢT MỚI — TAB 1 (`10/12/2026`)
+
+### 0.0-DOT-KE-5-MUC — Đợt Kế Tab 1 (Đối Chiếu 5 Mục: 3 Đã Có · 2 Làm Mới & Khoá) — **CHỜ NGHIỆM THU**
+
+| # | Mục yêu cầu | Kết quả kiểm cây + `TAB-A.md` | Hành động & Bằng chứng | Hash commit local |
+| --- | --- | --- | --- | --- |
+| 1 | **Gỡ SMS triệt để** | **ĐÃ CÓ** | Đã hoàn tất ở đợt trước (`1b84b06e`, 0 tab/luồng SMS/phone-auth trong `AuthModal.ts`, `authService.ts`, `AppShell.ts`, `ProfileScreen.ts`; khoá bởi `smsAuthRemovalGate.test.ts`). Bỏ qua, không làm lại. | `1b84b06e` *(có sẵn)* |
+| 2 | **Vỏ Web sạch thương hiệu `"World"`** | **CÒN SÓT → ĐÃ SỬA & KHOÁ** | Phát hiện ảnh `public/icons/og-yubao-world.png` vẫn in nguyên thẻ **`YUBAO WORLD / Thành Phố Ngọc Bảo / Thế giới 2D...`** và được trỏ bởi `index.html:23,31`, `vite.config.ts:285,296`, `scripts/verify-build-assets.mjs:205` (cùng 1 chú thích cũ ở `src/utils/pinyinEngine.ts:4`). Đã dựng mới **`public/icons/og-yubao-lang.png`** (`1200×630` chuẩn thương hiệu Yubao Lang), xoá `og-yubao-world.png`, cập nhật toàn bộ tham chiếu HTML/Vite/asset-gate + test liên quan, và thêm cổng khoá **`src/services/webShellBrandIntegrityGate.test.ts`** (**3/3 PASS** + `wave4BlockKGates` **3/3** + `securityWave3Gates` **5/5** → **11/11 PASS**). | `21b11928` |
+| 3 | **`MỚI-12D` — Thi hành PA1** *(nối công tắc vào `saveSettings` dạng nhãn cục bộ, gỡ `TELEMETRY_OPTIN_KEY`, bền sau xoá tiến độ; đóng lõi `YL-146` tách riêng)* | **CÒN SÓT UI → ĐÃ SỬA & KHOÁ** | Gỡ sạch `TELEMETRY_OPTIN_KEY` (`yubao-anonymous-telemetry-optin-v1`) khỏi `src/screens/ProfileScreen.ts` (**0/toàn bộ `src/` production**); nối thẳng `[data-pr-toggle-telemetry]` vào `saveSettings({ anonymousContentTelemetryOptIn })` dạng nhãn cục bộ (sống qua re-mount, tắt là xoá ngay outbox cục bộ, trẻ em khoá cứng tắt); kế thừa bản vá `resetAllProgressAndCloud()` (`2ff140c9`) giữ nguyên `ageBand: 'adult'` để công tắc không bị khoá tắt sau xoá tiến độ. Thêm cổng khoá **`src/services/moi12dPa1ProfileSettingsGate.test.ts`** (**3/3 PASS** + `yl146TelemetryToggleUi` **2/2** + `recheckMoi12dTelemetryConsumer` **4/4** + `yl146BotGd2Engine` **6/6** + `surfaceClusterDMetricsGate` **5/5** → **20/20 PASS**). Lõi **`YL-146`** sẵn sàng khép tách riêng. | `3c443063` |
+| 4 | **Hồ sơ 4 mã UI giữ chờ (`YL-011`, `YL-154(b)`, `YL-154(d)`, `YL-042/127`) + Bản đồ kinh tế Ngọc** | **ĐÃ CÓ** | Hồ sơ 4 mã giữ chờ đã có tại `329e7be2` và Bản đồ kinh tế Ngọc toàn app cho `YL-011` (`23` đường kiếm · `1` đường tiêu thật + `1` đường tiêu rỗng · `0` Ngọc Khóa → HỞ) đã có tại `a453e1b4` ngay trong `TAB-A.md`. Bỏ qua, không làm lại. | `329e7be2`, `a453e1b4` *(có sẵn)* |
+| 5 | **Bản kê bề mặt nửa giao diện** | **ĐÃ CÓ** | Đã có trọn bộ tại `docs/audit/ban-ke-be-mat-giao-dien.md` + tóm tắt trong `TAB-A.md` (`a453e1b4`: `52` màn hình × 3 ngôn ngữ, `492` nút/chức năng, `45` âm giao diện, `14` luồng chuyển đổi = `603` đầu mục, gắn đủ 3 nhãn + bảng tổng số). Bỏ qua, không làm lại. | `a453e1b4` *(có sẵn)* |
 
 ### 0.0-SUA-LOI-BE-MAT-A-F — Đợt Sửa Lỗi Bề Mặt Từ Sổ Lỗi Gaia 10/12 (6 Cụm A–F) — **CHỜ NGHIỆM THU (6/6 CỤM HOÀN TẤT)**
 
@@ -524,7 +534,7 @@
    - `npm run qa:anonymity`: **PASS (`k ≥ 10`, `0` PII)**.
 4. **Điều kiện khép mã theo tiêu chí Lượt 12 (`TIEU-CHI-KHEP-LUOT-12.md` Mục 8 & `GOI-CHOT-LUOT-12.md` Bước 2 `#8`) còn thiếu gì:**
    - **Vế engine Tab A:** **`0` mục còn thiếu** (toàn bộ 3 tiêu chí giữ chờ Lượt 11 đã vá & chứng minh bằng probe).
-   - **Lưu ý phụ thuộc chéo (`MỚI-12D` — mặt UI Tab B):** trên `src/screens/ProfileScreen.ts:170, 174, 866, 872` vẫn còn khoá cục bộ `TELEMETRY_OPTIN_KEY = 'yubao-anonymous-telemetry-optin-v1'` chưa đổi sang `saveSettings` hoặc ẩn hẳn ở V1 (đang chờ **Gaia** chốt PA1 vs PA2 cho `MỚI-12D`, và quyết định đóng lõi `YL-146` tách riêng hay chờ UI `MỚI-12D`).
+   - **Cập nhật `MỚI-12D` PA1 (`3c443063`):** Đã gỡ triệt để `TELEMETRY_OPTIN_KEY` trên `src/screens/ProfileScreen.ts` và nối trực tiếp vào `saveSettings({ anonymousContentTelemetryOptIn })` (kèm test khoá `moi12dPa1ProfileSettingsGate.test.ts` **3/3 PASS**); lõi `YL-146` đủ điều kiện khép tách riêng, không còn phụ thuộc treo.
 
 ---
 
