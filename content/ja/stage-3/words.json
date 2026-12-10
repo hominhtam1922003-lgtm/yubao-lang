@@ -122,7 +122,6 @@
         "reading": "なにかてつだうことはありますか。",
         "vi": "Có việc gì tôi giúp được không?"
       },
-      "hanViet": "Thủ Truyền",
       "examples": [
         {
           "target": "何か手伝うことはありますか。",
@@ -230,7 +229,6 @@
         "reading": "つくえのうえをかたづけています。",
         "vi": "Tôi đang dọn gọn mặt bàn."
       },
-      "hanViet": "Phiến Phó",
       "examples": [
         {
           "target": "机の上を片付けています。",
@@ -365,7 +363,6 @@
         "reading": "おとうとをこうえんへつれていきます。",
         "vi": "Tôi dẫn em trai đi công viên."
       },
-      "hanViet": "Liên Hành",
       "examples": [
         {
           "target": "弟を公園へ連れて行きます。",
@@ -392,7 +389,6 @@
         "reading": "おべんとうをもっていきます。",
         "vi": "Tôi mang cơm hộp đi làm."
       },
-      "hanViet": "Trì Hành",
       "examples": [
         {
           "target": "お弁当を持って行きます。",
@@ -419,7 +415,6 @@
         "reading": "あした、じしょをもってきてください。",
         "vi": "Ngày mai hãy mang từ điển đến nhé."
       },
-      "hanViet": "Trì Lai",
       "examples": [
         {
           "target": "明日、辞書を持って来てください。",
@@ -446,7 +441,6 @@
         "reading": "こちらにすわってまっていてください。",
         "vi": "Mời anh ngồi đợi ở đây ạ."
       },
-      "hanViet": "Tọa Đãi",
       "examples": [
         {
           "target": "こちらに座って待っていてください。",
@@ -500,7 +494,6 @@
         "reading": "いっしょにしゃしんをとってもいいですか。",
         "vi": "Chúng ta chụp chung tấm ảnh được không?"
       },
-      "hanViet": "Tả Chân",
       "examples": [
         {
           "target": "一緒に写真を撮ってもいいですか。",
@@ -1282,7 +1275,6 @@
         "reading": "やっとへやがかたづきました！",
         "vi": "Cuối cùng căn phòng cũng dọn gọn xong!"
       },
-      "hanViet": "Phiến Phó",
       "examples": [
         {
           "target": "やっと部屋が片付きました！",
@@ -1654,7 +1646,6 @@
         "reading": "わすれられないおもいでになりました。",
         "vi": "Đó là kỷ niệm không thể nào quên."
       },
-      "hanViet": "Tư Xuất",
       "examples": [
         {
           "target": "忘れられない思い出になりました。",
@@ -1950,7 +1941,6 @@
         "reading": "おりがみでつるをおったことがあります。",
         "vi": "Tôi từng gấp hạc giấy Origami."
       },
-      "hanViet": "Chiết Chỉ",
       "examples": [
         {
           "target": "折り紙で鶴を折ったことがあります。",
@@ -2299,7 +2289,6 @@
         "reading": "じぇーえるぴーてぃーのしけんにもうしこみました。",
         "vi": "Tôi đã đăng ký thi JLPT rồi."
       },
-      "hanViet": "Thân Nhập",
       "examples": [
         {
           "target": "JLPTの試験に申し込みました。",
@@ -3157,7 +3146,6 @@
         "reading": "はるにあたらしいまちへひっこしします。",
         "vi": "Mùa xuân tôi chuyển tới khu phố mới."
       },
-      "hanViet": "Dẫn Việt",
       "examples": [
         {
           "target": "春に新しい町へ引っ越しします。",
@@ -3948,7 +3936,7 @@
           "vi": "Sau khi chuyển nhà tôi không quên đổi địa chỉ trên thẻ bảo hiểm."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u11-x28",
@@ -4816,7 +4804,6 @@
         "reading": "そぼはげんきでながいきしています。",
         "vi": "Bà tôi sống rất khỏe mạnh trường thọ."
       },
-      "hanViet": "Trường Sinh",
       "examples": [
         {
           "target": "祖母は元気で長生きしています。",
@@ -4856,7 +4843,7 @@
           "vi": "Giám đốc đã giải thích cặn kẽ về định hướng mới."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x2",
@@ -4883,7 +4870,7 @@
           "vi": "Soạn xong tài liệu kế hoạch nên tôi nhờ trưởng phòng kiểm tra."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x3",
@@ -4910,7 +4897,7 @@
           "vi": "Nếu lịch trình có thay đổi tôi báo cáo ngay cho cấp trên."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x4",
@@ -4937,7 +4924,7 @@
           "vi": "Tôi phối hợp cùng đồng nghiệp hoàn thành nhiệm vụ khó đúng hạn."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x5",
@@ -4964,7 +4951,7 @@
           "vi": "Nhờ anh chị khóa trên cởi mở nên tôi nhanh chóng quen nơi làm việc mới."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x6",
@@ -4991,7 +4978,7 @@
           "vi": "Tôi đã hướng dẫn dễ hiểu cho đàn em quy trình chưa nắm rõ."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x7",
@@ -5005,7 +4992,7 @@
         "reading": "おきゃくさまをかいぎしつへあんないします。",
         "vi": "Tôi mời khách hàng vào phòng họp."
       },
-      "hanViet": "Khách Dạng",
+      "hanViet": "Khách",
       "examples": [
         {
           "target": "お客様を会議室へ案内します。",
@@ -5018,7 +5005,7 @@
           "vi": "Tôi tươi cười đón tiếp khách hàng tại quầy lễ tân."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x8",
@@ -5045,7 +5032,7 @@
           "vi": "Tôi vừa chào hỏi lần đầu vừa trao danh thiếp."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x9",
@@ -5072,7 +5059,7 @@
           "vi": "Từ tháng sau công ty chuyển sang văn phòng mới rộng hơn."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x10",
@@ -5099,7 +5086,7 @@
           "vi": "Tôi bày sẵn tài liệu và nước lên bàn phòng họp."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x11",
@@ -5126,7 +5113,7 @@
           "vi": "Trong chuyến công tác ba ngày hai đêm tôi đã thăm khách hàng địa phương."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x12",
@@ -5153,7 +5140,7 @@
           "vi": "Tôi tìm cách làm việc hiệu quả hơn để giảm làm thêm giờ."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "adult"
     },
     {
       "id": "ja-u12-x13",
@@ -5180,7 +5167,7 @@
           "vi": "Với tháng lương đầu tiên tôi đã mua món quà đẹp tặng bố mẹ."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x14",
@@ -5206,7 +5193,7 @@
           "vi": "Tiền thưởng năm nay tôi để dành một nửa và dùng một nửa đi du lịch."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x15",
@@ -5233,7 +5220,7 @@
           "vi": "Tôi bàn giao công việc sớm để xin nghỉ phép có lương."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x16",
@@ -5260,7 +5247,7 @@
           "vi": "Vì tàu điện bị trễ nên tôi đi làm sớm hơn một chút."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x17",
@@ -5287,7 +5274,7 @@
           "vi": "Trước khi tan làm tôi thu gọn mặt bàn rồi tắt máy tính."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x18",
@@ -5314,7 +5301,7 @@
           "vi": "Ngày làm việc tại nhà không mất thời gian đi lại nên rất thảnh thơi."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x19",
@@ -5341,7 +5328,7 @@
           "vi": "Đi công tác về tôi báo cáo ngay kết quả và chi phí."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x20",
@@ -5368,7 +5355,7 @@
           "vi": "May mà tôi không lo một mình mà hỏi ý kiến anh khóa trên sớm."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x21",
@@ -5395,7 +5382,7 @@
           "vi": "Tôi kiểm tra chữ ký và ngày tháng rồi mới nộp đơn."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x22",
@@ -5422,7 +5409,7 @@
           "vi": "Hồ sơ quan trọng tôi bỏ vào túi để tránh bị ướt mưa."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x23",
@@ -5448,7 +5435,7 @@
           "vi": "Trước cuộc họp tôi sao chụp sẵn biên bản đủ cho mọi người."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x24",
@@ -5475,7 +5462,7 @@
           "vi": "In hai mặt sẽ tiết kiệm giấy hơn nhiều nhỉ."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x25",
@@ -5489,7 +5476,6 @@
         "reading": "しめきりにまにあうようにすすめます。",
         "vi": "Làm đúng tiến độ để kịp hạn chót."
       },
-      "hanViet": "Đế Thiết",
       "examples": [
         {
           "target": "締め切りに間に合うように進めます。",
@@ -5502,7 +5488,7 @@
           "vi": "Tôi làm với kế hoạch hoàn thiện trước hạn chót hai ngày."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x26",
@@ -5529,7 +5515,7 @@
           "vi": "Từ tháng sau tôi được giao phụ trách khách hàng nước ngoài."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x27",
@@ -5556,7 +5542,7 @@
           "vi": "Tất cả thành viên trong nhóm đều có trách nhiệm với vai trò của mình."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x28",
@@ -5582,7 +5568,7 @@
           "vi": "Hồi du học tôi làm thêm ở quán cà phê nên khả năng giao tiếp tiến bộ hẳn."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x29",
@@ -5609,7 +5595,7 @@
           "vi": "Lên năm tư đại học tôi bắt đầu chuẩn bị xin việc một cách bài bản."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x30",
@@ -5636,7 +5622,7 @@
           "vi": "Vì muốn tham gia phát triển sản phẩm mới nên tôi quyết định chuyển việc."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x31",
@@ -5663,7 +5649,7 @@
           "vi": "Trong sơ yếu lý lịch tôi viết rõ kinh nghiệm và điểm mạnh của mình."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x32",
@@ -5690,7 +5676,7 @@
           "vi": "Mùa xuân năm nay bộ phận phát triển đã tuyển dụng năm nhân viên mới."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x33",
@@ -5744,7 +5730,7 @@
           "vi": "Qua thời gian giao dịch lâu dài mối quan hệ tin cậy bền chặt đã hình thành."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x35",
@@ -5771,7 +5757,7 @@
           "vi": "Nhân viên kinh doanh ngày nào cũng đi gặp gỡ nhiều khách hàng."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x36",
@@ -5798,7 +5784,7 @@
           "vi": "Lắng nghe ý kiến người dùng, chúng tôi đã phát triển tính năng hữu dụng."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x37",
@@ -5824,7 +5810,7 @@
           "vi": "Thiết kế tối giản dễ nhìn đã nhận được đánh giá cao."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x38",
@@ -5850,7 +5836,7 @@
           "vi": "Tôi dùng biểu đồ tóm gọn bài thuyết trình thật dễ hiểu."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x39",
@@ -5876,7 +5862,7 @@
           "vi": "Nhóm mới có bầu không khí cởi mở nên rất dễ trao đổi."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x40",
@@ -5902,7 +5888,7 @@
           "vi": "Sáng đến công ty việc đầu tiên tôi làm là kiểm tra email khách hàng."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x41",
@@ -5929,7 +5915,7 @@
           "vi": "Tôi trả lời nhanh chóng các email hỏi đáp ngay trong ngày."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x42",
@@ -5956,7 +5942,7 @@
           "vi": "Tôi cẩn thận để không quên đính kèm tệp cuộc họp."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x43",
@@ -5982,7 +5968,7 @@
           "vi": "Tôi đã lập bảng lịch trình để cả nhóm cùng theo dõi chung."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x44",
@@ -6009,7 +5995,7 @@
           "vi": "Tôi hỏi lịch các bên liên quan rồi sắp xếp giờ phỏng vấn."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x45",
@@ -6036,7 +6022,7 @@
           "vi": "Nhờ rà soát lại quy trình nên hiệu suất làm việc đã tăng lên."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x46",
@@ -6063,7 +6049,7 @@
           "vi": "Dù là vấn đề nhỏ, chia sẻ sớm sẽ tránh để nó trở nên lớn hơn."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x47",
@@ -6090,7 +6076,7 @@
           "vi": "Nhờ tư duy linh hoạt, bài toán tồn đọng nhiều năm đã được giải quyết trọn vẹn."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x48",
@@ -6117,7 +6103,7 @@
           "vi": "Trong cuộc họp định kỳ tôi đã đưa ra đề xuất mới giúp tiết kiệm chi phí."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x49",
@@ -6144,7 +6130,7 @@
           "vi": "Tất cả người tham gia đều tán thành định hướng mới."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x50",
@@ -6171,7 +6157,7 @@
           "vi": "Điều quan trọng là phải lắng nghe cẩn thận cả những ý kiến trái chiều."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x51",
@@ -6198,7 +6184,7 @@
           "vi": "Tôi ưu tiên xử lý trước những việc gần tới hạn bàn giao."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x52",
@@ -6225,7 +6211,7 @@
           "vi": "Nhận được kết quả khám sức khỏe tổng quát tôi thở phào yên tâm."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x53",
@@ -6252,7 +6238,7 @@
           "vi": "Sự cần mẫn hằng ngày của tôi được cấp trên đánh giá rất cao."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x54",
@@ -6279,7 +6265,7 @@
           "vi": "Khi trò chuyện với khách hàng tôi luôn chú ý dùng thể lịch sự."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x55",
@@ -6306,7 +6292,7 @@
           "vi": "Trong phỏng vấn và họp hành, đúng giờ tuyệt đối là bước đầu tạo niềm tin."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x56",
@@ -6333,7 +6319,7 @@
           "vi": "Trong buổi đào tạo nhân viên mới tôi đã học tầm quan trọng của báo-liên-bàn."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x57",
@@ -6360,7 +6346,7 @@
           "vi": "Vì sức khỏe đột ngột không tốt nên hôm nay tôi đành vắng mặt cuộc họp."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x58",
@@ -6387,7 +6373,7 @@
           "vi": "Buổi tập huấn tuần tới phòng kinh doanh dự kiến cử ba người tham dự."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x59",
@@ -6414,7 +6400,7 @@
           "vi": "Giờ giải lao buổi chiều tôi uống cà phê để đổi gió."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-x60",
@@ -6440,7 +6426,7 @@
           "vi": "Được khách hàng nói lời cảm ơn giúp tôi thấy công việc thật ý nghĩa."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u9-b1",
@@ -6494,7 +6480,6 @@
           "vi": "Sự tinh tế chuẩn bị sẵn trà nóng trước khi khách ngồi xuống thật đáng mến."
         }
       ],
-      "hanViet": "Khí Phối",
       "ageBand": "7-11"
     },
     {
@@ -6683,7 +6668,6 @@
           "vi": "Bạn vui vẻ nhận lời thay đổi phụ trách đột xuất làm tôi nhẹ nhõm hẳn."
         }
       ],
-      "hanViet": "Dẫn Thụ",
       "ageBand": "7-11"
     },
     {
@@ -6710,7 +6694,6 @@
           "vi": "Diễn đạt lại từ chuyên môn bằng cách nói đơn giản sẽ dễ truyền tải hơn."
         }
       ],
-      "hanViet": "Ngôn Hoán",
       "ageBand": "7-11"
     },
     {
@@ -6737,7 +6720,6 @@
           "vi": "Giọng qua điện thoại hơi khó nghe nên tôi đã hỏi lại lần nữa."
         }
       ],
-      "hanViet": "Văn Phản",
       "ageBand": "7-11"
     },
     {
@@ -7034,7 +7016,6 @@
           "vi": "Chuyển nhà xong tôi đã hoàn tất thủ tục đổi địa chỉ ở ủy ban."
         }
       ],
-      "hanViet": "Thủ Tục",
       "ageBand": "7-11"
     },
     {
@@ -7654,7 +7635,6 @@
           "vi": "Tận dụng kỳ nghỉ dài tôi đã mạnh dạn lên đường du lịch một mình."
         }
       ],
-      "hanViet": "Tư Thiết",
       "ageBand": "7-11"
     },
     {
@@ -7681,7 +7661,6 @@
           "vi": "Cuối dự án cả nhóm mở cuộc họp tổng kết rút kinh nghiệm."
         }
       ],
-      "hanViet": "Chấn Phản",
       "ageBand": "7-11"
     },
     {
@@ -8301,7 +8280,6 @@
           "vi": "Sóng tàu lắc mạnh làm tôi thấy hơi buồn nôn."
         }
       ],
-      "hanViet": "Thổ Khí",
       "ageBand": "7-11"
     },
     {
@@ -8491,7 +8469,7 @@
         }
       ],
       "hanViet": "Nghiệp Vụ",
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-b77",
@@ -8518,7 +8496,7 @@
         }
       ],
       "hanViet": "Tiến Trắc",
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-b78",
@@ -8545,7 +8523,7 @@
         }
       ],
       "hanViet": "Nghị Sự Lục",
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-b79",
@@ -8572,7 +8550,7 @@
         }
       ],
       "hanViet": "Xí Hoạch",
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-b80",
@@ -8598,7 +8576,6 @@
           "vi": "Tôi xin báo giá từ ba công ty rồi so sánh kỹ các điều kiện."
         }
       ],
-      "hanViet": "Kiến Tích",
       "ageBand": "12+"
     },
     {
@@ -8626,7 +8603,7 @@
         }
       ],
       "hanViet": "Thỉnh Cầu Thư",
-      "ageBand": "7-11"
+      "ageBand": "adult"
     },
     {
       "id": "ja-u12-b82",
@@ -8653,7 +8630,7 @@
         }
       ],
       "hanViet": "Nạp Kỳ",
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-b83",
@@ -8680,7 +8657,7 @@
         }
       ],
       "hanViet": "Nghiên Tu",
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-b84",
@@ -8707,7 +8684,7 @@
         }
       ],
       "hanViet": "Thăng Tiến",
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-b85",
@@ -8734,7 +8711,7 @@
         }
       ],
       "hanViet": "Nghiệp Tích",
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-b86",
@@ -8761,7 +8738,7 @@
         }
       ],
       "hanViet": "Mại Thượng",
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-b87",
@@ -8788,7 +8765,7 @@
         }
       ],
       "hanViet": "Dự Toán Án",
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-b88",
@@ -8815,7 +8792,7 @@
         }
       ],
       "hanViet": "Cố Khách",
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-b89",
@@ -8842,7 +8819,7 @@
         }
       ],
       "hanViet": "Cạnh Hợp",
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-b90",
@@ -8869,7 +8846,7 @@
         }
       ],
       "hanViet": "Sai Biệt Hóa",
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-b91",
@@ -8896,7 +8873,7 @@
         }
       ],
       "hanViet": "Phẩm Chất Quản Lý",
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-b92",
@@ -8923,7 +8900,7 @@
         }
       ],
       "hanViet": "Sinh Sản Tính",
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-b93",
@@ -8950,7 +8927,7 @@
         }
       ],
       "hanViet": "Liên Huề",
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-b94",
@@ -8977,7 +8954,7 @@
         }
       ],
       "hanViet": "Phương Châm",
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-b95",
@@ -9004,7 +8981,7 @@
         }
       ],
       "hanViet": "Thừa Nhận",
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-b96",
@@ -9030,8 +9007,7 @@
           "vi": "Tôi ghi chép tỉ mỉ nội dung bàn giao công việc cho đàn em."
         }
       ],
-      "hanViet": "Dẫn Kế",
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-b97",
@@ -9058,7 +9034,7 @@
         }
       ],
       "hanViet": "Định Lệ Hội Nghị",
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-b98",
@@ -9085,7 +9061,7 @@
         }
       ],
       "hanViet": "Tức Đáp",
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-b99",
@@ -9112,7 +9088,7 @@
         }
       ],
       "hanViet": "Tấn Tốc",
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u12-b100",
@@ -9139,7 +9115,7 @@
         }
       ],
       "hanViet": "Tín Lại Quan Hệ",
-      "ageBand": "7-11"
+      "ageBand": "12+"
     }
   ]
 }

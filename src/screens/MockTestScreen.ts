@@ -13,13 +13,14 @@ import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
 import { audioService } from '../services/audioPlayer';
 import {
   loadStageLessons,
+  loadStageReadings,
   loadStageWords,
   renderContentLoadErrorBanner,
   withContentFallback,
   type ContentLoadFailure,
 } from '../services/contentLoader';
 import type { ActiveLanguage } from '../services/db';
-import type { LessonItem, WordItem } from '../types/curriculum';
+import type { LessonItem, ReadingItem, WordItem } from '../types/curriculum';
 import {
   loadLangCourse,
   loadLangProgress,
@@ -108,7 +109,7 @@ async function buildMockBlueprintFromRepo(
   const seed = (Date.now() % 9999) + targetStage * 131;
 
   if (lang === 'zh') {
-    const [words, lessons] = await Promise.all([
+    const [words, lessons, readings] = await Promise.all([
       withContentFallback(
         'MockTestScreen',
         `stage-${targetStage}/words.json`,
@@ -123,6 +124,13 @@ async function buildMockBlueprintFromRepo(
         [] as LessonItem[],
         errorBucket,
       ),
+      withContentFallback(
+        'MockTestScreen',
+        `stage-${targetStage}/readings.json`,
+        loadStageReadings(targetStage),
+        [] as ReadingItem[],
+        errorBucket,
+      ),
     ]);
     const taughtWordIds = await loadTaughtWordIdsForMock('zh', words);
     return buildMockExamBlueprint({
@@ -130,6 +138,7 @@ async function buildMockBlueprintFromRepo(
       stage: targetStage,
       words,
       lessons,
+      readings,
       taughtWordIds,
       ageBand,
       seed,
@@ -610,7 +619,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
             : ''
         }
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
-          <span class="yw-room-pill">${escapeHtml(q.section)} · Câu ${qIdx + 1}/${questions.length}</span>
+          <span class="yw-room-pill">${escapeHtml(q.skillTagVi || q.section)} · Câu ${qIdx + 1}/${questions.length}</span>
           ${q.untaught ? `<span class="chip" data-mt-q-untaught style="font-size:11.5px;">Câu tham khảo (ngoài phạm vi đã học)</span>` : ''}
           <span style="font-size:13px;font-weight:800;color:var(--ac-muted);">Đã làm ${answers.size}/${questions.length}</span>
         </div>
@@ -618,7 +627,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
 
         <div class="clay-card" style="padding:20px;margin-bottom:16px;">
           ${q.subStimulus ? `<div style="font-size:13.5px;color:var(--ac-brand-text);font-weight:700;margin-bottom:4px;">${escapeHtml(q.subStimulus)}</div>` : ''}
-          ${q.stimulus ? `<div lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'zh' ? 'hanzi' : lang === 'ja' ? 'ja-text' : ''}" style="font-size:25px;font-weight:800;color:var(--ac-ink);margin-bottom:8px;">${escapeHtml(q.stimulus)}</div>` : ''}
+          ${q.stimulus ? `<div lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'zh' ? 'hanzi' : lang === 'ja' ? 'ja-text' : ''}" style="font-size:${q.stimulus.includes('\n') ? '17.5px;line-height:1.65;white-space:pre-line;' : '25px;'}font-weight:800;color:var(--ac-ink);margin-bottom:8px;">${escapeHtml(q.stimulus)}</div>` : ''}
           ${deafMode && q.section === 'Nghe hiểu' && (q.speakText || q.stimulus) ? `<div data-mt-deaf-transcript style="margin-bottom:8px;padding:9px 12px;border-radius:10px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:16px;font-weight:800;color:var(--ac-ink);">Nội dung đọc: ${escapeHtml(q.speakText || q.stimulus)}</div>` : ''}
           ${q.audioPath || q.speakText ? `<button type="button" class="btn btn-sm btn-listen" data-mt-play>Nghe âm thanh</button>` : ''}
         </div>

@@ -108,9 +108,9 @@ const GATE_RULES: GateRule[] = [
   {
     category: 'business-adult',
     minAllowedBand: '12+',
-    reasonVi: 'Nội dung hợp đồng lao động / báo giá / nợ tín dụng công sở (chặn ở nhóm 4–6 và 7–11 tuổi)',
+    reasonVi: 'Nội dung công sở, tài chính, thuế, đàm phán hoặc phỏng vấn người lớn (chặn ở nhóm 4–6 và 7–11 tuổi)',
     pattern:
-      /信用卡|负债|合同|报价|契約|見積もり|hợp đồng lao động|điều khoản hợp đồng|bảng báo giá|thẻ tín dụng|quy định rõ trong hợp đồng/iu,
+      /信用卡|负债|合同|报价|加班|工资|辞职|面试|老板|经理|契約|見積もり|残業|昇進|転職|履歴書|消費税|領収書|為替|\bdeadline\b|\bsalary\b|\bretire\b|\bresign\b|\brecruiter\b|\bovertime\b|\bmerger\b|\bsubsidiary\b|\bmonetize\b|\binvoice\b|\binflation\b|hợp đồng lao động|điều khoản hợp đồng|bảng báo giá|thẻ tín dụng|quy định rõ trong hợp đồng|nghỉ hưu|từ chức|sáp nhập doanh nghiệp/iu,
   },
 ];
 
@@ -261,13 +261,13 @@ export function isTrackAllowedByAgeGate(track: CurriculumTrack, band: AgeBand): 
 }
 
 /**
- * Cổng chủ đề/Unit theo nhóm tuổi Mầm non 4–6 (88/89/90/91):
- * - Chặn hoàn toàn Chặng 2–4 (thương mại, học thuật, phỏng vấn, sân bay, khách sạn...) ở band `4-6`.
- * - Chặn các chủ đề Chặng 1 mang bối cảnh người lớn ở `4-6`:
- *   + ZH: ẩn T6 (trà sữa–cà phê), T7 (mua sắm–mặc cả), T8 (hỏi đường ga tàu).
- *   + EN: ẩn U2 (gọi cà phê / phục vụ quán).
- *   + JA: ẩn U4 (ga tàu / đi lại phố xá).
- * - Các nhóm `7-11`, `12+`, `adult` giữ nguyên 100%.
+ * Cổng chủ đề/Unit theo nhóm tuổi Mầm non 4–6 (88/89/90/91) và Tiểu học 7–11 (Bug 138):
+ * - Nhóm `4-6`: chỉ mở Chặng 1 với các chủ đề trẻ thơ (ZH T1–T5, EN U1/U3/U4, JA U1/U2/U3).
+ * - Nhóm `7-11`: ẩn các chủ đề công sở, phỏng vấn, đàm phán, thuế/thuê nhà, kính ngữ doanh nghiệp & khách sạn–sân bay người lớn:
+ *   + ZH: ẩn T12 (Công việc/nghề nghiệp), T14 (Thuê nhà), T16 (Mua sắm online & thẻ), T26 (Mục tiêu nghề nghiệp).
+ *   + EN: ẩn U5 (Sân bay & Khách sạn), U9 (Công việc & Văn phòng), U10 (Làm việc từ xa), U13 (Đàm phán & Thương mại), U16 (Phỏng vấn).
+ *   + JA: ẩn U12 (Công việc & Công sở Nhật), U14 (Kính ngữ Keigo doanh nghiệp), U16 (Phỏng vấn Nhật Bản).
+ * - Các nhóm `12+`, `adult` giữ nguyên 100%.
  */
 export function isUnitAllowedForAgeBand(
   lang: 'zh' | 'en' | 'ja',
@@ -275,7 +275,12 @@ export function isUnitAllowedForAgeBand(
   unitOrTopicId: number,
   band: AgeBand,
 ): boolean {
-  if (band !== '4-6') return true;
+  if (band === '12+' || band === 'adult') return true;
+  if (band === '7-11') {
+    if (lang === 'zh') return ![12, 14, 16, 26].includes(unitOrTopicId);
+    if (lang === 'en') return ![5, 9, 10, 13, 16].includes(unitOrTopicId);
+    return ![12, 14, 16].includes(unitOrTopicId);
+  }
   if (stage !== 1) return false;
   if (lang === 'zh') return unitOrTopicId >= 1 && unitOrTopicId <= 5;
   if (lang === 'en') return unitOrTopicId === 1 || unitOrTopicId === 3 || unitOrTopicId === 4;

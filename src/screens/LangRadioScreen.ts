@@ -17,6 +17,8 @@ import {
 } from '../services/extensiveListeningCoverage';
 import { loadLangCourse, loadLangProgress, markLangStepDone, recordLangMistake } from '../services/langCourseEngine';
 import { getJapaneseFuriganaEnabled, preloadLangAudioManifest, renderAudioSourceChipHtml, speakLangText, stopLangSpeech } from '../services/langSpeech';
+import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
+import { isUnitAllowedForAgeBand } from '../services/ageContentGate';
 import { addCardToSrs, ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
 import { resolveDomLangForActiveLanguage } from '../services/cjkFontPolicy';
 import { escapeHtml } from '../utils/html';
@@ -28,9 +30,11 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
   const lp = loadLangProgress(lang);
   const doneSet = new Set(lp.completedSteps);
 
+  const ageBand = resolveEffectiveAgeBand(settings);
+
   if (!unitId) {
     const lv = settings.startingLevel ?? 1;
-    let activeStage: 1 | 2 | 3 | 4 = lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
+    let activeStage: 1 | 2 | 3 | 4 = ageBand === '4-6' ? 1 : lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
     const completedUnits = new Set<number>();
     for (const stepKey of doneSet) {
       const m = stepKey.match(/^u(\d+):/);
@@ -42,7 +46,9 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
     );
     const body = renderLangAppShell({ root, lang, progress, settings });
     const renderLib = () => {
-      const rawUnits = course.units.filter((u) => u.stage === activeStage);
+      const rawUnits = course.units.filter(
+        (u) => u.stage === activeStage && isUnitAllowedForAgeBand(lang, u.stage, u.id, ageBand),
+      );
       const evalMap = new Map<number, ExtensiveListeningEval>();
       for (const u of rawUnits) {
         evalMap.set(

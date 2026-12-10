@@ -282,7 +282,6 @@
         "reading": "しんじゅくでやまのてせんにのりかえます。",
         "vi": "Chuyển sang tuyến Yamanote ở Shinjuku."
       },
-      "hanViet": "Thừa Hoán",
       "examples": [
         {
           "target": "新宿で山手線に乗り換えます。",
@@ -1021,7 +1020,7 @@
           "vi": "Trước khi khởi hành tôi kiểm tra hạn sử dụng hộ chiếu."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u5-x39",
@@ -1100,7 +1099,7 @@
           "vi": "Tại quầy, nhân viên tươi cười hướng dẫn thủ tục nhận phòng."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u5-x42",
@@ -2943,7 +2942,6 @@
         "reading": "ぎりぎりでんしゃにまにあいました！",
         "vi": "Suýt nữa thì lỡ, may mà kịp tàu!"
       },
-      "hanViet": "Gian Hợp",
       "examples": [
         {
           "target": "ギリギリ電車に間に合いました！",
@@ -2970,7 +2968,6 @@
         "reading": "はじまるまえにじゅんびしましょう。",
         "vi": "Chuẩn bị trước khi bắt đầu nhé."
       },
-      "hanViet": "Thủy Tiền",
       "examples": [
         {
           "target": "始まる前に準備しましょう。",
@@ -3208,7 +3205,6 @@
         "reading": "はやおきはけんこうにいいです。",
         "vi": "Dậy sớm rất tốt cho sức khỏe."
       },
-      "hanViet": "Tảo Khởi",
       "examples": [
         {
           "target": "早起きは健康にいいです。",
@@ -3694,7 +3690,6 @@
         "reading": "にほんのなつはすこしむしあついです。",
         "vi": "Mùa hè Nhật Bản hơi oi bức."
       },
-      "hanViet": "Chưng Thử",
       "examples": [
         {
           "target": "日本の夏は少し蒸し暑いです。",
@@ -4612,7 +4607,6 @@
         "reading": "はるのひざしがここちよいです。",
         "vi": "Ánh nắng mùa xuân thật dễ chịu."
       },
-      "hanViet": "Nhật Sai",
       "examples": [
         {
           "target": "春の日差しが心地よいです。",
@@ -4639,7 +4633,6 @@
         "reading": "うみべでうつくしいあさやけをみました。",
         "vi": "Tôi ngắm bình minh rực rỡ bên bờ biển."
       },
-      "hanViet": "Triều Thiêu",
       "examples": [
         {
           "target": "海辺で美しい朝焼けを見ました。",
@@ -4666,7 +4659,6 @@
         "reading": "きょうのゆうやけはまっかです。",
         "vi": "Hoàng hôn hôm nay đỏ rực."
       },
-      "hanViet": "Tịch Thiêu",
       "examples": [
         {
           "target": "今日の夕焼けは真っ赤です。",
@@ -5530,7 +5522,6 @@
         "reading": "このしょうせつはとてもおもしろいです。",
         "vi": "Cuốn tiểu thuyết này rất hấp dẫn."
       },
-      "hanViet": "Diện Bạch",
       "examples": [
         {
           "target": "この小説はとても面白いです。",
@@ -5690,7 +5681,6 @@
         "reading": "すばらしいあいであですね！",
         "vi": "Ý tưởng thật xuất sắc!"
       },
-      "hanViet": "Tố Tình",
       "examples": [
         {
           "target": "素晴らしいアイデアですね！",
@@ -6915,7 +6905,7 @@
         }
       ],
       "hanViet": "Thuế Quan",
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u5-b18",
@@ -7022,7 +7012,7 @@
           "vi": "Trước khi ra ngoài tôi gửi lại chìa khóa phòng ở quầy lễ tân."
         }
       ],
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u5-b22",
@@ -7102,7 +7092,6 @@
           "vi": "Mải mê đọc sách suýt nữa thì tôi đi quá ga cần xuống."
         }
       ],
-      "hanViet": "Thừa Quá",
       "ageBand": "7-11"
     },
     {
@@ -7129,7 +7118,6 @@
           "vi": "Cả gia đình tôi ra tận sân bay tiễn em gái đi du học."
         }
       ],
-      "hanViet": "Kiến Tống",
       "ageBand": "7-11"
     },
     {
@@ -7183,7 +7171,6 @@
           "vi": "Tôi cố gắng dậy sớm để duy trì nếp sống điều độ."
         }
       ],
-      "hanViet": "Quy Tắc Chính",
       "ageBand": "7-11"
     },
     {
@@ -7426,7 +7413,6 @@
           "vi": "Sáng ngày nghỉ tôi dọn dẹp phòng và giặt giũ cho xong."
         }
       ],
-      "hanViet": "Phiến Phó",
       "ageBand": "7-11"
     },
     {
@@ -7480,7 +7466,6 @@
           "vi": "Trước khi đi siêu thị tôi lập sẵn danh sách mua sắm."
         }
       ],
-      "hanViet": "Mãi Vật",
       "ageBand": "7-11"
     },
     {
@@ -7507,7 +7492,6 @@
           "vi": "Trong lúc rảnh chờ tàu điện tôi ôn lại từ vựng tiếng Nhật."
         }
       ],
-      "hanViet": "Không Thời Gian",
       "ageBand": "7-11"
     },
     {
@@ -7640,7 +7624,6 @@
           "vi": "Thi xong tôi xem lại những câu trả lời bị sai."
         }
       ],
-      "hanViet": "Kiến Trực",
       "ageBand": "7-11"
     },
     {
@@ -7694,7 +7677,6 @@
           "vi": "Xong trang này thì tạm ngắt chặng rồi đi uống trà nhé."
         }
       ],
-      "hanViet": "Khu Thiết",
       "ageBand": "7-11"
     },
     {
@@ -7882,7 +7864,6 @@
           "vi": "Ban đêm trên núi trở lạnh đột ngột nên cần quần áo dày."
         }
       ],
-      "hanViet": "Lãnh Nhập",
       "ageBand": "7-11"
     },
     {
@@ -8098,7 +8079,6 @@
           "vi": "Tôi dậy lúc năm giờ ở bờ biển để chụp ảnh bình minh tuyệt đẹp."
         }
       ],
-      "hanViet": "Nhật Xuất",
       "ageBand": "7-11"
     },
     {
@@ -8125,7 +8105,6 @@
           "vi": "Tôi lên cầu cao đúng vào lúc mặt trời lặn."
         }
       ],
-      "hanViet": "Nhật Nhập",
       "ageBand": "7-11"
     },
     {
@@ -8233,7 +8212,6 @@
           "vi": "Buổi sáng tôi quét sạch lá rụng chất đầy trước cổng."
         }
       ],
-      "hanViet": "Lạc Diệp",
       "ageBand": "7-11"
     },
     {
@@ -9043,7 +9021,6 @@
           "vi": "Tiếng suối róc rách và tiếng chim hót nghe thật êm ái dễ chịu."
         }
       ],
-      "hanViet": "Tâm Địa",
       "ageBand": "7-11"
     },
     {
@@ -9151,7 +9128,6 @@
           "vi": "Bốn mùa và văn hóa Nhật Bản càng tìm hiểu càng thấy sâu sắc."
         }
       ],
-      "hanViet": "Áo Thâm",
       "ageBand": "7-11"
     }
   ]

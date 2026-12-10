@@ -78,6 +78,51 @@ export const CURATED_JA_DURATION_MINIMAL_PAIRS: readonly CuratedJaDurationMinima
   },
 ];
 
+export const EXTRA_JA_DURATION_MINIMAL_PAIRS: readonly CuratedJaDurationMinimalPair[] = [
+  {
+    id: 'biru-biiru',
+    feature: 'long-vowel',
+    shortForm: { text: 'ビル', reading: 'びる', meaningVi: 'tòa nhà cao tầng', moraPattern: '● ●' },
+    longForm: { text: 'ビール', reading: 'びーる', meaningVi: 'bia', moraPattern: '● — ●' },
+    tipVi: 'Kéo dài trường âm "ビー" 2 phách để phân biệt "bia" (ビール) với "tòa nhà" (ビル).',
+  },
+  {
+    id: 'chizu-chiizu',
+    feature: 'long-vowel',
+    shortForm: { text: '地図', reading: 'ちず', meaningVi: 'bản đồ', moraPattern: '● ●' },
+    longForm: { text: 'チーズ', reading: 'ちーず', meaningVi: 'phô mai', moraPattern: '● — ●' },
+    tipVi: 'Trường âm "チー" dài đúng 2 phách đổi nghĩa từ "bản đồ" (ちず) sang "phô mai" (チーズ).',
+  },
+  {
+    id: 'kado-kaado',
+    feature: 'long-vowel',
+    shortForm: { text: 'かど', reading: 'かど', meaningVi: 'góc đường (角)', moraPattern: '● ●' },
+    longForm: { text: 'カード', reading: 'かーど', meaningVi: 'thẻ (card)', moraPattern: '● — ●' },
+    tipVi: 'Thêm 1 nhịp trường âm "カー" đổi "góc đường" (かど) sang "thẻ" (カード).',
+  },
+  {
+    id: 'saka-sakka',
+    feature: 'geminate',
+    shortForm: { text: 'さか', reading: 'さか', meaningVi: 'con dốc (坂)', moraPattern: '● ●' },
+    longForm: { text: 'さっか', reading: 'さっか', meaningVi: 'nhà văn (作家)', moraPattern: '● ◌ ●' },
+    tipVi: 'Âm ngắt "っ" nín hơi 1 nhịp đổi "con dốc" (さか) sang "nhà văn" (さっか).',
+  },
+  {
+    id: 'kata-katta',
+    feature: 'geminate',
+    shortForm: { text: 'かた', reading: 'かた', meaningVi: 'bờ vai (肩)', moraPattern: '● ●' },
+    longForm: { text: 'かった', reading: 'かった', meaningVi: 'đã mua (買った)', moraPattern: '● ◌ ●' },
+    tipVi: 'Ngắt hơi tròn 1 phách ở "っ" để phân biệt "đã mua" (かった) với "bờ vai" (かた).',
+  },
+  {
+    id: 'machi-matchi',
+    feature: 'geminate',
+    shortForm: { text: 'まち', reading: 'まち', meaningVi: 'thị trấn / phố (町)', moraPattern: '● ●' },
+    longForm: { text: 'マッチ', reading: 'まっち', meaningVi: 'que diêm', moraPattern: '● ◌ ●' },
+    tipVi: 'Dừng hơi 1 phách ở "ッ" để phân biệt "que diêm" (マッチ) với "thị trấn" (まち).',
+  },
+];
+
 const LONG_VOWEL_RE =
   /ー|[あかがさざただなはばぱまやらわ]あ|[いきぎしじちぢにひびぴみり]い|[うくぐすずつづぬふぶぷむゆる]う|[えけげせぜてでねへべぺめれ][えい]|[おこごそぞとどのほぼぽもよろ][おう]|[ょゅ]う/;
 
@@ -184,9 +229,11 @@ function seededShuffle<T>(items: readonly T[], seed: number): T[] {
 }
 
 /**
- * Sinh bài Drill "Độ dài là nghĩa" Tiếng Nhật từ kho từ `words` + `audioManifest`:
- * - Khai thác trực tiếp các từ mang trường âm (`long-vowel`) và âm ngắt 促音 (`geminate`).
- * - Nếu truyền `audioManifest`, bảo đảm 100% từ đích & đáp án đều có MP3 hợp lệ!
+ * Sinh bài Drill "Độ dài là nghĩa" Tiếng Nhật từ các cặp tối thiểu trường âm / âm ngắt thật (Bug 154):
+ * - Mỗi câu ĐỐI LẬP TRỰC TIẾP đúng cặp tối thiểu ngắn ↔ dài hoặc không ngắt ↔ có âm ngắt っ
+ *   (おばさん vs おばあさん, おじさん vs おじいさん, きて vs きって, おと vs おっと, 病院 vs 美容院, ここ vs 高校, 雪 vs 勇気, ビル vs ビール...),
+ *   TUYỆT ĐỐI không ghép đáp án nhiễu từ ngẫu nhiên không liên quan!
+ * - Nếu truyền `audioManifest`, lọc cứng chỉ giữ cặp tối thiểu có MP3 thật cho CẢ 2 vế.
  */
 export function buildJaDurationDrill(opts: {
   words: readonly LangVocabItem[];
@@ -199,137 +246,81 @@ export function buildJaDurationDrill(opts: {
   const focus = opts.focus ?? 'all';
   const seed = opts.seed ?? 20261209;
 
-  interface JaClassified {
-    word: LangVocabItem;
-    reading: string;
-    feature: JaDurationFeatureKind | null;
-    moraCount: number;
-    moraPattern: string;
-    audio?: string;
-  }
-
-  const allMapped: JaClassified[] = [];
-  for (const w of opts.words) {
-    if (!w || !w.id || !w.text || !w.meaningVi) continue;
-    const reading = (w.reading || w.text).trim();
-    const audio = w.audio || lookupJaManifestMp3(w, opts.audioManifest);
-    if (opts.audioManifest && !audio) continue;
-    allMapped.push({
-      word: w,
-      reading,
-      feature: classifyJaDurationFeature(w),
-      moraCount: countJaMorae(reading),
-      moraPattern: formatJaMoraBeatPattern(reading),
-      audio,
-    });
-  }
-
-  const targets = allMapped.filter((m) => {
-    if (!m.feature) return false;
-    if (focus === 'long-vowel') return m.feature === 'long-vowel' || m.feature === 'both';
-    if (focus === 'geminate') return m.feature === 'geminate' || m.feature === 'both';
+  const allPairs = [...CURATED_JA_DURATION_MINIMAL_PAIRS, ...EXTRA_JA_DURATION_MINIMAL_PAIRS];
+  const filteredPairs = allPairs.filter((pair) => {
+    if (focus === 'long-vowel') return pair.feature === 'long-vowel';
+    if (focus === 'geminate') return pair.feature === 'geminate';
     return true;
   });
 
-  if (targets.length === 0) return [];
+  const makePairOpt = (
+    pairId: string,
+    side: 'short' | 'long',
+    form: { text: string; reading: string; meaningVi: string; moraPattern: string },
+    isCorrect: boolean,
+  ): JaDurationDrillOption => {
+    const audio = lookupJaManifestMp3({ text: form.text, reading: form.reading }, opts.audioManifest);
+    return {
+      wordId: `ja_mp_${pairId}_${side}`,
+      text: form.text,
+      reading: form.reading,
+      meaningVi: form.meaningVi,
+      moraCount: countJaMorae(form.reading),
+      moraPattern: form.moraPattern || formatJaMoraBeatPattern(form.reading),
+      audio,
+      isCorrect,
+    };
+  };
 
-  // Đảm bảo chế độ 'all' cân bằng cả trường âm lẫn âm ngắt nếu kho có cả hai
-  const longPool = seededShuffle(
-    targets.filter((t) => t.feature === 'long-vowel' || t.feature === 'both'),
+  const eligiblePairs = filteredPairs.filter((pair) => {
+    if (!opts.audioManifest) return true;
+    const a = lookupJaManifestMp3(pair.shortForm, opts.audioManifest);
+    const b = lookupJaManifestMp3(pair.longForm, opts.audioManifest);
+    return Boolean(a && b);
+  });
+
+  const longPairs = seededShuffle(
+    eligiblePairs.filter((p) => p.feature === 'long-vowel'),
     seed + 11,
   );
-  const gemPool = seededShuffle(
-    targets.filter((t) => t.feature === 'geminate' || t.feature === 'both'),
+  const gemPairs = seededShuffle(
+    eligiblePairs.filter((p) => p.feature === 'geminate'),
     seed + 23,
   );
 
-  const selected: JaClassified[] = [];
-  const usedIds = new Set<string>();
-  const pushUnique = (item?: JaClassified) => {
-    if (!item || usedIds.has(item.word.id)) return;
-    usedIds.add(item.word.id);
-    selected.push(item);
-  };
-
+  const orderedPairs: CuratedJaDurationMinimalPair[] = [];
   if (focus === 'all') {
-    for (let i = 0; selected.length < desired && (i < longPool.length || i < gemPool.length); i++) {
-      if (i < longPool.length && selected.length < desired) pushUnique(longPool[i]);
-      if (i < gemPool.length && selected.length < desired) pushUnique(gemPool[i]);
+    for (let i = 0; orderedPairs.length < desired && (i < longPairs.length || i < gemPairs.length); i++) {
+      if (i < longPairs.length && orderedPairs.length < desired) orderedPairs.push(longPairs[i]);
+      if (i < gemPairs.length && orderedPairs.length < desired) orderedPairs.push(gemPairs[i]);
     }
   } else {
-    for (const item of seededShuffle(targets, seed)) {
-      if (selected.length >= desired) break;
-      pushUnique(item);
-    }
+    orderedPairs.push(...seededShuffle(eligiblePairs, seed).slice(0, desired));
+  }
+
+  let wrapIdx = 0;
+  while (orderedPairs.length < desired && eligiblePairs.length > 0) {
+    orderedPairs.push(eligiblePairs[wrapIdx % eligiblePairs.length]);
+    wrapIdx += 1;
   }
 
   const questions: JaDurationDrillQuestion[] = [];
-  for (let i = 0; i < selected.length; i++) {
-    const t = selected[i];
-    const others = allMapped.filter(
-      (o) => o.word.id !== t.word.id && o.reading !== t.reading && o.word.meaningVi !== t.word.meaningVi,
-    );
+  for (let i = 0; i < orderedPairs.length; i++) {
+    const pair = orderedPairs[i];
+    const askLong = (seed + i + (i >= eligiblePairs.length ? 1 : 0)) % 2 === 0;
+    const shortOpt = makePairOpt(pair.id, 'short', pair.shortForm, !askLong);
+    const longOpt = makePairOpt(pair.id, 'long', pair.longForm, askLong);
+    const targetOpt = askLong ? longOpt : shortOpt;
+    const options = seededShuffle<JaDurationDrillOption>([shortOpt, longOpt], seed + i * 83);
 
-    // Ưu tiên chọn từ đối lập độ dài (khác số mora 1 phách hoặc khác feature trường âm/ngắt)
-    const ranked = seededShuffle(others, seed + i * 47).sort((a, b) => {
-      const score = (x: JaClassified) => {
-        let s = 0;
-        if (Math.abs(x.moraCount - t.moraCount) === 1) s += 6;
-        if (x.feature === null) s += 4; // đối lập từ ngắn thường vs từ có trường âm/ngắt
-        if (x.reading[0] === t.reading[0]) s += 5;
-        return s;
-      };
-      return score(b) - score(a);
-    });
-
-    const distractors = ranked.slice(0, 2);
-    if (distractors.length === 0) continue;
-
-    const targetOpt: JaDurationDrillOption = {
-      wordId: t.word.id,
-      text: t.word.text,
-      reading: t.reading,
-      meaningVi: t.word.meaningVi,
-      moraCount: t.moraCount,
-      moraPattern: t.moraPattern,
-      audio: t.audio,
-      isCorrect: true,
-    };
-
-    const options = seededShuffle<JaDurationDrillOption>(
-      [
-        targetOpt,
-        ...distractors.map((d) => ({
-          wordId: d.word.id,
-          text: d.word.text,
-          reading: d.reading,
-          meaningVi: d.word.meaningVi,
-          moraCount: d.moraCount,
-          moraPattern: d.moraPattern,
-          audio: d.audio,
-          isCorrect: false,
-        })),
-      ],
-      seed + i * 83,
-    );
-
-    const feat = t.feature!;
     const featureLabelVi =
-      feat === 'geminate'
-        ? 'Âm ngắt 促音 (っ/ッ)'
-        : feat === 'both'
-          ? 'Trường âm & Âm ngắt (ー / っ)'
-          : 'Trường âm (ー / おう / えい)';
-    const tipVi =
-      feat === 'geminate'
-        ? 'Nghe rõ nhịp nín hơi 1 phách (◌) ở chữ "っ" nhỏ ngay trước phụ âm sau.'
-        : 'Đếm đều từng phách mora: trường âm (—) kéo dài gấp đôi nguyên âm thường.';
+      pair.feature === 'long-vowel' ? 'Cặp tối thiểu Trường âm (ー / おう)' : 'Cặp tối thiểu Âm ngắt (っ / ッ)';
 
     questions.push({
-      id: `ja_dur_${i + 1}_${t.word.id}`,
-      feature: feat,
+      id: `ja_dur_${i + 1}_${pair.id}_${askLong ? 'long' : 'short'}`,
+      feature: pair.feature,
       featureLabelVi,
-      tipVi,
+      tipVi: pair.tipVi,
       target: targetOpt,
       options,
       hideMoraPatternBeforeAnswer: true,

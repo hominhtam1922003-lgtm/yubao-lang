@@ -70,7 +70,7 @@
     ],
     "audio": "audio/teacher-81a55e4be7a4.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Ban",
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
@@ -128,7 +128,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "Chữ đơn âm Hán-Việt \"Liêu\", bộ 耳 — nhĩ (tai)",
-    "usageNoteVi": "Dùng nói việc \"trò chuyện\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 老朋友见面聊了好久。 (Tôi tự hỏi không biết tại sao mỗi khi trời lạnh là tôi)."
+    "usageNoteVi": "Dùng nói việc \"trò chuyện\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 老朋友见面聊了好久。 (Bạn cũ gặp nhau trò chuyện rất lâu.)."
   },
   {
     "id": "w4-006",
@@ -176,7 +176,7 @@
     ],
     "audio": "audio/teacher-62481f4c28f6.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Đại Nhân",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -255,7 +255,7 @@
     ],
     "audio": "audio/teacher-488cd24e5293.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Bàn",
     "falseFriendLevel": 0,
     "partOfSpeech": "Tính từ",
@@ -388,7 +388,7 @@
     ],
     "audio": "audio/teacher-a3b99953f4d9.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Thảo",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -442,7 +442,7 @@
     ],
     "audio": "audio/teacher-692e3bcfe979.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Nha",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -573,7 +573,7 @@
     ],
     "audio": "audio/teacher-39a43137acbb.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Đản Cao",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -684,7 +684,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Tính từ",
     "literalVi": "不 (không) + 久 (lâu)",
-    "usageNoteVi": "Dùng miêu tả đặc điểm \"chẳng bao lâu\", đặt sau chủ ngữ kèm từ chỉ mức độ như 很. Vd: 他刚搬来这里不久。 (Nhân viên trong công ty đó đã cố che giấu sự thật)."
+    "usageNoteVi": "Dùng miêu tả đặc điểm \"chẳng bao lâu\", đặt sau chủ ngữ kèm từ chỉ mức độ như 很. Vd: 他刚搬来这里不久。 (Anh ấy mới chuyển đến đây chưa lâu.)."
   },
   {
     "id": "w4-027",
@@ -705,7 +705,7 @@
     ],
     "audio": "audio/teacher-dffaf1a48cc8.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Khách Nhân",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -784,7 +784,7 @@
     ],
     "audio": "audio/teacher-58de17668837.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Cản Đáo",
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
@@ -816,7 +816,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Lượng từ",
     "literalVi": "Chữ đơn âm Hán-Việt \"Oản\", bộ 石 — thạch (đá)",
-    "usageNoteVi": "Đặt giữa số từ hoặc 这/那 và danh từ khi đếm theo đơn vị \"bát\". Vd: 我怎么比得上你呢，你有个铁饭碗，饿不着！ (Tớ làm sao sánh với cậu được)."
+    "usageNoteVi": "Đặt giữa số từ hoặc 这/那 và danh từ khi đếm theo đơn vị \"bát\". Vd: 我怎么比得上你呢，你有个铁饭碗，饿不着！ (Tớ làm sao sánh với cậu được, cậu có cái cần câu cơm vững chắc, không đói được đâu!)."
   },
   {
     "id": "w4-033",
@@ -843,7 +843,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "懂 (hiểu) + 得 (trợ từ kết cấu)",
-    "usageNoteVi": "Động từ diễn tả hành động \"hiểu\", phủ định bằng 不 hoặc 没 phía trước. Vd: 奶奶很懂得照顾小朋友。 (Bài phát biểu của bạn rất hay nhưng tiếc là chẳng ai bi)."
+    "usageNoteVi": "Động từ diễn tả hành động \"hiểu\", phủ định bằng 不 hoặc 没 phía trước. Vd: 奶奶很懂得照顾小朋友。 (Bà nội rất biết cách chăm sóc trẻ nhỏ.)."
   },
   {
     "id": "w4-034",
@@ -865,7 +865,7 @@
     ],
     "audio": "audio/teacher-0d14877671a1.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Hảo Cửu",
     "falseFriendLevel": 0,
     "partOfSpeech": "Số từ",
@@ -897,7 +897,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Liên từ",
     "literalVi": "以 (Dĩ) + 外 (ngoài)",
-    "usageNoteVi": "Dùng nối hai vế câu theo quan hệ \"ngoài\", giúp câu mạch lạc hơn. Vd: 除了相信对方以外，你们没什么要做的了。 (Ngoài việc tin tưởng lẫn nhau ra)."
+    "usageNoteVi": "Dùng nối hai vế câu theo quan hệ \"ngoài\", giúp câu mạch lạc hơn. Vd: 除了相信对方以外，你们没什么要做的了。 (Ngoài việc tin tưởng lẫn nhau ra, hai bạn chẳng cần làm gì khác nữa.)."
   },
   {
     "id": "w4-036",
@@ -1052,12 +1052,12 @@
     ],
     "audio": "audio/teacher-a3a2b6ee78cf.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Quốc Nội",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "国 (quốc gia) + 内 (Nội)",
-    "usageNoteVi": "Dùng gọi \"trong nước\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 我打算明年在国内旅游。 (Bạn ấy sau khi tốt nghiệp quyết định về trong nước phát)."
+    "usageNoteVi": "Dùng gọi \"trong nước\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 我打算明年在国内旅游。 (Mình dự định sang năm đi du lịch trong nước.)."
   },
   {
     "id": "w4-042",
@@ -1084,7 +1084,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Cụm từ",
     "literalVi": "能 (có thể) + 不 (không) + 能 (có thể)",
-    "usageNoteVi": "Cụm nói quen thuộc mang nghĩa \"có thể hay không\", dùng nguyên cụm trong hội thoại hằng ngày. Vd: 你能不能帮我买杯咖啡？ (Bạn có thể phiền chỉ đường cho mình sang làng bên cạnh)."
+    "usageNoteVi": "Cụm nói quen thuộc mang nghĩa \"có thể hay không\", dùng nguyên cụm trong hội thoại hằng ngày. Vd: 你能不能帮我买杯咖啡？ (Bạn có thể mua giúp mình một cốc cà phê không?)."
   },
   {
     "id": "w4-043",
@@ -1132,7 +1132,7 @@
     ],
     "audio": "audio/teacher-3e381cc99a8d.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Vận Động Viên",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -1240,12 +1240,12 @@
     ],
     "audio": "audio/teacher-312c89778e0d.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Đối Thoại",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "对 (đúng) + 话 (lời nói)",
-    "usageNoteVi": "Dùng gọi \"đối thoại\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 请跟你的同桌进行日常对话。 (Xin hãy cùng bạn cùng bàn tiến hành trò chuyện hàng ngà)."
+    "usageNoteVi": "Dùng gọi \"đối thoại\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 请跟你的同桌进行日常对话。 (Xin hãy cùng bạn cùng bàn tiến hành trò chuyện hàng ngày.)."
   },
   {
     "id": "w4-049",
@@ -1293,12 +1293,12 @@
     ],
     "audio": "audio/teacher-bd1a097a444a.mp3",
     "topicId": 25,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Phân Khai",
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "分 (chia) + 开 (mở)",
-    "usageNoteVi": "Động từ diễn tả hành động \"chia tay\", phủ định bằng 不 hoặc 没 phía trước. Vd: 我们在前面的路口分开吧。 (Tốt nghiệp xong mọi người mỗi người một ngả chia tay nh)."
+    "usageNoteVi": "Động từ diễn tả hành động \"chia tay\", phủ định bằng 不 hoặc 没 phía trước. Vd: 我们在前面的路口分开吧。 (Chúng mình tách nhau ở ngã tư phía trước nhé.)."
   },
   {
     "id": "w4-051",
@@ -1320,7 +1320,7 @@
     ],
     "audio": "audio/teacher-dc7f369fc6bf.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Hiệu Trưởng",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -1398,7 +1398,7 @@
     ],
     "audio": "audio/teacher-86c8ca5f7ea8.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Hoa Viên",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -1531,7 +1531,7 @@
     ],
     "audio": "audio/teacher-5d7b0446e994.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Chỉnh Thiên",
     "falseFriendLevel": 0,
     "partOfSpeech": "Số từ",
@@ -1611,12 +1611,12 @@
     ],
     "audio": "audio/teacher-394986a7703c.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Bộ Trưởng",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "部 (Bộ) + 长 (dài)",
-    "usageNoteVi": "Dùng gọi \"bộ trưởng\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 部长正在办公室开会呢。 (Trưởng phòng bộ phận chúng mình là một người rất ôn hòa)."
+    "usageNoteVi": "Dùng gọi \"bộ trưởng\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 部长正在办公室开会呢。 (Trưởng phòng đang họp trong văn phòng đấy.)."
   },
   {
     "id": "w4-063",
@@ -1718,7 +1718,7 @@
     ],
     "audio": "audio/teacher-2eb7c89ff4dd.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Đắc Phân",
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
@@ -1825,7 +1825,7 @@
     ],
     "audio": "audio/teacher-c2897d333f71.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Sa Phát",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -1930,7 +1930,7 @@
     ],
     "audio": "audio/teacher-291a023c0f65.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Điện Thê",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -2015,7 +2015,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Tính từ",
     "literalVi": "Chữ đơn âm Hán-Việt \"Ải\", bộ 矢 — thỉ (mũi tên)",
-    "usageNoteVi": "Tính từ tả trạng thái \"lùn\", thường đi kèm 很/太/真 và không chèn 是 ở giữa. Vd: 我把他叫做「矮子」，他就气得不得了。 (Mình gọi cậu ấy là \"lùn\" thế là cậu ấy nổi giận đùng đù)."
+    "usageNoteVi": "Tính từ tả trạng thái \"lùn\", thường đi kèm 很/太/真 và không chèn 是 ở giữa. Vd: 我把他叫做「矮子」，他就气得不得了。 (Mình gọi cậu ấy là \"lùn\" thế là cậu ấy nổi giận đùng đùng.)."
   },
   {
     "id": "w4-078",
@@ -2042,7 +2042,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "信 (thư) + 用 (dùng) + 卡 (thẻ)",
-    "usageNoteVi": "Từ gọi tên \"thẻ tín dụng\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我出门忘记带信用卡了。 (Việc thanh toán hết nợ thẻ tín dụng mỗi tháng là rất qu)."
+    "usageNoteVi": "Từ gọi tên \"thẻ tín dụng\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我出门忘记带信用卡了。 (Lúc ra ngoài mình quên mang thẻ tín dụng rồi.)."
   },
   {
     "id": "w4-079",
@@ -2096,7 +2096,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "冰 (đá lạnh) + 箱 (Tương)",
-    "usageNoteVi": "Từ gọi tên \"tủ lạnh\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 冰箱里还有西瓜和可乐。 (Một cuốn từ điển như thế này ít nhất cũng phải có hai c)."
+    "usageNoteVi": "Từ gọi tên \"tủ lạnh\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 冰箱里还有西瓜和可乐。 (Trong tủ lạnh vẫn còn dưa hấu và cô-ca.)."
   },
   {
     "id": "w4-082",
@@ -2123,7 +2123,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "黄 (Hoàng) + 色 (Sắc)",
-    "usageNoteVi": "Dùng gọi \"màu vàng\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 妹妹最喜欢那条黄色裙子。 (Những chiếc lá xanh này đến mùa thu sẽ chuyển sang màu)."
+    "usageNoteVi": "Dùng gọi \"màu vàng\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 妹妹最喜欢那条黄色裙子。 (Em gái thích nhất chiếc váy màu vàng kia.)."
   },
   {
     "id": "w4-083",
@@ -2198,7 +2198,7 @@
     ],
     "audio": "audio/teacher-4977819125ae.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Hiệu Viên",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -2252,12 +2252,12 @@
     ],
     "audio": "audio/teacher-e24b1e9d5e80.mp3",
     "topicId": 25,
-    "ageBand": "7-11",
+    "ageBand": "adult",
     "hanViet": "Ái Nhân",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "爱 (yêu) + 人 (người)",
-    "usageNoteVi": "Dùng gọi \"vợ/chồng\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 老师和她爱人带着参加婚礼的人来到一个公园。 (Cô giáo cùng chồng đã dẫn những người dự đám cưới đến m)."
+    "usageNoteVi": "Dùng gọi \"vợ/chồng\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 老师和她爱人带着参加婚礼的人来到一个公园。 (Cô giáo cùng chồng đã dẫn những người dự đám cưới đến một công viên.)."
   },
   {
     "id": "w4-088",
@@ -2284,7 +2284,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "播 (Bá) + 出 (ra)",
-    "usageNoteVi": "Dùng nói việc \"phát sóng\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 新连续剧晚上八点播出。 (Cùng lúc đó)."
+    "usageNoteVi": "Dùng nói việc \"phát sóng\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 新连续剧晚上八点播出。 (Bộ phim truyền hình dài tập mới phát sóng lúc tám giờ tối.)."
   },
   {
     "id": "w4-089",
@@ -2306,7 +2306,7 @@
     ],
     "audio": "audio/teacher-14521c76c899.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Tây Phương",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -2333,7 +2333,7 @@
     ],
     "audio": "audio/teacher-49a834ae2439.mp3",
     "topicId": 28,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Khai Hội",
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
@@ -2392,7 +2392,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Tính từ",
     "literalVi": "着 (đang) + 急 (vội)",
-    "usageNoteVi": "Dùng miêu tả đặc điểm \"lo lắng\", đặt sau chủ ngữ kèm từ chỉ mức độ như 很. Vd: 别着急，还有半小时才出发。 (Đừng vội)."
+    "usageNoteVi": "Dùng miêu tả đặc điểm \"lo lắng\", đặt sau chủ ngữ kèm từ chỉ mức độ như 很. Vd: 别着急，还有半小时才出发。 (Đừng vội, còn nửa tiếng nữa mới xuất phát.)."
   },
   {
     "id": "w4-093",
@@ -2414,7 +2414,7 @@
     ],
     "audio": "audio/teacher-442017add7ae.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Trú Viện",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -2468,12 +2468,12 @@
     ],
     "audio": "audio/teacher-eaf982576e2a.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Du Khách",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "游 (bơi) + 客 (Khách)",
-    "usageNoteVi": "Từ gọi tên \"du khách\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 放假时长城上的游客真多！ (Quảng trường St. Mark ở Venice luôn đông nghẹt khách du)."
+    "usageNoteVi": "Từ gọi tên \"du khách\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 放假时长城上的游客真多！ (Dịp nghỉ lễ du khách trên Vạn Lý Trường Thành thật đông!)."
   },
   {
     "id": "w4-096",
@@ -2547,7 +2547,7 @@
     ],
     "audio": "audio/teacher-d9dc9010d14f.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Quý Tiết",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -2658,7 +2658,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "有 (có) + 用 (dùng)",
-    "usageNoteVi": "Chỉ hành động \"có ích\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 我的一个叔叔给我了一些有用的建议。 (Một người chú của mình đã cho mình vài lời khuyên hữu í)."
+    "usageNoteVi": "Chỉ hành động \"có ích\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 我的一个叔叔给我了一些有用的建议。 (Một người chú của mình đã cho mình vài lời khuyên hữu ích.)."
   },
   {
     "id": "w4-103",
@@ -2680,7 +2680,7 @@
     ],
     "audio": "audio/teacher-7eef51214b75.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Một Dụng",
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
@@ -2760,12 +2760,12 @@
     ],
     "audio": "audio/teacher-bdca89e69877.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Bắc Phương",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "北 (phía bắc) + 方 (Phương)",
-    "usageNoteVi": "Từ gọi tên \"phương Bắc\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 北方的冬天经常下雪。 (Từ \"sườn xám\" được sử dụng rộng rãi ở miền bắc Trung Qu)."
+    "usageNoteVi": "Từ gọi tên \"phương Bắc\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 北方的冬天经常下雪。 (Mùa đông ở miền Bắc thường xuyên có tuyết rơi.)."
   },
   {
     "id": "w4-107",
@@ -2792,7 +2792,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "衬 (Sấn) + 衫 (Sam)",
-    "usageNoteVi": "Dùng gọi \"áo sơ mi\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 这件衬衫我不喜欢。把另外一件给我看一下。 (Mình không thích chiếc áo này. Cho mình xem chiếc khác)."
+    "usageNoteVi": "Dùng gọi \"áo sơ mi\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 这件衬衫我不喜欢。把另外一件给我看一下。 (Mình không thích chiếc áo này. Cho mình xem chiếc khác đi bạn.)."
   },
   {
     "id": "w4-108",
@@ -2846,7 +2846,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "马 (ngựa) + 路 (đường)",
-    "usageNoteVi": "Danh từ chỉ \"đường cái\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 过马路的时候要小心汽车。 (Bạn đi từ đây qua đó)."
+    "usageNoteVi": "Danh từ chỉ \"đường cái\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 过马路的时候要小心汽车。 (Lúc sang đường phải cẩn thận ô tô.)."
   },
   {
     "id": "w4-110",
@@ -2893,7 +2893,7 @@
     ],
     "audio": "audio/teacher-7bce10d75e53.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Đông Phương",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -2973,12 +2973,12 @@
     ],
     "audio": "audio/teacher-a831d3413d27.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Thân Cao",
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "身 (Thân) + 高 (Cao)",
-    "usageNoteVi": "Chỉ hành động \"chiều cao cơ thể\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 哥哥的身高差不多一米八。 (Chiều cao trung bình của nữ sinh trong lớp này vượt quá)."
+    "usageNoteVi": "Chỉ hành động \"chiều cao cơ thể\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 哥哥的身高差不多一米八。 (Chiều cao của anh trai xấp xỉ một mét tám.)."
   },
   {
     "id": "w4-115",
@@ -3080,7 +3080,7 @@
     ],
     "audio": "audio/teacher-a1a806cbb26d.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Quần Tử",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -3215,7 +3215,7 @@
     ],
     "audio": "audio/teacher-59b3ade02a51.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Tương Tử",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -3296,12 +3296,12 @@
     ],
     "audio": "audio/teacher-fb9b42cb1deb.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Nan Đề",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "难 (khó) + 题 (đề thi)",
-    "usageNoteVi": "Từ gọi tên \"bài toán khó\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我们应该同事好好合作，不要老师给人家出难题。 (Chúng ta nên hợp tác tốt với đồng nghiệp)."
+    "usageNoteVi": "Từ gọi tên \"bài toán khó\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我们应该同事好好合作，不要老师给人家出难题。 (Chúng ta nên hợp tác tốt với đồng nghiệp, đừng suốt ngày làm khó người ta.)."
   },
   {
     "id": "w4-127",
@@ -3401,12 +3401,12 @@
     ],
     "audio": "audio/teacher-9a0e60edc5c7.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Phóng Giá",
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "放 (đặt) + 假 (Giá)",
-    "usageNoteVi": "Chỉ hành động \"nghỉ hè\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 我们希望在放假前做完了工作。 (Chúng mình hy vọng hoàn thành công việc trước khi nghỉ)."
+    "usageNoteVi": "Chỉ hành động \"nghỉ hè\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 我们希望在放假前做完了工作。 (Chúng mình hy vọng hoàn thành công việc trước khi nghỉ lễ.)."
   },
   {
     "id": "w4-131",
@@ -3508,7 +3508,7 @@
     ],
     "audio": "audio/teacher-8c36a189ce2c.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Đông Bắc",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -3639,7 +3639,7 @@
     ],
     "audio": "audio/teacher-c10fd9ad4151.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Phục Tập",
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
@@ -3697,7 +3697,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "小 (nhỏ) + 区 (Khu)",
-    "usageNoteVi": "Từ gọi tên \"khu 1chung cư\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 他很快便与小区里新来的男孩交上了朋友。 (Cậu ấy nhanh chóng kết bạn với cậu bé mới chuyển đến kh)."
+    "usageNoteVi": "Từ gọi tên \"khu 1chung cư\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 他很快便与小区里新来的男孩交上了朋友。 (Cậu ấy nhanh chóng kết bạn với cậu bé mới chuyển đến khu chung cư.)."
   },
   {
     "id": "w4-142",
@@ -3746,7 +3746,7 @@
     ],
     "audio": "audio/teacher-bbfa8b42fcbf.mp3",
     "topicId": 25,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Hộ Chiếu",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -3824,7 +3824,7 @@
     ],
     "audio": "audio/teacher-3c445c92f355.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Phóng Học",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -3856,7 +3856,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "画 (vẽ) + 家 (nhà)",
-    "usageNoteVi": "Từ gọi tên \"họa sĩ\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 妹妹长大以后想做画家。 (Cô ấy không chỉ là diễn viên mà từng là họa sĩ nổi tiến)."
+    "usageNoteVi": "Từ gọi tên \"họa sĩ\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 妹妹长大以后想做画家。 (Em gái sau khi lớn lên muốn làm họa sĩ.)."
   },
   {
     "id": "w4-148",
@@ -3878,7 +3878,7 @@
     ],
     "audio": "audio/teacher-d9170b11ce85.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Tây Nam",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -3904,7 +3904,7 @@
     ],
     "audio": "audio/teacher-a2b9f6eb8abb.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Tây Bắc",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -3988,7 +3988,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Số từ",
     "literalVi": "半 (nửa) + 天 (ngày)",
-    "usageNoteVi": "Dùng đếm số lượng hoặc thứ tự \"nửa ngày\", thường đi cùng lượng từ trước danh từ. Vd: 我找了半天也没找到钱包。 (Cậu ấy giải thích cho mình cả buổi nhưng mình vẫn không)."
+    "usageNoteVi": "Dùng đếm số lượng hoặc thứ tự \"nửa ngày\", thường đi cùng lượng từ trước danh từ. Vd: 我找了半天也没找到钱包。 (Mình tìm cả buổi mà vẫn không thấy ví tiền.)."
   },
   {
     "id": "w4-153",
@@ -4036,7 +4036,7 @@
     ],
     "audio": "audio/teacher-42983388d928.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Kiến Thành",
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
@@ -4120,7 +4120,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "搬 (dọn) + 家 (nhà)",
-    "usageNoteVi": "Động từ diễn tả hành động \"dọn nhà\", phủ định bằng 不 hoặc 没 phía trước. Vd: 下这么大的雨，也帮我们搬家，他人真好！ (Mưa to thế này mà vẫn giúp chúng mình chuyển nhà)."
+    "usageNoteVi": "Động từ diễn tả hành động \"dọn nhà\", phủ định bằng 不 hoặc 没 phía trước. Vd: 下这么大的雨，也帮我们搬家，他人真好！ (Mưa to thế này mà vẫn giúp chúng mình chuyển nhà, anh ấy tốt thật!)."
   },
   {
     "id": "w4-158",
@@ -4169,7 +4169,7 @@
     ],
     "audio": "audio/teacher-6526d3915296.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Ngoại Địa",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -4327,7 +4327,7 @@
     ],
     "audio": "audio/teacher-a3feb9fc9446.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Biến Vi",
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
@@ -4407,7 +4407,7 @@
     ],
     "audio": "audio/teacher-c9257b3f15b5.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Chiếu Tướng",
     "falseFriendLevel": 0,
     "partOfSpeech": "Phó từ",
@@ -4465,7 +4465,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "盘 (Bàn) + 子 (con)",
-    "usageNoteVi": "Dùng gọi \"cái đĩa\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 把洗好的盘子放到桌子上。 (Lấy cho mình chiếc đĩa mới và mang chiếc bẩn đi giúp nh)."
+    "usageNoteVi": "Dùng gọi \"cái đĩa\", có thể làm chủ ngữ hoặc đứng sau động từ. Vd: 把洗好的盘子放到桌子上。 (Đặt những chiếc đĩa đã rửa sạch lên bàn đi.)."
   },
   {
     "id": "w4-171",
@@ -4487,7 +4487,7 @@
     ],
     "audio": "audio/teacher-983c3bb2ff66.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Thảo Địa",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -4619,7 +4619,7 @@
     ],
     "audio": "audio/teacher-e670c893b23a.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Thôi Khai",
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
@@ -4671,7 +4671,7 @@
     ],
     "audio": "audio/teacher-fd922f0ae774.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Hậu Thiên",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -4802,7 +4802,7 @@
     ],
     "audio": "audio/teacher-c0c8be86e17d.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Thỉnh Khách",
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
@@ -4882,12 +4882,12 @@
     ],
     "audio": "audio/teacher-5974d9d8cfa2.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Tẩy Y Cơ",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "洗 (giặt) + 衣 (Y) + 机 (Cơ)",
-    "usageNoteVi": "Danh từ chỉ \"máy giặt\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 因为我家没有洗衣机，我必须去洗衣房洗衣服。 (Vì nhà mình không có máy giặt nên mình phải đến phòng g)."
+    "usageNoteVi": "Danh từ chỉ \"máy giặt\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 因为我家没有洗衣机，我必须去洗衣房洗衣服。 (Vì nhà mình không có máy giặt nên mình phải đến phòng giặt là để giặt quần áo.)."
   },
   {
     "id": "w4-187",
@@ -4914,7 +4914,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "句 (câu) + 子 (con)",
-    "usageNoteVi": "Danh từ chỉ \"câu văn\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 请你再读一遍这个句子。 (Bạn có thể giúp mình dịch những câu này sang tiếng Trun)."
+    "usageNoteVi": "Danh từ chỉ \"câu văn\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 请你再读一遍这个句子。 (Mời bạn đọc lại câu này thêm một lần nữa.)."
   },
   {
     "id": "w4-188",
@@ -4941,7 +4941,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "班 (lớp) + 级 (Cấp)",
-    "usageNoteVi": "Danh từ chỉ \"lớp học\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 我们班级一共有三十个学生。 (Quản lý một lớp học đòi hỏi tất cả kỹ năng làm giáo viê)."
+    "usageNoteVi": "Danh từ chỉ \"lớp học\", thường đi sau lượng từ hoặc 这/那 trong câu. Vd: 我们班级一共有三十个学生。 (Lớp học của chúng mình có tổng cộng ba mươi học sinh.)."
   },
   {
     "id": "w4-189",
@@ -4988,7 +4988,7 @@
     ],
     "audio": "audio/teacher-e0921973918e.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Đông Nam",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -5095,7 +5095,7 @@
     ],
     "audio": "audio/teacher-bc86fbf34ebf.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Đại Sứ Quán",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -5201,7 +5201,7 @@
     ],
     "audio": "audio/teacher-22d3220f5a27.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Khai Hoa",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -5260,7 +5260,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "代 (Đại) + 表 (Biểu) + 团 (Đoàn)",
-    "usageNoteVi": "Từ gọi tên \"đoàn đại biểu\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 越南代表团昨天来到北京。 (Xin hỏi các bạn có phải là thành viên phái đoàn thương)."
+    "usageNoteVi": "Từ gọi tên \"đoàn đại biểu\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 越南代表团昨天来到北京。 (Đoàn đại biểu Việt Nam đã đến Bắc Kinh vào hôm qua.)."
   },
   {
     "id": "w4-201",
@@ -5307,7 +5307,7 @@
     ],
     "audio": "audio/teacher-a3fa085267c2.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Nha Loát",
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
@@ -5438,7 +5438,7 @@
     ],
     "audio": "audio/teacher-19f9aa1b332e.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Phiếu Giá",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -5516,7 +5516,7 @@
     ],
     "audio": "audio/teacher-c28eb81ca26a.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Bì Bao",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -5623,7 +5623,7 @@
     ],
     "audio": "audio/teacher-f3d544f776cc.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Lưu Học",
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
@@ -5761,7 +5761,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "羽 (Vũ) + 毛 (lông) + 球 (quả bóng)",
-    "usageNoteVi": "Từ gọi tên \"cầu lông\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我以前常去打羽毛球，但现在不打了。 (Trước đây mình hay chơi cầu lông)."
+    "usageNoteVi": "Từ gọi tên \"cầu lông\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 我以前常去打羽毛球，但现在不打了。 (Trước đây mình hay chơi cầu lông, nhưng giờ thì không chơi nữa.)."
   },
   {
     "id": "w4-220",
@@ -5809,7 +5809,7 @@
     ],
     "audio": "audio/teacher-c0934f031de5.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Tiền Niên",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -5841,7 +5841,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
     "literalVi": "词 (Từ) + 典 (Điển)",
-    "usageNoteVi": "Từ gọi tên \"từ điển\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 遇到生词可以查汉语词典。 (Hôm qua anh mua được một quyển từ điển mới xuất bản phả)."
+    "usageNoteVi": "Từ gọi tên \"từ điển\" trong đời sống; hay ghép với từ chỉ định phía trước. Vd: 遇到生词可以查汉语词典。 (Gặp từ mới có thể tra từ điển tiếng Hán.)."
   },
   {
     "id": "w4-223",
@@ -5862,7 +5862,7 @@
     ],
     "audio": "audio/teacher-7adf008528a1.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Tích Cực Tính",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -5994,12 +5994,12 @@
     ],
     "audio": "audio/teacher-5b208736f875.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Hoạch Thuyền",
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "划 (Hoạch) + 船 (Thuyền)",
-    "usageNoteVi": "Chỉ hành động \"chèo thuyền\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 晴天去公园划船真好玩儿！ (Một đội mới đã được thành lập để tham gia cuộc đua thuy)."
+    "usageNoteVi": "Chỉ hành động \"chèo thuyền\", dễ ghép với 了/过/着 để nêu trạng thái thực hiện. Vd: 晴天去公园划船真好玩儿！ (Ngày nắng đi công viên chèo thuyền thật vui!)."
   },
   {
     "id": "w4-229",
@@ -6100,7 +6100,7 @@
     ],
     "audio": "audio/teacher-801cd6f1cfe0.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Lương Thủy",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -6179,7 +6179,7 @@
     ],
     "audio": "audio/teacher-f6051f0185af.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Y Giá",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -6260,7 +6260,7 @@
     ],
     "audio": "audio/teacher-c83ece6d1818.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Hậu Niên",
     "falseFriendLevel": 0,
     "partOfSpeech": "Danh từ",
@@ -6560,7 +6560,7 @@
     "radical": "又",
     "mnemonic": "Trái nghĩa trực tiếp với 同意 (đồng ý)! Khi góp ý lịch sự nên nói 我不太同意.",
     "literalVi": "反 (ngược lại) + 对 (đối diện)",
-    "usageNoteVi": "Dùng nói việc \"phản đối\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 这个计划很好，没人反对。 (Mình không phản đối đâu).",
+    "usageNoteVi": "Dùng nói việc \"phản đối\"; thường đặt ngay sau chủ ngữ và kèm đối tượng phía sau. Vd: 这个计划很好，没人反对。 (Kế hoạch này rất tốt, không ai phản đối.).",
     "partOfSpeech": "Động từ",
     "examples": [
       {
@@ -6715,7 +6715,7 @@
     ],
     "audio": "audio/teacher-8fce6b8544c6.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Mộng Tưởng",
     "falseFriendLevel": 0
   },
@@ -6749,7 +6749,7 @@
     ],
     "audio": "audio/teacher-6df91d078808.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Vị Lai",
     "falseFriendLevel": 0
   },
@@ -6783,7 +6783,7 @@
     ],
     "audio": "audio/teacher-90707b7e6c13.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Mục Tiêu",
     "falseFriendLevel": 0
   },
@@ -6817,7 +6817,7 @@
     ],
     "audio": "audio/teacher-207ade1428a8.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Lý Tưởng",
     "falseFriendLevel": 0
   },
@@ -6850,7 +6850,7 @@
     ],
     "audio": "audio/teacher-258742d8d90e.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Chức Nghiệp",
     "falseFriendLevel": 0
   },
@@ -6883,7 +6883,7 @@
     ],
     "audio": "audio/teacher-f78ba745b298.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Nỗ Lực",
     "falseFriendLevel": 0
   },
@@ -6916,7 +6916,7 @@
     ],
     "audio": "audio/teacher-90b518e1bacc.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Kiên Trì",
     "falseFriendLevel": 1,
     "falseFriendNoteVi": "Âm Hán-Việt là Kiên Trì; có thể đứng trực tiếp trước động từ làm vị ngữ ('kiên trì tập mỗi ngày')."
@@ -6951,7 +6951,7 @@
     ],
     "audio": "audio/teacher-8b3d49a09836.mp3",
     "topicId": 26,
-    "ageBand": "7-11",
+    "ageBand": "12+",
     "hanViet": "Thực Hiện",
     "falseFriendLevel": 0
   },

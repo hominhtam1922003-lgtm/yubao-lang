@@ -20,7 +20,7 @@
         "vi": "Anh họ tôi dự định theo đuổi sự nghiệp kinh doanh quốc tế."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-2",
@@ -43,7 +43,7 @@
         "vi": "Vui lòng tải hồ sơ xin việc của bạn lên trang web công ty trước thứ Sáu."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-3",
@@ -66,7 +66,7 @@
         "vi": "Nhà tuyển dụng của chúng tôi đã xem đơn ứng tuyển của bạn và sẽ sớm gọi cho bạn."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-4",
@@ -89,7 +89,7 @@
         "vi": "Ứng viên song ngữ đó đã trả lời tất cả câu hỏi của chúng tôi rất lịch thiệp."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-5",
@@ -112,7 +112,7 @@
         "vi": "Nhà tuyển dụng thân thiện đã giải thích văn hóa công ty chúng tôi qua điện thoại."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-6",
@@ -158,7 +158,7 @@
         "vi": "Chú tôi dự định tuyển hai kế toán viên toàn thời gian vào mùa thu này."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-8",
@@ -181,7 +181,7 @@
         "vi": "Tiệm bánh đã tuyển một thu ngân bán thời gian cho những giờ cao điểm ngày thứ Bảy."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-9",
@@ -204,7 +204,7 @@
         "vi": "Kỳ thực tập quốc tế này sẽ làm phong phú hồ sơ xin việc và nền tảng chuyên môn của bạn."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-10",
@@ -227,7 +227,7 @@
         "vi": "Giám đốc của chúng tôi sẽ tham gia cùng phòng phần mềm vào sáng sớm thứ Ba."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-11",
@@ -250,7 +250,7 @@
         "vi": "Sự tôn trọng lẫn nhau và kế hoạch minh bạch hỗ trợ việc làm việc nhóm trong văn phòng chúng tôi."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-12",
@@ -273,7 +273,7 @@
         "vi": "Kỹ năng lãnh đạo điềm tĩnh của cô ấy đã giải quyết thách thức khẩn cấp ở văn phòng vào thứ Tư."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-13",
@@ -284,19 +284,19 @@
     "meaningVi": "trách nhiệm",
     "example": {
       "target": "Managing client accounts is my main responsibility.",
-      "vi": "Quản lý khách hàng doanh nghiệp là trách nhiệm chính của tôi."
+      "vi": "Quản lý tài khoản khách hàng là trách nhiệm chính của tôi."
     },
     "examples": [
       {
         "target": "Managing client accounts is my main responsibility.",
-        "vi": "Quản lý khách hàng doanh nghiệp là trách nhiệm chính của tôi."
+        "vi": "Quản lý tài khoản khách hàng là trách nhiệm chính của tôi."
       },
       {
         "target": "A reliable partner often shares responsibility for challenging client assignments.",
         "vi": "Một đối tác đáng tin cậy thường chia sẻ trách nhiệm cho những nhiệm vụ khách hàng đầy thử thách."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-14",
@@ -319,7 +319,7 @@
         "vi": "Bạn đã nộp nhiệm vụ được giao cho giám đốc vào thứ Năm chưa?"
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-15",
@@ -342,7 +342,7 @@
         "vi": "Nhà thiết kế của chúng tôi đã luyện lại bài thuyết trình để làm rõ các luận điểm của cô ấy."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-16",
@@ -365,7 +365,7 @@
         "vi": "Bạn có thể chia sẻ chương trình cuộc họp với các khách hàng quốc tế của chúng ta tối nay không?"
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-17",
@@ -373,22 +373,22 @@
     "text": "client",
     "phonetic": "/ˈklaɪənt/",
     "pos": "n",
-    "meaningVi": "khách hàng doanh nghiệp",
+    "meaningVi": "khách hàng",
     "example": {
       "target": "We always listen carefully to feedback from every client.",
-      "vi": "Chúng tôi luôn lắng nghe kỹ phản hồi từ từng khách hàng doanh nghiệp."
+      "vi": "Chúng tôi luôn lắng nghe kỹ phản hồi từ mỗi khách hàng."
     },
     "examples": [
       {
         "target": "We always listen carefully to feedback from every client.",
-        "vi": "Chúng tôi luôn lắng nghe kỹ phản hồi từ từng khách hàng doanh nghiệp."
+        "vi": "Chúng tôi luôn lắng nghe kỹ phản hồi từ mỗi khách hàng."
       },
       {
         "target": "The consultant welcomed our foreign client in the office lobby.",
         "vi": "Chuyên viên tư vấn đã chào đón khách hàng nước ngoài của chúng tôi tại sảnh văn phòng."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-19",
@@ -411,7 +411,7 @@
         "vi": "Công ty linh hoạt này ủng hộ giờ giấc linh động và sức khỏe toàn diện tại văn phòng."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-20",
@@ -434,7 +434,7 @@
         "vi": "Bạn cùng lớp của tôi đã gia nhập một công ty khởi nghiệp sáng tạo trên đại lộ nhộn nhịp này."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-21",
@@ -457,7 +457,7 @@
         "vi": "Vui lòng dọn gọn bàn làm việc của bạn trong văn phòng rộng rãi vào thứ Sáu."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-23",
@@ -480,7 +480,7 @@
         "vi": "Chồng tôi hôm qua đã phải làm thêm giờ ở bệnh viện bận rộn."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-24",
@@ -503,7 +503,7 @@
         "vi": "Cô ấy đã tiết kiệm tiền thưởng hằng quý cho một kỳ nghỉ hè thư giãn."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-25",
@@ -526,7 +526,7 @@
         "vi": "Các lớp yoga miễn phí là một phúc lợi được yêu thích tại công ty chúng tôi."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-26",
@@ -549,7 +549,7 @@
         "vi": "Bố mẹ tôi đã tận hưởng một kỳ nghỉ phép yên bình bên bờ biển tuyệt đẹp."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-27",
@@ -572,7 +572,7 @@
         "vi": "Họ tiết kiệm một phần thu nhập để nghỉ hưu an tâm."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "adult"
   },
   {
     "id": "en-s3-u9-28",
@@ -595,7 +595,7 @@
         "vi": "Tại sao giám đốc lại từ chức khỏi công ty đột ngột như vậy?"
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "adult"
   },
   {
     "id": "en-s3-u9-29",
@@ -618,7 +618,7 @@
         "vi": "Nhà hàng sẽ tuyển thêm hai nhân viên phục vụ thân thiện cho dịp lễ."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-31",
@@ -641,7 +641,7 @@
         "vi": "Cô tôi quản lý một quán cà phê ấm cúng bên bến cảng yên tĩnh."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-32",
@@ -664,7 +664,7 @@
         "vi": "Khu phố chúng tôi đã tổ chức một cuộc rước đèn rực rỡ cho buổi đoàn tụ."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-33",
@@ -687,7 +687,7 @@
         "vi": "Người cố vấn của chúng tôi đã giúp điều phối cuộc tranh luận quốc tế tại trường đại học."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-34",
@@ -710,7 +710,7 @@
         "vi": "Tôi thường ôn lại năm từ ngoại ngữ trong phòng ngủ yên tĩnh của mình."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-35",
@@ -733,7 +733,7 @@
         "vi": "Bố mẹ tôi đã đồng ý kế hoạch du học lấy bằng của tôi."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-36",
@@ -756,7 +756,7 @@
         "vi": "Kỹ sư của chúng tôi sẽ nộp bản thiết kế phần mềm trước trưa thứ Hai."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-38",
@@ -779,7 +779,7 @@
         "vi": "Chúng ta có thể hoãn buổi họp giao ban với khách hàng sang trưa thứ Năm được không?"
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-39",
@@ -802,7 +802,7 @@
         "vi": "Hãng hàng không đã dời lịch khởi hành của chúng tôi do thời tiết mùa đông có sương mù."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-43",
@@ -825,7 +825,7 @@
         "vi": "Một hồ sơ xin việc chuyên nghiệp mô tả thành tựu của bạn trong phần tóm tắt súc tích."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-44",
@@ -848,7 +848,7 @@
         "vi": "Kế hoạch đầy hoài bão của chúng tôi sẽ tối ưu hóa các tuyến giao hàng xuyên qua thung lũng."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-45",
@@ -871,7 +871,7 @@
         "vi": "Em họ tôi là một y tá lành nghề tại bệnh viện thành phố."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-47",
@@ -894,7 +894,7 @@
         "vi": "Văn phòng của chúng tôi có giờ làm việc linh hoạt cho các bậc cha mẹ có con nhỏ."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-48",
@@ -917,7 +917,7 @@
         "vi": "Vui lòng ưu tiên tin nhắn khẩn cấp này từ khách hàng quốc tế của chúng ta."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-49",
@@ -940,7 +940,7 @@
         "vi": "Kỹ sư đã xử lý một lỗi nhỏ tinh vi trong hệ thống mạng không dây."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-50",
@@ -963,7 +963,7 @@
         "vi": "Nhà thiết kế của chúng tôi đã phác thảo một chiếc ghế công thái học cho sảnh hiện đại."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-51",
@@ -986,7 +986,7 @@
         "vi": "Kế toán viên đã tóm tắt doanh thu hằng quý của chúng tôi trong một bản báo cáo súc tích."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-52",
@@ -1009,7 +1009,7 @@
         "vi": "Một luật sư khéo léo có thể giúp hai đối tác hòa giải thông qua thương lượng."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-53",
@@ -1032,7 +1032,7 @@
         "vi": "Nhà báo tò mò đó đã đưa tin về văn hóa dân gian cổ xưa từ ngôi làng ấy."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-54",
@@ -1055,7 +1055,7 @@
         "vi": "Chuyên viên tư vấn thực tế của chúng tôi đã đánh giá tính khả thi của thương vụ sáp nhập công ty."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-55",
@@ -1078,7 +1078,7 @@
         "vi": "Một doanh nhân khởi nghiệp gan dạ có thể vượt qua những thách thức ban đầu bằng sự kiên trì vững vàng."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-56",
@@ -1101,7 +1101,7 @@
         "vi": "Bố mẹ tôi quản lý thu nhập gia đình bằng một kế hoạch thực tế."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-59",
@@ -1124,7 +1124,7 @@
         "vi": "Quản lý chi phí vận hành giúp một doanh nghiệp kỹ thuật số giữ vững lợi nhuận."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-60",
@@ -1147,7 +1147,7 @@
         "vi": "Báo cáo hằng quý của chúng tôi xác nhận sự tăng trưởng đáng chú ý trong doanh số phần mềm quốc tế."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-1",
@@ -1170,7 +1170,7 @@
         "vi": "Phần mềm trực quan này giúp các kế toán viên sắp xếp hóa đơn hằng quý chỉ trong vài phút."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-2",
@@ -1193,7 +1193,7 @@
         "vi": "Phần cứng bền bỉ này có chế độ bảo hành hai năm từ công ty."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-3",
@@ -1216,7 +1216,7 @@
         "vi": "Vui lòng đóng gói thiết bị điện tử gọn nhẹ và cục sạc vào ba lô của bạn."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-4",
@@ -1239,7 +1239,7 @@
         "vi": "Cô ấy mở máy tính xách tay tại quán cà phê ấm cúng để viết."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-5",
@@ -1262,7 +1262,7 @@
         "vi": "Điện thoại thông minh của tôi có giao diện trực quan và đồng hồ báo thức đáng tin cậy."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-6",
@@ -1285,7 +1285,7 @@
         "vi": "Tôi đã lau sạch bàn phím không dây và bàn làm việc vào sáng sớm thứ Bảy."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-7",
@@ -1308,7 +1308,7 @@
         "vi": "Vui lòng khởi động lại trình duyệt web nếu từ điển trực tuyến đột nhiên bị treo."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-8",
@@ -1331,7 +1331,7 @@
         "vi": "Du khách có thể lướt trang web song ngữ của chúng tôi để xem các tuyến phà ngắm cảnh."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-11",
@@ -1354,7 +1354,7 @@
         "vi": "Đừng bao giờ chia sẻ tên đăng nhập tài khoản ngân hàng của bạn với người quen trên mạng."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-12",
@@ -1377,7 +1377,7 @@
         "vi": "Bạn có thể xác nhận tên đăng nhập của mình để xác minh bảo mật không?"
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-13",
@@ -1400,7 +1400,7 @@
         "vi": "Vui lòng kiểm tra lại phần cài đặt quyền riêng tư trên điện thoại thông minh của bạn tối nay."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-15",
@@ -1423,7 +1423,7 @@
         "vi": "Việc xác minh tài khoản giúp nền tảng của chúng tôi bảo vệ sự an toàn của người dùng."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-16",
@@ -1446,7 +1446,7 @@
         "vi": "Một thông báo khẩn cấp trên máy tính xách tay của tôi đã làm gián đoạn cuộc thảo luận yên tĩnh của chúng tôi."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-17",
@@ -1469,7 +1469,7 @@
         "vi": "Bạn có thể thay đổi ngôn ngữ trong phần cài đặt trình duyệt của mình."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-18",
@@ -1492,7 +1492,7 @@
         "vi": "Bạn đã tải thư mục bài tập về nhà lên nền tảng của trường đại học chưa?"
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-19",
@@ -1515,7 +1515,7 @@
         "vi": "Kỹ sư đã cài đặt thiết bị phần cứng wifi không dây trong thư viện yên tĩnh."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-20",
@@ -1538,7 +1538,7 @@
         "vi": "Hôm qua chúng tôi đã đồng bộ cơ sở dữ liệu khách hàng trên máy chủ văn phòng."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-21",
@@ -1561,7 +1561,7 @@
         "vi": "Tôi đã tìm mua xoài tươi và tỏi khắp khu chợ gần nhà."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-22",
@@ -1584,7 +1584,7 @@
         "vi": "Chúng tôi đã lướt trang web hãng hàng không để tìm giá vé mùa hè phải chăng."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-23",
@@ -1607,7 +1607,7 @@
         "vi": "Chúng ta có thể phát trực tuyến trận bóng đá nếu wifi của mình mạnh."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-24",
@@ -1630,7 +1630,7 @@
         "vi": "Tôi đã đăng ký theo dõi một tạp chí công thức nấu ăn chay vào thứ Hai."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-25",
@@ -1653,7 +1653,7 @@
         "vi": "Hai anh em đã chia nhau ly sinh tố xoài ngọt mát ở bãi biển."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-26",
@@ -1676,7 +1676,7 @@
         "vi": "Vui lòng bình luận về bản mẫu phần mềm thử nghiệm này trước trưa thứ Tư."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-27",
@@ -1699,7 +1699,7 @@
         "vi": "Hôm qua bạn đã trả lời tin nhắn khẩn cấp từ chú của bạn chưa?"
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-28",
@@ -1722,7 +1722,7 @@
         "vi": "Tin nhắn của tôi bị thiếu tệp đính kèm hóa đơn từ kế toán viên."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-29",
@@ -1745,7 +1745,7 @@
         "vi": "Tôi đã sắp xếp giấy tờ thị thực và lịch trình vào một thư mục."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-30",
@@ -1768,7 +1768,7 @@
         "vi": "Luật sư của chúng tôi sẽ rà soát tài liệu hợp đồng này vào thứ Ba."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-31",
@@ -1791,7 +1791,7 @@
         "vi": "Cơ sở dữ liệu bệnh viện theo dõi đơn thuốc của bệnh nhân với độ bảo mật chính xác."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-32",
@@ -1814,7 +1814,7 @@
         "vi": "Tôi tải các bản phác thảo kỹ thuật số lên điện toán đám mây vào Chủ nhật."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-33",
@@ -1837,7 +1837,7 @@
         "vi": "Kỹ sư đã khởi động lại máy chủ văn phòng lúc nửa đêm để khắc phục sự cố."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-34",
@@ -1860,7 +1860,7 @@
         "vi": "Hệ thống mạng của trường đại học rất đáng tin cậy cho các lớp học ngôn ngữ trực tuyến."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-35",
@@ -1883,7 +1883,7 @@
         "vi": "Hôm qua chúng tôi bị mất tín hiệu sóng không dây trong cơn giông mùa hè."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-36",
@@ -1906,7 +1906,7 @@
         "vi": "Cục sạc di động đã cứu chiếc điện thoại thông minh của tôi trong chuyến đi tàu."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-37",
@@ -1929,7 +1929,7 @@
         "vi": "Cô ấy nghe nhạc piano êm dịu bằng tai nghe chụp tai không dây của mình."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-38",
@@ -1952,7 +1952,7 @@
         "vi": "Ca sĩ nói vào micro thu âm để chào khán giả."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-39",
@@ -1975,7 +1975,7 @@
         "vi": "Camera máy tính của bạn đã bật cho buổi gặp mặt trực tuyến với các anh chị em họ chưa?"
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-40",
@@ -1998,7 +1998,7 @@
         "vi": "Thuật toán logic này gợi ý những bản nhạc sảng khoái cho thói quen tập yoga của bạn."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-41",
@@ -2021,7 +2021,7 @@
         "vi": "Trí tuệ nhân tạo giúp các phòng khám đánh giá báo cáo chẩn đoán chỉ trong vài giây."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-42",
@@ -2044,7 +2044,7 @@
         "vi": "Tự động hóa kỹ thuật số đã tinh gọn quy trình xác minh hóa đơn hằng quý tại ngân hàng."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-43",
@@ -2067,7 +2067,7 @@
         "vi": "Phòng trưng bày đã ra mắt một triển lãm kỹ thuật số sống động về gốm cổ."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-44",
@@ -2090,7 +2090,7 @@
         "vi": "Quán cà phê có hệ thống mạng không dây miễn phí cho mọi khách hàng."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-45",
@@ -2113,7 +2113,7 @@
         "vi": "Cuốn từ điển di động này rất tiện lợi khi bạn đang ngoại tuyến."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-46",
@@ -2136,7 +2136,7 @@
         "vi": "Người cố vấn của chúng tôi tổ chức một buổi thảo luận trực tuyến hấp dẫn vào buổi trưa."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-47",
@@ -2159,7 +2159,7 @@
         "vi": "Cô ấy đóng gói một chiếc đèn di động và tấm chăn ấm để đi cắm trại."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-48",
@@ -2182,7 +2182,7 @@
         "vi": "Trang web thân thiện người dùng này giúp du khách lên kế hoạch các tuyến phà ra đảo với giá phải chăng."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-49",
@@ -2205,7 +2205,7 @@
         "vi": "Một lỗi kỹ thuật nhỏ bất ngờ trên máy chủ đã làm chậm việc gửi hóa đơn của chúng tôi."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-50",
@@ -2228,7 +2228,7 @@
         "vi": "Trang web của hãng hàng không đã bị sập vì lưu lượng truy cập dịp lễ quá lớn."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-51",
@@ -2251,7 +2251,7 @@
         "vi": "Tôi đã khởi động lại máy tính bảng và tín hiệu wifi lại mạnh trở lại."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-52",
@@ -2274,7 +2274,7 @@
         "vi": "Bạn có thể giúp tôi khắc phục sự cố chiếc micro bị nhỏ tiếng trên bàn tôi không?"
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-54",
@@ -2297,7 +2297,7 @@
         "vi": "Người mới học đánh giá cao một giao diện gọn gàng với các cài đặt trực quan."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-55",
@@ -2320,7 +2320,7 @@
         "vi": "Nhà thiết kế của chúng tôi đã bàn giao một nền tảng hiển thị mượt cho máy tính bảng và điện thoại thông minh."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-56",
@@ -2343,7 +2343,7 @@
         "vi": "Wifi căn hộ của chúng tôi có băng thông mạnh để phát trực tuyến các lớp học online."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-57",
@@ -2366,7 +2366,7 @@
         "vi": "Chúng ta có nên mã hóa các tệp đính kèm hợp đồng này trên máy chủ dùng chung không?"
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-59",
@@ -2389,7 +2389,7 @@
         "vi": "Công ty khởi nghiệp đã cải tiến liên tục bản mẫu phần cứng thử nghiệm trong ba tháng."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-60",
@@ -2412,7 +2412,7 @@
         "vi": "Tiệm bánh của chúng tôi đã ra mắt món bánh xoài thanh mát cho các dịp lễ mùa hè."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u11-1",
@@ -4735,7 +4735,7 @@
         "vi": "Giám đốc đã gọi cho khách hàng để giải quyết dứt điểm sai sót trên hóa đơn."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-b2",
@@ -4758,7 +4758,7 @@
         "vi": "Cô y tá tốt bụng đón tiếp mọi người tại phòng khám bằng sự thấu cảm."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-b3",
@@ -4781,7 +4781,7 @@
         "vi": "Giọng nói điềm tĩnh của cô ấy đã trấn an đứa trẻ đang lo lắng giữa cơn giông."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-b4",
@@ -4804,7 +4804,7 @@
         "vi": "Giám đốc của chúng tôi đã ghi nhận tinh thần đồng đội vững mạnh đằng sau màn ra mắt phần mềm."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-b5",
@@ -4827,7 +4827,7 @@
         "vi": "Chúng tôi chân thành cảm kích sự giúp đỡ nhiệt tình của bạn với chiếc vali."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-b6",
@@ -4850,7 +4850,7 @@
         "vi": "Tình trạng ùn tắc trên đường cao tốc đó đã gây bất tiện cho chuyến đi làm của chúng tôi."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-b7",
@@ -4873,7 +4873,7 @@
         "vi": "Cô ấy không hề do dự xung phong khi người hàng xóm gọi nhờ giúp."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-b8",
@@ -4896,7 +4896,7 @@
         "vi": "Xin đừng ngắt lời bạn cùng lớp của tôi khi bạn ấy đang nói."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-b9",
@@ -4919,7 +4919,7 @@
         "vi": "Nhà thiết kế sẽ trình bày chi tiết thêm về giao diện trang web hiện đại của chúng ta tối nay."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-b10",
@@ -4942,7 +4942,7 @@
         "vi": "Kế toán của chúng tôi có thể tóm tắt hóa đơn quý chỉ trong năm phút."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-b11",
@@ -4965,7 +4965,7 @@
         "vi": "Một nhân viên thân thiện sẽ hỗ trợ mọi du khách tại quầy."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-b12",
@@ -4988,7 +4988,7 @@
         "vi": "Bạn có thể hỏi thăm về giờ khởi hành của hãng bay tại nhà ga."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-b13",
@@ -5011,7 +5011,7 @@
         "vi": "Ông nội tôi chào đón người hàng xóm thân thiện bằng sự nhã nhặn ấm áp."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-b14",
@@ -5034,7 +5034,7 @@
         "vi": "Chuyên gia tư vấn của chúng tôi có thể viết một bức thư xin lỗi điềm tĩnh và khéo léo."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-b15",
@@ -5057,7 +5057,7 @@
         "vi": "Cô ấy trả lời câu hỏi khẩn của khách hàng bằng giọng điệu khéo léo tinh tế."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-b16",
@@ -5080,7 +5080,7 @@
         "vi": "Hai công ty đã ký hợp đồng vì lợi ích chung của đôi bên."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-b17",
@@ -5103,7 +5103,7 @@
         "vi": "Ban lãnh đạo đã xác nhận sự đồng thuận nhất trí về chương trình họp thứ Sáu."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-b18",
@@ -5126,7 +5126,7 @@
         "vi": "Với khát vọng mạnh mẽ và tính kỷ luật, anh ấy đã theo đuổi tấm bằng đại học."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-b19",
@@ -5149,7 +5149,7 @@
         "vi": "Em họ tôi nuôi dưỡng một ước vọng thầm lặng là viết một cuốn tiểu thuyết."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-b20",
@@ -5172,7 +5172,7 @@
         "vi": "Bước đột phá trong chẩn đoán đó sẽ sớm giúp nhiều bệnh nhân hồi phục."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-b21",
@@ -5195,7 +5195,7 @@
         "vi": "Giai điệu mùa thu ấy đong đầy nỗi hoài niệm ấm áp thuở thơ ấu."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-b22",
@@ -5218,7 +5218,7 @@
         "vi": "Bản lĩnh kiên cường thầm lặng của cô ấy đã giúp công ty khởi nghiệp vượt qua một quý đầy thử thách."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-b23",
@@ -5241,7 +5241,7 @@
         "vi": "Sự quyết tâm nói được một ngoại ngữ của anh ấy thật đáng nể."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-b24",
@@ -5264,7 +5264,7 @@
         "vi": "Hai doanh nhân giàu hoài bão dự định sớm khởi sự một dự án tiệm bánh."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-b25",
@@ -5287,7 +5287,7 @@
         "vi": "Nhà thiết kế đã chia sẻ một bản kế hoạch chi tiết mạch lạc cho thư viện hiện đại."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-b26",
@@ -5310,7 +5310,7 @@
         "vi": "Mục tiêu đầu tiên của chúng ta vào thứ Ba là xác nhận việc giao hàng."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-b27",
@@ -5333,7 +5333,7 @@
         "vi": "Suất học bổng đại học đó là một thành tựu vô cùng đáng tự hào đối với cô ấy."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-b28",
@@ -5356,7 +5356,7 @@
         "vi": "Hãy viết một đoạn chiêm nghiệm ngắn gọn vào sổ tay tối nay."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-b29",
@@ -5379,7 +5379,7 @@
         "vi": "Tham gia lớp tranh biện song ngữ đó chính là bước ngoặt của tôi."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-b30",
@@ -5402,7 +5402,7 @@
         "vi": "Khám phá một phòng trưng bày ở nước ngoài có thể làm phong phú thêm góc nhìn lịch sử của bạn."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-b31",
@@ -5425,7 +5425,7 @@
         "vi": "Luyện tập kiên nhẫn sẽ giúp bất kỳ người mới học nào vượt qua lỗi phát âm."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-b32",
@@ -5448,7 +5448,7 @@
         "vi": "Cô ấy đã nghỉ việc ở ngân hàng để theo đuổi nghề làm bánh sáng tạo."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-b33",
@@ -5471,7 +5471,7 @@
         "vi": "Làm tình nguyện cùng hàng xóm vào thứ Bảy mang lại cảm giác rất trọn vẹn."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-b34",
@@ -5494,7 +5494,7 @@
         "vi": "Chúng tôi đã tận hưởng một chuyến dã ngoại bãi biển đầy ngẫu hứng vào một ngày Chủ nhật ấm áp."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-b35",
@@ -5517,7 +5517,7 @@
         "vi": "Mọi người đều trân trọng sự kiên trì thầm lặng của bạn trong những bài học khó."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-b36",
@@ -5540,7 +5540,7 @@
         "vi": "Trò chuyện với những du khách ba lô quốc tế là một thói quen mở mang tầm mắt."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u11-b37",
@@ -6069,7 +6069,7 @@
         "vi": "Các đơn đặt hàng trực tuyến đã hỗ trợ doanh thu tiệm bánh của chúng tôi trong kỳ nghỉ đông."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u12-b60",
@@ -6115,7 +6115,7 @@
         "vi": "Chúng tôi tổ chức một bữa tối ấm áp mừng cô ấy được thăng chức giám đốc."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u12-b62",
@@ -6184,7 +6184,7 @@
         "vi": "Tài liệu hội nhập ngắn gọn giúp bất kỳ kỹ sư nào cũng sớm hiểu quy trình làm việc của chúng tôi."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u12-b65",
@@ -6437,7 +6437,7 @@
         "vi": "Nhờ sự hòa giải kiên nhẫn, hai người hàng xóm đã giải quyết được cuộc tranh cãi về chỗ đỗ xe."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-t2",
@@ -6460,7 +6460,7 @@
         "vi": "Người phục vụ thân thiện của chúng tôi có sự gắn kết rất ăn ý với nhiều khách của nhà hàng."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-t3",
@@ -6483,7 +6483,7 @@
         "vi": "Anh ấy sẽ nhượng bộ trong cuộc tranh luận nếu lập luận của bạn thuyết phục."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-t4",
@@ -6506,7 +6506,7 @@
         "vi": "Xin hãy nhắc lại địa chỉ đường để xe taxi của chúng ta có thể định hướng."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-t5",
@@ -6529,7 +6529,7 @@
         "vi": "Nhà báo đã chia sẻ một bản tin ngắn gọn để bác bỏ lập luận đó."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-t6",
@@ -6552,7 +6552,7 @@
         "vi": "Bố mẹ tôi đồng tình rằng khu phố yên tĩnh này rất thoải mái."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-t7",
@@ -6575,7 +6575,7 @@
         "vi": "Thu ngân của chúng tôi sẽ khắc phục sai sót trên hóa đơn vào thứ Hai."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-t8",
@@ -6598,7 +6598,7 @@
         "vi": "Một chiếc gối ấm và tiếng nhạc êm dịu có thể làm dịu chứng đau nửa đầu của tôi."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-t9",
@@ -6621,7 +6621,7 @@
         "vi": "Hai anh em đã trò chuyện chân thành để hòa giải bất đồng từ thời thơ ấu."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-t10",
@@ -6644,7 +6644,7 @@
         "vi": "Tiệm bánh ấm cúng trong khu phố rất trân trọng sự ủng hộ nhiệt tình của quý khách."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-t11",
@@ -6667,7 +6667,7 @@
         "vi": "Chủ nhà chào đón vị khách quốc tế bằng một nụ cười nồng hậu."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-t12",
@@ -6690,7 +6690,7 @@
         "vi": "Luật sư của chúng tôi đã giúp thu xếp một bản hợp đồng thiện chí giữa hai công ty."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-t13",
@@ -6713,7 +6713,7 @@
         "vi": "Chúng tôi trân trọng những góp ý chân thật từ khách hàng về trang web của mình."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-t14",
@@ -6736,7 +6736,7 @@
         "vi": "Vị luật sư đã chia sẻ bản tóm tắt mạch lạc về hợp đồng kinh doanh của chúng tôi."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-t15",
@@ -6759,7 +6759,7 @@
         "vi": "Ứng viên của chúng tôi trả lời mọi câu hỏi sát sườn với sự tập trung điềm tĩnh."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-t16",
@@ -6782,7 +6782,7 @@
         "vi": "Ban lãnh đạo đã phê duyệt khoản thưởng lễ bằng một quyết định nhất trí hoàn toàn."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-t17",
@@ -6805,7 +6805,7 @@
         "vi": "Tinh thần đồng đội bền bỉ đã giúp ban nhạc gắn kết của chúng tôi biểu diễn tại sân vận động."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u9-t18",
@@ -6828,7 +6828,7 @@
         "vi": "Hàng xóm của chúng tôi cùng tận hưởng một khu vườn cộng đồng yên bình và hài hòa."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-t19",
@@ -6851,7 +6851,7 @@
         "vi": "Trong lúc dạo bước bên bãi biển yên tĩnh, tôi bỗng có một khoảnh khắc giác ngộ."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-t20",
@@ -6874,7 +6874,7 @@
         "vi": "Cuộc hội ngộ ngẫu hứng của chúng tôi trong một con hẻm yên tĩnh thật là sự tình cờ may mắn tuyệt vời."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-t21",
@@ -6897,7 +6897,7 @@
         "vi": "Hành trình đạp xe dài đầy dấu ấn qua năm thung lũng thơ mộng của anh ấy thật khó quên."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-t22",
@@ -6920,7 +6920,7 @@
         "vi": "Giúp bệnh nhân hồi phục tại phòng khám là thiên chức nghề nghiệp mà cô ấy trân quý."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-t23",
@@ -6943,7 +6943,7 @@
         "vi": "Giám đốc của chúng tôi trao quyền tự chủ thực tế cho các kỹ sư lành nghề."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-t24",
@@ -6966,7 +6966,7 @@
         "vi": "Cộng đồng chúng tôi đã có nghị lực kiên cường đáng nể khi trận lũ ập đến."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-t25",
@@ -6989,7 +6989,7 @@
         "vi": "Với sự bền bỉ thầm lặng, người mới học đã luyện thư pháp suốt mùa đông."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-t26",
@@ -7012,7 +7012,7 @@
         "vi": "Lớp học truyền cảm hứng đó là chất xúc tác mạnh mẽ cho sự nghiệp của tôi."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-t27",
@@ -7035,7 +7035,7 @@
         "vi": "Nghề gốm cổ truyền ở quê tôi đang trải qua một giai đoạn hồi sinh rực rỡ."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-t28",
@@ -7058,7 +7058,7 @@
         "vi": "Nữ ca sĩ tài năng đang ở đỉnh cao rực rỡ trong sự nghiệp."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-t29",
@@ -7081,7 +7081,7 @@
         "vi": "Các tình nguyện viên của chúng tôi ra sức mang rau tươi đến cho cư dân lân cận."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-t30",
@@ -7104,7 +7104,7 @@
         "vi": "Buổi họp mặt mùa hè đã giúp thắp sáng lại tình bạn thuở thơ ấu ấm áp."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-t31",
@@ -7127,7 +7127,7 @@
         "vi": "Em họ tôi sẽ bắt đầu kỳ thực tập quốc tế vào mùa thu này."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-t32",
@@ -7150,7 +7150,7 @@
         "vi": "Sự thấu cảm chân thành có thể vượt lên trên mọi khác biệt về quốc tịch hay ngôn ngữ."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-t33",
@@ -7173,7 +7173,7 @@
         "vi": "Sự ủng hộ kiên định của cô ấy đã trấn an bố mẹ chúng tôi trong một tháng bận rộn."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-t34",
@@ -7196,7 +7196,7 @@
         "vi": "Với sự tập trung không lay chuyển, chú tôi đã chế tác xong một chiếc đồng hồ tuyệt đẹp."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-t35",
@@ -7219,7 +7219,7 @@
         "vi": "Hai du khách ba lô gan dạ đã khám phá thung lũng núi phủ sương vào lúc bình minh."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-t36",
@@ -7242,7 +7242,7 @@
         "vi": "Ngắm bình minh từ khung cảnh núi non lộng gió thật phấn khích tột độ."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u10-t37",
@@ -7265,7 +7265,7 @@
         "vi": "Sống ở nước ngoài một năm là một chuyến phiêu lưu mang tính thay đổi cuộc đời."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u11-t38",
@@ -7794,7 +7794,7 @@
         "vi": "Sự lãnh đạo tôn trọng giúp công ty quản lý tốt doanh thu hằng quý."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "12+"
   },
   {
     "id": "en-s3-u12-t61",
@@ -7886,7 +7886,7 @@
         "vi": "Chú tôi quản lý một công ty con về phần mềm quốc tế ở nước ngoài."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "adult"
   },
   {
     "id": "en-s3-u12-t65",
@@ -7909,7 +7909,7 @@
         "vi": "Luật sư của chúng tôi đã rà soát toàn bộ tài liệu hợp đồng cho thương vụ sáp nhập công ty."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "adult"
   },
   {
     "id": "en-s3-u12-t66",
@@ -7955,7 +7955,7 @@
         "vi": "Hai doanh nhân đã động não tìm các kế hoạch thực tế để thương mại hóa trang web của họ."
       }
     ],
-    "ageBand": "7-11"
+    "ageBand": "adult"
   },
   {
     "id": "en-s3-u12-t68",

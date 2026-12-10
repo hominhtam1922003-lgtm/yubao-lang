@@ -48,15 +48,15 @@ export const EN_FINAL_CONSONANT_FAMILIES: Readonly<Record<EnFinalConsonantFamily
   },
   sibilants: {
     id: 'sibilants',
-    labelVi: 'Âm xì / tắc-xát /-s, -z, -ʃ, -tʃ/',
-    ipaLabel: '/-s, -z, -ʃ, -tʃ/',
+    labelVi: 'Âm xì / tắc-xát /-s, -z, -ʃ, -ʒ, -tʃ/',
+    ipaLabel: '/-s, -z, -ʃ, -ʒ, -tʃ/',
     tipVi: 'Giữ luồng hơi xì rõ ở đuôi từ — thiếu âm cuối /-s, -z/ dễ đổi hẳn nghĩa từ hoặc số nhiều.',
   },
   fricatives: {
     id: 'fricatives',
-    labelVi: 'Âm xát môi-răng / lưỡi-răng /-f, -v, -θ/',
-    ipaLabel: '/-f, -v, -θ/',
-    tipVi: 'Chạm nhẹ răng trên vào môi dưới cho /-f, -v/ (hoặc đầu lưỡi giữa hai hàm răng cho /-θ/) ở cuối từ.',
+    labelVi: 'Âm xát môi-răng / lưỡi-răng /-f, -v, -θ, -ð/',
+    ipaLabel: '/-f, -v, -θ, -ð/',
+    tipVi: 'Chạm nhẹ răng trên vào môi dưới cho /-f, -v/ (hoặc đầu lưỡi giữa hai hàm răng cho /-θ, -ð/) ở cuối từ.',
   },
 };
 
@@ -348,7 +348,9 @@ export function buildEnFinalConsonantDrill(opts: {
   if (targetPool.length < 2) return [];
 
   // Xếp hạng ứng viên mục tiêu: ưu tiên từ 1 âm tiết và có cặp tối thiểu / cận tối thiểu thật trong kho
-  const distractorUniverse = sameFamilyMode && targetPool.length >= 3 ? targetPool : classified;
+  // Bug 104: Khi lọc theo 1 họ âm (`sameFamilyMode`), LUÔN chỉ lấy phương án nhiễu trong CÙNG họ `targetPool`,
+  // tuyệt đối không rơi về `classified` (khác họ) làm lộ đáp án qua mặt chữ cuối!
+  const distractorUniverse = sameFamilyMode ? targetPool : classified;
   const scoredTargets = seededShuffle(targetPool, seed).map((t) => {
     const others = distractorUniverse.filter(
       (o) => o.word.id !== t.word.id && o.word.text.toLowerCase() !== t.word.text.toLowerCase(),
@@ -376,7 +378,7 @@ export function buildEnFinalConsonantDrill(opts: {
 
   for (let i = 0; i < pickedTargets.length; i++) {
     const t = pickedTargets[i];
-    const poolForDistractors = sameFamilyMode && targetPool.length >= 3 ? targetPool : classified;
+    const poolForDistractors = sameFamilyMode ? targetPool : classified;
     const others = poolForDistractors.filter(
       (o) => o.word.id !== t.word.id && o.word.text.toLowerCase() !== t.word.text.toLowerCase(),
     );

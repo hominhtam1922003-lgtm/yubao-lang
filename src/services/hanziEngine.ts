@@ -369,7 +369,14 @@ export function buildRadicalAssemblyChallenge(
     const radicalPosition: 0 | 1 = parsed.parts.indexOf(semanticPart) === 0 ? 0 : 1;
 
     const ownerWord = wordByHanzi.get(ch) ?? words.find((w) => w.hanzi.includes(ch));
-    const meaningVi = wordByHanzi.get(ch)?.meaningVi ?? (ownerWord ? `trong "${ownerWord.hanzi}" (${ownerWord.meaningVi})` : '');
+    const maskedOwner = ownerWord ? ownerWord.hanzi.split(ch).join('□') : '';
+    const rawMeaningVi = wordByHanzi.get(ch)?.meaningVi ?? (ownerWord ? `trong "${maskedOwner}" (${ownerWord.meaningVi})` : '');
+    // Bug 155: Đảm bảo dòng nghĩa gợi ý không bao giờ vô tình chứa sẵn chữ đích hoặc mảnh đáp án `semanticPart`
+    const meaningVi = rawMeaningVi
+      .split(ch)
+      .join('□')
+      .split(semanticPart)
+      .join('□');
     if (!meaningVi) continue;
 
     const distractors = shuffleWithSeed(

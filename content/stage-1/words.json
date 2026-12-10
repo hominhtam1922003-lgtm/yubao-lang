@@ -1622,7 +1622,7 @@
     ],
     "audio": "audio/teacher-8777bef8f5d2.mp3",
     "literalVi": "Bộ khẩu (口) — mở miệng gọi tên",
-    "usageNoteVi": "Hỏi tên lịch sự: 请问你叫什么名字？(Xin hỏi bạn tên gì?).",
+    "usageNoteVi": "Hỏi tên lịch sự: 请问你叫什么名字？ (Bạn tên là gì?).",
     "partOfSpeech": "Động từ",
     "topicId": 2,
     "ageBand": "4-6",
@@ -4128,7 +4128,7 @@
     ],
     "audio": "audio/teacher-78bfff63c496.mp3",
     "literalVi": "Cả hai chữ đều có bộ ngôn (讠) — trò chuyện mà quen nhau",
-    "usageNoteVi": "Câu cửa miệng khi mới gặp: 很高兴认识你！(Rất vui được quen bạn!).",
+    "usageNoteVi": "Câu cửa miệng khi mới gặp: 很高兴认识你！ (Rất vui được quen biết bạn!).",
     "partOfSpeech": "Động từ",
     "topicId": 2,
     "ageBand": "7-11",
@@ -5309,7 +5309,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "找 (tìm) + 到 (đến)",
-    "usageNoteVi": "Động từ diễn tả hành động \"tìm thấy\", phủ định bằng 不 hoặc 没 phía trước. Vd: 小玲找到那本汉语书了！ (Mình đã tìm thấy chìa khóa mà mình vẫn luôn kiếm lâu na)."
+    "usageNoteVi": "Động từ diễn tả hành động \"tìm thấy\", phủ định bằng 不 hoặc 没 phía trước. Vd: 小玲找到那本汉语书了！ (Tiểu Linh tìm thấy quyển sách tiếng Hán kia rồi!)."
   },
   {
     "id": "w-180",
@@ -11117,7 +11117,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Liên từ",
     "literalVi": "Chữ đơn âm Hán-Việt \"Đãn\", bộ 亻 — nhân đứng (người)",
-    "usageNoteVi": "Dùng nối hai vế câu theo quan hệ \"nhưng\", giúp câu mạch lạc hơn. Vd: 包子不贵，但很好吃。 (Nhân viên trong công ty đó đã cố che giấu sự thật)."
+    "usageNoteVi": "Dùng nối hai vế câu theo quan hệ \"nhưng\", giúp câu mạch lạc hơn. Vd: 包子不贵，但很好吃。 (Bánh bao không đắt, nhưng rất ngon.)."
   },
   {
     "id": "w2-059",
@@ -11328,7 +11328,7 @@
     "falseFriendNoteVi": "Âm Hán-Việt là Nhân Vi; đây là từ nối nêu nguyên nhân 'bởi vì', thường ghép cặp với 'suǒ yǐ'.",
     "partOfSpeech": "Liên từ",
     "literalVi": "因 (Nhân) + 为 (vì)",
-    "usageNoteVi": "Dùng nối hai vế câu theo quan hệ \"bởi vì\", giúp câu mạch lạc hơn. Vd: 因为下雨，我没去打球。 (Đừng xem thường những người có khuyết điểm)."
+    "usageNoteVi": "Dùng nối hai vế câu theo quan hệ \"bởi vì\", giúp câu mạch lạc hơn. Vd: 因为下雨，我没去打球。 (Vì trời mưa nên tôi không đi đánh bóng.)."
   },
   {
     "id": "w2-069",
@@ -11673,7 +11673,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Giới từ",
     "literalVi": "Chữ đơn âm Hán-Việt \"Ly\", bộ 禸 — 禸",
-    "usageNoteVi": "Đứng trước danh từ/đại từ để nối ý \"cách\" vào hành động chính của câu. Vd: 我们学校离车站不远。 (Nói tóm lại)."
+    "usageNoteVi": "Đứng trước danh từ/đại từ để nối ý \"cách\" vào hành động chính của câu. Vd: 我们学校离车站不远。 (Trường chúng tôi cách nhà ga không xa.)."
   },
   {
     "id": "w2-125",
@@ -11777,7 +11777,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Giới từ",
     "literalVi": "Chữ đơn âm Hán-Việt \"Vị\", bộ 丶 — chủ (nét chấm)",
-    "usageNoteVi": "Đứng trước danh từ/đại từ để nối ý \"vì\" vào hành động chính của câu. Vd: 妈妈为我做了早饭。 (Một người phải có trách nhiệm với những hành động của m)."
+    "usageNoteVi": "Đứng trước danh từ/đại từ để nối ý \"vì\" vào hành động chính của câu. Vd: 妈妈为我做了早饭。 (Mẹ đã làm bữa sáng cho tôi.)."
   },
   {
     "id": "w3-048",
@@ -11933,7 +11933,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Động từ",
     "literalVi": "需 (Nhu) + 要 (muốn)",
-    "usageNoteVi": "Động từ diễn tả hành động \"cần\", phủ định bằng 不 hoặc 没 phía trước. Vd: 我现在需要休息一下儿。 (Mắt của chúng ta cần thời gian để điều chỉnh với bóng t)."
+    "usageNoteVi": "Động từ diễn tả hành động \"cần\", phủ định bằng 不 hoặc 没 phía trước. Vd: 我现在需要休息一下儿。 (Bây giờ tôi cần nghỉ ngơi một chút.)."
   },
   {
     "id": "w3-055",
@@ -12227,7 +12227,7 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Liên từ",
     "literalVi": "或 (Hoặc) + 者 (Giả)",
-    "usageNoteVi": "Dùng nối hai vế câu theo quan hệ \"hoặc\", giúp câu mạch lạc hơn. Vd: 我可以喝红茶或者咖啡。 (Bạn ấy luôn bị tiếng ồn và các thứ khác làm phiền ở thà)."
+    "usageNoteVi": "Dùng nối hai vế câu theo quan hệ \"hoặc\", giúp câu mạch lạc hơn. Vd: 我可以喝红茶或者咖啡。 (Tôi có thể uống hồng trà hoặc cà phê.)."
   },
   {
     "id": "w3-089",
@@ -12494,6 +12494,6 @@
     "falseFriendLevel": 0,
     "partOfSpeech": "Liên từ",
     "literalVi": "不 (không) + 但 (nhưng)",
-    "usageNoteVi": "Dùng nối hai vế câu theo quan hệ \"không chỉ\", giúp câu mạch lạc hơn. Vd: 他不但会说，而且会写。 (Bạn ấy không chỉ biết nói tiếng Anh)."
+    "usageNoteVi": "Dùng nối hai vế câu theo quan hệ \"không chỉ\", giúp câu mạch lạc hơn. Vd: 他不但会说，而且会写。 (Cậu ấy không chỉ biết nói, mà còn biết viết.)."
   }
 ]

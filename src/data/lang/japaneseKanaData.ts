@@ -210,9 +210,9 @@ export const JAPANESE_KANJI_CARDS: KanjiCardItem[] = [
   { char: '冬', hanViet: 'ĐÔNG', onyomi: 'トウ', kunyomi: 'ふゆ', meaningVi: 'mùa đông', jlpt: 'N4', radicalVi: 'Bộ Băng (băng giá)', compounds: [{ word: '冬', reading: 'ふゆ', vi: 'mùa đông' }] },
   { char: '天', hanViet: 'THIÊN', onyomi: 'テン', kunyomi: 'あめ', meaningVi: 'bầu trời', jlpt: 'N5', radicalVi: 'Bộ Đại (người đội trời)', compounds: [{ word: '天気', reading: 'てんき', vi: 'thời tiết' }] },
   { char: '気', hanViet: 'KHÍ', onyomi: 'キ', kunyomi: '—', meaningVi: 'khí / tinh thần', jlpt: 'N5', radicalVi: 'Bộ Khí (hơi bốc lên)', compounds: [{ word: '元気', reading: 'げんき', vi: 'khỏe mạnh' }, { word: '天気', reading: 'てんき', vi: 'thời tiết' }] },
-  { char: '雨', hanViet: 'VŨ', onyomi: 'ウ', kunyomi: 'あめ', meaningVi: 'cơn mưa', jlpt: 'N5', radicalVi: 'Bộ Vũ (giọt mưa rơi)', compounds: [{ word: '雨', reading: 'あめ', vi: 'mưa' }] },
-  { char: '山', hanViet: 'SƠN', onyomi: 'サン', kunyomi: 'やま', meaningVi: 'ngọn núi', jlpt: 'N5', radicalVi: 'Bộ Sơn (3 đỉnh núi)', compounds: [{ word: '富士山', reading: 'ふじさん', vi: 'núi Phú Sĩ' }] },
-  { char: '川', hanViet: 'XUYÊN', onyomi: 'セン', kunyomi: 'かわ', meaningVi: 'dòng sông', jlpt: 'N5', radicalVi: 'Bộ Xuyên (3 dòng chảy)', compounds: [{ word: '川', reading: 'かわ', vi: 'con sông' }] },
+  { char: '雨', hanViet: 'VŨ', onyomi: 'ウ', kunyomi: 'あめ', meaningVi: 'mưa', jlpt: 'N5', radicalVi: 'Bộ Vũ (giọt mưa rơi)', compounds: [{ word: '雨', reading: 'あめ', vi: 'mưa' }] },
+  { char: '山', hanViet: 'SƠN', onyomi: 'サン', kunyomi: 'やま', meaningVi: 'núi', jlpt: 'N5', radicalVi: 'Bộ Sơn (3 đỉnh núi)', compounds: [{ word: '富士山', reading: 'ふじさん', vi: 'núi Phú Sĩ' }] },
+  { char: '川', hanViet: 'XUYÊN', onyomi: 'セン', kunyomi: 'かわ', meaningVi: 'sông', jlpt: 'N5', radicalVi: 'Bộ Xuyên (3 dòng chảy)', compounds: [{ word: '川', reading: 'かわ', vi: 'con sông' }] },
   { char: '国', hanViet: 'QUỐC', onyomi: 'コク', kunyomi: 'くに', meaningVi: 'đất nước', jlpt: 'N5', radicalVi: 'Bộ Vi (biên giới) + Ngọc', compounds: [{ word: '外国', reading: 'がいこく', vi: 'nước ngoài' }, { word: '国際', reading: 'こくさい', vi: 'quốc tế' }] },
   { char: '大', hanViet: 'ĐẠI', onyomi: 'ダイ · タイ', kunyomi: 'おお(きい)', meaningVi: 'to lớn', jlpt: 'N5', radicalVi: 'Bộ Đại (người dang tay)', compounds: [{ word: '大学', reading: 'だいがく', vi: 'đại học' }, { word: '大切', reading: 'たいせつ', vi: 'quan trọng' }] },
   { char: '小', hanViet: 'TIỂU', onyomi: 'ショウ', kunyomi: 'ちい(さい)', meaningVi: 'nhỏ bé', jlpt: 'N5', radicalVi: 'Bộ Tiểu', compounds: [{ word: '小さい', reading: 'ちいさい', vi: 'nhỏ bé' }, { word: '小学校', reading: 'しょうがっこう', vi: 'trường tiểu học' }] },
@@ -280,19 +280,24 @@ export interface JapaneseVerbConjugationRow {
   ta: string;
   nai: string;
   potential: string;
+  volitional: string;
+  conditionalBa: string;
+  passive: string;
+  causative: string;
+  imperative: string;
 }
 
 export const JAPANESE_VERB_CONJUGATIONS: JapaneseVerbConjugationRow[] = [
-  { group: 'Nhóm 1 (Godan)', dict: '買う', reading: 'かう', vi: 'mua', masu: '買います', te: '買って', ta: '買った', nai: '買わない', potential: '買える' },
-  { group: 'Nhóm 1 (Godan)', dict: '書く', reading: 'かく', vi: 'viết', masu: '書きます', te: '書いて', ta: '書いた', nai: '書かない', potential: '書ける' },
-  { group: 'Nhóm 1 (Godan)', dict: '話す', reading: 'はなす', vi: 'nói chuyện', masu: '話します', te: '話して', ta: '話した', nai: '話さない', potential: '話せる' },
-  { group: 'Nhóm 1 (Godan)', dict: '読む', reading: 'よむ', vi: 'đọc', masu: '読みます', te: '読んで', ta: '読んだ', nai: '読まない', potential: '読める' },
-  { group: 'Nhóm 1 (Godan)', dict: '飲む', reading: 'のむ', vi: 'uống', masu: '飲みます', te: '飲んで', ta: '飲んだ', nai: '飲まない', potential: '飲める' },
-  { group: 'Nhóm 1 (Godan)', dict: '行く', reading: 'いく', vi: 'đi (đặc biệt て→行って)', masu: '行きます', te: '行って', ta: '行った', nai: '行かない', potential: '行ける' },
-  { group: 'Nhóm 2 (Ichidan)', dict: '食べる', reading: 'たべる', vi: 'ăn', masu: '食べます', te: '食べて', ta: '食べた', nai: '食べない', potential: '食べられる' },
-  { group: 'Nhóm 2 (Ichidan)', dict: '見る', reading: 'みる', vi: 'xem / nhìn', masu: '見ます', te: '見て', ta: '見た', nai: '見ない', potential: '見られる' },
-  { group: 'Nhóm 2 (Ichidan)', dict: '起きる', reading: 'おきる', vi: 'thức dậy', masu: '起きます', te: '起きて', ta: '起きた', nai: '起きない', potential: '起きられる' },
-  { group: 'Nhóm 3 (Bất quy tắc)', dict: 'する', reading: 'する', vi: 'làm (勉強する...)', masu: 'します', te: 'して', ta: 'した', nai: 'しない', potential: 'できる' },
-  { group: 'Nhóm 3 (Bất quy tắc)', dict: '来る', reading: 'くる', vi: 'đến', masu: '来ます (きます)', te: '来て (きて)', ta: '来た (きた)', nai: '来ない (こない)', potential: '来られる (こられる)' },
+  { group: 'Nhóm 1 (Godan)', dict: '買う', reading: 'かう', vi: 'mua', masu: '買います', te: '買って', ta: '買った', nai: '買わない', potential: '買える', volitional: '買おう', conditionalBa: '買えば', passive: '買われる', causative: '買わせる', imperative: '買え' },
+  { group: 'Nhóm 1 (Godan)', dict: '書く', reading: 'かく', vi: 'viết', masu: '書きます', te: '書いて', ta: '書いた', nai: '書かない', potential: '書ける', volitional: '書こう', conditionalBa: '書けば', passive: '書かれる', causative: '書かせる', imperative: '書け' },
+  { group: 'Nhóm 1 (Godan)', dict: '話す', reading: 'はなす', vi: 'nói chuyện', masu: '話します', te: '話して', ta: '話した', nai: '話さない', potential: '話せる', volitional: '話そう', conditionalBa: '話せば', passive: '話される', causative: '話させる', imperative: '話せ' },
+  { group: 'Nhóm 1 (Godan)', dict: '読む', reading: 'よむ', vi: 'đọc', masu: '読みます', te: '読んで', ta: '読んだ', nai: '読まない', potential: '読める', volitional: '読もう', conditionalBa: '読めば', passive: '読まれる', causative: '読ませる', imperative: '読め' },
+  { group: 'Nhóm 1 (Godan)', dict: '飲む', reading: 'のむ', vi: 'uống', masu: '飲みます', te: '飲んで', ta: '飲んだ', nai: '飲まない', potential: '飲める', volitional: '飲もう', conditionalBa: '飲めば', passive: '飲まれる', causative: '飲ませる', imperative: '飲め' },
+  { group: 'Nhóm 1 (Godan)', dict: '行く', reading: 'いく', vi: 'đi (đặc biệt て→行って)', masu: '行きます', te: '行って', ta: '行った', nai: '行かない', potential: '行ける', volitional: '行こう', conditionalBa: '行けば', passive: '行かれる', causative: '行かせる', imperative: '行け' },
+  { group: 'Nhóm 2 (Ichidan)', dict: '食べる', reading: 'たべる', vi: 'ăn', masu: '食べます', te: '食べて', ta: '食べた', nai: '食べない', potential: '食べられる', volitional: '食べよう', conditionalBa: '食べれば', passive: '食べられる', causative: '食べさせる', imperative: '食べろ' },
+  { group: 'Nhóm 2 (Ichidan)', dict: '見る', reading: 'みる', vi: 'xem / nhìn', masu: '見ます', te: '見て', ta: '見た', nai: '見ない', potential: '見られる', volitional: '見よう', conditionalBa: '見れば', passive: '見られる', causative: '見させる', imperative: '見ろ' },
+  { group: 'Nhóm 2 (Ichidan)', dict: '起きる', reading: 'おきる', vi: 'thức dậy', masu: '起きます', te: '起きて', ta: '起きた', nai: '起きない', potential: '起きられる', volitional: '起きよう', conditionalBa: '起きれば', passive: '起きられる', causative: '起きさせる', imperative: '起きろ' },
+  { group: 'Nhóm 3 (Bất quy tắc)', dict: 'する', reading: 'する', vi: 'làm (勉強する...)', masu: 'します', te: 'して', ta: 'した', nai: 'しない', potential: 'できる', volitional: 'しよう', conditionalBa: 'すれば', passive: 'される', causative: 'させる', imperative: 'しろ' },
+  { group: 'Nhóm 3 (Bất quy tắc)', dict: '来る', reading: 'くる', vi: 'đến', masu: '来ます (きます)', te: '来て (きて)', ta: '来た (きた)', nai: '来ない (こない)', potential: '来られる (こられる)', volitional: '来よう (こよう)', conditionalBa: '来れば (くれば)', passive: '来られる (こられる)', causative: '来させる (こさせる)', imperative: '来い (こい)' },
 ];
 

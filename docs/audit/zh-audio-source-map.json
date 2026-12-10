@@ -1,12 +1,12 @@
 {
   "summary": {
-    "totalMp3sOnDisk": 18223,
-    "mappedTotal": 18223,
+    "totalMp3sOnDisk": 18247,
+    "mappedTotal": 18247,
     "unmappedCount": 0,
     "emptyTextCount": 0,
     "zhFilesCount": 8408,
-    "enFilesCount": 4654,
-    "jaFilesCount": 5121,
+    "enFilesCount": 4660,
+    "jaFilesCount": 5139,
     "viFilesCount": 40
   },
   "zh": {
@@ -14857,14 +14857,6 @@
           "file": "content/stage-1/lessons.json",
           "id": "t2-giao-tiep#d3",
           "audioSlow": null
-        },
-        {
-          "kind": "roleplay-reply",
-          "track": "main",
-          "stage": 1,
-          "file": "content/stage-1/lessons.json",
-          "id": "t2-giao-tiep#rp2",
-          "audioSlow": null
         }
       ]
     },
@@ -22332,6 +22324,14 @@
       "pinyin": "wǒ yě hěn gāo xìng rèn shi nǐ!",
       "syllables": 8,
       "refs": [
+        {
+          "kind": "roleplay-reply",
+          "track": "main",
+          "stage": 1,
+          "file": "content/stage-1/lessons.json",
+          "id": "t2-giao-tiep#rp2",
+          "audioSlow": null
+        },
         {
           "kind": "listeningTrack",
           "track": "main",

@@ -2,6 +2,8 @@ import { safeConfetti as confetti } from '../utils/safeConfetti';
 import { renderFocusShell } from '../components/AppShell';
 import { renderLangAppShell } from '../components/LangShell';
 import type { LangCode } from '../data/lang/langTypes';
+import { resolveEffectiveAgeBand } from '../services/ageBandPolicy';
+import { isUnitAllowedForAgeBand } from '../services/ageContentGate';
 import { audioService } from '../services/audioPlayer';
 import {
   buildKnownTokenSet,
@@ -22,9 +24,11 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
   const lp = loadLangProgress(lang);
   const doneSet = new Set(lp.completedSteps);
 
+  const ageBand = resolveEffectiveAgeBand(settings);
+
   if (!unitId) {
     const lv = settings.startingLevel ?? 1;
-    let activeStage: 1 | 2 | 3 | 4 = lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
+    let activeStage: 1 | 2 | 3 | 4 = ageBand === '4-6' ? 1 : lv >= 5 ? 4 : lv === 4 ? 3 : lv === 3 ? 2 : 1;
     const completedUnits = new Set<number>();
     for (const stepKey of doneSet) {
       const m = stepKey.match(/^u(\d+):/);
@@ -36,7 +40,9 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
     );
     const body = renderLangAppShell({ root, lang, progress, settings });
     const renderLib = () => {
-      const rawUnits = course.units.filter((u) => u.stage === activeStage);
+      const rawUnits = course.units.filter(
+        (u) => u.stage === activeStage && isUnitAllowedForAgeBand(lang, u.stage, u.id, ageBand),
+      );
       const evalMap = new Map<number, ExtensiveListeningEval>();
       for (const u of rawUnits) {
         evalMap.set(

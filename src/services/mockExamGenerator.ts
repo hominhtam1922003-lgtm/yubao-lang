@@ -13,7 +13,7 @@
  */
 
 import type { LangCode, LangUnit, LangVocabItem } from '../data/lang/langTypes';
-import type { LessonItem, PatternItem, WordItem } from '../types/curriculum';
+import type { LessonItem, PatternItem, ReadingItem, WordItem } from '../types/curriculum';
 import { shuffleWithSeed } from '../utils/shuffle';
 import {
   evaluateTextAgeGate,
@@ -32,6 +32,8 @@ export const MOCK_SECTIONS: readonly MockSection[] = ['Nghe hiểu', 'Từ vựn
 export interface MockExamQuestion {
   id: string;
   section: MockSection;
+  /** Nhãn kỹ năng hiển thị trung thực theo đúng bản chất câu hỏi (vd 'Đọc hiểu đoạn văn' / 'Đọc hiểu câu' / 'Điền từ ngữ cảnh' — Bug 132). */
+  skillTagVi?: string;
   /** ID từ/pattern nguồn dùng chống trùng lặp giữa 4 phần trong cùng 1 đề. */
   sourceItemId: string;
   /** True nếu mục đích thuộc tập từ/mẫu đã học (`taught_set`) và được tính vào điểm kiểm chứng (YL-100). */
@@ -69,6 +71,8 @@ export type BuildMockExamParams =
       stage: 1 | 2 | 3 | 4;
       words: WordItem[];
       lessons?: LessonItem[];
+      /** Kho bài đọc chặng (dùng sinh câu Đọc hiểu đoạn văn thật thay vì dịch 1 câu — Bug 132/109). */
+      readings?: ReadingItem[];
       /** Tập wordId người học đã học (`taught_set`). Nếu truyền vào, đề ưu tiên rút từ đây và gắn cờ `inTaughtSet`. */
       taughtWordIds?: ReadonlySet<string> | readonly string[];
       /** Tập patternId người học đã gặp (tùy chọn; mặc định suy từ `lessons` có từ thuộc `taughtWordIds`). */
@@ -298,16 +302,24 @@ function pickBalancedLangDistractors(
   return picked;
 }
 
+/** Từ mang biến thể nhi hoá Bắc Kinh (儿 hóa) — chỉ đưa vào đề thi khi đã thuộc taught_set (Bug 114). */
+const UNTAUGHT_ZH_ERHUA_RE = /[这哪那点玩事条下会孩画话空块头天]儿$/;
+
 function buildZhMockQuestions(
   stage: 1 | 2 | 3 | 4,
   rawWords: WordItem[],
   lessons: LessonItem[],
+  readings: ReadingItem[],
   ageBand: AgeBand,
   seed: number,
   taughtWordSet: ReadonlySet<string> | null,
   taughtPatternSet: ReadonlySet<string> | null,
 ): MockExamQuestion[] {
-  const safeWords = filterZhWordsForAgeBand(rawWords, ageBand);
+  const ageSafeWords = filterZhWordsForAgeBand(rawWords, ageBand);
+  // Bug 114: Chặn từ nhi hoá Bắc Kinh (儿) chưa nằm trong bài đã dạy rơi vào đáp án đề thi
+  const safeWords = ageSafeWords.filter(
+    (w) => !UNTAUGHT_ZH_ERHUA_RE.test(w.hanzi.trim()) || Boolean(taughtWordSet?.has(w.id)),
+  );
   const isWordTaught = (id: string) => (taughtWordSet ? taughtWordSet.has(id) : true);
   const taughtWords = taughtWordSet ? safeWords.filter((w) => taughtWordSet.has(w.id)) : safeWords;
   const untaughtWords = taughtWordSet ? safeWords.filter((w) => !taughtWordSet.has(w.id)) : [];
@@ -493,6 +505,7 @@ function buildZhMockQuestions(
       out.push({
         id: `mock-zh-g-fb-${stage}-${idx}`,
         section: 'Ngữ pháp',
+        skillTagVi: 'Điền từ ngữ cảnh',
         sourceItemId: w.id,
         inTaughtSet,
         ...(inTaughtSet ? {} : { untaught: true }),
@@ -520,6 +533,7 @@ function buildZhMockQuestions(
         out.push({
           id: `mock-zh-g-py-${stage}-${idx}`,
           section: 'Ngữ pháp',
+          skillTagVi: 'Phiên âm Pinyin',
           sourceItemId: w.id,
           inTaughtSet,
           ...(inTaughtSet ? {} : { untaught: true }),
@@ -536,60 +550,121 @@ function buildZhMockQuestions(
     }
   }
 
-  // 4. 4 câu Đọc hiểu — ưu tiên `examples[1+]` và từ trong `taught_set`, 0 lặp từ đã dùng
-  const pickZhReadingExample = (w: WordItem) => {
-    const exs = (w.examples ?? []).filter((e) => Boolean(e.hanzi && e.vi && !isTemplateMockSentence(e.hanzi)));
-    if (exs.length >= 2) return exs[1];
-    return exs[0];
-  };
-  const multiExWords = takeUnusedWords(4, (w) => (w.examples?.length ?? 0) >= 2 && Boolean(pickZhReadingExample(w)));
-  const readingWords =
-    multiExWords.length >= 4
-      ? multiExWords
-      : [...multiExWords, ...takeUnusedWords(4 - multiExWords.length, (w) => Boolean(pickZhReadingExample(w)))];
-  const readingFinal =
-    readingWords.length >= 4 ? readingWords : [...readingWords, ...takeUnusedWords(4 - readingWords.length)];
+  // 4. 4 câu Đọc hiểu — ưu tiên câu hỏi Đọc hiểu đoạn văn thật từ `readings` (Bug 132 & 109);
+  //    nếu chưa đủ 4 câu đọc đoạn văn (hoặc caller chưa truyền readings), bổ sung Đọc hiểu câu (nhãn trung thực + đáp án nhiễu cùng chủ đề).
+  const passageReadingQs: MockExamQuestion[] = [];
+  if (readings.length > 0) {
+    const shuffledReadings = shuffleWithSeed(readings, seed + 491);
+    const seenReadIds = new Set<string>();
+    for (const r of shuffledReadings) {
+      if (passageReadingQs.length >= 4) break;
+      const bodyHanzi = (r.paragraphs ?? []).map((p) => p.hanzi).filter(Boolean).join('\n');
+      if (!bodyHanzi || evaluateTextAgeGate(`${r.title} ${bodyHanzi}`, ageBand)) continue;
+      const validQs = (r.questions ?? []).filter(
+        (rq) =>
+          rq.id &&
+          !seenReadIds.has(rq.id) &&
+          Array.isArray(rq.options) &&
+          rq.options.length >= 3 &&
+          rq.answer >= 0 &&
+          rq.answer < rq.options.length &&
+          new Set(rq.options.map((o) => normKey(o))).size === rq.options.length &&
+          !evaluateTextAgeGate(`${rq.q} ${rq.options.join(' ')}`, ageBand),
+      );
+      if (validQs.length === 0) continue;
+      const pickedRq = validQs[0];
+      seenReadIds.add(pickedRq.id);
+      const readingWordsInTaught = taughtWordSet
+        ? (r.newWords ?? []).length === 0 || (r.newWords ?? []).some((id) => taughtWordSet.has(id))
+        : true;
+      const opts = shuffleWithSeed(
+        pickedRq.options.map((lbl, oi) => ({ label: lbl, value: String(oi) })),
+        seed + 521 + passageReadingQs.length * 19,
+      );
+      passageReadingQs.push({
+        id: `mock-zh-rp-${stage}-${passageReadingQs.length}`,
+        section: 'Đọc hiểu',
+        skillTagVi: 'Đọc hiểu đoạn văn',
+        sourceItemId: `read:${r.id}:${pickedRq.id}`,
+        inTaughtSet: readingWordsInTaught,
+        ...(readingWordsInTaught ? {} : { untaught: true }),
+        promptVi: pickedRq.q,
+        stimulus: bodyHanzi,
+        subStimulus: `Đọc đoạn văn: ${r.title}`,
+        audioPath: r.paragraphs?.[0]?.audio,
+        speakText: r.paragraphs?.[0]?.hanzi,
+        options: opts,
+        answer: String(pickedRq.answer),
+        explainVi: pickedRq.explainVi || `Đáp án đúng: ${pickedRq.options[pickedRq.answer]}`,
+      });
+    }
+  }
+  out.push(...passageReadingQs);
 
-  const taughtReadingPool = taughtWords.filter((w) => Boolean(pickZhReadingExample(w)));
-  const allReadingPool = safeWords.filter((w) => Boolean(pickZhReadingExample(w)));
-  const readingPrimaryPool = taughtReadingPool.length >= 4 ? taughtReadingPool : allReadingPool;
-  readingFinal.forEach((w, i) => {
-    const inTaughtSet = isWordTaught(w.id);
-    const targetEx = pickZhReadingExample(w);
-    const targetLabel = targetEx?.vi || w.meaningVi;
-    const dist = pickBalancedZhDistractors(
-      w,
-      readingPrimaryPool.length >= 4 ? readingPrimaryPool : safeWords,
-      allReadingPool.length >= 4 ? allReadingPool : safeWords,
-      3,
-      seed + 503 + i * 29,
-      {
-        keyFn: (x) => normKey(pickZhReadingExample(x)?.vi || x.meaningVi),
-        avoidSenseOverlap: false,
-      },
+  const zhReadingNeed = 4 - passageReadingQs.length;
+  if (zhReadingNeed > 0) {
+    const pickZhReadingExample = (w: WordItem) => {
+      const exs = (w.examples ?? []).filter((e) => Boolean(e.hanzi && e.vi && !isTemplateMockSentence(e.hanzi)));
+      if (exs.length >= 2) return exs[1];
+      return exs[0];
+    };
+    const multiExWords = takeUnusedWords(
+      zhReadingNeed,
+      (w) => (w.examples?.length ?? 0) >= 2 && Boolean(pickZhReadingExample(w)),
     );
-    out.push({
-      id: `mock-zh-r-${stage}-${i}`,
-      section: 'Đọc hiểu',
-      sourceItemId: w.id,
-      inTaughtSet,
-      ...(inTaughtSet ? {} : { untaught: true }),
-      promptVi: 'Đọc câu tiếng Trung sau và chọn nghĩa tiếng Việt đúng nhất:',
-      stimulus: targetEx?.hanzi || w.hanzi,
-      subStimulus: stage <= 2 ? (targetEx?.pinyin || w.pinyin) : undefined,
-      audioPath: targetEx?.audio ?? w.audio,
-      speakText: targetEx?.hanzi || w.hanzi,
-      options: shuffleWithSeed(
-        [
-          { label: targetLabel, value: w.id },
-          ...dist.map((o) => ({ label: pickZhReadingExample(o)?.vi || o.meaningVi, value: o.id })),
-        ],
-        seed + 541 + i * 13,
-      ),
-      answer: w.id,
-      explainVi: `${targetEx?.hanzi || w.hanzi} → ${targetLabel}`,
+    const readingWords =
+      multiExWords.length >= zhReadingNeed
+        ? multiExWords
+        : [...multiExWords, ...takeUnusedWords(zhReadingNeed - multiExWords.length, (w) => Boolean(pickZhReadingExample(w)))];
+    const readingFinal =
+      readingWords.length >= zhReadingNeed
+        ? readingWords
+        : [...readingWords, ...takeUnusedWords(zhReadingNeed - readingWords.length)];
+
+    const taughtReadingPool = taughtWords.filter((w) => Boolean(pickZhReadingExample(w)));
+    const allReadingPool = safeWords.filter((w) => Boolean(pickZhReadingExample(w)));
+    const readingPrimaryPool = taughtReadingPool.length >= 4 ? taughtReadingPool : allReadingPool;
+    readingFinal.forEach((w, i) => {
+      const inTaughtSet = isWordTaught(w.id);
+      const targetEx = pickZhReadingExample(w);
+      const targetLabel = targetEx?.vi || w.meaningVi;
+      // Bug 109: Ưu tiên phương án nhiễu cùng chủ đề để câu Đọc hiểu câu liên quan ngữ cảnh thay vì ngẫu nhiên lạc đề
+      const sameTopicPool = allReadingPool.filter((x) => x.topicId === w.topicId);
+      const dist = pickBalancedZhDistractors(
+        w,
+        sameTopicPool.length >= 4 ? sameTopicPool : readingPrimaryPool.length >= 4 ? readingPrimaryPool : safeWords,
+        allReadingPool.length >= 4 ? allReadingPool : safeWords,
+        3,
+        seed + 503 + i * 29,
+        {
+          keyFn: (x) => normKey(pickZhReadingExample(x)?.vi || x.meaningVi),
+          avoidSenseOverlap: false,
+        },
+      );
+      out.push({
+        id: `mock-zh-r-${stage}-${i}`,
+        section: 'Đọc hiểu',
+        skillTagVi: 'Đọc hiểu câu',
+        sourceItemId: w.id,
+        inTaughtSet,
+        ...(inTaughtSet ? {} : { untaught: true }),
+        promptVi: 'Đọc câu tiếng Trung sau và chọn ý nghĩa đúng nhất:',
+        stimulus: targetEx?.hanzi || w.hanzi,
+        subStimulus: stage <= 2 ? (targetEx?.pinyin || w.pinyin) : undefined,
+        audioPath: targetEx?.audio ?? w.audio,
+        speakText: targetEx?.hanzi || w.hanzi,
+        options: shuffleWithSeed(
+          [
+            { label: targetLabel, value: w.id },
+            ...dist.map((o) => ({ label: pickZhReadingExample(o)?.vi || o.meaningVi, value: o.id })),
+          ],
+          seed + 541 + i * 13,
+        ),
+        answer: w.id,
+        explainVi: `${targetEx?.hanzi || w.hanzi} → ${targetLabel}`,
+      });
     });
-  });
+  }
 
   return out;
 }
@@ -791,6 +866,7 @@ function buildLangMockQuestions(
       out.push({
         id: `mock-${lang}-g-fb-${stage}-${idx}`,
         section: 'Ngữ pháp',
+        skillTagVi: 'Điền từ ngữ cảnh',
         sourceItemId: w.id,
         inTaughtSet,
         ...(inTaughtSet ? {} : { untaught: true }),
@@ -807,59 +883,110 @@ function buildLangMockQuestions(
     });
   }
 
-  // 4. 4 câu Đọc hiểu — lọc sạch 8 khung EN + 1 khung JA (`TEMPLATE_SENTENCE_PATTERNS`), ưu tiên taught_set
-  const naturalWords = takeUnused(4, (w) => Boolean(getSafeNaturalLangExample(w, ageBand)));
-  const readingWords =
-    naturalWords.length >= 4
-      ? naturalWords
-      : [...naturalWords, ...takeUnused(4 - naturalWords.length, (w) => Boolean(w.example?.target && w.example?.vi))];
-  const taughtNaturalPool = taughtWords.filter((w) => Boolean(getSafeNaturalLangExample(w, ageBand)));
-  const allNaturalPool = safeWords.filter((w) => Boolean(getSafeNaturalLangExample(w, ageBand)));
-  const readingPrimaryPool = taughtNaturalPool.length >= 4 ? taughtNaturalPool : allNaturalPool;
-
-  readingWords.forEach((w, i) => {
-    const inTaughtSet = isWordTaught(w.id);
-    const ex = getSafeNaturalLangExample(w, ageBand) ?? w.example;
-    const targetVi = ex?.vi || w.meaningVi;
-    const dist = pickBalancedLangDistractors(
-      lang,
-      w,
-      readingPrimaryPool.length >= 4 ? readingPrimaryPool : safeWords,
-      allNaturalPool.length >= 4 ? allNaturalPool : safeWords,
-      3,
-      seed + 509 + i * 31,
-      {
-        keyFn: (x) => normKey((getSafeNaturalLangExample(x, ageBand) ?? x.example)?.vi || x.meaningVi),
-        avoidSenseOverlap: false,
-      },
+  // 4. 4 câu Đọc hiểu — ưu tiên câu hỏi hiểu đoạn hội thoại thật từ `unit.story` (Bug 132 & 109);
+  //    nếu chưa đủ 4 câu (vd ageBand lọc mất truyện), bổ sung Đọc hiểu câu cùng chủ đề với nhãn trung thực.
+  const storyReadingQs: MockExamQuestion[] = [];
+  const shuffledUnitsForStory = shuffleWithSeed(stageUnits, seed + 499);
+  for (const u of shuffledUnitsForStory) {
+    if (storyReadingQs.length >= 4) break;
+    if (!u.story || !Array.isArray(u.story.lines) || u.story.lines.length < 2) continue;
+    const bodyText = u.story.lines.map((ln) => `${ln.speaker}: ${ln.target}`).join('\n');
+    if (evaluateTextAgeGate(`${u.story.title} ${bodyText}`, ageBand)) continue;
+    const validSq = (u.story.questions ?? []).find(
+      (sq) =>
+        Array.isArray(sq.options) &&
+        sq.options.length >= 3 &&
+        sq.answer >= 0 &&
+        sq.answer < sq.options.length &&
+        new Set(sq.options.map((o) => normKey(o))).size === sq.options.length &&
+        !evaluateTextAgeGate(`${sq.q} ${sq.options.join(' ')}`, ageBand),
     );
-    out.push({
-      id: `mock-${lang}-r-${stage}-${i}`,
+    if (!validSq) continue;
+    const unitMerged = mergeUnitWords(u, extraStageWords);
+    const unitInTaught = taughtWordSet ? unitMerged.some((w) => taughtWordSet.has(w.id)) : true;
+    const opts = shuffleWithSeed(
+      validSq.options.map((lbl, oi) => ({ label: lbl, value: String(oi) })),
+      seed + 523 + storyReadingQs.length * 17,
+    );
+    storyReadingQs.push({
+      id: `mock-${lang}-rp-${stage}-${storyReadingQs.length}`,
       section: 'Đọc hiểu',
-      sourceItemId: w.id,
-      inTaughtSet,
-      ...(inTaughtSet ? {} : { untaught: true }),
-      promptVi: 'Đọc câu sau và chọn bản dịch sát nghĩa nhất:',
-      stimulus: ex?.target || w.text,
-      subStimulus:
-        lang === 'ja' && stage <= 2 && ex?.target && /[\u4E00-\u9FFF]/.test(ex.target)
-          ? ex.reading
-          : undefined,
-      speakText: ex?.target || w.text,
-      options: shuffleWithSeed(
-        [
-          { label: targetVi, value: w.id },
-          ...dist.map((o) => ({
-            label: (getSafeNaturalLangExample(o, ageBand) ?? o.example)?.vi || o.meaningVi,
-            value: o.id,
-          })),
-        ],
-        seed + 547 + i * 17,
-      ),
-      answer: w.id,
-      explainVi: `${ex?.target || w.text} → "${targetVi}"`,
+      skillTagVi: 'Đọc hiểu đoạn hội thoại',
+      sourceItemId: `story:${lang}:${u.id}:${validSq.id}`,
+      inTaughtSet: unitInTaught,
+      ...(unitInTaught ? {} : { untaught: true }),
+      promptVi: validSq.q,
+      stimulus: bodyText,
+      subStimulus: `Đọc đoạn hội thoại: ${u.story.title}`,
+      speakText: u.story.lines[0]?.target,
+      options: opts,
+      answer: String(validSq.answer),
+      explainVi: validSq.explainVi || `Đáp án đúng: ${validSq.options[validSq.answer]}`,
     });
-  });
+  }
+  out.push(...storyReadingQs);
+
+  const langReadingNeed = 4 - storyReadingQs.length;
+  if (langReadingNeed > 0) {
+    const naturalWords = takeUnused(langReadingNeed, (w) => Boolean(getSafeNaturalLangExample(w, ageBand)));
+    const readingWords =
+      naturalWords.length >= langReadingNeed
+        ? naturalWords
+        : [
+            ...naturalWords,
+            ...takeUnused(langReadingNeed - naturalWords.length, (w) => Boolean(w.example?.target && w.example?.vi)),
+          ];
+    const taughtNaturalPool = taughtWords.filter((w) => Boolean(getSafeNaturalLangExample(w, ageBand)));
+    const allNaturalPool = safeWords.filter((w) => Boolean(getSafeNaturalLangExample(w, ageBand)));
+    const readingPrimaryPool = taughtNaturalPool.length >= 4 ? taughtNaturalPool : allNaturalPool;
+
+    readingWords.forEach((w, i) => {
+      const inTaughtSet = isWordTaught(w.id);
+      const ex = getSafeNaturalLangExample(w, ageBand) ?? w.example;
+      const targetVi = ex?.vi || w.meaningVi;
+      // Bug 109: Ưu tiên đáp án nhiễu cùng unitId để tránh câu nhiễu lạc đề hoàn toàn
+      const sameUnitPool = allNaturalPool.filter((x) => x.unitId === w.unitId);
+      const dist = pickBalancedLangDistractors(
+        lang,
+        w,
+        sameUnitPool.length >= 4 ? sameUnitPool : readingPrimaryPool.length >= 4 ? readingPrimaryPool : safeWords,
+        allNaturalPool.length >= 4 ? allNaturalPool : safeWords,
+        3,
+        seed + 509 + i * 31,
+        {
+          keyFn: (x) => normKey((getSafeNaturalLangExample(x, ageBand) ?? x.example)?.vi || x.meaningVi),
+          avoidSenseOverlap: false,
+        },
+      );
+      out.push({
+        id: `mock-${lang}-r-${stage}-${i}`,
+        section: 'Đọc hiểu',
+        skillTagVi: 'Đọc hiểu câu',
+        sourceItemId: w.id,
+        inTaughtSet,
+        ...(inTaughtSet ? {} : { untaught: true }),
+        promptVi: 'Đọc câu sau và chọn ý nghĩa sát nhất:',
+        stimulus: ex?.target || w.text,
+        subStimulus:
+          lang === 'ja' && stage <= 2 && ex?.target && /[\u4E00-\u9FFF]/.test(ex.target)
+            ? ex.reading
+            : undefined,
+        speakText: ex?.target || w.text,
+        options: shuffleWithSeed(
+          [
+            { label: targetVi, value: w.id },
+            ...dist.map((o) => ({
+              label: (getSafeNaturalLangExample(o, ageBand) ?? o.example)?.vi || o.meaningVi,
+              value: o.id,
+            })),
+          ],
+          seed + 547 + i * 17,
+        ),
+        answer: w.id,
+        explainVi: `${ex?.target || w.text} → "${targetVi}"`,
+      });
+    });
+  }
 
   return out;
 }
@@ -875,7 +1002,16 @@ export function buildMockExamBlueprint(params: BuildMockExamParams): MockExamBlu
 
   const questions =
     params.lang === 'zh'
-      ? buildZhMockQuestions(params.stage, params.words, params.lessons ?? [], ageBand, seed, taughtWordSet, taughtPatternSet)
+      ? buildZhMockQuestions(
+          params.stage,
+          params.words,
+          params.lessons ?? [],
+          params.readings ?? [],
+          ageBand,
+          seed,
+          taughtWordSet,
+          taughtPatternSet,
+        )
       : buildLangMockQuestions(
           params.lang,
           params.stage,

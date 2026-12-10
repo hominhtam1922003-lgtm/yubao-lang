@@ -71,7 +71,7 @@ export function collectSpokenDemand(root = DEFAULT_ROOT) {
     }
     for (const rel of lang === 'en'
       ? ['src/data/lang/englishCourse.ts', 'src/data/lang/englishIpaData.ts']
-      : ['src/data/lang/japaneseCourse.ts', 'src/data/lang/japaneseKanaData.ts']) {
+      : ['src/data/lang/japaneseCourse.ts', 'src/data/lang/japaneseKanaData.ts', 'src/services/jaDurationDrill.ts']) {
       const abs = path.join(root, rel);
       if (!fs.existsSync(abs)) continue;
       const body = fs.readFileSync(abs, 'utf8');

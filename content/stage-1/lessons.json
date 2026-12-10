@@ -1791,9 +1791,9 @@
         "promptVi": "Đáp lại niềm nở rằng mình cũng rất vui:",
         "options": [
           {
-            "hanzi": "我很高兴认识你！",
-            "pinyin": "wǒ hěn gāo xìng rèn shi nǐ!",
-            "vi": "Mình rất vui được gặp bạn!",
+            "hanzi": "我也很高兴认识你！",
+            "pinyin": "wǒ yě hěn gāo xìng rèn shi nǐ!",
+            "vi": "Mình cũng rất vui được gặp bạn!",
             "correct": true
           },
           {
@@ -1809,9 +1809,9 @@
             "correct": false
           }
         ],
-        "expectedHanzi": "我很高兴认识你！",
+        "expectedHanzi": "我也很高兴认识你！",
         "npcAudio": "audio/female-be504ff854ed.mp3",
-        "replyAudio": "audio/male-24748570998a.mp3"
+        "replyAudio": "audio/male-b77b3ec82ed7.mp3"
       }
     ]
   },

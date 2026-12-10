@@ -428,7 +428,7 @@
           "小明"
         ],
         "answer": 0,
-        "explainVi": "Bài đọc viết: '她在公园里常常跳舞' (Cô ấy thường nhảy múa trong công viên - chỉ Tiểu Mỹ)."
+        "explainVi": "Bài đọc viết: '她喜欢在公园里跳舞。' (Cô ấy thích nhảy múa trong công viên — chỉ Tiểu Mỹ)."
       },
       {
         "id": "rq9-2",
@@ -439,7 +439,7 @@
           "Sai"
         ],
         "answer": 0,
-        "explainVi": "Trích dẫn câu Hán: '他下午常常去公园走路。'"
+        "explainVi": "Trích dẫn câu Hán: '他下午都去公园走路。'"
       },
       {
         "id": "rq9-3",
@@ -450,7 +450,7 @@
           "睡觉"
         ],
         "answer": 0,
-        "explainVi": "Trích dẫn câu Hán: '他周末常常去公园看书。'"
+        "explainVi": "Trích dẫn câu Hán: '他周末都去公园看书。'"
       }
     ],
     "audioFull": "audio/story-f07f0bb093e6.mp3",

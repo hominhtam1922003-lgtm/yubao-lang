@@ -4,6 +4,8 @@
  * `translate-to-target`), dịch câu (`translate-to-vi`), điền mẫu (`pattern-cloze`) và fallback trắc nghiệm.
  */
 import type { LangCode, LangVocabItem } from '../data/lang/langTypes';
+import { EN_SENTENCE_IPA_MAP } from '../data/lang/enSentenceIpaMap';
+import { formatEnIpaForAccent, type IpaAccentSystem } from '../data/lang/englishIpaData';
 
 const EN_COMMON_IPA: Record<string, string> = {
   i: '/aɪ/',
@@ -290,22 +292,119 @@ export function kanaToRomaji(raw: string): string {
 function stripEdgePunct(token: string): string {
   return String(token ?? '')
     .trim()
-    .replace(/^[“”"'(\[【「『¡¿]+|[“”"')\]】」』.,!?;:。、？！]+$/g, '')
+    .replace(/^[“”"'(\[【「『¡¿—–]+|[“”"')\]】」』.,!?;:。、？！—–]+$/g, '')
+    .replace(/\u2019/g, "'")
     .trim();
 }
 
-function lookupEnSingleWordIpa(rawWord: string, wordIndex: Map<string, LangVocabItem>): string {
+function appendIpaSuffix(baseIpa: string, suffixType: 's' | 'ed' | 'ing' | 'ly'): string {
+  const inner = baseIpa.trim().replace(/^\/|\/$/g, '');
+  if (!inner) return '';
+  if (suffixType === 'ing') return `/${inner}ɪŋ/`;
+  if (suffixType === 'ly') return `/${inner}li/`;
+  if (suffixType === 's') {
+    if (/(?:s|z|ʃ|ʒ|tʃ|dʒ)$/.test(inner)) return `/${inner}ɪz/`;
+    if (/(?:p|t|k|f|θ)$/.test(inner)) return `/${inner}s/`;
+    return `/${inner}z/`;
+  }
+  // ed
+  if (/(?:t|d)$/.test(inner)) return `/${inner}ɪd/`;
+  if (/(?:p|k|f|s|ʃ|tʃ|θ)$/.test(inner)) return `/${inner}t/`;
+  return `/${inner}d/`;
+}
+
+function lookupEnBaseIpa(lower: string, wordIndex: Map<string, LangVocabItem>): string {
+  const direct = wordIndex.get(lower);
+  if (direct?.phonetic) return direct.phonetic;
+  if (EN_COMMON_IPA[lower]) return EN_COMMON_IPA[lower];
+  if (EN_SENTENCE_IPA_MAP[lower]) return EN_SENTENCE_IPA_MAP[lower];
+  return '';
+}
+
+function lookupEnSingleWordIpa(
+  rawWord: string,
+  wordIndex: Map<string, LangVocabItem>,
+  accent: IpaAccentSystem = 'en-US',
+): string {
   const clean = stripEdgePunct(rawWord);
   if (!clean) return '';
   const lower = clean.toLowerCase();
-  const direct = wordIndex.get(lower) ?? wordIndex.get(clean);
-  if (direct?.phonetic) return direct.phonetic;
-  if (EN_COMMON_IPA[lower]) return EN_COMMON_IPA[lower];
-  // Thử dạng số ít đơn giản (-s / -es)
-  if (lower.endsWith('s') && lower.length > 3) {
+  const fmt = (ipa: string, wText = lower) => (ipa ? formatEnIpaForAccent(ipa, accent, wText) : '');
+
+  const direct = lookupEnBaseIpa(lower, wordIndex) || wordIndex.get(clean)?.phonetic || '';
+  if (direct) return fmt(direct, lower);
+
+  // Tách từ ghép nối gạch ngang / gạch chéo (vd: round-trip, check-out, A/B)
+  if (/[-/—–]/.test(lower)) {
+    const subParts = lower.split(/[-/—–]+/).filter(Boolean);
+    if (subParts.length > 1) {
+      const subMapped = subParts.map((p) => lookupEnSingleWordIpa(p, wordIndex, accent)).filter(Boolean);
+      if (subMapped.length === subParts.length) return subMapped.join(' ');
+    }
+  }
+
+  // Sở hữu cách 's / s'
+  if (lower.endsWith("'s") && lower.length > 2) {
+    const stem = lower.slice(0, -2);
+    const stemIpa = lookupEnBaseIpa(stem, wordIndex);
+    if (stemIpa) return fmt(appendIpaSuffix(stemIpa, 's'), lower);
+  }
+  if (lower.endsWith("'") && lower.length > 2) {
     const stem = lower.slice(0, -1);
-    const stemHit = wordIndex.get(stem)?.phonetic ?? EN_COMMON_IPA[stem];
-    if (stemHit) return stemHit;
+    const stemIpa = lookupEnBaseIpa(stem, wordIndex);
+    if (stemIpa) return fmt(stemIpa, stem);
+  }
+
+  // Số tự nhiên (vd 12, 405, 10%)
+  if (/^\d+%?$/.test(lower)) {
+    if (EN_SENTENCE_IPA_MAP[lower]) return fmt(EN_SENTENCE_IPA_MAP[lower], lower);
+    const digits = lower.replace('%', '').split('').map((d) => EN_SENTENCE_IPA_MAP[d] ?? '').filter(Boolean);
+    if (digits.length > 0) {
+      const joined = digits.join(' ') + (lower.endsWith('%') ? ' /pərˈsent/' : '');
+      return fmt(joined);
+    }
+  }
+
+  // Hậu tố hình thái phổ biến (-ies/-es/-s, -ied/-ed, -ing, -ly)
+  if (lower.endsWith('ies') && lower.length > 4) {
+    const stemIpa = lookupEnBaseIpa(lower.slice(0, -3) + 'y', wordIndex);
+    if (stemIpa) return fmt(appendIpaSuffix(stemIpa, 's'), lower);
+  }
+  if (lower.endsWith('es') && lower.length > 3) {
+    const stemIpa = lookupEnBaseIpa(lower.slice(0, -2), wordIndex) || lookupEnBaseIpa(lower.slice(0, -1), wordIndex);
+    if (stemIpa) return fmt(appendIpaSuffix(stemIpa, 's'), lower);
+  }
+  if (lower.endsWith('s') && lower.length > 2) {
+    const stemIpa = lookupEnBaseIpa(lower.slice(0, -1), wordIndex);
+    if (stemIpa) return fmt(appendIpaSuffix(stemIpa, 's'), lower);
+  }
+  if (lower.endsWith('ied') && lower.length > 4) {
+    const stemIpa = lookupEnBaseIpa(lower.slice(0, -3) + 'y', wordIndex);
+    if (stemIpa) return fmt(appendIpaSuffix(stemIpa, 'ed'), lower);
+  }
+  if (lower.endsWith('ed') && lower.length > 3) {
+    const b = lower.slice(0, -2);
+    const stemIpa =
+      lookupEnBaseIpa(b, wordIndex) ||
+      lookupEnBaseIpa(b + 'e', wordIndex) ||
+      (b.length > 2 && b[b.length - 1] === b[b.length - 2] ? lookupEnBaseIpa(b.slice(0, -1), wordIndex) : '');
+    if (stemIpa) return fmt(appendIpaSuffix(stemIpa, 'ed'), lower);
+  }
+  if (lower.endsWith('ing') && lower.length > 4) {
+    const b = lower.slice(0, -3);
+    const stemIpa =
+      lookupEnBaseIpa(b, wordIndex) ||
+      lookupEnBaseIpa(b + 'e', wordIndex) ||
+      (b.length > 2 && b[b.length - 1] === b[b.length - 2] ? lookupEnBaseIpa(b.slice(0, -1), wordIndex) : '');
+    if (stemIpa) return fmt(appendIpaSuffix(stemIpa, 'ing'), lower);
+  }
+  if (lower.endsWith('ly') && lower.length > 4) {
+    const b = lower.slice(0, -2);
+    const stemIpa =
+      lookupEnBaseIpa(b, wordIndex) ||
+      lookupEnBaseIpa(b + 'e', wordIndex) ||
+      (b.endsWith('i') ? lookupEnBaseIpa(b.slice(0, -1) + 'y', wordIndex) : '');
+    if (stemIpa) return fmt(appendIpaSuffix(stemIpa, 'ly'), lower);
   }
   return '';
 }
@@ -352,16 +451,17 @@ export function resolveLangTokenPhonetic(
   lang: LangCode,
   rawToken: string,
   wordIndex: Map<string, LangVocabItem>,
+  enAccent: IpaAccentSystem = 'en-US',
 ): string {
   const clean = stripEdgePunct(rawToken);
   if (!clean) return '';
 
   if (lang === 'en') {
-    const direct = lookupEnSingleWordIpa(clean, wordIndex);
+    const direct = lookupEnSingleWordIpa(clean, wordIndex, enAccent);
     if (direct) return direct;
-    const parts = clean.split(/\s+/).filter(Boolean);
+    const parts = clean.split(/[\s—–]+/).filter(Boolean);
     if (parts.length > 1) {
-      const mapped = parts.map((p) => lookupEnSingleWordIpa(p, wordIndex)).filter(Boolean);
+      const mapped = parts.map((p) => lookupEnSingleWordIpa(p, wordIndex, enAccent)).filter(Boolean);
       if (mapped.length > 0) return mapped.join(' ');
     }
     return '';
@@ -424,6 +524,7 @@ export function resolveLangSentencePhonetic(
   lang: LangCode,
   sentence: string | undefined,
   wordIndex: Map<string, LangVocabItem>,
+  enAccent: IpaAccentSystem = 'en-US',
 ): string {
   const clean = String(sentence ?? '').trim();
   if (!clean) return '';
@@ -431,7 +532,7 @@ export function resolveLangSentencePhonetic(
   // Bảo toàn ô trống dạng ___ hoặc ＿＿ trong khung pattern-cloze
   if (/[_＿]{2,}/.test(clean)) {
     const segments = clean.split(/[_＿]{2,}/);
-    const rendered = segments.map((seg) => resolveLangSentencePhonetic(lang, seg, wordIndex));
+    const rendered = segments.map((seg) => resolveLangSentencePhonetic(lang, seg, wordIndex, enAccent));
     if (rendered.some((s) => s.length > 0)) {
       return rendered
         .map((s) => s.trim())
@@ -443,8 +544,15 @@ export function resolveLangSentencePhonetic(
   }
 
   if (lang === 'en') {
-    const tokens = clean.split(/\s+/).filter(Boolean);
-    const out = tokens.map((tok) => lookupEnSingleWordIpa(tok, wordIndex)).filter(Boolean);
+    const tokens = clean.split(/[\s—–]+/).filter(Boolean);
+    const out = tokens
+      .map((tok) => {
+        const hit = lookupEnSingleWordIpa(tok, wordIndex, enAccent);
+        if (hit) return hit;
+        const stripped = stripEdgePunct(tok);
+        return stripped ? `[${stripped}]` : '';
+      })
+      .filter(Boolean);
     return out.join(' ');
   }
   // JA

@@ -632,15 +632,32 @@ export function diffHanziByChar(userHanzi: string, expectedHanzi: string): Hanzi
   };
 }
 
-/** Các biến thể chuẩn được duyệt (erhua Bắc Kinh ↔ phổ thông miền Nam — YL-033). */
+/** Các biến thể chuẩn được duyệt (erhua Bắc Kinh ↔ phổ thông miền Nam — YL-033 + Bug 114). */
 const APPROVED_ZH_EQUIVALENTS: ReadonlyArray<[RegExp, string]> = [
   [/哪儿/g, '哪里'],
   [/这儿/g, '这里'],
   [/那儿/g, '那里'],
+  [/有一点儿/g, '有一点'],
   [/一点儿/g, '一点'],
+  [/有点儿/g, '有点'],
+  [/快点儿/g, '快点'],
   [/一块儿/g, '一块'],
   [/好玩儿/g, '好玩'],
+  [/玩儿/g, '玩'],
   [/有空儿/g, '有空'],
+  [/空儿/g, '空'],
+  [/没事儿/g, '没事'],
+  [/面条儿/g, '面条'],
+  [/一下儿/g, '一下'],
+  [/一会儿/g, '一会'],
+  [/那会儿/g, '那会'],
+  [/不一会儿/g, '不一会'],
+  [/男孩儿/g, '男孩'],
+  [/女孩儿/g, '女孩'],
+  [/小孩儿/g, '小孩'],
+  [/笑话儿/g, '笑话'],
+  [/聊天儿/g, '聊天'],
+  [/画儿/g, '画'],
 ];
 
 function canonicalApprovedZh(s: string): string {

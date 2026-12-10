@@ -8,8 +8,8 @@
     "qa_max_rms_dbfs": -14.5,
     "qa_max_peak_dbfs": -0.1
   },
-  "total_files": 18223,
-  "normalized_files": 11071,
+  "total_files": 18247,
+  "normalized_files": 18247,
   "errors_count": 0,
   "before": {
     "active_rms_dbfs": {
@@ -308,7 +308,7 @@
         "spread_p95_p05": 1.81
       },
       "en": {
-        "count": 4645,
+        "count": 4660,
         "min": -19.2,
         "p05": -18.97,
         "median": -18.45,
@@ -319,7 +319,7 @@
         "spread_p95_p05": 1.05
       },
       "ja": {
-        "count": 5115,
+        "count": 5139,
         "min": -19.37,
         "p05": -18.53,
         "median": -18.43,

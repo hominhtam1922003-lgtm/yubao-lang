@@ -239,19 +239,44 @@ export function buildTopicMicroLessons(
   };
 
   if (topicId === 1 && effectiveCore.length >= 12) {
-    const oneChar = effectiveCore.filter((w) => w.hanzi.length === 1);
-    const twoChar = effectiveCore.filter((w) => w.hanzi.length === 2);
-    const threePlus = effectiveCore.filter((w) => w.hanzi.length >= 3);
+    // Bug 150: Bài mở đầu Chủ đề 1 "Chào hỏi" PHẢI dạy đúng từ chào hỏi cốt lõi (你好 · 谢谢 · 再见 · 早上好)
+    // trước khi mở các chặng chữ đơn nền tảng (你·我·好·吗 và nhóm từ nối câu 很·是·不·他 được gắn nhãn rõ nghĩa).
+    const GREETING_OPENERS = ['你好', '谢谢', '再见', '早上好'];
+    const greetingOpenerWords = GREETING_OPENERS.map((h) => effectiveCore.find((w) => w.hanzi === h)).filter(
+      (w): w is WordItem => Boolean(w),
+    );
+    const openerSet = new Set(greetingOpenerWords.map((w) => w.id));
+    const remainingCore = effectiveCore.filter((w) => !openerSet.has(w.id));
+
+    if (greetingOpenerWords.length >= 3) {
+      lessons.push({
+        lessonIndex: lessons.length + 1,
+        labelVi: 'Chào hỏi cơ bản (你好 · 谢谢 · 再见)',
+        words: greetingOpenerWords,
+        isCore: true,
+        groupKey: 'core',
+        groupTitleVi: 'Bậc 1 · Chào hỏi & Chữ đơn cốt lõi',
+      });
+    }
+
+    const oneChar = remainingCore.filter((w) => w.hanzi.length === 1);
+    const twoChar = remainingCore.filter((w) => w.hanzi.length === 2);
+    const threePlus = remainingCore.filter((w) => w.hanzi.length >= 3);
 
     const oneSlices = chunkWithTarget(oneChar, 4);
+    const oneLabels = [
+      'Chữ đơn ghép lời chào (你 · 我 · 好 · 吗)',
+      'Từ nối câu cơ bản (很 · 是 · 不 · 他)',
+      'Chữ đơn xưng hô & lịch sự',
+    ];
     oneSlices.forEach((chunk, idx) => {
       lessons.push({
         lessonIndex: lessons.length + 1,
-        labelVi: `Chữ đơn 1 chữ · Phần ${idx + 1}`,
+        labelVi: oneLabels[idx] ?? `Chữ đơn 1 chữ · Phần ${idx + 1}`,
         words: chunk,
         isCore: true,
         groupKey: 'core',
-        groupTitleVi: 'Bậc 1 · Chữ đơn (1 chữ)',
+        groupTitleVi: 'Bậc 1 · Chào hỏi & Chữ đơn cốt lõi',
       });
     });
 
@@ -1260,7 +1285,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
       number,
       { hanzi: string; pinyin: string; vi: string; tiles: string[]; tipVi: string }[]
     > = {
-      1: [
+      2: [
         {
           hanzi: '你好',
           pinyin: 'nǐ hǎo',
@@ -1276,7 +1301,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
           tipVi: '💡 Thêm trợ từ hỏi "吗" vào cuối "你好" là thành câu hỏi thăm 3 chữ "你好吗？"!',
         },
       ],
-      2: [
+      3: [
         {
           hanzi: '我很好',
           pinyin: 'wǒ hěn hǎo',
@@ -1292,7 +1317,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
           tipVi: '💡 Biến điệu chữ 不 trước thanh 4 (shì): viết bù shì nhưng đọc là bú shì!',
         },
       ],
-      3: [
+      4: [
         {
           hanzi: '您好',
           pinyin: 'nín hǎo',
@@ -1424,7 +1449,7 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
         id: `duo-rad-${radChallenge.char}`,
         kind: 'radical-build',
         badge: 'Cấu tạo chữ · Bộ thủ',
-        promptVi: `Chọn bộ thủ chỉ nghĩa ghép với "${radChallenge.otherPart}" để tạo chữ "${radChallenge.char}" (${radChallenge.meaningVi}):`,
+        promptVi: `Chọn bộ thủ chỉ nghĩa ghép với "${radChallenge.otherPart}" để tạo chữ có nghĩa "${radChallenge.meaningVi}":`,
         hanzi: radChallenge.char,
         pinyin: radChallenge.pinyin,
         meaningVi: radChallenge.meaningVi,
@@ -2235,7 +2260,7 @@ export function buildComponentSession(params: {
         id: `comp-rad-${rc.char}`,
         kind: 'radical-build',
         badge: 'Cấu tạo chữ · Ghép bộ thủ',
-        promptVi: `Chọn bộ thủ chỉ nghĩa ghép với "${rc.otherPart}" để tạo chữ "${rc.char}" (${rc.meaningVi}):`,
+        promptVi: `Chọn bộ thủ chỉ nghĩa ghép với "${rc.otherPart}" để tạo chữ có nghĩa "${rc.meaningVi}":`,
         hanzi: rc.char,
         pinyin: rc.pinyin,
         meaningVi: rc.meaningVi,

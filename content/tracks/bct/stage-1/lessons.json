@@ -533,6 +533,7 @@
     },
     "cultureTipVi": "Trao và nhận danh thiếp bằng hai tay, đọc lướt tên và chức vụ của đối tác rồi mới cất. Gọi đối tác bằng chức vụ (经理) được coi là tôn trọng hơn gọi tên riêng.",
     "newWords": [
+      "w-bc-t0-27",
       "w-bc-t1-1",
       "w-bc-t1-2",
       "w-bc-t1-3",
@@ -1008,6 +1009,7 @@
     "xp": 25,
     "coinReward": 30,
     "newWords": [
+      "w-bc-t0-27",
       "w-bc-t1-1",
       "w-bc-t1-2",
       "w-bc-t1-3",
@@ -1213,6 +1215,7 @@
     "xp": 25,
     "coinReward": 30,
     "newWords": [
+      "w-bc-t0-27",
       "w-bc-t1-1",
       "w-bc-t1-2",
       "w-bc-t1-3",
@@ -1331,6 +1334,8 @@
     },
     "cultureTipVi": "Khi nghe đối tác giới thiệu công ty, hãy ghi lại ba con số: năm thành lập, quy mô và sản phẩm chính. Hỏi lại một câu về sản phẩm cho thấy bạn thật sự quan tâm.",
     "newWords": [
+      "w-bc-t0-1",
+      "w-bc-t0-28",
       "w-bc-t2-1",
       "w-bc-t2-2",
       "w-bc-t2-3",
@@ -1807,6 +1812,8 @@
     "xp": 25,
     "coinReward": 30,
     "newWords": [
+      "w-bc-t0-1",
+      "w-bc-t0-28",
       "w-bc-t2-1",
       "w-bc-t2-2",
       "w-bc-t2-3",
@@ -2011,6 +2018,8 @@
     "xp": 25,
     "coinReward": 30,
     "newWords": [
+      "w-bc-t0-1",
+      "w-bc-t0-28",
       "w-bc-t2-1",
       "w-bc-t2-2",
       "w-bc-t2-3",
@@ -2133,6 +2142,7 @@
     },
     "cultureTipVi": "Ở Trung Quốc, báo giá lần đầu hiếm khi là giá cuối. Hỏi ưu đãi theo số lượng và xin xem catalogue giá là cách mặc cả lịch sự, chuyên nghiệp — tránh trả giá miệng không căn cứ.",
     "newWords": [
+      "w-bc-t0-12",
       "w-bc-t3-1",
       "w-bc-t3-2",
       "w-bc-t3-3",
@@ -2610,6 +2620,7 @@
     "xp": 25,
     "coinReward": 30,
     "newWords": [
+      "w-bc-t0-12",
       "w-bc-t3-1",
       "w-bc-t3-2",
       "w-bc-t3-3",
@@ -2816,6 +2827,7 @@
     "xp": 25,
     "coinReward": 30,
     "newWords": [
+      "w-bc-t0-12",
       "w-bc-t3-1",
       "w-bc-t3-2",
       "w-bc-t3-3",
@@ -2933,6 +2945,7 @@
     },
     "cultureTipVi": "Người làm thương mại Trung Quốc rất coi trọng việc xác nhận bằng văn bản trước khi ký. Đọc lại từng mục trong đơn và gật đầu xác nhận là dấu hiệu của một đối tác đáng tin cậy.",
     "newWords": [
+      "w-bc-t0-4",
       "w-bc-t4-1",
       "w-bc-t4-2",
       "w-bc-t4-3",
@@ -3404,6 +3417,7 @@
     "xp": 25,
     "coinReward": 30,
     "newWords": [
+      "w-bc-t0-4",
       "w-bc-t4-1",
       "w-bc-t4-2",
       "w-bc-t4-3",
@@ -3611,6 +3625,7 @@
     "xp": 25,
     "coinReward": 30,
     "newWords": [
+      "w-bc-t0-4",
       "w-bc-t4-1",
       "w-bc-t4-2",
       "w-bc-t4-3",
@@ -4468,7 +4483,7 @@
     "id": "bc-t6-giao-tiep",
     "stage": 1,
     "topicId": 6,
-    "title": "Điện thoại & email công việc",
+    "title": "Email & thư từ công việc",
     "type": "giao-tiep",
     "xp": 30,
     "coinReward": 42,
@@ -4990,7 +5005,7 @@
     "id": "bc-t6-nghe",
     "stage": 1,
     "topicId": 6,
-    "title": "Nghe: Điện thoại & email công việc",
+    "title": "Nghe: Email & thư từ công việc",
     "type": "nghe",
     "xp": 25,
     "coinReward": 30,
@@ -5190,7 +5205,7 @@
     "id": "bc-t6-viet",
     "stage": 1,
     "topicId": 6,
-    "title": "Viết: Điện thoại & email công việc",
+    "title": "Viết: Email & thư từ công việc",
     "type": "viet",
     "xp": 25,
     "coinReward": 30,

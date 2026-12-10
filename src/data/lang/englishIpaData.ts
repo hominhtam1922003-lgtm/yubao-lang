@@ -225,6 +225,131 @@ export function buildUnambiguousIpaQuizOptions(
   };
 }
 
+/**
+ * Bảng quy đổi nhanh các từ phổ biến có sự khác biệt rõ giữa Anh–Mỹ (GenAm) và Anh–Anh (RP) — Bug 130.
+ * Ký hiệu IPA Anh–Anh `ɒ` chỉ đặt tập trung trong tệp này (tuân thủ cổng DT2-018 / MỚI-12A).
+ */
+const UK_WORD_IPA_OVERRIDES: Readonly<Record<string, string>> = {
+  after: '/ˈɑːftə/',
+  afternoon: '/ˌɑːftəˈnuːn/',
+  answer: '/ˈɑːnsə/',
+  ask: '/ɑːsk/',
+  banana: '/bəˈnɑːnə/',
+  bath: '/bɑːθ/',
+  because: '/bɪˈkɒz/',
+  bird: '/bɜːd/',
+  block: '/blɒk/',
+  bottle: '/ˈbɒtəl/',
+  box: '/bɒks/',
+  "can't": '/kɑːnt/',
+  car: '/kɑː/',
+  chair: '/tʃeə/',
+  chance: '/tʃɑːns/',
+  class: '/klɑːs/',
+  clock: '/klɒk/',
+  coffee: '/ˈkɒfi/',
+  cost: '/kɒst/',
+  dance: '/dɑːns/',
+  doctor: '/ˈdɒktə/',
+  dog: '/dɒɡ/',
+  door: '/dɔː/',
+  drop: '/drɒp/',
+  due: '/djuː/',
+  duty: '/ˈdjuːti/',
+  example: '/ɪɡˈzɑːmpəl/',
+  fast: '/fɑːst/',
+  glass: '/ɡlɑːs/',
+  go: '/ɡəʊ/',
+  got: '/ɡɒt/',
+  half: '/hɑːf/',
+  hello: '/həˈləʊ/',
+  here: '/hɪə/',
+  holiday: '/ˈhɒlədeɪ/',
+  hospital: '/ˈhɒspɪtəl/',
+  hot: '/hɒt/',
+  hotel: '/həʊˈtel/',
+  job: '/dʒɒb/',
+  last: '/lɑːst/',
+  lock: '/lɒk/',
+  lost: '/lɒst/',
+  lot: '/lɒt/',
+  modern: '/ˈmɒdən/',
+  new: '/njuː/',
+  no: '/nəʊ/',
+  not: '/nɒt/',
+  offer: '/ˈɒfə/',
+  office: '/ˈɒfɪs/',
+  on: '/ɒn/',
+  pass: '/pɑːs/',
+  passport: '/ˈpɑːspɔːt/',
+  path: '/pɑːθ/',
+  plant: '/plɑːnt/',
+  popular: '/ˈpɒpjələ/',
+  possible: '/ˈpɒsəbəl/',
+  pot: '/pɒt/',
+  problem: '/ˈprɒbləm/',
+  product: '/ˈprɒdʌkt/',
+  project: '/ˈprɒdʒekt/',
+  rock: '/rɒk/',
+  schedule: '/ˈʃedjuːl/',
+  shop: '/ʃɒp/',
+  so: '/səʊ/',
+  sock: '/sɒk/',
+  song: '/sɒŋ/',
+  sorry: '/ˈsɒri/',
+  stop: '/stɒp/',
+  student: '/ˈstjuːdənt/',
+  tomato: '/təˈmɑːtəʊ/',
+  tomorrow: '/təˈmɒrəʊ/',
+  top: '/tɒp/',
+  tour: '/tʊə/',
+  tuesday: '/ˈtjuːzdeɪ/',
+  want: '/wɒnt/',
+  wash: '/wɒʃ/',
+  watch: '/wɒtʃ/',
+  water: '/ˈwɔːtə/',
+  what: '/wɒt/',
+};
+
+function convertSingleGenAmIpaToUkRp(rawIpa: string, wordText?: string): string {
+  const cleanWord = (wordText ?? '').trim().toLowerCase().replace(/^[^a-z']+|[^a-z']+$/g, '');
+  if (cleanWord && UK_WORD_IPA_OVERRIDES[cleanWord]) {
+    return UK_WORD_IPA_OVERRIDES[cleanWord];
+  }
+  let out = rawIpa.trim();
+  if (!out) return out;
+  // 1. Diphthong GOAT: /oʊ/ -> /əʊ/
+  out = out.replace(/oʊ/g, 'əʊ');
+  // 2. Non-rhotic coda /r/ (chỉ bỏ /r/ ở cuối âm tiết/từ hoặc trước phụ âm, giữ nguyên /r/ trước nguyên âm)
+  const codaFollow = '(?![aeiɪuʊoɔɒəɜʌæɛ])';
+  out = out.replace(new RegExp(`ɪr${codaFollow}`, 'g'), 'ɪə');
+  out = out.replace(new RegExp(`er${codaFollow}`, 'g'), 'eə');
+  out = out.replace(new RegExp(`ʊr${codaFollow}`, 'g'), 'ʊə');
+  out = out.replace(new RegExp(`ɜːr${codaFollow}`, 'g'), 'ɜː');
+  out = out.replace(new RegExp(`ɑːr${codaFollow}`, 'g'), 'ɑː');
+  out = out.replace(new RegExp(`ɔːr${codaFollow}`, 'g'), 'ɔː');
+  out = out.replace(new RegExp(`ər${codaFollow}`, 'g'), 'ə');
+  return out;
+}
+
+/**
+ * Chuẩn hoá chuỗi phiên âm IPA tiếng Anh khớp đúng hệ giọng đang chọn (`en-US` GenAm hoặc `en-GB` RP) — Bug 130.
+ * Khi đang chọn Giọng UK (`en-GB`), tự động chuyển các nét GenAm (/oʊ/, rhotic /-ər, -ɑːr, -ɔːr, -ɜːr/ & từ LOT/BATH phổ biến) sang RP.
+ */
+export function formatEnIpaForAccent(ipa: string, accent: IpaAccentSystem, wordText?: string): string {
+  const clean = String(ipa ?? '').trim();
+  if (!clean || accent !== 'en-GB') return clean;
+  if (wordText && !/\s/.test(wordText.trim())) {
+    return convertSingleGenAmIpaToUkRp(clean, wordText);
+  }
+  const ipaParts = clean.split(/\s+/);
+  const wordParts = wordText ? wordText.trim().split(/\s+/) : [];
+  if (wordParts.length === ipaParts.length && wordParts.length > 1) {
+    return ipaParts.map((part, i) => convertSingleGenAmIpaToUkRp(part, wordParts[i])).join(' ');
+  }
+  return ipaParts.map((part) => convertSingleGenAmIpaToUkRp(part)).join(' ');
+}
+
 export interface VietnameseEnglishTrap {
   id: string;
   title: string;
@@ -235,8 +360,8 @@ export interface VietnameseEnglishTrap {
 export const VIETNAMESE_EN_TRAPS: VietnameseEnglishTrap[] = [
   {
     id: 'ending-sounds',
-    title: '1. Nuốt âm cuối (-s, -t, -d, -k, -p)',
-    tipVi: 'Tiếng Việt không bật phụ âm cuối, nhưng tiếng Anh bỏ âm cuối sẽ thành từ hoàn toàn khác!',
+    title: '1. Nuốt âm cuối (5 họ phụ âm: /-t,-d/ · /-k,-g/ · /-p,-b/ · /-s,-z,-ʃ,-ʒ,-tʃ/ · /-f,-v,-θ,-ð/)',
+    tipVi: 'Tiếng Việt không bật phụ âm cuối, nhưng tiếng Anh bỏ âm cuối sẽ thành từ hoàn toàn khác — luyện sâu hơn ở tab 5. Giữ âm cuối!',
     pairs: [
       { a: 'nice', aIpa: '/naɪs/', aVi: 'tốt đẹp', b: 'night', bIpa: '/naɪt/', bVi: 'ban đêm' },
       { a: 'rice', aIpa: '/raɪs/', aVi: 'cơm / gạo', b: 'right', bIpa: '/raɪt/', bVi: 'đúng / bên phải' },
@@ -291,10 +416,36 @@ export const ENGLISH_CORE_TENSES: EnglishTenseCard[] = [
   { name: 'Hiện tại hoàn thành (Present Perfect)', formula: 'S + have/has + V3', whenVi: 'Kinh nghiệm sống, việc kéo dài đến hiện tại', example: 'I have lived here for three years.', exampleVi: 'Tôi đã sống ở đây được ba năm.' },
   { name: 'Tương lai gần (Be going to)', formula: 'S + am/is/are + going to + V', whenVi: 'Kế hoạch đã dự định từ trước', example: 'We are going to travel to Kyoto.', exampleVi: 'Chúng tôi dự định sẽ đi du lịch Kyoto.' },
   { name: 'Tương lai đơn (Will)', formula: 'S + will + V', whenVi: 'Quyết định tức thì, lời hứa, dự đoán', example: 'I will send you the report tonight.', exampleVi: 'Tối nay tôi sẽ gửi bạn bản báo cáo.' },
-  { name: 'Điều kiện loại 1 & 2', formula: 'If + V(ht), will V · If + V2, would V', whenVi: 'Giả thiết có thật (loại 1) & không thật/lịch sự (loại 2)', example: 'If we had more time, we would stay longer.', exampleVi: 'Nếu có thêm thời gian, chúng tôi sẽ ở lại lâu hơn.' },
+  { name: 'Quá khứ hoàn thành (Past Perfect)', formula: 'S + had + V3', whenVi: 'Hành động đã hoàn tất trước một mốc hoặc hành động khác trong quá khứ', example: 'She had finished her homework before dinner.', exampleVi: 'Cô ấy đã làm xong bài tập về nhà trước bữa tối.' },
 ];
 
-export const ENGLISH_IRREGULAR_VERBS: { v1: string; v2: string; v3: string; vi: string }[] = [
+export interface EnglishConditionalCard {
+  name: string;
+  formula: string;
+  whenVi: string;
+  example: string;
+  exampleVi: string;
+}
+
+/**
+ * 4 loại Câu điều kiện (Conditionals) tách riêng khỏi bảng 8 Thì — Bug 106 (câu điều kiện là cấu trúc giả thiết, không phải một "thì").
+ */
+export const ENGLISH_CONDITIONALS: EnglishConditionalCard[] = [
+  { name: 'Điều kiện loại 0 (Zero Conditional)', formula: 'If + Hiện tại đơn, Hiện tại đơn', whenVi: 'Sự thật hiển nhiên, quy luật tự nhiên hoặc thói quen luôn đúng', example: 'If you heat ice, it melts.', exampleVi: 'Nếu bạn đun nóng đá, nó sẽ tan chảy.' },
+  { name: 'Điều kiện loại 1 (First Conditional)', formula: 'If + Hiện tại đơn, will / can + V', whenVi: 'Giả thiết có thật, có khả năng xảy ra ở hiện tại hoặc tương lai', example: 'If it rains tomorrow, we will stay home.', exampleVi: 'Nếu ngày mai trời mưa, chúng tôi sẽ ở nhà.' },
+  { name: 'Điều kiện loại 2 (Second Conditional)', formula: 'If + Quá khứ đơn (V2 / were), would + V', whenVi: 'Giả thiết không có thật ở hiện tại hoặc lời khuyên lịch sự', example: 'If we had more time, we would stay longer.', exampleVi: 'Nếu có thêm thời gian, chúng tôi sẽ ở lại lâu hơn.' },
+  { name: 'Điều kiện loại 3 (Third Conditional)', formula: 'If + had + V3, would have + V3', whenVi: 'Giả thiết trái với quá khứ, diễn tả sự tiếc nuối việc đã xảy ra', example: 'If I had left earlier, I would have caught the train.', exampleVi: 'Nếu tôi rời đi sớm hơn, tôi đã kịp chuyến tàu rồi.' },
+];
+
+export interface EnglishIrregularVerbItem {
+  v1: string;
+  v2: string;
+  v3: string;
+  vi: string;
+  accentNoteVi?: string;
+}
+
+export const ENGLISH_IRREGULAR_VERBS: EnglishIrregularVerbItem[] = [
   { v1: 'be', v2: 'was / were', v3: 'been', vi: 'thì / là / ở' },
   { v1: 'go', v2: 'went', v3: 'gone', vi: 'đi' },
   { v1: 'see', v2: 'saw', v3: 'seen', vi: 'nhìn thấy' },
@@ -302,18 +453,28 @@ export const ENGLISH_IRREGULAR_VERBS: { v1: string; v2: string; v3: string; vi: 
   { v1: 'take', v2: 'took', v3: 'taken', vi: 'cầm / lấy / bắt xe' },
   { v1: 'make', v2: 'made', v3: 'made', vi: 'làm / tạo ra' },
   { v1: 'give', v2: 'gave', v3: 'given', vi: 'đưa / tặng' },
-  { v1: 'get', v2: 'got', v3: 'gotten / got', vi: 'nhận / trở nên' },
+  { v1: 'get', v2: 'got', v3: 'gotten (US) / got (UK)', vi: 'nhận / trở nên', accentNoteVi: 'Anh–Mỹ: gotten · Anh–Anh: got' },
   { v1: 'know', v2: 'knew', v3: 'known', vi: 'biết' },
   { v1: 'think', v2: 'thought', v3: 'thought', vi: 'suy nghĩ' },
   { v1: 'speak', v2: 'spoke', v3: 'spoken', vi: 'nói (ngôn ngữ)' },
   { v1: 'write', v2: 'wrote', v3: 'written', vi: 'viết' },
-  { v1: 'read', v2: 'read (/red/)', v3: 'read (/red/)', vi: 'đọc' },
-  { v1: 'eat', v2: 'ate', v3: 'eaten', vi: 'ăn' },
+  { v1: 'read', v2: 'read (/red/)', v3: 'read (/red/)', vi: 'đọc', accentNoteVi: 'Viết giống V1 (/riːd/) nhưng đọc /red/ ở V2/V3' },
+  { v1: 'eat', v2: 'ate', v3: 'eaten', vi: 'ăn', accentNoteVi: 'V2 "ate": Mỹ /eɪt/ · Anh /et/ hoặc /eɪt/' },
   { v1: 'drink', v2: 'drank', v3: 'drunk', vi: 'uống' },
   { v1: 'buy', v2: 'bought', v3: 'bought', vi: 'mua' },
   { v1: 'find', v2: 'found', v3: 'found', vi: 'tìm thấy' },
   { v1: 'meet', v2: 'met', v3: 'met', vi: 'gặp gỡ' },
   { v1: 'choose', v2: 'chose', v3: 'chosen', vi: 'chọn lựa' },
   { v1: 'begin', v2: 'began', v3: 'begun', vi: 'bắt đầu' },
+];
+
+/** Ghi chú khác biệt Anh–Mỹ (US) vs Anh–Anh (UK) ở nhóm động từ bất quy tắc phổ biến — Bug 116. */
+export const ENGLISH_IRREGULAR_US_UK_NOTES: ReadonlyArray<{ verb: string; us: string; uk: string; vi: string }> = [
+  { verb: 'get', us: 'got · gotten', uk: 'got · got', vi: 'nhận / có được' },
+  { verb: 'learn', us: 'learned · learned', uk: 'learnt / learned', vi: 'học' },
+  { verb: 'burn', us: 'burned · burned', uk: 'burnt / burned', vi: 'đốt / cháy' },
+  { verb: 'dream', us: 'dreamed · dreamed', uk: 'dreamt / dreamed', vi: 'mơ' },
+  { verb: 'spell', us: 'spelled · spelled', uk: 'spelt / spelled', vi: 'đánh vần' },
+  { verb: 'dive', us: 'dove · dived', uk: 'dived · dived', vi: 'lặn' },
 ];
 

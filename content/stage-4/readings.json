@@ -488,13 +488,13 @@
         "type": "mcq",
         "q": "Yubao đề xuất mở hoạt động gì tại Lễ hội văn hóa mùa thu?",
         "options": [
-          "Góc trải nghiệm văn hóa trà Việt-Trung",
+          "Trạm trải nghiệm văn hóa trà Việt-Trung",
           "Giải chạy bộ công viên",
           "Rạp chiếu phim ngoài trời",
           "Quầy bán sách cũ"
         ],
         "answer": 0,
-        "explainVi": "Yubao nêu quan điểm: '他认为可以办一个中越茶文化体验角'."
+        "explainVi": "Yubao nêu quan điểm: '他认为可以办一个中越茶文化体验站'."
       },
       {
         "id": "q-r25-2",

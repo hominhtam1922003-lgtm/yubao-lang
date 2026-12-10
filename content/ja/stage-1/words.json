@@ -3105,7 +3105,6 @@
         "reading": "あ、おなかがすきました！",
         "vi": "Ôi, tôi đói bụng quá rồi!"
       },
-      "hanViet": "Phúc Không",
       "examples": [
         {
           "target": "あ、お腹が空きました！",
@@ -4317,7 +4316,6 @@
         "reading": "ははとかいものにいきます。",
         "vi": "Tôi đi mua sắm cùng mẹ."
       },
-      "hanViet": "Mãi Vật",
       "examples": [
         {
           "target": "母と買い物に行きます。",
@@ -5923,7 +5921,6 @@
         "reading": "にほんのきせつがだいすきです。",
         "vi": "Tôi rất yêu các mùa ở Nhật."
       },
-      "hanViet": "Đại Hảo",
       "examples": [
         {
           "target": "日本の季節が大好きです。",
@@ -6192,7 +6189,6 @@
         "reading": "きいろいはながさいています。",
         "vi": "Những bông hoa màu vàng đang nở."
       },
-      "hanViet": "Hoàng Sắc",
       "examples": [
         {
           "target": "黄色い花が咲いています。",
@@ -6899,7 +6895,6 @@
           "vi": "Tôi tình cờ gặp người quen trước nhà ga."
         }
       ],
-      "hanViet": "Tri Hợp",
       "ageBand": "7-11"
     },
     {
@@ -6926,7 +6921,6 @@
           "vi": "Cách gọi người thân trong gia đình khác nhau tùy từng nước."
         }
       ],
-      "hanViet": "Hô Phương",
       "ageBand": "7-11"
     },
     {
@@ -6953,7 +6947,6 @@
           "vi": "Hãy nói chuyện bằng lời lẽ lịch sự với người lớn tuổi hơn."
         }
       ],
-      "hanViet": "Đinh Ninh Ngôn Diệp",
       "ageBand": "7-11"
     },
     {
@@ -7223,7 +7216,6 @@
           "vi": "Tan làm tôi đi ăn gà xiên nướng cùng bạn bè."
         }
       ],
-      "hanViet": "Thiêu Điểu",
       "ageBand": "7-11"
     },
     {
@@ -7250,7 +7242,6 @@
           "vi": "Tôi làm bánh xèo Nhật nhiều bắp cải ngay tại nhà."
         }
       ],
-      "hanViet": "Hảo Thiêu",
       "ageBand": "7-11"
     },
     {
@@ -7545,7 +7536,6 @@
           "vi": "Vì đói bụng nên tôi gọi một suất mì soba cỡ lớn."
         }
       ],
-      "hanViet": "Đại Thịnh",
       "ageBand": "7-11"
     },
     {
@@ -7598,7 +7588,6 @@
           "vi": "Quán này có bán cơm hộp mang về."
         }
       ],
-      "hanViet": "Trì Quy",
       "ageBand": "7-11"
     },
     {
@@ -8137,7 +8126,6 @@
           "vi": "Chiều tối tôi đến thì loại bánh phiên bản giới hạn đã bán sạch."
         }
       ],
-      "hanViet": "Mại Thiết",
       "ageBand": "7-11"
     },
     {
@@ -8273,7 +8261,7 @@
         }
       ],
       "hanViet": "Thông Phán",
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u3-b70",
@@ -8300,7 +8288,7 @@
         }
       ],
       "hanViet": "Doanh Nghiệp Thời Gian",
-      "ageBand": "7-11"
+      "ageBand": "12+"
     },
     {
       "id": "ja-u3-b71",
@@ -8407,7 +8395,6 @@
           "vi": "Ngày chốt sao kê thẻ là ngày mười lăm hằng tháng."
         }
       ],
-      "hanViet": "Đế Nhật",
       "ageBand": "7-11"
     },
     {
@@ -8999,7 +8986,6 @@
           "vi": "Hộp cơm mẹ tự tay làm là ngon nhất thế giới."
         }
       ],
-      "hanViet": "Thủ Tác",
       "ageBand": "7-11"
     },
     {
@@ -9026,7 +9012,6 @@
           "vi": "Tôi thích nghe ông kể những chuyện kỷ niệm ngày xưa."
         }
       ],
-      "hanViet": "Tư Xuất Thoại",
       "ageBand": "7-11"
     },
     {

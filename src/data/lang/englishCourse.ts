@@ -17,6 +17,8 @@ const EN_ADULT_COMMERCIAL_RE =
   /\b(?:price|cheap|expensive|buy|pay|cash|discount|size|receipt|coffee|cafe|waiter|menu|bill|order|tip|salary|interview|negotiate|contract|meeting|deadline|office|company|colleague|manager|airport|hotel|passport|visa|boarding|subway|ticket|rent|apartment)\b/i;
 
 function inferEnCourseAgeBand(unitId: number, text: string): AgeBand {
+  // Bug 138: Unit 5 (Sân bay/Khách sạn) và Unit 9–16 (Công sở/Đàm phán/Phỏng vấn) gắn từ 12+ trở lên
+  if (unitId === 5 || unitId === 9 || unitId === 10 || unitId === 13 || unitId === 16) return '12+';
   if (unitId >= 9) return '12+';
   if (unitId >= 5) return '7-11';
   const norm = text.trim().toLowerCase();
@@ -399,6 +401,7 @@ const ENGLISH_UNITS: LangUnit[] = [
         { speaker: 'Huy', target: 'Yes, how much is this blue jacket?', vi: 'Có ạ, chiếc áo khoác xanh này bao nhiêu tiền?' },
         { speaker: 'Clerk', target: 'It is forty pounds, and there is a ten percent discount today.', vi: 'Giá 40 bảng, và hôm nay đang giảm giá 10%.' },
         { speaker: 'Huy', target: 'Great! Do you have medium size? Can I pay by card?', vi: 'Tuyệt quá! Có cỡ vừa không? Tôi trả bằng thẻ được chứ?' },
+        { speaker: 'Clerk', target: 'Yes, we have medium size, and card payment is welcome. With the ten percent discount, it is thirty-six pounds.', vi: 'Có ạ, chúng tôi có cỡ vừa và nhận thanh toán bằng thẻ. Sau khi giảm 10%, giá là 36 bảng.' },
       ],
       questions: [
         {
@@ -415,14 +418,14 @@ const ENGLISH_UNITS: LangUnit[] = [
       title: 'Radio Tập 4 · Hẹn giờ và thanh toán',
       subtitleVi: 'Luyện nghe số giờ và cách hỏi thanh toán',
       tracks: [
-        { speaker: 'Clerk', target: 'Your total is twenty-five dollars.', vi: 'Tổng cộng của bạn là 25 đô la.' },
+        { speaker: 'Clerk', target: 'After the ten percent discount, your total is thirty-six pounds.', vi: 'Sau khi giảm 10%, tổng cộng của bạn là 36 bảng.' },
         { speaker: 'An', target: 'Can I pay by card, or only cash?', vi: 'Tôi trả bằng thẻ được không, hay chỉ tiền mặt?' },
         { speaker: 'Clerk', target: 'Both are fine! Here is your receipt.', vi: 'Cả hai đều được! Biên lai của bạn đây.' },
       ],
       roleplay: [
         {
-          npcTarget: 'This sweater is fifty dollars. Would you like to try it on?',
-          npcVi: 'Chiếc áo len này 50 đô la. Bạn có muốn mặc thử không?',
+          npcTarget: 'This sweater is thirty pounds. Would you like to try it on?',
+          npcVi: 'Chiếc áo len này 30 bảng. Bạn có muốn mặc thử không?',
           promptVi: 'Hỏi cửa hàng có cỡ vừa (medium size) không:',
           options: [
             { target: 'Yes, do you have this in medium size?', vi: 'Vâng, bạn có cái này cỡ vừa không?', correct: true },
@@ -490,6 +493,7 @@ const ENGLISH_UNITS: LangUnit[] = [
         { speaker: 'Lan', target: 'Hello, I have a reservation under the name Lan Nguyen.', vi: 'Xin chào, tôi có đặt phòng dưới tên Lan Nguyễn.' },
         { speaker: 'Receptionist', target: 'Could I see your passport, please? Great, you are in Room 405.', vi: 'Cho tôi xem hộ chiếu được không? Tuyệt, phòng của bạn là 405.' },
         { speaker: 'Lan', target: 'Thank you! What time is breakfast and check-out tomorrow?', vi: 'Cảm ơn! Ngày mai bữa sáng và giờ trả phòng lúc mấy giờ ạ?' },
+        { speaker: 'Receptionist', target: 'Breakfast is served from seven to ten a.m., and check-out is at twelve noon. Enjoy your stay!', vi: 'Bữa sáng phục vụ từ 7 đến 10 giờ sáng, còn giờ trả phòng là 12 giờ trưa. Chúc bạn có kỳ nghỉ vui vẻ!' },
       ],
       questions: [
         {
@@ -517,7 +521,7 @@ const ENGLISH_UNITS: LangUnit[] = [
           promptVi: 'Xác nhận bạn có đặt phòng trước:',
           options: [
             { target: 'Yes, I have a reservation under my name.', vi: 'Có, tôi có đặt phòng dưới tên mình.', correct: true },
-            { target: 'The flight is delicious.', vi: 'Chuyến bay rất ngon.', correct: false },
+            { target: 'No, I already checked out this morning.', vi: 'Không, tôi đã trả phòng từ sáng nay rồi.', correct: false },
           ],
         },
       ],
@@ -880,7 +884,7 @@ const ENGLISH_UNITS: LangUnit[] = [
           promptVi: 'Nói bạn đã kiểm tra lịch và 3 giờ rất phù hợp:',
           options: [
             { target: 'I checked my schedule, and three o\'clock works well for me.', vi: 'Tôi đã xem lịch, 3 giờ rất ổn với tôi.', correct: true },
-            { target: 'The umbrella is cheap.', vi: 'Cái ô này rẻ.', correct: false },
+            { target: 'Sorry, I have another meeting at three o\'clock.', vi: 'Xin lỗi, tôi có cuộc họp khác lúc 3 giờ.', correct: false },
           ],
         },
       ],

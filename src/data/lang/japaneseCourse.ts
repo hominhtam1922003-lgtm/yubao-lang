@@ -34,18 +34,28 @@ function inferJaCourseAgeBand(unitId: number, text: string): AgeBand {
 }
 
 function makeJaWords(unitId: number, rows: JRow[]): LangVocabItem[] {
-  return rows.map(([text, reading, romaji, meaningVi, exJa, exReading, exVi, hanViet, noteVi], idx) => ({
-    id: `ja-u${unitId}-w${idx + 1}`,
-    unitId,
-    text,
-    reading,
-    phonetic: romaji,
-    hanViet,
-    meaningVi,
-    noteVi,
-    ageBand: inferJaCourseAgeBand(unitId, text),
-    example: { target: exJa, reading: exReading, vi: exVi },
-  }));
+  return rows.map(([text, reading, romaji, meaningVi, exJa, exReading, exVi, hanViet, noteVi], idx) => {
+    const item: LangVocabItem = {
+      id: `ja-u${unitId}-w${idx + 1}`,
+      unitId,
+      text,
+      reading,
+      phonetic: romaji,
+      hanViet,
+      meaningVi,
+      noteVi,
+      ageBand: inferJaCourseAgeBand(unitId, text),
+      example: { target: exJa, reading: exReading, vi: exVi },
+    };
+    if (text === 'いらっしゃる') {
+      item.examples = [
+        { target: '社長は今会議室にいらっしゃいます。', reading: 'しゃちょうはいまかいぎしつにいらっしゃいます。', vi: 'Giám đốc hiện đang ở trong phòng họp ạ.' },
+        { target: 'ようこそいらっしゃいました。', reading: 'ようこそいらっしゃいました。', vi: 'Nhiệt liệt chào mừng quý khách đã đến.' },
+        { target: '明日東京へいらっしゃいますか。', reading: 'あしたとうきょうへいらっしゃいますか。', vi: 'Ngày mai anh/chị có đi Tokyo không ạ?' },
+      ];
+    }
+    return item;
+  });
 }
 
 const JAPANESE_UNITS: LangUnit[] = [
@@ -209,21 +219,23 @@ const JAPANESE_UNITS: LangUnit[] = [
     },
     radio: {
       unitId: 2,
-      title: 'Radio Tập 2 · Gọi món ở quán Matcha',
-      subtitleVi: 'Luyện nghe cách gọi đồ uống và nói cảm ơn',
+      title: 'Radio Tập 2 · Gọi trà và bánh ở quán trà Nhật',
+      subtitleVi: 'Luyện nghe cách gọi trà xanh nóng, bánh mì và nói cảm ơn bằng 〜をください',
       tracks: [
         { speaker: 'Staff', target: 'いらっしゃいませ！ご注文は？', reading: 'いらっしゃいませ！ごちゅうもんは？', vi: 'Xin chào quý khách! Quý khách gọi gì ạ?' },
         { speaker: 'Guest', target: 'あついお茶とパンをください。', reading: 'あついおちゃとぱんをください。', vi: 'Cho tôi trà nóng và bánh mì nhé.' },
+        { speaker: 'Staff', target: 'はい、どうぞ！', reading: 'はい、どうぞ！', vi: 'Vâng, mời quý khách dùng!' },
+        { speaker: 'Guest', target: 'ありがとうございます。', reading: 'ありがとうございます。', vi: 'Xin cảm ơn ạ.' },
       ],
       roleplay: [
         {
           npcTarget: 'いらっしゃいませ！飲み物は何にしますか。',
           npcReading: 'いらっしゃいませ！のみものはなににしますか。',
           npcVi: 'Kính chào! Quý khách dùng đồ uống gì ạ?',
-          promptVi: 'Gọi một ly cà phê thật lịch sự:',
+          promptVi: 'Gọi một ly trà xanh nóng thật lịch sự:',
           options: [
-            { target: 'コーヒーをください。', reading: 'こーひーをください。', vi: 'Cho tôi một ly cà phê ạ.', correct: true },
-            { target: 'わたしは学生です。', reading: 'わたしはがくせいです。', vi: 'Tôi là sinh viên.', correct: false },
+            { target: 'あついお茶をください。', reading: 'あついおちゃをください。', vi: 'Cho tôi một ly trà nóng ạ.', correct: true },
+            { target: 'お会計をお願いします。', reading: 'おかいけいをおねがいします。', vi: 'Cho tôi thanh toán hóa đơn ạ.', correct: false },
           ],
         },
       ],
@@ -309,7 +321,7 @@ const JAPANESE_UNITS: LangUnit[] = [
           promptVi: 'Hỏi giá quyển sách này:',
           options: [
             { target: 'すみません、この本はいくらですか。', reading: 'すみません、このほんはいくらですか。', vi: 'Xin lỗi, quyển sách này bao nhiêu tiền ạ?', correct: true },
-            { target: 'いただきます！', reading: 'いただきます！', vi: 'Xin phép dùng bữa!', correct: false },
+            { target: 'すみません、レジはどこですか。', reading: 'すみません、れじはどこですか。', vi: 'Xin lỗi, quầy thanh toán ở đâu ạ?', correct: false },
           ],
         },
       ],
@@ -792,7 +804,7 @@ const JAPANESE_UNITS: LangUnit[] = [
       ['待ってください', 'まってください', 'matte kudasai', 'vui lòng đợi một chút', 'ちょっと待ってください。', 'ちょっとまってください。', 'Xin vui lòng đợi một chút ạ.', 'Đãi'],
       ['教えてください', 'おしえてください', 'oshiete kudasai', 'hãy chỉ/dạy cho tôi', '使い方を教えてください。', 'つかいかたをおしえてください。', 'Hãy chỉ tôi cách dùng nhé.', 'Giáo'],
       ['ゆっくり', 'ゆっくり', 'yukkuri', 'chậm rãi / thong thả', 'ゆっくり話してください。', 'ゆっくりはなしてください。', 'Xin hãy nói chậm một chút ạ.'],
-      ['手伝う', 'てつだう', 'tetsudau', 'giúp đỡ', '荷物を手伝いましょうか。', 'にもつをてつだいましょうか。', 'Tôi giúp bạn xách đồ nhé?', 'Thủ Truyền'],
+      ['手伝う', 'てつだう', 'tetsudau', 'giúp đỡ', '荷物を手伝いましょうか。', 'にもつをてつだいましょうか。', 'Tôi giúp bạn xách đồ nhé?'],
       ['座る', 'すわる', 'suwaru', 'ngồi xuống', 'ここに座ってもいいですか。', 'ここにすわってもいいですか。', 'Tôi ngồi ở đây được không?', 'Tọa'],
       ['開ける', 'あける', 'akeru', 'mở (cửa/cửa sổ)', '窓を開けてもいいですか。', 'まどをあけてもいいですか。', 'Tôi mở cửa sổ được không?', 'Khai'],
       ['住んでいる', 'すんでいる', 'sunde iru', 'đang sinh sống', '今大阪に住んでいます。', 'いまおおさかにすんでいます。', 'Hiện tại tôi đang sống ở Osaka.', 'Trú'],
@@ -959,7 +971,7 @@ const JAPANESE_UNITS: LangUnit[] = [
       ['病院', 'びょういん', 'byouin', 'bệnh viện', '近くの病院へ行きます。', 'ちかくのびょういんへいきます。', 'Tôi đi tới bệnh viện gần đây.', 'Bệnh Viện'],
       ['薬', 'くすり', 'kusuri', 'thuốc', '食後に薬を飲んでください。', 'しょくごにくすりをのんでください。', 'Hãy uống thuốc sau bữa ăn.', 'Dược'],
       ['熱', 'ねつ', 'netsu', 'cơn sốt', '少し熱があります。', 'すこしねつがあります。', 'Tôi hơi bị sốt.', 'Nhiệt'],
-      ['頭が痛い', 'あたまがいたい', 'atama ga itai', 'đau đầu', '朝から頭が痛いです。', 'あさからあたまがいたいです。', 'Tôi bị đau đầu từ sáng.', 'Đầu Thống'],
+      ['頭が痛い', 'あたまがいたい', 'atama ga itai', 'đau đầu', '朝から頭が痛いです。', 'あさからあたまがいたいです。', 'Tôi bị đau đầu từ sáng.'],
       ['風邪', 'かぜ', 'kaze', 'cảm cúm', '風邪を引きました。', 'かぜをひきました。', 'Tôi bị cảm rồi.', 'Phong Tà'],
       ['休む', 'やすむ', 'yasumu', 'nghỉ ngơi / nghỉ học', '今日はゆっくり休んでください。', 'きょうはゆっくりやすんでください。', 'Hôm nay hãy nghỉ ngơi thong thả nhé.', 'Hưu'],
       ['健康', 'けんこう', 'kenkou', 'sức khỏe', '健康が一番大切です。', 'けんこうがいちばんたいせつです。', 'Sức khỏe là quan trọng nhất.', 'Kiện Khang'],
@@ -1065,7 +1077,7 @@ const JAPANESE_UNITS: LangUnit[] = [
       ['約束', 'やくそく', 'yakusoku', 'cuộc hẹn / lời hứa', '約束の時間を守ります。', 'やくそくのじかんをまもります。', 'Luôn đúng giờ hẹn.', 'Ước Thúc'],
       ['遅刻', 'ちこく', 'chikoku', 'đi trễ', '遅刻しないように早めに出ます。', 'ちこくしないようにはやめにでます。', 'Tôi ra ngoài sớm để không đi trễ.', 'Trì Khắc'],
       ['確認', 'かくにん', 'kakunin', 'xác nhận / kiểm tra', '内容を確認してください。', 'ないようをかくにんしてください。', 'Vui lòng xác nhận nội dung.', 'Xác Nhận'],
-      ['お疲れ様', 'おつかれさま', 'otsukaresama', 'vất vả rồi / chào đồng nghiệp', 'お疲れ様でした！また明日。', 'おつかれさまでした！またあした。', 'Anh chị vất vả rồi! Hẹn ngày mai.', 'Bì Dạng'],
+      ['お疲れ様', 'おつかれさま', 'otsukaresama', 'vất vả rồi / chào đồng nghiệp', 'お疲れ様でした！また明日。', 'おつかれさまでした！またあした。', 'Anh chị vất vả rồi! Hẹn ngày mai.'],
       ['連絡', 'れんらく', 'renraku', 'liên lạc', '着いたら連絡します。', 'ついたられんらくします。', 'Khi nào tới tôi sẽ liên lạc.', 'Liên Lạc'],
       ['準備', 'じゅんび', 'junbi', 'chuẩn bị', 'プレゼンの準備ができました。', 'ぷれぜんのじゅんびができました。', 'Tôi đã chuẩn bị xong bài thuyết trình.', 'Chuẩn Bị'],
     ]),
@@ -1122,10 +1134,10 @@ const JAPANESE_UNITS: LangUnit[] = [
     subtitle: 'Nói "có thể làm gì" gọn mượt với Thể Khả Năng (話せます · 読めます) & 〜ようになります',
     grammar: {
       title: 'Thể Khả Năng (Potential Form) & Trợ từ が',
-      formula: 'Nhóm 1: u→eru (話す→話せる) · Nhóm 2: る→られる (食べる→食べられる) · Trợ từ を đổi thành が',
-      explainVi: 'Khi chuyển sang thể Khả năng (có thể nói/đọc/viết), trợ từ tân ngữ を thường chuyển sang が.',
+      formula: 'Nhóm 1: u→eru (話す→話せる) · Nhóm 2: る→られる (食べる→食べられる) · Nhóm 3 (Bất quy tắc): する→できる · 来る→来られる (こられる) · Tân ngữ dùng が',
+      explainVi: 'Thể Khả năng diễn đạt năng lực hoặc khả năng thực hiện hành động. Lưu ý 2 động từ bất quy tắc Nhóm 3: する → できる và 来る (くる) → 来られる (こられる). Về trợ từ: CHỈ trợ từ tân ngữ trực tiếp を đổi sang が (vd 日本語が話せます); các trợ từ địa điểm/phương tiện/đích đến như に・で・へ・と giữ nguyên không đổi! (Riêng わかる và できる luôn đi với が.)',
       vsVietnameseVi: 'Gọn hơn nhiều so với Vことができます, người Nhật dùng thể Khả năng trong 90% hội thoại thật!',
-      commonMistakeVi: 'Nói "日本語を話せます" kém tự nhiên hơn "日本語が話せます".',
+      commonMistakeVi: 'Chia nhầm Nhóm 3 (sai "しられる / くられる" → đúng "できる / 来られる (こられる)") hoặc giữ nguyên を thay vì đổi sang が (dùng chuẩn "日本語が話せます", không đổi nhầm に/で/へ sang が).',
       example: { target: '毎日練習したので、日本語が話せるようになりました。', reading: 'まいにちれんしゅうしたので、にほんごがはなせるようになりました。', phonetic: 'Mainichi renshuu shita node, Nihongo ga hanaseru you ni narimashita.', vi: 'Nhờ luyện tập mỗi ngày, tôi đã trở nên nói được tiếng Nhật.' },
     },
     patterns: [
@@ -1190,7 +1202,7 @@ const JAPANESE_UNITS: LangUnit[] = [
           promptVi: 'Trả lời khiêm tốn rằng bạn có thể đọc được một chút và đang cố gắng mỗi ngày:',
           options: [
             { target: 'まだ少しだけ読めますが、毎日努力しています！', reading: 'まだすこしだけよめますが、まいにちどりょくしています！', vi: 'Mình mới đọc được một chút thôi, nhưng đang nỗ lực mỗi ngày!', correct: true },
-            { target: 'きのうは暑かったです。', reading: 'きのうはあつかったです。', vi: 'Hôm qua trời nóng.', correct: false },
+            { target: 'すみません、まだ日本語のニュースは読めません。', reading: 'すみません、まだにほんごのにゅーすはよめません。', vi: 'Xin lỗi, mình vẫn chưa đọc được tin tức tiếng Nhật.', correct: false },
           ],
         },
       ],
@@ -1246,16 +1258,26 @@ const JAPANESE_UNITS: LangUnit[] = [
       },
     ],
     words: makeJaWords(14, [
-      ['いらっしゃる', 'いらっしゃる', 'irassharu', 'đi / đến / ở (Tôn kính)', 'ようこそいらっしゃいました。', 'ようこそいらっしゃいました。', 'Nhiệt liệt chào mừng quý khách đã đến.'],
-      ['召し上がる', 'めしあがる', 'meshiagaru', 'ăn / uống (Tôn kính)', 'どうぞ召し上がってください。', 'どうぞめしあがってください。', 'Xin mời quý khách dùng bữa ạ.', 'Triệu Thượng'],
+      [
+        'いらっしゃる',
+        'いらっしゃる',
+        'irassharu',
+        'ở / đến / đi (Tôn kính ngữ của いる・来る・行く)',
+        '社長は今会議室にいらっしゃいます。',
+        'しゃちょうはいまかいぎしつにいらっしゃいます。',
+        'Giám đốc hiện đang ở trong phòng họp ạ.',
+        undefined,
+        'Phân biệt 3 nghĩa bằng trợ từ: (1) Ở/có mặt [に]: 社長は今会議室にいらっしゃいます。(Giám đốc đang ở phòng họp) · (2) Đến [〜から/ようこそ]: ようこそいらっしゃいました。(Chào mừng quý khách đã đến) · (3) Đi [へ]: 明日東京へいらっしゃいますか。(Ngày mai anh/chị có đi Tokyo không ạ?)',
+      ],
+      ['召し上がる', 'めしあがる', 'meshiagaru', 'ăn / uống (Tôn kính)', 'どうぞ召し上がってください。', 'どうぞめしあがってください。', 'Xin mời quý khách dùng bữa ạ.', undefined, 'Động từ tôn kính thuần Nhật (không dùng âm Hán–Việt ghép máy móc); dùng cho khách/cấp trên, không dùng cho bản thân.'],
       ['いただく', 'いただく', 'itadaku', 'nhận / ăn uống (Khiêm nhường)', 'ご意見をいただきました。', 'ごいけんをいただきました。', 'Tôi xin chân thành tiếp nhận ý kiến ạ.'],
       ['申す', 'もうす', 'mousu', 'tên là / nói (Khiêm nhường)', 'ミンと申します。', 'ミンともうします。', 'Tôi xin tự giới thiệu tên là Minh.', 'Thân'],
       ['少々', 'しょうしょう', 'shoushou', 'một chút (trang trọng)', '少々お待ちください。', 'しょうしょうおまちください。', 'Xin vui lòng chờ một lát ạ.', 'Thiểu Thiểu'],
       ['承知しました', 'しょうちしました', 'shouchi shimashita', 'tôi đã rõ / xin tuân lệnh', '承知いたしました。すぐに対応します。', 'しょうちいたしました。すぐにたいおうします。', 'Tôi đã rõ ạ. Tôi sẽ xử lý ngay.', 'Thừa Tri'],
       ['失礼します', 'しつれいします', 'shitsurei shimasu', 'xin phép (khi vào phòng/về trước)', 'お先に失礼します。', 'おさきにしつれいします。', 'Em xin phép về trước ạ.', 'Thất Lễ'],
-      ['お世話になる', 'おせわになる', 'osewa ni naru', 'nhận được sự quan tâm giúp đỡ', 'いつもお世話になっております。', 'いつもおせわになっております。', 'Cảm ơn anh/chị luôn quan tâm hỗ trợ.', 'Thế Thoại'],
+      ['お世話になる', 'おせわになる', 'osewa ni naru', 'nhận được sự quan tâm giúp đỡ', 'いつもお世話になっております。', 'いつもおせわになっております。', 'Cảm ơn anh/chị luôn quan tâm hỗ trợ.'],
       ['ご案内', 'ごあんない', 'go-annai', 'hướng dẫn / dẫn đường', '会議室へご案内いたします。', 'かいぎしつへごあんないいたします。', 'Tôi xin phép dẫn quý khách tới phòng họp.', 'Án Nội'],
-      ['申し訳ありません', 'もうしわけありません', 'moushiwake arimasen', 'vô cùng xin lỗi (trang trọng)', 'お待たせして申し訳ありません。', 'おまたせしてもうしわけありません。', 'Vô cùng xin lỗi vì đã để quý khách chờ.', 'Thân Dịch'],
+      ['申し訳ありません', 'もうしわけありません', 'moushiwake arimasen', 'vô cùng xin lỗi (trang trọng)', 'お待たせして申し訳ありません。', 'おまたせしてもうしわけありません。', 'Vô cùng xin lỗi vì đã để quý khách chờ.'],
     ]),
     story: {
       unitId: 14,

@@ -1138,7 +1138,11 @@ export function buildLangLessonSession(params: {
       bankTilePhonetics: buildLangBankTilePhonetics(lang, ltapTiles, [ltWord, ...extraWords, ...effectiveAllowedPool, ...pool]),
       answer: ltEx.target,
       explainVi: `${ltEx.target} — ${ltEx.vi}`,
-      coachTipVi: unit.grammar.vsVietnameseVi,
+      coachTipVi:
+        ltWord.noteVi ||
+        (lang === 'en'
+          ? `Từ trọng tâm: "${ltWord.text}" = ${ltWord.meaningVi}. Nghe kỹ trọng âm và trật tự từ trong câu.`
+          : `Từ trọng tâm: 「${ltWord.text}」 = ${ltWord.meaningVi}. Chú ý trợ từ và trật tự cuối câu tiếng Nhật.`),
       sourceWord: ltWord,
       hideHintsBeforeAnswer: isLegendary || unit.stage >= 2,
     });
@@ -1252,7 +1256,11 @@ export function buildLangLessonSession(params: {
       bankTiles: shuffleWithSeed([...viToks, ...extraVi.slice(0, 3)], seed + 71),
       answer: exViObj.vi,
       explainVi: `${exViObj.target} → "${exViObj.vi}"`,
-      coachTipVi: unit.grammar.vsVietnameseVi,
+      coachTipVi:
+        wToVi.noteVi ||
+        (lang === 'en'
+          ? `Từ trọng tâm: "${wToVi.text}" (${wToVi.meaningVi}). Đối chiếu đúng thì và nghĩa từng cụm từ trong câu gốc.`
+          : `Từ trọng tâm: 「${wToVi.text}」 (${wToVi.meaningVi}). Đọc kỹ chủ đề câu và sắc thái lịch sự ở cuối câu.`),
       sourceWord: wToVi,
       hideHintsBeforeAnswer: isLegendary || unit.stage >= 3,
     });
@@ -1290,7 +1298,11 @@ export function buildLangLessonSession(params: {
       bankTilePhonetics: buildLangBankTilePhonetics(lang, targetBankTiles, [wToTarget, ...distractorWords, ...effectiveAllowedPool, ...pool]),
       answer: exTgtObj.target,
       explainVi: `${exTgtObj.target} — ${exTgtObj.vi}`,
-      coachTipVi: unit.grammar.commonMistakeVi,
+      coachTipVi:
+        wToTarget.noteVi ||
+        (lang === 'en'
+          ? `Từ trọng tâm: "${wToTarget.text}" (${wToTarget.meaningVi}). Kiểm tra chủ ngữ, động từ và giới từ khớp câu tiếng Việt.`
+          : `Từ trọng tâm: 「${wToTarget.text}」 (${wToTarget.meaningVi}). Kiểm tra đúng trợ từ và đuôi động từ cuối câu.`),
       sourceWord: wToTarget,
       hideHintsBeforeAnswer: isLegendary,
     });
