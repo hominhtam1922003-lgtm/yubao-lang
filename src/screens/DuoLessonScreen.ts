@@ -2380,17 +2380,22 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       const stripPinyinIfHidden = (raw: string): string => {
         if (effectiveShowPy) return raw;
         let out = raw;
-        const candidates = [q.pinyin, q.sentencePinyin, q.sourceWord?.pinyin]
+        const candidates = [
+          q.pinyin,
+          q.sentencePinyin,
+          q.sourceWord?.pinyin,
+          q.radicalChallenge?.pinyin,
+        ]
           .map((s) => s?.trim())
           .filter((s): s is string => Boolean(s));
         for (const py of candidates) {
           const escaped = py.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
           out = out.replace(new RegExp(`\\s*\\(${escaped}\\)`, 'gi'), '');
         }
-        // Gỡ thêm mọi cụm ngoặc đơn mang dấu thanh Pinyin ngay sau Hán tự (vd: "你好 (nǐ hǎo)"),
+        // Gỡ thêm mọi cụm ngoặc đơn mang dấu thanh Pinyin ngay sau Hán tự (kể cả sau dấu câu cuối câu như "。", "？", "！"),
         // nhưng không gỡ nhầm chú thích tiếng Việt thuần có ký tự Việt đặc trưng (ă, â, đ, ê, ô, ơ, ư...)
         out = out.replace(
-          /([\u4e00-\u9fff])\s*\(([^)]*[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ][^)]*)\)/gi,
+          /([\u4e00-\u9fff][。？！，、；：…—""'”’\.?!]*)\s*\(([^)]*[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ][^)]*)\)/gi,
           (full, hz: string, inner: string) =>
             /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(inner) ? full : hz,
         );
