@@ -239,16 +239,16 @@ export function buildTopicMicroLessons(
   };
 
   if (topicId === 1 && effectiveCore.length >= 12) {
-    // Bug 150: Bài mở đầu Chủ đề 1 "Chào hỏi" PHẢI dạy đúng từ chào hỏi cốt lõi (你好 · 谢谢 · 再见 · 早上好)
+    // Bug 150: Bài mở đầu Chủ đề 1 "Chào hỏi" PHẢI dạy đúng từ chào hỏi cốt lõi (你好 · 谢谢 · 不客气 · 再见 · 早上好)
     // trước khi mở các chặng chữ đơn nền tảng (你·我·好·吗 và nhóm từ nối câu 很·是·不·他 được gắn nhãn rõ nghĩa).
-    const GREETING_OPENERS = ['你好', '谢谢', '再见', '早上好'];
+    const GREETING_OPENERS = ['你好', '谢谢', '不客气', '再见', '早上好'];
     const greetingOpenerWords = GREETING_OPENERS.map((h) => effectiveCore.find((w) => w.hanzi === h)).filter(
       (w): w is WordItem => Boolean(w),
     );
     const openerSet = new Set(greetingOpenerWords.map((w) => w.id));
     const remainingCore = effectiveCore.filter((w) => !openerSet.has(w.id));
 
-    if (greetingOpenerWords.length >= 3) {
+    if (greetingOpenerWords.length >= 4) {
       lessons.push({
         lessonIndex: lessons.length + 1,
         labelVi: 'Chào hỏi cơ bản (你好 · 谢谢 · 再见)',
@@ -280,29 +280,45 @@ export function buildTopicMicroLessons(
       });
     });
 
-    const twoSlices = chunkWithTarget(twoChar, 4.5);
-    twoSlices.forEach((chunk, idx) => {
-      lessons.push({
-        lessonIndex: lessons.length + 1,
-        labelVi: `Từ ghép 2 chữ · Phần ${idx + 1}`,
-        words: chunk,
-        isCore: true,
-        groupKey: 'dialogue',
-        groupTitleVi: 'Bậc 2–3 · Ghép 2 chữ & Cụm 3 chữ',
+    // Giữ mọi bài nhỏ >= 4 từ: nếu cụm 3 chữ còn ít hơn 4 từ (vì 早上好/不客气 đã lên bài mở đầu Chào hỏi), gộp mượt vào bậc 2–3.
+    if (threePlus.length < 4) {
+      const mergedMulti = [...twoChar, ...threePlus];
+      const multiSlices = chunkWithTarget(mergedMulti, 4.5);
+      multiSlices.forEach((chunk, idx) => {
+        lessons.push({
+          lessonIndex: lessons.length + 1,
+          labelVi: `Từ ghép & cụm giao tiếp · Phần ${idx + 1}`,
+          words: chunk,
+          isCore: true,
+          groupKey: 'dialogue',
+          groupTitleVi: 'Bậc 2–3 · Ghép 2 chữ & Cụm 3 chữ',
+        });
       });
-    });
+    } else {
+      const twoSlices = chunkWithTarget(twoChar, 4.5);
+      twoSlices.forEach((chunk, idx) => {
+        lessons.push({
+          lessonIndex: lessons.length + 1,
+          labelVi: `Từ ghép 2 chữ · Phần ${idx + 1}`,
+          words: chunk,
+          isCore: true,
+          groupKey: 'dialogue',
+          groupTitleVi: 'Bậc 2–3 · Ghép 2 chữ & Cụm 3 chữ',
+        });
+      });
 
-    const threeSlices = chunkWithTarget(threePlus, 4);
-    threeSlices.forEach((chunk, idx) => {
-      lessons.push({
-        lessonIndex: lessons.length + 1,
-        labelVi: threeSlices.length > 1 ? `Cụm 3 chữ · Phần ${idx + 1}` : 'Cụm giao tiếp 3 chữ',
-        words: chunk,
-        isCore: true,
-        groupKey: 'dialogue',
-        groupTitleVi: 'Bậc 2–3 · Ghép 2 chữ & Cụm 3 chữ',
+      const threeSlices = chunkWithTarget(threePlus, 4);
+      threeSlices.forEach((chunk, idx) => {
+        lessons.push({
+          lessonIndex: lessons.length + 1,
+          labelVi: threeSlices.length > 1 ? `Cụm 3 chữ · Phần ${idx + 1}` : 'Cụm giao tiếp 3 chữ',
+          words: chunk,
+          isCore: true,
+          groupKey: 'dialogue',
+          groupTitleVi: 'Bậc 2–3 · Ghép 2 chữ & Cụm 3 chữ',
+        });
       });
-    });
+    }
   } else {
     const coreSlices = chunkBalanced(effectiveCore);
     const coreSplitAt = Math.ceil(coreSlices.length / 2);
@@ -1285,6 +1301,22 @@ export function buildScaffoldedDuoSession(params: BuildSessionParams): DuoQuesti
       number,
       { hanzi: string; pinyin: string; vi: string; tiles: string[]; tipVi: string }[]
     > = {
+      1: [
+        {
+          hanzi: '你好',
+          pinyin: 'nǐ hǎo',
+          vi: 'Xin chào',
+          tiles: ['你', '好', '谢', '再'],
+          tipVi: '💡 Ghép 2 chữ 你 + 好 thành lời chào quen thuộc nhất "你好" (đọc biến điệu ní hǎo)!',
+        },
+        {
+          hanzi: '早上好',
+          pinyin: 'zǎo shang hǎo',
+          vi: 'Chào buổi sáng',
+          tiles: ['早', '上', '好', '见'],
+          tipVi: '💡 Ghép 早上 (buổi sáng) + 好 (tốt) thành lời chào buổi sáng "早上好"!',
+        },
+      ],
       2: [
         {
           hanzi: '你好',

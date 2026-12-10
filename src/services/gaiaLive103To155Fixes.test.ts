@@ -19,6 +19,7 @@ import { resolveLangSentencePhonetic } from '../utils/langPhoneticLookup';
 import { auditLangWordsForAgeBand, auditZhWordsForAgeBand, isUnitAllowedForAgeBand } from './ageContentGate';
 import { adaptExplanationForAgeBand } from './childCopyAdapter';
 import { buildTopicMicroLessons, buildScaffoldedDuoSession } from './duoSessionGenerator';
+import { getVisualCueForMeaning } from './earlyLearnerAdapter';
 import { buildEnFinalConsonantDrill, EN_FINAL_CONSONANT_FAMILIES } from './enFinalConsonantDrill';
 import { buildRadicalAssemblyChallenge } from './hanziEngine';
 import { buildJaDurationDrill, CURATED_JA_DURATION_MINIMAL_PAIRS } from './jaDurationDrill';
@@ -259,7 +260,7 @@ describe('Gaia Live Scan 5–10 Content & Data Regression Gates (Bugs 103–155)
     // 150: Topic 1 Lesson 1 starts with actual greetings (你好/谢谢/再见/早上好) + 散步 verified standard sàn bù
     const cur = readJson<CurriculumMeta>('content/curriculum.json');
     const t1Micros = buildTopicMicroLessons(1, cur.stages[0].topics, zhS1W, zhS1L);
-    expect(t1Micros[0].words.map((w) => w.hanzi)).toEqual(['你好', '谢谢', '再见', '早上好']);
+    expect(t1Micros[0].words.map((w) => w.hanzi)).toEqual(['你好', '谢谢', '不客气', '再见', '早上好']);
     const zhS2W = readJson<WordItem[]>('content/stage-2/words.json');
     expect(zhS2W.find((w) => w.hanzi === '散步')?.pinyin).toBe('sàn bù');
 
@@ -318,5 +319,42 @@ describe('Gaia Live Scan 5–10 Content & Data Regression Gates (Bugs 103–155)
     for (const banned of ['老板', '经理', '爱人', '公司', '银行卡']) {
       expect(zh711.some((w) => w.hanzi === banned), `ZH 7-11 leaked: ${banned}`).toBe(false);
     }
+  });
+
+  it('Quét hình ảnh 3 NN: dọn tệp chết vocabVisuals.ts (16/16 lỗi cuối → 0) & khóa 0 lệch nghĩa icon Mầm non 4–6', () => {
+    expect(fs.existsSync(path.join(ROOT, 'src/utils/vocabVisuals.ts'))).toBe(false);
+
+    // 20 ca gán nhầm ưu tiên luật đã bắt sống trên tập 4–6 ba ngôn ngữ
+    expect(getVisualCueForMeaning('không có gì, đừng khách sáo').id).toBe('polite-ok');
+    expect(getVisualCueForMeaning('không sao đâu').id).toBe('polite-ok');
+    expect(getVisualCueForMeaning('không có gì').id).toBe('polite-ok');
+    expect(getVisualCueForMeaning('đi (đến nơi nào đó)').id).toBe('move-go');
+    expect(getVisualCueForMeaning('tên là, gọi là').id).toBe('speak-name');
+    expect(getVisualCueForMeaning('số năm (5)').id).toBe('num-5');
+    expect(getVisualCueForMeaning('năm (lịch, thời gian)').id).toBe('time-clock');
+    expect(getVisualCueForMeaning('số không, không').id).toBe('num-0');
+    expect(getVisualCueForMeaning('một trăm (100)').id).toBe('count');
+    expect(getVisualCueForMeaning('chúc ngủ ngon').id).toBe('moon-night');
+    expect(getVisualCueForMeaning('sữa tươi, sữa bò').id).toBe('drink');
+    expect(getVisualCueForMeaning('sữa bò tươi').id).toBe('drink');
+    expect(getVisualCueForMeaning('trứng gà').id).toBe('food');
+    expect(getVisualCueForMeaning('thịt gà').id).toBe('food');
+    expect(getVisualCueForMeaning('nếm thử / có vị').id).toBe('food');
+    expect(getVisualCueForMeaning('chú / bác / cậu').id).toBe('family');
+    expect(getVisualCueForMeaning('anh chị em họ').id).toBe('family');
+    expect(getVisualCueForMeaning('bố (của người khác / gọi bố)').id).toBe('family');
+    expect(getVisualCueForMeaning('mẹ (của người khác / gọi mẹ)').id).toBe('family');
+    expect(getVisualCueForMeaning('người nhà, gia đình').id).toBe('family');
+    expect(getVisualCueForMeaning('em bé').id).toBe('person');
+    expect(getVisualCueForMeaning('đèn bàn').id).toBe('word-card');
+    expect(getVisualCueForMeaning('nóng (đồ ăn/đồ uống)').id).toBe('weather');
+    expect(getVisualCueForMeaning('đồng hồ').id).toBe('time-clock');
+    expect(getVisualCueForMeaning('quả quýt').id).toBe('fruit');
+
+    // Khóa không nhận nhầm số 1–10 vào các cụm từ không phải số đếm ở toàn kho 4.337 từ
+    expect(getVisualCueForMeaning('du lịch một mình').id).not.toMatch(/^num-/);
+    expect(getVisualCueForMeaning('hai vợ chồng').id).not.toMatch(/^num-/);
+    expect(getVisualCueForMeaning('bốn mươi').id).toBe('count');
+    expect(getVisualCueForMeaning('mùng một âm lịch, lớp bảy').id).not.toMatch(/^num-/);
   });
 });
