@@ -389,6 +389,29 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
 
     if (mode === 'done') {
       shell.setProgress(100);
+      const deafAssistMode = getAccessibilityPrefs().deafFriendlyMode;
+      // Cụm M (102): Trạng thái hoàn thành & trọn thưởng Radio phải gắn với việc đã nghe thật ít nhất 1 lượt (trừ tập không có track nghe hoặc chế độ hỗ trợ nghe kém YL-130)
+      const listenedEnoughForReward = tracks.length === 0 || blindListenCount > 0 || deafAssistMode;
+      if (!listenedEnoughForReward) {
+        shell.body.innerHTML = `
+          <section class="clay-card" data-radio-unheard-notice style="padding:32px 26px;text-align:center;max-width:560px;margin:16px auto 0;">
+            <div style="margin-bottom:12px;"><span class="yw-room-pill">Chưa hoàn tất lượt nghe Radio</span></div>
+            <h1 style="margin:0 0 8px;font-size:22px;color:var(--ac-ink);">${escapeHtml(topicMeta?.title ?? `Chủ đề ${topicId}`)}</h1>
+            <p style="color:var(--ac-muted);margin:0 0 20px;font-size:14.5px;line-height:1.55;">
+              Bạn đã luyện xong phần đối đáp (${rpCorrect}/${roleplayTurns.length}), nhưng chưa nghe lượt nào của đoạn hội thoại Radio. Hãy nghe ít nhất 1 lượt Radio để đánh dấu hoàn thành tập và nhận trọn thưởng +45 XP &amp; Ngọc nhé!
+            </p>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+              <button type="button" class="btn btn-comm" data-radio-back-listen>← Quay lại nghe Radio</button>
+              <a href="#/radio" class="btn btn-soft">Về thư viện Radio</a>
+            </div>
+          </section>
+        `;
+        shell.body.querySelector('[data-radio-back-listen]')?.addEventListener('click', () => {
+          mode = 'radio';
+          render();
+        });
+        return;
+      }
       if (!recorded) {
         recorded = true;
         confetti({ particleCount: 70, spread: 70, origin: { y: 0.65 } });
@@ -520,7 +543,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
           <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;">
             ${
               dictationExercises.length > 0
-                ? `<button type="button" class="btn btn-listen" data-rd-goto-dictation>Chép chính tả 4 bước (${dictationExercises.length}) →</button>`
+                ? `<button type="button" class="btn btn-listen" data-rd-goto-dictation ${transcriptUnlocked ? '' : 'disabled'} title="${transcriptUnlocked ? 'Vào Chép chính tả 4 bước' : 'Nghe xong 1 lượt Radio để mở Chép chính tả'}">Chép chính tả 4 bước (${dictationExercises.length}) →</button>`
                 : ''
             }
             ${

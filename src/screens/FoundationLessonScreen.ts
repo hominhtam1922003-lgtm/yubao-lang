@@ -335,19 +335,22 @@ export async function renderFoundationLessonScreen(
         source: 'foundation',
         activityKey: `foundation:${lang}:${lesson.lessonNum}`,
       }).catch(() => {});
-      // Cụm I (53): Nạp tối đa 4 thẻ từ nền tảng vừa học vào kho FSRS
+      // Cụm I (53) + Cụm M (100): Nạp tối đa 6 thẻ từ/ký hiệu nền tảng (ZH/EN/JA) sạch mặt chữ vào kho FSRS
       const cardsToEnroll = lesson.slides
         .flatMap((s) => s.cards)
-        .filter((c) => Boolean(c.symbol && (c.meaningVi || c.reading)))
-        .slice(0, 4);
+        .filter((c) => Boolean((c.speakText || c.symbol) && (c.meaningVi || c.tipVi || c.reading)))
+        .slice(0, 6);
       for (let i = 0; i < cardsToEnroll.length; i++) {
         const c = cardsToEnroll[i];
+        const cleanSpeak = c.speakText && !/[,，]/.test(c.speakText) ? c.speakText.trim() : '';
+        const term = cleanSpeak || c.symbol.trim();
+        const meaning = (c.meaningVi || c.tipVi || `Âm đọc ${c.reading || term}`).trim();
         await addCardToSrs({
           itemId: `${lang}-f0-${lesson.lessonNum}-${i + 1}`,
           facet: 'vocab',
-          hanzi: c.symbol,
-          pinyin: c.reading || c.symbol,
-          meaningVi: c.meaningVi || c.tipVi,
+          hanzi: term,
+          pinyin: (c.reading || c.symbol || term).trim(),
+          meaningVi: meaning,
           tags: [lang === 'zh' ? 'stage-0' : `${lang}-stage-0`, 'foundation'],
         }).catch(() => {});
       }

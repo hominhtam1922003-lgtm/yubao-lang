@@ -5,6 +5,8 @@ import { audioService } from '../services/audioPlayer';
 import type { SrsCardRecord } from '../services/db';
 import { recordDailyQuestProgress } from '../services/langProgressStore';
 import { speakChineseTts, speakLangText, stopLangSpeech } from '../services/langSpeech';
+import { emitProgressMutated, safeScopedGetItem, safeScopedSetItem } from '../services/storageGuard';
+import { getTrustedIsoDate } from '../services/trustedClock';
 import {
   ensureProgress,
   ensureSettings,
@@ -24,6 +26,30 @@ function cardLang(c: SrsCardRecord): 'zh' | 'en' | 'ja' {
   return 'zh';
 }
 
+const REVIEW_TODAY_COUNT_KEY = 'yubao-fsrs-reviewed-today-v1';
+
+function loadReviewedTodayCount(): number {
+  try {
+    const raw = safeScopedGetItem(REVIEW_TODAY_COUNT_KEY);
+    if (!raw) return 0;
+    const parsed = JSON.parse(raw) as { date?: string; count?: number };
+    if (parsed.date === getTrustedIsoDate() && typeof parsed.count === 'number' && parsed.count >= 0) {
+      return Math.floor(parsed.count);
+    }
+  } catch {
+    // ignore corrupted storage
+  }
+  return 0;
+}
+
+function saveReviewedTodayCount(count: number): void {
+  safeScopedSetItem(
+    REVIEW_TODAY_COUNT_KEY,
+    JSON.stringify({ date: getTrustedIsoDate(), count: Math.max(0, Math.floor(count)) }),
+    'ReviewScreen:saveReviewedToday',
+  );
+}
+
 export async function renderReviewScreen(root: HTMLElement): Promise<() => void> {
   const [progress, settings, allCards] = await Promise.all([
     ensureProgress(),
@@ -40,7 +66,8 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
   let idx = 0;
   let flipped = false;
   let reviewed = 0;
-  let totalReviewedInVisit = 0;
+  // Cụm M (99): Lưu bền bộ đếm "Đã ôn" theo ngày để tải lại trang không bị reset về 0
+  let totalReviewedInVisit = loadReviewedTodayCount();
   let sessionXpEarned = 0;
   let questCreditedForQueue = false;
   let queueGeneration = 0;
@@ -93,6 +120,22 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     ratingBusy = true;
     const myGen = queueGeneration;
     try {
+      const isCardDue = filterDueCards([cur], 'due').length > 0;
+      // Cụm M (99): Ở lọc "Tất cả", thẻ CHƯA ĐẾN HẠN chỉ cho ôn xem lại nhanh — KHÔNG chấm lại FSRS / KHÔNG cộng XP vô hạn!
+      if (!isCardDue && filter === 'all') {
+        audioService.playSfx(rating === 'Again' ? 'err' : 'ok');
+        if (myGen !== queueGeneration) return;
+        reviewed += 1;
+        totalReviewedInVisit += 1;
+        saveReviewedTodayCount(totalReviewedInVisit);
+        if (idx + 1 >= queue.length) {
+          confetti({ particleCount: 50, spread: 65, origin: { y: 0.65 } });
+        }
+        idx += 1;
+        flipped = false;
+        return;
+      }
+
       // Ghi XP ngay theo từng thẻ cùng giao dịch ôn FSRS (DT2-068: thoát giữa chừng không mất XP, đổi lọc không trả trùng!)
       const res = await reviewCardAndAward(cur, rating, 6);
       const pos = allCards.findIndex((c) => c.key === res.card.key);
@@ -104,12 +147,15 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
 
       reviewed += 1;
       totalReviewedInVisit += 1;
+      saveReviewedTodayCount(totalReviewedInVisit);
       sessionXpEarned += res.xpAwarded;
       if (!questCreditedForQueue && (res.wasDue || reviewed >= 3)) {
         questCreditedForQueue = true;
         // Nối phiên ôn FSRS vào Daily Quest Bài học (DT2-067)
         recordDailyQuestProgress({ lessons: 1 });
       }
+      // Cụm M (99): Phát tín hiệu cập nhật XP/mục tiêu/nhiệm vụ ở cột phải tức thì ngay khi chấm thẻ
+      emitProgressMutated('review:rate');
       if (filter === 'due') {
         const stillDue = filterDueCards([res.card], 'due').length > 0;
         if (!stillDue) {
@@ -263,6 +309,7 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
     }
 
     const intervals = previewIntervals(cur);
+    const isCurDue = filterDueCards([cur], 'due').length > 0;
     const cl = cardLang(cur);
     const displayFront = cl === 'zh' ? formatHanziForDisplay(cur.hanzi) : cur.hanzi;
     const langTag = cl === 'zh' ? '中 Hoa Ngữ' : cl === 'en' ? 'EN Anh Ngữ' : '日 Nhật Ngữ';
@@ -275,6 +322,13 @@ export async function renderReviewScreen(root: HTMLElement): Promise<() => void>
           <span class="yw-room-pill" style="padding:2px 9px;font-size:11px;">${langTag}</span>
           <span data-rv-reviewed-counter>Đã ôn: ${totalReviewedInVisit}</span>
         </div>
+        ${
+          !isCurDue && filter === 'all'
+            ? `<div data-rv-early-practice-note style="width:100%;max-width:520px;padding:8px 12px;border-radius:11px;background:var(--ac-gold-soft);border:1px solid var(--ac-gold);color:var(--ac-ink);font-size:12.5px;font-weight:700;">
+                 Thẻ này chưa đến hạn ôn — chế độ xem lại nhanh (0 XP, không làm thay đổi lịch FSRS).
+               </div>`
+            : ''
+        }
 
         <div class="${cl === 'zh' ? 'hanzi' : ''}" style="font-size:44px;font-weight:800;color:var(--ac-ink);">${escapeHtml(displayFront)}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">

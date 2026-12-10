@@ -174,6 +174,29 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
   const render = () => {
     if (mode === 'done') {
       shell.setProgress(100);
+      const deafAssistMode = getAccessibilityPrefs().deafFriendlyMode;
+      // Cụm M (102): Chỉ đánh dấu hoàn thành & thưởng trọn 40 XP/Ngọc khi đã nghe thật ít nhất 1 lượt Radio (hoặc chế độ hỗ trợ nghe kém YL-130)
+      const listenedEnoughForReward = ep.tracks.length === 0 || blindListenCount > 0 || deafAssistMode;
+      if (!listenedEnoughForReward) {
+        shell.body.innerHTML = `
+          <section class="clay-card" data-radio-unheard-notice style="padding:32px 26px;text-align:center;max-width:560px;margin:16px auto 0;">
+            <div style="margin-bottom:10px;"><span class="yw-room-pill">Chưa hoàn tất lượt nghe Radio</span></div>
+            <h1 style="margin:0 0 8px;font-size:22px;color:var(--ac-ink);">${escapeHtml(ep.title)}</h1>
+            <p style="color:var(--ac-muted);margin:0 0 20px;line-height:1.55;">
+              Bạn chưa nghe lượt nào của tập Radio này — hãy nghe ít nhất 1 lượt hội thoại mẫu để nhận trọn thưởng +40 XP &amp; Ngọc và đánh dấu hoàn thành nhé!
+            </p>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+              <button type="button" class="btn btn-comm" data-radio-back-listen>← Quay lại nghe Radio</button>
+              <a href="#/${lang}/radio" class="btn btn-soft">Về thư viện Radio</a>
+            </div>
+          </section>
+        `;
+        shell.body.querySelector('[data-radio-back-listen]')?.addEventListener('click', () => {
+          mode = 'radio';
+          render();
+        });
+        return;
+      }
       if (!recorded) {
         recorded = true;
         confetti({ particleCount: 70, spread: 70, origin: { y: 0.65 } });

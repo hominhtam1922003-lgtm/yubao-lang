@@ -1003,6 +1003,13 @@ export async function recordStudyActivity(opts: {
 // =========================================================================
 // FSRS FLASHCARD ENGINE
 // =========================================================================
+const PLACEHOLDER_MEANING_RE = /từ trong mạch truyện|chưa có nghĩa|chạm loa để nghe|placeholder|^\s*todo\s*$/i;
+
+export function isPlaceholderMeaningVi(meaningVi?: string | null): boolean {
+  const s = (meaningVi ?? '').trim();
+  return !s || PLACEHOLDER_MEANING_RE.test(s);
+}
+
 export async function addCardToSrs(input: {
   itemId: string;
   facet: CardFacet;
@@ -1013,6 +1020,9 @@ export async function addCardToSrs(input: {
   audio?: string;
   tags?: string[];
 }): Promise<SrsCardRecord> {
+  if (isPlaceholderMeaningVi(input.meaningVi)) {
+    throw new Error(`Chặn lưu thẻ FSRS mang nghĩa giữ chỗ: "${input.meaningVi}" (${input.hanzi})`);
+  }
   return withExclusiveLock(PROGRESS_MUTATION_LOCK, async () => {
     const db = await getDb();
     const key = `${input.itemId}:${input.facet}`;
@@ -1058,7 +1068,8 @@ export async function addCardToSrs(input: {
 
 export async function getAllCards(): Promise<SrsCardRecord[]> {
   const db = await getDb();
-  return db.getAll('cards');
+  const raw = await db.getAll('cards');
+  return raw.filter((c) => !isPlaceholderMeaningVi(c.meaningVi));
 }
 
 const RATING_MAP: Record<ReviewRating, Grade> = {
@@ -1070,17 +1081,25 @@ const RATING_MAP: Record<ReviewRating, Grade> = {
 
 export function previewIntervals(rec: SrsCardRecord): Record<ReviewRating, string> {
   const now = getTrustedNowDate();
+  const nowMs = now.getTime();
   const out = resolveSchedulerForCard(rec).repeat(rec.card, now);
-  const fmt = (days: number) => {
-    if (days < 1) return '< 1 ngày';
-    if (days < 30) return `${Math.round(days)} ngày`;
-    return `${Math.round(days / 30)} tháng`;
+  // Cụm M (81): Hiển thị rõ khoảng cách phút/giờ/ngày/tháng theo `card.due` thực tế để Quên/Khó/Nhớ/Dễ phân biệt hệ quả
+  const fmt = (card: SrsCardRecord['card']) => {
+    const dueMs = new Date(card.due).getTime();
+    const diffMs = Math.max(60_000, Number.isFinite(dueMs) ? dueMs - nowMs : card.scheduled_days * 86_400_000);
+    const diffMin = Math.round(diffMs / 60_000);
+    if (diffMin < 60) return `${Math.max(1, diffMin)} phút`;
+    const diffHours = Math.round(diffMin / 60);
+    if (diffHours < 24) return `${diffHours} giờ`;
+    const days = Math.max(1, Math.round(card.scheduled_days >= 1 ? card.scheduled_days : diffMs / 86_400_000));
+    if (days < 30) return `${days} ngày`;
+    return `${Math.max(1, Math.round(days / 30))} tháng`;
   };
   return {
-    Again: fmt(out[Rating.Again].card.scheduled_days),
-    Hard: fmt(out[Rating.Hard].card.scheduled_days),
-    Good: fmt(out[Rating.Good].card.scheduled_days),
-    Easy: fmt(out[Rating.Easy].card.scheduled_days),
+    Again: fmt(out[Rating.Again].card),
+    Hard: fmt(out[Rating.Hard].card),
+    Good: fmt(out[Rating.Good].card),
+    Easy: fmt(out[Rating.Easy].card),
   };
 }
 
