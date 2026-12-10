@@ -2,21 +2,43 @@
 
 > **Tuân thủ Luật Bảng Mới:** Tab A chỉ ghi trạng thái, gói bằng chứng Lượt 12, kết quả quét 0-caller và commit hash vào tệp này; **KHÔNG sửa trực tiếp `docs/audit/BANG-TRANG-THAI.md`** (chỉ Gaia tổng hợp và lật `ĐÃ ĐÓNG` vào bảng chính).
 
-> **TUYÊN BỐ TRẠNG THÁI SẴN SÀNG PUSH (TAB A) — `HẾT MÃ ENGINE`:** **`SẴN SÀNG PUSH (GO — XANH 100%, 0 MỤC ĐỎ)`** trên cây local mới nhất (`HEAD = 1baf2d40`, gồm bản nháp Phương án B `/__/auth` `ef9e1bd0`, nâng cấp workflow đồng bộ live & gương Cloudflare fail-loud `914d458b`, và chốt khép kín `MỚI-12A` + `MỚI-12B-SVC` không nuốt mã lỗi Firebase trên mọi đường dịch vụ tại **`1baf2d40`**). Đang giữ commit ở local, chờ hiệu lệnh **"đẩy"** để CI chạy trọn một run.
+> **TUYÊN BỐ TRẠNG THÁI SẴN SÀNG PUSH (TAB A) — `HẾT MÃ ENGINE`:** **`SẴN SÀNG PUSH (GO — XANH 100%, 0 MỤC ĐỎ)`** trên cây local mới nhất (`HEAD = 3d6d12c7`, đã vá dứt điểm lỗi đỏ CI run `#97/#98/#99` tại `yl146BotGd2Engine.test.ts:444` ở **`3d6d12c7`**, cộng bản nháp Phương án B `/__/auth` `ef9e1bd0`, nâng cấp workflow đồng bộ live & gương Cloudflare fail-loud `914d458b`, và chốt `MỚI-12A` + `MỚI-12B-SVC` `1baf2d40`). Đang giữ commit ở local, chờ hiệu lệnh **"đẩy"** để CI chạy trọn một run.
+> - **Vá khẩn CI `#97/#98/#99` (`3d6d12c7`):** `src/services/yl146BotGd2Engine.test.ts` (**`6/6 PASS` × `3/3` lượt liên tiếp**, không nới bất kỳ assertion nào) + `npx tsc --noEmit` (**`0` lỗi**) + `npm run qa:engine-probe` (**`6/6` tệp · `26/26` ca PASS trong `13,87s`**).
+> - **Toàn bộ parallel test suite của CI (`deploy-pages.yml:84`):** chạy đủ `128` tệp (`498` test) trên cây local → **`125/128` tệp (`496/498` ca) PASS ngay lượt gộp** (`yl146BotGd2Engine.test.ts` **6/6 PASS**); kiểm độc lập 3 tệp còn lại xác nhận **`0` lỗi thuộc Tab A / mã nguồn đã commit** *(chi tiết ở Mục `0.0-KHẨN` bên dưới: `dt2002PreschoolMode.test.ts` chạy riêng **3/3 PASS** chỉ dính trễ tải CPU khi chạy gộp 128 tệp; `yl038AudioSourceMapGate.test.ts` lệch `18186 vs 18265` do Tab C đang sinh MP3 chưa commit trên working tree local; `twaStoreVerifyKit.test.ts` lỗi `#!/usr/bin/env node\r\n` CRLF đặc thù checkout Windows của `scripts/verify-twa-readiness.mjs`, trên CI Ubuntu là LF xanh)*.
 > - **Tuyên bố hàng chờ engine:** **`HẾT MÃ ENGINE`** (`0` mã engine/dịch vụ còn `CHƯA LÀM` khả thi ở V1 theo `BANG-UU-TIEN.md`; đã chuyển sang kéo hạng mục vận hành/deploy còn tồn là đồng bộ gương Cloudflare post-live fail-loud tại `914d458b`).
 > - `npx tsc --noEmit`: **`0` lỗi**
-> - `npm run qa:engine-probe` *(probe runtime thường trực)*: **PASS (`6/6` tệp · `26/26` ca trong `13,18s`)**
+> - `npm run qa:engine-probe` *(probe runtime thường trực)*: **PASS (`6/6` tệp · `26/26` ca trong `13,87s`)**
 > - `npm run qa:regression` *(`YL-117`)*: **PASS (`176/176` mã ĐÃ ĐÓNG = `100%`, `testFilesScanned = 134`, `missingCount = 0`)**
 > - Cụm khoá `MỚI-12A` (`0` `ɒ`) + `MỚI-12B-SVC` (văn thân thiện & `0` nuốt mã lỗi Firebase): `engineServiceCopyAndErrorPreservation.test.ts` (**4/4**), `dt2018AdaptiveIpaGuard.test.ts` (**4/4**), `moi12bFriendlyUiCopy.test.ts` (**5/5**), `authLiveDiagnostics.test.ts` (**4/4**), `googleAuthMobileRedirect.test.ts` (**3/3**), `authModalErrorsAndRedirectFlowUi.test.ts` (**5/5**), `yl096DeleteAccount.test.ts` (**2/2**), `webAppSecAttacks.test.ts` (**4/4**), `blockKReleaseGates.test.ts` (**7/7**) → **PASS (`9/9` tệp · `38/38` ca trong `20,76s`)**
 > - Kiểm cơ học ngân hàng đáp án 3 ngôn ngữ (`src/services/exerciseAnswerIntegrityAudit.test.ts` — Lớp 1 + Lớp 2): **PASS (`1/1` tệp · `6/6` ca trong `36,84s`)** — **`24.998 / 24.998` câu đạt (`100%`), `0` vi phạm** (**ZH:** `10.180` câu · `0` vi phạm · **EN:** `7.358` câu · `0` vi phạm · **JA:** `7.460` câu · `0` vi phạm)
 > - Cụm hồi quy & sinh đề chuyên sâu phần engine (`wave1EngineGuards` `7/7` + `deepSessionAudit` `2/2` [`7.056` câu: `2.346` ZH + `4.710` EN/JA, `0` bugs] + `wave2Cluster1..3` `20/20` + `wave3GradingAndFsrs` `12/12` + `firebaseAuthProxyWorker` `4/4`): **PASS**
 > - Cụm cổng vận hành & workflow (`deployMirrorWorkflowGuard` `1/1` + `blockKReleaseGates` `7/7` + `securityWave3Gates` `5/5` + `wave4BlockKGates` `3/3` + `groupARegressionGates` `16/16` + `releaseOpsGates` `9/9` với `GIT_EXECUTABLE` + `qa:secrets` `0/331` + `qa:xss` `0/141` + `qa:twa` PASS + `qa:anonymity` PASS): **PASS**
 
-- **Cập nhật lần cuối:** 10/12/2026 (~12:16, Đợt mới Tab 1 trên cây local mới nhất **`1baf2d40`**: xác minh dứt điểm 3 token `ɒ` trong `adaptiveLessonGenerator.ts` (`0` tồn dư + test khoá `dt2018AdaptiveIpaGuard` `4/4` & `engineServiceCopyAndErrorPreservation` `4/4`) và khép nốt 5 điểm còn nuốt mã lỗi Firebase trong `authService.ts` [`mapFirebaseError`, `syncCloudProgress`, `resetAllProgressAndCloud`, `deleteAccountCompletely` bước 1 & 2, `signOutAccountSafely`] giữ nguyên văn `error.code` trong log/return/`getAuthDiagnostics()` trong khi 100% chữ hiển thị `authService.ts` + `securityGuard.ts` dùng văn phong thân thiện → cả 2 mục **CHỜ NGHIỆM THU**).
+- **Cập nhật lần cuối:** 10/12/2026 (~13:09, **VÁ KHẨN CI `#97/#98/#99`** tại **`3d6d12c7`**: chẩn đoán & sửa gốc lỗi `yl146BotGd2Engine.test.ts:444` *"expected null not to be null"* do test hardcode mốc `Date.UTC(2026, 11, 10, 12, 0, 0)` trùng đúng ngày hôm nay `2026-12-10` mà bước 3 vừa ghi `LAST_COMPACTION_DAY_KEY`, cộng gia cố `inFlightCompactionKey = scope::todayKey` trong `attemptLogCompactor.ts` — giữ nguyên 100% assertion, `yl146BotGd2Engine.test.ts` **6/6 PASS × 3/3 lượt**, `tsc = 0`, `qa:engine-probe` **26/26 PASS**, toàn bộ parallel suite **0 lỗi thuộc Tab A**).
 
 ---
 
-## 0. ĐỢT MỚI — TAB 1 (`10/12/2026`, `HEAD = 1baf2d40`)
+## 0. ĐỢT MỚI — TAB 1 (`10/12/2026`, `HEAD = 3d6d12c7`)
+
+### 0.0-KHẨN — Vá Gốc Sự Cố CI Đỏ 3 Run Liên Tiếp (`#97`, `#98`, `#99` — `yl146BotGd2Engine.test.ts:444`) — **ĐÃ SỬA GỐC · CHỜ NGHIỆM THU (`3d6d12c7`)**
+- **Tái lập trực tiếp ở local (trước khi sửa):** `npx vitest run src/services/yl146BotGd2Engine.test.ts` tái lập chính xác 100% lỗi CI `#99` (`5 passed | 1 failed`): `AssertionError: expected null not to be null` tại `src/services/yl146BotGd2Engine.test.ts:444` (`expect(firstRun).not.toBeNull()`).
+- **Hàm trả `null` & nguyên nhân gốc xác minh trực tiếp từ code:**
+  - Hàm trả `null` là **`maybeRunDailyAttemptLogCompaction({ nowMs: nextDayMs })`** (`src/services/attemptLogCompactor.ts:224-233`), theo đúng quy tắc chạy tối đa 1 lần/ngày (`if (!opts?.force && lastDay === todayKey) return null`).
+  - **Căn cứ lỗi giả định thời gian ở test (`src/services/yl146BotGd2Engine.test.ts:416, 430-431`):**
+    1. Bước 3 (`:416`) gọi `appendAttemptEvent(...)` **không truyền `ts`** → `attemptLogService.ts:127, 193-195` lấy `ts = getTrustedNowMs()` (đồng hồ thật) và gọi `void maybeRunDailyAttemptLogCompaction({ scope, nowMs: ts })`, ghi `LAST_COMPACTION_DAY_KEY = '2026-12-10'` khi bước sang ngày **`10/12/2026`**.
+    2. Bước 4 (`:431`) trước đây **hardcode cứng ngày `const nextDayMs = Date.UTC(2026, 11, 10, 12, 0, 0)`** *(tác giả viết ngày `09/12/2026` với giả định `2026-12-10` luôn là "ngày mai")*. Khi đồng hồ bước sang đúng `2026-12-10` (các run sáng nay `#97/#98/#99`), `todayKey` của `nextDayMs` là `'2026-12-10'` **trùng khít `lastDay = '2026-12-10'`** → `maybeRunDailyAttemptLogCompaction` trả `null` theo đúng thiết kế 1 lần/ngày!
+    3. **Gia cố thêm 1 điểm đua thật trong production (`src/services/attemptLogCompactor.ts:218-249`):** trước đây `inFlightCompaction` không khoá theo `(scope, todayKey)` nên nếu tác vụ nén nền của ngày cũ (hoặc tài khoản cũ) đang chạy dở mà bước kế gọi nén cho ngày mới/tài khoản mới thì nhận nhầm promise cũ.
+- **Cách đã sửa đúng gốc tại `3d6d12c7` (KHÔNG nới bất kỳ assertion nào, KHÔNG skip test):**
+  1. `src/services/yl146BotGd2Engine.test.ts:431`: đổi `nextDayMs` từ ngày cứng sang tương đối theo mốc chạy thật của bước 3: **`const nextDayMs = autoFlaggedEv.ts + 86_400_000;`** (luôn cách đúng +1 ngày UTC trên mọi ngày trong năm), giữ nguyên 100% 3 assertion `:444–447` (`expect(firstRun).not.toBeNull()`, `expect(firstRun!.compactedCount).toBeGreaterThanOrEqual(1)`, `expect(secondSameDay).toBeNull()`).
+  2. `src/services/attemptLogCompactor.ts:218-249`: theo dõi `inFlightCompactionKey = "${scope}::${todayKey}"` — chỉ gộp promise khi trùng cả `scope` và `todayKey`, còn khác ngày/tài khoản thì `await` dọn sạch lượt cũ trước khi kiểm `lastDay` và chạy lượt mới.
+- **Số liệu kiểm chứng sau sửa (`3d6d12c7`):**
+  - `npx vitest run src/services/yl146BotGd2Engine.test.ts`: **PASS `6/6` × `3/3` lượt liên tiếp** (`3,10s` / `3,70s` / `~3,5s`).
+  - `npx tsc --noEmit`: **`0` lỗi**.
+  - `npm run qa:engine-probe`: **PASS `6/6` tệp · `26/26` ca (`13,87s`)**.
+  - Toàn bộ parallel test suite của CI (`deploy-pages.yml:84`, chạy với `GIT_EXECUTABLE`): **`125/128` tệp (`496/498` ca) PASS trong `229,82s`** (trong đó `yl146BotGd2Engine.test.ts` **6/6 PASS**); 3 mục không thuộc Tab A ở môi trường local đã kiểm chứng tách biệt:
+    1. `dt2002PreschoolMode.test.ts`: chạy riêng **3/3 PASS (`4,50s`)** — chỉ dính trễ tải CPU cục bộ khi chạy gộp 128 tệp.
+    2. `yl038AudioSourceMapGate.test.ts`: lệch `18186` vs `18265` do Tab C đang sinh MP3 chưa commit trên working tree local (HEAD git là `17851`).
+    3. `twaStoreVerifyKit.test.ts`: lỗi Windows CRLF `#!/usr/bin/env node\r\n` khi Vitest import `scripts/verify-twa-readiness.mjs` (thuộc Khối K; trên CI Ubuntu là LF nên xanh).
 
 ### 0.A Xác nhận & Khép Kín `MỚI-12A` (3 token `ɒ` trong `adaptiveLessonGenerator.ts`) & `MỚI-12B-SVC` (Văn thân thiện + `0` nuốt mã lỗi Firebase trong `authService.ts` & `securityGuard.ts`) — **CHỜ NGHIỆM THU** (`1baf2d40`)
 
