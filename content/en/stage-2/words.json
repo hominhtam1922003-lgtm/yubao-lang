@@ -16,8 +16,8 @@
         "vi": "Bạn bay tới Tokyo bằng hãng hàng không nào?"
       },
       {
-        "target": "You will often hear \"airline\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"airline\" (hãng hàng không) trong hội thoại tự nhiên."
+        "target": "This reliable airline has affordable domestic and international routes.",
+        "vi": "Hãng hàng không đáng tin cậy này có các tuyến nội địa và quốc tế giá phải chăng."
       }
     ],
     "ageBand": "7-11"
@@ -39,8 +39,8 @@
         "vi": "Giờ khởi hành của chúng tôi là 8 giờ 30 sáng."
       },
       {
-        "target": "You will often hear \"departure\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"departure\" (giờ khởi hành) trong hội thoại tự nhiên."
+        "target": "Please confirm your departure hour at the reception desk.",
+        "vi": "Vui lòng xác nhận giờ khởi hành của bạn tại quầy lễ tân."
       }
     ],
     "ageBand": "7-11"
@@ -62,8 +62,8 @@
         "vi": "Vui lòng xem bảng giờ đến để biết thông tin cổng ra."
       },
       {
-        "target": "You will often hear \"arrival\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"arrival\" (giờ đến nơi) trong hội thoại tự nhiên."
+        "target": "Our uncle welcomed my cousin at the terminal on arrival.",
+        "vi": "Chú tôi đón anh họ tôi tại nhà ga sân bay khi vừa đến nơi."
       }
     ],
     "ageBand": "7-11"
@@ -85,8 +85,8 @@
         "vi": "Chúng tôi đã đi qua cửa hải quan rất nhanh sau khi hạ cánh."
       },
       {
-        "target": "You will often hear \"customs\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"customs\" (hải quan) trong hội thoại tự nhiên."
+        "target": "Foreign tourists must pass through customs with their visa.",
+        "vi": "Khách du lịch nước ngoài phải đi qua cửa hải quan cùng thị thực của họ."
       }
     ],
     "ageBand": "7-11"
@@ -99,17 +99,17 @@
     "pos": "n",
     "meaningVi": "an ninh sân bay",
     "example": {
-      "target": "Please take your laptop out at airport security.",
-      "vi": "Vui lòng lấy máy tính xách tay ra tại khu kiểm tra an ninh sân bay."
+      "target": "Please unpack your backpack at the terminal security counter.",
+      "vi": "Vui lòng mở ba lô của bạn tại quầy kiểm tra an ninh nhà ga."
     },
     "examples": [
       {
-        "target": "Please take your laptop out at airport security.",
-        "vi": "Vui lòng lấy máy tính xách tay ra tại khu kiểm tra an ninh sân bay."
+        "target": "Please unpack your backpack at the terminal security counter.",
+        "vi": "Vui lòng mở ba lô của bạn tại quầy kiểm tra an ninh nhà ga."
       },
       {
-        "target": "You will often hear \"security\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"security\" (an ninh sân bay) trong hội thoại tự nhiên."
+        "target": "The security clerk helped an overwhelmed tourist with her bag.",
+        "vi": "Nhân viên an ninh đã giúp một nữ du khách đang bối rối với túi xách của cô ấy."
       }
     ],
     "ageBand": "7-11"
@@ -131,8 +131,8 @@
         "vi": "Chiếc va-li màu xanh của tôi nặng quá, không xách một mình được."
       },
       {
-        "target": "You will often hear \"suitcase\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"suitcase\" (va-li hành lý) trong hội thoại tự nhiên."
+        "target": "My aunt packed warm coats and gloves into her yellow suitcase.",
+        "vi": "Cô tôi đóng gói áo khoác ấm và găng tay vào chiếc va-li màu vàng của cô ấy."
       }
     ],
     "ageBand": "7-11"
@@ -154,8 +154,8 @@
         "vi": "Cô ấy chuẩn bị một chiếc ba lô gọn nhẹ cho chuyến đi cuối tuần."
       },
       {
-        "target": "You will often hear \"backpack\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"backpack\" (ba lô) trong hội thoại tự nhiên."
+        "target": "That backpacker has a durable green backpack with a raincoat.",
+        "vi": "Du khách bụi đó có một chiếc ba lô màu xanh bền chắc kèm áo mưa."
       }
     ],
     "ageBand": "7-11"
@@ -177,8 +177,8 @@
         "vi": "Tôi thích ngồi ghế cạnh lối đi trên các chuyến bay dài."
       },
       {
-        "target": "You will often hear \"aisle seat\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"aisle seat\" (ghế cạnh lối đi) trong hội thoại tự nhiên."
+        "target": "Can I book an aisle seat for our international journey?",
+        "vi": "Tôi có thể đặt một ghế cạnh lối đi cho hành trình quốc tế của chúng tôi không?"
       }
     ],
     "ageBand": "7-11"
@@ -200,8 +200,8 @@
         "vi": "Chúng tôi đã đặt hai vé hạng phổ thông để tiết kiệm chi phí."
       },
       {
-        "target": "You will often hear \"economy\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"economy\" (hạng phổ thông) trong hội thoại tự nhiên."
+        "target": "An economy seat is very affordable for a domestic journey.",
+        "vi": "Ghế hạng phổ thông rất phải chăng cho một hành trình nội địa."
       }
     ],
     "ageBand": "7-11"
@@ -223,8 +223,8 @@
         "vi": "Anh ấy đã nâng hạng lên thương gia cho chuyến bay đêm."
       },
       {
-        "target": "You will often hear \"business class\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"business class\" (hạng thương gia) trong hội thoại tự nhiên."
+        "target": "Business class has spacious seats and warm dinner service.",
+        "vi": "Hạng thương gia có chỗ ngồi rộng rãi và dịch vụ bữa tối nóng hổi."
       }
     ],
     "ageBand": "7-11"
@@ -246,8 +246,8 @@
         "vi": "Phi công đã hạ cánh rất êm giữa trời mưa."
       },
       {
-        "target": "You will often hear \"landing\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"landing\" (hạ cánh) trong hội thoại tự nhiên."
+        "target": "There was warm applause for the calm landing in windy weather.",
+        "vi": "Mọi người vỗ tay nồng nhiệt cho cú hạ cánh êm ái trong thời tiết có gió mạnh."
       }
     ],
     "ageBand": "7-11"
@@ -269,8 +269,8 @@
         "vi": "Vui lòng thắt dây an toàn trước khi cất cánh."
       },
       {
-        "target": "You will often hear \"takeoff\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"takeoff\" (cất cánh) trong hội thoại tự nhiên."
+        "target": "A strong thunderstorm delayed our takeoff by one hour.",
+        "vi": "Một cơn giông mạnh đã làm chậm giờ cất cánh của chúng tôi một tiếng."
       }
     ],
     "ageBand": "7-11"
@@ -292,8 +292,8 @@
         "vi": "Các chuyến bay quốc tế khởi hành từ Nhà ga số 2."
       },
       {
-        "target": "You will often hear \"terminal\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"terminal\" (nhà ga sân bay) trong hội thoại tự nhiên."
+        "target": "Our shuttle will arrive at the domestic terminal at noon.",
+        "vi": "Xe trung chuyển của chúng tôi sẽ đến nhà ga nội địa vào buổi trưa."
       }
     ],
     "ageBand": "7-11"
@@ -315,8 +315,8 @@
         "vi": "Khách sạn có xe trung chuyển miễn phí ra sân bay."
       },
       {
-        "target": "You will often hear \"shuttle\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"shuttle\" (xe trung chuyển) trong hội thoại tự nhiên."
+        "target": "We boarded the early shuttle from the quiet harbor.",
+        "vi": "Chúng tôi đã lên chuyến xe trung chuyển sớm từ bến cảng yên tĩnh."
       }
     ],
     "ageBand": "7-11"
@@ -338,8 +338,8 @@
         "vi": "Bạn cần thị thực du lịch trước khi đến thăm đất nước này."
       },
       {
-        "target": "You will often hear \"visa\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"visa\" (thị thực / visa) trong hội thoại tự nhiên."
+        "target": "My husband confirmed his foreign visa one month early.",
+        "vi": "Chồng tôi đã xác nhận thị thực nước ngoài của anh ấy sớm một tháng."
       }
     ],
     "ageBand": "7-11"
@@ -361,8 +361,8 @@
         "vi": "Chúng ta hẹn gặp nhau ở sảnh khách sạn lúc 9 giờ nhé."
       },
       {
-        "target": "You will often hear \"lobby\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"lobby\" (sảnh khách sạn) trong hội thoại tự nhiên."
+        "target": "The spacious lobby has elegant furniture and vivid paintings.",
+        "vi": "Sảnh rộng rãi có nội thất thanh lịch và những bức tranh sống động."
       }
     ],
     "ageBand": "7-11"
@@ -384,8 +384,8 @@
         "vi": "Vui lòng gửi lại chìa khóa phòng tại quầy lễ tân."
       },
       {
-        "target": "You will often hear \"reception\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"reception\" (quầy lễ tân) trong hội thoại tự nhiên."
+        "target": "A friendly clerk at reception greeted all the tired guests.",
+        "vi": "Một nhân viên thân thiện tại quầy lễ tân đã chào đón tất cả các vị khách mệt mỏi."
       }
     ],
     "ageBand": "7-11"
@@ -407,8 +407,8 @@
         "vi": "Hãy đi thang máy lên tầng năm."
       },
       {
-        "target": "You will often hear \"elevator\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"elevator\" (thang máy) trong hội thoại tự nhiên."
+        "target": "The elevator by the lobby is very quiet and spacious.",
+        "vi": "Thang máy cạnh sảnh rất yên tĩnh và rộng rãi."
       }
     ],
     "ageBand": "7-11"
@@ -430,8 +430,8 @@
         "vi": "Bạn có thể mang giúp chúng tôi hai chiếc khăn tắm mới không?"
       },
       {
-        "target": "You will often hear \"towel\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"towel\" (khăn tắm) trong hội thoại tự nhiên."
+        "target": "There is a clean white towel in the warm bathroom.",
+        "vi": "Có một chiếc khăn tắm trắng sạch trong phòng tắm ấm áp."
       }
     ],
     "ageBand": "7-11"
@@ -453,8 +453,8 @@
         "vi": "Chiếc giường khách sạn này có tới bốn cái gối mềm."
       },
       {
-        "target": "You will often hear \"pillow\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"pillow\" (cái gối) trong hội thoại tự nhiên."
+        "target": "This clean pillow on my bed is very comfortable.",
+        "vi": "Chiếc gối sạch trên giường tôi rất thoải mái."
       }
     ],
     "ageBand": "7-11"
@@ -476,8 +476,8 @@
         "vi": "Tối nay trời lạnh nên tôi cần thêm một chiếc chăn nữa."
       },
       {
-        "target": "You will often hear \"blanket\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"blanket\" (cái chăn) trong hội thoại tự nhiên."
+        "target": "My grandmother enjoys a cozy red blanket in chilly winter weather.",
+        "vi": "Bà tôi thích đắp một chiếc chăn màu đỏ ấm cúng trong thời tiết mùa đông se lạnh."
       }
     ],
     "ageBand": "7-11"
@@ -499,8 +499,8 @@
         "vi": "Mật khẩu mạng Wi-Fi của khách sạn là gì vậy?"
       },
       {
-        "target": "You will often hear \"wifi\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"wifi\" (mạng Wi-Fi) trong hội thoại tự nhiên."
+        "target": "This quiet cafe has free wifi for busy guests.",
+        "vi": "Quán cà phê yên tĩnh này có Wi-Fi miễn phí cho những vị khách bận rộn."
       }
     ],
     "ageBand": "7-11"
@@ -522,8 +522,8 @@
         "vi": "Tiệc sáng tự chọn mở cửa từ 6 giờ đến 10 giờ."
       },
       {
-        "target": "You will often hear \"breakfast buffet\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"breakfast buffet\" (tiệc sáng tự chọn) trong hội thoại tự nhiên."
+        "target": "Our breakfast buffet has fresh fruit, warm eggs, and juice.",
+        "vi": "Tiệc sáng tự chọn của chúng tôi có trái cây tươi, trứng nóng và nước ép."
       }
     ],
     "ageBand": "7-11"
@@ -545,8 +545,8 @@
         "vi": "Chúng tôi đã gọi súp nóng qua dịch vụ phòng."
       },
       {
-        "target": "You will often hear \"room service\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"room service\" (dịch vụ phòng) trong hội thoại tự nhiên."
+        "target": "Our tired guest ordered a vegetarian salad from room service.",
+        "vi": "Vị khách mệt mỏi của chúng tôi đã gọi một phần salad chay từ dịch vụ phòng."
       }
     ],
     "ageBand": "7-11"
@@ -559,17 +559,17 @@
     "pos": "n",
     "meaningVi": "khách du lịch",
     "example": {
-      "target": "Many tourists visit Hoi An during the lantern festival.",
-      "vi": "Rất nhiều khách du lịch ghé thăm Hội An vào lễ hội đèn lồng."
+      "target": "A curious tourist explored the ancient village with a guidebook.",
+      "vi": "Một du khách tò mò đã khám phá ngôi làng cổ với cuốn sách hướng dẫn du lịch."
     },
     "examples": [
       {
-        "target": "Many tourists visit Hoi An during the lantern festival.",
-        "vi": "Rất nhiều khách du lịch ghé thăm Hội An vào lễ hội đèn lồng."
+        "target": "A curious tourist explored the ancient village with a guidebook.",
+        "vi": "Một du khách tò mò đã khám phá ngôi làng cổ với cuốn sách hướng dẫn du lịch."
       },
       {
-        "target": "You will often hear \"tourist\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"tourist\" (khách du lịch) trong hội thoại tự nhiên."
+        "target": "Many tourists enjoy authentic spicy soup at the street market.",
+        "vi": "Nhiều khách du lịch thích thưởng thức món súp cay chuẩn vị tại chợ đường phố."
       }
     ],
     "ageBand": "7-11"
@@ -591,8 +591,8 @@
         "vi": "Cuốn sách hướng dẫn du lịch này liệt kê các quán ăn đường phố ngon nhất."
       },
       {
-        "target": "You will often hear \"guidebook\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"guidebook\" (sách hướng dẫn du lịch) trong hội thoại tự nhiên."
+        "target": "My reliable guidebook recommends two picturesque waterfalls in this valley.",
+        "vi": "Cuốn sách hướng dẫn đáng tin cậy của tôi gợi ý hai thác nước đẹp như tranh trong thung lũng này."
       }
     ],
     "ageBand": "7-11"
@@ -614,8 +614,8 @@
         "vi": "Tôi mua một chiếc cốc thủ công làm quà lưu niệm cho chị gái."
       },
       {
-        "target": "You will often hear \"souvenir\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"souvenir\" (quà lưu niệm) trong hội thoại tự nhiên."
+        "target": "She collected a fragile bowl as a souvenir from the market.",
+        "vi": "Cô ấy sưu tầm một chiếc bát dễ vỡ làm quà lưu niệm từ khu chợ."
       }
     ],
     "ageBand": "7-11"
@@ -637,8 +637,8 @@
         "vi": "Chúng tôi dành cả buổi chiều đi ngắm cảnh ở khu phố cổ."
       },
       {
-        "target": "You will often hear \"sightseeing\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"sightseeing\" (ngắm cảnh) trong hội thoại tự nhiên."
+        "target": "My parents enjoy sightseeing in ancient cities in autumn.",
+        "vi": "Bố mẹ tôi thích ngắm cảnh ở những thành phố cổ vào mùa thu."
       }
     ],
     "ageBand": "7-11"
@@ -660,8 +660,8 @@
         "vi": "Tháp Big Ben là một địa danh biểu tượng nổi tiếng ở London."
       },
       {
-        "target": "You will often hear \"landmark\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"landmark\" (địa danh biểu tượng) trong hội thoại tự nhiên."
+        "target": "This ancient landmark is very popular with foreign tourists.",
+        "vi": "Địa danh cổ kính này rất nổi tiếng với khách du lịch nước ngoài."
       }
     ],
     "ageBand": "7-11"
@@ -683,8 +683,8 @@
         "vi": "Để tôi gửi bạn lịch trình chuyến đi ba ngày của chúng ta."
       },
       {
-        "target": "You will often hear \"itinerary\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"itinerary\" (lịch trình chuyến đi) trong hội thoại tự nhiên."
+        "target": "Our concise itinerary has two scenic excursions for Saturday.",
+        "vi": "Lịch trình ngắn gọn của chúng tôi có hai chuyến tham quan cảnh đẹp cho thứ Bảy."
       }
     ],
     "ageBand": "7-11"
@@ -706,8 +706,8 @@
         "vi": "Đà Nẵng là một điểm đến biển nổi tiếng ở Việt Nam."
       },
       {
-        "target": "You will often hear \"destination\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"destination\" (điểm đến) trong hội thoại tự nhiên."
+        "target": "That peaceful island is my favorite summer holiday destination.",
+        "vi": "Hòn đảo yên bình đó là điểm đến kỳ nghỉ hè yêu thích của tôi."
       }
     ],
     "ageBand": "7-11"
@@ -729,8 +729,8 @@
         "vi": "Hành trình tàu hỏa xuyên qua những ngọn núi thật khó quên."
       },
       {
-        "target": "You will often hear \"journey\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"journey\" (hành trình) trong hội thoại tự nhiên."
+        "target": "Their bicycle journey through the green valley was very rewarding.",
+        "vi": "Hành trình đạp xe của họ xuyên qua thung lũng xanh thật đáng giá."
       }
     ],
     "ageBand": "7-11"
@@ -752,8 +752,8 @@
         "vi": "Khám phá hang động mang lại cảm giác như một cuộc phiêu lưu thực thụ."
       },
       {
-        "target": "You will often hear \"adventure\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"adventure\" (cuộc phiêu lưu) trong hội thoại tự nhiên."
+        "target": "Camping in the snowy mountain was an unforgettable winter adventure.",
+        "vi": "Cắm trại trên ngọn núi đầy tuyết là một cuộc phiêu lưu mùa đông khó quên."
       }
     ],
     "ageBand": "7-11"
@@ -775,8 +775,8 @@
         "vi": "Chúng tôi đi dạo dọc bãi biển để ngắm hoàng hôn."
       },
       {
-        "target": "You will often hear \"beach\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"beach\" (bãi biển) trong hội thoại tự nhiên."
+        "target": "Warm sunshine and a mild breeze welcome everyone at the beach.",
+        "vi": "Ánh nắng ấm áp và làn gió nhẹ chào đón mọi người tại bãi biển."
       }
     ],
     "ageBand": "7-11"
@@ -798,8 +798,8 @@
         "vi": "Phú Quốc là một hòn đảo xinh đẹp với làn nước xanh trong."
       },
       {
-        "target": "You will often hear \"island\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"island\" (hòn đảo) trong hội thoại tự nhiên."
+        "target": "The quiet island has vibrant wildlife and a serene coastline.",
+        "vi": "Hòn đảo yên tĩnh có hệ động vật hoang dã phong phú và đường bờ biển thanh bình."
       }
     ],
     "ageBand": "7-11"
@@ -821,8 +821,8 @@
         "vi": "Họ đã leo lên ngọn núi cao nhất trong vùng."
       },
       {
-        "target": "You will often hear \"mountain\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"mountain\" (ngọn núi) trong hội thoại tự nhiên."
+        "target": "We watched the first rainbow from a quiet mountain meadow.",
+        "vi": "Chúng tôi ngắm chiếc cầu vồng đầu tiên từ một đồng cỏ yên tĩnh trên núi."
       }
     ],
     "ageBand": "7-11"
@@ -844,8 +844,8 @@
         "vi": "Một dòng sông êm đềm chảy xuyên qua thung lũng xanh mướt."
       },
       {
-        "target": "You will often hear \"valley\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"valley\" (thung lũng) trong hội thoại tự nhiên."
+        "target": "There are picturesque villages and fresh gardens in this valley.",
+        "vi": "Có những ngôi làng đẹp như tranh và những khu vườn xanh tươi trong thung lũng này."
       }
     ],
     "ageBand": "7-11"
@@ -867,8 +867,8 @@
         "vi": "Chúng tôi lái xe dọc bờ biển và dừng lại ăn hải sản tươi."
       },
       {
-        "target": "You will often hear \"coast\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"coast\" (bờ biển) trong hội thoại tự nhiên."
+        "target": "The weather on the north coast is windy and chilly.",
+        "vi": "Thời tiết ở bờ biển phía Bắc có gió mạnh và se lạnh."
       }
     ],
     "ageBand": "7-11"
@@ -890,8 +890,8 @@
         "vi": "Hàng chục chiếc thuyền đánh cá đang neo đậu trong bến cảng."
       },
       {
-        "target": "You will often hear \"harbor\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"harbor\" (bến cảng) trong hội thoại tự nhiên."
+        "target": "We walked toward the serene harbor at dusk on Friday.",
+        "vi": "Chúng tôi đi bộ hướng về phía bến cảng thanh bình lúc hoàng hôn vào thứ Sáu."
       }
     ],
     "ageBand": "7-11"
@@ -913,8 +913,8 @@
         "vi": "Chúng tôi bắt chuyến phà buổi sáng sang hòn đảo gần đó."
       },
       {
-        "target": "You will often hear \"ferry\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"ferry\" (phà qua sông/biển) trong hội thoại tự nhiên."
+        "target": "The ferry departs from this harbor at noon on Sunday.",
+        "vi": "Chuyến phà rời khỏi bến cảng này vào buổi trưa Chủ nhật."
       }
     ],
     "ageBand": "7-11"
@@ -936,8 +936,8 @@
         "vi": "Họ đã đi một chuyến du thuyền ngắm hoàng hôn thư giãn ở Vịnh Hạ Long."
       },
       {
-        "target": "You will often hear \"cruise\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"cruise\" (du thuyền) trong hội thoại tự nhiên."
+        "target": "My grandfather and grandmother booked a relaxing summer cruise.",
+        "vi": "Ông bà tôi đã đặt một chuyến du thuyền mùa hè thư giãn."
       }
     ],
     "ageBand": "7-11"
@@ -950,17 +950,17 @@
     "pos": "v",
     "meaningVi": "cắm trại",
     "example": {
-      "target": "We practice how to camp clearly in real life.",
-      "vi": "Chúng tôi luyện cách cắm trại rõ ràng trong đời sống thực tế."
+      "target": "Our classmates plan to camp by the peaceful waterfall on Saturday.",
+      "vi": "Các bạn cùng lớp của chúng tôi dự định cắm trại bên thác nước yên bình vào thứ Bảy."
     },
     "examples": [
       {
-        "target": "We practice how to camp clearly in real life.",
-        "vi": "Chúng tôi luyện cách cắm trại rõ ràng trong đời sống thực tế."
+        "target": "Our classmates plan to camp by the peaceful waterfall on Saturday.",
+        "vi": "Các bạn cùng lớp của chúng tôi dự định cắm trại bên thác nước yên bình vào thứ Bảy."
       },
       {
-        "target": "We try to camp well every single day.",
-        "vi": "Chúng tôi cố gắng cắm trại thật tốt mỗi ngày."
+        "target": "We camped in the green valley with two warm blankets.",
+        "vi": "Chúng tôi đã cắm trại trong thung lũng xanh với hai chiếc chăn ấm."
       }
     ],
     "ageBand": "7-11"
@@ -973,17 +973,17 @@
     "pos": "v",
     "meaningVi": "đóng gói hành lý",
     "example": {
-      "target": "We practice how to pack clearly in real life.",
-      "vi": "Chúng tôi luyện cách đóng gói hành lý rõ ràng trong đời sống thực tế."
+      "target": "Do not pack fragile glasses into a crowded suitcase.",
+      "vi": "Đừng đóng gói những chiếc ly dễ vỡ vào một chiếc va-li chật cứng."
     },
     "examples": [
       {
-        "target": "We practice how to pack clearly in real life.",
-        "vi": "Chúng tôi luyện cách đóng gói hành lý rõ ràng trong đời sống thực tế."
+        "target": "Do not pack fragile glasses into a crowded suitcase.",
+        "vi": "Đừng đóng gói những chiếc ly dễ vỡ vào một chiếc va-li chật cứng."
       },
       {
-        "target": "We try to pack well every single day.",
-        "vi": "Chúng tôi cố gắng đóng gói hành lý thật tốt mỗi ngày."
+        "target": "He packed sunscreen, a hat, and clean sneakers for summer.",
+        "vi": "Anh ấy đã đóng gói kem chống nắng, một chiếc mũ và đôi giày thể thao sạch cho mùa hè."
       }
     ],
     "ageBand": "7-11"
@@ -996,17 +996,17 @@
     "pos": "v",
     "meaningVi": "dỡ hành lý",
     "example": {
-      "target": "We practice how to unpack clearly in real life.",
-      "vi": "Chúng tôi luyện cách dỡ hành lý rõ ràng trong đời sống thực tế."
+      "target": "I will unpack my suitcase and wash my shirt tonight.",
+      "vi": "Tôi sẽ dỡ hành lý trong va-li và giặt áo sơ mi tối nay."
     },
     "examples": [
       {
-        "target": "We practice how to unpack clearly in real life.",
-        "vi": "Chúng tôi luyện cách dỡ hành lý rõ ràng trong đời sống thực tế."
+        "target": "I will unpack my suitcase and wash my shirt tonight.",
+        "vi": "Tôi sẽ dỡ hành lý trong va-li và giặt áo sơ mi tối nay."
       },
       {
-        "target": "We try to unpack well every single day.",
-        "vi": "Chúng tôi cố gắng dỡ hành lý thật tốt mỗi ngày."
+        "target": "They unpacked their backpacks and enjoyed warm soup at noon.",
+        "vi": "Họ dỡ ba lô và thưởng thức món súp nóng vào buổi trưa."
       }
     ],
     "ageBand": "7-11"
@@ -1019,17 +1019,17 @@
     "pos": "v",
     "meaningVi": "đặt vé / đặt phòng (động từ; danh từ: quyển sách)",
     "example": {
-      "target": "We practice how to book clearly in real life.",
-      "vi": "Chúng tôi luyện cách đặt vé / đặt phòng rõ ràng trong đời sống thực tế."
+      "target": "We should book an affordable apartment nearby for our holiday.",
+      "vi": "Chúng ta nên đặt một căn hộ giá phải chăng gần đây cho kỳ nghỉ."
     },
     "examples": [
       {
-        "target": "We practice how to book clearly in real life.",
-        "vi": "Chúng tôi luyện cách đặt vé / đặt phòng rõ ràng trong đời sống thực tế."
+        "target": "We should book an affordable apartment nearby for our holiday.",
+        "vi": "Chúng ta nên đặt một căn hộ giá phải chăng gần đây cho kỳ nghỉ."
       },
       {
-        "target": "We try to book well every single day.",
-        "vi": "Chúng tôi cố gắng đặt vé thật tốt mỗi ngày."
+        "target": "My wife booked a cozy table at that popular restaurant.",
+        "vi": "Vợ tôi đã đặt một bàn ấm cúng tại nhà hàng nổi tiếng đó."
       }
     ],
     "ageBand": "7-11"
@@ -1042,17 +1042,17 @@
     "pos": "v",
     "meaningVi": "hủy đặt chỗ",
     "example": {
-      "target": "We practice how to cancel clearly in real life.",
-      "vi": "Chúng tôi luyện cách hủy đặt chỗ rõ ràng trong đời sống thực tế."
+      "target": "The airline had to cancel our departure because of frost.",
+      "vi": "Hãng hàng không phải hủy chuyến khởi hành của chúng tôi vì sương giá."
     },
     "examples": [
       {
-        "target": "We practice how to cancel clearly in real life.",
-        "vi": "Chúng tôi luyện cách hủy đặt chỗ rõ ràng trong đời sống thực tế."
+        "target": "The airline had to cancel our departure because of frost.",
+        "vi": "Hãng hàng không phải hủy chuyến khởi hành của chúng tôi vì sương giá."
       },
       {
-        "target": "We try to cancel well every single day.",
-        "vi": "Chúng tôi cố gắng hủy đặt chỗ thật tốt mỗi ngày."
+        "target": "Please call reception early if you must cancel your room.",
+        "vi": "Vui lòng gọi lễ tân sớm nếu bạn phải hủy phòng."
       }
     ],
     "ageBand": "7-11"
@@ -1065,17 +1065,17 @@
     "pos": "v",
     "meaningVi": "xác nhận",
     "example": {
-      "target": "We practice how to confirm clearly in real life.",
-      "vi": "Chúng tôi luyện cách xác nhận rõ ràng trong đời sống thực tế."
+      "target": "Can you confirm our restaurant plan for Thursday?",
+      "vi": "Bạn có thể xác nhận kế hoạch ăn nhà hàng vào thứ Năm không?"
     },
     "examples": [
       {
-        "target": "We practice how to confirm clearly in real life.",
-        "vi": "Chúng tôi luyện cách xác nhận rõ ràng trong đời sống thực tế."
+        "target": "Can you confirm our restaurant plan for Thursday?",
+        "vi": "Bạn có thể xác nhận kế hoạch ăn nhà hàng vào thứ Năm không?"
       },
       {
-        "target": "We try to confirm well every single day.",
-        "vi": "Chúng tôi cố gắng xác nhận thật tốt mỗi ngày."
+        "target": "The clerk confirmed my refund with a warm smile.",
+        "vi": "Nhân viên bán hàng đã xác nhận khoản hoàn tiền của tôi với một nụ cười ấm áp."
       }
     ],
     "ageBand": "7-11"
@@ -1088,17 +1088,17 @@
     "pos": "v",
     "meaningVi": "lên máy bay / tàu",
     "example": {
-      "target": "We practice how to board clearly in real life.",
-      "vi": "Chúng tôi luyện cách lên máy bay / tàu rõ ràng trong đời sống thực tế."
+      "target": "All tourists will board the ferry at platform one.",
+      "vi": "Tất cả khách du lịch sẽ lên phà tại bến số một."
     },
     "examples": [
       {
-        "target": "We practice how to board clearly in real life.",
-        "vi": "Chúng tôi luyện cách lên máy bay / tàu rõ ràng trong đời sống thực tế."
+        "target": "All tourists will board the ferry at platform one.",
+        "vi": "Tất cả khách du lịch sẽ lên phà tại bến số một."
       },
       {
-        "target": "We try to board well every single day.",
-        "vi": "Chúng tôi cố gắng lên máy bay thật tốt mỗi ngày."
+        "target": "We boarded the early train with our two full suitcases.",
+        "vi": "Chúng tôi lên chuyến tàu sớm cùng hai chiếc va-li đầy ắp."
       }
     ],
     "ageBand": "7-11"
@@ -1111,17 +1111,17 @@
     "pos": "v",
     "meaningVi": "khám phá",
     "example": {
-      "target": "We practice how to explore clearly in real life.",
-      "vi": "Chúng tôi luyện cách khám phá rõ ràng trong đời sống thực tế."
+      "target": "Our companions plan to explore the vibrant market on Tuesday.",
+      "vi": "Những người bạn đồng hành của chúng tôi dự định khám phá khu chợ sôi động vào thứ Ba."
     },
     "examples": [
       {
-        "target": "We practice how to explore clearly in real life.",
-        "vi": "Chúng tôi luyện cách khám phá rõ ràng trong đời sống thực tế."
+        "target": "Our companions plan to explore the vibrant market on Tuesday.",
+        "vi": "Những người bạn đồng hành của chúng tôi dự định khám phá khu chợ sôi động vào thứ Ba."
       },
       {
-        "target": "We try to explore well every single day.",
-        "vi": "Chúng tôi cố gắng khám phá thật tốt mỗi ngày."
+        "target": "She explored the quiet alleys of the ancient capital.",
+        "vi": "Cô ấy đã khám phá những con hẻm yên tĩnh của thủ đô cổ kính."
       }
     ],
     "ageBand": "7-11"
@@ -1134,17 +1134,17 @@
     "pos": "adv",
     "meaningVi": "ở nước ngoài",
     "example": {
-      "target": "Speak abroad so everyone understands your message.",
-      "vi": "Hãy nói ở nước ngoài để mọi người hiểu rõ thông điệp của bạn."
+      "target": "My daughter will practice her foreign language abroad this summer.",
+      "vi": "Con gái tôi sẽ luyện tập ngoại ngữ ở nước ngoài vào mùa hè này."
     },
     "examples": [
       {
-        "target": "Speak abroad so everyone understands your message.",
-        "vi": "Hãy nói ở nước ngoài để mọi người hiểu rõ thông điệp của bạn."
+        "target": "My daughter will practice her foreign language abroad this summer.",
+        "vi": "Con gái tôi sẽ luyện tập ngoại ngữ ở nước ngoài vào mùa hè này."
       },
       {
-        "target": "You will often hear \"abroad\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"abroad\" (ở nước ngoài) trong hội thoại tự nhiên."
+        "target": "They often spend their winter holiday abroad with relatives.",
+        "vi": "Họ thường dành kỳ nghỉ đông ở nước ngoài cùng người thân."
       }
     ],
     "ageBand": "7-11"
@@ -1157,17 +1157,17 @@
     "pos": "adj",
     "meaningVi": "nội địa",
     "example": {
-      "target": "This experience feels genuinely domestic today.",
-      "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự nội địa."
+      "target": "Our domestic train route is punctual, clean, and very affordable.",
+      "vi": "Tuyến tàu hỏa nội địa của chúng tôi đúng giờ, sạch sẽ và giá rất phải chăng."
     },
     "examples": [
       {
-        "target": "This experience feels genuinely domestic today.",
-        "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự nội địa."
+        "target": "Our domestic train route is punctual, clean, and very affordable.",
+        "vi": "Tuyến tàu hỏa nội địa của chúng tôi đúng giờ, sạch sẽ và giá rất phải chăng."
       },
       {
-        "target": "Everyone agrees that it feels very domestic.",
-        "vi": "Ai cũng công nhận điều đó thật nội địa."
+        "target": "Domestic arrivals exit through the first door at this terminal.",
+        "vi": "Hành khách đến nội địa đi ra qua cửa đầu tiên tại nhà ga này."
       }
     ],
     "ageBand": "7-11"
@@ -1180,17 +1180,17 @@
     "pos": "adj",
     "meaningVi": "quốc tế",
     "example": {
-      "target": "This experience feels genuinely international today.",
-      "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự quốc tế."
+      "target": "This international exhibition welcomes creative guests from many countries.",
+      "vi": "Triển lãm quốc tế này chào đón những vị khách sáng tạo từ nhiều quốc gia."
     },
     "examples": [
       {
-        "target": "This experience feels genuinely international today.",
-        "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự quốc tế."
+        "target": "This international exhibition welcomes creative guests from many countries.",
+        "vi": "Triển lãm quốc tế này chào đón những vị khách sáng tạo từ nhiều quốc gia."
       },
       {
-        "target": "Everyone agrees that it feels very international.",
-        "vi": "Ai cũng công nhận điều đó thật quốc tế."
+        "target": "The international terminal is very crowded at dawn on Monday.",
+        "vi": "Nhà ga quốc tế rất đông đúc vào lúc bình minh ngày thứ Hai."
       }
     ],
     "ageBand": "7-11"
@@ -1203,17 +1203,17 @@
     "pos": "adj",
     "meaningVi": "thoải mái",
     "example": {
-      "target": "This experience feels genuinely comfortable today.",
-      "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự thoải mái."
+      "target": "These durable sneakers are very comfortable for a mountain walk.",
+      "vi": "Đôi giày thể thao bền chắc này rất thoải mái cho một chuyến đi bộ leo núi."
     },
     "examples": [
       {
-        "target": "This experience feels genuinely comfortable today.",
-        "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự thoải mái."
+        "target": "These durable sneakers are very comfortable for a mountain walk.",
+        "vi": "Đôi giày thể thao bền chắc này rất thoải mái cho một chuyến đi bộ leo núi."
       },
       {
-        "target": "Everyone agrees that it feels very comfortable.",
-        "vi": "Ai cũng công nhận điều đó thật thoải mái."
+        "target": "Our spacious bedroom has a warm lamp and a comfortable bed.",
+        "vi": "Phòng ngủ rộng rãi của chúng tôi có đèn ấm áp và chiếc giường thoải mái."
       }
     ],
     "ageBand": "7-11"
@@ -1226,17 +1226,17 @@
     "pos": "adj",
     "meaningVi": "tiện lợi",
     "example": {
-      "target": "This experience feels genuinely convenient today.",
-      "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự tiện lợi."
+      "target": "That supermarket is very convenient because it is nearby our apartment.",
+      "vi": "Siêu thị đó rất tiện lợi vì nó nằm ngay gần căn hộ của chúng tôi."
     },
     "examples": [
       {
-        "target": "This experience feels genuinely convenient today.",
-        "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự tiện lợi."
+        "target": "That supermarket is very convenient because it is nearby our apartment.",
+        "vi": "Siêu thị đó rất tiện lợi vì nó nằm ngay gần căn hộ của chúng tôi."
       },
       {
-        "target": "Everyone agrees that it feels very convenient.",
-        "vi": "Ai cũng công nhận điều đó thật tiện lợi."
+        "target": "A tram pass is a convenient bargain for busy residents.",
+        "vi": "Thẻ xe điện là một món hời tiện lợi cho cư dân bận rộn."
       }
     ],
     "ageBand": "7-11"
@@ -1249,17 +1249,17 @@
     "pos": "adj",
     "meaningVi": "đông đúc",
     "example": {
-      "target": "This experience feels genuinely crowded today.",
-      "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự đông đúc."
+      "target": "The street market is usually crowded at noon on Sunday.",
+      "vi": "Chợ đường phố thường đông đúc vào buổi trưa Chủ nhật."
     },
     "examples": [
       {
-        "target": "This experience feels genuinely crowded today.",
-        "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự đông đúc."
+        "target": "The street market is usually crowded at noon on Sunday.",
+        "vi": "Chợ đường phố thường đông đúc vào buổi trưa Chủ nhật."
       },
       {
-        "target": "Everyone agrees that it feels very crowded.",
-        "vi": "Ai cũng công nhận điều đó thật đông đúc."
+        "target": "Our train was too crowded, so we walked to the park.",
+        "vi": "Chuyến tàu của chúng tôi quá đông đúc nên chúng tôi đã đi bộ tới công viên."
       }
     ],
     "ageBand": "7-11"
@@ -1272,17 +1272,17 @@
     "pos": "adj",
     "meaningVi": "cảnh đẹp thơ mộng",
     "example": {
-      "target": "This experience feels genuinely scenic today.",
-      "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự cảnh đẹp thơ mộng."
+      "target": "We followed the scenic highway toward the green coast.",
+      "vi": "Chúng tôi đi theo con đường cao tốc cảnh đẹp hướng về phía bờ biển xanh."
     },
     "examples": [
       {
-        "target": "This experience feels genuinely scenic today.",
-        "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự cảnh đẹp thơ mộng."
+        "target": "We followed the scenic highway toward the green coast.",
+        "vi": "Chúng tôi đi theo con đường cao tốc cảnh đẹp hướng về phía bờ biển xanh."
       },
       {
-        "target": "Everyone agrees that it feels very scenic.",
-        "vi": "Ai cũng công nhận điều đó thật cảnh đẹp thơ mộng."
+        "target": "This scenic meadow is a wonderful destination for cycling.",
+        "vi": "Đồng cỏ thơ mộng này là một điểm đến tuyệt vời cho việc đạp xe."
       }
     ],
     "ageBand": "7-11"
@@ -1295,17 +1295,17 @@
     "pos": "adj",
     "meaningVi": "yên bình",
     "example": {
-      "target": "This experience feels genuinely peaceful today.",
-      "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự yên bình."
+      "target": "Our hometown is a peaceful village between two green mountains.",
+      "vi": "Quê hương tôi là một ngôi làng yên bình nằm giữa hai ngọn núi xanh."
     },
     "examples": [
       {
-        "target": "This experience feels genuinely peaceful today.",
-        "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự yên bình."
+        "target": "Our hometown is a peaceful village between two green mountains.",
+        "vi": "Quê hương tôi là một ngôi làng yên bình nằm giữa hai ngọn núi xanh."
       },
       {
-        "target": "Everyone agrees that it feels very peaceful.",
-        "vi": "Ai cũng công nhận điều đó thật yên bình."
+        "target": "Listening to calm piano music helps me unwind in a peaceful room.",
+        "vi": "Nghe nhạc piano êm dịu giúp tôi thư giãn trong một căn phòng yên bình."
       }
     ],
     "ageBand": "7-11"
@@ -1318,17 +1318,17 @@
     "pos": "adj",
     "meaningVi": "khó quên",
     "example": {
-      "target": "This experience feels genuinely unforgettable today.",
-      "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự khó quên."
+      "target": "That autumn reunion with my relatives was an unforgettable celebration.",
+      "vi": "Buổi sum họp mùa thu cùng họ hàng đó là một buổi lễ khó quên."
     },
     "examples": [
       {
-        "target": "This experience feels genuinely unforgettable today.",
-        "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự khó quên."
+        "target": "That autumn reunion with my relatives was an unforgettable celebration.",
+        "vi": "Buổi sum họp mùa thu cùng họ hàng đó là một buổi lễ khó quên."
       },
       {
-        "target": "Everyone agrees that it feels very unforgettable.",
-        "vi": "Ai cũng công nhận điều đó thật khó quên."
+        "target": "Watching a vivid rainbow behind the waterfall was unforgettable.",
+        "vi": "Ngắm nhìn cầu vồng rực rỡ phía sau thác nước thật khó quên."
       }
     ],
     "ageBand": "7-11"
@@ -1350,8 +1350,8 @@
         "vi": "Bảo tàng mới nằm trên một đại lộ rộng rợp bóng cây."
       },
       {
-        "target": "You will often hear \"avenue\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"avenue\" (đại lộ) trong hội thoại tự nhiên."
+        "target": "Many elegant cafes and quiet galleries are on this avenue.",
+        "vi": "Nhiều quán cà phê thanh lịch và phòng trưng bày yên tĩnh nằm trên đại lộ này."
       }
     ],
     "ageBand": "7-11"
@@ -1373,8 +1373,8 @@
         "vi": "Tiệm bánh của chúng tôi nằm ngay cuối con phố nhộn nhịp này."
       },
       {
-        "target": "You will often hear \"street\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"street\" (con phố) trong hội thoại tự nhiên."
+        "target": "Our neighbor washed his motorbike on the quiet street.",
+        "vi": "Người hàng xóm đã rửa chiếc xe máy của ông ấy trên con phố yên tĩnh."
       }
     ],
     "ageBand": "7-11"
@@ -1396,8 +1396,8 @@
         "vi": "Có một quán cà phê ấm cúng ẩn mình trong con hẻm nhỏ kia."
       },
       {
-        "target": "You will often hear \"alley\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"alley\" (con hẻm / ngõ) trong hội thoại tự nhiên."
+        "target": "That quiet alley behind the bakery is a practical shortcut.",
+        "vi": "Con hẻm yên tĩnh phía sau tiệm bánh đó là một lối đi tắt rất thiết thực."
       }
     ],
     "ageBand": "7-11"
@@ -1419,8 +1419,8 @@
         "vi": "Hãy rẽ trái ở ngã tư tiếp theo."
       },
       {
-        "target": "You will often hear \"intersection\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"intersection\" (ngã tư) trong hội thoại tự nhiên."
+        "target": "Traffic at this busy intersection is very crowded at noon.",
+        "vi": "Giao thông tại ngã tư nhộn nhịp này rất đông đúc vào buổi trưa."
       }
     ],
     "ageBand": "7-11"
@@ -1442,8 +1442,8 @@
         "vi": "Hãy đi theo lối ra thứ hai tại vòng xuyến."
       },
       {
-        "target": "You will often hear \"roundabout\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"roundabout\" (vòng xuyến) trong hội thoại tự nhiên."
+        "target": "You should focus when you drive through a busy roundabout.",
+        "vi": "Bạn nên tập trung khi lái xe qua một vòng xuyến đông đúc."
       }
     ],
     "ageBand": "7-11"
@@ -1456,17 +1456,17 @@
     "pos": "n",
     "meaningVi": "vạch qua đường",
     "example": {
-      "target": "Always wait for the green signal at the crosswalk.",
-      "vi": "Luôn chờ đèn xanh tại vạch qua đường."
+      "target": "Pedestrians should cross the busy avenue at the white crosswalk.",
+      "vi": "Người đi bộ nên băng qua đại lộ đông đúc tại vạch qua đường màu trắng."
     },
     "examples": [
       {
-        "target": "Always wait for the green signal at the crosswalk.",
-        "vi": "Luôn chờ đèn xanh tại vạch qua đường."
+        "target": "Pedestrians should cross the busy avenue at the white crosswalk.",
+        "vi": "Người đi bộ nên băng qua đại lộ đông đúc tại vạch qua đường màu trắng."
       },
       {
-        "target": "You will often hear \"crosswalk\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"crosswalk\" (vạch qua đường) trong hội thoại tự nhiên."
+        "target": "Please watch the green traffic light at this crosswalk.",
+        "vi": "Vui lòng quan sát đèn giao thông màu xanh tại vạch qua đường này."
       }
     ],
     "ageBand": "7-11"
@@ -1488,8 +1488,8 @@
         "vi": "Vui lòng đi bộ trên vỉa hè để đảm bảo an toàn."
       },
       {
-        "target": "You will often hear \"sidewalk\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"sidewalk\" (vỉa hè) trong hội thoại tự nhiên."
+        "target": "Nobody should park a motorbike on the pedestrian sidewalk.",
+        "vi": "Không ai nên đỗ xe máy trên vỉa hè dành cho người đi bộ."
       }
     ],
     "ageBand": "7-11"
@@ -1511,8 +1511,8 @@
         "vi": "Hãy dừng lại khi đèn giao thông chuyển sang màu đỏ."
       },
       {
-        "target": "You will often hear \"traffic light\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"traffic light\" (đèn giao thông) trong hội thoại tự nhiên."
+        "target": "There is a red traffic light by the hospital entrance.",
+        "vi": "Có một chiếc đèn giao thông màu đỏ ở cạnh lối vào bệnh viện."
       }
     ],
     "ageBand": "7-11"
@@ -1534,8 +1534,8 @@
         "vi": "Hãy đi theo biển báo màu xanh để tới trung tâm thành phố."
       },
       {
-        "target": "You will often hear \"sign\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"sign\" (biển báo) trong hội thoại tự nhiên."
+        "target": "That green sign helps tourists navigate to the train station.",
+        "vi": "Biển báo màu xanh lá đó giúp khách du lịch tìm đường đến nhà ga tàu hỏa."
       }
     ],
     "ageBand": "7-11"
@@ -1557,8 +1557,8 @@
         "vi": "Lối ra tàu điện ngầm gần nhất nằm ngay bên kia đường."
       },
       {
-        "target": "You will often hear \"exit\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"exit\" (lối ra) trong hội thoại tự nhiên."
+        "target": "Please walk toward the east exit of the crowded stadium.",
+        "vi": "Vui lòng đi bộ hướng về phía lối ra phía Đông của sân vận động đông đúc."
       }
     ],
     "ageBand": "7-11"
@@ -1580,8 +1580,8 @@
         "vi": "Hẹn gặp tôi bên ngoài lối vào chính của công viên nhé."
       },
       {
-        "target": "You will often hear \"entrance\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"entrance\" (lối vào) trong hội thoại tự nhiên."
+        "target": "Our classmate is at the library entrance with two notebooks.",
+        "vi": "Bạn cùng lớp của chúng tôi đang ở lối vào thư viện cùng hai cuốn vở."
       }
     ],
     "ageBand": "7-11"
@@ -1603,8 +1603,8 @@
         "vi": "Chuyến tàu tốc hành khởi hành từ sân ga số 4."
       },
       {
-        "target": "You will often hear \"platform\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"platform\" (sân ga tàu) trong hội thoại tự nhiên."
+        "target": "Many tired residents were on the foggy platform at dawn.",
+        "vi": "Nhiều cư dân mệt mỏi đã có mặt trên sân ga đầy sương mù lúc bình minh."
       }
     ],
     "ageBand": "7-11"
@@ -1626,8 +1626,8 @@
         "vi": "Nhà ga xe buýt trung tâm cách đây mười phút đi bộ."
       },
       {
-        "target": "You will often hear \"station\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"station\" (nhà ga) trong hội thoại tự nhiên."
+        "target": "A cozy bakery is opposite the busy city train station.",
+        "vi": "Một tiệm bánh ấm cúng nằm đối diện nhà ga tàu hỏa nhộn nhịp của thành phố."
       }
     ],
     "ageBand": "7-11"
@@ -1640,17 +1640,17 @@
     "pos": "n",
     "meaningVi": "tuyến đường",
     "example": {
-      "target": "This bus route goes straight to the university.",
-      "vi": "Tuyến đường xe buýt này chạy thẳng đến trường đại học."
+      "target": "This green tram route passes the library and the park.",
+      "vi": "Tuyến đường xe điện màu xanh này đi qua thư viện và công viên."
     },
     "examples": [
       {
-        "target": "This bus route goes straight to the university.",
-        "vi": "Tuyến đường xe buýt này chạy thẳng đến trường đại học."
+        "target": "This green tram route passes the library and the park.",
+        "vi": "Tuyến đường xe điện màu xanh này đi qua thư viện và công viên."
       },
       {
-        "target": "You will often hear \"route\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"route\" (tuyến đường) trong hội thoại tự nhiên."
+        "target": "We will follow a scenic cycling route through the quiet village.",
+        "vi": "Chúng tôi sẽ đi theo một tuyến đường đạp xe cảnh đẹp xuyên qua ngôi làng yên tĩnh."
       }
     ],
     "ageBand": "7-11"
@@ -1663,17 +1663,17 @@
     "pos": "v",
     "meaningVi": "chuyển tuyến",
     "example": {
-      "target": "We practice how to transfer clearly in real life.",
-      "vi": "Chúng tôi luyện cách chuyển tuyến rõ ràng trong đời sống thực tế."
+      "target": "You can transfer to the terminal shuttle at station two.",
+      "vi": "Bạn có thể chuyển tuyến sang xe trung chuyển nhà ga tại ga số hai."
     },
     "examples": [
       {
-        "target": "We practice how to transfer clearly in real life.",
-        "vi": "Chúng tôi luyện cách chuyển tuyến rõ ràng trong đời sống thực tế."
+        "target": "You can transfer to the terminal shuttle at station two.",
+        "vi": "Bạn có thể chuyển tuyến sang xe trung chuyển nhà ga tại ga số hai."
       },
       {
-        "target": "We try to transfer well every single day.",
-        "vi": "Chúng tôi cố gắng chuyển tuyến thật tốt mỗi ngày."
+        "target": "He usually transfers from the city tram to the north train.",
+        "vi": "Anh ấy thường chuyển tuyến từ xe điện thành phố sang tàu hướng Bắc."
       }
     ],
     "ageBand": "7-11"
@@ -1695,8 +1695,8 @@
         "vi": "Giá vé tàu ra sân bay là bao nhiêu?"
       },
       {
-        "target": "You will often hear \"fare\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"fare\" (giá vé xe/tàu) trong hội thoại tự nhiên."
+        "target": "The ferry fare is very affordable for residents and tourists.",
+        "vi": "Giá vé phà rất phải chăng cho cả cư dân và khách du lịch."
       }
     ],
     "ageBand": "7-11"
@@ -1718,8 +1718,8 @@
         "vi": "Vé tháng xe buýt giúp người đi làm tiết kiệm rất nhiều tiền."
       },
       {
-        "target": "You will often hear \"pass\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"pass\" (vé tháng / thẻ đi lại) trong hội thoại tự nhiên."
+        "target": "My quarterly transit pass is practical for my commute.",
+        "vi": "Thẻ đi lại theo quý của tôi rất thiết thực cho việc đi làm hằng ngày."
       }
     ],
     "ageBand": "7-11"
@@ -1741,8 +1741,8 @@
         "vi": "Tôi đạp xe đạp đi làm vào mỗi buổi sáng nắng đẹp."
       },
       {
-        "target": "You will often hear \"bicycle\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"bicycle\" (xe đạp) trong hội thoại tự nhiên."
+        "target": "My sibling parked her blue bicycle behind the supermarket.",
+        "vi": "Em tôi đã đỗ chiếc xe đạp màu xanh của em ấy phía sau siêu thị."
       }
     ],
     "ageBand": "7-11"
@@ -1764,8 +1764,8 @@
         "vi": "Nhiều người di chuyển quanh Hà Nội bằng xe máy."
       },
       {
-        "target": "You will often hear \"motorbike\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"motorbike\" (xe máy) trong hội thoại tự nhiên."
+        "target": "He commutes to the office by motorbike on busy streets.",
+        "vi": "Anh ấy đi làm đến văn phòng bằng xe máy trên những con phố đông đúc."
       }
     ],
     "ageBand": "7-11"
@@ -1787,8 +1787,8 @@
         "vi": "Chúng ta bắt xe taxi đi vì trời đang mưa to."
       },
       {
-        "target": "You will often hear \"taxi\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"taxi\" (xe taxi) trong hội thoại tự nhiên."
+        "target": "Please call a taxi because we have three full suitcases.",
+        "vi": "Vui lòng gọi một chiếc taxi vì chúng ta có ba chiếc va-li đầy ắp."
       }
     ],
     "ageBand": "7-11"
@@ -1810,8 +1810,8 @@
         "vi": "Chuyến tàu hỏa buổi sáng luôn đến đúng giờ."
       },
       {
-        "target": "You will often hear \"train\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"train\" (tàu hỏa) trong hội thoại tự nhiên."
+        "target": "We boarded the punctual train to the quiet south coast.",
+        "vi": "Chúng tôi lên chuyến tàu đúng giờ đi về bờ biển phía Nam yên tĩnh."
       }
     ],
     "ageBand": "7-11"
@@ -1833,8 +1833,8 @@
         "vi": "Bạn có thể đi xe điện mặt đất cổ điển xuyên qua trung tâm Melbourne."
       },
       {
-        "target": "You will often hear \"tram\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"tram\" (xe điện mặt đất) trong hội thoại tự nhiên."
+        "target": "The yellow tram passes the ancient square and the theater.",
+        "vi": "Chiếc xe điện màu vàng đi qua quảng trường cổ kính và nhà hát."
       }
     ],
     "ageBand": "7-11"
@@ -1856,8 +1856,8 @@
         "vi": "Đường cao tốc mới giúp rút ngắn một nửa thời gian đi lại."
       },
       {
-        "target": "You will often hear \"highway\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"highway\" (đường cao tốc) trong hội thoại tự nhiên."
+        "target": "Foggy weather delayed traffic on the east highway at dawn.",
+        "vi": "Thời tiết có sương mù đã làm chậm giao thông trên đường cao tốc phía Đông lúc bình minh."
       }
     ],
     "ageBand": "7-11"
@@ -1879,8 +1879,8 @@
         "vi": "Hãy bật đèn pha trước khi đi vào đường hầm."
       },
       {
-        "target": "You will often hear \"tunnel\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"tunnel\" (đường hầm) trong hội thoại tự nhiên."
+        "target": "Our train passed through a quiet tunnel in the mountain.",
+        "vi": "Chuyến tàu của chúng tôi đi xuyên qua một đường hầm yên tĩnh trong núi."
       }
     ],
     "ageBand": "7-11"
@@ -1902,8 +1902,8 @@
         "vi": "Có bãi đỗ xe ngầm miễn phí dành cho khách hàng."
       },
       {
-        "target": "You will often hear \"parking\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"parking\" (bãi đỗ xe) trong hội thoại tự nhiên."
+        "target": "Free parking is behind the cinema and opposite the mall.",
+        "vi": "Bãi đỗ xe miễn phí nằm phía sau rạp chiếu phim và đối diện trung tâm thương mại."
       }
     ],
     "ageBand": "7-11"
@@ -1925,8 +1925,8 @@
         "vi": "Chúng ta cần ghé trạm xăng để đổ thêm nhiên liệu."
       },
       {
-        "target": "You will often hear \"fuel\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"fuel\" (nhiên liệu) trong hội thoại tự nhiên."
+        "target": "Cycling to the office saves fuel and helps our ecosystem.",
+        "vi": "Đạp xe đến văn phòng giúp tiết kiệm nhiên liệu và bảo vệ hệ sinh thái của chúng ta."
       }
     ],
     "ageBand": "7-11"
@@ -1948,8 +1948,8 @@
         "vi": "Luôn đội mũ bảo hiểm khi đi xe máy."
       },
       {
-        "target": "You will often hear \"helmet\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"helmet\" (mũ bảo hiểm) trong hội thoại tự nhiên."
+        "target": "My son has a durable red helmet for cycling.",
+        "vi": "Con trai tôi có một chiếc mũ bảo hiểm màu đỏ bền chắc để đạp xe."
       }
     ],
     "ageBand": "7-11"
@@ -1971,8 +1971,8 @@
         "vi": "Đảm bảo mọi hành khách đều thắt dây an toàn."
       },
       {
-        "target": "You will often hear \"seatbelt\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"seatbelt\" (dây an toàn) trong hội thoại tự nhiên."
+        "target": "Please confirm your seatbelt is on in the taxi.",
+        "vi": "Vui lòng kiểm tra chắc chắn dây an toàn của bạn đã cài trên xe taxi."
       }
     ],
     "ageBand": "7-11"
@@ -1994,8 +1994,8 @@
         "vi": "Bạn có thể chỉ giúp tôi đúng phương hướng đến bảo tàng không?"
       },
       {
-        "target": "You will often hear \"direction\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"direction\" (phương hướng) trong hội thoại tự nhiên."
+        "target": "Which direction is the harbor from this crowded square?",
+        "vi": "Bến cảng nằm ở phương hướng nào tính từ quảng trường đông đúc này?"
       }
     ],
     "ageBand": "7-11"
@@ -2017,8 +2017,8 @@
         "vi": "Những ngọn núi nằm ở hướng Bắc của thành phố."
       },
       {
-        "target": "You will often hear \"north\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"north\" (hướng Bắc) trong hội thoại tự nhiên."
+        "target": "Chilly winter breezes often arrive from the snowy north.",
+        "vi": "Những làn gió mùa đông se lạnh thường thổi về từ phía Bắc đầy tuyết."
       }
     ],
     "ageBand": "7-11"
@@ -2040,8 +2040,8 @@
         "vi": "Hôm nay gió ấm thổi từ hướng Nam lên."
       },
       {
-        "target": "You will often hear \"south\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"south\" (hướng Nam) trong hội thoại tự nhiên."
+        "target": "We will drive south to explore a serene beach on Saturday.",
+        "vi": "Chúng tôi sẽ lái xe về hướng Nam để khám phá một bãi biển thanh bình vào thứ Bảy."
       }
     ],
     "ageBand": "7-11"
@@ -2063,8 +2063,8 @@
         "vi": "Mặt trời mọc ở hướng Đông mỗi buổi sáng."
       },
       {
-        "target": "You will often hear \"east\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"east\" (hướng Đông) trong hội thoại tự nhiên."
+        "target": "Walk two blocks east to the quiet post office.",
+        "vi": "Đi bộ hai dãy nhà về hướng Đông để tới bưu điện yên tĩnh."
       }
     ],
     "ageBand": "7-11"
@@ -2086,8 +2086,8 @@
         "vi": "Ban công nhà tôi hướng Tây nên ngắm hoàng hôn rất đẹp."
       },
       {
-        "target": "You will often hear \"west\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"west\" (hướng Tây) trong hội thoại tự nhiên."
+        "target": "The train to the west coast departs at two.",
+        "vi": "Chuyến tàu đi bờ biển phía Tây khởi hành lúc hai giờ."
       }
     ],
     "ageBand": "7-11"
@@ -2109,8 +2109,8 @@
         "vi": "Đi thẳng hai dãy nhà là bạn sẽ thấy ngân hàng."
       },
       {
-        "target": "You will often hear \"block\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"block\" (dãy nhà) trong hội thoại tự nhiên."
+        "target": "The cozy cafe is one block north of our clinic.",
+        "vi": "Quán cà phê ấm cúng nằm cách phòng khám của chúng tôi một dãy nhà về phía Bắc."
       }
     ],
     "ageBand": "7-11"
@@ -2132,8 +2132,8 @@
         "vi": "Các gia đình tụ tập tại quảng trường thị trấn vào mỗi buổi tối."
       },
       {
-        "target": "You will often hear \"square\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"square\" (quảng trường) trong hội thoại tự nhiên."
+        "target": "A talented street singer performed in the vibrant square.",
+        "vi": "Một ca sĩ đường phố tài năng đã biểu diễn tại quảng trường sôi động."
       }
     ],
     "ageBand": "7-11"
@@ -2155,8 +2155,8 @@
         "vi": "Tôi thích chạy bộ trong công viên trước bữa sáng."
       },
       {
-        "target": "You will often hear \"park\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"park\" (công viên) trong hội thoại tự nhiên."
+        "target": "Our neighbors walk their friendly pet in the green park.",
+        "vi": "Hàng xóm của chúng tôi dắt thú cưng thân thiện đi dạo trong công viên xanh."
       }
     ],
     "ageBand": "7-11"
@@ -2178,8 +2178,8 @@
         "vi": "Thư viện công cộng là nơi yên tĩnh để học bài."
       },
       {
-        "target": "You will often hear \"library\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"library\" (thư viện) trong hội thoại tự nhiên."
+        "target": "This quiet library has bilingual dictionaries and contemporary novels.",
+        "vi": "Thư viện yên tĩnh này có từ điển song ngữ và tiểu thuyết đương đại."
       }
     ],
     "ageBand": "7-11"
@@ -2201,8 +2201,8 @@
         "vi": "Bệnh viện thành phố mở cửa 24 giờ mỗi ngày."
       },
       {
-        "target": "You will often hear \"hospital\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"hospital\" (bệnh viện) trong hội thoại tự nhiên."
+        "target": "An ambulance arrived at the hospital emergency entrance.",
+        "vi": "Một chiếc xe cứu thương đã đến lối vào cấp cứu của bệnh viện."
       }
     ],
     "ageBand": "7-11"
@@ -2224,8 +2224,8 @@
         "vi": "Bạn có thể mua thuốc ở hiệu thuốc ngay góc phố."
       },
       {
-        "target": "You will often hear \"pharmacy\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"pharmacy\" (hiệu thuốc) trong hội thoại tự nhiên."
+        "target": "The reliable pharmacy opposite our street has vitamins and sunscreen.",
+        "vi": "Hiệu thuốc đáng tin cậy đối diện phố chúng tôi có bán vitamin và kem chống nắng."
       }
     ],
     "ageBand": "7-11"
@@ -2247,8 +2247,8 @@
         "vi": "Tôi cần ra bưu điện để gửi một kiện hàng."
       },
       {
-        "target": "You will often hear \"post office\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"post office\" (bưu điện) trong hội thoại tự nhiên."
+        "target": "My uncle walked to the post office with a fragile package.",
+        "vi": "Chú tôi đi bộ đến bưu điện cùng một kiện hàng dễ vỡ."
       }
     ],
     "ageBand": "7-11"
@@ -2270,8 +2270,8 @@
         "vi": "Gần đây có ngân hàng nào có cây ATM không?"
       },
       {
-        "target": "You will often hear \"bank\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"bank\" (ngân hàng) trong hội thoại tự nhiên."
+        "target": "You can exchange foreign currency at the bank on Tuesday.",
+        "vi": "Bạn có thể đổi ngoại tệ tại ngân hàng vào thứ Ba."
       }
     ],
     "ageBand": "7-11"
@@ -2293,8 +2293,8 @@
         "vi": "Đồn cảnh sát nằm ngay cạnh tòa thị chính."
       },
       {
-        "target": "You will often hear \"police station\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"police station\" (đồn cảnh sát) trong hội thoại tự nhiên."
+        "target": "A lost tourist walked into the police station for help.",
+        "vi": "Một du khách bị lạc đường đã bước vào đồn cảnh sát để nhờ giúp đỡ."
       }
     ],
     "ageBand": "7-11"
@@ -2316,8 +2316,8 @@
         "vi": "Chúng tôi đã đặt ghế hàng đầu tại nhà hát địa phương."
       },
       {
-        "target": "You will often hear \"theater\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"theater\" (nhà hát / rạp) trong hội thoại tự nhiên."
+        "target": "The audience enjoyed an entertaining comedy at the theater tonight.",
+        "vi": "Khán giả đã thưởng thức một vở hài kịch thú vị tại nhà hát tối nay."
       }
     ],
     "ageBand": "7-11"
@@ -2339,8 +2339,8 @@
         "vi": "Bốn mươi nghìn cổ động viên hò reo trong sân vận động."
       },
       {
-        "target": "You will often hear \"stadium\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"stadium\" (sân vận động) trong hội thoại tự nhiên."
+        "target": "Our classmates gathered at the stadium for the football game.",
+        "vi": "Các bạn cùng lớp của chúng tôi tập trung tại sân vận động để xem trận bóng đá."
       }
     ],
     "ageBand": "7-11"
@@ -2362,8 +2362,8 @@
         "vi": "Bánh sừng bò mới nướng thơm lừng tại tiệm bánh đầu góc phố."
       },
       {
-        "target": "You will often hear \"bakery\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"bakery\" (tiệm bánh) trong hội thoại tự nhiên."
+        "target": "The sweet aroma of warm cake welcomes everyone at this bakery.",
+        "vi": "Mùi thơm ngọt ngào của bánh ấm chào đón mọi người tại tiệm bánh này."
       }
     ],
     "ageBand": "7-11"
@@ -2376,17 +2376,17 @@
     "pos": "adj",
     "meaningVi": "gần đây",
     "example": {
-      "target": "This experience feels genuinely nearby today.",
-      "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự gần đây."
+      "target": "There is a convenient pharmacy nearby our apartment block.",
+      "vi": "Có một hiệu thuốc tiện lợi ở ngay gần dãy căn hộ của chúng tôi."
     },
     "examples": [
       {
-        "target": "This experience feels genuinely nearby today.",
-        "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự gần đây."
+        "target": "There is a convenient pharmacy nearby our apartment block.",
+        "vi": "Có một hiệu thuốc tiện lợi ở ngay gần dãy căn hộ của chúng tôi."
       },
       {
-        "target": "Everyone agrees that it feels very nearby.",
-        "vi": "Ai cũng công nhận điều đó thật gần đây."
+        "target": "We often enjoy takeaway salad from a nearby vegetarian cafe.",
+        "vi": "Chúng tôi thường thưởng thức salad mang về từ một quán ăn chay gần đây."
       }
     ],
     "ageBand": "7-11"
@@ -2408,8 +2408,8 @@
         "vi": "Quán cà phê nằm ngay đối diện nhà ga tàu hỏa."
       },
       {
-        "target": "You will often hear \"opposite\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"opposite\" (đối diện) trong hội thoại tự nhiên."
+        "target": "The city gallery is opposite the peaceful park entrance.",
+        "vi": "Phòng trưng bày thành phố nằm đối diện lối vào công viên yên bình."
       }
     ],
     "ageBand": "7-11"
@@ -2431,8 +2431,8 @@
         "vi": "Có một khu vườn nhỏ ở phía sau ngôi nhà của chúng tôi."
       },
       {
-        "target": "You will often hear \"behind\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"behind\" (phía sau) trong hội thoại tự nhiên."
+        "target": "Our gym has free bicycle parking behind the west door.",
+        "vi": "Phòng gym của chúng tôi có chỗ đỗ xe đạp miễn phí phía sau cửa phía Tây."
       }
     ],
     "ageBand": "7-11"
@@ -2454,8 +2454,8 @@
         "vi": "Hiệu sách nằm ở giữa ngân hàng và tiệm bánh."
       },
       {
-        "target": "You will often hear \"between\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"between\" (ở giữa) trong hội thoại tự nhiên."
+        "target": "The cozy restaurant is between the cinema and the library.",
+        "vi": "Nhà hàng ấm cúng nằm ở giữa rạp chiếu phim và thư viện."
       }
     ],
     "ageBand": "7-11"
@@ -2477,8 +2477,8 @@
         "vi": "Chúng tôi đi bộ xuyên qua con đường mòn yên tĩnh trong rừng."
       },
       {
-        "target": "You will often hear \"through\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"through\" (xuyên qua) trong hội thoại tự nhiên."
+        "target": "Fresh sunshine and a breeze passed through the bedroom window.",
+        "vi": "Ánh nắng tươi mới và làn gió nhẹ lùa xuyên qua cửa sổ phòng ngủ."
       }
     ],
     "ageBand": "7-11"
@@ -2500,8 +2500,8 @@
         "vi": "Cô ấy bước hướng về phía cổng với nụ cười rạng rỡ."
       },
       {
-        "target": "You will often hear \"toward\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"toward\" (hướng về phía) trong hội thoại tự nhiên."
+        "target": "The tourist wandered toward the harbor with his guidebook.",
+        "vi": "Vị khách du lịch tản bộ hướng về phía bến cảng cùng cuốn sách hướng dẫn."
       }
     ],
     "ageBand": "7-11"
@@ -2523,8 +2523,8 @@
         "vi": "Khách sạn nằm trong khoảng cách đi bộ ra bãi biển."
       },
       {
-        "target": "You will often hear \"distance\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"distance\" (khoảng cách) trong hội thoại tự nhiên."
+        "target": "You can watch the vivid horizon from a distance.",
+        "vi": "Bạn có thể ngắm đường chân trời rực rỡ từ một khoảng cách xa."
       }
     ],
     "ageBand": "7-11"
@@ -2546,8 +2546,8 @@
         "vi": "Tôi biết một đường tắt nhanh giúp tránh kẹt xe."
       },
       {
-        "target": "You will often hear \"shortcut\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"shortcut\" (đường tắt) trong hội thoại tự nhiên."
+        "target": "My neighbor recommended a quiet shortcut through the green park.",
+        "vi": "Hàng xóm của tôi đã gợi ý một đường tắt yên tĩnh xuyên qua công viên xanh."
       }
     ],
     "ageBand": "7-11"
@@ -2560,17 +2560,17 @@
     "pos": "adj",
     "meaningVi": "bị lạc đường",
     "example": {
-      "target": "This experience feels genuinely lost today.",
-      "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự bị lạc đường."
+      "target": "We were lost in the foggy alley, so we called a taxi.",
+      "vi": "Chúng tôi bị lạc đường trong con hẻm đầy sương mù nên đã gọi một chiếc taxi."
     },
     "examples": [
       {
-        "target": "This experience feels genuinely lost today.",
-        "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự bị lạc đường."
+        "target": "We were lost in the foggy alley, so we called a taxi.",
+        "vi": "Chúng tôi bị lạc đường trong con hẻm đầy sương mù nên đã gọi một chiếc taxi."
       },
       {
-        "target": "Everyone agrees that it feels very lost.",
-        "vi": "Ai cũng công nhận điều đó thật bị lạc đường."
+        "target": "A friendly resident helped the lost backpacker navigate to the station.",
+        "vi": "Một cư dân thân thiện đã giúp du khách bụi bị lạc tìm đường đến nhà ga."
       }
     ],
     "ageBand": "7-11"
@@ -2583,17 +2583,17 @@
     "pos": "v",
     "meaningVi": "đến nơi",
     "example": {
-      "target": "We practice how to arrive clearly in real life.",
-      "vi": "Chúng tôi luyện cách đến nơi rõ ràng trong đời sống thực tế."
+      "target": "Our punctual shuttle will arrive at the harbor in five minutes.",
+      "vi": "Xe trung chuyển đúng giờ của chúng tôi sẽ đến bến cảng trong năm phút nữa."
     },
     "examples": [
       {
-        "target": "We practice how to arrive clearly in real life.",
-        "vi": "Chúng tôi luyện cách đến nơi rõ ràng trong đời sống thực tế."
+        "target": "Our punctual shuttle will arrive at the harbor in five minutes.",
+        "vi": "Xe trung chuyển đúng giờ của chúng tôi sẽ đến bến cảng trong năm phút nữa."
       },
       {
-        "target": "We try to arrive well every single day.",
-        "vi": "Chúng tôi cố gắng đến nơi thật tốt mỗi ngày."
+        "target": "They arrived early at the theater to collect their vouchers.",
+        "vi": "Họ đã đến nhà hát sớm để nhận phiếu ưu đãi của mình."
       }
     ],
     "ageBand": "7-11"
@@ -2606,17 +2606,17 @@
     "pos": "v",
     "meaningVi": "rời khỏi",
     "example": {
-      "target": "We practice how to depart clearly in real life.",
-      "vi": "Chúng tôi luyện cách rời khỏi rõ ràng trong đời sống thực tế."
+      "target": "Does the south train depart from platform two or three?",
+      "vi": "Tàu hướng Nam rời khỏi sân ga số hai hay số ba?"
     },
     "examples": [
       {
-        "target": "We practice how to depart clearly in real life.",
-        "vi": "Chúng tôi luyện cách rời khỏi rõ ràng trong đời sống thực tế."
+        "target": "Does the south train depart from platform two or three?",
+        "vi": "Tàu hướng Nam rời khỏi sân ga số hai hay số ba?"
       },
       {
-        "target": "We try to depart well every single day.",
-        "vi": "Chúng tôi cố gắng rời khỏi thật tốt mỗi ngày."
+        "target": "Our excursion ferry departed at dawn in calm weather.",
+        "vi": "Chuyến phà tham quan của chúng tôi rời bến lúc bình minh trong thời tiết êm ả."
       }
     ],
     "ageBand": "7-11"
@@ -2629,17 +2629,17 @@
     "pos": "v",
     "meaningVi": "băng qua",
     "example": {
-      "target": "We practice how to cross clearly in real life.",
-      "vi": "Chúng tôi luyện cách băng qua rõ ràng trong đời sống thực tế."
+      "target": "Please cross the busy street when the pedestrian light is green.",
+      "vi": "Vui lòng băng qua con phố đông đúc khi đèn dành cho người đi bộ chuyển xanh."
     },
     "examples": [
       {
-        "target": "We practice how to cross clearly in real life.",
-        "vi": "Chúng tôi luyện cách băng qua rõ ràng trong đời sống thực tế."
+        "target": "Please cross the busy street when the pedestrian light is green.",
+        "vi": "Vui lòng băng qua con phố đông đúc khi đèn dành cho người đi bộ chuyển xanh."
       },
       {
-        "target": "We try to cross well every single day.",
-        "vi": "Chúng tôi cố gắng băng qua thật tốt mỗi ngày."
+        "target": "We crossed the crowded avenue toward the city library.",
+        "vi": "Chúng tôi băng qua đại lộ đông đúc hướng về phía thư viện thành phố."
       }
     ],
     "ageBand": "7-11"
@@ -2652,17 +2652,17 @@
     "pos": "v",
     "meaningVi": "đi theo",
     "example": {
-      "target": "We practice how to follow clearly in real life.",
-      "vi": "Chúng tôi luyện cách đi theo rõ ràng trong đời sống thực tế."
+      "target": "Please follow the red signs to the international exit.",
+      "vi": "Vui lòng đi theo các biển báo màu đỏ tới lối ra quốc tế."
     },
     "examples": [
       {
-        "target": "We practice how to follow clearly in real life.",
-        "vi": "Chúng tôi luyện cách đi theo rõ ràng trong đời sống thực tế."
+        "target": "Please follow the red signs to the international exit.",
+        "vi": "Vui lòng đi theo các biển báo màu đỏ tới lối ra quốc tế."
       },
       {
-        "target": "We try to follow well every single day.",
-        "vi": "Chúng tôi cố gắng đi theo thật tốt mỗi ngày."
+        "target": "The curious cat followed our neighbor into the cozy garden.",
+        "vi": "Chú mèo tò mò đã đi theo người hàng xóm vào khu vườn ấm cúng."
       }
     ],
     "ageBand": "7-11"
@@ -2675,17 +2675,17 @@
     "pos": "v",
     "meaningVi": "lỡ chuyến",
     "example": {
-      "target": "We practice how to miss clearly in real life.",
-      "vi": "Chúng tôi luyện cách lỡ chuyến rõ ràng trong đời sống thực tế."
+      "target": "Walk early so you will not miss the north tram.",
+      "vi": "Hãy đi bộ sớm để bạn sẽ không lỡ chuyến xe điện hướng Bắc."
     },
     "examples": [
       {
-        "target": "We practice how to miss clearly in real life.",
-        "vi": "Chúng tôi luyện cách lỡ chuyến rõ ràng trong đời sống thực tế."
+        "target": "Walk early so you will not miss the north tram.",
+        "vi": "Hãy đi bộ sớm để bạn sẽ không lỡ chuyến xe điện hướng Bắc."
       },
       {
-        "target": "We try to miss well every single day.",
-        "vi": "Chúng tôi cố gắng lỡ chuyến thật tốt mỗi ngày."
+        "target": "She missed the early ferry because of a strong downpour.",
+        "vi": "Cô ấy đã lỡ chuyến phà sớm vì một trận mưa rào nặng hạt."
       }
     ],
     "ageBand": "7-11"
@@ -2698,17 +2698,17 @@
     "pos": "v",
     "meaningVi": "bắt kịp xe/tàu",
     "example": {
-      "target": "We practice how to catch clearly in real life.",
-      "vi": "Chúng tôi luyện cách bắt kịp xe/tàu rõ ràng trong đời sống thực tế."
+      "target": "Can we catch the noon shuttle from this busy square?",
+      "vi": "Chúng ta có thể bắt kịp xe trung chuyển buổi trưa từ quảng trường đông đúc này không?"
     },
     "examples": [
       {
-        "target": "We practice how to catch clearly in real life.",
-        "vi": "Chúng tôi luyện cách bắt kịp xe/tàu rõ ràng trong đời sống thực tế."
+        "target": "Can we catch the noon shuttle from this busy square?",
+        "vi": "Chúng ta có thể bắt kịp xe trung chuyển buổi trưa từ quảng trường đông đúc này không?"
       },
       {
-        "target": "We try to catch well every single day.",
-        "vi": "Chúng tôi cố gắng bắt kịp xe thật tốt mỗi ngày."
+        "target": "My husband usually catches the early train to his office.",
+        "vi": "Chồng tôi thường bắt kịp chuyến tàu sớm tới văn phòng của anh ấy."
       }
     ],
     "ageBand": "7-11"
@@ -2730,8 +2730,8 @@
         "vi": "Cô ấy đến phòng khám địa phương để kiểm tra nhanh."
       },
       {
-        "target": "You will often hear \"clinic\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"clinic\" (phòng khám) trong hội thoại tự nhiên."
+        "target": "That clean clinic has friendly nurses and reliable service.",
+        "vi": "Phòng khám sạch sẽ đó có các y tá thân thiện và dịch vụ đáng tin cậy."
       }
     ],
     "ageBand": "7-11"
@@ -2753,8 +2753,8 @@
         "vi": "Cô y tá ân cần đo nhiệt độ và huyết áp cho tôi."
       },
       {
-        "target": "You will often hear \"nurse\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"nurse\" (y tá) trong hội thoại tự nhiên."
+        "target": "A humble nurse helped the tired patient with warm soup.",
+        "vi": "Một y tá khiêm tốn đã giúp bệnh nhân mệt mỏi với bát súp ấm."
       }
     ],
     "ageBand": "7-11"
@@ -2776,8 +2776,8 @@
         "vi": "Tôi đi gặp nha sĩ hai lần mỗi năm để lấy cao răng."
       },
       {
-        "target": "You will often hear \"dentist\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"dentist\" (nha sĩ) trong hội thoại tự nhiên."
+        "target": "My son has a routine checkup at the dentist on Wednesday.",
+        "vi": "Con trai tôi có buổi kiểm tra định kỳ tại nha sĩ vào thứ Tư."
       }
     ],
     "ageBand": "7-11"
@@ -2790,17 +2790,17 @@
     "pos": "n",
     "meaningVi": "bệnh nhân",
     "example": {
-      "target": "The doctor explained the treatment clearly to each patient.",
-      "vi": "Bác sĩ giải thích phác đồ điều trị rõ ràng cho từng bệnh nhân."
+      "target": "The kind nurse welcomed the worried patient into the clinic.",
+      "vi": "Cô y tá tốt bụng đón người bệnh nhân đang lo lắng vào phòng khám."
     },
     "examples": [
       {
-        "target": "The doctor explained the treatment clearly to each patient.",
-        "vi": "Bác sĩ giải thích phác đồ điều trị rõ ràng cho từng bệnh nhân."
+        "target": "The kind nurse welcomed the worried patient into the clinic.",
+        "vi": "Cô y tá tốt bụng đón người bệnh nhân đang lo lắng vào phòng khám."
       },
       {
-        "target": "You will often hear \"patient\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"patient\" (bệnh nhân) trong hội thoại tự nhiên."
+        "target": "That patient is recovering in a quiet, clean hospital room.",
+        "vi": "Bệnh nhân đó đang hồi phục trong một phòng bệnh viện yên tĩnh, sạch sẽ."
       }
     ],
     "ageBand": "7-11"
@@ -2822,8 +2822,8 @@
         "vi": "Tôi có lịch hẹn khám bác sĩ lúc 10 giờ ngày mai."
       },
       {
-        "target": "You will often hear \"appointment\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"appointment\" (lịch hẹn khám) trong hội thoại tự nhiên."
+        "target": "Please confirm your clinic appointment one hour early on Monday.",
+        "vi": "Vui lòng xác nhận lịch hẹn phòng khám của bạn sớm một tiếng vào thứ Hai."
       }
     ],
     "ageBand": "7-11"
@@ -2845,8 +2845,8 @@
         "vi": "Sốt cao là một triệu chứng phổ biến của bệnh cúm."
       },
       {
-        "target": "You will often hear \"symptom\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"symptom\" (triệu chứng) trong hội thoại tự nhiên."
+        "target": "A dry cough is often an early symptom of allergy.",
+        "vi": "Ho khan thường là triệu chứng sớm của dị ứng."
       }
     ],
     "ageBand": "7-11"
@@ -2868,8 +2868,8 @@
         "vi": "Hãy uống trà mật ong ấm để làm dịu cơn ho của bạn."
       },
       {
-        "target": "You will often hear \"cough\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"cough\" (cơn ho) trong hội thoại tự nhiên."
+        "target": "My uncle had a mild cough in the chilly autumn weather.",
+        "vi": "Chú tôi bị một cơn ho nhẹ trong thời tiết mùa thu se lạnh."
       }
     ],
     "ageBand": "7-11"
@@ -2891,8 +2891,8 @@
         "vi": "Sáng nay tôi thức dậy với cơn đau họng nhẹ."
       },
       {
-        "target": "You will often hear \"sore throat\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"sore throat\" (đau họng) trong hội thoại tự nhiên."
+        "target": "A warm beverage can calm your sore throat in winter.",
+        "vi": "Một thức uống ấm có thể làm dịu cơn đau họng của bạn vào mùa đông."
       }
     ],
     "ageBand": "7-11"
@@ -2914,8 +2914,8 @@
         "vi": "Anh ấy bị đau bụng sau khi ăn quá nhiều đồ cay."
       },
       {
-        "target": "You will often hear \"stomachache\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"stomachache\" (đau bụng) trong hội thoại tự nhiên."
+        "target": "My cousin had a mild stomachache from sour street snacks.",
+        "vi": "Em họ tôi bị đau bụng nhẹ vì những món ăn vặt đường phố có vị chua."
       }
     ],
     "ageBand": "7-11"
@@ -2937,8 +2937,8 @@
         "vi": "Hãy nghỉ ở nhà và uống nhiều nước nếu bạn bị cúm."
       },
       {
-        "target": "You will often hear \"flu\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"flu\" (bệnh cúm) trong hội thoại tự nhiên."
+        "target": "Many classmates missed class because of the winter flu.",
+        "vi": "Nhiều bạn cùng lớp đã nghỉ học vì bệnh cúm mùa đông."
       }
     ],
     "ageBand": "7-11"
@@ -2951,17 +2951,17 @@
     "pos": "adj",
     "meaningVi": "chóng mặt",
     "example": {
-      "target": "This experience feels genuinely dizzy today.",
-      "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự chóng mặt."
+      "target": "I was dizzy in the hot, muggy summer weather.",
+      "vi": "Tôi thấy chóng mặt trong thời tiết mùa hè nóng nực và oi bức."
     },
     "examples": [
       {
-        "target": "This experience feels genuinely dizzy today.",
-        "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự chóng mặt."
+        "target": "I was dizzy in the hot, muggy summer weather.",
+        "vi": "Tôi thấy chóng mặt trong thời tiết mùa hè nóng nực và oi bức."
       },
       {
-        "target": "Everyone agrees that it feels very dizzy.",
-        "vi": "Ai cũng công nhận điều đó thật chóng mặt."
+        "target": "If you are dizzy, please call a nurse at the clinic.",
+        "vi": "Nếu bạn thấy chóng mặt, vui lòng gọi y tá tại phòng khám."
       }
     ],
     "ageBand": "7-11"
@@ -2983,8 +2983,8 @@
         "vi": "Hãy báo bác sĩ nếu bạn cảm thấy bất kỳ cơn đau nhói nào."
       },
       {
-        "target": "You will often hear \"pain\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"pain\" (cơn đau) trong hội thoại tự nhiên."
+        "target": "A warm shower helped calm my muscle pain tonight.",
+        "vi": "Tắm vòi sen nước ấm đã giúp xoa dịu cơn đau cơ của tôi tối nay."
       }
     ],
     "ageBand": "7-11"
@@ -3006,8 +3006,8 @@
         "vi": "Bạn cần đơn thuốc của bác sĩ mới mua được loại kháng sinh này."
       },
       {
-        "target": "You will often hear \"prescription\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"prescription\" (đơn thuốc) trong hội thoại tự nhiên."
+        "target": "Please pass this prescription to the clerk at the pharmacy.",
+        "vi": "Vui lòng đưa đơn thuốc này cho nhân viên tại hiệu thuốc."
       }
     ],
     "ageBand": "7-11"
@@ -3029,8 +3029,8 @@
         "vi": "Uống một viên thuốc sau mỗi bữa ăn cùng với nước."
       },
       {
-        "target": "You will often hear \"tablet\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"tablet\" (viên thuốc) trong hội thoại tự nhiên."
+        "target": "This white tablet is for my mild winter allergy.",
+        "vi": "Viên thuốc màu trắng này dùng cho chứng dị ứng mùa đông nhẹ của tôi."
       }
     ],
     "ageBand": "7-11"
@@ -3052,8 +3052,8 @@
         "vi": "Cam và kiwi rất giàu vitamin C."
       },
       {
-        "target": "You will often hear \"vitamin\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"vitamin\" (vitamin) trong hội thoại tự nhiên."
+        "target": "Fresh oranges and sweet mangoes have many vitamins for energy.",
+        "vi": "Cam tươi và xoài ngọt có nhiều vitamin cung cấp năng lượng."
       }
     ],
     "ageBand": "7-11"
@@ -3066,17 +3066,17 @@
     "pos": "v",
     "meaningVi": "hồi phục",
     "example": {
-      "target": "We practice how to recover clearly in real life.",
-      "vi": "Chúng tôi luyện cách hồi phục rõ ràng trong đời sống thực tế."
+      "target": "Warm soup and quiet naps help you recover from the flu.",
+      "vi": "Súp ấm và những giấc ngủ ngắn yên tĩnh giúp bạn hồi phục sau bệnh cúm."
     },
     "examples": [
       {
-        "target": "We practice how to recover clearly in real life.",
-        "vi": "Chúng tôi luyện cách hồi phục rõ ràng trong đời sống thực tế."
+        "target": "Warm soup and quiet naps help you recover from the flu.",
+        "vi": "Súp ấm và những giấc ngủ ngắn yên tĩnh giúp bạn hồi phục sau bệnh cúm."
       },
       {
-        "target": "We try to recover well every single day.",
-        "vi": "Chúng tôi cố gắng hồi phục thật tốt mỗi ngày."
+        "target": "My grandfather recovered in one week with a nutritious diet.",
+        "vi": "Ông tôi đã hồi phục trong một tuần nhờ chế độ ăn giàu dinh dưỡng."
       }
     ],
     "ageBand": "7-11"
@@ -3089,17 +3089,17 @@
     "pos": "v",
     "meaningVi": "chữa lành",
     "example": {
-      "target": "We practice how to heal clearly in real life.",
-      "vi": "Chúng tôi luyện cách chữa lành rõ ràng trong đời sống thực tế."
+      "target": "A calm routine and nutritious vegetables help our muscles heal.",
+      "vi": "Thói quen sinh hoạt điềm tĩnh và rau củ giàu dinh dưỡng giúp cơ bắp chúng ta chữa lành."
     },
     "examples": [
       {
-        "target": "We practice how to heal clearly in real life.",
-        "vi": "Chúng tôi luyện cách chữa lành rõ ràng trong đời sống thực tế."
+        "target": "A calm routine and nutritious vegetables help our muscles heal.",
+        "vi": "Thói quen sinh hoạt điềm tĩnh và rau củ giàu dinh dưỡng giúp cơ bắp chúng ta chữa lành."
       },
       {
-        "target": "We try to heal well every single day.",
-        "vi": "Chúng tôi cố gắng chữa lành thật tốt mỗi ngày."
+        "target": "Her sore muscle healed in one fortnight of quiet yoga.",
+        "vi": "Cơ bị đau của cô ấy đã lành sau hai tuần tập yoga nhẹ nhàng."
       }
     ],
     "ageBand": "7-11"
@@ -3112,17 +3112,17 @@
     "pos": "v",
     "meaningVi": "hít thở",
     "example": {
-      "target": "We practice how to breathe clearly in real life.",
-      "vi": "Chúng tôi luyện cách hít thở rõ ràng trong đời sống thực tế."
+      "target": "Please breathe with calm focus when you practice yoga.",
+      "vi": "Hãy hít thở với sự tập trung bình tĩnh khi bạn tập yoga."
     },
     "examples": [
       {
-        "target": "We practice how to breathe clearly in real life.",
-        "vi": "Chúng tôi luyện cách hít thở rõ ràng trong đời sống thực tế."
+        "target": "Please breathe with calm focus when you practice yoga.",
+        "vi": "Hãy hít thở với sự tập trung bình tĩnh khi bạn tập yoga."
       },
       {
-        "target": "We try to breathe well every single day.",
-        "vi": "Chúng tôi cố gắng hít thở thật tốt mỗi ngày."
+        "target": "We breathed the fresh mountain breeze at dawn.",
+        "vi": "Chúng tôi hít thở làn gió núi trong lành lúc bình minh."
       }
     ],
     "ageBand": "7-11"
@@ -3135,17 +3135,17 @@
     "pos": "v",
     "meaningVi": "giãn cơ",
     "example": {
-      "target": "We practice how to stretch clearly in real life.",
-      "vi": "Chúng tôi luyện cách giãn cơ rõ ràng trong đời sống thực tế."
+      "target": "I usually stretch my muscles in the gym for five minutes.",
+      "vi": "Tôi thường giãn cơ trong phòng gym trong năm phút."
     },
     "examples": [
       {
-        "target": "We practice how to stretch clearly in real life.",
-        "vi": "Chúng tôi luyện cách giãn cơ rõ ràng trong đời sống thực tế."
+        "target": "I usually stretch my muscles in the gym for five minutes.",
+        "vi": "Tôi thường giãn cơ trong phòng gym trong năm phút."
       },
       {
-        "target": "We try to stretch well every single day.",
-        "vi": "Chúng tôi cố gắng giãn cơ thật tốt mỗi ngày."
+        "target": "She stretched on the warm balcony to recharge her energy.",
+        "vi": "Cô ấy giãn cơ trên ban công ấm áp để nạp lại năng lượng."
       }
     ],
     "ageBand": "7-11"
@@ -3158,17 +3158,17 @@
     "pos": "v",
     "meaningVi": "chạy bộ nhẹ",
     "example": {
-      "target": "We practice how to jog clearly in real life.",
-      "vi": "Chúng tôi luyện cách chạy bộ nhẹ rõ ràng trong đời sống thực tế."
+      "target": "My partner and I often jog in the park at dawn.",
+      "vi": "Bạn đồng hành và tôi thường chạy bộ nhẹ trong công viên lúc bình minh."
     },
     "examples": [
       {
-        "target": "We practice how to jog clearly in real life.",
-        "vi": "Chúng tôi luyện cách chạy bộ nhẹ rõ ràng trong đời sống thực tế."
+        "target": "My partner and I often jog in the park at dawn.",
+        "vi": "Bạn đồng hành và tôi thường chạy bộ nhẹ trong công viên lúc bình minh."
       },
       {
-        "target": "We try to jog well every single day.",
-        "vi": "Chúng tôi cố gắng chạy bộ nhẹ thật tốt mỗi ngày."
+        "target": "He jogs through the quiet village in comfortable sneakers.",
+        "vi": "Anh ấy chạy bộ nhẹ qua ngôi làng yên tĩnh trong đôi giày thể thao thoải mái."
       }
     ],
     "ageBand": "7-11"
@@ -3181,17 +3181,17 @@
     "pos": "v",
     "meaningVi": "bơi lội",
     "example": {
-      "target": "We practice how to swim clearly in real life.",
-      "vi": "Chúng tôi luyện cách bơi lội rõ ràng trong đời sống thực tế."
+      "target": "We can swim at the warm beach on Saturday.",
+      "vi": "Chúng ta có thể bơi lội ở bãi biển ấm áp vào thứ Bảy."
     },
     "examples": [
       {
-        "target": "We practice how to swim clearly in real life.",
-        "vi": "Chúng tôi luyện cách bơi lội rõ ràng trong đời sống thực tế."
+        "target": "We can swim at the warm beach on Saturday.",
+        "vi": "Chúng ta có thể bơi lội ở bãi biển ấm áp vào thứ Bảy."
       },
       {
-        "target": "We try to swim well every single day.",
-        "vi": "Chúng tôi cố gắng bơi lội thật tốt mỗi ngày."
+        "target": "My daughter swims with strong energy at the city gym.",
+        "vi": "Con gái tôi bơi lội tràn đầy năng lượng tại phòng tập thành phố."
       }
     ],
     "ageBand": "7-11"
@@ -3213,8 +3213,8 @@
         "vi": "Một chế độ ăn cân bằng bao gồm rau củ, trái cây và đạm."
       },
       {
-        "target": "You will often hear \"diet\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"diet\" (chế độ ăn) trong hội thoại tự nhiên."
+        "target": "A consistent vegetarian diet with fresh vegetables is very nutritious.",
+        "vi": "Một chế độ ăn chay đều đặn với rau củ tươi rất giàu dinh dưỡng."
       }
     ],
     "ageBand": "7-11"
@@ -3236,8 +3236,8 @@
         "vi": "Dinh dưỡng tốt giúp trẻ em phát triển khỏe mạnh."
       },
       {
-        "target": "You will often hear \"nutrition\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"nutrition\" (dinh dưỡng) trong hội thoại tự nhiên."
+        "target": "Balanced nutrition and consistent yoga help everyone be strong.",
+        "vi": "Dinh dưỡng cân bằng và tập yoga đều đặn giúp mọi người khỏe khoắn."
       }
     ],
     "ageBand": "7-11"
@@ -3259,8 +3259,8 @@
         "vi": "Một giấc ngủ ngon mang lại cho tôi năng lượng cho cả ngày."
       },
       {
-        "target": "You will often hear \"energy\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"energy\" (năng lượng) trong hội thoại tự nhiên."
+        "target": "A refreshing mango smoothie recharges my energy at noon.",
+        "vi": "Một ly sinh tố xoài mát lạnh nạp lại năng lượng cho tôi vào buổi trưa."
       }
     ],
     "ageBand": "7-11"
@@ -3273,17 +3273,17 @@
     "pos": "n",
     "meaningVi": "căng thẳng",
     "example": {
-      "target": "Daily walks are a simple way to reduce stress.",
-      "vi": "Đi bộ mỗi ngày là cách đơn giản để giảm căng thẳng."
+      "target": "Quiet gardening and calm music help balance office stress.",
+      "vi": "Làm vườn yên tĩnh và âm nhạc êm dịu giúp cân bằng căng thẳng văn phòng."
     },
     "examples": [
       {
-        "target": "Daily walks are a simple way to reduce stress.",
-        "vi": "Đi bộ mỗi ngày là cách đơn giản để giảm căng thẳng."
+        "target": "Quiet gardening and calm music help balance office stress.",
+        "vi": "Làm vườn yên tĩnh và âm nhạc êm dịu giúp cân bằng căng thẳng văn phòng."
       },
       {
-        "target": "You will often hear \"stress\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"stress\" (căng thẳng) trong hội thoại tự nhiên."
+        "target": "Overwhelmed parents can unwind with yoga to balance their stress.",
+        "vi": "Các bậc phụ huynh quá tải có thể thư giãn bằng yoga để cân bằng căng thẳng."
       }
     ],
     "ageBand": "7-11"
@@ -3296,17 +3296,17 @@
     "pos": "adj",
     "meaningVi": "buồn ngủ",
     "example": {
-      "target": "This experience feels genuinely sleepy today.",
-      "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự buồn ngủ."
+      "target": "Our baby is very sleepy at dusk, so be quiet.",
+      "vi": "Em bé của chúng tôi rất buồn ngủ lúc chạng vạng, nên hãy giữ yên lặng."
     },
     "examples": [
       {
-        "target": "This experience feels genuinely sleepy today.",
-        "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự buồn ngủ."
+        "target": "Our baby is very sleepy at dusk, so be quiet.",
+        "vi": "Em bé của chúng tôi rất buồn ngủ lúc chạng vạng, nên hãy giữ yên lặng."
       },
       {
-        "target": "Everyone agrees that it feels very sleepy.",
-        "vi": "Ai cũng công nhận điều đó thật buồn ngủ."
+        "target": "I was sleepy in the office because I watched a late drama.",
+        "vi": "Tôi buồn ngủ ở văn phòng vì tôi đã xem một bộ phim truyền hình muộn."
       }
     ],
     "ageBand": "7-11"
@@ -3319,17 +3319,17 @@
     "pos": "adj",
     "meaningVi": "khỏe khoắn",
     "example": {
-      "target": "This experience feels genuinely strong today.",
-      "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự khỏe khoắn."
+      "target": "Consistent cycling helps your muscles be strong and fit.",
+      "vi": "Đạp xe đều đặn giúp cơ bắp của bạn khỏe khoắn và săn chắc."
     },
     "examples": [
       {
-        "target": "This experience feels genuinely strong today.",
-        "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự khỏe khoắn."
+        "target": "Consistent cycling helps your muscles be strong and fit.",
+        "vi": "Đạp xe đều đặn giúp cơ bắp của bạn khỏe khoắn và săn chắc."
       },
       {
-        "target": "Everyone agrees that it feels very strong.",
-        "vi": "Ai cũng công nhận điều đó thật khỏe khoắn."
+        "target": "My grandfather is still strong and enjoys gardening in spring.",
+        "vi": "Ông tôi vẫn rất khỏe khoắn và thích làm vườn vào mùa xuân."
       }
     ],
     "ageBand": "7-11"
@@ -3351,8 +3351,8 @@
         "vi": "Thời tiết hôm nay mát mẻ và có nắng."
       },
       {
-        "target": "You will often hear \"weather\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"weather\" (thời tiết) trong hội thoại tự nhiên."
+        "target": "Mild autumn weather is wonderful for camping in the mountains.",
+        "vi": "Thời tiết mùa thu dịu mát thật tuyệt vời để cắm trại trên núi."
       }
     ],
     "ageBand": "7-11"
@@ -3374,8 +3374,8 @@
         "vi": "Dự báo thời tiết nói tối nay trời sẽ mưa."
       },
       {
-        "target": "You will often hear \"forecast\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"forecast\" (dự báo thời tiết) trong hội thoại tự nhiên."
+        "target": "The weather forecast for Thursday is cloudy with mild drizzle.",
+        "vi": "Dự báo thời tiết cho thứ Năm là trời nhiều mây và có mưa phùn nhẹ."
       }
     ],
     "ageBand": "7-11"
@@ -3388,17 +3388,17 @@
     "pos": "adj",
     "meaningVi": "nhiều mây",
     "example": {
-      "target": "This experience feels genuinely cloudy today.",
-      "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự nhiều mây."
+      "target": "It is cloudy and chilly at the harbor this Tuesday.",
+      "vi": "Trời nhiều mây và se lạnh ở bến cảng vào thứ Ba này."
     },
     "examples": [
       {
-        "target": "This experience feels genuinely cloudy today.",
-        "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự nhiều mây."
+        "target": "It is cloudy and chilly at the harbor this Tuesday.",
+        "vi": "Trời nhiều mây và se lạnh ở bến cảng vào thứ Ba này."
       },
       {
-        "target": "Everyone agrees that it feels very cloudy.",
-        "vi": "Ai cũng công nhận điều đó thật nhiều mây."
+        "target": "A cloudy autumn dusk is cozy for warm soup in our kitchen.",
+        "vi": "Hoàng hôn mùa thu nhiều mây thật ấm cúng để thưởng thức súp nóng trong bếp nhà chúng tôi."
       }
     ],
     "ageBand": "7-11"
@@ -3411,17 +3411,17 @@
     "pos": "adj",
     "meaningVi": "có gió mạnh",
     "example": {
-      "target": "This experience feels genuinely windy today.",
-      "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự có gió mạnh."
+      "target": "Please pack a warm scarf because the coast is very windy.",
+      "vi": "Vui lòng mang theo một chiếc khăn quàng cổ ấm vì bờ biển có gió rất mạnh."
     },
     "examples": [
       {
-        "target": "This experience feels genuinely windy today.",
-        "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự có gió mạnh."
+        "target": "Please pack a warm scarf because the coast is very windy.",
+        "vi": "Vui lòng mang theo một chiếc khăn quàng cổ ấm vì bờ biển có gió rất mạnh."
       },
       {
-        "target": "Everyone agrees that it feels very windy.",
-        "vi": "Ai cũng công nhận điều đó thật có gió mạnh."
+        "target": "Badminton in the park is challenging on a windy Wednesday.",
+        "vi": "Chơi cầu lông trong công viên thật khó khăn vào một ngày thứ Tư có gió mạnh."
       }
     ],
     "ageBand": "7-11"
@@ -3434,17 +3434,17 @@
     "pos": "adj",
     "meaningVi": "có sương mù",
     "example": {
-      "target": "This experience feels genuinely foggy today.",
-      "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự có sương mù."
+      "target": "Drive with focus because the mountain highway is very foggy.",
+      "vi": "Hãy lái xe thật tập trung vì đường cao tốc trên núi có rất nhiều sương mù."
     },
     "examples": [
       {
-        "target": "This experience feels genuinely foggy today.",
-        "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự có sương mù."
+        "target": "Drive with focus because the mountain highway is very foggy.",
+        "vi": "Hãy lái xe thật tập trung vì đường cao tốc trên núi có rất nhiều sương mù."
       },
       {
-        "target": "Everyone agrees that it feels very foggy.",
-        "vi": "Ai cũng công nhận điều đó thật có sương mù."
+        "target": "The serene valley was foggy and quiet at dawn.",
+        "vi": "Thung lũng thanh bình đầy sương mù và yên tĩnh lúc bình minh."
       }
     ],
     "ageBand": "7-11"
@@ -3457,17 +3457,17 @@
     "pos": "adj",
     "meaningVi": "có tuyết rơi",
     "example": {
-      "target": "This experience feels genuinely snowy today.",
-      "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự có tuyết rơi."
+      "target": "My durable boots and warm coat are practical for snowy winters.",
+      "vi": "Đôi ủng bền chắc và chiếc áo khoác ấm của tôi rất thiết thực cho những mùa đông có tuyết rơi."
     },
     "examples": [
       {
-        "target": "This experience feels genuinely snowy today.",
-        "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự có tuyết rơi."
+        "target": "My durable boots and warm coat are practical for snowy winters.",
+        "vi": "Đôi ủng bền chắc và chiếc áo khoác ấm của tôi rất thiết thực cho những mùa đông có tuyết rơi."
       },
       {
-        "target": "Everyone agrees that it feels very snowy.",
-        "vi": "Ai cũng công nhận điều đó thật có tuyết rơi."
+        "target": "Our mountain village is quiet and snowy in winter.",
+        "vi": "Ngôi làng trên núi của chúng tôi rất yên tĩnh và có tuyết rơi vào mùa đông."
       }
     ],
     "ageBand": "7-11"
@@ -3489,8 +3489,8 @@
         "vi": "Hãy ở trong nhà cho đến khi cơn bão nhiệt đới đi qua."
       },
       {
-        "target": "You will often hear \"storm\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"storm\" (cơn bão) trong hội thoại tự nhiên."
+        "target": "The ferry departure was canceled because of the storm.",
+        "vi": "Chuyến phà khởi hành đã bị hủy vì cơn bão."
       }
     ],
     "ageBand": "7-11"
@@ -3512,8 +3512,8 @@
         "vi": "Chúng tôi nghe thấy tiếng sấm lớn ngay trước cơn mưa rào."
       },
       {
-        "target": "You will often hear \"thunder\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"thunder\" (tiếng sấm) trong hội thoại tự nhiên."
+        "target": "My cat was worried behind the bed when thunder arrived.",
+        "vi": "Con mèo của tôi lo lắng nấp sau giường khi tiếng sấm kéo đến."
       }
     ],
     "ageBand": "7-11"
@@ -3535,8 +3535,8 @@
         "vi": "Tia chớp sáng lòa rạch ngang bầu trời tối."
       },
       {
-        "target": "You will often hear \"lightning\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"lightning\" (tia chớp) trong hội thoại tự nhiên."
+        "target": "Do not swim at the beach if there is lightning.",
+        "vi": "Đừng bơi ở bãi biển nếu có tia chớp."
       }
     ],
     "ageBand": "7-11"
@@ -3558,8 +3558,8 @@
         "vi": "Một cầu vồng rực rỡ xuất hiện ngay sau cơn mưa."
       },
       {
-        "target": "You will often hear \"rainbow\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"rainbow\" (cầu vồng) trong hội thoại tự nhiên."
+        "target": "My daughter smiled at the vivid rainbow by the mountain.",
+        "vi": "Con gái tôi mỉm cười nhìn chiếc cầu vồng rực rỡ bên ngọn núi."
       }
     ],
     "ageBand": "7-11"
@@ -3581,8 +3581,8 @@
         "vi": "Một làn gió nhẹ từ biển giúp buổi chiều thật dễ chịu."
       },
       {
-        "target": "You will often hear \"breeze\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"breeze\" (làn gió nhẹ) trong hội thoại tự nhiên."
+        "target": "We can breathe the fresh mountain breeze on the balcony.",
+        "vi": "Chúng ta có thể hít thở làn gió núi trong lành ngoài ban công."
       }
     ],
     "ageBand": "7-11"
@@ -3595,17 +3595,17 @@
     "pos": "adj",
     "meaningVi": "ẩm ướt",
     "example": {
-      "target": "This experience feels genuinely humid today.",
-      "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự ẩm ướt."
+      "target": "Summer weather in this harbor city is hot and humid.",
+      "vi": "Thời tiết mùa hè ở thành phố cảng này vừa nóng vừa ẩm ướt."
     },
     "examples": [
       {
-        "target": "This experience feels genuinely humid today.",
-        "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự ẩm ướt."
+        "target": "Summer weather in this harbor city is hot and humid.",
+        "vi": "Thời tiết mùa hè ở thành phố cảng này vừa nóng vừa ẩm ướt."
       },
       {
-        "target": "Everyone agrees that it feels very humid.",
-        "vi": "Ai cũng công nhận điều đó thật ẩm ướt."
+        "target": "We are often tired and dizzy in this humid valley.",
+        "vi": "Chúng tôi thường mệt mỏi và chóng mặt ở thung lũng ẩm ướt này."
       }
     ],
     "ageBand": "7-11"
@@ -3618,17 +3618,17 @@
     "pos": "adj",
     "meaningVi": "khô ráo",
     "example": {
-      "target": "This experience feels genuinely dry today.",
-      "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự khô ráo."
+      "target": "The mountain weather is mild and dry in autumn.",
+      "vi": "Thời tiết trên núi ôn hòa và khô ráo vào mùa thu."
     },
     "examples": [
       {
-        "target": "This experience feels genuinely dry today.",
-        "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự khô ráo."
+        "target": "The mountain weather is mild and dry in autumn.",
+        "vi": "Thời tiết trên núi ôn hòa và khô ráo vào mùa thu."
       },
       {
-        "target": "Everyone agrees that it feels very dry.",
-        "vi": "Ai cũng công nhận điều đó thật khô ráo."
+        "target": "Please pack a dry towel and clean sneakers for camp.",
+        "vi": "Vui lòng chuẩn bị một chiếc khăn khô ráo và giày thể thao sạch để đi cắm trại."
       }
     ],
     "ageBand": "7-11"
@@ -3641,17 +3641,17 @@
     "pos": "adj",
     "meaningVi": "lạnh cóng",
     "example": {
-      "target": "This experience feels genuinely freezing today.",
-      "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự lạnh cóng."
+      "target": "It is freezing on the platform early on Monday.",
+      "vi": "Trên sân ga trời lạnh cóng vào sáng sớm thứ Hai."
     },
     "examples": [
       {
-        "target": "This experience feels genuinely freezing today.",
-        "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự lạnh cóng."
+        "target": "It is freezing on the platform early on Monday.",
+        "vi": "Trên sân ga trời lạnh cóng vào sáng sớm thứ Hai."
       },
       {
-        "target": "Everyone agrees that it feels very freezing.",
-        "vi": "Ai cũng công nhận điều đó thật lạnh cóng."
+        "target": "My hands are freezing in winter, so please pack warm gloves.",
+        "vi": "Tay tôi lạnh cóng vào mùa đông, nên vui lòng mang theo găng tay ấm nhé."
       }
     ],
     "ageBand": "7-11"
@@ -3664,17 +3664,17 @@
     "pos": "adj",
     "meaningVi": "ôn hòa dễ chịu",
     "example": {
-      "target": "This experience feels genuinely mild today.",
-      "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự ôn hòa dễ chịu."
+      "target": "We enjoy mild weather and warm sunshine in spring.",
+      "vi": "Chúng tôi tận hưởng thời tiết ôn hòa dễ chịu và ánh nắng ấm áp vào mùa xuân."
     },
     "examples": [
       {
-        "target": "This experience feels genuinely mild today.",
-        "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự ôn hòa dễ chịu."
+        "target": "We enjoy mild weather and warm sunshine in spring.",
+        "vi": "Chúng tôi tận hưởng thời tiết ôn hòa dễ chịu và ánh nắng ấm áp vào mùa xuân."
       },
       {
-        "target": "Everyone agrees that it feels very mild.",
-        "vi": "Ai cũng công nhận điều đó thật ôn hòa dễ chịu."
+        "target": "This mild soup has fresh onion and tender chicken.",
+        "vi": "Món súp dịu nhẹ này có hành tây tươi và thịt gà mềm."
       }
     ],
     "ageBand": "7-11"
@@ -3687,17 +3687,17 @@
     "pos": "n",
     "meaningVi": "mùa xuân",
     "example": {
-      "target": "Cherry blossoms bloom across Japan in spring.",
-      "vi": "Hoa anh đào nở rộ khắp Nhật Bản vào mùa xuân."
+      "target": "Many green gardens bloom in our hometown in spring.",
+      "vi": "Nhiều khu vườn xanh tươi nở hoa ở quê tôi vào mùa xuân."
     },
     "examples": [
       {
-        "target": "Cherry blossoms bloom across Japan in spring.",
-        "vi": "Hoa anh đào nở rộ khắp Nhật Bản vào mùa xuân."
+        "target": "Many green gardens bloom in our hometown in spring.",
+        "vi": "Nhiều khu vườn xanh tươi nở hoa ở quê tôi vào mùa xuân."
       },
       {
-        "target": "You will often hear \"spring\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"spring\" (mùa xuân) trong hội thoại tự nhiên."
+        "target": "The spring breeze in the green meadow is very refreshing.",
+        "vi": "Làn gió mùa xuân trên đồng cỏ xanh thật sảng khoái."
       }
     ],
     "ageBand": "7-11"
@@ -3719,8 +3719,8 @@
         "vi": "Chúng tôi rất thích đi bơi vào những tháng mùa hè nóng bức."
       },
       {
-        "target": "You will often hear \"summer\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"summer\" (mùa hè) trong hội thoại tự nhiên."
+        "target": "Our cousins plan an island holiday for summer.",
+        "vi": "Các anh chị em họ của chúng tôi lên kế hoạch nghỉ lễ ở đảo vào mùa hè."
       }
     ],
     "ageBand": "7-11"
@@ -3742,8 +3742,8 @@
         "vi": "Lá cây chuyển sang màu đỏ vàng vào mùa thu."
       },
       {
-        "target": "You will often hear \"autumn\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"autumn\" (mùa thu) trong hội thoại tự nhiên."
+        "target": "I enjoy walking through the quiet park in autumn.",
+        "vi": "Tôi thích đi dạo qua công viên yên tĩnh vào mùa thu."
       }
     ],
     "ageBand": "7-11"
@@ -3765,8 +3765,8 @@
         "vi": "Ở miền bắc Nhật Bản trời thường có tuyết rơi vào mùa đông."
       },
       {
-        "target": "You will often hear \"winter\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"winter\" (mùa đông) trong hội thoại tự nhiên."
+        "target": "A warm blanket and hot soup are wonderful in winter.",
+        "vi": "Một chiếc chăn ấm và bát súp nóng thật tuyệt vời vào mùa đông."
       }
     ],
     "ageBand": "7-11"
@@ -3788,8 +3788,8 @@
         "vi": "Ngoài trời hôm nay là 28 độ C."
       },
       {
-        "target": "You will often hear \"degree\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"degree\" (độ (nhiệt độ)) trong hội thoại tự nhiên."
+        "target": "The weather forecast is four degrees tonight in the north.",
+        "vi": "Dự báo thời tiết tối nay ở miền Bắc là bốn độ."
       }
     ],
     "ageBand": "7-11"
@@ -3811,8 +3811,8 @@
         "vi": "Hãy thoa kem chống nắng trước khi ra biển nhiều giờ."
       },
       {
-        "target": "You will often hear \"sunscreen\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"sunscreen\" (kem chống nắng) trong hội thoại tự nhiên."
+        "target": "Did you pack sunscreen in your beach bag?",
+        "vi": "Bạn đã cho kem chống nắng vào túi đi biển chưa?"
       }
     ],
     "ageBand": "7-11"
@@ -3834,8 +3834,8 @@
         "vi": "Hãy mang theo một chiếc áo mưa mỏng phòng khi trời mưa."
       },
       {
-        "target": "You will often hear \"raincoat\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"raincoat\" (áo mưa) trong hội thoại tự nhiên."
+        "target": "This yellow raincoat is very light and compact.",
+        "vi": "Chiếc áo mưa màu vàng này rất nhẹ và nhỏ gọn."
       }
     ],
     "ageBand": "7-11"
@@ -3857,8 +3857,8 @@
         "vi": "Cô ấy quàng một chiếc khăn len ấm vào buổi sáng se lạnh."
       },
       {
-        "target": "You will often hear \"scarf\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"scarf\" (khăn quàng cổ) trong hội thoại tự nhiên."
+        "target": "My aunt packed a warm red scarf as a birthday gift.",
+        "vi": "Cô tôi đã gói một chiếc khăn quàng cổ màu đỏ ấm áp làm quà sinh nhật."
       }
     ],
     "ageBand": "7-11"
@@ -3880,8 +3880,8 @@
         "vi": "Tay tôi luôn ấm vào mùa đông nhờ đôi găng tay da này."
       },
       {
-        "target": "You will often hear \"gloves\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"gloves\" (găng tay) trong hội thoại tự nhiên."
+        "target": "Are those black gloves on the kitchen table yours?",
+        "vi": "Đôi găng tay màu đen trên bàn bếp kia có phải của bạn không?"
       }
     ],
     "ageBand": "7-11"
@@ -3903,8 +3903,8 @@
         "vi": "Giày bốt chống nước rất tuyệt để đi bộ đường mòn lầy lội."
       },
       {
-        "target": "You will often hear \"boots\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"boots\" (giày bốt) trong hội thoại tự nhiên."
+        "target": "Please clean your boots by the entrance door.",
+        "vi": "Vui lòng làm sạch giày bốt của bạn ngay cửa ra vào."
       }
     ],
     "ageBand": "7-11"
@@ -3917,17 +3917,17 @@
     "pos": "n",
     "meaningVi": "khám tổng quát",
     "example": {
-      "target": "An annual health checkup helps detect issues early.",
-      "vi": "Khám tổng quát hằng năm giúp phát hiện sớm các vấn đề sức khỏe."
+      "target": "My grandfather has a checkup at the clinic on Tuesday.",
+      "vi": "Ông tôi có lịch khám tổng quát ở phòng khám vào thứ Ba."
     },
     "examples": [
       {
-        "target": "An annual health checkup helps detect issues early.",
-        "vi": "Khám tổng quát hằng năm giúp phát hiện sớm các vấn đề sức khỏe."
+        "target": "My grandfather has a checkup at the clinic on Tuesday.",
+        "vi": "Ông tôi có lịch khám tổng quát ở phòng khám vào thứ Ba."
       },
       {
-        "target": "You will often hear \"checkup\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"checkup\" (khám tổng quát) trong hội thoại tự nhiên."
+        "target": "We book a dentist checkup and clinic appointment annually.",
+        "vi": "Chúng tôi đặt lịch khám nha sĩ tổng quát và hẹn phòng khám hằng năm."
       }
     ],
     "ageBand": "7-11"
@@ -3949,8 +3949,8 @@
         "vi": "Hãy gọi số khẩn cấp ngay lập tức nếu có ai đó ngất xỉu."
       },
       {
-        "target": "You will often hear \"emergency\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"emergency\" (trường hợp khẩn cấp) trong hội thoại tự nhiên."
+        "target": "The hospital emergency entrance is on the east street.",
+        "vi": "Lối vào cấp cứu của bệnh viện nằm ở con phố phía đông."
       }
     ],
     "ageBand": "7-11"
@@ -3972,8 +3972,8 @@
         "vi": "Xe cứu thương đã đến hiện trường trong vòng năm phút."
       },
       {
-        "target": "You will often hear \"ambulance\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"ambulance\" (xe cứu thương) trong hội thoại tự nhiên."
+        "target": "Please watch the crosswalk so the ambulance can pass.",
+        "vi": "Vui lòng chú ý vạch sang đường để xe cứu thương đi qua."
       }
     ],
     "ageBand": "7-11"
@@ -3995,8 +3995,8 @@
         "vi": "Bảo hiểm du lịch chi trả cho các chi phí y tế bất ngờ ở nước ngoài."
       },
       {
-        "target": "You will often hear \"insurance\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"insurance\" (bảo hiểm) trong hội thoại tự nhiên."
+        "target": "Please confirm your insurance card at the clinic counter.",
+        "vi": "Vui lòng xác nhận thẻ bảo hiểm của bạn tại quầy phòng khám."
       }
     ],
     "ageBand": "7-11"
@@ -4009,17 +4009,17 @@
     "pos": "n",
     "meaningVi": "trái tim",
     "example": {
-      "target": "Regular cardio exercise keeps your heart strong.",
-      "vi": "Tập thể dục tim mạch đều đặn giúp trái tim bạn khỏe mạnh."
+      "target": "Cycling and yoga help your heart be strong and fit.",
+      "vi": "Đạp xe và tập yoga giúp trái tim bạn khỏe mạnh và dẻo dai."
     },
     "examples": [
       {
-        "target": "Regular cardio exercise keeps your heart strong.",
-        "vi": "Tập thể dục tim mạch đều đặn giúp trái tim bạn khỏe mạnh."
+        "target": "Cycling and yoga help your heart be strong and fit.",
+        "vi": "Đạp xe và tập yoga giúp trái tim bạn khỏe mạnh và dẻo dai."
       },
       {
-        "target": "You will often hear \"heart\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"heart\" (trái tim) trong hội thoại tự nhiên."
+        "target": "She speaks from the heart with a sincere smile.",
+        "vi": "Cô ấy nói từ tận đáy lòng với một nụ cười chân thành."
       }
     ],
     "ageBand": "7-11"
@@ -4041,8 +4041,8 @@
         "vi": "Hãy giãn cơ nhẹ nhàng sau khi chạy để bảo vệ từng cơ bắp."
       },
       {
-        "target": "You will often hear \"muscle\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"muscle\" (cơ bắp) trong hội thoại tự nhiên."
+        "target": "My sore muscle is healing with warm showers and stretching.",
+        "vi": "Cơ bắp đau mỏi của tôi đang hồi phục nhờ tắm nước ấm và giãn cơ."
       }
     ],
     "ageBand": "7-11"
@@ -4064,8 +4064,8 @@
         "vi": "Sống khỏe mạnh chính là tìm được sự cân bằng hợp lý."
       },
       {
-        "target": "You will often hear \"balance\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"balance\" (sự cân bằng) trong hội thoại tự nhiên."
+        "target": "Yoga helps your balance and calms your stress.",
+        "vi": "Tập yoga giúp cải thiện sự cân bằng và xoa dịu căng thẳng."
       }
     ],
     "ageBand": "7-11"
@@ -4087,8 +4087,8 @@
         "vi": "Nhiếp ảnh là sở thích cuối tuần yêu thích nhất của tôi."
       },
       {
-        "target": "You will often hear \"hobby\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"hobby\" (sở thích) trong hội thoại tự nhiên."
+        "target": "Baking sweet fruit cake is a relaxing hobby for my aunt.",
+        "vi": "Làm bánh ngọt trái cây là một sở thích thư giãn của cô tôi."
       }
     ],
     "ageBand": "7-11"
@@ -4110,8 +4110,8 @@
         "vi": "Bơi lội là môn thể thao tuyệt vời cho mọi lứa tuổi."
       },
       {
-        "target": "You will often hear \"sport\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"sport\" (thể thao) trong hội thoại tự nhiên."
+        "target": "Which favorite sport do you enjoy watching on Saturday?",
+        "vi": "Bạn thích xem môn thể thao yêu thích nào vào thứ Bảy?"
       }
     ],
     "ageBand": "7-11"
@@ -4133,8 +4133,8 @@
         "vi": "Chúng tôi đá bóng cùng bạn bè vào mỗi chiều Chủ nhật."
       },
       {
-        "target": "You will often hear \"football\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"football\" (bóng đá) trong hội thoại tự nhiên."
+        "target": "The city stadium is full for the football game tonight.",
+        "vi": "Sân vận động thành phố chật kín khán giả cho trận bóng đá tối nay."
       }
     ],
     "ageBand": "7-11"
@@ -4156,8 +4156,8 @@
         "vi": "Cầu lông cực kỳ phổ biến ở các công viên khắp Việt Nam."
       },
       {
-        "target": "You will often hear \"badminton\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"badminton\" (cầu lông) trong hội thoại tự nhiên."
+        "target": "My neighbor and I practice badminton in the park early.",
+        "vi": "Hàng xóm và tôi thường tập cầu lông ở công viên từ sớm."
       }
     ],
     "ageBand": "7-11"
@@ -4170,17 +4170,17 @@
     "pos": "n",
     "meaningVi": "quần vợt",
     "example": {
-      "target": "She takes tennis lessons at the community court.",
-      "vi": "Cô ấy học đánh quần vợt tại sân cộng đồng."
+      "target": "My cousin has a tennis lesson on Thursday.",
+      "vi": "Anh họ tôi có buổi học quần vợt vào thứ Năm."
     },
     "examples": [
       {
-        "target": "She takes tennis lessons at the community court.",
-        "vi": "Cô ấy học đánh quần vợt tại sân cộng đồng."
+        "target": "My cousin has a tennis lesson on Thursday.",
+        "vi": "Anh họ tôi có buổi học quần vợt vào thứ Năm."
       },
       {
-        "target": "You will often hear \"tennis\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"tennis\" (quần vợt) trong hội thoại tự nhiên."
+        "target": "We watched a great tennis game at the city stadium.",
+        "vi": "Chúng tôi đã xem một trận quần vợt tuyệt hay tại sân vận động thành phố."
       }
     ],
     "ageBand": "7-11"
@@ -4193,17 +4193,17 @@
     "pos": "n",
     "meaningVi": "bóng rổ",
     "example": {
-      "target": "He joined the university basketball team last semester.",
-      "vi": "Anh ấy đã gia nhập đội bóng rổ của trường đại học kỳ trước."
+      "target": "Our classmates practice basketball at the park on Wednesday.",
+      "vi": "Các bạn cùng lớp của chúng tôi tập bóng rổ ở công viên vào thứ Tư."
     },
     "examples": [
       {
-        "target": "He joined the university basketball team last semester.",
-        "vi": "Anh ấy đã gia nhập đội bóng rổ của trường đại học kỳ trước."
+        "target": "Our classmates practice basketball at the park on Wednesday.",
+        "vi": "Các bạn cùng lớp của chúng tôi tập bóng rổ ở công viên vào thứ Tư."
       },
       {
-        "target": "You will often hear \"basketball\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"basketball\" (bóng rổ) trong hội thoại tự nhiên."
+        "target": "He packed white sneakers and a towel for the basketball game.",
+        "vi": "Cậu ấy mang theo giày thể thao trắng và khăn cho trận bóng rổ."
       }
     ],
     "ageBand": "7-11"
@@ -4225,8 +4225,8 @@
         "vi": "Đạp xe buổi sáng quanh Hồ Tây mang lại cảm giác thật sảng khoái."
       },
       {
-        "target": "You will often hear \"cycling\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"cycling\" (đạp xe) trong hội thoại tự nhiên."
+        "target": "Please pack a helmet for cycling on the highway.",
+        "vi": "Vui lòng chuẩn bị mũ bảo hiểm khi đạp xe trên đường cao tốc."
       }
     ],
     "ageBand": "7-11"
@@ -4248,8 +4248,8 @@
         "vi": "Hai mươi phút tập yoga giúp tôi thư giãn sau giờ làm."
       },
       {
-        "target": "You will often hear \"yoga\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"yoga\" (tập yoga) trong hội thoại tự nhiên."
+        "target": "My aunt joined a calm yoga class nearby.",
+        "vi": "Cô tôi đã tham gia một lớp tập yoga nhẹ nhàng gần nhà."
       }
     ],
     "ageBand": "7-11"
@@ -4271,8 +4271,8 @@
         "vi": "Tôi đến phòng tập gym ba lần mỗi tuần để giữ dáng."
       },
       {
-        "target": "You will often hear \"gym\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"gym\" (phòng tập gym) trong hội thoại tự nhiên."
+        "target": "The gym opposite our apartment has spacious rooms.",
+        "vi": "Phòng tập gym đối diện căn hộ của chúng tôi có không gian rộng rãi."
       }
     ],
     "ageBand": "7-11"
@@ -4294,8 +4294,8 @@
         "vi": "Nghe nhạc nhẹ giúp tôi tập trung khi học bài."
       },
       {
-        "target": "You will often hear \"music\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"music\" (âm nhạc) trong hội thoại tự nhiên."
+        "target": "We listen to calm piano music in the cozy cafe.",
+        "vi": "Chúng tôi nghe nhạc dương cầm êm dịu trong quán cà phê ấm cúng."
       }
     ],
     "ageBand": "7-11"
@@ -4317,8 +4317,8 @@
         "vi": "Bài hát vui tươi đó luôn khiến tâm trạng tôi tốt lên."
       },
       {
-        "target": "You will often hear \"song\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"song\" (bài hát) trong hội thoại tự nhiên."
+        "target": "Everyone in the audience enjoys this popular song.",
+        "vi": "Mọi người trong khán giả đều yêu thích bài hát nổi tiếng này."
       }
     ],
     "ageBand": "7-11"
@@ -4340,8 +4340,8 @@
         "vi": "Ca sĩ yêu thích của tôi sắp tổ chức buổi hòa nhạc tại Hà Nội."
       },
       {
-        "target": "You will often hear \"singer\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"singer\" (ca sĩ) trong hội thoại tự nhiên."
+        "target": "That friendly singer has a warm and vivid voice.",
+        "vi": "Ca sĩ thân thiện đó có giọng hát ấm áp và sống động."
       }
     ],
     "ageBand": "7-11"
@@ -4363,8 +4363,8 @@
         "vi": "Một ban nhạc acoustic biểu diễn trực tiếp ở đây mỗi tối thứ Sáu."
       },
       {
-        "target": "You will often hear \"band\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"band\" (ban nhạc) trong hội thoại tự nhiên."
+        "target": "Our classmate has a band that will perform at the square.",
+        "vi": "Bạn cùng lớp của chúng tôi có một ban nhạc sẽ biểu diễn tại quảng trường."
       }
     ],
     "ageBand": "7-11"
@@ -4386,8 +4386,8 @@
         "vi": "Cô ấy đã chơi đàn dương cầm từ năm bảy tuổi."
       },
       {
-        "target": "You will often hear \"piano\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"piano\" (đàn dương cầm) trong hội thoại tự nhiên."
+        "target": "My son practices the piano for one hour on Sunday.",
+        "vi": "Con trai tôi tập đàn dương cầm một tiếng vào Chủ nhật."
       }
     ],
     "ageBand": "7-11"
@@ -4409,8 +4409,8 @@
         "vi": "Giai điệu đàn vĩ cầm nghe thật ấm áp và giàu cảm xúc."
       },
       {
-        "target": "You will often hear \"violin\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"violin\" (đàn vĩ cầm) trong hội thoại tự nhiên."
+        "target": "The violin is a very challenging instrument for a beginner.",
+        "vi": "Đàn vĩ cầm là một nhạc cụ rất thử thách đối với người mới bắt đầu."
       }
     ],
     "ageBand": "7-11"
@@ -4432,8 +4432,8 @@
         "vi": "Chúng ta ra rạp chiếu phim xem bộ phim mới nhé."
       },
       {
-        "target": "You will often hear \"cinema\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"cinema\" (rạp chiếu phim) trong hội thoại tự nhiên."
+        "target": "The cinema in the mall is crowded on Saturday.",
+        "vi": "Rạp chiếu phim trong trung tâm thương mại rất đông vào thứ Bảy."
       }
     ],
     "ageBand": "7-11"
@@ -4455,8 +4455,8 @@
         "vi": "Chúng tôi xem một bộ phim hài nhẹ nhàng và cười suốt cả tối."
       },
       {
-        "target": "You will often hear \"comedy\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"comedy\" (phim hài) trong hội thoại tự nhiên."
+        "target": "That comedy at the theater is very entertaining and relaxing.",
+        "vi": "Vở hài kịch tại rạp đó rất vui nhộn và thư giãn."
       }
     ],
     "ageBand": "7-11"
@@ -4478,8 +4478,8 @@
         "vi": "Bộ phim chính kịch lịch sử này đã giành nhiều giải thưởng quốc tế."
       },
       {
-        "target": "You will often hear \"drama\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"drama\" (phim chính kịch) trong hội thoại tự nhiên."
+        "target": "My parents are watching a domestic drama in the living room.",
+        "vi": "Bố mẹ tôi đang xem một bộ phim chính kịch trong nước ở phòng khách."
       }
     ],
     "ageBand": "7-11"
@@ -4501,8 +4501,8 @@
         "vi": "Tôi học được rất nhiều từ bộ phim tài liệu thiên nhiên đó."
       },
       {
-        "target": "You will often hear \"documentary\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"documentary\" (phim tài liệu) trong hội thoại tự nhiên."
+        "target": "We watched a remarkable documentary about mountain wildlife.",
+        "vi": "Chúng tôi đã xem một bộ phim tài liệu xuất sắc về động vật hoang dã vùng núi."
       }
     ],
     "ageBand": "7-11"
@@ -4524,8 +4524,8 @@
         "vi": "Nam diễn viên chính đã có một màn trình diễn khó quên."
       },
       {
-        "target": "You will often hear \"actor\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"actor\" (diễn viên) trong hội thoại tự nhiên."
+        "target": "The actor greeted the excited audience with a warm bow.",
+        "vi": "Người diễn viên chào khán giả đầy hào hứng bằng một cái cúi đầu ấm áp."
       }
     ],
     "ageBand": "7-11"
@@ -4547,8 +4547,8 @@
         "vi": "Đạo diễn bộ phim đã dành ba năm để viết kịch bản."
       },
       {
-        "target": "You will often hear \"director\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"director\" (đạo diễn) trong hội thoại tự nhiên."
+        "target": "The director answered three questions from the theater audience.",
+        "vi": "Vị đạo diễn đã trả lời ba câu hỏi từ khán giả trong rạp."
       }
     ],
     "ageBand": "7-11"
@@ -4570,8 +4570,8 @@
         "vi": "Xem phim tiếng Anh có phụ đề tiếng Anh giúp tăng kỹ năng nghe."
       },
       {
-        "target": "You will often hear \"subtitle\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"subtitle\" (phụ đề phim) trong hội thoại tự nhiên."
+        "target": "The subtitle helps me understand that foreign comedy.",
+        "vi": "Phụ đề giúp tôi hiểu bộ phim hài nước ngoài đó."
       }
     ],
     "ageBand": "7-11"
@@ -4593,8 +4593,8 @@
         "vi": "Tối qua tôi đã đọc xong một cuốn tiểu thuyết trinh thám hấp dẫn."
       },
       {
-        "target": "You will often hear \"novel\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"novel\" (tiểu thuyết) trong hội thoại tự nhiên."
+        "target": "I can recommend this engaging novel from the city library.",
+        "vi": "Tôi có thể giới thiệu cuốn tiểu thuyết cuốn hút này từ thư viện thành phố."
       }
     ],
     "ageBand": "7-11"
@@ -4616,8 +4616,8 @@
         "vi": "Anh ấy vẫn sưu tập những cuốn truyện tranh Nhật Bản kinh điển."
       },
       {
-        "target": "You will often hear \"comic\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"comic\" (truyện tranh) trong hội thoại tự nhiên."
+        "target": "My cousin sketches an entertaining comic in his notebook.",
+        "vi": "Em họ tôi phác họa một bộ truyện tranh vui nhộn trong vở của cậu ấy."
       }
     ],
     "ageBand": "7-11"
@@ -4639,8 +4639,8 @@
         "vi": "Cô ấy đọc tạp chí du lịch hằng tháng để tìm ý tưởng cho chuyến đi."
       },
       {
-        "target": "You will often hear \"magazine\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"magazine\" (tạp chí) trong hội thoại tự nhiên."
+        "target": "There is a decor magazine on the reception table.",
+        "vi": "Có một cuốn tạp chí trang trí trên bàn lễ tân."
       }
     ],
     "ageBand": "7-11"
@@ -4662,8 +4662,8 @@
         "vi": "Bức tranh vẽ màu nước đó được treo phía trên bàn ăn nhà tôi."
       },
       {
-        "target": "You will often hear \"painting\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"painting\" (tranh vẽ / hội họa) trong hội thoại tự nhiên."
+        "target": "This picturesque landscape painting is my favorite in the gallery.",
+        "vi": "Bức tranh phong cảnh đẹp như tranh vẽ này là bức tôi thích nhất trong phòng trưng bày."
       }
     ],
     "ageBand": "7-11"
@@ -4685,8 +4685,8 @@
         "vi": "Làm bánh mì tươi khiến cả căn bếp thơm phức."
       },
       {
-        "target": "You will often hear \"baking\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"baking\" (làm bánh) trong hội thoại tự nhiên."
+        "target": "My daughter enjoys baking orange cake on Sunday.",
+        "vi": "Con gái tôi thích làm bánh cam vào ngày Chủ nhật."
       }
     ],
     "ageBand": "7-11"
@@ -4708,8 +4708,8 @@
         "vi": "Bà tôi dành mỗi buổi sáng để làm vườn trên ban công."
       },
       {
-        "target": "You will often hear \"gardening\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"gardening\" (làm vườn) trong hội thoại tự nhiên."
+        "target": "Gardening is a peaceful pastime for my grandfather and uncle.",
+        "vi": "Làm vườn là một thú vui thanh bình của ông và chú tôi."
       }
     ],
     "ageBand": "7-11"
@@ -4731,8 +4731,8 @@
         "vi": "Chú tôi đi câu cá bên dòng sông yên tĩnh vào cuối tuần."
       },
       {
-        "target": "You will often hear \"fishing\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"fishing\" (câu cá) trong hội thoại tự nhiên."
+        "target": "They enjoy quiet fishing by the harbor at dawn.",
+        "vi": "Họ thích câu cá yên tĩnh bên bến cảng lúc bình minh."
       }
     ],
     "ageBand": "7-11"
@@ -4745,17 +4745,17 @@
     "pos": "n",
     "meaningVi": "cờ vua",
     "example": {
-      "target": "Playing chess is a fun way to train strategic thinking.",
-      "vi": "Chơi cờ vua là cách thú vị để rèn luyện tư duy chiến lược."
+      "target": "My grandfather practices chess with me at the kitchen table.",
+      "vi": "Ông tôi luyện chơi cờ vua cùng tôi tại bàn bếp."
     },
     "examples": [
       {
-        "target": "Playing chess is a fun way to train strategic thinking.",
-        "vi": "Chơi cờ vua là cách thú vị để rèn luyện tư duy chiến lược."
+        "target": "My grandfather practices chess with me at the kitchen table.",
+        "vi": "Ông tôi luyện chơi cờ vua cùng tôi tại bàn bếp."
       },
       {
-        "target": "You will often hear \"chess\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"chess\" (cờ vua) trong hội thoại tự nhiên."
+        "target": "Chess is a quiet game that helps your patient focus.",
+        "vi": "Cờ vua là một trò chơi yên tĩnh giúp rèn sự tập trung kiên nhẫn."
       }
     ],
     "ageBand": "7-11"
@@ -4777,8 +4777,8 @@
         "vi": "Chúng tôi đã cùng nhau hoàn thành trò xếp hình một nghìn mảnh."
       },
       {
-        "target": "You will often hear \"puzzle\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"puzzle\" (trò xếp hình / câu đố) trong hội thoại tự nhiên."
+        "target": "My child enjoys a vivid puzzle on cloudy Sundays.",
+        "vi": "Con tôi thích trò xếp hình đầy màu sắc vào những ngày Chủ nhật nhiều mây."
       }
     ],
     "ageBand": "7-11"
@@ -4800,8 +4800,8 @@
         "vi": "Nhóm bạn chúng tôi tổ chức đêm chơi trò chơi bàn cờ mỗi tháng một lần."
       },
       {
-        "target": "You will often hear \"board game\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"board game\" (trò chơi bàn cờ) trong hội thoại tự nhiên."
+        "target": "This board game is great for a holiday reunion.",
+        "vi": "Trò chơi bàn cờ này rất tuyệt cho buổi sum họp ngày lễ."
       }
     ],
     "ageBand": "7-11"
@@ -4823,8 +4823,8 @@
         "vi": "Cảm ơn bạn đã mời mình tới bữa tiệc sinh nhật của bạn."
       },
       {
-        "target": "You will often hear \"party\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"party\" (bữa tiệc) trong hội thoại tự nhiên."
+        "target": "Our neighbors will host a garden party on Saturday.",
+        "vi": "Hàng xóm của chúng tôi sẽ tổ chức tiệc vườn vào thứ Bảy."
       }
     ],
     "ageBand": "7-11"
@@ -4846,8 +4846,8 @@
         "vi": "Chúng tôi đang lên kế hoạch du lịch gia đình cho kỳ nghỉ hè."
       },
       {
-        "target": "You will often hear \"holiday\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"holiday\" (kỳ nghỉ lễ) trong hội thoại tự nhiên."
+        "target": "Many tourists book island accommodation for the summer holiday.",
+        "vi": "Nhiều du khách đặt chỗ ở trên đảo cho kỳ nghỉ lễ mùa hè."
       }
     ],
     "ageBand": "7-11"
@@ -4869,8 +4869,8 @@
         "vi": "Sự kiện âm nhạc ngoài trời thu hút hàng nghìn bạn trẻ."
       },
       {
-        "target": "You will often hear \"event\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"event\" (sự kiện) trong hội thoại tự nhiên."
+        "target": "We helped host a free calligraphy event at the library.",
+        "vi": "Chúng tôi đã phụ tổ chức một sự kiện thư pháp miễn phí tại thư viện."
       }
     ],
     "ageBand": "7-11"
@@ -4883,17 +4883,17 @@
     "pos": "n",
     "meaningVi": "triển lãm",
     "example": {
-      "target": "We visited a modern art exhibition downtown.",
-      "vi": "Chúng tôi đã tham quan một triển lãm nghệ thuật hiện đại ở trung tâm."
+      "target": "The city gallery is hosting a vibrant painting exhibition.",
+      "vi": "Phòng trưng bày thành phố đang tổ chức một triển lãm hội họa đầy sức sống."
     },
     "examples": [
       {
-        "target": "We visited a modern art exhibition downtown.",
-        "vi": "Chúng tôi đã tham quan một triển lãm nghệ thuật hiện đại ở trung tâm."
+        "target": "The city gallery is hosting a vibrant painting exhibition.",
+        "vi": "Phòng trưng bày thành phố đang tổ chức một triển lãm hội họa đầy sức sống."
       },
       {
-        "target": "You will often hear \"exhibition\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"exhibition\" (triển lãm) trong hội thoại tự nhiên."
+        "target": "This ancient craft exhibition is free for all residents.",
+        "vi": "Triển lãm thủ công cổ xưa này miễn phí cho mọi cư dân."
       }
     ],
     "ageBand": "7-11"
@@ -4915,8 +4915,8 @@
         "vi": "Phòng trưng bày nghệ thuật nhỏ này giới thiệu tác phẩm của các họa sĩ địa phương."
       },
       {
-        "target": "You will often hear \"gallery\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"gallery\" (phòng trưng bày nghệ thuật) trong hội thoại tự nhiên."
+        "target": "We wandered through the quiet gallery for two hours.",
+        "vi": "Chúng tôi đã dạo bước qua phòng trưng bày yên tĩnh suốt hai tiếng."
       }
     ],
     "ageBand": "7-11"
@@ -4938,8 +4938,8 @@
         "vi": "Cô ấy cảm thấy tự tin ngay khoảnh khắc bước lên sân khấu."
       },
       {
-        "target": "You will often hear \"stage\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"stage\" (sân khấu) trong hội thoại tự nhiên."
+        "target": "The talented violin band performed on the theater stage.",
+        "vi": "Ban nhạc vĩ cầm tài năng đã biểu diễn trên sân khấu nhà hát."
       }
     ],
     "ageBand": "7-11"
@@ -4961,8 +4961,8 @@
         "vi": "Khán giả chăm chú lắng nghe trong sự im lặng tuyệt đối."
       },
       {
-        "target": "You will often hear \"audience\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"audience\" (khán giả) trong hội thoại tự nhiên."
+        "target": "The happy audience smiled and watched the comedy.",
+        "vi": "Khán giả vui vẻ mỉm cười và theo dõi vở hài kịch."
       }
     ],
     "ageBand": "7-11"
@@ -4984,8 +4984,8 @@
         "vi": "Buổi biểu diễn khép lại với tràng pháo tay nồng nhiệt từ mọi người."
       },
       {
-        "target": "You will often hear \"applause\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"applause\" (tràng pháo tay) trong hội thoại tự nhiên."
+        "target": "There was warm applause in the theater when the singer bowed.",
+        "vi": "Tràng pháo tay ấm áp vang lên trong nhà hát khi ca sĩ cúi chào."
       }
     ],
     "ageBand": "7-11"
@@ -4998,17 +4998,17 @@
     "pos": "adj",
     "meaningVi": "sáng tạo",
     "example": {
-      "target": "This experience feels genuinely creative today.",
-      "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự sáng tạo."
+      "target": "My cousin is very creative with garden decor.",
+      "vi": "Chị họ tôi rất sáng tạo trong việc trang trí khu vườn."
     },
     "examples": [
       {
-        "target": "This experience feels genuinely creative today.",
-        "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự sáng tạo."
+        "target": "My cousin is very creative with garden decor.",
+        "vi": "Chị họ tôi rất sáng tạo trong việc trang trí khu vườn."
       },
       {
-        "target": "Everyone agrees that it feels very creative.",
-        "vi": "Ai cũng công nhận điều đó thật sáng tạo."
+        "target": "That chef has a creative recipe with fresh mango.",
+        "vi": "Đầu bếp đó có một công thức sáng tạo với xoài tươi."
       }
     ],
     "ageBand": "7-11"
@@ -5021,17 +5021,17 @@
     "pos": "adj",
     "meaningVi": "tài năng",
     "example": {
-      "target": "This experience feels genuinely talented today.",
-      "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự tài năng."
+      "target": "A talented classmate performed on the piano at the celebration.",
+      "vi": "Một bạn cùng lớp tài năng đã biểu diễn dương cầm trong buổi lễ."
     },
     "examples": [
       {
-        "target": "This experience feels genuinely talented today.",
-        "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự tài năng."
+        "target": "A talented classmate performed on the piano at the celebration.",
+        "vi": "Một bạn cùng lớp tài năng đã biểu diễn dương cầm trong buổi lễ."
       },
       {
-        "target": "Everyone agrees that it feels very talented.",
-        "vi": "Ai cũng công nhận điều đó thật tài năng."
+        "target": "Our city has many talented actors and singers.",
+        "vi": "Thành phố của chúng tôi có rất nhiều diễn viên và ca sĩ tài năng."
       }
     ],
     "ageBand": "7-11"
@@ -5044,17 +5044,17 @@
     "pos": "adj",
     "meaningVi": "giải trí vui nhộn",
     "example": {
-      "target": "This experience feels genuinely entertaining today.",
-      "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự giải trí vui nhộn."
+      "target": "Our host was very warm and entertaining at dinner.",
+      "vi": "Chủ nhà của chúng tôi rất nồng hậu và hài hước trong bữa tối."
     },
     "examples": [
       {
-        "target": "This experience feels genuinely entertaining today.",
-        "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự giải trí vui nhộn."
+        "target": "Our host was very warm and entertaining at dinner.",
+        "vi": "Chủ nhà của chúng tôi rất nồng hậu và hài hước trong bữa tối."
       },
       {
-        "target": "Everyone agrees that it feels very entertaining.",
-        "vi": "Ai cũng công nhận điều đó thật giải trí vui nhộn."
+        "target": "This board game is entertaining for cousins and siblings.",
+        "vi": "Trò chơi bàn cờ này rất vui nhộn cho anh chị em ruột và anh chị em họ."
       }
     ],
     "ageBand": "7-11"
@@ -5067,17 +5067,17 @@
     "pos": "adj",
     "meaningVi": "thư giãn",
     "example": {
-      "target": "This experience feels genuinely relaxing today.",
-      "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự thư giãn."
+      "target": "A warm shower is very relaxing on a chilly Monday.",
+      "vi": "Tắm nước ấm rất thư giãn vào một ngày thứ Hai se lạnh."
     },
     "examples": [
       {
-        "target": "This experience feels genuinely relaxing today.",
-        "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự thư giãn."
+        "target": "A warm shower is very relaxing on a chilly Monday.",
+        "vi": "Tắm nước ấm rất thư giãn vào một ngày thứ Hai se lạnh."
       },
       {
-        "target": "Everyone agrees that it feels very relaxing.",
-        "vi": "Ai cũng công nhận điều đó thật thư giãn."
+        "target": "Listening to piano melodies at dusk is very relaxing.",
+        "vi": "Nghe những giai điệu dương cầm lúc hoàng hôn thật rất thư giãn."
       }
     ],
     "ageBand": "7-11"
@@ -5090,17 +5090,17 @@
     "pos": "adj",
     "meaningVi": "nhàm chán",
     "example": {
-      "target": "This experience feels genuinely boring today.",
-      "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự nhàm chán."
+      "target": "That traffic delay on the highway was very boring.",
+      "vi": "Đợt kẹt xe chậm trễ trên đường cao tốc đó thật nhàm chán."
     },
     "examples": [
       {
-        "target": "This experience feels genuinely boring today.",
-        "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự nhàm chán."
+        "target": "That traffic delay on the highway was very boring.",
+        "vi": "Đợt kẹt xe chậm trễ trên đường cao tốc đó thật nhàm chán."
       },
       {
-        "target": "Everyone agrees that it feels very boring.",
-        "vi": "Ai cũng công nhận điều đó thật nhàm chán."
+        "target": "Household chores are never boring with great music on.",
+        "vi": "Việc nhà chẳng bao giờ nhàm chán khi bật nhạc hay."
       }
     ],
     "ageBand": "7-11"
@@ -5113,17 +5113,17 @@
     "pos": "adj",
     "meaningVi": "phổ biến",
     "example": {
-      "target": "This experience feels genuinely popular today.",
-      "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự phổ biến."
+      "target": "That cozy bakery is very popular with nearby residents.",
+      "vi": "Tiệm bánh ấm cúng đó rất được cư dân xung quanh ưa chuộng."
     },
     "examples": [
       {
-        "target": "This experience feels genuinely popular today.",
-        "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự phổ biến."
+        "target": "That cozy bakery is very popular with nearby residents.",
+        "vi": "Tiệm bánh ấm cúng đó rất được cư dân xung quanh ưa chuộng."
       },
       {
-        "target": "Everyone agrees that it feels very popular.",
-        "vi": "Ai cũng công nhận điều đó thật phổ biến."
+        "target": "Smoothies and fresh fruit salads are popular in summer.",
+        "vi": "Sinh tố và salad trái cây tươi rất phổ biến vào mùa hè."
       }
     ],
     "ageBand": "7-11"
@@ -5136,17 +5136,17 @@
     "pos": "adj",
     "meaningVi": "yêu thích nhất",
     "example": {
-      "target": "This experience feels genuinely favorite today.",
-      "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự yêu thích nhất."
+      "target": "Mango smoothie is my favorite beverage on a hot beach.",
+      "vi": "Sinh tố xoài là thức uống yêu thích nhất của tôi trên bãi biển nắng nóng."
     },
     "examples": [
       {
-        "target": "This experience feels genuinely favorite today.",
-        "vi": "Trải nghiệm này hôm nay mang cảm giác thực sự yêu thích nhất."
+        "target": "Mango smoothie is my favorite beverage on a hot beach.",
+        "vi": "Sinh tố xoài là thức uống yêu thích nhất của tôi trên bãi biển nắng nóng."
       },
       {
-        "target": "Everyone agrees that it feels very favorite.",
-        "vi": "Ai cũng công nhận điều đó thật yêu thích nhất."
+        "target": "Which cozy cafe is your favorite for Sunday leisure?",
+        "vi": "Quán cà phê ấm cúng nào là quán yêu thích nhất của bạn để thư giãn ngày Chủ nhật?"
       }
     ],
     "ageBand": "7-11"
@@ -5159,17 +5159,17 @@
     "pos": "v",
     "meaningVi": "lên kế hoạch",
     "example": {
-      "target": "We practice how to plan clearly in real life.",
-      "vi": "Chúng tôi luyện cách lên kế hoạch rõ ràng trong đời sống thực tế."
+      "target": "We plan our autumn island itinerary two months early.",
+      "vi": "Chúng tôi lên kế hoạch lịch trình đi đảo mùa thu sớm hai tháng."
     },
     "examples": [
       {
-        "target": "We practice how to plan clearly in real life.",
-        "vi": "Chúng tôi luyện cách lên kế hoạch rõ ràng trong đời sống thực tế."
+        "target": "We plan our autumn island itinerary two months early.",
+        "vi": "Chúng tôi lên kế hoạch lịch trình đi đảo mùa thu sớm hai tháng."
       },
       {
-        "target": "We try to plan well every single day.",
-        "vi": "Chúng tôi cố gắng lên kế hoạch thật tốt mỗi ngày."
+        "target": "Can you help me plan a great birthday dinner?",
+        "vi": "Bạn có thể giúp tôi lên kế hoạch một bữa tối sinh nhật thật tuyệt không?"
       }
     ],
     "ageBand": "7-11"
@@ -5182,17 +5182,17 @@
     "pos": "v",
     "meaningVi": "tham gia cùng",
     "example": {
-      "target": "We practice how to join clearly in real life.",
-      "vi": "Chúng tôi luyện cách tham gia cùng rõ ràng trong đời sống thực tế."
+      "target": "Can you join our badminton game on Friday?",
+      "vi": "Bạn có thể tham gia trận cầu lông của chúng tôi vào thứ Sáu không?"
     },
     "examples": [
       {
-        "target": "We practice how to join clearly in real life.",
-        "vi": "Chúng tôi luyện cách tham gia cùng rõ ràng trong đời sống thực tế."
+        "target": "Can you join our badminton game on Friday?",
+        "vi": "Bạn có thể tham gia trận cầu lông của chúng tôi vào thứ Sáu không?"
       },
       {
-        "target": "We try to join well every single day.",
-        "vi": "Chúng tôi cố gắng tham gia cùng thật tốt mỗi ngày."
+        "target": "My classmate will join the cycling excursion this Sunday.",
+        "vi": "Bạn cùng lớp của tôi sẽ tham gia chuyến đạp xe dã ngoại Chủ nhật này."
       }
     ],
     "ageBand": "7-11"
@@ -5205,17 +5205,17 @@
     "pos": "v",
     "meaningVi": "tận hưởng",
     "example": {
-      "target": "We practice how to enjoy clearly in real life.",
-      "vi": "Chúng tôi luyện cách tận hưởng rõ ràng trong đời sống thực tế."
+      "target": "We enjoy fresh vegetable soup and crispy garlic chicken.",
+      "vi": "Chúng tôi thích thưởng thức súp rau tươi và gà tỏi giòn."
     },
     "examples": [
       {
-        "target": "We practice how to enjoy clearly in real life.",
-        "vi": "Chúng tôi luyện cách tận hưởng rõ ràng trong đời sống thực tế."
+        "target": "We enjoy fresh vegetable soup and crispy garlic chicken.",
+        "vi": "Chúng tôi thích thưởng thức súp rau tươi và gà tỏi giòn."
       },
       {
-        "target": "We try to enjoy well every single day.",
-        "vi": "Chúng tôi cố gắng tận hưởng thật tốt mỗi ngày."
+        "target": "Tourists enjoy scenic ferry cruises by the harbor.",
+        "vi": "Du khách tận hưởng những chuyến du thuyền phà ngắm cảnh bên bến cảng."
       }
     ],
     "ageBand": "7-11"
@@ -5228,17 +5228,17 @@
     "pos": "v",
     "meaningVi": "gợi ý / giới thiệu",
     "example": {
-      "target": "We practice how to recommend clearly in real life.",
-      "vi": "Chúng tôi luyện cách gợi ý / giới thiệu rõ ràng trong đời sống thực tế."
+      "target": "Can you recommend a reliable pharmacy by the station?",
+      "vi": "Bạn có thể giới thiệu một hiệu thuốc uy tín bên cạnh nhà ga không?"
     },
     "examples": [
       {
-        "target": "We practice how to recommend clearly in real life.",
-        "vi": "Chúng tôi luyện cách gợi ý / giới thiệu rõ ràng trong đời sống thực tế."
+        "target": "Can you recommend a reliable pharmacy by the station?",
+        "vi": "Bạn có thể giới thiệu một hiệu thuốc uy tín bên cạnh nhà ga không?"
       },
       {
-        "target": "We try to recommend well every single day.",
-        "vi": "Chúng tôi cố gắng gợi ý thật tốt mỗi ngày."
+        "target": "The waiter recommended the spicy shrimp specialty to us.",
+        "vi": "Người phục vụ đã gợi ý cho chúng tôi món đặc sản tôm cay."
       }
     ],
     "ageBand": "7-11"
@@ -5251,17 +5251,17 @@
     "pos": "v",
     "meaningVi": "sưu tầm",
     "example": {
-      "target": "We practice how to collect clearly in real life.",
-      "vi": "Chúng tôi luyện cách sưu tầm rõ ràng trong đời sống thực tế."
+      "target": "My uncle collects foreign coins from his journeys abroad.",
+      "vi": "Chú tôi sưu tầm tiền xu nước ngoài từ những chuyến đi nước ngoài của chú."
     },
     "examples": [
       {
-        "target": "We practice how to collect clearly in real life.",
-        "vi": "Chúng tôi luyện cách sưu tầm rõ ràng trong đời sống thực tế."
+        "target": "My uncle collects foreign coins from his journeys abroad.",
+        "vi": "Chú tôi sưu tầm tiền xu nước ngoài từ những chuyến đi nước ngoài của chú."
       },
       {
-        "target": "We try to collect well every single day.",
-        "vi": "Chúng tôi cố gắng sưu tầm thật tốt mỗi ngày."
+        "target": "She collects souvenirs and ancient coins from many islands.",
+        "vi": "Cô ấy sưu tầm đồ lưu niệm và tiền xu cổ từ nhiều hòn đảo."
       }
     ],
     "ageBand": "7-11"
@@ -5274,17 +5274,17 @@
     "pos": "v",
     "meaningVi": "biểu diễn",
     "example": {
-      "target": "We practice how to perform clearly in real life.",
-      "vi": "Chúng tôi luyện cách biểu diễn rõ ràng trong đời sống thực tế."
+      "target": "Our city band will perform three songs at the celebration.",
+      "vi": "Ban nhạc thành phố của chúng tôi sẽ biểu diễn ba bài hát trong buổi lễ."
     },
     "examples": [
       {
-        "target": "We practice how to perform clearly in real life.",
-        "vi": "Chúng tôi luyện cách biểu diễn rõ ràng trong đời sống thực tế."
+        "target": "Our city band will perform three songs at the celebration.",
+        "vi": "Ban nhạc thành phố của chúng tôi sẽ biểu diễn ba bài hát trong buổi lễ."
       },
       {
-        "target": "We try to perform well every single day.",
-        "vi": "Chúng tôi cố gắng biểu diễn thật tốt mỗi ngày."
+        "target": "She was excited to perform her violin melody on stage.",
+        "vi": "Cô ấy rất hào hứng được biểu diễn giai điệu vĩ cầm của mình trên sân khấu."
       }
     ],
     "ageBand": "7-11"
@@ -5306,8 +5306,8 @@
         "vi": "Tôi nghe bài học âm thanh lúc đi làm."
       },
       {
-        "target": "We try to commute well every single day.",
-        "vi": "Chúng tôi cố gắng đi lại hằng ngày thật thuận tiện mỗi ngày."
+        "target": "Many office neighbors commute by tram early on Monday.",
+        "vi": "Nhiều hàng xóm đi làm văn phòng đi lại hằng ngày bằng tàu điện từ sớm thứ Hai."
       }
     ],
     "ageBand": "7-11"
@@ -5329,8 +5329,8 @@
         "vi": "Con phố cổ này chỉ dành cho người đi bộ."
       },
       {
-        "target": "You will often hear \"pedestrian\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"pedestrian\" (người đi bộ) trong hội thoại tự nhiên."
+        "target": "You must watch for pedestrians at the busy crosswalk.",
+        "vi": "Bạn phải chú ý người đi bộ tại vạch sang đường đông đúc."
       }
     ],
     "ageBand": "7-11"
@@ -5343,17 +5343,17 @@
     "pos": "n",
     "meaningVi": "chỗ ở / lưu trú",
     "example": {
-      "target": "Book accommodation early for cherry blossom season.",
-      "vi": "Đặt phòng sớm cho mùa hoa anh đào nhé."
+      "target": "We booked affordable accommodation by the train station.",
+      "vi": "Chúng tôi đã đặt chỗ ở giá phải chăng bên cạnh nhà ga tàu hỏa."
     },
     "examples": [
       {
-        "target": "Book accommodation early for cherry blossom season.",
-        "vi": "Đặt phòng sớm cho mùa hoa anh đào nhé."
+        "target": "We booked affordable accommodation by the train station.",
+        "vi": "Chúng tôi đã đặt chỗ ở giá phải chăng bên cạnh nhà ga tàu hỏa."
       },
       {
-        "target": "You will often hear \"accommodation\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"accommodation\" (chỗ ở / lưu trú) trong hội thoại tự nhiên."
+        "target": "Our cozy mountain accommodation has a spacious balcony.",
+        "vi": "Chỗ ở ấm cúng trên núi của chúng tôi có ban công rộng rãi."
       }
     ],
     "ageBand": "7-11"
@@ -5375,8 +5375,8 @@
         "vi": "Chúng tôi đi tham quan vịnh Hạ Long trong ngày."
       },
       {
-        "target": "You will often hear \"excursion\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"excursion\" (chuyến tham quan ngắn) trong hội thoại tự nhiên."
+        "target": "Our class will plan a scenic excursion to the waterfall.",
+        "vi": "Lớp chúng tôi sẽ lên kế hoạch một chuyến tham quan ngắn ngắm cảnh tới thác nước."
       }
     ],
     "ageBand": "7-11"
@@ -5398,8 +5398,8 @@
         "vi": "Giao thông công cộng Tokyo đúng giờ đến kinh ngạc."
       },
       {
-        "target": "You will often hear \"transit\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"transit\" (quá cảnh / vận tải công cộng) trong hội thoại tự nhiên."
+        "target": "The terminal shuttle is affordable and convenient for city transit.",
+        "vi": "Xe trung chuyển nhà ga có giá phải chăng và tiện lợi cho việc đi lại công cộng trong thành phố."
       }
     ],
     "ageBand": "7-11"
@@ -5412,17 +5412,17 @@
     "pos": "v",
     "meaningVi": "định hướng tìm đường",
     "example": {
-      "target": "Offline maps help you navigate any city.",
-      "vi": "Bản đồ ngoại tuyến giúp bạn tự tin đi mọi thành phố."
+      "target": "A guidebook helps tourists navigate the crowded market alleys.",
+      "vi": "Sách hướng dẫn du lịch giúp du khách tìm đường trong những con hẻm chợ đông đúc."
     },
     "examples": [
       {
-        "target": "Offline maps help you navigate any city.",
-        "vi": "Bản đồ ngoại tuyến giúp bạn tự tin đi mọi thành phố."
+        "target": "A guidebook helps tourists navigate the crowded market alleys.",
+        "vi": "Sách hướng dẫn du lịch giúp du khách tìm đường trong những con hẻm chợ đông đúc."
       },
       {
-        "target": "We try to navigate well every single day.",
-        "vi": "Chúng tôi cố gắng định hướng tìm đường thật tốt mỗi ngày."
+        "target": "My cousin can navigate the busy roundabout with calm focus.",
+        "vi": "Anh họ tôi có thể đi qua vòng xoay đông đúc với sự tập trung điềm tĩnh."
       }
     ],
     "ageBand": "7-11"
@@ -5444,8 +5444,8 @@
         "vi": "Sương mù dày làm chuyến bay trễ một chút."
       },
       {
-        "target": "You will often hear \"delay\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"delay\" (sự chậm trễ) trong hội thoại tự nhiên."
+        "target": "The airline clerk had a sincere apology for the delay.",
+        "vi": "Nhân viên hãng hàng không đã gửi lời xin lỗi chân thành vì sự chậm trễ."
       }
     ],
     "ageBand": "7-11"
@@ -5458,17 +5458,17 @@
     "pos": "v",
     "meaningVi": "dạo bước lang thang",
     "example": {
-      "target": "We wandered through quiet lantern-lit alleys.",
-      "vi": "Chúng tôi dạo bước qua những con hẻm đèn lồng yên ả."
+      "target": "We wandered through the quiet village street at dusk.",
+      "vi": "Chúng tôi dạo bước qua con phố làng yên tĩnh lúc hoàng hôn."
     },
     "examples": [
       {
-        "target": "We wandered through quiet lantern-lit alleys.",
-        "vi": "Chúng tôi dạo bước qua những con hẻm đèn lồng yên ả."
+        "target": "We wandered through the quiet village street at dusk.",
+        "vi": "Chúng tôi dạo bước qua con phố làng yên tĩnh lúc hoàng hôn."
       },
       {
-        "target": "We try to wander well every single day.",
-        "vi": "Chúng tôi cố gắng dạo bước lang thang thật tốt mỗi ngày."
+        "target": "Tourists enjoy wandering on the picturesque harbor sidewalk.",
+        "vi": "Du khách thích lang thang trên vỉa hè bến cảng đẹp như tranh vẽ."
       }
     ],
     "ageBand": "7-11"
@@ -5490,8 +5490,8 @@
         "vi": "Nhà nghỉ đón khách du lịch bụi khắp thế giới."
       },
       {
-        "target": "You will often hear \"backpacker\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"backpacker\" (khách du lịch bụi) trong hội thoại tự nhiên."
+        "target": "That friendly backpacker explored three countries by train.",
+        "vi": "Vị khách du lịch bụi thân thiện đó đã khám phá ba quốc gia bằng tàu hỏa."
       }
     ],
     "ageBand": "7-11"
@@ -5513,8 +5513,8 @@
         "vi": "Thói quen sáng đều đặn khơi nguồn năng suất."
       },
       {
-        "target": "You will often hear \"routine\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"routine\" (thói quen hằng ngày) trong hội thoại tự nhiên."
+        "target": "A calm stretching routine helps my sore muscles recover.",
+        "vi": "Thói quen giãn cơ nhẹ nhàng giúp cơ bắp đau mỏi của tôi hồi phục."
       }
     ],
     "ageBand": "7-11"
@@ -5536,8 +5536,8 @@
         "vi": "10 phút đều đặn thắng xa 2 tiếng học dồn."
       },
       {
-        "target": "Everyone agrees that it feels very consistent.",
-        "vi": "Ai cũng công nhận điều đó thật kiên trì đều đặn."
+        "target": "Consistent language practice helps you speak and understand more.",
+        "vi": "Luyện tập ngôn ngữ kiên trì đều đặn giúp bạn nói và hiểu nhiều hơn."
       }
     ],
     "ageBand": "7-11"
@@ -5559,8 +5559,8 @@
         "vi": "Tôi làm việc hiệu quả nhất trước 10 giờ sáng."
       },
       {
-        "target": "Everyone agrees that it feels very productive.",
-        "vi": "Ai cũng công nhận điều đó thật năng suất hiệu quả."
+        "target": "My homework at the quiet library desk was very productive.",
+        "vi": "Buổi làm bài tập của tôi tại chiếc bàn yên tĩnh trong thư viện rất năng suất hiệu quả."
       }
     ],
     "ageBand": "7-11"
@@ -5582,8 +5582,8 @@
         "vi": "Ưu tiên 3 việc khó nhất trước tiên nhé."
       },
       {
-        "target": "We try to prioritize well every single day.",
-        "vi": "Chúng tôi cố gắng sắp xếp ưu tiên thật tốt mỗi ngày."
+        "target": "I prioritize my homework and dinners with parents on Friday.",
+        "vi": "Tôi ưu tiên làm bài tập và ăn tối cùng bố mẹ vào thứ Sáu."
       }
     ],
     "ageBand": "7-11"
@@ -5596,17 +5596,17 @@
     "pos": "n",
     "meaningVi": "sự xao nhãng",
     "example": {
-      "target": "Turn off notifications to eliminate distractions.",
-      "vi": "Tắt thông báo để loại bỏ mọi sự xao nhãng."
+      "target": "A crowded street can be a distraction while writing.",
+      "vi": "Con phố đông đúc có thể là sự xao nhãng khi viết."
     },
     "examples": [
       {
-        "target": "Turn off notifications to eliminate distractions.",
-        "vi": "Tắt thông báo để loại bỏ mọi sự xao nhãng."
+        "target": "A crowded street can be a distraction while writing.",
+        "vi": "Con phố đông đúc có thể là sự xao nhãng khi viết."
       },
       {
-        "target": "You will often hear \"distraction\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"distraction\" (sự xao nhãng) trong hội thoại tự nhiên."
+        "target": "I tidy my desk so there is no distraction.",
+        "vi": "Tôi dọn gọn bàn để không còn sự xao nhãng nào."
       }
     ],
     "ageBand": "7-11"
@@ -5628,8 +5628,8 @@
         "vi": "Tập trung nghe mà không nhìn phụ đề nhé."
       },
       {
-        "target": "We try to focus well every single day.",
-        "vi": "Chúng tôi cố gắng tập trung cao độ thật tốt mỗi ngày."
+        "target": "Calm piano music helps me focus on my lesson.",
+        "vi": "Nhạc dương cầm êm dịu giúp tôi tập trung vào bài học."
       }
     ],
     "ageBand": "7-11"
@@ -5651,8 +5651,8 @@
         "vi": "Làm nhiều việc cùng lúc thường làm chậm tiến độ học."
       },
       {
-        "target": "We try to multitask well every single day.",
-        "vi": "Chúng tôi cố gắng làm nhiều việc cùng lúc thật tốt mỗi ngày."
+        "target": "Do not multitask while driving through a busy intersection.",
+        "vi": "Đừng làm nhiều việc cùng lúc khi lái xe qua ngã tư đông đúc."
       }
     ],
     "ageBand": "7-11"
@@ -5674,8 +5674,8 @@
         "vi": "Đừng trì hoãn khi bạn đã có hạn chót."
       },
       {
-        "target": "We try to procrastinate well every single day.",
-        "vi": "Chúng tôi cố gắng trì hoãn chần chừ thật tốt mỗi ngày."
+        "target": "If you procrastinate on Monday, Tuesday will be very busy.",
+        "vi": "Nếu bạn trì hoãn vào thứ Hai, thứ Ba sẽ rất bận rộn."
       }
     ],
     "ageBand": "7-11"
@@ -5697,8 +5697,8 @@
         "vi": "Tôi tranh thủ giải quyết vài việc vặt trước bữa trưa."
       },
       {
-        "target": "You will often hear \"errand\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"errand\" (việc vặt ngoài đường) trong hội thoại tự nhiên."
+        "target": "My husband has an errand at the bank and post office.",
+        "vi": "Chồng tôi có việc vặt cần làm ở ngân hàng và bưu điện."
       }
     ],
     "ageBand": "7-11"
@@ -5720,8 +5720,8 @@
         "vi": "Nghe bài Radio làm việc nhà trở nên thú vị."
       },
       {
-        "target": "You will often hear \"chore\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"chore\" (việc nhà) trong hội thoại tự nhiên."
+        "target": "Our siblings help with all the kitchen chores tonight.",
+        "vi": "Anh chị em chúng tôi cùng phụ làm mọi việc nhà trong bếp tối nay."
       }
     ],
     "ageBand": "7-11"
@@ -5743,8 +5743,8 @@
         "vi": "Bàn làm việc gọn gàng giúp đầu óc minh mẫn."
       },
       {
-        "target": "Everyone agrees that it feels very tidy.",
-        "vi": "Ai cũng công nhận điều đó thật gọn gàng ngăn nắp."
+        "target": "Please tidy the guest bedroom and wash the towels.",
+        "vi": "Vui lòng dọn gọn phòng ngủ cho khách và giặt khăn tắm."
       }
     ],
     "ageBand": "7-11"
@@ -5766,8 +5766,8 @@
         "vi": "Đi dạo ngắn giúp nạp lại năng lượng trí não."
       },
       {
-        "target": "We try to recharge well every single day.",
-        "vi": "Chúng tôi cố gắng nạp lại năng lượng thật tốt mỗi ngày."
+        "target": "A quiet Sunday in the garden helps me recharge.",
+        "vi": "Một ngày Chủ nhật yên tĩnh trong vườn giúp tôi nạp lại năng lượng."
       }
     ],
     "ageBand": "7-11"
@@ -5789,8 +5789,8 @@
         "vi": "Mỗi tối tôi thư giãn bằng sách nói."
       },
       {
-        "target": "We try to unwind well every single day.",
-        "vi": "Chúng tôi cố gắng thư giãn xả hơi thật tốt mỗi ngày."
+        "target": "We unwind on the balcony with a warm beverage.",
+        "vi": "Chúng tôi thư giãn ngoài ban công với một ly đồ uống ấm."
       }
     ],
     "ageBand": "7-11"
@@ -5812,8 +5812,8 @@
         "vi": "Đặt báo thức sớm hơn 15 phút nhé."
       },
       {
-        "target": "You will often hear \"alarm\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"alarm\" (đồng hồ báo thức) trong hội thoại tự nhiên."
+        "target": "My bedroom alarm helps me arrive early for the train.",
+        "vi": "Đồng hồ báo thức trong phòng ngủ giúp tôi đến ga tàu từ sớm."
       }
     ],
     "ageBand": "7-11"
@@ -5835,8 +5835,8 @@
         "vi": "Ngủ trưa 20 phút giúp tỉnh táo hơn hẳn."
       },
       {
-        "target": "You will often hear \"nap\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"nap\" (giấc ngủ trưa ngắn) trong hội thoại tự nhiên."
+        "target": "The baby usually has a quiet nap at noon.",
+        "vi": "Em bé thường ngủ một giấc ngắn yên tĩnh vào buổi trưa."
       }
     ],
     "ageBand": "7-11"
@@ -5849,17 +5849,17 @@
     "pos": "adj",
     "meaningVi": "thành thói quen tự nhiên",
     "example": {
-      "target": "Daily review soon becomes habitual.",
-      "vi": "Ôn tập mỗi ngày sớm trở thành phản xạ tự nhiên."
+      "target": "Washing your hands and stretching early can be habitual.",
+      "vi": "Rửa tay và giãn cơ từ sớm có thể trở thành thói quen tự nhiên."
     },
     "examples": [
       {
-        "target": "Daily review soon becomes habitual.",
-        "vi": "Ôn tập mỗi ngày sớm trở thành phản xạ tự nhiên."
+        "target": "Washing your hands and stretching early can be habitual.",
+        "vi": "Rửa tay và giãn cơ từ sớm có thể trở thành thói quen tự nhiên."
       },
       {
-        "target": "Everyone agrees that it feels very habitual.",
-        "vi": "Ai cũng công nhận điều đó thật thành thói quen tự nhiên."
+        "target": "A punctual arrival is habitual for my grandfather.",
+        "vi": "Đến đúng giờ đã là thói quen tự nhiên của ông tôi."
       }
     ],
     "ageBand": "7-11"
@@ -5881,8 +5881,8 @@
         "vi": "Chia nhỏ mục tiêu để không bao giờ thấy quá tải."
       },
       {
-        "target": "Everyone agrees that it feels very overwhelmed.",
-        "vi": "Ai cũng công nhận điều đó thật quá tải choáng ngợp."
+        "target": "She was overwhelmed by the crowded terminal and traffic.",
+        "vi": "Cô ấy cảm thấy choáng ngợp trước nhà ga đông đúc và giao thông."
       }
     ],
     "ageBand": "7-11"
@@ -5904,8 +5904,8 @@
         "vi": "Ôn nhanh từ vựng cũ 5 phút mỗi ngày."
       },
       {
-        "target": "We try to refresh well every single day.",
-        "vi": "Chúng tôi cố gắng làm mới thật tốt mỗi ngày."
+        "target": "A fresh smoothie will refresh you when you are sleepy.",
+        "vi": "Một ly sinh tố tươi sẽ giúp bạn tỉnh táo lại khi thấy buồn ngủ."
       }
     ],
     "ageBand": "7-11"
@@ -5918,17 +5918,17 @@
     "pos": "v",
     "meaningVi": "theo dõi tiến độ",
     "example": {
-      "target": "Track your streak to stay motivated.",
-      "vi": "Theo dõi chuỗi ngày học để giữ vững động lực."
+      "target": "I track my savings and expenses in a notebook.",
+      "vi": "Tôi theo dõi tiền tiết kiệm và chi tiêu trong một cuốn sổ tay."
     },
     "examples": [
       {
-        "target": "Track your streak to stay motivated.",
-        "vi": "Theo dõi chuỗi ngày học để giữ vững động lực."
+        "target": "I track my savings and expenses in a notebook.",
+        "vi": "Tôi theo dõi tiền tiết kiệm và chi tiêu trong một cuốn sổ tay."
       },
       {
-        "target": "We try to track well every single day.",
-        "vi": "Chúng tôi cố gắng theo dõi tiến độ thật tốt mỗi ngày."
+        "target": "You can track your package delivery on your phone.",
+        "vi": "Bạn có thể theo dõi tiến độ giao kiện hàng trên điện thoại."
       }
     ],
     "ageBand": "7-11"
@@ -5950,8 +5950,8 @@
         "vi": "Học theo nhịp độ ổn định và bền vững."
       },
       {
-        "target": "You will often hear \"pace\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"pace\" (nhịp độ tốc độ) trong hội thoại tự nhiên."
+        "target": "My grandfather walks at a calm, comfortable pace.",
+        "vi": "Ông tôi đi bộ với một nhịp độ điềm tĩnh, thoải mái."
       }
     ],
     "ageBand": "7-11"
@@ -5973,8 +5973,8 @@
         "vi": "Dành trọn 10 phút yên tĩnh mỗi buổi sáng."
       },
       {
-        "target": "We try to dedicate well every single day.",
-        "vi": "Chúng tôi cố gắng dành trọn tâm huyết thật tốt mỗi ngày."
+        "target": "I dedicate one hour on Wednesday to piano practice.",
+        "vi": "Tôi dành trọn một tiếng vào thứ Tư để luyện đàn dương cầm."
       }
     ],
     "ageBand": "7-11"
@@ -5996,8 +5996,8 @@
         "vi": "Kỷ luật nhỏ mỗi ngày thắng cảm hứng nhất thời."
       },
       {
-        "target": "You will often hear \"discipline\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"discipline\" (tính kỷ luật) trong hội thoại tự nhiên."
+        "target": "Consistent yoga practice helps your calm focus and discipline.",
+        "vi": "Tập yoga đều đặn giúp rèn sự tập trung điềm tĩnh và tính kỷ luật."
       }
     ],
     "ageBand": "7-11"
@@ -6019,8 +6019,8 @@
         "vi": "Độ ẩm mùa hè đôi khi khá oi bức."
       },
       {
-        "target": "You will often hear \"humidity\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"humidity\" (độ ẩm không khí) trong hội thoại tự nhiên."
+        "target": "The summer humidity by the coast is very muggy.",
+        "vi": "Độ ẩm mùa hè bên bờ biển rất oi nồng."
       }
     ],
     "ageBand": "7-11"
@@ -6042,8 +6042,8 @@
         "vi": "Cơn mưa phùn mùa xuân giăng nhẹ khắp Hà Nội."
       },
       {
-        "target": "You will often hear \"drizzle\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"drizzle\" (mưa phùn nhẹ) trong hội thoại tự nhiên."
+        "target": "We walked to the bakery in the light drizzle.",
+        "vi": "Chúng tôi đi bộ tới tiệm bánh trong cơn mưa phùn nhẹ."
       }
     ],
     "ageBand": "7-11"
@@ -6065,8 +6065,8 @@
         "vi": "Chúng tôi trú trong quán cà phê lúc mưa rào bất chợt."
       },
       {
-        "target": "You will often hear \"downpour\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"downpour\" (mưa rào xối xả) trong hội thoại tự nhiên."
+        "target": "A downpour delayed our cycling excursion on the avenue.",
+        "vi": "Một cơn mưa rào xối xả đã làm chậm trễ chuyến đạp xe dã ngoại trên đại lộ của chúng tôi."
       }
     ],
     "ageBand": "7-11"
@@ -6088,8 +6088,8 @@
         "vi": "Các chuyến bay tạm hoãn ngắn vì cơn giông."
       },
       {
-        "target": "You will often hear \"thunderstorm\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"thunderstorm\" (cơn giông có sấm sét) trong hội thoại tự nhiên."
+        "target": "Our football game was canceled because of a thunderstorm.",
+        "vi": "Trận bóng đá của chúng tôi đã bị hủy vì một cơn giông có sấm sét."
       }
     ],
     "ageBand": "7-11"
@@ -6111,8 +6111,8 @@
         "vi": "Mang theo áo khoác mỏng nhé, tối trời se lạnh đấy."
       },
       {
-        "target": "Everyone agrees that it feels very chilly.",
-        "vi": "Ai cũng công nhận điều đó thật se se lạnh."
+        "target": "Please pack a warm sweater because the balcony is chilly.",
+        "vi": "Vui lòng mang theo áo len ấm vì ngoài ban công trời se se lạnh."
       }
     ],
     "ageBand": "7-11"
@@ -6134,8 +6134,8 @@
         "vi": "Không khí oi ẩm ngay trước cơn mưa lớn."
       },
       {
-        "target": "Everyone agrees that it feels very muggy.",
-        "vi": "Ai cũng công nhận điều đó thật oi nồng ẩm ướt."
+        "target": "Nobody enjoys a hot and muggy walk at noon.",
+        "vi": "Chẳng ai thích đi bộ vào buổi trưa nóng bức và oi nồng."
       }
     ],
     "ageBand": "7-11"
@@ -6148,17 +6148,17 @@
     "pos": "v",
     "meaningVi": "nở rộ (hoa)",
     "example": {
-      "target": "Cherry blossoms bloom across Japan in spring.",
-      "vi": "Hoa anh đào nở rộ khắp Nhật Bản vào mùa xuân."
+      "target": "My grandmother has a cozy garden that blooms in spring.",
+      "vi": "Bà tôi có một khu vườn ấm cúng nở rộ vào mùa xuân."
     },
     "examples": [
       {
-        "target": "Cherry blossoms bloom across Japan in spring.",
-        "vi": "Hoa anh đào nở rộ khắp Nhật Bản vào mùa xuân."
+        "target": "My grandmother has a cozy garden that blooms in spring.",
+        "vi": "Bà tôi có một khu vườn ấm cúng nở rộ vào mùa xuân."
       },
       {
-        "target": "We try to bloom well every single day.",
-        "vi": "Chúng tôi cố gắng nở rộ (hoa) thật tốt mỗi ngày."
+        "target": "Watch the valley gardens bloom in the warm spring sunshine.",
+        "vi": "Hãy ngắm những khu vườn trong thung lũng nở rộ dưới ánh nắng xuân ấm áp."
       }
     ],
     "ageBand": "7-11"
@@ -6180,8 +6180,8 @@
         "vi": "Lá đỏ mùa thu nhuộm rực núi rừng Kyoto."
       },
       {
-        "target": "You will often hear \"foliage\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"foliage\" (tán lá / lá thu) trong hội thoại tự nhiên."
+        "target": "Red and yellow foliage is picturesque on the mountain route.",
+        "vi": "Tán lá thu đỏ và vàng đẹp như tranh vẽ trên tuyến đường núi."
       }
     ],
     "ageBand": "7-11"
@@ -6203,8 +6203,8 @@
         "vi": "Ruộng bậc thang tạo nên phong cảnh ngoạn mục."
       },
       {
-        "target": "You will often hear \"landscape\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"landscape\" (phong cảnh thiên nhiên) trong hội thoại tự nhiên."
+        "target": "She sketched the peaceful valley landscape in her notebook.",
+        "vi": "Cô ấy phác họa phong cảnh thung lũng yên bình vào cuốn sổ tay."
       }
     ],
     "ageBand": "7-11"
@@ -6226,8 +6226,8 @@
         "vi": "Mặt trời từ từ lặn xuống dưới đường chân trời."
       },
       {
-        "target": "You will often hear \"horizon\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"horizon\" (đường chân trời) trong hội thoại tự nhiên."
+        "target": "Orange light is vivid on the harbor horizon at dawn.",
+        "vi": "Ánh sáng màu cam thật rực rỡ nơi đường chân trời bến cảng lúc bình minh."
       }
     ],
     "ageBand": "7-11"
@@ -6249,8 +6249,8 @@
         "vi": "Hoa dại phủ kín đồng cỏ vùng núi cao."
       },
       {
-        "target": "You will often hear \"meadow\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"meadow\" (đồng cỏ xanh) trong hội thoại tự nhiên."
+        "target": "My parents and cousins camped in a green meadow.",
+        "vi": "Bố mẹ và các anh chị em họ của tôi đã cắm trại trên một đồng cỏ xanh."
       }
     ],
     "ageBand": "7-11"
@@ -6272,8 +6272,8 @@
         "vi": "Chúng tôi đi bộ hai tiếng để tới thác nước."
       },
       {
-        "target": "You will often hear \"waterfall\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"waterfall\" (thác nước) trong hội thoại tự nhiên."
+        "target": "The breeze by the mountain waterfall is very refreshing.",
+        "vi": "Làn gió bên thác nước trên núi mang lại cảm giác rất sảng khoái."
       }
     ],
     "ageBand": "7-11"
@@ -6295,8 +6295,8 @@
         "vi": "Việt Nam trải dài theo đường bờ biển tuyệt đẹp."
       },
       {
-        "target": "You will often hear \"coastline\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"coastline\" (đường bờ biển) trong hội thoại tự nhiên."
+        "target": "We can drive by the scenic coastline toward the harbor.",
+        "vi": "Chúng ta có thể lái xe dọc theo đường bờ biển thơ mộng hướng về bến cảng."
       }
     ],
     "ageBand": "7-11"
@@ -6309,17 +6309,17 @@
     "pos": "n",
     "meaningVi": "hạn hán",
     "example": {
-      "target": "Prolonged drought affects local harvests.",
-      "vi": "Hạn hán kéo dài ảnh hưởng tới mùa màng."
+      "target": "The summer drought was very hot and dry in the valley.",
+      "vi": "Đợt hạn hán mùa hè rất nóng và khô cằn trong thung lũng."
     },
     "examples": [
       {
-        "target": "Prolonged drought affects local harvests.",
-        "vi": "Hạn hán kéo dài ảnh hưởng tới mùa màng."
+        "target": "The summer drought was very hot and dry in the valley.",
+        "vi": "Đợt hạn hán mùa hè rất nóng và khô cằn trong thung lũng."
       },
       {
-        "target": "You will often hear \"drought\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"drought\" (hạn hán) trong hội thoại tự nhiên."
+        "target": "Village gardens are dry because of the autumn drought.",
+        "vi": "Các khu vườn trong làng khô cằn vì đợt hạn hán mùa thu."
       }
     ],
     "ageBand": "7-11"
@@ -6341,8 +6341,8 @@
         "vi": "Hệ thống thoát nước tốt giúp ngăn ngập lụt đô thị."
       },
       {
-        "target": "You will often hear \"flood\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"flood\" (lũ lụt) trong hội thoại tự nhiên."
+        "target": "The avenue by the tunnel can flood in a downpour.",
+        "vi": "Đại lộ bên cạnh đường hầm có thể bị ngập lụt khi có mưa rào xối xả."
       }
     ],
     "ageBand": "7-11"
@@ -6364,8 +6364,8 @@
         "vi": "Vườn quốc gia bảo vệ động vật hoang dã quý hiếm."
       },
       {
-        "target": "You will often hear \"wildlife\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"wildlife\" (động vật hoang dã) trong hội thoại tự nhiên."
+        "target": "Please be quiet in the valley and watch the wildlife.",
+        "vi": "Vui lòng giữ yên lặng trong thung lũng và ngắm nhìn động vật hoang dã."
       }
     ],
     "ageBand": "7-11"
@@ -6378,17 +6378,17 @@
     "pos": "n",
     "meaningVi": "hệ sinh thái",
     "example": {
-      "target": "Coral reefs support a rich marine ecosystem.",
-      "vi": "Rạn san hô nuôi dưỡng hệ sinh thái biển phong phú."
+      "target": "This island valley has a fragile wildlife ecosystem.",
+      "vi": "Thung lũng trên đảo này có một hệ sinh thái động vật hoang dã mong manh."
     },
     "examples": [
       {
-        "target": "Coral reefs support a rich marine ecosystem.",
-        "vi": "Rạn san hô nuôi dưỡng hệ sinh thái biển phong phú."
+        "target": "This island valley has a fragile wildlife ecosystem.",
+        "vi": "Thung lũng trên đảo này có một hệ sinh thái động vật hoang dã mong manh."
       },
       {
-        "target": "You will often hear \"ecosystem\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"ecosystem\" (hệ sinh thái) trong hội thoại tự nhiên."
+        "target": "That documentary is about our mountain and harbor ecosystem.",
+        "vi": "Bộ phim tài liệu đó nói về hệ sinh thái vùng núi và bến cảng của chúng ta."
       }
     ],
     "ageBand": "7-11"
@@ -6410,8 +6410,8 @@
         "vi": "Ánh nắng ấm mùa đông thật dễ chịu."
       },
       {
-        "target": "You will often hear \"sunshine\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"sunshine\" (ánh nắng mặt trời) trong hội thoại tự nhiên."
+        "target": "We enjoy warm sunshine through the kitchen window at dawn.",
+        "vi": "Chúng tôi tận hưởng ánh nắng ấm áp xuyên qua cửa sổ nhà bếp lúc bình minh."
       }
     ],
     "ageBand": "7-11"
@@ -6433,8 +6433,8 @@
         "vi": "Lớp sương giá mỏng lấp lánh trên cỏ lúc bình minh."
       },
       {
-        "target": "You will often hear \"frost\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"frost\" (sương giá) trong hội thoại tự nhiên."
+        "target": "There was white frost on the garden table on Thursday.",
+        "vi": "Có lớp sương giá trắng trên chiếc bàn ngoài vườn vào thứ Năm."
       }
     ],
     "ageBand": "7-11"
@@ -6456,8 +6456,8 @@
         "vi": "Ngư dân ra khơi ngay trước lúc bình minh."
       },
       {
-        "target": "You will often hear \"dawn\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"dawn\" (bình minh rạng đông) trong hội thoại tự nhiên."
+        "target": "The quiet beach is picturesque in the light of dawn.",
+        "vi": "Bãi biển yên tĩnh đẹp như tranh vẽ trong ánh sáng bình minh."
       }
     ],
     "ageBand": "7-11"
@@ -6470,17 +6470,17 @@
     "pos": "n",
     "meaningVi": "hoàng hôn chạng vạng",
     "example": {
-      "target": "Lanterns glow warmly across Hoi An at dusk.",
-      "vi": "Đèn lồng Hội An sáng lung linh lúc hoàng hôn."
+      "target": "Warm street lamps are on in the village alley at dusk.",
+      "vi": "Đèn đường ấm áp bật sáng trong con hẻm làng lúc hoàng hôn."
     },
     "examples": [
       {
-        "target": "Lanterns glow warmly across Hoi An at dusk.",
-        "vi": "Đèn lồng Hội An sáng lung linh lúc hoàng hôn."
+        "target": "Warm street lamps are on in the village alley at dusk.",
+        "vi": "Đèn đường ấm áp bật sáng trong con hẻm làng lúc hoàng hôn."
       },
       {
-        "target": "You will often hear \"dusk\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"dusk\" (hoàng hôn chạng vạng) trong hội thoại tự nhiên."
+        "target": "We walked from the green meadow toward the village at dusk.",
+        "vi": "Chúng tôi đi bộ từ đồng cỏ xanh về phía ngôi làng lúc chạng vạng."
       }
     ],
     "ageBand": "7-11"
@@ -6502,8 +6502,8 @@
         "vi": "Cô ấy miêu tả khu chợ thật sống động."
       },
       {
-        "target": "Everyone agrees that it feels very vivid.",
-        "vi": "Ai cũng công nhận điều đó thật sống động rực rỡ."
+        "target": "The gallery painting has vivid blue and yellow colors.",
+        "vi": "Bức tranh trong phòng trưng bày có những gam màu xanh dương và vàng sống động."
       }
     ],
     "ageBand": "7-11"
@@ -6516,17 +6516,17 @@
     "pos": "adj",
     "meaningVi": "tinh tế nhẹ nhàng",
     "example": {
-      "target": "Notice the subtle difference in tone.",
-      "vi": "Hãy để ý sự khác biệt tinh tế trong sắc thái."
+      "target": "This soup has a subtle aroma of fresh garlic and pepper.",
+      "vi": "Món súp này có hương thơm tinh tế của tỏi tươi và tiêu."
     },
     "examples": [
       {
-        "target": "Notice the subtle difference in tone.",
-        "vi": "Hãy để ý sự khác biệt tinh tế trong sắc thái."
+        "target": "This soup has a subtle aroma of fresh garlic and pepper.",
+        "vi": "Món súp này có hương thơm tinh tế của tỏi tươi và tiêu."
       },
       {
-        "target": "Everyone agrees that it feels very subtle.",
-        "vi": "Ai cũng công nhận điều đó thật tinh tế nhẹ nhàng."
+        "target": "Her warm smile was a subtle and sincere compliment.",
+        "vi": "Nụ cười ấm áp của cô ấy là một lời khen tinh tế và chân thành."
       }
     ],
     "ageBand": "7-11"
@@ -6548,8 +6548,8 @@
         "vi": "Thiết kế truyền thống trông thanh lịch vượt thời gian."
       },
       {
-        "target": "Everyone agrees that it feels very elegant.",
-        "vi": "Ai cũng công nhận điều đó thật thanh lịch tinh tế."
+        "target": "She has an elegant black dress for the theater celebration.",
+        "vi": "Cô ấy có một chiếc váy đen thanh lịch cho buổi lễ ở nhà hát."
       }
     ],
     "ageBand": "7-11"
@@ -6571,8 +6571,8 @@
         "vi": "Học từ những hội thoại bản xứ đích thực."
       },
       {
-        "target": "Everyone agrees that it feels very authentic.",
-        "vi": "Ai cũng công nhận điều đó thật nguyên bản đích thực."
+        "target": "That cozy restaurant serves authentic soup from my hometown.",
+        "vi": "Nhà hàng ấm cúng đó phục vụ món súp chuẩn vị nguyên bản quê tôi."
       }
     ],
     "ageBand": "7-11"
@@ -6585,17 +6585,17 @@
     "pos": "adj",
     "meaningVi": "đáng chú ý xuất sắc",
     "example": {
-      "target": "Your listening made remarkable progress.",
-      "vi": "Kỹ năng nghe của bạn tiến bộ rất đáng nể."
+      "target": "That talented singer has a remarkable and vivid voice.",
+      "vi": "Ca sĩ tài năng đó có một giọng hát xuất sắc và đầy sức sống."
     },
     "examples": [
       {
-        "target": "Your listening made remarkable progress.",
-        "vi": "Kỹ năng nghe của bạn tiến bộ rất đáng nể."
+        "target": "That talented singer has a remarkable and vivid voice.",
+        "vi": "Ca sĩ tài năng đó có một giọng hát xuất sắc và đầy sức sống."
       },
       {
-        "target": "Everyone agrees that it feels very remarkable.",
-        "vi": "Ai cũng công nhận điều đó thật đáng chú ý xuất sắc."
+        "target": "The mountain waterfall is a very remarkable landmark.",
+        "vi": "Thác nước trên núi là một thắng cảnh rất đáng chú ý."
       }
     ],
     "ageBand": "7-11"
@@ -6617,8 +6617,8 @@
         "vi": "Phòng đọc sách sáng sủa và rộng rãi."
       },
       {
-        "target": "Everyone agrees that it feels very spacious.",
-        "vi": "Ai cũng công nhận điều đó thật rộng rãi thoáng đãng."
+        "target": "Our apartment has a tidy and spacious kitchen.",
+        "vi": "Căn hộ của chúng tôi có một gian bếp gọn gàng và rộng rãi."
       }
     ],
     "ageBand": "7-11"
@@ -6640,8 +6640,8 @@
         "vi": "Chiếc ô nhỏ gọn dễ dàng bỏ vừa mọi túi xách."
       },
       {
-        "target": "Everyone agrees that it feels very compact.",
-        "vi": "Ai cũng công nhận điều đó thật nhỏ gọn tiện dụng."
+        "target": "I packed a compact tablet and notebook for the train.",
+        "vi": "Tôi mang theo một chiếc máy tính bảng nhỏ gọn và sổ tay cho chuyến tàu."
       }
     ],
     "ageBand": "7-11"
@@ -6663,8 +6663,8 @@
         "vi": "Bọc cẩn thận những chiếc bát gốm dễ vỡ nhé."
       },
       {
-        "target": "Everyone agrees that it feels very fragile.",
-        "vi": "Ai cũng công nhận điều đó thật dễ vỡ mong manh."
+        "target": "Please pack this fragile glass souvenir in your suitcase.",
+        "vi": "Vui lòng đóng gói món quà lưu niệm thủy tinh dễ vỡ này vào vali của bạn."
       }
     ],
     "ageBand": "7-11"
@@ -6686,8 +6686,8 @@
         "vi": "Chọn vật liệu bền bỉ cho đồ dùng hằng ngày."
       },
       {
-        "target": "Everyone agrees that it feels very durable.",
-        "vi": "Ai cũng công nhận điều đó thật bền bỉ chắc chắn."
+        "target": "My green backpack is durable for years of adventure.",
+        "vi": "Chiếc ba lô màu xanh lá của tôi rất bền bỉ cho nhiều năm phiêu lưu."
       }
     ],
     "ageBand": "7-11"
@@ -6709,8 +6709,8 @@
         "vi": "Sài Gòn có ẩm thực đêm vô cùng sôi động."
       },
       {
-        "target": "Everyone agrees that it feels very vibrant.",
-        "vi": "Ai cũng công nhận điều đó thật sôi động đầy sức sống."
+        "target": "The city fruit market is vibrant and full of aroma.",
+        "vi": "Khu chợ trái cây thành phố rất sôi động và tràn ngập hương thơm."
       }
     ],
     "ageBand": "7-11"
@@ -6723,17 +6723,17 @@
     "pos": "adj",
     "meaningVi": "thanh bình tĩnh lặng",
     "example": {
-      "target": "Early morning at the temple feels serene.",
-      "vi": "Sáng sớm ở ngôi chùa thật thanh bình."
+      "target": "The mountain valley is quiet and serene at dawn.",
+      "vi": "Thung lũng trên núi thật yên tĩnh và thanh bình lúc bình minh."
     },
     "examples": [
       {
-        "target": "Early morning at the temple feels serene.",
-        "vi": "Sáng sớm ở ngôi chùa thật thanh bình."
+        "target": "The mountain valley is quiet and serene at dawn.",
+        "vi": "Thung lũng trên núi thật yên tĩnh và thanh bình lúc bình minh."
       },
       {
-        "target": "Everyone agrees that it feels very serene.",
-        "vi": "Ai cũng công nhận điều đó thật thanh bình tĩnh lặng."
+        "target": "We enjoy a serene walk by the quiet beach.",
+        "vi": "Chúng tôi tận hưởng một chuyến đi dạo thanh bình bên bãi biển yên tĩnh."
       }
     ],
     "ageBand": "7-11"
@@ -6755,8 +6755,8 @@
         "vi": "Phố cổ đẹp như tranh vẽ sau cơn mưa."
       },
       {
-        "target": "Everyone agrees that it feels very picturesque.",
-        "vi": "Ai cũng công nhận điều đó thật đẹp như tranh vẽ."
+        "target": "That quiet island harbor is very picturesque at dusk.",
+        "vi": "Bến cảng đảo yên tĩnh đó rất đẹp như tranh vẽ lúc hoàng hôn."
       }
     ],
     "ageBand": "7-11"
@@ -6778,8 +6778,8 @@
         "vi": "Bảo tàng kết hợp di sản với nghệ thuật đương đại."
       },
       {
-        "target": "Everyone agrees that it feels very contemporary.",
-        "vi": "Ai cũng công nhận điều đó thật đương đại hiện đại."
+        "target": "The city gallery has contemporary paintings and craft.",
+        "vi": "Phòng trưng bày thành phố có các bức tranh và đồ thủ công đương đại."
       }
     ],
     "ageBand": "7-11"
@@ -6792,17 +6792,17 @@
     "pos": "adj",
     "meaningVi": "cổ đại lâu đời",
     "example": {
-      "target": "Ancient temples stand beside modern towers.",
-      "vi": "Những ngôi đền cổ nằm cạnh các tòa tháp hiện đại."
+      "target": "Tourists explore the ancient village square and quiet alleys.",
+      "vi": "Du khách khám phá quảng trường làng cổ và những con hẻm yên tĩnh."
     },
     "examples": [
       {
-        "target": "Ancient temples stand beside modern towers.",
-        "vi": "Những ngôi đền cổ nằm cạnh các tòa tháp hiện đại."
+        "target": "Tourists explore the ancient village square and quiet alleys.",
+        "vi": "Du khách khám phá quảng trường làng cổ và những con hẻm yên tĩnh."
       },
       {
-        "target": "Everyone agrees that it feels very ancient.",
-        "vi": "Ai cũng công nhận điều đó thật cổ đại lâu đời."
+        "target": "This ancient landmark welcomes tourists from many countries.",
+        "vi": "Địa danh cổ đại này đón chào du khách từ nhiều quốc gia."
       }
     ],
     "ageBand": "7-11"
@@ -6824,8 +6824,8 @@
         "vi": "Mỗi vùng miền có một hương vị đặc trưng riêng."
       },
       {
-        "target": "Everyone agrees that it feels very distinctive.",
-        "vi": "Ai cũng công nhận điều đó thật đặc trưng dễ nhận biết."
+        "target": "That island hometown has a very distinctive accent.",
+        "vi": "Vùng quê ngoài đảo đó có một chất giọng rất đặc trưng."
       }
     ],
     "ageBand": "7-11"
@@ -6847,8 +6847,8 @@
         "vi": "Tập trung vào các câu thực tế bạn dùng hằng ngày."
       },
       {
-        "target": "Everyone agrees that it feels very practical.",
-        "vi": "Ai cũng công nhận điều đó thật thực tế hữu dụng."
+        "target": "A durable raincoat is a very practical gift for winter.",
+        "vi": "Một chiếc áo mưa bền bỉ là món quà rất thực tế cho mùa đông."
       }
     ],
     "ageBand": "7-11"
@@ -6870,8 +6870,8 @@
         "vi": "Động từ đó linh hoạt đến bất ngờ."
       },
       {
-        "target": "Everyone agrees that it feels very versatile.",
-        "vi": "Ai cũng công nhận điều đó thật đa năng linh hoạt."
+        "target": "Garlic is a versatile seasoning in many savory recipes.",
+        "vi": "Tỏi là một loại gia vị đa năng trong nhiều công thức món mặn."
       }
     ],
     "ageBand": "7-11"
@@ -6893,8 +6893,8 @@
         "vi": "Chọn từ ngữ chính xác để diễn đạt ý tưởng."
       },
       {
-        "target": "Everyone agrees that it feels very precise.",
-        "vi": "Ai cũng công nhận điều đó thật chính xác tỉ mỉ."
+        "target": "Please write precise directions to the clinic entrance.",
+        "vi": "Vui lòng viết chỉ đường chính xác đến lối vào phòng khám."
       }
     ],
     "ageBand": "7-11"
@@ -6916,8 +6916,8 @@
         "vi": "Viết email công việc thật rõ ràng và súc tích."
       },
       {
-        "target": "Everyone agrees that it feels very concise.",
-        "vi": "Ai cũng công nhận điều đó thật ngắn gọn súc tích."
+        "target": "Her concise answer helps clarify the homework question.",
+        "vi": "Câu trả lời ngắn gọn súc tích của cô ấy giúp làm rõ câu hỏi bài tập."
       }
     ],
     "ageBand": "7-11"
@@ -6939,8 +6939,8 @@
         "vi": "Truyện tương tác giữ việc luyện tập luôn cuốn hút."
       },
       {
-        "target": "Everyone agrees that it feels very engaging.",
-        "vi": "Ai cũng công nhận điều đó thật cuốn hút hấp dẫn."
+        "target": "That novel is very engaging from the first sentence.",
+        "vi": "Cuốn tiểu thuyết đó rất cuốn hút ngay từ câu đầu tiên."
       }
     ],
     "ageBand": "7-11"
@@ -6962,8 +6962,8 @@
         "vi": "Nói ngoại ngữ khi đi du lịch mang lại cảm giác rất xứng đáng."
       },
       {
-        "target": "Everyone agrees that it feels very rewarding.",
-        "vi": "Ai cũng công nhận điều đó thật xứng đáng bổ ích."
+        "target": "Gardening fresh vegetables on our balcony is very rewarding.",
+        "vi": "Tự trồng rau tươi ngoài ban công mang lại cảm giác rất xứng đáng bổ ích."
       }
     ],
     "ageBand": "7-11"
@@ -6985,8 +6985,8 @@
         "vi": "Nghe không phụ đề lúc đầu khá thử thách."
       },
       {
-        "target": "Everyone agrees that it feels very challenging.",
-        "vi": "Ai cũng công nhận điều đó thật thử thách kích thích."
+        "target": "Pronouncing foreign words can be challenging for a beginner.",
+        "vi": "Phát âm các từ nước ngoài có thể là thử thách với người mới bắt đầu."
       }
     ],
     "ageBand": "7-11"
@@ -7008,8 +7008,8 @@
         "vi": "Luyện đều rồi đọc bảng chữ Kana sẽ tự nhiên như hơi thở."
       },
       {
-        "target": "Everyone agrees that it feels very effortless.",
-        "vi": "Ai cũng công nhận điều đó thật nhẹ nhàng tự nhiên."
+        "target": "Her calligraphy is calm, elegant, and effortless.",
+        "vi": "Nét thư pháp của cô ấy điềm tĩnh, thanh lịch và nhẹ nhàng tự nhiên."
       }
     ],
     "ageBand": "7-11"
@@ -7022,17 +7022,17 @@
     "pos": "adj",
     "meaningVi": "trực quan dễ hiểu",
     "example": {
-      "target": "An intuitive interface lets you focus on learning.",
-      "vi": "Giao diện trực quan giúp bạn tập trung trọn vào việc học."
+      "target": "This dictionary tablet is very practical and intuitive.",
+      "vi": "Chiếc máy tính bảng từ điển này rất thực tế và trực quan dễ hiểu."
     },
     "examples": [
       {
-        "target": "An intuitive interface lets you focus on learning.",
-        "vi": "Giao diện trực quan giúp bạn tập trung trọn vào việc học."
+        "target": "This dictionary tablet is very practical and intuitive.",
+        "vi": "Chiếc máy tính bảng từ điển này rất thực tế và trực quan dễ hiểu."
       },
       {
-        "target": "Everyone agrees that it feels very intuitive.",
-        "vi": "Ai cũng công nhận điều đó thật trực quan dễ hiểu."
+        "target": "The station signs are concise and intuitive for tourists.",
+        "vi": "Các biển báo ở nhà ga rất ngắn gọn và trực quan cho du khách."
       }
     ],
     "ageBand": "7-11"

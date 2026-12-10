@@ -2300,6 +2300,115 @@ export function checkZhExampleStageCoverage({ root = DEFAULT_ROOT } = {}) {
   };
 }
 
+// =========================================================================
+// 31. DT2-036 + YL-018 — EN Example Template Elimination & Stage Leakage Gate
+//     Verifies 0 legacy 8-template sentences, 0 fake CEFR B2 labels,
+//     0 later-stage EN word leaks across all 2,628 EN examples, and >= 2,000
+//     unique surrounding vocabulary types.
+// =========================================================================
+const DT2036_BANNED_EN_TEMPLATES = [
+  /^You will often hear "[^"]+" in natural conversation\.$/i,
+  /^We try to .+ well every single day\.$/i,
+  /^Everyone agrees that it feels very .+\.$/i,
+  /^You can apply "[^"]+" naturally in B2 discussions\.$/i,
+  /^We practice how to .+ clearly in real life\.$/i,
+  /^This experience feels genuinely .+ today\.$/i,
+  /^Native speakers often say "[^"]+" in conversation\.$/i,
+  /^Speak .+ so everyone understands your message\.$/i,
+  /\b(B1|B2|A1|A2|C1|C2)\s+(discussions?|levels?|exams?|courses?)\b/i,
+  /\bLevel\s+(A1|A2|B1|B2|C1|C2)\b/i,
+];
+
+function getEnStemsForLeak(tok) {
+  const c = [tok];
+  if (tok.endsWith('ies') && tok.length > 4) c.push(`${tok.slice(0, -3)}y`);
+  if (tok.endsWith('es') && tok.length > 3) c.push(tok.slice(0, -2));
+  if (tok.endsWith('s') && tok.length > 3) c.push(tok.slice(0, -1));
+  if (tok.endsWith('ing') && tok.length > 5) {
+    c.push(tok.slice(0, -3));
+    c.push(`${tok.slice(0, -3)}e`);
+  }
+  if (tok.endsWith('ed') && tok.length > 4) {
+    c.push(tok.slice(0, -2));
+    c.push(tok.slice(0, -1));
+  }
+  return c;
+}
+
+export function verifyEnExampleSentenceQuality(target, stage, allWordStage, allowedCum) {
+  const t = String(target || '').trim();
+  const issues = [];
+  if (DT2036_BANNED_EN_TEMPLATES.some((r) => r.test(t))) {
+    issues.push('DT2036_BANNED_TEMPLATE_OR_CERT_LABEL');
+  }
+  const toks = t.toLowerCase().replace(/[’`]/g, "'").replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(Boolean);
+  const later = Array.from(new Set(
+    toks.filter((tk) => {
+      if (allowedCum.has(tk)) return false;
+      return getEnStemsForLeak(tk).some((st) => allWordStage.has(st) && allWordStage.get(st) > stage);
+    }),
+  ));
+  if (later.length > 0) {
+    issues.push(`YL018_STAGE_LEAK:${later.join(',')}`);
+  }
+  return { ok: issues.length === 0, issues, laterStageTokens: later };
+}
+
+export function checkEnExampleQualityGate({ root = DEFAULT_ROOT } = {}) {
+  const stageWords = {};
+  const allWordStage = new Map();
+  for (let s = 1; s <= 4; s += 1) {
+    const raw = JSON.parse(fs.readFileSync(path.join(root, `content/en/stage-${s}/words.json`), 'utf8'));
+    const words = Array.isArray(raw) ? raw : raw.words || [];
+    stageWords[s] = words;
+    for (const w of words) {
+      const k = String(w.text || '').toLowerCase().trim();
+      if (k && (!allWordStage.has(k) || allWordStage.get(k) > s)) allWordStage.set(k, s);
+    }
+  }
+  const allowedCum = new Set();
+  const surroundingTypes = new Set();
+  let checked = 0;
+  let templateViolations = 0;
+  let stageLeakViolations = 0;
+  const errors = [];
+  for (let s = 1; s <= 4; s += 1) {
+    for (const w of stageWords[s]) {
+      for (const part of String(w.text || '').toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(Boolean)) {
+        allowedCum.add(part);
+      }
+    }
+    for (const w of stageWords[s]) {
+      const esc = String(w.text || '').toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const reW = esc ? new RegExp(esc, 'gi') : null;
+      for (let idx = 0; idx < (w.examples || []).length; idx += 1) {
+        const ex = w.examples[idx];
+        checked += 1;
+        const r = verifyEnExampleSentenceQuality(ex.target, s, allWordStage, allowedCum);
+        if (r.issues.some((x) => x.startsWith('DT2036_'))) templateViolations += 1;
+        if (r.laterStageTokens.length > 0) stageLeakViolations += 1;
+        if (!r.ok) {
+          errors.push({ stage: s, wordId: w.id, exIdx: idx, target: ex.target, issues: r.issues });
+        }
+        const masked = reW ? String(ex.target || '').toLowerCase().replace(reW, ' ') : String(ex.target || '').toLowerCase();
+        for (const tk of masked.replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(Boolean)) surroundingTypes.add(tk);
+      }
+    }
+  }
+  const uniqueSurroundingTypes = surroundingTypes.size;
+  if (uniqueSurroundingTypes < 2000) {
+    errors.push({ issue: 'DT2036_LOW_VOCAB_DIVERSITY', uniqueSurroundingTypes, minRequired: 2000 });
+  }
+  return {
+    ok: errors.length === 0,
+    checked,
+    templateViolations,
+    stageLeakViolations,
+    uniqueSurroundingTypes,
+    errors,
+  };
+}
+
 export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const dt2017 = checkEnIpaAgainstCmudict({ root });
   const yl028 = checkZhPinyinIntegrity({ root });
@@ -2331,12 +2440,13 @@ export function verifyAllContentReadings({ root = DEFAULT_ROOT } = {}) {
   const yl151Metadata = checkZhMetadataBackfill({ root });
   const yl152Grammar = checkGrammarBackfill({ root });
   const yl015Examples = checkZhExampleStageCoverage({ root });
+  const dt2036EnExamples = checkEnExampleQualityGate({ root });
 
   const ok =
     dt2017.ok && yl028.ok && yl029.ok && dt2030.ok && yl073.ok &&
     dt2032.ok && dt2034.ok && dt2035.ok && yl046.ok && yl048.ok &&
-    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok && dt2038.ok && dt2044.ok && yl023.ok && dt2025.ok && dt2026.ok && yl042Course.ok && yl016Readings.ok && enIpaCross.ok && jaKanaRomaji.ok && yl017FnStage.ok && zhCardExample.ok && yl150HanViet.ok && yl151Metadata.ok && yl152Grammar.ok && yl015Examples.ok;
-  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024, dt2038, dt2044, yl023, dt2025, dt2026, yl042Course, yl016Readings, enIpaCross, jaKanaRomaji, yl017FnStage, zhCardExample, yl150HanViet, yl151Metadata, yl152Grammar, yl015Examples };
+    yl022.ok && yl024_025.ok && dt2028_029.ok && dt2041.ok && dt2024.ok && dt2038.ok && dt2044.ok && yl023.ok && dt2025.ok && dt2026.ok && yl042Course.ok && yl016Readings.ok && enIpaCross.ok && jaKanaRomaji.ok && yl017FnStage.ok && zhCardExample.ok && yl150HanViet.ok && yl151Metadata.ok && yl152Grammar.ok && yl015Examples.ok && dt2036EnExamples.ok;
+  return { ok, dt2017, yl028, yl029, dt2030, yl073, dt2032, dt2034, dt2035, yl046, yl048, yl022, yl024_025, dt2028_029, dt2041, dt2024, dt2038, dt2044, yl023, dt2025, dt2026, yl042Course, yl016Readings, enIpaCross, jaKanaRomaji, yl017FnStage, zhCardExample, yl150HanViet, yl151Metadata, yl152Grammar, yl015Examples, dt2036EnExamples };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -2374,6 +2484,7 @@ if (isMain) {
     yl151_zhMetadata: { totalWords: res.yl151Metadata.totalWords, coreComplete: res.yl151Metadata.coreComplete, coreCoveragePct: res.yl151Metadata.coreCoveragePct, trackComplete: res.yl151Metadata.trackComplete, duplicateTemplatesCount: res.yl151Metadata.duplicateTemplatesCount, errors: res.yl151Metadata.errors.length },
     yl152_grammarBackfill: { zhTopicsCovered: res.yl152Grammar.zhTopicsCovered, zhSpotlightsTotal: res.yl152Grammar.zhSpotlightsTotal, enUnitsCovered: res.yl152Grammar.enUnitsCovered, jaUnitsCovered: res.yl152Grammar.jaUnitsCovered, mandatoryIds: `${res.yl152Grammar.mandatoryIdsFound}/${res.yl152Grammar.mandatoryIdsTotal}`, errors: res.yl152Grammar.errors.length },
     yl015_zhExampleStageLeak: { checked: res.yl015Examples.checked, stage1To3Checked: res.yl015Examples.stage1To3Checked, laterStageLeakedCount: res.yl015Examples.laterStageLeakedCount, unknownCharCount: res.yl015Examples.unknownCharCount, errors: res.yl015Examples.errors.length },
+    dt2036_yl018_enExampleQuality: { checked: res.dt2036EnExamples.checked, templateViolations: res.dt2036EnExamples.templateViolations, stageLeakViolations: res.dt2036EnExamples.stageLeakViolations, uniqueSurroundingTypes: res.dt2036EnExamples.uniqueSurroundingTypes, errors: res.dt2036EnExamples.errors.length },
   }, null, 2));
   if (!res.ok) {
     if (res.dt2017.errors.length) console.error('[DT2-017 errors]:', res.dt2017.errors.slice(0, 15));
@@ -2408,6 +2519,7 @@ if (isMain) {
     if (res.yl151Metadata.errors.length) console.error('[YL-151 ZH POS/literalVi/usageNoteVi errors]:', res.yl151Metadata.errors.slice(0, 15));
     if (res.yl152Grammar.errors.length) console.error('[YL-152 Grammar Backfill errors]:', res.yl152Grammar.errors.slice(0, 15));
     if (res.yl015Examples.errors.length) console.error('[YL-015 ZH example stage-leak errors]:', res.yl015Examples.errors.slice(0, 15));
+    if (res.dt2036EnExamples.errors.length) console.error('[DT2-036/YL-018 EN example quality errors]:', res.dt2036EnExamples.errors.slice(0, 15));
     process.exit(1);
   }
   console.log('[qa:readings] PASS — all Tab C reading/phonetics/translation gates green.');

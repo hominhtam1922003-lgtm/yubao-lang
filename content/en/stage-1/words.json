@@ -7,17 +7,17 @@
     "pos": "interj",
     "meaningVi": "chào mừng",
     "example": {
-      "target": "Welcome to our international school!",
-      "vi": "Chào mừng đến với trường quốc tế của chúng tôi!"
+      "target": "Welcome to our cozy apartment in the city!",
+      "vi": "Chào mừng đến với căn hộ ấm cúng của chúng tôi trong thành phố!"
     },
     "examples": [
       {
-        "target": "Welcome to our international school!",
-        "vi": "Chào mừng đến với trường quốc tế của chúng tôi!"
+        "target": "Welcome to our cozy apartment in the city!",
+        "vi": "Chào mừng đến với căn hộ ấm cúng của chúng tôi trong thành phố!"
       },
       {
-        "target": "You will often hear \"welcome\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"welcome\" (chào mừng) trong hội thoại tự nhiên."
+        "target": "Our kind host welcomed everyone at the garden door.",
+        "vi": "Chủ nhà tốt bụng của chúng tôi đã chào đón mọi người ngay cửa vườn."
       }
     ],
     "ageBand": "4-6"
@@ -39,8 +39,8 @@
         "vi": "Để tôi tự giới thiệu bản thân trước nhé."
       },
       {
-        "target": "We try to introduce well every single day.",
-        "vi": "Chúng tôi cố gắng giới thiệu thật tốt mỗi ngày."
+        "target": "Please introduce your cousin to my parents tonight.",
+        "vi": "Tối nay hãy giới thiệu anh em họ của bạn với bố mẹ tôi nhé."
       }
     ],
     "ageBand": "4-6"
@@ -62,8 +62,8 @@
         "vi": "Quốc tịch của bạn là gì?"
       },
       {
-        "target": "You will often hear \"nationality\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"nationality\" (quốc tịch) trong hội thoại tự nhiên."
+        "target": "His nationality is on the card in his wallet.",
+        "vi": "Quốc tịch của anh ấy có ghi trên tấm thẻ trong ví."
       }
     ],
     "ageBand": "4-6"
@@ -85,8 +85,8 @@
         "vi": "Việt Nam là một đất nước xinh đẹp."
       },
       {
-        "target": "You will often hear \"country\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"country\" (đất nước) trong hội thoại tự nhiên."
+        "target": "My friendly neighbor has relatives in three foreign countries.",
+        "vi": "Người hàng xóm thân thiện của tôi có họ hàng ở ba nước ngoài."
       }
     ],
     "ageBand": "4-6"
@@ -108,8 +108,8 @@
         "vi": "Bạn đang sống ở thành phố nào?"
       },
       {
-        "target": "You will often hear \"city\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"city\" (thành phố) trong hội thoại tự nhiên."
+        "target": "This busy city has many cozy cafes and markets.",
+        "vi": "Thành phố nhộn nhịp này có nhiều quán cà phê và khu chợ ấm cúng."
       }
     ],
     "ageBand": "4-6"
@@ -131,8 +131,8 @@
         "vi": "Cô ấy nói tốt ba ngôn ngữ."
       },
       {
-        "target": "You will often hear \"language\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"language\" (ngôn ngữ) trong hội thoại tự nhiên."
+        "target": "Our curious classmate practices two foreign languages in the classroom.",
+        "vi": "Người bạn cùng lớp ham học hỏi của chúng tôi luyện tập hai ngoại ngữ trong phòng học."
       }
     ],
     "ageBand": "4-6"
@@ -154,8 +154,8 @@
         "vi": "Bạn có nói tiếng Anh hay tiếng Nhật không?"
       },
       {
-        "target": "We try to speak well every single day.",
-        "vi": "Chúng tôi cố gắng nói (ngôn ngữ) thật tốt mỗi ngày."
+        "target": "My bilingual cousin can speak with guests in two languages.",
+        "vi": "Anh họ song ngữ của tôi có thể nói chuyện với khách bằng hai ngôn ngữ."
       }
     ],
     "ageBand": "4-6"
@@ -177,8 +177,8 @@
         "vi": "Tôi hiểu tất cả những gì bạn nói."
       },
       {
-        "target": "We try to understand well every single day.",
-        "vi": "Chúng tôi cố gắng hiểu thật tốt mỗi ngày."
+        "target": "Did you understand the recipe from the chef yesterday?",
+        "vi": "Hôm qua bạn có hiểu công thức từ đầu bếp không?"
       }
     ],
     "ageBand": "4-6"
@@ -200,8 +200,8 @@
         "vi": "Bạn có thể nhắc lại chậm hơn được không?"
       },
       {
-        "target": "We try to repeat well every single day.",
-        "vi": "Chúng tôi cố gắng nhắc lại thật tốt mỗi ngày."
+        "target": "Please repeat your surname so I can write it down.",
+        "vi": "Làm ơn nhắc lại họ của bạn để tôi viết xuống nhé."
       }
     ],
     "ageBand": "4-6"
@@ -223,8 +223,8 @@
         "vi": "Tôi có thể hỏi một câu nhanh không?"
       },
       {
-        "target": "You will often hear \"question\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"question\" (câu hỏi) trong hội thoại tự nhiên."
+        "target": "The curious child had many questions about the market.",
+        "vi": "Đứa trẻ tò mò có rất nhiều câu hỏi về khu chợ."
       }
     ],
     "ageBand": "4-6"
@@ -246,8 +246,8 @@
         "vi": "Đó là câu trả lời chính xác!"
       },
       {
-        "target": "You will often hear \"answer\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"answer\" (câu trả lời) trong hội thoại tự nhiên."
+        "target": "Write your answer in the blue notebook, please.",
+        "vi": "Làm ơn viết câu trả lời của bạn vào quyển sổ tay màu xanh dương."
       }
     ],
     "ageBand": "4-6"
@@ -269,8 +269,8 @@
         "vi": "Các bạn cùng lớp tôi rất thân thiện."
       },
       {
-        "target": "You will often hear \"classmate\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"classmate\" (bạn cùng lớp) trong hội thoại tự nhiên."
+        "target": "I walked to the cafe with my classmate on Tuesday.",
+        "vi": "Hôm thứ Ba tôi đã đi bộ tới quán cà phê cùng bạn cùng lớp."
       }
     ],
     "ageBand": "4-6"
@@ -292,8 +292,8 @@
         "vi": "Hãy luyện nói cùng một người bạn."
       },
       {
-        "target": "You will often hear \"partner\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"partner\" (bạn đồng hành / đối tác) trong hội thoại tự nhiên."
+        "target": "My partner and I ordered spicy soup for lunch.",
+        "vi": "Bạn đồng hành và tôi đã gọi món canh cay cho bữa trưa."
       }
     ],
     "ageBand": "4-6"
@@ -315,8 +315,8 @@
         "vi": "Học tập hiệu quả ở mọi độ tuổi."
       },
       {
-        "target": "You will often hear \"age\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"age\" (tuổi tác) trong hội thoại tự nhiên."
+        "target": "Guests of all ages gathered in the living room.",
+        "vi": "Khách mời ở mọi lứa tuổi quây quần trong phòng khách."
       }
     ],
     "ageBand": "4-6"
@@ -338,8 +338,8 @@
         "vi": "Chúc mừng sinh nhật bạn!"
       },
       {
-        "target": "You will often hear \"birthday\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"birthday\" (sinh nhật) trong hội thoại tự nhiên."
+        "target": "We ordered a sweet mango cake for her birthday.",
+        "vi": "Chúng tôi đã đặt một chiếc bánh xoài ngọt cho sinh nhật của cô ấy."
       }
     ],
     "ageBand": "4-6"
@@ -361,8 +361,8 @@
         "vi": "Vui lòng ghi lại địa chỉ email của bạn."
       },
       {
-        "target": "You will often hear \"address\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"address\" (địa chỉ) trong hội thoại tự nhiên."
+        "target": "Did you write our apartment address on the package?",
+        "vi": "Bạn đã viết địa chỉ căn hộ của chúng ta lên kiện hàng chưa?"
       }
     ],
     "ageBand": "4-6"
@@ -384,8 +384,8 @@
         "vi": "Cho tôi xin số điện thoại của bạn được không?"
       },
       {
-        "target": "You will often hear \"phone\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"phone\" (điện thoại) trong hội thoại tự nhiên."
+        "target": "My phone is on the desk in the bedroom.",
+        "vi": "Điện thoại của tôi đang ở trên bàn học trong phòng ngủ."
       }
     ],
     "ageBand": "4-6"
@@ -407,8 +407,8 @@
         "vi": "Họ của bạn đánh vần như thế nào?"
       },
       {
-        "target": "We try to spell well every single day.",
-        "vi": "Chúng tôi cố gắng đánh vần thật tốt mỗi ngày."
+        "target": "Could you spell your hometown for the clerk, please?",
+        "vi": "Bạn có thể đánh vần tên quê hương của mình cho nhân viên được không?"
       }
     ],
     "ageBand": "4-6"
@@ -430,8 +430,8 @@
         "vi": "Cứ gọi tôi bằng tên nhé."
       },
       {
-        "target": "You will often hear \"first name\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"first name\" (tên gọi) trong hội thoại tự nhiên."
+        "target": "Please write your first name on the yellow card.",
+        "vi": "Vui lòng viết tên gọi của bạn lên tấm thẻ màu vàng."
       }
     ],
     "ageBand": "4-6"
@@ -453,8 +453,8 @@
         "vi": "Nguyễn là một họ phổ biến ở Việt Nam."
       },
       {
-        "target": "You will often hear \"surname\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"surname\" (họ) trong hội thoại tự nhiên."
+        "target": "The friendly clerk repeated my surname at the counter.",
+        "vi": "Nhân viên thân thiện nhắc lại họ của tôi tại quầy."
       }
     ],
     "ageBand": "4-6"
@@ -476,8 +476,8 @@
         "vi": "Tôi rất vui được gặp lại bạn."
       },
       {
-        "target": "Everyone agrees that it feels very glad.",
-        "vi": "Ai cũng công nhận điều đó thật vui mừng."
+        "target": "We are glad that your parents can drive here tonight.",
+        "vi": "Chúng tôi rất vui vì tối nay bố mẹ bạn có thể lái xe tới đây."
       }
     ],
     "ageBand": "4-6"
@@ -499,8 +499,8 @@
         "vi": "Rất hân hạnh được giúp bạn."
       },
       {
-        "target": "You will often hear \"pleasure\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"pleasure\" (niềm hân hạnh) trong hội thoại tự nhiên."
+        "target": "Talking with your kind grandmother was a great pleasure.",
+        "vi": "Trò chuyện với người bà tốt bụng của bạn thật là một niềm vui lớn."
       }
     ],
     "ageBand": "4-6"
@@ -522,8 +522,8 @@
         "vi": "Mọi người ở đây đều ấm áp và thân thiện."
       },
       {
-        "target": "Everyone agrees that it feels very friendly.",
-        "vi": "Ai cũng công nhận điều đó thật thân thiện."
+        "target": "The friendly waiter served our soup with a smile.",
+        "vi": "Anh phục vụ thân thiện bưng món súp cho chúng tôi với một nụ cười."
       }
     ],
     "ageBand": "4-6"
@@ -545,8 +545,8 @@
         "vi": "Cảm ơn, bạn thật tốt bụng."
       },
       {
-        "target": "Everyone agrees that it feels very kind.",
-        "vi": "Ai cũng công nhận điều đó thật tốt bụng."
+        "target": "Our kind neighbor delivered fresh fruit from her garden.",
+        "vi": "Người hàng xóm tốt bụng đã mang sang trái cây tươi từ vườn nhà cô ấy."
       }
     ],
     "ageBand": "4-6"
@@ -568,8 +568,8 @@
         "vi": "Chúc bạn một ngày phía trước thật tuyệt vời!"
       },
       {
-        "target": "Everyone agrees that it feels very wonderful.",
-        "vi": "Ai cũng công nhận điều đó thật tuyệt vời."
+        "target": "This restaurant serves wonderful beef soup and crispy snacks.",
+        "vi": "Nhà hàng này phục vụ món canh bò tuyệt vời và đồ ăn nhẹ giòn tan."
       }
     ],
     "ageBand": "4-6"
@@ -591,8 +591,8 @@
         "vi": "Sáng nay tôi thấy rất tuyệt."
       },
       {
-        "target": "Everyone agrees that it feels very great.",
-        "vi": "Ai cũng công nhận điều đó thật tuyệt."
+        "target": "That affordable coat from the mall is a great bargain!",
+        "vi": "Chiếc áo khoác giá phải chăng ở trung tâm thương mại đó thật là một món hời tuyệt vời!"
       }
     ],
     "ageBand": "4-6"
@@ -614,8 +614,8 @@
         "vi": "Mọi thứ với bạn đều ổn chứ?"
       },
       {
-        "target": "Everyone agrees that it feels very okay.",
-        "vi": "Ai cũng công nhận điều đó thật ổn."
+        "target": "Is this quiet table by the window okay for you?",
+        "vi": "Chiếc bàn yên tĩnh bên cửa sổ này có ổn với bạn không?"
       }
     ],
     "ageBand": "4-6"
@@ -637,8 +637,8 @@
         "vi": "Hẹn gặp lại bạn tối nay nhé!"
       },
       {
-        "target": "You will often hear \"later\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"later\" (sau này / lát nữa) trong hội thoại tự nhiên."
+        "target": "I will call my cousin later on Saturday.",
+        "vi": "Tôi sẽ gọi điện cho anh họ sau vào thứ Bảy."
       }
     ],
     "ageBand": "4-6"
@@ -660,8 +660,8 @@
         "vi": "Mong sớm nhận được tin của bạn."
       },
       {
-        "target": "You will often hear \"soon\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"soon\" (sớm) trong hội thoại tự nhiên."
+        "target": "The warm soup will be on the table soon.",
+        "vi": "Món súp ấm nóng sẽ sớm được dọn lên bàn."
       }
     ],
     "ageBand": "4-6"
@@ -683,8 +683,8 @@
         "vi": "Hãy thử lại thêm một lần nữa."
       },
       {
-        "target": "You will often hear \"again\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"again\" (lại lần nữa) trong hội thoại tự nhiên."
+        "target": "We will order the spicy shrimp salad again soon.",
+        "vi": "Chúng tôi sẽ sớm gọi lại món xa-lát tôm cay này."
       }
     ],
     "ageBand": "4-6"
@@ -706,8 +706,8 @@
         "vi": "Chào buổi chiều mọi người!"
       },
       {
-        "target": "You will often hear \"everyone\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"everyone\" (mọi người) trong hội thoại tự nhiên."
+        "target": "Everyone in our apartment greeted the punctual delivery clerk.",
+        "vi": "Mọi người trong căn hộ của chúng tôi đều chào nhân viên giao hàng đúng giờ."
       }
     ],
     "ageBand": "4-6"
@@ -729,8 +729,8 @@
         "vi": "Có ai đó đang gõ cửa."
       },
       {
-        "target": "You will often hear \"someone\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"someone\" (ai đó) trong hội thoại tự nhiên."
+        "target": "Someone called your phone while you were in the shower.",
+        "vi": "Ai đó đã gọi điện thoại cho bạn khi bạn đang tắm vòi sen."
       }
     ],
     "ageBand": "4-6"
@@ -752,8 +752,8 @@
         "vi": "Lúc đầu không ai biết bí mật đó."
       },
       {
-        "target": "You will often hear \"nobody\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"nobody\" (không ai) trong hội thoại tự nhiên."
+        "target": "Nobody was in the classroom at noon on Wednesday.",
+        "vi": "Không có ai ở trong phòng học vào buổi trưa thứ Tư."
       }
     ],
     "ageBand": "4-6"
@@ -775,8 +775,8 @@
         "vi": "Học ngoại ngữ giúp mở mang tư duy."
       },
       {
-        "target": "Everyone agrees that it feels very foreign.",
-        "vi": "Ai cũng công nhận điều đó thật nước ngoài."
+        "target": "We can exchange foreign currency at this busy counter.",
+        "vi": "Chúng ta có thể đổi ngoại tệ tại quầy đông đúc này."
       }
     ],
     "ageBand": "4-6"
@@ -798,8 +798,8 @@
         "vi": "Hãy nghe kỹ người nói bản xứ."
       },
       {
-        "target": "Everyone agrees that it feels very native.",
-        "vi": "Ai cũng công nhận điều đó thật bản xứ."
+        "target": "Her native language has a very calm, sweet melody.",
+        "vi": "Tiếng mẹ đẻ của cô ấy có giai điệu rất êm dịu và ngọt ngào."
       }
     ],
     "ageBand": "4-6"
@@ -821,8 +821,8 @@
         "vi": "Khóa học này rất hợp cho người mới bắt đầu."
       },
       {
-        "target": "You will often hear \"beginner\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"beginner\" (người mới bắt đầu) trong hội thoại tự nhiên."
+        "target": "A kind classmate helped the beginner with his homework.",
+        "vi": "Một bạn cùng lớp tốt bụng đã giúp người mới bắt đầu làm bài tập về nhà."
       }
     ],
     "ageBand": "4-6"
@@ -844,8 +844,8 @@
         "vi": "Tra các từ mới trong từ điển."
       },
       {
-        "target": "You will often hear \"dictionary\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"dictionary\" (từ điển) trong hội thoại tự nhiên."
+        "target": "My green dictionary is on the desk by the lamp.",
+        "vi": "Cuốn từ điển màu xanh lá của tôi đang nằm trên bàn học cạnh đèn bàn."
       }
     ],
     "ageBand": "4-6"
@@ -867,8 +867,8 @@
         "vi": "Tôi ghi chú ngữ pháp vào sổ tay."
       },
       {
-        "target": "You will often hear \"notebook\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"notebook\" (quyển sổ tay) trong hội thoại tự nhiên."
+        "target": "She sketched a cozy garden in her red notebook.",
+        "vi": "Cô ấy phác họa một khu vườn ấm cúng trong quyển sổ tay màu đỏ."
       }
     ],
     "ageBand": "4-6"
@@ -890,8 +890,8 @@
         "vi": "Phòng học của chúng tôi sáng sủa và yên tĩnh."
       },
       {
-        "target": "You will often hear \"classroom\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"classroom\" (phòng học) trong hội thoại tự nhiên."
+        "target": "The enthusiastic beginners gathered in the classroom early.",
+        "vi": "Những người mới bắt đầu đầy hào hứng đã tập trung sớm trong phòng học."
       }
     ],
     "ageBand": "4-6"
@@ -913,8 +913,8 @@
         "vi": "Bạn đã làm xong bài tập về nhà chưa?"
       },
       {
-        "target": "You will often hear \"homework\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"homework\" (bài tập về nhà) trong hội thoại tự nhiên."
+        "target": "My son usually writes his homework in the living room.",
+        "vi": "Con trai tôi thường viết bài tập về nhà trong phòng khách."
       }
     ],
     "ageBand": "4-6"
@@ -936,8 +936,8 @@
         "vi": "Bài học hôm nay chỉ mất ba phút thôi."
       },
       {
-        "target": "You will often hear \"lesson\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"lesson\" (bài học) trong hội thoại tự nhiên."
+        "target": "We practiced our first calligraphy lesson on Thursday.",
+        "vi": "Chúng tôi đã luyện tập bài học thư pháp đầu tiên vào thứ Năm."
       }
     ],
     "ageBand": "4-6"
@@ -959,8 +959,8 @@
         "vi": "Luyện tập mỗi ngày xây dựng sự tự tin thật sự."
       },
       {
-        "target": "We try to practice well every single day.",
-        "vi": "Chúng tôi cố gắng luyện tập thật tốt mỗi ngày."
+        "target": "I practice my foreign accent with a reliable partner.",
+        "vi": "Tôi luyện giọng nước ngoài cùng một bạn đồng hành đáng tin cậy."
       }
     ],
     "ageBand": "4-6"
@@ -982,8 +982,8 @@
         "vi": "Từ này phát âm như thế nào?"
       },
       {
-        "target": "We try to pronounce well every single day.",
-        "vi": "Chúng tôi cố gắng phát âm thật tốt mỗi ngày."
+        "target": "Can you pronounce the name of this vegetable for me?",
+        "vi": "Bạn có thể phát âm giúp tôi tên loại rau củ này không?"
       }
     ],
     "ageBand": "4-6"
@@ -1005,8 +1005,8 @@
         "vi": "Cụm từ này có nghĩa là gì?"
       },
       {
-        "target": "You will often hear \"meaning\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"meaning\" (ý nghĩa) trong hội thoại tự nhiên."
+        "target": "Please clarify the meaning of that respectful gesture.",
+        "vi": "Làm ơn làm rõ ý nghĩa của cử chỉ tôn trọng đó nhé."
       }
     ],
     "ageBand": "4-6"
@@ -1028,8 +1028,8 @@
         "vi": "Hãy đọc to cả câu lên."
       },
       {
-        "target": "You will often hear \"sentence\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"sentence\" (câu văn) trong hội thoại tự nhiên."
+        "target": "Can you write three great sentences about your hometown?",
+        "vi": "Bạn có thể viết ba câu văn thật hay về quê hương của mình không?"
       }
     ],
     "ageBand": "4-6"
@@ -1051,8 +1051,8 @@
         "vi": "Bảng chữ cái tiếng Anh có 26 chữ cái."
       },
       {
-        "target": "You will often hear \"letter\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"letter\" (chữ cái / lá thư) trong hội thoại tự nhiên."
+        "target": "I will write a sincere letter to my grandmother.",
+        "vi": "Tôi sẽ viết một lá thư chân thành gửi bà tôi."
       }
     ],
     "ageBand": "4-6"
@@ -1074,8 +1074,8 @@
         "vi": "Học năm từ mới mỗi buổi sáng."
       },
       {
-        "target": "You will often hear \"word\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"word\" (từ) trong hội thoại tự nhiên."
+        "target": "Could you spell that second word in the sentence?",
+        "vi": "Bạn có thể đánh vần từ thứ hai trong câu đó không?"
       }
     ],
     "ageBand": "4-6"
@@ -1097,8 +1097,8 @@
         "vi": "Giọng nói của cô ấy rất rõ và ấm áp."
       },
       {
-        "target": "You will often hear \"voice\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"voice\" (giọng nói) trong hội thoại tự nhiên."
+        "target": "His calm voice helped the worried child in the room.",
+        "vi": "Giọng nói bình tĩnh của anh ấy đã giúp đứa trẻ đang lo lắng trong phòng."
       }
     ],
     "ageBand": "4-6"
@@ -1120,8 +1120,8 @@
         "vi": "Một nụ cười ấm áp phá tan sự ngại ngùng."
       },
       {
-        "target": "We try to smile well every single day.",
-        "vi": "Chúng tôi cố gắng mỉm cười thật tốt mỗi ngày."
+        "target": "The cashier smiled while welcoming our parents into the store.",
+        "vi": "Nhân viên thu ngân mỉm cười khi chào đón bố mẹ tôi vào cửa hàng."
       }
     ],
     "ageBand": "4-6"
@@ -1143,8 +1143,8 @@
         "vi": "Mọi người ở đây chào nhau như thế nào?"
       },
       {
-        "target": "We try to greet well every single day.",
-        "vi": "Chúng tôi cố gắng chào hỏi thật tốt mỗi ngày."
+        "target": "Our outgoing host greeted all the guests at the door.",
+        "vi": "Người chủ nhà cởi mở của chúng tôi đã chào đón tất cả khách mời ở cửa."
       }
     ],
     "ageBand": "4-6"
@@ -1166,8 +1166,8 @@
         "vi": "Vui lòng bắt tay để chào đón khách của chúng ta."
       },
       {
-        "target": "We try to shake hands well every single day.",
-        "vi": "Chúng tôi cố gắng bắt tay thật tốt mỗi ngày."
+        "target": "In my country, we usually shake hands with an acquaintance.",
+        "vi": "Ở đất nước tôi, chúng tôi thường bắt tay với người quen."
       }
     ],
     "ageBand": "4-6"
@@ -1180,17 +1180,17 @@
     "pos": "v",
     "meaningVi": "cúi chào",
     "example": {
-      "target": "In Japan, people bow to show respect.",
-      "vi": "Ở Nhật, mọi người cúi chào để thể hiện sự tôn trọng."
+      "target": "Guests often bow as a respectful gesture at the door.",
+      "vi": "Khách mời thường cúi chào như một cử chỉ tôn trọng ngay tại cửa."
     },
     "examples": [
       {
-        "target": "In Japan, people bow to show respect.",
-        "vi": "Ở Nhật, mọi người cúi chào để thể hiện sự tôn trọng."
+        "target": "Guests often bow as a respectful gesture at the door.",
+        "vi": "Khách mời thường cúi chào như một cử chỉ tôn trọng ngay tại cửa."
       },
       {
-        "target": "We try to bow well every single day.",
-        "vi": "Chúng tôi cố gắng cúi chào thật tốt mỗi ngày."
+        "target": "The humble chef bowed to the happy customers.",
+        "vi": "Người đầu bếp khiêm tốn cúi chào những vị khách hài lòng."
       }
     ],
     "ageBand": "4-6"
@@ -1212,8 +1212,8 @@
         "vi": "Người hàng xóm mới của chúng tôi đến từ Canada."
       },
       {
-        "target": "You will often hear \"neighbor\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"neighbor\" (hàng xóm) trong hội thoại tự nhiên."
+        "target": "My neighbor washed his red coat on the balcony.",
+        "vi": "Người hàng xóm của tôi giặt chiếc áo khoác màu đỏ ngoài ban công."
       }
     ],
     "ageBand": "4-6"
@@ -1235,8 +1235,8 @@
         "vi": "Hãy làm khách cảm thấy thoải mái như ở nhà."
       },
       {
-        "target": "You will often hear \"guest\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"guest\" (khách mời) trong hội thoại tự nhiên."
+        "target": "We served warm soup and fresh fruit to our guests.",
+        "vi": "Chúng tôi dọn món canh ấm và trái cây tươi cho khách mời."
       }
     ],
     "ageBand": "4-6"
@@ -1258,8 +1258,8 @@
         "vi": "Cảm ơn bạn đã là một chủ nhà tuyệt vời."
       },
       {
-        "target": "You will often hear \"host\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"host\" (chủ nhà / người dẫn) trong hội thoại tự nhiên."
+        "target": "The generous host ordered two appetizers for our table.",
+        "vi": "Chủ nhà hào phóng đã gọi hai món khai vị cho bàn của chúng tôi."
       }
     ],
     "ageBand": "4-6"
@@ -1281,8 +1281,8 @@
         "vi": "Bạn có biệt danh nào với bạn bè không?"
       },
       {
-        "target": "You will often hear \"nickname\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"nickname\" (biệt danh) trong hội thoại tự nhiên."
+        "target": "My relatives still call me by my childhood nickname.",
+        "vi": "Họ hàng vẫn gọi tôi bằng biệt danh thời thơ ấu."
       }
     ],
     "ageBand": "4-6"
@@ -1295,17 +1295,17 @@
     "pos": "n",
     "meaningVi": "quê hương",
     "example": {
-      "target": "My hometown is famous for its beaches.",
-      "vi": "Quê tôi nổi tiếng với những bãi biển đẹp."
+      "target": "My hometown is a quiet village with many mango gardens.",
+      "vi": "Quê hương tôi là một ngôi làng yên bình với nhiều vườn xoài."
     },
     "examples": [
       {
-        "target": "My hometown is famous for its beaches.",
-        "vi": "Quê tôi nổi tiếng với những bãi biển đẹp."
+        "target": "My hometown is a quiet village with many mango gardens.",
+        "vi": "Quê hương tôi là một ngôi làng yên bình với nhiều vườn xoài."
       },
       {
-        "target": "You will often hear \"hometown\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"hometown\" (quê hương) trong hội thoại tự nhiên."
+        "target": "I cherish my childhood in that warm, friendly hometown.",
+        "vi": "Tôi trân trọng tuổi thơ của mình ở quê hương ấm áp và thân thiện ấy."
       }
     ],
     "ageBand": "4-6"
@@ -1327,8 +1327,8 @@
         "vi": "Hà Nội là thủ đô của Việt Nam."
       },
       {
-        "target": "You will often hear \"capital\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"capital\" (thủ đô) trong hội thoại tự nhiên."
+        "target": "My uncle drives into the capital on Monday and Friday.",
+        "vi": "Chú tôi lái xe vào thủ đô vào thứ Hai và thứ Sáu."
       }
     ],
     "ageBand": "4-6"
@@ -1350,8 +1350,8 @@
         "vi": "Ông bà tôi sống ở một ngôi làng yên bình."
       },
       {
-        "target": "You will often hear \"village\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"village\" (ngôi làng) trong hội thoại tự nhiên."
+        "target": "Everyone in this cozy village is humble and generous.",
+        "vi": "Mọi người trong ngôi làng ấm cúng này đều khiêm tốn và hào phóng."
       }
     ],
     "ageBand": "4-6"
@@ -1373,8 +1373,8 @@
         "vi": "Trưa nay đi ăn trưa cùng nhau nhé."
       },
       {
-        "target": "You will often hear \"lunch\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"lunch\" (bữa trưa) trong hội thoại tự nhiên."
+        "target": "We ordered vegetable soup and fresh salad for lunch.",
+        "vi": "Chúng tôi gọi súp rau củ và xa-lát tươi cho bữa trưa."
       }
     ],
     "ageBand": "4-6"
@@ -1396,8 +1396,8 @@
         "vi": "Tối nay bạn muốn ăn gì?"
       },
       {
-        "target": "You will often hear \"dinner\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"dinner\" (bữa tối) trong hội thoại tự nhiên."
+        "target": "Our parents are gathering in the kitchen for dinner.",
+        "vi": "Bố mẹ chúng tôi đang quây quần trong bếp cho bữa tối."
       }
     ],
     "ageBand": "4-6"
@@ -1419,8 +1419,8 @@
         "vi": "Tôi để sẵn đồ ăn nhẹ lành mạnh trên bàn."
       },
       {
-        "target": "You will often hear \"snack\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"snack\" (đồ ăn nhẹ) trong hội thoại tự nhiên."
+        "target": "This crispy apple snack is very affordable and nutritious.",
+        "vi": "Món đồ ăn nhẹ táo giòn này rất phải chăng và bổ dưỡng."
       }
     ],
     "ageBand": "4-6"
@@ -1442,8 +1442,8 @@
         "vi": "Súp gà nóng rất tuyệt vào ngày trời lạnh."
       },
       {
-        "target": "You will often hear \"soup\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"soup\" (món súp / canh) trong hội thoại tự nhiên."
+        "target": "Please simmer the tomato soup for five minutes.",
+        "vi": "Hãy ninh nhỏ lửa món súp cà chua trong năm phút nhé."
       }
     ],
     "ageBand": "4-6"
@@ -1465,8 +1465,8 @@
         "vi": "Tôi đã gọi một đĩa xa-lát rau tươi."
       },
       {
-        "target": "You will often hear \"salad\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"salad\" (món trộn xa-lát) trong hội thoại tự nhiên."
+        "target": "This vegetarian salad has crispy vegetables and a sweet garnish.",
+        "vi": "Món xa-lát chay này có rau củ giòn và phần trang trí vị ngọt."
       }
     ],
     "ageBand": "4-6"
@@ -1488,8 +1488,8 @@
         "vi": "Gà nướng vừa lành mạnh vừa ngon."
       },
       {
-        "target": "You will often hear \"chicken\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"chicken\" (thịt gà) trong hội thoại tự nhiên."
+        "target": "The chef simmered tender chicken with garlic and pepper.",
+        "vi": "Đầu bếp ninh thịt gà mềm cùng tỏi và hạt tiêu."
       }
     ],
     "ageBand": "4-6"
@@ -1511,8 +1511,8 @@
         "vi": "Phở bò Việt Nam nổi tiếng toàn thế giới."
       },
       {
-        "target": "You will often hear \"beef\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"beef\" (thịt bò) trong hội thoại tự nhiên."
+        "target": "This savory beef portion is very tender and flavorful.",
+        "vi": "Phần thịt bò đậm đà này rất mềm và thơm ngon."
       }
     ],
     "ageBand": "4-6"
@@ -1534,8 +1534,8 @@
         "vi": "Bánh mì này có thịt heo nướng và rau thơm."
       },
       {
-        "target": "You will often hear \"pork\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"pork\" (thịt lợn) trong hội thoại tự nhiên."
+        "target": "My grandmother simmers pork with onion and black pepper.",
+        "vi": "Bà tôi kho thịt lợn cùng hành tây và tiêu đen."
       }
     ],
     "ageBand": "4-6"
@@ -1557,8 +1557,8 @@
         "vi": "Cá hấp tươi ăn rất ngon."
       },
       {
-        "target": "You will often hear \"fish\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"fish\" (cá) trong hội thoại tự nhiên."
+        "target": "We ordered crispy fish and warm soup at the market.",
+        "vi": "Chúng tôi gọi cá giòn và canh ấm ở khu chợ."
       }
     ],
     "ageBand": "4-6"
@@ -1571,17 +1571,17 @@
     "pos": "n",
     "meaningVi": "tôm",
     "example": {
-      "target": "Spring rolls with shrimp are my favorite.",
-      "vi": "Gỏi cuốn tôm là món yêu thích của tôi."
+      "target": "The fresh shrimp in this appetizer tastes very sweet.",
+      "vi": "Tôm tươi trong món khai vị này có vị rất ngọt."
     },
     "examples": [
       {
-        "target": "Spring rolls with shrimp are my favorite.",
-        "vi": "Gỏi cuốn tôm là món yêu thích của tôi."
+        "target": "The fresh shrimp in this appetizer tastes very sweet.",
+        "vi": "Tôm tươi trong món khai vị này có vị rất ngọt."
       },
       {
-        "target": "You will often hear \"shrimp\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"shrimp\" (tôm) trong hội thoại tự nhiên."
+        "target": "My cousin has a shrimp allergy, so please order beef.",
+        "vi": "Anh họ tôi bị dị ứng tôm nên làm ơn hãy gọi thịt bò."
       }
     ],
     "ageBand": "4-6"
@@ -1603,8 +1603,8 @@
         "vi": "Tôi ăn hai quả trứng luộc vào bữa sáng."
       },
       {
-        "target": "You will often hear \"egg\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"egg\" (quả trứng) trong hội thoại tự nhiên."
+        "target": "There are five fresh eggs in the kitchen bowl.",
+        "vi": "Có năm quả trứng tươi trong cái bát ở nhà bếp."
       }
     ],
     "ageBand": "4-6"
@@ -1626,8 +1626,8 @@
         "vi": "Bạn có muốn thêm phô mai lên pizza không?"
       },
       {
-        "target": "You will often hear \"cheese\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"cheese\" (phô mai) trong hội thoại tự nhiên."
+        "target": "This savory cheese tastes wonderful with fresh red apples.",
+        "vi": "Loại phô mai đậm đà này ăn cùng táo đỏ tươi rất tuyệt."
       }
     ],
     "ageBand": "4-6"
@@ -1649,8 +1649,8 @@
         "vi": "Phết một chút bơ lên bánh mì nướng ấm."
       },
       {
-        "target": "You will often hear \"butter\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"butter\" (bơ) trong hội thoại tự nhiên."
+        "target": "Is there any fresh butter in the kitchen tonight?",
+        "vi": "Tối nay trong bếp còn bơ tươi không?"
       }
     ],
     "ageBand": "4-6"
@@ -1672,8 +1672,8 @@
         "vi": "Trái cây nhiệt đới ở đây ngọt và tươi lắm."
       },
       {
-        "target": "You will often hear \"fruit\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"fruit\" (trái cây) trong hội thoại tự nhiên."
+        "target": "Our supermarket has affordable fruit in the first aisle.",
+        "vi": "Siêu thị của chúng tôi có trái cây giá phải chăng ở lối đi đầu tiên."
       }
     ],
     "ageBand": "4-6"
@@ -1695,8 +1695,8 @@
         "vi": "Mỗi ngày một quả táo giúp khỏe mạnh."
       },
       {
-        "target": "You will often hear \"apple\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"apple\" (quả táo) trong hội thoại tự nhiên."
+        "target": "Wash two crispy red apples for our snack, please.",
+        "vi": "Làm ơn rửa hai quả táo đỏ giòn cho bữa ăn nhẹ của chúng ta."
       }
     ],
     "ageBand": "4-6"
@@ -1709,17 +1709,17 @@
     "pos": "n",
     "meaningVi": "quả chuối",
     "example": {
-      "target": "Bananas give quick energy before exercise.",
-      "vi": "Chuối cung cấp năng lượng nhanh trước khi tập."
+      "target": "This sweet yellow banana is a very nutritious snack.",
+      "vi": "Quả chuối vàng ngọt này là một món ăn nhẹ rất bổ dưỡng."
     },
     "examples": [
       {
-        "target": "Bananas give quick energy before exercise.",
-        "vi": "Chuối cung cấp năng lượng nhanh trước khi tập."
+        "target": "This sweet yellow banana is a very nutritious snack.",
+        "vi": "Quả chuối vàng ngọt này là một món ăn nhẹ rất bổ dưỡng."
       },
       {
-        "target": "You will often hear \"banana\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"banana\" (quả chuối) trong hội thoại tự nhiên."
+        "target": "My baby sibling smiled at the fresh banana smoothie.",
+        "vi": "Em bé của tôi mỉm cười khi thấy ly sinh tố chuối tươi."
       }
     ],
     "ageBand": "4-6"
@@ -1732,17 +1732,17 @@
     "pos": "n",
     "meaningVi": "quả cam",
     "example": {
-      "target": "Fresh orange juice is rich in vitamin C.",
-      "vi": "Nước cam tươi rất giàu vitamin C."
+      "target": "May I order a glass of refreshing orange juice?",
+      "vi": "Cho tôi gọi một ly nước ép cam mát lạnh được không?"
     },
     "examples": [
       {
-        "target": "Fresh orange juice is rich in vitamin C.",
-        "vi": "Nước cam tươi rất giàu vitamin C."
+        "target": "May I order a glass of refreshing orange juice?",
+        "vi": "Cho tôi gọi một ly nước ép cam mát lạnh được không?"
       },
       {
-        "target": "You will often hear \"orange\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"orange\" (quả cam) trong hội thoại tự nhiên."
+        "target": "These sweet oranges from the village market are on sale.",
+        "vi": "Những quả cam ngọt từ chợ làng này đang được giảm giá."
       }
     ],
     "ageBand": "4-6"
@@ -1764,8 +1764,8 @@
         "vi": "Xoài chín Việt Nam ngọt tuyệt vời."
       },
       {
-        "target": "You will often hear \"mango\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"mango\" (quả xoài) trong hội thoại tự nhiên."
+        "target": "My aunt served fresh mango with sweet cream at dinner.",
+        "vi": "Cô tôi dọn xoài tươi ăn kèm kem ngọt trong bữa tối."
       }
     ],
     "ageBand": "4-6"
@@ -1787,8 +1787,8 @@
         "vi": "Hãy ăn rau xanh trong mỗi bữa ăn."
       },
       {
-        "target": "You will often hear \"vegetable\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"vegetable\" (rau củ) trong hội thoại tự nhiên."
+        "target": "Our market has fresh green vegetables early on Sunday.",
+        "vi": "Chợ của chúng tôi có rau củ xanh tươi vào sáng sớm Chủ nhật."
       }
     ],
     "ageBand": "4-6"
@@ -1810,8 +1810,8 @@
         "vi": "Cho thêm cà chua tươi vào nước sốt."
       },
       {
-        "target": "You will often hear \"tomato\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"tomato\" (cà chua) trong hội thoại tự nhiên."
+        "target": "The red tomatoes in our garden are very sweet.",
+        "vi": "Những quả cà chua đỏ trong vườn nhà chúng tôi rất ngọt."
       }
     ],
     "ageBand": "4-6"
@@ -1833,8 +1833,8 @@
         "vi": "Bạn thích khoai tây nghiền hay nướng?"
       },
       {
-        "target": "You will often hear \"potato\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"potato\" (khoai tây) trong hội thoại tự nhiên."
+        "target": "These crispy potatoes have a wonderful garlic aroma.",
+        "vi": "Món khoai tây giòn này có mùi thơm tỏi thật tuyệt vời."
       }
     ],
     "ageBand": "4-6"
@@ -1856,8 +1856,8 @@
         "vi": "Thái hành tây lúc nào cũng làm tôi cay mắt."
       },
       {
-        "target": "You will often hear \"onion\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"onion\" (hành tây) trong hội thoại tự nhiên."
+        "target": "This savory soup has sweet onion, garlic, and tender beef.",
+        "vi": "Món súp đậm đà này có hành tây ngọt, tỏi và thịt bò mềm."
       }
     ],
     "ageBand": "4-6"
@@ -1879,8 +1879,8 @@
         "vi": "Tỏi tạo mùi thơm đậm đà cho món xào."
       },
       {
-        "target": "You will often hear \"garlic\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"garlic\" (tỏi) trong hội thoại tự nhiên."
+        "target": "The warm kitchen has a wonderful aroma of fresh garlic.",
+        "vi": "Căn bếp ấm áp có mùi thơm tuyệt vời của tỏi tươi."
       }
     ],
     "ageBand": "4-6"
@@ -1893,17 +1893,17 @@
     "pos": "n",
     "meaningVi": "muối",
     "example": {
-      "target": "Please pass me the salt and pepper.",
-      "vi": "Làm ơn đưa giúp tôi muối và tiêu."
+      "target": "This crispy fish has too much salt for my grandmother.",
+      "vi": "Món cá giòn này có quá nhiều muối đối với bà tôi."
     },
     "examples": [
       {
-        "target": "Please pass me the salt and pepper.",
-        "vi": "Làm ơn đưa giúp tôi muối và tiêu."
+        "target": "This crispy fish has too much salt for my grandmother.",
+        "vi": "Món cá giòn này có quá nhiều muối đối với bà tôi."
       },
       {
-        "target": "You will often hear \"salt\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"salt\" (muối) trong hội thoại tự nhiên."
+        "target": "Where is the white salt bottle on the kitchen counter?",
+        "vi": "Lọ muối trắng trên kệ bếp ở đâu rồi?"
       }
     ],
     "ageBand": "4-6"
@@ -1925,8 +1925,8 @@
         "vi": "Một nhúm tiêu đen làm dậy vị món ăn."
       },
       {
-        "target": "You will often hear \"pepper\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"pepper\" (hạt tiêu) trong hội thoại tự nhiên."
+        "target": "My husband usually orders spicy pepper beef for dinner.",
+        "vi": "Chồng tôi thường gọi món bò tiêu cay cho bữa tối."
       }
     ],
     "ageBand": "4-6"
@@ -1948,8 +1948,8 @@
         "vi": "Tôi thích đồ ăn cay, nhất là lẩu!"
       },
       {
-        "target": "Everyone agrees that it feels very spicy.",
-        "vi": "Ai cũng công nhận điều đó thật cay."
+        "target": "Is this red soup too spicy for your child?",
+        "vi": "Món canh đỏ này có quá cay đối với con bạn không?"
       }
     ],
     "ageBand": "4-6"
@@ -1971,8 +1971,8 @@
         "vi": "Món tráng miệng này không quá ngọt."
       },
       {
-        "target": "Everyone agrees that it feels very sweet.",
-        "vi": "Ai cũng công nhận điều đó thật ngọt."
+        "target": "That mango smoothie tastes fresh, sweet, and very refreshing.",
+        "vi": "Ly sinh tố xoài đó có vị tươi mát, ngọt và rất sảng khoái."
       }
     ],
     "ageBand": "4-6"
@@ -1994,8 +1994,8 @@
         "vi": "Trà chanh có vị chua thanh mát."
       },
       {
-        "target": "Everyone agrees that it feels very sour.",
-        "vi": "Ai cũng công nhận điều đó thật chua."
+        "target": "This green mango is very sour, so try some salt.",
+        "vi": "Quả xoài xanh này rất chua nên hãy thử chấm chút muối xem."
       }
     ],
     "ageBand": "4-6"
@@ -2017,8 +2017,8 @@
         "vi": "Sô-cô-la đen hơi đắng nhẹ."
       },
       {
-        "target": "Everyone agrees that it feels very bitter.",
-        "vi": "Ai cũng công nhận điều đó thật đắng."
+        "target": "That hot beverage tastes very bitter, so try some cream.",
+        "vi": "Thức uống nóng đó có vị rất đắng nên hãy thử thêm chút kem."
       }
     ],
     "ageBand": "4-6"
@@ -2040,8 +2040,8 @@
         "vi": "Nước dùng hơi mặn một chút với tôi."
       },
       {
-        "target": "Everyone agrees that it feels very salty.",
-        "vi": "Ai cũng công nhận điều đó thật mặn."
+        "target": "These crispy snacks are salty, so I ordered apple juice.",
+        "vi": "Món đồ ăn nhẹ giòn này hơi mặn nên tôi đã gọi nước ép táo."
       }
     ],
     "ageBand": "4-6"
@@ -2063,8 +2063,8 @@
         "vi": "Mua nguyên liệu tươi ở chợ sáng."
       },
       {
-        "target": "Everyone agrees that it feels very fresh.",
-        "vi": "Ai cũng công nhận điều đó thật tươi mới."
+        "target": "Our cafe serves fresh smoothies and sweet cakes on Sunday.",
+        "vi": "Quán cà phê của chúng tôi phục vụ sinh tố tươi và bánh ngọt vào Chủ nhật."
       }
     ],
     "ageBand": "4-6"
@@ -2086,8 +2086,8 @@
         "vi": "Cẩn thận nhé, cái bát rất nóng đấy!"
       },
       {
-        "target": "Everyone agrees that it feels very hot.",
-        "vi": "Ai cũng công nhận điều đó thật nóng."
+        "target": "My grandfather ordered a hot cup of savory vegetable soup.",
+        "vi": "Ông tôi gọi một tách canh rau củ đậm đà nóng hổi."
       }
     ],
     "ageBand": "4-6"
@@ -2109,8 +2109,8 @@
         "vi": "Uống nước ấm vào buổi sáng."
       },
       {
-        "target": "Everyone agrees that it feels very warm.",
-        "vi": "Ai cũng công nhận điều đó thật ấm áp."
+        "target": "Her warm smile welcomed the worried beginners into the classroom.",
+        "vi": "Nụ cười ấm áp của cô ấy chào đón những người mới bắt đầu đang lo lắng bước vào phòng học."
       }
     ],
     "ageBand": "4-6"
@@ -2123,17 +2123,17 @@
     "pos": "n",
     "meaningVi": "nước ép",
     "example": {
-      "target": "Passion fruit juice is super popular.",
-      "vi": "Nước ép chanh dây cực kỳ được ưa chuộng."
+      "target": "My daughter ordered fresh apple juice at the village cafe.",
+      "vi": "Con gái tôi gọi nước ép táo tươi ở quán cà phê làng."
     },
     "examples": [
       {
-        "target": "Passion fruit juice is super popular.",
-        "vi": "Nước ép chanh dây cực kỳ được ưa chuộng."
+        "target": "My daughter ordered fresh apple juice at the village cafe.",
+        "vi": "Con gái tôi gọi nước ép táo tươi ở quán cà phê làng."
       },
       {
-        "target": "You will often hear \"juice\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"juice\" (nước ép) trong hội thoại tự nhiên."
+        "target": "There is a bottle of sweet orange juice on the counter.",
+        "vi": "Có một chai nước ép cam ngọt trên quầy."
       }
     ],
     "ageBand": "4-6"
@@ -2155,8 +2155,8 @@
         "vi": "Chúng ta gọi một ly sinh tố xoài nhé."
       },
       {
-        "target": "You will often hear \"smoothie\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"smoothie\" (sinh tố) trong hội thoại tự nhiên."
+        "target": "This sweet banana smoothie is refreshing and very affordable.",
+        "vi": "Ly sinh tố chuối ngọt này vừa mát lạnh vừa rất phải chăng."
       }
     ],
     "ageBand": "4-6"
@@ -2169,17 +2169,17 @@
     "pos": "n",
     "meaningVi": "bánh ngọt",
     "example": {
-      "target": "We shared a chocolate cake after dinner.",
-      "vi": "Chúng tôi ăn chung bánh sô-cô-la sau bữa tối."
+      "target": "My cousin delivered a sweet birthday cake to our house.",
+      "vi": "Anh họ tôi đã mang một chiếc bánh sinh nhật ngọt đến nhà chúng tôi."
     },
     "examples": [
       {
-        "target": "We shared a chocolate cake after dinner.",
-        "vi": "Chúng tôi ăn chung bánh sô-cô-la sau bữa tối."
+        "target": "My cousin delivered a sweet birthday cake to our house.",
+        "vi": "Anh họ tôi đã mang một chiếc bánh sinh nhật ngọt đến nhà chúng tôi."
       },
       {
-        "target": "You will often hear \"cake\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"cake\" (bánh ngọt) trong hội thoại tự nhiên."
+        "target": "May I try a portion of that warm apple cake?",
+        "vi": "Tôi có thể thử một phần bánh táo ấm đó không?"
       }
     ],
     "ageBand": "4-6"
@@ -2201,8 +2201,8 @@
         "vi": "Kem trà xanh mịn và béo ngậy."
       },
       {
-        "target": "You will often hear \"ice cream\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"ice cream\" (kem lạnh) trong hội thoại tự nhiên."
+        "target": "The happy child smiled at his bowl of mango ice cream.",
+        "vi": "Đứa trẻ vui vẻ mỉm cười nhìn bát kem xoài của mình."
       }
     ],
     "ageBand": "4-6"
@@ -2224,8 +2224,8 @@
         "vi": "Nhà hàng địa phương này lúc nào cũng đông."
       },
       {
-        "target": "You will often hear \"restaurant\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"restaurant\" (nhà hàng) trong hội thoại tự nhiên."
+        "target": "My relatives gathered at a cozy vegetarian restaurant on Saturday.",
+        "vi": "Họ hàng của tôi quây quần tại một nhà hàng chay ấm cúng vào thứ Bảy."
       }
     ],
     "ageBand": "4-6"
@@ -2247,8 +2247,8 @@
         "vi": "Tôi thường học bài ở quán cà phê yên tĩnh."
       },
       {
-        "target": "You will often hear \"cafe\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"cafe\" (quán cà phê) trong hội thoại tự nhiên."
+        "target": "This cozy cafe serves refreshing smoothies and warm snacks.",
+        "vi": "Quán cà phê ấm cúng này phục vụ sinh tố mát lạnh và đồ ăn nhẹ ấm nóng."
       }
     ],
     "ageBand": "4-6"
@@ -2270,8 +2270,8 @@
         "vi": "Nhân viên phục vụ mang đồ uống ra rất nhanh."
       },
       {
-        "target": "You will often hear \"waiter\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"waiter\" (nhân viên phục vụ) trong hội thoại tự nhiên."
+        "target": "The respectful waiter can clarify all the ingredients for us.",
+        "vi": "Nhân viên phục vụ lễ phép có thể làm rõ tất cả các nguyên liệu cho chúng ta."
       }
     ],
     "ageBand": "4-6"
@@ -2293,8 +2293,8 @@
         "vi": "Đầu bếp chế biến mọi thứ từ nguyên liệu tươi."
       },
       {
-        "target": "You will often hear \"chef\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"chef\" (đầu bếp) trong hội thoại tự nhiên."
+        "target": "Our enthusiastic chef simmered a flavorful specialty for the reunion.",
+        "vi": "Người đầu bếp đầy nhiệt huyết của chúng tôi đã ninh một món đặc sản đậm đà cho buổi sum họp."
       }
     ],
     "ageBand": "4-6"
@@ -2316,8 +2316,8 @@
         "vi": "Bạn đã sẵn sàng gọi món chưa?"
       },
       {
-        "target": "We try to order well every single day.",
-        "vi": "Chúng tôi cố gắng gọi món thật tốt mỗi ngày."
+        "target": "We usually order takeaway dinner from that store on Fridays.",
+        "vi": "Chúng tôi thường đặt đồ ăn tối mang đi từ cửa hàng đó vào các ngày thứ Sáu."
       }
     ],
     "ageBand": "4-6"
@@ -2339,8 +2339,8 @@
         "vi": "Họ phục vụ bữa sáng tới 11 giờ trưa."
       },
       {
-        "target": "We try to serve well every single day.",
-        "vi": "Chúng tôi cố gắng phục vụ thật tốt mỗi ngày."
+        "target": "This friendly restaurant serves free fresh fruit with lunch.",
+        "vi": "Nhà hàng thân thiện này phục vụ trái cây tươi miễn phí kèm bữa trưa."
       }
     ],
     "ageBand": "4-6"
@@ -2362,8 +2362,8 @@
         "vi": "Nếm thử súp này xem bạn thấy thế nào."
       },
       {
-        "target": "We try to taste well every single day.",
-        "vi": "Chúng tôi cố gắng nếm thử thật tốt mỗi ngày."
+        "target": "This warm chicken soup tastes savory and not too salty.",
+        "vi": "Món súp gà ấm này có vị đậm đà và không quá mặn."
       }
     ],
     "ageBand": "4-6"
@@ -2385,8 +2385,8 @@
         "vi": "Cho bàn hai người gần cửa sổ nhé."
       },
       {
-        "target": "You will often hear \"table\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"table\" (cái bàn) trong hội thoại tự nhiên."
+        "target": "Please clean the kitchen table for our guests tonight.",
+        "vi": "Làm ơn dọn sạch bàn bếp cho khách của chúng ta tối nay nhé."
       }
     ],
     "ageBand": "4-6"
@@ -2408,8 +2408,8 @@
         "vi": "Cho một tô ramen lớn nhé!"
       },
       {
-        "target": "You will often hear \"bowl\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"bowl\" (cái bát / tô) trong hội thoại tự nhiên."
+        "target": "There is a white bowl of fresh salad on the table.",
+        "vi": "Có một tô trắng đựng xa-lát tươi ở trên bàn."
       }
     ],
     "ageBand": "4-6"
@@ -2431,8 +2431,8 @@
         "vi": "Đặt há cảo lên một cái đĩa sạch."
       },
       {
-        "target": "You will often hear \"plate\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"plate\" (cái đĩa) trong hội thoại tự nhiên."
+        "target": "Wash all five plates in the kitchen, please.",
+        "vi": "Làm ơn rửa sạch cả năm chiếc đĩa trong bếp nhé."
       }
     ],
     "ageBand": "4-6"
@@ -2454,8 +2454,8 @@
         "vi": "Bạn muốn thêm một tách trà nữa không?"
       },
       {
-        "target": "You will often hear \"cup\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"cup\" (tách / cốc) trong hội thoại tự nhiên."
+        "target": "My aunt washed the yellow cups on the counter.",
+        "vi": "Cô tôi rửa những chiếc tách màu vàng trên quầy bếp."
       }
     ],
     "ageBand": "4-6"
@@ -2477,8 +2477,8 @@
         "vi": "Uống tám ly nước mỗi ngày."
       },
       {
-        "target": "You will often hear \"glass\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"glass\" (ly thủy tinh) trong hội thoại tự nhiên."
+        "target": "The waiter served two glasses of fresh mango juice.",
+        "vi": "Nhân viên phục vụ mang ra hai ly nước ép xoài tươi."
       }
     ],
     "ageBand": "4-6"
@@ -2500,8 +2500,8 @@
         "vi": "Hãy mang theo bình nước tái sử dụng."
       },
       {
-        "target": "You will often hear \"bottle\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"bottle\" (chai / bình) trong hội thoại tự nhiên."
+        "target": "My classmate has a green bottle in his bag.",
+        "vi": "Bạn cùng lớp của tôi có một chiếc bình màu xanh lá trong túi."
       }
     ],
     "ageBand": "4-6"
@@ -2523,8 +2523,8 @@
         "vi": "Cho tôi xin một cái thìa sạch nhé."
       },
       {
-        "target": "You will often hear \"spoon\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"spoon\" (cái thìa / muỗng) trong hội thoại tự nhiên."
+        "target": "The child tasted the sweet soup with a white spoon.",
+        "vi": "Đứa trẻ nếm thử món súp ngọt bằng chiếc thìa màu trắng."
       }
     ],
     "ageBand": "4-6"
@@ -2546,8 +2546,8 @@
         "vi": "Dùng dao và nĩa khi ăn bít tết."
       },
       {
-        "target": "You will often hear \"fork\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"fork\" (cái nĩa / dĩa) trong hội thoại tự nhiên."
+        "target": "Where are the clean forks and spoons for the buffet?",
+        "vi": "Nĩa và thìa sạch cho tiệc tự chọn ở đâu rồi?"
       }
     ],
     "ageBand": "4-6"
@@ -2569,8 +2569,8 @@
         "vi": "Bạn dùng đũa có quen tay không?"
       },
       {
-        "target": "You will often hear \"chopsticks\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"chopsticks\" (đôi đũa) trong hội thoại tự nhiên."
+        "target": "There are clean chopsticks on the table for all guests.",
+        "vi": "Trên bàn có sẵn đũa sạch cho tất cả khách mời."
       }
     ],
     "ageBand": "4-6"
@@ -2592,8 +2592,8 @@
         "vi": "Có khăn giấy đặt sẵn trên bàn."
       },
       {
-        "target": "You will often hear \"napkin\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"napkin\" (khăn giấy ăn) trong hội thoại tự nhiên."
+        "target": "Could I have two clean napkins for my daughter, please?",
+        "vi": "Làm ơn cho tôi xin hai tờ khăn giấy ăn sạch cho con gái tôi được không?"
       }
     ],
     "ageBand": "4-6"
@@ -2615,8 +2615,8 @@
         "vi": "Bạn dùng tại chỗ hay mang đi?"
       },
       {
-        "target": "You will often hear \"takeaway\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"takeaway\" (đồ mang đi) trong hội thoại tự nhiên."
+        "target": "We ordered takeaway beef soup from that busy restaurant.",
+        "vi": "Chúng tôi đã đặt canh bò mang đi từ nhà hàng đông đúc đó."
       }
     ],
     "ageBand": "4-6"
@@ -2661,8 +2661,8 @@
         "vi": "Tôi bị dị ứng đậu phộng."
       },
       {
-        "target": "You will often hear \"allergy\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"allergy\" (dị ứng) trong hội thoại tự nhiên."
+        "target": "Please clarify your allergy to the waiter when you order.",
+        "vi": "Vui lòng nói rõ tình trạng dị ứng của bạn với nhân viên phục vụ khi gọi món."
       }
     ],
     "ageBand": "4-6"
@@ -2684,8 +2684,8 @@
         "vi": "Tiền boa rất phổ biến ở nhà hàng Mỹ."
       },
       {
-        "target": "You will often hear \"tip\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"tip\" (tiền boa) trong hội thoại tự nhiên."
+        "target": "My generous uncle usually tips the friendly waiter at dinner.",
+        "vi": "Chú hào phóng của tôi thường boa cho nhân viên phục vụ thân thiện vào bữa tối."
       }
     ],
     "ageBand": "4-6"
@@ -2707,8 +2707,8 @@
         "vi": "Bữa ăn tuyệt quá—tôi no căng luôn rồi!"
       },
       {
-        "target": "Everyone agrees that it feels very full.",
-        "vi": "Ai cũng công nhận điều đó thật no bụng."
+        "target": "I am very full from that savory buffet lunch.",
+        "vi": "Tôi đã rất no sau bữa trưa tiệc tự chọn đậm đà đó."
       }
     ],
     "ageBand": "4-6"
@@ -2730,8 +2730,8 @@
         "vi": "Tôi gọi điện cho bố mẹ mỗi Chủ Nhật."
       },
       {
-        "target": "You will often hear \"parents\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"parents\" (bố mẹ) trong hội thoại tự nhiên."
+        "target": "My parents welcomed my classmate into our warm house.",
+        "vi": "Bố mẹ tôi chào đón bạn cùng lớp của tôi vào ngôi nhà ấm áp của chúng tôi."
       }
     ],
     "ageBand": "4-6"
@@ -2753,8 +2753,8 @@
         "vi": "Chồng cô ấy làm kiến trúc sư."
       },
       {
-        "target": "You will often hear \"husband\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"husband\" (chồng) trong hội thoại tự nhiên."
+        "target": "Her reliable husband drives to the supermarket on Saturday.",
+        "vi": "Người chồng đáng tin cậy của cô ấy lái xe đi siêu thị vào thứ Bảy."
       }
     ],
     "ageBand": "4-6"
@@ -2776,8 +2776,8 @@
         "vi": "Vợ anh ấy nấu ăn cực kỳ ngon."
       },
       {
-        "target": "You will often hear \"wife\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"wife\" (vợ) trong hội thoại tự nhiên."
+        "target": "His kind wife simmers nutritious vegetable soup for dinner.",
+        "vi": "Người vợ tốt bụng của anh ấy nấu canh rau củ bổ dưỡng cho bữa tối."
       }
     ],
     "ageBand": "4-6"
@@ -2799,8 +2799,8 @@
         "vi": "Con trai họ vừa vào tiểu học."
       },
       {
-        "target": "You will often hear \"son\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"son\" (con trai) trong hội thoại tự nhiên."
+        "target": "Our curious son practices calligraphy in his bedroom.",
+        "vi": "Con trai ham học hỏi của chúng tôi luyện thư pháp trong phòng ngủ."
       }
     ],
     "ageBand": "4-6"
@@ -2813,17 +2813,17 @@
     "pos": "n",
     "meaningVi": "con gái",
     "example": {
-      "target": "Our daughter loves drawing and music.",
-      "vi": "Con gái chúng tôi thích vẽ và âm nhạc."
+      "target": "Our enthusiastic daughter sketches the cozy garden on Sunday.",
+      "vi": "Con gái đầy hứng thú của chúng tôi phác họa khu vườn ấm cúng vào Chủ nhật."
     },
     "examples": [
       {
-        "target": "Our daughter loves drawing and music.",
-        "vi": "Con gái chúng tôi thích vẽ và âm nhạc."
+        "target": "Our enthusiastic daughter sketches the cozy garden on Sunday.",
+        "vi": "Con gái đầy hứng thú của chúng tôi phác họa khu vườn ấm cúng vào Chủ nhật."
       },
       {
-        "target": "You will often hear \"daughter\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"daughter\" (con gái) trong hội thoại tự nhiên."
+        "target": "I am very proud of my humble, reliable daughter.",
+        "vi": "Tôi rất tự hào về cô con gái khiêm tốn và đáng tin cậy của mình."
       }
     ],
     "ageBand": "4-6"
@@ -2836,17 +2836,17 @@
     "pos": "n",
     "meaningVi": "đứa trẻ",
     "example": {
-      "target": "Every child learns quickly through play.",
-      "vi": "Mọi đứa trẻ đều học rất nhanh qua trò chơi."
+      "target": "The happy child walked into the green garden with our cat.",
+      "vi": "Đứa trẻ vui vẻ đi bộ vào khu vườn xanh cùng chú mèo của chúng tôi."
     },
     "examples": [
       {
-        "target": "Every child learns quickly through play.",
-        "vi": "Mọi đứa trẻ đều học rất nhanh qua trò chơi."
+        "target": "The happy child walked into the green garden with our cat.",
+        "vi": "Đứa trẻ vui vẻ đi bộ vào khu vườn xanh cùng chú mèo của chúng tôi."
       },
       {
-        "target": "You will often hear \"child\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"child\" (đứa trẻ) trong hội thoại tự nhiên."
+        "target": "This calm child listens to her grandmother with a smile.",
+        "vi": "Đứa trẻ điềm tĩnh này lắng nghe bà của mình với một nụ cười."
       }
     ],
     "ageBand": "4-6"
@@ -2868,8 +2868,8 @@
         "vi": "Bà tôi kể những câu chuyện rất hay."
       },
       {
-        "target": "You will often hear \"grandmother\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"grandmother\" (bà (nội/ngoại)) trong hội thoại tự nhiên."
+        "target": "We cherish our Sunday lunch with my kind grandmother.",
+        "vi": "Chúng tôi trân trọng bữa trưa Chủ nhật cùng người bà tốt bụng của tôi."
       }
     ],
     "ageBand": "4-6"
@@ -2882,17 +2882,17 @@
     "pos": "n",
     "meaningVi": "ông (nội/ngoại)",
     "example": {
-      "target": "My grandfather enjoys gardening every morning.",
-      "vi": "Ông tôi thích làm vườn mỗi sáng."
+      "target": "My grandfather walks in the quiet garden early on Tuesday.",
+      "vi": "Ông tôi đi bộ sớm trong khu vườn yên tĩnh vào thứ Ba."
     },
     "examples": [
       {
-        "target": "My grandfather enjoys gardening every morning.",
-        "vi": "Ông tôi thích làm vườn mỗi sáng."
+        "target": "My grandfather walks in the quiet garden early on Tuesday.",
+        "vi": "Ông tôi đi bộ sớm trong khu vườn yên tĩnh vào thứ Ba."
       },
       {
-        "target": "You will often hear \"grandfather\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"grandfather\" (ông (nội/ngoại)) trong hội thoại tự nhiên."
+        "target": "Can you help my grandfather with his glasses, please?",
+        "vi": "Làm ơn giúp ông tôi với cặp kính của ông được không?"
       }
     ],
     "ageBand": "4-6"
@@ -2914,8 +2914,8 @@
         "vi": "Chú tôi đang sống ở Sydney."
       },
       {
-        "target": "You will often hear \"uncle\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"uncle\" (chú / bác / cậu) trong hội thoại tự nhiên."
+        "target": "My uncle delivered a wonderful birthday gift yesterday.",
+        "vi": "Hôm qua chú tôi đã mang đến một món quà sinh nhật tuyệt vời."
       }
     ],
     "ageBand": "4-6"
@@ -2937,8 +2937,8 @@
         "vi": "Dì tôi đã nướng bánh quy cho chúng tôi."
       },
       {
-        "target": "You will often hear \"aunt\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"aunt\" (cô / dì / bác gái) trong hội thoại tự nhiên."
+        "target": "My outgoing aunt talks with all the residents in her village.",
+        "vi": "Cô tôi là người cởi mở, hay trò chuyện với tất cả cư dân trong làng."
       }
     ],
     "ageBand": "4-6"
@@ -2951,17 +2951,17 @@
     "pos": "n",
     "meaningVi": "anh chị em họ",
     "example": {
-      "target": "I grew up with my cousins nearby.",
-      "vi": "Tôi lớn lên cùng các anh chị em họ gần nhà."
+      "target": "My cousin and I walked to the mall on Thursday.",
+      "vi": "Anh họ và tôi đã đi bộ đến trung tâm thương mại vào thứ Năm."
     },
     "examples": [
       {
-        "target": "I grew up with my cousins nearby.",
-        "vi": "Tôi lớn lên cùng các anh chị em họ gần nhà."
+        "target": "My cousin and I walked to the mall on Thursday.",
+        "vi": "Anh họ và tôi đã đi bộ đến trung tâm thương mại vào thứ Năm."
       },
       {
-        "target": "You will often hear \"cousin\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"cousin\" (anh chị em họ) trong hội thoại tự nhiên."
+        "target": "We had a wonderful reunion with our cousins yesterday.",
+        "vi": "Hôm qua chúng tôi đã có một buổi sum họp tuyệt vời với các anh chị em họ."
       }
     ],
     "ageBand": "4-6"
@@ -2983,8 +2983,8 @@
         "vi": "Em bé mỉm cười ngay khi thức dậy."
       },
       {
-        "target": "You will often hear \"baby\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"baby\" (em bé) trong hội thoại tự nhiên."
+        "target": "Be quiet because the tired baby is in the bedroom.",
+        "vi": "Hãy giữ yên lặng vì em bé đang mệt ở trong phòng ngủ."
       }
     ],
     "ageBand": "4-6"
@@ -3006,8 +3006,8 @@
         "vi": "Họ mua một ngôi nhà ấm cúng có vườn."
       },
       {
-        "target": "You will often hear \"house\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"house\" (ngôi nhà) trong hội thoại tự nhiên."
+        "target": "Our relatives gathered at that warm house in the village.",
+        "vi": "Họ hàng của chúng tôi quây quần tại ngôi nhà ấm áp đó ở trong làng."
       }
     ],
     "ageBand": "4-6"
@@ -3029,8 +3029,8 @@
         "vi": "Căn hộ của tôi ở tầng mười."
       },
       {
-        "target": "You will often hear \"apartment\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"apartment\" (căn hộ chung cư) trong hội thoại tự nhiên."
+        "target": "Their clean apartment has a cozy balcony and great decor.",
+        "vi": "Căn hộ sạch sẽ của họ có ban công ấm cúng và cách trang trí rất đẹp."
       }
     ],
     "ageBand": "4-6"
@@ -3052,8 +3052,8 @@
         "vi": "Ánh nắng tràn ngập phòng tôi mỗi sáng."
       },
       {
-        "target": "You will often hear \"room\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"room\" (căn phòng) trong hội thoại tự nhiên."
+        "target": "This quiet room has two white chairs and a warm lamp.",
+        "vi": "Căn phòng yên tĩnh này có hai chiếc ghế trắng và một đèn bàn ánh sáng ấm."
       }
     ],
     "ageBand": "4-6"
@@ -3075,8 +3075,8 @@
         "vi": "Giữ phòng ngủ mát mẻ để ngủ ngon hơn."
       },
       {
-        "target": "You will often hear \"bedroom\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"bedroom\" (phòng ngủ) trong hội thoại tự nhiên."
+        "target": "My blue sweater is on the bed in the bedroom.",
+        "vi": "Chiếc áo len màu xanh dương của tôi đang ở trên giường trong phòng ngủ."
       }
     ],
     "ageBand": "4-6"
@@ -3098,8 +3098,8 @@
         "vi": "Nhà bếp thơm mùi cà phê mới pha."
       },
       {
-        "target": "You will often hear \"kitchen\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"kitchen\" (nhà bếp) trong hội thoại tự nhiên."
+        "target": "Wash your hands in the kitchen while the soup simmers.",
+        "vi": "Hãy rửa tay trong bếp trong lúc món súp đang ninh nhỏ lửa."
       }
     ],
     "ageBand": "4-6"
@@ -3121,8 +3121,8 @@
         "vi": "Phòng tắm ở cuối hành lang bên trái."
       },
       {
-        "target": "You will often hear \"bathroom\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"bathroom\" (phòng tắm) trong hội thoại tự nhiên."
+        "target": "The clean bathroom has a mirror and a warm shower.",
+        "vi": "Phòng tắm sạch sẽ có một chiếc gương và vòi sen nước ấm."
       }
     ],
     "ageBand": "4-6"
@@ -3144,8 +3144,8 @@
         "vi": "Chúng tôi cùng xem phim ở phòng khách."
       },
       {
-        "target": "You will often hear \"living room\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"living room\" (phòng khách) trong hội thoại tự nhiên."
+        "target": "Our quiet cat is on the chair in the living room.",
+        "vi": "Chú mèo yên tĩnh của chúng tôi đang nằm trên ghế trong phòng khách."
       }
     ],
     "ageBand": "4-6"
@@ -3167,8 +3167,8 @@
         "vi": "Cô ấy trồng rau thơm trong khu vườn nhỏ."
       },
       {
-        "target": "You will often hear \"garden\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"garden\" (khu vườn) trong hội thoại tự nhiên."
+        "target": "We talked with our neighbor in the cozy garden yesterday.",
+        "vi": "Hôm qua chúng tôi đã trò chuyện với hàng xóm trong khu vườn ấm cúng."
       }
     ],
     "ageBand": "4-6"
@@ -3190,8 +3190,8 @@
         "vi": "Mở cửa sổ cho không khí trong lành vào nhé."
       },
       {
-        "target": "You will often hear \"window\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"window\" (cửa sổ) trong hội thoại tự nhiên."
+        "target": "Our pet cat watched the garden from the kitchen window.",
+        "vi": "Chú mèo cưng của chúng tôi nhìn ra khu vườn từ cửa sổ nhà bếp."
       }
     ],
     "ageBand": "4-6"
@@ -3213,8 +3213,8 @@
         "vi": "Vui lòng khóa cửa trước khi rời đi."
       },
       {
-        "target": "You will often hear \"door\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"door\" (cánh cửa) trong hội thoại tự nhiên."
+        "target": "Someone is at the apartment door with our delivery package.",
+        "vi": "Có ai đó đang ở cửa căn hộ mang kiện hàng giao đến cho chúng ta."
       }
     ],
     "ageBand": "4-6"
@@ -3227,17 +3227,17 @@
     "pos": "n",
     "meaningVi": "cái ghế",
     "example": {
-      "target": "Pull up a chair and join us!",
-      "vi": "Kéo ghế lại ngồi cùng chúng tôi nào!"
+      "target": "There are four clean chairs by the kitchen table.",
+      "vi": "Có bốn chiếc ghế sạch cạnh bàn bếp."
     },
     "examples": [
       {
-        "target": "Pull up a chair and join us!",
-        "vi": "Kéo ghế lại ngồi cùng chúng tôi nào!"
+        "target": "There are four clean chairs by the kitchen table.",
+        "vi": "Có bốn chiếc ghế sạch cạnh bàn bếp."
       },
       {
-        "target": "You will often hear \"chair\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"chair\" (cái ghế) trong hội thoại tự nhiên."
+        "target": "My grandfather watched the garden from his cozy chair.",
+        "vi": "Ông tôi ngắm khu vườn từ chiếc ghế êm ái của ông."
       }
     ],
     "ageBand": "4-6"
@@ -3250,17 +3250,17 @@
     "pos": "n",
     "meaningVi": "bàn làm việc / bàn học",
     "example": {
-      "target": "Keep your study desk clean and organized.",
-      "vi": "Giữ bàn học gọn gàng ngăn nắp nhé."
+      "target": "My dictionary and two notebooks are on my desk.",
+      "vi": "Cuốn từ điển và hai quyển sổ tay của tôi ở trên bàn học."
     },
     "examples": [
       {
-        "target": "Keep your study desk clean and organized.",
-        "vi": "Giữ bàn học gọn gàng ngăn nắp nhé."
+        "target": "My dictionary and two notebooks are on my desk.",
+        "vi": "Cuốn từ điển và hai quyển sổ tay của tôi ở trên bàn học."
       },
       {
-        "target": "You will often hear \"desk\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"desk\" (bàn làm việc / bàn học) trong hội thoại tự nhiên."
+        "target": "She cleaned her desk and washed her green cup.",
+        "vi": "Cô ấy lau dọn bàn làm việc và rửa chiếc cốc màu xanh lá của mình."
       }
     ],
     "ageBand": "4-6"
@@ -3282,8 +3282,8 @@
         "vi": "Tôi thường đi ngủ trước 11 giờ."
       },
       {
-        "target": "You will often hear \"bed\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"bed\" (cái giường) trong hội thoại tự nhiên."
+        "target": "My black jacket and sneakers are by my bed.",
+        "vi": "Chiếc áo khoác đen và đôi giày thể thao của tôi ở cạnh giường."
       }
     ],
     "ageBand": "4-6"
@@ -3305,8 +3305,8 @@
         "vi": "Bật chiếc đèn đọc sách ánh sáng ấm lên."
       },
       {
-        "target": "You will often hear \"lamp\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"lamp\" (đèn bàn) trong hội thoại tự nhiên."
+        "target": "The yellow lamp on the desk is very cozy tonight.",
+        "vi": "Chiếc đèn bàn màu vàng trên bàn tối nay trông thật ấm cúng."
       }
     ],
     "ageBand": "4-6"
@@ -3328,8 +3328,8 @@
         "vi": "Luyện nói trước gương sẽ rất hiệu quả."
       },
       {
-        "target": "You will often hear \"mirror\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"mirror\" (cái gương) trong hội thoại tự nhiên."
+        "target": "She smiled at the mirror in her blue dress.",
+        "vi": "Cô ấy mỉm cười trước gương trong chiếc váy màu xanh dương."
       }
     ],
     "ageBand": "4-6"
@@ -3351,8 +3351,8 @@
         "vi": "Tôi tắm nhanh sau khi chạy bộ."
       },
       {
-        "target": "You will often hear \"shower\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"shower\" (tắm vòi sen) trong hội thoại tự nhiên."
+        "target": "A warm shower helps me when I am very tired.",
+        "vi": "Tắm vòi sen nước ấm giúp tôi thấy dễ chịu hơn khi rất mệt."
       }
     ],
     "ageBand": "4-6"
@@ -3374,8 +3374,8 @@
         "vi": "Đánh răng hai lần mỗi ngày."
       },
       {
-        "target": "We try to brush well every single day.",
-        "vi": "Chúng tôi cố gắng chải thật tốt mỗi ngày."
+        "target": "My daughter brushed her pet cat on the balcony.",
+        "vi": "Con gái tôi chải lông cho chú mèo cưng ngoài ban công."
       }
     ],
     "ageBand": "4-6"
@@ -3397,8 +3397,8 @@
         "vi": "Rửa tay trước khi ăn nhé."
       },
       {
-        "target": "We try to wash well every single day.",
-        "vi": "Chúng tôi cố gắng rửa thật tốt mỗi ngày."
+        "target": "Please wash the fresh vegetables and tomatoes in this bowl.",
+        "vi": "Làm ơn rửa rau củ tươi và cà chua trong cái tô này nhé."
       }
     ],
     "ageBand": "4-6"
@@ -3420,8 +3420,8 @@
         "vi": "Chúng tôi dọn căn hộ mỗi thứ Bảy."
       },
       {
-        "target": "We try to clean well every single day.",
-        "vi": "Chúng tôi cố gắng dọn dẹp thật tốt mỗi ngày."
+        "target": "My sibling and I will clean the living room tonight.",
+        "vi": "Anh em tôi sẽ dọn dẹp phòng khách vào tối nay."
       }
     ],
     "ageBand": "4-6"
@@ -3443,8 +3443,8 @@
         "vi": "Tôi đi bộ 20 phút tới chỗ làm."
       },
       {
-        "target": "We try to walk well every single day.",
-        "vi": "Chúng tôi cố gắng đi bộ thật tốt mỗi ngày."
+        "target": "We walked from the quiet village to the market early.",
+        "vi": "Chúng tôi đi bộ sớm từ ngôi làng yên tĩnh ra chợ."
       }
     ],
     "ageBand": "4-6"
@@ -3466,8 +3466,8 @@
         "vi": "Anh ấy lái xe rất cẩn thận khi trời mưa."
       },
       {
-        "target": "We try to drive well every single day.",
-        "vi": "Chúng tôi cố gắng lái xe thật tốt mỗi ngày."
+        "target": "My reliable uncle can drive us to the mall on Sunday.",
+        "vi": "Chú đáng tin cậy của tôi có thể lái xe chở chúng ta tới trung tâm thương mại vào Chủ nhật."
       }
     ],
     "ageBand": "4-6"
@@ -3489,8 +3489,8 @@
         "vi": "Tôi nghe podcast khi đi xe buýt."
       },
       {
-        "target": "We try to listen well every single day.",
-        "vi": "Chúng tôi cố gắng lắng nghe thật tốt mỗi ngày."
+        "target": "We listened to the calm melody in the living room.",
+        "vi": "Chúng tôi lắng nghe giai điệu êm dịu trong phòng khách."
       }
     ],
     "ageBand": "4-6"
@@ -3503,17 +3503,17 @@
     "pos": "v",
     "meaningVi": "xem (phim/TV)",
     "example": {
-      "target": "She watches documentaries in English.",
-      "vi": "Cô ấy xem phim tài liệu bằng tiếng Anh."
+      "target": "Our curious cat watches the neighbor from the balcony.",
+      "vi": "Chú mèo tò mò của chúng tôi nhìn người hàng xóm từ ban công."
     },
     "examples": [
       {
-        "target": "She watches documentaries in English.",
-        "vi": "Cô ấy xem phim tài liệu bằng tiếng Anh."
+        "target": "Our curious cat watches the neighbor from the balcony.",
+        "vi": "Chú mèo tò mò của chúng tôi nhìn người hàng xóm từ ban công."
       },
       {
-        "target": "We try to watch well every single day.",
-        "vi": "Chúng tôi cố gắng xem phim thật tốt mỗi ngày."
+        "target": "My parents watched the chef simmer the spicy soup.",
+        "vi": "Bố mẹ tôi xem đầu bếp ninh món canh cay."
       }
     ],
     "ageBand": "4-6"
@@ -3535,8 +3535,8 @@
         "vi": "Viết ba câu vào nhật ký hôm nay nhé."
       },
       {
-        "target": "We try to write well every single day.",
-        "vi": "Chúng tôi cố gắng viết thật tốt mỗi ngày."
+        "target": "I usually write my lesson answers in this notebook.",
+        "vi": "Tôi thường viết câu trả lời bài học của mình vào quyển sổ tay này."
       }
     ],
     "ageBand": "4-6"
@@ -3558,8 +3558,8 @@
         "vi": "Chúng tôi trò chuyện hàng giờ bên tách trà."
       },
       {
-        "target": "We try to talk well every single day.",
-        "vi": "Chúng tôi cố gắng trò chuyện thật tốt mỗi ngày."
+        "target": "My classmates often talk about their hometowns at lunch.",
+        "vi": "Các bạn cùng lớp của tôi hay trò chuyện về quê hương của họ vào bữa trưa."
       }
     ],
     "ageBand": "4-6"
@@ -3572,17 +3572,17 @@
     "pos": "v",
     "meaningVi": "gọi điện",
     "example": {
-      "target": "I will call you as soon as I arrive.",
-      "vi": "Tới nơi tôi sẽ gọi bạn ngay."
+      "target": "Please call my phone if you are late for dinner.",
+      "vi": "Hãy gọi điện cho tôi nếu bạn đến muộn bữa tối nhé."
     },
     "examples": [
       {
-        "target": "I will call you as soon as I arrive.",
-        "vi": "Tới nơi tôi sẽ gọi bạn ngay."
+        "target": "Please call my phone if you are late for dinner.",
+        "vi": "Hãy gọi điện cho tôi nếu bạn đến muộn bữa tối nhé."
       },
       {
-        "target": "We try to call well every single day.",
-        "vi": "Chúng tôi cố gắng gọi điện thật tốt mỗi ngày."
+        "target": "My grandmother called our house early on Wednesday.",
+        "vi": "Bà tôi đã gọi điện đến nhà chúng tôi từ sớm vào thứ Tư."
       }
     ],
     "ageBand": "4-6"
@@ -3604,8 +3604,8 @@
         "vi": "Cảm ơn bạn đã giúp tôi mang đồ này."
       },
       {
-        "target": "We try to help well every single day.",
-        "vi": "Chúng tôi cố gắng giúp đỡ thật tốt mỗi ngày."
+        "target": "Could you help me clean the kitchen utensils tonight?",
+        "vi": "Tối nay bạn có thể giúp tôi rửa sạch các dụng cụ nhà bếp không?"
       }
     ],
     "ageBand": "4-6"
@@ -3618,17 +3618,17 @@
     "pos": "adj",
     "meaningVi": "hạnh phúc / vui",
     "example": {
-      "target": "I am so happy with my progress!",
-      "vi": "Tôi rất vui với sự tiến bộ của mình!"
+      "target": "Everyone was very happy at the birthday celebration tonight.",
+      "vi": "Mọi người đều rất vui tại buổi tiệc mừng sinh nhật tối nay."
     },
     "examples": [
       {
-        "target": "I am so happy with my progress!",
-        "vi": "Tôi rất vui với sự tiến bộ của mình!"
+        "target": "Everyone was very happy at the birthday celebration tonight.",
+        "vi": "Mọi người đều rất vui tại buổi tiệc mừng sinh nhật tối nay."
       },
       {
-        "target": "Everyone agrees that it feels very happy.",
-        "vi": "Ai cũng công nhận điều đó thật hạnh phúc."
+        "target": "The happy customer complimented the chef on the soup.",
+        "vi": "Vị khách hài lòng đã khen ngợi đầu bếp về món súp."
       }
     ],
     "ageBand": "4-6"
@@ -3650,8 +3650,8 @@
         "vi": "Chúng tôi rất hào hứng cho chuyến đi sắp tới."
       },
       {
-        "target": "Everyone agrees that it feels very excited.",
-        "vi": "Ai cũng công nhận điều đó thật hào hứng."
+        "target": "My daughter is very excited about our Sunday reunion.",
+        "vi": "Con gái tôi rất hào hứng về buổi sum họp ngày Chủ nhật của chúng tôi."
       }
     ],
     "ageBand": "4-6"
@@ -3673,8 +3673,8 @@
         "vi": "Nghỉ giải lao chút nếu bạn thấy mệt nhé."
       },
       {
-        "target": "Everyone agrees that it feels very tired.",
-        "vi": "Ai cũng công nhận điều đó thật mệt mỏi."
+        "target": "My husband was tired from driving to the capital.",
+        "vi": "Chồng tôi mệt mỏi vì lái xe lên thủ đô."
       }
     ],
     "ageBand": "4-6"
@@ -3696,8 +3696,8 @@
         "vi": "Kể cả ngày bận rộn, hãy học năm phút."
       },
       {
-        "target": "Everyone agrees that it feels very busy.",
-        "vi": "Ai cũng công nhận điều đó thật bận rộn."
+        "target": "The supermarket cashier is very busy at noon on Saturday.",
+        "vi": "Nhân viên thu ngân siêu thị rất bận rộn vào trưa thứ Bảy."
       }
     ],
     "ageBand": "4-6"
@@ -3719,8 +3719,8 @@
         "vi": "Giữ bình tĩnh và nói chậm rãi thôi."
       },
       {
-        "target": "Everyone agrees that it feels very calm.",
-        "vi": "Ai cũng công nhận điều đó thật bình tĩnh."
+        "target": "Our village is very calm and quiet at midnight.",
+        "vi": "Ngôi làng của chúng tôi rất yên ả và tĩnh lặng vào nửa đêm."
       }
     ],
     "ageBand": "4-6"
@@ -3742,8 +3742,8 @@
         "vi": "Bạn nên tự hào về chuỗi ngày học của mình!"
       },
       {
-        "target": "Everyone agrees that it feels very proud.",
-        "vi": "Ai cũng công nhận điều đó thật tự hào."
+        "target": "His parents are proud of his sincere, humble upbringing.",
+        "vi": "Bố mẹ anh ấy tự hào về sự giáo dưỡng chân thành và khiêm tốn của anh."
       }
     ],
     "ageBand": "4-6"
@@ -3765,8 +3765,8 @@
         "vi": "Tôi rất bất ngờ thú vị với điểm số của mình."
       },
       {
-        "target": "Everyone agrees that it feels very surprised.",
-        "vi": "Ai cũng công nhận điều đó thật ngạc nhiên."
+        "target": "I was surprised by the generous birthday gift from my aunt.",
+        "vi": "Tôi rất ngạc nhiên trước món quà sinh nhật hào phóng từ cô của tôi."
       }
     ],
     "ageBand": "4-6"
@@ -3779,17 +3779,17 @@
     "pos": "adj",
     "meaningVi": "lo lắng",
     "example": {
-      "target": "Do not be worried about making mistakes.",
-      "vi": "Đừng lo lắng về việc mắc lỗi sai."
+      "target": "My parents were worried because I was late tonight.",
+      "vi": "Bố mẹ tôi lo lắng vì tối nay tôi về muộn."
     },
     "examples": [
       {
-        "target": "Do not be worried about making mistakes.",
-        "vi": "Đừng lo lắng về việc mắc lỗi sai."
+        "target": "My parents were worried because I was late tonight.",
+        "vi": "Bố mẹ tôi lo lắng vì tối nay tôi về muộn."
       },
       {
-        "target": "Everyone agrees that it feels very worried.",
-        "vi": "Ai cũng công nhận điều đó thật lo lắng."
+        "target": "Do not be worried about your first lesson in the classroom.",
+        "vi": "Đừng lo lắng về bài học đầu tiên của bạn trong phòng học nhé."
       }
     ],
     "ageBand": "4-6"
@@ -3811,8 +3811,8 @@
         "vi": "Những thói quen tốt định hình tương lai bạn."
       },
       {
-        "target": "You will often hear \"habit\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"habit\" (thói quen) trong hội thoại tự nhiên."
+        "target": "Walking in the quiet garden early is a wonderful habit.",
+        "vi": "Đi bộ sớm trong khu vườn yên tĩnh là một thói quen tuyệt vời."
       }
     ],
     "ageBand": "4-6"
@@ -3834,8 +3834,8 @@
         "vi": "Tôi thường uống trà xanh vào buổi chiều."
       },
       {
-        "target": "You will often hear \"usually\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"usually\" (thường xuyên) trong hội thoại tự nhiên."
+        "target": "We usually wash our sneakers on Sunday in the garden.",
+        "vi": "Chúng tôi thường giặt giày thể thao vào Chủ nhật ở ngoài vườn."
       }
     ],
     "ageBand": "4-6"
@@ -3857,8 +3857,8 @@
         "vi": "Bạn luyện nói thường xuyên mức nào?"
       },
       {
-        "target": "You will often hear \"often\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"often\" (hay / thường) trong hội thoại tự nhiên."
+        "target": "My cousins often gather at our house for dinner.",
+        "vi": "Các anh chị em họ của tôi hay tụ tập ở nhà chúng tôi ăn tối."
       }
     ],
     "ageBand": "4-6"
@@ -3880,8 +3880,8 @@
         "vi": "Không bao giờ là quá muộn để bắt đầu học."
       },
       {
-        "target": "You will often hear \"never\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"never\" (không bao giờ) trong hội thoại tự nhiên."
+        "target": "My reliable classmate is never late for our Monday lesson.",
+        "vi": "Bạn cùng lớp đáng tin cậy của tôi không bao giờ đến muộn buổi học thứ Hai."
       }
     ],
     "ageBand": "4-6"
@@ -3903,8 +3903,8 @@
         "vi": "Dậy sớm cho tôi khoảng thời gian học yên tĩnh."
       },
       {
-        "target": "You will often hear \"early\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"early\" (sớm) trong hội thoại tự nhiên."
+        "target": "My grandfather usually walks in the garden very early.",
+        "vi": "Ông nội tôi thường đi dạo trong vườn từ rất sớm."
       }
     ],
     "ageBand": "4-6"
@@ -3926,8 +3926,8 @@
         "vi": "Cố đừng thức quá khuya tối nay nhé."
       },
       {
-        "target": "You will often hear \"late\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"late\" (muộn / trễ) trong hội thoại tự nhiên."
+        "target": "Please call my parents if our drive is late.",
+        "vi": "Làm ơn gọi cho bố mẹ tôi nếu chuyến xe của chúng ta đến trễ."
       }
     ],
     "ageBand": "4-6"
@@ -3949,8 +3949,8 @@
         "vi": "Tôi đã hoàn thành mục tiêu hôm nay rồi!"
       },
       {
-        "target": "You will often hear \"already\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"already\" (đã… rồi) trong hội thoại tự nhiên."
+        "target": "The waiter has already served our hot soup.",
+        "vi": "Người phục vụ đã mang món súp nóng của chúng tôi lên rồi."
       }
     ],
     "ageBand": "4-6"
@@ -3972,8 +3972,8 @@
         "vi": "Cô ấy vẫn đang luyện phát âm."
       },
       {
-        "target": "You will often hear \"still\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"still\" (vẫn còn) trong hội thoại tự nhiên."
+        "target": "My cousin is still cleaning the kitchen table.",
+        "vi": "Em họ tôi vẫn đang lau dọn bàn bếp."
       }
     ],
     "ageBand": "4-6"
@@ -3995,8 +3995,8 @@
         "vi": "Bạn gần tới vạch đích rồi!"
       },
       {
-        "target": "You will often hear \"almost\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"almost\" (gần như / suýt) trong hội thoại tự nhiên."
+        "target": "Dinner is almost hot on the kitchen table.",
+        "vi": "Bữa tối trên bàn bếp gần như đã nóng sẵn rồi."
       }
     ],
     "ageBand": "4-6"
@@ -4009,17 +4009,17 @@
     "pos": "adj",
     "meaningVi": "yên tĩnh",
     "example": {
-      "target": "The library is wonderfully quiet.",
-      "vi": "Thư viện yên tĩnh thật dễ chịu."
+      "target": "This village is calm and quiet at midnight.",
+      "vi": "Ngôi làng này thật bình yên và yên tĩnh vào lúc nửa đêm."
     },
     "examples": [
       {
-        "target": "The library is wonderfully quiet.",
-        "vi": "Thư viện yên tĩnh thật dễ chịu."
+        "target": "This village is calm and quiet at midnight.",
+        "vi": "Ngôi làng này thật bình yên và yên tĩnh vào lúc nửa đêm."
       },
       {
-        "target": "Everyone agrees that it feels very quiet.",
-        "vi": "Ai cũng công nhận điều đó thật yên tĩnh."
+        "target": "Please be quiet while the baby is in the bedroom.",
+        "vi": "Làm ơn giữ yên lặng khi em bé đang ở trong phòng ngủ."
       }
     ],
     "ageBand": "4-6"
@@ -4041,8 +4041,8 @@
         "vi": "Quán cà phê nhỏ này thật ấm cúng."
       },
       {
-        "target": "Everyone agrees that it feels very cozy.",
-        "vi": "Ai cũng công nhận điều đó thật ấm cúng."
+        "target": "Our living room has a warm lamp and cozy chairs.",
+        "vi": "Phòng khách nhà tôi có chiếc đèn ấm áp và những chiếc ghế ấm cúng."
       }
     ],
     "ageBand": "4-6"
@@ -4064,8 +4064,8 @@
         "vi": "Ở nhà bạn có nuôi thú cưng không?"
       },
       {
-        "target": "You will often hear \"pet\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"pet\" (thú cưng) trong hội thoại tự nhiên."
+        "target": "My neighbor walks his friendly pet in the garden.",
+        "vi": "Hàng xóm tôi dẫn thú cưng thân thiện của anh ấy đi dạo trong vườn."
       }
     ],
     "ageBand": "4-6"
@@ -4078,17 +4078,17 @@
     "pos": "n",
     "meaningVi": "con mèo",
     "example": {
-      "target": "Her cat sleeps beside her laptop.",
-      "vi": "Con mèo của cô ấy ngủ ngay cạnh máy tính."
+      "target": "That white cat is watching a fish by the window.",
+      "vi": "Con mèo trắng kia đang ngắm con cá ở bên cửa sổ."
     },
     "examples": [
       {
-        "target": "Her cat sleeps beside her laptop.",
-        "vi": "Con mèo của cô ấy ngủ ngay cạnh máy tính."
+        "target": "That white cat is watching a fish by the window.",
+        "vi": "Con mèo trắng kia đang ngắm con cá ở bên cửa sổ."
       },
       {
-        "target": "You will often hear \"cat\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"cat\" (con mèo) trong hội thoại tự nhiên."
+        "target": "My aunt has a quiet black cat in her apartment.",
+        "vi": "Cô tôi nuôi một con mèo đen hiền lành trong căn hộ của cô ấy."
       }
     ],
     "ageBand": "4-6"
@@ -4110,8 +4110,8 @@
         "vi": "Tuần mới khởi đầu đầy năng lượng vào thứ Hai."
       },
       {
-        "target": "You will often hear \"Monday\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"monday\" (thứ Hai) trong hội thoại tự nhiên."
+        "target": "We have a busy language lesson on Monday.",
+        "vi": "Chúng tôi có một buổi học ngôn ngữ bận rộn vào thứ Hai."
       }
     ],
     "ageBand": "4-6"
@@ -4133,8 +4133,8 @@
         "vi": "Chúng tôi có câu lạc bộ nói mỗi thứ Ba."
       },
       {
-        "target": "You will often hear \"Tuesday\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"tuesday\" (thứ Ba) trong hội thoại tự nhiên."
+        "target": "My uncle will drive to the capital on Tuesday.",
+        "vi": "Chú tôi sẽ lái xe lên thủ đô vào thứ Ba."
       }
     ],
     "ageBand": "4-6"
@@ -4156,8 +4156,8 @@
         "vi": "Thứ Tư là giữa tuần làm việc."
       },
       {
-        "target": "You will often hear \"Wednesday\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"wednesday\" (thứ Tư) trong hội thoại tự nhiên."
+        "target": "Our neighbor delivers fresh eggs to us on Wednesday.",
+        "vi": "Hàng xóm giao trứng tươi cho chúng tôi vào thứ Tư."
       }
     ],
     "ageBand": "4-6"
@@ -4179,8 +4179,8 @@
         "vi": "Chiều thứ Năm chúng ta gặp nhau nhé."
       },
       {
-        "target": "You will often hear \"Thursday\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"thursday\" (thứ Năm) trong hội thoại tự nhiên."
+        "target": "Can you help me clean the balcony on Thursday?",
+        "vi": "Bạn có thể giúp tôi dọn ban công vào thứ Năm không?"
       }
     ],
     "ageBand": "4-6"
@@ -4202,8 +4202,8 @@
         "vi": "Ai cũng thích tối thứ Sáu!"
       },
       {
-        "target": "You will often hear \"Friday\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"friday\" (thứ Sáu) trong hội thoại tự nhiên."
+        "target": "We usually order takeaway chicken and salad on Friday.",
+        "vi": "Chúng tôi thường đặt gà và salad mang về vào thứ Sáu."
       }
     ],
     "ageBand": "4-6"
@@ -4225,8 +4225,8 @@
         "vi": "Sáng thứ Bảy tôi đi chợ."
       },
       {
-        "target": "You will often hear \"Saturday\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"saturday\" (thứ Bảy) trong hội thoại tự nhiên."
+        "target": "My parents host a warm dinner for guests on Saturday.",
+        "vi": "Bố mẹ tôi tổ chức bữa tối ấm cúng đãi khách vào thứ Bảy."
       }
     ],
     "ageBand": "4-6"
@@ -4248,8 +4248,8 @@
         "vi": "Chủ Nhật dành cho gia đình và nghỉ ngơi."
       },
       {
-        "target": "You will often hear \"Sunday\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"sunday\" (Chủ Nhật) trong hội thoại tự nhiên."
+        "target": "Our cousins gather for a warm lunch on Sunday.",
+        "vi": "Các anh chị em họ quây quần ăn bữa trưa ấm cúng vào Chủ Nhật."
       }
     ],
     "ageBand": "4-6"
@@ -4262,17 +4262,17 @@
     "pos": "n",
     "meaningVi": "tháng",
     "example": {
-      "target": "After three months, you will see real progress.",
-      "vi": "Sau ba tháng, bạn sẽ thấy tiến bộ rõ rệt."
+      "target": "My cousin will drive to the capital in one month.",
+      "vi": "Em họ tôi sẽ lái xe lên thủ đô trong một tháng nữa."
     },
     "examples": [
       {
-        "target": "After three months, you will see real progress.",
-        "vi": "Sau ba tháng, bạn sẽ thấy tiến bộ rõ rệt."
+        "target": "My cousin will drive to the capital in one month.",
+        "vi": "Em họ tôi sẽ lái xe lên thủ đô trong một tháng nữa."
       },
       {
-        "target": "You will often hear \"month\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"month\" (tháng) trong hội thoại tự nhiên."
+        "target": "We hosted four warm dinners in this busy month.",
+        "vi": "Chúng tôi đã tổ chức bốn bữa tối ấm áp trong tháng bận rộn này."
       }
     ],
     "ageBand": "4-6"
@@ -4294,8 +4294,8 @@
         "vi": "Năm nay tôi sẽ chinh phục tiếng Anh."
       },
       {
-        "target": "You will often hear \"year\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"year\" (năm) trong hội thoại tự nhiên."
+        "target": "My daughter practiced calligraphy for one full year.",
+        "vi": "Con gái tôi đã luyện thư pháp suốt trọn một năm."
       }
     ],
     "ageBand": "4-6"
@@ -4317,8 +4317,8 @@
         "vi": "Học mỗi ngày tuần này để thắng giải đấu nhé."
       },
       {
-        "target": "You will often hear \"week\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"week\" (tuần lễ) trong hội thoại tự nhiên."
+        "target": "Our classroom has two speaking lessons in one week.",
+        "vi": "Lớp học của chúng tôi có hai buổi luyện nói trong một tuần."
       }
     ],
     "ageBand": "4-6"
@@ -4340,8 +4340,8 @@
         "vi": "Chuyến bay mất khoảng hai tiếng."
       },
       {
-        "target": "You will often hear \"hour\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"hour\" (tiếng đồng hồ) trong hội thoại tự nhiên."
+        "target": "My son practiced his homework for one full hour.",
+        "vi": "Con trai tôi đã làm bài tập về nhà trọn một tiếng đồng hồ."
       }
     ],
     "ageBand": "4-6"
@@ -4363,8 +4363,8 @@
         "vi": "Chờ một phút nhé, tôi ra ngay!"
       },
       {
-        "target": "You will often hear \"minute\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"minute\" (phút) trong hội thoại tự nhiên."
+        "target": "Our hot beef soup will simmer for five minutes.",
+        "vi": "Nồi súp bò nóng của chúng ta sẽ ninh nhỏ lửa trong năm phút."
       }
     ],
     "ageBand": "4-6"
@@ -4386,8 +4386,8 @@
         "vi": "Ghép cặp nhanh trong 60 giây!"
       },
       {
-        "target": "You will often hear \"second\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"second\" (giây) trong hội thoại tự nhiên."
+        "target": "Please answer this question in five seconds!",
+        "vi": "Làm ơn trả lời câu hỏi này trong năm giây nhé!"
       }
     ],
     "ageBand": "4-6"
@@ -4409,8 +4409,8 @@
         "vi": "Hôm qua tôi đã hoàn thành hai chủ đề."
       },
       {
-        "target": "You will often hear \"yesterday\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"yesterday\" (hôm qua) trong hội thoại tự nhiên."
+        "target": "My classmate called me about our homework yesterday.",
+        "vi": "Bạn cùng lớp đã gọi cho tôi hỏi về bài tập hôm qua."
       }
     ],
     "ageBand": "4-6"
@@ -4423,17 +4423,17 @@
     "pos": "adv",
     "meaningVi": "tối nay",
     "example": {
-      "target": "What are your plans for tonight?",
-      "vi": "Tối nay bạn có kế hoạch gì?"
+      "target": "We are hosting my aunt and uncle for dinner tonight.",
+      "vi": "Tối nay nhà tôi mời cô chú đến ăn tối."
     },
     "examples": [
       {
-        "target": "What are your plans for tonight?",
-        "vi": "Tối nay bạn có kế hoạch gì?"
+        "target": "We are hosting my aunt and uncle for dinner tonight.",
+        "vi": "Tối nay nhà tôi mời cô chú đến ăn tối."
       },
       {
-        "target": "You will often hear \"tonight\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"tonight\" (tối nay) trong hội thoại tự nhiên."
+        "target": "Will you order fresh shrimp and salad for dinner tonight?",
+        "vi": "Tối nay bạn có gọi tôm tươi và salad cho bữa tối không?"
       }
     ],
     "ageBand": "4-6"
@@ -4455,8 +4455,8 @@
         "vi": "Hoàn thành chuỗi ngày trước nửa đêm nhé!"
       },
       {
-        "target": "You will often hear \"midnight\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"midnight\" (nửa đêm) trong hội thoại tự nhiên."
+        "target": "Our quiet city is calm and still at midnight.",
+        "vi": "Thành phố yên bình của chúng tôi thật tĩnh lặng vào lúc nửa đêm."
       }
     ],
     "ageBand": "4-6"
@@ -4478,8 +4478,8 @@
         "vi": "Chúng tôi luôn ăn trưa lúc 12 giờ trưa."
       },
       {
-        "target": "You will often hear \"noon\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"noon\" (giữa trưa) trong hội thoại tự nhiên."
+        "target": "That busy cafe is usually full at noon.",
+        "vi": "Quán cà phê đông đúc đó thường kín chỗ vào giữa trưa."
       }
     ],
     "ageBand": "4-6"
@@ -4501,8 +4501,8 @@
         "vi": "Nhìn chiếc đồng hồ lớn trên tháp kìa."
       },
       {
-        "target": "You will often hear \"clock\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"clock\" (đồng hồ treo tường) trong hội thoại tự nhiên."
+        "target": "There is a clean white clock in our classroom.",
+        "vi": "Có một chiếc đồng hồ màu trắng gọn gàng trong lớp học của chúng tôi."
       }
     ],
     "ageBand": "4-6"
@@ -4524,8 +4524,8 @@
         "vi": "Anh ấy mặc một chiếc áo sơ mi trắng phẳng phiu."
       },
       {
-        "target": "You will often hear \"shirt\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"shirt\" (áo sơ mi) trong hội thoại tự nhiên."
+        "target": "My husband washed his blue shirt in the bathroom.",
+        "vi": "Chồng tôi đã giặt chiếc áo sơ mi xanh dương trong phòng tắm."
       }
     ],
     "ageBand": "4-6"
@@ -4538,17 +4538,17 @@
     "pos": "n",
     "meaningVi": "áo phông / áo thun",
     "example": {
-      "target": "Cotton t-shirts are cool in summer.",
-      "vi": "Áo thun cotton mặc mùa hè rất mát."
+      "target": "My son has a clean green t-shirt on the bed.",
+      "vi": "Con trai tôi để một chiếc áo thun xanh lá sạch sẽ trên giường."
     },
     "examples": [
       {
-        "target": "Cotton t-shirts are cool in summer.",
-        "vi": "Áo thun cotton mặc mùa hè rất mát."
+        "target": "My son has a clean green t-shirt on the bed.",
+        "vi": "Con trai tôi để một chiếc áo thun xanh lá sạch sẽ trên giường."
       },
       {
-        "target": "You will often hear \"t-shirt\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"t-shirt\" (áo phông / áo thun) trong hội thoại tự nhiên."
+        "target": "Can I try on this yellow t-shirt at the store?",
+        "vi": "Tôi có thể mặc thử chiếc áo thun màu vàng này ở cửa hàng không?"
       }
     ],
     "ageBand": "4-6"
@@ -4561,17 +4561,17 @@
     "pos": "n",
     "meaningVi": "áo khoác",
     "example": {
-      "target": "Bring a light jacket for the evening breeze.",
-      "vi": "Mang áo khoác mỏng cho gió chiều nhé."
+      "target": "Does this warm black jacket fit my son?",
+      "vi": "Chiếc áo khoác đen ấm này có vừa với con trai tôi không?"
     },
     "examples": [
       {
-        "target": "Bring a light jacket for the evening breeze.",
-        "vi": "Mang áo khoác mỏng cho gió chiều nhé."
+        "target": "Does this warm black jacket fit my son?",
+        "vi": "Chiếc áo khoác đen ấm này có vừa với con trai tôi không?"
       },
       {
-        "target": "You will often hear \"jacket\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"jacket\" (áo khoác) trong hội thoại tự nhiên."
+        "target": "Her warm jacket is still on that cafe chair.",
+        "vi": "Chiếc áo khoác ấm của cô ấy vẫn đang ở trên chiếc ghế quán cà phê kia."
       }
     ],
     "ageBand": "4-6"
@@ -4584,17 +4584,17 @@
     "pos": "n",
     "meaningVi": "áo măng tô / áo choàng",
     "example": {
-      "target": "You need a warm coat in winter.",
-      "vi": "Mùa đông bạn cần một chiếc áo choàng ấm."
+      "target": "My grandmother has a warm red coat for the city.",
+      "vi": "Bà tôi có một chiếc áo choàng đỏ ấm áp để mặc ra phố."
     },
     "examples": [
       {
-        "target": "You need a warm coat in winter.",
-        "vi": "Mùa đông bạn cần một chiếc áo choàng ấm."
+        "target": "My grandmother has a warm red coat for the city.",
+        "vi": "Bà tôi có một chiếc áo choàng đỏ ấm áp để mặc ra phố."
       },
       {
-        "target": "You will often hear \"coat\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"coat\" (áo măng tô / áo choàng) trong hội thoại tự nhiên."
+        "target": "Please brush your coat by the apartment door.",
+        "vi": "Làm ơn phủi sạch áo choàng của bạn ở chỗ cửa căn hộ."
       }
     ],
     "ageBand": "4-6"
@@ -4616,8 +4616,8 @@
         "vi": "Chiếc áo len này siêu mềm luôn."
       },
       {
-        "target": "You will often hear \"sweater\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"sweater\" (áo len) trong hội thoại tự nhiên."
+        "target": "My wife washed her cozy green sweater yesterday.",
+        "vi": "Vợ tôi đã giặt chiếc áo len xanh lá ấm áp của cô ấy hôm qua."
       }
     ],
     "ageBand": "4-6"
@@ -4639,8 +4639,8 @@
         "vi": "Cô ấy chọn một chiếc váy xanh đậm tối giản."
       },
       {
-        "target": "You will often hear \"dress\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"dress\" (váy liền) trong hội thoại tự nhiên."
+        "target": "My daughter will try on a yellow dress for her birthday.",
+        "vi": "Con gái tôi sẽ mặc thử một chiếc váy vàng cho sinh nhật của bé."
       }
     ],
     "ageBand": "4-6"
@@ -4662,8 +4662,8 @@
         "vi": "Chiếc quần jean này mặc rất vừa vặn."
       },
       {
-        "target": "You will often hear \"jeans\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"jeans\" (quần bò / jean) trong hội thoại tự nhiên."
+        "target": "These blue jeans are affordable and fit me great.",
+        "vi": "Chiếc quần jean xanh này giá phải chăng và mặc rất vừa với tôi."
       }
     ],
     "ageBand": "4-6"
@@ -4676,17 +4676,17 @@
     "pos": "n",
     "meaningVi": "đôi giày",
     "example": {
-      "target": "Wear comfortable shoes for sightseeing.",
-      "vi": "Mang giày êm chân để đi tham quan nhé."
+      "target": "Please wash your shoes by the garden door.",
+      "vi": "Làm ơn rửa sạch đôi giày của bạn ở chỗ cửa vườn."
     },
     "examples": [
       {
-        "target": "Wear comfortable shoes for sightseeing.",
-        "vi": "Mang giày êm chân để đi tham quan nhé."
+        "target": "Please wash your shoes by the garden door.",
+        "vi": "Làm ơn rửa sạch đôi giày của bạn ở chỗ cửa vườn."
       },
       {
-        "target": "You will often hear \"shoes\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"shoes\" (đôi giày) trong hội thoại tự nhiên."
+        "target": "My uncle brushed his black shoes for the reunion.",
+        "vi": "Chú tôi đã đánh bóng đôi giày đen của chú cho buổi họp mặt."
       }
     ],
     "ageBand": "4-6"
@@ -4708,8 +4708,8 @@
         "vi": "Giày thể thao trắng hợp với hầu hết trang phục."
       },
       {
-        "target": "You will often hear \"sneakers\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"sneakers\" (giày thể thao) trong hội thoại tự nhiên."
+        "target": "My cousin ordered these red sneakers from a city store.",
+        "vi": "Em họ tôi đã đặt mua đôi giày thể thao màu đỏ này từ một cửa hàng trong thành phố."
       }
     ],
     "ageBand": "4-6"
@@ -4722,17 +4722,17 @@
     "pos": "n",
     "meaningVi": "cái mũ / nón",
     "example": {
-      "target": "Wear a sun hat at the beach.",
-      "vi": "Đội mũ che nắng khi ra biển nhé."
+      "target": "My grandfather has a white hat for his garden walk.",
+      "vi": "Ông nội tôi có một chiếc mũ trắng để đội khi đi dạo ngoài vườn."
     },
     "examples": [
       {
-        "target": "Wear a sun hat at the beach.",
-        "vi": "Đội mũ che nắng khi ra biển nhé."
+        "target": "My grandfather has a white hat for his garden walk.",
+        "vi": "Ông nội tôi có một chiếc mũ trắng để đội khi đi dạo ngoài vườn."
       },
       {
-        "target": "You will often hear \"hat\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"hat\" (cái mũ / nón) trong hội thoại tự nhiên."
+        "target": "Is that blue hat on the desk yours?",
+        "vi": "Chiếc mũ màu xanh dương trên bàn kia có phải của bạn không?"
       }
     ],
     "ageBand": "4-6"
@@ -4754,8 +4754,8 @@
         "vi": "Tôi cần đeo kính để đọc chữ nhỏ."
       },
       {
-        "target": "You will often hear \"glasses\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"glasses\" (kính mắt) trong hội thoại tự nhiên."
+        "target": "My uncle cleaned his glasses with a white napkin.",
+        "vi": "Chú tôi đã lau kính mắt bằng một chiếc khăn ăn màu trắng."
       }
     ],
     "ageBand": "4-6"
@@ -4777,8 +4777,8 @@
         "vi": "Cất hộ chiếu cẩn thận vào túi nhé."
       },
       {
-        "target": "You will often hear \"bag\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"bag\" (túi xách / cặp) trong hội thoại tự nhiên."
+        "target": "She has a dictionary and two notebooks in her bag.",
+        "vi": "Cô ấy để một cuốn từ điển và hai quyển vở trong túi xách."
       }
     ],
     "ageBand": "4-6"
@@ -4800,8 +4800,8 @@
         "vi": "Đừng quên ví tiền trên quầy nhé."
       },
       {
-        "target": "You will often hear \"wallet\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"wallet\" (ví tiền) trong hội thoại tự nhiên."
+        "target": "My father has a small black wallet in his bag.",
+        "vi": "Bố tôi có một chiếc ví nhỏ màu đen trong túi."
       }
     ],
     "ageBand": "4-6"
@@ -4823,8 +4823,8 @@
         "vi": "Bạn có mẫu áo này màu khác không?"
       },
       {
-        "target": "You will often hear \"color\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"color\" (màu sắc) trong hội thoại tự nhiên."
+        "target": "What color is the lamp in your bedroom?",
+        "vi": "Chiếc đèn trong phòng ngủ của bạn màu gì?"
       }
     ],
     "ageBand": "4-6"
@@ -4846,8 +4846,8 @@
         "vi": "Xe buýt London có màu đỏ tươi."
       },
       {
-        "target": "Everyone agrees that it feels very red.",
-        "vi": "Ai cũng công nhận điều đó thật màu đỏ."
+        "target": "That red apple in the fruit bowl tastes very sweet.",
+        "vi": "Quả táo đỏ trong tô trái cây kia có vị rất ngọt."
       }
     ],
     "ageBand": "4-6"
@@ -4869,8 +4869,8 @@
         "vi": "Hôm nay bầu trời xanh trong."
       },
       {
-        "target": "Everyone agrees that it feels very blue.",
-        "vi": "Ai cũng công nhận điều đó thật xanh dương."
+        "target": "My sibling has a blue notebook on the classroom desk.",
+        "vi": "Anh chị em tôi có một quyển vở màu xanh dương trên bàn học."
       }
     ],
     "ageBand": "4-6"
@@ -4892,8 +4892,8 @@
         "vi": "Trà xanh có hương thơm thanh nhẹ."
       },
       {
-        "target": "Everyone agrees that it feels very green.",
-        "vi": "Ai cũng công nhận điều đó thật xanh lá."
+        "target": "Fresh green vegetables are very nutritious for lunch.",
+        "vi": "Rau xanh tươi rất giàu dinh dưỡng cho bữa trưa."
       }
     ],
     "ageBand": "4-6"
@@ -4915,8 +4915,8 @@
         "vi": "Túi màu đen cổ điển không bao giờ lỗi mốt."
       },
       {
-        "target": "Everyone agrees that it feels very black.",
-        "vi": "Ai cũng công nhận điều đó thật màu đen."
+        "target": "The waiter has a clean black coat at the restaurant.",
+        "vi": "Người phục vụ mặc chiếc áo choàng màu đen sạch sẽ ở nhà hàng."
       }
     ],
     "ageBand": "4-6"
@@ -4938,8 +4938,8 @@
         "vi": "Tôi thích thiết kế tối giản màu trắng sạch."
       },
       {
-        "target": "Everyone agrees that it feels very white.",
-        "vi": "Ai cũng công nhận điều đó thật màu trắng."
+        "target": "Our kitchen has four white plates and five bowls.",
+        "vi": "Bếp nhà chúng tôi có bốn chiếc đĩa trắng và năm cái bát."
       }
     ],
     "ageBand": "4-6"
@@ -4952,17 +4952,17 @@
     "pos": "adj",
     "meaningVi": "màu vàng",
     "example": {
-      "target": "Autumn leaves turn bright yellow.",
-      "vi": "Lá mùa thu chuyển sang màu vàng rực."
+      "target": "These fresh yellow bananas are sweet and nutritious.",
+      "vi": "Những quả chuối vàng tươi này vừa ngọt vừa giàu dinh dưỡng."
     },
     "examples": [
       {
-        "target": "Autumn leaves turn bright yellow.",
-        "vi": "Lá mùa thu chuyển sang màu vàng rực."
+        "target": "These fresh yellow bananas are sweet and nutritious.",
+        "vi": "Những quả chuối vàng tươi này vừa ngọt vừa giàu dinh dưỡng."
       },
       {
-        "target": "Everyone agrees that it feels very yellow.",
-        "vi": "Ai cũng công nhận điều đó thật màu vàng."
+        "target": "My aunt has a yellow mango smoothie in her glass.",
+        "vi": "Cô tôi đang có một ly sinh tố xoài màu vàng."
       }
     ],
     "ageBand": "4-6"
@@ -4984,8 +4984,8 @@
         "vi": "Hiệu sách mở cửa lúc 9 giờ sáng."
       },
       {
-        "target": "You will often hear \"store\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"store\" (cửa hàng) trong hội thoại tự nhiên."
+        "target": "This village store has fresh fruit and snacks.",
+        "vi": "Cửa hàng trong làng này có trái cây tươi và đồ ăn vặt."
       }
     ],
     "ageBand": "4-6"
@@ -5007,8 +5007,8 @@
         "vi": "Chợ đêm thật nhộn nhịp và đầy màu sắc."
       },
       {
-        "target": "You will often hear \"market\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"market\" (chợ) trong hội thoại tự nhiên."
+        "target": "My grandmother walks to the village market very early.",
+        "vi": "Bà tôi đi bộ ra chợ làng từ rất sớm."
       }
     ],
     "ageBand": "4-6"
@@ -5030,8 +5030,8 @@
         "vi": "Tôi mua thực phẩm ở siêu thị."
       },
       {
-        "target": "You will often hear \"supermarket\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"supermarket\" (siêu thị) trong hội thoại tự nhiên."
+        "target": "The cashier at our supermarket is kind and punctual.",
+        "vi": "Nhân viên thu ngân ở siêu thị chỗ chúng tôi vừa tử tế vừa đúng giờ."
       }
     ],
     "ageBand": "4-6"
@@ -5053,8 +5053,8 @@
         "vi": "Chúng ta gặp nhau ở trung tâm thương mại nhé."
       },
       {
-        "target": "You will often hear \"mall\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"mall\" (trung tâm thương mại) trong hội thoại tự nhiên."
+        "target": "The city mall is very busy on Saturday and Sunday.",
+        "vi": "Trung tâm thương mại thành phố rất đông đúc vào thứ Bảy và Chủ Nhật."
       }
     ],
     "ageBand": "4-6"
@@ -5076,8 +5076,8 @@
         "vi": "Nhân viên luôn chào đón khách hàng nồng hậu."
       },
       {
-        "target": "You will often hear \"customer\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"customer\" (khách hàng) trong hội thoại tự nhiên."
+        "target": "The kind clerk helped a surprised customer at the counter.",
+        "vi": "Nhân viên bán hàng tử tế đã giúp một vị khách bất ngờ tại quầy."
       }
     ],
     "ageBand": "4-6"
@@ -5099,8 +5099,8 @@
         "vi": "Hỏi nhân viên bán hàng cỡ nhỏ hơn nhé."
       },
       {
-        "target": "You will often hear \"clerk\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"clerk\" (nhân viên bán hàng) trong hội thoại tự nhiên."
+        "target": "The friendly clerk answered my question about the warranty.",
+        "vi": "Nhân viên bán hàng thân thiện đã trả lời câu hỏi của tôi về bảo hành."
       }
     ],
     "ageBand": "4-6"
@@ -5122,8 +5122,8 @@
         "vi": "Tôi có thể mặc thử áo khoác này ở đâu?"
       },
       {
-        "target": "We try to try on well every single day.",
-        "vi": "Chúng tôi cố gắng mặc thử đồ thật tốt mỗi ngày."
+        "target": "My wife will try on that red sweater soon.",
+        "vi": "Vợ tôi sẽ sớm mặc thử chiếc áo len đỏ kia."
       }
     ],
     "ageBand": "4-6"
@@ -5145,8 +5145,8 @@
         "vi": "Cỡ vừa này mặc vừa in luôn!"
       },
       {
-        "target": "We try to fit well every single day.",
-        "vi": "Chúng tôi cố gắng vừa vặn thật tốt mỗi ngày."
+        "target": "Do these white sneakers fit your son okay?",
+        "vi": "Đôi giày thể thao trắng này có vừa chân con trai bạn không?"
       }
     ],
     "ageBand": "4-6"
@@ -5168,8 +5168,8 @@
         "vi": "Mọi món đang giảm giá 30%."
       },
       {
-        "target": "You will often hear \"sale\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"sale\" (đợt giảm giá) trong hội thoại tự nhiên."
+        "target": "This store has a great jacket sale on Friday.",
+        "vi": "Cửa hàng này có đợt giảm giá áo khoác rất hời vào thứ Sáu."
       }
     ],
     "ageBand": "4-6"
@@ -5191,8 +5191,8 @@
         "vi": "Chiếc máy ảnh cổ kia đúng là một món hời!"
       },
       {
-        "target": "You will often hear \"bargain\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"bargain\" (món hời / mặc cả) trong hội thoại tự nhiên."
+        "target": "That affordable table at the market is a great bargain.",
+        "vi": "Chiếc bàn giá phải chăng ở chợ kia đúng là một món hời lớn."
       }
     ],
     "ageBand": "4-6"
@@ -5214,8 +5214,8 @@
         "vi": "Bạn có nhận thẻ không chạm không?"
       },
       {
-        "target": "You will often hear \"credit card\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"credit card\" (thẻ tín dụng) trong hội thoại tự nhiên."
+        "target": "Can I order with my credit card at this counter?",
+        "vi": "Tôi có thể gọi món bằng thẻ tín dụng tại quầy này không?"
       }
     ],
     "ageBand": "12+"
@@ -5237,8 +5237,8 @@
         "vi": "Tiền thừa và biên lai của bạn đây."
       },
       {
-        "target": "You will often hear \"change\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"change\" (tiền thừa / thối lại) trong hội thoại tự nhiên."
+        "target": "Please watch your change at the busy supermarket counter.",
+        "vi": "Hãy chú ý tiền thừa của bạn ở quầy siêu thị đông đúc nhé."
       }
     ],
     "ageBand": "4-6"
@@ -5260,8 +5260,8 @@
         "vi": "Giữ vài đồng xu cho máy bán hàng tự động nhé."
       },
       {
-        "target": "You will often hear \"coin\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"coin\" (tiền xu) trong hội thoại tự nhiên."
+        "target": "I have three foreign coins in my wallet.",
+        "vi": "Tôi có ba đồng xu nước ngoài trong ví."
       }
     ],
     "ageBand": "4-6"
@@ -5283,8 +5283,8 @@
         "vi": "Vé vào bảo tàng hoàn toàn miễn phí."
       },
       {
-        "target": "Everyone agrees that it feels very free.",
-        "vi": "Ai cũng công nhận điều đó thật miễn phí."
+        "target": "Are you free to talk on Thursday at noon?",
+        "vi": "Bạn có rảnh để trò chuyện vào trưa thứ Năm không?"
       }
     ],
     "ageBand": "4-6"
@@ -5306,8 +5306,8 @@
         "vi": "Dành mười phút đọc sách mỗi tối nhé."
       },
       {
-        "target": "We try to spend well every single day.",
-        "vi": "Chúng tôi cố gắng chi tiêu thật tốt mỗi ngày."
+        "target": "Why do you spend so much at the mall?",
+        "vi": "Sao bạn lại chi tiêu nhiều ở trung tâm thương mại thế?"
       }
     ],
     "ageBand": "4-6"
@@ -5320,17 +5320,17 @@
     "pos": "v",
     "meaningVi": "tiết kiệm / lưu lại",
     "example": {
-      "target": "Sign in to save your study progress!",
-      "vi": "Đăng nhập để lưu tiến độ học tập của bạn!"
+      "target": "My parents save for a cozy apartment in the city.",
+      "vi": "Bố mẹ tôi đang tiết kiệm để mua một căn hộ ấm cúng trong thành phố."
     },
     "examples": [
       {
-        "target": "Sign in to save your study progress!",
-        "vi": "Đăng nhập để lưu tiến độ học tập của bạn!"
+        "target": "My parents save for a cozy apartment in the city.",
+        "vi": "Bố mẹ tôi đang tiết kiệm để mua một căn hộ ấm cúng trong thành phố."
       },
       {
-        "target": "We try to save well every single day.",
-        "vi": "Chúng tôi cố gắng tiết kiệm thật tốt mỗi ngày."
+        "target": "You can save with this voucher at the supermarket.",
+        "vi": "Bạn có thể tiết kiệm nhờ phiếu giảm giá này ở siêu thị."
       }
     ],
     "ageBand": "4-6"
@@ -5343,17 +5343,17 @@
     "pos": "n",
     "meaningVi": "món quà",
     "example": {
-      "target": "I bought a souvenir gift for my mom.",
-      "vi": "Tôi đã mua quà lưu niệm tặng mẹ."
+      "target": "My cousin delivered a wonderful birthday gift yesterday.",
+      "vi": "Anh họ tôi đã mang đến một món quà sinh nhật tuyệt vời hôm qua."
     },
     "examples": [
       {
-        "target": "I bought a souvenir gift for my mom.",
-        "vi": "Tôi đã mua quà lưu niệm tặng mẹ."
+        "target": "My cousin delivered a wonderful birthday gift yesterday.",
+        "vi": "Anh họ tôi đã mang đến một món quà sinh nhật tuyệt vời hôm qua."
       },
       {
-        "target": "You will often hear \"gift\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"gift\" (món quà) trong hội thoại tự nhiên."
+        "target": "This warm coat is a generous gift from my uncle.",
+        "vi": "Chiếc áo choàng ấm này là món quà hào phóng từ chú tôi."
       }
     ],
     "ageBand": "4-6"
@@ -5366,17 +5366,17 @@
     "pos": "n",
     "meaningVi": "kiện hàng",
     "example": {
-      "target": "Your online package arrived this morning.",
-      "vi": "Kiện hàng mua online của bạn đã tới sáng nay."
+      "target": "The clerk delivered your package to our apartment door.",
+      "vi": "Nhân viên đã giao kiện hàng của bạn đến cửa căn hộ chúng tôi."
     },
     "examples": [
       {
-        "target": "Your online package arrived this morning.",
-        "vi": "Kiện hàng mua online của bạn đã tới sáng nay."
+        "target": "The clerk delivered your package to our apartment door.",
+        "vi": "Nhân viên đã giao kiện hàng của bạn đến cửa căn hộ chúng tôi."
       },
       {
-        "target": "You will often hear \"package\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"package\" (kiện hàng) trong hội thoại tự nhiên."
+        "target": "My address and surname are on that white package.",
+        "vi": "Địa chỉ và họ của tôi đều ghi trên kiện hàng màu trắng kia."
       }
     ],
     "ageBand": "4-6"
@@ -5398,8 +5398,8 @@
         "vi": "Họ giao thực phẩm tươi trong một tiếng."
       },
       {
-        "target": "We try to deliver well every single day.",
-        "vi": "Chúng tôi cố gắng giao hàng thật tốt mỗi ngày."
+        "target": "Will the restaurant deliver our lunch by noon?",
+        "vi": "Nhà hàng có giao bữa trưa của chúng ta trước giữa trưa không?"
       }
     ],
     "ageBand": "4-6"
@@ -5421,8 +5421,8 @@
         "vi": "Nếu không vừa tôi có được hoàn tiền không?"
       },
       {
-        "target": "You will often hear \"refund\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"refund\" (hoàn tiền) trong hội thoại tự nhiên."
+        "target": "Can the cashier refund this yellow sweater with my invoice?",
+        "vi": "Thu ngân có thể hoàn tiền chiếc áo len vàng này kèm hóa đơn của tôi không?"
       }
     ],
     "ageBand": "4-6"
@@ -5444,8 +5444,8 @@
         "vi": "Tôi muốn đổi chiếc này sang cỡ L."
       },
       {
-        "target": "We try to exchange well every single day.",
-        "vi": "Chúng tôi cố gắng đổi hàng thật tốt mỗi ngày."
+        "target": "Can I exchange this blue shirt for a white one?",
+        "vi": "Tôi có thể đổi chiếc áo sơ mi xanh này lấy chiếc màu trắng không?"
       }
     ],
     "ageBand": "4-6"
@@ -5467,8 +5467,8 @@
         "vi": "Anh ấy là một người quen trong công việc ở Hà Nội."
       },
       {
-        "target": "You will often hear \"acquaintance\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"acquaintance\" (người quen) trong hội thoại tự nhiên."
+        "target": "I greeted an acquaintance at the supermarket counter yesterday.",
+        "vi": "Hôm qua tôi đã chào một người quen ở quầy siêu thị."
       }
     ],
     "ageBand": "4-6"
@@ -5490,8 +5490,8 @@
         "vi": "Phát âm rõ ràng quan trọng hơn giọng vùng miền."
       },
       {
-        "target": "You will often hear \"accent\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"accent\" (giọng điệu vùng miền) trong hội thoại tự nhiên."
+        "target": "Her foreign accent is very warm and friendly.",
+        "vi": "Giọng vùng miền nước ngoài của cô ấy nghe rất ấm áp và thân thiện."
       }
     ],
     "ageBand": "4-6"
@@ -5504,17 +5504,17 @@
     "pos": "adj",
     "meaningVi": "song ngữ",
     "example": {
-      "target": "Growing up bilingual sharpens memory.",
-      "vi": "Lớn lên song ngữ giúp trí nhớ sắc bén hơn."
+      "target": "My classmate is bilingual and speaks two languages.",
+      "vi": "Bạn cùng lớp tôi là người song ngữ và nói được hai thứ tiếng."
     },
     "examples": [
       {
-        "target": "Growing up bilingual sharpens memory.",
-        "vi": "Lớn lên song ngữ giúp trí nhớ sắc bén hơn."
+        "target": "My classmate is bilingual and speaks two languages.",
+        "vi": "Bạn cùng lớp tôi là người song ngữ và nói được hai thứ tiếng."
       },
       {
-        "target": "Everyone agrees that it feels very bilingual.",
-        "vi": "Ai cũng công nhận điều đó thật song ngữ."
+        "target": "That bilingual dictionary helps a beginner understand foreign words.",
+        "vi": "Cuốn từ điển song ngữ đó giúp người mới học hiểu các từ nước ngoài."
       }
     ],
     "ageBand": "4-6"
@@ -5536,8 +5536,8 @@
         "vi": "Chúng tôi có cuộc trò chuyện ấm áp bên tách trà."
       },
       {
-        "target": "You will often hear \"conversation\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"conversation\" (cuộc trò chuyện) trong hội thoại tự nhiên."
+        "target": "We had a quiet conversation at the cafe for one hour.",
+        "vi": "Chúng tôi đã có một cuộc trò chuyện yên tĩnh suốt một tiếng ở quán cà phê."
       }
     ],
     "ageBand": "4-6"
@@ -5559,8 +5559,8 @@
         "vi": "Cảm ơn bạn vì lời khen dễ mến!"
       },
       {
-        "target": "You will often hear \"compliment\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"compliment\" (lời khen ngợi) trong hội thoại tự nhiên."
+        "target": "The guest complimented the chef on the crispy fish.",
+        "vi": "Vị khách khen đầu bếp về món cá giòn rụm."
       }
     ],
     "ageBand": "4-6"
@@ -5582,8 +5582,8 @@
         "vi": "Xin hãy nhận lời xin lỗi chân thành của tôi."
       },
       {
-        "target": "You will often hear \"apology\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"apology\" (lời xin lỗi) trong hội thoại tự nhiên."
+        "target": "He will write a sincere apology letter to his neighbor.",
+        "vi": "Anh ấy sẽ viết một bức thư xin lỗi chân thành gửi hàng xóm."
       }
     ],
     "ageBand": "4-6"
@@ -5596,17 +5596,17 @@
     "pos": "adj",
     "meaningVi": "lễ phép / tôn trọng",
     "example": {
-      "target": "Always stay respectful during debates.",
-      "vi": "Hãy luôn tôn trọng nhau khi tranh luận."
+      "target": "My son is very respectful to his grandfather and grandmother.",
+      "vi": "Con trai tôi rất lễ phép với ông bà của cháu."
     },
     "examples": [
       {
-        "target": "Always stay respectful during debates.",
-        "vi": "Hãy luôn tôn trọng nhau khi tranh luận."
+        "target": "My son is very respectful to his grandfather and grandmother.",
+        "vi": "Con trai tôi rất lễ phép với ông bà của cháu."
       },
       {
-        "target": "Everyone agrees that it feels very respectful.",
-        "vi": "Ai cũng công nhận điều đó thật lễ phép."
+        "target": "A respectful bow is a warm greeting in that country.",
+        "vi": "Một cái cúi chào lễ phép là lời chào ấm áp ở đất nước đó."
       }
     ],
     "ageBand": "4-6"
@@ -5628,8 +5628,8 @@
         "vi": "Người học ham khám phá tiến bộ nhanh gấp đôi."
       },
       {
-        "target": "Everyone agrees that it feels very curious.",
-        "vi": "Ai cũng công nhận điều đó thật tò mò ham học hỏi."
+        "target": "The curious child had many questions about the village.",
+        "vi": "Đứa trẻ tò mò có rất nhiều câu hỏi về ngôi làng."
       }
     ],
     "ageBand": "4-6"
@@ -5651,8 +5651,8 @@
         "vi": "Cả lớp rất hào hứng luyện nói."
       },
       {
-        "target": "Everyone agrees that it feels very enthusiastic.",
-        "vi": "Ai cũng công nhận điều đó thật nhiệt tình hào hứng."
+        "target": "My enthusiastic partner practiced foreign sentences for two hours.",
+        "vi": "Người bạn đồng hành nhiệt tình của tôi đã luyện các câu tiếng nước ngoài suốt hai tiếng."
       }
     ],
     "ageBand": "4-6"
@@ -5674,8 +5674,8 @@
         "vi": "Cô ấy là đồng đội đáng tin cậy nhất ở đây."
       },
       {
-        "target": "Everyone agrees that it feels very reliable.",
-        "vi": "Ai cũng công nhận điều đó thật đáng tin cậy."
+        "target": "Our reliable neighbor often helps us with our packages.",
+        "vi": "Người hàng xóm đáng tin cậy thường xuyên giúp chúng tôi nhận kiện hàng."
       }
     ],
     "ageBand": "4-6"
@@ -5697,8 +5697,8 @@
         "vi": "Chủ nhà của chúng tôi rất ấm áp và hào phóng."
       },
       {
-        "target": "Everyone agrees that it feels very generous.",
-        "vi": "Ai cũng công nhận điều đó thật hào phóng."
+        "target": "My generous aunt served a wonderful cake for everyone.",
+        "vi": "Cô tôi rất hào phóng, đã dọn một chiếc bánh tuyệt ngon cho mọi người."
       }
     ],
     "ageBand": "4-6"
@@ -5720,8 +5720,8 @@
         "vi": "Hãy luôn khiêm tốn dù đạt thành công lớn."
       },
       {
-        "target": "Everyone agrees that it feels very humble.",
-        "vi": "Ai cũng công nhận điều đó thật khiêm tốn."
+        "target": "That humble chef never talks about his wonderful restaurant.",
+        "vi": "Người đầu bếp khiêm tốn đó không bao giờ khoe khoang về nhà hàng tuyệt vời của mình."
       }
     ],
     "ageBand": "4-6"
@@ -5743,8 +5743,8 @@
         "vi": "Tính cách cởi mở giúp anh ấy dễ kết bạn."
       },
       {
-        "target": "Everyone agrees that it feels very outgoing.",
-        "vi": "Ai cũng công nhận điều đó thật hướng ngoại."
+        "target": "My outgoing cousin greeted everyone at the birthday celebration.",
+        "vi": "Anh họ cởi mở của tôi đã chào hỏi mọi người trong tiệc sinh nhật."
       }
     ],
     "ageBand": "4-6"
@@ -5766,8 +5766,8 @@
         "vi": "Nụ cười chân thành mở ra mọi cánh cửa."
       },
       {
-        "target": "Everyone agrees that it feels very sincere.",
-        "vi": "Ai cũng công nhận điều đó thật chân thành."
+        "target": "Her sincere apology helped the worried guest smile again.",
+        "vi": "Lời xin lỗi chân thành của cô ấy giúp vị khách đang lo lắng mỉm cười trở lại."
       }
     ],
     "ageBand": "4-6"
@@ -5780,17 +5780,17 @@
     "pos": "n",
     "meaningVi": "cư dân",
     "example": {
-      "target": "Local residents recommended this cafe.",
-      "vi": "Người dân địa phương đã giới thiệu quán này."
+      "target": "Many friendly residents walk in the garden on Sunday.",
+      "vi": "Nhiều cư dân thân thiện đi dạo trong vườn vào Chủ Nhật."
     },
     "examples": [
       {
-        "target": "Local residents recommended this cafe.",
-        "vi": "Người dân địa phương đã giới thiệu quán này."
+        "target": "Many friendly residents walk in the garden on Sunday.",
+        "vi": "Nhiều cư dân thân thiện đi dạo trong vườn vào Chủ Nhật."
       },
       {
-        "target": "You will often hear \"resident\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"resident\" (cư dân) trong hội thoại tự nhiên."
+        "target": "All residents in our apartment have a clean balcony.",
+        "vi": "Tất cả cư dân trong khu căn hộ của chúng tôi đều có ban công sạch sẽ."
       }
     ],
     "ageBand": "4-6"
@@ -5803,17 +5803,17 @@
     "pos": "n",
     "meaningVi": "công dân",
     "example": {
-      "target": "Global citizens appreciate cultural diversity.",
-      "vi": "Công dân toàn cầu trân trọng sự đa dạng văn hóa."
+      "target": "All citizens in this city cherish our clean gardens.",
+      "vi": "Tất cả công dân trong thành phố này đều trân trọng những khu vườn sạch đẹp."
     },
     "examples": [
       {
-        "target": "Global citizens appreciate cultural diversity.",
-        "vi": "Công dân toàn cầu trân trọng sự đa dạng văn hóa."
+        "target": "All citizens in this city cherish our clean gardens.",
+        "vi": "Tất cả công dân trong thành phố này đều trân trọng những khu vườn sạch đẹp."
       },
       {
-        "target": "You will often hear \"citizen\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"citizen\" (công dân) trong hội thoại tự nhiên."
+        "target": "She is a proud citizen of a warm country.",
+        "vi": "Cô ấy là một công dân tự hào của một đất nước ấm áp."
       }
     ],
     "ageBand": "4-6"
@@ -5835,8 +5835,8 @@
         "vi": "Học viên đến từ nhiều nền tảng khác nhau."
       },
       {
-        "target": "You will often hear \"background\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"background\" (nền tảng / xuất thân) trong hội thoại tự nhiên."
+        "target": "My classmate has a wonderful background in brush calligraphy.",
+        "vi": "Bạn cùng lớp tôi có nền tảng tuyệt vời về nghệ thuật thư pháp."
       }
     ],
     "ageBand": "4-6"
@@ -5858,8 +5858,8 @@
         "vi": "Ngôn ngữ là cốt lõi của bản sắc văn hóa."
       },
       {
-        "target": "You will often hear \"identity\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"identity\" (bản sắc / danh tính) trong hội thoại tự nhiên."
+        "target": "Your surname and native language are your proud identity.",
+        "vi": "Họ và tiếng mẹ đẻ chính là bản sắc đáng tự hào của bạn."
       }
     ],
     "ageBand": "4-6"
@@ -5881,8 +5881,8 @@
         "vi": "Một cử chỉ lịch sự ý nghĩa hơn nhiều lời nói."
       },
       {
-        "target": "You will often hear \"gesture\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"gesture\" (cử chỉ điệu bộ) trong hội thoại tự nhiên."
+        "target": "That warm smile was a kind gesture to the beginner.",
+        "vi": "Nụ cười ấm áp đó là một cử chỉ tử tế dành cho người mới bắt đầu."
       }
     ],
     "ageBand": "4-6"
@@ -5904,8 +5904,8 @@
         "vi": "Hãy học phép lịch sự bàn ăn trước khi đi du lịch."
       },
       {
-        "target": "You will often hear \"etiquette\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"etiquette\" (phép lịch sự / nghi thức) trong hội thoại tự nhiên."
+        "target": "Respectful etiquette with chopsticks is great at dinner.",
+        "vi": "Phép lịch sự khi dùng đũa rất đáng quý trên bàn ăn tối."
       }
     ],
     "ageBand": "4-6"
@@ -5927,8 +5927,8 @@
         "vi": "Ấn tượng đầu tiên lưu lại rất lâu."
       },
       {
-        "target": "You will often hear \"impression\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"impression\" (ấn tượng) trong hội thoại tự nhiên."
+        "target": "His respectful bow was a great first impression for our host.",
+        "vi": "Cái cúi chào lễ phép của anh ấy tạo nên ấn tượng đầu tiên thật tốt với chủ nhà."
       }
     ],
     "ageBand": "4-6"
@@ -5950,8 +5950,8 @@
         "vi": "Bạn có thể làm rõ ý cuối cùng được không?"
       },
       {
-        "target": "We try to clarify well every single day.",
-        "vi": "Chúng tôi cố gắng làm rõ thật tốt mỗi ngày."
+        "target": "Please clarify the meaning of this foreign word.",
+        "vi": "Làm ơn làm rõ nghĩa của từ nước ngoài này giúp tôi."
       }
     ],
     "ageBand": "4-6"
@@ -5964,17 +5964,17 @@
     "pos": "n",
     "meaningVi": "món khai vị",
     "example": {
-      "target": "Spring rolls make a light appetizer.",
-      "vi": "Gỏi cuốn là món khai vị thanh nhẹ."
+      "target": "The waiter served a fresh salad as our appetizer.",
+      "vi": "Người phục vụ dọn món salad tươi làm món khai vị cho chúng tôi."
     },
     "examples": [
       {
-        "target": "Spring rolls make a light appetizer.",
-        "vi": "Gỏi cuốn là món khai vị thanh nhẹ."
+        "target": "The waiter served a fresh salad as our appetizer.",
+        "vi": "Người phục vụ dọn món salad tươi làm món khai vị cho chúng tôi."
       },
       {
-        "target": "You will often hear \"appetizer\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"appetizer\" (món khai vị) trong hội thoại tự nhiên."
+        "target": "We ordered crispy shrimp as an appetizer for dinner.",
+        "vi": "Chúng tôi đã gọi tôm chiên giòn làm món khai vị cho bữa tối."
       }
     ],
     "ageBand": "4-6"
@@ -5996,8 +5996,8 @@
         "vi": "Đồ uống nào hợp nhất với món này?"
       },
       {
-        "target": "You will often hear \"beverage\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"beverage\" (đồ uống / thức uống) trong hội thoại tự nhiên."
+        "target": "That cafe serves refreshing orange juice as a free beverage.",
+        "vi": "Quán cà phê đó phục vụ nước cam mát lành làm đồ uống miễn phí."
       }
     ],
     "ageBand": "4-6"
@@ -6019,8 +6019,8 @@
         "vi": "Rau thơm tươi là nguyên liệu bí quyết."
       },
       {
-        "target": "You will often hear \"ingredient\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"ingredient\" (nguyên liệu) trong hội thoại tự nhiên."
+        "target": "Fresh garlic is a wonderful ingredient in savory soup.",
+        "vi": "Tỏi tươi là một nguyên liệu tuyệt vời trong món súp đậm đà."
       }
     ],
     "ageBand": "4-6"
@@ -6033,17 +6033,17 @@
     "pos": "n",
     "meaningVi": "công thức nấu ăn",
     "example": {
-      "target": "My grandmother shared her secret recipe.",
-      "vi": "Bà tôi đã chia sẻ công thức bí truyền."
+      "target": "My aunt will write her pork soup recipe in this notebook.",
+      "vi": "Cô tôi sẽ chép công thức nấu súp thịt heo vào quyển sổ tay này."
     },
     "examples": [
       {
-        "target": "My grandmother shared her secret recipe.",
-        "vi": "Bà tôi đã chia sẻ công thức bí truyền."
+        "target": "My aunt will write her pork soup recipe in this notebook.",
+        "vi": "Cô tôi sẽ chép công thức nấu súp thịt heo vào quyển sổ tay này."
       },
       {
-        "target": "You will often hear \"recipe\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"recipe\" (công thức nấu ăn) trong hội thoại tự nhiên."
+        "target": "This cake recipe has butter, cream, and five fresh eggs.",
+        "vi": "Công thức làm bánh này gồm bơ, kem tươi và năm quả trứng tươi."
       }
     ],
     "ageBand": "4-6"
@@ -6065,8 +6065,8 @@
         "vi": "Nước dùng này thật đậm đà thơm ngon."
       },
       {
-        "target": "Everyone agrees that it feels very flavorful.",
-        "vi": "Ai cũng công nhận điều đó thật đậm đà hương vị."
+        "target": "The chef served a spicy and flavorful chicken soup.",
+        "vi": "Đầu bếp đã dọn lên một món súp gà cay và đậm đà hương vị."
       }
     ],
     "ageBand": "4-6"
@@ -6088,8 +6088,8 @@
         "vi": "Vỏ bánh mì vừa ấm vừa giòn rụm."
       },
       {
-        "target": "Everyone agrees that it feels very crispy.",
-        "vi": "Ai cũng công nhận điều đó thật giòn rụm."
+        "target": "These salty potato snacks are very warm and crispy.",
+        "vi": "Món khoai tây mặn ăn vặt này vừa nóng vừa giòn rụm."
       }
     ],
     "ageBand": "4-6"
@@ -6111,8 +6111,8 @@
         "vi": "Hầm chậm giúp thịt bò mềm tan."
       },
       {
-        "target": "Everyone agrees that it feels very tender.",
-        "vi": "Ai cũng công nhận điều đó thật mềm mọng (thịt)."
+        "target": "The pork in this savory bowl tastes very tender.",
+        "vi": "Thịt heo trong bát súp đậm đà này ăn rất mềm mọng."
       }
     ],
     "ageBand": "4-6"
@@ -6134,8 +6134,8 @@
         "vi": "Tôi thích bữa sáng mặn hơn đồ ngọt."
       },
       {
-        "target": "Everyone agrees that it feels very savory.",
-        "vi": "Ai cũng công nhận điều đó thật mặn mà."
+        "target": "My uncle ordered a hot savory beef plate for lunch.",
+        "vi": "Chú tôi đã gọi một đĩa thịt bò mặn mà nóng hổi cho bữa trưa."
       }
     ],
     "ageBand": "4-6"
@@ -6157,8 +6157,8 @@
         "vi": "Trà sen đá uống thật sảng khoái."
       },
       {
-        "target": "Everyone agrees that it feels very refreshing.",
-        "vi": "Ai cũng công nhận điều đó thật mát lành sảng khoái."
+        "target": "This mango smoothie with ice is very refreshing!",
+        "vi": "Ly sinh tố xoài thêm đá này thật mát lành sảng khoái!"
       }
     ],
     "ageBand": "4-6"
@@ -6171,17 +6171,17 @@
     "pos": "adj",
     "meaningVi": "giàu dinh dưỡng",
     "example": {
-      "target": "A nutritious lunch keeps you focused.",
-      "vi": "Bữa trưa đủ chất giúp bạn tập trung tốt."
+      "target": "Fresh fish and green vegetables are very nutritious.",
+      "vi": "Cá tươi và rau xanh rất giàu dinh dưỡng."
     },
     "examples": [
       {
-        "target": "A nutritious lunch keeps you focused.",
-        "vi": "Bữa trưa đủ chất giúp bạn tập trung tốt."
+        "target": "Fresh fish and green vegetables are very nutritious.",
+        "vi": "Cá tươi và rau xanh rất giàu dinh dưỡng."
       },
       {
-        "target": "Everyone agrees that it feels very nutritious.",
-        "vi": "Ai cũng công nhận điều đó thật giàu dinh dưỡng."
+        "target": "My grandmother serves a warm nutritious soup for dinner.",
+        "vi": "Bà tôi dọn một bát súp ấm giàu dinh dưỡng cho bữa tối."
       }
     ],
     "ageBand": "4-6"
@@ -6203,8 +6203,8 @@
         "vi": "Khẩu phần ở quán này rất đầy đặn."
       },
       {
-        "target": "You will often hear \"portion\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"portion\" (khẩu phần ăn) trong hội thoại tự nhiên."
+        "target": "Can I order a child portion of chicken salad?",
+        "vi": "Tôi có thể gọi một khẩu phần salad gà cho trẻ nhỏ không?"
       }
     ],
     "ageBand": "4-6"
@@ -6217,17 +6217,17 @@
     "pos": "n",
     "meaningVi": "dụng cụ ăn uống",
     "example": {
-      "target": "Keep kitchen utensils clean and dry.",
-      "vi": "Giữ dụng cụ nhà bếp sạch và khô ráo."
+      "target": "Please wash all forks, spoons, and kitchen utensils.",
+      "vi": "Làm ơn rửa sạch tất cả nĩa, thìa và dụng cụ nhà bếp."
     },
     "examples": [
       {
-        "target": "Keep kitchen utensils clean and dry.",
-        "vi": "Giữ dụng cụ nhà bếp sạch và khô ráo."
+        "target": "Please wash all forks, spoons, and kitchen utensils.",
+        "vi": "Làm ơn rửa sạch tất cả nĩa, thìa và dụng cụ nhà bếp."
       },
       {
-        "target": "You will often hear \"utensil\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"utensil\" (dụng cụ ăn uống) trong hội thoại tự nhiên."
+        "target": "Chopsticks are a great utensil at our dinner table.",
+        "vi": "Đũa là dụng cụ ăn uống tuyệt vời trên bàn ăn tối nhà tôi."
       }
     ],
     "ageBand": "4-6"
@@ -6249,8 +6249,8 @@
         "vi": "Hóa đơn đã bao gồm phí phục vụ chưa ạ?"
       },
       {
-        "target": "You will often hear \"gratuity\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"gratuity\" (tiền boa / phí phục vụ) trong hội thoại tự nhiên."
+        "target": "My parents will tip a generous gratuity to that kind waiter.",
+        "vi": "Bố mẹ tôi sẽ gửi một khoản tiền boa hào phóng cho người phục vụ tử tế kia."
       }
     ],
     "ageBand": "4-6"
@@ -6272,8 +6272,8 @@
         "vi": "Đặc sản địa phương của Huế là món gì?"
       },
       {
-        "target": "You will often hear \"specialty\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"specialty\" (món đặc sản) trong hội thoại tự nhiên."
+        "target": "Spicy shrimp soup is the hometown specialty of this village.",
+        "vi": "Súp tôm cay là món đặc sản quê hương của ngôi làng này."
       }
     ],
     "ageBand": "4-6"
@@ -6295,8 +6295,8 @@
         "vi": "Hương cà phê rang lan tỏa khắp căn phòng."
       },
       {
-        "target": "You will often hear \"aroma\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"aroma\" (hương thơm lan tỏa) trong hội thoại tự nhiên."
+        "target": "The warm aroma of garlic and pepper is in our kitchen.",
+        "vi": "Hương thơm ấm áp của tỏi và tiêu đang lan tỏa trong gian bếp nhà tôi."
       }
     ],
     "ageBand": "4-6"
@@ -6318,8 +6318,8 @@
         "vi": "Hãy ninh nhỏ lửa nồi canh trong 20 phút."
       },
       {
-        "target": "We try to simmer well every single day.",
-        "vi": "Chúng tôi cố gắng ninh nhỏ lửa thật tốt mỗi ngày."
+        "target": "The beef and tomato soup is simmering in the kitchen.",
+        "vi": "Nồi súp bò cà chua đang ninh nhỏ lửa trong bếp."
       }
     ],
     "ageBand": "4-6"
@@ -6341,8 +6341,8 @@
         "vi": "Rắc thêm rau mùi tươi lên bát phở."
       },
       {
-        "target": "We try to garnish well every single day.",
-        "vi": "Chúng tôi cố gắng trang trí món ăn thật tốt mỗi ngày."
+        "target": "The chef garnished the hot bowl with fresh green onion.",
+        "vi": "Đầu bếp đã trang trí bát súp nóng bằng hành lá tươi."
       }
     ],
     "ageBand": "4-6"
@@ -6364,8 +6364,8 @@
         "vi": "Nếm thử sốt rồi chỉnh lại gia vị nhé."
       },
       {
-        "target": "You will often hear \"seasoning\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"seasoning\" (gia vị nêm nếm) trong hội thoại tự nhiên."
+        "target": "Salt and pepper are great seasoning for crispy potatoes.",
+        "vi": "Muối và tiêu là gia vị nêm nếm tuyệt vời cho món khoai tây giòn."
       }
     ],
     "ageBand": "4-6"
@@ -6387,8 +6387,8 @@
         "vi": "Khách sạn phục vụ buffet sáng mỗi ngày."
       },
       {
-        "target": "You will often hear \"buffet\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"buffet\" (tiệc tự chọn (buffet)) trong hội thoại tự nhiên."
+        "target": "This restaurant has a wonderful vegetarian buffet on Sunday.",
+        "vi": "Nhà hàng này có tiệc buffet chay tuyệt vời vào Chủ Nhật."
       }
     ],
     "ageBand": "4-6"
@@ -6410,8 +6410,8 @@
         "vi": "Kiểm tra tỷ giá tiền tệ trước nhé."
       },
       {
-        "target": "You will often hear \"currency\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"currency\" (tiền tệ) trong hội thoại tự nhiên."
+        "target": "Where can I exchange foreign currency in this city?",
+        "vi": "Tôi có thể đổi ngoại tệ ở đâu trong thành phố này?"
       }
     ],
     "ageBand": "4-6"
@@ -6424,17 +6424,17 @@
     "pos": "n",
     "meaningVi": "bảo hành",
     "example": {
-      "target": "This laptop includes a two-year warranty.",
-      "vi": "Chiếc laptop này có bảo hành 2 năm."
+      "target": "Does this phone have a one-year warranty at the store?",
+      "vi": "Chiếc điện thoại này có bảo hành một năm ở cửa hàng không?"
     },
     "examples": [
       {
-        "target": "This laptop includes a two-year warranty.",
-        "vi": "Chiếc laptop này có bảo hành 2 năm."
+        "target": "Does this phone have a one-year warranty at the store?",
+        "vi": "Chiếc điện thoại này có bảo hành một năm ở cửa hàng không?"
       },
       {
-        "target": "You will often hear \"warranty\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"warranty\" (bảo hành) trong hội thoại tự nhiên."
+        "target": "The clerk can clarify our lamp warranty at the counter.",
+        "vi": "Nhân viên bán hàng có thể giải thích rõ chế độ bảo hành đèn tại quầy."
       }
     ],
     "ageBand": "4-6"
@@ -6456,8 +6456,8 @@
         "vi": "Chúng tôi tìm được căn hộ giá hợp lý ở trung tâm."
       },
       {
-        "target": "Everyone agrees that it feels very affordable.",
-        "vi": "Ai cũng công nhận điều đó thật giá cả phải chăng."
+        "target": "That cozy cafe serves very affordable lunch for classmates.",
+        "vi": "Quán cà phê ấm cúng đó bán bữa trưa giá rất phải chăng cho bạn học."
       }
     ],
     "ageBand": "4-6"
@@ -6470,17 +6470,17 @@
     "pos": "n",
     "meaningVi": "nhân viên thu ngân",
     "example": {
-      "target": "Pay the cashier near the exit.",
-      "vi": "Thanh toán cho thu ngân gần cửa ra nhé."
+      "target": "The cashier smiled and welcomed all customers at the store.",
+      "vi": "Nhân viên thu ngân mỉm cười chào đón tất cả khách hàng ở cửa hàng."
     },
     "examples": [
       {
-        "target": "Pay the cashier near the exit.",
-        "vi": "Thanh toán cho thu ngân gần cửa ra nhé."
+        "target": "The cashier smiled and welcomed all customers at the store.",
+        "vi": "Nhân viên thu ngân mỉm cười chào đón tất cả khách hàng ở cửa hàng."
       },
       {
-        "target": "You will often hear \"cashier\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"cashier\" (nhân viên thu ngân) trong hội thoại tự nhiên."
+        "target": "Please talk to the cashier about your free voucher.",
+        "vi": "Làm ơn trao đổi với nhân viên thu ngân về phiếu giảm giá miễn phí của bạn."
       }
     ],
     "ageBand": "4-6"
@@ -6502,8 +6502,8 @@
         "vi": "Nhận đơn hàng ở quầy phía trước."
       },
       {
-        "target": "You will often hear \"counter\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"counter\" (quầy thanh toán) trong hội thoại tự nhiên."
+        "target": "Our hot takeaway bag is already on the cafe counter.",
+        "vi": "Túi đồ mang về nóng hổi của chúng tôi đã đặt sẵn trên quầy quán cà phê."
       }
     ],
     "ageBand": "4-6"
@@ -6525,8 +6525,8 @@
         "vi": "Bánh mì tươi nằm ở dãy kệ số 4."
       },
       {
-        "target": "You will often hear \"aisle\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"aisle\" (lối đi giữa kệ hàng) trong hội thoại tự nhiên."
+        "target": "Fresh apples and oranges are in aisle two.",
+        "vi": "Táo và cam tươi nằm ở lối đi kệ hàng số hai."
       }
     ],
     "ageBand": "4-6"
@@ -6548,8 +6548,8 @@
         "vi": "Thương hiệu giày nào bền nhất?"
       },
       {
-        "target": "You will often hear \"brand\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"brand\" (thương hiệu) trong hội thoại tự nhiên."
+        "target": "My cousin cherishes this reliable brand of white sneakers.",
+        "vi": "Em họ tôi rất ưng thương hiệu giày thể thao trắng đáng tin cậy này."
       }
     ],
     "ageBand": "4-6"
@@ -6571,8 +6571,8 @@
         "vi": "Nội thành có dịch vụ giao hàng trong ngày."
       },
       {
-        "target": "You will often hear \"delivery\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"delivery\" (giao hàng) trong hội thoại tự nhiên."
+        "target": "Our supermarket delivery has fresh butter, cheese, and eggs.",
+        "vi": "Đơn giao hàng siêu thị của chúng tôi có bơ, phô mai và trứng tươi."
       }
     ],
     "ageBand": "4-6"
@@ -6594,8 +6594,8 @@
         "vi": "Nhập mã giảm giá lúc thanh toán nhé."
       },
       {
-        "target": "You will often hear \"voucher\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"voucher\" (phiếu giảm giá) trong hội thoại tự nhiên."
+        "target": "My aunt has a free dinner voucher for two guests.",
+        "vi": "Cô tôi có một phiếu ăn tối miễn phí dành cho hai khách."
       }
     ],
     "ageBand": "4-6"
@@ -6617,8 +6617,8 @@
         "vi": "Bạn có thể thanh toán trả góp hằng tháng."
       },
       {
-        "target": "You will often hear \"installment\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"installment\" (trả góp) trong hội thoại tự nhiên."
+        "target": "We ordered our bedroom furniture in five installments.",
+        "vi": "Chúng tôi đặt mua đồ nội thất phòng ngủ theo năm kỳ trả góp."
       }
     ],
     "ageBand": "4-6"
@@ -6640,8 +6640,8 @@
         "vi": "Vui lòng gửi hóa đơn trước thứ Sáu."
       },
       {
-        "target": "You will often hear \"invoice\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"invoice\" (hóa đơn thuế / chứng từ) trong hội thoại tự nhiên."
+        "target": "The clerk will write our address on the delivery invoice.",
+        "vi": "Nhân viên bán hàng sẽ ghi địa chỉ của chúng tôi lên hóa đơn giao hàng."
       }
     ],
     "ageBand": "4-6"
@@ -6654,17 +6654,17 @@
     "pos": "n",
     "meaningVi": "chi phí",
     "example": {
-      "target": "Track daily expenses in a simple app.",
-      "vi": "Theo dõi chi tiêu hằng ngày trong một ứng dụng gọn."
+      "target": "My husband writes all household expenses in a blue notebook.",
+      "vi": "Chồng tôi ghi tất cả chi phí trong nhà vào một quyển sổ tay xanh."
     },
     "examples": [
       {
-        "target": "Track daily expenses in a simple app.",
-        "vi": "Theo dõi chi tiêu hằng ngày trong một ứng dụng gọn."
+        "target": "My husband writes all household expenses in a blue notebook.",
+        "vi": "Chồng tôi ghi tất cả chi phí trong nhà vào một quyển sổ tay xanh."
       },
       {
-        "target": "You will often hear \"expense\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"expense\" (chi phí) trong hội thoại tự nhiên."
+        "target": "Our household has many expenses in one month.",
+        "vi": "Gia đình chúng tôi có rất nhiều khoản chi phí trong một tháng."
       }
     ],
     "ageBand": "4-6"
@@ -6686,8 +6686,8 @@
         "vi": "Cất 10% thu nhập vào tiền tiết kiệm mỗi tháng."
       },
       {
-        "target": "You will often hear \"savings\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"savings\" (tiền tiết kiệm) trong hội thoại tự nhiên."
+        "target": "Our savings can help us order cozy apartment furniture.",
+        "vi": "Khoản tiền tiết kiệm có thể giúp chúng tôi đặt mua nội thất căn hộ ấm cúng."
       }
     ],
     "ageBand": "4-6"
@@ -6709,8 +6709,8 @@
         "vi": "Đúng giờ tạo dựng niềm tin ngay lập tức."
       },
       {
-        "target": "Everyone agrees that it feels very punctual.",
-        "vi": "Ai cũng công nhận điều đó thật đúng giờ."
+        "target": "Our punctual neighbor is never late for Monday lessons.",
+        "vi": "Người hàng xóm đúng giờ của chúng tôi không bao giờ trễ buổi học thứ Hai."
       }
     ],
     "ageBand": "4-6"
@@ -6732,8 +6732,8 @@
         "vi": "Công nghệ thay đổi hoàn toàn chỉ trong một thập kỷ."
       },
       {
-        "target": "You will often hear \"decade\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"decade\" (thập kỷ (10 năm)) trong hội thoại tự nhiên."
+        "target": "My parents had a cozy house here for a decade.",
+        "vi": "Bố mẹ tôi đã có một ngôi nhà ấm cúng ở đây suốt một thập kỷ."
       }
     ],
     "ageBand": "4-6"
@@ -6755,8 +6755,8 @@
         "vi": "Chúng tôi sẽ ở London trong hai tuần."
       },
       {
-        "target": "You will often hear \"fortnight\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"fortnight\" (hai tuần lễ) trong hội thoại tự nhiên."
+        "target": "Our relatives from the capital will be here for a fortnight.",
+        "vi": "Họ hàng từ thủ đô sẽ ở lại đây suốt hai tuần lễ."
       }
     ],
     "ageBand": "4-6"
@@ -6769,17 +6769,17 @@
     "pos": "adv",
     "meaningVi": "hằng quý (3 tháng)",
     "example": {
-      "target": "We review team goals quarterly.",
-      "vi": "Chúng tôi rà soát mục tiêu nhóm hằng quý."
+      "target": "My parents talk about our household savings quarterly.",
+      "vi": "Bố mẹ tôi bàn bạc về khoản tiết kiệm gia đình hằng quý."
     },
     "examples": [
       {
-        "target": "We review team goals quarterly.",
-        "vi": "Chúng tôi rà soát mục tiêu nhóm hằng quý."
+        "target": "My parents talk about our household savings quarterly.",
+        "vi": "Bố mẹ tôi bàn bạc về khoản tiết kiệm gia đình hằng quý."
       },
       {
-        "target": "You will often hear \"quarterly\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"quarterly\" (hằng quý (3 tháng)) trong hội thoại tự nhiên."
+        "target": "The village residents gather in the garden quarterly.",
+        "vi": "Cư dân trong làng tụ họp ngoài khu vườn hằng quý."
       }
     ],
     "ageBand": "4-6"
@@ -6801,8 +6801,8 @@
         "vi": "Lễ hội diễn ra hằng năm vào tháng Tư."
       },
       {
-        "target": "You will often hear \"annually\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"annually\" (hằng năm) trong hội thoại tự nhiên."
+        "target": "Our relatives host a warm hometown reunion annually.",
+        "vi": "Họ hàng chúng tôi tổ chức buổi họp mặt quê nhà ấm áp hằng năm."
       }
     ],
     "ageBand": "4-6"
@@ -6824,8 +6824,8 @@
         "vi": "Tổng thời gian bay là bao lâu?"
       },
       {
-        "target": "You will often hear \"duration\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"duration\" (khoảng thời lượng) trong hội thoại tự nhiên."
+        "target": "What is the duration of this beginner language lesson?",
+        "vi": "Thời lượng của buổi học ngôn ngữ cho người mới này là bao lâu?"
       }
     ],
     "ageBand": "4-6"
@@ -6847,8 +6847,8 @@
         "vi": "Bạn có anh chị em ruột nào không?"
       },
       {
-        "target": "You will often hear \"sibling\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"sibling\" (anh chị em ruột) trong hội thoại tự nhiên."
+        "target": "My kind sibling often helps me with my homework.",
+        "vi": "Anh chị em ruột tốt bụng của tôi thường giúp tôi làm bài tập về nhà."
       }
     ],
     "ageBand": "4-6"
@@ -6861,17 +6861,17 @@
     "pos": "n",
     "meaningVi": "họ hàng thân thích",
     "example": {
-      "target": "We visit relatives during Tet holiday.",
-      "vi": "Chúng tôi đi thăm họ hàng vào dịp Tết."
+      "target": "Many relatives gathered at our house for dinner.",
+      "vi": "Rất nhiều họ hàng đã tụ họp tại nhà chúng tôi để ăn tối."
     },
     "examples": [
       {
-        "target": "We visit relatives during Tet holiday.",
-        "vi": "Chúng tôi đi thăm họ hàng vào dịp Tết."
+        "target": "Many relatives gathered at our house for dinner.",
+        "vi": "Rất nhiều họ hàng đã tụ họp tại nhà chúng tôi để ăn tối."
       },
       {
-        "target": "You will often hear \"relative\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"relative\" (họ hàng thân thích) trong hội thoại tự nhiên."
+        "target": "My wife called her relatives in our hometown yesterday.",
+        "vi": "Hôm qua vợ tôi đã gọi điện hỏi thăm họ hàng ở quê."
       }
     ],
     "ageBand": "4-6"
@@ -6893,8 +6893,8 @@
         "vi": "Ba thế hệ sống sum vầy hạnh phúc bên nhau."
       },
       {
-        "target": "You will often hear \"generation\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"generation\" (thế hệ) trong hội thoại tự nhiên."
+        "target": "All generations in our house cherish that soup recipe.",
+        "vi": "Mọi thế hệ trong nhà chúng tôi đều trân quý công thức nấu súp đó."
       }
     ],
     "ageBand": "4-6"
@@ -6907,17 +6907,17 @@
     "pos": "n",
     "meaningVi": "tuổi thơ",
     "example": {
-      "target": "I have fond childhood memories of my village.",
-      "vi": "Tôi có nhiều kỷ niệm tuổi thơ đẹp ở quê."
+      "target": "My grandfather often talks about his happy village childhood.",
+      "vi": "Ông nội tôi thường kể về tuổi thơ vui vẻ ở làng quê của ông."
     },
     "examples": [
       {
-        "target": "I have fond childhood memories of my village.",
-        "vi": "Tôi có nhiều kỷ niệm tuổi thơ đẹp ở quê."
+        "target": "My grandfather often talks about his happy village childhood.",
+        "vi": "Ông nội tôi thường kể về tuổi thơ vui vẻ ở làng quê của ông."
       },
       {
-        "target": "You will often hear \"childhood\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"childhood\" (tuổi thơ) trong hội thoại tự nhiên."
+        "target": "My cousins still call me by my childhood nickname.",
+        "vi": "Các anh chị em họ vẫn gọi tôi bằng biệt danh thời thơ ấu."
       }
     ],
     "ageBand": "4-6"
@@ -6939,8 +6939,8 @@
         "vi": "Cách nuôi dạy giúp cô ấy rất tự lập."
       },
       {
-        "target": "You will often hear \"upbringing\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"upbringing\" (sự nuôi dạy) trong hội thoại tự nhiên."
+        "target": "His warm upbringing is why he is kind and respectful.",
+        "vi": "Sự nuôi dạy ấm áp là lý do anh ấy rất tử tế và lễ phép."
       }
     ],
     "ageBand": "4-6"
@@ -6962,8 +6962,8 @@
         "vi": "Một chú chó trung thành là người bạn tuyệt vời."
       },
       {
-        "target": "You will often hear \"companion\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"companion\" (người bạn đồng hành) trong hội thoại tự nhiên."
+        "target": "My quiet cat is a wonderful companion in my apartment.",
+        "vi": "Chú mèo hiền lành là người bạn đồng hành tuyệt vời trong căn hộ của tôi."
       }
     ],
     "ageBand": "4-6"
@@ -6985,8 +6985,8 @@
         "vi": "Buổi họp mặt gia đình diễn ra Chủ Nhật tới."
       },
       {
-        "target": "You will often hear \"reunion\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"reunion\" (buổi đoàn tụ họp mặt) trong hội thoại tự nhiên."
+        "target": "Everyone smiled and talked at the classmate reunion yesterday.",
+        "vi": "Mọi người đều mỉm cười và trò chuyện rôm rả trong buổi họp lớp hôm qua."
       }
     ],
     "ageBand": "4-6"
@@ -6999,17 +6999,17 @@
     "pos": "n",
     "meaningVi": "lễ kỷ niệm / ăn mừng",
     "example": {
-      "target": "The graduation celebration lasted all evening.",
-      "vi": "Tiệc mừng tốt nghiệp kéo dài suốt buổi tối."
+      "target": "My parents hosted a happy birthday celebration for my aunt.",
+      "vi": "Bố mẹ tôi đã tổ chức một buổi tiệc sinh nhật vui vẻ cho cô tôi."
     },
     "examples": [
       {
-        "target": "The graduation celebration lasted all evening.",
-        "vi": "Tiệc mừng tốt nghiệp kéo dài suốt buổi tối."
+        "target": "My parents hosted a happy birthday celebration for my aunt.",
+        "vi": "Bố mẹ tôi đã tổ chức một buổi tiệc sinh nhật vui vẻ cho cô tôi."
       },
       {
-        "target": "You will often hear \"celebration\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"celebration\" (lễ kỷ niệm / ăn mừng) trong hội thoại tự nhiên."
+        "target": "We ordered a sweet cake for our Sunday celebration.",
+        "vi": "Chúng tôi đã đặt một chiếc bánh ngọt cho buổi tiệc mừng Chủ Nhật."
       }
     ],
     "ageBand": "4-6"
@@ -7022,17 +7022,17 @@
     "pos": "n",
     "meaningVi": "thú vui giải trí",
     "example": {
-      "target": "Gardening is a peaceful weekend pastime.",
-      "vi": "Làm vườn là thú vui cuối tuần thật bình yên."
+      "target": "Sketching in our garden is a wonderful Sunday pastime.",
+      "vi": "Vẽ ký họa ngoài vườn là một thú vui Chủ Nhật tuyệt vời."
     },
     "examples": [
       {
-        "target": "Gardening is a peaceful weekend pastime.",
-        "vi": "Làm vườn là thú vui cuối tuần thật bình yên."
+        "target": "Sketching in our garden is a wonderful Sunday pastime.",
+        "vi": "Vẽ ký họa ngoài vườn là một thú vui Chủ Nhật tuyệt vời."
       },
       {
-        "target": "You will often hear \"pastime\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"pastime\" (thú vui giải trí) trong hội thoại tự nhiên."
+        "target": "Calligraphy is a calm and wonderful pastime for my uncle.",
+        "vi": "Thư pháp là một thú vui thanh tịnh và tuyệt vời của chú tôi."
       }
     ],
     "ageBand": "4-6"
@@ -7054,8 +7054,8 @@
         "vi": "Anh ấy luyện thư pháp bút lông mỗi Chủ Nhật."
       },
       {
-        "target": "You will often hear \"calligraphy\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"calligraphy\" (nghệ thuật thư pháp) trong hội thoại tự nhiên."
+        "target": "My grandfather has a black brush for his calligraphy.",
+        "vi": "Ông nội tôi có một cây bút lông màu đen để viết thư pháp."
       }
     ],
     "ageBand": "4-6"
@@ -7077,8 +7077,8 @@
         "vi": "Giai điệu dân ca đó nghe thật da diết."
       },
       {
-        "target": "You will often hear \"melody\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"melody\" (giai điệu) trong hội thoại tự nhiên."
+        "target": "Listen to this calm melody from that cozy balcony.",
+        "vi": "Hãy lắng nghe giai điệu êm dịu này vọng từ chiếc ban công ấm cúng kia."
       }
     ],
     "ageBand": "4-6"
@@ -7091,17 +7091,17 @@
     "pos": "n",
     "meaningVi": "nhịp điệu",
     "example": {
-      "target": "Shadowing helps you catch natural speech rhythm.",
-      "vi": "Luyện nói nhại giúp bạn bắt nhịp điệu tự nhiên."
+      "target": "Please listen to the warm rhythm of this foreign sentence.",
+      "vi": "Hãy lắng nghe nhịp điệu ấm áp của câu tiếng nước ngoài này."
     },
     "examples": [
       {
-        "target": "Shadowing helps you catch natural speech rhythm.",
-        "vi": "Luyện nói nhại giúp bạn bắt nhịp điệu tự nhiên."
+        "target": "Please listen to the warm rhythm of this foreign sentence.",
+        "vi": "Hãy lắng nghe nhịp điệu ấm áp của câu tiếng nước ngoài này."
       },
       {
-        "target": "You will often hear \"rhythm\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"rhythm\" (nhịp điệu) trong hội thoại tự nhiên."
+        "target": "My son practiced the melody and rhythm for one hour.",
+        "vi": "Con trai tôi đã luyện giai điệu và nhịp điệu suốt một tiếng đồng hồ."
       }
     ],
     "ageBand": "4-6"
@@ -7123,8 +7123,8 @@
         "vi": "Bạn muốn học chơi nhạc cụ nào?"
       },
       {
-        "target": "You will often hear \"instrument\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"instrument\" (nhạc cụ) trong hội thoại tự nhiên."
+        "target": "My daughter practices her instrument in the living room.",
+        "vi": "Con gái tôi tập chơi nhạc cụ trong phòng khách."
       }
     ],
     "ageBand": "4-6"
@@ -7146,8 +7146,8 @@
         "vi": "Cô ấy thích ngồi quán cà phê ký họa kiến trúc."
       },
       {
-        "target": "We try to sketch well every single day.",
-        "vi": "Chúng tôi cố gắng phác họa thật tốt mỗi ngày."
+        "target": "I often sketch the quiet village market in my notebook.",
+        "vi": "Tôi thường vẽ ký họa khu chợ làng yên bình vào sổ tay."
       }
     ],
     "ageBand": "4-6"
@@ -7169,8 +7169,8 @@
         "vi": "Chúng tôi uống cà phê sáng ngoài ban công."
       },
       {
-        "target": "You will often hear \"balcony\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"balcony\" (ban công) trong hội thoại tự nhiên."
+        "target": "My wife and I talk on the balcony tonight.",
+        "vi": "Tối nay vợ chồng tôi trò chuyện ngoài ban công."
       }
     ],
     "ageBand": "4-6"
@@ -7192,8 +7192,8 @@
         "vi": "Nội thất gỗ tối giản làm căn phòng thoáng hơn."
       },
       {
-        "target": "You will often hear \"furniture\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"furniture\" (đồ nội thất) trong hội thoại tự nhiên."
+        "target": "Our cozy apartment has clean and affordable furniture.",
+        "vi": "Căn hộ ấm cúng của chúng tôi có đồ nội thất gọn gàng và giá phải chăng."
       }
     ],
     "ageBand": "4-6"
@@ -7206,17 +7206,17 @@
     "pos": "n",
     "meaningVi": "trang trí nội thất",
     "example": {
-      "target": "The cafe has clean Japanese-inspired decor.",
-      "vi": "Quán cà phê trang trí tối giản phong cách Nhật."
+      "target": "This cozy cafe has warm lamps and wonderful decor.",
+      "vi": "Quán cà phê ấm cúng này có đèn vàng ấm áp và trang trí nội thất tuyệt đẹp."
     },
     "examples": [
       {
-        "target": "The cafe has clean Japanese-inspired decor.",
-        "vi": "Quán cà phê trang trí tối giản phong cách Nhật."
+        "target": "This cozy cafe has warm lamps and wonderful decor.",
+        "vi": "Quán cà phê ấm cúng này có đèn vàng ấm áp và trang trí nội thất tuyệt đẹp."
       },
       {
-        "target": "You will often hear \"decor\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"decor\" (trang trí nội thất) trong hội thoại tự nhiên."
+        "target": "My aunt changed the living room decor for our reunion.",
+        "vi": "Cô tôi đã thay đổi trang trí phòng khách cho buổi đoàn tụ của chúng tôi."
       }
     ],
     "ageBand": "4-6"
@@ -7229,17 +7229,17 @@
     "pos": "n",
     "meaningVi": "hộ gia đình / việc nhà",
     "example": {
-      "target": "Everyone shares the household chores fairly.",
-      "vi": "Mọi người chia nhau việc nhà công bằng."
+      "target": "Our household has five happy residents and one cat.",
+      "vi": "Hộ gia đình chúng tôi có năm thành viên vui vẻ và một chú mèo."
     },
     "examples": [
       {
-        "target": "Everyone shares the household chores fairly.",
-        "vi": "Mọi người chia nhau việc nhà công bằng."
+        "target": "Our household has five happy residents and one cat.",
+        "vi": "Hộ gia đình chúng tôi có năm thành viên vui vẻ và một chú mèo."
       },
       {
-        "target": "You will often hear \"household\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"household\" (hộ gia đình / việc nhà) trong hội thoại tự nhiên."
+        "target": "Everyone in our household helps clean the kitchen on Saturday.",
+        "vi": "Mọi người trong nhà tôi đều phụ dọn bếp vào thứ Bảy."
       }
     ],
     "ageBand": "4-6"
@@ -7261,8 +7261,8 @@
         "vi": "Hãy trân trọng những bữa cơm ấm áp bên gia đình."
       },
       {
-        "target": "We try to cherish well every single day.",
-        "vi": "Chúng tôi cố gắng trân trọng nâng niu thật tốt mỗi ngày."
+        "target": "I cherish all our warm conversations with my grandmother.",
+        "vi": "Tôi trân trọng tất cả những cuộc trò chuyện ấm áp với bà nội."
       }
     ],
     "ageBand": "4-6"
@@ -7275,17 +7275,17 @@
     "pos": "n",
     "meaningVi": "sự gắn kết tình cảm",
     "example": {
-      "target": "Shared adventures strengthen lifelong bonds.",
-      "vi": "Những chuyến đi chung gắn kết tình bạn bền lâu."
+      "target": "My sibling and I have a warm and sincere bond.",
+      "vi": "Anh chị em tôi có một sợi dây gắn kết ấm áp và chân thành."
     },
     "examples": [
       {
-        "target": "Shared adventures strengthen lifelong bonds.",
-        "vi": "Những chuyến đi chung gắn kết tình bạn bền lâu."
+        "target": "My sibling and I have a warm and sincere bond.",
+        "vi": "Anh chị em tôi có một sợi dây gắn kết ấm áp và chân thành."
       },
       {
-        "target": "You will often hear \"bond\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"bond\" (sự gắn kết tình cảm) trong hội thoại tự nhiên."
+        "target": "A Sunday dinner can help our warm bond with relatives.",
+        "vi": "Một bữa tối Chủ Nhật giúp gắn kết tình cảm ấm áp với họ hàng."
       }
     ],
     "ageBand": "4-6"
@@ -7307,8 +7307,8 @@
         "vi": "Bạn bè tụ họp ở đây mỗi tối thứ Sáu."
       },
       {
-        "target": "We try to gather well every single day.",
-        "vi": "Chúng tôi cố gắng tụ họp sum vầy thật tốt mỗi ngày."
+        "target": "Our neighbors often gather in the garden at noon.",
+        "vi": "Hàng xóm chúng tôi thường tụ họp ngoài vườn vào giữa trưa."
       }
     ],
     "ageBand": "4-6"
@@ -7321,17 +7321,17 @@
     "pos": "n",
     "meaningVi": "thời gian rảnh rỗi",
     "example": {
-      "target": "Read novels in your leisure time.",
-      "vi": "Hãy đọc tiểu thuyết vào thời gian rảnh."
+      "target": "My uncle practices brush calligraphy in his leisure hours.",
+      "vi": "Chú tôi luyện viết thư pháp vào những giờ rảnh rỗi."
     },
     "examples": [
       {
-        "target": "Read novels in your leisure time.",
-        "vi": "Hãy đọc tiểu thuyết vào thời gian rảnh."
+        "target": "My uncle practices brush calligraphy in his leisure hours.",
+        "vi": "Chú tôi luyện viết thư pháp vào những giờ rảnh rỗi."
       },
       {
-        "target": "You will often hear \"leisure\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"leisure\" (thời gian rảnh rỗi) trong hội thoại tự nhiên."
+        "target": "We walk in the quiet garden for our Sunday leisure.",
+        "vi": "Chúng tôi đi dạo trong khu vườn yên tĩnh để thư giãn dịp Chủ Nhật."
       }
     ],
     "ageBand": "4-6"
@@ -7344,17 +7344,17 @@
     "pos": "n",
     "meaningVi": "nghề thủ công",
     "example": {
-      "target": "Local artisans preserve traditional crafts.",
-      "vi": "Các nghệ nhân gìn giữ nghề thủ công truyền thống."
+      "target": "My grandmother helps me practice this wonderful village craft.",
+      "vi": "Bà tôi giúp tôi thực hành nghề thủ công tuyệt vời này của làng."
     },
     "examples": [
       {
-        "target": "Local artisans preserve traditional crafts.",
-        "vi": "Các nghệ nhân gìn giữ nghề thủ công truyền thống."
+        "target": "My grandmother helps me practice this wonderful village craft.",
+        "vi": "Bà tôi giúp tôi thực hành nghề thủ công tuyệt vời này của làng."
       },
       {
-        "target": "You will often hear \"craft\" in natural conversation.",
-        "vi": "Bạn sẽ thường nghe từ \"craft\" (nghề thủ công) trong hội thoại tự nhiên."
+        "target": "Calligraphy is a proud native craft in this country.",
+        "vi": "Thư pháp là một nghề thủ công bản địa đáng tự hào ở đất nước này."
       }
     ],
     "ageBand": "4-6"

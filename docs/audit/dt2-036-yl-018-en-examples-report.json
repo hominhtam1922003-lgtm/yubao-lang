@@ -1,0 +1,413 @@
+{
+  "tickets": [
+    "DT2-036",
+    "YL-018"
+  ],
+  "voice": "en-US-JennyNeural",
+  "totalAudioSynthesized": 1689,
+  "whisperSeed": 202612102,
+  "whisperSampled": 120,
+  "whisperPassed": 119,
+  "whisperFailed": 1,
+  "passRatePct": 99.17,
+  "loudnessSummary": {
+    "minDbfs": -22.59,
+    "maxDbfs": -18.55,
+    "maxPeakDbfs": -1.56
+  },
+  "failedItems": [
+    {
+      "id": "en-s2-u6-56#0",
+      "stage": 2,
+      "word": "depart",
+      "text": "Does the south train depart from platform two or three?",
+      "audio": "audio/en/b974faa081c7.mp3",
+      "activeRmsDbfs": -19.32,
+      "peakDbfs": -2.2,
+      "durationSec": 2.956,
+      "whisper": {
+        "asr": "Does the self-trained depart from Platform 2 or 3?",
+        "similarity": 0.6667,
+        "ok": false,
+        "retried": true
+      }
+    }
+  ],
+  "sampleVerified": [
+    {
+      "id": "en-s1-u1-9#1",
+      "stage": 1,
+      "word": "repeat",
+      "text": "Please repeat your surname so I can write it down.",
+      "audio": "audio/en/7abbdf929be2.mp3",
+      "activeRmsDbfs": -18.65,
+      "peakDbfs": -4.74,
+      "durationSec": 2.59,
+      "whisper": {
+        "asr": "Please repeat your surname so I can write it down.",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "en-s1-u1-32#1",
+      "stage": 1,
+      "word": "everyone",
+      "text": "Everyone in our apartment greeted the punctual delivery clerk.",
+      "audio": "audio/en/c7b44c187216.mp3",
+      "activeRmsDbfs": -19.38,
+      "peakDbfs": -1.97,
+      "durationSec": 3.333,
+      "whisper": {
+        "asr": "Everyone in our apartment greeted the punctual delivery clerk.",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "en-s1-u2-b35#1",
+      "stage": 1,
+      "word": "gratuity",
+      "text": "My parents will tip a generous gratuity to that kind waiter.",
+      "audio": "audio/en/cde814fb8025.mp3",
+      "activeRmsDbfs": -19.24,
+      "peakDbfs": -2.08,
+      "durationSec": 3.311,
+      "whisper": {
+        "asr": "My parents will tip a generous gratuity to that kind waiter.",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "en-s1-u4-55#0",
+      "stage": 1,
+      "word": "save",
+      "text": "My parents save for a cozy apartment in the city.",
+      "audio": "audio/en/36f11486e0f0.mp3",
+      "activeRmsDbfs": -18.69,
+      "peakDbfs": -2.14,
+      "durationSec": 2.75,
+      "whisper": {
+        "asr": "My parents saved for a cozy apartment in the city.",
+        "similarity": 0.9,
+        "ok": true
+      }
+    },
+    {
+      "id": "en-s1-u2-17#1",
+      "stage": 1,
+      "word": "orange",
+      "text": "These sweet oranges from the village market are on sale.",
+      "audio": "audio/en/c11f76aaf56f.mp3",
+      "activeRmsDbfs": -18.65,
+      "peakDbfs": -3.85,
+      "durationSec": 2.854,
+      "whisper": {
+        "asr": "These sweet oranges from the village market are on sale.",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "en-s1-u3-b49#1",
+      "stage": 1,
+      "word": "delivery",
+      "text": "Our supermarket delivery has fresh butter, cheese, and eggs.",
+      "audio": "audio/en/d913717c359e.mp3",
+      "activeRmsDbfs": -19.42,
+      "peakDbfs": -2.46,
+      "durationSec": 3.842,
+      "whisper": {
+        "asr": "Our supermarket delivery has fresh butter, cheese, and eggs.",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "en-s1-u2-45#1",
+      "stage": 1,
+      "word": "taste",
+      "text": "This warm chicken soup tastes savory and not too salty.",
+      "audio": "audio/en/2277b3c53a80.mp3",
+      "activeRmsDbfs": -19.5,
+      "peakDbfs": -2.31,
+      "durationSec": 3.294,
+      "whisper": {
+        "asr": "This warm chicken soup tastes savory and not too salty.",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "en-s1-u3-b45#0",
+      "stage": 1,
+      "word": "cashier",
+      "text": "The cashier smiled and welcomed all customers at the store.",
+      "audio": "audio/en/bfee8058b56c.mp3",
+      "activeRmsDbfs": -19.11,
+      "peakDbfs": -2.44,
+      "durationSec": 3.266,
+      "whisper": {
+        "asr": "The cashier smiled and welcomed all customers at the store.",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "en-s1-u4-40#1",
+      "stage": 1,
+      "word": "store",
+      "text": "This village store has fresh fruit and snacks.",
+      "audio": "audio/en/ea2a915bf73b.mp3",
+      "activeRmsDbfs": -20.76,
+      "peakDbfs": -2.29,
+      "durationSec": 2.588,
+      "whisper": {
+        "asr": "This village store has fresh fruit and snacks.",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "en-s1-u2-20#1",
+      "stage": 1,
+      "word": "tomato",
+      "text": "The red tomatoes in our garden are very sweet.",
+      "audio": "audio/en/4492cafc66ea.mp3",
+      "activeRmsDbfs": -18.86,
+      "peakDbfs": -2.5,
+      "durationSec": 2.654,
+      "whisper": {
+        "asr": "The red tomatoes in our garden are very sweet.",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "en-s1-u3-50#1",
+      "stage": 1,
+      "word": "often",
+      "text": "My cousins often gather at our house for dinner.",
+      "audio": "audio/en/45f364838ed9.mp3",
+      "activeRmsDbfs": -18.64,
+      "peakDbfs": -2.87,
+      "durationSec": 2.579,
+      "whisper": {
+        "asr": "My cousins often gather at our house for dinner.",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "en-s1-u2-29#1",
+      "stage": 1,
+      "word": "bitter",
+      "text": "That hot beverage tastes very bitter, so try some cream.",
+      "audio": "audio/en/28a6a67ba44d.mp3",
+      "activeRmsDbfs": -18.65,
+      "peakDbfs": -2.75,
+      "durationSec": 3.579,
+      "whisper": {
+        "asr": "That hot beverage tastes very bitter, so try some cream",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "en-s1-u3-18#1",
+      "stage": 1,
+      "word": "bathroom",
+      "text": "The clean bathroom has a mirror and a warm shower.",
+      "audio": "audio/en/245c474364cb.mp3",
+      "activeRmsDbfs": -18.63,
+      "peakDbfs": -2.25,
+      "durationSec": 2.698,
+      "whisper": {
+        "asr": "The clean bathroom has a mirror and a warm shower.",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "en-s1-u1-34#1",
+      "stage": 1,
+      "word": "nobody",
+      "text": "Nobody was in the classroom at noon on Wednesday.",
+      "audio": "audio/en/2e5ddb8084f9.mp3",
+      "activeRmsDbfs": -18.7,
+      "peakDbfs": -2.44,
+      "durationSec": 2.662,
+      "whisper": {
+        "asr": "Nobody was in the classroom at noon on Wednesday.",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "en-s1-u2-23#1",
+      "stage": 1,
+      "word": "garlic",
+      "text": "The warm kitchen has a wonderful aroma of fresh garlic.",
+      "audio": "audio/en/347328db2228.mp3",
+      "activeRmsDbfs": -18.65,
+      "peakDbfs": -3.36,
+      "durationSec": 3.347,
+      "whisper": {
+        "asr": "The warm kitchen has a wonderful aroma of fresh garlic.",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "en-s1-u4-b77#1",
+      "stage": 1,
+      "word": "decor",
+      "text": "My aunt changed the living room decor for our reunion.",
+      "audio": "audio/en/b6f7a3b3e727.mp3",
+      "activeRmsDbfs": -18.62,
+      "peakDbfs": -2.81,
+      "durationSec": 2.827,
+      "whisper": {
+        "asr": "My ad changed the living room decor for our reunion.",
+        "similarity": 0.9,
+        "ok": true
+      }
+    },
+    {
+      "id": "en-s1-u3-4#1",
+      "stage": 1,
+      "word": "son",
+      "text": "Our curious son practices calligraphy in his bedroom.",
+      "audio": "audio/en/f2d2ccbd4c02.mp3",
+      "activeRmsDbfs": -20.78,
+      "peakDbfs": -2.18,
+      "durationSec": 3.085,
+      "whisper": {
+        "asr": "Our curious son practices calligraphy in his bedroom.",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "en-s1-u3-b53#1",
+      "stage": 1,
+      "word": "expense",
+      "text": "Our household has many expenses in one month.",
+      "audio": "audio/en/7433e8eb68da.mp3",
+      "activeRmsDbfs": -20.86,
+      "peakDbfs": -2.0,
+      "durationSec": 2.643,
+      "whisper": {
+        "asr": "Our household has many expenses in one month.",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "en-s1-u1-41#1",
+      "stage": 1,
+      "word": "homework",
+      "text": "My son usually writes his homework in the living room.",
+      "audio": "audio/en/1804a4b9d5bd.mp3",
+      "activeRmsDbfs": -18.65,
+      "peakDbfs": -3.51,
+      "durationSec": 2.883,
+      "whisper": {
+        "asr": "My son usually writes his homework in the living room.",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "en-s1-u2-43#1",
+      "stage": 1,
+      "word": "order",
+      "text": "We usually order takeaway dinner from that store on Fridays.",
+      "audio": "audio/en/3f92b345ab1e.mp3",
+      "activeRmsDbfs": -18.65,
+      "peakDbfs": -2.54,
+      "durationSec": 3.4,
+      "whisper": {
+        "asr": "We usually order takeaway dinner from that store on Fridays.",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "en-s1-u4-21#1",
+      "stage": 1,
+      "word": "t-shirt",
+      "text": "Can I try on this yellow t-shirt at the store?",
+      "audio": "audio/en/9ec3dedf01d4.mp3",
+      "activeRmsDbfs": -18.66,
+      "peakDbfs": -3.2,
+      "durationSec": 2.298,
+      "whisper": {
+        "asr": "Can I try on this yellow t-shirt at the store?",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "en-s1-u4-4#1",
+      "stage": 1,
+      "word": "Thursday",
+      "text": "Can you help me clean the balcony on Thursday?",
+      "audio": "audio/en/e22fbb1e54c3.mp3",
+      "activeRmsDbfs": -18.71,
+      "peakDbfs": -4.66,
+      "durationSec": 2.188,
+      "whisper": {
+        "asr": "Can you help me clean the balcony on Thursday?",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "en-s1-u1-18#1",
+      "stage": 1,
+      "word": "spell",
+      "text": "Could you spell your hometown for the clerk, please?",
+      "audio": "audio/en/8bc426daf5c5.mp3",
+      "activeRmsDbfs": -18.74,
+      "peakDbfs": -4.23,
+      "durationSec": 2.57,
+      "whisper": {
+        "asr": "Could you spell your hometown for the clerk, please?",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "en-s1-u2-b41#1",
+      "stage": 1,
+      "word": "buffet",
+      "text": "This restaurant has a wonderful vegetarian buffet on Sunday.",
+      "audio": "audio/en/cf6dac853447.mp3",
+      "activeRmsDbfs": -20.64,
+      "peakDbfs": -2.27,
+      "durationSec": 3.526,
+      "whisper": {
+        "asr": "This restaurant has a wonderful vegetarian buffet on Sunday.",
+        "similarity": 1.0,
+        "ok": true
+      }
+    },
+    {
+      "id": "en-s1-u1-29#1",
+      "stage": 1,
+      "word": "later",
+      "text": "I will call my cousin later on Saturday.",
+      "audio": "audio/en/a3a976b151b7.mp3",
+      "activeRmsDbfs": -18.65,
+      "peakDbfs": -2.7,
+      "durationSec": 2.302,
+      "whisper": {
+        "asr": "I will call my cousin later on Saturday.",
+        "similarity": 1.0,
+        "ok": true
+      }
+    }
+  ]
+}

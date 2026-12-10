@@ -65,6 +65,8 @@ import {
   verifyZhCardExamplePinyinPair,
   checkZhExampleStageCoverage,
   verifyZhExampleSentenceStageLeak,
+  checkEnExampleQualityGate,
+  verifyEnExampleSentenceQuality,
   verifyZhFunctionWordStageCeiling,
   verifyZhReadingStageCoverageEntry,
   verifyJaSentenceReading,
@@ -1321,5 +1323,22 @@ describe('Audio Workstream Gates — DT2-051, DT2-040/YL-037, DT2-013, 5-Layer G
     const unk = verifyZhExampleSentenceStageLeak('汤姆去北京。', 1, wordStage, allowedS1);
     expect(unk.ok).toBe(false);
     expect(unk.unknownTokens.length).toBeGreaterThan(0);
+  }, 15_000);
+
+  it('Tab C (DT2-036 + YL-018): 2.628/2.628 câu ví dụ EN sạch 0/8 khung khuôn mẫu, 0 nhãn B2, 0 rò rỉ stage sau, >= 2.000 surrounding types & gieo lỗi bị chặn cứng', () => {
+    const res = checkEnExampleQualityGate({ root: ROOT });
+    expect(res.ok).toBe(true);
+    expect(res.checked).toBe(2628);
+    expect(res.templateViolations).toBe(0);
+    expect(res.stageLeakViolations).toBe(0);
+    expect(res.uniqueSurroundingTypes).toBeGreaterThanOrEqual(2500);
+    expect(res.errors).toEqual([]);
+
+    // Gieo thử 1 câu khuôn cũ, 1 câu nhãn B2, và 1 câu Stage 1 chứa từ Stage 4 -> cổng PHẢI đỏ
+    const ws = new Map([['book', 1], ['read', 1], ['corroborate', 4]]);
+    const al = new Set(['book', 'read']);
+    expect(verifyEnExampleSentenceQuality('You will often hear "book" in natural conversation.', 1, ws, al).ok).toBe(false);
+    expect(verifyEnExampleSentenceQuality('You can apply "book" naturally in B2 discussions.', 1, ws, al).ok).toBe(false);
+    expect(verifyEnExampleSentenceQuality('We read a book to corroborate this.', 1, ws, al).ok).toBe(false);
   }, 15_000);
 });
