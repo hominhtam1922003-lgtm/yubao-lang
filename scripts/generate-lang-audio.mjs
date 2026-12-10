@@ -8,6 +8,7 @@
  * Lưu ý YL-049: kênh Edge TTS không chính thức ĐÃ ĐÓNG BĂNG cho bản phát hành.
  * Mọi đợt sinh chính thức phải dùng Azure F0 (ZH) / Google Neural2 (EN/JA) và đi qua cổng kiểm 5 lớp (`scripts/audio-qa-gate.mjs`).
  */
+import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -757,6 +758,10 @@ async function main() {
     console.error('Mode hợp lệ: --plan | zh | en-core | ja-core | en | ja');
     process.exit(1);
   }
+  // Khoá gốc YL-036: Tự động đồng bộ docs/build-profile.json & README.md ngay sau mọi đợt sinh/cập nhật audio
+  execFileSync(process.execPath, [path.resolve(DEFAULT_ROOT, 'scripts/verify-build-profile.mjs'), '--sync'], {
+    stdio: 'inherit',
+  });
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

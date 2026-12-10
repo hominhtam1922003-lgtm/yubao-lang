@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "audioMp3Total": 18177,
+  "audioMp3Total": 18223,
   "audioByLang": {
     "zh": 8408,
-    "en": 4616,
-    "ja": 5113,
+    "en": 4654,
+    "ja": 5121,
     "other": 40
   },
   "strokeFilesTotal": 1590,
@@ -13,8 +13,8 @@
     "zhMain": 1315,
     "zhTracks": 335,
     "zhTotal": 1650,
-    "en": 1314,
+    "en": 1327,
     "ja": 1360,
-    "total": 4324
+    "total": 4337
   }
 }
