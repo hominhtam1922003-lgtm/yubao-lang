@@ -81,6 +81,9 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
     let qIdx = 0;
     let qScore = 0;
     let qAns: { picked: string; ok: boolean } | null = null;
+    // Cụm N (94): Sai lần 1 đánh dấu đỏ & loại phương án sai, CHO CHỌN LẠI thay vì lộ đáp án ngay
+    let qEliminated: string[] = [];
+    let qRetryHint = '';
     let qDone = false;
 
     const refreshIpaForAccent = (nextAccent: EnglishAccent) => {
@@ -586,6 +589,9 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
     let qIdx = 0;
     let qScore = 0;
     let qAns: { picked: string; ok: boolean } | null = null;
+    // Cụm N (94): Sai lần 1 đánh dấu đỏ & loại phương án sai, CHO CHỌN LẠI thay vì lộ đáp án ngay
+    let qEliminated: string[] = [];
+    let qRetryHint = '';
     let qDone = false;
 
     // YL-154(d): Drill "Độ dài là nghĩa" (trường âm ー & âm ngắt っ + mora rhythm + Shadowing waveform)
@@ -745,15 +751,23 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
               <button type="button" class="btn btn-sm btn-listen" data-kana-speak="${escapeHtml(cur.kana)}" style="margin-bottom:18px;">Nghe âm đọc</button>
               <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
                 ${opts
-                  .map(
-                    (o) => `
-                    <button type="button" class="yw-match-card ${qAns && o.romaji === cur.romaji ? 'is-correct' : qAns && qAns.picked === o.romaji && !qAns.ok ? 'is-wrong' : ''}" data-kana-qpick="${escapeHtml(o.romaji)}" ${qAns ? 'disabled' : ''}>
+                  .map((o) => {
+                    const isElim = qEliminated.includes(o.romaji);
+                    const isRight = Boolean(qAns && o.romaji === cur.romaji);
+                    const isWrong = isElim || Boolean(qAns && qAns.picked === o.romaji && !qAns.ok);
+                    return `
+                    <button type="button" class="yw-match-card ${isRight ? 'is-correct' : isWrong ? 'is-wrong' : ''}" data-kana-qpick="${escapeHtml(o.romaji)}" ${isElim ? 'data-kana-eliminated="1"' : ''} ${qAns || isElim ? 'disabled' : ''}>
                       <span class="romaji-text" style="font-size:22px;font-weight:700;">${escapeHtml(o.romaji)}</span>
                     </button>
-                  `,
-                  )
+                  `;
+                  })
                   .join('')}
               </div>
+              ${
+                qRetryHint && !qAns
+                  ? `<div data-kana-retry-hint role="status" style="margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--ac-gold-soft);border:1.5px solid var(--ac-gold);color:var(--ac-ink);font-size:13.5px;font-weight:700;">${escapeHtml(qRetryHint)}</div>`
+                  : ''
+              }
               ${
                 qAns
                   ? `<div style="margin-top:16px;padding:12px 14px;border-radius:14px;background:${qAns.ok ? 'var(--ac-brand-soft)' : 'var(--ac-err-soft)'};display:flex;justify-content:space-between;align-items:center;">
@@ -920,15 +934,27 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
         b.addEventListener('click', () => {
           if (qAns) return;
           const picked = b.dataset.kanaQpick ?? '';
+          if (qEliminated.includes(picked)) return;
           const ok = picked === quizItems[qIdx].romaji;
           if (ok) {
-            qScore += 1;
+            if (qEliminated.length === 0) qScore += 1;
             markLangSymbolMastered('ja', quizItems[qIdx].kana);
             audioService.playSfx('ok');
-          } else {
-            audioService.playSfx('err');
+            qRetryHint = '';
+            qAns = { picked, ok: true };
+            renderKana();
+            return;
           }
-          qAns = { picked, ok };
+          audioService.playSfx('err');
+          qEliminated = [...qEliminated, picked];
+          // Cho chọn lại lần 1 mà chưa lộ đáp án; sai lần 2 mới hiện đáp án đúng
+          if (qEliminated.length < 2) {
+            qRetryHint = `Chưa đúng ("${picked}") — bạn nghe lại âm đọc và thử chọn lại nhé!`;
+            renderKana();
+            return;
+          }
+          qRetryHint = '';
+          qAns = { picked, ok: false };
           renderKana();
         });
       });
@@ -947,12 +973,17 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
         }
         qIdx += 1;
         qAns = null;
+        qEliminated = [];
+        qRetryHint = '';
         renderKana();
       });
       body.querySelector('[data-kana-restart]')?.addEventListener('click', () => {
         quizItems = shuffleWithSeed(allKana, Date.now() % 1000).slice(0, 10);
         qIdx = 0;
         qScore = 0;
+        qAns = null;
+        qEliminated = [];
+        qRetryHint = '';
         qAns = null;
         qDone = false;
         renderKana();

@@ -170,14 +170,14 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
   const lang: ActiveLanguage = forcedLang ?? settings.activeLang ?? 'zh';
   const ageBand = resolveEffectiveAgeBand(settings);
   const backHref = lang === 'zh' ? '#/path' : `#/${lang}/path`;
-  const accent = lang === 'zh' ? '#0F766E' : lang === 'en' ? '#2563EB' : '#BE123C';
-
+  // Cụm N (96): Không dùng màu đỏ cho thanh tiến độ/thời gian thi thử Nhật ở trạng thái bình thường (chỉ chuyển đỏ khi sắp hết giờ <= 60s)
+  const accent = lang === 'zh' ? '#0F766E' : lang === 'en' ? '#2563EB' : '#7C3AED';
   const stageUnlock = getStageUnlockStatus(lang, settings, progress);
   let phase: 'setup' | 'exam' | 'result' = 'setup';
   // Cụm L (82): Khi đang làm bài kiểm tra tổng hợp (`phase === 'exam'`), bấm X phải hỏi xác nhận tránh mất bài
   const shell = renderFocusShell({
     root,
-    progressPct: 100,
+    progressPct: 0,
     accentVar: accent,
     backHref,
     labelRight: 'Kiểm tra',
@@ -396,7 +396,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
             detailVi: `Đã trả lời ${savedDraft.answers.length}/${savedDraft.questionSnapshot.length} câu · còn ${Math.floor(savedDraft.secLeft / 60)}:${String(savedDraft.secLeft % 60).padStart(2, '0')} (giữ nguyên đồng hồ còn lại).`,
           })
         : '';
-      shell.setProgress(100, '8:00');
+      shell.setProgress(0, '8:00');
       shell.body.innerHTML = `
         <section class="clay-card" style="padding:30px 26px;max-width:600px;margin:12px auto 0;text-align:center;">
           ${draftBannerHtml}

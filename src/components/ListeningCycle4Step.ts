@@ -20,6 +20,8 @@ export interface ListeningCycleState {
   replayCompleted: boolean;
   /** Ngoại lệ trợ năng nghe kém (YL-130): mở thẳng transcript và bỏ khoá nghe mù. */
   deafAssistMode: boolean;
+  /** Cụm N (79): Ghi nhận bước phản hồi có đạt hay chưa để KHÔNG tick xanh ✓ khi chép sai. */
+  dictationPassed?: boolean;
 }
 
 /**
@@ -45,24 +47,32 @@ export function renderListeningCycleStepperHtml(state: ListeningCycleState): str
   return `
     <div data-listening-cycle-stepper="${state.step}" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
       ${STEP_META.map((s) => {
-        const isDone = s.idx < activeOrder || (s.key === 'replay' && state.replayCompleted);
+        const dictationFailed = s.key === 'dictation' && state.dictationPassed === false;
+        const isDone = !dictationFailed && (s.idx < activeOrder || (s.key === 'replay' && state.replayCompleted));
         const isCurrent = s.idx === activeOrder;
-        const bg = isCurrent
-          ? 'var(--ac-sky-soft, #E0F2FE)'
-          : isDone
-            ? 'var(--ac-brand-soft)'
-            : 'var(--ac-bg-soft)';
-        const border = isCurrent
-          ? 'var(--ac-sky, #0284C7)'
-          : isDone
-            ? 'var(--ac-brand)'
-            : 'var(--ac-border)';
-        const color = isCurrent
-          ? 'var(--ac-sky-deep, #0369A1)'
-          : isDone
-            ? 'var(--ac-brand-text)'
-            : 'var(--ac-muted)';
-        return `<span data-lc-step="${s.key}" data-lc-step-state="${isCurrent ? 'active' : isDone ? 'done' : 'pending'}" style="padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:800;background:${bg};border:1.5px solid ${border};color:${color};">${s.label}${isDone ? ' ✓' : ''}</span>`;
+        const bg = dictationFailed
+          ? 'var(--ac-err-soft)'
+          : isCurrent
+            ? 'var(--ac-sky-soft, #E0F2FE)'
+            : isDone
+              ? 'var(--ac-brand-soft)'
+              : 'var(--ac-bg-soft)';
+        const border = dictationFailed
+          ? 'var(--ac-err)'
+          : isCurrent
+            ? 'var(--ac-sky, #0284C7)'
+            : isDone
+              ? 'var(--ac-brand)'
+              : 'var(--ac-border)';
+        const color = dictationFailed
+          ? 'var(--ac-err-deep)'
+          : isCurrent
+            ? 'var(--ac-sky-deep, #0369A1)'
+            : isDone
+              ? 'var(--ac-brand-text)'
+              : 'var(--ac-muted)';
+        const stepState = dictationFailed ? 'failed' : isCurrent ? 'active' : isDone ? 'done' : 'pending';
+        return `<span data-lc-step="${s.key}" data-lc-step-state="${stepState}" style="padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:800;background:${bg};border:1.5px solid ${border};color:${color};">${s.label}${dictationFailed ? ' (Chưa đạt)' : isDone ? ' ✓' : ''}</span>`;
       }).join('')}
     </div>
   `;
@@ -155,7 +165,12 @@ export function computeListeningDiff(
 }
 
 export function renderListeningDiffHtml(diff: ListeningDiffSummary): string {
+  const total = Math.max(1, diff.okCount + diff.wrongCount + diff.missingCount);
+  const accPct = Math.round((diff.okCount / total) * 100);
   return `
+    <div data-lc-accuracy-pct style="margin-top:8px;font-size:13px;font-weight:800;color:${diff.ok ? 'var(--ac-brand-text)' : 'var(--ac-err-deep)'};">
+      ${diff.ok ? `✓ Chính xác ${accPct}% (${diff.okCount}/${total})` : `Chưa đạt · Độ chính xác: ${accPct}% (${diff.okCount}/${total} khớp)`}
+    </div>
     <div data-lc-diff-tokens style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0;">
       ${diff.tokens
         .map((t) => {
@@ -375,9 +390,57 @@ export function mountListeningCycle4Step(
 
     submitBtn?.addEventListener('click', () => {
       if (!userAnswer.trim()) return;
-      const expectedPyNorm = opts.acceptedPinyinAnswer ? normalizePinyinCompact(opts.acceptedPinyinAnswer) : '';
+      const expectedPyRaw = opts.acceptedPinyinAnswer || opts.readingOrPinyin || '';
+      const expectedPyNorm = expectedPyRaw ? normalizePinyinCompact(expectedPyRaw) : '';
       const userPyNorm = normalizePinyinCompact(userAnswer);
-      if (expectedPyNorm && userPyNorm === expectedPyNorm) {
+      const userHasHanzi = /[\u4E00-\u9FFF]/.test(userAnswer);
+      // Cụm N (79): Khi người học gõ Pinyin Latin cho bài tiếng Trung, đối chiếu theo âm tiết Pinyin thay vì so ký tự Latin với chữ Hán!
+      if (opts.lang === 'zh' && !userHasHanzi && expectedPyRaw) {
+        if (expectedPyNorm && userPyNorm === expectedPyNorm) {
+          diffSummary = {
+            ok: true,
+            tokens: [{ text: opts.expectedTarget, status: 'ok' }],
+            okCount: 1,
+            wrongCount: 0,
+            missingCount: 0,
+          };
+        } else {
+          const expSyllables = expectedPyRaw
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9\s]/g, ' ')
+            .split(/\s+/)
+            .filter(Boolean);
+          const gotSyllables = userAnswer
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-z0-9\s]/g, ' ')
+            .split(/\s+/)
+            .filter(Boolean);
+          const tokens: ListeningDiffToken[] = expSyllables.map((expTok, i) => {
+            const gotTok = gotSyllables[i];
+            if (!gotTok) return { text: expTok, status: 'missing', expected: expTok };
+            const normExp = expTok.replace(/[1-5]/g, '');
+            const normGot = gotTok.replace(/[1-5]/g, '');
+            if (gotTok === expTok || (normGot && normGot === normExp)) {
+              return { text: gotTok, status: 'ok' };
+            }
+            return { text: gotTok, status: 'wrong', expected: expTok };
+          });
+          const okCount = tokens.filter((t) => t.status === 'ok').length;
+          const wrongCount = tokens.filter((t) => t.status === 'wrong').length;
+          const missingCount = tokens.filter((t) => t.status === 'missing').length;
+          diffSummary = {
+            ok: wrongCount === 0 && missingCount === 0 && okCount > 0,
+            tokens,
+            okCount,
+            wrongCount,
+            missingCount,
+          };
+        }
+      } else if (expectedPyNorm && userPyNorm === expectedPyNorm) {
         diffSummary = {
           ok: true,
           tokens: [{ text: opts.expectedTarget, status: 'ok' }],
@@ -388,6 +451,7 @@ export function mountListeningCycle4Step(
       } else {
         diffSummary = computeListeningDiff(opts.lang, userAnswer, opts.expectedTarget);
       }
+      state.dictationPassed = diffSummary.ok;
       state.step = 'replay';
       render();
     });

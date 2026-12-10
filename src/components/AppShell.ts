@@ -994,13 +994,18 @@ export function renderFocusShell(opts: {
       const warnMsg =
         opts.confirmExitMessageVi ??
         'Bạn đang làm dở bài học — nếu thoát lúc này, điểm XP của bài chưa hoàn thành sẽ chưa được cộng.';
+      const isPreschoolStage = Boolean(opts.root.querySelector('.yw-study-stage.is-age-4-6'));
+      // Cụm N (95): Nút trong popup thoát bài của mầm non (4–6 tuổi) phải đủ lớn (>= 76px) dễ chạm
+      const btnSizeStyle = isPreschoolStage
+        ? 'min-height:76px;min-width:150px;font-size:17px;padding:14px 20px;flex:1;'
+        : '';
       modal.innerHTML = `
         <div class="yw-guidebook-dialog" style="max-width:440px;">
           <h3 style="margin:0 0 8px;font-size:18px;font-weight:800;color:var(--ac-ink);">Thoát bài học đang làm dở?</h3>
           <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);line-height:1.55;">${escapeHtml(warnMsg)}</p>
           <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
-            <button type="button" class="btn btn-sm btn-comm" data-exit-stay>Ở lại học tiếp</button>
-            <button type="button" class="btn btn-sm btn-soft" data-exit-leave style="color:var(--ac-err);">Thoát về Lộ trình</button>
+            <button type="button" class="btn ${isPreschoolStage ? '' : 'btn-sm'} btn-comm" data-exit-stay style="${btnSizeStyle}">Ở lại học tiếp</button>
+            <button type="button" class="btn ${isPreschoolStage ? '' : 'btn-sm'} btn-soft" data-exit-leave style="color:var(--ac-err);${btnSizeStyle}">Thoát về Lộ trình</button>
           </div>
         </div>
       `;

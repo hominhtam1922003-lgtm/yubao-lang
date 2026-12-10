@@ -173,7 +173,7 @@ export function openAuthModal(opts?: AuthModalOptions): void {
     modalClosed = true;
     closeAuthModal();
   };
-  const EMAIL_FORMAT_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const EMAIL_FORMAT_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   // Điều 11 NĐ 13/2023/NĐ-CP & COPPA YL-140: bất biến chống tick sẵn — LUÔN khởi tạo false mỗi lần mở modal.
   let consentChecked = false;
   const requiresParentalConsent = Boolean(opts?.isParentalAccountSetup);
@@ -258,10 +258,16 @@ export function openAuthModal(opts?: AuthModalOptions): void {
                       : ''
                   }
                   <input type="email" data-em-email value="${escapeHtml(emailDraft)}" placeholder="Địa chỉ email" style="width:100%;box-sizing:border-box;padding:10px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:14.5px;font-weight:600;" />
+                  <div data-em-email-hint role="alert" style="display:${emailDraft.trim() && !EMAIL_FORMAT_RE.test(emailDraft.trim()) ? 'block' : 'none'};font-size:12px;font-weight:700;color:var(--ac-err-deep);margin-top:-6px;">Địa chỉ email chưa đúng định dạng (ví dụ: ten@gmail.com).</div>
                   <div style="display:flex;gap:6px;">
                     <input type="${showPass ? 'text' : 'password'}" data-em-pass value="${escapeHtml(passDraft)}" placeholder="${emailMode === 'signup' ? 'Mật khẩu (≥ 8 ký tự, gồm chữ & số)' : 'Mật khẩu của bạn'}" style="flex:1;box-sizing:border-box;padding:10px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:14.5px;font-weight:600;" />
                     <button type="button" class="btn btn-sm btn-soft" data-em-toggle-pass style="padding:8px 12px;">${showPass ? 'Ẩn' : 'Hiện'}</button>
                   </div>
+                  <div data-em-pass-hint role="alert" style="display:${passDraft && ((emailMode === 'signup' && !validateSignupPassword(passDraft).ok) || (emailMode === 'login' && passDraft.length < 6)) ? 'block' : 'none'};font-size:12px;font-weight:700;color:var(--ac-err-deep);margin-top:-6px;">${
+                    emailMode === 'signup'
+                      ? escapeHtml(validateSignupPassword(passDraft).errorVi ?? 'Mật khẩu cần tối thiểu 8 ký tự, gồm chữ và số.')
+                      : 'Mật khẩu cần tối thiểu 6 ký tự.'
+                  }</div>
                   <div data-auth-email-info style="padding:9px 11px;border-radius:10px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:12px;color:var(--ac-ink-2);line-height:1.5;">
                     <strong>Đăng nhập Email &amp; Bảo mật dữ liệu:</strong> Bạn có thể dùng mật khẩu hoặc nhận <strong>mã/liên kết khôi phục qua email không cần nhớ mật khẩu</strong> (mã/liên kết hết hạn sau <strong>10 phút</strong>). Yubao chỉ dùng email để sao lưu tiến độ học, không bán dữ liệu và cho phép xoá tài khoản vĩnh viễn bất kỳ lúc nào trong Hồ sơ.
                   </div>
@@ -404,6 +410,34 @@ export function openAuthModal(opts?: AuthModalOptions): void {
         statusMsg = resolved.messageVi;
         statusCode = resolved.code;
         render();
+      }
+    });
+
+    // Cụm N (84): Kiểm tra định dạng email & độ dài mật khẩu trực tiếp ngay khi nhập trên giao diện
+    const emEmailInput = backdrop.querySelector<HTMLInputElement>('[data-em-email]');
+    const emEmailHint = backdrop.querySelector<HTMLElement>('[data-em-email-hint]');
+    emEmailInput?.addEventListener('input', () => {
+      emailDraft = emEmailInput.value;
+      if (emEmailHint) {
+        const trimmed = emailDraft.trim();
+        emEmailHint.style.display = trimmed && !EMAIL_FORMAT_RE.test(trimmed) ? 'block' : 'none';
+      }
+    });
+    const emPassInput = backdrop.querySelector<HTMLInputElement>('[data-em-pass]');
+    const emPassHint = backdrop.querySelector<HTMLElement>('[data-em-pass-hint]');
+    emPassInput?.addEventListener('input', () => {
+      passDraft = emPassInput.value;
+      if (emPassHint) {
+        if (!passDraft) {
+          emPassHint.style.display = 'none';
+        } else if (emailMode === 'signup') {
+          const chk = validateSignupPassword(passDraft);
+          emPassHint.textContent = chk.errorVi ?? 'Mật khẩu cần tối thiểu 8 ký tự, gồm chữ và số.';
+          emPassHint.style.display = chk.ok ? 'none' : 'block';
+        } else {
+          emPassHint.textContent = 'Mật khẩu cần tối thiểu 6 ký tự.';
+          emPassHint.style.display = passDraft.length < 6 ? 'block' : 'none';
+        }
       }
     });
 

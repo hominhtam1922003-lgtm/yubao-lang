@@ -894,8 +894,12 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       const val = sanitizeLearnerName(raw);
       await saveSettings({ learnerName: val });
       settings.learnerName = val;
+      // Cụm N (83): Nếu tên bị cắt gọn hoặc loại bỏ ký tự đặc biệt so với chuỗi người dùng gõ, thông báo rõ thay vì cắt im lặng
+      const wasModified = val !== raw.replace(/\s+/g, ' ').trim();
       nameNoticeIsErr = false;
-      nameNotice = `Đã cập nhật tên hiển thị thành "${val}".`;
+      nameNotice = wasModified
+        ? `Tên hiển thị đã được chuẩn hoá thành "${val}" (tối đa 40 ký tự, không chứa ký tự đặc biệt).`
+        : `Đã cập nhật tên hiển thị thành "${val}".`;
       syncNotice = nameNotice;
       render();
     });

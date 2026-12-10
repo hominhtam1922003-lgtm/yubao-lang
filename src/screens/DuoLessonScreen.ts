@@ -1460,11 +1460,15 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           })()}
         </div>
 
-        ${renderPostLessonSyncPromptHtml({
-          xp: Math.max(progress.xp, totalXp),
-          isSignedIn: !isGuestMode(),
-          authBtnAttr: 'data-duo-guest-auth',
-        })}
+        ${
+          !isPreschool
+            ? renderPostLessonSyncPromptHtml({
+                xp: Math.max(progress.xp, totalXp),
+                isSignedIn: !isGuestMode(),
+                authBtnAttr: 'data-duo-guest-auth',
+              })
+            : ''
+        }
 
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;">
           ${
@@ -1474,7 +1478,11 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
               : ''
           }
           <a href="${escapeHtml(nextSubHref)}" class="btn btn-comm" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;display:inline-flex;align-items:center;"` : ''}>${escapeHtml(nextSubLabel)}</a>
-          <a href="#/path" class="btn btn-soft" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;display:inline-flex;align-items:center;"` : ''}>Về Lộ trình</a>
+          ${
+            nextSubHref !== '#/path'
+              ? `<a href="#/path" class="btn btn-soft" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;display:inline-flex;align-items:center;"` : ''}>Về Lộ trình</a>`
+              : ''
+          }
           ${
             !isPreschool
               ? `<button type="button" class="btn btn-soft" data-duo-toggle-review>
@@ -2831,7 +2839,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         finishQuestion(graded.ok, q, graded.typoNotice ?? q.explainVi, raw);
       } else {
         const raw = useKeyboardMode ? typedAnswer : wbChosen.map((t) => t.text).join('');
-        const graded = gradeChineseInput(raw, q.answer, q.sentencePinyin);
+        const graded = gradeChineseInput(raw, q.answer, q.sentencePinyin, { acceptCitationTones: true });
         finishQuestion(graded.ok, q, graded.note ?? q.explainVi, raw, {
           diagTag: graded.diagTag,
           diagCode: graded.diagCode,
@@ -3200,7 +3208,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
             const g = gradeVietnameseInput(raw, q.sentenceVi ?? q.answer);
             finishQuestion(g.ok, q, g.typoNotice ?? q.explainVi, raw);
           } else {
-            const g = gradeChineseInput(raw, q.answer, q.sentencePinyin);
+            const g = gradeChineseInput(raw, q.answer, q.sentencePinyin, { acceptCitationTones: true });
             finishQuestion(g.ok, q, g.note ?? q.explainVi, raw, {
               diagTag: g.diagTag,
               diagCode: g.diagCode,

@@ -5,6 +5,7 @@ import { renderToneContourSvg } from '../components/ToneContourSvg';
 import { audioService } from '../services/audioPlayer';
 import {
   ALL_20_TONE_PAIRS,
+  computeSurfaceTonePair,
   pickConfusableTonePairDistractors,
 } from '../services/toneBreakdown';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
@@ -353,6 +354,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
   let toneGroupIdx = 0;
   let activeSymbol = 'b';
   let breakdownPresetIdx = 0;
+  let breakdownError = '';
   let customHanzi = BREAKDOWN_PRESETS[0].hanzi;
   let customPinyin = BREAKDOWN_PRESETS[0].pinyin;
   let customVi = BREAKDOWN_PRESETS[0].vi;
@@ -412,8 +414,15 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
     tpQuiz = shuffleWithSeed(twoSylEligible, seed)
       .slice(0, 8)
       .map((w, i) => {
+        const surfacePair = computeSurfaceTonePair(w.hanzi, w.pinyin);
         const [a, b] = detectAllTones(w.pinyin);
-        const pair = ALL_20_TONE_PAIRS.includes(`${a}-${b}`) ? `${a}-${b}` : '2-3';
+        const fallbackPair = `${a}-${b}`;
+        const pair =
+          surfacePair && ALL_20_TONE_PAIRS.includes(surfacePair)
+            ? surfacePair
+            : ALL_20_TONE_PAIRS.includes(fallbackPair)
+              ? fallbackPair
+              : '2-3';
         const others = pickConfusableTonePairDistractors(pair, seed + i * 19);
         return { word: w, pair, options: shuffleWithSeed([pair, ...others], seed + i * 31) };
       });
@@ -674,9 +683,12 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
                 const target = cur.pair[cur.pickTarget];
                 return `
                   <div style="padding:18px;border-radius:18px;background:#FEF3C7;border:2px solid #D97706;margin-bottom:16px;">
-                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
                       <span class="yw-room-pill" style="background:#B45309;">🇻🇳 CẶP ÂM ${mpIdx + 1}/${mpQuiz.length} · ${escapeHtml(cur.pair.title)}</span>
-                      <span style="font-weight:900;color:#92400E;">Đúng: ${mpScore}</span>
+                      <div style="display:flex;align-items:center;gap:10px;">
+                        <span style="font-weight:900;color:#92400E;">Đúng: ${mpScore}</span>
+                        <button type="button" class="btn btn-sm btn-soft" data-py-exit-mp>Thoát luyện tai</button>
+                      </div>
                     </div>
                     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
                       <button type="button" class="btn btn-listen" data-tone-hear="${escapeHtml(target.hanzi)}">🔊 Nghe âm bí ẩn</button>
@@ -711,9 +723,13 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
               <button type="button" class="btn btn-comm" data-py-start-mp>🎧 Bắt đầu 8 câu Luyện Tai Cặp Âm Việt →</button>
             </div>`;
 
+      const isMpDrillActive = mpQuiz.length > 0 && !mpDone;
       mainHtml = `
         ${drillHtml}
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;">
+        ${
+          isMpDrillActive
+            ? ''
+            : `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;">
           ${VIET_MINIMAL_PAIRS.map(
             (p) => `
             <article class="clay-card" style="padding:14px 16px;">
@@ -725,7 +741,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
                     (it) => `
                     <button type="button" class="yw-match-card" data-tone-hear="${escapeHtml(it.hanzi)}" style="min-height:66px;padding:6px;">
                       <span class="pinyin" style="font-size:16px;font-weight:900;">${colorizeTonePinyin(it.py)}</span>
-                      <span class="hanzi" style="font-size:22px;">${escapeHtml(it.hanzi)}</span>
+                      <span class="hanzi" style="font-size:22px;">${escapeHtml(formatHanziForDisplay(it.hanzi))}</span>
                       <span style="font-size:11.5px;color:var(--ac-muted);">${escapeHtml(it.vi)}</span>
                     </button>
                   `,
@@ -735,7 +751,8 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
             </article>
           `,
           ).join('')}
-        </div>
+        </div>`
+        }
       `;
     } else if (tab === 'tone-pairs') {
       if (tpQuiz.length === 0) {
@@ -772,8 +789,8 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
               <button type="button" class="btn btn-listen" data-tp-play="1">🔊 Nghe chuẩn</button>
               <button type="button" class="btn btn-soft" data-tp-play="0.72">🐢 Nghe chậm</button>
               <div class="yw-transcript-box">
-                ${tpAnswered ? `<div class="pinyin" style="font-size:15px;font-weight:800;">${colorizeTonePinyin(cur.word.pinyin)}</div>` : ''}
-                <div class="hanzi" style="font-size:28px;font-weight:900;">${escapeHtml(cur.word.hanzi)}</div>
+                ${tpAnswered ? `<div class="pinyin" style="font-size:15px;font-weight:800;">${colorizeTonePinyin(cur.word.pinyin)}</div>` : `<div data-tp-pinyin-hidden style="font-size:12.5px;font-weight:700;color:var(--ac-muted);">Nghe kỹ cặp thanh điệu (ẩn Pinyin trước khi chọn)</div>`}
+                <div class="hanzi" style="font-size:28px;font-weight:900;">${escapeHtml(formatHanziForDisplay(cur.word.hanzi))}</div>
                 <div style="font-size:12.5px;color:var(--ac-muted);">${escapeHtml(cur.word.meaningVi)}</div>
               </div>
             </div>
@@ -815,11 +832,16 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
             `,
             ).join('')}
           </div>
-          <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:14px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:10px;">
             <input type="text" data-py-bd-hanzi value="${escapeHtml(customHanzi)}" placeholder="Nhập câu Hán tự (vd: 老师很忙)" lang="zh-Hans" style="padding:8px 12px;border-radius:10px;border:1.5px solid var(--ac-border);background:var(--ac-surface);color:var(--ac-ink);font-size:14px;" />
             <input type="text" data-py-bd-pinyin value="${escapeHtml(customPinyin)}" placeholder="Pinyin (để trống sẽ tự suy)" style="padding:8px 12px;border-radius:10px;border:1.5px solid var(--ac-border);background:var(--ac-surface);color:var(--ac-ink);font-size:14px;" />
             <button type="button" class="btn btn-sm btn-comm" data-py-bd-apply>Bóc câu</button>
           </div>
+          ${
+            breakdownError
+              ? `<div data-py-bd-error role="alert" style="margin-bottom:12px;padding:9px 12px;border-radius:11px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);color:var(--ac-err-deep);font-size:13px;font-weight:700;">${escapeHtml(breakdownError)}</div>`
+              : ''
+          }
           <div data-py-breakdown-host></div>
         </section>
       `;
@@ -925,6 +947,7 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
           const preset = BREAKDOWN_PRESETS[i];
           if (!preset) return;
           breakdownPresetIdx = i;
+          breakdownError = '';
           customHanzi = preset.hanzi;
           customPinyin = preset.pinyin;
           customVi = preset.vi;
@@ -934,10 +957,39 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
       body.querySelector('[data-py-bd-apply]')?.addEventListener('click', () => {
         const hIn = body.querySelector<HTMLInputElement>('[data-py-bd-hanzi]');
         const pIn = body.querySelector<HTMLInputElement>('[data-py-bd-pinyin]');
-        const nextH = hIn?.value.trim() || BREAKDOWN_PRESETS[0].hanzi;
+        const nextH = (hIn?.value ?? '').trim();
+        const nextP = (pIn?.value ?? '').trim();
+        // Cụm N (76): Kiểm đầu vào chặt trước khi bóc câu — chặn tiếng Việt, Latin trần ("ma ma ma"), hoặc pinyin lệch số âm tiết
+        const VI_ONLY_CHAR_RE = /[ăâđêôơưĂÂĐÊÔƠƯạảãằắặẳẵầấậẩẫẹẻẽềếệểễịỉĩọỏõồốộổỗờớợởỡụủũừứựửữỳýỵỷỹ]/;
+        const hanziChars = nextH.match(/[\u4E00-\u9FFF]/g) ?? [];
+        if (!nextH) {
+          breakdownError = 'Bạn hãy nhập một câu chữ Hán (ví dụ: 老师很忙) hoặc chọn một câu mẫu ở trên nhé.';
+          render();
+          return;
+        }
+        if (VI_ONLY_CHAR_RE.test(nextH) || hanziChars.length === 0) {
+          breakdownError =
+            'Ô Hán tự chỉ nhận chữ Hán tiếng Trung (ví dụ: 你好吗, 老师很忙) — không nhập chữ Latin hay tiếng Việt vào ô này nhé.';
+          render();
+          return;
+        }
+        if (nextP) {
+          if (VI_ONLY_CHAR_RE.test(nextP)) {
+            breakdownError = 'Ô Pinyin có ký tự tiếng Việt không hợp lệ — hãy nhập Pinyin chuẩn (ví dụ: lǎo shī hěn máng) hoặc để trống để hệ thống tự suy.';
+            render();
+            return;
+          }
+          const pyTokens = nextP.split(/\s+/).filter(Boolean);
+          if (pyTokens.length !== hanziChars.length) {
+            breakdownError = `Số âm tiết Pinyin (${pyTokens.length}) chưa khớp số chữ Hán (${hanziChars.length}) — hãy kiểm tra lại hoặc để trống ô Pinyin để tự suy nhé.`;
+            render();
+            return;
+          }
+        }
+        breakdownError = '';
         breakdownPresetIdx = -1;
         customHanzi = nextH;
-        customPinyin = pIn?.value.trim() ?? '';
+        customPinyin = nextP;
         customVi = '';
         render();
       });
@@ -984,6 +1036,12 @@ export async function renderPinyinLabScreen(root: HTMLElement): Promise<() => vo
 
     // Minimal pairs events
     body.querySelector('[data-py-start-mp]')?.addEventListener('click', startMinimalQuiz);
+    body.querySelector('[data-py-exit-mp]')?.addEventListener('click', () => {
+      mpQuiz = [];
+      mpAnswered = null;
+      mpDone = false;
+      render();
+    });
     body.querySelectorAll<HTMLElement>('[data-py-mp-pick]').forEach((b) => {
       b.addEventListener('click', () => {
         if (mpAnswered) return;

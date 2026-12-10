@@ -752,7 +752,7 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
             .map(
               (o) => `
               <button type="button" class="yw-match-card ${rpAnswered && o.correct ? 'is-correct' : rpAnswered && rpAnswered.picked === o.hanzi && !rpAnswered.ok ? 'is-wrong' : ''}" data-rp-pick="${escapeHtml(o.hanzi)}" data-rp-ok="${o.correct ? '1' : '0'}" style="text-align:left;align-items:flex-start;padding:13px 16px;" ${rpAnswered ? 'disabled' : ''}>
-                ${(showPinyin || rpAnswered) && o.pinyin ? `<span class="pinyin" style="font-size:13.5px;">${colorizeTonePinyin(o.pinyin)}</span>` : ''}
+                ${showPinyin && o.pinyin ? `<span class="pinyin" style="font-size:13.5px;">${colorizeTonePinyin(o.pinyin)}</span>` : ''}
                 <span class="hanzi" style="font-size:21px;">${escapeHtml(formatHanziForDisplay(o.hanzi))}</span>
                 <span style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(o.vi)}</span>
               </button>

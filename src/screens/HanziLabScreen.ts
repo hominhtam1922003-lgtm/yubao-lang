@@ -468,14 +468,22 @@ export async function renderHanziLabScreen(root: HTMLElement): Promise<() => voi
                 ${masteredSet.has(selectedChar) ? `<span class="yw-combo-pill">Đã thành thạo</span>` : ''}
               </div>
               <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:6px;">
-                <span class="hanzi" style="font-size:44px;">${escapeHtml(formatHanziForDisplay(analysis.char))}</span>
+                ${
+                  writeLevel === 3
+                    ? `<span data-hl-recall-hidden class="yw-room-pill" style="font-size:13px;padding:6px 12px;">🔒 Tự nhớ (ẩn chữ mẫu)</span>`
+                    : `<span data-hl-ref-hanzi class="hanzi" style="font-size:44px;">${escapeHtml(formatHanziForDisplay(analysis.char))}</span>`
+                }
                 <span class="pinyin" style="font-size:20px;">${colorizeTonePinyin(analysis.pinyin.toLowerCase())}</span>
               </div>
               <div style="font-size:15.5px;font-weight:700;margin-bottom:8px;color:var(--ac-ink);">
                 Nghĩa: ${escapeHtml(analysis.meaningVi || (ownerWord ? `gặp trong "${ownerWord.hanzi}" (${ownerWord.meaningVi})` : 'Chữ Hán giáo trình'))}
               </div>
-              <div style="font-size:14.5px;line-height:1.55;color:var(--ac-ink-2);margin-bottom:6px;">${escapeHtml(analysis.explainVi)}</div>
-              ${analysis.mnemonicVi ? `<div style="font-size:14px;color:var(--ac-warn);font-weight:600;margin-bottom:12px;">Mẹo nhớ: ${escapeHtml(analysis.mnemonicVi)}</div>` : ''}
+              ${
+                writeLevel === 3
+                  ? `<div style="font-size:13.5px;line-height:1.5;color:var(--ac-muted);margin-bottom:10px;">Hãy nghe âm đọc và nhớ lại mặt chữ để tự viết trên khung ô bên trái (chuyển về Mức 1–2 nếu muốn xem chữ mẫu).</div>`
+                  : `<div style="font-size:14.5px;line-height:1.55;color:var(--ac-ink-2);margin-bottom:6px;">${escapeHtml(analysis.explainVi)}</div>
+                     ${analysis.mnemonicVi ? `<div style="font-size:14px;color:var(--ac-warn);font-weight:600;margin-bottom:12px;">Mẹo nhớ: ${escapeHtml(analysis.mnemonicVi)}</div>` : ''}`
+              }
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
                 ${([1, 2, 3] as const)
                   .map(
