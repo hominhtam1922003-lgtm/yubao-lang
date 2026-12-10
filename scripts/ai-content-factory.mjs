@@ -16,6 +16,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { verifyWordAgeBandGate } from './content-qa-gates.mjs';
 
 const MODEL = 'gemini-4-hydrogen';
@@ -224,6 +225,12 @@ async function run() {
     current.updatedAt = new Date().toISOString().slice(0, 10);
     fs.writeFileSync(trapsPath, `${JSON.stringify(current, null, 2)}\n`, 'utf8');
     console.log(`Đã ghi ${accepted.length} bẫy mới vào ${trapsPath}. Chạy npm run build để niêm phong .ybc!`);
+    const prereqRes = spawnSync(process.execPath, [path.join(process.cwd(), 'scripts/generate-prereq-map.mjs'), '--check'], {
+      stdio: 'inherit',
+    });
+    if (prereqRes.status !== 0) {
+      throw new Error('prereq:check thất bại sau khi cập nhật nội dung — chạy `npm run prereq:generate`.');
+    }
   }
 }
 
