@@ -360,12 +360,13 @@ export function exportMultiLangCloudSnapshot(): MultiLangCloudSnapshot {
 }
 
 export function importMultiLangCloudSnapshot(snap?: MultiLangCloudSnapshot, opts?: { replace?: boolean }): void {
-  if (!snap) return;
   if (opts?.replace) {
-    if (snap.en) saveLangProgress('en', snap.en);
-    if (snap.ja) saveLangProgress('ja', snap.ja);
+    // Cụm K (97): Khi thay thế toàn bộ (chuyển hồ sơ con / phục hồi bản sạch), luôn đặt sạch cả EN & JA để không rò tiến độ chéo
+    saveLangProgress('en', snap?.en ?? emptyStore());
+    saveLangProgress('ja', snap?.ja ?? emptyStore());
     return;
   }
+  if (!snap) return;
   if (snap.en) saveLangProgress('en', mergeOneLangStore(loadLangProgress('en'), snap.en));
   if (snap.ja) saveLangProgress('ja', mergeOneLangStore(loadLangProgress('ja'), snap.ja));
 }

@@ -8,6 +8,7 @@
  *   3. Đã hoàn thành >= 50% bài/chủ đề của Chặng S-1;
  *   4. Đã có ít nhất 1 bước hoàn thành thuộc Chặng S (bảo toàn tiến độ cũ).
  */
+import { isChildAgeBand, resolveEffectiveAgeBand } from './ageBandPolicy';
 import type { ActiveLanguage, ProgressRecord, SettingsRecord } from './db';
 import { loadLangProgress } from './langProgressStore';
 import { getDuoCompletedNodeKeys, getDuoCompletedUnitIds } from './mistakeBank';
@@ -29,11 +30,19 @@ function clampStage(n: number): 1 | 2 | 3 | 4 {
 
 export function getStageUnlockStatus(
   lang: ActiveLanguage,
-  settings: Pick<SettingsRecord, 'startingLevel' | 'track'>,
+  settings: Pick<SettingsRecord, 'startingLevel' | 'track'> &
+    Partial<Pick<SettingsRecord, 'ageBand' | 'lockedTracks'>>,
   progress: Pick<ProgressRecord, 'completedLessons'>,
 ): StageUnlockStatus {
   const unlocked = new Set<1 | 2 | 3 | 4>([1]);
   const yScore = getYubaoScore(lang);
+  const ageBand = resolveEffectiveAgeBand(settings);
+  const lockedTracks = Array.isArray(settings.lockedTracks) ? settings.lockedTracks : [];
+  // Cụm K (87): Khoá phụ huynh & giới hạn nhóm tuổi chặn thật Chặng 3–4 (nâng cao) cho trẻ 4–6 hoặc khi phụ huynh khoá `nang-cao`
+  const maxStageAllowedByPolicy: 1 | 2 | 3 | 4 =
+    ageBand === '4-6' || lockedTracks.includes('nang-cao') || (ageBand === '7-11' && isChildAgeBand(ageBand))
+      ? 2
+      : 4;
 
   // 1. Mở theo kết quả xếp cấp / trình độ khởi điểm
   let placedStage: 1 | 2 | 3 | 4 = 1;
@@ -110,6 +119,11 @@ export function getStageUnlockStatus(
     }
   }
 
+  // Áp trần khoá phụ huynh / nhóm tuổi lên tập Chặng được mở (Cụm K #87)
+  for (const s of Array.from(unlocked)) {
+    if (s > maxStageAllowedByPolicy) unlocked.delete(s);
+  }
+
   let maxUnlockedStage: 1 | 2 | 3 | 4 = 1;
   for (const s of unlocked) {
     if (s > maxUnlockedStage) maxUnlockedStage = s;
@@ -119,8 +133,15 @@ export function getStageUnlockStatus(
     maxUnlockedStage,
     unlockedStages: unlocked,
     isStageUnlocked: (stage) => unlocked.has(stage),
-    lockReasonVi: (stage) =>
-      `Chặng ${stage} đang khóa — hãy hoàn thành ít nhất 50% Chặng ${stage - 1}, đạt ≥ 70% bài kiểm tra Chặng ${stage - 1}, hoặc làm bài Kiểm tra xếp cấp để nhảy chặng nhé!`,
+    lockReasonVi: (stage) => {
+      if (stage > maxStageAllowedByPolicy) {
+        if (ageBand === '4-6') {
+          return `Chặng ${stage} dành cho độ tuổi lớn hơn — đã khoá an toàn theo hồ sơ 4–6 tuổi.`;
+        }
+        return `Chặng ${stage} đang khoá theo chế độ Khoá nội dung nâng cao của phụ huynh.`;
+      }
+      return `Chặng ${stage} đang khóa — hãy hoàn thành ít nhất 50% Chặng ${stage - 1}, đạt ≥ 70% bài kiểm tra Chặng ${stage - 1}, hoặc làm bài Kiểm tra xếp cấp để nhảy chặng nhé!`;
+    },
   };
 }
 

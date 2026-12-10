@@ -465,16 +465,26 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       `;
       return () => {};
     }
+    const emptyTitle =
+      opts.mode === 'mistakes'
+        ? 'Kho lỗi sai đang trống sạch'
+        : opts.mode === 'components'
+          ? 'Chủ đề này chưa có bài ghép hình chữ phù hợp'
+          : 'Chủ đề này chưa có câu hỏi phù hợp độ tuổi';
+    const emptyDesc =
+      opts.mode === 'mistakes'
+        ? 'Bạn chưa có câu sai nào cần ôn lại. Hãy tiếp tục Lộ trình học hoặc thử thách Ghép cặp 60 giây.'
+        : 'Các từ trong chủ đề này đã được lọc theo nhóm tuổi hiện tại. Bạn hãy quay về Lộ trình học để chọn chủ đề phù hợp nhé.';
     shell.body.innerHTML = `
-      <section class="clay-card" style="padding:36px 28px;text-align:center;max-width:540px;margin:24px auto 0;">
+      <section class="clay-card" data-duo-empty-mode="${escapeHtml(opts.mode)}" style="padding:36px 28px;text-align:center;max-width:540px;margin:24px auto 0;">
         <div style="width:60px;height:60px;border-radius:18px;background:var(--ac-brand-soft);color:var(--ac-brand-text);display:inline-flex;align-items:center;justify-content:center;margin-bottom:14px;">
           ${UI_SVG.checkCircle}
         </div>
-        <h2 style="margin:0 0 8px;font-size:22px;">Kho lỗi sai đang trống sạch</h2>
-        <p style="color:var(--ac-muted);margin:0 0 22px;font-size:14.5px;">Bạn chưa có câu sai nào cần ôn lại. Hãy tiếp tục Lộ trình học hoặc thử thách Ghép cặp 60 giây.</p>
+        <h2 style="margin:0 0 8px;font-size:22px;">${escapeHtml(emptyTitle)}</h2>
+        <p style="color:var(--ac-muted);margin:0 0 22px;font-size:14.5px;">${escapeHtml(emptyDesc)}</p>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
           <a href="#/path" class="btn btn-comm">Mở Lộ trình học</a>
-          <a href="#/match-madness" class="btn btn-listen">Ghép cặp 60 giây</a>
+          ${opts.mode === 'mistakes' ? '<a href="#/match-madness" class="btn btn-listen">Ghép cặp 60 giây</a>' : ''}
         </div>
       </section>
     `;

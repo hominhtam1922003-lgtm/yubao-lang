@@ -27,7 +27,7 @@ import {
   resolveEffectiveAgeBand,
 } from '../services/ageBandPolicy';
 import type { ActiveLanguage } from '../services/db';
-import { filterLangWordsForAgeBand } from '../services/ageContentGate';
+import { filterLangWordsForAgeBand, isUnitAllowedForAgeBand } from '../services/ageContentGate';
 import {
   adaptExplanationForAgeBand,
   adaptInstructionForAgeBand,
@@ -41,6 +41,7 @@ import { escapeHtml } from '../utils/html';
 import { renderJapaneseRubyHtml } from '../utils/japaneseFurigana';
 import { matchesAccentInsensitive } from '../utils/vietnameseSearch';
 import { getStageUnlockStatus, showViewportLockedToast } from '../services/stageUnlockPolicy';
+import { switchAgeBandSafely } from '../services/parentProfileStore';
 
 const NODE_SVG = {
   star: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
@@ -252,8 +253,11 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
     const doneSet = new Set(lp.completedSteps);
     const legSet = new Set(lp.legendaryUnits);
     const chestSet = new Set(lp.claimedChests);
-    const stageUnits = course.units.filter((u) => u.stage === activeStage);
-    const stageAllWords = stageUnits.flatMap((u) => mergeUnitWords(u, stageExtraWords));
+    if (activeBand === '4-6') activeStage = 1;
+    const stageUnits = course.units.filter(
+      (u) => u.stage === activeStage && isUnitAllowedForAgeBand(lang, activeStage, u.id, activeBand),
+    );
+    const stageAllWords = stageUnits.flatMap((u) => filterLangWordsForAgeBand(mergeUnitWords(u, stageExtraWords), activeBand));
     const totalStageWords = stageAllWords.length;
     const trimmedQ = searchQuery.trim();
     const searchHits =
@@ -272,12 +276,15 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
     const f0Course = getFoundationCourse(lang);
     const f0Gate = getFoundationGateState(lang, settings.startingLevel ?? 1);
     const stageUnlock = getStageUnlockStatus(lang, settings, progress);
+    if (!stageUnlock.isStageUnlocked(activeStage)) {
+      activeStage = stageUnlock.maxUnlockedStage;
+    }
     const f0DoneSet = new Set(getCompletedFoundationNumbers(lang));
     const f0Pct = Math.round((f0Gate.doneCount / Math.max(1, f0Gate.totalCount)) * 100);
     let assignedCurrent = !f0Gate.mainPathUnlocked;
 
     const f0SectionHtml =
-      activeStage === 1
+      activeStage === 1 && activeBand !== '4-6'
         ? `
           <section class="yw-path-unit" data-lang-stage0>
             <div class="yw-path-unit-header" style="background:${lang === 'en' ? 'linear-gradient(135deg,#1D4ED8,#0284C7)' : 'linear-gradient(135deg,#BE123C,#9333EA)'};border-bottom-color:${course.accentDeep};">
@@ -395,13 +402,18 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
             <h1 style="margin:0;font-size:21px;font-weight:800;color:var(--ac-ink);">${escapeHtml(course.schoolNameVi)}</h1>
             <div style="font-size:13px;color:var(--ac-muted);font-weight:600;" data-path-band-meta>${escapeHtml(bandPolicy.shortLabelVi)} · Phiên ${sessionLimitMin}p · ${stageUnits.length} chủ đề · ${totalStageWords} từ & câu giao tiếp</div>
           </div>
-          <a href="#/${lang}/${lang === 'en' ? 'phonics' : 'kana'}" class="btn btn-sm btn-soft">
+          ${
+            activeBand === '4-6'
+              ? ''
+              : `<a href="#/${lang}/${lang === 'en' ? 'phonics' : 'kana'}" class="btn btn-sm btn-soft">
             ${lang === 'en' ? 'Phòng 44 âm IPA →' : 'Bảng Hiragana & Katakana →'}
-          </a>
+          </a>`
+          }
         </div>
 
         <div class="ac-stage-bar" role="tablist" aria-label="Chọn Chặng học">
           ${course.stages
+            .filter((st) => activeBand !== '4-6' || st.id === 1)
             .map((st) => {
               const stNum = st.id as 1 | 2 | 3 | 4;
               const unlocked = stageUnlock.isStageUnlocked(stNum);
@@ -482,8 +494,27 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
         ${f0SectionHtml}
         ${stageUnits
           .map((u) => {
-            const mergedWords = mergeUnitWords(u, stageExtraWords);
-            const micros = buildLangMicroLessons(u, stageExtraWords, lang);
+            const mergedWords = filterLangWordsForAgeBand(mergeUnitWords(u, stageExtraWords), activeBand);
+            // Cụm K (87): Không hiển thị vỏ chủ đề 0 từ sau khi lọc theo độ tuổi
+            if (mergedWords.length === 0) return '';
+            const filteredUnit = { ...u, words: filterLangWordsForAgeBand(u.words, activeBand) };
+            const micros = buildLangMicroLessons(filteredUnit, stageExtraWords, lang);
+            const displayUnitTitle =
+              activeBand === '4-6' && lang === 'en' && u.id === 4
+                ? 'Số đếm & Màu sắc vui'
+                : activeBand === '4-6' && lang === 'ja' && u.id === 2
+                  ? 'Trái cây & Đồ ăn ngon'
+                  : activeBand === '4-6' && lang === 'ja' && u.id === 3
+                    ? 'Số đếm & Đồ vật quanh bé'
+                    : u.title;
+            const displayUnitSub =
+              activeBand === '4-6' && lang === 'en' && u.id === 4
+                ? 'Nghe & chạm chọn số 1–10 và các màu sắc quanh bé'
+                : activeBand === '4-6' && lang === 'ja' && u.id === 2
+                  ? 'Nghe & chạm chọn trái cây, sữa và món ăn quen thuộc'
+                  : activeBand === '4-6' && lang === 'ja' && u.id === 3
+                    ? 'Đếm số 1–10 và nhận biết đồ vật thân quen quanh bé'
+                    : u.subtitle;
             const groups = groupLangMicroLessons(micros);
             const coreGroupDone = groups[0]
               ? groups[0].lessons.every((m) => doneSet.has(`u${u.id}:s${m.stepIndex}`))
@@ -530,15 +561,19 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
               defaultStep?: number;
             }> = [
               ...lessonNodes,
-              {
-                key: `u${u.id}:lab`,
-                iconSvg: NODE_SVG.lab,
-                label: lang === 'en' ? 'Phát âm IPA' : 'Kana & Kanji',
-                sub: lang === 'en' ? 'Luyện 44 âm chuẩn' : 'Bảng chữ & 100 Kanji',
-                href: `#/${lang}/${lang === 'en' ? 'phonics' : 'kanji'}`,
-                done: doneSet.has(`u${u.id}:lab`),
-                isPrimary: true,
-              },
+              ...(activeBand === '4-6'
+                ? []
+                : [
+                    {
+                      key: `u${u.id}:lab`,
+                      iconSvg: NODE_SVG.lab,
+                      label: lang === 'en' ? 'Phát âm IPA' : 'Kana & Kanji',
+                      sub: lang === 'en' ? 'Luyện 44 âm chuẩn' : 'Bảng chữ & 100 Kanji',
+                      href: `#/${lang}/${lang === 'en' ? 'phonics' : 'kanji'}`,
+                      done: doneSet.has(`u${u.id}:lab`),
+                      isPrimary: true,
+                    },
+                  ]),
               {
                 key: `u${u.id}:story`,
                 iconSvg: NODE_SVG.story,
@@ -585,8 +620,8 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                     <div style="font-size:12px;font-weight:800;opacity:0.92;letter-spacing:0.05em;text-transform:uppercase;">
                       ${escapeHtml(u.levelBadge)} · Chủ đề ${u.id} · ${mergedWords.length} từ · ${doneCount}/${nodes.length} mục
                     </div>
-                    <h2 style="margin:3px 0 3px;font-size:21px;font-weight:800;color:#FFFFFF;">${escapeHtml(u.title)}</h2>
-                    <div style="font-size:13.5px;opacity:0.94;">${escapeHtml(u.subtitle)}</div>
+                    <h2 style="margin:3px 0 3px;font-size:21px;font-weight:800;color:#FFFFFF;">${escapeHtml(displayUnitTitle)}</h2>
+                    <div style="font-size:13.5px;opacity:0.94;">${escapeHtml(displayUnitSub)}</div>
                     <div style="margin-top:10px;height:7px;max-width:240px;border-radius:999px;background:rgba(255,255,255,0.28);overflow:hidden;">
                       <div style="height:100%;width:${unitPct}%;background:#FFFFFF;border-radius:999px;"></div>
                     </div>
@@ -740,7 +775,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
           actionLabelVi: `đổi nhóm tuổi hồ sơ sang "${getAgeBandPolicy(nextBand).labelVi}"`,
           requireFresh: true,
           onPass: async () => {
-            await saveSettings({ ageBand: nextBand, sessionLimitMinutes: undefined }).catch(() => {});
+            await switchAgeBandSafely(nextBand).catch(() => {});
             void triggerBackgroundSync(`LangPath:switchAge:${nextBand}`);
             window.dispatchEvent(new HashChangeEvent('hashchange'));
           },

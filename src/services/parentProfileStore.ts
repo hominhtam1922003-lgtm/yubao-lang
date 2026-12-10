@@ -161,7 +161,11 @@ export async function ensureFamilyRosterInitialized(): Promise<FamilyRosterState
     const activeIdx = roster.profiles.findIndex((p) => p.id === roster.activeProfileId);
     if (activeIdx >= 0) {
       const cur = roster.profiles[activeIdx];
-      const nextLimit = liveSettings.sessionLimitMinutes ?? cur.sessionLimitMinutes;
+      // Cụm K (86): Không để liveSettings.sessionLimitMinutes === undefined ghi đè mất giới hạn tuỳ chỉnh của phụ huynh
+      const nextLimit =
+        typeof liveSettings.sessionLimitMinutes === 'number'
+          ? liveSettings.sessionLimitMinutes
+          : cur.sessionLimitMinutes;
       const changed =
         cur.ageBand !== band ||
         cur.sessionLimitMinutes !== nextLimit ||
@@ -173,6 +177,7 @@ export async function ensureFamilyRosterInitialized(): Promise<FamilyRosterState
           name: sanitizeLearnerName(liveSettings.learnerName || cur.name),
           ageBand: band,
           sessionLimitMinutes: nextLimit,
+          sessionLimitCustom: cur.sessionLimitCustom,
           voiceCloudAllowed: liveVoiceAllowed,
           lockedTracks: Array.isArray(liveSettings.lockedTracks) ? [...liveSettings.lockedTracks] : cur.lockedTracks,
           updatedAt: getTrustedNowIso(),
@@ -320,7 +325,10 @@ export async function createChildProfile(input: {
       completedRadicals: [],
       claimedChests: [],
     },
-    langState: {},
+    langState: {
+      en: { completedSteps: [], legendaryUnits: [], claimedChests: [], masteredSymbols: [], mistakes: [], matchBestScore: 0 },
+      ja: { completedSteps: [], legendaryUnits: [], claimedChests: [], masteredSymbols: [], mistakes: [], matchBestScore: 0 },
+    },
   };
 
   saveProfileSnapshot(id, freshSnap);
@@ -388,6 +396,30 @@ export async function switchActiveChildProfile(profileId: string): Promise<{ ok:
   }
 
   saveFamilyRoster({ ...roster, activeProfileId: profileId });
+  return { ok: true };
+}
+
+/**
+ * Cụm K (85 + 86): Đổi tab nhóm tuổi an toàn trên Lộ trình / Hồ sơ:
+ * - Nếu đã có một hồ sơ khác trùng nhóm tuổi đích (vd "Bé Bông 4–6 tuổi"), CHUYỂN HẲN sang hồ sơ đó
+ *   thay vì ghi đè tuổi hồ sơ Người lớn (để XP ghi đúng vào hồ sơ con và giữ nguyên giới hạn phiên từng hồ sơ!).
+ * - Nếu chưa có hồ sơ trùng nhóm tuổi, cập nhật hồ sơ hiện tại qua `updateChildProfileControls` để BẢO TOÀN
+ *   giới hạn phiên phụ huynh đã tự đặt (`sessionLimitCustom`) thay vì xoá trắng thành `undefined`.
+ */
+export async function switchAgeBandSafely(
+  nextBand: AgeBand,
+): Promise<{ ok: boolean; switchedToProfile?: ChildProfileMeta; updatedProfile?: ChildProfileMeta }> {
+  const roster = await ensureFamilyRosterInitialized();
+  const matchingOther = roster.profiles.find((p) => p.id !== roster.activeProfileId && p.ageBand === nextBand);
+  if (matchingOther) {
+    const sw = await switchActiveChildProfile(matchingOther.id);
+    return { ok: sw.ok, switchedToProfile: matchingOther };
+  }
+  if (roster.activeProfileId) {
+    const upd = await updateChildProfileControls(roster.activeProfileId, { ageBand: nextBand });
+    return { ok: upd.ok, updatedProfile: upd.profile };
+  }
+  await saveSettings({ ageBand: nextBand });
   return { ok: true };
 }
 

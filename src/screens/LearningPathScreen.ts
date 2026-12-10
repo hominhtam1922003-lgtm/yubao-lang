@@ -2,6 +2,7 @@ import { renderAppShell } from '../components/AppShell';
 import { openParentGateModal } from '../components/ParentGateModal';
 import { getFoundationCourse } from '../data/foundationCourse';
 import { getStageUnlockStatus, showViewportLockedToast } from '../services/stageUnlockPolicy';
+import { switchAgeBandSafely } from '../services/parentProfileStore';
 import { audioService } from '../services/audioPlayer';
 import { triggerBackgroundSync } from '../services/authService';
 import {
@@ -29,7 +30,7 @@ import {
   resolveEffectiveAgeBand,
   resolveSafeTrackForSettings,
 } from '../services/ageBandPolicy';
-import { filterZhWordsForAgeBand } from '../services/ageContentGate';
+import { filterZhWordsForAgeBand, isUnitAllowedForAgeBand } from '../services/ageContentGate';
 import {
   adaptExplanationForAgeBand,
   adaptInstructionForAgeBand,
@@ -185,10 +186,14 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
     ) ??
     allTopicsInit.find((t) => !duoDoneSet.has(t.id) || t.lessonIds.some((id) => !completedSet.has(id))) ??
     allTopicsInit[0];
+  const initUnlock = getStageUnlockStatus('zh', settings, progress);
   activeStageId =
     duoDoneSet.size === 0 && completedSet.size === 0
       ? preferredStageFromLevel
       : (firstUnfinishedTopic?.stage ?? preferredStageFromLevel);
+  if (!initUnlock.isStageUnlocked(activeStageId as 1 | 2 | 3 | 4)) {
+    activeStageId = initUnlock.maxUnlockedStage;
+  }
 
   await ensureStageData(activeStageId);
 
@@ -518,12 +523,17 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
             ).join('')}
           </div>
           <span style="font-size:13px;font-weight:700;color:var(--ac-muted);" data-path-band-meta>
-            ${escapeHtml(bandPolicy.shortLabelVi)} · Phiên ${sessionLimitMin}p · ${stageWords.length} từ phù hợp độ tuổi (100% có audio)
+            ${escapeHtml(bandPolicy.shortLabelVi)} · Phiên ${sessionLimitMin}p · ${
+              activeBand === '4-6'
+                ? stageWords.filter((w) => w.topicId !== undefined && isUnitAllowedForAgeBand('zh', stage.id, w.topicId, activeBand)).length
+                : stageWords.length
+            } từ phù hợp độ tuổi (100% có audio)
           </span>
         </div>
 
         <div class="ac-stage-bar" role="tablist" aria-label="Chọn Chặng học">
           ${curriculum.stages
+            .filter((st) => activeBand !== '4-6' || st.id === 1)
             .map((st) => {
               const stNum = st.id as 1 | 2 | 3 | 4;
               const unlocked = stageUnlock.isStageUnlocked(stNum);
@@ -574,13 +584,16 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
 
       <!-- Đường Path 3D Xúc giác + Vòng tròn tiến độ chuẩn Duolingo -->
       <div>
-        ${f0SectionHtml}
+        ${activeBand === '4-6' ? '' : f0SectionHtml}
         ${stage.topics
+          .filter((t) => isUnitAllowedForAgeBand('zh', stage.id, t.id, activeBand))
           .map((t, topicIdx) => {
             const displayTopicNum = t.id >= 100 ? topicIdx + 1 : t.id;
             const microLessons = buildTopicMicroLessons(t.id, stage.topics, stageWords, stageLessons);
             microByTopic.set(t.id, microLessons);
             const totalUnitWords = microLessons.reduce((sum, m) => sum + m.words.length, 0);
+            // Cụm K (87): Không hiển thị vỏ chủ đề 0 từ sau khi lọc theo độ tuổi
+            if (totalUnitWords === 0) return '';
 
             const nodes: PathNodeSpec[] = [];
 
@@ -814,7 +827,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
           actionLabelVi: `đổi nhóm tuổi hồ sơ sang "${getAgeBandPolicy(nextBand).labelVi}"`,
           requireFresh: true,
           onPass: async () => {
-            await saveSettings({ ageBand: nextBand, sessionLimitMinutes: undefined }).catch(() => {});
+            await switchAgeBandSafely(nextBand).catch(() => {});
             void triggerBackgroundSync(`LearningPath:switchAge:${nextBand}`);
             window.dispatchEvent(new HashChangeEvent('hashchange'));
           },

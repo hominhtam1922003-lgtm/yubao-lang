@@ -17,6 +17,7 @@ import {
   getAgeBandPolicy,
   getAllAgeBandPolicies,
   getEffectiveSessionLimitMinutes,
+  isChildAgeBand,
   type AgeBand,
 } from '../services/ageBandPolicy';
 import type { ActiveLanguage, CurriculumTrack } from '../services/db';
@@ -224,10 +225,16 @@ export async function renderParentAreaScreen(root: HTMLElement): Promise<() => v
       ensureSettings(),
       ensureFamilyRosterInitialized(),
     ]);
+    const activeProfile = roster.profiles.find((p) => p.id === roster.activeProfileId);
+    const preferredChildProfile =
+      activeProfile && !isChildAgeBand(activeProfile.ageBand)
+        ? roster.profiles.find((p) => isChildAgeBand(p.ageBand))
+        : undefined;
+    // Cụm K (85): Nếu tài khoản đã có hồ sơ con mà đang đứng ở hồ sơ Người lớn, Khu vực phụ huynh mặc định chọn hồ sơ con để tránh sửa nhầm hồ sơ người lớn
     const targetReportId =
       selectedReportProfileId && roster.profiles.some((p) => p.id === selectedReportProfileId)
         ? selectedReportProfileId
-        : roster.activeProfileId ?? roster.profiles[0]?.id ?? null;
+        : preferredChildProfile?.id ?? roster.activeProfileId ?? roster.profiles[0]?.id ?? null;
     selectedReportProfileId = targetReportId;
     const report = targetReportId ? await buildParentWeeklyReport(targetReportId) : null;
     const selectedProfile = roster.profiles.find((p) => p.id === targetReportId) ?? roster.profiles[0];

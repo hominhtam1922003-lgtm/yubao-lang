@@ -30,6 +30,7 @@ import { setLangHintsPreference } from '../services/hintPreferenceStore';
 import { requestDeleteAccountFlow } from '../components/DeleteAccountModal';
 import { openParentGateModal } from '../components/ParentGateModal';
 import { openSignOutConfirmModal } from '../components/SignOutConfirmModal';
+import { switchAgeBandSafely } from '../services/parentProfileStore';
 import {
   getAgeBandPolicy,
   getAllAgeBandPolicies,
@@ -893,10 +894,12 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
           actionLabelVi: `đổi nhóm tuổi hồ sơ sang "${getAgeBandPolicy(nextBand).labelVi}"`,
           requireFresh: true,
           onPass: async () => {
-            const saved = await saveSettings({ ageBand: nextBand });
+            await switchAgeBandSafely(nextBand);
+            const saved = await ensureSettings();
             settings.ageBand = saved.ageBand;
             settings.track = saved.track;
-            syncNotice = `Đã cập nhật nhóm tuổi hồ sơ thành "${getAgeBandPolicy(nextBand).labelVi}".`;
+            settings.sessionLimitMinutes = saved.sessionLimitMinutes;
+            syncNotice = `Đã chuyển sang nhóm tuổi "${getAgeBandPolicy(nextBand).labelVi}" (giữ nguyên giới hạn phiên đã đặt).`;
             window.dispatchEvent(new HashChangeEvent('hashchange'));
           },
         });

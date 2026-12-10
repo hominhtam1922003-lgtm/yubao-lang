@@ -34,7 +34,7 @@ export const YUBAO_SCORE_DENOMINATORS: Record<
 const VALID_ZH_NODE_RE = /^(?:(co-ban|bct|nang-cao):t([1-9]|1\d|2[0-8]):(l([1-9]|1[0-8])|comp|story|radio)|zh:f0:[1-4])$/;
 const VALID_ZH_LEGENDARY_RE = /^(co-ban|bct|nang-cao):t([1-9]|1\d|2[0-8])$/;
 const VALID_SINGLE_HANZI_RE = /^[\u4E00-\u9FFF]$/;
-const VALID_LANG_STEP_RE = /^(?:u([1-9]|1[0-6]):(s([1-9]|1[0-8])|story|radio)|f0:[1-4])$/;
+const VALID_LANG_STEP_RE = /^(?:u([1-9]|1[0-6]):(s([1-9]|1[0-8])|story|radio)|(?:(?:en|ja):)?f0:[1-4])$/;
 const VALID_EN_IPA_RE = /^\/?[^\s0-9]{1,8}\/?$/;
 const VALID_JA_SYMBOL_RE = /^[\u3040-\u30FF\u4E00-\u9FFF]{1,3}$/;
 

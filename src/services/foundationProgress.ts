@@ -12,11 +12,12 @@ import { loadLangProgress, markLangStepDone } from './langProgressStore';
 import { getDuoCompletedNodeKeys, getDuoCompletedUnitIds, markDuoNodeCompleted } from './mistakeBank';
 
 export function foundationStepKey(lang: ActiveLanguage, lessonNum: number): string {
-  return lang === 'zh' ? `zh:f0:${lessonNum}` : `f0:${lessonNum}`;
+  // Cụm K (97): Tách khoá bài nền tảng theo từng ngôn ngữ (`zh:f0:1`, `en:f0:1`, `ja:f0:1`), không dùng chung theo vị trí
+  return `${lang}:f0:${lessonNum}`;
 }
 
 export function foundationSkippedKey(lang: ActiveLanguage): string {
-  return lang === 'zh' ? 'zh:f0:skipped' : 'f0:skipped';
+  return `${lang}:f0:skipped`;
 }
 
 export function getCompletedFoundationNumbers(lang: ActiveLanguage): number[] {
@@ -27,7 +28,7 @@ export function getCompletedFoundationNumbers(lang: ActiveLanguage): number[] {
       : new Set(loadLangProgress(lang).completedSteps);
   return course.lessons
     .map((l) => l.lessonNum)
-    .filter((n) => set.has(foundationStepKey(lang, n)));
+    .filter((n) => set.has(foundationStepKey(lang, n)) || (lang !== 'zh' && set.has(`f0:${n}`)));
 }
 
 export function isFoundationLessonDone(lang: ActiveLanguage, lessonNum: number): boolean {
@@ -39,7 +40,7 @@ export function isFoundationSkipped(lang: ActiveLanguage): boolean {
     lang === 'zh'
       ? new Set(getDuoCompletedNodeKeys())
       : new Set(loadLangProgress(lang).completedSteps);
-  return set.has(foundationSkippedKey(lang));
+  return set.has(foundationSkippedKey(lang)) || (lang !== 'zh' && set.has('f0:skipped'));
 }
 
 export function markFoundationLessonDone(lang: ActiveLanguage, lessonNum: number): void {
@@ -70,7 +71,7 @@ export function hasAnyMainCourseProgress(lang: ActiveLanguage, completedZhLesson
   return (
     lp.legendaryUnits.length > 0 ||
     (lp.placedStage ?? 1) > 1 ||
-    lp.completedSteps.some((k) => !k.startsWith('f0:'))
+    lp.completedSteps.some((k) => !k.startsWith('f0:') && !k.startsWith(`${lang}:f0:`))
   );
 }
 
