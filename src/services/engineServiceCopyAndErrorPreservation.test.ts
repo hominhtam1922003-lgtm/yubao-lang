@@ -22,12 +22,9 @@ import {
   getLastAuthDiagnostic,
   mapFirebaseError,
   resetAllProgressAndCloud,
-  resetPhoneRecaptcha,
-  sendPhoneSmsOtp,
   setAuthUserForTests,
   setCloudTransportForTests,
   setGoogleAuthDriverForTests,
-  setPhoneAuthDriverForTests,
   signInWithGoogle,
   signOutAccountSafely,
   syncCloudProgress,
@@ -97,11 +94,9 @@ describe('Đợt mới Tab A — Khoá 0 token ɒ & văn phong thân thiện + 0
     resetDbHandle();
     resetStorageDiagnosticsForTests();
     clearAuthDiagnostics();
-    resetPhoneRecaptcha(true);
     setAuthUserForTests(null);
     setCloudTransportForTests(null);
     setGoogleAuthDriverForTests(null);
-    setPhoneAuthDriverForTests(null);
     await clearAllDbStores();
   });
 
@@ -109,8 +104,6 @@ describe('Đợt mới Tab A — Khoá 0 token ɒ & văn phong thân thiện + 0
     setAuthUserForTests(null);
     setCloudTransportForTests(null);
     setGoogleAuthDriverForTests(null);
-    setPhoneAuthDriverForTests(null);
-    resetPhoneRecaptcha(true);
     vi.restoreAllMocks();
   });
 
@@ -262,7 +255,7 @@ describe('Đợt mới Tab A — Khoá 0 token ɒ & văn phong thân thiện + 0
     expect(signOutRes.syncErrorCode).toBe('firestore/deadline-exceeded');
     expect(findBureaucraticCopy(signOutRes.syncError ?? '')).toEqual([]);
 
-    // (f) Google popup & SMS OTP vẫn giữ nguyên văn error.code + câu thân thiện
+    // (f) Google popup giữ nguyên văn error.code + câu thân thiện (đường SMS đã bị gỡ)
     setGoogleAuthDriverForTests({
       signInWithPopup: async () => {
         throw Object.assign(new Error('Unauthorized domain'), { code: 'auth/unauthorized-domain' });
@@ -274,21 +267,7 @@ describe('Đợt mới Tab A — Khoá 0 token ɒ & văn phong thân thiện + 0
     expect(gRes.ok).toBe(false);
     expect(gRes.code).toBe('auth/unauthorized-domain');
     expect(findBureaucraticCopy(gRes.error ?? '')).toEqual([]);
-
-    const host = document.createElement('div');
-    document.body.appendChild(host);
-    setPhoneAuthDriverForTests({
-      renderRecaptcha: async () => ({ clear: vi.fn() }),
-      signInWithPhoneNumber: async () => {
-        throw Object.assign(new Error('Billing not enabled'), { code: 'auth/billing-not-enabled' });
-      },
-    });
-    const smsRes = await sendPhoneSmsOtp('0912345678', host);
-    expect(smsRes.ok).toBe(false);
-    expect(smsRes.code).toBe('auth/billing-not-enabled');
-    expect(findBureaucraticCopy(smsRes.error ?? '')).toEqual([]);
-    expect(getLastAuthDiagnostic()?.code).toBe('auth/billing-not-enabled');
-    host.remove();
+    expect(getLastAuthDiagnostic()?.code).toBe('auth/unauthorized-domain');
 
     expect(errSpy).toHaveBeenCalled();
     expect(warnSpy).toHaveBeenCalled();

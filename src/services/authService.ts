@@ -2,8 +2,7 @@
  * Hệ thống Tài Khoản & Đồng Bộ Đám Mây Đa Phương Thức cho Yubao Lang (`authService.ts`):
  * - Chế độ Khách (Guest Mode): Mặc định vào học ngay 0 cản trở, lưu trọn XP/Chuỗi/FSRS trên máy.
  * - Đăng nhập bằng Google (Firebase GoogleAuthProvider).
- * - Đăng nhập & Xác minh Số điện thoại SMS OTP (+84 Việt Nam · Firebase Phone Auth).
- * - Đăng ký / Đăng nhập bằng Email + Mật khẩu & Quên mật khẩu.
+ * - Đăng ký / Đăng nhập bằng Email + Mật khẩu & Quên mật khẩu (kết hợp OTP email Worker `yubao-otp`; đã bỏ hẳn SMS Phone Auth — không lên Blaze).
  * - Tự động GỘP tiến độ Khách lên mây khi đăng nhập (0 mất bài đã học ở bất kỳ ngôn ngữ nào!).
  */
 
@@ -107,9 +106,6 @@ export type AuthDiagnosticFlow =
   | 'google-popup'
   | 'google-redirect-start'
   | 'google-redirect-result'
-  | 'phone-recaptcha-render'
-  | 'phone-sms-send'
-  | 'phone-otp-verify'
   | 'email-signin'
   | 'email-signup'
   | 'password-reset'
@@ -353,7 +349,7 @@ export interface AuthUserView {
   email: string | null;
   phoneNumber: string | null;
   photoURL: string | null;
-  provider: 'google' | 'phone' | 'email';
+  provider: 'google' | 'email';
 }
 
 export type AuthState =
@@ -393,8 +389,6 @@ let fbRuntime: {
   auth: import('firebase/auth').Auth;
   db: import('firebase/firestore').Firestore;
 } | null = null;
-let pendingPhoneConfirm: import('firebase/auth').ConfirmationResult | null = null;
-let activeRecaptcha: import('firebase/auth').RecaptchaVerifier | null = null;
 let authStateUnsubscribe: (() => void) | null = null;
 let googleAuthInFlight = false;
 
@@ -415,33 +409,6 @@ export function onAuthState(fn: (s: AuthState) => void): () => void {
   listeners.add(fn);
   fn(state);
   return () => listeners.delete(fn);
-}
-
-/** Chuẩn hóa số điện thoại Việt Nam sang chuẩn quốc tế E.164 (`0912345678` -> `+84912345678`). */
-export function normalizeVietnamPhoneE164(raw: string): string | null {
-  const cleaned = raw.replace(/[\s\-().]/g, '');
-  if (/^\+840[35789]\d{8}$/.test(cleaned)) return `+84${cleaned.slice(4)}`;
-  if (/^840[35789]\d{8}$/.test(cleaned)) return `+84${cleaned.slice(3)}`;
-  if (/^\+84[35789]\d{8}$/.test(cleaned)) return cleaned;
-  if (/^0[35789]\d{8}$/.test(cleaned)) return `+84${cleaned.slice(1)}`;
-  if (/^84[35789]\d{8}$/.test(cleaned)) return `+${cleaned}`;
-  if (/^[35789]\d{8}$/.test(cleaned)) return `+84${cleaned}`;
-  if (/^\+(?!84)[1-9]\d{7,14}$/.test(cleaned)) return cleaned;
-  return null;
-}
-
-export function resetPhoneRecaptcha(clearPendingConfirm = false): void {
-  if (activeRecaptcha) {
-    try {
-      activeRecaptcha.clear();
-    } catch {
-      // ignore
-    }
-    activeRecaptcha = null;
-  }
-  if (clearPendingConfirm) {
-    pendingPhoneConfirm = null;
-  }
 }
 
 export function mapFirebaseError(err: unknown): string {
@@ -466,38 +433,22 @@ export function mapFirebaseError(err: unknown): string {
     case 'aborted':
     case 'cancelled':
       return 'Quá trình đồng bộ vừa bị ngắt giữa chừng. Dữ liệu trên máy vẫn còn nguyên — bạn bấm đồng bộ lại nhé.';
-    case 'auth/invalid-phone-number':
-    case 'auth/missing-phone-number':
-      return 'Số điện thoại chưa đúng định dạng (ví dụ: 0912345678 hoặc +84912345678).';
-    case 'auth/invalid-verification-code':
-      return 'Mã xác minh SMS 6 số chưa đúng. Bạn kiểm tra lại tin nhắn rồi nhập lại nhé.';
     case 'auth/code-expired':
     case 'auth/session-expired':
       return 'Mã xác minh đã hết hạn. Bạn bấm gửi lại mã mới nhé.';
     case 'auth/too-many-requests':
       return 'Hệ thống đang tạm nghỉ một chút để giữ an toàn cho tài khoản. Bạn chờ ít phút rồi thử lại nhé.';
-    case 'auth/quota-exceeded':
-      return 'Hôm nay hệ thống tạm hết lượt gửi tin nhắn SMS. Bạn chuyển sang đăng nhập bằng Google hoặc Email cho nhanh nhé.';
     case 'auth/operation-not-allowed':
-      return 'Đăng nhập bằng số điện thoại hiện đang tạm tắt. Bạn hãy dùng Google hoặc Email ngay bên cạnh nhé.';
-    case 'auth/billing-not-enabled':
-      return 'Tính năng gửi tin nhắn SMS đang tạm bảo trì. Bạn chọn đăng nhập bằng Google hoặc Email để vào học ngay nhé.';
+      return 'Phương thức đăng nhập này hiện đang tạm tắt. Bạn hãy dùng Google hoặc Email nhé.';
     case 'auth/unauthorized-domain':
     case 'auth/app-not-authorized':
       return 'Địa chỉ web hiện tại chưa hỗ trợ đăng nhập trực tiếp. Bạn mở lại ứng dụng tại yubao.online rồi thử lại nhé.';
-    case 'auth/captcha-check-failed':
-    case 'auth/invalid-app-credential':
-    case 'auth/missing-client-identifier':
-    case 'auth/recaptcha-render-timeout':
-      return 'Chưa hoàn tất bước kiểm tra bảo mật cho số điện thoại. Bạn thử tắt trình chặn quảng cáo, tải lại trang hoặc đăng nhập bằng Google / Email nhé.';
-    case 'auth/phone-send-timeout':
-      return 'Hệ thống gửi mã SMS phản hồi hơi lâu nên tạm dừng. Bạn thử lại sau ít phút hoặc đăng nhập bằng Google / Email nhé.';
     case 'auth/redirect-storage-partitioned':
       return 'Trình duyệt đang chặn giữ phiên khi quay lại từ trang đăng nhập Google. Bạn thử mở trực tiếp trên trình duyệt thường hoặc đăng nhập bằng Email nhé.';
     case 'auth/network-request-failed':
       return 'Chưa kết nối được mạng. Tiến độ học trên máy vẫn an toàn — bạn kiểm tra Internet rồi thử lại nhé.';
     case 'auth/internal-error':
-      return 'Hệ thống gửi mã SMS đang gặp trục trặc nhỏ. Bạn thử lại sau ít phút hoặc đăng nhập bằng Google / Email nhé.';
+      return 'Hệ thống xác thực đang gặp trục trặc nhỏ. Bạn thử lại sau ít phút hoặc chọn phương thức đăng nhập khác nhé.';
     case 'auth/popup-closed-by-user':
       return 'Bạn đã đóng cửa sổ đăng nhập Google trước khi hoàn tất.';
     case 'auth/popup-blocked':
@@ -639,8 +590,7 @@ async function deleteCloudBackupDocViaGate(
 
 function toUserView(u: import('firebase/auth').User): AuthUserView {
   const pid = u.providerData[0]?.providerId ?? '';
-  const provider: AuthUserView['provider'] =
-    pid.includes('google') ? 'google' : pid.includes('phone') || u.phoneNumber ? 'phone' : 'email';
+  const provider: AuthUserView['provider'] = pid.includes('google') ? 'google' : 'email';
   return {
     uid: u.uid,
     displayName: u.displayName,
@@ -1525,27 +1475,12 @@ export interface GoogleAuthDriver {
   getCurrentUser?: () => Promise<AuthUserView | null>;
 }
 
-export interface PhoneAuthDriver {
-  renderRecaptcha: (
-    container: HTMLElement,
-    callbacks: { onExpired: () => void; onError: () => void },
-  ) => Promise<{ clear: () => void }>;
-  signInWithPhoneNumber: (
-    phoneE164: string,
-  ) => Promise<{ confirm: (code: string) => Promise<{ user: AuthUserView }> }>;
-}
-
 let testGoogleAuthDriver: GoogleAuthDriver | null = null;
-let testPhoneAuthDriver: PhoneAuthDriver | null = null;
 let lastGoogleRedirectOutcome: GoogleRedirectOutcome = { status: 'none' };
 const googleRedirectListeners = new Set<(outcome: GoogleRedirectOutcome) => void>();
 
 export function setGoogleAuthDriverForTests(driver: GoogleAuthDriver | null): void {
   testGoogleAuthDriver = driver;
-}
-
-export function setPhoneAuthDriverForTests(driver: PhoneAuthDriver | null): void {
-  testPhoneAuthDriver = driver;
 }
 
 export function getLastGoogleRedirectOutcome(): GoogleRedirectOutcome {
@@ -1949,202 +1884,6 @@ export async function signInWithGoogle(opts?: {
     return { ok: false, code: rawCode, error: mapFirebaseError(err) };
   } finally {
     googleAuthInFlight = false;
-  }
-}
-
-const DEFAULT_RECAPTCHA_RENDER_TIMEOUT_MS = 15_000;
-const DEFAULT_PHONE_SMS_SEND_TIMEOUT_MS = 25_000;
-
-function withBoundedTimeout<T>(promise: Promise<T>, timeoutMs: number, timeoutCode: string, label: string): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => {
-      reject(Object.assign(new Error(`${label} timed out after ${timeoutMs}ms`), { code: timeoutCode }));
-    }, Math.max(20, timeoutMs));
-    promise.then(
-      (val) => {
-        clearTimeout(timer);
-        resolve(val);
-      },
-      (err) => {
-        clearTimeout(timer);
-        reject(err);
-      },
-    );
-  });
-}
-
-export async function sendPhoneSmsOtp(
-  rawPhone: string,
-  recaptchaContainer: HTMLElement,
-  opts?: { renderTimeoutMs?: number; sendTimeoutMs?: number },
-): Promise<{ ok: boolean; phoneE164?: string; error?: string; code?: string }> {
-  const e164 = normalizeVietnamPhoneE164(rawPhone);
-  if (!e164) {
-    recordAuthDiagnostic({
-      flow: 'phone-sms-send',
-      outcome: 'error',
-      code: 'auth/invalid-phone-number',
-      rawMessage: 'Invalid Vietnam phone number format',
-    });
-    return {
-      ok: false,
-      code: 'auth/invalid-phone-number',
-      error: 'Số điện thoại chưa đúng định dạng. Bạn nhập kiểu 0912345678 hoặc +84912345678 nhé.',
-    };
-  }
-
-  const renderTimeoutMs = opts?.renderTimeoutMs ?? DEFAULT_RECAPTCHA_RENDER_TIMEOUT_MS;
-  const sendTimeoutMs = opts?.sendTimeoutMs ?? DEFAULT_PHONE_SMS_SEND_TIMEOUT_MS;
-  let recaptchaErrorReject: ((err: Error & { code?: string }) => void) | null = null;
-  const recaptchaErrorPromise = new Promise<never>((_, reject) => {
-    recaptchaErrorReject = reject;
-  });
-  let stage: 'phone-recaptcha-render' | 'phone-sms-send' = 'phone-recaptcha-render';
-
-  try {
-    resetPhoneRecaptcha(false);
-    recaptchaContainer.innerHTML = '';
-    // Tạo phần tử con mới tinh mỗi lần gửi để tránh lỗi "reCAPTCHA has already been rendered in this element"
-    const freshSlot = document.createElement('div');
-    freshSlot.id = `yb-recaptcha-${Date.now()}`;
-    recaptchaContainer.appendChild(freshSlot);
-
-    if (testPhoneAuthDriver) {
-      const handle = await withBoundedTimeout(
-        testPhoneAuthDriver.renderRecaptcha(freshSlot, {
-          onExpired: () => {
-            recaptchaErrorReject?.(
-              Object.assign(new Error('captcha challenge expired before SMS verification completed'), {
-                code: 'auth/captcha-check-failed',
-              }),
-            );
-          },
-          onError: () => {
-            recaptchaErrorReject?.(
-              Object.assign(new Error('captcha error-callback triggered'), {
-                code: 'auth/captcha-check-failed',
-              }),
-            );
-          },
-        }),
-        renderTimeoutMs,
-        'auth/recaptcha-render-timeout',
-        'captcha render',
-      );
-      activeRecaptcha = handle as unknown as import('firebase/auth').RecaptchaVerifier;
-      stage = 'phone-sms-send';
-      const confirmRes = await Promise.race([
-        withBoundedTimeout(
-          testPhoneAuthDriver.signInWithPhoneNumber(e164),
-          sendTimeoutMs,
-          'auth/phone-send-timeout',
-          'signInWithPhoneNumber',
-        ),
-        recaptchaErrorPromise,
-      ]);
-      pendingPhoneConfirm = confirmRes as unknown as import('firebase/auth').ConfirmationResult;
-    } else {
-      const { auth } = await ensureFirebase();
-      auth.languageCode = 'vi';
-      const { RecaptchaVerifier, signInWithPhoneNumber } = await import('firebase/auth');
-      // KHÔNG gọi resetPhoneRecaptcha() ngay bên trong error-callback lúc signInWithPhoneNumber đang await,
-      // tránh phá huỷ verifier giữa chừng gây treo "Đang gửi mã..."; thay vào đó từ chối sạch kèm mã lỗi thật.
-      activeRecaptcha = new RecaptchaVerifier(auth, freshSlot, {
-        size: 'invisible',
-        'expired-callback': () => {
-          recaptchaErrorReject?.(
-            Object.assign(new Error('captcha challenge expired before SMS send completed'), {
-              code: 'auth/captcha-check-failed',
-            }),
-          );
-        },
-        'error-callback': () => {
-          recaptchaErrorReject?.(
-            Object.assign(new Error('captcha error-callback fired'), {
-              code: 'auth/captcha-check-failed',
-            }),
-          );
-        },
-      });
-      if (typeof activeRecaptcha.render === 'function') {
-        await withBoundedTimeout(
-          activeRecaptcha.render(),
-          renderTimeoutMs,
-          'auth/recaptcha-render-timeout',
-          'captcha render',
-        );
-      }
-      stage = 'phone-sms-send';
-      pendingPhoneConfirm = await Promise.race([
-        withBoundedTimeout(
-          signInWithPhoneNumber(auth, e164, activeRecaptcha),
-          sendTimeoutMs,
-          'auth/phone-send-timeout',
-          'signInWithPhoneNumber',
-        ),
-        recaptchaErrorPromise,
-      ]);
-    }
-
-    recordAuthDiagnostic({
-      flow: 'phone-sms-send',
-      outcome: 'ok',
-      code: 'ok',
-    });
-    return { ok: true, phoneE164: e164 };
-  } catch (err) {
-    const rawCode = extractRawFirebaseErrorCode(err);
-    recordAuthDiagnostic({
-      flow: stage,
-      outcome: 'error',
-      code: rawCode,
-      rawMessage: extractRawErrorMessage(err),
-    });
-    resetPhoneRecaptcha(false);
-    recaptchaContainer.innerHTML = '';
-    return { ok: false, code: rawCode, error: mapFirebaseError(err) };
-  }
-}
-
-export async function verifyPhoneSmsOtp(
-  code: string,
-): Promise<{ ok: boolean; error?: string; code?: string; syncOk?: boolean; syncError?: string }> {
-  if (!pendingPhoneConfirm) {
-    recordAuthDiagnostic({
-      flow: 'phone-otp-verify',
-      outcome: 'error',
-      code: 'auth/session-expired',
-      rawMessage: 'No active pendingPhoneConfirm',
-    });
-    return { ok: false, code: 'auth/session-expired', error: 'Phiên gửi mã SMS đã hết hạn. Bạn bấm gửi lại mã mới nhé.' };
-  }
-  const trimmed = code.replace(/\D/g, '');
-  if (!/^\d{6}$/.test(trimmed)) {
-    return { ok: false, code: 'auth/invalid-verification-code', error: 'Mã xác minh SMS gồm đúng 6 chữ số.' };
-  }
-  try {
-    const cred = await pendingPhoneConfirm.confirm(trimmed);
-    resetPhoneRecaptcha(true);
-    const userView =
-      'providerData' in cred.user ? toUserView(cred.user) : (cred.user as unknown as AuthUserView);
-    notifySignedIn(userView);
-    void onUserSignedInStoragePersist();
-    recordAuthDiagnostic({
-      flow: 'phone-otp-verify',
-      outcome: 'ok',
-      code: 'ok',
-    });
-    const syncRes = await syncCloudProgress();
-    return { ok: true, syncOk: syncRes.ok, syncError: syncRes.ok ? undefined : syncRes.error };
-  } catch (err) {
-    const rawCode = extractRawFirebaseErrorCode(err);
-    recordAuthDiagnostic({
-      flow: 'phone-otp-verify',
-      outcome: 'error',
-      code: rawCode,
-      rawMessage: extractRawErrorMessage(err),
-    });
-    return { ok: false, code: rawCode, error: mapFirebaseError(err) };
   }
 }
 

@@ -14,12 +14,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const authMocks = vi.hoisted(() => ({
   signInWithGoogle: vi.fn().mockResolvedValue({ ok: true }),
-  sendPhoneSmsOtp: vi.fn().mockResolvedValue({ ok: true, phoneE164: '+84912345678' }),
-  verifyPhoneSmsOtp: vi.fn().mockResolvedValue({ ok: true }),
   signUpWithEmail: vi.fn().mockResolvedValue({ ok: true }),
   signInWithEmail: vi.fn().mockResolvedValue({ ok: true }),
   sendPasswordReset: vi.fn().mockResolvedValue({ ok: true }),
-  resetPhoneRecaptcha: vi.fn(),
   getAuthState: vi.fn().mockReturnValue({ kind: 'guest' }),
   onAuthState: vi.fn(() => () => {}),
   isGuestMode: vi.fn().mockReturnValue(true),
@@ -91,7 +88,6 @@ describe('YL-141: Tuân thủ kỹ thuật Nghị định 13/2023/NĐ-CP', () =>
     vi.clearAllMocks();
     authMocks.getAuthState.mockReturnValue({ kind: 'guest' });
     authMocks.signInWithGoogle.mockResolvedValue({ ok: true });
-    authMocks.sendPhoneSmsOtp.mockResolvedValue({ ok: true, phoneE164: '+84912345678' });
     authMocks.signUpWithEmail.mockResolvedValue({ ok: true });
     authMocks.signInWithEmail.mockResolvedValue({ ok: true });
   });
@@ -150,15 +146,8 @@ describe('YL-141: Tuân thủ kỹ thuật Nghị định 13/2023/NĐ-CP', () =>
     googleBtn.click();
     expect(authMocks.signInWithGoogle).toHaveBeenCalledTimes(0);
 
-    // Chuyển tab Phone
-    document.querySelector<HTMLButtonElement>('[data-auth-tab="phone"]')!.click();
-    cb = document.querySelector<HTMLInputElement>('[data-auth-consent-checkbox]')!;
-    expect(cb.checked).toBe(false);
-    const smsBtn = document.querySelector<HTMLButtonElement>('[data-send-sms]')!;
-    expect(smsBtn.disabled).toBe(true);
-    smsBtn.disabled = false;
-    smsBtn.click();
-    expect(authMocks.sendPhoneSmsOtp).toHaveBeenCalledTimes(0);
+    // Không còn tab Phone/SMS
+    expect(document.querySelector('[data-auth-tab="phone"]')).toBeNull();
 
     // Chuyển tab Email
     document.querySelector<HTMLButtonElement>('[data-auth-tab="email"]')!.click();

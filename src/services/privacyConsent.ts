@@ -18,7 +18,7 @@ export const CURRENT_PRIVACY_POLICY_VERSION = '2026-12-v1';
  */
 export const PRIVACY_CONTACT_EMAIL = 'privacy@yubao.online';
 
-export type PrivacyConsentChannel = 'google' | 'phone' | 'email';
+export type PrivacyConsentChannel = 'google' | 'email';
 
 export interface PrivacyConsentRecord {
   accepted: boolean;
@@ -71,7 +71,7 @@ export function getLatestPrivacyConsent(): PrivacyConsentRecord | null {
       parsed.policyVersion.length > 0 &&
       typeof parsed.consentedAt === 'string' &&
       parsed.consentedAt.length > 0 &&
-      (parsed.channel === 'google' || parsed.channel === 'phone' || parsed.channel === 'email')
+      (parsed.channel === 'google' || parsed.channel === 'email')
     ) {
       return {
         accepted: true,

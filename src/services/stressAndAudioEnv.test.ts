@@ -13,7 +13,6 @@ import {
   explainAnswerWithAi,
   generateAiRoleplayTurn,
 } from './aiTutorService';
-import { normalizeVietnamPhoneE164 } from './authService';
 import { gradeChineseInput, gradeVietnameseInput } from './duoSessionGenerator';
 import { gradeLangTargetAnswer, loadLangStageWords } from './langCourseEngine';
 import { loadLangProgress } from './langProgressStore';
@@ -261,14 +260,7 @@ describe('3. Giả lập lỗi hệ thống: Mất mạng, Gemini 500, LocalStor
     expect(chat.npcTarget.length).toBeGreaterThan(3);
   });
 
-  it('Chuẩn hóa SĐT Việt Nam, thoát HTML XSS, route kỳ dị & localStorage an toàn', () => {
-    expect(normalizeVietnamPhoneE164('0912 345 678')).toBe('+84912345678');
-    expect(normalizeVietnamPhoneE164('+84-988-111-222')).toBe('+84988111222');
-    expect(normalizeVietnamPhoneE164('84912345678')).toBe('+84912345678');
-    expect(normalizeVietnamPhoneE164('0123')).toBeNull();
-    expect(normalizeVietnamPhoneE164('abc')).toBeNull();
-    expect(normalizeVietnamPhoneE164('')).toBeNull();
-
+  it('Thoát HTML XSS, route kỳ dị & localStorage an toàn', () => {
     expect(escapeHtml('<img src=x onerror="alert(1)">')).not.toContain('<img');
     expect(escapeHtml('<script>')).toBe('&lt;script&gt;');
 

@@ -247,18 +247,14 @@ describe('DOM Chaos E2E — Render thật toàn bộ 19 màn hình & 5 môi trư
     }
     expect(root.textContent).toContain('Kiểm tra xếp cấp nhanh');
 
-    // 2. AuthModal: mở 3 tab Google -> Phone (nhập SĐT sai -> báo lỗi) -> Email (Quên mật khẩu) -> Đóng
-    openAuthModal({ initialTab: 'phone' });
+    // 2. AuthModal: mở Google -> kiểm tra không còn tab Phone/SMS -> Email (Quên mật khẩu) -> Đóng
+    openAuthModal({ initialTab: 'google' });
+    expect(document.querySelector('[data-auth-tab="phone"]')).toBeNull();
     const consentCb = document.querySelector<HTMLInputElement>('[data-auth-consent-checkbox]');
     if (consentCb) {
       consentCb.checked = true;
       consentCb.dispatchEvent(new Event('change'));
     }
-    const phoneIn = document.querySelector<HTMLInputElement>('[data-phone-input]');
-    if (phoneIn) phoneIn.value = '0123';
-    document.querySelector<HTMLButtonElement>('[data-send-sms]')?.click();
-    await waitForCondition(() => Boolean(document.body.textContent?.includes('Số điện thoại chưa đúng định dạng')));
-    expect(document.body.textContent).toContain('Số điện thoại chưa đúng định dạng');
     document.querySelector<HTMLButtonElement>('[data-auth-tab="email"]')?.click();
     document.querySelector<HTMLButtonElement>('[data-em-mode="login"]')?.click();
     document.querySelector<HTMLButtonElement>('[data-em-reset]')?.click();

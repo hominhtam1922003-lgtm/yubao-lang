@@ -242,7 +242,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     body.innerHTML = `
       <div style="margin-bottom:18px;">
         <h1 style="margin:0 0 4px;font-size:23px;font-weight:800;color:var(--ac-ink);">Hồ sơ & Cài đặt tài khoản</h1>
-        <div style="font-size:14px;color:var(--ac-muted);">Quản lý đăng nhập Google / SĐT SMS / Email, Huy hiệu thành tích, giọng đọc Neural và sao lưu dữ liệu.</div>
+        <div style="font-size:14px;color:var(--ac-muted);">Quản lý đăng nhập Google / Email, Huy hiệu thành tích, giọng đọc Neural và sao lưu dữ liệu.</div>
       </div>
 
       <!-- Khối tài khoản & đồng bộ -->
@@ -257,7 +257,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
               <div style="font-size:13px;color:var(--ac-muted);">
                 ${
                   curAuth.kind === 'signed-in'
-                    ? `Đã kết nối qua ${curAuth.user.provider === 'google' ? 'Google' : curAuth.user.provider === 'phone' ? 'Số điện thoại SMS' : 'Email'}${curAuth.lastSyncAt ? ` · Đồng bộ gần nhất: ${new Date(curAuth.lastSyncAt).toLocaleString('vi-VN')}` : ' · Chưa đồng bộ đám mây'}`
+                    ? `Đã kết nối qua ${curAuth.user.provider === 'google' ? 'Google' : 'Email'}${curAuth.lastSyncAt ? ` · Đồng bộ gần nhất: ${new Date(curAuth.lastSyncAt).toLocaleString('vi-VN')}` : ' · Chưa đồng bộ đám mây'}`
                     : 'Đang lưu cục bộ trên máy này — đăng nhập để không mất dữ liệu khi đổi thiết bị.'
                 }
               </div>
@@ -269,7 +269,6 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
                 ? `<button type="button" class="btn btn-sm btn-comm" data-pr-sync>Đồng bộ ngay</button>
                    <button type="button" class="btn btn-sm btn-soft" data-pr-logout>Đăng xuất</button>`
                 : `<button type="button" class="btn btn-sm btn-comm" data-pr-auth="google">Đăng nhập Google</button>
-                   <button type="button" class="btn btn-sm btn-listen" data-pr-auth="phone">Xác minh SĐT (SMS)</button>
                    <button type="button" class="btn btn-sm btn-soft" data-pr-auth="email">Email</button>`
             }
           </div>
@@ -644,7 +643,7 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
     body.querySelectorAll<HTMLElement>('[data-pr-auth]').forEach((b) => {
       b.addEventListener('click', () => {
         openAuthModalWithComplianceGate(settings, {
-          initialTab: b.dataset.prAuth as 'google' | 'phone' | 'email',
+          initialTab: b.dataset.prAuth as 'google' | 'email',
           onSuccess: () => render(),
         });
       });

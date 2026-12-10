@@ -119,7 +119,7 @@ export function openDeleteAccountModal(opts?: DeleteAccountModalOptions): void {
             Tài khoản sắp bị xoá vĩnh viễn: ${escapeHtml(label)}
           </div>
           <ul style="margin:0;padding-left:18px;display:grid;gap:4px;">
-            <li>Xoá vĩnh viễn định danh đăng nhập (Email / SĐT / Google) khỏi hệ thống xác thực.</li>
+            <li>Xoá vĩnh viễn định danh đăng nhập (Google / Email) khỏi hệ thống xác thực.</li>
             <li>Xoá cứng bản sao lưu đám mây (Firestore) của tài khoản này.</li>
             <li>Dọn sạch 100% tiến độ học, thẻ FSRS và cài đặt gắn với tài khoản này trên thiết bị.</li>
           </ul>

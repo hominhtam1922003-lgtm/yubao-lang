@@ -3,7 +3,7 @@
  *
  * - Áp dụng mức bảo vệ nghiêm ngặt nhất (`isCoppaProtected = true`) cho nhóm tuổi `4-6`, `7-11`
  *   và mọi hồ sơ cũ chưa khai tuổi (mặc định an toàn `< 13` tuổi).
- * - Chặn trẻ tự mở `AuthModal` (gửi email/SĐT/Google lên Firebase) nếu chưa qua `ParentGateModal`.
+ * - Chặn trẻ tự mở `AuthModal` (gửi Google/Email lên Firebase) nếu chưa qua `ParentGateModal`.
  * - Khoá cứng `allowAnonymousTelemetry = false` (D-02) và `allowLiveAiConversation = false` (DT2-012) cho trẻ em.
  */
 
@@ -17,7 +17,7 @@ export interface ChildCompliancePolicy {
   isCoppaProtected: boolean;
   /** True với mọi nhóm dưới 18 ('4-6', '7-11', '12+'). */
   isMinor: boolean;
-  /** Yêu cầu vượt ParentGateModal trước khi mở AuthModal (đăng nhập/đăng ký gửi email/SĐT lên Firebase). */
+  /** Yêu cầu vượt ParentGateModal trước khi mở AuthModal (đăng nhập/đăng ký gửi Google/Email lên Firebase). */
   requireParentGateForAuth: boolean;
   /** Yêu cầu vượt ParentGateModal trước khi mở bất kỳ link https:// ra ngoài domain app. */
   requireParentGateForExternalLinks: boolean;

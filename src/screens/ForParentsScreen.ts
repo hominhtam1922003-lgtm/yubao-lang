@@ -67,7 +67,7 @@ export async function renderForParentsScreen(root: HTMLElement): Promise<() => v
           <h2 style="margin:0 0 10px;font-size:18px;font-weight:800;color:var(--ac-ink);">2. Dữ liệu của con gồm gì và đi đâu?</h2>
           <ul style="margin:0 0 14px;padding-left:20px;display:grid;gap:8px;font-size:13.5px;color:var(--ac-ink-2);line-height:1.55;">
             <li><strong>Dữ liệu học tập:</strong> Tên hiển thị, nhóm tuổi (${escapeHtml(policy.labelVi)}), các bài đã học, lịch ôn từ vựng FSRS và danh sách từ hay nhầm. Mặc định mọi thứ chỉ lưu <strong>cục bộ trên thiết bị này</strong> (IndexedDB & localStorage) ở chế độ Khách.</li>
-            <li><strong>Đồng bộ đám mây (tuỳ chọn):</strong> Chỉ khi phụ huynh chủ động đăng nhập (Google / Email / SĐT), bản sao lưu mới được gửi lên Firebase Firestore dưới quyền truy cập riêng của chính tài khoản đó.</li>
+            <li><strong>Đồng bộ đám mây (tuỳ chọn):</strong> Chỉ khi phụ huynh chủ động đăng nhập (Google / Email), bản sao lưu mới được gửi lên Firebase Firestore dưới quyền truy cập riêng của chính tài khoản đó.</li>
             <li><strong>Công bố luồng giọng nói (Web Speech API):</strong> Khi bật tính năng chấm phát âm tự động bằng Web Speech API, trình duyệt sẽ gửi đoạn âm thanh giọng nói tới <strong>máy chủ của Apple (trên Safari/iOS) hoặc Google (trên Chrome)</strong> để nhận dạng văn bản. Bản thu tự nghe WAV chỉ lưu tạm trong bộ nhớ RAM của bài học hiện tại và tự xoá khi rời bài — <strong>không tải lên máy chủ Yubao</strong>.</li>
           </ul>
 

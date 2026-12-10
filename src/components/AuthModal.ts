@@ -1,21 +1,18 @@
 /**
  * Cửa sổ Đăng nhập / Tạo tài khoản đa phương thức chuẩn Duolingo (`AuthModal.ts`):
  * - 1 chạm Google Sign-In
- * - Số điện thoại + Mã xác minh SMS 6 số (+84 Việt Nam) kèm đếm ngược gửi lại 60 giây
- * - Email & Mật khẩu (Đăng nhập / Đăng ký mới / Quên mật khẩu / Hiện-Ẩn mật khẩu)
+ * - Email & Mật khẩu (Đăng nhập / Đăng ký mới / Quên mật khẩu / Hiện-Ẩn mật khẩu; kết hợp OTP email Worker `yubao-otp`)
+ * - Đã bỏ hẳn đăng nhập SMS (giữ Firebase Spark, không lên Blaze)
  * - Luôn có lối "Tiếp tục học với Khách" không khóa trải nghiệm!
  */
 
 import {
   clearLastGoogleRedirectOutcome,
   onGoogleRedirectOutcome,
-  resetPhoneRecaptcha,
   sendPasswordReset,
-  sendPhoneSmsOtp,
   signInWithEmail,
   signInWithGoogle,
   signUpWithEmail,
-  verifyPhoneSmsOtp,
 } from '../services/authService';
 import { recordPrivacyConsent } from '../services/privacyConsent';
 import { escapeHtml } from '../utils/html';
@@ -61,20 +58,13 @@ export function validateSignupPassword(password: string): { ok: boolean; errorVi
   }
   return { ok: true };
 }
-let activeTimer: number | null = null;
-
 export function closeAuthModal(): void {
-  if (activeTimer !== null) {
-    window.clearInterval(activeTimer);
-    activeTimer = null;
-  }
-  resetPhoneRecaptcha(false);
   activeModal?.remove();
   activeModal = null;
 }
 
 export interface AuthModalOptions {
-  initialTab?: 'google' | 'phone' | 'email';
+  initialTab?: 'google' | 'email';
   initialEmailMode?: 'login' | 'signup';
   titleVi?: string;
   subtitleVi?: string;
@@ -111,8 +101,6 @@ export function resolveAuthModalError(
       'Ứng dụng hiện tại chưa được cấp phép xác thực với hệ thống tài khoản (sai khóa cấu hình hoặc tên miền).',
     'auth/operation-not-allowed':
       'Phương thức đăng nhập này hiện đang tắt trên hệ thống tài khoản. Bạn hãy thử phương thức khác (Google / Email) hoặc kiểm tra cấu hình bật phương thức này nhé.',
-    'auth/billing-not-enabled':
-      'Tính năng gửi tin nhắn SMS xác minh hiện đang tạm ngưng trên hệ thống. Bạn chọn đăng nhập bằng Google hoặc Email để vào học ngay nhé.',
     'auth/invalid-api-key':
       'Khóa cấu hình dịch vụ tài khoản của bản dựng này chưa đúng. Dữ liệu học trên máy vẫn được giữ an toàn.',
     'auth/api-key-not-valid':
@@ -133,16 +121,6 @@ export function resolveAuthModalError(
       'Hệ thống xác thực gặp lỗi nội bộ khi xử lý đăng nhập (không phải lỗi mất mạng). Bạn thử tải lại trang hoặc chọn phương thức đăng nhập khác nhé.',
     'auth/timeout':
       'Yêu cầu xác thực phản hồi quá lâu nên tạm dừng. Bạn thử lại sau giây lát nhé.',
-    'auth/captcha-check-failed':
-      'Chưa hoàn tất bước kiểm tra bảo mật chống bot cho số điện thoại. Bạn thử tắt trình chặn quảng cáo, tải lại trang hoặc đăng nhập bằng Google / Email nhé.',
-    'auth/invalid-app-credential':
-      'Chưa hoàn tất bước kiểm tra bảo mật chống bot cho số điện thoại. Bạn thử tắt trình chặn quảng cáo, tải lại trang hoặc đăng nhập bằng Google / Email nhé.',
-    'auth/missing-client-identifier':
-      'Chưa hoàn tất bước kiểm tra bảo mật chống bot cho số điện thoại. Bạn thử tắt trình chặn quảng cáo, tải lại trang hoặc đăng nhập bằng Google / Email nhé.',
-    'auth/recaptcha-render-timeout':
-      'Không tải được khung kiểm tra bảo mật chống bot đúng thời gian. Bạn tắt trình chặn quảng cáo, tải lại trang hoặc dùng Google / Email nhé.',
-    'auth/phone-send-timeout':
-      'Hệ thống gửi mã SMS phản hồi quá lâu nên tạm dừng. Bạn thử lại sau ít phút hoặc đăng nhập bằng Google / Email nhé.',
     'auth/redirect-storage-partitioned':
       'Trình duyệt đang chặn giữ phiên khi quay lại từ Google (do Duyệt riêng tư hoặc chặn Cookie/Storage bên thứ ba). Bạn hãy mở bằng trình duyệt thường hoặc đăng nhập bằng Email nhé.',
     'auth/web-storage-unsupported':
@@ -175,13 +153,9 @@ export function resolveAuthModalError(
 
 export function openAuthModal(opts?: AuthModalOptions): void {
   closeAuthModal();
-  let tab: 'google' | 'phone' | 'email' = opts?.initialTab ?? 'google';
+  let tab: 'google' | 'email' = opts?.initialTab === 'email' ? 'email' : 'google';
   let emailMode: 'login' | 'signup' = opts?.initialEmailMode ?? 'signup';
   let showPass = false;
-  let phoneDraft = '';
-  let otpDraft = '';
-  let phoneSentTo = '';
-  let smsCooldown = 0;
   let emailDraft = '';
   let nameDraft = '';
   let passDraft = '';
@@ -219,32 +193,11 @@ export function openAuthModal(opts?: AuthModalOptions): void {
   backdrop.setAttribute('role', 'dialog');
   backdrop.setAttribute('aria-modal', 'true');
 
-  // Container tách riêng để render() không phá hủy RecaptchaVerifier đang hoạt động
   const cardHost = document.createElement('div');
   cardHost.style.width = '100%';
   cardHost.style.display = 'flex';
   cardHost.style.justifyContent = 'center';
-  const recaptchaHost = document.createElement('div');
-  recaptchaHost.setAttribute('data-recaptcha-box', 'true');
   backdrop.appendChild(cardHost);
-  backdrop.appendChild(recaptchaHost);
-
-  const startSmsCooldown = () => {
-    if (activeTimer !== null) window.clearInterval(activeTimer);
-    smsCooldown = 60;
-    activeTimer = window.setInterval(() => {
-      smsCooldown = Math.max(0, smsCooldown - 1);
-      const btn = backdrop.querySelector<HTMLButtonElement>('[data-resend-sms]');
-      if (btn) {
-        btn.disabled = smsCooldown > 0 || busy;
-        btn.textContent = smsCooldown > 0 ? `Gửi lại sau ${smsCooldown}s` : 'Gửi lại mã SMS';
-      }
-      if (smsCooldown === 0 && activeTimer !== null) {
-        window.clearInterval(activeTimer);
-        activeTimer = null;
-      }
-    }, 1000);
-  };
 
   const render = () => {
     cardHost.innerHTML = `
@@ -257,9 +210,8 @@ export function openAuthModal(opts?: AuthModalOptions): void {
           <button type="button" class="ac-exit-btn" data-auth-close aria-label="Đóng">✕</button>
         </div>
 
-        <div class="ac-segment" style="width:100%;display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:14px;">
+        <div class="ac-segment" style="width:100%;display:grid;grid-template-columns:repeat(2,1fr);margin-bottom:14px;">
           <button type="button" class="ac-segment-btn ${tab === 'google' ? 'is-active' : ''}" data-auth-tab="google">Google</button>
-          <button type="button" class="ac-segment-btn ${tab === 'phone' ? 'is-active' : ''}" data-auth-tab="phone">Số ĐT (SMS)</button>
           <button type="button" class="ac-segment-btn ${tab === 'email' ? 'is-active' : ''}" data-auth-tab="email">Email</button>
         </div>
 
@@ -295,25 +247,7 @@ export function openAuthModal(opts?: AuthModalOptions): void {
                   ${busy ? 'Đang kết nối Google…' : 'Tiếp tục với Google'}
                 </button>
               </div>`
-            : tab === 'phone'
-              ? `<div style="display:flex;flex-direction:column;gap:12px;">
-                  ${
-                    !phoneSentTo
-                      ? `<label style="font-size:13px;font-weight:700;color:var(--ac-ink);">Số điện thoại Việt Nam (+84)</label>
-                         <input type="tel" autocomplete="tel" data-phone-input value="${escapeHtml(phoneDraft)}" placeholder="Ví dụ: 0912 345 678" style="width:100%;box-sizing:border-box;padding:11px 14px;border-radius:13px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:15px;font-weight:700;" />
-                         <button type="button" class="btn btn-comm" data-send-sms ${busy || !isAllConsentsSatisfied() ? 'disabled' : ''} style="width:100%;">
-                           ${busy ? 'Đang gửi mã SMS…' : 'Gửi mã xác minh SMS'}
-                         </button>`
-                      : `<div style="font-size:13.5px;color:var(--ac-ink-2);">Đã gửi mã 6 chữ số tới <strong>${escapeHtml(phoneSentTo)}</strong>. Nhập mã để hoàn tất đăng nhập:</div>
-                         <input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" data-otp-input value="${escapeHtml(otpDraft)}" placeholder="Nhập 6 chữ số OTP" style="width:100%;box-sizing:border-box;padding:12px 14px;border-radius:13px;border:2px solid var(--ac-brand);background:var(--ac-surface);color:var(--ac-ink);font-size:20px;font-weight:800;letter-spacing:0.25em;text-align:center;" />
-                         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                           <button type="button" class="btn btn-comm" data-verify-sms ${busy || !isAllConsentsSatisfied() ? 'disabled' : ''} style="flex:1;">${busy ? 'Đang xác minh…' : 'Xác minh & Đăng nhập'}</button>
-                           <button type="button" class="btn btn-sm btn-soft" data-resend-sms ${smsCooldown > 0 || busy || !isAllConsentsSatisfied() ? 'disabled' : ''}>${smsCooldown > 0 ? `Gửi lại sau ${smsCooldown}s` : 'Gửi lại mã SMS'}</button>
-                           <button type="button" class="btn btn-sm btn-soft" data-reset-phone>Đổi số</button>
-                         </div>`
-                  }
-                </div>`
-              : `<div style="display:flex;flex-direction:column;gap:11px;">
+            : `<div style="display:flex;flex-direction:column;gap:11px;">
                   <div style="display:flex;gap:6px;">
                     <button type="button" class="btn btn-sm ${emailMode === 'signup' ? 'btn-comm' : 'btn-soft'}" data-em-mode="signup" style="flex:1;">Tạo tài khoản mới</button>
                     <button type="button" class="btn btn-sm ${emailMode === 'login' ? 'btn-comm' : 'btn-soft'}" data-em-mode="login" style="flex:1;">Đã có tài khoản</button>
@@ -353,7 +287,7 @@ export function openAuthModal(opts?: AuthModalOptions): void {
         }
 
         <div data-auth-shared-device-note style="margin-top:12px;padding:8px 11px;border-radius:10px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:11.5px;color:var(--ac-muted);line-height:1.45;">
-          🔒 Khuyến nghị dùng <strong>Google</strong> hoặc <strong>SMS OTP</strong> để bảo mật tốt hơn. Nếu học trên máy tính/điện thoại dùng chung, nhớ bấm <strong>Đăng xuất</strong> sau khi học xong.
+          🔒 Khuyến nghị dùng <strong>Google</strong> hoặc <strong>Email</strong> có mật khẩu mạnh để bảo mật tốt hơn. Nếu học trên máy tính/điện thoại dùng chung, nhớ bấm <strong>Đăng xuất</strong> sau khi học xong.
         </div>
 
         <div style="margin-top:14px;padding-top:14px;border-top:1.5px solid var(--ac-border);text-align:center;">
@@ -386,27 +320,6 @@ export function openAuthModal(opts?: AuthModalOptions): void {
       });
     });
 
-    cardHost.querySelector<HTMLInputElement>('[data-phone-input]')?.addEventListener('input', (e) => {
-      phoneDraft = (e.target as HTMLInputElement).value;
-    });
-    cardHost.querySelector<HTMLInputElement>('[data-phone-input]')?.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !busy) {
-        e.preventDefault();
-        cardHost.querySelector<HTMLButtonElement>('[data-send-sms]')?.click();
-      }
-    });
-    cardHost.querySelector<HTMLInputElement>('[data-otp-input]')?.addEventListener('input', (e) => {
-      const inp = e.target as HTMLInputElement;
-      const digits = inp.value.replace(/\D/g, '').slice(0, 6);
-      if (inp.value !== digits) inp.value = digits;
-      otpDraft = digits;
-    });
-    cardHost.querySelector<HTMLInputElement>('[data-otp-input]')?.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !busy) {
-        e.preventDefault();
-        cardHost.querySelector<HTMLButtonElement>('[data-verify-sms]')?.click();
-      }
-    });
     backdrop.querySelector<HTMLInputElement>('[data-em-name]')?.addEventListener('input', (e) => {
       nameDraft = (e.target as HTMLInputElement).value;
     });
@@ -484,99 +397,6 @@ export function openAuthModal(opts?: AuthModalOptions): void {
         }
       } else {
         const resolved = resolveAuthModalError(res.code, res.error, 'Đăng nhập Google thất bại.');
-        statusErr = true;
-        statusMsg = resolved.messageVi;
-        statusCode = resolved.code;
-        render();
-      }
-    });
-
-    const triggerSmsSend = async (rawNumber: string) => {
-      if (!assertConsentsOrError()) return;
-      if (!rawNumber.trim()) {
-        statusErr = true;
-        statusMsg = 'Bạn hãy nhập số điện thoại của mình (ví dụ: 0912345678) nhé.';
-        statusCode = '';
-        render();
-        return;
-      }
-      busy = true;
-      statusMsg = '';
-      statusCode = '';
-      render();
-      const res = await sendPhoneSmsOtp(rawNumber, recaptchaHost);
-      if (!isModalOpen()) return;
-      busy = false;
-      if (res.ok && res.phoneE164) {
-        phoneSentTo = res.phoneE164;
-        otpDraft = '';
-        statusErr = false;
-        statusMsg = 'Đã gửi mã SMS thành công!';
-        statusCode = '';
-        startSmsCooldown();
-        render();
-      } else {
-        const resolved = resolveAuthModalError(res.code, res.error, 'Không gửi được mã SMS.');
-        statusErr = true;
-        statusMsg = resolved.messageVi;
-        statusCode = resolved.code;
-        render();
-      }
-    };
-
-    cardHost.querySelector('[data-send-sms]')?.addEventListener('click', () => {
-      if (!assertConsentsOrError()) return;
-      const phone = cardHost.querySelector<HTMLInputElement>('[data-phone-input]')?.value ?? phoneDraft;
-      phoneDraft = phone;
-      void triggerSmsSend(phone);
-    });
-
-    cardHost.querySelector('[data-resend-sms]')?.addEventListener('click', () => {
-      if (!isAllConsentsSatisfied() || smsCooldown > 0 || !phoneSentTo) return;
-      void triggerSmsSend(phoneSentTo);
-    });
-
-    cardHost.querySelector('[data-reset-phone]')?.addEventListener('click', () => {
-      if (activeTimer !== null) {
-        window.clearInterval(activeTimer);
-        activeTimer = null;
-      }
-      resetPhoneRecaptcha(true);
-      smsCooldown = 0;
-      phoneSentTo = '';
-      otpDraft = '';
-      statusMsg = '';
-      render();
-    });
-
-    cardHost.querySelector('[data-verify-sms]')?.addEventListener('click', async () => {
-      if (!assertConsentsOrError()) return;
-      const code = cardHost.querySelector<HTMLInputElement>('[data-otp-input]')?.value ?? otpDraft;
-      otpDraft = code.replace(/\D/g, '').slice(0, 6);
-      if (!/^\d{6}$/.test(otpDraft)) {
-        statusErr = true;
-        statusMsg = 'Mã xác minh SMS gồm đúng 6 chữ số.';
-        statusCode = '';
-        render();
-        return;
-      }
-      busy = true;
-      statusMsg = '';
-      statusCode = '';
-      render();
-      const res = await verifyPhoneSmsOtp(otpDraft);
-      if (!isModalOpen()) return;
-      busy = false;
-      if (res.ok) {
-        await recordPrivacyConsent('phone', { parentalConsentAccepted: requiresParentalConsent });
-        closeThisModal();
-        if (opts?.onSuccess) {
-          opts.onSuccess();
-        } else {
-          window.dispatchEvent(new HashChangeEvent('hashchange'));
-        }
-      } else {
-        const resolved = resolveAuthModalError(res.code, res.error, 'Mã xác minh chưa đúng.');
         statusErr = true;
         statusMsg = resolved.messageVi;
         statusCode = resolved.code;

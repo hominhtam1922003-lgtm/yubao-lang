@@ -5,19 +5,14 @@ import {
   clearLastGoogleRedirectOutcome,
   consumeGoogleRedirectResult,
   extractRawFirebaseErrorCode,
-  getAuthDiagnostics,
   getAuthState,
   getLastAuthDiagnostic,
   isCrossOriginAuthDomain,
-  resetPhoneRecaptcha,
-  sendPhoneSmsOtp,
   setAuthUserForTests,
   setCloudTransportForTests,
   setGoogleAuthDriverForTests,
-  setPhoneAuthDriverForTests,
   shouldUseGoogleRedirect,
   signInWithGoogle,
-  verifyPhoneSmsOtp,
 } from './authService';
 
 function installMemoryStorage(): void {
@@ -42,15 +37,13 @@ function installMemoryStorage(): void {
   }
 }
 
-describe('Chẩn đoán & vá dứt lỗi đăng nhập Google / SMS (live a870568)', () => {
+describe('Chẩn đoán & vá dứt lỗi đăng nhập Google (live a870568 — đã bỏ hẳn SMS)', () => {
   beforeEach(() => {
     installMemoryStorage();
     clearAuthDiagnostics();
     clearLastGoogleRedirectOutcome();
-    resetPhoneRecaptcha(true);
     setAuthUserForTests(null);
     setGoogleAuthDriverForTests(null);
-    setPhoneAuthDriverForTests(null);
     setCloudTransportForTests({
       readDoc: async () => ({ exists: false }),
       writeDoc: async () => {},
@@ -59,9 +52,7 @@ describe('Chẩn đoán & vá dứt lỗi đăng nhập Google / SMS (live a8705
 
   afterEach(() => {
     setGoogleAuthDriverForTests(null);
-    setPhoneAuthDriverForTests(null);
     setCloudTransportForTests(null);
-    resetPhoneRecaptcha(true);
     vi.restoreAllMocks();
   });
 
@@ -182,91 +173,12 @@ describe('Chẩn đoán & vá dứt lỗi đăng nhập Google / SMS (live a8705
     expect(getLastAuthDiagnostic()?.code).toBe('auth/missing-initial-state');
   });
 
-  it('4. SMS Phone Auth: chặn kẹt "Đang gửi mã..." khi reCAPTCHA treo/error-callback & ghi nguyên văn error.code (0 PII)', async () => {
-    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-    const host = document.createElement('div');
-    document.body.appendChild(host);
-
-    // (a) reCAPTCHA render treo -> tự thoát sau timeout với mã auth/recaptcha-render-timeout
-    setPhoneAuthDriverForTests({
-      renderRecaptcha: () => new Promise(() => {}),
-      signInWithPhoneNumber: vi.fn(),
-    });
-    const renderTimeoutRes = await sendPhoneSmsOtp('0912345678', host, { renderTimeoutMs: 40, sendTimeoutMs: 100 });
-    expect(renderTimeoutRes.ok).toBe(false);
-    expect(renderTimeoutRes.code).toBe('auth/recaptcha-render-timeout');
-    expect(getLastAuthDiagnostic()?.flow).toBe('phone-recaptcha-render');
-    expect(getLastAuthDiagnostic()?.code).toBe('auth/recaptcha-render-timeout');
-
-    // (b) reCAPTCHA error-callback bắn giữa chừng lúc signInWithPhoneNumber đang chờ -> không treo vô hạn
-    const clearSpy = vi.fn();
-    setPhoneAuthDriverForTests({
-      renderRecaptcha: async (_el, cbs) => {
-        setTimeout(() => cbs.onError(), 15);
-        return { clear: clearSpy };
-      },
-      signInWithPhoneNumber: () => new Promise(() => {}),
-    });
-    const captchaErrRes = await sendPhoneSmsOtp('0912345678', host, { renderTimeoutMs: 200, sendTimeoutMs: 500 });
-    expect(captchaErrRes.ok).toBe(false);
-    expect(captchaErrRes.code).toBe('auth/captcha-check-failed');
-    expect(clearSpy).toHaveBeenCalledTimes(1);
-    expect(getLastAuthDiagnostic()?.code).toBe('auth/captcha-check-failed');
-
-    // (c) Firebase trả lỗi thật auth/billing-not-enabled -> giữ nguyên văn error.code, không lộ SĐT trong log chẩn đoán
-    setPhoneAuthDriverForTests({
-      renderRecaptcha: async () => ({ clear: vi.fn() }),
-      signInWithPhoneNumber: async () => {
-        throw Object.assign(new Error('Firebase: Error (auth/billing-not-enabled).'), {
-          code: 'auth/billing-not-enabled',
-        });
-      },
-    });
-    const billingRes = await sendPhoneSmsOtp('0912345678', host, { renderTimeoutMs: 200, sendTimeoutMs: 500 });
-    expect(billingRes.ok).toBe(false);
-    expect(billingRes.code).toBe('auth/billing-not-enabled');
-    expect(getLastAuthDiagnostic()?.flow).toBe('phone-sms-send');
-    expect(getLastAuthDiagnostic()?.code).toBe('auth/billing-not-enabled');
-    expect(JSON.stringify(getAuthDiagnostics())).not.toContain('0912345678');
-    expect(JSON.stringify(getAuthDiagnostics())).not.toContain('+84912345678');
-
-    // (d) Luồng gửi & xác minh OTP 6 số thành công
-    setPhoneAuthDriverForTests({
-      renderRecaptcha: async () => ({ clear: vi.fn() }),
-      signInWithPhoneNumber: async () => ({
-        confirm: async (otp) => {
-          if (otp !== '123456') {
-            throw Object.assign(new Error('Firebase: Error (auth/invalid-verification-code).'), {
-              code: 'auth/invalid-verification-code',
-            });
-          }
-          return {
-            user: {
-              uid: 'sms-user-1',
-              displayName: null,
-              email: null,
-              phoneNumber: '+84912345678',
-              photoURL: null,
-              provider: 'phone' as const,
-            },
-          };
-        },
-      }),
-    });
-    const okSend = await sendPhoneSmsOtp('0912345678', host);
-    expect(okSend.ok).toBe(true);
-    expect(okSend.phoneE164).toBe('+84912345678');
-
-    const badOtp = await verifyPhoneSmsOtp('000000');
-    expect(badOtp.ok).toBe(false);
-    expect(badOtp.code).toBe('auth/invalid-verification-code');
-    expect(getLastAuthDiagnostic()?.code).toBe('auth/invalid-verification-code');
-
-    const okOtp = await verifyPhoneSmsOtp('123456');
-    expect(okOtp.ok).toBe(true);
-    expect(getAuthState().kind).toBe('signed-in');
-    expect(errSpy).toHaveBeenCalled();
-
-    host.remove();
+  it('4. Đường SMS Phone Auth đã bị gỡ hoàn toàn khỏi authService (không còn export SMS hay reCAPTCHA)', async () => {
+    const authMod = (await import('./authService')) as Record<string, unknown>;
+    expect(authMod.sendPhoneSmsOtp).toBeUndefined();
+    expect(authMod.verifyPhoneSmsOtp).toBeUndefined();
+    expect(authMod.resetPhoneRecaptcha).toBeUndefined();
+    expect(authMod.setPhoneAuthDriverForTests).toBeUndefined();
+    expect(authMod.normalizeVietnamPhoneE164).toBeUndefined();
   });
 });

@@ -15,9 +15,6 @@ const authMocks = vi.hoisted(() => ({
   signInWithEmail: vi.fn(),
   signUpWithEmail: vi.fn(),
   sendPasswordReset: vi.fn(),
-  sendPhoneSmsOtp: vi.fn(),
-  verifyPhoneSmsOtp: vi.fn(),
-  resetPhoneRecaptcha: vi.fn(),
   onGoogleRedirectOutcome: vi.fn(() => () => {}),
   clearLastGoogleRedirectOutcome: vi.fn(),
 }));
@@ -30,9 +27,6 @@ vi.mock('./authService', async (importOriginal) => {
     signInWithEmail: authMocks.signInWithEmail,
     signUpWithEmail: authMocks.signUpWithEmail,
     sendPasswordReset: authMocks.sendPasswordReset,
-    sendPhoneSmsOtp: authMocks.sendPhoneSmsOtp,
-    verifyPhoneSmsOtp: authMocks.verifyPhoneSmsOtp,
-    resetPhoneRecaptcha: authMocks.resetPhoneRecaptcha,
     onGoogleRedirectOutcome: authMocks.onGoogleRedirectOutcome,
     clearLastGoogleRedirectOutcome: authMocks.clearLastGoogleRedirectOutcome,
   };
@@ -56,7 +50,7 @@ function setInput(selector: string, val: string) {
   el.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
-describe('AuthModal Email & SMS OTP trọn luồng thành công + nhánh lỗi + huỷ giữa chừng (Tab B)', () => {
+describe('AuthModal Email & Google trọn luồng thành công + nhánh lỗi + huỷ giữa chừng (đã bỏ SMS)', () => {
   beforeEach(async () => {
     resetDbHandle();
     await clearAllDbStores();
@@ -70,12 +64,11 @@ describe('AuthModal Email & SMS OTP trọn luồng thành công + nhánh lỗi +
     document.body.innerHTML = '';
   });
 
-  it('1. mapFirebaseError trả thông báo tiếng Việt dễ hiểu cho các mã lỗi Email & SMS phổ biến', () => {
+  it('1. mapFirebaseError trả thông báo tiếng Việt dễ hiểu cho các mã lỗi Email/Google phổ biến', () => {
     expect(mapFirebaseError({ code: 'auth/wrong-password' })).toContain('Email hoặc mật khẩu chưa chính xác');
     expect(mapFirebaseError({ code: 'auth/user-not-found' })).toContain('Không tìm thấy tài khoản');
     expect(mapFirebaseError({ code: 'auth/invalid-email' })).toContain('chưa đúng định dạng');
     expect(mapFirebaseError({ code: 'auth/user-disabled' })).toContain('tạm khoá');
-    expect(mapFirebaseError({ code: 'auth/invalid-verification-code' })).toContain('Mã xác minh SMS 6 số chưa đúng');
     expect(mapFirebaseError({ code: 'auth/code-expired' })).toContain('đã hết hạn');
   });
 
@@ -152,56 +145,13 @@ describe('AuthModal Email & SMS OTP trọn luồng thành công + nhánh lỗi +
     expect(onLateSuccess).not.toHaveBeenCalled();
   });
 
-  it('3. Luồng SMS OTP (+84): SĐT rỗng, gửi mã + đếm ngược, mã thiếu/sai/hết hạn, đổi số/huỷ giữa chừng và xác minh thành công', async () => {
-    const onSuccess = vi.fn();
-    openAuthModal({ initialTab: 'phone', onSuccess });
-    tickConsent();
-
-    // (a) Bỏ trống SĐT -> báo tiếng Việt ngay
-    document.querySelector<HTMLButtonElement>('[data-send-sms]')!.click();
-    expect(document.querySelector('[data-auth-status]')?.textContent).toContain('nhập số điện thoại');
-    expect(authMocks.sendPhoneSmsOtp).not.toHaveBeenCalled();
-
-    // (b) Gửi mã thành công -> hiện ô OTP 6 số & nút gửi lại đếm ngược 60s
-    authMocks.sendPhoneSmsOtp.mockResolvedValueOnce({ ok: true, phoneE164: '+84912345678' });
-    setInput('[data-phone-input]', '0912345678');
-    document.querySelector<HTMLButtonElement>('[data-send-sms]')!.click();
-    await flush();
-    expect(document.querySelector('[data-otp-input]')).not.toBeNull();
-    expect(document.querySelector('[data-resend-sms]')?.textContent).toContain('60s');
-
-    // (c) Nhập thiếu 6 số -> báo lỗi ngay, không gọi verifyPhoneSmsOtp
-    setInput('[data-otp-input]', '123');
-    document.querySelector<HTMLButtonElement>('[data-verify-sms]')!.click();
-    expect(document.querySelector('[data-auth-status]')?.textContent).toContain('6 chữ số');
-    expect(authMocks.verifyPhoneSmsOtp).not.toHaveBeenCalled();
-
-    // (d) Sai mã OTP 6 số -> báo lỗi tiếng Việt rõ ràng
-    authMocks.verifyPhoneSmsOtp.mockResolvedValueOnce({
-      ok: false,
-      error: mapFirebaseError({ code: 'auth/invalid-verification-code' }),
-    });
-    setInput('[data-otp-input]', '000000');
-    document.querySelector<HTMLButtonElement>('[data-verify-sms]')!.click();
-    await flush();
-    expect(document.querySelector('[data-auth-status]')?.textContent).toContain('Mã xác minh SMS 6 số chưa đúng');
-
-    // (e) Bấm Đổi số -> gọi resetPhoneRecaptcha(true) và quay lại màn nhập SĐT sạch
-    document.querySelector<HTMLButtonElement>('[data-reset-phone]')!.click();
-    expect(authMocks.resetPhoneRecaptcha).toHaveBeenCalledWith(true);
-    expect(document.querySelector('[data-phone-input]')).not.toBeNull();
-
-    // (f) Gửi lại & xác minh đúng 6 số -> đóng modal + gọi onSuccess
-    authMocks.sendPhoneSmsOtp.mockResolvedValueOnce({ ok: true, phoneE164: '+84912345678' });
-    setInput('[data-phone-input]', '0912345678');
-    document.querySelector<HTMLButtonElement>('[data-send-sms]')!.click();
-    await flush();
-    authMocks.verifyPhoneSmsOtp.mockResolvedValueOnce({ ok: true });
-    setInput('[data-otp-input]', '654321');
-    document.querySelector<HTMLButtonElement>('[data-verify-sms]')!.click();
-    await flush();
-    expect(authMocks.verifyPhoneSmsOtp).toHaveBeenCalledWith('654321');
-    expect(document.querySelector('[role="dialog"]')).toBeNull();
-    expect(onSuccess).toHaveBeenCalledTimes(1);
+  it('3. AuthModal chỉ còn 2 tab Google & Email — tuyệt đối không còn tab/nút SMS hay hộp reCAPTCHA', () => {
+    openAuthModal({ initialTab: 'google' });
+    const tabIds = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-auth-tab]')).map((b) => b.dataset.authTab);
+    expect(tabIds).toEqual(['google', 'email']);
+    expect(document.querySelector('[data-auth-tab="phone"]')).toBeNull();
+    expect(document.querySelector('[data-phone-input]')).toBeNull();
+    expect(document.querySelector('[data-send-sms]')).toBeNull();
+    expect(document.querySelector('[data-recaptcha-box]')).toBeNull();
   });
 });

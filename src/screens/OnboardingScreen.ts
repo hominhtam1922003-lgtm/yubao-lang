@@ -449,7 +449,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
           initialTab: 'email',
           initialEmailMode: 'signup',
           titleVi: 'Đăng ký tài khoản Yubao Lang',
-          subtitleVi: 'Tạo tài khoản bằng Email, Google hoặc SĐT (SMS) để đồng bộ tiến độ đám mây.',
+          subtitleVi: 'Tạo tài khoản bằng Google hoặc Email để đồng bộ tiến độ đám mây.',
           onSuccess: handleAfterAuth,
           onContinueGuest: () => {
             step = 0;
@@ -464,7 +464,7 @@ export async function renderOnboardingScreen(root: HTMLElement): Promise<() => v
           initialTab: 'google',
           initialEmailMode: 'login',
           titleVi: 'Đăng nhập tài khoản Yubao Lang',
-          subtitleVi: 'Chọn Google, Số điện thoại (SMS OTP) hoặc Email để đồng bộ tiến độ.',
+          subtitleVi: 'Chọn Google hoặc Email để đồng bộ tiến độ.',
           onSuccess: handleAfterAuth,
         });
       });
