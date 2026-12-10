@@ -9,7 +9,12 @@
  */
 
 import { getDb, type CurrencyLedger, type ProgressRecord } from './db';
-import { computeStreak, ensureProgress, MAX_STREAK_FREEZES, todayIsoDate } from './srsEngine';
+import {
+  computeStreak,
+  MAX_STREAK_FREEZES,
+  readProgressAndSettingsUnlocked,
+  todayIsoDate,
+} from './srsEngine';
 import {
   getOrCreateDeviceId,
   PROGRESS_MUTATION_LOCK,
@@ -112,7 +117,8 @@ export async function reconcileStreakFreezeOnOpen(): Promise<ReconcileStreakResu
     const db = await getDb();
     let cur = await db.get('progress', 'main');
     if (!cur) {
-      cur = await ensureProgress();
+      // Đang giữ sẵn PROGRESS_MUTATION_LOCK -> dùng bản unlocked để tuyệt đối không deadlock router!
+      cur = (await readProgressAndSettingsUnlocked()).progress;
     }
     const today = todayIsoDate();
     const preview = previewStreakFreezeOnOpen(cur, today);

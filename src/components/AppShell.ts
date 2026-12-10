@@ -569,12 +569,13 @@ export function renderAppShell(opts: {
       if (!nextLang || nextLang === lang) return;
       e.preventDefault();
       const targetHref = nextLang === 'zh' ? '#/path' : `#/${nextLang}/path`;
-      void saveSettings({ activeLang: nextLang })
-        .catch(() => {})
-        .finally(() => {
-          void triggerBackgroundSync(`SchoolSwitcher:${nextLang}`);
-          window.location.hash = targetHref;
-        });
+      void saveSettings({ activeLang: nextLang }).catch(() => {});
+      void triggerBackgroundSync(`SchoolSwitcher:${nextLang}`);
+      if (window.location.hash !== targetHref) {
+        window.location.hash = targetHref;
+      } else {
+        window.dispatchEvent(new HashChangeEvent('hashchange'));
+      }
     });
   });
   opts.root.querySelector('[data-toggle-theme]')?.addEventListener('click', () => {

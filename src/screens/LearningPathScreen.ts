@@ -706,12 +706,17 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
     `;
 
     body.querySelectorAll<HTMLElement>('[data-path-switch-lang]').forEach((b) => {
-      b.addEventListener('click', async () => {
+      b.addEventListener('click', () => {
         const nextLang = b.dataset.pathSwitchLang as ActiveLanguage | undefined;
         if (!nextLang || nextLang === 'zh') return;
-        await saveSettings({ activeLang: nextLang }).catch(() => {});
+        const targetHref = `#/${nextLang}/path`;
+        void saveSettings({ activeLang: nextLang }).catch(() => {});
         void triggerBackgroundSync(`LearningPath:switchLang:${nextLang}`);
-        window.location.hash = `#/${nextLang}/path`;
+        if (window.location.hash !== targetHref) {
+          window.location.hash = targetHref;
+        } else {
+          window.dispatchEvent(new HashChangeEvent('hashchange'));
+        }
       });
     });
 

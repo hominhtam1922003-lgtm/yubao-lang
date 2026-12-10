@@ -190,7 +190,8 @@ export async function startRouter(root: HTMLElement): Promise<void> {
 
   const navigate = async (allowDbRetry = true) => {
     const seq = ++navSeq;
-    activeNavHash = window.location.hash;
+    const navTargetHash = window.location.hash;
+    activeNavHash = navTargetHash;
     const run = (async () => {
       if (currentCleanup) {
         try {
@@ -202,10 +203,14 @@ export async function startRouter(root: HTMLElement): Promise<void> {
       }
       // MỚI-12H: Dừng sạch mọi luồng phát âm thanh & Web Speech của màn hình cũ trước khi dựng màn mới
       stopAllRouteAudio();
-      // Quét sạch mọi thanh phản hồi / modal rò rỉ khi người dùng bấm nút Back trình duyệt
-      // (GIỮ LẠI AuthModal báo lỗi quay về từ Google Redirect để không tự xoá im lặng khi router đổi hash ban đầu).
+      // Quét sạch mọi thanh phản hồi / modal rò rỉ khi chuyển sang trang khác
+      // (GIỮ LẠI AuthModal báo lỗi Google Redirect và GIỮ LẠI ParentGateModal nếu chỉ re-render cùng route).
       if (typeof document !== 'undefined') {
-        document.querySelectorAll('.feedback-bar, .yw-guidebook-modal:not([data-auth-redirect-error="1"])').forEach((el) => el.remove());
+        const isSameRouteRerender = Boolean(root.dataset.route && root.dataset.route === (navTargetHash || '#/'));
+        const modalSelector = isSameRouteRerender
+          ? '.feedback-bar, .yw-guidebook-modal:not([data-auth-redirect-error="1"]):not([data-parent-gate-modal="1"])'
+          : '.feedback-bar, .yw-guidebook-modal:not([data-auth-redirect-error="1"])';
+        document.querySelectorAll(modalSelector).forEach((el) => el.remove());
       }
 
       const curHashForHistory = window.location.hash || '#/';
@@ -278,7 +283,8 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           cleanup = await renderMockTestScreen(root, 'zh');
         } else if (parts[0] === 'en' || parts[0] === 'ja') {
           const lang = parts[0];
-          if (curSettings.activeLang !== lang) await saveSettings({ activeLang: lang }, { isNavigation: true }).catch(() => {});
+          // Không chặn render màn hình bằng ghi IDB nền (tránh kẹt đổi ngôn ngữ / vào bài EN-JA chỉ đổi URL)
+          if (curSettings.activeLang !== lang) void saveSettings({ activeLang: lang }, { isNavigation: true }).catch(() => {});
           if (seq !== navSeq) return;
           const sub = parts[1] ?? 'path';
           if (sub === 'path') {
@@ -334,14 +340,14 @@ export async function startRouter(root: HTMLElement): Promise<void> {
             if (seq !== navSeq) return;
             cleanup = await renderOnboardingScreen(root);
           } else {
-            if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
+            if (curSettings.activeLang !== 'zh') void saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
             if (seq !== navSeq) return;
             const { renderLearningPathScreen } = await safeDynamicImport(() => import('./screens/LearningPathScreen'));
             if (seq !== navSeq) return;
             cleanup = await renderLearningPathScreen(root);
           }
         } else if (parts[0] === 'duo') {
-          if (curSettings.activeLang !== 'zh') await saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
+          if (curSettings.activeLang !== 'zh') void saveSettings({ activeLang: 'zh' }, { isNavigation: true }).catch(() => {});
           if (seq !== navSeq) return;
           if (parts[1] === 'foundation') {
             const { renderFoundationLessonScreen } = await safeDynamicImport(() => import('./screens/FoundationLessonScreen'));
@@ -388,7 +394,34 @@ export async function startRouter(root: HTMLElement): Promise<void> {
           if (seq !== navSeq) return;
           cleanup = await renderMatchMadnessScreen(root);
         } else {
-          window.location.hash = !needsOnboarding ? '#/path' : '#/welcome';
+          // Cụm A (P0): Không âm thầm đổi hash về #/path gây bẫy kẹt nút Back trình duyệt!
+          // Hiển thị màn 404 rõ ràng kèm nút Quay lại và nút về Lộ trình học.
+          const homeHref = needsOnboarding
+            ? '#/welcome'
+            : curSettings.activeLang === 'en' || curSettings.activeLang === 'ja'
+              ? `#/${curSettings.activeLang}/path`
+              : '#/path';
+          root.dataset.route = `not-found:${curHashForHistory}`;
+          root.innerHTML = `
+            <div data-router-not-found style="max-width:520px;margin:48px auto;padding:28px 24px;text-align:center;" class="clay-card">
+              <div class="yw-room-pill" style="margin-bottom:10px;">404 · Không tìm thấy trang</div>
+              <h1 style="margin:0 0 8px;font-size:22px;font-weight:800;color:var(--ac-ink);">Đường dẫn này không tồn tại</h1>
+              <p style="margin:0 0 18px;font-size:14px;color:var(--ac-muted);line-height:1.55;">
+                Không tìm thấy trang <code>${escapeHtml(curHashForHistory)}</code> trên Yubao Lang. Bạn có thể quay lại trang trước hoặc về Lộ trình học.
+              </p>
+              <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                <button type="button" class="btn btn-soft" data-not-found-back>← Quay lại trang trước</button>
+                <a href="${escapeHtml(homeHref)}" class="btn btn-comm" data-not-found-home>Về Lộ trình học</a>
+              </div>
+            </div>
+          `;
+          root.querySelector('[data-not-found-back]')?.addEventListener('click', () => {
+            if (window.history.length > 1) {
+              window.history.back();
+            } else {
+              window.location.hash = homeHref;
+            }
+          });
           return;
         }
 
@@ -472,6 +505,10 @@ export async function startRouter(root: HTMLElement): Promise<void> {
       if (activeNavPromise === run) {
         activeNavPromise = null;
         activeNavHash = null;
+        // Nếu URL hash đã đổi trong lúc màn cũ đang nạp dở -> lập tức điều hướng tới hash mới nhất (không bỏ rơi)
+        if (typeof window !== 'undefined' && window.location.hash !== navTargetHash && seq === navSeq) {
+          void navigate();
+        }
       }
     }
   };

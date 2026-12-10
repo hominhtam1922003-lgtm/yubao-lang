@@ -652,12 +652,17 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
     `;
 
     body.querySelectorAll<HTMLElement>('[data-path-switch-lang]').forEach((b) => {
-      b.addEventListener('click', async () => {
+      b.addEventListener('click', () => {
         const nextLang = b.dataset.pathSwitchLang as ActiveLanguage | undefined;
         if (!nextLang || nextLang === lang) return;
-        await saveSettings({ activeLang: nextLang }).catch(() => {});
+        const targetHref = nextLang === 'zh' ? '#/path' : `#/${nextLang}/path`;
+        void saveSettings({ activeLang: nextLang }).catch(() => {});
         void triggerBackgroundSync(`LangPath:switchLang:${nextLang}`);
-        window.location.hash = nextLang === 'zh' ? '#/path' : `#/${nextLang}/path`;
+        if (window.location.hash !== targetHref) {
+          window.location.hash = targetHref;
+        } else {
+          window.dispatchEvent(new HashChangeEvent('hashchange'));
+        }
       });
     });
 
