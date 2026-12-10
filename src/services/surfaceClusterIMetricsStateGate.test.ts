@@ -132,7 +132,14 @@ describe('Surface Cluster I Gate — Metrics, FSRS & State Integrity (50, 53, 54
       if (quickBtn) quickBtn.click();
       root.querySelector<HTMLButtonElement>('[data-rv-flip]')?.click();
       root.querySelector<HTMLButtonElement>('[data-rv-rate="Good"]')?.click();
-      await new Promise((r) => setTimeout(r, 40));
+      // Đợi phiên 1 thẻ hoàn tất và hiện nút Ôn nhanh tiếp (tránh race async IndexedDB khi chạy song song)
+      await vi.waitFor(
+        () => {
+          expect(root.querySelector<HTMLButtonElement>('[data-rv-quick-all]')).not.toBeNull();
+          expect(root.textContent ?? '').toContain('1 thẻ FSRS');
+        },
+        { timeout: 2000 },
+      );
       // Switch to Quick Review again (all filter) -> counter remains >= 1
       root.querySelector<HTMLButtonElement>('[data-rv-quick-all]')?.click();
       const reviewedCounter = root.querySelector('[data-rv-reviewed-counter]')?.textContent ?? '';

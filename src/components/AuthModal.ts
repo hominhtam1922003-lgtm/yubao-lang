@@ -262,6 +262,9 @@ export function openAuthModal(opts?: AuthModalOptions): void {
                     <input type="${showPass ? 'text' : 'password'}" data-em-pass value="${escapeHtml(passDraft)}" placeholder="${emailMode === 'signup' ? 'Mật khẩu (≥ 8 ký tự, gồm chữ & số)' : 'Mật khẩu của bạn'}" style="flex:1;box-sizing:border-box;padding:10px 14px;border-radius:12px;border:2px solid var(--ac-border-strong);background:var(--ac-surface);color:var(--ac-ink);font-size:14.5px;font-weight:600;" />
                     <button type="button" class="btn btn-sm btn-soft" data-em-toggle-pass style="padding:8px 12px;">${showPass ? 'Ẩn' : 'Hiện'}</button>
                   </div>
+                  <div data-auth-email-info style="padding:9px 11px;border-radius:10px;background:var(--ac-bg-soft);border:1px solid var(--ac-border);font-size:12px;color:var(--ac-ink-2);line-height:1.5;">
+                    <strong>Đăng nhập Email &amp; Bảo mật dữ liệu:</strong> Bạn có thể dùng mật khẩu hoặc nhận <strong>mã/liên kết khôi phục qua email không cần nhớ mật khẩu</strong> (mã/liên kết hết hạn sau <strong>10 phút</strong>). Yubao chỉ dùng email để sao lưu tiến độ học, không bán dữ liệu và cho phép xoá tài khoản vĩnh viễn bất kỳ lúc nào trong Hồ sơ.
+                  </div>
                   <button type="button" class="btn btn-comm" data-em-submit ${busy || !isAllConsentsSatisfied() ? 'disabled' : ''} style="width:100%;">
                     ${busy ? 'Đang xử lý…' : emailMode === 'signup' ? 'Tạo tài khoản miễn phí' : 'Đăng nhập'}
                   </button>

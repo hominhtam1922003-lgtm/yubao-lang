@@ -65,12 +65,22 @@ export async function renderLangMatchMadnessScreen(root: HTMLElement, lang: Lang
   };
 
   const nextRound = () => {
-    const pool =
+    const lp = loadLangProgress(lang);
+    const doneUnitIds = new Set<number>();
+    for (const s of lp.completedSteps) {
+      const m = s.match(/^u(\d+):/);
+      if (m) doneUnitIds.add(Number(m[1]));
+    }
+    for (const u of lp.legendaryUnits) doneUnitIds.add(u);
+    const basePool =
       stageFilter === 'all'
         ? allWords
         : course.units
             .filter((u) => u.stage === stageFilter)
             .flatMap((u) => mergeUnitWords(u, stageExtras[u.stage]));
+    // Cụm J (64): Ưu tiên ghép các từ thuộc chủ đề đã học qua trước khi kéo sang từ mới
+    const taughtInScope = basePool.filter((w) => doneUnitIds.has(w.unitId));
+    const pool = taughtInScope.length >= 5 ? taughtInScope : basePool;
     roundSeq += 1;
     const shuffled = shuffleWithSeed(pool, Date.now() % 10000 + roundSeq * 37);
     const picked: LangVocabItem[] = [];

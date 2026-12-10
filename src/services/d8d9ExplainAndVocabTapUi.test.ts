@@ -17,6 +17,7 @@ import { renderLangLessonScreen } from '../screens/LangLessonScreen';
 import { renderLangPathScreen } from '../screens/LangPathScreen';
 import { renderLearningPathScreen } from '../screens/LearningPathScreen';
 import { clearAllDbStores, resetDbHandle } from './db';
+import { skipFoundationStage } from './foundationProgress';
 import { saveSettings } from './srsEngine';
 import { resetStorageDiagnosticsForTests } from './storageGuard';
 
@@ -247,7 +248,8 @@ describe('D8 & D9: Nút "Giải thích lỗi sâu" & phản hồi chạm thẻ t
       cEnIntro();
     }
 
-    // (c) Sổ tay Chủ đề ZH (LearningPathScreen)
+    // (c) Sổ tay Chủ đề ZH (LearningPathScreen — mở khoá Chặng 0 trước để kiểm Sổ tay chủ đề đã mở khoá theo Cụm J 70)
+    skipFoundationStage('zh');
     window.location.hash = '#/path';
     const cZhPath = await renderLearningPathScreen(root);
     try {
@@ -268,7 +270,8 @@ describe('D8 & D9: Nút "Giải thích lỗi sâu" & phản hồi chạm thẻ t
       document.querySelectorAll('.yw-guidebook-modal').forEach((e) => e.remove());
     }
 
-    // (d) Sổ tay Chủ đề JA (LangPathScreen)
+    // (d) Sổ tay Chủ đề JA (LangPathScreen — mở khoá Chặng 0 trước để kiểm Sổ tay chủ đề đã mở khoá)
+    skipFoundationStage('ja');
     window.location.hash = '#/ja/path';
     const cJaPath = await renderLangPathScreen(root, 'ja');
     try {

@@ -190,6 +190,19 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
   let lastGradeResult: MockExamGradeResult | null = null;
   let showAnswerReview = false;
   let examLoadErrors: ContentLoadFailure[] = [];
+  let submittingExam = false;
+  let pendingSubmitConfirm = false;
+
+  const lastResultStorageKey = (st: 1 | 2 | 3 | 4 = stage) => `yubao-mock-last-result-v1:${lang}:st${st}`;
+  const loadSavedLastResult = (st: 1 | 2 | 3 | 4 = stage): { scorePct: number; correctCount: number; gradedCount: number; totalQuestions: number; at: string } | null => {
+    try {
+      const raw = window.sessionStorage?.getItem(lastResultStorageKey(st));
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  };
 
   const draftRouteKey = (st: 1 | 2 | 3 | 4 = stage) => `mock:${lang}:st${st}`;
 
@@ -245,7 +258,9 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
   };
 
   const finishExam = async () => {
-    if (phase !== 'exam' || !activeBlueprint) return;
+    if (phase !== 'exam' || !activeBlueprint || submittingExam) return;
+    submittingExam = true;
+    pendingSubmitConfirm = false;
     stopTimer();
     clearSessionDraft(draftRouteKey(stage));
     phase = 'result';
@@ -253,12 +268,29 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
 
     const graded = gradeMockExamAttempt(activeBlueprint, answers);
     lastGradeResult = graded;
-    isNewBest = graded.shouldRecordVerifiedStage ? saveMockBestScore(lang, graded.scorePct, stage) : false;
+    // Cụm J (52): Lưu kỷ lục ngay khi có câu chấm điểm (`graded.hasGradedItems`) và giữ kết quả phiên trong sessionStorage chống mất khi bấm Back
+    isNewBest = (graded.shouldRecordVerifiedStage || graded.hasGradedItems)
+      ? saveMockBestScore(lang, graded.scorePct, stage)
+      : false;
+    try {
+      window.sessionStorage?.setItem(
+        lastResultStorageKey(stage),
+        JSON.stringify({
+          scorePct: graded.scorePct,
+          correctCount: graded.correctCount,
+          gradedCount: graded.gradedCount,
+          totalQuestions: graded.totalQuestions,
+          at: new Date().toISOString(),
+        }),
+      );
+    } catch {
+      // ignore storage restrictions
+    }
 
     // Cụm I (54): Ghi câu trả lời sai trong đề thi thử vào kho Sửa lỗi sai để ôn lại đúng điểm vấp
     const qLookup = new Map(questions.map((q) => [q.id, q]));
-    for (const item of graded.items) {
-      if (item.correct || item.selectedValue === null) continue;
+    for (const item of graded.questionResults) {
+      if (item.isRightRaw || item.chosen === null) continue;
       const qObj = qLookup.get(item.questionId);
       if (!qObj) continue;
       const term = (qObj.speakText || qObj.correctLabel || qObj.promptVi).slice(0, 60);
@@ -298,6 +330,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
     if (graded.correctCount > 0) {
       recordDailyQuestProgress({ lessons: 1, highAcc: graded.scorePct >= 90 ? 1 : 0 });
     }
+    submittingExam = false;
     render();
   };
 
@@ -342,6 +375,12 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
       const scoreInfo = getYubaoScore(lang);
       const savedDraftRaw = loadValidSessionDraft(draftRouteKey(stage));
       const savedDraft = savedDraftRaw && savedDraftRaw.kind === 'mock-test' ? savedDraftRaw : null;
+      const lastRes = loadSavedLastResult(stage);
+      const lastResultBannerHtml = lastRes
+        ? `<div data-mt-last-result-card style="margin-bottom:14px;padding:10px 13px;border-radius:12px;background:var(--ac-brand-soft);border:1.5px solid var(--ac-brand);font-size:13px;color:var(--ac-ink);text-align:left;">
+             <strong>Kết quả thi Chặng ${stage} gần nhất trong phiên:</strong> ${lastRes.correctCount}/${lastRes.gradedCount} câu đạt (${lastRes.scorePct}%) · tổng ${lastRes.totalQuestions} câu.
+           </div>`
+        : '';
       const draftBannerHtml = savedDraft
         ? renderSessionDraftBannerHtml({
             summaryVi: `Phát hiện bài kiểm tra đang làm dở (câu ${Math.min(savedDraft.qIdx + 1, savedDraft.questionSnapshot.length)}/${savedDraft.questionSnapshot.length})`,
@@ -352,6 +391,7 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
       shell.body.innerHTML = `
         <section class="clay-card" style="padding:30px 26px;max-width:600px;margin:12px auto 0;text-align:center;">
           ${draftBannerHtml}
+          ${lastResultBannerHtml}
           ${renderContentLoadErrorBanner(examLoadErrors, 'Lỗi tải đề kiểm tra nội bộ')}
           <div style="margin-bottom:10px;"><span class="yw-room-pill">Bài Kiểm Tra Tổng Hợp Nội Bộ · ${lang === 'zh' ? 'Tiếng Trung' : lang === 'en' ? 'Tiếng Anh' : 'Tiếng Nhật'}</span></div>
           <h1 style="margin:0 0 8px;font-size:25px;color:var(--ac-ink);">Đề Kiểm Tra 4 Kỹ Năng Nội Bộ (8 phút)</h1>
@@ -557,12 +597,24 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
             .join('')}
         </div>
 
+        ${
+          pendingSubmitConfirm
+            ? `<div data-mt-submit-confirm role="alert" style="margin-bottom:14px;padding:12px 14px;border-radius:12px;background:var(--ac-gold-soft);border:1.5px solid var(--ac-gold);color:var(--ac-ink);font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <span>⚠ ${answers.size === 0 ? 'Bạn chưa trả lời câu nào (nộp trống sẽ 0 điểm & 0 XP).' : `Bạn còn ${questions.length - answers.size}/${questions.length} câu chưa trả lời.`} Bạn vẫn muốn nộp bài chứ?</span>
+                <div style="display:flex;gap:8px;">
+                  <button type="button" class="btn btn-sm btn-soft" data-mt-cancel-submit>Quay lại làm tiếp</button>
+                  <button type="button" class="btn btn-sm btn-comm" data-mt-confirm-submit>Vẫn nộp bài</button>
+                </div>
+              </div>`
+            : ''
+        }
+
         <div style="display:flex;justify-content:space-between;gap:10px;">
           <button type="button" class="btn btn-soft" data-mt-prev ${qIdx === 0 ? 'disabled' : ''}>← Câu trước</button>
           ${
             qIdx + 1 < questions.length
               ? `<button type="button" class="btn btn-comm" data-mt-next>Câu tiếp →</button>`
-              : `<button type="button" class="btn btn-comm" data-mt-submit>Nộp bài chấm điểm</button>`
+              : `<button type="button" class="btn btn-comm" data-mt-submit ${submittingExam ? 'disabled' : ''}>Nộp bài chấm điểm</button>`
           }
         </div>
       </div>
@@ -590,7 +642,27 @@ export async function renderMockTestScreen(root: HTMLElement, forcedLang?: Activ
       render();
       if (questions[qIdx]?.section === 'Nghe hiểu') playStimulus(questions[qIdx]);
     });
-    shell.body.querySelector('[data-mt-submit]')?.addEventListener('click', () => {
+    shell.body.querySelector<HTMLButtonElement>('[data-mt-submit]')?.addEventListener('click', (e) => {
+      if (submittingExam) return;
+      const btn = e.currentTarget as HTMLButtonElement | null;
+      // Cụm J (52): Cảnh báo rõ khi nộp trống hoặc còn câu bỏ trống; khoá nút chống bấm đúp văng sang Xem hồ sơ
+      if (answers.size < questions.length && !pendingSubmitConfirm) {
+        pendingSubmitConfirm = true;
+        render();
+        return;
+      }
+      if (btn) btn.disabled = true;
+      stopLangSpeech();
+      void finishExam();
+    });
+    shell.body.querySelector('[data-mt-cancel-submit]')?.addEventListener('click', () => {
+      pendingSubmitConfirm = false;
+      render();
+    });
+    shell.body.querySelector<HTMLButtonElement>('[data-mt-confirm-submit]')?.addEventListener('click', (e) => {
+      if (submittingExam) return;
+      const btn = e.currentTarget as HTMLButtonElement | null;
+      if (btn) btn.disabled = true;
       stopLangSpeech();
       void finishExam();
     });

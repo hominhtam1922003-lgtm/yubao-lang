@@ -94,10 +94,10 @@ const TRACK_LABELS: { id: CurriculumTrack; title: string }[] = [
 ];
 
 const SHORT_STAGE_TITLES: Record<number, string> = {
-  1: 'Cấp 1 · Sinh tồn',
-  2: 'Cấp 2 · Đời sống',
-  3: 'Cấp 3 · Xã hội',
-  4: 'Cấp 4 · Giao tiếp',
+  1: 'Chặng 1 · Sinh tồn',
+  2: 'Chặng 2 · Đời sống',
+  3: 'Chặng 3 · Xã hội',
+  4: 'Chặng 4 · Giao tiếp',
 };
 
 function renderMilestoneRing(fraction: number, color: string): string {
@@ -202,8 +202,41 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
     guidebookModalEl = null;
   };
 
-  const openGuidebook = async (topic: TopicMeta, microLessons: TopicMicroLesson[]) => {
+  const openGuidebook = async (topic: TopicMeta, microLessons: TopicMicroLesson[], isTopicLocked = false) => {
     closeGuidebook();
+    if (isTopicLocked) {
+      const modal = document.createElement('div');
+      modal.className = 'yw-guidebook-modal';
+      modal.innerHTML = `
+        <div class="yw-guidebook-card" data-gb-locked-preview style="max-width:480px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;">
+            <div>
+              <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);text-transform:uppercase;">Sổ tay đang khoá theo tiến độ</div>
+              <h2 style="margin:4px 0 0;font-size:20px;color:var(--ac-ink);">${escapeHtml(topic.title)}</h2>
+              <div style="font-size:13.5px;color:var(--ac-muted);margin-top:2px;">${escapeHtml(topic.subtitle)}</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-soft" data-gb-close>Đóng</button>
+          </div>
+          <div style="padding:12px 14px;border-radius:12px;background:var(--ac-gold-soft);border:1.5px solid var(--ac-gold);color:var(--ac-ink);font-size:13.5px;line-height:1.55;">
+            🔒 Danh sách từ vựng và nghĩa chi tiết của chủ đề này sẽ mở sau khi bạn hoàn thành Chặng 0 (hoặc mở khoá chủ đề). Điều này giúp bài luyện nghe và trắc nghiệm không bị lộ đáp án trước khi học.
+          </div>
+        </div>
+      `;
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeGuidebook();
+      });
+      guidebookEscHandler = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeGuidebook();
+        }
+      };
+      document.addEventListener('keydown', guidebookEscHandler);
+      modal.querySelector('[data-gb-close]')?.addEventListener('click', closeGuidebook);
+      document.body.appendChild(modal);
+      guidebookModalEl = modal;
+      return;
+    }
     const { lessons: stageLessons } = await ensureStageData(topic.stage);
     const topicLessons = stageLessons.filter((l) => l.topicId === topic.id);
     const words: WordItem[] = [];
@@ -506,7 +539,19 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
 
       ${(() => {
         const lv = settings.startingLevel ?? 1;
-        const lvName = lv <= 1 ? 'Nhập môn (4 từ/bài · Bật Pinyin)' : lv === 2 ? 'Cơ bản (5 từ/bài · Bật Pinyin)' : lv === 3 ? 'Giao tiếp (Đủ dạng bài)' : lv === 4 ? 'Đọc hiểu (Pinyin từ mới)' : 'Chuyên sâu (Ẩn Pinyin mặc định)';
+        // Cụm J (62): Không gắn chữ "Nhập môn" khi người học đang xem Chặng 3–4
+        const lvName =
+          stage.id >= 3
+            ? `Chặng ${stage.id} · Nâng cao dần theo tiến độ`
+            : lv <= 1
+              ? 'Nhập môn (4 từ/bài · Bật Pinyin)'
+              : lv === 2
+                ? 'Cơ bản (5 từ/bài · Bật Pinyin)'
+                : lv === 3
+                  ? 'Giao tiếp (Đủ dạng bài)'
+                  : lv === 4
+                    ? 'Đọc hiểu (Pinyin từ mới)'
+                    : 'Chuyên sâu (Ẩn Pinyin mặc định)';
         const reasonMeta: Record<string, { label: string; cta: string; href: string }> = {
           career: { label: 'Mục tiêu Sự nghiệp · Ưu tiên giao tiếp công sở', cta: 'Kiểm tra tổng hợp →', href: '#/mock-test' },
           exam: { label: 'Mục tiêu Luyện kiểm tra · Ôn đều 4 kỹ năng', cta: 'Vào Kiểm tra tổng hợp →', href: '#/mock-test' },
@@ -531,7 +576,8 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
       <div>
         ${f0SectionHtml}
         ${stage.topics
-          .map((t) => {
+          .map((t, topicIdx) => {
+            const displayTopicNum = t.id >= 100 ? topicIdx + 1 : t.id;
             const microLessons = buildTopicMicroLessons(t.id, stage.topics, stageWords, stageLessons);
             microByTopic.set(t.id, microLessons);
             const totalUnitWords = microLessons.reduce((sum, m) => sum + m.words.length, 0);
@@ -641,7 +687,7 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
                 <div class="yw-path-unit-header stage-${stage.id}">
                   <div style="flex:1;min-width:220px;">
                     <div style="font-size:12px;font-weight:800;opacity:0.92;letter-spacing:0.05em;text-transform:uppercase;">
-                      Cấp ${stage.id} · Chủ đề ${t.id} · ${totalUnitWords} từ · ${doneCount}/${nodes.length} mục ${isLegendaryDone ? '· Huyền Thoại' : ''}
+                      Chặng ${stage.id} · Chủ đề ${displayTopicNum} · ${totalUnitWords} từ · ${doneCount}/${nodes.length} mục ${isLegendaryDone ? '· Huyền Thoại' : ''}
                     </div>
                     <h2 style="margin:3px 0 3px;font-size:21px;font-weight:800;color:#FFFFFF;">${escapeHtml(t.title)}</h2>
                     <div style="font-size:13.5px;opacity:0.94;">${escapeHtml(t.subtitle)}</div>
@@ -836,14 +882,15 @@ export async function renderLearningPathScreen(root: HTMLElement): Promise<() =>
       b.addEventListener('click', () => {
         const tid = Number(b.dataset.openGuidebook);
         const topic = stage.topics.find((x) => x.id === tid);
-        if (topic) void openGuidebook(topic, microByTopic.get(tid) ?? []);
+        const lockedByF0 = activeBand !== '4-6' && track === 'co-ban' && stage.id === 1 && !f0Gate.mainPathUnlocked;
+        if (topic) void openGuidebook(topic, microByTopic.get(tid) ?? [], lockedByF0);
       });
     });
 
     body.querySelector('[data-zh-skip-f0]')?.addEventListener('click', () => {
       skipFoundationStage('zh');
       void triggerBackgroundSync('LearningPath:zh:skipF0');
-      toastMsg = 'Đã bỏ qua Chặng 0 Pinyin — Toàn bộ Cấp 1 đã mở khóa! Bạn vẫn có thể ôn lại Chặng 0 bất cứ lúc nào.';
+      toastMsg = 'Đã bỏ qua Chặng 0 Pinyin — Toàn bộ Chặng 1 đã mở khóa! Bạn vẫn có thể ôn lại Chặng 0 bất cứ lúc nào.';
       render();
     });
 

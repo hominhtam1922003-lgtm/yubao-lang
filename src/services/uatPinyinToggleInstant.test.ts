@@ -23,6 +23,7 @@ import { renderProfileScreen } from '../screens/ProfileScreen';
 import { renderRadioScreen } from '../screens/RadioScreen';
 import { renderStoriesScreen } from '../screens/StoriesScreen';
 import { clearAllDbStores, resetDbHandle } from './db';
+import { setDeafFriendlyMode } from './accessibilityPrefs';
 import { clearLangHintsPreferenceForTests, getLangHintsPreference } from './hintPreferenceStore';
 import { getEnglishAccent, getJapaneseFuriganaEnabled } from './langSpeech';
 import { getHanziScriptMode } from '../utils/hanziScript';
@@ -318,6 +319,8 @@ describe('UAT Pinyin Toggle Instant Effect across Listening & All Screens (Tab B
     }
 
     // (c) LangRadioScreen (JA): tốc độ nghe & Dịch Việt / Furigana trong Nhập vai đổi tức thì
+    // Cụm J (51): Nút "Vào Nhập vai" khoá trước khi nghe mù trừ khi bật ngoại lệ trợ năng nghe kém (YL-130)
+    setDeafFriendlyMode(true);
     window.location.hash = '#/ja/radio/1';
     const cLangRadio = await renderLangRadioScreen(root, 'ja', 1);
     try {
@@ -334,6 +337,7 @@ describe('UAT Pinyin Toggle Instant Effect across Listening & All Screens (Tab B
       expect(root.querySelectorAll('[data-lrd-vi-line]').length).toBeGreaterThan(0);
     } finally {
       cLangRadio();
+      setDeafFriendlyMode(false);
     }
   }, 15000);
 });

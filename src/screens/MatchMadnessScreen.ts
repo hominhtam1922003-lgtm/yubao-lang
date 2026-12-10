@@ -11,6 +11,7 @@ import { isGuestMode } from '../services/authService';
 import { recordDailyQuestProgress } from '../services/langProgressStore';
 import { speakChineseTts, stopLangSpeech } from '../services/langSpeech';
 import { getMatchMadnessBest, saveMatchMadnessRun } from '../services/mistakeBank';
+import { getDuoCompletedNodeKeys, getDuoCompletedUnitIds } from '../services/mistakeBank';
 import { ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
 import type { WordItem } from '../types/curriculum';
 import { formatHanziForDisplay } from '../utils/hanziScript';
@@ -101,7 +102,15 @@ export async function renderMatchMadnessScreen(root: HTMLElement): Promise<() =>
         ),
       );
     }
-    return stageCache.get(selectedStage) ?? stage1;
+    const rawList = stageCache.get(selectedStage) ?? stage1;
+    // Cụm J (64): Ưu tiên ghép từ trong các chủ đề người học đã học qua trước (khi có >= 6 từ đã học)
+    const doneTopicIds = new Set<number>(getDuoCompletedUnitIds());
+    for (const k of getDuoCompletedNodeKeys()) {
+      const m = k.match(/:t(\d+):/);
+      if (m) doneTopicIds.add(Number(m[1]));
+    }
+    const taught = rawList.filter((w) => w.topicId !== undefined && doneTopicIds.has(w.topicId));
+    return taught.length >= 6 ? taught : rawList;
   };
 
   const takeNextWord = (excludeIds: Set<string>, excludeMeanings: Set<string>): WordItem | null => {

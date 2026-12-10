@@ -44,6 +44,7 @@ export interface FreeProductionPrompt {
 export type FreeProductionReason =
   | 'guardrail-blocked'
   | 'too-short'
+  | 'repetitive-spam'
   | 'missing-target-word'
   | 'missing-grammar-pattern'
   | 'copied-example'
@@ -97,7 +98,11 @@ function normalizeForComparison(raw: string, lang: ActiveLanguage): string {
       .replace(/[。、！？「」『』・（）().,!?\s]/g, '')
       .trim();
   }
-  return normalizeSoftText(trimmed);
+  return normalizeSoftText(trimmed)
+    .toLowerCase()
+    .replace(/[.,!?;:"“”()[\]]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 function countMeaningfulUnits(raw: string, lang: ActiveLanguage): number {
@@ -195,13 +200,37 @@ export function gradeFreeProductionLocal(
     reasons.push('too-short');
   }
 
+  // Cụm J (55): Chống spam lặp đi lặp lại cùng 1 từ/chữ (vd "hello hello hello hello hello")
+  if (prompt.lang === 'en') {
+    const words = normalizeSoftText(raw)
+      .split(/\s+/)
+      .filter((w) => /[a-z0-9]/i.test(w));
+    const uniqueWords = new Set(words);
+    if (words.length >= 3 && uniqueWords.size < Math.min(3, minUnits)) {
+      reasons.push('repetitive-spam');
+    }
+  } else {
+    const chars = Array.from(normalizeForComparison(raw, prompt.lang));
+    const uniqueChars = new Set(chars);
+    if (chars.length >= 4 && uniqueChars.size < 3) {
+      reasons.push('repetitive-spam');
+    }
+  }
+
   if (!containsTargetWord(raw, prompt)) {
     reasons.push('missing-target-word');
   }
 
-  if (prompt.grammarMustMatchRe) {
+  // Cụm J (55): Nếu đề bài yêu cầu động từ "To Be" mà chưa có regex riêng, tự kiểm bắt buộc (am/is/are/was/were/'m/'s/'re)
+  const inferredGrammarRe =
+    prompt.grammarMustMatchRe ||
+    (prompt.lang === 'en' && /\bto\s*be\b/i.test(`${prompt.promptVi} ${prompt.grammarId ?? ''}`)
+      ? "\\b(am|is|are|was|were)\\b|'m\\b|'s\\b|'re\\b"
+      : undefined);
+
+  if (inferredGrammarRe) {
     try {
-      const re = new RegExp(prompt.grammarMustMatchRe, 'u');
+      const re = new RegExp(inferredGrammarRe, prompt.lang === 'en' ? 'iu' : 'u');
       const targetText = prompt.lang === 'zh' ? toSimplifiedHanzi(raw) : raw;
       if (!re.test(targetText)) {
         reasons.push('missing-grammar-pattern');
@@ -227,6 +256,8 @@ export function gradeFreeProductionLocal(
     let hintVi = 'Hãy chỉnh lại câu của bạn và thử gửi lại nhé!';
     if (reasons.includes('copied-example')) {
       hintVi = 'Câu này gần giống hệt câu mẫu — hãy đổi chủ ngữ hoặc hoàn cảnh thành câu của riêng bạn nhé!';
+    } else if (reasons.includes('repetitive-spam')) {
+      hintVi = 'Bạn đang lặp lại cùng một từ nhiều lần — hãy viết thành một câu hoàn chỉnh có chủ ngữ và ý nghĩa rõ ràng nhé!';
     } else if (reasons.includes('missing-target-word')) {
       hintVi = `Câu của bạn chưa dùng từ đích "${prompt.targetWord}" — hãy đưa từ này vào một câu hoàn chỉnh nhé!`;
     } else if (reasons.includes('missing-grammar-pattern')) {

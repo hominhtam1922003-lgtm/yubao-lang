@@ -74,10 +74,13 @@ describe('Surface Cluster H Gate — Navigation & Interaction (44, 45, 46, 47, 6
     const root = document.getElementById('app')!;
     window.location.hash = '#/privacy';
     startRouter(root);
-    await new Promise((r) => setTimeout(r, 80));
-
-    expect(scrollSpy).toHaveBeenCalled();
-    expect(document.documentElement.scrollTop).toBe(0);
+    await vi.waitFor(
+      () => {
+        expect(scrollSpy).toHaveBeenCalled();
+        expect(document.documentElement.scrollTop).toBe(0);
+      },
+      { timeout: 2000 },
+    );
   });
 
   it('(45) Escape closes both VoiceConsentModal and Guidebook modal', async () => {

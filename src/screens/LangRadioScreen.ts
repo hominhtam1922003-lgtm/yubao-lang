@@ -21,6 +21,7 @@ import { getJapaneseFuriganaEnabled, preloadLangAudioManifest, renderAudioSource
 import { addCardToSrs, ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
 import { resolveDomLangForActiveLanguage } from '../services/cjkFontPolicy';
 import { escapeHtml } from '../utils/html';
+import { renderJapaneseRubyHtml } from '../utils/japaneseFurigana';
 import { shuffleWithSeed } from '../utils/shuffle';
 
 export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, unitId?: number): Promise<() => void> {
@@ -252,7 +253,8 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
                   ? `<button type="button" class="btn btn-comm" data-radio-resume-interrupted>Tiếp tục từ câu ${pausedAtIdx + 1}/${ep.tracks.length}</button>`
                   : ''
               }
-              <button type="button" class="btn ${pausedAtIdx >= 0 && playingIdx < 0 ? 'btn-soft' : 'btn-comm'}" data-lrd-play>${playingIdx >= 0 ? 'Dừng phát' : 'Phát toàn bộ Radio'}</button>
+              <button type="button" class="btn ${pausedAtIdx >= 0 && playingIdx < 0 ? 'btn-soft' : 'btn-comm'}" data-lrd-play>${playingIdx >= 0 ? 'Tạm dừng' : 'Phát toàn bộ Radio'}</button>
+              ${playingIdx >= 0 ? `<button type="button" class="btn btn-soft" data-lrd-stop>Dừng hẳn</button>` : ''}
               <button type="button" class="btn btn-soft" data-lrd-spd>${speed === 1 ? 'Chuyển sang chậm' : 'Chuyển tốc độ chuẩn'}</button>
               <button type="button" class="btn btn-soft" data-lrd-tr ${transcriptUnlocked ? '' : 'disabled'}>${showTranscript ? 'Ẩn bản chép lời' : transcriptUnlocked ? 'Hiện bản chép lời' : 'Bản chép lời (nghe xong 1 lượt để mở)'}</button>
               ${
@@ -272,8 +274,7 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
                       (tr, idx) => `
                       <button type="button" class="yw-match-card ${playingIdx === idx ? 'is-selected' : ''}" data-lrd-one="${idx}" style="text-align:left;align-items:flex-start;padding:13px 16px;">
                         <div style="font-size:12px;font-weight:800;color:var(--ac-brand-text);">${escapeHtml(tr.speaker)}</div>
-                        ${lang === 'ja' && showFuri && tr.reading && tr.reading !== tr.target && /[\u4E00-\u9FFF]/.test(tr.target) ? `<div lang="ja" class="ja-text" data-lrd-reading style="font-size:13px;color:var(--ac-muted);">${escapeHtml(tr.reading)}</div>` : ''}
-                        <div lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;color:var(--ac-ink);">${escapeHtml(tr.target)}</div>
+                        <div lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" ${lang === 'ja' && showFuri && tr.reading ? 'data-lrd-reading="ruby"' : ''} style="font-size:19px;font-weight:800;color:var(--ac-ink);line-height:1.9;">${lang === 'ja' && showFuri && tr.reading ? renderJapaneseRubyHtml(tr.target, tr.reading) : escapeHtml(tr.target)}</div>
                         ${showVi ? `<div data-lrd-vi-line style="font-size:13.5px;color:var(--ac-muted);">${escapeHtml(tr.vi)}</div>` : ''}
                       </button>
                     `,
@@ -284,7 +285,7 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
           }
 
           <div style="display:flex;justify-content:flex-end;">
-            <button type="button" class="btn btn-comm" data-lrd-rp>Vào Nhập vai thực chiến (${ep.roleplay.length} lượt) →</button>
+            <button type="button" class="btn btn-comm" data-lrd-rp ${transcriptUnlocked ? '' : 'disabled'} title="${transcriptUnlocked ? 'Vào luyện đối đáp nhập vai' : 'Nghe xong 1 lượt Radio để mở Nhập vai'}">${transcriptUnlocked ? `Vào Nhập vai thực chiến (${ep.roleplay.length} lượt) →` : `Nghe xong 1 lượt để mở Nhập vai (${ep.roleplay.length} lượt)`}</button>
           </div>
         </section>
       `;
@@ -296,12 +297,18 @@ export async function renderLangRadioScreen(root: HTMLElement, lang: LangCode, u
       shell.body.querySelector('[data-lrd-play]')?.addEventListener('click', () => {
         if (playingIdx >= 0) {
           stopLangSpeech();
+          pausedAtIdx = playingIdx;
           playingIdx = -1;
-          pausedAtIdx = -1;
           render();
           return;
         }
-        playSeq(0);
+        playSeq(pausedAtIdx >= 0 ? pausedAtIdx : 0);
+      });
+      shell.body.querySelector('[data-lrd-stop]')?.addEventListener('click', () => {
+        stopLangSpeech();
+        playingIdx = -1;
+        pausedAtIdx = -1;
+        render();
       });
       shell.body.querySelector('[data-lrd-spd]')?.addEventListener('click', () => {
         speed = speed === 1 ? 0.72 : 1;

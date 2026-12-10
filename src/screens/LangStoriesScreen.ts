@@ -15,6 +15,7 @@ import { getJapaneseFuriganaEnabled, speakLangText, stopLangSpeech } from '../se
 import { addCardToSrs, ensureProgress, ensureSettings, getGems, recordStudyActivity } from '../services/srsEngine';
 import { resolveDomLangForActiveLanguage } from '../services/cjkFontPolicy';
 import { escapeHtml } from '../utils/html';
+import { renderJapaneseRubyHtml } from '../utils/japaneseFurigana';
 import { shuffleWithSeed } from '../utils/shuffle';
 
 export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode, unitId?: number): Promise<() => void> {
@@ -203,8 +204,7 @@ export async function renderLangStoriesScreen(root: HTMLElement, lang: LangCode,
                     <button type="button" class="btn btn-sm btn-soft" data-lst-slow="${i}">Chậm</button>
                   </div>
                 </div>
-                ${lang === 'ja' && showFuri && ln.reading && ln.reading !== ln.target && /[\u4E00-\u9FFF]/.test(ln.target) ? `<div lang="ja" class="ja-text" style="font-size:13.5px;color:var(--ac-muted);font-weight:600;margin-bottom:2px;">${escapeHtml(ln.reading)}</div>` : ''}
-                <div lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:21px;font-weight:700;color:var(--ac-ink);line-height:1.45;">${escapeHtml(ln.target)}</div>
+                <div lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:21px;font-weight:700;color:var(--ac-ink);line-height:1.85;">${lang === 'ja' && showFuri && ln.reading ? renderJapaneseRubyHtml(ln.target, ln.reading) : escapeHtml(ln.target)}</div>
                 ${showVi ? `<div style="font-size:14px;color:var(--ac-muted);margin-top:6px;">${escapeHtml(ln.vi)}</div>` : ''}
               </article>
             `,

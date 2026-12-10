@@ -268,46 +268,60 @@ export function explainUserAnswerLocal(opts: {
     };
   }
 
+  const hasVietnameseDiacritics = /[àáảãạăắằẳẵặâấầẩẫậèéẻẽẹêếềểễệìíỉĩịòóỏõọôốồổỗộơớờởỡợùúủũụưứừửữựỳýỷỹỵđ]/i.test(u);
+  const looksLikeInternalId = /^(en|ja|zh)-[a-z0-9-]+$/i.test(u);
+  const isPickedChoiceLabel = Boolean(pickedMeaningVi || hasVietnameseDiacritics || looksLikeInternalId);
+
   if (u.toLowerCase() !== e.toLowerCase() && (pickedMeaningVi || pickedPhonetic)) {
+    const shownPicked = looksLikeInternalId && pickedMeaningVi ? pickedMeaningVi : u;
     bullets.push(
-      `Nhầm từ: bạn vừa chọn "${u}"${pickedPhonetic ? ` (${pickedPhonetic})` : ''}${pickedMeaningVi ? ` — nghĩa là "${pickedMeaningVi}"` : ''}.`,
+      `Nhầm đáp án: bạn vừa chọn "${shownPicked}"${pickedPhonetic ? ` (${pickedPhonetic})` : ''}${pickedMeaningVi && shownPicked !== pickedMeaningVi ? ` — nghĩa là "${pickedMeaningVi}"` : ''}, trong khi đáp án đúng là "${e}"${meaningVi ? ` (${meaningVi})` : ''}.`,
     );
   }
 
   if (lang === 'en') {
     const uToks = u.toLowerCase().replace(/[^a-z0-9'\s]/g, '').split(/\s+/).filter(Boolean);
     const eToks = e.toLowerCase().replace(/[^a-z0-9'\s]/g, '').split(/\s+/).filter(Boolean);
-    const missing = eToks.filter((t) => !uToks.includes(t));
-    const extra = uToks.filter((t) => !eToks.includes(t));
-    if (missing.length > 0) bullets.push(`Từ bị thiếu so với câu chuẩn: ${missing.map((x) => `"${x}"`).join(', ')}.`);
-    if (extra.length > 0) bullets.push(`Từ thừa hoặc khác mẫu: ${extra.map((x) => `"${x}"`).join(', ')}.`);
-    if (/\bdespite of\b/i.test(u)) bullets.push('Sau "Despite" không dùng "of" (nói "Despite + N/V-ing").');
-    if (/\b(am|is|are)\b/.test(e.toLowerCase()) && !/\b(am|is|are|'m|'s|'re)\b/.test(u.toLowerCase())) {
-      bullets.push('Bẫy Việt→Anh: thiếu động từ to-be (am / is / are) trước tính từ hoặc danh từ.');
-    }
-    if (missing.length === 0 && extra.length === 0 && uToks.join(' ') !== eToks.join(' ')) {
-      bullets.push('Bạn đã dùng đủ từ, nhưng sai trật tự từ trong câu tiếng Anh (chú ý vị trí tính từ đứng trước danh từ hoặc trợ động từ trong câu hỏi).');
+    // Cụm J (56): Chỉ so từng từ khi cả hai vế đều là câu tiếng Anh thực sự (không chạy trên nghĩa tiếng Việt hay ID đáp án!)
+    if (!isPickedChoiceLabel && eToks.length >= 2 && uToks.length >= 1) {
+      const missing = eToks.filter((t) => !uToks.includes(t));
+      const extra = uToks.filter((t) => !eToks.includes(t));
+      if (missing.length > 0) bullets.push(`Từ bị thiếu so với câu chuẩn: ${missing.map((x) => `"${x}"`).join(', ')}.`);
+      if (extra.length > 0) bullets.push(`Từ thừa hoặc khác mẫu: ${extra.map((x) => `"${x}"`).join(', ')}.`);
+      if (/\bdespite of\b/i.test(u)) bullets.push('Sau "Despite" không dùng "of" (nói "Despite + N/V-ing").');
+      if (/\b(am|is|are)\b/.test(e.toLowerCase()) && !/\b(am|is|are|'m|'s|'re)\b/.test(u.toLowerCase())) {
+        bullets.push('Bẫy Việt→Anh: thiếu động từ to-be (am / is / are) trước tính từ hoặc danh từ.');
+      }
+      if (missing.length === 0 && extra.length === 0 && uToks.join(' ') !== eToks.join(' ')) {
+        bullets.push('Bạn đã dùng đủ từ, nhưng sai trật tự từ trong câu tiếng Anh (chú ý vị trí tính từ đứng trước danh từ hoặc trợ động từ trong câu hỏi).');
+      }
     }
   } else if (lang === 'ja') {
-    const particles = ['は', 'が', 'を', 'に', 'で', 'へ', 'と', 'の', 'か'];
-    const expP = particles.filter((p) => e.includes(p));
-    const gotP = particles.filter((p) => u.includes(p));
-    const missP = expP.filter((p) => !gotP.includes(p));
-    if (missP.length > 0) bullets.push(`Thiếu trợ từ quan trọng trong câu Nhật: ${missP.join(' · ')}.`);
-    if (e.includes('が好き') && u.includes('を好き')) bullets.push('Trước 好き (thích) phải dùng trợ từ が, không dùng を.');
-    if (e.includes('で') && u.includes('に') && !e.includes('に')) {
-      bullets.push('Phương tiện di chuyển và địa điểm diễn ra hành động dùng で (không dùng に).');
-    }
-    if (e.endsWith('ですか。') || e.endsWith('ですか')) {
-      if (!u.includes('か')) bullets.push('Câu hỏi lịch sự tiếng Nhật cần thêm trợ từ か ở cuối câu.');
+    if (!isPickedChoiceLabel) {
+      const particles = ['は', 'が', 'を', 'に', 'で', 'へ', 'と', 'の', 'か'];
+      const expP = particles.filter((p) => e.includes(p));
+      const gotP = particles.filter((p) => u.includes(p));
+      const missP = expP.filter((p) => !gotP.includes(p));
+      if (missP.length > 0) bullets.push(`Thiếu trợ từ quan trọng trong câu Nhật: ${missP.join(' · ')}.`);
+      if (e.includes('が好き') && u.includes('を好き')) bullets.push('Trước 好き (thích) phải dùng trợ từ が, không dùng を.');
+      if (e.includes('で') && u.includes('に') && !e.includes('に')) {
+        bullets.push('Phương tiện di chuyển và địa điểm diễn ra hành động dùng で (không dùng に).');
+      }
+      if (e.endsWith('ですか。') || e.endsWith('ですか')) {
+        if (!u.includes('か')) bullets.push('Câu hỏi lịch sự tiếng Nhật cần thêm trợ từ か ở cuối câu.');
+      }
     }
   } else {
-    const dist = levenshtein(u.replace(/\s+/g, ''), e.replace(/\s+/g, ''));
-    if (e.includes('吗') && !u.includes('吗')) bullets.push('Câu hỏi Có/Không tiếng Trung cần thêm trợ từ 吗 (ma) ở cuối câu.');
-    if (e.includes('的') && !u.includes('的')) bullets.push('Thiếu trợ từ định ngữ/sở hữu 的 (de) — tiếng Trung đặt bổ ngữ TRƯỚC danh từ.');
-    if (e.includes('了') && !u.includes('了')) bullets.push('Thiếu trợ từ 了 (le) biểu thị hành động đã hoàn thành hoặc trạng thái thay đổi.');
-    if (dist > 0 && bullets.length === 0) {
-      bullets.push(`Câu bạn nhập lệch ${dist} ký tự so với câu chuẩn "${e}". Chú ý trật tự Thời gian → Địa điểm → Hành động.`);
+    const userHasHanzi = /[\u4e00-\u9fff]/.test(u);
+    const expectedHasSentence = e.replace(/\s+/g, '').length >= 4;
+    if (userHasHanzi) {
+      const dist = levenshtein(u.replace(/\s+/g, ''), e.replace(/\s+/g, ''));
+      if (e.includes('吗') && !u.includes('吗')) bullets.push('Câu hỏi Có/Không tiếng Trung cần thêm trợ từ 吗 (ma) ở cuối câu.');
+      if (e.includes('的') && !u.includes('的')) bullets.push('Thiếu trợ từ định ngữ/sở hữu 的 (de) — tiếng Trung đặt bổ ngữ TRƯỚC danh từ.');
+      if (e.includes('了') && !u.includes('了')) bullets.push('Thiếu trợ từ 了 (le) biểu thị hành động đã hoàn thành hoặc trạng thái thay đổi.');
+      if (dist > 0 && expectedHasSentence && bullets.length === 0) {
+        bullets.push(`Câu bạn nhập lệch ${dist} ký tự so với câu chuẩn "${e}". Chú ý thứ tự chủ ngữ → thời gian → địa điểm → hành động.`);
+      }
     }
   }
 

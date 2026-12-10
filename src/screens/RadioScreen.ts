@@ -482,7 +482,8 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
                   ? `<button type="button" class="btn btn-comm" data-radio-resume-interrupted>Tiếp tục từ câu ${pausedAtIdx + 1}/${tracks.length}</button>`
                   : ''
               }
-              <button type="button" class="btn ${pausedAtIdx >= 0 && playingIdx < 0 ? 'btn-soft' : 'btn-comm'}" data-rd-play-all>${playingIdx >= 0 ? 'Dừng phát' : 'Phát toàn bộ Radio'}</button>
+              <button type="button" class="btn ${pausedAtIdx >= 0 && playingIdx < 0 ? 'btn-soft' : 'btn-comm'}" data-rd-play-all>${playingIdx >= 0 ? 'Tạm dừng' : 'Phát toàn bộ Radio'}</button>
+              ${playingIdx >= 0 ? `<button type="button" class="btn btn-soft" data-rd-stop-all>Dừng hẳn</button>` : ''}
               <button type="button" class="btn btn-soft" data-rd-speed>${speed === 1 ? 'Chuyển sang chậm' : 'Chuyển tốc độ chuẩn'}</button>
               <button type="button" class="btn btn-soft" data-rd-toggle-tr ${transcriptUnlocked ? '' : 'disabled'} title="${transcriptUnlocked ? 'Mở/ẩn bản chép lời đối chiếu' : 'Nghe xong 1 lượt mù đầu tiên để mở bản chép lời'}">${showTranscript ? 'Ẩn bản chép lời' : transcriptUnlocked ? 'Hiện bản chép lời' : 'Bản chép lời (nghe xong 1 lượt để mở)'}</button>
               ${
@@ -546,12 +547,18 @@ export async function renderRadioScreen(root: HTMLElement, topicId?: number): Pr
       shell.body.querySelector('[data-rd-play-all]')?.addEventListener('click', () => {
         if (playingIdx >= 0) {
           audioService.stop();
+          pausedAtIdx = playingIdx;
           playingIdx = -1;
-          pausedAtIdx = -1;
           render();
           return;
         }
-        playTrackSeq(0);
+        playTrackSeq(pausedAtIdx >= 0 ? pausedAtIdx : 0);
+      });
+      shell.body.querySelector('[data-rd-stop-all]')?.addEventListener('click', () => {
+        audioService.stop();
+        playingIdx = -1;
+        pausedAtIdx = -1;
+        render();
       });
       shell.body.querySelector('[data-rd-speed]')?.addEventListener('click', () => {
         speed = speed === 1 ? 0.75 : 1;

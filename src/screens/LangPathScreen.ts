@@ -38,6 +38,7 @@ import { speakLangText, stopLangSpeech } from '../services/langSpeech';
 import { activateXpBoost } from '../services/mistakeBank';
 import { earnGems, ensureProgress, ensureSettings, saveSettings } from '../services/srsEngine';
 import { escapeHtml } from '../utils/html';
+import { renderJapaneseRubyHtml } from '../utils/japaneseFurigana';
 import { matchesAccentInsensitive } from '../utils/vietnameseSearch';
 import { getStageUnlockStatus, showViewportLockedToast } from '../services/stageUnlockPolicy';
 
@@ -94,8 +95,41 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
     guidebookEl = null;
   };
 
-  const openGuidebook = (unit: LangUnit) => {
+  const openGuidebook = (unit: LangUnit, isUnitLocked = false) => {
     closeGuidebook();
+    if (isUnitLocked) {
+      const modal = document.createElement('div');
+      modal.className = 'yw-guidebook-modal';
+      modal.innerHTML = `
+        <div class="yw-guidebook-card" data-gb-locked-preview style="max-width:480px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;">
+            <div>
+              <div style="font-size:12px;font-weight:800;color:${course.accentText};text-transform:uppercase;">Sổ tay đang khoá theo tiến độ</div>
+              <h2 style="margin:4px 0 0;font-size:20px;color:var(--ac-ink);">${escapeHtml(unit.title)}</h2>
+              <div style="font-size:13.5px;color:var(--ac-muted);margin-top:2px;">${escapeHtml(unit.subtitle)}</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-soft" data-gb-close>Đóng</button>
+          </div>
+          <div style="padding:12px 14px;border-radius:12px;background:var(--ac-gold-soft);border:1.5px solid var(--ac-gold);color:var(--ac-ink);font-size:13.5px;line-height:1.55;">
+            🔒 Từ vựng và nghĩa chi tiết của chủ đề này sẽ mở sau khi bạn hoàn thành Chặng 0 (hoặc bấm Bỏ qua Chặng 0) để không làm lộ đáp án trước khi học.
+          </div>
+        </div>
+      `;
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeGuidebook();
+      });
+      guidebookEscHandler = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeGuidebook();
+        }
+      };
+      document.addEventListener('keydown', guidebookEscHandler);
+      modal.querySelector('[data-gb-close]')?.addEventListener('click', closeGuidebook);
+      document.body.appendChild(modal);
+      guidebookEl = modal;
+      return;
+    }
     const g = unit.grammar;
     const allUnitWords = mergeUnitWords(unit, stageExtraWords);
     let showAllWords = false;
@@ -153,9 +187,8 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
             .map(
               (w) => `
               <button type="button" class="yw-match-card" data-gb-speak="${escapeHtml(w.text)}" data-gb-phonetic="${escapeHtml(w.phonetic)}" data-gb-vi="${escapeHtml(w.meaningVi)}" aria-pressed="false" style="min-height:78px;padding:10px 12px;text-align:left;align-items:flex-start;">
-                ${lang === 'ja' && w.reading && w.reading !== w.text && /[\u4E00-\u9FFF]/.test(w.text) ? `<span style="font-size:12px;color:${course.accentText};font-weight:700;">${escapeHtml(w.reading)}</span>` : ''}
-                <span style="font-size:19px;font-weight:800;color:var(--ac-ink);">${escapeHtml(w.text)}</span>
-                <span style="font-size:12px;color:var(--ac-muted);font-weight:600;">${escapeHtml(w.phonetic)}${w.hanViet ? ` · Hán–Việt: ${escapeHtml(w.hanViet)}` : ''}</span>
+                <span lang="${lang === 'ja' ? 'ja' : 'en'}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;color:var(--ac-ink);line-height:1.7;">${lang === 'ja' && w.reading ? renderJapaneseRubyHtml(w.text, w.reading) : escapeHtml(w.text)}</span>
+                <span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:12px;color:var(--ac-muted);font-weight:600;">${escapeHtml(w.phonetic)}${w.hanViet ? ` · Hán–Việt: ${escapeHtml(w.hanViet)}` : ''}</span>
                 <span style="font-size:13px;color:var(--ac-ink-2);font-weight:600;">${escapeHtml(w.meaningVi)}</span>
               </button>
             `,
@@ -412,7 +445,19 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
 
       ${(() => {
         const lv = settings.startingLevel ?? 1;
-        const lvName = lv <= 1 ? 'Nhập môn (4 từ/bài · Bật gợi ý)' : lv === 2 ? 'Cơ bản (5 từ/bài · Bật gợi ý)' : lv === 3 ? 'Giao tiếp (Đủ dạng bài)' : lv === 4 ? 'Đọc hiểu (Nâng dần độ khó)' : 'Chuyên sâu (Tối giản gợi ý)';
+        // Cụm J (62): Không gắn chữ "Nhập môn" khi người học đang xem Chặng 3–4
+        const lvName =
+          activeStage >= 3
+            ? `Chặng ${activeStage} · Nâng cao dần theo tiến độ`
+            : lv <= 1
+              ? 'Nhập môn (4 từ/bài · Bật gợi ý)'
+              : lv === 2
+                ? 'Cơ bản (5 từ/bài · Bật gợi ý)'
+                : lv === 3
+                  ? 'Giao tiếp (Đủ dạng bài)'
+                  : lv === 4
+                    ? 'Đọc hiểu (Nâng dần độ khó)'
+                    : 'Chuyên sâu (Tối giản gợi ý)';
         const reasonMeta: Record<string, { label: string; cta: string; href: string }> = {
           career: { label: 'Mục tiêu Sự nghiệp · Ưu tiên giao tiếp công sở', cta: 'Kiểm tra tổng hợp →', href: `#/${lang}/mock-test` },
           exam: { label: 'Mục tiêu Luyện kiểm tra · Ôn đều 4 kỹ năng', cta: 'Vào Kiểm tra tổng hợp →', href: `#/${lang}/mock-test` },
@@ -774,14 +819,15 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
       b.addEventListener('click', () => {
         const uid = Number(b.dataset.openLangGb);
         const unit = course.units.find((x) => x.id === uid);
-        if (unit) openGuidebook(unit);
+        const lockedByF0 = activeBand !== '4-6' && activeStage === 1 && !f0Gate.mainPathUnlocked;
+        if (unit) openGuidebook(unit, lockedByF0);
       });
     });
 
     body.querySelector('[data-lang-skip-f0]')?.addEventListener('click', () => {
       skipFoundationStage(lang);
       void triggerBackgroundSync(`LangPath:${lang}:skipF0`);
-      toastMsg = 'Đã bỏ qua Chặng 0 — Toàn bộ Cấp 1 đã mở khóa! Bạn vẫn có thể mở lại Chặng 0 bất kỳ lúc nào.';
+      toastMsg = 'Đã bỏ qua Chặng 0 — Toàn bộ Chặng 1 đã mở khóa! Bạn vẫn có thể mở lại Chặng 0 bất kỳ lúc nào.';
       render();
     });
 

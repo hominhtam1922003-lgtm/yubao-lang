@@ -553,6 +553,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   const autoStartLesson =
     typeof window !== 'undefined' && parseHashRoute(window.location.hash).query.get('autostart') === '1';
   let showGrammarIntro = opts.mode === 'unit' && lessonWords.length > 0 && !autoStartLesson;
+  let showPlacementIntro = opts.mode === 'placement' && !autoStartLesson;
   let peekToken: { hanzi: string; pinyin: string; vi: string; audio?: string } | null = null;
   const startedAt = Date.now();
   const sessionTracker = createStudySessionTracker(settings);
@@ -568,6 +569,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
   let mpSelectedRight: string | null = null;
   let mpMatchedIds = new Set<string>();
   let mpWrongPair: { left?: string; right?: string } | null = null;
+  let mpWrongCount = 0;
+  let mpWrongFeedback = '';
 
   // State cho word-bank / translate-zh-vi / listen-tap
   let wbChosen: { idx: number; text: string }[] = [];
@@ -691,6 +694,8 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     mpSelectedRight = null;
     mpMatchedIds = new Set<string>();
     mpWrongPair = null;
+    mpWrongCount = 0;
+    mpWrongFeedback = '';
     wbChosen = [];
     wbPool = [];
     useKeyboardMode = false;
@@ -1368,7 +1373,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           : opts.mode === 'recover-heart'
             ? 'Hoàn thành phiên ôn củng cố miễn phí'
             : opts.mode === 'placement'
-              ? `Trình độ gợi ý: Cấp ${placementUnlockedStage}`
+              ? `Trình độ gợi ý: Chặng ${placementUnlockedStage}`
               : opts.mode === 'unit'
                 ? `Hoàn thành Chủ đề ${topicId} · Phần ${lessonIndex}/${totalSubLessons}`
                 : 'Đã khắc phục danh sách lỗi sai';
@@ -1387,7 +1392,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         <p style="margin:0 0 20px;color:var(--ac-muted);font-size:14.5px;">
           ${
             opts.mode === 'placement'
-              ? `Kết quả: Cấp 1 (${placementStageCorrect[1]}/3) · Cấp 2 (${placementStageCorrect[2]}/3) · Cấp 3 (${placementStageCorrect[3]}/3) · Cấp 4 (${placementStageCorrect[4]}/3).`
+              ? `Kết quả: Chặng 1 (${placementStageCorrect[1]}/3) · Chặng 2 (${placementStageCorrect[2]}/3) · Chặng 3 (${placementStageCorrect[3]}/3) · Chặng 4 (${placementStageCorrect[4]}/3).`
               : opts.mode === 'unit'
                 ? `${escapeHtml(subtitleLabel)} · ${lessonWords.length} từ đã được đưa vào lịch ôn FSRS.`
                 : opts.mode === 'mistakes'
@@ -1601,6 +1606,28 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     }
 
     // BẬC 0 (P0 BẬC THANG NGƯỜI MỚI): THẺ GIỚI THIỆU TỪ MỚI (KHỚP 1-1 TOÀN BỘ 100% TỪ TRONG BÀI — KHÔNG CẮT SÓT TỪ NÀO!)
+    if (showPlacementIntro) {
+      shell.setProgress(6, 'Xếp cấp');
+      shell.body.innerHTML = `
+        <section class="clay-card" data-placement-intro style="padding:28px 24px;max-width:560px;margin:16px auto 0;text-align:center;">
+          <div style="margin-bottom:10px;"><span class="yw-room-pill">Kiểm tra xếp cấp · Tiếng Trung</span></div>
+          <h1 style="margin:0 0 8px;font-size:23px;font-weight:800;color:var(--ac-ink);">Xác định điểm bắt đầu phù hợp (~3 phút)</h1>
+          <p style="margin:0 0 14px;font-size:14px;color:var(--ac-muted);line-height:1.55;">
+            Bài xếp cấp gồm <strong>${queue.length} câu ngắn</strong> tăng dần độ khó để mở thẳng chặng phù hợp trình độ hiện tại của bạn. Nếu làm chưa xong và thoát ra, tiến độ cũ trên lộ trình vẫn được giữ nguyên.
+          </p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <button type="button" class="btn btn-comm" data-placement-start>Bắt đầu xếp cấp →</button>
+            <a href="#/path" class="btn btn-soft">← Về Lộ trình</a>
+          </div>
+        </section>
+      `;
+      shell.body.querySelector('[data-placement-start]')?.addEventListener('click', () => {
+        showPlacementIntro = false;
+        render();
+      });
+      return;
+    }
+
     if (showGrammarIntro) {
       const introWords = lessonWords.slice(0, isPreschool ? 3 : 6);
       const isSingleCharLesson = introWords.length > 0 && introWords.every((w) => w.hanzi.length === 1);
@@ -1929,6 +1956,11 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
       `;
     } else if (q.kind === 'match-pairs') {
       bodyHtml = `
+        ${
+          mpWrongFeedback
+            ? `<div data-mp-wrong-feedback role="status" style="margin-bottom:10px;padding:9px 12px;border-radius:11px;background:var(--ac-err-soft);border:1.5px solid var(--ac-err);color:var(--ac-err-deep);font-size:13px;font-weight:700;">${escapeHtml(mpWrongFeedback)}</div>`
+            : ''
+        }
         <div class="yw-match-grid">
           <div class="yw-match-col">
             ${mpLeftOrder
@@ -2699,7 +2731,21 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         }
         render();
       } else {
+        mpWrongCount += 1;
         mpWrongPair = { left: mpSelectedLeft, right: mpSelectedRight };
+        mpWrongFeedback = `Chưa khớp (nhầm ${mpWrongCount} lần) — hãy so kỹ mặt chữ và nghĩa tiếng Việt nhé!`;
+        const wrongItem = mpLeftOrder.find((x) => x.id === mpSelectedLeft);
+        if (wrongItem) {
+          const wObj = stageWordIndex.get(wrongItem.hanzi);
+          recordMistake({
+            itemId: wObj?.id ?? wrongItem.id,
+            hanzi: wrongItem.hanzi,
+            pinyin: wrongItem.pinyin || wObj?.pinyin || '',
+            meaningVi: wObj?.meaningVi ?? mpRightOrder.find((r) => r.id === wrongItem.id)?.vi ?? '',
+            topicId: wObj?.topicId ?? topicId ?? 1,
+            audio: wrongItem.audio ?? wObj?.audio,
+          });
+        }
         audioService.playSfx('err');
         render();
         const myTok = questionToken;
@@ -2709,7 +2755,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
           mpSelectedLeft = null;
           mpSelectedRight = null;
           render();
-        }, 380);
+        }, 650);
       }
     };
 
@@ -3083,6 +3129,15 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
 
   const onKey = (e: KeyboardEvent) => {
     if (done || sessionRestReached) return;
+    if (showPlacementIntro) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        showPlacementIntro = false;
+        render();
+      }
+      return;
+    }
+
     if (showGrammarIntro) {
       if (e.key === 'Enter') {
         e.preventDefault();
