@@ -612,10 +612,20 @@ export async function buyXpBoostWithGems(minutes = 15): Promise<{
   });
 }
 
+/** Thưởng thêm XP cho mỗi thẻ ôn FSRS đến hạn khi người học đang kích hoạt Gói Luyện Tuần (YL-011). */
+export const WEEKLY_PASS_REVIEW_BONUS_XP = 3;
+
+/** Kiểm tra người học có đang sở hữu Gói Luyện Tuần cho tuần hiện tại hay không (`weekly-drill:YYYY-MM-DD`). */
+export function hasActiveWeeklyPracticePass(
+  progress: Pick<ProgressRecord, 'purchasedPasses'>,
+  weekKey = currentWeekKey(),
+): boolean {
+  return (progress.purchasedPasses ?? []).includes(`weekly-drill:${weekKey}`);
+}
+
 /**
- * Sink lặp lại theo tuần/gói: mua thẻ luyện chuyên sâu, đề thi thử mở rộng hoặc huy hiệu thực hành bằng Ngọc (DT2-071).
- * `passId` nên gắn theo tuần hoặc bộ đề (vd `weekly-drill:2026-12-07`, `mock-pack:zh:2026-12-07`) để vừa chống trừ trùng
- * vừa hỗ trợ tiêu thụ lặp lại mỗi tuần.
+ * Sink lặp lại theo tuần/gói: mua Gói Luyện Tuần bằng Ngọc (DT2-071 / YL-011).
+ * Khi đang kích hoạt trong tuần, mỗi thẻ ôn FSRS đến hạn được cộng thêm `+WEEKLY_PASS_REVIEW_BONUS_XP` (+50% XP ôn tập).
  */
 export async function buyPracticePassWithGems(
   passId: string,
@@ -1319,8 +1329,10 @@ export async function reviewCardAndAward(
   if (!wasDue || xpPerDueCard <= 0) {
     return { card: updated, wasDue, xpAwarded: 0, gemsAwarded: 0 };
   }
+  const effectiveXp =
+    xpPerDueCard + (hasActiveWeeklyPracticePass(before) ? WEEKLY_PASS_REVIEW_BONUS_XP : 0);
   const after = await recordStudyActivity({
-    xpEarned: xpPerDueCard,
+    xpEarned: effectiveXp,
     source: 'review',
     activityKey: `review-card:${rec.key}`,
   });

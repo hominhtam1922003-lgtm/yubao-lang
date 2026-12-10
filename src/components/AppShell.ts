@@ -512,8 +512,8 @@ export function renderAppShell(opts: {
               }
               ${
                 !(opts.progress.purchasedPasses ?? []).includes(`weekly-drill:${currentWeekKey()}`)
-                  ? `<button type="button" class="btn btn-sm btn-soft" data-buy-pass style="width:100%;margin-top:5px;">Mở Gói Luyện Tuần (${PRACTICE_PASS_GEM_PRICE} Ngọc)</button>`
-                  : `<div data-practice-pass-active style="font-size:11.5px;color:var(--ac-brand-text);font-weight:700;margin-top:5px;">✓ Đã mở Gói Luyện Tuần này</div>`
+                  ? `<button type="button" class="btn btn-sm btn-soft" data-buy-pass style="width:100%;margin-top:5px;">Mở Gói Luyện Tuần · +50% XP ôn FSRS (${PRACTICE_PASS_GEM_PRICE} Ngọc)</button>`
+                  : `<div data-practice-pass-active style="font-size:11.5px;color:var(--ac-brand-text);font-weight:700;margin-top:5px;">✓ Gói Luyện Tuần đang bật (+50% XP ôn FSRS tuần này)</div>`
               }
               <div data-freeze-msg data-gem-shop-msg style="font-size:12px;display:none;margin-top:6px;"></div>
             </div>

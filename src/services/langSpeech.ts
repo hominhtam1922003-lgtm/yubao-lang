@@ -89,6 +89,13 @@ export function preloadLangAudioManifest(lang: LangCode | 'zh'): Promise<Record<
   return ensureMp3Manifest(lang);
 }
 
+/** Tra đường dẫn MP3 đóng gói (`audio/{lang}/...mp3`) từ manifest đã nạp trong RAM (nếu có). */
+export function resolvePackagedAudioPath(lang: LangCode | 'zh', text: string): string | undefined {
+  const clean = text.trim();
+  if (!clean) return undefined;
+  return lookupManifestAudio(lang, clean) ?? undefined;
+}
+
 /**
  * Chỉ dùng cho unit test nhằm nạp/xóa nhanh manifest trong bộ nhớ.
  */

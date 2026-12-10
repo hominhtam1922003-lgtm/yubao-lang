@@ -28,8 +28,18 @@ import {
   CURATED_JA_DURATION_MINIMAL_PAIRS,
   type JaDurationDrillQuestion,
 } from '../services/jaDurationDrill';
-import { loadLangCourse, loadLangProgress, markLangSymbolMastered } from '../services/langCourseEngine';
-import { speakLangText, stopLangSpeech } from '../services/langSpeech';
+import {
+  loadLangCourse,
+  loadLangProgress,
+  loadLangStageWords,
+  markLangSymbolMastered,
+} from '../services/langCourseEngine';
+import {
+  preloadLangAudioManifest,
+  resolvePackagedAudioPath,
+  speakLangText,
+  stopLangSpeech,
+} from '../services/langSpeech';
 import { ensureProgress, ensureSettings, recordStudyActivity } from '../services/srsEngine';
 import { createManagedHanziWriter, type ManagedHanziWriter } from '../utils/hanziWriterHelper';
 import { escapeHtml } from '../utils/html';
@@ -46,8 +56,16 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
   // 1. PHÒNG 44 ÂM IPA TIẾNG ANH (`#/en/phonics`)
   // =========================================================================
   if (kind === 'en-phonics') {
-    const enCourse = await loadLangCourse('en');
-    const enAllWords = enCourse.units.flatMap((u) => u.words);
+    const [enCourse, , enS1, enS2, enS3, enS4] = await Promise.all([
+      loadLangCourse('en'),
+      preloadLangAudioManifest('en'),
+      loadLangStageWords('en', 1),
+      loadLangStageWords('en', 2),
+      loadLangStageWords('en', 3),
+      loadLangStageWords('en', 4),
+    ]);
+    const enStageWords = [...enS1, ...enS2, ...enS3, ...enS4];
+    const enAllWords = enStageWords.length > 0 ? enStageWords : enCourse.units.flatMap((u) => u.words);
     let tab: 'ipa' | 'traps' | 'tenses' | 'quiz' | 'final-consonants' = 'ipa';
     let selectedIpa = ENGLISH_IPA_GROUPS[0].items[0];
     const allIpa = ENGLISH_IPA_GROUPS.flatMap((g) => g.items);
@@ -368,7 +386,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
           enWfCleanup = mountShadowingWaveformOverlay(wfHost, {
             lang: 'en',
             targetText: cur.target.text,
-            audio: cur.target.audio,
+            audio: cur.target.audio || resolvePackagedAudioPath('en', cur.target.text),
             highlightTailFraction: cur.tailHighlightFraction,
           });
         }
@@ -451,7 +469,14 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
         b.addEventListener('click', () => {
           const cur = fcQuestions[fcIdx];
           if (!cur) return;
-          speakLangText('en', cur.target.text, Number(b.dataset.enFcPlay) || 1);
+          const rate = Number(b.dataset.enFcPlay) || 1;
+          if (cur.target.audio) {
+            void audioService.play(cur.target.audio, rate).then((ok) => {
+              if (!ok) speakLangText('en', cur.target.text, rate);
+            });
+            return;
+          }
+          speakLangText('en', cur.target.text, rate);
         });
       });
       body.querySelectorAll<HTMLElement>('[data-en-fc-pick]').forEach((b) => {
@@ -497,8 +522,16 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
   // 2. BẢNG CHỮ KANA TIẾNG NHẬT: ĐỦ 46 HIRAGANA + 46 KATAKANA + BIẾN ÂM + QUIZ + ĐỘ DÀI (`#/ja/kana`)
   // =========================================================================
   if (kind === 'ja-kana') {
-    const jaCourse = await loadLangCourse('ja');
-    const jaAllWords = jaCourse.units.flatMap((u) => u.words);
+    const [jaCourse, , jaS1, jaS2, jaS3, jaS4] = await Promise.all([
+      loadLangCourse('ja'),
+      preloadLangAudioManifest('ja'),
+      loadLangStageWords('ja', 1),
+      loadLangStageWords('ja', 2),
+      loadLangStageWords('ja', 3),
+      loadLangStageWords('ja', 4),
+    ]);
+    const jaStageWords = [...jaS1, ...jaS2, ...jaS3, ...jaS4];
+    const jaAllWords = jaStageWords.length > 0 ? jaStageWords : jaCourse.units.flatMap((u) => u.words);
     let tab: 'hiragana' | 'katakana' | 'modifiers' | 'verbs' | 'quiz' | 'duration' = 'hiragana';
     let selectedKana: KanaCharItem = HIRAGANA_46[0];
     const allKana = [...HIRAGANA_46, ...KATAKANA_46];
@@ -805,7 +838,10 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
           jaWfCleanup = mountShadowingWaveformOverlay(wfHost, {
             lang: 'ja',
             targetText: cur.target.reading || cur.target.text,
-            audio: cur.target.audio,
+            audio:
+              cur.target.audio ||
+              resolvePackagedAudioPath('ja', cur.target.text) ||
+              resolvePackagedAudioPath('ja', cur.target.reading || ''),
             durationNoteVi: `Nhịp phách mục tiêu: ${cur.target.moraPattern} (${cur.target.moraCount} phách) — so độ dài thanh sóng dưới với mẫu!`,
           });
         }
@@ -884,7 +920,14 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
         b.addEventListener('click', () => {
           const cur = durQuestions[durIdx];
           if (!cur) return;
-          speakLangText('ja', cur.target.reading || cur.target.text, Number(b.dataset.jaDurPlay) || 1);
+          const rate = Number(b.dataset.jaDurPlay) || 1;
+          if (cur.target.audio) {
+            void audioService.play(cur.target.audio, rate).then((ok) => {
+              if (!ok) speakLangText('ja', cur.target.reading || cur.target.text, rate);
+            });
+            return;
+          }
+          speakLangText('ja', cur.target.reading || cur.target.text, rate);
         });
       });
       body.querySelectorAll<HTMLElement>('[data-ja-dur-pick]').forEach((b) => {

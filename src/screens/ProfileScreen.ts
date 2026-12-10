@@ -49,6 +49,7 @@ import {
   syncCloudProgress,
 } from '../services/authService';
 import { loadLangProgress } from '../services/langProgressStore';
+import { audioService } from '../services/audioPlayer';
 import {
   getActiveVoiceLabel,
   getAudioEnvironmentDiagnostics,
@@ -56,6 +57,7 @@ import {
   getJapaneseFuriganaEnabled,
   setEnglishAccent,
   setJapaneseFuriganaEnabled,
+  speakChineseTts,
   speakLangText,
   stopLangSpeech,
 } from '../services/langSpeech';
@@ -354,7 +356,11 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
                       <div style="font-size:14px;font-weight:800;color:var(--ac-ink);margin-bottom:8px;">${escapeHtml(curRetQ.promptVi)}</div>
                       ${
                         curRetQ.kind === 'listen-recall' && curRetQ.options
-                          ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;">
+                          ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+                              <button type="button" class="btn btn-sm btn-listen" data-pr-ret-play="1">🔊 Nghe mẫu</button>
+                              <button type="button" class="btn btn-sm btn-soft" data-pr-ret-play="0.72">🐢 Nghe chậm</button>
+                            </div>
+                            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;">
                               ${curRetQ.options
                                 .map(
                                   (opt) =>
@@ -686,6 +692,24 @@ export async function renderProfileScreen(root: HTMLElement): Promise<() => void
       activeRetIdx += 1;
       render();
     };
+    body.querySelectorAll<HTMLButtonElement>('[data-pr-ret-play]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const cur = activeRetQuestions[activeRetIdx];
+        if (!cur) return;
+        const rate = Number(b.dataset.prRetPlay) || 1;
+        const speakFallback = () => {
+          if (cur.lang === 'zh') speakChineseTts(cur.targetText, rate);
+          else speakLangText(cur.lang, cur.targetText, rate);
+        };
+        if (cur.audio) {
+          void audioService.play(cur.audio, rate).then((ok) => {
+            if (!ok) speakFallback();
+          });
+          return;
+        }
+        speakFallback();
+      });
+    });
     body.querySelectorAll<HTMLButtonElement>('[data-pr-ret-pick]').forEach((b) => {
       b.addEventListener('click', () => {
         void submitRetentionAnswer(b.dataset.prRetPick ?? '');

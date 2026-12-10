@@ -21,6 +21,7 @@ import {
   type ShadowRecorder,
   type ShadowRecorderOptions,
 } from '../services/recorder';
+import { loadReferencePeaks64 } from '../services/referencePeaksLoader';
 import { escapeHtml } from '../utils/html';
 
 export const WAVEFORM_BAR_COUNT = 64;
@@ -100,7 +101,7 @@ export function extractWaveformPeaks64(pcm: Float32Array): {
   };
 }
 
-/** Dựng đường bao mẫu 64 cột cân đối khi chưa có manifest `peaks-s*.json` offline từ Tab C. */
+/** Dựng đường bao mẫu 64 cột cân đối khi chưa có manifest `peaks-s*.json` offline hoặc tệp chưa khớp kho. */
 function buildFallbackReferencePeaks(text: string): number[] {
   let hash = 17;
   for (const ch of text) hash = (hash * 31 + ch.charCodeAt(0)) % 997;
@@ -116,8 +117,10 @@ export function mountShadowingWaveformOverlay(
   host: HTMLElement,
   opts: ShadowingWaveformOverlayOptions,
 ): () => void {
-  const refPeaks: number[] =
-    opts.referencePeaks64 && opts.referencePeaks64.length === WAVEFORM_BAR_COUNT
+  let peaksSource: 'provided' | 'manifest' | 'fallback' =
+    opts.referencePeaks64 && opts.referencePeaks64.length === WAVEFORM_BAR_COUNT ? 'provided' : 'fallback';
+  let refPeaks: number[] =
+    peaksSource === 'provided' && opts.referencePeaks64
       ? opts.referencePeaks64.map((v) => Math.max(0, Math.min(100, Math.round(v))))
       : buildFallbackReferencePeaks(opts.targetText);
 
@@ -245,7 +248,7 @@ export function mountShadowingWaveformOverlay(
       : '';
 
     host.innerHTML = `
-      <section data-shadowing-waveform-overlay style="margin-top:12px;padding:14px 16px;border-radius:16px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);text-align:left;">
+      <section data-shadowing-waveform-overlay data-wf-peaks-source="${peaksSource}" style="margin-top:12px;padding:14px 16px;border-radius:16px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);text-align:left;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <div>
             <div style="font-size:13.5px;font-weight:800;color:var(--ac-ink);">Đọc nhại Shadowing · So sóng âm 64 cột</div>
@@ -327,6 +330,14 @@ export function mountShadowingWaveformOverlay(
   };
 
   render();
+  if (peaksSource === 'fallback' && opts.audio) {
+    void loadReferencePeaks64(opts.lang, opts.audio).then((loaded) => {
+      if (disposed || !loaded) return;
+      refPeaks = loaded;
+      peaksSource = 'manifest';
+      render();
+    });
+  }
   return () => {
     disposed = true;
     if (isRecording) {
