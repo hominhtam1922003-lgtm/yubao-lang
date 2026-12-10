@@ -410,6 +410,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
     progressPct: 6,
     accentVar: isLegendary ? '#8B5CF6' : course.accentColor,
     backHref: `#/${lang}/path`,
+    preferExplicitBackHref: opts.mode === 'unit' || opts.mode === 'legendary',
     confirmExitIf: () => exitGuardEnabled && !done && (qIdx > 0 || attemptCount > 0 || earnedXp > 0),
   });
   exitGuardEnabled = true;

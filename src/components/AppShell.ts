@@ -960,6 +960,8 @@ export function renderFocusShell(opts: {
   accentVar: string;
   wide?: boolean;
   backHref?: string;
+  /** Khi true (vd bài học lộ trình chính), luôn quay về `backHref` thay vì trang trước đó như `#/profile`. */
+  preferExplicitBackHref?: boolean;
   labelRight?: string;
   lang?: ActiveLanguage;
   /** Cụm E: Khi đang làm dở bài học, hỏi xác nhận trước khi thoát để tránh mất XP ngoài ý muốn. */
@@ -967,9 +969,9 @@ export function renderFocusShell(opts: {
   confirmExitMessageVi?: string;
 }): { body: HTMLElement; setProgress: (pct: number, labelRight?: string) => void } {
   const fallbackBackHref = opts.backHref ?? '#/path';
-  // Cụm E: Nếu màn hình bài học truyền tường minh `opts.backHref` (vd `#/path`, `#/en/path`, `#/ja/path`),
-  // nút Quay lại luôn về đúng Lộ trình thay vì lạc sang `#/profile`.
-  const backHref = opts.backHref ? opts.backHref : getFocusBackHref(fallbackBackHref);
+  // Cụm E + Cổng nối dây: bài học lộ trình chính (`preferExplicitBackHref: true`) luôn về Lộ trình thay vì lạc sang `#/profile`,
+  // còn chế độ luyện nhanh (`mistakes`, `recover-heart`, `placement`) trả về đúng màn trước đó qua `getFocusBackHref`.
+  const backHref = opts.preferExplicitBackHref && opts.backHref ? opts.backHref : getFocusBackHref(fallbackBackHref);
   const resolvedLang: ActiveLanguage =
     opts.lang ??
     (fallbackBackHref.startsWith('#/ja') ? 'ja' : fallbackBackHref.startsWith('#/en') ? 'en' : 'zh');

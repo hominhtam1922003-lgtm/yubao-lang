@@ -431,6 +431,7 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
     progressPct: 6,
     accentVar: isLegendary ? 'var(--ac-purple)' : isComponents || opts.mode === 'placement' ? 'var(--ac-sky)' : 'var(--ac-brand)',
     backHref: '#/path',
+    preferExplicitBackHref: opts.mode === 'unit' || opts.mode === 'components' || opts.mode === 'legendary',
     confirmExitIf: () => exitGuardEnabled && !done && (qIdx > 0 || attemptCount > 0 || earnedXp > 0),
   });
   exitGuardEnabled = true;
