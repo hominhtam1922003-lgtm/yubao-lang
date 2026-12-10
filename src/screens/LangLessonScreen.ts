@@ -21,6 +21,7 @@ import {
 import { filterLangQuestionsForAgeBand, filterLangWordsForAgeBand } from '../services/ageContentGate';
 import {
   adaptLangLessonForPreschool,
+  getVisualCueForMeaning,
   PRESCHOOL_TOUCH_MIN_PX,
   renderVisualCueTileHtml,
   speakVietnamesePrompt,
@@ -163,7 +164,6 @@ import {
   resolveLangTokenPhonetic,
 } from '../utils/langPhoneticLookup';
 import { shuffleDeranged, shuffleWithSeed } from '../utils/shuffle';
-import { renderUnitVisualBadgeHtml } from '../utils/vocabVisuals';
 
 export type LangLessonRouteOpts =
   | { lang: LangCode; mode: 'unit'; unitId: number; stepIndex: number }
@@ -1523,10 +1523,16 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         !feedback &&
         questionHintsOverride !== true &&
         !getAccessibilityPrefs().deafFriendlyMode;
+      const meaningCue = !isBlindListen
+        ? getVisualCueForMeaning(q.meaningVi ?? q.sourceWord?.meaningVi ?? '', q.targetText ?? '')
+        : null;
+      const meaningCueHtml = meaningCue && meaningCue.id !== 'word-card'
+        ? `<div class="yw-unit-visual" style="width:52px;height:52px;border-radius:14px;background:${meaningCue.bg};border:1.5px solid ${meaningCue.accent}33;display:flex;align-items:center;justify-content:center;flex-shrink:0;" aria-hidden="true">${meaningCue.svg}</div>`
+        : '';
       bodyHtml = `
         <div style="margin:14px 0 20px;">
           <div class="yw-transcript-box" style="width:100%;box-sizing:border-box;flex-direction:row;align-items:center;gap:16px;flex-wrap:wrap;">
-            ${renderUnitVisualBadgeHtml(q.sourceWord?.unitId ?? unit.id)}
+            ${meaningCueHtml}
             <div style="flex:1;min-width:190px;">
               ${
                 isBlindListen

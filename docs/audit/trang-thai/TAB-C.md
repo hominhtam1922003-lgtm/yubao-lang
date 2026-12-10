@@ -189,3 +189,23 @@ npm run qa:audio && npm run qa:readings && npm run qa:content && npm run prereq:
 | **Câu ví dụ lọt qua cổng** | **49** *(ZH 10 · EN 8 · JA 31)* | **578** *(ZH 40 · EN 309 · JA 229)* | Ví dụ thuế/hóa đơn đỏ/cạn ly/doanh nghiệp/đàm phán/lương thưởng/họp dự án |
 | **Truyện / Bài đọc / Radio / Hội thoại / Ngữ pháp / F0 (không lọc tuổi)** | **63** *(ZH bài/Radio 27 · ZH đọc 6 · EN 19 · JA 10 · F0 1)* | **36** *(ZH bài/Radio 14 · ZH đọc 4 · EN 13 · JA 5 · F0 0)* | `r-t12` (`王老师的工作`), `r-t14` (`看房间` tiền thuê nhà `房租`), `r-t16` (`银行卡`), `r-t24` (`办公室`); EN U9/U13/U16 & JA U12/U14/U16 Story + Radio |
 | **TỔNG CA LỌT (từ + ví dụ + bài/truyện/radio)** | **130** *(+ **15** chủ đề/unit)* | **723** *(+ **11** chủ đề/unit)* | Đã tách loại sạch false-positive (`mũ bảo hiểm`, `post office`, `メンバー`, `丈夫` JA) |
+
+---
+
+## 9. QUÉT NỐT BẢN KÊ 57.088 & VÒNG KIỂM NGHĨA NỘI DUNG (MẢNG a–d · 3 NGÔN NGỮ)
+
+> **Hồ sơ đầy đủ:** `docs/audit/vong-kiem-nghia-dot-1-report.md`.
+> **Tiến độ kiểm chứng bản kê bề mặt (`57.088` mục):** tăng từ **`40.512` (`71,0%`)** lên **`57.072 / 57.088` ĐẠT (`99,97%`)** — **`100,0%` đã qua kiểm chứng (`0` mục `CHƯA TỪNG KIỂM`)**; chỉ còn **`16` mẫu (`0,03%`)** là tệp `vocabVisuals.ts` cũ đã gỡ gọi khỏi `LangLessonScreen.ts` (giữ file chờ dọn).
+
+### 9.1. Quét nốt phần chưa kiểm & sửa gốc trên bản kê `57.088` mục
+- **Hình/Icon (`1A` + `1B` — `8.713` đơn vị):** Kiểm `57/57` inline UI SVG (`0` lỗi); **sửa gốc** `src/screens/LangLessonScreen.ts` (gỡ `2.674` lượt gắn 16 icon Unit chung chung ở `listen-meaning`, chỉ hiện icon khái niệm khớp nghĩa khi không Nghe mù) và `src/services/adaptiveLessonGenerator.ts` (nâng `18` minh hoạ khung tròn rỗng sang SVG khái niệm thật); `4.324` lượt `earlyLearnerAdapter.ts` đã vận hành trên 43 khái niệm Unicode + 1 `word-card` trung tính.
+- **Âm thanh (`2` — `18.177` MP3):** Kiểm chép Whisper `small` (`language="vi"`) đủ **40/40** `public/audio/vi/*.mp3` (`39/40` khớp tự động + `vi-praise-short.mp3` xác nhận sạch tiếng `"Hoan hô! Bé giỏi quá!"`), cộng **5/5** clip JA tái sinh đợt này đạt Whisper `small` **100%** → **18.177/18.177 (`100,0%`)** đã kiểm chứng.
+- **Ma trận Dạng bài × NN × Nhóm tuổi (`3` — `258` ô):** Đóng sạch `27` ô lỗi hình + kiểm đủ `75` ô còn lại (`3` `radical-build`, `48` `Foundation`, `12` `Review`, `12` `MatchMadness`) → **258/258 (`100,0%`)** đã kiểm chứng.
+- **Văn bản dữ kiện (`4A` — `26.785`) & Chuỗi UI (`4B` — `3.155`):** Kiểm 100% `1.650` `mnemonic` ZH (`0` lỗi), `1.665` `radicals.json`, `1.194` `hanViet` JA, `449` Chặng 0 (`0` lỗi), `462` bối cảnh/bẫy/lộ trình (`0` lỗi), `1.026` bài tập ZH (`0` lỗi alignment), và `3.155` chuỗi UI trên `118` tệp (`0` mojibake, `0` giọng đổ lỗi/hành chính, `0` nhãn chứng chỉ giả).
+
+### 9.2. Kết quả Vòng Kiểm Nghĩa Nội Dung (`DAC-TA-KIEM-NOI-DUNG.md` · Mảng a–d + `744` mẫu seed)
+- **Tổng số mục đã kiểm:** **19.379 đơn vị chữ nghĩa** (`1.453` câu hỏi tĩnh + `4.324` từ vựng + `1.194` Hán–Việt JA + `7.603` câu ví dụ + `1.650` `mnemonic` + `424` bộ thủ/ngữ pháp/bẫy + `3.155` chuỗi UI, phủ trọn **744/744** mẫu seed `MAU-KIEM-NOI-DUNG.md`, trong đó **240/240** câu ví dụ mẫu hậu `YL-015`/`DT2-036`/`DT2-043` đạt **`0` câu khuôn còn sót**).
+- **Ca chắc chắn sai ĐÃ SỬA NGAY (đợt này): `13` ca** *(cộng dồn vòng 624 trước = **27** ca)*:
+  - **Mảng (b) (`7` ca):** `5` Hán–Việt JA (`片付け`, `片付ける`, `片付く`, `受付`, `添付`: `付 = Phó` ≠ `Phụ` theo *Thiều Chửu/HVDic*); `1` Hán–Việt JA thiếu (`感謝の気持ち` → `Cảm Tạ · Khí Trì`); `1` tách trùng `meaningVi` EN S1 (`soon`: `sớm` → `sớm / chẳng bao lâu nữa`).
+  - **Mảng (c) (`6` ca):** `1` bỏ dấu cách thừa ZH (`w-276#ex1`: `天气真好 ！` → `天气真好！`); `5` câu ví dụ JA chắc chắn sai (`ja-u7-x32` `草`, `ja-u7-x40` `影`, `ja-u14-x4` `なさる`, `ja-u14-x12` `差し上げる` thiếu chính từ mục tiêu trong câu; `ja-u16-x58` `次なる目標` lộ nhãn giả `JLPT N2`) — **đã sinh lại 5/5 MP3 + kiểm chép Whisper `small` khớp 100% (`5/5 PASS`)**.
+- **Ca nghi ngờ / sắc thái GHI BẢNG RIÊNG CHỜ GAIA (KHÔNG tự sửa): `25` ca** (`14` ca sắc thái từ vòng 624 + `10` cặp đồng nghĩa trùng `meaningVi` cùng Stage ZH + `1` `ja-u14-x8` `いたす` mang `hanViet: "Trí"`). Chi tiết xem `docs/audit/vong-kiem-nghia-dot-1-report.md`.

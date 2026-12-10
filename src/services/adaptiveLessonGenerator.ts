@@ -1,4 +1,5 @@
 import type { ActiveLanguage } from './db';
+import { getVisualCueForMeaning } from './earlyLearnerAdapter';
 import {
   classifyDifficultyBand,
   getAdaptiveSessionPlan,
@@ -106,8 +107,10 @@ export function buildTopicIllustrationSvg(topic: string, style: LearningStyle): 
     conversational: { bg: '#FCE7F3', accent: '#DB2777' },
   };
   const { bg, accent } = palette[style];
-  const safeLabel = topic.replace(/[<>&"']/g, '').slice(0, 18);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="96" viewBox="0 0 160 96" role="img" aria-label="${safeLabel}"><rect width="160" height="96" rx="14" fill="${bg}"/><circle cx="34" cy="48" r="18" fill="${accent}" opacity="0.22"/><circle cx="34" cy="48" r="10" fill="${accent}"/><rect x="64" y="34" width="78" height="10" rx="5" fill="${accent}" opacity="0.85"/><rect x="64" y="52" width="54" height="8" rx="4" fill="${accent}" opacity="0.45"/></svg>`;
+  const cue = getVisualCueForMeaning(topic, topic);
+  const innerSvg = cue.svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+  const safeLabel = topic.replace(/[<>&"']/g, '').slice(0, 24);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="96" viewBox="0 0 160 96" role="img" aria-label="${safeLabel}"><rect width="160" height="96" rx="14" fill="${bg}"/><rect x="12" y="16" width="64" height="64" rx="14" fill="${cue.bg}" stroke="${cue.accent}" stroke-opacity="0.35" stroke-width="1.5"/><svg x="20" y="24" width="48" height="48" viewBox="0 0 48 48">${innerSvg}</svg><text x="86" y="45" font-family="sans-serif" font-size="11" font-weight="700" fill="${accent}">${safeLabel.slice(0, 12)}</text><text x="86" y="63" font-family="sans-serif" font-size="10" font-weight="600" fill="#475569">${cue.labelVi.replace(/[<>&"']/g, '').slice(0, 14)}</text></svg>`;
 }
 
 export function inferLearnerProfile(lang: ActiveLanguage, preferredTopic?: string): LearnerProfileSummary {

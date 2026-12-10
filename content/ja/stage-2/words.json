@@ -4068,16 +4068,16 @@
       "phonetic": "kusa",
       "meaningVi": "ngọn cỏ",
       "example": {
-        "target": "芝生の上に座って休みます。",
-        "reading": "しばふのうえにすわってやすみます。",
-        "vi": "Ngồi nghỉ trên bãi cỏ."
+        "target": "公園の草の上に座って休みます。",
+        "reading": "こうえんのくさのうえにすわってやすみます。",
+        "vi": "Ngồi nghỉ trên bãi cỏ ở công viên."
       },
       "hanViet": "Thảo",
       "examples": [
         {
-          "target": "芝生の上に座って休みます。",
-          "reading": "しばふのうえにすわってやすみます。",
-          "vi": "Ngồi nghỉ trên bãi cỏ."
+          "target": "公園の草の上に座って休みます。",
+          "reading": "こうえんのくさのうえにすわってやすみます。",
+          "vi": "Ngồi nghỉ trên bãi cỏ ở công viên."
         },
         {
           "target": "雨のあとは庭の草がぐんぐんのびます。",
@@ -4284,16 +4284,16 @@
       "phonetic": "kage",
       "meaningVi": "cái bóng",
       "example": {
-        "target": "木陰で少し休みましょう。",
-        "reading": "こかげですこしやすみましょう。",
-        "vi": "Nghỉ một chút dưới bóng cây nhé."
+        "target": "夕方の道に長い影ができました。",
+        "reading": "ゆうがたのみちにながいかげができました。",
+        "vi": "Buổi chiều trên con đường hiện lên chiếc bóng dài."
       },
       "hanViet": "Ảnh",
       "examples": [
         {
-          "target": "木陰で少し休みましょう。",
-          "reading": "こかげですこしやすみましょう。",
-          "vi": "Nghỉ một chút dưới bóng cây nhé."
+          "target": "夕方の道に長い影ができました。",
+          "reading": "ゆうがたのみちにながいかげができました。",
+          "vi": "Buổi chiều trên con đường hiện lên chiếc bóng dài."
         },
         {
           "target": "夕方になると自分の影が長くのびます。",
@@ -7426,7 +7426,7 @@
           "vi": "Sáng ngày nghỉ tôi dọn dẹp phòng và giặt giũ cho xong."
         }
       ],
-      "hanViet": "Phiến Phụ",
+      "hanViet": "Phiến Phó",
       "ageBand": "7-11"
     },
     {

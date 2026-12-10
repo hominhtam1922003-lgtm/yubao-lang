@@ -1709,15 +1709,15 @@
       "phonetic": "nasaru",
       "meaningVi": "làm (Tôn kính ngữ của する)",
       "example": {
-        "target": "週末はどのようにお過ごしになりますか。",
-        "reading": "しゅうまつはどのようにおすごしになりますか。",
-        "vi": "Cuối tuần ngài dự định nghỉ ngơi thế nào ạ?"
+        "target": "明日はどのようなご予定をなさいますか。",
+        "reading": "あしたはどのようなごよていをなさいますか。",
+        "vi": "Ngày mai ngài dự định làm gì ạ?"
       },
       "examples": [
         {
-          "target": "週末はどのようにお過ごしになりますか。",
-          "reading": "しゅうまつはどのようにおすごしになりますか。",
-          "vi": "Cuối tuần ngài dự định nghỉ ngơi thế nào ạ?"
+          "target": "明日はどのようなご予定をなさいますか。",
+          "reading": "あしたはどのようなごよていをなさいますか。",
+          "vi": "Ngày mai ngài dự định làm gì ạ?"
         },
         {
           "target": "部長は明日の朝十時に空港へ出発なさる予定です。",
@@ -1922,16 +1922,16 @@
       "phonetic": "sashiageru",
       "meaningVi": "biếu / gửi tặng (Khiêm nhường)",
       "example": {
-        "target": "後ほど資料をお送りいたします。",
-        "reading": "のちほどしりょうをおおくりいたします。",
-        "vi": "Lát nữa tôi xin phép gửi tài liệu ạ."
+        "target": "先生にお土産の和菓子を差し上げました。",
+        "reading": "せんせいにおみやげのわがしをさしあげました。",
+        "vi": "Tôi đã kính tặng thầy món bánh ngọt truyền thống Nhật."
       },
       "hanViet": "Sai Thượng",
       "examples": [
         {
-          "target": "後ほど資料をお送りいたします。",
-          "reading": "のちほどしりょうをおおくりいたします。",
-          "vi": "Lát nữa tôi xin phép gửi tài liệu ạ."
+          "target": "先生にお土産の和菓子を差し上げました。",
+          "reading": "せんせいにおみやげのわがしをさしあげました。",
+          "vi": "Tôi đã kính tặng thầy món bánh ngọt truyền thống Nhật."
         },
         {
           "target": "感謝の気持ちを込めてささやかな記念品を差し上げました。",
@@ -6256,7 +6256,7 @@
         "reading": "かんしゃのきもちをことばでつたえましょう。",
         "vi": "Hãy bày tỏ lòng biết ơn bằng lời nói."
       },
-      "hanViet": "Cảm Tạ",
+      "hanViet": "Cảm Tạ · Khí Trì",
       "examples": [
         {
           "target": "感謝の気持ちを言葉で伝えましょう。",
@@ -6387,16 +6387,16 @@
       "phonetic": "tsuginaru mokuhyou",
       "meaningVi": "mục tiêu tiếp theo",
       "example": {
-        "target": "次なる目標はJLPT N2合格です！",
-        "reading": "つぎなるもくひょうはじぇーえるぴーてぃーえぬにごうかくです！",
-        "vi": "Mục tiêu tiếp theo là chinh phục JLPT N2!"
+        "target": "次なる目標は日本語で本を読むことです！",
+        "reading": "つぎなるもくひょうはにほんごでほんをよむことです！",
+        "vi": "Mục tiêu tiếp theo là đọc sách bằng tiếng Nhật!"
       },
       "hanViet": "Thứ Mục Tiêu",
       "examples": [
         {
-          "target": "次なる目標はJLPT N2合格です！",
-          "reading": "つぎなるもくひょうはじぇーえるぴーてぃーえぬにごうかくです！",
-          "vi": "Mục tiêu tiếp theo là chinh phục JLPT N2!"
+          "target": "次なる目標は日本語で本を読むことです！",
+          "reading": "つぎなるもくひょうはにほんごでほんをよむことです！",
+          "vi": "Mục tiêu tiếp theo là đọc sách bằng tiếng Nhật!"
         },
         {
           "target": "一つの資格を取れたらすぐ次なる目標を立てて前へ進みます。",
