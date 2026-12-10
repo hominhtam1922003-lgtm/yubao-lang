@@ -1,0 +1,2073 @@
+{
+  "generatedAt": "2026-12-10T07:28:28.605Z",
+  "staticAssets": {
+    "iconFiles": [
+      {
+        "path": "public/icons/bao-icon.svg",
+        "status": "PASS",
+        "sizeBytes": 893,
+        "detail": "SVG hợp lệ"
+      },
+      {
+        "path": "public/icons/icon-180.png",
+        "status": "PASS",
+        "sizeBytes": 2940,
+        "detail": "PNG hợp lệ 180×180"
+      },
+      {
+        "path": "public/icons/icon-192.png",
+        "status": "PASS",
+        "sizeBytes": 8974,
+        "detail": "PNG hợp lệ 192×192"
+      },
+      {
+        "path": "public/icons/icon-512.png",
+        "status": "PASS",
+        "sizeBytes": 26362,
+        "detail": "PNG hợp lệ 512×512"
+      },
+      {
+        "path": "public/icons/icon-512-maskable.png",
+        "status": "PASS",
+        "sizeBytes": 8234,
+        "detail": "PNG hợp lệ 512×512"
+      },
+      {
+        "path": "public/icons/og-yubao-world.png",
+        "status": "PASS",
+        "sizeBytes": 130244,
+        "detail": "PNG hợp lệ 1200×630"
+      }
+    ],
+    "iconRefCount": 11,
+    "brokenIconRefs": [],
+    "strokesTotal": 1590,
+    "strokesValid": 1590,
+    "strokesBroken": []
+  },
+  "inlineSvgInventory": {
+    "vocabIllustrationSystems": {
+      "earlyLearnerVisualRules": 13,
+      "earlyLearnerFallbackShapes": 5,
+      "vocabVisualsUnitScenes": 16,
+      "adaptiveTopicSvgTemplates": 1,
+      "subtotalIllustrationTemplates": 35
+    },
+    "pedagogicalDiagrams": {
+      "foundationToneSvgs": 5,
+      "pinyinLabToneSvgs": 5,
+      "toneContourSvgComponent": 1,
+      "toneContourOverlayComponent": 1,
+      "shadowingWaveformOverlayComponent": 1,
+      "hanziStrokeJsonFiles": 1590,
+      "miZiGeCssGridSvg": 1,
+      "subtotalPedagogical": 1604
+    },
+    "uiChromeAndBranding": {
+      "publicIconFiles": 6,
+      "appShellNavSvgs": 15,
+      "learningPathSvgs": 14,
+      "langPathSvgs": 10,
+      "duoLessonUiSvgs": 9,
+      "foundationUiSvgs": 2,
+      "radioUiSvgs": 1,
+      "sessionTimerUiSvgs": 1,
+      "subtotalUiChrome": 58
+    }
+  },
+  "surfaceA_earlyLearnerVisualCues": {
+    "totalWordsAudited": 4324,
+    "passAccurateMeaning": 270,
+    "wrongMeaningRegexFalsePositive": 2596,
+    "genericFallbackGeometricShape": 1458,
+    "callSiteIconDivergenceIntroVsOptions": 1275,
+    "byLang": {
+      "zh": {
+        "total": 1650,
+        "pass": 118,
+        "wrong": 980,
+        "fallback": 552,
+        "callSiteDivergence": 457
+      },
+      "en": {
+        "total": 1314,
+        "pass": 53,
+        "wrong": 794,
+        "fallback": 467,
+        "callSiteDivergence": 446
+      },
+      "ja": {
+        "total": 1360,
+        "pass": 99,
+        "wrong": 822,
+        "fallback": 439,
+        "callSiteDivergence": 372
+      }
+    },
+    "preschoolEligibleWords": {
+      "total": 1048,
+      "pass": 143,
+      "wrongMeaning": 598,
+      "genericFallback": 307,
+      "byLang": {
+        "zh": {
+          "total": 393,
+          "pass": 62,
+          "wrong": 222,
+          "fallback": 109
+        },
+        "en": {
+          "total": 319,
+          "pass": 28,
+          "wrong": 178,
+          "fallback": 113
+        },
+        "ja": {
+          "total": 336,
+          "pass": 53,
+          "wrong": 198,
+          "fallback": 85
+        }
+      }
+    },
+    "ruleStats": [
+      {
+        "id": "greet",
+        "labelVi": "Vẫy tay chào (mặt cười)",
+        "totalHits": 357,
+        "pass": 9,
+        "wrongMeaning": 348,
+        "sampleWrong": [
+          "zh:w-016 \"吗\" (không? (trợ từ nghi vấn)) — Lỗi regex /hi\\b/ khớp đuôi \"-hi\" trong \"nghi\"",
+          "zh:w-033 \"下午\" (buổi chiều) — Lỗi regex /hi\\b/ khớp đuôi \"-hi\" trong \"chi\"",
+          "zh:w-069 \"现在\" (bây giờ, hiện tại) — Lỗi regex /hi\\b/ khớp đuôi \"-hi\" trong \"hi\"",
+          "zh:w-097 \"多少\" (bao nhiêu) — Lỗi regex /hi\\b/ khớp đuôi \"-hi\" trong \"nhi\"",
+          "zh:w-101 \"多\" (nhiều) — Lỗi regex /hi\\b/ khớp đuôi \"-hi\" trong \"nhi\"",
+          "zh:w-136 \"号\" (ngày (trong tháng), số hiệu) — Lỗi regex /hi\\b/ khớp đuôi \"-hi\" trong \"hi\"",
+          "zh:w-162 \"只\" (chỉ, duy chỉ (phó từ; âm khác zhī = con, chiếc)) — Lỗi regex /hi\\b/ khớp đuôi \"-hi\" trong \"chi\"",
+          "zh:w-163 \"知道\" (biết, hiểu) — Lỗi regex /hi\\b/ khớp đuôi \"-hi\" trong \"hi\"",
+          "zh:w-164 \"时候\" (lúc, thời gian, khi) — Lỗi regex /hi\\b/ khớp đuôi \"-hi\" trong \"khi\"",
+          "zh:w-202 \"们\" (hậu tố chỉ số nhiều (dùng cho người)) — Lỗi regex /hi\\b/ khớp đuôi \"-hi\" trong \"nhi\""
+        ],
+        "samplePass": [
+          "zh:w-001 \"你好\" (xin chào)",
+          "zh:w1-c001 \"早上好\" (chào buổi sáng)",
+          "zh:w3-025 \"欢迎\" (hoan nghênh, chào đón)",
+          "en:en-s1-u1-1 \"welcome\" (chào mừng)",
+          "en:en-s1-u1-51 \"greet\" (chào hỏi)"
+        ]
+      },
+      {
+        "id": "thanks",
+        "labelVi": "Trái tim cảm ơn",
+        "totalHits": 4,
+        "pass": 4,
+        "wrongMeaning": 0,
+        "sampleWrong": [],
+        "samplePass": [
+          "zh:w-004 \"谢谢\" (cảm ơn)",
+          "zh:w4-243 \"感谢\" (cảm kích, chân thành cảm ơn)",
+          "ja:ja-u2-x59 \"ごちそうさまでした\" (cảm ơn vì bữa ăn ngon)",
+          "ja:ja-u14-x22 \"こちらこそ\" (chính tôi mới phải cảm ơn)"
+        ]
+      },
+      {
+        "id": "bye",
+        "labelVi": "Bàn tay tạm biệt",
+        "totalHits": 1,
+        "pass": 1,
+        "wrongMeaning": 0,
+        "sampleWrong": [],
+        "samplePass": [
+          "zh:w-006 \"再见\" (tạm biệt)"
+        ]
+      },
+      {
+        "id": "sorry",
+        "labelVi": "Mặt buồn xin lỗi",
+        "totalHits": 7,
+        "pass": 7,
+        "wrongMeaning": 0,
+        "sampleWrong": [],
+        "samplePass": [
+          "zh:w-022 \"对不起\" (xin lỗi)",
+          "zh:w2-194 \"不好意思\" (ngượng ngùng, ngại, xin lỗi)",
+          "zh:w-nc-t23-5 \"道歉\" (xin lỗi (trang trọng))",
+          "en:en-s1-u1-b6 \"apology\" (lời xin lỗi)",
+          "ja:ja-u1-x2 \"ごめんなさい\" (xin lỗi (thân mật))"
+        ]
+      },
+      {
+        "id": "self",
+        "labelVi": "Hình người đơn (Bản thân)",
+        "totalHits": 1844,
+        "pass": 21,
+        "wrongMeaning": 1823,
+        "sampleWrong": [
+          "zh:w-003 \"老师\" (thầy giáo, cô giáo) — Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"gi\"",
+          "zh:w-007 \"早上\" (buổi sáng) — Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"buổi\"",
+          "zh:w-008 \"晚上\" (buổi tối) — Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"buổi\"",
+          "zh:w-023 \"请\" (xin mời) — Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"mời\"",
+          "zh:w-025 \"坐\" (ngồi) — Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"ngồi\"",
+          "zh:w-026 \"请坐\" (mời ngồi) — Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"mời\"",
+          "zh:w-028 \"新\" (mới) — Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"mới\"",
+          "zh:w-029 \"对\" (đúng, đối diện) — Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"đối\"",
+          "zh:w-030 \"开心\" (vui vẻ) — Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"vui\"",
+          "zh:w-031 \"课\" (tiết học, bài học) — Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"ti\""
+        ],
+        "samplePass": [
+          "zh:w-009 \"我\" (tôi, mình)",
+          "zh:w-013 \"我们\" (chúng tôi, chúng mình)",
+          "zh:w-285 \"妹妹\" (em gái)",
+          "zh:w-292 \"弟弟\" (em trai)",
+          "zh:w-296 \"妹\" (em gái (dạng rút gọn của 妹妹))"
+        ]
+      },
+      {
+        "id": "friend",
+        "labelVi": "Hai hình người (Bạn bè)",
+        "totalHits": 71,
+        "pass": 12,
+        "wrongMeaning": 59,
+        "sampleWrong": [
+          "zh:w-011 \"他\" (anh ấy) — Lỗi regex /anh/ không biên từ khớp trong \"anh\"",
+          "zh:w2-001 \"快\" (nhanh, mau lên) — Lỗi regex /anh/ không biên từ khớp trong \"nhanh\"",
+          "zh:w2-024 \"画\" (vẽ, bức tranh, tranh) — Lỗi regex /anh/ không biên từ khớp trong \"tranh\"",
+          "zh:w2-184 \"绿色\" (màu xanh lá) — Lỗi regex /anh/ không biên từ khớp trong \"xanh\"",
+          "zh:w2-188 \"绿\" (xanh lá, cắm sừng) — Lỗi regex /anh/ không biên từ khớp trong \"xanh\"",
+          "zh:w2-196 \"蓝色\" (màu xanh dương) — Lỗi regex /anh/ không biên từ khớp trong \"xanh\"",
+          "zh:w2-294 \"画儿\" (bức tranh, bức họa) — Lỗi regex /anh/ không biên từ khớp trong \"tranh\"",
+          "zh:w2-297 \"快点儿\" (nhanh lên) — Lỗi regex /anh/ không biên từ khớp trong \"nhanh\"",
+          "zh:w2-306 \"快递\" (chuyển phát nhanh, đơn hàng / shipper) — Lỗi regex /anh/ không biên từ khớp trong \"nhanh\"",
+          "zh:w2-c002 \"画画\" (vẽ tranh) — Lỗi regex /anh/ không biên từ khớp trong \"tranh\""
+        ],
+        "samplePass": [
+          "zh:w-002 \"你们\" (các bạn)",
+          "zh:w-010 \"你\" (bạn)",
+          "zh:w-064 \"朋友\" (bạn bè)",
+          "zh:w-065 \"同学\" (bạn học)",
+          "zh:w2-246 \"老朋友\" (bạn cũ, bạn lâu năm)"
+        ]
+      },
+      {
+        "id": "drink",
+        "labelVi": "Cốc nước nóng (Đồ uống)",
+        "totalHits": 49,
+        "pass": 30,
+        "wrongMeaning": 19,
+        "sampleWrong": [
+          "zh:w-272 \"国\" (quốc gia, nước) — Khớp chuỗi \"nước\" nhưng nghĩa từ \"quốc gia, nước\" không thuộc biểu tượng \"drink\"",
+          "zh:w-351 \"下车\" (xuống xe) — Khớp chuỗi \"uống\" nhưng nghĩa từ \"xuống xe\" không thuộc biểu tượng \"drink\"",
+          "zh:w2-137 \"全国\" (toàn quốc, cả nước) — Khớp chuỗi \"nước\" nhưng nghĩa từ \"toàn quốc, cả nước\" không thuộc biểu tượng \"drink\"",
+          "zh:w2-175 \"放下\" (buông xuống, buông bỏ) — Khớp chuỗi \"uống\" nhưng nghĩa từ \"buông xuống, buông bỏ\" không thuộc biểu tượng \"drink\"",
+          "zh:w3-084 \"国家\" (quốc gia, đất nước) — Khớp chuỗi \"nước\" nhưng nghĩa từ \"quốc gia, đất nước\" không thuộc biểu tượng \"drink\"",
+          "zh:w3-232 \"水平\" (trình độ, mức độ) — Khớp chuỗi \"水\" nhưng nghĩa từ \"trình độ, mức độ\" không thuộc biểu tượng \"drink\"",
+          "zh:w4-041 \"国内\" (trong nước) — Khớp chuỗi \"nước\" nhưng nghĩa từ \"trong nước\" không thuộc biểu tượng \"drink\"",
+          "zh:w4-c027 \"情况\" (tình huống, tình hình) — Khớp chuỗi \"uống\" nhưng nghĩa từ \"tình huống, tình hình\" không thuộc biểu tượng \"drink\"",
+          "zh:w-nc-t2-1 \"水平\" (trình độ, mức độ) — Khớp chuỗi \"水\" nhưng nghĩa từ \"trình độ, mức độ\" không thuộc biểu tượng \"drink\"",
+          "en:en-s1-u1-4 \"country\" (đất nước) — Khớp chuỗi \"nước\" nhưng nghĩa từ \"đất nước\" không thuộc biểu tượng \"drink\""
+        ],
+        "samplePass": [
+          "zh:w-050 \"红茶\" (hồng trà, trà đen)",
+          "zh:w-103 \"喝\" (uống)",
+          "zh:w-105 \"茶\" (trà)",
+          "zh:w-106 \"奶茶\" (trà sữa)",
+          "zh:w-107 \"咖啡\" (cà phê)"
+        ]
+      },
+      {
+        "id": "food",
+        "labelVi": "Bát cơm & đũa (Đồ ăn)",
+        "totalHits": 132,
+        "pass": 41,
+        "wrongMeaning": 91,
+        "sampleWrong": [
+          "zh:w-132 \"月\" (tháng, mặt trăng) — Lỗi regex /ăn/ không biên từ khớp trong \"trăng\"",
+          "zh:w-176 \"看到\" (nhìn thấy (kết quả quan sát)) — Khớp chuỗi \"quả\" nhưng nghĩa từ \"nhìn thấy (kết quả quan sát)\" không thuộc biểu tượng \"food\"",
+          "zh:w-264 \"房间\" (phòng, căn phòng) — Lỗi regex /ăn/ không biên từ khớp trong \"căn\"",
+          "zh:w2-072 \"可能\" (có thể, khả năng) — Lỗi regex /ăn/ không biên từ khớp trong \"năng\"",
+          "zh:w3-046 \"被\" (bị, được, chăn) — Lỗi regex /ăn/ không biên từ khớp trong \"chăn\"",
+          "zh:w2-011 \"球\" (quả bóng, cầu) — Khớp chuỗi \"quả\" nhưng nghĩa từ \"quả bóng, cầu\" không thuộc biểu tượng \"food\"",
+          "zh:w2-c022 \"房间\" (căn phòng) — Lỗi regex /ăn/ không biên từ khớp trong \"căn\"",
+          "zh:w3-036 \"文化\" (văn hóa) — Lỗi regex /ăn/ không biên từ khớp trong \"văn\"",
+          "zh:w3-111 \"难\" (khó, khó khăn) — Lỗi regex /ăn/ không biên từ khớp trong \"khăn\"",
+          "zh:w3-140 \"根据\" (căn cứ, dựa vào) — Lỗi regex /ăn/ không biên từ khớp trong \"căn\""
+        ],
+        "samplePass": [
+          "zh:w-104 \"吃\" (ăn)",
+          "zh:w-115 \"好吃\" (ngon (đồ ăn))",
+          "zh:w-123 \"饭\" (cơm, bữa ăn)",
+          "zh:w-125 \"包子\" (bánh bao)",
+          "zh:w-269 \"菜\" (món ăn, rau)"
+        ]
+      },
+      {
+        "id": "home",
+        "labelVi": "Ngôi nhà (Gia đình & Nhà)",
+        "totalHits": 204,
+        "pass": 29,
+        "wrongMeaning": 175,
+        "sampleWrong": [
+          "zh:w-005 \"不客气\" (không có gì, đừng khách sáo) — Khớp chuỗi \"ông\" nhưng nghĩa từ \"không có gì, đừng khách sáo\" không thuộc biểu tượng \"home\"",
+          "zh:w-020 \"不\" (không) — Khớp chuỗi \"ông\" nhưng nghĩa từ \"không\" không thuộc biểu tượng \"home\"",
+          "zh:w-021 \"没关系\" (không sao đâu) — Khớp chuỗi \"ông\" nhưng nghĩa từ \"không sao đâu\" không thuộc biểu tượng \"home\"",
+          "zh:w-075 \"没有\" (không có) — Khớp chuỗi \"ông\" nhưng nghĩa từ \"không có\" không thuộc biểu tượng \"home\"",
+          "zh:w-094 \"三\" (ba) — Lỗi regex /ba/ không biên từ khớp trong \"ba\"",
+          "zh:w-129 \"去冰\" (không đá) — Khớp chuỗi \"ông\" nhưng nghĩa từ \"không đá\" không thuộc biểu tượng \"home\"",
+          "zh:w-150 \"车站\" (bến xe, nhà ga) — Khớp chuỗi \"nhà\" nhưng nghĩa từ \"bến xe, nhà ga\" không thuộc biểu tượng \"home\"",
+          "zh:w-157 \"没\" (không, chưa) — Khớp chuỗi \"ông\" nhưng nghĩa từ \"không, chưa\" không thuộc biểu tượng \"home\"",
+          "zh:w-184 \"公司\" (công ty) — Khớp chuỗi \"ông\" nhưng nghĩa từ \"công ty\" không thuộc biểu tượng \"home\"",
+          "zh:w-185 \"不要\" (đừng, không cần) — Khớp chuỗi \"ông\" nhưng nghĩa từ \"đừng, không cần\" không thuộc biểu tượng \"home\""
+        ],
+        "samplePass": [
+          "zh:w-035 \"一家\" (một quán / nhà)",
+          "zh:w-066 \"家\" (nhà, gia đình)",
+          "zh:w-139 \"妈妈\" (mẹ, má)",
+          "zh:w-142 \"爸爸\" (bố, ba)",
+          "zh:w-209 \"回家\" (về nhà)"
+        ]
+      },
+      {
+        "id": "book",
+        "labelVi": "Quyển sách mở (Sách & Học tập)",
+        "totalHits": 42,
+        "pass": 35,
+        "wrongMeaning": 7,
+        "sampleWrong": [
+          "zh:w-012 \"她\" (cô ấy) — Lỗi regex /cô/ không biên từ khớp trong \"cô\"",
+          "zh:w-186 \"本\" (gốc, cuốn, quyển (lượng từ)) — Khớp chuỗi \"本\" nhưng nghĩa từ \"gốc, cuốn, quyển (lượng từ)\" không thuộc biểu tượng \"book\"",
+          "zh:w4-036 \"数学\" (toán học) — Khớp chuỗi \"học\" nhưng nghĩa từ \"toán học\" không thuộc biểu tượng \"book\"",
+          "zh:w-bc-t0-8 \"市场\" (thị trường) — Khớp chuỗi \"trường\" nhưng nghĩa từ \"thị trường\" không thuộc biểu tượng \"book\"",
+          "zh:w-nc-t22-2 \"新娘\" (cô dâu) — Lỗi regex /cô/ không biên từ khớp trong \"cô\"",
+          "en:en-s4-u13-39 \"expand\" (mở rộng thị trường) — Khớp chuỗi \"trường\" nhưng nghĩa từ \"mở rộng thị trường\" không thuộc biểu tượng \"book\"",
+          "en:en-s4-u13-t1 \"pedagogy\" (khoa học sư phạm) — Khớp chuỗi \"học\" nhưng nghĩa từ \"khoa học sư phạm\" không thuộc biểu tượng \"book\""
+        ],
+        "samplePass": [
+          "zh:w-081 \"学\" (học)",
+          "zh:w-200 \"学校\" (trường học)",
+          "zh:w-212 \"书\" (sách, thư)",
+          "zh:w-230 \"学习\" (học tập)",
+          "zh:w-333 \"中学\" (trường trung học, trung học)"
+        ]
+      },
+      {
+        "id": "sun",
+        "labelVi": "Mặt trời",
+        "totalHits": 31,
+        "pass": 12,
+        "wrongMeaning": 19,
+        "sampleWrong": [
+          "zh:w-148 \"生日\" (sinh nhật) — Khớp chuỗi \"日\" nhưng nghĩa từ \"sinh nhật\" không thuộc biểu tượng \"sun\"",
+          "zh:w2-126 \"越来越\" (càng ngày càng) — Khớp chuỗi \"ngày\" nhưng nghĩa từ \"càng ngày càng\" không thuộc biểu tượng \"sun\"",
+          "zh:w4-094 \"假期\" (kỳ nghỉ, ngày nghỉ) — Khớp chuỗi \"ngày\" nhưng nghĩa từ \"kỳ nghỉ, ngày nghỉ\" không thuộc biểu tượng \"sun\"",
+          "zh:w-nc-t0-21 \"越来越\" (ngày càng) — Khớp chuỗi \"ngày\" nhưng nghĩa từ \"ngày càng\" không thuộc biểu tượng \"sun\"",
+          "en:en-s1-u1-15 \"birthday\" (sinh nhật) — Khớp chuỗi \"day\" nhưng nghĩa từ \"sinh nhật\" không thuộc biểu tượng \"sun\"",
+          "en:en-s1-u4-3 \"Wednesday\" (thứ Tư) — Khớp chuỗi \"day\" nhưng nghĩa từ \"thứ Tư\" không thuộc biểu tượng \"sun\"",
+          "en:en-s1-u4-4 \"Thursday\" (thứ Năm) — Khớp chuỗi \"day\" nhưng nghĩa từ \"thứ Năm\" không thuộc biểu tượng \"sun\"",
+          "en:en-s1-u4-5 \"Friday\" (thứ Sáu) — Khớp chuỗi \"day\" nhưng nghĩa từ \"thứ Sáu\" không thuộc biểu tượng \"sun\"",
+          "en:en-s1-u4-6 \"Saturday\" (thứ Bảy) — Khớp chuỗi \"day\" nhưng nghĩa từ \"thứ Bảy\" không thuộc biểu tượng \"sun\"",
+          "en:en-s2-u8-39 \"holiday\" (kỳ nghỉ lễ (Mỹ thường dùng vacation)) — Khớp chuỗi \"day\" nhưng nghĩa từ \"kỳ nghỉ lễ (Mỹ thường dùng vacation)\" không thuộc biểu tượng \"sun\""
+        ],
+        "samplePass": [
+          "zh:w-360 \"星期天\" (Chủ nhật (khẩu ngữ; dùng hằng ngày))",
+          "zh:w2-255 \"日报\" (báo ngày, nhật báo)",
+          "zh:w4-029 \"平时\" (ngày thường, lúc bình thường)",
+          "zh:w4-059 \"整天\" (cả ngày, suốt ngày)",
+          "zh:w-nc-t13-5 \"防晒\" (chống nắng)"
+        ]
+      },
+      {
+        "id": "star",
+        "labelVi": "Ngôi sao vui vẻ",
+        "totalHits": 38,
+        "pass": 34,
+        "wrongMeaning": 4,
+        "sampleWrong": [
+          "zh:w3-145 \"好像\" (hình như, hình như là) — Khớp chuỗi \"好\" nhưng nghĩa từ \"hình như, hình như là\" không thuộc biểu tượng \"star\"",
+          "zh:w3-275 \"合适\" (phù hợp, thích hợp) — Khớp chuỗi \"thích\" nhưng nghĩa từ \"phù hợp, thích hợp\" không thuộc biểu tượng \"star\"",
+          "zh:w4-034 \"好久\" (lâu lắm, rất lâu) — Khớp chuỗi \"好\" nhưng nghĩa từ \"lâu lắm, rất lâu\" không thuộc biểu tượng \"star\"",
+          "zh:w-nc-t18-5 \"幸好\" (may mà, may thay) — Khớp chuỗi \"好\" nhưng nghĩa từ \"may mà, may thay\" không thuộc biểu tượng \"star\""
+        ],
+        "samplePass": [
+          "zh:w-014 \"好\" (tốt, khỏe)",
+          "zh:w-083 \"喜欢\" (thích)",
+          "zh:w-171 \"爱\" (yêu, thích)",
+          "zh:w-246 \"漂亮\" (đẹp, xinh đẹp)",
+          "zh:w-279 \"好看\" (đẹp, hay, ưa nhìn)"
+        ]
+      },
+      {
+        "id": "count",
+        "labelVi": "4 ô vuông/tròn (Số đếm)",
+        "totalHits": 86,
+        "pass": 35,
+        "wrongMeaning": 51,
+        "sampleWrong": [
+          "zh:w-039 \"一共\" (tổng cộng) — Khớp chuỗi \"一\" nhưng nghĩa từ \"tổng cộng\" không thuộc biểu tượng \"count\"",
+          "zh:w-141 \"今年\" (năm nay) — Khớp chuỗi \"năm\" nhưng nghĩa từ \"năm nay\" không thuộc biểu tượng \"count\"",
+          "zh:w-188 \"住\" (ở, sinh sống, dừng) — Khớp chuỗi \"số\" nhưng nghĩa từ \"ở, sinh sống, dừng\" không thuộc biểu tượng \"count\"",
+          "zh:w-225 \"半\" (nửa, một nửa) — Khớp chuỗi \"một\" nhưng nghĩa từ \"nửa, một nửa\" không thuộc biểu tượng \"count\"",
+          "zh:w-252 \"第\" (thứ (chỉ số thứ tự)) — Khớp chuỗi \"số\" nhưng nghĩa từ \"thứ (chỉ số thứ tự)\" không thuộc biểu tượng \"count\"",
+          "zh:w-273 \"一半\" (một nửa) — Khớp chuỗi \"một\" nhưng nghĩa từ \"một nửa\" không thuộc biểu tượng \"count\"",
+          "zh:w-295 \"明年\" (năm sau) — Khớp chuỗi \"năm\" nhưng nghĩa từ \"năm sau\" không thuộc biểu tượng \"count\"",
+          "zh:w-356 \"一点儿\" (một chút, một tẹo, một ít) — Khớp chuỗi \"một\" nhưng nghĩa từ \"một chút, một tẹo, một ít\" không thuộc biểu tượng \"count\"",
+          "zh:w-389 \"一下儿\" (một chút, một lát) — Khớp chuỗi \"một\" nhưng nghĩa từ \"một chút, một lát\" không thuộc biểu tượng \"count\"",
+          "zh:w3-063 \"一定\" (nhất định, chắc chắn) — Khớp chuỗi \"一\" nhưng nghĩa từ \"nhất định, chắc chắn\" không thuộc biểu tượng \"count\""
+        ],
+        "samplePass": [
+          "zh:w-092 \"一\" (một)",
+          "zh:w-213 \"五\" (số năm (5))",
+          "zh:w-232 \"六\" (sáu)",
+          "zh:w-265 \"八\" (số tám)",
+          "zh:w-268 \"七\" (số bảy)"
+        ]
+      }
+    ],
+    "fallbackStats": [
+      {
+        "id": "shape-sun",
+        "labelVi": "Biểu tượng tròn (chung chung)",
+        "count": 316
+      },
+      {
+        "id": "shape-diamond",
+        "labelVi": "Biểu tượng kim cương (chung chung)",
+        "count": 303
+      },
+      {
+        "id": "shape-cloud",
+        "labelVi": "Biểu tượng đám mây (chung chung)",
+        "count": 265
+      },
+      {
+        "id": "shape-leaf",
+        "labelVi": "Biểu tượng chiếc lá (chung chung)",
+        "count": 276
+      },
+      {
+        "id": "shape-bell",
+        "labelVi": "Biểu tượng chuông nhỏ (chung chung)",
+        "count": 298
+      }
+    ],
+    "topRegexBugs": [
+      {
+        "cueId": "self",
+        "fragment": "i",
+        "count": 1747,
+        "examples": [
+          "zh:老师 (\"thầy giáo, cô giáo\")",
+          "zh:早上 (\"buổi sáng\")",
+          "zh:晚上 (\"buổi tối\")",
+          "zh:请 (\"xin mời\")",
+          "zh:坐 (\"ngồi\")",
+          "zh:请坐 (\"mời ngồi\")"
+        ]
+      },
+      {
+        "cueId": "greet",
+        "fragment": "hi",
+        "count": 347,
+        "examples": [
+          "zh:吗 (\"không? (trợ từ nghi vấn)\")",
+          "zh:下午 (\"buổi chiều\")",
+          "zh:现在 (\"bây giờ, hiện tại\")",
+          "zh:多少 (\"bao nhiêu\")",
+          "zh:多 (\"nhiều\")",
+          "zh:号 (\"ngày (trong tháng), số hiệu\")"
+        ]
+      },
+      {
+        "cueId": "home",
+        "fragment": "ông",
+        "count": 95,
+        "examples": [
+          "zh:不客气 (\"không có gì, đừng khách sáo\")",
+          "zh:不 (\"không\")",
+          "zh:没关系 (\"không sao đâu\")",
+          "zh:没有 (\"không có\")",
+          "zh:去冰 (\"không đá\")",
+          "zh:没 (\"không, chưa\")"
+        ]
+      },
+      {
+        "cueId": "food",
+        "fragment": "ăn",
+        "count": 71,
+        "examples": [
+          "zh:月 (\"tháng, mặt trăng\")",
+          "zh:房间 (\"phòng, căn phòng\")",
+          "zh:可能 (\"có thể, khả năng\")",
+          "zh:被 (\"bị, được, chăn\")",
+          "zh:房间 (\"căn phòng\")",
+          "zh:文化 (\"văn hóa\")"
+        ]
+      },
+      {
+        "cueId": "friend",
+        "fragment": "anh",
+        "count": 54,
+        "examples": [
+          "zh:他 (\"anh ấy\")",
+          "zh:快 (\"nhanh, mau lên\")",
+          "zh:画 (\"vẽ, bức tranh, tranh\")",
+          "zh:绿色 (\"màu xanh lá\")",
+          "zh:绿 (\"xanh lá, cắm sừng\")",
+          "zh:蓝色 (\"màu xanh dương\")"
+        ]
+      },
+      {
+        "cueId": "home",
+        "fragment": "ba",
+        "count": 41,
+        "examples": [
+          "zh:三 (\"ba\")",
+          "zh:飞机 (\"máy bay\")",
+          "zh:白天 (\"ban ngày\")",
+          "zh:飞 (\"bay\")",
+          "zh:高中 (\"cấp ba, trung học phổ thông\")",
+          "zh:机场 (\"sân bay\")"
+        ]
+      },
+      {
+        "cueId": "self",
+        "fragment": "em",
+        "count": 35,
+        "examples": [
+          "zh:看 (\"nhìn, xem\")",
+          "zh:带 (\"đem, mang, dây đai\")",
+          "zh:看来 (\"xem ra, có vẻ như\")",
+          "zh:蛋糕 (\"bánh ngọt, bánh kem\")",
+          "zh:姐妹 (\"chị em\")",
+          "zh:附件 (\"tệp đính kèm (trong email)\")"
+        ]
+      },
+      {
+        "cueId": "self",
+        "fragment": "con",
+        "count": 31,
+        "examples": [
+          "zh:孩子 (\"trẻ con, con cái\")",
+          "zh:女 (\"nữ, con gái\")",
+          "zh:男 (\"nam, con trai, đàn ông\")",
+          "zh:儿子 (\"con trai\")",
+          "zh:女儿 (\"con gái\")",
+          "zh:猫 (\"con mèo\")"
+        ]
+      },
+      {
+        "cueId": "home",
+        "fragment": "nhà",
+        "count": 18,
+        "examples": [
+          "zh:车站 (\"bến xe, nhà ga\")",
+          "zh:饭店 (\"nhà hàng, khách sạn\")",
+          "zh:科学家 (\"nhà khoa học\")",
+          "zh:洗手间 (\"nhà vệ sinh, phòng tắm\")",
+          "zh:没意思 (\"nhàm chán, vô vị\")",
+          "zh:卫生间 (\"phòng vệ sinh, nhà vệ sinh\")"
+        ]
+      },
+      {
+        "cueId": "home",
+        "fragment": "bà",
+        "count": 14,
+        "examples": [
+          "zh:女人 (\"phụ nữ, đàn bà\")",
+          "zh:脚 (\"bàn chân\")",
+          "zh:讨论 (\"thảo luận, bàn bạc\")",
+          "zh:展品 (\"sản phẩm trưng bày\")",
+          "zh:展示 (\"trình bày, trưng bày\")",
+          "en:lamp (\"đèn bàn\")"
+        ]
+      },
+      {
+        "cueId": "food",
+        "fragment": "quả",
+        "count": 13,
+        "examples": [
+          "zh:看到 (\"nhìn thấy (kết quả quan sát)\")",
+          "zh:球 (\"quả bóng, cầu\")",
+          "zh:确实 (\"thật sự, quả thật\")",
+          "zh:结果 (\"kết quả\")",
+          "zh:物业 (\"ban quản lý (tòa nhà/khu nhà)\")",
+          "zh:广告 (\"quảng cáo\")"
+        ]
+      },
+      {
+        "cueId": "count",
+        "fragment": "chín",
+        "count": 13,
+        "examples": [
+          "zh:正 (\"chính, đang, thẳng\")",
+          "zh:正是 (\"chính là, đúng là\")",
+          "zh:大门 (\"cửa lớn, cổng chính\")",
+          "zh:主要 (\"chủ yếu, chính\")",
+          "zh:正式 (\"chính thức, trang trọng\")",
+          "zh:主要 (\"chủ yếu, chính\")"
+        ]
+      },
+      {
+        "cueId": "count",
+        "fragment": "số",
+        "count": 12,
+        "examples": [
+          "zh:住 (\"ở, sinh sống, dừng\")",
+          "zh:第 (\"thứ (chỉ số thứ tự)\")",
+          "zh:大多数 (\"đa số, phần lớn\")",
+          "zh:发烧 (\"bị sốt\")",
+          "zh:生活 (\"sinh sống, cuộc sống\")",
+          "zh:发烧 (\"sốt, phát sốt\")"
+        ]
+      },
+      {
+        "cueId": "self",
+        "fragment": "me",
+        "count": 10,
+        "examples": [
+          "en:surname (\"họ\")",
+          "en:income (\"thu nhập\")",
+          "en:username (\"tên đăng nhập\")",
+          "en:assume (\"mặc định cho rằng\")",
+          "en:costume (\"trang phục truyền thống\")",
+          "en:overcome (\"vượt qua chinh phục\")"
+        ]
+      },
+      {
+        "cueId": "count",
+        "fragment": "một",
+        "count": 9,
+        "examples": [
+          "zh:半 (\"nửa, một nửa\")",
+          "zh:一半 (\"một nửa\")",
+          "zh:一点儿 (\"một chút, một tẹo, một ít\")",
+          "zh:一下儿 (\"một chút, một lát\")",
+          "zh:一边 (\"vừa... vừa..., một bên\")",
+          "zh:一会儿 (\"một lúc, chốc lát\")"
+        ]
+      },
+      {
+        "cueId": "count",
+        "fragment": "一",
+        "count": 8,
+        "examples": [
+          "zh:一共 (\"tổng cộng\")",
+          "zh:一定 (\"nhất định, chắc chắn\")",
+          "zh:一直 (\"luôn luôn, suốt, thẳng\")",
+          "zh:一起 (\"cùng nhau, chung\")",
+          "zh:一起 (\"cùng nhau\")",
+          "ja:一緒 (\"cùng nhau\")"
+        ]
+      },
+      {
+        "cueId": "drink",
+        "fragment": "nước",
+        "count": 7,
+        "examples": [
+          "zh:国 (\"quốc gia, nước\")",
+          "zh:全国 (\"toàn quốc, cả nước\")",
+          "zh:国家 (\"quốc gia, đất nước\")",
+          "zh:国内 (\"trong nước\")",
+          "en:country (\"đất nước\")",
+          "ja:国 (\"đất nước\")"
+        ]
+      },
+      {
+        "cueId": "food",
+        "fragment": "eat",
+        "count": 7,
+        "examples": [
+          "en:great (\"tuyệt / rất tốt\")",
+          "en:sweater (\"áo len\")",
+          "en:seatbelt (\"dây an toàn\")",
+          "en:theater (\"nhà hát / rạp\")",
+          "en:breathe (\"hít thở\")",
+          "en:creative (\"sáng tạo\")"
+        ]
+      },
+      {
+        "cueId": "count",
+        "fragment": "năm",
+        "count": 6,
+        "examples": [
+          "zh:今年 (\"năm nay\")",
+          "zh:明年 (\"năm sau\")",
+          "zh:后年 (\"năm kíp sau, năm sau nữa\")",
+          "en:annual (\"hàng năm\")",
+          "ja:今年 (\"năm nay\")",
+          "ja:来年 (\"năm sau\")"
+        ]
+      },
+      {
+        "cueId": "sun",
+        "fragment": "day",
+        "count": 6,
+        "examples": [
+          "en:birthday (\"sinh nhật\")",
+          "en:Wednesday (\"thứ Tư\")",
+          "en:Thursday (\"thứ Năm\")",
+          "en:Friday (\"thứ Sáu\")",
+          "en:Saturday (\"thứ Bảy\")",
+          "en:holiday (\"kỳ nghỉ lễ (Mỹ thường dùng vacation)\")"
+        ]
+      },
+      {
+        "cueId": "sun",
+        "fragment": "日",
+        "count": 5,
+        "examples": [
+          "zh:生日 (\"sinh nhật\")",
+          "ja:木曜日 (\"thứ Năm\")",
+          "ja:金曜日 (\"thứ Sáu\")",
+          "ja:土曜日 (\"thứ Bảy\")",
+          "ja:日記 (\"nhật ký\")"
+        ]
+      },
+      {
+        "cueId": "sun",
+        "fragment": "ngày",
+        "count": 5,
+        "examples": [
+          "zh:越来越 (\"càng ngày càng\")",
+          "zh:假期 (\"kỳ nghỉ, ngày nghỉ\")",
+          "zh:越来越 (\"ngày càng\")",
+          "ja:誕生日 (\"ngày sinh nhật\")",
+          "ja:休み (\"ngày nghỉ / kỳ nghỉ\")"
+        ]
+      },
+      {
+        "cueId": "friend",
+        "fragment": "chị",
+        "count": 5,
+        "examples": [
+          "zh:受 (\"nhận, chịu đựng, bị\")",
+          "zh:受到 (\"nhận được, chịu đựng\")",
+          "zh:难过 (\"buồn, khó chịu, khó sống\")",
+          "en:mild (\"ôn hòa dễ chịu\")",
+          "en:put up with (\"chịu đựng\")"
+        ]
+      },
+      {
+        "cueId": "home",
+        "fragment": "bố",
+        "count": 4,
+        "examples": [
+          "zh:四 (\"bốn\")",
+          "zh:四季 (\"bốn mùa\")",
+          "zh:抽奖 (\"bốc thăm trúng thưởng\")",
+          "ja:四季 (\"bốn mùa xuân hạ thu đông\")"
+        ]
+      },
+      {
+        "cueId": "drink",
+        "fragment": "uống",
+        "count": 4,
+        "examples": [
+          "zh:下车 (\"xuống xe\")",
+          "zh:放下 (\"buông xuống, buông bỏ\")",
+          "zh:情况 (\"tình huống, tình hình\")",
+          "ja:降りる (\"xuống (tàu/xe)\")"
+        ]
+      }
+    ],
+    "callSiteDivergenceSamples": [
+      {
+        "lang": "zh",
+        "id": "w-015",
+        "target": "很",
+        "meaningVi": "rất",
+        "introCardCue": "shape-diamond",
+        "optionButtonCue": "shape-cloud"
+      },
+      {
+        "lang": "zh",
+        "id": "w-018",
+        "target": "也",
+        "meaningVi": "cũng",
+        "introCardCue": "shape-cloud",
+        "optionButtonCue": "shape-sun"
+      },
+      {
+        "lang": "zh",
+        "id": "w-019",
+        "target": "是",
+        "meaningVi": "là, đúng vậy",
+        "introCardCue": "shape-leaf",
+        "optionButtonCue": "shape-cloud"
+      },
+      {
+        "lang": "zh",
+        "id": "w-024",
+        "target": "进",
+        "meaningVi": "vào",
+        "introCardCue": "shape-diamond",
+        "optionButtonCue": "shape-sun"
+      },
+      {
+        "lang": "zh",
+        "id": "w-027",
+        "target": "见",
+        "meaningVi": "gặp, thấy",
+        "introCardCue": "shape-diamond",
+        "optionButtonCue": "shape-leaf"
+      },
+      {
+        "lang": "zh",
+        "id": "w-034",
+        "target": "店",
+        "meaningVi": "quán, cửa hàng",
+        "introCardCue": "shape-cloud",
+        "optionButtonCue": "shape-sun"
+      },
+      {
+        "lang": "zh",
+        "id": "w-037",
+        "target": "还有",
+        "meaningVi": "còn có",
+        "introCardCue": "shape-bell",
+        "optionButtonCue": "shape-diamond"
+      },
+      {
+        "lang": "zh",
+        "id": "w-039",
+        "target": "一共",
+        "meaningVi": "tổng cộng",
+        "introCardCue": "count",
+        "optionButtonCue": "shape-sun"
+      },
+      {
+        "lang": "zh",
+        "id": "w-044",
+        "target": "给",
+        "meaningVi": "cho, đưa cho",
+        "introCardCue": "shape-diamond",
+        "optionButtonCue": "shape-sun"
+      },
+      {
+        "lang": "zh",
+        "id": "w-045",
+        "target": "还",
+        "meaningVi": "còn, vẫn",
+        "introCardCue": "shape-bell",
+        "optionButtonCue": "shape-diamond"
+      },
+      {
+        "lang": "zh",
+        "id": "w-048",
+        "target": "可以",
+        "meaningVi": "có thể, được",
+        "introCardCue": "shape-cloud",
+        "optionButtonCue": "shape-leaf"
+      },
+      {
+        "lang": "zh",
+        "id": "w-049",
+        "target": "真",
+        "meaningVi": "thật là",
+        "introCardCue": "shape-leaf",
+        "optionButtonCue": "shape-sun"
+      },
+      {
+        "lang": "zh",
+        "id": "w-052",
+        "target": "先",
+        "meaningVi": "trước",
+        "introCardCue": "shape-cloud",
+        "optionButtonCue": "shape-leaf"
+      },
+      {
+        "lang": "zh",
+        "id": "w-056",
+        "target": "名字",
+        "meaningVi": "tên, họ tên",
+        "introCardCue": "shape-leaf",
+        "optionButtonCue": "shape-sun"
+      },
+      {
+        "lang": "zh",
+        "id": "w-057",
+        "target": "这",
+        "meaningVi": "đây, này",
+        "introCardCue": "shape-sun",
+        "optionButtonCue": "shape-cloud"
+      },
+      {
+        "lang": "zh",
+        "id": "w-058",
+        "target": "那",
+        "meaningVi": "đó, kia",
+        "introCardCue": "shape-diamond",
+        "optionButtonCue": "shape-bell"
+      },
+      {
+        "lang": "zh",
+        "id": "w-060",
+        "target": "哪",
+        "meaningVi": "nào",
+        "introCardCue": "shape-bell",
+        "optionButtonCue": "shape-cloud"
+      },
+      {
+        "lang": "zh",
+        "id": "w-063",
+        "target": "中国",
+        "meaningVi": "Trung Quốc",
+        "introCardCue": "shape-diamond",
+        "optionButtonCue": "shape-bell"
+      },
+      {
+        "lang": "zh",
+        "id": "w-067",
+        "target": "今天",
+        "meaningVi": "hôm nay",
+        "introCardCue": "shape-bell",
+        "optionButtonCue": "shape-sun"
+      },
+      {
+        "lang": "zh",
+        "id": "w-077",
+        "target": "听",
+        "meaningVi": "nghe",
+        "introCardCue": "shape-bell",
+        "optionButtonCue": "shape-leaf"
+      }
+    ],
+    "allWrongCasesCount": 2596,
+    "wrongCasesSample": [
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-003",
+        "target": "老师",
+        "meaningVi": "thầy giáo, cô giáo",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"gi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-005",
+        "target": "不客气",
+        "meaningVi": "không có gì, đừng khách sáo",
+        "ageBand": "4-6",
+        "assignedCue": "home",
+        "assignedIconVi": "Ngôi nhà (Gia đình & Nhà)",
+        "matchedFragment": "ông",
+        "reason": "Khớp chuỗi \"ông\" nhưng nghĩa từ \"không có gì, đừng khách sáo\" không thuộc biểu tượng \"home\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-007",
+        "target": "早上",
+        "meaningVi": "buổi sáng",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"buổi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-008",
+        "target": "晚上",
+        "meaningVi": "buổi tối",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"buổi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-011",
+        "target": "他",
+        "meaningVi": "anh ấy",
+        "ageBand": "4-6",
+        "assignedCue": "friend",
+        "assignedIconVi": "Hai hình người (Bạn bè)",
+        "matchedFragment": "anh",
+        "reason": "Lỗi regex /anh/ không biên từ khớp trong \"anh\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-012",
+        "target": "她",
+        "meaningVi": "cô ấy",
+        "ageBand": "4-6",
+        "assignedCue": "book",
+        "assignedIconVi": "Quyển sách mở (Sách & Học tập)",
+        "matchedFragment": "cô",
+        "reason": "Lỗi regex /cô/ không biên từ khớp trong \"cô\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-016",
+        "target": "吗",
+        "meaningVi": "không? (trợ từ nghi vấn)",
+        "ageBand": "4-6",
+        "assignedCue": "greet",
+        "assignedIconVi": "Vẫy tay chào (mặt cười)",
+        "matchedFragment": "hi",
+        "reason": "Lỗi regex /hi\\b/ khớp đuôi \"-hi\" trong \"nghi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-020",
+        "target": "不",
+        "meaningVi": "không",
+        "ageBand": "4-6",
+        "assignedCue": "home",
+        "assignedIconVi": "Ngôi nhà (Gia đình & Nhà)",
+        "matchedFragment": "ông",
+        "reason": "Khớp chuỗi \"ông\" nhưng nghĩa từ \"không\" không thuộc biểu tượng \"home\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-021",
+        "target": "没关系",
+        "meaningVi": "không sao đâu",
+        "ageBand": "4-6",
+        "assignedCue": "home",
+        "assignedIconVi": "Ngôi nhà (Gia đình & Nhà)",
+        "matchedFragment": "ông",
+        "reason": "Khớp chuỗi \"ông\" nhưng nghĩa từ \"không sao đâu\" không thuộc biểu tượng \"home\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-023",
+        "target": "请",
+        "meaningVi": "xin mời",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"mời\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-025",
+        "target": "坐",
+        "meaningVi": "ngồi",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"ngồi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-026",
+        "target": "请坐",
+        "meaningVi": "mời ngồi",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"mời\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-028",
+        "target": "新",
+        "meaningVi": "mới",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"mới\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-029",
+        "target": "对",
+        "meaningVi": "đúng, đối diện",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"đối\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-030",
+        "target": "开心",
+        "meaningVi": "vui vẻ",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"vui\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-031",
+        "target": "课",
+        "meaningVi": "tiết học, bài học",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"ti\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-033",
+        "target": "下午",
+        "meaningVi": "buổi chiều",
+        "ageBand": "4-6",
+        "assignedCue": "greet",
+        "assignedIconVi": "Vẫy tay chào (mặt cười)",
+        "matchedFragment": "hi",
+        "reason": "Lỗi regex /hi\\b/ khớp đuôi \"-hi\" trong \"chi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-038",
+        "target": "问",
+        "meaningVi": "hỏi",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"hỏi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-039",
+        "target": "一共",
+        "meaningVi": "tổng cộng",
+        "ageBand": "4-6",
+        "assignedCue": "count",
+        "assignedIconVi": "4 ô vuông/tròn (Số đếm)",
+        "matchedFragment": "一",
+        "reason": "Khớp chuỗi \"一\" nhưng nghĩa từ \"tổng cộng\" không thuộc biểu tượng \"count\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-040",
+        "target": "四十",
+        "meaningVi": "bốn mươi",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"mươi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-041",
+        "target": "十",
+        "meaningVi": "mười",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"mười\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-042",
+        "target": "请问",
+        "meaningVi": "xin hỏi",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"hỏi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-043",
+        "target": "还是",
+        "meaningVi": "hay là (trong câu hỏi lựa chọn)",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"hỏi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-046",
+        "target": "帮",
+        "meaningVi": "giúp, giúp đỡ",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"gi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-047",
+        "target": "您",
+        "meaningVi": "ngài, ông/bà, anh/chị (kính ngữ)",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"ngài\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-051",
+        "target": "再",
+        "meaningVi": "lại, nữa",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"lại\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-053",
+        "target": "最后",
+        "meaningVi": "cuối cùng",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"cuối\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-054",
+        "target": "叫",
+        "meaningVi": "tên là, gọi là",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"gọi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-055",
+        "target": "什么",
+        "meaningVi": "cái gì",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"cái\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-059",
+        "target": "谁",
+        "meaningVi": "ai",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"ai\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-061",
+        "target": "人",
+        "meaningVi": "người",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"người\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-062",
+        "target": "越南",
+        "meaningVi": "Việt Nam",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"Vi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-068",
+        "target": "明天",
+        "meaningVi": "ngày mai",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"mai\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-069",
+        "target": "现在",
+        "meaningVi": "bây giờ, hiện tại",
+        "ageBand": "4-6",
+        "assignedCue": "greet",
+        "assignedIconVi": "Vẫy tay chào (mặt cười)",
+        "matchedFragment": "hi",
+        "reason": "Lỗi regex /hi\\b/ khớp đuôi \"-hi\" trong \"hi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-070",
+        "target": "点",
+        "meaningVi": "giờ (trên đồng hồ)",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"gi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-071",
+        "target": "去",
+        "meaningVi": "đi (đến nơi nào đó)",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"đi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-075",
+        "target": "没有",
+        "meaningVi": "không có",
+        "ageBand": "4-6",
+        "assignedCue": "home",
+        "assignedIconVi": "Ngôi nhà (Gia đình & Nhà)",
+        "matchedFragment": "ông",
+        "reason": "Khớp chuỗi \"ông\" nhưng nghĩa từ \"không có\" không thuộc biểu tượng \"home\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-076",
+        "target": "看",
+        "meaningVi": "nhìn, xem",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "em",
+        "reason": "Lỗi regex /em/ không biên từ khớp chuỗi con trong \"xem\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-078",
+        "target": "说",
+        "meaningVi": "nói",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"nói\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-080",
+        "target": "写",
+        "meaningVi": "viết",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"vi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-082",
+        "target": "中文",
+        "meaningVi": "tiếng Trung",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"ti\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-086",
+        "target": "会",
+        "meaningVi": "biết, sẽ",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"bi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-091",
+        "target": "了",
+        "meaningVi": "rồi (trợ từ)",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"rồi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-093",
+        "target": "二",
+        "meaningVi": "hai",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"hai\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-094",
+        "target": "三",
+        "meaningVi": "ba",
+        "ageBand": "4-6",
+        "assignedCue": "home",
+        "assignedIconVi": "Ngôi nhà (Gia đình & Nhà)",
+        "matchedFragment": "ba",
+        "reason": "Lỗi regex /ba/ không biên từ khớp trong \"ba\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-095",
+        "target": "两",
+        "meaningVi": "hai (số lượng)",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"hai\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-096",
+        "target": "几",
+        "meaningVi": "mấy (hỏi số nhỏ dưới 10)",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"hỏi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-097",
+        "target": "多少",
+        "meaningVi": "bao nhiêu",
+        "ageBand": "4-6",
+        "assignedCue": "greet",
+        "assignedIconVi": "Vẫy tay chào (mặt cười)",
+        "matchedFragment": "hi",
+        "reason": "Lỗi regex /hi\\b/ khớp đuôi \"-hi\" trong \"nhi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-098",
+        "target": "个",
+        "meaningVi": "cái (lượng từ chung)",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"cái\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-101",
+        "target": "多",
+        "meaningVi": "nhiều",
+        "ageBand": "4-6",
+        "assignedCue": "greet",
+        "assignedIconVi": "Vẫy tay chào (mặt cười)",
+        "matchedFragment": "hi",
+        "reason": "Lỗi regex /hi\\b/ khớp đuôi \"-hi\" trong \"nhi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-114",
+        "target": "点菜",
+        "meaningVi": "gọi món",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"gọi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-117",
+        "target": "买单",
+        "meaningVi": "tính tiền, thanh toán",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"ti\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-118",
+        "target": "钱",
+        "meaningVi": "tiền",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"ti\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-119",
+        "target": "块",
+        "meaningVi": "tệ, đồng (đơn vị tiền văn nói)",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"ti\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-122",
+        "target": "服务员",
+        "meaningVi": "nhân viên phục vụ",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"vi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-124",
+        "target": "面条",
+        "meaningVi": "mì sợi",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"sợi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-126",
+        "target": "水果",
+        "meaningVi": "trái cây",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"trái\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-127",
+        "target": "小笼包",
+        "meaningVi": "tiểu long bao",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"ti\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-129",
+        "target": "去冰",
+        "meaningVi": "không đá",
+        "ageBand": "4-6",
+        "assignedCue": "home",
+        "assignedIconVi": "Ngôi nhà (Gia đình & Nhà)",
+        "matchedFragment": "ông",
+        "reason": "Khớp chuỗi \"ông\" nhưng nghĩa từ \"không đá\" không thuộc biểu tượng \"home\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-130",
+        "target": "年",
+        "meaningVi": "năm (lịch, thời gian)",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"thời\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-131",
+        "target": "时间",
+        "meaningVi": "thời gian",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"thời\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-132",
+        "target": "月",
+        "meaningVi": "tháng, mặt trăng",
+        "ageBand": "4-6",
+        "assignedCue": "food",
+        "assignedIconVi": "Bát cơm & đũa (Đồ ăn)",
+        "matchedFragment": "ăn",
+        "reason": "Lỗi regex /ăn/ không biên từ khớp trong \"trăng\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-135",
+        "target": "岁",
+        "meaningVi": "tuổi",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"tuổi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-136",
+        "target": "号",
+        "meaningVi": "ngày (trong tháng), số hiệu",
+        "ageBand": "4-6",
+        "assignedCue": "greet",
+        "assignedIconVi": "Vẫy tay chào (mặt cười)",
+        "matchedFragment": "hi",
+        "reason": "Lỗi regex /hi\\b/ khớp đuôi \"-hi\" trong \"hi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-137",
+        "target": "认识",
+        "meaningVi": "quen biết",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"bi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-138",
+        "target": "分钟",
+        "meaningVi": "phút (khoảng thời gian)",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"thời\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-140",
+        "target": "电影",
+        "meaningVi": "phim, điện ảnh",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"đi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-141",
+        "target": "今年",
+        "meaningVi": "năm nay",
+        "ageBand": "4-6",
+        "assignedCue": "count",
+        "assignedIconVi": "4 ô vuông/tròn (Số đếm)",
+        "matchedFragment": "năm",
+        "reason": "Khớp chuỗi \"năm\" nhưng nghĩa từ \"năm nay\" không thuộc biểu tượng \"count\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-143",
+        "target": "姐姐",
+        "meaningVi": "chị gái",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"gái\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-144",
+        "target": "哥哥",
+        "meaningVi": "anh trai",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"trai\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-145",
+        "target": "饺子",
+        "meaningVi": "sủi cảo, bánh chẻo",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"sủi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-146",
+        "target": "走",
+        "meaningVi": "đi bộ, bước đi",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"đi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-148",
+        "target": "生日",
+        "meaningVi": "sinh nhật",
+        "ageBand": "4-6",
+        "assignedCue": "sun",
+        "assignedIconVi": "Mặt trời",
+        "matchedFragment": "日",
+        "reason": "Khớp chuỗi \"日\" nhưng nghĩa từ \"sinh nhật\" không thuộc biểu tượng \"sun\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-149",
+        "target": "右边",
+        "meaningVi": "bên phải",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"phải\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-150",
+        "target": "车站",
+        "meaningVi": "bến xe, nhà ga",
+        "ageBand": "4-6",
+        "assignedCue": "home",
+        "assignedIconVi": "Ngôi nhà (Gia đình & Nhà)",
+        "matchedFragment": "nhà",
+        "reason": "Khớp chuỗi \"nhà\" nhưng nghĩa từ \"bến xe, nhà ga\" không thuộc biểu tượng \"home\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-151",
+        "target": "左边",
+        "meaningVi": "bên trái",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"trái\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-152",
+        "target": "到",
+        "meaningVi": "đến, tới, cho đến",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"tới\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-155",
+        "target": "做",
+        "meaningVi": "làm, chế tạo, làm việc",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"vi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-156",
+        "target": "吧",
+        "meaningVi": "nhé, đi (trợ từ ngữ khí cuối câu)",
+        "ageBand": "4-6",
+        "assignedCue": "self",
+        "assignedIconVi": "Hình người đơn (Bản thân)",
+        "matchedFragment": "i",
+        "reason": "Lỗi regex /i\\b/ khớp đuôi chữ \"-i\" trong \"đi\""
+      },
+      {
+        "lang": "zh",
+        "track": "main",
+        "stage": 1,
+        "id": "w-157",
+        "target": "没",
+        "meaningVi": "không, chưa",
+        "ageBand": "4-6",
+        "assignedCue": "home",
+        "assignedIconVi": "Ngôi nhà (Gia đình & Nhà)",
+        "matchedFragment": "ông",
+        "reason": "Khớp chuỗi \"ông\" nhưng nghĩa từ \"không, chưa\" không thuộc biểu tượng \"home\""
+      }
+    ]
+  },
+  "surfaceB_vocabVisualsUnitBadges": {
+    "templateCount": 16,
+    "totalEnJaWordsAffected": 2674,
+    "enWordsAffected": 1314,
+    "jaWordsAffected": 1360,
+    "classification": "GENERIC_UNIT_ICON_NOT_WORD_MEANING",
+    "usageByUnit": {
+      "1": {
+        "en": 81,
+        "ja": 85,
+        "total": 166
+      },
+      "2": {
+        "en": 78,
+        "ja": 85,
+        "total": 163
+      },
+      "3": {
+        "en": 83,
+        "ja": 85,
+        "total": 168
+      },
+      "4": {
+        "en": 78,
+        "ja": 85,
+        "total": 163
+      },
+      "5": {
+        "en": 67,
+        "ja": 85,
+        "total": 152
+      },
+      "6": {
+        "en": 82,
+        "ja": 85,
+        "total": 167
+      },
+      "7": {
+        "en": 80,
+        "ja": 85,
+        "total": 165
+      },
+      "8": {
+        "en": 77,
+        "ja": 85,
+        "total": 162
+      },
+      "9": {
+        "en": 85,
+        "ja": 85,
+        "total": 170
+      },
+      "10": {
+        "en": 93,
+        "ja": 85,
+        "total": 178
+      },
+      "11": {
+        "en": 93,
+        "ja": 85,
+        "total": 178
+      },
+      "12": {
+        "en": 78,
+        "ja": 85,
+        "total": 163
+      },
+      "13": {
+        "en": 78,
+        "ja": 85,
+        "total": 163
+      },
+      "14": {
+        "en": 93,
+        "ja": 85,
+        "total": 178
+      },
+      "15": {
+        "en": 87,
+        "ja": 85,
+        "total": 172
+      },
+      "16": {
+        "en": 81,
+        "ja": 85,
+        "total": 166
+      }
+    }
+  },
+  "surfaceC_adaptiveIllustrationSvg": {
+    "templateCount": 1,
+    "adaptivePromptItemsAffected": 18,
+    "classification": "GENERIC_GEOMETRIC_PLACEHOLDER_NOT_WORD_MEANING"
+  }
+}
