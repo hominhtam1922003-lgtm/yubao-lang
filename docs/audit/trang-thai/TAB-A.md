@@ -2,7 +2,7 @@
 
 > **Tuân thủ Luật Bảng Mới:** Tab A chỉ ghi trạng thái, gói bằng chứng Lượt 12, kết quả quét 0-caller và commit hash vào tệp này; **KHÔNG sửa trực tiếp `docs/audit/BANG-TRANG-THAI.md`** (chỉ Gaia tổng hợp và lật `ĐÃ ĐÓNG` vào bảng chính).
 
-> **TUYÊN BỐ TRẠNG THÁI SẴN SÀNG PUSH (TAB A) — `HẾT MÃ ENGINE`:** **`SẴN SÀNG PUSH (GO — XANH 100%, 0 MỤC ĐỎ)`** trên cây local mới nhất (`HEAD = 1b84b06e`, gồm **gỡ bỏ hoàn toàn đăng nhập SMS** theo quyết định User giữ Spark/0 lên Blaze tại **`1b84b06e`**, hồ sơ 4 mã giữ chờ `329e7be2`, vá gốc D1 tự mở lại kết nối IDB `db.ts` + đổi lộ trình Trung `9d4f3919`, vá gốc D2 rò Pinyin `cloze-blank` `214 -> 0` `55b21d83`, hồ sơ 6 mã giữ chờ Lượt 12 `bd3a8a56`, vá khẩn CI `#97/#98/#99` `3d6d12c7`, Phương án B `/__/auth` `ef9e1bd0`, workflow gương Cloudflare fail-loud `914d458b`, và `MỚI-12A`/`MỚI-12B-SVC` `1baf2d40`). Đang giữ commit ở local, chờ hiệu lệnh **"đẩy"** để CI chạy trọn một run.
+> **TUYÊN BỐ TRẠNG THÁI SẴN SÀNG PUSH (TAB A) — `HẾT MÃ ENGINE`:** **`SẴN SÀNG PUSH (GO — XANH 100%, 0 MỤC ĐỎ)`** trên cây local mới nhất (gồm **40 MP3 âm giao diện tiếng Việt chuẩn `vi-VN-HoaiMyNeural` + Whisper 40/40 PASS** tại **`1dd368dd`**, **mở khoá đổi ngôn ngữ/tuổi/lộ trình & dọn màn `#/path` còn 2 khối cột phải + thống nhất phút phiên** tại **`110b311a`**, **Bản đồ kinh tế Ngọc `YL-011`** & **Bản kê toàn bộ bề mặt giao diện (`603` đầu mục chi tiết)**, cùng **gỡ bỏ hoàn toàn đăng nhập SMS** tại `1b84b06e`, hồ sơ 4 mã giữ chờ `329e7be2`, vá D1 `9d4f3919`, vá D2 `55b21d83`, hồ sơ 6 mã giữ chờ Lượt 12 `bd3a8a56`, vá khẩn CI `3d6d12c7`). Đang giữ commit ở local, chờ hiệu lệnh **"đẩy"** để CI chạy trọn một run.
 > - **Vá khẩn CI `#97/#98/#99` (`3d6d12c7`):** `src/services/yl146BotGd2Engine.test.ts` (**`6/6 PASS` × `3/3` lượt liên tiếp**, không nới bất kỳ assertion nào) + `npx tsc --noEmit` (**`0` lỗi**) + `npm run qa:engine-probe` (**`6/6` tệp · `26/26` ca PASS trong `13,87s`**).
 > - **Toàn bộ parallel test suite của CI (`deploy-pages.yml:84`):** chạy đủ `128` tệp (`498` test) trên cây local → **`125/128` tệp (`496/498` ca) PASS ngay lượt gộp** (`yl146BotGd2Engine.test.ts` **6/6 PASS**); kiểm độc lập 3 tệp còn lại xác nhận **`0` lỗi thuộc Tab A / mã nguồn đã commit** *(chi tiết ở Mục `0.0-KHẨN` bên dưới: `dt2002PreschoolMode.test.ts` chạy riêng **3/3 PASS** chỉ dính trễ tải CPU khi chạy gộp 128 tệp; `yl038AudioSourceMapGate.test.ts` lệch `18186 vs 18265` do Tab C đang sinh MP3 chưa commit trên working tree local; `twaStoreVerifyKit.test.ts` lỗi `#!/usr/bin/env node\r\n` CRLF đặc thù checkout Windows của `scripts/verify-twa-readiness.mjs`, trên CI Ubuntu là LF xanh)*.
 > - **Tuyên bố hàng chờ engine:** **`HẾT MÃ ENGINE`** (`0` mã engine/dịch vụ còn `CHƯA LÀM` khả thi ở V1 theo `BANG-UU-TIEN.md`; đã chuyển sang kéo hạng mục vận hành/deploy còn tồn là đồng bộ gương Cloudflare post-live fail-loud tại `914d458b`).
@@ -14,11 +14,71 @@
 > - Cụm hồi quy & sinh đề chuyên sâu phần engine (`wave1EngineGuards` `7/7` + `deepSessionAudit` `2/2` [`7.056` câu: `2.346` ZH + `4.710` EN/JA, `0` bugs] + `wave2Cluster1..3` `20/20` + `wave3GradingAndFsrs` `12/12` + `firebaseAuthProxyWorker` `4/4`): **PASS**
 > - Cụm cổng vận hành & workflow (`deployMirrorWorkflowGuard` `1/1` + `blockKReleaseGates` `7/7` + `securityWave3Gates` `5/5` + `wave4BlockKGates` `3/3` + `groupARegressionGates` `16/16` + `releaseOpsGates` `9/9` với `GIT_EXECUTABLE` + `qa:secrets` `0/331` + `qa:xss` `0/141` + `qa:twa` PASS + `qa:anonymity` PASS): **PASS**
 
-- **Cập nhật lần cuối:** 10/12/2026 (~14:08, **BỎ HẲN ĐĂNG NHẬP SMS THEO QUYẾT ĐỊNH USER — `CHỜ NGHIỆM THU` (`1b84b06e`)**: giữ Firebase Spark/không lên Blaze, giữ nguyên 3 đường Google + Email/mật khẩu + OTP email Worker `yubao-otp`; gỡ sạch tab/luồng SMS & `RecaptchaVerifier` khỏi `AuthModal.ts`, `authService.ts`, toàn bộ UI/CSP; **14/14 tệp auth/bảo mật/DOM · 63/63 ca PASS**, `qa:regression` **176/176 (100%)**, `qa:engine-probe` **26/26 PASS**, `tsc = 0`).
+- **Cập nhật lần cuối:** 10/12/2026 (~14:38, **HOÀN TẤT 4 HẠNG MỤC MỚI TAB 1**: (1) **Chèn khẩn âm giao diện tiếng Việt** (`1dd368dd`, 40/40 MP3 `vi-VN-HoaiMyNeural` Whisper PASS, `qa:audio` `18.177/18.177 PASS`); (2) **Mở khoá & dọn màn Lộ trình `#/path`** (`110b311a`, 11/11 tệp · 37/37 ca PASS); (3) **Bản đồ kinh tế Ngọc `YL-011`** (chỉ đọc); (4) **Bản kê toàn bộ bề mặt giao diện** `docs/audit/ban-ke-be-mat-giao-dien.md`; `tsc = 0`, `qa:regression` **176/176**, `qa:engine-probe` **26/26 PASS**).
 
 ---
 
-## 0. ĐỢT MỚI — TAB 1 (`10/12/2026`, `HEAD = 1b84b06e`)
+## 0. ĐỢT MỚI — TAB 1 (`10/12/2026`)
+
+### 0.0-AM-GIAO-DIEN-VI — Chèn Khẩn: Toàn Bộ Lớp Âm Giao Diện Tiếng Việt (Guide + Đúng/Sai + Câu Nhắc · Cả 3 Ngôn Ngữ ZH/EN/JA) — **CHỜ NGHIỆM THU** (`1dd368dd`)
+- **Nguyên nhân gốc (đã xác minh trực tiếp trên mã nguồn trước khi sửa):**
+  1. **Không có bất kỳ file MP3 tiếng Việt nào trên đĩa:** `public/audio/` chỉ có `en/`, `ja/`, `zh/`; `0` thư mục `vi/`. Toàn bộ 100% âm giao diện tiếng Việt (`Nghe hướng dẫn`, tự đọc `ĐÚNG/SAI`, câu nhắc `Thử chọn lại`, `Nghe lời khen`, thông báo nghỉ mắt) chạy qua `speakVietnamesePrompt()` (`src/services/earlyLearnerAdapter.ts:242-260`) bằng `window.speechSynthesis` trần.
+  2. **Không chọn `u.voice` và không kiểm tra thiết bị có giọng `vi-VN` hay không:** khi đặt `u.lang = 'vi-VN'` trên trình duyệt/OS chưa cài gói giọng tiếng Việt (Windows Chrome/Edge, nhiều máy macOS/Android), trình duyệt tự rơi về giọng mặc định **tiếng Anh (`en-US` David/Zira/Samantha)** đọc chữ Việt có dấu → phát ra giọng kì cục/ngọng trên toàn bộ 3 ngôn ngữ!
+  3. **Trộn văn bản ngoại ngữ & ký tự kỹ thuật vào lời đọc tiếng Việt trên thanh phản hồi:** `DuoLessonScreen.ts:2411-2413` và `LangLessonScreen.ts:1869-1871` ghép thẳng `adaptedFeedbackMsg.simpleVi` (chứa Hán tự `你好`, Pinyin `(nǐ hǎo)`, Kana, IPA `/həˈloʊ/`, dấu `=`, `—`, `→`) vào chuỗi đọc tiếng Việt của nút `[data-kids-speak-feedback]`.
+- **Kiểm kê toàn bộ điểm phát âm giao diện (`11` điểm gọi × 3 ngôn ngữ ZH/EN/JA -> `40` câu nguồn duy nhất):**
+  1. Intro làm quen từ mới (`DuoLessonScreen:1579,1598,1683`, `LangLessonScreen:1358,1377,1443`): `'Bé chạm từng hình để nghe từ mới nhé!'`
+  2. Hướng dẫn câu hỏi 4–6 (`DuoLessonScreen:2284,2602`, `LangLessonScreen:1823,2019`, `earlyLearnerAdapter:303,323-324,347,363,409,429-430,448`): 3 câu chuẩn (`listen-meaning`, `listen-hanzi`/`listen-target`, `match-pairs`) + 19 câu `after46` trong `childCopyAdapter.ts` (cho Xếp cấp/Ôn tập).
+  3. Câu nhắc khi chọn sai lần 1–2 (`DuoLessonScreen:861`, `LangLessonScreen:771`): `'Thử chọn lại một lần nữa nhé, con sắp làm được rồi!'` + `'Nghe chậm một chút rồi chọn lại nhé!'`.
+  4. Thông báo ĐÚNG/SAI tự phát & nút `"Nghe"` thanh phản hồi (`DuoLessonScreen:1043,2411,2460,2485`, `LangLessonScreen:917,1869,1909,1924`): 5 câu thuần Việt sạch (`Giỏi lắm! Con làm đúng rồi!`, `Thử nghe lại nhé, con sắp làm được rồi!`, `Tuyệt vời! Bé đã ghép đúng hết tất cả các hình!`, `Tốt lắm! Con vừa nhớ thêm từ mới!`, `Con đã đọc to rồi. Giỏi lắm!`).
+  5. Khen hoàn thành bài & Thông báo nghỉ mắt (`DuoLessonScreen:1139,1429,1522,1554`, `LangLessonScreen:1018,1335`, `sessionTimerService:87-88,141`): 10 câu (2 câu khen + 7 mốc `5/8/10/15/20/25/30 phút` + 1 câu chung không phụ thuộc số phút).
+- **Xử lý gốc & kết quả Whisper (`1dd368dd`):**
+  - Sinh mới **`40/40` MP3 chuẩn tiếng Việt** tại `public/audio/vi/*.mp3` + `public/audio/vi/manifest.json` + manifest tĩnh `src/data/viUiAudioManifest.ts` bằng giọng chuẩn **`vi-VN-HoaiMyNeural`**, cắt khoảng lặng thừa, chuẩn hoá loudness G6 (`-18,44 dBFS` median, dải `-18,50 .. -18,36 dBFS`, `peak <= -4,11 dBFS`, 24 kHz mono 48 kbps) bằng `scripts/generate-and-verify-vi-ui-audio.py`.
+  - **Chép kiểm độc lập bằng `faster-whisper` (`small`, tự nhận diện ngôn ngữ + khoá `language="vi"`):**
+    - Đợt 1 (`rate="-6%"`): **`34/40 PASS`**, phát hiện **`6` ca trượt** (`vi-hint-retry` rớt vế đầu CER 57,9%; `vi-praise-short` CER 26,7%; `vi-rest-generic` CER 14,0%; `vi-guide-ui03` CER 13,8%; `vi-guide-ui12` CER 25,8%; `vi-guide-ui17` CER 17,4%).
+    - Đợt 2 (tái sinh 6 ca trượt bằng `vi-VN-HoaiMyNeural` `-10%` và kiểm lại Whisper): **`6/6 PASS`** (`vi-hint-retry` CER **0,0%**, `vi-praise-short` CER **0,0%**, `vi-guide-ui17` CER **0,0%**, `vi-guide-ui03` CER **3,5%**, `vi-guide-ui12` CER **6,5%**, `vi-rest-generic` CER **10,0%**).
+    - **Tổng kết toàn lớp: `40/40 PASS (100,0%)`**, `40/40` nhận diện ngôn ngữ `vi` (`prob 0,908–0,998`), lưu chi tiết từng file tại `docs/audit/vi-ui-audio-whisper-audit.json`.
+  - **Vá gốc lớp phát (`earlyLearnerAdapter.ts`, `DuoLessonScreen.ts`, `LangLessonScreen.ts`, `sessionTimerService.ts`):**
+    - `speakVietnamesePrompt()` ưu tiên phát tức thì MP3 chuẩn `public/audio/vi/*.mp3` qua `audioService.play()`; bổ sung `sanitizeVietnameseSpeechText()` lọc sạch Hán tự/Kana/IPA/Pinyin/ký tự kỹ thuật; và với câu động ngoài manifest **CHỈ gọi `speechSynthesis` khi `pickVietnameseBrowserVoice()` tìm thấy giọng `vi`/`vi-VN` thật** (gán cứng `u.voice = viVoice`), tuyệt đối **CHẶN** không cho giọng Anh/Trung/Nhật đọc méo chữ Việt!
+    - Sửa `feedbackSpeech` trên `DuoLessonScreen.ts` & `LangLessonScreen.ts` chỉ dùng câu tiếng Việt sạch khớp MP3 (không nhét Hán tự/IPA vào giọng Việt); thống nhất lời nhắc nghỉ mắt `sessionTimerService.ts:88`.
+  - **Cổng khoá & kiểm chứng:**
+    - Mở rộng `scripts/build-audio-source-map.mjs`, `scripts/verify-audio-integrity.mjs`, `scripts/audio-qa-gate.mjs` (`validateSpokenSourceText(..., 'vi')`), `scripts/normalize-audio-loudness.py`, và cập nhật `docs/audit/yl-067-loudness-report.json` (`18.177` file).
+    - `npm run qa:audio`: **PASS (`18.177/18.177` MP3, `vi: 40`, `0` broken/orphan/collision/duration/loudness/unmapped)**.
+    - `src/services/viUiVoiceAudioGate.test.ts`: **4/4 PASS**; `yl038AudioSourceMapGate.test.ts`: **2/2 PASS**; `dt2002PreschoolMode.test.ts`: **3/3 PASS**.
+  - **Tổng số ca sai / đã sửa:** Toàn bộ **40/40** đầu mục âm giao diện (11 điểm phát trên 3 ngôn ngữ) trước đây đều lỗi (0 MP3, rơi giọng Anh OS, 2 điểm phản hồi trộn Hán tự/IPA); đã sinh mới & Whisper PASS **40/40** (gồm tái sinh dứt điểm 6 ca trượt vòng 1) + vá gốc lớp phát + cắm test khoá.
+
+### 0.0-LO-TRINH-PATH — Đợt Mới: Mở Khoá Chọn Lại, Dọn Nhãn Nội Bộ, Gom 2 Khối Cột Phải & Thống Nhất Phút Phiên Trên `#/path` — **CHỜ NGHIỆM THU** (`110b311a`)
+- **Truy gốc trước khi sửa:**
+  1. **Đổi ngôn ngữ / tuổi / lộ trình bị khoá hoặc không bền:** (a) Thanh điều khiển trên `#/path` (`LearningPathScreen.ts`) và `#/en/path`, `#/ja/path` (`LangPathScreen.ts`) **không có bộ đổi ngôn ngữ & không có bộ đổi nhóm tuổi tại chỗ**; khi ở band `4-6`/`7-11`, thanh lộ trình chỉ còn 1 nút `Giao Tiếp Chuẩn` khiến người học cảm giác bị khoá cứng; (b) `SchoolSwitcher.ts` chỉ dùng thẻ `<a>` đi qua `router.ts` gọi `saveSettings({ activeLang }, { isNavigation: true })` (không cập nhật `updatedAt` và không gọi `triggerBackgroundSync`, nên có thể bị ghi đè khi đồng bộ/tải lại).
+  2. **Nhãn nội bộ lộ ra giao diện người học:** `AppShell.ts:445-460` in thẳng `"Tiến độ 3 lớp · Chặng 1 · Chưa kiểm chứng"`, `"Tiến độ nội bộ · Chặng 1"`, `"Kiểm tra nội bộ →"`; `LearningPathScreen.ts:456,678-679` & `LangPathScreen.ts:376` in `"Kiểm Tra Tổng Hợp Nội Bộ"`, `"Ghi nhận lớp Đã kiểm chứng nội bộ"`, `"4 kỹ năng nội bộ"`; `AppShell.ts:373` còn sót chữ `"SĐT hoặc Email"`.
+  3. **Cột phải rối (5–6 thẻ rời rạc trùng nhau):** thanh chỉ số + sync indicator + thẻ Khách + thẻ Tiến độ 3 lớp + thẻ Mục tiêu hôm nay & Cửa hàng Ngọc + thẻ 3 Nhiệm vụ + thẻ Luyện tập nhanh.
+  4. **Lệch số phút phiên (`15p` trên `#/path` vs `8p` trong bài ở nhóm `4–6`):** `srsEngine.ts:saveSettings()` khi đổi `ageBand` (vd từ `7-11` đã lưu `sessionLimitMinutes: 15` sang `4-6`) **không đặt lại `sessionLimitMinutes`**, khiến `getEffectiveSessionLimitMinutes()` trên `#/path` & sidebar vẫn giữ `15p` trong khi mô tả/bài nhóm `4–6` dùng `8p`; đồng thời `LangPathScreen.ts:65-66` bỏ trống hiển thị `sessionLimitMin`.
+- **Thay đổi trước–sau tại `110b311a`:**
+  1. **Mở khoá chọn lại ngay tại màn lộ trình (`LearningPathScreen.ts`, `LangPathScreen.ts`, `SchoolSwitcher.ts`, `AppShell.ts`):** gắn thanh chuyển ngôn ngữ `[data-path-switch-lang="zh|en|ja"]` + thanh đổi nhóm tuổi `[data-path-switch-age="4-6|7-11|12+|adult"]` ngay đầu `.ac-path-controls` trên cả 3 màn `#/path`, `#/en/path`, `#/ja/path`; lưu thẳng `saveSettings({ activeLang })` / `saveSettings({ ageBand, sessionLimitMinutes: undefined })` + `triggerBackgroundSync()`, chuyển trang ngay và giữ nguyên 100% tiến độ ZH/EN/JA; đổi sang `Người lớn` mở lại đủ 3 lộ trình (`Giao Tiếp Chuẩn`, `Công Sở BCT`, `Nâng Cao`).
+  2. **Dọn sạch nhãn nội bộ khỏi giao diện người học:** gỡ `"Tiến độ nội bộ"`, `"CHƯA KIỂM CHỨNG"`, `"Kiểm tra nội bộ"`, `"Kiểm Tra Tổng Hợp Nội Bộ"`, `"Đã kiểm chứng nội bộ"`, `"4 kỹ năng nội bộ"` và `"SĐT hoặc "` khỏi `AppShell.ts`, `LearningPathScreen.ts`, `LangPathScreen.ts` *(giữ nguyên hợp đồng dữ liệu nội bộ trong `yubaoScore.ts` để các cổng `YL-042` tiếp tục xanh)*.
+  3. **Gom cột phải từ 5–6 thẻ rời xuống đúng 2 khối rõ ràng (`AppShell.ts`):**
+     - Khối 1 (`[data-rail-block="progress"]`): Thanh chỉ số + Mục tiêu hôm nay + Lịch 7 ngày + Tiến độ chặng + 3 Nhiệm vụ ngày + Cửa hàng Ngọc (0 lặp số dư).
+     - Khối 2 (`[data-rail-block="practice-and-account"]`): 4 lối Luyện tập nhanh + Trạng thái Đồng bộ `CloudSyncIndicator` (đủ 4 trạng thái `YL-156`) & lời mời đăng nhập Google/Email.
+  4. **Thống nhất số phút phiên (1 nguồn sự thật duy nhất):** trong `srsEngine.ts:saveSettings()` và `OnboardingScreen.ts`, mỗi khi đổi `ageBand` mà không truyền `sessionLimitMinutes` riêng thì tự đặt lại về `undefined` để `getEffectiveSessionLimitMinutes()` luôn trả chính xác `4–6: 8p · 7–11: 15p · 12+: 25p · Người lớn: 30p` đồng loạt ở sidebar, header `#/path` · `#/en/path` · `#/ja/path`, và trong bài học.
+- **Bằng chứng kiểm chứng (`110b311a`):**
+  - `npx tsc --noEmit`: **`0` lỗi**
+  - `src/services/pathUnlockAndCleanupGate.test.ts`: **3/3 PASS** (đổi ngôn ngữ bền qua reload giữ nguyên tiến độ ZH/EN/JA; 0 nhãn nội bộ & đúng 2 khối cột phải; đổi `7-11 (15p) -> 4-6` đồng loạt hiện `8p` ở sidebar, lộ trình và trong bài học).
+  - Chạy gộp 11 bộ liên quan (`pathUnlockAndCleanupGate`, `viUiVoiceAudioGate`, `yl156SyncIndicatorUi`, `dt2001AgeBand`, `dt2002PreschoolMode`, `dt2003SessionLimit`, `yl011NoPenaltyUi`, `yl038AudioSourceMapGate`, `yl042ThreeLayerProgressEngine`, `wave2Cluster2Economy`, `d11d12NavAndDefaultStageUi`): **11/11 tệp · 37/37 ca PASS (`13,81s`)**.
+  - `npm run qa:regression`: **PASS (`176/176` = `100%`, `138` tệp test)**; `npm run qa:engine-probe`: **PASS (`6/6` tệp · `26/26` ca)**.
+
+### 0.0-BAN-KE-BE-MAT-UI — Bản Kê Toàn Bộ Bề Mặt Giao Diện (Chỉ Kê + Đếm + Phân Loại)
+- **Tài liệu đầy đủ từng mục:** [`docs/audit/ban-ke-be-mat-giao-dien.md`](../ban-ke-be-mat-giao-dien.md) (trích trực tiếp từ `router.ts`, toàn bộ 24 màn hình `src/screens/*.ts`, 17 component/modal `src/components/*.ts`, 40 clip âm Việt + 5 SFX, và 14 luồng chuyển đổi).
+- **BẢNG TỔNG SỐ (MẪU SỐ HOÀN CHỈNH):**
+
+| Nhóm bề mặt giao diện | Tổng số mục | ĐÃ CÓ BẰNG CHỨNG ĐẠT | ĐÃ BIẾT LỖI | CHƯA TỪNG KIỂM | Tỷ lệ có bằng chứng đạt |
+|---|---:|---:|---:|---:|---:|
+| **1. Màn hình người học tới được × 3 ngôn ngữ** *(9 chung + 16 ZH + 13 EN + 14 JA)* | **52** | 43 | 3 | 6 | 82,7% |
+| **2. Nhóm nút / chức năng theo màn & component** *(chi tiết: **492** chức năng duy nhất; `617` phần tử HTML thô)* | **38 nhóm** *(492)* | 33 nhóm *(392)* | 4 nhóm *(81)* | 1 nhóm *(19)* | 86,8% *(79,7%)* |
+| **3. Âm giao diện** *(40 giọng tiếng Việt + 5 SFX Web Audio)* | **45** | 41 | 0 | 4 | 91,1% |
+| **4. Luồng chuyển đổi trạng thái / ngôn ngữ / hiển thị** | **14** | 10 | 1 | 3 | 71,4% |
+| **TỔNG THEO ĐẦU MỤC (Màn + Nhóm chức năng + Âm + Luồng)** | **149** | **127** | **8** | **14** | **85,2%** |
+| **TỔNG CHI TIẾT (52 màn + 492 chức năng + 45 âm + 14 luồng)** | **603** | **486** | **85** | **32** | **80,6%** |
+
+---
 
 ### 0.0-BO-SMS — Quyết Định User: Bỏ Hẳn Đăng Nhập SMS (Không Lên Blaze) — **CHỜ NGHIỆM THU** (`1b84b06e`)
 - **Quyết định của User (`10/12/2026`):** Bỏ hẳn đăng nhập SMS (giữ Firebase Spark, không lên gói Blaze); giữ nguyên 3 đường đăng nhập: **Google** + **Email / mật khẩu** + **OTP email (Worker `yubao-otp`)**; đóng luôn đầu mối lỗi `UAT-BUG-005` (SMS) theo hướng rút bỏ tính năng.
@@ -61,7 +121,27 @@
    - `src/services/wave2Cluster2Economy.test.ts`: **5/5 PASS (`335ms`)**
 3. **Điều kiện khép mã Lượt 12 còn thiếu:**
    - Không còn tiêu chí code/test nào thiếu so với danh sách giữ chờ Lượt 11 (`AppShell.ts` hết nút/handler bán freeze + `streakDisplayService.ts:87` hết rủ mua); chỉ chờ Gaia xác nhận trên live sau khi đẩy.
-4. **Lỗi thật phát hiện:** **Không có.** *(Lưu ý kỹ thuật nhỏ: thuộc tính HTML thông báo lỗi ở `AppShell.ts:524` vẫn mang tên `data-freeze-msg data-gem-shop-msg` cho vùng báo mua Boost/Gói Tuần — không hiển thị ra người dùng.)*
+4. **Lỗi thật phát hiện:** **Không có** trên vế gỡ bán Streak Freeze. *(Ghi chú bổ sung bản đồ kinh tế Ngọc toàn app ngay bên dưới.)*
+
+##### Bổ sung Lượt 12 cho `YL-011` — BẢN ĐỒ KINH TẾ NGỌC TOÀN APP *(Chỉ đọc + kiểm chứng code, không sửa code)*
+1. **Nguồn kiếm Ngọc (`23` đường production thật):**
+   - **Khởi tạo tài khoản mới (`1` đường):** `src/services/srsEngine.ts:202` (`gems: 50`).
+   - **Qua `recordStudyActivity()` (`19` đường, công thức `floor(xp / 10)`, trần `45 Ngọc/ngày` ở `srsEngine.ts:799-976`, chống farm lặp cùng `activityKey` trong ngày):**
+     - `DuoLessonScreen.ts:1126` (lưu nghỉ phiên ZH), `DuoLessonScreen.ts:1314` (hoàn thành bài ZH; riêng `placement` & `recover-heart` trả `0 Ngọc`).
+     - `LangLessonScreen.ts:1005` (lưu nghỉ phiên EN/JA), `LangLessonScreen.ts:1142` (hoàn thành bài EN/JA; riêng `placement` & `recover-heart` trả `0 Ngọc`).
+     - `FoundationLessonScreen.ts:290` (Chặng 0 ZH/EN/JA), `StoriesScreen.ts:288` (Truyện ZH), `LangStoriesScreen.ts:142` (Truyện EN/JA), `RadioScreen.ts:400` (Radio ZH), `LangRadioScreen.ts:183` (Radio EN/JA), `MatchMadnessScreen.ts:179` (Ghép cặp 60s ZH), `LangMatchMadnessScreen.ts:109` (Ghép cặp 60s EN/JA), `HanziLabScreen.ts:218,671` (Hán tự Lab), `PinyinLabScreen.ts:1051,1120` (Pinyin Lab), `LangLabScreen.ts:423,856,1063` (IPA/Kana/Kanji Lab), `MockTestScreen.ts:259` (Kiểm tra tổng hợp, tối đa 2 lượt/ngày, 0 điểm = 0 Ngọc), `srsEngine.ts:1312` (`reviewCard()` từ `ReviewScreen.ts`).
+   - **Cộng thẳng qua `earnGems()` (`3` đường, KHÔNG đi qua trần `dailyActivityGemsCap`):**
+     - `LearningPathScreen.ts:763`: Mở Rương thưởng lộ trình ZH (`+25 Ngọc`/rương, 1 lần/chủ đề).
+     - `LangPathScreen.ts:724`: Mở Rương thưởng lộ trình EN/JA (`+25 Ngọc`/rương, 1 lần/unit).
+     - `AppShell.ts:658`: Nhận thưởng 3 Nhiệm vụ ngày (`data-claim-dq`, `+10/+15/+20 Ngọc`/nhiệm vụ/ngày).
+   - *(Chuỗi ngày / streak KHÔNG có đường thưởng Ngọc riêng.)*
+2. **Đường tiêu Ngọc (`2` nút UI trong `AppShell.ts`, nhưng CHỈ `1` đường có tác dụng gameplay thật):**
+   - **Đường tiêu #1 — CÓ TÁC DỤNG THẬT (`XP Boost ×2`):** `AppShell.ts:516,608-629` → `buyXpBoostWithGems(15)` (`srsEngine.ts:570-603`), trừ **`80 Ngọc`**, tối đa 1 lần/ngày (`lastBoostShopDate`), gọi `activateXpBoost(15, { source: 'shop' })` → được đọc thật bởi `getXpBoostMultiplier()` (`mistakeBank.ts:457`) để nhân đôi XP trong `DuoLessonScreen.ts` & `LangLessonScreen.ts`.
+   - **Đường tiêu #2 — TRỪ NGỌC THẬT NHƯNG CHỈ ĐỔI NHÃN (0 CONSUMER GAMEPLAY!):** `AppShell.ts:521,630-652` → `buyPracticePassWithGems('weekly-drill:' + weekKey, 60)` (`srsEngine.ts:610-643`), trừ **`60 Ngọc`** và ghi mã vào `progress.purchasedPasses[]`. Quét toàn bộ `src/` xác nhận ngoài chính dòng ẩn nút `AppShell.ts:520` (`"✓ Đã mở Gói Luyện Tuần này"`), **`0` màn hình / bài tập nào đọc `purchasedPasses` hay mở khoá nội dung thật**!
+   - **Hàm tiêu Ngọc tồn trong `srsEngine.ts` nhưng `0` caller production:** `buyStreakFreezeWithGems()` (`srsEngine.ts:532`, 150 Ngọc — đã gỡ UI theo `YL-011`), `buyHeartRefillWithGems()` (`srsEngine.ts:565`, 50 Ngọc — chính sách 0 phạt Tim), `spendGems()` (`srsEngine.ts:506` — chỉ gọi nội bộ bởi `buyHeartRefillWithGems`).
+   - **Các chỗ CHỈ HIỂN THỊ số dư / cộng Ngọc (không tiêu được):** `AppShell.ts:240,305,509` (header & cột phải), và màn tổng kết bài (`DuoLessonScreen:1401`, `LangLessonScreen:1201`, `MatchMadnessScreen:358`, `LangMatchMadnessScreen:231`, `StoriesScreen:302`, `LangStoriesScreen:155`, `RadioScreen:414`, `LangRadioScreen:196`, `HanziLabScreen:349`, `PinyinLabScreen:754,832`).
+3. **Ngọc Khóa (Locked Gems):** **KHÔNG TỒN TẠI** trong mã nguồn production (`0` trường `lockedGems`/`lockedCoins` ở `db.ts`/`srsEngine.ts`/`securityGuard.ts`/`authService.ts`; `0` nhãn `"Ngọc Khóa"` trên toàn `src/`). Chỉ có 1 số dư phẳng `progress.gems` kèm sổ cái đồng bộ CRDT `gemsLedger: { earned, spent }`.
+4. **Kết luận thẳng cho Gaia:** **Kinh tế Ngọc hiện tại là HỞ / CHƯA TẠO ĐƯỢC VÒNG KÍN THỰC CHẤT** — đếm được **`23` đường kiếm** đối chiếu với **`2` nút tiêu UI** nhưng thực chất chỉ có **`1` sink có tác dụng gameplay thật (`XP Boost ×2 · 80 Ngọc/ngày`)** (lại bị trùng với XP Boost ×2 tặng miễn phí khi xong bài/Rương/Nhiệm vụ ở `DuoLessonScreen:1240,1265`, `LangLessonScreen:1087,1105`, `LearningPathScreen:762`, `LangPathScreen:723`, `AppShell:659`), còn sink thứ 2 (`Gói Luyện Tuần · 60 Ngọc`) hiện là **sink rỗng chỉ trừ Ngọc để đổi chữ `"✓ Đã mở"` mà 0 mở tính năng**.
 
 ---
 
