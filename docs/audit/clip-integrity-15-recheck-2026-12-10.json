@@ -1,0 +1,160 @@
+{
+  "gate": "Anti-Clip-Bleed & Content Integrity Gate (ZH + EN + JA)",
+  "generatedAt": "2026-12-10T04:37:37.061239+00:00",
+  "seed": 202612101,
+  "structural": {
+    "totalMp3sScanned": 17851,
+    "collisionsCount": 0,
+    "durationAnomaliesCount": 0,
+    "shortClipsScanned": 5183,
+    "multiBurstSuspectsCount": 0
+  },
+  "whisperSweep": {
+    "totalSampled": 15,
+    "passed": 15,
+    "failed": 0,
+    "hallucinationsCount": 0,
+    "passRatePct": 100.0
+  },
+  "collisions": [],
+  "durationAnomalies": [],
+  "multiBurstSuspects": [],
+  "whisperFailures": [],
+  "whisperResults": [
+    {
+      "audio": "audio/formal-fb1c0ccf8153.mp3",
+      "lang": "zh",
+      "text": "我先诊断。",
+      "asr": "我先診斷",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/formal-020eff961b54.mp3",
+      "lang": "zh",
+      "text": "是新的。这条生产线一天能生产很多产品。",
+      "asr": "是新的這條生產線一天能生產很多產品",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/female-13d748330c0d.mp3",
+      "lang": "zh",
+      "text": "客户投诉了，怎么办？",
+      "asr": "客户投诉了,怎么办?",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/teacher-776820cc6f51.mp3",
+      "lang": "zh",
+      "text": "他喜欢吃牛肉面。",
+      "asr": "他喜歡吃牛肉麵",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/teacher-c98f5511add0.mp3",
+      "lang": "zh",
+      "text": "发货延迟，经理说对不起。",
+      "asr": "发货延迟,经理说对不起。",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/75422c196bdb.mp3",
+      "lang": "en",
+      "text": "You can apply \"therapeutic\" naturally in B2 discussions.",
+      "asr": "You can apply therapeutic naturally in B2 discussions.",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/8abccc6931c7.mp3",
+      "lang": "en",
+      "text": "Thank you for your proposal. Our main concern is the budget.",
+      "asr": "Thank you for your proposal. Our main concern is the budget.",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/0a936dbc4178.mp3",
+      "lang": "en",
+      "text": "This experience feels genuinely sleepy today.",
+      "asr": "This experience feels genuinely sleepy today.",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/5f506f92c230.mp3",
+      "lang": "en",
+      "text": "I am writing to inquire about the course.",
+      "asr": "I am writing to inquire about the course.",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/en/6168b392fbfb.mp3",
+      "lang": "en",
+      "text": "A table for two near the window, please.",
+      "asr": "A table for two near the window, please.",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/257e9942c2a5.mp3",
+      "lang": "ja",
+      "text": "京都へ行ったことがありますか。",
+      "asr": "京都へ行ったことがありますか",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/fe5a8704096d.mp3",
+      "lang": "ja",
+      "text": "会話で「袋」をよく使います。",
+      "asr": "会話で袋をよく使います",
+      "similarity": 1.0,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/e2f7cc836521.mp3",
+      "lang": "ja",
+      "text": "会話で「奨学金」をよく使います。",
+      "asr": "会話で小学金をよく使います",
+      "similarity": 0.923,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/ff89b46cdcbf.mp3",
+      "lang": "ja",
+      "text": "明るい表情であいさつします。",
+      "asr": "明るい表情で挨拶します",
+      "similarity": 0.75,
+      "hallucination": false,
+      "ok": true
+    },
+    {
+      "audio": "audio/ja/1efb98c7bad0.mp3",
+      "lang": "ja",
+      "text": "おんなのこ",
+      "asr": "女の子",
+      "similarity": 0.25,
+      "hallucination": false,
+      "ok": true
+    }
+  ]
+}
