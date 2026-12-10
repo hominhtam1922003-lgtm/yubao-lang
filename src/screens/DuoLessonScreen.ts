@@ -2029,13 +2029,23 @@ export async function renderDuoLessonScreen(root: HTMLElement, opts: DuoLessonMo
         </div>
         <div style="display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;margin:12px 0 20px;padding:20px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);">
           <div style="display:flex;flex-direction:${isTopBottom ? 'column' : 'row'};align-items:center;gap:10px;">
-            <div style="width:68px;height:68px;border-radius:16px;border:2px dashed var(--ac-brand);background:var(--ac-brand-soft);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:var(--ac-brand-text);" class="hanzi">
-              ${feedback ? escapeHtml(rc.radical) : '?'}
-            </div>
-            <span style="font-size:20px;font-weight:800;color:var(--ac-muted);">+</span>
-            <div style="width:68px;height:68px;border-radius:16px;border:2px solid var(--ac-border-strong);background:var(--ac-bg-soft);display:flex;align-items:center;justify-content:center;font-size:34px;" class="hanzi">
-              ${escapeHtml(rc.otherPart)}
-            </div>
+            ${
+              rc.radicalPosition === 1
+                ? `<div style="width:68px;height:68px;border-radius:16px;border:2px solid var(--ac-border-strong);background:var(--ac-bg-soft);display:flex;align-items:center;justify-content:center;font-size:34px;" class="hanzi">
+                    ${escapeHtml(rc.otherPart)}
+                  </div>
+                  <span style="font-size:20px;font-weight:800;color:var(--ac-muted);">+</span>
+                  <div style="width:68px;height:68px;border-radius:16px;border:2px dashed var(--ac-brand);background:var(--ac-brand-soft);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:var(--ac-brand-text);" class="hanzi">
+                    ${feedback ? escapeHtml(rc.radical) : '?'}
+                  </div>`
+                : `<div style="width:68px;height:68px;border-radius:16px;border:2px dashed var(--ac-brand);background:var(--ac-brand-soft);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:var(--ac-brand-text);" class="hanzi">
+                    ${feedback ? escapeHtml(rc.radical) : '?'}
+                  </div>
+                  <span style="font-size:20px;font-weight:800;color:var(--ac-muted);">+</span>
+                  <div style="width:68px;height:68px;border-radius:16px;border:2px solid var(--ac-border-strong);background:var(--ac-bg-soft);display:flex;align-items:center;justify-content:center;font-size:34px;" class="hanzi">
+                    ${escapeHtml(rc.otherPart)}
+                  </div>`
+            }
           </div>
           <span style="font-size:22px;font-weight:800;color:var(--ac-muted);">=</span>
           <div style="text-align:center;padding:12px 20px;border-radius:16px;background:var(--ac-bg-soft);border:1.5px solid var(--ac-border);">

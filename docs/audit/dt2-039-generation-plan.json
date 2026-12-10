@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T07:33:37.226Z",
+  "generatedAt": "2026-12-10T10:59:37.525Z",
   "ticket": "DT2-039",
   "policy": {
     "budgetVnd": 0,
@@ -19,8 +19,8 @@
   },
   "summary": {
     "en": {
-      "uniqueTextsTotal": 4606,
-      "coveredUnique": 4606,
+      "uniqueTextsTotal": 4615,
+      "coveredUnique": 4615,
       "missingUnique": 0,
       "coveragePct": 100,
       "missingNormalChars": 0,
@@ -38,18 +38,18 @@
           "missing": 0
         },
         "stage-2": {
-          "total": 1070,
-          "covered": 1070,
+          "total": 1073,
+          "covered": 1073,
           "missing": 0
         },
         "stage-3": {
-          "total": 1180,
-          "covered": 1180,
+          "total": 1184,
+          "covered": 1184,
           "missing": 0
         },
         "stage-4": {
-          "total": 1146,
-          "covered": 1146,
+          "total": 1148,
+          "covered": 1148,
           "missing": 0
         }
       },
@@ -75,8 +75,8 @@
           "missing": 0
         },
         "course-dialogue": {
-          "total": 149,
-          "covered": 149,
+          "total": 157,
+          "covered": 157,
           "missing": 0
         },
         "course-pattern": {
@@ -100,15 +100,15 @@
           "missing": 0
         },
         "stage-example": {
-          "total": 2627,
-          "covered": 2627,
+          "total": 2628,
+          "covered": 2628,
           "missing": 0
         }
       }
     },
     "ja": {
-      "uniqueTextsTotal": 4817,
-      "coveredUnique": 4817,
+      "uniqueTextsTotal": 4831,
+      "coveredUnique": 4831,
       "missingUnique": 0,
       "coveragePct": 100,
       "missingNormalChars": 0,
@@ -116,8 +116,8 @@
       "estimatedDaysAt50kCap": 0,
       "byStage": {
         "stage-0": {
-          "total": 298,
-          "covered": 298,
+          "total": 306,
+          "covered": 306,
           "missing": 0
         },
         "stage-1": {
@@ -126,18 +126,18 @@
           "missing": 0
         },
         "stage-2": {
-          "total": 1126,
-          "covered": 1126,
+          "total": 1128,
+          "covered": 1128,
           "missing": 0
         },
         "stage-3": {
-          "total": 1141,
-          "covered": 1141,
+          "total": 1143,
+          "covered": 1143,
           "missing": 0
         },
         "stage-4": {
-          "total": 1133,
-          "covered": 1133,
+          "total": 1135,
+          "covered": 1135,
           "missing": 0
         }
       },
@@ -163,8 +163,8 @@
           "missing": 0
         },
         "course-dialogue": {
-          "total": 117,
-          "covered": 117,
+          "total": 123,
+          "covered": 123,
           "missing": 0
         },
         "course-pattern": {
@@ -178,8 +178,8 @@
           "missing": 0
         },
         "lab-kana-kanji": {
-          "total": 264,
-          "covered": 264,
+          "total": 272,
+          "covered": 272,
           "missing": 0
         },
         "stage-word": {

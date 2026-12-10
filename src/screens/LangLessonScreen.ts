@@ -1423,7 +1423,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                         : `<button type="button" class="yw-match-card ${activeLsIntroWordIdx === idx ? 'is-selected' : ''}" data-ls-intro-word="${idx}" aria-pressed="${activeLsIntroWordIdx === idx ? 'true' : 'false'}" ${activeLsIntroWordIdx === idx ? 'data-vocab-active="1"' : ''} style="min-height:80px;padding:10px 12px;text-align:left;align-items:flex-start;">
                             ${lang === 'ja' && w.reading && w.reading !== w.text && /[\u4E00-\u9FFF]/.test(w.text) ? `<span style="font-size:12px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(w.reading)}</span>` : ''}
                             <span lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;color:var(--ac-ink);">${escapeHtml(w.text)}</span>
-                            <span style="font-size:12px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(w.phonetic)}</span>
+                            <span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:12px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(w.phonetic)}</span>
                             <span style="font-size:13px;color:var(--ac-muted);font-weight:600;">${escapeHtml(w.meaningVi)}</span>
                           </button>`,
                     )
@@ -1527,7 +1527,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         ? getVisualCueForMeaning(q.meaningVi ?? q.sourceWord?.meaningVi ?? '', q.targetText ?? '')
         : null;
       const meaningCueHtml = meaningCue && meaningCue.id !== 'word-card'
-        ? `<div class="yw-unit-visual" style="width:52px;height:52px;border-radius:14px;background:${meaningCue.bg};border:1.5px solid ${meaningCue.accent}33;display:flex;align-items:center;justify-content:center;flex-shrink:0;" aria-hidden="true">${meaningCue.svg}</div>`
+        ? `<div class="yw-unit-visual" style="width:52px;height:52px;border-radius:14px;background:${meaningCue.bg};border:1.5px solid ${meaningCue.color}33;display:flex;align-items:center;justify-content:center;flex-shrink:0;" aria-hidden="true">${meaningCue.svg}</div>`
         : '';
       bodyHtml = `
         <div style="margin:14px 0 20px;">
@@ -1539,7 +1539,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                   ? `<div data-blind-listen-notice style="font-size:14px;font-weight:700;color:var(--ac-muted);">${isPreschool ? 'Bấm loa để nghe rồi chạm đúng hình nhé!' : 'Chế độ Nghe mù — nghe âm thanh trước rồi chọn nghĩa đúng bên dưới.'}</div>`
                   : `${effHints && q.reading && q.reading !== q.targetText && (lang !== 'ja' || /[\u4E00-\u9FFF]/.test(q.targetText ?? '')) ? `<div data-sentence-phonetic style="font-size:14.5px;font-weight:700;color:var(--ac-brand-text);">${escapeHtml(q.reading)}</div>` : ''}
                      <div style="font-size:32px;font-weight:800;color:var(--ac-ink);">${escapeHtml(q.targetText ?? '')}</div>
-                     ${effHints && lmPhonetic ? `<div data-sentence-phonetic style="font-size:14.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(lmPhonetic)}${q.hanViet ? ` · Hán–Việt: ${escapeHtml(q.hanViet)}` : ''}</div>` : ''}`
+                     ${effHints && lmPhonetic ? `<div class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" data-sentence-phonetic style="font-size:14.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(lmPhonetic)}${q.hanViet ? ` · Hán–Việt: ${escapeHtml(q.hanViet)}` : ''}</div>` : ''}`
               }
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
                 <button type="button" class="btn ${isPreschool ? 'btn-listen' : 'btn-sm btn-listen'}" data-ls-play="1" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''}>Nghe mẫu${isPreschool ? '' : ' (R)'}</button>
@@ -1575,7 +1575,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
               return `
               <button type="button" class="yw-match-card ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${feedback ? 'disabled' : ''}>
                 <span style="font-size:21px;font-weight:800;">${escapeHtml(o.label)}</span>
-                ${effHints && optPh ? `<span data-tile-phonetic style="font-size:12.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(optPh)}</span>` : ''}
+                ${effHints && optPh ? `<span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" data-tile-phonetic style="font-size:12.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(optPh)}</span>` : ''}
               </button>
             `;
             })
@@ -1603,7 +1603,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
               <button type="button" class="yw-match-card ${isPreschool ? 'kids-option-card' : ''} ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${isPreschool ? `style="min-height:${PRESCHOOL_TOUCH_MIN_PX}px;min-width:${PRESCHOOL_TOUCH_MIN_PX}px;"` : ''} ${feedback ? 'disabled' : ''}>
                 ${isPreschool ? renderVisualCueTileHtml(foundW?.meaningVi ?? o.label, o.label, 54) : ''}
                 <span style="font-size:21px;font-weight:800;">${escapeHtml(o.label)}</span>
-                ${effHints && optPh ? `<span data-tile-phonetic style="font-size:12.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(optPh)}</span>` : ''}
+                ${effHints && optPh ? `<span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" data-tile-phonetic style="font-size:12.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(optPh)}</span>` : ''}
               </button>
             `;
             })
@@ -1615,7 +1615,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
       bodyHtml = `
         <div style="padding:20px;border-radius:18px;background:var(--ac-surface);border:2px solid var(--ac-border);margin:14px 0 20px;">
           <div style="font-size:28px;font-weight:800;color:var(--ac-ink);margin-bottom:6px;">${escapeHtml(q.targetText ?? '')}</div>
-          ${effHints && clozePromptPh ? `<div data-sentence-phonetic style="font-size:13.5px;color:var(--ac-brand-text);font-weight:600;margin-bottom:4px;">${escapeHtml(clozePromptPh)}</div>` : ''}
+          ${effHints && clozePromptPh ? `<div class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" data-sentence-phonetic style="font-size:13.5px;color:var(--ac-brand-text);font-weight:600;margin-bottom:4px;">${escapeHtml(clozePromptPh)}</div>` : ''}
           <div style="font-size:14.5px;color:var(--ac-muted);font-weight:600;">Nghĩa: ${escapeHtml(q.sentenceVi ?? '')}</div>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;">
@@ -1625,7 +1625,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
               return `
               <button type="button" class="yw-match-card ${feedback && o.value === q.answer ? 'is-correct' : ''}" data-ls-opt="${escapeHtml(o.value)}" ${feedback ? 'disabled' : ''}>
                 <span style="font-size:22px;font-weight:800;">${escapeHtml(o.label)}</span>
-                ${effHints && optPh ? `<span data-tile-phonetic style="font-size:12.5px;color:var(--ac-muted);">${escapeHtml(optPh)}</span>` : ''}
+                ${effHints && optPh ? `<span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" data-tile-phonetic style="font-size:12.5px;color:var(--ac-muted);">${escapeHtml(optPh)}</span>` : ''}
               </button>
             `;
             })
@@ -1645,7 +1645,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                   <button type="button" class="yw-match-card ${cls}" data-lmp-l="${escapeHtml(it.id)}" ${m || feedback ? 'disabled' : ''}>
                     ${effHints && it.reading && it.reading !== it.target && (lang !== 'ja' || /[\u4E00-\u9FFF]/.test(it.target)) ? `<span data-tile-phonetic style="font-size:12px;color:var(--ac-brand-text);">${escapeHtml(it.reading)}</span>` : ''}
                     <span lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:19px;font-weight:800;">${escapeHtml(it.target)}</span>
-                    ${effHints && mpPh ? `<span data-tile-phonetic style="font-size:11.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(mpPh)}</span>` : ''}
+                    ${effHints && mpPh ? `<span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" data-tile-phonetic style="font-size:11.5px;color:var(--ac-muted);font-weight:600;">${escapeHtml(mpPh)}</span>` : ''}
                   </button>
                 `;
               })
@@ -1686,7 +1686,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         return `
           <span style="display:flex;flex-direction:column;align-items:center;line-height:1.25;">
             <span lang="${resolveDomLangForActiveLanguage(lang)}" class="${lang === 'ja' ? 'ja-text' : ''}" style="font-size:16px;font-weight:800;">${escapeHtml(text)}</span>
-            ${effHints && tilePh ? `<span data-tile-phonetic style="font-size:11.5px;font-weight:600;color:var(--ac-muted);margin-top:2px;">${escapeHtml(tilePh)}</span>` : ''}
+            ${effHints && tilePh ? `<span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" data-tile-phonetic style="font-size:11.5px;font-weight:600;color:var(--ac-muted);margin-top:2px;">${escapeHtml(tilePh)}</span>` : ''}
           </span>
         `;
       };
@@ -1702,7 +1702,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
                      ${renderAudioSourceChipHtml(lang, q.sentenceTarget ?? '')}
                    </div>`
                 : toVi
-                  ? `${effHints && toViSentencePh ? `<div data-sentence-phonetic style="font-size:14px;font-weight:700;color:var(--ac-brand-text);margin-bottom:2px;">${escapeHtml(toViSentencePh)}</div>` : ''}
+                  ? `${effHints && toViSentencePh ? `<div class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" data-sentence-phonetic style="font-size:14px;font-weight:700;color:var(--ac-brand-text);margin-bottom:2px;">${escapeHtml(toViSentencePh)}</div>` : ''}
                      ${renderPeekableTarget(q.sentenceTarget ?? '', 24)}
                      <div style="font-size:12px;color:var(--ac-muted);margin-top:2px;">Chạm từng từ gạch chấm để nghe & tra nghĩa nhanh</div>
                      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;">
@@ -1764,7 +1764,7 @@ export async function renderLangLessonScreen(root: HTMLElement, opts: LangLesson
         <div class="yw-transcript-box" style="width:100%;box-sizing:border-box;margin:14px 0 18px;">
           ${effHints && q.reading && q.reading !== q.targetText && (lang !== 'ja' || /[\u4E00-\u9FFF]/.test(q.targetText ?? '')) ? `<div data-sentence-phonetic style="font-size:14.5px;color:var(--ac-brand-text);font-weight:700;">${escapeHtml(q.reading)}</div>` : ''}
           <div style="font-size:26px;font-weight:800;color:var(--ac-ink);">${escapeHtml(q.targetText ?? '')}</div>
-          ${effHints && speakFallbackPh ? `<div data-sentence-phonetic style="font-size:14px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(speakFallbackPh)}</div>` : ''}
+          ${effHints && speakFallbackPh ? `<div class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" data-sentence-phonetic style="font-size:14px;color:var(--ac-brand-text);font-weight:600;">${escapeHtml(speakFallbackPh)}</div>` : ''}
           <div style="font-size:14.5px;color:var(--ac-muted);">${escapeHtml(q.meaningVi ?? '')}</div>
         </div>
         <div data-mic-state="${micState}" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;">

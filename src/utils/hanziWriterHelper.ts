@@ -63,8 +63,39 @@ export function createManagedHanziWriter(opts: ManagedHanziQuizOptions): Managed
   let disposed = false;
   let completed = false;
   let animating = false;
+  let charDataReady = false;
+  let pendingQuiz = opts.autoStartQuiz !== false;
 
   opts.targetEl.innerHTML = '';
+
+  const startQuizNow = () => {
+    if (disposed || completed) return;
+    if (showOutline) {
+      try {
+        writer.showOutline({ duration: 0 });
+      } catch {
+        // ignore mock/pre-ready
+      }
+    }
+    writer.quiz({
+      leniency,
+      averageDistanceThreshold,
+      acceptBackwardsStrokes: calibrated.acceptBackwardsStrokes,
+      markStrokeCorrectAfterMisses: calibrated.markStrokeCorrectAfterMisses,
+      showHintAfterMisses: calibrated.showHintAfterMisses,
+      onMistake: (st) => {
+        if (!disposed) opts.onMistake?.(st);
+      },
+      onCorrectStroke: (st) => {
+        if (!disposed) opts.onCorrectStroke?.(st);
+      },
+      onComplete: (summary) => {
+        if (disposed) return;
+        completed = true;
+        opts.onComplete?.(summary);
+      },
+    });
+  };
 
   const writer = HanziWriter.create(opts.targetEl, opts.char, {
     width: size,
@@ -74,7 +105,7 @@ export function createManagedHanziWriter(opts: ManagedHanziQuizOptions): Managed
     showCharacter: false,
     strokeColor: opts.strokeColor ?? '#0F172A',
     radicalColor: opts.radicalColor ?? '#10B981',
-    outlineColor: opts.outlineColor ?? '#CBD5E1',
+    outlineColor: opts.outlineColor ?? '#94A3B8',
     highlightColor: opts.highlightColor ?? '#10B981',
     drawingColor: opts.drawingColor ?? '#0EA5E9',
     drawingWidth: 16,
@@ -99,6 +130,21 @@ export function createManagedHanziWriter(opts: ManagedHanziQuizOptions): Managed
           if (!disposed) onError(err);
         });
     },
+    onLoadCharDataSuccess: () => {
+      if (disposed) return;
+      charDataReady = true;
+      if (showOutline) {
+        try {
+          writer.showOutline({ duration: 0 });
+        } catch {
+          // ignore
+        }
+      }
+      if (pendingQuiz) {
+        pendingQuiz = false;
+        startQuizNow();
+      }
+    },
     onLoadCharDataError: (err) => {
       if (!disposed) opts.onLoadError?.(err);
     },
@@ -106,28 +152,16 @@ export function createManagedHanziWriter(opts: ManagedHanziQuizOptions): Managed
 
   const startQuiz = () => {
     if (disposed || completed) return;
-    writer.quiz({
-      leniency,
-      averageDistanceThreshold,
-      acceptBackwardsStrokes: calibrated.acceptBackwardsStrokes,
-      markStrokeCorrectAfterMisses: calibrated.markStrokeCorrectAfterMisses,
-      showHintAfterMisses: calibrated.showHintAfterMisses,
-      onMistake: (st) => {
-        if (!disposed) opts.onMistake?.(st);
-      },
-      onCorrectStroke: (st) => {
-        if (!disposed) opts.onCorrectStroke?.(st);
-      },
-      onComplete: (summary) => {
-        if (disposed) return;
-        completed = true;
-        opts.onComplete?.(summary);
-      },
-    });
+    if (!charDataReady) {
+      pendingQuiz = true;
+      return;
+    }
+    startQuizNow();
   };
 
-  if (opts.autoStartQuiz !== false) {
-    startQuiz();
+  if (opts.autoStartQuiz !== false && charDataReady) {
+    pendingQuiz = false;
+    startQuizNow();
   }
 
   return {

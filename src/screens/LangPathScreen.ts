@@ -396,7 +396,7 @@ export async function renderLangPathScreen(root: HTMLElement, lang: LangCode): P
                                (w) => `
                              <button type="button" class="yw-match-card" data-search-speak="${escapeHtml(w.text)}" style="min-height:66px;padding:8px 10px;align-items:flex-start;text-align:left;">
                                <span style="font-size:16px;font-weight:800;color:var(--ac-ink);">${escapeHtml(w.text)} ${lang === 'ja' && w.reading && w.reading !== w.text && /[\u4E00-\u9FFF]/.test(w.text) ? `<small style="color:${course.accentText};font-weight:700;">(${escapeHtml(w.reading)})</small>` : ''}</span>
-                               <span style="font-size:11.5px;color:var(--ac-muted);">${escapeHtml(w.phonetic)}${w.hanViet ? ` · Hán–Việt: ${escapeHtml(w.hanViet)}` : ''}</span>
+                               <span class="${lang === 'en' ? 'ipa-text' : 'romaji-text'}" style="font-size:11.5px;color:var(--ac-muted);">${escapeHtml(w.phonetic)}${w.hanViet ? ` · Hán–Việt: ${escapeHtml(w.hanViet)}` : ''}</span>
                                <span style="font-size:12.5px;color:var(--ac-ink-2);font-weight:600;">${escapeHtml(w.meaningVi)}</span>
                              </button>
                            `,

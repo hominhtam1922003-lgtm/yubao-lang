@@ -86,6 +86,145 @@ export const ENGLISH_IPA_GROUPS: IpaGroup[] = [
   },
 ];
 
+export type IpaAccentSystem = 'en-US' | 'en-GB';
+
+const UK_IPA_OVERRIDES: Record<string, Partial<IpaSoundItem>> = {
+  'ɜː': { wordIpa: '/bɜːd/', tipVi: 'Âm "ơ" dài (Anh–Anh không cuộn lưỡi /r/ cuối như Anh–Mỹ /bɜːrd/).' },
+  'ɔː': { wordIpa: '/dɔː/', tipVi: 'Âm "o" dài tròn môi (Anh–Anh bỏ /r/ cuối: /dɔː/, Anh–Mỹ: /dɔːr/).' },
+  'ɑː': { wordIpa: '/kɑː/', tipVi: 'Mở hàm sâu, kéo dài "a" (Anh–Anh: /kɑː/, Anh–Mỹ: /kɑːr/).' },
+  'ɒ': { wordIpa: '/hɒt/', tipVi: 'Âm "o" ngắn mở miệng chuẩn Anh–Anh (RP: /hɒt/; Anh–Mỹ dùng /ɑː/: /hɑːt/).' },
+  'oʊ': { ipa: 'əʊ', wordIpa: '/ɡəʊ/', tipVi: 'Lướt "ơ" sang tròn môi "u" chuẩn Anh–Anh (RP: /əʊ/; Anh–Mỹ: /oʊ/).' },
+  'ɪə': { wordIpa: '/hɪə/', tipVi: 'Lướt "i" sang "ơ" nhẹ chuẩn Anh–Anh (RP: /hɪə/; Anh–Mỹ: /hɪr/).' },
+  'eə': { wordIpa: '/tʃeə/', tipVi: 'Lướt "e" sang "ơ" nhẹ chuẩn Anh–Anh (RP: /tʃeə/; Anh–Mỹ: /tʃer/).' },
+  'ʊə': { wordIpa: '/tʊə/', tipVi: 'Lướt "u" sang "ơ" nhẹ chuẩn Anh–Anh (RP: /tʊə/; Anh–Mỹ: /tʊr/).' },
+  'k': { wordIpa: '/ˈkɒfi/' },
+  'd': { wordIpa: '/dɒɡ/' },
+  'dʒ': { wordIpa: '/dʒɒb/' },
+  'ŋ': { wordIpa: '/sɒŋ/' },
+  'h': { wordIpa: '/həˈləʊ/' },
+  'tʃ': { wordIpa: '/tʃeə/' },
+  'w': { wordIpa: '/ˈwɔːtə/' },
+};
+
+const US_IPA_OVERRIDES: Record<string, Partial<IpaSoundItem>> = {
+  'ɒ': {
+    wordIpa: '/hɑːt/',
+    tipVi: 'Hệ Anh–Mỹ (GenAm) gộp âm này vào /ɑː/ (/hɑːt/); ký hiệu /ɒ/ dùng trong bảng Anh–Anh RP (/hɒt/).',
+  },
+  'oʊ': {
+    wordIpa: '/ɡoʊ/',
+    tipVi: 'Lướt "ô" sang tròn môi "u" chuẩn Anh–Mỹ (GenAm: /ɡoʊ/; Anh–Anh RP: /ɡəʊ/).',
+  },
+  'ɪə': {
+    ipa: 'ɪr',
+    wordIpa: '/hɪr/',
+    tipVi: 'Hệ Anh–Mỹ (GenAm) cuộn lưỡi /ɪr/ (/hɪr/); hệ Anh–Anh RP đọc nguyên âm đôi /ɪə/ (/hɪə/).',
+  },
+  'eə': {
+    ipa: 'er',
+    wordIpa: '/tʃer/',
+    tipVi: 'Hệ Anh–Mỹ (GenAm) gọn thành /er/ (/tʃer/); hệ Anh–Anh RP kéo nhẹ /eə/ (/tʃeə/).',
+  },
+  'ʊə': {
+    ipa: 'ʊr',
+    wordIpa: '/tʊr/',
+    tipVi: 'Hệ Anh–Mỹ (GenAm) cuộn lưỡi /ʊr/ (/tʊr/); hệ Anh–Anh RP đọc nguyên âm đôi /ʊə/ (/tʊə/).',
+  },
+};
+
+/**
+ * Trả bảng 44 âm IPA đồng nhất theo đúng hệ giọng đang chọn (Anh–Mỹ GenAm hoặc Anh–Anh RP),
+ * tuyệt đối không trộn /oʊ/ (Mỹ) với /ɪə eə ʊə/ (Anh) trong cùng một bảng.
+ */
+export function getEnglishIpaGroups(accent: IpaAccentSystem): IpaGroup[] {
+  const overrides = accent === 'en-GB' ? UK_IPA_OVERRIDES : US_IPA_OVERRIDES;
+  return ENGLISH_IPA_GROUPS.map((g) => ({
+    ...g,
+    title:
+      g.id === 'diphthongs'
+        ? accent === 'en-GB'
+          ? '8 Nguyên âm đôi — Chuẩn Anh–Anh (RP)'
+          : '8 Nguyên âm đôi & R-hóa — Chuẩn Anh–Mỹ (GenAm)'
+        : g.title,
+    items: g.items.map((it) => ({
+      ...it,
+      ...(overrides[it.ipa] ?? {}),
+    })),
+  }));
+}
+
+/** Kiểm tra xem 1 ký hiệu âm IPA (`sym`) có xuất hiện bên trong phiên âm `wordIpa` hay không. */
+export function ipaWordContainsSymbol(wordIpa: string, sym: string): boolean {
+  const primary = wordIpa.split('(')[0].replace(/[/[\]ˈˌ.\s]/g, '');
+  const cleanSym = sym.trim();
+  if (!primary || !cleanSym) return false;
+  if (cleanSym.length >= 2) {
+    return primary.includes(cleanSym);
+  }
+  // Tránh nhận nhầm âm đơn bên trong âm ghép / nguyên âm đôi hoặc âm dài:
+  // vd: 'i' không trùng 'iː'/'aɪ'/'eɪ'/'ɔɪ'; 't' không trùng 'tʃ'; 'd' không trùng 'dʒ'
+  const strippedMulti = primary
+    .replace(/tʃ|dʒ|eɪ|aɪ|ɔɪ|aʊ|oʊ|əʊ|ɪə|eə|ʊə|iː|uː|ɜː|ɔː|ɑː|ɪr|er|ʊr/g, '|');
+  if (strippedMulti.includes(cleanSym)) return true;
+  // Đồng thời kiểm tra trực tiếp cho các phụ âm đơn luôn có mặt (k, f, p, b, s, z, m, n, l, r, w, j, θ, ð, ŋ, ʃ, ʒ, h, ɡ)
+  if (!/[aeiɪuʊoɔɒəɜʌæː]/.test(cleanSym) && cleanSym !== 't' && cleanSym !== 'd' && cleanSym !== 'ʃ' && cleanSym !== 'ʒ') {
+    return primary.includes(cleanSym);
+  }
+  // Đối với 't'/'d'/'ʃ'/'ʒ' bên ngoài tʃ/dʒ, kiểm xem còn xuất hiện sau khi bỏ tʃ/dʒ không
+  if (cleanSym === 't' || cleanSym === 'd' || cleanSym === 'ʃ' || cleanSym === 'ʒ') {
+    return primary.replace(/tʃ|dʒ/g, '|').includes(cleanSym);
+  }
+  // Đối với nguyên âm đơn 'e'/'ə'/'ɪ'/'ʊ'/'æ'/'ʌ'/'ɒ': kiểm cả dạng thuần
+  return strippedMulti.includes(cleanSym);
+}
+
+/**
+ * Sinh đúng 4 phương án trắc nghiệm IPA KHÔNG MƠ HỒ:
+ * 1. Cùng nhóm âm (Nguyên âm đấu Nguyên âm · Phụ âm đấu Phụ âm).
+ * 2. Loại cứng mọi phương án nhiễu mà ký hiệu IPA của nó CŨNG có mặt trong `target.wordIpa`
+ *    (chặn tuyệt đối lỗi `coffee /ˈkɔːfi/` có cả `/k/` lẫn `/f/` đều đúng!).
+ */
+export function buildUnambiguousIpaQuizOptions(
+  target: IpaSoundItem,
+  groups: readonly IpaGroup[],
+  seed: number,
+): { options: IpaSoundItem[]; targetClassVi: 'nguyên âm' | 'phụ âm' } {
+  const consGroup = groups.find((g) => g.id === 'consonants');
+  const isConsonant = Boolean(consGroup?.items.some((x) => x.ipa === target.ipa));
+  const sameClassPool = groups
+    .filter((g) => (isConsonant ? g.id === 'consonants' : g.id !== 'consonants'))
+    .flatMap((g) => g.items);
+
+  const safeDistractors = sameClassPool.filter(
+    (cand) => cand.ipa !== target.ipa && !ipaWordContainsSymbol(target.wordIpa, cand.ipa),
+  );
+
+  // Deterministic Fisher-Yates shuffle
+  const pickPool = [...safeDistractors];
+  let s = (Math.abs(Math.floor(seed)) || 1) % 2147483647;
+  for (let i = pickPool.length - 1; i > 0; i--) {
+    s = (s * 48271) % 2147483647;
+    const j = s % (i + 1);
+    const tmp = pickPool[i];
+    pickPool[i] = pickPool[j];
+    pickPool[j] = tmp;
+  }
+
+  const chosen = [target, ...pickPool.slice(0, 3)];
+  for (let i = chosen.length - 1; i > 0; i--) {
+    s = (s * 48271) % 2147483647;
+    const j = s % (i + 1);
+    const tmp = chosen[i];
+    chosen[i] = chosen[j];
+    chosen[j] = tmp;
+  }
+
+  return {
+    options: chosen,
+    targetClassVi: isConsonant ? 'phụ âm' : 'nguyên âm',
+  };
+}
+
 export interface VietnameseEnglishTrap {
   id: string;
   title: string;

@@ -133,7 +133,7 @@ export async function renderLangLabScreen(root: HTMLElement, kind: LangLabKind):
         mainHtml = `
           <div class="clay-card" style="padding:12px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--ac-surface-soft);">
             <div style="font-size:13px;font-weight:700;color:var(--ac-ink-2);">
-              Hệ phiên âm đang hiển thị: <strong style="color:var(--ac-brand-text);">${enAccent === 'en-GB' ? 'Anh–Anh (RP · /əʊ/, /ɒ/, /ɪə eə ʊə/)' : 'Anh–Mỹ (GenAm · /oʊ/, /ɑː/, /ɪr er ʊr/)'}</strong>
+              Hệ phiên âm đang hiển thị: <strong class="ipa-text" style="color:var(--ac-brand-text);">${enAccent === 'en-GB' ? 'Anh–Anh (RP · /əʊ/, /\u0252/, /ɪə eə ʊə/)' : 'Anh–Mỹ (GenAm · /oʊ/, /ɑː/, /ɪr er ʊr/)'}</strong>
             </div>
             <div style="display:flex;gap:6px;">
               <button type="button" class="btn btn-sm ${enAccent === 'en-US' ? 'btn-comm' : 'btn-soft'}" data-ipa-accent="en-US">Giọng Mỹ (US)</button>

@@ -36,3 +36,20 @@
   font-display: swap;
   src: url('../assets/fonts/yubao-ja-jp-700.woff2') format('woff2');
 }
+
+/* Tự host subset SIL OFL 1.1 Charis SIL (~35 KB) phủ 100% IPA & phân biệt rõ I/l/i/ɪ (Romaji "ie" vs "le") */
+@font-face {
+  font-family: 'Yubao IPA';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/yubao-ipa-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Yubao IPA';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/yubao-ipa-700.woff2') format('woff2');
+}

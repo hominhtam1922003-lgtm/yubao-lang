@@ -297,7 +297,7 @@ export function verifyFontGlyphs({ root = DEFAULT_ROOT, checkDist = false } = {}
     errors.push(`COMBINED_FONT_BUDGET_EXCEEDED:${combinedBytes}>${FONT_BUDGETS.maxCombinedBytes}`);
   }
 
-  // Ensure cjk-fonts.css exists & app.css --ac-font-ui falls back to 'Yubao Noto SC' so radicals (氵/口/讠) render cleanly in VI hints
+  // Ensure cjk-fonts.css exists & app.css --ac-font-ui falls back to 'Yubao Noto SC' and 'Yubao IPA', plus verify IPA WOFF2 cmap
   const cssPath = path.join(root, 'src', 'styles', 'cjk-fonts.css');
   if (!fs.existsSync(cssPath)) errors.push('MISSING_CJK_FONTS_CSS');
   const appCssPath = path.join(root, 'src', 'styles', 'app.css');
@@ -306,6 +306,25 @@ export function verifyFontGlyphs({ root = DEFAULT_ROOT, checkDist = false } = {}
     const uiFontLine = appCss.match(/--ac-font-ui:[^;]+;/)?.[0] || '';
     if (!uiFontLine.includes('Yubao Noto SC')) {
       errors.push('MISSING_YUBAO_NOTO_SC_IN_AC_FONT_UI');
+    }
+    if (!uiFontLine.includes('Yubao IPA')) {
+      errors.push('MISSING_YUBAO_IPA_IN_AC_FONT_UI');
+    }
+    if (!appCss.includes('--ac-font-ipa:') || !appCss.includes('--ac-font-romaji:')) {
+      errors.push('MISSING_IPA_OR_ROMAJI_FONT_VAR');
+    }
+  }
+  const requiredIpaChars = Array.from('ɪʊəɜɑɔɒʌæʃʒθðŋɡˈˌːIlie');
+  for (const ipaFile of ['yubao-ipa-400.woff2', 'yubao-ipa-700.woff2']) {
+    const absIpa = path.join(fontsDir, ipaFile);
+    if (!fs.existsSync(absIpa)) {
+      errors.push(`MISSING_IPA_FONT_FILE:src/assets/fonts/${ipaFile}`);
+    } else {
+      const ipaBuf = fs.readFileSync(absIpa);
+      if (ipaBuf.length > 40 * 1024) errors.push(`IPA_FONT_BUDGET_EXCEEDED:${ipaFile}:${ipaBuf.length}`);
+      const ipaCmap = extractWoff2CmapCodepoints(ipaBuf);
+      const missIpa = requiredIpaChars.filter((c) => !ipaCmap.has(c.codePointAt(0)));
+      if (missIpa.length > 0) errors.push(`MISSING_IPA_GLYPHS:${ipaFile}:${missIpa.join(',')}`);
     }
   }
 

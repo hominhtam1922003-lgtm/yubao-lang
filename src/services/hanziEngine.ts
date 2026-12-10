@@ -314,6 +314,8 @@ export interface RadicalBuildChallenge {
   radical: string;
   radicalMeaningVi: string;
   otherPart: string;
+  /** 0 = bộ thủ ở bên trái/trên (`? + otherPart`), 1 = bộ thủ ở bên phải/dưới (`otherPart + ?`, vd 甜 = 舌 + 甘). */
+  radicalPosition: 0 | 1;
   structureOp: string;
   structureVi: string;
   distractorRadicals: { sym: string; meaningVi: string }[];
@@ -351,10 +353,20 @@ export function buildRadicalAssemblyChallenge(
     const parsed = parseIdsDecomposition(raw?.decomposition);
     if (!parsed || parsed.parts.length < 2) continue;
     const radInParts = parsed.parts.includes(analysis.radical);
-    const semanticPart = radInParts ? analysis.radical : analysis.semanticPart;
+    // Ưu tiên mảnh gợi nghĩa thật (`etymology.semantic`) nếu nó thuộc bảng bộ thủ & có trong `parsed.parts`
+    // (sửa tận gốc các chữ Hình thanh có bộ Khang Hy nằm ở phần gợi âm như 到/问/闻/知/否/可),
+    // sau đó mới lấy bộ thủ Khang Hy (`analysis.radical`, vd 甜 = ⿰舌甘 -> bộ 甘 ở vị trí phải).
+    const trueSem =
+      analysis.semanticPart &&
+      parsed.parts.includes(analysis.semanticPart) &&
+      bundle.radicals[analysis.semanticPart]?.meaning
+        ? analysis.semanticPart
+        : undefined;
+    const semanticPart = trueSem ?? (radInParts ? analysis.radical : analysis.semanticPart);
     if (!semanticPart || !bundle.radicals[semanticPart]?.meaning) continue;
     const otherPart = parsed.parts.find((p) => p !== semanticPart);
     if (!otherPart || otherPart === ch) continue;
+    const radicalPosition: 0 | 1 = parsed.parts.indexOf(semanticPart) === 0 ? 0 : 1;
 
     const ownerWord = wordByHanzi.get(ch) ?? words.find((w) => w.hanzi.includes(ch));
     const meaningVi = wordByHanzi.get(ch)?.meaningVi ?? (ownerWord ? `trong "${ownerWord.hanzi}" (${ownerWord.meaningVi})` : '');
@@ -374,6 +386,7 @@ export function buildRadicalAssemblyChallenge(
       radical: semanticPart,
       radicalMeaningVi: bundle.radicals[semanticPart].meaning,
       otherPart,
+      radicalPosition,
       structureOp: parsed.operator,
       structureVi: parsed.structureVi,
       distractorRadicals: distractors,

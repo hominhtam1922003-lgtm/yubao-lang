@@ -209,3 +209,29 @@ npm run qa:audio && npm run qa:readings && npm run qa:content && npm run prereq:
   - **Mảng (b) (`7` ca):** `5` Hán–Việt JA (`片付け`, `片付ける`, `片付く`, `受付`, `添付`: `付 = Phó` ≠ `Phụ` theo *Thiều Chửu/HVDic*); `1` Hán–Việt JA thiếu (`感謝の気持ち` → `Cảm Tạ · Khí Trì`); `1` tách trùng `meaningVi` EN S1 (`soon`: `sớm` → `sớm / chẳng bao lâu nữa`).
   - **Mảng (c) (`6` ca):** `1` bỏ dấu cách thừa ZH (`w-276#ex1`: `天气真好 ！` → `天气真好！`); `5` câu ví dụ JA chắc chắn sai (`ja-u7-x32` `草`, `ja-u7-x40` `影`, `ja-u14-x4` `なさる`, `ja-u14-x12` `差し上げる` thiếu chính từ mục tiêu trong câu; `ja-u16-x58` `次なる目標` lộ nhãn giả `JLPT N2`) — **đã sinh lại 5/5 MP3 + kiểm chép Whisper `small` khớp 100% (`5/5 PASS`)**.
 - **Ca nghi ngờ / sắc thái GHI BẢNG RIÊNG CHỜ GAIA (KHÔNG tự sửa): `25` ca** (`14` ca sắc thái từ vòng 624 + `10` cặp đồng nghĩa trùng `meaningVi` cùng Stage ZH + `1` `ja-u14-x8` `いたす` mang `hanViet: "Trí"`). Chi tiết xem `docs/audit/vong-kiem-nghia-dot-1-report.md`.
+
+---
+
+## 10. SỬA 4 NHÓM LỖI VÒNG QUÉT LIVE GAIA — (48) · (49) · (63) · (67-FONT)
+
+> **Kiểm trạng thái mục tiếp nối:** Quét nốt bản kê `57.088` mục tới `100%` (`57.072/57.088` ĐẠT = `99,97%`, `0` mục `CHƯA TỪNG KIỂM`) + Vòng kiểm nghĩa nội dung (`19.379` đơn vị, `13` ca chắc chắn sai đã sửa, `25` ca nghi ngờ chờ Gaia) — **ĐÃ CÓ** tại commit local `e42377df` (bỏ qua, không làm lại).
+
+### 10.1. Chi tiết 4 hạng mục đã sửa gốc + khoá cổng
+1. **(48) Font IPA chuẩn & Bảng 44 âm tách sạch Anh–Anh / Anh–Mỹ — XONG (`CHỜ NGHIỆM THU`):**
+   - Đóng gói cục bộ 2 tệp WOFF2 subset **Charis SIL** (SIL OFL 1.1, `font-src 'self'`, không CDN ngoài): `src/assets/fonts/yubao-ipa-400.woff2` (`17,83 KB`) và `src/assets/fonts/yubao-ipa-700.woff2` (`17,79 KB`), `cmap = 175`, **0 thiếu** glyph IPA (`ə ʊ ɪ ɜ ɑ ɔ ɒ ʌ æ ʃ ʒ θ ð ŋ ɡ ˈ ˌ ː`) + Pinyin + Romaji.
+   - Khai báo `@font-face 'Yubao IPA'` (`src/styles/cjk-fonts.css`), bổ sung `--ac-font-ipa`, `--ac-font-romaji`, `.ipa-text`, `.romaji-text` (`src/styles/app.css`), gắn phủ vào `LangLabScreen.ts`, `LangLessonScreen.ts`, `LangPathScreen.ts`, `FoundationLessonScreen.ts` và thêm kiểm cmap + ngân sách `<= 40 KB` trong `scripts/verify-font-glyphs.mjs`.
+   - Tách sạch 2 hệ 44 âm trong `src/data/lang/englishIpaData.ts` (`getEnglishIpaGroups(accent)`): **Anh–Anh (RP)** dùng `/əʊ/ /ɒ/ /ɪə eə ʊə/` (`0` `/oʊ/`), **Anh–Mỹ (GenAm)** dùng `/oʊ/ /ɑː/ /ɪr er ʊr/` (`0` `/ɪə eə ʊə/`), kèm thanh chuyển giọng US/UK hiển thị rõ hệ đang xem tại `src/screens/LangLabScreen.ts`.
+2. **(49) Đề IPA không mơ hồ & Luyện Giữ âm cuối buộc phải nghe — XONG (`CHỜ NGHIỆM THU`):**
+   - `buildUnambiguousIpaQuizOptions` (`src/data/lang/englishIpaData.ts` + `src/screens/LangLabScreen.ts`): chia tách nghiêm Nguyên âm / Phụ âm, hiển thị rõ nhãn loại âm cần chọn trong câu hỏi và loại cứng mọi đáp án nhiễu có mặt trong `target.wordIpa` — kiểm vét cạn **44 âm × 2 giọng × 5 seed = 440/440** câu chỉ có đúng **1** đáp án đúng (chặn tuyệt đối ca `coffee` lẫn `/k/`+`/f/` và ca `pen` mơ hồ `/p/` vs `/e/`/`/n/`).
+   - `src/services/enFinalConsonantDrill.ts`: khi lọc họ âm cuối (vd `stops-pb` `/-p, -b/`), cả 3 phương án đều rút trong cùng họ (buộc phải nghe mới phân biệt được `-p`/`-b`, hết đoán bằng chính tả kiểu `sleep` vs `work`/`rest`); ở chế độ tổng hợp chấm điểm cặp tối thiểu/cận tối thiểu cùng số âm tiết và độ dài gần nhau.
+3. **(63) Nhật / Trung: Bảng Yōon đủ 11 hàng + Ô viết Kanji hiện nét mờ sẵn + Ghép mảnh `甜` & cùng họ — XONG (`CHỜ NGHIỆM THU`):**
+   - **Yōon (63a):** bổ sung đủ **8 hàng còn thiếu** (`にゃ ひゃ みゃ りゃ ぎゃ じゃ びゃ ぴゃ`) vào `src/data/lang/japaneseKanaData.ts` → đủ **11/11** hàng (33 âm ghép); sinh mới đủ **8/8 MP3** (`ja-JP-NanamiNeural`, loudness `-17,96..-18,40 dBFS`, Whisper `small` sạch), cập nhật `public/audio/ja/manifest.json`, `docs/audit/zh-audio-source-map.json`, `docs/audit/dt2-039-generation-plan.json`, `docs/audit/yl-067-loudness-report.json` → `qa:audio` xanh **18.185/18.185 (`100,0%` ZH/EN/JA mọi chặng 0..4)**.
+   - **Ô tập Kanji/Hán tự (63b):** sửa lỗi race condition tải `strokes/<char>.json` bất đồng bộ trong `src/utils/hanziWriterHelper.ts` — chờ `onLoadCharDataSuccess`, gọi `writer.showOutline({ duration: 0 })` trước `quiz()`, và nâng tương phản `outlineColor: '#94A3B8'` để nét mờ hiện ngay khi mở ô viết (không cần bấm `"Xem nét"`).
+   - **Ghép mảnh `甜` & quét cùng họ (63c):** sửa `w-111` `甜` trong `content/stage-1/words.json` (`Trái là 舌 (cái lưỡi) + phải là bộ 甘 (cam — ngọt ngào)`); thêm `radicalPosition: 0 | 1` vào `RadicalBuildChallenge` (`src/services/hanziEngine.ts`, `src/screens/HanziLabScreen.ts`, `src/screens/DuoLessonScreen.ts`) để đặt đúng vị trí ô `[ ? ]` cho **82** chữ có bộ thủ ở phải/dưới (vd `甜`: `[ 舌 ] + [ ? ]`) và ưu tiên `etymology.semantic` trên **21** chữ Hình thanh có bộ Khang Hy là phần gợi âm (vd `到`, `问`, `闻`, `知`).
+4. **(67-phần font) Romaji `ie` phân biệt rõ `I` / `l` / `i` — XONG (`CHỜ NGHIỆM THU`):**
+   - Dùng `Charis SIL` (`--ac-font-romaji` / `.romaji-text`) có chân chữ phân biệt rõ `I` / `l` / `i` trên mọi thẻ Kana, từ vựng, câu ví dụ và bài tập Nền tảng (`LangLabScreen.ts`, `LangLessonScreen.ts`, `LangPathScreen.ts`, `FoundationLessonScreen.ts`).
+
+### 10.2. Bằng chứng chạy cổng & kiểm thử tự động
+- `src/services/gaiaLive48To67Fixes.test.ts`: **7/7 PASS** (cmap 2 WOFF2 IPA/Romaji, tách 44 âm US/UK, 440/440 đề IPA đơn nghĩa, Giữ âm cuối cùng họ & cân âm tiết, 11/11 hàng Yōon + MP3, Kanji `showOutline`, Ghép mảnh `甜` & `到`).
+- `audioBlockGates.test.ts` (**31/31 PASS**), `dt2018AdaptiveIpaGuard.test.ts` (**4/4 PASS**), `writingAndSpeakingFixes.test.ts` (**5/5 PASS**), `threeLangCoreLoopProbe.test.ts` (**4/4 PASS**).
+- Toàn bộ cổng QA xanh: `qa:fonts` PASS, `qa:fonts:dist` PASS, `qa:readings` PASS (`32/32`), `qa:content` PASS (`ratchetFailures: []`), `qa:audio` PASS (`18.185/18.185`, `0` lỗi), `qa:strokes` PASS (`1.590/1.590`), `qa:assets` PASS, `qa:xss` PASS (`0/146` tệp), `vite build` PASS & `0` lỗi TypeScript trên toàn bộ tệp của đợt.

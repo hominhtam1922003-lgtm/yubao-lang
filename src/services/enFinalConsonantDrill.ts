@@ -214,25 +214,98 @@ function seededShuffle<T>(items: readonly T[], seed: number): T[] {
   return out;
 }
 
-/** Chấm độ tương đồng phần đầu từ (cùng âm đầu + nguyên âm, chỉ khác phụ âm cuối -> cặp đối lập âm cuối tối ưu). */
-function stemSimilarityScore(a: string, b: string): number {
-  const sa = a.trim().toLowerCase().replace(/[^a-z]/g, '');
-  const sb = b.trim().toLowerCase().replace(/[^a-z]/g, '');
-  if (!sa || !sb || sa === sb) return -1;
-  let prefix = 0;
-  const minLen = Math.min(sa.length, sb.length);
-  while (prefix < minLen && sa[prefix] === sb[prefix]) prefix += 1;
-  const lenDiff = Math.abs(sa.length - sb.length);
-  if (prefix >= 2 && lenDiff <= 2) return prefix * 10 - lenDiff * 3;
-  if (prefix >= 1 && lenDiff <= 1) return prefix * 5;
-  return 0;
+/** Đếm số âm tiết gần đúng của 1 từ EN (dựa trên nhóm nguyên âm trong IPA hoặc chữ viết) để ghép cặp đồng độ dài. */
+function estimateEnSyllables(text: string, phonetic?: string): number {
+  const ipa = (phonetic || '').split('(')[0].replace(/[/[\]ˈˌ.\s]/g, '');
+  if (ipa.length >= 2) {
+    const nuclei = ipa.match(/(?:eɪ|aɪ|ɔɪ|aʊ|oʊ|əʊ|ɪə|eə|ʊə|iː|uː|ɜː|ɔː|ɑː|[aeiɪuʊoɔ\u0252əɜʌæ])/g);
+    if (nuclei && nuclei.length > 0) return nuclei.length;
+  }
+  const clean = text.toLowerCase().replace(/[^a-z]/g, '').replace(/e$/, '');
+  const groups = clean.match(/[aeiouy]+/g);
+  return Math.max(1, groups ? groups.length : 1);
+}
+
+/** Tách phần thân IPA trước phụ âm cuối để nhận diện cặp tối thiểu / cận tối thiểu thật (vd: /naɪs/ vs /naɪt/, /raɪt/ vs /raɪd/). */
+function extractIpaBodyBeforeFinal(phonetic?: string): string {
+  const ipa = (phonetic || '')
+    .split('(')[0]
+    .replace(/[/[\]ˈˌ.\s]/g, '')
+    .toLowerCase();
+  if (ipa.length < 2) return '';
+  if (ipa.endsWith('tʃ') || ipa.endsWith('dʒ')) return ipa.slice(0, -2);
+  return ipa.slice(0, -1);
+}
+
+/** Tách phần nguyên âm hạt nhân (rhyme nucleus) của IPA để ghép cặp đồng vần khi lọc cùng họ (vd: sleep / cheap / keep). */
+function extractIpaLastVowel(phonetic?: string): string {
+  const body = extractIpaBodyBeforeFinal(phonetic);
+  const m = body.match(/(eɪ|aɪ|ɔɪ|aʊ|oʊ|əʊ|ɪə|eə|ʊə|iː|uː|ɜː|ɔː|ɑː|[aeiɪuʊoɔ\u0252əɜʌæ])[^aeiɪuʊoɔ\u0252əɜʌæ]*$/);
+  return m ? m[1] : '';
+}
+
+/** Chấm độ tương đồng cặp tối thiểu (ưu tiên trùng thân IPA / trùng nguyên âm + cùng số âm tiết). */
+function minimalPairScore(
+  target: { word: LangVocabItem; finalPhoneme: string; family: EnFinalConsonantFamily },
+  cand: { word: LangVocabItem; finalPhoneme: string; family: EnFinalConsonantFamily },
+  sameFamilyMode: boolean,
+): number {
+  const sa = target.word.text.trim().toLowerCase().replace(/[^a-z]/g, '');
+  const sb = cand.word.text.trim().toLowerCase().replace(/[^a-z]/g, '');
+  if (!sa || !sb || sa === sb) return -999;
+
+  let score = 0;
+  const bodyA = extractIpaBodyBeforeFinal(target.word.phonetic);
+  const bodyB = extractIpaBodyBeforeFinal(cand.word.phonetic);
+  const sylA = estimateEnSyllables(target.word.text, target.word.phonetic);
+  const sylB = estimateEnSyllables(cand.word.text, cand.word.phonetic);
+
+  // 1. Cặp tối thiểu thật (trùng 100% phần thân IPA, chỉ khác phụ âm cuối! vd right/ride/rice, nice/night, like/light)
+  if (bodyA && bodyB && bodyA === bodyB) {
+    score += 120;
+  } else {
+    // 2. Cùng nguyên âm hạt nhân (vd sleep/cheap/keep, cup/club, hat/cat)
+    const vA = extractIpaLastVowel(target.word.phonetic);
+    const vB = extractIpaLastVowel(cand.word.phonetic);
+    if (vA && vB && vA === vB) score += 36;
+
+    // 3. Trùng tiền tố mặt chữ hoặc âm đầu
+    let prefix = 0;
+    const minLen = Math.min(sa.length, sb.length);
+    while (prefix < minLen && sa[prefix] === sb[prefix]) prefix += 1;
+    if (prefix >= 2) score += prefix * 8;
+    else if (prefix === 1) score += 4;
+  }
+
+  // 4. Ép mạnh đồng số âm tiết (chặn ghép 1 âm tiết "work" với 2 âm tiết "download"!)
+  if (sylA === sylB) score += 30;
+  else score -= Math.abs(sylA - sylB) * 28;
+
+  // 5. Gần độ dài chữ (tránh lộ đáp án vì 1 từ quá dài / quá ngắn)
+  score -= Math.abs(sa.length - sb.length) * 4;
+
+  // 6. Trong chế độ lọc cùng họ (vd /-p, -b/): ưu tiên cực mạnh từ CÙNG HỌ khác vô/hữu thanh (-p vs -b)
+  //    để người học BẮT BUỘC phải nghe, không thể nhìn mặt chữ cuối đoán đáp án!
+  if (sameFamilyMode) {
+    if (cand.family === target.family) {
+      score += 100;
+      if (cand.finalPhoneme !== target.finalPhoneme) score += 22;
+    } else {
+      score -= 100;
+    }
+  } else {
+    // Chế độ "Tất cả 5 họ": ưu tiên đối lập âm cuối (khác finalPhoneme) nhưng vẫn phải đồng vần/đồng âm tiết
+    if (cand.finalPhoneme !== target.finalPhoneme) score += 12;
+  }
+
+  return score;
 }
 
 /**
  * Sinh bài Drill "Giữ âm cuối" Tiếng Anh từ kho `taughtWords` (hoặc kho EN stage 1–4) + manifest MP3:
- * - Chỉ chọn từ thuộc 5 họ phụ âm cuối đích danh người Việt.
- * - Nếu truyền `audioManifest`, đảm bảo 100% từ đích & đáp án nhiễu có đường dẫn MP3 hợp lệ!
- * - Ưu tiên ghép cặp có cùng thân từ khác phụ âm cuối (vd `right`/`ride`, `back`/`bag`, `cat`/`cap`).
+ * - Chỉ chọn từ thuộc 5 họ phụ âm cuối đích danh người Việt; ưu tiên từ 1 âm tiết có cặp tối thiểu / cận tối thiểu.
+ * - Khi lọc theo 1 họ cụ thể (vd `stops-pb` /-p, -b/), TẤT CẢ 3 phương án đều thuộc cùng họ đó để người học
+ *   không bao giờ đoán được đáp án bằng mặt chữ cuối mà không cần nghe!
  */
 export function buildEnFinalConsonantDrill(opts: {
   words: readonly LangVocabItem[];
@@ -249,41 +322,68 @@ export function buildEnFinalConsonantDrill(opts: {
     family: EnFinalConsonantFamily;
     finalPhoneme: string;
     audio?: string;
+    syllables: number;
   }
 
   const classified: EnClassified[] = [];
   const conceptDedupedWords = deduplicateEnWordsByConcept(opts.words);
   for (const w of conceptDedupedWords) {
     if (!w || !w.id || !w.text || !w.meaningVi) continue;
-    // Ưu tiên từ đơn (không phải câu dài) để luyện âm cuối sắc nét
     if (w.text.trim().includes(' ')) continue;
     const cls = classifyEnFinalConsonant(w);
     if (!cls) continue;
     const resolvedAudio = w.audio || lookupManifestMp3(w.text, opts.audioManifest);
     if (opts.audioManifest && !resolvedAudio) continue;
-    classified.push({ word: w, family: cls.family, finalPhoneme: cls.finalPhoneme, audio: resolvedAudio });
+    classified.push({
+      word: w,
+      family: cls.family,
+      finalPhoneme: cls.finalPhoneme,
+      audio: resolvedAudio,
+      syllables: estimateEnSyllables(w.text, w.phonetic),
+    });
   }
 
+  const sameFamilyMode = Boolean(opts.family);
   const targetPool = opts.family ? classified.filter((c) => c.family === opts.family) : classified;
   if (targetPool.length < 2) return [];
 
-  const pickedTargets = seededShuffle(targetPool, seed).slice(0, desired);
+  // Xếp hạng ứng viên mục tiêu: ưu tiên từ 1 âm tiết và có cặp tối thiểu / cận tối thiểu thật trong kho
+  const distractorUniverse = sameFamilyMode && targetPool.length >= 3 ? targetPool : classified;
+  const scoredTargets = seededShuffle(targetPool, seed).map((t) => {
+    const others = distractorUniverse.filter(
+      (o) => o.word.id !== t.word.id && o.word.text.toLowerCase() !== t.word.text.toLowerCase(),
+    );
+    let bestPair = -999;
+    let secondPair = -999;
+    for (const o of others) {
+      const sc = minimalPairScore(t, o, sameFamilyMode);
+      if (sc > bestPair) {
+        secondPair = bestPair;
+        bestPair = sc;
+      } else if (sc > secondPair) {
+        secondPair = sc;
+      }
+    }
+    const monoBonus = t.syllables === 1 ? 45 : 0;
+    return { item: t, quality: bestPair + secondPair + monoBonus };
+  });
+
+  scoredTargets.sort((a, b) => b.quality - a.quality);
+  // Lấy trong top ứng viên giàu cặp tối thiểu nhất (nhưng vẫn xáo nhẹ theo seed để mỗi lượt chơi phong phú)
+  const topWindow = scoredTargets.slice(0, Math.max(desired * 3, 18)).map((x) => x.item);
+  const pickedTargets = seededShuffle(topWindow, seed + 19).slice(0, desired);
   const questions: EnFinalConsonantDrillQuestion[] = [];
 
   for (let i = 0; i < pickedTargets.length; i++) {
     const t = pickedTargets[i];
-    const others = classified.filter(
+    const poolForDistractors = sameFamilyMode && targetPool.length >= 3 ? targetPool : classified;
+    const others = poolForDistractors.filter(
       (o) => o.word.id !== t.word.id && o.word.text.toLowerCase() !== t.word.text.toLowerCase(),
     );
 
-    // Xếp hạng nhiễu: ưu tiên đối lập âm cuối sát thân từ nhất (khác finalPhoneme là điểm cộng!)
-    const rankedDistractors = seededShuffle(others, seed + i * 41).sort((a, b) => {
-      const scoreA =
-        stemSimilarityScore(t.word.text, a.word.text) + (a.finalPhoneme !== t.finalPhoneme ? 4 : 0);
-      const scoreB =
-        stemSimilarityScore(t.word.text, b.word.text) + (b.finalPhoneme !== t.finalPhoneme ? 4 : 0);
-      return scoreB - scoreA;
-    });
+    const rankedDistractors = seededShuffle(others, seed + i * 41).sort(
+      (a, b) => minimalPairScore(t, b, sameFamilyMode) - minimalPairScore(t, a, sameFamilyMode),
+    );
 
     const distractors = rankedDistractors.slice(0, 2);
     if (distractors.length === 0) continue;
